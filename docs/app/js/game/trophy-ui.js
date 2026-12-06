@@ -1,8 +1,178 @@
-import{h as m}from"../app.js";import{t as s}from"../i18n.js";import{feature as T}from"../prototype.js";import{onlineStatus as v}from"../agegate.js";import{getGame as w,sfx as C}from"./game.js";import{weekNumber as q}from"./rules.js";import{TROPHY_POST as p}from"./yard.js";import{hangAt as g,readTrophy as B,trophyFromBoard as I}from"./trophy.js";import{SPRITE as h,fishPicture as P,fishSprite as R}from"./fishart.js";import{fishById as k}from"./fishdata.js";import{TIERS as $}from"./loot.js";import{details as b}from"./screenparts.js";export const trophyOn=()=>T("trophy_fish");const S=t=>[Number(t).toLocaleString(),"cm"].join(" "),_=12e4;let a={kind:"loading",trophy:null},f=0,u=null,l=null;const x=new Set;export function trophyNow(t){return t&&x.add(t),!u&&Date.now()-f>_&&(u=F().finally(()=>{u=null,f=Date.now();for(const e of x)e(a);y&&y()})),a}let y=null;export function trophyLine(t){t&&(y=t);const e=trophyNow();if(e.kind==="none")return{none:!0};if(e.kind!=="trophy")return null;const o=e.trophy;return{who:o.me?s("You"):o.username,me:o.me,what:s(k(o.fish.sp).name),long:S(o.fish.cm)}}export function trophyStale(){f=0}const E=t=>!!t&&(t.code==="PGRST202"||t.code==="42883"||/could not find the function/i.test(t.message||""));async function F(){if(await v()!=="ok"){a={kind:"away",trophy:null};return}const t=await import("../social.js");if(!await t.currentUser().catch(()=>null)){a={kind:"away",trophy:null};return}try{const{data:e,error:o}=await(await t.sb()).rpc("trophy_fish",{p_week:q()});if(o)throw o;setTrophy(e?B(e):null,!!e)}catch(e){if(!E(e)){a={kind:"away",trophy:null};return}try{const{boardRows:o}=await import("./fishscreen.js");setTrophy(I(await o(w())),!1)}catch{a={kind:"away",trophy:null}}}}export function setTrophy(t,e=!1){a=t?{kind:"trophy",trophy:t}:{kind:e?"unknown":"none",trophy:null},f=Date.now(),l=null,t&&A(t.fish)}function A(t){const e=`${t.sp}|${t.t}`;R(t.sp,t.t).then(o=>{if(a.kind!=="trophy"||`${a.trophy.fish.sp}|${a.trophy.fish.t}`!==e)return;const n=document.createElement("canvas");n.width=h[1],n.height=h[0];const r=n.getContext("2d");r.imageSmoothingEnabled=!1,r.translate(0,h[0]),r.rotate(-Math.PI/2),r.drawImage(o,0,0),l={key:e,canvas:n}},()=>{})}export function trophyScene(t,{ctx:e,img:o}){const n=trophyNow(),r=o("village/trophy_post.png");r&&t.push({y:p.foot,draw:()=>{if(e.drawImage(r,p.x,p.y),n.kind==="trophy"&&l&&l.key===`${n.trophy.fish.sp}|${n.trophy.fish.t}`){const c=g(p.hook,h[0],h[1]);e.drawImage(l.canvas,c.x,c.y)}}})}export function trophyAt(t,e){const o=p,n=g(o.hook,h[0],h[1]);return t>=o.x-2&&t<=o.x+o.w&&e>=o.y-2&&e<=o.foot+4||t>=n.x-2&&t<=n.x+n.w+2&&e>=n.y&&e<=n.y+n.h+2}export function openTrophy(){trophyNow(),b(t=>{const e=a,o={word:"Close",primary:!0,run:()=>t.close()};if(e.kind==="trophy"){const r=e.trophy,c=$[r.fish.t],i=m(`<div class="champ-card trophy-card">
+// The trophy fish at the pier, drawn and tapped (prototype "trophy_fish"; what the server's answer means: trophy.js;
+// where the post stands: yard.js TROPHY_POST). habitat.js calls trophyScene() while it draws the village, trophyAt()
+// for a tap, and openTrophy() when the creature reaches the post. The fish on the hook and the card's picture are the
+// sprite of the very fish caught: its kind and its tier (fishart.js fishSprite), never a stand-in.
+
+import { h } from "../app.js";
+import { t } from "../i18n.js";
+import { feature } from "../prototype.js";
+import { onlineStatus } from "../agegate.js";
+import { getGame, sfx } from "./game.js";
+import { weekNumber } from "./rules.js";
+import { TROPHY_POST } from "./yard.js";
+import { hangAt, readTrophy, trophyFromBoard } from "./trophy.js";
+import { SPRITE, fishPicture, fishSprite } from "./fishart.js";
+import { fishById } from "./fishdata.js";
+import { TIERS } from "./loot.js";
+import { details } from "./screenparts.js";
+
+export const trophyOn = () => feature("trophy_fish");
+const cm = (n) => [Number(n).toLocaleString(), "cm"].join(" "); // (a unit's symbol: the same in every language)
+
+// ---------- this week's catch (asked when the village is drawn, again after two minutes) ----------
+const FRESH_MS = 120000;
+/** {kind: "loading" | "none" | "unknown" | "trophy" | "away", trophy}: "unknown" when the catch is a kind this device
+ * doesn't have (an older app: the empty hook, never another fish), "away" when it can't be asked (offline, signed out,
+ * under 16). */
+let state = { kind: "loading", trophy: null };
+let askedAt = 0, asking = null, hanging = null; // (hanging: {key, canvas}, the fish turned head up for the hook)
+const listeners = new Set();
+/** What is known now; asks the server when it is old (`changed` runs when the answer arrives). */
+export function trophyNow(changed) {
+  if (changed) listeners.add(changed);
+  if (!asking && Date.now() - askedAt > FRESH_MS) asking = ask().finally(() => { asking = null; askedAt = Date.now(); for (const f of listeners) f(state); if (lineWatch) lineWatch(); });
+  return state;
+}
+/**
+ * The week's catch in words, for the Games screen's Aquarium card (the owner, 2026-11-30: "It doesn't look like the
+ * weekly fish got added ... nothing's showing there": he looked for it by the aquarium, and it was only at the pier):
+ * {who, what, long} (who caught it, "You" for me; its kind; its length), {none: true} when nobody has caught a fish this
+ * week, null when there is nothing to say (not asked yet, offline, signed out, a kind this app doesn't know).
+ * `changed` runs when the server's answer arrives (one watcher: the card on screen now).
+ */
+let lineWatch = null;
+export function trophyLine(changed) {
+  if (changed) lineWatch = changed;
+  const s = trophyNow();
+  if (s.kind === "none") return { none: true };
+  if (s.kind !== "trophy") return null;
+  const tr = s.trophy;
+  return { who: tr.me ? t("You") : tr.username, me: tr.me, what: t(fishById(tr.fish.sp).name), long: cm(tr.fish.cm) };
+}
+/** What is known is out of date (my own catch has just been sent): the next look asks the server again. */
+export function trophyStale() { askedAt = 0; }
+const missing = (e) => !!e && (e.code === "PGRST202" || e.code === "42883" || /could not find the function/i.test(e.message || ""));
+async function ask() {
+  if ((await onlineStatus()) !== "ok") { state = { kind: "away", trophy: null }; return; }
+  const social = await import("../social.js");
+  if (!(await social.currentUser().catch(() => null))) { state = { kind: "away", trophy: null }; return; }
+  try {
+    const { data, error } = await (await social.sb()).rpc("trophy_fish", { p_week: weekNumber() });
+    if (error) throw error;
+    setTrophy(data ? readTrophy(data) : null, !!data);
+  } catch (e) {
+    if (!missing(e)) { state = { kind: "away", trophy: null }; return; }
+    // before supabase/v21-trophy-fish.sql is run: the biggest catch among my friends and guild-mates (the fishing board)
+    try {
+      const { boardRows } = await import("./fishscreen.js");
+      setTrophy(trophyFromBoard(await boardRows(getGame())), false);
+    } catch { state = { kind: "away", trophy: null }; }
+  }
+}
+/** Say what hangs on the post (a readTrophy / trophyFromBoard answer). `caught`: someone did catch a fish, so a null
+ * answer is a kind this device doesn't know (the empty hook, and the card says so). Also for tests and the mockup. */
+export function setTrophy(trophy, caught = false) {
+  state = trophy ? { kind: "trophy", trophy } : { kind: caught ? "unknown" : "none", trophy: null };
+  askedAt = Date.now();
+  hanging = null;
+  if (trophy) hang(trophy.fish);
+}
+/** The catch's own sprite (its kind, its tier's edge), turned a quarter so it hangs head up from the hook. */
+function hang(fish) {
+  const key = `${fish.sp}|${fish.t}`;
+  fishSprite(fish.sp, fish.t).then((sprite) => {
+    if (state.kind !== "trophy" || `${state.trophy.fish.sp}|${state.trophy.fish.t}` !== key) return;
+    const c = document.createElement("canvas");
+    c.width = SPRITE[1]; c.height = SPRITE[0];
+    const x = c.getContext("2d");
+    x.imageSmoothingEnabled = false;
+    x.translate(0, SPRITE[0]);
+    x.rotate(-Math.PI / 2); // (its head, on the right, goes up)
+    x.drawImage(sprite, 0, 0);
+    hanging = { key, canvas: c };
+  }, () => {});
+}
+
+// ---------- drawn in the village ----------
+/** Add the post, and the week's fish on its hook, to the village's scene list `out` ([{y, draw}], sorted by y by the
+ * caller). `ctx` the scene's canvas (scene pixels), `img(path)` the habitat's picture cache (null until loaded). */
+export function trophyScene(out, { ctx, img }) {
+  const s = trophyNow();
+  const post = img("village/trophy_post.png");
+  if (!post) return;
+  out.push({ y: TROPHY_POST.foot, draw: () => {
+    ctx.drawImage(post, TROPHY_POST.x, TROPHY_POST.y);
+    if (s.kind === "trophy" && hanging && hanging.key === `${s.trophy.fish.sp}|${s.trophy.fish.t}`) {
+      const at = hangAt(TROPHY_POST.hook, SPRITE[0], SPRITE[1]);
+      ctx.drawImage(hanging.canvas, at.x, at.y);
+    }
+  } });
+}
+/** Whether a tap at (x, y) in the village is on the post or the fish hanging from it. */
+export function trophyAt(x, y) {
+  const p = TROPHY_POST;
+  const fish = hangAt(p.hook, SPRITE[0], SPRITE[1]);
+  return (x >= p.x - 2 && x <= p.x + p.w && y >= p.y - 2 && y <= p.foot + 4)
+    || (x >= fish.x - 2 && x <= fish.x + fish.w + 2 && y >= fish.y && y <= fish.y + fish.h + 2);
+}
+
+// ---------- tapped: its card (shaped as the ranked champion's: champion-ui.js openChampion) ----------
+/** The card: who caught this week's biggest fish, the fish itself (its own sprite, 4 times its size), how long, how rare,
+ * and the pond; or the empty hook's words. */
+export function openTrophy() {
+  trophyNow();
+  details((d) => {
+    const s = state;
+    const close = { word: "Close", primary: true, run: () => d.close() };
+    if (s.kind === "trophy") {
+      const tr = s.trophy;
+      const tier = TIERS[tr.fish.t];
+      const more = h(`<div class="champ-card trophy-card">
         <p class="champ-name" translate="no"></p>
         <p class="champ-best"></p>
         <p class="champ-rating"><b translate="no"></b><span class="trophy-tier"></span></p>
         <figure class="champ-one trophy-fish"><figcaption></figcaption></figure>
         <p class="champ-record"></p>
-      </div>`);i.querySelector(".champ-name").textContent=r.username,i.querySelector(".champ-best").textContent=r.me?s("That's you: the biggest catch this week"):r.everyone?s("Caught the biggest fish this week"):s("The biggest catch among your friends this week"),i.querySelector(".champ-rating b").textContent=S(r.fish.cm),i.querySelector(".trophy-tier").textContent=s(c.name);const d=i.querySelector(".trophy-fish");return d.prepend(P(r.fish.sp,r.fish.t,4)),d.querySelector("figcaption").textContent=s(k(r.fish.sp).name),i.querySelector(".champ-record").textContent=s("{0} · a new week's catch on Monday",s(r.pond)),{title:"Biggest catch this week",more:i,buttons:[{word:"Friends' board",run:()=>{t.close(),N()}},o]}}const n=(r,c)=>{const i=m('<div class="champ-card trophy-card"><p class="champ-name"></p><p class="champ-best"></p></div>');return i.querySelector(".champ-name").textContent=r,i.querySelector(".champ-best").textContent=c,i};return e.kind==="unknown"?{title:"Biggest catch this week",buttons:[o],more:n(s("A fish this app doesn't have yet"),s("This week's biggest catch is a kind of fish this version of Tamkeen doesn't know. Update the app to see it on the hook."))}:e.kind==="away"||e.kind==="loading"?{title:"Biggest catch this week",buttons:[o],more:n(s("The trophy post"),s("The biggest fish anyone catches this week hangs here, for players who are online and signed in."))}:{title:"Biggest catch this week",more:n(s("No catch this week yet"),s("The biggest fish anyone catches this week hangs here, with the name of whoever caught it.")),buttons:[{word:"Go fishing",run:()=>{t.close(),import("./fishing-ui.js").then(r=>r.openPond()).catch(()=>{})}},o]}})}async function N(){C("tick");const{boardRows:t,boardView:e}=await import("./fishscreen.js"),o=await t(w()).catch(()=>null);b(n=>({title:"Friends' board",more:o?e(o):m(`<p class="gs-state muted">${s("The board shows when you're online and signed in.")}</p>`),buttons:[{word:"Close",primary:!0,run:()=>n.close()}]}))}
-//# sourceMappingURL=trophy-ui.js.map
+      </div>`);
+      more.querySelector(".champ-name").textContent = tr.username;
+      more.querySelector(".champ-best").textContent = tr.me ? t("That's you: the biggest catch this week")
+        : tr.everyone ? t("Caught the biggest fish this week") : t("The biggest catch among your friends this week");
+      more.querySelector(".champ-rating b").textContent = cm(tr.fish.cm);
+      more.querySelector(".trophy-tier").textContent = t(tier.name); // (quiet, as the champion's tier: the fish's own edge shows its colour)
+      const fig = more.querySelector(".trophy-fish");
+      fig.prepend(fishPicture(tr.fish.sp, tr.fish.t, 4)); // (the very fish caught: its kind's picture, its tier's edge)
+      fig.querySelector("figcaption").textContent = t(fishById(tr.fish.sp).name);
+      more.querySelector(".champ-record").textContent = t("{0} · a new week's catch on Monday", t(tr.pond));
+      return { title: "Biggest catch this week", more, buttons: [{ word: "Friends' board", run: () => { d.close(); openFriendsBoard(); } }, close] };
+    }
+    const empty = (head, line) => {
+      const more = h(`<div class="champ-card trophy-card"><p class="champ-name"></p><p class="champ-best"></p></div>`);
+      more.querySelector(".champ-name").textContent = head;
+      more.querySelector(".champ-best").textContent = line;
+      return more;
+    };
+    if (s.kind === "unknown") {
+      return { title: "Biggest catch this week", buttons: [close],
+        more: empty(t("A fish this app doesn't have yet"), t("This week's biggest catch is a kind of fish this version of Tamkeen doesn't know. Update the app to see it on the hook.")) };
+    }
+    if (s.kind === "away" || s.kind === "loading") {
+      return { title: "Biggest catch this week", buttons: [close],
+        more: empty(t("The trophy post"), t("The biggest fish anyone catches this week hangs here, for players who are online and signed in.")) };
+    }
+    return { title: "Biggest catch this week",
+      more: empty(t("No catch this week yet"), t("The biggest fish anyone catches this week hangs here, with the name of whoever caught it.")),
+      buttons: [{ word: "Go fishing", run: () => { d.close(); import("./fishing-ui.js").then((m) => m.openPond()).catch(() => {}); } }, close] };
+  });
+}
+
+/** The friends' board (the fishing board): me, my friends and my guild-mates, this week. */
+async function openFriendsBoard() {
+  sfx("tick");
+  const { boardRows, boardView } = await import("./fishscreen.js");
+  const rows = await boardRows(getGame()).catch(() => null);
+  details((d) => ({
+    title: "Friends' board",
+    more: rows ? boardView(rows) : h(`<p class="gs-state muted">${t("The board shows when you're online and signed in.")}</p>`),
+    buttons: [{ word: "Close", primary: true, run: () => d.close() }],
+  }));
+}

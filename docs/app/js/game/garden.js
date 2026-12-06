@@ -1,3 +1,382 @@
-import{h as m,toast as $}from"../app.js";import{confirmBox as lt}from"../components/modal.js";import{t as u}from"../i18n.js";import{FOODS as ct,STRUCTURES as ut,TYPES as I}from"./data.js";import{formOf as F,isGrown as pt}from"./genome.js";import{dayKey as N}from"./rules.js";import{BOOST_MINUTES as dt,FEEDS_PER_DAY as D,build as ft,buyGemWithGlow as gt,buySupply as K,collect as J,feed as wt,garden as x,gemGlowPrice as U,gemsBoughtToday as ht,hearts as bt,incubate as yt,release as mt,stardustGain as $t,tick as X,upgrade as vt,useBoost as kt,useKey as xt}from"./idle.js";import{feature as z}from"../prototype.js";import{announce as Q,saveGame as L,sfx as S}from"./game.js";import{icon as d}from"./render.js";import{icon as q}from"../icons.js";import{openEarned as Bt}from"./info.js";import{portrait as V}from"./battle-ui.js";import{FARM_JOBS as Ct,buildOptions as St,buildingName as Z,gardenFacts as tt,plotRows as j,structureArt as M,supplyBlocks as Yt}from"./sections.js";import{stardustBoost as Gt}from"./idle.js";import{amount as v,art as B,block as _,details as R,fact as k,fmt as Y,grid as O,row as P,tile as H}from"./screenparts.js";const et=e=>ut.find(t=>t.id===e),_t={listener:"Listening",reader:"Reading",collector:"Collecting",curious:"Curiosity"},ot=()=>`<span class="gs-chev">${q("chevron",18)}</span>`,nt=e=>`<span class="gs-pips" title="Tier ${e} of 3">${[1,2,3].map(t=>`<i class="${t<=e?"on":""}"></i>`).join("")}</span>`;export function heartsRow(e){const t=bt(e);return`<span class="hearts" title="${t} of 5 hearts: feed it to raise them">${Array.from({length:5},(a,i)=>d(i<t?"heart_full":"heart_empty")).join("")}</span>`}const T=(e,t,a)=>k(e,v(t,a)),st=(e,t)=>{const a=e.scrollTop;t(),e.scrollTop=a};export function gardenPanel(e,t,a,i=()=>{}){X(t);const n=()=>{L(),a(),st(e,()=>gardenPanel(e,t,a,i))},o=(s,g="lucky")=>s?($(s,{error:!0}),!1):(S(g),n(),!0),r=tt(t);e.replaceChildren();const c=_("Glow"),h=m('<div class="gs-facts"></div>'),f=[T("You have","glow",r.glow),T("An hour","glow",r.rate)];r.auto||f.push(T("Waiting","glow",r.waiting)),r.stardust&&f.push(k("Stardust",`<button type="button" class="cur-tap" data-cur="stardust" data-cur-here="garden" title="Stardust">${d("stardust")}${Y(r.stardust)}</button>`));for(const[s,g]of f){const w=m(`<div class="gs-fact"><span class="gs-label"></span><span class="gs-fact-v">${g}</span></div>`);w.querySelector(".gs-label").textContent=s,h.append(w)}if(c.append(h),r.auto)c.append(m(`<p class="gs-state">${d("check")}<span>Glow collects itself</span></p>`));else{const s=m(`<button type="button" class="primary gs-wide" ${r.waiting>=1?"":"disabled"}>${d("glow")}<span></span></button>`);s.querySelector("span").textContent=r.waiting>=1?u("Collect {0} glow",Y(r.waiting)):u("Nothing to collect yet"),s.onclick=()=>{J(t),o("")},c.append(s),c.append(m(`<p class="gs-state muted">${z("one_streak")?r.goalsLeft===1?u("Collects itself after one more day of finished flashcards"):u("Collects itself after {0} more days of finished flashcards",r.goalsLeft):r.goalsLeft===1?u("Collects itself after one more daily goal"):u("Collects itself after {0} more daily goals",r.goalsLeft)}</p>`))}r.bloom&&c.append(m(`<p class="gs-state">${d("trophy")}<span>Full bloom: every plot holds a fully grown building.</span></p>`)),e.append(c);const b=_("Buildings on your farm",`${j(t).filter(s=>s.kind==="built").length} / ${r.plots}`);b.querySelector(".gs-block-end").title="Buildings";for(const s of j(t))if(s.kind==="empty")b.append(P({pic:B(M(null,0),48),name:u("Room for a building"),sub:"Build something to stand on your farm",end:`<span class="gs-row-go">${q("plus",18)}<span>Build</span></span>`,open:()=>Tt(t,s.i,o)}));else{const g=et(s.id),w=`${nt(s.tier)}<span class="gs-amount cur-glow">${d("glow")}${Y(s.rate)}</span><span>an hour</span>`,E=s.stored>=1&&!r.auto?`${v("glow",s.stored)}${ot()}`:ot();b.append(P({pic:B(M(s.id,s.tier),48),name:Z(g),sub:w,end:E,open:()=>rt(t,s.i,o)}))}e.append(b);const p=x(t),C=t.roster.map((s,g)=>[s,g]).filter(([s])=>pt(s)),y=_("Release a creature",null),l=m(`<button type="button" class="ghost icon sheet-help" title="What releasing does">${q("question",16)}</button>`);l.onclick=()=>Rt(t),y.querySelector(".gs-block-head").append(l),C.length||y.append(m('<p class="gs-state muted">You have no fully grown creature yet.</p>'));for(const[s,g]of C){const w=m(`<button type="button" class="gs-row-btn danger">${d("release")}<span>Release</span></button>`);w.onclick=async()=>{if(!await lt(s.name?u("Release {0}?",s.name):u("Release this creature?"),"It leaves for good, and your buildings and glow start over. You keep stardust, your other creatures and everything you own.",{ok:"Release",danger:!0}))return;const A=mt(t,g);if(typeof A=="string"){$(A,{error:!0});return}S("jackpot"),$(`Released. You gained ${A.stardust} stardust.`),Q({type:"release",xp:0,tier:"jackpot"}),n()};const E=V(s,44),G=P({pic:"",name:s.name||I[s.type].name,sub:`<span>${u("Leaves {0} stardust",$t(t))}</span>${d("stardust")}`,end:w});G.querySelector(".gs-row-pic").append(E),y.append(G)}if(p.released.length){const s=m('<p class="gs-state muted"></p>');s.textContent=u("Set free so far: {0}",p.released.map(g=>g.name||I[g.type].name).join(", ")),y.append(s)}e.append(y)}function Rt(e){R(t=>({title:"Release a creature",pic:B({file:"icon/stardust.png",w:16,h:16},96),facts:[k("Stardust now",`${d("stardust")}${Y(x(e).stardust)}`),k("Each one",`+${Math.round(Gt()*100)}%`)],text:"A fully grown creature can be set free. It leaves your roster and is remembered here. Your buildings and glow start over, and you keep stardust: each one makes every building faster for good, so the next garden grows much quicker. More fully grown buildings at the time means more stardust.",buttons:[{word:"Close",run:()=>t.close()}]}))}function Tt(e,t,a){R(i=>{const n=m('<div class="gs-build-list"></div>');for(const o of St(e,t)){const r=o.open?`${v("glow",o.cost,!o.can)}<span class="gs-amount cur-glow">${d("clock")}${Y(o.rate)}</span><span>an hour</span>`:`<span class="gs-need-line">${d("lock")}<span class="gs-need"></span></span>`;let c="";o.open?(c=m(`<button type="button" class="${o.can?"primary ":""}gs-row-btn"><span>Build</span></button>`),c.disabled=!o.can,c.onclick=()=>{a(ft(e,t,o.id))&&i.close()}):o.key&&(c=m(`<button type="button" class="gs-row-btn">${d("key")}<span>Use a key</span></button>`),c.onclick=()=>{a(xt(e,o.id))&&i.redraw()});const h=P({pic:B(M(o.id,1),32),name:o.name,sub:r,end:c,dim:!o.open});o.open||(h.querySelector(".gs-need").textContent=o.need),h.title=o.text,n.append(h)}return{title:u("Build on your farm"),facts:[T("You have","glow",x(e).glow)],more:n,buttons:[{word:"Close",run:()=>i.close()}]}})}export function openBuilding(e,t,a=()=>{}){rt(e,t,(n,o="lucky")=>n?($(n,{error:!0}),!1):(S(o),L(),a(),!0))}function rt(e,t,a){R(i=>{const n=j(e)[t];if(!n||n.kind!=="built")return null;const o=et(n.id),r=tt(e).auto,c=[k("Tier",`${nt(n.tier)}<span>${n.tier} / 3</span>`),T("An hour","glow",n.rate)];r||c.push(T("Waiting","glow",n.stored)),c.push(k("Does best for",o.trait?`${d(`trait_${o.trait}`)}<span>${_t[o.trait]}</span>`:"<span>Everyone</span>"));const h=C=>{a(C)&&i.redraw()},f=[];r?f.push({word:"Close",run:()=>i.close()}):f.push({word:"Collect",pic:d("glow"),disabled:n.stored<1,run:()=>{J(e,t),h("")}}),n.cost===null?f.push({word:"Fully grown",pic:d("check"),disabled:!0,run:()=>{}}):f.push({word:"Grow",extra:v("glow",n.cost),primary:!0,disabled:!n.can,run:()=>h(vt(e,t))});const b=n.cost!==null&&!n.can?Math.ceil(n.cost-x(e).glow):0,p=Ct[n.id];return p&&f.unshift({word:"Move it",run:()=>{i.close(),window.dispatchEvent(new CustomEvent("tamkeen-farm-move",{detail:{i:t}}))}}),{title:Z(o),pic:B(M(n.id,n.tier),128),facts:c,text:p?`${u(o.text)} ${u(p)}`:o.text,buttons:f,note:b>0?u("You need {0} more glow.",b):""}})}export function suppliesPanel(e,t,a,i=()=>{}){X(t);const n=()=>{L(),a(),st(e,()=>suppliesPanel(e,t,a,i))},o=t.creature,r=F(o).id==="egg";e.replaceChildren();const c=o.fed&&o.fed.day===N()?o.fed.n:0,h=m(`<button type="button" class="ghost icon sheet-help" title="How hearts work">${q("question",16)}</button>`);h.onclick=()=>Bt("heart",t,()=>{},{over:!0});const f=_("Food",h),b=m(`<div class="gs-who"><span class="gs-who-pic"></span><span class="gs-row-text"><span class="gs-row-name"></span>
-    <span class="gs-row-sub"></span></span></div>`);b.querySelector(".gs-who-pic").append(r?m(d("egg",32)):V(o,44)),b.querySelector(".gs-row-name").textContent=o.name||(r?"Your egg":"Your creature");const p=b.querySelector(".gs-row-sub");r?p.textContent="Hatch your egg first; then it can be fed.":p.innerHTML=`${heartsRow(o)}<span>${u("Fed {0} of {1} today",Math.min(c,D),D)}</span>`,f.append(b);const C=O();for(const l of ct){const s=t.items[l.id]||0,g=l.loves===o.type&&!r;C.append(H({pic:B({file:`icon/${l.id}.png`,w:16,h:16},48),name:l.name,count:s,sub:`${g?d("heart_full"):""}${v("glow",l.glow,x(t).glow<l.glow)}`,open:()=>Ut(t,l,n)}))}f.append(C),e.append(f);const y=t.boostUntil&&Date.now()/1e3<t.boostUntil;for(const l of Yt()){const s=_(l.label),g=O();for(const w of l.items){const E=t.items[w.id]||0;let G=w.glow?v("glow",w.glow,x(t).glow<w.glow):v("gems",w.gems,t.gems<w.gems);w.id==="xp_boost"&&y?G=`${d("xp_boost")}<span>${u("{0} min left",it(t))}</span>`:w.id==="incubator"&&t.incubating!=null&&(G=`${d("incubator")}<span>Warming</span>`),g.append(H({pic:B(w,48),name:w.name,sub:G,count:w.id==="egg"?null:E,open:()=>Mt(t,w,n)}))}s.append(g),e.append(s)}if(z("gem_glow")){const l=_("Gems"),s=O(),g=U(t);s.append(H({pic:B(at,48),name:"Gem",sub:v("glow",g,x(t).glow<g),open:()=>Et(t,n)})),l.append(s),e.append(l)}}const at={file:"icon/gem.png",w:16,h:16};function Et(e,t){R(a=>{const i=x(e).glow,n=U(e),o=u("Next one today: {0}",Y(U(e,new Date,1)));return{title:"Gem",pic:B(at,96),facts:[k("You have",v("gems",e.gems)),k("Price",v("glow",n)),k("Bought today",`<span>${ht(e)}</span>`)],text:"Gems buy supplies. Each gem you buy in a day costs twice the one before; tomorrow it starts again at 5,000 glow.",note:[i<n?W(e,n):"",o].filter(Boolean).join(" "),buttons:[{word:"Close",run:()=>a.close()},{word:"Buy",extra:v("glow",n),primary:!0,disabled:i<n,run:()=>{const r=gt(e);if(r){$(r,{error:!0});return}S("lucky"),$(u("You bought a gem. Next one today: {0}",Y(U(e)))),a.close(),t()}}]}})}const it=e=>Math.ceil((e.boostUntil-Date.now()/1e3)/60),W=(e,t)=>{const a=Math.ceil(t-x(e).glow);return a>0?u("You need {0} more glow.",a):""},Dt=(e,t)=>{const a=t-e.gems;return a>0?`You need ${a} more gem${a===1?"":"s"}.`:""};function Ut(e,t,a){R(i=>{const n=e.creature,o=F(n).id==="egg",r=e.items[t.id]||0,c=n.fed&&n.fed.day===N()?n.fed.n:0,h=c>=D,f=x(e).glow,b=o?"Hatch your egg first; then it can be fed.":h?"It is full for today.":r?"":"Buy one to feed it.";return{title:t.name,pic:B({file:`icon/${t.id}.png`,w:16,h:16},96),facts:[k("You have",`<span>${r}</span>`),k("Price",v("glow",t.glow)),k("Loved by",`${d(`type_${t.loves}`)}<span>${u(I[t.loves].name)}</span>`),k("Fed today",`<span>${Math.min(c,D)} / ${D}</span>`)],text:t.loves===n.type&&!o?"Its favourite: it counts double.":"",note:f<t.glow?W(e,t.glow):b,buttons:[{word:"Buy",extra:v("glow",t.glow),disabled:f<t.glow,run:()=>{const p=K(e,t.id);if(p){$(p,{error:!0});return}S("common"),a(),i.redraw()}},{word:"Feed",pic:d("heart_full"),primary:!0,disabled:!r||o||h,run:()=>{const p=wt(e,t.id);if(typeof p=="string"){$(p,{error:!0});return}S("pet"),$(p.loved?"It loves that!":"Yum."),Q({type:"feed",xp:0,tier:p.loved?"lucky":"common"}),a(),i.redraw()}}]}})}const qt={key:"Use it on the Garden page.",potion:"Use it during a wild battle."};function Mt(e,t,a){R(i=>{const n=e.items[t.id]||0,o=t.glow?v("glow",t.glow):v("gems",t.gems),r=t.glow?x(e).glow<t.glow:e.gems<t.gems,c=()=>{const y=K(e,t.id);if(y){$(y,{error:!0});return}S("lucky"),t.id==="egg"&&$("A new egg is with your creatures."),a(),i.redraw()},h=[];t.id!=="egg"&&h.push(k("You have",`<span>${n}</span>`)),h.push(k("Price",o));const f={word:"Buy",extra:o,disabled:r,run:c};let b=null,p=qt[t.id]||"";if(t.id==="xp_boost"){const y=e.boostUntil&&Date.now()/1e3<e.boostUntil;y&&(p=u("Running for {0} more min",it(e))),b={word:y?"Add 20 more minutes":"Use now",primary:!0,disabled:!n,run:()=>{const l=kt(e);if(l){$(l,{error:!0});return}S("lucky"),$(`XP is doubled for ${dt} minutes. Go and study!`),a(),i.redraw()}}}else if(t.id==="incubator"){const y=e.roster.findIndex((l,s)=>s!==e.active&&F(l).id==="egg"&&l.seed!==e.incubating);p=e.incubating!=null?"An egg is warming.":y<0?"You need a spare egg that isn't out in the habitat":"",b={word:"Warm an egg",primary:!0,disabled:!n||y<0,run:()=>{const l=yt(e,y);if(l){$(l,{error:!0});return}S("lucky"),$("The egg is warming: it grows as your creature does."),a(),i.redraw()}}}const C=r?t.glow?W(e,t.glow):Dt(e,t.gems):p;return{title:t.name,pic:B(t,96),facts:h,text:t.text,note:C,buttons:b?[f,b]:[{word:"Close",run:()=>i.close()},{...f,primary:!0}]}})}
-//# sourceMappingURL=garden.js.map
+// The garden's screens in the game sheet (shop.js opens them; they share one screen with a switch): Garden
+// (the glow, the buildings on their plots, releasing a creature) and Supplies (food, and things bought with glow
+// or gems, in blocks by what they are for). Each thing opens its details in a box. The rules are in idle.js,
+// what each screen shows in sections.js; this file only draws them.
+
+import { h, toast } from "../app.js";
+import { confirmBox } from "../components/modal.js";
+import { t } from "../i18n.js";
+import { FOODS, STRUCTURES, TYPES } from "./data.js";
+import { formOf, isGrown } from "./genome.js";
+import { dayKey } from "./rules.js";
+import {
+  BOOST_MINUTES, FEEDS_PER_DAY, build, buyGemWithGlow, buySupply, collect, feed, garden, gemGlowPrice, gemsBoughtToday,
+  hearts, incubate, release, stardustGain, tick, upgrade, useBoost, useKey,
+} from "./idle.js";
+import { feature } from "../prototype.js";
+import { announce, saveGame, sfx } from "./game.js";
+import { icon } from "./render.js";
+import { icon as lineIcon } from "../icons.js";
+import { openEarned } from "./info.js";
+import { portrait } from "./battle-ui.js";
+import { FARM_JOBS, buildOptions, buildingName, gardenFacts, plotRows, structureArt, supplyBlocks } from "./sections.js";
+import { stardustBoost } from "./idle.js";
+import { amount, art, block, details, fact, fmt, grid, row, tile } from "./screenparts.js";
+
+const structure = (id) => STRUCTURES.find((s) => s.id === id);
+const HABIT = { listener: "Listening", reader: "Reading", collector: "Collecting", curious: "Curiosity" };
+const chevron = () => `<span class="gs-chev">${lineIcon("chevron", 18)}</span>`;
+const tierPips = (tier) => `<span class="gs-pips" title="Tier ${tier} of 3">${[1, 2, 3].map((n) => `<i class="${n <= tier ? "on" : ""}"></i>`).join("")}</span>`;
+
+/** Five hearts for a creature, filled as far as it has been cared for. */
+export function heartsRow(creature) {
+  const n = hearts(creature);
+  return `<span class="hearts" title="${n} of 5 hearts: feed it to raise them">${Array.from({ length: 5 }, (_, i) => icon(i < n ? "heart_full" : "heart_empty")).join("")}</span>`;
+}
+
+/** A fact for an amount in its own colour. */
+const counted = (label, kind, n) => fact(label, amount(kind, n));
+/** Draw a screen again after a change, scrolled where it was. */
+const redrawKeeping = (body, draw) => { const top = body.scrollTop; draw(); body.scrollTop = top; };
+
+// ---------- Garden ----------
+
+/** The Garden screen. `changed()` runs after anything is altered. */
+export function gardenPanel(body, game, changed, go = () => {}) {
+  tick(game);
+  const again = () => { saveGame(); changed(); redrawKeeping(body, () => gardenPanel(body, game, changed, go)); };
+  const act = (problem, sound = "lucky") => { if (problem) { toast(problem, { error: true }); return false; } sfx(sound); again(); return true; };
+  const f = gardenFacts(game);
+  body.replaceChildren();
+
+  // Glow: what there is, what the buildings make, what waits in them.
+  const top = block("Glow");
+  const facts = h(`<div class="gs-facts"></div>`);
+  const cells = [counted("You have", "glow", f.glow), counted("An hour", "glow", f.rate)];
+  if (!f.auto) cells.push(counted("Waiting", "glow", f.waiting));
+  if (f.stardust) cells.push(fact("Stardust", `<button type="button" class="cur-tap" data-cur="stardust" data-cur-here="garden" title="Stardust">${icon("stardust")}${fmt(f.stardust)}</button>`));
+  for (const [k, v] of cells) {
+    const c = h(`<div class="gs-fact"><span class="gs-label"></span><span class="gs-fact-v">${v}</span></div>`);
+    c.querySelector(".gs-label").textContent = k;
+    facts.append(c);
+  }
+  top.append(facts);
+  if (f.auto) top.append(h(`<p class="gs-state">${icon("check")}<span>Glow collects itself</span></p>`));
+  else {
+    const all = h(`<button type="button" class="primary gs-wide" ${f.waiting >= 1 ? "" : "disabled"}>${icon("glow")}<span></span></button>`);
+    all.querySelector("span").textContent = f.waiting >= 1 ? t("Collect {0} glow", fmt(f.waiting)) : t("Nothing to collect yet");
+    all.onclick = () => { collect(game); act(""); };
+    top.append(all);
+    top.append(h(`<p class="gs-state muted">${feature("one_streak") // (one streak: days of finished flashcards)
+      ? (f.goalsLeft === 1 ? t("Collects itself after one more day of finished flashcards") : t("Collects itself after {0} more days of finished flashcards", f.goalsLeft))
+      : f.goalsLeft === 1 ? t("Collects itself after one more daily goal")
+      : t("Collects itself after {0} more daily goals", f.goalsLeft)}</p>`));
+  }
+  if (f.bloom) top.append(h(`<p class="gs-state">${icon("trophy")}<span>Full bloom: every plot holds a fully grown building.</span></p>`));
+  body.append(top);
+
+  // Buildings: one row per plot.
+  const plots = block("Buildings on your farm", `${plotRows(game).filter((p) => p.kind === "built").length} / ${f.plots}`);
+  plots.querySelector(".gs-block-end").title = "Buildings";
+  for (const p of plotRows(game)) {
+    if (p.kind === "empty") {
+      plots.append(row({ pic: art(structureArt(null, 0), 48), name: t("Room for a building"), sub: "Build something to stand on your farm",
+        end: `<span class="gs-row-go">${lineIcon("plus", 18)}<span>Build</span></span>`, open: () => buildPicker(game, p.i, act) }));
+    } else {
+      const s = structure(p.id);
+      const sub = `${tierPips(p.tier)}<span class="gs-amount cur-glow">${icon("glow")}${fmt(p.rate)}</span><span>an hour</span>`;
+      const end = p.stored >= 1 && !f.auto ? `${amount("glow", p.stored)}${chevron()}` : chevron();
+      plots.append(row({ pic: art(structureArt(p.id, p.tier), 48), name: buildingName(s), sub, end, open: () => buildingDetails(game, p.i, act) }));
+    }
+  }
+  body.append(plots);
+
+  // Releasing: the garden's fresh start, with stardust kept for good.
+  const g = garden(game);
+  const grown = game.roster.map((c, i) => [c, i]).filter(([c]) => isGrown(c));
+  const rel = block("Release a creature", null);
+  const helpBtn = h(`<button type="button" class="ghost icon sheet-help" title="What releasing does">${lineIcon("question", 16)}</button>`);
+  helpBtn.onclick = () => releaseHelp(game);
+  rel.querySelector(".gs-block-head").append(helpBtn);
+  if (!grown.length) rel.append(h(`<p class="gs-state muted">You have no fully grown creature yet.</p>`));
+  for (const [c, i] of grown) {
+    const b = h(`<button type="button" class="gs-row-btn danger">${icon("release")}<span>Release</span></button>`);
+    b.onclick = async () => {
+      const ok = await confirmBox(c.name ? t("Release {0}?", c.name) : t("Release this creature?"),
+        "It leaves for good, and your buildings and glow start over. You keep stardust, your other creatures and everything you own.",
+        { ok: "Release", danger: true });
+      if (!ok) return;
+      const r = release(game, i);
+      if (typeof r === "string") { toast(r, { error: true }); return; }
+      sfx("jackpot");
+      toast(`Released. You gained ${r.stardust} stardust.`);
+      announce({ type: "release", xp: 0, tier: "jackpot" });
+      again();
+    };
+    const pic = portrait(c, 44);
+    const r = row({ pic: "", name: c.name || TYPES[c.type].name, sub: `<span>${t("Leaves {0} stardust", stardustGain(game))}</span>${icon("stardust")}`, end: b });
+    r.querySelector(".gs-row-pic").append(pic);
+    rel.append(r);
+  }
+  if (g.released.length) {
+    const p = h(`<p class="gs-state muted"></p>`);
+    p.textContent = t("Set free so far: {0}", g.released.map((x) => x.name || TYPES[x.type].name).join(", "));
+    rel.append(p);
+  }
+  body.append(rel);
+}
+
+/** What releasing does, in a box (the long explanation that used to sit on the screen). */
+function releaseHelp(game) {
+  details((d) => ({
+    title: "Release a creature", pic: art({ file: "icon/stardust.png", w: 16, h: 16 }, 96),
+    facts: [fact("Stardust now", `${icon("stardust")}${fmt(garden(game).stardust)}`), fact("Each one", `+${Math.round(stardustBoost() * 100)}%`)],
+    text: "A fully grown creature can be set free. It leaves your roster and is remembered here. Your buildings and glow start over, and you keep stardust: each one makes every building faster for good, so the next garden grows much quicker. More fully grown buildings at the time means more stardust.",
+    buttons: [{ word: "Close", run: () => d.close() }],
+  }));
+}
+
+/** Choose what to build on an empty plot. */
+function buildPicker(game, i, act) {
+  details((d) => {
+    // One row for each kind of building: what it costs and makes, or what opens it.
+    const list = h(`<div class="gs-build-list"></div>`);
+    for (const o of buildOptions(game, i)) {
+      const sub = o.open
+        ? `${amount("glow", o.cost, !o.can)}<span class="gs-amount cur-glow">${icon("clock")}${fmt(o.rate)}</span><span>an hour</span>`
+        : `<span class="gs-need-line">${icon("lock")}<span class="gs-need"></span></span>`;
+      let end = "";
+      if (o.open) {
+        end = h(`<button type="button" class="${o.can ? "primary " : ""}gs-row-btn"><span>Build</span></button>`);
+        end.disabled = !o.can;
+        end.onclick = () => { if (act(build(game, i, o.id))) d.close(); };
+      } else if (o.key) { // (the farm: a key skips this building's milestone)
+        end = h(`<button type="button" class="gs-row-btn">${icon("key")}<span>Use a key</span></button>`);
+        end.onclick = () => { if (act(useKey(game, o.id))) d.redraw(); };
+      }
+      const r = row({ pic: art(structureArt(o.id, 1), 32), name: o.name, sub, end, dim: !o.open });
+      if (!o.open) r.querySelector(".gs-need").textContent = o.need;
+      r.title = o.text;
+      list.append(r);
+    }
+    return {
+      title: t("Build on your farm"),
+      facts: [counted("You have", "glow", garden(game).glow)], more: list,
+      buttons: [{ word: "Close", run: () => d.close() }],
+    };
+  });
+}
+
+/** A building's details opened from the farm (prototype "farm": a building tapped where it stands). */
+export function openBuilding(game, i, changed = () => {}) {
+  const act = (problem, sound = "lucky") => { if (problem) { toast(problem, { error: true }); return false; } sfx(sound); saveGame(); changed(); return true; };
+  buildingDetails(game, i, act);
+}
+
+/** A building's details: its picture, tier, glow an hour, what waits in it, the habit it likes; Collect and Grow. */
+function buildingDetails(game, i, act) {
+  details((d) => {
+    const p = plotRows(game)[i];
+    if (!p || p.kind !== "built") return null;
+    const s = structure(p.id);
+    const auto = gardenFacts(game).auto;
+    const facts = [fact("Tier", `${tierPips(p.tier)}<span>${p.tier} / 3</span>`), counted("An hour", "glow", p.rate)];
+    if (!auto) facts.push(counted("Waiting", "glow", p.stored));
+    facts.push(fact("Does best for", s.trait ? `${icon(`trait_${s.trait}`)}<span>${HABIT[s.trait]}</span>` : `<span>Everyone</span>`));
+    const redo = (problem) => { if (act(problem)) d.redraw(); };
+    const buttons = [];
+    if (!auto) buttons.push({ word: "Collect", pic: icon("glow"), disabled: p.stored < 1, run: () => { collect(game, i); redo(""); } });
+    else buttons.push({ word: "Close", run: () => d.close() });
+    if (p.cost === null) buttons.push({ word: "Fully grown", pic: icon("check"), disabled: true, run: () => {} });
+    else buttons.push({ word: "Grow", extra: amount("glow", p.cost), primary: true, disabled: !p.can, run: () => redo(upgrade(game, i)) });
+    const short = p.cost !== null && !p.can ? Math.ceil(p.cost - garden(game).glow) : 0;
+    const job = FARM_JOBS[p.id]; // (its farm job, and moving it on the farm)
+    if (job) buttons.unshift({ word: "Move it", run: () => { d.close(); window.dispatchEvent(new CustomEvent("tamkeen-farm-move", { detail: { i } })); } });
+    return {
+      title: buildingName(s), pic: art(structureArt(p.id, p.tier), 128), facts, text: job ? `${t(s.text)} ${t(job)}` : s.text, buttons,
+      note: short > 0 ? t("You need {0} more glow.", short) : "",
+    };
+  });
+}
+
+// ---------- Supplies ----------
+
+/** The Supplies screen: food for the creature in the habitat, then useful things in blocks by what they are for. */
+export function suppliesPanel(body, game, changed, go = () => {}) {
+  tick(game);
+  const again = () => { saveGame(); changed(); redrawKeeping(body, () => suppliesPanel(body, game, changed, go)); };
+  const c = game.creature;
+  const egg = formOf(c).id === "egg";
+  body.replaceChildren();
+
+  // Food: who eats it, how cared for it is, and the six foods.
+  const fedToday = c.fed && c.fed.day === dayKey() ? c.fed.n : 0;
+  const helpBtn = h(`<button type="button" class="ghost icon sheet-help" title="How hearts work">${lineIcon("question", 16)}</button>`);
+  helpBtn.onclick = () => openEarned("heart", game, () => {}, { over: true });
+  const food = block("Food", helpBtn);
+  const who = h(`<div class="gs-who"><span class="gs-who-pic"></span><span class="gs-row-text"><span class="gs-row-name"></span>
+    <span class="gs-row-sub"></span></span></div>`);
+  who.querySelector(".gs-who-pic").append(egg ? h(icon(`egg`, 32)) : portrait(c, 44));
+  who.querySelector(".gs-row-name").textContent = c.name || (egg ? "Your egg" : "Your creature");
+  const sub = who.querySelector(".gs-row-sub");
+  if (egg) sub.textContent = "Hatch your egg first; then it can be fed.";
+  else sub.innerHTML = `${heartsRow(c)}<span>${t("Fed {0} of {1} today", Math.min(fedToday, FEEDS_PER_DAY), FEEDS_PER_DAY)}</span>`;
+  food.append(who);
+  const foods = grid();
+  for (const f of FOODS) {
+    const have = game.items[f.id] || 0;
+    const fav = f.loves === c.type && !egg;
+    foods.append(tile({ pic: art({ file: `icon/${f.id}.png`, w: 16, h: 16 }, 48), name: f.name, count: have,
+      sub: `${fav ? icon("heart_full") : ""}${amount("glow", f.glow, garden(game).glow < f.glow)}`, open: () => foodDetails(game, f, again) }));
+  }
+  food.append(foods);
+  body.append(food);
+
+  // Supplies, in blocks by what they are for.
+  const boosting = game.boostUntil && Date.now() / 1000 < game.boostUntil;
+  for (const bl of supplyBlocks()) {
+    const b = block(bl.label);
+    const g = grid();
+    for (const s of bl.items) {
+      const have = game.items[s.id] || 0;
+      let sub = s.glow ? amount("glow", s.glow, garden(game).glow < s.glow) : amount("gems", s.gems, game.gems < s.gems);
+      if (s.id === "xp_boost" && boosting) sub = `${icon("xp_boost")}<span>${t("{0} min left", minutesLeft(game))}</span>`;
+      else if (s.id === "incubator" && game.incubating != null) sub = `${icon("incubator")}<span>Warming</span>`;
+      g.append(tile({ pic: art(s, 48), name: s.name, sub, count: s.id === "egg" ? null : have, open: () => supplyDetails(game, s, again) }));
+    }
+    b.append(g);
+    body.append(b);
+  }
+
+  // Gems for glow (prototype "gem_glow", idle.buyGemWithGlow): the day's first for 5,000 glow, each more that day double.
+  if (feature("gem_glow")) {
+    const b = block("Gems");
+    const g = grid();
+    const price = gemGlowPrice(game);
+    g.append(tile({ pic: art(GEM_PIC, 48), name: "Gem", sub: amount("glow", price, garden(game).glow < price), open: () => gemDetails(game, again) }));
+    b.append(g);
+    body.append(b);
+  }
+}
+
+const GEM_PIC = { file: "icon/gem.png", w: 16, h: 16 };
+/** A gem bought with glow: the price now, and under it what the next one today will cost. */
+function gemDetails(game, again) {
+  details((d) => {
+    const glow = garden(game).glow;
+    const price = gemGlowPrice(game);
+    const next = t("Next one today: {0}", fmt(gemGlowPrice(game, new Date(), 1)));
+    return {
+      title: "Gem", pic: art(GEM_PIC, 96),
+      facts: [fact("You have", amount("gems", game.gems)), fact("Price", amount("glow", price)),
+        fact("Bought today", `<span>${gemsBoughtToday(game)}</span>`)],
+      text: "Gems buy supplies. Each gem you buy in a day costs twice the one before; tomorrow it starts again at 5,000 glow.",
+      note: [glow < price ? needGlow(game, price) : "", next].filter(Boolean).join(" "),
+      buttons: [
+        { word: "Close", run: () => d.close() },
+        { word: "Buy", extra: amount("glow", price), primary: true, disabled: glow < price, run: () => {
+          const p = buyGemWithGlow(game);
+          if (p) { toast(p, { error: true }); return; }
+          sfx("lucky");
+          toast(t("You bought a gem. Next one today: {0}", fmt(gemGlowPrice(game))));
+          d.close();
+          again();
+        } },
+      ],
+    };
+  });
+}
+
+const minutesLeft = (game) => Math.ceil((game.boostUntil - Date.now() / 1000) / 60);
+const needGlow = (game, n) => { const k = Math.ceil(n - garden(game).glow); return k > 0 ? t("You need {0} more glow.", k) : ""; };
+const needGems = (game, n) => { const k = n - game.gems; return k > 0 ? `You need ${k} more gem${k === 1 ? "" : "s"}.` : ""; };
+
+function foodDetails(game, f, again) {
+  details((d) => {
+    const c = game.creature;
+    const egg = formOf(c).id === "egg";
+    const have = game.items[f.id] || 0;
+    const fedToday = c.fed && c.fed.day === dayKey() ? c.fed.n : 0;
+    const full = fedToday >= FEEDS_PER_DAY;
+    const glow = garden(game).glow;
+    const why = egg ? "Hatch your egg first; then it can be fed." : full ? "It is full for today." : !have ? "Buy one to feed it." : "";
+    return {
+      title: f.name, pic: art({ file: `icon/${f.id}.png`, w: 16, h: 16 }, 96),
+      facts: [fact("You have", `<span>${have}</span>`), fact("Price", amount("glow", f.glow)),
+        fact("Loved by", `${icon(`type_${f.loves}`)}<span>${t(TYPES[f.loves].name)}</span>`), fact("Fed today", `<span>${Math.min(fedToday, FEEDS_PER_DAY)} / ${FEEDS_PER_DAY}</span>`)],
+      text: f.loves === c.type && !egg ? "Its favourite: it counts double." : "",
+      note: glow < f.glow ? needGlow(game, f.glow) : why,
+      buttons: [
+        { word: "Buy", extra: amount("glow", f.glow), disabled: glow < f.glow, run: () => {
+          const p = buySupply(game, f.id);
+          if (p) { toast(p, { error: true }); return; }
+          sfx("common");
+          again();
+          d.redraw();
+        } },
+        { word: "Feed", pic: icon("heart_full"), primary: true, disabled: !have || egg || full, run: () => {
+          const r = feed(game, f.id);
+          if (typeof r === "string") { toast(r, { error: true }); return; }
+          sfx("pet");
+          toast(r.loved ? "It loves that!" : "Yum.");
+          announce({ type: "feed", xp: 0, tier: r.loved ? "lucky" : "common" });
+          again();
+          d.redraw();
+        } },
+      ],
+    };
+  });
+}
+
+/** What using a supply does, where it is not a button here. */
+const USED = { key: "Use it on the Garden page.", potion: "Use it during a wild battle." };
+
+function supplyDetails(game, s, again) {
+  details((d) => {
+    const have = game.items[s.id] || 0;
+    const price = s.glow ? amount("glow", s.glow) : amount("gems", s.gems);
+    const short = s.glow ? garden(game).glow < s.glow : game.gems < s.gems;
+    const bought = () => {
+      const p = buySupply(game, s.id);
+      if (p) { toast(p, { error: true }); return; }
+      sfx("lucky");
+      if (s.id === "egg") toast("A new egg is with your creatures.");
+      again();
+      d.redraw();
+    };
+    const facts = [];
+    if (s.id !== "egg") facts.push(fact("You have", `<span>${have}</span>`));
+    facts.push(fact("Price", price));
+    const buyBtn = { word: "Buy", extra: price, disabled: short, run: bought };
+    let use = null;
+    let state = USED[s.id] || "";
+    if (s.id === "xp_boost") {
+      const boosting = game.boostUntil && Date.now() / 1000 < game.boostUntil;
+      if (boosting) state = t("Running for {0} more min", minutesLeft(game));
+      use = { word: boosting ? "Add 20 more minutes" : "Use now", primary: true, disabled: !have, run: () => {
+        const p = useBoost(game);
+        if (p) { toast(p, { error: true }); return; }
+        sfx("lucky");
+        toast(`XP is doubled for ${BOOST_MINUTES} minutes. Go and study!`);
+        again();
+        d.redraw();
+      } };
+    } else if (s.id === "incubator") {
+      const eggIndex = game.roster.findIndex((r, i) => i !== game.active && formOf(r).id === "egg" && r.seed !== game.incubating);
+      state = game.incubating != null ? "An egg is warming." : eggIndex < 0 ? "You need a spare egg that isn't out in the habitat" : "";
+      use = { word: "Warm an egg", primary: true, disabled: !have || eggIndex < 0, run: () => {
+        const p = incubate(game, eggIndex);
+        if (p) { toast(p, { error: true }); return; }
+        sfx("lucky");
+        toast("The egg is warming: it grows as your creature does.");
+        again();
+        d.redraw();
+      } };
+    }
+    const note = short ? (s.glow ? needGlow(game, s.glow) : needGems(game, s.gems)) : state;
+    return {
+      title: s.name, pic: art(s, 96), facts, text: s.text, note,
+      buttons: use ? [buyBtn, use] : [{ word: "Close", run: () => d.close() }, { ...buyBtn, primary: true }],
+    };
+  });
+}

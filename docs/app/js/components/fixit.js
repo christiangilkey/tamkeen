@@ -1,3 +1,202 @@
-import*as D from"../app.js";import{h as F}from"../app.js";import{icon as H}from"../icons.js";import{t as a}from"../i18n.js";import{openModal as K}from"./modal.js";import{causeOf as G,fixFor as y,fixGate as N,goesToSettings as L,isCause as A}from"../fixes.js";const b=N(),g=()=>D.systemAccess||{};function P(){try{const e=g().device&&g().device();if(e)return e}catch{}return"web"}function U(){const e=`${typeof navigator<"u"&&(navigator.userAgentData?.platform||navigator.platform||navigator.userAgent)||""}`;return/Mac/i.test(e)?"mac":/Win/i.test(e)?"windows":"linux"}async function C(e){const o=g().state;if(o)try{const n=await o(e);if(n)return n}catch{}try{const n=await navigator.permissions.query({name:e});return n&&n.state?n.state:""}catch{return""}}async function V(){try{return(await navigator.mediaDevices.getUserMedia({audio:!0})).getTracks().forEach(o=>o.stop()),!0}catch{return!1}}async function j(e){const o=g().openSettings;if(!o)return!1;try{return!!await o(e)}catch{return!1}}export function offerFix(e,o={}){if(typeof document>"u"||typeof location>"u"||location.pathname==="/embed")return!1;const n=A(e)?e:G(e);if(!n)return!1;const c=o.message||(A(e)?"":String(e&&e.message||e||"")),t={device:P(),os:U(),message:c,run:!!o.run};if(L(y(n,t))&&location.hash.startsWith("#/settings"))return!1;const f={cause:n,env:t,opts:o};return b.ask(n,Date.now(),f)==="show"&&O(f),!0}function M(e){e&&setTimeout(()=>{if(L(y(e.cause,e.item.env))&&location.hash.startsWith("#/settings")){M(b.closed(e.cause,"skipped",Date.now()));return}O(e.item)},350)}async function O(e){const{cause:o,opts:n}=e,c={...e.env};o==="mic"&&(c.state=await C("microphone"));let t=y(o,c),f="dismissed";const m=document.activeElement,i=K({title:a(t.title),cls:"fix-back",cross:!1,onClose:()=>{if(window.removeEventListener("keydown",q,!0),window.removeEventListener("hashchange",p),window.removeEventListener("popstate",p),m&&m.isConnected&&typeof m.focus=="function")try{m.focus({preventScroll:!0})}catch{}M(b.closed(o,f,Date.now()))}}),u=i.el.querySelector(".modal-box");u.classList.add("fix-box"),u.setAttribute("role","alertdialog"),i.body.innerHTML=`<p class="fix-text"></p><p class="fix-note" hidden></p>
-    <div class="fix-actions"><button type="button" class="primary fix-go"></button><button type="button" class="ghost fix-no"></button></div>`;const k=F('<div class="fix-ico" aria-hidden="true"></div>');i.el.querySelector(".modal-head").prepend(k);const v=i.body.querySelector(".fix-text"),S=i.body.querySelector(".fix-note"),r=i.body.querySelector(".fix-go"),w=i.body.querySelector(".fix-no"),E=i.el.querySelector(".modal-head h2");E.id=`fix-title-${o}`,v.id=`fix-text-${o}`,u.setAttribute("aria-labelledby",E.id),u.setAttribute("aria-describedby",v.id);const T=()=>{k.innerHTML=H(t.icon||"settings",30),i.setTitle(a(t.title)),v.textContent=a(t.text),r.textContent=a(t.button)};T(),w.textContent=a("Dismiss"),w.onclick=()=>i.close();const l=()=>{f="fixed",i.close()};r.onclick=async()=>{if(t.run&&n.run){l(),n.run();return}if(t.href){l(),n.goTo?n.goTo(t.href):location.hash=t.href;return}if(t.step==="voices"){l();const{openVoiceSettings:x}=await import("../devicevoice.js");await x()||(location.hash="#/settings?s=voices&show=cardvoice");return}if(t.step==="system"){l(),await j(t.perm);return}r.disabled=!0;const s=await V();if(r.disabled=!1,!i.el.isConnected)return;if(s){l(),D.toast(a("The microphone is allowed now. Try again."),{timeout:3e3});return}const d=t;c.state=await C("microphone"),t=y(o,c),T(),t.step===d.step&&t.text===d.text&&(S.textContent=a("The microphone is still blocked."),S.hidden=!1),r.focus()};const q=s=>{const d=document.querySelectorAll(".modal-back");if(d[d.length-1]!==i.el)return;if(s.stopPropagation(),s.key==="Escape"){s.preventDefault(),i.close();return}const x=u.contains(document.activeElement);if(s.key==="Tab"){s.preventDefault();const h=[r,w].filter($=>!$.disabled),W=h.indexOf(document.activeElement);h[(W+(s.shiftKey?-1:1)+h.length)%h.length].focus();return}!x&&(s.key==="Enter"||s.key===" ")&&s.preventDefault()},p=()=>i.close();window.addEventListener("keydown",q,!0),window.addEventListener("hashchange",p),window.addEventListener("popstate",p),r.focus()}
-//# sourceMappingURL=fixit.js.map
+// The popup for a problem the learner can put right: centred over the dimmed page, a line icon, a
+// short title, one sentence saying what is wrong and how to fix it, a teal button that goes straight
+// to the fix (Settings at the exact setting, or the system's permission page) and "Dismiss". It
+// replaces the red message at the bottom of the screen for every such cause (web/js/fixes.js says
+// which ones and where they are fixed); each shell's toast() sends those here, so none can stack.
+//
+//   - One at a time: while a cause's popup is open, the same cause opens nothing more; another cause
+//     waits for it. After Dismiss (Esc, or a tap beside it) the same cause stays quiet for a few
+//     minutes (fixes.js QUIET_MS).
+//   - It never answers or turns a review card: it takes every key while it is on top (Esc closes it,
+//     Tab stays inside it, Enter and Space press its own buttons) and covers the page.
+//   - A permission: when it can still be asked for, the button asks again; when only the system can
+//     switch it back on, it opens the system's settings for Tamkeen (Android: App info; iPhone:
+//     Tamkeen's page in Settings; Windows/macOS: the microphone privacy page). A web page can't open
+//     its browser's settings, so there it says where they are and the button asks again.
+// Shared by every version. The shells provide `systemAccess` (how a permission stands, and opening the
+// system's settings); without it (or a part of it) the browser's own ways are used.
+
+import * as shell from "../app.js";
+import { h } from "../app.js";
+import { icon } from "../icons.js";
+import { t } from "../i18n.js";
+import { openModal } from "./modal.js";
+import { causeOf, fixFor, fixGate, goesToSettings, isCause } from "../fixes.js";
+
+const gate = fixGate();
+
+const access = () => shell.systemAccess || {};
+
+/** Which kind of device this is: "android", "ios", "desktop" (the computer's own window) or "web". */
+function device() {
+  try { const d = access().device && access().device(); if (d) return d; } catch { /* the browser's ways */ }
+  return "web";
+}
+function computerOs() {
+  const p = `${(typeof navigator !== "undefined" && (navigator.userAgentData?.platform || navigator.platform || navigator.userAgent)) || ""}`;
+  return /Mac/i.test(p) ? "mac" : /Win/i.test(p) ? "windows" : "linux";
+}
+
+/** How permission `name` stands now: "granted", "prompt", "denied" or "" (can't be told). */
+async function permissionState(name) {
+  const own = access().state;
+  if (own) { try { const s = await own(name); if (s) return s; } catch { /* the browser's way */ } }
+  try {
+    const r = await navigator.permissions.query({ name });
+    return r && r.state ? r.state : "";
+  } catch { return ""; } // (Firefox and older browsers can't be asked about the microphone)
+}
+
+/** Ask for the microphone again (the system or the browser shows its question when it still may).
+ * Resolves true once it is allowed; the sound is switched straight off again. */
+async function askMicrophone() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach((tr) => tr.stop());
+    return true;
+  } catch { return false; }
+}
+
+/** Open the system's settings for Tamkeen (or, on the computer, its microphone privacy page). */
+async function openSystemSettings(name) {
+  const open = access().openSettings;
+  if (!open) return false;
+  try { return !!(await open(name)); } catch { return false; }
+}
+
+/**
+ * Show the popup for `what`: a cause (fixes.js CAUSES), an error or a message. Returns true when it is
+ * a problem the learner can fix (the popup is on screen, waiting its turn, or quiet after Dismiss: say
+ * nothing else about it), false when it isn't (show the message as before). `opts`: `run` (the
+ * button's own action instead of a page, e.g. signing in), `goTo(href)` (going to a page from inside
+ * another box, which closes that box first), `message` (the words, when `what` is a cause).
+ */
+export function offerFix(what, opts = {}) {
+  if (typeof document === "undefined" || typeof location === "undefined") return false;
+  if (location.pathname === "/embed") return false; // (the player inside another app: no pages to go to)
+  const cause = isCause(what) ? what : causeOf(what);
+  if (!cause) return false;
+  const message = opts.message || (isCause(what) ? "" : String((what && what.message) || what || ""));
+  const env = { device: device(), os: computerOs(), message, run: !!opts.run };
+  // Already in Settings: a popup sending the learner there would be no help (the message is shown as before).
+  if (goesToSettings(fixFor(cause, env)) && location.hash.startsWith("#/settings")) return false;
+  const item = { cause, env, opts };
+  if (gate.ask(cause, Date.now(), item) === "show") show(item);
+  return true;
+}
+
+/** The popup that waited its turn, a moment after the last one closed: unless it would send the
+ * learner into Settings while they are there now (they went to fix the last one), which passes it over. */
+function showNext(next) {
+  if (!next) return;
+  setTimeout(() => {
+    if (goesToSettings(fixFor(next.cause, next.item.env)) && location.hash.startsWith("#/settings")) {
+      showNext(gate.closed(next.cause, "skipped", Date.now()));
+      return;
+    }
+    show(next.item);
+  }, 350);
+}
+
+async function show(item) {
+  const { cause, opts } = item;
+  const env = { ...item.env };
+  if (cause === "mic") env.state = await permissionState("microphone");
+  let fix = fixFor(cause, env);
+  let how = "dismissed";  // until its button is pressed: Dismiss, Esc, a tap beside it, or another page
+
+  const before = document.activeElement;
+  const m = openModal({
+    title: t(fix.title), cls: "fix-back", cross: false,
+    onClose: () => {
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("hashchange", onAway);
+      window.removeEventListener("popstate", onAway);
+      if (before && before.isConnected && typeof before.focus === "function") { try { before.focus({ preventScroll: true }); } catch { /* gone */ } }
+      showNext(gate.closed(cause, how, Date.now()));
+    },
+  });
+  const box = m.el.querySelector(".modal-box");
+  box.classList.add("fix-box");
+  box.setAttribute("role", "alertdialog");
+  m.body.innerHTML = `<p class="fix-text"></p><p class="fix-note" hidden></p>
+    <div class="fix-actions"><button type="button" class="primary fix-go"></button><button type="button" class="ghost fix-no"></button></div>`;
+  const ico = h(`<div class="fix-ico" aria-hidden="true"></div>`);
+  m.el.querySelector(".modal-head").prepend(ico);  // (the icon above the title)
+  const text = m.body.querySelector(".fix-text"), note = m.body.querySelector(".fix-note");
+  const go = m.body.querySelector(".fix-go"), no = m.body.querySelector(".fix-no");
+  const head = m.el.querySelector(".modal-head h2");
+  head.id = `fix-title-${cause}`;
+  text.id = `fix-text-${cause}`;
+  box.setAttribute("aria-labelledby", head.id);
+  box.setAttribute("aria-describedby", text.id);
+  const paint = () => {
+    ico.innerHTML = icon(fix.icon || "settings", 30);
+    m.setTitle(t(fix.title));
+    text.textContent = t(fix.text);
+    go.textContent = t(fix.button);
+  };
+  paint();
+  no.textContent = t("Dismiss");
+  no.onclick = () => m.close();
+
+  const done = () => { how = "fixed"; m.close(); };
+  go.onclick = async () => {
+    if (fix.run && opts.run) { done(); opts.run(); return; }
+    if (fix.href) {
+      done();
+      if (opts.goTo) opts.goTo(fix.href); else location.hash = fix.href;
+      return;
+    }
+    if (fix.step === "voices") {  // Android: the phone's own text-to-speech settings
+      done();
+      const { openVoiceSettings } = await import("../devicevoice.js");
+      if (!(await openVoiceSettings())) location.hash = "#/settings?s=voices&show=cardvoice";
+      return;
+    }
+    if (fix.step === "system") {
+      done();
+      await openSystemSettings(fix.perm);
+      return;
+    }
+    // Ask for it again.
+    go.disabled = true;
+    const ok = await askMicrophone();
+    go.disabled = false;
+    if (!m.el.isConnected) return;
+    if (ok) { done(); shell.toast(t("The microphone is allowed now. Try again."), { timeout: 3000 }); return; }
+    // Still not allowed: how it stands now decides what the button does next (on a phone the
+    // system's settings, once Android or the iPhone won't ask any more).
+    const was = fix;
+    env.state = await permissionState("microphone");
+    fix = fixFor(cause, env);
+    paint();
+    if (fix.step === was.step && fix.text === was.text) {
+      note.textContent = t("The microphone is still blocked.");
+      note.hidden = false;
+    }
+    go.focus();
+  };
+
+  // While it is on top it takes every key, so nothing reaches the page behind it (a review card).
+  const onKey = (e) => {
+    const all = document.querySelectorAll(".modal-back");
+    if (all[all.length - 1] !== m.el) return; // another box over it answers its own keys
+    e.stopPropagation();
+    if (e.key === "Escape") { e.preventDefault(); m.close(); return; }
+    const inside = box.contains(document.activeElement);
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const order = [go, no].filter((b) => !b.disabled);
+      const at = order.indexOf(document.activeElement);
+      order[(at + (e.shiftKey ? -1 : 1) + order.length) % order.length].focus();
+      return;
+    }
+    if (!inside && (e.key === "Enter" || e.key === " ")) e.preventDefault();
+  };
+  const onAway = () => m.close(); // another page, or the phone's back button
+  window.addEventListener("keydown", onKey, true);
+  window.addEventListener("hashchange", onAway);
+  window.addEventListener("popstate", onAway);
+  go.focus();
+}

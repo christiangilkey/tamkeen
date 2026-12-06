@@ -7800,6 +7800,7 @@
 "Downloading the vowel model… {0}%":"모음 모델 다운로드하는 중… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"아랍어 모음 부호에는 모음 모델이 필요해요({0} MB, 표준 아랍어).{1}",
 "Version {0} is ready":"{0} 버전이 준비되었습니다",
+"The Content tab opens again in the web app":"웹 앱에서 콘텐츠 탭이 다시 열립니다",
 "Screens that did not load now try again by themselves":"불러오지 못한 화면이 이제 스스로 다시 시도합니다",
 "Change your date of birth any time in Settings":"설정에서 언제든 생년월일을 바꿀 수 있습니다",
 "The web app opens much faster":"웹 앱이 훨씬 빨리 열립니다",

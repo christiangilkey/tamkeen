@@ -1,2 +1,135 @@
-import{calm as y,glows as M}from"./daylight-ui.js";import{NIGHT_DARK as A}from"./daylight.js";import{FIRE as p,HUT as g,LOGS as R,MOMENT_MS as w,OVERLOOK_WAYSTONE as c,PERCHES as L,RING as u,STEPS as d,TELESCOPE as x,arriving as T,flyers as v,perchFrame as F,ringAt as I}from"./glyphrewards.js";const G=t=>{try{return localStorage.getItem(t)}catch{return null}},N=(t,e)=>{try{localStorage.setItem(t,e)}catch{}},E={};export function momentOf(t,e){return E[t]!==void 0?Math.min(1,(e-E[t])/w[t]):y()||G(`glyphMoment:${t}`)?1:(N(`glyphMoment:${t}`,"1"),E[t]=e,0)}function i(t,e,a,o,l=0,n=e.width,s=!1){t.save(),t.translate(Math.round(a),Math.round(o)),s&&t.scale(-1,1),t.drawImage(e,l*n,0,n,e.height,-Math.round(n/2),-e.height,n,e.height),t.restore()}export function songScene(t,{ctx:e,img:a,now:o,width:l,musician:n=null}){const s=a("glyph/songbird.png");if(s){const f=momentOf("songs",o);if(L.forEach((r,m)=>{let b=r.x,k=r.y,O=y()?0:F(m,o),z=!!r.flip;if(f<1){const S=T(r,m,f);b=S.x,k=S.y,S.landed||(O=2+(Math.floor(o/120)+m)%2,z=!1)}t.push({y:r.y>60?r.y:400,draw:()=>i(e,s,b,k,O,8,z)})}),!y())for(const r of v(o,l))t.push({y:400,draw:()=>i(e,s,r.x,r.y,r.frame,8,r.flip)})}const h=a("glyph/notes.png");h&&n&&!y()&&t.push({y:n.y+.5,draw:()=>{for(let f=0;f<3;f++){const r=(o/2400+f/3)%1;e.globalAlpha=Math.max(0,1-r*1.2),i(e,h,n.x+6+Math.sin(r*6+f)*4+r*6,n.y-30-r*22,f%2,6)}e.globalAlpha=1}})}export function circleScene(t,{ctx:e,img:a,now:o,lit:l}){const n=a("glyph/log.png");if(n)for(const r of R)t.push({y:r.y-1,draw:()=>i(e,n,r.x,r.y,0,16,!!r.flip)});const s=a("glyph/campfire.png");if(!s)return;const h=momentOf("stories",o),f=l||h<1?1+(y()?0:Math.floor(o/140)%3):0;t.push({y:p.y,draw:()=>{if(i(e,s,p.x,p.y+2,f,16),h<1){e.fillStyle=`rgba(255, 216, 96, ${(1-h).toFixed(2)})`;for(let r=0;r<10;r++)e.fillRect(Math.round(p.x-8+r*7%17),Math.round(p.y-12-h*30-r*5%11),1,1)}}})}export const fireLight=()=>[p.x,p.y-8,34,.7];export function stepsScene(t,{ctx:e,img:a,now:o}){const l=a("glyph/steps.png");if(!l)return;const n=momentOf("north",o);t.push({y:d.y-1,draw:()=>{if(e.globalAlpha=Math.min(1,n*1.4),i(e,l,d.x,d.y+1),e.globalAlpha=1,n<1){e.fillStyle=`rgba(200, 184, 180, ${(.8*(1-n)).toFixed(2)})`;for(let s=0;s<12;s++)e.fillRect(Math.round(d.x-14+s*9%29),Math.round(d.y-4-n*16-s*7%20),2,2)}}})}export function overlookScene(t,{ctx:e,img:a}){const o=a("glyph/hut.png"),l=a("glyph/telescope.png"),n=a("cave/waystone.png");o&&t.push({y:g.y-1,draw:()=>i(e,o,g.x,g.y+2)}),l&&t.push({y:x.y-1,draw:()=>i(e,l,x.x,x.y+2)}),n&&t.push({y:c.y-1,draw:()=>i(e,n,c.x,c.y,0,16)})}export function overlookLights(t,e){M(t,[[g.x-13,g.y-14,12,.5],[g.x+12,g.y-16,8,.4]],e),M(t,[[c.x,c.y-20,14,.45]],e,[110,230,255])}export function ringScene(t,{ctx:e,img:a,now:o}){const l=a("glyph/ring.png");if(!l)return;const n=momentOf("awaken",o),s=I(y()?0:o,n),h=y()?0:Math.floor(o/260)%4;t.push({y:101,draw:()=>e.drawImage(l,h*u.size,0,u.size,u.size,Math.round(s.x-u.size/2),Math.round(s.y-u.size/2),u.size,u.size)})}export function awakenLight(t,e){const a=I(y()?0:e,momentOf("awaken",e)),o=y()?1:1+.12*Math.sin(e/500);M(t,[[a.x,a.y,26,.42*o]],A,[130,240,255]),M(t,[[160,70,150,.16]],A,[90,190,255])}
-//# sourceMappingURL=glyphrewards-ui.js.map
+// Drawing the Wellspring Glyph's chapter rewards (glyphrewards.js says where everything is; habitat.js calls these as it
+// draws the village, the trail, the Overlook and the cave). Every picture is hand-drawn (game-art/glyph/, from
+// game/art-src/glyph/*.aseprite; the elder is game-art/muffle/elder.png); the code only places them, picks a frame and
+// lays the light on.
+//
+// A reward's MOMENT (its first showing on this device: the birds flying in, the fire catching, the steps uncovered, the
+// ring rising) plays once per device (localStorage `glyphMoment:<id>`); the chapter's card (glyph-ui.js
+// celebrateChapters) plays once per game. With "reduce motion" the moments are skipped and nothing flutters or turns.
+
+import { calm, glows } from "./daylight-ui.js";
+import { NIGHT_DARK } from "./daylight.js";
+import { FIRE, HUT, LOGS, MOMENT_MS, OVERLOOK_WAYSTONE, PERCHES, RING, STEPS, TELESCOPE, arriving, flyers, perchFrame,
+  ringAt } from "./glyphrewards.js";
+
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage off */ } };
+const began = {};
+/** How far through its moment chapter `id`'s reward is (0..1; 1 when its moment has played on this device). The first
+ * call on a device starts it. */
+export function momentOf(id, now) {
+  if (began[id] !== undefined) return Math.min(1, (now - began[id]) / MOMENT_MS[id]);
+  if (calm() || lsGet(`glyphMoment:${id}`)) return 1;
+  lsSet(`glyphMoment:${id}`, "1");
+  began[id] = now;
+  return 0;
+}
+
+/** A picture standing on its foot (x the middle, y the bottom), optionally a frame of a strip and mirrored. */
+function stand(ctx, pic, x, y, frame = 0, fw = pic.width, flip = false) {
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y));
+  if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(pic, frame * fw, 0, fw, pic.height, -Math.round(fw / 2), -pic.height, fw, pic.height);
+  ctx.restore();
+}
+
+// ---------- 500: Songs Return ----------
+/** The village's songbirds (on their perches, singing now and then; a pair flying over now and then; on the first
+ * visit after the chapter, the flock flying in) and the notes rising from the musician (`musician`: where it stands).
+ * `width`: the field's. */
+export function songScene(out, { ctx, img, now, width, musician = null }) {
+  const bird = img("glyph/songbird.png");
+  if (bird) {
+    const k = momentOf("songs", now);
+    PERCHES.forEach((p, i) => {
+      let x = p.x, y = p.y, frame = calm() ? 0 : perchFrame(i, now), flip = !!p.flip;
+      if (k < 1) {
+        const a = arriving(p, i, k);
+        x = a.x; y = a.y;
+        if (!a.landed) { frame = 2 + ((Math.floor(now / 120) + i) % 2); flip = false; }
+      }
+      out.push({ y: p.y > 60 ? p.y : 400, draw: () => stand(ctx, bird, x, y, frame, 8, flip) }); // (on the roofs: over everything)
+    });
+    if (!calm()) for (const f of flyers(now, width)) out.push({ y: 400, draw: () => stand(ctx, bird, f.x, f.y, f.frame, 8, f.flip) });
+  }
+  const notes = img("glyph/notes.png");
+  if (notes && musician && !calm()) {
+    out.push({ y: musician.y + 0.5, draw: () => {
+      for (let i = 0; i < 3; i++) { // three notes in turn, each rising and drifting for 2.4 s
+        const t = ((now / 2400) + i / 3) % 1;
+        ctx.globalAlpha = Math.max(0, 1 - t * 1.2);
+        stand(ctx, notes, musician.x + 6 + Math.sin(t * 6 + i) * 4 + t * 6, musician.y - 30 - t * 22, i % 2, 6);
+      }
+      ctx.globalAlpha = 1;
+    } });
+  }
+}
+
+// ---------- 1,500: The Story Circle ----------
+/** The campfire and its log seats; the fire lit (`lit`: the evening), and on the first showing sparks flying up. */
+export function circleScene(out, { ctx, img, now, lit }) {
+  const log = img("glyph/log.png");
+  if (log) for (const l of LOGS) out.push({ y: l.y - 1, draw: () => stand(ctx, log, l.x, l.y, 0, 16, !!l.flip) });
+  const fire = img("glyph/campfire.png");
+  if (!fire) return;
+  const k = momentOf("stories", now);
+  const frame = lit || k < 1 ? 1 + (calm() ? 0 : Math.floor(now / 140) % 3) : 0;
+  out.push({ y: FIRE.y, draw: () => {
+    stand(ctx, fire, FIRE.x, FIRE.y + 2, frame, 16);
+    if (k < 1) { // (catching: sparks up from it)
+      ctx.fillStyle = `rgba(255, 216, 96, ${(1 - k).toFixed(2)})`;
+      for (let i = 0; i < 10; i++) ctx.fillRect(Math.round(FIRE.x - 8 + ((i * 7) % 17)), Math.round(FIRE.y - 12 - k * 30 - ((i * 5) % 11)), 1, 1);
+    }
+  } });
+}
+/** The fire's warm light after dark (and in the evening): [x, y, radius, strength]. */
+export const fireLight = () => [FIRE.x, FIRE.y - 8, 34, 0.7];
+
+// ---------- 2,000: The North Road ----------
+/** The steps up the hill between the trail's pillars (on the first showing: uncovered, the grass and stones fading
+ * off them, dust rising). */
+export function stepsScene(out, { ctx, img, now }) {
+  const steps = img("glyph/steps.png");
+  if (!steps) return;
+  const k = momentOf("north", now);
+  out.push({ y: STEPS.y - 1, draw: () => {
+    ctx.globalAlpha = Math.min(1, k * 1.4);
+    stand(ctx, steps, STEPS.x, STEPS.y + 1);
+    ctx.globalAlpha = 1;
+    if (k < 1) {
+      ctx.fillStyle = `rgba(200, 184, 180, ${(0.8 * (1 - k)).toFixed(2)})`;
+      for (let i = 0; i < 12; i++) ctx.fillRect(Math.round(STEPS.x - 14 + ((i * 9) % 29)), Math.round(STEPS.y - 4 - k * 16 - ((i * 7) % 20)), 2, 2);
+    }
+  } });
+}
+/** The Overlook's pieces: the elder's hut, the telescope, the waystone at the top of the path (always lit). */
+export function overlookScene(out, { ctx, img }) {
+  const hut = img("glyph/hut.png"), scope = img("glyph/telescope.png"), way = img("cave/waystone.png");
+  if (hut) out.push({ y: HUT.y - 1, draw: () => stand(ctx, hut, HUT.x, HUT.y + 2) });
+  if (scope) out.push({ y: TELESCOPE.y - 1, draw: () => stand(ctx, scope, TELESCOPE.x, TELESCOPE.y + 2) });
+  if (way) out.push({ y: OVERLOOK_WAYSTONE.y - 1, draw: () => stand(ctx, way, OVERLOOK_WAYSTONE.x, OVERLOOK_WAYSTONE.y, 0, 16) });
+}
+/** The Overlook's lights after dark: the hut's two windows (warm) and the waystone's (blue). */
+export function overlookLights(ctx, dark) {
+  glows(ctx, [[HUT.x - 13, HUT.y - 14, 12, 0.5], [HUT.x + 12, HUT.y - 16, 8, 0.4]], dark);
+  glows(ctx, [[OVERLOOK_WAYSTONE.x, OVERLOOK_WAYSTONE.y - 20, 14, 0.45]], dark, [110, 230, 255]);
+}
+
+// ---------- 3,000: The Glyph Awakens ----------
+/** The ring risen from the glyph stone, turning in the air above it (on the first showing: rising from the stone). */
+export function ringScene(out, { ctx, img, now }) {
+  const ring = img("glyph/ring.png");
+  if (!ring) return;
+  const k = momentOf("awaken", now);
+  const at = ringAt(calm() ? 0 : now, k);
+  const frame = calm() ? 0 : Math.floor(now / 260) % 4;
+  out.push({ y: 101, draw: () => ctx.drawImage(ring, frame * RING.size, 0, RING.size, RING.size, Math.round(at.x - RING.size / 2), Math.round(at.y - RING.size / 2), RING.size, RING.size) });
+}
+/** The awakened glyph's light: the ring's halo and a brighter cave (over the cave's own light, glyphcave-ui caveLight). */
+export function awakenLight(ctx, now) {
+  const at = ringAt(calm() ? 0 : now, momentOf("awaken", now));
+  const pulse = calm() ? 1 : 1 + 0.12 * Math.sin(now / 500);
+  glows(ctx, [[at.x, at.y, 26, 0.42 * pulse]], NIGHT_DARK, [130, 240, 255]);
+  glows(ctx, [[160, 70, 150, 0.16]], NIGHT_DARK, [90, 190, 255]);
+}

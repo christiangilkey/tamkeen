@@ -1,8 +1,187 @@
-import{esc as M,h as r,toast as S}from"../app.js";import{t as e}from"../i18n.js";import{icon as O}from"../icons.js";import{DLI_LANGUAGES as oe,dliLanguageName as A}from"../dli.js";import*as v from"../dliclass.js";import{LEVELS as Y,LEVEL_WEEKS as le,activity as G,csvText as re,joinedOf as E,levelCounts as ce,pasteText as de,sheetRows as ie,totals as P,weeksAgo as B}from"../dliweeks.js";import{codeBox as _,codeProblem as ue,dayLabel as N,percent as pe,signInSpot as he,weeksTable as ge}from"./dlishare.js";import{askName as J,confirmBox as L,openModal as j}from"./modal.js";import{classLessonsPart as me}from"./lessonteach.js";import{feature as D}from"../prototype.js";const U="tamkeenDliTeacher",V="tamkeenDliNotes",z=[[1,"This week"],[4,"4 weeks"],[12,"12 weeks"]],K=s=>{try{return localStorage.getItem(s)}catch{return null}},F=(s,n)=>{try{localStorage.setItem(s,n)}catch{}};function $(){try{const s=JSON.parse(K(V)||"{}");return s&&typeof s=="object"?s:{}}catch{return{}}}function ve(s,n){const l=$(),a=String(n||"").replace(/\s+/g," ").trim().slice(0,80);a?l[s]=a:delete l[s],F(V,JSON.stringify(l))}async function X(s,n){try{await navigator.clipboard.writeText(s)}catch{const l=r('<textarea style="position:fixed;opacity:0"></textarea>');l.value=s,document.body.append(l),l.select();try{document.execCommand("copy")}catch{}l.remove()}S(n)}function Q(s,n){if(!s)return"–";const l=B(s,n);return l<=0?e("This week"):l===1?e("Last week"):e("{0} weeks ago",l)}const fe={active:"Active",some:"Some",little:"A little",stopped:"Stopped",none:"Not started"};function Z(s){return s.level==="none"?e("Hasn't studied yet"):s.level==="stopped"?e("Nothing this week or last"):s.perWeek===1?e("1 day a week"):e("{0} days a week",s.perWeek.toLocaleString())}function W(s){const n=r('<span class="dlt-lvl"></span>');return n.classList.add(`lvl-${s}`),n.textContent=e(fe[s]),n}function ee(s,n,l){const a=ce(s,n),d=s.length?s.reduce((h,u)=>h+P(u.weeks,n,l).total,0)/s.length/l:0,i=r('<div class="dls-facts dlt-levels"></div>');for(const h of Y){const u=r('<div><span class="small muted"></span><strong translate="no"></strong></div>');u.firstElementChild.append(W(h)),u.querySelector("strong").textContent=a[h].toLocaleString(),i.append(u)}const o=r('<div><span class="small muted">Minutes a week, on average</span><strong translate="no"></strong></div>');return o.querySelector("strong").textContent=Math.round(d).toLocaleString(),i.append(o),i}const te=()=>e("Days and minutes count flashcards, listening, watching and reading in the DLI language. Activity is days studied a week over the last {0} weeks (from when they joined): Active 4 or more, Some 2 or 3, A little under 2, Stopped when nothing this week or last.",le);function se(s,n,l){const a=r(`<div class="dlt-seg" role="radiogroup">${s.map(([i,o])=>`<button type="button" role="radio" data-v="${M(i)}">${M(o)}</button>`).join("")}</div>`),d=i=>{for(const o of a.querySelectorAll("button")){const h=o.dataset.v===String(i);o.classList.toggle("on",h),o.setAttribute("aria-checked",String(h))}};return a.onclick=i=>{const o=i.target.closest("button");o&&(d(o.dataset.v),l(o.dataset.v))},d(n),a}function H(s,n,l=""){const a=r(`<div class="dlt-codetile"><span class="small muted"></span><strong translate="no"></strong>
-    <button type="button" class="ghost">Copy</button><span class="small muted dlt-codehint"></span></div>`);return a.firstElementChild.textContent=s,a.querySelector("strong").textContent=v.spaced(n)||"–",a.querySelector(".dlt-codehint").textContent=l,a.querySelector("button").onclick=()=>X(v.spaced(n),e("Copied.")),a}function ne(s,{range:n,current:l,more:a=[],open:d}){const i=$(),o=s.map(t=>({s:t,tot:P(t.weeks,l,n),act:G(t.weeks,l,E(t))})),h=[{label:"Student",sort:t=>t.s.username.toLowerCase()},...a.map(t=>({label:t.label,sort:c=>t.get(c.s).toLowerCase(),cell:c=>t.get(c.s)})),{label:"Joined",sort:t=>E(t.s)||"9"},{label:"Activity level",sort:t=>Y.indexOf(t.act.level)*100-t.act.perWeek},{label:"Days",sort:t=>-t.tot.active_days},{label:"Minutes",sort:t=>-t.tot.total},{label:"Reviews",sort:t=>-t.tot.reviews},{label:"% remembered",sort:t=>-(t.tot.reviews?t.tot.remembered/t.tot.reviews:-1)},{label:"New words",sort:t=>-t.tot.new_words},{label:"Words known",sort:t=>-t.tot.known},{label:"Last studied",sort:t=>t.tot.active?B(t.tot.active,l):1e9,cell:t=>Q(t.tot.active,l)}],u=r(`<div class="dls-scroll"><table class="dls-table dlt-table"><thead><tr>${h.map((t,c)=>`<th><button type="button" class="dlt-sort" data-i="${c}">${t.label}</button></th>`).join("")}</tr></thead><tbody></tbody></table></div>`),k=u.querySelector("tbody");let b=0;const f=()=>{const t=[...o].sort((c,g)=>{const y=h[b].sort(c),m=h[b].sort(g);return y<m?-1:y>m?1:c.s.username.localeCompare(g.s.username)});k.innerHTML="";for(const c of t){const g=c.tot,y=[g.active_days,g.total,g.reviews,pe(g),g.new_words,g.known].map(x=>typeof x=="number"?x.toLocaleString():x),m=r(`<tr tabindex="0"><td><strong translate="no"></strong><span class="small muted dlt-note" translate="no"></span></td>
-        ${a.map(()=>'<td class="dlt-more" translate="no"></td>').join("")}
+// DLI teachers and Tamkeen's owner (the online side is dliclass.js; the rules are in
+// supabase/v10-dli-classes.sql). In Settings → DLI students, under the student's card:
+//   "I'm a DLI teacher" (opt-in): sign in, type the teacher code the owner gave out, then make classes. Each class
+//   has a code its students type; a tap on a class opens its students with their weekly study numbers
+//   (dliweeks.js): days studied, minutes (flashcards, listening, watching, reading), reviews, share remembered,
+//   new words, words known, when they joined and their activity level (dliweeks.js activity), with how many
+//   students are at each level above the table. Usernames and numbers only (no one's real name is kept: the
+//   owner's rule, 2026-11-16): a teacher never sees a student's words or library.
+//   The owner (made by the one-time owner code) also gets "All DLI students": every student, by language and
+//   class, the same numbers, a copy for a spreadsheet, the teacher code and the list of teachers.
+// A teacher can keep a private note on a student ("sits by the window"): it stays on that device
+// (localStorage tamkeenDliNotes) and is never sent anywhere.
+// Shared by the computer, the phones and the web app.
+
+import { esc, h, toast } from "../app.js";
+import { t } from "../i18n.js";
+import { icon } from "../icons.js";
+import { DLI_LANGUAGES, dliLanguageName } from "../dli.js";
+import * as cls from "../dliclass.js";
+import { LEVELS, LEVEL_WEEKS, activity, csvText, joinedOf, levelCounts, pasteText, sheetRows, totals, weeksAgo } from "../dliweeks.js";
+import { codeBox, codeProblem, dayLabel, percent, signInSpot, weeksTable } from "./dlishare.js";
+import { askName, confirmBox, openModal } from "./modal.js";
+import { classLessonsPart } from "./lessonteach.js";
+import { feature } from "../prototype.js";
+
+const SHOW_KEY = "tamkeenDliTeacher"; // "on" / "off": the tick of "I'm a DLI teacher" on this device
+const NOTES_KEY = "tamkeenDliNotes";  // { student id: note }, this device only
+const RANGES = [[1, "This week"], [4, "4 weeks"], [12, "12 weeks"]];
+
+const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage off */ } };
+function notes() { try { const v = JSON.parse(read(NOTES_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } }
+function setNote(id, text) {
+  const all = notes();
+  const clean = String(text || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  if (clean) all[id] = clean; else delete all[id];
+  write(NOTES_KEY, JSON.stringify(all));
+}
+
+async function copyText(text, said) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const area = h(`<textarea style="position:fixed;opacity:0"></textarea>`);
+    area.value = text;
+    document.body.append(area);
+    area.select();
+    try { document.execCommand("copy"); } catch { /* nothing more to try */ }
+    area.remove();
+  }
+  toast(said);
+}
+
+/** "This week", "Last week", "3 weeks ago" or "–" for the newest week with an answer. */
+function lastStudied(active, current) {
+  if (!active) return "–";
+  const n = weeksAgo(active, current);
+  return n <= 0 ? t("This week") : n === 1 ? t("Last week") : t("{0} weeks ago", n);
+}
+
+/** What each activity level is called (dliweeks.js activity). */
+const LEVEL_NAMES = { active: "Active", some: "Some", little: "A little", stopped: "Stopped", none: "Not started" };
+/** "4.2 days a week" and the like, for an activity level. */
+function levelText(a) {
+  if (a.level === "none") return t("Hasn't studied yet");
+  if (a.level === "stopped") return t("Nothing this week or last");
+  return a.perWeek === 1 ? t("1 day a week") : t("{0} days a week", a.perWeek.toLocaleString());
+}
+/** An activity level as a small coloured word. */
+function levelTag(level) {
+  const el = h(`<span class="dlt-lvl"></span>`);
+  el.classList.add(`lvl-${level}`);
+  el.textContent = t(LEVEL_NAMES[level]);
+  return el;
+}
+
+/** How many students are at each level, and the minutes a week they study on average, over `range` weeks. */
+function levelSummary(students, current, range) {
+  const counts = levelCounts(students, current);
+  const minutes = students.length ? students.reduce((sum, s) => sum + totals(s.weeks, current, range).total, 0) / students.length / range : 0;
+  const el = h(`<div class="dls-facts dlt-levels"></div>`);
+  for (const level of LEVELS) {
+    const tile = h(`<div><span class="small muted"></span><strong translate="no"></strong></div>`);
+    tile.firstElementChild.append(levelTag(level));
+    tile.querySelector("strong").textContent = counts[level].toLocaleString();
+    el.append(tile);
+  }
+  const avg = h(`<div><span class="small muted">Minutes a week, on average</span><strong translate="no"></strong></div>`);
+  avg.querySelector("strong").textContent = Math.round(minutes).toLocaleString();
+  el.append(avg);
+  return el;
+}
+
+/** What the levels mean, under a table. */
+const levelsFoot = () => t("Days and minutes count flashcards, listening, watching and reading in the DLI language. Activity is days studied a week over the last {0} weeks (from when they joined): Active 4 or more, Some 2 or 3, A little under 2, Stopped when nothing this week or last.", LEVEL_WEEKS);
+
+/** A row of choices, one on: [[value, label], …]. `pick(value)` runs on a tap. */
+function choices(list, value, pick) {
+  const bar = h(`<div class="dlt-seg" role="radiogroup">${list.map(([v, label]) =>
+    `<button type="button" role="radio" data-v="${esc(v)}">${esc(label)}</button>`).join("")}</div>`);
+  const paint = (now) => {
+    for (const b of bar.querySelectorAll("button")) {
+      const on = b.dataset.v === String(now);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", String(on));
+    }
+  };
+  bar.onclick = (e) => { const b = e.target.closest("button"); if (b) { paint(b.dataset.v); pick(b.dataset.v); } };
+  paint(value);
+  return bar;
+}
+
+/** A code shown large, with Copy. */
+function codeTile(label, code, hint = "") {
+  const el = h(`<div class="dlt-codetile"><span class="small muted"></span><strong translate="no"></strong>
+    <button type="button" class="ghost">Copy</button><span class="small muted dlt-codehint"></span></div>`);
+  el.firstElementChild.textContent = label;
+  el.querySelector("strong").textContent = cls.spaced(code) || "–";
+  el.querySelector(".dlt-codehint").textContent = hint;
+  el.querySelector("button").onclick = () => copyText(cls.spaced(code), t("Copied."));
+  return el;
+}
+
+/** The students' numbers over the last `range` weeks, in a table whose headings sort it.
+ *  `more`: extra columns after the name ([{ label, get(student) }]); `open(student)`: a tap on a row. */
+function studentsTable(students, { range, current, more = [], open }) {
+  const marks = notes();
+  const rows = students.map((s) => ({ s, tot: totals(s.weeks, current, range), act: activity(s.weeks, current, joinedOf(s)) }));
+  const columns = [
+    { label: "Student", sort: (r) => r.s.username.toLowerCase() },
+    ...more.map((m) => ({ label: m.label, sort: (r) => m.get(r.s).toLowerCase(), cell: (r) => m.get(r.s) })),
+    { label: "Joined", sort: (r) => joinedOf(r.s) || "9" },
+    { label: "Activity level", sort: (r) => LEVELS.indexOf(r.act.level) * 100 - r.act.perWeek },
+    { label: "Days", sort: (r) => -r.tot.active_days },
+    { label: "Minutes", sort: (r) => -r.tot.total },
+    { label: "Reviews", sort: (r) => -r.tot.reviews },
+    { label: "% remembered", sort: (r) => -(r.tot.reviews ? r.tot.remembered / r.tot.reviews : -1) },
+    { label: "New words", sort: (r) => -r.tot.new_words },
+    { label: "Words known", sort: (r) => -r.tot.known },
+    { label: "Last studied", sort: (r) => (r.tot.active ? weeksAgo(r.tot.active, current) : 1e9), cell: (r) => lastStudied(r.tot.active, current) },
+  ];
+  const wrap = h(`<div class="dls-scroll"><table class="dls-table dlt-table"><thead><tr>${columns.map((c, i) =>
+    `<th><button type="button" class="dlt-sort" data-i="${i}">${c.label}</button></th>`).join("")}</tr></thead><tbody></tbody></table></div>`);
+  const body = wrap.querySelector("tbody");
+  let by = 0;
+  const paint = () => {
+    const sorted = [...rows].sort((a, b) => {
+      const x = columns[by].sort(a), y = columns[by].sort(b);
+      return x < y ? -1 : x > y ? 1 : a.s.username.localeCompare(b.s.username);
+    });
+    body.innerHTML = "";
+    for (const r of sorted) {
+      const tot = r.tot;
+      const numbers = [tot.active_days, tot.total, tot.reviews, percent(tot), tot.new_words, tot.known].map((v) => (typeof v === "number" ? v.toLocaleString() : v));
+      const tr = h(`<tr tabindex="0"><td><strong translate="no"></strong><span class="small muted dlt-note" translate="no"></span></td>
+        ${more.map(() => `<td class="dlt-more" translate="no"></td>`).join("")}
         <td class="dlt-joined" translate="no"></td><td class="dlt-act"></td>
-        ${y.map(x=>`<td translate="no">${M(x)}</td>`).join("")}<td></td></tr>`);m.querySelector("strong").textContent=c.s.username,m.querySelector(".dlt-note").textContent=i[c.s.id]||"",m.querySelectorAll(".dlt-more").forEach((x,R)=>{x.textContent=a[R].get(c.s)}),m.querySelector(".dlt-joined").textContent=N(E(c.s))||"–";const C=m.querySelector(".dlt-act");C.append(W(c.act.level)),C.title=Z(c.act),m.children[a.length+4].title=e("Flashcards {0} · Listening {1} · Watching {2} · Reading {3}",g.minutes.toLocaleString(),g.listening.toLocaleString(),g.watching.toLocaleString(),g.reading.toLocaleString()),m.lastElementChild.textContent=Q(c.tot.active,l),m.onclick=()=>d(c.s),m.onkeydown=x=>{x.key==="Enter"&&d(c.s)},k.append(m)}for(const c of u.querySelectorAll(".dlt-sort"))c.classList.toggle("on",Number(c.dataset.i)===b)};return u.querySelector("thead").onclick=t=>{const c=t.target.closest(".dlt-sort");c&&(b=Number(c.dataset.i),f())},f(),u}function ae(s,{remove:n,changed:l=()=>{}}){const a=j({title:s.username,wide:!0,cls:"dlt-back"}),d=r(`<div class="dls dls-what-box">
+        ${numbers.map((v) => `<td translate="no">${esc(v)}</td>`).join("")}<td></td></tr>`);
+      tr.querySelector("strong").textContent = r.s.username;
+      tr.querySelector(".dlt-note").textContent = marks[r.s.id] || "";
+      tr.querySelectorAll(".dlt-more").forEach((td, i) => { td.textContent = more[i].get(r.s); });
+      tr.querySelector(".dlt-joined").textContent = dayLabel(joinedOf(r.s)) || "–";
+      const act = tr.querySelector(".dlt-act");
+      act.append(levelTag(r.act.level));
+      act.title = levelText(r.act);
+      // (the minutes by kind, on hover)
+      tr.children[more.length + 4].title = t("Flashcards {0} · Listening {1} · Watching {2} · Reading {3}",
+        tot.minutes.toLocaleString(), tot.listening.toLocaleString(), tot.watching.toLocaleString(), tot.reading.toLocaleString());
+      tr.lastElementChild.textContent = lastStudied(r.tot.active, current);
+      tr.onclick = () => open(r.s);
+      tr.onkeydown = (e) => { if (e.key === "Enter") open(r.s); };
+      body.append(tr);
+    }
+    for (const b of wrap.querySelectorAll(".dlt-sort")) b.classList.toggle("on", Number(b.dataset.i) === by);
+  };
+  wrap.querySelector("thead").onclick = (e) => { const b = e.target.closest(".dlt-sort"); if (b) { by = Number(b.dataset.i); paint(); } };
+  paint();
+  return wrap;
+}
+
+/** One student: their weeks, the teacher's private note, and the way out (`remove`: { label, text, ok, run }). */
+function studentBox(student, { remove, changed = () => {} }) {
+  const box = openModal({ title: student.username, wide: true, cls: "dlt-back" });
+  const view = h(`<div class="dls dls-what-box">
     <div class="dls-facts">
       <div><span class="small muted">DLI language</span><strong class="dlt-f-lang"></strong></div>
       <div><span class="small muted dlt-f-sincelabel"></span><strong class="dlt-f-since" translate="no"></strong></div>
@@ -12,36 +191,437 @@ import{esc as M,h as r,toast as S}from"../app.js";import{t as e}from"../i18n.js"
     <label class="dlt-notebox"><span class="small muted">Your note (stays on this device, never sent)</span>
       <input type="text" maxlength="80" autocomplete="off" translate="no"></label>
     <div class="set-actions"><button type="button" class="ghost danger dlt-remove"></button></div>
-  </div>`);d.querySelector(".dlt-f-lang").textContent=s.language?e(A(s.language)):"–",d.querySelector(".dlt-f-sincelabel").textContent=s.joined_at?e("In this class since"):e("Joined"),d.querySelector(".dlt-f-since").textContent=N(E(s))||"–";const i=G(s.weeks,v.thisWeek(),E(s));d.querySelector(".dlt-f-level").append(W(i.level)),d.querySelector(".dlt-f-pace").textContent=Z(i),d.querySelector(".dlt-weeks").append(s.weeks.length?ge(s.weeks):r('<p class="small muted">No numbers yet. They arrive after the student reviews flashcards with the app open.</p>'));const o=d.querySelector(".dlt-notebox input");o.value=$()[s.id]||"",o.onchange=()=>{ve(s.id,o.value),l()};const h=d.querySelector(".dlt-remove");h.textContent=n.label,h.onclick=async()=>{if(await L(n.title,n.text,{ok:n.ok,danger:!0}))try{await n.run(),a.close(),l()}catch(u){S(u.message,{error:!0})}},a.body.append(d)}function ye(s,n=()=>{}){const l=r(`<div class="dlt-teachers"><h3>Teachers</h3>
+  </div>`);
+  view.querySelector(".dlt-f-lang").textContent = student.language ? t(dliLanguageName(student.language)) : "–";
+  view.querySelector(".dlt-f-sincelabel").textContent = student.joined_at ? t("In this class since") : t("Joined");
+  view.querySelector(".dlt-f-since").textContent = dayLabel(joinedOf(student)) || "–";
+  const act = activity(student.weeks, cls.thisWeek(), joinedOf(student));
+  view.querySelector(".dlt-f-level").append(levelTag(act.level));
+  view.querySelector(".dlt-f-pace").textContent = levelText(act);
+  view.querySelector(".dlt-weeks").append(student.weeks.length ? weeksTable(student.weeks)
+    : h(`<p class="small muted">No numbers yet. They arrive after the student reviews flashcards with the app open.</p>`));
+  const note = view.querySelector(".dlt-notebox input");
+  note.value = notes()[student.id] || "";
+  note.onchange = () => { setNote(student.id, note.value); changed(); };
+  const out = view.querySelector(".dlt-remove");
+  out.textContent = remove.label;
+  out.onclick = async () => {
+    if (!(await confirmBox(remove.title, remove.text, { ok: remove.ok, danger: true }))) return;
+    try { await remove.run(); box.close(); changed(); } catch (err) { toast(err.message, { error: true }); }
+  };
+  box.body.append(view);
+}
+
+/** The class's teachers (v13): their usernames, a box to add another DLI teacher by username, and Remove beside
+ *  the ones who joined after me. Every teacher of a class sees its students' weeks, lessons and answers, and the
+ *  students see every teacher's username, so this is how a student gets one more teacher. `changed` runs when
+ *  the list changed (the card behind shows the teachers too). */
+function teachersPart(classId, changed = () => {}) {
+  const part = h(`<div class="dlt-teachers"><h3>Teachers</h3>
     <p class="set-hint">Every teacher of this class sees its students' weeks, lessons and answers. Students see each teacher's username.</p>
-    <div class="dls-list"><p class="small muted dls-none">Loading…</p></div></div>`),a=l.querySelector(".dls-list");async function d(){let i;try{i=await v.classTeachers(s)}catch(o){a.innerHTML="";const h=r('<p class="small muted dls-none"></p>');return h.textContent=o.notReady?e("Adding teachers isn't switched on yet."):o.message,a.append(h),!1}a.innerHTML="";for(const o of i){const h=r('<div class="dls-row"><span class="dls-row-text"><strong translate="no"></strong><span class="small muted"></span></span></div>');if(h.querySelector("strong").textContent=o.username,h.querySelector(".muted").textContent=o.me?e("You"):e("Since {0}",N(o.added_at)),o.can_drop){const u=r('<button type="button" class="ghost danger">Remove</button>');u.onclick=async()=>{if(await L(e("Take {0} out of the class?",o.username),e("They stop seeing this class's students, lessons and answers. You can add them again."),{ok:e("Remove"),danger:!0})){try{await v.dropTeacher(s,o.id),n()}catch(k){S(k.message,{error:!0})}d()}},h.append(u)}a.append(h)}return!0}return d().then(i=>{if(!i)return;l.append(_({label:e("Another teacher's username"),placeholder:e("Another teacher's username"),button:e("Add teacher"),go:async h=>{const u=await v.addTeacher(s,h);return u.status==="added"?(S(e("{0} now teaches this class too.",u.username)),n(),d(),!0):u.status==="already"?(S(e("{0} already teaches this class.",u.username)),!0):(S(u.status==="full"?e("This class has 10 teachers already."):u.status==="wait"?e("Too many names that didn't work today. Try again tomorrow."):e("No DLI teacher has that username. They enter their teacher code first, under “I'm a DLI teacher”."),{error:!0}),!1)}}));const o=l.querySelector(".dls-code input");o.style.textTransform="none",o.style.letterSpacing="0",o.setAttribute("autocapitalize","none")}),l}export function openClass(s,{changed:n=()=>{}}={}){const l=j({title:s.name,wide:!0,cls:"dlt-back"}),a=r('<div class="dls dlt-class"><p class="small muted">Loading…</p></div>');l.body.append(a);let d=4,i=null;async function o(){try{i=await v.classReport(s.id,12)}catch(u){a.innerHTML="";const k=r('<p class="small muted"></p>');k.textContent=u.message,a.append(k);return}h()}function h(){const u=i.class||s;l.setTitle(u.name),a.innerHTML="";const k=r('<div class="dlt-codes"></div>');k.append(H(e("Class code"),u.code,e("Students type it in Settings → DLI students.")),H(e("Code for another teacher"),u.staff_code,e("A teacher types it under “I'm a DLI teacher”."))),a.append(k);const b=r('<div class="dlt-head"><h3></h3></div>');if(b.querySelector("h3").textContent=i.students.length===1?e("1 student"):e("{0} students",i.students.length),b.append(se(z.map(([t,c])=>[t,e(c)]),d,t=>{d=Number(t),h()})),a.append(b),!i.students.length)a.append(r('<div class="dli-soon"><p>No students yet. Give them the class code: they join in Settings → DLI students.</p></div>'));else{a.append(ee(i.students,v.thisWeek(),d)),a.append(ne(i.students,{range:d,current:v.thisWeek(),more:[{label:"Language",get:c=>c.language?e(A(c.language)):""}],open:c=>ae(c,{changed:o,remove:{label:e("Remove from the class"),title:e("Remove {0} from the class?",c.username),text:e("You stop seeing their numbers. They can join again with the class code."),ok:e("Remove"),run:()=>v.removeStudent(s.id,c.id)}})}));const t=r('<p class="small muted dlt-foot"></p>');t.textContent=`${te()} ${e("Tap a student for their weeks; tap a heading to sort.")}`,a.append(t)}D("class_teachers")&&a.append(ye(s.id,n)),a.append(me(s.id));const f=r(`<div class="set-actions dlt-acts"><button type="button" data-a="rename">Rename</button>
+    <div class="dls-list"><p class="small muted dls-none">Loading…</p></div></div>`);
+  const list = part.querySelector(".dls-list");
+  async function load() {
+    let teachers;
+    try { teachers = await cls.classTeachers(classId); } catch (err) {
+      list.innerHTML = "";
+      const p = h(`<p class="small muted dls-none"></p>`);
+      p.textContent = err.notReady ? t("Adding teachers isn't switched on yet.") : err.message;
+      list.append(p);
+      return false;
+    }
+    list.innerHTML = "";
+    for (const who of teachers) {
+      const row = h(`<div class="dls-row"><span class="dls-row-text"><strong translate="no"></strong><span class="small muted"></span></span></div>`);
+      row.querySelector("strong").textContent = who.username;
+      row.querySelector(".muted").textContent = who.me ? t("You") : t("Since {0}", dayLabel(who.added_at));
+      if (who.can_drop) {
+        const out = h(`<button type="button" class="ghost danger">Remove</button>`);
+        out.onclick = async () => {
+          if (!(await confirmBox(t("Take {0} out of the class?", who.username), t("They stop seeing this class's students, lessons and answers. You can add them again."),
+            { ok: t("Remove"), danger: true }))) return;
+          try { await cls.dropTeacher(classId, who.id); changed(); } catch (err) { toast(err.message, { error: true }); }
+          load();
+        };
+        row.append(out);
+      }
+      list.append(row);
+    }
+    return true;
+  }
+  load().then((ready) => {
+    if (!ready) return;
+    part.append(codeBox({ label: t("Another teacher's username"), placeholder: t("Another teacher's username"), button: t("Add teacher"), go: async (name) => {
+      const r = await cls.addTeacher(classId, name);
+      if (r.status === "added") { toast(t("{0} now teaches this class too.", r.username)); changed(); load(); return true; }
+      if (r.status === "already") { toast(t("{0} already teaches this class.", r.username)); return true; }
+      toast(r.status === "full" ? t("This class has 10 teachers already.") : r.status === "wait" ? t("Too many names that didn't work today. Try again tomorrow.")
+        : t("No DLI teacher has that username. They enter their teacher code first, under “I'm a DLI teacher”."), { error: true });
+      return false;
+    } }));
+    const input = part.querySelector(".dls-code input");
+    input.style.textTransform = "none"; // (a username, not a code)
+    input.style.letterSpacing = "0";
+    input.setAttribute("autocapitalize", "none");
+  });
+  return part;
+}
+
+/** A class as its teacher sees it. `changed` runs when the class was renamed, left or deleted. */
+export function openClass(klass, { changed = () => {} } = {}) {
+  const box = openModal({ title: klass.name, wide: true, cls: "dlt-back" });
+  const view = h(`<div class="dls dlt-class"><p class="small muted">Loading…</p></div>`);
+  box.body.append(view);
+  let range = 4;
+  let report = null;
+
+  async function load() {
+    try { report = await cls.classReport(klass.id, 12); } catch (err) {
+      view.innerHTML = "";
+      const p = h(`<p class="small muted"></p>`);
+      p.textContent = err.message;
+      view.append(p);
+      return;
+    }
+    paint();
+  }
+
+  function paint() {
+    const c = report.class || klass;
+    box.setTitle(c.name);
+    view.innerHTML = "";
+    const codes = h(`<div class="dlt-codes"></div>`);
+    codes.append(codeTile(t("Class code"), c.code, t("Students type it in Settings → DLI students.")),
+      codeTile(t("Code for another teacher"), c.staff_code, t("A teacher types it under “I'm a DLI teacher”.")));
+    view.append(codes);
+    const head = h(`<div class="dlt-head"><h3></h3></div>`);
+    head.querySelector("h3").textContent = report.students.length === 1 ? t("1 student") : t("{0} students", report.students.length);
+    head.append(choices(RANGES.map(([n, label]) => [n, t(label)]), range, (v) => { range = Number(v); paint(); }));
+    view.append(head);
+    if (!report.students.length) {
+      view.append(h(`<div class="dli-soon"><p>No students yet. Give them the class code: they join in Settings → DLI students.</p></div>`));
+    } else {
+      view.append(levelSummary(report.students, cls.thisWeek(), range));
+      view.append(studentsTable(report.students, { range, current: cls.thisWeek(),
+        more: [{ label: "Language", get: (s) => (s.language ? t(dliLanguageName(s.language)) : "") }], open: (s) => studentBox(s, {
+        changed: load,
+        remove: { label: t("Remove from the class"), title: t("Remove {0} from the class?", s.username),
+          text: t("You stop seeing their numbers. They can join again with the class code."), ok: t("Remove"),
+          run: () => cls.removeStudent(klass.id, s.id) },
+      }) }));
+      const foot = h(`<p class="small muted dlt-foot"></p>`);
+      foot.textContent = `${levelsFoot()} ${t("Tap a student for their weeks; tap a heading to sort.")}`;
+      view.append(foot);
+    }
+    if (feature("class_teachers")) view.append(teachersPart(klass.id, changed)); // who teaches the class, and adding one
+    view.append(classLessonsPart(klass.id)); // the lessons sent to the class (lessonteach.js)
+    const acts = h(`<div class="set-actions dlt-acts"><button type="button" data-a="rename">Rename</button>
       <button type="button" data-a="codes">New codes</button><button type="button" class="ghost danger" data-a="leave">Leave the class</button>
-      <button type="button" class="ghost danger" data-a="delete">Delete the class</button></div>`);f.onclick=async t=>{const c=t.target.closest("button")&&t.target.closest("button").dataset.a;try{if(c==="rename"){const g=(await J(e("Rename the class"),e("Class name"),{value:u.name,ok:e("Save")})).slice(0,v.CLASS_NAME_MAX);g&&g!==u.name&&(await v.renameClass(s.id,g),n(),o())}else c==="codes"?await L(e("Make new codes for this class?"),e("The old codes stop working. Everyone already in the class stays."),{ok:e("New codes")})&&(await v.newCodes(s.id),n(),o()):c==="leave"?await L(e("Leave the class {0}?",u.name),e("You stop seeing its students. If you are its only teacher, the class closes."),{ok:e("Leave"),danger:!0})&&(await v.leaveClass(s.id),l.close(),n()):c==="delete"&&await L(e("Delete {0}?",u.name),e("The class closes for every teacher and student in it. The students' own records stay."),{ok:e("Delete"),danger:!0})&&(await v.deleteClass(s.id),l.close(),n())}catch(g){S(g.message,{error:!0})}},a.append(f)}return o(),l}export function openOwner(){const s=j({title:e("All DLI students"),wide:!0,cls:"dlt-back"}),n=r('<div class="dls dlt-class"><p class="small muted">Loading…</p></div>');s.body.append(n);let l=4,a="",d="",i=null;async function o(){try{i=await v.ownerReport(12)}catch(k){n.innerHTML="";const b=r('<p class="small muted"></p>');b.textContent=k.message,n.append(b);return}u()}async function h(){const k=await v.ownerReport(104);return ie(k.students.map(b=>({...b,language:b.language?A(b.language):""})))}function u(){n.innerHTML="";const k=r(`<div class="dls-facts">
-      <div><span class="small muted">Students</span><strong translate="no">${i.students.length}</strong></div>
-      <div><span class="small muted">Teachers</span><strong translate="no">${i.teachers.length}</strong></div>
-      <div><span class="small muted">Classes</span><strong translate="no">${i.classes.length}</strong></div></div>`);n.append(k);const b=[...new Set(i.students.map(p=>p.language).filter(Boolean))],f=[...new Set(i.students.flatMap(p=>p.classes))].sort((p,w)=>p.localeCompare(w)),t=r(`<div class="dlt-head dlt-filters">
+      <button type="button" class="ghost danger" data-a="delete">Delete the class</button></div>`);
+    acts.onclick = async (e) => {
+      const a = e.target.closest("button") && e.target.closest("button").dataset.a;
+      try {
+        if (a === "rename") {
+          const name = (await askName(t("Rename the class"), t("Class name"), { value: c.name, ok: t("Save") })).slice(0, cls.CLASS_NAME_MAX);
+          if (name && name !== c.name) { await cls.renameClass(klass.id, name); changed(); load(); }
+        } else if (a === "codes") {
+          if (await confirmBox(t("Make new codes for this class?"), t("The old codes stop working. Everyone already in the class stays."), { ok: t("New codes") })) {
+            await cls.newCodes(klass.id); changed(); load();
+          }
+        } else if (a === "leave") {
+          if (await confirmBox(t("Leave the class {0}?", c.name), t("You stop seeing its students. If you are its only teacher, the class closes."),
+            { ok: t("Leave"), danger: true })) { await cls.leaveClass(klass.id); box.close(); changed(); }
+        } else if (a === "delete") {
+          if (await confirmBox(t("Delete {0}?", c.name), t("The class closes for every teacher and student in it. The students' own records stay."),
+            { ok: t("Delete"), danger: true })) { await cls.deleteClass(klass.id); box.close(); changed(); }
+        }
+      } catch (err) { toast(err.message, { error: true }); }
+    };
+    view.append(acts);
+  }
+
+  load();
+  return box;
+}
+
+/** Every DLI student, for the owner. */
+export function openOwner() {
+  const box = openModal({ title: t("All DLI students"), wide: true, cls: "dlt-back" });
+  const view = h(`<div class="dls dlt-class"><p class="small muted">Loading…</p></div>`);
+  box.body.append(view);
+  let range = 4, language = "", klass = "";
+  let report = null;
+
+  async function load() {
+    try { report = await cls.ownerReport(12); } catch (err) {
+      view.innerHTML = "";
+      const p = h(`<p class="small muted"></p>`);
+      p.textContent = err.message;
+      view.append(p);
+      return;
+    }
+    paint();
+  }
+
+  /** Everything on record (two years at most), for the spreadsheet. */
+  async function sheet() {
+    const all = await cls.ownerReport(104);
+    return sheetRows(all.students.map((s) => ({ ...s, language: s.language ? dliLanguageName(s.language) : "" })));
+  }
+
+  function paint() {
+    view.innerHTML = "";
+    const tiles = h(`<div class="dls-facts">
+      <div><span class="small muted">Students</span><strong translate="no">${report.students.length}</strong></div>
+      <div><span class="small muted">Teachers</span><strong translate="no">${report.teachers.length}</strong></div>
+      <div><span class="small muted">Classes</span><strong translate="no">${report.classes.length}</strong></div></div>`);
+    view.append(tiles);
+
+    const langs = [...new Set(report.students.map((s) => s.language).filter(Boolean))];
+    const classes = [...new Set(report.students.flatMap((s) => s.classes))].sort((a, b) => a.localeCompare(b));
+    const filters = h(`<div class="dlt-head dlt-filters">
       <select class="dlt-lang" aria-label="Language"><option value="">All languages</option></select>
-      <select class="dlt-klass" aria-label="Class" translate="no"></select></div>`),c=t.querySelector(".dlt-lang");for(const p of b){const w=r("<option></option>");w.value=p,w.textContent=e(A(p)),c.append(w)}c.value=b.includes(a)?a:a="",c.onchange=()=>{a=c.value,u()};const g=t.querySelector(".dlt-klass");g.append(Object.assign(r('<option value=""></option>'),{textContent:e("All classes")}),Object.assign(r('<option value=" none "></option>'),{textContent:e("Not in a class")}));for(const p of f){const w=r("<option></option>");w.value=p,w.textContent=p,g.append(w)}g.value=d===" none "||f.includes(d)?d:d="",g.onchange=()=>{d=g.value,u()},t.append(se(z.map(([p,w])=>[p,e(w)]),l,p=>{l=Number(p),u()})),n.append(t);const y=i.students.filter(p=>(!a||p.language===a)&&(!d||(d===" none "?!p.classes.length:p.classes.includes(d))));i.students.length?y.length?(n.append(ee(y,v.thisWeek(),l)),n.append(ne(y,{range:l,current:v.thisWeek(),more:[{label:"Language",get:p=>p.language?e(A(p.language)):""},{label:"Class",get:p=>p.classes.join(", ")}],open:p=>ae(p,{changed:o,remove:{label:e("Delete this student's DLI record"),title:e("Delete {0}'s DLI record?",p.username),text:e("Their record, classes and weekly numbers are deleted. Their DLI content stays open."),ok:e("Delete"),run:()=>v.ownerRemoveStudent(p.id)}})}))):n.append(r('<div class="dli-soon"><p>No students match.</p></div>')):n.append(r('<div class="dli-soon"><p>No DLI students yet. They show here once they join their class in Settings → DLI students.</p></div>'));const m=r(`<div class="set-actions dlt-acts"><button type="button" class="primary" data-a="copy">Copy for a spreadsheet</button>
-      <button type="button" data-a="csv">Download .csv</button></div>`);window.pywebview&&(m.querySelector('[data-a="csv"]').hidden=!0),m.onclick=async p=>{const w=p.target.closest("button");if(w){w.disabled=!0;try{const T=await h();if(w.dataset.a==="copy")await X(de(T),e("Copied. Paste it into Excel or Google Sheets."));else{const q=document.createElement("a");q.href=URL.createObjectURL(new Blob(["\uFEFF",re(T)],{type:"text/csv;charset=utf-8"})),q.download=`tamkeen-dli-students-${v.thisWeek()}.csv`,document.body.append(q),q.click(),q.remove(),setTimeout(()=>URL.revokeObjectURL(q.href),6e4)}}catch(T){S(T.message,{error:!0})}finally{w.disabled=!1}}};const C=r('<p class="small muted dlt-foot"></p>');C.textContent=`${te()} ${e("The spreadsheet has a row for each student for each week on record, to set beside your grades.")}`,n.append(m,C),n.append(r("<h3>Teacher code</h3>"),r('<p class="set-hint">Give it to DLI teachers. Whoever types it can make classes; they see only the students who join them.</p>'));const x=r('<div class="dlt-codes"></div>');x.append(H(e("Teacher code"),i.teacher_code)),n.append(x);const R=r('<div class="set-actions dlt-acts"><button type="button">Make a new teacher code</button></div>');R.querySelector("button").onclick=async()=>{if(await L(e("Make a new teacher code?"),e("The old code stops working. Teachers who already used it stay teachers."),{ok:e("New code")}))try{await v.ownerNewTeacherCode(),o()}catch(p){S(p.message,{error:!0})}},n.append(R,r("<h3>Teachers</h3>"));const I=r('<div class="dls-list"></div>');i.teachers.length||I.append(r('<p class="small muted dls-none">No teachers yet.</p>'));for(const p of i.teachers){const w=r(`<div class="dls-row"><span class="dls-row-text"><strong translate="no"></strong><span class="small muted"></span></span>
-        <button type="button" class="ghost danger">Remove</button></div>`);w.querySelector("strong").textContent=p.username||"–",w.querySelector(".muted").textContent=p.classes===1?e("1 class, since {0}",N(p.since)):e("{0} classes, since {1}",p.classes,N(p.since)),w.querySelector("button").onclick=async()=>{if(await L(e("Remove this teacher?"),e("They leave their classes and stop seeing students. A class with no teacher left closes."),{ok:e("Remove"),danger:!0}))try{await v.ownerRemoveTeacher(p.id),o()}catch(T){S(T.message,{error:!0})}},I.append(w)}n.append(I)}return o(),s}export function askClassLanguage(){return new Promise(s=>{let n="";const l=j({title:e("Which language does this class study?"),onClose:()=>s(n)}),a=r('<div class="dlt-langs"></div>');for(const[d,i]of oe){const o=r('<button type="button"></button>');o.textContent=e(i),o.onclick=()=>{n=d,l.close()},a.append(o)}l.body.append(Object.assign(r('<p class="muted"></p>'),{textContent:e("Students who join with the class code are put in this language.")}),a)})}export function teachCard(s){const n=r(`<section class="card set-card stack dli-card dlt-card" data-find="dliteacher">
+      <select class="dlt-klass" aria-label="Class" translate="no"></select></div>`);
+    const langPick = filters.querySelector(".dlt-lang");
+    for (const code of langs) { const o = h(`<option></option>`); o.value = code; o.textContent = t(dliLanguageName(code)); langPick.append(o); }
+    langPick.value = langs.includes(language) ? language : (language = "");
+    langPick.onchange = () => { language = langPick.value; paint(); };
+    const klassPick = filters.querySelector(".dlt-klass");
+    klassPick.append(Object.assign(h(`<option value=""></option>`), { textContent: t("All classes") }),
+      Object.assign(h(`<option value=" none "></option>`), { textContent: t("Not in a class") }));
+    for (const name of classes) { const o = h(`<option></option>`); o.value = name; o.textContent = name; klassPick.append(o); }
+    klassPick.value = klass === " none " || classes.includes(klass) ? klass : (klass = "");
+    klassPick.onchange = () => { klass = klassPick.value; paint(); };
+    filters.append(choices(RANGES.map(([n, label]) => [n, t(label)]), range, (v) => { range = Number(v); paint(); }));
+    view.append(filters);
+
+    const shown = report.students.filter((s) => (!language || s.language === language)
+      && (!klass || (klass === " none " ? !s.classes.length : s.classes.includes(klass))));
+    if (!report.students.length) {
+      view.append(h(`<div class="dli-soon"><p>No DLI students yet. They show here once they join their class in Settings → DLI students.</p></div>`));
+    } else if (!shown.length) {
+      view.append(h(`<div class="dli-soon"><p>No students match.</p></div>`));
+    } else {
+      view.append(levelSummary(shown, cls.thisWeek(), range));
+      view.append(studentsTable(shown, { range, current: cls.thisWeek(),
+        more: [{ label: "Language", get: (s) => (s.language ? t(dliLanguageName(s.language)) : "") }, { label: "Class", get: (s) => s.classes.join(", ") }],
+        open: (s) => studentBox(s, { changed: load,
+          remove: { label: t("Delete this student's DLI record"), title: t("Delete {0}'s DLI record?", s.username),
+            text: t("Their record, classes and weekly numbers are deleted. Their DLI content stays open."), ok: t("Delete"),
+            run: () => cls.ownerRemoveStudent(s.id) } }) }));
+    }
+
+    const out = h(`<div class="set-actions dlt-acts"><button type="button" class="primary" data-a="copy">Copy for a spreadsheet</button>
+      <button type="button" data-a="csv">Download .csv</button></div>`);
+    if (window.pywebview) out.querySelector('[data-a="csv"]').hidden = true; // (the computer's window can't save a made-up file: Copy does it)
+    out.onclick = async (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      b.disabled = true;
+      try {
+        const rows = await sheet();
+        if (b.dataset.a === "copy") await copyText(pasteText(rows), t("Copied. Paste it into Excel or Google Sheets."));
+        else {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob(["﻿", csvText(rows)], { type: "text/csv;charset=utf-8" }));
+          a.download = `tamkeen-dli-students-${cls.thisWeek()}.csv`;
+          document.body.append(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        }
+      } catch (err) { toast(err.message, { error: true }); } finally { b.disabled = false; }
+    };
+    const foot = h(`<p class="small muted dlt-foot"></p>`);
+    foot.textContent = `${levelsFoot()} ${t("The spreadsheet has a row for each student for each week on record, to set beside your grades.")}`;
+    view.append(out, foot);
+
+    // The teacher code, and the teachers.
+    view.append(h(`<h3>Teacher code</h3>`), h(`<p class="set-hint">Give it to DLI teachers. Whoever types it can make classes; they see only the students who join them.</p>`));
+    const codes = h(`<div class="dlt-codes"></div>`);
+    codes.append(codeTile(t("Teacher code"), report.teacher_code));
+    view.append(codes);
+    const fresh = h(`<div class="set-actions dlt-acts"><button type="button">Make a new teacher code</button></div>`);
+    fresh.querySelector("button").onclick = async () => {
+      if (!(await confirmBox(t("Make a new teacher code?"), t("The old code stops working. Teachers who already used it stay teachers."), { ok: t("New code") }))) return;
+      try { await cls.ownerNewTeacherCode(); load(); } catch (err) { toast(err.message, { error: true }); }
+    };
+    view.append(fresh, h(`<h3>Teachers</h3>`));
+    const list = h(`<div class="dls-list"></div>`);
+    if (!report.teachers.length) list.append(h(`<p class="small muted dls-none">No teachers yet.</p>`));
+    for (const who of report.teachers) {
+      const row = h(`<div class="dls-row"><span class="dls-row-text"><strong translate="no"></strong><span class="small muted"></span></span>
+        <button type="button" class="ghost danger">Remove</button></div>`);
+      row.querySelector("strong").textContent = who.username || "–";
+      row.querySelector(".muted").textContent = who.classes === 1 ? t("1 class, since {0}", dayLabel(who.since))
+        : t("{0} classes, since {1}", who.classes, dayLabel(who.since));
+      row.querySelector("button").onclick = async () => {
+        if (!(await confirmBox(t("Remove this teacher?"), t("They leave their classes and stop seeing students. A class with no teacher left closes."),
+          { ok: t("Remove"), danger: true }))) return;
+        try { await cls.ownerRemoveTeacher(who.id); load(); } catch (err) { toast(err.message, { error: true }); }
+      };
+      list.append(row);
+    }
+    view.append(list);
+  }
+
+  load();
+  return box;
+}
+
+/** "Which language does this class study?" (v24; prototype "class_start", decision 43 B): one tap. Resolves to
+ *  the DLI language's code, or "" when closed. Students who join the class by its code take it. */
+export function askClassLanguage() {
+  return new Promise((resolve) => {
+    let picked = "";
+    const m = openModal({ title: t("Which language does this class study?"), onClose: () => resolve(picked) });
+    const grid = h(`<div class="dlt-langs"></div>`);
+    for (const [code, name] of DLI_LANGUAGES) {
+      const b = h(`<button type="button"></button>`);
+      b.textContent = t(name);
+      b.onclick = () => { picked = code; m.close(); };
+      grid.append(b);
+    }
+    m.body.append(Object.assign(h(`<p class="muted"></p>`), { textContent: t("Students who join with the class code are put in this language.") }), grid);
+  });
+}
+
+/** The card "I'm a DLI teacher", appended to `body` (Settings → DLI students). Returns a cleanup function. */
+export function teachCard(body) {
+  const card = h(`<section class="card set-card stack dli-card dlt-card" data-find="dliteacher">
     <label class="check dli-student"><input type="checkbox">
       <span><span class="dli-student-title">I'm a DLI teacher</span><span class="small muted dli-sub">Make classes and follow your students' practice</span></span></label>
     <div class="dlt-body dls" hidden></div>
-  </section>`);s.append(n);const l=n.querySelector("input"),a=n.querySelector(".dlt-body");let d=!0,i=!1;async function o(){const f=await v.refresh();if(!d||(n.hidden=!!f.notReady,f.notReady))return;const t=f.me,c=!!(t&&(t.teacher||t.owner)),g=K(U);if(l.checked=g==="on"||g!=="off"&&c,a.hidden=!l.checked,a.innerHTML="",!!l.checked){if(!f.signedIn){const y=r(`<div class="dls-step dli-part"><p class="set-hint">Sign in with your Google account, then enter the teacher code you were given.</p>
-        <div class="dls-signin"></div></div>`);D("class_start")&&(y.querySelector("p").textContent=e("Sign in with your Google account, then make your classes.")),a.append(y),he(y.querySelector(".dls-signin"),()=>{d&&o()});return}if(!t){const y=r('<div class="dls-step dli-part"><p class="set-hint"></p><div class="set-actions"><button type="button">Try again</button></div></div>');y.querySelector("p").textContent=f.error&&f.error.message||"",y.querySelector("button").onclick=o,a.append(y);return}if(!c){if(D("class_start")&&!i){try{await v.becomeTeacher()}catch(y){i=!0,y.notReady||S(y.message,{error:!0})}d&&o();return}u();return}k(t)}}async function h(f){const t=await v.useCode(f);if(t.status==="teacher")S("You can now make classes.");else if(t.status==="owner")S("This account is now Tamkeen's owner for DLI.");else if(t.status==="coteacher")S(e("You now teach {0} too.",t.name));else if(t.status==="joined")S(e("You're in {0}.",t.name));else return S(ue(t.status),{error:!0}),!1;return d&&o(),!0}function u(){const f=r(`<div class="dls-step dli-part"><h3>Teacher code</h3>
+  </section>`);
+  body.append(card);
+  const tick = card.querySelector("input");
+  const part = card.querySelector(".dlt-body");
+  let alive = true;
+  let codeNeeded = false; // (becoming a teacher without a code failed: the old way, with the teacher code)
+
+  async function paint() {
+    const r = await cls.refresh();
+    if (!alive) return;
+    card.hidden = !!r.notReady; // (no DLI classes online yet)
+    if (r.notReady) return;
+    const me = r.me;
+    const is = !!(me && (me.teacher || me.owner));
+    const flag = read(SHOW_KEY);
+    tick.checked = flag === "on" || (flag !== "off" && is);
+    part.hidden = !tick.checked;
+    part.innerHTML = "";
+    if (!tick.checked) return;
+    if (!r.signedIn) {
+      const box = h(`<div class="dls-step dli-part"><p class="set-hint">Sign in with your Google account, then enter the teacher code you were given.</p>
+        <div class="dls-signin"></div></div>`);
+      if (feature("class_start")) box.querySelector("p").textContent = t("Sign in with your Google account, then make your classes.");
+      part.append(box);
+      signInSpot(box.querySelector(".dls-signin"), () => { if (alive) paint(); });
+      return;
+    }
+    if (!me) {
+      const box = h(`<div class="dls-step dli-part"><p class="set-hint"></p><div class="set-actions"><button type="button">Try again</button></div></div>`);
+      box.querySelector("p").textContent = (r.error && r.error.message) || "";
+      box.querySelector("button").onclick = paint;
+      part.append(box);
+      return;
+    }
+    if (!is) {
+      // (prototype "class_start", v24: the tick is enough, no teacher code: decisions 7 B and 29 A. A database
+      // without v24 still wants the code.)
+      if (feature("class_start") && !codeNeeded) {
+        try { await cls.becomeTeacher(); } catch (e) { codeNeeded = true; if (!e.notReady) toast(e.message, { error: true }); }
+        if (alive) paint();
+        return;
+      }
+      enterCode();
+      return;
+    }
+    teacher(me);
+  }
+
+  /** What a code typed in this card did: a toast for what isn't this card's business, true when it was used. */
+  async function typed(code) {
+    const r = await cls.useCode(code);
+    if (r.status === "teacher") toast("You can now make classes.");
+    else if (r.status === "owner") toast("This account is now Tamkeen's owner for DLI.");
+    else if (r.status === "coteacher") toast(t("You now teach {0} too.", r.name));
+    else if (r.status === "joined") toast(t("You're in {0}.", r.name));
+    else { toast(codeProblem(r.status), { error: true }); return false; }
+    if (alive) paint();
+    return true;
+  }
+
+  function enterCode() {
+    const box = h(`<div class="dls-step dli-part"><h3>Teacher code</h3>
       <p class="set-hint">The code Tamkeen gave you. With it you make classes and see the students who join them: their username and
-        weekly study numbers, never their words.</p></div>`);f.append(_({label:e("Teacher code"),placeholder:"TCH-…",button:e("Continue"),go:h})),a.append(f)}function k(f){const t=r(`<div class="dls-step dli-part">
+        weekly study numbers, never their words.</p></div>`);
+    box.append(codeBox({ label: t("Teacher code"), placeholder: "TCH-…", button: t("Continue"), go: typed }));
+    part.append(box);
+  }
+
+  function teacher(me) {
+    const box = h(`<div class="dls-step dli-part">
       <p class="set-hint dlt-seenas"></p>
       <h3>My classes</h3>
       <div class="dls-list"></div>
       <div class="set-actions"><button type="button" class="primary dlt-new">New class</button></div>
       <h3>Another teacher's class</h3>
       <p class="set-hint">To teach a class together, type the code for another teacher that its teacher gave you.</p>
-    </div>`),c=f.teacher&&f.teacher.username||"";t.querySelector(".dlt-seenas").textContent=c&&!c.startsWith("user-")?e("Your students see you as {0}. You can change your username in Settings → Account & sync.",c):e("Choose a username in Settings → Account & sync so your students know who you are. Pick a nickname, not your real name.");const g=t.querySelector(".dls-list"),y=f.classes.filter(m=>m.role==="teacher");y.length||g.append(r('<p class="small muted dls-none">No classes yet. Make one, then give your students its code.</p>'));for(const m of y){const C=r(`<button type="button" class="dls-row dlt-classrow"><span class="dls-row-text"><strong translate="no"></strong>
-        <span class="small muted"></span></span><span class="dlt-chev">${O("chevron",18)}</span></button>`);C.querySelector("strong").textContent=m.name,C.querySelector(".muted").textContent=[m.students===1?e("1 student"):e("{0} students",m.students),e("code {0}",v.spaced(m.code))].join(" · "),C.onclick=()=>openClass(m,{changed:()=>{d&&o()}}),g.append(C)}if(t.querySelector(".dlt-new").onclick=async()=>{const m=(await J(e("Name the class"),e("Class name"),{ok:e("Make the class")})).slice(0,v.CLASS_NAME_MAX);if(!m)return;const C=D("class_start")?await askClassLanguage():"";if(!(D("class_start")&&!C))try{const x=await v.createClass(m,C);if(!d)return;await o(),x&&openClass(x,{changed:()=>{d&&o()}})}catch(x){S(x.message,{error:!0})}},t.append(_({label:e("Code for another teacher"),placeholder:"CO-…",button:e("Join"),go:h})),a.append(t),f.owner){const m=r(`<div class="dls-step dli-part"><h3>Tamkeen's owner</h3>
+    </div>`);
+    // (by username: no one's real name is kept. "user-…" is the database's stand-in for someone with no username yet)
+    const seen = (me.teacher && me.teacher.username) || "";
+    box.querySelector(".dlt-seenas").textContent = seen && !seen.startsWith("user-")
+      ? t("Your students see you as {0}. You can change your username in Settings → Account & sync.", seen)
+      : t("Choose a username in Settings → Account & sync so your students know who you are. Pick a nickname, not your real name.");
+    const list = box.querySelector(".dls-list");
+    const mine = me.classes.filter((c) => c.role === "teacher");
+    if (!mine.length) list.append(h(`<p class="small muted dls-none">No classes yet. Make one, then give your students its code.</p>`));
+    for (const c of mine) {
+      const row = h(`<button type="button" class="dls-row dlt-classrow"><span class="dls-row-text"><strong translate="no"></strong>
+        <span class="small muted"></span></span><span class="dlt-chev">${icon("chevron", 18)}</span></button>`);
+      row.querySelector("strong").textContent = c.name;
+      row.querySelector(".muted").textContent = [c.students === 1 ? t("1 student") : t("{0} students", c.students),
+        t("code {0}", cls.spaced(c.code))].join(" · ");
+      row.onclick = () => openClass(c, { changed: () => { if (alive) paint(); } });
+      list.append(row);
+    }
+    box.querySelector(".dlt-new").onclick = async () => {
+      const title = (await askName(t("Name the class"), t("Class name"), { ok: t("Make the class") })).slice(0, cls.CLASS_NAME_MAX);
+      if (!title) return;
+      const language = feature("class_start") ? await askClassLanguage() : "";
+      if (feature("class_start") && !language) return;
+      try {
+        const made = await cls.createClass(title, language);
+        if (!alive) return;
+        await paint();
+        if (made) openClass(made, { changed: () => { if (alive) paint(); } });
+      } catch (err) { toast(err.message, { error: true }); }
+    };
+    box.append(codeBox({ label: t("Code for another teacher"), placeholder: "CO-…", button: t("Join"), go: typed }));
+    part.append(box);
+    if (me.owner) {
+      const own = h(`<div class="dls-step dli-part"><h3>Tamkeen's owner</h3>
         <div class="dls-list"><button type="button" class="dls-row dlt-classrow"><span class="dls-row-text"><strong>All DLI students</strong>
           <span class="small muted">Everyone who shares, by language and class, with a copy for a spreadsheet</span></span>
-          <span class="dlt-chev">${O("chevron",18)}</span></button></div></div>`);m.querySelector("button").onclick=()=>openOwner(),a.append(m)}}l.onchange=()=>{F(U,l.checked?"on":"off"),o()};const b=()=>{d&&o()};return window.addEventListener(v.SHARE_EVENT,b),o(),()=>{d=!1,window.removeEventListener(v.SHARE_EVENT,b)}}if(typeof document<"u"&&!document.getElementById("dlt-css")){const s=document.createElement("style");s.id="dlt-css",s.textContent=`
+          <span class="dlt-chev">${icon("chevron", 18)}</span></button></div></div>`);
+      own.querySelector("button").onclick = () => openOwner();
+      part.append(own);
+    }
+  }
+
+  tick.onchange = () => { write(SHOW_KEY, tick.checked ? "on" : "off"); paint(); };
+  const onShare = () => { if (alive) paint(); };
+  window.addEventListener(cls.SHARE_EVENT, onShare);
+  paint();
+  return () => { alive = false; window.removeEventListener(cls.SHARE_EVENT, onShare); };
+}
+
+// ---------- looks (added once; plain solid surfaces) ----------
+if (typeof document !== "undefined" && !document.getElementById("dlt-css")) {
+  const style = document.createElement("style");
+  style.id = "dlt-css";
+  style.textContent = `
     .dlt-card[hidden], .dlt-body[hidden] { display: none; }
     .dlt-langs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--s-8); margin-top: var(--s-12); }
     .dlt-langs button { min-height: 48px; font-weight: 600; }
@@ -82,5 +662,6 @@ import{esc as M,h as r,toast as S}from"../app.js";import{t as e}from"../i18n.js"
     .dlt-levels { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
     .dlt-levels > div { align-items: center; text-align: center; }
     .dlt-joined { white-space: nowrap; }
-  `,document.head.append(s)}
-//# sourceMappingURL=dliteach.js.map
+  `;
+  document.head.append(style);
+}

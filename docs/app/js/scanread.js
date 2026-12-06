@@ -1,3 +1,146 @@
-import{askAi as l}from"./define-service.js";import{SCRIPTS as y,parseList as S}from"./addwords.js";import{AI_SIDE as w,JPEG_QUALITY as k,OCR_SIDE as p,THUMB_SIDE as L,fitSize as x,markOddOnes as j,ocrList as b,ocrText as E,readScan as A,readScanText as O,readingScore as T,scanPrompt as R,studyScript as U,textPrompt as v,worthAnotherLook as B}from"./scanwords.js";import{readText as d}from"./ocr.js";export async function openPicture(e){if(!(e&&(/^image\//.test(e.type||"")||/\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(e.name||""))))throw new Error("That isn't a picture. Choose a photo (JPEG or PNG).");let t=null,r=0,o=0,n="";if(typeof createImageBitmap=="function")try{t=await createImageBitmap(e,{imageOrientation:"from-image"}),r=t.width,o=t.height}catch{t=null}try{if(t||(n=URL.createObjectURL(e),t=await new Promise((u,m)=>{const c=new Image;c.onload=()=>u(c),c.onerror=()=>m(new Error("This picture can't be opened here (it may be in a format this device doesn't read, such as HEIC). Take or choose it as a JPEG or PNG.")),c.src=n}),r=t.naturalWidth,o=t.naturalHeight),!r||!o)throw new Error("This picture is empty.");const{width:a,height:f}=x(r,o,Math.max(p,w)),s=document.createElement("canvas");return s.width=a,s.height=f,s.getContext("2d").drawImage(t,0,0,a,f),{img:s,width:a,height:f}}finally{n&&URL.revokeObjectURL(n),t&&typeof t.close=="function"&&t.close()}}export function scaled(e,i,{grey:t=!1}={}){const{width:r,height:o}=x(e.width,e.height,i),n=document.createElement("canvas");n.width=r,n.height=o;const a=n.getContext("2d");return a.imageSmoothingQuality="high",t&&(a.filter="grayscale(1)"),a.fillStyle="#fff",a.fillRect(0,0,r,o),a.drawImage(e.img,0,0,r,o),n}const g=(e,i=k)=>new Promise((t,r)=>{e.toBlob(o=>o?t(o):r(new Error("The photo couldn't be prepared.")),"image/jpeg",i)});async function C(e){const i=new Uint8Array(await e.arrayBuffer());let t="";for(let r=0;r<i.length;r+=32768)t+=String.fromCharCode(...i.subarray(r,r+32768));return btoa(t)}export async function previewCopy(e){return URL.createObjectURL(await g(scaled(e,L),.85))}export function keepCopy(e){return g(scaled(e,p),.92)}export async function readAllWithAi(e,{study:i,lang:t}){const r=await C(await g(scaled(e,w))),o=await l({...v({study:i}),images:[{mime:"image/jpeg",data:r}],maxTokens:12e3});return{text:O(o,{lang:t}),doubts:[]}}export async function readAllOnDevice(e,{pair:i,lang:t,zhScript:r="",onProgress:o=()=>{}}){const n=scaled(e,p,{grey:!0});let a=E(await d(n,i,{zhScript:r,onProgress:o}),{lang:t});const f=U(t);for(const s of["6",...y[t]?["4"]:[]]){if(f.test(a.text))break;a=E(await d(n,i,{zhScript:r,psm:s,onProgress:(u,m)=>o(u,m,!0)}),{lang:t,minConfidence:70,minWord:75})}return a}export async function readWithAi(e,{study:i}){const t=await C(await g(scaled(e,w))),r=await l({...R({study:i}),images:[{mime:"image/jpeg",data:t}],maxTokens:12e3});return A(r)}export async function readOnDevice(e,{pair:i,lang:t,zhScript:r="",onProgress:o=()=>{}}){const n=scaled(e,p,{grey:!0});let a=b(await d(n,i,{zhScript:r,onProgress:o}));const f=a.length?{}:{minConfidence:70,minWord:75},s=["6",...y[t]?["4"]:[]];for(const c of s){if(!B(a,t))break;const h=b(await d(n,i,{zhScript:r,psm:c,onProgress:(I,P)=>o(I,P,!0)}),f);T(h,t)>T(a,t)&&(a=h)}const u=a.map(c=>c.text).join(`
-`),m=S(u,{lang:t});return m.total===a.length&&m.cards.forEach((c,h)=>{a[h].doubt&&(c.doubt=!0)}),j(m.cards,t),{...m,text:u}}
-//# sourceMappingURL=scanread.js.map
+// "Add words" → Scan: a photo made ready and read (components/wordscan.js). Every version has it.
+// The photo stays in memory only: it is never saved, kept or synced. With AI it goes, made smaller,
+// to the learner's own AI provider and nowhere else; on this device it never leaves it.
+
+import { askAi } from "./define-service.js";
+import { SCRIPTS, parseList } from "./addwords.js";
+import { AI_SIDE, JPEG_QUALITY, OCR_SIDE, THUMB_SIDE, fitSize, markOddOnes, ocrList, ocrText, readScan, readScanText,
+  readingScore, scanPrompt, studyScript, textPrompt, worthAnotherLook } from "./scanwords.js";
+import { readText } from "./ocr.js";
+
+/** A picture the learner chose, took or pasted, decoded: {img, width, height}. The phone's way up
+ * (from the photo's own record of how the camera was held) is applied by the browser. */
+export async function openPicture(file) {
+  const picture = file && (/^image\//.test(file.type || "") || /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(file.name || ""));
+  if (!picture) throw new Error("That isn't a picture. Choose a photo (JPEG or PNG).");
+  // createImageBitmap where the device has it (it also works while the app is in the background);
+  // otherwise an <img>.
+  let source = null, w = 0, h = 0, url = "";
+  if (typeof createImageBitmap === "function") {
+    try {
+      source = await createImageBitmap(file, { imageOrientation: "from-image" });
+      w = source.width;
+      h = source.height;
+    } catch { source = null; }
+  }
+  try {
+    if (!source) {
+      url = URL.createObjectURL(file);
+      source = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("This picture can't be opened here (it may be in a format this device doesn't read, such as HEIC). Take or choose it as a JPEG or PNG."));
+        img.src = url;
+      });
+      w = source.naturalWidth;
+      h = source.naturalHeight;
+    }
+    if (!w || !h) throw new Error("This picture is empty.");
+    // Drawn once, no bigger than either reader needs, so the original can go at once.
+    const { width, height } = fitSize(w, h, Math.max(OCR_SIDE, AI_SIDE));
+    const full = document.createElement("canvas");
+    full.width = width;
+    full.height = height;
+    full.getContext("2d").drawImage(source, 0, 0, width, height);
+    return { img: full, width, height };
+  } finally {
+    if (url) URL.revokeObjectURL(url);
+    if (source && typeof source.close === "function") source.close();
+  }
+}
+
+/** The picture at most `max` pixels on its longest side, on a canvas; grey for reading on the device. */
+export function scaled(pic, max, { grey = false } = {}) {
+  const { width, height } = fitSize(pic.width, pic.height, max);
+  const c = document.createElement("canvas");
+  c.width = width;
+  c.height = height;
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  if (grey) ctx.filter = "grayscale(1)";
+  ctx.fillStyle = "#fff";  // (a see-through PNG reads as black text on white)
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(pic.img, 0, 0, width, height);
+  return c;
+}
+
+const jpeg = (canvas, quality = JPEG_QUALITY) => new Promise((resolve, reject) => {
+  canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("The photo couldn't be prepared."))), "image/jpeg", quality);
+});
+
+async function base64(blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+/** A copy to show above what was found, small, and big when tapped (to compare with the list): an
+ * object address in memory, let go of when "Add words" closes. */
+export async function previewCopy(pic) {
+  return URL.createObjectURL(await jpeg(scaled(pic, THUMB_SIDE), 0.85));
+}
+
+/** A copy kept in memory (a JPEG, about 1 MB) while the photo is in the batch, so that it can be read
+ * again the other way ("Pick out the words for me", "Show all the text") after the decoded picture
+ * was let go of. Never saved. */
+export function keepCopy(pic) {
+  return jpeg(scaled(pic, OCR_SIDE), 0.92);
+}
+
+/** All the text in the photo in the language being learned (`lang`; `study` is its name in English),
+ * read by the learner's AI: {text, doubts: []} (scanwords.js textPrompt, readScanText). */
+export async function readAllWithAi(pic, { study, lang }) {
+  const data = await base64(await jpeg(scaled(pic, AI_SIDE)));
+  const answer = await askAi({ ...textPrompt({ study }), images: [{ mime: "image/jpeg", data }], maxTokens: 12000 });
+  return { text: readScanText(answer, { lang }), doubts: [] };
+}
+
+/** All the text in the photo in the language being learned, read on this device (Tesseract): {text,
+ * doubts} (scanwords.js ocrText). When the page's layout found none of it: the page again as one
+ * block (and, for a language with its own script, as one column), counting only lines it is sure of
+ * word for word (a shadow can look like letters read these ways). */
+export async function readAllOnDevice(pic, { pair, lang, zhScript = "", onProgress = () => {} }) {
+  const page = scaled(pic, OCR_SIDE, { grey: true });
+  let read = ocrText(await readText(page, pair, { zhScript, onProgress }), { lang });
+  const script = studyScript(lang);
+  for (const psm of ["6", ...(SCRIPTS[lang] ? ["4"] : [])]) {
+    if (script.test(read.text)) break;
+    read = ocrText(await readText(page, pair, { zhScript, psm, onProgress: (f, what) => onProgress(f, what, true) }),
+      { lang, minConfidence: 70, minWord: 75 });
+  }
+  return read;
+}
+
+/** Read the photo with the learner's AI: {cards, total, cut} (scanwords.js readScan). `study` is
+ * the language's name in English. */
+export async function readWithAi(pic, { study }) {
+  const data = await base64(await jpeg(scaled(pic, AI_SIDE)));
+  const answer = await askAi({ ...scanPrompt({ study }), images: [{ mime: "image/jpeg", data }], maxTokens: 12000 });
+  return readScan(answer);
+}
+
+/** Read the photo on this device (Tesseract): {cards, total, cut, text} (the text is the list as it
+ * would be pasted). A card with a word that was hard to read has `doubt` (the list says "check it").
+ * `pair` is "es+en" (ocr.js). */
+export async function readOnDevice(pic, { pair, lang, zhScript = "", onProgress = () => {} }) {
+  const page = scaled(pic, OCR_SIDE, { grey: true });
+  let lines = ocrList(await readText(page, pair, { zhScript, onProgress }));
+  // Short of the language being learned: the page again, as one block of text, then (for a language
+  // with its own script) as one column of lines; the reading with the most of it is kept
+  // (scanwords.js worthAnotherLook). When the first found nothing at all, a shadow or a pattern can
+  // look like letters read these ways: then only lines it is sure of, word for word, count.
+  const strict = lines.length ? {} : { minConfidence: 70, minWord: 75 };
+  const passes = ["6", ...(SCRIPTS[lang] ? ["4"] : [])];
+  for (const psm of passes) {
+    if (!worthAnotherLook(lines, lang)) break;
+    const again = ocrList(await readText(page, pair, { zhScript, psm, onProgress: (f, what) => onProgress(f, what, true) }), strict);
+    if (readingScore(again, lang) > readingScore(lines, lang)) lines = again;
+  }
+  const text = lines.map((l) => l.text).join("\n");
+  const list = parseList(text, { lang });
+  // (one card a line: parseList skips only lines with no word, and every line here has letters)
+  if (list.total === lines.length) list.cards.forEach((c, i) => { if (lines[i].doubt) c.doubt = true; });
+  markOddOnes(list.cards, lang);
+  return { ...list, text };
+}

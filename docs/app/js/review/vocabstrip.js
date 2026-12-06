@@ -1,7 +1,100 @@
-import{openModal as $}from"../components/modal.js";import{dayNumber as S}from"./fsrs.js";import{states as T}from"./deck.js";import{today as L}from"./goal.js";import{newPerDay as q}from"../pages/review.js";import{goalBar as x}from"./goalbar.js";import{heatmap as C}from"./heatmapview.js";import{goalGlance as D,longGoal as B}from"./longgoalview.js";export function vocabStrip(n,{goId:b="review",onChange:g=()=>{}}={}){n.classList.add("vstrip"),n.innerHTML=`
+// The top of the Vocab page in one strip (prototype "vocab_top"; the owner, 2026-12-01: "I feel like this looks too
+// overwhelming, and it doesn't show the words quick enough with the folders ... a lot of these things can be made
+// smaller or indicated in a more effective way"). The Review box, today's bar and the long-term goal become one line:
+// "3 new · 0 due" with the numbers large, the goal small under it, Start, and along the strip's bottom a thin bar for how
+// much of today is done (the owner's pick of three, 2026-12-02: "1 b": a thin bar, not a ring or numbers only).
+// The strip keeps the Review box's colours (teal when cards are due, a softer plum when only new words are, a dashed
+// outline when all is done: review.css). A tap on it opens the rest in a sheet: today's bar (where "new words a day"
+// changes), the goal with its pace and week, and the review calendar. The page fills in what to show (pages/vocab.js
+// renderReview); this draws it.
+
+import { openModal } from "../components/modal.js";
+import { dayNumber } from "./fsrs.js";
+import { states } from "./deck.js";
+import { today } from "./goal.js";
+import { newPerDay } from "../pages/review.js";
+import { goalBar } from "./goalbar.js";
+import { heatmap } from "./heatmapview.js";
+import { goalGlance, longGoal } from "./longgoalview.js";
+
+/**
+ * Draw the strip into `root` (an empty element). Its Start button gets the id `goId` (the page's Review button, which
+ * the controller and the first-visit tour know). `onChange()`: the day's new words were changed in the sheet.
+ * Returns {draw(view), close()}. `view`: {hidden, disabled, state ("due" | "fresh" | "done" | ""), due, fresh, head,
+ * line, own (the line is already in the reader's language), go, scope, all, log}.
+ */
+export function vocabStrip(root, { goId = "review", onChange = () => {} } = {}) {
+  root.classList.add("vstrip");
+  root.innerHTML = `
     <button type="button" class="vs-info" aria-haspopup="dialog">
       <span class="vs-text"><span class="vs-main"></span><span class="vs-sub"></span></span>
     </button>
-    <button type="button" class="vs-go" id="${b}"></button>
-    <span class="vs-bar" aria-hidden="true"><i></i></span>`;const r=e=>n.querySelector(e),i=r(".vs-info"),u=r(".vs-go");let o=null,l=null;const f=(e,a)=>`<span class="vs-c${e?"":" zero"}"><b>${e}</b> <span>${a}</span></span>`,d=e=>{const a=document.createElement("span");return a.textContent=e,a};function m(e){if(o=e,n.hidden=!!e.hidden,n.hidden)return;n.classList.remove("due","fresh","done"),e.state&&n.classList.add(e.state);const a=r(".vs-main"),t=r(".vs-sub");if(t.replaceChildren(),t.removeAttribute("translate"),e.state==="due"||e.state==="fresh"?a.innerHTML=f(e.fresh,"new")+f(e.due,"due"):a.textContent=e.head||e.line||"",e.state==="done"||!e.state&&e.head)e.line&&t.append(d(e.line)),e.own&&t.setAttribute("translate","no");else if(e.state){e.scope&&t.append(d(`Review “${e.scope}”`));const p=D(e.all,e.log);p&&(t.append(d(`Goal ${p.pct}%`)),p.left&&t.append(d(p.left)))}t.hidden=!t.childElementCount;const s=L(e.all,T(e.log),S(),q()),c=s.newTarget+s.revTarget,h=s.newDone+s.revDone,v=c?h/c:1;n.style.setProperty("--vs-p",(v*100).toFixed(1)),i.setAttribute("aria-label",`Today: new words ${s.newDone} of ${s.newTarget}, reviews ${s.revDone} of ${s.revTarget}. Open today's numbers, your goal and the review calendar`),i.disabled=!e.all.length&&!Object.keys(e.log||{}).length,u.textContent=e.go||"",u.hidden=!e.go,u.disabled=!!e.disabled,l&&l.update()}function y(){if(l||!o)return;const e=$({title:"Your progress",wide:!0,cls:"vs-sheet",onClose:()=>{c(),l=null}});e.body.innerHTML='<div class="vs-today"></div><div class="vs-goal"></div><div class="vs-cal"></div>';const a=C(e.body.querySelector(".vs-cal")),t=x(e.body.querySelector(".vs-today"),{sendSlot:e.body.querySelector(".vs-cal .hm-send")});e.body.querySelector(".vs-today").addEventListener("goalchange",()=>g());const s=B(e.body.querySelector(".vs-goal"),{learnButton:!1}),c=()=>{t.close(),s.close(),a.close()};l={update(){t.update(o.all,o.log),s.update(o.log,o.all),a.update(o.all,o.log)},close:()=>e.close()},l.update()}return i.onclick=y,{draw:m,close(){l&&l.close()}}}
-//# sourceMappingURL=vocabstrip.js.map
+    <button type="button" class="vs-go" id="${goId}"></button>
+    <span class="vs-bar" aria-hidden="true"><i></i></span>`;
+  const $ = (s) => root.querySelector(s);
+  const info = $(".vs-info"), go = $(".vs-go");
+  let last = null;   // the view drawn last (the sheet draws from it too)
+  let sheet = null;  // the open sheet's parts: {bar, goal, calendar, close}
+
+  /** One counted thing: the number large, its word after it ("3 new"); a nought in the quiet colour. */
+  const count = (n, word) => `<span class="vs-c${n ? "" : " zero"}"><b>${n}</b> <span>${word}</span></span>`;
+  const span = (text) => { const s = document.createElement("span"); s.textContent = text; return s; };
+
+  function draw(view) {
+    last = view;
+    root.hidden = Boolean(view.hidden);
+    if (root.hidden) return;
+    root.classList.remove("due", "fresh", "done");
+    if (view.state) root.classList.add(view.state);
+    const main = $(".vs-main"), sub = $(".vs-sub");
+    sub.replaceChildren();
+    sub.removeAttribute("translate");
+    if (view.state === "due" || view.state === "fresh") {
+      main.innerHTML = count(view.fresh, "new") + count(view.due, "due");
+    } else {
+      main.textContent = view.head || view.line || "";
+    }
+    // Under it, small: the folder reviewed, then the goal ("Goal 4%", "74 days left"); when all is done, when the
+    // next cards come back instead.
+    if (view.state === "done" || (!view.state && view.head)) {
+      if (view.line) sub.append(span(view.line));
+      if (view.own) sub.setAttribute("translate", "no");
+    } else if (view.state) {
+      if (view.scope) sub.append(span(`Review “${view.scope}”`));
+      const g = goalGlance(view.all, view.log);
+      if (g) { sub.append(span(`Goal ${g.pct}%`)); if (g.left) sub.append(span(g.left)); }
+    }
+    sub.hidden = !sub.childElementCount;
+    // The bar: how much of today's cards (new and reviews) is done; full when there is nothing left to do.
+    const t = today(view.all, states(view.log), dayNumber(), newPerDay());
+    const total = t.newTarget + t.revTarget, done = t.newDone + t.revDone;
+    const share = total ? done / total : 1;
+    root.style.setProperty("--vs-p", (share * 100).toFixed(1));
+    info.setAttribute("aria-label", `Today: new words ${t.newDone} of ${t.newTarget}, reviews ${t.revDone} of ${t.revTarget}. Open today's numbers, your goal and the review calendar`);
+    info.disabled = !view.all.length && !Object.keys(view.log || {}).length;
+    go.textContent = view.go || "";
+    go.hidden = !view.go;
+    go.disabled = Boolean(view.disabled);
+    if (sheet) sheet.update();
+  }
+
+  // ----- the sheet: today's bar, the goal and the calendar, as they were on the page -----
+  function openSheet() {
+    if (sheet || !last) return;
+    const m = openModal({ title: "Your progress", wide: true, cls: "vs-sheet", onClose: () => { closeParts(); sheet = null; } });
+    m.body.innerHTML = `<div class="vs-today"></div><div class="vs-goal"></div><div class="vs-cal"></div>`;
+    const calendar = heatmap(m.body.querySelector(".vs-cal"));
+    const bar = goalBar(m.body.querySelector(".vs-today"), { sendSlot: m.body.querySelector(".vs-cal .hm-send") });
+    m.body.querySelector(".vs-today").addEventListener("goalchange", () => onChange());
+    const goal = longGoal(m.body.querySelector(".vs-goal"), { learnButton: false });
+    const closeParts = () => { bar.close(); goal.close(); calendar.close(); };
+    sheet = {
+      update() { bar.update(last.all, last.log); goal.update(last.log, last.all); calendar.update(last.all, last.log); },
+      close: () => m.close(),
+    };
+    sheet.update();
+  }
+  info.onclick = openSheet;
+
+  return { draw, close() { if (sheet) sheet.close(); } };
+}

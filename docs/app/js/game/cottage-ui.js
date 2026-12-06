@@ -1,3 +1,582 @@
-import{h as _,toast as U}from"../app.js";import{t as d}from"../i18n.js";import{feature as St}from"../prototype.js";import{icon as Gt}from"../icons.js";import{loadImage as It}from"./render.js";import{saveGame as it}from"./game.js";import{chapterById as st}from"./glyph.js";import{itemById as ct}from"./data.js";import{isIndoor as Dt}from"./room.js";import{putAway as Nt,setSpot as Ut}from"./home.js";import{placeDecor as jt}from"./rules.js";import{amount as Lt,art as K,block as $t,grid as lt,tile as X}from"./screenparts.js";import{shelfHeight as zt,shelfTiers as Jt}from"./trophyshelf.js";import{STYLE as Kt,flicker as Xt}from"./indoorlight.js";import{CHAPTER_GIFTS as Et,FIXED as Q,HANG_Y as Pt,LIMITS as Qt,PIECES as Ct,SNAP as H,STYLES as Rt,WHY as V,baseId as A,buy as Vt,canPlace as Tt,copies as Zt,cottageOf as G,countsOf as te,footprint as qt,fixedAt as ee,freeSpotFor as oe,hasStyle as Ot,inTray as ne,isCottage as re,pieceById as D,place as ie,placeFixed as ae,putAway as se,setStyle as ce,snap as _t,styleById as ft}from"./cottage.js";const Ie=new URL("../../game-art/",import.meta.url).href;export const decorOn=()=>St("cottage_decor")&&St("habitat_room");const Z={};function j(e){return Z[e]===void 0&&(Z[e]=null,It(`cottage/${e}.png`).then(a=>{Z[e]=a||void 0,F.clear()})),Z[e]||null}const tt={};function et(e){return tt[e]===void 0&&(tt[e]=null,It(`${e}.png`).then(a=>{tt[e]=a||void 0})),tt[e]||null}export const artWaiting=()=>Object.values(Z).includes(null)||Object.values(tt).includes(null);export function lightPixel(e,a,m,y,r){const n=Math.min(1,Math.hypot(y-46,(r-74)*1.4)/300);let f=.86-.3*n-(r<15?.12:0)-Math.max(0,(r-128)/16)*.08;(y+r)%2&&n>.6&&(f-=.03);let i=[Math.min(255,Math.round(e*f)),Math.min(255,Math.round(a*f*.9)),Math.min(255,Math.round(m*f*.76))];for(const[M,p,S,T,E]of[[46,74,120,.42,[255,160,80]],[46,80,40,.35,[255,190,110]]]){const P=Math.hypot(y-M,(r-p)*1.2);if(P>=S)continue;let C=T*(1-P/S)**1.6;(y*7+r*13)%5<2&&(C*=.7),i=i.map((q,w)=>Math.round(q*(1-C)+E[w]*C))}return i}const le=new Set(["255,246,192","252,228,124","240,204,74","216,170,48"]),F=new Map;function ut(e,a){const m=document.createElement("canvas");return m.width=e,m.height=a,m}function Ht(e,a){const m=`${e}:${a.id}`;if(F.has(m))return F.get(m);const y=j(e==="floor"?"room_floor":"room_wall"),r=j(a.file.replace(".png",""));if(!y||!r)return null;const g=y.width,v=y.height,n=ut(g,v),f=n.getContext("2d");f.drawImage(y,0,0);const i=f.getImageData(0,0,g,v),M=ut(r.width,r.height),p=M.getContext("2d");p.drawImage(r,0,0);const S=p.getImageData(0,0,r.width,r.height).data,T=e==="floor"?84:15;for(let E=0;E<v;E++)for(let P=0;P<g;P++){const C=(E*g+P)*4;if(!i.data[C+3])continue;const q=(((E-T)%r.height+r.height)%r.height*r.width+P%r.width)*4,[w,I,R]=lightPixel(S[q],S[q+1],S[q+2],P,E);i.data[C]=w,i.data[C+1]=I,i.data[C+2]=R,i.data[C+3]=255}return f.putImageData(i,0,0),F.set(m,n),n}function Bt(e,a,m,y=0){const r=`${e}:${a},${m},${y}`;if(F.has(r))return F.get(r);const g=j(e);if(!g)return null;const v=ut(g.width,g.height),n=v.getContext("2d");y&&(n.translate(g.width,0),n.scale(-1,1)),n.drawImage(g,0,0);const f=n.getImageData(0,0,g.width,g.height);for(let i=0;i<g.height;i++)for(let M=0;M<g.width;M++){const p=(i*g.width+M)*4;if(f.data[p+3]<200||le.has(`${f.data[p]},${f.data[p+1]},${f.data[p+2]}`))continue;const[S,T,E]=lightPixel(f.data[p],f.data[p+1],f.data[p+2],a+M,m+i);f.data[p]=S,f.data[p+1]=T,f.data[p+2]=E}return n.putImageData(f,0,0),F.size>400&&F.clear(),F.set(r,v),v}let c=null;const ot=()=>c&&c.held?c.held.u||c.held.old||c.held.fix:null;export function fixedSpot(e,a,m){const y=()=>{if(!decorOn())return m;const r=c&&c.held;return r&&r.fix===a?r:ee(e,a)||m};return{get x(){return y().x},get y(){return y().y}}}export function drawRoom(e,a){if(!decorOn())return!1;const m=G(a),y=ft("floor",m.floor),r=ft("wall",m.wall),g=ft("window",m.window),v=j("room_shell"),n=[r.file?Ht("wall",r):j("room_wall"),y.file?Ht("floor",y):j("room_floor")];if(!(r.file||y.file||g.file||m.pieces.some(i=>D(A(i.u)).kind!=="floor"))||!v||n.some(i=>!i))return!1;for(const i of n)e.drawImage(i,0,0);if(e.drawImage(v,0,0),g.file){const i=Bt("curtains_velvet",102,13);i&&e.drawImage(i,102,13)}for(const i of m.pieces)D(A(i.u)).kind==="floor"||i.u===ot()||dt(e,A(i.u),i.x,i.y,i.f);return!0}function dt(e,a,m,y,r,g=1){const v=D(a),n=Math.round(m-v.w/2),f=Math.round(y-v.h+2),i=Bt(a,n,f,r);i&&(g!==1&&(e.globalAlpha=g),e.drawImage(i,n,f),e.globalAlpha=1)}export function furnitureOf(e){return decorOn()?G(e).pieces.filter(a=>D(A(a.u)).kind==="floor"&&a.u!==ot()).map(a=>({id:a.u,x:a.x,y:a.y,f:a.f})):[]}export const pieceWidth=e=>re(e)&&D(A(e))?D(A(e)).w:0;export function drawPiece(e,a){dt(e,A(a.id),a.x,a.y,a.f)}export function decorLights(e,a,m=!1){if(!decorOn())return[];const y=[];for(const r of G(e).pieces){const g=D(A(r.u));if(!g.light||r.u===ot())continue;const v=g.kind==="hang",n=v?Pt-12:r.y-g.h+4,f=Xt(a,r.x,Kt,m);y.push([r.x,n,v?52:30,(v?.75:.55)*f,v?void 0:r.y-1,[255,196,116]])}return y}export function after(e,a,m,y,r=!0){if(!decorOn())return;if(y>.05&&r){e.save(),e.globalCompositeOperation="lighter";for(const w of G(a).pieces){const I=D(A(w.u));if(!I.light||w.u===ot())continue;const R=I.kind==="hang"?Pt-12:w.y-I.h+4,B=(I.kind==="hang"?46:30)*(.95+.05*Math.sin(m/300+w.x)),z=e.createRadialGradient(w.x,R,1,w.x,R,B);z.addColorStop(0,`rgba(255,190,110,${.55*y})`),z.addColorStop(1,"rgba(255,190,110,0)"),e.fillStyle=z,e.fillRect(w.x-B,R-B,B*2,B*2)}e.restore()}if(!c)return;const g=c,v=g.others().map(w=>nt(w));e.fillStyle="rgba(255,240,200,0.55)";for(let w=94;w<=141;w+=H)for(let I=16;I<=304;I+=H)v.some(R=>I>R.x0&&I<R.x1&&w>=R.y0&&w<=R.y1+1)||e.fillRect(I,w,1,1);const n=g.held;if(!n)return;const i=!n.why?"rgba(120,220,140,":"rgba(229,72,77,";if(!n.fix)if(n.old){const w=et(n.old);w&&(e.globalAlpha=.65,e.drawImage(w,Math.round(n.x-w.width/2),Math.round(n.y-w.height+2)),e.globalAlpha=1)}else dt(e,A(n.u),n.x,n.y,n.f,.65);const M=nt({id:n.u||n.old||n.fix,x:n.x,y:n.y});e.fillStyle=`${i}0.35)`,e.fillRect(M.x0,M.y0,M.x1-M.x0,M.y1-M.y0+1),e.fillStyle=`${i}1)`;const p=n.fix&&Q[n.fix],S=p?p.w:D(A(n.u))?D(A(n.u)).w:(et(n.old)||{width:24}).width,T=n.fix==="trophy_shelf"?zt(Jt((a.badges||[]).length)):p?p.h:D(A(n.u))?D(A(n.u)).h:(et(n.old)||{height:24}).height,E=Math.round(n.x-S/2)-2,P=Math.round(n.y-T+2)-2,C=E+S+3,q=Math.round(n.y)+4;for(const[w,I,R,B]of[[E,P,1,1],[C,P,-1,1],[E,q,1,-1],[C,q,-1,-1]])e.fillRect(Math.min(w,w+5*R),I,5,1),e.fillRect(w,Math.min(I,I+5*B),1,5)}function nt(e){if(D(A(e.id)))return qt(A(e.id),e.x,e.y);if(Q[e.id])return qt(`fixed/${e.id}`,e.x,e.y);const a=e.w||(et(e.id)||{width:24}).width;return{x0:e.x-a/2,x1:e.x+a/2,y0:e.y-Math.max(6,Math.round(a/3)),y1:e.y}}const fe=[["floor","Floor"],["wall","Wall"],["window","Window"],["pieces","Furniture"]];export function mountDecor({scene:e,bar:a,section:m,canvas:y,game:r,fixed:g,inRoom:v,changed:n}){const f=_('<button type="button" class="habitat-name cd-open" hidden></button>');f.innerHTML=Gt("hammer",18),f.title=d("Decorate"),f.setAttribute("aria-label",d("Decorate")),(a||e).append(f);let i=null,M=!1;const p=()=>g().filter(t=>Dt(t.id)),S=(t=ot())=>[...g().filter(o=>o.id!==t),...G(r).pieces.filter(o=>o.u!==t).map(o=>({id:o.u,x:o.x,y:o.y}))],T=t=>te(r,p().filter(o=>o.id!==t).length,t),E=t=>{const o=y.getBoundingClientRect();return{x:(t.clientX-o.left)/o.width*320,y:(t.clientY-o.top)/o.height*144}};function P(t){if(t.fix)return Tt(`fixed/${t.fix}`,t.x,t.y,S(t.fix),{});if(t.old){const o=nt({id:t.old,x:t.x,y:t.y}),u=S(t.old).filter(h=>{const l=D(A(h.id));return!l||l.kind==="floor"}).map(nt);return o.x0<2||o.x1>318||t.y<94||t.y>141?"overlap":o.x0<82&&o.x1>10&&o.y0<101?"fire":o.x0<308&&o.x1>254&&o.y0<108?"door":u.some(h=>o.x0<h.x1&&h.x0<o.x1&&o.y0<h.y1&&h.y0<o.y1)?"overlap":""}return Tt(t.u,t.x,t.y,S(t.u),T(t.u))}function C(t){t.why=P(t),c.held=t,N()}function q(t,o){const u=c.held;if(!u)return;const h=u.fix?_t(`fixed/${u.fix}`,t,o):u.old?{x:Math.max(14,Math.min(306,Math.round(t/H)*H)),y:Math.max(94,Math.min(141,94+Math.round((o-94)/H)*H))}:_t(A(u.u),t,o);u.x=h.x,u.y=h.y,u.why=P(u),rt()}function w(){const t=c.held;if(t){if(t.why=P(t),t.why){U(d(V[t.why])),rt();return}t.fix?ae(r,t.fix,t.x,t.y):t.old?(t.from||jt(r,t.old,!0),Ut(r,t.old,{x:t.x,y:t.y})):ie(r,t.u,t.x,t.y,t.f),c.held=null,it(),n(),N()}}function I(){const t=c.held;t&&t.u&&(t.f=t.f?0:1,rt())}function R(){const t=c.held;!t||t.fix||(t.old?Nt(r,t.old):se(r,t.u),c.held=null,it(),n(),N())}function B(){c&&(c.held=null,N())}function z(t){const o=G(r),u=(s,x,$)=>{const Y=D(A(s));return t.x>=x-Y.w/2&&t.x<=x+Y.w/2&&t.y>=$-Y.h+2&&t.y<=$+2},l=o.pieces.filter(s=>D(A(s.u)).kind==="floor").sort((s,x)=>x.y-s.y).find(s=>u(s.u,s.x,s.y));if(l)return{u:l.u,x:l.x,y:l.y,f:l.f,from:{...l}};const b=g().filter(s=>Q[s.id]).sort((s,x)=>x.y-s.y).find(s=>{const x=Q[s.id],$=s.id==="trophy_shelf"?44:x.h;return t.x>=s.x-x.w/2&&t.x<=s.x+x.w/2&&t.y>=s.y-$&&t.y<=s.y+2});if(b)return{fix:b.id,x:b.x,y:b.y,from:{x:b.x,y:b.y}};const L=p().sort((s,x)=>x.y-s.y).find(s=>{const x=et(s.id),$=x?x.width:24,Y=x?x.height:24;return t.x>=s.x-$/2&&t.x<=s.x+$/2&&t.y>=s.y-Y+2&&t.y<=s.y+2});if(L)return{old:L.id,x:L.x,y:L.y,from:{x:L.x,y:L.y}};const k=o.pieces.filter(s=>D(A(s.u)).kind!=="floor").find(s=>u(s.u,s.x,s.y));return k?{u:k.u,x:k.x,y:k.y,f:k.f,from:{...k}}:null}let O=null;const ht=t=>{if(!c||t.target!==y)return;t.stopPropagation(),t.preventDefault();const o=E(t),u=c.held;if(u){const l=nt({id:u.u||u.old||u.fix,x:u.x,y:u.y});if(o.x>=l.x0-6&&o.x<=l.x1+6&&o.y>=l.y0-30&&o.y<=l.y1+6){O={moved:!1,start:o};return}}const h=z(o);if(h){C(h),O={moved:!1,start:o};return}u&&(q(o.x,o.y),w())},pt=t=>{if(!c||!O)return;t.stopPropagation();const o=E(t);Math.hypot(o.x-O.start.x,o.y-O.start.y)>3&&(O.moved=!0),O.moved&&q(o.x,o.y)},yt=t=>{c&&(t.target===y&&t.stopPropagation(),O&&O.moved&&c.held&&!c.held.why&&w(),O=null)},gt=t=>{c&&t.target===y&&(t.stopPropagation(),t.preventDefault())},wt=t=>{c&&c.held&&t.target===y&&(t.preventDefault(),I())},W={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]},mt=t=>{if(!c||t.target&&t.target.closest&&t.target.closest("input, textarea"))return;const o=c.held;o&&W[t.code]&&!(t.target&&t.target.closest&&t.target.closest(".cd-tray"))?(t.preventDefault(),t.stopPropagation(),q(o.x+W[t.code][0]*H,o.y+W[t.code][1]*H)):o&&t.key==="Enter"&&!(t.target&&t.target.closest&&t.target.closest(".cd-tray, button"))?(t.preventDefault(),t.stopPropagation(),w()):o&&(t.key==="r"||t.key==="R")?(t.stopPropagation(),I()):o&&(t.key==="Delete"||t.key==="Backspace")?(t.stopPropagation(),t.preventDefault(),R()):t.key==="Escape"?(t.stopPropagation(),o?B():J(!0)):W[t.code]&&t.target&&t.target.closest&&t.target.closest(".cd-tray")?(t.preventDefault(),t.stopPropagation(),Wt(t.target,W[t.code])):W[t.code]&&t.stopPropagation()};function Wt(t,[o,u]){const h=[...i.querySelectorAll("button:not([disabled])")].filter(x=>x.offsetParent),l=t.getBoundingClientRect(),b=l.left+l.width/2,L=l.top+l.height/2;let k=null,s=1/0;for(const x of h){if(x===t)continue;const $=x.getBoundingClientRect(),Y=$.left+$.width/2-b,vt=$.top+$.height/2-L,kt=o?Y*o:vt*u,Mt=Math.abs(o?vt:Y);if(kt<=4||o&&Mt>l.height/2+8)continue;const At=kt+Mt*3;At<s&&(s=At,k=x)}k&&k.focus()}e.addEventListener("pointerdown",ht,!0),window.addEventListener("pointermove",pt,!0),window.addEventListener("pointerup",yt,!0);for(const t of["click","contextmenu","dblclick"])e.addEventListener(t,gt,!0);y.addEventListener("wheel",wt,{passive:!1}),window.addEventListener("keydown",mt,!0);function Yt(){if(c)return;G(r),c={held:null,tab:"pieces",others:()=>S(),snapshot:JSON.stringify({home:r.home,decor:r.decor})},i=_('<div class="cd-tray" role="dialog"></div>'),i.setAttribute("aria-label",d("Decorate your cottage")),e.after(i),m.classList.add("cd-editing"),f.hidden=!0,N();const t=i.querySelector('[role="tab"][aria-selected="true"]');t&&t.focus()}function J(t){if(c){if(!t){const o=JSON.parse(c.snapshot);r.home=o.home,r.decor=o.decor}M=!!(i&&(i.contains(document.activeElement)||document.activeElement===document.body)),c=null,O=null,i&&i.remove(),i=null,m.classList.remove("cd-editing"),it(),n()}}f.onclick=Yt;function N(){if(!i||!c)return;i.replaceChildren();const t=_(`<div class="cd-head"><div class="segmented gs-seg cd-tabs" role="tablist"></div><span class="spacer"></span>
-      <button type="button" class="ghost cd-cancel"></button><button type="button" class="primary cd-done"></button></div>`);for(const[u,h]of fe){const l=_('<button type="button" role="tab"></button>');l.textContent=d(h),l.setAttribute("aria-selected",String(c.tab===u)),l.classList.toggle("on",c.tab===u),l.onclick=()=>{c.tab=u,c.shown=null,N()},t.querySelector(".cd-tabs").append(l)}t.querySelector(".cd-cancel").textContent=d("Cancel"),t.querySelector(".cd-done").textContent=d("Done"),t.querySelector(".cd-cancel").onclick=()=>J(!1),t.querySelector(".cd-done").onclick=()=>J(!0),i.append(t,_('<div class="cd-held steady"></div>')),rt();const o=lt();if(c.tab==="pieces"){const u=new Map;for(const{u:l,id:b}of ne(r))u.set(l,{u:l,id:b});for(const l of Array.isArray(r.owned)?r.owned:[])!String(l).startsWith("decor/")||!Dt(l)||r.decor.some(b=>b.id===l)||ct(l)&&u.set(l,{old:l});const h=c.shown||(c.shown=new Map);for(const[l,b]of u)h.has(l)||h.set(l,b);for(const[l,b]of h){const L=!u.has(l);let k;if(b.old){const s=ct(b.old);k=X({pic:K({file:`${b.old}.png`,w:s.size,h:s.size},56),name:d(s.name),rarity:s,open:L?null:()=>xt({old:b.old})})}else{const s=D(b.id);k=X({pic:K({file:`cottage/${b.id}.png`,w:s.w,h:s.h},56),name:d(s.name),rarity:`cottage/${b.id}`,open:L?null:()=>xt({u:b.u})})}L&&k.classList.add("cd-out"),o.append(k)}if(!o.children.length){const l=_('<p class="cd-none"></p>');l.textContent=d("Everything you own is out in the room. Dory the carpenter sells more in the market."),i.append(l)}}else{const u=G(r);for(const h of Rt[c.tab]){const l=Ot(r,c.tab,h.id),b=l?"":h.chapter?d("Glyph chapter: {0}",d(st(h.chapter).name)):d("At Dory's"),L=h.file?K(Ft(c.tab,h),56):`<span class="cd-today">${d("Today's")}</span>`;o.append(X({pic:L,name:d(h.name),sub:b,on:u[c.tab]===h.id,rarity:`cottage/${h.id}`,open:l?()=>{ce(r,c.tab,h.id),it(),n(),N()}:null}))}}i.append(o)}function xt(t){const o=t.u||t.old;if(t.old&&p().length>=8){U(d(V.full));return}const u=t.u&&D(A(o));if(u&&T()[u.kind]>=Qt[u.kind]){U(d(V.full));return}const h=t.u?oe(o,160,126,S(o),T(o)):{x:160,y:126};if(!h){U(d("There's no room left for that. Move or put away something first."));return}C({...t,x:h.x,y:h.y,f:0,from:null})}function bt(t){const o=k=>k.reduce((s,x)=>x.length>s.length?x:s,""),u=t?t.fix?d(Q[t.fix].name):t.u?d(D(A(t.u)).name):d((ct(t.old)||{name:""}).name):o(Ct.map(k=>d(k.name))),h=_('<div class="cd-held-in"></div>'),l=_('<div class="cd-held-row"><strong class="cd-held-name"></strong><span class="cd-why"></span></div>');l.querySelector(".cd-held-name").textContent=u,l.querySelector(".cd-why").textContent=t?t.why?d(V[t.why]):"":o(Object.values(V).map(k=>d(k)));const b=_('<div class="cd-held-btns"></div>'),L=(k,s,x="ghost")=>{const $=_(`<button type="button" class="${x}"></button>`);return $.innerHTML=k,t&&($.onclick=s),b.append($),$};for(const[k,s]of[["ArrowLeft","◀"],["ArrowUp","▲"],["ArrowDown","▼"],["ArrowRight","▶"]])L(s,()=>q(t.x+W[k][0]*H,t.y+W[k][1]*H),"ghost cd-nudge").setAttribute("aria-label",d({ArrowLeft:"Move left",ArrowUp:"Move back",ArrowDown:"Move forward",ArrowRight:"Move right"}[k]));return(!t||t.u)&&L(at(d("Turn")),I),(!t||!t.fix)&&L(at(d("Put away")),R),L(at(d("Put here")),w,"primary"),h.append(l,b),h}function rt(){const t=i&&i.querySelector(".cd-held");if(!t||!c)return;t.replaceChildren();const o=bt(null);o.classList.add("steady-ghost"),o.setAttribute("aria-hidden","true");const u=c.held;if(u){t.append(bt(u),o);return}const h=_('<p class="cd-hint"></p>');h.textContent=d("Drag a piece, or tap it and then a spot. A mouse wheel turns it."),t.append(h,o)}const at=t=>t.replace(/[&<>"]/g,o=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[o]);return{tick(){const t=decorOn()&&v()&&!c;f.hidden===t&&(f.hidden=!t),t&&M&&(M=!1,f.focus()),c&&!v()&&J(!0)},editing:()=>!!c,dispose(){c&&J(!0),e.removeEventListener("pointerdown",ht,!0),window.removeEventListener("pointermove",pt,!0),window.removeEventListener("pointerup",yt,!0);for(const t of["click","contextmenu","dblclick"])e.removeEventListener(t,gt,!0);y.removeEventListener("wheel",wt),window.removeEventListener("keydown",mt,!0),f.remove()}}}const Ft=(e,a)=>({file:`cottage/${a.file}`,w:e==="window"?111:64,h:e==="floor"?60:e==="wall"?51:52});export function carpenterStall(e,a,m,y){const r=(n,f)=>{const i=Vt(a,n);if(i){U(d(i));return}U(d("{0} is yours. Place it with Decorate in your cottage.",f)),m(),y()},g=$t(d("Furniture and lights")),v=lt();for(const n of Ct){const f=Zt(a,n.id).length,i=Object.keys(Et).find(p=>Et[p]===n.id),M=i?f?d("Yours"):d("Glyph chapter: {0}",d(st(i).name)):f>=n.max?d("Yours"):Lt("coins",n.price,(Number(a.coins)||0)<n.price);v.append(X({pic:K({file:`cottage/${n.id}.png`,w:n.w,h:n.h},56),name:d(n.name),sub:M,rarity:`cottage/${n.id}`,count:n.max>1?f:null,done:f>=n.max,open:!i&&f<n.max?()=>r(n.id,d(n.name)):null}))}g.append(v),e.append(g);for(const[n,f]of[["floor","Floors"],["wall","Walls"],["window","Curtains"]]){const i=$t(d(f)),M=lt();for(const p of Rt[n].slice(1)){const S=Ot(a,n,p.id),T=S?d("Yours"):p.chapter?d("Glyph chapter: {0}",d(st(p.chapter).name)):Lt("coins",p.price,(Number(a.coins)||0)<p.price);M.append(X({pic:K(Ft(n,p),56),name:d(p.name),sub:T,done:S,rarity:`cottage/${p.id}`,open:!S&&p.price?()=>r(p.id,d(p.name)):null}))}i.append(M),e.append(i)}}
-//# sourceMappingURL=cottage-ui.js.map
+// Decorating the cottage, on screen (prototype "cottage_decor"; the rules are cottage.js). Here: the room drawn with
+// the floor, wall and curtains chosen (today's room.png split into a fixed part, its wall and its floor, the owner's
+// D4 A; a new floor or wall lit by the hearth as room.py lights the room), the pieces in it, the Decorate mode (the
+// owner's D1 A: the floor's spots, tap or drag; on a phone, with a mouse, and with a controller through the tray's
+// buttons and the keyboard), and Dory's carpenter stall in the market (D2 C).
+
+import { h, toast } from "../app.js";
+import { t } from "../i18n.js";
+import { feature } from "../prototype.js";
+import { icon as lineIcon } from "../icons.js";
+import { loadImage } from "./render.js";
+import { saveGame } from "./game.js";
+import { chapterById } from "./glyph.js";
+import { itemById } from "./data.js";
+import { isIndoor } from "./room.js";
+import { putAway as putDecorAway, setSpot } from "./home.js";
+import { placeDecor } from "./rules.js";
+import { amount, art as artTag, block, grid, tile } from "./screenparts.js";
+import { shelfHeight, shelfTiers } from "./trophyshelf.js";
+import { STYLE, flicker } from "./indoorlight.js";
+import { CHAPTER_GIFTS, FIXED, HANG_Y, LIMITS, PIECES, SNAP, STYLES, WHY, baseId, buy, canPlace, copies, cottageOf, countsOf, footprint,
+  fixedAt, freeSpotFor, hasStyle, inTray, isCottage, pieceById, place, placeFixed, putAway, setStyle, snap, styleById } from "./cottage.js";
+
+const ART = new URL("../../game-art/", import.meta.url).href;
+export const decorOn = () => feature("cottage_decor") && feature("habitat_room");
+
+// ---------- the art ----------
+const IMG = {};
+function img(name) {
+  if (IMG[name] === undefined) {
+    IMG[name] = null;
+    loadImage(`cottage/${name}.png`).then((im) => { IMG[name] = im || undefined; lit.clear(); });
+  }
+  return IMG[name] || null;
+}
+const OLD = {}; // the old decorations' pictures (game-art/decor/), for their size and for moving them
+function oldImg(id) {
+  if (OLD[id] === undefined) { OLD[id] = null; loadImage(`${id}.png`).then((im) => { OLD[id] = im || undefined; }); }
+  return OLD[id] || null;
+}
+/** True while a picture the room has asked for is still on its way (the habitat holds its frame till then). */
+export const artWaiting = () => Object.values(IMG).includes(null) || Object.values(OLD).includes(null);
+
+/** room.py's light, for a pixel at (x, y) of a new floor, wall or piece: its dim() and the hearth's glow() (the same
+ * numbers), so what is new is lit as the room around it is. */
+export function lightPixel(r, g, b, x, y) {
+  const hx = 46, hy = 74;
+  const far = Math.min(1, Math.hypot(x - hx, (y - hy) * 1.4) / 300);
+  let k = 0.86 - 0.3 * far - (y < 15 ? 0.12 : 0) - Math.max(0, (y - 128) / 16) * 0.08;
+  if ((x + y) % 2 && far > 0.6) k -= 0.03;
+  let c = [Math.min(255, Math.round(r * k)), Math.min(255, Math.round(g * k * 0.9)), Math.min(255, Math.round(b * k * 0.76))];
+  for (const [cx, cy, rad, st, col] of [[46, 74, 120, 0.42, [255, 160, 80]], [46, 80, 40, 0.35, [255, 190, 110]]]) {
+    const d = Math.hypot(x - cx, (y - cy) * 1.2);
+    if (d >= rad) continue;
+    let a = st * (1 - d / rad) ** 1.6;
+    if ((x * 7 + y * 13) % 5 < 2) a *= 0.7;
+    c = c.map((v, i) => Math.round(v * (1 - a) + col[i] * a));
+  }
+  return c;
+}
+const FLAMES = new Set(["255,246,192", "252,228,124", "240,204,74", "216,170,48"]);
+
+const lit = new Map(); // key -> canvas
+function canvasOf(w, hgt) { const c = document.createElement("canvas"); c.width = w; c.height = hgt; return c; }
+/** A new floor or wall, tiled over where today's floor or plaster is (its layer's own pixels as the mask), lit. */
+function litLayer(part, style) {
+  const key = `${part}:${style.id}`;
+  if (lit.has(key)) return lit.get(key);
+  const mask = img(part === "floor" ? "room_floor" : "room_wall"), tileImg = img(style.file.replace(".png", ""));
+  if (!mask || !tileImg) return null;
+  const W = mask.width, H = mask.height, c = canvasOf(W, H), g = c.getContext("2d");
+  g.drawImage(mask, 0, 0);
+  const m = g.getImageData(0, 0, W, H);
+  const tc = canvasOf(tileImg.width, tileImg.height), tg = tc.getContext("2d");
+  tg.drawImage(tileImg, 0, 0);
+  const td = tg.getImageData(0, 0, tileImg.width, tileImg.height).data;
+  const top = part === "floor" ? 84 : 15;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4;
+    if (!m.data[i + 3]) continue;
+    const j = (((y - top) % tileImg.height + tileImg.height) % tileImg.height * tileImg.width + (x % tileImg.width)) * 4;
+    const [r, gg, b] = lightPixel(td[j], td[j + 1], td[j + 2], x, y);
+    m.data[i] = r; m.data[i + 1] = gg; m.data[i + 2] = b; m.data[i + 3] = 255;
+  }
+  g.putImageData(m, 0, 0);
+  lit.set(key, c);
+  return c;
+}
+/** A piece (or the curtains) lit where it stands: its picture's top left at (x0, y0), turned when `f`. */
+function litPiece(name, x0, y0, f = 0) {
+  const key = `${name}:${x0},${y0},${f}`;
+  if (lit.has(key)) return lit.get(key);
+  const im = img(name);
+  if (!im) return null;
+  const c = canvasOf(im.width, im.height), g = c.getContext("2d");
+  if (f) { g.translate(im.width, 0); g.scale(-1, 1); }
+  g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, im.width, im.height);
+  for (let y = 0; y < im.height; y++) for (let x = 0; x < im.width; x++) {
+    const i = (y * im.width + x) * 4;
+    if (d.data[i + 3] < 200 || FLAMES.has(`${d.data[i]},${d.data[i + 1]},${d.data[i + 2]}`)) continue;
+    const [r, gg, b] = lightPixel(d.data[i], d.data[i + 1], d.data[i + 2], x0 + x, y0 + y);
+    d.data[i] = r; d.data[i + 1] = gg; d.data[i + 2] = b;
+  }
+  g.putImageData(d, 0, 0);
+  if (lit.size > 400) lit.clear();
+  lit.set(key, c);
+  return c;
+}
+
+// ---------- in the room ----------
+let editing = null; // the Decorate mode while it is open: { held, snapshot, tab, ... }
+const heldU = () => (editing && editing.held ? editing.held.u || editing.held.old || editing.held.fix : null);
+
+/** Where the trophy cabinet, the dresser or the aquarium stands (habitat.js reads `.x` and `.y` each time): moved in
+ * Decorate (with the prototype), carried while being moved, or where it always has (`def`). */
+export function fixedSpot(game, id, def) {
+  const now = () => {
+    if (!decorOn()) return def;
+    const h = editing && editing.held;
+    if (h && h.fix === id) return h;
+    return fixedAt(game, id) || def;
+  };
+  return { get x() { return now().x; }, get y() { return now().y; } };
+}
+
+/** Draw the room's back (in place of room.png): returns false when there is nothing to change (the caller draws
+ * room.png as always). The rugs and the hanging lights go on here too, behind the creature. */
+export function drawRoom(ctx, game) {
+  if (!decorOn()) return false;
+  const c = cottageOf(game);
+  const floor = styleById("floor", c.floor), wall = styleById("wall", c.wall), win = styleById("window", c.window);
+  const shell = img("room_shell");
+  const back = [wall.file ? litLayer("wall", wall) : img("room_wall"), floor.file ? litLayer("floor", floor) : img("room_floor")];
+  const fancy = wall.file || floor.file || win.file || c.pieces.some((p) => pieceById(baseId(p.u)).kind !== "floor");
+  if (!fancy) return false;
+  if (!shell || back.some((b) => !b)) return false; // (until its art is in: today's room)
+  for (const b of back) ctx.drawImage(b, 0, 0);
+  ctx.drawImage(shell, 0, 0);
+  if (win.file) { const cur = litPiece("curtains_velvet", 102, 13); if (cur) ctx.drawImage(cur, 102, 13); }
+  for (const p of c.pieces) {
+    const k = pieceById(baseId(p.u));
+    if (k.kind === "floor" || p.u === heldU()) continue;
+    drawAt(ctx, baseId(p.u), p.x, p.y, p.f);
+  }
+  return true;
+}
+function drawAt(ctx, id, x, y, f, alpha = 1) {
+  const p = pieceById(id);
+  const x0 = Math.round(x - p.w / 2), y0 = Math.round(y - p.h + 2);
+  const pic = litPiece(id, x0, y0, f);
+  if (!pic) return;
+  if (alpha !== 1) ctx.globalAlpha = alpha;
+  ctx.drawImage(pic, x0, y0);
+  ctx.globalAlpha = 1;
+}
+
+/** The pieces that stand on the floor, for habitat.js's furniture (drawn and walked round with the rest). */
+export function furnitureOf(game) {
+  if (!decorOn()) return [];
+  return cottageOf(game).pieces.filter((p) => pieceById(baseId(p.u)).kind === "floor" && p.u !== heldU())
+    .map((p) => ({ id: p.u, x: p.x, y: p.y, f: p.f }));
+}
+/** A piece's width (for habitat.js's walking round it), or 0 when `id` is not a piece. */
+export const pieceWidth = (id) => (isCottage(id) && pieceById(baseId(id)) ? pieceById(baseId(id)).w : 0);
+/** Draw a floor piece (habitat.js drawPiece, in depth order with the creature). */
+export function drawPiece(ctx, d) { drawAt(ctx, baseId(d.id), d.x, d.y, d.f); }
+
+/** After the room and the creature: the lights' glow after dark, and the Decorate mode's spots and the piece in hand. */
+/** The lit pieces (candles, the chandelier) as lights for the light inside (prototype "indoor_lighting", indoor-ui.js):
+ * [x, y, r, strength, groundY?, rgb], each flickering gently at its own pace. Not the one being carried. */
+export function decorLights(game, now, still = false) {
+  if (!decorOn()) return [];
+  const out = [];
+  for (const p of cottageOf(game).pieces) {
+    const k = pieceById(baseId(p.u));
+    if (!k.light || p.u === heldU()) continue;
+    const hang = k.kind === "hang", fy = hang ? HANG_Y - 12 : p.y - k.h + 4, f = flicker(now, p.x, STYLE, still);
+    out.push([p.x, fy, hang ? 52 : 30, (hang ? 0.75 : 0.55) * f, hang ? undefined : p.y - 1, [255, 196, 116]]);
+  }
+  return out;
+}
+
+/** After the room is drawn: the lit pieces' glow after dark (`glow`: false when the light inside lights them, as lights
+ * in its light map), and in Decorate the floor's spots and the piece being placed. */
+export function after(ctx, game, now, dark, glow = true) {
+  if (!decorOn()) return;
+  if (dark > 0.05 && glow) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const p of cottageOf(game).pieces) {
+      const k = pieceById(baseId(p.u));
+      if (!k.light || p.u === heldU()) continue;
+      const fy = k.kind === "hang" ? HANG_Y - 12 : p.y - k.h + 4;
+      const r = (k.kind === "hang" ? 46 : 30) * (0.95 + 0.05 * Math.sin(now / 300 + p.x));
+      const grd = ctx.createRadialGradient(p.x, fy, 1, p.x, fy, r);
+      grd.addColorStop(0, `rgba(255,190,110,${0.55 * dark})`);
+      grd.addColorStop(1, "rgba(255,190,110,0)");
+      ctx.fillStyle = grd;
+      ctx.fillRect(p.x - r, fy - r, r * 2, r * 2);
+    }
+    ctx.restore();
+  }
+  if (!editing) return;
+  const ed = editing;
+  // the floor's spots: a faint dot on each free one
+  const boxes = ed.others().map((o) => box(o));
+  ctx.fillStyle = "rgba(255,240,200,0.55)";
+  for (let y = 94; y <= 141; y += SNAP) for (let x = 16; x <= 304; x += SNAP) {
+    if (!boxes.some((b) => x > b.x0 && x < b.x1 && y >= b.y0 && y <= b.y1 + 1)) ctx.fillRect(x, y, 1, 1);
+  }
+  const held = ed.held;
+  if (!held) return;
+  const ok = !held.why;
+  const col = ok ? "rgba(120,220,140," : "rgba(229,72,77,";
+  if (held.fix) { /* (the piece itself is drawn by habitat.js where it is carried) */ } else if (held.old) {
+    const im = oldImg(held.old);
+    if (im) { ctx.globalAlpha = 0.65; ctx.drawImage(im, Math.round(held.x - im.width / 2), Math.round(held.y - im.height + 2)); ctx.globalAlpha = 1; }
+  } else drawAt(ctx, baseId(held.u), held.x, held.y, held.f, 0.65);
+  const b = box({ id: held.u || held.old || held.fix, x: held.x, y: held.y });
+  ctx.fillStyle = `${col}0.35)`;
+  ctx.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0 + 1);
+  ctx.fillStyle = `${col}1)`;
+  const fx = held.fix && FIXED[held.fix];
+  const w = fx ? fx.w : pieceById(baseId(held.u)) ? pieceById(baseId(held.u)).w : (oldImg(held.old) || { width: 24 }).width;
+  const hh = held.fix === "trophy_shelf" ? shelfHeight(shelfTiers((game.badges || []).length)) : fx ? fx.h : pieceById(baseId(held.u)) ? pieceById(baseId(held.u)).h : (oldImg(held.old) || { height: 24 }).height;
+  const x0 = Math.round(held.x - w / 2) - 2, y0 = Math.round(held.y - hh + 2) - 2, x1 = x0 + w + 3, y1 = Math.round(held.y) + 4;
+  for (const [ax, ay, sx, sy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) {
+    ctx.fillRect(Math.min(ax, ax + 5 * sx), ay, 5, 1);
+    ctx.fillRect(ax, Math.min(ay, ay + 5 * sy), 1, 5);
+  }
+}
+function box(o) {
+  if (pieceById(baseId(o.id))) return footprint(baseId(o.id), o.x, o.y);
+  if (FIXED[o.id]) return footprint(`fixed/${o.id}`, o.x, o.y);
+  const w = o.w || (oldImg(o.id) || { width: 24 }).width;
+  return { x0: o.x - w / 2, x1: o.x + w / 2, y0: o.y - Math.max(6, Math.round(w / 3)), y1: o.y };
+}
+
+// ---------- the Decorate mode ----------
+const TABS = [["floor", "Floor"], ["wall", "Wall"], ["window", "Window"], ["pieces", "Furniture"]];
+
+/**
+ * Put the Decorate button in the habitat and run the mode. `scene`: .habitat-scene; `bar`: where its button goes (the row above the scene); `section`: the habitat; `fixed()`:
+ * what else stands in the room ([{ id, x, y, w }]: the old decorations out indoors, the trophy cabinet, the dresser,
+ * the aquarium); `inRoom()`; `changed()` after any change. Returns { tick(), dispose() }.
+ */
+export function mountDecor({ scene, bar, section, canvas, game, fixed, inRoom, changed }) {
+  const open = h(`<button type="button" class="habitat-name cd-open" hidden></button>`);
+  open.innerHTML = lineIcon("hammer", 18);
+  open.title = t("Decorate");
+  open.setAttribute("aria-label", t("Decorate"));
+  (bar || scene).append(open); // (in the row above the scene: the owner, 2026-11-30)
+  let tray = null;
+  let refocus = false; // (closed from the keyboard: the hammer gets the focus back once it shows)
+  const oldPlaced = () => fixed().filter((o) => isIndoor(o.id));
+  const others = (skip = heldU()) => [...fixed().filter((o) => o.id !== skip),
+    ...cottageOf(game).pieces.filter((p) => p.u !== skip).map((p) => ({ id: p.u, x: p.x, y: p.y }))];
+  const counts = (skip) => countsOf(game, oldPlaced().filter((o) => o.id !== skip).length, skip);
+  const point = (e) => { const r = canvas.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * 320, y: ((e.clientY - r.top) / r.height) * 144 }; };
+
+  function why(held) {
+    if (held.fix) return canPlace(`fixed/${held.fix}`, held.x, held.y, others(held.fix), {});
+    if (held.old) {
+      const b = box({ id: held.old, x: held.x, y: held.y });
+      const solid = others(held.old).filter((o) => { const q = pieceById(baseId(o.id)); return !q || q.kind === "floor"; }).map(box);
+      if (b.x0 < 2 || b.x1 > 318 || held.y < 94 || held.y > 141) return "overlap";
+      if (b.x0 < 82 && b.x1 > 10 && b.y0 < 101) return "fire";
+      if (b.x0 < 308 && b.x1 > 254 && b.y0 < 108) return "door";
+      return solid.some((s) => b.x0 < s.x1 && s.x0 < b.x1 && b.y0 < s.y1 && s.y0 < b.y1) ? "overlap" : "";
+    }
+    return canPlace(held.u, held.x, held.y, others(held.u), counts(held.u));
+  }
+  function hold(held) { held.why = why(held); editing.held = held; paint(); }
+  function moveHeld(x, y) {
+    const held = editing.held;
+    if (!held) return;
+    const q = held.fix ? snap(`fixed/${held.fix}`, x, y) : held.old ? { x: Math.max(14, Math.min(306, Math.round(x / SNAP) * SNAP)), y: Math.max(94, Math.min(141, 94 + Math.round((y - 94) / SNAP) * SNAP)) } : snap(baseId(held.u), x, y);
+    held.x = q.x; held.y = q.y; held.why = why(held);
+    paintHeld();
+  }
+  function putHere() {
+    const held = editing.held;
+    if (!held) return;
+    held.why = why(held);
+    if (held.why) { toast(t(WHY[held.why])); paintHeld(); return; }
+    if (held.fix) placeFixed(game, held.fix, held.x, held.y);
+    else if (held.old) {
+      if (!held.from) placeDecor(game, held.old, true);
+      setSpot(game, held.old, { x: held.x, y: held.y });
+    } else place(game, held.u, held.x, held.y, held.f);
+    editing.held = null;
+    saveGame(); changed(); paint();
+  }
+  function turn() { const held = editing.held; if (held && held.u) { held.f = held.f ? 0 : 1; paintHeld(); } }
+  function away() {
+    const held = editing.held;
+    if (!held || held.fix) return; // (the room's own furniture is never put away)
+    if (held.old) putDecorAway(game, held.old); else putAway(game, held.u);
+    editing.held = null;
+    saveGame(); changed(); paint();
+  }
+  function drop() { if (editing) { editing.held = null; paint(); } } // (a piece in hand goes back where it was)
+  function pickAt(p) {
+    const c = cottageOf(game);
+    // the front-most first: a floor piece, then an old decoration, then a rug, then a hanging light
+    const hit = (u, x, y) => { const k = pieceById(baseId(u)); return p.x >= x - k.w / 2 && p.x <= x + k.w / 2 && p.y >= y - k.h + 2 && p.y <= y + 2; };
+    const floors = c.pieces.filter((q) => pieceById(baseId(q.u)).kind === "floor").sort((a, b) => b.y - a.y);
+    const q = floors.find((x) => hit(x.u, x.x, x.y));
+    if (q) return { u: q.u, x: q.x, y: q.y, f: q.f, from: { ...q } };
+    const fx = fixed().filter((d) => FIXED[d.id]).sort((a, b) => b.y - a.y).find((d) => { const k = FIXED[d.id];
+      const hh = d.id === "trophy_shelf" ? 44 : k.h; return p.x >= d.x - k.w / 2 && p.x <= d.x + k.w / 2 && p.y >= d.y - hh && p.y <= d.y + 2; });
+    if (fx) return { fix: fx.id, x: fx.x, y: fx.y, from: { x: fx.x, y: fx.y } };
+    const o = oldPlaced().sort((a, b) => b.y - a.y).find((d) => { const im = oldImg(d.id); const w = im ? im.width : 24, hh = im ? im.height : 24; return p.x >= d.x - w / 2 && p.x <= d.x + w / 2 && p.y >= d.y - hh + 2 && p.y <= d.y + 2; });
+    if (o) return { old: o.id, x: o.x, y: o.y, from: { x: o.x, y: o.y } };
+    const flat = c.pieces.filter((x) => pieceById(baseId(x.u)).kind !== "floor").find((x) => hit(x.u, x.x, x.y));
+    return flat ? { u: flat.u, x: flat.x, y: flat.y, f: flat.f, from: { ...flat } } : null;
+  }
+
+  // the pointer, while decorating: it never walks the creature
+  let drag = null;
+  const onDown = (e) => {
+    if (!editing || e.target !== canvas) return;
+    e.stopPropagation(); e.preventDefault();
+    const p = point(e);
+    const held = editing.held;
+    if (held) {
+      const b = box({ id: held.u || held.old || held.fix, x: held.x, y: held.y });
+      if (p.x >= b.x0 - 6 && p.x <= b.x1 + 6 && p.y >= b.y0 - 30 && p.y <= b.y1 + 6) { drag = { moved: false, start: p }; return; }
+    }
+    const got = pickAt(p);
+    if (got) { hold(got); drag = { moved: false, start: p }; return; }
+    if (held) { moveHeld(p.x, p.y); putHere(); }
+  };
+  const onMove = (e) => {
+    if (!editing || !drag) return;
+    e.stopPropagation();
+    const p = point(e);
+    if (Math.hypot(p.x - drag.start.x, p.y - drag.start.y) > 3) drag.moved = true;
+    if (drag.moved) moveHeld(p.x, p.y);
+  };
+  const onUp = (e) => {
+    if (!editing) return;
+    if (e.target === canvas) e.stopPropagation();
+    if (drag && drag.moved && editing.held && !editing.held.why) putHere();
+    drag = null;
+  };
+  const swallow = (e) => { if (editing && e.target === canvas) { e.stopPropagation(); e.preventDefault(); } };
+  const onWheel = (e) => { if (editing && editing.held && e.target === canvas) { e.preventDefault(); turn(); } };
+  const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  const onKey = (e) => {
+    if (!editing || (e.target && e.target.closest && e.target.closest("input, textarea"))) return;
+    const held = editing.held;
+    if (held && KEYS[e.code] && !(e.target && e.target.closest && e.target.closest(".cd-tray"))) {
+      e.preventDefault(); e.stopPropagation();
+      moveHeld(held.x + KEYS[e.code][0] * SNAP, held.y + KEYS[e.code][1] * SNAP);
+    } else if (held && e.key === "Enter" && !(e.target && e.target.closest && e.target.closest(".cd-tray, button"))) { e.preventDefault(); e.stopPropagation(); putHere(); }
+    else if (held && (e.key === "r" || e.key === "R")) { e.stopPropagation(); turn(); }
+    else if (held && (e.key === "Delete" || e.key === "Backspace")) { e.stopPropagation(); e.preventDefault(); away(); }
+    else if (e.key === "Escape") { e.stopPropagation(); if (held) drop(); else close(true); }
+    else if (KEYS[e.code] && e.target && e.target.closest && e.target.closest(".cd-tray")) { e.preventDefault(); e.stopPropagation(); trayStep(e.target, KEYS[e.code]); }
+    else if (KEYS[e.code]) e.stopPropagation(); // (no walking while decorating)
+  };
+  /** The arrow keys in the tray: to the nearest button that way (the tabs, the tiles, Cancel and Done). */
+  function trayStep(from, [dx, dy]) {
+    const all = [...tray.querySelectorAll("button:not([disabled])")].filter((b) => b.offsetParent);
+    const a = from.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    let best = null, score = Infinity;
+    for (const b of all) {
+      if (b === from) continue;
+      const r = b.getBoundingClientRect(), bx = r.left + r.width / 2 - ax, by = r.top + r.height / 2 - ay;
+      const along = dx ? bx * dx : by * dy, across = dx ? Math.abs(by) : Math.abs(bx);
+      if (along <= 4 || (dx && across > a.height / 2 + 8)) continue; // (left and right keep to the row)
+      const k = along + across * 3;
+      if (k < score) { score = k; best = b; }
+    }
+    if (best) best.focus();
+  }
+  scene.addEventListener("pointerdown", onDown, true);
+  window.addEventListener("pointermove", onMove, true);
+  window.addEventListener("pointerup", onUp, true);
+  for (const ev of ["click", "contextmenu", "dblclick"]) scene.addEventListener(ev, swallow, true);
+  canvas.addEventListener("wheel", onWheel, { passive: false });
+  window.addEventListener("keydown", onKey, true);
+
+  function start() {
+    if (editing) return;
+    cottageOf(game);
+    editing = { held: null, tab: "pieces", others: () => others(), snapshot: JSON.stringify({ home: game.home, decor: game.decor }) };
+    tray = h(`<div class="cd-tray" role="dialog"></div>`);
+    tray.setAttribute("aria-label", t("Decorate your cottage"));
+    scene.after(tray);
+    section.classList.add("cd-editing");
+    open.hidden = true;
+    paint();
+    const tab = tray.querySelector('[role="tab"][aria-selected="true"]');
+    if (tab) tab.focus(); // (so the keyboard and the controller start in the tray)
+  }
+  function close(keep) {
+    if (!editing) return;
+    if (!keep) { const s = JSON.parse(editing.snapshot); game.home = s.home; game.decor = s.decor; }
+    refocus = !!(tray && (tray.contains(document.activeElement) || document.activeElement === document.body));
+    editing = null;
+    drag = null;
+    if (tray) tray.remove();
+    tray = null;
+    section.classList.remove("cd-editing");
+    saveGame(); changed();
+  }
+  open.onclick = start;
+
+  // ----- the tray: what you own, tab by tab, and the piece in hand -----
+  function paint() {
+    if (!tray || !editing) return;
+    tray.replaceChildren();
+    const head = h(`<div class="cd-head"><div class="segmented gs-seg cd-tabs" role="tablist"></div><span class="spacer"></span>
+      <button type="button" class="ghost cd-cancel"></button><button type="button" class="primary cd-done"></button></div>`);
+    for (const [id, word] of TABS) {
+      const b = h(`<button type="button" role="tab"></button>`);
+      b.textContent = t(word);
+      b.setAttribute("aria-selected", String(editing.tab === id));
+      b.classList.toggle("on", editing.tab === id);
+      b.onclick = () => { editing.tab = id; editing.shown = null; paint(); }; // (another tab: its own tiles, afresh)
+      head.querySelector(".cd-tabs").append(b);
+    }
+    head.querySelector(".cd-cancel").textContent = t("Cancel");
+    head.querySelector(".cd-done").textContent = t("Done");
+    head.querySelector(".cd-cancel").onclick = () => close(false);
+    head.querySelector(".cd-done").onclick = () => close(true);
+    tray.append(head, h(`<div class="cd-held steady"></div>`));
+    paintHeld();
+    const g = grid();
+    if (editing.tab === "pieces") {
+      // A piece put down keeps its tile, dimmed, until another tab is opened or decorating ends: the tiles after it
+      // used to close up under the finger (the owner, 2026-12-01: "Fix all issues like this where things shift when
+      // selecting a response"). `shown`: every tile since the tab was opened, in the order it first showed.
+      const here = new Map();
+      for (const { u, id } of inTray(game)) here.set(u, { u, id });
+      for (const d of Array.isArray(game.owned) ? game.owned : []) {
+        if (!String(d).startsWith("decor/") || !isIndoor(d) || game.decor.some((x) => x.id === d)) continue;
+        if (itemById(d)) here.set(d, { old: d });
+      }
+      const shown = editing.shown || (editing.shown = new Map());
+      for (const [key, e] of here) if (!shown.has(key)) shown.set(key, e);
+      for (const [key, e] of shown) {
+        const out = !here.has(key);
+        let b;
+        if (e.old) {
+          const it = itemById(e.old);
+          b = tile({ pic: artTag({ file: `${e.old}.png`, w: it.size, h: it.size }, 56), name: t(it.name), rarity: it, open: out ? null : () => fromTray({ old: e.old }) });
+        } else {
+          const p = pieceById(e.id);
+          b = tile({ pic: artTag({ file: `cottage/${e.id}.png`, w: p.w, h: p.h }, 56), name: t(p.name), rarity: `cottage/${e.id}`, open: out ? null : () => fromTray({ u: e.u }) });
+        }
+        if (out) b.classList.add("cd-out");
+        g.append(b);
+      }
+      if (!g.children.length) {
+        const none = h(`<p class="cd-none"></p>`);
+        none.textContent = t("Everything you own is out in the room. Dory the carpenter sells more in the market.");
+        tray.append(none);
+      }
+    } else {
+      const c = cottageOf(game);
+      for (const s of STYLES[editing.tab]) {
+        const have = hasStyle(game, editing.tab, s.id);
+        const sub = have ? "" : s.chapter ? t("Glyph chapter: {0}", t(chapterById(s.chapter).name)) : t("At Dory's");
+        const pic = s.file ? artTag(styleArt(editing.tab, s), 56) : `<span class="cd-today">${t("Today's")}</span>`;
+        g.append(tile({ pic, name: t(s.name), sub, on: c[editing.tab] === s.id, rarity: `cottage/${s.id}`, open: have ? () => { setStyle(game, editing.tab, s.id); saveGame(); changed(); paint(); } : null }));
+      }
+    }
+    tray.append(g);
+  }
+  function fromTray(held) {
+    const u = held.u || held.old;
+    if (held.old && oldPlaced().length >= 8) { toast(t(WHY.full)); return; }
+    const k = held.u && pieceById(baseId(u));
+    if (k && counts()[k.kind] >= LIMITS[k.kind]) { toast(t(WHY.full)); return; }
+    const spot = held.u ? freeSpotFor(u, 160, 126, others(u), counts(u)) : { x: 160, y: 126 };
+    if (!spot) { toast(t("There's no room left for that. Move or put away something first.")); return; }
+    hold({ ...held, x: spot.x, y: spot.y, f: 0, from: null });
+  }
+  /** The piece in hand's name, what is wrong with where it is, and its buttons. `held` null: a copy with the longest
+   * name and words and every button, never seen, that keeps the panel's place as tall as it can get. */
+  function heldPanel(held) {
+    const longest = (list) => list.reduce((a, b) => (b.length > a.length ? b : a), "");
+    const name = !held ? longest(PIECES.map((x) => t(x.name)))
+      : held.fix ? t(FIXED[held.fix].name) : held.u ? t(pieceById(baseId(held.u)).name) : t((itemById(held.old) || { name: "" }).name);
+    const box = h(`<div class="cd-held-in"></div>`);
+    const row = h(`<div class="cd-held-row"><strong class="cd-held-name"></strong><span class="cd-why"></span></div>`);
+    row.querySelector(".cd-held-name").textContent = name;
+    row.querySelector(".cd-why").textContent = !held ? longest(Object.values(WHY).map((w) => t(w))) : held.why ? t(WHY[held.why]) : "";
+    const btns = h(`<div class="cd-held-btns"></div>`);
+    const btn = (label, fn, cls = "ghost") => { const b = h(`<button type="button" class="${cls}"></button>`); b.innerHTML = label; if (held) b.onclick = fn; btns.append(b); return b; };
+    for (const [code, arrow] of [["ArrowLeft", "◀"], ["ArrowUp", "▲"], ["ArrowDown", "▼"], ["ArrowRight", "▶"]]) {
+      const b = btn(arrow, () => moveHeld(held.x + KEYS[code][0] * SNAP, held.y + KEYS[code][1] * SNAP), "ghost cd-nudge");
+      b.setAttribute("aria-label", t({ ArrowLeft: "Move left", ArrowUp: "Move back", ArrowDown: "Move forward", ArrowRight: "Move right" }[code]));
+    }
+    if (!held || held.u) btn(esc(t("Turn")), turn);
+    if (!held || !held.fix) btn(esc(t("Put away")), away);
+    btn(esc(t("Put here")), putHere, "primary");
+    box.append(row, btns);
+    return box;
+  }
+  function paintHeld() {
+    const at = tray && tray.querySelector(".cd-held");
+    if (!at || !editing) return;
+    // The panel has its place from the start, as tall as its fullest set of buttons (the unseen copy), with the tip
+    // in it while nothing is held: it used to open between the tabs and the tiles when a piece was picked, and push
+    // the tiles down under the finger (the owner, 2026-12-01: "Fix all issues like this where things shift when
+    // selecting a response").
+    at.replaceChildren();
+    const room = heldPanel(null);
+    room.classList.add("steady-ghost");
+    room.setAttribute("aria-hidden", "true");
+    const held = editing.held;
+    if (held) { at.append(heldPanel(held), room); return; }
+    const tip = h(`<p class="cd-hint"></p>`);
+    tip.textContent = t("Drag a piece, or tap it and then a spot. A mouse wheel turns it.");
+    at.append(tip, room);
+  }
+  const esc = (s) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+
+  return {
+    /** Each frame: the button shows in the cottage only, and never while decorating. */
+    tick() {
+      const show = decorOn() && inRoom() && !editing;
+      if (open.hidden === show) open.hidden = !show;
+      if (show && refocus) { refocus = false; open.focus(); }
+      if (editing && !inRoom()) close(true);
+    },
+    editing: () => !!editing,
+    dispose() {
+      if (editing) close(true);
+      scene.removeEventListener("pointerdown", onDown, true);
+      window.removeEventListener("pointermove", onMove, true);
+      window.removeEventListener("pointerup", onUp, true);
+      for (const ev of ["click", "contextmenu", "dblclick"]) scene.removeEventListener(ev, swallow, true);
+      canvas.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKey, true);
+      open.remove();
+    },
+  };
+}
+
+/** A floor, wall or curtains' picture for a tile. */
+const styleArt = (part, s) => ({ file: `cottage/${s.file}`, w: part === "window" ? 111 : 64, h: part === "floor" ? 60 : part === "wall" ? 51 : 52 });
+
+// ---------- Dory's carpenter stall (market.js) ----------
+/** What Dory sells: furniture, floors, walls; the chapters' gifts shown with the chapter that gives them. */
+export function carpenterStall(at, game, done, repaint) {
+  const buyIt = (id, name) => {
+    const err = buy(game, id);
+    if (err) { toast(t(err)); return; }
+    toast(t("{0} is yours. Place it with Decorate in your cottage.", name));
+    done(); repaint();
+  };
+  const furniture = block(t("Furniture and lights"));
+  const fg = grid();
+  for (const p of PIECES) {
+    const have = copies(game, p.id).length;
+    const gift = Object.keys(CHAPTER_GIFTS).find((k) => CHAPTER_GIFTS[k] === p.id);
+    const sub = gift ? (have ? t("Yours") : t("Glyph chapter: {0}", t(chapterById(gift).name)))
+      : have >= p.max ? t("Yours") : amount("coins", p.price, (Number(game.coins) || 0) < p.price);
+    fg.append(tile({ pic: artTag({ file: `cottage/${p.id}.png`, w: p.w, h: p.h }, 56), name: t(p.name), sub, rarity: `cottage/${p.id}`,
+      count: p.max > 1 ? have : null, done: have >= p.max, open: !gift && have < p.max ? () => buyIt(p.id, t(p.name)) : null }));
+  }
+  furniture.append(fg);
+  at.append(furniture);
+  for (const [part, label] of [["floor", "Floors"], ["wall", "Walls"], ["window", "Curtains"]]) {
+    const b = block(t(label));
+    const g = grid();
+    for (const s of STYLES[part].slice(1)) {
+      const have = hasStyle(game, part, s.id);
+      const sub = have ? t("Yours") : s.chapter ? t("Glyph chapter: {0}", t(chapterById(s.chapter).name)) : amount("coins", s.price, (Number(game.coins) || 0) < s.price);
+      g.append(tile({ pic: artTag(styleArt(part, s), 56), name: t(s.name), sub, done: have, rarity: `cottage/${s.id}`,
+        open: !have && s.price ? () => buyIt(s.id, t(s.name)) : null }));
+    }
+    b.append(g);
+    at.append(b);
+  }
+}

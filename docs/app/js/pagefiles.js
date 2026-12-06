@@ -1,2 +1,251 @@
-import{cutBlanks as F,findFields as T,findRules as v,isWordy as A,joinRuns as z,keepFields as B,keepLines as R,runsOf as C,scanLines as N}from"./pagelayout.js";export const MAX_SIDE=1800;const W=.82;function M(t,r){const n=document.createElement("canvas");return n.width=Math.max(1,Math.round(t)),n.height=Math.max(1,Math.round(r)),n}const m=t=>t.getContext("2d",{willReadFrequently:!0});export function jpegOf(t){return new Promise((r,n)=>t.toBlob(i=>i?r(i):n(new Error("picture")),"image/jpeg",W))}export async function photoCanvas(t,r=2400){let n;try{n=await createImageBitmap(t,{imageOrientation:"from-image"})}catch{n=null}if(!n){const a=URL.createObjectURL(t);try{n=await new Promise((s,g)=>{const l=new Image;l.onload=()=>s(l),l.onerror=()=>g(new Error("picture")),l.src=a})}finally{setTimeout(()=>URL.revokeObjectURL(a),0)}}const i=n.width||n.naturalWidth,e=n.height||n.naturalHeight,c=Math.min(1,r/Math.max(i,e)),h=M(i*c,e*c),o=m(h);return o.fillStyle="#fff",o.fillRect(0,0,h.width,h.height),o.imageSmoothingQuality="high",o.drawImage(n,0,0,h.width,h.height),n.close&&n.close(),h}function y(t,r,n=.15){const i=r.top??r.base-r.size*.95,e=r.bottom??r.base+r.size*.3,c=r.size*n,h=Math.max(0,Math.floor(r.x0-c)),o=Math.max(0,Math.floor(i-c));return{x:h,y:o,w:Math.max(1,Math.min(t.width-h,Math.ceil(r.x1-r.x0+c*2))),h:Math.max(1,Math.min(t.height-o,Math.ceil(e-i+c*2)))}}const k=(t,r,n)=>`#${[t,r,n].map(i=>Math.max(0,Math.min(255,Math.round(i))).toString(16).padStart(2,"0")).join("")}`;function G(t,r,n){const i=y(t,n,0),e=m(t).getImageData(i.x,i.y,i.w,i.h).data,c=m(r).getImageData(i.x,i.y,i.w,i.h).data,h=[];for(let l=0;l<e.length;l+=4)Math.abs(e[l]-c[l])+Math.abs(e[l+1]-c[l+1])+Math.abs(e[l+2]-c[l+2])>150&&h.push(l);if(h.length<4)return"";h.sort((l,d)=>e[l]+e[l+1]+e[l+2]-(e[d]+e[d+1]+e[d+2]));const o=h.slice(0,Math.max(1,h.length>>1));let a=0,s=0,g=0;for(const l of o)a+=e[l],s+=e[l+1],g+=e[l+2];return k(a/o.length,s/o.length,g/o.length)}function S(t,r){const n=y(t,r),i=m(t).getImageData(n.x,n.y,n.w,n.h).data,e=new Map,c=(o,a)=>{const s=(a*n.w+o)*4,g=i[s]>>4<<8|i[s+1]>>4<<4|i[s+2]>>4,l=e.get(g)||{n:0,r:0,g:0,b:0};l.n++,l.r+=i[s],l.g+=i[s+1],l.b+=i[s+2],e.set(g,l)};for(let o=0;o<n.w;o++)c(o,0),c(o,n.h-1);for(let o=1;o<n.h-1;o++)c(0,o),c(n.w-1,o);let h=null;for(const o of e.values())(!h||o.n>h.n)&&(h=o);return h?[h.r/h.n,h.g/h.n,h.b/h.n]:[255,255,255]}function L(t,r,n){const i=y(t,r,0),e=m(t).getImageData(i.x,i.y,i.w,i.h).data,c=[];for(let a=0;a<e.length;a+=8)c.push([e[a],e[a+1],e[a+2],Math.abs(e[a]-n[0])+Math.abs(e[a+1]-n[1])+Math.abs(e[a+2]-n[2])]);c.sort((a,s)=>s[3]-a[3]);const h=c.slice(0,Math.max(1,Math.round(c.length*.08))),o=a=>h.reduce((s,g)=>s+g[a],0)/h.length;return k(o(0),o(1),o(2))}function I(t,r,n=S(t,r)){const i=y(t,r),e=m(t);e.fillStyle=k(n[0],n[1],n[2]),e.fillRect(i.x,i.y,i.w,i.h)}function O(t,r,n,i){const e=Math.min(1e3,t.width),c=Math.max(1,Math.round(t.height*e/t.width)),h=M(e,c),o=m(h);o.drawImage(t,0,0,e,c);const a=o.getImageData(0,0,e,c).data,s=new Map;for(let f=0;f<a.length;f+=28){const u=a[f]>>4<<8|a[f+1]>>4<<4|a[f+2]>>4;s.set(u,(s.get(u)||0)+1)}let g=0,l=-1;for(const[f,u]of s)u>l&&(g=f,l=u);const d=(g>>8<<4)+8,x=((g>>4&15)<<4)+8,p=((g&15)<<4)+8,b=new Uint8Array(e*c);for(let f=0,u=0;u<b.length;f+=4,u++)b[u]=Math.abs(a[f]-d)+Math.abs(a[f+1]-x)+Math.abs(a[f+2]-p)>110?1:0;const{h:U,v:j}=v(b,e,c),w=t.width/e,P=U.map(f=>({x0:f.x0*w,x1:f.x1*w,y:f.y*w}));for(const f of r)f.unsure&&f.top!==void 0&&P.some(u=>u.y>f.top&&u.y<f.bottom&&Math.min(f.x1,u.x1)-Math.max(f.x0,u.x0)>.6*(f.x1-f.x0))&&(f.rule=!0);const D=T({lines:r.filter(f=>A(f.text)&&!f.rule),blanks:n,hr:P,vr:j.map(f=>({y0:f.y0*w,y1:f.y1*w,x:f.x*w})),w:t.width,h:t.height});return B(D,t.width,t.height,i)}async function E(t,r,n,{noText:i=!1}={}){const e=M(n.width,n.height),c=m(e);c.fillStyle="#fff",c.fillRect(0,0,e.width,e.height);const h=r.AnnotationMode.ENABLE_FORMS;let o=null;if(i){const a=r.OPS,s=new Set([a.showText,a.showSpacedText,a.nextLineShowText,a.nextLineSetSpacingShowText]),g=await t.getOperatorList({intent:"display",annotationMode:h});o=l=>!s.has(g.fnArray[l])}return await t.render({canvasContext:c,viewport:n,annotationMode:h,operationsFilter:o}).promise,e}export async function pdfPage(t,r){const n=Math.min(3,MAX_SIDE/Math.max(t.view[2]-t.view[0],t.view[3]-t.view[1],1)),i=t.getViewport({scale:n}),e=await t.getTextContent(),{runs:c,blanks:h}=F(C(e.items,i.transform,n)),o=z(c),a=await E(t,r,i);if(!o.length&&!h.length)return{w:a.width,h:a.height,img:await jpegOf(a),kind:"pdf",lines:[],fields:O(a,[],[],t.pageNumber)};const s=await E(t,r,i,{noText:!0}),g=new Map;for(const d of o){const x=G(a,s,d);if(x)g.set(d,x);else{const p=S(s,d);g.set(d,L(s,d,p)),I(s,d,p)}}const l=await jpegOf(s);return{w:s.width,h:s.height,img:l,kind:"pdf",lines:R(o,s.width,s.height,d=>g.get(d)),fields:O(s,o,h,t.pageNumber)}}export async function scanPage(t,r,{kind:n="scan",n:i=1}={}){const e=N(r),c=new Map;for(const s of e){const g=S(t,s);c.set(s,L(t,s,g)),s.unsure||I(t,s,g)}const h=O(t,e,[],i),o=Math.min(1,MAX_SIDE/Math.max(t.width,t.height));let a=t;if(o<1){a=M(t.width*o,t.height*o);const s=m(a);s.imageSmoothingQuality="high",s.drawImage(t,0,0,a.width,a.height)}return{w:a.width,h:a.height,img:await jpegOf(a),kind:n,lines:R(e.filter(s=>!s.rule),t.width,t.height,s=>c.get(s)),fields:h}}export async function readPdfPages(t,{scans:r=new Map,onStep:n=()=>{}}={}){const i=await import("./vendor/pdfjs/pdf.min.mjs");i.GlobalWorkerOptions.workerSrc=new URL("./vendor/pdfjs/pdf.worker.min.mjs",import.meta.url).href;const e=i.getDocument({data:t.slice(),cMapUrl:new URL("./vendor/pdfjs/cmaps/",import.meta.url).href,cMapPacked:!0,isEvalSupported:!1,disableFontFace:!0}),c=[];try{const h=await e.promise;for(let o=1;o<=h.numPages;o++){n({page:o,pages:h.numPages});try{const a=r.get(o);if(a&&a.img)c.push({...a,n:o});else{const s=await h.getPage(o),g=await pdfPage(s,i);g&&c.push({...g,n:o}),s.cleanup()}}catch{}}}finally{await e.destroy()}return c}
-//# sourceMappingURL=pagefiles.js.map
+// The pages of an added file as pictures with their lines of text (prototype file_pages; the owner, 2026-12-03: "show
+// the image of the actual file pages but replace all of the text with our clickable readable text").
+//
+// A PDF page with real text is drawn twice with PDF.js (vendor/pdfjs, already in the app): as it is, and without its
+// text (render's operationsFilter skips the operations that draw letters). The page without text is what's kept;
+// each line's place and size come from the text layer, and its colour from the pixels that differ between the two.
+// A scanned page (or a page whose letters are only in a picture) is read with the text reader the app already has
+// (Tesseract, lessonocr.js) and each line it is sure of is covered with the colour of the paper around it; a line
+// it isn't sure of keeps its print. Everything happens on this device; pagestore.js keeps the result here.
+
+import { cutBlanks, findFields, findRules, isWordy, joinRuns, keepFields, keepLines, runsOf, scanLines } from "./pagelayout.js";
+
+/** The longest side of a kept page picture, in pixels (a phone zoomed to a paragraph still looks sharp). */
+export const MAX_SIDE = 1800;
+const JPEG = 0.82;
+
+function canvasOf(w, h) {
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w));
+  c.height = Math.max(1, Math.round(h));
+  return c;
+}
+const ctxOf = (c) => c.getContext("2d", { willReadFrequently: true });
+
+/** A canvas as a JPEG (every version can make and show one). */
+export function jpegOf(canvas) {
+  return new Promise((ok, bad) => canvas.toBlob((b) => (b ? ok(b) : bad(new Error("picture"))), "image/jpeg", JPEG));
+}
+
+/** A photo or screenshot of a page (a File) on a canvas the text reader can read: turned the way the camera held it,
+ *  at most `most` pixels on its long side (a phone's 12-megapixel photo reads no better, only slower). */
+export async function photoCanvas(file, most = 2400) {
+  let src;
+  try { src = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch { src = null; }
+  if (!src) { // (an older browser: through an <img>, which turns a photo the right way up itself)
+    const url = URL.createObjectURL(file);
+    try {
+      src = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error("picture")); i.src = url; });
+    } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+  }
+  const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight;
+  const k = Math.min(1, most / Math.max(w, h));
+  const c = canvasOf(w * k, h * k);
+  const ctx = ctxOf(c);
+  ctx.fillStyle = "#fff"; // (a screenshot with see-through parts reads as on paper)
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(src, 0, 0, c.width, c.height);
+  if (src.close) src.close();
+  return c;
+}
+
+/** The box a pixel line covers (with a little room), clipped to the canvas. */
+function boxOf(c, l, pad = 0.15) {
+  const top = l.top ?? l.base - l.size * 0.95, bottom = l.bottom ?? l.base + l.size * 0.3;
+  const p = l.size * pad;
+  const x = Math.max(0, Math.floor(l.x0 - p)), y = Math.max(0, Math.floor(top - p));
+  return { x, y, w: Math.max(1, Math.min(c.width - x, Math.ceil(l.x1 - l.x0 + p * 2))), h: Math.max(1, Math.min(c.height - y, Math.ceil(bottom - top + p * 2))) };
+}
+
+const css = (r, g, b) => `#${[r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("")}`;
+
+/** The colour of a line's print: the pixels that differ between the page with and without its text (the darker half
+ *  of them, as a letter's edges are paler). "" when nothing differs (its letters aren't drawn as text). */
+function inkOf(full, clean, l) {
+  const b = boxOf(full, l, 0);
+  const a = ctxOf(full).getImageData(b.x, b.y, b.w, b.h).data;
+  const z = ctxOf(clean).getImageData(b.x, b.y, b.w, b.h).data;
+  const hit = [];
+  for (let i = 0; i < a.length; i += 4) {
+    if (Math.abs(a[i] - z[i]) + Math.abs(a[i + 1] - z[i + 1]) + Math.abs(a[i + 2] - z[i + 2]) > 150) hit.push(i);
+  }
+  if (hit.length < 4) return "";
+  hit.sort((i, j) => (a[i] + a[i + 1] + a[i + 2]) - (a[j] + a[j + 1] + a[j + 2]));
+  const keep = hit.slice(0, Math.max(1, hit.length >> 1));
+  let r = 0, g = 0, bl = 0;
+  for (const i of keep) { r += a[i]; g += a[i + 1]; bl += a[i + 2]; }
+  return css(r / keep.length, g / keep.length, bl / keep.length);
+}
+
+/** The paper around a line: the colour most of the pixels on the edge of its box have (a box of colour on the page,
+ *  as a pale table or a dark band, gives its own colour; the letters are only a few of them). [r, g, b] */
+function paperOf(c, l) {
+  const b = boxOf(c, l);
+  const d = ctxOf(c).getImageData(b.x, b.y, b.w, b.h).data;
+  const bins = new Map();
+  const add = (x, y) => {
+    const i = (y * b.w + x) * 4;
+    const key = ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4);
+    const bin = bins.get(key) || { n: 0, r: 0, g: 0, b: 0 };
+    bin.n++; bin.r += d[i]; bin.g += d[i + 1]; bin.b += d[i + 2];
+    bins.set(key, bin);
+  };
+  for (let x = 0; x < b.w; x++) { add(x, 0); add(x, b.h - 1); }
+  for (let y = 1; y < b.h - 1; y++) { add(0, y); add(b.w - 1, y); }
+  let best = null;
+  for (const bin of bins.values()) if (!best || bin.n > best.n) best = bin;
+  return best ? [best.r / best.n, best.g / best.n, best.b / best.n] : [255, 255, 255];
+}
+
+/** The print's colour on a picture alone (a scan): the pixels in the line's box least like its paper (dark letters
+ *  on white, or white letters on a dark band). */
+function inkOn(c, l, paper) {
+  const b = boxOf(c, l, 0);
+  const d = ctxOf(c).getImageData(b.x, b.y, b.w, b.h).data;
+  const px = [];
+  for (let i = 0; i < d.length; i += 8) px.push([d[i], d[i + 1], d[i + 2], Math.abs(d[i] - paper[0]) + Math.abs(d[i + 1] - paper[1]) + Math.abs(d[i + 2] - paper[2])]);
+  px.sort((p, q) => q[3] - p[3]);
+  const keep = px.slice(0, Math.max(1, Math.round(px.length * 0.08)));
+  const avg = (k) => keep.reduce((sum, p) => sum + p[k], 0) / keep.length;
+  return css(avg(0), avg(1), avg(2));
+}
+
+/** Cover a line's print with its paper. */
+function lift(c, l, paper = paperOf(c, l)) {
+  const b = boxOf(c, l);
+  const ctx = ctxOf(c);
+  ctx.fillStyle = css(paper[0], paper[1], paper[2]);
+  ctx.fillRect(b.x, b.y, b.w, b.h);
+}
+
+/** The places to write an answer on a page drawn on `c` (its print already taken off): its rules are found in a
+ *  1000-pixel-wide copy of the picture (pagelayout.js findRules), then put with its lines and blanks (findFields). */
+function fieldsOf(c, lines, blanks, n) {
+  const W = Math.min(1000, c.width);
+  const H = Math.max(1, Math.round(c.height * W / c.width));
+  const small = canvasOf(W, H);
+  const sx = ctxOf(small);
+  sx.drawImage(c, 0, 0, W, H);
+  const d = sx.getImageData(0, 0, W, H).data;
+  const bins = new Map();
+  for (let i = 0; i < d.length; i += 28) {
+    const key = ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4);
+    bins.set(key, (bins.get(key) || 0) + 1);
+  }
+  let best = 0, bestN = -1;
+  for (const [key, cnt] of bins) if (cnt > bestN) { best = key; bestN = cnt; }
+  const pr = ((best >> 8) << 4) + 8, pg = (((best >> 4) & 15) << 4) + 8, pb = ((best & 15) << 4) + 8;
+  const ink = new Uint8Array(W * H);
+  for (let i = 0, j = 0; j < ink.length; i += 4, j++) ink[j] = Math.abs(d[i] - pr) + Math.abs(d[i + 1] - pg) + Math.abs(d[i + 2] - pb) > 110 ? 1 : 0;
+  const { h: hs, v: vs } = findRules(ink, W, H);
+  const k = c.width / W;
+  const hr = hs.map((r) => ({ x0: r.x0 * k, x1: r.x1 * k, y: r.y * k }));
+  // A line the text reader wasn't sure of, lying along a drawn rule, is the rule read as letters (seen on a photo of
+  // a page, 5A): no text there. Marked `rule`, so scanPage leaves it out of the page's text too.
+  for (const l of lines) {
+    if (l.unsure && l.top !== undefined && hr.some((r) => r.y > l.top && r.y < l.bottom
+      && Math.min(l.x1, r.x1) - Math.max(l.x0, r.x0) > 0.6 * (l.x1 - l.x0))) l.rule = true;
+  }
+  const fields = findFields({
+    lines: lines.filter((l) => isWordy(l.text) && !l.rule), blanks,
+    hr, vr: vs.map((r) => ({ y0: r.y0 * k, y1: r.y1 * k, x: r.x * k })),
+    w: c.width, h: c.height,
+  });
+  return keepFields(fields, c.width, c.height, n);
+}
+
+/** Draw a PDF.js page on a new canvas, with or without its letters. */
+async function drawPdf(page, pdfjs, viewport, { noText = false } = {}) {
+  const c = canvasOf(viewport.width, viewport.height);
+  const ctx = ctxOf(c);
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, c.width, c.height);
+  const mode = pdfjs.AnnotationMode.ENABLE_FORMS;
+  let operationsFilter = null;
+  if (noText) {
+    const O = pdfjs.OPS;
+    const text = new Set([O.showText, O.showSpacedText, O.nextLineShowText, O.nextLineSetSpacingShowText]);
+    const ops = await page.getOperatorList({ intent: "display", annotationMode: mode });
+    operationsFilter = (i) => !text.has(ops.fnArray[i]);
+  }
+  await page.render({ canvasContext: ctx, viewport, annotationMode: mode, operationsFilter }).promise;
+  return c;
+}
+
+/** A PDF page with real text as a kept page: {w, h, img, kind: "pdf", lines}. Lines whose letters aren't drawn as
+ *  text (a scan with a hidden text layer) are covered on the picture instead. A page with no text is kept as it is. */
+export async function pdfPage(page, pdfjs) {
+  const scale = Math.min(3, MAX_SIDE / Math.max(page.view[2] - page.view[0], page.view[3] - page.view[1], 1));
+  const viewport = page.getViewport({ scale });
+  const content = await page.getTextContent();
+  const { runs, blanks } = cutBlanks(runsOf(content.items, viewport.transform, scale));
+  const lines = joinRuns(runs);
+  const full = await drawPdf(page, pdfjs, viewport);
+  if (!lines.length && !blanks.length) return { w: full.width, h: full.height, img: await jpegOf(full), kind: "pdf", lines: [], fields: fieldsOf(full, [], [], page.pageNumber) }; // (a picture only)
+  const clean = await drawPdf(page, pdfjs, viewport, { noText: true });
+  const colors = new Map();
+  for (const l of lines) {
+    const ink = inkOf(full, clean, l);
+    if (ink) colors.set(l, ink);
+    else { const paper = paperOf(clean, l); colors.set(l, inkOn(clean, l, paper)); lift(clean, l, paper); } // (letters only in a picture: hidden text)
+  }
+  const img = await jpegOf(clean);
+  return { w: clean.width, h: clean.height, img, kind: "pdf", lines: keepLines(lines, clean.width, clean.height, (l) => colors.get(l)),
+           fields: fieldsOf(clean, lines, blanks, page.pageNumber) };
+}
+
+/** A picture of a page (a drawn scanned PDF page, a photo) and the text reader's answer for it (scanwords.js
+ *  ocrLines) as a kept page. The picture is changed (lines covered) and made smaller to keep. */
+export async function scanPage(canvas, ocr, { kind = "scan", n = 1 } = {}) {
+  const lines = scanLines(ocr);
+  const colors = new Map();
+  for (const l of lines) {
+    const paper = paperOf(canvas, l);
+    colors.set(l, inkOn(canvas, l, paper));
+    if (!l.unsure) lift(canvas, l, paper);
+  }
+  const fields = fieldsOf(canvas, lines, [], n);
+  const k = Math.min(1, MAX_SIDE / Math.max(canvas.width, canvas.height));
+  let out = canvas;
+  if (k < 1) {
+    out = canvasOf(canvas.width * k, canvas.height * k);
+    const ctx = ctxOf(out);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(canvas, 0, 0, out.width, out.height);
+  }
+  return { w: out.width, h: out.height, img: await jpegOf(out), kind, lines: keepLines(lines.filter((l) => !l.rule), canvas.width, canvas.height, (l) => colors.get(l)), fields };
+}
+
+/**
+ * Every page of a PDF (its bytes) as kept pages. `scans` holds the scanned pages already made while the lesson reader
+ * read them ({page number → kept page}, from scanPage), so they aren't drawn and read twice. `onStep({page, pages})`
+ * hears how far.
+ * A page that can't be drawn is left out of the pictures (the file still opens in the text view).
+ */
+export async function readPdfPages(bytes, { scans = new Map(), onStep = () => {} } = {}) {
+  const pdfjs = await import("./vendor/pdfjs/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL("./vendor/pdfjs/pdf.worker.min.mjs", import.meta.url).href;
+  const task = pdfjs.getDocument({ data: bytes.slice(), cMapUrl: new URL("./vendor/pdfjs/cmaps/", import.meta.url).href, cMapPacked: true,
+                                   isEvalSupported: false, disableFontFace: true });
+  const pages = [];
+  try {
+    const pdf = await task.promise;
+    for (let n = 1; n <= pdf.numPages; n++) {
+      onStep({ page: n, pages: pdf.numPages });
+      try {
+        const got = scans.get(n);
+        if (got && got.img) pages.push({ ...got, n });
+        else {
+          const page = await pdf.getPage(n);
+          const kept = await pdfPage(page, pdfjs);
+          if (kept) pages.push({ ...kept, n });
+          page.cleanup();
+        }
+      } catch { /* this page stays out */ }
+    }
+  } finally {
+    await task.destroy();
+  }
+  return pages;
+}

@@ -1,2 +1,33 @@
-import{toast as n}from"../app.js";import{icon as s}from"../icons.js";import{refreshMessage as i}from"../syncpace.js";export function refreshButton(r){const t=document.createElement("button");return t.type="button",t.className="top-refresh",t.setAttribute("aria-label","Sync now"),t.title="Sync now",t.innerHTML=s("refresh",17),t.onclick=async()=>{if(!t.classList.contains("spinning")){t.classList.add("spinning"),t.setAttribute("aria-busy","true");try{const e=await r();e!=null&&n(i(e),{timeout:2500})}catch(e){n(e.message||"Couldn't sync.",{error:!0})}finally{t.classList.remove("spinning"),t.removeAttribute("aria-busy")}}},t}
-//# sourceMappingURL=refreshbutton.js.map
+// The refresh button in the top bar, on every version (the owner: "there should be a refresh
+// button on every app"). A tap syncs now: what is waiting here goes to Drive, then whatever the
+// other devices sent comes back; the icon turns meanwhile, and a short toast says "Up to date" or
+// how many changes came. Each app says how to sync (`run`): it resolves to the number of changes
+// received, or null when it handled things itself (offered sign-in, left for Google's page).
+
+import { toast } from "../app.js";
+import { icon } from "../icons.js";
+import { refreshMessage } from "../syncpace.js";
+
+export function refreshButton(run) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "top-refresh";
+  b.setAttribute("aria-label", "Sync now");
+  b.title = "Sync now";
+  b.innerHTML = icon("refresh", 17);
+  b.onclick = async () => {
+    if (b.classList.contains("spinning")) return;
+    b.classList.add("spinning");
+    b.setAttribute("aria-busy", "true");
+    try {
+      const received = await run();
+      if (received !== null && received !== undefined) toast(refreshMessage(received), { timeout: 2500 });
+    } catch (e) {
+      toast(e.message || "Couldn't sync.", { error: true });
+    } finally {
+      b.classList.remove("spinning");
+      b.removeAttribute("aria-busy");
+    }
+  };
+  return b;
+}

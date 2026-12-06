@@ -1,2 +1,1214 @@
-import{audio as ve,kv as $,lib as u,now as w,saveLibrary as B,transcripts as P}from"./store.js";import{fetchTranscript as ke,requestSync as C,syncNow as Te,syncState as ne}from"./sync.js";import{listItems as xe,takeItems as Oe}from"./listening.js";import{episodeUid as G,feedUid as j,findSpans as Ee,newUid as K,normalize as F,normalizeUrl as V}from"./shared-logic.js";import{saveSettingsPatch as $e,settings as b}from"./store.js";import{savedSites as ie,setSite as ye,typedSite as be}from"./browser-sites.js";import{detectLanguage as U,isLanguage as T,studyLanguage as E}from"./languages.js";import{folderLanguageOf as Pe,folderShows as qe}from"./folderlang.js";import{inPicks as Ae,pickList as je}from"./review/folderpicks.js";import{MAX_UPLOAD_BYTES as Le}from"./stt.js";import{lexiconData as Ne,lexiconDownload as Ge,lexiconRemove as Ue,lexiconStatus as Re}from"./lexicon-store.js";import{NativeHttp as Me,isNative as Ce,webFetch as Fe}from"./native.js";import{newEpisodeRecords as De,parseFeed as We}from"./rss.js";import{OWN_BOOK_PREFIX as Ie,chapterOrder as Be,isAudiobookFeed as Y,isOwnBookFeed as Ye,tidyTitle as ze}from"./audiobooks.js";import*as y from"./transcribe-service.js";import{replaceInText as re}from"./correction.js";import{unpackTranscript as ae}from"./sharetext.js";import{blockKind as oe}from"./blockmarks.js";import{phoneCanReach as He}from"./cardvoice.js";import*as A from"./reels-phone.js";import{anki as N,requestAnkiSync as Ke}from"./anki-phone.js";import{cleanInfo as Ve,cleanTitleId as Xe,displayTitle as Ze}from"./netflix-ttml.js";import{checkPayload as Je}from"./dli.js";export class ApiError extends Error{}const S=()=>{B(),C(),Ke()},x=t=>u.feeds.find(s=>s.uid===t),O=t=>u.episodes.find(s=>s.uid===t&&!s.deleted),R=()=>u.episodes.filter(t=>!t.deleted);export const LOCAL_FEED_URL="local:videos";const Qe="local:audio",de="local:pages",le=3e4,ue="local:books",X="local:lessons",ce=5e5,Z="local:youtube",et=6e4,fe="local:netflix";function tt(t){let s=String(t||"").trim();/^(javascript|data|file|vbscript|about|blob|chrome|edge):/i.test(s)&&(s=""),s&&!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)&&(s=`https://${s}`);let e;try{e=new URL(s)}catch{e=null}if(!e||!["http:","https:"].includes(e.protocol)||!e.hostname)throw new ApiError("Paste a web address, like https://example.com/article");return s}async function st(t){const s=tt(t.url),e=[],n=[],i={start:[],end:[],text:[],seg:[]};for(const m of t.blocks||[]){let k=String(m.text||"").split(/\s+/).filter(Boolean);if(i.text.length+k.length>le&&(k=k.slice(0,le-i.text.length)),!k.length)continue;const L=i.text.length;k.forEach((I,se)=>{i.start.push(L+se),i.end.push(L+se+1),i.text.push(I),i.seg.push(e.length)}),e.push([L,L+k.length,k.join(" ")]),n.push(oe(m,k.length))}if(!e.length)throw new ApiError("No readable text was found on that page.");const r=w(),l=await j(de);let d=x(l);d?d.deleted&&Object.assign(d,{deleted:0,updated_at:r}):(d={uid:l,url:de,title:"My webpages",description:"Web pages you imported to read with clickable words.",image:null,link:null,auto_transcribe:0,deleted:0,created_at:r,updated_at:r},u.feeds.push(d));const o=(()=>{try{return new URL(s).hostname.replace(/^www\./,"")}catch{return""}})(),a=await G(l,s),g=String(t.title||"").replace(/\s+/g," ").trim().slice(0,300)||o||"Web page",c=typeof t.image=="string"&&t.image.startsWith("https://")?t.image:null,p=T(t.language)?t.language:b.study_language||"ar",f=U(e.slice(0,60).map(m=>m[2]).join(" "),p),h={title:g,description:String(t.site||o).slice(0,200),image:c,audio_url:s,audio_type:"text/html",language:T(f)?f:b.study_language||"ar",transcript_rev:r,model:"webpage",deleted:0,updated_at:r};let _=u.episodes.find(m=>m.uid===a);_?Object.assign(_,h):(_={uid:a,feed_uid:l,guid:s,published:r,duration:null,transcribe_requested_at:null,remote_audio:0,created_at:r,...h},u.episodes.push(_)),await P.put(a,{format:1,rev:r,model:"webpage",kinds:n,segments:e,words:i});const v=new Set(await $.get("pending_transcripts")||[]);return v.add(a),await $.set("pending_transcripts",[...v]),S(),{...q(_),words:i.text.length}}const ge=(t,s)=>({uid:t,url:X,title:"Lessons",description:"Lessons: passages and their audio tracks.",image:null,link:null,auto_transcribe:0,deleted:0,created_at:s,updated_at:s});async function nt(t){const s=String(t.guid||"").trim().slice(0,300);if(!/^(book|file):/.test(s))throw new ApiError("Unknown book.");const e=[],n=[],i={start:[],end:[],text:[],seg:[]};for(const v of t.blocks||[]){let m=String(v.text||"").split(/\s+/).filter(Boolean);if(i.text.length+m.length>ce&&(m=m.slice(0,ce-i.text.length)),!m.length)continue;const k=i.text.length;m.forEach((L,I)=>{i.start.push(k+I),i.end.push(k+I+1),i.text.push(L),i.seg.push(e.length)}),e.push([k,k+m.length,m.join(" ")]),n.push(oe(v,m.length))}if(!e.length)throw new ApiError("No readable text was found in that book.");const r=w(),l=t.list==="lessons",d=await j(l?X:ue);let o=x(d);!o&&l?(o=ge(d,r),u.feeds.push(o)):o?o.deleted&&Object.assign(o,{deleted:0,updated_at:r}):(o={uid:d,url:ue,title:"My books",description:"Books to read a page at a time with clickable words.",image:null,link:null,auto_transcribe:0,deleted:0,created_at:r,updated_at:r},u.feeds.push(o));const a=await G(d,s),g=String(t.title||"").replace(/\s+/g," ").trim().slice(0,300)||"Book",c=String(t.author||"").replace(/\s+/g," ").trim().slice(0,200),p=T(t.lang)?t.lang:U(e.slice(0,80).map(v=>v[2]).join(" "),b.study_language||"ar"),f={title:g,description:c,image:null,audio_url:String(t.source||"").slice(0,500),audio_type:"text/book",language:T(p)?p:b.study_language||"ar",transcript_rev:r,model:"book",deleted:0,updated_at:r};let h=u.episodes.find(v=>v.uid===a);h?Object.assign(h,f):(h={uid:a,feed_uid:d,guid:s,published:r,duration:null,transcribe_requested_at:null,remote_audio:0,created_at:r,...f},u.episodes.push(h)),await P.put(a,{format:1,rev:r,model:"book",kinds:n,segments:e,words:i});const _=new Set(await $.get("pending_transcripts")||[]);return _.add(a),await $.set("pending_transcripts",[..._]),S(),{...q(h),words:i.text.length}}async function it(t){const s=String(t.video_id||"").trim();if(!/^[\w-]{11}$/.test(s))throw new ApiError("That doesn't look like a YouTube video.");const e=h=>Math.max(0,Number(h)||0),{segments:n,words:i}=pe(t.lines);if(!n.length)throw new ApiError("No captions available for this video.");const r=w(),l=await j(Z);let d=x(l);d?d.deleted&&Object.assign(d,{deleted:0,updated_at:r}):(d={uid:l,url:Z,title:"YouTube",description:"YouTube videos you added. They play from YouTube; their captions are the transcript.",image:null,link:null,auto_transcribe:0,deleted:0,created_at:r,updated_at:r},u.feeds.push(d));const o=await G(l,s),a=t.kind==="translated"?"youtube-translated":t.kind==="gemini"?"youtube-gemini":t.kind==="auto"||t.kind==null&&t.auto?"youtube-auto":"youtube-captions",g=T(t.language)?t.language:U(n.slice(0,60).map(h=>h[2]).join(" "),b.study_language||"ar"),c={title:String(t.title||"").replace(/\s+/g," ").trim().slice(0,300)||"YouTube video",description:String(t.channel||"").slice(0,200),image:`https://i.ytimg.com/vi/${s}/hqdefault.jpg`,audio_url:`https://www.youtube.com/watch?v=${s}`,audio_type:"video/youtube",duration:e(t.duration)||n.at(-1)[1],language:g,transcript_rev:r,model:a,deleted:0,updated_at:r};let p=u.episodes.find(h=>h.uid===o);p?Object.assign(p,c):(p={uid:o,feed_uid:l,guid:s,published:r,transcribe_requested_at:null,remote_audio:0,created_at:r,...c},u.episodes.push(p)),await P.put(o,{format:1,rev:r,model:a,segments:n,words:i});const f=new Set(await $.get("pending_transcripts")||[]);return f.add(o),await $.set("pending_transcripts",[...f]),S(),{...q(p),words:i.text.length}}function pe(t,s=et){const e=r=>Math.max(0,Number(r)||0),n=[],i={start:[],end:[],text:[],seg:[]};for(const r of[...t||[]].sort((l,d)=>e(l.start)-e(d.start))){let l=(r.words||[]).filter(o=>Array.isArray(o)&&String(o[2]??"").trim());if(i.text.length+l.length>s&&(l=l.slice(0,s-i.text.length)),!l.length)continue;for(const[o,a,g]of l)i.start.push(e(o)),i.end.push(Math.max(e(o),e(a))),i.text.push(String(g).replace(/\s+/g,"").slice(0,120)),i.seg.push(n.length);const d=String(r.text||"").replace(/\s+/g," ").trim()||l.map(o=>o[2]).join(" ");n.push([r.start==null?e(l[0][0]):e(r.start),Math.max(e(r.end),e(l.at(-1)[1])),d.slice(0,2e3)])}return{segments:n,words:i}}async function rt(t){const s=Xe(t.id);if(!s)throw new ApiError("That doesn't look like a Netflix title.");const e=Ve(t.info),{segments:n,words:i}=pe(t.lines),r=w(),l=await j(fe);let d=x(l);d?d.deleted&&Object.assign(d,{deleted:0,updated_at:r}):(d={uid:l,url:fe,title:"Netflix",description:"Netflix titles you watched in Tamkeen. They play from Netflix; their subtitles are the transcript.",image:null,link:null,auto_transcribe:0,deleted:0,created_at:r,updated_at:r},u.feeds.push(d));const o=await G(l,s);let a=u.episodes.find(_=>_.uid===o);const g=!!(e.title||e.show),c=T(t.language)?t.language:a&&a.language||E(),p={title:g||!a?Ze(e):a.title,description:e.show||a&&a.description||"",image:e.image||a&&a.image||null,audio_url:`https://www.netflix.com/watch/${s}`,audio_type:"video/netflix",language:c,deleted:0,updated_at:r};e.duration&&(p.duration=e.duration);const f=a&&a.transcript_rev?await P.get(o):null,h=n.length&&!(f&&f.segments&&f.segments.length>=n.length);if(h&&Object.assign(p,{model:"netflix-subtitles",transcript_rev:r,duration:p.duration||a&&a.duration||n.at(-1)[1]}),a?Object.assign(a,p):(a={uid:o,feed_uid:l,guid:s,published:r,transcribe_requested_at:null,remote_audio:0,created_at:r,model:"netflix-pending",duration:null,...p},u.episodes.push(a)),h){await P.put(o,{format:1,rev:r,model:"netflix-subtitles",segments:n,words:i});const _=new Set(await $.get("pending_transcripts")||[]);_.add(o),await $.set("pending_transcripts",[..._])}return S(),{...q(a),words:h?i.text.length:f&&f.words?f.words.text.length:0}}const me="Episodes appear after your computer syncs this feed.",at=3600,ot=4,J=(t,s)=>{const e=t&&t.headers||{},n=Object.keys(e).find(i=>i.toLowerCase()===s);return n?e[n]:null};async function dt(t,s=null){if(!Ce){const n=await Fe(t);if(!n.ok)throw new Error(`The feed server returned HTTP ${n.status}.`);return n.text()}const e={"User-Agent":"Tamkeen/Android (+podcast reader)",Accept:"application/rss+xml, application/xml;q=0.9, */*;q=0.8"};s&&s.etag&&(e["If-None-Match"]=s.etag),s&&s.modified&&(e["If-Modified-Since"]=s.modified);for(let n=0;n<5;n++){const i=await Me.get({url:t,responseType:"text",connectTimeout:15e3,readTimeout:3e4,headers:e}),r=J(i,"location");if(i.status===304)return null;if(i.status>=300&&i.status<400&&r){t=new URL(r,t).href;continue}if(i.status>=400)throw new Error(`The feed server returned HTTP ${i.status}.`);return s&&Object.assign(s,{etag:J(i,"etag"),modified:J(i,"last-modified")}),typeof i.data=="string"?i.data:String(i.data??"")}throw new Error("The feed kept sending the app somewhere else.")}async function we(t,s=null){s&&!u.episodes.some(o=>o.feed_uid===t.uid)&&Object.assign(s,{etag:null,modified:null});const e=await dt(t.url,s);if(e===null)return 0;const n=await We(e);Y(t.url)&&(n.title=ze(n.title));const i=await Promise.all(n.episodes.map(o=>G(t.uid,o.guid))),r=w(),l=new Set(u.episodes.filter(o=>o.feed_uid===t.uid).map(o=>o.uid));(!l.size||t.description===me)&&Object.assign(t,{title:n.title,description:n.description.slice(0,1e3),image:n.image||t.image||null,link:n.link||t.link||null,updated_at:r});const d=De(t,n.episodes,i,l,r);return u.episodes.push(...d),d.length}async function he(t){const s=O(t);return s?(Object.assign(s,{deleted:1,transcribe_requested_at:null,updated_at:w()}),await P.delete(s.uid).catch(()=>{}),await ve.delete(s.uid).catch(()=>{}),!0):!1}let D=null;export function checkFeeds({force:t=!1,only:s=null}={}){return D||(D=(async()=>{const e=await $.get("feed_checks")||{},n=u.feeds.filter(o=>!o.deleted&&!o.url.startsWith("local:")&&(!s||o.uid===s)&&(s||!Y(o.url)||!u.episodes.some(a=>a.feed_uid===o.uid))&&(t||!e[o.uid]||w()-(e[o.uid].at||0)>at));if(!n.length)return 0;let i=0,r=!1;const l=[...n],d=async()=>{for(let o=l.shift();o;o=l.shift()){const a=e[o.uid]||(e[o.uid]={}),g=o.updated_at;try{i+=await we(o,a)}catch(c){console.warn("Couldn't read the feed",o.url,c)}o.updated_at!==g&&(r=!0),a.at=w()}};await Promise.all(Array.from({length:Math.min(ot,l.length)},d));for(const o of Object.keys(e))u.feeds.some(a=>a.uid===o&&!a.deleted)||delete e[o];return await $.set("feed_checks",e),(i||r)&&S(),i})().finally(()=>{D=null}),D)}export async function addUploadedVideo({uid:t,title:s,driveName:e,mime:n,duration:i,audio:r=!1,file:l=null,book:d=null,transcribe:o=!0,lesson:a=!1}){if(d&&!/^[A-Za-z0-9_-]{1,64}$/.test(d.key||""))throw new ApiError("That audiobook can't be found.");const g=a?X:d?Ie+d.key:r?Qe:LOCAL_FEED_URL,c=await j(g),p=w();let f=x(c);!f&&a?(f=ge(c,p),u.feeds.push(f)):!f&&d?(f={uid:c,url:g,title:String(d.title||"").replace(/\s+/g," ").trim().slice(0,300)||"Audiobook",description:"",image:null,link:null,auto_transcribe:0,deleted:0,created_at:p,updated_at:p,language:E()},u.feeds.push(f)):f?f.deleted&&Object.assign(f,{deleted:0,updated_at:p}):(f={uid:c,url:g,title:r?"My audio":"My videos",description:`${r?"Audio":"Video"} files you added yourself. They're stored in your Google Drive.`,image:null,link:null,auto_transcribe:0,deleted:0,created_at:p,updated_at:p},u.feeds.push(f));const h={uid:t,feed_uid:c,guid:t,title:s,description:"",published:p,duration:i||null,image:null,audio_url:`drive:${e}`,audio_type:n,transcript_rev:null,model:null,transcribe_requested_at:o?p:null,remote_audio:1,deleted:0,created_at:p,updated_at:p};u.episodes.push(h),S();const _=o&&!!l&&y.hereOn()&&(y.localOn()||l.size<=Le)&&E()!=="ceb";return _&&y.enqueue([t],{[t]:l}),{...q(h),here:_}}export function episodeStatus(t){const s=y.jobOf(t.uid);return s?s.status:t.transcript_rev?"done":t.transcribe_requested_at?"queued":"new"}const M=t=>!!(t&&String(t.url||"").startsWith("local:")&&!Ye(t.url)),_e=t=>M(t)?null:T(t&&t.language)?t.language:null;export const episodeLang=t=>T(t.language)?t.language:_e(x(t.feed_uid))||E(),wordLang=t=>T(t.language)?t.language:E();const W=t=>t===E(),lt=t=>M(t)||W(_e(t)||E());export function fillLanguages(){const t=E();for(const s of u.feeds){if(M(s)||T(s.language))continue;const e={};for(const n of u.episodes)n.feed_uid===s.uid&&T(n.language)&&(e[n.language]=(e[n.language]||0)+1);s.language=Object.keys(e).sort((n,i)=>e[i]-e[n])[0]||t}for(const s of u.episodes)!T(s.language)&&M(x(s.feed_uid))&&(s.language=t);for(const s of u.vocab){if(T(s.language))continue;const e=s.episode_uid?O(s.episode_uid):null,n=e?episodeLang(e):U(s.text||"",t);s.language=T(n)?n:t}}function Q(t){const s=R().filter(e=>e.feed_uid===t.uid&&W(episodeLang(e)));return{...t,id:t.uid,episode_count:s.length,done_count:s.filter(e=>e.transcript_rev).length,latest:Math.max(0,...s.map(e=>e.published||0))||null,last_checked:null,last_error:null}}function q(t){const s=x(t.feed_uid)||{},e=y.jobOf(t.uid);return{...t,id:t.uid,feed_id:t.feed_uid,status:episodeStatus(t),progress:e?e.progress:t.transcript_rev?100:0,error:e?e.error:null,waiting:e?e.waiting:null,feed_title:s.title||"",feed_image:s.image||null,feed_url:s.url||"",has_audio:!!t.remote_audio,language:episodeLang(t)}}function z(t){const s=t.episode_uid?O(t.episode_uid):null,e=He(s,b.signed_in);return{...t,id:t.uid,episode_id:t.episode_uid,folders:t.folders||[],audio_type:e?s.audio_type||"":t.episode_uid?"missing":null}}const ee=t=>({uid:t.uid,name:t.name,language:t.language||"",created_at:t.created_at,updated_at:t.updated_at});function ut(){let t=0;for(const s of u.folders||[]){if(s.deleted||s.language)continue;const e=Pe(s.uid,u.vocab);e&&(s.language=e,s.updated_at=w(),t++)}t&&S()}function ct(t){if(ut(),t==="all")return H();const s=T(t)?t:E();return H().filter(e=>qe(e,s))}const H=()=>(u.folders||[]).filter(t=>!t.deleted).sort((t,s)=>t.name.localeCompare(s.name)),ft=t=>{const s=new Set(H().map(e=>e.uid));return[...new Set((Array.isArray(t)?t:[]).filter(e=>s.has(e)))].sort()};async function Se(t){let s=await P.get(t);const e=O(t);if((!s||e&&e.transcript_rev&&s.rev<e.transcript_rev-.001)&&b.signed_in)try{s=await ke(t)||s}catch(n){if(!s)throw new ApiError(`Couldn't download the transcript: ${n.message}`)}return s}async function te(t,s=E()){const e=V(t.url||"");if(!t.url||!t.url.trim())throw new ApiError("Paste an RSS feed URL.");const n=await j(e),i=x(n);if(i&&!i.deleted)throw new ApiError("You're already subscribed to this feed.");const r=w(),l=(()=>{try{return new URL(e).hostname}catch{return e}})(),d=typeof t.image=="string"&&t.image.startsWith("https://")?t.image:null,o=i?Object.assign(i,{deleted:0,updated_at:r,language:s}):{uid:n,url:e,title:String(t.title||"").trim().slice(0,300)||l,description:me,image:d,language:s,link:null,auto_transcribe:0,deleted:0,created_at:r,updated_at:r};i||u.feeds.push(o);try{const a=await $.get("feed_checks")||{},g=a[o.uid]={};await we(o,g),g.at=w(),await $.set("feed_checks",a)}catch(a){console.warn("Couldn't read the feed on the phone",o.url,a)}return S(),Q(o)}const gt=[["GET",/^\/sync\/game-versions$/,async()=>{const[{drive:t},{listVersions:s}]=await Promise.all([import("./drive.js"),import("./oldgames-drive.js")]);return s(t,!!b.signed_in)}],["GET",/^\/sync\/game-versions\/([\w.~%-]+)$/,async t=>{const[{drive:s,gunzipJson:e},{loadVersion:n}]=await Promise.all([import("./drive.js"),import("./oldgames-drive.js")]);return n(s,e,decodeURIComponent(t[1]))}],["GET",/^\/feeds$/,()=>u.feeds.filter(t=>!t.deleted&&lt(t)).map(Q).sort((t,s)=>t.title.localeCompare(s.title))],["POST",/^\/feeds$/,(t,s,e)=>te(e)],["PATCH",/^\/feeds\/([\w]+)$/,(t,s,e)=>{const n=x(t[1]);if(!n)throw new ApiError("Feed not found.");return e.auto_transcribe!==void 0&&(n.auto_transcribe=e.auto_transcribe?1:0,n.updated_at=w(),S()),Q(n)}],["DELETE",/^\/feeds\/([\w]+)$/,async t=>{const s=x(t[1]);if(s&&s.url.startsWith("local:"))throw new ApiError("Delete its items one by one; this built-in list can't be removed.");if(s){s.deleted=1,s.updated_at=w();for(const e of u.episodes.filter(n=>n.feed_uid===s.uid))await P.delete(e.uid).catch(()=>{});u.episodes=u.episodes.filter(e=>e.feed_uid!==s.uid),S()}return{ok:!0}}],["POST",/^\/feeds\/refresh$/,async(t,s)=>{const e=u.episodes.length,n=u.feeds.some(i=>!i.deleted&&!i.url.startsWith("local:"));if(await checkFeeds({force:!0,only:s.get("feed_id")||null}),!b.signed_in){if(n)return{ok:!0,new_episodes:Math.max(0,u.episodes.length-e),synced:!1};throw new ApiError("Sign in with Google (Settings) to get your library from your computer.")}if(await Te(),ne.state==="error")throw new ApiError(ne.error);return{ok:!0,new_episodes:Math.max(0,u.episodes.length-e),synced:!0}}],["GET",/^\/episodes$/,(t,s)=>{let e=R().filter(a=>x(a.feed_uid)&&!x(a.feed_uid).deleted&&W(episodeLang(a)));if(s.get("feed_id")?e=e.filter(a=>a.feed_uid===s.get("feed_id")):s.get("scope")==="podcasts"&&(e=e.filter(a=>!x(a.feed_uid).url.startsWith("local:")&&!Y(x(a.feed_uid).url))),s.get("ids")!==null){const a=new Set(s.get("ids").split(",").slice(0,2e3));e=e.filter(g=>a.has(String(g.uid)))}s.get("channel")&&(e=e.filter(a=>String(a.description||"").trim()===s.get("channel")));const n={};for(const a of e)n[episodeStatus(a)]=(n[episodeStatus(a)]||0)+1;const i=s.get("status");i==="active"?e=e.filter(a=>["downloading","transcribing"].includes(episodeStatus(a))):i&&(e=e.filter(a=>episodeStatus(a)===i));const r=(s.get("q")||"").toLowerCase();r&&(e=e.filter(a=>(a.title||"").toLowerCase().includes(r)));const l=s.get("feed_id")?(x(s.get("feed_id"))||{}).url:"";e.sort(Y(l)?Be(l):(a,g)=>(g.published||g.created_at||0)-(a.published||a.created_at||0));const d=Number(s.get("offset")||0),o=Number(s.get("limit")||100);return{total:e.length,items:e.slice(d,d+o).map(q),counts:n,current:null}}],["POST",/^\/episodes\/transcribe$/,async(t,s,e)=>{const n=(e.ids||[]).filter(r=>{const l=O(r);return l&&!l.transcript_rev}),i=E()==="ceb";if(y.hereOn()&&!i){const r=n.filter(d=>O(d).audio_type==="video/instagram"),l=n.filter(d=>!r.includes(d));if(r.length){await A.startSelected(r.map(d=>O(d).guid));for(const d of r)y.cancel(d)}return{queued:[...r,...y.enqueue(l)],here:!0}}for(const r of n)Object.assign(O(r),{transcribe_requested_at:w(),updated_at:w()});return n.length&&S(),{queued:n,note:y.deviceWhyNot()||"Your computer will transcribe these the next time it syncs.",...i?{computer_only:"ceb"}:{}}}],["POST",/^\/episodes\/([\w]+)\/cancel$/,t=>{y.cancel(t[1]);const s=O(t[1]);return s&&s.transcribe_requested_at&&(s.transcribe_requested_at=null,s.updated_at=w(),S()),{ok:!0}}],["POST",/^\/episodes\/([\w]+)\/correct$/,async(t,s,e)=>{const n=O(t[1]);if(!n||!n.transcript_rev)throw new ApiError("Episode not found.");const i=Number(e.first),r=Number(e.last),l=(e.expect||[]).map(String),d=(e.words||[]).map(f=>String(f).replace(/\s+/g," ").trim()),o=r-i+1;if(!(i>=0)||!(o>=1&&o<=8)||l.length!==o||d.length!==o||d.some(f=>!f||f.length>120))throw new ApiError("That change doesn't fit the transcript.");const a=await Se(n.uid);if(!a||a.words.text.slice(i,r+1).join("\0")!==l.join("\0"))throw new ApiError("The transcript has changed since the word was looked up. Tap it again.");const g=new Set;for(let f=0;f<o;f++)g.add(a.words.seg[i+f]);for(const f of g){const h=a.words.seg.map((m,k)=>m===f?k:-1).filter(m=>m>=0),_=h.map(m=>a.words.text[m]),v=h.map(m=>m>=i&&m<=r?d[m-i]:a.words.text[m]);a.segments[f]&&(a.segments[f][2]=re(a.segments[f][2],_,v))}for(let f=0;f<o;f++)a.words.text[i+f]=d[f];if(a.vowels&&Array.isArray(a.vowels.words)){for(let f=0;f<o;f++)a.vowels.words[i+f]=null;a.vowels.dirty=!0}const c=w();a.rev=c,await P.put(n.uid,a),Object.assign(n,{transcript_rev:c,updated_at:c});const p=new Set(await $.get("pending_transcripts")||[]);return p.add(n.uid),await $.set("pending_transcripts",[...p]),S(),{ok:!0,transcribed_at:c}}],["GET",/^\/episodes\/([\w]+)\/transcript$/,async t=>{const s=O(t[1]);if(!s)throw new ApiError("Episode not found.");const e=s.transcript_rev?await Se(s.uid):null,n=e&&e.kinds||[],i=e?e.segments.map(([d,o,a],g)=>({idx:g,start:d,end:o,text:a,kind:n[g]||null})):[],r=e?e.words:{start:[],end:[],text:[],seg:[]},l=q(s);return s.transcript_rev&&!e&&(l.status="new"),{episode:l,segments:i,words:r,vowels:e&&e.vowels||null}}],["GET",/^\/episodes\/([\w]+)\/vowels$/,async t=>{const s=O(t[1]),e=s&&s.transcript_rev?await P.get(s.uid):null;return{vowels:e&&e.vowels||null,pending:!1}}],["GET",/^\/vowels\/status$/,()=>({phone:!0})],["POST",/^\/vowels\/sentence$/,async(t,s,e)=>{const n=e.episode?O(e.episode):null,i=n&&n.transcript_rev?await P.get(n.uid):null,r=i&&i.vowels;if(!r||!Array.isArray(r.words)||e.start==null)return{sentence:null};const l=Number(e.start)-.05,d=Number(e.end??e.start+30)+.05,o=i.words.text.map((c,p)=>p).filter(c=>i.words.start[c]>=l&&i.words.end[c]<=d),a=re(String(e.sentence||""),o.map(c=>i.words.text[c]),o.map(c=>r.words[c]||i.words.text[c])),g=!!r.dialect||o.some(c=>(r.guess||[]).includes(i.words.seg[c]));return{sentence:a,guess:g}}],["POST",/^\/pages$/,(t,s,e)=>st(e)],["GET",/^\/settings$/,()=>({...b})],["GET",/^\/browser\/sites$/,()=>({sites:ie(b.browser_sites)})],["POST",/^\/browser\/sites$/,async(t,s,e)=>{const n=be(e.url,e.title);if(!n)throw new ApiError("That isn't a web address.");return await $e({browser_sites:ye(b.browser_sites,n,e.on!==!1,Math.floor(w()))}),C(3e4),{sites:ie(b.browser_sites)}}],["POST",/^\/books$/,(t,s,e)=>nt(e)],["POST",/^\/tasks\/review$/,async(t,s,e)=>{const{sendReviewTask:n}=await import("./googletasks.js");try{return await n(e||{})}catch(i){throw new ApiError(i.message)}}],["POST",/^\/calendar\/review$/,async(t,s,e)=>{const{sendReviewEvent:n}=await import("./googlecalendar.js");try{return await n(e||{})}catch(i){throw new ApiError(i.message)}}],["POST",/^\/class\/media$/,async(t,s,e)=>{const n=O(String((e||{}).episode_id||"")),{shareEpisode:i}=await import("./classmedia.js");try{return await i(n,n&&(x(n.feed_uid)||{}).url||"")}catch(r){throw new ApiError(r.message)}}],["POST",/^\/class\/media\/stop$/,async(t,s,e)=>{const{stopSharing:n}=await import("./classmedia.js");try{return await n(String((e||{}).drive||""))}catch(i){throw new ApiError(i.message)}}],["POST",/^\/open-onyx$/,async(t,s,e)=>{const{openOnyx:n}=await import("./googletasks.js");try{return n((e||{}).url)}catch(i){throw new ApiError(i.message)}}],["POST",/^\/youtube$/,(t,s,e)=>it(e)],["POST",/^\/netflix$/,(t,s,e)=>rt(e)],["GET",/^\/reels$/,()=>A.reelsView()],["PUT",/^\/reels\/choices$/,(t,s,e)=>A.setReelChoices(e)],["POST",/^\/reels\/collections$/,()=>A.startCollections()],["GET",/^\/reels\/saved$/,()=>A.reelsListing()],["POST",/^\/reels\/saved\/list$/,(t,s,e)=>A.startListing(String(e.collection||"all"))],["POST",/^\/reels\/saved\/send$/,(t,s,e)=>A.startSelected(e.codes)],["POST",/^\/reels\/cancel$/,()=>(A.cancelReels(),A.reelsStatus())],["POST",/^\/shared\/reel$/,async(t,s,e)=>{const n=String(e.code||"");if(!/^[A-Za-z0-9_-]{5,40}$/.test(n))throw new ApiError("That doesn't look like a reel.");const i=o=>Math.max(0,Number(o)||0),r=(Array.isArray(e.segments)?e.segments:[]).slice(0,400).map(o=>{const a=(Array.isArray(o.words)?o.words:[]).filter(c=>Array.isArray(c)&&String(c[2]??"").trim()).map(c=>({start:i(c[0]),end:Math.max(i(c[0]),i(c[1])),text:String(c[2]).replace(/\s+/g,"").slice(0,120)})),g=String(o.text||"").replace(/\s+/g," ").trim().slice(0,2e3)||a.map(c=>c.text).join(" ");return{start:i(o.start),end:Math.max(i(o.end),a.length?a.at(-1).end:i(o.start)),text:g,words:a}}).filter(o=>o.text);if(!r.length)throw new ApiError("Nothing was said in this reel.");const l=T(e.language)?e.language:b.study_language||"ar";await A.saveReel({code:n,creator:String(e.creator||"").replace(/^@/,"").slice(0,60),caption:String(e.title||""),segments:r,language:l,model:String(e.model||"shared").slice(0,80),seconds:i(e.seconds)||null,signin:!!e.signin});const d=u.episodes.find(o=>o.guid===n&&o.audio_type==="video/instagram");return S(),q(d)}],["POST",/^\/shared\/podcast$/,async(t,s,e)=>{const n=String(e.feed_url||"").trim();if(!/^https?:\/\//i.test(n))throw new ApiError("This doesn't say which podcast the episode is from.");const i=T(e.language)?e.language:null;let r=x(await j(V(n))),l=!1;(!r||r.deleted||M(r))&&(r=x((await te({url:n},i||E())).id),l=!0);const d=/^https?:\/\//i.test(String(e.audio_url||"").trim())?String(e.audio_url).trim().slice(0,1e3):"",o=String(e.guid||"").replace(/\s+/g," ").trim().slice(0,500)||d;if(!o)throw new ApiError("This doesn't say which episode it is.");const a=await G(r.uid,o),g=w();let c=u.episodes.find(v=>v.feed_uid===r.uid&&!v.deleted&&(v.uid===a||d&&v.audio_url===d))||u.episodes.find(v=>v.uid===a);if(c)c.deleted&&Object.assign(c,{deleted:0,transcript_rev:null,updated_at:g});else{if(!d)throw new ApiError("This episode isn't in the podcast's episode list any more.");c={uid:a,feed_uid:r.uid,guid:o,title:String(e.title||"").replace(/\s+/g," ").trim().slice(0,500)||"Episode",description:"",published:g,duration:Number(e.duration)>0?Number(e.duration):null,image:String(e.image||"").startsWith("https://")?e.image:null,audio_url:d,audio_type:null,language:i,transcript_rev:null,model:null,transcribe_requested_at:null,remote_audio:0,deleted:0,created_at:g,updated_at:g},u.episodes.push(c)}const p=ae({segments:Array.isArray(e.segments)?e.segments:[]}),f=p&&p.segments?p.segments.map(v=>({start:v.start,end:v.end,text:v.text,words:v.words.map(([m,k,L])=>({start:m,end:k,text:L}))})):[];let h=!1;const _=!!(f.length&&c.transcript_rev);return f.length&&!_&&(y.cancel(c.uid),await y.storeTranscript(c.uid,f,String(e.model||"shared").slice(0,80),{language:i||episodeLang(c)}),h=!0),S(),{episode:q(O(c.uid)||c),transcribed:h,kept_own:_,added_feed:l}}],["POST",/^\/premade$/,async(t,s,e)=>{const n=String(e.feed_url||"").trim();if(!/^https?:\/\//i.test(n))throw new ApiError("This doesn't say which podcast it is.");const i=T(e.language)?e.language:null;let r=x(await j(V(n))),l=!1;(!r||r.deleted||M(r))&&e.follow&&(r=x((await te({url:n,title:e.title},i||E())).id),l=!0);const d={feed_id:null,added_feed:l,need:[],stored:0,kept:0,missing:0};if(!r||r.deleted||M(r))return d;d.feed_id=r.uid;const o=Array.isArray(e.items)?e.items.slice(0,5e3):[],a=new Set(await $.get("pending_transcripts")||[]);for(const[g,c]of o.entries()){const p=String(c&&c.guid||"").replace(/\s+/g," ").trim().slice(0,500),f=/^https?:\/\//i.test(String(c&&c.audio_url||"").trim())?String(c.audio_url).trim().slice(0,1e3):"";if(!p&&!f){d.missing++;continue}const h=await G(r.uid,p||f),_=R().find(k=>k.feed_uid===r.uid&&(k.uid===h||p&&k.guid===p))||(f?R().find(k=>k.feed_uid===r.uid&&k.audio_url===f):null);if(!_){d.missing++;continue}const v=y.jobOf(_.uid);if(_.transcript_rev||v&&(v.status==="downloading"||v.status==="transcribing")){d.kept++;continue}if(!c.payload){d.need.push(g);continue}const m=Je(c.payload);if(!m)throw new ApiError("That transcript isn't in the form the app keeps transcripts in.");y.cancel(_.uid),await P.put(_.uid,m),Object.assign(_,{transcript_rev:m.rev,model:m.model,transcribe_requested_at:null,updated_at:w()}),a.add(_.uid),d.stored++}return d.stored&&await $.set("pending_transcripts",[...a]),(l||d.stored)&&S(),d}],["GET",/^\/youtube\/([\w-]{11})$/,async t=>{const s=await j(Z),e=R().find(n=>n.feed_uid===s&&n.guid===t[1]&&n.transcript_rev);if(!e)throw new ApiError("That video isn't in the library yet.");return q(e)}],["DELETE",/^\/episodes\/([\w]+)$/,async t=>(await he(t[1])&&S(),{ok:!0})],["POST",/^\/episodes\/delete$/,async(t,s,e)=>{let n=0;for(const i of e.ids||[])await he(i)&&n++;return n&&S(),{deleted:n}}],["GET",/^\/episodes\/([\w]+)$/,t=>{const s=O(t[1]);if(!s)throw new ApiError("Episode not found.");return q(s)}],["GET",/^\/listening$/,()=>({items:xe(u.listening,new Set(R().map(t=>t.uid)))})],["POST",/^\/listening$/,(t,s,e)=>{const n=e&&e.items;if(!Array.isArray(n)||n.length>2e3)throw new ApiError("A list of at most 2000 records was expected.");const{state:i,saved:r}=Oe(u.listening,n,new Set(u.episodes.map(l=>l.uid)));return r&&(u.listening=i,B(),C(6e4)),{saved:r}}],["GET",/^\/episodes\/uid\/([\w-]+)$/,t=>{const s=O(t[1]);if(!s||s.deleted)throw new ApiError("Not found.");return q(s)}],["PUT",/^\/episodes\/([\w]+)\/transcript$/,async(t,s,e)=>{const n=O(t[1]);if(!n)throw new ApiError("Episode not found.");if(n.audio_type==="text/book"||n.audio_type==="text/html")throw new ApiError("This has no recording: change its text instead.");const i=ae({segments:Array.isArray(e.segments)?e.segments:[]}),r=i&&i.segments?i.segments.map(o=>({start:o.start,end:o.end,text:o.text,words:o.words.map(([a,g,c])=>({start:a,end:g,text:c}))})):[];if(!r.length)throw new ApiError("Nothing to save.");y.cancel(n.uid);const l=String(e.model||"edited").replace(/\s+/g," ").trim().slice(0,80)||"edited",d=await y.storeTranscript(n.uid,r,l,{language:episodeLang(n)});return S(),{episode:q(O(n.uid)||n),words:d}}],["GET",/^\/search$/,async(t,s)=>{const e=s.get("q")||"",n=F(e),i=[];if(!n)return{query:e,results:i,total:0};for(const r of R()){if(!r.transcript_rev||!W(episodeLang(r)))continue;const l=await P.get(r.uid);if(!l)continue;const d=x(r.feed_uid)||{};l.segments.forEach(([o,a,g],c)=>{F(g).includes(n)&&i.push({episode_id:r.uid,idx:c,start:o,end:a,text:g,episode_title:r.title,published:r.published,feed_title:d.title||"",spans:Ee(g,e)})})}return i.sort((r,l)=>(l.published||0)-(r.published||0)||r.idx-l.idx),{query:e,results:i.slice(0,200),total:i.length}}],["GET",/^\/vocab$/,(t,s)=>{let e=u.vocab.filter(r=>!r.deleted&&W(wordLang(r))).sort((r,l)=>l.created_at-r.created_at);const n=je(s.getAll("folder").join(","));n.length&&(e=e.filter(r=>Ae(r,n)));const i=s.get("q");if(i){const r=F(i),l=i.toLowerCase();e=e.filter(d=>F(d.text).includes(r)||F(String(d.sentence||"").replace(/[⟦⟧]/g,"")).includes(r)||(d.meaning||"").toLowerCase().includes(l)||(d.notes||"").toLowerCase().includes(l)||(d.memo||"").toLowerCase().includes(l))}return e.map(z)}],["POST",/^\/vocab$/,(t,s,e)=>{const n=(e.text||"").trim();if(!n)throw new ApiError("Nothing to save.");const i=e.episode_id?O(e.episode_id):null,r=w(),l={uid:K(),episode_uid:i?i.uid:null,text:n,sentence:(e.sentence||"").trim(),start:e.start??null,end:e.end??null,sent_start:e.sent_start??null,sent_end:e.sent_end??null,meaning:e.meaning||"",notes:e.notes||"",translation:(e.translation||"").trim(),language:i?episodeLang(i):T(e.language)?e.language:T(U(n,E()))?U(n,E()):E(),episode_title:i?i.title:String(e.source||"").replace(/\s+/g," ").trim().slice(0,300),folders:ft(e.folders),...e.important?{important:1}:{},deleted:0,created_at:r,updated_at:r};return u.vocab.push(l),S(),z(l)}],["POST",/^\/vocab\/batch$/,(t,s,e)=>{const n=(Array.isArray(e.cards)?e.cards:[]).filter(a=>a&&String(a.text||"").trim());if(!n.length)throw new ApiError("Nothing to save.");if(n.length>100)throw new ApiError("At most 100 cards can be added at a time.");const i=E(),r=w(),l=new Set(H().map(a=>a.uid)),d=(a,g)=>String(a||"").trim().slice(0,g),o=n.map((a,g)=>{const c=d(a.text,200),p=T(a.language)?a.language:U(c,i),f={uid:K(),episode_uid:null,text:c,sentence:d(a.sentence,1e3),start:null,end:null,sent_start:null,sent_end:null,meaning:d(a.meaning,500),notes:d(a.notes,2e3),translation:d(a.translation,1e3),...d(a.memo,2e3)?{memo:d(a.memo,2e3)}:{},language:T(p)?p:i,episode_title:d(a.source,200),folders:[...new Set((Array.isArray(a.folders)?a.folders:[]).filter(h=>l.has(h)))].sort(),deleted:0,created_at:r-g*.001,updated_at:r};return u.vocab.push(f),f});return S(),{cards:o.map(z)}}],["GET",/^\/vocab\/folders$/,(t,s)=>ct(s.get("language")).map(ee)],["POST",/^\/vocab\/folders$/,(t,s,e)=>{const n=(e.name||"").trim().slice(0,80);if(!n)throw new ApiError("Give the folder a name.");const i=w(),r=T(e.language)?e.language:E(),l={uid:`d${K().slice(1)}`,name:n,language:r,deleted:0,created_at:i,updated_at:i};return(u.folders=u.folders||[]).push(l),S(),ee(l)}],["PATCH",/^\/vocab\/folders\/([\w]+)$/,(t,s,e)=>{const n=(u.folders||[]).find(r=>r.uid===t[1]),i=(e.name||"").trim().slice(0,80);if(!n)throw new ApiError("Folder not found.");if(!i)throw new ApiError("Give the folder a name.");return Object.assign(n,{name:i,updated_at:w()}),S(),ee(n)}],["DELETE",/^\/vocab\/folders\/([\w]+)$/,t=>{const s=(u.folders||[]).find(e=>e.uid===t[1]);if(s){Object.assign(s,{deleted:1,updated_at:w()});for(const e of u.vocab)(e.folders||[]).includes(s.uid)&&(e.folders=e.folders.filter(n=>n!==s.uid),e.updated_at=w());S()}return{ok:!0}}],["POST",/^\/vocab\/bulk-folders$/,(t,s,e)=>{let n=0;for(const i of e.ids||[]){const r=u.vocab.find(o=>o.uid===i);if(!r)continue;const l=r.folders||[],d=[...new Set([...l,...e.add||[]])].filter(o=>!(e.remove||[]).includes(o)).sort();d.join()!==[...l].sort().join()&&(r.folders=d,r.updated_at=w(),n++)}return n&&S(),{changed:n}}],["PATCH",/^\/vocab\/([\w]+)$/,(t,s,e)=>{const n=u.vocab.find(i=>i.uid===t[1]);if(!n)throw new ApiError("Not found.");Array.isArray(e.folders)&&(n.folders=[...new Set(e.folders)].sort());for(const i of["meaning","notes","memo"])e[i]!==void 0&&e[i]!==null&&(n[i]=e[i]);return typeof e.important=="boolean"&&(n.important=e.important?1:0),typeof e.text=="string"&&e.text.trim()&&(n.text=e.text.trim()),typeof e.sentence=="string"&&(typeof e.sentence_if!="string"||(n.sentence||"")===e.sentence_if)&&(n.sentence=e.sentence.slice(0,2e3)),typeof e.translation=="string"&&(n.translation=e.translation.trim().slice(0,2e3)),n.updated_at=w(),S(),z(n)}],["DELETE",/^\/vocab\/([\w]+)$/,t=>{const s=u.vocab.find(e=>e.uid===t[1]);return s&&(s.deleted=1,s.updated_at=w(),S()),{ok:!0}}],["GET",/^\/reviews$/,()=>({reviews:u.reviews||{}})],["POST",/^\/reviews$/,(t,s,e)=>{const n=String(e.uid||"").trim(),i=Math.floor(Number(e.t)),r=Number(e.rating);if(!n||!(i>0)||![0,1,3].includes(r))throw new ApiError("That isn't an answer.");const l=(u.reviews=u.reviews||{})[n]=u.reviews[n]||[],d=l.find(o=>o[0]===i);return d?d[1]=r:(l.push([i,r,Math.floor(Number(e.day))||0,Math.max(0,Math.floor(Number(e.ms))||0)]),l.sort((o,a)=>o[0]-a[0])),B(),C(2e4),{ok:!0}}],["GET",/^\/lexemes$/,()=>{const t=u.lexemes||[],s=t.filter(n=>/^course\|.*\|known-v2$/.test(n.key)).map(n=>Number(n.created_at)||0),e=s.length?Math.min(...s):null;return{keys:t.filter(n=>!n.deleted).map(n=>n.key),gone:t.filter(n=>n.deleted&&String(n.key).startsWith("course|")).map(n=>n.key),after:e===null?[]:t.filter(n=>!n.deleted&&(Number(n.created_at)||0)>=e&&!String(n.key).startsWith("course|")).map(n=>n.key)}}],["POST",/^\/lexemes$/,(t,s,e)=>{const n=u.lexemes=u.lexemes||[],i=new Map(n.map(l=>[l.key,l]));let r=0;for(const l of(e.items||[]).slice(0,5e3)){const d=String(l.key||"").trim();if(d.split("|").length<3||d.length>200)continue;const o=i.get(d),a=w();if(o)o.deleted&&(Object.assign(o,{deleted:0,updated_at:a}),r++);else{const g={key:d,lang:d.split("|")[0].slice(0,8),lemma:String(l.lemma||"").slice(0,120),pos:String(l.pos||"").slice(0,40),root:String(l.root||"").slice(0,40),deleted:0,created_at:a,updated_at:a};n.push(g),i.set(d,g),r++}}return r&&S(),{added:r}}],["POST",/^\/lexemes\/forget$/,(t,s,e)=>{const n=new Set(e.keys||[]);let i=0;for(const r of u.lexemes||[])n.has(r.key)&&!r.deleted&&(Object.assign(r,{deleted:1,updated_at:w()}),i++);return i&&S(),{forgotten:i}}],["GET",/^\/lexemes\/lookups$/,()=>[...u.definitions].sort((t,s)=>(t.created_at||0)-(s.created_at||0)).map(t=>({word:t.word,sentence:t.sentence}))],["GET",/^\/lexicon\/status$/,(t,s)=>Re(s.get("lang")||"ar",s.get("kind")||"words")],["POST",/^\/lexicon\/download$/,async(t,s,e)=>{try{return await Ge(e.lang||"ar",e.kind||"words")}catch(n){throw new ApiError(n.message)}}],["POST",/^\/lexicon\/remove$/,(t,s,e)=>Ue(e.lang||"ar",e.kind||"words")],["GET",/^\/lexicon\/data\/([\w-]+)$/,async t=>{const s=await Ne(t[1]);if(!s)throw new ApiError("That dictionary hasn't been downloaded.");return s}],["GET",/^\/definitions\/([\w]+)$/,t=>{const s=u.definitions.find(e=>e.key===t[1]);return s?s.data:null}],["PUT",/^\/definitions\/([\w]+)$/,(t,s,e)=>(u.definitions.find(n=>n.key===t[1])||(u.definitions.push({key:t[1],word:e.word,sentence:e.sentence,data:e.data,provider:e.provider||"",model:e.model||"",created_at:w()}),B(),C(3e4)),{ok:!0})],["GET",/^\/anki\/sync\/status$/,()=>N.status()],["POST",/^\/anki\/sync\/options$/,(t,s,e)=>N.options(e)],["POST",/^\/anki\/sync\/resolve$/,(t,s,e)=>N.resolve(e.what,e.choice)],["POST",/^\/anki\/sync\/run$/,(t,s,e)=>N.run({ask:e.ask===!0})],["GET",/^\/anki\/progress$/,()=>N.progress()],["GET",/^\/anki\/move$/,()=>N.moveInfo()],["POST",/^\/anki\/move$/,()=>N.moveCards()],["GET",/^\/anki\/linked\/([\w]+)$/,async t=>({linked:await N.linked(t[1])})]];export async function handle(t,s,e){const[n,i]=t.split("?"),r=new URLSearchParams(i||"");for(const[l,d,o]of gt){if(l!==s)continue;const a=n.match(d);if(a)return o(a,r,e||{})}throw new ApiError(`Not available on the phone: ${s} ${n}`)}
-//# sourceMappingURL=backend.js.map
+// The phone's stand-in for the desktop's local server: answers the same /api requests the
+// shared screens make (library, player, vocab, search) from on-phone storage.
+// Ids are the global uids, so links work the same everywhere.
+
+import { audio, kv, lib, now, saveLibrary, transcripts } from "./store.js";
+import { fetchTranscript, requestSync, syncNow, syncState } from "./sync.js";
+import { listItems, takeItems } from "./listening.js";
+import { episodeUid, feedUid, findSpans, newUid, normalize, normalizeUrl } from "./shared-logic.js";
+import { saveSettingsPatch, settings } from "./store.js";
+import { savedSites, setSite, typedSite } from "./browser-sites.js";
+import { detectLanguage, isLanguage, studyLanguage } from "./languages.js";
+import { folderLanguageOf, folderShows } from "./folderlang.js";
+import { inPicks, pickList } from "./review/folderpicks.js";
+import { MAX_UPLOAD_BYTES } from "./stt.js";
+import { lexiconData, lexiconDownload, lexiconRemove, lexiconStatus } from "./lexicon-store.js";
+import { NativeHttp, isNative, webFetch } from "./native.js";
+import { newEpisodeRecords, parseFeed } from "./rss.js";
+import { OWN_BOOK_PREFIX, chapterOrder, isAudiobookFeed, isOwnBookFeed, tidyTitle } from "./audiobooks.js";
+import * as cloud from "./transcribe-service.js";
+import { replaceInText } from "./correction.js";
+import { unpackTranscript } from "./sharetext.js";
+import { blockKind } from "./blockmarks.js";
+import { phoneCanReach } from "./cardvoice.js";
+import * as phoneReels from "./reels-phone.js";
+import { anki, requestAnkiSync } from "./anki-phone.js";
+import { cleanInfo, cleanTitleId, displayTitle } from "./netflix-ttml.js";
+import { checkPayload } from "./dli.js";
+
+export class ApiError extends Error {}
+
+const changed = () => { saveLibrary(); requestSync(); requestAnkiSync(); };
+const feedOf = (uid) => lib.feeds.find((f) => f.uid === uid);
+const episodeOf = (uid) => lib.episodes.find((e) => e.uid === uid && !e.deleted);
+const liveEpisodes = () => lib.episodes.filter((e) => !e.deleted);
+
+export const LOCAL_FEED_URL = "local:videos";
+const AUDIO_FEED_URL = "local:audio";
+const PAGES_FEED_URL = "local:pages";
+const MAX_PAGE_WORDS = 30000;
+// Books (same layout as the desktop's app/books.py): a free classic or an uploaded file, already
+// split into headings and paragraphs by web/js/books.js; read a page at a time (pages/book.js).
+const BOOKS_FEED_URL = "local:books";
+// Lesson bundles (web/js/lessons.js): the passages and audio tracks of lessons, a built-in list of their own (app/lessons.py).
+const LESSONS_FEED_URL = "local:lessons";
+const MAX_BOOK_WORDS = 500000;
+const YOUTUBE_FEED_URL = "local:youtube";
+const MAX_YOUTUBE_WORDS = 60000;
+const NETFLIX_FEED_URL = "local:netflix";
+
+function cleanPageUrl(text) {
+  let url = String(text || "").trim();
+  if (/^(javascript|data|file|vbscript|about|blob|chrome|edge):/i.test(url)) url = "";
+  if (url && !/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) url = `https://${url}`;
+  let u;
+  try { u = new URL(url); } catch { u = null; }
+  if (!u || !["http:", "https:"].includes(u.protocol) || !u.hostname) {
+    throw new ApiError("Paste a web address, like https://example.com/article");
+  }
+  return url;
+}
+
+/** Store an imported web page (same layout as the desktop's app/pages.py): the page's text is
+ * its "transcript", one segment per block, word "times" are just positions. */
+async function savePage(body) {
+  const url = cleanPageUrl(body.url);
+  const segments = [];
+  const kinds = [];
+  const words = { start: [], end: [], text: [], seg: [] };
+  for (const b of body.blocks || []) {
+    let tokens = String(b.text || "").split(/\s+/).filter(Boolean);
+    if (words.text.length + tokens.length > MAX_PAGE_WORDS) tokens = tokens.slice(0, MAX_PAGE_WORDS - words.text.length);
+    if (!tokens.length) continue;
+    const first = words.text.length;
+    tokens.forEach((t, i) => { words.start.push(first + i); words.end.push(first + i + 1); words.text.push(t); words.seg.push(segments.length); });
+    segments.push([first, first + tokens.length, tokens.join(" ")]);
+    kinds.push(blockKind(b, tokens.length)); // its kind, with its bold and italic words (blockmarks.js)
+  }
+  if (!segments.length) throw new ApiError("No readable text was found on that page.");
+  const t = now();
+  const fuid = await feedUid(PAGES_FEED_URL);
+  let feed = feedOf(fuid);
+  if (!feed) {
+    feed = { uid: fuid, url: PAGES_FEED_URL, title: "My webpages", description: "Web pages you imported to read with clickable words.",
+             image: null, link: null, auto_transcribe: 0, deleted: 0, created_at: t, updated_at: t };
+    lib.feeds.push(feed);
+  } else if (feed.deleted) {
+    Object.assign(feed, { deleted: 0, updated_at: t });
+  }
+  const host = (() => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } })();
+  const uid = await episodeUid(fuid, url);
+  const title = String(body.title || "").replace(/\s+/g, " ").trim().slice(0, 300) || host || "Web page";
+  const image = typeof body.image === "string" && body.image.startsWith("https://") ? body.image : null;
+  // Latin letters could be several languages: the one being learned is the guess, unless the page
+  // says (a page a friend sent carries the language it had for them).
+  const hint = isLanguage(body.language) ? body.language : settings.study_language || "ar";
+  const language = detectLanguage(segments.slice(0, 60).map((s) => s[2]).join(" "), hint);
+  const fields = { title, description: String(body.site || host).slice(0, 200), image, audio_url: url, audio_type: "text/html",
+                   language: isLanguage(language) ? language : settings.study_language || "ar",
+                   transcript_rev: t, model: "webpage", deleted: 0, updated_at: t };
+  let ep = lib.episodes.find((e) => e.uid === uid);
+  if (ep) Object.assign(ep, fields);
+  else {
+    ep = { uid, feed_uid: fuid, guid: url, published: t, duration: null, transcribe_requested_at: null, remote_audio: 0,
+           created_at: t, ...fields };
+    lib.episodes.push(ep);
+  }
+  await transcripts.put(uid, { format: 1, rev: t, model: "webpage", kinds, segments, words });
+  // The text has to reach Drive too, so the computer and other devices get the page.
+  const pending = new Set((await kv.get("pending_transcripts")) || []);
+  pending.add(uid);
+  await kv.set("pending_transcripts", [...pending]);
+  changed();
+  return { ...episodeOut(ep), words: words.text.length };
+}
+
+/** The built-in list of lessons' passages and tracks (app/lessons.py ensure_feed). */
+const lessonsFeed = (fuid, t) => ({ uid: fuid, url: LESSONS_FEED_URL, title: "Lessons", description: "Lessons: passages and their audio tracks.",
+  image: null, link: null, auto_transcribe: 0, deleted: 0, created_at: t, updated_at: t });
+
+/** Store a book: its text is its "transcript", one segment per heading or paragraph. */
+async function saveBook(body) {
+  const guid = String(body.guid || "").trim().slice(0, 300);
+  if (!/^(book|file):/.test(guid)) throw new ApiError("Unknown book.");
+  const segments = [];
+  const kinds = [];
+  const words = { start: [], end: [], text: [], seg: [] };
+  for (const b of body.blocks || []) {
+    let tokens = String(b.text || "").split(/\s+/).filter(Boolean);
+    if (words.text.length + tokens.length > MAX_BOOK_WORDS) tokens = tokens.slice(0, MAX_BOOK_WORDS - words.text.length);
+    if (!tokens.length) continue;
+    const first = words.text.length;
+    tokens.forEach((t, i) => { words.start.push(first + i); words.end.push(first + i + 1); words.text.push(t); words.seg.push(segments.length); });
+    segments.push([first, first + tokens.length, tokens.join(" ")]);
+    kinds.push(blockKind(b, tokens.length)); // its kind, with its bold and italic words (blockmarks.js)
+  }
+  if (!segments.length) throw new ApiError("No readable text was found in that book.");
+  const t = now();
+  const lesson = body.list === "lessons"; // (a lesson bundle's passage: in the lessons' own list, as on the computer)
+  const fuid = await feedUid(lesson ? LESSONS_FEED_URL : BOOKS_FEED_URL);
+  let feed = feedOf(fuid);
+  if (!feed && lesson) {
+    feed = lessonsFeed(fuid, t);
+    lib.feeds.push(feed);
+  } else if (!feed) {
+    feed = { uid: fuid, url: BOOKS_FEED_URL, title: "My books", description: "Books to read a page at a time with clickable words.",
+             image: null, link: null, auto_transcribe: 0, deleted: 0, created_at: t, updated_at: t };
+    lib.feeds.push(feed);
+  } else if (feed.deleted) {
+    Object.assign(feed, { deleted: 0, updated_at: t });
+  }
+  const uid = await episodeUid(fuid, guid);
+  const title = String(body.title || "").replace(/\s+/g, " ").trim().slice(0, 300) || "Book";
+  const author = String(body.author || "").replace(/\s+/g, " ").trim().slice(0, 200);
+  const language = isLanguage(body.lang) ? body.lang
+    : detectLanguage(segments.slice(0, 80).map((s) => s[2]).join(" "), settings.study_language || "ar");
+  const fields = { title, description: author, image: null, audio_url: String(body.source || "").slice(0, 500), audio_type: "text/book",
+                   language: isLanguage(language) ? language : settings.study_language || "ar",
+                   transcript_rev: t, model: "book", deleted: 0, updated_at: t };
+  let ep = lib.episodes.find((e) => e.uid === uid);
+  if (ep) Object.assign(ep, fields);
+  else {
+    ep = { uid, feed_uid: fuid, guid, published: t, duration: null, transcribe_requested_at: null, remote_audio: 0,
+           created_at: t, ...fields };
+    lib.episodes.push(ep);
+  }
+  await transcripts.put(uid, { format: 1, rev: t, model: "book", kinds, segments, words });
+  const pending = new Set((await kv.get("pending_transcripts")) || []);
+  pending.add(uid);
+  await kv.set("pending_transcripts", [...pending]);
+  changed();
+  return { ...episodeOut(ep), words: words.text.length };
+}
+
+/** Store a YouTube video and its captions (same layout as the desktop's app/youtube.py): the
+ * captions are its transcript; the video itself stays on YouTube. */
+async function saveYouTube(body) {
+  const id = String(body.video_id || "").trim();
+  if (!/^[\w-]{11}$/.test(id)) throw new ApiError("That doesn't look like a YouTube video.");
+  const num = (x) => Math.max(0, Number(x) || 0);
+  const { segments, words } = captionTranscript(body.lines);
+  if (!segments.length) throw new ApiError("No captions available for this video.");
+  const t = now();
+  const fuid = await feedUid(YOUTUBE_FEED_URL);
+  let feed = feedOf(fuid);
+  if (!feed) {
+    feed = { uid: fuid, url: YOUTUBE_FEED_URL, title: "YouTube",
+             description: "YouTube videos you added. They play from YouTube; their captions are the transcript.",
+             image: null, link: null, auto_transcribe: 0, deleted: 0, created_at: t, updated_at: t };
+    lib.feeds.push(feed);
+  } else if (feed.deleted) {
+    Object.assign(feed, { deleted: 0, updated_at: t });
+  }
+  const uid = await episodeUid(fuid, id);
+  // As app/youtube.py caption_model: YouTube's translation, its automatic captions, or a person's.
+  const model = body.kind === "translated" ? "youtube-translated" : body.kind === "gemini" ? "youtube-gemini"
+    : body.kind === "auto" || (body.kind == null && body.auto) ? "youtube-auto" : "youtube-captions";
+  const language = isLanguage(body.language) ? body.language
+    : detectLanguage(segments.slice(0, 60).map((s) => s[2]).join(" "), settings.study_language || "ar");
+  const fields = { title: String(body.title || "").replace(/\s+/g, " ").trim().slice(0, 300) || "YouTube video",
+                   description: String(body.channel || "").slice(0, 200), image: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+                   audio_url: `https://www.youtube.com/watch?v=${id}`, audio_type: "video/youtube",
+                   duration: num(body.duration) || segments.at(-1)[1], language, transcript_rev: t, model, deleted: 0, updated_at: t };
+  let ep = lib.episodes.find((e) => e.uid === uid);
+  if (ep) Object.assign(ep, fields);
+  else {
+    ep = { uid, feed_uid: fuid, guid: id, published: t, transcribe_requested_at: null, remote_audio: 0, created_at: t, ...fields };
+    lib.episodes.push(ep);
+  }
+  await transcripts.put(uid, { format: 1, rev: t, model, segments, words });
+  // The captions have to reach Drive too, so the computer and other devices get the video.
+  const pending = new Set((await kv.get("pending_transcripts")) || []);
+  pending.add(uid);
+  await kv.set("pending_transcripts", [...pending]);
+  changed();
+  return { ...episodeOut(ep), words: words.text.length };
+}
+
+/** Caption lines ([{start, end, text, words: [[start, end, word]]}], as YouTube's captions and
+ * Netflix's subtitles arrive) -> a transcript's segments and words. */
+function captionTranscript(lines, max = MAX_YOUTUBE_WORDS) {
+  const num = (x) => Math.max(0, Number(x) || 0);
+  const segments = [];
+  const words = { start: [], end: [], text: [], seg: [] };
+  for (const line of [...(lines || [])].sort((a, b) => num(a.start) - num(b.start))) {
+    let list = (line.words || []).filter((w) => Array.isArray(w) && String(w[2] ?? "").trim());
+    if (words.text.length + list.length > max) list = list.slice(0, max - words.text.length);
+    if (!list.length) continue;
+    for (const [start, end, text] of list) {
+      words.start.push(num(start));
+      words.end.push(Math.max(num(start), num(end)));
+      words.text.push(String(text).replace(/\s+/g, "").slice(0, 120));
+      words.seg.push(segments.length);
+    }
+    const text = String(line.text || "").replace(/\s+/g, " ").trim() || list.map((w) => w[2]).join(" ");
+    segments.push([line.start == null ? num(list[0][0]) : num(line.start), Math.max(num(line.end), num(list.at(-1)[1])), text.slice(0, 2000)]);
+  }
+  return { segments, words };
+}
+
+/** A Netflix title watched with the browser extension (the web app on a computer; see
+ * web-extension.js), with its subtitles as `lines` when they arrived: the same episode of the built-in
+ * "Netflix" list as the computer's (app/netflix.py save_title, save_subtitles), so the two agree.
+ * Netflix's subtitles stay in the user's own library: never sent to a friend (sendmedia.js). */
+async function saveNetflix(body) {
+  const id = cleanTitleId(body.id);
+  if (!id) throw new ApiError("That doesn't look like a Netflix title.");
+  const info = cleanInfo(body.info);
+  const { segments, words } = captionTranscript(body.lines);
+  const t = now();
+  const fuid = await feedUid(NETFLIX_FEED_URL);
+  let feed = feedOf(fuid);
+  if (!feed) {
+    feed = { uid: fuid, url: NETFLIX_FEED_URL, title: "Netflix",
+             description: "Netflix titles you watched in Tamkeen. They play from Netflix; their subtitles are the transcript.",
+             image: null, link: null, auto_transcribe: 0, deleted: 0, created_at: t, updated_at: t };
+    lib.feeds.push(feed);
+  } else if (feed.deleted) {
+    Object.assign(feed, { deleted: 0, updated_at: t });
+  }
+  const uid = await episodeUid(fuid, id);
+  let ep = lib.episodes.find((e) => e.uid === uid);
+  const named = !!(info.title || info.show);
+  const language = isLanguage(body.language) ? body.language : (ep && ep.language) || studyLanguage();
+  const fields = { title: named || !ep ? displayTitle(info) : ep.title, description: info.show || (ep && ep.description) || "",
+                   image: info.image || (ep && ep.image) || null, audio_url: `https://www.netflix.com/watch/${id}`,
+                   audio_type: "video/netflix", language, deleted: 0, updated_at: t };
+  if (info.duration) fields.duration = info.duration;
+  // Its subtitles, unless the ones kept already have as many lines (watched again).
+  const old = ep && ep.transcript_rev ? await transcripts.get(uid) : null;
+  const better = segments.length && !(old && old.segments && old.segments.length >= segments.length);
+  if (better) Object.assign(fields, { model: "netflix-subtitles", transcript_rev: t, duration: fields.duration || (ep && ep.duration) || segments.at(-1)[1] });
+  if (ep) Object.assign(ep, fields);
+  else {
+    ep = { uid, feed_uid: fuid, guid: id, published: t, transcribe_requested_at: null, remote_audio: 0, created_at: t,
+           model: "netflix-pending", duration: null, ...fields };
+    lib.episodes.push(ep);
+  }
+  if (better) {
+    await transcripts.put(uid, { format: 1, rev: t, model: "netflix-subtitles", segments, words });
+    // The subtitles reach the user's other devices through his own Drive, like a YouTube video's captions.
+    const pending = new Set((await kv.get("pending_transcripts")) || []);
+    pending.add(uid);
+    await kv.set("pending_transcripts", [...pending]);
+  }
+  changed();
+  return { ...episodeOut(ep), words: better ? words.text.length : (old && old.words ? old.words.text.length : 0) };
+}
+
+const FEED_WAITING = "Episodes appear after your computer syncs this feed.";
+const FEED_CHECK_EVERY = 60 * 60; // seconds between automatic looks at one podcast's feed
+const FEED_CHECKS_AT_ONCE = 4;
+
+const headerOf = (res, name) => {
+  const headers = (res && res.headers) || {};
+  const key = Object.keys(headers).find((k) => k.toLowerCase() === name);
+  return key ? headers[key] : null;
+};
+
+/** Download a podcast feed's text. `seen` ({etag, modified} from the last read, updated here)
+ * lets the server answer "nothing has changed" instead of sending the whole feed again: then
+ * this resolves to null. Redirects are followed by hand (the phone's own web requests don't
+ * follow one that changes between http and https). */
+async function downloadFeed(url, seen = null) {
+  if (!isNative) { // the web app (through the go-between server), or a development preview
+    const res = await webFetch(url);
+    if (!res.ok) throw new Error(`The feed server returned HTTP ${res.status}.`);
+    return res.text();
+  }
+  const headers = { "User-Agent": "Tamkeen/Android (+podcast reader)", Accept: "application/rss+xml, application/xml;q=0.9, */*;q=0.8" };
+  if (seen && seen.etag) headers["If-None-Match"] = seen.etag;
+  if (seen && seen.modified) headers["If-Modified-Since"] = seen.modified;
+  for (let hop = 0; hop < 5; hop++) {
+    const res = await NativeHttp.get({ url, responseType: "text", connectTimeout: 15000, readTimeout: 30000, headers });
+    const next = headerOf(res, "location");
+    if (res.status === 304) return null;
+    if (res.status >= 300 && res.status < 400 && next) { url = new URL(next, url).href; continue; }
+    if (res.status >= 400) throw new Error(`The feed server returned HTTP ${res.status}.`);
+    if (seen) Object.assign(seen, { etag: headerOf(res, "etag"), modified: headerOf(res, "last-modified") });
+    return typeof res.data === "string" ? res.data : String(res.data ?? "");
+  }
+  throw new Error("The feed kept sending the app somewhere else.");
+}
+
+/** Read a podcast's feed on the phone itself and add the episodes it doesn't have yet, so the
+ * phone doesn't depend on the computer for them. Episodes get the same ids the computer gives
+ * them (see rss.js), so both devices end up with one copy. Returns how many were new. */
+async function readFeed(feed, seen = null) {
+  // "Has it changed?" only makes sense once the phone holds this podcast's episodes.
+  if (seen && !lib.episodes.some((e) => e.feed_uid === feed.uid)) Object.assign(seen, { etag: null, modified: null });
+  const xml = await downloadFeed(feed.url, seen);
+  if (xml === null) return 0; // unchanged since the last look
+  const parsed = await parseFeed(xml);
+  if (isAudiobookFeed(feed.url)) parsed.title = tidyTitle(parsed.title); // a LibriVox book: as the computer names it
+  const uids = await Promise.all(parsed.episodes.map((ep) => episodeUid(feed.uid, ep.guid)));
+  // From here on nothing waits, so a sync can't slip in between reading the library and adding to it.
+  const t = now();
+  const known = new Set(lib.episodes.filter((e) => e.feed_uid === feed.uid).map((e) => e.uid));
+  if (!known.size || feed.description === FEED_WAITING) {
+    // A podcast just added here: its real name, picture and description. (Afterwards these
+    // are left to the computer, so the two don't keep overwriting each other.)
+    Object.assign(feed, { title: parsed.title, description: parsed.description.slice(0, 1000), image: parsed.image || feed.image || null,
+                          link: parsed.link || feed.link || null, updated_at: t });
+  }
+  const fresh = newEpisodeRecords(feed, parsed.episodes, uids, known, t);
+  lib.episodes.push(...fresh);
+  return fresh.length;
+}
+
+/** Remove an episode for good. It stays in the library marked deleted: that mark is what tells
+ * the other devices (the computer then frees the Drive space) and what stops a podcast's feed
+ * from bringing the episode back the next time it is read. */
+async function removeEpisode(uid) {
+  const e = episodeOf(uid);
+  if (!e) return false;
+  Object.assign(e, { deleted: 1, transcribe_requested_at: null, updated_at: now() });
+  await transcripts.delete(e.uid).catch(() => {});
+  await audio.delete(e.uid).catch(() => {});
+  return true;
+}
+
+let checking = null;
+/**
+ * Look at the podcasts' feeds for new episodes. Normally each podcast is looked at no more than
+ * once an hour; `force` looks now (the Refresh button), `only` limits it to one podcast.
+ * Resolves to how many new episodes were found.
+ */
+export function checkFeeds({ force = false, only = null } = {}) {
+  if (checking) return checking;
+  checking = (async () => {
+    const checks = (await kv.get("feed_checks")) || {}; // per podcast: when it was last read, and the server's "version" marks
+    // (An audiobook is finished: once its chapters are here, it is read again only when it alone is refreshed.)
+    const due = lib.feeds.filter((f) => !f.deleted && !f.url.startsWith("local:") && (!only || f.uid === only)
+      && (only || !isAudiobookFeed(f.url) || !lib.episodes.some((e) => e.feed_uid === f.uid))
+      && (force || !checks[f.uid] || now() - (checks[f.uid].at || 0) > FEED_CHECK_EVERY));
+    if (!due.length) return 0;
+    let added = 0;
+    let changedAny = false;
+    const queue = [...due];
+    const worker = async () => {
+      for (let feed = queue.shift(); feed; feed = queue.shift()) {
+        const seen = checks[feed.uid] || (checks[feed.uid] = {});
+        const before = feed.updated_at;
+        try { added += await readFeed(feed, seen); } catch (e) { console.warn("Couldn't read the feed", feed.url, e); }
+        if (feed.updated_at !== before) changedAny = true;
+        seen.at = now(); // also after a failure: try again in an hour (or on Refresh), not on every look
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(FEED_CHECKS_AT_ONCE, queue.length) }, worker));
+    for (const uid of Object.keys(checks)) if (!lib.feeds.some((f) => f.uid === uid && !f.deleted)) delete checks[uid];
+    await kv.set("feed_checks", checks);
+    if (added || changedAny) changed();
+    return added;
+  })().finally(() => { checking = null; });
+  return checking;
+}
+
+/** Record a video or audio file this phone just uploaded to Drive. The computer transcribes it on
+ * its next sync; with cloud transcription on, a file small enough to send (`file`) is transcribed
+ * from here straight away instead. */
+export async function addUploadedVideo({ uid, title, driveName, mime, duration, audio = false, file = null, book = null, transcribe = true, lesson = false }) {
+  // (`book`: a chapter of an audiobook of the user's own, in a list of its own, as on the computer: app/videos.py.
+  //  `lesson`: an audio track of a lesson bundle, in the lessons' own list.)
+  if (book && !/^[A-Za-z0-9_-]{1,64}$/.test(book.key || "")) throw new ApiError("That audiobook can't be found.");
+  const url = lesson ? LESSONS_FEED_URL : book ? OWN_BOOK_PREFIX + book.key : audio ? AUDIO_FEED_URL : LOCAL_FEED_URL;
+  const fuid = await feedUid(url);
+  const t = now();
+  let feed = feedOf(fuid);
+  if (!feed && lesson) {
+    feed = lessonsFeed(fuid, t);
+    lib.feeds.push(feed);
+  } else if (!feed && book) {
+    feed = { uid: fuid, url, title: String(book.title || "").replace(/\s+/g, " ").trim().slice(0, 300) || "Audiobook", description: "",
+             image: null, link: null, auto_transcribe: 0, deleted: 0, created_at: t, updated_at: t, language: studyLanguage() };
+    lib.feeds.push(feed);
+  } else if (!feed) {
+    feed = { uid: fuid, url, title: audio ? "My audio" : "My videos", description: `${audio ? "Audio" : "Video"} files you added yourself. They're stored in your Google Drive.`,
+             image: null, link: null, auto_transcribe: 0, deleted: 0, created_at: t, updated_at: t };
+    lib.feeds.push(feed);
+  } else if (feed.deleted) {
+    Object.assign(feed, { deleted: 0, updated_at: t });
+  }
+  const ep = { uid, feed_uid: fuid, guid: uid, title, description: "", published: t, duration: duration || null, image: null,
+               audio_url: `drive:${driveName}`, audio_type: mime, transcript_rev: null, model: null,
+               transcribe_requested_at: transcribe ? t : null, remote_audio: 1, deleted: 0, created_at: t, updated_at: t };
+  lib.episodes.push(ep);
+  changed();
+  const here = transcribe && !!file && cloud.hereOn() && (cloud.localOn() || file.size <= MAX_UPLOAD_BYTES) && studyLanguage() !== "ceb"; // (Bisaya: the computer; on the device a file isn't sent, so no upload limit)
+  if (here) cloud.enqueue([uid], { [uid]: file });
+  return { ...episodeOut(ep), here };
+}
+
+/** Where an episode stands. While this phone is transcribing it (cloud transcription), that is
+ * what shows: queued, downloading, transcribing, or failed with the reason. */
+export function episodeStatus(e) {
+  const job = cloud.jobOf(e.uid);
+  if (job) return job.status;
+  if (e.transcript_rev) return "done";
+  if (e.transcribe_requested_at) return "queued";
+  return "new";
+}
+
+// ----- one language at a time: the lists show only what is in the language being learned -----
+// (An audiobook of the user's own files is a list in a language, like a podcast: not built in.)
+const builtIn = (f) => !!(f && String(f.url || "").startsWith("local:") && !isOwnBookFeed(f.url));
+/** A podcast's language (none for the built-in lists: own videos, web pages, YouTube, reels). */
+const feedLanguage = (f) => (builtIn(f) ? null : isLanguage(f && f.language) ? f.language : null);
+/** An episode's language: its own, else its podcast's, else the one being learned. */
+export const episodeLang = (e) => (isLanguage(e.language) ? e.language : feedLanguage(feedOf(e.feed_uid)) || studyLanguage());
+export const wordLang = (v) => (isLanguage(v.language) ? v.language : studyLanguage());
+const studying = (code) => code === studyLanguage();
+const podcastShown = (f) => builtIn(f) || studying(feedLanguage(f) || studyLanguage());
+
+/** Give podcasts, built-in-list items and words without a language one (as the computer does in
+ *  app/db.py fill_languages): podcasts the language most of their transcribed episodes are in,
+ *  built-in items and remaining podcasts the one being learned, words their episode's or what
+ *  their letters say. Not an edit: nothing is marked as changed for sync. */
+export function fillLanguages() {
+  const study = studyLanguage();
+  for (const f of lib.feeds) {
+    if (builtIn(f) || isLanguage(f.language)) continue;
+    const tally = {};
+    for (const e of lib.episodes) if (e.feed_uid === f.uid && isLanguage(e.language)) tally[e.language] = (tally[e.language] || 0) + 1;
+    f.language = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0] || study;
+  }
+  for (const e of lib.episodes) if (!isLanguage(e.language) && builtIn(feedOf(e.feed_uid))) e.language = study;
+  for (const v of lib.vocab) {
+    if (isLanguage(v.language)) continue;
+    const e = v.episode_uid ? episodeOf(v.episode_uid) : null;
+    const found = e ? episodeLang(e) : detectLanguage(v.text || "", study);
+    v.language = isLanguage(found) ? found : study;
+  }
+}
+
+function feedOut(f) {
+  const eps = liveEpisodes().filter((e) => e.feed_uid === f.uid && studying(episodeLang(e)));
+  return { ...f, id: f.uid, episode_count: eps.length, done_count: eps.filter((e) => e.transcript_rev).length,
+           latest: Math.max(0, ...eps.map((e) => e.published || 0)) || null, last_checked: null, last_error: null };
+}
+
+function episodeOut(e) {
+  const f = feedOf(e.feed_uid) || {};
+  const job = cloud.jobOf(e.uid);
+  return { ...e, id: e.uid, feed_id: e.feed_uid, status: episodeStatus(e), progress: job ? job.progress : e.transcript_rev ? 100 : 0,
+           error: job ? job.error : null, waiting: job ? job.waiting : null, feed_title: f.title || "", feed_image: f.image || null, feed_url: f.url || "",
+           has_audio: !!e.remote_audio, language: episodeLang(e) };
+}
+
+function vocabOut(v) {
+  // `audio_type`: the episode's kind, from which web/js/cardvoice.js decides whether the word's own
+  // audio can be played here or a voice says it (as app/api/vocab.py _items gives it).
+  // An episode whose sound this phone can't reach (no copy in Drive it can fetch, no web address: a
+  // file only on the computer) counts as "missing" here (cardvoice.js phoneCanReach).
+  const e = v.episode_uid ? episodeOf(v.episode_uid) : null;
+  const reachable = phoneCanReach(e, settings.signed_in);
+  return { ...v, id: v.uid, episode_id: v.episode_uid, folders: v.folders || [],
+           audio_type: reachable ? e.audio_type || "" : v.episode_uid ? "missing" : null };
+}
+const folderOut = (f) => ({ uid: f.uid, name: f.name, language: f.language || "", created_at: f.created_at, updated_at: f.updated_at });
+/** A folder from before folders had a language gets the one most of its words are in (folderlang.js, as
+ * app/db.py folder_languages does). An empty one stays "" (every language). */
+function folderLanguages() {
+  let set = 0;
+  for (const f of lib.folders || []) {
+    if (f.deleted || f.language) continue;
+    const lang = folderLanguageOf(f.uid, lib.vocab);
+    if (lang) { f.language = lang; f.updated_at = now(); set++; }
+  }
+  if (set) changed();
+}
+/** The folders of the language being learned (or of `language`; "all" for every one). */
+function folderList(language) {
+  folderLanguages();
+  if (language === "all") return liveFolders();
+  const lang = isLanguage(language) ? language : studyLanguage();
+  return liveFolders().filter((f) => folderShows(f, lang));
+}
+const liveFolders = () => (lib.folders || []).filter((f) => !f.deleted).sort((a, b) => a.name.localeCompare(b.name));
+/** The folders a new card was given that are real folders, once each, sorted. */
+const savedFolders = (list) => {
+  const known = new Set(liveFolders().map((f) => f.uid));
+  return [...new Set((Array.isArray(list) ? list : []).filter((f) => known.has(f)))].sort();
+};
+
+async function loadTranscript(uid) {
+  let t = await transcripts.get(uid);
+  const ep = episodeOf(uid);
+  if ((!t || (ep && ep.transcript_rev && t.rev < ep.transcript_rev - 1e-3)) && settings.signed_in) {
+    try { t = (await fetchTranscript(uid)) || t; } catch (e) { if (!t) throw new ApiError(`Couldn't download the transcript: ${e.message}`); }
+  }
+  return t;
+}
+
+/** Follow a podcast: POST /feeds, and a podcast episode a friend sent (POST /shared/podcast).
+ * `language`: the one the podcast is filed under (normally the one being learned). */
+async function addFeed(body, language = studyLanguage()) {
+  const url = normalizeUrl(body.url || "");
+  if (!body.url || !body.url.trim()) throw new ApiError("Paste an RSS feed URL.");
+  const uid = await feedUid(url);
+  const existing = feedOf(uid);
+  if (existing && !existing.deleted) throw new ApiError("You're already subscribed to this feed.");
+  const t = now();
+  const host = (() => { try { return new URL(url).hostname; } catch { return url; } })();
+  // Added from Trending, the podcast's name and picture are already known; otherwise the
+  // computer fills them in when it first reads the feed.
+  const image = typeof body.image === "string" && body.image.startsWith("https://") ? body.image : null;
+  const feed = existing
+    ? Object.assign(existing, { deleted: 0, updated_at: t, language })
+    : { uid, url, title: String(body.title || "").trim().slice(0, 300) || host,
+        description: FEED_WAITING, image, language,  // subscribed while learning this
+        link: null, auto_transcribe: 0, deleted: 0, created_at: t, updated_at: t };
+  if (!existing) lib.feeds.push(feed);
+  // Get the episodes now. If the feed can't be reached from the phone, the podcast is still
+  // added and the computer fills it in on its next sync.
+  try {
+    const checks = (await kv.get("feed_checks")) || {};
+    const seen = (checks[feed.uid] = {});
+    await readFeed(feed, seen);
+    seen.at = now(); // just read: the automatic look for new episodes can leave it for an hour
+    await kv.set("feed_checks", checks);
+  } catch (e) { console.warn("Couldn't read the feed on the phone", feed.url, e); }
+  changed();
+  return feedOut(feed);
+}
+
+const routes = [
+  // ----- older copies of the creature game, from Google Drive's older versions (Settings → Find an older game) -----
+  ["GET", /^\/sync\/game-versions$/, async () => {
+    const [{ drive }, { listVersions }] = await Promise.all([import("./drive.js"), import("./oldgames-drive.js")]);
+    return listVersions(drive, !!settings.signed_in);
+  }],
+  ["GET", /^\/sync\/game-versions\/([\w.~%-]+)$/, async (m) => {
+    const [{ drive, gunzipJson }, { loadVersion }] = await Promise.all([import("./drive.js"), import("./oldgames-drive.js")]);
+    return loadVersion(drive, gunzipJson, decodeURIComponent(m[1]));
+  }],
+  // ----- feeds -----
+  ["GET", /^\/feeds$/, () => lib.feeds.filter((f) => !f.deleted && podcastShown(f)).map(feedOut)
+    .sort((a, b) => a.title.localeCompare(b.title))],
+  ["POST", /^\/feeds$/, (m, q, body) => addFeed(body)],
+  ["PATCH", /^\/feeds\/([\w]+)$/, (m, q, body) => {
+    const f = feedOf(m[1]);
+    if (!f) throw new ApiError("Feed not found.");
+    if (body.auto_transcribe !== undefined) { f.auto_transcribe = body.auto_transcribe ? 1 : 0; f.updated_at = now(); changed(); }
+    return feedOut(f);
+  }],
+  ["DELETE", /^\/feeds\/([\w]+)$/, async (m) => {
+    const f = feedOf(m[1]);
+    if (f && f.url.startsWith("local:")) throw new ApiError("Delete its items one by one; this built-in list can't be removed.");
+    if (f) {
+      f.deleted = 1;
+      f.updated_at = now();
+      for (const e of lib.episodes.filter((x) => x.feed_uid === f.uid)) await transcripts.delete(e.uid).catch(() => {});
+      lib.episodes = lib.episodes.filter((e) => e.feed_uid !== f.uid);
+      changed();
+    }
+    return { ok: true };
+  }],
+  ["POST", /^\/feeds\/refresh$/, async (m, q) => {
+    const before = lib.episodes.length;
+    const podcasts = lib.feeds.some((f) => !f.deleted && !f.url.startsWith("local:"));
+    // Look at the podcasts' feeds for new episodes (just the open podcast, or all of them).
+    await checkFeeds({ force: true, only: q.get("feed_id") || null });
+    if (!settings.signed_in) {
+      if (podcasts) return { ok: true, new_episodes: Math.max(0, lib.episodes.length - before), synced: false };
+      throw new ApiError("Sign in with Google (Settings) to get your library from your computer.");
+    }
+    await syncNow();
+    if (syncState.state === "error") throw new ApiError(syncState.error);
+    return { ok: true, new_episodes: Math.max(0, lib.episodes.length - before), synced: true };
+  }],
+
+  // ----- episodes -----
+  ["GET", /^\/episodes$/, (m, q) => {
+    let eps = liveEpisodes().filter((e) => feedOf(e.feed_uid) && !feedOf(e.feed_uid).deleted && studying(episodeLang(e)));
+    if (q.get("feed_id")) eps = eps.filter((e) => e.feed_uid === q.get("feed_id"));
+    else if (q.get("scope") === "podcasts") eps = eps.filter((e) => !feedOf(e.feed_uid).url.startsWith("local:") && !isAudiobookFeed(feedOf(e.feed_uid).url));
+    // Only these (the Library's Favourites, favourites.js), whatever list they are in.
+    if (q.get("ids") !== null) { const want = new Set(q.get("ids").split(",").slice(0, 2000)); eps = eps.filter((e) => want.has(String(e.uid))); }
+    // One YouTube channel's videos (a video's description is its channel's name).
+    if (q.get("channel")) eps = eps.filter((e) => String(e.description || "").trim() === q.get("channel"));
+    const counts = {};
+    for (const e of eps) counts[episodeStatus(e)] = (counts[episodeStatus(e)] || 0) + 1;
+    const status = q.get("status");
+    if (status === "active") eps = eps.filter((e) => ["downloading", "transcribing"].includes(episodeStatus(e)));
+    else if (status) eps = eps.filter((e) => episodeStatus(e) === status);
+    const title = (q.get("q") || "").toLowerCase();
+    if (title) eps = eps.filter((e) => (e.title || "").toLowerCase().includes(title));
+    // An audiobook's chapters in order (audiobooks.js); everything else newest first.
+    const bookUrl = q.get("feed_id") ? (feedOf(q.get("feed_id")) || {}).url : "";
+    eps.sort(isAudiobookFeed(bookUrl) ? chapterOrder(bookUrl) : (a, b) => (b.published || b.created_at || 0) - (a.published || a.created_at || 0));
+    const offset = Number(q.get("offset") || 0);
+    const limit = Number(q.get("limit") || 100);
+    return { total: eps.length, items: eps.slice(offset, offset + limit).map(episodeOut), counts, current: null };
+  }],
+  ["POST", /^\/episodes\/transcribe$/, async (m, q, body) => {
+    const wanted = (body.ids || []).filter((id) => { const e = episodeOf(id); return e && !e.transcript_rev; });
+    // Bisaya is written only by the computer, with its Bisaya model: no cloud provider knows the
+    // language (they hear it as Tagalog, or fail). Queued for the computer whatever is set here.
+    const bisaya = studyLanguage() === "ceb";
+    // With a cloud provider set up (Settings), the phone transcribes them itself, starting now. A reel goes to the
+    // reels' own listener (reels-phone.js), which fetches its sound from Instagram first: its address is a page, and
+    // sent as it was the provider answered "could not process file" (the owner, 2026-11-18: Retry on a failed reel).
+    if (cloud.hereOn() && !bisaya) {
+      const reels = wanted.filter((id) => episodeOf(id).audio_type === "video/instagram");
+      const rest = wanted.filter((id) => !reels.includes(id));
+      if (reels.length) {
+        await phoneReels.startSelected(reels.map((id) => episodeOf(id).guid)); // (a refusal, e.g. Instagram busy already, is the toast)
+        for (const id of reels) cloud.cancel(id); // the old "Failed" from the queue goes; the reel's words replace it
+      }
+      return { queued: [...reels, ...cloud.enqueue(rest)], here: true };
+    }
+    for (const id of wanted) Object.assign(episodeOf(id), { transcribe_requested_at: now(), updated_at: now() });
+    if (wanted.length) changed();
+    // ("This device" chosen but it can't here, e.g. the model not downloaded yet: said, not silently queued)
+    return { queued: wanted, note: cloud.deviceWhyNot() || "Your computer will transcribe these the next time it syncs.", ...(bisaya ? { computer_only: "ceb" } : {}) };
+  }],
+  ["POST", /^\/episodes\/([\w]+)\/cancel$/, (m) => {
+    cloud.cancel(m[1]);
+    const e = episodeOf(m[1]);
+    if (e && e.transcribe_requested_at) { e.transcribe_requested_at = null; e.updated_at = now(); changed(); }
+    return { ok: true };
+  }],
+  // Misheard words, changed in place after a word lookup found them (as app/corrections.py does on
+  // the computer). The new transcript goes to Drive with the next sync, so the computer gets it too.
+  ["POST", /^\/episodes\/([\w]+)\/correct$/, async (m, q, body) => {
+    const e = episodeOf(m[1]);
+    if (!e || !e.transcript_rev) throw new ApiError("Episode not found.");
+    const first = Number(body.first), last = Number(body.last);
+    const expect = (body.expect || []).map(String);
+    const words = (body.words || []).map((w) => String(w).replace(/\s+/g, " ").trim());
+    const count = last - first + 1;
+    if (!(first >= 0) || !(count >= 1 && count <= 8) || expect.length !== count || words.length !== count
+        || words.some((w) => !w || w.length > 120)) throw new ApiError("That change doesn't fit the transcript.");
+    const t = await loadTranscript(e.uid);
+    if (!t || t.words.text.slice(first, last + 1).join("\u0000") !== expect.join("\u0000")) {
+      throw new ApiError("The transcript has changed since the word was looked up. Tap it again.");
+    }
+    const segs = new Set();
+    for (let k = 0; k < count; k++) segs.add(t.words.seg[first + k]);
+    for (const seg of segs) {
+      const idx = t.words.seg.map((s, i) => (s === seg ? i : -1)).filter((i) => i >= 0);
+      const old = idx.map((i) => t.words.text[i]);
+      const next = idx.map((i) => (i >= first && i <= last ? words[i - first] : t.words.text[i]));
+      if (t.segments[seg]) t.segments[seg][2] = replaceInText(t.segments[seg][2], old, next);
+    }
+    for (let k = 0; k < count; k++) t.words.text[first + k] = words[k];
+    // Arabic: the changed words lose their vowels; the computer makes them again ("dirty").
+    if (t.vowels && Array.isArray(t.vowels.words)) {
+      for (let k = 0; k < count; k++) t.vowels.words[first + k] = null;
+      t.vowels.dirty = true;
+    }
+    const rev = now();
+    t.rev = rev;
+    await transcripts.put(e.uid, t);
+    Object.assign(e, { transcript_rev: rev, updated_at: rev });
+    const pending = new Set((await kv.get("pending_transcripts")) || []);
+    pending.add(e.uid);
+    await kv.set("pending_transcripts", [...pending]);
+    changed();
+    return { ok: true, transcribed_at: rev };
+  }],
+  ["GET", /^\/episodes\/([\w]+)\/transcript$/, async (m) => {
+    const e = episodeOf(m[1]);
+    if (!e) throw new ApiError("Episode not found.");
+    const t = e.transcript_rev ? await loadTranscript(e.uid) : null;
+    const kinds = (t && t.kinds) || [];
+    const segments = t ? t.segments.map(([start, end, text], idx) => ({ idx, start, end, text, kind: kinds[idx] || null })) : [];
+    const words = t ? t.words : { start: [], end: [], text: [], seg: [] };
+    const ep = episodeOut(e);
+    if (e.transcript_rev && !t) ep.status = "new";
+    return { episode: ep, segments, words, vowels: (t && t.vowels) || null };
+  }],
+  // Arabic vowel marks: made on the computer (app/tashkeel.py), they arrive inside the transcript.
+  ["GET", /^\/episodes\/([\w]+)\/vowels$/, async (m) => {
+    const e = episodeOf(m[1]);
+    const t = e && e.transcript_rev ? await transcripts.get(e.uid) : null;
+    return { vowels: (t && t.vowels) || null, pending: false };
+  }],
+  ["GET", /^\/vowels\/status$/, () => ({ phone: true })],
+  // A saved word's sentence with vowels (review cards): taken from the transcript it was saved
+  // from, when that is on the phone (the computer runs the vowel model instead).
+  ["POST", /^\/vowels\/sentence$/, async (m, q, body) => {
+    const e = body.episode ? episodeOf(body.episode) : null;
+    const t = e && e.transcript_rev ? await transcripts.get(e.uid) : null;
+    const v = t && t.vowels;
+    if (!v || !Array.isArray(v.words) || body.start == null) return { sentence: null };
+    const lo = Number(body.start) - 0.05, hi = Number(body.end ?? body.start + 30) + 0.05;
+    const idx = t.words.text.map((_, i) => i).filter((i) => t.words.start[i] >= lo && t.words.end[i] <= hi);
+    const sentence = replaceInText(String(body.sentence || ""), idx.map((i) => t.words.text[i]), idx.map((i) => v.words[i] || t.words.text[i]));
+    const guess = !!v.dialect || idx.some((i) => (v.guess || []).includes(t.words.seg[i]));
+    return { sentence, guess };
+  }],
+  ["POST", /^\/pages$/, (m, q, body) => savePage(body)],
+  // Sites saved for quick access (the Library's Web page screen, pages/websites.js; the browser's
+  // star): kept in settings, and they travel by Drive sync. The computer's twin is app/api/media.py.
+  // Every setting, as the computer's GET /settings gives them (shared pages read one or two: gamepad.js, grammarpanel.js).
+  ["GET", /^\/settings$/, () => ({ ...settings })],
+  ["GET", /^\/browser\/sites$/, () => ({ sites: savedSites(settings.browser_sites) })],
+  ["POST", /^\/browser\/sites$/, async (m, q, body) => {
+    const site = typedSite(body.url, body.title);
+    if (!site) throw new ApiError("That isn't a web address.");
+    await saveSettingsPatch({ browser_sites: setSite(settings.browser_sites, site, body.on !== false, Math.floor(now())) });
+    requestSync(30000); // so the user's other devices get it
+    return { sites: savedSites(settings.browser_sites) };
+  }],
+  ["POST", /^\/books$/, (m, q, body) => saveBook(body)],
+  // The Review tab's "Send to Google Tasks" / "Send to Onyx" (googletasks.js; the computer's is app/googletasks.py).
+  ["POST", /^\/tasks\/review$/, async (m, q, body) => {
+    const { sendReviewTask } = await import("./googletasks.js");
+    try { return await sendReviewTask(body || {}); } catch (e) { throw new ApiError(e.message); }
+  }],
+  // "Send to Google Calendar", at the time chosen (googlecalendar.js; the computer's is app/googlecalendar.py).
+  ["POST", /^\/calendar\/review$/, async (m, q, body) => {
+    const { sendReviewEvent } = await import("./googlecalendar.js");
+    try { return await sendReviewEvent(body || {}); } catch (e) { throw new ApiError(e.message); }
+  }],
+  // A teacher's own recording, shared with a class through their Google Drive (classmedia.js; the computer's is
+  // app/classmedia.py), and its link taken back when its class item is removed.
+  ["POST", /^\/class\/media$/, async (m, q, body) => {
+    const ep = episodeOf(String((body || {}).episode_id || ""));
+    const { shareEpisode } = await import("./classmedia.js");
+    try { return await shareEpisode(ep, ep ? (feedOf(ep.feed_uid) || {}).url || "" : ""); } catch (e) { throw new ApiError(e.message); }
+  }],
+  ["POST", /^\/class\/media\/stop$/, async (m, q, body) => {
+    const { stopSharing } = await import("./classmedia.js");
+    try { return await stopSharing(String((body || {}).drive || "")); } catch (e) { throw new ApiError(e.message); }
+  }],
+  ["POST", /^\/open-onyx$/, async (m, q, body) => {
+    const { openOnyx } = await import("./googletasks.js");
+    try { return openOnyx((body || {}).url); } catch (e) { throw new ApiError(e.message); }
+  }],
+  ["POST", /^\/youtube$/, (m, q, body) => saveYouTube(body)],
+  // A Netflix title watched with the browser extension (the web app on a computer; web-extension.js).
+  ["POST", /^\/netflix$/, (m, q, body) => saveNetflix(body)],
+  // Reels are normally found and transcribed on the computer and only watched here. With cloud
+  // transcription on, the phone can pick reels from the user's own Instagram saves (reels-phone.js).
+  ["GET", /^\/reels$/, () => phoneReels.reelsView()],
+  ["PUT", /^\/reels\/choices$/, (m, q, body) => phoneReels.setReelChoices(body)],
+  ["POST", /^\/reels\/collections$/, () => phoneReels.startCollections()],
+  ["GET", /^\/reels\/saved$/, () => phoneReels.reelsListing()],
+  ["POST", /^\/reels\/saved\/list$/, (m, q, body) => phoneReels.startListing(String(body.collection || "all"))],
+  ["POST", /^\/reels\/saved\/send$/, (m, q, body) => phoneReels.startSelected(body.codes)],
+  ["POST", /^\/reels\/cancel$/, () => { phoneReels.cancelReels(); return phoneReels.reelsStatus(); }],
+  // A reel a friend sent, accepted in the chat, with the words that came with it (the twin of app/api/shared.py).
+  ["POST", /^\/shared\/reel$/, async (m, q, body) => {
+    const code = String(body.code || "");
+    if (!/^[A-Za-z0-9_-]{5,40}$/.test(code)) throw new ApiError("That doesn't look like a reel.");
+    const num = (x) => Math.max(0, Number(x) || 0);
+    const segments = (Array.isArray(body.segments) ? body.segments : []).slice(0, 400).map((s) => {
+      const words = (Array.isArray(s.words) ? s.words : []).filter((w) => Array.isArray(w) && String(w[2] ?? "").trim())
+        .map((w) => ({ start: num(w[0]), end: Math.max(num(w[0]), num(w[1])), text: String(w[2]).replace(/\s+/g, "").slice(0, 120) }));
+      const text = String(s.text || "").replace(/\s+/g, " ").trim().slice(0, 2000) || words.map((w) => w.text).join(" ");
+      return { start: num(s.start), end: Math.max(num(s.end), words.length ? words.at(-1).end : num(s.start)), text, words };
+    }).filter((s) => s.text);
+    if (!segments.length) throw new ApiError("Nothing was said in this reel.");
+    const lang = isLanguage(body.language) ? body.language : (settings.study_language || "ar");
+    await phoneReels.saveReel({ code, creator: String(body.creator || "").replace(/^@/, "").slice(0, 60), caption: String(body.title || ""),
+                                segments, language: lang, model: String(body.model || "shared").slice(0, 80),
+                                seconds: num(body.seconds) || null, signin: !!body.signin });
+    const ep = lib.episodes.find((e) => e.guid === code && e.audio_type === "video/instagram");
+    changed();
+    return episodeOut(ep);
+  }],
+  // A podcast episode a friend sent, accepted in the chat, with their transcript (the twin of
+  // app/api/shared.py accept_podcast): its podcast is followed if it isn't, the episode found (or
+  // kept from what was sent, when the feed no longer lists it), and the words stored. A transcript
+  // made here already is kept.
+  ["POST", /^\/shared\/podcast$/, async (m, q, body) => {
+    const raw = String(body.feed_url || "").trim();
+    if (!/^https?:\/\//i.test(raw)) throw new ApiError("This doesn't say which podcast the episode is from.");
+    const lang = isLanguage(body.language) ? body.language : null;
+    let feed = feedOf(await feedUid(normalizeUrl(raw)));
+    let added = false;
+    if (!feed || feed.deleted || builtIn(feed)) {
+      feed = feedOf((await addFeed({ url: raw }, lang || studyLanguage())).id);
+      added = true;
+    }
+    const audioUrl = /^https?:\/\//i.test(String(body.audio_url || "").trim()) ? String(body.audio_url).trim().slice(0, 1000) : "";
+    const guid = String(body.guid || "").replace(/\s+/g, " ").trim().slice(0, 500) || audioUrl;
+    if (!guid) throw new ApiError("This doesn't say which episode it is.");
+    const uid = await episodeUid(feed.uid, guid);
+    const t = now();
+    let e = lib.episodes.find((x) => x.feed_uid === feed.uid && !x.deleted && (x.uid === uid || (audioUrl && x.audio_url === audioUrl)))
+      || lib.episodes.find((x) => x.uid === uid);
+    if (!e) {
+      if (!audioUrl) throw new ApiError("This episode isn't in the podcast's episode list any more.");
+      e = { uid, feed_uid: feed.uid, guid, title: String(body.title || "").replace(/\s+/g, " ").trim().slice(0, 500) || "Episode",
+            description: "", published: t, duration: Number(body.duration) > 0 ? Number(body.duration) : null,
+            image: String(body.image || "").startsWith("https://") ? body.image : null, audio_url: audioUrl, audio_type: null,
+            language: lang, transcript_rev: null, model: null, transcribe_requested_at: null, remote_audio: 0, deleted: 0,
+            created_at: t, updated_at: t };
+      lib.episodes.push(e);
+    } else if (e.deleted) {
+      Object.assign(e, { deleted: 0, transcript_rev: null, updated_at: t });
+    }
+    const words = unpackTranscript({ segments: Array.isArray(body.segments) ? body.segments : [] });
+    const segments = words && words.segments ? words.segments.map((s) => ({
+      start: s.start, end: s.end, text: s.text, words: s.words.map(([start, end, text]) => ({ start, end, text })) })) : [];
+    let transcribed = false;
+    const keptOwn = !!(segments.length && e.transcript_rev);
+    if (segments.length && !keptOwn) {
+      cloud.cancel(e.uid); // queued here meanwhile: the friend's words make that unnecessary
+      await cloud.storeTranscript(e.uid, segments, String(body.model || "shared").slice(0, 80), { language: lang || episodeLang(e) });
+      transcribed = true;
+    }
+    changed();
+    return { episode: episodeOut(episodeOf(e.uid) || e), transcribed, kept_own: keptOwn, added_feed: added };
+  }],
+  // Ready-made transcripts for a podcast: the DLI students' podcasts (web/js/dlicontent.js), the twin of
+  // app/api/premade.py. The podcast is followed the ordinary way (addFeed) when asked and not followed
+  // yet; each episode is found by its guid, else its audio address, and its transcript (the sync's own
+  // format, as a t_<episode>.json.gz file brings it) stored as the sync stores a downloaded one. An
+  // episode with a transcript keeps it. Items without a transcript only ask which would take one
+  // (`need`). What is stored goes to Drive with the next sync, like a transcript made here.
+  ["POST", /^\/premade$/, async (m, q, body) => {
+    const raw = String(body.feed_url || "").trim();
+    if (!/^https?:\/\//i.test(raw)) throw new ApiError("This doesn't say which podcast it is.");
+    const lang = isLanguage(body.language) ? body.language : null;
+    let feed = feedOf(await feedUid(normalizeUrl(raw)));
+    let added = false;
+    if ((!feed || feed.deleted || builtIn(feed)) && body.follow) {
+      feed = feedOf((await addFeed({ url: raw, title: body.title }, lang || studyLanguage())).id);
+      added = true;
+    }
+    const out = { feed_id: null, added_feed: added, need: [], stored: 0, kept: 0, missing: 0 };
+    if (!feed || feed.deleted || builtIn(feed)) return out;
+    out.feed_id = feed.uid;
+    const items = Array.isArray(body.items) ? body.items.slice(0, 5000) : [];
+    const pending = new Set((await kv.get("pending_transcripts")) || []);
+    for (const [i, item] of items.entries()) {
+      const guid = String((item && item.guid) || "").replace(/\s+/g, " ").trim().slice(0, 500);
+      const audioUrl = /^https?:\/\//i.test(String((item && item.audio_url) || "").trim()) ? String(item.audio_url).trim().slice(0, 1000) : "";
+      if (!guid && !audioUrl) { out.missing++; continue; }
+      const uid = await episodeUid(feed.uid, guid || audioUrl);
+      const e = liveEpisodes().find((x) => x.feed_uid === feed.uid && (x.uid === uid || (guid && x.guid === guid)))
+        || (audioUrl ? liveEpisodes().find((x) => x.feed_uid === feed.uid && x.audio_url === audioUrl) : null);
+      if (!e) { out.missing++; continue; }
+      const job = cloud.jobOf(e.uid);
+      if (e.transcript_rev || (job && (job.status === "downloading" || job.status === "transcribing"))) { out.kept++; continue; }
+      if (!item.payload) { out.need.push(i); continue; }
+      const payload = checkPayload(item.payload);
+      if (!payload) throw new ApiError("That transcript isn't in the form the app keeps transcripts in.");
+      cloud.cancel(e.uid); // queued here meanwhile: the ready-made one makes that unnecessary
+      await transcripts.put(e.uid, payload);
+      Object.assign(e, { transcript_rev: payload.rev, model: payload.model, transcribe_requested_at: null, updated_at: now() });
+      pending.add(e.uid);
+      out.stored++;
+    }
+    if (out.stored) await kv.set("pending_transcripts", [...pending]);
+    if (added || out.stored) changed();
+    return out;
+  }],
+  ["GET", /^\/youtube\/([\w-]{11})$/, async (m) => { // a video already here with its captions
+    const fuid = await feedUid(YOUTUBE_FEED_URL);
+    const e = liveEpisodes().find((x) => x.feed_uid === fuid && x.guid === m[1] && x.transcript_rev);
+    if (!e) throw new ApiError("That video isn't in the library yet.");
+    return episodeOut(e);
+  }],
+  ["DELETE", /^\/episodes\/([\w]+)$/, async (m) => {
+    if (await removeEpisode(m[1])) changed();
+    return { ok: true };
+  }],
+  // The Library's "Delete selected": podcast episodes too.
+  ["POST", /^\/episodes\/delete$/, async (m, q, body) => {
+    let n = 0;
+    for (const id of body.ids || []) if (await removeEpisode(id)) n++;
+    if (n) changed();
+    return { deleted: n };
+  }],
+  ["GET", /^\/episodes\/([\w]+)$/, (m) => {
+    const e = episodeOf(m[1]);
+    if (!e) throw new ApiError("Episode not found.");
+    return episodeOut(e);
+  }],
+  // What has been listened to, watched and read, and how far (listening.js), as the page sends it and takes it in
+  // (listensync.js): kept by episode uid, which is the episode's id here (the computer's twin is app/api/listening.py).
+  ["GET", /^\/listening$/, () => ({ items: listItems(lib.listening, new Set(liveEpisodes().map((e) => e.uid))) })],
+  ["POST", /^\/listening$/, (m, q, body) => {
+    const items = body && body.items;
+    if (!Array.isArray(items) || items.length > 2000) throw new ApiError("A list of at most 2000 records was expected.");
+    const { state, saved } = takeItems(lib.listening, items, new Set(lib.episodes.map((e) => e.uid)));
+    if (saved) {
+      lib.listening = state;
+      saveLibrary();
+      requestSync(60000); // the user's other devices learn what was heard here (not at every second of it)
+    }
+    return { saved };
+  }],
+  // An episode by the id it has on every device (here that is its id already; the computer's twin looks it up).
+  ["GET", /^\/episodes\/uid\/([\w-]+)$/, (m) => {
+    const e = episodeOf(m[1]);
+    if (!e || e.deleted) throw new ApiError("Not found.");
+    return episodeOut(e);
+  }],
+  // The whole transcript put right by hand (components/transcripteditor.js) or a lesson track's transcript as its
+  // teacher corrected it (lessonstore.js): stored as a transcript made here is, and sent to Drive (app/api/episodes.py).
+  ["PUT", /^\/episodes\/([\w]+)\/transcript$/, async (m, q, body) => {
+    const e = episodeOf(m[1]);
+    if (!e) throw new ApiError("Episode not found.");
+    if (e.audio_type === "text/book" || e.audio_type === "text/html") throw new ApiError("This has no recording: change its text instead.");
+    const packed = unpackTranscript({ segments: Array.isArray(body.segments) ? body.segments : [] });
+    const segments = packed && packed.segments ? packed.segments.map((s) => ({
+      start: s.start, end: s.end, text: s.text, words: s.words.map(([start, end, text]) => ({ start, end, text })) })) : [];
+    if (!segments.length) throw new ApiError("Nothing to save.");
+    cloud.cancel(e.uid); // (a transcription still waiting would write over the corrected one)
+    const model = String(body.model || "edited").replace(/\s+/g, " ").trim().slice(0, 80) || "edited";
+    const words = await cloud.storeTranscript(e.uid, segments, model, { language: episodeLang(e) });
+    changed();
+    return { episode: episodeOut(episodeOf(e.uid) || e), words };
+  }],
+
+  // ----- search (transcripts stored on this phone) -----
+  ["GET", /^\/search$/, async (m, q) => {
+    const query = q.get("q") || "";
+    const norm = normalize(query);
+    const results = [];
+    if (!norm) return { query, results, total: 0 };
+    for (const e of liveEpisodes()) {
+      if (!e.transcript_rev || !studying(episodeLang(e))) continue;  // only the language being learned
+      const t = await transcripts.get(e.uid);
+      if (!t) continue;
+      const f = feedOf(e.feed_uid) || {};
+      t.segments.forEach(([start, end, text], idx) => {
+        if (normalize(text).includes(norm)) {
+          results.push({ episode_id: e.uid, idx, start, end, text, episode_title: e.title, published: e.published,
+                         feed_title: f.title || "", spans: findSpans(text, query) });
+        }
+      });
+    }
+    results.sort((a, b) => (b.published || 0) - (a.published || 0) || a.idx - b.idx);
+    return { query, results: results.slice(0, 200), total: results.length };
+  }],
+
+  // ----- vocab -----
+  ["GET", /^\/vocab$/, (m, q) => {
+    let items = lib.vocab.filter((v) => !v.deleted && studying(wordLang(v))).sort((a, b) => b.created_at - a.created_at);
+    // one folder, "none" (in no folder) or several: "a,b" or the value repeated (folderpicks.js, as on the computer)
+    const picks = pickList(q.getAll("folder").join(","));
+    if (picks.length) items = items.filter((v) => inPicks(v, picks));
+    const query = q.get("q");
+    if (query) {
+      const nq = normalize(query);
+      const lq = query.toLowerCase();
+      items = items.filter((v) => normalize(v.text).includes(nq) || normalize(String(v.sentence || "").replace(/[⟦⟧]/g, "")).includes(nq)
+        || (v.meaning || "").toLowerCase().includes(lq) || (v.notes || "").toLowerCase().includes(lq)
+        || (v.memo || "").toLowerCase().includes(lq));
+    }
+    return items.map(vocabOut);
+  }],
+  ["POST", /^\/vocab$/, (m, q, body) => {
+    const text = (body.text || "").trim();
+    if (!text) throw new ApiError("Nothing to save.");
+    const e = body.episode_id ? episodeOf(body.episode_id) : null;
+    const t = now();
+    const v = { uid: newUid(), episode_uid: e ? e.uid : null, text, sentence: (body.sentence || "").trim(),
+                start: body.start ?? null, end: body.end ?? null, sent_start: body.sent_start ?? null,
+                sent_end: body.sent_end ?? null, meaning: body.meaning || "", notes: body.notes || "",
+                translation: (body.translation || "").trim(),
+                // A word typed in, or from an unknown source, is in the language its letters say, unless
+                // the language it was looked up in is given.
+                language: e ? episodeLang(e) : isLanguage(body.language) ? body.language
+                  : (isLanguage(detectLanguage(text, studyLanguage())) ? detectLanguage(text, studyLanguage()) : studyLanguage()),
+                // Where a word without an episode came from, as given (shown on the Vocab page).
+                episode_title: e ? e.title : String(body.source || "").replace(/\s+/g, " ").trim().slice(0, 300),
+                // The folders it goes in (the word popup's Save asks which: web/js/components/savefolder.js).
+                folders: savedFolders(body.folders), ...(body.important ? { important: 1 } : {}),  // (the word popup's !)
+                deleted: 0, created_at: t, updated_at: t };
+    lib.vocab.push(v);
+    changed();
+    return vocabOut(v);
+  }],
+  // Several cards typed in at once (the Vocab page's "Add words"; the computer's twin is app/api/vocab.py
+  // add_batch): in the order given, the first the newest, each in the language it names (a DLI deck's) or its letters say.
+  ["POST", /^\/vocab\/batch$/, (m, q, body) => {
+    const cards = (Array.isArray(body.cards) ? body.cards : []).filter((c) => c && String(c.text || "").trim());
+    if (!cards.length) throw new ApiError("Nothing to save.");
+    if (cards.length > 100) throw new ApiError("At most 100 cards can be added at a time.");
+    const study = studyLanguage(), t = now();
+    const known = new Set(liveFolders().map((f) => f.uid));
+    const s = (x, n) => String(x || "").trim().slice(0, n);
+    const made = cards.map((c, n) => {
+      const text = s(c.text, 200), found = isLanguage(c.language) ? c.language : detectLanguage(text, study);  // (a DLI deck says its own)
+      const v = { uid: newUid(), episode_uid: null, text, sentence: s(c.sentence, 1000), start: null, end: null, sent_start: null,
+                  sent_end: null, meaning: s(c.meaning, 500), notes: s(c.notes, 2000), translation: s(c.translation, 1000),
+                  ...(s(c.memo, 2000) ? { memo: s(c.memo, 2000) } : {}),  // (Memorization notes the learner typed in "Add words")
+                  language: isLanguage(found) ? found : study, episode_title: s(c.source, 200),  // (the basics course names itself)
+                  folders: [...new Set((Array.isArray(c.folders) ? c.folders : []).filter((f) => known.has(f)))].sort(),
+                  deleted: 0, created_at: t - n * 0.001, updated_at: t };
+      lib.vocab.push(v);
+      return v;
+    });
+    changed();
+    return { cards: made.map(vocabOut) };
+  }],
+  // ----- vocab folders (a word can be in several) -----
+  ["GET", /^\/vocab\/folders$/, (m, q) => folderList(q.get("language")).map(folderOut)],
+  ["POST", /^\/vocab\/folders$/, (m, q, body) => {
+    const name = (body.name || "").trim().slice(0, 80);
+    if (!name) throw new ApiError("Give the folder a name.");
+    const t = now();
+    const language = isLanguage(body.language) ? body.language : studyLanguage();
+    const f = { uid: `d${newUid().slice(1)}`, name, language, deleted: 0, created_at: t, updated_at: t };
+    (lib.folders = lib.folders || []).push(f);
+    changed();
+    return folderOut(f);
+  }],
+  ["PATCH", /^\/vocab\/folders\/([\w]+)$/, (m, q, body) => {
+    const f = (lib.folders || []).find((x) => x.uid === m[1]);
+    const name = (body.name || "").trim().slice(0, 80);
+    if (!f) throw new ApiError("Folder not found.");
+    if (!name) throw new ApiError("Give the folder a name.");
+    Object.assign(f, { name, updated_at: now() });
+    changed();
+    return folderOut(f);
+  }],
+  ["DELETE", /^\/vocab\/folders\/([\w]+)$/, (m) => {
+    const f = (lib.folders || []).find((x) => x.uid === m[1]);
+    if (f) {
+      Object.assign(f, { deleted: 1, updated_at: now() });
+      for (const v of lib.vocab) {
+        if ((v.folders || []).includes(f.uid)) { v.folders = v.folders.filter((x) => x !== f.uid); v.updated_at = now(); }
+      }
+      changed();
+    }
+    return { ok: true };
+  }],
+  ["POST", /^\/vocab\/bulk-folders$/, (m, q, body) => {
+    let n = 0;
+    for (const id of body.ids || []) {
+      const v = lib.vocab.find((x) => x.uid === id);
+      if (!v) continue;
+      const before = v.folders || [];
+      const after = [...new Set([...before, ...(body.add || [])])].filter((x) => !(body.remove || []).includes(x)).sort();
+      if (after.join() !== [...before].sort().join()) { v.folders = after; v.updated_at = now(); n++; }
+    }
+    if (n) changed();
+    return { changed: n };
+  }],
+  ["PATCH", /^\/vocab\/([\w]+)$/, (m, q, body) => {
+    const v = lib.vocab.find((x) => x.uid === m[1]);
+    if (!v) throw new ApiError("Not found.");
+    if (Array.isArray(body.folders)) v.folders = [...new Set(body.folders)].sort();
+    for (const k of ["meaning", "notes", "memo"]) if (body[k] !== undefined && body[k] !== null) v[k] = body[k];
+    if (typeof body.important === "boolean") v.important = body.important ? 1 : 0;  // (as on the computer)
+    // The word itself only when something is left of it (as on the computer, app/api/vocab.py).
+    if (typeof body.text === "string" && body.text.trim()) v.text = body.text.trim();
+    // The sentence; with sentence_if, only while it is still exactly that (as on the computer).
+    if (typeof body.sentence === "string" && (typeof body.sentence_if !== "string" || (v.sentence || "") === body.sentence_if)) {
+      v.sentence = body.sentence.slice(0, 2000);
+    }
+    // The sentence's translation, put right on the review card (web/js/review/cardedit.js).
+    if (typeof body.translation === "string") v.translation = body.translation.trim().slice(0, 2000);
+    v.updated_at = now();
+    changed();
+    return vocabOut(v);
+  }],
+  ["DELETE", /^\/vocab\/([\w]+)$/, (m) => {
+    const v = lib.vocab.find((x) => x.uid === m[1]);
+    if (v) { v.deleted = 1; v.updated_at = now(); changed(); }
+    return { ok: true };
+  }],
+
+  // ----- the vocab reviewer's answers (synced; the desktop's are in app/api/reviews.py) -----
+  ["GET", /^\/reviews$/, () => ({ reviews: lib.reviews || {} })],
+  ["POST", /^\/reviews$/, (m, q, body) => {
+    const uid = String(body.uid || "").trim(), t = Math.floor(Number(body.t)), rating = Number(body.rating);
+    if (!uid || !(t > 0) || ![0, 1, 3].includes(rating)) throw new ApiError("That isn't an answer.");
+    const list = ((lib.reviews = lib.reviews || {})[uid] = lib.reviews[uid] || []);
+    const have = list.find((e) => e[0] === t);
+    if (have) have[1] = rating;  // the same answer again with rating 0 takes it back (Undo)
+    else {
+      list.push([t, rating, Math.floor(Number(body.day)) || 0, Math.max(0, Math.floor(Number(body.ms)) || 0)]);
+      list.sort((a, b) => a[0] - b[0]);
+    }
+    saveLibrary();
+    requestSync(20000);  // a review session is many answers in a row: wait for a pause
+    return { ok: true };
+  }],
+
+  // ----- seen words, by dictionary form (synced; the desktop's are in app/api/lexicon.py) -----
+  ["GET", /^\/lexemes$/, () => {
+    const list = lib.lexemes || [];
+    // (as app/api/lexicon.py: a course word's Known mark taken off, so redoing the Known conversion never ticks it again;
+    // and words first seen after the first conversion, which are never old ticks: courseknown.js)
+    const cuts = list.filter((x) => /^course\|.*\|known-v2$/.test(x.key)).map((x) => Number(x.created_at) || 0);
+    const cut = cuts.length ? Math.min(...cuts) : null;
+    return {
+      keys: list.filter((x) => !x.deleted).map((x) => x.key),
+      gone: list.filter((x) => x.deleted && String(x.key).startsWith("course|")).map((x) => x.key),
+      after: cut === null ? [] : list.filter((x) => !x.deleted && (Number(x.created_at) || 0) >= cut && !String(x.key).startsWith("course|")).map((x) => x.key),
+    };
+  }],
+  ["POST", /^\/lexemes$/, (m, q, body) => {
+    const list = (lib.lexemes = lib.lexemes || []);
+    const byKey = new Map(list.map((x) => [x.key, x]));
+    let added = 0;
+    for (const item of (body.items || []).slice(0, 5000)) {
+      const key = String(item.key || "").trim();
+      if (key.split("|").length < 3 || key.length > 200) continue;
+      const have = byKey.get(key);
+      const t = now();
+      if (!have) {
+        const row = { key, lang: key.split("|")[0].slice(0, 8), lemma: String(item.lemma || "").slice(0, 120),
+                      pos: String(item.pos || "").slice(0, 40), root: String(item.root || "").slice(0, 40),
+                      deleted: 0, created_at: t, updated_at: t };
+        list.push(row);
+        byKey.set(key, row);
+        added++;
+      } else if (have.deleted) {
+        Object.assign(have, { deleted: 0, updated_at: t });
+        added++;
+      }
+    }
+    if (added) changed();
+    return { added };
+  }],
+  ["POST", /^\/lexemes\/forget$/, (m, q, body) => {
+    const keys = new Set(body.keys || []);
+    let forgotten = 0;
+    for (const x of lib.lexemes || []) {
+      if (keys.has(x.key) && !x.deleted) { Object.assign(x, { deleted: 1, updated_at: now() }); forgotten++; }
+    }
+    if (forgotten) changed();
+    return { forgotten };
+  }],
+  ["GET", /^\/lexemes\/lookups$/, () => [...lib.definitions].sort((a, b) => (a.created_at || 0) - (b.created_at || 0))
+    .map((d) => ({ word: d.word, sentence: d.sentence }))],
+  // ----- the dictionaries that find a word's dictionary form -----
+  ["GET", /^\/lexicon\/status$/, (m, q) => lexiconStatus(q.get("lang") || "ar", q.get("kind") || "words")],
+  ["POST", /^\/lexicon\/download$/, async (m, q, body) => {
+    try { return await lexiconDownload(body.lang || "ar", body.kind || "words"); } catch (e) { throw new ApiError(e.message); }
+  }],
+  ["POST", /^\/lexicon\/remove$/, (m, q, body) => lexiconRemove(body.lang || "ar", body.kind || "words")],
+  ["GET", /^\/lexicon\/data\/([\w-]+)$/, async (m) => {
+    const data = await lexiconData(m[1]);
+    if (!data) throw new ApiError("That dictionary hasn't been downloaded.");
+    return data;
+  }],
+
+  // ----- definitions cache (synced) -----
+  ["GET", /^\/definitions\/([\w]+)$/, (m) => {
+    const d = lib.definitions.find((x) => x.key === m[1]);
+    return d ? d.data : null;
+  }],
+  ["PUT", /^\/definitions\/([\w]+)$/, (m, q, body) => {
+    if (!lib.definitions.find((x) => x.key === m[1])) {
+      lib.definitions.push({ key: m[1], word: body.word, sentence: body.sentence, data: body.data,
+                             provider: body.provider || "", model: body.model || "", created_at: now() });
+      saveLibrary();
+      requestSync(30000);
+    }
+    return { ok: true };
+  }],
+
+  // ----- the two-way sync with one AnkiDroid deck (anki-droid.js; the computer's are in app/api/anki.py) -----
+  ["GET", /^\/anki\/sync\/status$/, () => anki.status()],
+  ["POST", /^\/anki\/sync\/options$/, (m, q, body) => anki.options(body)],
+  ["POST", /^\/anki\/sync\/resolve$/, (m, q, body) => anki.resolve(body.what, body.choice)],
+  ["POST", /^\/anki\/sync\/run$/, (m, q, body) => anki.run({ ask: body.ask === true })],
+  ["GET", /^\/anki\/progress$/, () => anki.progress()],
+  ["GET", /^\/anki\/move$/, () => anki.moveInfo()],
+  ["POST", /^\/anki\/move$/, () => anki.moveCards()],
+  ["GET", /^\/anki\/linked\/([\w]+)$/, async (m) => ({ linked: await anki.linked(m[1]) })],
+];
+
+export async function handle(path, method, body) {
+  const [p, qs] = path.split("?");
+  const q = new URLSearchParams(qs || "");
+  for (const [m, re, fn] of routes) {
+    if (m !== method) continue;
+    const match = p.match(re);
+    if (match) return fn(match, q, body || {});
+  }
+  throw new ApiError(`Not available on the phone: ${method} ${p}`);
+}

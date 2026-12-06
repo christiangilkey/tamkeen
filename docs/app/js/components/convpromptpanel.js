@@ -1,15 +1,60 @@
-import{api as q,buzz as rt,h as f,readClipboard as lt,toast as L}from"../app.js";import{icon as b}from"../icons.js";import{UI_LANGUAGES as U,t as c,uiLanguage as pt}from"../i18n.js";import{langInfo as dt}from"../languages.js";import{copyText as ut}from"../review/cardtools.js";import{sortFolders as M}from"../review/vocabedit.js";import{openModal as B}from"./modal.js";import{openWordBuilder as ht}from"./wordbuilder.js";import{chatClipboard as ft}from"../chatwords.js";import{LEVELS as mt,TASKS as z,levelInfo as yt,scenario as bt}from"../conversedata.js";import{VARIETY_KEY as vt}from"../coursedata.js";import{AI_SITES as wt,ARABIC_VARIETIES as kt,INTERVIEW as St,MAX_WORDS as G,OPINIONS as N,SPANISH_VARIETIES as gt,TOPICS as $,buildPrompt as At,opiForm as It,opiItems as Ct,settle as k,summaryOf as xt}from"../convprompt.js";const j="convPrompt",X=60,Tt=()=>{try{return JSON.parse(localStorage.getItem(j)||"{}")||{}}catch{return{}}},qt=S=>{try{localStorage.setItem(j,JSON.stringify(S))}catch{}},Lt=()=>{try{return localStorage.getItem(vt)||""}catch{return""}};export function convPromptPanel(S,r){const I=Tt();let n=k({variety:r==="ar"?Lt():"",...I},r),p=typeof I.folder=="string"?I.folder:"",u=Array.isArray(I.picked)?I.picked.filter(t=>typeof t=="string"):null,x=!1,d=null,v=[],T="",C=!1,P=0;const Q=()=>(U[pt()]||U.en).name,Z=()=>qt({...n,folder:p,picked:u});S.classList.add("cv","cp"),S.innerHTML="";const m=f(`<div class="cp-page">
+// Content → Conversation as a prompt builder (prototype "converse_prompts"): one page, the live prompt at the top with
+// Copy prompt and "Open in" ChatGPT, Claude or Gemini, and below it the few choices that rewrite it. The owner,
+// 2026-12-01: "each decision the student makes changes a prompt, which the student can then copy from the top and then
+// paste into their AI of choice ... a one-click button, which will open up their AI provider ... explain it in a very
+// brief, unobtrusive, easy to understand, succinct kind of way ... the user should be able to see it and instantly know
+// what to do." What the prompts say is in convprompt.js (pure, tested). Shared by the desktop app, the phones and the
+// web app; "Open in" is an ordinary link to the provider's own chat page (a new tab, the system browser on the desktop
+// app, the browser or the provider's app on a phone), after the prompt is copied.
+
+import { api, buzz, h, readClipboard, toast } from "../app.js";
+import { icon } from "../icons.js";
+import { UI_LANGUAGES, t, uiLanguage } from "../i18n.js";
+import { langInfo } from "../languages.js";
+import { copyText } from "../review/cardtools.js";
+import { sortFolders } from "../review/vocabedit.js";
+import { openModal } from "./modal.js";
+import { openWordBuilder } from "./wordbuilder.js";
+import { chatClipboard } from "../chatwords.js";
+import { LEVELS, TASKS, levelInfo, scenario } from "../conversedata.js";
+import { VARIETY_KEY } from "../coursedata.js";
+import { AI_SITES, ARABIC_VARIETIES, INTERVIEW, MAX_WORDS, OPINIONS, SPANISH_VARIETIES, TOPICS, buildPrompt, opiForm, opiItems, settle, summaryOf } from "../convprompt.js";
+
+const KEY = "convPrompt"; // {mode, level, variety, topic, item, folder, picked}: the choices, kept on this device
+const SHOWN = 60;         // a folder's words shown as chips before "Show all"
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { return {}; } };
+const keep = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storage off */ } };
+const firstArabic = () => { try { return localStorage.getItem(VARIETY_KEY) || ""; } catch { return ""; } };
+
+/** Fill `box` with the prompt builder for the language being learned. Returns a function that tidies up. */
+export function convPromptPanel(box, lang) {
+  const saved = read();
+  let choice = settle({ variety: lang === "ar" ? firstArabic() : "", ...saved }, lang);
+  let folder = typeof saved.folder === "string" ? saved.folder : ""; // a Vocab folder's uid, "" = none
+  let picked = Array.isArray(saved.picked) ? saved.picked.filter((x) => typeof x === "string") : null; // ticked words' texts; null = all
+  let allShown = false;
+  let folders = null;  // [{uid, name}] once fetched
+  let words = [];      // the chosen folder's words
+  let text = "";       // the prompt for the choices now: exactly what is copied
+  let closed = false;
+  let timer = 0;
+  const explain = () => (UI_LANGUAGES[uiLanguage()] || UI_LANGUAGES.en).name;
+  const save = () => keep({ ...choice, folder, picked });
+
+  box.classList.add("cv", "cp");
+  box.innerHTML = "";
+  const page = h(`<div class="cp-page">
     <header class="cp-head">
       <h2 class="cp-title">Conversation</h2>
       <p class="cp-lead"><span>Copy this, paste it into your AI, then talk to it in voice mode.</span> <button type="button" class="linkish cp-how">How it works</button></p>
     </header>
     <section class="cp-prompt" aria-label="Your prompt">
       <p class="cp-kicker" aria-live="polite"></p>
-      <button type="button" class="primary cp-copy"><span class="cp-copy-ico" aria-hidden="true">${b("copy",20)}</span><span class="cp-copy-label">Copy prompt</span></button>
+      <button type="button" class="primary cp-copy"><span class="cp-copy-ico" aria-hidden="true">${icon("copy", 20)}</span><span class="cp-copy-label">Copy prompt</span></button>
       <div class="cp-open"><span class="cp-open-label">Copy and open</span><div class="cp-sites"></div></div>
     </section>
     <section class="cp-back" aria-label="Words from your chat">
-      <button type="button" class="cp-paste">${b("import",20)}<span>Paste words from your chat</span></button>
+      <button type="button" class="cp-paste">${icon("import", 20)}<span>Paste words from your chat</span></button>
       <p class="cp-note">Say “save” and a word to keep it, and “finish” when you're done. Then type “export” in the chat, copy the list, and tap here.</p>
     </section>
     <section class="cp-choices">
@@ -27,7 +72,7 @@ import{api as q,buzz as rt,h as f,readClipboard as lt,toast as L}from"../app.js"
       </div>
       <div class="cp-field cp-free">
         <h3>Words from</h3>
-        <button type="button" class="cp-row cp-folder">${b("folder",20)}<span class="cp-row-text"><span class="cp-folder-name"></span><small class="cp-folder-count"></small></span><span class="cp-change">Change</span></button>
+        <button type="button" class="cp-row cp-folder">${icon("folder", 20)}<span class="cp-row-text"><span class="cp-folder-name"></span><small class="cp-folder-count"></small></span><span class="cp-change">Change</span></button>
         <div class="cp-words" hidden>
           <div class="cp-wordbar"><p class="cp-note cp-words-note" aria-live="polite"></p><button type="button" class="linkish cp-all">Select all</button><button type="button" class="linkish cp-none">Clear</button></div>
           <div class="cp-chips cp-wordchips" role="group" aria-label="Words to use"></div>
@@ -51,11 +96,248 @@ import{api as q,buzz as rt,h as f,readClipboard as lt,toast as L}from"../app.js"
         <div class="cp-chips cp-varieties" role="radiogroup"></div>
       </div>
     </section>
-  </div>`),i=t=>m.querySelector(t);S.append(m);const R=i(".cp-copy"),V=i(".cp-copy-ico"),Y=i(".cp-copy-label");async function _({quiet:t=!1}={}){return T?await ut(T)?(rt("tick"),V.innerHTML=b("check",20),Y.textContent=c("Copied"),clearTimeout(P),P=setTimeout(()=>{V.innerHTML=b("copy",20),Y.textContent=c("Copy prompt")},2e3),t||L(c("Prompt copied. Paste it into any AI chat."),{timeout:2500}),!0):(L(c("That couldn't be copied here."),{error:!0}),!1):!1}R.onclick=()=>_();for(const t of wt){const e=f(`<a class="btn cp-site" target="_blank" rel="noopener noreferrer"><span></span>${b("link",16)}</a>`);e.href=t.url,e.querySelector("span").textContent=t.name,e.title=c("Copy the prompt and open {0}",t.name),e.onclick=()=>{_({quiet:!0}).then(s=>{s&&L(c("Prompt copied. Paste it into {0} and talk.",t.name),{timeout:4e3})})},i(".cp-sites").append(e)}i(".cp-how").onclick=it,i(".cp-paste").onclick=st;for(const t of m.querySelectorAll(".cp-mode"))t.onclick=()=>{n=k({...n,mode:t.dataset.mode},r),h()};for(const t of mt){const e=f('<button type="button" class="cp-chip" role="radio"></button>');e.dataset.level=t.id,e.textContent=c(t.name),e.onclick=()=>{n=k({...n,level:t.id},r),h()},i(".cp-levels").append(e)}const g=i(".cp-own");g.placeholder=c("A topic, or a question such as “Should…?”");for(const[t,e]of[[$,".cp-topics"],[N,".cp-opinions"]])for(const s of t){const o=f('<button type="button" class="cp-chip" role="radio"></button>');o.dataset.topic=s,o.textContent=c(s),o.onclick=()=>{g.value="",n=k({...n,topic:s==="Just chat"?"":s},r),h()},i(e).append(o)}n.topic&&!$.includes(n.topic)&&!N.includes(n.topic)&&(g.value=n.topic);let E=0;g.oninput=()=>{clearTimeout(E),E=setTimeout(()=>{n=k({...n,topic:g.value},r),h()},350)},i(".cp-folder").onclick=nt,i(".cp-all").onclick=()=>{u=null,h()},i(".cp-none").onclick=()=>{u=[],h()},i(".cp-morewords").onclick=()=>{x=!0,F()};const W=r==="ar"?kt:r==="es"?gt:[];if(W.length){const t=i(".cp-variety");t.hidden=!1,t.querySelector("h3").textContent=r==="ar"?c("Dialect"):c("Variety"),t.querySelector(".cp-varieties").setAttribute("aria-label",r==="ar"?c("Dialect"):c("Variety"));for(const e of W){const s=f('<button type="button" class="cp-chip" role="radio"></button>');s.dataset.variety=e.id,s.textContent=c(e.name),s.onclick=()=>{n=k({...n,variety:e.id},r),h()},t.querySelector(".cp-varieties").append(s)}}function tt(){const t=(o,a)=>{o.classList.toggle("on",a),o.setAttribute("aria-checked",String(a))};for(const o of m.querySelectorAll(".cp-mode"))t(o,o.dataset.mode===n.mode);for(const o of m.querySelectorAll(".cp-levels .cp-chip"))t(o,o.dataset.level===n.level);for(const o of m.querySelectorAll(".cp-topics .cp-chip, .cp-opinions .cp-chip"))t(o,!g.value.trim()&&o.dataset.topic===(n.topic||"Just chat"));for(const o of m.querySelectorAll(".cp-varieties .cp-chip"))t(o,o.dataset.variety===n.variety);const e=yt(n.level);i(".cp-level-about").textContent=`${e.scale}: ${c(e.about)}`;for(const o of m.querySelectorAll(".cp-free"))o.hidden=n.mode!=="free";for(const o of m.querySelectorAll(".cp-opi"))o.hidden=n.mode!=="opi";const s=d&&d.find(o=>o.uid===p);i(".cp-folder-name").textContent=s?s.name:c("No folder: everyday words"),i(".cp-folder-count").textContent=s?c("{0} words",v.length):"",F(),n.mode==="opi"&&et()}function F(){const t=i(".cp-words");if(t.hidden=!p||!v.length,t.hidden)return;const e=[...new Set(v.map(y=>y.text))],s=u===null,o=s?e.length:e.filter(y=>u.includes(y)).length,a=s?c("All {0} words.",e.length):c("{0} of {1} words chosen.",o,e.length);i(".cp-words-note").textContent=o>G?`${a} ${c("The AI uses {0} of them at random.",G)}`:a,i(".cp-all").hidden=s,i(".cp-none").hidden=o===0;const l=i(".cp-wordchips");l.innerHTML="";const w=x?e:e.slice(0,X);for(const y of w){const A=f('<button type="button" class="cp-chip cp-word" translate="no"></button>');A.textContent=y,A.lang=r;const K=s||u.includes(y);A.classList.toggle("on",K),A.setAttribute("aria-pressed",String(K)),A.onclick=()=>{const H=u===null?e.slice():u.slice();u=H.includes(y)?H.filter(at=>at!==y):[...H,y],u.length===e.length&&(u=null),h()},l.append(A)}const J=i(".cp-morewords");J.hidden=x||e.length<=X,J.textContent=c("Show all {0}",e.length)}function et(){const t=i(".cp-items");t.innerHTML="";for(const e of Ct(n.level)){const s=e===St,o=s?null:bt(e),a=f('<li><button type="button" class="cp-row cp-item" role="radio"><span class="cp-row-text"><span></span><small></small></span><span class="cp-tick" aria-hidden="true"></span></button></li>');a.querySelector(".cp-row-text span").textContent=s?c("The whole interview"):c(o.title),a.querySelector("small").textContent=s?c(It(n.level)==="2"?"Every part in order, up to Level 2, with an estimated level at the end":"Every part in order, up to Level 3, with an estimated level at the end"):o.title===z[o.task].name?"":c(z[o.task].name);const l=a.querySelector("button"),w=n.item===e;l.classList.toggle("on",w),l.setAttribute("aria-checked",String(w)),a.querySelector(".cp-tick").innerHTML=w?b("check",20):"",l.onclick=()=>{n=k({...n,item:e},r),h()},t.append(a)}}function ot(){T=At({...n,picked:u},{lang:r,explain:Q(),words:n.mode==="free"?v:[]});const[t,e,s]=xt(n,r),a=n.mode==="free"&&n.topic&&!$.includes(n.topic)&&!N.includes(n.topic)?n.topic:c(e),l=W.find(w=>w.id===n.variety);i(".cp-kicker").textContent=[c(t),a,c(s),l?c(l.name):c(dt(r).name)].join(" · "),R.disabled=!T}function h(){Z(),tt(),ot()}async function O(){if(d)return d;try{d=M(await q(`/vocab/folders?language=${encodeURIComponent(r)}`))||[]}catch{d=[]}return d}async function D(){if(!p){v=[];return}try{const t=await q(`/vocab?folder=${encodeURIComponent(p)}`);v=(Array.isArray(t)?t:[]).filter(e=>!e.language||e.language===r).map(e=>({text:e.text,meaning:e.meaning}))}catch{v=[]}}async function nt(){const t=await O();if(C)return;const e=B({title:c("Words from")}),s=f('<div class="cp-sheet"><p class="cp-note">Then pick the words to use, or keep them all: the AI works up to 20 of them into the conversation.</p><ul class="cp-items"></ul></div>'),o=[{uid:"",name:c("No folder: everyday words")},...t];for(const a of o){const l=f('<li><button type="button" class="cp-row cp-item"><span class="cp-row-text"><span></span></span><span class="cp-tick" aria-hidden="true"></span></button></li>');l.querySelector(".cp-row-text span").textContent=a.name,a.uid===p&&(l.querySelector("button").classList.add("on"),l.querySelector(".cp-tick").innerHTML=b("check",20)),l.querySelector("button").onclick=async()=>{e.close(),a.uid!==p&&(u=null,x=!1),p=a.uid,await D(),C||h()},s.querySelector("ul").append(l)}t.length||(s.querySelector(".cp-note").textContent=c("You have no folders yet. Make one on the Vocab page, or talk with everyday words.")),e.body.append(s)}async function ct(){const t=await O();if(n.mode==="free"&&p&&t.some(o=>o.uid===p))return p;const e=c("Conversation"),s=t.find(o=>o.name===e||o.name==="Conversation");if(s)return s.uid;try{const o=await q("/vocab/folders",{method:"POST",body:{name:e,language:r}});return d=M([...t,o]),o.uid}catch{return""}}async function st(){const t=i(".cp-paste");if(!t.disabled){t.disabled=!0;try{const[e,s,o]=await Promise.all([ft(lt),ct(),q("/vocab").catch(()=>[])]);if(C)return;ht({mode:"paste",paste:e,folder:s,folders:d||[],existing:()=>Array.isArray(o)?o:[],onFolder:a=>{d&&!d.some(l=>l.uid===a.uid)&&(d=M([...d,a]))}}),e||L(c("Paste the AI's list into the box: it starts with TAMKEEN WORDS."),{timeout:5e3})}finally{t.disabled=!1}}}function it(){const t=B({title:c("How it works")}),e=f(`<div class="cp-sheet"><ol class="cp-steps">
+  </div>`);
+  const $ = (s) => page.querySelector(s);
+  box.append(page);
+
+  // ----- the prompt: what it is for, Copy, Open in (no text shown: the owner's decision 3, C) -----
+  const copyBtn = $(".cp-copy"), copyIco = $(".cp-copy-ico"), copyLabel = $(".cp-copy-label");
+  async function copy({ quiet = false } = {}) {
+    if (!text) return false;
+    if (!(await copyText(text))) { toast(t("That couldn't be copied here."), { error: true }); return false; }
+    buzz("tick");
+    copyIco.innerHTML = icon("check", 20);
+    copyLabel.textContent = t("Copied");
+    clearTimeout(timer);
+    timer = setTimeout(() => { copyIco.innerHTML = icon("copy", 20); copyLabel.textContent = t("Copy prompt"); }, 2000);
+    if (!quiet) toast(t("Prompt copied. Paste it into any AI chat."), { timeout: 2500 });
+    return true;
+  }
+  copyBtn.onclick = () => copy();
+  for (const site of AI_SITES) {
+    const a = h(`<a class="btn cp-site" target="_blank" rel="noopener noreferrer"><span></span>${icon("link", 16)}</a>`);
+    a.href = site.url;
+    a.querySelector("span").textContent = site.name;
+    a.title = t("Copy the prompt and open {0}", site.name);
+    // (the link opens the provider's chat page as any link does; the prompt is copied on the same tap, to paste there)
+    a.onclick = () => { copy({ quiet: true }).then((ok) => { if (ok) toast(t("Prompt copied. Paste it into {0} and talk.", site.name), { timeout: 4000 }); }); };
+    $(".cp-sites").append(a);
+  }
+  $(".cp-how").onclick = howItWorks;
+  $(".cp-paste").onclick = pasteWords;
+
+  // ----- the choices -----
+  for (const b of page.querySelectorAll(".cp-mode")) b.onclick = () => { choice = settle({ ...choice, mode: b.dataset.mode }, lang); changed(); };
+  for (const l of LEVELS) {
+    const b = h(`<button type="button" class="cp-chip" role="radio"></button>`);
+    b.dataset.level = l.id;
+    b.textContent = t(l.name);
+    b.onclick = () => { choice = settle({ ...choice, level: l.id }, lang); changed(); };
+    $(".cp-levels").append(b);
+  }
+  const own = $(".cp-own");
+  own.placeholder = t("A topic, or a question such as “Should…?”");
+  for (const [names, where] of [[TOPICS, ".cp-topics"], [OPINIONS, ".cp-opinions"]]) {
+    for (const name of names) {
+      const b = h(`<button type="button" class="cp-chip" role="radio"></button>`);
+      b.dataset.topic = name;
+      b.textContent = t(name);
+      b.onclick = () => { own.value = ""; choice = settle({ ...choice, topic: name === "Just chat" ? "" : name }, lang); changed(); };
+      $(where).append(b);
+    }
+  }
+  if (choice.topic && !TOPICS.includes(choice.topic) && !OPINIONS.includes(choice.topic)) own.value = choice.topic;
+  let typing = 0;
+  own.oninput = () => {
+    clearTimeout(typing);
+    typing = setTimeout(() => { choice = settle({ ...choice, topic: own.value }, lang); changed(); }, 350);
+  };
+  $(".cp-folder").onclick = folderSheet;
+  $(".cp-all").onclick = () => { picked = null; changed(); };
+  $(".cp-none").onclick = () => { picked = []; changed(); };
+  $(".cp-morewords").onclick = () => { allShown = true; paintWords(); };
+  const varieties = lang === "ar" ? ARABIC_VARIETIES : lang === "es" ? SPANISH_VARIETIES : [];
+  if (varieties.length) {
+    const field = $(".cp-variety");
+    field.hidden = false;
+    field.querySelector("h3").textContent = lang === "ar" ? t("Dialect") : t("Variety");
+    field.querySelector(".cp-varieties").setAttribute("aria-label", lang === "ar" ? t("Dialect") : t("Variety"));
+    for (const v of varieties) {
+      const b = h(`<button type="button" class="cp-chip" role="radio"></button>`);
+      b.dataset.variety = v.id;
+      b.textContent = t(v.name);
+      b.onclick = () => { choice = settle({ ...choice, variety: v.id }, lang); changed(); };
+      field.querySelector(".cp-varieties").append(b);
+    }
+  }
+
+  /** Every choice shows what is picked; the prompt is written again. */
+  function paint() {
+    const on = (b, yes) => { b.classList.toggle("on", yes); b.setAttribute("aria-checked", String(yes)); };
+    for (const b of page.querySelectorAll(".cp-mode")) on(b, b.dataset.mode === choice.mode);
+    for (const b of page.querySelectorAll(".cp-levels .cp-chip")) on(b, b.dataset.level === choice.level);
+    for (const b of page.querySelectorAll(".cp-topics .cp-chip, .cp-opinions .cp-chip")) on(b, !own.value.trim() && (b.dataset.topic === (choice.topic || "Just chat")));
+    for (const b of page.querySelectorAll(".cp-varieties .cp-chip")) on(b, b.dataset.variety === choice.variety);
+    const info = levelInfo(choice.level);
+    $(".cp-level-about").textContent = `${info.scale}: ${t(info.about)}`;
+    for (const el of page.querySelectorAll(".cp-free")) el.hidden = choice.mode !== "free";
+    for (const el of page.querySelectorAll(".cp-opi")) el.hidden = choice.mode !== "opi";
+    const f = folders && folders.find((x) => x.uid === folder);
+    $(".cp-folder-name").textContent = f ? f.name : t("No folder: everyday words");
+    $(".cp-folder-count").textContent = f ? t("{0} words", words.length) : "";
+    paintWords();
+    if (choice.mode === "opi") paintItems();
+  }
+  /** The chosen folder's words as chips: all of them in use (the AI picks up to MAX_WORDS at random), or the ticked ones. */
+  function paintWords() {
+    const box = $(".cp-words");
+    box.hidden = !folder || !words.length;
+    if (box.hidden) return;
+    const texts = [...new Set(words.map((w) => w.text))];
+    const all = picked === null, count = all ? texts.length : texts.filter((x) => picked.includes(x)).length;
+    const note = all ? t("All {0} words.", texts.length) : t("{0} of {1} words chosen.", count, texts.length);
+    $(".cp-words-note").textContent = count > MAX_WORDS ? `${note} ${t("The AI uses {0} of them at random.", MAX_WORDS)}` : note;
+    $(".cp-all").hidden = all;
+    $(".cp-none").hidden = count === 0;
+    const chips = $(".cp-wordchips");
+    chips.innerHTML = "";
+    const shown = allShown ? texts : texts.slice(0, SHOWN);
+    for (const w of shown) {
+      const b = h(`<button type="button" class="cp-chip cp-word" translate="no"></button>`);
+      b.textContent = w;
+      b.lang = lang;
+      const yes = all || picked.includes(w);
+      b.classList.toggle("on", yes);
+      b.setAttribute("aria-pressed", String(yes));
+      b.onclick = () => {
+        const now = picked === null ? texts.slice() : picked.slice();
+        picked = now.includes(w) ? now.filter((x) => x !== w) : [...now, w];
+        if (picked.length === texts.length) picked = null; // (every one ticked: the whole folder again)
+        changed();
+      };
+      chips.append(b);
+    }
+    const more = $(".cp-morewords");
+    more.hidden = allShown || texts.length <= SHOWN;
+    more.textContent = t("Show all {0}", texts.length);
+  }
+  function paintItems() {
+    const list = $(".cp-items");
+    list.innerHTML = "";
+    for (const id of opiItems(choice.level)) {
+      const whole = id === INTERVIEW;
+      const s = whole ? null : scenario(id);
+      const li = h(`<li><button type="button" class="cp-row cp-item" role="radio"><span class="cp-row-text"><span></span><small></small></span><span class="cp-tick" aria-hidden="true"></span></button></li>`);
+      li.querySelector(".cp-row-text span").textContent = whole ? t("The whole interview") : t(s.title);
+      li.querySelector("small").textContent = whole
+        ? t(opiForm(choice.level) === "2" ? "Every part in order, up to Level 2, with an estimated level at the end" : "Every part in order, up to Level 3, with an estimated level at the end")
+        : s.title === TASKS[s.task].name ? "" : t(TASKS[s.task].name); // (no "An idea" under "An idea")
+      const btn = li.querySelector("button"), yes = choice.item === id;
+      btn.classList.toggle("on", yes);
+      btn.setAttribute("aria-checked", String(yes));
+      li.querySelector(".cp-tick").innerHTML = yes ? icon("check", 20) : "";
+      btn.onclick = () => { choice = settle({ ...choice, item: id }, lang); changed(); };
+      list.append(li);
+    }
+  }
+  /** The prompt for the choices now, on screen; Copy copies exactly this. */
+  function write() {
+    text = buildPrompt({ ...choice, picked }, { lang, explain: explain(), words: choice.mode === "free" ? words : [] });
+    const [mode, what, level] = summaryOf(choice, lang);
+    const typed = choice.mode === "free" && choice.topic && !TOPICS.includes(choice.topic) && !OPINIONS.includes(choice.topic);
+    const topicShown = typed ? choice.topic : t(what);
+    // (the language, or which kind of it where there is a choice: "Levantine", "Spain")
+    const kind = varieties.find((v) => v.id === choice.variety);
+    $(".cp-kicker").textContent = [t(mode), topicShown, t(level), kind ? t(kind.name) : t(langInfo(lang).name)].join(" · ");
+    copyBtn.disabled = !text;
+  }
+  function changed() { save(); paint(); write(); }
+
+  // ----- the folder -----
+  async function loadFolders() {
+    if (folders) return folders;
+    try { folders = sortFolders(await api(`/vocab/folders?language=${encodeURIComponent(lang)}`)) || []; } catch { folders = []; }
+    return folders;
+  }
+  async function loadWords() {
+    if (!folder) { words = []; return; }
+    try {
+      const list = await api(`/vocab?folder=${encodeURIComponent(folder)}`);
+      words = (Array.isArray(list) ? list : []).filter((v) => !v.language || v.language === lang).map((v) => ({ text: v.text, meaning: v.meaning }));
+    } catch { words = []; }
+  }
+  async function folderSheet() {
+    const list = await loadFolders();
+    if (closed) return;
+    const m = openModal({ title: t("Words from") });
+    const body = h(`<div class="cp-sheet"><p class="cp-note">Then pick the words to use, or keep them all: the AI works up to 20 of them into the conversation.</p><ul class="cp-items"></ul></div>`);
+    const rows = [{ uid: "", name: t("No folder: everyday words") }, ...list];
+    for (const f of rows) {
+      const li = h(`<li><button type="button" class="cp-row cp-item"><span class="cp-row-text"><span></span></span><span class="cp-tick" aria-hidden="true"></span></button></li>`);
+      li.querySelector(".cp-row-text span").textContent = f.name;
+      if (f.uid === folder) { li.querySelector("button").classList.add("on"); li.querySelector(".cp-tick").innerHTML = icon("check", 20); }
+      li.querySelector("button").onclick = async () => {
+        m.close();
+        if (f.uid !== folder) { picked = null; allShown = false; }
+        folder = f.uid;
+        await loadWords();
+        if (!closed) changed();
+      };
+      body.querySelector("ul").append(li);
+    }
+    if (!list.length) body.querySelector(".cp-note").textContent = t("You have no folders yet. Make one on the Vocab page, or talk with everyday words.");
+    m.body.append(body);
+  }
+
+  // ----- the words saved in the chat, back into Tamkeen: Add words' "Paste a list", looked over there -----
+  /** The folder they go in: the one chosen for Free conversation, else "Conversation" (made the first time). */
+  async function wordsFolder() {
+    const list = await loadFolders();
+    if (choice.mode === "free" && folder && list.some((f) => f.uid === folder)) return folder;
+    const name = t("Conversation");
+    const had = list.find((f) => f.name === name || f.name === "Conversation");
+    if (had) return had.uid;
+    try {
+      const made = await api("/vocab/folders", { method: "POST", body: { name, language: lang } });
+      folders = sortFolders([...list, made]);
+      return made.uid;
+    } catch { return ""; }
+  }
+  async function pasteWords() {
+    const btn = $(".cp-paste");
+    if (btn.disabled) return;
+    btn.disabled = true;
+    try {
+      const [paste, where, saved] = await Promise.all([chatClipboard(readClipboard), wordsFolder(), api("/vocab").catch(() => [])]);
+      if (closed) return;
+      openWordBuilder({
+        mode: "paste", paste, folder: where, folders: folders || [],
+        existing: () => (Array.isArray(saved) ? saved : []),
+        onFolder: (f) => { if (folders && !folders.some((x) => x.uid === f.uid)) folders = sortFolders([...folders, f]); },
+      });
+      if (!paste) toast(t("Paste the AI's list into the box: it starts with TAMKEEN WORDS."), { timeout: 5000 });
+    } finally { btn.disabled = false; }
+  }
+
+  function howItWorks() {
+    const m = openModal({ title: t("How it works") });
+    const body = h(`<div class="cp-sheet"><ol class="cp-steps">
       <li>Choose what to practise. The prompt changes with every choice.</li>
       <li>Tap Copy prompt, or open your AI straight away: the prompt is copied on the same tap.</li>
       <li>Paste it into a new chat and send it. Then switch on the AI's voice mode and talk.</li>
       <li>Say “help” when you're stuck, and “save” and a word to keep it.</li>
       <li>Say “finish” for a short spoken summary. Then type “export” in the chat, copy the word list, and tap Paste words from your chat.</li>
-    </ol><p class="cp-note">Your words go only to the AI you choose, under its own terms. Tamkeen sends nothing.</p></div>`);t.body.append(e)}return h(),(async()=>(await O(),p&&!d.some(t=>t.uid===p)&&(p=""),await D(),C||h()))(),()=>{C=!0,clearTimeout(P),clearTimeout(E),S.classList.remove("cv","cp")}}
-//# sourceMappingURL=convpromptpanel.js.map
+    </ol><p class="cp-note">Your words go only to the AI you choose, under its own terms. Tamkeen sends nothing.</p></div>`);
+    m.body.append(body);
+  }
+
+  changed();
+  (async () => {
+    await loadFolders();
+    if (folder && !folders.some((f) => f.uid === folder)) folder = "";
+    await loadWords();
+    if (!closed) changed();
+  })();
+  return () => { closed = true; clearTimeout(timer); clearTimeout(typing); box.classList.remove("cv", "cp"); };
+}
+

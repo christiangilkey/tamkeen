@@ -1,2 +1,109 @@
-const p=e=>String(e||"").normalize("NFKC").replace(/[ً-ٰٟـ]/g,"").replace(/^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu,"").toLowerCase();export function linesOf(e){const t=e&&e.segments||[],r=e&&e.words||{start:[],end:[],text:[],seg:[]},i=t.map(s=>({start:Number(s.start)||0,end:Number(s.end)||0,text:String(s.text||""),words:[]})),c=new Map(t.map((s,o)=>[s.idx??o,o]));for(let s=0;s<(r.text||[]).length;s++){const o=c.get(r.seg[s]);o!==void 0&&i[o].words.push([Number(r.start[s])||0,Number(r.end[s])||0,String(r.text[s])])}return i}export function lineUp(e,t){const r=e.map(n=>p(n[2])),i=t.map(p),c=r.length,s=i.length,o=Array.from({length:c+1},()=>new Uint16Array(s+1));for(let n=c-1;n>=0;n--)for(let l=s-1;l>=0;l--)o[n][l]=r[n]&&r[n]===i[l]?o[n+1][l+1]+1:Math.max(o[n+1][l],o[n][l+1]);const m=new Array(s).fill(-1);let a=0,h=0;for(;a<c&&h<s;)r[a]&&r[a]===i[h]?(m[h]=a,a++,h++):o[a+1][h]>=o[a][h+1]?a++:h++;return m}export function retime(e,t){const r=Number(e.start)||0,i=Math.max(r,Number(e.end)||r),c=String(t||"").replace(/\s+/g," ").trim().split(" ").filter(Boolean),s=(e.words||[]).filter(n=>Array.isArray(n)&&n.length>=3),o=lineUp(s,c),m=c.map((n,l)=>o[l]>=0?[s[o[l]][0],s[o[l]][1],n]:null);let a=0;for(;a<m.length;){if(m[a]){a++;continue}let n=a;for(;n<m.length&&!m[n];)n++;const l=a>0?m[a-1][1]:r,f=n<m.length?m[n][0]:i,w=Math.max(0,f-l),M=c.slice(a,n).reduce((g,x)=>g+Math.max(1,[...x].length),0);let u=l;for(let g=a;g<n;g++){const x=w*(Math.max(1,[...c[g]].length)/M);m[g]=[d(u),d(u+x),c[g]],u+=x}a=n}let h=r;for(const n of m)n[0]=d(Math.min(i,Math.max(h,n[0]))),n[1]=d(Math.min(i,Math.max(n[0],n[1]))),h=n[0];return{start:r,end:i,text:c.join(" "),words:m}}const d=e=>Math.round(e*1e3)/1e3;export function splitLine(e,t){const r=e.words||[];if(t<=0||t>=r.length)return[e];const i=r[t][0],c=r.slice(0,t),s=r.slice(t);return[{start:e.start,end:Math.max(e.start,i),text:c.map(o=>o[2]).join(" "),words:c},{start:i,end:e.end,text:s.map(o=>o[2]).join(" "),words:s}]}export function joinLines(e,t){return{start:Math.min(e.start,t.start),end:Math.max(e.end,t.end),text:`${e.text} ${t.text}`.trim(),words:[...e.words||[],...t.words||[]]}}export function toSegments(e){return e.filter(t=>String(t.text||"").trim()).map(t=>({start:d(t.start),end:d(Math.max(t.start,t.end)),text:String(t.text).replace(/\s+/g," ").trim(),words:(t.words&&t.words.length?t.words:retime(t,t.text).words).map(r=>[d(r[0]),d(r[1]),String(r[2])])}))}export function changedLines(e,t){if(e.length!==t.length)return Math.max(1,Math.abs(e.length-t.length));let r=0;for(let i=0;i<e.length;i++)String(e[i].text).trim()!==String(t[i].text).trim()&&r++;return r}
-//# sourceMappingURL=transcriptedit.js.map
+// Putting an automatic transcript right, a line at a time (components/transcripteditor.js). No screen code.
+//
+// A line keeps its start and end. When its text is typed over, the words that are still there keep their own times
+// (they are lined up with the old words, longest common run first), and new words share out the time between the
+// kept words around them by their length. So the player still lights up each word as it is said, and a corrected
+// word can still be tapped and heard.
+
+const key = (w) => String(w || "").normalize("NFKC").replace(/[ً-ٰٟـ]/g, "")
+  .replace(/^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu, "").toLowerCase();
+
+/** The lines of GET /episodes/<id>/transcript ({segments, words: {start, end, text, seg}}), each with its words. */
+export function linesOf(data) {
+  const segs = (data && data.segments) || [];
+  const w = (data && data.words) || { start: [], end: [], text: [], seg: [] };
+  const lines = segs.map((s) => ({ start: Number(s.start) || 0, end: Number(s.end) || 0, text: String(s.text || ""), words: [] }));
+  const byIdx = new Map(segs.map((s, k) => [s.idx ?? k, k]));
+  for (let i = 0; i < (w.text || []).length; i++) {
+    const k = byIdx.get(w.seg[i]);
+    if (k === undefined) continue;
+    lines[k].words.push([Number(w.start[i]) || 0, Number(w.end[i]) || 0, String(w.text[i])]);
+  }
+  return lines;
+}
+
+/** Old words [[start, end, text]] lined up with the new text's words: [new index] = old index or -1. */
+export function lineUp(oldWords, newTokens) {
+  const a = oldWords.map((x) => key(x[2])), b = newTokens.map(key);
+  const n = a.length, m = b.length;
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
+    L[i][j] = a[i] && a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  }
+  const out = new Array(m).fill(-1);
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (a[i] && a[i] === b[j]) { out[j] = i; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  return out;
+}
+
+/** The line with `text` typed over it: its words timed again as the top of the file says. */
+export function retime(lineIn, text) {
+  const start = Number(lineIn.start) || 0;
+  const end = Math.max(start, Number(lineIn.end) || start);
+  const tokens = String(text || "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  const old = (lineIn.words || []).filter((x) => Array.isArray(x) && x.length >= 3);
+  const match = lineUp(old, tokens);
+  const words = tokens.map((tok, j) => (match[j] >= 0 ? [old[match[j]][0], old[match[j]][1], tok] : null));
+  // runs of new words: between the end of the kept word before and the start of the kept word after
+  let j = 0;
+  while (j < words.length) {
+    if (words[j]) { j++; continue; }
+    let k = j;
+    while (k < words.length && !words[k]) k++;
+    const from = j > 0 ? words[j - 1][1] : start;
+    const to = k < words.length ? words[k][0] : end;
+    const span = Math.max(0, to - from);
+    const total = tokens.slice(j, k).reduce((s, t) => s + Math.max(1, [...t].length), 0);
+    let at = from;
+    for (let x = j; x < k; x++) {
+      const len = span * (Math.max(1, [...tokens[x]].length) / total);
+      words[x] = [round(at), round(at + len), tokens[x]];
+      at += len;
+    }
+    j = k;
+  }
+  // kept in time order and inside the line
+  let last = start;
+  for (const w of words) {
+    w[0] = round(Math.min(end, Math.max(last, w[0])));
+    w[1] = round(Math.min(end, Math.max(w[0], w[1])));
+    last = w[0];
+  }
+  return { start, end, text: tokens.join(" "), words };
+}
+
+const round = (x) => Math.round(x * 1000) / 1000;
+
+/** A line cut in two before word number `at` (1 … words − 1). */
+export function splitLine(lineIn, at) {
+  const words = lineIn.words || [];
+  if (at <= 0 || at >= words.length) return [lineIn];
+  const mid = words[at][0];
+  const a = words.slice(0, at), b = words.slice(at);
+  return [{ start: lineIn.start, end: Math.max(lineIn.start, mid), text: a.map((w) => w[2]).join(" "), words: a },
+          { start: mid, end: lineIn.end, text: b.map((w) => w[2]).join(" "), words: b }];
+}
+
+/** Two lines in a row made one. */
+export function joinLines(a, b) {
+  return { start: Math.min(a.start, b.start), end: Math.max(a.end, b.end), text: `${a.text} ${b.text}`.trim(),
+           words: [...(a.words || []), ...(b.words || [])] };
+}
+
+/** What PUT /episodes/<id>/transcript takes: {segments: [{start, end, text, words: [[s, e, w]]}]}; empty lines out. */
+export function toSegments(lines) {
+  return lines.filter((l) => String(l.text || "").trim()).map((l) => ({
+    start: round(l.start), end: round(Math.max(l.start, l.end)), text: String(l.text).replace(/\s+/g, " ").trim(),
+    words: (l.words && l.words.length ? l.words : retime(l, l.text).words).map((w) => [round(w[0]), round(w[1]), String(w[2])]),
+  }));
+}
+
+/** How many lines differ from how they were (for "3 lines changed" and the leave-without-saving question). */
+export function changedLines(before, after) {
+  if (before.length !== after.length) return Math.max(1, Math.abs(before.length - after.length));
+  let n = 0;
+  for (let i = 0; i < before.length; i++) if (String(before[i].text).trim() !== String(after[i].text).trim()) n++;
+  return n;
+}

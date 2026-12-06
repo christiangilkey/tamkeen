@@ -1,2 +1,283 @@
-import{api as j,h as u,toast as x}from"../app.js";import{t as e}from"../i18n.js";import{feature as B}from"../prototype.js";import{onlineStatus as U}from"../agegate.js";import{icon as X}from"../icons.js";import{problemLink as K}from"../components/problemlink.js";import*as h from"../raidsync.js";import{BOSSES as J,BATTLE_UNLOCK_WORDS as D}from"./data.js";import{GATHER_S as F,RAID_MAX as S,RAID_MIN as L,RAID_WORDS_MIN as Q,STUN_S as V,raidBossFor as z,raidBossName as W,raidWords as q}from"./raid.js";import{claimRaid as Z,pickQuestion as tt,weekNumber as A}from"./rules.js";import{fighters as et,publicProfile as N,rentalPool as nt}from"./battle.js";import{announce as rt,getGame as C,saveGame as P,sfx as ot,tellColouring as at}from"./game.js";import{icon as I}from"./render.js";import{block as st,details as $}from"./screenparts.js";const M=new URL("../../game-art/",import.meta.url).href,O=n=>J.find(t=>t.id===n)||{id:n,name:W(n),text:""},v=n=>e(W(n)||O(n).name);function E(n,t){return t.length<D?e("Battles unlock at {0} saved words. You have {1}.",D,t.length):tt(n,q(t))?N(n,null).team.length?"":e("You need a hatched creature in your team to battle."):e("Your words need meanings before they can be asked. Fill some in on the Vocab page.")}async function it(){return await U()!=="ok"?"young":await(await import("../social.js")).currentUser().catch(()=>null)?"ok":"out"}export function raidLiveBlock(n,t=()=>{}){if(!B("raid_live"))return null;const o=new Date,i=A(o),r=O(z(o)),c=u(`<button type="button" class="ghost icon fr-raid-help">${X("question",18)}</button>`);c.title=e("How raids work"),c.setAttribute("aria-label",c.title),c.onclick=()=>raidLiveHelp();const d=st(e("Raid: {0}",v(r.id)),c);d.classList.add("rd-block"),d.querySelector(".gs-label").after(experimental());const a=u('<button type="button" class="fr-boss"><span class="boss"></span><span class="fr-boss-text"><strong></strong><span></span></span></button>');a.querySelector(".boss").style.backgroundImage=`url(${M}boss/${r.id}_idle.png)`,a.querySelector("strong").textContent=v(r.id),a.querySelector(".fr-boss-text span").textContent=e(r.text),a.onclick=()=>raidLiveHelp();const s=u(`<div class="rd-body"><p class="gs-state muted">${e("Loading…")}</p></div>`);return d.append(a,s,problemLine()),l(),d;async function l(){const p=await it();if(p==="young"){f(e("Raids are online: they open with Friends."));return}if(p==="out"||!n){f(e("Sign in to Friends first to join raids."));return}let w,b;try{[w,b]=await Promise.all([h.week(i),h.invites()])}catch(m){f(m.message);return}if(!d.isConnected)return;s.replaceChildren();const g=C();if(w.mine&&g.raid!==i){const m=u(`<button type="button" class="primary gs-wide">${I("trophy")}<span></span></button>`);m.querySelector("span").textContent=e("Claim the raid reward"),m.onclick=()=>{Y(),t(),l()},s.append(m)}else w.mine&&s.append(R(e("You beat {0} this week. Fight it again any time: right answers still earn battle XP.",v(r.id))));w.beaten.length&&s.append(R(e("Beaten this week by: {0}",w.beaten.join(", ")),!0));for(const m of b){const y=u('<div class="rd-invite"><span class="rd-invite-text"></span><button type="button" class="primary small"></button></div>');y.querySelector(".rd-invite-text").textContent=e("{0} is gathering a raid on {1} ({2} of {3} in)",m.opener,v(m.boss),m.members.length,S),y.querySelector(".rd-invite-text").setAttribute("translate","no"),y.querySelector("button").textContent=e("Join"),y.querySelector("button").onclick=()=>gather(()=>h.join(m.raid),t),s.append(y)}const k=u(`<button type="button" class="gs-wide">${I("battle")}<span></span></button>`);k.querySelector("span").textContent=e("Gather a raid"),b.length||k.classList.add("primary"),k.onclick=()=>gather(()=>h.open(r.id,i),t),s.append(k,R(e("Your friends and guild-mates who are online now can join: {0} to {1} players.",L,S),!0)),s.append(G(r.id))}function f(p){s.replaceChildren(R(p),G(r.id))}}export function experimental(){const n=u('<span class="pill rd-exp"></span>');return n.textContent=e("Experimental"),n.title=e("Raids are new. Found a problem?"),n}export function problemLine(){const n=u('<p class="gs-state small muted rd-problem"><span></span> </p>');return n.firstChild.textContent=e("Raids are new. Found a problem?"),n.append(K("raids")),n}const R=(n,t=!1)=>{const o=u(`<p class="gs-state${t?" small":""} muted"></p>`);return o.textContent=n,o};function G(n){const t=u(`<button type="button" class="ghost gs-wide">${I("battle")}<span></span></button>`);return t.querySelector("span").textContent=e("Practice with helpers"),t.title=e("Try the raid on this device with three computer-played helpers. Battle XP only: the week's reward needs a real raid."),t.onclick=()=>lt(n),t}async function lt(n){let t=[];try{t=await j("/vocab")}catch{}const o=C(),i=E(o,t);if(i){x(i);return}const{practiceNet:r}=await import("./raidlive.js"),{teamFrom:c}=await import("./partylive.js"),d=nt(A(new Date)),a=[0,1,2].map(f=>({username:e("Helper {0}",f+1),team:et(null,d.slice(f*2,f*2+2)),cards:t.length})),s=r({boss:n,team:c(N(o,null).team),cards:t.length,v2:B("battle_moves_v2"),allies:a});P();const{runLiveBattle:l}=await import("./livebattle-ui.js");l({mode:"raid",rival:{id:null,name:v(n)},net:s,words:q(t)},t)}function Y(){const n=C(),t=Z(n,new Date);return t?(P(),ot("jackpot"),rt({type:"raid",xp:t.xp,tier:"jackpot",badges:t.badges}),x(e("Raid won: +{0} XP and {1} coins.",t.xp,t.coins)),t.colouring&&at(t.colouring),t):null}export async function gather(n,t=()=>{}){let o=[];try{o=await j("/vocab")}catch{}const i=E(C(),o);if(i){x(i);return}let r=null,c="",d=!1,a=0,s=!1;const l=$(()=>{if(c)return{title:e("Raid"),text:c,buttons:[{word:"Close",primary:!0,run:()=>b()}]};if(!r)return{title:e("Raid"),text:e("Loading…"),buttons:[{word:"Cancel",run:()=>b()}]};const g=Math.max(0,Math.round(F-r.age)),k=u('<ol class="rd-members"></ol>');for(const T of r.members){const _=u('<li><span translate="no"></span></li>');_.firstChild.textContent=T.me?e("You"):T.username,T.me&&_.firstChild.removeAttribute("translate"),k.append(_)}const m=u('<span class="boss rd-boss"></span>');m.style.backgroundImage=`url(${M}boss/${r.boss}_idle.png)`;const y=r.host,H=r.members.length>=L;return{title:e("Raid on {0}",v(r.boss)),pic:m,text:y?H?e("Start when everyone is in, or wait: at {0} players it starts by itself.",S):e("Waiting for friends and guild-mates to join…"):e("Waiting for the one who gathered it to start…"),more:k,note:e("{0} of {1} players · {2} s left to gather",r.members.length,S,g),buttons:[{word:"Leave",run:()=>b()},...y?[{word:"Start",primary:!0,run:()=>w()}]:[]]}}),f=l.close;l.close=()=>b();try{r=await n()}catch(g){c=g.message,l.redraw();return}l.redraw(),a=setTimeout(p,h.POLL_MS);async function p(){if(!d){try{r=await h.poll(r.raid)}catch(g){c=g.message,l.redraw();return}if(!d){if(r.state==="started"){d=!0,f(),t(),ct(r,o);return}if(r.state!=="open"){c=e("This raid was called off."),l.redraw();return}l.redraw(),a=setTimeout(p,h.POLL_MS)}}}async function w(){if(!(s||!r)){if(r.members.length<L){x(e("At least two players are needed to start."));return}s=!0;try{r=await h.start(r.raid)}catch(g){x(g.message),s=!1;return}clearTimeout(a),p()}}function b(){d=!0,clearTimeout(a),f(),r&&r.raid&&r.state==="open"&&h.leave(r.raid).catch(()=>{}),t()}}async function ct(n,t){const o=C(),i=await import("../social.js"),r=await i.currentUser().catch(()=>null);if(!r)return;const{raidNet:c}=await import("./raidlive.js"),{realtimeLink:d}=await import("./partylive.js");let a=null,s=!1;const l=$(()=>({title:e("Getting ready"),text:e("Meeting the other players…"),buttons:[{word:"Cancel",run:()=>{s=!0,a&&a.stop(),l.close(),h.report(n.raid,"broken").catch(()=>{})}}]}));try{const p=await d(await i.sb(),n.raid);if(s){p.close();return}a=c({raid:n,me:r.id,team:N(o,null).team,cards:t.length,v2:B("battle_moves_v2"),transport:p,report:w=>h.report(n.raid,w).then(b=>(w==="won"&&ut(n),b),()=>null)}),await a.connect()}catch(p){a&&a.stop(),l.close(),s||x(String(p&&p.message)==="version"?e("Someone in the raid has a different version of Tamkeen. Everyone needs the newest one."):e("Couldn't meet the other players. Nothing counts.")),h.report(n.raid,"broken").catch(()=>{});return}if(s)return;l.close(),P();const{runLiveBattle:f}=await import("./livebattle-ui.js");f({mode:"raid",rival:{id:null,name:v(n.boss)},net:a,words:q(t)},t)}async function ut(n){const t=A(new Date);if(C().raid!==t){for(let o=0;o<8;o++){let i=null;try{i=await h.poll(n.raid)}catch{break}if(i.outcome==="won")break;if(i.outcome==="lost"||i.outcome==="void")return;await new Promise(r=>setTimeout(r,2500))}Y()}}export function raidLiveHelp(){const n=u('<ul class="info-list"></ul>'),t=i=>{const r=u("<li></li>");r.textContent=i,n.append(r)};t(e("A raid is a live battle: {0} to {1} friends and guild-mates fight this week's boss together, each with their own creatures and their own words.",L,S)),t(e("Gather a raid and your friends and guild-mates who are online can join for {0} minutes. Start it once two or more are in; at {1} it starts by itself.",F/60,S)),t(e("Every right answer powers a move at the boss. The boss's health grows with every player, so it lasts about as long for two as for eight.")),t(e("The boss marks where its attack will land in red first: step out of it. If it catches you, a right answer takes half the hit.")),t(e("Below half its health the boss gets angry: faster, with one more move of its own. Its moves are its own: no creature can ever learn them.")),t(e("The questions are the words you learned this week. With fewer than {0} this week, your newest other words fill in.",Q)),t(e("Now and then the fog rolls in: four patches appear round your creature with meanings on them. Stand on the right meaning of your word before the fog lands, or it hits you.")),t(e("At half its health the fog shields the boss: nothing hurts it. Follow the gold arrow to the word stones round it and answer a word at each. When all four are lit, the shield breaks and the boss is stunned for {0} seconds, taking extra damage.",V)),t(e("If someone's connection drops, the boss loses their share of its health; back within 30 seconds, they rejoin.")),t(e("Beat the boss to earn the week's raid reward, once a week. Every raid gives battle XP for your right answers, as any battle does."));const o=$(()=>({title:e("How raids work"),more:n,buttons:[{word:"OK",primary:!0,run:()=>o.close()}]}));return o}
-//# sourceMappingURL=raid-ui.js.map
+// Live raid bosses on the page (prototype "raid_live"; the owner, 2026-12-03: raid bosses fought in a real battle,
+// several people joining at the same time; "the huge battles will replace the current raid battles"). The raid block
+// on Home and on the Battle screen's Friends side (in place of the old guild raid's health bar), gathering a raid,
+// joining one a friend or guild-mate is gathering, the box while it gathers, then the battle (raidlive.js on the
+// battle screen). The rules are raid.js's, the server's supabase/v23-raid-live.sql (raidsync.js).
+
+import { api, h, toast } from "../app.js";
+import { t } from "../i18n.js";
+import { feature } from "../prototype.js";
+import { onlineStatus } from "../agegate.js";
+import { icon as lineIcon } from "../icons.js";
+import { problemLink } from "../components/problemlink.js";
+import * as raids from "../raidsync.js";
+import { BOSSES, BATTLE_UNLOCK_WORDS } from "./data.js";
+import { GATHER_S, RAID_MAX, RAID_MIN, RAID_WORDS_MIN, STUN_S, raidBossFor, raidBossName, raidWords } from "./raid.js";
+import { claimRaid, pickQuestion, weekNumber } from "./rules.js";
+import { fighters, publicProfile, rentalPool } from "./battle.js";
+import { announce, getGame, saveGame, sfx, tellColouring } from "./game.js";
+import { icon } from "./render.js";
+import { block, details } from "./screenparts.js";
+
+const ART = new URL("../../game-art/", import.meta.url).href;
+const bossOf = (id) => BOSSES.find((b) => b.id === id) || { id, name: raidBossName(id), text: "" };
+const bossName = (id) => t(raidBossName(id) || bossOf(id).name);
+
+/** Why this player can't raid yet (a sentence), or "": enough words with meanings, a hatched creature. */
+function notReady(game, vocab) {
+  if (vocab.length < BATTLE_UNLOCK_WORDS) return t("Battles unlock at {0} saved words. You have {1}.", BATTLE_UNLOCK_WORDS, vocab.length);
+  if (!pickQuestion(game, raidWords(vocab))) return t("Your words need meanings before they can be asked. Fill some in on the Vocab page.");
+  if (!publicProfile(game, null).team.length) return t("You need a hatched creature in your team to battle.");
+  return "";
+}
+/** Who may raid here: "ok", or why not ("young": under 16 or not asked; "out": not signed in). */
+async function whoCan() {
+  if ((await onlineStatus()) !== "ok") return "young";
+  const social = await import("../social.js");
+  return (await social.currentUser().catch(() => null)) ? "ok" : "out";
+}
+
+/**
+ * The raid block: this week's boss, who has beaten it, raids friends and guild-mates are gathering now (Join), and
+ * "Gather a raid". Null without the prototype. `me` is the signed-in user ({id}), or null.
+ */
+export function raidLiveBlock(me, changed = () => {}) {
+  if (!feature("raid_live")) return null;
+  const now = new Date();
+  const week = weekNumber(now);
+  const boss = bossOf(raidBossFor(now));
+  const ask = h(`<button type="button" class="ghost icon fr-raid-help">${lineIcon("question", 18)}</button>`);
+  ask.title = t("How raids work");
+  ask.setAttribute("aria-label", ask.title);
+  ask.onclick = () => raidLiveHelp();
+  const b = block(t("Raid: {0}", bossName(boss.id)), ask);
+  b.classList.add("rd-block");
+  b.querySelector(".gs-label").after(experimental()); // (the owner, picture 46 A: raids are new, marked "Experimental")
+  const stage = h(`<button type="button" class="fr-boss"><span class="boss"></span><span class="fr-boss-text"><strong></strong><span></span></span></button>`);
+  stage.querySelector(".boss").style.backgroundImage = `url(${ART}boss/${boss.id}_idle.png)`;
+  stage.querySelector("strong").textContent = bossName(boss.id);
+  stage.querySelector(".fr-boss-text span").textContent = t(boss.text);
+  stage.onclick = () => raidLiveHelp();
+  const body = h(`<div class="rd-body"><p class="gs-state muted">${t("Loading…")}</p></div>`);
+  b.append(stage, body, problemLine());
+  fill();
+  return b;
+
+  async function fill() {
+    const who = await whoCan();
+    if (who === "young") { say(t("Raids are online: they open with Friends.")); return; }
+    if (who === "out" || !me) { say(t("Sign in to Friends first to join raids.")); return; }
+    let wk, open;
+    try { [wk, open] = await Promise.all([raids.week(week), raids.invites()]); } catch (e) { say(e.message); return; }
+    if (!b.isConnected) return;
+    body.replaceChildren();
+    const game = getGame();
+    if (wk.mine && game.raid !== week) { // beaten on another device, or the reward not taken yet
+      const btn = h(`<button type="button" class="primary gs-wide">${icon("trophy")}<span></span></button>`);
+      btn.querySelector("span").textContent = t("Claim the raid reward");
+      btn.onclick = () => { payWeek(); changed(); fill(); };
+      body.append(btn);
+    } else if (wk.mine) body.append(line(t("You beat {0} this week. Fight it again any time: right answers still earn battle XP.", bossName(boss.id))));
+    if (wk.beaten.length) body.append(line(t("Beaten this week by: {0}", wk.beaten.join(", ")), true));
+    for (const inv of open) {
+      const row = h(`<div class="rd-invite"><span class="rd-invite-text"></span><button type="button" class="primary small"></button></div>`);
+      row.querySelector(".rd-invite-text").textContent = t("{0} is gathering a raid on {1} ({2} of {3} in)", inv.opener, bossName(inv.boss), inv.members.length, RAID_MAX);
+      row.querySelector(".rd-invite-text").setAttribute("translate", "no");
+      row.querySelector("button").textContent = t("Join");
+      row.querySelector("button").onclick = () => gather(() => raids.join(inv.raid), changed);
+      body.append(row);
+    }
+    const go = h(`<button type="button" class="gs-wide">${icon("battle")}<span></span></button>`);
+    go.querySelector("span").textContent = t("Gather a raid");
+    if (!open.length) go.classList.add("primary");
+    go.onclick = () => gather(() => raids.open(boss.id, week), changed);
+    body.append(go, line(t("Your friends and guild-mates who are online now can join: {0} to {1} players.", RAID_MIN, RAID_MAX), true));
+    body.append(practiceButton(boss.id));
+  }
+  function say(text) { body.replaceChildren(line(text), practiceButton(boss.id)); }
+}
+/** The small "Experimental" tag beside a raid's name (picture 46 A). */
+export function experimental() {
+  const tag = h(`<span class="pill rd-exp"></span>`);
+  tag.textContent = t("Experimental");
+  tag.title = t("Raids are new. Found a problem?");
+  return tag;
+}
+/** "Raids are new. Found a problem? Report a problem": the email of Settings → Contact (components/contact.js). */
+export function problemLine() {
+  const p = h(`<p class="gs-state small muted rd-problem"><span></span> </p>`);
+  p.firstChild.textContent = t("Raids are new. Found a problem?");
+  p.append(problemLink("raids"));
+  return p;
+}
+const line = (text, small = false) => { const p = h(`<p class="gs-state${small ? " small" : ""} muted"></p>`); p.textContent = text; return p; };
+
+/** "Practice with helpers": the raid on this device, with three computer-played helpers (no reward but battle XP). */
+function practiceButton(bossId) {
+  const btn = h(`<button type="button" class="ghost gs-wide">${icon("battle")}<span></span></button>`);
+  btn.querySelector("span").textContent = t("Practice with helpers");
+  btn.title = t("Try the raid on this device with three computer-played helpers. Battle XP only: the week's reward needs a real raid.");
+  btn.onclick = () => practice(bossId);
+  return btn;
+}
+async function practice(bossId) {
+  let vocab = [];
+  try { vocab = await api("/vocab"); } catch { /* none */ }
+  const game = getGame();
+  const why = notReady(game, vocab);
+  if (why) { toast(why); return; }
+  const { practiceNet } = await import("./raidlive.js");
+  const { teamFrom } = await import("./partylive.js"); // (the team as a real raid takes it: as friends see it)
+  const pool = rentalPool(weekNumber(new Date()));
+  const allies = [0, 1, 2].map((i) => ({ username: t("Helper {0}", i + 1), team: fighters(null, pool.slice(i * 2, i * 2 + 2)), cards: vocab.length }));
+  const net = practiceNet({ boss: bossId, team: teamFrom(publicProfile(game, null).team), cards: vocab.length, v2: feature("battle_moves_v2"), allies });
+  saveGame();
+  const { runLiveBattle } = await import("./livebattle-ui.js");
+  runLiveBattle({ mode: "raid", rival: { id: null, name: bossName(bossId) }, net, words: raidWords(vocab) }, vocab);
+}
+
+/** The week's reward, once a week (rules.claimRaid): shown as any reward is. */
+function payWeek() {
+  const game = getGame();
+  const pay = claimRaid(game, new Date());
+  if (!pay) return null;
+  saveGame();
+  sfx("jackpot");
+  announce({ type: "raid", xp: pay.xp, tier: "jackpot", badges: pay.badges });
+  toast(t("Raid won: +{0} XP and {1} coins.", pay.xp, pay.coins));
+  if (pay.colouring) tellColouring(pay.colouring);
+  return pay;
+}
+
+/**
+ * The box while a raid gathers: who is in, the time left, Start (the opener, from RAID_MIN players) and Leave. It
+ * keeps the place by asking the server every few seconds; once the raid starts, the battle opens on every device.
+ * `begin` opens or joins the raid (raidsync.open / join).
+ */
+export async function gather(begin, changed = () => {}) {
+  let vocab = [];
+  try { vocab = await api("/vocab"); } catch { /* none */ }
+  const why = notReady(getGame(), vocab);
+  if (why) { toast(why); return; }
+  let raid = null, problem = "", stop = false, timer = 0, starting = false;
+  const d = details(() => {
+    if (problem) return { title: t("Raid"), text: problem, buttons: [{ word: "Close", primary: true, run: () => close() }] };
+    if (!raid) return { title: t("Raid"), text: t("Loading…"), buttons: [{ word: "Cancel", run: () => close() }] };
+    const left = Math.max(0, Math.round(GATHER_S - raid.age));
+    const list = h(`<ol class="rd-members"></ol>`);
+    for (const m of raid.members) {
+      const li = h(`<li><span translate="no"></span></li>`);
+      li.firstChild.textContent = m.me ? t("You") : m.username;
+      if (m.me) li.firstChild.removeAttribute("translate");
+      list.append(li);
+    }
+    const pic = h(`<span class="boss rd-boss"></span>`);
+    pic.style.backgroundImage = `url(${ART}boss/${raid.boss}_idle.png)`;
+    const mineToStart = raid.host;
+    const enough = raid.members.length >= RAID_MIN;
+    return {
+      title: t("Raid on {0}", bossName(raid.boss)),
+      pic,
+      text: mineToStart ? (enough ? t("Start when everyone is in, or wait: at {0} players it starts by itself.", RAID_MAX) : t("Waiting for friends and guild-mates to join…"))
+        : t("Waiting for the one who gathered it to start…"),
+      more: list,
+      note: t("{0} of {1} players · {2} s left to gather", raid.members.length, RAID_MAX, left),
+      buttons: [
+        { word: "Leave", run: () => close() },
+        ...(mineToStart ? [{ word: "Start", primary: true, run: () => startNow() }] : []),
+      ],
+    };
+  });
+  const closeBox = d.close;
+  d.close = () => close();
+  try { raid = await begin(); } catch (e) { problem = e.message; d.redraw(); return; }
+  d.redraw();
+  timer = setTimeout(poll, raids.POLL_MS);
+
+  async function poll() {
+    if (stop) return;
+    try { raid = await raids.poll(raid.raid); } catch (e) { problem = e.message; d.redraw(); return; }
+    if (stop) return;
+    if (raid.state === "started") { stop = true; closeBox(); changed(); battle(raid, vocab); return; }
+    if (raid.state !== "open") { problem = t("This raid was called off."); d.redraw(); return; }
+    d.redraw();
+    timer = setTimeout(poll, raids.POLL_MS);
+  }
+  async function startNow() {
+    if (starting || !raid) return;
+    if (raid.members.length < RAID_MIN) { toast(t("At least two players are needed to start.")); return; }
+    starting = true;
+    try { raid = await raids.start(raid.raid); } catch (e) { toast(e.message); starting = false; return; }
+    clearTimeout(timer);
+    poll();
+  }
+  function close() {
+    stop = true;
+    clearTimeout(timer);
+    closeBox();
+    if (raid && raid.raid && raid.state === "open") raids.leave(raid.raid).catch(() => {});
+    changed();
+  }
+}
+
+/** The raid's battle: the devices meet on the raid's channel, then the battle screen opens with a raid link. */
+async function battle(raid, vocab) {
+  const game = getGame();
+  const social = await import("../social.js");
+  const me = await social.currentUser().catch(() => null);
+  if (!me) return;
+  const { raidNet } = await import("./raidlive.js");
+  const { realtimeLink } = await import("./partylive.js");
+  let link = null, cancelled = false;
+  const d = details(() => ({ title: t("Getting ready"), text: t("Meeting the other players…"), buttons: [{ word: "Cancel", run: () => { cancelled = true; if (link) link.stop(); d.close(); raids.report(raid.raid, "broken").catch(() => {}); } }] }));
+  try {
+    const transport = await realtimeLink(await social.sb(), raid.raid);
+    if (cancelled) { transport.close(); return; }
+    link = raidNet({ raid, me: me.id, team: publicProfile(game, null).team, cards: vocab.length, v2: feature("battle_moves_v2"), transport,
+      report: (said) => raids.report(raid.raid, said).then((r) => { if (said === "won") afterWin(raid); return r; }, () => null) });
+    await link.connect();
+  } catch (e) {
+    if (link) link.stop();
+    d.close();
+    if (!cancelled) toast(String(e && e.message) === "version" ? t("Someone in the raid has a different version of Tamkeen. Everyone needs the newest one.") : t("Couldn't meet the other players. Nothing counts."));
+    raids.report(raid.raid, "broken").catch(() => {});
+    return;
+  }
+  if (cancelled) return;
+  d.close();
+  saveGame();
+  const { runLiveBattle } = await import("./livebattle-ui.js");
+  runLiveBattle({ mode: "raid", rival: { id: null, name: bossName(raid.boss) }, net: link, words: raidWords(vocab) }, vocab);
+}
+
+/** A raid won: the week's reward once the server agrees (or after a short wait, if the others haven't reported). */
+async function afterWin(raid) {
+  const week = weekNumber(new Date());
+  if (getGame().raid === week) return;
+  for (let i = 0; i < 8; i++) {
+    let r = null;
+    try { r = await raids.poll(raid.raid); } catch { break; }
+    if (r.outcome === "won") break;
+    if (r.outcome === "lost" || r.outcome === "void") return;
+    await new Promise((ok) => setTimeout(ok, 2500));
+  }
+  payWeek();
+}
+
+/** How raids work, in plain words, with the real numbers. */
+export function raidLiveHelp() {
+  const ul = h(`<ul class="info-list"></ul>`);
+  const add = (text) => { const li = h(`<li></li>`); li.textContent = text; ul.append(li); };
+  add(t("A raid is a live battle: {0} to {1} friends and guild-mates fight this week's boss together, each with their own creatures and their own words.", RAID_MIN, RAID_MAX));
+  add(t("Gather a raid and your friends and guild-mates who are online can join for {0} minutes. Start it once two or more are in; at {1} it starts by itself.", GATHER_S / 60, RAID_MAX));
+  add(t("Every right answer powers a move at the boss. The boss's health grows with every player, so it lasts about as long for two as for eight."));
+  add(t("The boss marks where its attack will land in red first: step out of it. If it catches you, a right answer takes half the hit."));
+  add(t("Below half its health the boss gets angry: faster, with one more move of its own. Its moves are its own: no creature can ever learn them."));
+  add(t("The questions are the words you learned this week. With fewer than {0} this week, your newest other words fill in.", RAID_WORDS_MIN));
+  add(t("Now and then the fog rolls in: four patches appear round your creature with meanings on them. Stand on the right meaning of your word before the fog lands, or it hits you."));
+  add(t("At half its health the fog shields the boss: nothing hurts it. Follow the gold arrow to the word stones round it and answer a word at each. When all four are lit, the shield breaks and the boss is stunned for {0} seconds, taking extra damage.", STUN_S));
+  add(t("If someone's connection drops, the boss loses their share of its health; back within 30 seconds, they rejoin."));
+  add(t("Beat the boss to earn the week's raid reward, once a week. Every raid gives battle XP for your right answers, as any battle does."));
+  const box = details(() => ({ title: t("How raids work"), more: ul, buttons: [{ word: "OK", primary: true, run: () => box.close() }] }));
+  return box;
+}

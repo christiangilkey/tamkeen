@@ -1,2 +1,299 @@
-import{cleanInfo as A,cleanTitleId as _}from"./netflix-ttml.js";import{vocabFromDefinition as m}from"./languages.js";export const EXT="tamkeenExtension",APP="tamkeenApp",PROTOCOL=1,TYPES={[EXT]:["hello","pending","gone"],[APP]:["hello","settings","seen","ack"]};const x=["claude","gemini","openai","grok"],E=["ai","dictionary","dictionary_first"],N=6e4,D=8e3,h=500,M=1e5,p=2e3,c=(e,t)=>String(e??"").replace(/\s+/g," ").trim().slice(0,t),f=e=>/^[a-z]{2,3}$/.test(String(e??""))?String(e):"",u=e=>{const t=Number(e);return Number.isFinite(t)&&t>=0&&t<1e7?Math.round(t*1e3)/1e3:null},g=e=>{const t=Math.floor(Number(e));return Number.isFinite(t)&&t>0&&t<1e14?t:0},l=e=>!!e&&typeof e=="object"&&!Array.isArray(e);export function newNonce(e=globalThis.crypto){const t=new Uint8Array(16);return e.getRandomValues(t),[...t].map(n=>n.toString(16).padStart(2,"0")).join("")}export function checkMessage(e,{win:t,tag:n,nonce:o=""}){if(!e||!t||e.source!==t||!t.location||e.origin!==t.location.origin)return null;const r=e.data;return!l(r)||r[n]!==PROTOCOL||!(TYPES[n]||[]).includes(r.type)||typeof r.nonce!="string"||!/^[0-9a-f]{32}$/.test(r.nonce)||r.type!=="hello"&&r.nonce!==o?null:r}export const message=(e,t,n,o={})=>({...o,[e]:PROTOCOL,type:t,nonce:n});export function cleanSettings(e){if(!l(e))return{};const t={study_language:f(e.study_language),ui_language:f(e.ui_language),definer_provider:x.includes(e.definer_provider)?e.definer_provider:"claude",definer_mode:E.includes(e.definer_mode)?e.definer_mode:"dictionary_first",definer_language:c(e.definer_language,40)||"English",font_size:Math.min(60,Math.max(12,Number(e.font_size)||26)),card_voices:e.card_voices===!0};for(const n of x)t[`llm_key_${n}`]=String(e[`llm_key_${n}`]??"").replace(/\s+/g,"").slice(0,400),t[`definer_model_${n}`]=c(e[`definer_model_${n}`],80);return t}export function cleanDevice(e){const t=l(e)?e:{};return{lookup_mode:t.lookup_mode==="quick"?"quick":"detailed",word_pause:t.word_pause!==!1}}export function cleanWord(e){if(!l(e))return null;const t=/^[\w-]{8,64}$/.test(String(e.uid??""))?String(e.uid):"",n=c(e.text,200);if(e.service==="disney"){if(!t||!n)return null;const r=String(e.title_id??"").trim();return{uid:t,service:"disney",title_id:/^[A-Za-z0-9-]{8,64}$/.test(r)?r:"",text:n,sentence:c(e.sentence,2e3),meaning:c(e.meaning,1e3),notes:c(e.notes,2e3),translation:c(e.translation,2e3),language:f(e.language),source:c(e.source,300)||"Disney+",created_at:g(e.created_at)}}if(e.service==="prime"){if(!t||!n)return null;const r=String(e.prime_id??"").trim();return{uid:t,service:"prime",prime_id:/^[A-Za-z0-9]{8,40}$/.test(r)?r:"",text:n,sentence:c(e.sentence,2e3),meaning:c(e.meaning,1e3),notes:c(e.notes,2e3),translation:c(e.translation,2e3),language:f(e.language),source:c(e.source,300)||"Prime Video",created_at:g(e.created_at)}}const o=_(e.netflix_id);return!t||!o||!n?null:{uid:t,netflix_id:o,text:n,sentence:c(e.sentence,2e3),start:u(e.start),end:u(e.end),sent_start:u(e.sent_start),sent_end:u(e.sent_end),meaning:c(e.meaning,1e3),notes:c(e.notes,2e3),translation:c(e.translation,2e3),language:f(e.language),title:c(e.title,300),created_at:g(e.created_at)}}export function cleanLines(e){const t=[];let n=0;for(const o of Array.isArray(e)?e.slice(0,D):[]){if(!l(o)||!Array.isArray(o.words))continue;const r=[];for(const i of o.words){if(!Array.isArray(i)||i.length<3)continue;const a=u(i[0]),s=u(i[1]),d=String(i[2]??"").replace(/\s+/g,"").slice(0,120);a===null||s===null||!d||r.push([a,Math.max(a,s),d])}!r.length||n+r.length>N||(n+=r.length,t.push({start:u(o.start)??r[0][0],end:Math.max(u(o.end)??0,r.at(-1)[1]),text:c(o.text,2e3)||r.map(i=>i[2]).join(" "),words:r}))}return t}export function cleanTitle(e){if(!l(e))return null;const t=_(e.id);return t?{id:t,info:A(e.info),language:f(e.language),lines:cleanLines(e.lines),at:g(e.at),...e.finished===!0?{finished:!0}:{}}:null}export function cleanPending(e){const t=l(e)?e:{};return{words:(Array.isArray(t.words)?t.words.slice(0,h):[]).map(cleanWord).filter(Boolean),titles:(Array.isArray(t.titles)?t.titles.slice(0,50):[]).map(cleanTitle).filter(Boolean),seen:(Array.isArray(t.seen)?t.seen.slice(0,p):[]).map(cleanSeenItem).filter(Boolean),unseen:cleanSeenKeys(t.unseen,"",p)}}export function cleanAck(e){const t=l(e)?e:{};return{words:(Array.isArray(t.words)?t.words:[]).map(String).filter(n=>/^[\w-]{8,64}$/.test(n)),titles:(Array.isArray(t.titles)?t.titles:[]).filter(l).map(n=>({id:_(n.id),at:g(n.at)})).filter(n=>n.id),seen:cleanSeenKeys(t.seen,"",p),unseen:cleanSeenKeys(t.unseen,"",p)}}export function seenKey(e,t=""){const n=String(e??"");return n.length>200||!/^[a-z]{2,3}\|/.test(n)||/[\u0000-\u001f\u007f]/.test(n)?"":!t||n.startsWith(`${t}|`)?n:""}export function cleanSeenKeys(e,t="",n=M){const o=new Set;for(const r of Array.isArray(e)?e:[]){const i=seenKey(r,t);if(i&&o.add(i),o.size>=n)break}return[...o]}export function cleanSeen(e){const t=l(e)?e:{},n=f(t.lang);return{lang:n,keys:n?cleanSeenKeys(t.keys,n):[]}}export function cleanSeenItem(e){if(!l(e))return null;const t=seenKey(e.key);return t?{key:t,lemma:c(e.lemma,120),pos:c(e.pos,20),root:c(e.root,40)}:null}export const WORD_KEY="w:",TITLE_KEY="t:",SEEN_KEY="s:",UNSEEN_KEY="u:",SEEN_LIST="seen_keys";export function seenHere(e,t){const n=l(e)?e:{},o=cleanSeen(n[SEEN_LIST]),r=new Set(o.lang===t?o.keys:[]);for(const i of Object.keys(n))if(i.startsWith(SEEN_KEY)){const a=seenKey(i.slice(SEEN_KEY.length),t);a&&r.add(a)}else i.startsWith(UNSEEN_KEY)&&r.delete(i.slice(UNSEEN_KEY.length));return[...r]}export const wordUid=(e=Date.now(),t=Math.random)=>`nfw${e.toString(36)}${Math.floor(t()*2**40).toString(36).padStart(8,"0")}`;export function savedWord({netflixId:e,def:t=null,word:n,lang:o,sentence:r,start:i,end:a,sentStart:s,sentEnd:d,title:S},y=Date.now(),k=wordUid(y)){return cleanWord({uid:k,netflix_id:e,...m(t,n,o),sentence:r,start:i,end:a,sent_start:s,sent_end:d,language:o,title:S,created_at:y})}export function savedPrimeWord({primeId:e="",def:t=null,word:n,lang:o,sentence:r,source:i},a=Date.now(),s=wordUid(a)){return cleanWord({uid:s,service:"prime",prime_id:e,...m(t,n,o),sentence:r,language:o,source:i,created_at:a})}export function savedDisneyWord({titleId:e="",def:t=null,word:n,lang:o,sentence:r,source:i},a=Date.now(),s=wordUid(a)){return cleanWord({uid:s,service:"disney",title_id:e,...m(t,n,o),sentence:r,language:o,source:i,created_at:a})}export const watchedTitle=({id:e,info:t,language:n,lines:o,finished:r=!1},i=Date.now())=>cleanTitle({id:e,info:t,language:n,lines:o,at:i,finished:r});export function pendingFrom(e){const t=[],n=[],o=[],r=[];for(const[i,a]of Object.entries(l(e)?e:{}))if(i.startsWith(WORD_KEY)){const s=cleanWord(a);s&&t.push(s)}else if(i.startsWith(TITLE_KEY)){const s=cleanTitle(a);s&&n.push(s)}else if(i.startsWith(SEEN_KEY)){const s=cleanSeenItem(a);s&&s.key===i.slice(SEEN_KEY.length)&&o.push(s)}else if(i.startsWith(UNSEEN_KEY)){const s=seenKey(i.slice(UNSEEN_KEY.length));s&&r.push(s)}return t.sort((i,a)=>i.created_at-a.created_at),{words:t.slice(0,h),titles:n,seen:o.slice(0,p),unseen:r.slice(0,p)}}export function keysToForget(e,t){const{words:n,titles:o,seen:r,unseen:i}=cleanAck(t),a=[...n.map(s=>WORD_KEY+s),...r.map(s=>SEEN_KEY+s),...i.map(s=>UNSEEN_KEY+s)].filter(s=>l(e)&&s in e);for(const s of o){const d=l(e)?cleanTitle(e[TITLE_KEY+s.id]):null;d&&d.at<=s.at&&a.push(TITLE_KEY+s.id)}return a}
-//# sourceMappingURL=extbridge.js.map
+// How the web app and the Tamkeen browser extension ("Tamkeen for Netflix & Prime Video", extension/) talk.
+//
+// The extension can't simply read the web app's library: its own pages inside Netflix are another
+// website, and browsers keep each website's storage apart. So it has a small part on the web app's
+// own pages (extension/src/content/webapp.js) and the two pass messages with window.postMessage on
+// that page:
+//   extension -> web app  "hello" {nonce}            I'm here (once, when the page opens)
+//   web app -> extension  "hello" {nonce}            the same nonce back: from now on every message carries it
+//   web app -> extension  "settings" {settings, device}   what the extension needs to look words up
+//   web app -> extension  "seen" {lang, keys}        the words the learner has seen or marked Known in the
+//                                                    language being learned (lexicon/seen.js), so the bar
+//                                                    draws new words in purple as the web app does
+//   extension -> web app  "pending" {words, titles, seen, unseen}  words saved and titles watched in Netflix
+//                                                    (and words saved in Prime Video: words only, no titles);
+//                                                    words looked up or marked known (seen) or new again (unseen)
+//   web app -> extension  "ack" {words, titles, seen, unseen}  those are in the library now: forget them
+//   extension -> web app  "gone" {}                  the extension was updated or turned off since this
+//                                                    page opened: its part here can't pass anything on
+//                                                    until the page is loaded again
+// Both sides accept a message only from their own window (event.source) and the web app's own address
+// (event.origin), with the nonce; anything else is ignored. Everything that arrives is treated as data,
+// cleaned to plain short values (cleanSettings, cleanWord, cleanTitle) before it is used.
+//
+// Pure (no page), shared by the web app (mobile/src/js/web-extension.js) and the extension, and tested
+// on its own (tests/js/extbridge.test.mjs).
+import { cleanInfo, cleanTitleId } from "./netflix-ttml.js";
+import { vocabFromDefinition } from "./languages.js";
+
+export const EXT = "tamkeenExtension"; // the tag on the extension's messages
+export const APP = "tamkeenApp";       // the tag on the web app's messages
+export const PROTOCOL = 1;
+export const TYPES = { [EXT]: ["hello", "pending", "gone"], [APP]: ["hello", "settings", "seen", "ack"] };
+
+const PROVIDERS = ["claude", "gemini", "openai", "grok"];
+const MODES = ["ai", "dictionary", "dictionary_first"];
+const MAX_WORDS = 60000;   // words in one title's subtitles (as the library keeps YouTube captions)
+const MAX_LINES = 8000;
+const MAX_PENDING = 500;   // saved words in one message
+const MAX_SEEN = 100000;   // seen words' keys in one message (a heavy learner has some thousands)
+const MAX_SEEN_PENDING = 2000; // words looked up or marked in the extension, in one message
+
+const text = (v, n) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+const code = (v) => (/^[a-z]{2,3}$/.test(String(v ?? "")) ? String(v) : "");
+const num = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 && n < 1e7 ? Math.round(n * 1000) / 1000 : null; };
+const stamp = (v) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 && n < 1e14 ? n : 0; }; // a time in ms
+const plain = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+
+/** A random token for one page's conversation. */
+export function newNonce(cryptoObj = globalThis.crypto) {
+  const b = new Uint8Array(16);
+  cryptoObj.getRandomValues(b);
+  return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * The message in `event`, if it is one the other side may send: from this very window and the web
+ * app's own address, tagged `tag` (EXT or APP) with a known type, and (after "hello") carrying
+ * `nonce`. Else null.
+ */
+export function checkMessage(event, { win, tag, nonce = "" }) {
+  if (!event || !win || event.source !== win) return null;
+  if (!win.location || event.origin !== win.location.origin) return null;
+  const d = event.data;
+  if (!plain(d) || d[tag] !== PROTOCOL || !(TYPES[tag] || []).includes(d.type)) return null;
+  if (typeof d.nonce !== "string" || !/^[0-9a-f]{32}$/.test(d.nonce)) return null;
+  if (d.type !== "hello" && d.nonce !== nonce) return null;
+  return d;
+}
+
+/** A message to post: {[tag]: PROTOCOL, type, nonce, ...fields}. */
+export const message = (tag, type, nonce, fields = {}) => ({ ...fields, [tag]: PROTOCOL, type, nonce });
+
+/** The settings the extension needs (no others ever leave the web app): the languages, how words are
+ * explained (provider, key, model, mode, the language of the explanations) and the text size. */
+export function cleanSettings(s) {
+  if (!plain(s)) return {};
+  const out = {
+    study_language: code(s.study_language), ui_language: code(s.ui_language),
+    definer_provider: PROVIDERS.includes(s.definer_provider) ? s.definer_provider : "claude",
+    definer_mode: MODES.includes(s.definer_mode) ? s.definer_mode : "dictionary_first",
+    definer_language: text(s.definer_language, 40) || "English",
+    font_size: Math.min(60, Math.max(12, Number(s.font_size) || 26)),
+    // Do saved words get their voice by themselves (cardvoice.js voicesOnSave)? Only that: without it the
+    // popup offers "Add audio". The voice settings themselves never leave the web app.
+    card_voices: s.card_voices === true,
+  };
+  for (const p of PROVIDERS) {
+    out[`llm_key_${p}`] = String(s[`llm_key_${p}`] ?? "").replace(/\s+/g, "").slice(0, 400);
+    out[`definer_model_${p}`] = text(s[`definer_model_${p}`], 80);
+  }
+  return out;
+}
+
+/** This device's own choices that the popup follows: quick or detailed lookups, pause on a tapped word. */
+export function cleanDevice(d) {
+  const x = plain(d) ? d : {};
+  return { lookup_mode: x.lookup_mode === "quick" ? "quick" : "detailed", word_pause: x.word_pause !== false };
+}
+
+/** A word saved in Netflix, in Prime Video (`service: "prime"`) or in Disney+ (`service: "disney"`), as it waits
+ * for the web app. A Prime Video or Disney+ word has no title in the library (the light way: their titles aren't
+ * kept): it carries where it came from (`source`, "Prime Video · The Show · S1:E3") and goes to the Vocab with that. */
+export function cleanWord(w) {
+  if (!plain(w)) return null;
+  const uid = /^[\w-]{8,64}$/.test(String(w.uid ?? "")) ? String(w.uid) : "";
+  const word = text(w.text, 200);
+  if (w.service === "disney") {
+    if (!uid || !word) return null;
+    const did = String(w.title_id ?? "").trim();
+    return {
+      uid, service: "disney", title_id: /^[A-Za-z0-9-]{8,64}$/.test(did) ? did : "", text: word, sentence: text(w.sentence, 2000),
+      meaning: text(w.meaning, 1000), notes: text(w.notes, 2000), translation: text(w.translation, 2000),
+      language: code(w.language), source: text(w.source, 300) || "Disney+", created_at: stamp(w.created_at),
+    };
+  }
+  if (w.service === "prime") {
+    if (!uid || !word) return null;
+    const pid = String(w.prime_id ?? "").trim();
+    return {
+      uid, service: "prime", prime_id: /^[A-Za-z0-9]{8,40}$/.test(pid) ? pid : "", text: word, sentence: text(w.sentence, 2000),
+      meaning: text(w.meaning, 1000), notes: text(w.notes, 2000), translation: text(w.translation, 2000),
+      language: code(w.language), source: text(w.source, 300) || "Prime Video", created_at: stamp(w.created_at),
+    };
+  }
+  const netflix_id = cleanTitleId(w.netflix_id);
+  if (!uid || !netflix_id || !word) return null;
+  return {
+    uid, netflix_id, text: word, sentence: text(w.sentence, 2000),
+    start: num(w.start), end: num(w.end), sent_start: num(w.sent_start), sent_end: num(w.sent_end),
+    meaning: text(w.meaning, 1000), notes: text(w.notes, 2000), translation: text(w.translation, 2000),
+    language: code(w.language), title: text(w.title, 300), created_at: stamp(w.created_at),
+  };
+}
+
+/** Subtitle lines [{start, end, text, words: [[start, end, word]]}], cleaned and limited, or []. */
+export function cleanLines(lines) {
+  const out = [];
+  let total = 0;
+  for (const l of Array.isArray(lines) ? lines.slice(0, MAX_LINES) : []) {
+    if (!plain(l) || !Array.isArray(l.words)) continue;
+    const words = [];
+    for (const w of l.words) {
+      if (!Array.isArray(w) || w.length < 3) continue;
+      const s = num(w[0]);
+      const e = num(w[1]);
+      const t = String(w[2] ?? "").replace(/\s+/g, "").slice(0, 120);
+      if (s === null || e === null || !t) continue;
+      words.push([s, Math.max(s, e), t]);
+    }
+    if (!words.length || total + words.length > MAX_WORDS) continue;
+    total += words.length;
+    out.push({ start: num(l.start) ?? words[0][0], end: Math.max(num(l.end) ?? 0, words.at(-1)[1]), text: text(l.text, 2000) || words.map((w) => w[2]).join(" "), words });
+  }
+  return out;
+}
+
+/** A title watched in Netflix, as it waits for the web app: {id, info, language, lines, at, finished?}, or null.
+ * `finished`: watched to near its end without skipping (playcover.js), for the creature game's Broadcast colouring. */
+export function cleanTitle(t) {
+  if (!plain(t)) return null;
+  const id = cleanTitleId(t.id);
+  if (!id) return null;
+  return { id, info: cleanInfo(t.info), language: code(t.language), lines: cleanLines(t.lines), at: stamp(t.at),
+    ...(t.finished === true ? { finished: true } : {}) };
+}
+
+/** What the extension sends: at most MAX_PENDING words and the titles, all cleaned; bad ones dropped. */
+export function cleanPending(d) {
+  const x = plain(d) ? d : {};
+  return {
+    words: (Array.isArray(x.words) ? x.words.slice(0, MAX_PENDING) : []).map(cleanWord).filter(Boolean),
+    titles: (Array.isArray(x.titles) ? x.titles.slice(0, 50) : []).map(cleanTitle).filter(Boolean),
+    seen: (Array.isArray(x.seen) ? x.seen.slice(0, MAX_SEEN_PENDING) : []).map(cleanSeenItem).filter(Boolean),
+    unseen: cleanSeenKeys(x.unseen, "", MAX_SEEN_PENDING),
+  };
+}
+
+/** The web app's answer: which words (by uid) and titles (by id and the time they were sent) it kept, and which
+ * seen words (by key) it took in. */
+export function cleanAck(d) {
+  const x = plain(d) ? d : {};
+  return {
+    words: (Array.isArray(x.words) ? x.words : []).map(String).filter((u) => /^[\w-]{8,64}$/.test(u)),
+    titles: (Array.isArray(x.titles) ? x.titles : []).filter(plain).map((t) => ({ id: cleanTitleId(t.id), at: stamp(t.at) })).filter((t) => t.id),
+    seen: cleanSeenKeys(x.seen, "", MAX_SEEN_PENDING), unseen: cleanSeenKeys(x.unseen, "", MAX_SEEN_PENDING),
+  };
+}
+
+// ---------- seen words (lexicon/seen.js): the learner's own list, as keys "ar|<core>|x" ----------
+
+/** A seen word's key ("es|vender|v"), or "": its language first, plain text, no control marks. */
+export function seenKey(k, lang = "") {
+  const key = String(k ?? "");
+  if (key.length > 200 || !/^[a-z]{2,3}\|/.test(key) || /[\u0000-\u001f\u007f]/.test(key)) return "";
+  return !lang || key.startsWith(`${lang}|`) ? key : "";
+}
+/** Keys, cleaned (in `lang` only, when given), at most `max`, each once. */
+export function cleanSeenKeys(keys, lang = "", max = MAX_SEEN) {
+  const out = new Set();
+  for (const k of Array.isArray(keys) ? keys : []) {
+    const key = seenKey(k, lang);
+    if (key) out.add(key);
+    if (out.size >= max) break;
+  }
+  return [...out];
+}
+/** What the web app sends: {lang, keys}. */
+export function cleanSeen(d) {
+  const x = plain(d) ? d : {};
+  const lang = code(x.lang);
+  return { lang, keys: lang ? cleanSeenKeys(x.keys, lang) : [] };
+}
+/** A word looked up or marked known in the extension, as lexicon/seen.js keeps it: {key, lemma, pos, root}. */
+export function cleanSeenItem(it) {
+  if (!plain(it)) return null;
+  const key = seenKey(it.key);
+  return key ? { key, lemma: text(it.lemma, 120), pos: text(it.pos, 20), root: text(it.root, 40) } : null;
+}
+
+// ---------- what waits in the extension until the web app takes it ----------
+// Kept in the extension's own storage (chrome.storage.local), one entry each, so the subtitle bar
+// adding a word and the web app's page taking words never overwrite each other:
+//   "w:<uid>"  a saved word (cleanWord)        "t:<netflix id>"  a watched title (cleanTitle)
+//   "s:<key>"  a word looked up or marked known (cleanSeenItem)   "u:<key>"  a word made new again
+// and, from the web app, "seen_keys" {lang, keys}: the learner's seen words (cleanSeen).
+export const WORD_KEY = "w:";
+export const TITLE_KEY = "t:";
+export const SEEN_KEY = "s:";
+export const UNSEEN_KEY = "u:";
+export const SEEN_LIST = "seen_keys";
+
+/** The seen words the extension's pages go by: the web app's list, with what was looked up or marked here
+ * since (not yet taken by the web app). `items`: everything the extension keeps. */
+export function seenHere(items, lang) {
+  const all = plain(items) ? items : {};
+  const list = cleanSeen(all[SEEN_LIST]);
+  const keys = new Set(list.lang === lang ? list.keys : []);
+  for (const k of Object.keys(all)) {
+    if (k.startsWith(SEEN_KEY)) { const key = seenKey(k.slice(SEEN_KEY.length), lang); if (key) keys.add(key); }
+    else if (k.startsWith(UNSEEN_KEY)) keys.delete(k.slice(UNSEEN_KEY.length));
+  }
+  return [...keys];
+}
+
+/** A new word's own id. */
+export const wordUid = (now = Date.now(), rand = Math.random) =>
+  `nfw${now.toString(36)}${Math.floor(rand() * 2 ** 40).toString(36).padStart(8, "0")}`;
+
+/** A word saved from a Netflix title's subtitles (def: the popup's answer, or null). */
+export function savedWord({ netflixId, def = null, word, lang, sentence, start, end, sentStart, sentEnd, title }, now = Date.now(), uid = wordUid(now)) {
+  return cleanWord({ uid, netflix_id: netflixId, ...vocabFromDefinition(def, word, lang), sentence, start, end,
+    sent_start: sentStart, sent_end: sentEnd, language: lang, title, created_at: now });
+}
+
+/** A word saved from the subtitle line Prime Video showed (def: the popup's answer, or null); `source`: the
+ * title's name for the Vocab (primevideo.js primeSource). */
+export function savedPrimeWord({ primeId = "", def = null, word, lang, sentence, source }, now = Date.now(), uid = wordUid(now)) {
+  return cleanWord({ uid, service: "prime", prime_id: primeId, ...vocabFromDefinition(def, word, lang), sentence,
+    language: lang, source, created_at: now });
+}
+
+/** A word saved from the subtitle line Disney+ showed (prototype disney_plus); `source`: disneyplus.js disneySource. */
+export function savedDisneyWord({ titleId = "", def = null, word, lang, sentence, source }, now = Date.now(), uid = wordUid(now)) {
+  return cleanWord({ uid, service: "disney", title_id: titleId, ...vocabFromDefinition(def, word, lang), sentence,
+    language: lang, source, created_at: now });
+}
+
+/** A title watched, with its subtitles as lines, for the web app's library. */
+export const watchedTitle = ({ id, info, language, lines, finished = false }, now = Date.now()) => cleanTitle({ id, info, language, lines, at: now, finished });
+
+/** What waits, from everything the extension keeps (chrome.storage.local.get(null)): {words, titles, seen,
+ * unseen}, oldest word first. */
+export function pendingFrom(items) {
+  const words = [];
+  const titles = [];
+  const seen = [];
+  const unseen = [];
+  for (const [key, value] of Object.entries(plain(items) ? items : {})) {
+    if (key.startsWith(WORD_KEY)) { const w = cleanWord(value); if (w) words.push(w); }
+    else if (key.startsWith(TITLE_KEY)) { const t = cleanTitle(value); if (t) titles.push(t); }
+    else if (key.startsWith(SEEN_KEY)) { const it = cleanSeenItem(value); if (it && it.key === key.slice(SEEN_KEY.length)) seen.push(it); }
+    else if (key.startsWith(UNSEEN_KEY)) { const k = seenKey(key.slice(UNSEEN_KEY.length)); if (k) unseen.push(k); }
+  }
+  words.sort((a, b) => a.created_at - b.created_at);
+  return { words: words.slice(0, MAX_PENDING), titles, seen: seen.slice(0, MAX_SEEN_PENDING), unseen: unseen.slice(0, MAX_SEEN_PENDING) };
+}
+
+/** The entries to forget once the web app has said what it kept: those words, and those titles unless
+ * they changed after they were sent (watched again, better subtitles). */
+export function keysToForget(items, ack) {
+  const { words, titles, seen, unseen } = cleanAck(ack);
+  const keys = [...words.map((u) => WORD_KEY + u), ...seen.map((k) => SEEN_KEY + k), ...unseen.map((k) => UNSEEN_KEY + k)]
+    .filter((k) => plain(items) && k in items);
+  for (const t of titles) {
+    const kept = plain(items) ? cleanTitle(items[TITLE_KEY + t.id]) : null;
+    if (kept && kept.at <= t.at) keys.push(TITLE_KEY + t.id);
+  }
+  return keys;
+}

@@ -1,82 +1,682 @@
-import{NO_MEANINGS as At,downloadMeanings as it,meaningsStatus as lt}from"../meanings.js";import{FALLBACK as Lt,offerDictionary as Tt,sourceChoices as ct,switchSource as Et,tagLabel as Pt}from"../defsource.js";import{api as Mt,esc as i,buzz as G,toast as M,saveSettings as _t,state as dt}from"../app.js";import{langAttrs as Nt,langInfo as It,vocabFromDefinition as ut}from"../languages.js";import{icon as w}from"../icons.js";import{t as $}from"../i18n.js";import{LOOKUP_EVENT as pt,lookupMode as bt}from"./lookupmode.js";import{showTroubleshoot as Ot}from"./troubleshoot.js";import{kindOf as jt}from"../trouble.js";import{pronounceWord as Ut}from"../lexicon/seen.js";import{meaningSenses as qt,withSense as Dt}from"./dictpick.js";import{showPos as Rt}from"../senses.js";import{folderState as Bt,hasFolders as V,lastFolder as Ft,pickFolder as Wt}from"./savefolder.js";import{feature as zt}from"../prototype.js";import{tipShown as Ht,wordTip as Kt}from"./firsttips.js";import{teacherNote as Yt}from"../classnotes.js";const ft="wordPause";export const LOOKUP_SECONDS=45;const Gt=`No meaning came back within ${LOOKUP_SECONDS} seconds. Check your connection and tap Try again.`,Vt={adj:"adjective",adv:"adverb",name:"proper noun",pron:"pronoun",prep:"preposition",postp:"postposition",conj:"conjunction",intj:"interjection",num:"number",det:"determiner",abbrev:"abbreviation",prep_phrase:"prepositional phrase",article:"article",particle:"particle",contraction:"contraction",phrase:"phrase",prefix:"prefix",suffix:"suffix"};export function pauseAfterWord(){try{return localStorage.getItem(ft)!=="0"}catch{return!0}}function mt(b){try{localStorage.setItem(ft,b?"1":"0")}catch{}}const Jt='<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>',Qt='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1l-7-4.4a.6.6 0 0 0-.9.5z"/></svg>';function wt(){return'<button type="button" class="wb-mode" data-act="mode" role="switch" aria-label="Keep playing after a tapped word"><span class="wb-knob"></span></button>'}function R(b){if(!b)return;const p=pauseAfterWord();b.classList.toggle("on",!p),b.setAttribute("aria-checked",String(!p)),b.title=p?"After a tapped word plays, it pauses. Switch to keep playing.":"After a tapped word plays, it keeps playing. Switch to pause.",b.firstElementChild.innerHTML=p?Jt:Qt}export function pauseSwitch(b){const p=document.createElement("div");p.innerHTML=wt();const o=p.firstElementChild;return R(o),o.addEventListener("click",()=>{const L=!pauseAfterWord();mt(L),R(o),b(L)}),o}export function createWordBubble(b,p){const o=document.createElement("div");o.className="word-bubble",o.hidden=!0,o.setAttribute("role","dialog"),b.append(o);let L=null,l=null,c=null,j="",_=0,T=!1,U=null,v=!1,f=null,N=!1,B=!1;const E=document.createElement("div");E.className="wb-xp",E.hidden=!0;const d={target:{uid:"",name:""},folders:[],card:null,second:!1,asked:0},S=()=>!!d.card&&!d.second,y={of:null,list:[],at:0},q=()=>y.of===c&&y.list.length>1?y.list:null;function ht(){const t=c,e=l;!t||!e||e.phrase||qt(t,e).then(n=>{c!==t||o.hidden||(Object.assign(y,{of:t,list:n||[],at:0}),q()&&m(u.state,u.message))}).catch(()=>{})}function J(t){const e=q();if(!e)return`<div class="wb-meaning">${i(t)}</div>`;const n=Rt(e),a=e[y.at]||e[0];return`<div class="wb-meaning-row">
-      <div class="wb-meaning">${i(a.full||a.text)}</div>
-      <div class="wb-senses" role="radiogroup" aria-label="${i($("Meanings"))}" translate="no">
-        ${e.map((s,r)=>`<button type="button" class="wb-sense${r===y.at?" on":""}" role="radio" aria-checked="${r===y.at}" data-act="sense" data-i="${r}"
-          title="${i(s.full||s.text)}">${i(s.text)}${n&&s.pos?` <span class="wb-sense-pos">${i(s.pos)}</span>`:""}</button>`).join("")}
+// Definition bubble shown when a word is clicked/tapped. Platform-independent: the caller
+// supplies the definition fetcher and the audio/vocab actions.
+
+import { NO_MEANINGS, downloadMeanings, meaningsStatus } from "../meanings.js";
+import { FALLBACK, offerDictionary, sourceChoices, switchSource, tagLabel } from "../defsource.js";
+import { api, esc, buzz, toast, saveSettings, state } from "../app.js";
+import { langAttrs, langInfo, vocabFromDefinition } from "../languages.js";
+import { icon } from "../icons.js";
+import { t } from "../i18n.js";
+import { LOOKUP_EVENT, lookupMode } from "./lookupmode.js";
+import { showTroubleshoot } from "./troubleshoot.js";
+import { kindOf } from "../trouble.js";
+import { pronounceWord } from "../lexicon/seen.js";
+import { meaningSenses, withSense } from "./dictpick.js";
+import { showPos } from "../senses.js";
+import { folderState, hasFolders, lastFolder, pickFolder } from "./savefolder.js";
+import { feature } from "../prototype.js";
+import { tipShown, wordTip } from "./firsttips.js";
+import { teacherNote } from "../classnotes.js";
+
+// ----- what happens after a tapped word has played: pause there, or keep playing -----
+// One choice for the whole app, remembered on this device. Pausing is how it has always worked.
+const PAUSE_KEY = "wordPause";
+// A word lookup that hasn't answered by then is given up on, with Try again (load).
+export const LOOKUP_SECONDS = 45;
+const LOOKUP_LATE = `No meaning came back within ${LOOKUP_SECONDS} seconds. Check your connection and tap Try again.`;
+// Wiktionary's short names for parts of speech, in full on the popup's chips (adj: adjective).
+const POS_NAMES = { adj: "adjective", adv: "adverb", name: "proper noun", pron: "pronoun", prep: "preposition", postp: "postposition",
+  conj: "conjunction", intj: "interjection", num: "number", det: "determiner", abbrev: "abbreviation", prep_phrase: "prepositional phrase",
+  article: "article", particle: "particle", contraction: "contraction", phrase: "phrase", prefix: "prefix", suffix: "suffix" };
+export function pauseAfterWord() {
+  try { return localStorage.getItem(PAUSE_KEY) !== "0"; } catch { return true; }
+}
+function setPauseAfterWord(pause) {
+  try { localStorage.setItem(PAUSE_KEY, pause ? "1" : "0"); } catch { /* storage unavailable */ }
+}
+const PAUSE_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>`;
+const PLAY_ICON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1l-7-4.4a.6.6 0 0 0-.9.5z"/></svg>`;
+/** The little switch at the popup's top left: no words, a pause sign or a play sign on its knob. */
+function modeSwitch() {
+  return `<button type="button" class="wb-mode" data-act="mode" role="switch" aria-label="Keep playing after a tapped word"><span class="wb-knob"></span></button>`;
+}
+/** Make a switch show the current choice. */
+function paintSwitch(b) {
+  if (!b) return;
+  const pause = pauseAfterWord();
+  b.classList.toggle("on", !pause);
+  b.setAttribute("aria-checked", String(!pause));
+  b.title = pause ? "After a tapped word plays, it pauses. Switch to keep playing." : "After a tapped word plays, it keeps playing. Switch to pause.";
+  b.firstElementChild.innerHTML = pause ? PAUSE_ICON : PLAY_ICON;
+}
+
+/** The same switch for a player that keeps it among its own controls instead of in the popup
+ *  (the reel player). `onChange(pause)` runs when it is flipped. */
+export function pauseSwitch(onChange) {
+  const box = document.createElement("div");
+  box.innerHTML = modeSwitch();
+  const b = box.firstElementChild;
+  paintSwitch(b);
+  b.addEventListener("click", () => {
+    const pause = !pauseAfterWord();
+    setPauseAfterWord(pause);
+    paintSwitch(b);
+    onChange(pause);
+  });
+  return b;
+}
+
+/**
+ * @param {HTMLElement} host positioned (relative) container the bubble lives in
+ * @param {{
+ *   fetch: (ctx: object, refresh?: boolean, opts?: {quick?: boolean}) => Promise<object>,
+ *   onPlayWord: () => void, onPlaySentence: () => void, onPlayFrom: () => void,
+ *   onSave: (def: object|null) => Promise<void>, onSettings: () => void,
+ *   noAudio?: boolean,   // true for imported web pages: hides the play buttons
+ *   noFrom?: boolean,    // no "Continue" button (there is nothing to go on playing: a course sentence)
+ *   voiceless?: boolean, // a saved word gets no sound from here (YouTube, Netflix, a reel, a page, a book). It showed
+ *                        // "Add audio" (a microphone) next to Save; the folder button took its place (the owner,
+ *                        // 2026-11-21: "that doesnt need to exist"), so nothing reads it now. Card voices are in Settings.
+ *   onCorrect?: (def: object) => Promise<{word: string, ctx: object}|null>,  // the lookup found the
+ *                        // word misheard (def.correction): change the transcript; null if it can't
+ *   onUndoCorrect?: (fix: {from: string, to: string}) => Promise<{word: string, ctx: object}>,
+ *   onPauseMode?: (pause: boolean) => void,  // given: the popup shows the pause / keep-playing
+ *                        // switch and calls this when it is flipped (see pauseAfterWord)
+ * }} actions
+ */
+export function createWordBubble(host, actions) {
+  const el = document.createElement("div");
+  el.className = "word-bubble";
+  el.hidden = true;
+  el.setAttribute("role", "dialog");
+  host.append(el);
+
+  let anchor = null;
+  let ctx = null;
+  let def = null;
+  let ipa = ""; // English: US pronunciation from the downloaded word table (lexicon/seen.js); Thai: how it is said
+  let token = 0;
+  let saved = false;
+  let tip = null; // a one-line tip under the meaning, shown once on this device (firsttips.js, prototype "first_lines")
+  // Quick lookup (see lookupmode.js): this popup shows only the meaning, with "More" to open
+  // the full explanation for this one word. The Word and Sentence play buttons stay (the owner
+  // wanted them in quick mode too); Continue and Ask again are left to the full view.
+  let quick = false;
+  // A misheard word put right (see fixword.js): {from: what the transcript said, to: the word
+  // said, applied: the transcript was changed (so Undo is offered)}.
+  let fix = null;
+  // A long selection's heading is cut to two lines (app.css); a tap on it shows it all, until the next word.
+  let phraseOpen = false;
+  // Docked (see show): part of its container's layout, below what is already in it, not floating.
+  let docked = false;
+  // The creature game's line about what this lookup earned, just above the buttons (game/xpbadge.js fills it;
+  // none without the game). Kept when the popup is drawn again, emptied for each new word.
+  const xpSlot = document.createElement("div");
+  xpSlot.className = "wb-xp";
+  xpSlot.hidden = true;
+
+  // The folder button (components/savefolder.js): `target` the folder the next card goes in (remembered per language),
+  // `folders` this language's folders, `card` the card they have already for this word (one card per word), `second`
+  // when they chose to make a second card anyway. `asked` counts the lookups, so a late answer for another word is left.
+  const shelf = { target: { uid: "", name: "" }, folders: [], card: null, second: false, asked: 0 };
+  const haveCard = () => !!shelf.card && !shelf.second;
+
+  // The meaning bubbles beside the definition (the owner, 2026-11-21: "clickable bubbles showing other potential
+  // translations ... it should save the definition that is currently selected"): the word's meanings that really
+  // differ (components/dictpick.js meaningSenses, as Add words lists them), the first (the AI's for this sentence, or
+  // the dictionary's first) chosen to start with. `of` is the answer they belong to; none for one meaning.
+  const senses = { of: null, list: [], at: 0 };
+  const sensesNow = () => (senses.of === def && senses.list.length > 1 ? senses.list : null);
+
+  /** Find the word's meanings for the bubbles, then draw the popup again. */
+  function fillSenses() {
+    const forDef = def, forCtx = ctx;
+    if (!forDef || !forCtx || forCtx.phrase) return;
+    meaningSenses(forDef, forCtx).then((list) => {
+      if (def !== forDef || el.hidden) return;
+      Object.assign(senses, { of: forDef, list: list || [], at: 0 });
+      if (sensesNow()) render(current.state, current.message);
+    }).catch(() => {});
+  }
+
+  /** The definition, and the bubbles beside it (to its right, to its left in a right-to-left language, under it on a
+   * phone): a tap shows that meaning and makes it the one Save keeps. */
+  function meaningRow(meaning) {
+    const list = sensesNow();
+    if (!list) return `<div class="wb-meaning">${esc(meaning)}</div>`;
+    const pos = showPos(list);
+    const shown = list[senses.at] || list[0];
+    return `<div class="wb-meaning-row">
+      <div class="wb-meaning">${esc(shown.full || shown.text)}</div>
+      <div class="wb-senses" role="radiogroup" aria-label="${esc(t("Meanings"))}" translate="no">
+        ${list.map((s, i) => `<button type="button" class="wb-sense${i === senses.at ? " on" : ""}" role="radio" aria-checked="${i === senses.at}" data-act="sense" data-i="${i}"
+          title="${esc(s.full || s.text)}">${esc(s.text)}${pos && s.pos ? ` <span class="wb-sense-pos">${esc(s.pos)}</span>` : ""}</button>`).join("")}
       </div>
-    </div>`}function F(){if(!V()||!l||!l.word)return;const t=++d.asked,e=l.word,n=l.lang||"ar",a=c?ut(c,e,n).text:e;Bt(e,a,n).then(({folders:s,card:r})=>{if(t!==d.asked||o.hidden)return;d.folders=s,d.card=r;const g=s.find(D=>D.uid===d.target.uid);d.target=g?{uid:g.uid,name:g.name}:{uid:"",name:""},m(u.state,u.message)}).catch(()=>{})}function gt(){if(!V())return"";const t=S()?d.folders.filter(a=>(d.card.folders||[]).includes(a.uid)).map(a=>a.name):d.target.uid?[d.target.name]:[],e=t.length?`${t[0]}${t.length>1?` +${t.length-1}`:""}`:"",n=t.length?t.join(", "):$("Not in a folder");return`<button type="button" class="wb-folder${t.length?" set":""}" data-act="folder" title="${i(S()?$("In: {0}. Tap to change.",n):$("Saves into: {0}. Tap to change.",n))}"
-      aria-label="${i($("Folder: {0}",n))}">${w("folder",15)}${e?`<span class="wb-fname" translate="no">${i(e)}</span>`:'<span class="wb-fname wb-fnone">No folder</span>'}</button>`}function Q(){if(o.hidden||!L)return;const t=window.matchMedia("(max-width: 640px)").matches;if(o.classList.toggle("docked",B&&!t),t){o.classList.add("sheet"),o.style.left=o.style.top="";return}if(o.classList.remove("sheet"),B){o.style.left=o.style.top=o.style.visibility="";return}const e=b.getBoundingClientRect(),n=L.getBoundingClientRect(),a=o.offsetWidth,s=o.offsetHeight;let r=n.left+n.width/2-e.left-a/2;r=Math.max(8,Math.min(r,e.width-a-8));const g=n.bottom-e.top+8,D=n.top-e.top-s-8,Ct=g+s<=e.height-8||D<8?g:D;o.style.left=`${r}px`,o.style.top=`${Math.max(8,Ct)}px`,o.style.visibility=n.bottom<e.top||n.top>e.bottom?"hidden":""}function X(t){const e=[];t.pos&&e.push(i(Vt[t.pos]||t.pos));for(const n of t.grammar||[])e.push(i(n));return t.root&&k().root==="Root"&&e.push(`root <span class="ar" ${C()}>${i(t.root)}</span>`),t.dialect&&e.push(i(t.dialect)),e.map(n=>`<span class="wb-chip">${n}</span>`).join("")}function Z(t){const e=new Map;for(const a of t.forms||[])e.set(a.label,[...e.get(a.label)||[],a]);const n=a=>`<span class="ar" ${C()}>${i(a.form)}</span>${a.said?` <span class="wb-said" translate="no">${i(a.said)}</span>`:""}`;return[...e].map(([a,s])=>`<div class="wb-row wb-form"><span class="wb-label">${i(a.charAt(0).toUpperCase()+a.slice(1))}</span>
-        ${s.map(n).join('<span class="wb-said"> · </span>')}</div>`).join("")}let u={state:"loading",message:""},W=null;const k=()=>It(l&&l.lang||"ar"),C=()=>Nt(l&&l.lang||"ar"),z=()=>!!(l&&l.phrase);let I=!1;function $t(){const t=f.applied&&p.onUndoCorrect,e=f.applied?"The transcription most likely misheard this word, so the AI put the word that was said in its place in the transcript.":"The transcription most likely misheard this word. The AI shows the word that was said, but the transcript here can't be changed.";return`<div class="wb-fix">
+    </div>`;
+  }
+
+  /** Find this word's folders and card, then draw the buttons again. */
+  function fillShelf() {
+    if (!hasFolders() || !ctx || !ctx.word) return;
+    const n = ++shelf.asked, word = ctx.word, lang = ctx.lang || "ar";
+    const text = def ? vocabFromDefinition(def, word, lang).text : word;
+    folderState(word, text, lang).then(({ folders, card }) => {
+      if (n !== shelf.asked || el.hidden) return;
+      shelf.folders = folders;
+      shelf.card = card;
+      // (a folder deleted since: "Not in a folder"; renamed: its name now)
+      const f = folders.find((x) => x.uid === shelf.target.uid);
+      shelf.target = f ? { uid: f.uid, name: f.name } : { uid: "", name: "" };
+      render(current.state, current.message);
+    }).catch(() => {});
+  }
+
+  /** The folder button: the folder the card goes in (or is in), its name cut short on a phone. */
+  function folderButton() {
+    if (!hasFolders()) return "";
+    const names = haveCard() ? shelf.folders.filter((f) => (shelf.card.folders || []).includes(f.uid)).map((f) => f.name)
+      : shelf.target.uid ? [shelf.target.name] : [];
+    const label = names.length ? `${names[0]}${names.length > 1 ? ` +${names.length - 1}` : ""}` : "";
+    const where = names.length ? names.join(", ") : t("Not in a folder");
+    return `<button type="button" class="wb-folder${names.length ? " set" : ""}" data-act="folder" title="${esc(haveCard() ? t("In: {0}. Tap to change.", where) : t("Saves into: {0}. Tap to change.", where))}"
+      aria-label="${esc(t("Folder: {0}", where))}">${icon("folder", 15)}${label ? `<span class="wb-fname" translate="no">${esc(label)}</span>` : `<span class="wb-fname wb-fnone">No folder</span>`}</button>`;
+  }
+
+  function position() {
+    if (el.hidden || !anchor) return;
+    const phone = window.matchMedia("(max-width: 640px)").matches;
+    el.classList.toggle("docked", docked && !phone);
+    if (phone) {
+      el.classList.add("sheet");
+      el.style.left = el.style.top = "";
+      return;
+    }
+    el.classList.remove("sheet");
+    if (docked) {
+      el.style.left = el.style.top = el.style.visibility = "";
+      return;
+    }
+    const hr = host.getBoundingClientRect();
+    const ar = anchor.getBoundingClientRect();
+    const bw = el.offsetWidth;
+    const bh = el.offsetHeight;
+    let left = ar.left + ar.width / 2 - hr.left - bw / 2;
+    left = Math.max(8, Math.min(left, hr.width - bw - 8));
+    const below = ar.bottom - hr.top + 8;
+    const above = ar.top - hr.top - bh - 8;
+    const top = below + bh <= hr.height - 8 || above < 8 ? below : above;
+    el.style.left = `${left}px`;
+    el.style.top = `${Math.max(8, top)}px`;
+    // Hide while the anchor word is scrolled out of view.
+    el.style.visibility = ar.bottom < hr.top || ar.top > hr.bottom ? "hidden" : "";
+  }
+
+  function chips(d) {
+    const items = [];
+    if (d.pos) items.push(esc(POS_NAMES[d.pos] || d.pos));
+    for (const g of d.grammar || []) items.push(esc(g)); // masculine, form I, imperfective, first conjugation …
+    if (d.root && L().root === "Root") items.push(`root <span class="ar" ${attrs()}>${esc(d.root)}</span>`);
+    if (d.dialect) items.push(esc(d.dialect));
+    return items.map((c) => `<span class="wb-chip">${c}</span>`).join("");
+  }
+
+  /** The word's principal forms from Wiktionary's headword line: "Plural  كُتُب kutub", "Non-past  يَكْتُبُ yaktubu". */
+  function formRows(d) {
+    const byLabel = new Map(); // two plurals (بُيُوت, بُيُوتَات) share one row
+    for (const f of d.forms || []) byLabel.set(f.label, [...(byLabel.get(f.label) || []), f]);
+    const one = (f) => `<span class="ar" ${attrs()}>${esc(f.form)}</span>${f.said ? ` <span class="wb-said" translate="no">${esc(f.said)}</span>` : ""}`;
+    return [...byLabel].map(([label, list]) => `<div class="wb-row wb-form"><span class="wb-label">${esc(label.charAt(0).toUpperCase() + label.slice(1))}</span>
+        ${list.map(one).join(`<span class="wb-said"> · </span>`)}</div>`).join("");
+  }
+
+  let current = { state: "loading", message: "" };
+  let lastError = null; // what the failed lookup threw (the Troubleshoot box reads it)
+  // The language of the word being shown (from the lookup; Arabic for older callers).
+  const L = () => langInfo((ctx && ctx.lang) || "ar");
+  const attrs = () => langAttrs((ctx && ctx.lang) || "ar");
+  // Several words looked up together (dragged across: phrasepick.js). A phrase is never "corrected"
+  // (that is for one misheard word) and has no pronunciation of its own here.
+  const phrase = () => !!(ctx && ctx.phrase);
+
+  // A misheard word put right: one small purple pill, "what the transcript said → the word", with
+  // an ✕ on its right that puts the transcript back. Tapping the pill says what happened.
+  let fixInfo = false;
+  function fixPill() {
+    const undo = fix.applied && actions.onUndoCorrect;
+    const why = fix.applied
+      ? "The transcription most likely misheard this word, so the AI put the word that was said in its place in the transcript."
+      : "The transcription most likely misheard this word. The AI shows the word that was said, but the transcript here can't be changed.";
+    return `<div class="wb-fix">
         <span class="wb-pill">
-          <button type="button" class="wb-pill-text" data-act="fixinfo" title="Why is this word different?" aria-expanded="${I}">
-            <s class="ar" ${C()}>${i(f.from)}</s><span aria-hidden="true">→</span><span class="ar" ${C()}>${i(f.to)}</span></button>
-          ${t?`<button type="button" class="wb-pill-x" data-act="undo" title="Undo: put back what the transcript said" aria-label="Undo the correction">${w("close",13)}</button>`:""}
+          <button type="button" class="wb-pill-text" data-act="fixinfo" title="Why is this word different?" aria-expanded="${fixInfo}">
+            <s class="ar" ${attrs()}>${esc(fix.from)}</s><span aria-hidden="true">→</span><span class="ar" ${attrs()}>${esc(fix.to)}</span></button>
+          ${undo ? `<button type="button" class="wb-pill-x" data-act="undo" title="Undo: put back what the transcript said" aria-label="Undo the correction">${icon("close", 13)}</button>` : ""}
         </span>
       </div>
-      ${I?`<p class="wb-fix-why">${e}</p>`:""}`}let h=!1,tt=0,x=null;const P=()=>dt.status&&dt.status.settings||{},H=()=>l&&l.lang||"ar",O=()=>x&&x.lang===H()?x.st:null;function K(){const t=H();x&&x.lang===t||(x={lang:t,st:null},lt(t).then(e=>{!x||x.lang!==t||(x.st=e,!o.hidden&&(h||u.state==="error"||u.state==="nokey")&&m(u.state,u.message))}).catch(()=>{}))}const et=t=>`${Math.max(1,Math.round((t||0)/1e6))} MB`;function vt(t){const e=Date.now()<tt;return`<div class="wb-source">
-        <button type="button" class="wb-src" data-act="source" aria-haspopup="menu" aria-expanded="${h}"
-          title="Where this meaning comes from. Tap to use another source">${i(Pt(P(),t))}${w("chevron",11)}</button>
-        ${e?`<span class="wb-saved" role="status">${w("check",12)} Saved</span>`:""}
-      </div>`}function yt(){if(!h)return"";const t=ct(P(),O());return`${h?`<div class="wb-srcmenu" role="menu" aria-label="Explain words with">
+      ${fixInfo ? `<p class="wb-fix-why">${why}</p>` : ""}`;
+  }
+
+  // Where the meaning came from (Wiktionary, Wolff's dictionary, AI · the model): a small tag at the
+  // end, always there (before an answer, and after an error, it names the source the setting uses).
+  // Tapping it opens a short menu of the other sources (../defsource.js); a choice is saved as the
+  // Word definitions setting at once and the word is looked up again with it.
+  let menuOpen = false;
+  let savedUntil = 0; // "✓ Saved" shows beside the tag until then
+  let dict = null;    // {lang, st}: this word's language's dictionary here (meaningsStatus), once asked
+  const settings = () => (state.status && state.status.settings) || {};
+  const lang = () => (ctx && ctx.lang) || "ar";
+  const dictHere = () => (dict && dict.lang === lang() ? dict.st : null);
+  function askDict() {
+    const l = lang();
+    if (dict && dict.lang === l) return;
+    dict = { lang: l, st: null };
+    meaningsStatus(l).then((st) => {
+      if (!dict || dict.lang !== l) return;
+      dict.st = st;
+      if (!el.hidden && (menuOpen || current.state === "error" || current.state === "nokey")) render(current.state, current.message);
+    }).catch(() => {});
+  }
+  const mb = (bytes) => `${Math.max(1, Math.round((bytes || 0) / 1e6))} MB`;
+  // (The owner: "The source selector should be up and to the right": the chip sits in the top row,
+  // between the word and the close button, and its menu opens just under that row.)
+  function sourceTag(d) {
+    const saved = Date.now() < savedUntil;
+    return `<div class="wb-source">
+        <button type="button" class="wb-src" data-act="source" aria-haspopup="menu" aria-expanded="${menuOpen}"
+          title="Where this meaning comes from. Tap to use another source">${esc(tagLabel(settings(), d))}${icon("chevron", 11)}</button>
+        ${saved ? `<span class="wb-saved" role="status">${icon("check", 12)} Saved</span>` : ""}
+      </div>`;
+  }
+  function sourceMenu() {
+    if (!menuOpen) return "";
+    const choices = sourceChoices(settings(), dictHere());
+    return `${menuOpen ? `<div class="wb-srcmenu" role="menu" aria-label="Explain words with">
         <div class="wb-srcmenu-title">Explain words with</div>
-        ${t.map(e=>`<button type="button" role="menuitemradio" aria-checked="${e.on}" class="wb-srcopt${e.on?" on":""}"
-            data-act="pick" data-id="${e.id}" ${e.unavailable?"disabled":""}>
-            <span class="wb-srcopt-mark">${e.on?w("check",15):""}</span>
-            <span class="wb-srcopt-text"><span class="wb-srcopt-name">${i(e.label)}${e.recommended?' <span class="badge">Recommended</span>':""}</span><span class="wb-srcopt-detail">${i(e.detail)}</span></span>
-            ${e.download!=null?`<span class="wb-srcopt-dl">${e.download?`Download, ${et(e.download)}`:"Download"}</span>`:""}
+        ${choices.map((c) => `<button type="button" role="menuitemradio" aria-checked="${c.on}" class="wb-srcopt${c.on ? " on" : ""}"
+            data-act="pick" data-id="${c.id}" ${c.unavailable ? "disabled" : ""}>
+            <span class="wb-srcopt-mark">${c.on ? icon("check", 15) : ""}</span>
+            <span class="wb-srcopt-text"><span class="wb-srcopt-name">${esc(c.label)}${c.recommended ? ` <span class="badge">Recommended</span>` : ""}</span><span class="wb-srcopt-detail">${esc(c.detail)}</span></span>
+            ${c.download != null ? `<span class="wb-srcopt-dl">${c.download ? `Download, ${mb(c.download)}` : "Download"}</span>` : ""}
           </button>`).join("")}
         <div class="wb-srcmenu-foot">For every language you study. Also in Settings → Word definitions.</div>
-      </div>`:""}`}function at(){return!c||!c.dictionary_downloading?"":`<p class="wb-muted wb-dlnote">The ${i(k().name||"")} dictionary is downloading. Until it's on this device, the AI answers.</p>`}function nt(){if(!Tt(P(),O()))return"";const t=O();return`<button type="button" data-act="usedict" title="The built-in dictionary explains the words it has; the AI only the rest">${t&&!t.installed&&t.bytes?`Use the dictionary instead (${et(t.bytes)} download)`:"Use the dictionary instead"}</button>`}async function st(t,e){if(!t)return;if(t.kind==="setup"){p.onSettings();return}if(t.on){h=!1,u.state==="error"?A():m(u.state,u.message);return}const n=H();e&&(e.disabled=!0);let a=!1;try{({again:a}=await Et(t,{settings:P(),shown:c,status:async()=>O()||lt(n).catch(()=>null),download:async()=>{await it(n),x=null},downloading:()=>{e&&(e.dataset.act==="usedict"?e.textContent="Downloading the dictionary…":e.querySelector(".wb-srcopt-dl")?.replaceChildren("Downloading…"))},save:_t}))}catch(s){e&&(e.disabled=!1),M(s&&s.message?s.message:String(s),{error:!0});return}h=!1,tt=Date.now()+2200,setTimeout(()=>o.querySelector(".wb-saved")?.remove(),2300),c=null,A(a)}function kt(){if(!zt("classroom"))return"";const t=Yt(f?f.to:l.word);return t?`<div class="wb-teacher">${t.important?'<span class="wb-teacher-imp">Important</span>':""}
-      ${t.meaning?`<div class="wb-row"><span class="wb-label">Teacher</span> <span class="wb-teacher-meaning">${i(t.meaning)}</span></div>`:""}
-      ${t.note?`<div class="wb-row"><span class="wb-label">Teacher's note</span> <span class="wb-teacher-note">${i(t.note)}</span></div>`:""}</div>`:""}function m(t,e=""){u={state:t,message:e};const n=f?f.to:l.word;let a="";if(t==="loading"){const r=(P().definer_mode||"dictionary_first")==="ai";a=`<div class="wb-loading"><span class="spinner"></span> ${v||!r?"Looking up…":"Looking up in context…"}</div>`}else if(t==="nokey")a=`<p class="wb-muted">See what this word means in this sentence: add an AI provider key in Settings.</p>
+      </div>` : ""}`;
+  }
+  // Dictionary first, while this language's dictionary is still downloading: the AI answered this one.
+  function downloadingNote() {
+    if (!def || !def.dictionary_downloading) return "";
+    return `<p class="wb-muted wb-dlnote">The ${esc(L().name || "")} dictionary is downloading. Until it's on this device, the AI answers.</p>`;
+  }
+  // "Use the dictionary instead", beside Try again when the AI failed (and when there is no key).
+  function fallbackButton() {
+    if (!offerDictionary(settings(), dictHere())) return "";
+    const st = dictHere();
+    const label = st && !st.installed && st.bytes ? `Use the dictionary instead (${mb(st.bytes)} download)` : "Use the dictionary instead";
+    return `<button type="button" data-act="usedict" title="The built-in dictionary explains the words it has; the AI only the rest">${label}</button>`;
+  }
+  /** Switch to a source (a choice from sourceChoices, or FALLBACK): its dictionary downloaded first
+   * when it isn't here, the setting saved, the word looked up again. */
+  async function choose(choice, b) {
+    if (!choice) return;
+    if (choice.kind === "setup") { actions.onSettings(); return; }
+    if (choice.on) { // already the source: close the menu (and after a failure, try it again)
+      menuOpen = false;
+      if (current.state === "error") load(); else render(current.state, current.message);
+      return;
+    }
+    const l = lang();
+    if (b) b.disabled = true;
+    let again = false;
+    try {
+      ({ again } = await switchSource(choice, {
+        settings: settings(), shown: def,
+        status: async () => dictHere() || meaningsStatus(l).catch(() => null),
+        download: async () => { await downloadMeanings(l); dict = null; },
+        downloading: () => {
+          if (!b) return;
+          if (b.dataset.act === "usedict") b.textContent = "Downloading the dictionary…";
+          else b.querySelector(".wb-srcopt-dl")?.replaceChildren("Downloading…");
+        },
+        save: saveSettings,
+      }));
+    } catch (err) {
+      if (b) b.disabled = false;
+      toast(err && err.message ? err.message : String(err), { error: true });
+      return;
+    }
+    menuOpen = false;
+    savedUntil = Date.now() + 2200;
+    setTimeout(() => el.querySelector(".wb-saved")?.remove(), 2300);
+    def = null;
+    load(again);
+  }
+
+  /** The teacher's own meaning and note for this word, when the item on screen came from the Classroom
+   * (classnotes.js: kept on this device when it was opened there). Above the dictionary's answer, in every state. */
+  function teacherRows() {
+    if (!feature("classroom")) return "";
+    const n = teacherNote(fix ? fix.to : ctx.word);
+    if (!n) return "";
+    return `<div class="wb-teacher">${n.important ? `<span class="wb-teacher-imp">Important</span>` : ""}
+      ${n.meaning ? `<div class="wb-row"><span class="wb-label">Teacher</span> <span class="wb-teacher-meaning">${esc(n.meaning)}</span></div>` : ""}
+      ${n.note ? `<div class="wb-row"><span class="wb-label">Teacher's note</span> <span class="wb-teacher-note">${esc(n.note)}</span></div>` : ""}</div>`;
+  }
+
+  function render(state, message = "") {
+    current = { state, message };
+    const word = fix ? fix.to : ctx.word;
+    let body = "";
+    if (state === "loading") {
+      // (Only the AI reads the sentence: the dictionary modes just say "Looking up".)
+      const aiOnly = (settings().definer_mode || "dictionary_first") === "ai";
+      body = `<div class="wb-loading"><span class="spinner"></span> ${quick || !aiOnly ? "Looking up…" : "Looking up in context…"}</div>`;
+    } else if (state === "nokey") {
+      body = `<p class="wb-muted">See what this word means in this sentence: add an AI provider key in Settings.</p>
               <div class="row"><button type="button" class="primary" data-act="settings">Set up definitions</button>
-              ${nt()}</div>`;else if(t==="nomeanings")a=`<p class="wb-muted">AI is off, so words are explained by the built-in ${i(k().name||"")} dictionary. It isn't on this device yet: download it once and it works offline.</p>
+              ${fallbackButton()}</div>`;
+    } else if (state === "nomeanings") {
+      body = `<p class="wb-muted">AI is off, so words are explained by the built-in ${esc(L().name || "")} dictionary. It isn't on this device yet: download it once and it works offline.</p>
               <div class="row"><button type="button" class="primary" data-act="getmeanings">Download the dictionary</button>
-              <button type="button" class="ghost" data-act="settings">Settings</button></div>`;else if(t==="error")a=`<p class="wb-error">${i(e)}</p>
+              <button type="button" class="ghost" data-act="settings">Settings</button></div>`;
+    } else if (state === "error") {
+      body = `<p class="wb-error">${esc(message)}</p>
               <div class="row"><button type="button" data-act="retry">Try again</button>
-              ${nt()}
-              ${jt(W)?'<button type="button" data-act="trouble">Troubleshoot</button>':""}
-              <button type="button" class="ghost" data-act="settings">Settings</button></div>`;else if(v){const r=c.grammar&&c.grammar.length||c.forms&&c.forms.length||c.root&&k().root==="Root";a=`${J(c.meaning)}
-        ${r?`<div class="wb-chips">${X(c)}</div>${Z(c)}`:""}${at()}`}else{const r=c,g=k().reading==="below"?r.vocalized:"";a=`
-        ${J(r.meaning)}
-        ${r.explanation?`<p class="wb-expl">${i(r.explanation)}</p>`:""}
-        <div class="wb-chips">${X(r)}</div>
-        ${g?`<div class="wb-reading" ${C()}>${i(g)}</div>`:""}
-        ${r.lemma&&r.lemma!==r.vocalized&&r.lemma!==n?`<div class="wb-row"><span class="wb-label">Dictionary form</span> <span class="ar" ${C()}>${i(r.lemma)}</span></div>`:""}
-        ${r.root&&k().root!=="Root"?`<div class="wb-row"><span class="wb-label">${i(k().root||"Root")}</span> <span class="ar" ${C()}>${i(r.root)}</span></div>`:""}
-        ${Z(r)}
-        ${r.morphology?`<div class="wb-row"><span class="wb-label">Form</span> ${i(r.morphology)}</div>`:""}
-        ${r.other_meanings.length?`<div class="wb-row"><span class="wb-label">Also</span> ${r.other_meanings.map(i).join("; ")}</div>`:""}
-        ${r.msa_equivalent?`<div class="wb-row"><span class="wb-label">${i(k().standard)}</span> <span class="ar" ${C()}>${i(r.msa_equivalent)}</span></div>`:""}
-        ${r.dialect_note?`<div class="wb-row"><span class="wb-label">${i(k().note)}</span> ${i(r.dialect_note)}</div>`:""}
-        ${r.sentence_translation?`<details class="wb-trans"><summary>Sentence translation</summary>${i(r.sentence_translation)}</details>`:""}
-        ${at()}`}U&&t==="ready"&&(a+=`<p class="wb-muted wb-tip">${i($(U.text))}</p>`,Ht(U));const s=c&&t==="ready"&&c.vocalized&&k().reading==="replace"?c.vocalized:n;o.classList.toggle("quick",v),o.innerHTML=`
+              ${fallbackButton()}
+              ${kindOf(lastError) ? `<button type="button" data-act="trouble">Troubleshoot</button>` : ""}
+              <button type="button" class="ghost" data-act="settings">Settings</button></div>`;
+    } else if (quick) {
+      // The dictionary's grammar comes along even here: it is already on the device, and short.
+      const extras = (def.grammar && def.grammar.length) || (def.forms && def.forms.length) || (def.root && L().root === "Root");
+      body = `${meaningRow(def.meaning)}
+        ${extras ? `<div class="wb-chips">${chips(def)}</div>${formRows(def)}` : ""}${downloadingNote()}`;
+    } else {
+      const d = def;
+      // How the word is read (kana, pinyin, IPA) goes under the meaning; where the reading is the
+      // word itself with its marks (Arabic vowels, Russian stress) it replaces the headword instead.
+      const reading = L().reading === "below" ? d.vocalized : "";
+      body = `
+        ${meaningRow(d.meaning)}
+        ${d.explanation ? `<p class="wb-expl">${esc(d.explanation)}</p>` : ""}
+        <div class="wb-chips">${chips(d)}</div>
+        ${reading ? `<div class="wb-reading" ${attrs()}>${esc(reading)}</div>` : ""}
+        ${d.lemma && d.lemma !== d.vocalized && d.lemma !== word ? `<div class="wb-row"><span class="wb-label">Dictionary form</span> <span class="ar" ${attrs()}>${esc(d.lemma)}</span></div>` : ""}
+        ${d.root && L().root !== "Root" ? `<div class="wb-row"><span class="wb-label">${esc(L().root || "Root")}</span> <span class="ar" ${attrs()}>${esc(d.root)}</span></div>` : ""}
+        ${formRows(d)}
+        ${d.morphology ?`<div class="wb-row"><span class="wb-label">Form</span> ${esc(d.morphology)}</div>` : ""}
+        ${d.other_meanings.length ? `<div class="wb-row"><span class="wb-label">Also</span> ${d.other_meanings.map(esc).join("; ")}</div>` : ""}
+        ${d.msa_equivalent ? `<div class="wb-row"><span class="wb-label">${esc(L().standard)}</span> <span class="ar" ${attrs()}>${esc(d.msa_equivalent)}</span></div>` : ""}
+        ${d.dialect_note ? `<div class="wb-row"><span class="wb-label">${esc(L().note)}</span> ${esc(d.dialect_note)}</div>` : ""}
+        ${d.sentence_translation ? `<details class="wb-trans"><summary>Sentence translation</summary>${esc(d.sentence_translation)}</details>` : ""}
+        ${downloadingNote()}`;
+    }
+    if (tip && state === "ready") { body += `<p class="wb-muted wb-tip">${esc(t(tip.text))}</p>`; tipShown(tip); }
+    const shown = def && state === "ready" && def.vocalized && L().reading === "replace" ? def.vocalized : word;
+    el.classList.toggle("quick", quick);
+    el.innerHTML = `
       <div class="wb-head">
-        ${p.onPauseMode&&!p.noAudio?wt():""}
-        <div class="wb-word ar${z()?` wb-phrase${N?" open":""}`:""}" ${C()}>${i(s)}</div>
-        ${j?`<span class="wb-ipa" translate="no" title="${l.lang==="th"?"How it is said (Paiboon romanization, from Wiktionary)":l.lang==="ko"?"How it is said (Revised Romanization of Korean)":"US pronunciation (CMU Pronouncing Dictionary)"}">${i(j)}</span>`:""}
-        ${vt(t==="ready"?c:null)}
-        <button type="button" class="ghost icon wb-close" data-act="close" title="Close (Esc)" aria-label="Close">${w("close",18)}</button>
+        ${actions.onPauseMode && !actions.noAudio ? modeSwitch() : ""}
+        <div class="wb-word ar${phrase() ? ` wb-phrase${phraseOpen ? " open" : ""}` : ""}" ${attrs()}>${esc(shown)}</div>
+        ${ipa ? `<span class="wb-ipa" translate="no" title="${ctx.lang === "th" ? "How it is said (Paiboon romanization, from Wiktionary)" : ctx.lang === "ko" ? "How it is said (Revised Romanization of Korean)" : "US pronunciation (CMU Pronouncing Dictionary)"}">${esc(ipa)}</span>` : ""}
+        ${sourceTag(state === "ready" ? def : null)}
+        <button type="button" class="ghost icon wb-close" data-act="close" title="Close (Esc)" aria-label="Close">${icon("close", 18)}</button>
       </div>
-      ${yt()}
-      ${f?$t():""}
-      <div class="wb-body">${kt()}${a}</div>
+      ${sourceMenu()}
+      ${fix ? fixPill() : ""}
+      <div class="wb-body">${teacherRows()}${body}</div>
       <div class="wb-actions">
-        ${v?`<button type="button" data-act="more" title="${z()?"Show the full explanation of this phrase":"Show the full explanation of this word"}">${w("target",15)} <span class="wb-label">More</span></button>`:""}
-        ${p.noAudio?"":`${z()?`<button type="button" data-act="word" title="Play this phrase again" aria-label="Phrase">${w("sound",15)} <span class="wb-label">Phrase</span></button>`:`<button type="button" data-act="word" title="Play this word again" aria-label="Word">${w("sound",15)} <span class="wb-label">Word</span></button>`}
-        <button type="button" data-act="sentence" title="Play the whole sentence" aria-label="Sentence">${w("sentence",15)} <span class="wb-label">Sentence</span></button>`}
-        ${p.noAudio||p.noFrom||v?"":`<button type="button" data-act="from" title="Continue playing from here" aria-label="Continue">${w("play",15)} <span class="wb-label">Continue</span></button>`}
-        <button type="button" class="${T||S()?"":"primary"}" data-act="save" ${T||S()?"disabled":""}>${w(T||S()?"check":"star",15)} ${T||S()?"Saved":"Save"}</button>
-        ${gt()}
-        ${xt()}
-        ${t==="ready"&&!v?`<button type="button" class="ghost icon" data-act="refresh" title="Ask again" aria-label="Ask again">${w("refresh",15)}</button>`:""}
-        <button type="button" class="ghost icon wb-close wb-close-end" data-act="close" title="Close (Esc)" aria-label="Close">${w("close",18)}</button>
-      </div>`,R(o.querySelector(".wb-mode")),o.querySelector(".wb-actions").before(E),requestAnimationFrame(Q)}async function A(t=!1){const e=++_;m("loading");let n=0;try{const a=new Promise((r,g)=>{n=setTimeout(()=>g(new Error(Gt)),LOOKUP_SECONDS*1e3)}),s=await Promise.race([p.fetch(l,t,{quick:v}),a]);if(e!==_)return;if(c=s,s&&s.correction&&!l.noCorrect&&!l.phrase){if(f={from:l.word,to:s.correction,applied:!1},p.onCorrect)try{const r=await p.onCorrect(s);if(e!==_)return;r&&(f={from:f.from,to:r.word,applied:!0},l={...r.ctx})}catch{}}else s&&s.corrected_from&&!f&&!l.phrase&&(f={from:s.corrected_from,to:l.word,applied:!0});m("ready"),F(),ht()}catch(a){if(e!==_)return;a&&a.message==="NO_KEY"?(K(),m("nokey")):a&&a.message===At?m("nomeanings"):(W=a,K(),m("error",a&&a.message?a.message:String(a)))}finally{clearTimeout(n)}}o.addEventListener("click",async t=>{const e=t.target.closest(".wb-phrase");if(e){N=!N,e.classList.toggle("open",N);return}const n=t.target.closest("button[data-act]");if(n)switch(n.dataset.act){case"close":Y();break;case"sense":{const a=Number(n.dataset.i);Number.isInteger(a)&&q()&&a!==y.at&&(y.at=a,G("tick"),m(u.state,u.message));break}case"mode":{const a=!pauseAfterWord();mt(a),R(n),p.onPauseMode(a);break}case"word":p.onPlayWord();break;case"sentence":p.onPlaySentence();break;case"from":p.onPlayFrom(),Y();break;case"settings":p.onSettings();break;case"retry":A();break;case"getmeanings":n.disabled=!0,n.textContent="Downloading…";try{await it(l&&l.lang||"ar"),A()}catch(a){n.disabled=!1,n.textContent="Try again",M(a&&a.message?a.message:String(a),{error:!0})}break;case"trouble":Ot(W);break;case"source":h=!h,h&&K(),m(u.state,u.message),h&&requestAnimationFrame(()=>{const a=o.querySelector(".wb-srcmenu"),s=a&&[a.closest(".wb-body"),o].find(r=>r.scrollHeight>r.clientHeight);s&&(s.scrollTop+=Math.max(0,a.getBoundingClientRect().bottom-s.getBoundingClientRect().bottom+4))});break;case"pick":await st(ct(P(),O()).find(a=>a.id===n.dataset.id),n);break;case"usedict":await st(Lt,n);break;case"more":v=!1,c=null,A();break;case"refresh":c=null,A(!0);break;case"fixinfo":I=!I,m(u.state,u.message);break;case"undo":{n.disabled=!0;try{l={...(await p.onUndoCorrect(f)).ctx,noCorrect:!0},f=null,c=null,A(!0)}catch(a){n.disabled=!1,M(a&&a.message?a.message:"Couldn't undo that.",{error:!0})}break}case"folder":{n.disabled=!0;const a=l.lang||"ar",s=await Wt({word:l.word,text:c?ut(c,l.word,a).text:l.word,lang:a,current:d.target,card:S()?d.card:null,folders:d.folders});s&&s.folder?d.target=s.folder:s&&s.card?d.card=s.card:s&&s.second&&(d.second=!0),m(u.state,u.message);break}case"important":{if(n.disabled=!0,S()){const a=!d.card.important;try{await Mt(`/vocab/${d.card.id}`,{method:"PATCH",body:{important:a}}),d.card={...d.card,important:a?1:0},G("tick"),M(a?$("Marked important: it comes first in reviews and new words"):$("No longer marked important"))}catch(s){M(s&&s.message?s.message:String(s),{error:!0})}m(u.state,u.message)}else await ot({important:!0})?M($("Saved and marked important: it comes first in reviews and new words")):n.disabled=!1;break}case"save":n.disabled=!0,await ot()||(n.disabled=!1);break}}),o.addEventListener("pointerdown",t=>t.stopPropagation());async function ot({important:t=!1}={}){try{const e=q(),n=Dt(c,e?e[y.at]||e[0]:null),a=d.target.uid,s={...a?{save_folders:[a]}:{},...t?{save_important:!0}:{}};return await p.onSave(Object.keys(s).length?{...n||{},...s}:n),T=!0,d.second=!1,t&&d.card&&(d.card=null),F(),m(u.state,u.message),G("success"),o.classList.add("just-saved"),setTimeout(()=>o.classList.remove("just-saved"),900),!0}catch{return!1}}function xt(){if(!V())return"";const t=S()&&!!d.card.important;return`<button type="button" class="ghost icon wb-important${t?" on":""}" data-act="important" aria-pressed="${t}" aria-label="Important"
-      title="${i(t?$("Marked important. Tap to take the mark off."):$("Important: it comes first in reviews and new words (saves the word if it isn't saved yet)"))}">${w("important",15)}</button>`}function St(t,e,n={}){n.host&&(b=n.host),o.parentNode!==b&&b.append(o),B=!!n.docked,L=t,l=e,c=null,f=null,I=!1,h=!1,N=!1,T=!!n.saved,U=Kt({saved:T}),Object.assign(d,{target:Ft(e.lang||"ar"),folders:[],card:null,second:!1}),v=typeof n.quick=="boolean"?n.quick:bt()==="quick",E.hidden=!0,E.replaceChildren(),E.wbAnchor=t,o.hidden=!1,j="";const a=e;e.phrase||Ut(e.word,e.lang).then(s=>{s&&l===a&&!o.hidden&&(j=s,m(u.state,u.message))}).catch(()=>{}),F(),A()}const rt=()=>{if(!o.isConnected){window.removeEventListener(pt,rt);return}o.hidden||!l||(v=bt()==="quick",c=null,A())};window.addEventListener(pt,rt);function Y(){_++,o.hidden=!0,L=null}return{show:St,hide:Y,position:Q,get open(){return!o.hidden},el:o}}if(typeof document<"u"&&!document.getElementById("wb-teacher-css")){const b=document.createElement("style");b.id="wb-teacher-css",b.textContent=`
+        ${quick ? `<button type="button" data-act="more" title="${phrase() ? "Show the full explanation of this phrase" : "Show the full explanation of this word"}">${icon("target", 15)} <span class="wb-label">More</span></button>` : ""}
+        ${actions.noAudio ? "" : `${phrase() ? `<button type="button" data-act="word" title="Play this phrase again" aria-label="Phrase">${icon("sound", 15)} <span class="wb-label">Phrase</span></button>` : `<button type="button" data-act="word" title="Play this word again" aria-label="Word">${icon("sound", 15)} <span class="wb-label">Word</span></button>`}
+        <button type="button" data-act="sentence" title="Play the whole sentence" aria-label="Sentence">${icon("sentence", 15)} <span class="wb-label">Sentence</span></button>`}
+        ${actions.noAudio || actions.noFrom || quick ? "" : `<button type="button" data-act="from" title="Continue playing from here" aria-label="Continue">${icon("play", 15)} <span class="wb-label">Continue</span></button>`}
+        <button type="button" class="${saved || haveCard() ? "" : "primary"}" data-act="save" ${saved || haveCard() ? "disabled" : ""}>${icon(saved || haveCard() ? "check" : "star", 15)} ${saved || haveCard() ? "Saved" : "Save"}</button>
+        ${folderButton()}
+        ${importantButton()}
+        ${state === "ready" && !quick ? `<button type="button" class="ghost icon" data-act="refresh" title="Ask again" aria-label="Ask again">${icon("refresh", 15)}</button>` : ""}
+        <button type="button" class="ghost icon wb-close wb-close-end" data-act="close" title="Close (Esc)" aria-label="Close">${icon("close", 18)}</button>
+      </div>`;
+    paintSwitch(el.querySelector(".wb-mode"));
+    el.querySelector(".wb-actions").before(xpSlot);
+    requestAnimationFrame(position);
+  }
+
+  async function load(refresh = false) {
+    const my = ++token;
+    render("loading");
+    let limit = 0;
+    try {
+      // Never "Looking up…" for ever (the owner, 2026-12-04, in the web app's reel player): a lookup that hasn't answered
+      // within LOOKUP_SECONDS says so, with Try again.
+      const late = new Promise((_, no) => { limit = setTimeout(() => no(new Error(LOOKUP_LATE)), LOOKUP_SECONDS * 1000); });
+      const d = await Promise.race([actions.fetch(ctx, refresh, { quick }), late]);
+      if (my !== token) return;
+      def = d;
+      if (d && d.correction && !ctx.noCorrect && !ctx.phrase) {
+        // Misheard: show the word that was said, and change the transcript to it.
+        fix = { from: ctx.word, to: d.correction, applied: false };
+        if (actions.onCorrect) {
+          try {
+            const done = await actions.onCorrect(d);
+            if (my !== token) return;
+            if (done) { fix = { from: fix.from, to: done.word, applied: true }; ctx = { ...done.ctx }; }
+          } catch { /* the transcript stays as it was; the popup still shows the word that was said */ }
+        }
+      } else if (d && d.corrected_from && !fix && !ctx.phrase) {
+        fix = { from: d.corrected_from, to: ctx.word, applied: true }; // corrected earlier
+      }
+      render("ready");
+      fillShelf();  // (with the answer: an Arabic card's text has its vowel marks)
+      fillSenses();  // (its meanings, for the bubbles beside the definition)
+    } catch (e) {
+      if (my !== token) return;
+      if (e && e.message === "NO_KEY") { askDict(); render("nokey"); }
+      else if (e && e.message === NO_MEANINGS) render("nomeanings"); // No AI, and this language's dictionary isn't here
+      else { lastError = e; askDict(); render("error", e && e.message ? e.message : String(e)); }
+    } finally {
+      clearTimeout(limit);
+    }
+  }
+
+  el.addEventListener("click", async (e) => {
+    const whole = e.target.closest(".wb-phrase");
+    if (whole) { phraseOpen = !phraseOpen; whole.classList.toggle("open", phraseOpen); return; }
+    const b = e.target.closest("button[data-act]");
+    if (!b) return;
+    switch (b.dataset.act) {
+      case "close": hide(); break;
+      case "sense": {
+        // A meaning bubble: that meaning is shown, and it is the one Save keeps.
+        const i = Number(b.dataset.i);
+        if (Number.isInteger(i) && sensesNow() && i !== senses.at) { senses.at = i; buzz("tick"); render(current.state, current.message); }
+        break;
+      }
+      case "mode": {
+        const pause = !pauseAfterWord();
+        setPauseAfterWord(pause);
+        paintSwitch(b); // just the switch: the rest of the popup stays where it is scrolled
+        actions.onPauseMode(pause);
+        break;
+      }
+      case "word": actions.onPlayWord(); break;
+      case "sentence": actions.onPlaySentence(); break;
+      case "from": actions.onPlayFrom(); hide(); break;
+      case "settings": actions.onSettings(); break;
+      case "retry": load(); break;
+      case "getmeanings":
+        b.disabled = true;
+        b.textContent = "Downloading…";
+        try { await downloadMeanings((ctx && ctx.lang) || "ar"); load(); }
+        catch (err) { b.disabled = false; b.textContent = "Try again"; toast(err && err.message ? err.message : String(err), { error: true }); }
+        break;
+      case "trouble": showTroubleshoot(lastError); break;
+      case "source":
+        menuOpen = !menuOpen;
+        if (menuOpen) askDict();
+        render(current.state, current.message);
+        if (menuOpen) requestAnimationFrame(() => { // the menu in view, scrolling only the popup's own text
+          const m = el.querySelector(".wb-srcmenu");
+          const box = m && [m.closest(".wb-body"), el].find((x) => x.scrollHeight > x.clientHeight);
+          if (box) box.scrollTop += Math.max(0, m.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom + 4);
+        });
+        break;
+      case "pick": await choose(sourceChoices(settings(), dictHere()).find((c) => c.id === b.dataset.id), b); break;
+      case "usedict": await choose(FALLBACK, b); break;
+      case "more": quick = false; def = null; load(); break;
+      case "refresh": def = null; load(true); break;
+      case "fixinfo": fixInfo = !fixInfo; render(current.state, current.message); break;
+      case "undo": {
+        // Put the transcript back as it was, and look the word up again as written.
+        b.disabled = true;
+        try {
+          const back = await actions.onUndoCorrect(fix);
+          ctx = { ...back.ctx, noCorrect: true };
+          fix = null;
+          def = null;
+          load(true);
+        } catch (err) {
+          b.disabled = false;
+          toast(err && err.message ? err.message : "Couldn't undo that.", { error: true });
+        }
+        break;
+      }
+      case "folder": {
+        // Where the next card goes, or (a word they have) which folders its card is in (components/savefolder.js).
+        b.disabled = true;
+        const lang = ctx.lang || "ar";
+        const got = await pickFolder({ word: ctx.word, text: def ? vocabFromDefinition(def, ctx.word, lang).text : ctx.word, lang,
+          current: shelf.target, card: haveCard() ? shelf.card : null, folders: shelf.folders });
+        if (got && got.folder) shelf.target = got.folder;
+        else if (got && got.card) shelf.card = got.card;
+        else if (got && got.second) shelf.second = true;
+        render(current.state, current.message);
+        break;
+      }
+      case "important": {
+        // A word they have: the mark on or off. One not saved yet: saved, marked important (the chosen bubble and the
+        // folder button's folder as Save does). (The owner, 2026-11-21: it replaced "Not known yet".)
+        b.disabled = true;
+        if (haveCard()) {
+          const on = !shelf.card.important;
+          try {
+            await api(`/vocab/${shelf.card.id}`, { method: "PATCH", body: { important: on } });
+            shelf.card = { ...shelf.card, important: on ? 1 : 0 };
+            buzz("tick");
+            toast(on ? t("Marked important: it comes first in reviews and new words") : t("No longer marked important"));
+          } catch (err) { toast(err && err.message ? err.message : String(err), { error: true }); }
+          render(current.state, current.message);
+        } else if (await saveCard({ important: true })) {
+          toast(t("Saved and marked important: it comes first in reviews and new words"));
+        } else b.disabled = false;
+        break;
+      }
+      case "save":
+        // Works with or without a definition (no key, or the lookup failed).
+        b.disabled = true;
+        if (!(await saveCard())) b.disabled = false;
+        break;
+    }
+  });
+  // Don't let clicks inside the bubble reach the transcript (which would seek).
+  el.addEventListener("pointerdown", (e) => e.stopPropagation());
+
+  /**
+   * Save the card: the meaning chosen among the bubbles (short: its fuller wording goes in the card's notes,
+   * components/dictpick.js withSense), into the folder the folder button shows (components/savefolder.js), with no
+   * question (the owner, 2026-11-21: no "Which meaning?" on Save from here). `important`: marked important too (the !
+   * button on a word not saved yet). True once saved; false when saving failed.
+   */
+  async function saveCard({ important = false } = {}) {
+    try {
+      const list = sensesNow();
+      const picked = withSense(def, list ? list[senses.at] || list[0] : null);
+      const into = shelf.target.uid;
+      const extra = { ...(into ? { save_folders: [into] } : {}), ...(important ? { save_important: true } : {}) };
+      await actions.onSave(Object.keys(extra).length ? { ...(picked || {}), ...extra } : picked);
+      saved = true;
+      shelf.second = false;
+      if (important && shelf.card) shelf.card = null;  // (a second card: the one just made is the one marked)
+      fillShelf();  // (its card now: the folder button shows where it is, the ! whether it is important)
+      render(current.state, current.message);
+      buzz("success");
+      el.classList.add("just-saved");
+      setTimeout(() => el.classList.remove("just-saved"), 900);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** The ! button: Important, yellow and pressed when the word's card is marked important (pages/vocab.js shows it
+   * yellow; review/deck.js puts it first). Not in the extension, which has no cards of its own. */
+  function importantButton() {
+    if (!hasFolders()) return "";
+    const on = haveCard() && !!shelf.card.important;
+    return `<button type="button" class="ghost icon wb-important${on ? " on" : ""}" data-act="important" aria-pressed="${on}" aria-label="Important"
+      title="${esc(on ? t("Marked important. Tap to take the mark off.") : t("Important: it comes first in reviews and new words (saves the word if it isn't saved yet)"))}">${icon("important", 15)}</button>`;
+  }
+
+  /** `opts.saved`: this word is already in the vocab list, so the Save button says so.
+   *  `opts.host`: show it in this container from now on, instead of the one it was made in (a
+   *  player with two transcripts shows it in the one the word was tapped in).
+   *  `opts.docked`: it takes its place at the end of that container instead of floating by the
+   *  word (on a computer; a phone always shows it as a sheet).
+   *  `opts.quick`: true or false shows it short or full whatever the lookup switch says (a course word:
+   *  short, components/coursewords.js). */
+  function show(anchorEl, context, opts = {}) {
+    if (opts.host) host = opts.host;
+    if (el.parentNode !== host) host.append(el);
+    docked = !!opts.docked;
+    anchor = anchorEl;
+    ctx = context;
+    def = null;
+    fix = null;
+    fixInfo = false;
+    menuOpen = false;
+    phraseOpen = false;
+    saved = !!opts.saved;
+    tip = wordTip({ saved });
+    Object.assign(shelf, { target: lastFolder(context.lang || "ar"), folders: [], card: null, second: false });
+    quick = typeof opts.quick === "boolean" ? opts.quick : lookupMode() === "quick";
+    xpSlot.hidden = true;
+    xpSlot.replaceChildren();
+    xpSlot.wbAnchor = anchorEl; // (which word's reward goes in it)
+    el.hidden = false;
+    ipa = "";
+    const shownFor = context;
+    if (!context.phrase) pronounceWord(context.word, context.lang).then((p) => {
+      if (p && ctx === shownFor && !el.hidden) { ipa = p; render(current.state, current.message); }
+    }).catch(() => {});
+    fillShelf();
+    load();
+  }
+
+  // The quick / detailed switch was flipped while this popup is open: show the same word the new way.
+  const onLookupMode = () => {
+    if (!el.isConnected) { window.removeEventListener(LOOKUP_EVENT, onLookupMode); return; } // its screen was left
+    if (el.hidden || !ctx) return;
+    quick = lookupMode() === "quick";
+    def = null;
+    load();
+  };
+  window.addEventListener(LOOKUP_EVENT, onLookupMode);
+
+  function hide() {
+    token++;
+    el.hidden = true;
+    anchor = null;
+  }
+
+  return { show, hide, position, get open() { return !el.hidden; }, el };
+}
+
+// The teacher's line (prototype "classroom"): plain, above the dictionary's answer.
+if (typeof document !== "undefined" && !document.getElementById("wb-teacher-css")) {
+  const style = document.createElement("style");
+  style.id = "wb-teacher-css";
+  style.textContent = `
     .wb-teacher { border: 1px solid var(--line); border-radius: var(--r-s); padding: var(--s-8) var(--s-12); margin-bottom: var(--s-8); background: var(--surface-2); }
     .wb-teacher-imp { display: inline-block; font-size: var(--fs-12); font-weight: 700; color: var(--teal-ink); background: var(--teal); border-radius: var(--r-pill); corner-shape: round; padding: 1px var(--s-12); margin-bottom: var(--s-4); }
     .wb-teacher-meaning { font-weight: 600; font-size: 1.05em; }
     .wb-teacher-note { white-space: pre-wrap; }
     .w.tw-important { border-bottom: 2px solid var(--teal); }
-  `,document.head.append(b)}
-//# sourceMappingURL=wordbubble.js.map
+  `;
+  document.head.append(style);
+}

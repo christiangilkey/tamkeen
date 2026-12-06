@@ -1,2 +1,150 @@
-body{padding-top:env(safe-area-inset-top)}.topbar{padding:var(--s-8) var(--s-12);gap:var(--s-8)}.brand span{display:inline;font-size:var(--fs-16)}.tabbar{flex:none;position:relative;display:flex;border-top:1px solid var(--line);background:var(--surface);padding-bottom:env(safe-area-inset-bottom)}.tabbar a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:var(--s-4);padding:var(--s-8) 0;font-size:var(--fs-12);font-weight:600;color:var(--ink-2);transition:transform var(--t-quick) var(--ease-out),color var(--t-quick) var(--ease-out)}.tabbar a:hover{text-decoration:none}.tabbar a.active{color:var(--teal)}.tabbar .ico{color:inherit;height:24px;display:grid;place-items:center}.tabbar .ico svg{display:block;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}.tabbar a.active .ico svg{stroke-width:2.1}.tabbar a.active .ic .fill{opacity:.22}.tabbar a:active .ico svg{transform:scale(.9)}.tabbar .nav-count{top:var(--s-4);margin-inline-start:var(--s-24)}.tab-blob{position:absolute;left:0;top:0;width:52px;height:3px;background:var(--teal);pointer-events:none;opacity:0;will-change:transform}.tabbar.has-blob a{z-index:1}body.in-player .tabbar{display:none}.library{display:block;height:auto;min-height:100%}.sidebar{border-right:none;border-bottom:1px solid var(--line);max-height:none;padding:var(--s-8) var(--s-12);gap:var(--s-8);overflow:visible}.lib-main{overflow:visible}#podcast-list{padding-top:var(--s-4);margin-bottom:var(--s-4)}.lib-bar{top:0;margin:0 calc(-1 * var(--s-12)) var(--s-8);padding:var(--s-8) var(--s-12) var(--s-4)}.lib-bar .kind-row{flex-direction:row;overflow-x:auto;gap:var(--s-8);padding:0 0 var(--s-4);scrollbar-width:none}.lib-bar .kind-row::-webkit-scrollbar{display:none}.lib-bar .kind-row .feed-item{flex:none;flex-direction:row;width:auto;gap:var(--s-8);padding:var(--s-8) var(--s-12) var(--s-8) var(--s-12);border-radius:var(--r-pill);corner-shape:round;background:var(--surface-2)}.lib-bar .kind-row .feed-item.active{background:var(--teal-tint);color:var(--teal)}.lib-bar .kind-row .feed-item .ph.all{width:20px;height:20px;background:transparent;color:inherit}.lib-bar .kind-row .feed-item .ph.all svg{width:20px;height:20px}.lib-bar .kind-row .feed-item .t{font-size:var(--fs-14);font-weight:600;white-space:nowrap;-webkit-line-clamp:1}.lib-bar .filter-row{flex-wrap:wrap;gap:0 var(--s-8)}.lib-bar .filter-row .tabs{flex:1 0 100%;margin:var(--s-4) 0}.lib-bar #title-filter{flex:1 0 100%;min-width:0;min-height:34px;margin:var(--s-4) 0 var(--s-4)}.lib-bar .toolbar{padding:var(--s-4) 0 var(--s-8);gap:var(--s-8)}.lib-bar .toolbar button{min-height:32px;padding:var(--s-4) var(--s-12);font-size:var(--fs-14)}.lib-bar .toolbar #refresh{padding:var(--s-4) var(--s-8)}.add-fab{right:16px;bottom:calc(76px + env(safe-area-inset-bottom))}body:has(.add-fab) .toasts{bottom:calc(144px + env(safe-area-inset-bottom))}body:has(.reelplay,.player.video) .toasts{top:calc(52px + env(safe-area-inset-top));top:calc(anchor(--tk-player-top bottom,calc(44px + env(safe-area-inset-top))) + var(--s-8))}.feed-list{flex-direction:row;overflow-x:auto;gap:var(--s-8);padding-bottom:var(--s-4)}.feed-item{flex:none;flex-direction:column;width:84px;text-align:center;gap:var(--s-4);padding:var(--s-4)}.feed-item .t{font-size:var(--fs-12);-webkit-line-clamp:2}.feed-item .small{display:none}.feed-item img,.feed-item .ph{width:56px;height:56px}.lib-main{padding:0 var(--s-12) var(--s-64)}.lib-head img{width:56px;height:56px}.lib-head h1{font-size:var(--fs-20)}.toolbar{top:0}.ep{grid-template-columns:auto 44px 1fr;padding:var(--s-12) 0;gap:var(--s-8)}.ep img,.ep .ph{width:44px;height:44px}.ep .status{grid-column:1 / -1;align-items:stretch;min-width:0}.ep .status .row{justify-content:flex-end}.page{padding:var(--s-12) var(--s-12) var(--s-24)}.settings select,.settings input[type=text],.settings input[type=password]{width:100%}.stack-label{display:flex;flex-direction:column;gap:var(--s-4);font-size:var(--fs-14);color:var(--ink-2)}.vocab-item{grid-template-columns:1fr}.toasts{left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));align-items:stretch}.toast{max-width:none}@media(min-width:640px){.toasts{align-items:flex-end}.toast{max-width:min(420px,100%)}}button,.btn{min-height:44px}.tabbar a{position:relative}#view{overflow-x:hidden}.update-notice{left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:none}.top-search{display:inline-flex;align-items:center;gap:var(--s-8)}.top-ico{display:inline-flex}.top-install{margin-inline-start:auto;color:var(--ink);padding:0;width:36px;height:36px;min-width:0;display:inline-grid;place-items:center;position:relative;border-radius:50%;corner-shape:round;isolation:isolate}.top-install+.top-search,.top-install~.top-help{margin-inline-start:var(--s-4)}.install-steps{margin:0;padding-inline-start:var(--s-24);display:grid;gap:var(--s-8);line-height:var(--lh-text)}.top-reconnect{margin-inline-start:auto;display:inline-flex;align-items:center;gap:var(--s-8);padding:var(--s-4) var(--s-12);min-height:0;border:0;border-radius:var(--r-pill);corner-shape:round;background:var(--alert);color:var(--teal-ink);font-size:var(--fs-14)}.top-reconnect[hidden]{display:none}.top-install+.top-reconnect{margin-inline-start:var(--s-4)}.top-reconnect:not([hidden])+.top-search{margin-inline-start:var(--s-4)}@media(max-width:420px){.top-reconnect span{display:none}.top-reconnect{padding:var(--s-8)}}.top-refresh{width:36px;height:36px}.top-install~.top-refresh{margin-inline-start:var(--s-4)}.top-reconnect:not([hidden])~.top-refresh{display:none}.top-reconnect:not([hidden])~.top-search{margin-inline-start:var(--s-4)}@media(max-width:420px){.topbar{gap:var(--s-4)}.top-install~.top-search{width:36px;height:36px;padding:0;justify-content:center}.top-install~.top-search span:not(.top-ico){display:none}}.version-banner:has(.version-banner-list:not([hidden])){border-radius:var(--r-s);padding-bottom:var(--s-12)}.top-install~.top-help,.top-reconnect:not([hidden])~.top-help{margin-inline-start:var(--s-4)}.top-help,.xp-badge{width:36px;height:36px}@media(max-width:420px){.top-search{width:36px;height:36px;padding:0;justify-content:center}.top-search span:not(.top-ico){display:none}}
-/*# sourceMappingURL=mobile.css.map */
+/* Phone layout on top of the shared desktop styles. */
+body { padding-top: env(safe-area-inset-top); }
+.topbar { padding: var(--s-8) var(--s-12); gap: var(--s-8); }
+.brand span { display: inline; font-size: var(--fs-16); }
+
+/* The bottom tabs: labelled line icons on the page's surface, a hairline above. The tab you're on is teal, with a
+   short teal line at the bar's top edge that slides from tab to tab (swipe.js); nothing tinted behind the icons. */
+.tabbar {
+  flex: none;
+  position: relative;
+  display: flex;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar a {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-8) 0;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: transform var(--t-quick) var(--ease-out), color var(--t-quick) var(--ease-out);
+}
+.tabbar a:hover { text-decoration: none; }
+.tabbar a.active { color: var(--teal); }
+.tabbar .ico { color: inherit; height: 24px; display: grid; place-items: center; }
+.tabbar .ico svg { display: block; transition: transform .18s cubic-bezier(.3, 1.6, .5, 1); }
+.tabbar a.active .ico svg { stroke-width: 2.1; }
+.tabbar a.active .ic .fill { opacity: .22; }
+.tabbar a:active .ico svg { transform: scale(.9); }
+.tabbar .nav-count { top: var(--s-4); margin-inline-start: var(--s-24); }
+.tab-blob { position: absolute; left: 0; top: 0; width: 52px; height: 3px; background: var(--teal); pointer-events: none; opacity: 0; will-change: transform; }
+.tabbar.has-blob a { z-index: 1; }
+/* The player has its own controls bar at the bottom; hide the tabs there. */
+body.in-player .tabbar { display: none; }
+
+/* Library: one page that scrolls as a whole (the parts inside it don't scroll on their own, or
+   the episodes would be squeezed into a sliver under everything else). The side list becomes
+   strips that scroll sideways: the kinds of thing, then (under "Podcasts") the podcasts. */
+.library { display: block; height: auto; min-height: 100%; }
+.sidebar { border-right: none; border-bottom: 1px solid var(--line); max-height: none; padding: var(--s-8) var(--s-12); gap: var(--s-8); overflow: visible; }
+.lib-main { overflow: visible; }
+#podcast-list { padding-top: var(--s-4); margin-bottom: var(--s-4); }
+/* The header row that stays at the top (web/css/media.css): here it starts with the kinds, as
+   small pills in one line that scrolls sideways. */
+.lib-bar { top: 0; margin: 0 calc(-1 * var(--s-12)) var(--s-8); padding: var(--s-8) var(--s-12) var(--s-4); }
+.lib-bar .kind-row { flex-direction: row; overflow-x: auto; gap: var(--s-8); padding: 0 0 var(--s-4); scrollbar-width: none; }
+.lib-bar .kind-row::-webkit-scrollbar { display: none; }
+.lib-bar .kind-row .feed-item { flex: none; flex-direction: row; width: auto; gap: var(--s-8); padding: var(--s-8) var(--s-12) var(--s-8) var(--s-12); border-radius: var(--r-pill); corner-shape: round; background: var(--surface-2); }
+/* The chosen kind: a dark teal pill with a teal edge, so its white icon and label read as well as the others'. */
+.lib-bar .kind-row .feed-item.active { background: var(--teal-tint); color: var(--teal); }
+.lib-bar .kind-row .feed-item .ph.all { width: 20px; height: 20px; background: transparent; color: inherit; }
+.lib-bar .kind-row .feed-item .ph.all svg { width: 20px; height: 20px; }
+.lib-bar .kind-row .feed-item .t { font-size: var(--fs-14); font-weight: 600; white-space: nowrap; -webkit-line-clamp: 1; }
+/* The status pills get the whole width; "Filter by title" has its own line under them. */
+.lib-bar .filter-row { flex-wrap: wrap; gap: 0 var(--s-8); }
+.lib-bar .filter-row .tabs { flex: 1 0 100%; margin: var(--s-4) 0; }
+.lib-bar #title-filter { flex: 1 0 100%; min-width: 0; min-height: 34px; margin: var(--s-4) 0 var(--s-4); }
+.lib-bar .toolbar { padding: var(--s-4) 0 var(--s-8); gap: var(--s-8); }
+.lib-bar .toolbar button { min-height: 32px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); }
+.lib-bar .toolbar #refresh { padding: var(--s-4) var(--s-8); }
+/* The + button sits above the tab bar, in thumb reach. */
+.add-fab { right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); }
+body:has(.add-fab) .toasts { bottom: calc(144px + env(safe-area-inset-bottom)); }
+/* In the reel and video players messages go to the top, under the player's top bar (media.css); where anchor
+   positioning is missing, just under the bar's usual place, below the phone's status bar. */
+body:has(.reelplay, .player.video) .toasts { top: calc(52px + env(safe-area-inset-top));
+  top: calc(anchor(--tk-player-top bottom, calc(44px + env(safe-area-inset-top))) + var(--s-8)); }
+.feed-list { flex-direction: row; overflow-x: auto; gap: var(--s-8); padding-bottom: var(--s-4); }
+.feed-item { flex: none; flex-direction: column; width: 84px; text-align: center; gap: var(--s-4); padding: var(--s-4); }
+.feed-item .t { font-size: var(--fs-12); -webkit-line-clamp: 2; }
+.feed-item .small { display: none; }
+.feed-item img, .feed-item .ph { width: 56px; height: 56px; }
+.lib-main { padding: 0 var(--s-12) var(--s-64); }
+.lib-head img { width: 56px; height: 56px; }
+.lib-head h1 { font-size: var(--fs-20); }
+.toolbar { top: 0; }
+.ep { grid-template-columns: auto 44px 1fr; padding: var(--s-12) 0; gap: var(--s-8); }
+.ep img, .ep .ph { width: 44px; height: 44px; }
+.ep .status { grid-column: 1 / -1; align-items: stretch; min-width: 0; }
+.ep .status .row { justify-content: flex-end; }
+
+.page { padding: var(--s-12) var(--s-12) var(--s-24); }
+.settings select, .settings input[type=text], .settings input[type=password] { width: 100%; }
+.stack-label { display: flex; flex-direction: column; gap: var(--s-4); font-size: var(--fs-14); color: var(--ink-2); }
+.vocab-item { grid-template-columns: 1fr; }
+/* Messages: the width of a phone's screen less its margins; in a wider window (the web app on a
+   computer, a tablet) a box at the bottom right as on the desktop, never a bar across the window. */
+.toasts { left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); align-items: stretch; }
+.toast { max-width: none; }
+@media (min-width: 640px) {
+  .toasts { align-items: flex-end; }
+  .toast { max-width: min(420px, 100%); }
+}
+button, .btn { min-height: 44px; } /* a fingertip (DESIGN.md) */
+.tabbar a { position: relative; }
+
+#view { overflow-x: hidden; }
+
+/* The update popup sits above the tab bar, in thumb reach. */
+.update-notice { left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); max-width: none; }
+
+.top-search { display: inline-flex; align-items: center; gap: var(--s-8); }
+.top-ico { display: inline-flex; }
+
+/* The web app's "add to home screen" button and its steps (web-install.js) */
+.top-install { margin-inline-start: auto; color: var(--ink); padding: 0; width: 36px; height: 36px; min-width: 0; display: inline-grid; place-items: center; position: relative; border-radius: 50%; corner-shape: round; isolation: isolate; }
+/* (a plain icon like its neighbours: the spinning purple ring went, the owner 2026-11-27; DESIGN.md: a calm bar) */
+.top-install + .top-search, .top-install ~ .top-help { margin-inline-start: var(--s-4); }
+.install-steps { margin: 0; padding-inline-start: var(--s-24); display: grid; gap: var(--s-8); line-height: var(--lh-text); }
+
+
+/* The web app's "Reconnect Google" (app.js boot): a small pill in the top bar while Google's hour-long pass has run out. */
+.top-reconnect { margin-inline-start: auto; display: inline-flex; align-items: center; gap: var(--s-8); padding: var(--s-4) var(--s-12); min-height: 0;
+  border: 0; border-radius: var(--r-pill); corner-shape: round; background: var(--alert); color: var(--teal-ink); font-size: var(--fs-14); } /* (it needs you: the alert colour) */
+.top-reconnect[hidden] { display: none; }
+.top-install + .top-reconnect { margin-inline-start: var(--s-4); }
+.top-reconnect:not([hidden]) + .top-search { margin-inline-start: var(--s-4); }
+@media (max-width: 420px) { .top-reconnect span { display: none; } .top-reconnect { padding: var(--s-8); } }
+/* The refresh button (components/refreshbutton.js) sits just before Search; while "Reconnect Google"
+   shows it steps aside (that button does the same). */
+.top-refresh { width: 36px; height: 36px; }
+.top-install ~ .top-refresh { margin-inline-start: var(--s-4); }
+.top-reconnect:not([hidden]) ~ .top-refresh { display: none; }
+.top-reconnect:not([hidden]) ~ .top-search { margin-inline-start: var(--s-4); }
+/* A narrow phone: tighter gaps; with the web app's install button there too, Search is its icon alone. */
+@media (max-width: 420px) {
+  .topbar { gap: var(--s-4); }
+  .top-install ~ .top-search { width: 36px; height: 36px; padding: 0; justify-content: center; }
+  .top-install ~ .top-search span:not(.top-ico) { display: none; }
+}
+
+/* "Updated to version …": its look is in app.css (web/js/versionbanner.js, every version). */
+/* With the list open the pill becomes a rounded card. */
+.version-banner:has(.version-banner-list:not([hidden])) { border-radius: var(--r-s); padding-bottom: var(--s-12); }
+
+/* The "?" (components/helpbutton.js) sits just before refresh. After the web app's install button or
+   "Reconnect Google" it keeps close to them; on a narrow phone Search is its icon alone, to make room. */
+.top-install ~ .top-help, .top-reconnect:not([hidden]) ~ .top-help { margin-inline-start: var(--s-4); }
+.top-help { width: 36px; height: 36px; }
+.xp-badge { width: 36px; height: 36px; } /* the game's level badge (game/xpbadge.js), just before the "?" */
+@media (max-width: 420px) {
+  .top-search { width: 36px; height: 36px; padding: 0; justify-content: center; }
+  .top-search span:not(.top-ico) { display: none; }
+}

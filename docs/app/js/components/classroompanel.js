@@ -1,13 +1,370 @@
-import{api as R,h as m,toast as A}from"../app.js";import{t as e}from"../i18n.js";import{icon as E}from"../icons.js";import*as N from"../dliclass.js";import{MEDIA_KINDS as H,acceptMediaInfo as z,classPayload as X,mediaFromEpisode as F,mineOf as Z,openMedia as ee,rememberMine as te,sendToClass as re}from"./sendmedia.js";import{gunzipText as ae}from"../sharetext.js";import{asWords as K}from"../classwords.js";import{importantKeys as ne,keepNotes as oe,noteKey as $}from"../classnotes.js";import{askName as j,confirmBox as D,openModal as U}from"./modal.js";const B="tamkeenClassPick",W="tamkeenRoomTaken",J=a=>{try{return localStorage.getItem(a)}catch{return null}},G=(a,I)=>{try{localStorage.setItem(a,I)}catch{}},P=()=>{try{const a=JSON.parse(J(W)||"{}");return a&&typeof a=="object"?a:{}}catch{return{}}},se=(a,I)=>{const c=P();c[a]=I,G(W,JSON.stringify(Object.fromEntries(Object.entries(c).slice(-600))))},Q=a=>a?new Date(a).toLocaleDateString(void 0,{year:"numeric",month:"short",day:"numeric"}):"",V={youtube:"video",podcast:"podcast",reel:"reel",words:"list",recording:"podcast"};export async function take(a,I=N.postFile){let c=a.item;const p=await I(a.path);if(p)try{c={...a.item,transcript:await ae(p)}}catch{}const w=P()[a.id],d=await z(K(a.item),K(c));if(d.episode&&d.episode.id){const x=d.text&&d.text.segments;if(x&&x.length&&(d.keptOwn||w))try{await R(`/episodes/${d.episode.id}/transcript`,{method:"PUT",body:{segments:x,model:"teacher"}})}catch{}oe(d.episode.id,a.notes),se(a.id,{ep:d.episode.id,at:a.updated_at})}return d}async function ie(a,I){const c=a.notes.filter(s=>s.important);if(!c.length)return 0;const p=a.item.language||I||"",w=a.item.title.slice(0,60);let d=null;try{d=(await R(`/vocab/folders?language=${encodeURIComponent(p)}`)||[]).find(n=>n.name===w)||await R("/vocab/folders",{method:"POST",body:{name:w,language:p}})}catch{d=null}let x=[];try{const s=await R("/vocab");x=Array.isArray(s)?s:s&&s.items||[]}catch{}const M=new Map(x.filter(s=>!s.language||!p||s.language===p).map(s=>[$(s.text),s])),O=c.map(s=>M.get($(s.w))).filter(Boolean),L=c.filter(s=>!M.has($(s.w)));if(d&&O.length)try{await R("/vocab/bulk-folders",{method:"POST",body:{ids:O.map(s=>s.id),add:[d.uid]}})}catch{}const _=L.map(s=>({text:s.w,meaning:s.meaning,notes:s.note,sentence:s.s,source:a.item.title,language:p,folders:d?[d.uid]:[]}));for(let s=0;s<_.length;s+=100){const n=await R("/vocab/batch",{method:"POST",body:{cards:_.slice(s,s+100)}});for(const t of n&&n.cards||[])try{await R(`/vocab/${t.id}`,{method:"PATCH",body:{important:!0}})}catch{}}return _.length}function ce(a){const I=U({title:a.item.title,wide:!0}),c=m('<div class="crm-notes"></div>');for(const p of a.notes){const w=m(`<div class="crm-note"><div class="crm-note-top"><strong class="ar" translate="no"></strong><span class="crm-imp" hidden>Important</span></div>
-      <p class="crm-note-meaning" hidden></p><p class="small muted crm-note-text" hidden></p><p class="small muted crm-note-s ar" translate="no" hidden></p></div>`);w.querySelector("strong").textContent=p.w,w.querySelector(".crm-imp").hidden=!p.important;for(const[d,x]of[[".crm-note-meaning",p.meaning],[".crm-note-text",p.note],[".crm-note-s",p.s]]){const M=w.querySelector(d);M.textContent=x,M.hidden=!x}c.append(w)}I.body.append(c)}export function classroomPanel(a,I){let c=!0,p=null;a.innerHTML="";const w=m(`<div class="crm"><div class="crm-top"><div><h2>Classroom</h2>
+// The Classroom (prototype "classroom"): a kind in the Library that a DLI teacher and their students share.
+// A teacher adds things from the rest of their Library (the paper-airplane button → "Class: …", or "Add from my
+// library" here), sorts them into folders, and updates one in place after changing its transcript or their notes
+// on its words. Students see the same folders and items, open one (it goes into their own Library with the
+// teacher's transcript), see the teacher's notes in the word popup (components/wordbubble.js, classnotes.js), and
+// can put the words the teacher marked important into their flashcards.
+//
+// The teacher's notes are the teacher's own flashcards of that item: a card marked "!" is an important word, the
+// card's meaning is the teacher's definition, its grammar notes are the note. Nothing new to learn to use.
+// The online side is supabase/v17-dli-classroom.sql (through dliclass.js); on a database without it the panel
+// shows what v15 has: the plain list of things sent to the class. Shared by the computer, the phones and the web app.
+
+import { api, h, toast } from "../app.js";
+import { t } from "../i18n.js";
+import { icon } from "../icons.js";
+import * as cls from "../dliclass.js";
+import { MEDIA_KINDS, acceptMediaInfo, classPayload, mediaFromEpisode, mineOf, openMedia, rememberMine, sendToClass } from "./sendmedia.js";
+import { gunzipText } from "../sharetext.js";
+import { asWords } from "../classwords.js";
+import { importantKeys, keepNotes, noteKey } from "../classnotes.js";
+import { askName, confirmBox, openModal } from "./modal.js";
+
+const PICK_KEY = "tamkeenClassPick";   // the class last looked at (shared with the Class tab)
+const TAKEN_KEY = "tamkeenRoomTaken";  // post id -> { ep: my local copy's id, at: the item's updated_at when I took it }
+const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage off */ } };
+const taken = () => { try { const v = JSON.parse(read(TAKEN_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
+const keepTaken = (id, rec) => { const m = taken(); m[id] = rec; write(TAKEN_KEY, JSON.stringify(Object.fromEntries(Object.entries(m).slice(-600)))); };
+const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
+const KIND_ICON = { youtube: "video", podcast: "podcast", reel: "reel", words: "list", recording: "podcast" };
+
+/** Put a classroom item into my own Library (or bring my copy up to date). Resolves to { episode, hash }.
+ *  (`fetchFile`: how its words are fetched; a class guest's browser has its own, classguest.js guestFile.) */
+export async function take(p, fetchFile = cls.postFile) {
+  let raw = p.item;
+  const file = await fetchFile(p.path);
+  if (file) { try { raw = { ...p.item, transcript: await gunzipText(file) }; } catch { /* without its words then */ } }
+  const had = taken()[p.id];
+  const r = await acceptMediaInfo(asWords(p.item), asWords(raw));
+  if (r.episode && r.episode.id) {
+    // My copy had a transcript already (my own, or the teacher's older one): the teacher's newest one replaces it.
+    const lines = r.text && r.text.segments;
+    if (lines && lines.length && (r.keptOwn || had)) {
+      try { await api(`/episodes/${r.episode.id}/transcript`, { method: "PUT", body: { segments: lines, model: "teacher" } }); } catch { /* the older words stay */ }
+    }
+    keepNotes(r.episode.id, p.notes);
+    keepTaken(p.id, { ep: r.episode.id, at: p.updated_at });
+  }
+  return r;
+}
+
+/** The teacher's important words of an item, into my flashcards, in a folder named after it. Resolves to how many
+ * cards were made (words I have already are put in the folder, not made twice). */
+async function addImportant(p, language) {
+  const words = p.notes.filter((n) => n.important);
+  if (!words.length) return 0;
+  const lang = p.item.language || language || "";
+  const name = p.item.title.slice(0, 60);
+  let folder = null;
+  try {
+    const folders = await api(`/vocab/folders?language=${encodeURIComponent(lang)}`);
+    folder = (folders || []).find((f) => f.name === name) || await api("/vocab/folders", { method: "POST", body: { name, language: lang } });
+  } catch { folder = null; }
+  let mine = [];
+  try { const v = await api("/vocab"); mine = Array.isArray(v) ? v : (v && v.items) || []; } catch { /* make them all */ }
+  const have = new Map(mine.filter((c) => !c.language || !lang || c.language === lang).map((c) => [noteKey(c.text), c]));
+  const old = words.map((n) => have.get(noteKey(n.w))).filter(Boolean);
+  const fresh = words.filter((n) => !have.has(noteKey(n.w)));
+  if (folder && old.length) {
+    try { await api("/vocab/bulk-folders", { method: "POST", body: { ids: old.map((c) => c.id), add: [folder.uid] } }); } catch { /* they stay where they are */ }
+  }
+  const cards = fresh.map((n) => ({ text: n.w, meaning: n.meaning, notes: n.note, sentence: n.s, source: p.item.title, language: lang, folders: folder ? [folder.uid] : [] }));
+  for (let i = 0; i < cards.length; i += 100) {
+    const r = await api("/vocab/batch", { method: "POST", body: { cards: cards.slice(i, i + 100) } });
+    // (marked important, as the teacher marked them: first in reviews)
+    for (const c of (r && r.cards) || []) { try { await api(`/vocab/${c.id}`, { method: "PATCH", body: { important: true } }); } catch { /* an ordinary card then */ } }
+  }
+  return cards.length;
+}
+
+/** The teacher's words of an item, in a box. */
+function showNotes(p) {
+  const box = openModal({ title: p.item.title, wide: true });
+  const view = h(`<div class="crm-notes"></div>`);
+  for (const n of p.notes) {
+    const row = h(`<div class="crm-note"><div class="crm-note-top"><strong class="ar" translate="no"></strong><span class="crm-imp" hidden>Important</span></div>
+      <p class="crm-note-meaning" hidden></p><p class="small muted crm-note-text" hidden></p><p class="small muted crm-note-s ar" translate="no" hidden></p></div>`);
+    row.querySelector("strong").textContent = n.w;
+    row.querySelector(".crm-imp").hidden = !n.important;
+    for (const [sel, value] of [[".crm-note-meaning", n.meaning], [".crm-note-text", n.note], [".crm-note-s", n.s]]) {
+      const el = row.querySelector(sel);
+      el.textContent = value;
+      el.hidden = !value;
+    }
+    view.append(row);
+  }
+  box.body.append(view);
+}
+
+export function classroomPanel(el, language) {
+  let alive = true;
+  let me = null;
+  el.innerHTML = "";
+  const page = h(`<div class="crm"><div class="crm-top"><div><h2>Classroom</h2>
     <p class="small muted crm-sub"></p></div><div class="crm-acts"></div></div>
-    <div class="crm-picker" role="radiogroup" hidden></div><div class="crm-body"><p class="small muted">Loading…</p></div></div>`);a.append(w);const d=w.querySelector(".crm-body"),x=w.querySelector(".crm-acts"),M=(n,t=null)=>{d.innerHTML="";const l=m('<p class="muted crm-say"></p>');if(l.textContent=n,d.append(l),t){const y=m('<div class="set-actions"><a class="btn primary"></a></div>');y.firstChild.href=t.href,y.firstChild.textContent=t.label,d.append(y)}};async function O(){const n=await N.refresh();if(!c)return;if(x.innerHTML="",w.querySelector(".crm-picker").hidden=!0,n.notReady){M(e("Classes aren't switched on yet."));return}if(!n.signedIn||!n.me){M(n.signedIn?n.error&&n.error.message||e("Couldn't reach the online service."):e("Sign in under Settings → DLI students to see your classroom."),{href:"#/settings?s=dli",label:e("Open DLI students")});return}if(p=n.me,!p.classes.length){M(p.teacher||p.owner?e("You have no classes yet. Make one in the Class tab, then add things here for your students."):e("You aren't in a class yet. Your teacher can invite you by your username, or give you a class code."),{href:"#/class",label:e("Open the Class tab")});return}const t=J(B),l=p.classes.find(h=>`${h.role}:${h.id}`===t)||p.classes[0],y=w.querySelector(".crm-picker");y.innerHTML="",y.hidden=p.classes.length<2;for(const h of p.classes){const C=m('<button type="button" role="radio"><span translate="no"></span></button>');C.firstChild.textContent=h.name;const r=h.id===l.id&&h.role===l.role;C.classList.toggle("on",r),C.setAttribute("aria-checked",String(r)),C.onclick=()=>{G(B,`${h.role}:${h.id}`),O()},y.append(C)}w.querySelector(".crm-sub").textContent=l.role==="teacher"?e("What you add here, your students of {0} see: its transcript as you corrected it, the words you marked important, your meanings and your notes.",l.name):e("What your teachers of {0} added for you. Open one and it goes into Content with their transcript and their notes on its words.",l.name),await L(l)}async function L(n){const t=n.role==="teacher";let l,y=!1;try{l=await N.classroom(n.id)}catch(r){if(!c)return;if(!r.notReady){M(r.message);return}try{l={folders:[],items:(await N.classPosts(n.id)).map(f=>({...f,notes:[],folder:"",updated_at:f.created_at}))},y=!0}catch(f){c&&M(f.notReady?e("The classroom isn't switched on yet."):f.message);return}}if(!c)return;if(d.innerHTML="",x.innerHTML="",t){const r=m(`<button type="button" class="primary">${E("plus",18)} <span>Add from my library</span></button>`);if(r.onclick=()=>s(n,l.folders,()=>{c&&L(n)}),x.append(r),!y){const f=m('<button type="button">New folder</button>');f.onclick=async()=>{const k=(await j(e("Name the folder"),e("Folder name"),{ok:e("Make the folder")})).slice(0,60);if(k){try{await N.folderSave(n.id,k)}catch(S){A(S.message,{error:!0})}c&&L(n)}},x.append(f)}}if(!l.items.length&&!l.folders.length){const r=m('<p class="muted crm-say"></p>');r.textContent=t?e("Nothing here yet. Add something from Content, or press the paper-airplane button on any player or row in Content and pick this class."):e("Your teachers haven't added anything yet."),d.append(r);return}const h=P(),C=r=>{const f=l.items.filter(S=>S.folder===(r?r.id:""));if(!r&&!f.length)return;const k=m('<section class="crm-folder"><div class="crm-folder-head"><h3></h3><span class="small muted"></span><span class="crm-folder-acts"></span></div><div class="crm-list"></div></section>');if(k.querySelector("h3").textContent=r?r.name:l.folders.length?e("Not in a folder"):e("Everything"),k.querySelector(".muted").textContent=f.length===1?e("1 thing"):e("{0} things",f.length),r&&t){const S=m('<button type="button" class="ghost">Rename</button>');S.onclick=async()=>{const T=(await j(e("Rename the folder"),e("Folder name"),{value:r.name,ok:e("Rename")})).slice(0,60);if(!(!T||T===r.name)){try{await N.folderSave(n.id,T,r.id)}catch(u){A(u.message,{error:!0})}c&&L(n)}};const q=m('<button type="button" class="ghost danger">Remove</button>');q.onclick=async()=>{if(await D(e("Remove the folder {0}?",r.name),e("What is in it stays in the classroom, outside any folder."),{ok:e("Remove"),danger:!0})){try{await N.folderRemove(r.id)}catch(T){A(T.message,{error:!0})}c&&L(n)}},k.querySelector(".crm-folder-acts").append(S,q)}f.length||k.querySelector(".crm-list").append(m('<p class="small muted crm-empty">Empty.</p>'));for(const S of f)k.querySelector(".crm-list").append(_(n,S,l.folders,h[S.id],y));d.append(k)};C(null);for(const r of l.folders)C(r)}function _(n,t,l,y,h){const C=n.role==="teacher",r=m(`<div class="crm-row"><span class="crm-ico">${E(V[t.item.kind]||"book",22)}</span>
+    <div class="crm-picker" role="radiogroup" hidden></div><div class="crm-body"><p class="small muted">Loading…</p></div></div>`);
+  el.append(page);
+  const body = page.querySelector(".crm-body");
+  const acts = page.querySelector(".crm-acts");
+  const say = (words, link = null) => {
+    body.innerHTML = "";
+    const p = h(`<p class="muted crm-say"></p>`);
+    p.textContent = words;
+    body.append(p);
+    if (link) { const a = h(`<div class="set-actions"><a class="btn primary"></a></div>`); a.firstChild.href = link.href; a.firstChild.textContent = link.label; body.append(a); }
+  };
+
+  async function load() {
+    const r = await cls.refresh();
+    if (!alive) return;
+    acts.innerHTML = "";
+    page.querySelector(".crm-picker").hidden = true;
+    if (r.notReady) { say(t("Classes aren't switched on yet.")); return; }
+    if (!r.signedIn || !r.me) {
+      say(r.signedIn ? (r.error && r.error.message) || t("Couldn't reach the online service.") : t("Sign in under Settings → DLI students to see your classroom."),
+        { href: "#/settings?s=dli", label: t("Open DLI students") });
+      return;
+    }
+    me = r.me;
+    if (!me.classes.length) {
+      say(me.teacher || me.owner ? t("You have no classes yet. Make one in the Class tab, then add things here for your students.")
+        : t("You aren't in a class yet. Your teacher can invite you by your username, or give you a class code."), { href: "#/class", label: t("Open the Class tab") });
+      return;
+    }
+    const kept = read(PICK_KEY);
+    const c = me.classes.find((x) => `${x.role}:${x.id}` === kept) || me.classes[0];
+    const bar = page.querySelector(".crm-picker");
+    bar.innerHTML = "";
+    bar.hidden = me.classes.length < 2;
+    for (const x of me.classes) {
+      const b = h(`<button type="button" role="radio"><span translate="no"></span></button>`);
+      b.firstChild.textContent = x.name;
+      const on = x.id === c.id && x.role === c.role;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", String(on));
+      b.onclick = () => { write(PICK_KEY, `${x.role}:${x.id}`); load(); };
+      bar.append(b);
+    }
+    page.querySelector(".crm-sub").textContent = c.role === "teacher"
+      ? t("What you add here, your students of {0} see: its transcript as you corrected it, the words you marked important, your meanings and your notes.", c.name)
+      : t("What your teachers of {0} added for you. Open one and it goes into Content with their transcript and their notes on its words.", c.name);
+    await room(c);
+  }
+
+  async function room(c) {
+    const teaching = c.role === "teacher";
+    let data;
+    let plain = false; // a database without v17: the plain list of what was sent
+    try { data = await cls.classroom(c.id); } catch (e) {
+      if (!alive) return;
+      if (!e.notReady) { say(e.message); return; }
+      try { data = { folders: [], items: (await cls.classPosts(c.id)).map((p) => ({ ...p, notes: [], folder: "", updated_at: p.created_at })) }; plain = true; } catch (e2) {
+        if (alive) say(e2.notReady ? t("The classroom isn't switched on yet.") : e2.message);
+        return;
+      }
+    }
+    if (!alive) return;
+    body.innerHTML = "";
+    acts.innerHTML = "";
+    if (teaching) {
+      const add = h(`<button type="button" class="primary">${icon("plus", 18)} <span>Add from my library</span></button>`);
+      add.onclick = () => pickFromLibrary(c, data.folders, () => { if (alive) room(c); });
+      acts.append(add);
+      if (!plain) {
+        const nf = h(`<button type="button">New folder</button>`);
+        nf.onclick = async () => {
+          const name = (await askName(t("Name the folder"), t("Folder name"), { ok: t("Make the folder") })).slice(0, 60);
+          if (!name) return;
+          try { await cls.folderSave(c.id, name); } catch (e) { toast(e.message, { error: true }); }
+          if (alive) room(c);
+        };
+        acts.append(nf);
+      }
+    }
+    if (!data.items.length && !data.folders.length) {
+      const p = h(`<p class="muted crm-say"></p>`);
+      p.textContent = teaching ? t("Nothing here yet. Add something from Content, or press the paper-airplane button on any player or row in Content and pick this class.")
+        : t("Your teachers haven't added anything yet.");
+      body.append(p);
+      return;
+    }
+    const mine = taken();
+    const section = (folder) => {
+      const list = data.items.filter((p) => p.folder === (folder ? folder.id : ""));
+      if (!folder && !list.length) return;
+      const part = h(`<section class="crm-folder"><div class="crm-folder-head"><h3></h3><span class="small muted"></span><span class="crm-folder-acts"></span></div><div class="crm-list"></div></section>`);
+      part.querySelector("h3").textContent = folder ? folder.name : (data.folders.length ? t("Not in a folder") : t("Everything"));
+      part.querySelector(".muted").textContent = list.length === 1 ? t("1 thing") : t("{0} things", list.length);
+      if (folder && teaching) {
+        const ren = h(`<button type="button" class="ghost">Rename</button>`);
+        ren.onclick = async () => {
+          const name = (await askName(t("Rename the folder"), t("Folder name"), { value: folder.name, ok: t("Rename") })).slice(0, 60);
+          if (!name || name === folder.name) return;
+          try { await cls.folderSave(c.id, name, folder.id); } catch (e) { toast(e.message, { error: true }); }
+          if (alive) room(c);
+        };
+        const del = h(`<button type="button" class="ghost danger">Remove</button>`);
+        del.onclick = async () => {
+          if (!(await confirmBox(t("Remove the folder {0}?", folder.name), t("What is in it stays in the classroom, outside any folder."), { ok: t("Remove"), danger: true }))) return;
+          try { await cls.folderRemove(folder.id); } catch (e) { toast(e.message, { error: true }); }
+          if (alive) room(c);
+        };
+        part.querySelector(".crm-folder-acts").append(ren, del);
+      }
+      if (!list.length) part.querySelector(".crm-list").append(h(`<p class="small muted crm-empty">Empty.</p>`));
+      for (const p of list) part.querySelector(".crm-list").append(row(c, p, data.folders, mine[p.id], plain));
+      body.append(part);
+    };
+    section(null);
+    for (const f of data.folders) section(f);
+  }
+
+  function row(c, p, folders, had, plain) {
+    const teaching = c.role === "teacher";
+    const line = h(`<div class="crm-row"><span class="crm-ico">${icon(KIND_ICON[p.item.kind] || "book", 22)}</span>
       <span class="crm-row-text"><strong translate="no"></strong><span class="small muted crm-meta"></span><span class="crm-tags"></span></span>
-      <span class="crm-row-acts"></span></div>`);r.querySelector("strong").textContent=t.item.title;const f=t.updated_at&&t.updated_at!==t.created_at;r.querySelector(".crm-meta").textContent=[e(H[t.item.kind]||""),t.sender?`@${t.sender}`:"",f?e("updated {0}",Q(t.updated_at)):Q(t.created_at),t.path?e("with its words"):""].filter(Boolean).join(" · ");const k=r.querySelector(".crm-tags"),S=ne(t.notes).size||t.notes.filter(u=>u.important).length;if(t.notes.length){const u=m('<button type="button" class="ghost crm-tag"></button>');u.textContent=S?e("{0} teacher's words, {1} important",t.notes.length,t.notes.filter(v=>v.important).length):t.notes.length===1?e("1 teacher's word"):e("{0} teacher's words",t.notes.length),u.onclick=()=>ce(t),k.append(u)}const q=r.querySelector(".crm-row-acts"),T=t.item.kind==="words";if(C){if(!h&&!T){const v=m('<button type="button" title="Send your transcript and your notes on its words again">Update</button>');if(v.onclick=async()=>{v.disabled=!0;try{let o=Z(t.id);if(!o){const Y=await z(t.item,t.item);o=Y.episode&&Y.episode.id,o&&te(t.id,o)}if(!o)throw new Error(e("Open it in Content on this device first, then update it."));const i=await R(`/episodes/${o}`),b=F(i&&i.episode?i.episode:i);if(!b)throw new Error(e("Your copy of it couldn't be read on this device."));const g=await X(b);await N.roomUpdate(n.id,t.id,{item:g.item,file:g.file,notes:g.notes}),A(g.notes.length?e("Updated: its transcript and {0} of your words.",g.notes.length):e("Updated: its transcript. You have no flashcards of it with a meaning, a note or the important mark yet.")),c&&L(n)}catch(o){A(o.message,{error:!0}),v.disabled=!1}},q.append(v),l.length){const o=m('<select aria-label="Folder" title="Folder"></select>');for(const[i,b]of[["",e("No folder")],...l.map(g=>[g.id,g.name])]){const g=document.createElement("option");g.value=i,g.textContent=b,o.append(g)}o.value=t.folder,o.onchange=async()=>{try{await N.roomMove(t.id,o.value||null)}catch(i){A(i.message,{error:!0})}c&&L(n)},q.append(o)}}const u=m('<button type="button" class="ghost danger">Remove</button>');u.onclick=async()=>{if(await D(e("Remove “{0}” from the classroom?",t.item.title),e("Students who opened it keep their own copy."),{ok:e("Remove"),danger:!0})){try{await N.deletePost(t.id)}catch(v){A(v.message,{error:!0})}c&&L(n)}},q.append(u)}else{const u=y&&t.updated_at&&y.at!==t.updated_at,v=m('<button type="button" class="primary"></button>');v.textContent=u?e("Get the update"):y?e("Open"):e("Add to my library"),v.onclick=async()=>{v.disabled=!0;try{const i=await take(t);y||A(e("“{0}” is in your library.",t.item.title)),await ee(t.item,i.hash)}catch(i){A(i.message,{error:!0}),v.disabled=!1}},T||q.append(v);const o=t.notes.filter(i=>i.important).length;if(o){const i=m('<button type="button"></button>');i.textContent=o===1?e("Add the important word to my cards"):e("Add the {0} important words to my cards",o),i.onclick=async()=>{i.disabled=!0;try{const b=await ie(t,I);A(b?b===1?e("1 card made, in the folder {0}.",t.item.title.slice(0,60)):e("{0} cards made, in the folder {1}.",b,t.item.title.slice(0,60)):e("You have those words already. They are in the folder {0} now.",t.item.title.slice(0,60)))}catch(b){A(b.message,{error:!0})}i.disabled=!1},q.append(i)}}return r}async function s(n,t,l){const y=U({title:e("Add from my library"),wide:!0}),h=m(`<div class="crm-pick"><p class="small muted">Its transcript goes along as it is now, with your notes on its words: your flashcards of it that are marked important, have a meaning you wrote, or grammar notes.</p>
+      <span class="crm-row-acts"></span></div>`);
+    line.querySelector("strong").textContent = p.item.title;
+    const changed = p.updated_at && p.updated_at !== p.created_at;
+    line.querySelector(".crm-meta").textContent = [t(MEDIA_KINDS[p.item.kind] || ""), p.sender ? `@${p.sender}` : "",
+      changed ? t("updated {0}", day(p.updated_at)) : day(p.created_at), p.path ? t("with its words") : ""].filter(Boolean).join(" · ");
+    const tags = line.querySelector(".crm-tags");
+    const important = importantKeys(p.notes).size || p.notes.filter((n) => n.important).length;
+    if (p.notes.length) {
+      const b = h(`<button type="button" class="ghost crm-tag"></button>`);
+      b.textContent = important ? t("{0} teacher's words, {1} important", p.notes.length, p.notes.filter((n) => n.important).length) : (p.notes.length === 1 ? t("1 teacher's word") : t("{0} teacher's words", p.notes.length));
+      b.onclick = () => showNotes(p);
+      tags.append(b);
+    }
+    const end = line.querySelector(".crm-row-acts");
+    const words = p.item.kind === "words"; // (a word list, prototype class_start: nothing to open, its words go to the cards)
+    if (teaching) {
+      if (!plain && !words) {
+        const up = h(`<button type="button" title="Send your transcript and your notes on its words again">Update</button>`);
+        up.onclick = async () => {
+          up.disabled = true;
+          try {
+            let ep = mineOf(p.id);
+            if (!ep) { const r = await acceptMediaInfo(p.item, p.item); ep = r.episode && r.episode.id; if (ep) rememberMine(p.id, ep); } // (added from another device: my copy here is found by what it is)
+            if (!ep) throw new Error(t("Open it in Content on this device first, then update it."));
+            const full = await api(`/episodes/${ep}`);
+            const media = mediaFromEpisode(full && full.episode ? full.episode : full);
+            if (!media) throw new Error(t("Your copy of it couldn't be read on this device."));
+            const pay = await classPayload(media);
+            await cls.roomUpdate(c.id, p.id, { item: pay.item, file: pay.file, notes: pay.notes });
+            toast(pay.notes.length ? t("Updated: its transcript and {0} of your words.", pay.notes.length) : t("Updated: its transcript. You have no flashcards of it with a meaning, a note or the important mark yet."));
+            if (alive) room(c);
+          } catch (e) { toast(e.message, { error: true }); up.disabled = false; }
+        };
+        end.append(up);
+        if (folders.length) {
+          const sel = h(`<select aria-label="Folder" title="Folder"></select>`);
+          for (const [id, name] of [["", t("No folder")], ...folders.map((f) => [f.id, f.name])]) { const o = document.createElement("option"); o.value = id; o.textContent = name; sel.append(o); }
+          sel.value = p.folder;
+          sel.onchange = async () => { try { await cls.roomMove(p.id, sel.value || null); } catch (e) { toast(e.message, { error: true }); } if (alive) room(c); };
+          end.append(sel);
+        }
+      }
+      const del = h(`<button type="button" class="ghost danger">Remove</button>`);
+      del.onclick = async () => {
+        if (!(await confirmBox(t("Remove “{0}” from the classroom?", p.item.title), t("Students who opened it keep their own copy."), { ok: t("Remove"), danger: true }))) return;
+        try { await cls.deletePost(p.id); } catch (e) { toast(e.message, { error: true }); }
+        if (alive) room(c);
+      };
+      end.append(del);
+    } else {
+      const fresh = had && p.updated_at && had.at !== p.updated_at;
+      const open = h(`<button type="button" class="primary"></button>`);
+      open.textContent = fresh ? t("Get the update") : had ? t("Open") : t("Add to my library");
+      open.onclick = async () => {
+        open.disabled = true;
+        try {
+          const r = await take(p);
+          if (!had) toast(t("“{0}” is in your library.", p.item.title));
+          await openMedia(p.item, r.hash);
+        } catch (e) { toast(e.message, { error: true }); open.disabled = false; }
+      };
+      if (!words) end.append(open);
+      const n = p.notes.filter((x) => x.important).length;
+      if (n) {
+        const add = h(`<button type="button"></button>`);
+        add.textContent = n === 1 ? t("Add the important word to my cards") : t("Add the {0} important words to my cards", n);
+        add.onclick = async () => {
+          add.disabled = true;
+          try {
+            const made = await addImportant(p, language);
+            toast(made ? (made === 1 ? t("1 card made, in the folder {0}.", p.item.title.slice(0, 60)) : t("{0} cards made, in the folder {1}.", made, p.item.title.slice(0, 60)))
+              : t("You have those words already. They are in the folder {0} now.", p.item.title.slice(0, 60)));
+          } catch (e) { toast(e.message, { error: true }); }
+          add.disabled = false;
+        };
+        end.append(add);
+      }
+    }
+    return line;
+  }
+
+  /** A teacher picks something from their own Library to add. */
+  async function pickFromLibrary(c, folders, done) {
+    const box = openModal({ title: t("Add from my library"), wide: true });
+    const view = h(`<div class="crm-pick"><p class="small muted">Its transcript goes along as it is now, with your notes on its words: your flashcards of it that are marked important, have a meaning you wrote, or grammar notes.</p>
       <label class="crm-field" hidden><span>Folder</span><select></select></label>
       <input type="search" class="crm-search" placeholder="Search your library…" autocomplete="off">
-      <div class="crm-pick-list"><p class="small muted">Loading…</p></div></div>`);y.body.append(h);const C=h.querySelector("select");for(const[q,T]of[["",e("No folder")],...t.map(u=>[u.id,u.name])]){const u=document.createElement("option");u.value=q,u.textContent=T,C.append(u)}h.querySelector(".crm-field").hidden=!t.length;const r=h.querySelector(".crm-pick-list");let f=0;const k=async()=>{const q=++f,T=h.querySelector(".crm-search").value.trim();let u=[];try{u=(await R(`/episodes?${new URLSearchParams({limit:120,...T?{q:T}:{}})}`)).items||[]}catch(o){if(q!==f)return;r.innerHTML="";const i=m('<p class="small muted"></p>');i.textContent=o.message,r.append(i);return}if(q!==f)return;const v=u.map(o=>({ep:o,media:F(o)})).filter(o=>o.media&&(o.media.kind!=="text"||o.media.ready));if(r.innerHTML="",!v.length){r.append(m('<p class="small muted">Nothing found. Things that can be shared: podcasts, YouTube videos, reels, web pages, books, and your own audio and videos once they are transcribed.</p>'));return}for(const o of v){const i=m(`<div class="crm-row"><span class="crm-ico">${E(V[o.media.kind]||"book",22)}</span>
-          <span class="crm-row-text"><strong translate="no"></strong><span class="small muted" translate="no"></span></span><button type="button" class="primary">Add</button></div>`);i.querySelector("strong").textContent=o.media.title,i.querySelector(".muted").textContent=[e(H[o.media.kind]||""),o.ep.feed_title||""].filter(Boolean).join(" · ");const b=i.querySelector("button");b.onclick=async()=>{b.disabled=!0;try{const g=await re(n.id,o.media,{folder:C.value||null});b.textContent=e("Added"),A(g.notes?e("Added, with its words and {0} of your notes.",g.notes):g.withWords?e("Added, with its words."):e("Added.")),l()}catch(g){A(g.message,{error:!0}),b.disabled=!1}},r.append(i)}};let S=0;h.querySelector(".crm-search").oninput=()=>{clearTimeout(S),S=setTimeout(k,250)},k()}return O(),()=>{c=!1}}if(typeof document<"u"&&!document.getElementById("crm-css")){const a=document.createElement("style");a.id="crm-css",a.textContent=`
+      <div class="crm-pick-list"><p class="small muted">Loading…</p></div></div>`);
+    box.body.append(view);
+    const sel = view.querySelector("select");
+    for (const [id, name] of [["", t("No folder")], ...folders.map((f) => [f.id, f.name])]) { const o = document.createElement("option"); o.value = id; o.textContent = name; sel.append(o); }
+    view.querySelector(".crm-field").hidden = !folders.length;
+    const list = view.querySelector(".crm-pick-list");
+    let turn = 0;
+    const paint = async () => {
+      const mine = ++turn;
+      const q = view.querySelector(".crm-search").value.trim();
+      let items = [];
+      try { items = (await api(`/episodes?${new URLSearchParams({ limit: 120, ...(q ? { q } : {}) })}`)).items || []; } catch (e) {
+        if (mine !== turn) return;
+        list.innerHTML = "";
+        const p = h(`<p class="small muted"></p>`);
+        p.textContent = e.message;
+        list.append(p);
+        return;
+      }
+      if (mine !== turn) return; // (a newer search has been typed)
+      const shown = items.map((ep) => ({ ep, media: mediaFromEpisode(ep) })).filter((x) => x.media && (x.media.kind !== "text" || x.media.ready));
+      list.innerHTML = "";
+      if (!shown.length) { list.append(h(`<p class="small muted">Nothing found. Things that can be shared: podcasts, YouTube videos, reels, web pages, books, and your own audio and videos once they are transcribed.</p>`)); return; }
+      for (const x of shown) {
+        const line = h(`<div class="crm-row"><span class="crm-ico">${icon(KIND_ICON[x.media.kind] || "book", 22)}</span>
+          <span class="crm-row-text"><strong translate="no"></strong><span class="small muted" translate="no"></span></span><button type="button" class="primary">Add</button></div>`);
+        line.querySelector("strong").textContent = x.media.title;
+        line.querySelector(".muted").textContent = [t(MEDIA_KINDS[x.media.kind] || ""), x.ep.feed_title || ""].filter(Boolean).join(" · ");
+        const b = line.querySelector("button");
+        b.onclick = async () => {
+          b.disabled = true;
+          try {
+            const r = await sendToClass(c.id, x.media, { folder: sel.value || null });
+            b.textContent = t("Added");
+            toast(r.notes ? t("Added, with its words and {0} of your notes.", r.notes) : r.withWords ? t("Added, with its words.") : t("Added."));
+            done();
+          } catch (e) { toast(e.message, { error: true }); b.disabled = false; }
+        };
+        list.append(line);
+      }
+    };
+    let wait = 0;
+    view.querySelector(".crm-search").oninput = () => { clearTimeout(wait); wait = setTimeout(paint, 250); };
+    paint();
+  }
+
+  load();
+  return () => { alive = false; };
+}
+
+if (typeof document !== "undefined" && !document.getElementById("crm-css")) {
+  const style = document.createElement("style");
+  style.id = "crm-css";
+  style.textContent = `
     .library.classroom-kind .lib-courses, .library:not(.classroom-kind) .lib-classroom { display: none; }
     .crm { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--s-16); padding: var(--s-4) 0 var(--s-24); }
     .crm-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-12); flex-wrap: wrap; }
@@ -46,5 +403,6 @@ import{api as R,h as m,toast as A}from"../app.js";import{t as e}from"../i18n.js"
     .crm-imp { font-size: var(--fs-12); font-weight: 700; color: var(--teal-ink); background: var(--teal); border-radius: var(--r-pill); corner-shape: round; padding: var(--s-4) var(--s-12); }
     .crm-note-meaning { font-size: var(--fs-16); }
     .crm-note-text { white-space: pre-wrap; }
-  `,document.head.append(a)}
-//# sourceMappingURL=classroompanel.js.map
+  `;
+  document.head.append(style);
+}

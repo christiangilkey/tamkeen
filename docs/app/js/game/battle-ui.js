@@ -1,4 +1,733 @@
-import{api as ne,esc as Xe,h as d,state as se,toast as E}from"../app.js";import*as Ke from"../social.js";import{commonWords as Je}from"../commonwords.js";import{studyLanguage as Se}from"../languages.js";import{installedMeanings as Ze}from"../meanings.js";import{dictionaryChoices as et}from"./dictwords.js";import{plan as tt,states as ot}from"../review/deck.js";import{dayNumber as nt}from"../review/fsrs.js";import{sortFolders as st}from"../review/vocabedit.js";import{NONE as rt,livePicks as ke,pickList as xe,picksName as H}from"../review/folderpicks.js";import{openModal as re}from"../components/modal.js";import{steady as at}from"../components/steady.js";import{BADGES as lt,BATTLE_UNLOCK_WORDS as ae,LIVE_FORMS as le,LIVE_STYLE_TEXT as it,MOVE_STYLES as Ce,TYPES as ct,beastById as $e,liveNow as qe,powerNow as dt,said as ut}from"./data.js";import{describe as ie,stageOf as Me}from"./genome.js";import{t as s}from"../i18n.js";import{LAST_WORDS as ce,MIN_SET as M,battlePicks as Te,battleWordsFor as de,checkBadges as pt,knownWords as ft,markDue as ht,pickQuestion as Le,quizzable as ue,retention as mt,reviewSummary as Be,setBattlePicks as bt,setWords as Q,weekNumber as Ne,weeklyRule as wt}from"./rules.js";import{WORD_MODES as We,fighters as P,friendTeam as gt,placeInParty as Ae,rentalPool as Ee,setParty as yt,wildTeam as Oe}from"./battle.js";import{cardScale as V}from"./livebattle.js";import{CHALLENGE_MIN as Y,challengeWords as vt,folderWords as St}from"./challenge.js";import{LIMITS as kt,cleanName as xt,cleanProfile as Re}from"./remote.js";import{FRAME as Pe,animatePortrait as Ct,composeCreature as $t,icon as z}from"./render.js";import{feature as Ye}from"../prototype.js";import{icon as L}from"../icons.js";import{getGame as j,saveGame as U}from"./game.js";import{runLiveBattle as pe}from"./livebattle-ui.js";import{sheet as qt}from"./info.js";import{feedFirst as Mt,hungryButton as Tt,hungrySignHtml as Lt}from"./hunger-ui.js";import{isHungry as _e}from"./idle.js";import{elementBadge as fe}from"./movesui.js";import{ROLES as Bt,moveTag as Nt}from"./movepick.js";import{gymsBlock as Wt}from"./gyms-ui.js";import{rankedBlock as At,startRankedBattle as Et}from"./ranked-ui.js";import{block as I,details as Fe,fact as N,fmt as m,switcher as Ot,tile as Ie}from"./screenparts.js";import{battleGate as Rt,rentalLeft as Pt,teamOf as he,teamSlots as Yt,toggleRental as _t,wildSetup as Ft,wordChoice as me}from"./battlescreen.js";const It=new URL("../../game-art/",import.meta.url).href,De={last100:`Last ${ce} words`,unlimited:"All-time",due:"Flashcards due",folder:"A folder"};export function moveLine(e,t=null){const o=qe(e).form,n=e.kind==="attack"?s("Power {0}",dt(e)):t||"";return[s(Ce[e.style].name),n,o==="self"?"":s(le[o].name)].filter(Boolean).join(" · ")}export function moveTagText(e,t=!1){const o=Nt(e),n=Bt[o.role];return[s(t?n.tag:n.name),s(o.shape),o.range?s(t?o.range.tag:o.range.name):""].filter(Boolean).join(" · ")}export const moveHelp=e=>{const t=qe(e).form;return`${s(it[e.style]||Ce[e.style].text)} ${s(le[t].name)}: ${s(le[t].text)}`};export function portrait(e,t=72){const o=d(`<canvas class="portrait" width="${Pe}" height="${Pe}" style="width:${t}px;height:${t}px"></canvas>`),n=ie(e);return $t(n,{eyes:"open",mouth:"smile"}).then(r=>{const a=o.getContext("2d");a.imageSmoothingEnabled=!1,r&&a.drawImage(r,0,0),Ct(o,r,n)}),o}let O=[];async function D(e){let t=[],o={};try{t=await ne("/vocab")}catch{}try{o=(await ne("/reviews")).reviews||{}}catch{}try{O=st(await ne("/vocab/folders"))}catch{O=[]}const n=ot(o),r=new Set([...n].filter(([,a])=>a&&a.known).map(([a])=>a));return e.known=ft(e,t,r),e.cards=t.length,ht(t,new Set(tt(t,n,nt(),0).due.map(a=>String(a.uid||a.id)))),t}function X(e){const t=d('<div class="gs-facts"></div>');for(const[o,n]of e){const r=d(`<div class="gs-fact"><span class="gs-label"></span><span class="gs-fact-v">${n}</span></div>`);r.querySelector(".gs-label").textContent=o,t.append(r)}return t}export function challengeChoice(e,t,o){return new Promise(n=>{let r=!1;const a=c=>{r||(r=!0,n(c))},p=re({title:s("Challenge {0}",t),cls:"bt-folder-back",onClose:()=>a(null)}),i=d('<div class="bt-folder-list"></div>'),u=(c,b,y)=>{const g=d(`<button type="button" class="bt-folder bt-choice">${L(c,18)}<span class="bt-folder-name"><strong></strong><span class="bt-choice-sub"></span></span></button>`);return g.querySelector("strong").textContent=b,g.querySelector(".bt-choice-sub").textContent=y,i.append(g),g};u("game",s("Battle their team"),s("With your battle words, as usual.")).onclick=()=>{a({}),p.close()};const l=u("folder",s("Challenge them on a folder"),o?s("Pick one of your folders: you both battle with its words. They get the words in your chat."):s("Only with a friend who studies the same language as you."));l.disabled=!o,l.onclick=async()=>{l.disabled=!0;const c=j(),b=await D(c);i.replaceChildren(),p.setTitle(s("Challenge {0} on which folder?",t));const y=d('<p class="bt-folder-note muted"></p>');y.textContent=O.length?s("A folder needs at least {0} words with a meaning.",Y):s("No folders yet. Make one on the Vocab page and put at least {0} words in it.",Y);for(const g of O){const v=St(b,g.uid),S=v.length>=Y,T=d(`<button type="button" class="bt-folder">${L("folder",18)}<span class="bt-folder-name"></span><span class="bt-folder-n"></span></button>`);T.querySelector(".bt-folder-name").textContent=g.name,T.querySelector(".bt-folder-n").textContent=S?s("{0} words",m(v.length)):s("{0} of {1} words",m(v.length),m(Y)),T.disabled=!S,T.onclick=async()=>{for(const _ of i.querySelectorAll("button"))_.disabled=!0;try{await Ke.sendChallenge(e.id,{folder:g.name,words:v,language:Se()})}catch(_){E(_.message,{error:!0});for(const G of i.querySelectorAll("button"))G.disabled=!1;return}E(s("Challenge sent: {0} can battle your team with “{1}”.",t,g.name)),a({words:v,folder:g.name}),p.close()},i.append(T)}i.before(y),i.querySelector(".bt-folder:not(:disabled)")?.focus({preventScroll:!0})},p.body.append(i),i.querySelector(".bt-folder:not(:disabled)")?.focus({preventScroll:!0})})}const be=(e,t)=>e.all?s("All {0} words",m(e.questions)):e.set==="due"&&!e.short?s("{0} due for review",m(e.questions)):e.set==="folder"&&!e.short?t>1?s("{0} in the folders",m(e.questions)):s("{0} in the folder",m(e.questions)):s("Newest {0}",m(e.questions));export async function wordChoiceLine(e=j()){let t;try{t=await D(e)}catch{return null}const o=ue(t).length,n=xe(ke(Te(e),O)),r=t.reviewDue||null,p=e.battleMode==="due"||e.battleMode==="folder"?Q(t,e.battleMode,{due:r,folder:n}).length:0,i=me(e.battleMode,{meanings:o,scale:V(e.cards||0),setSize:p});return i.set==="folder"&&!i.short?{text:H(n,l=>(O.find(c=>c.uid===l)||{}).name,s("Not in a folder")),own:!0}:{text:be(i,n.length),own:!1}}export function openWordChoice({changed:e=()=>{},play:t=null}={}){const o=j(),n=Ye("word_play"),r=re({title:s("Game words"),cls:n?"wp-back":"bt-words-back"}),a=d('<p class="gs-state muted">Loading your words…</p>');return r.body.append(a),D(o).then(p=>{if(a.isConnected){if(n){const i=u=>{r.close(),t&&t(u)};a.replaceWith(wordModePicker(o,e,{vocab:p,folders:O,play:i}));return}a.replaceWith(wordModePicker(o,e,{vocab:p,folders:O}),d('<p class="bt-words-note muted">Battles and fishing both ask these words.</p>'))}}).catch(()=>{a.textContent=s("Your words couldn't be loaded. Try again.")}),r}export function wordModePicker(e,t=()=>{},{vocab:o=[],folders:n=[],battle:r=!0,play:a=null}={}){const p=d('<div class="bt-words"></div>'),i=ue(o).length,u=o.reviewDue||null,l=()=>xe(ke(Te(e),n)),c=(w,h=l())=>Q(o,w,{due:u,folder:h}).length,b=w=>(n.find(h=>h.uid===w)||{}).name;let y=null;const g=w=>{e.battleMode=w,U(),S(),t();const h=y;y=null,h&&h(de(o,e).map(k=>String(k.uid||k.id)))};function v(){const w=re({title:s("Game words from a folder"),cls:"bt-folder-back"}),h=d('<div class="bt-folder-list"></div>'),k=d('<p class="bt-folder-note muted"></p>');k.textContent=s("Pick one or more. Together they need at least {0} words with a meaning.",M);const x=d('<div class="bt-folder-foot"><span class="bt-folder-total"></span><button type="button" class="primary bt-folder-use">Use these folders</button></div>'),q=x.querySelector(".bt-folder-total"),W=x.querySelector(".bt-folder-use");let f=l();const $=new Set(Q(o,"due",{due:u})),B=C=>C.filter(Z=>$.has(Z)).length,F=()=>{const C=f.length?c("folder",f):0;q.textContent=C===1?s("1 word chosen · {0} needed",m(M)):s("{0} words chosen · {1} needed",m(C),m(M)),q.classList.toggle("ok",C>=M),W.disabled=C<M},ge=(C,Z,je)=>{const ee=f.includes(C),A=d(`<button type="button" class="bt-folder${ee?" on":""}" aria-pressed="${ee}"><span class="pick-box${ee?" on":""}" aria-hidden="true">${L("check",14)}</span><span class="bt-folder-name"></span><span class="bt-folder-due" hidden></span><span class="bt-folder-n"></span></button>`),ye=A.querySelector(".bt-folder-name");ye.textContent=Z,je&&ye.setAttribute("translate","no");const te=Q(o,"folder",{folder:[C]});A.querySelector(".bt-folder-n").textContent=te.length===1?s("1 word"):s("{0} words",m(te.length));const ve=B(te);ve&&Object.assign(A.querySelector(".bt-folder-due"),{hidden:!1,textContent:s("{0} due",m(ve))}),A.onclick=()=>{f=f.includes(C)?f.filter(Ue=>Ue!==C):[...f,C];const oe=f.includes(C);A.classList.toggle("on",oe),A.setAttribute("aria-pressed",String(oe)),A.querySelector(".pick-box").classList.toggle("on",oe),F()},h.append(A)};ge(rt,"Not in a folder",!1);for(const C of n)ge(C.uid,C.name,!0);W.onclick=()=>{bt(e,f),w.close(),g("folder")},F(),w.body.append(k,h,x),(h.querySelector(".bt-folder.on")||h.querySelector(".bt-folder"))?.focus({preventScroll:!0})}const S=()=>a?Ve():ze();function T(w,h,k){const x=c("due"),q=l().length?H(l(),b,s("Not in a folder")):"",W=x?s("Only {0} words are due for review. The games need {1}, so until then they ask your newest words.",m(x),m(M)):s("No words are due for review right now. The games need {0}, so until then they ask your newest words.",m(M)),f=q?s("“{0}” has fewer than {1} words with a meaning now, so the games ask your newest words.",q,m(M)):s("Choose a folder with at least {0} words.",m(M)),$=d(`<p class="${h} ${k}"></p>`);return $.hidden=!w.short,w.short&&($.textContent=w.set==="due"?W:f),at($,[x<M?[k,W]:null,q&&c("folder")<M?[k,f]:null].filter(Boolean))}const _={last100:"recent",unlimited:"book",due:"calendar",folder:"folder"},G=()=>l().length>0&&c("folder")>=M,J=w=>w===1?s("1 word"):s("{0} words",m(w)),Qe=w=>{if(w==="last100")return J(Math.min(ce,i));if(w==="unlimited")return J(i);if(w==="due"){const k=c("due");return k?s("{0} due",m(k)):s("None due right now")}const h=H(l(),b,s("Not in a folder"));return h?`${h} · ${J(c("folder"))}`:s("Choose a folder")};function Ve(){const w=e.battleMode==="due"||e.battleMode==="folder",h=me(e.battleMode,{meanings:i,scale:V(e.cards||0),setSize:w?c(e.battleMode):0});p.className="wp";const k=d('<div class="wp-list"></div>');for(const f of We){const $=h.mode===f,B=d(`<div class="wp-row${$?" on":""}"><button type="button" class="wp-pick" aria-pressed="${$}">${L(_[f],22)}<span class="wp-text"><strong></strong><span></span></span><span class="wp-check">${L("check",18)}</span></button><button type="button" class="wp-play">${L("play",16)}<span>Play</span></button></div>`);B.querySelector("strong").textContent=De[f];const F=B.querySelector(".wp-text > span");F.textContent=Qe(f),f==="folder"&&l().length&&F.setAttribute("translate","no"),B.querySelector(".wp-pick").onclick=()=>{if(y=null,f==="folder"&&($||!G())){v();return}$||g(f)},B.querySelector(".wp-play").onclick=()=>{if(y=a,f==="folder"&&!G()){v();return}g(f)},k.append(B)}const x=d('<dl class="wp-facts"></dl>'),q=(f,$)=>{const B=d("<div><dt></dt><dd></dd></div>");B.querySelector("dt").textContent=s(f),B.querySelector("dd").textContent=$,x.append(B)};q("Questions from",be(h,l().length)),r&&q("Strength",h.all?`×${h.strength.toFixed(2)}`:s("Same for all")),q("Words due",m(Be(e,de(o,e)).due));const W=[k,x,T(h,"wp-note","wp-warn")];W.push(d('<p class="wp-note">Battles and fishing both ask these words.</p>')),p.replaceChildren(...W)}function ze(){const w=e.battleMode==="due"||e.battleMode==="folder",h=me(e.battleMode,{meanings:i,scale:V(e.cards||0),setSize:w?c(e.battleMode):0}),x=[Ot(We.map(f=>({id:f,word:De[f]})),h.mode,f=>{if(f==="folder"&&!(l().length&&c("folder")>=M)){v();return}g(f)},"bt-seg")],q=h.set==="folder"?H(l(),b,s("Not in a folder")):"";{const f=d(`<button type="button" class="bt-folder-pick" title="Choose other folders">${L("folder",18)}<span></span>${L("chevron",16)}</button>`),$=f.querySelector("span");$.textContent=q||s("Choose a folder"),q&&$.setAttribute("translate","no"),f.onclick=v,h.set!=="folder"&&(f.classList.add("bt-away"),f.disabled=!0,f.setAttribute("aria-hidden","true")),x.push(f)}const W=be(h,l().length);x.push(X([N("Questions from",Xe(W)),...r?[N("Strength",h.all?`×${h.strength.toFixed(2)}`:s("Same for all"))]:[],N("Words due",m(Be(e,de(o,e)).due))])),x.push(T(h,"bt-words-note","muted")),r||x.push(d('<p class="bt-words-note muted">Battles and fishing both ask these words.</p>')),p.replaceChildren(...x)}return S(),p}export function openBattleMenu({changed:e=()=>{},waiting:t=0,focus:o=null}={}){return import("./shop.js").then(n=>n.openShop("battle",e,{counts:{friends:Math.max(0,Number(t)||0)},focus:o}))}export function battlePanel(e,t,o,n,r,a=null){const p=d('<div class="bt-page"></div>'),i=I();i.append(d('<p class="gs-state muted">Loading your words…</p>')),p.append(i),e.append(p),D(t).then(u=>{if(!p.isConnected)return;for(const c of pt(t,{words:u.length}))badgeToast(c);U(),p.replaceChildren(...Dt(t,u,{changed:o,go:n,close:r}));const l=a==="gyms"&&p.querySelector(".bt-gyms");l&&(e.scrollTop=Math.max(0,l.offsetTop-p.offsetTop-4),(l.querySelector(".bt-gym.open")||l.querySelector(".bt-gym"))?.focus({preventScroll:!0}))})}function Dt(e,t,o){const n=he(e),r=Rt({words:t.length,meanings:ue(t).length,canAsk:!!Le(e,t),hatched:n.length});return r?[Gt(e,r)]:[we(e,o.go),Ht(e,t,o.close),Wt(e,t,o.close),At(e,t,o.close,(a,p)=>Et(a,t,p)),zt(e)].filter(Boolean)}function Gt(e,t){const o=I(),n=d('<div class="gs-empty bt-gate"><span class="bt-gate-pic"></span><strong class="bt-gate-title"></strong></div>'),r=n.querySelector(".bt-gate-title"),a=n.querySelector(".bt-gate-pic");return t.id==="words"?(a.innerHTML=z("battle",48),r.textContent=s("Battles open at {0} saved words",m(t.need)),n.append(X([N("Saved",m(t.have)),N("Still to save",m(t.need-t.have))]),d(`<span class="cr-bar bt-gate-bar"><i style="width:${Math.round(Math.min(1,t.have/t.need)*100)}%"></i></span>`),d("<span>Save words with ★ while you listen and read.</span>"))):t.id==="meanings"?(a.innerHTML=z("hint",48),r.textContent=s("Your words need meanings"),n.append(X([N("Saved",m(t.need)),N("With a meaning",m(t.have))]),d("<span>Questions need meanings: fill some in on the Vocab page.</span>"),d('<a class="btn primary" href="#/vocab" data-close>Open Vocab</a>'))):(a.innerHTML=`<img class="cr-egg" alt="" width="64" height="64" src="${It}egg/${ct[e.creature.type]?e.creature.type:"ember"}.png">`,r.textContent=s("Your egg hasn't hatched yet"),n.append(d(`<span>${Ye("one_streak")?"Finish today's flashcards to hatch it, then come back to battle.":"Reach today's goal to hatch it, then come back to battle."}</span>`))),o.append(n),o}const Ge=e=>e.name||$e(ie(e).beast).name;function we(e,t){const o=I("Your team"),n=d('<div class="bt-team"></div>'),r=Yt(e),a=r.filter(u=>u!==null).map(u=>e.roster[u].seed),p=e.roster.filter(u=>Me(u.growth||0).id!=="egg"),i=u=>{yt(e,u),U(),o.replaceWith(we(e,t))};return r.forEach((u,l)=>{const c=d('<div class="bt-slot"></div>');if(u===null){if(p.length>a.length){const v=d(`<button type="button" class="bt-member empty"><span class="bt-order">${l+1}</span>${L("plus",22)}<span>Add</span></button>`);v.onclick=()=>He(e,a,l,i,t),c.append(v)}else c.append(d(`<div class="bt-member empty"><span class="bt-order">${l+1}</span><span>Empty</span></div>`));n.append(c);return}const b=e.roster[u],y=d(`<button type="button" class="cr-tile bt-member"><span class="bt-order">${l+1}</span><span class="cr-tile-pic"></span><strong></strong></button>`);y.querySelector(".cr-tile-pic").append(portrait(b,72));const g=y.querySelector("strong");if(g.textContent=Ge(b),b.name&&g.setAttribute("translate","no"),y.append(fe(b.type)),y.title=s("Swap"),y.onclick=()=>He(e,a,l,i,t),c.append(y),_e(b)&&c.append(Tt(e,b,()=>o.replaceWith(we(e,t)),{word:!1})),a.length>1){const v=d(`<div class="bt-move">
-        <button type="button" class="ghost icon" data-dir="-1" title="Move earlier" aria-label="Move earlier">${L("chevronLeft",18)}</button>
-        <button type="button" class="ghost icon" data-dir="1" title="Move later" aria-label="Move later">${L("chevron",18)}</button></div>`);for(const S of v.querySelectorAll("button")){const T=l+Number(S.dataset.dir);S.disabled=T<0||T>=a.length,S.onclick=()=>i(Ae(a,T,a[l]))}c.append(v)}n.append(c)}),o.append(n),o}function He(e,t,o,n,r){const a=d('<div class="bt-rentals"></div>');for(const i of e.roster){if(Me(i.growth||0).id==="egg")continue;const u=t.indexOf(i.seed),l=d('<button type="button" class="cr-tile bt-rental"><span class="cr-tile-pic"></span><strong></strong></button>');u>=0&&l.prepend(d(`<span class="bt-order">${u+1}</span>`)),l.classList.toggle("on",u===o),l.querySelector(".cr-tile-pic").append(portrait(i,64));const c=l.querySelector("strong");c.textContent=Ge(i),i.name&&c.setAttribute("translate","no"),l.append(fe(i.type)),_e(i)&&l.append(d(Lt(i))),l.onclick=()=>{p.close(),u!==o&&n(Ae(t,o,i.seed))},a.append(l)}const p=Fe(()=>({title:[s("Who comes out first?"),s("Who comes out second?"),s("Who comes out third?")][o]||s("Choose a creature"),more:a,buttons:[{word:"Choose moves",run:()=>{p.close(),r("creatures")}},{word:"Close",primary:!0,run:()=>p.close()}]}));setTimeout(()=>a.querySelector(".on, button")?.focus({preventScroll:!0}),0)}function Ht(e,t,o){const n=I("Quick battles"),r=d('<div class="gs-grid bt-two"></div>'),a=Ie({pic:"",name:"Wild encounter",sub:"Your team",open:()=>Qt(e,t,o)});a.querySelector(".gs-tile-pic").append(portrait(Oe(Math.random,1)[0],64));const p=Ee(Ne()),i=Ie({pic:"",name:"Rental duel",sub:"Even fight",open:()=>Vt(e,t,o)});return i.querySelector(".gs-tile-pic").append(portrait(p[0],64)),r.append(a,i),n.append(r),n}function Qt(e,t,o){o();const n=Math.random,r=P(e,he(e).map(p=>e.roster[p]),{wild:!0,fed:new Date,vsGame:!0}),a=P(null,Oe(n,r.length));pe({...Ft(n),mode:"wild",mine:r,theirs:a,cards:{me:t.length}},t)}function Vt(e,t,o){const n=Ee(Ne());let r=new Set;const a=d('<div class="bt-rentals"></div>'),p=n.map((u,l)=>{const c=d(`<button type="button" class="cr-tile bt-rental"><span class="cr-tile-pic"></span><strong></strong><span class="bt-pick" hidden>${L("check",14)}</span></button>`);return c.querySelector(".cr-tile-pic").append(portrait(u,64)),c.querySelector("strong").textContent=$e(ie(u).beast).name,c.append(fe(u.type)),c.onclick=()=>{r=_t(r,l),i.redraw()},a.append(c),c}),i=Fe(()=>{p.forEach((l,c)=>{l.classList.toggle("on",r.has(c)),l.setAttribute("aria-pressed",r.has(c)?"true":"false");const b=l.querySelector(".bt-pick");b.hidden=!r.has(c),b.textContent=r.has(c)?String([...r].indexOf(c)+1):""});const u=Pt(r);return{title:"Rental duel",text:"Choose three, in the order they come out. Your rival fights with the other three.",more:a,note:u?s("Choose {0} more",u):"",buttons:[{word:"Close",run:()=>i.close()},{word:"Start the duel",primary:!0,disabled:u>0,run:()=>{i.close(),o();const l=P(null,[...r].map(b=>n[b])),c=P(null,n.filter((b,y)=>!r.has(y)));pe({mine:l,theirs:c,mode:"rental",foeForm:.7,rival:{id:null,name:"Rival",rating:e.rating}},t)}}]}})}function zt(e){const t=mt(e),o=I("Your record");return o.append(X([N("Skill",`${z("rating")}${m(e.rating)}`),N("Wins",m(e.stats.wins)),N("Right lately",t===null?"–":`${Math.round(t*100)}%`),N("Words known",m(e.known))])),o}function R(e,...t){const o=d('<div><strong></strong><ul class="info-list"></ul></div>');o.querySelector("strong").textContent=e;for(const n of t)o.querySelector("ul").append(d(`<li>${n}</li>`));return o}export function battleHelp(e,t,o={}){const{body:n}=qt("How battles work","battle",o);n.append(R("A battle",`A battle is a review of your own vocab: each move you make is powered by a question about one of your saved words, and your rival answers from theirs. It takes about ${ae} words for the questions to stay fresh. Save words with ★ while you listen and read.`,"Battles are live: walk your creature round the arena with the controller's stick, the keys, a click or your finger, and use a move with its button. Each move asks about one of your words while the battle waits: answer within 5 seconds or the move fails. The ground matters: some of it makes you faster, tougher or stronger."),R("Your team","Your first three hatched creatures fight, in the order of the Creatures page. Tap one to see it and choose its moves."),R("Wild encounter","Your own creatures against wild ones. Their age gives yours a small edge here only.","A win may leave you an egg, while you have fewer than six creatures."),R("Rental duel","Pick three of this week's six shared creatures; your rival gets the rest. Always an even fight. Counts for your skill rating."),R("Gym leaders","Ten gym leaders, each harder than the last: they react faster, dodge more, aim where you are going and give you less time for each question. Beat one to open the next.","The first win against each one pays coins and XP on top. Gyms don't change your skill rating."),R("Which words?",`Questions come from the ${ce} words you saved most recently, and every creature fights at the same level: the fairest fight for everyone.`,`Questions can be any word you have saved in this language, so they are harder. Your creatures grow stronger with every card you have: you have ${e.cards||0}, so they fight at ×${V(e.cards||0).toFixed(2)} (×2 at most).`),R("Your record","Skill goes up when you win rental duels and friend battles, and down when you lose them.","Right lately: how many of your answers in battles were right this week."))}export async function startFriendBattle(e,t,{words:o=null,folder:n=null}={}){const r=j(),a=Re(t)||Re({}),p=xt(e&&e.username,kt.username)||"A friend",i=wt(),u=await D(r);if(U(),u.length<ae){E(`Battles unlock at ${ae} saved words. You have ${u.length}.`);return}const l=o?vt(o,u):null;if(l&&l.length<Y){E(s("This challenge has fewer than {0} words with a meaning.",Y));return}if(!l&&!Le(r,u)){E("Your words need meanings before they can be asked. Fill some in on the Vocab page.");return}const c=he(r,i);if(!c.length){E(`None of your creatures fit this week's rule (${i.name}).`);return}const b=gt(a,i);if(!b.length){E(`${p} has no creatures that fit this week's rule (${i.name}).`);return}if(!await Mt(r,c.map(S=>r.roster[S])))return;const y=P(r,c.map(S=>r.roster[S]),{rule:i,fed:new Date}),g=P(null,b,{rule:i}),v=Number(b[0].cards??b[0].known)||0;for(const S of g)S.name=S.name||p;pe({mine:y,theirs:g,mode:"friend",rule:i,foeForm:Number(a.form)||.7,cards:{me:u.length,foe:Math.min(1e5,v)},rival:{id:e.id,name:p,rating:a.rating},...l?{words:l,folder:String(n||"").slice(0,80)}:{}},u)}export function badgeToast(e){const t=lt.find(o=>o.id===e);t&&E(`Badge earned: ${ut(t,"name")}`).prepend(d(z("badge")))}const K=new Map;export async function battleDictionary(e=Se()){K.has(e)||K.set(e,(async()=>{const n=await Ze(e);return n?et(await Je(e),n,e):null})().catch(()=>null).then(n=>(n||K.delete(e),n)));const t=await K.get(e);if(!t||t.length<20)return null;const o=se.status&&se.status.settings&&se.status.settings.definer_language||"English";return{words:t,forward:/^english$/i.test(o)}}
-//# sourceMappingURL=battle-ui.js.map
+// The Battle screen: the game sheet's "battle" section (shop.js openShop draws its head, its "?" and the X back to
+// Home, with a switch to its Friends side, friends-game.js). Laid out in blocks like the other game screens: your team,
+// quick battles (wild, rental), the gym leaders as a path (gyms-ui.js), which words battles ask, and your record. The
+// explanations live behind the "?" (battleHelp), not on the screen; what it shows is worked out in battlescreen.js.
+// Also here: choosing a rental team, a friend's challenge, and small parts other battle screens share (a move in a
+// few words, a creature's portrait). The battle itself is live (livebattle-ui.js shows it, livebattle.js runs it).
+
+import { api, esc, h, state, toast } from "../app.js";
+import * as social from "../social.js";
+import { commonWords } from "../commonwords.js";
+import { studyLanguage } from "../languages.js";
+import { installedMeanings } from "../meanings.js";
+import { dictionaryChoices } from "./dictwords.js";
+import { plan, states } from "../review/deck.js";
+import { dayNumber } from "../review/fsrs.js";
+import { sortFolders } from "../review/vocabedit.js";
+import { NONE, livePicks, pickList, picksName } from "../review/folderpicks.js";
+import { openModal } from "../components/modal.js";
+import { steady } from "../components/steady.js";
+import { BADGES, BATTLE_UNLOCK_WORDS, LIVE_FORMS, LIVE_STYLE_TEXT, MOVE_STYLES, TYPES, beastById, liveNow, powerNow, said } from "./data.js";
+import { describe, stageOf } from "./genome.js";
+import { t } from "../i18n.js";
+import {
+  LAST_WORDS, MIN_SET, battlePicks, battleWordsFor, checkBadges, knownWords, markDue, pickQuestion, quizzable, retention, reviewSummary, setBattlePicks, setWords,
+  weekNumber, weeklyRule,
+} from "./rules.js";
+import { WORD_MODES, fighters, friendTeam, placeInParty, rentalPool, setParty, wildTeam } from "./battle.js";
+import { cardScale } from "./livebattle.js";
+import { CHALLENGE_MIN, challengeWords, folderWords } from "./challenge.js";
+import { LIMITS, cleanName, cleanProfile } from "./remote.js";
+import { FRAME, animatePortrait, composeCreature, icon } from "./render.js";
+import { feature } from "../prototype.js";
+import { icon as lineIcon } from "../icons.js";
+import { getGame, saveGame } from "./game.js";
+import { runLiveBattle } from "./livebattle-ui.js";
+import { sheet as helpSheet } from "./info.js";
+import { feedFirst, hungryButton, hungrySignHtml } from "./hunger-ui.js";
+import { isHungry } from "./idle.js";
+import { elementBadge } from "./movesui.js";
+import { ROLES, moveTag } from "./movepick.js";
+import { gymsBlock } from "./gyms-ui.js";
+import { rankedBlock, startRankedBattle } from "./ranked-ui.js";
+import { block, details, fact, fmt, switcher, tile } from "./screenparts.js";
+import { battleGate, rentalLeft, teamOf, teamSlots, toggleRental, wildSetup, wordChoice } from "./battlescreen.js";
+
+const ART = new URL("../../game-art/", import.meta.url).href;
+const MODE_NAME = { last100: `Last ${LAST_WORDS} words`, unlimited: "All-time", due: "Flashcards due", folder: "A folder" };
+
+/** A move in a few words, each translated on its own: "Strike · Power 45 · Shot" (how it works in a live
+ * battle: livebattle.js, data.liveMove). `extra` replaces the power for moves that don't attack. */
+export function moveLine(m, extra = null) {
+  const form = liveNow(m).form;
+  const what = m.kind === "attack" ? t("Power {0}", powerNow(m)) : extra || "";
+  return [t(MOVE_STYLES[m.style].name), what, form === "self" ? "" : t(LIVE_FORMS[form].name)].filter(Boolean).join(" · ");
+}
+/** A move's label (prototype "move_labels"), each piece translated: "ATK · Beam · Long" (`short`, for the battle's
+ * buttons and the narrow slots) or "Attack · Beam · Long range"; a move on the user itself has no range. */
+export function moveTagText(m, short = false) {
+  const g = moveTag(m);
+  const role = ROLES[g.role];
+  return [t(short ? role.tag : role.name), t(g.shape), g.range ? t(short ? g.range.tag : g.range.name) : ""].filter(Boolean).join(" · ");
+}
+/** What a move does and how it reaches, in full (for a tooltip). */
+export const moveHelp = (m) => {
+  const form = liveNow(m).form;
+  return `${t(LIVE_STYLE_TEXT[m.style] || MOVE_STYLES[m.style].text)} ${t(LIVE_FORMS[form].name)}: ${t(LIVE_FORMS[form].text)}`;
+};
+
+/** A small picture of a creature (a canvas element). */
+export function portrait(genome, size = 72) {
+  const c = h(`<canvas class="portrait" width="${FRAME}" height="${FRAME}" style="width:${size}px;height:${size}px"></canvas>`);
+  const look = describe(genome);
+  composeCreature(look, { eyes: "open", mouth: "smile" }).then((frame) => {
+    const ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    if (frame) ctx.drawImage(frame, 0, 0);
+    animatePortrait(c, frame, look); // (a colouring earned by a feat moves: its particles, ripple or shine)
+  });
+  return c;
+}
+
+let folderList = []; // the Vocab page's folders ({uid, name}, in its order), for battles from one folder
+
+/** The saved words, and how many of them the owner knows (remembered in the flashcards, or well
+ * known from battles). The count is kept in the game, so friends' all-time battles can use it. The list
+ * also notes which words the flashcards have due for review now (rules.js markDue), for "due" battles. */
+async function loadWords(game) {
+  let vocab = [];
+  let log = {};
+  try { vocab = await api("/vocab"); } catch { /* shown as zero words */ }
+  try { log = (await api("/reviews")).reviews || {}; } catch { /* counted from battles only */ }
+  try { folderList = sortFolders(await api("/vocab/folders")); } catch { folderList = []; }
+  const cards = states(log);
+  const learned = new Set([...cards].filter(([, card]) => card && card.known).map(([uid]) => uid));
+  game.known = knownWords(game, vocab, learned);
+  game.cards = vocab.length; // an all-time battle scales with every card saved (livebattle.js cardScale)
+  // (due: the reviewer's own "due", the words whose wait is over; words never reviewed aren't among them)
+  markDue(vocab, new Set(plan(vocab, cards, dayNumber(), 0).due.map((v) => String(v.uid || v.id))));
+  return vocab;
+}
+
+/** Facts in labelled cells, two to a row (the shared .gs-facts look): [[label, value markup]]. */
+function factCells(list) {
+  const box = h(`<div class="gs-facts"></div>`);
+  for (const [label, value] of list) {
+    const cell = h(`<div class="gs-fact"><span class="gs-label"></span><span class="gs-fact-v">${value}</span></div>`);
+    cell.querySelector(".gs-label").textContent = label;
+    box.append(cell);
+  }
+  return box;
+}
+
+/**
+ * How to challenge a friend (challenge.js): battle their team with my words as usual, or challenge them on one of my
+ * folders (only when we study the same language, `same`). The folder's words go to them in a message; then my battle
+ * starts. Resolves { words, folder } for a folder challenge (already sent), {} for a usual battle, null if closed.
+ */
+export function challengeChoice(friend, name, same) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (v) => { if (!done) { done = true; resolve(v); } };
+    const m = openModal({ title: t("Challenge {0}", name), cls: "bt-folder-back", onClose: () => finish(null) });
+    const list = h(`<div class="bt-folder-list"></div>`);
+    const option = (iconName, title, sub) => {
+      const b = h(`<button type="button" class="bt-folder bt-choice">${lineIcon(iconName, 18)}<span class="bt-folder-name"><strong></strong><span class="bt-choice-sub"></span></span></button>`);
+      b.querySelector("strong").textContent = title;
+      b.querySelector(".bt-choice-sub").textContent = sub;
+      list.append(b);
+      return b;
+    };
+    option("game", t("Battle their team"), t("With your battle words, as usual.")).onclick = () => { finish({}); m.close(); };
+    const fold = option("folder", t("Challenge them on a folder"), same
+      ? t("Pick one of your folders: you both battle with its words. They get the words in your chat.")
+      : t("Only with a friend who studies the same language as you."));
+    fold.disabled = !same;
+    fold.onclick = async () => {
+      fold.disabled = true;
+      const game = getGame();
+      const vocab = await loadWords(game);
+      list.replaceChildren();
+      m.setTitle(t("Challenge {0} on which folder?", name));
+      const note = h(`<p class="bt-folder-note muted"></p>`);
+      note.textContent = folderList.length ? t("A folder needs at least {0} words with a meaning.", CHALLENGE_MIN)
+        : t("No folders yet. Make one on the Vocab page and put at least {0} words in it.", CHALLENGE_MIN);
+      for (const f of folderList) {
+        const words = folderWords(vocab, f.uid);
+        const ok = words.length >= CHALLENGE_MIN;
+        const b = h(`<button type="button" class="bt-folder">${lineIcon("folder", 18)}<span class="bt-folder-name"></span><span class="bt-folder-n"></span></button>`);
+        b.querySelector(".bt-folder-name").textContent = f.name;
+        b.querySelector(".bt-folder-n").textContent = ok ? t("{0} words", fmt(words.length)) : t("{0} of {1} words", fmt(words.length), fmt(CHALLENGE_MIN));
+        b.disabled = !ok;
+        b.onclick = async () => {
+          for (const x of list.querySelectorAll("button")) x.disabled = true;
+          try {
+            await social.sendChallenge(friend.id, { folder: f.name, words, language: studyLanguage() });
+          } catch (e) {
+            toast(e.message, { error: true });
+            for (const x of list.querySelectorAll("button")) x.disabled = false;
+            return;
+          }
+          toast(t("Challenge sent: {0} can battle your team with “{1}”.", name, f.name));
+          finish({ words, folder: f.name });
+          m.close();
+        };
+        list.append(b);
+      }
+      list.before(note);
+      list.querySelector(".bt-folder:not(:disabled)")?.focus({ preventScroll: true });
+    };
+    m.body.append(list);
+    list.querySelector(".bt-folder:not(:disabled)")?.focus({ preventScroll: true }); // (for the controller)
+  });
+}
+
+/** Where the questions come from, in a few words (wordChoice's answer `w`; `n`: how many folders are picked). */
+const fromWords = (w, n) => (w.all ? t("All {0} words", fmt(w.questions))
+  : w.set === "due" && !w.short ? t("{0} due for review", fmt(w.questions))
+  : w.set === "folder" && !w.short ? (n > 1 ? t("{0} in the folders", fmt(w.questions)) : t("{0} in the folder", fmt(w.questions)))
+  : t("Newest {0}", fmt(w.questions)));
+
+/** What the games ask now, for the Words tile on Home: { text, own } (`own`: the folders' names, the learner's
+ * own words, not to be translated). Resolves to null when the words can't be loaded. */
+export async function wordChoiceLine(game = getGame()) {
+  let vocab;
+  try { vocab = await loadWords(game); } catch { return null; }
+  const meanings = quizzable(vocab).length;
+  const picks = pickList(livePicks(battlePicks(game), folderList));
+  const due = vocab.reviewDue || null;
+  const set = game.battleMode === "due" || game.battleMode === "folder";
+  const size = set ? setWords(vocab, game.battleMode, { due, folder: picks }).length : 0;
+  const w = wordChoice(game.battleMode, { meanings, scale: cardScale(game.cards || 0), setSize: size });
+  if (w.set === "folder" && !w.short) {
+    const nameOf = (uid) => (folderList.find((f) => f.uid === uid) || {}).name;
+    return { text: picksName(picks, nameOf, t("Not in a folder")), own: true };
+  }
+  return { text: fromWords(w, picks.length), own: false };
+}
+
+/** The games' words, in a box of their own (the Words tile on Home; the owner: "the words folder picker should be
+ * here as a button", one choice for battles and fishing). `changed()` runs after a change.
+ * With prototype "word_play" (the owner, 2026-12-01: "The game words that comes when selecting get more words, it
+ * should have a play button on each which allows the user to jump back into the game. It also needs to be redesigned
+ * for our new style") the four choices are rows in the app's plain look, each with its own Play: it picks that set
+ * and the box closes, then `play(uids)` runs with the words the games will ask (under the pond and the farm the
+ * practice round starts on them: reviewplay.js); without a `play` (the Words tile on Home) Play only closes the box,
+ * back on the game's Home. */
+export function openWordChoice({ changed = () => {}, play = null } = {}) {
+  const game = getGame();
+  const rows = feature("word_play");
+  const m = openModal({ title: t("Game words"), cls: rows ? "wp-back" : "bt-words-back" });
+  const wait = h(`<p class="gs-state muted">Loading your words…</p>`);
+  m.body.append(wait);
+  loadWords(game).then((vocab) => {
+    if (!wait.isConnected) return;
+    if (rows) {
+      const go = (uids) => { m.close(); if (play) play(uids); };
+      wait.replaceWith(wordModePicker(game, changed, { vocab, folders: folderList, play: go }));
+      return;
+    }
+    wait.replaceWith(wordModePicker(game, changed, { vocab, folders: folderList }),
+      h(`<p class="bt-words-note muted">Battles and fishing both ask these words.</p>`));
+  }).catch(() => { wait.textContent = t("Your words couldn't be loaded. Try again."); });
+  return m;
+}
+
+/** The choice of words for battles: a switch of four (the newest 100, all-time, the words due for review in the
+ * flashcards, folders'), and what the one chosen means, in facts that keep their place. The folders picked (one or
+ * several, and "Not in a folder" among them) count once MIN_SET of their words together have a meaning (the owner:
+ * "the folder must contain at least 20 words"); until then battles ask the newest words, and a line says so.
+ * `vocab`: the saved words (loadWords: with the ones due marked); `folders`: the Vocab page's, in its order.
+ * `play(uids)` (prototype "word_play", openWordChoice): the four as rows, each with a Play that picks it and then
+ * calls it with the words the games will ask. */
+export function wordModePicker(game, onChange = () => {}, { vocab = [], folders = [], battle = true, play = null } = {}) {
+  const box = h(`<div class="bt-words"></div>`);
+  const meanings = quizzable(vocab).length;
+  const due = vocab.reviewDue || null;
+  const picked = () => pickList(livePicks(battlePicks(game), folders)); // (a folder since deleted drops out)
+  const sizeOf = (mode, folder = picked()) => setWords(vocab, mode, { due, folder }).length;
+  const nameOf = (uid) => (folders.find((f) => f.uid === uid) || {}).name;
+  let then = null; // (a Play waiting for its choice: a folder's may wait for the folders to be picked)
+  const choose = (mode) => {
+    game.battleMode = mode; saveGame(); paint(); onChange();
+    const go = then;
+    then = null;
+    if (go) go(battleWordsFor(vocab, game).map((v) => String(v.uid || v.id)));
+  };
+
+  /** The folders to choose from ("Not in a folder" first), each with how many of its words can be asked. A tap
+   * ticks one or takes it off; their words together (each once) are counted live under the list, and "Use these
+   * folders" turns on once they reach MIN_SET. */
+  function pickFolder() {
+    const m = openModal({ title: t("Game words from a folder"), cls: "bt-folder-back" });
+    const list = h(`<div class="bt-folder-list"></div>`);
+    const note = h(`<p class="bt-folder-note muted"></p>`);
+    note.textContent = t("Pick one or more. Together they need at least {0} words with a meaning.", MIN_SET);
+    const foot = h(`<div class="bt-folder-foot"><span class="bt-folder-total"></span><button type="button" class="primary bt-folder-use">Use these folders</button></div>`);
+    const total = foot.querySelector(".bt-folder-total");
+    const use = foot.querySelector(".bt-folder-use");
+    let picks = picked();
+    const dueWords = new Set(setWords(vocab, "due", { due })); // (the words the flashcards have due now)
+    const dueIn = (words) => words.filter((v) => dueWords.has(v)).length;
+    const count = () => {
+      const n = picks.length ? sizeOf("folder", picks) : 0;
+      // (the owner, 2026-11-29: "81 of 20 words" read oddly: how many are chosen, and how many the games need)
+      total.textContent = n === 1 ? t("1 word chosen · {0} needed", fmt(MIN_SET)) : t("{0} words chosen · {1} needed", fmt(n), fmt(MIN_SET));
+      total.classList.toggle("ok", n >= MIN_SET);
+      use.disabled = n < MIN_SET;
+    };
+    const row = (uid, name, own) => {
+      const on = picks.includes(uid);
+      const b = h(`<button type="button" class="bt-folder${on ? " on" : ""}" aria-pressed="${on}"><span class="pick-box${on ? " on" : ""}" aria-hidden="true">${lineIcon("check", 14)}</span><span class="bt-folder-name"></span><span class="bt-folder-due" hidden></span><span class="bt-folder-n"></span></button>`);
+      const label = b.querySelector(".bt-folder-name");
+      label.textContent = name;
+      if (own) label.setAttribute("translate", "no"); // (a folder's name is the learner's)
+      const words = setWords(vocab, "folder", { folder: [uid] });
+      b.querySelector(".bt-folder-n").textContent = words.length === 1 ? t("1 word") : t("{0} words", fmt(words.length));
+      // How many of them the flashcards have due now, in the brand's purple before the count; nothing when none (the
+      // owner, 2026-11-29: "the amount due for review in our brand's purple to the left like '8 due' … If none are due
+      // then put nothing")
+      const dueHere = dueIn(words);
+      if (dueHere) Object.assign(b.querySelector(".bt-folder-due"), { hidden: false, textContent: t("{0} due", fmt(dueHere)) });
+      b.onclick = () => {
+        picks = picks.includes(uid) ? picks.filter((x) => x !== uid) : [...picks, uid];
+        const now = picks.includes(uid);
+        b.classList.toggle("on", now);
+        b.setAttribute("aria-pressed", String(now));
+        b.querySelector(".pick-box").classList.toggle("on", now);
+        count();
+      };
+      list.append(b);
+    };
+    row(NONE, "Not in a folder", false);
+    for (const f of folders) row(f.uid, f.name, true);
+    use.onclick = () => { setBattlePicks(game, picks); m.close(); choose("folder"); };
+    count();
+    m.body.append(note, list, foot);
+    (list.querySelector(".bt-folder.on") || list.querySelector(".bt-folder"))?.focus({ preventScroll: true }); // (for the controller)
+  }
+
+  const paint = () => (play ? paintRows() : paintSwitch());
+  /**
+   * The line that says the choice has too few words ("Only 3 words are due for review..."), in a place of its own
+   * that is there whichever choice is made: the line each short choice would bring lies in it unseen, so picking a
+   * choice never makes the box taller or shorter (the owner, 2026-12-01: "Fix all issues like this where things shift
+   * when selecting a response"). No choice short: no place, and no room taken.
+   */
+  function shortLine(w, cls, look) {
+    const dueNow = sizeOf("due");
+    const folder = picked().length ? picksName(picked(), nameOf, t("Not in a folder")) : "";
+    const dueSays = dueNow ? t("Only {0} words are due for review. The games need {1}, so until then they ask your newest words.", fmt(dueNow), fmt(MIN_SET))
+      : t("No words are due for review right now. The games need {0}, so until then they ask your newest words.", fmt(MIN_SET));
+    const folderSays = folder ? t("“{0}” has fewer than {1} words with a meaning now, so the games ask your newest words.", folder, fmt(MIN_SET))
+      : t("Choose a folder with at least {0} words.", fmt(MIN_SET));
+    const line = h(`<p class="${cls} ${look}"></p>`);
+    line.hidden = !w.short;
+    if (w.short) line.textContent = w.set === "due" ? dueSays : folderSays;
+    return steady(line, [dueNow < MIN_SET ? [look, dueSays] : null, folder && sizeOf("folder") < MIN_SET ? [look, folderSays] : null].filter(Boolean));
+  }
+  // (prototype "word_play") Each choice a row: its line icon, its name and what it holds, and its own Play. A tap on
+  // the row picks it, as the switch did (a folder: the folders' list when none is ready, or to change them); Play
+  // picks it and goes. Under the rows what the choice means, as plain facts, and the line about both games.
+  const ROW_ICON = { last100: "recent", unlimited: "book", due: "calendar", folder: "folder" };
+  const folderReady = () => picked().length > 0 && sizeOf("folder") >= MIN_SET;
+  const words = (n) => (n === 1 ? t("1 word") : t("{0} words", fmt(n)));
+  const holds = (id) => {
+    if (id === "last100") return words(Math.min(LAST_WORDS, meanings));
+    if (id === "unlimited") return words(meanings);
+    if (id === "due") { const n = sizeOf("due"); return n ? t("{0} due", fmt(n)) : t("None due right now"); }
+    const name = picksName(picked(), nameOf, t("Not in a folder"));
+    return name ? `${name} · ${words(sizeOf("folder"))}` : t("Choose a folder");
+  };
+  function paintRows() {
+    const set = game.battleMode === "due" || game.battleMode === "folder";
+    const w = wordChoice(game.battleMode, { meanings, scale: cardScale(game.cards || 0), setSize: set ? sizeOf(game.battleMode) : 0 });
+    box.className = "wp";
+    const list = h(`<div class="wp-list"></div>`);
+    for (const id of WORD_MODES) {
+      const on = w.mode === id;
+      const row = h(`<div class="wp-row${on ? " on" : ""}"><button type="button" class="wp-pick" aria-pressed="${on}">${lineIcon(ROW_ICON[id], 22)}<span class="wp-text"><strong></strong><span></span></span><span class="wp-check">${lineIcon("check", 18)}</span></button><button type="button" class="wp-play">${lineIcon("play", 16)}<span>Play</span></button></div>`);
+      row.querySelector("strong").textContent = MODE_NAME[id];
+      const sub = row.querySelector(".wp-text > span");
+      sub.textContent = holds(id);
+      if (id === "folder" && picked().length) sub.setAttribute("translate", "no"); // (folder names are the learner's)
+      row.querySelector(".wp-pick").onclick = () => {
+        then = null;
+        if (id === "folder" && (on || !folderReady())) { pickFolder(); return; }
+        if (!on) choose(id);
+      };
+      row.querySelector(".wp-play").onclick = () => {
+        then = play;
+        if (id === "folder" && !folderReady()) { pickFolder(); return; }
+        choose(id);
+      };
+      list.append(row);
+    }
+    const facts = h(`<dl class="wp-facts"></dl>`);
+    const add = (label, value) => {
+      const d = h(`<div><dt></dt><dd></dd></div>`);
+      d.querySelector("dt").textContent = t(label);
+      d.querySelector("dd").textContent = value;
+      facts.append(d);
+    };
+    add("Questions from", fromWords(w, picked().length));
+    if (battle) add("Strength", w.all ? `×${w.strength.toFixed(2)}` : t("Same for all"));
+    add("Words due", fmt(reviewSummary(game, battleWordsFor(vocab, game)).due));
+    const parts = [list, facts, shortLine(w, "wp-note", "wp-warn")];
+    parts.push(h(`<p class="wp-note">Battles and fishing both ask these words.</p>`));
+    box.replaceChildren(...parts);
+  }
+  function paintSwitch() {
+    const set = game.battleMode === "due" || game.battleMode === "folder";
+    const w = wordChoice(game.battleMode, { meanings, scale: cardScale(game.cards || 0), setSize: set ? sizeOf(game.battleMode) : 0 });
+    const sw = switcher(WORD_MODES.map((id) => ({ id, word: MODE_NAME[id] })), w.mode, (id) => {
+      // A folder chosen before (with enough words) comes straight back; else the list of folders opens.
+      if (id === "folder" && !(picked().length && sizeOf("folder") >= MIN_SET)) { pickFolder(); return; }
+      choose(id);
+    }, "bt-seg");
+    const parts = [sw];
+    const folder = w.set === "folder" ? picksName(picked(), nameOf, t("Not in a folder")) : "";
+    {
+      // (The folder's row is there whichever choice is made, unseen and out of reach unless Folder is chosen: it used
+      // to come in under the switch and push the facts down, and go again with the next choice.)
+      const pick = h(`<button type="button" class="bt-folder-pick" title="Choose other folders">${lineIcon("folder", 18)}<span></span>${lineIcon("chevron", 16)}</button>`);
+      const label = pick.querySelector("span");
+      label.textContent = folder || t("Choose a folder");
+      if (folder) label.setAttribute("translate", "no"); // (folder names are the learner's; "Not in a folder" came translated)
+      pick.onclick = pickFolder;
+      if (w.set !== "folder") { pick.classList.add("bt-away"); pick.disabled = true; pick.setAttribute("aria-hidden", "true"); }
+      parts.push(pick);
+    }
+    const from = fromWords(w, picked().length);
+    parts.push(factCells([
+      fact("Questions from", esc(from)),
+      ...(battle ? [fact("Strength", w.all ? `×${w.strength.toFixed(2)}` : t("Same for all"))] : []), // (how strong creatures fight)
+      fact("Words due", fmt(reviewSummary(game, battleWordsFor(vocab, game)).due)),
+    ]));
+    parts.push(shortLine(w, "bt-words-note", "muted"));
+    if (!battle) parts.push(h(`<p class="bt-words-note muted">Battles and fishing both ask these words.</p>`));
+    box.replaceChildren(...parts);
+  }
+  paint();
+  return box;
+}
+
+/** Open the Battle screen (the home card's Battle tile, "Battle again" after a battle). `changed()` runs when
+ * something there changes the game; `waiting` > 0 puts that number on the Friends switch (gifts and challenges
+ * waiting); `focus` = "gyms" scrolls to the gym leaders. */
+export function openBattleMenu({ changed = () => {}, waiting = 0, focus = null } = {}) {
+  return import("./shop.js").then((m) => m.openShop("battle", changed, { counts: { friends: Math.max(0, Number(waiting) || 0) }, focus }));
+}
+
+/**
+ * Fill `body` with the Battle screen. Battles open once 20 words are saved: they are made of your own words. `go`
+ * turns the sheet to another section (a team member opens Creatures); `close` closes the sheet (before a battle);
+ * `focus` = "gyms" scrolls to the gym leaders once they are drawn.
+ */
+export function battlePanel(body, game, changed, go, close, focus = null) {
+  const page = h(`<div class="bt-page"></div>`);
+  const wait = block();
+  wait.append(h(`<p class="gs-state muted">Loading your words…</p>`));
+  page.append(wait);
+  body.append(page);
+  loadWords(game).then((vocab) => {
+    if (!page.isConnected) return; // closed, or turned to Friends meanwhile
+    for (const id of checkBadges(game, { words: vocab.length })) badgeToast(id);
+    saveGame();
+    page.replaceChildren(...battleBlocks(game, vocab, { changed, go, close }));
+    const gyms = focus === "gyms" && page.querySelector(".bt-gyms");
+    if (gyms) {
+      body.scrollTop = Math.max(0, gyms.offsetTop - page.offsetTop - 4);
+      (gyms.querySelector(".bt-gym.open") || gyms.querySelector(".bt-gym"))?.focus({ preventScroll: true }); // (for the controller)
+    }
+  });
+}
+
+/** The screen's blocks, or the one block saying what keeps battles closed. */
+function battleBlocks(game, vocab, ctx) {
+  const team = teamOf(game);
+  const gate = battleGate({ words: vocab.length, meanings: quizzable(vocab).length, canAsk: !!pickQuestion(game, vocab), hatched: team.length });
+  if (gate) return [gateBlock(game, gate)];
+  return [
+    teamBlock(game, ctx.go),
+    quickBlock(game, vocab, ctx.close),
+    gymsBlock(game, vocab, ctx.close),
+    rankedBlock(game, vocab, ctx.close, (match, refresh) => startRankedBattle(match, vocab, refresh)), // (prototype "ranked": null without it)
+    recordBlock(game),
+  ].filter(Boolean);
+}
+
+// ---------- when battles are still closed ----------
+
+function gateBlock(game, gate) {
+  const b = block();
+  const box = h(`<div class="gs-empty bt-gate"><span class="bt-gate-pic"></span><strong class="bt-gate-title"></strong></div>`);
+  const title = box.querySelector(".bt-gate-title");
+  const pic = box.querySelector(".bt-gate-pic");
+  if (gate.id === "words") {
+    pic.innerHTML = icon("battle", 48);
+    title.textContent = t("Battles open at {0} saved words", fmt(gate.need));
+    box.append(factCells([fact("Saved", fmt(gate.have)), fact("Still to save", fmt(gate.need - gate.have))]),
+      h(`<span class="cr-bar bt-gate-bar"><i style="width:${Math.round(Math.min(1, gate.have / gate.need) * 100)}%"></i></span>`),
+      h(`<span>Save words with ★ while you listen and read.</span>`));
+  } else if (gate.id === "meanings") {
+    pic.innerHTML = icon("hint", 48);
+    title.textContent = t("Your words need meanings");
+    box.append(factCells([fact("Saved", fmt(gate.need)), fact("With a meaning", fmt(gate.have))]),
+      h(`<span>Questions need meanings: fill some in on the Vocab page.</span>`),
+      h(`<a class="btn primary" href="#/vocab" data-close>Open Vocab</a>`));
+  } else {
+    pic.innerHTML = `<img class="cr-egg" alt="" width="64" height="64" src="${ART}egg/${TYPES[game.creature.type] ? game.creature.type : "ember"}.png">`;
+    title.textContent = t("Your egg hasn't hatched yet");
+    box.append(h(`<span>${feature("one_streak") ? "Finish today's flashcards to hatch it, then come back to battle." : "Reach today's goal to hatch it, then come back to battle."}</span>`));
+  }
+  b.append(box);
+  return b;
+}
+
+// ---------- your team ----------
+
+const nameOf = (g) => g.name || beastById(describe(g).beast).name;
+
+/** The creatures that fight for you, in a row like a party, numbered in the order they come out (the owner: switching
+ * them was "really cumbersome and doesn't allow you to choose which order they come out"). Tap one to swap another
+ * creature into its place (or to add one to an empty place); the arrows under it move it earlier or later. The choice
+ * is saved (battle.js setParty) and every battle uses it: wild, gyms, friends' challenges (and what friends see). */
+function teamBlock(game, go) {
+  const b = block("Your team");
+  const row = h(`<div class="bt-team"></div>`);
+  const slots = teamSlots(game);
+  const team = slots.filter((i) => i !== null).map((i) => game.roster[i].seed);
+  const hatched = game.roster.filter((g) => stageOf(g.growth || 0).id !== "egg");
+  const save = (seeds) => { setParty(game, seeds); saveGame(); b.replaceWith(teamBlock(game, go)); };
+  slots.forEach((i, k) => {
+    const cell = h(`<div class="bt-slot"></div>`);
+    if (i === null) {
+      if (hatched.length > team.length) {
+        const add = h(`<button type="button" class="bt-member empty"><span class="bt-order">${k + 1}</span>${lineIcon("plus", 22)}<span>Add</span></button>`);
+        add.onclick = () => partyPicker(game, team, k, save, go);
+        cell.append(add);
+      } else cell.append(h(`<div class="bt-member empty"><span class="bt-order">${k + 1}</span><span>Empty</span></div>`));
+      row.append(cell);
+      return;
+    }
+    const g = game.roster[i];
+    const m = h(`<button type="button" class="cr-tile bt-member"><span class="bt-order">${k + 1}</span><span class="cr-tile-pic"></span><strong></strong></button>`);
+    m.querySelector(".cr-tile-pic").append(portrait(g, 72));
+    const name = m.querySelector("strong");
+    name.textContent = nameOf(g);
+    if (g.name) name.setAttribute("translate", "no"); // a name its owner gave it
+    m.append(elementBadge(g.type));
+    m.title = t("Swap");
+    m.onclick = () => partyPicker(game, team, k, save, go);
+    cell.append(m);
+    if (isHungry(g)) cell.append(hungryButton(game, g, () => b.replaceWith(teamBlock(game, go)), { word: false })); // (prototype "hunger")
+    if (team.length > 1) {
+      const arrows = h(`<div class="bt-move">
+        <button type="button" class="ghost icon" data-dir="-1" title="Move earlier" aria-label="Move earlier">${lineIcon("chevronLeft", 18)}</button>
+        <button type="button" class="ghost icon" data-dir="1" title="Move later" aria-label="Move later">${lineIcon("chevron", 18)}</button></div>`);
+      for (const a of arrows.querySelectorAll("button")) {
+        const to = k + Number(a.dataset.dir);
+        a.disabled = to < 0 || to >= team.length;
+        a.onclick = () => save(placeInParty(team, to, team[k]));
+      }
+      cell.append(arrows);
+    }
+    row.append(cell);
+  });
+  b.append(row);
+  return b;
+}
+
+/** Choose who goes in place `k` of the team: every hatched creature, those in the team with their number. A creature
+ * already in the team swaps places with the one there. Moves are chosen on the Creatures screen. */
+function partyPicker(game, team, k, save, go) {
+  const grid = h(`<div class="bt-rentals"></div>`);
+  for (const g of game.roster) {
+    if (stageOf(g.growth || 0).id === "egg") continue;
+    const at = team.indexOf(g.seed);
+    const c = h(`<button type="button" class="cr-tile bt-rental"><span class="cr-tile-pic"></span><strong></strong></button>`);
+    if (at >= 0) c.prepend(h(`<span class="bt-order">${at + 1}</span>`));
+    c.classList.toggle("on", at === k);
+    c.querySelector(".cr-tile-pic").append(portrait(g, 64));
+    const name = c.querySelector("strong");
+    name.textContent = nameOf(g);
+    if (g.name) name.setAttribute("translate", "no");
+    c.append(elementBadge(g.type));
+    if (isHungry(g)) c.append(h(hungrySignHtml(g))); // (prototype "hunger")
+    c.onclick = () => { d.close(); if (at !== k) save(placeInParty(team, k, g.seed)); };
+    grid.append(c);
+  }
+  const d = details(() => ({
+    title: [t("Who comes out first?"), t("Who comes out second?"), t("Who comes out third?")][k] || t("Choose a creature"),
+    more: grid,
+    buttons: [
+      { word: "Choose moves", run: () => { d.close(); go("creatures"); } },
+      { word: "Close", primary: true, run: () => d.close() },
+    ],
+  }));
+  setTimeout(() => grid.querySelector(".on, button")?.focus({ preventScroll: true }), 0); // (for the controller)
+}
+
+// ---------- quick battles ----------
+
+/** Two big tiles: a wild encounter (your team against wild creatures) and a rental duel (three of the week's six). */
+function quickBlock(game, vocab, close) {
+  const b = block("Quick battles");
+  const grid = h(`<div class="gs-grid bt-two"></div>`);
+  const wild = tile({ pic: "", name: "Wild encounter", sub: "Your team", open: () => wildBattle(game, vocab, close) });
+  wild.querySelector(".gs-tile-pic").append(portrait(wildTeam(Math.random, 1)[0], 64));
+  const pool = rentalPool(weekNumber());
+  const rental = tile({ pic: "", name: "Rental duel", sub: "Even fight", open: () => rentalBox(game, vocab, close) });
+  rental.querySelector(".gs-tile-pic").append(portrait(pool[0], 64));
+  grid.append(wild, rental);
+  b.append(grid);
+  return b;
+}
+
+function wildBattle(game, vocab, close) {
+  close();
+  const rand = Math.random;
+  const mine = fighters(game, teamOf(game).map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
+  const theirs = fighters(null, wildTeam(rand, mine.length));
+  runLiveBattle({ ...wildSetup(rand), mode: "wild", mine, theirs, cards: { me: vocab.length } }, vocab);
+}
+
+/** A rental duel: the week's six shared creatures in a box; choose three (a tap chooses or puts back), and your rival
+ * fights with the other three. */
+function rentalBox(game, vocab, close) {
+  const pool = rentalPool(weekNumber());
+  let chosen = new Set();
+  const grid = h(`<div class="bt-rentals"></div>`);
+  const cards = pool.map((g, i) => {
+    const c = h(`<button type="button" class="cr-tile bt-rental"><span class="cr-tile-pic"></span><strong></strong><span class="bt-pick" hidden>${lineIcon("check", 14)}</span></button>`);
+    c.querySelector(".cr-tile-pic").append(portrait(g, 64));
+    c.querySelector("strong").textContent = beastById(describe(g).beast).name;
+    c.append(elementBadge(g.type));
+    c.onclick = () => { chosen = toggleRental(chosen, i); d.redraw(); };
+    grid.append(c);
+    return c;
+  });
+  const d = details(() => {
+    cards.forEach((c, i) => {
+      c.classList.toggle("on", chosen.has(i));
+      c.setAttribute("aria-pressed", chosen.has(i) ? "true" : "false");
+      const pick = c.querySelector(".bt-pick");
+      pick.hidden = !chosen.has(i);
+      pick.textContent = chosen.has(i) ? String([...chosen].indexOf(i) + 1) : ""; // the order they come out: the order chosen
+    });
+    const left = rentalLeft(chosen);
+    return {
+      title: "Rental duel",
+      text: "Choose three, in the order they come out. Your rival fights with the other three.",
+      more: grid,
+      note: left ? t("Choose {0} more", left) : "",
+      buttons: [
+        { word: "Close", run: () => d.close() },
+        { word: "Start the duel", primary: true, disabled: left > 0, run: () => {
+          d.close();
+          close();
+          const mine = fighters(null, [...chosen].map((i) => pool[i])); // (in the order they were chosen)
+          const theirs = fighters(null, pool.filter((_, i) => !chosen.has(i)));
+          runLiveBattle({ mine, theirs, mode: "rental", foeForm: 0.7, rival: { id: null, name: "Rival", rating: game.rating } }, vocab);
+        } },
+      ],
+    };
+  });
+}
+
+// ---------- words and record ----------
+
+/** Your record, like a trainer's card: skill, wins, how many answers were right lately, words known. */
+function recordBlock(game) {
+  const acc = retention(game);
+  const b = block("Your record");
+  b.append(factCells([
+    fact("Skill", `${icon("rating")}${fmt(game.rating)}`),
+    fact("Wins", fmt(game.stats.wins)),
+    fact("Right lately", acc === null ? "–" : `${Math.round(acc * 100)}%`),
+    fact("Words known", fmt(game.known)),
+  ]));
+  return b;
+}
+
+// ---------- the "?": how battles work ----------
+
+/** A part of an explanation: a heading, then its points (markup). (Points as arguments, not in a list: the
+ * translation finder passes over a string that opens a list.) */
+function helpPart(title, ...items) {
+  const part = h(`<div><strong></strong><ul class="info-list"></ul></div>`);
+  part.querySelector("strong").textContent = title;
+  for (const it of items) part.querySelector("ul").append(h(`<li>${it}</li>`));
+  return part;
+}
+
+/** How battles work, over the Battle screen (its "?"). The explanations that used to sit on the screen are here. */
+export function battleHelp(game, go, opts = {}) {
+  const { body } = helpSheet("How battles work", "battle", opts);
+  body.append(
+    helpPart("A battle",
+      `A battle is a review of your own vocab: each move you make is powered by a question about one of your saved words, and your rival answers from theirs. It takes about ${BATTLE_UNLOCK_WORDS} words for the questions to stay fresh. Save words with ★ while you listen and read.`,
+      "Battles are live: walk your creature round the arena with the controller's stick, the keys, a click or your finger, and use a move with its button. Each move asks about one of your words while the battle waits: answer within 5 seconds or the move fails. The ground matters: some of it makes you faster, tougher or stronger."),
+    helpPart("Your team", "Your first three hatched creatures fight, in the order of the Creatures page. Tap one to see it and choose its moves."),
+    helpPart("Wild encounter",
+      "Your own creatures against wild ones. Their age gives yours a small edge here only.",
+      "A win may leave you an egg, while you have fewer than six creatures."),
+    helpPart("Rental duel", "Pick three of this week's six shared creatures; your rival gets the rest. Always an even fight. Counts for your skill rating."),
+    helpPart("Gym leaders",
+      "Ten gym leaders, each harder than the last: they react faster, dodge more, aim where you are going and give you less time for each question. Beat one to open the next.",
+      "The first win against each one pays coins and XP on top. Gyms don't change your skill rating."),
+    helpPart("Which words?",
+      `Questions come from the ${LAST_WORDS} words you saved most recently, and every creature fights at the same level: the fairest fight for everyone.`,
+      `Questions can be any word you have saved in this language, so they are harder. Your creatures grow stronger with every card you have: you have ${game.cards || 0}, so they fight at ×${cardScale(game.cards || 0).toFixed(2)} (×2 at most).`),
+    helpPart("Your record",
+      "Skill goes up when you win rental duels and friend battles, and down when you lose them.",
+      "Right lately: how many of your answers in battles were right this week."),
+  );
+}
+
+/**
+ * Challenge a friend's team. They aren't there: their creatures fight with the moves they chose,
+ * and answer as accurately as their owner usually answers their own words. You answer yours.
+ * In an all-time battle each side is as strong as the cards its owner has saved.
+ */
+export async function startFriendBattle(friend, row, { words = null, folder = null } = {}) {
+  const game = getGame();
+  // Their team came from their device: only the checked copy fights (remote.js), whoever called this.
+  const profile = cleanProfile(row) || cleanProfile({});
+  const rivalName = cleanName(friend && friend.username, LIMITS.username) || "A friend";
+  const rule = weeklyRule();
+  const vocab = await loadWords(game);
+  saveGame();
+  if (vocab.length < BATTLE_UNLOCK_WORDS) { toast(`Battles unlock at ${BATTLE_UNLOCK_WORDS} saved words. You have ${vocab.length}.`); return; }
+  // A folder challenge (challenge.js): its words, the player's own copy of each where they have one
+  const set = words ? challengeWords(words, vocab) : null;
+  if (set && set.length < CHALLENGE_MIN) { toast(t("This challenge has fewer than {0} words with a meaning.", CHALLENGE_MIN)); return; }
+  if (!set && !pickQuestion(game, vocab)) { toast("Your words need meanings before they can be asked. Fill some in on the Vocab page."); return; }
+  const mineIdx = teamOf(game, rule);
+  if (!mineIdx.length) { toast(`None of your creatures fit this week's rule (${rule.name}).`); return; }
+  const theirTeam = friendTeam(profile, rule);
+  if (!theirTeam.length) { toast(`${rivalName} has no creatures that fit this week's rule (${rule.name}).`); return; }
+  // (hungry ones, prototype "hunger": fed first if the owner wants, else they fight at less strength)
+  if (!(await feedFirst(game, mineIdx.map((i) => game.roster[i])))) return;
+  const mine = fighters(game, mineIdx.map((i) => game.roster[i]), { rule, fed: new Date() });
+  const theirs = fighters(null, theirTeam, { rule });
+  // (a friend on an older version shares how many words they know, not their cards: those count instead)
+  const theirCards = Number(theirTeam[0].cards ?? theirTeam[0].known) || 0;
+  for (const f of theirs) f.name = f.name || rivalName;
+  runLiveBattle({ mine, theirs, mode: "friend", rule, foeForm: Number(profile.form) || 0.7, cards: { me: vocab.length, foe: Math.min(100000, theirCards) },
+    rival: { id: friend.id, name: rivalName, rating: profile.rating }, ...(set ? { words: set, folder: String(folder || "").slice(0, 80) } : {}) }, vocab);
+}
+
+export function badgeToast(id) {
+  const b = BADGES.find((x) => x.id === id);
+  if (b) toast(`Badge earned: ${said(b, "name")}`).prepend(h(icon("badge")));
+}
+
+// ---------- the questions' wrong answers ----------
+// The language's common words with their dictionary meanings, made once per language a session.
+const dictLists = new Map();
+/** One wrong answer in each question from the built-in dictionary, when the language's is downloaded
+ * (dictwords.js); null when it isn't. */
+export async function battleDictionary(lang = studyLanguage()) {
+  if (!dictLists.has(lang)) {
+    dictLists.set(lang, (async () => {
+      const files = await installedMeanings(lang);
+      return files ? dictionaryChoices(await commonWords(lang), files, lang) : null;
+    })().catch(() => null).then((list) => { if (!list) dictLists.delete(lang); return list; }));
+  }
+  const words = await dictLists.get(lang);
+  if (!words || words.length < 20) return null;
+  const meanings = (state.status && state.status.settings && state.status.settings.definer_language) || "English";
+  return { words, forward: /^english$/i.test(meanings) };
+}

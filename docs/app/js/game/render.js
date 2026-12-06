@@ -1,2 +1,837 @@
-import{SLOTS as F,TYPES as xt,beastById as bt,canWear as Mt,eggCanWear as It,itemById as _}from"./data.js";import{FORM_KINDS as G,formFinish as $t,formParticles as Et,formPixels as St,formRows as vt,formSweep as Ct,seedOf as Ot}from"./forms.js";import{appAway as Rt}from"./away.js";export const ART=new URL("../../game-art/",import.meta.url).href;const v=new Map;export const RETRY_MS=[600,2e3,6e3],AT_ONCE=12,FORGET_MS=2e4,PATIENCE={ms:15e3,tries:40};let C=0;const k=[],U=new Map,Tt=t=>new Promise(e=>setTimeout(e,t)),Y=t=>`${t.replace(/[?&]retry=\d+$/,"")}?retry=${Date.now()}`;export async function isMissing(t){try{const e=await fetch(t.replace(/[?&]retry=\d+$/,""),{method:"HEAD",cache:"no-store"});return e.status===404||e.status===410}catch{return!1}}let q=[];const H=new Set;let D=null;const At=()=>new Promise(t=>{const e=()=>{clearTimeout(n),q=q.filter(a=>a!==e),t()},n=setTimeout(e,PATIENCE.ms);q.push(e)});function it(){for(const t of[...H])H.delete(t),t.isConnected&&!(t.complete&&t.naturalWidth)&&(t.src=Y(t.src));!H.size&&D&&(clearInterval(D),D=null)}export function healArt(){for(const t of q)t();it()}export const AHEAD_AT_ONCE=4;let W=0;const P=[];function kt(){k.length?k.shift()():P.length&&C<AT_ONCE&&W<AHEAD_AT_ONCE&&P.shift().run()}function rt(t,e=!1){return new Promise(n=>{const a=r=>{C++,r&&W++;const s=new Image,i=c=>{s.onload=s.onerror=null,C--,r&&W--,kt(),n(c?s:null)};s.onload=()=>{if(typeof s.decode!="function"){i(!0);return}s.decode().then(()=>i(!0),()=>i(!0))},s.onerror=()=>i(!1),s.src=t};if(!e){C<AT_ONCE?a(!1):k.push(()=>a(!1));return}const o={src:t,run:()=>a(!0),promote:()=>a(!1)};C<AT_ONCE&&!k.length&&W<AHEAD_AT_ONCE?o.run():P.push(o)})}function st(t){const e=P.findIndex(a=>a.src===ART+t);if(e<0)return;const[n]=P.splice(e,1);artStats.warm.delete(t),C<AT_ONCE?n.promote():k.unshift(n.promote)}const O=new Map;export function artState(t){return O.has(t)?O.get(t)?"ready":"missing":v.has(t)?"loading":"none"}export const artStats={warm:new Set,held:0};export function loadImage(t,e=!1){const n=U.get(t);if(v.has(t)&&!(n&&Date.now()-n>FORGET_MS))return e||st(t),v.get(t);U.delete(t),O.delete(t),e&&artStats.warm.add(t);const a=(async()=>{for(let o=0;o<=RETRY_MS.length;o++){o&&await Tt(RETRY_MS[o-1]);const r=await rt(ART+t+(o===RETRY_MS.length?`?retry=${Date.now()}`:""),e&&o===0);if(r)return r}for(let o=0;o<PATIENCE.tries&&!await isMissing(ART+t);o++){await At();const r=await rt(Y(ART+t));if(r)return r}return U.set(t,Date.now()),null})();return v.set(t,a),a.then(o=>{v.get(t)===a&&O.set(t,o)}),a}export function warmArt(t){for(const e of t)e&&!v.has(e)&&loadImage(e,!0)}export function artReady(t){let e=!0;for(const n of t){const a=artState(n);a==="none"?(loadImage(n),e=!1):a==="loading"&&(st(n),e=!1)}return e}export function artCache(t=()=>{},e=()=>{}){const n=new Map,a=new Map;return o=>{const r=n.get(o);if(r)return r;if(O.get(o))return n.set(o,O.get(o)),a.delete(o),n.get(o);const s=a.get(o);return(s===void 0||s>0&&Date.now()-s>FORGET_MS+1e3)&&(a.set(o,0),loadImage(o).then(i=>{i?(n.set(o,i),a.delete(o),t(o,i)):a.set(o,Date.now())}).catch(()=>a.set(o,Date.now()))),a.get(o)===0&&e(o),null}}export const HOLD_MS=6e3,FADE_MS=200;export function sceneGate(t){const e=document.createElement("canvas");let n=!1,a=null,o=0,r=0,s=!1,i=null,c=null;const g=h=>{const d=h.getContext("2d");return d.setTransform(1,0,0,1,0,0),d.globalAlpha=1,d.globalCompositeOperation="source-over",d.filter="none",d};return{begin(h,d=performance.now()){r=0,h!==a&&(a=h,o=d,s=!1)},miss(){r++},get waiting(){return r>0},get settled(){return a!==null&&i===a&&!c},end(h=performance.now()){const d=t.getContext("2d");d.save();const f=g(t);try{if(r&&h-o<HOLD_MS)return artStats.held++,s=!0,f.clearRect(0,0,t.width,t.height),n&&i!==null&&f.drawImage(e,0,0),!1;if(i!==a){if(s){const u=n?document.createElement("canvas"):null;u&&(u.width=e.width,u.height=e.height,g(u).drawImage(e,0,0)),c={from:u,at:h}}else c=null;i=a}(e.width!==t.width||e.height!==t.height)&&(e.width=t.width,e.height=t.height);const l=g(e);if(l.globalCompositeOperation="copy",l.drawImage(t,0,0),n=!0,c){const u=(h-c.at)/FADE_MS;u>=1?c=null:c.from?(f.globalAlpha=1-u,f.drawImage(c.from,0,0)):(f.globalCompositeOperation="destination-out",f.fillStyle=`rgba(0,0,0,${1-u})`,f.fillRect(0,0,t.width,t.height))}return!0}finally{d.restore()}}}}export function artImageFailed(t){if(!t||!String(t.src||"").startsWith(ART))return;const e=Number(t.dataset.artRetry||0);if(e<RETRY_MS.length){t.dataset.artRetry=String(e+1),setTimeout(()=>{t.isConnected&&(t.src=Y(t.src))},RETRY_MS[e]);return}const n=Number(t.dataset.artRounds||0);n>=PATIENCE.tries||(t.dataset.artRounds=String(n+1),isMissing(t.src).then(a=>{a||(H.add(t),D||(D=setInterval(it,PATIENCE.ms)))}))}typeof document<"u"&&(document.addEventListener("error",t=>{t.target instanceof HTMLImageElement&&artImageFailed(t.target)},!0),document.addEventListener("visibilitychange",()=>{document.visibilityState==="visible"&&healArt()})),typeof window<"u"&&typeof window.addEventListener=="function"&&(window.addEventListener("online",healArt),window.addEventListener("focus",healArt),window.addEventListener("pageshow",healArt));export function icon(t,e=16,n=""){const a=String(t).includes("/")?String(t):`icon/${t}`,o=Math.round(Number(e))||16;return`<img class="px-icon" alt="${ct(n)}" width="${o}" height="${o}" src="${ct(ART+a)}.png">`}const ct=t=>String(t).replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]);export function iconEl(t,e=16,n=""){const a=document.createElement("img");return a.className="px-icon",a.alt=n,a.width=a.height=Math.round(Number(e))||16,a.src=`${ART}${String(t).includes("/")?t:`icon/${t}`}.png`,a}export const FRAME=88;function Dt(t,e,n){t/=255,e/=255,n/=255;const a=Math.max(t,e,n),o=Math.min(t,e,n),r=(a+o)/2;if(a===o)return[0,0,r];const s=a-o,i=r>.5?s/(2-a-o):s/(a+o);return[(a===t?(e-n)/s+(e<n?6:0):a===e?(n-t)/s+2:(t-e)/s+4)*60,i,r]}function Pt(t,e,n){const a=s=>(s+t/30)%12,o=e*Math.min(n,1-n),r=s=>Math.round(255*(n-o*Math.max(-1,Math.min(a(s)-3,9-a(s),1))));return[r(0),r(8),r(4)]}const Nt=(t,e,n)=>{const a=(e-t+540)%360-180;return(t+a*n+360)%360};export function tintPixels(t,e){for(let n=0;n<t.length;n+=4){if(!t[n+3])continue;let[a,o,r]=Dt(t[n],t[n+1],t[n+2]);if(e.kind==="nocturne"){if(r>.86)continue;a=Nt(a,265,.45),o*=.85,r*=.82}else if(e.kind==="twin"){if(r<.55||o<.15)continue;a=e.hue}else continue;[t[n],t[n+1],t[n+2]]=Pt(a,o,r)}}const $=new Map,ht=new Map;function Lt(t,e,n,a,o){const r=o.slice(0,o.lastIndexOf("/")+1),s=o.slice(r.length).replace(/\.png$/,""),i=ht.get(r);St(t,e,n,a,i?i.box:void 0,i&&i.anims&&i.anims[s]?i.anims.cell:null)}async function dt(t,e){const n=`${t}|${e?JSON.stringify(e):""}`;if($.has(n))return $.get(n);const a=await loadImage(t);if(!a)return null;const o=document.createElement("canvas");o.width=a.width,o.height=a.height;const r=o.getContext("2d",{willReadFrequently:!0});if(r.drawImage(a,0,0),e&&e.kind!=="champion"){const s=r.getImageData(0,0,o.width,o.height);G.has(e.kind)?Lt(s.data,o.width,o.height,e.kind,t):tintPixels(s.data,e),r.putImageData(s,0,0)}return $.set(n,o),o}const B=t=>{const e=document.createElement("canvas").getContext("2d",{willReadFrequently:!0});return e.canvas.width=t.width,e.canvas.height=t.height,e.drawImage(t,0,0),e.getImageData(0,0,t.width,t.height).data};export function drawingOf(t){const e=bt(t.beast);return t.size==="s"&&e.young?{...e.young,id:e.id,dir:`creature/beast/${e.id}/hatchling/`,key:`${e.id}/s`,baby:!0}:{...e,dir:`creature/beast/${e.id}/`,key:e.id}}export const shirtShade=(t,e)=>Math.max(.6,Math.min(1.35,t/(e||1)));async function Ft(t,e){const n=`${t.key}|tone|${e.tint?JSON.stringify(e.tint):""}`;if($.has(n))return $.get(n);const[a,o]=await Promise.all([dt(`${t.dir}idle.png`,e.tint||null),loadImage(`${t.dir}idle_shirt.png`)]);if(!a||!o)return 1;const[r,s]=t.anims.cell,i=B(a),c=B(o),g=[];for(let d=0;d<s;d++)for(let f=0;f<r;f++){const l=(d*a.width+f)*4,u=(d*o.width+f)*4;c[u+3]&&g.push(.299*i[l]+.587*i[l+1]+.114*i[l+2])}g.sort((d,f)=>d-f);const h=g[g.length>>1]||1;return $.set(n,h),h}async function _t(t,e,n,a){const o=a.equipped&&a.equipped.shirt;if(!t||!o||!n.shirt)return t;const r=`${n.key}|${e}|shirt|${o}|${a.tint?JSON.stringify(a.tint):""}`;if($.has(r))return $.get(r);const[s,i,c]=await Promise.all([loadImage(`item/${o}.png`),loadImage(`${n.dir}${e}_shirt.png`),Ft(n,a)]);if(!s||!i)return t;const g=B(s),h=B(i),d=document.createElement("canvas");d.width=t.width,d.height=t.height;const f=d.getContext("2d",{willReadFrequently:!0});f.drawImage(t,0,0);const l=f.getImageData(0,0,d.width,d.height),u=l.data;for(let m=0;m<i.height;m++)for(let I=0;I<i.width;I++){const w=(m*d.width+I)*4,p=(m*i.width+I)*4;if(!h[p+3])continue;const y=(h[p+1]%s.height*s.width+h[p]%s.width)*4;if(!g[y+3])continue;const x=shirtShade(.299*u[w]+.587*u[w+1]+.114*u[w+2],c);u[w]=Math.min(255,Math.round(g[y]*x)),u[w+1]=Math.min(255,Math.round(g[y+1]*x)),u[w+2]=Math.min(255,Math.round(g[y+2]*x))}return f.putImageData(l,0,0),$.set(r,d),d}const lt={fly:"walk",run:"walk",swim:"walk",climb:"walk",hop:"walk",glide:"walk"};export const actionOf=(t,e)=>t[e]?e:t[lt[e]]?lt[e]:"idle";export function animAt(t,e,n,a=0,o=1){const r=drawingOf(t).anims,s=actionOf(r,e),i=r[s],c=i.ms.reduce((u,m)=>u+m,0),g=Math.floor(n*o)+(i.once?0:a*1777);if(i.once&&g>=c)return{anim:s,frame:i.frames-1,eyes:"open",done:!0};let h=(g%c+c)%c,d=0;for(;d<i.frames-1&&h>=i.ms[d];)h-=i.ms[d++];const f=Math.floor(g/c),l=s==="idle"&&d===0&&h<150&&((f+a)%3+3)%3===0;return{anim:s,frame:d,eyes:l?"blink":"open",done:!1}}function Gt(t){const{width:e,height:n}=t.canvas,a=t.getImageData(0,0,e,n),o=a.data,r=(i,c)=>i>=0&&c>=0&&i<e&&c<n&&o[(c*e+i)*4+3]>0,s=[];for(let i=0;i<n;i++)for(let c=0;c<e;c++)!r(c,i)&&(r(c+1,i)||r(c-1,i)||r(c,i+1)||r(c,i-1))&&s.push((i*e+c)*4);for(const i of s)o[i]=255,o[i+1]=210,o[i+2]=72,o[i+3]=255;t.putImageData(a,0,0)}export function beastOrigin(t){const[e,,n,a]=t.box;return[Math.round(FRAME/2-(e+n+1)/2),FRAME-(a+1)-t.hover]}export function beastHeight(t,e=null){const n=drawingOf(t),a=e&&n.anims&&n.anims[actionOf(n.anims,e)],o=a&&Number.isInteger(a.top)?Math.min(n.box[1],a.top):n.box[1];return n.box[3]-o+1+n.hover}const qt=new Set(["blink","sleepy","happy"]),Ht={hat:[16,7],back:[9,22]};export const EGG_TOP=8,EGG_SIDE=4;const ut=t=>["back","hat"].filter(e=>t&&t[e]&&It(_(t[e])));export async function dressEgg(t,e){const n=ut(e);if(!t||!n.length)return t;const a=await Promise.all(n.map(async i=>[i,await loadImage(`item/small/${e[i]}.png`)||await loadImage(`item/${e[i]}.png`)])),o=document.createElement("canvas");o.width=32+2*EGG_SIDE,o.height=32+EGG_TOP;const r=o.getContext("2d");r.imageSmoothingEnabled=!1;const s=i=>{const c=(a.find(([m])=>m===i)||[])[1];if(!c)return;const[g,h]=Ht[i],[d,f]=F[i].anchor,l=EGG_TOP+h-f;if(r.drawImage(c,EGG_SIDE+g-d,l),i!=="back"||!(_(e[i])||{}).wings)return;const u=EGG_SIDE+32-g-(c.width-d);r.save(),r.scale(-1,1),r.drawImage(c,-(u+c.width),l),r.restore()};return s("back"),r.drawImage(t,EGG_SIDE,EGG_TOP),s("hat"),o}export function eggPicture(t,e,n="cr-egg"){const a=xt[t&&t.type]?t.type:"ember",o=t&&t.equipped||{};if(!ut(o).length){const s=new Image(e,e);return s.className=n,s.alt="",s.src=`${ART}egg/${a}.png`,s}const r=document.createElement("canvas");return r.className=n,r.width=32+2*EGG_SIDE,r.height=32+EGG_TOP,r.style.width=`${Math.round(e*r.width/32)}px`,r.style.height=`${Math.round(e*r.height/32)}px`,r.style.imageRendering="pixelated",loadImage(`egg/${a}.png`).then(s=>dressEgg(s,o)).then(s=>{if(!s)return;const i=r.getContext("2d");i.imageSmoothingEnabled=!1,i.drawImage(s,(r.width-s.width)/2,r.height-s.height)}),r}export function turnPixels(t,e,n,a){const o=a*Math.PI/180,r=Math.cos(o),s=Math.sin(o),{width:i,height:c,data:g}=t;let h=0;for(const l of[0,i])for(const u of[0,c])h=Math.max(h,Math.hypot(l-e,u-n));h=Math.ceil(h);const d=2*h+1,f=new Uint8ClampedArray(d*d*4);for(let l=0;l<d;l++)for(let u=0;u<d;u++){const m=u-h,I=l-h,w=Math.floor(e+.5+m*r+I*s),p=Math.floor(n+.5-m*s+I*r);if(w<0||p<0||w>=i||p>=c)continue;const y=(p*i+w)*4,x=(l*d+u)*4;for(let b=0;b<4;b++)f[x+b]=g[y+b]}return{width:d,height:d,data:f,anchor:[h,h]}}const Q=new Map;function Wt(t,e,n){const a=`${t.src}|${e}|${n}`;if(!Q.has(a)){const o=document.createElement("canvas");o.width=t.width,o.height=t.height;const r=o.getContext("2d",{willReadFrequently:!0});r.drawImage(t,0,0);const s=turnPixels(r.getImageData(0,0,t.width,t.height),e[0],e[1],n),i=document.createElement("canvas");i.width=s.width,i.height=s.height,i.getContext("2d").putImageData(new ImageData(s.data,s.width,s.height),0,0),Q.set(a,{pic:i,anchor:s.anchor})}return Q.get(a)}const Bt=(t,e)=>t==="lunge"?[Math.round(5*Math.sin(Math.PI*e)),0]:t==="hurt"?[-Math.round(3*(1-e)),0]:t==="faint"?[0,Math.round(4*e)]:[0,0];export async function composeCreature(t,e={}){const n=drawingOf(t),a=n.dir;ht.set(a,n);const o=t.tint||null,r=Math.max(0,Math.min(1,e.t||0)),s=qt.has(e.eyes)||e.act==="hurt"||e.act==="faint",i=actionOf(n.anims,e.anim||"idle"),c=n.anims[i],g=Number.isInteger(e.frame)&&i===(e.anim||"idle")?(e.frame%c.frames+c.frames)%c.frames:0,h=await _t(await dt(`${a}${i}.png`,o),i,n,t),d={};for(const M of Object.keys(F)){const E=t.equipped&&t.equipped[M],J=n.baby?`item/small/${E}.png`:`item/${E}.png`;d[M]=E&&M!=="shirt"&&t.stage!=="egg"&&Mt(t.beast,_(E))?await loadImage(J):null}const f=document.createElement("canvas");f.width=f.height=FRAME;const l=f.getContext("2d",{willReadFrequently:!0});l.imageSmoothingEnabled=!1;const[u,m]=beastOrigin(n),[I,w]=Bt(e.act,r),p=u+I,y=m-(e.lift||0)+w;e.act==="faint"&&(l.globalAlpha=1-r);const x=M=>{const E=d[M];if(!E)return;const[J,gt,mt=0]=c.at[M][g],A=_(t.equipped[M]),Z=A&&A.shift||[0,0],tt=n.baby?Z.map(S=>Math.round(S*.75)):Z,et=A&&A.offset&&A.offset[t.size]||[0,0],[wt,pt,yt=0]=n.sockets[M],K=yt+mt;let nt=E,[at,ot]=F[M].anchor,[N,L]=[tt[0]+et[0],tt[1]+et[1]];if(K){({pic:nt,anchor:[at,ot]}=Wt(E,F[M].anchor,K));const S=K*Math.PI/180;[N,L]=[Math.round(N*Math.cos(S)-L*Math.sin(S)),Math.round(N*Math.sin(S)+L*Math.cos(S))]}l.drawImage(nt,p+wt-at+N+J,y+pt-ot+L+gt)},[b,T,V,X]=n.anims.cell;return h&&l.drawImage(h,g*b,0,b,T,p-V,y-X,b,T),h&&s&&l.drawImage(h,g*b,T,b,T,p-V,y-X,b,T),o&&o.kind==="champion"?Gt(l):o&&G.has(o.kind)&&jt(l,o.kind,p,y,n.box),e.act==="hurt"&&r<1/3&&(l.globalCompositeOperation="source-atop",l.fillStyle="rgba(255, 255, 255, 0.85)",l.fillRect(0,0,FRAME,FRAME),l.globalCompositeOperation="source-over"),d.back&&(l.globalCompositeOperation="destination-over",x("back"),l.globalCompositeOperation="source-over"),x("hat"),x("face"),x("neck"),x("held"),l.globalAlpha=1,f}function jt(t,e,n,a,o){const{width:r,height:s}=t.canvas,i=t.getImageData(0,0,r,s);$t(i.data,r,s,e,n,a,o),t.putImageData(i,0,0)}let R=null;function zt(t){const e=drawingOf(t),[n,a]=beastOrigin(e);return[n+e.box[0],a+e.box[1],n+e.box[2],a+e.box[3]]}export function drawLiving(t,e,n,a=performance.now()){if(!e)return;const o=n&&n.tint&&n.tint.kind;if(!G.has(o)){t.drawImage(e,-FRAME/2,-FRAME);return}const r=Ot(n.beast),s=vt(o,a,r,e.height),i=(h,d,f)=>{if(!s){h.drawImage(e,d,f);return}for(let l=0;l<e.height;){let u=l+1;for(;u<e.height&&s[u]===s[l];)u++;h.drawImage(e,0,l,e.width,u-l,d+s[l],f+l,e.width,u-l),l=u}},c=Ct(o,a,r,FRAME);if(c){R||(R=document.createElement("canvas"),R.width=R.height=FRAME);const h=R.getContext("2d");h.globalCompositeOperation="source-over",h.clearRect(0,0,FRAME,FRAME),i(h,0,0),h.globalCompositeOperation="source-atop",h.globalAlpha=c.alpha,h.fillStyle="#ffffff",c.kind==="band"?(h.beginPath(),h.moveTo(c.x,0),h.lineTo(c.x+c.width,0),h.lineTo(c.x+c.width+c.slope*FRAME,FRAME),h.lineTo(c.x+c.slope*FRAME,FRAME),h.closePath(),h.fill()):h.fillRect(0,c.y,FRAME,2),h.globalAlpha=1,h.globalCompositeOperation="source-over",t.drawImage(R,-FRAME/2,-FRAME)}else i(t,-FRAME/2,-FRAME);const g=t.globalAlpha;for(const h of Et(o,a,zt(n),r))t.globalAlpha=g*h.a,t.fillStyle=h.c,t.fillRect(-FRAME/2+h.x,-FRAME+h.y,h.w,h.h);t.globalAlpha=g}const j=new Set;let z=0;function ft(){z=0;const t=performance.now();for(const e of j){if(!e.canvas.isConnected){(e.seen||t-e.born>1e4)&&j.delete(e);continue}if(e.seen=!0,Rt())continue;const n=e.canvas.getContext("2d");n.imageSmoothingEnabled=!1,n.clearRect(0,0,e.canvas.width,e.canvas.height),n.save(),n.translate(FRAME/2,FRAME),drawLiving(n,e.frame,e.look,t),n.restore()}j.size&&(z=setTimeout(ft,85))}export function animatePortrait(t,e,n){!e||!n||!n.tint||!G.has(n.tint.kind)||(j.add({canvas:t,frame:e,look:n,born:performance.now(),seen:!1}),z||(z=setTimeout(ft,0)))}export function drawSheet(t,e,n,a,o,r,s=1){if(!e)return;const i=e.height,c=Math.max(0,Math.min(n-1,Math.floor(a)));t.drawImage(e,c*i,0,i,i,Math.round(o-i*s/2),Math.round(r-i*s/2),i*s,i*s)}
-//# sourceMappingURL=render.js.map
+// Draws creatures and effects on a canvas from the art in web/game-art/.
+// A creature is a finished drawing with frame animations made from it (idle, walk and, for the winged ones,
+// fly: tools/game_art/anim.py), each frame with its eyelids and where worn things sit; worn things go on its
+// own sockets.
+
+import { SLOTS, TYPES, beastById, canWear, eggCanWear, itemById } from "./data.js";
+import { FORM_KINDS, formFinish, formParticles, formPixels, formRows, formSweep, seedOf } from "./forms.js";
+import { appAway } from "./away.js";
+
+export const ART = new URL("../../game-art/", import.meta.url).href;
+const images = new Map();   // file -> Promise<HTMLImageElement | null>
+
+// Pictures that fail to load are tried again: on a phone's network, or when a battle asks for hundreds at once, a
+// few downloads can fail for a moment, and each used to stay blank until the app was reopened (the owner saw it on
+// learntamkeen.com, "especially with battles"). Waits between the tries (ms); the last goes round any cached failure.
+export const RETRY_MS = [600, 2000, 6000];
+export const AT_ONCE = 12;      // pictures downloading at the same time (the rest wait their turn)
+export const FORGET_MS = 20000; // a picture the server says is missing is asked for afresh after this long
+// A picture that failed for want of a network (the server never said it was missing) isn't given up on: it is asked
+// for again whenever the connection, the tab or the window comes back (healArt), and every PATIENCE.ms meanwhile, up
+// to PATIENCE.tries times. The owner, desktop Chrome on learntamkeen.com (2026-11-25): every picture new to the
+// Creatures screen failed at once (the element icons, the egg, two creatures' bodies) and stayed blank for good,
+// while those loaded before showed.
+export const PATIENCE = { ms: 15000, tries: 40 };
+let busy = 0;
+const waiting = [];
+const failedAt = new Map(); // file -> when it last failed every try
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const fresh = (url) => `${url.replace(/[?&]retry=\d+$/, "")}?retry=${Date.now()}`;
+
+/** Is the picture at `url` really missing (the server answers 404 or 410)? False when the server couldn't be asked:
+ * then it is only late, and is asked for again. */
+export async function isMissing(url) {
+  try {
+    const res = await fetch(url.replace(/[?&]retry=\d+$/, ""), { method: "HEAD", cache: "no-store" });
+    return res.status === 404 || res.status === 410;
+  } catch {
+    return false;
+  }
+}
+
+let healWaiters = []; // loadImage rounds waiting for the network to come back
+const stuck = new Set(); // pictures in the page (<img>) waiting for the network to come back
+let stuckTimer = null;
+/** The next chance to ask again: the network, the tab or the window coming back (healArt), or PATIENCE.ms. */
+const healed = () => new Promise((resolve) => {
+  const done = () => { clearTimeout(timer); healWaiters = healWaiters.filter((f) => f !== done); resolve(); };
+  const timer = setTimeout(done, PATIENCE.ms);
+  healWaiters.push(done);
+});
+function askStuckAgain() {
+  for (const img of [...stuck]) {
+    stuck.delete(img);
+    if (img.isConnected && !(img.complete && img.naturalWidth)) img.src = fresh(img.src);
+  }
+  if (!stuck.size && stuckTimer) { clearInterval(stuckTimer); stuckTimer = null; }
+}
+/** Ask again, now, for every picture still waiting for the network (the browser is back online, the tab is shown
+ * again, the window has the focus). */
+export function healArt() {
+  for (const done of healWaiters) done();
+  askStuckAgain();
+}
+
+// Pictures fetched ahead, for scenes not on screen yet (warmArt): their own line, served only while nothing a scene
+// is drawing waits, AHEAD_AT_ONCE at a time, so they never hold up what is being looked at.
+export const AHEAD_AT_ONCE = 4;
+let aheadBusy = 0;
+const aheadWaiting = []; // [{src, run, promote}]
+function nextTurn() {
+  if (waiting.length) waiting.shift()();
+  else if (aheadWaiting.length && busy < AT_ONCE && aheadBusy < AHEAD_AT_ONCE) aheadWaiting.shift().run();
+}
+
+/** One download of a picture, waiting its turn so only AT_ONCE run at a time (`ahead`: fetched ahead, behind every
+ * other). The picture is decoded before it is handed over, so the first frame that draws it doesn't stall on that.
+ * Resolves to the image or null. */
+function fetchImage(src, ahead = false) {
+  return new Promise((resolve) => {
+    const go = (asAhead) => {
+      busy++;
+      if (asAhead) aheadBusy++;
+      const img = new Image();
+      const done = (ok) => {
+        img.onload = img.onerror = null;
+        busy--;
+        if (asAhead) aheadBusy--;
+        nextTurn();
+        resolve(ok ? img : null);
+      };
+      img.onload = () => {
+        if (typeof img.decode !== "function") { done(true); return; }
+        img.decode().then(() => done(true), () => done(true)); // (one that won't decode ahead still draws: kept)
+      };
+      img.onerror = () => done(false);
+      img.src = src;
+    };
+    if (!ahead) { if (busy < AT_ONCE) go(false); else waiting.push(() => go(false)); return; }
+    const entry = { src, run: () => go(true), promote: () => go(false) };
+    if (busy < AT_ONCE && !waiting.length && aheadBusy < AHEAD_AT_ONCE) entry.run(); else aheadWaiting.push(entry);
+  });
+}
+/** A picture still in the line of those fetched ahead, now wanted on screen: to the front of the main line. */
+function hurry(file) {
+  const k = aheadWaiting.findIndex((e) => e.src === ART + file);
+  if (k < 0) return;
+  const [e] = aheadWaiting.splice(k, 1);
+  artStats.warm.delete(file);
+  if (busy < AT_ONCE) e.promote(); else waiting.unshift(e.promote);
+}
+
+const settled = new Map(); // file -> the picture, or null when it couldn't be had (each loadImage, once it ends)
+/** Where a game-art picture stands: "ready" (loaded), "missing" (given up on: drawn without), "loading", or "none"
+ * (never asked for). */
+export function artState(file) {
+  if (settled.has(file)) return settled.get(file) ? "ready" : "missing";
+  return images.has(file) ? "loading" : "none";
+}
+/** What the timing checks read (the owner's slow scenes, 2026-11-30): the pictures fetched ahead (not asked for by
+ * what was on screen), and how many frames a scene held back for want of its pictures (sceneGate). */
+export const artStats = { warm: new Set(), held: 0 };
+
+/** A picture from game-art/ (cached: the same promise for the same file). Resolves to null only when the server
+ * says the file is missing (a gap rather than a broken scene; asked for afresh FORGET_MS later) or after
+ * PATIENCE.tries more tries for want of a network; until then the drawing waiting for it waits. `ahead`: for a scene
+ * not on screen yet (warmArt): fetched only when nothing else waits; asked for again without, it moves up. */
+export function loadImage(file, ahead = false) {
+  const failed = failedAt.get(file);
+  if (images.has(file) && !(failed && Date.now() - failed > FORGET_MS)) {
+    if (!ahead) hurry(file);
+    return images.get(file);
+  }
+  failedAt.delete(file);
+  settled.delete(file);
+  if (ahead) artStats.warm.add(file);
+  const p = (async () => {
+    for (let i = 0; i <= RETRY_MS.length; i++) {
+      if (i) await wait(RETRY_MS[i - 1]);
+      const img = await fetchImage(ART + file + (i === RETRY_MS.length ? `?retry=${Date.now()}` : ""), ahead && i === 0);
+      if (img) return img;
+    }
+    for (let round = 0; round < PATIENCE.tries && !(await isMissing(ART + file)); round++) {
+      await healed();
+      const img = await fetchImage(fresh(ART + file));
+      if (img) return img;
+    }
+    failedAt.set(file, Date.now());
+    return null;
+  })();
+  images.set(file, p);
+  p.then((img) => { if (images.get(file) === p) settled.set(file, img); });
+  return p;
+}
+
+/** Fetch these game-art pictures ahead, for a scene that may be opened soon (the next place, the pond, a battle's
+ * ground): behind everything on screen, a few at a time, so the scene is whole the moment it opens. */
+export function warmArt(files) {
+  for (const f of files) if (f && !images.has(f)) loadImage(f, true);
+}
+/** True once every one of `files` has loaded (or been given up on), asking for any not asked for yet. */
+export function artReady(files) {
+  let ok = true;
+  for (const f of files) {
+    const s = artState(f);
+    if (s === "none") { loadImage(f); ok = false; } else if (s === "loading") { hurry(f); ok = false; }
+  }
+  return ok;
+}
+
+/**
+ * A cache of game-art pictures for a scene drawn every frame: `get(file)` gives the picture once it has loaded (null
+ * until then) and, after a load that failed (a network blip outlasting loadImage's own tries), asks for it again a
+ * little after loadImage forgets the failure, so nothing stays missing until a reload. `loaded(file, img)` runs as
+ * each arrives (to redraw what was drawn without it). `missed(file)` runs each time it gives null for a picture still on
+ * its way (sceneGate's miss: the frame isn't whole); not for one given up on.
+ */
+export function artCache(loaded = () => {}, missed = () => {}) {
+  const got = new Map(), failed = new Map(); // file -> picture; file -> when it failed (0: being asked for)
+  return (file) => {
+    const img = got.get(file);
+    if (img) return img;
+    if (settled.get(file)) { got.set(file, settled.get(file)); failed.delete(file); return got.get(file); } // (in already: fetched ahead)
+    const when = failed.get(file);
+    if (when === undefined || (when > 0 && Date.now() - when > FORGET_MS + 1000)) {
+      failed.set(file, 0);
+      loadImage(file).then((im) => { if (im) { got.set(file, im); failed.delete(file); loaded(file, im); } else failed.set(file, Date.now()); })
+        .catch(() => failed.set(file, Date.now()));
+    }
+    if (failed.get(file) === 0) missed(file);
+    return null;
+  };
+}
+
+/**
+ * Never a scene with half its pictures (the owner, 2026-11-30: his creature stood on the water at Lantern Bay, the
+ * dock not drawn yet; "this is a problem everywhere it seems"). Wraps each frame drawn on `canvas`:
+ *   gate.begin(scene, now)  before drawing: which scene this is (any string; a new one starts its wait)
+ *   gate.miss()             while drawing: something this frame needed is still on its way
+ *   gate.end(now)           after drawing: a frame with a miss is taken back (the last whole frame stays up, or
+ *                           nothing before the first), so a half-drawn scene is never seen; once whole, a scene that
+ *                           had to wait comes in with a short fade from what was there. True if this frame showed.
+ * After HOLD_MS of waiting (a network that has gone) the scene shows with what it has, rather than not at all.
+ * Costs one copy of the canvas a frame (the last whole frame, kept to put back).
+ */
+export const HOLD_MS = 6000, FADE_MS = 200;
+export function sceneGate(canvas) {
+  const kept = document.createElement("canvas");
+  let have = false, scene = null, since = 0, missing = 0, waited = false, shown = null, fade = null; // fade: {from, at}
+  const raw = (c) => { const g = c.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.filter = "none"; return g; };
+  return {
+    begin(key, now = performance.now()) {
+      missing = 0;
+      if (key !== scene) { scene = key; since = now; waited = false; }
+    },
+    miss() { missing++; },
+    get waiting() { return missing > 0; },
+    /** The scene has shown whole and any fade in is over: if no frame of it can miss again, the caller may stop asking
+     * the gate (and save its copy of every frame). */
+    get settled() { return scene !== null && shown === scene && !fade; },
+    end(now = performance.now()) {
+      const g = canvas.getContext("2d");
+      g.save();
+      const c = raw(canvas);
+      try {
+        if (missing && now - since < HOLD_MS) { // take this frame back
+          artStats.held++;
+          waited = true;
+          c.clearRect(0, 0, canvas.width, canvas.height);
+          if (have && shown !== null) c.drawImage(kept, 0, 0);
+          return false;
+        }
+        if (shown !== scene) { // the first whole frame of this scene
+          if (waited) {
+            const from = have ? document.createElement("canvas") : null;
+            if (from) { from.width = kept.width; from.height = kept.height; raw(from).drawImage(kept, 0, 0); }
+            fade = { from, at: now };
+          } else fade = null;
+          shown = scene;
+        }
+        // keep this frame, before the fade goes over it, to put back if a later one isn't whole
+        if (kept.width !== canvas.width || kept.height !== canvas.height) { kept.width = canvas.width; kept.height = canvas.height; }
+        const k = raw(kept);
+        k.globalCompositeOperation = "copy"; // (in place of what was kept: one pass, no clearing first)
+        k.drawImage(canvas, 0, 0);
+        have = true;
+        if (fade) {
+          const t = (now - fade.at) / FADE_MS;
+          if (t >= 1) fade = null;
+          else if (fade.from) { c.globalAlpha = 1 - t; c.drawImage(fade.from, 0, 0); }
+          else { c.globalCompositeOperation = "destination-out"; c.fillStyle = `rgba(0,0,0,${1 - t})`; c.fillRect(0, 0, canvas.width, canvas.height); }
+        }
+        return true;
+      } finally { g.restore(); }
+    },
+  };
+}
+
+/** A picture from game-art/ written straight into the page (icon(), the egg, move buttons, shop items) failed to
+ * load: it is set to load again after RETRY_MS, then, unless the server says it is missing, whenever the network or
+ * the tab comes back and every PATIENCE.ms, up to PATIENCE.tries times. */
+export function artImageFailed(img) {
+  if (!img || !String(img.src || "").startsWith(ART)) return;
+  const n = Number(img.dataset.artRetry || 0);
+  if (n < RETRY_MS.length) {
+    img.dataset.artRetry = String(n + 1);
+    setTimeout(() => { if (img.isConnected) img.src = fresh(img.src); }, RETRY_MS[n]);
+    return;
+  }
+  const rounds = Number(img.dataset.artRounds || 0);
+  if (rounds >= PATIENCE.tries) return;
+  img.dataset.artRounds = String(rounds + 1);
+  isMissing(img.src).then((gone) => {
+    if (gone) return;
+    stuck.add(img);
+    if (!stuckTimer) stuckTimer = setInterval(askStuckAgain, PATIENCE.ms);
+  });
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("error", (e) => { if (e.target instanceof HTMLImageElement) artImageFailed(e.target); }, true); // (error events don't bubble: caught on the way down)
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") healArt(); });
+}
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+  window.addEventListener("online", healArt);
+  window.addEventListener("focus", healArt);
+  window.addEventListener("pageshow", healArt);
+}
+
+/** The HTML for a small pixel-art picture from game-art/: icon("coin"), or a path such as icon("ui/pip_on", 8).
+ * `px` is the size to show it at: the art's own size (icons are 16x16) or a whole multiple of it, so the
+ * pixels stay square. */
+export function icon(id, px = 16, alt = "") {
+  const file = String(id).includes("/") ? String(id) : `icon/${id}`;
+  const size = Math.round(Number(px)) || 16;
+  // (escaped, so a name that came from somewhere else can never close the attribute and add its own)
+  return `<img class="px-icon" alt="${attr(alt)}" width="${size}" height="${size}" src="${attr(ART + file)}.png">`;
+}
+
+const attr = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/** The same picture as icon(), made as an element (no HTML is parsed). */
+export function iconEl(id, px = 16, alt = "") {
+  const img = document.createElement("img");
+  img.className = "px-icon";
+  img.alt = alt;
+  img.width = img.height = Math.round(Number(px)) || 16;
+  img.src = `${ART}${String(id).includes("/") ? id : `icon/${id}`}.png`;
+  return img;
+}
+
+export const FRAME = 88; // creatures are composed in a square this size, feet on its bottom edge (room above for hats)
+
+// ---------- colour changes for the special forms ----------
+
+function toHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, s, l];
+}
+
+function toRgb(h, s, l) {
+  const k = (n) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n) => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))));
+  return [f(0), f(8), f(4)];
+}
+
+/** The hue `h` moved part of the way (`by`, 0..1) toward `to`, the short way round. */
+const toward = (h, to, by) => { const d = ((to - h + 540) % 360) - 180; return (h + d * by + 360) % 360; };
+
+/** A layer in a special form's colours: the Nocturne form is moonlit (hues drawn toward violet, a little
+ * darker; glints and glows kept), a Twin wears its companion's hue on its light parts. */
+export function tintPixels(px, tint) {
+  for (let i = 0; i < px.length; i += 4) {
+    if (!px[i + 3]) continue;
+    let [h, s, l] = toHsl(px[i], px[i + 1], px[i + 2]);
+    if (tint.kind === "nocturne") {
+      if (l > 0.86) continue;
+      h = toward(h, 265, 0.45); s *= 0.85; l *= 0.82;
+    } else if (tint.kind === "twin") {
+      if (l < 0.55 || s < 0.15) continue;
+      h = tint.hue;
+    } else continue;
+    [px[i], px[i + 1], px[i + 2]] = toRgb(h, s, l);
+  }
+}
+
+const layers = new Map(); // file + tint -> canvas
+
+// The colourings earned by feats (forms.js) colour a layer in its drawing's own coordinates: the drawing (drawingOf)
+// is looked up by its folder, so an animation's sheet is coloured frame by frame.
+const drawn = new Map(); // a drawing's folder -> the drawing (set by composeCreature)
+function formLayer(px, w, h, kind, file) {
+  const dir = file.slice(0, file.lastIndexOf("/") + 1);
+  const name = file.slice(dir.length).replace(/\.png$/, "");
+  const b = drawn.get(dir);
+  formPixels(px, w, h, kind, b ? b.box : undefined, b && b.anims && b.anims[name] ? b.anims.cell : null);
+}
+
+/** One of a creature's layers, in its special form's colours if it has one. */
+async function layer(file, tint) {
+  const id = `${file}|${tint ? JSON.stringify(tint) : ""}`;
+  if (layers.has(id)) return layers.get(id);
+  const img = await loadImage(file);
+  if (!img) return null;
+  const c = document.createElement("canvas");
+  c.width = img.width;
+  c.height = img.height;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0);
+  if (tint && tint.kind !== "champion") {
+    const data = ctx.getImageData(0, 0, c.width, c.height);
+    if (FORM_KINDS.has(tint.kind)) formLayer(data.data, c.width, c.height, tint.kind, file);
+    else tintPixels(data.data, tint);
+    ctx.putImageData(data, 0, 0);
+  }
+  layers.set(id, c);
+  return c;
+}
+
+const pixelsOf = (img) => {
+  const g = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  g.canvas.width = img.width;
+  g.canvas.height = img.height;
+  g.drawImage(img, 0, 0);
+  return g.getImageData(0, 0, img.width, img.height).data;
+};
+
+/** The drawing a creature is shown with: its hatchling look while it is a hatchling (if it has one), else its
+ * juvenile look. Both have a box, hover, legs, shirt and sockets; `dir` is where its layers are. */
+export function drawingOf(look) {
+  const b = beastById(look.beast);
+  if (look.size === "s" && b.young) return { ...b.young, id: b.id, dir: `creature/beast/${b.id}/hatchling/`, key: `${b.id}/s`, baby: true };
+  return { ...b, dir: `creature/beast/${b.id}/`, key: b.id };
+}
+
+/** How much a shirt pixel is lit: the body's brightness there against the torso's middle tone, kept within bounds. */
+export const shirtShade = (bodyLum, mid) => Math.max(0.6, Math.min(1.35, bodyLum / (mid || 1)));
+
+/** The middle tone of a look's torso: the median brightness of the pixels under its shirt mask in its still pose
+ * (the idle animation's first frame), in its special form's colours. */
+async function torsoTone(form, look) {
+  const id = `${form.key}|tone|${look.tint ? JSON.stringify(look.tint) : ""}`;
+  if (layers.has(id)) return layers.get(id);
+  const [sheet, mask] = await Promise.all([layer(`${form.dir}idle.png`, look.tint || null), loadImage(`${form.dir}idle_shirt.png`)]);
+  if (!sheet || !mask) return 1;
+  const [cw, ch] = form.anims.cell;
+  const sp = pixelsOf(sheet), mp = pixelsOf(mask);
+  const under = [];
+  for (let y = 0; y < ch; y++) {
+    for (let x = 0; x < cw; x++) {
+      const i = (y * sheet.width + x) * 4, j = (y * mask.width + x) * 4;
+      if (mp[j + 3]) under.push(0.299 * sp[i] + 0.587 * sp[i + 1] + 0.114 * sp[i + 2]);
+    }
+  }
+  under.sort((a, b) => a - b);
+  const mid = under[under.length >> 1] || 1;
+  layers.set(id, mid);
+  return mid;
+}
+
+/** Animation `name`'s frames wearing a shirt. The mask (<name>_shirt.png) marks each shirt pixel with the drawing
+ * pixel it came from (red = x, green = y), so the pattern sits on the body as it moves. The body's light and shade
+ * stay on the shirt (each pixel as much lighter or darker than the torso's middle tone, torsoTone, as the body was
+ * there), so it reads as cloth round the body, not a flat patch. Only the frames row changes (the eyelids row stays). */
+async function shirtedFrames(sheet, name, form, look) {
+  const shirt = look.equipped && look.equipped.shirt;
+  if (!sheet || !shirt || !form.shirt) return sheet;
+  const id = `${form.key}|${name}|shirt|${shirt}|${look.tint ? JSON.stringify(look.tint) : ""}`;
+  if (layers.has(id)) return layers.get(id);
+  const [tile, mask, mid] = await Promise.all([loadImage(`item/${shirt}.png`), loadImage(`${form.dir}${name}_shirt.png`), torsoTone(form, look)]);
+  if (!tile || !mask) return sheet;
+  const tp = pixelsOf(tile);
+  const mp = pixelsOf(mask);
+  const c = document.createElement("canvas");
+  c.width = sheet.width;
+  c.height = sheet.height;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(sheet, 0, 0);
+  const data = ctx.getImageData(0, 0, c.width, c.height);
+  const px = data.data;
+  for (let y = 0; y < mask.height; y++) {
+    for (let x = 0; x < mask.width; x++) {
+      const i = (y * c.width + x) * 4, k = (y * mask.width + x) * 4;
+      if (!mp[k + 3]) continue;
+      const j = ((mp[k + 1] % tile.height) * tile.width + (mp[k] % tile.width)) * 4;
+      if (!tp[j + 3]) continue;
+      const f = shirtShade(0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2], mid);
+      px[i] = Math.min(255, Math.round(tp[j] * f)); px[i + 1] = Math.min(255, Math.round(tp[j + 1] * f)); px[i + 2] = Math.min(255, Math.round(tp[j + 2] * f));
+    }
+  }
+  ctx.putImageData(data, 0, 0);
+  layers.set(id, c);
+  return c;
+}
+
+// What a creature does when it lacks the action asked for (mini-games can ask for actions not drawn yet): one that
+// gets somewhere walks, anything else stands breathing. (The built-in actions: idle, walk, and fly for the winged.)
+const ACTION_FALLBACK = { fly: "walk", run: "walk", swim: "walk", climb: "walk", hop: "walk", glide: "walk" };
+/** The action a creature's drawing plays for `name`: its own, or the fallback. */
+export const actionOf = (anims, name) => (anims[name] ? name : anims[ACTION_FALLBACK[name]] ? ACTION_FALLBACK[name] : "idle");
+
+/**
+ * The pose for action `name` ("idle", "walk", "fly", or any other: see ACTION_FALLBACK) at `ms` milliseconds:
+ * {anim, frame, eyes, done}. The idle loop blinks: the eyes shut for 150 ms at the start of about one loop in three.
+ * `seed` (any whole number) puts creatures out of step with each other; `speed` plays it faster (2 = twice as
+ * fast). An action that plays once (`once` in beasts.js) holds its last frame afterwards, with `done` true.
+ */
+export function animAt(look, name, ms, seed = 0, speed = 1) {
+  const anims = drawingOf(look).anims;
+  const anim = actionOf(anims, name);
+  const a = anims[anim];
+  const total = a.ms.reduce((s, v) => s + v, 0);
+  const t0 = Math.floor(ms * speed) + (a.once ? 0 : seed * 1777);
+  if (a.once && t0 >= total) return { anim, frame: a.frames - 1, eyes: "open", done: true };
+  let t = ((t0 % total) + total) % total;
+  let frame = 0;
+  while (frame < a.frames - 1 && t >= a.ms[frame]) t -= a.ms[frame++];
+  const loop = Math.floor(t0 / total);
+  const blink = anim === "idle" && frame === 0 && t < 150 && (((loop + seed) % 3) + 3) % 3 === 0;
+  return { anim, frame, eyes: blink ? "blink" : "open", done: false };
+}
+
+/** A gold edge round everything drawn so far (the Champion form). */
+function goldEdge(ctx) {
+  const { width: w, height: h } = ctx.canvas;
+  const data = ctx.getImageData(0, 0, w, h);
+  const px = data.data;
+  const solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && px[(y * w + x) * 4 + 3] > 0;
+  const edge = [];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!solid(x, y) && (solid(x + 1, y) || solid(x - 1, y) || solid(x, y + 1) || solid(x, y - 1))) edge.push((y * w + x) * 4);
+    }
+  }
+  for (const i of edge) { px[i] = 255; px[i + 1] = 210; px[i + 2] = 72; px[i + 3] = 255; }
+  ctx.putImageData(data, 0, 0);
+}
+
+/** Where a creature's drawing goes in the frame: centred, standing on the bottom edge (a floater above it). */
+export function beastOrigin(form) {
+  const [x0, , x1, y1] = form.box;
+  return [Math.round(FRAME / 2 - (x0 + x1 + 1) / 2), FRAME - (y1 + 1) - form.hover];
+}
+
+/** How tall a creature stands, from the ground to the top of its head (for what is shown above it). */
+export function beastHeight(look, anim = null) {
+  const f = drawingOf(look);
+  // (taller while doing `anim` if that reaches well above the drawing: the forest stag standing up to walk)
+  const a = anim && f.anims && f.anims[actionOf(f.anims, anim)];
+  const top = a && Number.isInteger(a.top) ? Math.min(f.box[1], a.top) : f.box[1];
+  return f.box[3] - top + 1 + f.hover;
+}
+
+const SHUT = new Set(["blink", "sleepy", "happy"]);
+
+// ---------- a dressed egg ----------
+// An egg wears a hat and anything on its back (data.eggCanWear; the owner: "because that's funny"): the small versions
+// a baby wears, a hat on its crown and a back item peeking out on the egg's left, its back (the hat's brim faces
+// right). Wings (`wings: true`) go on as a pair, the picture on the left and its mirror on the right: one alone hid
+// behind the egg. Where they sit on the 32 x 32 egg (egg/<type>.png):
+const EGG_SOCKETS = { hat: [16, 7], back: [9, 22] };
+/** How much bigger a dressed egg's picture is than the egg, in its pixels: room above for the hat and each side
+ * for the wings. */
+export const EGG_TOP = 8;
+export const EGG_SIDE = 4;
+const eggWears = (equipped) => ["back", "hat"].filter((slot) => equipped && equipped[slot] && eggCanWear(itemById(equipped[slot])));
+
+/** Egg picture `egg` (32 x 32) with what it wears (`equipped`): a canvas (32 + 2 EGG_SIDE) x (32 + EGG_TOP) with
+ * the egg at the middle of its foot, or `egg` itself when it wears no hat and no wings. */
+export async function dressEgg(egg, equipped) {
+  const slots = eggWears(equipped);
+  if (!egg || !slots.length) return egg;
+  const worn = await Promise.all(slots.map(async (slot) => [slot,
+    (await loadImage(`item/small/${equipped[slot]}.png`)) || (await loadImage(`item/${equipped[slot]}.png`))]));
+  const c = document.createElement("canvas");
+  c.width = 32 + 2 * EGG_SIDE;
+  c.height = 32 + EGG_TOP;
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  const put = (slot) => {
+    const img = (worn.find(([s]) => s === slot) || [])[1];
+    if (!img) return;
+    const [sx, sy] = EGG_SOCKETS[slot], [ax, ay] = SLOTS[slot].anchor;
+    const y = EGG_TOP + sy - ay;
+    ctx.drawImage(img, EGG_SIDE + sx - ax, y);
+    if (slot !== "back" || !(itemById(equipped[slot]) || {}).wings) return;
+    // the other wing: mirrored, as far right of the middle as the first is left of it
+    const x = EGG_SIDE + 32 - sx - (img.width - ax);
+    ctx.save();
+    ctx.scale(-1, 1);
+    ctx.drawImage(img, -(x + img.width), y);
+    ctx.restore();
+  };
+  put("back");
+  ctx.drawImage(egg, EGG_SIDE, EGG_TOP);
+  put("hat");
+  return c;
+}
+
+/** Creature `genome`'s egg as an element: the egg picture `size` px wide, or, when it wears a hat or wings, a canvas
+ * of the dressed egg with the egg the same size (so the picture is a little bigger, for the hat and wings). `cls`:
+ * its class. */
+export function eggPicture(genome, size, cls = "cr-egg") {
+  const type = TYPES[genome && genome.type] ? genome.type : "ember";
+  const on = (genome && genome.equipped) || {};
+  if (!eggWears(on).length) {
+    const img = new Image(size, size);
+    img.className = cls;
+    img.alt = "";
+    img.src = `${ART}egg/${type}.png`;
+    return img;
+  }
+  const c = document.createElement("canvas");
+  c.className = cls;
+  c.width = 32 + 2 * EGG_SIDE;
+  c.height = 32 + EGG_TOP;
+  c.style.width = `${Math.round((size * c.width) / 32)}px`;
+  c.style.height = `${Math.round((size * c.height) / 32)}px`;
+  c.style.imageRendering = "pixelated";
+  loadImage(`egg/${type}.png`).then((img) => dressEgg(img, on)).then((pic) => {
+    if (!pic) return;
+    const ctx = c.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(pic, (c.width - pic.width) / 2, c.height - pic.height);
+  });
+  return c;
+}
+
+// ---------- turned items ----------
+// A socket may carry an angle ([x, y, degrees] in rig.json, clockwise): the item is turned that much about its anchor,
+// taking the nearest pixel so it stays crisp (the firefly's cap tilts forward with its head). Same as
+// tools/game_art/beasts.py rotated(), pixel for pixel.
+/** Pixels `src` ({width, height, data: RGBA}) turned `deg` degrees clockwise about pixel (ax, ay): {width, height,
+ * data, anchor}, square, with the anchor in the middle. */
+export function turnPixels(src, ax, ay, deg) {
+  const t = (deg * Math.PI) / 180;
+  const c = Math.cos(t), s = Math.sin(t);
+  const { width: w, height: h, data } = src;
+  let r = 0;
+  for (const x of [0, w]) for (const y of [0, h]) r = Math.max(r, Math.hypot(x - ax, y - ay));
+  r = Math.ceil(r);
+  const size = 2 * r + 1;
+  const out = new Uint8ClampedArray(size * size * 4);
+  for (let j = 0; j < size; j++) {
+    for (let i = 0; i < size; i++) {
+      const dx = i - r, dy = j - r;
+      const sx = Math.floor(ax + 0.5 + dx * c + dy * s), sy = Math.floor(ay + 0.5 - dx * s + dy * c);
+      if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue;
+      const from = (sy * w + sx) * 4, to = (j * size + i) * 4;
+      for (let k = 0; k < 4; k++) out[to + k] = data[from + k];
+    }
+  }
+  return { width: size, height: size, data: out, anchor: [r, r] };
+}
+const turned = new Map(); // "src|anchor|deg" -> {pic, anchor}: each item turned once per angle
+function turnItem(img, anchor, deg) {
+  const key = `${img.src}|${anchor}|${deg}`;
+  if (!turned.has(key)) {
+    const c0 = document.createElement("canvas");
+    c0.width = img.width;
+    c0.height = img.height;
+    const x0 = c0.getContext("2d", { willReadFrequently: true });
+    x0.drawImage(img, 0, 0);
+    const p = turnPixels(x0.getImageData(0, 0, img.width, img.height), anchor[0], anchor[1], deg);
+    const pic = document.createElement("canvas");
+    pic.width = p.width;
+    pic.height = p.height;
+    pic.getContext("2d").putImageData(new ImageData(p.data, p.width, p.height), 0, 0);
+    turned.set(key, { pic, anchor: p.anchor });
+  }
+  return turned.get(key);
+}
+
+/**
+ * Compose one frame of a creature. `look` comes from describe(genome); `pose` is
+ *   {anim: "idle" | "walk" | "fly" (or any action: a missing one plays its fallback, actionOf) and frame: which of
+ *     its frames (animAt gives both for a moment in time; a creature without wings walks instead of flying),
+ *   eyes: "open" or a shut look ("blink", "sleepy", "happy"), lift: px off the ground,
+ *   act: "lunge" | "hurt" | "faint", with t: 0..1 how far along it is -
+ *     lunge: the whole creature darts forward (up to 5px at t = 0.5) and back,
+ *     hurt: knocked back 3px easing to 0, eyes shut, flashing white for the first third,
+ *     faint: eyes shut, sinking 4px and fading out}.
+ * Returns a canvas FRAME x FRAME with the creature facing right, feet at the bottom centre.
+ */
+const actOffset = (act, t) => {
+  if (act === "lunge") return [Math.round(5 * Math.sin(Math.PI * t)), 0];
+  if (act === "hurt") return [-Math.round(3 * (1 - t)), 0];
+  if (act === "faint") return [0, Math.round(4 * t)];
+  return [0, 0];
+};
+export async function composeCreature(look, pose = {}) {
+  const b = drawingOf(look);
+  const dir = b.dir;
+  drawn.set(dir, b); // (for the colourings' layers: formLayer)
+  const tint = look.tint || null;
+  const t = Math.max(0, Math.min(1, pose.t || 0));
+  const shut = SHUT.has(pose.eyes) || pose.act === "hurt" || pose.act === "faint";
+  // Which action and frame (a missing action plays its fallback: actionOf), and how far each socket has moved in it.
+  const name = actionOf(b.anims, pose.anim || "idle");
+  const anim = b.anims[name];
+  const frame = Number.isInteger(pose.frame) && name === (pose.anim || "idle") ? ((pose.frame % anim.frames) + anim.frames) % anim.frames : 0;
+  const sheet = await shirtedFrames(await layer(`${dir}${name}.png`, tint), name, b, look);
+  const worn = {};
+  for (const slot of Object.keys(SLOTS)) {
+    const id = look.equipped && look.equipped[slot];
+    // A baby wears small versions of what it wears (item/small/<slot>/<id>.png: tools/game_art/small_items.py).
+    const file = b.baby ? `item/small/${id}.png` : `item/${id}.png`;
+    // (never wings on a creature with wings of its own: a friend's saved before that was refused, say)
+    worn[slot] = id && slot !== "shirt" && look.stage !== "egg" && canWear(look.beast, itemById(id)) ? await loadImage(file) : null;
+  }
+
+  const c = document.createElement("canvas");
+  c.width = c.height = FRAME;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = false;
+  const [ox0, oy0] = beastOrigin(b);
+  const [dx, dy] = actOffset(pose.act, t);
+  const ox = ox0 + dx;
+  const oy = oy0 - (pose.lift || 0) + dy;
+  if (pose.act === "faint") ctx.globalAlpha = 1 - t;
+  // Where a worn thing sits: its socket on this creature, moved by the item's own `shift` and `offset`, and turned
+  // by the socket's angle if it has one (the nudge turns with it).
+  const item = (slot) => {
+    const img = worn[slot];
+    if (!img) return;
+    const [mx, my, turn = 0] = anim.at[slot][frame]; // (where its socket has moved in this frame, and any turn)
+    const it = itemById(look.equipped[slot]);
+    const shift = (it && it.shift) || [0, 0];
+    const a = b.baby ? shift.map((v) => Math.round(v * 0.75)) : shift; // the small item's own nudge
+    const o = (it && it.offset && it.offset[look.size]) || [0, 0];
+    const [sx, sy, deg0 = 0] = b.sockets[slot];
+    const deg = deg0 + turn;
+    let pic = img, [ax, ay] = SLOTS[slot].anchor, [nx, ny] = [a[0] + o[0], a[1] + o[1]];
+    if (deg) {
+      ({ pic, anchor: [ax, ay] } = turnItem(img, SLOTS[slot].anchor, deg));
+      const t = (deg * Math.PI) / 180;
+      [nx, ny] = [Math.round(nx * Math.cos(t) - ny * Math.sin(t)), Math.round(nx * Math.sin(t) + ny * Math.cos(t))];
+    }
+    ctx.drawImage(pic, ox + sx - ax + nx + mx, oy + sy - ay + ny + my);
+  };
+  // the frame, and its eyelids (the row below) when the eyes are shut
+  const [cw, ch, cx, cy] = b.anims.cell;
+  if (sheet) ctx.drawImage(sheet, frame * cw, 0, cw, ch, ox - cx, oy - cy, cw, ch);
+  if (sheet && shut) ctx.drawImage(sheet, frame * cw, ch, cw, ch, ox - cx, oy - cy, cw, ch);
+  if (tint && tint.kind === "champion") goldEdge(ctx);
+  else if (tint && FORM_KINDS.has(tint.kind)) finishForm(ctx, tint.kind, ox, oy, b.box); // (its edge, pattern or echoes)
+  if (pose.act === "hurt" && t < 1 / 3) { // a white flash over the creature (not what it wears)
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.fillRect(0, 0, FRAME, FRAME);
+    ctx.globalCompositeOperation = "source-over";
+  }
+  // Capes and packs hang behind the creature: drawn now, underneath what is there.
+  if (worn.back) {
+    ctx.globalCompositeOperation = "destination-over";
+    item("back");
+    ctx.globalCompositeOperation = "source-over";
+  }
+  item("hat");
+  item("face");
+  item("neck");
+  item("held");
+  ctx.globalAlpha = 1;
+  return c;
+}
+
+// ---------- the colourings earned by feats, alive (forms.js) ----------
+/** The whole creature finished in colouring `kind` (forms.formFinish), before what it wears goes on. */
+function finishForm(ctx, kind, ox, oy, box) {
+  const { width: w, height: h } = ctx.canvas;
+  const data = ctx.getImageData(0, 0, w, h);
+  formFinish(data.data, w, h, kind, ox, oy, box);
+  ctx.putImageData(data, 0, 0);
+}
+
+let scratch = null; // one spare frame-sized canvas for a shine across a creature
+/** The creature's box in its frame: [x0, y0, x1, y1]. */
+function frameBox(look) {
+  const b = drawingOf(look);
+  const [ox, oy] = beastOrigin(b);
+  return [ox + b.box[0], oy + b.box[1], ox + b.box[2], oy + b.box[3]];
+}
+
+/**
+ * Draw a composed creature `frame` (composeCreature) with its feet at (0, 0) of `ctx`'s current transform, as
+ * `ctx.drawImage(frame, -FRAME / 2, -FRAME)` does, plus what moves in a colouring earned by a feat: a ripple or a
+ * glitch, a shine, and its particles (forms.js). `now`: milliseconds (performance.now()). Cheap: a handful of
+ * rectangles, and a few more drawImage calls while a ripple or glitch is on.
+ */
+export function drawLiving(ctx, frame, look, now = performance.now()) {
+  if (!frame) return;
+  const kind = look && look.tint && look.tint.kind;
+  if (!FORM_KINDS.has(kind)) { ctx.drawImage(frame, -FRAME / 2, -FRAME); return; }
+  const seed = seedOf(look.beast);
+  const rows = formRows(kind, now, seed, frame.height);
+  const drawRows = (g, ox, oy) => { // the frame, each run of rows shifted as `rows` says
+    if (!rows) { g.drawImage(frame, ox, oy); return; }
+    for (let y = 0; y < frame.height;) {
+      let y2 = y + 1;
+      while (y2 < frame.height && rows[y2] === rows[y]) y2++;
+      g.drawImage(frame, 0, y, frame.width, y2 - y, ox + rows[y], oy + y, frame.width, y2 - y);
+      y = y2;
+    }
+  };
+  const sweep = formSweep(kind, now, seed, FRAME);
+  if (sweep) { // the creature with a shine across it, made on the spare canvas (the shine only where the creature is)
+    if (!scratch) { scratch = document.createElement("canvas"); scratch.width = scratch.height = FRAME; }
+    const g = scratch.getContext("2d");
+    g.globalCompositeOperation = "source-over";
+    g.clearRect(0, 0, FRAME, FRAME);
+    drawRows(g, 0, 0);
+    g.globalCompositeOperation = "source-atop";
+    g.globalAlpha = sweep.alpha;
+    g.fillStyle = "#ffffff";
+    if (sweep.kind === "band") {
+      g.beginPath();
+      g.moveTo(sweep.x, 0);
+      g.lineTo(sweep.x + sweep.width, 0);
+      g.lineTo(sweep.x + sweep.width + sweep.slope * FRAME, FRAME);
+      g.lineTo(sweep.x + sweep.slope * FRAME, FRAME);
+      g.closePath();
+      g.fill();
+    } else g.fillRect(0, sweep.y, FRAME, 2);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = "source-over";
+    ctx.drawImage(scratch, -FRAME / 2, -FRAME);
+  } else drawRows(ctx, -FRAME / 2, -FRAME);
+  const alpha = ctx.globalAlpha;
+  for (const p of formParticles(kind, now, frameBox(look), seed)) {
+    ctx.globalAlpha = alpha * p.a;
+    ctx.fillStyle = p.c;
+    ctx.fillRect(-FRAME / 2 + p.x, -FRAME + p.y, p.w, p.h);
+  }
+  ctx.globalAlpha = alpha;
+}
+
+// Portraits (battle-ui.js portrait) of a creature in a colouring that moves: one shared loop, about 12 times a second,
+// redraws them while they are on the page, and stops when none is left.
+const living = new Set(); // {canvas, frame, look, born}
+let livingTimer = 0;
+function paintLiving() {
+  livingTimer = 0;
+  const now = performance.now();
+  for (const p of living) {
+    if (!p.canvas.isConnected) { if (p.seen || now - p.born > 10000) living.delete(p); continue; } // (gone, or never shown)
+    p.seen = true;
+    if (appAway()) continue; // (game/away.js: never stuck on a "hidden" the phone didn't take back)
+    const ctx = p.canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, p.canvas.width, p.canvas.height);
+    ctx.save();
+    ctx.translate(FRAME / 2, FRAME);
+    drawLiving(ctx, p.frame, p.look, now);
+    ctx.restore();
+  }
+  if (living.size) livingTimer = setTimeout(paintLiving, 85);
+}
+/** Keep portrait `canvas` (FRAME x FRAME, showing `frame`) alive when `look` has a colouring that moves. */
+export function animatePortrait(canvas, frame, look) {
+  if (!frame || !look || !look.tint || !FORM_KINDS.has(look.tint.kind)) return;
+  living.add({ canvas, frame, look, born: performance.now(), seen: false });
+  if (!livingTimer) livingTimer = setTimeout(paintLiving, 0);
+}
+
+/** Draw frame `i` of a horizontal strip of square frames, centred on (x, y). */
+export function drawSheet(ctx, img, frames, i, x, y, scale = 1) {
+  if (!img) return;
+  const size = img.height;
+  const f = Math.max(0, Math.min(frames - 1, Math.floor(i)));
+  ctx.drawImage(img, f * size, 0, size, size, Math.round(x - (size * scale) / 2), Math.round(y - (size * scale) / 2), size * scale, size * scale);
+}

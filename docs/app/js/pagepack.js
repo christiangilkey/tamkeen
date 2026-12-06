@@ -1,2 +1,120 @@
-import{fieldsOf as g}from"./pagelayout.js";import{cleanField as m}from"./lessons.js";export const PAGES_FORMAT="tamkeen-pages";const f=200,d=600,h=18*1024*1024,y=/^pages-(\d{1,6})-(\d{1,3})\.json\.gz$/,u=(t,i)=>String(t??"").slice(0,i),l=t=>Math.round(Math.max(0,Math.min(1e3,Number(t)||0)));function A(t){let i="";for(let o=0;o<t.length;o+=32768)i+=String.fromCharCode.apply(null,t.subarray(o,o+32768));return btoa(i)}function b(t){const i=atob(t),o=new Uint8Array(i.length);for(let e=0;e<i.length;e++)o[e]=i.charCodeAt(e);return o}export function pageParts(t){const i=[...t||[]].map(String).map(e=>[e,e.match(y)]).filter(([,e])=>e),o=Math.max(0,...i.map(([,e])=>Number(e[1])));return i.filter(([,e])=>Number(e[1])===o).sort(([,e],[,r])=>Number(e[2])-Number(r[2])).map(([e])=>e)}export const pagePartName=(t,i)=>`pages-${t}-${i}.json.gz`;export async function packPages(t,i={}){const o=(t||[]).slice(0,f);if(!o.some(n=>n&&n.img))return[];const e=[];let r=[],s=0;for(const n of o){if(!n)continue;let a;if(n.kind==="text")a={kind:"text",name:u(n.name,200),text:(n.text||[]).slice(0,2e4)};else if(n.img){const p=A(new Uint8Array(await n.img.arrayBuffer()));a={n:n.n,w:n.w,h:n.h,kind:n.kind,lines:n.lines||[],fields:g(n,i),jpg:p}}else continue;const c=(a.jpg?a.jpg.length:0)+2e3;r.length&&s+c>h&&(e.push(r),r=[],s=0),r.push(a),s+=c}return r.length&&e.push(r),e.map((n,a)=>({format:PAGES_FORMAT,v:1,part:a+1,of:e.length,pages:n}))}function k(t){if(!t||typeof t!="object")return null;const i=u(t.t,2e3),o=l(t.x0),e=l(t.x1),r=l(t.y0),s=l(t.y1);return!i.trim()||e<=o||s<=r?null:{t:i,dir:t.dir==="rtl"?"rtl":"ltr",x0:o,x1:e,y0:r,y1:s,size:l(t.size),color:/^#[0-9a-f]{6}$/i.test(String(t.color||""))?String(t.color):"",...t.unsure?{unsure:1}:{}}}function j(t,i){if(!t||typeof t!="object")return null;if(t.kind==="text")return{kind:"text",name:u(t.name,200)||"file",text:(Array.isArray(t.text)?t.text:[]).slice(0,2e4).map(n=>n&&typeof n=="object"?{t:u(n.t,2e4),...n.para?{para:1}:{},...n.heading?{heading:1}:{}}:null).filter(n=>n&&n.t)};if(typeof t.jpg!="string"||!t.jpg)return null;let o;try{o=b(t.jpg)}catch{return null}if(o.length<4||o[0]!==255||o[1]!==216)return null;const e=Math.round(Number(t.w)||0),r=Math.round(Number(t.h)||0);if(!(e>0&&e<=2e4&&r>0&&r<=2e4))return null;const s=String(i);return{n:i,w:e,h:r,kind:["pdf","scan","photo"].includes(t.kind)?t.kind:"pdf",img:new Blob([o],{type:"image/jpeg"}),lines:(Array.isArray(t.lines)?t.lines:[]).slice(0,d).map(k).filter(Boolean),fields:(Array.isArray(t.fields)?t.fields:[]).slice(0,150).map(n=>m({...n,id:`${s}.${String(n&&n.id||"").split(".")[1]||""}`},s)).filter(Boolean)}}export function unpackPages(t){const i=[];for(const r of t||[]){if(!r||r.format!==PAGES_FORMAT||Number(r.v)>1||!Array.isArray(r.pages))return null;i.push(...r.pages)}const o=[];let e=0;for(const r of i.slice(0,f)){const s=j(r,r&&r.kind==="text"?0:e+1);s&&(s.img&&e++,o.push(s))}return e?o:null}
-//# sourceMappingURL=pagepack.js.map
+// A lesson's pages sent with it to a class (prototype file_pages, the owner's 27A): the teacher's kept pages
+// (pagestore.js) go up with the lesson as gzipped JSON files, "pages-<version>-<k>.json.gz", beside its packed
+// passage in the "dli-lessons" storage (whose rules take gzip and audio only, so each page's JPEG picture travels
+// inside as base64). The places to answer are the teacher's, with the ones changed by hand already in; the teacher's
+// own answers are never sent. A student's device takes them in and keeps them as its own pages, so a page answer
+// that belongs to a question is that question's answer and goes with Hand in. Everything that arrives is checked
+// here before it is kept: only these fields, numbers in range, text cut to length, a picture that is a JPEG.
+
+import { fieldsOf } from "./pagelayout.js";
+import { cleanField } from "./lessons.js";
+
+export const PAGES_FORMAT = "tamkeen-pages";
+const MAX_PAGES = 200;
+const MAX_LINES = 600; // lines of text on one page
+const PART_BYTES = 18 * 1024 * 1024; // base64 letters in one file (the storage takes 25 MB a file)
+const PART_RE = /^pages-(\d{1,6})-(\d{1,3})\.json\.gz$/;
+
+const str = (v, n) => String(v ?? "").slice(0, n);
+const c1000 = (v) => Math.round(Math.max(0, Math.min(1000, Number(v) || 0)));
+
+function toBase64(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+function fromBase64(text) {
+  const s = atob(text);
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
+/** The page files of a lesson's newest version, in order, among its `files`. */
+export function pageParts(files) {
+  const all = [...(files || [])].map(String).map((f) => [f, f.match(PART_RE)]).filter(([, m]) => m);
+  const newest = Math.max(0, ...all.map(([, m]) => Number(m[1])));
+  return all.filter(([, m]) => Number(m[1]) === newest).sort(([, a], [, b]) => Number(a[2]) - Number(b[2])).map(([f]) => f);
+}
+
+/** The name of part `k` (from 1) of version `version`'s pages. */
+export const pagePartName = (version, k) => `pages-${version}-${k}.json.gz`;
+
+/** The kept pages ready to send: each page with its places as they stand (`edits`: the places changed by hand,
+ *  lessons.js sheet.f) and its picture as base64; a Word or text file among them as its text. In parts of at most
+ *  PART_BYTES, each {format, v, part, of, pages}. [] when there is no page with a picture. */
+export async function packPages(pages, edits = {}) {
+  const list = (pages || []).slice(0, MAX_PAGES);
+  if (!list.some((pg) => pg && pg.img)) return [];
+  const out = [];
+  let cur = [];
+  let size = 0;
+  for (const pg of list) {
+    if (!pg) continue;
+    let item;
+    if (pg.kind === "text") item = { kind: "text", name: str(pg.name, 200), text: (pg.text || []).slice(0, 20000) };
+    else if (pg.img) {
+      const jpg = toBase64(new Uint8Array(await pg.img.arrayBuffer()));
+      item = { n: pg.n, w: pg.w, h: pg.h, kind: pg.kind, lines: pg.lines || [], fields: fieldsOf(pg, edits), jpg };
+    } else continue;
+    const weight = (item.jpg ? item.jpg.length : 0) + 2000;
+    if (cur.length && size + weight > PART_BYTES) { out.push(cur); cur = []; size = 0; }
+    cur.push(item);
+    size += weight;
+  }
+  if (cur.length) out.push(cur);
+  return out.map((p, i) => ({ format: PAGES_FORMAT, v: 1, part: i + 1, of: out.length, pages: p }));
+}
+
+function cleanLine(l) {
+  if (!l || typeof l !== "object") return null;
+  const t = str(l.t, 2000);
+  const x0 = c1000(l.x0), x1 = c1000(l.x1), y0 = c1000(l.y0), y1 = c1000(l.y1);
+  if (!t.trim() || x1 <= x0 || y1 <= y0) return null;
+  return { t, dir: l.dir === "rtl" ? "rtl" : "ltr", x0, x1, y0, y1, size: c1000(l.size),
+           color: /^#[0-9a-f]{6}$/i.test(String(l.color || "")) ? String(l.color) : "", ...(l.unsure ? { unsure: 1 } : {}) };
+}
+
+function cleanPage(x, n) {
+  if (!x || typeof x !== "object") return null;
+  if (x.kind === "text") {
+    return { kind: "text", name: str(x.name, 200) || "file",
+             text: (Array.isArray(x.text) ? x.text : []).slice(0, 20000).map((p) => p && typeof p === "object"
+               ? { t: str(p.t, 20000), ...(p.para ? { para: 1 } : {}), ...(p.heading ? { heading: 1 } : {}) } : null).filter((p) => p && p.t) };
+  }
+  if (typeof x.jpg !== "string" || !x.jpg) return null;
+  let bytes;
+  try { bytes = fromBase64(x.jpg); } catch { return null; }
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null; // (a JPEG picture, nothing else)
+  const w = Math.round(Number(x.w) || 0), h = Math.round(Number(x.h) || 0);
+  if (!(w > 0 && w <= 20000 && h > 0 && h <= 20000)) return null;
+  const page = String(n);
+  return {
+    n, w, h, kind: ["pdf", "scan", "photo"].includes(x.kind) ? x.kind : "pdf",
+    img: new Blob([bytes], { type: "image/jpeg" }),
+    lines: (Array.isArray(x.lines) ? x.lines : []).slice(0, MAX_LINES).map(cleanLine).filter(Boolean),
+    // (the places renumbered to this page, as they are kept; the teacher's numbering is the same when nothing is off)
+    fields: (Array.isArray(x.fields) ? x.fields : []).slice(0, 150)
+      .map((f) => cleanField({ ...f, id: `${page}.${String((f && f.id) || "").split(".")[1] || ""}` }, page)).filter(Boolean),
+  };
+}
+
+/** The parts that arrived (each as gunzipped JSON), checked and put together: pages as pagestore.js keeps them,
+ *  numbered from 1, or null when they aren't a lesson's pages or have no page with a picture. */
+export function unpackPages(parts) {
+  const list = [];
+  for (const p of parts || []) {
+    if (!p || p.format !== PAGES_FORMAT || Number(p.v) > 1 || !Array.isArray(p.pages)) return null;
+    list.push(...p.pages);
+  }
+  const out = [];
+  let n = 0;
+  for (const x of list.slice(0, MAX_PAGES)) {
+    const pg = cleanPage(x, x && x.kind === "text" ? 0 : n + 1);
+    if (!pg) continue;
+    if (pg.img) n++;
+    out.push(pg);
+  }
+  return n ? out : null;
+}

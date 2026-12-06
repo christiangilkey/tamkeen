@@ -1,10 +1,497 @@
-import{api as J,h as y,saveSettings as Q,showMenu as ee,state as q,toast as N}from"../app.js";import{t as a}from"../i18n.js";import{icon as L}from"../icons.js";import{askName as O,confirmBox as te,openModal as ne}from"./modal.js";import{SORTS as oe,cleanState as B,dropFolder as re,dropPreview as ie,folderParents as se,folderPath as ae,folderTree as _,liveFolders as j,makeFolder as de,moveFolder as le,nestFolder as W,placeItem as ce,renameFolder as fe,setSort as me,sortOf as pe}from"../filefolders.js";export const FOLDERS_KEY="file_folders",FOLDERS_EVENT="tamkeen:filefolders";const ue=()=>q.status&&q.status.settings||{},D=(e,t)=>{const i=document.createElement("bdi");return i.textContent=t||"",e.replaceChildren(i),e},I=e=>N(e&&e.message||a("That didn't work. Try again in a moment."),{error:!0});export async function readFolders(){try{const e=await J("/settings");return q.status&&q.status.settings&&(q.status.settings[FOLDERS_KEY]=e[FOLDERS_KEY]),B(e[FOLDERS_KEY])}catch{return B(ue()[FOLDERS_KEY])}}async function T(e){const t=await Q({[FOLDERS_KEY]:e}),i=B(t&&t[FOLDERS_KEY]||e);q.status&&q.status.settings&&(q.status.settings[FOLDERS_KEY]=i);try{window.dispatchEvent(new CustomEvent(FOLDERS_EVENT))}catch{}return i}let X=Promise.resolve();function H(e){return X=X.then(async()=>(await T(e(await readFolders())),!0)).catch(t=>(I(t),!1)),X}export async function newFolder(e,t=""){const i=(await O(a("New folder"),a("Folder name"),{ok:a("Make the folder")})).trim();if(!i)return"";const r=await readFolders(),f=de(r,{name:i,lang:e,parent:t}),d=Object.keys(f.folders).find(n=>!r.folders[n]);return await T(f),d||""}export async function renameFolderAsk(e){const t=(await O(a("Rename the folder"),a("Folder name"),{value:e.name,ok:a("Rename")})).trim();return!t||t===e.name?!1:(await T(fe(await readFolders(),e.id,t)),!0)}export async function deleteFolderAsk(e){const t=ie(await readFolders(),e.id),i=t.folders+t.things;let r=i?t.to?i===1?a("The 1 thing in it moves to “{0}”.",t.toName):a("The {0} things in it move to “{1}”.",i,t.toName):i===1?a("The 1 thing in it moves to My files."):a("The {0} things in it move to My files.",i):a("It's empty.");return t.folders&&(r+=` ${a("Folders in it keep what is in them.")}`),await te(a("Delete the folder “{0}”?",e.name),r,{ok:a("Delete the folder"),danger:!0})?(await T(re(await readFolders(),e.id)),{to:t.to}):null}export async function moveTo(e,t){await T(ce(await readFolders(),e,t))}function K({title:e,what:t,tree:i,now:r,pick:f,extra:d,onClose:n}){const o=ne({title:e,onClose:n}),p=y('<p class="muted mf-what"></p>');D(p,t);const m=y('<div class="mf-pick" role="list"></div>'),l=(u,x,b,c,g)=>{const s=y(`<button type="button" class="mf-pick-row${b?" on":""}" role="listitem" aria-current="${b}">${L(x,20)}<span></span>${b?L("check",20):""}</button>`);s.style.setProperty("--d",String(c)),D(s.querySelector("span"),u),s.onclick=async()=>{try{await g()}catch(w){I(w)}o.close()},m.append(s)};l(a("My files"),"list",!r,0,()=>f(""));for(const{folder:u,depth:x}of i)l(u.name,"folder",u.id===r,x+1,()=>f(u.id));return d&&l(d.label,d.icon,!1,0,d.run),o.body.append(p,m),o}export async function openMoveSheet(e,t,i,r=""){const f=_(await readFolders(),i);return new Promise(d=>{K({title:a("Move to a folder"),what:t,tree:f,now:r,onClose:()=>d(),pick:n=>n!==r?moveTo(e,n):null,extra:{label:a("New folder"),icon:"plus",run:async()=>{const n=await newFolder(i);n&&await moveTo(e,n)}}})})}export async function moveFolderAsk(e,t){const i=await readFolders(),r=se(i)[e.id]||"",f=_(i,t,e.id);return new Promise(d=>{let n=!1;K({title:a("Move the folder"),what:e.name,tree:f,now:r,onClose:()=>d(n),pick:async o=>{o!==r&&(await T(W(await readFolders(),e.id,o)),n=!0)}})})}const G=e=>e==="az"?a("A to Z"):e==="mine"?a("My order"):a("Newest first"),ve='<svg width="16" height="16" aria-hidden="true"></svg>';function he(e){const t=pe(e),i=y(`<button type="button" class="mf-sort" aria-haspopup="menu"><span></span>${L("chevron",14)}</button>`);return i.querySelector("span").textContent=a("Sort: {0}",G(t)),i.onclick=()=>{const r=i.getBoundingClientRect();ee(r.left,r.bottom+4,a("Sort by"),oe.map(f=>({label:G(f),icon:f===t?L("check",16):ve,run:()=>{f!==t&&H(d=>me(d,f))}})))},i}let Y="";const U=(e,t,i)=>H(r=>le(r,e,t,i));function ge(e,t){const i=()=>[...e.querySelectorAll(".mf-row")],r=e.querySelector(".mf-say"),f=n=>{const o=i();r.textContent=a("{0}: place {1} of {2}",n.dataset.name,o.indexOf(n)+1,o.length)},d=n=>{const o=n.nextElementSibling;return o&&o.classList.contains("mf-row")?o.dataset.id:""};for(const n of i()){const o=n.querySelector(".mf-grip");o.addEventListener("keydown",p=>{const m=i(),l=m.indexOf(n),u={ArrowUp:l-1,ArrowDown:l+1,Home:0,End:m.length-1}[p.key];u!==void 0&&(p.preventDefault(),!(u<0||u>=m.length||u===l)&&(u<l?m[u].before(n):m[u].after(n),o.focus(),f(n),Y=n.dataset.id,U(n.dataset.id,d(n),t)))}),o.addEventListener("pointerdown",p=>{if(p.button!==0)return;p.preventDefault();const m=d(n),l=i().filter(h=>h!==n),u=n.offsetTop,x=p.clientY,b=y('<div class="mf-gap" aria-hidden="true"></div>');b.style.height=`${n.getBoundingClientRect().height}px`;const c=y('<div class="mf-line" aria-hidden="true" hidden></div>'),g=y('<div class="mf-hint" hidden></div>');n.before(b),e.append(c,g),n.classList.add("lift"),n.style.top=`${u}px`;try{o.setPointerCapture(p.pointerId)}catch{}let s=null,w=null;const S=h=>{w&&w!==h&&w.classList.remove("mf-drop-on"),w=h,h&&h.classList.add("mf-drop-on")},P=h=>{if(h.pointerId!==p.pointerId)return;const E=h.clientY;n.style.top=`${u+E-x}px`;const R=document.elementsFromPoint(h.clientX,E).map(z=>z.closest(".mf-crumb[data-drop]")).find(Boolean),M=!R&&l.find(z=>{const A=z.getBoundingClientRect();return E>=A.top+A.height*.3&&E<=A.bottom-A.height*.3});if(n.classList.toggle("into",!!M),R){s={out:R},S(R),c.hidden=g.hidden=!0;return}if(M){s={into:M},S(M),c.hidden=!0,g.textContent=a("Let go: into {0}",M.dataset.name),g.style.top=`${M.offsetTop+M.offsetHeight}px`,g.hidden=!1;return}S(null),g.hidden=!0;const F=l.find(z=>{const A=z.getBoundingClientRect();return E<A.top+A.height/2}),C=l[l.length-1];if(!F&&!C){s=null,c.hidden=!0;return}s={before:F?F.dataset.id:""},c.style.top=`${F?F.offsetTop:C.offsetTop+C.offsetHeight}px`,c.hidden=!1},v=h=>{o.removeEventListener("pointermove",P),o.removeEventListener("pointerup",k),o.removeEventListener("pointercancel",k),window.removeEventListener("keydown",$,!0);try{o.releasePointerCapture(p.pointerId)}catch{}if(S(null),c.remove(),g.remove(),b.replaceWith(n),n.classList.remove("lift","into"),n.style.top="",!h||!s)return;const E=n.dataset.id;if(s.into||s.out){const M=s.into?s.into.dataset.id:s.out.dataset.drop||"",F=s.into?s.into.dataset.name:s.out.dataset.name||a("My files");n.hidden=!0,H(C=>W(C,E,M)).then(C=>{C?N(a("Moved to “{0}”",F)):n.hidden=!1});return}if(s.before===m)return;(s.before&&e.querySelector(`.mf-row[data-id="${s.before}"]`)||e.querySelector(".mf-new")).before(n),f(n),U(E,s.before,t)},k=h=>{h.pointerId===p.pointerId&&v(h.type==="pointerup")},$=h=>{h.key==="Escape"&&(h.preventDefault(),h.stopPropagation(),v(!1))};o.addEventListener("pointermove",P),o.addEventListener("pointerup",k),o.addEventListener("pointercancel",k),window.addEventListener("keydown",$,!0)}),o.addEventListener("click",p=>p.preventDefault())}}export function filesHead({state:e,counts:t,folder:i,lang:r,hrefOf:f,onChange:d}){const n=i?ae(e,i):[],o=n.length?n[n.length-1]:null,p=j(e,r,o?o.id:""),m=c=>(t[c]||0)+j(e,r,c).length;let l;if(o){l=y(`<div class="mf-top"><div class="lib-head mf-head"><div class="meta">
+// My files with folders (prototype "my_files_folders"): the learner's own videos, audio and lesson files together in
+// Library → My files, sorted into folders of their own, and folders inside folders as deep as they like. This file draws
+// the folders (the rows at the top of the list, the open folder's heading with its path, the Sort button, the Move
+// sheets), lets a file be dragged onto a folder, and keeps the setting `file_folders` (filefolders.js has the rules);
+// pages/library.js draws the things themselves with the Library's own cards, so every action on them stays.
+// Shared by the computer, the phones and the web app.
+
+import { api, h, saveSettings, showMenu, state, toast } from "../app.js";
+import { t } from "../i18n.js";
+import { icon } from "../icons.js";
+import { askName, confirmBox, openModal } from "./modal.js";
+import {
+  SORTS, cleanState, dropFolder, dropPreview, folderParents, folderPath, folderTree, liveFolders, makeFolder, moveFolder,
+  nestFolder, placeItem, renameFolder, setSort, sortOf,
+} from "../filefolders.js";
+
+export const FOLDERS_KEY = "file_folders";
+/** Sent on window when the folders change (here, or from another device on a phone). */
+export const FOLDERS_EVENT = "tamkeen:filefolders";
+
+const settings = () => (state.status && state.status.settings) || {};
+// A name the learner typed, in whatever script: its own direction inside, lined up with the page outside.
+const named = (el, text) => { const b = document.createElement("bdi"); b.textContent = text || ""; el.replaceChildren(b); return el; };
+const failed = (e) => toast((e && e.message) || t("That didn't work. Try again in a moment."), { error: true });
+
+/** The setting as kept now (asked of the app, so a sync's changes count). Never throws. */
+export async function readFolders() {
+  try {
+    const s = await api("/settings");
+    if (state.status && state.status.settings) state.status.settings[FOLDERS_KEY] = s[FOLDERS_KEY];
+    return cleanState(s[FOLDERS_KEY]);
+  } catch { return cleanState(settings()[FOLDERS_KEY]); }
+}
+
+async function writeFolders(next) {
+  // (the computer merges it with what is kept, folder by folder; a phone keeps it and syncs it soon after)
+  const out = await saveSettings({ [FOLDERS_KEY]: next });
+  const kept = cleanState((out && out[FOLDERS_KEY]) || next);
+  if (state.status && state.status.settings) state.status.settings[FOLDERS_KEY] = kept;
+  try { window.dispatchEvent(new CustomEvent(FOLDERS_EVENT)); } catch { /* no window */ }
+  return kept;
+}
+
+// Changes are saved one after another (so quick ones don't undo each other); the page is drawn again soon after
+// (FOLDERS_EVENT).
+let saving = Promise.resolve();
+function save(change) {
+  saving = saving.then(async () => { await writeFolders(change(await readFolders())); return true; })
+    .catch((e) => { failed(e); return false; });
+  return saving;
+}
+
+/** Ask for a name and make a folder (inside `parent`, "" = at the top of My files). Resolves to its id, or "". */
+export async function newFolder(lang, parent = "") {
+  const name = (await askName(t("New folder"), t("Folder name"), { ok: t("Make the folder") })).trim();
+  if (!name) return "";
+  const before = await readFolders();
+  const next = makeFolder(before, { name, lang, parent });
+  const made = Object.keys(next.folders).find((id) => !before.folders[id]);
+  await writeFolders(next);
+  return made || "";
+}
+
+export async function renameFolderAsk(folder) {
+  const name = (await askName(t("Rename the folder"), t("Folder name"), { value: folder.name, ok: t("Rename") })).trim();
+  if (!name || name === folder.name) return false;
+  await writeFolders(renameFolder(await readFolders(), folder.id, name));
+  return true;
+}
+
+/** Delete a folder after asking. Everything in it moves up one level (the owner's picks 5 and 14): its files, and its
+ *  folders with what is in them. Resolves to {to: the folder it was in, "" = My files}, or null if not deleted. */
+export async function deleteFolderAsk(folder) {
+  const p = dropPreview(await readFolders(), folder.id);
+  const n = p.folders + p.things;
+  let text = !n ? t("It's empty.")
+    : p.to ? (n === 1 ? t("The 1 thing in it moves to “{0}”.", p.toName) : t("The {0} things in it move to “{1}”.", n, p.toName))
+    : (n === 1 ? t("The 1 thing in it moves to My files.") : t("The {0} things in it move to My files.", n));
+  if (p.folders) text += ` ${t("Folders in it keep what is in them.")}`;
+  if (!(await confirmBox(t("Delete the folder “{0}”?", folder.name), text, { ok: t("Delete the folder"), danger: true }))) return null;
+  await writeFolders(dropFolder(await readFolders(), folder.id));
+  return { to: p.to };
+}
+
+/** Put the item with this key in a folder ("" = out of any folder). */
+export async function moveTo(key, folder) {
+  await writeFolders(placeItem(await readFolders(), key, folder));
+}
+
+/** A Move sheet: "My files", then every folder (the folders in a folder under it, set in), the one it is in now ticked.
+ *  `pick(id)` runs on a tap ("" = My files); the sheet then closes. `extra`: one more row at the end ({label, icon, run}). */
+function moveSheet({ title, what, tree, now, pick, extra, onClose }) {
+  const box = openModal({ title, onClose });
+  const line = h(`<p class="muted mf-what"></p>`);
+  named(line, what);
+  const list = h(`<div class="mf-pick" role="list"></div>`);
+  const row = (label, ico, on, depth, run) => {
+    const b = h(`<button type="button" class="mf-pick-row${on ? " on" : ""}" role="listitem" aria-current="${on}">${icon(ico, 20)}<span></span>${on ? icon("check", 20) : ""}</button>`);
+    b.style.setProperty("--d", String(depth));
+    named(b.querySelector("span"), label);
+    b.onclick = async () => {
+      try { await run(); } catch (e) { failed(e); }
+      box.close();
+    };
+    list.append(b);
+  };
+  row(t("My files"), "list", !now, 0, () => pick(""));
+  for (const { folder, depth } of tree) row(folder.name, "folder", folder.id === now, depth + 1, () => pick(folder.id));
+  if (extra) row(extra.label, extra.icon, false, 0, extra.run);
+  box.body.append(line, list);
+  return box;
+}
+
+/** The sheet for moving one file. Resolves once moved (or closed). */
+export async function openMoveSheet(key, title, lang, now = "") {
+  const tree = folderTree(await readFolders(), lang);
+  return new Promise((resolve) => {
+    moveSheet({ title: t("Move to a folder"), what: title, tree, now, onClose: () => resolve(),
+      pick: (id) => (id !== now ? moveTo(key, id) : null),
+      extra: { label: t("New folder"), icon: "plus", run: async () => { const id = await newFolder(lang); if (id) await moveTo(key, id); } } });
+  });
+}
+
+/** The open folder's Move button (the owner's pick 15): into another folder, or back to the top of My files. Never into
+ *  itself or a folder inside it (those aren't listed). Resolves to true if moved. */
+export async function moveFolderAsk(folder, lang) {
+  const s = await readFolders();
+  const up = folderParents(s)[folder.id] || "";
+  const tree = folderTree(s, lang, folder.id);
+  return new Promise((resolve) => {
+    let moved = false;
+    moveSheet({ title: t("Move the folder"), what: folder.name, tree, now: up, onClose: () => resolve(moved),
+      pick: async (id) => {
+        if (id === up) return;
+        await writeFolders(nestFolder(await readFolders(), folder.id, id));
+        moved = true;
+      } });
+  });
+}
+
+// ---------- the order: Newest first (the start), A to Z, My order (the owner's picks 8-10, 2026-12-04) ----------
+// One small "Sort: Newest first ▾" button above the folders opens a short list, the one in use ticked. It sorts the
+// folders and the files, at every level, on every device. Dragging a folder switches it to My order.
+
+const sortName = (by) => (by === "az" ? t("A to Z") : by === "mine" ? t("My order") : t("Newest first"));
+const NO_TICK = `<svg width="16" height="16" aria-hidden="true"></svg>`;
+
+function sortButton(s) {
+  const by = sortOf(s);
+  const b = h(`<button type="button" class="mf-sort" aria-haspopup="menu"><span></span>${icon("chevron", 14)}</button>`);
+  b.querySelector("span").textContent = t("Sort: {0}", sortName(by));
+  b.onclick = () => {
+    const r = b.getBoundingClientRect();
+    showMenu(r.left, r.bottom + 4, t("Sort by"), SORTS.map((k) => ({ label: sortName(k), icon: k === by ? icon("check", 16) : NO_TICK,
+      run: () => { if (k !== by) save((now) => setSort(now, k)); } })));
+  };
+  return b;
+}
+
+// ---------- dragging folders: into the learner's own order, or into another folder (the owner, 2026-12-03: "drag and
+// dropable"; the handle, A; 2026-12-04: pick 16 A, where you let go decides) ----------
+// Each folder row has a ⋮⋮ handle at its end: dragged with a mouse or a finger, or moved with the arrow keys once it
+// has focus (the keys change the order only; Move does the rest). Tapping the rest of the row opens the folder as
+// before. Each level keeps its own order.
+
+let refocus = ""; // (a folder moved with the keys: its handle gets the focus back once the folders are drawn again)
+
+/** Put folder `id` just before folder `before` ("" = at the end of its level) and keep it. */
+const saveMove = (id, before, lang) => save((now) => moveFolder(now, id, before, lang));
+
+function dragRows(list, lang) {
+  const rows = () => [...list.querySelectorAll(".mf-row")];
+  const say = list.querySelector(".mf-say");
+  const tell = (row) => {
+    const all = rows();
+    say.textContent = t("{0}: place {1} of {2}", row.dataset.name, all.indexOf(row) + 1, all.length);
+  };
+  const nextId = (row) => { const n = row.nextElementSibling; return n && n.classList.contains("mf-row") ? n.dataset.id : ""; };
+  for (const row of rows()) {
+    const grip = row.querySelector(".mf-grip");
+    // the arrow keys: up and down one place, Home and End to the ends
+    grip.addEventListener("keydown", (e) => {
+      const all = rows(), at = all.indexOf(row);
+      const to = { ArrowUp: at - 1, ArrowDown: at + 1, Home: 0, End: all.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      if (to < 0 || to >= all.length || to === at) return;
+      if (to < at) all[to].before(row); else all[to].after(row);
+      grip.focus();
+      tell(row);
+      refocus = row.dataset.id;
+      saveMove(row.dataset.id, nextId(row), lang);
+    });
+    // a mouse or a finger: the row follows the pointer; where it is let go decides (the owner's pick 16 A, 2026-12-04):
+    // over the middle of another folder, that folder lights up ("Let go: into Unit 3") and it goes inside; between two
+    // folders, a line shows the new place; over ‹ My files or a part of the path, it goes out to there. Esc puts it back.
+    // (The other rows stay still while it moves, its own place kept empty, so where they are can't shift under the finger.)
+    grip.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      const was = nextId(row);
+      const others = rows().filter((o) => o !== row);
+      const top0 = row.offsetTop, y0 = e.clientY;
+      const gap = h(`<div class="mf-gap" aria-hidden="true"></div>`);
+      gap.style.height = `${row.getBoundingClientRect().height}px`;
+      const line = h(`<div class="mf-line" aria-hidden="true" hidden></div>`);
+      const hint = h(`<div class="mf-hint" hidden></div>`);
+      row.before(gap);
+      list.append(line, hint);
+      row.classList.add("lift");
+      row.style.top = `${top0}px`;
+      try { grip.setPointerCapture(e.pointerId); } catch { /* (an old browser: the moves still reach the handle) */ }
+      let aim = null; // {into: a folder row} | {out: a part of the path} | {before: folder id, "" = the end}
+      let lit = null;
+      const light = (el) => { if (lit && lit !== el) lit.classList.remove("mf-drop-on"); lit = el; if (el) el.classList.add("mf-drop-on"); };
+      const move = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        const y = ev.clientY;
+        row.style.top = `${top0 + y - y0}px`;
+        const crumb = document.elementsFromPoint(ev.clientX, y).map((el) => el.closest(".mf-crumb[data-drop]")).find(Boolean);
+        const over = !crumb && others.find((o) => { const q = o.getBoundingClientRect(); return y >= q.top + q.height * 0.3 && y <= q.bottom - q.height * 0.3; });
+        row.classList.toggle("into", !!over); // (it steps down out of the way, so the folder lit under the finger shows)
+        if (crumb) { aim = { out: crumb }; light(crumb); line.hidden = hint.hidden = true; return; }
+        if (over) {
+          aim = { into: over };
+          light(over);
+          line.hidden = true;
+          hint.textContent = t("Let go: into {0}", over.dataset.name);
+          hint.style.top = `${over.offsetTop + over.offsetHeight}px`;
+          hint.hidden = false;
+          return;
+        }
+        light(null);
+        hint.hidden = true;
+        const past = others.find((o) => { const q = o.getBoundingClientRect(); return y < q.top + q.height / 2; });
+        const last = others[others.length - 1];
+        if (!past && !last) { aim = null; line.hidden = true; return; } // (the only folder here: it can only go out)
+        aim = { before: past ? past.dataset.id : "" };
+        line.style.top = `${past ? past.offsetTop : last.offsetTop + last.offsetHeight}px`;
+        line.hidden = false;
+      };
+      const finish = (go) => {
+        grip.removeEventListener("pointermove", move);
+        grip.removeEventListener("pointerup", up);
+        grip.removeEventListener("pointercancel", up);
+        window.removeEventListener("keydown", key, true);
+        try { grip.releasePointerCapture(e.pointerId); } catch { /* already let go */ }
+        light(null);
+        line.remove();
+        hint.remove();
+        gap.replaceWith(row);
+        row.classList.remove("lift", "into");
+        row.style.top = "";
+        if (!go || !aim) return;
+        const id = row.dataset.id;
+        if (aim.into || aim.out) {
+          const to = aim.into ? aim.into.dataset.id : aim.out.dataset.drop || "";
+          const name = aim.into ? aim.into.dataset.name : aim.out.dataset.name || t("My files");
+          row.hidden = true; // (gone from this level; the folders are drawn again once it is kept)
+          save((now) => nestFolder(now, id, to)).then((ok) => { if (ok) toast(t("Moved to “{0}”", name)); else row.hidden = false; });
+          return;
+        }
+        if (aim.before === was) return; // (let go where it was)
+        const b = aim.before && list.querySelector(`.mf-row[data-id="${aim.before}"]`);
+        (b || list.querySelector(".mf-new")).before(row);
+        tell(row);
+        saveMove(id, aim.before, lang);
+      };
+      const up = (ev) => { if (ev.pointerId === e.pointerId) finish(ev.type === "pointerup"); };
+      const key = (ev) => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); finish(false); } };
+      grip.addEventListener("pointermove", move);
+      grip.addEventListener("pointerup", up);
+      grip.addEventListener("pointercancel", up);
+      window.addEventListener("keydown", key, true);
+    });
+    grip.addEventListener("click", (e) => e.preventDefault());
+  }
+}
+
+/** The top of My files, at any level: the heading (inside a folder: the path back, each part a link, its name, Rename,
+ *  Move and Delete), the Sort button, the folders here (each a row with how many things are in it, and a handle to drag
+ *  it into the learner's own order) and "New folder". `s`: the setting; `counts`: {folder id: things directly in it}
+ *  ("" = at the top). `hrefOf(id)`: the address that opens a folder ("" = My files itself). `onChange`: redraw. */
+export function filesHead({ state: s, counts, folder, lang, hrefOf, onChange }) {
+  const path = folder ? folderPath(s, folder) : [];
+  const open = path.length ? path[path.length - 1] : null;
+  const subs = liveFolders(s, lang, open ? open.id : "");
+  const countOf = (id) => (counts[id] || 0) + liveFolders(s, lang, id).length;
+  let el;
+  if (open) {
+    el = h(`<div class="mf-top"><div class="lib-head mf-head"><div class="meta">
       <nav class="mf-path"></nav>
       <h1></h1>
       <div class="row mf-acts"><button type="button" class="ghost mf-rename">Rename</button>
         <button type="button" class="ghost mf-move-folder">Move</button>
-        <button type="button" class="ghost danger mf-delete">Delete the folder</button></div></div></div></div>`);const c=l.querySelector(".mf-path");c.setAttribute("aria-label",a("Where you are"));const g=y(`<a class="mf-crumb" data-drop="" href="${f("")}">${L("chevronLeft",16)} <span>My files</span></a>`);c.append(g);for(const s of n.slice(0,-1)){const w=y(`<a class="mf-crumb" href="${f(s.id)}"></a>`);D(w,s.name),w.dataset.drop=s.id,w.dataset.name=s.name,c.append(y('<span class="mf-sep" aria-hidden="true">›</span>'),w)}D(l.querySelector("h1"),o.name),l.querySelector(".mf-rename").onclick=async()=>{await renameFolderAsk(o)&&d()},l.querySelector(".mf-move-folder").onclick=async()=>{try{await moveFolderAsk(o,r)&&d()}catch(s){I(s)}},l.querySelector(".mf-delete").onclick=async()=>{const s=await deleteFolderAsk(o).catch(w=>(I(w),null));s&&(location.hash=f(s.to))}}else l=y(`<div class="mf-top"><div class="lib-head mf-head"><div class="meta"><h1>My files</h1>
-      <div class="desc small">Your own videos, audio and lesson files. Put them in folders to keep them sorted.</div></div></div></div>`);(t[o?o.id:""]||0)+p.length>1&&l.append(he(e));const u=y('<div class="mf-folders" role="list"><span class="mf-say" aria-live="polite"></span></div>'),x=p.length>1||!!o;for(const c of p){const g=m(c.id),s=y(`<div class="mf-row" role="listitem"><a class="mf-folder" href="${f(c.id)}">${L("folder",20)}<span class="mf-name"></span><span class="mf-n"></span>${L("chevron",16)}</a></div>`);if(s.dataset.id=c.id,s.dataset.name=c.name,s.dataset.drop=c.id,D(s.querySelector(".mf-name"),c.name),s.querySelector(".mf-n").textContent=g===1?a("1 thing"):a("{0} things",g),x){const w=y(`<button type="button" class="mf-grip">${L("grip",20)}</button>`);w.setAttribute("aria-label",a("Move “{0}”: drag it, or use the arrow keys",c.name)),w.title=a("Drag to change the order"),s.append(w)}u.append(s)}const b=y(`<button type="button" class="mf-new">${L("plus",20)} <span>New folder</span></button>`);if(b.onclick=async()=>{const c=await newFolder(r,o?o.id:"").catch(g=>(I(g),""));c&&d(c)},u.append(b),l.append(u),x&&ge(u,r),Y){const c=Y;Y="",requestAnimationFrame(()=>{const g=u.querySelector(`.mf-row[data-id="${c}"] .mf-grip`);g&&g.isConnected&&g.focus()})}if(p.length&&t[o?o.id:""]){const c=y('<h3 class="mf-loose"></h3>');c.textContent=o?a("Also in {0}",o.name):a("Not in a folder"),l.append(c)}return l}const V=8;function we(e){for(let t=e.parentElement;t&&t!==document.body;t=t.parentElement){const i=getComputedStyle(t).overflowY;if((i==="auto"||i==="scroll")&&t.scrollHeight>t.clientHeight)return t}return document.scrollingElement||document.documentElement}function ye(){const e=t=>{t.preventDefault(),t.stopPropagation()};window.addEventListener("click",e,!0),setTimeout(()=>window.removeEventListener("click",e,!0),400)}function Z(e,t,{title:i,from:r},f){const d=y(`<div class="mf-ghost" aria-hidden="true">${L("folder",18)}<span></span></div>`),n=e.querySelector("img");if(n&&n.src){const v=y('<img alt="">');v.src=n.src,d.firstElementChild.replaceWith(v)}D(d.querySelector("span"),i),document.body.append(d),document.documentElement.classList.add("mf-dragging"),e.classList.add("mf-carried");try{getSelection().removeAllRanges()}catch{}const o=we(e);let p=t.x,m=t.y,l=null,u=0;const x=()=>{d.style.transform=`translate(${p+14}px, ${m+14}px)`},b=()=>{const v=document.elementFromPoint(p,m),k=v&&v.closest("[data-drop]"),$=k&&k.dataset.drop!==r?k:null;$!==l&&(l&&l.classList.remove("mf-drop-on"),l=$,l&&l.classList.add("mf-drop-on"))},c=()=>{const v=o===document.scrollingElement?{top:0,bottom:innerHeight}:o.getBoundingClientRect(),k=Math.max(0,v.top),$=Math.min(innerHeight,v.bottom),h=64,E=m<k+h?-Math.min(16,Math.ceil((k+h-m)/4)):m>$-h?Math.min(16,Math.ceil((m-$+h)/4)):0;E&&(o.scrollBy(0,E),b()),u=requestAnimationFrame(c)},g=v=>{v.pointerId===t.id&&(p=v.clientX,m=v.clientY,x(),b())},s=v=>{v.cancelable&&v.preventDefault()},w=v=>{cancelAnimationFrame(u),window.removeEventListener("pointermove",g),window.removeEventListener("pointerup",S),window.removeEventListener("pointercancel",S),window.removeEventListener("keydown",P,!0),document.removeEventListener("touchmove",s),l&&l.classList.remove("mf-drop-on"),d.remove(),e.classList.remove("mf-carried"),document.documentElement.classList.remove("mf-dragging"),ye(),f(v)},S=v=>{v.pointerId===t.id&&w(v.type==="pointerup"?l:null)},P=v=>{v.key==="Escape"&&(v.preventDefault(),w(null))};window.addEventListener("pointermove",g),window.addEventListener("pointerup",S),window.addEventListener("pointercancel",S),window.addEventListener("keydown",P,!0),document.addEventListener("touchmove",s,{passive:!1}),x(),b(),u=requestAnimationFrame(c)}export function fileDrag(e,t){const i=async r=>{if(!r)return;const f=r.dataset.drop||"";try{await moveTo(t.key,f),N(a("Moved to “{0}”",r.dataset.name||a("My files")))}catch(d){I(d)}};for(const r of e.querySelectorAll("a, img"))r.draggable=!1;e.addEventListener("pointerdown",r=>{if(r.pointerType!=="mouse"||r.button!==0||r.target.closest("input, select, textarea, label"))return;const f={x:r.clientX,y:r.clientY,id:r.pointerId},d=()=>{window.removeEventListener("pointermove",n),window.removeEventListener("pointerup",d),window.removeEventListener("pointercancel",d)},n=o=>{o.pointerId!==f.id||Math.hypot(o.clientX-f.x,o.clientY-f.y)<V||(d(),Z(e,{x:o.clientX,y:o.clientY,id:f.id},t,i))};window.addEventListener("pointermove",n),window.addEventListener("pointerup",d),window.addEventListener("pointercancel",d)}),e.__lift=(r,f)=>{e.classList.add("mf-held");const d=m=>{m.cancelable&&m.preventDefault()},n=()=>{e.classList.remove("mf-held"),window.removeEventListener("pointermove",o),window.removeEventListener("pointerup",p),window.removeEventListener("pointercancel",p),document.removeEventListener("touchmove",d)},o=m=>{m.pointerId!==r.id||Math.hypot(m.clientX-r.x,m.clientY-r.y)<V||(n(),Z(e,{x:m.clientX,y:m.clientY,id:r.id},t,i))},p=m=>{m.pointerId===r.id&&(n(),m.type==="pointerup"&&f())};return window.addEventListener("pointermove",o),window.addEventListener("pointerup",p),window.addEventListener("pointercancel",p),document.addEventListener("touchmove",d,{passive:!1}),!0}}if(typeof document<"u"&&!document.getElementById("myfiles-style")){const e=document.createElement("style");e.id="myfiles-style",e.textContent=`
+        <button type="button" class="ghost danger mf-delete">Delete the folder</button></div></div></div></div>`);
+    const nav = el.querySelector(".mf-path");
+    nav.setAttribute("aria-label", t("Where you are"));
+    const top = h(`<a class="mf-crumb" data-drop="" href="${hrefOf("")}">${icon("chevronLeft", 16)} <span>My files</span></a>`);
+    nav.append(top);
+    for (const f of path.slice(0, -1)) {
+      const a = h(`<a class="mf-crumb" href="${hrefOf(f.id)}"></a>`);
+      named(a, f.name);
+      a.dataset.drop = f.id;
+      a.dataset.name = f.name;
+      nav.append(h(`<span class="mf-sep" aria-hidden="true">›</span>`), a);
+    }
+    named(el.querySelector("h1"), open.name);
+    el.querySelector(".mf-rename").onclick = async () => { if (await renameFolderAsk(open)) onChange(); };
+    el.querySelector(".mf-move-folder").onclick = async () => { try { if (await moveFolderAsk(open, lang)) onChange(); } catch (e) { failed(e); } };
+    el.querySelector(".mf-delete").onclick = async () => {
+      const gone = await deleteFolderAsk(open).catch((e) => { failed(e); return null; });
+      if (gone) location.hash = hrefOf(gone.to);
+    };
+  } else {
+    // (the folders go under the heading, not in it: .lib-head lays out a picture and its words side by side)
+    el = h(`<div class="mf-top"><div class="lib-head mf-head"><div class="meta"><h1>My files</h1>
+      <div class="desc small">Your own videos, audio and lesson files. Put them in folders to keep them sorted.</div></div></div></div>`);
+  }
+  if ((counts[open ? open.id : ""] || 0) + subs.length > 1) el.append(sortButton(s));
+  const list = h(`<div class="mf-folders" role="list"><span class="mf-say" aria-live="polite"></span></div>`);
+  const many = subs.length > 1 || !!open; // (inside a folder, even one alone can be dragged out onto the path)
+  for (const f of subs) {
+    const n = countOf(f.id);
+    const row = h(`<div class="mf-row" role="listitem"><a class="mf-folder" href="${hrefOf(f.id)}">${icon("folder", 20)}<span class="mf-name"></span><span class="mf-n"></span>${icon("chevron", 16)}</a></div>`);
+    row.dataset.id = f.id;
+    row.dataset.name = f.name;
+    row.dataset.drop = f.id; // (a file can be dragged onto it)
+    named(row.querySelector(".mf-name"), f.name);
+    row.querySelector(".mf-n").textContent = n === 1 ? t("1 thing") : t("{0} things", n);
+    if (many) {
+      const grip = h(`<button type="button" class="mf-grip">${icon("grip", 20)}</button>`);
+      grip.setAttribute("aria-label", t("Move “{0}”: drag it, or use the arrow keys", f.name));
+      grip.title = t("Drag to change the order");
+      row.append(grip);
+    }
+    list.append(row);
+  }
+  const add = h(`<button type="button" class="mf-new">${icon("plus", 20)} <span>New folder</span></button>`);
+  add.onclick = async () => { const id = await newFolder(lang, open ? open.id : "").catch((e) => { failed(e); return ""; }); if (id) onChange(id); };
+  list.append(add);
+  el.append(list);
+  if (many) dragRows(list, lang);
+  if (refocus) {
+    const id = refocus;
+    refocus = "";
+    requestAnimationFrame(() => { const g = list.querySelector(`.mf-row[data-id="${id}"] .mf-grip`); if (g && g.isConnected) g.focus(); });
+  }
+  if (subs.length && counts[open ? open.id : ""]) { // (files here too: their heading, under the folders)
+    const loose = h(`<h3 class="mf-loose"></h3>`);
+    loose.textContent = open ? t("Also in {0}", open.name) : t("Not in a folder");
+    el.append(loose);
+  }
+  return el;
+}
+
+// ---------- dragging a file onto a folder (the owner's pick 11 A, 2026-12-04) ----------
+// The card itself is picked up. With a mouse: press and move it. On a phone: press and hold it (the hold menu's
+// moment), then slide; let go without sliding and the hold menu opens as before. The folder (or a part of the path, or
+// ‹ My files) under the pointer lights up; let go there and the file moves in. Near the top or bottom the page scrolls.
+// The Move button and the hold menu's Move do the same without dragging.
+
+const DRAG_PX = 8;
+
+function scrollerOf(el) {
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight) return p;
+  }
+  return document.scrollingElement || document.documentElement;
+}
+
+/** Stop the click that ends a drag (it would open the card the pointer is over). */
+function swallowClick() {
+  const stop = (e) => { e.preventDefault(); e.stopPropagation(); };
+  window.addEventListener("click", stop, true);
+  setTimeout(() => window.removeEventListener("click", stop, true), 400);
+}
+
+/** Carry a file from `start` ({x, y, id}); `done(target)` gets the drop target let go over, or null. */
+function carry(row, start, { title, from }, done) {
+  const ghost = h(`<div class="mf-ghost" aria-hidden="true">${icon("folder", 18)}<span></span></div>`);
+  const pic = row.querySelector("img");
+  if (pic && pic.src) { const img = h(`<img alt="">`); img.src = pic.src; ghost.firstElementChild.replaceWith(img); }
+  named(ghost.querySelector("span"), title);
+  document.body.append(ghost);
+  document.documentElement.classList.add("mf-dragging");
+  row.classList.add("mf-carried");
+  try { getSelection().removeAllRanges(); } catch { /* nothing selected */ }
+  const scroller = scrollerOf(row);
+  let x = start.x, y = start.y, over = null, raf = 0;
+  const place = () => { ghost.style.transform = `translate(${x + 14}px, ${y + 14}px)`; };
+  const hit = () => {
+    const el = document.elementFromPoint(x, y);
+    const at = el && el.closest("[data-drop]");
+    const ok = at && at.dataset.drop !== from ? at : null;
+    if (ok !== over) { if (over) over.classList.remove("mf-drop-on"); over = ok; if (over) over.classList.add("mf-drop-on"); }
+  };
+  const tick = () => { // (near the top or the bottom: the page scrolls, so a folder out of sight can be reached)
+    const r = scroller === document.scrollingElement ? { top: 0, bottom: innerHeight } : scroller.getBoundingClientRect();
+    const top = Math.max(0, r.top), bottom = Math.min(innerHeight, r.bottom), edge = 64;
+    const dy = y < top + edge ? -Math.min(16, Math.ceil((top + edge - y) / 4)) : y > bottom - edge ? Math.min(16, Math.ceil((y - bottom + edge) / 4)) : 0;
+    if (dy) { scroller.scrollBy(0, dy); hit(); }
+    raf = requestAnimationFrame(tick);
+  };
+  const move = (e) => { if (e.pointerId !== start.id) return; x = e.clientX; y = e.clientY; place(); hit(); };
+  const noScroll = (e) => { if (e.cancelable) e.preventDefault(); }; // (a finger: the page doesn't scroll under it)
+  const finish = (target) => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    window.removeEventListener("pointercancel", up);
+    window.removeEventListener("keydown", key, true);
+    document.removeEventListener("touchmove", noScroll);
+    if (over) over.classList.remove("mf-drop-on");
+    ghost.remove();
+    row.classList.remove("mf-carried");
+    document.documentElement.classList.remove("mf-dragging");
+    swallowClick();
+    done(target);
+  };
+  const up = (e) => { if (e.pointerId === start.id) finish(e.type === "pointerup" ? over : null); };
+  const key = (e) => { if (e.key === "Escape") { e.preventDefault(); finish(null); } };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+  window.addEventListener("pointercancel", up);
+  window.addEventListener("keydown", key, true);
+  document.addEventListener("touchmove", noScroll, { passive: false });
+  place();
+  hit();
+  raf = requestAnimationFrame(tick);
+}
+
+/** Let a file's card be dragged onto a folder. `info`: {key, from (the folder it is in), title}. The hold menu
+ *  (itemmenu.js) asks `row.__lift` when a finger has held the card: it is then carried once the finger slides. */
+export function fileDrag(row, info) {
+  const drop = async (target) => {
+    if (!target) return;
+    const to = target.dataset.drop || "";
+    try {
+      await moveTo(info.key, to);
+      toast(t("Moved to “{0}”", target.dataset.name || t("My files")));
+    } catch (e) { failed(e); }
+  };
+  // a mouse: pressed anywhere on the card (its picture and buttons too) and moved a little; a press that doesn't move
+  // stays a click. (The browser's own dragging of its links and picture is off, so the card is what moves.)
+  for (const el of row.querySelectorAll("a, img")) el.draggable = false;
+  row.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("input, select, textarea, label")) return;
+    const p = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    const stop = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+    };
+    const move = (ev) => {
+      if (ev.pointerId !== p.id || Math.hypot(ev.clientX - p.x, ev.clientY - p.y) < DRAG_PX) return;
+      stop();
+      carry(row, { x: ev.clientX, y: ev.clientY, id: p.id }, info, drop);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+  });
+  // a finger: held (the hold menu's moment), then slid
+  row.__lift = (start, openMenu) => {
+    row.classList.add("mf-held");
+    const noScroll = (e) => { if (e.cancelable) e.preventDefault(); };
+    const stop = () => {
+      row.classList.remove("mf-held");
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      document.removeEventListener("touchmove", noScroll);
+    };
+    const move = (e) => {
+      if (e.pointerId !== start.id || Math.hypot(e.clientX - start.x, e.clientY - start.y) < DRAG_PX) return;
+      stop();
+      carry(row, { x: e.clientX, y: e.clientY, id: start.id }, info, drop);
+    };
+    const up = (e) => { if (e.pointerId !== start.id) return; stop(); if (e.type === "pointerup") openMenu(); };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    document.addEventListener("touchmove", noScroll, { passive: false });
+    return true;
+  };
+}
+
+// The look (design tokens only: DESIGN.md). Rows divided by lines, no boxes; the folder icon in the text colour.
+if (typeof document !== "undefined" && !document.getElementById("myfiles-style")) {
+  const style = document.createElement("style");
+  style.id = "myfiles-style";
+  style.textContent = `
 .mf-head .meta { width: 100%; }
 .mf-sort { display: inline-flex; align-items: center; gap: var(--s-4); min-height: 44px; padding: 0; margin-top: var(--s-8); background: none;
   border: 0; border-radius: 0; color: var(--teal); font-size: var(--fs-14); font-weight: 600; }
@@ -55,5 +542,6 @@ import{api as J,h as y,saveSettings as Q,showMenu as ee,state as q,toast as N}fr
   font-size: var(--fs-14); font-weight: 600; pointer-events: none; }
 .mf-ghost > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mf-ghost > img { width: 48px; height: 27px; object-fit: cover; border-radius: var(--r-s); flex: none; }
-`,document.head.append(e)}
-//# sourceMappingURL=myfiles.js.map
+`;
+  document.head.append(style);
+}

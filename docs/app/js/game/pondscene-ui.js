@@ -1,2 +1,170 @@
-import{artReady as G,loadImage as H}from"./render.js";import{SHEETS as b,TERRAIN as _,TILE as g,drawCorners as N}from"./battlemap.js";import{SPOT_COLS as z,SPOT_H as w,SPOT_LIFT as B,SPOT_ROWS as J,SPOT_W as M,isWater as K,spotArt as Q,spotMap as U,tintPixel as V}from"./pondscenes.js";const C=98,u=(S,s)=>{let c=Math.imul(S,374761393)+Math.imul(s,668265263)>>>0;return c=Math.imul(c^c>>>13,1274126177)>>>0,((c^c>>>16)&65535)/65536};export function makeScene(S,s,c=()=>!1){const T=U(S),I={};let O=!0,m=null;const y=new Set(Q(s));for(const t of new Set(T.tiles))for(const e of X(t))y.add(b[e].edges),y.add(b[e].fill);y.add(b[T.base].fill),s.weather&&s.weather.fog&&y.add("glyph/fog_wisps.png");for(const t of y)H(t).then(e=>{e&&!c()&&(I[t]=e,O=!0)});const E=s.props.filter(t=>t.anim||t.lit),P=s.props.filter(t=>!t.anim&&!t.lit).sort((t,e)=>t.y-e.y);function k(t,e,o,r){const f=b[e.terrain],a=e.mask===15,l=f&&I[a?f.fill:f.edges];l&&(a?t.drawImage(l,e.fill%Math.max(1,Math.round(l.width/g))*g,0,g,g,o,r,g,g):t.drawImage(l,e.mask%4*g,Math.floor(e.mask/4)*g,g,g,o,r,g,g))}function v(t,e,o=e.frame||0){const r=I[e.art];if(!r)return;const[f,a,l,i]=e.crop?[e.crop[0],e.crop[1],e.crop[2]-e.crop[0],e.crop[3]-e.crop[1]]:e.fw?[e.fw*o,0,e.fw,r.height]:[0,0,r.width,r.height],n=e.x-Math.floor(l/2),d=e.y-i;if(!e.flip){t.drawImage(r,f,a,l,i,n,d,l,i);return}t.save(),t.translate(n+l,d),t.scale(-1,1),t.drawImage(r,f,a,l,i,0,0,l,i),t.restore()}function A(){O=!1,m||(m=document.createElement("canvas"),m.width=M,m.height=w);const t=m.getContext("2d",{willReadFrequently:!0});t.imageSmoothingEnabled=!1,t.clearRect(0,0,M,w);for(let e=0;e<=J;e++)for(let o=0;o<=z;o++)for(const r of N(T,o,e))k(t,r,o*g-g/2,e*g-g/2-B);if(s.tint){const e=t.getImageData(0,C,M,w-C),o=e.data;for(let r=0;r<o.length;r+=4){if(!o[r+3]||!K(o[r],o[r+1],o[r+2]))continue;const[f,a,l]=V(o[r],o[r+1],o[r+2],s.tint);o[r]=f,o[r+1]=a,o[r+2]=l}t.putImageData(e,0,C)}for(const e of s.flat||[])v(t,e);for(const e of P)v(t,e)}function W(t,e,{night:o=!1,calm:r=!1}={}){O&&A(),t.drawImage(m,0,0);for(const f of E)v(t,f,f.anim?r?0:Math.floor(e/f.anim.ms)%f.anim.frames:o?1:0)}function j(t,e){const o=s.dark?1:e;if(!(!(o>0)||!s.glows)){t.save(),t.globalCompositeOperation="lighter";for(const[r,f,a,l,i]of s.glows){const n=t.createRadialGradient(r,f,1,r,f,a);n.addColorStop(0,`rgba(${i.join(",")},${l*o})`),n.addColorStop(.5,`rgba(${i.join(",")},${l*o*.35})`),n.addColorStop(1,`rgba(${i.join(",")},0)`),t.fillStyle=n,t.fillRect(r-a,f-a,a*2,a*2)}t.restore()}}function D(t,e,o,r=!1){if(o.mist||o.fog){const a=o.fog?"170,120,200":"220,230,240";for(let l=0;l<9;l++){const i=M+180,n=70+u(l,7)*90,d=(u(l,5)*i+(r?0:e/(900+l*130)))%i-90,p=92+u(l,3)*40,R=(o.fog?.16:.2)*(.5+u(l,9)),h=t.createRadialGradient(d,p,1,d,p,n/2);h.addColorStop(0,`rgba(${a},${R})`),h.addColorStop(1,`rgba(${a},0)`),t.save(),t.translate(d,p),t.scale(1,.16),t.translate(-d,-p),t.fillStyle=h,t.fillRect(d-n/2,p-n/2,n,n),t.restore()}}const f=o.fog&&I["glyph/fog_wisps.png"];if(f){for(let a=0;a<6;a++){const l=M+96,i=Math.round(l-(u(a,11)*l+(r?0:e/(55+a*9)))%l-48),n=Math.round(24+u(a,13)*120),d=r?0:Math.floor(e/420+a)%3;t.globalAlpha=.75,t.drawImage(f,d*48,a%3*16,48,16,i,n,48,16)}t.globalAlpha=1}if(o.lightning&&!r){const a=e%11e3,l=Math.floor(e/11e3);if(a<110||a>190&&a<260){t.fillStyle="rgba(214,226,255,0.1)",t.fillRect(0,0,M,w),t.fillStyle="rgba(236,242,255,0.95)";let i=[236,52,150][l%3],n=0;for(let d=0;d<18;d++)t.fillRect(i,n,1,2),n+=2,i+=[1,0,-1,1,1,-1,0,1,-1][(d+l)%9],d===9&&(t.fillRect(i-3,n,3,1),t.fillRect(i-5,n+1,2,2))}}if(o.steam)for(const[a,l]of o.steam)for(let i=0;i<16;i++){const n=(u(i+a,41)+(r?0:e/(5200+u(i+a,53)*2600)))%1*52,d=Math.round(Math.sin(n/9+a)*3+(u(i+a,43)-.5)*8+n*.12),p=Math.round(a+d),R=Math.round(l-n),h=3+Math.round(n/9+u(i,47)*3);t.fillStyle=`rgba(244,248,246,${(.5*Math.min(1,n/5)*(1-n/56)).toFixed(3)})`,t.fillRect(p-(h>>1),R,h,2),t.fillRect(p-(h>>1)+1,R-1,Math.max(1,h-2),1),t.fillRect(p-(h>>1)+1,R+2,Math.max(1,h-2),1)}if(o.drips&&!r){const l=e%3400,i=o.drips[Math.floor(e/3400)%o.drips.length],n=l/520;n<1&&(t.fillStyle="#b4ecff",t.fillRect(i[0],Math.round(36+i[1]+(76-i[1])*n*n),1,2))}}let $=-1;function F(t,e,o=!1){if(!e.drips||o)return null;const r=3400,f=Math.floor(t/r);return t%r<520||f===$?null:($=f,{x:e.drips[f%e.drips.length][0],y:113})}const L=[...y];return{spot:s,draw:W,glow:j,weather:D,drop:F,ready:()=>G(L)}}function X(S){const s=[];for(let c=S;c&&_[c]&&!s.includes(c);c=_[c].under)s.push(c);return s.filter(c=>b[c])}
-//# sourceMappingURL=pondscene-ui.js.map
+// A fishing spot drawn (prototype "pond_rework"; what a spot is: pondscenes.js). fishing-ui.js asks for a scene when it
+// opens a pond or changes to another, draws it under the fish and the dock each frame, and calls its weather over them.
+//
+// The ground (the battle terrain's tiles, as the village draws them) and everything that stands still are painted once
+// into a 320 x 180 picture, again when a picture arrives; the water is then given the spot's own colour, pixel by pixel.
+// Only what moves (the waterfall) or changes after dark (lit windows, the lighthouse's lamp) is drawn each frame.
+
+import { artReady, loadImage } from "./render.js";
+import { SHEETS, TERRAIN, TILE, drawCorners } from "./battlemap.js";
+import { SPOT_COLS, SPOT_H, SPOT_LIFT, SPOT_ROWS, SPOT_W, isWater, spotArt, spotMap, tintPixel } from "./pondscenes.js";
+
+const WATER_TOP = 98; // (the waterline is y 104; the bank's wet edge starts a little above it)
+const hash = (i, s) => { let n = (Math.imul(i, 374761393) + Math.imul(s, 668265263)) >>> 0; n = Math.imul(n ^ (n >>> 13), 1274126177) >>> 0; return ((n ^ (n >>> 16)) & 0xffff) / 65536; };
+
+/** A scene for spot `id` (pondscenes.js SPOTS): {spot, draw, glow, weather, drop}. `gone()`: true once the pond has
+ * closed or moved on (pictures still arriving are then dropped). */
+export function makeScene(id, spot, gone = () => false) {
+  const map = spotMap(id);
+  const img = {};
+  let dirty = true, ground = null;
+  const want = new Set(spotArt(spot));
+  for (const l of new Set(map.tiles)) for (const t of chainOf(l)) { want.add(SHEETS[t].edges); want.add(SHEETS[t].fill); }
+  want.add(SHEETS[map.base].fill);
+  if (spot.weather && spot.weather.fog) want.add("glyph/fog_wisps.png");
+  for (const file of want) loadImage(file).then((pic) => { if (pic && !gone()) { img[file] = pic; dirty = true; } });
+  const moving = spot.props.filter((q) => q.anim || q.lit);
+  const still = spot.props.filter((q) => !q.anim && !q.lit).sort((a, b) => a.y - b.y);
+
+  function tile(g, l, x, y) {
+    const sh = SHEETS[l.terrain];
+    const full = l.mask === 15;
+    const pic = sh && img[full ? sh.fill : sh.edges];
+    if (!pic) return;
+    if (full) g.drawImage(pic, (l.fill % Math.max(1, Math.round(pic.width / TILE))) * TILE, 0, TILE, TILE, x, y, TILE, TILE);
+    else g.drawImage(pic, (l.mask % 4) * TILE, Math.floor(l.mask / 4) * TILE, TILE, TILE, x, y, TILE, TILE);
+  }
+  /** One prop: the middle of its foot at (x, y); `frame` of a strip. */
+  function prop(g, q, frame = q.frame || 0) {
+    const pic = img[q.art];
+    if (!pic) return;
+    const [sx, sy, sw, sh] = q.crop ? [q.crop[0], q.crop[1], q.crop[2] - q.crop[0], q.crop[3] - q.crop[1]] : q.fw ? [q.fw * frame, 0, q.fw, pic.height] : [0, 0, pic.width, pic.height];
+    const dx = q.x - Math.floor(sw / 2), dy = q.y - sh;
+    if (!q.flip) { g.drawImage(pic, sx, sy, sw, sh, dx, dy, sw, sh); return; }
+    g.save(); g.translate(dx + sw, dy); g.scale(-1, 1); g.drawImage(pic, sx, sy, sw, sh, 0, 0, sw, sh); g.restore();
+  }
+  function paint() {
+    dirty = false;
+    if (!ground) { ground = document.createElement("canvas"); ground.width = SPOT_W; ground.height = SPOT_H; }
+    const g = ground.getContext("2d", { willReadFrequently: true });
+    g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, SPOT_W, SPOT_H);
+    for (let cy = 0; cy <= SPOT_ROWS; cy++) for (let cx = 0; cx <= SPOT_COLS; cx++) {
+      for (const l of drawCorners(map, cx, cy)) tile(g, l, cx * TILE - TILE / 2, cy * TILE - TILE / 2 - SPOT_LIFT);
+    }
+    if (spot.tint) { // the water in this spot's own colour
+      const data = g.getImageData(0, WATER_TOP, SPOT_W, SPOT_H - WATER_TOP), d = data.data;
+      for (let k = 0; k < d.length; k += 4) {
+        if (!d[k + 3] || !isWater(d[k], d[k + 1], d[k + 2])) continue;
+        const [r, gg, b] = tintPixel(d[k], d[k + 1], d[k + 2], spot.tint);
+        d[k] = r; d[k + 1] = gg; d[k + 2] = b;
+      }
+      g.putImageData(data, 0, WATER_TOP);
+    }
+    for (const q of spot.flat || []) prop(g, q);
+    for (const q of still) prop(g, q);
+  }
+
+  /** The scene under the fish: its ground and still things, then what moves or is lit. `night`: after dark. `calm`:
+   * "reduce motion" (the waterfall holds still). */
+  function draw(ctx, now, { night = false, calm = false } = {}) {
+    if (dirty) paint();
+    ctx.drawImage(ground, 0, 0);
+    for (const q of moving) prop(ctx, q, q.anim ? (calm ? 0 : Math.floor(now / q.anim.ms) % q.anim.frames) : night ? 1 : 0);
+  }
+
+  /** The spot's coloured lights (crystals, the blue caps) added over the lit scene: as strong as the night is far on
+   * (`k`, 0..1), always in the grotto. Scene pixels. */
+  function glow(ctx, k) {
+    const s = spot.dark ? 1 : k;
+    if (!(s > 0) || !spot.glows) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const [x, y, r, a, rgb] of spot.glows) {
+      const gr = ctx.createRadialGradient(x, y, 1, x, y, r);
+      gr.addColorStop(0, `rgba(${rgb.join(",")},${a * s})`);
+      gr.addColorStop(0.5, `rgba(${rgb.join(",")},${a * s * 0.35})`);
+      gr.addColorStop(1, `rgba(${rgb.join(",")},0)`);
+      ctx.fillStyle = gr;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    ctx.restore();
+  }
+
+  /** The spot's own weather over the scene (the rain itself is daylight-ui.js rainDrops, drawn by the pond): mist lying
+   * on the water, The Forgetting's fog and its wisps, lightning, drips from the grotto's roof, steam where lava meets
+ * water. `w`: pondscenes.js
+   * spotWeather. With "reduce motion" nothing drifts, nothing flashes, nothing falls. */
+  function weather(ctx, now, w, calm = false) {
+    if (w.mist || w.fog) {
+      const rgb = w.fog ? "170,120,200" : "220,230,240";
+      for (let i = 0; i < 9; i++) {
+        const span = SPOT_W + 180, wide = 70 + hash(i, 7) * 90;
+        const x = ((hash(i, 5) * span + (calm ? 0 : now / (900 + i * 130))) % span) - 90, y = 92 + hash(i, 3) * 40;
+        const a = (w.fog ? 0.16 : 0.2) * (0.5 + hash(i, 9));
+        const gr = ctx.createRadialGradient(x, y, 1, x, y, wide / 2);
+        gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.16); ctx.translate(-x, -y);
+        ctx.fillStyle = gr; ctx.fillRect(x - wide / 2, y - wide / 2, wide, wide);
+        ctx.restore();
+      }
+    }
+    const wisps = w.fog && img["glyph/fog_wisps.png"];
+    if (wisps) { // (the trail's wisps: three shapes of three frames, 48 x 16 each, drifting left)
+      for (let i = 0; i < 6; i++) {
+        const span = SPOT_W + 96;
+        const x = Math.round(span - ((hash(i, 11) * span + (calm ? 0 : now / (55 + i * 9))) % span) - 48), y = Math.round(24 + hash(i, 13) * 120);
+        const frame = calm ? 0 : Math.floor(now / 420 + i) % 3;
+        ctx.globalAlpha = 0.75;
+        ctx.drawImage(wisps, frame * 48, (i % 3) * 16, 48, 16, x, y, 48, 16);
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (w.lightning && !calm) { // a bolt beyond the trees every eleven seconds or so, the sky flickering twice
+      const t = now % 11000, n = Math.floor(now / 11000);
+      if (t < 110 || (t > 190 && t < 260)) {
+        ctx.fillStyle = "rgba(214,226,255,0.1)"; ctx.fillRect(0, 0, SPOT_W, SPOT_H);
+        ctx.fillStyle = "rgba(236,242,255,0.95)";
+        let x = [236, 52, 150][n % 3], y = 0;
+        for (let i = 0; i < 18; i++) { ctx.fillRect(x, y, 1, 2); y += 2; x += [1, 0, -1, 1, 1, -1, 0, 1, -1][(i + n) % 9]; if (i === 9) { ctx.fillRect(x - 3, y, 3, 1); ctx.fillRect(x - 5, y + 1, 2, 2); } }
+      }
+    }
+    if (w.steam) { // (Ember springs, the owner: "steam coming off from where the lava touches the water") a column of
+      // pale puffs from each foot, rising, widening, swaying and thinning out; whole pixels. Held still with "reduce motion".
+      for (const [px, py] of w.steam) for (let i = 0; i < 16; i++) {
+        const up = ((hash(i + px, 41) + (calm ? 0 : now / (5200 + hash(i + px, 53) * 2600))) % 1) * 52;
+        const sway = Math.round(Math.sin(up / 9 + px) * 3 + (hash(i + px, 43) - 0.5) * 8 + up * 0.12);
+        const x = Math.round(px + sway), y = Math.round(py - up), wide = 3 + Math.round(up / 9 + hash(i, 47) * 3);
+        ctx.fillStyle = `rgba(244,248,246,${(0.5 * Math.min(1, up / 5) * (1 - up / 56)).toFixed(3)})`;
+        ctx.fillRect(x - (wide >> 1), y, wide, 2);
+        ctx.fillRect(x - (wide >> 1) + 1, y - 1, Math.max(1, wide - 2), 1);
+        ctx.fillRect(x - (wide >> 1) + 1, y + 2, Math.max(1, wide - 2), 1);
+      }
+    }
+    if (w.drips && !calm) { // a drop from a stalactite's tip now and then; where it lands is the pond's to ring (drop)
+      const every = 3400, t = now % every, at = w.drips[Math.floor(now / every) % w.drips.length];
+      const fall = t / 520;
+      if (fall < 1) { ctx.fillStyle = "#b4ecff"; ctx.fillRect(at[0], Math.round(36 + at[1] + (112 - 36 - at[1]) * fall * fall), 1, 2); }
+    }
+  }
+  /** Where a drip lands this moment, once per drip: {x, y} or null (the pond adds its ring). */
+  let lastDrip = -1;
+  function drop(now, w, calm = false) {
+    if (!w.drips || calm) return null;
+    const every = 3400, n = Math.floor(now / every);
+    if (now % every < 520 || n === lastDrip) return null;
+    lastDrip = n;
+    return { x: w.drips[n % w.drips.length][0], y: 113 };
+  }
+  const files = [...want];
+  /** True once every picture of the spot is in (or given up on): the pond shows the spot only then. */
+  const ready = () => artReady(files);
+  return { spot, draw, glow, weather, drop, ready };
+}
+
+/** A terrain and what lies under it (a deep-water tile draws its shallows too). */
+function chainOf(id) {
+  const out = [];
+  for (let t = id; t && TERRAIN[t] && !out.includes(t); t = TERRAIN[t].under) out.push(t);
+  return out.filter((t) => SHEETS[t]);
+}

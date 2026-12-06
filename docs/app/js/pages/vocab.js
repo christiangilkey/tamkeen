@@ -1,34 +1,217 @@
-import{api as R,esc as we,h as D,toast as q,download as Re,showMenu as ke,shareClip as St,platform as $t,buzz as At,readClipboard as xt}from"../app.js";import{ANKI_SETTINGS as qt,MOVE_LABEL as Tt,ankiProgressLine as Ct,ankiSettingsLabel as _t,ankiSyncHere as Lt,confirmDelete as It,loadAnkiProgress as Dt,moveToLanguageDecks as Et}from"../components/ankisync.js";import{askName as Ne,confirmBox as Be,openModal as ce}from"../components/modal.js";import{t as w}from"../i18n.js";import{detectLanguage as Ft,langAttrs as Mt,langInfo as Ot,studyLanguage as He}from"../languages.js";import*as J from"../social.js";import{icon as v}from"../icons.js";import{cardSentence as Pt,markedSentenceHtml as Rt}from"../cardtext.js";import{canSay as We,hasOwnAudio as Nt,voiceTimes as Bt}from"../cardvoice.js";import{cardLanguage as je,cardSayer as Ht,learnVoices as Wt,stopDevice as ze,voiceHere as jt}from"../voiceplay.js";import{snippetPlayer as zt}from"../snippetplayer.js";import{CARDS_ICON as Ve,loadLog as Vt,openReview as Yt,overview as Ut}from"./review.js";import{cardsBack as Gt}from"../review/seeit.js";import{goalBar as Kt}from"../review/goalbar.js";import{heatmap as Qt}from"../review/heatmapview.js";import{goalOffer as Xt,longGoal as Jt}from"../review/longgoalview.js";import{vocabStrip as Zt}from"../review/vocabstrip.js";import{feature as Se}from"../prototype.js";import{chatClipboard as eo}from"../chatwords.js";import{DATE_OPS as to,answerDays as oo,answerSeconds as no,dateValue as Ye,dayIso as ro,fuzzy as ao,insertFilter as so,matches as io,parseQuery as lo,trigger as co}from"../review/vocabsearch.js";import{states as uo,uidOf as po}from"../review/deck.js";import{dayNumber as Ue}from"../review/fsrs.js";import{VIEW_DEFAULTS as Ge,changedView as fo,folderCount as $e,narrowed as ho,sortFolders as ue,stepFolder as bo}from"../review/vocabedit.js";import{firstFolder as mo,hasFolder as Ke,inPicks as Qe,livePicks as vo,pickList as Xe,picksName as go,togglePick as Je}from"../review/folderpicks.js";import{firstVisitTour as yo}from"../components/tour.js";import{openWordBuilder as wo}from"../components/wordbuilder.js";import{openVoiceAsk as ko}from"../components/voiceask.js";import{openWordEditor as So,vocabIcon as j}from"../components/wordeditor.js";import{offerFix as Ze}from"../components/fixit.js";import{CONTENT_WORDS as $o,openMoreWords as Ao}from"../review/morewords.js";import{openverseOn as et}from"../components/cardpic.js";export function openGetWords({chooseFolder:h=null}={}){return Ao({look:"plain",chooseFolder:h,findWords:()=>{location.hash=$o}})}const pe=86400,xo='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8 5.7-5.8"/></svg>',Ae={added_desc:["Newest first",(h,f)=>f.created_at-h.created_at],added_asc:["Oldest first",(h,f)=>h.created_at-f.created_at],changed_desc:["Recently changed",(h,f)=>(f.updated_at||f.created_at)-(h.updated_at||h.created_at)],changed_asc:["Least recently changed",(h,f)=>(h.updated_at||h.created_at)-(f.updated_at||f.created_at)],alpha:["A–Z",(h,f)=>h.text.localeCompare(f.text,He())]},tt={added:"Added",changed:"Changed",reviewed:"Reviewed",learned:"First learned"},ot={any:"Any time",today:"Today",week:"Last 7 days",month:"Last 30 days",year:"Last 12 months",custom:"Between dates…"},qo=500;function nt(h,f){try{const r=localStorage.getItem(h);return r===null?f:JSON.parse(r)}catch{return f}}function rt(h,f){try{localStorage.setItem(h,JSON.stringify(f))}catch{}}function To(){const h="Tick <strong>Import any learning progress</strong> to keep where each word stands in your Tamkeen reviews. Leave it unticked to start every card as new.";return $t==="desktop"?{need:"You need the Anki app installed on this computer.",steps:["Save the file from Tamkeen.","In Anki, click <strong>Import File</strong> and choose it.",h,"Make sure your deck is formatted the way you want the cards to appear in Anki."]}:window.TAMKEEN_WEB===!0?{need:"You need Anki: Anki on a computer, AnkiDroid on Android or AnkiMobile on an iPhone.",steps:["Save the file from Tamkeen.","Open the saved file with Anki. On a computer, click <strong>Import File</strong> in Anki and choose it.",h,"Make sure your deck is formatted the way you want the cards to appear in Anki."]}:window.Capacitor?.getPlatform?.()==="ios"?{need:"You need the AnkiMobile app installed on this iPhone.",steps:["Pick <strong>AnkiMobile</strong> in the row of apps. If it isn't there, tap <strong>More</strong>.",h,"In AnkiMobile, make sure your deck is formatted the way you want the cards to appear."]}:{need:"You need the AnkiDroid app installed on this phone.",steps:["Pick the <strong>Anki</strong> bubble in the row at the bottom. If it isn't there, tap <strong>More</strong>.","Tap the popup labelled <strong>AnkiDroid</strong>.",h,"In AnkiDroid, make sure your deck is formatted the way you want the cards to appear."]}}function Co(){if(nt("ankiHelpSeen",!1))return Promise.resolve(!0);const h=To(),f=D(`<dialog class="help-dialog">
+// Vocab list: saved words/phrases with their sentence, notes, audio replay and export.
+// Words can be filed in any number of folders; the list can be sorted and filtered by when
+// a word was added or last changed.
+//
+// The header over the list (the owner's clean-up, 2026-11-06): the search box, then one row with the
+// folder on show (a tap opens the folder sheet: every folder with its count, New folder, and each one's
+// Rename / Send / Delete), one sort-and-filter icon (a sheet: the order, and which days' words to show)
+// and Select (a mode where a tap ticks a word, with a bar of what to do with the ticked ones). A tap on a
+// word opens it in place with every tool the back of a review card has (components/wordeditor.js).
+
+import { api, esc, h, toast, download, audioUrl, showMenu, shareClip, clipUrl, platform, buzz, readClipboard } from "../app.js";
+import { ANKI_SETTINGS, MOVE_LABEL, ankiProgressLine, ankiSettingsLabel, ankiSyncHere, confirmDelete, loadAnkiProgress, moveToLanguageDecks } from "../components/ankisync.js";
+import { askName, confirmBox, openModal } from "../components/modal.js";
+import { t } from "../i18n.js";
+import { detectLanguage, langAttrs, langInfo, studyLanguage } from "../languages.js";
+import * as social from "../social.js";
+import { icon } from "../icons.js";
+import { cardSentence, markedSentenceHtml } from "../cardtext.js";
+import { audioKey, canSay, failedHere, hasOwnAudio, loadError, voiceTimes } from "../cardvoice.js";
+import { cardLanguage, cardSayer, learnVoices, stopDevice, voiceHere } from "../voiceplay.js";
+import { snippetPlayer } from "../snippetplayer.js";
+import { CARDS_ICON, loadLog, openReview, overview } from "./review.js";
+import { cardsBack } from "../review/seeit.js";
+import { goalBar } from "../review/goalbar.js";
+import { heatmap } from "../review/heatmapview.js";
+import { goalOffer, longGoal } from "../review/longgoalview.js";
+import { vocabStrip } from "../review/vocabstrip.js";
+import { feature } from "../prototype.js";
+import { chatClipboard } from "../chatwords.js";
+import { DATE_OPS, answerDays, answerSeconds, dateValue, dayIso, fuzzy, insertFilter, matches, parseQuery, trigger } from "../review/vocabsearch.js";
+import { states as cardStates, uidOf } from "../review/deck.js";
+import { dayNumber } from "../review/fsrs.js";
+import { VIEW_DEFAULTS, changedView, folderCount, narrowed, sortFolders, stepFolder } from "../review/vocabedit.js";
+import { firstFolder, hasFolder, inPicks, livePicks, pickList, picksName, togglePick } from "../review/folderpicks.js";
+import { firstVisitTour } from "../components/tour.js";
+import { openWordBuilder } from "../components/wordbuilder.js";
+import { openVoiceAsk } from "../components/voiceask.js";
+import { openWordEditor, vocabIcon } from "../components/wordeditor.js";
+import { offerFix } from "../components/fixit.js";
+import { CONTENT_WORDS, openMoreWords } from "../review/morewords.js";
+import { openverseOn } from "../components/cardpic.js";
+
+/**
+ * "Find words" on the Review banner (it was "Get words"; the owner, 2026-11-30: "Get words should be Find words"),
+ * with no new words left for the goal: the same "Get more words" box as the
+ * reviewer's "All caught up" (review/morewords.js: the same two ways, words and actions), in the app's plain look (the
+ * owner, 2026-11-30: "it should match exactly what the get more words button pulls up in the minigames but just in the
+ * more professional style"). `chooseFolder()`: the page's folder sheet.
+ */
+export function openGetWords({ chooseFolder = null } = {}) {
+  return openMoreWords({ look: "plain", chooseFolder, findWords: () => { location.hash = CONTENT_WORDS; } });
+}
+
+const DAY = 86400;
+// (the Review box when all is done: a tick in a circle, drawn like the cards beside it)
+const TICK_ICON = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8 5.7-5.8"/></svg>`;
+const SORTS = {
+  added_desc: ["Newest first", (a, b) => b.created_at - a.created_at],
+  added_asc: ["Oldest first", (a, b) => a.created_at - b.created_at],
+  changed_desc: ["Recently changed", (a, b) => (b.updated_at || b.created_at) - (a.updated_at || a.created_at)],
+  changed_asc: ["Least recently changed", (a, b) => (a.updated_at || a.created_at) - (b.updated_at || b.created_at)],
+  alpha: ["A–Z", (a, b) => a.text.localeCompare(b.text, studyLanguage())],
+};
+const DATE_FIELDS = { added: "Added", changed: "Changed", reviewed: "Reviewed", learned: "First learned" };
+const RANGES = { any: "Any time", today: "Today", week: "Last 7 days", month: "Last 30 days", year: "Last 12 months", custom: "Between dates…" };
+/** Holding a word on the list this long starts Select with it ticked (a phone's usual way). */
+const PICK_HOLD_MS = 500;
+
+function lsGet(key, fallback) {
+  try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; }
+}
+function lsSet(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage unavailable */ }
+}
+
+/** What to do with the exported file, shown the first time someone exports for Anki.
+ * (Worked out when asked for, not when this file loads: app.js is still starting up then.) */
+function ankiSteps() {
+  // The deck carries where each word stands in the app's own reviews; Anki asks whether to use it.
+  const progress = "Tick <strong>Import any learning progress</strong> to keep where each word stands in your Tamkeen reviews. Leave it unticked to start every card as new.";
+  return platform === "desktop"
+    ? { need: "You need the Anki app installed on this computer.", steps: [
+      "Save the file from Tamkeen.",
+      "In Anki, click <strong>Import File</strong> and choose it.",
+      progress,
+      "Make sure your deck is formatted the way you want the cards to appear in Anki."] }
+    : window.TAMKEEN_WEB === true // the web app: the deck is downloaded as a file, for whichever Anki is at hand
+    ? { need: "You need Anki: Anki on a computer, AnkiDroid on Android or AnkiMobile on an iPhone.", steps: [
+      "Save the file from Tamkeen.",
+      "Open the saved file with Anki. On a computer, click <strong>Import File</strong> in Anki and choose it.",
+      progress,
+      "Make sure your deck is formatted the way you want the cards to appear in Anki."] }
+    : window.Capacitor?.getPlatform?.() === "ios" // the iPhone app: Anki there is AnkiMobile
+    ? { need: "You need the AnkiMobile app installed on this iPhone.", steps: [
+      "Pick <strong>AnkiMobile</strong> in the row of apps. If it isn't there, tap <strong>More</strong>.",
+      progress,
+      "In AnkiMobile, make sure your deck is formatted the way you want the cards to appear."] }
+    : { need: "You need the AnkiDroid app installed on this phone.", steps: [
+      "Pick the <strong>Anki</strong> bubble in the row at the bottom. If it isn't there, tap <strong>More</strong>.",
+      "Tap the popup labelled <strong>AnkiDroid</strong>.",
+      progress,
+      "In AnkiDroid, make sure your deck is formatted the way you want the cards to appear."] };
+}
+
+/** Resolves true when the export should go ahead: at once after the first time, otherwise when
+ * the explanation has been read and accepted (false if it was closed instead). */
+function ankiHelp() {
+  if (lsGet("ankiHelpSeen", false)) return Promise.resolve(true);
+  const help = ankiSteps();
+  const dlg = h(`<dialog class="help-dialog">
     <h2>Sending your words to Anki</h2>
-    <p>${h.need}</p>
-    <ol>${h.steps.map(r=>`<li>${r}</li>`).join("")}</ol>
+    <p>${help.need}</p>
+    <ol>${help.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
     <div class="help-actions">
       <button type="button" class="ghost" data-go="">Cancel</button>
       <button type="button" class="primary" data-go="1">Got it, export</button>
     </div>
-  </dialog>`);return document.body.append(f),new Promise(r=>{const T=$=>{f.isConnected&&(f.remove(),$&&rt("ankiHelpSeen",!0),r($))};for(const $ of f.querySelectorAll("button"))$.onclick=()=>T(!!$.dataset.go);f.addEventListener("close",()=>T(!1)),f.showModal()})}function at(h,f){return Rt(h,f,we)}export function rangeBounds(h,f,r,T=Date.now()/1e3){const $=new Date(T*1e3);$.setHours(0,0,0,0);const Z=$.getTime()/1e3;switch(h){case"today":return[Z,null];case"week":return[T-7*pe,null];case"month":return[T-30*pe,null];case"year":return[T-365*pe,null];case"custom":{const d=f?new Date(`${f}T00:00:00`).getTime()/1e3:null,ee=r?new Date(`${r}T00:00:00`).getTime()/1e3+pe:null;return[d,ee]}default:return[null,null]}}const _o=`In any transcript, right-click (or long-press) a word or a selected phrase and choose “Save to vocab”.
-  Or add your own with Add words, above: one at a time, a whole list, or a photo of one.`;export async function render(h){const f=nt("vocabView",{}),r={folder:f.folder||"",sort:Ae[f.sort]?f.sort:Ge.sort,dateField:tt[f.dateField]?f.dateField:"added",range:ot[f.range]?f.range:"any",from:f.from||"",to:f.to||"",q:"",filters:[],important:f.important===!0},T=()=>rt("vocabView",{folder:r.folder,sort:r.sort,dateField:r.dateField,range:r.range,from:r.from,to:r.to,important:r.important}),$=Se("vocab_top"),Z=$&&Se("vocab_add");h.append(D(`<div class="page vocab-page${$?" vtop":""}">
+  </dialog>`);
+  document.body.append(dlg);
+  return new Promise((resolve) => {
+    // Answered by the buttons themselves; "close" only covers the Esc / back key. (The browser
+    // sends "close" with its next screen repaint, which would be a needless wait here.)
+    const answer = (go) => {
+      if (!dlg.isConnected) return;
+      dlg.remove();
+      if (go) lsSet("ankiHelpSeen", true);
+      resolve(go);
+    };
+    for (const b of dlg.querySelectorAll("button")) b.onclick = () => answer(Boolean(b.dataset.go));
+    dlg.addEventListener("close", () => answer(false));
+    dlg.showModal();
+  });
+}
+
+function highlight(sentence, word) {
+  // Where its ⟦ ⟧ marks say (a course word, or one marked in a review card), else found whatever its
+  // vowel marks: a word saved with them sits unvowelled in a web page's text.
+  return markedSentenceHtml(sentence, word, esc);
+}
+
+/** [from, to) in seconds for a date-range choice; null bounds mean open-ended. */
+export function rangeBounds(range, fromDate, toDate, now = Date.now() / 1000) {
+  const startOfToday = new Date(now * 1000);
+  startOfToday.setHours(0, 0, 0, 0);
+  const today = startOfToday.getTime() / 1000;
+  switch (range) {
+    case "today": return [today, null];
+    case "week": return [now - 7 * DAY, null];
+    case "month": return [now - 30 * DAY, null];
+    case "year": return [now - 365 * DAY, null];
+    case "custom": {
+      const from = fromDate ? new Date(`${fromDate}T00:00:00`).getTime() / 1000 : null;
+      const to = toDate ? new Date(`${toDate}T00:00:00`).getTime() / 1000 + DAY : null; // inclusive end day
+      return [from, to];
+    }
+    default: return [null, null];
+  }
+}
+
+/** How words get here, for someone whose list is still empty. */
+const TIP = `In any transcript, right-click (or long-press) a word or a selected phrase and choose “Save to vocab”.
+  Or add your own with Add words, above: one at a time, a whole list, or a photo of one.`;
+
+export async function render(view) {
+  const prefs = lsGet("vocabView", {});
+  const st = {
+    folder: prefs.folder || "",           // "" = all, "none" = not in any folder, else a folder uid; several: joined by commas (folderpicks.js)
+    sort: SORTS[prefs.sort] ? prefs.sort : VIEW_DEFAULTS.sort,
+    dateField: DATE_FIELDS[prefs.dateField] ? prefs.dateField : "added",
+    range: RANGES[prefs.range] ? prefs.range : "any",
+    from: prefs.from || "",
+    to: prefs.to || "",
+    q: "",
+    filters: [],  // what the search box asks besides words: folder:, is:, added:… (review/vocabsearch.js)
+    // Only the words marked important (the ! beside the folder button; the owner, 2026-11-21: "the vocab tab will allow
+    // you to also filter by important words"). With the folder choice too: the important words of that folder.
+    important: prefs.important === true,
+  };
+  const savePrefs = () => lsSet("vocabView", { folder: st.folder, sort: st.sort, dateField: st.dateField,
+                                               range: st.range, from: st.from, to: st.to, important: st.important });
+
+  // The owner's layout (2026-10-16): the Review block first and bold, so the day's task is the first
+  // thing seen; then search and the list's header; each word a short card that opens on a tap; the less
+  // used things (adding a word by hand, the exports, Anki's settings) in the ⋯ menu.
+  // (prototype vocab_top; the owner, 2026-12-01: "it doesn't show the words quick enough with the folders": Add words
+  // and Ask by voice as icons beside ⋯, and one strip for the Review box, today's bar and the goal, whose details open
+  // in a sheet: review/vocabstrip.js. The folders and words then show almost at once.)
+  const top = feature("vocab_top");
+  // (prototype vocab_add; the owner, 2026-12-04: "I think the add words button should be more obvious on the vocab
+  // page": a big "+ Add words" across the page under the strip, in the brand teal like Start: "The add words button
+  // should be our brands teal color")
+  const bigAdd = top && feature("vocab_add");
+  view.append(h(`<div class="page vocab-page${top ? " vtop" : ""}">
     <div class="vocab-head">
       <h1>Vocab</h1>
       <span class="muted" id="count"></span>
       <span class="spacer"></span>
-      ${$&&!Z?`<button type="button" class="icon vocab-more" id="add-words" title="Add words: type, paste or scan new words" aria-label="Add words">${v("plus",24)}</button>`:""}
-      ${$?`<button type="button" class="icon vocab-more" id="ask-voice" title="Ask by voice: “How do I say colorful in Spanish?”, then “add it”" aria-label="Ask by voice">${v("mic",24)}</button>`:""}
-      <button type="button" class="icon vocab-more" id="more" title="More: add words, export, Anki settings" aria-label="More" aria-haspopup="menu">${v("more",22)}</button>
+      ${top && !bigAdd ? `<button type="button" class="icon vocab-more" id="add-words" title="Add words: type, paste or scan new words" aria-label="Add words">${icon("plus", 24)}</button>` : ""}
+      ${top ? `<button type="button" class="icon vocab-more" id="ask-voice" title="Ask by voice: “How do I say colorful in Spanish?”, then “add it”" aria-label="Ask by voice">${icon("mic", 24)}</button>` : ""}
+      <button type="button" class="icon vocab-more" id="more" title="More: add words, export, Anki settings" aria-label="More" aria-haspopup="menu">${icon("more", 22)}</button>
     </div>
     <section class="review-block">
-      ${$?'<div id="vstrip" hidden></div>':""}
-      ${Z?`<button type="button" class="vocab-add" id="add-words" title="Type, paste or scan new words: Tamkeen can fill in their meanings, example sentences and audio">${v("plus",20)}<span>Add words</span></button>`:""}
+      ${top ? `<div id="vstrip" hidden></div>` : ""}
+      ${bigAdd ? `<button type="button" class="vocab-add" id="add-words" title="Type, paste or scan new words: Tamkeen can fill in their meanings, example sentences and audio">${icon("plus", 20)}<span>Add words</span></button>` : ""}
       <button type="button" class="review-banner idle" id="review" hidden>
-        <span class="rb-icon">${Ve}</span>
+        <span class="rb-icon">${CARDS_ICON}</span>
         <span class="rb-n"></span>
         <span class="rb-text"><span class="rb-k">Review</span><strong></strong><span class="rb-sub"></span></span>
         <span class="rb-go"></span>
       </button>
       <div id="goal" hidden></div>
-      ${$?"":`<div class="vocab-actions">
-        <button type="button" class="va-btn va-add" id="add-words" title="Type, paste or scan new words: Tamkeen can fill in their meanings, example sentences and audio">${v("plus",20)}<span>Add words</span></button>
-        <button type="button" class="va-btn va-mic" id="ask-voice" title="Ask by voice: “How do I say colorful in Spanish?”, then “add it”">${v("mic",20)}<span>Ask by voice</span></button>
+      ${top ? "" : `<div class="vocab-actions">
+        <button type="button" class="va-btn va-add" id="add-words" title="Type, paste or scan new words: Tamkeen can fill in their meanings, example sentences and audio">${icon("plus", 20)}<span>Add words</span></button>
+        <button type="button" class="va-btn va-mic" id="ask-voice" title="Ask by voice: “How do I say colorful in Spanish?”, then “add it”">${icon("mic", 20)}<span>Ask by voice</span></button>
       </div>`}
       <div class="progress-block" id="progress" hidden>
         <div id="longgoal"></div>
@@ -36,68 +219,978 @@ import{api as R,esc as we,h as D,toast as q,download as Re,showMenu as ke,shareC
       </div>
     </section>
     <div id="mywords">
-    <input type="search" id="q" class="vocab-search" placeholder="Search vocab… ${we(Ot(He()).search)}" dir="auto" title="Search your words. Also: folder:, is:new, is:due, is:learned, is:important, added:7, reviewed:2026-04-15..2026-04-19, learned:30, edited:">
+    <input type="search" id="q" class="vocab-search" placeholder="Search vocab… ${esc(langInfo(studyLanguage()).search)}" dir="auto" title="Search your words. Also: folder:, is:new, is:due, is:learned, is:important, added:7, reviewed:2026-04-15..2026-04-19, learned:30, edited:">
     <div class="vocab-bar" id="vbar">
       <button type="button" class="vocab-folder" id="folder-pick" aria-haspopup="dialog" title="Choose a folder">
-        ${v("folder",18)}<span class="vf-name"></span><span class="vf-n"></span><span class="vf-caret" aria-hidden="true">${v("chevron",16)}</span>
+        ${icon("folder", 18)}<span class="vf-name"></span><span class="vf-n"></span><span class="vf-caret" aria-hidden="true">${icon("chevron", 16)}</span>
       </button>
-      <button type="button" class="vocab-tool vocab-imp" id="imp-only" aria-pressed="false" title="Show only the words marked important" aria-label="Important words only">${v("important",20)}</button>
-      <button type="button" class="vocab-tool" id="sort-pick" aria-haspopup="dialog" title="Sort and filter" aria-label="Sort and filter">${j("filter",20)}<i class="vt-dot" hidden></i></button>
-      <button type="button" class="vocab-tool" id="select-mode" title="Select words" aria-label="Select words" aria-pressed="false">${j("select",20)}</button>
+      <button type="button" class="vocab-tool vocab-imp" id="imp-only" aria-pressed="false" title="Show only the words marked important" aria-label="Important words only">${icon("important", 20)}</button>
+      <button type="button" class="vocab-tool" id="sort-pick" aria-haspopup="dialog" title="Sort and filter" aria-label="Sort and filter">${vocabIcon("filter", 20)}<i class="vt-dot" hidden></i></button>
+      <button type="button" class="vocab-tool" id="select-mode" title="Select words" aria-label="Select words" aria-pressed="false">${vocabIcon("select", 20)}</button>
     </div>
     <div class="vocab-selbar" id="bulk" hidden>
       <div class="vsb-top">
-        <button type="button" class="vocab-tool" id="bulk-done" title="Done selecting" aria-label="Done selecting">${v("close",18)}</button>
+        <button type="button" class="vocab-tool" id="bulk-done" title="Done selecting" aria-label="Done selecting">${icon("close", 18)}</button>
         <span class="vsb-count" id="bulk-count" role="status"></span>
         <button type="button" class="ghost vsb-all" id="select-all"></button>
       </div>
       <div class="vsb-acts">
-        <button type="button" class="vi-tool" id="bulk-add">${j("folderin",20)}<span>Add to folder</span></button>
-        <button type="button" class="vi-tool" id="bulk-remove">${j("folderout",20)}<span>Remove from folder</span></button>
-        <button type="button" class="vi-tool" id="bulk-important" aria-pressed="false">${j("flag",20)}<span>Important</span></button>
-        <button type="button" class="vi-tool" id="bulk-send">${v("send",20)}<span>Send</span></button>
-        <button type="button" class="vi-tool vi-tool-danger" id="bulk-delete">${v("trash",20)}<span>Delete</span></button>
+        <button type="button" class="vi-tool" id="bulk-add">${vocabIcon("folderin", 20)}<span>Add to folder</span></button>
+        <button type="button" class="vi-tool" id="bulk-remove">${vocabIcon("folderout", 20)}<span>Remove from folder</span></button>
+        <button type="button" class="vi-tool" id="bulk-important" aria-pressed="false">${vocabIcon("flag", 20)}<span>Important</span></button>
+        <button type="button" class="vi-tool" id="bulk-send">${icon("send", 20)}<span>Send</span></button>
+        <button type="button" class="vi-tool vi-tool-danger" id="bulk-delete">${icon("trash", 20)}<span>Delete</span></button>
       </div>
     </div>
     <div class="vocab-list" id="list"></div>
     </div>
-  </div>`));const d=e=>h.querySelector(e),ee=d(".vocab-page"),F=d("#list");$&&(d(".review-banner").id="review-box");const z=$?Zt(d("#vstrip"),{onChange:()=>K()}):null;let g=[],y=[],C={};const A=new Set;let L=!1,H=[],G=new Set;const te=e=>go(e,t=>(y.find(o=>o.uid===t)||{}).name,w("Not in a folder"))||void 0,{audio:st,playSnippet:xe,stop:it}=zt(),oe=Ht(xe);async function ne(){const e=await Ne(w("New folder"),w("Name for the new folder"));if(!e)return null;try{const t=await R("/vocab/folders",{method:"POST",body:{name:e}});return y.push(t),y.splice(0,y.length,...ue(y)),re(),t}catch(t){return q(t.message,{error:!0}),null}}async function lt(e){const t=await Ne(w("Rename folder"),w("Folder name"),{value:e.name,ok:w("Rename")});if(!t||t===e.name)return!1;try{return Object.assign(e,await R(`/vocab/folders/${e.uid}`,{method:"PATCH",body:{name:t}})),y.splice(0,y.length,...ue(y)),E(),!0}catch(o){return q(o.message,{error:!0}),!1}}async function dt(e){if(!await Be(w("Delete the folder “{0}”?",e.name),"The words in it are kept.",{ok:"Delete",danger:!0}))return!1;try{return await R(`/vocab/folders/${e.uid}`,{method:"DELETE"}),Xe(r.folder).includes(e.uid)&&(r.folder=Je(r.folder,e.uid),T()),await de(),!0}catch(t){return q(t.message,{error:!0}),!1}}async function V(e,t,o,{redraw:n=!0}={}){try{await R("/vocab/bulk-folders",{method:"POST",body:{ids:e.map(i=>i.id),add:o?[t]:[],remove:o?[]:[t]}});for(const i of e){const s=new Set(i.folders);o?s.add(t):s.delete(t),i.folders=[...s].sort(),i.updated_at=Date.now()/1e3}return n?E():(re(),K()),!0}catch(i){return q(i.message,{error:!0}),!1}}function fe(e){e!==r.folder&&(r.folder=e,T(),E())}function re(){const e=d("#folder-pick"),t=e.querySelector(".vf-name"),o=Ke(r.folder);t.textContent=r.folder?r.folder==="none"?"Not in a folder":te(r.folder)||"":"All words",o?t.setAttribute("translate","no"):t.removeAttribute("translate"),e.querySelector(".vf-n").textContent=String($e(g,r.folder))}function he(){const e=ce({title:w("Folders"),cls:"vf-back"});let t="";const o=(n=null)=>{const i=D('<div class="vf-list"></div>'),s=Xe(r.folder),a=(l,S,p)=>{const m=l?s.includes(l):!r.folder,k=D(`<div class="vf-row${m?" on":""}">
-          ${l?`<button type="button" class="vf-tick" role="checkbox" aria-checked="${m}" title="Show these words too"><span class="pick-box${m?" on":""}" aria-hidden="true">${v("check",14)}</span></button>`:'<span class="vf-tick" aria-hidden="true"></span>'}
-          <button type="button" class="vf-pick" aria-pressed="${m}">${p?v("folder",18):l?j("folderout",18):v("vocab",18)}<span class="vf-label"></span><span class="vf-count">${$e(g,l)}</span><span class="vf-on" aria-hidden="true">${m&&!l?v("check",18):""}</span></button>
-        </div>`),W=k.querySelector(".vf-label");if(W.textContent=S,p&&W.setAttribute("translate","no"),k.querySelector(".vf-pick").onclick=()=>{e.close(),fe(l)},l){const I=()=>{r.folder=Je(r.folder,l),T(),E(),o(l)};k.querySelector(".vf-tick").onclick=I,k.querySelector(".vf-pick").oncontextmenu=x=>{x.preventDefault(),I()},k.dataset.key=l}if(p){const I=y.find(O=>O.uid===l),x=D(`<button type="button" class="vf-more" title="Rename, send or delete this folder" aria-expanded="${t===l}">${v("more",18)}</button>`);if(x.setAttribute("aria-label",w("Folder: {0}",I.name)),x.onclick=()=>{t=t===l?"":l,o()},k.append(x),i.append(k),t===l){const O=D(`<div class="vf-acts">
-              <button type="button" class="vi-btn" data-act="rename">${v("edit",16)}<span>Rename</span></button>
-              <button type="button" class="vi-btn" data-act="send">${v("send",16)}<span>Send to a friend</span></button>
-              <button type="button" class="vi-btn vi-btn-danger" data-act="delete">${v("trash",16)}<span>Delete</span></button>
-            </div>`);O.querySelector('[data-act="rename"]').onclick=async()=>{await lt(I)&&e.el.isConnected&&o()},O.querySelector('[data-act="delete"]').onclick=async()=>{await dt(I)&&(t="",e.el.isConnected&&o())},O.querySelector('[data-act="send"]').onclick=()=>{e.close();const c=d("#folder-pick").getBoundingClientRect();be(c.left,c.bottom+4,g.filter(P=>P.folders.includes(I.uid)),I.name)},i.append(O)}return}k.append(D('<span class="vf-gap" aria-hidden="true"></span>')),i.append(k)},u=D(`<button type="button" class="vf-new">${v("plus",18)}<span>New folder</span></button>`);u.onclick=async()=>{const l=await ne();l&&(e.close(),fe(l.uid))},i.append(u),a("","All words",!1),a("none","Not in a folder",!1);for(const l of y)a(l.uid,l.name,!0);const b=D('<p class="vf-hint muted">Tap one to show it. Tick several to show their words together.</p>');e.body.replaceChildren(b,i),n&&[...i.querySelectorAll(".vf-row")].find(l=>l.dataset.key===n)?.querySelector(".vf-tick")?.focus({preventScroll:!0})};o()}function qe(e,t,o,n){const s=(n==="remove"?y.filter(a=>o.some(u=>u.folders.includes(a.uid))):y).map(a=>{const u=o.every(b=>b.folders.includes(a.uid));return n==="remove"?{label:`✕ ${a.name}`,run:()=>V(o,a.uid,!1)}:n==="add"?{label:a.name,icon:v("folder",16),run:()=>V(o,a.uid,!0)}:{label:`${u?"☑":"☐"} ${a.name}`,run:()=>V(o,a.uid,!u)}});if(n!=="remove"&&s.unshift({label:"＋ New folder…",run:async()=>{const a=await ne();a&&V(o,a.uid,!0)}}),!s.length){q("These words aren't in any folder.");return}ke(e,t,o.length===1?o[0].text:`${o.length} words`,s)}async function be(e,t,o,n=null){if(!o.length){q("There are no words to send.");return}let i;try{i=await J.friendsState()}catch(a){q(a.message,{error:!0});return}if(!i||!i.me.username){Ze("friends");return}if(!i.friends.length){Ze("nofriends");return}const s=n?`the folder “${n}” (${o.length} words)`:`${o.length} word${o.length===1?"":"s"}`;ke(e,t,`Send ${n?"folder":`${o.length} word${o.length===1?"":"s"}`} to…`,i.friends.map(a=>({label:`@${a.user.username}`,run:async()=>{const u=[];try{const b=o.filter(p=>Nt(p)||Bt(p)).slice(0,J.MAX_SHARE_CLIPS);b.length&&q(`Preparing audio for ${b.length} word${b.length===1?"":"s"}…`,{timeout:2500});const l=new Map;for(const p of b){const m=await St(p);if(!m)continue;const k=await J.uploadClip(a.user.id,m.blob);u.push(k),l.set(p.id,{clip:k,times:m.times})}await J.sendShare(a.user.id,{folder:n,words:o.map(p=>({...p,...l.get(p.id)||{}}))});const S=l.size===o.length?" with audio":l.size?` (${l.size} with audio)`:"";q(`Sent ${s}${S} to ${a.user.username}.`,{action:{label:"Open chat",run:()=>location.hash=`#/chat/${a.user.id}`}})}catch(b){J.removeShareClips({words:u.map(l=>({clip:l}))}).catch(()=>{}),q(b.message,{error:!0})}}})))}async function Te(e){if(!e.length)return;if(e.length===1){if(!await It(e[0]))return}else{let o=!1;try{o=!!(await R("/anki/sync/status")).enabled}catch{}if(!await Be(w("Delete {0} words from your vocab?",e.length),o?"Any of their cards in Anki go too at the next sync, with those cards' review history.":"",{ok:"Delete",danger:!0}))return}_&&e.includes(_.v)&&B();const t=new Set;for(const o of e)try{await R(`/vocab/${o.id}`,{method:"DELETE"}),t.add(o)}catch(n){q(n.message,{error:!0});break}g=g.filter(o=>!t.has(o));for(const o of t)A.delete(o.id);t.size>1&&q(w("Deleted {0} words.",t.size),{timeout:2500}),L&&!A.size&&ae(!1),E()}function ct(){const e=d("#sort-pick"),t=ho(r);e.classList.toggle("on",t),e.querySelector(".vt-dot").hidden=!t}function ut(){const e=ce({title:w("Sort and filter"),cls:"vs-back"});e.body.innerHTML=`<div class="vs">
+  </div>`));
+  const $ = (s) => view.querySelector(s);
+  const page = $(".vocab-page");
+  const list = $("#list");
+  // (prototype vocab_top: the strip's Start is the page's Review button, for the controller and the tour; the box under
+  // it, hidden, only works out what the strip shows)
+  if (top) $(".review-banner").id = "review-box";
+  const strip = top ? vocabStrip($("#vstrip"), { onChange: () => renderReview() }) : null;
+
+  let all = [];      // every word matching the search box
+  let folders = [];  // [{uid, name}]
+  let log = {};      // the reviewer's record: every answer by word uid (see pages/review.js)
+  const selected = new Set();
+  let selecting = false;  // Select is on: a tap ticks a word instead of opening it
+  let shown = [];    // the words listed right now (the open folder, narrowed by the search box and the dates)
+  let justAdded = new Set();  // ids of the cards just added with "Add words": listed first, lit up a moment
+  /** A folder's name; for several picked ("a,b,none"), their names joined. */
+  const folderName = (key) => picksName(key, (uid) => (folders.find((f) => f.uid === uid) || {}).name, t("Not in a folder")) || undefined;
+
+  // One shared audio element for snippet playback (snippetplayer.js).
+  const { audio, playSnippet, stop: stopSnippet } = snippetPlayer();
+  // A card's word or sentence: its own recording, else the chosen voice (Settings → Card voices).
+  const say = cardSayer(playSnippet);
+
+  // ----- folders -----
+  /** Make a folder (its name asked in the app's own small box). */
+  async function newFolder() {
+    const name = await askName(t("New folder"), t("Name for the new folder"));
+    if (!name) return null;
+    try {
+      const f = await api("/vocab/folders", { method: "POST", body: { name } });
+      folders.push(f);
+      folders.splice(0, folders.length, ...sortFolders(folders));  // (in place: the open Add words box holds this list)
+      renderFolderButton();
+      return f;
+    } catch (e) { toast(e.message, { error: true }); return null; }
+  }
+
+  async function renameFolder(f) {
+    const name = await askName(t("Rename folder"), t("Folder name"), { value: f.name, ok: t("Rename") });
+    if (!name || name === f.name) return false;
+    try {
+      Object.assign(f, await api(`/vocab/folders/${f.uid}`, { method: "PATCH", body: { name } }));
+      folders.splice(0, folders.length, ...sortFolders(folders));  // (in place: the open Add words box holds this list)
+      renderAll();
+      return true;
+    } catch (e) { toast(e.message, { error: true }); return false; }
+  }
+
+  async function deleteFolder(f) {
+    if (!(await confirmBox(t("Delete the folder “{0}”?", f.name), "The words in it are kept.", { ok: "Delete", danger: true }))) return false;
+    try {
+      await api(`/vocab/folders/${f.uid}`, { method: "DELETE" });
+      if (pickList(st.folder).includes(f.uid)) { st.folder = togglePick(st.folder, f.uid); savePrefs(); }
+      await load();
+      return true;
+    } catch (e) { toast(e.message, { error: true }); return false; }
+  }
+
+  /** Put `items` in folder `uid` (or take them out). The list is drawn again unless `redraw` is false
+   * (the open word's own Folders tool: the word stays where it is until it is closed). */
+  async function applyFolder(items, uid, add, { redraw = true } = {}) {
+    try {
+      await api("/vocab/bulk-folders", { method: "POST",
+        body: { ids: items.map((v) => v.id), add: add ? [uid] : [], remove: add ? [] : [uid] } });
+      for (const v of items) {
+        const set = new Set(v.folders);
+        add ? set.add(uid) : set.delete(uid);
+        v.folders = [...set].sort();
+        v.updated_at = Date.now() / 1000;
+      }
+      if (redraw) renderAll(); else { renderFolderButton(); renderReview(); }
+      return true;
+    } catch (e) { toast(e.message, { error: true }); return false; }
+  }
+
+  /** Show folder `key` ("" every word, "none" those in no folder, else a folder's uid), and only it. */
+  function chooseFolder(key) {
+    if (key === st.folder) return;
+    st.folder = key;
+    savePrefs();
+    renderAll();
+  }
+
+  /** The folder on show, in the row over the list: its name and how many words it has. */
+  function renderFolderButton() {
+    const b = $("#folder-pick");
+    const name = b.querySelector(".vf-name");
+    const own = hasFolder(st.folder);
+    name.textContent = !st.folder ? "All words" : st.folder === "none" ? "Not in a folder" : folderName(st.folder) || "";
+    if (own) name.setAttribute("translate", "no"); else name.removeAttribute("translate");  // (a folder's name is the learner's)
+    b.querySelector(".vf-n").textContent = String(folderCount(all, st.folder));
+  }
+
+  /** The folder sheet: every word, those in no folder, then each folder with its count; a tap shows it (only it).
+   * The tick box before one (or a long-press on it) adds it to those shown, or takes it off: several folders show
+   * their words together. ⋯ on a folder opens its Rename / Send to a friend / Delete under it; New folder makes one. */
+  function folderSheet() {
+    const m = openModal({ title: t("Folders"), cls: "vf-back" });
+    let actsFor = "";  // the folder whose actions are open under it
+    const draw = (focusKey = null) => {
+      const box = h(`<div class="vf-list"></div>`);
+      const picks = pickList(st.folder);
+      const row = (key, label, isFolder) => {
+        const on = key ? picks.includes(key) : !st.folder;
+        const r = h(`<div class="vf-row${on ? " on" : ""}">
+          ${key ? `<button type="button" class="vf-tick" role="checkbox" aria-checked="${on}" title="Show these words too"><span class="pick-box${on ? " on" : ""}" aria-hidden="true">${icon("check", 14)}</span></button>` : `<span class="vf-tick" aria-hidden="true"></span>`}
+          <button type="button" class="vf-pick" aria-pressed="${on}">${isFolder ? icon("folder", 18) : key ? vocabIcon("folderout", 18) : icon("vocab", 18)}<span class="vf-label"></span><span class="vf-count">${folderCount(all, key)}</span><span class="vf-on" aria-hidden="true">${on && !key ? icon("check", 18) : ""}</span></button>
+        </div>`);
+        const text = r.querySelector(".vf-label");
+        text.textContent = label;
+        if (isFolder) text.setAttribute("translate", "no");
+        r.querySelector(".vf-pick").onclick = () => { m.close(); chooseFolder(key); };
+        if (key) {
+          // (several at once: the list behind changes at once, and the sheet stays open for more)
+          const tick = () => { st.folder = togglePick(st.folder, key); savePrefs(); renderAll(); draw(key); };
+          r.querySelector(".vf-tick").onclick = tick;
+          r.querySelector(".vf-pick").oncontextmenu = (e) => { e.preventDefault(); tick(); };  // (a long-press, or a right-click)
+          r.dataset.key = key;
+        }
+        if (isFolder) {
+          const f = folders.find((x) => x.uid === key);
+          const more = h(`<button type="button" class="vf-more" title="Rename, send or delete this folder" aria-expanded="${actsFor === key}">${icon("more", 18)}</button>`);
+          more.setAttribute("aria-label", t("Folder: {0}", f.name));
+          more.onclick = () => { actsFor = actsFor === key ? "" : key; draw(); };
+          r.append(more);
+          box.append(r);
+          if (actsFor === key) {
+            const acts = h(`<div class="vf-acts">
+              <button type="button" class="vi-btn" data-act="rename">${icon("edit", 16)}<span>Rename</span></button>
+              <button type="button" class="vi-btn" data-act="send">${icon("send", 16)}<span>Send to a friend</span></button>
+              <button type="button" class="vi-btn vi-btn-danger" data-act="delete">${icon("trash", 16)}<span>Delete</span></button>
+            </div>`);
+            acts.querySelector('[data-act="rename"]').onclick = async () => { if (await renameFolder(f) && m.el.isConnected) draw(); };
+            acts.querySelector('[data-act="delete"]').onclick = async () => { if (await deleteFolder(f)) { actsFor = ""; if (m.el.isConnected) draw(); } };
+            acts.querySelector('[data-act="send"]').onclick = () => {
+              m.close();  // (the list of friends opens over the page)
+              const at = $("#folder-pick").getBoundingClientRect();
+              sendMenu(at.left, at.bottom + 4, all.filter((v) => v.folders.includes(f.uid)), f.name);
+            };
+            box.append(acts);
+          }
+          return;
+        }
+        r.append(h(`<span class="vf-gap" aria-hidden="true"></span>`));  // (the counts in one column with the folders')
+        box.append(r);
+      };
+      // (New folder at the top, the owner 2026-11-21: "the create new folder button should be at the top")
+      const add = h(`<button type="button" class="vf-new">${icon("plus", 18)}<span>New folder</span></button>`);
+      add.onclick = async () => {
+        const f = await newFolder();
+        if (!f) return;
+        m.close();
+        chooseFolder(f.uid);
+      };
+      box.append(add);
+      row("", "All words", false);
+      row("none", "Not in a folder", false);
+      for (const f of folders) row(f.uid, f.name, true);
+      const hint = h(`<p class="vf-hint muted">Tap one to show it. Tick several to show their words together.</p>`);
+      m.body.replaceChildren(hint, box);
+      if (focusKey) [...box.querySelectorAll(".vf-row")].find((x) => x.dataset.key === focusKey)?.querySelector(".vf-tick")?.focus({ preventScroll: true });
+    };
+    draw();
+  }
+
+  /** Menu of folders to put the given words into (or take them out of). */
+  function folderMenu(x, y, items, mode) {
+    const targets = mode === "remove"
+      ? folders.filter((f) => items.some((v) => v.folders.includes(f.uid)))
+      : folders;
+    const entries = targets.map((f) => {
+      const inAll = items.every((v) => v.folders.includes(f.uid));
+      if (mode === "remove") return { label: `✕ ${f.name}`, run: () => applyFolder(items, f.uid, false) };
+      if (mode === "add") return { label: f.name, icon: icon("folder", 16), run: () => applyFolder(items, f.uid, true) };
+      return { label: `${inAll ? "☑" : "☐"} ${f.name}`, run: () => applyFolder(items, f.uid, !inAll) };
+    });
+    if (mode !== "remove") {
+      entries.unshift({ label: "＋ New folder…", run: async () => { const f = await newFolder(); if (f) applyFolder(items, f.uid, true); } });  // (at the top)
+    }
+    if (!entries.length) { toast("These words aren't in any folder."); return; }
+    showMenu(x, y, items.length === 1 ? items[0].text : `${items.length} words`, entries);
+  }
+
+  /** Pick a friend, then send them copies of these words (as a folder when `folderName` is set). */
+  async function sendMenu(x, y, words, folderName = null) {
+    if (!words.length) { toast("There are no words to send."); return; }
+    let st;
+    try { st = await social.friendsState(); } catch (e) { toast(e.message, { error: true }); return; }
+    if (!st || !st.me.username) {
+      offerFix("friends");  // (the fix popup: Settings → Friends & sharing)
+      return;
+    }
+    if (!st.friends.length) {
+      offerFix("nofriends");  // (the fix popup: the Friends page)
+      return;
+    }
+    const what = folderName ? `the folder “${folderName}” (${words.length} words)` : `${words.length} word${words.length === 1 ? "" : "s"}`;
+    showMenu(x, y, `Send ${folderName ? "folder" : `${words.length} word${words.length === 1 ? "" : "s"}`} to…`,
+      st.friends.map((f) => ({
+        label: `@${f.user.username}`,
+        run: async () => {
+          const uploaded = [];
+          try {
+            // Each word takes a short clip of its sentence with it, so your friend's
+            // "Word" and "Sentence" buttons play exactly what yours do.
+            // (A card's kept voice goes along too: cardvoice.js.)
+            const withAudio = words.filter((v) => hasOwnAudio(v) || voiceTimes(v)).slice(0, social.MAX_SHARE_CLIPS);
+            if (withAudio.length) toast(`Preparing audio for ${withAudio.length} word${withAudio.length === 1 ? "" : "s"}…`, { timeout: 2500 });
+            const clips = new Map();
+            for (const v of withAudio) {
+              const clip = await shareClip(v);
+              if (!clip) continue;
+              const path = await social.uploadClip(f.user.id, clip.blob);
+              uploaded.push(path);
+              clips.set(v.id, { clip: path, times: clip.times });
+            }
+            await social.sendShare(f.user.id, { folder: folderName, words: words.map((v) => ({ ...v, ...(clips.get(v.id) || {}) })) });
+            const audioNote = clips.size === words.length ? " with audio" : clips.size ? ` (${clips.size} with audio)` : "";
+            toast(`Sent ${what}${audioNote} to ${f.user.username}.`, { action: { label: "Open chat", run: () => (location.hash = `#/chat/${f.user.id}`) } });
+          } catch (e) {
+            social.removeShareClips({ words: uploaded.map((clip) => ({ clip })) }).catch(() => {});
+            toast(e.message, { error: true });
+          }
+        },
+      })));
+  }
+
+  /** Delete `words` (asked first: one word as before, saying so when its Anki card would go too; several
+   * in one question). */
+  async function removeWords(words) {
+    if (!words.length) return;
+    if (words.length === 1) {
+      if (!(await confirmDelete(words[0]))) return;
+    } else {
+      let anki = false;
+      try { anki = !!(await api("/anki/sync/status")).enabled; } catch { /* no sync on this device */ }
+      const ok = await confirmBox(t("Delete {0} words from your vocab?", words.length),
+        anki ? "Any of their cards in Anki go too at the next sync, with those cards' review history." : "", { ok: "Delete", danger: true });
+      if (!ok) return;
+    }
+    if (open && words.includes(open.v)) closeOpen();
+    const gone = new Set();
+    for (const v of words) {
+      try { await api(`/vocab/${v.id}`, { method: "DELETE" }); gone.add(v); } catch (e) { toast(e.message, { error: true }); break; }
+    }
+    all = all.filter((x) => !gone.has(x));
+    for (const v of gone) selected.delete(v.id);
+    if (gone.size > 1) toast(t("Deleted {0} words.", gone.size), { timeout: 2500 });
+    if (selecting && !selected.size) setSelecting(false);
+    renderAll();
+  }
+
+  // ----- the sort and filter sheet -----
+  function renderSortButton() {
+    const b = $("#sort-pick");
+    const on = narrowed(st);
+    b.classList.toggle("on", on);
+    b.querySelector(".vt-dot").hidden = !on;
+  }
+
+  /** Sort (the order) and Show words (added or changed, and when): a tap changes the list behind at once. */
+  function sortSheet() {
+    const m = openModal({ title: t("Sort and filter"), cls: "vs-back" });
+    m.body.innerHTML = `<div class="vs">
       <section class="vs-sec"><h3 class="vs-h">Sort</h3>
-        <div class="vs-opts" data-k="sort">${Object.entries(Ae).map(([a,[u]])=>`<button type="button" class="vs-opt" data-v="${a}">${u}</button>`).join("")}</div></section>
+        <div class="vs-opts" data-k="sort">${Object.entries(SORTS).map(([k, [label]]) => `<button type="button" class="vs-opt" data-v="${k}">${label}</button>`).join("")}</div></section>
       <section class="vs-sec"><h3 class="vs-h">Show words</h3>
-        <div class="vs-seg vs-seg4" data-k="dateField">${Object.entries(tt).map(([a,u])=>`<button type="button" class="vs-opt" data-v="${a}">${u}</button>`).join("")}</div>
-        <div class="vs-opts" data-k="range">${Object.entries(ot).map(([a,u])=>`<button type="button" class="vs-opt" data-v="${a}">${u}</button>`).join("")}</div>
+        <div class="vs-seg vs-seg4" data-k="dateField">${Object.entries(DATE_FIELDS).map(([k, label]) => `<button type="button" class="vs-opt" data-v="${k}">${label}</button>`).join("")}</div>
+        <div class="vs-opts" data-k="range">${Object.entries(RANGES).map(([k, label]) => `<button type="button" class="vs-opt" data-v="${k}">${label}</button>`).join("")}</div>
         <div class="vs-dates" hidden><input type="date" class="vs-from" aria-label="From"><span class="muted">to</span><input type="date" class="vs-to" aria-label="To"></div>
       </section>
       <div class="vs-foot"><button type="button" class="ghost vs-reset">Reset</button><button type="button" class="primary vs-done">Done</button></div>
-    </div>`;const t=e.body.firstElementChild,o=t.querySelector(".vs-from"),n=t.querySelector(".vs-to"),i=()=>{for(const a of t.querySelectorAll("[data-k]"))for(const u of a.querySelectorAll(".vs-opt")){const b=r[a.dataset.k]===u.dataset.v;u.classList.toggle("on",b),u.setAttribute("aria-pressed",String(b))}t.querySelector(".vs-dates").hidden=r.range!=="custom",o.value=r.from,n.value=r.to,t.querySelector(".vs-reset").disabled=!fo(r)},s=()=>{T(),i(),E()};for(const a of t.querySelectorAll("[data-k]"))for(const u of a.querySelectorAll(".vs-opt"))u.onclick=()=>{r[a.dataset.k]=u.dataset.v,s()};o.onchange=()=>{r.from=o.value,s()},n.onchange=()=>{r.to=n.value,s()},t.querySelector(".vs-reset").onclick=()=>{Object.assign(r,Ge),s()},t.querySelector(".vs-done").onclick=()=>e.close(),i()}function ae(e,t=null){e?B():A.clear(),L=e,t&&A.add(t.id),ee.classList.toggle("selecting",e),d("#vbar").hidden=e,d("#bulk").hidden=!e,d("#select-mode").setAttribute("aria-pressed",String(e));for(const o of F.querySelectorAll(".vocab-item"))o.__pick&&o.__pick();se()}function se(){for(const n of[...A])g.some(i=>i.id===n)||A.delete(n);d("#bulk-count").textContent=A.size?w("{0} selected",A.size):"Tap words to select them";const e=H.length>0&&H.every(n=>A.has(n.id)),t=d("#select-all");t.hidden=H.length===0,t.textContent=e?"Deselect all":w("Select all {0}",H.length),t.title=e?"Untick every word listed below":"Tick every word listed below, to file or send them together";const o=U();for(const n of["#bulk-add","#bulk-send","#bulk-delete","#bulk-important"])d(n).disabled=!o.length;d("#bulk-important").setAttribute("aria-pressed",String(o.length>0&&o.every(n=>n.important))),d("#bulk-remove").disabled=!o.some(n=>n.folders.length)}const pt=await Dt();let N=null,_=null;function B(){if(!_)return;const e=_;_=null,N=null,e.editor.close(),e.el.__closed&&e.el.__closed()}const ft=e=>({say:oe,folders:()=>y,setFolder:(t,o,n)=>V([t],o,n,{redraw:!1}),newFolder:ne,send:(t,o,n)=>be(o,n,[t]),remove:t=>Te([t]),changed:()=>K(),refreshQuick:le,ankiLine:Ct(pt[e.uid||e.id])});function ht(e){const t=D(`<div class="card vocab-item${G.has(e.id)?" vi-new":""}">
+    </div>`;
+    const box = m.body.firstElementChild;
+    const from = box.querySelector(".vs-from"), to = box.querySelector(".vs-to");
+    const paint = () => {
+      for (const group of box.querySelectorAll("[data-k]")) {
+        for (const b of group.querySelectorAll(".vs-opt")) {
+          const on = st[group.dataset.k] === b.dataset.v;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-pressed", String(on));
+        }
+      }
+      box.querySelector(".vs-dates").hidden = st.range !== "custom";
+      from.value = st.from;
+      to.value = st.to;
+      box.querySelector(".vs-reset").disabled = !changedView(st);
+    };
+    const changed = () => { savePrefs(); paint(); renderAll(); };
+    for (const group of box.querySelectorAll("[data-k]")) {
+      for (const b of group.querySelectorAll(".vs-opt")) b.onclick = () => { st[group.dataset.k] = b.dataset.v; changed(); };
+    }
+    from.onchange = () => { st.from = from.value; changed(); };
+    to.onchange = () => { st.to = to.value; changed(); };
+    box.querySelector(".vs-reset").onclick = () => { Object.assign(st, VIEW_DEFAULTS); changed(); };
+    box.querySelector(".vs-done").onclick = () => m.close();
+    paint();
+  }
+
+  // ----- selecting several words -----
+  /** Select on or off. `first`: a word to tick at once (the word held down to start it). */
+  function setSelecting(on, first = null) {
+    if (on) closeOpen();  // (an open word is put away, saved)
+    else selected.clear();
+    selecting = on;
+    if (first) selected.add(first.id);
+    page.classList.toggle("selecting", on);
+    $("#vbar").hidden = on;
+    $("#bulk").hidden = !on;
+    $("#select-mode").setAttribute("aria-pressed", String(on));
+    for (const el of list.querySelectorAll(".vocab-item")) if (el.__pick) el.__pick();
+    renderBulk();
+  }
+
+  function renderBulk() {
+    for (const id of [...selected]) if (!all.some((v) => v.id === id)) selected.delete(id);
+    $("#bulk-count").textContent = selected.size ? t("{0} selected", selected.size) : "Tap words to select them";
+    // "Select all" ticks every word listed; once they all are, the same button unticks them.
+    const every = shown.length > 0 && shown.every((v) => selected.has(v.id));
+    const button = $("#select-all");
+    button.hidden = shown.length === 0;
+    button.textContent = every ? "Deselect all" : t("Select all {0}", shown.length);
+    button.title = every ? "Untick every word listed below" : "Tick every word listed below, to file or send them together";
+    const picked = pickedItems();
+    for (const id of ["#bulk-add", "#bulk-send", "#bulk-delete", "#bulk-important"]) $(id).disabled = !picked.length;
+    // (pressed when every ticked word is important already: a tap then takes the mark off them all)
+    $("#bulk-important").setAttribute("aria-pressed", String(picked.length > 0 && picked.every((v) => v.important)));
+    $("#bulk-remove").disabled = !picked.some((v) => v.folders.length);
+  }
+
+  // ----- items -----
+  const ankiProgress = await loadAnkiProgress();  // each word's review progress in Anki, when the deck is synced
+  // A word is a short card: the word, its meaning, the bit of its sentence around it and its play
+  // buttons. A tap opens it in place with every tool of a review card's back (components/wordeditor.js);
+  // one card is open at a time, and it stays open when the list is drawn again.
+  let openId = null;
+  let open = null;   // the open card: {v, el, editor}
+  /** Put the open card away (an open text box saved first). */
+  function closeOpen() {
+    if (!open) return;
+    const o = open;
+    open = null;
+    openId = null;
+    o.editor.close();
+    if (o.el.__closed) o.el.__closed();
+  }
+  /** What the open word's editor needs of the page. */
+  const editorDeps = (v) => ({
+    say,
+    folders: () => folders,
+    setFolder: (w, uid, on) => applyFolder([w], uid, on, { redraw: false }),
+    newFolder,
+    send: (w, x, y) => sendMenu(x, y, [w]),
+    remove: (w) => removeWords([w]),
+    changed: () => renderReview(),  // (a meaning typed in makes the word a card to review)
+    refreshQuick,
+    ankiLine: ankiProgressLine(ankiProgress[v.uid || v.id]),
+  });
+
+  function item(v) {
+    const el = h(`<div class="card vocab-item${justAdded.has(v.id) ? " vi-new" : ""}">
       <div class="vi-head">
         <input type="checkbox" class="pick" tabindex="-1" aria-hidden="true">
         <div class="vi-main"></div>
-        <span class="vi-imp" title="Important" role="img" aria-label="Important" hidden>${j("flag",18)}</span>
-        <button type="button" class="ghost icon vi-chev">${v("chevron",20)}</button>
+        <span class="vi-imp" title="Important" role="img" aria-label="Important" hidden>${vocabIcon("flag", 18)}</span>
+        <button type="button" class="ghost icon vi-chev">${icon("chevron", 20)}</button>
       </div>
-    </div>`),o=t.querySelector(".vi-head"),n=t.querySelector(".vi-main"),i=t.querySelector(".vi-chev"),s=t.querySelector(".pick"),a=()=>!!_&&_.el===t;let u=null,b=null,l=null;function S(){const c=Mt(Ft(e.sentence||e.text));t.querySelector(".vi-imp").hidden=!e.important,t.classList.toggle("vi-important",!!e.important),n.innerHTML=`<div class="word" ${c}></div>
+    </div>`);
+    const head = el.querySelector(".vi-head"), main = el.querySelector(".vi-main");
+    const chev = el.querySelector(".vi-chev"), pick = el.querySelector(".pick");
+    const isOpen = () => !!open && open.el === el;
+
+    // ----- closed: the word, its meaning, its sentence and Word / Sentence -----
+    let pw = null, ps = null, quick = null;
+    function drawClosed() {
+      const lang = langAttrs(detectLanguage(v.sentence || v.text));
+      el.querySelector(".vi-imp").hidden = !v.important;  // (the flag beside the arrow: marked important)
+      el.classList.toggle("vi-important", !!v.important);  // (and the word in yellow: the owner, 2026-11-21)
+      main.innerHTML = `<div class="word" ${lang}></div>
         <div class="vi-meaning" translate="no"></div>
-        ${e.sentence?`<div class="sentence" ${c}>${at(Pt(e.sentence,e.text),e.text)}</div>`:""}
+        ${v.sentence ? `<div class="sentence" ${lang}>${highlight(cardSentence(v.sentence, v.text), v.text)}</div>` : ""}
         <div class="vi-quick" hidden>
-          <button type="button" class="play-word" hidden>${v("sound",15)} Word</button>
-          <button type="button" class="play-sent" hidden>${v("sound",15)} Sentence</button>
-        </div>`,n.querySelector(".word").textContent=e.text;const P=n.querySelector(".vi-meaning");P.textContent=e.meaning||"",P.hidden=!String(e.meaning||"").trim(),P.dir="auto",l=n.querySelector(".vi-quick"),u=n.querySelector(".play-word"),b=n.querySelector(".play-sent"),u.onclick=()=>oe(e,"word").finally(le),b.onclick=()=>oe(e,"sentence").finally(le),p()}function p(){if(!l)return;const c=jt(je(e));u.hidden=!We(e,"word",c),b.hidden=!We(e,"sentence",c),l.hidden=u.hidden&&b.hidden}t.__quick=()=>a()?_.editor.paintQuick():p();function m(c){t.classList.toggle("open",c),c||L?o.removeAttribute("aria-expanded"):o.setAttribute("aria-expanded","false"),c?(o.removeAttribute("role"),o.removeAttribute("tabindex")):(o.setAttribute("role",L?"checkbox":"button"),o.tabIndex=0),i.setAttribute("aria-expanded",String(c)),i.setAttribute("aria-label",c?"Close":"Open"),i.title=c?"Close (Esc)":"Open",i.tabIndex=c?0:-1}function k(){a()||L||(B(),l=null,N=e.id,_={v:e,el:t,editor:So(t,e,ft(e))},m(!0))}t.__closed=()=>{m(!1),S()},t.__pick=()=>{const c=A.has(e.id);t.classList.toggle("picked",L&&c),s.checked=c,L?o.setAttribute("aria-checked",String(c)):o.removeAttribute("aria-checked"),m(a())};const W=()=>{A.has(e.id)?A.delete(e.id):A.add(e.id),t.__pick(),se()};let I=0;o.addEventListener("click",c=>{if(Date.now()-I<700){I=0;return}if(L){c.preventDefault(),W();return}if(c.target.closest(".vi-chev")){a()?B():k();return}a()||c.target.closest("input, button, a, textarea, select")||k()}),o.addEventListener("keydown",c=>{c.target!==o||c.key!=="Enter"&&c.key!==" "||(c.preventDefault(),L?W():k())}),t.addEventListener("keydown",c=>{c.key!=="Escape"||!a()||c.target.closest("textarea, input")||(c.preventDefault(),B(),o.focus({preventScroll:!0}))});let x=null;const O=()=>{x&&(clearTimeout(x.timer),x=null)};o.addEventListener("pointerdown",c=>{if(c.button>0||L||a()||c.target.closest("button, a, input"))return;const P={x:c.clientX,y:c.clientY,id:c.pointerId};P.timer=setTimeout(()=>{x===P&&(x=null,I=Date.now(),At("tick"),ae(!0,e))},qo),x=P}),o.addEventListener("pointermove",c=>{x&&c.pointerId===x.id&&Math.hypot(c.clientX-x.x,c.clientY-x.y)>8&&O()});for(const c of["pointerup","pointercancel","pointerleave"])o.addEventListener(c,O);return o.addEventListener("contextmenu",c=>{a()||c.preventDefault()}),S(),t.__pick(),N===e.id&&!L&&k(),t}function me(){let e=g;r.folder&&(e=e.filter(s=>Qe(s,r.folder))),r.important&&(e=e.filter(s=>s.important));const[t,o]=rangeBounds(r.range,r.from,r.to);if(r.dateField==="reviewed"||r.dateField==="learned")(t!==null||o!==null)&&(e=e.filter(s=>no(C[po(s)],r.dateField).some(a=>(t===null||a>=t)&&(o===null||a<o))));else{const s=a=>r.dateField==="changed"&&a.updated_at||a.created_at;t!==null&&(e=e.filter(a=>s(a)>=t)),o!==null&&(e=e.filter(a=>s(a)<o))}if(r.filters.length){const s={folders:y,cards:uo(C),days:oo(C),today:Ue()};e=e.filter(a=>io(a,r.filters,s))}const n=[...e].sort(Ae[r.sort][1]);return G.size?[...n.filter(s=>G.has(s.id)).sort((s,a)=>a.created_at-s.created_at),...n.filter(s=>!G.has(s.id))]:n}const ie=()=>Ke(r.folder)?g.filter(e=>Qe(e,r.folder)):g;function K(){if(bt(),!z)return;const e=d(".review-banner");z.draw({...Y,hidden:e.hidden,disabled:e.disabled,go:e.querySelector(".rb-go").textContent,scope:r.folder&&r.folder!=="none"&&te(r.folder)||"",all:g,log:C})}let Y={state:"",head:"",line:"",own:!1,due:0,fresh:0};function bt(){const e=d(".review-banner");e.hidden=!!r.q,mt();const t=(S,{n:p="",head:m="",line:k="",tick:W=!1}={})=>{Y={...Y,state:S,head:m,line:k,own:!1},e.classList.remove("due","fresh","done"),S&&e.classList.add(S),e.querySelector(".rb-icon").innerHTML=W?xo:Ve,e.querySelector(".rb-n").textContent=p,e.querySelector("strong").textContent=m,e.querySelector(".rb-sub").innerHTML='<span class="rb-run"></span>',e.querySelector(".rb-run").textContent=k},o=!ie().length;if(e.disabled=o,e.hidden||o){if(ge.close(),d("#goal").hidden=!0,e.hidden)return;e.classList.remove("idle","out"),Q=!1,e.querySelector(".rb-k").textContent="Review",e.querySelector(".rb-go").textContent="",t("",{line:"No cards to study"}),ve();return}const n=Ut(ie(),C),i=Xt(ie(),C,g),s=i?i.extra:0;Ie=s>0?i.bonus:0;const a=!!(i&&i.none);d("#goal").hidden=!n.askable,z||ge.update(g,C);const u=r.folder&&r.folder!=="none"?te(r.folder):"",b=n.due+n.fresh+s>0;Q=!b&&n.askable&&a,e.classList.toggle("idle",!b&&!n.askable),e.classList.toggle("out",Q),e.querySelector(".rb-k").textContent=u?`Review “${u}”`:"Review",e.querySelector(".rb-go").textContent=b?"Start":Q?"Find words":n.askable?"":"Open";const l=n.fresh+s;if(Y.due=n.due,Y.fresh=l,n.due)t("due",{n:String(n.due),head:n.due===1?"card due":"cards due",line:a?"no new words left to learn":l===1?"and 1 new word":l?`and ${l} new words`:""});else if(b)t("fresh",{n:String(l),head:l===1?"new word to learn":"new words to learn"});else if(!n.askable)t("",{line:"Words that have a meaning turn up here as flashcards."});else{const S=n.next;t("done",{head:"All caught up",tick:!0,line:a?"No new words left for your goal":S?Gt(S.count,S.days):""}),!a&&S&&e.querySelector(".rb-run").setAttribute("translate","no"),Y.own=!a&&!!S}ve()}function ve(){const e=d(".review-banner .rb-sub");e.classList.remove("scroll");const t=e.scrollWidth-e.clientWidth;!e.clientWidth||t<2||(e.style.setProperty("--rb-shift",`${-(t+4)}px`),e.style.setProperty("--rb-time",`${Math.max(4,t/16).toFixed(1)}s`),e.classList.add("scroll"))}const Ce=new ResizeObserver(ve);Ce.observe(d(".review-banner"));const _e=Qt(d("#heatmap")),ge=Kt(d("#goal"),{sendSlot:d("#heatmap .hm-send")});d("#goal").addEventListener("goalchange",K);const Le=Jt(d("#longgoal"),{onLearn:e=>De(e)});function mt(){const e=d("#progress");e.hidden=!!r.q||!g.length&&!Object.keys(C||{}).length,!(e.hidden||z)&&(Le.update(C,g),_e.update(g,C))}let Q=!1,Ie=0;function De(e=Ie){B(),Yt({extraNew:e,words:ie(),allWords:g,log:C,playSnippet:xe,say:oe,highlight:at,scope:r.folder&&r.folder!=="none"&&te(r.folder)||"",onDelete:t=>{g=g.filter(o=>o!==t),A.delete(t.id)},folders:()=>y,setFolder:(t,o,n)=>V([t],o,n,{redraw:!1}),newFolder:ne,onClose:()=>{st.pause(),ze(),h.isConnected&&E()},chooseFolder:({close:t})=>{t(),h.isConnected&&he()}})}const Ee=150;let M=null;function vt(e){M&&(M.disconnect(),M=null);let t=0;const o=s=>{const a=document.createDocumentFragment();for(const u=Math.min(e.length,s);t<u;t++)a.append(ht(e[t]));F.append(a)},n=N==null?-1:e.findIndex(s=>s.id===N);if(o(Math.max(Ee,n+1)),t>=e.length)return;if(typeof IntersectionObserver>"u"){o(e.length);return}const i=D('<div class="vlist-more" aria-hidden="true"></div>');F.append(i),M=new IntersectionObserver(s=>{s.some(a=>a.isIntersecting)&&(M.unobserve(i),i.remove(),o(t+Ee),t<e.length?(F.append(i),M.observe(i)):(M.disconnect(),M=null))},{rootMargin:"1200px 0px"}),M.observe(i)}function E(){r.folder&&(r.folder=vo(r.folder,y));const e=N;B(),N=e,re(),ct();const t=me(),o=t.length!==g.length;d("#count").textContent=`${t.length}${o?` of ${g.length}`:""} item${t.length===1?"":"s"}`,F.innerHTML="",t.length||F.append(D(`<div class="empty">${r.important&&g.length&&!g.some(n=>n.important)?"No words are marked important yet. Tap the ! in a word's popup, or Important among a word's tools.":g.length?"No words match these filters.":r.q?"No matches.":`No saved words yet.<p class="small">${_o}</p>`}</div>`)),vt(t),_||(N=null),H=t,se(),K()}function le(){for(const e of F.querySelectorAll(".vocab-item"))e.__quick&&e.__quick()}async function de(){const[e,t,o]=await Promise.all([R(`/vocab${r.q?`?q=${encodeURIComponent(r.q)}`:""}`),R("/vocab/folders"),Vt().catch(()=>C)]);C=o,g=e.map(n=>_&&_.v.id===n.id?_.v:{...n,folders:n.folders||[]}),y=ue(t),E(),Wt(g.map(je)).then(n=>{n&&h.isConnected&&le()},()=>{})}d("#review").onclick=()=>{Q?openGetWords({chooseFolder:he}):De()};const U=()=>g.filter(e=>A.has(e.id)),ye=e=>{const t=e.currentTarget.getBoundingClientRect();return[t.left,t.bottom+4]};d("#folder-pick").onclick=he,d("#folder-pick").addEventListener("folderstep",e=>fe(bo(r.folder,y,e.detail))),d("#sort-pick").onclick=ut;const Fe=()=>{const e=d("#imp-only");e.setAttribute("aria-pressed",String(r.important)),e.classList.toggle("on",r.important)};d("#imp-only").onclick=()=>{r.important=!r.important,T(),Fe(),E()},Fe(),d("#select-mode").onclick=()=>ae(!L),d("#bulk-done").onclick=()=>ae(!1),d("#bulk-add").onclick=e=>qe(...ye(e),U(),"add"),d("#bulk-remove").onclick=e=>qe(...ye(e),U(),"remove"),d("#bulk-send").onclick=e=>be(...ye(e),U()),d("#bulk-delete").onclick=()=>Te(U()),d("#bulk-important").onclick=async()=>{const e=U();if(!e.length)return;const t=!e.every(n=>n.important),o=Date.now()/1e3;try{for(const n of e)!!n.important!==t&&(await R(`/vocab/${n.id}`,{method:"PATCH",body:{important:t}}),n.important=t?1:0,n.updated_at=o);q(t?w("{0} marked important",e.length):w("{0} no longer marked important",e.length))}catch(n){q(n.message,{error:!0})}E()},d("#select-all").onclick=()=>{const e=H.every(t=>A.has(t.id));for(const t of H)e?A.delete(t.id):A.add(t.id);for(const t of F.querySelectorAll(".vocab-item"))t.__pick&&t.__pick();se()};let Me;function Oe(){const e=lo(d("#q").value);r.filters=e.filters,e.text!==r.q?(r.q=e.text,de()):E()}d("#q").oninput=e=>{clearTimeout(Me);const t=co(e.target.value,e.target.selectionStart??e.target.value.length);if(t){gt(t);return}Me=setTimeout(Oe,200)};function gt(e){const t=d("#q"),o=p=>{const m=so(t.value,e,p);t.value=m.text,t.focus();try{t.setSelectionRange(m.caret,m.caret)}catch{}Oe()};if(to.includes(e.op)){yt(e,o);return}const n=e.op==="folder"?[{value:"none",label:w("Not in any folder")},...y.map(p=>({value:p.name,label:p.name,n:$e(g,p.uid)}))]:[{value:"new",label:w("New: never answered")},{value:"due",label:w("Due today")},{value:"learned",label:w("Learned: remembered at least once")},{value:"important",label:w("Important: marked with a flag")}],i=ce({title:e.op==="folder"?"Pick a folder":"Show only"});i.body.innerHTML=`<div class="sp">
+          <button type="button" class="play-word" hidden>${icon("sound", 15)} Word</button>
+          <button type="button" class="play-sent" hidden>${icon("sound", 15)} Sentence</button>
+        </div>`;
+      main.querySelector(".word").textContent = v.text;
+      const meaning = main.querySelector(".vi-meaning");
+      meaning.textContent = v.meaning || "";
+      meaning.hidden = !String(v.meaning || "").trim();
+      meaning.dir = "auto";
+      quick = main.querySelector(".vi-quick");
+      pw = main.querySelector(".play-word");
+      ps = main.querySelector(".play-sent");
+      // (Never fails: at worst one calm message, see voiceplay.js. Afterwards every card is checked
+      // again, since a recording that failed is shared by all the cards from its episode.)
+      pw.onclick = () => say(v, "word").finally(refreshQuick);
+      ps.onclick = () => say(v, "sentence").finally(refreshQuick);
+      paintQuick();
+    }
+    // Word and Sentence: shown when the card can be heard on this device: its own recording when this
+    // device can play it, else its kept voice, else the voice chosen in Settings (cardvoice.js canSay).
+    // Drawn again when that changes: a recording that failed to load, or no voice for the language here.
+    function paintQuick() {
+      if (!quick) return;
+      const voice = voiceHere(cardLanguage(v));
+      pw.hidden = !canSay(v, "word", voice);
+      ps.hidden = !canSay(v, "sentence", voice);
+      quick.hidden = pw.hidden && ps.hidden;
+    }
+    el.__quick = () => (isOpen() ? open.editor.paintQuick() : paintQuick());
+
+    // ----- open and closed -----
+    function setHead(opened) {
+      el.classList.toggle("open", opened);
+      if (opened || selecting) {
+        head.removeAttribute("aria-expanded");
+      } else head.setAttribute("aria-expanded", "false");
+      if (!opened) { head.setAttribute("role", selecting ? "checkbox" : "button"); head.tabIndex = 0; }
+      else { head.removeAttribute("role"); head.removeAttribute("tabindex"); }
+      chev.setAttribute("aria-expanded", String(opened));
+      chev.setAttribute("aria-label", opened ? "Close" : "Open");
+      chev.title = opened ? "Close (Esc)" : "Open";
+      chev.tabIndex = opened ? 0 : -1;  // (closed, the card itself is the button)
+    }
+    function openIt() {
+      if (isOpen() || selecting) return;
+      closeOpen();
+      quick = null;
+      openId = v.id;
+      open = { v, el, editor: openWordEditor(el, v, editorDeps(v)) };
+      setHead(true);
+    }
+    el.__closed = () => { setHead(false); drawClosed(); };
+
+    // ----- ticked in Select -----
+    el.__pick = () => {
+      const on = selected.has(v.id);
+      el.classList.toggle("picked", selecting && on);
+      pick.checked = on;
+      if (selecting) head.setAttribute("aria-checked", String(on)); else head.removeAttribute("aria-checked");
+      setHead(isOpen());
+    };
+    const togglePick = () => {
+      selected.has(v.id) ? selected.delete(v.id) : selected.add(v.id);
+      el.__pick();
+      renderBulk();
+    };
+
+    // A tap: in Select it ticks the word; else, on a closed card, it opens it (its own buttons do their
+    // own thing); on the open one, its texts and tools are the editor's, and the arrow closes it.
+    let heldAt = 0;
+    head.addEventListener("click", (e) => {
+      if (Date.now() - heldAt < 700) { heldAt = 0; return; }  // (the click after a hold that started Select)
+      if (selecting) { e.preventDefault(); togglePick(); return; }
+      if (e.target.closest(".vi-chev")) { isOpen() ? closeOpen() : openIt(); return; }
+      if (isOpen() || e.target.closest("input, button, a, textarea, select")) return;
+      openIt();
+    });
+    head.addEventListener("keydown", (e) => {
+      if (e.target !== head || (e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      if (selecting) togglePick(); else openIt();
+    });
+    el.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !isOpen() || e.target.closest("textarea, input")) return;
+      e.preventDefault();
+      closeOpen();
+      head.focus({ preventScroll: true });
+    });
+    // Holding a closed card down starts Select with it ticked (moving 8 px, a scroll, doesn't).
+    let press = null;
+    const endPress = () => { if (press) { clearTimeout(press.timer); press = null; } };
+    head.addEventListener("pointerdown", (e) => {
+      if (e.button > 0 || selecting || isOpen() || e.target.closest("button, a, input")) return;
+      const p = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      p.timer = setTimeout(() => {
+        if (press !== p) return;
+        press = null;
+        heldAt = Date.now();
+        buzz("tick");
+        setSelecting(true, v);
+      }, PICK_HOLD_MS);
+      press = p;
+    });
+    head.addEventListener("pointermove", (e) => {
+      if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) endPress();
+    });
+    for (const type of ["pointerup", "pointercancel", "pointerleave"]) head.addEventListener(type, endPress);
+    head.addEventListener("contextmenu", (e) => { if (!isOpen()) e.preventDefault(); });  // (a phone's own long-press menu)
+
+    drawClosed();
+    el.__pick();
+    if (openId === v.id && !selecting) openIt();
+    return el;
+  }
+
+  function visible() {
+    let items = all;
+    if (st.folder) items = items.filter((v) => inPicks(v, st.folder));  // (one folder, or several: folderpicks.js)
+    if (st.important) items = items.filter((v) => v.important);  // (the ! beside the folder button)
+    const [from, to] = rangeBounds(st.range, st.from, st.to);
+    if (st.dateField === "reviewed" || st.dateField === "learned") {
+      // (answered, or first remembered, in that time: from the answer log)
+      if (from !== null || to !== null) {
+        items = items.filter((v) => answerSeconds(log[uidOf(v)], st.dateField).some((t) => (from === null || t >= from) && (to === null || t < to)));
+      }
+    } else {
+      const when = (v) => (st.dateField === "changed" ? v.updated_at || v.created_at : v.created_at);
+      if (from !== null) items = items.filter((v) => when(v) >= from);
+      if (to !== null) items = items.filter((v) => when(v) < to);
+    }
+    if (st.filters.length) {
+      const ctx = { folders, cards: cardStates(log), days: answerDays(log), today: dayNumber() };
+      items = items.filter((v) => matches(v, st.filters, ctx));
+    }
+    const sorted = [...items].sort(SORTS[st.sort][1]);
+    if (!justAdded.size) return sorted;
+    const fresh = sorted.filter((v) => justAdded.has(v.id)).sort((a, b) => b.created_at - a.created_at);  // in the order typed
+    return [...fresh, ...sorted.filter((v) => !justAdded.has(v.id))];
+  }
+
+  // ----- the reviewer -----
+  /** The words a review covers: the open folders', or all of them. Never narrowed by the search box or the dates. */
+  const reviewWords = () => (hasFolder(st.folder) ? all.filter((v) => inPicks(v, st.folder)) : all);
+
+  /** The Review box, and with the prototype vocab_top the strip that shows the same in one line (review/vocabstrip.js). */
+  function renderReview() {
+    paintReview();
+    if (!strip) return;
+    const banner = $(".review-banner");
+    strip.draw({ ...boxShows, hidden: banner.hidden, disabled: banner.disabled, go: banner.querySelector(".rb-go").textContent,
+      scope: st.folder && st.folder !== "none" ? folderName(st.folder) || "" : "", all, log });
+  }
+  let boxShows = { state: "", head: "", line: "", own: false, due: 0, fresh: 0 };  // what the box shows (the strip too)
+
+  function paintReview() {
+    const banner = $(".review-banner");
+    banner.hidden = Boolean(st.q);
+    renderProgress();
+    // The box's look follows what is waiting (the owner's pick, 2026-11-30: "B solid colour agreed"; review.css): all
+    // of it teal when cards are due, a softer plum when only new words are, a dashed outline with a tick when all is
+    // done. The count is big, and Start sits right beside it.
+    const look = (state, { n = "", head = "", line = "", tick = false } = {}) => {
+      boxShows = { ...boxShows, state, head, line, own: false };
+      banner.classList.remove("due", "fresh", "done");
+      if (state) banner.classList.add(state);
+      banner.querySelector(".rb-icon").innerHTML = tick ? TICK_ICON : CARDS_ICON;
+      banner.querySelector(".rb-n").textContent = n;
+      banner.querySelector("strong").textContent = head;
+      banner.querySelector(".rb-sub").innerHTML = `<span class="rb-run"></span>`;
+      banner.querySelector(".rb-run").textContent = line;
+    };
+    // No words yet (or none in the open folder): the box stays where it always is, in its usual colour
+    // (the owner: "colored as if it did have words"), with nothing to start.
+    const none = !reviewWords().length;
+    banner.disabled = none;
+    if (banner.hidden || none) {
+      goal.close(); $("#goal").hidden = true;
+      if (banner.hidden) return;
+      banner.classList.remove("idle", "out");
+      getWords = false;
+      banner.querySelector(".rb-k").textContent = "Review";
+      banner.querySelector(".rb-go").textContent = "";
+      look("", { line: "No cards to study" });
+      fitReview();
+      return;
+    }
+    const o = overview(reviewWords(), log);
+    // A "new words" goal that wants more new words today than the day's allowance lets in: the banner offers
+    // them too (one session's worth: the setting stays as it is).
+    const offer = goalOffer(reviewWords(), log, all);  // (the goal counts the whole language's answers)
+    const extra = offer ? offer.extra : 0;
+    reviewBonus = extra > 0 ? offer.bonus : 0;
+    // ...and when it wants some but none are waiting, the card says so (the goal card offers where to get them).
+    const noneLeft = Boolean(offer && offer.none);
+    $("#goal").hidden = !o.askable;
+    if (!strip) goal.update(all, log);  // the whole day's goal, whichever folder is open (with the strip: in its sheet)
+    const scope = st.folder && st.folder !== "none" ? folderName(st.folder) : "";
+    const ready = o.due + o.fresh + extra > 0;
+    // Everything done and the goal wants new words that aren't there: the banner turns the brand's purple and
+    // its button takes the learner to the Library's Words course for more (the owner, 2026-11-16).
+    getWords = !ready && o.askable && noneLeft;
+    banner.classList.toggle("idle", !ready && !o.askable);
+    banner.classList.toggle("out", getWords);
+    banner.querySelector(".rb-k").textContent = scope ? `Review “${scope}”` : "Review";
+    banner.querySelector(".rb-go").textContent = ready ? "Start" : getWords ? "Find words" : !o.askable ? "Open" : "";
+    const fresh = o.fresh + extra;  // (a "new words" goal's extra ones are new words too)
+    boxShows.due = o.due; boxShows.fresh = fresh;
+    if (o.due) {
+      look("due", { n: String(o.due), head: o.due === 1 ? "card due" : "cards due",
+        line: noneLeft ? "no new words left to learn" : fresh === 1 ? "and 1 new word" : fresh ? `and ${fresh} new words` : "" });
+    } else if (ready) {
+      look("fresh", { n: String(fresh), head: fresh === 1 ? "new word to learn" : "new words to learn" });
+    } else if (!o.askable) {
+      look("", { line: "Words that have a meaning turn up here as flashcards." });
+    } else {
+      // all done: when the next cards come back, or, for a goal that wants new words, that none are left
+      const next = o.next;
+      look("done", { head: "All caught up", tick: true, line: noneLeft ? "No new words left for your goal"
+        : !next ? ""
+        : cardsBack(next.count, next.days) });
+      // ("3 cards back in 3 weeks" is one sentence, written in already in the reader's language: review/seeit.js)
+      if (!noneLeft && next) banner.querySelector(".rb-run").setAttribute("translate", "no");
+      boxShows.own = !noneLeft && Boolean(next);  // (the strip leaves it alone too)
+    }
+    fitReview();
+  }
+
+  /** The banner's line stops before its button. When it is longer than the room it has, it
+   * slides along to its end and back by itself (review.css), at an easy reading pace. */
+  function fitReview() {
+    const line = $(".review-banner .rb-sub");
+    line.classList.remove("scroll");
+    const hidden = line.scrollWidth - line.clientWidth;  // how much of the line doesn't fit
+    if (!line.clientWidth || hidden < 2) return;
+    line.style.setProperty("--rb-shift", `${-(hidden + 4)}px`);
+    // (sliding at about 40 px a second, 40% of the cycle each way; the waits at each end are a tenth of it: review.css)
+    line.style.setProperty("--rb-time", `${Math.max(4, hidden / 16).toFixed(1)}s`);
+    line.classList.add("scroll");
+  }
+  // The room changes with the window (and is nothing at all while the page is hidden).
+  const reviewRoom = new ResizeObserver(fitReview);
+  reviewRoom.observe($(".review-banner"));
+  // The day's goal under the banner; changing its new words a day changes the banner's "new" count too.
+  // Its "Send to …" link sits in the row under it, beside "Add words".
+  // (the review calendar first: the day's "Send to Google Calendar" button sits in its head, as an icon; the owner,
+  // 2026-11-25: "make it an icon on the actual calendar … where it's already tracking the days")
+  const calendar = heatmap($("#heatmap"));
+  const goal = goalBar($("#goal"), { sendSlot: $("#heatmap .hm-send") });
+  $("#goal").addEventListener("goalchange", renderReview);
+
+  // The long-term goal and the review calendar (review/longgoalview.js, review/heatmapview.js): over every
+  // answer on record, whichever folder is open; hidden while searching (the list is then narrowed).
+  // (a "new words" goal can open the reviewer with the extra new words today's part needs)
+  const longgoal = longGoal($("#longgoal"), { onLearn: (extra) => startReview(extra) });
+  function renderProgress() {
+    const box = $("#progress");
+    box.hidden = Boolean(st.q) || (!all.length && !Object.keys(log || {}).length);
+    if (box.hidden || strip) return;  // (with the strip, the goal and the calendar are in its sheet)
+    longgoal.update(log, all);
+    calendar.update(all, log);
+  }
+
+  let getWords = false;  // the banner is the "Find words" one (renderReview)
+  let reviewBonus = 0;  // the extra new words a "new words" goal wants today (renderReview works it out)
+  /** Open the reviewer; `extra`: new words allowed today beyond the day's own number (a goal's). */
+  function startReview(extra = reviewBonus) {
+    closeOpen();  // (its edits saved: the cards show them)
+    openReview({
+      extraNew: extra,
+      words: reviewWords(), allWords: all, log, playSnippet, say, highlight,
+      scope: st.folder && st.folder !== "none" ? folderName(st.folder) || "" : "",
+      onDelete: (v) => { all = all.filter((x) => x !== v); selected.delete(v.id); },  // a word deleted from its card
+      // (the back's Folders tool, as the open word's: the list is drawn again when the reviewer closes)
+      folders: () => folders,
+      setFolder: (w, uid, on) => applyFolder([w], uid, on, { redraw: false }),
+      newFolder,
+      onClose: () => { audio.pause(); stopDevice(); if (view.isConnected) renderAll(); },  // meanings and notes may have been edited on a card
+      // ("Get more words" on "All caught up", prototype "more_words": the reviewer goes, and this page's folders open)
+      chooseFolder: ({ close }) => { close(); if (view.isConnected) folderSheet(); },
+    });
+  }
+
+  // The rows are drawn a few at a time as the end of the list comes near, so a list of thousands (a DLI
+  // course's whole vocabulary) opens at once. The open word's row is always among the first drawn.
+  const ROWS = 150;
+  let moreRows = null;
+  function drawRows(items) {
+    if (moreRows) { moreRows.disconnect(); moreRows = null; }
+    let drawn = 0;
+    const draw = (upto) => {
+      const frag = document.createDocumentFragment();
+      for (const end = Math.min(items.length, upto); drawn < end; drawn++) frag.append(item(items[drawn]));
+      list.append(frag);
+    };
+    const openAt = openId == null ? -1 : items.findIndex((v) => v.id === openId);
+    draw(Math.max(ROWS, openAt + 1));
+    if (drawn >= items.length) return;
+    if (typeof IntersectionObserver === "undefined") { draw(items.length); return; }
+    const mark = h(`<div class="vlist-more" aria-hidden="true"></div>`);
+    list.append(mark);
+    moreRows = new IntersectionObserver((seen) => {
+      if (!seen.some((e) => e.isIntersecting)) return;
+      moreRows.unobserve(mark);
+      mark.remove();
+      draw(drawn + ROWS);
+      if (drawn < items.length) { list.append(mark); moreRows.observe(mark); } else { moreRows.disconnect(); moreRows = null; }
+    }, { rootMargin: "1200px 0px" });
+    moreRows.observe(mark);
+  }
+
+  function renderAll() {
+    if (st.folder) st.folder = livePicks(st.folder, folders);  // (a folder since deleted drops out)
+    // The open card is put away (saved) and opened again in the new list, if it is still in it.
+    const reopen = openId;
+    closeOpen();
+    openId = reopen;
+    renderFolderButton();
+    renderSortButton();
+    const items = visible();
+    const filtered = items.length !== all.length;
+    $("#count").textContent = `${items.length}${filtered ? ` of ${all.length}` : ""} item${items.length === 1 ? "" : "s"}`;
+    list.innerHTML = "";
+    if (!items.length) {
+      list.append(h(`<div class="empty">${st.important && all.length && !all.some((v) => v.important)
+        ? "No words are marked important yet. Tap the ! in a word's popup, or Important among a word's tools."
+        : all.length ? "No words match these filters." : st.q ? "No matches." : `No saved words yet.<p class="small">${TIP}</p>`}</div>`));
+    }
+    drawRows(items);
+    if (!open) openId = null;  // (no longer listed: it stays closed)
+    shown = items;
+    renderBulk();
+    renderReview();
+  }
+
+  /** Check every listed card's Word and Sentence buttons again (see item()). */
+  function refreshQuick() {
+    for (const el of list.querySelectorAll(".vocab-item")) if (el.__quick) el.__quick();
+  }
+
+  async function load() {
+    const [items, fl, answers] = await Promise.all([
+      api(`/vocab${st.q ? `?q=${encodeURIComponent(st.q)}` : ""}`),
+      api("/vocab/folders"),
+      loadLog().catch(() => log),  // the list still works if the reviewer's record can't be read
+    ]);
+    log = answers;
+    // (the open word keeps its own copy: the one being edited)
+    all = items.map((v) => (open && open.v.id === v.id ? open.v : { ...v, folders: v.folders || [] }));
+    folders = sortFolders(fl);
+    renderAll();
+    // Whether this device has a voice for the cards' languages (a moment's work, asked once): a card
+    // with nothing it can play, in a language with no voice here, then shows no buttons.
+    learnVoices(all.map(cardLanguage)).then((changed) => { if (changed && view.isConnected) refreshQuick(); }, () => {});
+  }
+
+  // ----- wiring -----
+  $("#review").onclick = () => { if (getWords) openGetWords({ chooseFolder: folderSheet }); else startReview(); };
+  const pickedItems = () => all.filter((v) => selected.has(v.id));
+  const below = (e) => { const r = e.currentTarget.getBoundingClientRect(); return [r.left, r.bottom + 4]; };
+  $("#folder-pick").onclick = folderSheet;
+  // The controller's shoulder buttons (padscreens.js): the folder before or after the one on show.
+  $("#folder-pick").addEventListener("folderstep", (e) => chooseFolder(stepFolder(st.folder, folders, e.detail)));
+  $("#sort-pick").onclick = sortSheet;
+  const paintImportant = () => {
+    const b = $("#imp-only");
+    b.setAttribute("aria-pressed", String(st.important));
+    b.classList.toggle("on", st.important);
+  };
+  $("#imp-only").onclick = () => { st.important = !st.important; savePrefs(); paintImportant(); renderAll(); };
+  paintImportant();
+  $("#select-mode").onclick = () => setSelecting(!selecting);
+  $("#bulk-done").onclick = () => setSelecting(false);
+  $("#bulk-add").onclick = (e) => folderMenu(...below(e), pickedItems(), "add");
+  $("#bulk-remove").onclick = (e) => folderMenu(...below(e), pickedItems(), "remove");
+  $("#bulk-send").onclick = (e) => sendMenu(...below(e), pickedItems());
+  $("#bulk-delete").onclick = () => removeWords(pickedItems());
+  // Important for every ticked word (or, when they all are, for none of them): first in reviews and new words.
+  $("#bulk-important").onclick = async () => {
+    const words = pickedItems();
+    if (!words.length) return;
+    const on = !words.every((v) => v.important);
+    const now = Date.now() / 1000;
+    try {
+      for (const v of words) {
+        if (Boolean(v.important) === on) continue;
+        await api(`/vocab/${v.id}`, { method: "PATCH", body: { important: on } });
+        v.important = on ? 1 : 0;
+        v.updated_at = now;
+      }
+      toast(on ? t("{0} marked important", words.length) : t("{0} no longer marked important", words.length));
+    } catch (e) { toast(e.message, { error: true }); }
+    renderAll();
+  };
+  $("#select-all").onclick = () => {
+    const every = shown.every((v) => selected.has(v.id));
+    for (const v of shown) every ? selected.delete(v.id) : selected.add(v.id);
+    for (const el of list.querySelectorAll(".vocab-item")) if (el.__pick) el.__pick();
+    renderBulk();
+  };
+
+  let debounce;
+  /** The search box read again: its words are searched by the computer or the phone (as before), the rest
+   * (folder:, is:, dates) narrows the list here. */
+  function runSearch() {
+    const asked = parseQuery($("#q").value);
+    st.filters = asked.filters;
+    if (asked.text !== st.q) { st.q = asked.text; load(); } else renderAll();
+  }
+  $("#q").oninput = (e) => {
+    clearTimeout(debounce);
+    // "folder:", "is:" or a date word just typed: a list (or two dates) to pick from.
+    const trig = trigger(e.target.value, e.target.selectionStart ?? e.target.value.length);
+    if (trig) { searchPicker(trig); return; }
+    debounce = setTimeout(runSearch, 200);
+  };
+
+  // ----- the search box's pickers (review/vocabsearch.js) -----
+  function searchPicker(trig) {
+    const input = $("#q");
+    const put = (value) => {
+      const r = insertFilter(input.value, trig, value);
+      input.value = r.text;
+      input.focus();
+      try { input.setSelectionRange(r.caret, r.caret); } catch { /* not every box can */ }
+      runSearch();
+    };
+    if (DATE_OPS.includes(trig.op)) { datePicker(trig, put); return; }
+    const options = trig.op === "folder"
+      ? [{ value: "none", label: t("Not in any folder") }, ...folders.map((f) => ({ value: f.name, label: f.name, n: folderCount(all, f.uid) }))]
+      : [{ value: "new", label: t("New: never answered") }, { value: "due", label: t("Due today") },
+         { value: "learned", label: t("Learned: remembered at least once") }, { value: "important", label: t("Important: marked with a flag") }];
+    const m = openModal({ title: trig.op === "folder" ? "Pick a folder" : "Show only" });
+    m.body.innerHTML = `<div class="sp">
       <input type="search" class="sp-filter" placeholder="Type to narrow the list" aria-label="Narrow the list">
       <p class="sp-hint muted small">Pieces with spaces between them can be in any order: b c o finds “vocabulary”. ~ in front of a word leaves it out.</p>
       <div class="sp-list" role="listbox" aria-label="Choices"></div>
-    </div>`;const s=i.body.querySelector(".sp-filter"),a=i.body.querySelector(".sp-list");i.body.querySelector(".sp-hint").hidden=e.op!=="folder";let u=[],b=0;const l=()=>{u=n.filter(p=>ao(s.value,p.label)),b=Math.min(b,Math.max(0,u.length-1)),a.innerHTML=u.length?u.map((p,m)=>`<button type="button" class="sp-opt${m===b?" on":""}" role="option" aria-selected="${m===b}" data-i="${m}">
-        <span class="name" dir="auto">${we(p.label)}</span>${p.n!==void 0?`<span class="muted">${p.n}</span>`:""}</button>`).join(""):'<p class="muted small">Nothing matches.</p>'},S=p=>{const m=u[p];m&&(i.close(),o(m.value))};s.oninput=()=>{b=0,l()},s.onkeydown=p=>{const m=p.key==="ArrowDown"||p.ctrlKey&&p.key==="n",k=p.key==="ArrowUp"||p.ctrlKey&&(p.key==="p"||p.key==="h");m||k?(p.preventDefault(),b=(b+(m?1:-1)+u.length)%Math.max(1,u.length),l(),a.querySelector(".on")?.scrollIntoView({block:"nearest"})):p.key==="Enter"&&(p.preventDefault(),S(b))},a.onclick=p=>{const m=p.target.closest(".sp-opt");m&&S(Number(m.dataset.i))},l(),s.focus()}function yt(e,t){const n=ce({title:{added:"Words added",edited:"Words changed",reviewed:"Words reviewed",learned:"Words first learned"}[e.op]}),i=ro(Ue());n.body.innerHTML=`<div class="sp">
+    </div>`;
+    const filter = m.body.querySelector(".sp-filter"), listBox = m.body.querySelector(".sp-list");
+    m.body.querySelector(".sp-hint").hidden = trig.op !== "folder";
+    let shownOpts = [], at = 0;
+    const draw = () => {
+      shownOpts = options.filter((o) => fuzzy(filter.value, o.label));
+      at = Math.min(at, Math.max(0, shownOpts.length - 1));
+      listBox.innerHTML = shownOpts.length ? shownOpts.map((o, i) => `<button type="button" class="sp-opt${i === at ? " on" : ""}" role="option" aria-selected="${i === at}" data-i="${i}">
+        <span class="name" dir="auto">${esc(o.label)}</span>${o.n !== undefined ? `<span class="muted">${o.n}</span>` : ""}</button>`).join("")
+        : `<p class="muted small">Nothing matches.</p>`;
+    };
+    const pick = (i) => { const o = shownOpts[i]; if (!o) return; m.close(); put(o.value); };
+    filter.oninput = () => { at = 0; draw(); };
+    filter.onkeydown = (e) => {
+      const down = e.key === "ArrowDown" || (e.ctrlKey && e.key === "n"), up = e.key === "ArrowUp" || (e.ctrlKey && (e.key === "p" || e.key === "h"));
+      if (down || up) { e.preventDefault(); at = (at + (down ? 1 : -1) + shownOpts.length) % Math.max(1, shownOpts.length); draw(); listBox.querySelector(".on")?.scrollIntoView({ block: "nearest" }); }
+      else if (e.key === "Enter") { e.preventDefault(); pick(at); }
+    };
+    listBox.onclick = (e) => { const b = e.target.closest(".sp-opt"); if (b) pick(Number(b.dataset.i)); };
+    draw();
+    filter.focus();
+  }
+
+  /** Two dates (either may be left empty) or a quick choice, for added:, edited:, reviewed: and learned:. */
+  function datePicker(trig, put) {
+    const titles = { added: "Words added", edited: "Words changed", reviewed: "Words reviewed", learned: "Words first learned" };
+    const m = openModal({ title: titles[trig.op] });
+    const today = dayIso(dayNumber());
+    m.body.innerHTML = `<div class="sp">
       <div class="rv-chips sp-quick"><button type="button" data-q="1">Today</button><button type="button" data-q="7">Last 7 days</button><button type="button" data-q="30">Last 30 days</button></div>
-      <div class="vs-dates"><input type="date" class="sp-from" aria-label="From" max="${i}"><span class="muted">to</span><input type="date" class="sp-to" aria-label="To" max="${i}"></div>
+      <div class="vs-dates"><input type="date" class="sp-from" aria-label="From" max="${today}"><span class="muted">to</span><input type="date" class="sp-to" aria-label="To" max="${today}"></div>
       <div class="sp-foot"><button type="button" class="primary sp-use" disabled>Use these dates</button></div>
-    </div>`;const s=n.body.querySelector(".sp-from"),a=n.body.querySelector(".sp-to"),u=n.body.querySelector(".sp-use"),b=()=>{u.disabled=!Ye(s.value,a.value)};s.oninput=b,a.oninput=b,u.onclick=()=>{const l=Ye(s.value,a.value);l&&(n.close(),t(l))};for(const l of n.body.querySelectorAll("[data-q]"))l.onclick=()=>{n.close(),t(l.dataset.q)};s.focus()}const Pe=e=>{const t=me().map(o=>o.id);return`/api/vocab/export/${e}${t.length===g.length&&!r.q?"":`?ids=${encodeURIComponent(t.join(","))}`}`},wt=async()=>{await Co()&&(q("Building the Anki deck with audio…",{timeout:4e3}),Re(Pe("apkg"),"tamkeen-vocab.apkg"))},X=(e="one",{start:t=null,addNow:o=!1,added:n=null,paste:i=""}={})=>wo({mode:e,start:t,addNow:o,paste:i,existing:()=>g,folders:y,folder:mo(r.folder),onFolder:s=>{y.some(a=>a.uid===s.uid)||(y.push(s),y.splice(0,y.length,...ue(y)),h.isConnected&&re())},onAdded:s=>{G=new Set(s.map(a=>a.id)),h.isConnected&&de().then(()=>F.firstElementChild&&F.firstElementChild.scrollIntoView({block:"nearest",behavior:"smooth"}),()=>{}),n&&n(s)}});d("#add-words").onclick=()=>X(),d("#ask-voice").onclick=()=>ko({existing:()=>g,addCards:(e,t)=>X("one",{start:e,addNow:!0,added:t})});async function kt(){const{addPictures:e}=await import("../picturebatch.js"),t=e(me());q(t?w("Adding pictures to {0} cards, a few seconds apart. Settings → Card voices shows how it's going.",t):w("Every card shown already has a picture (or none was found for it)."))}return d("#more").onclick=e=>{const t=e.currentTarget.getBoundingClientRect();ke(t.left,t.bottom+6,"",[{label:"Add words",icon:v("plus",16),run:()=>X()},{label:"Scan words",icon:v("camera",16),run:()=>X("scan")},...Se("converse_prompts")?[{label:"Paste words from your chat",icon:v("import",16),run:async()=>X("paste",{paste:await eo(xt)})}]:[],{label:"Export CSV",icon:v("page",16),run:()=>Re(Pe("csv"),"tamkeen-vocab.csv")},{label:"Export for Anki",icon:v("send",16),run:wt},...et()?[{label:"Add pictures",icon:v("image",16),run:kt}]:[],...Lt()?[{label:_t(),icon:v("settings",16),run:()=>{location.hash=qt}},{label:Tt,icon:v("folder",16),run:Et}]:[]])},await de(),et()&&import("../picturebatch.js").then(e=>e.resumeWaiting()).catch(()=>{}),yo("vocab",ee,[{target:"#review",title:"Review",text:"Your saved words as flashcards. It shows how many are due today and how many are new: press it to start."},...$?[{target:"#vstrip .vs-info",title:"Your progress",text:"The thin bar along its bottom fills as you finish today's cards. Tap here for today's numbers, your long-term goal and a calendar of your reviews."}]:[{target:"#goal",title:"Daily goal",text:"How many new words you want to learn each day. Change it here."},{target:"#longgoal",title:"Long-term goal",text:"A goal for the next month or three. It shows the pace still needed, and a missed day just spreads the rest out."},{target:"#heatmap",title:"Your reviews",text:"One square a day: the darker, the more cards you reviewed. Tap a day to see its number."}],{target:"#add-words",title:"Add words",text:"Type or paste new words, one or many at a time, or scan a photo of a list. Tamkeen can fill in their meanings, example sentences and audio, or you can."},{target:"#q",title:"Search",text:"Find a saved word by the word itself or by its meaning. Type folder:, is:due or reviewed:7 to narrow it further."},{target:"#folder-pick",title:"Folders",text:"The folder on show. Tap it to choose another, or to make, rename or send one; Review then covers just its words."},{target:"#sort-pick",title:"Sort and filter",text:"Change the order, or show only the words added or changed on certain days."},{target:"#select-mode",title:"Select",text:"Tick several words to put them in a folder, send them to a friend or delete them together."},{target:"#list .vocab-item",title:"A saved word",text:"Tap a word to open it: hear it, put any part of it right, make a mnemonic, or find it an example sentence."},{target:"#more",title:"More",text:"Add words, scan words from a photo, export your words for Anki or as a spreadsheet, and Anki's settings."}]),()=>{B(),it(),ze(),Ce.disconnect(),ge.close(),Le.close(),_e.close(),z&&z.close()}}
-//# sourceMappingURL=vocab.js.map
+    </div>`;
+    const from = m.body.querySelector(".sp-from"), to = m.body.querySelector(".sp-to"), use = m.body.querySelector(".sp-use");
+    const check = () => { use.disabled = !dateValue(from.value, to.value); };
+    from.oninput = check; to.oninput = check;
+    use.onclick = () => { const v = dateValue(from.value, to.value); if (!v) return; m.close(); put(v); };
+    for (const b of m.body.querySelectorAll("[data-q]")) b.onclick = () => { m.close(); put(b.dataset.q); };
+    from.focus();
+  }
+  const exportUrl = (fmt) => {
+    const ids = visible().map((v) => v.id);
+    return `/api/vocab/export/${fmt}${ids.length === all.length && !st.q ? "" : `?ids=${encodeURIComponent(ids.join(","))}`}`;
+  };
+  // "Export for Anki" is an Anki deck file (.apkg) on every device: the cards, their layout and
+  // each word's audio in one file that Anki and AnkiDroid import.
+  const exportAnki = async () => {
+    if (!(await ankiHelp())) return;
+    toast("Building the Anki deck with audio…", { timeout: 4000 });
+    download(exportUrl("apkg"), "tamkeen-vocab.apkg");
+  };
+  // "Add words": the card builder (components/wordbuilder.js). The open folder's cards go into it; the
+  // new cards come first in the list, lit up for a moment, whatever it is sorted by. "Scan words" opens
+  // it on Scan (a photo of a list, components/wordscan.js).
+  const openAdd = (mode = "one", { start = null, addNow = false, added = null, paste = "" } = {}) => openWordBuilder({
+    mode,
+    start,
+    addNow,
+    paste,
+    existing: () => all,
+    folders,
+    folder: firstFolder(st.folder),  // (several open: the first; the builder puts new cards in one)
+    onFolder: (f) => {  // a folder made in the builder shows among the folders at once
+      if (folders.some((x) => x.uid === f.uid)) return;
+      folders.push(f);
+      folders.splice(0, folders.length, ...sortFolders(folders));  // (in place: the open Add words box holds this list)
+      if (view.isConnected) renderFolderButton();
+    },
+    onAdded: (cards) => {
+      justAdded = new Set(cards.map((v) => v.id));
+      if (view.isConnected) load().then(() => list.firstElementChild && list.firstElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" }), () => {});
+      if (added) added(cards);
+    },
+  });
+  $("#add-words").onclick = () => openAdd();
+  // The microphone beside it: "How do I say colorful in Spanish?", then "add it" (components/voiceask.js). Its cards
+  // are made by Add words itself, straight away.
+  $("#ask-voice").onclick = () => openVoiceAsk({
+    existing: () => all,
+    addCards: (start, added) => openAdd("one", { start, addNow: true, added }),
+  });
+  async function addShownPictures() {
+    const { addPictures } = await import("../picturebatch.js");
+    const n = addPictures(visible());
+    toast(n ? t("Adding pictures to {0} cards, a few seconds apart. Settings → Card voices shows how it's going.", n)
+      : t("Every card shown already has a picture (or none was found for it)."));
+  }
+  // The ⋯ menu: the things used now and then.
+  $("#more").onclick = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    showMenu(r.left, r.bottom + 6, "", [
+      { label: "Add words", icon: icon("plus", 16), run: () => openAdd() },
+      { label: "Scan words", icon: icon("camera", 16), run: () => openAdd("scan") },
+      // Words saved in an AI chat (prototype converse_prompts, chatwords.js): what the clipboard holds, in "Paste a list"
+      ...(feature("converse_prompts") ? [{ label: "Paste words from your chat", icon: icon("import", 16), run: async () => openAdd("paste", { paste: await chatClipboard(readClipboard) }) }] : []),
+      { label: "Export CSV", icon: icon("page", 16), run: () => download(exportUrl("csv"), "tamkeen-vocab.csv") },
+      { label: "Export for Anki", icon: icon("send", 16), run: exportAnki },
+      // Pictures for the cards shown (a folder, or all): picturebatch.js, a few seconds apart (prototype card_pictures_openverse)
+      ...(openverseOn() ? [{ label: "Add pictures", icon: icon("image", 16), run: addShownPictures }] : []),
+      ...(ankiSyncHere() ? [ // (no Anki sync on the iPhone or in the web app: only the export)
+        { label: ankiSettingsLabel(), icon: icon("settings", 16), run: () => { location.hash = ANKI_SETTINGS; } },  // Settings, at its Anki part
+        { label: MOVE_LABEL, icon: icon("folder", 16), run: moveToLanguageDecks },
+      ] : []),
+    ]);
+  };
+  await load();
+  // Cards that waited for the picture sites to come back get their pictures now (picturebatch.js, prototype card_pictures_openverse)
+  if (openverseOn()) import("../picturebatch.js").then((m) => m.resumeWaiting()).catch(() => {});
+
+  firstVisitTour("vocab", page, [
+    { target: "#review", title: "Review",
+      text: "Your saved words as flashcards. It shows how many are due today and how many are new: press it to start." },
+    ...(top ? [{ target: "#vstrip .vs-info", title: "Your progress",
+      text: "The thin bar along its bottom fills as you finish today's cards. Tap here for today's numbers, your long-term goal and a calendar of your reviews." }] : [
+    { target: "#goal", title: "Daily goal", text: "How many new words you want to learn each day. Change it here." },
+    { target: "#longgoal", title: "Long-term goal",
+      text: "A goal for the next month or three. It shows the pace still needed, and a missed day just spreads the rest out." },
+    { target: "#heatmap", title: "Your reviews",
+      text: "One square a day: the darker, the more cards you reviewed. Tap a day to see its number." }]),
+    { target: "#add-words", title: "Add words",
+      text: "Type or paste new words, one or many at a time, or scan a photo of a list. Tamkeen can fill in their meanings, example sentences and audio, or you can." },
+    { target: "#q", title: "Search", text: "Find a saved word by the word itself or by its meaning. Type folder:, is:due or reviewed:7 to narrow it further." },
+    { target: "#folder-pick", title: "Folders",
+      text: "The folder on show. Tap it to choose another, or to make, rename or send one; Review then covers just its words." },
+    { target: "#sort-pick", title: "Sort and filter", text: "Change the order, or show only the words added or changed on certain days." },
+    { target: "#select-mode", title: "Select", text: "Tick several words to put them in a folder, send them to a friend or delete them together." },
+    { target: "#list .vocab-item", title: "A saved word",
+      text: "Tap a word to open it: hear it, put any part of it right, make a mnemonic, or find it an example sentence." },
+    { target: "#more", title: "More", text: "Add words, scan words from a photo, export your words for Anki or as a spreadsheet, and Anki's settings." },
+  ]);
+  return () => { closeOpen(); stopSnippet(); stopDevice(); reviewRoom.disconnect(); goal.close(); longgoal.close(); calendar.close(); if (strip) strip.close(); };
+}

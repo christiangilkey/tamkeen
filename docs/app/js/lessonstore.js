@@ -1,2 +1,260 @@
-import{api as m,audioUrl as E,saveSettings as A,state as k,uploadVideo as F}from"./app.js";import{cardFor as I}from"./addwords.js";import{feature as $}from"./prototype.js";import{STATE_KEY as y,cleanLesson as b,cleanState as x,cleanWords as C,dropLesson as O,fromClass as U,liveLessons as q,matchFiles as S,newLessonId as P,putLesson as z,splitItems as D,unpackLesson as B}from"./lessons.js";import{acceptInto as T,gunzipText as R,unpackTranscript as V}from"./sharetext.js";const W=()=>k.status&&k.status.settings||{};export const EVENT="tamkeen:lessons";export async function readState(){try{const t=await m("/settings");return k.status&&k.status.settings&&(k.status.settings[y]=t[y]),x(t[y])}catch{return x(W()[y])}}async function L(t){const n=await A({[y]:t}),a=x(n&&n[y]||t);k.status&&k.status.settings&&(k.status.settings[y]=a);try{window.dispatchEvent(new CustomEvent(EVENT))}catch{}return a}export async function lessonList(t=""){return q(await readState(),t)}export async function getLesson(t){const a=(await readState())[t];return a&&!a.gone?a:null}export async function saveLesson(t){const n=z(await readState(),t);return(await L(n))[t.id]||b(t)}export async function removeLesson(t){const n=[];for(const a of[t.passage,...t.tracks.filter(u=>u.kind==="file").map(u=>u.uid)]){const u=await episodeByUid(a);u&&n.push(u.id)}n.length&&await m("/episodes/delete",{method:"POST",body:{ids:n}}).catch(()=>null),await L(O(await readState(),t.id)),await import("./pagestore.js").then(a=>a.forgetPages(t.id)).catch(()=>null)}export async function episodeByUid(t){if(!t)return null;try{return await m(`/episodes/uid/${encodeURIComponent(t)}`)}catch{return null}}export async function passageBlocks(t){const n=await episodeByUid(t.passage);if(!n)return{episode:null,blocks:[]};const a=await m(`/episodes/${n.id}/transcript`);return{episode:n,blocks:(a.segments||[]).map(u=>({kind:String(u.kind||"p"),text:String(u.text||"")}))}}export async function savePassage(t,n){return m("/books",{method:"POST",body:{guid:`file:lesson:${t.id}`,title:t.title,author:"",lang:t.lang||"",list:"lessons",blocks:n.length?n:[{kind:"p",text:t.title}]}})}export async function addTrack(t,n,{title:a="",transcribe:u=!0,onProgress:o=()=>{}}={}){const e={"audio/mpeg":"mp3","audio/wav":"wav","audio/x-wav":"wav","audio/ogg":"ogg","audio/mp4":"m4a","audio/flac":"flac","audio/webm":"webm","audio/aac":"aac"}[String(n.type||"").toLowerCase()]||"mp3",r=n instanceof File&&/\.[a-z0-9]{2,4}$/i.test(n.name)?n:new File([n],`${(a||"track").replace(/[\\/:*?"<>|]+/g," ").trim()||"track"}.${e}`,{type:n.type||"audio/mpeg"}),f=await F(r,o,{lesson:!0,transcribe:u,title:a||r.name.replace(/\.[^.]+$/,"")});return{uid:f.uid||f.id,id:f.id,title:f.title||a}}export async function createLesson({title:t,lang:n,items:a,key:u={},audio:o=[],onStep:e=()=>{}}){const{blocks:r,questions:f,spots:d}=D(a);let c=b({id:P(),title:t,lang:n,made:Date.now()/1e3,updated:Date.now()/1e3,questions:f,key:u,tracks:[],spots:d,linked:1});const l=await savePassage(c,r);c={...c,passage:l.uid||l.id,lang:c.lang||l.language||""},c=await saveLesson(c);const i=S(c.spots,o.map(s=>s.name));for(const[s,w]of o.entries()){e({done:s,of:o.length,name:w.name});const g=w.blob instanceof File?w.blob:new File([w.blob],w.name,{type:w.blob.type||""}),h=await addTrack(c,g,{title:w.name.replace(/\.[^.]+$/,""),onProgress:p=>e({done:s+p,of:o.length,name:w.name})});c=await saveLesson({...c,tracks:[...c.tracks,{uid:h.uid,title:h.title,kind:"file"}],spots:c.spots.map(p=>p.id===i[s]?{...p,track:h.uid}:p)})}return e({done:o.length,of:o.length}),c}export async function addAudioFiles(t,n,{onStep:a=()=>{},isAudio:u=()=>!0}={}){let o=t;const e=[...n].filter(u).sort((d,c)=>d.name.localeCompare(c.name,void 0,{numeric:!0})),r=S(o.spots||[],e.map(d=>d.name));let f=0;for(const[d,c]of e.entries()){a({done:d,of:e.length,name:c.name});const l=await addTrack(o,c,{title:c.name.replace(/\.[^.]+$/,""),onProgress:i=>a({done:d+i,of:e.length,name:c.name})});r[d]&&f++,o=await saveLesson({...o,tracks:[...o.tracks,{uid:l.uid,title:l.title,kind:"file"}],spots:(o.spots||[]).map(i=>i.id===r[d]?{...i,track:l.uid}:i)})}return a({done:e.length,of:e.length}),{rec:o,matched:f,general:e.length-f}}export function trackOfEpisode(t){const a=String(t.audio_type||"")==="video/youtube"?"youtube":/^https?:/i.test(String(t.feed_url||""))?"podcast":"episode";return{uid:t.uid||t.id,title:t.title||"",kind:a}}export async function trackBlob(t){const n=await E(t.id);if(!n)throw new Error("no audio");const a=await fetch(n);if(!a.ok)throw new Error(`audio ${a.status}`);return a.blob()}export async function takeAssigned(t,n,a,{onStep:u=()=>{}}={}){const o=B(n),e=U(await readState(),t.id);let r=b({...e||{},id:e?e.id:P(),title:o.title||t.title,lang:o.lang||t.language||"",made:e?e.made:Date.now()/1e3,questions:o.questions,key:{},answers:e?e.answers:t.answers,handed:e?e.handed:Date.parse(t.handed_at||"")/1e3||0,tracks:e?e.tracks:[],from:{lesson:t.id,cls:t.class,class_name:t.class_name,teachers:t.teachers,version:0,due:t.due||"",words_at:e&&e.from?e.from.words_at:"",took:e&&e.from?e.from.took:0}});const f=await savePassage(r,o.blocks);r={...r,passage:f.uid||f.id,lang:r.lang||f.language||""};const d=[],c=[];for(const[i,s]of o.tracks.entries()){const w=d.length;u({done:i,of:o.tracks.length,name:s.title});const g=s.segments?V({segments:s.segments}):null,h=r.tracks[i];if(s.kind==="file"){let p=h&&h.kind==="file"?await episodeByUid(h.uid):null;if(!p){const _=await a(s.file.name),v=await addTrack(r,new File([_],`${s.title}.${s.file.name.split(".").pop()}`,{type:s.file.mime}),{title:s.title,transcribe:!g});p={id:v.id,uid:v.uid}}g&&g.segments&&await m(`/episodes/${p.id}/transcript`,{method:"PUT",body:{segments:g.segments,model:"teacher"}}),d.push({uid:p.uid||p.id,title:s.title,kind:"file"})}else if(s.kind==="youtube"){const p=await T(m,{kind:"youtube",url:`https://www.youtube.com/watch?v=${s.youtube.id}`,title:s.youtube.title||s.title,subtitle:s.youtube.channel,language:r.lang||null},{...g||{},model:"teacher"});p.episode&&d.push({uid:p.episode.uid||p.episode.id,title:s.title,kind:"youtube"})}else if(s.kind==="podcast"){const p=await T(m,{kind:"podcast",...s.podcast,title:s.podcast.title||s.title,language:r.lang||null},{...g||{},model:"teacher"});p.episode&&(p.keptOwn&&g&&g.segments&&await m(`/episodes/${p.episode.id}/transcript`,{method:"PUT",body:{segments:g.segments,model:"teacher"}}),d.push({uid:p.episode.uid||p.episode.id,title:s.title,kind:"podcast"}))}c[i]=d.length>w?d[d.length-1].uid:""}u({done:o.tracks.length,of:o.tracks.length});const l=(o.spots||[]).map(i=>({id:i.id,name:i.name,at:i.at,qid:i.qid,track:i.trackIndex>=0&&c[i.trackIndex]||""}));return r=await saveLesson({...r,tracks:d,spots:l,from:{...r.from,version:t.version}}),$("file_pages")&&await K(r,t,a).catch(()=>null),r}async function K(t,n,a){const{pageParts:u,unpackPages:o}=await import("./pagepack.js"),e=u(n.files);if(!e.length)return;const r=[];for(const d of e)r.push(await R(await a(d)));const f=o(r);f&&await(await import("./pagestore.js")).savePages(t.id,f)}export async function addStudyWords(t,n,a){const u=C(n);if(!u.length)return 0;const o=`${t.title}`.slice(0,60);let e=null;try{e=(await m(`/vocab/folders?language=${encodeURIComponent(a||t.lang||"")}`)||[]).find(i=>i.name===o)||null,e||(e=await m("/vocab/folders",{method:"POST",body:{name:o,language:a||t.lang||""}}))}catch{e=null}const r=new Set;let f=0;if(e)try{const l=await m(`/vocab?folder=${encodeURIComponent(e.uid)}`);for(const i of Array.isArray(l)?l:l.items||[])r.add(i.text)}catch{}let d=u.filter(l=>!r.has(l.word));if($("word_pool")&&e&&d.length){const l=a||t.lang||"";let i=[];try{i=await m("/vocab")}catch{}i=Array.isArray(i)?i:i&&i.items||[];const s=new Set,w=new Set;for(const g of d){const h=I(i,g.word,l);h&&(s.add(h.id),w.add(g))}s.size&&(await m("/vocab/bulk-folders",{method:"POST",body:{ids:[...s],add:[e.uid]}}),d=d.filter(g=>!w.has(g)),f=s.size)}const c=d.map(l=>({text:l.word,sentence:l.sentence,source:t.title,language:a||t.lang||"",folders:e?[e.uid]:[]}));for(let l=0;l<c.length;l+=100)await m("/vocab/batch",{method:"POST",body:{cards:c.slice(l,l+100)}});return c.length+f}
-//# sourceMappingURL=lessonstore.js.map
+// Lesson bundles on this device: making a lesson from what was read out of the files, keeping its record, putting
+// its parts back together, and taking in a lesson a DLI teacher sent (lessons.js has the rules; this file talks to
+// the app's /api, which the computer's server and the phones' backend.js both answer the same way).
+
+import { api, audioUrl, saveSettings, state, uploadVideo } from "./app.js";
+import { cardFor } from "./addwords.js";
+import { feature } from "./prototype.js";
+import { STATE_KEY, cleanLesson, cleanState, cleanWords, dropLesson, fromClass, liveLessons, matchFiles, newLessonId, putLesson, splitItems, unpackLesson } from "./lessons.js";
+import { acceptInto, gunzipText, unpackTranscript } from "./sharetext.js";
+
+const settings = () => (state.status && state.status.settings) || {};
+export const EVENT = "tamkeen:lessons";
+
+/** Every lesson kept here ({id: record}), read afresh. */
+export async function readState() {
+  try {
+    const s = await api("/settings");
+    if (state.status && state.status.settings) state.status.settings[STATE_KEY] = s[STATE_KEY];
+    return cleanState(s[STATE_KEY]);
+  } catch { return cleanState(settings()[STATE_KEY]); }
+}
+
+async function writeState(next) {
+  // (the app's own saver: the computer merges it with what is kept; a phone keeps it and syncs it soon after)
+  const out = await saveSettings({ [STATE_KEY]: next });
+  const kept = cleanState((out && out[STATE_KEY]) || next);
+  if (state.status && state.status.settings) state.status.settings[STATE_KEY] = kept;
+  try { window.dispatchEvent(new CustomEvent(EVENT)); } catch { /* no window (tests) */ }
+  return kept;
+}
+
+/** The lessons to show for `lang` (and those with no language), newest first. */
+export async function lessonList(lang = "") { return liveLessons(await readState(), lang); }
+export async function getLesson(id) { const s = await readState(); const r = s[id]; return r && !r.gone ? r : null; }
+
+/** Keep a changed record (its answers, its questions…). Resolves to the record as kept. */
+export async function saveLesson(rec) {
+  const next = putLesson(await readState(), rec);
+  const kept = await writeState(next);
+  return kept[rec.id] || cleanLesson(rec);
+}
+
+/** Remove a lesson from this device and the learner's others: its record, its passage and its own audio files
+ *  (a YouTube video or podcast it pointed at stays in the Library). */
+export async function removeLesson(rec) {
+  const ids = [];
+  for (const uid of [rec.passage, ...rec.tracks.filter((t) => t.kind === "file").map((t) => t.uid)]) {
+    const ep = await episodeByUid(uid);
+    if (ep) ids.push(ep.id);
+  }
+  if (ids.length) await api("/episodes/delete", { method: "POST", body: { ids } }).catch(() => null);
+  await writeState(dropLesson(await readState(), rec.id));
+  await import("./pagestore.js").then((m) => m.forgetPages(rec.id)).catch(() => null); // (its pages, if kept here)
+}
+
+/** The episode an uid names on this device, or null. */
+export async function episodeByUid(uid) {
+  if (!uid) return null;
+  try { return await api(`/episodes/uid/${encodeURIComponent(uid)}`); } catch { return null; }
+}
+
+/** The passage's blocks (headings, paragraphs) as stored. */
+export async function passageBlocks(rec) {
+  const ep = await episodeByUid(rec.passage);
+  if (!ep) return { episode: null, blocks: [] };
+  const t = await api(`/episodes/${ep.id}/transcript`);
+  return { episode: ep, blocks: (t.segments || []).map((s) => ({ kind: String(s.kind || "p"), text: String(s.text || "") })) };
+}
+
+/** Store (or replace) a lesson's passage. Resolves to its episode. */
+export async function savePassage(rec, blocks) {
+  return api("/books", { method: "POST", body: {
+    guid: `file:lesson:${rec.id}`, title: rec.title, author: "", lang: rec.lang || "", list: "lessons",
+    blocks: blocks.length ? blocks : [{ kind: "p", text: rec.title }],
+  } });
+}
+
+/** Add one audio file to a lesson as a track (own audio, in the lessons' list). `transcribe: false` when its
+ *  transcript comes with it (a teacher's). Resolves to {uid, id, title}. */
+export async function addTrack(rec, file, { title = "", transcribe = true, onProgress = () => {} } = {}) {
+  // (a sound taken out of a PDF or Word file is a Blob with no name: it gets one, with the ending its type says,
+  // since the app tells audio by the file's ending)
+  const ext = { "audio/mpeg": "mp3", "audio/wav": "wav", "audio/x-wav": "wav", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/flac": "flac",
+                "audio/webm": "webm", "audio/aac": "aac" }[String(file.type || "").toLowerCase()] || "mp3";
+  const named = file instanceof File && /\.[a-z0-9]{2,4}$/i.test(file.name) ? file
+    : new File([file], `${(title || "track").replace(/[\\/:*?"<>|]+/g, " ").trim() || "track"}.${ext}`, { type: file.type || "audio/mpeg" });
+  const ep = await uploadVideo(named, onProgress, { lesson: true, transcribe, title: title || named.name.replace(/\.[^.]+$/, "") });
+  return { uid: ep.uid || ep.id, id: ep.id, title: ep.title || title };
+}
+
+/** A new lesson from what the files gave (lessonfiles.js + lessonparse.js findQuestions):
+ *  {title, lang, items, key, audio: [{name, blob}]}. `onStep({done, of, name})` hears each track's upload. */
+export async function createLesson({ title, lang, items, key = {}, audio = [], onStep = () => {} }) {
+  const { blocks, questions, spots } = splitItems(items);
+  let rec = cleanLesson({ id: newLessonId(), title, lang, made: Date.now() / 1000, updated: Date.now() / 1000, questions, key, tracks: [], spots, linked: 1 });
+  const ep = await savePassage(rec, blocks);
+  rec = { ...rec, passage: ep.uid || ep.id, lang: rec.lang || ep.language || "" };
+  rec = await saveLesson(rec);
+  // (sound files picked with the document go to the spots its links make, by name: prototype lesson_links)
+  const forSpot = matchFiles(rec.spots, audio.map((a) => a.name));
+  for (const [n, a] of audio.entries()) {
+    onStep({ done: n, of: audio.length, name: a.name });
+    const file = a.blob instanceof File ? a.blob : new File([a.blob], a.name, { type: a.blob.type || "" });
+    const t = await addTrack(rec, file, { title: a.name.replace(/\.[^.]+$/, ""),
+      onProgress: (f) => onStep({ done: n + f, of: audio.length, name: a.name }) });
+    rec = await saveLesson({ ...rec, tracks: [...rec.tracks, { uid: t.uid, title: t.title, kind: "file" }],
+      spots: rec.spots.map((sp) => (sp.id === forSpot[n] ? { ...sp, track: t.uid } : sp)) });
+  }
+  onStep({ done: audio.length, of: audio.length });
+  return rec;
+}
+
+/** Sound files added to a lesson (Add audio with several files, a folder, or files dropped on it): each goes to the sound
+ *  spot with its name (prototype lesson_links), the rest are the lesson's general audio. Only sound files are taken, in
+ *  file-name order. `onStep({done, of, name})` hears the uploads. Resolves to {rec, matched, general}. */
+export async function addAudioFiles(recIn, files, { onStep = () => {}, isAudio = () => true } = {}) {
+  let rec = recIn;
+  const list = [...files].filter(isAudio).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const forSpot = matchFiles(rec.spots || [], list.map((f) => f.name));
+  let matched = 0;
+  for (const [n, f] of list.entries()) {
+    onStep({ done: n, of: list.length, name: f.name });
+    const t = await addTrack(rec, f, { title: f.name.replace(/\.[^.]+$/, ""), onProgress: (x) => onStep({ done: n + x, of: list.length, name: f.name }) });
+    if (forSpot[n]) matched++;
+    rec = await saveLesson({ ...rec, tracks: [...rec.tracks, { uid: t.uid, title: t.title, kind: "file" }],
+      spots: (rec.spots || []).map((sp) => (sp.id === forSpot[n] ? { ...sp, track: t.uid } : sp)) });
+  }
+  onStep({ done: list.length, of: list.length });
+  return { rec, matched, general: list.length - matched };
+}
+
+/** An item already in the Library (a podcast episode, YouTube video, own audio…) as a lesson's track. */
+export function trackOfEpisode(ep) {
+  const type = String(ep.audio_type || "");
+  const kind = type === "video/youtube" ? "youtube" : /^https?:/i.test(String(ep.feed_url || "")) ? "podcast" : "episode";
+  return { uid: ep.uid || ep.id, title: ep.title || "", kind };
+}
+
+/** A track's sound file, for sending it to a class: the file itself (own audio) as a Blob. */
+export async function trackBlob(ep) {
+  const url = await audioUrl(ep.id);
+  if (!url) throw new Error("no audio");
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`audio ${res.status}`);
+  return res.blob();
+}
+
+// ---------------------------------------------------------------- a lesson from a DLI teacher
+/** Take in a lesson a class received (dlilessons.js myLessons item + its downloaded pack): its passage, each track
+ *  with the teacher's transcript, and a record that remembers where it came from. `download(name)` resolves to one
+ *  of its files as a Blob. Done again for a newer version, the same lesson is brought up to date in place (answers
+ *  are kept). Resolves to the record. */
+export async function takeAssigned(item, packRaw, download, { onStep = () => {} } = {}) {
+  const pack = unpackLesson(packRaw);
+  const before = fromClass(await readState(), item.id);
+  let rec = cleanLesson({
+    ...(before || {}), id: before ? before.id : newLessonId(), title: pack.title || item.title, lang: pack.lang || item.language || "",
+    made: before ? before.made : Date.now() / 1000, questions: pack.questions, key: {},
+    answers: before ? before.answers : item.answers, handed: before ? before.handed : Date.parse(item.handed_at || "") / 1000 || 0,
+    tracks: before ? before.tracks : [],
+    from: { lesson: item.id, cls: item.class, class_name: item.class_name, teachers: item.teachers, version: 0, due: item.due || "",
+            words_at: before && before.from ? before.from.words_at : "", took: before && before.from ? before.from.took : 0 },
+  });
+  const ep = await savePassage(rec, pack.blocks);
+  rec = { ...rec, passage: ep.uid || ep.id, lang: rec.lang || ep.language || "" };
+  const tracks = [];
+  const uidAt = []; // (the uid each of the teacher's tracks got here, by its number; "" when it couldn't be added)
+  for (const [n, t] of pack.tracks.entries()) {
+    const had = tracks.length;
+    onStep({ done: n, of: pack.tracks.length, name: t.title });
+    const text = t.segments ? unpackTranscript({ segments: t.segments }) : null;
+    const old = rec.tracks[n];
+    if (t.kind === "file") {
+      let target = old && old.kind === "file" ? await episodeByUid(old.uid) : null;
+      if (!target) {
+        const blob = await download(t.file.name);
+        const made = await addTrack(rec, new File([blob], `${t.title}.${t.file.name.split(".").pop()}`, { type: t.file.mime }),
+          { title: t.title, transcribe: !text });
+        target = { id: made.id, uid: made.uid };
+      }
+      if (text && text.segments) await api(`/episodes/${target.id}/transcript`, { method: "PUT", body: { segments: text.segments, model: "teacher" } });
+      tracks.push({ uid: target.uid || target.id, title: t.title, kind: "file" });
+    } else if (t.kind === "youtube") {
+      const got = await acceptInto(api, { kind: "youtube", url: `https://www.youtube.com/watch?v=${t.youtube.id}`, title: t.youtube.title || t.title,
+                                          subtitle: t.youtube.channel, language: rec.lang || null }, { ...(text || {}), model: "teacher" });
+      if (got.episode) tracks.push({ uid: got.episode.uid || got.episode.id, title: t.title, kind: "youtube" });
+    } else if (t.kind === "podcast") {
+      const got = await acceptInto(api, { kind: "podcast", ...t.podcast, title: t.podcast.title || t.title, language: rec.lang || null },
+        { ...(text || {}), model: "teacher" });
+      if (got.episode) {
+        // (a podcast episode this device had transcribed itself kept its own words: the teacher's go over them)
+        if (got.keptOwn && text && text.segments) await api(`/episodes/${got.episode.id}/transcript`, { method: "PUT", body: { segments: text.segments, model: "teacher" } });
+        tracks.push({ uid: got.episode.uid || got.episode.id, title: t.title, kind: "podcast" });
+      }
+    }
+    uidAt[n] = tracks.length > had ? tracks[tracks.length - 1].uid : "";
+  }
+  onStep({ done: pack.tracks.length, of: pack.tracks.length });
+  // (the teacher's sound spots, pointing at this device's own copies of the tracks)
+  const spots = (pack.spots || []).map((sp) => ({ id: sp.id, name: sp.name, at: sp.at, qid: sp.qid,
+    track: sp.trackIndex >= 0 ? uidAt[sp.trackIndex] || "" : "" }));
+  rec = await saveLesson({ ...rec, tracks, spots, from: { ...rec.from, version: item.version } });
+  if (feature("file_pages")) await takePages(rec, item, download).catch(() => null); // (without them it opens as text)
+  return rec;
+}
+
+/** The lesson's pages, when the teacher sent them with it (prototype file_pages, the owner's 27A; pagepack.js):
+ *  checked and kept on this device as its own, so answers written on them are the questions' answers and go with
+ *  Hand in. A version sent without pages (from a device of the teacher's that hasn't them) leaves those kept here. */
+async function takePages(rec, item, download) {
+  const { pageParts, unpackPages } = await import("./pagepack.js");
+  const names = pageParts(item.files);
+  if (!names.length) return;
+  const parts = [];
+  for (const name of names) parts.push(await gunzipText(await download(name)));
+  const pages = unpackPages(parts);
+  if (pages) await (await import("./pagestore.js")).savePages(rec.id, pages);
+}
+
+/** Study words a teacher gave from a lesson, put in the Vocab once, in a folder named after the lesson. Resolves
+ *  to how many cards were added. */
+export async function addStudyWords(rec, words, language) {
+  const list = cleanWords(words);
+  if (!list.length) return 0;
+  const name = `${rec.title}`.slice(0, 60);
+  let folder = null;
+  try {
+    const folders = await api(`/vocab/folders?language=${encodeURIComponent(language || rec.lang || "")}`);
+    folder = (folders || []).find((f) => f.name === name) || null;
+    if (!folder) folder = await api("/vocab/folders", { method: "POST", body: { name, language: language || rec.lang || "" } });
+  } catch { folder = null; }
+  const have = new Set();
+  let filed = 0;  // (cards they had already, put in the lesson's folder)
+  if (folder) {
+    try {
+      const v = await api(`/vocab?folder=${encodeURIComponent(folder.uid)}`);
+      for (const c of (Array.isArray(v) ? v : v.items || [])) have.add(c.text);
+    } catch { /* add them all */ }
+  }
+  // A study word the student has already (prototype "word_pool"): that card goes in the lesson's folder as well.
+  let todo = list.filter((w) => !have.has(w.word));
+  if (feature("word_pool") && folder && todo.length) {
+    const lang = language || rec.lang || "";
+    let pool = [];
+    try { pool = await api("/vocab"); } catch { /* make them all */ }
+    pool = Array.isArray(pool) ? pool : (pool && pool.items) || [];
+    const ids = new Set(), taken = new Set();
+    for (const w of todo) { const c = cardFor(pool, w.word, lang); if (c) { ids.add(c.id); taken.add(w); } }
+    if (ids.size) {
+      await api("/vocab/bulk-folders", { method: "POST", body: { ids: [...ids], add: [folder.uid] } });
+      todo = todo.filter((w) => !taken.has(w));
+      filed = ids.size;
+    }
+  }
+  const cards = todo.map((w) => ({
+    text: w.word, sentence: w.sentence, source: rec.title, language: language || rec.lang || "", folders: folder ? [folder.uid] : [],
+  }));
+  for (let i = 0; i < cards.length; i += 100) await api("/vocab/batch", { method: "POST", body: { cards: cards.slice(i, i + 100) } });
+  return cards.length + filed;
+}

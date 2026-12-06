@@ -1,2 +1,129 @@
-import{noteChanged as N}from"./progress.js";const m="watched",b="reels:watched",i="watchedAt",s="unwatched";export const KEPT=2e4;function h(){try{const e=JSON.parse(localStorage.getItem(m)||"null");if(Array.isArray(e))return e.map(String);const t=JSON.parse(localStorage.getItem(b)||"[]"),n=Array.isArray(t)?t.map(String):[];return localStorage.setItem(m,JSON.stringify(n)),n}catch{return[]}}function a(e){try{const t=JSON.parse(localStorage.getItem(e)||"{}");return t&&typeof t=="object"&&!Array.isArray(t)?t:{}}catch{return{}}}function g(e,t){const n=Object.keys(t);n.length>KEPT&&n.sort((r,c)=>t[r]-t[c]).slice(0,n.length-KEPT).forEach(r=>delete t[r]);try{localStorage.setItem(e,JSON.stringify(t))}catch{}}function y(e){try{localStorage.setItem(m,JSON.stringify(e.slice(-KEPT)))}catch{}}export function watchedIds(){const e=new Set(h());return e.undone=new Map(Object.entries(a(s)).map(([t,n])=>[t,Number(n)||0])),e}export function markWatched(e){const t=String(e),n=h(),r=a(i);n[n.length-1]===t&&r[t]||(r[t]=Math.max(Date.now(),(Number(a(s)[t])||0)+1),g(i,r),y([...n.filter(c=>c!==t),t]),N(t))}export function unmarkWatched(e){const t=String(e),n=a(s);n[t]=Math.max(Date.now(),(Number(a(i)[t])||0)+1),g(s,n),y(h().filter(r=>r!==t)),N(t)}export function watchTimes(e){const t=String(e);return{done:Number(a(i)[t])||0,undone:Number(a(s)[t])||0}}export const unwatchedIds=()=>Object.keys(a(s));export function takeWatched(e){const t=h(),n=new Set(t),r=[...new Set((e||[]).map(String))].filter(c=>!n.has(c));if(!r.length)return 0;try{localStorage.setItem(m,JSON.stringify([...r,...t].slice(-KEPT)))}catch{}return r.length}export function takeWatchMarks(e){let t=h();const n=new Set(t),r=a(i),c=a(s),p=[];let f=0,S=!1;for(const l of e||[]){if(!l||l.id==null)continue;const o=String(l.id),d=Number(l.done)||0,u=Number(l.undone)||0;if(d>u){if(n.has(o)||(Number(c[o])||0)>=d)continue;p.push(o),n.add(o),(Number(r[o])||0)<d&&(r[o]=d,S=!0),f++}else u>0&&((Number(c[o])||0)<u&&(c[o]=u,S=!0),n.has(o)&&(Number(r[o])||0)<u&&(n.delete(o),t=t.filter(w=>w!==o),f++))}return(p.length||f)&&y([...p,...t]),S&&(g(i,r),g(s,c)),f}export const atEnd=(e,t)=>t>0&&e>=t-Math.min(20,Math.max(2,t*.05)),watchedPill=()=>'<span class="watched-pill">Watched</span>';
-//# sourceMappingURL=watched.js.map
+// Which videos have been watched to the end on this device (YouTube videos and Instagram reels), for the
+// "Watched" label in the brand's purple at the top right of their picture in the Library and on the Reels
+// page (the owner's wish), and everything else finished (a podcast to its end, a page or book read). Kept in this
+// browser, and shared with the user's other devices like progress.js (listensync.js). Shared by the desktop app,
+// the phone and the web app.
+//
+// Marked by hand too (prototype "mark_watched"; the owner, 2026-11-28: "mark videos, reels, and podcasts as watched
+// manually as well, so that way it goes down to the bottom of my list"): the hold menu's Mark as watched
+// (components/itemmenu.js) calls markWatched, and Mark as not watched calls unmarkWatched. For the other devices to
+// learn which came last, each keeps its time: `watchedAt` (when it was finished or marked) and `unwatched` (when it
+// was marked as not watched), sent as the record's done / undone (app/listening.py).
+
+import { noteChanged } from "./progress.js";
+
+const KEY = "watched";
+const OLD_REELS = "reels:watched";  // the Reels page's own list before this one (taken over the first time)
+const AT = "watchedAt";             // {id: ms} when each was finished or marked (since 2026-11-28; older ones have none)
+const UN = "unwatched";             // {id: ms} when each was marked as not watched
+export const KEPT = 20000;                 // the newest this many are remembered (finished on any device: they add up)
+
+function load() {
+  try {
+    const list = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (Array.isArray(list)) return list.map(String);
+    const old = JSON.parse(localStorage.getItem(OLD_REELS) || "[]");
+    const taken = Array.isArray(old) ? old.map(String) : [];
+    localStorage.setItem(KEY, JSON.stringify(taken));
+    return taken;
+  } catch { return []; }
+}
+function loadMap(key) {
+  try { const m = JSON.parse(localStorage.getItem(key) || "{}"); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; } catch { return {}; }
+}
+function storeMap(key, m) {
+  const keys = Object.keys(m);
+  if (keys.length > KEPT) keys.sort((a, b) => m[a] - m[b]).slice(0, keys.length - KEPT).forEach((k) => delete m[k]);
+  try { localStorage.setItem(key, JSON.stringify(m)); } catch { /* storage unavailable */ }
+}
+function storeList(list) {
+  try { localStorage.setItem(KEY, JSON.stringify(list.slice(-KEPT))); } catch { /* storage unavailable */ }
+}
+
+/** The ids of the episodes watched to the end, as a Set (read it once for a whole list). Its `undone` is a Map of
+ *  those marked as not watched, id -> when (libsort.js stateOf: one played to its end then marked so isn't finished). */
+export function watchedIds() {
+  const set = new Set(load());
+  set.undone = new Map(Object.entries(loadMap(UN)).map(([k, v]) => [k, Number(v) || 0]));
+  return set;
+}
+
+/** Note that episode `id` was watched to the end (or marked as watched by hand). */
+export function markWatched(id) {
+  const key = String(id);
+  const list = load();
+  const at = loadMap(AT);
+  if (list[list.length - 1] === key && at[key]) return;
+  // (later than its "not watched" mark, even if this device's clock is behind the one that made it)
+  at[key] = Math.max(Date.now(), (Number(loadMap(UN)[key]) || 0) + 1);
+  storeMap(AT, at);
+  storeList([...list.filter((x) => x !== key), key]);
+  noteChanged(key);
+}
+
+/** Mark episode `id` as not watched (the hold menu's Mark as not watched): it goes back among the unfinished, here and,
+ *  through the sync, on the other devices. */
+export function unmarkWatched(id) {
+  const key = String(id);
+  const un = loadMap(UN);
+  un[key] = Math.max(Date.now(), (Number(loadMap(AT)[key]) || 0) + 1);
+  storeMap(UN, un);
+  storeList(load().filter((x) => x !== key));
+  noteChanged(key);
+}
+
+/** Item `id`'s times for the sync record (listensync.js): {done: when finished or marked (0 if unknown), undone: when
+ *  marked as not watched (0 if never)}. */
+export function watchTimes(id) {
+  const key = String(id);
+  return { done: Number(loadMap(AT)[key]) || 0, undone: Number(loadMap(UN)[key]) || 0 };
+}
+
+/** The ids ever marked as not watched (for listensync.js's first full send). */
+export const unwatchedIds = () => Object.keys(loadMap(UN));
+
+/** Note these finished on another device (listensync.js): not noted as changed here, so not sent back. Returns how
+ *  many were new here. */
+export function takeWatched(ids) {
+  const list = load();
+  const have = new Set(list);
+  const fresh = [...new Set((ids || []).map(String))].filter((x) => !have.has(x));
+  if (!fresh.length) return 0;
+  try { localStorage.setItem(KEY, JSON.stringify([...fresh, ...list].slice(-KEPT))); } catch { /* storage unavailable */ }
+  return fresh.length;
+}
+
+/** Take in what the other devices did ({id, done, undone} records, listensync.js): finished where done is the later,
+ *  not finished where undone is, unless this device's own mark is later still. Not noted as changed here. Returns how
+ *  many changed here. */
+export function takeWatchMarks(items) {
+  let list = load();
+  const have = new Set(list);
+  const at = loadMap(AT), un = loadMap(UN);
+  const fresh = [];
+  let n = 0, touched = false;
+  for (const item of items || []) {
+    if (!item || item.id == null) continue;
+    const key = String(item.id);
+    const done = Number(item.done) || 0, undone = Number(item.undone) || 0;
+    if (done > undone) {
+      if (have.has(key) || (Number(un[key]) || 0) >= done) continue; // (here already, or marked not watched here since)
+      fresh.push(key); have.add(key);
+      if ((Number(at[key]) || 0) < done) { at[key] = done; touched = true; }
+      n++;
+    } else if (undone > 0) {
+      if ((Number(un[key]) || 0) < undone) { un[key] = undone; touched = true; }
+      if (have.has(key) && (Number(at[key]) || 0) < undone) { have.delete(key); list = list.filter((x) => x !== key); n++; }
+    }
+  }
+  if (fresh.length || n) storeList([...fresh, ...list]);
+  if (touched) { storeMap(AT, at); storeMap(UN, un); }
+  return n;
+}
+
+/** Has playback at `t` seconds reached the end of something `dur` seconds long? Its last 5%, but never more
+ * than the last 20 seconds nor less than the last 2 (the end credits of a long video, a reel's last words). */
+export const atEnd = (t, dur) => dur > 0 && t >= dur - Math.min(20, Math.max(2, dur * 0.05));
+
+/** The label on a watched video's picture (put inside a `.thumb` with the picture). */
+export const watchedPill = () => `<span class="watched-pill">Watched</span>`;

@@ -1,10 +1,271 @@
-import{h as N}from"../app.js";import{t as A}from"../i18n.js";import{icon as V}from"../icons.js";import*as E from"../social.js";import{beastById as ne}from"./data.js";import{describe as re}from"./genome.js";import{showcaseGenome as ae}from"./battle.js";import{showcaseOf as se}from"./rules.js";import{cleanProfiles as ie}from"./remote.js";import{animAt as X,beastHeight as z,composeCreature as le,drawLiving as fe,loadImage as ce}from"./render.js";import{getGame as me}from"./game.js";import{BANNER as J,FIRE as M,FLAMES as de,PROPS as Q,ROOM as ue,SPOTS as L,castOf as he,nextSpot as pe,pickGuild as ge}from"./tavernrules.js";import{feature as ye}from"../prototype.js";import{hourOf as ve,nightShare as Z}from"./daylight.js";import{calm as we}from"./daylight-ui.js";import{FRAME_MIN_MS as be,frameWatch as xe,lightingLevel as Me,stepDown as ke}from"./lighting.js";import{drew as Se}from"./away.js";import{TAVERN_WINDOW as G,windowLooks as $e}from"./indoorlight.js";import{floorLight as Ae,indoorLight as Ie}from"./indoor-ui.js";const ee="tamkeenTavernGuild",Ce=24,Le=4e3,Oe=()=>{try{return localStorage.getItem(ee)||""}catch{return""}},Pe=d=>{try{localStorage.setItem(ee,d)}catch{}};export async function tavernBlock(d,b=null){let p=null,h=[];try{if(b)p=b.me,h=b.guilds||[];else{const i=await E.currentUser();if(!i)return;const l=await E.guildsState();p=i.id,h=l&&l.guilds||[]}}catch{return}if(!h.length||!d.isConnected)return;const g=[...new Set(h.flatMap(i=>i.members.map(l=>l.id)))].filter(i=>i!==p),[y,w,I]=await Promise.all([E.gameProfiles(g).then(ie,()=>new Map),E.statusesOf(g).catch(()=>new Map),E.seenAgo(g).catch(()=>new Map)]);if(!d.isConnected)return;const c=new Map;for(const[i,l]of y){const x=ae(l);x&&c.set(i,x)}const a=se(me());a&&c.set(p,a);const s=N(`<section class="tavern card">
+// The guild tavern (a prototype: "guild_tavern" in prototype.js): a room where the favourite creatures of a guild's
+// members spend their time. They wander between the hearth, the bar and the tables, and tapping one shows whose it
+// is and what they are studying. One tavern is shown at a time, on Home and on the Friends tab's Guilds page; arrows
+// switch between my guilds, and the last one looked at is remembered on this device.
+// The owner's choices (2026-11-17): a plain fantasy tavern; one tavern with arrows; creatures live there and a tap
+// shows the owner. The art is web/game-art/tavern/ (hand plans in game/art-src/tavern/plans/); who is inside: tavernrules.js.
+
+import { h } from "../app.js";
+import { t } from "../i18n.js";
+import { icon as lineIcon } from "../icons.js";
+import * as social from "../social.js";
+import { beastById } from "./data.js";
+import { describe } from "./genome.js";
+import { showcaseGenome } from "./battle.js";
+import { showcaseOf } from "./rules.js";
+import { cleanProfiles } from "./remote.js";
+import { animAt, beastHeight, composeCreature, drawLiving, loadImage } from "./render.js";
+import { getGame } from "./game.js";
+import { BANNER, FIRE, FLAMES, PROPS, ROOM, SPOTS, castOf, nextSpot, pickGuild } from "./tavernrules.js";
+import { feature } from "../prototype.js";
+import { hourOf, nightShare } from "./daylight.js";
+import { calm } from "./daylight-ui.js";
+import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown } from "./lighting.js";
+import { drew } from "./away.js";
+import { TAVERN_WINDOW, windowLooks } from "./indoorlight.js";
+import { floorLight, indoorLight } from "./indoor-ui.js";
+
+const KEY = "tamkeenTavernGuild"; // the guild last looked at, on this device
+const SPEED = 24;                 // px a second a creature walks
+const SAY_MS = 4000;              // how long "whose creature is this" stays up
+
+const remembered = () => { try { return localStorage.getItem(KEY) || ""; } catch { return ""; } };
+const remember = (id) => { try { localStorage.setItem(KEY, id); } catch { /* nothing kept: the first guild shows */ } };
+
+/**
+ * Fill `host` with the tavern (it stays hidden when I'm in no guild or not signed in). `given` = {me, guilds} when
+ * the caller has them already (the Guilds page), so nothing is asked for twice.
+ */
+export async function tavernBlock(host, given = null) {
+  let meId = null;
+  let guilds = [];
+  try {
+    if (given) { meId = given.me; guilds = given.guilds || []; }
+    else {
+      const me = await social.currentUser();
+      if (!me) return;
+      const gs = await social.guildsState();
+      meId = me.id;
+      guilds = (gs && gs.guilds) || [];
+    }
+  } catch { return; }
+  if (!guilds.length || !host.isConnected) return;
+  const others = [...new Set(guilds.flatMap((g) => g.members.map((m) => m.id)))].filter((id) => id !== meId);
+  const [profiles, statuses, seen] = await Promise.all([
+    social.gameProfiles(others).then(cleanProfiles, () => new Map()), // (from their devices: checked first, remote.js)
+    social.statusesOf(others).catch(() => new Map()),
+    social.seenAgo(others).catch(() => new Map()),
+  ]);
+  if (!host.isConnected) return; // the page was left meanwhile
+  const genomes = new Map();
+  for (const [id, p] of profiles) { const g = showcaseGenome(p); if (g) genomes.set(id, g); }
+  const mine = showcaseOf(getGame());
+  if (mine) genomes.set(meId, mine);
+
+  const card = h(`<section class="tavern card">
     <div class="tavern-head">
-      <button type="button" class="ghost icon tavern-prev" title="Previous guild" aria-label="Previous guild">${V("back",18)}</button>
+      <button type="button" class="ghost icon tavern-prev" title="Previous guild" aria-label="Previous guild">${lineIcon("back", 18)}</button>
       <div class="tavern-title"><strong></strong><span class="small muted">Guild tavern</span></div>
-      <button type="button" class="ghost icon tavern-next" title="Next guild" aria-label="Next guild">${V("ahead",18)}</button>
+      <button type="button" class="ghost icon tavern-next" title="Next guild" aria-label="Next guild">${lineIcon("ahead", 18)}</button>
     </div>
     <div class="tavern-scene"></div>
     <p class="small muted tavern-foot"></p>
-  </section>`),C=s.querySelector(".tavern-prev"),O=s.querySelector(".tavern-next");C.hidden=O.hidden=h.length<2;let k=ge(h,Oe()),S=null;function q(i){S&&S.dispose(),k=i,Pe(i.id),s.querySelector(".tavern-title strong").textContent=i.name;const l=he(i.members,{meId:p,genomes:c,seen:I}),x=l.inside.length,P=[x===0?A("No one's creature is here yet."):x===1?A("1 creature inside: tap it to see whose it is."):A("{0} creatures inside: tap one to see whose it is.",x)];l.out&&P.push(l.out===1?A("1 more is out for now."):A("{0} more are out for now.",l.out)),l.none&&P.push(l.none===1?A("1 member hasn't hatched a creature to show yet."):A("{0} members haven't hatched a creature to show yet.",l.none)),s.querySelector(".tavern-foot").textContent=P.join(" "),S=tavernScene(s.querySelector(".tavern-scene"),l.inside,i,w)}const _=i=>q(h[(h.indexOf(k)+i+h.length)%h.length]);C.onclick=()=>_(-1),O.onclick=()=>_(1),d.replaceChildren(s),d.hidden=!1,q(k)}function Ee(d){const b=d&&Array.isArray(d.studying)?d.studying.find(p=>p&&p.title):null;return b?`Studying: ${b.title}`:d&&d.message?d.message:""}export function tavernScene(d,b,p,h){const{w:g,h:y}=ue,w=N(`<canvas width="${g}" height="${y}"></canvas>`);w.setAttribute("aria-label",`${p.name}'s tavern`);const I=N('<span class="tavern-tag" translate="no"></span>');I.textContent=p.tag||"",I.style.left=`${J.x/g*100}%`,I.style.top=`${J.y/y*100}%`;const c=N('<div class="tavern-say" hidden><b></b><span></span></div>');d.replaceChildren(w,I,c);const a=w.getContext("2d");a.imageSmoothingEnabled=!1;const s={},C={room:"tavern/room.png",fire:"tavern/fire.png",flame:"tavern/flame.png",shadow:"fx/shadow_m.png"},O=()=>ye("indoor_lighting");if(O())for(const e of G.looks)C[`window_${e}`]=`tavern/window_${e}.png`;let k="off",S=-1e9;const q=e=>(e-S>1e3&&(S=e,k=O()?Me():"off"),k),_=xe();for(const e of Q)C[e.id]=`tavern/${e.id}.png`;for(const[e,n]of Object.entries(C))ce(n).then(t=>{s[e]=t});const i=L.map((e,n)=>n).sort((e,n)=>(L[e].kind==="seat"?-1:0)-(L[n].kind==="seat"?-1:0)||Math.random()-.5),l=b.map((e,n)=>{const t=i[n%i.length];return{...e,look:re(e.genome),at:t,to:null,x:L[t].x,y:L[t].y,dir:Math.random()<.5?-1:1,wait:2+Math.random()*8,walkMs:0,seed:n*7+3,frames:{},lastPic:null}}),x=new Map(h);function P(e,n){const t=`${n.anim}|${n.frame}|${n.eyes}`;t in e.frames||(e.frames[t]=null,le(e.look,n).then(m=>{e.frames[t]=m},()=>{delete e.frames[t]}));const f=e.frames[t]||e.lastPic;return f&&(e.lastPic=f),f}function te(e,n){if(e.to===null){if((e.wait-=n)>0)return!1;const u=new Set(l.filter(v=>v!==e).flatMap(v=>[v.at,v.to]).filter(v=>v!==null));if(e.to=pe(Math.random,u,e.at),e.to===null)return e.wait=3,!1}const t=L[e.to],f=t.x-e.x,m=t.y-e.y,o=Math.hypot(f,m),r=Ce*n;return o<=r?(e.x=t.x,e.y=t.y,e.at=e.to,e.to=null,e.wait=5+Math.random()*10,t.kind==="bar"?e.dir=1:t.kind==="fire"?e.dir=-1:t.kind==="seat"&&(e.dir=Math.random()<.5?-1:1),!1):(e.x+=f/o*r,e.y+=m/o*r,Math.abs(f)>1&&(e.dir=f<0?-1:1),e.walkMs+=n*1e3,!0)}function oe(e,n){a.clearRect(0,0,g,y),s.room&&a.drawImage(s.room,0,0);const t=q(e),f=ve();if(t!=="off")for(const{look:o,a:r}of $e(f)){const u=s[`window_${o}`];u&&(a.globalAlpha=r,a.drawImage(u,G.x,G.y),a.globalAlpha=1)}if(s.fire){const o=Math.floor(e/110)%M.frames;a.drawImage(s.fire,o*M.w,0,M.w,M.h,M.x,M.y,M.w,M.h)}s.flame&&de.forEach((o,r)=>{const u=Math.floor(e/160+r*1.7)%4;a.drawImage(s.flame,u*5,0,5,7,o.x,o.y,5,7)}),t!=="off"&&Ae(a,{place:"tavern",hour:f,share:Z(f),lv:t});const m=[...Q.map(o=>({base:o.base,prop:o})),...l.map(o=>({base:o.y,c:o}))].sort((o,r)=>o.base-r.base);for(const o of m){if(o.prop){const U=s[o.prop.id];U&&a.drawImage(U,o.prop.x,o.prop.y);continue}const r=o.c,v=te(r,n)?X(r.look,"walk",r.walkMs):X(r.look,"idle",e,r.seed),K=P(r,v);K&&(s.shadow&&a.drawImage(s.shadow,Math.round(r.x-r.dir*3-s.shadow.width/2),Math.round(r.y-s.shadow.height/2)),a.save(),a.translate(Math.round(r.x),Math.round(r.y)),r.dir<0&&a.scale(-1,1),fe(a,K,r.look,e),a.restore())}t!=="off"&&Ie(a,{place:"tavern",w:g,h:y,hour:f,share:Z(f),now:e,calm:we(),lv:t}),$&&Y()}let $=null,R=0;function Y(){const e=$.y-z($.look)-4;c.style.left=`${Math.max(50,Math.min(g-50,$.x))/g*100}%`,c.style.bottom=`${Math.min(y-30,y-e)/y*100}%`}w.addEventListener("click",e=>{const n=w.getBoundingClientRect(),t=(e.clientX-n.left)/n.width*g,f=(e.clientY-n.top)/n.height*y,m=l.filter(u=>Math.abs(t-u.x)<20&&f<=u.y+4&&f>=u.y-z(u.look)).sort((u,v)=>v.y-u.y)[0];if(!m){c.hidden=!0,$=null;return}$=m;const o=m.genome.name||ne(m.look.beast).name;c.querySelector("b").textContent=m.me?`You · ${o}`:`${m.username} · ${o}`;const r=m.me?"Your favourite creature":Ee(x.get(m.id))||(m.online?"Online now":"");c.querySelector("span").textContent=r,c.querySelector("span").hidden=!r,c.hidden=!1,c.classList.remove("show"),c.offsetWidth,c.classList.add("show"),Y(),clearTimeout(R),R=setTimeout(()=>{c.hidden=!0,$=null},Le)});let T=0,F=performance.now(),B=!1,W=!1,D=-1e9;function j(e){if(B)return;if(!w.isConnected&&W){H();return}if(W=W||w.isConnected,T=requestAnimationFrame(j),e-D<be)return;D=e,Se();const n=Math.min(.1,(e-F)/1e3),t=performance.now();oe(e,n),k!=="off"&&_.add(e-F,performance.now()-t)&&(ke(),S=-1e9),F=e}function H(){B=!0,cancelAnimationFrame(T),clearTimeout(R)}return T=requestAnimationFrame(j),{dispose:H}}
-//# sourceMappingURL=tavern.js.map
+  </section>`);
+  const prev = card.querySelector(".tavern-prev");
+  const next = card.querySelector(".tavern-next");
+  prev.hidden = next.hidden = guilds.length < 2;
+  let current = pickGuild(guilds, remembered());
+  let scene = null;
+  function show(g) {
+    if (scene) scene.dispose();
+    current = g;
+    remember(g.id);
+    card.querySelector(".tavern-title strong").textContent = g.name;
+    const cast = castOf(g.members, { meId, genomes, seen });
+    // (whole sentences, each translated on its own: joined into one line the page's translator can't match them)
+    const n = cast.inside.length;
+    const foot = [n === 0 ? t("No one's creature is here yet.")
+      : n === 1 ? t("1 creature inside: tap it to see whose it is.") : t("{0} creatures inside: tap one to see whose it is.", n)];
+    if (cast.out) foot.push(cast.out === 1 ? t("1 more is out for now.") : t("{0} more are out for now.", cast.out));
+    if (cast.none) foot.push(cast.none === 1 ? t("1 member hasn't hatched a creature to show yet.")
+      : t("{0} members haven't hatched a creature to show yet.", cast.none));
+    card.querySelector(".tavern-foot").textContent = foot.join(" ");
+    scene = tavernScene(card.querySelector(".tavern-scene"), cast.inside, g, statuses);
+  }
+  const step = (by) => show(guilds[(guilds.indexOf(current) + by + guilds.length) % guilds.length]);
+  prev.onclick = () => step(-1);
+  next.onclick = () => step(1);
+  host.replaceChildren(card);
+  host.hidden = false;
+  show(current);
+}
+
+/** "What I'm studying" in a few words, from a status card. */
+function studyingLine(status) {
+  const item = status && Array.isArray(status.studying) ? status.studying.find((x) => x && x.title) : null;
+  if (item) return `Studying: ${item.title}`;
+  return status && status.message ? status.message : "";
+}
+
+/** The room, drawn and alive in `box`: `inside` from tavernrules.castOf. Returns {dispose}. */
+export function tavernScene(box, inside, guild, statuses) {
+  const { w: W, h: H } = ROOM;
+  const canvas = h(`<canvas width="${W}" height="${H}"></canvas>`);
+  canvas.setAttribute("aria-label", `${guild.name}'s tavern`);
+  const tag = h(`<span class="tavern-tag" translate="no"></span>`);
+  tag.textContent = guild.tag || "";
+  tag.style.left = `${(BANNER.x / W) * 100}%`;
+  tag.style.top = `${(BANNER.y / H) * 100}%`;
+  const say = h(`<div class="tavern-say" hidden><b></b><span></span></div>`);
+  box.replaceChildren(canvas, tag, say);
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  const art = {};
+  const files = { room: "tavern/room.png", fire: "tavern/fire.png", flame: "tavern/flame.png", shadow: "fx/shadow_m.png" };
+  // (prototype "indoor_lighting", indoorlight.js: the light inside, by the village's clock; the window's panes by the time
+  // of day, drawn over room.png's own night sky, and the room lit by its hearth, its candles and the window)
+  const lit = () => feature("indoor_lighting");
+  if (lit()) for (const look of TAVERN_WINDOW.looks) files[`window_${look}`] = `tavern/window_${look}.png`;
+  let lightLv = "off", lightLvAt = -1e9;
+  const lightLevel = (now) => {
+    if (now - lightLvAt > 1000) { lightLvAt = now; lightLv = lit() ? lightingLevel() : "off"; }
+    return lightLv;
+  };
+  const lightWatch = frameWatch();
+  for (const p of PROPS) files[p.id] = `tavern/${p.id}.png`;
+  for (const [k, f] of Object.entries(files)) loadImage(f).then((img) => { art[k] = img; });
+
+  // Each creature starts at its own spot (the seats first, so the tavern looks lived in), then wanders.
+  const order = SPOTS.map((_, i) => i).sort((a, b) => (SPOTS[a].kind === "seat" ? -1 : 0) - (SPOTS[b].kind === "seat" ? -1 : 0) || Math.random() - 0.5);
+  const cast = inside.map((m, i) => {
+    const at = order[i % order.length];
+    return { ...m, look: describe(m.genome), at, to: null, x: SPOTS[at].x, y: SPOTS[at].y, dir: Math.random() < 0.5 ? -1 : 1,
+             wait: 2 + Math.random() * 8, walkMs: 0, seed: i * 7 + 3, frames: {}, lastPic: null };
+  });
+  const status = new Map(statuses);
+
+  function frameOf(c, pose) {
+    const key = `${pose.anim}|${pose.frame}|${pose.eyes}`;
+    if (!(key in c.frames)) {
+      c.frames[key] = null; // being made: the last picture shows meanwhile
+      composeCreature(c.look, pose).then((pic) => { c.frames[key] = pic; }, () => { delete c.frames[key]; });
+    }
+    const pic = c.frames[key] || c.lastPic;
+    if (pic) c.lastPic = pic;
+    return pic;
+  }
+
+  function move(c, dt) {
+    if (c.to === null) {
+      if ((c.wait -= dt) > 0) return false;
+      const taken = new Set(cast.filter((o) => o !== c).flatMap((o) => [o.at, o.to]).filter((i) => i !== null));
+      c.to = nextSpot(Math.random, taken, c.at);
+      if (c.to === null) { c.wait = 3; return false; }
+    }
+    const goal = SPOTS[c.to];
+    const dx = goal.x - c.x, dy = goal.y - c.y;
+    const d = Math.hypot(dx, dy);
+    const stepPx = SPEED * dt;
+    if (d <= stepPx) {
+      c.x = goal.x; c.y = goal.y; c.at = c.to; c.to = null;
+      c.wait = 5 + Math.random() * 10;
+      if (goal.kind === "bar") c.dir = 1; else if (goal.kind === "fire") c.dir = -1; else if (goal.kind === "seat") c.dir = Math.random() < 0.5 ? -1 : 1;
+      return false;
+    }
+    c.x += (dx / d) * stepPx;
+    c.y += (dy / d) * stepPx;
+    if (Math.abs(dx) > 1) c.dir = dx < 0 ? -1 : 1;
+    c.walkMs += dt * 1000;
+    return true;
+  }
+
+  function draw(now, dt) {
+    ctx.clearRect(0, 0, W, H);
+    if (art.room) ctx.drawImage(art.room, 0, 0);
+    const lv = lightLevel(now), hour = hourOf();
+    if (lv !== "off") for (const { look, a } of windowLooks(hour)) { // (the sky through the window: dawn, day, dusk, night)
+      const pane = art[`window_${look}`];
+      if (!pane) continue; // (not in yet: room.png's own night sky)
+      ctx.globalAlpha = a; ctx.drawImage(pane, TAVERN_WINDOW.x, TAVERN_WINDOW.y); ctx.globalAlpha = 1;
+    }
+    if (art.fire) {
+      const f = Math.floor(now / 110) % FIRE.frames;
+      ctx.drawImage(art.fire, f * FIRE.w, 0, FIRE.w, FIRE.h, FIRE.x, FIRE.y, FIRE.w, FIRE.h);
+    }
+    if (art.flame) FLAMES.forEach((p, i) => {
+      const f = Math.floor(now / 160 + i * 1.7) % 4;
+      ctx.drawImage(art.flame, f * 5, 0, 5, 7, p.x, p.y, 5, 7);
+    });
+    if (lv !== "off") floorLight(ctx, { place: "tavern", hour, share: nightShare(hour), lv }); // (the window's sun on the floor, under the tables and the creatures)
+    // Furniture and creatures, back to front, so a table hides the legs of whoever sits behind it.
+    const things = [...PROPS.map((p) => ({ base: p.base, prop: p })), ...cast.map((c) => ({ base: c.y, c }))].sort((a, b) => a.base - b.base);
+    for (const t of things) {
+      if (t.prop) { const img = art[t.prop.id]; if (img) ctx.drawImage(img, t.prop.x, t.prop.y); continue; }
+      const c = t.c;
+      const moving = move(c, dt);
+      const pose = moving ? animAt(c.look, "walk", c.walkMs) : animAt(c.look, "idle", now, c.seed);
+      const pic = frameOf(c, pose);
+      if (!pic) continue;
+      if (art.shadow) ctx.drawImage(art.shadow, Math.round(c.x - c.dir * 3 - art.shadow.width / 2), Math.round(c.y - art.shadow.height / 2));
+      ctx.save();
+      ctx.translate(Math.round(c.x), Math.round(c.y));
+      if (c.dir < 0) ctx.scale(-1, 1);
+      drawLiving(ctx, pic, c.look, now); // (as drawImage(pic, -FRAME / 2, -FRAME): render.js)
+      ctx.restore();
+    }
+    if (lv !== "off") indoorLight(ctx, { place: "tavern", w: W, h: H, hour, share: nightShare(hour), now, calm: calm(), lv }); // (under the name over a creature: that is the page's)
+    if (shown) placeSay();
+  }
+
+  // Tapping a creature: whose it is, and what they are studying.
+  let shown = null;
+  let sayTimer = 0;
+  function placeSay() {
+    const top = shown.y - beastHeight(shown.look) - 4;
+    say.style.left = `${(Math.max(50, Math.min(W - 50, shown.x)) / W) * 100}%`;
+    say.style.bottom = `${(Math.min(H - 30, H - top) / H) * 100}%`;
+  }
+  canvas.addEventListener("click", (e) => {
+    const r = canvas.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * W;
+    const y = ((e.clientY - r.top) / r.height) * H;
+    const hit = cast.filter((c) => Math.abs(x - c.x) < 20 && y <= c.y + 4 && y >= c.y - beastHeight(c.look)).sort((a, b) => b.y - a.y)[0];
+    if (!hit) { say.hidden = true; shown = null; return; }
+    shown = hit;
+    const name = hit.genome.name || beastById(hit.look.beast).name;
+    say.querySelector("b").textContent = hit.me ? `You · ${name}` : `${hit.username} · ${name}`;
+    const line = hit.me ? "Your favourite creature" : studyingLine(status.get(hit.id)) || (hit.online ? "Online now" : "");
+    say.querySelector("span").textContent = line;
+    say.querySelector("span").hidden = !line;
+    say.hidden = false;
+    say.classList.remove("show"); void say.offsetWidth; say.classList.add("show"); // (measuring restarts the fade)
+    placeSay();
+    clearTimeout(sayTimer);
+    sayTimer = setTimeout(() => { say.hidden = true; shown = null; }, SAY_MS);
+  });
+
+  let raf = 0;
+  let last = performance.now();
+  let disposed = false;
+  let seen = false;
+  let lastTs = -1e9;
+  function loop(now) {
+    if (disposed) return;
+    if (!canvas.isConnected && seen) { dispose(); return; } // the page was left
+    seen = seen || canvas.isConnected;
+    raf = requestAnimationFrame(loop);
+    if (now - lastTs < FRAME_MIN_MS) return; // (60 a second at most: lighting.js)
+    lastTs = now;
+    drew();
+    const dt = Math.min(0.1, (now - last) / 1000), t0 = performance.now();
+    draw(now, dt);
+    // (lit: a steady slow spell steps the lighting down a level, as everywhere)
+    if (lightLv !== "off" && lightWatch.add(now - last, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+    last = now;
+  }
+  function dispose() { disposed = true; cancelAnimationFrame(raf); clearTimeout(sayTimer); }
+  raf = requestAnimationFrame(loop);
+  return { dispose };
+}
+

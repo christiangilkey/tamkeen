@@ -1,11 +1,59 @@
-import{api as L,h as l,toast as m,saveClip as Q,showMenu as Z}from"../app.js";import{icon as U}from"../icons.js";import{moreButton as I,onHold as ee,reportPerson as te}from"../components/safetyui.js";import*as n from"../social.js";import{confirmBox as ae}from"../components/modal.js";import{avatar as se}from"../components/avatar.js";import{MEDIA_KINDS as oe,acceptMedia as ne,normalizeMedia as ie,openMedia as re}from"../components/sendmedia.js";import{detectLanguage as ce,langInfo as Y,setLang as le,studyLanguage as G}from"../languages.js";import{askChatNotifications as de}from"../chatnotify.js";import{micProblem as pe}from"../review/pronounce.js";import{pageGuide as ue}from"../components/tour.js";import{t as P}from"../i18n.js";import{readChallenge as he}from"../game/challenge.js";import{appSound as me}from"../appvolume.js";const ye=y=>new Date(y).toLocaleTimeString(void 0,{hour:"numeric",minute:"2-digit"}),ge=y=>new Date(y).toLocaleDateString(void 0,{weekday:"short",month:"short",day:"numeric"}),K=y=>`${Math.floor(y/60)}:${String(Math.floor(y%60)).padStart(2,"0")}`;async function fe(y){let d=null;if(y.folder){const r=(await L("/vocab/folders")).find(g=>g.name===y.folder);d=r?r.uid:(await L("/vocab/folders",{method:"POST",body:{name:y.folder}})).uid}const i=[];for(const r of y.words||[]){const g=await L("/vocab",{method:"POST",body:{text:r.text,meaning:r.meaning||"",notes:r.notes||"",sentence:r.sentence||""}});if(i.push(g.id),r.clip&&r.times)try{await Q(g.id,await n.downloadClip(r.clip),r.times)}catch(S){console.warn("Clip not saved",S)}}return d&&i.length&&await L("/vocab/bulk-folders",{method:"POST",body:{ids:i,add:[d]}}),i.length}export async function render(y,{friendId:d}){de(),y.append(l(`<div class="chat">
+// A conversation with one friend: text, voice notes, and words/folders they shared
+// (each shared item has an "Add to my vocab" button, so this is also the sharing inbox).
+//
+// Messages disappear, Snapchat-style, so nothing piles up in storage: text is deleted for both
+// people once the recipient has seen it and left the chat, a voice note once it has been
+// played, shared words once added or dismissed, and anything unopened after 30 days.
+
+import { api, h, toast, saveClip, showMenu } from "../app.js";
+import { icon } from "../icons.js";
+import { moreButton, onHold, reportPerson } from "../components/safetyui.js";
+import * as social from "../social.js";
+import { confirmBox } from "../components/modal.js";
+import { avatar } from "../components/avatar.js";
+import { MEDIA_KINDS, acceptMedia, normalizeMedia, openMedia } from "../components/sendmedia.js";
+import { detectLanguage, langInfo, setLang, studyLanguage } from "../languages.js";
+import { askChatNotifications } from "../chatnotify.js";
+import { micProblem } from "../review/pronounce.js";
+import { pageGuide } from "../components/tour.js";
+import { t } from "../i18n.js";
+import { readChallenge } from "../game/challenge.js";
+import { appSound } from "../appvolume.js";
+
+const fmtClock = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+const fmtDay = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+const fmtSecs = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+
+/** Copy shared words into this device's vocab (in a new folder when they came as one). */
+async function addShared(payload) {
+  let folderUid = null;
+  if (payload.folder) {
+    const existing = (await api("/vocab/folders")).find((f) => f.name === payload.folder);
+    folderUid = existing ? existing.uid : (await api("/vocab/folders", { method: "POST", body: { name: payload.folder } })).uid;
+  }
+  const ids = [];
+  for (const w of payload.words || []) {
+    const v = await api("/vocab", { method: "POST", body: { text: w.text, meaning: w.meaning || "", notes: w.notes || "", sentence: w.sentence || "" } });
+    ids.push(v.id);
+    if (w.clip && w.times) {
+      // The word's audio: a missing or failed clip never stops the word itself being saved.
+      try { await saveClip(v.id, await social.downloadClip(w.clip), w.times); } catch (e) { console.warn("Clip not saved", e); }
+    }
+  }
+  if (folderUid && ids.length) await api("/vocab/bulk-folders", { method: "POST", body: { ids, add: [folderUid] } });
+  return ids.length;
+}
+
+export async function render(view, { friendId }) {
+  askChatNotifications(); // once: may Tamkeen show friends' messages as notifications? (chatnotify.js)
+  view.append(h(`<div class="chat">
     <div class="chat-head"><a class="btn ghost" href="#/friends" title="Back">←</a>
       <span id="chat-avatar"></span><strong id="chat-name">…</strong><span class="small muted" id="chat-online"></span>
       <span class="spacer"></span><span id="chat-more"></span></div>
     <div class="chat-note small muted">Messages disappear after they're seen · voice notes after they're played</div>
     <div class="chat-list" id="chat-list"><p class="muted" style="text-align:center">Loading…</p></div>
     <form class="chat-compose" id="compose">
-      <button type="button" id="mic" title="Record a voice note (up to 2 minutes)" aria-label="Record a voice note">${U("mic",20)}</button>
+      <button type="button" id="mic" title="Record a voice note (up to 2 minutes)" aria-label="Record a voice note">${icon("mic", 20)}</button>
       <input type="text" id="msg" placeholder="Message" autocomplete="off" maxlength="4000" dir="auto">
       <button type="submit" class="primary" id="send">Send</button>
     </form>
@@ -15,7 +63,352 @@ import{api as L,h as l,toast as m,saveClip as Q,showMenu as Z}from"../app.js";im
       <button type="button" class="ghost" id="rec-cancel">Cancel</button>
       <button type="button" class="primary" id="rec-send">Send voice note</button>
     </div>
-  </div>`));const i=e=>y.querySelector(e);ue("chat",y.querySelector(".chat"),[{target:"#chat-list",title:"Your conversation",text:"Messages disappear after they're seen, and voice notes after they're played."},{target:"#mic",title:"Voice notes",text:"Record a voice note of up to 2 minutes: good practice for speaking."},{target:"#msg",title:"Write",text:"Type a message, then Send."}]);const r=i("#chat-list");let g=!1,S=null,V="";const H=new Set,_=new Map,C=me(new Audio);let b=null;C.addEventListener("ended",()=>{b&&(b.textContent=b.dataset.label),b=null});const k={id:d,username:"Friend"};let $=new Set;n.blockedPeople().then(e=>{$=new Set((e||[]).map(t=>t.user_id))}).catch(()=>{}),i("#chat-more").append(I(k,()=>({blocked:$.has(d),onChange:()=>{$.has(d)?$.delete(d):location.hash="#/friends"}}))),n.sb().then(e=>e.from("profiles").select("username, avatar_path").eq("id",d).maybeSingle()).then(async({data:e})=>{if(g)return;const t=e&&e.username||"Friend";k.username=t;const c=(await n.onlineAmong([d])).has(d);g||(i("#chat-name").textContent=t,i("#chat-online").textContent=c?"online":"",i("#chat-avatar").replaceChildren(se({username:t,avatar_path:e&&e.avatar_path},{online:c})))}).catch(()=>{});function q(e){if(H.has(e.id))return;H.add(e.id);const t=ge(e.created_at);if(t!==V){V=t;const a=l('<div class="chat-day small muted"></div>');a.textContent=t,r.append(a)}const c=e.sender===S,u=l(`<div class="msg ${c?"mine":"theirs"}"><div class="msg-body"></div><div class="msg-meta small"></div></div>`),A=u.querySelector(".msg-body");if(e.kind==="voice"&&e.payload&&e.payload.path){const a=`▶ Voice note · ${K(e.payload.seconds||0)}`,s=l('<button type="button" class="voice-btn"></button>');s.textContent=a,s.dataset.label=a,s.onclick=async()=>{if(b===s){C.pause(),s.textContent=a,b=null;return}try{b&&(b.textContent=b.dataset.label),s.textContent="Loading…",C.src=await n.voiceUrl(e.payload.path),await C.play(),b=s,s.textContent="❚❚ Playing…",c||n.markSeen([e.id]).catch(()=>{})}catch(v){s.textContent=a,m(`Couldn't play the voice note. ${v.message}`,{error:!0})}},A.append(s)}else if(e.kind==="share"&&e.payload&&e.payload.media){const a=ie(e.payload.media),s=l(`<div class="share-card media-card"><div class="media-kind small"></div><div class="share-title" dir="auto"></div>
-        <div class="share-action row"></div></div>`);s.querySelector(".media-kind").textContent=a?oe[a.kind]:"Something this version of the app can't open",s.querySelector(".share-title").textContent=String(e.payload.media.title||"").slice(0,200);const v=s.querySelector(".share-action"),x=(p="")=>{const o=l('<button type="button" class="primary">Open</button>');return o.onclick=async()=>{o.disabled=!0;try{await re(a,p)}catch(h){h.quiet||m(h.message,{error:!0})}o.disabled=!1},o};if(!a)v.append(l('<span class="small muted">Update the app to open this.</span>'));else if(c)v.append(l(`<span class="small muted">Sent${e.payload.media.transcript||e.payload.media.transcript_path?" with its words":""}</span>`));else{const p=l('<button type="button" class="primary accept">Accept</button>'),o=l('<button type="button" class="ghost">Dismiss</button>');p.onclick=async()=>{p.disabled=o.disabled=!0,p.textContent="Adding…";try{const h=await ne(a,e.payload.media);v.replaceChildren(l('<span class="small muted">✓ Accepted</span>'),x(h)),n.dismissMessage(e.id).catch(()=>{})}catch(h){p.disabled=o.disabled=!1,p.textContent="Accept",m(h.message,{error:!0})}},o.onclick=async()=>{try{await n.removeShareClips(e.payload).catch(()=>{}),await n.dismissMessage(e.id),u.remove()}catch(h){m(h.message,{error:!0})}},v.append(p,o)}A.append(s)}else if(e.kind==="share"&&e.payload){const a=e.payload.words||[],s=l(`<div class="share-card"><div class="share-title"></div><div class="share-words ar"></div>
-        <div class="share-action"></div></div>`);s.querySelector(".share-title").textContent=e.payload.folder?`${e.payload.folder} · ${a.length} word${a.length===1?"":"s"}`:`★ ${a.length} word${a.length===1?"":"s"}`,s.querySelector(".share-words").textContent=a.slice(0,6).map(o=>o.text).join(" · ")+(a.length>6?" …":""),le(s.querySelector(".share-words"),ce(a.map(o=>o.text).join(" ")));const v=a.filter(o=>o.clip).length;v&&(s.querySelector(".share-title").textContent+=` · audio${v===a.length?"":` for ${v}`}`);const x=s.querySelector(".share-action"),p=he(e.payload);if(p){s.classList.add("challenge-card");const o=l(`<div class="share-challenge small">${U("game",16)}<span></span></div>`);if(o.querySelector("span").textContent=c?P("Your folder challenge: you each battle the other's team with these words."):P("A folder challenge: battle their team with these words, as they battle yours."),s.prepend(o),!c&&p.language&&p.language!==G()){const h=l('<div class="small muted"></div>');h.textContent=P("These words are in {0}, not the language you're studying now.",(Y(p.language)||{}).name||p.language),o.after(h)}}if(c)x.append(l('<span class="small muted">Sent</span>'));else{const o=l(`<button type="button" class="${p?"":"primary"}">Add to my vocab</button>`),h=l('<button type="button" class="ghost">Dismiss</button>');if(p){const f=l(`<button type="button" class="primary">${U("game",18)}<span>Battle</span></button>`);f.onclick=async()=>{f.disabled=!0;try{const[{startFriendBattle:O},{cleanProfiles:J}]=await Promise.all([import("../game/battle-ui.js"),import("../game/remote.js")]),E=J(await n.gameProfiles([d])).get(d);!E||!(E.team||[]).length?m(P("{0} has no team online yet.",k.username)):await O(k,E,{words:p.words,folder:p.folder})}catch(O){m(O.message,{error:!0})}f.disabled=!1},x.append(f)}o.onclick=async()=>{o.disabled=h.disabled=!0,o.textContent="Adding…";try{const f=await fe(e.payload);x.innerHTML='<span class="small muted">✓ Added to your vocab</span>',m(`Added ${f} word${f===1?"":"s"}${e.payload.folder?` to the folder “${e.payload.folder}”`:""}.`,{action:{label:"View",run:()=>location.hash="#/vocab"}}),n.removeShareClips(e.payload).catch(()=>{}),n.dismissMessage(e.id).catch(()=>{})}catch(f){o.disabled=h.disabled=!1,o.textContent="Add to my vocab",m(f.message,{error:!0})}},h.onclick=async()=>{try{await n.removeShareClips(e.payload).catch(()=>{}),await n.dismissMessage(e.id),u.remove()}catch(f){m(f.message,{error:!0})}},x.append(o,h)}A.append(s)}else{const a=l('<div class="msg-text" dir="auto"></div>');a.textContent=e.body,A.append(a)}const W=u.querySelector(".msg-meta");if(W.textContent=ye(e.created_at),c){const a=l('<button type="button" class="msg-del" title="Unsend: delete this message for both of you">✕</button>');a.onclick=async()=>{if(await ae("Unsend this message?","It's deleted for both of you.",{ok:"Delete",danger:!0}))try{await n.deleteMessage(e),u.remove()}catch(s){m(s.message,{error:!0})}},W.append(a)}c||ee(u,(a,s)=>Z(a,s,"",[{label:"Report this message",run:()=>te(k,{messageId:e.id,onChange:()=>{location.hash="#/friends"}})}])),_.set(e.id,u),r.append(u)}const N=e=>{const t=e.filter(c=>c.recipient===S&&c.kind==="text"&&!c.read_at).map(c=>c.id);t.length&&n.markSeen(t).catch(()=>{})},T=()=>{r.scrollTop=r.scrollHeight};try{await n.clearSeen(d),n.purgeOldMessages().catch(()=>{});const e=await n.conversation(d);S=e.me,r.innerHTML="",e.messages.length||r.append(l(`<p class="muted chat-empty" style="text-align:center">No messages yet. Say ${Y(G()).hi}</p>`)),e.messages.forEach(q),T(),N(e.messages)}catch(e){r.innerHTML="";const t=l('<p style="color:var(--danger);text-align:center"></p>');t.textContent=e.message,r.append(t)}const X=await n.onMessage(e=>{g||!(e.sender===d&&e.recipient===S||e.sender===S&&e.recipient===d)||(r.querySelector(".chat-empty")?.remove(),q(e),T(),N([e]))},e=>{const t=_.get(e);t&&!g&&(t.classList.add("vanish"),setTimeout(()=>t.remove(),350),_.delete(e))});i("#compose").onsubmit=async e=>{e.preventDefault();const t=i("#msg"),c=t.value;if(c.trim()){i("#send").disabled=!0;try{const u=await n.sendText(d,c);t.value="",r.querySelector(".chat-empty")?.remove(),q(u),T()}catch(u){m(u.message,{error:!0})}finally{i("#send").disabled=!1,t.focus()}}};let w=null,M=null,R=[],B=0,z=0,F=!1;function D(e){F=e,clearInterval(z),w&&w.state!=="inactive"?w.stop():j()}function j(){M&&M.getTracks().forEach(e=>e.stop()),M=null,w=null,i("#rec").hidden=!0,i("#compose").hidden=!1}return i("#mic").onclick=async()=>{if(!navigator.mediaDevices||!window.MediaRecorder){m("Voice notes aren't supported on this device.",{error:!0});return}try{M=await navigator.mediaDevices.getUserMedia({audio:!0})}catch(t){m(pe(t)||"The app needs permission to use the microphone for voice notes.",{error:!0});return}const e=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"].find(t=>MediaRecorder.isTypeSupported(t));w=new MediaRecorder(M,e?{mimeType:e,audioBitsPerSecond:32e3}:void 0),R=[],w.ondataavailable=t=>{t.data.size&&R.push(t.data)},w.onstop=async()=>{const t=(Date.now()-B)/1e3,c=new Blob(R,{type:w.mimeType||"audio/webm"});if(j(),!(!F||g)){if(t<.7||!c.size){m("That was too short to send.");return}try{m("Sending voice note…",{timeout:1500});const u=await n.sendVoice(d,c,t);r.querySelector(".chat-empty")?.remove(),q(u),T()}catch(u){m(u.message,{error:!0})}}},B=Date.now(),w.start(),i("#compose").hidden=!0,i("#rec").hidden=!1,i("#rec-time").textContent="0:00",z=setInterval(()=>{const t=(Date.now()-B)/1e3;i("#rec-time").textContent=K(t),t>=n.VOICE_MAX_SECONDS&&D(!0)},250)},i("#rec-cancel").onclick=()=>D(!1),i("#rec-send").onclick=()=>D(!0),()=>{g=!0,X(),D(!1),C.pause(),n.clearSeen(d).catch(()=>{})}}
-//# sourceMappingURL=chat.js.map
+  </div>`));
+  const $ = (q) => view.querySelector(q);
+  pageGuide("chat", view.querySelector(".chat"), [
+    { target: "#chat-list", title: "Your conversation", text: "Messages disappear after they're seen, and voice notes after they're played." },
+    { target: "#mic", title: "Voice notes", text: "Record a voice note of up to 2 minutes: good practice for speaking." },
+    { target: "#msg", title: "Write", text: "Type a message, then Send." },
+  ]); // the "?" in the top bar
+  const list = $("#chat-list");
+  let disposed = false;
+  let me = null;
+  let lastDay = "";
+  const seen = new Set();
+  const bubbles = new Map(); // message id -> element
+  const player = appSound(new Audio());
+  let playingBtn = null;
+  player.addEventListener("ended", () => { if (playingBtn) playingBtn.textContent = playingBtn.dataset.label; playingBtn = null; });
+
+  // The person (their name arrives below): ⋯ blocks or reports them; leaving after a block.
+  const person = { id: friendId, username: "Friend" };
+  let blockedIds = new Set();
+  social.blockedPeople().then((list) => { blockedIds = new Set((list || []).map((b) => b.user_id)); }).catch(() => {});
+  $("#chat-more").append(moreButton(person, () => ({
+    blocked: blockedIds.has(friendId),
+    onChange: () => { if (!blockedIds.has(friendId)) location.hash = "#/friends"; else blockedIds.delete(friendId); },
+  })));
+
+  // Friend's name (only friends can be messaged; anyone else just sees an empty chat).
+  social.sb().then((c) => c.from("profiles").select("username, avatar_path").eq("id", friendId).maybeSingle()).then(async ({ data }) => {
+    if (disposed) return;
+    const name = (data && data.username) || "Friend";
+    person.username = name;
+    const online = (await social.onlineAmong([friendId])).has(friendId);
+    if (disposed) return;
+    $("#chat-name").textContent = name;
+    $("#chat-online").textContent = online ? "online" : "";
+    $("#chat-avatar").replaceChildren(avatar({ username: name, avatar_path: data && data.avatar_path }, { online }));
+  }).catch(() => {});
+
+  function bubble(m) {
+    if (seen.has(m.id)) return;
+    seen.add(m.id);
+    const day = fmtDay(m.created_at);
+    if (day !== lastDay) {
+      lastDay = day;
+      const d = h(`<div class="chat-day small muted"></div>`);
+      d.textContent = day;
+      list.append(d);
+    }
+    const mine = m.sender === me;
+    const el = h(`<div class="msg ${mine ? "mine" : "theirs"}"><div class="msg-body"></div><div class="msg-meta small"></div></div>`);
+    const body = el.querySelector(".msg-body");
+    if (m.kind === "voice" && m.payload && m.payload.path) {
+      const label = `▶ Voice note · ${fmtSecs(m.payload.seconds || 0)}`;
+      const b = h(`<button type="button" class="voice-btn"></button>`);
+      b.textContent = label;
+      b.dataset.label = label;
+      b.onclick = async () => {
+        if (playingBtn === b) { player.pause(); b.textContent = label; playingBtn = null; return; }
+        try {
+          if (playingBtn) playingBtn.textContent = playingBtn.dataset.label;
+          b.textContent = "Loading…";
+          player.src = await social.voiceUrl(m.payload.path);
+          await player.play();
+          playingBtn = b;
+          b.textContent = "❚❚ Playing…";
+          // Heard: it disappears for both of you when you leave this chat.
+          if (!mine) social.markSeen([m.id]).catch(() => {});
+        } catch (e) {
+          b.textContent = label;
+          toast(`Couldn't play the voice note. ${e.message}`, { error: true });
+        }
+      };
+      body.append(b);
+    } else if (m.kind === "share" && m.payload && m.payload.media) {
+      // Something a friend sent from a player. First only its title and kind, with Accept; the
+      // item (and its words, when they came along) joins the library only after that.
+      const item = normalizeMedia(m.payload.media);
+      const card = h(`<div class="share-card media-card"><div class="media-kind small"></div><div class="share-title" dir="auto"></div>
+        <div class="share-action row"></div></div>`);
+      card.querySelector(".media-kind").textContent = item ? MEDIA_KINDS[item.kind] : "Something this version of the app can't open";
+      card.querySelector(".share-title").textContent = String(m.payload.media.title || "").slice(0, 200);
+      const action = card.querySelector(".share-action");
+      const opener = (hash = "") => {
+        const open = h(`<button type="button" class="primary">Open</button>`);
+        open.onclick = async () => {
+          open.disabled = true;
+          try { await openMedia(item, hash); } catch (e) { if (!e.quiet) toast(e.message, { error: true }); }
+          open.disabled = false;
+        };
+        return open;
+      };
+      if (!item) {
+        action.append(h(`<span class="small muted">Update the app to open this.</span>`));
+      } else if (mine) {
+        action.append(h(`<span class="small muted">Sent${m.payload.media.transcript || m.payload.media.transcript_path ? " with its words" : ""}</span>`));
+      } else {
+        const accept = h(`<button type="button" class="primary accept">Accept</button>`);
+        const dismiss = h(`<button type="button" class="ghost">Dismiss</button>`);
+        accept.onclick = async () => {
+          accept.disabled = dismiss.disabled = true;
+          accept.textContent = "Adding…";
+          try {
+            const hash = await acceptMedia(item, m.payload.media);
+            action.replaceChildren(h(`<span class="small muted">✓ Accepted</span>`), opener(hash));
+            // Kept on this device now: the copy online (and any words in it) is no longer needed.
+            social.dismissMessage(m.id).catch(() => {});
+          } catch (e) {
+            accept.disabled = dismiss.disabled = false;
+            accept.textContent = "Accept";
+            toast(e.message, { error: true });
+          }
+        };
+        dismiss.onclick = async () => {
+          try { await social.removeShareClips(m.payload).catch(() => {}); await social.dismissMessage(m.id); el.remove(); } catch (e) { toast(e.message, { error: true }); }
+        };
+        action.append(accept, dismiss);
+      }
+      body.append(card);
+    } else if (m.kind === "share" && m.payload) {
+      const words = m.payload.words || [];
+      const card = h(`<div class="share-card"><div class="share-title"></div><div class="share-words ar"></div>
+        <div class="share-action"></div></div>`);
+      card.querySelector(".share-title").textContent = m.payload.folder
+        ? `${m.payload.folder} · ${words.length} word${words.length === 1 ? "" : "s"}`
+        : `★ ${words.length} word${words.length === 1 ? "" : "s"}`;
+      card.querySelector(".share-words").textContent = words.slice(0, 6).map((w) => w.text).join(" · ") + (words.length > 6 ? " …" : "");
+      setLang(card.querySelector(".share-words"), detectLanguage(words.map((w) => w.text).join(" ")));
+      const audioCount = words.filter((w) => w.clip).length;
+      if (audioCount) card.querySelector(".share-title").textContent += ` · audio${audioCount === words.length ? "" : ` for ${audioCount}`}`;
+      const action = card.querySelector(".share-action");
+      // A folder challenge (game/challenge.js): battle their team with these words, as they battle yours
+      const challenge = readChallenge(m.payload);
+      if (challenge) {
+        card.classList.add("challenge-card");
+        const head = h(`<div class="share-challenge small">${icon("game", 16)}<span></span></div>`);
+        head.querySelector("span").textContent = mine ? t("Your folder challenge: you each battle the other's team with these words.")
+          : t("A folder challenge: battle their team with these words, as they battle yours.");
+        card.prepend(head);
+        if (!mine && challenge.language && challenge.language !== studyLanguage()) {
+          const other = h(`<div class="small muted"></div>`);
+          other.textContent = t("These words are in {0}, not the language you're studying now.", (langInfo(challenge.language) || {}).name || challenge.language);
+          head.after(other);
+        }
+      }
+      if (mine) {
+        action.append(h(`<span class="small muted">Sent</span>`));
+      } else {
+        const add = h(`<button type="button" class="${challenge ? "" : "primary"}">Add to my vocab</button>`);
+        const dismiss = h(`<button type="button" class="ghost">Dismiss</button>`);
+        if (challenge) {
+          const fight = h(`<button type="button" class="primary">${icon("game", 18)}<span>Battle</span></button>`);
+          fight.onclick = async () => {
+            fight.disabled = true;
+            try {
+              const [{ startFriendBattle }, { cleanProfiles }] = await Promise.all([import("../game/battle-ui.js"), import("../game/remote.js")]);
+              const profile = cleanProfiles(await social.gameProfiles([friendId])).get(friendId);
+              if (!profile || !(profile.team || []).length) toast(t("{0} has no team online yet.", person.username));
+              else await startFriendBattle(person, profile, { words: challenge.words, folder: challenge.folder });
+            } catch (e) { toast(e.message, { error: true }); }
+            fight.disabled = false;
+          };
+          action.append(fight);
+        }
+        add.onclick = async () => {
+          add.disabled = dismiss.disabled = true;
+          add.textContent = "Adding…";
+          try {
+            const n = await addShared(m.payload);
+            action.innerHTML = `<span class="small muted">✓ Added to your vocab</span>`;
+            toast(`Added ${n} word${n === 1 ? "" : "s"}${m.payload.folder ? ` to the folder “${m.payload.folder}”` : ""}.`,
+                  { action: { label: "View", run: () => (location.hash = "#/vocab") } });
+            // Saved: the card and its audio are no longer needed online.
+            social.removeShareClips(m.payload).catch(() => {});
+            social.dismissMessage(m.id).catch(() => {});
+          } catch (e) {
+            add.disabled = dismiss.disabled = false;
+            add.textContent = "Add to my vocab";
+            toast(e.message, { error: true });
+          }
+        };
+        dismiss.onclick = async () => {
+          try {
+            await social.removeShareClips(m.payload).catch(() => {});
+            await social.dismissMessage(m.id);
+            el.remove();
+          } catch (e) { toast(e.message, { error: true }); }
+        };
+        action.append(add, dismiss);
+      }
+      body.append(card);
+    } else {
+      const t = h(`<div class="msg-text" dir="auto"></div>`);
+      t.textContent = m.body;
+      body.append(t);
+    }
+    const meta = el.querySelector(".msg-meta");
+    meta.textContent = fmtClock(m.created_at);
+    if (mine) {
+      const del = h(`<button type="button" class="msg-del" title="Unsend: delete this message for both of you">✕</button>`);
+      del.onclick = async () => {
+        if (!(await confirmBox("Unsend this message?", "It's deleted for both of you.", { ok: "Delete", danger: true }))) return;
+        try { await social.deleteMessage(m); el.remove(); } catch (e) { toast(e.message, { error: true }); }
+      };
+      meta.append(del);
+    }
+    // Hold (or right-click) one of their messages to report it.
+    if (!mine) {
+      onHold(el, (x, y) => showMenu(x, y, "", [{ label: "Report this message",
+        run: () => reportPerson(person, { messageId: m.id, onChange: () => { location.hash = "#/friends"; } }) }]));
+    }
+    bubbles.set(m.id, el);
+    list.append(el);
+  }
+  /** Text counts as seen as soon as it's on screen here; voice notes when played. */
+  const markShown = (messages) => {
+    const ids = messages.filter((m) => m.recipient === me && m.kind === "text" && !m.read_at).map((m) => m.id);
+    if (ids.length) social.markSeen(ids).catch(() => {});
+  };
+  const toBottom = () => { list.scrollTop = list.scrollHeight; };
+
+  try {
+    // What I saw last time is gone before anything is shown again.
+    await social.clearSeen(friendId);
+    social.purgeOldMessages().catch(() => {});
+    const conv = await social.conversation(friendId);
+    me = conv.me;
+    list.innerHTML = "";
+    if (!conv.messages.length) list.append(h(`<p class="muted chat-empty" style="text-align:center">No messages yet. Say ${langInfo(studyLanguage()).hi}</p>`));
+    conv.messages.forEach(bubble);
+    toBottom();
+    markShown(conv.messages);
+  } catch (e) {
+    list.innerHTML = "";
+    const p = h(`<p style="color:var(--danger);text-align:center"></p>`);
+    p.textContent = e.message;
+    list.append(p);
+  }
+
+  const off = await social.onMessage((m) => {
+    if (disposed) return;
+    const ours = (m.sender === friendId && m.recipient === me) || (m.sender === me && m.recipient === friendId);
+    if (!ours) return;
+    list.querySelector(".chat-empty")?.remove();
+    bubble(m);
+    toBottom();
+    markShown([m]);
+  }, (goneId) => {
+    // The other person saw it (or unsent it): it disappears here too.
+    const el = bubbles.get(goneId);
+    if (el && !disposed) { el.classList.add("vanish"); setTimeout(() => el.remove(), 350); bubbles.delete(goneId); }
+  });
+
+  // ----- sending text -----
+  $("#compose").onsubmit = async (e) => {
+    e.preventDefault();
+    const input = $("#msg");
+    const text = input.value;
+    if (!text.trim()) return;
+    $("#send").disabled = true;
+    try {
+      const m = await social.sendText(friendId, text);
+      input.value = "";
+      list.querySelector(".chat-empty")?.remove();
+      bubble(m);
+      toBottom();
+    } catch (err) {
+      toast(err.message, { error: true });
+    } finally {
+      $("#send").disabled = false;
+      input.focus();
+    }
+  };
+
+  // ----- voice notes -----
+  let recorder = null;
+  let stream = null;
+  let chunks = [];
+  let startedAt = 0;
+  let ticker = 0;
+  let sendWhenStopped = false;
+
+  function stopRecording(send) {
+    sendWhenStopped = send;
+    clearInterval(ticker);
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+    else cleanupRecording();
+  }
+  function cleanupRecording() {
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    stream = null;
+    recorder = null;
+    $("#rec").hidden = true;
+    $("#compose").hidden = false;
+  }
+
+  $("#mic").onclick = async () => {
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      toast("Voice notes aren't supported on this device.", { error: true });
+      return;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      // A refused permission opens the fix popup (toast passes this message on to components/fixit.js).
+      toast(micProblem(e) || "The app needs permission to use the microphone for voice notes.", { error: true });
+      return;
+    }
+    const type = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"].find((t) => MediaRecorder.isTypeSupported(t));
+    recorder = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 32000 } : undefined);
+    chunks = [];
+    recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    recorder.onstop = async () => {
+      const seconds = (Date.now() - startedAt) / 1000;
+      const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+      cleanupRecording();
+      if (!sendWhenStopped || disposed) return;
+      if (seconds < 0.7 || !blob.size) { toast("That was too short to send."); return; }
+      try {
+        toast("Sending voice note…", { timeout: 1500 });
+        const m = await social.sendVoice(friendId, blob, seconds);
+        list.querySelector(".chat-empty")?.remove();
+        bubble(m);
+        toBottom();
+      } catch (e) {
+        toast(e.message, { error: true });
+      }
+    };
+    startedAt = Date.now();
+    recorder.start();
+    $("#compose").hidden = true;
+    $("#rec").hidden = false;
+    $("#rec-time").textContent = "0:00";
+    ticker = setInterval(() => {
+      const s = (Date.now() - startedAt) / 1000;
+      $("#rec-time").textContent = fmtSecs(s);
+      if (s >= social.VOICE_MAX_SECONDS) stopRecording(true);
+    }, 250);
+  };
+  $("#rec-cancel").onclick = () => stopRecording(false);
+  $("#rec-send").onclick = () => stopRecording(true);
+
+  return () => {
+    disposed = true;
+    off();
+    stopRecording(false);
+    player.pause();
+    social.clearSeen(friendId).catch(() => {}); // leaving the chat: what I've seen disappears
+  };
+}

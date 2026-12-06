@@ -1,2 +1,228 @@
-import{CATALOG as g,DECOR as d,ITEMS as p,MOVES as b,SLOTS as s,STRUCTURES as k,SUPPLIES as u,TAGS as h,itemById as x,moveIcon as O,said as y}from"./data.js";import{AUTO_GOALS as v,FARM_KINDS as S,automated as _,buildingOpen as M,costOf as f,garden as a,rateOf as F,totalRate as B}from"./idle.js";import{feature as T}from"../prototype.js";export const SECTIONS={shop:{title:"Shop",icon:"nav_shop",pills:["coins"],help:"coin",pair:"shop",word:"Buy"},mine:{title:"My things",icon:"nav_wardrobe",pills:["coins"],help:"coin",pair:"shop",word:"My things"},creatures:{title:"Creatures",icon:"nav_roster",pills:[],help:"evolve",pair:"creatures",word:"Creatures"},badges:{title:"Badges",icon:"nav_badges",pills:[],help:null,pair:"creatures",word:"Badges"},garden:{title:"Garden",icon:"structure/word_sprout_2",pills:["glow"],help:"glow",pair:"garden",word:"Garden"},supplies:{title:"Supplies",icon:"potion",pills:["glow","gems"],help:"gem",pair:"garden",word:"Supplies"},battle:{title:"Battle",icon:"battle",pills:[],help:"battle",pair:"battle",word:"Battle"},friends:{title:"Friends",icon:"rival",pills:[],help:"friends",pair:"battle",word:"Friends"},fishing:{title:"Fishing",icon:"fishing",pills:["pearls"],help:"fishing",pair:"fishing",word:"Ponds"},basket:{title:"Basket",icon:"basket",pills:["coins","pearls"],help:"fishing",pair:"fishing",word:"Basket"},fishdex:{title:"Fishdex",icon:"fishdex",pills:[],help:"fishing",pair:"fishing",word:"Fishdex"},market:{title:"Market",icon:"market",pills:[],help:"coin",pair:null,word:"Market"}},PAIRS={shop:["shop","mine"],garden:["garden","supplies"],creatures:["creatures","badges"],battle:["battle","friends"],fishing:["fishing","basket","fishdex"]},sectionOf=e=>typeof e=="string"&&Object.hasOwn(SECTIONS,e)?e:"shop";export function screenOf(e){const o=sectionOf(e),t=SECTIONS[o],i=T("market")&&t.pair==="shop"?null:t.pair;return{id:o,title:t.title,icon:t.icon,help:t.help||null,pills:[...t.pills],switch:i?PAIRS[i].map(r=>({id:r,word:SECTIONS[r].word,on:r===o})):null}}const I={coins:"coin",gems:"gem",glow:"glow",pearls:"pearl"};export function pillsOf(e,o){return screenOf(e).pills.map(t=>({kind:t,icon:I[t],n:Math.max(0,Math.floor(t==="glow"?a(o).glow:t==="pearls"?Number(o.fishing&&o.fishing.pearls)||0:Number(o[t])||0))}))}export function artOf(e){if(e.slot==="decor")return{file:`${e.id}.png`,w:e.size,h:e.size};if(e.slot){const[o,t]=s[e.slot].size;return{file:`item/${e.id}.png`,w:o,h:t}}return e.style?{file:`${O(e)}.png`,w:16,h:16}:{file:`icon/${e.icon||e.id}.png`,w:16,h:16}}export const structureArt=(e,o)=>o?{file:e==="ink_well"?`farm/bee_hive_${o}.png`:`structure/${e}_${o}.png`,w:o===3?48:32,h:o===3?48:32}:{file:"structure/plot.png",w:32,h:32},buildingName=e=>e.id==="ink_well"?"Spelling Bee Hive":e.name,FARM_JOBS={word_sprout:"On the farm it is a seed tree: words you look up make it drop free seeds.",echo_shell:"On the farm it is a rain chime: on a day you listen for a while, every word you study grows your plants more.",page_lantern:"On the farm it lights the field: on a day you read for 10 minutes, plants near it grow twice as much.",ink_well:"Each word you save brings a bee. With bees about, crops near the hive give more, and saved words make honey.",memory_stone:"Words you know well make better harvests: rarer crops all over the farm."},fitScale=(e,o,t)=>Math.max(1,Math.floor(t/Math.max(e,o,1))),KIND={hat:"Hat",face:"For the face",neck:"Neckwear",held:"To hold",back:"For the back",shirt:"Shirt",decor:"Decoration"};export function shelves(e,o){return[{id:"wear",label:"Things to wear",items:e.filter(t=>t.slot!=="decor")},{id:"decor",label:"Decorations",items:e.filter(t=>t.slot==="decor")},{id:"moves",label:"Battle moves",items:[...o]}].filter(t=>t.items.length)}export function lockedShelf(e){const o=e.tags||[],t=g.filter(i=>(i.requires||[]).some(r=>!o.includes(r))&&!(e.owned||[]).includes(i.id));return Object.keys(h).filter(i=>!o.includes(i)).map(i=>({tag:i,text:h[i],n:t.filter(r=>(r.requires||[]).includes(i)).length})).filter(i=>i.n>0)}export const POCKETS=[{id:"wear",word:"To wear",icon:"nav_wardrobe"},{id:"decor",word:"Decorations",icon:"nav_habitat"},{id:"moves",word:"Moves",icon:"move_attack"}],pocketOf=e=>POCKETS.some(o=>o.id===e)?e:"wear",isOn=(e,o)=>o.slot==="decor"?(e.decor||[]).some(t=>t.id===o.id):!!(e.creature&&e.creature.equipped&&e.creature.equipped[o.slot]===o.id);const c=(e,o)=>o.filter(t=>(e.owned||[]).includes(t.id)),m=e=>b.filter(o=>o.price&&(e.attacks||[]).includes(o.id));export function pocketCounts(e){return{wear:c(e,p).length,decor:c(e,d).length,moves:m(e).length}}const N={hat:"Hats",face:"Face",neck:"Neckwear",held:"Held",back:"For the back",shirt:"Shirts"};export function pocketBlocks(e,o){const t=pocketOf(o);let i;if(t==="wear"){const r=c(e,p);i=Object.keys(s).map(l=>({id:l,label:N[l]||s[l].name,items:r.filter(n=>n.slot===l)}))}else if(t==="decor"){const r=c(e,d);i=[{id:"out",label:"Out in the habitat",items:r.filter(l=>isOn(e,l))},{id:"away",label:"Put away",items:r.filter(l=>!isOn(e,l))}]}else i=[{id:"moves",label:"Battle moves you bought",items:m(e)}];return i.filter(r=>r.items.length)}const C={hat:"Head",face:"Face",neck:"Neck",held:"Held",back:"For the back",shirt:"Shirt"};export function wearing(e){const o=e.creature&&e.creature.equipped||{};return Object.keys(s).map(t=>({slot:t,label:C[t]||s[t].name,item:o[t]&&x(o[t])||null}))}const w=[{id:"battle",label:"For battles",ids:["potion"]},{id:"grow",label:"For your creatures",ids:["xp_boost","egg","incubator"]},{id:"garden",label:"For the garden",ids:["key"]}];export function supplyBlocks(){const e=new Set(w.flatMap(t=>t.ids)),o=w.map(t=>({id:t.id,label:t.label,items:t.ids.map(i=>u.find(r=>r.id===i)).filter(Boolean)}));return o[o.length-1].items.push(...u.filter(t=>!e.has(t.id))),o.filter(t=>t.items.length)}export function gardenFacts(e,o=new Date){const t=a(e),i=e.stats&&e.stats.goals||0;return{glow:Math.floor(t.glow),rate:Math.floor(B(e,o)),waiting:Math.floor(t.plots.reduce((r,l)=>r+l.stored,0)),stardust:t.stardust,auto:_(e),goalsLeft:Math.max(0,v-i),bloom:!!t.bloom,open:t.plots.length,plots:t.plots.length}}export function plotRows(e,o=new Date){const t=a(e);return t.plots.map((i,r)=>{if(!i.tier)return{i:r,kind:"empty"};const l=f(e,r);return{i:r,kind:"built",id:i.id,tier:i.tier,rate:Math.floor(F(e,i,o)),stored:Math.floor(i.stored),cost:l,can:l!==null&&t.glow>=l}})}export function buildOptions(e,o){const t=a(e).glow,i=e.items&&e.items.key||0;return k.filter(r=>S.includes(r.id)).map(r=>{const l=f(e,o,r.id),n=M(e,r);return{id:r.id,name:buildingName(r),text:r.text,trait:r.trait,rate:r.rate,cost:l,open:n,need:r.need?y(r.need):"",can:n&&l!==null&&t>=l,key:!n&&i>0}})}
-//# sourceMappingURL=sections.js.map
+// The creature game's sections as screens, with no screen code (shop.js and garden.js draw them): which screen a
+// home-card button opens, what its head shows, which two screens share one switch, and how the things on each
+// screen are sorted into blocks. Pure, so tests/js/sections.test.mjs can check it.
+
+import {
+  CATALOG, DECOR, ITEMS, MOVES, SLOTS, STRUCTURES, SUPPLIES, TAGS, itemById, moveIcon, said,
+} from "./data.js";
+import { AUTO_GOALS, FARM_KINDS, automated, buildingOpen, costOf, garden, rateOf, totalRate } from "./idle.js";
+import { feature } from "../prototype.js";
+
+/**
+ * Every section of the game sheet, each its own screen.
+ *   title, icon  what its head shows (a game icon's name)
+ *   pills        what the head counts: "coins", "gems", "glow"
+ *   help         the "?" (info.js: an openEarned id, or "evolve" for how a creature grows); null: none
+ *   pair, word   the two screens that share one switch (PAIRS), and the switch's word for this one
+ */
+export const SECTIONS = {
+  shop: { title: "Shop", icon: "nav_shop", pills: ["coins"], help: "coin", pair: "shop", word: "Buy" },
+  mine: { title: "My things", icon: "nav_wardrobe", pills: ["coins"], help: "coin", pair: "shop", word: "My things" },
+  creatures: { title: "Creatures", icon: "nav_roster", pills: [], help: "evolve", pair: "creatures", word: "Creatures" },
+  badges: { title: "Badges", icon: "nav_badges", pills: [], help: null, pair: "creatures", word: "Badges" },
+  garden: { title: "Garden", icon: "structure/word_sprout_2", pills: ["glow"], help: "glow", pair: "garden", word: "Garden" },
+  supplies: { title: "Supplies", icon: "potion", pills: ["glow", "gems"], help: "gem", pair: "garden", word: "Supplies" },
+  // (battle-ui.js and friends-game.js draw these two; their "?" is their own: battleHelp, friendsHelp)
+  battle: { title: "Battle", icon: "battle", pills: [], help: "battle", pair: "battle", word: "Battle" },
+  friends: { title: "Friends", icon: "rival", pills: [], help: "friends", pair: "battle", word: "Friends" },
+  // (fishscreen.js draws these three; the pond itself is fishing-ui.js; their "?" is their own: fishingHelp)
+  fishing: { title: "Fishing", icon: "fishing", pills: ["pearls"], help: "fishing", pair: "fishing", word: "Ponds" },
+  basket: { title: "Basket", icon: "basket", pills: ["coins", "pearls"], help: "fishing", pair: "fishing", word: "Basket" },
+  fishdex: { title: "Fishdex", icon: "fishdex", pills: [], help: "fishing", pair: "fishing", word: "Fishdex" },
+  // (prototype "market": every stall of the village market in one sheet, market.js; My things is the cottage's dresser)
+  market: { title: "Market", icon: "market", pills: [], help: "coin", pair: null, word: "Market" }, // (its counters: in the sheet)
+};
+/** Screens that share one switch, in the switch's order: a shop and your bag; a garden and what its glow buys;
+ * your creatures and your badges; battles and battling friends; the ponds, your basket of fish and the Fishdex. */
+export const PAIRS = { shop: ["shop", "mine"], garden: ["garden", "supplies"], creatures: ["creatures", "badges"], battle: ["battle", "friends"],
+  fishing: ["fishing", "basket", "fishdex"] };
+
+/** The section a button asks for; anything unknown opens the shop. */
+export const sectionOf = (tab) => (typeof tab === "string" && Object.hasOwn(SECTIONS, tab) ? tab : "shop");
+
+/** What a screen shows around its contents: {id, title, icon, help, pills, switch: [{id, word, on}] or null}. */
+export function screenOf(tab) {
+  const id = sectionOf(tab);
+  const s = SECTIONS[id];
+  // (with the Market, the shop and the bag are apart: the Market has every stall, My things is the cottage's dresser)
+  const pair = feature("market") && s.pair === "shop" ? null : s.pair;
+  return {
+    id, title: s.title, icon: s.icon, help: s.help || null, pills: [...s.pills],
+    switch: pair ? PAIRS[pair].map((x) => ({ id: x, word: SECTIONS[x].word, on: x === id })) : null,
+  };
+}
+
+const PILL_ICON = { coins: "coin", gems: "gem", glow: "glow", pearls: "pearl" };
+/** The head's counters for a screen: [{kind, icon, n}], whole numbers. */
+export function pillsOf(tab, state) {
+  return screenOf(tab).pills.map((kind) => ({
+    kind, icon: PILL_ICON[kind],
+    n: Math.max(0, Math.floor(kind === "glow" ? garden(state).glow : kind === "pearls" ? Number(state.fishing && state.fishing.pearls) || 0 : Number(state[kind]) || 0)),
+  }));
+}
+
+// ---------- pictures ----------
+
+/** A thing's picture: its file under game-art/ and its size in pixels. Things to wear, decorations, battle moves,
+ * food and supplies. */
+export function artOf(thing) {
+  if (thing.slot === "decor") return { file: `${thing.id}.png`, w: thing.size, h: thing.size };
+  if (thing.slot) { const [w, h] = SLOTS[thing.slot].size; return { file: `item/${thing.id}.png`, w, h }; }
+  if (thing.style) return { file: `${moveIcon(thing)}.png`, w: 16, h: 16 };
+  return { file: `icon/${thing.icon || thing.id}.png`, w: 16, h: 16 };
+}
+/** A building's picture at a tier (0: an empty slot). Fully grown buildings are drawn larger. The Ink Well is the
+ * Spelling Bee Hive (game-art/farm/bee_hive_<tier>.png). */
+export const structureArt = (id, tier) => (tier
+  ? { file: id === "ink_well" ? `farm/bee_hive_${tier}.png` : `structure/${id}_${tier}.png`, w: tier === 3 ? 48 : 32, h: tier === 3 ? 48 : 32 }
+  : { file: "structure/plot.png", w: 32, h: 32 });
+/** A building's name: the Ink Well is the Spelling Bee Hive (the owner's name for it, on the farm). */
+export const buildingName = (s) => (s.id === "ink_well" ? "Spelling Bee Hive" : s.name);
+/** What each building does on the farm (prototype "farm"; farm.js farmJobs), for its details box. */
+export const FARM_JOBS = {
+  word_sprout: "On the farm it is a seed tree: words you look up make it drop free seeds.",
+  echo_shell: "On the farm it is a rain chime: on a day you listen for a while, every word you study grows your plants more.",
+  page_lantern: "On the farm it lights the field: on a day you read for 10 minutes, plants near it grow twice as much.",
+  ink_well: "Each word you save brings a bee. With bees about, crops near the hive give more, and saved words make honey.",
+  memory_stone: "Words you know well make better harvests: rarer crops all over the farm.",
+};
+/** The largest whole-number scale that fits a w x h picture in a square box, so its pixels stay square (at least 1). */
+export const fitScale = (w, h, box) => Math.max(1, Math.floor(box / Math.max(w, h, 1)));
+
+// ---------- what a thing is, for its details box ----------
+
+/** What kind of thing an item is, in a word or two. */
+export const KIND = { hat: "Hat", face: "For the face", neck: "Neckwear", held: "To hold", back: "For the back", shirt: "Shirt", decor: "Decoration" };
+
+// ---------- the shop ----------
+
+/** The shop counter's shelves, each a block on the screen: things to wear, decorations, battle moves.
+ * `stock` is rules.shopStock, `moves` rules.moveStock. Empty shelves are left out. */
+export function shelves(stock, moves) {
+  return [
+    { id: "wear", label: "Things to wear", items: stock.filter((it) => it.slot !== "decor") },
+    { id: "decor", label: "Decorations", items: stock.filter((it) => it.slot === "decor") },
+    { id: "moves", label: "Battle moves", items: [...moves] },
+  ].filter((s) => s.items.length);
+}
+
+/** What the shop keeps back until something is earned: [{tag, text, n}], one per tag still to earn, with how many
+ * things it opens (in the order of data.TAGS). */
+export function lockedShelf(state) {
+  const tags = state.tags || [];
+  const locked = CATALOG.filter((it) => (it.requires || []).some((t) => !tags.includes(t)) && !(state.owned || []).includes(it.id));
+  return Object.keys(TAGS).filter((t) => !tags.includes(t))
+    .map((tag) => ({ tag, text: TAGS[tag], n: locked.filter((it) => (it.requires || []).includes(tag)).length }))
+    .filter((x) => x.n > 0);
+}
+
+// ---------- my things: the bag ----------
+
+/** The bag's pockets, in the switch's order. */
+export const POCKETS = [
+  { id: "wear", word: "To wear", icon: "nav_wardrobe" },
+  { id: "decor", word: "Decorations", icon: "nav_habitat" },
+  { id: "moves", word: "Moves", icon: "move_attack" },
+];
+export const pocketOf = (id) => (POCKETS.some((p) => p.id === id) ? id : "wear");
+
+/** Is it on: worn by the creature in the habitat, or (a decoration) out in the habitat. */
+export const isOn = (state, it) => (it.slot === "decor"
+  ? (state.decor || []).some((d) => d.id === it.id)
+  : !!(state.creature && state.creature.equipped && state.creature.equipped[it.slot] === it.id));
+
+const ownedOf = (state, list) => list.filter((it) => (state.owned || []).includes(it.id));
+const boughtMoves = (state) => MOVES.filter((m) => m.price && (state.attacks || []).includes(m.id));
+
+/** How many things each pocket holds: {wear, decor, moves}. */
+export function pocketCounts(state) {
+  return { wear: ownedOf(state, ITEMS).length, decor: ownedOf(state, DECOR).length, moves: boughtMoves(state).length };
+}
+
+// The bag's blocks of things to wear, one per kind ("For the back", not data.SLOTS' "Back", which reads as "go back").
+const KIND_BLOCK = { hat: "Hats", face: "Face", neck: "Neckwear", held: "Held", back: "For the back", shirt: "Shirts" };
+
+/** One pocket as blocks: [{id, label, items}], empty blocks left out. To wear: one block per kind, in data.SLOTS'
+ * order; decorations: what is out in the habitat, then what is put away; moves: the battle moves bought. */
+export function pocketBlocks(state, pocket) {
+  const id = pocketOf(pocket);
+  let blocks;
+  if (id === "wear") {
+    const mine = ownedOf(state, ITEMS);
+    blocks = Object.keys(SLOTS).map((slot) => ({ id: slot, label: KIND_BLOCK[slot] || SLOTS[slot].name, items: mine.filter((it) => it.slot === slot) }));
+  } else if (id === "decor") {
+    const mine = ownedOf(state, DECOR);
+    blocks = [
+      { id: "out", label: "Out in the habitat", items: mine.filter((it) => isOn(state, it)) },
+      { id: "away", label: "Put away", items: mine.filter((it) => !isOn(state, it)) },
+    ];
+  } else blocks = [{ id: "moves", label: "Battle moves you bought", items: boughtMoves(state) }];
+  return blocks.filter((b) => b.items.length);
+}
+
+/** Where on the creature each kind of thing is worn, in a word (the cells of "Wearing now"). */
+const SLOT_WORD = { hat: "Head", face: "Face", neck: "Neck", held: "Held", back: "For the back", shirt: "Shirt" };
+/** What the creature in the habitat wears, one entry per kind of thing in data.SLOTS' order: [{slot, label, item}],
+ * `item` null where it wears nothing. */
+export function wearing(state) {
+  const on = (state.creature && state.creature.equipped) || {};
+  return Object.keys(SLOTS).map((slot) => ({ slot, label: SLOT_WORD[slot] || SLOTS[slot].name, item: (on[slot] && itemById(on[slot])) || null }));
+}
+
+// ---------- supplies ----------
+
+/** The Supplies screen's blocks after Food: what each thing is for. Anything new in data.SUPPLIES that isn't
+ * listed here goes into the last block, so it is never missing from the screen. */
+const SUPPLY_GROUPS = [
+  { id: "battle", label: "For battles", ids: ["potion"] },
+  { id: "grow", label: "For your creatures", ids: ["xp_boost", "egg", "incubator"] },
+  { id: "garden", label: "For the garden", ids: ["key"] },
+];
+export function supplyBlocks() {
+  const listed = new Set(SUPPLY_GROUPS.flatMap((g) => g.ids));
+  const blocks = SUPPLY_GROUPS.map((g) => ({ id: g.id, label: g.label, items: g.ids.map((id) => SUPPLIES.find((s) => s.id === id)).filter(Boolean) }));
+  blocks[blocks.length - 1].items.push(...SUPPLIES.filter((s) => !listed.has(s.id)));
+  return blocks.filter((b) => b.items.length);
+}
+
+// ---------- the garden ----------
+
+/** The garden screen's numbers: glow, glow an hour, glow waiting in the buildings, stardust, whether glow collects
+ * itself (and how many more daily goals until it does), full bloom, and how many plots are open. */
+export function gardenFacts(state, now = new Date()) {
+  const g = garden(state);
+  const goals = (state.stats && state.stats.goals) || 0;
+  return {
+    glow: Math.floor(g.glow), rate: Math.floor(totalRate(state, now)), waiting: Math.floor(g.plots.reduce((n, p) => n + p.stored, 0)),
+    stardust: g.stardust, auto: automated(state), goalsLeft: Math.max(0, AUTO_GOALS - goals), bloom: !!g.bloom,
+    open: g.plots.length, plots: g.plots.length,
+  };
+}
+
+/** One row per building slot, for the Buildings block:
+ *   empty   {i, kind}
+ *   built   {i, kind, id, tier, rate, stored, cost, can}: `cost` of growing it a tier, null once fully grown;
+ *           `can`: there is glow enough */
+export function plotRows(state, now = new Date()) {
+  const g = garden(state);
+  return g.plots.map((p, i) => {
+    if (!p.tier) return { i, kind: "empty" };
+    const cost = costOf(state, i);
+    return { i, kind: "built", id: p.id, tier: p.tier, rate: Math.floor(rateOf(state, p, now)), stored: Math.floor(p.stored),
+      cost, can: cost !== null && g.glow >= cost };
+  });
+}
+
+/** What could be built in empty slot `i`: [{id, name, text, trait, rate, cost, open, need, can, key}]. `open`: its
+ * milestone is reached (or a key skipped it); `can`: open, and there is glow enough; `key`: closed, and a key the
+ * owner holds would open it. (Not the Star Loom: its glow is the Star Shrine's.) */
+export function buildOptions(state, i) {
+  const glow = garden(state).glow;
+  const keys = (state.items && state.items.key) || 0;
+  return STRUCTURES.filter((s) => FARM_KINDS.includes(s.id)).map((s) => {
+    const cost = costOf(state, i, s.id);
+    const open = buildingOpen(state, s);
+    return { id: s.id, name: buildingName(s), text: s.text, trait: s.trait, rate: s.rate, cost, open, need: s.need ? said(s.need) : "",
+      can: open && cost !== null && glow >= cost, key: !open && keys > 0 };
+  });
+}

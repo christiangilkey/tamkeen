@@ -1,25 +1,524 @@
-import{h as o,toast as g}from"../app.js";import{t}from"../i18n.js";import{icon as K}from"../icons.js";import*as m from"../dliclass.js";import{MEDIA_KINDS as U,acceptMedia as V,openMedia as X}from"../components/sendmedia.js";import{gunzipText as Q}from"../sharetext.js";import{SHARE_TEXT as Z,codeBox as $,codeProblem as ee,dayLabel as _}from"../components/dlishare.js";import{askClassLanguage as H,openClass as te}from"../components/dliteach.js";import{feature as S}from"../prototype.js";import{askName as se,confirmBox as D,openModal as ne}from"../components/modal.js";import*as T from"../social.js";import{battleWords as ae}from"../classwords.js";import{classEditor as re}from"../components/classeditor.js";import{classroomView as oe,newCount as le}from"../components/classroomview.js";import{classBattles as ce}from"../components/classbattle.js";const I="tamkeenClassPick",P={active:"Active",some:"Some",little:"A little",stopped:"Stopped",none:"Not started"},ie=b=>{try{return localStorage.getItem(b)}catch{return null}},j=(b,k)=>{try{localStorage.setItem(b,k)}catch{}};function de(b){const k=o('<span class="dlt-lvl"></span>');return k.classList.add(`lvl-${b}`),k.textContent=t(P[b]||P.none),k}export async function render(b){const k=o('<div class="cls-page"><h1>Class</h1><div class="cls-body"><p class="small muted">Loading…</p></div></div>');b.append(k);const w=k.querySelector(".cls-body");let f=!0,x=null;const A=(s,a=null)=>{const e=o('<div class="card stack cls-card"><p class="muted"></p></div>');if(e.querySelector("p").textContent=s,a){const r=o('<div><a class="btn primary"></a></div>');r.firstChild.href=a.href,r.firstChild.textContent=a.label,e.append(r)}return e};async function C(){const s=await m.refresh();if(!f)return;if(w.innerHTML="",s.notReady){w.append(A(t("Classes aren't switched on yet.")));return}if(!s.signedIn||!s.me){w.append(A(s.signedIn?s.error&&s.error.message||t("Couldn't reach the online service."):t("Sign in under Settings → DLI students to see your class."),{href:"#/settings?s=dli",label:t("Open DLI students")}));return}x=s.me;const a=!!(x.teacher||x.owner);if(!x.student&&!a){if(S("class_start")){w.append(M());return}w.append(A(t("The Class tab is for DLI students and teachers. Set that up under Settings → DLI students."),{href:"#/settings?s=dli",label:t("Open DLI students")}));return}if(x.student&&await B(),!!f){if(!x.classes.length)S("class_start")&&!a?w.append(M()):w.append(A(a?t("You have no classes yet. Make one, then invite your students or give them its code."):t("You aren't in a class yet. Your teacher can invite you by your username, or give you a class code to type under Settings → DLI students.")));else{const e=ie(I),r=x.classes.find(n=>`${n.role}:${n.id}`===e)||x.classes[0];x.classes.length>1&&w.append(R(r)),w.append(W(r)),S("class_start")&&x.student&&w.append(M({another:!0}))}if(a){const e=o('<div class="set-actions cls-new"><button type="button">New class</button></div>');e.querySelector("button").onclick=async()=>{const r=(await se(t("Name the class"),t("Class name"),{ok:t("Make the class")})).slice(0,m.CLASS_NAME_MAX);if(!r)return;const n=S("class_start")?await H():"";if(!(S("class_start")&&!n)){try{const l=await m.createClass(r,n);l&&j(I,`teacher:${l.id}`)}catch(l){g(l.message,{error:!0})}f&&C()}},w.append(e)}}}function M({another:s=!1}={}){const a=o('<div class="card stack cls-card cls-join"><h2></h2><p class="muted"></p><div class="cls-join-box"></div></div>');a.querySelector("h2").textContent=s?t("Join another class"):t("Join a class"),a.querySelector("p").textContent=t("Type the class code your teacher gives you.");const e=a.querySelector(".cls-join-box");function r(){e.innerHTML="",e.append($({label:t("Class code"),placeholder:"ABC-DEF",button:t("Join"),go:async c=>m.joined()?n(c):(l(c),!0)}))}async function n(c,y=""){const p=await m.joinClass(c,y);if(p.status==="need_language"){const d=await H();return d?n(c,d):!1}return p.status==="joined"?(j(I,`student:${p.id}`),g(t("You're in {0}.",p.name)),m.reportWeeks({force:!0}),f&&C(),!0):(g(ee(p.status)||t("That code isn't right. Check it and try again."),{error:!0}),r(),!1)}async function l(c){let y=null;try{y=await T.myProfile()}catch{}if(!f)return;const p=!!(y&&y.username);e.innerHTML="";const d=o(`<form class="stack cls-agree-join">
+// The Class tab (prototype "class_tab"): for DLI students who share and for DLI teachers. The tab shows for them
+// only (dliclass.js syncClassNav); the rules are in supabase/v15-dli-class-tab.sql and the online side in dliclass.js.
+//
+//   A student sees: invitations from teachers (Accept / No thanks), their classes, each class's teachers, their
+//     classmates with an activity level (once they agree that classmates see theirs too), and what the teachers
+//     sent the class, each with "Add to my library".
+//   A teacher sees: their classes, "Students and progress" (the class box of components/dliteach.js), a box to
+//     invite a student by username, the invitations still waiting, the same list of people, and what was sent,
+//     each with Remove. Sending is the paper-airplane button on any player or Library row ("Class: …").
+// With prototype "class_start" (supabase/v24-dli-class-content.sql; the owner's answers, 2026-12-03/04): anyone
+// signed in gets this part and joins a class by typing its code and agreeing to what is shared, in one step (6 A);
+// each class a teacher has gets a "Start class" button showing its code large for the room (8 B); New class asks the
+// class's DLI language, which students who join take (43 B); inviting by username moves under a small link (5 A).
+// Usernames only, never a real name. Shared by the computer, the phones and the web app.
+
+import { h, toast } from "../app.js";
+import { t } from "../i18n.js";
+import { icon } from "../icons.js";
+import * as cls from "../dliclass.js";
+import { MEDIA_KINDS, acceptMedia, openMedia } from "../components/sendmedia.js";
+import { gunzipText } from "../sharetext.js";
+import { SHARE_TEXT, codeBox, codeProblem, dayLabel } from "../components/dlishare.js";
+import { askClassLanguage, openClass } from "../components/dliteach.js";
+import { feature } from "../prototype.js";
+import { askName, confirmBox, openModal } from "../components/modal.js";
+import * as social from "../social.js";
+import { battleWords } from "../classwords.js";
+import { classEditor } from "../components/classeditor.js";
+import { classroomView, newCount } from "../components/classroomview.js";
+import { classBattles } from "../components/classbattle.js";
+
+const PICK_KEY = "tamkeenClassPick"; // the class last looked at, on this device
+const LEVEL_NAMES = { active: "Active", some: "Some", little: "A little", stopped: "Stopped", none: "Not started" };
+const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage off */ } };
+
+function levelTag(level) {
+  const el = h(`<span class="dlt-lvl"></span>`);
+  el.classList.add(`lvl-${level}`);
+  el.textContent = t(LEVEL_NAMES[level] || LEVEL_NAMES.none);
+  return el;
+}
+
+export async function render(view) {
+  const page = h(`<div class="cls-page"><h1>Class</h1><div class="cls-body"><p class="small muted">Loading…</p></div></div>`);
+  view.append(page);
+  const body = page.querySelector(".cls-body");
+  let alive = true;
+  let me = null;
+
+  const note = (words, link = null) => {
+    const card = h(`<div class="card stack cls-card"><p class="muted"></p></div>`);
+    card.querySelector("p").textContent = words;
+    if (link) { const a = h(`<div><a class="btn primary"></a></div>`); a.firstChild.href = link.href; a.firstChild.textContent = link.label; card.append(a); }
+    return card;
+  };
+
+  async function load() {
+    const r = await cls.refresh();
+    if (!alive) return;
+    body.innerHTML = "";
+    if (r.notReady) { body.append(note(t("Classes aren't switched on yet."))); return; }
+    if (!r.signedIn || !r.me) {
+      body.append(note(r.signedIn ? (r.error && r.error.message) || t("Couldn't reach the online service.") : t("Sign in under Settings → DLI students to see your class."),
+        { href: "#/settings?s=dli", label: t("Open DLI students") }));
+      return;
+    }
+    me = r.me;
+    const teacher = !!(me.teacher || me.owner);
+    if (!me.student && !teacher) {
+      if (feature("class_start")) { body.append(joinCard()); return; } // (anyone signed in: type the code, decision 6 A)
+      body.append(note(t("The Class tab is for DLI students and teachers. Set that up under Settings → DLI students."), { href: "#/settings?s=dli", label: t("Open DLI students") }));
+      return;
+    }
+    if (me.student) await invitations();
+    if (!alive) return;
+    if (!me.classes.length) {
+      if (feature("class_start") && !teacher) body.append(joinCard());
+      else body.append(note(teacher ? t("You have no classes yet. Make one, then invite your students or give them its code.")
+        : t("You aren't in a class yet. Your teacher can invite you by your username, or give you a class code to type under Settings → DLI students.")));
+    } else {
+      const kept = read(PICK_KEY);
+      const picked = me.classes.find((c) => `${c.role}:${c.id}` === kept) || me.classes[0];
+      if (me.classes.length > 1) body.append(picker(picked));
+      body.append(classPart(picked));
+      if (feature("class_start") && me.student) body.append(joinCard({ another: true }));
+    }
+    if (teacher) {
+      const add = h(`<div class="set-actions cls-new"><button type="button">New class</button></div>`);
+      add.querySelector("button").onclick = async () => {
+        const title = (await askName(t("Name the class"), t("Class name"), { ok: t("Make the class") })).slice(0, cls.CLASS_NAME_MAX);
+        if (!title) return;
+        const language = feature("class_start") ? await askClassLanguage() : ""; // (decision 43 B)
+        if (feature("class_start") && !language) return;
+        try { const made = await cls.createClass(title, language); if (made) write(PICK_KEY, `teacher:${made.id}`); } catch (e) { toast(e.message, { error: true }); }
+        if (alive) load();
+      };
+      body.append(add);
+    }
+  }
+
+  /** "Join a class" (prototype "class_start"): the class code, then, for someone not sharing yet, the screen that
+   *  lists what is shared, and they are in (dli_join_class does both at once). `another`: already in a class. */
+  function joinCard({ another = false } = {}) {
+    const card = h(`<div class="card stack cls-card cls-join"><h2></h2><p class="muted"></p><div class="cls-join-box"></div></div>`);
+    card.querySelector("h2").textContent = another ? t("Join another class") : t("Join a class");
+    card.querySelector("p").textContent = t("Type the class code your teacher gives you.");
+    const box = card.querySelector(".cls-join-box");
+    function codeStep() {
+      box.innerHTML = "";
+      box.append(codeBox({ label: t("Class code"), placeholder: "ABC-DEF", button: t("Join"), go: async (code) => {
+        if (cls.joined()) return join(code); // (sharing already: straight in)
+        agreeStep(code);
+        return true;
+      } }));
+    }
+    async function join(code, language = "") {
+      const r = await cls.joinClass(code, language);
+      if (r.status === "need_language") {
+        const picked = await askClassLanguage();
+        if (!picked) return false;
+        return join(code, picked);
+      }
+      if (r.status === "joined") {
+        write(PICK_KEY, `student:${r.id}`);
+        toast(t("You're in {0}.", r.name));
+        cls.reportWeeks({ force: true });
+        if (alive) load();
+        return true;
+      }
+      toast(codeProblem(r.status) || t("That code isn't right. Check it and try again."), { error: true });
+      codeStep();
+      return false;
+    }
+    async function agreeStep(code) {
+      let profile = null;
+      try { profile = await social.myProfile(); } catch { /* asked for below */ }
+      if (!alive) return;
+      const has = !!(profile && profile.username);
+      box.innerHTML = "";
+      const form = h(`<form class="stack cls-agree-join">
         <div class="cls-uname"><p><label for="cls-uname"><strong>Choose a username</strong></label></p>
           <p class="small muted">Your teachers see you by it. Pick a nickname, not your real name.</p>
           <input type="text" id="cls-uname" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" translate="no" placeholder="e.g. layla_learns"></div>
         <p class="small muted cls-as"></p>
-        <div class="dls-terms">${Z}</div>
+        <div class="dls-terms">${SHARE_TEXT}</div>
         <p class="small cls-bad" role="alert" hidden></p>
         <div class="set-actions"><button type="submit" class="primary">Agree and join</button><button type="button" class="link">Not now</button></div>
-      </form>`),i=d.querySelector("input"),u=d.querySelector(".cls-bad"),h=d.querySelector("button[type=submit]");d.querySelector(".cls-uname").hidden=p,d.querySelector(".cls-as").hidden=!p,p&&(d.querySelector(".cls-as").textContent=t("Your teachers will see you as {0}. You can change your username in Settings → Account & sync.",y.username)),d.querySelector("button.link").onclick=r,i.oninput=()=>{u.hidden=!0},d.onsubmit=async v=>{v.preventDefault();const q=i.value.trim();if(!p){const L=T.checkUsername(q);if(L){u.textContent=q?L:t("Choose a username first."),u.hidden=!1,i.focus();return}}h.disabled=!0;try{p||await T.setUsername(q),await n(c)}catch(L){u.textContent=L.message,u.hidden=!1}h.disabled=!1},e.append(d),(p?h:i).focus()}return r(),a}function Y(s){const a=ne({title:s.name,wide:!0,cls:"cls-start-back"}),e=o('<div class="cls-start"><p class="muted"></p><p class="cls-bigcode" translate="no"></p><p class="muted cls-how"></p></div>');e.querySelector("p").textContent=t("Class code"),e.querySelector(".cls-bigcode").textContent=m.spaced(s.code),e.querySelector(".cls-how").textContent=t("In Tamkeen, open Friends → Class and type this code."),a.body.append(e)}async function B(){let s=[];try{s=await m.myInvites()}catch{return}for(const a of s){const e=o(`<div class="card stack cls-card cls-invite"><div><strong></strong><p class="small muted"></p></div>
+      </form>`);
+      const input = form.querySelector("input");
+      const wrong = form.querySelector(".cls-bad");
+      const button = form.querySelector("button[type=submit]");
+      form.querySelector(".cls-uname").hidden = has;
+      form.querySelector(".cls-as").hidden = !has;
+      if (has) form.querySelector(".cls-as").textContent = t("Your teachers will see you as {0}. You can change your username in Settings → Account & sync.", profile.username);
+      form.querySelector("button.link").onclick = codeStep;
+      input.oninput = () => { wrong.hidden = true; };
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const name = input.value.trim();
+        if (!has) {
+          const problem = social.checkUsername(name);
+          if (problem) { wrong.textContent = name ? problem : t("Choose a username first."); wrong.hidden = false; input.focus(); return; }
+        }
+        button.disabled = true;
+        try {
+          if (!has) await social.setUsername(name);
+          await join(code);
+        } catch (err) { wrong.textContent = err.message; wrong.hidden = false; }
+        button.disabled = false;
+      };
+      box.append(form);
+      (has ? button : input).focus();
+    }
+    codeStep();
+    return card;
+  }
+
+  /** "Start class" (prototype "class_start", decision 8 B): the class's code, large, for the room. */
+  function startClass(c) {
+    const m = openModal({ title: c.name, wide: true, cls: "cls-start-back" });
+    const big = h(`<div class="cls-start"><p class="muted"></p><p class="cls-bigcode" translate="no"></p><p class="muted cls-how"></p></div>`);
+    big.querySelector("p").textContent = t("Class code");
+    big.querySelector(".cls-bigcode").textContent = cls.spaced(c.code);
+    big.querySelector(".cls-how").textContent = t("In Tamkeen, open Friends → Class and type this code.");
+    m.body.append(big);
+  }
+
+  /** Invitations waiting for me. */
+  async function invitations() {
+    let list = [];
+    try { list = await cls.myInvites(); } catch { return; } // (a database without v15: no invitations yet)
+    for (const inv of list) {
+      const card = h(`<div class="card stack cls-card cls-invite"><div><strong></strong><p class="small muted"></p></div>
         <p class="small muted">If you accept, its teachers see your username and weekly study numbers from this week on.</p>
-        <div class="set-actions"><button type="button" class="primary" data-a="yes">Accept</button><button type="button" data-a="no">No thanks</button></div></div>`);e.querySelector("strong").textContent=t("You're invited to {0}",a.name),e.querySelector("p").textContent=a.teachers.length?t("With {0}",a.teachers.join(", ")):"",e.onclick=async r=>{const n=r.target.closest("button")&&r.target.closest("button").dataset.a;if(n){try{const l=await m.answerInvite(a.class,n==="yes");l.status==="joined"?(j(I,`student:${a.class}`),g(t("You're in {0}.",l.name||a.name))):l.status==="full"&&g("That class is full.",{error:!0})}catch(l){g(l.message,{error:!0})}f&&C()}},w.append(e)}}function R(s){const a=o('<div class="cls-picker" role="radiogroup"></div>');for(const e of x.classes){const r=o('<button type="button" role="radio"><span translate="no"></span><span class="small"></span></button>');r.firstChild.textContent=e.name,r.lastChild.textContent=e.role==="teacher"?t("teaching"):"";const n=e.id===s.id&&e.role===s.role;r.classList.toggle("on",n),r.setAttribute("aria-checked",String(n)),r.onclick=()=>{j(I,`${e.role}:${e.id}`),C()},a.append(r)}return a}function W(s){const a=s.role==="teacher",e=o(`<div class="cls-class">
+        <div class="set-actions"><button type="button" class="primary" data-a="yes">Accept</button><button type="button" data-a="no">No thanks</button></div></div>`);
+      card.querySelector("strong").textContent = t("You're invited to {0}", inv.name);
+      card.querySelector("p").textContent = inv.teachers.length ? t("With {0}", inv.teachers.join(", ")) : "";
+      card.onclick = async (e) => {
+        const a = e.target.closest("button") && e.target.closest("button").dataset.a;
+        if (!a) return;
+        try {
+          const r = await cls.answerInvite(inv.class, a === "yes");
+          if (r.status === "joined") { write(PICK_KEY, `student:${inv.class}`); toast(t("You're in {0}.", r.name || inv.name)); }
+          else if (r.status === "full") toast("That class is full.", { error: true });
+        } catch (err) { toast(err.message, { error: true }); }
+        if (alive) load();
+      };
+      body.append(card);
+    }
+  }
+
+  /** My classes, one on. */
+  function picker(picked) {
+    const bar = h(`<div class="cls-picker" role="radiogroup"></div>`);
+    for (const c of me.classes) {
+      const b = h(`<button type="button" role="radio"><span translate="no"></span><span class="small"></span></button>`);
+      b.firstChild.textContent = c.name;
+      b.lastChild.textContent = c.role === "teacher" ? t("teaching") : "";
+      const on = c.id === picked.id && c.role === picked.role;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", String(on));
+      b.onclick = () => { write(PICK_KEY, `${c.role}:${c.id}`); load(); };
+      bar.append(b);
+    }
+    return bar;
+  }
+
+  function classPart(c) {
+    const teaching = c.role === "teacher";
+    const part = h(`<div class="cls-class">
       <div class="card stack cls-card"><div class="cls-head"><h2 translate="no"></h2><span class="small muted"></span></div>
         <div class="cls-teach"></div></div>
       <div class="card stack cls-card"><h3>People</h3><div class="cls-people"><p class="small muted">Loading…</p></div></div>
       <div class="card stack cls-card"><h3>Sent to the class</h3><p class="small muted cls-posts-hint"></p><div class="cls-posts"><p class="small muted">Loading…</p></div></div>
-    </div>`);if(e.querySelector("h2").textContent=s.name,e.querySelector(".cls-head span").textContent=a?t("You teach this class"):s.teachers.length?t("With {0}",s.teachers.join(", ")):"",e.querySelector(".cls-posts-hint").textContent=a?t("To send something, press the paper-airplane button on any player or row in Content and pick this class. Its words go along when your app has them."):t("What your teachers sent. Add one to your library and it opens with its words already there."),a)J(e.querySelector(".cls-teach"),s);else{const r=o('<div class="set-actions"><button type="button" class="ghost danger">Leave the class</button></div>');r.querySelector("button").onclick=async()=>{if(await D(t("Leave the class {0}?",s.name),t("Its teachers stop seeing your numbers. You can join again with the class code."),{ok:t("Leave"),danger:!0})){try{await m.leaveClass(s.id)}catch(n){g(n.message,{error:!0})}f&&C()}},e.querySelector(".cls-teach").append(r)}if(N(e.querySelector(".cls-people"),s),S("class_start"))return F(e,s),e;if(S("classroom")){const r=e.querySelector(".cls-posts").closest(".cls-card");r.innerHTML="",r.append(o("<h3>Classroom</h3>"),Object.assign(o('<p class="small muted"></p>'),{textContent:a?t("What you add for this class is in Content, under Classroom: folders, your transcript, your important words, meanings and notes."):t("What your teachers added for this class is in Content, under Classroom.")}),o('<div class="set-actions"><a class="btn primary" href="#/library?show=classroom">Open the classroom</a></div>')),j("tamkeenClassPick",`${s.role}:${s.id}`)}else E(e.querySelector(".cls-posts"),s);return e}function F(s,a){const e=a.role==="teacher",r=s.querySelector(".cls-posts").closest(".cls-card");r.innerHTML="",r.classList.add("cls-room"),r.append(o("<h3>Classroom</h3>"),o('<div class="cls-room-body"></div>'));const n=e?o('<div class="card stack cls-card cls-guests"></div>'):null,l=o('<div class="card stack cls-card cls-battles"><p class="small muted">Loading…</p></div>');r.after(...[n,l].filter(Boolean));let c,y=()=>{};const p=i=>{if(!f){y();return}if(n&&!n.dataset.on&&(n.dataset.on="1",z(n,a,i.guests_open)),i.battle===c)return;c=i.battle,y();const u=i.items.find(v=>v.id===i.battle),h=u?ae(u.notes):[];T.myProfile().catch(()=>null).then(v=>{f&&(y=ce(l,{classId:a.id,words:h,client:d,me:{name:v&&v.username||t("Student"),guest:!1},teacher:e}))})};let d=null;T.sb().then(i=>{d=i;const u=r.querySelector(".cls-room-body");e?re(u,a,{changed:p}):oe(u,{load:()=>m.classroom(a.id),file:m.postFile,language:a.language||""},{canAdd:!0,onLoaded:h=>{p(h),G(h)}})}).catch(i=>{g(i.message,{error:!0})})}function z(s,a,e){s.innerHTML="";const r=o(`<div class="cls-head"><h3>Guests</h3><label class="cls-switch"><input type="checkbox" role="switch"> <span>Let guests join</span></label></div>
+    </div>`);
+    part.querySelector("h2").textContent = c.name;
+    part.querySelector(".cls-head span").textContent = teaching ? t("You teach this class") : (c.teachers.length ? t("With {0}", c.teachers.join(", ")) : "");
+    part.querySelector(".cls-posts-hint").textContent = teaching
+      ? t("To send something, press the paper-airplane button on any player or row in Content and pick this class. Its words go along when your app has them.")
+      : t("What your teachers sent. Add one to your library and it opens with its words already there.");
+    if (teaching) teacherTools(part.querySelector(".cls-teach"), c);
+    else {
+      const leave = h(`<div class="set-actions"><button type="button" class="ghost danger">Leave the class</button></div>`);
+      leave.querySelector("button").onclick = async () => {
+        if (!(await confirmBox(t("Leave the class {0}?", c.name), t("Its teachers stop seeing your numbers. You can join again with the class code."),
+          { ok: t("Leave"), danger: true }))) return;
+        try { await cls.leaveClass(c.id); } catch (e) { toast(e.message, { error: true }); }
+        if (alive) load();
+      };
+      part.querySelector(".cls-teach").append(leave);
+    }
+    people(part.querySelector(".cls-people"), c);
+    if (feature("class_start")) { contentParts(part, c); return part; }
+    if (feature("classroom")) {
+      // The class's material lives in the Library's Classroom (folders, the teacher's notes): one place, linked here.
+      const card = part.querySelector(".cls-posts").closest(".cls-card");
+      card.innerHTML = "";
+      card.append(h(`<h3>Classroom</h3>`), Object.assign(h(`<p class="small muted"></p>`), { textContent: teaching
+        ? t("What you add for this class is in Content, under Classroom: folders, your transcript, your important words, meanings and notes.")
+        : t("What your teachers added for this class is in Content, under Classroom.") }),
+        h(`<div class="set-actions"><a class="btn primary" href="#/library?show=classroom">Open the classroom</a></div>`));
+      write("tamkeenClassPick", `${c.role}:${c.id}`);
+    } else posts(part.querySelector(".cls-posts"), c);
+    return part;
+  }
+
+  /** The class's content in stages (prototype "class_start", v24): a teacher's editor and guest link, a student's
+   *  classroom; for both, class battles on the battle words the teacher picked. */
+  function contentParts(part, c) {
+    const teaching = c.role === "teacher";
+    const card = part.querySelector(".cls-posts").closest(".cls-card");
+    card.innerHTML = "";
+    card.classList.add("cls-room");
+    card.append(h(`<h3>Classroom</h3>`), h(`<div class="cls-room-body"></div>`));
+    const guests = teaching ? h(`<div class="card stack cls-card cls-guests"></div>`) : null;
+    const battles = h(`<div class="card stack cls-card cls-battles"><p class="small muted">Loading…</p></div>`);
+    card.after(...[guests, battles].filter(Boolean));
+    let battleId = undefined, stopBattles = () => {};
+    const loaded = (data) => {
+      if (!alive) { stopBattles(); return; }
+      if (guests && !guests.dataset.on) { guests.dataset.on = "1"; guestCard(guests, c, data.guests_open); }
+      if (data.battle === battleId) return; // (the room stays open while the rest changes)
+      battleId = data.battle;
+      stopBattles();
+      const folder = data.items.find((x) => x.id === data.battle);
+      const words = folder ? battleWords(folder.notes) : [];
+      social.myProfile().catch(() => null).then((profile) => {
+        if (!alive) return;
+        stopBattles = classBattles(battles, { classId: c.id, words, client: liveClient,
+          me: { name: (profile && profile.username) || t("Student"), guest: false }, teacher: teaching });
+      });
+    };
+    let liveClient = null;
+    social.sb().then((client) => {
+      liveClient = client;
+      const room = card.querySelector(".cls-room-body");
+      if (teaching) classEditor(room, c, { changed: loaded });
+      else classroomView(room, { load: () => cls.classroom(c.id), file: cls.postFile, language: c.language || "" }, { canAdd: true, onLoaded: (data) => { loaded(data); noticeSeen(data); } });
+    }).catch((e) => { toast(e.message, { error: true }); });
+  }
+
+  /** "Let guests join" (decisions 6, 20-26, 42 B): the switch, the class's guest link, the guests, each with Remove. */
+  function guestCard(el, c, open) {
+    el.innerHTML = "";
+    const head = h(`<div class="cls-head"><h3>Guests</h3><label class="cls-switch"><input type="checkbox" role="switch"> <span>Let guests join</span></label></div>
       <p class="small muted">Anyone with the link joins this class's classroom in a web browser, without an account, under a made-up name. Turn it off to stop new guests; the ones here stay until you remove them.</p>
-      <div class="cls-guest-link"></div><div class="dls-list cls-guest-list"></div>`);s.append(r);const n=s.querySelector("input");n.checked=!!e;const l=s.querySelector(".cls-guest-link"),c=s.querySelector(".cls-guest-list"),y=()=>{if(l.innerHTML="",!n.checked)return;const d=o('<div class="cls-linkrow"><span class="cls-link" translate="no"></span><button type="button">Copy the link</button></div>'),i=m.guestLink(a.code);d.querySelector(".cls-link").textContent=i.replace(/^https:\/\//,""),d.querySelector("button").onclick=async()=>{try{await navigator.clipboard.writeText(i),g(t("Copied. Send it to anyone you want in the class."))}catch{g(i)}},l.append(d)},p=async()=>{let d=[];try{d=await m.classGuests(a.id)}catch{}if(f){if(c.innerHTML="",!d.length){c.append(o('<p class="small muted dls-none">No guests yet.</p>'));return}for(const i of d){const u=o('<div class="dls-row"><span class="dls-row-text"><strong translate="no"></strong><span class="small muted"></span></span><button type="button" class="ghost danger">Remove</button></div>');u.querySelector("strong").textContent=i.name,u.querySelector(".muted").textContent=t("Joined {0}",_(i.created_at)),u.querySelector("button").onclick=async()=>{if(await D(t("Remove {0}?",i.name),t("Their link stops working at once. What they saved stays in their own browser."),{ok:t("Remove"),danger:!0})){try{await m.removeGuest(a.id,i.id)}catch(h){g(h.message,{error:!0})}p()}},c.append(u)}}};n.onchange=async()=>{n.disabled=!0;try{await m.setGuests(a.id,n.checked)}catch(d){g(d.message,{error:!0}),n.checked=!n.checked}n.disabled=!1,y()},y(),p()}function G(s){try{window.dispatchEvent(new CustomEvent("tamkeen:class-seen",{detail:{count:le(s)}}))}catch{}}function J(s,a){const e=o('<div class="set-actions"><button type="button" class="primary">Students and progress</button></div>');e.querySelector("button").onclick=()=>te(a,{changed:()=>{f&&C()}});const r=S("class_start");if(r){const i=o('<button type="button" class="primary cls-startbtn">Start class</button>');i.onclick=()=>Y(a),e.prepend(i),e.lastElementChild.className=""}const n=o('<p class="small muted"></p>');n.textContent=r?t("Class code {0}: students type it under Friends → Class.",m.spaced(a.code)):t("Class code {0}: students can also type it under Settings → DLI students.",m.spaced(a.code));const l=o('<div class="dls-list cls-waiting" hidden></div>');async function c(){let i=[];try{i=await m.classInvited(a.id)}catch{}l.innerHTML="",l.hidden=!i.length;for(const u of i){const h=o(`<div class="dls-row"><span class="dls-row-text"><strong translate="no"></strong><span class="small muted"></span></span>
-          <button type="button" class="ghost">Cancel</button></div>`);h.querySelector("strong").textContent=u.username,h.querySelector(".muted").textContent=t("Invited {0}, hasn't answered yet",_(u.invited_at)),h.querySelector("button").onclick=async()=>{try{await m.cancelInvite(a.id,u.id)}catch(v){g(v.message,{error:!0})}c()},l.append(h)}}const y=$({label:t("A student's username"),placeholder:t("A student's username"),button:t("Invite"),go:async i=>{const u=(v,{error:q=!1,detail:L=""}={})=>(p.hidden=!1,p.classList.toggle("cls-bad",q),p.textContent=L?`${v} (${L})`:v,g(v,{error:q}),!q);let h;try{h=await m.inviteStudent(a.id,i)}catch(v){return u(v.notReady?t("Inviting by username isn't switched on yet. Give the student the class code."):v.message,{error:!0,detail:v.detail||""})}return h.status==="invited"?(c(),u(t("{0} is invited. They join when they press Accept under Friends → Class; their app tells them when it next opens.",h.username))):h.status==="already"?u(t("{0} is invited already.",h.username)):h.status==="in_class"?u(t("{0} is in this class already.",h.username)):u(h.status==="full"?t("This class is full, or that student is in 10 classes already."):h.status==="wait"?t("Too many names that didn't work today. Try again tomorrow."):t("No DLI student has the username {0}. Check the spelling. They must first sign in and agree to share under Settings → DLI students; until then, give them the class code.",String(i).trim().replace(/^@/,"").slice(0,20)),{error:!0})}}),p=o('<p class="small cls-result" role="status" hidden></p>'),d=y.querySelector("input");if(d.style.textTransform="none",d.style.letterSpacing="0",d.setAttribute("autocapitalize","none"),r){const i=o('<div class="cls-invite-more" hidden></div>');i.append(o("<h3>Invite a student</h3>"),y,p);const u=o('<div class="set-actions"><button type="button" class="link">Invite by username instead</button></div>');u.querySelector("button").onclick=()=>{i.hidden=!1,u.hidden=!0,d.focus()},s.append(e,n,u,i,l)}else s.append(e,o("<h3>Invite a student</h3>"),y,p,n,l);c()}async function N(s,a){let e;try{e=await m.classmates(a.id)}catch(l){if(!f)return;if(s.innerHTML="",l.code==="dli_agree_first"){s.append(O(()=>N(s,a)));return}const c=o('<p class="small muted"></p>');c.textContent=l.notReady?t("Seeing classmates isn't switched on yet."):l.message,s.append(c);return}if(!f)return;s.innerHTML="";const r=o('<div class="cls-group"><span class="small muted">Teachers</span><div class="cls-names"></div></div>');for(const l of e.teachers){const c=o('<span class="cls-name" translate="no"></span>');c.textContent=l,r.querySelector(".cls-names").append(c)}s.append(r);const n=o('<div class="cls-group"><span class="small muted"></span><div class="dls-list"></div></div>');n.querySelector(".muted").textContent=e.students.length===1?t("1 student"):t("{0} students",e.students.length),e.students.length||n.querySelector(".dls-list").append(o('<p class="small muted dls-none">Nobody here yet has agreed to be seen by classmates.</p>'));for(const l of e.students){const c=o('<div class="dls-row"><span class="dls-row-text"><strong translate="no"></strong></span></div>');c.querySelector("strong").textContent=l.me?t("{0} (you)",l.username):l.username,c.append(de(l.level)),n.querySelector(".dls-list").append(c)}a.role==="teacher"&&n.append(o('<p class="small muted">A student shows here once they agree to be seen by classmates. All your students are under Students and progress.</p>')),s.append(n,o('<p class="small muted">Activity is by days studied a week: Active 4 or more, Some 2 or 3, A little under 2, Stopped when nothing this week or last. Classmates see this word, never your numbers.</p>'))}function O(s){const a=o(`<div class="cls-agree"><p><strong>See your classmates</strong></p>
+      <div class="cls-guest-link"></div><div class="dls-list cls-guest-list"></div>`);
+    el.append(head);
+    const sw = el.querySelector("input");
+    sw.checked = !!open;
+    const linkBox = el.querySelector(".cls-guest-link");
+    const listBox = el.querySelector(".cls-guest-list");
+    const paintLink = () => {
+      linkBox.innerHTML = "";
+      if (!sw.checked) return;
+      const row = h(`<div class="cls-linkrow"><span class="cls-link" translate="no"></span><button type="button">Copy the link</button></div>`);
+      const link = cls.guestLink(c.code);
+      row.querySelector(".cls-link").textContent = link.replace(/^https:\/\//, "");
+      row.querySelector("button").onclick = async () => {
+        try { await navigator.clipboard.writeText(link); toast(t("Copied. Send it to anyone you want in the class.")); } catch { toast(link); }
+      };
+      linkBox.append(row);
+    };
+    const paintList = async () => {
+      let list = [];
+      try { list = await cls.classGuests(c.id); } catch { /* shown empty */ }
+      if (!alive) return;
+      listBox.innerHTML = "";
+      if (!list.length) { listBox.append(h(`<p class="small muted dls-none">No guests yet.</p>`)); return; }
+      for (const g of list) {
+        const line = h(`<div class="dls-row"><span class="dls-row-text"><strong translate="no"></strong><span class="small muted"></span></span><button type="button" class="ghost danger">Remove</button></div>`);
+        line.querySelector("strong").textContent = g.name;
+        line.querySelector(".muted").textContent = t("Joined {0}", dayLabel(g.created_at));
+        line.querySelector("button").onclick = async () => {
+          if (!(await confirmBox(t("Remove {0}?", g.name), t("Their link stops working at once. What they saved stays in their own browser."), { ok: t("Remove"), danger: true }))) return;
+          try { await cls.removeGuest(c.id, g.id); } catch (e) { toast(e.message, { error: true }); }
+          paintList();
+        };
+        listBox.append(line);
+      }
+    };
+    sw.onchange = async () => {
+      sw.disabled = true;
+      try { await cls.setGuests(c.id, sw.checked); } catch (e) { toast(e.message, { error: true }); sw.checked = !sw.checked; }
+      sw.disabled = false;
+      paintLink();
+    };
+    paintLink();
+    paintList();
+  }
+
+  /** The student looked at the classroom: the dot on the Class tab is worked out again (18 A). */
+  function noticeSeen(data) {
+    try { window.dispatchEvent(new CustomEvent("tamkeen:class-seen", { detail: { count: newCount(data) } })); } catch { /* old browser */ }
+  }
+
+  /** A teacher's tools for one class: the progress box, inviting by username, the invitations still waiting. */
+  function teacherTools(el, c) {
+    const row = h(`<div class="set-actions"><button type="button" class="primary">Students and progress</button></div>`);
+    row.querySelector("button").onclick = () => openClass(c, { changed: () => { if (alive) load(); } });
+    const starting = feature("class_start");
+    if (starting) {
+      const start = h(`<button type="button" class="primary cls-startbtn">Start class</button>`);
+      start.onclick = () => startClass(c);
+      row.prepend(start);
+      row.lastElementChild.className = "";
+    }
+    const code = h(`<p class="small muted"></p>`);
+    code.textContent = starting ? t("Class code {0}: students type it under Friends → Class.", cls.spaced(c.code))
+      : t("Class code {0}: students can also type it under Settings → DLI students.", cls.spaced(c.code));
+    const waiting = h(`<div class="dls-list cls-waiting" hidden></div>`);
+    async function pending() {
+      let list = [];
+      try { list = await cls.classInvited(c.id); } catch { /* shown empty */ }
+      waiting.innerHTML = "";
+      waiting.hidden = !list.length;
+      for (const who of list) {
+        const line = h(`<div class="dls-row"><span class="dls-row-text"><strong translate="no"></strong><span class="small muted"></span></span>
+          <button type="button" class="ghost">Cancel</button></div>`);
+        line.querySelector("strong").textContent = who.username;
+        line.querySelector(".muted").textContent = t("Invited {0}, hasn't answered yet", dayLabel(who.invited_at));
+        line.querySelector("button").onclick = async () => { try { await cls.cancelInvite(c.id, who.id); } catch (e) { toast(e.message, { error: true }); } pending(); };
+        waiting.append(line);
+      }
+    }
+    const invite = codeBox({ label: t("A student's username"), placeholder: t("A student's username"), button: t("Invite"), go: async (name) => {
+      // What happened stays written under the box (a message that flashes by was easy to miss: the owner,
+      // 2026-11-25, "I added a student to my class and it didn't work"), and is said as well.
+      const say = (words, { error = false, detail = "" } = {}) => {
+        result.hidden = false;
+        result.classList.toggle("cls-bad", error);
+        result.textContent = detail ? `${words} (${detail})` : words;
+        toast(words, { error });
+        return !error;
+      };
+      let r;
+      try { r = await cls.inviteStudent(c.id, name); } catch (e) {
+        return say(e.notReady ? t("Inviting by username isn't switched on yet. Give the student the class code.") : e.message, { error: true, detail: e.detail || "" });
+      }
+      if (r.status === "invited") { pending(); return say(t("{0} is invited. They join when they press Accept under Friends → Class; their app tells them when it next opens.", r.username)); }
+      if (r.status === "already") return say(t("{0} is invited already.", r.username));
+      if (r.status === "in_class") return say(t("{0} is in this class already.", r.username));
+      return say(r.status === "full" ? t("This class is full, or that student is in 10 classes already.")
+        : r.status === "wait" ? t("Too many names that didn't work today. Try again tomorrow.")
+        : t("No DLI student has the username {0}. Check the spelling. They must first sign in and agree to share under Settings → DLI students; until then, give them the class code.", String(name).trim().replace(/^@/, "").slice(0, 20)),
+        { error: true });
+    } });
+    const result = h(`<p class="small cls-result" role="status" hidden></p>`);
+    const input = invite.querySelector("input");
+    input.style.textTransform = "none"; // (a username, not a code)
+    input.style.letterSpacing = "0";
+    input.setAttribute("autocapitalize", "none");
+    if (starting) {
+      // (decision 5 A: the code is the main way in; inviting by username stays, under a small link)
+      const more = h(`<div class="cls-invite-more" hidden></div>`);
+      more.append(h(`<h3>Invite a student</h3>`), invite, result);
+      const link = h(`<div class="set-actions"><button type="button" class="link">Invite by username instead</button></div>`);
+      link.querySelector("button").onclick = () => { more.hidden = false; link.hidden = true; input.focus(); };
+      el.append(row, code, link, more, waiting);
+    } else el.append(row, h(`<h3>Invite a student</h3>`), invite, result, code, waiting);
+    pending();
+  }
+
+  /** The class's teachers and students, as a classmate sees them. */
+  async function people(el, c) {
+    let list;
+    try { list = await cls.classmates(c.id); } catch (e) {
+      if (!alive) return;
+      el.innerHTML = "";
+      if (e.code === "dli_agree_first") { el.append(agreeCard(() => people(el, c))); return; }
+      const p = h(`<p class="small muted"></p>`);
+      p.textContent = e.notReady ? t("Seeing classmates isn't switched on yet.") : e.message;
+      el.append(p);
+      return;
+    }
+    if (!alive) return;
+    el.innerHTML = "";
+    const teachers = h(`<div class="cls-group"><span class="small muted">Teachers</span><div class="cls-names"></div></div>`);
+    for (const name of list.teachers) { const chip = h(`<span class="cls-name" translate="no"></span>`); chip.textContent = name; teachers.querySelector(".cls-names").append(chip); }
+    el.append(teachers);
+    const students = h(`<div class="cls-group"><span class="small muted"></span><div class="dls-list"></div></div>`);
+    students.querySelector(".muted").textContent = list.students.length === 1 ? t("1 student") : t("{0} students", list.students.length);
+    if (!list.students.length) students.querySelector(".dls-list").append(h(`<p class="small muted dls-none">Nobody here yet has agreed to be seen by classmates.</p>`));
+    for (const s of list.students) {
+      const line = h(`<div class="dls-row"><span class="dls-row-text"><strong translate="no"></strong></span></div>`);
+      line.querySelector("strong").textContent = s.me ? t("{0} (you)", s.username) : s.username;
+      line.append(levelTag(s.level));
+      students.querySelector(".dls-list").append(line);
+    }
+    if (c.role === "teacher") students.append(h(`<p class="small muted">A student shows here once they agree to be seen by classmates. All your students are under Students and progress.</p>`));
+    el.append(students, h(`<p class="small muted">Activity is by days studied a week: Active 4 or more, Some 2 or 3, A little under 2, Stopped when nothing this week or last. Classmates see this word, never your numbers.</p>`));
+  }
+
+  /** A student who hasn't agreed yet that classmates see them. */
+  function agreeCard(then) {
+    const card = h(`<div class="cls-agree"><p><strong>See your classmates</strong></p>
       <p class="small muted">If you agree, the other students of your classes see your username and your activity level (one word, such as Active or Stopped), and you see theirs. They never see your study numbers, your words or your library. Students who haven't agreed are not listed.</p>
-      <div class="set-actions"><button type="button" class="primary">Agree and show classmates</button></div></div>`);return a.querySelector("button").onclick=async e=>{e.target.disabled=!0;try{await m.agreeToClassmates(),s()}catch(r){g(r.message,{error:!0}),e.target.disabled=!1}},a}async function E(s,a){let e;try{e=await m.classPosts(a.id)}catch(n){if(!f)return;s.innerHTML="";const l=o('<p class="small muted"></p>');l.textContent=n.notReady?t("Sending to a class isn't switched on yet."):n.message,s.append(l);return}if(!f)return;if(s.innerHTML="",!e.length){s.append(o('<p class="small muted">Nothing has been sent yet.</p>'));return}const r=o('<div class="dls-list"></div>');for(const n of e){const l=o(`<div class="dls-row cls-post"><span class="cls-post-ico">${K(n.item.kind==="youtube"?"video":n.item.kind==="podcast"?"podcast":n.item.kind==="reel"?"reel":"book",20)}</span>
-        <span class="dls-row-text"><strong translate="no"></strong><span class="small muted"></span></span><button type="button"></button></div>`);l.querySelector("strong").textContent=n.item.title,l.querySelector(".muted").textContent=[t(U[n.item.kind]||""),n.sender?`@${n.sender}`:"",_(n.created_at),n.path?t("with its words"):""].filter(Boolean).join(" · ");const c=l.querySelector("button");a.role==="teacher"?(c.textContent=t("Remove"),c.className="ghost danger",c.onclick=async()=>{try{await m.deletePost(n.id)}catch(y){g(y.message,{error:!0})}E(s,a)}):(c.textContent=t("Add to my library"),c.className="primary",c.onclick=async()=>{c.disabled=!0;try{let y=n.item;const p=await m.postFile(n.path);if(p)try{y={...n.item,transcript:await Q(p)}}catch{}const d=await V(n.item,y);g(t("“{0}” is in your library.",n.item.title)),await X(n.item,d)}catch(y){g(y.message,{error:!0}),c.disabled=!1}}),r.append(l)}s.append(r)}return C(),()=>{f=!1}}if(typeof document<"u"&&!document.getElementById("cls-css")){const b=document.createElement("style");b.id="cls-css",b.textContent=`
+      <div class="set-actions"><button type="button" class="primary">Agree and show classmates</button></div></div>`);
+    card.querySelector("button").onclick = async (e) => {
+      e.target.disabled = true;
+      try { await cls.agreeToClassmates(); then(); } catch (err) { toast(err.message, { error: true }); e.target.disabled = false; }
+    };
+    return card;
+  }
+
+  /** What was sent to the class. */
+  async function posts(el, c) {
+    let list;
+    try { list = await cls.classPosts(c.id); } catch (e) {
+      if (!alive) return;
+      el.innerHTML = "";
+      const p = h(`<p class="small muted"></p>`);
+      p.textContent = e.notReady ? t("Sending to a class isn't switched on yet.") : e.message;
+      el.append(p);
+      return;
+    }
+    if (!alive) return;
+    el.innerHTML = "";
+    if (!list.length) { el.append(h(`<p class="small muted">Nothing has been sent yet.</p>`)); return; }
+    const box = h(`<div class="dls-list"></div>`);
+    for (const p of list) {
+      const line = h(`<div class="dls-row cls-post"><span class="cls-post-ico">${icon(p.item.kind === "youtube" ? "video" : p.item.kind === "podcast" ? "podcast" : p.item.kind === "reel" ? "reel" : "book", 20)}</span>
+        <span class="dls-row-text"><strong translate="no"></strong><span class="small muted"></span></span><button type="button"></button></div>`);
+      line.querySelector("strong").textContent = p.item.title;
+      line.querySelector(".muted").textContent = [t(MEDIA_KINDS[p.item.kind] || ""), p.sender ? `@${p.sender}` : "", dayLabel(p.created_at),
+        p.path ? t("with its words") : ""].filter(Boolean).join(" · ");
+      const b = line.querySelector("button");
+      if (c.role === "teacher") {
+        b.textContent = t("Remove");
+        b.className = "ghost danger";
+        b.onclick = async () => { try { await cls.deletePost(p.id); } catch (e) { toast(e.message, { error: true }); } posts(el, c); };
+      } else {
+        b.textContent = t("Add to my library");
+        b.className = "primary";
+        b.onclick = async () => {
+          b.disabled = true;
+          try {
+            let raw = p.item;
+            const file = await cls.postFile(p.path);
+            if (file) { try { raw = { ...p.item, transcript: await gunzipText(file) }; } catch { /* without its words then */ } }
+            const hash = await acceptMedia(p.item, raw);
+            toast(t("“{0}” is in your library.", p.item.title));
+            await openMedia(p.item, hash);
+          } catch (e) { toast(e.message, { error: true }); b.disabled = false; }
+        };
+      }
+      box.append(line);
+    }
+    el.append(box);
+  }
+
+  load();
+  return () => { alive = false; };
+}
+
+// ---------- looks (added once; plain solid surfaces) ----------
+if (typeof document !== "undefined" && !document.getElementById("cls-css")) {
+  const style = document.createElement("style");
+  style.id = "cls-css";
+  style.textContent = `
     .cls-page { max-width: 720px; margin: 0 auto; padding: var(--s-8) 0 var(--s-24); display: flex; flex-direction: column; gap: var(--s-12); }
     .cls-page h1 { text-align: center; margin: var(--s-8) 0 var(--s-4); }
     .friends-class .cls-page { padding-top: 0; }
@@ -59,5 +558,6 @@ import{h as o,toast as g}from"../app.js";import{t}from"../i18n.js";import{icon a
     .cls-bigcode { font-size: var(--fs-48); font-weight: 700; letter-spacing: 0.08em; line-height: var(--lh-head); color: var(--ink); }
     @media (min-width: 700px) { .cls-bigcode { font-size: calc(var(--fs-48) * 2); } } /* (read across a classroom) */
     .cls-agree-join .dls-terms { border: 0; background: none; padding: 0; } /* (no box inside the card) */
-  `,document.head.append(b)}
-//# sourceMappingURL=class.js.map
+  `;
+  document.head.append(style);
+}

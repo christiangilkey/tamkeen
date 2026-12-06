@@ -7800,6 +7800,7 @@
 "Downloading the vowel model… {0}%":"母音モデルをダウンロード中… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"アラビア語の母音記号には母音モデルが必要です（{0} MB、標準アラビア語）。{1}",
 "Version {0} is ready":"バージョン {0} の準備ができました",
+"The Content tab opens again in the web app":"ウェブアプリでコンテンツタブがまた開くようになりました",
 "Screens that did not load now try again by themselves":"読み込めなかった画面が自動でもう一度試します",
 "Change your date of birth any time in Settings":"生年月日を設定からいつでも変更できます",
 "The web app opens much faster":"ウェブアプリの起動がずっと速くなりました",

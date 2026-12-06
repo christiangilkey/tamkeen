@@ -1,19 +1,240 @@
-import{api as le,buzz as yt,esc as ne,fmtDate as zo,h as Xt,platform as jo,state as Nn,toast as Ce}from"../app.js";import{detectLanguage as In,langAttrs as Rn}from"../languages.js";import{formatTime as Ko}from"../wordlookup.js";import{stripMarks as Xo}from"../cardtext.js";import{EDITABLE_SELECTOR as On,editPayload as Yo,editValue as Fo,editable as Wn,fieldOf as Uo,holdPayload as Vo,meaningLine as Jo}from"../review/cardedit.js";import{firstVisitTour as Zo,pageGuide as Qo,showGuide as es}from"../components/tour.js";import{canSay as _n}from"../cardvoice.js";import{addReadings as Hn}from"../lexicon/readings.js";import{getGame as Yt,reward as ts,rollCard as ns,trackStudy as os}from"../game/game.js";import{BOSS_TIER as ss,DUE_LUCK as rs,EPIC as as,GOLDEN_LUCK as Gn,GOLDEN_MS as zn,STREAK_STEPS as Ft,TIERS as kt,golden as is,isBoss as ls,lootState as cs,luckFor as ds}from"../game/loot.js";import{centreSlot as us,cornerSlot as fs,notice as jn,reveal as Kn,tierBadge as hs}from"../game/reveal.js";import{clock as Xn,openLuck as ps}from"../game/luck.js";import{gameOn as Ut}from"../components/gameswitch.js";import{icon as ms}from"../game/render.js";import{vowelCard as vs}from"../vowels.js";import{AGAIN as St,GOOD as ce,dayNumber as K,nextWait as gs}from"../review/fsrs.js";import{recordAnswer as bs,regradeAnswer as ws}from"../review/answerstep.js";import{controllerArea as ys,highlightMove as ks,highlightOn as Ss,highlightedEl as xs,padInUse as $s,padMenu as Ls,pressHighlighted as Yn}from"../gamepad.js";import{NEW_CHOICES as Fn,NEW_MAX as Ms,NEW_PER_DAY as Un,cleanNewPerDay as Vn,forecast as Jn,plan as qe,prompt as Zn,queue as Qn,requeue as eo,reviewable as Ts,states as to,strength as Es,uidOf as O}from"../review/deck.js";import{seeIt as Cs}from"../review/seeit.js";import{practise as qs,practiseButton as As}from"../review/pronounce.js";import{cardScoring as Ds}from"../components/pronresult.js";import{addToNotes as Ps}from"../review/mnemonic.js";import{repairFormMeaning as Bs}from"../review/formrepair.js";import{CARD_ICONS as Ke,EDIT_LABELS as Ns,HOLD_MS as Is,drawLitLine as Rs,learnFromNote as Os,memoPlaceholder as Ws,partSeconds as no,pastedInto as _s,textBox as Hs}from"../review/cardtools.js";import{wordTools as Gs}from"../components/wordtools.js";import{t as h,uiLanguage as oo}from"../i18n.js";import{holdFigures as Ae}from"../components/steady.js";import{cardGoal as Vt,deviceTimes as zs,forgetAnswer as js,model as Ks,noteAnswer as Xs}from"../review/goal.js";import{GOAL_CHOICES as so,GOAL_MAX as Ys,GOAL_MIN as Fs,clockText as Us,goalSeconds as Vs,presence as Js,setClocks as Zs,setTimer as Qs,stopwatch as xt,timerSettings as ro}from"../review/cardtimer.js";import{customChip as Jt}from"../review/customchip.js";import{BACK_CHOICES as ao,BACK_MAX as er,BACK_MIN as tr,BOOST as oe,answered as nr,barState as io,loadRecord as or,saveRecord as $t,setSpeed as sr,speedSettings as lo,timedOut as rr,shouldHold as ar,todayBest as ir,useBoost as lr}from"../review/speedstreak.js";import{icon as cr}from"../icons.js";import{appOut as dr}from"../appvolume.js";import{cardPicture as ur}from"../components/cardpic.js";import{feature as fr}from"../prototype.js";import{cardTip as hr}from"../components/firsttips.js";import{CONTENT_WORDS as pr,moreWordsShown as mr,openMoreWords as vr}from"../review/morewords.js";const gr=10,co=250;function Zt(m,M){try{const T=localStorage.getItem(m);return T===null?M:JSON.parse(T)}catch{return M}}function uo(m,M){try{localStorage.setItem(m,JSON.stringify(M))}catch{}}export const reviewAutoplay=()=>Zt("reviewAutoplay",!0)!==!1;export function newPerDay(){const m=Zt("reviewNewPerDay",Un);return Vn(m)??Un}export function setNewPerDay(m){Vn(m)!==null&&uo("reviewNewPerDay",m)}export async function loadLog(){return(await le("/reviews")).reviews||{}}export async function reviewsLeft(m=7){const[M,T]=await Promise.all([le("/vocab"),loadLog()]),W=K(),P=[];for(let B=0;B<m;B++){const N=overview(M,T,W+B);P.push(N.due+N.fresh)}return{day:W,counts:P}}export function overview(m,M,T=K()){const W=to(M),P=qe(m,W,T,newPerDay()),B=Jn(m,W,T,30),N=B.findIndex(U=>U>0);return{due:P.due.length,fresh:P.fresh.length,waiting:P.waiting,next:N<0?null:{days:N+1,count:B[N]},askable:(m||[]).some(Ts)}}let De=null;function ve(m,M,T,W="sine",P=.07){const B=Nn.status&&Nn.status.settings;if(!(B&&(B.game_sound===!1||B.game_enabled===!1)))try{De=De||new(window.AudioContext||window.webkitAudioContext);const N=De.currentTime+M,U=De.createOscillator(),Pe=De.createGain();U.type=W,U.frequency.setValueAtTime(m,N),Pe.gain.setValueAtTime(P,N),Pe.gain.exponentialRampToValueAtTime(1e-4,N+T),U.connect(Pe).connect(dr(De)),U.start(N),U.stop(N+T)}catch{}}const se={flip:()=>ve(540,0,.05,"triangle",.03),yes:m=>{const M=587*2**(Math.min(m,12)/12);ve(M,0,.1,"triangle"),ve(M*1.5,.07,.18,"sine",.06)},no:()=>{ve(233,0,.16,"sine",.06),ve(175,.09,.22,"sine",.05)},cheer:()=>[523,659,784,1047].forEach((m,M)=>ve(m,M*.09,.3,"triangle",.06)),undo:()=>ve(392,0,.08,"triangle",.04)},X={close:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',undo:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4.5 11.5 9 16"/><path d="M5 11.5h9a5 5 0 0 1 0 10h-2"/></svg>',gear:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>',yes:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',no:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',paste:Ke.paste,copy:Ke.copy,check:Ke.check,bulb:Ke.bulb,down:Ke.down,trash:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.8 11.2a1.5 1.5 0 0 0 1.5 1.3h6.4a1.5 1.5 0 0 0 1.5-1.3L17.5 7M10 10.8v5.2M14 10.8v5.2"/></svg>',sound:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',clock:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2.5h4"/></svg>'};export const CARDS_ICON='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="7.5" y="3.5" width="12" height="15" rx="2.5" transform="rotate(8 13.5 11)"/><rect x="4.5" y="5.5" width="12" height="15" rx="2.5" fill="currentColor" fill-opacity=".22"/></svg>';const Lt=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;async function Xe(m,M,T){if(Lt()||!m.animate)return;const W=m.animate(M,T);let P;try{await Promise.race([W.finished,new Promise(B=>{P=setTimeout(B,T.duration+120)})])}catch{}clearTimeout(P);try{W.finish()}catch{}}export function openReview({words:m,allWords:M=m,log:T,scope:W="",playSnippet:P,say:B=null,onDelete:N=()=>{},folders:U=()=>[],setFolder:Pe=async()=>!1,newFolder:fo=async()=>null,onClose:ho=()=>{},extraNew:po=0,dock:I=null,onTurn:Qt=null,onAnswer:en=null,hold:re=()=>!1,onPractice:tn=null,chooseFolder:nn=null}){if(document.querySelector(".rv"))return null;const E=to(T);let V=newPerDay(),de=Math.max(0,Math.floor(Number(po)||0));const Ye=de;let Fe=Zt("reviewAutoplay",!0),G=ro(),z=lo(),L=or();const Mt=Ks(T,zs()),p=Xt(`<div class="rv${I?" rv-docked":""}" role="dialog" aria-modal="true" aria-label="Review your vocab">
+// The vocab reviewer: flashcards over the Vocab page, scheduled by FSRS (web/js/review/fsrs.js).
+//
+// A card's front is in the learner's own language: the word's meaning with the translated
+// sentence under it. Its back has the answer on top, large and alone (the word, its sentence
+// and its audio), and under a clear gap everything else about the word: grammar notes and
+// "Memorization notes", the learner's own box for a mnemonic (the meaning is the line under the word). There are two answers,
+// "Remembered" and "Not remembered": buttons, a swipe of the card, or the keyboard. A missed
+// word comes back a few cards later until it has been remembered once. A slim bar on the card
+// fills toward a time goal for it and a clock in the top bar counts the session (both can be
+// switched off in the reviewer's settings; review/cardtimer.js).
+//
+// It opens as a layer over the page, not as a page of its own, so closing it lands on the Vocab
+// list exactly as it was. Every answer is sent to /reviews as it is given.
+//
+// The back can be put right as it is reviewed: under the word its meaning, and under the sentence
+// its translation, small (in the learner's own language); a tap on any of the four turns it into a
+// text box, and holding a word of the sentence (or of the translation) lights it up as part of what
+// is being learned, or puts it out. Both are saved like the note boxes (review/cardedit.js).
+
+import { api, buzz, esc, fmtDate, h, platform, state as app, toast } from "../app.js";
+import { detectLanguage, langAttrs } from "../languages.js";
+import { formatTime } from "../wordlookup.js";
+import { stripMarks } from "../cardtext.js";
+import { EDITABLE_SELECTOR, editPayload, editValue, editable, fieldOf, holdPayload, meaningLine } from "../review/cardedit.js";
+import { firstVisitTour, pageGuide, showGuide } from "../components/tour.js";
+import { canSay } from "../cardvoice.js";
+import { addReadings } from "../lexicon/readings.js";
+import { getGame, reward, rollCard, trackStudy } from "../game/game.js";
+import { BOSS_TIER, DUE_LUCK, EPIC, GOLDEN_LUCK, GOLDEN_MS, STREAK_STEPS, TIERS, golden, isBoss, lootState, luckFor } from "../game/loot.js";
+import { centreSlot, cornerSlot, notice, reveal, tierBadge } from "../game/reveal.js";
+import { clock as luckClock, openLuck } from "../game/luck.js";
+import { gameOn } from "../components/gameswitch.js";
+import { icon as gameIcon } from "../game/render.js";
+import { vowelCard } from "../vowels.js";
+import { AGAIN, GOOD, dayNumber, nextWait } from "../review/fsrs.js";
+import { recordAnswer, regradeAnswer } from "../review/answerstep.js";
+import { controllerArea, highlightMove, highlightOn, highlightedEl, padInUse, padMenu, pressHighlighted } from "../gamepad.js";
+import { NEW_CHOICES, NEW_MAX, NEW_PER_DAY, cleanNewPerDay, forecast, plan, prompt, queue, requeue, reviewable, states, strength, uidOf } from "../review/deck.js";
+import { seeIt } from "../review/seeit.js";
+import { practise, practiseButton } from "../review/pronounce.js";
+import { cardScoring } from "../components/pronresult.js";
+import { addToNotes } from "../review/mnemonic.js";
+import { repairFormMeaning } from "../review/formrepair.js";
+import { CARD_ICONS, EDIT_LABELS, HOLD_MS, drawLitLine, learnFromNote, memoPlaceholder, partSeconds, pastedInto,
+         textBox } from "../review/cardtools.js";
+import { wordTools } from "../components/wordtools.js";
+import { t, uiLanguage } from "../i18n.js";
+import { holdFigures } from "../components/steady.js";
+import { cardGoal, deviceTimes, forgetAnswer, model, noteAnswer } from "../review/goal.js";
+import { GOAL_CHOICES, GOAL_MAX, GOAL_MIN, clockText, goalSeconds, presence, setClocks, setTimer, stopwatch, timerSettings } from "../review/cardtimer.js";
+import { customChip } from "../review/customchip.js";
+import { BACK_CHOICES, BACK_MAX, BACK_MIN, BOOST, answered as speedAnswered, barState, loadRecord, saveRecord, setSpeed, speedSettings, timedOut,
+         shouldHold, todayBest, useBoost } from "../review/speedstreak.js";
+import { icon } from "../icons.js";
+import { appOut } from "../appvolume.js";
+import { cardPicture } from "../components/cardpic.js";
+import { feature } from "../prototype.js";
+import { cardTip } from "../components/firsttips.js";
+import { CONTENT_WORDS, moreWordsShown, openMoreWords } from "../review/morewords.js";
+
+const MORE_NEW = 10;      // "Learn 10 more new words" at the end of a session
+const KEY_GUARD_MS = 250; // a key held down while the card turns must not answer it too
+// (HOLD_MS, how long a word of the sentence is held to light it up, and EDIT_LABELS, what a screen reader
+// calls each text box a tap opens, are the shared card tools', review/cardtools.js.)
+
+function pref(key, fallback) {
+  try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; }
+}
+function setPref(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage unavailable */ }
+}
+/** Does the reviewer say each word when its card turns ("Play audio automatically" in its settings, on unless switched
+ * off on this device)? The spot checks under a game follow it too. */
+export const reviewAutoplay = () => pref("reviewAutoplay", true) !== false;
+/** New words a day, as chosen in the reviewer's settings on this device. */
+export function newPerDay() {
+  const n = pref("reviewNewPerDay", NEW_PER_DAY);
+  return cleanNewPerDay(n) ?? NEW_PER_DAY;
+}
+/** Change it (the reviewer's settings and the goal bar on the Vocab page share this one setting). */
+export function setNewPerDay(n) {
+  if (cleanNewPerDay(n) !== null) setPref("reviewNewPerDay", n);
+}
+
+/** Every answer ever given, by word: {uid: [[t, rating, day, ms], ...]}. */
+export async function loadLog() {
+  return (await api("/reviews")).reviews || {};
+}
+
+/**
+ * Cards left to review today, and on each of the next days if none is reviewed in between, for the
+ * number on the app's icon: {day, counts: [today, tomorrow, ...]} (day as in fsrs.dayNumber). The
+ * later days let the phone's widget and icon roll over at midnight without the app being opened.
+ */
+export async function reviewsLeft(days = 7) {
+  const [words, log] = await Promise.all([api("/vocab"), loadLog()]);
+  const day = dayNumber();
+  const counts = [];
+  for (let i = 0; i < days; i++) {
+    const o = overview(words, log, day + i);
+    counts.push(o.due + o.fresh);
+  }
+  return { day, counts };
+}
+
+/** What is waiting among `words` today, for the banner on the Vocab page. */
+export function overview(words, log, today = dayNumber()) {
+  const cards = states(log);
+  const p = plan(words, cards, today, newPerDay());
+  const ahead = forecast(words, cards, today, 30);
+  const next = ahead.findIndex((n) => n > 0);
+  return { due: p.due.length, fresh: p.fresh.length, waiting: p.waiting, next: next < 0 ? null : { days: next + 1, count: ahead[next] },
+           askable: (words || []).some(reviewable) };
+}
+
+// ----- sound: a few synthesised notes, no audio files (the game's sound switch silences them) -----
+let audioCtx = null;
+function tone(freq, start, length, type = "sine", volume = 0.07) {
+  const s = app.status && app.status.settings;
+  if (s && (s.game_sound === false || s.game_enabled === false)) return;  // sound off, or the game off
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime + start;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(volume, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    osc.connect(gain).connect(appOut(audioCtx));
+    osc.start(t);
+    osc.stop(t + length);
+  } catch { /* no sound available */ }
+}
+const SOUND = {
+  flip: () => tone(540, 0, 0.05, "triangle", 0.03),
+  // Each answer in a row is a semitone higher than the last, up to an octave.
+  yes: (streak) => { const f = 587 * 2 ** (Math.min(streak, 12) / 12); tone(f, 0, 0.1, "triangle"); tone(f * 1.5, 0.07, 0.18, "sine", 0.06); },
+  no: () => { tone(233, 0, 0.16, "sine", 0.06); tone(175, 0.09, 0.22, "sine", 0.05); },
+  cheer: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.09, 0.3, "triangle", 0.06)),
+  undo: () => tone(392, 0, 0.08, "triangle", 0.04),
+};
+
+const ICON = {
+  close: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+  undo: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4.5 11.5 9 16"/><path d="M5 11.5h9a5 5 0 0 1 0 10h-2"/></svg>`,
+  gear: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>`,
+  yes: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  no: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+  paste: CARD_ICONS.paste,
+  copy: CARD_ICONS.copy,
+  check: CARD_ICONS.check,
+  bulb: CARD_ICONS.bulb,
+  down: CARD_ICONS.down,
+  trash: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.8 11.2a1.5 1.5 0 0 0 1.5 1.3h6.4a1.5 1.5 0 0 0 1.5-1.3L17.5 7M10 10.8v5.2M14 10.8v5.2"/></svg>`,
+  sound: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2.5h4"/></svg>`,
+};
+/** The banner's icon: two cards, one behind the other. */
+export const CARDS_ICON = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="7.5" y="3.5" width="12" height="15" rx="2.5" transform="rotate(8 13.5 11)"/><rect x="4.5" y="5.5" width="12" height="15" rx="2.5" fill="currentColor" fill-opacity=".22"/></svg>`;
+
+const calm = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Run an animation to its end (at once for someone who has asked for less motion). A window that
+ * is hidden or minimised stops drawing, and an animation would then never end by itself, so a
+ * timer ends it: the reviewer must never be left waiting on one. */
+async function play(el, frames, options) {
+  if (calm() || !el.animate) return;
+  const anim = el.animate(frames, options);
+  let timer;
+  try {
+    await Promise.race([anim.finished, new Promise((done) => { timer = setTimeout(done, options.duration + 120); })]);
+  } catch { /* cut short: carry on */ }
+  clearTimeout(timer);
+  try { anim.finish(); } catch { /* already over */ }
+}
+
+/**
+ * Open the reviewer over the page.
+ *   words        the words to review (the whole list, or the folder being looked at)
+ *   allWords     every saved word: the game is told when none of them is left due today
+ *   log          every answer by word (from loadLog); answers given here are added to it
+ *   scope        the folder's name when only a folder is being reviewed
+ *   playSnippet  (word, start, end) => Promise, the Vocab page's audio
+ *   say          (word, "word" | "sentence") => Promise<{ended}>, the Vocab page's way of saying a
+ *                card: its own audio, else the voice chosen for cards without (voiceplay.js)
+ *   onDelete     (word) => void, told when a word is deleted from its card
+ *   folders      () => [{uid, name}], the Vocab page's folders (the back's Folders tool)
+ *   setFolder    (word, uid, on) => Promise, puts a word in a folder or takes it out
+ *   newFolder    () => Promise<folder | null>, makes a folder (its name asked)
+ *   onClose      called when the reviewer is put away
+ *   chooseFolder ({close}) => void, "Choose another folder" in "Get more words" on "All caught up" (prototype
+ *                "more_words", review/morewords.js): the folder picker for where the reviewer is; `close()` puts the
+ *                reviewer away first, for a picker on the page under it (null: no folder row)
+ * Docked beside a game (prototype "review_play", game/reviewplay.js), the same reviewer with every card answered the
+ * same way (the one `grade` below), drawn in a box of the game's page instead of over the whole screen:
+ *   dock         the box to draw it in (null: over the whole screen, as from the Vocab page)
+ *   onTurn       (word) => void, told as a card is turned (the game casts, or walks to its plot)
+ *   onAnswer     ({word, uid, rating, remembered, entry, lucky, earned, redo}) => void, told after each answer has done
+ *                everything it does in the full-screen reviewer; `redo`: it answers again a card whose answer was
+ *                taken back (Undo), so the game doesn't act a second time for it
+ *   hold         () => boolean: while true (a spot check is open in the game) the cards wait: no turning, no answer,
+ *                no keys, and the time bar holds
+ * Returns {close, regrade (word) => boolean, el}, or null when a reviewer is open already.
+ * (The card lights the word in its sentence with the same renderer as the Vocab page: cardtext.js litTextHtml.)
+ */
+export function openReview({ words, allWords = words, log, scope = "", playSnippet, say = null, onDelete = () => {},
+  folders = () => [], setFolder = async () => false, newFolder = async () => null, onClose = () => {}, extraNew = 0,
+  dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null, chooseFolder = null }) {
+  if (document.querySelector(".rv")) return null;
+  const cards = states(log);
+  let perDay = newPerDay();
+  // Extra new words allowed this session: asked for at the end of a session ("Learn 10 more"), or by a
+  // long-term "new words" goal (`extraNew`, review/longgoal.js goalNewWords). The setting is never changed.
+  let bonus = Math.max(0, Math.floor(Number(extraNew) || 0));
+  const goalExtra = bonus;             // (a goal's words are today's own work: they don't roll as extras)
+  let autoplay = pref("reviewAutoplay", true);
+  let timers = timerSettings();        // the time bar on each card, the session clock, a card's time goal
+  let speed = speedSettings();         // the bar as a countdown (speed streak) or calm, seconds on the back, boosts
+  let record = loadRecord();           // the speed streak, the best ones and the boosts banked (this device)
+  const pace = model(log, deviceTimes());  // how long this learner takes, for the "Auto" time goal
+
+  const el = h(`<div class="rv${dock ? " rv-docked" : ""}" role="dialog" aria-modal="true" aria-label="Review your vocab">
     <div class="rv-bg"></div><div class="rv-glow"></div>
     <header class="rv-top">
-      <button type="button" class="rv-x" title="Close (Esc)" aria-label="Close">${X.close}</button>
+      <button type="button" class="rv-x" title="Close (Esc)" aria-label="Close">${ICON.close}</button>
       <div class="rv-progress" role="progressbar" aria-label="Session progress"><i></i></div>
-      <span class="rv-clock" role="timer" title="Time in this session" aria-label="Time in this session" hidden>${X.clock}<span>0:00</span></span>
+      <span class="rv-clock" role="timer" title="Time in this session" aria-label="Time in this session" hidden>${ICON.clock}<span>0:00</span></span>
       <span class="rv-left" translate="no"></span>
       <button type="button" class="rv-streak" title="Luck" aria-label="Luck" translate="no" hidden></button>
-      <button type="button" class="rv-undo" title="Take back the last answer (Z)" aria-label="Undo the last answer" disabled>${X.undo}</button>
-      <button type="button" class="rv-gear" title="Reviewer settings" aria-label="Reviewer settings">${X.gear}</button>
+      <button type="button" class="rv-undo" title="Take back the last answer (Z)" aria-label="Undo the last answer" disabled>${ICON.undo}</button>
+      <button type="button" class="rv-gear" title="Reviewer settings" aria-label="Reviewer settings">${ICON.gear}</button>
     </header>
     <div class="rv-settings" hidden>
       <button type="button" class="rv-help" title="How to review">How to review</button>
       <div>
         <h3>New words a day</h3>
-        <div class="rv-chips">${Fn.map(e=>`<button type="button" data-n="${e}">${e}</button>`).join("")}</div>
+        <div class="rv-chips">${NEW_CHOICES.map((n) => `<button type="button" data-n="${n}">${n}</button>`).join("")}</div>
       </div>
       <label class="rv-check"><input type="checkbox" class="rv-auto"> Say the word when the card turns</label>
       <div class="rv-timers">
@@ -26,13 +247,13 @@ import{api as le,buzz as yt,esc as ne,fmtDate as zo,h as Xt,platform as jo,state
         <div class="rv-chips rv-modes"><button type="button" data-mode="speed">Speed streak</button><button type="button" data-mode="calm">Calm</button></div>
         <p class="rv-note rv-mode-note"></p>
         <h3 class="rv-back-h">Time on the back</h3>
-        <div class="rv-chips rv-backs">${ao.map(e=>`<button type="button" data-back="${e}">${e} s</button>`).join("")}</div>
+        <div class="rv-chips rv-backs">${BACK_CHOICES.map((n) => `<button type="button" data-back="${n}">${n} s</button>`).join("")}</div>
         <label class="rv-check rv-boosts-row"><input type="checkbox" class="rv-boosts-on"> Time boosts</label>
-        <p class="rv-note rv-boosts-note">One for every ${oe.every} cards answered in time, up to ${oe.max}. Press B or tap +${oe.seconds} s to add ${oe.seconds} seconds to the bar.</p>
+        <p class="rv-note rv-boosts-note">One for every ${BOOST.every} cards answered in time, up to ${BOOST.max}. Press B or tap +${BOOST.seconds} s to add ${BOOST.seconds} seconds to the bar.</p>
       </div>
       <div class="rv-goal">
         <h3>Time goal for each card</h3>
-        <div class="rv-chips">${so.map(e=>`<button type="button" data-goal="${e}">${e==="auto"?"Auto":`${e} s`}</button>`).join("")}</div>
+        <div class="rv-chips">${GOAL_CHOICES.map((c) => `<button type="button" data-goal="${c}">${c === "auto" ? "Auto" : `${c} s`}</button>`).join("")}</div>
         <p class="rv-note rv-goal-auto"></p>
         <p class="rv-note rv-calm-note">Going over is fine: the bar just turns a calmer colour, and nothing else happens.</p>
       </div>
@@ -41,9 +262,9 @@ import{api as le,buzz as yt,esc as ne,fmtDate as zo,h as Xt,platform as jo,state
     <main class="rv-stage">
       <div class="rv-wrap">
         <div class="rv-speedline" hidden>
-          <span class="rv-speed" role="status" title="Speed streak: cards answered before the bar ran out">${cr("bolt",16)}<b>0</b></span>
+          <span class="rv-speed" role="status" title="Speed streak: cards answered before the bar ran out">${icon("bolt", 16)}<b>0</b></span>
           <span class="rv-mid"><span class="rv-best" translate="no"></span><span class="rv-speedmsg" role="status"></span></span>
-          <button type="button" class="rv-boost" title="Add ${oe.seconds} seconds to the bar (B)" aria-label="Add ${oe.seconds} seconds to the bar">+${oe.seconds} s <i></i></button>
+          <button type="button" class="rv-boost" title="Add ${BOOST.seconds} seconds to the bar (B)" aria-label="Add ${BOOST.seconds} seconds to the bar">+${BOOST.seconds} s <i></i></button>
         </div>
         <div class="rv-card">
           <div class="rv-timer" aria-hidden="true" hidden><i></i></div>
@@ -56,17 +277,619 @@ import{api as le,buzz as yt,esc as ne,fmtDate as zo,h as Xt,platform as jo,state
     <footer class="rv-actions"></footer>
     <div class="rv-fx"></div>
     <div class="rv-loot"></div>
-  </div>`);I&&(p.setAttribute("role","region"),p.removeAttribute("aria-modal"));const a=e=>p.querySelector(e),f=a(".rv-card"),c=a(".rv-scroll"),j=a(".rv-actions"),on=a(".rv-fx"),C=a(".rv-panel");let l=[],d=!1,q=!1,Ue=0;const v={answered:0,firstTry:0,started:0,finished:0,streak:0,best:0,xp:0},ge=new Set,_=[],sn=new Set,be=xt(),we=xt(),Be=xt(),Ve=xt();let Tt=!1;const Je=Js(document);let ae=Je.away;p.classList.toggle("away",ae);function Ne(){const e=Je.away;Zs(e,Tt,{always:[we,Ve],attention:[be,Be]}),e!==ae&&(ae=e,p.classList.toggle("away",ae),ae||(xe(),We()))}function Ze(){Je.acted(),ae&&Ne()}p.addEventListener("pointerdown",Ze,!0);let Et=0,Ie=!1,Ct=!1,rn="review";const ye=a(".rv-loot"),Re=new Set,Qe=kt.map(()=>0);let qt=0,ke=null,et=[],ue=null;const mo=e=>new Promise(t=>setTimeout(t,e));function an(){const e=a(".rv-wrap");if(e.hidden)return null;const t=e.getBoundingClientRect(),n=p.getBoundingClientRect(),s=d?null:c.querySelector(".rv-kind"),o=d?null:c.querySelector(".rv-meaning");return fs({card:{left:t.left-n.left+f.offsetLeft,top:t.top-n.top+f.offsetTop,width:f.offsetWidth},host:{width:n.width},badge:s?s.offsetWidth:0,free:o?o.offsetTop-c.scrollTop:1/0,rtl:getComputedStyle(p).direction==="rtl"})}function vo(){const e=a(".rv-wrap");if(e.hidden)return null;const t=e.getBoundingClientRect(),n=p.getBoundingClientRect();return us({card:{left:t.left-n.left+f.offsetLeft,top:t.top-n.top+f.offsetTop,width:f.offsetWidth,height:f.offsetHeight}})}function ln(){const e=et.shift(),t=e&&!d?an():null;if(!t){et=[],ue=null;return}const n=e(t);ue=n,n.then(()=>{ue===n&&ln()})}function go(e){if(et.push(...e),ue)return;const t=ue=Promise.resolve();queueMicrotask(()=>{ue===t&&ln()})}function Se(){et=[],ue=null;for(const e of ye.querySelectorAll(".loot:not(.show)"))e.lootEnd&&e.lootEnd()}function cn(e,t=m,n=V+Ye){if(de<=Ye)return;const s=new Set(qe(t,E,K(),Math.max(0,n)).fresh.map(O));for(const o of e)s.has(O(o))||Re.add(O(o))}function dn(){we.go(),We();const e=qe(m,E,K(),V+de);cn(e.fresh),l=Qn(e.due,e.fresh),l.length?Te():ut()}function bo(){const e=a(".rv-wrap").hidden?null:l[0],t=e&&!E.has(O(e))?1:0,n=qe(m.filter(s=>s!==e),E,K(),V+de-t);cn(n.fresh,m.filter(s=>s!==e),V+Ye-t),l=[...e?[e]:[],...Qn(n.due,n.fresh)],e?Oe():l.length?Te():ut()}function Oe(){const e=v.finished+l.length;a(".rv-progress i").style.width=`${e?v.finished/e*100:100}%`,Ae(a(".rv-left"),l.length?h("{0} left",l.length):"",{never:"narrower"}),At(),a(".rv-undo").disabled=!_.length}function At(){const e=a(".rv-streak");if(!Ut()){e.hidden=v.streak<2,e.disabled=!0,e.textContent=`🔥 ${v.streak}`;return}const t=Yt(),n=cs(t),s=a(".rv-wrap").hidden?null:l[0],o=!!s&&Re.has(O(s)),r=ds(t,{due:!o,extra:o,streak:n.streak+1}),i=is(t);e.hidden=!1,e.disabled=!1,e.classList.toggle("golden",i>0),p.classList.toggle("golden",i>0);const u=n.streak>=2,g=r.luck!==rs;e.innerHTML=`${u||g?`<em${u?"":" hidden"}>${ms("combo")}<b>${u?n.streak:0}</b></em>`:""}${!u||g?`<span>×${Math.round(r.luck*100)/100}</span>`:""}${i?`<i>${Xn(i)}</i>`:""}`;const w=e.querySelector("i");w&&Ae(w,w.textContent),e.offsetWidth>(Number(e.dataset.w)||0)&&(e.dataset.w=e.offsetWidth,e.style.minWidth=`${e.offsetWidth}px`)}const A=a(".rv-timer"),un=()=>Vs(G.goal,Vt(Mt,rn));function xe(){const e=A.firstElementChild;if(A.hidden=!G.bar||a(".rv-wrap").hidden,A.classList.remove("over","warn","low","out"),A.classList.toggle("count",fe()),e.style.animation="none",Bt(),A.hidden)return;if(fe()){const n=fn(),s=Be.ms();A.title=`${d?"Time on the back":"Time on the front"}: ${n} s`;const o=io(s,n);o.step&&A.classList.add(o.step),e.offsetWidth,o.step!=="out"&&(e.style.animation=`rv-count ${n}s linear ${-s/1e3}s forwards`);return}const t=un();A.title=`Time goal for this card: ${t} s`,e.offsetWidth,e.style.animation=`rv-time ${t}s linear ${-be.ms()/1e3}s forwards`}A.firstElementChild.addEventListener("animationend",()=>{fe()||A.classList.add("over")});const fe=()=>G.bar&&z.mode==="speed",fn=()=>(d?z.back:un())+Et;function hn(){Et=0,Ie=!1,Be.start(),Ne(),xe()}const wo="input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]), textarea, select, [contenteditable]:not([contenteditable=false])";function yo(){const e=document.activeElement,t=d?c.querySelector(".rv-tool-panel"):null,n=d?c.querySelector(".rv-details"):null;return{overlay:!$.hidden||!!y||re()||[...document.querySelectorAll('.tour, .game-sheet-wrap, .modal-back, [role="alertdialog"], .cue-box')].some(s=>s.getClientRects().length>0),editing:!!S,typing:!!(e&&e!==p&&p.contains(e)&&e.matches(wo)),flipped:d,toolOpen:!!(t&&!t.hidden),scrollTop:c.scrollTop,lineTop:n?n.getBoundingClientRect().top-c.getBoundingClientRect().top:1/0,viewHeight:c.clientHeight,atEnd:c.scrollTop+c.clientHeight>=c.scrollHeight-8}}function ko(){const e=ar(yo());if(e!==Tt&&(Tt=e,Ne(),A.classList.toggle("held",e),e||xe()),!fe()||A.hidden||Ie)return;const t=io(Be.ms(),fn());for(const n of["warn","low","out"])A.classList.toggle(n,t.step===n);t.step==="out"&&(Ie=!0,Ct=!0,A.firstElementChild.style.animation="none",L.streak>0&&(L=rr(L),$t(L),Pt("Time's up: the streak starts again")),Bt())}const So=setInterval(()=>{Ne(),ae||ko()},200);let pn=0,Dt={text:"",at:0};function Pt(e,t=""){const n=a(".rv-speedline");if(Dt={text:e,at:Date.now()},n.hidden){Tn(e);return}n.querySelector(".rv-speedmsg").textContent=e,n.classList.add("saying"),clearTimeout(pn),pn=setTimeout(()=>{n.classList.remove("saying"),n.querySelector(".rv-speedmsg").textContent="";const s=t&&a(t);s&&(s.classList.remove("pop"),s.offsetWidth,s.classList.add("pop"))},2200)}function Bt(){const e=a(".rv-speedline");if(e.hidden=!fe()||a(".rv-wrap").hidden,p.classList.toggle("speed",!e.hidden),e.hidden)return;const t=ir(L,K());Ae(a(".rv-speed b"),String(L.streak),{never:"narrower",room:2}),Ae(a(".rv-best"),h("Best today {0} · Best {1}",t,L.best),{never:"narrower",room:2});const n=a(".rv-boost");n.hidden=!z.boosts,n.disabled=!L.boosts||Ie,Ae(n.lastElementChild,`×${L.boosts}`,{never:"narrower"})}function mn(){if(!fe()||!z.boosts||Ie||a(".rv-wrap").hidden)return;const e=lr(L);if(!e)return;L=e,$t(L),Et+=oe.seconds,xe();const t=a(".rv-boost");t.classList.remove("pop"),t.offsetWidth,t.classList.add("pop")}a(".rv-boost").onclick=mn;function We(){const e=a(".rv-clock");e.hidden=!G.clock||!v.answered&&!C.hidden,e.hidden||Ae(e.lastElementChild,Us(we.ms())),p.classList.contains("golden")&&At()}const xo=setInterval(()=>{ae||We()},1e3),$e=()=>{document.hidden&&Je.hid(),Ne()};document.addEventListener("visibilitychange",$e),window.addEventListener("pageshow",$e),window.addEventListener("focus",$e);function $o(e){S&&at(!0),Wt();const t=Zn(e),n=E.get(O(e)),s=vn(e),o=s?["bossword","Boss word"]:n?n.learning?["again","Once more"]:["","Review"]:["new","New word"],r=hr();c.classList.remove("more"),c.onscroll=null,c.innerHTML=`<div class="rv-front">
-      <span class="rv-kind ${o[0]}">${o[1]}</span>
-      <div class="rv-meaning"${t.meaning.length>34?' style="font-size:clamp(22px, 5.8vw, 30px)"':""}>${ne(t.meaning)}</div>
-      ${t.sentence.length?`<div class="rv-sentence">${t.sentence.map(([i,u])=>u?`<b>${ne(i)}</b>`:ne(i)).join("")}</div>`:""}
-      ${s?`<div class="rv-boss-note">Remember it and it pays at least ${kt[ss].name}</div>`:""}
-      ${r?`<p class="rv-tip">${ne(h(r))}</p>`:""}
-    </div>`,j.innerHTML='<button type="button" class="rv-show"><span>Show the word <kbd>Space</kbd></span></button>',j.querySelector(".rv-show").onclick=Ge,Bs(e,he(e),i=>{if(ee||l[0]!==e)return;rt(e,i);const u=c.querySelector(".rv-front .rv-meaning");u&&(u.textContent=Zn(e).meaning),xn(e)})}const vn=e=>Ut()&&!Re.has(O(e))&&ls(Yt(),O(e)),tt=e=>_n(e,"word"),Nt=e=>_n(e,"sentence"),gn=e=>no(e,"word"),bn=e=>no(e,"sentence");let Le=0;const wn=(e,t)=>(Le=Date.now()+e*1e3+400,t.then(n=>(Le=Date.now()+e*1e3,n&&n.ended&&n.ended.then(()=>{Le=Math.min(Le,Date.now())}),n),n=>{throw Le=0,n})),yn=B||((e,t)=>t==="word"?P(e,e.start,e.end??e.start+1):P(e,e.sent_start,e.sent_end??e.sent_start+3)),_e=(e,t)=>wn(gn(e),yn(e,"word")).catch(n=>{t||Ce(n.message,{error:!0})}),nt=(e,t)=>wn(bn(e),yn(e,"sentence")).catch(n=>{t||Ce(n.message,{error:!0})});function He(e){e.tagName!=="TEXTAREA"||!e.scrollHeight||(e.style.height="auto",e.style.height=`${e.scrollHeight+2}px`)}const Y=()=>{if(c.classList.toggle("more",c.scrollHeight-c.clientHeight-c.scrollTop>6),!I)return;const e=c.querySelector(".rv-back .rv-ans-meaning:not([hidden])");c.style.setProperty("--clear-to",e?`${Math.max(0,Math.round(e.getBoundingClientRect().bottom-c.getBoundingClientRect().top+6))}px`:"0px")},kn=()=>{if(d){for(const e of c.querySelectorAll("textarea"))He(e);Y()}};window.addEventListener("resize",kn);async function Lo(e,t){const n=await _s(e.value);n!==null&&(e.value=n,He(e),Y(),lt(t,"memo",e.value),e.focus({preventScroll:!0}))}const It=()=>oo(),Sn=()=>"auto",he=e=>In(Xo(e.sentence)||e.text),Rt=new Map;let ot="";function Mo(e){const t=c.querySelector(".rv-word");!t||S&&S.field==="text"||(t.textContent=e.text,t.classList.toggle("long",e.text.length>14),Hn(t,he(e)))}function xn(e){const t=c.querySelector(".rv-ans-meaning");if(!t||S&&S.field==="meaning")return;const n=Jo(e,h("What it means"));t.textContent=n.text,t.classList.toggle("empty",n.empty),t.hidden=!1}function st(e,t){const n=t==="sentence",s=c.querySelector(Wn(t).selector);if(!s||S&&S.field===t)return;const o=n?he(e):It();Rs(s,e,t,{cuts:Rt,lang:o,vowelled:n?ot:""}),n&&!s.hidden&&Hn(s,o)}function Ot(e){Mo(e),xn(e),st(e,"sentence"),st(e,"translation"),vs(c,e,t=>{l[0]===e&&(ot=t,st(e,"sentence"))}),Y()}function rt(e,t){for(const[n,s]of Object.entries(t))lt(e,n,s);me()}let S=null;function $n(e){const t=l[0],n=e instanceof Element?e.closest(On):null;if(!t||!n||!c.contains(n))return;const s=Uo(o=>n.matches(o));s&&Ln(t,s,n)}function Ln(e,t,n){const s=Wn(t);if(!s||n.hidden||S||q||!d||l[0]!==e)return;const o={v:e,field:t,line:n};o.ed=Hs(n,{value:Fo(e,t),label:h(Ns[t]),...s.study?{study:he(e)}:{lang:It(),dir:Sn()},onInput:Y,onClose:(r,i,u)=>{if(S!==o)return;S=null;const g=r?Yo(e,t,i):null;g&&rt(e,g),l[0]===e&&c.contains(n)&&Ot(e),u instanceof Element&&u.closest("input, textarea, select, button, a")||p.focus({preventScroll:!0})}}),o.box=o.ed.box,S=o,Y()}function at(e,t=null){S&&S.ed.close(e,t)}function To(e,t){const n=t.closest(".rv-ans-sentence, .rv-ans-trans");if(!n||S||l[0]!==e||!d)return;const s=n.classList.contains("rv-ans-sentence")?"sentence":"translation",o=[Number(t.dataset.a),Number(t.dataset.b)],r=Vo(e,s,o);yt("tick"),r&&rt(e,r),st(e,s);const i=n.querySelector(`.rv-tok[data-a="${o[0]}"]`);i&&i.classList.add("rv-held")}function Eo(e,t){const n=c.querySelector(".memo");!n||n.value.includes(t)||(n.value=Ps(n.value,t),He(n),Y(),lt(e,"memo",n.value),pe.word===e&&(pe.text=n.value))}const pe={word:null,text:""};function it(e){if(pe.word!==e)return;const t=pe.text,n=String(e.memo||"");if(t===n)return;pe.text=n;const s=c.querySelector(".memo");Os(e,t,n,{lang:he(e),at:s&&s.isConnected?s:null,shown:(c.querySelector(".rv-word")||{}).textContent||""})}let Me=null;function Wt(){Me&&Me.close(),Me=null}function _t(e){const t=c.querySelector(".rv-listen");if(!t)return;const n=tt(e),s=Nt(e),o=Ds(e,s?"sentence":"word",t);t.innerHTML=`${n?`<button type="button" class="play-word">${X.sound} Word</button>`:""}${s?`<button type="button" class="play-sent">${X.sound} Sentence</button>`:""}${n||s?As({scored:!!o.score}):""}`;const r=t.querySelector(".play-word"),i=t.querySelector(".play-sent");r&&(r.onclick=()=>_e(e)),i&&(i.onclick=()=>nt(e));const u=t.querySelector(".say-it");u&&qs(u,{sayModel:()=>s?nt(e,!0):_e(e,!0),modelSeconds:s?bn(e):gn(e),audioBusy:()=>Le-Date.now(),onError:g=>Ce(g,{error:!0}),...o})}function Mn(e){S&&at(!0),Wt();const t=Rn(he(e));c.innerHTML=`<div class="rv-back">
+  </div>`);
+  if (dock) { el.setAttribute("role", "region"); el.removeAttribute("aria-modal"); }  // (docked: a part of the game's page)
+  const $ = (s) => el.querySelector(s);
+  const card = $(".rv-card"), face = $(".rv-scroll"), actions = $(".rv-actions"), fx = $(".rv-fx"), panel = $(".rv-panel");
+
+  // ----- the session -----
+  let todo = [];            // words still to answer, in order; todo[0] is the card on the table
+  let flipped = false;      // the back is showing
+  let busy = false;         // an animation is running: answers wait
+  let flippedAt = 0;
+  const session = { answered: 0, firstTry: 0, started: 0, finished: 0, streak: 0, best: 0, xp: 0 };
+  const tried = new Set();  // words answered at least once this session
+  const undo = [];
+  const retaken = new Set();  // words whose answer was taken back: answering one again is no new moment in a game beside
+  // Time with the reviewer in front (review/cardtimer.js): the card on the table, and the session.
+  const cardWatch = stopwatch(), sessionWatch = stopwatch();
+  // The countdown (review/speedstreak.js): each side of the card has its own time; it waits while a text box
+  // on the card is open, a text box has the keyboard, a tool under the back (the Mnemonic maker…) is open or scrolled
+  // to, the settings are open or any box is over the cards (`held`, speedstreak.js shouldHold), as well as while the
+  // app is hidden. The card's own clock (cardWatch) waits at the same moments.
+  const sideWatch = stopwatch();
+  // The time the card has been on the table with the app in front, whatever the learner was doing with it (typing a
+  // note, the Mnemonic maker): what "too fast for a roll" goes by (game/loot.js). The card's own clock leaves those
+  // moments out, and a card that had been worked on for half a minute could still read as answered in a second.
+  const tableWatch = stopwatch();
+  let held = false;         // the countdown is waiting
+  // Is the app away (review/cardtimer.js presence)? Worked out afresh at every tick and every event, and never from
+  // one event alone: on the owner's phone the page's "shown again" sometimes never came, every clock stayed stopped,
+  // the countdown froze and each answer after it read as given in 0 seconds: "Too fast", card after card (v0.88.0).
+  const appFront = presence(document);
+  let away = appFront.away;    // as the clocks were last set
+  el.classList.toggle("away", away);
+  /** Set every clock to how things stand now (the app away, something holding the learner: `held`). */
+  function syncClocks() {
+    const gone = appFront.away;
+    setClocks(gone, held, { always: [sessionWatch, tableWatch], attention: [cardWatch, sideWatch] });
+    if (gone === away) return;
+    away = gone;
+    el.classList.toggle("away", away);
+    if (!away) { startBar(); tick(); }  // (the countdown drawn again from where it really is)
+  }
+  /** The learner did something in the reviewer (a card turned or answered, a tap): they are here, whatever the
+   * page says about being hidden. */
+  function here() {
+    appFront.acted();
+    if (away) syncClocks();
+  }
+  el.addEventListener("pointerdown", here, true);
+  let sideExtra = 0;        // seconds a boost added to this side
+  let sideOut = false;      // this side's time has run out
+  let cardOut = false;      // a side of the card on the table ran out: its answer doesn't add to the streak
+  let cardKind = "review";  // the card on the table: "new", "review" or "again" (for its time goal)
+
+  // ----- luck (game/loot.js): every remembered card rolls for a reward; game/reveal.js shows it -----
+  const lootHost = $(".rv-loot");
+  const extras = new Set();          // words learned past the day's number ("Learn 10 more"): they roll as extras
+  const finds = TIERS.map(() => 0);  // what this session's rolls found, by tier
+  let carryMs = 0;                   // the time already spent on a card whose answer was taken back
+  let showing = null;                // a big reveal in progress: the next card waits for it
+  // What an answer earned is shown in the one place on a card that is always empty: its top corner on the far
+  // side from the status badge, level with the badge (the owner: "so they do not cover any information on the
+  // screen"). One chip at a time, each after the last. Turning the card puts them all away: the back has no
+  // empty corner. A big find (Epic and better) doesn't go there: it plays in the card's own place, between two
+  // cards, starting at that place's top centre (bigSlot).
+  let feed = [];                     // chips waiting their turn: (place) => the chip's Promise
+  let feeding = null;                // the chip showing now
+  const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+  /** The corner's place on the card on the table (game/lootview.js cornerSlot), or null with no card there. */
+  function slot() {
+    const wrap = $(".rv-wrap");
+    if (wrap.hidden) return null;
+    // The card's own box: where it is laid out inside the wrap (layout numbers, which its entrance animation
+    // doesn't move), NOT the wrap's box. The wrap also holds the speed streak's line above the card, and measuring
+    // the wrap put the chips on that line and the timer bar (v0.56 to v0.65).
+    const w = wrap.getBoundingClientRect(), all = el.getBoundingClientRect();
+    const badge = flipped ? null : face.querySelector(".rv-kind");
+    const first = flipped ? null : face.querySelector(".rv-meaning");
+    return cornerSlot({ card: { left: w.left - all.left + card.offsetLeft, top: w.top - all.top + card.offsetTop, width: card.offsetWidth },
+      host: { width: all.width },
+      badge: badge ? badge.offsetWidth : 0, free: first ? first.offsetTop - face.scrollTop : Infinity,
+      rtl: getComputedStyle(el).direction === "rtl" });
+  }
+  /** Where a big find plays (game/lootview.js centreSlot): the card's own box, empty between two cards, its tile
+   * starting at that box's top centre, just under the speed streak's line. The owner, 2026-11-30: "When a big hit
+   * happens, it [shouldn't] come from the right corner like the normal rolls, it should come from the center top".
+   * Nothing round the card is covered: not that line, not the answer buttons. Null with no card's place there. */
+  function bigSlot() {
+    const wrap = $(".rv-wrap");
+    if (wrap.hidden) return null;
+    const w = wrap.getBoundingClientRect(), all = el.getBoundingClientRect();  // (the card's own box, as slot() takes it)
+    return centreSlot({ card: { left: w.left - all.left + card.offsetLeft, top: w.top - all.top + card.offsetTop,
+      width: card.offsetWidth, height: card.offsetHeight } });
+  }
+  /** Show the next chip waiting, if the card's front is there to show it on. */
+  function nextChip() {
+    const make = feed.shift();
+    const place = make && !flipped ? slot() : null;
+    if (!place) { feed = []; feeding = null; return; }
+    const playing = make(place);
+    feeding = playing;
+    playing.then(() => { if (feeding === playing) nextChip(); });
+  }
+  /** Queue chips for the card's corner. (Not called `say`: that name is openReview's own `say` option, the
+   * Vocab page's voice, and a function by the same name here took its place, so turning a card that says its
+   * word threw and left the answer buttons dead: v0.53.0.) */
+  function sayChips(chips) {
+    feed.push(...chips);
+    if (feeding) return;
+    // A moment later, not at once: the card has only just been drawn, and the app's translator (i18n.js) rewrites
+    // its badge and hint right after. Measured before that, a longer badge ("NEUES WORT") ended up under the chip.
+    const waiting = feeding = Promise.resolve();
+    queueMicrotask(() => { if (feeding === waiting) nextChip(); });
+  }
+  /** Put every chip away, waiting or showing (the card is turned, an answer taken back). A big reveal stays. */
+  function clearChips() {
+    feed = [];
+    feeding = null;
+    for (const chip of lootHost.querySelectorAll(".loot:not(.show)")) if (chip.lootEnd) chip.lootEnd();
+  }
+  /** New words past the day's number roll as extras: note which of `fresh` those are (`list`, `allowance`:
+   * what the day's own number alone would have planned). */
+  function markExtras(fresh, list = words, allowance = perDay + goalExtra) {
+    if (bonus <= goalExtra) return;
+    const within = new Set(plan(list, cards, dayNumber(), Math.max(0, allowance)).fresh.map(uidOf));
+    for (const v of fresh) if (!within.has(uidOf(v))) extras.add(uidOf(v));
+  }
+
+  function begin() {
+    sessionWatch.go();
+    tick();
+    const p = plan(words, cards, dayNumber(), perDay + bonus);
+    markExtras(p.fresh);
+    todo = queue(p.due, p.fresh);
+    if (todo.length) show(); else finish();
+  }
+
+  /** After the day's allowance changed: work out the rest of the session again around the card on the table. */
+  function replan() {
+    const current = $(".rv-wrap").hidden ? null : todo[0];
+    const taken = current && !cards.has(uidOf(current)) ? 1 : 0;
+    const p = plan(words.filter((v) => v !== current), cards, dayNumber(), perDay + bonus - taken);
+    markExtras(p.fresh, words.filter((v) => v !== current), perDay + goalExtra - taken);
+    todo = [...(current ? [current] : []), ...queue(p.due, p.fresh)];
+    if (!current) { if (todo.length) show(); else finish(); } else header();
+  }
+
+  function header() {
+    const total = session.finished + todo.length;
+    $(".rv-progress i").style.width = `${total ? (session.finished / total) * 100 : 100}%`;
+    // ("N left" at the width of its widest figures, and never narrower within a session: at 10 → 9 it lost a
+    // figure's width, and the bar beside it grew)
+    holdFigures($(".rv-left"), todo.length ? t("{0} left", todo.length) : "", { never: "narrower" });
+    paintLuck();
+    $(".rv-undo").disabled = !undo.length;
+  }
+
+  /** The top bar's chip: right answers in a row, the luck the card on the table rolls at, and the time
+   * left of a Golden hour. A tap opens the Luck sheet. (With the game off: the plain count, as before.) */
+  function paintLuck() {
+    const chip = $(".rv-streak");
+    if (!gameOn()) {
+      chip.hidden = session.streak < 2;
+      chip.disabled = true;
+      chip.textContent = `🔥 ${session.streak}`;
+      return;
+    }
+    const g = getGame();
+    const L = lootState(g);
+    const v = $(".rv-wrap").hidden ? null : todo[0];
+    const extra = !!v && extras.has(uidOf(v));
+    const next = luckFor(g, { due: !extra, extra, streak: L.streak + 1 });
+    const left = golden(g);
+    chip.hidden = false;
+    chip.disabled = false;
+    chip.classList.toggle("golden", left > 0);
+    el.classList.toggle("golden", left > 0);
+    // (kept short, for a phone's top bar: the luck shows once it is more or less than a due card's own)
+    const run = L.streak >= 2;
+    // (With other luck than a due card's own, the run and the luck show side by side: the run's place is then kept
+    // while there is no run, so the chip is one width from card to card; review.css.)
+    const odd = next.luck !== DUE_LUCK;
+    chip.innerHTML = `${run || odd ? `<em${run ? "" : " hidden"}>${gameIcon("combo")}<b>${run ? L.streak : 0}</b></em>` : ""}${!run || odd ? `<span>×${Math.round(next.luck * 100) / 100}</span>` : ""}${left ? `<i>${luckClock(left)}</i>` : ""}`;
+    const until = chip.querySelector("i"); // (the Golden hour's clock: as wide at 9:11 as at 9:08)
+    if (until) holdFigures(until, until.textContent);
+    // (and the chip never gets narrower within a session: beside a run the luck's own figures change, "×6" to "×6.6")
+    if (chip.offsetWidth > (Number(chip.dataset.w) || 0)) { chip.dataset.w = chip.offsetWidth; chip.style.minWidth = `${chip.offsetWidth}px`; }
+  }
+
+  // ----- the timers: a bar on the card filling toward its time goal, a clock for the session -----
+  const bar = $(".rv-timer");
+  /** The card on the table's time goal, in seconds. */
+  const goalNow = () => goalSeconds(timers.goal, cardGoal(pace, cardKind));
+  /** Start the bar for the card on the table, as far along as the card's time already is. */
+  function startBar() {
+    const fill = bar.firstElementChild;
+    bar.hidden = !timers.bar || $(".rv-wrap").hidden;
+    bar.classList.remove("over", "warn", "low", "out");
+    bar.classList.toggle("count", counting());
+    fill.style.animation = "none";
+    paintSpeed();
+    if (bar.hidden) return;
+    if (counting()) {
+      const seconds = sideSeconds(), ms = sideWatch.ms();
+      bar.title = `${flipped ? "Time on the back" : "Time on the front"}: ${seconds} s`;
+      const st = barState(ms, seconds);
+      if (st.step) bar.classList.add(st.step);
+      void fill.offsetWidth;
+      if (st.step !== "out") fill.style.animation = `rv-count ${seconds}s linear ${-ms / 1000}s forwards`;
+      return;
+    }
+    const seconds = goalNow();
+    bar.title = `Time goal for this card: ${seconds} s`;
+    void fill.offsetWidth;  // so the animation starts again from the beginning
+    fill.style.animation = `rv-time ${seconds}s linear ${-cardWatch.ms() / 1000}s forwards`;
+  }
+  bar.firstElementChild.addEventListener("animationend", () => { if (!counting()) bar.classList.add("over"); });
+  /** The countdown is on: the bar shown and set to "Speed streak". */
+  const counting = () => timers.bar && speed.mode === "speed";
+  /** The seconds the side on the table has: the card's time goal on the front, the chosen seconds on the back. */
+  const sideSeconds = () => (flipped ? speed.back : goalNow()) + sideExtra;
+  /** A side was put on the table (a new card, or the card turned): its countdown starts from full. */
+  function startSide() {
+    sideExtra = 0;
+    sideOut = false;
+    sideWatch.start();
+    syncClocks();
+    startBar();
+  }
+  /** What holds the learner's attention right now, for review/speedstreak.js shouldHold. */
+  const TYPED = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]), textarea, select, [contenteditable]:not([contenteditable=false])";
+  function holdFacts() {
+    const f = document.activeElement;
+    const toolPanel = flipped ? face.querySelector(".rv-tool-panel") : null;
+    const line = flipped ? face.querySelector(".rv-details") : null;
+    return {
+      // (a box that is on screen: one left in the page but not shown must not hold the countdown for good.
+      // .cue-box: a game's choice box, game/cue-ui.js)
+      overlay: !settings.hidden || Boolean(asking) || hold() || [...document.querySelectorAll(".tour, .game-sheet-wrap, .modal-back, [role=\"alertdialog\"], .cue-box")].some((box) => box.getClientRects().length > 0),
+      editing: Boolean(editing),
+      typing: Boolean(f && f !== el && el.contains(f) && f.matches(TYPED)),
+      flipped,
+      toolOpen: Boolean(toolPanel && !toolPanel.hidden),
+      scrollTop: face.scrollTop,
+      lineTop: line ? line.getBoundingClientRect().top - face.getBoundingClientRect().top : Infinity,
+      viewHeight: face.clientHeight,
+      atEnd: face.scrollTop + face.clientHeight >= face.scrollHeight - 8,
+    };
+  }
+  /** Several times a second: hold the countdown, and the card's own clock (the answer's time, which feeds the time
+   * estimates), while something else has the learner's attention (typing, the Mnemonic maker, the tools scrolled
+   * to, a box over the cards); colour the countdown as it runs low, and end the streak when it runs out (nothing
+   * else happens: the card stays). */
+  function watchSide() {
+    const hold = shouldHold(holdFacts());
+    if (hold !== held) {
+      held = hold;
+      syncClocks();
+      bar.classList.toggle("held", hold);
+      if (!hold) startBar();
+    }
+    if (!counting() || bar.hidden || sideOut) return;
+    const st = barState(sideWatch.ms(), sideSeconds());
+    for (const c of ["warn", "low", "out"]) bar.classList.toggle(c, st.step === c);
+    if (st.step !== "out") return;
+    sideOut = true;
+    cardOut = true;
+    bar.firstElementChild.style.animation = "none";  // (empty, whatever frame the animation was drawn at)
+    if (record.streak > 0) {
+      record = timedOut(record);
+      saveRecord(record);
+      speedSay("Time's up: the streak starts again");
+    }
+    paintSpeed();
+  }
+  const sideTicker = setInterval(() => { syncClocks(); if (!away) watchSide(); }, 200);
+  // What the speed streak has to say is said in its own line above the card (the "Best today" words make way for
+  // a moment), never across the card, where it lay over the word (the owner: popups must "not cover anything").
+  let speedSaying = 0;
+  let speedSaid = { text: "", at: 0 };
+  function speedSay(text, pop = "") {
+    const line = $(".rv-speedline");
+    speedSaid = { text, at: Date.now() };
+    if (line.hidden) { shout(text); return; }  // (no card on the table: across the summary, as before)
+    line.querySelector(".rv-speedmsg").textContent = text;
+    line.classList.add("saying");
+    clearTimeout(speedSaying);
+    speedSaying = setTimeout(() => {
+      line.classList.remove("saying");
+      line.querySelector(".rv-speedmsg").textContent = "";
+      const b = pop && $(pop);  // (the part of the line it was about springs as it comes back)
+      if (b) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
+    }, 2200);
+  }
+  /** The line above the card: the speed streak, the best ones and the boosts banked. */
+  function paintSpeed() {
+    const line = $(".rv-speedline");
+    line.hidden = !counting() || $(".rv-wrap").hidden;
+    el.classList.toggle("speed", !line.hidden);
+    if (line.hidden) return;
+    const today = todayBest(record, dayNumber());
+    // Nothing on this line slides sideways after an answer (the owner, 2026-12-01): its numbers keep the width of
+    // their widest figures and never get narrower, and the words said about the streak (speedSay) lie in the "Best"
+    // words' own place (review.css .rv-mid) instead of taking their room.
+    holdFigures($(".rv-speed b"), String(record.streak), { never: "narrower", room: 2 });
+    holdFigures($(".rv-best"), t("Best today {0} · Best {1}", today, record.best), { never: "narrower", room: 2 });
+    const boost = $(".rv-boost");
+    boost.hidden = !speed.boosts;
+    boost.disabled = !record.boosts || sideOut;
+    holdFigures(boost.lastElementChild, `×${record.boosts}`, { never: "narrower" });
+  }
+  /** Spend a boost: more seconds for the side on the table. */
+  function boost() {
+    if (!counting() || !speed.boosts || sideOut || $(".rv-wrap").hidden) return;
+    const r = useBoost(record);
+    if (!r) return;
+    record = r;
+    saveRecord(record);
+    sideExtra += BOOST.seconds;
+    startBar();
+    const b = $(".rv-boost");
+    b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+  }
+  $(".rv-boost").onclick = boost;
+  /** The session clock's number (and whether it shows at all). */
+  function tick() {
+    const clock = $(".rv-clock");
+    clock.hidden = !timers.clock || (!session.answered && !panel.hidden);  // not on "All caught up"
+    if (!clock.hidden) holdFigures(clock.lastElementChild, clockText(sessionWatch.ms())); // (as wide at 0:11 as at 0:08)
+    if (el.classList.contains("golden")) paintLuck();  // (a Golden hour counts down)
+  }
+  const ticker = setInterval(() => { if (!away) tick(); }, 1000);
+  // The app hidden (another window in front, the phone showing another app): every clock stops, at once. Coming back
+  // starts them again here too, but doesn't depend on it: the countdown's own tick (sideTicker) sets the clocks
+  // several times a second, and a card turned or answered does as well (here()).
+  const onVisible = () => {
+    if (document.hidden) appFront.hid();
+    syncClocks();
+  };
+  document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener("pageshow", onVisible);
+  window.addEventListener("focus", onVisible);
+
+  // ----- drawing a card -----
+  function front(v) {
+    if (editing) closeEditor(true);
+    putToolsAway();
+    const p = prompt(v), state = cards.get(uidOf(v));
+    const boss = bossWord(v);
+    const kind = boss ? ["bossword", "Boss word"] : !state ? ["new", "New word"] : state.learning ? ["again", "Once more"] : ["", "Review"];
+    const tip = cardTip(); // (the first card on this device: how to answer, one quiet line: firsttips.js, prototype "first_lines")
+    face.classList.remove("more");
+    face.onscroll = null;
+    face.innerHTML = `<div class="rv-front">
+      <span class="rv-kind ${kind[0]}">${kind[1]}</span>
+      <div class="rv-meaning"${p.meaning.length > 34 ? ` style="font-size:clamp(22px, 5.8vw, 30px)"` : ""}>${esc(p.meaning)}</div>
+      ${p.sentence.length ? `<div class="rv-sentence">${p.sentence.map(([text, hit]) => (hit ? `<b>${esc(text)}</b>` : esc(text))).join("")}</div>` : ""}
+      ${boss ? `<div class="rv-boss-note">Remember it and it pays at least ${TIERS[BOSS_TIER].name}</div>` : ""}
+      ${tip ? `<p class="rv-tip">${esc(t(tip))}</p>` : ""}
+    </div>`;
+    actions.innerHTML = `<button type="button" class="rv-show"><span>Show the word <kbd>Space</kbd></span></button>`;
+    actions.querySelector(".rv-show").onclick = flip;
+    // An old card whose meaning is the dictionary's "active participle of …": the translation now (review/formrepair.js).
+    repairFormMeaning(v, studyOf(v), (change) => {
+      if (closed || todo[0] !== v) return;
+      saveCard(v, change);
+      const shown = face.querySelector(".rv-front .rv-meaning");
+      if (shown) shown.textContent = prompt(v).meaning;
+      drawMeaning(v);
+    });
+  }
+
+  /** Is this word a boss (missed on four different days: game/loot.js)? Its card turns gold. */
+  const bossWord = (v) => gameOn() && !extras.has(uidOf(v)) && isBoss(getGame(), uidOf(v));
+
+  // Every card can be heard: its own recording, or the voice chosen for cards without one (cardvoice.js).
+  const hasWordAudio = (v) => canSay(v, "word");
+  const hasSentenceAudio = (v) => canSay(v, "sentence");
+  // How long each stretch plays, with the air the Vocab page's player leaves round it (review/cardtools.js partSeconds).
+  const wordSeconds = (v) => partSeconds(v, "word");
+  const sentenceSeconds = (v) => partSeconds(v, "sentence");
+  // When audio started from this card will have finished: "Say it" must not record over it.
+  let audioOverAt = 0;
+  const track = (seconds, started) => {
+    audioOverAt = Date.now() + seconds * 1000 + 400;  // until it has loaded and started
+    return started.then((playing) => {
+      audioOverAt = Date.now() + seconds * 1000;
+      if (playing && playing.ended) playing.ended.then(() => { audioOverAt = Math.min(audioOverAt, Date.now()); });  // over now
+      return playing;  // { ended }: "Say it" waits on it
+    }, (e) => { audioOverAt = 0; throw e; });
+  };
+  // (A page that hands in no `say` plays only cards with a recording of their own.)
+  const sayPart = say || ((v, part) => (part === "word" ? playSnippet(v, v.start, v.end ?? v.start + 1)
+    : playSnippet(v, v.sent_start, v.sent_end ?? v.sent_start + 3)));
+  const sayWord = (v, quiet) => track(wordSeconds(v), sayPart(v, "word"))
+    .catch((e) => { if (!quiet) toast(e.message, { error: true }); });
+  const saySentence = (v, quiet) => track(sentenceSeconds(v), sayPart(v, "sentence"))
+    .catch((e) => { if (!quiet) toast(e.message, { error: true }); });
+
+  // A notes box is as tall as what is written in it (up to a limit), so nothing hides in a
+  // two-line window. (A hidden window measures nothing: the box then keeps its plain height.)
+  function fit(box) {
+    if (box.tagName !== "TEXTAREA" || !box.scrollHeight) return;
+    box.style.height = "auto";
+    box.style.height = `${box.scrollHeight + 2}px`;
+  }
+  /** Is there more of the back below the card's edge? (The card then fades out at the bottom.) */
+  const more = () => {
+    face.classList.toggle("more", face.scrollHeight - face.clientHeight - face.scrollTop > 6);
+    // (docked beside a game, the card is short: its fade never starts above the meaning's last line, so the word and the
+    // meaning always show clearly and only what follows fades; the owner, 2026-11-28. Only the docked rule reads it.)
+    if (!dock) return;
+    const m = face.querySelector(".rv-back .rv-ans-meaning:not([hidden])");
+    face.style.setProperty("--clear-to", m ? `${Math.max(0, Math.round(m.getBoundingClientRect().bottom - face.getBoundingClientRect().top + 6))}px` : "0px");
+  };
+  // A window resized, or a phone turned: the boxes wrap their text differently.
+  const onResize = () => { if (!flipped) return; for (const box of face.querySelectorAll("textarea")) fit(box); more(); };
+  window.addEventListener("resize", onResize);
+
+  // ----- Memorization notes: Paste, and the Mnemonic maker -----
+  /** Put what is on the clipboard into Memorization notes (after what is there already), saved like typing. */
+  async function pasteInto(box, v) {
+    const notes = await pastedInto(box.value);  // (review/cardtools.js: the Vocab list's Paste does the same)
+    if (notes === null) return;
+    box.value = notes;
+    fit(box);
+    more();
+    edit(v, "memo", box.value);
+    box.focus({ preventScroll: true });
+  }
+
+  // ----- the answer: the word and its meaning, the sentence and its translation -----
+  // The owner: "include the English translation of the word and the sentence but smaller on the back
+  // of the card as well". The meaning sits small under the word and the translation under the
+  // sentence, in the learner's own language. A long sentence (or translation) shows the part round
+  // its lit word, as everywhere (cardtext.js); where that part starts and ends is kept while the card
+  // is on the table, so lighting up a word never makes the line jump.
+  const ownLanguage = () => uiLanguage();
+  // (Its direction is taken from the text itself: a meaning saved while the app spoke another
+  // language reads the right way round too.)
+  const ownDir = () => "auto";
+  const studyOf = (v) => detectLanguage(stripMarks(v.sentence) || v.text);
+  const cuts = new Map();  // "sentence" / "translation" -> {plain, lo, hi, before, after}
+  let vowelled = "";       // the sentence on the table with vowel marks, once they came (Arabic, "Show vowels")
+
+  function drawWord(v) {
+    const word = face.querySelector(".rv-word");
+    if (!word || (editing && editing.field === "text")) return;
+    word.textContent = v.text;
+    word.classList.toggle("long", v.text.length > 14);
+    addReadings(word, studyOf(v));  // Japanese and Chinese: furigana / pinyin over it (when switched on)
+  }
+  function drawMeaning(v) {
+    const line = face.querySelector(".rv-ans-meaning");
+    if (!line || (editing && editing.field === "meaning")) return;
+    // (the one place the back shows the meaning; with none yet, a faint "What it means" to tap and type one)
+    const shown = meaningLine(v, t("What it means"));
+    line.textContent = shown.text;
+    line.classList.toggle("empty", shown.empty);
+    line.hidden = false;
+  }
+  /** The sentence or its translation, drawn by the Vocab list's renderer (cardtext.js litTextHtml),
+   * lit where its ⟦ ⟧ marks say (else the sentence's word where it is found), with each word in a box
+   * of its own (`.rv-tok`, saying where it is in the text) so it can be held. */
+  function drawLit(v, field) {
+    const sentence = field === "sentence";
+    const line = face.querySelector(editable(field).selector);
+    if (!line || (editing && editing.field === field)) return;
+    const lang = sentence ? studyOf(v) : ownLanguage();
+    drawLitLine(line, v, field, { cuts, lang, vowelled: sentence ? vowelled : "" });
+    if (sentence && !line.hidden) addReadings(line, lang);
+  }
+  /** Everything in the answer drawn again from the card (after it was put right). */
+  function drawAnswer(v) {
+    drawWord(v);
+    drawMeaning(v);
+    drawLit(v, "sentence");
+    drawLit(v, "translation");
+    // Arabic with "Show vowels" on: the word and its sentence vowelled, once the vowels are known.
+    vowelCard(face, v, (shown) => { if (todo[0] !== v) return; vowelled = shown; drawLit(v, "sentence"); });
+    more();
+  }
+
+  /** Save a change to the card the way the note boxes do: at once, and so it syncs. */
+  function saveCard(v, change) {
+    for (const [field, value] of Object.entries(change)) edit(v, field, value);
+    flushEdits();
+  }
+
+  // ----- tap a text on the back: it turns into its own text box -----
+  // Enter or a tap elsewhere saves it, Esc puts it back as it was. While it is open the card's keys
+  // and swipes are typing and nothing else; a tap beside the box only closes it. The owner's earlier
+  // "tap a word … to copy it": a Copy button under the open box now (one tap more).
+  let editing = null;  // the open text box: {v, field, line, box}
+
+  function tapEdit(target) {
+    const v = todo[0];
+    const line = target instanceof Element ? target.closest(EDITABLE_SELECTOR) : null;
+    if (!v || !line || !face.contains(line)) return;
+    const field = fieldOf((selector) => line.matches(selector));
+    if (field) openEditor(v, field, line);
+  }
+
+  function openEditor(v, field, line) {
+    const rules = editable(field);
+    if (!rules || line.hidden || editing || busy || !flipped || todo[0] !== v) return;
+    const me = { v, field, line };
+    me.ed = textBox(line, {
+      value: editValue(v, field),
+      label: t(EDIT_LABELS[field]),
+      ...(rules.study ? { study: studyOf(v) } : { lang: ownLanguage(), dir: ownDir() }),  // the word and its sentence: the language being learned
+      onInput: more,
+      onClose: (save, value, next) => {
+        if (editing !== me) return;
+        editing = null;
+        const change = save ? editPayload(v, field, value) : null;
+        if (change) saveCard(v, change);
+        if (todo[0] === v && face.contains(line)) drawAnswer(v);
+        // Keys go back to the card, unless another box (Grammar notes, say) was tapped.
+        if (!(next instanceof Element && next.closest("input, textarea, select, button, a"))) el.focus({ preventScroll: true });
+      },
+    });
+    me.box = me.ed.box;
+    editing = me;
+    more();
+  }
+
+  /** Put the open text box away: saved (`save`), or as it was. `next` = where the focus is going. */
+  function closeEditor(save, next = null) {
+    if (editing) editing.ed.close(save, next);
+  }
+
+  // ----- hold a word of the sentence: it lights up as part of the word being learned, or goes out -----
+  function holdWord(v, tok) {
+    const line = tok.closest(".rv-ans-sentence, .rv-ans-trans");
+    if (!line || editing || todo[0] !== v || !flipped) return;
+    const field = line.classList.contains("rv-ans-sentence") ? "sentence" : "translation";
+    const range = [Number(tok.dataset.a), Number(tok.dataset.b)];
+    const change = holdPayload(v, field, range);
+    buzz("tick");
+    if (change) saveCard(v, change);
+    drawLit(v, field);
+    const again = line.querySelector(`.rv-tok[data-a="${range[0]}"]`);
+    if (again) again.classList.add("rv-held");  // a short ring round the word that changed
+  }
+
+  // ----- the Mnemonic maker (review/cardtools.js mnemonicMaker): keywords that sound like the word ("MUR-DER") -----
+  // Use puts one at the end of Memorization notes, a blank line under what the learner wrote, saved like typing.
+  function useMnemonic(v, text) {
+    const memo = face.querySelector(".memo");
+    if (!memo || memo.value.includes(text)) return;
+    memo.value = addToNotes(memo.value, text);
+    fit(memo);
+    more();
+    edit(v, "memo", memo.value);
+    if (memoAt.word === v) memoAt.text = memo.value;  // (its keyword is the maker's: Use has learned from it)
+  }
+
+  // ----- the learner's own mnemonics: words in CAPITALS teach the Mnemonic maker (review/ownmnemonic.js) -----
+  // What the notes said when last learned from: only capitals new since then count, once the learner leaves
+  // the box (or the card), so a word half typed is never learned.
+  const memoAt = { word: null, text: "" };
+  function memoDone(v) {
+    if (memoAt.word !== v) return;
+    const before = memoAt.text, now = String(v.memo || "");
+    if (before === now) return;
+    memoAt.text = now;
+    const box = face.querySelector(".memo");
+    learnFromNote(v, before, now, { lang: studyOf(v), at: box && box.isConnected ? box : null,
+      shown: (face.querySelector(".rv-word") || {}).textContent || "" });
+  }
+
+  // ----- the back's tools (components/wordtools.js), put away when the card turns or goes -----
+  let tools = null;
+  function putToolsAway() {
+    if (tools) tools.close();
+    tools = null;
+  }
+
+  /** Word, Sentence and Say it under the answer (drawn again when a new sentence or recording comes). */
+  function paintListen(v) {
+    const row = face.querySelector(".rv-listen");
+    if (!row) return;
+    const word = hasWordAudio(v), sentence = hasSentenceAudio(v);
+    // With an Azure key, "Say it" also scores the attempt against what the native recording says (pronresult.js).
+    const scoring = cardScoring(v, sentence ? "sentence" : "word", row);
+    row.innerHTML = `${word ? `<button type="button" class="play-word">${ICON.sound} Word</button>` : ""}`
+      + `${sentence ? `<button type="button" class="play-sent">${ICON.sound} Sentence</button>` : ""}${word || sentence ? practiseButton({ scored: !!scoring.score }) : ""}`;
+    const pw = row.querySelector(".play-word"), ps = row.querySelector(".play-sent");
+    if (pw) pw.onclick = () => sayWord(v);
+    if (ps) ps.onclick = () => saySentence(v);
+    const say = row.querySelector(".say-it");  // listens to the learner, then plays the sentence and the attempt
+    if (say) {
+      // The native model is the whole sentence (the owner's choice); the word's own audio only when
+      // the card has no sentence audio.
+      practise(say, {
+        sayModel: () => (sentence ? saySentence(v, true) : sayWord(v, true)),
+        modelSeconds: sentence ? sentenceSeconds(v) : wordSeconds(v),
+        audioBusy: () => audioOverAt - Date.now(),
+        onError: (m) => toast(m, { error: true }),
+        ...scoring,
+      });
+    }
+  }
+
+  function back(v) {
+    if (editing) closeEditor(true);
+    putToolsAway();
+    const lang = langAttrs(studyOf(v));
+    face.innerHTML = `<div class="rv-back">
       <div class="rv-answer">
-        <div class="rv-word" ${t}></div>
+        <div class="rv-word" ${lang}></div>
         <div class="rv-ans-meaning" translate="no" hidden></div>
-        <div class="rv-ans-sentence" ${t} hidden></div>
+        <div class="rv-ans-sentence" ${lang} hidden></div>
         <div class="rv-ans-trans" translate="no" hidden></div>
         <div class="rv-pic" hidden></div>
         <div class="rv-listen"></div>
@@ -74,24 +897,394 @@ import{api as le,buzz as yt,esc as ne,fmtDate as zo,h as Xt,platform as jo,state
       <div class="rv-details">
         <label class="rv-field"><span>Grammar notes</span><textarea class="notes" rows="1" placeholder="Root, grammar, usage…"></textarea></label>
         <div class="rv-field">
-          <div class="rv-field-head"><span>Memorization notes</span><button type="button" class="rv-paste" title="Paste what you copied into Memorization notes">${X.paste} Paste</button></div>
+          <div class="rv-field-head"><span>Memorization notes</span><button type="button" class="rv-paste" title="Paste what you copied into Memorization notes">${ICON.paste} Paste</button></div>
           <textarea class="memo" rows="1" aria-label="Memorization notes"></textarea>
         </div>
         <div class="vi-tools rv-tools" role="toolbar" aria-label="Tools for this word"></div>
         <div class="vi-panel rv-tool-panel" hidden></div>
         <div class="rv-source">
-          <span>${e.episode_id?`<a href="#/episode/${e.episode_id}?t=${e.start??0}">${ne(e.episode_title||"Episode")}</a>`:ne(e.episode_title||"Added manually")}${e.episode_id&&e.start!=null?` · ${Ko(e.start)}`:""} · added ${zo(e.created_at)}</span>
+          <span>${v.episode_id ? `<a href="#/episode/${v.episode_id}?t=${v.start ?? 0}">${esc(v.episode_title || "Episode")}</a>` : esc(v.episode_title || "Added manually")}${v.episode_id && v.start != null ? ` · ${formatTime(v.start)}` : ""} · added ${fmtDate(v.created_at)}</span>
           <span class="saved" hidden>Saved</span>
-          <button type="button" class="rv-trash" title="Delete this word (Del)" aria-label="Delete this word">${X.trash}</button>
+          <button type="button" class="rv-trash" title="Delete this word (Del)" aria-label="Delete this word">${ICON.trash}</button>
         </div>
       </div>
-    </div>`,c.querySelector(".rv-trash").onclick=()=>Ht(e);const n=c.querySelector(".memo");n.placeholder=Ws(),pe.word=e,pe.text=String(e.memo||""),n.addEventListener("blur",()=>it(e)),c.querySelector(".rv-paste").onclick=()=>Lo(n,e),Me=Gs(c.querySelector(".rv-tools"),c.querySelector(".rv-tool-panel"),e,{studyLang:()=>he(e),save:o=>rt(e,o),useMnemonic:o=>Eo(e,o),shownWord:()=>(c.querySelector(".rv-word")||{}).textContent||"",onLayout:Y,sentenceUsed:()=>{l[0]===e&&(Rt.clear(),ot="",Ot(e),_t(e))},typeSentence:()=>{const o=c.querySelector(".rv-ans-sentence");!o||l[0]!==e||(o.hidden=!1,Ln(e,"sentence",o))},recorded:()=>{l[0]===e&&d&&_t(e)},folders:U,setFolder:Pe,newFolder:fo,reveal:o=>o.scrollIntoView({block:"nearest",behavior:"smooth"})});for(const o of c.querySelectorAll(".rv-ans-meaning, .rv-ans-trans"))o.lang=It(),o.dir=Sn();c.scrollTop=0,c.onscroll=Y,Rt.clear(),ot="";for(const o of["notes","memo"]){const r=c.querySelector(`.rv-details .${o}`);r.value=e[o]||"",r.oninput=()=>{He(r),lt(e,o,r.value),Y()},He(r)}Ot(e),_t(e),ur(c.querySelector(".rv-pic"),e,{onChange:()=>Y()});const s=gs(E.get(O(e))||null,K());j.innerHTML=`
-      <button type="button" class="rv-no"><span>${X.no} Not remembered</span><small>comes back in a moment <kbd>1</kbd></small></button>
-      <button type="button" class="rv-yes"><span>${X.yes} Remembered</span><small translate="no">${ne(Cs(s))} <kbd>2</kbd></small></button>`,j.querySelector(".rv-no").onclick=()=>Z(St),j.querySelector(".rv-yes").onclick=()=>Z(ce)}function Co(){Zo("review",p,[{target:".rv-answer",title:"Put a card right as you go",text:"Tap any text to edit it. Hold a word in the sentence to highlight it."}])}function Te(e=!1){C.hidden=!0,a(".rv-wrap").hidden=!1,j.hidden=!1,ze(0),d=e,e&&Se(),e||(qt=0),f.classList.toggle("rv-bossed",vn(l[0])),(e?Mn:$o)(l[0]);const t=E.get(O(l[0]));rn=t?t.learning&&t.day===K()?"again":"review":"new",be.start(),Ve.start(),Ue=e?Date.now():0,Ct=!1,hn(),Oe(),Xe(f,[{transform:"translateY(20px) scale(.93)",opacity:0},{transform:"none",opacity:1}],{duration:280,easing:"cubic-bezier(.2, 1.35, .4, 1)"})}async function Ge(){if(!(d||q||!l.length||a(".rv-wrap").hidden||re())){Ze(),q=!0,Se();try{const e=l[0];if(se.flip(),Qt)try{Qt(e)}catch{}Gt(0,0),await Xe(f,[{transform:"rotateY(0deg)"},{transform:"rotateY(90deg)"}],{duration:140,easing:"ease-in"}),Mn(e),d=!0,Ue=Date.now(),hn(),$s()&&Ss(j.querySelector(".rv-yes")),Fe&&tt(e)&&_e(e,!0),await Xe(f,[{transform:"rotateY(-90deg)"},{transform:"rotateY(0deg)"}],{duration:260,easing:"cubic-bezier(.2, 1.4, .4, 1)"})}finally{q=!1}Co()}}let J=null;function lt(e,t,n){J&&(J.word!==e||J.field!==t)&&me(),J&&clearTimeout(J.timer),e[t]=n,J={word:e,field:t,value:n,timer:setTimeout(me,500)}}function me(){if(!J)return;const{word:e,field:t,value:n,timer:s}=J;clearTimeout(s),J=null,le(`/vocab/${e.id}`,{method:"PATCH",body:{[t]:n}}).then(()=>{e.updated_at=Date.now()/1e3;const o=l[0]===e&&c.querySelector(".saved");o&&(o.hidden=!1,setTimeout(()=>o.hidden=!0,1200))}).catch(o=>Ce(o.message,{error:!0}))}const ct=(e,[t,n,s,o])=>le("/reviews",{method:"POST",body:{uid:e,t,rating:n,day:s,ms:o}}).then(()=>window.dispatchEvent(new Event("tamkeen:reviewed"))).catch(r=>Ce(`That answer wasn't saved: ${r.message}`,{error:!0}));async function Z(e,t=""){if(!d||q||!l.length||re())return;Ze(),S&&at(!0),q=!0,me(),it(l[0]);const n=l[0],s=O(n);be.stop(),Ve.stop(),Be.stop(),A.firstElementChild.style.animationPlayState="paused";const{before:o,entry:r}=bs({cards:E,log:T,uid:s,rating:e,ms:be.ms(),now:Date.now(),today:K()}),i=r[2],u={word:n,entry:r,before:o,todo:[...l],session:{...v},firstTime:!ge.has(s),lucky:null,speed:L};_.push(u),ct(s,r),Xs(T[s],i);const g=e===ce;if(fe()){const b=nr(L,!Ct,i);L=b.rec,$t(L),Bt();const te=b.best?".rv-speed":".rv-boost";if(b.best&&L.streak>=5)Pt(`New best speed streak: ${L.streak}`,te);else if(b.boost)Pt(`+${oe.seconds} s boost earned`,te);else if(b.best){const ie=a(te);ie.classList.remove("pop"),ie.offsetWidth,ie.classList.add("pop")}}v.answered++,ge.has(s)||(ge.add(s),g&&v.firstTry++,o||v.started++),g?(v.finished++,v.streak++,v.best=Math.max(v.best,v.streak),l=l.slice(1)):(v.streak=0,l=eo(l.slice(1),n));const w=g&&!qe(M,E,K(),0).due.length,R=ts({type:"review",quiet:!0,cleared:w,fresh:!o});R&&(v.xp+=R.xp);const D=ns({correct:g,ms:Math.max(r[3],Ve.ms())+qt,uid:s,due:!Re.has(s),extra:Re.has(s)});u.lucky=D,No(g,R,D),D&&D.rolled&&Qe[D.tier]++;const F=Ao(g,R,D);Se(),Oe();const wt=sn.delete(s);if(en)try{en({word:n,uid:s,rating:e,remembered:g,entry:r,lucky:D,earned:R,redo:wt})}catch{}if(g){const b=a(".rv-progress");b.classList.remove("bump"),b.offsetWidth,b.classList.add("bump")}const Ee=g?1:-1,k=a(`.rv-stamp.${g?"yes":"no"}`);if(k.style.opacity="1",ze(Ee),await Xe(f,[{transform:t||"none",opacity:1},{transform:`translateX(${Ee*115}vw) rotate(${Ee*22}deg)`,opacity:.3}],{duration:300,easing:"cubic-bezier(.5, 0, .9, .5)"}),f.style.transform="",f.classList.remove("dragging"),k.style.opacity="",f.style.visibility="hidden",F.big&&!ee&&(ke=Kn(ye,D,{...vo()||{}}),await ke,ke=null),D&&D.golden&&!ee&&qo(),!l.length&&F.main&&!ee){const b=F.main(an()||{});await Promise.race([b,(b.landed||Promise.resolve()).then(()=>mo(900))]),Se()}f.style.visibility="",q=!1,!ee&&(l.length?(Te(),go([...F.main?[F.main]:[],...F.more.map(b=>b.chip)])):(ut(),[...Date.now()-Dt.at<2200?[Dt.text]:[],...F.more.map(te=>te.shout)].forEach((te,ie)=>setTimeout(()=>{ee||Tn(te)},ie*1400))))}function qo(){const e=p.getBoundingClientRect();je(e.width/2,e.height*.3,60,["#ffb11f","#ffe9a8","#ffd54a","#ffffff"],320),se.cheer(),At()}function Ao(e,t,n){const s=t&&t.xp?h("+{0} XP",t.xp):"",o=(i,u,g,w,R={})=>D=>jn(ye,{art:i,name:u,text:g,colour:w,...R,...D}),r={big:!!(n&&n.rolled&&n.tier>=as),main:null,more:[]};if(n&&n.rolled?r.big||(r.main=i=>Kn(ye,n,{...i,also:s})):n&&n.shielded?r.main=o("icon/streak_shield",h("Streak shield used"),h("{0} in a row kept",n.streak),"#4fd17a"):n&&n.why==="wrong"&&n.lost>=Ft[0][0]?r.main=o("icon/combo",h("Run ended"),h("{0} in a row",n.lost),"#aab4c3"):n&&n.why==="fast"?r.main=o("icon/clock",h("Last card"),h("Too fast: no roll"),"#aab4c3"):n&&n.why==="spent"?r.main=o("icon/clock",h("Extra rolls used up"),h("More tomorrow"),"#aab4c3"):s&&(r.main=i=>jn(ye,{art:"icon/xp",text:s,colour:"#aab4c3",hold:1200,...i,small:!0})),e){const i=n?n.streak:v.streak,u=n&&n.rolled?Ft.find(([g])=>g===i):null;u?r.more.push({chip:o("icon/combo",h("{0} in a row!",i),`${h("Luck")} ×${u[1]}`,"#ff8a3d"),shout:`${i} in a row! Luck ×${u[1]}`}):i>=5&&i%5===0&&(!n||n.rolled)&&r.more.push({chip:o("icon/combo",h("{0} in a row!",i),"","#ff8a3d"),shout:`${i} in a row!`})}if(n&&n.golden){const i=Math.round(zn/6e4);r.more.push({chip:o("icon/luck",h("Luck charm"),`${h("Luck")} ×${Gn} · ${Xn(zn)}`,"#ffb11f",{hold:2600}),shout:`Luck charm! Luck ×${Gn} for ${i} minutes`})}if(t&&t.cleared){const i=[t.glow?h("+{0} glow",t.glow.toLocaleString()):"",t.both?h("+{0} XP",t.both.xp):"",t.both?h("+{0} coins",t.both.coins):""].filter(Boolean).join(" · ");r.more.push({chip:o("icon/glow",h("Today's cards cleared!"),i,"#f1cf7b",{hold:2600}),shout:t.glow?`Today's cards cleared! +${t.glow.toLocaleString()} glow`:"Today's cards cleared!"}),t.both&&r.more.push({chip:null,shout:`Battle and cards both done today: +${t.both.xp} XP, +${t.both.coins} coins`})}return r.more=r.more.filter(i=>i.chip||!l.length),r}function dt(){if(q||!_.length||re())return;Ze(),me(),l.length&&it(l[0]);const e=_.pop(),t=O(e.word);sn.add(t),e.entry[1]=0,ct(t,e.entry),js(e.entry[0]),e.before?E.set(t,e.before):E.delete(t),l=e.todo.filter(n=>!n.deleted),Object.assign(v,e.session),e.speed&&(L=e.speed,$t(L)),e.firstTime&&ge.delete(t),e.lucky&&e.lucky.undo(),Se(),se.undo(),Te(!0),qt=e.entry[3]}function Do(e){if(ee)return!1;const t=_.map(r=>r.word).lastIndexOf(e),n=_[t],s=O(e),o=n&&n.entry[1]===ce?ws({cards:E,log:T,uid:s,step:n,now:Date.now()}):null;if(!o)return!1;ct(s,n.entry),ct(s,o),_.splice(t,1);for(const r of _.slice(t))r.todo.includes(e)||r.todo.splice(Math.min(1,r.todo.length),0,e);return v.finished=Math.max(0,v.finished-1),n.firstTime&&(v.firstTry=Math.max(0,v.firstTry-1)),e.deleted||(l.length?l=[l[0],...eo(l.slice(1),e)]:(l=[e],q||(we.go(),Te()))),Oe(),!0}let y=null;async function Po(e){try{const t=await le("/anki/sync/status");return t.enabled&&(await le(`/anki/linked/${e.uid||e.id}`)).linked?t:null}catch{return null}}async function Ht(e){if(y||q||!d||l[0]!==e)return;me();const t=Po(e),n=()=>{y=null};y=n;const s=await Promise.race([t,new Promise(w=>setTimeout(()=>w(void 0),600))]);if(y!==n||(y=null,q||!d||l[0]!==e))return;const o=Xt(`<div class="rv-ask" role="alertdialog" aria-modal="true" aria-labelledby="rv-ask-title">
+    </div>`;
+    face.querySelector(".rv-trash").onclick = () => askDelete(v);
+    const memo = face.querySelector(".memo");
+    memo.placeholder = memoPlaceholder();  // (with "Learn from my own mnemonics" on: the sound-alike in CAPITALS)
+    memoAt.word = v;
+    memoAt.text = String(v.memo || "");
+    memo.addEventListener("blur", () => memoDone(v));
+    face.querySelector(".rv-paste").onclick = () => pasteInto(memo, v);
+    // The Vocab list's tools (components/wordtools.js): the Mnemonic maker, a new example sentence, the word's
+    // own recording, its folders; each opens under the row, so a sentence or mnemonics can be made while reviewing.
+    tools = wordTools(face.querySelector(".rv-tools"), face.querySelector(".rv-tool-panel"), v, {
+      studyLang: () => studyOf(v),
+      save: (change) => saveCard(v, change),
+      useMnemonic: (text) => useMnemonic(v, text),
+      shownWord: () => (face.querySelector(".rv-word") || {}).textContent || "",  // (with its vowels, when shown)
+      onLayout: more,
+      sentenceUsed: () => { if (todo[0] !== v) return; cuts.clear(); vowelled = ""; drawAnswer(v); paintListen(v); },
+      typeSentence: () => {
+        const line = face.querySelector(".rv-ans-sentence");
+        if (!line || todo[0] !== v) return;
+        line.hidden = false;  // (a card with no sentence yet: its line is shown for the box)
+        openEditor(v, "sentence", line);
+      },
+      recorded: () => { if (todo[0] === v && flipped) paintListen(v); },
+      folders, setFolder, newFolder,
+      reveal: (p) => p.scrollIntoView({ block: "nearest", behavior: "smooth" }),  // (the card scrolls, not the page)
+    });
+    // The meaning and the translation are in the learner's own language (and never run through the
+    // app's own translations: translate="no").
+    for (const line of face.querySelectorAll(".rv-ans-meaning, .rv-ans-trans")) { line.lang = ownLanguage(); line.dir = ownDir(); }
+    face.scrollTop = 0;
+    face.onscroll = more;
+    cuts.clear();
+    vowelled = "";
+    // (the meaning is the line under the word, tapped to type over: the owner, 2026-11-27, dropped the repeated
+    // Meaning box here; the card's meaning itself is untouched)
+    for (const field of ["notes", "memo"]) {
+      const box = face.querySelector(`.rv-details .${field}`);
+      box.value = v[field] || "";
+      box.oninput = () => { fit(box); edit(v, field, box.value); more(); };
+      fit(box);
+    }
+    drawAnswer(v);
+    paintListen(v);
+    // The picture on the back (components/cardpic.js, prototype card_pictures): a tap changes it.
+    cardPicture(face.querySelector(".rv-pic"), v, { onChange: () => more() });
+
+    const wait = nextWait(cards.get(uidOf(v)) || null, dayNumber());
+    // ("see it in 2 days" is put in already translated, as one sentence: review/seeit.js says why)
+    actions.innerHTML = `
+      <button type="button" class="rv-no"><span>${ICON.no} Not remembered</span><small>comes back in a moment <kbd>1</kbd></small></button>
+      <button type="button" class="rv-yes"><span>${ICON.yes} Remembered</span><small translate="no">${esc(seeIt(wait))} <kbd>2</kbd></small></button>`;
+    actions.querySelector(".rv-no").onclick = () => grade(AGAIN);
+    actions.querySelector(".rv-yes").onclick = () => grade(GOOD);
+  }
+
+  /** The first time a back is shown on this device: a word on what can be done with it (the app's
+   * page guides, components/tour.js: once per device, "Show the guides again" in Settings). */
+  function editHint() {
+    firstVisitTour("review", el, [{ target: ".rv-answer", title: "Put a card right as you go",
+      text: "Tap any text to edit it. Hold a word in the sentence to highlight it." }]);
+  }
+
+  /** Put todo[0] on the table (its back, when an answer has just been taken back). */
+  function show(showBack = false) {
+    panel.hidden = true;
+    $(".rv-wrap").hidden = false;
+    actions.hidden = false;
+    lean(0);
+    flipped = showBack;
+    if (showBack) clearChips();
+    if (!showBack) carryMs = 0;
+    card.classList.toggle("rv-bossed", bossWord(todo[0]));
+    (showBack ? back : front)(todo[0]);
+    const state = cards.get(uidOf(todo[0]));
+    cardKind = !state ? "new" : state.learning && state.day === dayNumber() ? "again" : "review";
+    cardWatch.start();
+    tableWatch.start();
+    flippedAt = showBack ? Date.now() : 0;
+    cardOut = false;
+    startSide();
+    header();
+    play(card, [{ transform: "translateY(20px) scale(.93)", opacity: 0 }, { transform: "none", opacity: 1 }],
+         { duration: 280, easing: "cubic-bezier(.2, 1.35, .4, 1)" });
+  }
+
+  async function flip() {
+    if (flipped || busy || !todo.length || $(".rv-wrap").hidden || hold()) return;
+    here();
+    busy = true;
+    clearChips();  // (whatever the last answer earned leaves the corner: the back has no empty one)
+    // (try/finally: whatever goes wrong while the card turns, the answer buttons are never left dead)
+    try {
+      const v = todo[0];
+      SOUND.flip();
+      if (onTurn) { try { onTurn(v); } catch { /* the game beside the cards must never stop them */ } }
+      tilt(0, 0);
+      await play(card, [{ transform: "rotateY(0deg)" }, { transform: "rotateY(90deg)" }], { duration: 140, easing: "ease-in" });
+      back(v);
+      flipped = true;
+      flippedAt = Date.now();
+      startSide();  // (the back has its own time)
+      // With a game controller, the highlight starts on the main answer, as on Xbox: A answers Remembered.
+      if (padInUse()) highlightOn(actions.querySelector(".rv-yes"));
+      if (autoplay && hasWordAudio(v)) sayWord(v, true);
+      await play(card, [{ transform: "rotateY(-90deg)" }, { transform: "rotateY(0deg)" }], { duration: 260, easing: "cubic-bezier(.2, 1.4, .4, 1)" });
+    } finally {
+      busy = false;
+    }
+    editHint();
+  }
+
+  // ----- typing on the back: saved a moment after the last keystroke, and before the card leaves -----
+  let pending = null;
+  function edit(word, field, value) {
+    if (pending && (pending.word !== word || pending.field !== field)) flushEdits();
+    if (pending) clearTimeout(pending.timer);
+    word[field] = value;
+    pending = { word, field, value, timer: setTimeout(flushEdits, 500) };
+  }
+  function flushEdits() {
+    if (!pending) return;
+    const { word, field, value, timer } = pending;
+    clearTimeout(timer);
+    pending = null;
+    api(`/vocab/${word.id}`, { method: "PATCH", body: { [field]: value } }).then(() => {
+      word.updated_at = Date.now() / 1000;
+      const mark = todo[0] === word && face.querySelector(".saved");
+      if (mark) { mark.hidden = false; setTimeout(() => (mark.hidden = true), 1200); }
+    }).catch((e) => toast(e.message, { error: true }));
+  }
+
+  // ----- answering -----
+  const send = (uid, [t, rating, day, ms]) => api("/reviews", { method: "POST", body: { uid, t, rating, day, ms } })
+    .then(() => window.dispatchEvent(new Event("tamkeen:reviewed")))  // the number on the app's icon
+    .catch((e) => toast(`That answer wasn't saved: ${e.message}`, { error: true }));
+
+  async function grade(rating, from = "") {
+    if (!flipped || busy || !todo.length || hold()) return;
+    here();
+    if (editing) closeEditor(true);  // (an answer button pressed while a text box was open: the text is kept first)
+    busy = true;
+    flushEdits();
+    memoDone(todo[0]);  // (notes typed and answered without leaving the box: their capitals still count)
+    const word = todo[0], uid = uidOf(word);
+    cardWatch.stop();  // the time the card was looked at, without any time the app was hidden
+    tableWatch.stop();
+    // The card is answered: its countdown stops here, where it is. It used to run on while the card flew off and
+    // while a big find played in its place (several seconds), and could run out then: "Time's up: the streak
+    // starts again" for a card answered in time.
+    sideWatch.stop();
+    bar.firstElementChild.style.animationPlayState = "paused";
+    // (the answer's entry and the word's new memory state: review/answerstep.js. A card answered docked beside a game
+    // comes through this same grade, so it changes exactly as it does here.)
+    const { before, entry } = recordAnswer({ cards, log, uid, rating, ms: cardWatch.ms(), now: Date.now(), today: dayNumber() });
+    const day = entry[2];
+    const step = { word, entry, before, todo: [...todo], session: { ...session }, firstTime: !tried.has(uid), lucky: null, speed: record };
+    undo.push(step);
+    send(uid, entry);
+    noteAnswer(log[uid], day);  // the time this word took today, for the estimate under the banner
+
+    const remembered = rating === GOOD;
+    // The speed streak: either answer counts, so long as the bar hadn't run out (review/speedstreak.js).
+    if (counting()) {
+      const sp = speedAnswered(record, !cardOut, day);
+      record = sp.rec;
+      saveRecord(record);
+      paintSpeed();  // (the streak's new number at once, not when the next card comes: a big find can play before it)
+      const which = sp.best ? ".rv-speed" : ".rv-boost";
+      if (sp.best && record.streak >= 5) speedSay(`New best speed streak: ${record.streak}`, which);
+      else if (sp.boost) speedSay(`+${BOOST.seconds} s boost earned`, which);
+      else if (sp.best) { const b = $(which); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
+    }
+    session.answered++;
+    if (!tried.has(uid)) {
+      tried.add(uid);
+      if (remembered) session.firstTry++;
+      if (!before) session.started++;
+    }
+    if (remembered) {
+      session.finished++;
+      session.streak++;
+      session.best = Math.max(session.best, session.streak);
+      todo = todo.slice(1);
+    } else {
+      session.streak = 0;
+      todo = requeue(todo.slice(1), word);
+    }
+    const cleared = remembered && !plan(allWords, cards, dayNumber(), 0).due.length;  // nothing left due anywhere
+    const earned = reward({ type: "review", quiet: true, cleared, fresh: !before }); // (fresh: a new word's first answer)
+    if (earned) session.xp += earned.xp;
+    // A remembered card rolls for a reward; a missed one ends the run of right answers (game/loot.js).
+    // ("Too fast" goes by the time the card was on the table, not by the card's own clock: tableWatch.)
+    const lucky = rollCard({ correct: remembered, ms: Math.max(entry[3], tableWatch.ms()) + carryMs, uid, due: !extras.has(uid), extra: extras.has(uid) });
+    step.lucky = lucky;
+    cheer(remembered, earned, lucky);
+    if (lucky && lucky.rolled) finds[lucky.tier]++;
+    const told = chipsFor(remembered, earned, lucky);
+    clearChips();  // (the last card's, if it was answered this quickly)
+    header();
+    // Docked beside a game: the game plays its moment for this answer, everything above done as always.
+    const redo = retaken.delete(uid);
+    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry, lucky, earned, redo }); } catch { /* the game must never stop the cards */ } }
+    if (remembered) { const bar = $(".rv-progress"); bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump"); }
+
+    const dir = remembered ? 1 : -1;
+    const stamp = $(`.rv-stamp.${remembered ? "yes" : "no"}`);
+    stamp.style.opacity = "1";
+    lean(dir);
+    await play(card, [{ transform: from || "none", opacity: 1 }, { transform: `translateX(${dir * 115}vw) rotate(${dir * 22}deg)`, opacity: 0.3 }],
+               { duration: 300, easing: "cubic-bezier(.5, 0, .9, .5)" });
+    card.style.transform = "";
+    card.classList.remove("dragging");
+    stamp.style.opacity = "";
+    // The answered card has gone. Until the next one is drawn, the table is empty (the card's box stays, unseen).
+    card.style.visibility = "hidden";
+    if (told.big && !closed) {  // a big find plays in the card's place, where it covers nothing, and the next card waits for it
+      showing = reveal(lootHost, lucky, { ...(bigSlot() || {}) });
+      await showing;
+      showing = null;
+    }
+    if (lucky && lucky.golden && !closed) goldenHour();
+    if (!todo.length && told.main && !closed) {
+      // The session's last card: what it earned shows where the card was for a moment, then the summary.
+      const last = told.main(slot() || {});
+      await Promise.race([last, (last.landed || Promise.resolve()).then(() => pause(900))]);
+      clearChips();
+    }
+    card.style.visibility = "";
+    busy = false;
+    if (closed) return;
+    if (todo.length) {
+      show();
+      sayChips([...(told.main ? [told.main] : []), ...told.more.map((m) => m.chip)]);
+    } else {
+      finish();
+      // (over the summary, as before; with what the speed streak's line was saying when its card went)
+      const lines = [...(Date.now() - speedSaid.at < 2200 ? [speedSaid.text] : []), ...told.more.map((m) => m.shout)];
+      lines.forEach((text, i) => setTimeout(() => { if (!closed) shout(text); }, i * 1400));
+    }
+  }
+
+  /** A roll has started a Golden hour: the table turns gold and the top bar's chip counts it down (what says
+   * so in words is one of chipsFor's). */
+  function goldenHour() {
+    const r = el.getBoundingClientRect();
+    burst(r.width / 2, r.height * 0.3, 60, ["#ffb11f", "#ffe9a8", "#ffd54a", "#ffffff"], 320);
+    SOUND.cheer();
+    paintLuck();
+  }
+
+  /**
+   * What an answer earned and what there is to say about it, as chips for the card's corner:
+   *   big   the roll found an Epic or better (reveal.js shows that on the empty table instead)
+   *   main  (place) => the chip: the roll's find with the XP after it; or why nothing rolled; or the XP alone
+   *   more  what follows, each {chip: (place) => ..., shout: the same in a line, for when no card is left to
+   *         show it on}: a run of right answers, a Golden hour begun, the day's cards cleared
+   */
+  function chipsFor(remembered, earned, lucky) {
+    const xp = earned && earned.xp ? t("+{0} XP", earned.xp) : "";
+    const note = (art, name, text, colour, more = {}) => (place) => notice(lootHost, { art, name, text, colour, ...more, ...place });
+    const out = { big: !!(lucky && lucky.rolled && lucky.tier >= EPIC), main: null, more: [] };
+    if (lucky && lucky.rolled) {
+      if (!out.big) out.main = (place) => reveal(lootHost, lucky, { ...place, also: xp });
+    } else if (lucky && lucky.shielded) out.main = note("icon/streak_shield", t("Streak shield used"), t("{0} in a row kept", lucky.streak), "#4fd17a");
+    else if (lucky && lucky.why === "wrong" && lucky.lost >= STREAK_STEPS[0][0]) out.main = note("icon/combo", t("Run ended"), t("{0} in a row", lucky.lost), "#aab4c3");
+    // (said on the next card, so it names the card it is about: the owner's pick, "Review 2B")
+    else if (lucky && lucky.why === "fast") out.main = note("icon/clock", t("Last card"), t("Too fast: no roll"), "#aab4c3");
+    else if (lucky && lucky.why === "spent") out.main = note("icon/clock", t("Extra rolls used up"), t("More tomorrow"), "#aab4c3");
+    else if (xp) out.main = (place) => notice(lootHost, { art: "icon/xp", text: xp, colour: "#aab4c3", hold: 1200, ...place, small: true });
+    if (remembered) {
+      // The run of right answers: the game's own count when it is on (it raises the luck at 10, 25 and 50).
+      const run = lucky ? lucky.streak : session.streak;
+      const step = lucky && lucky.rolled ? STREAK_STEPS.find(([n]) => n === run) : null;
+      if (step) out.more.push({ chip: note("icon/combo", t("{0} in a row!", run), `${t("Luck")} ×${step[1]}`, "#ff8a3d"), shout: `${run} in a row! Luck ×${step[1]}` });
+      else if (run >= 5 && run % 5 === 0 && (!lucky || lucky.rolled)) out.more.push({ chip: note("icon/combo", t("{0} in a row!", run), "", "#ff8a3d"), shout: `${run} in a row!` });
+    }
+    if (lucky && lucky.golden) {
+      const minutes = Math.round(GOLDEN_MS / 60000);
+      out.more.push({ chip: note("icon/luck", t("Luck charm"), `${t("Luck")} ×${GOLDEN_LUCK} · ${luckClock(GOLDEN_MS)}`, "#ffb11f", { hold: 2600 }),
+        shout: `Luck charm! Luck ×${GOLDEN_LUCK} for ${minutes} minutes` });
+    }
+    if (earned && earned.cleared) {
+      const got = [earned.glow ? t("+{0} glow", earned.glow.toLocaleString()) : "", earned.both ? t("+{0} XP", earned.both.xp) : "",
+        earned.both ? t("+{0} coins", earned.both.coins) : ""].filter(Boolean).join(" · ");
+      out.more.push({ chip: note("icon/glow", t("Today's cards cleared!"), got, "#f1cf7b", { hold: 2600 }),
+        shout: earned.glow ? `Today's cards cleared! +${earned.glow.toLocaleString()} glow` : "Today's cards cleared!" });
+      if (earned.both) out.more.push({ chip: null, shout: `Battle and cards both done today: +${earned.both.xp} XP, +${earned.both.coins} coins` });
+    }
+    out.more = out.more.filter((m) => m.chip || !todo.length);  // (the both-done line is said by the cleared chip on a card)
+    return out;
+  }
+
+  function takeBack() {
+    if (busy || !undo.length || hold()) return;
+    here();
+    flushEdits();
+    if (todo.length) memoDone(todo[0]);
+    const last = undo.pop(), uid = uidOf(last.word);
+    retaken.add(uid);
+    last.entry[1] = 0;                       // the log holds this same list: 0 means "taken back"
+    send(uid, last.entry);
+    forgetAnswer(last.entry[0]);
+    if (last.before) cards.set(uid, last.before); else cards.delete(uid);
+    todo = last.todo.filter((x) => !x.deleted);
+    Object.assign(session, last.session);
+    if (last.speed) { record = last.speed; saveRecord(record); }  // (the speed streak as it was before that answer)
+    if (last.firstTime) tried.delete(uid);
+    if (last.lucky) last.lucky.undo();  // (the run of right answers and its shield; what a roll paid stays paid)
+    clearChips();
+    SOUND.undo();
+    show(true);
+    carryMs = last.entry[3];            // the card has been looked at already: answering it again isn't "too fast"
+  }
+
+  /** A spot check in the game beside a docked reviewer (game/reviewplay.js) found that a card answered "Remembered"
+   * wasn't: it becomes "Not remembered" as if that had been pressed (review/answerstep.js regradeAnswer, in a way
+   * every device's sync keeps), and comes back a few cards on, or next when the session had ended. Nothing else
+   * changes (the owner: "with no other penalty"): what its roll paid and its XP stay. Returns whether it changed. */
+  function regrade(word) {
+    if (closed) return false;
+    const i = undo.map((s) => s.word).lastIndexOf(word);
+    const step = undo[i];
+    const uid = uidOf(word);
+    const entry = step && step.entry[1] === GOOD ? regradeAnswer({ cards, log, uid, step, now: Date.now() }) : null;
+    if (!entry) return false;
+    send(uid, step.entry);  // the "Remembered", taken back...
+    send(uid, entry);       // ...and "Not remembered" in its place
+    // (an answer a check has changed has no Undo; Undo of a later answer keeps the word in what is left to do)
+    undo.splice(i, 1);
+    for (const s of undo.slice(i)) if (!s.todo.includes(word)) s.todo.splice(Math.min(1, s.todo.length), 0, word);
+    session.finished = Math.max(0, session.finished - 1);
+    if (step.firstTime) session.firstTry = Math.max(0, session.firstTry - 1);
+    if (!word.deleted) {
+      if (todo.length) todo = [todo[0], ...requeue(todo.slice(1), word)];
+      else {
+        todo = [word];
+        if (!busy) { sessionWatch.go(); show(); }  // (the summary was showing: one more card)
+      }
+    }
+    header();
+    return true;
+  }
+
+  // ----- deleting the word on the table -----
+  // The same deletion as the Vocab page's Delete button: the word goes from the vocab on every
+  // device. Asked first in a box of the reviewer's own, which says so, and says it plainly when
+  // the word's card in the synced Anki deck would go too (see components/ankisync.js).
+  let asking = null;  // closes the "delete this word?" box, while it is open
+
+  /** The Anki sync's settings when this word has a card in the synced deck; else null. */
+  async function ankiCardOf(v) {
+    try {
+      const st = await api("/anki/sync/status");
+      return st.enabled && (await api(`/anki/linked/${v.uid || v.id}`)).linked ? st : null;
+    } catch { return null; }  // no Anki sync on this device
+  }
+
+  async function askDelete(v) {
+    if (asking || busy || !flipped || todo[0] !== v) return;
+    flushEdits();
+    // The box comes up whole (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a
+    // response"): whether Anki loses a card too is looked up first. Its warning used to arrive a moment after the
+    // box, which sits in the middle of the card, and pushed Keep it and Delete down under the finger. The look-up is
+    // on this device and quick; a slow one is waited for 600 ms at most, and its warning then comes as it did.
+    const looking = ankiCardOf(v);
+    const waiting = () => { asking = null; };
+    asking = waiting; // (a second tap while it is looked up opens nothing more; Escape gives it up)
+    const soon = await Promise.race([looking, new Promise((done) => setTimeout(() => done(undefined), 600))]);
+    if (asking !== waiting) return;
+    asking = null;
+    if (busy || !flipped || todo[0] !== v) return;
+    const box = h(`<div class="rv-ask" role="alertdialog" aria-modal="true" aria-labelledby="rv-ask-title">
       <div class="rv-ask-box">
-        <div class="rv-ask-icon">${X.trash}</div>
+        <div class="rv-ask-icon">${ICON.trash}</div>
         <h3 id="rv-ask-title">Delete this word?</h3>
-        <div class="rv-ask-word" ${Rn(In(e.sentence||e.text))}></div>
+        <div class="rv-ask-word" ${langAttrs(detectLanguage(v.sentence || v.text))}></div>
         <p>It will be removed from your vocab on all your devices, along with its review progress.</p>
         <p class="rv-ask-anki" hidden></p>
         <div class="rv-ask-actions">
@@ -99,25 +1292,540 @@ import{api as le,buzz as yt,esc as ne,fmtDate as zo,h as Xt,platform as jo,state
           <button type="button" class="rv-delete" disabled>Delete</button>
         </div>
       </div>
-    </div>`);o.querySelector(".rv-ask-word").textContent=e.text;const r=o.querySelector(".rv-keep"),i=o.querySelector(".rv-delete");let u=s||null;const g=()=>{if(!u)return;const w=jo==="desktop"?"Anki":"AnkiDroid",R=o.querySelector(".rv-ask-anki");R.hidden=!1,R.innerHTML=`Its card in your ${ne(u.deck||"synced")} deck in ${w} is removed at the next sync too, <strong>with that card's review history in ${w}. That cannot be undone.</strong>`+(u.delete_ok?"":" From now on, deleting a word removes its card without asking about this again.")};if(s!==void 0&&(g(),i.disabled=!1),y=()=>{y=null,o.remove(),p.focus({preventScroll:!0})},r.onclick=()=>y&&y(),o.addEventListener("pointerdown",w=>{w.target===o&&y&&y()}),p.append(o),r.focus({preventScroll:!0}),i.onclick=async()=>{i.disabled=r.disabled=!0;try{u&&!u.delete_ok&&await le("/anki/sync/options",{method:"POST",body:{delete_ok:!0}}),await le(`/vocab/${e.id}`,{method:"DELETE"})}catch(w){Ce(`The word wasn't deleted: ${w.message}`,{error:!0}),y&&y();return}y&&y(),Bo(e)},s===void 0){if(u=await t,!y)return;g(),i.disabled=!1}}async function Bo(e){q=!0,e.deleted=1,E.delete(O(e)),N(e);for(let t=_.length-1;t>=0;t--)_[t].word===e&&_.splice(t,1);l=l.filter(t=>t!==e),se.no(),await Xe(f,[{transform:"none",opacity:1},{transform:"translateY(36px) scale(.8)",opacity:0}],{duration:260,easing:"ease-in"}),q=!1,l.length?Te():ut()}function ze(e){p.style.setProperty("--tilt",String(Math.max(-1,Math.min(1,e)))),Math.abs(e)>.05?p.dataset.lean=e>0?"yes":"no":delete p.dataset.lean}function je(e,t,n,s,o=120){if(!Lt())for(let r=0;r<n;r++){const i=document.createElement("span"),u=Math.random()*Math.PI*2,g=o*(.35+Math.random()*.65);i.className=`rv-dot${r%3===0?" sq":""}`,i.style.cssText=`left:${e}px;top:${t}px;background:${s[r%s.length]};--dx:${Math.cos(u)*g}px;--dy:${Math.sin(u)*g-30}px;--spin:${Math.round(Math.random()*540-270)}deg;animation-delay:${Math.round(Math.random()*70)}ms`,on.append(i),setTimeout(()=>i.remove(),950)}}function Tn(e){const t=document.createElement("div");t.className="rv-shout",t.textContent=e,on.append(t),setTimeout(()=>t.remove(),1300)}function No(e,t,n=null){const s=f.getBoundingClientRect(),o=s.left+s.width/2,r=s.top+s.height/2;if(!e)se.no(),yt("tick"),p.classList.remove("miss"),p.offsetWidth,p.classList.add("miss"),setTimeout(()=>p.classList.remove("miss"),350);else{se.yes(v.streak-1),yt("tick"),je(o,r,14+Math.min(v.streak,10)*2,["#f1cf7b","#2ed597","#7fe0ea","#ffffff"]);const i=a(".rv-streak");i.classList.remove("pop"),i.offsetWidth,i.classList.add("pop");const u=n?n.streak:v.streak;(n&&n.rolled?Ft.find(([w])=>w===u):null)?(je(o,r,60,["#f1cf7b","#ffe9a8","#ff8a3d","#2ed597","#d59bff"],260),se.cheer()):u>=5&&u%5===0&&(!n||n.rolled)&&(je(o,r,44,["#f1cf7b","#ffe9a8","#ff8a3d","#2ed597","#d59bff"],230),se.cheer())}}function ut(){const e=K(),t=qe(m,E,e,V+de),n=Jn(m,E,e,7),s=Math.max(1,...n),o=Es(m,E,e),r=v.answered>0,i=r?v.firstTry/Math.max(1,ge.size):o.memory;we.stop(),be.stop(),We();const u=Math.max(1,Math.round(we.ms()/6e4)),g=k=>k===1?"Tmrw":new Date(Date.now()+k*864e5).toLocaleDateString(oo()||void 0,{weekday:"short"}),w=Math.min(gr,t.waiting),R=mr(fr("more_words"),r);a(".rv-wrap").hidden=!0,j.hidden=!0,ze(0),Oe(),C.hidden=!1,C.classList.toggle("rv-cta",R),C.innerHTML=`<div class="rv-panel-body">
-      <div class="rv-ring" style="--p:0"><div><b>${i==null?"✓":"0%"}</b><span>${r?h("remembered first time"):i==null?h("nothing waiting"):h("chance of recalling a learned word")}</span></div></div>
-      <h2>${r?"Session complete":"All caught up"}</h2>
-      <p>${r?`${v.answered} card${v.answered===1?"":"s"} in about ${u} minute${u===1?"":"s"}${W?` · ${ne(W)}`:""}.`:t.waiting?"Nothing is due, and today's new words are done.":o.learned?"Nothing is due right now. Your words are resting.":"Save some words with a meaning and they will turn up here."}</p>
-      ${R&&!I?'<button type="button" class="rv-get">Get more words</button>':""}
+    </div>`);
+    box.querySelector(".rv-ask-word").textContent = v.text;
+    const keep = box.querySelector(".rv-keep"), del = box.querySelector(".rv-delete");
+    let anki = soon || null;
+    const warn = () => {
+      if (!anki) return;
+      const name = platform === "desktop" ? "Anki" : "AnkiDroid";
+      const note = box.querySelector(".rv-ask-anki");
+      note.hidden = false;
+      note.innerHTML = `Its card in your ${esc(anki.deck || "synced")} deck in ${name} is removed at the next sync too, <strong>with that card's review history in ${name}. That cannot be undone.</strong>`
+        + (anki.delete_ok ? "" : " From now on, deleting a word removes its card without asking about this again.");
+    };
+    if (soon !== undefined) { warn(); del.disabled = false; } // (known already: the box is complete before it shows)
+    asking = () => { asking = null; box.remove(); el.focus({ preventScroll: true }); };
+    keep.onclick = () => asking && asking();
+    box.addEventListener("pointerdown", (e) => { if (e.target === box && asking) asking(); });  // a tap outside the box keeps the word
+    el.append(box);
+    keep.focus({ preventScroll: true });
+
+    del.onclick = async () => {
+      del.disabled = keep.disabled = true;
+      try {
+        if (anki && !anki.delete_ok) await api("/anki/sync/options", { method: "POST", body: { delete_ok: true } });
+        await api(`/vocab/${v.id}`, { method: "DELETE" });
+      } catch (e) {
+        toast(`The word wasn't deleted: ${e.message}`, { error: true });
+        if (asking) asking();
+        return;
+      }
+      if (asking) asking();
+      removeWord(v);
+    };
+    if (soon === undefined) { // (the slow look-up: "Delete" waits for it, so the box never undersells what goes)
+      anki = await looking;
+      if (!asking) return;
+      warn();
+      del.disabled = false;
+    }
+  }
+
+  /** The word is gone: take its card off the table and out of what is left of the session. */
+  async function removeWord(v) {
+    busy = true;
+    v.deleted = 1;  // `reviewable` leaves deleted words out of every count from here on
+    cards.delete(uidOf(v));
+    onDelete(v);
+    for (let i = undo.length - 1; i >= 0; i--) if (undo[i].word === v) undo.splice(i, 1);
+    todo = todo.filter((x) => x !== v);
+    SOUND.no();
+    await play(card, [{ transform: "none", opacity: 1 }, { transform: "translateY(36px) scale(.8)", opacity: 0 }], { duration: 260, easing: "ease-in" });
+    busy = false;
+    if (todo.length) show(); else finish();
+  }
+
+  // ----- the fun: colour, sparks, sounds -----
+  function lean(amount) {  // -1 (not remembered) .. 1 (remembered): how far the card is being pushed
+    el.style.setProperty("--tilt", String(Math.max(-1, Math.min(1, amount))));
+    if (Math.abs(amount) > 0.05) el.dataset.lean = amount > 0 ? "yes" : "no"; else delete el.dataset.lean;
+  }
+  function burst(x, y, count, colours, reach = 120) {
+    if (calm()) return;
+    for (let i = 0; i < count; i++) {
+      const dot = document.createElement("span");
+      const angle = Math.random() * Math.PI * 2, dist = reach * (0.35 + Math.random() * 0.65);
+      dot.className = `rv-dot${i % 3 === 0 ? " sq" : ""}`;
+      dot.style.cssText = `left:${x}px;top:${y}px;background:${colours[i % colours.length]};--dx:${Math.cos(angle) * dist}px;--dy:${Math.sin(angle) * dist - 30}px;--spin:${Math.round(Math.random() * 540 - 270)}deg;animation-delay:${Math.round(Math.random() * 70)}ms`;
+      fx.append(dot);
+      setTimeout(() => dot.remove(), 950);
+    }
+  }
+  function shout(text) {
+    const s = document.createElement("div");
+    s.className = "rv-shout";
+    s.textContent = text;
+    fx.append(s);
+    setTimeout(() => s.remove(), 1300);
+  }
+  function cheer(remembered, earned, lucky = null) {
+    const r = card.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (!remembered) {
+      SOUND.no();
+      buzz("tick");
+      el.classList.remove("miss"); void el.offsetWidth; el.classList.add("miss");
+      setTimeout(() => el.classList.remove("miss"), 350);
+    } else {
+      SOUND.yes(session.streak - 1);
+      buzz("tick");
+      burst(x, y, 14 + Math.min(session.streak, 10) * 2, ["#f1cf7b", "#2ed597", "#7fe0ea", "#ffffff"]);
+      const streak = $(".rv-streak");
+      streak.classList.remove("pop"); void streak.offsetWidth; streak.classList.add("pop");
+      // The run of right answers: the game's own count when it is on (it raises the luck at 10, 25 and 50).
+      const run = lucky ? lucky.streak : session.streak;
+      const step = lucky && lucky.rolled ? STREAK_STEPS.find(([n]) => n === run) : null;
+      if (step) {
+        burst(x, y, 60, ["#f1cf7b", "#ffe9a8", "#ff8a3d", "#2ed597", "#d59bff"], 260);
+        SOUND.cheer();
+      } else if (run >= 5 && run % 5 === 0 && (!lucky || lucky.rolled)) {
+        burst(x, y, 44, ["#f1cf7b", "#ffe9a8", "#ff8a3d", "#2ed597", "#d59bff"], 230);
+        SOUND.cheer();
+      }
+    }
+    // (What was earned and what there is to say about it is written in the card's corner: chipsFor.)
+  }
+
+  // ----- the end of a session -----
+  function finish() {
+    const today = dayNumber();
+    const p = plan(words, cards, today, perDay + bonus);
+    const ahead = forecast(words, cards, today, 7);
+    const top = Math.max(1, ...ahead);
+    const mem = strength(words, cards, today);
+    const studied = session.answered > 0;
+    const share = studied ? session.firstTry / Math.max(1, tried.size) : mem.memory;
+    sessionWatch.stop();
+    cardWatch.stop();
+    tick();
+    const minutes = Math.max(1, Math.round(sessionWatch.ms() / 60000));
+    const dayName = (n) => (n === 1 ? "Tmrw" : new Date(Date.now() + n * 86400000).toLocaleDateString(uiLanguage() || undefined, { weekday: "short" })); // (in the app's language, not the browser's);
+    const more = Math.min(MORE_NEW, p.waiting);
+    // "Get more words" (prototype "more_words"): over the whole screen under the line it answers; docked beside a game,
+    // with the buttons, which stay in view while the rest of the summary scrolls
+    const getMoreShown = moreWordsShown(feature("more_words"), studied);
+    $(".rv-wrap").hidden = true;
+    actions.hidden = true;
+    lean(0);
+    header();
+    panel.hidden = false;
+    panel.classList.toggle("rv-cta", getMoreShown); // (Get more words is the button to press: the others go quiet)
+    // (what is only read is in a body of its own: docked beside a game it scrolls, and the buttons under it stay in view)
+    panel.innerHTML = `<div class="rv-panel-body">
+      <div class="rv-ring" style="--p:0"><div><b>${share == null ? "✓" : "0%"}</b><span>${studied ? t("remembered first time") : share == null ? t("nothing waiting") : t("chance of recalling a learned word")}</span></div></div>
+      <h2>${studied ? "Session complete" : "All caught up"}</h2>
+      <p>${studied
+        ? `${session.answered} card${session.answered === 1 ? "" : "s"} in about ${minutes} minute${minutes === 1 ? "" : "s"}${scope ? ` · ${esc(scope)}` : ""}.`
+        : p.waiting ? "Nothing is due, and today's new words are done." : mem.learned ? "Nothing is due right now. Your words are resting." : "Save some words with a meaning and they will turn up here."}</p>
+      ${getMoreShown && !dock ? `<button type="button" class="rv-get">Get more words</button>` : ""}
       <div class="rv-stats">
-        <div><b>${r?ge.size:o.learned}</b><span>${r?h("words reviewed"):h("words learned")}</span></div>
-        <div><b>${r?v.started:o.strong}</b><span>${r?h("new words started"):h("known for 3 weeks +")}</span></div>
-        <div><b>${r?v.best:t.waiting}</b><span>${r?h("best run"):h("new words waiting")}</span></div>
-        <div><b>${r?`+${v.xp}`:E.size}</b><span>${r?h("XP"):h("words in review")}</span></div>
+        <div><b>${studied ? tried.size : mem.learned}</b><span>${studied ? t("words reviewed") : t("words learned")}</span></div>
+        <div><b>${studied ? session.started : mem.strong}</b><span>${studied ? t("new words started") : t("known for 3 weeks +")}</span></div>
+        <div><b>${studied ? session.best : p.waiting}</b><span>${studied ? t("best run") : t("new words waiting")}</span></div>
+        <div><b>${studied ? `+${session.xp}` : (cards.size)}</b><span>${studied ? t("XP") : t("words in review")}</span></div>
       </div>
-      ${r&&Qe.some(Boolean)?'<div class="rv-coming">Found this session</div><div class="rv-finds" translate="no"></div>':""}
+      ${studied && finds.some(Boolean) ? `<div class="rv-coming">Found this session</div><div class="rv-finds" translate="no"></div>` : ""}
       <div class="rv-coming">Coming back to you</div>
-      <div class="rv-forecast">${n.map((k,b)=>`<div class="${k?"":"none"}"><b>${k||""}</b><i style="height:${Math.round(k/s*100)}%;animation-delay:${b*60}ms"></i><span>${g(b+1)}</span></div>`).join("")}</div>
+      <div class="rv-forecast">${ahead.map((n, i) => `<div class="${n ? "" : "none"}"><b>${n || ""}</b><i style="height:${Math.round((n / top) * 100)}%;animation-delay:${i * 60}ms"></i><span>${dayName(i + 1)}</span></div>`).join("")}</div>
       </div>
       <div class="rv-panel-actions">
-        ${R&&I?'<button type="button" class="rv-get">Get more words</button><span class="rv-break"></span>':""}
-        ${w?`<button type="button" class="rv-more">Learn ${w} more new word${w===1?"":"s"}</button>`:""}
-        ${I&&tn?'<button type="button" class="rv-practice">Review</button>':""}
+        ${getMoreShown && dock ? `<button type="button" class="rv-get">Get more words</button><span class="rv-break"></span>` : ""}
+        ${more ? `<button type="button" class="rv-more">Learn ${more} more new word${more === 1 ? "" : "s"}</button>` : ""}
+        ${dock && onPractice ? `<button type="button" class="rv-practice">Review</button>` : ""}
         <button type="button" class="rv-done">Done</button>
-      </div>`,C.querySelector(".rv-done").onclick=()=>H();const D=C.querySelector(".rv-practice");D&&(D.onclick=()=>tn());const F=C.querySelector(".rv-get");F&&(F.onclick=()=>vr({chooseFolder:nn?()=>nn({close:()=>H()}):null,inGame:!!I,findWords:()=>Ho(pr)}));const wt=C.querySelector(".rv-finds");if(wt)for(let k=kt.length-1;k>=0;k--){if(!Qe[k])continue;const b=Xt('<span class="rv-find"><span></span></span>');b.prepend(hs(k,Qe[k])),b.lastElementChild.textContent=h(kt[k].name),wt.append(b)}const Ee=C.querySelector(".rv-more");if(Ee&&(Ee.onclick=()=>{de+=w,dn()}),i!=null){const k=C.querySelector(".rv-ring"),b=k.querySelector("b"),te=Math.round(i*100),ie=Lt()?1:28;let Kt=0;const Go=setInterval(()=>{Kt++;const Bn=1-(1-Kt/ie)**3;k.style.setProperty("--p",String(i*Bn)),b.textContent=`${Math.round(te*Bn)}%`,Kt>=ie&&clearInterval(Go)},26)}if(r){se.cheer(),yt("tick");const k=p.getBoundingClientRect();je(k.width/2,k.height*.3,60,["#f1cf7b","#ffe9a8","#2ed597","#7fe0ea","#d59bff","#ffffff"],300)}}let x=null;const Gt=(e,t)=>{f.style.setProperty("--rx",`${e}deg`),f.style.setProperty("--ry",`${t}deg`)},Io=e=>e.closest("input, textarea, button, a, select"),En=e=>{clearTimeout(e.hold),e.tok&&e.tok.classList.remove("pressing")};f.addEventListener("pointerdown",e=>{if(q||re()||e.button>0||Io(e.target)||S)return;x={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,moved:!1,at:performance.now(),target:e.target};const t=d&&e.target.closest?e.target.closest(".rv-ans-sentence .rv-tok, .rv-ans-trans .rv-tok"):null;if(t){const n=x;n.tok=t,t.classList.add("pressing"),n.hold=setTimeout(()=>{x!==n||n.moved||(n.held=n.moved=n.dead=!0,t.classList.remove("pressing"),To(l[0],t))},Is)}}),f.addEventListener("contextmenu",e=>{d&&e.target.closest&&e.target.closest(".rv-ans-sentence, .rv-ans-trans")&&e.preventDefault()}),f.addEventListener("pointermove",e=>{if(!x||e.pointerId!==x.id){if(!x&&!d&&!q&&e.pointerType==="mouse"&&!Lt()){const o=f.getBoundingClientRect();Gt(((e.clientY-o.top)/o.height-.5)*-6,((e.clientX-o.left)/o.width-.5)*8)}return}if(x.held)return;const t=e.clientX-x.x,n=e.clientY-x.y;if(!x.moved){if(Math.abs(t)<8&&Math.abs(n)<8)return;if(En(x),!d||Math.abs(n)>Math.abs(t)){x.moved=!0,x.dead=!0;return}x.moved=!0,f.classList.add("dragging");try{f.setPointerCapture(e.pointerId)}catch{}}if(x.dead)return;x.dx=t,f.style.transform=`translateX(${t}px) rotate(${t/22}deg)`;const s=t/Math.min(130,f.offsetWidth*.28);ze(s),a(".rv-stamp.yes").style.opacity=String(Math.max(0,Math.min(1,s))),a(".rv-stamp.no").style.opacity=String(Math.max(0,Math.min(1,-s)))});const Cn=e=>{if(!x||e.pointerId!==x.id)return;const t=x;if(x=null,En(t),t.held)return;if(!t.moved){if(e.type!=="pointerup")return;d?zt={target:t.target,at:performance.now()}:Ge();return}if(t.dead)return;const n=Math.min(130,f.offsetWidth*.28),s=Math.abs(t.dx)/Math.max(1,performance.now()-t.at),o=e.type==="pointerup"&&(Math.abs(t.dx)>=n||Math.abs(t.dx)>45&&s>.7);if(a(".rv-stamp.yes").style.opacity="",a(".rv-stamp.no").style.opacity="",o){Z(t.dx>0?ce:St,f.style.transform);return}f.classList.remove("dragging"),f.classList.add("settle"),f.style.transform="",ze(0),setTimeout(()=>f.classList.remove("settle"),340)};f.addEventListener("pointerup",Cn),f.addEventListener("pointercancel",Cn);let zt=null;f.addEventListener("click",()=>{const e=zt;zt=null,e&&d&&!S&&performance.now()-e.at<1e3&&$n(e.target)}),f.addEventListener("pointerleave",()=>{x||Gt(0,0)});const $=a(".rv-settings"),ft=()=>{for(const t of $.querySelectorAll("[data-n]"))t.classList.toggle("on",Number(t.dataset.n)===V);a(".rv-auto").checked=Fe,a(".rv-bar-on").checked=G.bar,a(".rv-clock-on").checked=G.clock,a(".rv-goal").hidden=!G.bar,a(".rv-speedset").hidden=!G.bar;for(const t of $.querySelectorAll("[data-mode]"))t.classList.toggle("on",t.dataset.mode===z.mode);for(const t of $.querySelectorAll("[data-back]"))t.classList.toggle("on",Number(t.dataset.back)===z.back);const e=z.mode==="speed";a(".rv-mode-note").textContent=e?"The bar counts down. Answer before it runs out, whichever answer, to build your streak. If it runs out, only the streak starts again.":"The bar fills toward the card's time goal and never hurries.";for(const t of[".rv-back-h",".rv-backs",".rv-boosts-row",".rv-boosts-note"])a(t).hidden=!e;a(".rv-boosts-on").checked=z.boosts,a(".rv-boosts-note").hidden=!e||!z.boosts,a(".rv-calm-note").hidden=e,a(".rv-goal h3").textContent=e?"Time on the front":"Time goal for each card";for(const t of $.querySelectorAll("[data-goal]"))t.classList.toggle("on",t.dataset.goal===String(G.goal));a(".rv-goal-auto").textContent=`Auto follows your own pace: about ${Vt(Mt,"review")} s for a review, ${Vt(Mt,"new")} s for a new word.`;for(const t of Ro)t.paint()};a(".rv-gear").onclick=()=>{$.hidden=!$.hidden,ft()};const qn=e=>{V=e,setNewPerDay(V),de=Ye,ft(),bo()};for(const e of $.querySelectorAll("[data-n]"))e.onclick=()=>qn(Number(e.dataset.n));a(".rv-auto").onchange=e=>{Fe=e.target.checked,uo("reviewAutoplay",Fe)};const ht=(e,t)=>{Qs(e,t),G=ro(),ft(),xe(),We()};a(".rv-bar-on").onchange=e=>ht("bar",e.target.checked);const pt=(e,t)=>{sr(e,t),z=lo(),ft(),xe()};for(const e of $.querySelectorAll("[data-mode]"))e.onclick=()=>pt("mode",e.dataset.mode);for(const e of $.querySelectorAll("[data-back]"))e.onclick=()=>pt("back",Number(e.dataset.back));a(".rv-boosts-on").onchange=e=>pt("boosts",e.target.checked),a(".rv-clock-on").onchange=e=>ht("clock",e.target.checked);for(const e of $.querySelectorAll("[data-goal]"))e.onclick=()=>ht("goal",e.dataset.goal==="auto"?"auto":Number(e.dataset.goal));const jt=e=>$.querySelector(e).parentElement,Ro=[Jt(jt("[data-n]"),{choices:Fn,min:0,max:Ms,get:()=>V,set:qn}),Jt(jt("[data-goal]"),{choices:so,min:Fs,max:Ys,unit:"s",get:()=>G.goal,set:e=>ht("goal",e)}),Jt(jt("[data-back]"),{choices:ao,min:tr,max:er,unit:"s",get:()=>z.back,set:e=>pt("back",e)})];p.addEventListener("pointerdown",e=>{!$.hidden&&!e.target.closest(".rv-settings, .rv-gear")&&($.hidden=!0)});const An=e=>{if(document.querySelector(".tour")||document.querySelector(".game-sheet-wrap")||document.querySelector(".modal-back"))return;if(y){e.key==="Escape"&&(e.preventDefault(),y());return}if(re()||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.closest&&e.target.closest("input, textarea, select")){e.key==="Escape"&&(e.preventDefault(),I&&e.stopPropagation(),e.target.blur());return}const t=(e.key||"").length===1?e.key.toLowerCase():e.key;if(t==="Escape"){if(I){$.hidden||(e.preventDefault(),e.stopPropagation(),$.hidden=!0);return}e.preventDefault(),$.hidden?H():$.hidden=!0;return}if(!C.hidden){t==="Enter"&&(e.preventDefault(),H());return}const n=l[0];if(!n)return;const s=d&&Date.now()-Ue>co;if(t===" "||t==="Enter"){if(e.target.closest&&e.target.closest("button, a")&&t==="Enter")return;e.preventDefault(),d?s&&!e.repeat&&Z(ce):Ge()}else if(t==="1"||t==="ArrowLeft")e.preventDefault(),s&&Z(St);else if(t==="2"||t==="ArrowRight")e.preventDefault(),s?Z(ce):d||Ge();else if(t==="z")dt();else if(t==="b")mn();else if(d&&t==="w"&&tt(n))_e(n);else if(d&&t==="s"&&Nt(n))nt(n);else if(d&&t==="p"){const o=c.querySelector(".say-it");o&&o.click()}else if(s&&t==="Delete")e.preventDefault(),Ht(n);else if(d&&t==="n"){e.preventDefault();const o=c.querySelector(".memo");o&&o.focus()}};document.addEventListener("keydown",An,!!I);const mt=()=>!document.querySelector(".tour")&&!y&&!S&&!document.querySelector(".game-sheet-wrap")&&!re(),Q=()=>mt()&&C.hidden&&l[0]||null,vt=()=>d&&Date.now()-Ue>co,Oo=".rv-back .rv-word, .rv-back .rv-ans-meaning, .rv-back .rv-ans-sentence, .rv-back .rv-ans-trans",Dn=()=>{const e=xs();return e&&(c.contains(e)||j.contains(e))?e:null},Pn=e=>({can:()=>!!Q()&&d,run:()=>ks(e,{root:[c,j],linear:!0,include:Oo})}),Wo=ys("review",{turn:{can:()=>!!ke||!re(),run:()=>{if(ke){ke.skip();return}if(!mt())return;if(!C.hidden){H();return}if(!l[0])return;if(!d){Ge();return}const e=Dn();if(e&&j.contains(e)){vt()&&Yn();return}if(e){e.matches(On)?$n(e):Yn();return}vt()&&Z(ce)},hint:()=>{if(!C.hidden)return"Close";if(!l[0])return null;if(!d)return"Turn";const e=Dn();return!e||e.matches(".rv-yes")?"Remembered":e.matches(".rv-no")?"Not remembered":"Select"}},options:()=>{const e=a(".rv-gear");e&&e.click()},cardMenu:{can:()=>mt()&&C.hidden&&!!l[0],run:()=>{const e=l[0],t=d&&c.querySelector(".say-it");Ls([_.length?{label:"Undo the last answer",run:dt}:null,t?{label:"Say it",run:()=>t.click()}:null,d?{label:"Delete this word",run:()=>Ht(e)}:null,{label:"Finish the session",run:()=>H()}],a(".rv-card"))}},up:Pn("up"),down:Pn("down"),again:{can:()=>!!Q()&&d,run:()=>{vt()&&Z(St)}},good:{can:()=>!!Q()&&d,run:()=>{vt()&&Z(ce)}},playWord:{can:()=>{const e=Q();return!!e&&d&&tt(e)},run:()=>_e(Q())},playSentence:{can:()=>{const e=Q();return!!e&&d&&Nt(e)},run:()=>nt(Q())},sayIt:{can:()=>!!Q()&&d&&!!c.querySelector(".say-it"),run:()=>c.querySelector(".say-it").click()},mnemonic:{can:()=>{if(!Q()||!d||!Me)return!1;const e=c.querySelector(".rv-mnemo-go");return!e||!e.disabled},run:()=>{const e=c.querySelector(".rv-mnemo-go");if(!e){Me.open("mnemonic");return}e.scrollIntoView({block:"nearest"}),e.click()}},undo:()=>{mt()&&dt()},finish:()=>H(),back:()=>y?(y(),!0):($.hidden?H():$.hidden=!0,!0)});let gt=!1;if(!I)try{history.pushState({tamkeenReview:!0},""),gt=!0}catch{}const bt=()=>H(!0);window.addEventListener("popstate",bt),window.addEventListener("hashchange",bt);const _o=os("read",()=>C.hidden,null,null);let ee=!1;function H(e=!1){if(!ee){S&&at(!0),ee=!0,Se();for(const t of ye.querySelectorAll(".loot"))t.lootEnd&&t.lootEnd();Wt(),me(),l.length&&it(l[0]),_o(),clearInterval(xo),clearInterval(So),document.removeEventListener("visibilitychange",$e),window.removeEventListener("pageshow",$e),window.removeEventListener("focus",$e),document.removeEventListener("keydown",An,!!I),Wo(),window.removeEventListener("popstate",bt),window.removeEventListener("hashchange",bt),window.removeEventListener("resize",kn),document.body.classList.remove("rv-open"),p.remove(),gt&&!e&&history.back(),ho(),window.dispatchEvent(new Event("tamkeen:review-closed"))}}function Ho(e){const t=gt;gt=!1,H(),t?location.replace(e):location.hash=e}return a(".rv-x").onclick=()=>H(),a(".rv-undo").onclick=dt,a(".rv-streak").onclick=()=>{Ut()&&!q&&ps(Yt())},Qo("review",p,[{target:".rv-card",title:"A card",text:"The word you're learning. Try to remember what it means, then turn the card."},{target:".rv-show",title:"Turn the card",text:"Show the meaning and the sentence. The space bar does it too."},{target:".rv-listen",title:"Listen",text:"Hear the word, or its whole sentence."},{target:".rv-answer",title:"Put a card right",text:"Tap any text on the back to edit it. Hold a word in the sentence to highlight it."},{target:".rv-no",title:"Not remembered",text:"It comes back in a few cards. Swiping the card left does the same."},{target:".rv-yes",title:"Remembered",text:"It comes back later, a little later each time you remember it. Swiping the card right does the same."},{target:".rv-tools",title:"Memory hooks and sentences",text:"Make a sound-alike to help the word stick, get a new example sentence, or put the word in a folder."},{target:".rv-undo",title:"Undo",text:"Take back your last answer."},{target:".rv-gear",title:"Reviewer settings",text:"New words a day, saying the word when the card turns, and the timers."},{target:".rv-x",title:"Close",text:"Stop for now. Your answers so far are kept."}]),a(".rv-help").onclick=()=>es(),a(".rv-help").addEventListener("click",()=>{$.hidden=!0}),(I||document.body).append(p),I||document.body.classList.add("rv-open"),p.tabIndex=-1,p.focus({preventScroll:!0}),dn(),{close:()=>H(),regrade:Do,el:p}}
-//# sourceMappingURL=review.js.map
+      </div>`;
+    panel.querySelector(".rv-done").onclick = () => close();
+    // (docked beside a game, prototype "practice_round": practice on words already learned, game/reviewplay.js)
+    const keepPlaying = panel.querySelector(".rv-practice");
+    if (keepPlaying) keepPlaying.onclick = () => onPractice();
+    // "Get more words" (prototype "more_words"): only a box of two ways; it never adds a word itself
+    const getMore = panel.querySelector(".rv-get");
+    if (getMore) getMore.onclick = () => openMoreWords({
+      chooseFolder: chooseFolder ? () => chooseFolder({ close: () => close() }) : null,
+      inGame: Boolean(dock),
+      findWords: () => leaveFor(CONTENT_WORDS),
+    });
+    const found = panel.querySelector(".rv-finds");
+    if (found) {
+      for (let i = TIERS.length - 1; i >= 0; i--) {
+        if (!finds[i]) continue;
+        const item = h(`<span class="rv-find"><span></span></span>`);
+        item.prepend(tierBadge(i, finds[i]));
+        item.lastElementChild.textContent = t(TIERS[i].name);
+        found.append(item);
+      }
+    }
+    const moreBtn = panel.querySelector(".rv-more");
+    if (moreBtn) moreBtn.onclick = () => { bonus += more; begin(); };
+    if (share != null) {  // the ring fills and its number counts up
+      const ring = panel.querySelector(".rv-ring"), number = ring.querySelector("b"), target = Math.round(share * 100);
+      const steps = calm() ? 1 : 28;
+      let i = 0;
+      const timer = setInterval(() => {
+        i++;
+        const eased = 1 - (1 - i / steps) ** 3;
+        ring.style.setProperty("--p", String(share * eased));
+        number.textContent = `${Math.round(target * eased)}%`;
+        if (i >= steps) clearInterval(timer);
+      }, 26);
+    }
+    if (studied) {
+      SOUND.cheer();
+      buzz("tick");
+      const r = el.getBoundingClientRect();
+      burst(r.width / 2, r.height * 0.3, 60, ["#f1cf7b", "#ffe9a8", "#2ed597", "#7fe0ea", "#d59bff", "#ffffff"], 300);
+    }
+  }
+
+  // ----- dragging the card: right = remembered, left = not remembered -----
+  let drag = null;
+  const tilt = (rx, ry) => { card.style.setProperty("--rx", `${rx}deg`); card.style.setProperty("--ry", `${ry}deg`); };
+  const interactive = (target) => target.closest("input, textarea, button, a, select");
+  // A press on a word of the back's sentence (or translation) that stays put for HOLD_MS holds it.
+  const unhold = (d) => {
+    clearTimeout(d.hold);
+    if (d.tok) d.tok.classList.remove("pressing");
+  };
+  card.addEventListener("pointerdown", (e) => {
+    if (busy || hold() || e.button > 0 || interactive(e.target)) return;
+    if (editing) return;  // a text box is open: a tap beside it only puts it away (it saves as it loses the focus)
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, moved: false, at: performance.now(), target: e.target };
+    const tok = flipped && e.target.closest ? e.target.closest(".rv-ans-sentence .rv-tok, .rv-ans-trans .rv-tok") : null;
+    if (tok) {
+      const d = drag;
+      d.tok = tok;
+      tok.classList.add("pressing");
+      d.hold = setTimeout(() => {
+        if (drag !== d || d.moved) return;
+        d.held = d.moved = d.dead = true;  // the rest of this press neither edits nor swipes
+        tok.classList.remove("pressing");
+        holdWord(todo[0], tok);
+      }, HOLD_MS);
+    }
+  });
+  // A long press would open the phone's own menu (or a computer's right-click menu) over the sentence.
+  card.addEventListener("contextmenu", (e) => {
+    if (flipped && e.target.closest && e.target.closest(".rv-ans-sentence, .rv-ans-trans")) e.preventDefault();
+  });
+  card.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) {
+      // A mouse resting on the front tips the card a little towards it.
+      if (!drag && !flipped && !busy && e.pointerType === "mouse" && !calm()) {
+        const r = card.getBoundingClientRect();
+        tilt(((e.clientY - r.top) / r.height - 0.5) * -6, ((e.clientX - r.left) / r.width - 0.5) * 8);
+      }
+      return;
+    }
+    if (drag.held) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      unhold(drag);  // moved: not a hold
+      if (!flipped || Math.abs(dy) > Math.abs(dx)) { drag.moved = true; drag.dead = true; return; }  // not a sideways push
+      drag.moved = true;
+      card.classList.add("dragging");
+      try { card.setPointerCapture(e.pointerId); } catch { /* fine without */ }
+    }
+    if (drag.dead) return;
+    drag.dx = dx;
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`;
+    const pull = dx / Math.min(130, card.offsetWidth * 0.28);
+    lean(pull);
+    $(".rv-stamp.yes").style.opacity = String(Math.max(0, Math.min(1, pull)));
+    $(".rv-stamp.no").style.opacity = String(Math.max(0, Math.min(1, -pull)));
+  });
+  const drop = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    unhold(d);
+    if (d.held) return;
+    if (!d.moved) {
+      if (e.type !== "pointerup") return;
+      if (!flipped) flip();
+      else tapped = { target: d.target, at: performance.now() };  // the answer side: its click opens the text for typing
+      return;
+    }
+    if (d.dead) return;
+    const limit = Math.min(130, card.offsetWidth * 0.28);
+    const speed = Math.abs(d.dx) / Math.max(1, performance.now() - d.at);
+    const decided = e.type === "pointerup" && (Math.abs(d.dx) >= limit || (Math.abs(d.dx) > 45 && speed > 0.7));
+    $(".rv-stamp.yes").style.opacity = "";
+    $(".rv-stamp.no").style.opacity = "";
+    if (decided) { grade(d.dx > 0 ? GOOD : AGAIN, card.style.transform); return; }
+    card.classList.remove("dragging");
+    card.classList.add("settle");
+    card.style.transform = "";
+    lean(0);
+    setTimeout(() => card.classList.remove("settle"), 340);
+  };
+  card.addEventListener("pointerup", drop);
+  card.addEventListener("pointercancel", drop);
+  // A tap on the back opens its text on the click that follows it, not on the finger's lifting: a
+  // phone moves the focus only then, and would take it straight back from a box opened before.
+  let tapped = null;
+  card.addEventListener("click", () => {
+    const tap = tapped;
+    tapped = null;
+    if (tap && flipped && !editing && performance.now() - tap.at < 1000) tapEdit(tap.target);
+  });
+  card.addEventListener("pointerleave", () => { if (!drag) tilt(0, 0); });
+
+  // ----- settings -----
+  const settings = $(".rv-settings");
+  const drawSettings = () => {
+    for (const b of settings.querySelectorAll("[data-n]")) b.classList.toggle("on", Number(b.dataset.n) === perDay);
+    $(".rv-auto").checked = autoplay;
+    $(".rv-bar-on").checked = timers.bar;
+    $(".rv-clock-on").checked = timers.clock;
+    $(".rv-goal").hidden = !timers.bar;
+    $(".rv-speedset").hidden = !timers.bar;
+    for (const b of settings.querySelectorAll("[data-mode]")) b.classList.toggle("on", b.dataset.mode === speed.mode);
+    for (const b of settings.querySelectorAll("[data-back]")) b.classList.toggle("on", Number(b.dataset.back) === speed.back);
+    const fast = speed.mode === "speed";
+    $(".rv-mode-note").textContent = fast
+      ? "The bar counts down. Answer before it runs out, whichever answer, to build your streak. If it runs out, only the streak starts again."
+      : "The bar fills toward the card's time goal and never hurries.";
+    for (const s of [".rv-back-h", ".rv-backs", ".rv-boosts-row", ".rv-boosts-note"]) $(s).hidden = !fast;
+    $(".rv-boosts-on").checked = speed.boosts;
+    $(".rv-boosts-note").hidden = !fast || !speed.boosts;
+    $(".rv-calm-note").hidden = fast;
+    $(".rv-goal h3").textContent = fast ? "Time on the front" : "Time goal for each card";
+    for (const b of settings.querySelectorAll("[data-goal]")) b.classList.toggle("on", b.dataset.goal === String(timers.goal));
+    $(".rv-goal-auto").textContent = `Auto follows your own pace: about ${cardGoal(pace, "review")} s for a review, ${cardGoal(pace, "new")} s for a new word.`;
+    for (const c of customs) c.paint();
+  };
+  $(".rv-gear").onclick = () => { settings.hidden = !settings.hidden; drawSettings(); };
+  const pickPerDay = (n) => { perDay = n; setNewPerDay(perDay); bonus = goalExtra; drawSettings(); replan(); };
+  for (const b of settings.querySelectorAll("[data-n]")) b.onclick = () => pickPerDay(Number(b.dataset.n));
+  $(".rv-auto").onchange = (e) => { autoplay = e.target.checked; setPref("reviewAutoplay", autoplay); };
+  // The timers' settings take effect on the card on the table at once.
+  const changeTimer = (name, value) => { setTimer(name, value); timers = timerSettings(); drawSettings(); startBar(); tick(); };
+  $(".rv-bar-on").onchange = (e) => changeTimer("bar", e.target.checked);
+  const changeSpeed = (name, value) => { setSpeed(name, value); speed = speedSettings(); drawSettings(); startBar(); };
+  for (const b of settings.querySelectorAll("[data-mode]")) b.onclick = () => changeSpeed("mode", b.dataset.mode);
+  for (const b of settings.querySelectorAll("[data-back]")) b.onclick = () => changeSpeed("back", Number(b.dataset.back));
+  $(".rv-boosts-on").onchange = (e) => changeSpeed("boosts", e.target.checked);
+  $(".rv-clock-on").onchange = (e) => changeTimer("clock", e.target.checked);
+  for (const b of settings.querySelectorAll("[data-goal]")) {
+    b.onclick = () => changeTimer("goal", b.dataset.goal === "auto" ? "auto" : Number(b.dataset.goal));
+  }
+  // A number of one's own after each row of chips (review/customchip.js): new words a day, the front's time, the back's.
+  const rowOf = (sel) => settings.querySelector(sel).parentElement;
+  const customs = [
+    customChip(rowOf("[data-n]"), { choices: NEW_CHOICES, min: 0, max: NEW_MAX, get: () => perDay, set: pickPerDay }),
+    customChip(rowOf("[data-goal]"), { choices: GOAL_CHOICES, min: GOAL_MIN, max: GOAL_MAX, unit: "s", get: () => timers.goal, set: (n) => changeTimer("goal", n) }),
+    customChip(rowOf("[data-back]"), { choices: BACK_CHOICES, min: BACK_MIN, max: BACK_MAX, unit: "s", get: () => speed.back, set: (n) => changeSpeed("back", n) }),
+  ];
+  el.addEventListener("pointerdown", (e) => { if (!settings.hidden && !e.target.closest(".rv-settings, .rv-gear")) settings.hidden = true; });
+
+  // ----- keys -----
+  const onKey = (e) => {
+    if (document.querySelector(".tour")) return;  // the first-time hint is showing: its buttons take the keys
+    if (document.querySelector(".game-sheet-wrap")) return;  // the Luck sheet is open over the cards: Esc is its own
+    if (document.querySelector(".modal-back")) return;  // a box over the card (the picture picker): its keys are its own
+    if (asking) {  // the "delete this word?" box is open: Esc keeps the word; its buttons take every other key
+      if (e.key === "Escape") { e.preventDefault(); asking(); }
+      return;
+    }
+    if (hold()) return;  // (docked: a spot check in the game has the keys)
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest && e.target.closest("input, textarea, select")) {  // typing: only Esc means anything, and it leaves the box
+      if (e.key === "Escape") { e.preventDefault(); if (dock) e.stopPropagation(); e.target.blur(); }
+      return;
+    }
+    const key = (e.key || "").length === 1 ? e.key.toLowerCase() : e.key;
+    if (key === "Escape") {
+      // (docked, Esc closes the settings when they are open; else it is the game page's own, which closes the page)
+      if (dock) { if (!settings.hidden) { e.preventDefault(); e.stopPropagation(); settings.hidden = true; } return; }
+      e.preventDefault(); if (!settings.hidden) settings.hidden = true; else close(); return;
+    }
+    if (!panel.hidden) { if (key === "Enter") { e.preventDefault(); close(); } return; }
+    const v = todo[0];
+    if (!v) return;
+    const settled = flipped && Date.now() - flippedAt > KEY_GUARD_MS;
+    if (key === " " || key === "Enter") {
+      if (e.target.closest && e.target.closest("button, a") && key === "Enter") return;  // Enter on a focused button presses that button
+      e.preventDefault();
+      if (!flipped) flip(); else if (settled && !e.repeat) grade(GOOD);
+    } else if (key === "1" || key === "ArrowLeft") { e.preventDefault(); if (settled) grade(AGAIN); }
+    else if (key === "2" || key === "ArrowRight") { e.preventDefault(); if (settled) grade(GOOD); else if (!flipped) flip(); }
+    else if (key === "z") takeBack();
+    else if (key === "b") boost();
+    else if (flipped && key === "w" && hasWordAudio(v)) sayWord(v);
+    else if (flipped && key === "s" && hasSentenceAudio(v)) saySentence(v);
+    else if (flipped && key === "p") { const say = face.querySelector(".say-it"); if (say) say.click(); }
+    else if (settled && key === "Delete") { e.preventDefault(); askDelete(v); }
+    else if (flipped && key === "n") { e.preventDefault(); const memo = face.querySelector(".memo"); if (memo) memo.focus(); }
+  };
+  // (docked, before the game page's own keys: an Esc that closes the settings must not also close the page)
+  document.addEventListener("keydown", onKey, !!dock);
+
+  // ----- game controller (gamepad.js; Settings → Controller): the same as the keys above -----
+  // (docked, while a spot check covers the cards they wait: A presses the check's highlighted answer, gamepad.js select)
+  const padReady = () => !document.querySelector(".tour") && !asking && !editing && !document.querySelector(".game-sheet-wrap") && !hold();
+  const padCard = () => (padReady() && panel.hidden ? todo[0] || null : null);
+  const padSettled = () => flipped && Date.now() - flippedAt > KEY_GUARD_MS;
+  // On the back, the D-pad's up and down walk through its boxes in order: the word, its meaning, the
+  // sentence and its translation (each opens its text box, as a tap does), then every button and box
+  // under them (the Mnemonic maker's keywords with their Use and thumbs-down buttons too).
+  const BACK_TEXTS = ".rv-back .rv-word, .rv-back .rv-ans-meaning, .rv-back .rv-ans-sentence, .rv-back .rv-ans-trans";
+  // (and the answer buttons under the card, last: "Not remembered", "Remembered")
+  const onBack = () => { const el = highlightedEl(); return el && (face.contains(el) || actions.contains(el)) ? el : null; };
+  const padWalk = (dir) => ({
+    can: () => !!padCard() && flipped,
+    run: () => highlightMove(dir, { root: [face, actions], linear: true, include: BACK_TEXTS }),
+  });
+  const offPad = controllerArea("review", {
+    turn: {
+      can: () => !!showing || !hold(),
+      run: () => {
+        if (showing) { showing.skip(); return; }  // a big find on screen: the button puts it away
+        if (!padReady()) return;
+        if (!panel.hidden) { close(); return; }
+        if (!todo[0]) return;
+        if (!flipped) { flip(); return; }
+        const box = onBack();
+        if (box && actions.contains(box)) { if (padSettled()) pressHighlighted(); return; }  // an answer: not straight after turning
+        if (box) { if (box.matches(EDITABLE_SELECTOR)) tapEdit(box); else pressHighlighted(); return; }
+        if (padSettled()) grade(GOOD);
+      },
+      hint: () => {
+        if (!panel.hidden) return "Close";
+        if (!todo[0]) return null;
+        if (!flipped) return "Turn";
+        const box = onBack();
+        return !box || box.matches(".rv-yes") ? "Remembered" : box.matches(".rv-no") ? "Not remembered" : "Select";
+      },
+    },
+    // View: the reviewer's settings; Menu: more for this card
+    options: () => { const gear = $(".rv-gear"); if (gear) gear.click(); },
+    cardMenu: {
+      can: () => padReady() && panel.hidden && !!todo[0],
+      run: () => {
+        const v = todo[0];
+        const say = flipped && face.querySelector(".say-it");
+        padMenu([
+          undo.length ? { label: "Undo the last answer", run: takeBack } : null,
+          say ? { label: "Say it", run: () => say.click() } : null,
+          flipped ? { label: "Delete this word", run: () => askDelete(v) } : null,
+          { label: "Finish the session", run: () => close() },
+        ], $(".rv-card"));
+      },
+    },
+    up: padWalk("up"),
+    down: padWalk("down"),
+    // (on the back: the front has nothing to answer yet, so LB / RB aren't offered there)
+    again: { can: () => !!padCard() && flipped, run: () => { if (padSettled()) grade(AGAIN); } },
+    good: { can: () => !!padCard() && flipped, run: () => { if (padSettled()) grade(GOOD); } },
+    // (on the back only, as the keys: the button guide on screen leaves them out on the front)
+    playWord: { can: () => { const v = padCard(); return !!v && flipped && hasWordAudio(v); }, run: () => sayWord(padCard()) },
+    playSentence: { can: () => { const v = padCard(); return !!v && flipped && hasSentenceAudio(v); }, run: () => saySentence(padCard()) },
+    sayIt: { can: () => !!padCard() && flipped && !!face.querySelector(".say-it"), run: () => face.querySelector(".say-it").click() },
+    // the left stick pressed: the Mnemonic maker (the owner: "the press in left stick button to generate mnemonics")
+    // (its tile first, when the Mnemonic maker isn't open yet: that only opens it, so the part can be picked;
+    // the next press is the maker's own button, which makes them, then "Make 5 more")
+    mnemonic: {
+      can: () => {
+        if (!padCard() || !flipped || !tools) return false;
+        const b = face.querySelector(".rv-mnemo-go");
+        return !b || !b.disabled;
+      },
+      run: () => {
+        const b = face.querySelector(".rv-mnemo-go");
+        if (!b) { tools.open("mnemonic"); return; }
+        b.scrollIntoView({ block: "nearest" });
+        b.click();
+      },
+    },
+    undo: () => { if (padReady()) takeBack(); },
+    finish: () => close(),
+    back: () => {
+      if (asking) { asking(); return true; }
+      if (!settings.hidden) settings.hidden = true; else close();
+      return true;
+    },
+  });
+
+  // ----- opening and closing -----
+  // The phone's back button (and the browser's) closes the reviewer instead of leaving the page.
+  let inHistory = false;
+  // (docked, the game's page is what the back button closes)
+  if (!dock) try { history.pushState({ tamkeenReview: true }, ""); inHistory = true; } catch { /* no history here */ }
+  const onPop = () => close(true);
+  window.addEventListener("popstate", onPop);
+  window.addEventListener("hashchange", onPop);
+  const stopStudy = trackStudy("read", () => panel.hidden, null, null);  // time spent on cards counts as study time
+
+  let closed = false;
+  function close(byHistory = false) {
+    if (closed) return;
+    if (editing) closeEditor(true);  // (the phone's back button with a text box open: what was typed is kept)
+    closed = true;
+    clearChips();
+    for (const r of lootHost.querySelectorAll(".loot")) if (r.lootEnd) r.lootEnd();  // (a big reveal still playing goes with it)
+    putToolsAway();
+    flushEdits();
+    if (todo.length) memoDone(todo[0]);  // (closed with the notes still being typed: their capitals still count)
+    stopStudy();
+    clearInterval(ticker);
+    clearInterval(sideTicker);
+    document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener("pageshow", onVisible);
+    window.removeEventListener("focus", onVisible);
+    document.removeEventListener("keydown", onKey, !!dock);
+    offPad();
+    window.removeEventListener("popstate", onPop);
+    window.removeEventListener("hashchange", onPop);
+    window.removeEventListener("resize", onResize);
+    document.body.classList.remove("rv-open");
+    el.remove();
+    if (inHistory && !byHistory) history.back();
+    onClose();
+    window.dispatchEvent(new Event("tamkeen:review-closed")); // the session's answers go to the other devices now (app.js)
+  }
+  /** Put the reviewer away (docked: the game page under it closes with it) and open another page. Over the whole
+   * screen its own history step becomes that page, so Back from there comes back to the page under the reviewer. */
+  function leaveFor(hash) {
+    const replace = inHistory;
+    inHistory = false;  // (no history.back() as it closes: the step is replaced instead)
+    close();
+    if (replace) location.replace(hash); else location.hash = hash;
+  }
+  $(".rv-x").onclick = () => close();
+  $(".rv-undo").onclick = takeBack;
+  $(".rv-streak").onclick = () => { if (gameOn() && !busy) openLuck(getGame()); };
+  // The reviewer covers the top bar, so it has its own "?" (components/tour.js).
+  pageGuide("review", el, [
+    { target: ".rv-card", title: "A card", text: "The word you're learning. Try to remember what it means, then turn the card." },
+    { target: ".rv-show", title: "Turn the card", text: "Show the meaning and the sentence. The space bar does it too." },
+    { target: ".rv-listen", title: "Listen", text: "Hear the word, or its whole sentence." },
+    { target: ".rv-answer", title: "Put a card right", text: "Tap any text on the back to edit it. Hold a word in the sentence to highlight it." },
+    { target: ".rv-no", title: "Not remembered", text: "It comes back in a few cards. Swiping the card left does the same." },
+    { target: ".rv-yes", title: "Remembered", text: "It comes back later, a little later each time you remember it. Swiping the card right does the same." },
+    { target: ".rv-tools", title: "Memory hooks and sentences", text: "Make a sound-alike to help the word stick, get a new example sentence, or put the word in a folder." },
+    { target: ".rv-undo", title: "Undo", text: "Take back your last answer." },
+    { target: ".rv-gear", title: "Reviewer settings", text: "New words a day, saying the word when the card turns, and the timers." },
+    { target: ".rv-x", title: "Close", text: "Stop for now. Your answers so far are kept." },
+  ]);
+  $(".rv-help").onclick = () => showGuide();
+  // (the owner, 2026-11-27: a calmer top bar; the tour sits at the top of the settings now, which close for it)
+  $(".rv-help").addEventListener("click", () => { settings.hidden = true; });
+
+  (dock || document.body).append(el);
+  if (!dock) document.body.classList.add("rv-open");
+  el.tabIndex = -1;
+  el.focus({ preventScroll: true });  // so keys go to the reviewer, not to the button that opened it
+  begin();
+  return { close: () => close(), regrade, el };
+}

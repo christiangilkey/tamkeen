@@ -1,22 +1,445 @@
-import{api as z,h as p,toast as m}from"../app.js";import{t as i}from"../i18n.js";import{icon as F}from"../icons.js";import*as y from"../dliclass.js";import{gunzipText as X,gzipText as oe,unpackTranscript as Z,MAX_FILE_BYTES as de}from"../sharetext.js";import{cleanNotes as le,noteKey as H}from"../classnotes.js";import{BATTLE_MIN_WORDS as ce,battleWords as pe,driveFileIdOk as ue,folderNotes as me,folderWords as fe,lineWords as he,ownRecording as we,recordingIcon as ve,shapeOf as ge}from"../classwords.js";import{MEDIA_KINDS as ye,acceptMediaInfo as be,classPayload as U,mediaFromEpisode as xe,mineOf as ke,normalizeMedia as Se,rememberMine as J}from"./sendmedia.js";import{askName as qe,confirmBox as Y,openModal as Te}from"./modal.js";const Le=["page","book","text"],Ae={youtube:"video",podcast:"podcast",reel:"reel",words:"list"},Q={draft:"Draft",viewable:"Students can view",review:"Open for review"};export function itemFromLink(x){const h=String(x||"").trim();if(!/^https?:\/\/[^\s<>"']+$/i.test(h)||h.length>600)return null;const T=/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(h);if(T)return{kind:"youtube",url:`https://www.youtube.com/watch?v=${T[1]}`,title:i("YouTube video")};let b="";try{b=new URL(h).hostname.replace(/^www\./,"")}catch{return null}return{kind:"page",url:h,title:b}}export function fixLine(x,h){const T=String(h||"").trim().split(/\s+/).filter(Boolean),b=Number(x.start)||0,S=Math.max(b,Number(x.end)||b),E=T.length?(S-b)/T.length:0;return{...x,text:T.join(" "),words:T.map((M,D)=>[Math.round((b+D*E)*1e3)/1e3,Math.round((b+(D+1)*E)*1e3)/1e3,M])}}export function classEditor(x,h,{changed:T=null}={}){let b=!0,S=null,E=null;x.innerHTML="";const M=p(`<div class="ced"><div class="ced-side ced-left">
+// The teacher's classroom editor in the Class tab (prototype "class_start"; supabase/v24-dli-class-content.sql; the
+// owner's Class answers 14 and 34 A, 35 A, 2 A, 12, 15 A, 16 A, 40 B). One screen, two sides:
+//   left   the class's items (any teacher of the class sees drafts too, 15 A), and adding: from my library, a
+//          link (YouTube or a web page; its transcript is started on this device at once, 35 A), a new word list
+//   right  the open item: its stage and the buttons that move it on (draft -> "Show to students" -> "Open for
+//          review", which is final, 2 A; a word list has no test stage: "Share with the class", 12), its transcript
+//          (tap a line to fix it), its words (tap one to mark it important, give it a meaning or a note), the word
+//          list attached to it as a glossary (40 B), and for a shared word list "Use for class battles" (16 A).
+// On a phone the two sides stack: the list, then the open item.
+// The words' file is the packed transcript (sharetext.js); students' blank boxes come from its shape (classwords.js).
+
+import { api, h, toast } from "../app.js";
+import { t } from "../i18n.js";
+import { icon } from "../icons.js";
+import * as cls from "../dliclass.js";
+import { gunzipText, gzipText, unpackTranscript, MAX_FILE_BYTES } from "../sharetext.js";
+import { cleanNotes, noteKey } from "../classnotes.js";
+import { BATTLE_MIN_WORDS, battleWords, driveFileIdOk, folderNotes, folderWords, lineWords, ownRecording, recordingIcon, shapeOf } from "../classwords.js";
+import { MEDIA_KINDS, acceptMediaInfo, classPayload, mediaFromEpisode, mineOf, normalizeMedia, rememberMine } from "./sendmedia.js";
+import { askName, confirmBox, openModal } from "./modal.js";
+
+const READING = ["page", "book", "text"];
+const KIND_ICON = { youtube: "video", podcast: "podcast", reel: "reel", words: "list" };
+const STAGE_NAME = { draft: "Draft", viewable: "Students can view", review: "Open for review" };
+
+/** What a teacher pasted, as a classroom item: a YouTube video or a web page; null when it isn't a link. */
+export function itemFromLink(raw) {
+  const s = String(raw || "").trim();
+  if (!/^https?:\/\/[^\s<>"']+$/i.test(s) || s.length > 600) return null;
+  const yt = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(s);
+  if (yt) return { kind: "youtube", url: `https://www.youtube.com/watch?v=${yt[1]}`, title: t("YouTube video") };
+  let host = "";
+  try { host = new URL(s).hostname.replace(/^www\./, ""); } catch { return null; }
+  return { kind: "page", url: s, title: host };
+}
+
+/** A line fixed by hand keeps its time; its words share the line's time evenly (the old timings no longer fit). */
+export function fixLine(seg, text) {
+  const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+  const start = Number(seg.start) || 0, end = Math.max(start, Number(seg.end) || start);
+  const step = words.length ? (end - start) / words.length : 0;
+  return { ...seg, text: words.join(" "), words: words.map((w, i) => [Math.round((start + i * step) * 1000) / 1000, Math.round((start + (i + 1) * step) * 1000) / 1000, w]) };
+}
+
+export function classEditor(el, c, { changed = null } = {}) {
+  let alive = true;
+  let data = null;
+  let open = null; // the open item's id
+  el.innerHTML = "";
+  const page = h(`<div class="ced"><div class="ced-side ced-left">
       <div class="ced-drop" tabindex="0"><p><strong>Drop a link here</strong></p><p class="small muted">A YouTube video or a web page. Its transcript starts on this device straight away.</p>
         <input type="url" class="ced-link" placeholder="Paste a link…" autocomplete="off" aria-label="Paste a link"></div>
-      <div class="ced-adds"><button type="button" class="ced-lib">${F("library",18)} <span>From my library</span></button>
-        <button type="button" class="ced-words">${F("list",18)} <span>New word list</span></button></div>
+      <div class="ced-adds"><button type="button" class="ced-lib">${icon("library", 18)} <span>From my library</span></button>
+        <button type="button" class="ced-words">${icon("list", 18)} <span>New word list</span></button></div>
       <div class="ced-list"><p class="small muted">Loading…</p></div></div>
-    <div class="ced-side ced-right"><p class="muted ced-pick">Pick something on the left to mark it up and share it.</p></div></div>`);x.append(M);const D=M.querySelector(".ced-list"),I=M.querySelector(".ced-right");async function L(t=E){try{S=await y.classroom(h.id)}catch(e){if(!b)return;D.innerHTML="",D.append(Object.assign(p('<p class="small muted"></p>'),{textContent:e.message}));return}b&&(j(),t&&S.items.some(e=>e.id===t)?K(t):(E=null,I.innerHTML="",I.append(p('<p class="muted ced-pick">Pick something on the left to mark it up and share it.</p>'))),T&&T(S))}function j(){if(D.innerHTML="",!S.items.length){D.append(p('<p class="small muted">Nothing here yet. Drop a link above, or add from your library.</p>'));return}for(const t of S.items){const e=p(`<button type="button" class="ced-row"><span class="ced-ico">${F(ve(t.item)||Ae[t.item.kind]||"book",20)}</span>
-        <span class="ced-row-text"><strong translate="no"></strong><span class="ced-chip"></span></span></button>`);e.querySelector("strong").textContent=t.item.title;const a=e.querySelector(".ced-chip");a.textContent=t.item.kind==="words"&&t.stage==="review"?i("Shared"):i(Q[t.stage]),a.classList.add(`on-${t.stage}`),S.battle===t.id&&(a.textContent+=` · ${i("class battles")}`),e.classList.toggle("on",t.id===E),e.onclick=()=>{K(t.id),window.matchMedia("(max-width: 899px)").matches&&I.scrollIntoView({behavior:"smooth",block:"start"})},D.append(e)}}const G=async t=>{const e=itemFromLink(t);if(!e){m(i("That isn't a link to a YouTube video or a web page."),{error:!0});return}const a=Se(e);if(!a){m(i("That link can't be shared with a class."),{error:!0});return}try{const r=await be(a,a),s=r.episode&&r.episode.id,o=r.episode&&r.episode.title||a.title;if(s&&a.kind==="youtube")try{await z("/episodes/transcribe",{method:"POST",body:{ids:[s]}})}catch{}let n=null;if(s)try{n=await U({...a,title:o,episode_id:s})}catch{n=null}const c=await y.roomAdd(h.id,n?n.item:{...a,title:o,episode_id:void 0},{file:n&&n.file,notes:[],stage:"draft"});c.id&&s&&J(c.id,s),c.id&&n&&n.file&&await P(c.id,n.file),m(c.withWords?i("Added as a draft, with its words."):i("Added as a draft. Its transcript is being made on this device: open it here and press “Get its transcript” when it's done.")),L(c.id)}catch(r){m(r.message,{error:!0})}},B=M.querySelector(".ced-link");B.onkeydown=t=>{if(t.key==="Enter"){t.preventDefault();const e=B.value;B.value="",G(e)}};const $=M.querySelector(".ced-drop");$.ondragover=t=>{t.preventDefault(),$.classList.add("over")},$.ondragleave=()=>$.classList.remove("over"),$.ondrop=t=>{t.preventDefault(),$.classList.remove("over");const e=t.dataTransfer.getData("text/uri-list")||t.dataTransfer.getData("text/plain");if(e){G(e.split(/\s+/)[0]);return}t.dataTransfer.files&&t.dataTransfer.files.length&&m(i("Add your own files in Content first (Library → +), then add them here with “From my library”."),{error:!0})},M.querySelector(".ced-lib").onclick=()=>ee(),M.querySelector(".ced-words").onclick=async()=>{const t=(await qe(i("Name the word list"),i("Word list name"),{ok:i("Make the word list")})).slice(0,120);if(t)try{const e=await y.roomAdd(h.id,{kind:"words",title:t},{notes:[],stage:"draft"});L(e.id)}catch(e){m(e.message,{error:!0})}};async function ee(){const t=Te({title:i("Add from my library"),wide:!0}),e=p(`<div class="ced-pickbox"><p class="small muted">It goes in as a draft with its transcript as it is now. Only you and the class's other teachers see a draft.</p>
-      <input type="search" placeholder="Search your library…" autocomplete="off"><div class="ced-picklist"><p class="small muted">Loading…</p></div></div>`);t.body.append(e);const a=e.querySelector(".ced-picklist");let r=0;const s=async()=>{const n=++r,c=e.querySelector("input").value.trim();let w=[];try{w=(await z(`/episodes?${new URLSearchParams({limit:120,...c?{q:c}:{}})}`)).items||[]}catch(l){a.textContent=l.message;return}if(n!==r)return;const f=w.map(l=>({ep:l,media:xe(l)})).filter(l=>l.media&&(l.media.kind!=="text"||l.media.ready));if(a.innerHTML="",!f.length){a.append(p('<p class="small muted">Nothing found.</p>'));return}for(const l of f){const v=p('<div class="ced-pickrow"><span translate="no"></span><button type="button">Add</button></div>');v.firstChild.textContent=l.media.title;const k=v.querySelector("button");k.onclick=async()=>{k.disabled=!0;try{const g=await U(l.media);if(we(l.ep)){let A=null;try{A=await z("/class/media",{method:"POST",body:{episode_id:l.ep.id}})}catch(d){m(i("Added without its recording: {0}",d.message),{error:!0,timeout:8e3})}if(A&&A.needs_permission){m(i("Allow Tamkeen to share files in the browser window that opened, then press Add again."),{timeout:8e3}),k.disabled=!1;return}A&&ue(A.drive)&&(g.item={...g.item,kind:"recording",drive:A.drive,mime:String(A.mime||"")})}const C=await y.roomAdd(h.id,g.item,{file:g.file,notes:g.notes,stage:"draft"});C.id&&g.episodeId&&J(C.id,g.episodeId),C.id&&g.file&&await P(C.id,g.file),k.textContent=i("Added"),L(C.id)}catch(g){m(g.message,{error:!0}),k.disabled=!1}},a.append(v)}};let o=0;e.querySelector("input").oninput=()=>{clearTimeout(o),o=setTimeout(s,250)},s()}async function P(t,e){try{const a=Z(await X(e));a&&a.segments&&await y.roomShape(t,ge(a.segments))}catch{}}async function K(t){E=t,j();const e=S.items.find(n=>n.id===t);I.innerHTML="";const a=p('<div class="ced-head"><div class="ced-title"><h3 translate="no"></h3><span class="small muted"></span></div><div class="ced-stage"></div></div>');if(a.querySelector("h3").textContent=e.item.title,a.querySelector(".muted").textContent=e.item.kind==="words"?i("Word list"):e.item.kind==="recording"?i("Recording"):i(ye[e.item.kind]||""),I.append(a),te(a.querySelector(".ced-stage"),e),e.item.kind==="words"){ne(e);return}ae(e);const r=p('<div class="ced-words-area"><p class="small muted">Loading its words…</p></div>');I.append(r);let s=null;try{const n=e.path?await y.postFile(e.path):null;s=n?Z(await X(n)):null}catch{s=null}if(!b||E!==t)return;r.innerHTML="",s?se(r,e,s):ie(r,e);const o=p('<div class="set-actions ced-end"><button type="button" class="ghost danger">Remove from the class</button></div>');o.querySelector("button").onclick=()=>V(e),I.append(o)}function te(t,e){const a=p('<span class="ced-chip"></span>');a.textContent=e.item.kind==="words"&&e.stage==="review"?i("Shared"):i(Q[e.stage]),a.classList.add(`on-${e.stage}`),t.append(a);const r=async(o,n)=>{n.disabled=!0;try{if(o!=="draft"&&e.item.kind!=="words"&&!e.shape.length&&e.path){const c=await y.postFile(e.path);c&&await P(e.id,c)}await y.roomStage(e.id,o),L(e.id)}catch(c){m(c.message,{error:!0}),n.disabled=!1}},s=(o,n,{primary:c=!1,ask:w=null}={})=>{const f=p('<button type="button"></button>');c&&(f.className="primary"),f.textContent=o,f.onclick=async()=>{w&&!await w()||r(n,f)},t.append(f)};if(e.item.kind==="words"){e.stage!=="review"&&s(i("Share with the class"),"review",{primary:!0,ask:()=>Y(i("Share “{0}” with the class?",e.item.title),i("Students see its words and meanings and can add them to their cards. Once shared it stays shared; to take it away, remove it."),{ok:i("Share")})});return}e.stage==="draft"&&s(i("Show to students"),"viewable",{primary:!0}),e.stage==="viewable"&&(s(i("Open for review"),"review",{primary:!0,ask:()=>Y(i("Open “{0}” for review?",e.item.title),i("Students then see its transcript, your notes and the meanings of the words they saved. This can't be undone: to take it away, remove it."),{ok:i("Open for review")})}),s(i("Back to draft"),"draft"))}function ae(t){const e=S.items.filter(s=>s.item.kind==="words"),a=p('<label class="ced-attach"><span>Word list on top</span><select></select></label>'),r=a.querySelector("select");for(const[s,o]of[["",i("None")],...e.map(n=>[n.id,n.stage==="review"?n.item.title:i("{0} (not shared yet)",n.item.title)])]){const n=document.createElement("option");n.value=s,n.textContent=o,r.append(n)}r.value=t.item.glossary||"",r.disabled=!e.length,r.title=e.length?"":i("Make a word list first (New word list, on the left)."),r.onchange=async()=>{const s={...t.item};r.value?s.glossary=r.value:delete s.glossary;try{await y.roomUpdate(h.id,t.id,{item:s}),t.item=s,m(r.value?i("Attached. Students see that list above it once both are shared."):i("No word list on top now."))}catch(o){m(o.message,{error:!0})}},I.append(a)}function ie(t,e){const a=p('<div class="ced-nowords"><p class="muted">No transcript yet.</p><div class="set-actions"><button type="button">Get its transcript</button></div></div>'),r=a.querySelector("button");r.onclick=async()=>{r.disabled=!0;try{const s=ke(e.id);if(!s)throw new Error(i("Its transcript is made on the device it was added from. Open the Class tab there."));const o=await U({...e.item,episode_id:s});if(!o||!o.file)throw new Error(i("Its transcript isn't ready yet. Try again in a few minutes."));await y.roomUpdate(h.id,e.id,{file:o.file}),await P(e.id,o.file),L(e.id)}catch(s){m(s.message,{error:!0}),r.disabled=!1}},t.append(a)}function se(t,e,a){const r=!Le.includes(e.item.kind)&&Array.isArray(a.segments);let s=(a.segments||(a.blocks||[]).map(d=>({text:d.text,kind:d.kind}))).map(d=>({...d})),o=e.notes.map(d=>({...d})),n=!1,c=!1;const w=p(`<div class="ced-tx"><p class="small muted">Tap a word to mark it important or give it your meaning or a note. Tap ✎ to fix a line.</p>
+    <div class="ced-side ced-right"><p class="muted ced-pick">Pick something on the left to mark it up and share it.</p></div></div>`);
+  el.append(page);
+  const listEl = page.querySelector(".ced-list");
+  const right = page.querySelector(".ced-right");
+
+  async function load(keep = open) {
+    try { data = await cls.classroom(c.id); } catch (e) {
+      if (!alive) return;
+      listEl.innerHTML = "";
+      listEl.append(Object.assign(h(`<p class="small muted"></p>`), { textContent: e.message }));
+      return;
+    }
+    if (!alive) return;
+    paintList();
+    if (keep && data.items.some((x) => x.id === keep)) show(keep); else { open = null; right.innerHTML = ""; right.append(h(`<p class="muted ced-pick">Pick something on the left to mark it up and share it.</p>`)); }
+    if (changed) changed(data);
+  }
+
+  function paintList() {
+    listEl.innerHTML = "";
+    if (!data.items.length) { listEl.append(h(`<p class="small muted">Nothing here yet. Drop a link above, or add from your library.</p>`)); return; }
+    for (const p of data.items) {
+      const row = h(`<button type="button" class="ced-row"><span class="ced-ico">${icon(recordingIcon(p.item) || KIND_ICON[p.item.kind] || "book", 20)}</span>
+        <span class="ced-row-text"><strong translate="no"></strong><span class="ced-chip"></span></span></button>`);
+      row.querySelector("strong").textContent = p.item.title;
+      const chip = row.querySelector(".ced-chip");
+      chip.textContent = p.item.kind === "words" && p.stage === "review" ? t("Shared") : t(STAGE_NAME[p.stage]);
+      chip.classList.add(`on-${p.stage}`);
+      if (data.battle === p.id) chip.textContent += ` · ${t("class battles")}`;
+      row.classList.toggle("on", p.id === open);
+      row.onclick = () => { show(p.id); if (window.matchMedia("(max-width: 899px)").matches) right.scrollIntoView({ behavior: "smooth", block: "start" }); };
+      listEl.append(row);
+    }
+  }
+
+  // ---------- adding
+  const addLink = async (raw) => {
+    const item = itemFromLink(raw);
+    if (!item) { toast(t("That isn't a link to a YouTube video or a web page."), { error: true }); return; }
+    const media = normalizeMedia(item);
+    if (!media) { toast(t("That link can't be shared with a class."), { error: true }); return; }
+    try {
+      const r = await acceptMediaInfo(media, media); // (my own copy, where the transcript is made: 35 A)
+      const ep = r.episode && r.episode.id;
+      const title = (r.episode && r.episode.title) || media.title;
+      if (ep && media.kind === "youtube") { try { await api("/episodes/transcribe", { method: "POST", body: { ids: [ep] } }); } catch { /* "Get its transcript" can start it later */ } }
+      let pay = null;
+      if (ep) { try { pay = await classPayload({ ...media, title, episode_id: ep }); } catch { pay = null; } }
+      const made = await cls.roomAdd(c.id, pay ? pay.item : { ...media, title, episode_id: undefined }, { file: pay && pay.file, notes: [], stage: "draft" });
+      if (made.id && ep) rememberMine(made.id, ep);
+      if (made.id && pay && pay.file) await sendShape(made.id, pay.file);
+      toast(made.withWords ? t("Added as a draft, with its words.") : t("Added as a draft. Its transcript is being made on this device: open it here and press “Get its transcript” when it's done."));
+      load(made.id);
+    } catch (e) { toast(e.message, { error: true }); }
+  };
+  const linkInput = page.querySelector(".ced-link");
+  linkInput.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); const v = linkInput.value; linkInput.value = ""; addLink(v); } };
+  const drop = page.querySelector(".ced-drop");
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = () => drop.classList.remove("over");
+  drop.ondrop = (e) => {
+    e.preventDefault();
+    drop.classList.remove("over");
+    const text = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain");
+    if (text) { addLink(text.split(/\s+/)[0]); return; }
+    if (e.dataTransfer.files && e.dataTransfer.files.length) toast(t("Add your own files in Content first (Library → +), then add them here with “From my library”."), { error: true });
+  };
+  page.querySelector(".ced-lib").onclick = () => pickFromLibrary();
+  page.querySelector(".ced-words").onclick = async () => {
+    const name = (await askName(t("Name the word list"), t("Word list name"), { ok: t("Make the word list") })).slice(0, 120);
+    if (!name) return;
+    try { const made = await cls.roomAdd(c.id, { kind: "words", title: name }, { notes: [], stage: "draft" }); load(made.id); } catch (e) { toast(e.message, { error: true }); }
+  };
+
+  async function pickFromLibrary() {
+    const box = openModal({ title: t("Add from my library"), wide: true });
+    const view = h(`<div class="ced-pickbox"><p class="small muted">It goes in as a draft with its transcript as it is now. Only you and the class's other teachers see a draft.</p>
+      <input type="search" placeholder="Search your library…" autocomplete="off"><div class="ced-picklist"><p class="small muted">Loading…</p></div></div>`);
+    box.body.append(view);
+    const list = view.querySelector(".ced-picklist");
+    let turn = 0;
+    const paint = async () => {
+      const mine = ++turn;
+      const q = view.querySelector("input").value.trim();
+      let items = [];
+      try { items = (await api(`/episodes?${new URLSearchParams({ limit: 120, ...(q ? { q } : {}) })}`)).items || []; } catch (e) { list.textContent = e.message; return; }
+      if (mine !== turn) return;
+      const shown = items.map((ep) => ({ ep, media: mediaFromEpisode(ep) })).filter((x) => x.media && (x.media.kind !== "text" || x.media.ready));
+      list.innerHTML = "";
+      if (!shown.length) { list.append(h(`<p class="small muted">Nothing found.</p>`)); return; }
+      for (const x of shown) {
+        const line = h(`<div class="ced-pickrow"><span translate="no"></span><button type="button">Add</button></div>`);
+        line.firstChild.textContent = x.media.title;
+        const b = line.querySelector("button");
+        b.onclick = async () => {
+          b.disabled = true;
+          try {
+            const pay = await classPayload(x.media);
+            if (ownRecording(x.ep)) {
+              // My own audio or video file: a copy goes to the class through my Google Drive (44 A via Drive, 45 A,
+              // 46 A; app/classmedia.py, mobile/src/js/classmedia.js). The item keeps only the copy's Drive id.
+              let shared = null;
+              try { shared = await api("/class/media", { method: "POST", body: { episode_id: x.ep.id } }); } catch (e) {
+                toast(t("Added without its recording: {0}", e.message), { error: true, timeout: 8000 });
+              }
+              if (shared && shared.needs_permission) {
+                toast(t("Allow Tamkeen to share files in the browser window that opened, then press Add again."), { timeout: 8000 });
+                b.disabled = false;
+                return;
+              }
+              // (kind "recording": students play it from there, 47 A, and like other audio its transcript waits for review)
+              if (shared && driveFileIdOk(shared.drive)) pay.item = { ...pay.item, kind: "recording", drive: shared.drive, mime: String(shared.mime || "") };
+            }
+            const made = await cls.roomAdd(c.id, pay.item, { file: pay.file, notes: pay.notes, stage: "draft" });
+            if (made.id && pay.episodeId) rememberMine(made.id, pay.episodeId);
+            if (made.id && pay.file) await sendShape(made.id, pay.file);
+            b.textContent = t("Added");
+            load(made.id);
+          } catch (e) { toast(e.message, { error: true }); b.disabled = false; }
+        };
+        list.append(line);
+      }
+    };
+    let wait = 0;
+    view.querySelector("input").oninput = () => { clearTimeout(wait); wait = setTimeout(paint, 250); };
+    paint();
+  }
+
+  /** An audio or video item's shape (line lengths, no words) for students' blank word boxes (19 B). */
+  async function sendShape(postId, file) {
+    try {
+      const words = unpackTranscript(await gunzipText(file));
+      if (words && words.segments) await cls.roomShape(postId, shapeOf(words.segments));
+    } catch { /* no boxes until it is saved again */ }
+  }
+
+  // ---------- the open item
+  async function show(id) {
+    open = id;
+    paintList();
+    const p = data.items.find((x) => x.id === id);
+    right.innerHTML = "";
+    const head = h(`<div class="ced-head"><div class="ced-title"><h3 translate="no"></h3><span class="small muted"></span></div><div class="ced-stage"></div></div>`);
+    head.querySelector("h3").textContent = p.item.title;
+    head.querySelector(".muted").textContent = p.item.kind === "words" ? t("Word list") : p.item.kind === "recording" ? t("Recording") : t(MEDIA_KINDS[p.item.kind] || "");
+    right.append(head);
+    stageButtons(head.querySelector(".ced-stage"), p);
+    if (p.item.kind === "words") { wordListEditor(p); return; }
+    attachRow(p);
+    const words = h(`<div class="ced-words-area"><p class="small muted">Loading its words…</p></div>`);
+    right.append(words);
+    let text = null;
+    try { const f = p.path ? await cls.postFile(p.path) : null; text = f ? unpackTranscript(await gunzipText(f)) : null; } catch { text = null; }
+    if (!alive || open !== id) return;
+    words.innerHTML = "";
+    if (!text) { noWordsYet(words, p); } else transcriptEditor(words, p, text);
+    const end = h(`<div class="set-actions ced-end"><button type="button" class="ghost danger">Remove from the class</button></div>`);
+    end.querySelector("button").onclick = () => removeItem(p);
+    right.append(end);
+  }
+
+  function stageButtons(el, p) {
+    const chip = h(`<span class="ced-chip"></span>`);
+    chip.textContent = p.item.kind === "words" && p.stage === "review" ? t("Shared") : t(STAGE_NAME[p.stage]);
+    chip.classList.add(`on-${p.stage}`);
+    el.append(chip);
+    const move = async (stage, b) => {
+      b.disabled = true;
+      try {
+        if (stage !== "draft" && p.item.kind !== "words" && !p.shape.length && p.path) { const f = await cls.postFile(p.path); if (f) await sendShape(p.id, f); }
+        await cls.roomStage(p.id, stage);
+        load(p.id);
+      } catch (e) { toast(e.message, { error: true }); b.disabled = false; }
+    };
+    const add = (label, stage, { primary = false, ask = null } = {}) => {
+      const b = h(`<button type="button"></button>`);
+      if (primary) b.className = "primary";
+      b.textContent = label;
+      b.onclick = async () => { if (ask && !(await ask())) return; move(stage, b); };
+      el.append(b);
+    };
+    if (p.item.kind === "words") {
+      if (p.stage !== "review") add(t("Share with the class"), "review", { primary: true, ask: () => confirmBox(t("Share “{0}” with the class?", p.item.title), t("Students see its words and meanings and can add them to their cards. Once shared it stays shared; to take it away, remove it."), { ok: t("Share") }) });
+      return;
+    }
+    if (p.stage === "draft") add(t("Show to students"), "viewable", { primary: true });
+    if (p.stage === "viewable") {
+      add(t("Open for review"), "review", { primary: true, ask: () => confirmBox(t("Open “{0}” for review?", p.item.title),
+        t("Students then see its transcript, your notes and the meanings of the words they saved. This can't be undone: to take it away, remove it."), { ok: t("Open for review") }) });
+      add(t("Back to draft"), "draft");
+    }
+  }
+
+  /** "Attach word list" (14, 40 B): a word list of the class shown above this item as its glossary. */
+  function attachRow(p) {
+    const lists = data.items.filter((x) => x.item.kind === "words");
+    const row = h(`<label class="ced-attach"><span>Word list on top</span><select></select></label>`);
+    const sel = row.querySelector("select");
+    for (const [id, name] of [["", t("None")], ...lists.map((x) => [x.id, x.stage === "review" ? x.item.title : t("{0} (not shared yet)", x.item.title)])]) {
+      const o = document.createElement("option"); o.value = id; o.textContent = name; sel.append(o);
+    }
+    sel.value = p.item.glossary || "";
+    sel.disabled = !lists.length;
+    sel.title = lists.length ? "" : t("Make a word list first (New word list, on the left).");
+    sel.onchange = async () => {
+      const item = { ...p.item };
+      if (sel.value) item.glossary = sel.value; else delete item.glossary;
+      try { await cls.roomUpdate(c.id, p.id, { item }); p.item = item; toast(sel.value ? t("Attached. Students see that list above it once both are shared.") : t("No word list on top now.")); } catch (e) { toast(e.message, { error: true }); }
+    };
+    right.append(row);
+  }
+
+  /** An item with no words yet (a link whose transcript is being made on this device). */
+  function noWordsYet(el, p) {
+    const box = h(`<div class="ced-nowords"><p class="muted">No transcript yet.</p><div class="set-actions"><button type="button">Get its transcript</button></div></div>`);
+    const b = box.querySelector("button");
+    b.onclick = async () => {
+      b.disabled = true;
+      try {
+        const ep = mineOf(p.id);
+        if (!ep) throw new Error(t("Its transcript is made on the device it was added from. Open the Class tab there."));
+        const pay = await classPayload({ ...p.item, episode_id: ep });
+        if (!pay || !pay.file) throw new Error(t("Its transcript isn't ready yet. Try again in a few minutes."));
+        await cls.roomUpdate(c.id, p.id, { file: pay.file });
+        await sendShape(p.id, pay.file);
+        load(p.id);
+      } catch (e) { toast(e.message, { error: true }); b.disabled = false; }
+    };
+    el.append(box);
+  }
+
+  /** Fix the lines and mark the words (14): tap a line's pen to fix it, tap a word to mark it. One Save. */
+  function transcriptEditor(el, p, text) {
+    const timed = !READING.includes(p.item.kind) && Array.isArray(text.segments);
+    let lines = (text.segments || (text.blocks || []).map((b) => ({ text: b.text, kind: b.kind }))).map((s) => ({ ...s }));
+    let notes = p.notes.map((n) => ({ ...n }));
+    let dirtyText = false, dirtyNotes = false;
+    const wrap = h(`<div class="ced-tx"><p class="small muted">Tap a word to mark it important or give it your meaning or a note. Tap ✎ to fix a line.</p>
       <div class="ced-lines" translate="no"></div><div class="ced-word" hidden></div>
-      <div class="set-actions ced-save"><button type="button" class="primary" disabled>Save changes</button><span class="small muted ced-saved"></span></div></div>`),f=w.querySelector(".ced-lines");/^(ar|fa)$/.test(e.item.language||a.language||h.language||"")&&(f.dir="rtl");const l=w.querySelector(".ced-word"),v=w.querySelector(".ced-save button"),k=()=>{v.disabled=!(n||c),w.querySelector(".ced-saved").textContent=""},g=d=>o.find(_=>H(_.w)===H(d)),C=()=>{f.innerHTML="",s.forEach((d,_)=>{const q=p('<div class="ced-line"><span class="ced-ltext"></span><button type="button" class="ghost ced-fix" aria-label="Fix this line">✎</button></div>'),N=q.querySelector(".ced-ltext");he(d).forEach((u,O)=>{O&&N.append(" ");const R=p('<span class="ced-w" role="button" tabindex="0"></span>');R.textContent=u;const W=g(u);R.classList.toggle("imp",!!(W&&W.important)),R.classList.toggle("noted",!!(W&&(W.meaning||W.note))),R.onclick=()=>A(u,d.text),R.onkeydown=re=>{re.key==="Enter"&&A(u,d.text)},N.append(R)}),q.querySelector(".ced-fix").onclick=()=>{const u=p('<textarea rows="2" class="ced-edit"></textarea>');u.value=d.text,N.replaceWith(u),u.focus(),u.onblur=()=>{const O=u.value.replace(/\s+/g," ").trim();O&&O!==d.text&&(s[_]=r?fixLine(d,O):{...d,text:O},n=!0,k()),C()}},f.append(q)})},A=(d,_)=>{const q=d.replace(/^[\s\p{P}\p{S}]+|[\s\p{P}\p{S}]+$/gu,""),N=g(q)||{w:q,important:!1,meaning:"",note:"",s:_};l.hidden=!1,l.innerHTML="";const u=p(`<div class="ced-wform"><strong class="ced-wword" translate="no"></strong>
+      <div class="set-actions ced-save"><button type="button" class="primary" disabled>Save changes</button><span class="small muted ced-saved"></span></div></div>`);
+    const linesEl = wrap.querySelector(".ced-lines");
+    if (/^(ar|fa)$/.test(p.item.language || text.language || c.language || "")) linesEl.dir = "rtl";
+    const wordEl = wrap.querySelector(".ced-word");
+    const save = wrap.querySelector(".ced-save button");
+    const dirty = () => { save.disabled = !(dirtyText || dirtyNotes); wrap.querySelector(".ced-saved").textContent = ""; };
+    const noteFor = (w) => notes.find((n) => noteKey(n.w) === noteKey(w));
+    const paint = () => {
+      linesEl.innerHTML = "";
+      lines.forEach((seg, i) => {
+        const row = h(`<div class="ced-line"><span class="ced-ltext"></span><button type="button" class="ghost ced-fix" aria-label="Fix this line">✎</button></div>`);
+        const span = row.querySelector(".ced-ltext");
+        lineWords(seg).forEach((w, k) => {
+          if (k) span.append(" ");
+          const b = h(`<span class="ced-w" role="button" tabindex="0"></span>`);
+          b.textContent = w;
+          const n = noteFor(w);
+          b.classList.toggle("imp", !!(n && n.important));
+          b.classList.toggle("noted", !!(n && (n.meaning || n.note)));
+          b.onclick = () => markWord(w, seg.text);
+          b.onkeydown = (e) => { if (e.key === "Enter") markWord(w, seg.text); };
+          span.append(b);
+        });
+        row.querySelector(".ced-fix").onclick = () => {
+          const ta = h(`<textarea rows="2" class="ced-edit"></textarea>`);
+          ta.value = seg.text;
+          span.replaceWith(ta);
+          ta.focus();
+          ta.onblur = () => {
+            const v = ta.value.replace(/\s+/g, " ").trim();
+            if (v && v !== seg.text) { lines[i] = timed ? fixLine(seg, v) : { ...seg, text: v }; dirtyText = true; dirty(); }
+            paint();
+          };
+        };
+        linesEl.append(row);
+      });
+    };
+    const markWord = (w, sentence) => {
+      const clean = w.replace(/^[\s\p{P}\p{S}]+|[\s\p{P}\p{S}]+$/gu, "");
+      const n = noteFor(clean) || { w: clean, important: false, meaning: "", note: "", s: sentence };
+      wordEl.hidden = false;
+      wordEl.innerHTML = "";
+      const form = h(`<div class="ced-wform"><strong class="ced-wword" translate="no"></strong>
         <label class="ced-check"><input type="checkbox"> <span>Important</span></label>
         <label><span class="small muted">Your meaning</span><input type="text" maxlength="300" class="ced-mean"></label>
         <label><span class="small muted">A note</span><input type="text" maxlength="500" class="ced-note"></label>
-        <div class="set-actions"><button type="button">Done</button></div></div>`);u.querySelector(".ced-wword").textContent=q;const O=u.querySelector("input[type=checkbox]");O.checked=N.important,u.querySelector(".ced-mean").value=N.meaning,u.querySelector(".ced-note").value=N.note,u.querySelector("button").onclick=()=>{const R={...N,important:O.checked,meaning:u.querySelector(".ced-mean").value.trim(),note:u.querySelector(".ced-note").value.trim(),s:N.s||_};o=le([...o.filter(W=>H(W.w)!==H(q)),R]),c=!0,k(),l.hidden=!0,C()},l.append(u),u.querySelector(".ced-mean").focus()};v.onclick=async()=>{v.disabled=!0;try{let d=null;if(n){const _=r?{model:a.model||"teacher",language:a.language||null,segments:s}:{model:a.model||"teacher",language:a.language||null,blocks:s.map(q=>({kind:q.kind,text:q.text}))};if(d=await oe(_),d.size>de)throw new Error(i("Its transcript is too long to send."))}await y.roomUpdate(h.id,e.id,{file:d,notes:c?o:null}),d&&r&&await P(e.id,d),n=c=!1,w.querySelector(".ced-saved").textContent=i("Saved."),L(e.id)}catch(d){m(d.message,{error:!0}),v.disabled=!1}},C(),t.append(w)}function ne(t){let e=fe(t.notes);const a=p(`<div class="ced-wl"><p class="small muted">One word a row with its meaning. Students see them with the dictionary's meanings too, and add them to their cards.</p>
-      <div class="ced-wlrows"></div><div class="ced-wladd"><button type="button">${F("plus",16)} <span>Add a word</span></button></div>
+        <div class="set-actions"><button type="button">Done</button></div></div>`);
+      form.querySelector(".ced-wword").textContent = clean;
+      const imp = form.querySelector("input[type=checkbox]");
+      imp.checked = n.important;
+      form.querySelector(".ced-mean").value = n.meaning;
+      form.querySelector(".ced-note").value = n.note;
+      form.querySelector("button").onclick = () => {
+        const next = { ...n, important: imp.checked, meaning: form.querySelector(".ced-mean").value.trim(), note: form.querySelector(".ced-note").value.trim(), s: n.s || sentence };
+        notes = cleanNotes([...notes.filter((x) => noteKey(x.w) !== noteKey(clean)), next]);
+        dirtyNotes = true;
+        dirty();
+        wordEl.hidden = true;
+        paint();
+      };
+      wordEl.append(form);
+      form.querySelector(".ced-mean").focus();
+    };
+    save.onclick = async () => {
+      save.disabled = true;
+      try {
+        let file = null;
+        if (dirtyText) {
+          const packed = timed ? { model: text.model || "teacher", language: text.language || null, segments: lines }
+            : { model: text.model || "teacher", language: text.language || null, blocks: lines.map((l) => ({ kind: l.kind, text: l.text })) };
+          file = await gzipText(packed);
+          if (file.size > MAX_FILE_BYTES) throw new Error(t("Its transcript is too long to send."));
+        }
+        await cls.roomUpdate(c.id, p.id, { file, notes: dirtyNotes ? notes : null });
+        if (file && timed) await sendShape(p.id, file);
+        dirtyText = dirtyNotes = false;
+        wrap.querySelector(".ced-saved").textContent = t("Saved.");
+        load(p.id);
+      } catch (e) { toast(e.message, { error: true }); save.disabled = false; }
+    };
+    paint();
+    el.append(wrap);
+  }
+
+  /** A word list (12): its words and meanings, typed or pasted, then shared; one shared list can be the class's
+   *  battle words (16 A). */
+  function wordListEditor(p) {
+    let words = folderWords(p.notes);
+    const wrap = h(`<div class="ced-wl"><p class="small muted">One word a row with its meaning. Students see them with the dictionary's meanings too, and add them to their cards.</p>
+      <div class="ced-wlrows"></div><div class="ced-wladd"><button type="button">${icon("plus", 16)} <span>Add a word</span></button></div>
       <label class="ced-check ced-battle"><input type="checkbox"> <span>Use for class battles</span></label><p class="small muted ced-battle-why"></p>
       <div class="set-actions"><button type="button" class="ced-wlsave" disabled>Save the list</button></div>
-      <div class="set-actions ced-end"><button type="button" class="ghost danger">Remove from the class</button></div></div>`),r=a.querySelector(".ced-wlrows"),s=a.querySelector(".ced-wlsave"),o=()=>{r.innerHTML="",e.forEach((f,l)=>{const v=p(`<div class="ced-wlrow"><input type="text" class="ced-wlw" maxlength="80" aria-label="Word" translate="no"><input type="text" class="ced-wlm" maxlength="300" aria-label="Meaning"><button type="button" class="ghost" aria-label="Remove">${F("close",16)}</button></div>`);v.querySelector(".ced-wlw").value=f.w,v.querySelector(".ced-wlm").value=f.meaning,v.querySelector(".ced-wlw").oninput=k=>{e[l]={...e[l],w:k.target.value},s.disabled=!1},v.querySelector(".ced-wlm").oninput=k=>{e[l]={...e[l],meaning:k.target.value},s.disabled=!1},v.querySelector("button").onclick=()=>{e.splice(l,1),s.disabled=!1,o()},r.append(v)})};a.querySelector(".ced-wladd button").onclick=()=>{e.push({w:"",meaning:""}),o(),r.lastElementChild.querySelector("input").focus()},s.onclick=async()=>{s.disabled=!0;try{await y.roomUpdate(h.id,t.id,{notes:me(e)}),m(i("Saved.")),L(t.id)}catch(f){m(f.message,{error:!0}),s.disabled=!1}};const n=a.querySelector(".ced-battle input"),c=a.querySelector(".ced-battle-why"),w=t.stage==="review"&&pe(t.notes).length>0;n.checked=S.battle===t.id,n.disabled=!w&&!n.checked,c.textContent=w?i("Students battle each other with its words; ratings don't change."):i("Share it first, with at least {0} words that have a meaning.",ce),n.onchange=async()=>{try{await y.setBattleWords(h.id,n.checked?t.id:null),L(t.id)}catch(f){m(f.message,{error:!0}),n.checked=!n.checked}},a.querySelector(".ced-end button").onclick=()=>V(t),o(),I.append(a)}async function V(t){if(await Y(i("Remove “{0}” from the class?",t.item.title),i("Students who opened it keep their own copy."),{ok:i("Remove"),danger:!0})){try{await y.deletePost(t.id),E=null,L(null)}catch(e){m(e.message,{error:!0});return}if(t.item.drive&&t.mine)try{const e=await z("/class/media/stop",{method:"POST",body:{drive:t.item.drive}});e&&e.needs_permission&&m(i("Allow Tamkeen to share files in the browser window that opened, then remove it again."),{timeout:8e3})}catch(e){m(i("Removed. Its recording is still shared by link in your Google Drive: {0}",e.message),{error:!0,timeout:8e3})}}}return L(),()=>{b=!1}}if(typeof document<"u"&&!document.getElementById("ced-css")){const x=document.createElement("style");x.id="ced-css",x.textContent=`
+      <div class="set-actions ced-end"><button type="button" class="ghost danger">Remove from the class</button></div></div>`);
+    const rows = wrap.querySelector(".ced-wlrows");
+    const saveB = wrap.querySelector(".ced-wlsave");
+    const paint = () => {
+      rows.innerHTML = "";
+      words.forEach((x, i) => {
+        const r = h(`<div class="ced-wlrow"><input type="text" class="ced-wlw" maxlength="80" aria-label="Word" translate="no"><input type="text" class="ced-wlm" maxlength="300" aria-label="Meaning"><button type="button" class="ghost" aria-label="Remove">${icon("close", 16)}</button></div>`);
+        r.querySelector(".ced-wlw").value = x.w;
+        r.querySelector(".ced-wlm").value = x.meaning;
+        r.querySelector(".ced-wlw").oninput = (e) => { words[i] = { ...words[i], w: e.target.value }; saveB.disabled = false; };
+        r.querySelector(".ced-wlm").oninput = (e) => { words[i] = { ...words[i], meaning: e.target.value }; saveB.disabled = false; };
+        r.querySelector("button").onclick = () => { words.splice(i, 1); saveB.disabled = false; paint(); };
+        rows.append(r);
+      });
+    };
+    wrap.querySelector(".ced-wladd button").onclick = () => { words.push({ w: "", meaning: "" }); paint(); rows.lastElementChild.querySelector("input").focus(); };
+    saveB.onclick = async () => {
+      saveB.disabled = true;
+      try { await cls.roomUpdate(c.id, p.id, { notes: folderNotes(words) }); toast(t("Saved.")); load(p.id); } catch (e) { toast(e.message, { error: true }); saveB.disabled = false; }
+    };
+    const battle = wrap.querySelector(".ced-battle input");
+    const why = wrap.querySelector(".ced-battle-why");
+    const ready = p.stage === "review" && battleWords(p.notes).length > 0;
+    battle.checked = data.battle === p.id;
+    battle.disabled = !ready && !battle.checked;
+    why.textContent = ready ? t("Students battle each other with its words; ratings don't change.")
+      : t("Share it first, with at least {0} words that have a meaning.", BATTLE_MIN_WORDS);
+    battle.onchange = async () => {
+      try { await cls.setBattleWords(c.id, battle.checked ? p.id : null); load(p.id); } catch (e) { toast(e.message, { error: true }); battle.checked = !battle.checked; }
+    };
+    wrap.querySelector(".ced-end button").onclick = () => removeItem(p);
+    paint();
+    right.append(wrap);
+  }
+
+  async function removeItem(p) {
+    if (!(await confirmBox(t("Remove “{0}” from the class?", p.item.title), t("Students who opened it keep their own copy."), { ok: t("Remove"), danger: true }))) return;
+    try { await cls.deletePost(p.id); open = null; load(null); } catch (e) { toast(e.message, { error: true }); return; }
+    // A recording of mine shared through my Google Drive: its link sharing is taken back (46 A). The copy stays in
+    // my Drive ("Tamkeen class files").
+    if (p.item.drive && p.mine) {
+      try {
+        const r = await api("/class/media/stop", { method: "POST", body: { drive: p.item.drive } });
+        if (r && r.needs_permission) toast(t("Allow Tamkeen to share files in the browser window that opened, then remove it again."), { timeout: 8000 });
+      } catch (e) { toast(t("Removed. Its recording is still shared by link in your Google Drive: {0}", e.message), { error: true, timeout: 8000 }); }
+    }
+  }
+
+  load();
+  return () => { alive = false; };
+}
+
+if (typeof document !== "undefined" && !document.getElementById("ced-css")) {
+  const style = document.createElement("style");
+  style.id = "ced-css";
+  style.textContent = `
     .ced { display: grid; grid-template-columns: 1fr; gap: var(--s-16); }
     @media (min-width: 900px) { .ced { grid-template-columns: minmax(260px, 1fr) 2fr; align-items: start; } }
     .ced-side { display: flex; flex-direction: column; gap: var(--s-12); min-width: 0; }
@@ -68,5 +491,6 @@ import{api as z,h as p,toast as m}from"../app.js";import{t as i}from"../i18n.js"
     .ced-pickrow + .ced-pickrow { border-top: 1px solid var(--line); }
     .ced-end { justify-content: flex-start; }
     .ced-pick { text-align: center; margin: var(--s-24) 0; }
-  `,document.head.append(x)}
-//# sourceMappingURL=classeditor.js.map
+  `;
+  document.head.append(style);
+}

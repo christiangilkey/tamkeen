@@ -1,24 +1,84 @@
-import{esc as t,h as g}from"../app.js";import{icon as y}from"../icons.js";import{t as o}from"../i18n.js";import{langAttrs as $}from"../languages.js";import{openModal as v}from"./modal.js";export function chooseWords(i,{lang:p=""}={}){return new Promise(f=>{let u=!1;const r=e=>{u||(u=!0,f(e))},l=i.length===1,a=v({title:o("Which word?"),onClose:()=>r(null)});a.el.querySelector(".modal-box").classList.add("sc-box","wc-box");const n=i.map(()=>0),c=$(p),m=g(`<div class="sc">
-      <p class="sc-lead muted">${t(l?o("More than one word fits this meaning. Which one is the card for?"):o("More than one word fits these meanings. Which one is each card for?"))}</p>
-      ${i.map((e,d)=>`<section class="sc-word" data-i="${d}">
-          <div class="sc-head" dir="auto">${t(e.meaning)}</div>
-          <div class="sc-opts" role="radiogroup" aria-label="${t(o("Words for {0}",e.meaning))}">
-            ${e.words.map((s,h)=>`<button type="button" class="sc-opt" role="radio" data-v="${h}">
-              <span class="sc-tick" aria-hidden="true">${y("check",18)}</span>
-              <span class="sc-text"><span class="wc-word ar" ${c} style="font-size: var(--fs-20);font-weight: 600">${t(s.word)}</span>${s.reading&&s.reading!==s.word?` <span class="sc-pos muted" translate="no">${t(s.reading)}</span>`:""}${s.meaning?`<span class="wc-gloss muted" dir="auto" translate="no" style="display:block;font-size: var(--fs-14)">${t(s.meaning)}</span>`:""}</span>
+// Add words → "Which word?" (prototype meaning_first): cards started from their meaning ("library") for which more
+// than one word fits (biblioteca, librería), all on one screen, each meaning with its words, the most common first and
+// chosen to start with, so pressing the button keeps the usual word. "Which meaning?" turned round (sensechoice.js,
+// whose look it shares; its few own touches are inline, app.css being shared). Shared by the desktop app, the phone and the web app.
+
+import { esc, h } from "../app.js";
+import { icon } from "../icons.js";
+import { t } from "../i18n.js";
+import { langAttrs } from "../languages.js";
+import { openModal } from "./modal.js";
+
+/**
+ * Ask which word each card is for. `items`: [{meaning, words: [{word, reading, meaning}]}]; `lang` the language being
+ * learned. Resolves to the chosen word's place in each item's words (in order), or null when the box was closed.
+ */
+export function chooseWords(items, { lang = "" } = {}) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (value) => { if (done) return; done = true; resolve(value); };
+    const one = items.length === 1;
+    const sheet = openModal({ title: t("Which word?"), onClose: () => finish(null) });
+    sheet.el.querySelector(".modal-box").classList.add("sc-box", "wc-box");
+    const choice = items.map(() => 0);
+    const attrs = langAttrs(lang);
+    const body = h(`<div class="sc">
+      <p class="sc-lead muted">${esc(one ? t("More than one word fits this meaning. Which one is the card for?")
+        : t("More than one word fits these meanings. Which one is each card for?"))}</p>
+      ${items.map((it, i) => `<section class="sc-word" data-i="${i}">
+          <div class="sc-head" dir="auto">${esc(it.meaning)}</div>
+          <div class="sc-opts" role="radiogroup" aria-label="${esc(t("Words for {0}", it.meaning))}">
+            ${it.words.map((w, j) => `<button type="button" class="sc-opt" role="radio" data-v="${j}">
+              <span class="sc-tick" aria-hidden="true">${icon("check", 18)}</span>
+              <span class="sc-text"><span class="wc-word ar" ${attrs} style="font-size: var(--fs-20);font-weight: 600">${esc(w.word)}</span>${w.reading && w.reading !== w.word ? ` <span class="sc-pos muted" translate="no">${esc(w.reading)}</span>` : ""}${
+                w.meaning ? `<span class="wc-gloss muted" dir="auto" translate="no" style="display:block;font-size: var(--fs-14)">${esc(w.meaning)}</span>` : ""}</span>
             </button>`).join("")}
           </div>
         </section>`).join("")}
-      <div class="sc-foot"><button type="button" class="primary sc-ok">${t(l?o("Use this word"):o("Use these words"))}</button></div>
-    </div>`);a.body.append(m);const b=e=>{const d=Number(e.dataset.i);for(const s of e.querySelectorAll(".sc-opt")){const h=Number(s.dataset.v)===n[d];s.classList.toggle("on",h),s.setAttribute("aria-checked",h?"true":"false")}};for(const e of m.querySelectorAll(".sc-word")){const d=Number(e.dataset.i);for(const s of e.querySelectorAll(".sc-opt"))s.onclick=()=>{n[d]=Number(s.dataset.v),b(e)};b(e)}m.querySelector(".sc-ok").onclick=()=>{r([...n]),a.close()}})}export function askListLanguage({own:i="English",study:p="",count:f=0}={}){return new Promise(u=>{let r=!1;const l=c=>{r||(r=!0,u(c))},a=v({title:o("Which language are these words in?"),onClose:()=>l(null)});a.el.querySelector(".modal-box").classList.add("sc-box","wc-box");const n=g(`<div class="sc">
-      <p class="sc-lead muted">${t(f===1?o("Tamkeen can't tell which language one line of the list is in."):o("Tamkeen can't tell which language {0} lines of the list are in.",f))}</p>
-      <div class="sc-word"><div class="sc-head">${t(o("These are words in:"))}</div>
+      <div class="sc-foot"><button type="button" class="primary sc-ok">${esc(one ? t("Use this word") : t("Use these words"))}</button></div>
+    </div>`);
+    sheet.body.append(body);
+    const paint = (sec) => {
+      const i = Number(sec.dataset.i);
+      for (const b of sec.querySelectorAll(".sc-opt")) {
+        const on = Number(b.dataset.v) === choice[i];
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-checked", on ? "true" : "false");
+      }
+    };
+    for (const sec of body.querySelectorAll(".sc-word")) {
+      const i = Number(sec.dataset.i);
+      for (const b of sec.querySelectorAll(".sc-opt")) b.onclick = () => { choice[i] = Number(b.dataset.v); paint(sec); };
+      paint(sec);
+    }
+    body.querySelector(".sc-ok").onclick = () => { finish([...choice]); sheet.close(); };
+  });
+}
+
+/**
+ * A pasted list whose lines can't all be told apart (prototype list_kinds): asked once, "These are words in: English /
+ * Spanish". `own` and `study` are the two languages' names (as shown); `count` how many lines it is about. Resolves to
+ * "native", "foreign", or null when the box was closed.
+ */
+export function askListLanguage({ own = "English", study = "", count = 0 } = {}) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (value) => { if (done) return; done = true; resolve(value); };
+    const sheet = openModal({ title: t("Which language are these words in?"), onClose: () => finish(null) });
+    sheet.el.querySelector(".modal-box").classList.add("sc-box", "wc-box");
+    const body = h(`<div class="sc">
+      <p class="sc-lead muted">${esc(count === 1 ? t("Tamkeen can't tell which language one line of the list is in.")
+        : t("Tamkeen can't tell which language {0} lines of the list are in.", count))}</p>
+      <div class="sc-word"><div class="sc-head">${esc(t("These are words in:"))}</div>
         <div class="sc-opts">
-          <button type="button" class="sc-opt" data-v="native"><span class="sc-text"><span style="font-size: var(--fs-20);font-weight: 600">${t(i)}</span>
-            <span class="muted" style="display:block;font-size: var(--fs-14)">${t(o("Their {0} words are found for you",p))}</span></span></button>
-          <button type="button" class="sc-opt" data-v="foreign"><span class="sc-text"><span style="font-size: var(--fs-20);font-weight: 600">${t(p)}</span>
-            <span class="muted" style="display:block;font-size: var(--fs-14)">${t(o("Their meanings are filled in for you"))}</span></span></button>
+          <button type="button" class="sc-opt" data-v="native"><span class="sc-text"><span style="font-size: var(--fs-20);font-weight: 600">${esc(own)}</span>
+            <span class="muted" style="display:block;font-size: var(--fs-14)">${esc(t("Their {0} words are found for you", study))}</span></span></button>
+          <button type="button" class="sc-opt" data-v="foreign"><span class="sc-text"><span style="font-size: var(--fs-20);font-weight: 600">${esc(study)}</span>
+            <span class="muted" style="display:block;font-size: var(--fs-14)">${esc(t("Their meanings are filled in for you"))}</span></span></button>
         </div>
       </div>
-    </div>`);a.body.append(n);for(const c of n.querySelectorAll(".sc-opt"))c.onclick=()=>{l(c.dataset.v),a.close()}})}
-//# sourceMappingURL=wordchoice.js.map
+    </div>`);
+    sheet.body.append(body);
+    for (const b of body.querySelectorAll(".sc-opt")) b.onclick = () => { finish(b.dataset.v); sheet.close(); };
+  });
+}

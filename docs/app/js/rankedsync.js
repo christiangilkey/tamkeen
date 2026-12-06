@@ -1,2 +1,92 @@
-import{readMine as r,readTop as u}from"./game/ranked.js";import{readChampion as i}from"./game/champion.js";export const POLL_MS=3e3;const s=(e,t)=>e==="PGRST202"||e==="42883"||/could not find the function/i.test(t);export function rankedError(e){const t=String(e&&e.message||""),n=String(e&&e.code||""),o=new Error(s(n,t)?"Ranked isn't switched on yet.":/Not signed in|JWT/i.test(t)?"Sign in to Friends first to play ranked battles.":/daily_limit/.test(t)?"That's enough ranked searching for today. Try again tomorrow.":/ranked_no_match/.test(t)?"That match has ended.":n==="offline"||/fetch|network|Failed to/i.test(t)?"Couldn't reach the online service. Check your internet connection.":"That didn't work. Try again in a moment.");return o.notReady=s(n,t),o}let c=null;export function useClient(e){c=e}async function a(e,t){let n;try{n=await(c||await(await import("./social.js")).sb()).rpc(e,t)}catch{throw rankedError({code:"offline"})}if(n.error)throw rankedError(n.error);return n.data}export async function myRating(){const e=await a("ranked_me",{}),t=Number(e&&e.place);return{...r(e),place:Number.isFinite(t)&&t>0?Math.floor(t):null}}export function readQueue(e){const t=e&&typeof e=="object"?e:{};if(t.status==="waiting")return{status:"waiting",waited:Math.max(0,Number(t.waited)||0),window:t.window==null?1/0:Math.max(0,Number(t.window)||0)};if(t.status==="matched"&&typeof t.match=="string"&&t.rival&&typeof t.rival=="object"){const n=r(t.rival);return{status:"matched",match:t.match,seed:Math.floor(Number(t.seed)||1),host:t.host===!0,me:r(t.me),rival:{id:typeof t.rival.id=="string"?t.rival.id:null,username:typeof t.rival.username=="string"?t.rival.username.slice(0,20):"",rating:n.rating,games:n.games,tier:n.tier}}}return{status:t.status==="none"?"none":"out"}}export const joinQueue=async()=>readQueue(await a("ranked_join",{})),pollQueue=async()=>readQueue(await a("ranked_poll",{})),leaveQueue=()=>a("ranked_leave",{});export async function report(e,t){return readResult(await a("ranked_report",{match:e,said:t}))}export const result=async e=>readResult(await a("ranked_result",{match:e}));export function readResult(e){const t=e&&typeof e=="object"?e:{};if(t.status!=="settled")return{status:"waiting"};const n=Math.round(Number(t.change)||0);return{status:"settled",outcome:["won","lost"].includes(t.outcome)?t.outcome:"void",change:Math.max(-200,Math.min(200,n)),rating:r(t).rating}}export const top=async(e=20)=>u(await a("ranked_top",{most:e}));export async function champion(){try{return i(await a("ranked_champion",{}))}catch(t){if(!t.notReady)throw t}const[e]=await top(1);return e?i(e,!0):null}export const showcase=(e,t)=>a("ranked_showcase_set",{team:Array.isArray(e)?e:null,show:t!==!1});
-//# sourceMappingURL=rankedsync.js.map
+// Ranked battles (prototype "ranked"), the online part: my rating, the queue, reporting how a match ended, the
+// leaderboard. The rules and every sum that moves points are in supabase/v18-ranked.sql (the server decides; a
+// device only says what it saw), the same sums for showing in game/ranked.js, the screens in game/ranked-ui.js.
+// Shared by the computer, the phones and the web app. Until the owner runs v18-ranked.sql every call fails with
+// `notReady` and the screens say "Ranked isn't switched on yet."
+
+import { readMine, readTop } from "./game/ranked.js";
+import { readChampion } from "./game/champion.js";
+
+export const POLL_MS = 3000;   // while in the queue, ask this often (the server counts 12 s of silence as gone)
+
+const missing = (code, msg) => code === "PGRST202" || code === "42883" || /could not find the function/i.test(msg);
+
+/** A plain message for what went wrong; `notReady` when the SQL file hasn't been run yet. */
+export function rankedError(error) {
+  const msg = String((error && error.message) || "");
+  const code = String((error && error.code) || "");
+  const e = new Error(missing(code, msg) ? "Ranked isn't switched on yet."
+    : /Not signed in|JWT/i.test(msg) ? "Sign in to Friends first to play ranked battles."
+    : /daily_limit/.test(msg) ? "That's enough ranked searching for today. Try again tomorrow."
+    : /ranked_no_match/.test(msg) ? "That match has ended."
+    : code === "offline" || /fetch|network|Failed to/i.test(msg) ? "Couldn't reach the online service. Check your internet connection."
+    : "That didn't work. Try again in a moment.");
+  e.notReady = missing(code, msg);
+  return e;
+}
+
+let client = null; // (tests put a stand-in here; social.js is loaded only when needed, as it needs a page)
+export function useClient(c) { client = c; }
+
+async function rpc(name, args) {
+  let res;
+  try { res = await (client || (await (await import("./social.js")).sb())).rpc(name, args); } catch { throw rankedError({ code: "offline" }); }
+  if (res.error) throw rankedError(res.error);
+  return res.data;
+}
+
+/** My rating: {rating, games, wins, tier, place}. */
+export async function myRating() {
+  const row = await rpc("ranked_me", {});
+  const place = Number(row && row.place);
+  return { ...readMine(row), place: Number.isFinite(place) && place > 0 ? Math.floor(place) : null };
+}
+
+/** What the queue says, checked: {status: "waiting", waited, window} | {status: "matched", match, seed, host, me,
+ *  rival: {id, username, rating, games}} | {status: "none"} | {status: "out"}. */
+export function readQueue(x) {
+  const o = x && typeof x === "object" ? x : {};
+  if (o.status === "waiting") return { status: "waiting", waited: Math.max(0, Number(o.waited) || 0), window: o.window == null ? Infinity : Math.max(0, Number(o.window) || 0) };
+  if (o.status === "matched" && typeof o.match === "string" && o.rival && typeof o.rival === "object") {
+    const rival = readMine(o.rival);
+    return {
+      status: "matched", match: o.match, seed: Math.floor(Number(o.seed) || 1), host: o.host === true,
+      me: readMine(o.me),
+      rival: { id: typeof o.rival.id === "string" ? o.rival.id : null, username: typeof o.rival.username === "string" ? o.rival.username.slice(0, 20) : "", rating: rival.rating, games: rival.games, tier: rival.tier },
+    };
+  }
+  return { status: o.status === "none" ? "none" : "out" };
+}
+
+export const joinQueue = async () => readQueue(await rpc("ranked_join", {}));
+export const pollQueue = async () => readQueue(await rpc("ranked_poll", {}));
+export const leaveQueue = () => rpc("ranked_leave", {});
+
+/** A match's end, from my side: said = "won" | "lost" | "quit" | "broken". Answers {status: "waiting"} or
+ *  {status: "settled", outcome: "won" | "lost" | "void", change, rating}. */
+export async function report(match, said) {
+  return readResult(await rpc("ranked_report", { match, said }));
+}
+export const result = async (match) => readResult(await rpc("ranked_result", { match }));
+
+export function readResult(x) {
+  const o = x && typeof x === "object" ? x : {};
+  if (o.status !== "settled") return { status: "waiting" };
+  const change = Math.round(Number(o.change) || 0);
+  return { status: "settled", outcome: ["won", "lost"].includes(o.outcome) ? o.outcome : "void", change: Math.max(-200, Math.min(200, change)), rating: readMine(o).rating };
+}
+
+/** The leaderboard: [{username, rating, tier, me}]. */
+export const top = async (most = 20) => readTop(await rpc("ranked_top", { most }));
+
+// ---------- the champion in the championship hall (prototype "ranked_champion", supabase/v22-ranked-champion.sql) ----------
+/** The best player I may see: {username, rating, tier, games, wins, me, team, hidden, partial} (champion.js readChampion),
+ *  or null when nobody has played yet. Before v22 is run: the leaderboard's first row, just the name and rating. */
+export async function champion() {
+  try { return readChampion(await rpc("ranked_champion", {})); } catch (e) { if (!e.notReady) throw e; }
+  const [first] = await top(1);
+  return first ? readChampion(first, true) : null;
+}
+
+/** Keep my ranked team (as sent at a match: `team`, or null to leave it) and whether it may show if I'm the champion. */
+export const showcase = (team, show) => rpc("ranked_showcase_set", { team: Array.isArray(team) ? team : null, show: show !== false });

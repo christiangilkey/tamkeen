@@ -14,6 +14,10 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.88.3 — 2026-12-06
+
+- **Fixed:** **The Content tab opens again in the web app on phones where it kept saying "Something went wrong".** Since v0.88.1 the web app sent its code packed smaller and served kept copies of it from the device, to open faster; on at least one phone browser the Content tab then never loaded, even after a fresh reload. Both are switched off until the cause is found, so the web app's code goes out as written, as in v0.88.0, and is checked with the server each time (the pictures are still kept). If a screen still fails to load, the card now shows the browser's own reason in small print. *(web app)*
+
 ## v0.88.2 — 2026-12-05
 
 - **Fixed:** **A web app left open while a new version came out now moves to it.** On a phone that says Tamkeen is out of sight while it is on screen, the web app never looked for a new version, so it could go on running the old one for hours: in v0.88.0 that meant the game standing still (answers moving nothing, the review clock at 0:00, a spot check that never closed), the bug v0.88.1 fixed. It now looks every ten minutes whenever it can tell you are there (the game drawing, a tap), and as soon as a new version takes charge it reloads, or shows **Update now** if you are in the middle of something. *(web app)*

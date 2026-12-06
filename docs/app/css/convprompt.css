@@ -1,2 +1,73 @@
-.cv.cp{max-width:720px;margin-inline:auto}.cp-page{min-width:0;max-width:100%;padding-block:var(--s-16) var(--s-64)}.cp-head{text-align:center}.cp-title{font-family:var(--display-font);font-size:var(--fs-26);line-height:var(--lh-head);margin:0}.cp-lead{margin:var(--s-8) 0 0;color:var(--ink-2);display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:var(--s-8)}.cp-lead .linkish{padding:0}.cp-note{margin:var(--s-8) 0 0;color:var(--ink-2);font-size:var(--fs-14)}.cp-choices h3,.cp-prompt h3{margin:0;font-size:var(--fs-16);font-weight:600}.cp-prompt{margin-top:var(--s-24);padding:var(--s-24);border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface)}.cp-kicker{margin:0;color:var(--ink-2);font-size:var(--fs-14);font-weight:600}.cp-copy{display:flex;align-items:center;justify-content:center;gap:var(--s-8);width:100%;min-height:48px;margin-top:var(--s-16);font-size:var(--fs-16);font-weight:600}.cp-copy-ico{display:inline-grid;place-items:center}.cp-open{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--s-8) var(--s-12);margin-top:var(--s-16)}.cp-open-label{color:var(--ink-2);font-size:var(--fs-14)}.cp-sites{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-8)}.cp-site{display:inline-flex;align-items:center;gap:var(--s-8);min-height:44px;padding-inline:var(--s-16);font-weight:600;text-decoration:none}.cp-site .ic{color:var(--ink-2)}.cp-back{margin-top:var(--s-16);text-align:center}.cp-paste{display:flex;align-items:center;justify-content:center;gap:var(--s-8);width:100%;min-height:48px;font-size:var(--fs-16);font-weight:600;white-space:normal}.cp-paste .ic{color:var(--ink-2);flex:none}.cp-choices{margin-top:var(--s-32)}.cp-field+.cp-field{margin-top:var(--s-24)}.cp-field[hidden]{display:none}.cp-modes{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-8);margin-top:var(--s-8)}@media(min-width:560px){.cp-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}.cp-mode{display:grid;gap:var(--s-4);align-content:start;justify-content:stretch;justify-items:start;min-height:44px;padding:var(--s-12) var(--s-16);border:1px solid var(--line);border-radius:var(--r-s);background:transparent;text-align:start;font-weight:400;white-space:normal;min-width:0}.cp-mode strong{font-size:var(--fs-16);font-weight:600}.cp-mode span{color:var(--ink-2);font-size:var(--fs-14)}.cp-mode.on{background:var(--teal-tint);border-color:var(--teal)}.cp-mode.on strong{color:var(--teal)}.cp-chips{display:flex;flex-wrap:wrap;gap:var(--s-8);margin-top:var(--s-8)}.cp-chip{min-height:36px;padding:var(--s-4) var(--s-12);border-radius:var(--r-pill);corner-shape:round;border:1px solid var(--line);background:transparent;font-size:var(--fs-14);font-weight:400}.cp-chip.on{background:var(--teal-tint);color:var(--teal);border-color:transparent;font-weight:600}.cp-opinions .cp-chip{max-width:100%;white-space:normal;text-align:start}.cp-sub{display:block;margin:var(--s-16) 0 0;color:var(--ink-2);font-size:var(--fs-14);font-weight:600}.cp-own{display:block;width:100%;min-height:44px;margin-top:var(--s-8);border:0;border-radius:var(--r-s);background:var(--surface-2);padding:0 var(--s-16)}.cp-row{display:flex;align-items:center;gap:var(--s-12);width:100%;min-height:44px;margin-top:var(--s-8);padding:var(--s-12) 0;border:0;border-block:1px solid var(--line);border-radius:0;background:transparent;text-align:start;font-weight:400;white-space:normal}.cp-row:hover:not(:disabled){background:transparent;color:var(--teal)}.cp-row>.ic{flex:none;color:var(--ink-2)}.cp-row-text{flex:1;min-width:0;display:grid}.cp-row-text>span{font-weight:600}.cp-row-text small{color:var(--ink-2);font-size:var(--fs-14)}.cp-row-text small:empty{display:none}.cp-change{color:var(--teal);font-weight:600}.cp-words{margin-top:var(--s-12)}.cp-words[hidden]{display:none}.cp-wordbar{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-4) var(--s-16)}.cp-wordbar .cp-note{flex:1 1 12em;margin:0}.cp-wordbar .linkish{padding:0;font-size:var(--fs-14)}.cp-wordbar .linkish[hidden]{display:none}.cp-word{font-family:var(--ar-font, inherit)}.cp-morewords{margin-top:var(--s-8);font-size:var(--fs-14)}.cp-morewords[hidden]{display:none}.cp-items{list-style:none;margin:var(--s-8) 0 0;padding:0}.cp-items li{border-bottom:1px solid var(--line)}.cp-items li:first-child{border-top:1px solid var(--line)}.cp-items .cp-row{margin:0;border:0}.cp-item.on .cp-row-text>span{color:var(--teal)}.cp-tick{flex:none;width:20px;color:var(--teal);display:inline-grid;place-items:center}.cp-sheet>.cp-note:first-child{margin-top:0}.cp-steps{margin:0;padding-inline-start:var(--s-24);display:grid;gap:var(--s-8)}
-/*# sourceMappingURL=convprompt.css.map */
+/* Content → Conversation as a prompt builder (prototype "converse_prompts"; components/convpromptpanel.js). The study
+   side's calm look (DESIGN.md): one centred column, tokens only, sections parted by space and headings, rows divided by
+   lines. One main thing: the prompt with its Copy button at the top. */
+
+.cv.cp { max-width: 720px; margin-inline: auto; }
+.cp-page { min-width: 0; max-width: 100%; padding-block: var(--s-16) var(--s-64); }
+.cp-head { text-align: center; }
+.cp-title { font-family: var(--display-font); font-size: var(--fs-26); line-height: var(--lh-head); margin: 0; }
+.cp-lead { margin: var(--s-8) 0 0; color: var(--ink-2); display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: var(--s-8); }
+.cp-lead .linkish { padding: 0; }
+.cp-note { margin: var(--s-8) 0 0; color: var(--ink-2); font-size: var(--fs-14); }
+.cp-choices h3, .cp-prompt h3 { margin: 0; font-size: var(--fs-16); font-weight: 600; }
+
+/* ---------- the prompt: one object (copy it, or open an AI with it) ---------- */
+.cp-prompt { margin-top: var(--s-24); padding: var(--s-24); border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); }
+.cp-kicker { margin: 0; color: var(--ink-2); font-size: var(--fs-14); font-weight: 600; }
+.cp-copy { display: flex; align-items: center; justify-content: center; gap: var(--s-8); width: 100%; min-height: 48px; margin-top: var(--s-16); font-size: var(--fs-16); font-weight: 600; }
+.cp-copy-ico { display: inline-grid; place-items: center; }
+.cp-open { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-8) var(--s-12); margin-top: var(--s-16); }
+.cp-open-label { color: var(--ink-2); font-size: var(--fs-14); }
+.cp-sites { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8); }
+.cp-site { display: inline-flex; align-items: center; gap: var(--s-8); min-height: 44px; padding-inline: var(--s-16); font-weight: 600; text-decoration: none; }
+.cp-site .ic { color: var(--ink-2); }
+
+/* ---------- the words saved in the chat, back into Tamkeen ---------- */
+.cp-back { margin-top: var(--s-16); text-align: center; }
+.cp-paste { display: flex; align-items: center; justify-content: center; gap: var(--s-8); width: 100%; min-height: 48px; font-size: var(--fs-16); font-weight: 600; white-space: normal; }
+.cp-paste .ic { color: var(--ink-2); flex: none; }
+
+/* ---------- the choices ---------- */
+.cp-choices { margin-top: var(--s-32); }
+.cp-field + .cp-field { margin-top: var(--s-24); }
+.cp-field[hidden] { display: none; }
+.cp-modes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); margin-top: var(--s-8); }
+@media (min-width: 560px) { .cp-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cp-mode { display: grid; gap: var(--s-4); align-content: start; justify-content: stretch; justify-items: start; min-height: 44px; padding: var(--s-12) var(--s-16); border: 1px solid var(--line); border-radius: var(--r-s); background: transparent; text-align: start; font-weight: 400; white-space: normal; min-width: 0; }
+.cp-mode strong { font-size: var(--fs-16); font-weight: 600; }
+.cp-mode span { color: var(--ink-2); font-size: var(--fs-14); }
+.cp-mode.on { background: var(--teal-tint); border-color: var(--teal); }
+.cp-mode.on strong { color: var(--teal); }
+.cp-chips { display: flex; flex-wrap: wrap; gap: var(--s-8); margin-top: var(--s-8); }
+.cp-chip { min-height: 36px; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; border: 1px solid var(--line); background: transparent; font-size: var(--fs-14); font-weight: 400; }
+.cp-chip.on { background: var(--teal-tint); color: var(--teal); border-color: transparent; font-weight: 600; }
+.cp-opinions .cp-chip { max-width: 100%; white-space: normal; text-align: start; }
+.cp-sub { display: block; margin: var(--s-16) 0 0; color: var(--ink-2); font-size: var(--fs-14); font-weight: 600; }
+.cp-own { display: block; width: 100%; min-height: 44px; margin-top: var(--s-8); border: 0; border-radius: var(--r-s); background: var(--surface-2); padding: 0 var(--s-16); }
+.cp-row { display: flex; align-items: center; gap: var(--s-12); width: 100%; min-height: 44px; margin-top: var(--s-8); padding: var(--s-12) 0; border: 0; border-block: 1px solid var(--line); border-radius: 0; background: transparent; text-align: start; font-weight: 400; white-space: normal; }
+.cp-row:hover:not(:disabled) { background: transparent; color: var(--teal); }
+.cp-row > .ic { flex: none; color: var(--ink-2); }
+.cp-row-text { flex: 1; min-width: 0; display: grid; }
+.cp-row-text > span { font-weight: 600; }
+.cp-row-text small { color: var(--ink-2); font-size: var(--fs-14); }
+.cp-row-text small:empty { display: none; }
+.cp-change { color: var(--teal); font-weight: 600; }
+.cp-words { margin-top: var(--s-12); }
+.cp-words[hidden] { display: none; }
+.cp-wordbar { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-4) var(--s-16); }
+.cp-wordbar .cp-note { flex: 1 1 12em; margin: 0; }
+.cp-wordbar .linkish { padding: 0; font-size: var(--fs-14); }
+.cp-wordbar .linkish[hidden] { display: none; }
+.cp-word { font-family: var(--ar-font, inherit); }
+.cp-morewords { margin-top: var(--s-8); font-size: var(--fs-14); }
+.cp-morewords[hidden] { display: none; }
+.cp-items { list-style: none; margin: var(--s-8) 0 0; padding: 0; }
+.cp-items li { border-bottom: 1px solid var(--line); }
+.cp-items li:first-child { border-top: 1px solid var(--line); }
+.cp-items .cp-row { margin: 0; border: 0; }
+.cp-item.on .cp-row-text > span { color: var(--teal); }
+.cp-tick { flex: none; width: 20px; color: var(--teal); display: inline-grid; place-items: center; }
+
+/* ---------- its sheets ---------- */
+.cp-sheet > .cp-note:first-child { margin-top: 0; }
+.cp-steps { margin: 0; padding-inline-start: var(--s-24); display: grid; gap: var(--s-8); }

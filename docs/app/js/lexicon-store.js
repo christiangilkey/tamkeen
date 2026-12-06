@@ -1,2 +1,155 @@
-import{kv as o}from"./store.js";import{gunzipJson as S}from"./drive.js";import{OCR_BYTES as E,OCR_CORES as g,ocrNames as A}from"./scanwords.js";const y="https://christiangilkey.github.io/tamkeen/lexicon/",h={ar:["msa","egy","lev","glf"],es:["es"],fr:["fr"],it:["it"],ru:["ru"],en:["en"],tl:["tl"],ja:["ja"],zh:["zh"],pt:["pt"],ca:["ca"],ceb:["ceb"],th:["th"],de:["de"],fa:["fa"],hi:["hi"],ko:["ko"],la:["la"]},j={...Object.fromEntries(Object.keys(h).map(e=>[e,[`mean-${e}`]])),ar:["mean-ar","mean-arc"],ceb:["mean-ceb","mean-cebw"],ja:["mean-ja","mean-jaj"]},T=Object.fromEntries(Object.keys(h).filter(e=>e!=="en").map(e=>[e,[`ex-${e}`]])),D={en:["kw-en"],...Object.fromEntries(["es","fr","de","it","pt","ru","ca"].map(e=>[e,[`kw-${e}`]]))},N={words:h,meanings:j,examples:T,keywords:D},O=25e5,w=(e,t)=>g[t]?A(e,t):(N[t]||h)[e]||[],$={ar:3e6,es:73e5,fr:45e5,it:63e5,ru:6e6,en:2e7,tl:26e5,ja:33e5,zh:6e6,pt:49e5,ca:2e6,ceb:38e5,th:65e4,fa:56e4,hi:14e5,ko:14e5,la:82e5},v={ar:33e5,es:1e6,fr:7e5,it:7e5,ru:24e5,en:6e5,tl:18e4,ja:114e5,zh:19e5,pt:11e5,ca:9e5,ceb:26e4,th:19e4,fa:11e4,hi:4e5,ko:23e4,la:31e5};function I(){try{return localStorage.getItem("lexicon_base")||y}catch{return y}}async function u(e){let t;try{t=await fetch(I()+e,{cache:"no-cache"})}catch{t=null}if(!t||!t.ok)throw new Error("Couldn't download the dictionaries. Check your connection and try again.");return t.arrayBuffer()}async function p(e){const t=await crypto.subtle.digest("SHA-256",e);return[...new Uint8Array(t)].map(a=>a.toString(16).padStart(2,"0")).join("")}const M=24*3600*1e3;async function b(){return await o.get("lexicon:shas")||{}}async function d(e,t){const a=await b();t?a[e]=t:delete a[e],await o.set("lexicon:shas",a)}async function _(e){const t=(await b())[e];if(t)return t;const a=await o.get(`lexicon:${e}`);if(!a)return null;const n=await p(a);return await d(e,n),n}async function x(e,t,a){const n=[];for(const s of e){const i=t.files[s];i&&a.has(s)&&await _(s)!==i.sha256&&n.push(s)}return n}const m=new Set;function B(e,t){const a=`${t}|${e}`;m.has(a)||(m.add(a),(async()=>{let n=await o.get("lexicon:index");(!n||Date.now()-(await o.get("lexicon:indexAt")||0)>M)&&(n=JSON.parse(new TextDecoder().decode(await u("index.json"))),await o.set("lexicon:index",n),await o.set("lexicon:indexAt",Date.now()));const s=new Set(await o.get("lexicon:installed")||[]);(await x(w(e,t),n,s)).length&&await lexiconDownload(e,t)})().catch(()=>{}).finally(()=>m.delete(a)))}export async function lexiconStatus(e="ar",t="words"){const a=w(e,t),n=await o.get("lexicon:index")||{files:{}},s=new Set(await o.get("lexicon:installed")||[]),i={};for(const c of a){const l=n.files[c]||{};i[c]={title:l.title||c,bytes:l.bytes||E[c]||0,license:l.license||"",installed:s.has(c)}}const r=a.reduce((c,l)=>c+i[l].bytes,0)||(t==="examples"?O:t==="keywords"?15e4:(t==="meanings"?$:v)[e])||0;a.some(c=>s.has(c))&&B(e,t);const f=await x(a,n,s);return{lang:e,kind:t,needed:a.length>0,names:a,installed:a.length>0&&a.every(c=>s.has(c)),bytes:r,files:i,stale:f}}export async function lexiconDownload(e="ar",t="words"){const a=JSON.parse(new TextDecoder().decode(await u("index.json")));await o.set("lexicon:index",a),await o.set("lexicon:indexAt",Date.now());const n=new Set(await o.get("lexicon:installed")||[]),s=new Set(await x(w(e,t),a,n));for(const i of w(e,t)){if(n.has(i)&&!s.has(i))continue;const r=a.files[i];if(!r)throw new Error(`The ${i} dictionary isn't published yet.`);const f=await u(r.file);if(await p(f)!==r.sha256)throw new Error("A dictionary arrived damaged. Try again.");await o.set(`lexicon:${i}`,f),await d(i,r.sha256),n.add(i),await o.set("lexicon:installed",[...n])}return lexiconStatus(e,t)}export async function lexiconRemove(e="ar",t="words"){const a=new Set(await o.get("lexicon:installed")||[]);for(const n of w(e,t))a.delete(n),await o.set(`lexicon:${n}`,null),await d(n,null);return await o.set("lexicon:installed",[...a]),lexiconStatus(e,t)}export async function lexiconData(e){const t=await o.get(`lexicon:${e}`);return t?e==="ja"||e.startsWith("ocr-")?new Response(new Blob([t]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer():S(t):null}
-//# sourceMappingURL=lexicon-store.js.map
+// Phone side of the word dictionaries (Arabic; Spanish, French, Italian word tables; the desktop's is app/lexicon.py): downloaded once,
+// when someone learning that language agrees to it, from the same address the desktop uses, and kept
+// in the phone's storage. web/js/lexicon/ explains what they are for.
+
+import { kv } from "./store.js";
+import { gunzipJson } from "./drive.js";
+import { OCR_BYTES, OCR_CORES, ocrNames } from "./scanwords.js";
+
+const BASE_URL = "https://christiangilkey.github.io/tamkeen/lexicon/";
+// Standard Arabic first: it is the one tried first. Spanish, French and Italian have one table each;
+// Thai's is how each word is said (web/js/lexicon/thai.js).
+const LANGUAGES = { ar: ["msa", "egy", "lev", "glf"], es: ["es"], fr: ["fr"], it: ["it"], ru: ["ru"], en: ["en"], tl: ["tl"], ja: ["ja"], zh: ["zh"],
+  pt: ["pt"], ca: ["ca"], ceb: ["ceb"], th: ["th"], de: ["de"], fa: ["fa"], hi: ["hi"], ko: ["ko"], la: ["la"] };
+// Word meanings for "No AI" (web/js/meanings.js): one file a language, only when that is chosen.
+// Arabic and Bisaya have a second file, asked when Wiktionary lacks a word (the CAMeL databases' glosses;
+// Wolff's Dictionary of Cebuano Visayan; for Japanese, JMdict's words Wiktionary lacks).
+const MEANINGS = { ...Object.fromEntries(Object.keys(LANGUAGES).map((l) => [l, [`mean-${l}`]])), ar: ["mean-ar", "mean-arc"],
+  ceb: ["mean-ceb", "mean-cebw"], ja: ["mean-ja", "mean-jaj"] };
+// Card helpers with no AI (tools/build_examples.py, as app/lexicon.py EXAMPLES): example sentences with
+// pronunciations, one file a language, and the free Mnemonic maker's English keywords.
+const EXAMPLES = Object.fromEntries(Object.keys(LANGUAGES).filter((l) => l !== "en").map((l) => [l, [`ex-${l}`]]));
+// (and the free Mnemonic maker's keywords in the app languages that have them, as app/lexicon.py OWN_KEYWORDS)
+const KEYWORDS = { en: ["kw-en"], ...Object.fromEntries(["es", "fr", "de", "it", "pt", "ru", "ca"].map((l) => [l, [`kw-${l}`]])) };
+const KINDS = { words: LANGUAGES, meanings: MEANINGS, examples: EXAMPLES, keywords: KEYWORDS };
+const EXAMPLE_ESTIMATE = 2500000;
+// Reading the text in a photo ("Add words" → Scan, web/js/ocr.js): Tesseract and each language's trained
+// data, for the study language and the learner's own ("es+en"), as app/lexicon.py names_for.
+const namesFor = (lang, kind) => (OCR_CORES[kind] ? ocrNames(lang, kind) : (KINDS[kind] || LANGUAGES)[lang] || []);
+const MEANING_ESTIMATE = { ar: 3000000, es: 7300000, fr: 4500000, it: 6300000, ru: 6000000, en: 20000000, tl: 2600000, ja: 3300000, zh: 6000000,
+  pt: 4900000, ca: 2000000, ceb: 3800000, th: 650000, fa: 560000, hi: 1400000, ko: 1400000, la: 8200000 };
+// Sizes to show before anything has been fetched (the real ones come with the file list).
+const ESTIMATE = { ar: 3300000, es: 1000000, fr: 700000, it: 700000, ru: 2400000, en: 600000, tl: 180000, ja: 11400000, zh: 1900000,
+  pt: 1100000, ca: 900000, ceb: 260000, th: 190000, fa: 110000, hi: 400000, ko: 230000, la: 3100000 };
+
+// (A different address can be set for testing a build before the files are published.)
+function base() {
+  try { return localStorage.getItem("lexicon_base") || BASE_URL; } catch { return BASE_URL; }
+}
+
+async function fetchBytes(name) {
+  let res;
+  try { res = await fetch(base() + name, { cache: "no-cache" }); } catch { res = null; }
+  if (!res || !res.ok) throw new Error("Couldn't download the dictionaries. Check your connection and try again.");
+  return res.arrayBuffer();
+}
+
+async function sha256(buf) {
+  const digest = await crypto.subtle.digest("SHA-256", buf);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// ----- newer files (as app/lexicon.py): a file downloaded before is replaced when a newer one is published -----
+// Each stored file's checksum is kept (kv "lexicon:shas"); the published list (index.json, looked at again after
+// a day) gives each file's. When they differ the file is fetched again in the background, checked, and swapped in;
+// until then, and with no connection, the stored copy keeps working.
+const INDEX_MAX_AGE = 24 * 3600 * 1000;
+
+async function shas() { return (await kv.get("lexicon:shas")) || {}; }
+async function remember(name, sha) {
+  const all = await shas();
+  if (sha) all[name] = sha; else delete all[name];
+  await kv.set("lexicon:shas", all);
+}
+/** The checksum of the stored copy of `name` (worked out once for a file stored before it was kept). */
+async function localSha(name) {
+  const known = (await shas())[name];
+  if (known) return known;
+  const blob = await kv.get(`lexicon:${name}`);
+  if (!blob) return null;
+  const sha = await sha256(blob);
+  await remember(name, sha);
+  return sha;
+}
+/** Of `names`, those stored here whose published file is newer (another checksum). */
+async function staleNames(names, index, have) {
+  const out = [];
+  for (const name of names) {
+    const meta = index.files[name];
+    if (meta && have.has(name) && (await localSha(name)) !== meta.sha256) out.push(name);
+  }
+  return out;
+}
+const updating = new Set();
+/** Look at the published list (after a day) and fetch newer copies of this language's files, in the background. */
+function updateInBackground(lang, kind) {
+  const key = `${kind}|${lang}`;
+  if (updating.has(key)) return;
+  updating.add(key);
+  (async () => {
+    let index = await kv.get("lexicon:index");
+    if (!index || Date.now() - ((await kv.get("lexicon:indexAt")) || 0) > INDEX_MAX_AGE) {
+      index = JSON.parse(new TextDecoder().decode(await fetchBytes("index.json")));
+      await kv.set("lexicon:index", index);
+      await kv.set("lexicon:indexAt", Date.now());
+    }
+    const have = new Set((await kv.get("lexicon:installed")) || []);
+    if ((await staleNames(namesFor(lang, kind), index, have)).length) await lexiconDownload(lang, kind);
+  })().catch(() => { /* no connection: the stored copy keeps working */ }).finally(() => updating.delete(key));
+}
+
+export async function lexiconStatus(lang = "ar", kind = "words") {
+  const names = namesFor(lang, kind);
+  const index = (await kv.get("lexicon:index")) || { files: {} };
+  const have = new Set((await kv.get("lexicon:installed")) || []);
+  const files = {};
+  for (const name of names) {
+    const meta = index.files[name] || {};
+    files[name] = { title: meta.title || name, bytes: meta.bytes || OCR_BYTES[name] || 0, license: meta.license || "", installed: have.has(name) };
+  }
+  const bytes = names.reduce((n, name) => n + files[name].bytes, 0)
+    || (kind === "examples" ? EXAMPLE_ESTIMATE : kind === "keywords" ? 150000 : (kind === "meanings" ? MEANING_ESTIMATE : ESTIMATE)[lang]) || 0;
+  if (names.some((n) => have.has(n))) updateInBackground(lang, kind);
+  const stale = await staleNames(names, index, have);
+  return { lang, kind, needed: names.length > 0, names, installed: names.length > 0 && names.every((n) => have.has(n)), bytes, files, stale };
+}
+
+export async function lexiconDownload(lang = "ar", kind = "words") {
+  const index = JSON.parse(new TextDecoder().decode(await fetchBytes("index.json")));
+  await kv.set("lexicon:index", index);
+  await kv.set("lexicon:indexAt", Date.now());
+  const have = new Set((await kv.get("lexicon:installed")) || []);
+  const newer = new Set(await staleNames(namesFor(lang, kind), index, have));
+  for (const name of namesFor(lang, kind)) {
+    if (have.has(name) && !newer.has(name)) continue;
+    const meta = index.files[name];
+    if (!meta) throw new Error(`The ${name} dictionary isn't published yet.`);
+    const blob = await fetchBytes(meta.file);
+    if ((await sha256(blob)) !== meta.sha256) throw new Error("A dictionary arrived damaged. Try again.");
+    await kv.set(`lexicon:${name}`, blob);
+    await remember(name, meta.sha256);
+    have.add(name);
+    await kv.set("lexicon:installed", [...have]);
+  }
+  return lexiconStatus(lang, kind);
+}
+
+export async function lexiconRemove(lang = "ar", kind = "words") {
+  const have = new Set((await kv.get("lexicon:installed")) || []);
+  for (const name of namesFor(lang, kind)) {
+    have.delete(name);
+    await kv.set(`lexicon:${name}`, null);
+    await remember(name, null);
+  }
+  await kv.set("lexicon:installed", [...have]);
+  return lexiconStatus(lang, kind);
+}
+
+/** A downloaded dictionary, unpacked and ready for web/js/lexicon/ (arabic.js, romance.js, ...).
+ * The Japanese one is binary (kuromoji.js): an ArrayBuffer; so are text reading's files (web/js/ocr.js). */
+export async function lexiconData(name) {
+  const blob = await kv.get(`lexicon:${name}`);
+  if (!blob) return null;
+  if (name === "ja" || name.startsWith("ocr-")) return new Response(new Blob([blob]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  return gunzipJson(blob);
+}

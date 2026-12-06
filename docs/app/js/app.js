@@ -1,3 +1,1850 @@
-import{AUDIBLE_MESSAGE as Ke,AUDIO_TYPES as Xe,isAudibleFile as Qe}from"./audiobooks.js";import"./dliclass.js";import"./game/boat.js";import"./game/pondscenes.js";import{webReelSurface as Ze}from"./web-reels.js";import{mountInstallButton as et}from"./web-install.js";import{startBadge as tt}from"./social.js";import{initSwipe as nt}from"./swipe.js";import{installSelectSheets as rt}from"./components/selectsheet.js";import{blockStrayDrops as at}from"./filedrop.js";import{isNewer as ot,showUpdateNotice as it}from"./updatenotice.js";import{icon as ge}from"./icons.js";import{detectLanguage as st,setLang as ct,setStudyLanguage as lt,studyLanguage as L}from"./languages.js";import{chosenCountry as dt,handmadeOnly as ut,youtubeHome as pt}from"./youtube-home.js";import{startTranslating as ft,translateHtml as mt}from"./i18n.js";import{applyTabNames as ht}from"./tabnames.js";import{startListenSync as gt}from"./listensync.js";import{isSaved as wt,savedSites as we,setSite as yt}from"./browser-sites.js";import{addUploadedVideo as bt,checkFeeds as vt,fillLanguages as St,handle as _t,wordLang as kt}from"./backend.js";import{keepDeviceChoice as Et,onJob as Tt,resumeLocal as xt}from"./transcribe-service.js";import{onReels as Lt}from"./reels-phone.js";import{anki as ye,onAnki as At,requestAnkiSync as B}from"./anki-phone.js";import{CALENDAR_SCOPE as be,DRIVE_SCOPE as D,FILES_SCOPE as ve,RECONNECT_EVENT as Se,TASKS_SCOPE as _e,accessToken as ee,drive as G,signIn as Ct,useWebToken as ke,webPassLeft as F}from"./drive.js";import{mountLanguageSwitch as $t,withLearningList as It}from"./components/langswitch.js";import{loadParked as Ot,maybeRestore as Nt,parked as Pt}from"./reset.js";import{App as k,AppBadge as S,AppUpdater as I,Filesystem as A,GoogleDriveAuth as f,NativeHttp as te,Share as Ee,TamkeenClipboard as Te,TamkeenSpeech as Rt,GOOGLE_WEB_CLIENT_ID as ne,finalUrl as Ut,isIOS as E,isNative as w,isWeb as m,webFetch as xe}from"./native.js";import{audio as T,kv as _,lib as v,loadLibrary as Mt,loadSettings as Bt,saveLibrary as q,saveSettingsPatch as re,settings as d}from"./store.js";import{MAX_BYTES as Dt,ankiImageField as Gt,ankiName as Ft,cleanMeta as qt,pictureFile as j,pictureOf as ae}from"./cardpicture.js";import{audioCopy as Le,changeWaiting as Ae,driveFileId as W,flushSync as H,onSync as jt,requestSync as y,syncFresh as Wt,syncNow as V}from"./sync.js";import{renewInFrame as Ht}from"./webpass.js";import{importAgain as Vt,isLoadFailure as Jt,reloadOnce as zt,showLoadFailure as Yt}from"./pageretry.js";import{checkEvery as Kt,checkOnReturn as Xt,refreshMessage as Qt,shouldRedraw as Zt}from"./syncpace.js";import{sendNudge as en,setNudgeKey as tn,startNudges as nn}from"./syncnudge.js";import{refreshButton as rn}from"./components/refreshbutton.js";import{mountHelpButton as an}from"./components/helpbutton.js";import{fitTopBar as sn}from"./game/xpbadge.js";import{offerFix as oe}from"./components/fixit.js";import{placeToast as cn,toastMs as ln}from"./toaster.js";import{closeTopBox as dn,startGamepad as un}from"./gamepad.js";import{newUid as pn,toSrt as fn,toTxt as mn,toVtt as hn,vocabAnki as gn,vocabCsv as wn}from"./shared-logic.js";import{voiceTimes as ie}from"./cardvoice.js";import{vocabDeck as yn}from"./anki-export.js";import{ankiCard as bn}from"./review/fsrs.js";import{initScrollHints as vn}from"./scrollhint.js";import{applyPageSize as Sn,isAbsurdPageSize as _n,PAGE_SIZE_DEFAULT as kn}from"./textsize.js";import{sendSettings as Ce,startExtensionBridge as En}from"./web-extension.js";import{startSquircles as Tn}from"./squircle.js";Tn();export const platform="android";if(E){const e=document.querySelector('meta[name="viewport"]');e&&(e.content+=", maximum-scale=1"),document.documentElement.classList.add("ios")}let se=null;export function reelSurface(){if(m)return Ze();if(!w)return xn();const e=new Set;let t=null;return{async open({url:n,top:r,height:o}){if(se===null){const i=async c=>{try{return await(await fetch(new URL(c,import.meta.url))).text()}catch{return""}};se=`${await i("./reel-page.js")}
-${await i("./reel-embed.js")}`}t=await f.addListener("reelState",({state:i})=>{let c;try{c=JSON.parse(JSON.parse(i))}catch{return}if(c&&typeof c=="object")for(const s of e)s(c)}),await f.reelOpen({url:n,script:se,top:r,height:o})},load:n=>f.reelLoad({url:n}),do:(n,r=0)=>f.reelRun({script:`window.__tkReelDo && window.__tkReelDo(${JSON.stringify(n)}, ${Number(r)||0})`}).catch(()=>{}),layout:({top:n,height:r})=>f.reelLayout({top:n,height:r}).catch(()=>{}),close(){t&&t.remove(),f.reelClose().catch(()=>{})},onState(n){return e.add(n),()=>e.delete(n)}}}function xn(){const e=new Set;let t=null,n=0,r=null,o=0;const i=new Set,c=s=>{const l=new URL(s).pathname,a=!l.includes("/embed")&&!i.has(l);a&&i.add(l),r={ready:!a,t:0,d:20,paused:a,ends:0,nav:"",error:a?"signin":"",page:l},t&&(t.querySelector("span").textContent=a?`Preview: Instagram would ask for a sign-in here (${l})`:`Preview: ${l} would play here`)};return{async open({url:s,el:l}){t=document.createElement("div"),t.style.cssText="color:var(--ink-2);text-align:center;font-size: var(--fs-14);display:flex;flex-direction:column;gap:var(--s-12);align-items:center",t.innerHTML='<span></span><div><button type="button">‹ Previous</button> <button type="button">Next ›</button></div>';const[a,u]=t.querySelectorAll("button");let p=0;a.onclick=()=>{r.nav=`prev:${++p}`},u.onclick=()=>{r.nav=`next:${++p}`},l.append(t),c(s),n=setInterval(()=>{r.paused||(r.t+=.12,o&&r.t>=o&&(r.t=o,r.paused=!0,o=0),r.t>=r.d&&(r.t=0,r.paused=!0,r.ends++));for(const g of e)g({...r})},120)},async load(s){c(s)},do(s,l=0){s==="pause"?r.paused=!0:s==="play"?r.paused=!1:s==="seek"?r.t=l:s==="stopAt"&&(o=Number(l)||0)},layout(){},close(){clearInterval(n),t&&t.remove()},onState(s){return e.add(s),()=>e.delete(s)}}}export async function api(e,{method:t="GET",body:n}={}){const r=await _t(e,t,n);return t==="POST"&&(e==="/vocab"||e==="/vocab/batch")&&Ln(r),r}function Ln(e){import("./picturebatch.js").then(t=>t.cardsSaved(e)).catch(()=>{})}export function esc(e){return String(e??"").replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t])}export function h(e){const t=document.createElement("template");return t.innerHTML=e.trim(),t.content.firstElementChild}export function fmtDate(e){return e?new Date(e*1e3).toLocaleDateString(void 0,{year:"numeric",month:"short",day:"numeric"}):""}export function fmtDuration(e){if(!e)return"";const t=Math.round(e/60);return t>=60?`${Math.floor(t/60)} h ${t%60} min`:`${t} min`}export function fmtBytes(e){return e?e>=2**30?`${(e/2**30).toFixed(2)} GB`:`${Math.round(e/2**20)} MB`:"0 MB"}const O=new Map;export function on(e,t){return O.has(e)||O.set(e,new Set),O.get(e).add(t),()=>O.get(e).delete(t)}export function emit(e,t){for(const n of O.get(e)||[])try{n(t)}catch(r){console.error(r)}}export function toast(e,{error:t=!1,action:n,timeout:r=4e3,fix:o=!0}={}){return o&&!n&&oe(e)?h('<div class="toast"></div>'):cn(document.getElementById("toasts"),e,{error:t,ms:ln({error:t,action:n,timeout:r}),build:()=>{const i=h(`<div class="toast${t?" error":""}"><span></span></div>`);if(i.firstChild.textContent=e,n){const c=h('<button type="button"></button>');c.textContent=n.label,c.onclick=()=>{n.run(),i.remove()},i.append(c)}return i}})}export function requestNotifications(){}export const systemAccess={device:()=>E?"ios":w?"android":"web",state:w?async e=>(await f.permissionState({name:e})).state||"":null,openSettings:w?async()=>!!(await f.openAppSettings()).opened:null};const x=new Map;export async function audioUrl(e,{quiet:t=!1}={}){const n=v.episodes.find(r=>r.uid===e);if(n&&(n.audio_url||"").startsWith("drive:"))return t&&m&&!x.has(e)?"":Bn(n);if(n&&n.remote_audio&&d.signed_in){if(x.has(e))return x.get(e);try{toast("Loading audio…");const r=await Le(e);if(r){const o=URL.createObjectURL(r);return x.set(e,o),o}}catch(r){t||toast(`Couldn't load the synced audio, streaming the original instead. (${r.message})`,{error:!0})}}return n?n.audio_url:""}export async function googleIdToken({host:e=null}={}){if(m)return In(e);if(!w)throw new Error("Connecting works in the installed app.");if(E)return{token:(await f.getIdToken({})).idToken};const t=Array.from(crypto.getRandomValues(new Uint8Array(16)),i=>i.toString(16).padStart(2,"0")).join(""),n=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)),r=Array.from(new Uint8Array(n),i=>i.toString(16).padStart(2,"0")).join("");return{token:(await f.getIdToken({serverClientId:ne,nonce:r})).idToken,nonce:t}}const C="tk_web_signin",$e="tk_web_quiet_try",J="tk_web_quiet_fail";function Ie(e){return Array.from(crypto.getRandomValues(new Uint8Array(e)),t=>t.toString(16).padStart(2,"0")).join("")}export async function goToGoogleSignIn({quiet:e=!1,renew:t=!1,tasks:n=!1,calendar:r=!1,files:o=!1,then:i=null}={}){const c=Ie(16),s=Ie(16),l=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(c)),a=Array.from(new Uint8Array(l),g=>g.toString(16).padStart(2,"0")).join(""),u=JSON.stringify({nonce:c,state:s,back:location.hash||"#/",quiet:e,renew:t||n||r||o,then:i,at:Date.now()});try{sessionStorage.setItem(C,u),e&&localStorage.setItem($e,String(Date.now()))}catch{if(e)return!1}try{localStorage.setItem(C,u)}catch{}const p=new URLSearchParams({client_id:ne,response_type:"id_token token",scope:`openid email ${D}${n?` ${_e}`:""}${r?` ${be}`:""}${o?` ${ve}`:""}`,include_granted_scopes:"true",redirect_uri:location.origin+location.pathname,nonce:a,state:s});return d.google_email&&p.set("login_hint",d.google_email),e?p.set("prompt","none"):d.google_email||p.set("prompt","select_account"),location.href=`https://accounts.google.com/o/oauth2/v2/auth?${p}`,!0}export const SITE_SIGNIN_KEY="tk_site_signin";export function siteAgeAnswer(e,t=Date.now()){let n=null;try{n=JSON.parse(e||"null")}catch{return""}if(!n||t-(Number(n.at)||0)>900*1e3)return"";const r=String(n.age||"");return r==="ok"||/^\d{4}-(0[1-9]|1[0-2])$/.test(r)?r:""}async function An(){let e=null;try{e=localStorage.getItem(SITE_SIGNIN_KEY),localStorage.removeItem(SITE_SIGNIN_KEY)}catch{}const t=siteAgeAnswer(e),{onlineAge:n}=await import("./agegate.js");t&&n(d.online_from)==="ask"&&await re({online_from:t}),history.replaceState(null,"",location.pathname+location.search+"#/"),document.getElementById("view").innerHTML='<div class="page"><p class="muted" style="text-align:center;margin-top:30vh">Opening Google…</p></div>',await goToGoogleSignIn()}let ce=!1;async function Cn(){if(!d.signed_in)return oe("signin",{run:async()=>{try{const e=await Ct();toast(`Signed in as ${e}`),V()}catch(e){toast(e.message,{error:!0})}}}),null;if(m&&F()<60*1e3&&!await Ne())return await goToGoogleSignIn({renew:!0,then:{refresh:!0}}),null;ce=!0;try{const e=await Wt();if(e.state==="error")throw new Error(e.error);return e.received}finally{ce=!1}}function le(){if(/^#\/(episode|chat|welcome|reels\/play)/.test(location.hash)||document.body.classList.contains("in-player")||[...document.querySelectorAll("audio, video")].some(t=>!t.paused&&!t.ended))return!0;const e=document.activeElement;return e&&e!==document.body&&e.matches("input, textarea, select, [contenteditable]")?!0:[...document.querySelectorAll('[role="dialog"], [role="alertdialog"], .modal-back, .tour')].some(t=>t.getClientRects().length>0)}function Oe(){try{return Date.now()-(Number(localStorage.getItem(J))||0)<360*60*1e3}catch{return!1}}function de(){try{localStorage.setItem(J,String(Date.now()))}catch{}window.dispatchEvent(new Event(Se))}async function Ne(){if(!m||!d.signed_in||!d.google_email||!navigator.onLine)return!1;const e=await Ht({clientId:ne,email:d.google_email,scope:`openid email ${D}`});if(!e||!String(e.scope).split(" ").includes(D))return!1;ke(e.token,e.expiresIn,e.scope);try{localStorage.removeItem(J)}catch{}return window.dispatchEvent(new Event(Pe)),!0}const Pe="tamkeen:drive-pass",$n=30*1e3;let Re=Date.now();document.addEventListener("visibilitychange",()=>{document.visibilityState==="visible"&&(Re=Date.now())});let N=null;function P(){return N||(N=(async()=>{if(!m||!d.signed_in||!d.google_email||F()>120*1e3||!navigator.onLine||document.visibilityState!=="visible")return"";if(await Ne())return V({changed:Ae()}).catch(()=>{}),"renewed";if(Date.now()-Re<$n||!Ae()||le()||Oe())return"";try{if(Date.now()-(Number(localStorage.getItem($e))||0)<600*1e3)return""}catch{return""}const e=new AbortController,t=setTimeout(()=>e.abort(),3e3);try{await fetch("https://www.google.com/generate_204",{mode:"no-cors",cache:"no-store",signal:e.signal})}catch{return""}finally{clearTimeout(t)}return le()?"":await goToGoogleSignIn({quiet:!0})?"went":""})().then(e=>(e!=="went"&&(N=null),e),()=>(N=null,""))),N}function In(e=null){if(!e)return goToGoogleSignIn(),new Promise(()=>{});const t=h(`<button type="button" class="primary google-signin">${On} Sign in with Google</button>`);return t.onclick=()=>{t.disabled=!0,goToGoogleSignIn()},e.append(t),new Promise(()=>{})}const On='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" style="vertical-align:-3px;background:#fff;border-radius:50%; corner-shape: round;padding:var(--s-4)"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.2-8.4 2.2-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>';export function idTokenEmail(e){try{const t=String(e||"").split(".")[1].replace(/-/g,"+").replace(/_/g,"/"),n=new TextDecoder().decode(Uint8Array.from(atob(t.padEnd(Math.ceil(t.length/4)*4,"=")),r=>r.charCodeAt(0)));return String(JSON.parse(n).email||"")}catch{return""}}function Nn(e){let t=null,n=null;try{t=JSON.parse(sessionStorage.getItem(C)||"null"),sessionStorage.removeItem(C)}catch{}try{n=JSON.parse(localStorage.getItem(C)||"null"),localStorage.removeItem(C)}catch{}return t||(n&&n.state===e&&Date.now()-(Number(n.at)||0)<900*1e3?n:null)}async function Pn(){const e=new URLSearchParams(location.hash.slice(1)),t=Nn(e.get("state"));history.replaceState(null,"",location.pathname+location.search+(t&&t.back||"#/"));const n=!!(t&&t.quiet);if(n&&(e.get("error")||e.get("state")!==t.state)){de();return}if(e.get("error")&&!t){d.signed_in&&de();return}if(e.get("error")){toast(e.get("error")==="access_denied"?"Sign-in was cancelled.":"Google didn't sign you in.",{error:!0});return}if(!t||e.get("state")!==t.state){toast("That sign-in came back without being asked for here. Try again.",{error:!0});return}const r=n||!!t.renew,o=idTokenEmail(e.get("id_token")),i=(e.get("scope")||"").split(" "),c=!!e.get("access_token")&&i.includes(D);if(c){ke(e.get("access_token"),e.get("expires_in"),e.get("scope"));try{localStorage.removeItem(J)}catch{}await re({signed_in:!0,google_email:o||d.google_email||""});const s=V({changed:!0});t.then&&t.then.refresh&&s.then(l=>toast(l.state==="error"?l.error:Qt(l.received),{error:l.state==="error"}))}else n&&de();if(r)t.renew&&c&&!(t.then&&(t.then.tasks||t.then.calendar||t.then.files))&&toast("Reconnected to Google.");else{let s=!1;try{await(await import("./social.js")).connectWithIdToken({token:e.get("id_token"),nonce:t.nonce}),s=!0}catch(l){l.age||toast(l.message||"Couldn't sign in to Friends.",{error:!0})}(c||s)&&toast(o?`Signed in as ${o}`:"Signed in."),(c||s)&&/^#\/welcome/.test(location.hash)&&d.onboarded&&d.study_language&&(history.replaceState(null,"",location.pathname+location.search+"#/"),await saveSettings({welcome_seen:!0}))}if(!c&&!n&&toast("Syncing needs Tamkeen's private Drive folder: sign in again and leave that box ticked.",{error:!0}),t.then&&t.then.tasks&&(!e.get("access_token")||!i.includes(_e)?toast("Google Tasks wasn't allowed, so the task couldn't be added.",{error:!0}):((await import("./googletasks.js")).useTasksToken(e.get("access_token"),e.get("expires_in")),import("./review/sendtask.js").then(s=>s.sendReviewTask(t.then.tasks)).catch(s=>toast(s.message||"Couldn't send the task.",{error:!0})))),t.then&&t.then.calendar){const{task:s,time:l}=t.then.calendar;!e.get("access_token")||!i.includes(be)?toast("Google Calendar wasn't allowed, so the review couldn't be added.",{error:!0}):((await import("./googlecalendar.js")).useCalendarToken(e.get("access_token"),e.get("expires_in")),import("./review/sendtask.js").then(a=>a.sendReviewEvent(s,l)).catch(a=>toast(a.message||"Couldn't add the review to Google Calendar.",{error:!0})))}t.then&&t.then.files&&(c&&i.includes(ve)?toast("Sharing is allowed. Press Add again to share the recording with the class.",{timeout:8e3}):toast("Sharing in Google Drive wasn't allowed, so the recording can't go to the class.",{error:!0})),r||(emit("feeds",{refreshed:!0}),window.dispatchEvent(new HashChangeEvent("hashchange")))}const $=e=>`clip:${e}`;export async function shareClip(e){const t=e.clip?null:ie(e);if(!e.clip&&!t)return null;const n=await z(e.id);return n?{blob:n,times:t||{start:e.start,end:e.end,sent_start:e.sent_start,sent_end:e.sent_end}}:null}export async function saveVoice(e,t,n){const r=v.vocab.find(i=>i.uid===e);if(!r||r.clip||ie(r))return r||null;await T.put($(e),t),Y.delete(e),Object.assign(r,{voice:JSON.stringify(n),updated_at:Date.now()/1e3});const o=new Set(await _.get("pending_clips")||[]);return o.add(e),await _.set("pending_clips",[...o]),q(),y(),r}async function z(e){let t=await T.get($(e));if(!t&&d.signed_in){const n=await W(`c_${e}.ogg`).catch(()=>null);n&&(t=await G.downloadBlob(n),await T.put($(e),t))}return t||null}export async function saveClip(e,t,n){const r=v.vocab.find(i=>i.uid===e);if(!r)return;await T.put($(e),t),Object.assign(r,{clip:1,start:n.start,end:n.end,sent_start:n.sent_start,sent_end:n.sent_end,updated_at:Date.now()/1e3});const o=new Set(await _.get("pending_clips")||[]);o.add(e),await _.set("pending_clips",[...o]),q(),y()}export const saveRecording=(e,t,n)=>saveVoice(e,t,n);export async function forgetPhotos(){if(!(!A||E))try{const{files:e}=await A.readdir({path:"Pictures",directory:"EXTERNAL"});for(const t of e||[]){const n=typeof t=="string"?t:t&&t.name;n&&/^JPEG_\d{8}_\d{6}_\d*\.jpg$/i.test(n)&&await A.deleteFile({path:`Pictures/${n}`,directory:"EXTERNAL"}).catch(()=>{})}}catch{}}async function Rn(e){try{const t=new Uint8Array(await e.slice(0,12).arrayBuffer()),n=String.fromCharCode(...t.subarray(0,4)),r=n==="RIFF"&&String.fromCharCode(...t.subarray(8,12))==="WAVE"?"audio/wav":n==="OggS"?"audio/ogg":"";return r&&r!==e.type?new Blob([e],{type:r}):e}catch{return e}}const Y=new Map;export async function clipUrl(e){if(Y.has(e.id))return Y.get(e.id);const t=await z(e.id);if(!t)throw new Error("This word's audio isn't on this phone yet. Sync and try again.");const n=URL.createObjectURL(await Rn(t));return Y.set(e.id,n),n}const R=e=>`pic:${e}`,U=new Map;export async function pictureUrl(e,t){const n=j(e.uid||e.id,t);if(!n)throw new Error("This card's picture can't be shown.");if(U.has(n))return U.get(n);let r=await T.get(R(n));if(!r&&d.signed_in){const i=await W(n).catch(()=>null);i&&(r=await G.downloadBlob(i),await T.put(R(n),r))}if(!r)throw new Error("This card's picture isn't on this device yet. Sync and try again.");const o=URL.createObjectURL(r.type&&r.type.startsWith("image/")?r:new Blob([r],{type:"image/jpeg"}));return U.set(n,o),o}export async function savePicture(e,t,n){const r=v.vocab.find(l=>l.uid===e&&!l.deleted),o=qt(n);if(!r||!o)throw new Error("Couldn't keep this picture.");if(!t||t.size>Dt)throw new Error("That picture is empty or too large.");const i=j(e,o);await T.put(R(i),t);const c=ae(r);Object.assign(r,{picture:JSON.stringify(o),updated_at:Date.now()/1e3});const s=new Set(await _.get("pending_pictures")||[]);return s.add(i),await _.set("pending_pictures",[...s]),c&&c.v!==o.v&&Ue(e,c),q(),y(),{...r,id:r.uid}}export async function removePicture(e){const t=v.vocab.find(r=>r.uid===e&&!r.deleted);if(!t)throw new Error("Not found.");const n=ae(t);return Object.assign(t,{picture:"",updated_at:Date.now()/1e3}),n&&Ue(e,n),q(),y(),{...t,id:t.uid}}function Ue(e,t){const n=j(e,t);if(!n)return;T.delete(R(n)).catch(()=>{});const r=U.get(n);r&&(URL.revokeObjectURL(r),U.delete(n))}export const speechPlugin=Rt,makeComputerVoice=null;export function buzz(e="tick"){if(!(d.haptics===!1||!navigator.vibrate))try{navigator.vibrate(e==="success"?[14,50,22]:8)}catch{}}export async function readClipboard(){return Te?(await Te.read()).text||"":navigator.clipboard.readText()}export async function fetchPage(e){let t=String(e||"").trim();if(t&&!/^[a-z][a-z0-9+.-]*:\/\//i.test(t)&&(t=`https://${t}`),!/^https?:\/\/[^\s/]+/i.test(t))throw new Error("Paste a web address, like https://example.com/article");if(m){let r;try{r=await xe(t,{headers:{"Accept-Language":"ar,en;q=0.8"}})}catch{throw new Error("Couldn't reach that site. Check the address and your connection.")}if(r.status>=400)throw new Error(`The site answered with an error (${r.status}).`);return{url:Ut(r,t),html:await r.text()}}if(!w)throw new Error("Importing pages works in the installed Android app.");let n;try{n=await te.get({url:t,responseType:"text",connectTimeout:15e3,readTimeout:3e4,headers:{"User-Agent":"Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36","Accept-Language":"ar,en;q=0.8"}})}catch{throw new Error("Couldn't reach that site. Check the address and your connection.")}if(n.status>=400)throw new Error(`The site answered with an error (${n.status}). Try opening it in the app's browser and pressing the round teal button there.`);return{url:n.url||t,html:typeof n.data=="string"?n.data:String(n.data||"")}}export async function appleJson(e){if(!/^https:\/\/itunes\.apple\.com\//.test(e))throw new Error("Only requests to Apple's podcast directory are allowed here.");try{if(w){const n=await te.get({url:e,connectTimeout:15e3,readTimeout:3e4});if(n.status>=400)throw new Error(String(n.status));return typeof n.data=="string"?JSON.parse(n.data):n.data}const t=await fetch(e);if(!t.ok)throw new Error(String(t.status));return await t.json()}catch{throw new Error("Couldn't reach Apple's podcast directory. Check your connection.")}}export async function ytRequest({url:e,method:t="GET",headers:n={},body:r}){if(m){let i;try{i=await xe(e,{method:t,headers:n,body:r??void 0})}catch{throw new Error("Couldn't reach YouTube. Check your connection.")}return{status:i.status,text:await i.text()}}if(!w)throw new Error("Adding YouTube videos works in the installed Android app.");let o;try{const i=/json/i.test(n["Content-Type"]||"");o=await te.request({url:e,method:t,headers:n,responseType:"text",connectTimeout:15e3,readTimeout:3e4,data:r==null?void 0:i?JSON.parse(r):r})}catch{throw new Error("Couldn't reach YouTube. Check your connection.")}return{status:o.status,text:typeof o.data=="string"?o.data:JSON.stringify(o.data??"")}}export function netflixBridge(){return null}export async function netflixSupport(){const{extensionHere:e,unavailableReason:t}=await import("./netflix.js"),n=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||"")||window.matchMedia("(pointer: coarse)").matches,r=m&&!n&&!E&&e(),o=t({platform:"android",web:m,ios:E,phone:n,extension:r});return{ok:!o,reason:o,extension:r}}export async function openNetflix(){const{browseStart:e,unavailableText:t}=await import("./netflix.js"),{ok:n,reason:r}=await netflixSupport();if(!n)throw new Error(t(r).lines[0]);Ce(),window.open(e(),"_blank","noopener")}export async function openYouTube(e=""){if(m){location.hash=e?`#/youtube?u=${encodeURIComponent(e)}`:"#/youtube";return}return openBrowser(e||pt(L(),{mobile:!0,country:dt(L()),handmade:ut()}),{reading:!1})}async function Un(){try{const e=await(await fetch(new URL("./youtube-browser.js",import.meta.url))).text(),{followedChannels:t}=await import("./ytfollow.js"),n=t(d.youtube_follows).map(r=>r.name);return`window.__tamkeenFollowing=${JSON.stringify(n)};${await Mn()}${e}`}catch{return""}}async function Mn(){try{const[{DUB_TEXT:e,TAG_TEXT:t,tagText:n},{MAX_SECONDS:r},{t:o},{LANGUAGE_CODES:i,langInfo:c},{aiKey:s}]=await Promise.all([import("./ytcaptiontag.js"),import("./ytgemini.js"),import("./i18n.js"),import("./languages.js"),import("./define-service.js")]),l=(v.episodes||[]).filter(u=>!u.deleted&&u.model==="youtube-gemini").map(u=>String(u.guid)),a={lang:L(),taught:i,made:l,max:r,text:o(n({captions:"none",seconds:0},{hasKey:!!s("gemini")})),long:o(t.long),dub:o(e,o(c(L()).name))};return`window.__tamkeenCaptionTag=${JSON.stringify(a)};`}catch{return""}}export async function openYouTubeLink(e){const{isYouTubeAddress:t,videoId:n}=await import("./ytcaptions.js");if(t(e)){if(n(e))try{const{watchVideo:r}=await import("./youtube.js");await r(e),emit("feeds",{refreshed:!0});return}catch(r){if(r.quiet)return;toast(`${r.message||"Couldn't open this video here."} Opening it on YouTube instead.`)}if(m){window.open(e,"_blank","noopener");return}try{window.__apsAudio&&window.__apsAudio.pause()}catch{}await openBrowser(e,{reading:!1})}}let ue=!1;async function Me(e){const{parseChatLink:t,parseTamkeenLink:n}=await import("./applink.js"),r=t(e);if(r){location.hash=`#/chat/${r}`;return}const o=n(e);if(!(!o||ue)){if(!d.welcome_seen||!d.study_language){toast("Choose the language you're learning first, then open the video again.",{error:!0});return}ue=!0;try{f&&f.closeBrowser().catch(()=>{}),toast("Getting captions…");const{watchVideo:i}=await import("./youtube.js");await i(o.videoId,o.at),emit("feeds",{refreshed:!0})}catch(i){i.quiet||toast(i.message||"Couldn't open this video.",{error:!0})}finally{ue=!1}}}let pe=!1,Be=!1;export async function openBrowser(e="",{instagramSignIn:t=!1,reading:n=!0}={}){if(m&&n&&!t&&!/^https?:/i.test(e)){location.hash="#/sites";return}if(!w){window.open(/^https?:/i.test(e)?e:"https://www.google.com","_blank","noopener"),toast("Copy the address of the page you want and paste it under “Add a webpage”.");return}const{extractorSource:r,saveArticle:o}=await import("./pageimport.js");Be||(Be=!0,f.addListener("pageImport",async({result:s})=>{let l;try{let a=JSON.parse(s||"null");typeof a=="string"&&(a=JSON.parse(a));const u=await o(a);l=`Imported “${u.title}” (${u.words} words). It's in My webpages.`,emit("feeds",{refreshed:!0})}catch(a){l=a.message||"Couldn't import this page."}f.browserToast({text:l}).catch(()=>{})}),f.addListener("youtubeVideo",async({id:s,at:l})=>{if(!pe){pe=!0;try{f.browserToast({text:"Getting captions…"}).catch(()=>{});const{watchVideo:a}=await import("./youtube.js");await a(s,typeof l=="number"?l:null,{beforeOffer:()=>f.closeBrowser()}),emit("feeds",{refreshed:!0}),await f.closeBrowser()}catch(a){if(a.quiet)return;f.browserToast({text:a.message||"Couldn't open this video."}).catch(()=>{})}finally{pe=!1}}}),f.addListener("youtubeFollow",async({url:s})=>{try{const l=new URL(s).searchParams,a=(l.get("name")||"").replace(/\s+/g," ").trim();if(!a)return;const u=l.get("on")==="1",{setFollow:p}=await import("./ytfollow.js");await saveSettings({youtube_follows:p(d.youtube_follows,{name:a,id:l.get("id")||"",image:l.get("image")||"",lang:L()},u,Math.floor(Date.now()/1e3))}),emit("feeds",{refreshed:!0}),f.browserToast({text:u?`Following ${a}. It's in Content under YouTube.`:`Stopped following ${a}.`}).catch(()=>{})}catch(l){f.browserToast({text:l.message||"Couldn't follow this channel."}).catch(()=>{})}}),f.addListener("browserSite",async({url:s})=>{try{const l=new URL(s).searchParams,a=l.get("u")||"",u=l.get("do")==="remove",p=u?!1:!wt(d.browser_sites,a);await saveSettings({browser_sites:yt(d.browser_sites,{url:a,title:l.get("t")||""},p,Math.floor(Date.now()/1e3))}),await f.browserSites({sites:JSON.stringify(we(d.browser_sites))}),emit("browser_sites",{}),u||f.browserToast({text:p?"Saved to your start page.":"Taken off your start page."}).catch(()=>{})}catch(l){f.browserToast({text:l.message||"Couldn't save this site."}).catch(()=>{})}}),f.addListener("instagramSignedIn",()=>emit("instagram",{signed_in:!0})));const{homeHtml:i}=await import("./browser-home.js"),c=we(d.browser_sites);await f.browserSites({sites:JSON.stringify(c)}).catch(()=>{}),await f.openBrowser({url:e,extractor:await r(),youtube:await Un(),home:mt(i(d.study_language||"",c)),closeOnInstagramSignIn:!!t,forReading:!!n&&!t})}export async function openInstagramSignIn(){if(m)throw new Error("Reels play in the installed app.");if(!w){setTimeout(()=>emit("instagram",{signed_in:!0}),1200);return}return openBrowser("https://www.instagram.com/accounts/login/",{instagramSignIn:!0})}async function De(){if(!(!w||!d.signed_in))try{await f.setMediaToken({token:await ee()})}catch(e){console.warn(e)}}async function Bn(e){if(!d.signed_in)throw new Error("Sign in with Google (Settings) to watch videos stored in your Drive.");if(!e.remote_audio)throw new Error("This video is still uploading from your computer.");if(m){if(x.has(e.uid))return x.get(e.uid);const n=await W(e.audio_url.slice(6));if(!n)throw new Error("The video isn't in your Google Drive any more.");if(navigator.serviceWorker&&navigator.serviceWorker.controller)return await ee(),new URL(`_drive/${encodeURIComponent(n)}`,document.baseURI).href;toast("Loading video…");const r=URL.createObjectURL(await G.downloadBlob(n));return x.set(e.uid,r),r}if(!w)throw new Error("Videos play in the installed app.");await De();const t=await W(e.audio_url.slice(6));if(!t)throw new Error("The video isn't in your Google Drive any more.");return E?`tkdrive://media/${t}`:`${location.origin}/_drive/${t}`}const Dn=/\.(mp4|m4v|mov|webm|mkv|avi|3gp)$/i,Gn=/\.(m4b|mp3|m4a|aac|ogg|oga|opus|flac|wav|wma|amr|mka|aiff|aif)$/i;function Fn(e){return new Promise(t=>{const n=document.createElement("video"),r=URL.createObjectURL(e),o=i=>{URL.revokeObjectURL(r),t(Number.isFinite(i)?i:null)};n.preload="metadata",n.onloadedmetadata=()=>o(n.duration),n.onerror=()=>o(null),setTimeout(()=>o(null),8e3),n.src=r})}export function ownFilesBlocked(){return d.signed_in?"":"Sign in with Google (Settings) first: your files are stored in your Drive."}export async function uploadVideo(e,t,{book:n=null,transcribe:r=!0,title:o="",recording:i=!1,duration:c=null,lesson:s=!1}={}){if(Qe(e.name))throw new Error(Ke);if(ownFilesBlocked())throw new Error(ownFilesBlocked());let l=(e.name.match(Gn)||[])[1];if((n||i||s)&&!l&&/\.webm$/i.test(e.name)&&(l="webm"),i&&!l)throw new Error("That recording couldn't be read. Try again.");const a=!!l||(e.type||"").startsWith("audio/");if((n||s)&&!a)throw new Error("Choose audio files (MP3, M4B, M4A, AAC, OGG, Opus, FLAC, WAV…).");const u=a?l:(e.name.match(Dn)||[])[1];if(!a&&!u&&!(e.type||"").startsWith("video/"))throw new Error("Choose a video file (MP4, MOV, WebM, MKV, AVI, 3GP) or an audio file (MP3, M4A, M4B, WAV, OGG, Opus, FLAC, AAC).");const p=`.${(u||(a?"mp3":"mp4")).toLowerCase()}`,g=l&&Xe[`.${l.toLowerCase()}`]||e.type||(a?"audio/mpeg":"video/mp4"),M=`e${pn().slice(1)}`,Z=`v_${M}${p}`,Je=i&&c>0?c:await Fn(e),ze=await G.uploadLarge(Z,e,g,t),me=await _.get("drive_files")||{};me[Z]=ze,await _.set("drive_files",me);const Ye=String(o||"").replace(/\s+/g," ").trim().slice(0,300)||e.name.replace(/\.[^.]+$/,"")||(a?"Audio":"Video"),he=await bt({uid:M,title:Ye,driveName:Z,mime:g,duration:Je,audio:a,file:e,book:n,transcribe:r,lesson:!!s});return{...he,note:he.here?"It's being transcribed now.":"Your computer transcribes it the next time it syncs."}}async function qn(e){let t;if(t=e.match(/\/api\/episodes\/(\w+)\/export\/(txt|srt|vtt)$/)){const n=await api(`/episodes/${t[1]}/transcript`),r=n.segments;return t[2]==="txt"?mn(r,n.episode.title):t[2]==="srt"?fn(r):hn(r)}if(t=e.match(/\/api\/vocab\/export\/(csv|anki)(?:\?ids=([^&]*))?$/)){const n=Ge(t[2]);return t[1]==="csv"?wn(n):gn(n)}throw new Error("Unknown export.")}function Ge(e){const t=L(),n=v.vocab.filter(r=>!r.deleted&&kt(r)===t).sort((r,o)=>o.created_at-r.created_at);return e===void 0?n:decodeURIComponent(e).split(",").map(r=>n.find(o=>o.uid===r)).filter(Boolean)}function jn(e){const t=e.match(/\/api\/vocab\/export\/apkg(?:\?ids=([^&]*))?$/);return yn(Ge(t[1]),{asset:n=>fetch(n),review:d.game_state&&d.game_state.review||{},reviewed:(n,r)=>bn((v.reviews||{})[n],r),decks:ye.deckNames(),language:d.study_language,audioFor:Fe,pictureFor:Wn})}async function Wn(e){const t=ae(e),n=j(e.uid,t);if(!n)return null;const r=await T.get(R(n));if(!r)return null;const o=Ft(e.uid,t);return{name:o,bytes:new Uint8Array(await r.arrayBuffer()),field:Gt(t,o)}}async function Fe(e){if(e.clip)return{key:$(e.uid),load:()=>z(e.uid)};const t=e.start!=null||e.sent_start!=null?v.episodes.find(r=>r.uid===e.episode_uid):null;if(t&&t.remote_audio&&!(t.audio_url||"").startsWith("drive:"))return{key:t.uid,load:()=>Le(t.uid)};const n=ie(e);return n?{key:$(e.uid),load:()=>z(e.uid),times:n}:null}async function qe(e,t){let r="";for(let o=0;o<t.length||o===0;o+=393216){let i="";for(let s=o;s<Math.min(o+393216,t.length);s+=32768)i+=String.fromCharCode(...t.subarray(s,Math.min(s+32768,o+393216,t.length)));const c={path:e,data:btoa(i),directory:"CACHE"};o===0?r=(await A.writeFile(c)).uri:await A.appendFile(c)}return r}export async function download(e,t){try{const n=/\/api\/vocab\/export\/apkg/.test(e),r=n?await jn(e):await qn(e);if(w){const o=n?await qe(t,r):(await A.writeFile({path:t,data:r,directory:"CACHE",encoding:"utf8"})).uri;await Ee.share({title:t,files:[o]})}else{const o=document.createElement("a");o.href=URL.createObjectURL(new Blob([r],{type:n?"application/octet-stream":"text/plain;charset=utf-8"})),o.download=t,o.click()}}catch(n){/cancel/i.test(n.message||"")||toast(n.message,{error:!0})}}export async function saveFile(e,t){try{if(w){const n=await qe(t,new Uint8Array(await e.arrayBuffer()));await Ee.share({title:t,files:[n]})}else{const n=document.createElement("a");n.href=URL.createObjectURL(e),n.download=t,document.body.append(n),n.click(),n.remove(),setTimeout(()=>URL.revokeObjectURL(n.href),6e4)}}catch(n){/cancel/i.test(n.message||"")||toast(n.message,{error:!0})}}export const state={status:{settings:d}};export function applySettings(e){const t=document.documentElement;m?t.dataset.theme="dark":e.theme==="light"||e.theme==="dark"?t.dataset.theme=e.theme:delete t.dataset.theme,t.style.setProperty("--ar-size",`${e.font_size||26}px`),Sn(e.page_font_size),lt(e.study_language),_n(e.page_font_size)&&!fe&&(fe=!0,saveSettings({page_font_size:kn}).catch(()=>{}).finally(()=>{fe=!1}))}let fe=!1;export async function saveSettings(e){e=It(e);const t=JSON.stringify(d.key_times||{}),n=JSON.stringify(d.learning_times||{}),r=await re(e);return Pt()&&await Nt(r)?(location.reload(),r):(applySettings(r),JSON.stringify(r.key_times||{})!==t&&y(5e3),"game_state"in e&&y(9e4),"youtube_follows"in e&&y(3e4),"browser_sites"in e&&y(3e4),"grammar_progress"in e&&y(3e4),"lesson_state"in e&&y(3e4),"file_folders"in e&&y(3e4),"controller_map"in e&&y(3e4),("study_goal"in e||"study_goals"in e)&&y(3e4),JSON.stringify(r.learning_times||{})!==n&&y(3e4),m&&Ce(),r)}export async function loadStatus(){return state.status}export function showMenu(e,t,n,r){const o=document.getElementById("ctxmenu");if(o.innerHTML="",n){const c=h('<div class="label ar"></div>');c.textContent=n,ct(c,st(n)),o.append(c)}for(const c of r){const s=h('<button type="button" role="menuitem"></button>');s.textContent=c.label,c.icon&&s.insertAdjacentHTML("afterbegin",`${c.icon} `),s.onclick=()=>{hideMenu(),c.run()},o.append(s)}o.hidden=!1;const i=o.getBoundingClientRect();o.style.left=`${Math.max(8,Math.min(e,innerWidth-i.width-8))}px`,o.style.top=`${Math.max(8,Math.min(t,innerHeight-i.height-8))}px`}export function hideMenu(){document.getElementById("ctxmenu").hidden=!0}document.addEventListener("pointerdown",e=>{e.target.closest("#ctxmenu")||hideMenu()},!0);const b=e=>{let t=null;return()=>t||=e().catch(n=>{throw t=null,n})},je={home:b(()=>import("./pages/home.js")),library:b(()=>import("./pages/library.js")),player:b(()=>import("./pages/player.js")),vocab:b(()=>import("./pages/vocab.js")),search:b(()=>import("./pages/search.js")),settings:b(()=>import("./pages/settings.js")),welcome:b(()=>import("./pages/welcome.js")),friends:b(()=>import("./pages/friends.js")),chat:b(()=>import("./pages/chat.js")),discover:b(()=>import("./pages/discover.js")),reels:b(()=>import("./pages/reels.js")),books:b(()=>import("./pages/books.js")),youtube:b(()=>import("./web-youtube.js")),sites:b(()=>import("./web-sites.js"))},Hn=[[/^$/,"home",()=>({})],[/^library$/,"library",()=>({})],[/^feed\/(\w+)$/,"library",e=>({feedId:e[1]})],[/^discover$/,"discover",()=>({})],[/^reels$/,"reels",()=>({})],[/^reels\/play$/,"reels",()=>({play:!0})],[/^books$/,"books",()=>({})],[/^youtube$/,"youtube",()=>({})],[/^sites$/,"sites",()=>({})],[/^episode\/(\w+)$/,"player",e=>({id:e[1]})],[/^vocab$/,"vocab",()=>({})],[/^search$/,"search",()=>({})],[/^settings$/,"settings",()=>({})],[/^welcome$/,"welcome",()=>({})],[/^friends$/,"friends",()=>({})],[/^class$/,"friends",()=>({tab:"class"})],[/^chat\/([\w-]+)$/,"chat",e=>({friendId:e[1]})]],Vn={home:"home",library:"library",discover:"library",reels:"library",youtube:"library",sites:"library",books:"library",vocab:"vocab",search:"search",settings:"settings",friends:"friends",chat:"friends"},Jn=()=>new Promise(e=>{if(typeof document>"u"||!document.hidden)return e();const t=()=>{document.hidden||(document.removeEventListener("visibilitychange",t),e())};document.addEventListener("visibilitychange",t)});let We=!1;function zn(){if(We)return;We=!0;const e=t=>typeof requestIdleCallback=="function"?requestIdleCallback(t,{timeout:5e3}):setTimeout(t,0);setTimeout(()=>e(async()=>{for(const[t,n]of Object.entries(je)){await Jn(),Ve(t);try{await n()}catch{}}}),4e3)}const He=new Set;function Ve(e){const t=typeof window<"u"&&window.__tkPages&&window.__tkPages[e];if(Array.isArray(t))for(const n of t){if(typeof n!="string"||He.has(n))continue;He.add(n);const r=document.createElement("link");r.rel="modulepreload",r.href=n,document.head.append(r)}}let K=null,X=0;async function Q(){const e=location.hash.replace(/^#\/?/,""),[t,n]=e.split("?");if(K){try{K()}catch(p){console.error(p)}K=null}hideMenu();const r=document.getElementById("view"),o=!!r.querySelector(":scope > .boot-mark");o||(r.innerHTML=""),r.scrollTop=0;let i=Hn.find(([p])=>p.test(t));if(!i){location.hash="#/";return}const[c,s,l]=i,a=Vn[s]||"";document.querySelectorAll("[data-nav]").forEach(p=>p.classList.toggle("active",p.dataset.nav===a)),ht(),document.body.classList.toggle("in-player",s==="player"||s==="chat"||s==="reels"&&t.startsWith("reels/play")),window.dispatchEvent(new Event("routed"));const u=++X;try{Ve(s);const p=await Vt(je[s]);if(u!==X)return;o&&(r.innerHTML="");const g=await p.render(r,{...l(t.match(c)),query:new URLSearchParams(n||"")})||null;if(u!==X){g&&g();return}K=g,zn()}catch(p){if(console.error(p),u!==X)return;if(Jt(p)){if(m&&await zt())return;Yt(r);return}r.innerHTML='<div class="page"><div class="card"><h2>Something went wrong</h2><p class="muted"></p></div></div>',r.querySelector("p").textContent=p.message}}export async function versionBanner(){const{APP_VERSION:e}=await import("./version.js"),{versionBanner:t}=await import("./versionbanner.js");t(e)}function Yn(){const e=n=>(/^#\/chat\/([\w-]+)/.exec(n||"")||[])[1]||"",t=async({friend:n,title:r,text:o})=>{if(!("Notification"in window)||Notification.permission!=="granted")return;const i={body:o,icon:"icons/icon-256.png",tag:`chat-${n}`,data:{hash:`#/chat/${n}`}},c=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration().catch(()=>null);if(c)return c.showNotification(r,i);const s=new Notification(r,i);s.onclick=()=>{window.focus(),location.hash=i.data.hash}};import("./chatnotify.js").then(({startChatNotifications:n})=>n({system:r=>S?S.notifyMessage(r):t(r),ask:async()=>{S?await S.allowNotification():"Notification"in window&&Notification.permission==="default"&&await Notification.requestPermission()}})).catch(()=>{}),S?(S.addListener("messageTapped",({friend:n})=>{n&&(location.hash=`#/chat/${n}`)}).catch(()=>{}),window.addEventListener("hashchange",()=>{const n=e(location.hash);n&&S.clearMessage({friend:n}).catch(()=>{})})):navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",n=>{n.data&&n.data.tamkeen==="open"&&e(n.data.hash)&&(location.hash=n.data.hash)})}const Kn="https://api.github.com/repos/christiangilkey/tamkeen/releases/latest";export async function checkForUpdate({manual:e=!1}={}){const{APP_VERSION:t}=await import("./version.js");if(m)return{current:t,latest:t,available:!1};try{if(!e&&(!t||t.startsWith("0.0.0")))return{current:t};const n=await fetch(Kn,{headers:{Accept:"application/vnd.github+json"}});if(!n.ok)return{current:t,error:`GitHub answered ${n.status}.`};const r=await n.json(),o=String(r.tag_name||"").replace(/^v/,"");if(!ot(o,t))return{current:t,latest:o,available:!1};const i=(r.assets||[]).find(s=>/^Tamkeen-.*-Android\.apk$/.test(s.name||"")&&String(s.browser_download_url||"").startsWith(Xn));document.getElementById("update-notice")?.remove();const c=E&&(r.assets||[]).some(s=>/^Tamkeen-.*-iPhone\.ipa$/.test(s.name||""));return it({latest:o,current:t,url:r.html_url,install:!E&&I&&i?s=>Qn(i,s):null,note:c?"Download the iPhone file (Tamkeen-…-iPhone.ipa) from the release page, then open it with AltStore. Your library stays as it is.":""}),{current:t,latest:o,available:!0}}catch{return{current:t,error:"Couldn't reach GitHub. Check your internet connection."}}}const Xn="https://github.com/christiangilkey/tamkeen/releases/download/";async function Qn(e,t){const{allowed:n}=await I.canInstall();if(!n)throw await I.openInstallSettings(),new Error('Allow "Install unknown apps" for Tamkeen, come back, and tap Try again.');const r=await I.addListener("updateProgress",({done:o,total:i})=>t({stage:"downloading",done:o,total:i>0?i:e.size||0}));try{const o=String(e.digest||"");await I.downloadAndInstall({url:e.browser_download_url,sha256:o.startsWith("sha256:")?o.slice(7):""}),t({stage:"installing",message:"Tap Update in Android's installer. Your library stays as it is."})}finally{r.remove()}}function Zn(){const e=m&&typeof navigator.setAppBadge=="function";if(!S&&!e)return;let t=0;const n=()=>{clearTimeout(t),t=setTimeout(async()=>{try{const{reviewsLeft:r}=await import("./pages/review.js");if(e){const{counts:s}=await r(1);await(s[0]>0?navigator.setAppBadge(s[0]):navigator.clearAppBadge());return}const{day:o,counts:i}=await r(7);await S.setCounts({day:o,counts:i});let c=!1;try{c=localStorage.getItem("badge_permission_asked")==="1"}catch{}if(!c&&i[0]>0){try{localStorage.setItem("badge_permission_asked","1")}catch{}await S.allowNotification()}}catch{}},800)};window.addEventListener("tamkeen:reviewed",n),on("sync",r=>{r&&r.state==="idle"&&n()}),k?k.addListener("resume",n):(document.addEventListener("visibilitychange",()=>{document.hidden||n()}),setInterval(n,600*1e3)),n()}function er(){if(m)try{navigator.storage.persist().catch(()=>{})}catch{}document.addEventListener("visibilitychange",()=>{document.hidden||_.get("settings").then(e=>{e&&e.game_state&&window.dispatchEvent(new CustomEvent("tamkeen:game",{detail:e.game_state}))}).catch(()=>{})})}async function tr(){rt({always:w}),at(),await Ot(),await Bt(),await Mt(),applySettings(d),er(),St(),await ft(d.ui_language);const e=m&&/(^|[#&])(id_token|error)=/.test(location.hash);if(e&&Pn(),m&&!e&&/^#\/signin(\?|$)/.test(location.hash)){await An();return}if(m&&!e&&/^#\/join\//.test(location.hash)){await(await import("./guestpage.js")).bootGuest();return}(!d.welcome_seen||!d.study_language)&&(location.hash="#/welcome");for(const a of document.querySelectorAll("[data-icon]"))a.innerHTML=ge(a.dataset.icon,Number(a.dataset.size)||22);if(window.addEventListener("hashchange",Q),nt(),vn(),un(),Q(),setTimeout(()=>Et().then(xt).catch(()=>{}),4e3),$t(document.querySelector(".topbar .brand")),et(document.querySelector(".topbar")),versionBanner(),m&&Promise.all([import("./webupdate.js"),import("./version.js")]).then(([a,u])=>a.startWebUpdates(u.APP_VERSION)).catch(()=>{}),m&&En({api,toast,refresh:()=>emit("feeds",{refreshed:!0})}),m&&import("./web-import.js").then(a=>a.importShared(!!(d.welcome_seen&&d.study_language))).catch(()=>{}),m){const a=h(`<button type="button" class="top-reconnect" aria-label="Reconnect Google" hidden>${ge("refresh",15)}<span>Reconnect Google</span></button>`);a.title="Google gives the web app an hour at a time: tap to renew it, then syncing carries on";const u=document.querySelector(".topbar .top-search");u?u.before(a):document.querySelector(".topbar").append(a),a.onclick=()=>{a.disabled=!0,goToGoogleSignIn({renew:!0})};let p=!1;window.addEventListener(Pe,()=>{a.hidden=!0,a.disabled=!1}),window.addEventListener(Se,()=>{P().then(M=>{M||(a.hidden=!1,!(p||!Oe())&&(p=!0,oe("reconnect",{run:()=>a.click()})))})}),window.addEventListener("hashchange",()=>{a.hidden||setTimeout(P,400)});let g=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){g=Date.now();return}g&&Date.now()-g>30*1e3&&P()}),!e&&d.signed_in&&F()<120*1e3&&setTimeout(P,1500),window.addEventListener("tamkeen:review-closed",()=>{(!a.hidden||F()<120*1e3)&&setTimeout(P,400)})}const t=document.querySelector(".topbar .top-search"),n=rn(Cn);t?t.before(n):document.querySelector(".topbar").append(n),an(document.querySelector(".topbar"),n),sn(document.querySelector(".topbar")),tt(),Yn(),m&&navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",async a=>{if(!(!a.data||a.data.tamkeen!=="drive-token"||!a.ports[0]))try{a.ports[0].postMessage({token:await ee(!!a.data.fresh)})}catch{a.ports[0].postMessage({token:""})}}),setTimeout(()=>checkForUpdate(),3e3),Zn(),w&&f.addListener("youtubeLink",({url:a})=>{openYouTubeLink(a).catch(u=>toast(u.message||"Couldn't open that YouTube page.",{error:!0}))}),Tt(a=>{emit("episode",a),a.status==="done"?(toast(`Transcript ready: ${a.title}`),emit("feeds",{refreshed:!0})):a.status==="failed"?toast(`Couldn't transcribe “${a.title}”: ${a.error}`,{error:!0}):a.note&&toast(a.note)}),Lt(a=>{emit("reels",a),a.running||emit("feeds",{refreshed:!0})}),window.addEventListener("tamkeen:ig-collections",()=>emit("reels_collections",{}));let r=0,o=0;const i=()=>(r=Date.now(),V()),c=()=>{clearTimeout(o);const a=Kt({visible:document.visibilityState!=="hidden",web:m});a&&(o=setTimeout(()=>{i(),c()},Math.max(1e3,a-(Date.now()-r))))};document.addEventListener("visibilitychange",()=>{document.visibilityState==="hidden"?H():Xt(r,Date.now())&&i(),c()}),window.addEventListener("pagehide",()=>{H()}),window.addEventListener("tamkeen:review-closed",()=>{H()}),nn(()=>i()),gt(api,on);let s=new Set(v.episodes.filter(a=>a.transcript_rev).map(a=>a.uid));jt(a=>{if(emit("sync",a),a.state!=="idle")return;r=Math.max(r,Date.now()-1e3),c(),tn(a.nudge_key),a.uploaded&&en(),Zt({received:a.received,hash:location.hash,busy:le()||document.body.classList.contains("rv-open"),manual:ce})&&Q(),emit("feeds",{synced:!0}),B(4e3);const u=v.episodes.filter(g=>g.transcript_rev),p=u.filter(g=>!s.has(g.uid));p.length&&toast(p.length===1?`New transcript: ${p[0].title}`:`${p.length} new transcripts`),s=new Set(u.map(g=>g.uid))});const l=()=>vt().then(a=>{a&&(toast(a===1?"1 new podcast episode":`${a} new podcast episodes`),emit("feeds",{refreshed:!0}))}).catch(a=>console.warn(a));if(i().then(l,l),import("./dlicontent.js").then(({startDli:a})=>a()).catch(()=>{}),c(),At(a=>emit("anki",a)),ye.setSource({asset:a=>fetch(a),audioFor:Fe}),B(8e3),setInterval(()=>B(0),600*1e3),setInterval(De,2400*1e3),k&&(k.addListener("appUrlOpen",({url:a})=>{Me(a)}),k.getLaunchUrl().then(a=>{const u=a&&a.url;!u||sessionStorage.getItem("launchLinkOpened")===u||(sessionStorage.setItem("launchLinkOpened",u),Me(u))}).catch(()=>{}),k.addListener("resume",()=>{i().then(l,l),c(),B(3e3)}),k.addListener("pause",()=>{H()}),k.addListener("backButton",()=>{dn()||(location.hash&&location.hash!=="#/"?history.back():k.exitApp())})),!w&&new URLSearchParams(location.search).has("seed")&&!await _.get("library")){const{seedFrom:a}=await import("./dev-seed.js");await a("dev-seed.json"),Q()}}tr();
-//# sourceMappingURL=app.js.map
+// Phone app shell. Same exports as the desktop's web/js/app.js, so the shared screens
+// (library, player, vocab, search) import from "../app.js" and work unchanged.
+
+import { AUDIBLE_MESSAGE, AUDIO_TYPES, isAudibleFile } from "./audiobooks.js";
+// (The pages are fetched when first opened: PAGES, under "router". These three change things the moment they load,
+// so they still load at the start: the Class tab shown or hidden, and the fishing spots' and fish's new names.)
+import "./dliclass.js";
+import "./game/boat.js";
+import "./game/pondscenes.js";
+import { webReelSurface } from "./web-reels.js";
+import { mountInstallButton } from "./web-install.js";
+import { startBadge } from "./social.js";
+import { initSwipe } from "./swipe.js";
+import { installSelectSheets } from "./components/selectsheet.js";
+import { blockStrayDrops } from "./filedrop.js";
+import { isNewer, showUpdateNotice } from "./updatenotice.js";
+import { icon } from "./icons.js";
+import { detectLanguage, setLang, setStudyLanguage, studyLanguage } from "./languages.js";
+import { chosenCountry, handmadeOnly, youtubeHome } from "./youtube-home.js";
+import { startTranslating, translateHtml } from "./i18n.js";
+import { applyTabNames } from "./tabnames.js";
+import { startListenSync } from "./listensync.js";
+import { isSaved, savedSites, setSite } from "./browser-sites.js";
+import { addUploadedVideo, checkFeeds, fillLanguages, handle, wordLang } from "./backend.js";
+import { keepDeviceChoice, onJob, resumeLocal } from "./transcribe-service.js";
+import { onReels } from "./reels-phone.js";
+import { anki, onAnki, requestAnkiSync } from "./anki-phone.js";
+import { CALENDAR_SCOPE, DRIVE_SCOPE, FILES_SCOPE, RECONNECT_EVENT, TASKS_SCOPE, accessToken, drive, signIn, useWebToken, webPassLeft } from "./drive.js";
+import { mountLanguageSwitch, withLearningList } from "./components/langswitch.js";
+import { loadParked, maybeRestore, parked } from "./reset.js";
+import { App, AppBadge, AppUpdater, Filesystem, GoogleDriveAuth, NativeHttp, Share, TamkeenClipboard, TamkeenSpeech, GOOGLE_WEB_CLIENT_ID, finalUrl, isIOS, isNative, isWeb, webFetch } from "./native.js";
+import { audio as audioStore, kv, lib, loadLibrary, loadSettings, saveLibrary, saveSettingsPatch, settings } from "./store.js";
+import { MAX_BYTES as PICTURE_MAX_BYTES, ankiImageField, ankiName, cleanMeta, pictureFile, pictureOf } from "./cardpicture.js";
+import { audioCopy, changeWaiting, driveFileId, flushSync, onSync, requestSync, syncFresh, syncNow } from "./sync.js";
+import { renewInFrame } from "./webpass.js";
+import { importAgain, isLoadFailure, reloadOnce, showLoadFailure } from "./pageretry.js";
+import { checkEvery, checkOnReturn, refreshMessage, shouldRedraw } from "./syncpace.js";
+import { sendNudge, setNudgeKey, startNudges } from "./syncnudge.js";
+import { refreshButton } from "./components/refreshbutton.js";
+import { mountHelpButton } from "./components/helpbutton.js";
+import { fitTopBar } from "./game/xpbadge.js";
+import { offerFix } from "./components/fixit.js";
+import { placeToast, toastMs } from "./toaster.js";
+import { closeTopBox, startGamepad } from "./gamepad.js";
+import { newUid, toSrt, toTxt, toVtt, vocabAnki, vocabCsv } from "./shared-logic.js";
+import { voiceTimes } from "./cardvoice.js";
+import { vocabDeck } from "./anki-export.js";
+import { ankiCard } from "./review/fsrs.js";
+import { initScrollHints } from "./scrollhint.js";
+import { applyPageSize, isAbsurdPageSize, PAGE_SIZE_DEFAULT } from "./textsize.js";
+import { sendSettings, startExtensionBridge } from "./web-extension.js";
+import { startSquircles } from "./squircle.js";
+
+startSquircles(); // squircle corners where the browser can't draw them (DESIGN.md; app.css does it where it can)
+
+export const platform = "android";
+
+if (isIOS) {
+  // An iPhone zooms the whole page in when a small text box is tapped, and leaves it zoomed.
+  // Capping the zoom stops that (Android's app view never zooms in the first place).
+  const viewport = document.querySelector('meta[name="viewport"]');
+  if (viewport) viewport.content += ", maximum-scale=1";
+  document.documentElement.classList.add("ios");
+}
+
+// ---------- the reel window ----------
+// A reel plays from Instagram's embed page in a second, native window laid exactly over a box
+// on the app's screen (ReelSurface.java). web/js/reel-embed.js runs inside that page.
+let reelScript = null;
+
+/** The window a reel plays in: open/load a page, tell it to play/pause/seek, hear where it is. */
+export function reelSurface() {
+  if (isWeb) return webReelSurface(); // an ordinary video player (see web-reels.js)
+  if (!isNative) return previewReelSurface();
+  const hearers = new Set();
+  let handle = null;
+  return {
+    async open({ url, top, height }) {
+      if (reelScript === null) {
+        // Two scripts, one after the other: reel-page.js acts on a reel's ordinary page (and steps
+        // aside on an embed page), reel-embed.js on an embed page (and steps aside if the first acted).
+        const read = async (name) => { try { return await (await fetch(new URL(name, import.meta.url))).text(); } catch { return ""; } };
+        reelScript = `${await read("./reel-page.js")}\n${await read("./reel-embed.js")}`;
+      }
+      handle = await GoogleDriveAuth.addListener("reelState", ({ state }) => {
+        let s;
+        try { s = JSON.parse(JSON.parse(state)); } catch { return; } // the page hasn't started yet
+        if (s && typeof s === "object") for (const fn of hearers) fn(s);
+      });
+      await GoogleDriveAuth.reelOpen({ url, script: reelScript, top, height });
+    },
+    load: (url) => GoogleDriveAuth.reelLoad({ url }),
+    do: (what, time = 0) => GoogleDriveAuth.reelRun({
+      script: `window.__tkReelDo && window.__tkReelDo(${JSON.stringify(what)}, ${Number(time) || 0})` }).catch(() => {}),
+    layout: ({ top, height }) => GoogleDriveAuth.reelLayout({ top, height }).catch(() => {}),
+    close() {
+      if (handle) handle.remove();
+      GoogleDriveAuth.reelClose().catch(() => {});
+    },
+    onState(fn) { hearers.add(fn); return () => hearers.delete(fn); },
+  };
+}
+
+/** Development preview in a browser: a stand-in that "plays" a 20-second clock, so the screen
+ * around the reel (words, popup, next reel) can be tried without a phone. */
+function previewReelSurface() {
+  const hearers = new Set();
+  let box = null;
+  let timer = 0;
+  let s = null;
+  let stopAt = 0; // "stopAt": the clock pauses by itself there (the end of a tapped word), as the real reel window does
+  // A reel's ordinary page (not its embed page) "asks for a sign-in" the first time it is opened,
+  // like a phone that isn't signed in to Instagram yet, and plays when it is tried again.
+  const asked = new Set();
+  const start = (url) => {
+    const page = new URL(url).pathname;
+    const wall = !page.includes("/embed") && !asked.has(page);
+    if (wall) asked.add(page);
+    s = { ready: !wall, t: 0, d: 20, paused: wall, ends: 0, nav: "", error: wall ? "signin" : "", page };
+    if (box) box.querySelector("span").textContent = wall ? `Preview: Instagram would ask for a sign-in here (${page})` : `Preview: ${page} would play here`;
+  };
+  return {
+    async open({ url, el }) {
+      box = document.createElement("div");
+      box.style.cssText = "color:var(--ink-2);text-align:center;font-size: var(--fs-14);display:flex;flex-direction:column;gap:var(--s-12);align-items:center";
+      box.innerHTML = `<span></span><div><button type="button">‹ Previous</button> <button type="button">Next ›</button></div>`;
+      const [prev, next] = box.querySelectorAll("button");
+      let presses = 0;
+      prev.onclick = () => { s.nav = `prev:${++presses}`; };
+      next.onclick = () => { s.nav = `next:${++presses}`; };
+      el.append(box);
+      start(url);
+      timer = setInterval(() => {
+        if (!s.paused) {
+          s.t += 0.12;
+          if (stopAt && s.t >= stopAt) { s.t = stopAt; s.paused = true; stopAt = 0; }
+          if (s.t >= s.d) { s.t = 0; s.paused = true; s.ends++; }
+        }
+        for (const fn of hearers) fn({ ...s });
+      }, 120);
+    },
+    async load(url) { start(url); },
+    do(what, time = 0) {
+      if (what === "pause") s.paused = true;
+      else if (what === "play") s.paused = false;
+      else if (what === "seek") s.t = time;
+      else if (what === "stopAt") stopAt = Number(time) || 0;
+    },
+    layout() {},
+    close() { clearInterval(timer); if (box) box.remove(); },
+    onState(fn) { hearers.add(fn); return () => hearers.delete(fn); },
+  };
+}
+
+// ---------- API (answered on the phone) ----------
+export async function api(path, { method = "GET", body } = {}) {
+  const data = await handle(path, method, body);
+  if (method === "POST" && (path === "/vocab" || path === "/vocab/batch")) cardsSaved(data);
+  return data;
+}
+
+/** New cards saved (any screen): with "Add a picture to new cards" on, they get one (picturebatch.js, loaded only then). */
+function cardsSaved(data) {
+  import("./picturebatch.js").then((m) => m.cardsSaved(data)).catch(() => {});
+}
+
+// ---------- helpers (identical to desktop) ----------
+export function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+export function h(html) {
+  const t = document.createElement("template");
+  t.innerHTML = html.trim();
+  return t.content.firstElementChild;
+}
+export function fmtDate(ts) {
+  return ts ? new Date(ts * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
+}
+export function fmtDuration(sec) {
+  if (!sec) return "";
+  const m = Math.round(sec / 60);
+  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+}
+export function fmtBytes(n) {
+  if (!n) return "0 MB";
+  return n >= 2 ** 30 ? `${(n / 2 ** 30).toFixed(2)} GB` : `${Math.round(n / 2 ** 20)} MB`;
+}
+
+// ---------- events ----------
+const listeners = new Map();
+export function on(event, fn) {
+  if (!listeners.has(event)) listeners.set(event, new Set());
+  listeners.get(event).add(fn);
+  return () => listeners.get(event).delete(fn);
+}
+export function emit(event, data) {
+  for (const fn of listeners.get(event) || []) { try { fn(data); } catch (e) { console.error(e); } }
+}
+
+// ---------- toasts ----------
+/** A short message at the bottom of the screen. A problem the learner can fix (a permission, a key or a
+ * sign-in in Settings: fixes.js) opens the fix popup instead (components/fixit.js); the same words are
+ * never shown twice at once (toaster.js). `fix: false` keeps it a message whatever it says. */
+export function toast(message, { error = false, action, timeout = 4000, fix = true } = {}) {
+  if (fix && !action && offerFix(message)) return h(`<div class="toast"></div>`); // (not on screen)
+  return placeToast(document.getElementById("toasts"), message, {
+    error, ms: toastMs({ error, action, timeout }),
+    build: () => {
+      const el = h(`<div class="toast${error ? " error" : ""}"><span></span></div>`);
+      el.firstChild.textContent = message;
+      if (action) {
+        const b = h(`<button type="button"></button>`);
+        b.textContent = action.label;
+        b.onclick = () => { action.run(); el.remove(); };
+        el.append(b);
+      }
+      return el;
+    },
+  });
+}
+export function requestNotifications() { /* toasts are used on the phone */ }
+
+/** The system's permissions, for the fix popup (components/fixit.js): which device this is, how a
+ * permission stands ("granted", "prompt": it can still be asked for, "denied": only the system's
+ * settings can switch it back on) and opening those settings: Android's App info for Tamkeen, the
+ * iPhone's Tamkeen page in Settings (GoogleDriveAuthPlugin.java / .swift: permissionState,
+ * openAppSettings). The web app has the browser's own ways (fixit.js). */
+export const systemAccess = {
+  device: () => (isIOS ? "ios" : isNative ? "android" : "web"),
+  state: isNative ? async (name) => (await GoogleDriveAuth.permissionState({ name })).state || "" : null,
+  openSettings: isNative ? async () => !!(await GoogleDriveAuth.openAppSettings()).opened : null,
+};
+
+// ---------- audio ----------
+const objectUrls = new Map();
+/** Synced audio copy (exactly what was transcribed), downloaded on first play; else the original.
+ * `quiet`: a copy that can't be fetched falls back to the original without a message (the Vocab
+ * page: its cards fall back to their voice when the original can't be played either). */
+export async function audioUrl(uid, { quiet = false } = {}) {
+  const ep = lib.episodes.find((e) => e.uid === uid);
+  if (ep && (ep.audio_url || "").startsWith("drive:")) {
+    // The web app would fetch the whole video from Drive for one word (the owner, 2026-11-18: "Loading video…" on
+    // a card's Word and Sentence). A card says it in its voice instead, unless the video is already loaded here.
+    if (quiet && isWeb && !objectUrls.has(uid)) return "";
+    return videoUrl(ep);
+  }
+  if (ep && ep.remote_audio && settings.signed_in) {
+    if (objectUrls.has(uid)) return objectUrls.get(uid);
+    try {
+      toast("Loading audio…");
+      const blob = await audioCopy(uid);
+      if (blob) {
+        const url = URL.createObjectURL(blob);
+        objectUrls.set(uid, url);
+        return url;
+      }
+    } catch (e) {
+      if (!quiet) toast(`Couldn't load the synced audio, streaming the original instead. (${e.message})`, { error: true });
+    }
+  }
+  return ep ? ep.audio_url : "";
+}
+
+// ---------- online features (friends, sharing) ----------
+
+/** Google ID token for the online features. Google gets a hash of a one-time code (nonce) and
+ * Supabase the code itself, so a token can't be replayed by anyone else. */
+export async function googleIdToken({ host = null } = {}) {
+  if (isWeb) return webIdToken(host);
+  if (!isNative) throw new Error("Connecting works in the installed app.");
+  if (isIOS) {
+    // The iPhone's ID token comes with its Google sign-in (issued for the app's "iOS" client,
+    // which Supabase also trusts) and carries no one-time code.
+    const r = await GoogleDriveAuth.getIdToken({});
+    return { token: r.idToken };
+  }
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce));
+  const hashed = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  const r = await GoogleDriveAuth.getIdToken({ serverClientId: GOOGLE_WEB_CLIENT_ID, nonce: hashed });
+  return { token: r.idToken, nonce };
+}
+
+// ---------- the web app's one sign-in: Google's own page, and back ----------
+// Google's pop-up button is unreliable in an app opened from the home screen (pop-ups are blocked
+// or lost), so the web app goes to Google's sign-in page itself and Google sends it straight back
+// to this address after the "#" with both: an ID token (Friends, through Supabase) and an hour-long
+// Drive pass (sync). So signing in from Settings or from Friends signs in to both: once. Needs this
+// page's address among the Web client's "Authorized redirect URIs" in Google Cloud. The Drive pass
+// lasts an hour; after it the app asks for a new one in a hidden frame (webpass.js), or makes the same trip by itself
+// at a good moment (renewQuietly).
+const WEB_SIGNIN_KEY = "tk_web_signin";
+const QUIET_TRY_KEY = "tk_web_quiet_try";   // when the app last hopped to Google by itself
+const QUIET_FAIL_KEY = "tk_web_quiet_fail"; // when Google last said that hop needs a tap
+
+function randomHex(n) {
+  return Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Go to Google's sign-in page, which sends the learner straight back here (finishWebSignIn).
+ *  `quiet`: a renewal that shows nothing (Google answers at once, or says it needs a tap); `renew`: the
+ *  "Reconnect Google" button; `tasks`: Google Tasks too, then sending `then.tasks`; `calendar`: Google
+ *  Calendar too, then adding `then.calendar` ({task, time}); `files`: the files Tamkeen makes in My Drive too
+ *  (a teacher's recording shared with a class: classmedia.js). Resolves false when a quiet one didn't go
+ *  (storage switched off: the way back couldn't be checked). */
+export async function goToGoogleSignIn({ quiet = false, renew = false, tasks = false, calendar = false, files = false, then = null } = {}) {
+  const nonce = randomHex(16);
+  const state = randomHex(16);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce));
+  const hashed = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  const trip = JSON.stringify({ nonce, state, back: location.hash || "#/", quiet, renew: renew || tasks || calendar || files, then, at: Date.now() });
+  try {
+    sessionStorage.setItem(WEB_SIGNIN_KEY, trip);
+    if (quiet) localStorage.setItem(QUIET_TRY_KEY, String(Date.now()));
+  } catch { if (quiet) return false; }
+  // Kept in the app's storage too: an app opened from an Android home screen can come back from Google in a
+  // fresh window, where the tab's own storage is empty, and the trip would look like one never asked for (the
+  // owner, 2026-11-18: "Sign-in was cancelled." twice each time the web app opened). keptTrip() reads it.
+  try { localStorage.setItem(WEB_SIGNIN_KEY, trip); } catch { /* storage off */ }
+  const q = new URLSearchParams({
+    client_id: GOOGLE_WEB_CLIENT_ID, response_type: "id_token token",
+    scope: `openid email ${DRIVE_SCOPE}${tasks ? ` ${TASKS_SCOPE}` : ""}${calendar ? ` ${CALENDAR_SCOPE}` : ""}${files ? ` ${FILES_SCOPE}` : ""}`,
+    include_granted_scopes: "true", redirect_uri: location.origin + location.pathname, nonce: hashed, state,
+  });
+  // Already signed in: the same account again, without choosing (a quick hop to Google and back once
+  // it has been allowed). Otherwise Google asks which account.
+  if (settings.google_email) q.set("login_hint", settings.google_email);
+  if (quiet) q.set("prompt", "none"); // nothing on screen: Google answers at once, or says a tap is needed
+  else if (!settings.google_email) q.set("prompt", "select_account");
+  location.href = `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
+  return true;
+}
+
+// ---------- learntamkeen.com/signin: the link the owner sends his students ----------
+// The site's sign-in page (webapp/site/signin/) asks the month and year of birth, keeps the answer in this site's
+// storage under SITE_SIGNIN_KEY and opens the app at "#/signin". The app then saves that answer as its own age
+// question would (agegate.js `online_from`; an answer the app already has is kept, never replaced) and makes its
+// usual trip to Google (goToGoogleSignIn), so signing in there is this app's one sign-in, Drive and Friends both.
+export const SITE_SIGNIN_KEY = "tk_site_signin";
+
+/** The age answer the sign-in page left: "ok", "YYYY-MM" or "" (none, too old, or not one of those). Used once. */
+export function siteAgeAnswer(raw, now = Date.now()) {
+  let kept = null;
+  try { kept = JSON.parse(raw || "null"); } catch { return ""; }
+  if (!kept || now - (Number(kept.at) || 0) > 15 * 60 * 1000) return "";
+  const age = String(kept.age || "");
+  return age === "ok" || /^\d{4}-(0[1-9]|1[0-2])$/.test(age) ? age : "";
+}
+
+/** Opened as ".../app/#/signin" from the site's sign-in page: keep its age answer, then off to Google's page. */
+async function siteSignIn() {
+  let raw = null;
+  try { raw = localStorage.getItem(SITE_SIGNIN_KEY); localStorage.removeItem(SITE_SIGNIN_KEY); } catch { /* storage off */ }
+  const age = siteAgeAnswer(raw);
+  const { onlineAge } = await import("./agegate.js");
+  if (age && onlineAge(settings.online_from) === "ask") await saveSettingsPatch({ online_from: age });
+  // Back from Google on Home (or the first-run screens, which boot sends a new learner to), not on "#/signin" again.
+  history.replaceState(null, "", location.pathname + location.search + "#/");
+  document.getElementById("view").innerHTML = `<div class="page"><p class="muted" style="text-align:center;margin-top:30vh">Opening Google…</p></div>`;
+  await goToGoogleSignIn();
+}
+
+// ---------- the refresh button (components/refreshbutton.js) ----------
+let refreshing = false; // a sync the refresh button asked for: the page on screen is drawn again after it
+
+/** Sync now, for the refresh button: the number of changes that came, or null when it offered to
+ *  sign in instead, or left for Google's page to renew the web app's hour-long pass first (it
+ *  syncs and says how it went when it comes back: finishWebSignIn). */
+async function refreshNow() {
+  if (!settings.signed_in) {
+    offerFix("signin", { run: async () => {
+      try {
+        const email = await signIn(); // (the web app leaves for Google's page here)
+        toast(`Signed in as ${email}`);
+        syncNow();
+      } catch (e) { toast(e.message, { error: true }); }
+    } });
+    return null;
+  }
+  if (isWeb && webPassLeft() < 60 * 1000 && !(await passInFrame())) {
+    await goToGoogleSignIn({ renew: true, then: { refresh: true } }); // a tap: Google's page and straight back
+    return null;
+  }
+  refreshing = true;
+  try {
+    const s = await syncFresh();
+    if (s.state === "error") throw new Error(s.error);
+    return s.received;
+  } finally {
+    refreshing = false;
+  }
+}
+
+/** Something the learner would lose if the page reloaded now: a player, a chat or the first-run
+ *  questions, sound or video playing, a box open (a review, the game, a question), or typing. */
+function busyNow() {
+  if (/^#\/(episode|chat|welcome|reels\/play)/.test(location.hash) || document.body.classList.contains("in-player")) return true;
+  if ([...document.querySelectorAll("audio, video")].some((m) => !m.paused && !m.ended)) return true;
+  const f = document.activeElement;
+  if (f && f !== document.body && f.matches("input, textarea, select, [contenteditable]")) return true;
+  return [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], .modal-back, .tour')].some((el) => el.getClientRects().length > 0);
+}
+
+/** Google said lately that the quiet hop needs a tap (signed out of Google in this browser, say). */
+function quietFailedLately() {
+  try { return Date.now() - (Number(localStorage.getItem(QUIET_FAIL_KEY)) || 0) < 6 * 60 * 60 * 1000; } catch { return false; }
+}
+
+function quietFailed() {
+  try { localStorage.setItem(QUIET_FAIL_KEY, String(Date.now())); } catch { /* storage off */ }
+  window.dispatchEvent(new Event(RECONNECT_EVENT)); // the "Reconnect Google" button
+}
+
+/** The web app: a new Drive pass from a hidden frame (webpass.js), kept as one from Google's page would be. True when
+ *  it came: syncing carries on and the "Reconnect Google" button goes. */
+async function passInFrame() {
+  if (!isWeb || !settings.signed_in || !settings.google_email || !navigator.onLine) return false;
+  const pass = await renewInFrame({ clientId: GOOGLE_WEB_CLIENT_ID, email: settings.google_email, scope: `openid email ${DRIVE_SCOPE}` });
+  if (!pass || !String(pass.scope).split(" ").includes(DRIVE_SCOPE)) return false;
+  useWebToken(pass.token, pass.expiresIn, pass.scope);
+  try { localStorage.removeItem(QUIET_FAIL_KEY); } catch { /* storage off */ }
+  window.dispatchEvent(new Event(PASS_EVENT));
+  return true;
+}
+const PASS_EVENT = "tamkeen:drive-pass"; // a new pass came without leaving the page
+// The trip to Google's page reloads the app, so never in the first half minute after it opened or came back to the
+// front (the main chat, 2026-12-05: the owner's slow first open was partly this trip, the app loading twice).
+const HOP_AFTER_MS = 30 * 1000;
+let frontSince = Date.now();
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") frontSince = Date.now(); });
+
+let hopping = null;
+/** The web app, once the Drive pass has run out (or nearly): a new one from a hidden frame first (nothing leaves the
+ *  page). If that can't be had, the trip to Google's page and straight back, with nothing to tap or see, only when
+ *  a change made here waits to be sent (changeWaiting), the app has been open half a minute (HOP_AFTER_MS), it is a
+ *  quiet moment (busyNow) and Google hasn't lately said it needs a tap; else the "Reconnect Google" button waits.
+ *  The trip is never made twice in ten minutes (a pass lasts an hour, so a second one that soon means something is
+ *  wrong), so it can't go round in circles. Resolves "renewed" (the frame brought one), "went" (the page is leaving
+ *  for Google's) or "". */
+function renewQuietly() {
+  if (!hopping) hopping = (async () => {
+    if (!isWeb || !settings.signed_in || !settings.google_email || webPassLeft() > 2 * 60 * 1000) return "";
+    if (!navigator.onLine || document.visibilityState !== "visible") return "";
+    if (await passInFrame()) { syncNow({ changed: changeWaiting() }).catch(() => {}); return "renewed"; }
+    if (Date.now() - frontSince < HOP_AFTER_MS || !changeWaiting()) return "";
+    if (busyNow() || quietFailedLately()) return "";
+    try { if (Date.now() - (Number(localStorage.getItem(QUIET_TRY_KEY)) || 0) < 10 * 60 * 1000) return ""; } catch { return ""; }
+    // Google reachable? (On a poor connection the trip would end on the browser's "no internet" page.)
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 3000);
+    try { await fetch("https://www.google.com/generate_204", { mode: "no-cors", cache: "no-store", signal: stop.signal }); } catch { return ""; } finally { clearTimeout(timer); }
+    if (busyNow()) return ""; // (something started meanwhile)
+    return (await goToGoogleSignIn({ quiet: true })) ? "went" : "";
+  })().then((how) => { if (how !== "went") hopping = null; return how; }, () => { hopping = null; return ""; });
+  return hopping;
+}
+
+/** The web app: sign in to Friends. With `host`, a "Sign in with Google" button is put there and
+ *  tapping it goes to Google; without, it goes at once. Either way the page leaves for Google, so
+ *  this never resolves: finishWebSignIn() completes the sign-in when Google sends the learner back. */
+function webIdToken(host = null) {
+  if (!host) { goToGoogleSignIn(); return new Promise(() => {}); }
+  const b = h(`<button type="button" class="primary google-signin">${GOOGLE_G} Sign in with Google</button>`);
+  b.onclick = () => { b.disabled = true; goToGoogleSignIn(); };
+  host.append(b);
+  return new Promise(() => {});
+}
+
+const GOOGLE_G = `<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" style="vertical-align:-3px;background:#fff;border-radius:50%; corner-shape: round;padding:var(--s-4)"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.2-8.4 2.2-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>`;
+
+/** The email address inside a Google ID token (its middle part is plain JSON), "" when it can't be read. */
+export function idTokenEmail(idToken) {
+  try {
+    const part = String(idToken || "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const json = new TextDecoder().decode(Uint8Array.from(atob(part.padEnd(Math.ceil(part.length / 4) * 4, "=")), (c) => c.charCodeAt(0)));
+    return String(JSON.parse(json).email || "");
+  } catch { return ""; }
+}
+
+/** The trip to Google this answer belongs to ({nonce, state, back, quiet, renew, then}), or null: from the tab's
+ *  own storage, else from the app's (a fresh window after Google, on an Android home-screen app), when it is
+ *  under 15 minutes old and its `state` matches. Both copies are removed: an answer is used once. */
+function keptTrip(state) {
+  let tab = null, app = null;
+  try { tab = JSON.parse(sessionStorage.getItem(WEB_SIGNIN_KEY) || "null"); sessionStorage.removeItem(WEB_SIGNIN_KEY); } catch { /* storage off */ }
+  try { app = JSON.parse(localStorage.getItem(WEB_SIGNIN_KEY) || "null"); localStorage.removeItem(WEB_SIGNIN_KEY); } catch { /* storage off */ }
+  if (tab) return tab;
+  return app && app.state === state && Date.now() - (Number(app.at) || 0) < 15 * 60 * 1000 ? app : null;
+}
+
+/** Back from Google's sign-in page (the address ends "#id_token=…&access_token=…" or "#error=…"): put
+ *  the screen the learner was on back, keep the Drive pass and sync, and sign in to Friends. A quiet
+ *  renewal (renewQuietly) says nothing: syncing just carries on, or the "Reconnect Google" button shows. */
+async function finishWebSignIn() {
+  const answer = new URLSearchParams(location.hash.slice(1));
+  const kept = keptTrip(answer.get("state"));
+  history.replaceState(null, "", location.pathname + location.search + ((kept && kept.back) || "#/"));
+  const quiet = !!(kept && kept.quiet);
+  if (quiet && (answer.get("error") || answer.get("state") !== kept.state)) { quietFailed(); return; } // Google wants a tap
+  // A "no" from Google for a trip this app has no record of: nothing the learner asked for here, so nothing to
+  // say (the "Reconnect Google" button shows when the pass has run out). Never a red message on opening the app.
+  if (answer.get("error") && !kept) { if (settings.signed_in) quietFailed(); return; }
+  if (answer.get("error")) { toast(answer.get("error") === "access_denied" ? "Sign-in was cancelled." : "Google didn't sign you in.", { error: true }); return; }
+  if (!kept || answer.get("state") !== kept.state) { toast("That sign-in came back without being asked for here. Try again.", { error: true }); return; }
+  const renewing = quiet || !!kept.renew; // renewing the Drive pass (or allowing Google Tasks), not "Sign in"
+  const email = idTokenEmail(answer.get("id_token"));
+  const granted = (answer.get("scope") || "").split(" ");
+  // Drive (sync): only when its box was left ticked on Google's page.
+  const driveOk = !!answer.get("access_token") && granted.includes(DRIVE_SCOPE);
+  if (driveOk) {
+    useWebToken(answer.get("access_token"), answer.get("expires_in"), answer.get("scope"));
+    try { localStorage.removeItem(QUIET_FAIL_KEY); } catch { /* storage off */ }
+    await saveSettingsPatch({ signed_in: true, google_email: email || settings.google_email || "" });
+    const synced = syncNow({ changed: true });
+    // The refresh button found the pass run out and came here first: now say how the sync went.
+    if (kept.then && kept.then.refresh) synced.then((s) => toast(s.state === "error" ? s.error : refreshMessage(s.received), { error: s.state === "error" }));
+  } else if (quiet) quietFailed();
+  if (!renewing) {
+    // Friends keeps its own sign-in, which renews itself: so only "Sign in" signs in to it.
+    let friendsOk = false;
+    try {
+      const social = await import("./social.js");
+      await social.connectWithIdToken({ token: answer.get("id_token"), nonce: kept.nonce });
+      friendsOk = true;
+    } catch (e) {
+      // (not old enough yet, or not asked yet: Friends asks when it is opened; agegate.js)
+      if (!e.age) toast(e.message || "Couldn't sign in to Friends.", { error: true });
+    }
+    if (driveOk || friendsOk) toast(email ? `Signed in as ${email}` : "Signed in.");
+    // Signed in from the first-run screen: that screen is done, so on to Home (the owner: "It should
+    // automatically send user to the home tab once they're signed in"). Google brought the learner back
+    // to the welcome page, and without welcome_seen it would stay there. (The hashchange at the end draws Home.)
+    if ((driveOk || friendsOk) && /^#\/welcome/.test(location.hash) && settings.onboarded && settings.study_language) {
+      history.replaceState(null, "", location.pathname + location.search + "#/");
+      await saveSettings({ welcome_seen: true }); // (after Reset Tamkeen this brings the library back and reloads)
+    }
+  } else if (kept.renew && driveOk && !(kept.then && (kept.then.tasks || kept.then.calendar || kept.then.files))) toast("Reconnected to Google.");
+  if (!driveOk && !quiet) toast("Syncing needs Tamkeen's private Drive folder: sign in again and leave that box ticked.", { error: true });
+  if (kept.then && kept.then.tasks) {
+    // "Send to Google Tasks", sent now that Google has allowed it (googletasks.js).
+    if (!answer.get("access_token") || !granted.includes(TASKS_SCOPE)) {
+      toast("Google Tasks wasn't allowed, so the task couldn't be added.", { error: true });
+    } else {
+      (await import("./googletasks.js")).useTasksToken(answer.get("access_token"), answer.get("expires_in"));
+      import("./review/sendtask.js").then((m) => m.sendReviewTask(kept.then.tasks))
+        .catch((e) => toast(e.message || "Couldn't send the task.", { error: true }));
+    }
+  }
+  if (kept.then && kept.then.calendar) {
+    // "Send to Google Calendar", added now that Google has allowed it, at the time chosen before leaving.
+    const { task, time } = kept.then.calendar;
+    if (!answer.get("access_token") || !granted.includes(CALENDAR_SCOPE)) {
+      toast("Google Calendar wasn't allowed, so the review couldn't be added.", { error: true });
+    } else {
+      (await import("./googlecalendar.js")).useCalendarToken(answer.get("access_token"), answer.get("expires_in"));
+      import("./review/sendtask.js").then((m) => m.sendReviewEvent(task, time))
+        .catch((e) => toast(e.message || "Couldn't add the review to Google Calendar.", { error: true }));
+    }
+  }
+  if (kept.then && kept.then.files) {
+    // A teacher sharing their own recording with a class (classmedia.js): allowed now, so Add works.
+    if (driveOk && granted.includes(FILES_SCOPE)) toast("Sharing is allowed. Press Add again to share the recording with the class.", { timeout: 8000 });
+    else toast("Sharing in Google Drive wasn't allowed, so the recording can't go to the class.", { error: true });
+  }
+  if (!renewing) {
+    emit("feeds", { refreshed: true });
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  }
+}
+
+// ---------- audio clips of shared words ----------
+// A word a friend shared keeps its own short clip (stored on the phone as "clip:<word id>" and
+// in Drive as c_<word id>.ogg so the computer has it too).
+const clipKey = (uid) => `clip:${uid}`;
+
+/** The clip to send with a word: only words that already have their own clip (ones a friend
+ * shared). Cutting a new clip out of an episode is done on the computer. */
+export async function shareClip(word) {
+  const voice = word.clip ? null : voiceTimes(word); // a card's voice goes along too (cardvoice.js)
+  if (!word.clip && !voice) return null;
+  const blob = await storedClip(word.id);
+  return blob ? { blob, times: voice || { start: word.start, end: word.end, sent_start: word.sent_start, sent_end: word.sent_end } } : null;
+}
+
+/** Keep a card's voice made with Azure: stored here under the same key as a clip, sent to Drive as
+ * c_<uid>.ogg so the other devices have it, and its times on the word (`voice`). Made once. */
+export async function saveVoice(uid, blob, times) {
+  const v = lib.vocab.find((x) => x.uid === uid);
+  if (!v || v.clip || voiceTimes(v)) return v || null;
+  await audioStore.put(clipKey(uid), blob);
+  clipUrls.delete(uid);
+  Object.assign(v, { voice: JSON.stringify(times), updated_at: Date.now() / 1000 });
+  const pending = new Set((await kv.get("pending_clips")) || []);
+  pending.add(uid);
+  await kv.set("pending_clips", [...pending]);
+  saveLibrary();
+  requestSync();
+  return v;
+}
+
+async function storedClip(uid) {
+  let blob = await audioStore.get(clipKey(uid));
+  if (!blob && settings.signed_in) {
+    const id = await driveFileId(`c_${uid}.ogg`).catch(() => null);
+    if (id) {
+      blob = await drive.downloadBlob(id);
+      await audioStore.put(clipKey(uid), blob);
+    }
+  }
+  return blob || null;
+}
+
+/** Keep the clip that came with a shared word. */
+export async function saveClip(uid, blob, times) {
+  const v = lib.vocab.find((x) => x.uid === uid);
+  if (!v) return;
+  await audioStore.put(clipKey(uid), blob);
+  Object.assign(v, { clip: 1, start: times.start, end: times.end, sent_start: times.sent_start, sent_end: times.sent_end,
+                     updated_at: Date.now() / 1000 });
+  const pending = new Set((await kv.get("pending_clips")) || []);
+  pending.add(uid);
+  await kv.set("pending_clips", [...pending]);
+  saveLibrary();
+  requestSync();
+}
+
+/** Keep the learner's own recording for a card typed in with "Add words" (web/js/cardaudio.js: Ogg
+ * Opus, or a WAV file where this device can't make Ogg Opus) as the card's voice: stored and synced
+ * exactly like a voice made with Azure. */
+export const saveRecording = (uid, blob, times) => saveVoice(uid, blob, times);
+
+/** "Add words" → Scan (components/wordscan.js) never keeps a photo. On Android the camera app writes
+ * each photo it takes for the page into the app's own Pictures folder (Capacitor's file chooser makes
+ * it there, as JPEG_<date>_<time>_<n>.jpg) and nothing removes it: once the photo is read it goes.
+ * (The iPhone hands the page a copy in a temporary folder that iOS empties itself.) */
+export async function forgetPhotos() {
+  if (!Filesystem || isIOS) return;
+  try {
+    const { files } = await Filesystem.readdir({ path: "Pictures", directory: "EXTERNAL" });
+    for (const f of files || []) {
+      const name = typeof f === "string" ? f : f && f.name;
+      if (name && /^JPEG_\d{8}_\d{6}_\d*\.jpg$/i.test(name)) {
+        await Filesystem.deleteFile({ path: `Pictures/${name}`, directory: "EXTERNAL" }).catch(() => {});
+      }
+    }
+  } catch { /* no such folder: no photo was taken */ }
+}
+
+/** The file's real kind, whatever it was stored or downloaded as (Drive keeps every clip as audio/ogg;
+ * a recording made on an iPhone is a WAV file): an iPhone plays a file only by its right type. */
+async function typedClip(blob) {
+  try {
+    const b = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+    const head = String.fromCharCode(...b.subarray(0, 4));
+    const type = head === "RIFF" && String.fromCharCode(...b.subarray(8, 12)) === "WAVE" ? "audio/wav" : head === "OggS" ? "audio/ogg" : "";
+    return type && type !== blob.type ? new Blob([blob], { type }) : blob;
+  } catch { return blob; }
+}
+
+const clipUrls = new Map();
+/** Address the vocab page plays for a word that has its own clip. */
+export async function clipUrl(word) {
+  if (clipUrls.has(word.id)) return clipUrls.get(word.id);
+  const blob = await storedClip(word.id);
+  if (!blob) throw new Error("This word's audio isn't on this phone yet. Sync and try again.");
+  const url = URL.createObjectURL(await typedClip(blob));
+  clipUrls.set(word.id, url);
+  return url;
+}
+
+// ---------- pictures on the backs of cards (cardpicture.js, components/cardpic.js) ----------
+// Kept here like clips (in the "audio" store, as pic:<file>), sent to Drive as p_<uid>_<v>.jpg by the next sync
+// (sync.js uploadPendingPictures), and fetched from Drive the first time a card made elsewhere shows it.
+const picKey = (name) => `pic:${name}`;
+const pictureUrls = new Map();  // file name -> its blob address
+/** The address a card's picture is shown from. */
+export async function pictureUrl(word, meta) {
+  const name = pictureFile(word.uid || word.id, meta);
+  if (!name) throw new Error("This card's picture can't be shown.");
+  if (pictureUrls.has(name)) return pictureUrls.get(name);
+  let blob = await audioStore.get(picKey(name));
+  if (!blob && settings.signed_in) {
+    const id = await driveFileId(name).catch(() => null);
+    if (id) {
+      blob = await drive.downloadBlob(id);
+      await audioStore.put(picKey(name), blob);
+    }
+  }
+  if (!blob) throw new Error("This card's picture isn't on this device yet. Sync and try again.");
+  const url = URL.createObjectURL(blob.type && blob.type.startsWith("image/") ? blob : new Blob([blob], { type: "image/jpeg" }));
+  pictureUrls.set(name, url);
+  return url;
+}
+
+/** Put a picture (a small JPEG blob) on a card, with its details (cardpicture.js pictureMeta). Returns the card. */
+export async function savePicture(uid, blob, meta) {
+  const v = lib.vocab.find((x) => x.uid === uid && !x.deleted);
+  const clean = cleanMeta(meta);
+  if (!v || !clean) throw new Error("Couldn't keep this picture.");
+  if (!blob || blob.size > PICTURE_MAX_BYTES) throw new Error("That picture is empty or too large.");
+  const name = pictureFile(uid, clean);
+  await audioStore.put(picKey(name), blob);
+  const before = pictureOf(v);
+  Object.assign(v, { picture: JSON.stringify(clean), updated_at: Date.now() / 1000 });
+  const pending = new Set((await kv.get("pending_pictures")) || []);
+  pending.add(name);
+  await kv.set("pending_pictures", [...pending]);
+  if (before && before.v !== clean.v) forgetPicture(uid, before);
+  saveLibrary();
+  requestSync();
+  return { ...v, id: v.uid };
+}
+
+/** Take the picture off a card. Returns the card. */
+export async function removePicture(uid) {
+  const v = lib.vocab.find((x) => x.uid === uid && !x.deleted);
+  if (!v) throw new Error("Not found.");
+  const before = pictureOf(v);
+  Object.assign(v, { picture: "", updated_at: Date.now() / 1000 });
+  if (before) forgetPicture(uid, before);
+  saveLibrary();
+  requestSync();
+  return { ...v, id: v.uid };
+}
+
+function forgetPicture(uid, meta) {
+  const name = pictureFile(uid, meta);
+  if (!name) return;
+  audioStore.delete(picKey(name)).catch(() => {});
+  const url = pictureUrls.get(name);
+  if (url) { URL.revokeObjectURL(url); pictureUrls.delete(name); }
+}
+
+// ---------- card voices (cardvoice.js, devicevoice.js) ----------
+/** The phone's own text-to-speech (SpeechPlugin.java / SpeechPlugin.swift); the web app speaks
+ * through the browser's (speechSynthesis). */
+export const speechPlugin = TamkeenSpeech;
+
+/** "My computer" chosen: a phone can't make a card's voice itself. The computer makes it and it
+ * arrives by sync ("Waiting for your computer"); meanwhile the phone's own voice says the card. */
+export const makeComputerVoice = null;
+
+// ---------- feedback ----------
+/** A short vibration for an action: "tick" for small things, "success" for a saved word.
+ * Can be switched off in Settings (many people prefer none). */
+export function buzz(kind = "tick") {
+  if (settings.haptics === false || !navigator.vibrate) return;
+  try { navigator.vibrate(kind === "success" ? [14, 50, 22] : 8); } catch { /* not supported */ }
+}
+
+/** The text on the clipboard (the review card's Paste button). Android's web view may refuse a page
+ * that reads it, so on Android the phone's own clipboard is asked (ClipboardPlugin.java). */
+export async function readClipboard() {
+  if (TamkeenClipboard) return (await TamkeenClipboard.read()).text || "";
+  return navigator.clipboard.readText();
+}
+
+// ---------- web pages ----------
+/** Download a web page for "Add a webpage": {url, html}. */
+export async function fetchPage(url) {
+  let address = String(url || "").trim();
+  if (address && !/^[a-z][a-z0-9+.-]*:\/\//i.test(address)) address = `https://${address}`;
+  if (!/^https?:\/\/[^\s/]+/i.test(address)) throw new Error("Paste a web address, like https://example.com/article");
+  if (isWeb) { // the web app reads the page through the go-between server
+    let page;
+    try { page = await webFetch(address, { headers: { "Accept-Language": "ar,en;q=0.8" } }); } catch {
+      throw new Error("Couldn't reach that site. Check the address and your connection.");
+    }
+    if (page.status >= 400) throw new Error(`The site answered with an error (${page.status}).`);
+    return { url: finalUrl(page, address), html: await page.text() };
+  }
+  if (!isNative) throw new Error("Importing pages works in the installed Android app.");
+  let res;
+  try {
+    res = await NativeHttp.get({ url: address, responseType: "text", connectTimeout: 15000, readTimeout: 30000,
+      headers: { "User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36",
+                 "Accept-Language": "ar,en;q=0.8" } });
+  } catch (e) {
+    throw new Error("Couldn't reach that site. Check the address and your connection.");
+  }
+  if (res.status >= 400) throw new Error(`The site answered with an error (${res.status}). Try opening it in the app's browser and pressing the round teal button there.`);
+  return { url: res.url || address, html: typeof res.data === "string" ? res.data : String(res.data || "") };
+}
+
+/** One address on itunes.apple.com (Apple's podcast charts, for Trending), as parsed JSON. */
+export async function appleJson(url) {
+  if (!/^https:\/\/itunes\.apple\.com\//.test(url)) throw new Error("Only requests to Apple's podcast directory are allowed here.");
+  try {
+    if (isNative) {
+      const res = await NativeHttp.get({ url, connectTimeout: 15000, readTimeout: 30000 });
+      if (res.status >= 400) throw new Error(String(res.status));
+      return typeof res.data === "string" ? JSON.parse(res.data) : res.data;
+    }
+    // The web app, or a development preview in a browser. Apple's directory lets web pages ask it
+    // directly (and turns most requests from Cloudflare's computers away), so no go-between here.
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(String(res.status));
+    return await res.json();
+  } catch {
+    throw new Error("Couldn't reach Apple's podcast directory. Check your connection.");
+  }
+}
+
+/** One web request to youtube.com, to read a video's captions: {status, text}. Made by the
+ * phone itself (native code), so it isn't held back by the rules for web pages. */
+export async function ytRequest({ url, method = "GET", headers = {}, body }) {
+  if (isWeb) { // the web app asks YouTube through the go-between server
+    let res;
+    try {
+      res = await webFetch(url, { method, headers, body: body === undefined || body === null ? undefined : body });
+    } catch (e) {
+      throw new Error("Couldn't reach YouTube. Check your connection.");
+    }
+    return { status: res.status, text: await res.text() };
+  }
+  if (!isNative) throw new Error("Adding YouTube videos works in the installed Android app.");
+  let res;
+  try {
+    const json = /json/i.test(headers["Content-Type"] || "");
+    res = await NativeHttp.request({ url, method, headers, responseType: "text", connectTimeout: 15000, readTimeout: 30000,
+      data: body === undefined || body === null ? undefined : json ? JSON.parse(body) : body });
+  } catch (e) {
+    throw new Error("Couldn't reach YouTube. Check your connection.");
+  }
+  // Answers in JSON arrive already unpacked; the caller expects text.
+  return { status: res.status, text: typeof res.data === "string" ? res.data : JSON.stringify(res.data ?? "") };
+}
+
+// ---------- Netflix ----------
+// Netflix's videos are copy-protected and Netflix only plays them in its own player: on a Windows
+// computer Tamkeen lays that player over its stage (web/js/nfmedia.js). Here there is no such
+// window yet, so Netflix explains itself instead (netflix.js unavailableText). Titles watched on
+// the computer still arrive in the Library with their subtitles. (A phone's native video window,
+// like the reels' ReelSurface, could later be handed to createNetflixMedia as its bridge.)
+// The web app on a computer works with Netflix through the Tamkeen browser extension (extension/):
+// Netflix plays in its own tab with Tamkeen's subtitle bar, and titles and saved words come back
+// here (web-extension.js). Without the extension it says where to get it.
+
+/** The window Netflix plays in: none on the phones or the web app (see web/js/app.js). */
+export function netflixBridge() {
+  return null;
+}
+
+/** Can Netflix titles play here? {ok, reason, extension}: in the web app on a computer once the
+ * browser extension is there (`extension`: Netflix then plays in its own tab); else never, for now
+ * (reason: see netflix.js). */
+export async function netflixSupport() {
+  const { extensionHere, unavailableReason } = await import("./netflix.js");
+  const phone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") || window.matchMedia("(pointer: coarse)").matches;
+  const extension = isWeb && !phone && !isIOS && extensionHere();
+  const reason = unavailableReason({ platform: "android", web: isWeb, ios: isIOS, phone, extension });
+  return { ok: !reason, reason, extension };
+}
+
+/** Open Netflix on its titles in the language being learned, in a new tab (the web app with the
+ * browser extension; its part there chooses the language). Elsewhere: the reason, as an error. */
+export async function openNetflix() {
+  const { browseStart, unavailableText } = await import("./netflix.js");
+  const { ok, reason } = await netflixSupport();
+  if (!ok) throw new Error(unavailableText(reason).lines[0]);
+  sendSettings(); // the language to choose there is the one being learned now
+  window.open(browseStart(), "_blank", "noopener");
+}
+
+/** Open YouTube in the in-app browser, on what is popular this week in the language being
+ * studied (see youtube-home.js). Tapping a video there opens it in Tamkeen's player. */
+export async function openYouTube(address = "") {
+  // `address`: a YouTube page to open on instead (a followed channel's videos).
+  if (isWeb) { // a web page can't catch a video tapped on YouTube's own site, so its list is shown here
+    location.hash = address ? `#/youtube?u=${encodeURIComponent(address)}` : "#/youtube";
+    return;
+  }
+  return openBrowser(address || youtubeHome(studyLanguage(), { mobile: true, country: chosenCountry(studyLanguage()), handmade: handmadeOnly() }),
+                     { reading: false });
+}
+
+/** web/js/youtube-browser.js as text, for the in-app browser to run inside YouTube's pages. */
+async function youtubeBrowserScript() {
+  try {
+    const source = await (await fetch(new URL("./youtube-browser.js", import.meta.url))).text();
+    // The page can't ask the app anything, so it is told up front which channels are followed
+    // (for the Follow button it shows on a channel's page).
+    const { followedChannels } = await import("./ytfollow.js");
+    const names = followedChannels(settings.youtube_follows).map((c) => c.name);
+    return `window.__tamkeenFollowing=${JSON.stringify(names)};${await captionTagPrefix()}${source}`;
+  } catch { return ""; }
+}
+
+/** What youtube-browser.js needs to tag the videos YouTube has no captions for ("No captions ·
+ * Gemini required", rules in ytcaptiontag.js), set just before it runs; it takes it off `window`
+ * at once. Nothing (no tags) if something is missing. */
+async function captionTagPrefix() {
+  try {
+    const [{ DUB_TEXT, TAG_TEXT, tagText }, { MAX_SECONDS }, { t }, { LANGUAGE_CODES, langInfo }, { aiKey }] = await Promise.all([
+      import("./ytcaptiontag.js"), import("./ytgemini.js"), import("./i18n.js"), import("./languages.js"), import("./define-service.js")]);
+    const made = (lib.episodes || []).filter((e) => !e.deleted && e.model === "youtube-gemini").map((e) => String(e.guid));
+    const cfg = { lang: studyLanguage(), taught: LANGUAGE_CODES, made, max: MAX_SECONDS,
+                  text: t(tagText({ captions: "none", seconds: 0 }, { hasKey: !!aiKey("gemini") })), long: t(TAG_TEXT.long),
+                  dub: t(DUB_TEXT, t(langInfo(studyLanguage()).name)) };
+    return `window.__tamkeenCaptionTag=${JSON.stringify(cfg)};`;
+  } catch { return ""; }
+}
+
+/**
+ * A YouTube link was tapped inside the app: the channel's picture, the title or a suggested video
+ * in YouTube's embedded player, or a YouTube link on a friend's card. Android would hand it to
+ * the phone's own browser; the app keeps it (GoogleDriveAuthPlugin.shouldOverrideLoad sends it
+ * here). A video opens in Tamkeen's player; anything else, such as a channel's page, opens in
+ * the in-app browser, where tapping a video opens it in the player too.
+ */
+export async function openYouTubeLink(url) {
+  const { isYouTubeAddress, videoId } = await import("./ytcaptions.js");
+  if (!isYouTubeAddress(url)) return;
+  if (videoId(url)) {
+    try {
+      const { watchVideo } = await import("./youtube.js");
+      await watchVideo(url);
+      emit("feeds", { refreshed: true });
+      return;
+    } catch (e) {
+      if (e.quiet) return; // (no captions: Gemini's were offered and turned down)
+      // No captions, most likely: it can still be watched on YouTube's own page, inside the app.
+      toast(`${e.message || "Couldn't open this video here."} Opening it on YouTube instead.`);
+    }
+  }
+  if (isWeb) { // no captions: watch it on YouTube itself
+    window.open(url, "_blank", "noopener");
+    return;
+  }
+  // The browser covers the player: stop what is playing underneath.
+  try { if (window.__apsAudio) window.__apsAudio.pause(); } catch { /* nothing playing */ }
+  await openBrowser(url, { reading: false });
+}
+
+/**
+ * tamkeen://watch?v=<id> links from another app on the phone (Onyx Calendar's News; see applink.js):
+ * Android opens the app with the link (AndroidManifest.xml), and the video opens in the player the
+ * way one tapped on YouTube in the in-app browser does.
+ */
+let openingLink = false;
+async function openTamkeenLink(url) {
+  const { parseChatLink, parseTamkeenLink } = await import("./applink.js");
+  const friend = parseChatLink(url); // a chat notification tapped (Android; see startChatNotices)
+  if (friend) { location.hash = `#/chat/${friend}`; return; }
+  const link = parseTamkeenLink(url);
+  if (!link || openingLink) return;
+  if (!settings.welcome_seen || !settings.study_language) {
+    toast("Choose the language you're learning first, then open the video again.", { error: true });
+    return;
+  }
+  openingLink = true;
+  try {
+    if (GoogleDriveAuth) GoogleDriveAuth.closeBrowser().catch(() => {}); // the in-app browser would cover the player
+    toast("Getting captions…");
+    const { watchVideo } = await import("./youtube.js");
+    await watchVideo(link.videoId, link.at);
+    emit("feeds", { refreshed: true });
+  } catch (e) {
+    if (!e.quiet) toast(e.message || "Couldn't open this video.", { error: true }); // e.g. "No captions available for this video."
+  } finally {
+    openingLink = false;
+  }
+}
+
+let openingVideo = false;
+let browserListening = false;
+/** Open the in-app web browser (native screen with an "Import Page" button). `reading` false:
+ * opened for something other than reading pages (YouTube), so without that button; a sign-in
+ * browser never has it either. */
+export async function openBrowser(url = "", { instagramSignIn = false, reading = true } = {}) {
+  if (isWeb && reading && !instagramSignIn && !/^https?:/i.test(url)) { // the Web page screen instead (no browser here)
+    location.hash = "#/sites";
+    return;
+  }
+  if (!isNative) {
+    window.open(/^https?:/i.test(url) ? url : "https://www.google.com", "_blank", "noopener");
+    toast("Copy the address of the page you want and paste it under “Add a webpage”.");
+    return;
+  }
+  const { extractorSource, saveArticle } = await import("./pageimport.js");
+  if (!browserListening) {
+    browserListening = true;
+    GoogleDriveAuth.addListener("pageImport", async ({ result }) => {
+      let message;
+      try {
+        // The native side hands over the page's own answer, which is JSON inside a JSON string.
+        let article = JSON.parse(result || "null");
+        if (typeof article === "string") article = JSON.parse(article);
+        const ep = await saveArticle(article);
+        message = `Imported “${ep.title}” (${ep.words} words). It's in My webpages.`;
+        emit("feeds", { refreshed: true });
+      } catch (e) {
+        message = e.message || "Couldn't import this page.";
+      }
+      GoogleDriveAuth.browserToast({ text: message }).catch(() => {});
+    });
+    // A video was tapped on YouTube (see youtube-browser.js): add it, then show it in the
+    // app's own player, closing the browser. Without captions the browser stays open.
+    // `at` is the moment that came with it (the "t" of its link), if any.
+    GoogleDriveAuth.addListener("youtubeVideo", async ({ id, at }) => {
+      if (openingVideo) return;
+      openingVideo = true;
+      try {
+        GoogleDriveAuth.browserToast({ text: "Getting captions…" }).catch(() => {});
+        const { watchVideo } = await import("./youtube.js");
+        // No captions: the in-app browser closes first, so the offer of Gemini captions is seen.
+        await watchVideo(id, typeof at === "number" ? at : null, { beforeOffer: () => GoogleDriveAuth.closeBrowser() });
+        emit("feeds", { refreshed: true });
+        await GoogleDriveAuth.closeBrowser();
+      } catch (e) {
+        if (e.quiet) return;
+        GoogleDriveAuth.browserToast({ text: e.message || "Couldn't open this video." }).catch(() => {});
+      } finally {
+        openingVideo = false;
+      }
+    });
+    // The Follow button on a channel's page (see youtube-browser.js): the same followed-channels
+    // list as the player's button.
+    GoogleDriveAuth.addListener("youtubeFollow", async ({ url }) => {
+      try {
+        const q = new URL(url).searchParams;
+        const name = (q.get("name") || "").replace(/\s+/g, " ").trim();
+        if (!name) return;
+        const on = q.get("on") === "1";
+        const { setFollow } = await import("./ytfollow.js");
+        await saveSettings({ youtube_follows: setFollow(settings.youtube_follows,
+          { name, id: q.get("id") || "", image: q.get("image") || "", lang: studyLanguage() }, on, Math.floor(Date.now() / 1000)) });
+        emit("feeds", { refreshed: true });
+        GoogleDriveAuth.browserToast({ text: on ? `Following ${name}. It's in Content under YouTube.` : `Stopped following ${name}.` }).catch(() => {});
+      } catch (e) {
+        GoogleDriveAuth.browserToast({ text: e.message || "Couldn't follow this channel." }).catch(() => {});
+      }
+    });
+    // The star in the browser's bar was pressed (do=toggle), or a site was taken off on the start
+    // page itself (do=remove): change the saved list and hand the browser the new one.
+    GoogleDriveAuth.addListener("browserSite", async ({ url }) => {
+      try {
+        const q = new URL(url).searchParams;
+        const address = q.get("u") || "";
+        const removing = q.get("do") === "remove";
+        const on = removing ? false : !isSaved(settings.browser_sites, address);
+        await saveSettings({ browser_sites: setSite(settings.browser_sites, { url: address, title: q.get("t") || "" },
+                                                    on, Math.floor(Date.now() / 1000)) });
+        await GoogleDriveAuth.browserSites({ sites: JSON.stringify(savedSites(settings.browser_sites)) });
+        emit("browser_sites", {}); // the Library's Web page screen, if it is open behind the browser, redraws its list
+        if (!removing) GoogleDriveAuth.browserToast({ text: on ? "Saved to your start page." : "Taken off your start page." }).catch(() => {});
+      } catch (e) {
+        GoogleDriveAuth.browserToast({ text: e.message || "Couldn't save this site." }).catch(() => {});
+      }
+    });
+    // The browser was opened for signing in to Instagram, saw that the user now is, and closed itself.
+    GoogleDriveAuth.addListener("instagramSignedIn", () => emit("instagram", { signed_in: true }));
+  }
+  // With no address, the browser opens on the app's start page: a search box and news sites
+  // in the language being studied (handed over as one finished page, see browser-home.js).
+  const { homeHtml } = await import("./browser-home.js");
+  // The user's saved sites: drawn on the start page, and marked by the star in the browser's bar.
+  const sites = savedSites(settings.browser_sites);
+  await GoogleDriveAuth.browserSites({ sites: JSON.stringify(sites) }).catch(() => {});
+  await GoogleDriveAuth.openBrowser({ url, extractor: await extractorSource(), youtube: await youtubeBrowserScript(),
+                                      home: translateHtml(homeHtml(settings.study_language || "", sites)),
+                                      closeOnInstagramSignIn: !!instagramSignIn,
+                                      forReading: !!reading && !instagramSignIn });
+}
+
+/** Open Instagram's sign-in page in the app's own browser (which shares its sign-ins with the reel
+ * window). The browser closes by itself once the user is signed in; "instagram" {signed_in: true}
+ * is emitted then, so whatever was waiting for the sign-in can carry on. */
+export async function openInstagramSignIn() {
+  if (isWeb) throw new Error("Reels play in the installed app.");
+  if (!isNative) { // development preview: pretend the sign-in was made
+    setTimeout(() => emit("instagram", { signed_in: true }), 1200);
+    return;
+  }
+  return openBrowser("https://www.instagram.com/accounts/login/", { instagramSignIn: true });
+}
+
+// ---------- own videos ----------
+// Videos stream from the user's Drive through DriveMediaWebViewClient.java (on the iPhone,
+// DriveMediaHandler.swift), which adds the sign-in token that a <video> element can't send itself.
+async function refreshMediaToken() {
+  if (!isNative || !settings.signed_in) return;
+  try { await GoogleDriveAuth.setMediaToken({ token: await accessToken() }); } catch (e) { console.warn(e); }
+}
+
+async function videoUrl(ep) {
+  if (!settings.signed_in) throw new Error("Sign in with Google (Settings) to watch videos stored in your Drive.");
+  if (!ep.remote_audio) throw new Error("This video is still uploading from your computer.");
+  if (isWeb) { // a browser can't add the sign-in to a video's address
+    if (objectUrls.has(ep.uid)) return objectUrls.get(ep.uid);
+    const id = await driveFileId(ep.audio_url.slice("drive:".length));
+    if (!id) throw new Error("The video isn't in your Google Drive any more.");
+    // The offline helper (sw.js) adds it and streams the file a piece at a time, as the phones do: a whole
+    // audiobook fetched first never started (the owner, 2026-11-18: "My audio book is not playing at all").
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+      await accessToken(); // (signed out of Google here, or its hour is up: say so now, not as a silent player)
+      return new URL(`_drive/${encodeURIComponent(id)}`, document.baseURI).href;
+    }
+    toast("Loading video…");
+    const url = URL.createObjectURL(await drive.downloadBlob(id));
+    objectUrls.set(ep.uid, url);
+    return url;
+  }
+  if (!isNative) throw new Error("Videos play in the installed app.");
+  await refreshMediaToken();
+  const id = await driveFileId(ep.audio_url.slice("drive:".length));
+  if (!id) throw new Error("The video isn't in your Google Drive any more.");
+  return isIOS ? `tkdrive://media/${id}` : `${location.origin}/_drive/${id}`;
+}
+
+const VIDEO_EXT = /\.(mp4|m4v|mov|webm|mkv|avi|3gp)$/i;
+// Audio files (audiobooks.js AUDIO_FILE_EXTENSIONS; .webm is a video unless it is added as an audiobook).
+const AUDIO_EXT = /\.(m4b|mp3|m4a|aac|ogg|oga|opus|flac|wav|wma|amr|mka|aiff|aif)$/i;
+
+function videoDuration(file) {
+  return new Promise((resolve) => {
+    const v = document.createElement("video");
+    const url = URL.createObjectURL(file);
+    const done = (d) => { URL.revokeObjectURL(url); resolve(Number.isFinite(d) ? d : null); };
+    v.preload = "metadata";
+    v.onloadedmetadata = () => done(v.duration);
+    v.onerror = () => done(null);
+    setTimeout(() => done(null), 8000);
+    v.src = url;
+  });
+}
+
+/** Why the user's own files can't be kept yet ("" when they can): they live in their Google Drive, so a
+ *  sign-in is needed first (Library → My audio → Listen asks before recording, not after). */
+export function ownFilesBlocked() {
+  return settings.signed_in ? "" : "Sign in with Google (Settings) first: your files are stored in your Drive.";
+}
+
+/** Upload a video or audio file to Drive; the computer transcribes it on its next sync (or this phone, with
+ *  cloud transcription). `book` ({key, title}): a chapter of an audiobook of the user's own (audiobooks.js);
+ *  `transcribe: false` leaves it for later. `title`: the item's name instead of the file's; `recording`: made
+ *  with Library → My audio → Listen (web/js/listenrec.js), always audio, `duration` its length in seconds. */
+export async function uploadVideo(file, onProgress, { book = null, transcribe = true, title = "", recording = false, duration = null, lesson = false } = {}) {
+  if (isAudibleFile(file.name)) throw new Error(AUDIBLE_MESSAGE); // copy-protected: never opened
+  if (ownFilesBlocked()) throw new Error(ownFilesBlocked());
+  // Video or audio: the file's type decides (the same button path serves both).
+  let audioExt = (file.name.match(AUDIO_EXT) || [])[1];
+  if ((book || recording || lesson) && !audioExt && /\.webm$/i.test(file.name)) audioExt = "webm";
+  if (recording && !audioExt) throw new Error("That recording couldn't be read. Try again.");
+  const audio = !!audioExt || (file.type || "").startsWith("audio/");
+  if ((book || lesson) && !audio) throw new Error("Choose audio files (MP3, M4B, M4A, AAC, OGG, Opus, FLAC, WAV…).");
+  const ext = audio ? audioExt : (file.name.match(VIDEO_EXT) || [])[1];
+  if (!audio && !ext && !(file.type || "").startsWith("video/")) {
+    throw new Error("Choose a video file (MP4, MOV, WebM, MKV, AVI, 3GP) or an audio file (MP3, M4A, M4B, WAV, OGG, Opus, FLAC, AAC).");
+  }
+  const suffix = `.${(ext || (audio ? "mp3" : "mp4")).toLowerCase()}`;
+  // (An audio file's type from its name, as the computer gives it: an .m4b audiobook is AAC in an MP4 box,
+  // whatever type the device says, if any.)
+  const mime = (audioExt && AUDIO_TYPES[`.${audioExt.toLowerCase()}`]) || file.type || (audio ? "audio/mpeg" : "video/mp4");
+  const uid = `e${newUid().slice(1)}`;
+  const driveName = `v_${uid}${suffix}`;
+  // (A recording's length is known; a recorder's WebM doesn't say it.)
+  const length = recording && duration > 0 ? duration :await videoDuration(file);
+  const meta = await drive.uploadLarge(driveName, file, mime, onProgress);
+  const files = (await kv.get("drive_files")) || {};
+  files[driveName] = meta;
+  await kv.set("drive_files", files);
+  const name = String(title || "").replace(/\s+/g, " ").trim().slice(0, 300) || file.name.replace(/\.[^.]+$/, "") || (audio ? "Audio" : "Video");
+  const ep = await addUploadedVideo({ uid, title: name, driveName, mime, duration: length, audio, file, book, transcribe, lesson: !!lesson });
+  return { ...ep, note: ep.here ? "It's being transcribed now." : "Your computer transcribes it the next time it syncs." };
+}
+
+// ---------- exports (share sheet) ----------
+async function exportText(url) {
+  let m;
+  if ((m = url.match(/\/api\/episodes\/(\w+)\/export\/(txt|srt|vtt)$/))) {
+    const t = await api(`/episodes/${m[1]}/transcript`);
+    const segs = t.segments;
+    return m[2] === "txt" ? toTxt(segs, t.episode.title) : m[2] === "srt" ? toSrt(segs) : toVtt(segs);
+  }
+  if ((m = url.match(/\/api\/vocab\/export\/(csv|anki)(?:\?ids=([^&]*))?$/))) {
+    const items = vocabToExport(m[2]);
+    return m[1] === "csv" ? vocabCsv(items) : vocabAnki(items);
+  }
+  throw new Error("Unknown export.");
+}
+
+/** The words an export covers: all of them in the language being learned (as the Vocab page and the
+ *  computer's export count them), or exactly the ones shown on the vocab screen, in that order. */
+function vocabToExport(ids) {
+  const study = studyLanguage();
+  const items = lib.vocab.filter((v) => !v.deleted && wordLang(v) === study).sort((a, b) => b.created_at - a.created_at);
+  if (ids === undefined) return items;
+  return decodeURIComponent(ids).split(",").map((uid) => items.find((v) => v.uid === uid)).filter(Boolean);
+}
+
+/** The Anki deck file (.apkg) for the vocab export, as bytes: cards, layout, font and audio. */
+function exportDeck(url) {
+  const m = url.match(/\/api\/vocab\/export\/apkg(?:\?ids=([^&]*))?$/);
+  return vocabDeck(vocabToExport(m[1]), {
+    asset: (path) => fetch(path),
+    review: (settings.game_state && settings.game_state.review) || {},  // where each word stands in the battles
+    // The vocab reviewer's answers decide the schedule of the words they cover.
+    reviewed: (uid, today) => ankiCard((lib.reviews || {})[uid], today),
+    // Each word goes to its language's deck, the same one the AnkiDroid sync uses.
+    decks: anki.deckNames(), language: settings.study_language,
+    // The audio a word's times refer to: its own clip (a word a friend shared), or the synced
+    // copy of its episode. Other episodes (streamed originals, videos, pages) give no audio.
+    audioFor: wordAudio,
+    pictureFor: ankiPicture,
+  });
+}
+
+/** A card's picture for the Anki deck (cardpicture.js): the copy on this device, else none. */
+async function ankiPicture(v) {
+  const meta = pictureOf(v);
+  const file = pictureFile(v.uid, meta);
+  if (!file) return null;
+  const blob = await audioStore.get(picKey(file));
+  if (!blob) return null;
+  const name = ankiName(v.uid, meta);
+  return { name, bytes: new Uint8Array(await blob.arrayBuffer()), field: ankiImageField(meta, name) };
+}
+
+/** The audio a word's times refer to, for the Anki deck and new AnkiDroid cards: its own clip (a word
+ * a friend shared), the synced copy of its episode, else the card's kept voice (with its own times).
+ * Other episodes (streamed originals, videos, pages) give no audio. */
+async function wordAudio(v) {
+  if (v.clip) return { key: clipKey(v.uid), load: () => storedClip(v.uid) };
+  const ep = v.start != null || v.sent_start != null ? lib.episodes.find((e) => e.uid === v.episode_uid) : null;
+  if (ep && ep.remote_audio && !(ep.audio_url || "").startsWith("drive:")) {
+    return { key: ep.uid, load: () => audioCopy(ep.uid) };  // kept on the phone once played; else fetched from Drive
+  }
+  const times = voiceTimes(v);
+  return times ? { key: clipKey(v.uid), load: () => storedClip(v.uid), times } : null;
+}
+
+/** Save bytes as a file the share sheet can hand to another app. Written in pieces: the bridge
+ * to Android takes text, and one very long text would be slow. */
+async function writeBytes(filename, bytes) {
+  const STEP = 3 * 128 * 1024;
+  let uri = "";
+  for (let at = 0; at < bytes.length || at === 0; at += STEP) {
+    let text = "";
+    for (let i = at; i < Math.min(at + STEP, bytes.length); i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, Math.min(i + 0x8000, at + STEP, bytes.length)));
+    const part = { path: filename, data: btoa(text), directory: "CACHE" };
+    if (at === 0) uri = (await Filesystem.writeFile(part)).uri;
+    else await Filesystem.appendFile(part);
+  }
+  return uri;
+}
+
+export async function download(url, filename) {
+  try {
+    const deck = /\/api\/vocab\/export\/apkg/.test(url);
+    const data = deck ? await exportDeck(url) : await exportText(url);
+    if (isNative) {
+      const uri = deck ? await writeBytes(filename, data)
+        : (await Filesystem.writeFile({ path: filename, data, directory: "CACHE", encoding: "utf8" })).uri;
+      await Share.share({ title: filename, files: [uri] });
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data], { type: deck ? "application/octet-stream" : "text/plain;charset=utf-8" }));
+      a.download = filename;
+      a.click();
+    }
+  } catch (e) {
+    if (!/cancel/i.test(e.message || "")) toast(e.message, { error: true });
+  }
+}
+
+/** Save a file the page made itself (a Blob: a lesson's pages as a PDF, web/js/pageprint.js): on the phones the
+ *  share sheet (print, Files, an email to a teacher), in the web app the browser's own download. */
+export async function saveFile(blob, filename) {
+  try {
+    if (isNative) {
+      const uri = await writeBytes(filename, new Uint8Array(await blob.arrayBuffer()));
+      await Share.share({ title: filename, files: [uri] });
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
+  } catch (e) {
+    if (!/cancel/i.test(e.message || "")) toast(e.message, { error: true });
+  }
+}
+
+// ---------- settings & theme ----------
+export const state = { status: { settings } };
+
+export function applySettings(s) {
+  const root = document.documentElement;
+  // The web app is always dark (the owner's choice); the installed apps follow Settings → Theme.
+  if (isWeb) root.dataset.theme = "dark";
+  else if (s.theme === "light" || s.theme === "dark") root.dataset.theme = s.theme;
+  else delete root.dataset.theme;
+  root.style.setProperty("--ar-size", `${s.font_size || 26}px`);
+  applyPageSize(s.page_font_size);
+  setStudyLanguage(s.study_language);
+  // A page text size from before the standard sizes (up to 40 px could be chosen) goes back to the standard, once.
+  if (isAbsurdPageSize(s.page_font_size) && !resettingPageSize) {
+    resettingPageSize = true;
+    saveSettings({ page_font_size: PAGE_SIZE_DEFAULT }).catch(() => {}).finally(() => { resettingPageSize = false; });
+  }
+}
+let resettingPageSize = false;
+export async function saveSettings(values) {
+  values = withLearningList(values); // a language switched to stays on the list of languages being learned
+  const keyTimes = JSON.stringify(settings.key_times || {});
+  const learningTimes = JSON.stringify(settings.learning_times || {});
+  const s = await saveSettingsPatch(values);
+  // After Reset Tamkeen: signing in, or finishing the first screens, brings the library back.
+  if (parked() && await maybeRestore(s)) { location.reload(); return s; }
+  applySettings(s);
+  if (JSON.stringify(s.key_times || {}) !== keyTimes) requestSync(5000); // an AI key changed: the other devices get it too
+  if ("game_state" in values) requestSync(90000); // the creature reaches the other devices after studying
+  if ("youtube_follows" in values) requestSync(30000); // so do followed channels
+  if ("browser_sites" in values) requestSync(30000); // and sites saved to the browser's start page
+  if ("grammar_progress" in values) requestSync(30000); // and grammar lessons finished
+  if ("lesson_state" in values) requestSync(30000); // and lessons: their questions, answers and tracks
+  if ("file_folders" in values) requestSync(30000); // and the folders in My files
+  if ("controller_map" in values) requestSync(30000); // and the game controller's buttons
+  if ("study_goal" in values || "study_goals" in values) requestSync(30000); // and the long-term goals
+  if (JSON.stringify(s.learning_times || {}) !== learningTimes) requestSync(30000); // and languages ticked or unticked
+  if (isWeb) sendSettings(); // the browser extension, when it is there, follows (web-extension.js)
+  return s;
+}
+export async function loadStatus() {
+  return state.status;
+}
+
+// ---------- context menu (shared player uses it) ----------
+export function showMenu(x, y, label, items) {
+  const menu = document.getElementById("ctxmenu");
+  menu.innerHTML = "";
+  if (label) {
+    const l = h(`<div class="label ar"></div>`);
+    l.textContent = label;
+    setLang(l, detectLanguage(label));
+    menu.append(l);
+  }
+  for (const item of items) {
+    const b = h(`<button type="button" role="menuitem"></button>`);
+    b.textContent = item.label;
+    if (item.icon) b.insertAdjacentHTML("afterbegin", `${item.icon} `);  // one of icons.js's drawings, in front of the words
+    b.onclick = () => { hideMenu(); item.run(); };
+    menu.append(b);
+  }
+  menu.hidden = false;
+  const r = menu.getBoundingClientRect();
+  menu.style.left = `${Math.max(8, Math.min(x, innerWidth - r.width - 8))}px`;
+  menu.style.top = `${Math.max(8, Math.min(y, innerHeight - r.height - 8))}px`;
+}
+export function hideMenu() { document.getElementById("ctxmenu").hidden = true; }
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#ctxmenu")) hideMenu(); }, true);
+
+// ---------- router ----------
+// Each page, with everything it uses, is fetched the first time it is opened. Importing them all up front made
+// the web app's first screen wait for 460 files (the whole game too) even to show the welcome page; now it waits
+// for well under half of them. A few seconds after the first page is up the others are fetched quietly
+// (warmPages), so opening another tab later is as quick as before. A fetch that fails is tried again the next
+// time the page is opened.
+const lazy = (load) => { let p = null; return () => (p ||= load().catch((e) => { p = null; throw e; })); };
+const PAGES = {
+  home: lazy(() => import("./pages/home.js")),
+  library: lazy(() => import("./pages/library.js")),
+  player: lazy(() => import("./pages/player.js")),
+  vocab: lazy(() => import("./pages/vocab.js")),
+  search: lazy(() => import("./pages/search.js")),
+  settings: lazy(() => import("./pages/settings.js")),
+  welcome: lazy(() => import("./pages/welcome.js")),
+  friends: lazy(() => import("./pages/friends.js")),
+  chat: lazy(() => import("./pages/chat.js")),
+  discover: lazy(() => import("./pages/discover.js")),
+  reels: lazy(() => import("./pages/reels.js")),
+  books: lazy(() => import("./pages/books.js")),
+  youtube: lazy(() => import("./web-youtube.js")),
+  sites: lazy(() => import("./web-sites.js")),
+};
+const routes = [
+  [/^$/, "home", () => ({})],
+  [/^library$/, "library", () => ({})],
+  [/^feed\/(\w+)$/, "library", (m) => ({ feedId: m[1] })],
+  [/^discover$/, "discover", () => ({})],
+  [/^reels$/, "reels", () => ({})],
+  [/^reels\/play$/, "reels", () => ({ play: true })],
+  [/^books$/, "books", () => ({})],
+  [/^youtube$/, "youtube", () => ({})], // the web app's YouTube page (the apps use their own browser)
+  [/^sites$/, "sites", () => ({})], // the Library's Web page screen (paste an address, saved sites, news), every version
+  [/^episode\/(\w+)$/, "player", (m) => ({ id: m[1] })],
+  [/^vocab$/, "vocab", () => ({})],
+  [/^search$/, "search", () => ({})],
+  [/^settings$/, "settings", () => ({})],
+  [/^welcome$/, "welcome", () => ({})],
+  [/^friends$/, "friends", () => ({})],
+  [/^class$/, "friends", () => ({ tab: "class" })], // DLI students and teachers: the Class part of Friends (pages/friends.js; the old address still works)
+  [/^chat\/([\w-]+)$/, "chat", (m) => ({ friendId: m[1] })],
+];
+// The tab lit for each page.
+const NAV = { home: "home", library: "library", discover: "library", reels: "library", youtube: "library", sites: "library", books: "library",
+  vocab: "vocab", search: "search", settings: "settings", friends: "friends", chat: "friends" };
+
+/** Resolves when the app is on screen (at once if it is). */
+const onScreen = () => new Promise((resolve) => {
+  if (typeof document === "undefined" || !document.hidden) return resolve();
+  const seen = () => { if (document.hidden) return; document.removeEventListener("visibilitychange", seen); resolve(); };
+  document.addEventListener("visibilitychange", seen);
+});
+let warmed = false;
+function warmPages() {
+  if (warmed) return;
+  warmed = true;
+  const idle = (fn) => (typeof requestIdleCallback === "function" ? requestIdleCallback(fn, { timeout: 5000 }) : setTimeout(fn, 0));
+  setTimeout(() => idle(async () => {
+    for (const [page, load] of Object.entries(PAGES)) {
+      // (only while the app is on screen: a phone's browser may cut off a page's downloads while it is out of sight,
+      // and a module file that failed stays failed until the app loads again, pageretry.js)
+      await onScreen();
+      preloadPage(page);
+      try { await load(); } catch { /* fetched again when it is opened */ }
+    }
+  }), 4000);
+}
+
+// The web app's build lists each page's files (webapp/build-web.mjs, window.__tkPages): they are asked for all at
+// once, not one import level at a time as each file arrives (a round trip to the server per level; the game's
+// first screen is eight levels below this file). The phones' apps have no list and load as before.
+const preloaded = new Set();
+function preloadPage(page) {
+  const list = typeof window !== "undefined" && window.__tkPages && window.__tkPages[page];
+  if (!Array.isArray(list)) return;
+  for (const href of list) {
+    if (typeof href !== "string" || preloaded.has(href)) continue;
+    preloaded.add(href);
+    const link = document.createElement("link");
+    link.rel = "modulepreload";
+    link.href = href;
+    document.head.append(link);
+  }
+}
+
+let cleanup = null;
+let routeTurn = 0; // counts page changes, so a page that finishes loading late knows it was left
+
+async function route() {
+  const raw = location.hash.replace(/^#\/?/, "");
+  const [path, qs] = raw.split("?");
+  if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
+  hideMenu();
+  const view = document.getElementById("view");
+  // The page's opening mark (index.html, decision 67 A) stays until the first screen's files have arrived.
+  const opening = !!view.querySelector(":scope > .boot-mark");
+  if (!opening) view.innerHTML = "";
+  view.scrollTop = 0;
+  let hit = routes.find(([re]) => re.test(path));
+  if (!hit) { location.hash = "#/"; return; }
+  const [re, page, params] = hit;
+  const key = NAV[page] || "";
+  document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === key));
+  applyTabNames(); // (Home → Games, Library → Content with the prototype "games_content": tabnames.js)
+  document.body.classList.toggle("in-player", page === "player" || page === "chat" || (page === "reels" && path.startsWith("reels/play")));
+  // The tab highlight and swipe animation move as soon as the section changes, not after its data loads.
+  window.dispatchEvent(new Event("routed"));
+  const turn = ++routeTurn;
+  try {
+    preloadPage(page);
+    const mod = await importAgain(PAGES[page]); // (files that didn't arrive asked for once more: pageretry.js)
+    if (turn !== routeTurn) return; // left while its files were arriving
+    if (opening) view.innerHTML = ""; // (the first screen takes the opening mark's place)
+    const undo = (await mod.render(view, { ...params(path.match(re)), query: new URLSearchParams(qs || "") })) || null;
+    if (turn !== routeTurn) { if (undo) undo(); return; } // left while it was loading: tidy it away
+    cleanup = undo;
+    warmPages();
+  } catch (e) {
+    console.error(e);
+    if (turn !== routeTurn) return; // a page that was already left: its failure isn't this page's
+    if (isLoadFailure(e)) {
+      // Still not there: the web app loads itself again once, its code fresh from the server; then plain words.
+      if (isWeb && await reloadOnce()) return;
+      showLoadFailure(view, { detail: String((e && e.message) || e) });
+      return;
+    }
+    view.innerHTML = `<div class="page"><div class="card"><h2>Something went wrong</h2><p class="muted"></p></div></div>`;
+    view.querySelector("p").textContent = e.message;
+  }
+}
+
+// ---------- "Updated to version …" ----------
+/** The first time this device opens a new version, a notice says which; a tap opens what's new, and only its ×
+ *  closes it (web/js/versionbanner.js, shared with the computer). Not on the very first run, nor for test builds. */
+export async function versionBanner() {
+  const { APP_VERSION } = await import("./version.js");
+  const { versionBanner: show } = await import("./versionbanner.js");
+  show(APP_VERSION);
+}
+
+// ---------- chat notifications ----------
+/** A friend's message while Tamkeen isn't on screen (web/js/chatnotify.js decides): on the phones
+ *  their own notification (AppBadge plugin; tapping it opens the chat), in the web app the browser's,
+ *  shown through the offline helper (sw.js) where a phone's browser allows no other kind. */
+function startChatNotices() {
+  const chatOf = (hash) => (/^#\/chat\/([\w-]+)/.exec(hash || "") || [])[1] || "";
+  const webShow = async ({ friend, title, text }) => {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const opts = { body: text, icon: "icons/icon-256.png", tag: `chat-${friend}`, data: { hash: `#/chat/${friend}` } };
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration().catch(() => null);
+    if (reg) return reg.showNotification(title, opts);
+    const n = new Notification(title, opts);
+    n.onclick = () => { window.focus(); location.hash = opts.data.hash; };
+  };
+  import("./chatnotify.js").then(({ startChatNotifications }) => startChatNotifications({
+    system: (m) => (AppBadge ? AppBadge.notifyMessage(m) : webShow(m)),
+    ask: async () => {
+      if (AppBadge) await AppBadge.allowNotification();
+      else if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission();
+    },
+  })).catch(() => {});
+  if (AppBadge) {
+    // iPhone: a tapped notification arrives as an event (Android: as a tamkeen://chat link, above).
+    AppBadge.addListener("messageTapped", ({ friend }) => { if (friend) location.hash = `#/chat/${friend}`; }).catch(() => {});
+    // That chat open: its notification goes.
+    window.addEventListener("hashchange", () => {
+      const friend = chatOf(location.hash);
+      if (friend) AppBadge.clearMessage({ friend }).catch(() => {});
+    });
+  } else if (navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener("message", (e) => {
+      if (e.data && e.data.tamkeen === "open" && chatOf(e.data.hash)) location.hash = e.data.hash;
+    });
+  }
+}
+
+// ---------- updates ----------
+const RELEASES = "https://api.github.com/repos/christiangilkey/tamkeen/releases/latest";
+
+/** On opening the app: if GitHub has a newer release than this build, show a popup linking to it. */
+/** Also Settings' "Check for updates": `manual` says so, and the answer is returned for it to show
+ *  ({current, latest, available} or {error}); on opening the app nothing is shown unless there is one. */
+export async function checkForUpdate({ manual = false } = {}) {
+  const { APP_VERSION } = await import("./version.js");
+  if (isWeb) return { current: APP_VERSION, latest: APP_VERSION, available: false }; // a web page is always the latest
+  try {
+    if (!manual && (!APP_VERSION || APP_VERSION.startsWith("0.0.0"))) return { current: APP_VERSION }; // a test build
+    const res = await fetch(RELEASES, { headers: { Accept: "application/vnd.github+json" } });
+    if (!res.ok) return { current: APP_VERSION, error: `GitHub answered ${res.status}.` };
+    const data = await res.json();
+    const latest = String(data.tag_name || "").replace(/^v/, "");
+    if (!isNewer(latest, APP_VERSION)) return { current: APP_VERSION, latest, available: false };
+    const apk = (data.assets || []).find((a) => /^Tamkeen-.*-Android\.apk$/.test(a.name || "")
+      && String(a.browser_download_url || "").startsWith(APK_FROM));
+    document.getElementById("update-notice")?.remove();
+    // The iPhone app is installed by AltStore (no App Store): say which file and how.
+    const iphone = isIOS && (data.assets || []).some((a) => /^Tamkeen-.*-iPhone\.ipa$/.test(a.name || ""));
+    showUpdateNotice({ latest, current: APP_VERSION, url: data.html_url,
+                       install: !isIOS && AppUpdater && apk ? (report) => installApk(apk, report) : null,
+                       note: iphone ? "Download the iPhone file (Tamkeen-…-iPhone.ipa) from the release page, then open it with AltStore. Your library stays as it is." : "" });
+    return { current: APP_VERSION, latest, available: true };
+  } catch {
+    // offline, or GitHub unreachable: try again next time the app opens
+    return { current: APP_VERSION, error: "Couldn't reach GitHub. Check your internet connection." };
+  }
+}
+
+const APK_FROM = "https://github.com/christiangilkey/tamkeen/releases/download/";
+
+/** "Update now": download the release's APK and open Android's installer on it. The first time,
+ *  Android asks whether Tamkeen may install apps; the settings screen for that opens instead. */
+async function installApk(apk, report) {
+  const { allowed } = await AppUpdater.canInstall();
+  if (!allowed) {
+    await AppUpdater.openInstallSettings();
+    throw new Error('Allow "Install unknown apps" for Tamkeen, come back, and tap Try again.');
+  }
+  const progress = await AppUpdater.addListener("updateProgress", ({ done, total }) =>
+    report({ stage: "downloading", done, total: total > 0 ? total : apk.size || 0 }));
+  try {
+    const digest = String(apk.digest || "");
+    await AppUpdater.downloadAndInstall({ url: apk.browser_download_url,
+                                          sha256: digest.startsWith("sha256:") ? digest.slice(7) : "" });
+    report({ stage: "installing", message: "Tap Update in Android's installer. Your library stays as it is." });
+  } finally {
+    progress.remove();
+  }
+}
+
+// ---------- cards left today, outside the app ----------
+/** Hands the phone the number of cards left to review today and on the next days (for midnight),
+ *  for the app icon's number (Android: a silent notification, and the home-screen widget; iPhone:
+ *  the icon's number). On opening, after each answer, after a sync, and on coming back to the app.
+ *  The first time, the phone asks whether Tamkeen may show notifications (the number needs that).
+ *  The web app, once added to the home screen or installed, puts today's number on its icon where
+ *  the browser can (Chrome, Edge; Safari once notifications are allowed); it never asks. */
+function startAppBadge() {
+  const web = isWeb && typeof navigator.setAppBadge === "function";
+  if (!AppBadge && !web) return;
+  let timer = 0;
+  const refresh = () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      try {
+        const { reviewsLeft } = await import("./pages/review.js");
+        if (web) {
+          const { counts } = await reviewsLeft(1);
+          await (counts[0] > 0 ? navigator.setAppBadge(counts[0]) : navigator.clearAppBadge());
+          return;
+        }
+        const { day, counts } = await reviewsLeft(7);
+        await AppBadge.setCounts({ day, counts });
+        let asked = false;
+        try { asked = localStorage.getItem("badge_permission_asked") === "1"; } catch { /* private storage off */ }
+        if (!asked && counts[0] > 0) {
+          try { localStorage.setItem("badge_permission_asked", "1"); } catch { /* asked again next time */ }
+          await AppBadge.allowNotification();
+        }
+      } catch { /* not important enough to bother the user */ }
+    }, 800);
+  };
+  window.addEventListener("tamkeen:reviewed", refresh);
+  on("sync", (s) => { if (s && s.state === "idle") refresh(); });
+  if (App) App.addListener("resume", refresh);
+  else {
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+    setInterval(refresh, 10 * 60 * 1000); // the web page left open past midnight
+  }
+  refresh();
+}
+
+/** Two ways the web app lost a learner's game (garden reset, gym leaders unbeaten). A browser may wipe a site's
+ * storage (Safari after a week away, Chrome when the disk is full) unless asked to keep it: then the app started a
+ * new egg, and once that earned anything it was "saved last" and replaced the game in Google Drive. So ask to keep
+ * it. And a tab left open keeps its own copy of the game in memory: when it comes back on screen it takes the copy
+ * saved since (by another tab, or a sync) before it saves over it. (The sync now combines two copies instead of
+ * keeping the last saved: web/js/game/merge.js.) */
+function keepGame() {
+  if (isWeb) { try { navigator.storage.persist().catch(() => {}); } catch { /* not offered by this browser */ } }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    kv.get("settings").then((stored) => {
+      if (stored && stored.game_state) window.dispatchEvent(new CustomEvent("tamkeen:game", { detail: stored.game_state }));
+    }).catch(() => {});
+  });
+}
+
+// ---------- boot ----------
+async function boot() {
+  // Drop-down menus open Tamkeen's own list, not the system's (on phones and touch screens; components/selectsheet.js).
+  installSelectSheets({ always: isNative });
+  blockStrayDrops(); // a file dropped outside a place that takes files never replaces the app (the web app on a computer: filedrop.js)
+  await loadParked(); // after Reset Tamkeen: the library is set aside until sign-in (reset.js)
+  await loadSettings();
+  await loadLibrary();
+  applySettings(settings);
+  keepGame();
+  fillLanguages(); // every podcast and word knows its language (only the one being learned is shown)
+  await startTranslating(settings.ui_language); // the app's own words in the user's language
+  // The web app, back from Google's sign-in page (see finishWebSignIn).
+  const cameBack = isWeb && /(^|[#&])(id_token|error)=/.test(location.hash);
+  if (cameBack) finishWebSignIn();
+  // Sent here by learntamkeen.com/signin: straight on to Google's page (siteSignIn), before the first-run screens.
+  if (isWeb && !cameBack && /^#\/signin(\?|$)/.test(location.hash)) { await siteSignIn(); return; }
+  // A class guest link (learntamkeen.com/join/CODE, which webapp/site/404.html forwards here): straight into that
+  // classroom with no sign-in, no first-run screens and no popups (the owner's Class answers 20 A, 21 B; guestpage.js).
+  // Not behind a prototype switch on this browser: a link only works once a teacher turns on "Let guests join",
+  // which is (prototype "class_start").
+  if (isWeb && !cameBack && /^#\/join\//.test(location.hash)) { await (await import("./guestpage.js")).bootGuest(); return; }
+  if (!settings.welcome_seen || !settings.study_language) location.hash = "#/welcome"; // first run: choose a language
+  // (The web app's hour-long Drive pass, if it ran out since last time, is renewed after the first screen is up, below:
+  // it used to send the app to Google's page and back first, so it loaded twice before showing anything.)
+  // The app's own line icons in the tab bar and the search button (see icons.js).
+  for (const el of document.querySelectorAll("[data-icon]")) el.innerHTML = icon(el.dataset.icon, Number(el.dataset.size) || 22);
+  window.addEventListener("hashchange", route);
+  initSwipe();
+  initScrollHints(); // rows that scroll sideways show that they do
+  startGamepad(); // a game controller, once one is connected (gamepad.js; Settings → Controller)
+  route();
+  // Episodes being written down on this device when the app was closed carry on (prototype local_stt).
+  setTimeout(() => keepDeviceChoice().then(resumeLocal).catch(() => {}), 4000);
+  mountLanguageSwitch(document.querySelector(".topbar .brand")); // "which language am I learning now"
+  mountInstallButton(document.querySelector(".topbar")); // the web app: how to add it to the home screen
+  versionBanner(); // a new version: say so, once per device (the phones too, since 2026-11-29)
+  // The web app: a new build put in place while it stays open (a phone brings it back from memory, never loading it
+  // again; webupdate.js). The apps update through their own installers (checkForUpdate).
+  if (isWeb) Promise.all([import("./webupdate.js"), import("./version.js")]).then(([m, v]) => m.startWebUpdates(v.APP_VERSION)).catch(() => {});
+  // The Tamkeen browser extension (a computer): its settings, and the words and titles from Netflix.
+  if (isWeb) startExtensionBridge({ api, toast, refresh: () => emit("feeds", { refreshed: true }) });
+  // The web app opened by "Share → Tamkeen" from another app (Android, once installed): import that page.
+  if (isWeb) import("./web-import.js").then((m) => m.importShared(!!(settings.welcome_seen && settings.study_language))).catch(() => {});
+  if (isWeb) { // the web app's hour-long Drive pass: renewed by itself at a quiet moment, or with one tap
+    // Google gives the web app an hour at a time. Renewing it used to open Google's small window, which
+    // in the web app on a phone's home screen opened as a blank Google page that never closed (the
+    // owner: "Tamkeen keeps asking me to sign into Google ... It also gets stuck on a white page"). Now
+    // the app hops to Google's page and straight back by itself (renewQuietly): when it opens, when it
+    // comes back to the screen, or at the next page change once syncing has found the pass run out.
+    // Only while that can't happen (a review or video under way, or Google wants a tap because this
+    // browser was signed out of Google) does a small button wait in the top bar; tapping it makes the
+    // same trip, with no window.
+    const chip = h(`<button type="button" class="top-reconnect" aria-label="Reconnect Google" hidden>${icon("refresh", 15)}<span>Reconnect Google</span></button>`);
+    chip.title = "Google gives the web app an hour at a time: tap to renew it, then syncing carries on";
+    const search = document.querySelector(".topbar .top-search");
+    if (search) search.before(chip); else document.querySelector(".topbar").append(chip);
+    chip.onclick = () => { chip.disabled = true; goToGoogleSignIn({ renew: true }); };
+    let told = false;
+    window.addEventListener(PASS_EVENT, () => { chip.hidden = true; chip.disabled = false; });
+    window.addEventListener(RECONNECT_EVENT, () => {
+      renewQuietly().then((how) => {
+        if (how) return;
+        chip.hidden = false;
+        if (told || !quietFailedLately()) return; // the app will hop by itself soon: nothing to say
+        told = true; // Google wants a tap: say so once per visit, in the fix popup
+        offerFix("reconnect", { run: () => chip.click() });
+      });
+    });
+    window.addEventListener("hashchange", () => { if (!chip.hidden) setTimeout(renewQuietly, 400); });
+    let hiddenAt = 0;
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { hiddenAt = Date.now(); return; }
+      if (hiddenAt && Date.now() - hiddenAt > 30 * 1000) renewQuietly();
+    });
+    // Opened with the pass run out since last time: a new one once the first screen is up (and the sync that waited).
+    if (!cameBack && settings.signed_in && webPassLeft() < 2 * 60 * 1000) setTimeout(renewQuietly, 1500);
+    // Closing the reviewer is a quiet moment: renew then, if the pass ran out during the session (the
+    // answers wait here and go with the sync that follows the renewal).
+    window.addEventListener("tamkeen:review-closed", () => { if (!chip.hidden || webPassLeft() < 2 * 60 * 1000) setTimeout(renewQuietly, 400); });
+  }
+  // The refresh button (components/refreshbutton.js), just before Search. In the web app it hides
+  // while "Reconnect Google" shows (that button does the same, and the bar is narrow).
+  const topSearch = document.querySelector(".topbar .top-search");
+  const refresh = refreshButton(refreshNow);
+  if (topSearch) topSearch.before(refresh); else document.querySelector(".topbar").append(refresh);
+  mountHelpButton(document.querySelector(".topbar"), refresh); // "?": how to use the screen that is open
+  fitTopBar(document.querySelector(".topbar")); // (no level circle in the top bar: the owner, 2026-11-27; game/xpbadge.js)
+  startBadge();
+  startChatNotices();
+  // The web app's own files from Drive stream through the offline helper (sw.js "_drive/"), which asks this page for
+  // the Google sign-in (it can't sign in itself). `fresh`: Google turned the one it had down.
+  if (isWeb && navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener("message", async (e) => {
+      if (!e.data || e.data.tamkeen !== "drive-token" || !e.ports[0]) return;
+      try { e.ports[0].postMessage({ token: await accessToken(!!e.data.fresh) }); } catch { e.ports[0].postMessage({ token: "" }); }
+    });
+  }
+  setTimeout(() => checkForUpdate(), 3000);
+  startAppBadge();
+  // YouTube links tapped inside the app stay in the app (see openYouTubeLink).
+  if (isNative) {
+    GoogleDriveAuth.addListener("youtubeLink", ({ url }) => {
+      openYouTubeLink(url).catch((e) => toast(e.message || "Couldn't open that YouTube page.", { error: true }));
+    });
+  }
+
+  // Transcribing and reel picking done on this phone (cloud transcription) report the same
+  // way the computer's server does, so the shared screens follow along unchanged.
+  onJob((event) => {
+    emit("episode", event);
+    if (event.status === "done") { toast(`Transcript ready: ${event.title}`); emit("feeds", { refreshed: true }); }
+    else if (event.status === "failed") toast(`Couldn't transcribe “${event.title}”: ${event.error}`, { error: true });
+    else if (event.note) toast(event.note);
+  });
+  onReels((status) => {
+    emit("reels", status);
+    if (!status.running) emit("feeds", { refreshed: true });
+  });
+  // The computer's saved Instagram collections arrived with the sync (sync.js): an open Reels page shows them.
+  window.addEventListener("tamkeen:ig-collections", () => emit("reels_collections", {}));
+
+  // Sync on start, on coming back to the app, every minute while it is on screen (syncpace.js:
+  // a check that finds nothing new is one small Drive request), at once when another of the
+  // learner's devices nudges (syncnudge.js), and send a waiting change when the app is put away.
+  let lastCheck = 0;
+  let checkTimer = 0;
+  const check = () => { lastCheck = Date.now(); return syncNow(); };
+  const planChecks = () => {
+    clearTimeout(checkTimer);
+    const every = checkEvery({ visible: document.visibilityState !== "hidden", web: isWeb });
+    if (every) checkTimer = setTimeout(() => { check(); planChecks(); }, Math.max(1000, every - (Date.now() - lastCheck)));
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushSync();
+    else if (checkOnReturn(lastCheck, Date.now())) check();
+    planChecks();
+  });
+  window.addEventListener("pagehide", () => { flushSync(); });
+  window.addEventListener("tamkeen:review-closed", () => { flushSync(); }); // a review session ended: send it now
+  startNudges(() => check());
+  startListenSync(api, on); // what was listened to, watched and read reaches the user's other devices (listensync.js)
+  let lastDone = new Set(lib.episodes.filter((e) => e.transcript_rev).map((e) => e.uid));
+  onSync((s) => {
+    emit("sync", s);
+    if (s.state !== "idle") return;
+    lastCheck = Math.max(lastCheck, Date.now() - 1000);
+    planChecks();
+    setNudgeKey(s.nudge_key);
+    if (s.uploaded) sendNudge(); // the learner's other open devices fetch it now
+    // Something arrived: Home and Vocab show it (their counts) when nothing on them would be lost.
+    // (After the refresh button, any page that is safe to draw again.)
+    if (shouldRedraw({ received: s.received, hash: location.hash, busy: busyNow() || document.body.classList.contains("rv-open"), manual: refreshing })) route();
+    emit("feeds", { synced: true });
+    requestAnkiSync(4000);  // words that just arrived from the computer get their AnkiDroid cards
+    const done = lib.episodes.filter((e) => e.transcript_rev);
+    const fresh = done.filter((e) => !lastDone.has(e.uid));
+    if (fresh.length) toast(fresh.length === 1 ? `New transcript: ${fresh[0].title}` : `${fresh.length} new transcripts`);
+    lastDone = new Set(done.map((e) => e.uid));
+  });
+  // After each of those syncs on start and on return, look at the podcasts' feeds for new
+  // episodes (each podcast at most once an hour), so the phone has them without the computer.
+  const lookForEpisodes = () => checkFeeds().then((n) => {
+    if (!n) return;
+    toast(n === 1 ? "1 new podcast episode" : `${n} new podcast episodes`);
+    emit("feeds", { refreshed: true });
+  }).catch((e) => console.warn(e));
+  check().then(lookForEpisodes, lookForEpisodes);
+  // DLI students: their DLI language's podcasts, with transcripts, once unlocked (dlicontent.js)
+  import("./dlicontent.js").then(({ startDli }) => startDli()).catch(() => {});
+  planChecks();
+  // The two-way sync with the Tamkeen deck in AnkiDroid (off until switched on in Settings):
+  // on start, on return to the app, and every 10 minutes while open.
+  onAnki((data) => emit("anki", data));
+  anki.setSource({ asset: (path) => fetch(path), audioFor: wordAudio });
+  requestAnkiSync(8000);
+  setInterval(() => requestAnkiSync(0), 10 * 60 * 1000);
+  // Sign-in tokens last an hour: keep the video streamer's copy fresh during long videos.
+  setInterval(refreshMediaToken, 40 * 60 * 1000);
+  if (App) {
+    // tamkeen://watch links: one that arrives while the app is open, and one that started it. (Not
+    // again after the page reloads, e.g. after Reset Tamkeen: Android keeps the starting link.)
+    App.addListener("appUrlOpen", ({ url }) => { openTamkeenLink(url); });
+    App.getLaunchUrl().then((r) => {
+      const url = r && r.url;
+      if (!url || sessionStorage.getItem("launchLinkOpened") === url) return;
+      sessionStorage.setItem("launchLinkOpened", url);
+      openTamkeenLink(url);
+    }).catch(() => {});
+    App.addListener("resume", () => { check().then(lookForEpisodes, lookForEpisodes); planChecks(); requestAnkiSync(3000); });
+    App.addListener("pause", () => { flushSync(); }); // put away: send a waiting change now
+    App.addListener("backButton", () => {
+      // A popup, game screen or word popup open over the page closes first, leaving you on the page under it (gamepad.js).
+      if (closeTopBox()) return;
+      if (location.hash && location.hash !== "#/") history.back();
+      else App.exitApp();
+    });
+  }
+  // Development preview in a normal browser: load a library snapshot exported from the desktop.
+  if (!isNative && new URLSearchParams(location.search).has("seed") && !(await kv.get("library"))) {
+    const { seedFrom } = await import("./dev-seed.js");
+    await seedFrom("dev-seed.json");
+    route();
+  }
+}
+
+boot();

@@ -1,69 +1,854 @@
-import{api as vs,esc as m,h as r,platform as Xs,saveSettings as Js,toast as P}from"../app.js";import{icon as h}from"../icons.js";import{langAttrs as Zs,langInfo as Bs}from"../languages.js";import{UI_LANGUAGES as ws,uiLanguage as st}from"../i18n.js";import{DefinerError as tt,PROVIDERS as nt}from"../definer.js";import{askAi as bs,definerConfig as ks,noAi as xs}from"../define-service.js";import{checkPrompt as et,cleanProgress as as,costCents as at,courseFor as ot,finished as rt,grammarUrl as lt,listVersion as Ss,makeLesson as Ls,makeList as it,orderIsRight as ct,optionOrder as os,plainText as G,progressOf as pt,reviewQuestions as qs,richHtml as dt,shuffled as ut}from"../grammardata.js";import{courseKey as Ts,keep as V,kept as W,lessonKey as Q,listKey as Cs}from"../grammarstore.js";import{ARABIC_VARIETIES as gt}from"../coursedata.js";import{courseVariety as ft,grammarTitle as ht}from"../coursenames.js";import{sayText as mt,stopSaying as F}from"../saytext.js";import{courseWords as yt,tappable as $t}from"./coursewords.js";const Ms="#/settings?s=words&show=key",As=d=>lt(d,{platform:Xs,host:typeof location<"u"?location.hostname:""}),K=d=>{try{return localStorage.getItem(d)}catch{return null}},O=(d,S)=>{try{S===null?localStorage.removeItem(d):localStorage.setItem(d,S)}catch{}},M=d=>(ws[d]||{}).name||d,rs=M,U=d=>(ws[d]||{}).dir||"ltr";export async function grammarIndex(){try{const d=await fetch(As("index.json"),{cache:"no-cache"});return d.ok?await d.json():null}catch{return null}}export async function grammarFor(d,S="",q=void 0){const w=ot(st(),d,q===void 0?await grammarIndex():q,S);return w&&{...w,dialect:S}}async function vt(d){try{const S=await fetch(As(`${d}/course.json`),{cache:"no-cache"});if(S.ok){const q=await S.json();return V(Ts(d),q),q}}catch{}return W(Ts(d))}function Y(d){return d instanceof tt&&d.message==="NO_KEY"?"Add an AI key in Settings → Word definitions first.":d&&d.message||String(d)}export function grammarPanel(d,S,q){const w=q.course,y=q.made,R=`grammar:${w}:${y}`,T=Zs(S),ls=q.dialect?(gt.find(s=>s.id===q.dialect)||{}).name:"",z=`${ls?`${ls} `:""}${(Bs(S)||{}).name||S}`,D=s=>mt(s,S,{dialect:q.dialect||""}),Is=yt(d,{dialect:q.dialect||""});let p=null,k=null,I={},A=null,is="",_=!0;const C=()=>y?K(R):null,X=()=>({from:rs(p.from),into:rs(y),taught:z}),J=s=>bs(s),H=()=>K("grammar:readings")!=="off",Hs=(s,t)=>`<span class="gt${s.length<=24?" short":""}" ${T} translate="no" data-say="${m(s)}">${m(s)}</span>${t?`<span class="gt-r" dir="ltr" translate="no">${m(t)}</span>`:""}`,$=s=>dt(s,m,Hs);async function Ns(){if(d.innerHTML='<div class="course-note muted">Loading…</div>',p=await vt(w),!_)return;if(!p){d.innerHTML=`<div class="course-note">The grammar lessons couldn't be loaded. Check your connection and try again.</div>`;return}await E(),y&&C()==="on"&&await Z();const s=K(`grammar:${w}:lesson`);s&&p.lessons.some(t=>t.id===s)?N(s):L()}async function E(){try{I=as((await vs("/settings")).grammar_progress)}catch{I={}}}async function Z(s=!1){const t=await W(Cs(w,y));if(t&&t.v===Ss(p))return k=t.list,!0;if(k=t?t.list:null,!s&&t)return Z(!0).then(n=>{n&&_&&!d.querySelector(".gl-lesson")&&L()}),!0;try{const n=await it(p,{names:X(),ask:J});return k=n,await V(Cs(w,y),{v:Ss(p),list:n,at:Date.now()}),!0}catch(n){return s&&P(Y(n),{error:!0}),!1}}const cs=s=>{const t=p.lessons.indexOf(s),n=C()==="on"&&k&&k.lessons&&k.lessons[t]&&k.lessons[t].id===s.id?k.lessons[t]:s;return{title:n.title,summary:n.summary}},Os=s=>{const t=p.units.indexOf(s);return C()==="on"&&k&&k.units&&k.units[t]?k.units[t].title:s.title},B=()=>C()==="on"&&k?U(y):U(p.from);async function L(){O(`grammar:${w}:lesson`,null),F();const s=pt(p,w,I),t=s.total?Math.round(s.count/s.total*100):0,n=C()==="on"&&k?y:p.from,a=C()==="on"&&k?k.title:ht(p.title);d.innerHTML="";const e=r(`<section class="course-head grammar-head">
-      <div class="ch-title"><h2 translate="no"></h2><span class="ch-sub"><span class="ch-variety" translate="no"></span><span>Explained in ${m(M(n))}</span></span></div>
-      <div class="ch-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${s.total}" aria-valuenow="${s.count}"><span style="width:${Math.max(t,s.count?1:0)}%"></span></div>
-      <div class="ch-stats">${s.count} of ${s.total} lessons done</div>
-      ${s.next?`<button type="button" class="primary ch-go">${h("play",16)} <span>${s.count?`Continue: lesson ${p.lessons.indexOf(s.next)+1}`:`Start: lesson ${p.lessons.indexOf(s.next)+1}`}</span></button>`:""}
-    </section>`);if(e.querySelector("h2").textContent=a,e.querySelector("h2").dir=a===p.title||C()==="on"&&k?B():"auto",e.querySelector(".ch-variety").textContent=p.variety?`${ft(p.variety)} · `:"",s.next&&(e.querySelector(".ch-go").onclick=()=>N(s.next.id)),d.append(e),y&&d.append(_s()),s.count){const i=Math.min(8,qs(p,w,I,{count:8}).length),c=r(`<button type="button" class="g-review">${h("refresh",18)}
-        <span class="g-review-text"><strong>Mixed review</strong><span class="small muted">${i} questions from the lessons you've done, so they stick</span></span>
-        <span class="g-review-go">${h("play",16)}</span></button>`);c.onclick=()=>Us(),d.append(c)}const o=r('<div class="gu-list"></div>');for(const i of s.units){if(!i.lessons.length)continue;const c=r(`<section class="gu">
-        <div class="gu-head"><span class="gu-n">${i.n}</span><h3 translate="no"></h3><span class="gu-count muted">${i.done} of ${i.lessons.length}</span></div>
+// The Library's Courses → "Grammar" tab (pages/library.js): the grammar course of the language being learned, explained in the
+// learner's own language (grammardata.js says which course that is; tools/grammar/README.md what a course
+// is). Every version has it.
+//
+//   - The course: how many lessons are done (a bar), "Continue" to the first lesson not done, and the
+//     lessons by unit, each with its level and a tick once done.
+//   - A lesson: its explanation, examples (tap one to hear it with the learner's card voice: saytext.js),
+//     common mistakes, and practice; finishing the practice marks it done (setting grammar_progress,
+//     synced to the learner's other devices).
+//   - XP in the creature game (game/rules.js earn): finishing a lesson's practice ("grammar", more for more
+//     right answers and the first time), and tapping an example to hear it ("hear", once a day each).
+//   - A course explained in English for someone who speaks another language: an offer to make the lessons
+//     in their language with their own AI key (define-service.js askAi). Only the explanations are sent;
+//     every lesson made is kept on this device (grammarstore.js), so it is paid for once.
+
+import { api, esc, h, platform, saveSettings, toast } from "../app.js";
+import { icon } from "../icons.js";
+import { langAttrs, langInfo } from "../languages.js";
+import { UI_LANGUAGES, uiLanguage } from "../i18n.js";
+import { DefinerError, PROVIDERS } from "../definer.js";
+import { askAi, definerConfig, noAi } from "../define-service.js";
+import { checkPrompt, cleanProgress, costCents, courseFor, finished, grammarUrl, listVersion, makeLesson, makeList, orderIsRight,
+         optionOrder, plainText, progressOf, reviewQuestions, richHtml, shuffled } from "../grammardata.js";
+import { courseKey, keep, kept, lessonKey, listKey } from "../grammarstore.js";
+import { ARABIC_VARIETIES } from "../coursedata.js";
+import { courseVariety, grammarTitle } from "../coursenames.js";
+import { sayText, stopSaying } from "../saytext.js";
+import { courseWords, tappable } from "./coursewords.js";
+
+const AI_SETTINGS = "#/settings?s=words&show=key";
+const url = (name) => grammarUrl(name, { platform, host: typeof location !== "undefined" ? location.hostname : "" });
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* storage off */ } };
+// A language's name in English ("Chinese"): on screen the app's dictionary puts it in the learner's language.
+const uiName = (code) => (UI_LANGUAGES[code] || {}).name || code;
+const uiEnglishName = uiName;
+const uiDir = (code) => (UI_LANGUAGES[code] || {}).dir || "ltr";
+
+/** The published list of grammar courses ({courses: {"en-ar": {...}}}), or null when it can't be reached. */
+export async function grammarIndex() {
+  try {
+    const r = await fetch(url("index.json"), { cache: "no-cache" });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+
+/** The grammar course for someone learning `lang` (or its `dialect`, "lev") in the app's language:
+ * {course, made, dialect} or null. `index`: the course list, when it has been fetched already. */
+export async function grammarFor(lang, dialect = "", index = undefined) {
+  const choice = courseFor(uiLanguage(), lang, index === undefined ? await grammarIndex() : index, dialect);
+  return choice && { ...choice, dialect };
+}
+
+/** The course as published, or the copy kept from the last time (no connection), or null. */
+async function loadCourse(id) {
+  try {
+    const r = await fetch(url(`${id}/course.json`), { cache: "no-cache" });
+    if (r.ok) {
+      const course = await r.json();
+      keep(courseKey(id), course);
+      return course;
+    }
+  } catch { /* offline: the kept copy */ }
+  return kept(courseKey(id));
+}
+
+/** Words for an error from the AI (DefinerError messages are already plain). */
+function aiMessage(e) {
+  if (e instanceof DefinerError && e.message === "NO_KEY") return "Add an AI key in Settings → Word definitions first.";
+  return (e && e.message) || String(e);
+}
+
+/**
+ * Draw the grammar course `choice` ({course: "en-ar", made: "zh" or null, dialect: "" or an Arabic
+ * dialect, "lev", whose course is "en-ar-lev"}) for language `lang` into `box`.
+ * Returns a function that tidies up.
+ */
+export function grammarPanel(box, lang, choice) {
+  const id = choice.course;
+  const into = choice.made;           // the learner's language, when the lessons can be made in it
+  const modeKey = `grammar:${id}:${into}`;
+  const attrs = langAttrs(lang);
+  // (for the AI that puts lessons in the learner's language: "Arabic", or "Levantine Arabic")
+  const variety = choice.dialect ? (ARABIC_VARIETIES.find((v) => v.id === choice.dialect) || {}).name : "";
+  const taught = `${variety ? `${variety} ` : ""}${(langInfo(lang) || {}).name || lang}`;
+  // Examples are said in the course's own kind of Arabic: a dialect course's by that dialect's voice (saytext.js).
+  const say = (text) => sayText(text, lang, { dialect: choice.dialect || "" });
+  // A tap on one word of the language taught says that word and shows what it means, with Save (coursewords.js);
+  // a tap anywhere else on an example still says the whole of it.
+  const stopWords = courseWords(box, { dialect: choice.dialect || "" });
+  let course = null, list = null, progress = {};
+  let making = null;                  // {stop: false} while "Make the rest now" runs
+  let currentTopic = "";              // the grammar of the lesson on screen (for the AI's look at "your turn")
+  let alive = true;
+
+  const mode = () => (into ? lsGet(modeKey) : null); // "on", "off", or null (not chosen yet)
+  const names = () => ({ from: uiEnglishName(course.from), into: uiEnglishName(into), taught });
+  const ask = (prompt) => askAi(prompt);
+  const readingsOn = () => lsGet("grammar:readings") !== "off";
+
+  const target = (t, r) => `<span class="gt${t.length <= 24 ? " short" : ""}" ${attrs} translate="no" data-say="${esc(t)}">${esc(t)}</span>${r ? `<span class="gt-r" dir="ltr" translate="no">${esc(r)}</span>` : ""}`;
+  const rich = (s) => richHtml(s, esc, target);
+
+  async function load() {
+    box.innerHTML = `<div class="course-note muted">Loading…</div>`;
+    course = await loadCourse(id);
+    if (!alive) return;
+    if (!course) {
+      box.innerHTML = `<div class="course-note">The grammar lessons couldn't be loaded. Check your connection and try again.</div>`;
+      return;
+    }
+    await refreshProgress();
+    if (into && mode() === "on") await loadList();
+    const open = lsGet(`grammar:${id}:lesson`);
+    if (open && course.lessons.some((l) => l.id === open)) drawLesson(open);
+    else drawCourse();
+  }
+
+  async function refreshProgress() {
+    try { progress = cleanProgress((await api("/settings")).grammar_progress); } catch { progress = {}; }
+  }
+
+  /** The course list in the learner's language, made once (kept) and again when the course changes. */
+  async function loadList(make = false) {
+    const have = await kept(listKey(id, into));
+    if (have && have.v === listVersion(course)) { list = have.list; return true; }
+    list = have ? have.list : null;  // (an older one is better than none while the new one is made)
+    if (!make && have) { loadList(true).then((ok) => { if (ok && alive && !box.querySelector(".gl-lesson")) drawCourse(); }); return true; }
+    try {
+      const made = await makeList(course, { names: names(), ask });
+      list = made;
+      await keep(listKey(id, into), { v: listVersion(course), list: made, at: Date.now() });
+      return true;
+    } catch (e) {
+      if (make) toast(aiMessage(e), { error: true });
+      return false;
+    }
+  }
+
+  const listed = (l) => {
+    const i = course.lessons.indexOf(l);
+    const t = mode() === "on" && list && list.lessons && list.lessons[i] && list.lessons[i].id === l.id ? list.lessons[i] : l;
+    return { title: t.title, summary: t.summary };
+  };
+  const unitTitle = (u) => {
+    const i = course.units.indexOf(u);
+    return mode() === "on" && list && list.units && list.units[i] ? list.units[i].title : u.title;
+  };
+  const listDir = () => (mode() === "on" && list ? uiDir(into) : uiDir(course.from));
+
+  // ----- the course -----
+  async function drawCourse() {
+    lsSet(`grammar:${id}:lesson`, null);
+    stopSaying();
+    const p = progressOf(course, id, progress);
+    const pct = p.total ? Math.round((p.count / p.total) * 100) : 0;
+    const shownIn = mode() === "on" && list ? into : course.from;
+    // (the course's own title in the app's language, coursenames.js; a translated list's title as the list has it)
+    const title = mode() === "on" && list ? list.title : grammarTitle(course.title);
+    box.innerHTML = "";
+    const head = h(`<section class="course-head grammar-head">
+      <div class="ch-title"><h2 translate="no"></h2><span class="ch-sub"><span class="ch-variety" translate="no"></span><span>Explained in ${esc(uiName(shownIn))}</span></span></div>
+      <div class="ch-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${p.total}" aria-valuenow="${p.count}"><span style="width:${Math.max(pct, p.count ? 1 : 0)}%"></span></div>
+      <div class="ch-stats">${p.count} of ${p.total} lessons done</div>
+      ${p.next ? `<button type="button" class="primary ch-go">${icon("play", 16)} <span>${p.count ? `Continue: lesson ${course.lessons.indexOf(p.next) + 1}` : `Start: lesson ${course.lessons.indexOf(p.next) + 1}`}</span></button>` : ""}
+    </section>`);
+    head.querySelector("h2").textContent = title;
+    head.querySelector("h2").dir = title === course.title || (mode() === "on" && list) ? listDir() : "auto";
+    head.querySelector(".ch-variety").textContent = course.variety ? `${courseVariety(course.variety)} · ` : "";
+    if (p.next) head.querySelector(".ch-go").onclick = () => drawLesson(p.next.id);
+    box.append(head);
+
+    if (into) box.append(offerCard());
+    if (p.count) {
+      const n = Math.min(8, reviewQuestions(course, id, progress, { count: 8 }).length);
+      const card = h(`<button type="button" class="g-review">${icon("refresh", 18)}
+        <span class="g-review-text"><strong>Mixed review</strong><span class="small muted">${n} questions from the lessons you've done, so they stick</span></span>
+        <span class="g-review-go">${icon("play", 16)}</span></button>`);
+      card.onclick = () => drawReview();
+      box.append(card);
+    }
+
+    const units = h(`<div class="gu-list"></div>`);
+    for (const u of p.units) {
+      if (!u.lessons.length) continue;
+      const sec = h(`<section class="gu">
+        <div class="gu-head"><span class="gu-n">${u.n}</span><h3 translate="no"></h3><span class="gu-count muted">${u.done} of ${u.lessons.length}</span></div>
         <ol class="gu-lessons"></ol>
-      </section>`);c.querySelector("h3").textContent=Os(p.units.find(l=>l.n===i.n)),c.querySelector("h3").dir=B();const u=c.querySelector("ol");for(const l of i.lessons){const f=p.lessons.indexOf(l)+1,g=I[`${w}/${l.id}`],v=cs(l),b=r(`<li><button type="button" class="gl-row${g?" done":""}">
-          <span class="gl-n">${f}</span>
+      </section>`);
+      sec.querySelector("h3").textContent = unitTitle(course.units.find((x) => x.n === u.n));
+      sec.querySelector("h3").dir = listDir();
+      const ol = sec.querySelector("ol");
+      for (const l of u.lessons) {
+        const n = course.lessons.indexOf(l) + 1;
+        const rec = progress[`${id}/${l.id}`];
+        const t = listed(l);
+        const row = h(`<li><button type="button" class="gl-row${rec ? " done" : ""}">
+          <span class="gl-n">${n}</span>
           <span class="gl-text"><span class="gl-name" translate="no"></span><span class="gl-sum" translate="no"></span></span>
-          <span class="gl-level">${m(l.level)}</span>
-          <span class="gl-state">${g?`${h("check",16)}<span class="small">${g.right}/${g.of}</span>`:""}</span>
-        </button></li>`),x=b.querySelector(".gl-name"),j=b.querySelector(".gl-sum");x.innerHTML=$(v.title),j.innerHTML=$(v.summary),b.querySelector(".gl-text").dir=B(),b.querySelector("button").onclick=()=>N(l.id),u.append(b)}o.append(c)}if(d.append(o),d.append(r('<p class="small muted course-credit">Tap an example to hear it, in your card voice (Settings → Card voices).</p>')),y&&C()==="off"){const i=r(`<p class="course-credit"><button type="button" class="linkish g-offer-again">${h("sparkle",15)} <span>Make these lessons in ${m(M(y))} with my AI key</span></button></p>`);i.querySelector("button").onclick=()=>{O(R,null),L()},d.append(i)}}function _s(){const s=C();if(s==="off")return document.createTextNode("");const t=r('<section class="g-offer"></section>'),n=m(M(y)),a=m(M(p.from)),e=ks();if(s==="on"){t.classList.add("on"),t.innerHTML=`<div class="g-offer-text">${h("sparkle",18)} <span>Lessons in ${n}, made with your AI key the first time you open them, and kept on this device.</span></div>
-        <div class="g-offer-actions"><button type="button" class="ghost g-all"></button><button type="button" class="ghost g-english">Show in ${a}</button></div>`;const l=t.querySelector(".g-all");return ps(l),l.onclick=()=>A?A.stop=!0:js(l),t.querySelector(".g-english").onclick=()=>{A&&(A.stop=!0),O(R,"off"),L()},t}let o,i,c="";if(xs())o=`These lessons are written in ${a}. With AI turned on (Settings → Word definitions), Tamkeen could put them into ${n} for you.`,i=`<a class="btn primary" href="${Ms}">Open Settings</a>`;else if(!e.key)o=`These lessons are written in ${a}. Tamkeen can put them into ${n} for you with your own AI key: add one in Settings → Word definitions.`,i=`<a class="btn primary" href="${Ms}">Add an AI key</a>`;else{const l=nt[e.provider],f=l&&l.models.find(v=>v.id===e.model),g=at(p,f,y);c=g==null?"":g<1?"It costs less than 1 US cent for all the lessons.":`It costs about ${Math.ceil(g)} US cents for all the lessons.`,o=`These lessons are written in ${a}. Tamkeen can put them into ${n} for you with your AI key (${m(f?f.name:e.model)}): only the explanations are translated, the ${m(z)} stays exactly as checked. Each lesson is made once and kept on this device.`,i=`<button type="button" class="primary g-yes">${h("sparkle",16)} <span>Make them in ${n}</span></button>`}t.innerHTML=`<div class="g-offer-text">${h("sparkle",18)} <span><span>${o}</span>${c?` <span>${c}</span>`:""}</span></div>
-      <div class="g-offer-actions">${i}<button type="button" class="ghost g-no">Keep ${a}</button></div>`,t.querySelector(".g-no").onclick=()=>{O(R,"off"),L()};const u=t.querySelector(".g-yes");return u&&(u.onclick=async()=>{u.disabled=!0,u.innerHTML='<span class="spinner"></span> <span>Making the list of lessons…</span>';const l=await Z(!0);if(_){if(!l){L();return}O(R,"on"),L()}}),t}async function Es(){let s=0;for(const t of p.lessons){const n=await W(Q(w,y,t.id));n&&n.v===t.v&&s++}return s}async function ps(s){if(A)return;const t=await Es();s.isConnected&&(s.hidden=t>=p.lessons.length,s.innerHTML=`${h("sparkle",15)} <span>Make the other ${p.lessons.length-t} now</span>`,s.title="So they are all here, also without a connection")}async function js(s){A={stop:!1};const t=A;try{const n=[];for(const e of p.lessons){const o=await W(Q(w,y,e.id));(!o||o.v!==e.v)&&n.push(e)}let a=0;for(const e of n){if(t.stop||!_)break;s.isConnected&&(s.innerHTML=`<span class="spinner"></span> <span>Making lesson ${a+1} of ${n.length}…</span> <b>Stop</b>`);const{lesson:o}=await Ls(e,{names:X(),ask:J});await V(Q(w,y,e.id),{v:e.v,lesson:o,at:Date.now()}),a++}!t.stop&&a&&P(`${a} lessons made in ${M(y)}.`)}catch(n){P(Y(n),{error:!0})}finally{A=null,s.isConnected&&ps(s)}}async function N(s,{english:t=!1}={}){const n=p.lessons.find(c=>c.id===s);if(!n)return L();O(`grammar:${w}:lesson`,s),F();const a=p.lessons.indexOf(n)+1;let e=n,o=p.from,i="";if(y&&C()==="on"&&!t){const c=await W(Q(w,y,n.id));if(c&&c.v===n.v)e=c.lesson,o=y;else{d.innerHTML=`<div class="course-note"><span class="spinner"></span> <span>Making lesson ${a} in ${m(M(y))}…</span></div>`,d.scrollIntoView({block:"start"});try{const u=await Ls(n,{names:X(),ask:J});await V(Q(w,y,n.id),{v:n.v,lesson:u.lesson,at:Date.now()}),e=u.lesson,o=y}catch(u){i=Y(u)}if(!_||K(`grammar:${w}:lesson`)!==s)return}}ds(n,e,o,i)}function ds(s,t,n,a){const e=p.lessons.indexOf(s)+1,o=`${w}/${s.id}`,i=I[o],c=U(n);d.innerHTML="";const u=r(`<article class="gl-lesson${H()?"":" no-readings"}">
+          <span class="gl-level">${esc(l.level)}</span>
+          <span class="gl-state">${rec ? `${icon("check", 16)}<span class="small">${rec.right}/${rec.of}</span>` : ""}</span>
+        </button></li>`);
+        const name = row.querySelector(".gl-name"), sum = row.querySelector(".gl-sum");
+        name.innerHTML = rich(t.title);
+        sum.innerHTML = rich(t.summary);
+        row.querySelector(".gl-text").dir = listDir();
+        row.querySelector("button").onclick = () => drawLesson(l.id);
+        ol.append(row);
+      }
+      units.append(sec);
+    }
+    box.append(units);
+    box.append(h(`<p class="small muted course-credit">Tap an example to hear it, in your card voice (Settings → Card voices).</p>`));
+    if (into && mode() === "off") {
+      const again = h(`<p class="course-credit"><button type="button" class="linkish g-offer-again">${icon("sparkle", 15)} <span>Make these lessons in ${esc(uiName(into))} with my AI key</span></button></p>`);
+      again.querySelector("button").onclick = () => { lsSet(modeKey, null); drawCourse(); };
+      box.append(again);
+    }
+  }
+
+  /** The offer (or, once taken, the bar) for making the lessons in the learner's language. */
+  function offerCard() {
+    const m = mode();
+    if (m === "off") return document.createTextNode("");
+    const card = h(`<section class="g-offer"></section>`);
+    const lang2 = esc(uiName(into)), from = esc(uiName(course.from));
+    const cfg = definerConfig();
+    if (m === "on") {
+      card.classList.add("on");
+      card.innerHTML = `<div class="g-offer-text">${icon("sparkle", 18)} <span>Lessons in ${lang2}, made with your AI key the first time you open them, and kept on this device.</span></div>
+        <div class="g-offer-actions"><button type="button" class="ghost g-all"></button><button type="button" class="ghost g-english">Show in ${from}</button></div>`;
+      const all = card.querySelector(".g-all");
+      paintAll(all);
+      all.onclick = () => (making ? (making.stop = true) : makeAll(all));
+      card.querySelector(".g-english").onclick = () => { if (making) making.stop = true; lsSet(modeKey, "off"); drawCourse(); };
+      return card;
+    }
+    let text, go, cost = "";
+    if (noAi()) {
+      text = `These lessons are written in ${from}. With AI turned on (Settings → Word definitions), Tamkeen could put them into ${lang2} for you.`;
+      go = `<a class="btn primary" href="${AI_SETTINGS}">Open Settings</a>`;
+    } else if (!cfg.key) {
+      text = `These lessons are written in ${from}. Tamkeen can put them into ${lang2} for you with your own AI key: add one in Settings → Word definitions.`;
+      go = `<a class="btn primary" href="${AI_SETTINGS}">Add an AI key</a>`;
+    } else {
+      const provider = PROVIDERS[cfg.provider];
+      const model = provider && provider.models.find((x) => x.id === cfg.model);
+      const cents = costCents(course, model, into);
+      cost = cents == null ? "" : cents < 1 ? "It costs less than 1 US cent for all the lessons." : `It costs about ${Math.ceil(cents)} US cents for all the lessons.`;
+      text = `These lessons are written in ${from}. Tamkeen can put them into ${lang2} for you with your AI key (${esc(model ? model.name : cfg.model)}): only the explanations are translated, the ${esc(taught)} stays exactly as checked. Each lesson is made once and kept on this device.`;
+      go = `<button type="button" class="primary g-yes">${icon("sparkle", 16)} <span>Make them in ${lang2}</span></button>`;
+    }
+    card.innerHTML = `<div class="g-offer-text">${icon("sparkle", 18)} <span><span>${text}</span>${cost ? ` <span>${cost}</span>` : ""}</span></div>
+      <div class="g-offer-actions">${go}<button type="button" class="ghost g-no">Keep ${from}</button></div>`;
+    card.querySelector(".g-no").onclick = () => { lsSet(modeKey, "off"); drawCourse(); };
+    const yes = card.querySelector(".g-yes");
+    if (yes) {
+      yes.onclick = async () => {
+        yes.disabled = true;
+        yes.innerHTML = `<span class="spinner"></span> <span>Making the list of lessons…</span>`;
+        const ok = await loadList(true);
+        if (!alive) return;
+        if (!ok) { drawCourse(); return; }
+        lsSet(modeKey, "on");
+        drawCourse();
+      };
+    }
+    return card;
+  }
+
+  async function madeCount() {
+    let n = 0;
+    for (const l of course.lessons) { const m = await kept(lessonKey(id, into, l.id)); if (m && m.v === l.v) n++; }
+    return n;
+  }
+  async function paintAll(btn) {
+    if (making) return;
+    const n = await madeCount();
+    if (!btn.isConnected) return;
+    btn.hidden = n >= course.lessons.length;
+    btn.innerHTML = `${icon("sparkle", 15)} <span>Make the other ${course.lessons.length - n} now</span>`;
+    btn.title = "So they are all here, also without a connection";
+  }
+
+  async function makeAll(btn) {
+    making = { stop: false };
+    const job = making;
+    try {
+      const todo = [];
+      for (const l of course.lessons) { const m = await kept(lessonKey(id, into, l.id)); if (!m || m.v !== l.v) todo.push(l); }
+      let done = 0;
+      for (const l of todo) {
+        if (job.stop || !alive) break;
+        if (btn.isConnected) btn.innerHTML = `<span class="spinner"></span> <span>Making lesson ${done + 1} of ${todo.length}…</span> <b>Stop</b>`;
+        const { lesson } = await makeLesson(l, { names: names(), ask });
+        await keep(lessonKey(id, into, l.id), { v: l.v, lesson, at: Date.now() });
+        done++;
+      }
+      if (!job.stop && done) toast(`${done} lessons made in ${uiName(into)}.`);
+    } catch (e) {
+      toast(aiMessage(e), { error: true });
+    } finally {
+      making = null;
+      if (btn.isConnected) paintAll(btn);
+    }
+  }
+
+  // ----- a lesson -----
+  async function drawLesson(lessonId, { english = false } = {}) {
+    const src = course.lessons.find((l) => l.id === lessonId);
+    if (!src) return drawCourse();
+    lsSet(`grammar:${id}:lesson`, lessonId);
+    stopSaying();
+    const n = course.lessons.indexOf(src) + 1;
+    let lesson = src, shownIn = course.from, problem = "";
+    if (into && mode() === "on" && !english) {
+      const have = await kept(lessonKey(id, into, src.id));
+      if (have && have.v === src.v) { lesson = have.lesson; shownIn = into; }
+      else {
+        box.innerHTML = `<div class="course-note"><span class="spinner"></span> <span>Making lesson ${n} in ${esc(uiName(into))}…</span></div>`;
+        box.scrollIntoView({ block: "start" });
+        try {
+          const made = await makeLesson(src, { names: names(), ask });
+          await keep(lessonKey(id, into, src.id), { v: src.v, lesson: made.lesson, at: Date.now() });
+          lesson = made.lesson;
+          shownIn = into;
+        } catch (e) {
+          problem = aiMessage(e);
+        }
+        if (!alive || lsGet(`grammar:${id}:lesson`) !== lessonId) return;
+      }
+    }
+    renderLesson(src, lesson, shownIn, problem);
+  }
+
+  function renderLesson(src, lesson, shownIn, problem) {
+    const n = course.lessons.indexOf(src) + 1;
+    const key = `${id}/${src.id}`;
+    const before = progress[key];
+    const dir = uiDir(shownIn);
+    box.innerHTML = "";
+    const view = h(`<article class="gl-lesson${readingsOn() ? "" : " no-readings"}">
       <div class="gl-top">
         <button type="button" class="btn ghost gl-back" title="All lessons" aria-label="All lessons">←</button>
-        <span class="gl-where muted">Lesson ${e} of ${p.lessons.length} · ${m(s.level)}</span>
+        <span class="gl-where muted">Lesson ${n} of ${course.lessons.length} · ${esc(src.level)}</span>
         <span class="spacer"></span>
-        ${p.reading?`<button type="button" class="ghost gl-readings" aria-pressed="${H()}">${H()?"Hide readings":"Show readings"}</button>`:""}
-        ${y&&C()==="on"?`<button type="button" class="ghost gl-switch">${n===y?`In ${m(M(p.from))}`:`In ${m(M(y))}`}</button>`:""}
+        ${course.reading ? `<button type="button" class="ghost gl-readings" aria-pressed="${readingsOn()}">${readingsOn() ? "Hide readings" : "Show readings"}</button>` : ""}
+        ${into && mode() === "on" ? `<button type="button" class="ghost gl-switch">${shownIn === into ? `In ${esc(uiName(course.from))}` : `In ${esc(uiName(into))}`}</button>` : ""}
       </div>
-      ${a?'<div class="g-problem"></div>':""}
-      <header class="gl-header" dir="${c}">
+      ${problem ? `<div class="g-problem"></div>` : ""}
+      <header class="gl-header" dir="${dir}">
         <h2 class="gl-title" translate="no"></h2>
         <p class="gl-summary" translate="no"></p>
-        ${t.topic?`<p class="gl-topic"><span class="gb-tag">${h("learn",13)} <span>Grammar</span></span><span class="gl-topic-text" translate="no"></span></p>`:""}
-        ${i?`<p class="gl-before small">${h("check",14)} <span>Done: ${i.right} of ${i.of} right</span></p>`:""}
+        ${lesson.topic ? `<p class="gl-topic"><span class="gb-tag">${icon("learn", 13)} <span>Grammar</span></span><span class="gl-topic-text" translate="no"></span></p>` : ""}
+        ${before ? `<p class="gl-before small">${icon("check", 14)} <span>Done: ${before.right} of ${before.of} right</span></p>` : ""}
       </header>
-      <div class="gl-body" dir="${c}" data-lang="${m(n)}"></div>
-    </article>`);if(u.querySelector(".gl-title").innerHTML=$(t.title),u.querySelector(".gl-summary").innerHTML=$(t.summary),t.topic&&(u.querySelector(".gl-topic-text").innerHTML=$(t.topic)),is=t.topic||t.title,a){const b=u.querySelector(".g-problem");b.append(r(`<span>This lesson couldn't be made in ${m(M(y))} now, so it's shown in ${m(M(p.from))}.</span>`));const x=document.createElement("span");x.className="small muted",x.textContent=a,b.append(x);const j=r('<button type="button" class="ghost">Try again</button>');j.onclick=()=>N(s.id),b.append(j)}u.querySelector(".gl-back").onclick=()=>{E().then(L)};const l=u.querySelector(".gl-readings");l&&(l.onclick=()=>{O("grammar:readings",H()?"off":"on"),u.classList.toggle("no-readings",!H()),l.textContent=H()?"Hide readings":"Show readings",l.setAttribute("aria-pressed",String(H()))});const f=u.querySelector(".gl-switch");f&&(f.onclick=()=>n===y?ds(s,s,p.from,""):N(s.id));const g=u.querySelector(".gl-body");for(const b of t.blocks||[])g.append(Ds(b));(t.mistakes||[]).length&&g.append(Rs(t.mistakes));const v=G(`${p.title} · ${G(s.title)}`).slice(0,200);for(const b of g.querySelectorAll(".gx .gx-t, .gb-line .gx-t, .gm-right .gm-text, .gt")){const x=b.closest(".gx, .gb-line"),j=x&&x.querySelector(".gx-tr")?x.querySelector(".gx-tr").textContent.trim():"";$t(b,S,{tr:j,source:v})}g.append(Ps(s,t,o)),g.append(Ys(s)),fs(u),d.append(u),d.scrollIntoView({block:"start"})}function Ds(s){if("goal"in s){const t=r(`<section class="gb-goal"><span class="gb-tag">${h("target",14)} <span>By the end of this lesson, you can say</span></span></section>`);return t.append(us(s.goal.t,s.goal.r,s.goal.tr,s.goal.note,"div")),t}if("dialog"in s){const t=r(`<section class="gb-dialog"><div class="gb-dialog-top"><span class="gb-tag">${h("message",14)} <span>Conversation</span></span>
-        <button type="button" class="ghost gb-playall">${h("play",14)} <span>Listen to it all</span></button></div></section>`),n=s.dialog.map((a,e)=>{const o=ns(a,!1);return o.classList.add(e%2?"right-side":"left-side"),t.append(o),o});return t.querySelector(".gb-playall").onclick=async a=>{hs(s.dialog.map(e=>e.t).join(`
-`),a.currentTarget);for(const e of n){if(!e.isConnected)return;e.classList.add("saying");const{ended:o}=await D(e.dataset.say);await o,e.classList.remove("saying"),await new Promise(i=>setTimeout(i,250))}},t}if("p"in s)return r(`<p class="gb-p" translate="no">${$(s.p)}</p>`);if("tip"in s)return r(`<div class="gb-tip"><span class="gb-tag">${h("star",14)} <span>Tip</span></span><p translate="no">${$(s.tip)}</p></div>`);if("term"in s)return r(`<div class="gb-term"><span class="gb-tag">${h("learn",14)} <span>Grammar word</span></span><p translate="no"><b class="gb-term-word">${$(s.term)}</b>: ${$(s.means)}</p></div>`);if("ex"in s){const t=r('<ul class="gx-list"></ul>');for(const n of s.ex)t.append(us(n.t,n.r,n.tr,n.note));return t}if("table"in s){const[t,...n]=s.table;return r(`<div class="gb-table"><table translate="no">
-        <thead><tr>${t.map(a=>`<th>${$(a)}</th>`).join("")}</tr></thead>
-        <tbody>${n.map(a=>`<tr>${a.map(e=>`<td>${$(e)}</td>`).join("")}</tr>`).join("")}</tbody>
-      </table></div>`)}return document.createTextNode("")}function us(s,t,n,a,e="li"){return r(`<${e} class="gx" data-say="${m(s)}" role="button" tabindex="0" title="Listen">
-      <span class="gx-say" aria-hidden="true">${h("sound",18)}</span>
+      <div class="gl-body" dir="${dir}" data-lang="${esc(shownIn)}"></div>
+    </article>`);
+    view.querySelector(".gl-title").innerHTML = rich(lesson.title);
+    view.querySelector(".gl-summary").innerHTML = rich(lesson.summary);
+    if (lesson.topic) view.querySelector(".gl-topic-text").innerHTML = rich(lesson.topic);
+    currentTopic = lesson.topic || lesson.title;
+    if (problem) {
+      const p = view.querySelector(".g-problem");
+      p.append(h(`<span>This lesson couldn't be made in ${esc(uiName(into))} now, so it's shown in ${esc(uiName(course.from))}.</span>`));
+      const why = document.createElement("span");
+      why.className = "small muted";
+      why.textContent = problem;
+      p.append(why);
+      const again = h(`<button type="button" class="ghost">Try again</button>`);
+      again.onclick = () => drawLesson(src.id);
+      p.append(again);
+    }
+    view.querySelector(".gl-back").onclick = () => { refreshProgress().then(drawCourse); };
+    const rd = view.querySelector(".gl-readings");
+    if (rd) rd.onclick = () => {
+      lsSet("grammar:readings", readingsOn() ? "off" : "on");
+      view.classList.toggle("no-readings", !readingsOn());
+      rd.textContent = readingsOn() ? "Hide readings" : "Show readings";
+      rd.setAttribute("aria-pressed", String(readingsOn()));
+    };
+    const sw = view.querySelector(".gl-switch");
+    if (sw) sw.onclick = () => (shownIn === into ? renderLesson(src, src, course.from, "") : drawLesson(src.id));
+
+    const body = view.querySelector(".gl-body");
+    for (const b of lesson.blocks || []) body.append(block(b));
+    if ((lesson.mistakes || []).length) body.append(mistakes(lesson.mistakes));
+    // The lesson's own text in the language taught (not the practice: tapping there would give answers away).
+    const source = plainText(`${course.title} · ${plainText(src.title)}`).slice(0, 200);
+    for (const el of body.querySelectorAll(".gx .gx-t, .gb-line .gx-t, .gm-right .gm-text, .gt")) {
+      const line = el.closest(".gx, .gb-line");
+      const tr = line && line.querySelector(".gx-tr") ? line.querySelector(".gx-tr").textContent.trim() : "";
+      tappable(el, lang, { tr, source });
+    }
+    body.append(practice(src, lesson, key));
+    body.append(lessonNav(src));
+    sayOnTap(view);
+    box.append(view);
+    box.scrollIntoView({ block: "start" });
+  }
+
+  function block(b) {
+    if ("goal" in b) {
+      const g = h(`<section class="gb-goal"><span class="gb-tag">${icon("target", 14)} <span>By the end of this lesson, you can say</span></span></section>`);
+      g.append(example(b.goal.t, b.goal.r, b.goal.tr, b.goal.note, "div"));
+      return g;
+    }
+    if ("dialog" in b) {
+      const d = h(`<section class="gb-dialog"><div class="gb-dialog-top"><span class="gb-tag">${icon("message", 14)} <span>Conversation</span></span>
+        <button type="button" class="ghost gb-playall">${icon("play", 14)} <span>Listen to it all</span></button></div></section>`);
+      const lines = b.dialog.map((line, k) => {
+        const el = bubble(line, false);
+        el.classList.add(k % 2 ? "right-side" : "left-side");
+        d.append(el);
+        return el;
+      });
+      d.querySelector(".gb-playall").onclick = async (e) => {
+        heard(b.dialog.map((line) => line.t).join("\n"), e.currentTarget); // the whole conversation: one listen
+        for (const el of lines) {
+          if (!el.isConnected) return;
+          el.classList.add("saying");
+          const { ended } = await say(el.dataset.say);
+          await ended;
+          el.classList.remove("saying");
+          await new Promise((ok) => setTimeout(ok, 250));
+        }
+      };
+      return d;
+    }
+    if ("p" in b) return h(`<p class="gb-p" translate="no">${rich(b.p)}</p>`);
+    if ("tip" in b) {
+      const el = h(`<div class="gb-tip"><span class="gb-tag">${icon("star", 14)} <span>Tip</span></span><p translate="no">${rich(b.tip)}</p></div>`);
+      return el;
+    }
+    if ("term" in b) {
+      return h(`<div class="gb-term"><span class="gb-tag">${icon("learn", 14)} <span>Grammar word</span></span><p translate="no"><b class="gb-term-word">${rich(b.term)}</b>: ${rich(b.means)}</p></div>`);
+    }
+    if ("ex" in b) {
+      const ul = h(`<ul class="gx-list"></ul>`);
+      for (const e of b.ex) ul.append(example(e.t, e.r, e.tr, e.note));
+      return ul;
+    }
+    if ("table" in b) {
+      const [head, ...rows] = b.table;
+      return h(`<div class="gb-table"><table translate="no">
+        <thead><tr>${head.map((c) => `<th>${rich(c)}</th>`).join("")}</tr></thead>
+        <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${rich(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table></div>`);
+    }
+    return document.createTextNode("");
+  }
+
+  function example(t, r, tr, note, tag = "li") {
+    return h(`<${tag} class="gx" data-say="${esc(t)}" role="button" tabindex="0" title="Listen">
+      <span class="gx-say" aria-hidden="true">${icon("sound", 18)}</span>
       <span class="gx-body">
-        <span class="gx-t" ${T} translate="no">${m(s)}</span>
-        ${t?`<span class="gx-r" dir="ltr" translate="no">${m(t)}</span>`:""}
-        ${n?`<span class="gx-tr" translate="no">${$(n)}</span>`:""}
-        ${a?`<span class="gx-note small muted" translate="no">${$(a)}</span>`:""}
+        <span class="gx-t" ${attrs} translate="no">${esc(t)}</span>
+        ${r ? `<span class="gx-r" dir="ltr" translate="no">${esc(r)}</span>` : ""}
+        ${tr ? `<span class="gx-tr" translate="no">${rich(tr)}</span>` : ""}
+        ${note ? `<span class="gx-note small muted" translate="no">${rich(note)}</span>` : ""}
       </span>
-    </${e}>`)}function Rs(s){const t=r(`<section class="gm-list"><h3>${h("close",18)} <span>Common mistakes</span></h3><ul></ul></section>`),n=t.querySelector("ul"),a=(e,o)=>`<span class="gm-body"><span class="gm-text" ${T} translate="no">${m(e)}</span>${o?`<span class="gx-r" dir="ltr" translate="no">${m(o)}</span>`:""}</span>`;for(const e of s)n.append(r(`<li class="gm">
-        <div class="gm-wrong"><span class="gm-mark" aria-label="Wrong">${h("close",15)}</span>${a(e.wrong,e.rw)}</div>
-        <div class="gm-right" data-say="${m(e.right)}"><span class="gm-mark" aria-label="Right">${h("check",15)}</span>${a(e.right,e.rr)}<span class="gm-say" aria-hidden="true">${h("sound",15)}</span></div>
-        ${e.tr?`<div class="gm-tr small muted" translate="no">${$(e.tr)}</div>`:""}
-        <div class="gm-why" translate="no">${$(e.why)}</div>
-      </li>`));return t}function gs(s,{title:t,from:n=!0,onFinish:a}){const e=new Array(s.length).fill(null),o=r(`<section class="gp"><h3>${h("puzzle",18)} <span></span></h3><ol class="gp-list"></ol><div class="gp-done" hidden></div></section>`);o.querySelector("h3 span").textContent=t;const i=o.querySelector("ol"),c=o.querySelector(".gp-done"),u=(l,f)=>{e[l]===null&&(e[l]=f,e.every(g=>g!==null)&&a(e.filter(Boolean).length,e.length,c))};return s.forEach((l,f)=>{const g=r(`<li class="gq" data-type="${m(l.type)}"></li>`),v=n&&l.from&&p.lessons.find(x=>x.id===l.from);if(v){const x=r(`<span class="gq-from small">${h("refresh",13)} <span>From lesson ${p.lessons.indexOf(v)+1}</span></span>`);x.title=G(cs(v).title),g.append(x)}g.append(r(`<div class="gq-q" translate="no">${$(l.q)}</div>`));const b=x=>u(f,x);({choice:Ws,fill:Qs,order:Gs,dialogue:Vs,say:Fs,free:Ks}[l.type]||((x,j,zs)=>zs(!0)))(g,l,b),i.append(g)}),o}function Ps(s,t,n){return gs(t.practice||[],{title:"Practice",onFinish:async(a,e,o)=>{const i=p.lessons[p.lessons.indexOf(s)+1],c=!I[n];o.hidden=!1,o.innerHTML='<p class="gp-score"><strong></strong> <span></span></p>',o.querySelector("strong").textContent=`${a} of ${e} right.`,o.querySelector(".gp-score span").textContent=a===e?"Well done!":"Lesson done: look again at the ones you missed.";const u=i?r(`<button type="button" class="primary">${h("play",16)} <span>Next lesson</span></button>`):r(`<button type="button" class="primary">${h("check",16)} <span>All lessons</span></button>`);u.onclick=()=>i?N(i.id):E().then(L),o.append(u),ss({type:"grammar",key:n,right:a,of:e,first:c},o);try{const l=as((await vs("/settings")).grammar_progress),f=await Js({grammar_progress:rt(l,n,a,e)});I=as(f&&f.grammar_progress)}catch(l){P(`This lesson couldn't be marked as done: ${l&&l.message||l}`,{error:!0})}}})}async function ss(s,t){try{const{reward:n}=await import("../game/game.js");n(s,t)}catch{}}function fs(s){s.addEventListener("click",t=>{const n=t.target.closest("[data-say]");!n||!s.contains(n)||t.target.closest("button:not([data-say])")||(n.classList.add("saying"),D(n.dataset.say).then(({ended:a})=>a).finally(()=>n.classList.remove("saying")),hs(n.dataset.say,n))})}function hs(s,t){const n=t&&t.querySelector(".gx-say, .gm-say")||t;ss({type:"hear",key:`${S}:${s}`},n)}function ts(s,t,n){s.querySelector(".gq-fb")?.remove(),s.classList.remove("right","wrong"),s.classList.add(t?"right":"wrong");const a=r(`<div class="gq-fb"><strong>${t?`${h("check",15)} <span>Right!</span>`:`${h("close",15)} <span>Not quite.</span>`}</strong></div>`);return n&&a.append(r(`<span translate="no">${$(n)}</span>`)),s.append(a),a}function Ws(s,t,n){const a=r('<div class="gq-options"></div>');for(const e of os(t.options)){const o=r(`<button type="button" class="gq-opt" translate="no" data-k="${e}">${$(t.options[e])}</button>`);o.onclick=()=>{if(s.classList.contains("answered"))return;s.classList.add("answered");const i=e===t.answer;for(const c of a.children){const u=Number(c.dataset.k);c.disabled=!0,u===t.answer?c.classList.add("right"):u===e&&c.classList.add("wrong")}ts(s,i,t.why),n(i)},a.append(o)}s.append(a)}function Qs(s,t,n){const[a,e]=String(t.t).split("___"),o=r(`<div class="gq-fill" ${T} translate="no"><span></span><span class="gq-gap" aria-label="gap">…</span><span></span></div>`);o.children[0].textContent=a,o.children[2].textContent=e;const i=o.querySelector(".gq-gap");s.append(o);const c=t.r?r('<div class="gx-r gq-fill-r" dir="ltr" translate="no"></div>'):null;c&&(c.textContent=String(t.r).replace("___","…"),s.append(c)),s.append(r(`<div class="gq-tr" translate="no">“${$(t.tr)}”</div>`));const u=r(`<div class="gq-words" ${T}></div>`);for(const l of os(t.options)){const f=ms(t.options[l],t.rs?.[l]);f.dataset.k=l,f.onclick=()=>{if(s.classList.contains("answered"))return;s.classList.add("answered");const g=l===t.answer;i.textContent=t.options[t.answer],i.classList.add(g?"right":"wrong"),c&&t.rs&&(c.textContent=String(t.r).replace("___",t.rs[t.answer]));for(const v of u.children){const b=Number(v.dataset.k);v.disabled=!0,b===t.answer?v.classList.add("right"):b===l&&v.classList.add("wrong")}ts(s,g,t.why),g&&D(`${a}${t.options[t.answer]}${e}`),n(g)},u.append(f)}s.append(u)}function Gs(s,t,n){s.append(r(`<div class="gq-tr" translate="no">“${$(t.tr)}”</div>`));const a=r(`<div class="gq-line" ${T} translate="no" aria-label="Your sentence"></div>`),e=r(`<div class="gq-pool" ${T} translate="no"></div>`),o=r('<button type="button" class="ghost gq-again" hidden>Try again</button>');s.append(a,e,o);let i=0;const c=ut(t).map(({i:l,word:f})=>{const g=ms(f,t.rs?.[l]);return g.onclick=()=>{s.classList.contains("checked")||((g.parentNode===e?a:e).append(g),e.children.length||u())},e.append(g),g});function u(){const l=[...a.children].map(v=>v.dataset.word),f=ct(t,l);s.classList.add("checked"),f&&D(l.join(" "));const g=ts(s,f,f?t.why:"");f||(g.append(r("<span>The right order:</span>")),g.append(r(`<span class="gq-right" ${T} translate="no" data-say="${m(t.words.join(" "))}">${m(t.words.join(" "))}</span>`)),t.why&&g.append(r(`<span translate="no">${$(t.why)}</span>`)),o.hidden=!1),i++===0&&n(f)}o.onclick=()=>{s.classList.remove("checked","right","wrong"),s.querySelector(".gq-fb")?.remove(),o.hidden=!0;for(const l of c)e.append(l)}}function Vs(s,t,n){const a=r('<div class="gq-chat"></div>');s.append(a);let e=!0,o=0;const i=()=>{for(;o<t.lines.length&&!t.lines[o].options;)a.append(ns(t.lines[o++],!1));if(o>=t.lines.length){s.classList.add(e?"right":"wrong"),n(e);return}const c=t.lines[o],u=r('<div class="gq-replies"></div>');for(const l of os(c.options)){const f=r(`<button type="button" class="gq-opt gq-reply" ${T} translate="no"><span class="gq-reply-t"></span></button>`);if(f.firstChild.textContent=c.options[l],c.rs?.[l]){const g=r('<span class="gx-r" dir="ltr" translate="no"></span>');g.textContent=c.rs[l],f.append(g)}f.onclick=()=>{const g=l===c.answer;g||(e=!1),u.remove(),a.append(ns({t:c.options[c.answer],r:c.rs?.[c.answer]},!0));const v=r(`<div class="gq-fb small ${g?"ok":"no"}"><strong>${g?`${h("check",14)} <span>Right!</span>`:`${h("close",14)} <span>Not quite.</span>`}</strong></div>`);c.why&&v.append(r(`<span translate="no">${$(c.why)}</span>`)),a.append(v),D(c.options[c.answer]),o++,setTimeout(i,350)},u.append(f)}a.append(u)};i()}function ms(s,t){const n=r('<button type="button" class="gq-tile" translate="no"><span class="gq-tile-t"></span></button>');if(n.dataset.word=s,n.firstChild.textContent=s,t){const a=r('<span class="gx-r" dir="ltr" translate="no"></span>');a.textContent=t,n.append(a)}return n}function ns(s,t){const n=r(`<div class="gb-line${t?" mine":""}" data-say="${m(s.t)}">
-      ${s.who&&!t?'<span class="gb-who small" translate="no"></span>':""}
-      <span class="gx-t" ${T} translate="no"></span>
-      ${s.r?'<span class="gx-r" dir="ltr" translate="no"></span>':""}
-      ${s.tr?'<span class="gx-tr" translate="no"></span>':""}
-    </div>`);return n.querySelector(".gb-who")&&(n.querySelector(".gb-who").innerHTML=$(s.who)),n.querySelector(".gx-t").textContent=s.t,s.r&&(n.querySelector(".gx-r").textContent=s.r),s.tr&&(n.querySelector(".gx-tr").innerHTML=$(s.tr)),n}function Fs(s,t,n){const a=r(`<button type="button" class="ghost gq-show">${h("speak",16)} <span>Say it, then show the answer</span></button>`);s.append(a),a.onclick=()=>{a.remove(),s.append(es(t.answer,t.r)),D(t.answer),t.why&&s.append(r(`<div class="gq-why" translate="no">${$(t.why)}</div>`)),ys(s,n,"Did you get it?")}}function es(s,t,n=""){return r(`<div class="gq-answer" data-say="${m(s)}">
-      <span class="gx-say" aria-hidden="true">${h("sound",18)}</span>
-      <span class="gx-body"><span class="gx-t" ${T} translate="no">${m(s)}</span>${t?`<span class="gx-r" dir="ltr" translate="no">${m(t)}</span>`:""}${n?`<span class="gx-tr" translate="no">${$(n)}</span>`:""}</span>
-    </div>`)}function ys(s,t,n){const a=r(`<div class="gq-self"><span></span><button type="button" class="ghost gq-yes">${h("check",15)} <span>Yes</span></button><button type="button" class="ghost gq-no">${h("close",15)} <span>Not quite</span></button></div>`);a.querySelector("span").textContent=n,s.append(a);const e=o=>{a.remove(),s.classList.add(o?"right":"wrong"),t(o)};a.querySelector(".gq-yes").onclick=()=>e(!0),a.querySelector(".gq-no").onclick=()=>e(!1)}function Ks(s,t,n){const a=r(`<textarea class="gq-input" rows="2" ${T} placeholder="Write your answer here, or just say it aloud" aria-label="Your answer"></textarea>`),e=r('<div class="gq-free-actions"></div>'),i=!xs()&&!!ks().key?r(`<button type="button" class="ghost gq-check">${h("sparkle",15)} <span>Check with AI</span></button>`):null,c=r(`<button type="button" class="ghost gq-show">${h("speak",16)} <span>Show example answers</span></button>`);i&&e.append(i),e.append(c),s.append(a,e),i&&(i.onclick=async()=>{const u=a.value.trim();if(!u){a.focus();return}i.disabled=!0,i.innerHTML='<span class="spinner"></span> <span>Checking…</span>';try{const l=s.closest(".gl-body")?s.closest(".gl-body").dataset.lang:p.from,f=await bs(et({explain:rs(l||p.from),taught:z},{topic:G(is||""),question:t.q,models:(t.answers||[]).map(v=>v.t),answer:u,variety:p.variety}));s.querySelector(".gq-ai")?.remove();const g=r(`<div class="gq-ai ${f.ok?"ok":"no"}"><strong>${f.ok?`${h("check",15)} <span>Looks right!</span>`:`${h("edit",15)} <span>A suggestion:</span>`}</strong></div>`);if(!f.ok&&f.corrected&&g.append(es(String(f.corrected))),f.note){const v=document.createElement("span");v.textContent=String(f.note),v.setAttribute("translate","no"),g.append(v)}e.after(g)}catch(l){P(Y(l),{error:!0})}finally{i.disabled=!1,i.innerHTML=`${h("sparkle",15)} <span>Check with AI</span>`}}),c.onclick=()=>{c.remove();const u=r('<div class="gq-models"><span class="small muted">For example:</span></div>');for(const l of t.answers||[])u.append(es(l.t,l.r,l.tr));e.after(u),ys(s,n,"Could you say something like this?")}}function Us(){O(`grammar:${w}:lesson`,null),F();const s=qs(p,w,I,{count:8});if(!s.length)return L();d.innerHTML="";const t=r(`<article class="gl-lesson${H()?"":" no-readings"}">
+    </${tag}>`);
+  }
+
+  function mistakes(list) {
+    const sec = h(`<section class="gm-list"><h3>${icon("close", 18)} <span>Common mistakes</span></h3><ul></ul></section>`);
+    const ul = sec.querySelector("ul");
+    // A mistake's wrong and right forms, each with its reading under it when the course gives one (rw, rr).
+    const form = (t, r) => `<span class="gm-body"><span class="gm-text" ${attrs} translate="no">${esc(t)}</span>${r ? `<span class="gx-r" dir="ltr" translate="no">${esc(r)}</span>` : ""}</span>`;
+    for (const m of list) {
+      ul.append(h(`<li class="gm">
+        <div class="gm-wrong"><span class="gm-mark" aria-label="Wrong">${icon("close", 15)}</span>${form(m.wrong, m.rw)}</div>
+        <div class="gm-right" data-say="${esc(m.right)}"><span class="gm-mark" aria-label="Right">${icon("check", 15)}</span>${form(m.right, m.rr)}<span class="gm-say" aria-hidden="true">${icon("sound", 15)}</span></div>
+        ${m.tr ? `<div class="gm-tr small muted" translate="no">${rich(m.tr)}</div>` : ""}
+        <div class="gm-why" translate="no">${rich(m.why)}</div>
+      </li>`));
+    }
+    return sec;
+  }
+
+  // ----- practice -----
+  /** Questions as a list: each answered once (the first try counts), `onFinish(right, of, box)` when all are. */
+  function questions(list, { title, from = true, onFinish }) {
+    const results = new Array(list.length).fill(null);
+    const sec = h(`<section class="gp"><h3>${icon("puzzle", 18)} <span></span></h3><ol class="gp-list"></ol><div class="gp-done" hidden></div></section>`);
+    sec.querySelector("h3 span").textContent = title;
+    const ol = sec.querySelector("ol");
+    const doneBox = sec.querySelector(".gp-done");
+    const answered = (i, right) => {
+      if (results[i] !== null) return;
+      results[i] = right;
+      if (results.every((x) => x !== null)) onFinish(results.filter(Boolean).length, results.length, doneBox);
+    };
+    list.forEach((q, i) => {
+      const li = h(`<li class="gq" data-type="${esc(q.type)}"></li>`);
+      const was = from && q.from && course.lessons.find((l) => l.id === q.from);
+      if (was) {
+        const tag = h(`<span class="gq-from small">${icon("refresh", 13)} <span>From lesson ${course.lessons.indexOf(was) + 1}</span></span>`);
+        tag.title = plainText(listed(was).title);
+        li.append(tag);
+      }
+      li.append(h(`<div class="gq-q" translate="no">${rich(q.q)}</div>`));
+      const done = (ok) => answered(i, ok);
+      ({ choice: choiceQ, fill: fillQ, order: orderQ, dialogue: dialogueQ, say: sayQ, free: freeQ }[q.type] || ((x, y, d) => d(true)))(li, q, done);
+      ol.append(li);
+    });
+    return sec;
+  }
+
+  function practice(src, lesson, key) {
+    return questions(lesson.practice || [], {
+      title: "Practice",
+      onFinish: async (right, of, doneBox) => {
+        const next = course.lessons[course.lessons.indexOf(src) + 1];
+        const first = !progress[key];
+        doneBox.hidden = false;
+        doneBox.innerHTML = `<p class="gp-score"><strong></strong> <span></span></p>`;
+        doneBox.querySelector("strong").textContent = `${right} of ${of} right.`;
+        doneBox.querySelector(".gp-score span").textContent = right === of ? "Well done!" : "Lesson done: look again at the ones you missed.";
+        const b = next ? h(`<button type="button" class="primary">${icon("play", 16)} <span>Next lesson</span></button>`)
+          : h(`<button type="button" class="primary">${icon("check", 16)} <span>All lessons</span></button>`);
+        b.onclick = () => (next ? drawLesson(next.id) : refreshProgress().then(drawCourse));
+        doneBox.append(b);
+        earnXp({ type: "grammar", key, right, of, first }, doneBox);
+        try {
+          const now = cleanProgress((await api("/settings")).grammar_progress);
+          const s = await saveSettings({ grammar_progress: finished(now, key, right, of) });
+          progress = cleanProgress(s && s.grammar_progress);
+        } catch (e) {
+          toast(`This lesson couldn't be marked as done: ${(e && e.message) || e}`, { error: true });
+        }
+      },
+    });
+  }
+
+  /** XP in the creature game (game/game.js reward: nothing when the game is switched off). */
+  async function earnXp(event, anchor) {
+    try {
+      const { reward } = await import("../game/game.js");
+      reward(event, anchor);
+    } catch { /* no game here */ }
+  }
+
+  /** Tapping a piece of the language taught (an example, a word in the text, a line of a conversation)
+   * says it, and earns a little XP ("hear" in game/rules.js: once a day for each one). */
+  function sayOnTap(view) {
+    view.addEventListener("click", (e) => {
+      const el = e.target.closest("[data-say]");
+      if (!el || !view.contains(el) || e.target.closest("button:not([data-say])")) return;
+      el.classList.add("saying");
+      say(el.dataset.say).then(({ ended }) => ended).finally(() => el.classList.remove("saying"));
+      heard(el.dataset.say, el);
+    });
+  }
+  /** The XP for hearing `text`, its effects at the speaker icon (or the text itself). */
+  function heard(text, el) {
+    const anchor = (el && el.querySelector(".gx-say, .gm-say")) || el;
+    earnXp({ type: "hear", key: `${lang}:${text}` }, anchor);
+  }
+
+  function feedback(li, ok, why) {
+    li.querySelector(".gq-fb")?.remove();
+    li.classList.remove("right", "wrong");
+    li.classList.add(ok ? "right" : "wrong");
+    const f = h(`<div class="gq-fb"><strong>${ok ? `${icon("check", 15)} <span>Right!</span>` : `${icon("close", 15)} <span>Not quite.</span>`}</strong></div>`);
+    if (why) f.append(h(`<span translate="no">${rich(why)}</span>`));
+    li.append(f);
+    return f;
+  }
+
+  function choiceQ(li, q, done) {
+    const opts = h(`<div class="gq-options"></div>`);
+    for (const k of optionOrder(q.options)) {
+      const b = h(`<button type="button" class="gq-opt" translate="no" data-k="${k}">${rich(q.options[k])}</button>`);
+      b.onclick = () => {
+        if (li.classList.contains("answered")) return;
+        li.classList.add("answered");
+        const ok = k === q.answer;
+        for (const x of opts.children) {
+          const j = Number(x.dataset.k);
+          x.disabled = true;
+          if (j === q.answer) x.classList.add("right");
+          else if (j === k) x.classList.add("wrong");
+        }
+        feedback(li, ok, q.why);
+        done(ok);
+      };
+      opts.append(b);
+    }
+    li.append(opts);
+  }
+
+  /** Select the word: tap the word that fills the gap. */
+  function fillQ(li, q, done) {
+    const [before, after] = String(q.t).split("___");
+    const sentence = h(`<div class="gq-fill" ${attrs} translate="no"><span></span><span class="gq-gap" aria-label="gap">…</span><span></span></div>`);
+    sentence.children[0].textContent = before;
+    sentence.children[2].textContent = after;
+    const gap = sentence.querySelector(".gq-gap");
+    li.append(sentence);
+    const reading = q.r ? h(`<div class="gx-r gq-fill-r" dir="ltr" translate="no"></div>`) : null;
+    if (reading) { reading.textContent = String(q.r).replace("___", "…"); li.append(reading); }
+    li.append(h(`<div class="gq-tr" translate="no">“${rich(q.tr)}”</div>`));
+    const opts = h(`<div class="gq-words" ${attrs}></div>`);
+    for (const k of optionOrder(q.options)) {
+      const b = tile(q.options[k], q.rs?.[k]);
+      b.dataset.k = k;
+      b.onclick = () => {
+        if (li.classList.contains("answered")) return;
+        li.classList.add("answered");
+        const ok = k === q.answer;
+        gap.textContent = q.options[q.answer];
+        gap.classList.add(ok ? "right" : "wrong");
+        if (reading && q.rs) reading.textContent = String(q.r).replace("___", q.rs[q.answer]);
+        for (const x of opts.children) {
+          const j = Number(x.dataset.k);
+          x.disabled = true;
+          if (j === q.answer) x.classList.add("right");
+          else if (j === k) x.classList.add("wrong");
+        }
+        feedback(li, ok, q.why);
+        if (ok) say(`${before}${q.options[q.answer]}${after}`);
+        done(ok);
+      };
+      opts.append(b);
+    }
+    li.append(opts);
+  }
+
+  function orderQ(li, q, done) {
+    li.append(h(`<div class="gq-tr" translate="no">“${rich(q.tr)}”</div>`));
+    const line = h(`<div class="gq-line" ${attrs} translate="no" aria-label="Your sentence"></div>`);
+    const pool = h(`<div class="gq-pool" ${attrs} translate="no"></div>`);
+    const again = h(`<button type="button" class="ghost gq-again" hidden>Try again</button>`);
+    li.append(line, pool, again);
+    let tries = 0;
+    const tiles = shuffled(q).map(({ i, word }) => {
+      const t = tile(word, q.rs?.[i]);
+      t.onclick = () => {
+        if (li.classList.contains("checked")) return;
+        (t.parentNode === pool ? line : pool).append(t);
+        if (!pool.children.length) check();
+      };
+      pool.append(t);
+      return t;
+    });
+    function check() {
+      const picked = [...line.children].map((t) => t.dataset.word);
+      const ok = orderIsRight(q, picked);
+      li.classList.add("checked");
+      if (ok) say(picked.join(" "));
+      const fb = feedback(li, ok, ok ? q.why : "");
+      if (!ok) {
+        fb.append(h(`<span>The right order:</span>`));
+        fb.append(h(`<span class="gq-right" ${attrs} translate="no" data-say="${esc(q.words.join(" "))}">${esc(q.words.join(" "))}</span>`));
+        if (q.why) fb.append(h(`<span translate="no">${rich(q.why)}</span>`));
+        again.hidden = false;
+      }
+      if (tries++ === 0) done(ok);
+    }
+    again.onclick = () => {
+      li.classList.remove("checked", "right", "wrong");
+      li.querySelector(".gq-fb")?.remove();
+      again.hidden = true;
+      for (const t of tiles) pool.append(t);
+    };
+  }
+
+  /** A conversation: the other person's lines appear one by one; at the learner's turns they pick a reply. */
+  function dialogueQ(li, q, done) {
+    const chat = h(`<div class="gq-chat"></div>`);
+    li.append(chat);
+    let allRight = true;
+    let i = 0;
+    const next = () => {
+      while (i < q.lines.length && !q.lines[i].options) chat.append(bubble(q.lines[i++], false));
+      if (i >= q.lines.length) {
+        li.classList.add(allRight ? "right" : "wrong");
+        done(allRight);
+        return;
+      }
+      const line = q.lines[i];
+      const opts = h(`<div class="gq-replies"></div>`);
+      for (const k of optionOrder(line.options)) {
+        const b = h(`<button type="button" class="gq-opt gq-reply" ${attrs} translate="no"><span class="gq-reply-t"></span></button>`);
+        b.firstChild.textContent = line.options[k];
+        if (line.rs?.[k]) { const r = h(`<span class="gx-r" dir="ltr" translate="no"></span>`); r.textContent = line.rs[k]; b.append(r); }
+        b.onclick = () => {
+          const ok = k === line.answer;
+          if (!ok) allRight = false;
+          opts.remove();
+          chat.append(bubble({ t: line.options[line.answer], r: line.rs?.[line.answer] }, true));
+          const fb = h(`<div class="gq-fb small ${ok ? "ok" : "no"}"><strong>${ok ? `${icon("check", 14)} <span>Right!</span>` : `${icon("close", 14)} <span>Not quite.</span>`}</strong></div>`);
+          if (line.why) fb.append(h(`<span translate="no">${rich(line.why)}</span>`));
+          chat.append(fb);
+          say(line.options[line.answer]);
+          i++;
+          setTimeout(next, 350);
+        };
+        opts.append(b);
+      }
+      chat.append(opts);
+    };
+    next();
+  }
+
+  /** A word tile to tap: the word, and its reading under it when there is one (hidden with readings off). */
+  function tile(word, reading) {
+    const t = h(`<button type="button" class="gq-tile" translate="no"><span class="gq-tile-t"></span></button>`);
+    t.dataset.word = word;
+    t.firstChild.textContent = word;
+    if (reading) { const r = h(`<span class="gx-r" dir="ltr" translate="no"></span>`); r.textContent = reading; t.append(r); }
+    return t;
+  }
+
+  function bubble(line, mine) {
+    const el = h(`<div class="gb-line${mine ? " mine" : ""}" data-say="${esc(line.t)}">
+      ${line.who && !mine ? `<span class="gb-who small" translate="no"></span>` : ""}
+      <span class="gx-t" ${attrs} translate="no"></span>
+      ${line.r ? `<span class="gx-r" dir="ltr" translate="no"></span>` : ""}
+      ${line.tr ? `<span class="gx-tr" translate="no"></span>` : ""}
+    </div>`);
+    if (el.querySelector(".gb-who")) el.querySelector(".gb-who").innerHTML = rich(line.who);
+    el.querySelector(".gx-t").textContent = line.t;
+    if (line.r) el.querySelector(".gx-r").textContent = line.r;
+    if (line.tr) el.querySelector(".gx-tr").innerHTML = rich(line.tr);
+    return el;
+  }
+
+  function sayQ(li, q, done) {
+    const show = h(`<button type="button" class="ghost gq-show">${icon("speak", 16)} <span>Say it, then show the answer</span></button>`);
+    li.append(show);
+    show.onclick = () => {
+      show.remove();
+      li.append(answerCard(q.answer, q.r));
+      say(q.answer);
+      if (q.why) li.append(h(`<div class="gq-why" translate="no">${rich(q.why)}</div>`));
+      selfCheck(li, done, "Did you get it?");
+    };
+  }
+
+  function answerCard(t, r, tr = "") {
+    return h(`<div class="gq-answer" data-say="${esc(t)}">
+      <span class="gx-say" aria-hidden="true">${icon("sound", 18)}</span>
+      <span class="gx-body"><span class="gx-t" ${attrs} translate="no">${esc(t)}</span>${r ? `<span class="gx-r" dir="ltr" translate="no">${esc(r)}</span>` : ""}${tr ? `<span class="gx-tr" translate="no">${rich(tr)}</span>` : ""}</span>
+    </div>`);
+  }
+
+  function selfCheck(li, done, question) {
+    const box2 = h(`<div class="gq-self"><span></span><button type="button" class="ghost gq-yes">${icon("check", 15)} <span>Yes</span></button><button type="button" class="ghost gq-no">${icon("close", 15)} <span>Not quite</span></button></div>`);
+    box2.querySelector("span").textContent = question;
+    li.append(box2);
+    const pick = (ok) => { box2.remove(); li.classList.add(ok ? "right" : "wrong"); done(ok); };
+    box2.querySelector(".gq-yes").onclick = () => pick(true);
+    box2.querySelector(".gq-no").onclick = () => pick(false);
+  }
+
+  /** "Your turn": the learner's own sentence, typed or said; model answers; the AI's look if there is a key. */
+  function freeQ(li, q, done) {
+    const input = h(`<textarea class="gq-input" rows="2" ${attrs} placeholder="Write your answer here, or just say it aloud" aria-label="Your answer"></textarea>`);
+    const row = h(`<div class="gq-free-actions"></div>`);
+    const canCheck = !noAi() && !!definerConfig().key;
+    const check = canCheck ? h(`<button type="button" class="ghost gq-check">${icon("sparkle", 15)} <span>Check with AI</span></button>`) : null;
+    const show = h(`<button type="button" class="ghost gq-show">${icon("speak", 16)} <span>Show example answers</span></button>`);
+    if (check) row.append(check);
+    row.append(show);
+    li.append(input, row);
+    if (check) {
+      check.onclick = async () => {
+        const answer = input.value.trim();
+        if (!answer) { input.focus(); return; }
+        check.disabled = true;
+        check.innerHTML = `<span class="spinner"></span> <span>Checking…</span>`;
+        try {
+          const shownIn = li.closest(".gl-body") ? li.closest(".gl-body").dataset.lang : course.from;
+          const verdict = await askAi(checkPrompt({ explain: uiEnglishName(shownIn || course.from), taught }, {
+            topic: plainText(currentTopic || ""), question: q.q, models: (q.answers || []).map((a) => a.t), answer, variety: course.variety,
+          }));
+          li.querySelector(".gq-ai")?.remove();
+          const ai = h(`<div class="gq-ai ${verdict.ok ? "ok" : "no"}"><strong>${verdict.ok ? `${icon("check", 15)} <span>Looks right!</span>` : `${icon("edit", 15)} <span>A suggestion:</span>`}</strong></div>`);
+          if (!verdict.ok && verdict.corrected) ai.append(answerCard(String(verdict.corrected)));
+          if (verdict.note) { const n = document.createElement("span"); n.textContent = String(verdict.note); n.setAttribute("translate", "no"); ai.append(n); }
+          row.after(ai);
+        } catch (e) {
+          toast(aiMessage(e), { error: true });
+        } finally {
+          check.disabled = false;
+          check.innerHTML = `${icon("sparkle", 15)} <span>Check with AI</span>`;
+        }
+      };
+    }
+    show.onclick = () => {
+      show.remove();
+      const models = h(`<div class="gq-models"><span class="small muted">For example:</span></div>`);
+      for (const a of q.answers || []) models.append(answerCard(a.t, a.r, a.tr));
+      row.after(models);
+      selfCheck(li, done, "Could you say something like this?");
+    };
+  }
+
+  // ----- the mixed review: questions from lessons already done (grammardata.js reviewQuestions) -----
+  function drawReview() {
+    lsSet(`grammar:${id}:lesson`, null);
+    stopSaying();
+    const picks = reviewQuestions(course, id, progress, { count: 8 });
+    if (!picks.length) return drawCourse();
+    box.innerHTML = "";
+    const view = h(`<article class="gl-lesson${readingsOn() ? "" : " no-readings"}">
       <div class="gl-top">
         <button type="button" class="btn ghost gl-back" title="All lessons" aria-label="All lessons">←</button>
         <span class="gl-where muted">Mixed review</span>
       </div>
       <header class="gl-header"><h2 class="gl-title">Mixed review</h2>
         <p class="gl-summary">Questions from the lessons you've done, the ones longest ago and the ones you found hardest first. Getting them back out of your memory is what makes them stick.</p></header>
-      <div class="gl-body" dir="${U(p.from)}"></div>
-    </article>`);t.querySelector(".gl-back").onclick=()=>E().then(L);const n=s.map(a=>({...a.q,from:a.lesson}));t.querySelector(".gl-body").append(gs(n,{title:"Practice",onFinish:(a,e,o)=>{o.hidden=!1,o.innerHTML='<p class="gp-score"><strong></strong></p>',o.querySelector("strong").textContent=`${a} of ${e} right.`;const i=r(`<button type="button" class="primary">${h("check",16)} <span>All lessons</span></button>`);i.onclick=()=>E().then(L),o.append(i),ss({type:"grammar",key:`review:${w}:${new Date().toDateString()}`,right:a,of:e},o)}})),fs(t),d.append(t),d.scrollIntoView({block:"start"})}function Ys(s){const t=p.lessons.indexOf(s),n=p.lessons[t-1],a=p.lessons[t+1],e=r('<nav class="gl-nav"></nav>');if(n){const i=r('<button type="button" class="ghost gl-prev">← Previous</button>');i.onclick=()=>N(n.id),e.append(i)}e.append(r('<span class="spacer"></span>'));const o=r('<button type="button" class="ghost gl-all">All lessons</button>');if(o.onclick=()=>E().then(L),e.append(o),e.append(r('<span class="spacer"></span>')),a){const i=r('<button type="button" class="ghost gl-next">Next →</button>');i.onclick=()=>N(a.id),e.append(i)}return e}const $s=()=>{E().then(()=>{_&&p&&!d.querySelector(".gl-lesson")&&L()})};return window.addEventListener("tamkeen:grammar",$s),Ns(),()=>{_=!1,A&&(A.stop=!0),F(),Is(),window.removeEventListener("tamkeen:grammar",$s)}}
-//# sourceMappingURL=grammarpanel.js.map
+      <div class="gl-body" dir="${uiDir(course.from)}"></div>
+    </article>`);
+    view.querySelector(".gl-back").onclick = () => refreshProgress().then(drawCourse);
+    const qs = picks.map((p) => ({ ...p.q, from: p.lesson }));
+    view.querySelector(".gl-body").append(questions(qs, {
+      title: "Practice",
+      onFinish: (right, of, doneBox) => {
+        doneBox.hidden = false;
+        doneBox.innerHTML = `<p class="gp-score"><strong></strong></p>`;
+        doneBox.querySelector("strong").textContent = `${right} of ${of} right.`;
+        const b = h(`<button type="button" class="primary">${icon("check", 16)} <span>All lessons</span></button>`);
+        b.onclick = () => refreshProgress().then(drawCourse);
+        doneBox.append(b);
+        earnXp({ type: "grammar", key: `review:${id}:${new Date().toDateString()}`, right, of }, doneBox);
+      },
+    }));
+    sayOnTap(view);
+    box.append(view);
+    box.scrollIntoView({ block: "start" });
+  }
+
+  function lessonNav(src) {
+    const i = course.lessons.indexOf(src);
+    const prev = course.lessons[i - 1], next = course.lessons[i + 1];
+    const nav = h(`<nav class="gl-nav"></nav>`);
+    if (prev) { const b = h(`<button type="button" class="ghost gl-prev">← Previous</button>`); b.onclick = () => drawLesson(prev.id); nav.append(b); }
+    nav.append(h(`<span class="spacer"></span>`));
+    const all = h(`<button type="button" class="ghost gl-all">All lessons</button>`);
+    all.onclick = () => refreshProgress().then(drawCourse);
+    nav.append(all);
+    nav.append(h(`<span class="spacer"></span>`));
+    if (next) { const b = h(`<button type="button" class="ghost gl-next">Next →</button>`); b.onclick = () => drawLesson(next.id); nav.append(b); }
+    return nav;
+  }
+
+  const onSynced = () => { refreshProgress().then(() => { if (alive && course && !box.querySelector(".gl-lesson")) drawCourse(); }); };
+  window.addEventListener("tamkeen:grammar", onSynced);
+  load();
+  return () => { alive = false; if (making) making.stop = true; stopSaying(); stopWords(); window.removeEventListener("tamkeen:grammar", onSynced); };
+}

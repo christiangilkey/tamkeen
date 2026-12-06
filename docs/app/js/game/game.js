@@ -1,2 +1,460 @@
-import{api as B,on as F,saveSettings as R,state as x,toast as $}from"../app.js";import{gameOn as u}from"../components/gameswitch.js";import{SESSION_GAP_MS as V,UNPAID_TIME as X,countCourseCards as W,earn as H,earnAnki as U,finishedEpisode as K,flameDay as Q,flameFreeze as Y,flameOf as A,hearMultiplier as Z,normalize as D,newState as tt,readPage as et,rollDay as d,wordMultiplier as I}from"./rules.js";import{VARIANTS as nt,prizeOf as ot}from"./data.js";import{t as b}from"../i18n.js";import{cardsGlow as rt}from"./idle.js";import{restore as it,rollAnswer as at,snapshot as st}from"./loot.js";import{grow as ct,ungrow as ft}from"./farm.js";import{icon as ut}from"./render.js";import{times as E,working as lt}from"./xpline.js";import{deviceId as mt,noteStudy as pt}from"../dlitime.js";import{combine as dt,isGame as gt,resolve as yt,sameGame as ht,stamp as xt}from"./merge.js";import{badgePoint as wt,landXp as v,paintBadge as kt}from"./xpbadge.js";import{appOut as St}from"../appvolume.js";import{feature as w}from"../prototype.js";import{appAway as bt}from"./away.js";let s=null,k=0;const l=new Set,g={count:0,at:0,session:0};let M=1,N=0;typeof document<"u"&&document.addEventListener("visibilitychange",()=>{if(document.hidden){N=Date.now();return}N&&Date.now()-N>=V&&(M++,kt()),N=0});const O=()=>g.count>0&&g.session===M&&new Date(g.at).toDateString()===new Date().toDateString();export function comboNow(){return{alive:O(),next:s?E(I(s,g.count+1)):""}}export function getGame(){if(Nt(),!s){const t=x.status&&x.status.settings&&x.status.settings.game_state;s=t?D(JSON.parse(JSON.stringify(t))):tt(),d(s)}return s}function C(t){if(!s||!t)return;const{keep:e,state:n}=yt(s,t);if(e==="mine")return;const o=D(JSON.parse(JSON.stringify(n)));for(const r of Object.keys(s))delete s[r];Object.assign(s,o),d(s),e==="merged"&&saveGame();for(const r of l)try{r({type:"sync"},s)}catch{}}typeof window<"u"&&window.addEventListener("tamkeen:game",t=>C(t.detail));export function restoreGame(t){const e=getGame();if(!gt(t)||!((Number(t.xp)||0)>0))return{changed:!1};const n=(Number(e.xp)||0)>0?dt(e,t):t,o=D(JSON.parse(JSON.stringify(n)));if(d(o),ht(o,JSON.parse(JSON.stringify(e))))return{changed:!1};for(const r of Object.keys(e))delete e[r];Object.assign(e,o),d(e),saveGame();for(const r of l)try{r({type:"sync"},e)}catch{}return{changed:!0}}let y=null;try{y=new BroadcastChannel("tamkeen-game"),y.onmessage=t=>C(t.data),y.unref&&y.unref()}catch{}function J(){clearTimeout(k),k=0,R({game_state:s}).then(t=>{t&&t.game_state&&C(t.game_state)}).catch(()=>{})}typeof document<"u"&&document.addEventListener("visibilitychange",()=>{document.hidden&&k&&J()});export function saveGame(){s.updated_at=Date.now()/1e3,xt(s,mt());try{y&&y.postMessage(JSON.parse(JSON.stringify(s)))}catch{}clearTimeout(k),k=setTimeout(J,1200)}export function announce(t){for(const e of l)try{e(t,s)}catch{}}export function onGame(t){return l.add(t),()=>l.delete(t)}export function reward(t,e=null){if(!u())return null;t.type==="review"&&vt();const n=getGame();d(n);const o=n.coins,r=t.type==="word"&&n.day.words.includes(String(t.key||"")),i=H(n,t,{combo:g,session:M});if(!i)return(t.type==="save"||t.type==="basics")&&saveGame(),r&&v(null,{from:e,repeat:!0,next:O()?comboNow().next:"",hot:O()}),null;if(i.colouring&&tellColouring(i.colouring),!i.xp&&i.colouring&&!i.goalDone&&!i.cleared){saveGame();for(const T of l)try{T(i,n)}catch{}return i}i.cleared&&(i.glow=rt(n)),saveGame();const c=t.type!=="study"&&!t.quiet||i.goalDone;c&&j(i,e);const m=O(),f=z(i.type),S=f||m?E((i.type==="hear"?Z:I)(n,g.count+1)):"",p=!!document.querySelector(".habitat");v(i,{from:p?null:e,loud:c&&!p,chained:f,hot:m,next:S,coins:Math.max(0,n.coins-o)}),c&&!p&&P(i);for(const T of l)try{T(i,n)}catch{}return i}export function rollCard(t){if(!u())return null;const e=getGame();d(e);const n=st(e,t.uid),o=at(e,{source:"cards",...t}),r=ct(e,1);if(o.undo=()=>{it(e,n),ft(e,r),saveGame()},saveGame(),o.rolled)for(const i of l)try{i({type:"loot",...o},e)}catch{}return o}function P(t){const e=t.type==="flame"?`Flashcards done for today: +${t.xp} XP`:t.goalDone?`Daily goal reached: +${t.xp} XP`:t.type==="anki"&&t.matured?`Anki: ${t.matured} card${t.matured===1?"":"s"} matured · +${t.xp} XP`:"",n=t.levelUp?"Level up! +5 coins":"",o=[e,n].filter(Boolean).join(" · ");if(o)try{$(o,{timeout:3500})}catch{}}export async function checkAnki(){if(!u())return null;let t;try{t=await B("/anki/days")}catch{return null}const e=getGame(),n=U(e,t&&t.days);if(!n)return null;saveGame();const o=!!(n.goalDone||n.matured);o&&j(n,null);const r=!!document.querySelector(".habitat");v(n,{loud:o&&!r}),o&&!r&&P(n);for(const i of l)try{i(n,e)}catch{}return n}export function coverFlame(t){if(!u()||!w("one_streak"))return 0;const e=Y(getGame(),t);return e&&saveGame(),e}export function coverable(){return u()&&w("one_streak")?Math.max(0,Number(getGame().items.freeze)||0):0}export function frozenDays(){return u()&&w("one_streak")?new Set(A(getGame()).frozen):new Set}export function syncFlame(t){if(!u()||!w("one_streak")||!t)return null;const e=getGame(),n=JSON.stringify(A(e)),o=Q(e,{days:t.days,met:t.today==="met"});if(!o)return JSON.stringify(A(e))!==n&&saveGame(),null;saveGame(),j(o,null);const r=!!document.querySelector(".habitat");v(o,{loud:!r}),r||P(o);for(const i of l)try{i(o,e)}catch{}return o}let L=0;function vt(){!w("one_streak")||typeof setTimeout>"u"||(clearTimeout(L),L=setTimeout(()=>{import("../review/flame.js").then(t=>t.myStreak()).catch(()=>{})},1500))}let G=!1;function Nt(){if(!G){G=!0;try{F("anki",()=>{checkAnki()})}catch{}}}export function tellColouring(t){const e=nt[t];if(!e)return;sfx("jackpot");const n=b(e.name),o=ot(t),r=o?b("{0} colouring earned! Pick it on the Creatures page. {1} is in My things too.",n,b(o.name)):b("{0} colouring earned! Pick it on the Creatures page.",n);try{$(r,{timeout:6e3})}catch{}}export function countCourseWords(t,e={}){if(!u())return null;const n=W(getGame(),t,e);return n?_({kind:"words",n:n.added,colouring:n.colouring}):null}function _(t){if(!t)return t;saveGame(),t.colouring&&tellColouring(t.colouring);for(const e of l)try{e({type:"feat",...t},s)}catch{}return t}export function featEpisode(t,e){return u()?_(K(getGame(),t,e)):null}export function featBookPage(t,e,n,o){if(!u())return null;const r=et(getGame(),t,{from:e,to:n,total:o});return r?(saveGame(),r.colouring?_(r):r):null}export function trackStudy(t,e,n=null,o=t){const r=!X.has(n);if(!r&&!o)return()=>{};const i=setInterval(()=>{bt()||!e()||(o&&pt(o,5),r&&reward({type:"study",seconds:5,mode:t}))},5e3);return()=>clearInterval(i)}let h=null;function a(t,e,n,o="sine",r=.08){try{h=h||new(window.AudioContext||window.webkitAudioContext);const i=h.currentTime+e,c=h.createOscillator(),m=h.createGain();c.type=o,c.frequency.setValueAtTime(t,i),m.gain.setValueAtTime(r,i),m.gain.exponentialRampToValueAtTime(1e-4,i+n),c.connect(m).connect(St(h)),c.start(i),c.stop(i+n)}catch{}}export function sfx(t){const e=x.status&&x.status.settings;if(!(e&&e.game_sound===!1||!u())){if(t==="common")a(880,0,.09,"triangle"),a(1320,.03,.08,"sine",.05);else if(t==="lucky")[659,784,988].forEach((n,o)=>a(n,o*.08,.16,"triangle"));else if(t==="jackpot")[523,659,784,1047,1319].forEach((n,o)=>a(n,o*.09,.28,"square",.05));else if(t==="surprise")a(392,0,.12,"sawtooth",.04),a(784,.12,.25,"triangle");else if(t==="tick")a(1500,0,.03,"square",.02);else if(t==="pet")a(700,0,.08),a(940,.07,.12);else if(t==="plant")a(196,0,.09,"triangle"),a(523,.1,.12,"sine",.05);else if(t==="water")[1175,988,880,784,698].forEach((n,o)=>a(n,o*.07,.09,"sine",.035));else if(t==="knock")a(150,0,.07,"triangle",.07),a(95,0,.09,"sine",.06);else if(t==="huh")a(392,0,.09,"triangle",.045),a(587,.1,.14,"triangle",.045);else if(t==="babble")[523,466,587,440,554,494].forEach((n,o)=>a(n,o*.13,.08,"sine",.03));else if(t==="lute")[392,440,523,587,523,440,392,330,392,523].forEach((n,o)=>{a(n,o*.22,.34,"triangle",.05),a(n/2,o*.22,.2,"sine",.025)});else if(/^chain[1-9]$/.test(t)){const n=Number(t.slice(5));[1175,988,880].forEach((o,r)=>a(o,r*.06,.08,"sine",.03)),a(523*2**(n*2/12),.2,.18,"triangle",.05)}}}const q={common:["spark","plus"],lucky:["spark","star","plus"],jackpot:["star","spark","gem","plus"],surprise:["question","spark"]};function Ot(){let t=document.getElementById("game-fx");return t||(t=document.createElement("div"),t.id="game-fx",document.body.append(t)),t}const z=t=>t==="word"||t==="hear";export{E as times};export const sumText=t=>lt(t,z(t.type));export function fountain(t,e,n){const o=Ot(),r=n.tier,i={common:5,lucky:8,jackpot:14,surprise:6}[r]||5,c=q[r]||q.common;for(let m=0;m<i;m++){const f=document.createElement("span");f.className=`fx-p fx-${r}`,f.innerHTML=ut(`fx/${c[m%c.length]}`,r==="jackpot"?24:16);const S=-Math.PI/2+(Math.random()-.5)*(r==="jackpot"?2.4:1.5),p=24+Math.random()*(r==="jackpot"?70:40);f.style.left=`${t}px`,f.style.top=`${e}px`,f.style.setProperty("--dx",`${Math.cos(S)*p}px`),f.style.setProperty("--dy",`${Math.sin(S)*p-12}px`),f.style.animationDelay=`${Math.random()*60}ms`,o.append(f),setTimeout(()=>f.remove(),700)}r==="jackpot"&&(document.body.classList.add("fx-shake"),setTimeout(()=>document.body.classList.remove("fx-shake"),420))}function j(t,e){const n=wt();let o=n?n.x:window.innerWidth/2,r=n?n.y:window.innerHeight*.4;if(e&&e.getBoundingClientRect){const i=e.getBoundingClientRect();i.width&&(o=i.left+i.width/2,r=i.top),e.classList.remove("fx-pop"),e.offsetWidth,e.classList.add("fx-pop"),e.addEventListener("animationend",()=>e.classList.remove("fx-pop"),{once:!0})}fountain(o,r,t),sfx(t.tier)}export function rollNumber(t,e,n=o=>String(o)){const o=Number(t.dataset.value||0);if(t.dataset.value=String(e),e<=o){t.textContent=n(e);return}const r=Math.min(24,e-o);let i=0;const c=setInterval(()=>{i++,t.textContent=n(Math.round(o+(e-o)*i/r)),i%3===0&&sfx("tick"),i>=r&&clearInterval(c)},28)}
-//# sourceMappingURL=game.js.map
+// The game's saved state, and the one function the study screens call: reward().
+// Also the "juice": the pop, particles, sounds and rolling numbers that make a reward feel good.
+
+import { api, on, saveSettings, state as app, toast } from "../app.js";
+import { gameOn } from "../components/gameswitch.js";
+import { SESSION_GAP_MS, UNPAID_TIME, countCourseCards, earn, earnAnki, finishedEpisode, flameDay, flameFreeze, flameOf, hearMultiplier, normalize, newState, readPage, rollDay, wordMultiplier } from "./rules.js";
+import { VARIANTS, prizeOf } from "./data.js";
+import { t } from "../i18n.js";
+import { cardsGlow } from "./idle.js";
+import { restore, rollAnswer, snapshot } from "./loot.js";
+import { grow, ungrow } from "./farm.js";
+import { icon } from "./render.js";
+import { times, working } from "./xpline.js";
+import { deviceId, noteStudy } from "../dlitime.js";
+import { combine, isGame, resolve, sameGame, stamp } from "./merge.js";
+import { badgePoint, landXp, paintBadge } from "./xpbadge.js";
+import { appOut } from "../appvolume.js";
+import { feature } from "../prototype.js";
+import { appAway } from "./away.js";
+
+let game = null;
+let saveTimer = 0;
+const listeners = new Set();
+const combo = { count: 0, at: 0, session: 0 };
+// The study session the combo belongs to: a new one once the app has been away for SESSION_GAP_MS.
+let session = 1;
+let hiddenAt = 0;
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt >= SESSION_GAP_MS) { session++; paintBadge(); } // (the combo's flame goes out)
+    hiddenAt = 0;
+  });
+}
+/** Is a combo running in this session (the level badge's flame)? */
+const comboAlive = () => combo.count > 0 && combo.session === session && new Date(combo.at).toDateString() === new Date().toDateString();
+/** The combo as the level badge shows it: alive or not, and what the next lookup will really be multiplied by
+ * (combo, boost and the day's fade together: the same sum its popup will show). */
+export function comboNow() {
+  return { alive: comboAlive(), next: game ? times(wordMultiplier(game, combo.count + 1)) : "" };
+}
+
+export function getGame() {
+  listenForAnki();
+  if (!game) {
+    const saved = app.status && app.status.settings && app.status.settings.game_state;
+    game = saved ? normalize(JSON.parse(JSON.stringify(saved))) : newState();
+    rollDay(game);
+  }
+  return game;
+}
+
+/** Another copy of the game has come (another device's, through sync; the copy stored by another tab; the desktop
+ * server's answer to a save): if it has seen everything this one has, it replaces this one; if each has something
+ * the other hasn't, the two are combined and saved (merge.js). In place, so screens holding the state see it.
+ * Never "saved last wins": a copy that was behind wiped out the garden and the gyms beaten (fixed after v0.68.0). */
+function adopt(remote) {
+  if (!game || !remote) return;
+  const { keep, state } = resolve(game, remote);
+  if (keep === "mine") return;
+  const next = normalize(JSON.parse(JSON.stringify(state)));
+  for (const k of Object.keys(game)) delete game[k];
+  Object.assign(game, next);
+  rollDay(game);
+  if (keep === "merged") saveGame();
+  for (const fn of listeners) { try { fn({ type: "sync" }, game); } catch { /* ignore */ } }
+}
+if (typeof window !== "undefined") window.addEventListener("tamkeen:game", (e) => adopt(e.detail));
+/** Bring back an older copy of the game (Settings → Find an older game: game/oldgames-ui.js): it is combined with
+ * the game as it is now, so nothing earned since is lost. Returns {changed}: false when the game already had
+ * everything in that copy. */
+export function restoreGame(old) {
+  const g = getGame();
+  if (!isGame(old) || !((Number(old.xp) || 0) > 0)) return { changed: false }; // (an egg nobody played brings nothing)
+  // Always combined, whatever the clocks say: a copy from before a loss is older by its clock (the game since has seen
+  // it), so taking the newer copy would bring nothing back (the owner's farm, 2026-11-30). combine keeps what is
+  // further along in each part (the farm by its fence, upgrades and Cropdex) and counts nothing twice.
+  const state = (Number(g.xp) || 0) > 0 ? combine(g, old) : old;
+  const next = normalize(JSON.parse(JSON.stringify(state)));
+  rollDay(next);
+  if (sameGame(next, JSON.parse(JSON.stringify(g)))) return { changed: false }; // (it brought nothing new)
+  for (const k of Object.keys(g)) delete g[k];
+  Object.assign(g, next);
+  rollDay(g);
+  saveGame();
+  for (const fn of listeners) { try { fn({ type: "sync" }, g); } catch { /* ignore */ } }
+  return { changed: true };
+}
+
+// Other tabs of the app in this browser hear each save at once, so two open tabs never play two copies apart.
+let tabs = null;
+try {
+  tabs = new BroadcastChannel("tamkeen-game");
+  tabs.onmessage = (e) => adopt(e.data);
+  if (tabs.unref) tabs.unref(); // (under Node, in the tests: an open channel must not keep the run from ending)
+} catch { /* no other tabs to tell */ }
+
+function store() {
+  clearTimeout(saveTimer);
+  saveTimer = 0;
+  saveSettings({ game_state: game })
+    // The desktop server merges what it is sent with what it already has (app/sync/gamemerge.py): take its answer.
+    .then((s) => { if (s && s.game_state) adopt(s.game_state); })
+    .catch(() => {});
+}
+// (A tab put away saves at once, so the tab or device used next starts from what was just played.)
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden && saveTimer) store(); });
+
+export function saveGame() {
+  game.updated_at = Date.now() / 1000;
+  stamp(game, deviceId()); // (what changed since the last save is this device's, and its count of saves moves on)
+  try { if (tabs) tabs.postMessage(JSON.parse(JSON.stringify(game))); } catch { /* the other tabs catch up when shown */ }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(store, 1200);
+}
+
+/** Be told whenever something is earned: fn(result, state). Returns a function that stops it. */
+/** Tell the habitat (and anything else listening) that something was earned outside reward(). */
+export function announce(result) {
+  for (const fn of listeners) { try { fn(result, game); } catch { /* a listener must not break the game */ } }
+}
+
+export function onGame(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+/**
+ * Report something the learner did (see rules.js for the events). If it earns anything, the
+ * effects play at `anchor` (the word that was tapped, say) and the Home habitat is told.
+ */
+export function reward(event, anchor = null) {
+  if (!gameOn()) return null;  // the game is switched off in Settings
+  if (event.type === "review") flameSoon(); // (one streak: a card answered may have finished today's flashcards)
+  const g = getGame();
+  rollDay(g);
+  const coins0 = g.coins;
+  // (a word pays once a day: looked up again, its popup says so instead of showing nothing)
+  const repeat = event.type === "word" && g.day.words.includes(String(event.key || ""));
+  const result = earn(g, event, { combo, session });
+  if (!result) {
+    // (a saved or added word counts toward the Glyph colouring even when it pays nothing: keep that count)
+    if (event.type === "save" || event.type === "basics") saveGame();
+    if (repeat) landXp(null, { from: anchor, repeat: true, next: comboAlive() ? comboNow().next : "", hot: comboAlive() });
+    return null;
+  }
+  if (result.colouring) tellColouring(result.colouring);
+  if (!result.xp && result.colouring && !result.goalDone && !result.cleared) { // (it paid nothing but a colouring)
+    saveGame();
+    for (const fn of listeners) { try { fn(result, g); } catch { /* ignore */ } }
+    return result;
+  }
+  if (result.cleared) result.glow = cardsGlow(g); // the day's flashcards are done: their reward is glow
+  saveGame();
+  // (`quiet` events still earn, but without the fountain: the vocab reviewer has its own effects.)
+  const loud = (event.type !== "study" && !event.quiet) || result.goalDone;
+  if (loud) celebrate(result, anchor);
+  // Where it shows: the word's popup (what this lookup or save earned, and the combo's next step), and the
+  // level badge in the top bar, which it flies into. Never on Home, which has the game card (it flies them in itself).
+  const hot = comboAlive();
+  const chain = chained(result.type);
+  const next = chain || hot ? times((result.type === "hear" ? hearMultiplier : wordMultiplier)(g, combo.count + 1)) : "";
+  const home = !!document.querySelector(".habitat");
+  landXp(result, { from: home ? null : anchor, loud: loud && !home, chained: chain, hot, next, coins: Math.max(0, g.coins - coins0) });
+  if (loud && !home) tell(result);
+  for (const fn of listeners) { try { fn(result, g); } catch { /* a listener must not break studying */ } }
+  return result;
+}
+
+/**
+ * An answer in the vocab reviewer: a right one rolls for a reward on the ten tiers (loot.js), a wrong one
+ * ends the answer streak. `ctx` is rollAnswer's: {correct, ms, uid, due, extra}. Returns what rollAnswer
+ * returned, with `undo()` for when the answer is taken back (the streak and its shield are put back; what
+ * a roll paid stays paid). Null with the game switched off.
+ */
+export function rollCard(ctx) {
+  if (!gameOn()) return null;
+  const g = getGame();
+  rollDay(g);
+  const before = snapshot(g, ctx.uid);
+  const out = rollAnswer(g, { source: "cards", ...ctx });
+  const grown = grow(g, 1); // (every word studied grows every plant on the farm a little: the owner, 2026-11-28)
+  out.undo = () => { restore(g, before); ungrow(g, grown); saveGame(); }; // (Undo takes the growth back too)
+  saveGame();
+  if (out.rolled) for (const fn of listeners) { try { fn({ type: "loot", ...out }, g); } catch { /* a listener must not break studying */ } }
+  return out;
+}
+
+/** The rare big moments get a few words too (the app's own short note at the bottom): the day's goal, a new
+ * level, cards matured in Anki. Everything else shows in the popup or the level badge. */
+function tell(result) {
+  const said = result.type === "flame" ? `Flashcards done for today: +${result.xp} XP` // (one streak: rules.js flameDay)
+    : result.goalDone ? `Daily goal reached: +${result.xp} XP`
+    : result.type === "anki" && result.matured ? `Anki: ${result.matured} card${result.matured === 1 ? "" : "s"} matured · +${result.xp} XP`
+    : "";
+  const level = result.levelUp ? "Level up! +5 coins" : "";
+  const text = [said, level].filter(Boolean).join(" · ");
+  if (text) try { toast(text, { timeout: 3500 }); } catch { /* no toasts here */ }
+}
+
+/** Credit whatever the Anki companion has reported and the game hasn't counted yet (desktop only:
+ * on the phone there is no Anki add-on to hear from, and the creature arrives through sync). */
+export async function checkAnki() {
+  if (!gameOn()) return null;
+  let report;
+  try { report = await api("/anki/days"); } catch { return null; }
+  const g = getGame();
+  const result = earnAnki(g, report && report.days);
+  if (!result) return null;
+  saveGame();
+  const big = !!(result.goalDone || result.matured);
+  if (big) celebrate(result, null);
+  const home = !!document.querySelector(".habitat");
+  landXp(result, { loud: big && !home });
+  if (big && !home) tell(result);
+  for (const fn of listeners) { try { fn(result, g); } catch { /* ignore */ } }
+  return result;
+}
+// ---------- one streak (prototype "one_streak": rules.js flameDay; review/flame.js works the streak out) ----------
+
+/** Streak freezes cover the missed days `gap` (review/streak.js freezeGap). Returns how many were spent. */
+export function coverFlame(gap) {
+  if (!gameOn() || !feature("one_streak")) return 0;
+  const spent = flameFreeze(getGame(), gap);
+  if (spent) saveGame();
+  return spent;
+}
+
+/** The streak freezes there are to cover missed days with (0 without one streak or the game). */
+export function coverable() {
+  return gameOn() && feature("one_streak") ? Math.max(0, Number(getGame().items.freeze) || 0) : 0;
+}
+
+/** The days covered by streak freezes, as a Set of day numbers (empty without one streak or the game). */
+export function frozenDays() {
+  return gameOn() && feature("one_streak") ? new Set(flameOf(getGame()).frozen) : new Set();
+}
+
+/** The flashcard streak as review/flame.js has just worked it out (its `streak` result): the game keeps it, and the
+ * first time today's flashcards are done the day's payout plays, as reaching the daily goal did. */
+export function syncFlame(streak) {
+  if (!gameOn() || !feature("one_streak") || !streak) return null;
+  const g = getGame();
+  const before = JSON.stringify(flameOf(g));
+  const result = flameDay(g, { days: streak.days, met: streak.today === "met" });
+  if (!result) {
+    if (JSON.stringify(flameOf(g)) !== before) saveGame();
+    return null;
+  }
+  saveGame();
+  celebrate(result, null);
+  const home = !!document.querySelector(".habitat");
+  landXp(result, { loud: !home });
+  if (!home) tell(result);
+  for (const fn of listeners) { try { fn(result, g); } catch { /* ignore */ } }
+  return result;
+}
+
+let flameTimer = 0;
+/** Work the flashcard streak out again soon (after the answers stop for a moment), with one streak. */
+function flameSoon() {
+  if (!feature("one_streak") || typeof setTimeout === "undefined") return;
+  clearTimeout(flameTimer);
+  flameTimer = setTimeout(() => { import("../review/flame.js").then((m) => m.myStreak()).catch(() => {}); }, 1500);
+}
+
+// (Listening starts on first use rather than here: this file loads while the app shell is still
+// starting up, before its event list exists.)
+let listening = false;
+function listenForAnki() {
+  if (listening) return;
+  listening = true;
+  try { on("anki", () => { checkAnki(); }); } catch { /* this shell has no server events */ }
+}
+
+// ---------- colourings earned by feats (rules.js featUp; data.js FEATS) ----------
+
+/** Say that the main creature has earned colouring `id` (a VARIANTS id): a jingle and a note. */
+export function tellColouring(id) {
+  const v = VARIANTS[id];
+  if (!v) return;
+  sfx("jackpot");
+  const name = t(v.name);
+  const prize = prizeOf(id); // (its prize, in the bag now: rules.featUp)
+  const text = prize ? t("{0} colouring earned! Pick it on the Creatures page. {1} is in My things too.", name, t(prize.name))
+    : t("{0} colouring earned! Pick it on the Creatures page.", name);
+  try { toast(text, { timeout: 6000 }); } catch { /* no toasts here */ }
+}
+
+/**
+ * The Frequency words of the Basics courses not counted yet toward the Glyph colouring (rules.countCourseCards): those
+ * in the vocab `cards` and those ticked Known (`ticks`: {"Arabic words": [n, …]}, by course title), each once, given
+ * to the main creature. Called wherever they are to hand: the habitat (the cards), Content → Words (a course's cards
+ * and ticks, after each Add or tick) and the Wellspring Glyph's count (every course's). Null when nothing was new.
+ */
+export function countCourseWords(cards, ticks = {}) {
+  if (!gameOn()) return null;
+  const res = countCourseCards(getGame(), cards, ticks);
+  return res ? featDone({ kind: "words", n: res.added, colouring: res.colouring }) : null;
+}
+
+/** Tell everyone listening about a feat's result, and the creature's new colouring if it earned one. */
+function featDone(res) {
+  if (!res) return res;
+  saveGame();
+  if (res.colouring) tellColouring(res.colouring);
+  for (const fn of listeners) { try { fn({ type: "feat", ...res }, game); } catch { /* ignore */ } }
+  return res;
+}
+
+/** An episode was watched ("netflix") or listened to ("podcast") to near its end without skipping (playcover.js):
+ * it counts for the main creature, once. */
+export function featEpisode(kind, id) {
+  if (!gameOn()) return null;
+  return featDone(finishedEpisode(getGame(), kind, id));
+}
+
+/** A page of a book has been read for real (rules.readPage): words `from` to `to` of `total`. */
+export function featBookPage(key, from, to, total) {
+  if (!gameOn()) return null;
+  const res = readPage(getGame(), key, { from, to, total });
+  if (!res) return null;
+  saveGame();
+  return res.colouring ? featDone(res) : res;
+}
+
+/** Count study time while `active()` is true. Returns a function that stops counting. `source` "youtube":
+ * nothing is earned, since time watching YouTube earns nothing (rules.UNPAID_TIME). `dli` ("listen", "watch",
+ * "read", or null for none) is what the time counts as in a DLI student's weekly numbers (dlitime.js), YouTube's
+ * included: that is a count, not a reward. Flashcard time passes null (the answers count it themselves). */
+export function trackStudy(mode, active, source = null, dli = mode) {
+  const paid = !UNPAID_TIME.has(source);
+  if (!paid && !dli) return () => {};
+  const timer = setInterval(() => {
+    if (appAway() || !active()) return; // (asked afresh, game/away.js: a phone stuck on "hidden" counted no study time)
+    if (dli) noteStudy(dli, 5);
+    if (paid) reward({ type: "study", seconds: 5, mode });
+  }, 5000);
+  return () => clearInterval(timer);
+}
+
+// ---------- sound: tiny synthesised effects, no audio files ----------
+let audioCtx = null;
+function tone(freq, start, length, type = "sine", volume = 0.08) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime + start;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    gain.gain.setValueAtTime(volume, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    osc.connect(gain).connect(appOut(audioCtx));
+    osc.start(t);
+    osc.stop(t + length);
+  } catch { /* no sound available */ }
+}
+export function sfx(kind) {
+  const s = app.status && app.status.settings;
+  if ((s && s.game_sound === false) || !gameOn()) return;
+  if (kind === "common") { tone(880, 0, 0.09, "triangle"); tone(1320, 0.03, 0.08, "sine", 0.05); }
+  else if (kind === "lucky") [659, 784, 988].forEach((f, i) => tone(f, i * 0.08, 0.16, "triangle"));
+  else if (kind === "jackpot") [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.09, 0.28, "square", 0.05));
+  else if (kind === "surprise") { tone(392, 0, 0.12, "sawtooth", 0.04); tone(784, 0.12, 0.25, "triangle"); }
+  else if (kind === "tick") tone(1500, 0, 0.03, "square", 0.02);
+  else if (kind === "pet") { tone(700, 0, 0.08); tone(940, 0.07, 0.12); }
+  else if (kind === "plant") { tone(196, 0, 0.09, "triangle"); tone(523, 0.1, 0.12, "sine", 0.05); } // (the farm: a seed in, a sprout up)
+  else if (kind === "water") [1175, 988, 880, 784, 698].forEach((f, i) => tone(f, i * 0.07, 0.09, "sine", 0.035)); // (the can poured)
+  else if (kind === "knock") { tone(150, 0, 0.07, "triangle", 0.07); tone(95, 0, 0.09, "sine", 0.06); } // (a soft knock on the cottage door: intro-ui.js)
+  else if (kind === "huh") { tone(392, 0, 0.09, "triangle", 0.045); tone(587, 0.1, 0.14, "triangle", 0.045); } // (the creature puzzled: its "?" box)
+  else if (kind === "babble") [523, 466, 587, 440, 554, 494].forEach((f, i) => tone(f, i * 0.13, 0.08, "sine", 0.03)); // (a Muffle talking in its lost words)
+  else if (kind === "lute") [392, 440, 523, 587, 523, 440, 392, 330, 392, 523].forEach((f, i) => { tone(f, i * 0.22, 0.34, "triangle", 0.05); tone(f / 2, i * 0.22, 0.2, "sine", 0.025); }); // (the Muffles' musician's tune when tapped: Songs Return, glyphrewards.js)
+  else if (/^chain[1-9]$/.test(kind)) { // (the farm page's watering chain: the can poured, a note higher for each plot in a row; a sound, never pay)
+    const n = Number(kind.slice(5));
+    [1175, 988, 880].forEach((f, i) => tone(f, i * 0.06, 0.08, "sine", 0.03));
+    tone(523 * 2 ** ((n * 2) / 12), 0.2, 0.18, "triangle", 0.05);
+  }
+}
+
+// ---------- particles and pops ----------
+// What flies up from a reward: 8x8 particles from game-art/fx/, by how good the reward was.
+const PARTICLES = { common: ["spark", "plus"], lucky: ["spark", "star", "plus"], jackpot: ["star", "spark", "gem", "plus"], surprise: ["question", "spark"] };
+
+function layer() {
+  let el = document.getElementById("game-fx");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "game-fx";
+    document.body.append(el);
+  }
+  return el;
+}
+
+/** Rewards that carry the study session's combo: a word looked up, a grammar example heard. */
+const chained = (type) => type === "word" || type === "hear";
+export { times };
+/** How a multiplied word reward was worked out, e.g. "12 ×2" for +24 XP; "" when nothing multiplied it
+ * (xpline.js; the word's popup shows it beside the XP earned). */
+export const sumText = (result) => working(result, chained(result.type));
+
+/** A short burst of particles up from a point on screen (the word tapped): no words. What was earned shows
+ * in the word's popup and the top bar's level badge (xpbadge.js), never on top of the page. */
+export function fountain(x, y, result) {
+  const fx = layer();
+  const tier = result.tier;
+  const count = { common: 5, lucky: 8, jackpot: 14, surprise: 6 }[tier] || 5;
+  const kinds = PARTICLES[tier] || PARTICLES.common;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement("span");
+    p.className = `fx-p fx-${tier}`;
+    p.innerHTML = icon(`fx/${kinds[i % kinds.length]}`, tier === "jackpot" ? 24 : 16);
+    const angle = -Math.PI / 2 + (Math.random() - 0.5) * (tier === "jackpot" ? 2.4 : 1.5);
+    const dist = 24 + Math.random() * (tier === "jackpot" ? 70 : 40);
+    p.style.left = `${x}px`;
+    p.style.top = `${y}px`;
+    p.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+    p.style.setProperty("--dy", `${Math.sin(angle) * dist - 12}px`);
+    p.style.animationDelay = `${Math.random() * 60}ms`;
+    fx.append(p);
+    setTimeout(() => p.remove(), 700);
+  }
+  if (tier === "jackpot") {
+    document.body.classList.add("fx-shake");
+    setTimeout(() => document.body.classList.remove("fx-shake"), 420);
+  }
+}
+
+function celebrate(result, anchor) {
+  // From the word that earned it; with no word (the day's goal reached while reading, Anki), from the level
+  // badge it lands in, or else the middle of the screen.
+  const at = badgePoint();
+  let x = at ? at.x : window.innerWidth / 2;
+  let y = at ? at.y : window.innerHeight * 0.4;
+  if (anchor && anchor.getBoundingClientRect) {
+    const r = anchor.getBoundingClientRect();
+    if (r.width) { x = r.left + r.width / 2; y = r.top; }
+    anchor.classList.remove("fx-pop");
+    void anchor.offsetWidth; // restart the animation if it is already running
+    anchor.classList.add("fx-pop");
+    anchor.addEventListener("animationend", () => anchor.classList.remove("fx-pop"), { once: true });
+  }
+  fountain(x, y, result);
+  sfx(result.tier);
+}
+
+/** Count a number on screen up to its new value, ticking as it goes. */
+export function rollNumber(el, to, format = (n) => String(n)) {
+  const from = Number(el.dataset.value || 0);
+  el.dataset.value = String(to);
+  if (to <= from) { el.textContent = format(to); return; }
+  const steps = Math.min(24, to - from);
+  let i = 0;
+  const timer = setInterval(() => {
+    i++;
+    el.textContent = format(Math.round(from + ((to - from) * i) / steps));
+    if (i % 3 === 0) sfx("tick");
+    if (i >= steps) clearInterval(timer);
+  }, 28);
+}

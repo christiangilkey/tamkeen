@@ -1,5 +1,403 @@
-import{buzz as z,esc as Ae,h as A,readClipboard as Ne,saveSettings as le,state as R,toast as F}from"../app.js";import{langInfo as Ie,setLang as _e,wordRanges as Oe}from"../languages.js";import{CARD_SENTENCE_MAX as Pe,litParts as De,litTextHtml as qe,trimSpan as $e,vowelPlaces as He}from"../cardtext.js";import{hasOwnAudio as Be,speakingSeconds as ce,voiceText as de,voiceTimes as Re}from"../cardvoice.js";import{wordReading as ue}from"../lexicon/readings.js";import{dictionaries as me,downloadDictionaries as Ue}from"../lexicon/seen.js";import{pickedCountry as je}from"../youtube-home.js";import{MNEMONIC_COUNT as ze,englishSounds as Fe,makeMnemonics as Ye,noteText as Ke,soundAlike as We,syllablePieces as pe,turnDown as Ve,turnedDown as Xe,varietyOf as Ge}from"./mnemonic.js";import{partBar as Je}from"./partbar.js";import{cleanSel as Qe,graphemes as Ze,isWhole as et,litLine as tt,selText as nt}from"./wordpart.js";import{askMnemonic as ot,definerConfig as he,noAi as rt}from"../define-service.js";import{aiMakes as st,chosenSource as it,failureToShow as at,madeByName as fe}from"../helpersource.js";import{PROVIDERS as we}from"../definer.js";import{checkOwnKeywords as lt,freeMnemonics as ct,wordCoreOf as dt}from"../examples.js";import{kindName as ut,leftOutLine as mt,leftWordParts as pt,soundCore as ge}from"./wordcore.js";import{learn as ht,writePrefs as ke}from"./freemnemonic.js";import{capitalKeywords as ft,learnOwn as wt,learnsOwn as Z,newCapitals as gt,ownExamples as kt}from"./ownmnemonic.js";import{uidOf as ee}from"./deck.js";import{troubleshootButton as ye}from"../components/troubleshoot.js";import{offerFix as yt}from"../components/fixit.js";import{UI_LANGUAGES as ve,t as l,uiLanguage as Y}from"../i18n.js";export const HOLD_MS=450,EDIT_LABELS={text:"Edit the word",meaning:"Edit the meaning",sentence:"Edit the sentence",translation:"Edit the sentence translation",notes:"Edit the grammar notes",memo:"Edit the memorization notes"},CARD_ICONS={paste:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4.5" width="12" height="16" rx="2.2"/><path d="M9.5 4.5V3.5h5v1M9.5 11h5M9.5 14.5h3.5"/></svg>',copy:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.2a1.7 1.7 0 0 0-1.7-1.7H6.2a1.7 1.7 0 0 0-1.7 1.7v7.6a1.7 1.7 0 0 0 1.7 1.7h2.3"/></svg>',check:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',bulb:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',down:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 13.5v-9h-3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1z"/><path d="M7.5 13.5l3.6 6.6a1.9 1.9 0 0 0 3.5-1.3l-.8-4.3h5a2 2 0 0 0 2-2.4l-1.3-6.4a2 2 0 0 0-2-1.7H7.5"/></svg>'};export function partSeconds(t,r){const n=Be(t)?t:Re(t);return r==="word"?n?(n.end??n.start+1)-n.start+.6:ce(de(t).word):n&&n.sent_start!=null?Math.max(.5,(n.sent_end??n.sent_start+3)-n.sent_start)+.6:ce(de(t).sentence)}export async function copyText(t){try{return await navigator.clipboard.writeText(t),!0}catch{}const r=document.createElement("textarea");r.value=t,r.style.cssText="position:fixed;opacity:0;left:-999px;top:0",document.body.append(r),r.select();let n=!1;try{n=document.execCommand("copy")}catch{}return r.remove(),n}export async function copyAndSay(t){return t=String(t||"").replace(/\s+/g," ").trim(),t?await copyText(t)?(z("tick"),F(l("Copied"),{timeout:1500}),!0):(F(l("That couldn't be copied here."),{error:!0}),!1):!1}export async function pastedInto(t){let r;try{r=await Ne()}catch{return F("The clipboard couldn't be read here. Press and hold in the box and choose Paste instead.",{error:!0}),null}return r=String(r||"").trim(),r?String(t||"").trim()?`${String(t).replace(/\s+$/,"")}
-${r}`:r:(F("There is nothing copied to paste."),null)}export function textBox(t,{value:r="",label:n="",study:k="",lang:b="",dir:d="auto",multiline:y=!1,extra:u=[],placeholder:i="",onInput:c=()=>{},onClose:v=()=>{}}={}){const s=document.createElement("textarea");s.className="rv-editbox",s.rows=1,s.value=r,i&&(s.placeholder=i),s.autocomplete="off",s.setAttribute("enterkeyhint",y?"enter":"done"),s.setAttribute("aria-label",n),k?_e(s,k):(b&&(s.lang=b),s.dir=d);const S=(h,I)=>{const _=A(`<button type="button" class="rv-edit-copy">${h}<span></span></button>`);return _.lastElementChild.textContent=I,_.title=I,_.addEventListener("mousedown",O=>O.preventDefault()),_},q=S(CARD_ICONS.copy,l("Copy")),w=document.createElement("div");w.className="rv-edit-acts",w.append(q);let E=!1;for(const h of u){const I=S(h.icon||"",h.label);I.onclick=async()=>{E=!0;try{await h.run(s)}finally{E=!1}L||($(),c(),s.focus({preventScroll:!0}))},w.append(I)}if(y){const h=S(CARD_ICONS.check,l("Done"));h.onclick=()=>D(!0),w.append(h)}const N=document.createElement("div");N.className="rv-editing",N.append(s,w),t.classList.add("editing"),t.replaceChildren(N);let L=!1;function D(h,I=null){L||(L=!0,t.classList.remove("editing"),v(h,s.value,I))}const $=()=>{s.style.height="auto",s.style.height=`${s.scrollHeight}px`};return s.addEventListener("input",()=>{$(),c()}),s.addEventListener("keydown",h=>{h.stopPropagation(),!(h.isComposing||h.keyCode===229)&&(h.key==="Enter"&&!y?(h.preventDefault(),D(!0)):h.key==="Escape"&&(h.preventDefault(),D(!1)))}),s.addEventListener("blur",h=>{E||D(!0,h.relatedTarget)}),q.onclick=async()=>{s.value.trim()&&(E=!0,await copyAndSay(s.value),E=!1,L||s.focus({preventScroll:!0}))},$(),s.focus({preventScroll:!0}),s.setSelectionRange(s.value.length,s.value.length),s.scrollIntoView({block:"nearest"}),{box:s,close:D}}export function drawLitLine(t,r,n,{cuts:k,lang:b,vowelled:d=""}){const y=n==="sentence",{text:u,marks:i}=De(r[n]||"",y?r.text:null);if(t.hidden=!u.trim(),t.hidden){t.innerHTML="";return}let c=k.get(n);if(!c||c.text!==u){const s=i[0]||[0,0];c={text:u,...$e(u,s[0],s[1],Pe)},k.set(n,c)}const v=y&&d?He(u,d):null;t.innerHTML=(c.before?"…":"")+qe(u,i,Ae,{words:Oe(u,b),from:c.lo,to:c.hi,shown:v?(s,S)=>d.slice(v[s],v[S]):null})+(c.after?"…":"")}export function holdWords(t,{onHold:r,can:n=()=>!0}){const k=new AbortController,b=(i,c,v=!1)=>t.addEventListener(i,c,{capture:v,signal:k.signal});let d=null,y=0;const u=()=>{d&&(clearTimeout(d.timer),d.tok.classList.remove("pressing"),d=null)};b("pointerdown",i=>{if(i.button>0||!n())return;const c=i.target.closest?i.target.closest(".rv-tok"):null;if(!c||!t.contains(c)||c.closest(".editing"))return;u();const v={tok:c,id:i.pointerId,x:i.clientX,y:i.clientY};d=v,c.classList.add("pressing"),v.timer=setTimeout(()=>{d===v&&(u(),y=Date.now(),z("tick"),r(c))},HOLD_MS)}),b("pointermove",i=>{d&&i.pointerId===d.id&&Math.hypot(i.clientX-d.x,i.clientY-d.y)>8&&u()});for(const i of["pointerup","pointercancel","pointerleave"])b(i,u);return b("click",i=>{Date.now()-y>900||(y=0,i.preventDefault(),i.stopPropagation())},!0),b("contextmenu",i=>{i.target.closest&&i.target.closest(".rv-tok")&&i.preventDefault()}),()=>{u(),k.abort()}}const U=new Map,te=new Map,W={s:"It means the same thing, or a kind of it",p:"One is a part of the other",d:"Its meaning is close to the word's",k:"The word's meaning is a kind of it",g:"It goes with the word's meaning",v:"It goes with the word's meaning"},xe=()=>{try{return window.localStorage}catch{return null}};let V=null;function vt(){return V||(V=(async()=>{let t=await me("en");return t||(await Ue("en"),t=await me("en")),(t||[]).find(r=>r&&r.ipa)||null})().catch(()=>null).then(t=>(t||(V=null),t))),V.then(t=>t?Fe(t):null)}async function be(t,r,n){return r==="ar"?[n,t.text].find(k=>/[ً-ْٰ]/.test(k||""))||"":ue(t.text,r)}function Se(t,r,n){if(!t.traits)return;const k=(R.status&&R.status.settings||{}).mnemonic_prefs,b=[...n.items,...n.parts].filter(d=>d!==t&&d.traits).map(d=>d.traits);le({mnemonic_prefs:ke(ht(k,t.traits,r,b))}).catch(()=>{})}export const hasMnemonics=t=>U.has(ee(t));const ne=()=>R.status&&R.status.settings||{};export const memoPlaceholder=()=>Z(ne())?l("Sound-alike in CAPITALS: MUR-DER…"):l("A sound-alike, where you heard it…");const Ce="tamkeen.mnemonicCapsTip",Me=4e3;export function noteLine(t,r){if(!r)return;if(!t||!t.isConnected){F(r,{timeout:Me});return}let n=t.nextElementSibling;(!n||!n.classList.contains("mn-learned"))&&(n=document.createElement("p"),n.className="mn-learned",n.setAttribute("role","status"),n.setAttribute("aria-live","polite"),t.after(n)),clearTimeout(n._gone),n.textContent="",setTimeout(()=>{n.textContent=r},60),n._gone=setTimeout(()=>n.remove(),Me)}export async function learnFromNote(t,r,n,{lang:k,at:b=null,quiet:d=!1,skip:y=[],shown:u=""}={}){try{if(!Z(ne()))return null;const i=String(r||"").trim(),c=String(n||"").trim();if(!c||i===c)return null;const v=U.get(ee(t)),s=ge(t.text,k).core,S=gt(i,c,{skip:[...y,...v?v.shown:[],s],word:t.text,meaning:t.meaning});if(!S.length){if(!d&&b&&!ft(c).length&&!xt()){Te=!0,noteLine(b,l("Tip: write the sound-alike word in CAPITALS and the Mnemonic maker learns from it."));try{localStorage.setItem(Ce,"1")}catch{}}return null}const q=await be(t,k,u).catch(()=>""),w=await lt(t,k,S,{reading:q,speaks:Y()});if(!w||!w.passed.length&&!w.failed.length)return null;const E=w.passed.map(L=>L.shown),N=w.failed.map(L=>L.shown);if(E.length){const L=wt(ne().mnemonic_prefs,w.passed,{v:t,note:c});await le({mnemonic_prefs:ke(L)})}return d||noteLine(b,E.length?l("Learned from {0}",E.join(", ")):N.length===1?l("{0} doesn't sound like {1}, so nothing was learned.",N[0],s):l("{0} don't sound like {1}, so nothing was learned.",N.join(", "),s)),{learned:E,failed:N}}catch(i){return console.warn("Couldn't learn from the note",i),null}}let Te=!1;const xt=()=>{if(Te)return!0;try{return localStorage.getItem(Ce)==="1"}catch{return!1}};export function mnemonicHtml(){return`<div class="rv-mnemo">
+// The tools a card is put right with, shared by the back of a review card (pages/review.js) and a word
+// opened on the Vocab list (components/wordeditor.js), so the two always work the same way:
+//   - a text turned into its own text box by a tap (Enter or a tap elsewhere saves it, Esc puts it back),
+//     with Copy under it;
+//   - the sentence (or its translation) drawn with each word in a box of its own, and a word held down
+//     to light it up as part of what is being learned, or to put it out;
+//   - the Mnemonic maker: keywords that sound like the word, only the sound-alike ("MUR-DER": mnemonic.js soundAlike).
+// What is saved is worked out in cardedit.js (no screen there); the Mnemonic maker's own logic is in
+// mnemonic.js (the AI's) and freemnemonic.js (the free one, no key).
+
+import { buzz, esc, h, readClipboard, saveSettings, state as app, toast } from "../app.js";
+import { langInfo, setLang, wordRanges } from "../languages.js";
+import { CARD_SENTENCE_MAX, litParts, litTextHtml, trimSpan, vowelPlaces } from "../cardtext.js";
+import { hasOwnAudio, speakingSeconds, voiceText, voiceTimes } from "../cardvoice.js";
+import { wordReading } from "../lexicon/readings.js";
+import { dictionaries, downloadDictionaries } from "../lexicon/seen.js";
+import { pickedCountry } from "../youtube-home.js";
+import { MNEMONIC_COUNT, englishSounds, makeMnemonics, noteText, soundAlike, syllablePieces, turnDown, turnedDown, varietyOf } from "./mnemonic.js";
+import { partBar } from "./partbar.js";
+import { cleanSel, graphemes, isWhole, litLine, selText } from "./wordpart.js";
+import { askMnemonic, definerConfig, noAi } from "../define-service.js";
+import { aiMakes, chosenSource, failureToShow, madeByName } from "../helpersource.js";
+import { PROVIDERS } from "../definer.js";
+import { checkOwnKeywords, freeMnemonics, wordCoreOf } from "../examples.js";
+import { kindName, leftOutLine, leftWordParts, soundCore } from "./wordcore.js";
+import { learn, writePrefs } from "./freemnemonic.js";
+import { capitalKeywords, learnOwn, learnsOwn, newCapitals, ownExamples } from "./ownmnemonic.js";
+import { uidOf } from "./deck.js";
+import { troubleshootButton } from "../components/troubleshoot.js";
+import { offerFix } from "../components/fixit.js";
+import { UI_LANGUAGES, t, uiLanguage } from "../i18n.js";
+
+/** Pressing a word of the sentence this long lights it up (or puts it out). */
+export const HOLD_MS = 450;
+/** What a screen reader says for each text box a tap opens on a card. */
+export const EDIT_LABELS = { text: "Edit the word", meaning: "Edit the meaning", sentence: "Edit the sentence", translation: "Edit the sentence translation",
+  notes: "Edit the grammar notes", memo: "Edit the memorization notes" };
+
+/** The card's own small drawings (the review card's look: a little heavier than icons.js's). */
+export const CARD_ICONS = {
+  paste: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4.5" width="12" height="16" rx="2.2"/><path d="M9.5 4.5V3.5h5v1M9.5 11h5M9.5 14.5h3.5"/></svg>`,
+  copy: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.2a1.7 1.7 0 0 0-1.7-1.7H6.2a1.7 1.7 0 0 0-1.7 1.7v7.6a1.7 1.7 0 0 0 1.7 1.7h2.3"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  bulb: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>`,
+  down: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 13.5v-9h-3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1z"/><path d="M7.5 13.5l3.6 6.6a1.9 1.9 0 0 0 3.5-1.3l-.8-4.3h5a2 2 0 0 0 2-2.4l-1.3-6.4a2 2 0 0 0-2-1.7H7.5"/></svg>`,
+};
+
+// ---------------------------------------------------------------- how long a card's audio plays
+
+/** How long the card's word (`part` "word") or sentence plays, in seconds, with the air the Vocab page's
+ * player leaves round it: its own recording's times, else its kept voice's, else (a voice spoken live)
+ * about as long as its text takes to say. "Say it" waits that long before it listens. */
+export function partSeconds(v, part) {
+  const times = hasOwnAudio(v) ? v : voiceTimes(v);
+  if (part === "word") return times ? (times.end ?? times.start + 1) - times.start + 0.6 : speakingSeconds(voiceText(v).word);
+  return times && times.sent_start != null ? Math.max(0.5, (times.sent_end ?? times.sent_start + 3) - times.sent_start) + 0.6
+    : speakingSeconds(voiceText(v).sentence);
+}
+
+// ---------------------------------------------------------------- copying
+
+/** Copy `text`, falling back to the old way where the clipboard can't be written directly. */
+export async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* try the old way */ }
+  const spare = document.createElement("textarea");
+  spare.value = text;
+  spare.style.cssText = "position:fixed;opacity:0;left:-999px;top:0";
+  document.body.append(spare);
+  spare.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch { /* not supported */ }
+  spare.remove();
+  return ok;
+}
+
+/** Copy `text` and say so (a short buzz and "Copied"), or say it couldn't be. */
+export async function copyAndSay(text) {
+  text = String(text || "").replace(/\s+/g, " ").trim();
+  if (!text) return false;
+  const done = await copyText(text);
+  if (!done) { toast(t("That couldn't be copied here."), { error: true }); return false; }
+  buzz("tick");
+  toast(t("Copied"), { timeout: 1500 });
+  return true;
+}
+
+/** Memorization notes with what is on the clipboard put after what is there already (on a line of its
+ * own), or null when nothing could be pasted (the learner is told why). */
+export async function pastedInto(notes) {
+  let text;
+  try { text = await readClipboard(); } catch {
+    toast("The clipboard couldn't be read here. Press and hold in the box and choose Paste instead.", { error: true });
+    return null;
+  }
+  text = String(text || "").trim();
+  if (!text) { toast("There is nothing copied to paste."); return null; }
+  return String(notes || "").trim() ? `${String(notes).replace(/\s+$/, "")}\n${text}` : text;
+}
+
+// ---------------------------------------------------------------- a text turned into its own box
+
+/**
+ * Turn `line` (a text on a card) into a text box of its own, in the text's own font and size. Enter or a
+ * tap elsewhere puts it away saved, Esc as it was; keys typed in it are typing, never the page's or the
+ * card's. Under it Copy (which never takes the focus from the box) and any `extra` buttons
+ * ([{label, icon, run(box)}]: Paste under Memorization notes). Options:
+ *   value      what the box starts with
+ *   label      what a screen reader calls it
+ *   study      the language being learned, when the text is in it (its lang and direction come from it);
+ *              else `lang` and `dir` (the learner's own language)
+ *   multiline  notes: Enter makes a new line, and a Done button puts it away
+ *   placeholder  what the empty box says (Memorization notes: memoPlaceholder())
+ *   onInput()  something was typed (the card may need measuring again)
+ *   onClose(save, value, next)   it was put away: saved or not, its text, and where the focus went
+ * Returns {box, close(save, next)}.
+ */
+export function textBox(line, { value = "", label = "", study = "", lang = "", dir = "auto", multiline = false, extra = [],
+  placeholder = "", onInput = () => {}, onClose = () => {} } = {}) {
+  const box = document.createElement("textarea");
+  box.className = "rv-editbox";
+  box.rows = 1;
+  box.value = value;
+  if (placeholder) box.placeholder = placeholder;
+  box.autocomplete = "off";
+  box.setAttribute("enterkeyhint", multiline ? "enter" : "done");
+  box.setAttribute("aria-label", label);
+  if (study) setLang(box, study);
+  else { if (lang) box.lang = lang; box.dir = dir; }
+  const button = (html, text) => {
+    const b = h(`<button type="button" class="rv-edit-copy">${html}<span></span></button>`);
+    b.lastElementChild.textContent = text;
+    b.title = text;
+    b.addEventListener("mousedown", (e) => e.preventDefault());  // the box keeps the focus (and stays open)
+    return b;
+  };
+  const copy = button(CARD_ICONS.copy, t("Copy"));
+  const acts = document.createElement("div");
+  acts.className = "rv-edit-acts";
+  acts.append(copy);
+  let busy = false;  // a button of the box at work: losing the focus meanwhile doesn't put it away
+  for (const x of extra) {
+    const b = button(x.icon || "", x.label);
+    b.onclick = async () => {
+      busy = true;
+      try { await x.run(box); } finally { busy = false; }
+      if (!closed) { grow(); onInput(); box.focus({ preventScroll: true }); }
+    };
+    acts.append(b);
+  }
+  if (multiline) {
+    const done = button(CARD_ICONS.check, t("Done"));
+    done.onclick = () => close(true);
+    acts.append(done);
+  }
+  const wrap = document.createElement("div");
+  wrap.className = "rv-editing";
+  wrap.append(box, acts);
+  line.classList.add("editing");
+  line.replaceChildren(wrap);
+
+  let closed = false;
+  function close(save, next = null) {
+    if (closed) return;
+    closed = true;
+    line.classList.remove("editing");
+    onClose(save, box.value, next);
+  }
+  const grow = () => { box.style.height = "auto"; box.style.height = `${box.scrollHeight}px`; };
+  box.addEventListener("input", () => { grow(); onInput(); });
+  box.addEventListener("keydown", (e) => {
+    e.stopPropagation();  // Space, 1, 2, the arrows, W, S, P, N, Z, Del: typing here, not the card's keys
+    if (e.isComposing || e.keyCode === 229) return;  // (still choosing characters: a Japanese or Chinese keyboard)
+    if (e.key === "Enter" && !multiline) { e.preventDefault(); close(true); }
+    else if (e.key === "Escape") { e.preventDefault(); close(false); }
+  });
+  box.addEventListener("blur", (e) => { if (!busy) close(true, e.relatedTarget); });
+  // The Copy button keeps the box open: it never takes the focus from it (nor does the old way of
+  // copying, where the clipboard can't be written directly: it selects a hidden box for a moment).
+  copy.onclick = async () => {
+    if (!box.value.trim()) return;
+    busy = true;
+    await copyAndSay(box.value);
+    busy = false;
+    if (!closed) box.focus({ preventScroll: true });
+  };
+  grow();
+  box.focus({ preventScroll: true });
+  box.setSelectionRange(box.value.length, box.value.length);
+  box.scrollIntoView({ block: "nearest" });
+  return { box, close };
+}
+
+// ---------------------------------------------------------------- the sentence, with its words to hold
+
+/**
+ * Draw `v[field]` ("sentence" or "translation") into `line` by the Vocab list's renderer (cardtext.js
+ * litTextHtml): lit where its ⟦ ⟧ marks say (else, in the sentence, the card's word where it is found),
+ * each word in a box of its own (`.rv-tok`, saying where it is in the text) so it can be held. A long text
+ * shows the part round its lit word; where that part starts and ends is kept in `cuts` while the card is
+ * open, so lighting a word never makes the line jump. `lang` is the text's language (its words);
+ * `vowelled` the sentence with vowel marks when they came (Arabic, "Show vowels"). Hidden when empty.
+ */
+export function drawLitLine(line, v, field, { cuts, lang, vowelled = "" }) {
+  const sentence = field === "sentence";
+  const { text, marks } = litParts(v[field] || "", sentence ? v.text : null);
+  line.hidden = !text.trim();
+  if (line.hidden) { line.innerHTML = ""; return; }
+  let cut = cuts.get(field);
+  if (!cut || cut.text !== text) {
+    const focus = marks[0] || [0, 0];
+    cut = { text, ...trimSpan(text, focus[0], focus[1], CARD_SENTENCE_MAX) };
+    cuts.set(field, cut);
+  }
+  const places = sentence && vowelled ? vowelPlaces(text, vowelled) : null;
+  line.innerHTML = (cut.before ? "…" : "") + litTextHtml(text, marks, esc, {
+    words: wordRanges(text, lang), from: cut.lo, to: cut.hi,
+    shown: places ? (a, b) => vowelled.slice(places[a], places[b]) : null,
+  }) + (cut.after ? "…" : "");
+}
+
+/**
+ * Holding a word (`.rv-tok`) inside `area` for HOLD_MS calls `onHold(tok)`: it tints while pressed, moving
+ * a finger 8 px (a scroll) or letting go sooner is an ordinary tap, and the click after a hold is swallowed
+ * (so it doesn't open the text for typing as well). The phone's own long-press menu doesn't open over it.
+ * `can()` says whether holding is possible now. (The review card has its own, inside its swipes.)
+ * Returns stop(), which takes it off `area` again.
+ */
+export function holdWords(area, { onHold, can = () => true }) {
+  const off = new AbortController();
+  const on = (type, fn, capture = false) => area.addEventListener(type, fn, { capture, signal: off.signal });
+  let press = null;
+  let heldAt = 0;
+  const end = () => {
+    if (!press) return;
+    clearTimeout(press.timer);
+    press.tok.classList.remove("pressing");
+    press = null;
+  };
+  on("pointerdown", (e) => {
+    if (e.button > 0 || !can()) return;
+    const tok = e.target.closest ? e.target.closest(".rv-tok") : null;
+    if (!tok || !area.contains(tok) || tok.closest(".editing")) return;
+    end();
+    const p = { tok, id: e.pointerId, x: e.clientX, y: e.clientY };
+    press = p;
+    tok.classList.add("pressing");
+    p.timer = setTimeout(() => {
+      if (press !== p) return;
+      end();
+      heldAt = Date.now();
+      buzz("tick");
+      onHold(tok);
+    }, HOLD_MS);
+  });
+  on("pointermove", (e) => {
+    if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) end();
+  });
+  for (const type of ["pointerup", "pointercancel", "pointerleave"]) on(type, end);
+  on("click", (e) => {
+    if (Date.now() - heldAt > 900) return;
+    heldAt = 0;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+  on("contextmenu", (e) => { if (e.target.closest && e.target.closest(".rv-tok")) e.preventDefault(); });
+  return () => { end(); off.abort(); };
+}
+
+// ---------------------------------------------------------------- the Mnemonic maker
+
+// What it came up with for each word while the app is open: {pron, items, parts, checked, asked, shown,
+// kept} (`shown`: every keyword shown for the word so far, left out of the next "Make 5 more"; `kept`:
+// those put in Memorization notes with Use). The review card and the Vocab list share it, so keywords
+// made on one show on the other. Keywords turned down are kept on this device (mnemonic.js turnDown)
+// and never suggested for the word again.
+const mnemonics = new Map();
+// The part of each card's word highlighted on the Mnemonic maker's bar while the app is open: uid -> {text, sel}.
+const chosen = new Map();
+// How a free keyword is tied to the word's meaning (freemnemonic.js ties), for its mark's tooltip.
+const TIE_NOTES = {
+  s: "It means the same thing, or a kind of it", p: "One is a part of the other", d: "Its meaning is close to the word's",
+  k: "The word's meaning is a kind of it", g: "It goes with the word's meaning", v: "It goes with the word's meaning",
+};
+const avoidStore = () => { try { return window.localStorage; } catch { return null; } };
+let englishTable = null;  // a promise of the English word table (its CMU pronunciations), or null
+/** English speakers: each keyword's sounds from the CMU Pronouncing Dictionary in the English word table,
+ * downloaded once in the background (0.6 MB) while the AI thinks, like Dictionary first's dictionaries.
+ * Resolves to mnemonic.js englishSounds, or null when the table can't be had (the AI's IPA is used then). */
+function englishCheck() {
+  if (!englishTable) {
+    englishTable = (async () => {
+      let dicts = await dictionaries("en");
+      if (!dicts) { await downloadDictionaries("en"); dicts = await dictionaries("en"); }
+      return (dicts || []).find((d) => d && d.ipa) || null;
+    })().catch(() => null).then((table) => { if (!table) englishTable = null; return table; });
+  }
+  return englishTable.then((table) => (table ? englishSounds(table) : null));
+}
+
+/** How the card's word is said, as far as this device knows, for the AI to follow: Arabic with its vowel
+ * marks (as shown on the card with "Show vowels" on, or as typed), else the dictionaries' reading. */
+async function readingOf(v, lang, shown) {
+  if (lang === "ar") return [shown, v.text].find((x) => /[ً-ْٰ]/.test(x || "")) || "";
+  return wordReading(v.text, lang);
+}
+
+/** The free maker learns the learner's taste from Use (+1) and thumbs down (−1): freemnemonic.js learn,
+ * kept in the synced setting `mnemonic_prefs` (Settings → Word definitions → Mnemonic maker can forget it). */
+function tasteFrom(s, sign, st) {
+  if (!s.traits) return;  // (the AI's suggestions)
+  const now = (app.status && app.status.settings || {}).mnemonic_prefs;
+  const others = [...st.items, ...st.parts].filter((x) => x !== s && x.traits).map((x) => x.traits);
+  saveSettings({ mnemonic_prefs: writePrefs(learn(now, s.traits, sign, others)) }).catch(() => { /* kept next time */ });
+}
+
+/** Has the Mnemonic maker already made keywords for this card while the app has been open? */
+export const hasMnemonics = (v) => mnemonics.has(uidOf(v));
+
+// ---------------------------------------------------------------- learning from the learner's own mnemonics
+
+const appSettings = () => (app.status && app.status.settings) || {};
+/** What an empty Memorization notes box says: with "Learn from my own mnemonics" on, that the sound-alike goes
+ * in capitals (only those words teach the Mnemonic maker). */
+export const memoPlaceholder = () => (learnsOwn(appSettings()) ? t("Sound-alike in CAPITALS: MUR-DER…")
+  : t("A sound-alike, where you heard it…"));
+
+const TIP_KEY = "tamkeen.mnemonicCapsTip";  // (this device: the tip about capitals has been shown)
+const LINE_MS = 4000;
+
+/** A quiet line for a moment under `after` (the notes' box), read out politely; a short note at the bottom of
+ * the screen instead when the box has gone (the card was answered meanwhile). */
+export function noteLine(after, text) {
+  if (!text) return;
+  if (!after || !after.isConnected) { toast(text, { timeout: LINE_MS }); return; }
+  let line = after.nextElementSibling;
+  if (!line || !line.classList.contains("mn-learned")) {
+    line = document.createElement("p");
+    line.className = "mn-learned";
+    line.setAttribute("role", "status");
+    line.setAttribute("aria-live", "polite");
+    after.after(line);
+  }
+  clearTimeout(line._gone);
+  line.textContent = "";
+  setTimeout(() => { line.textContent = text; }, 60);  // (filled after it is there, so a screen reader says it)
+  line._gone = setTimeout(() => line.remove(), LINE_MS);
+}
+
+/**
+ * Memorization notes of card `v` were saved, from `before` to `after` (typed by the learner): the free Mnemonic
+ * maker learns from the sound-alikes in CAPITALS that are new (review/ownmnemonic.js), when they really sound
+ * like the word. In the background, after the save; nothing is downloaded, and without the word lists or a
+ * connection it quietly does nothing. Says what happened under `at` (noteLine) unless `quiet`. `skip`: keywords
+ * the maker suggested for the card besides those it made while the app is open; `shown` the word as the card
+ * shows it (Arabic with its vowels). Resolves to {learned: ["POT"], failed: ["DUCK"]} or null; never fails.
+ */
+export async function learnFromNote(v, before, after, { lang, at = null, quiet = false, skip = [], shown = "" } = {}) {
+  try {
+    if (!learnsOwn(appSettings())) return null;
+    const was = String(before || "").trim(), now = String(after || "").trim();
+    if (!now || was === now) return null;
+    const made = mnemonics.get(uidOf(v));
+    // (the sound check is against the word's own part, review/wordcore.js: POT counts for الكتاب's "kitaab"; the
+    // core itself in capitals is no sound-alike, as the word isn't)
+    const core = soundCore(v.text, lang).core;
+    const fresh = newCapitals(was, now, { skip: [...skip, ...(made ? made.shown : []), core], word: v.text, meaning: v.meaning });
+    if (!fresh.length) {
+      // The first note saved with no capitals at all: say once (on this device) how it can learn from one.
+      if (!quiet && at && !capitalKeywords(now).length && !tipShown()) {
+        tipDone = true;
+        noteLine(at, t("Tip: write the sound-alike word in CAPITALS and the Mnemonic maker learns from it."));
+        try { localStorage.setItem(TIP_KEY, "1"); } catch { /* storage unavailable: once while the app is open */ }
+      }
+      return null;
+    }
+    const reading = await readingOf(v, lang, shown).catch(() => "");
+    const got = await checkOwnKeywords(v, lang, fresh, { reading, speaks: uiLanguage() });
+    if (!got || (!got.passed.length && !got.failed.length)) return null;  // (its sounds aren't known here)
+    const learned = got.passed.map((k) => k.shown), failed = got.failed.map((k) => k.shown);
+    if (learned.length) {
+      const p = learnOwn(appSettings().mnemonic_prefs, got.passed, { v, note: now });
+      await saveSettings({ mnemonic_prefs: writePrefs(p) });
+    }
+    if (!quiet) {
+      noteLine(at, learned.length ? t("Learned from {0}", learned.join(", "))
+        : failed.length === 1 ? t("{0} doesn't sound like {1}, so nothing was learned.", failed[0], core)
+          : t("{0} don't sound like {1}, so nothing was learned.", failed.join(", "), core));
+    }
+    return { learned, failed };
+  } catch (e) {
+    console.warn("Couldn't learn from the note", e);
+    return null;
+  }
+}
+let tipDone = false;
+const tipShown = () => { if (tipDone) return true; try { return localStorage.getItem(TIP_KEY) === "1"; } catch { return false; } };
+
+/** The Mnemonic maker's markup: the part picker, its button, how the word sounds, a note, and the keywords. */
+export function mnemonicHtml() {
+  return `<div class="rv-mnemo">
     <div class="rv-part" hidden><div class="rv-part-label">Make keywords for</div><div class="rv-part-host"></div>
       <p class="rv-part-hint" role="status"></p></div>
     <button type="button" class="rv-mnemo-go">${CARD_ICONS.bulb}<span>Mnemonic maker</span></button>
@@ -9,7 +407,81 @@ ${r}`:r:(F("There is nothing copied to paste."),null)}export function textBox(t,
     <p class="rv-mnemo-few" hidden></p>
     <div class="rv-mnemo-src" hidden><span class="rv-mn-mark rv-mnemo-by" translate="no"></span></div>
     <ul class="rv-mnemo-list" hidden></ul>
-  </div>`}export function mnemonicMaker(t,r,{lang:n,shownWord:k=()=>"",onUse:b=()=>{},onLayout:d=()=>{}}){const y=t.querySelector(".rv-mnemo-go"),u=t.querySelector(".rv-mnemo-note"),i=t.querySelector(".rv-mnemo-few"),c=t.querySelector(".rv-mnemo-list"),v=t.querySelector(".rv-mnemo-said"),s=y.querySelector("span"),S=ee(r),q=(ve[Y()]||ve.en).name,w=(e,o=!1)=>{u.hidden=!e,u.textContent=e||"",u.classList.toggle("error",o)},E=e=>{i.hidden=!e,i.textContent=e||""};t.addEventListener("keydown",e=>{(e.key===" "||e.key==="Enter")&&e.target.closest("button")&&e.stopPropagation()});function N(e,o,m){const T=pe(o);e.textContent="",e.hidden=!T.length;const C=(f,x,M)=>{if(f>x)return;const P=document.createElement(M?"b":"span");P.textContent=T.slice(f,x+1).map(p=>p.text).join("-"),e.append(P)},a=T.length;if(m.pieces){let f=0;m.pieces.forEach((x,M)=>{M&&e.append(" + "),C(Math.max(f,x.from),Math.min(x.to,a-1),!0),f=Math.max(f,x.to+1)}),f<a&&(e.append("-"),C(f,a-1,!1))}else{const f=Math.max(0,m.from),x=Math.min(a-1,m.to);C(0,f-1,!1),f>0&&e.append("-"),C(f,x,!0),x<a-1&&e.append("-"),C(x+1,a-1,!1)}}function L(e,o,m){b(Ke(e,$(e,o))),o.kept.add(e.keyword),Se(e,1,o),z("tick"),D(m)}const D=e=>{e.classList.add("done"),e.disabled=!0,e.innerHTML=`${CARD_ICONS.check}<span></span>`,e.lastElementChild.textContent=l("Added"),e.title=l("Added to Memorization notes")},$=(e,o)=>e.lang||(o.free?"en":Y());function h(e,o){const m=A(`<li class="rv-mn">
+  </div>`;
+}
+
+/**
+ * Make the Mnemonic maker in `box` (mnemonicHtml) work for card `v`.
+ *   lang        the language being learned (the card's)
+ *   shownWord   () => the word as the card shows it now (Arabic with its vowels, when shown)
+ *   onUse(text) Use was pressed: put `text` (the sound-alike, "MUR-DER") at the end of Memorization notes
+ *   onLayout()  the maker grew or shrank (the review card measures whether there is more below)
+ */
+export function mnemonicMaker(box, v, { lang, shownWord = () => "", onUse = () => {}, onLayout = () => {} }) {
+  const go = box.querySelector(".rv-mnemo-go"), note = box.querySelector(".rv-mnemo-note"), few = box.querySelector(".rv-mnemo-few");
+  const list = box.querySelector(".rv-mnemo-list"), said = box.querySelector(".rv-mnemo-said");
+  const label = go.querySelector("span");
+  const uid = uidOf(v);
+  const speaks = (UI_LANGUAGES[uiLanguage()] || UI_LANGUAGES.en).name;
+  const say = (text, error = false) => { note.hidden = !text; note.textContent = text || ""; note.classList.toggle("error", error); };
+  const sayFew = (text) => { few.hidden = !text; few.textContent = text || ""; };
+  // Space and Enter on its buttons press them, and never answer the card (the reviewer's keys are on the document).
+  box.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && e.target.closest("button")) e.stopPropagation(); });
+
+  /** The word's syllables ("ni-YYA", the stressed one in capitals), with those a keyword sounds like lit:
+   * one lit run per keyword (a split keyword's runs joined by " + "). */
+  function soundsLine(el, pron, s) {
+    const pieces = syllablePieces(pron);
+    el.textContent = "";
+    el.hidden = !pieces.length;
+    const run = (from, to, lit) => {
+      if (from > to) return;
+      const span = document.createElement(lit ? "b" : "span");
+      span.textContent = pieces.slice(from, to + 1).map((p) => p.text).join("-");
+      el.append(span);
+    };
+    const n = pieces.length;
+    if (s.pieces) {  // a split keyword: each piece's syllables, then the ones no piece covers
+      let at = 0;
+      s.pieces.forEach((p, i) => {
+        if (i) el.append(" + ");
+        run(Math.max(at, p.from), Math.min(p.to, n - 1), true);
+        at = Math.max(at, p.to + 1);
+      });
+      if (at < n) { el.append("-"); run(at, n - 1, false); }
+    } else {
+      const from = Math.max(0, s.from), to = Math.min(n - 1, s.to);
+      run(0, from - 1, false);
+      if (from > 0) el.append("-");
+      run(from, to, true);
+      if (to < n - 1) el.append("-");
+      run(to + 1, n - 1, false);
+    }
+  }
+
+  /** Use: put `s` (only the sound-alike: "MUR-DER") at the end of Memorization notes, a blank line under what
+   * the learner wrote, saved like typing. */
+  function keep(s, st, button) {
+    onUse(noteText(s, keywordLang(s, st)));
+    st.kept.add(s.keyword);
+    tasteFrom(s, +1, st);
+    buzz("tick");
+    kept(button);
+  }
+  const kept = (button) => {
+    button.classList.add("done");
+    button.disabled = true;
+    button.innerHTML = `${CARD_ICONS.check}<span></span>`;
+    button.lastElementChild.textContent = t("Added");
+    button.title = t("Added to Memorization notes");
+  };
+
+  /** The language suggestion `s`'s keyword is in: its own (the free maker's), else the learner's (the AI writes
+   * in it), for how it is written in syllables. */
+  const keywordLang = (s, st) => s.lang || (st.free ? "en" : uiLanguage());
+
+  function row(s, st) {
+    const li = h(`<li class="rv-mn">
       <div class="rv-mn-top">
         <span class="rv-mn-word" translate="no"></span>
         <span class="rv-mn-acts">
@@ -18,6 +490,242 @@ ${r}`:r:(F("There is nothing copied to paste."),null)}export function textBox(t,
         </span>
       </div>
       <div class="rv-mn-how"><span class="rv-mn-sounds" translate="no"></span></div>
-    </li>`);m.querySelector(".rv-mn-word").textContent=We(e,$(e,o)),N(m.querySelector(".rv-mn-sounds"),o.pron,e);const T=m.querySelector(".rv-mn-how");if(e.sound==="close"?T.append(A('<span class="rv-mn-mark close" title="It sounds close to the word">Close match</span>')):e.sound==="partial"&&T.append(A('<span class="rv-mn-mark" title="It sounds like part of the word, or roughly like it">Partial match</span>')),e.link===2){const a=A('<span class="rv-mn-mark fits">Fits the meaning</span>');e.linkNote&&(a.title=e.linkNote),e.tie&&W[e.tie]&&(a.title=l(W[e.tie])),T.append(a)}else if(e.link===1&&e.tie){const a=A('<span class="rv-mn-mark fits">Related in meaning</span>');W[e.tie]&&(a.title=l(W[e.tie])),T.append(a)}if(e.own){const a=A('<span class="rv-mn-mark own"></span>');a.textContent=l("You've used this before"),a.title=l("You wrote this sound-alike in CAPITALS in one of your own notes"),T.append(a)}const C=m.querySelector(".rv-mn-use");return o.kept.has(e.keyword)?D(C):C.onclick=()=>L(e,o,C),m.querySelector(".rv-mn-drop").onclick=()=>{Ve(xe(),S,e.keyword),Se(e,-1,o),o.items=o.items.filter(a=>a!==e),o.parts=o.parts.filter(a=>a!==e),z("tick"),m.remove(),!o.items.length&&!o.parts.length&&(c.hidden=!0,E(""),w(l("You turned them all down. Press Make 5 more for new ones."))),d()},m}function I(e){c.innerHTML="";const o=[...e.items,...e.parts];for(const p of o)c.append(h(p,e));c.hidden=!o.length;const m=pe(e.pron);v.hidden=!m.length;const T=v.querySelector(".rv-mnemo-syl");T.textContent="";const C=e.wholePron&&e.partSounds?tt(e.wholePron,e.partSounds[0],e.partSounds[1]):[];if(C.length)for(const p of C){const g=document.createElement(p.lit?"b":"span");g.textContent=p.text,T.append(g)}else T.textContent=m.map(p=>p.text).join("-");const a=C.length?e.wholePron:e.pron;T.title=a&&a.ipa?`/${a.ipa.replace(/^\/|\/$/g,"")}/`:"";const f=v.querySelector(".rv-mnemo-part");f.textContent=e.partSub?l("Keywords for {0} only.",e.partSub):"",f.hidden=!e.partSub;const x=v.querySelector(".rv-mnemo-core");x&&(x.textContent=mt(e.core),x.hidden=!x.textContent,x.title=pt(e.core).map(p=>`${p.part}: ${ut(p.kind)}`).join(`
-`)),j(),o.length?e.free&&e.keywordLangs&&e.keywordLangs[0]!=="en"?w(e.keywordLangs.length>1?l("Words of your language, and English ones, that sound like it, found on this device without AI. Use puts one in Memorization notes; thumbs down drops it for good."):l("Words of your language that sound like it, found on this device without AI. Use puts one in Memorization notes; thumbs down drops it for good.")):e.free?w(l("English words that sound like it, found on this device without AI. Use puts one in Memorization notes; thumbs down drops it for good.")):w(`${q} words that sound like it. Use puts one in Memorization notes; thumbs down drops it for good.`):w("No new keywords sounded close enough to the word. Press Make 5 more to try again.");const M=o.length;E(M?e.checked?M===1?"Only 1 keyword sounded close enough to show.":M<ze?`Only ${M} keywords sounded close enough to show.`:"":"Their sound couldn't be checked this time.":"");const P=t.querySelector(".rv-mnemo-src");if(P){const p=fe(e.source,we),g=P.querySelector(".rv-mnemo-by");g.textContent=p,g.title=l("These keywords were made by {0}.",p),P.hidden=!o.length}if(e.aiFailed){const p=A('<span class="rv-mnemo-ai-off"></span>');p.textContent=` ${l("{0} couldn't make these this time, so Tamkeen made them on this device.",fe(e.aiFailed.provider,we))} `;const g=ye(e.aiFailed.error);g&&p.append(g),u.hidden=!1,u.append(p)}if(e.aiMissing){const p=A('<span class="rv-mnemo-ai-off"></span>');p.textContent=` ${l("You chose AI for the Mnemonic maker, but AI is off or has no key yet, so these were found on this device.")} `;const g=A('<a class="link"></a>');g.href="#/settings?s=words&show=mnemonicsource",g.textContent=l("Change it in Settings"),p.append(g),u.hidden=!1,u.append(p)}d()}const _=(k()||r.text||"").trim(),O=Ze(_),Ee=t.querySelector(".rv-part"),K=t.querySelector(".rv-part-hint");let X=null;const oe=()=>{const e=te.get(S);return e&&e.text===_?Qe(e.sel,O.length):{from:0,to:O.length}},G=()=>{const e=oe();return!O.length||et(e,O)?null:{key:`${e.from}-${e.to}`,sub:nt(O,e),from:e.from,to:e.to}};function j(){const e=U.get(S),o=G(),m=e?e.partKey||"":null;m!==null&&m===(o?o.key:"")?s.textContent="Make 5 more":o?s.textContent=l("Make keywords for {0}",o.sub):s.textContent=e?l("Make keywords for the whole word"):"Mnemonic maker"}function J(){const e=G();if(K.textContent="",!e){K.textContent=l("Drag the blue ends to pick just a part of the word.");return}K.append(l("Only {0} is chosen.",e.sub)," ");const o=A('<button type="button" class="link rv-part-whole"></button>');o.textContent=l("Whole word"),o.onclick=()=>{te.delete(S),X&&X.set({from:0,to:O.length}),z("tick"),J(),j(),d()},K.append(o)}O.filter(e=>/[\p{L}\p{N}]/u.test(e)).length>1&&(Ee.hidden=!1,X=Je(t.querySelector(".rv-part-host"),{text:_,lang:n,sel:oe(),label:l("The part of the word to make keywords for. Left and right move an end of the highlight; Enter switches ends."),onChange:e=>{te.set(S,{text:_,sel:e}),J(),j(),d()}}),J());const re=U.get(S);re?I(re):j(),y.onclick=async()=>{y.disabled=!0,s.textContent="Thinking…",w(""),E("");try{const e=(Ie(n)||{}).name||"the language being learned",o=U.get(S),m=o?o.shown:[],T=[...new Set([...m,...Xe(xe(),S)])].slice(-40),C=await be(r,n,k()),a=await dt(r.text,n,C).catch(()=>ge(r.text,n,{reading:C}));!a.reading&&C&&n!=="ar"&&a.core!==String(r.text||"").trim()&&(a.reading=await ue(a.core,n).catch(()=>"")||"");const f=R.status&&R.status.settings||{},x=Z(f),M=G(),P=()=>ct(r,n,{reading:C,avoid:T,speaks:Y(),prefs:f.mnemonic_prefs,ownWords:x,core:a,part:M?{shown:_,from:M.from,to:M.to}:null}),p=!rt()&&!!he().key;let g,Q=!1,se=null,ie="free";if(!st(f,"mnemonic",p))g=await P(),Q=it(f,"mnemonic")==="ai"&&!p;else{const H=he().provider;try{g=await Ye(r,{ask:ot,study:e,speaks:q,avoid:T,reading:a.reading,core:a,variety:Ge(n,je(n),e),ownSounds:Y()==="en"?vt():null,examples:x?kt(f.mnemonic_prefs).filter(B=>B.word!==r.text):[],partText:M?M.sub:""}),ie=H}catch(B){try{g=await P()}catch(Le){throw at(B,Le)}B&&B.message==="NO_KEY"?Q=!0:se={provider:H,error:B}}}const ae={...g,core:g.core||a,shown:[...m,...g.items.map(H=>H.keyword),...g.parts.map(H=>H.keyword)],kept:o?o.kept:new Set,partKey:M?M.key:"",partSub:M?M.sub:"",aiMissing:Q,aiFailed:se,source:ie};U.set(S,ae),y.isConnected&&I(ae)}catch(e){if(!y.isConnected)return;j();const o=e&&e.message;w(o==="NO_KEY"?"The Mnemonic maker uses your AI key. Add one in Settings → Word definitions.":o==="NO_KEYWORDS"?l("The Mnemonic maker needs its list of English words the first time (0.2 MB). Check your connection and try again."):o==="NO_SOUNDS"?l("The word's sounds couldn't be worked out, so no keywords could be found."):o==="NO_PART_SOUND"?l("That part has no vowel sound of its own to match. Highlight a little more of the word."):o||"That didn't work. Try again.",!0),yt(e);const m=ye(e);m&&u.append(" ",m),d()}finally{y.disabled=!1}}}
-//# sourceMappingURL=cardtools.js.map
+    </li>`);
+    // Only the sound-alike, written as its syllables in capitals ("MUR-DER"): no picture or story with it (the owner).
+    li.querySelector(".rv-mn-word").textContent = soundAlike(s, keywordLang(s, st));
+    soundsLine(li.querySelector(".rv-mn-sounds"), st.pron, s);
+    const how = li.querySelector(".rv-mn-how");
+    if (s.sound === "close") how.append(h(`<span class="rv-mn-mark close" title="It sounds close to the word">Close match</span>`));
+    else if (s.sound === "partial") how.append(h(`<span class="rv-mn-mark" title="It sounds like part of the word, or roughly like it">Partial match</span>`));
+    if (s.link === 2) {
+      const fits = h(`<span class="rv-mn-mark fits">Fits the meaning</span>`);
+      if (s.linkNote) fits.title = s.linkNote;
+      if (s.tie && TIE_NOTES[s.tie]) fits.title = t(TIE_NOTES[s.tie]);
+      how.append(fits);
+    } else if (s.link === 1 && s.tie) {
+      // (the free maker: a looser tie to the meaning, review/freemnemonic.js)
+      const related = h(`<span class="rv-mn-mark fits">Related in meaning</span>`);
+      if (TIE_NOTES[s.tie]) related.title = t(TIE_NOTES[s.tie]);
+      how.append(related);
+    }
+    if (s.own) {
+      // (a sound-alike the learner wrote in CAPITALS in a note of their own: review/ownmnemonic.js)
+      const mine = h(`<span class="rv-mn-mark own"></span>`);
+      mine.textContent = t("You've used this before");
+      mine.title = t("You wrote this sound-alike in CAPITALS in one of your own notes");
+      how.append(mine);
+    }
+    const up = li.querySelector(".rv-mn-use");
+    if (st.kept.has(s.keyword)) kept(up);
+    else up.onclick = () => keep(s, st, up);
+    li.querySelector(".rv-mn-drop").onclick = () => {
+      turnDown(avoidStore(), uid, s.keyword);
+      tasteFrom(s, -1, st);
+      st.items = st.items.filter((x) => x !== s);
+      st.parts = st.parts.filter((x) => x !== s);
+      buzz("tick");
+      li.remove();
+      if (!st.items.length && !st.parts.length) { list.hidden = true; sayFew(""); say(t("You turned them all down. Press Make 5 more for new ones.")); }
+      onLayout();
+    };
+    return li;
+  }
+
+  function draw(st) {
+    list.innerHTML = "";
+    const all = [...st.items, ...st.parts];
+    for (const s of all) list.append(row(s, st));
+    list.hidden = !all.length;
+    const pieces = syllablePieces(st.pron);
+    said.hidden = !pieces.length;
+    const line = said.querySelector(".rv-mnemo-syl");
+    // Keywords for a part of the word (the bar above): the whole word's sounds with that part lit, when the
+    // whole is known (the free maker); else the part's own sounds (the AI gave only those).
+    line.textContent = "";
+    const lit = st.wholePron && st.partSounds ? litLine(st.wholePron, st.partSounds[0], st.partSounds[1]) : [];
+    if (lit.length) {
+      for (const x of lit) { const el = document.createElement(x.lit ? "b" : "span"); el.textContent = x.text; line.append(el); }
+    } else line.textContent = pieces.map((p) => p.text).join("-");
+    const shownPron = lit.length ? st.wholePron : st.pron;
+    line.title = shownPron && shownPron.ipa ? `/${shownPron.ipa.replace(/^\/|\/$/g, "")}/` : "";
+    const only = said.querySelector(".rv-mnemo-part");
+    only.textContent = st.partSub ? t("Keywords for {0} only.", st.partSub) : "";
+    only.hidden = !st.partSub;
+    // What the keywords leave out of the word (review/wordcore.js): "al- (“the”) left out" (translated by t() there,
+    // hence translate="no"); its tooltip names each part's kind.
+    const left = said.querySelector(".rv-mnemo-core");
+    if (left) {
+      left.textContent = leftOutLine(st.core);
+      left.hidden = !left.textContent;
+      left.title = leftWordParts(st.core).map((d) => `${d.part}: ${kindName(d.kind)}`).join("\n");
+    }
+    relabel();
+    if (!all.length) say("No new keywords sounded close enough to the word. Press Make 5 more to try again.");
+    else if (st.free && st.keywordLangs && st.keywordLangs[0] !== "en") {
+      say(st.keywordLangs.length > 1
+        ? t("Words of your language, and English ones, that sound like it, found on this device without AI. Use puts one in Memorization notes; thumbs down drops it for good.")
+        : t("Words of your language that sound like it, found on this device without AI. Use puts one in Memorization notes; thumbs down drops it for good."));
+    } else if (st.free) say(t("English words that sound like it, found on this device without AI. Use puts one in Memorization notes; thumbs down drops it for good."));
+    else say(`${speaks} words that sound like it. Use puts one in Memorization notes; thumbs down drops it for good.`);
+    // Fewer than five that pass: only those are shown, and the card says so.
+    const n = all.length;
+    sayFew(!n ? "" : !st.checked ? "Their sound couldn't be checked this time."
+      : n === 1 ? "Only 1 keyword sounded close enough to show." : n < MNEMONIC_COUNT ? `Only ${n} keywords sounded close enough to show.` : "");
+    // AI chosen in Settings, but it can't be used (turned off, or no key): these came from the free maker, and the
+    // card says so with the way to the setting, rather than quietly giving free ones.
+    // Who made this set (helpersource.js madeByName): "Tamkeen" for the free maker, else the AI's name.
+    const src = box.querySelector(".rv-mnemo-src");
+    if (src) {
+      const name = madeByName(st.source, PROVIDERS);
+      const by = src.querySelector(".rv-mnemo-by");
+      by.textContent = name;
+      by.title = t("These keywords were made by {0}.", name);
+      src.hidden = !all.length;
+    }
+    // The AI was tried and failed (a refused or expired key, quota, no connection, an answer that made no
+    // sense): Tamkeen's own maker made these instead, and a quiet line says so, with Troubleshoot.
+    if (st.aiFailed) {
+      const why = h(`<span class="rv-mnemo-ai-off"></span>`);
+      why.textContent = ` ${t("{0} couldn't make these this time, so Tamkeen made them on this device.", madeByName(st.aiFailed.provider, PROVIDERS))} `;
+      const fix = troubleshootButton(st.aiFailed.error);
+      if (fix) why.append(fix);
+      note.hidden = false;
+      note.append(why);
+    }
+    if (st.aiMissing) {
+      const why = h(`<span class="rv-mnemo-ai-off"></span>`);
+      why.textContent = ` ${t("You chose AI for the Mnemonic maker, but AI is off or has no key yet, so these were found on this device.")} `;
+      const go = h(`<a class="link"></a>`);
+      go.href = "#/settings?s=words&show=mnemonicsource";
+      go.textContent = t("Change it in Settings");
+      why.append(go);
+      note.hidden = false;
+      note.append(why);
+    }
+    onLayout();
+  }
+
+  // ----- choosing a part of the word: the bar above the button (partbar.js) -----
+  // The word as the card shows it, the whole of it highlighted; the learner drags the highlight's ends between
+  // letters. The choice is kept per card while the app is open (`chosen`), so the review card and the Vocab list agree.
+  const shownText = (shownWord() || v.text || "").trim();
+  const letters = graphemes(shownText);
+  const partBox = box.querySelector(".rv-part"), hint = box.querySelector(".rv-part-hint");
+  let bar = null;
+  const sel = () => {
+    const c = chosen.get(uid);
+    return c && c.text === shownText ? cleanSel(c.sel, letters.length) : { from: 0, to: letters.length };
+  };
+  /** The part chosen now: {key, sub, from, to}, or null for the whole word. */
+  const partNow = () => {
+    const c = sel();
+    if (!letters.length || isWhole(c, letters)) return null;
+    return { key: `${c.from}-${c.to}`, sub: selText(letters, c), from: c.from, to: c.to };
+  };
+  /** What the button will do: more of the same, or keywords for the part (or the whole word) chosen since. */
+  function relabel() {
+    const st = mnemonics.get(uid), now = partNow();
+    const madeFor = st ? st.partKey || "" : null;
+    if (madeFor !== null && madeFor === (now ? now.key : "")) label.textContent = "Make 5 more";
+    else if (now) label.textContent = t("Make keywords for {0}", now.sub);
+    else label.textContent = st ? t("Make keywords for the whole word") : "Mnemonic maker";
+  }
+  function paintHint() {
+    const now = partNow();
+    hint.textContent = "";
+    if (!now) { hint.textContent = t("Drag the blue ends to pick just a part of the word."); return; }
+    hint.append(t("Only {0} is chosen.", now.sub), " ");
+    const whole = h(`<button type="button" class="link rv-part-whole"></button>`);
+    whole.textContent = t("Whole word");
+    whole.onclick = () => { chosen.delete(uid); if (bar) bar.set({ from: 0, to: letters.length }); buzz("tick"); paintHint(); relabel(); onLayout(); };
+    hint.append(whole);
+  }
+  if (letters.filter((g) => /[\p{L}\p{N}]/u.test(g)).length > 1) {
+    partBox.hidden = false;
+    bar = partBar(box.querySelector(".rv-part-host"), {
+      text: shownText, lang, sel: sel(),
+      label: t("The part of the word to make keywords for. Left and right move an end of the highlight; Enter switches ends."),
+      onChange: (next) => { chosen.set(uid, { text: shownText, sel: next }); paintHint(); relabel(); onLayout(); },
+    });
+    paintHint();
+  }
+
+  const had = mnemonics.get(uid);
+  if (had) draw(had);
+  else relabel();
+  go.onclick = async () => {
+    go.disabled = true;
+    label.textContent = "Thinking…";
+    say("");
+    sayFew("");
+    try {
+      const studyName = (langInfo(lang) || {}).name || "the language being learned";
+      const before = mnemonics.get(uid);
+      const shown = before ? before.shown : [];
+      const avoid = [...new Set([...shown, ...turnedDown(avoidStore(), uid)])].slice(-40);
+      const reading = await readingOf(v, lang, shownWord());
+      // Both makers match only the word's own part: الكتاب's "kitaab", not "al-kitaab"; "der Hund, -e"'s Hund
+      // (review/wordcore.js, with the examples file as its word list when it is here). The card's word stays as it is.
+      const core = await wordCoreOf(v.text, lang, reading).catch(() => soundCore(v.text, lang, { reading }));
+      if (!core.reading && reading && lang !== "ar" && core.core !== String(v.text || "").trim()) {
+        core.reading = await wordReading(core.core, lang).catch(() => "") || "";  // (the reading of the core itself)
+      }
+      // The free maker (examples.js freeMnemonics: keywords found on this device) when the learner chose
+      // Free in Settings → Word definitions, or has no AI key (or AI turned off); else the AI's
+      // (helpersource.js aiMakes). A key that turns out missing falls back to the free one.
+      const settings = (app.status && app.status.settings) || {};
+      // ("Learn from my own mnemonics": the free maker offers the learner's own sound-alikes again, and the AI
+      // sees a few of their notes as examples of their style; review/ownmnemonic.js)
+      const own = learnsOwn(settings);
+      // (a part of the word chosen on "How it sounds": keywords for those syllables only)
+      // (a part of the word highlighted on the bar: keywords for the sounds of those letters only)
+      const part = partNow();
+      const free = () => freeMnemonics(v, lang, { reading, avoid, speaks: uiLanguage(), prefs: settings.mnemonic_prefs, ownWords: own, core,
+        part: part ? { shown: shownText, from: part.from, to: part.to } : null });
+      const aiUsable = !noAi() && !!definerConfig().key;
+      let got, aiMissing = false, aiFailed = null, source = "free";
+      if (!aiMakes(settings, "mnemonic", aiUsable)) {
+        got = await free();
+        aiMissing = chosenSource(settings, "mnemonic") === "ai" && !aiUsable;
+      } else {
+        const provider = definerConfig().provider;
+        try {
+          got = await makeMnemonics(v, {
+            ask: askMnemonic, study: studyName, speaks, avoid, reading: core.reading, core,
+            variety: varietyOf(lang, pickedCountry(lang), studyName),
+            ownSounds: uiLanguage() === "en" ? englishCheck() : null,
+            examples: own ? ownExamples(settings.mnemonic_prefs).filter((e) => e.word !== v.text) : [],
+            partText: part ? part.sub : "",
+          });
+          source = provider;
+        } catch (e) {
+          // Any failure of the AI (no key, a refused or expired one, quota, no connection, a bad answer): Tamkeen's
+          // own maker makes them instead, so the learner still gets keywords. A quiet line under them says the AI
+          // failed, with Troubleshoot (draw). Only if the free maker fails too is there an error.
+          try { got = await free(); } catch (freeError) { throw failureToShow(e, freeError); }
+          if (e && e.message === "NO_KEY") aiMissing = true;
+          else aiFailed = { provider, error: e };
+        }
+      }
+      const st = { ...got, core: got.core || core, shown: [...shown, ...got.items.map((s) => s.keyword), ...got.parts.map((s) => s.keyword)], kept: before ? before.kept : new Set(),
+        partKey: part ? part.key : "", partSub: part ? part.sub : "", aiMissing, aiFailed, source };
+      mnemonics.set(uid, st);
+      if (go.isConnected) draw(st);
+    } catch (e) {
+      if (!go.isConnected) return;
+      relabel();
+      const why = e && e.message;
+      say(why === "NO_KEY" ? "The Mnemonic maker uses your AI key. Add one in Settings → Word definitions."
+        : why === "NO_KEYWORDS" ? t("The Mnemonic maker needs its list of English words the first time (0.2 MB). Check your connection and try again.")
+        : why === "NO_SOUNDS" ? t("The word's sounds couldn't be worked out, so no keywords could be found.")
+        : why === "NO_PART_SOUND" ? t("That part has no vowel sound of its own to match. Highlight a little more of the word.")
+        : why || "That didn't work. Try again.", true);
+      offerFix(e);  // no key, or a refused one: the popup with the way to Settings
+      const fix = troubleshootButton(e);
+      if (fix) note.append(" ", fix);
+      onLayout();
+    } finally {
+      go.disabled = false;
+    }
+  };
+}

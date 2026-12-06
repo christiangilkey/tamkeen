@@ -1,2 +1,86 @@
-import{noteChanged as l}from"./progress.js";const i="favourites";export const EVENT="tamkeen:favourites",KEPT=2e4;function s(){try{const t=JSON.parse(localStorage.getItem(i)||"{}");return t&&typeof t=="object"&&!Array.isArray(t)?t:{}}catch{return{}}}function u(t){const e=Object.keys(t);e.length>KEPT&&e.sort((o,n)=>(t[o].fts||0)-(t[n].fts||0)).slice(0,e.length-KEPT).forEach(o=>delete t[o]);try{localStorage.setItem(i,JSON.stringify(t))}catch{}}function v(){try{window.dispatchEvent(new CustomEvent(EVENT))}catch{}}export const isFavourite=t=>!!(s()[String(t)]||{}).fav;export function favouriteIds(){const t=s();return Object.keys(t).filter(e=>t[e].fav).sort((e,o)=>(t[o].fts||0)-(t[e].fts||0))}export const markedIds=()=>Object.keys(s());export function markOf(t){const e=s()[String(t)];return e&&e.fts>0?{fav:e.fav?1:0,fts:e.fts}:null}export function setFavourite(t,e){const o=String(t),n=s(),r=n[o];return r&&!!r.fav==!!e||(n[o]={fav:e?1:0,fts:Math.max(Date.now(),(r&&r.fts||0)+1)},u(n),l(o),v()),!!e}export const toggleFavourite=t=>setFavourite(t,!isFavourite(t));export function takeFavourites(t){const e=s();let o=0,n=0;for(const r of t||[]){if(!r||r.id==null||!(Number(r.fts)>0))continue;const c=String(r.id),f=e[c];if(f&&(f.fts||0)>=r.fts)continue;const a=r.fav===1||r.fav===!0?1:0;e[c]={fav:a,fts:Number(r.fts)},n++,!!(f&&f.fav)!=!!a&&o++}return n&&u(e),o&&v(),o}
-//# sourceMappingURL=favourites.js.map
+// Favourites (prototype "favourites"; the owner, 2026-11-28: "I should be able to mark some of the reels as my favorites
+// as well and have those in a separate favorites folder. Same with podcasts, videos, books, all that stuff, and files").
+// Anything in the Library can be one: a reel, a YouTube video, a podcast episode, a book or audiobook chapter, a
+// Netflix title, a webpage, the user's own files and lessons. Each is marked by its id on this device, with when the
+// mark was last changed, so taking one out travels to the other devices too (a mark of 0 is kept for that).
+//
+// Kept in this browser like watched.js and progress.js keep theirs, and shared with the user's other devices the same
+// way: what changes is noted (noteChanged) and sent by listensync.js, as "fav" and "fts" on the item's record, which
+// the app keeps by the episode's uid and syncs through the user's own Google Drive (app/listening.py). Nothing goes
+// to Tamkeen's online service. Shared by the desktop app, the phones and the web app.
+
+import { noteChanged } from "./progress.js";
+
+const KEY = "favourites";               // {id: {fav: 1 | 0, fts: ms}}
+export const EVENT = "tamkeen:favourites"; // said on `window` when a mark changes (here or from another device)
+export const KEPT = 20000;              // the newest this many marks are remembered
+
+function load() {
+  try {
+    const all = JSON.parse(localStorage.getItem(KEY) || "{}");
+    return all && typeof all === "object" && !Array.isArray(all) ? all : {};
+  } catch { return {}; }
+}
+function store(all) {
+  const keys = Object.keys(all);
+  if (keys.length > KEPT) keys.sort((a, b) => (all[a].fts || 0) - (all[b].fts || 0)).slice(0, keys.length - KEPT).forEach((k) => delete all[k]);
+  try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* storage unavailable */ }
+}
+function said() {
+  try { window.dispatchEvent(new CustomEvent(EVENT)); } catch { /* no window (tests) */ }
+}
+
+/** Is item `id` a favourite? */
+export const isFavourite = (id) => !!(load()[String(id)] || {}).fav;
+
+/** The favourites' ids, the one marked last first. */
+export function favouriteIds() {
+  const all = load();
+  return Object.keys(all).filter((k) => all[k].fav).sort((a, b) => (all[b].fts || 0) - (all[a].fts || 0));
+}
+
+/** The ids of everything ever marked or taken out (for listensync.js's first full send). */
+export const markedIds = () => Object.keys(load());
+
+/** Item `id`'s mark, {fav, fts}, or null when it was never marked (listensync.js puts it on the item's record). */
+export function markOf(id) {
+  const m = load()[String(id)];
+  return m && m.fts > 0 ? { fav: m.fav ? 1 : 0, fts: m.fts } : null;
+}
+
+/** Mark item `id` a favourite (`on`) or take it out. Returns `on`. */
+export function setFavourite(id, on) {
+  const key = String(id);
+  const all = load();
+  const prev = all[key];
+  if (prev && !!prev.fav === !!on) return !!on;
+  // (later than the mark before it, even if this device's clock is behind the one that made it)
+  all[key] = { fav: on ? 1 : 0, fts: Math.max(Date.now(), ((prev && prev.fts) || 0) + 1) };
+  store(all);
+  noteChanged(key);
+  said();
+  return !!on;
+}
+
+/** Mark or unmark item `id`, whichever it isn't. Returns whether it is a favourite now. */
+export const toggleFavourite = (id) => setFavourite(id, !isFavourite(id));
+
+/** Take in the marks another device made ({id, fav, fts}, from listensync.js): each one replaces this device's when it
+ *  was made later there. Not noted as changed here, so not sent back. Returns how many changed. */
+export function takeFavourites(items) {
+  const all = load();
+  let n = 0, kept = 0;
+  for (const item of items || []) {
+    if (!item || item.id == null || !(Number(item.fts) > 0)) continue;
+    const key = String(item.id);
+    const prev = all[key];
+    if (prev && (prev.fts || 0) >= item.fts) continue;
+    const fav = item.fav === 1 || item.fav === true ? 1 : 0;
+    all[key] = { fav, fts: Number(item.fts) }; // (a mark taken out elsewhere is kept too, so an older one can't return)
+    kept++;
+    if (!!(prev && prev.fav) !== !!fav) n++;
+  }
+  if (kept) store(all);
+  if (n) said();
+  return n;
+}

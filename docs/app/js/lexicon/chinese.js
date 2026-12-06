@@ -1,2 +1,211 @@
-import{EDGE_PUNCT as A}from"../wordlookup.js";const g=/[㐀-䶿一-鿿豈-﫿〇]|[\u{20000}-\u{3134f}]/u,S=/[\p{L}\p{N}]/u,N=8,b=850,L=900,R=1e3,_=150,C=200;export class ChineseDictionary{constructor(t){if(!t||t.format!==1||t.kind!=="zh")throw new Error("This Chinese dictionary is from a different version of the app.");this.name="zh",this.words=t.words,this.t2s=t.t2s||{},this.s2t=t.s2t||{},this.s2tc=t.s2tc||{};const n=new Set;for(const e of Object.keys(this.words))for(const o of e)n.add(o);this.both=new Set(Object.keys(this.t2s).filter(e=>n.has(e)))}entry(t){return Object.prototype.hasOwnProperty.call(this.words,t)?this.words[t]:null}simplify(t){let n="";const e=this.isTraditional(t),o=/((?:[㐀-䶿一-鿿豈-﫿〇]|[\u{20000}-\u{3134f}])+)|([^])/gu;let r;for(;r=o.exec(String(t||""));)if(r[1])for(const i of this.words_(r[1],e))n+=i.lemma;else n+=r[0];return n}isTraditional(t){for(const n of String(t||""))if(this.t2s[n]&&!this.both.has(n))return!0;return!1}forms(t,n){const e=this.t2s[t];return e?this.both.has(t)?n?[[e,(this.s2tc[e]||e)===t?0:_],[t,0]]:[[t,0],[e,C]]:[[e,0]]:[[t,0]]}words_(t,n=!0){const e=Array.from(t),o=e.map(s=>this.forms(s,n)),r=e.length,i=new Float64Array(r+1).fill(1/0),a=new Int32Array(r+1),p=new Array(r+1);i[0]=0;for(let s=0;s<r;s++){if(i[s]===1/0)continue;let l=[["",0]];for(let f=s;f<Math.min(r,s+N);f++){l=l.flatMap(([y,d])=>o[f].map(([x,w])=>[y+x,d+w])).slice(0,8);let u=1/0,h=null;for(const[y,d]of l){const x=this.entry(y);if(!x)continue;const w=(x[1]||(f===s?L:b))+d;w<u&&(u=w,h=y)}if(h===null){if(f!==s)continue;u=R,h=l[0][0]}i[s]+u<i[f+1]&&(i[f+1]=i[s]+u,a[f+1]=s,p[f+1]=h)}}const m=[];for(let s=r;s>0;s=a[s])m.push({a:a[s],b:s,lemma:p[s]});return m.reverse()}traditional(t){if(this.s2t[t])return this.s2t[t];let n="";for(const e of t)n+=this.s2tc[e]||e;return n}display(t,n){if(n!=="simplified"&&n!=="traditional")return t;const e=this.simplify(t);return n==="simplified"?e:e===t||!g.test(t)?this.traditional(e):t}pinyin(t){const n=this.entry(this.simplify(t));return n?n[0]:""}cut(t){return this.words_(t).map(n=>[n.a,n.b])}}export function chineseWords(c,t){const n=String(t||""),e=c.isTraditional(n),o=[],r=/((?:[㐀-䶿一-鿿豈-﫿〇]|[\u{20000}-\u{3134f}])+)|([\p{L}\p{N}][\p{L}\p{N}'’.-]*[\p{L}\p{N}]|[\p{L}\p{N}])|(\s+)|([^])/gu;let i;for(;i=r.exec(n);){const a=i.index;if(i[1]){const p=i[1],m=Array.from(p),s=[0];for(const l of m)s.push(s[s.length-1]+l.length);for(const{a:l,b:f,lemma:u}of c.words_(p,e)){const h=c.entry(u);o.push({text:m.slice(l,f).join(""),index:a+s[l],lemma:u,pinyin:h?h[0]:""})}}else i[2]?o.push({text:i[2],index:a,lemma:i[2].toLowerCase(),pinyin:""}):o.push({text:i[0],index:a,lemma:"",pinyin:""})}return o}const I={a:"āáǎàa",e:"ēéěèe",i:"īíǐìi",o:"ōóǒòo",u:"ūúǔùu",ü:"ǖǘǚǜü"};export function toneMark(c){const t=String(c||"").match(/^([a-zü]+)([1-5])$/i);if(!t)return{text:String(c||""),tone:5};const n=t[1].toLowerCase().replace(/v/g,"ü"),e=Number(t[2]);if(e===5)return{text:n,tone:e};let o=n.search(/[ae]/);if(o<0&&(o=n.indexOf("ou")),o<0){for(let r=n.length-1;r>=0;r--)if("iouü".includes(n[r])){o=r;break}}return o<0?{text:n,tone:e}:{text:n.slice(0,o)+I[n[o]][e-1]+n.slice(o+1),tone:e}}export function pinyinSyllables(c){return String(c||"").split(/\s+/).filter(Boolean).map(toneMark)}export const isHan=c=>g.test(c),hasLetters=c=>S.test(c);export function chineseLexeme(c,t){const n=String(c||"").normalize("NFC").replace(A,"").toLowerCase();if(!/\p{L}/u.test(n))return null;const e=chineseWords(t,n).filter(r=>r.lemma),o=e.length===1?e[0].lemma:t.simplify(n);return{key:`zh|${o}|x`,lemma:o,pos:"",root:""}}
-//# sourceMappingURL=chinese.js.map
+// Chinese: from written text to words, each with its pinyin, in simplified or traditional characters.
+//
+// Chinese has no spaces, so a sentence can be cut into words in many ways. Every way is tried and
+// the likeliest wins: each word costs more the rarer it is (how often it appears in real text,
+// from wordfreq), and the cheapest cut through the sentence is kept (我们 / 在 / 学习 rather than
+// 我 / 们在 / 学 / 习). Words come from CC-CEDICT, which also gives each word's pinyin and both
+// ways of writing it: text in traditional characters (Taiwan, Hong Kong) is turned into simplified
+// to be cut and recognised, so 學習 and 学习 are the same word, and can be shown either way.
+// A few characters are both: CC-CEDICT lists 么 as an old form of 幺 and 著 of 着, yet 么 and 著 are
+// everyday simplified characters (什么, 著名). Those are read both ways and the likelier word wins.
+//
+// The file (docs/lexicon/zh-cedict.json.gz, made by tools/build_cjk.py) holds:
+//   words  {simplified word: [pinyin with tone numbers, how rare (centibels; 0 = unknown)]}
+//   t2s    {traditional character: simplified}   only characters that differ
+//   s2t    {simplified word: traditional}         words of 2+ characters that differ
+//   s2tc   {simplified character: traditional}    the usual traditional form of a character
+//
+// No screen or network code here.
+
+import { EDGE_PUNCT } from "../wordlookup.js";
+
+const HAN = /[㐀-䶿一-鿿豈-﫿〇]|[\u{20000}-\u{3134f}]/u;
+const WORDISH = /[\p{L}\p{N}]/u;
+const MAX_WORD = 8; // characters: longer CC-CEDICT entries are idioms and names that cut fine without it
+
+// What a word costs when wordfreq doesn't know it (a word at 1 in 10^8 costs 800).
+const RARE_WORD = 850;
+const RARE_CHAR = 900;
+const UNKNOWN_CHAR = 1000;
+const VARIANT = 150; // reading a character as an old variant of another (份 as 分): see forms()
+const AS_SIMPLIFIED = 200; // reading a character of simplified-looking text as traditional (於 as 于)
+
+export class ChineseDictionary {
+  constructor(data) {
+    if (!data || data.format !== 1 || data.kind !== "zh") throw new Error("This Chinese dictionary is from a different version of the app.");
+    this.name = "zh";
+    this.words = data.words;
+    this.t2s = data.t2s || {};
+    this.s2t = data.s2t || {};
+    this.s2tc = data.s2tc || {};
+    // Traditional characters that simplified words use as they are (么 in 什么, 份 in 一份).
+    const used = new Set();
+    for (const w of Object.keys(this.words)) for (const ch of w) used.add(ch);
+    this.both = new Set(Object.keys(this.t2s).filter((ch) => used.has(ch)));
+  }
+
+  entry(simplified) {
+    return Object.prototype.hasOwnProperty.call(this.words, simplified) ? this.words[simplified] : null;
+  }
+
+  /** Text in simplified characters, character for character (same length): 學習 -> 学习. Characters
+   * that are also simplified (么, 著) are put in their likeliest form, as in the words they make. */
+  simplify(text) {
+    let out = "";
+    const traditional = this.isTraditional(text);
+    const re = /((?:[㐀-䶿一-鿿豈-﫿〇]|[\u{20000}-\u{3134f}])+)|([^])/gu;
+    let m;
+    while ((m = re.exec(String(text || "")))) {
+      if (m[1]) for (const w of this.words_(m[1], traditional)) out += w.lemma;
+      else out += m[0];
+    }
+    return out;
+  }
+
+  /** Is the text written in traditional characters? Yes when it has one that is only traditional (學, 說). */
+  isTraditional(text) {
+    for (const ch of String(text || "")) if (this.t2s[ch] && !this.both.has(ch)) return true;
+    return false;
+  }
+
+  /** The simplified forms a character may stand for: [[form, extra cost], ...]. A character that is
+   * also simplified (么, 著) may be either. In traditional text, taking it as an old variant (份 for
+   * 分, which traditional writes 分 too) costs a little more than taking it as the traditional form of
+   * a character (著 for 着). In simplified text it is as written unless that makes no word (於是 -> 于是). */
+  forms(ch, traditional) {
+    const s = this.t2s[ch];
+    if (!s) return [[ch, 0]];
+    if (!this.both.has(ch)) return [[s, 0]];
+    if (!traditional) return [[ch, 0], [s, AS_SIMPLIFIED]];
+    return [[s, (this.s2tc[s] || s) === ch ? 0 : VARIANT], [ch, 0]];
+  }
+
+  /** A run of Chinese characters cut into words: [{a, b, lemma}] (character indexes; the word in
+   * simplified characters). The cheapest cut wins: see cut(). */
+  words_(run, traditional = true) {
+    const chars = Array.from(run);
+    const options = chars.map((ch) => this.forms(ch, traditional));
+    const n = chars.length;
+    const best = new Float64Array(n + 1).fill(Infinity);
+    const from = new Int32Array(n + 1);
+    const lemma = new Array(n + 1);
+    best[0] = 0;
+    for (let i = 0; i < n; i++) {
+      if (best[i] === Infinity) continue;
+      let spellings = [["", 0]]; // [the word so far in simplified characters, its extra cost]
+      for (let j = i; j < Math.min(n, i + MAX_WORD); j++) {
+        spellings = spellings.flatMap(([w, x]) => options[j].map(([ch, y]) => [w + ch, x + y])).slice(0, 8);
+        let c = Infinity;
+        let found = null;
+        for (const [w, extra] of spellings) {
+          const e = this.entry(w);
+          if (!e) continue;
+          const cost = (e[1] || (j === i ? RARE_CHAR : RARE_WORD)) + extra;
+          if (cost < c) { c = cost; found = w; }
+        }
+        if (found === null) {
+          if (j !== i) continue;
+          c = UNKNOWN_CHAR;
+          found = spellings[0][0];
+        }
+        if (best[i] + c < best[j + 1]) { best[j + 1] = best[i] + c; from[j + 1] = i; lemma[j + 1] = found; }
+      }
+    }
+    const out = [];
+    for (let j = n; j > 0; j = from[j]) out.push({ a: from[j], b: j, lemma: lemma[j] });
+    return out.reverse();
+  }
+
+  /** A word (in simplified characters) in traditional characters. */
+  traditional(simplified) {
+    if (this.s2t[simplified]) return this.s2t[simplified];
+    let out = "";
+    for (const ch of simplified) out += this.s2tc[ch] || ch;
+    return out;
+  }
+
+  /** How a word is shown in `script` ("simplified", "traditional", or anything else = as written). */
+  display(word, script) {
+    if (script !== "simplified" && script !== "traditional") return word;
+    const simp = this.simplify(word);
+    if (script === "simplified") return simp;
+    return simp === word || !HAN.test(word) ? this.traditional(simp) : word; // already traditional: keep it
+  }
+
+  /** The pinyin of a word, tone numbers per syllable ("ni3 hao3"), or "". */
+  pinyin(word) {
+    const e = this.entry(this.simplify(word));
+    return e ? e[0] : "";
+  }
+
+  /** Cut a run of Chinese characters into words: [[from, to], ...] (character indexes). Every way
+   * is tried and the cheapest wins: a word costs more the rarer it is (see words_()). */
+  cut(text) {
+    return this.words_(text).map((w) => [w.a, w.b]);
+  }
+}
+
+/** The words of a text: [{text, index, lemma, pinyin}], covering all of it. `lemma` is the word in
+ * simplified characters (what "seen" is kept by); spaces and punctuation have lemma "". Letters and
+ * numbers in other scripts stay whole words. */
+export function chineseWords(dict, text) {
+  const s = String(text || "");
+  const traditional = dict.isTraditional(s);
+  const out = [];
+  const re = /((?:[㐀-䶿一-鿿豈-﫿〇]|[\u{20000}-\u{3134f}])+)|([\p{L}\p{N}][\p{L}\p{N}'’.-]*[\p{L}\p{N}]|[\p{L}\p{N}])|(\s+)|([^])/gu;
+  let m;
+  while ((m = re.exec(s))) {
+    const at = m.index;
+    if (m[1]) {
+      const run = m[1];
+      const chars = Array.from(run);
+      const units = [0]; // where each character starts in UTF-16 units
+      for (const ch of chars) units.push(units[units.length - 1] + ch.length);
+      for (const { a, b, lemma } of dict.words_(run, traditional)) {
+        const e = dict.entry(lemma);
+        out.push({ text: chars.slice(a, b).join(""), index: at + units[a], lemma, pinyin: e ? e[0] : "" });
+      }
+    } else if (m[2]) {
+      out.push({ text: m[2], index: at, lemma: m[2].toLowerCase(), pinyin: "" });
+    } else {
+      out.push({ text: m[0], index: at, lemma: "", pinyin: "" });
+    }
+  }
+  return out;
+}
+
+// ---------- pinyin with tone marks ----------
+const MARKS = { a: "āáǎàa", e: "ēéěèe", i: "īíǐìi", o: "ōóǒòo", u: "ūúǔùu", ü: "ǖǘǚǜü" };
+
+/** One syllable with a tone number ("hao3") as written with its mark ("hǎo"), and its tone (1-5). */
+export function toneMark(syllable) {
+  const m = String(syllable || "").match(/^([a-zü]+)([1-5])$/i);
+  if (!m) return { text: String(syllable || ""), tone: 5 };
+  const s = m[1].toLowerCase().replace(/v/g, "ü");
+  const tone = Number(m[2]);
+  if (tone === 5) return { text: s, tone };
+  // The mark goes on a or e; on the o of ou; otherwise on the last vowel.
+  let at = s.search(/[ae]/);
+  if (at < 0) at = s.indexOf("ou");
+  if (at < 0) for (let i = s.length - 1; i >= 0; i--) if ("iouü".includes(s[i])) { at = i; break; }
+  if (at < 0) return { text: s, tone };
+  return { text: s.slice(0, at) + MARKS[s[at]][tone - 1] + s.slice(at + 1), tone };
+}
+
+/** The syllables of a word's pinyin, one per character: [{text, tone}]. */
+export function pinyinSyllables(pinyin) {
+  return String(pinyin || "").split(/\s+/).filter(Boolean).map(toneMark);
+}
+
+export const isHan = (ch) => HAN.test(ch);
+export const hasLetters = (s) => WORDISH.test(s);
+
+/** The lexeme of one word as shown on screen: {key, lemma, pos, root}, or null for something that
+ * isn't a word. Known by its simplified spelling, so 學習 and 学习 are one word. */
+export function chineseLexeme(token, dict) {
+  const core = String(token || "").normalize("NFC").replace(EDGE_PUNCT, "").toLowerCase();
+  if (!/\p{L}/u.test(core)) return null;
+  const words = chineseWords(dict, core).filter((w) => w.lemma);
+  const lemma = words.length === 1 ? words[0].lemma : dict.simplify(core);
+  return { key: `zh|${lemma}|x`, lemma, pos: "", root: "" };
+}

@@ -1,2 +1,188 @@
-import{webFetch as x}from"./native.js";function T(t,e){let a=e+1;for(;a<t.length&&t[a]!=='"';)a+=t[a]==="\\"?2:1;return JSON.parse(t.slice(e,a+1))}export function reelFromEmbed(t,e=""){const a=String(t||""),i='"contextJSON":',u=a.indexOf(i);if(u<0)return null;let n;try{const l=JSON.parse(T(a,u+i.length));n=l.gql_data&&l.gql_data.shortcode_media||l.context&&l.context.media||null}catch{return null}if(!n)return null;const s=((((n.edge_media_to_caption||{}).edges||[])[0]||{}).node||{}).text||"",d=String(n.video_url||"");return{code:String(n.shortcode||e),user:String((n.owner||{}).username||"").toLowerCase(),caption:s.replace(/\s+/g," ").trim().slice(0,160),video:n.is_video!==!1,seconds:Math.round(Number(n.video_duration)||0),src:/^https:\/\//.test(d)?d:"",music:n.is_video!==!1&&!d,thumb:String(n.display_url||n.thumbnail_src||"")}}export function reelCode(t){const e=/instagram\.com\/(?:[\w.]+\/)?(?:reels?|p|tv)\/([A-Za-z0-9_-]{5,40})/.exec(String(t||""));return e?e[1]:/^[A-Za-z0-9_-]{5,40}$/.test(String(t||"").trim())?String(t).trim():""}export async function reelInfo(t){let e;try{e=await x(`https://www.instagram.com/reel/${encodeURIComponent(t)}/embed/captioned/`)}catch{throw new Error("Couldn't reach Instagram. Check your connection.")}if(e.status===404)return null;if(!e.ok)throw new Error(`Instagram answered with an error (${e.status}). Try again in a minute.`);return reelFromEmbed(await e.text(),t)}async function E(t){if(navigator.onLine===!1)return!1;const e=new AbortController,a=setTimeout(()=>e.abort(),1e4);try{return await fetch(t,{method:"HEAD",mode:"no-cors",cache:"no-store",signal:e.signal}),!0}catch{return!1}finally{clearTimeout(a)}}export const PLAYER_INFO_SECONDS=20;export function webReelSurface(){const t=new Set;let e=null,a="",i="",u="",n=0,s=0,d="",l=!1,w=0,y=!1,b=0;const h=()=>{w=0,clearInterval(b),b=0};function _(r){h(),w=Math.max(0,Number(r)||0),y=!1,w&&(b=setInterval(()=>{if(!e){h();return}e.currentTime<w?y=!0:y&&!e.paused&&(h(),e.pause())},15))}const m=()=>{const r={ready:!!e&&e.readyState>=1&&!i,t:e?e.currentTime:0,d:e&&Number.isFinite(e.duration)?e.duration:0,paused:!e||e.paused,ends:n,nav:"",error:i,page:a,why:u};for(const o of t)o(r)};async function v(r,o=0){const f=++s;r!==d&&(l=!1),d=r,a=new URL(r).pathname,i="",u="",n=o?n:0,o||e.removeAttribute("poster"),h(),e.removeAttribute("src"),e.load(),m();let c=null,g=0;try{const p=new Promise((S,A)=>{g=setTimeout(()=>A(new Error("Instagram didn't answer in time")),PLAYER_INFO_SECONDS*1e3)});c=await Promise.race([reelInfo(reelCode(r)),p])}catch(p){if(f!==s)return;i="unreachable",u=String(p&&p.message||"Couldn't reach Instagram").replace(/[.]$/,""),m();return}finally{clearTimeout(g)}if(f===s){if(!c||!c.src){i="novideo",m();return}e.poster=c.thumb||"",e.src=c.src,o&&e.addEventListener("loadedmetadata",()=>{f===s&&(e.currentTime=Math.min(o,e.duration||o))},{once:!0}),e.play().catch(()=>m())}}return{async open({url:r,el:o}){e=document.createElement("video"),e.playsInline=!0,e.preload="auto",e.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block",e.addEventListener("ended",()=>{n++,m()});for(const c of["timeupdate","play","pause","loadedmetadata","seeked"])e.addEventListener(c,m);let f=-1;e.addEventListener("error",async()=>{if(!e.getAttribute("src")||f===s)return;const c=f=s,g=e.error?e.error.code:0,p=e.currentTime||0,S=g!==2&&g!==3&&await E(e.currentSrc||e.getAttribute("src"));if(c===s){if(S)i="novideo";else if(l)i="unreachable",u="the video couldn't be downloaded";else{l=!0,v(d,p);return}m()}}),e.onclick=()=>e.paused?e.play().catch(()=>{}):e.pause(),o.append(e),await v(r)},load:r=>v(r),do(r,o=0){e&&(r==="pause"?e.pause():r==="play"?e.play().catch(()=>{}):r==="seek"?e.currentTime=Math.max(0,Number(o)||0):r==="stopAt"&&_(o))},layout(){},close(){s++,h(),e&&(e.pause(),e.remove(),e=null),t.clear()},onState(r){return t.add(r),()=>t.delete(r)}}}
-//# sourceMappingURL=web-reels.js.map
+// Reels in the web app. The installed apps play a reel inside Instagram's own page in a native
+// window (and read reels from the user's Instagram saves there). A web page can't hold Instagram's
+// page, so here a reel's public embed page is read through the go-between server for its video
+// file, which plays in an ordinary <video>. Reels that only play to someone signed in to Instagram
+// (most with a song from Instagram's music library) can't be played or added here.
+
+import { webFetch } from "./native.js";
+
+/** A JavaScript string literal starting at `at` (the opening quote), as its text. */
+function stringAt(text, at) {
+  let i = at + 1;
+  while (i < text.length && text[i] !== '"') i += text[i] === "\\" ? 2 : 1;
+  return JSON.parse(text.slice(at, i + 1));
+}
+
+/** The reel's details from its embed page: {code, user, caption, video, seconds, src, music, thumb},
+ *  or null when the page doesn't carry them (private, removed, or only for signed-in visitors). */
+export function reelFromEmbed(html, code = "") {
+  const text = String(html || "");
+  const key = '"contextJSON":';
+  const at = text.indexOf(key);
+  if (at < 0) return null;
+  let media;
+  try {
+    const outer = JSON.parse(stringAt(text, at + key.length));
+    media = (outer.gql_data && outer.gql_data.shortcode_media) || (outer.context && outer.context.media) || null;
+  } catch {
+    return null;
+  }
+  if (!media) return null;
+  const caption = ((((media.edge_media_to_caption || {}).edges || [])[0] || {}).node || {}).text || "";
+  const src = String(media.video_url || "");
+  return {
+    code: String(media.shortcode || code),
+    user: String((media.owner || {}).username || "").toLowerCase(),
+    caption: caption.replace(/\s+/g, " ").trim().slice(0, 160),
+    video: media.is_video !== false,
+    seconds: Math.round(Number(media.video_duration) || 0),
+    src: /^https:\/\//.test(src) ? src : "",
+    music: media.is_video !== false && !src, // a video whose file isn't offered: Instagram plays it only when signed in
+    thumb: String(media.display_url || media.thumbnail_src || ""),
+  };
+}
+
+/** A reel's code from its address (or the code itself). */
+export function reelCode(link) {
+  const m = /instagram\.com\/(?:[\w.]+\/)?(?:reels?|p|tv)\/([A-Za-z0-9_-]{5,40})/.exec(String(link || ""));
+  if (m) return m[1];
+  return /^[A-Za-z0-9_-]{5,40}$/.test(String(link || "").trim()) ? String(link).trim() : "";
+}
+
+/** Read a reel's embed page through the go-between server. */
+export async function reelInfo(code) {
+  let res;
+  try { res = await webFetch(`https://www.instagram.com/reel/${encodeURIComponent(code)}/embed/captioned/`); }
+  catch { throw new Error("Couldn't reach Instagram. Check your connection."); }
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Instagram answered with an error (${res.status}). Try again in a minute.`);
+  return reelFromEmbed(await res.text(), code);
+}
+
+/** Whether the server holding a video file answers at all (whatever it says): a request that can't connect fails. */
+async function fileAnswers(src) {
+  if (navigator.onLine === false) return false;
+  const stop = new AbortController();
+  const limit = setTimeout(() => stop.abort(), 10000);
+  try { await fetch(src, { method: "HEAD", mode: "no-cors", cache: "no-store", signal: stop.signal }); return true; }
+  catch { return false; }
+  finally { clearTimeout(limit); }
+}
+
+/** How long reading a reel's page may take before the player says Instagram couldn't be reached. */
+export const PLAYER_INFO_SECONDS = 20;
+
+/** The reel player for the shared Reels screen (the same calls as the phone's reel window), with
+ *  states {ready, t, d, paused, ends, nav, error, page, why}. `error` is "novideo" only when Instagram's page
+ *  for the reel has no video (or its video file is refused); "unreachable" when Instagram, or the go-between
+ *  server, couldn't be reached just then (`why` says what happened): that reel is fine, and is tried again, not
+ *  skipped (the owner, 2026-12-04, saw "Instagram won't play that reel any more" while his reels played). */
+export function webReelSurface() {
+  const hearers = new Set();
+  let video = null;
+  let page = "";
+  let error = "";
+  let why = "";
+  let ends = 0;
+  let turn = 0;
+  let address = "";
+  let mended = false; // the video's download broke once on this reel and it was loaded again (see open)
+  // "stopAt": pause by itself at the end of a tapped word, watched closely here (the screen hears the time only on
+  // the video's own time updates, a few a second). `armed`: the video has been seen before that time since.
+  let stopAt = 0;
+  let armed = false;
+  let stopTimer = 0;
+  const stopWatching = () => { stopAt = 0; clearInterval(stopTimer); stopTimer = 0; };
+  function stopAtTime(at) {
+    stopWatching();
+    stopAt = Math.max(0, Number(at) || 0);
+    armed = false;
+    if (!stopAt) return;
+    stopTimer = setInterval(() => {
+      if (!video) { stopWatching(); return; }
+      if (video.currentTime < stopAt) armed = true;
+      else if (armed && !video.paused) { stopWatching(); video.pause(); }
+    }, 15);
+  }
+  const tell = () => {
+    const s = { ready: !!video && video.readyState >= 1 && !error, t: video ? video.currentTime : 0, d: video && Number.isFinite(video.duration) ? video.duration : 0,
+                paused: !video || video.paused, ends, nav: "", error, page, why };
+    for (const fn of hearers) fn(s);
+  };
+  /** Load the reel at `url`; `at` (seconds) carries on from there (a reel whose download broke: see open). */
+  async function start(url, at = 0) {
+    const mine = ++turn;
+    if (url !== address) mended = false;
+    address = url;
+    page = new URL(url).pathname;
+    error = "";
+    why = "";
+    ends = at ? ends : 0;
+    if (!at) video.removeAttribute("poster"); // (the last reel's picture would stay behind a reel that can't load)
+    stopWatching();
+    video.removeAttribute("src");
+    video.load();
+    tell();
+    let info = null;
+    let limit = 0;
+    try {
+      const late = new Promise((_, no) => { limit = setTimeout(() => no(new Error("Instagram didn't answer in time")), PLAYER_INFO_SECONDS * 1000); });
+      info = await Promise.race([reelInfo(reelCode(url)), late]);
+    } catch (e) {
+      if (mine !== turn) return;
+      error = "unreachable";
+      why = String((e && e.message) || "Couldn't reach Instagram").replace(/[.]$/, "");
+      tell();
+      return;
+    } finally {
+      clearTimeout(limit);
+    }
+    if (mine !== turn) return; // another reel was asked for meanwhile
+    if (!info || !info.src) { error = "novideo"; tell(); return; }
+    video.poster = info.thumb || "";
+    video.src = info.src;
+    if (at) video.addEventListener("loadedmetadata", () => { if (mine === turn) video.currentTime = Math.min(at, video.duration || at); }, { once: true });
+    video.play().catch(() => tell()); // a browser may want a tap first: the play button is there
+  }
+  return {
+    async open({ url, el }) {
+      video = document.createElement("video");
+      video.playsInline = true;
+      video.preload = "auto";
+      // Held inside the space above the words, whole (reels.css .reel-stage > video).
+      video.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:block";
+      video.addEventListener("ended", () => { ends++; tell(); });
+      for (const ev of ["timeupdate", "play", "pause", "loadedmetadata", "seeked"]) video.addEventListener(ev, tell);
+      // A video that stops: its file refused (Instagram's file server answers, but not with the video) is a reel that can't
+      // play here. A download that breaks, or never connects (which a browser also calls a "format error"), is the
+      // connection: the reel is loaded again once, from where it was, and a second break says Instagram couldn't be reached.
+      let checking = -1;
+      video.addEventListener("error", async () => {
+        if (!video.getAttribute("src") || checking === turn) return; // (a browser may send two for one failure)
+        const mine = checking = turn;
+        const code = video.error ? video.error.code : 0;
+        const at = video.currentTime || 0;
+        const answered = code !== 2 && code !== 3 && await fileAnswers(video.currentSrc || video.getAttribute("src"));
+        if (mine !== turn) return;
+        if (answered) error = "novideo";
+        else if (!mended) { mended = true; start(address, at); return; }
+        else { error = "unreachable"; why = "the video couldn't be downloaded"; }
+        tell();
+      });
+      video.onclick = () => (video.paused ? video.play().catch(() => {}) : video.pause());
+      el.append(video);
+      await start(url);
+    },
+    load: (url) => start(url),
+    do(what, time = 0) {
+      if (!video) return;
+      if (what === "pause") video.pause();
+      else if (what === "play") video.play().catch(() => {});
+      else if (what === "seek") video.currentTime = Math.max(0, Number(time) || 0);
+      else if (what === "stopAt") stopAtTime(time);
+    },
+    layout() {},
+    close() { turn++; stopWatching(); if (video) { video.pause(); video.remove(); video = null; } hearers.clear(); },
+    onState(fn) { hearers.add(fn); return () => hearers.delete(fn); },
+  };
+}

@@ -1,7 +1,206 @@
-import{h as r}from"../app.js";import{t as o}from"../i18n.js";import*as v from"../social.js";import{feature as y}from"../prototype.js";import{LIMITS_READ as I,OTHER_SERVICES as M,PLANS as R,USAGE_LINK as z,amountText as g,bytesText as S,cleanStats as A,level as k,meters as j,percentText as C,planOf as U,share as q,tightest as B,unseen as H}from"../creatorstats.js";import{openModal as N}from"./modal.js";const E="tamkeenCreator",L="tamkeenCreatorPlan",O=6e4,T=e=>{try{return localStorage.getItem(e)}catch{return null}},_=(e,l)=>{try{localStorage.setItem(e,l)}catch{}},u=()=>U(T(L));export async function isCreator(){const e=await v.currentUser();if(!e)return!1;const l=String(T(E)||"").split(":");if(l[0]===e.id&&Date.now()-Number(l[2]||0)<864e5)return l[1]==="yes";try{const{data:t,error:n}=await(await v.sb()).rpc("am_creator");return n?!1:(_(E,`${e.id}:${t===!0?"yes":"no"}:${Date.now()}`),t===!0)}catch{return!1}}async function $(){const{data:e,error:l}=await(await v.sb()).rpc("creator_stats");if(l)throw new Error(/fetch|network|Failed to/i.test(l.message||"")?"Couldn't reach the online service.":"The figures couldn't be read.");return A(e)}function P(e){const l=k(e.used,e.limit),t=r(`<div class="crb-meter"><div class="crb-meter-top"><strong></strong><span class="crb-meter-n" translate="no"></span></div>
-    <div class="crb-track"><div class="crb-fill"></div></div><p class="small muted"></p></div>`);t.classList.add(`crb-${l}`),t.querySelector("strong").textContent=o(e.label),t.querySelector(".crb-meter-n").textContent=`${g(e.used,e.unit)} / ${g(e.limit,e.unit)} · ${C(e.used,e.limit)}`,t.querySelector(".crb-fill").style.width=`${Math.max(q(e.used,e.limit)*100,e.used>0?1.5:0)}%`;const n=t.querySelector("p");return n.textContent=e.note?o(e.note):"",n.hidden=!e.note,t}export function openCreatorPanel(e=null){const l=N({title:o("Creator"),wide:!0,cls:"crb-back"}),t=r('<div class="crb-panel"><p class="small muted">Loading…</p></div>');l.body.append(t);let n=e;function p(){t.innerHTML="";const i=r(`<div class="crb-top"><div class="crb-online"><span class="crb-dot"></span><strong translate="no"></strong><span></span></div>
-      <label class="crb-plan"><span class="small muted">Compare with</span> <select></select></label></div>`);i.querySelector("strong").textContent=n.online.toLocaleString(),i.querySelector(".crb-online span:last-child").textContent=n.online===1?o("person online now"):o("people online now");const d=i.querySelector("select");for(const[s,a]of R){const c=r("<option></option>");c.value=s,c.textContent=o(a),d.append(c)}d.value=u(),d.onchange=()=>{_(L,d.value),p()},t.append(i);const h=r('<div class="crb-facts"></div>');for(const[s,a]of[["Accounts",n.users],["Seen in the last day",n.seen_today]]){const c=r('<div><span class="small muted"></span><strong translate="no"></strong></div>');c.firstElementChild.textContent=o(s),c.querySelector("strong").textContent=a.toLocaleString(),h.append(c)}t.append(h),t.append(r("<h3>Supabase: what the app can measure</h3>"));for(const s of j(n,u()))t.append(P(s));t.append(r("<h3>Supabase: only on its Usage page</h3>"),r(`<p class="small muted">The database can't count these, and reading them from here would need a secret key in the app. The limits are below; the amounts used are on Supabase's Usage page.</p>`));const m=r('<div class="crb-list"></div>');for(const s of H(u())){const a=r('<div class="crb-row"><span></span><strong translate="no"></strong></div>');a.firstElementChild.textContent=o(s.label),a.querySelector("strong").textContent=o("limit {0}",g(s.limit,s.unit)),m.append(a)}if(t.append(m,r(`<div class="set-actions crb-acts"><a class="btn" target="_blank" rel="noopener" href="${z}">Open Supabase's Usage page</a></div>`)),n.buckets.length||n.tables.length){t.append(r("<h3>Where the space goes</h3>"));const s=r('<div class="crb-list"></div>');for(const a of n.buckets){const c=r('<div class="crb-row"><span></span><strong translate="no"></strong></div>');c.firstElementChild.textContent=a.files===1?o("Files in “{0}”: 1 file",a.bucket):o("Files in “{0}”: {1} files",a.bucket,a.files.toLocaleString()),c.querySelector("strong").textContent=S(a.bytes),s.append(c)}for(const a of n.tables){const c=r('<div class="crb-row"><span></span><strong translate="no"></strong></div>');c.firstElementChild.textContent=o("Table “{0}”",a.name),c.querySelector("strong").textContent=S(a.bytes),s.append(c)}t.append(s)}t.append(r("<h3>Tamkeen's other services</h3>"),r(`<p class="small muted">Their free allowances as published. The app can't read how much is used: each shows it on its own page, behind your sign-in.</p>`));const w=r('<div class="crb-list"></div>');for(const s of M){const a=r('<div class="crb-row crb-other"><span><strong></strong><span class="small muted"></span></span></div>');if(a.querySelector("strong").textContent=o(s.name),a.querySelector(".muted").textContent=o(s.limit),s.link){const c=r('<a class="btn small" target="_blank" rel="noopener">Limits</a>');c.href=s.link,a.append(c)}w.append(a)}t.append(w);const x=r('<p class="small muted crb-foot"></p>');x.textContent=o("Limits as published on {0}. Bars turn amber from 70% and red from 90%.",I);const f=r('<div class="set-actions crb-acts"><button type="button">Refresh</button></div>');if(f.querySelector("button").onclick=b,y("owner_gifts")){const s=r('<button type="button" class="primary">Give to a user</button>');s.onclick=()=>import("./giftpanel.js").then(({openGiftPanel:a})=>a()),f.prepend(s)}t.append(x,f)}async function b(){try{n=await $(),p()}catch(i){if(n)return;t.innerHTML="";const d=r('<p class="small muted"></p>');d.textContent=i.message,t.append(d)}}return n&&p(),b(),l}export function creatorBar(e){let l=!0,t=0,n=null;if(!e||!y("creator_bar"))return()=>{};e.hidden=!0;function p(){e.innerHTML="",e.hidden=!1;const i=B(n,u()),d=r(`<button type="button" class="crb-bar"><span class="crb-dot"></span><span class="crb-bar-online"></span>
-      <span class="crb-bar-tight"><span class="crb-bar-label"></span><span class="crb-track"><span class="crb-fill"></span></span><span class="crb-bar-n" translate="no"></span></span></button>`);d.querySelector(".crb-bar-online").textContent=n.online===1?o("1 online"):o("{0} online",n.online.toLocaleString()),i&&(d.classList.add(`crb-${k(i.used,i.limit)}`),d.querySelector(".crb-bar-label").textContent=o(i.label),d.querySelector(".crb-fill").style.width=`${Math.max(q(i.used,i.limit)*100,i.used>0?3:0)}%`,d.querySelector(".crb-bar-n").textContent=C(i.used,i.limit)),d.setAttribute("aria-label",o("Creator: people online and limits")),d.onclick=()=>openCreatorPanel(n),e.append(d)}async function b(){if(!(!l||document.visibilityState==="hidden"))try{n=await $(),l&&p()}catch{}}return isCreator().then(i=>{!l||!i||(b(),t=setInterval(b,O))}),()=>{l=!1,clearInterval(t)}}if(typeof document<"u"&&!document.getElementById("crb-css")){const e=document.createElement("style");e.id="crb-css",e.textContent=`
+// The creator's bar (prototype "creator_bar"): at the top of Home, for Tamkeen's creator only. It says how many
+// people are online now and which of the online service's limits is nearest; a tap opens the whole list, each
+// figure as "used / limit" with a bar that turns amber from 70% and red from 90%.
+//
+// Who the creator is, is decided by the database (supabase/v14-creator.sql: a row in a table the API cannot
+// reach). Everyone else gets nothing: the app asks "am I a creator?" once per sign-in and draws no bar on a no.
+// The figures are counts and sizes only (creatorstats.js cleans them again): no usernames, nothing about anyone.
+// No key is in the app: what only Supabase's Usage page knows is listed with its limit and a link there.
+// Shared by the computer, the phones and the web app (pages/home.js).
+
+import { h } from "../app.js";
+import { t } from "../i18n.js";
+import * as social from "../social.js";
+import { feature } from "../prototype.js";
+import { LIMITS_READ, OTHER_SERVICES, PLANS, USAGE_LINK, amountText, bytesText, cleanStats, level, meters, percentText, planOf, share, tightest,
+  unseen } from "../creatorstats.js";
+import { openModal } from "./modal.js";
+
+const ROLE_KEY = "tamkeenCreator";     // "<user id>:yes" / "<user id>:no": the answer for this sign-in, so Home doesn't ask each time
+const PLAN_KEY = "tamkeenCreatorPlan"; // "free" / "pro": which plan's limits to compare against (this device)
+const EVERY_MS = 60000;
+
+const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* storage off */ } };
+const plan = () => planOf(read(PLAN_KEY));
+
+/** Am I a creator? Asked of the database once per sign-in (and again after a day). Never throws: no means no bar.
+ *  (Also the admin's "Show DLI decks as a student" switch: dliwords.js.) */
+export async function isCreator() {
+  const user = await social.currentUser();
+  if (!user) return false;
+  const kept = String(read(ROLE_KEY) || "").split(":");
+  if (kept[0] === user.id && Date.now() - Number(kept[2] || 0) < 86400000) return kept[1] === "yes";
+  try {
+    const { data, error } = await (await social.sb()).rpc("am_creator");
+    if (error) return false; // (a database without v14, or offline: nothing is kept, so it is asked again next time)
+    write(ROLE_KEY, `${user.id}:${data === true ? "yes" : "no"}:${Date.now()}`);
+    return data === true;
+  } catch { return false; }
+}
+
+async function fetchStats() {
+  const { data, error } = await (await social.sb()).rpc("creator_stats");
+  if (error) throw new Error(/fetch|network|Failed to/i.test(error.message || "") ? "Couldn't reach the online service." : "The figures couldn't be read.");
+  return cleanStats(data);
+}
+
+/** One "used / limit" line with its bar. */
+function meterRow(m) {
+  const lv = level(m.used, m.limit);
+  const row = h(`<div class="crb-meter"><div class="crb-meter-top"><strong></strong><span class="crb-meter-n" translate="no"></span></div>
+    <div class="crb-track"><div class="crb-fill"></div></div><p class="small muted"></p></div>`);
+  row.classList.add(`crb-${lv}`);
+  row.querySelector("strong").textContent = t(m.label);
+  row.querySelector(".crb-meter-n").textContent = `${amountText(m.used, m.unit)} / ${amountText(m.limit, m.unit)} · ${percentText(m.used, m.limit)}`;
+  row.querySelector(".crb-fill").style.width = `${Math.max(share(m.used, m.limit) * 100, m.used > 0 ? 1.5 : 0)}%`;
+  const note = row.querySelector("p");
+  note.textContent = m.note ? t(m.note) : "";
+  note.hidden = !m.note;
+  return row;
+}
+
+/** The whole list, in a box. */
+export function openCreatorPanel(first = null) {
+  const box = openModal({ title: t("Creator"), wide: true, cls: "crb-back" });
+  const view = h(`<div class="crb-panel"><p class="small muted">Loading…</p></div>`);
+  box.body.append(view);
+  let stats = first;
+
+  function paint() {
+    view.innerHTML = "";
+    const top = h(`<div class="crb-top"><div class="crb-online"><span class="crb-dot"></span><strong translate="no"></strong><span></span></div>
+      <label class="crb-plan"><span class="small muted">Compare with</span> <select></select></label></div>`);
+    top.querySelector("strong").textContent = stats.online.toLocaleString();
+    top.querySelector(".crb-online span:last-child").textContent = stats.online === 1 ? t("person online now") : t("people online now");
+    const pick = top.querySelector("select");
+    for (const [id, label] of PLANS) { const o = h(`<option></option>`); o.value = id; o.textContent = t(label); pick.append(o); }
+    pick.value = plan();
+    pick.onchange = () => { write(PLAN_KEY, pick.value); paint(); };
+    view.append(top);
+
+    const facts = h(`<div class="crb-facts"></div>`);
+    for (const [label, n] of [["Accounts", stats.users], ["Seen in the last day", stats.seen_today]]) {
+      const tile = h(`<div><span class="small muted"></span><strong translate="no"></strong></div>`);
+      tile.firstElementChild.textContent = t(label);
+      tile.querySelector("strong").textContent = n.toLocaleString();
+      facts.append(tile);
+    }
+    view.append(facts);
+
+    view.append(h(`<h3>Supabase: what the app can measure</h3>`));
+    for (const m of meters(stats, plan())) view.append(meterRow(m));
+
+    view.append(h(`<h3>Supabase: only on its Usage page</h3>`),
+      h(`<p class="small muted">The database can't count these, and reading them from here would need a secret key in the app. The limits are below; the amounts used are on Supabase's Usage page.</p>`));
+    const list = h(`<div class="crb-list"></div>`);
+    for (const u of unseen(plan())) {
+      const row = h(`<div class="crb-row"><span></span><strong translate="no"></strong></div>`);
+      row.firstElementChild.textContent = t(u.label);
+      row.querySelector("strong").textContent = t("limit {0}", amountText(u.limit, u.unit));
+      list.append(row);
+    }
+    view.append(list, h(`<div class="set-actions crb-acts"><a class="btn" target="_blank" rel="noopener" href="${USAGE_LINK}">Open Supabase's Usage page</a></div>`));
+
+    if (stats.buckets.length || stats.tables.length) {
+      view.append(h(`<h3>Where the space goes</h3>`));
+      const where = h(`<div class="crb-list"></div>`);
+      for (const b of stats.buckets) {
+        const row = h(`<div class="crb-row"><span></span><strong translate="no"></strong></div>`);
+        row.firstElementChild.textContent = b.files === 1 ? t("Files in “{0}”: 1 file", b.bucket) : t("Files in “{0}”: {1} files", b.bucket, b.files.toLocaleString());
+        row.querySelector("strong").textContent = bytesText(b.bytes);
+        where.append(row);
+      }
+      for (const x of stats.tables) {
+        const row = h(`<div class="crb-row"><span></span><strong translate="no"></strong></div>`);
+        row.firstElementChild.textContent = t("Table “{0}”", x.name);
+        row.querySelector("strong").textContent = bytesText(x.bytes);
+        where.append(row);
+      }
+      view.append(where);
+    }
+
+    view.append(h(`<h3>Tamkeen's other services</h3>`),
+      h(`<p class="small muted">Their free allowances as published. The app can't read how much is used: each shows it on its own page, behind your sign-in.</p>`));
+    const others = h(`<div class="crb-list"></div>`);
+    for (const s of OTHER_SERVICES) {
+      const row = h(`<div class="crb-row crb-other"><span><strong></strong><span class="small muted"></span></span></div>`);
+      row.querySelector("strong").textContent = t(s.name);
+      row.querySelector(".muted").textContent = t(s.limit);
+      if (s.link) { const a = h(`<a class="btn small" target="_blank" rel="noopener">Limits</a>`); a.href = s.link; row.append(a); }
+      others.append(row);
+    }
+    view.append(others);
+
+    const foot = h(`<p class="small muted crb-foot"></p>`);
+    foot.textContent = t("Limits as published on {0}. Bars turn amber from 70% and red from 90%.", LIMITS_READ);
+    const again = h(`<div class="set-actions crb-acts"><button type="button">Refresh</button></div>`);
+    again.querySelector("button").onclick = load;
+    // Give a user coins, items, creatures and the like (prototype "owner_gifts": components/giftpanel.js).
+    if (feature("owner_gifts")) {
+      const giveBtn = h(`<button type="button" class="primary">Give to a user</button>`);
+      giveBtn.onclick = () => import("./giftpanel.js").then(({ openGiftPanel }) => openGiftPanel());
+      again.prepend(giveBtn);
+    }
+    view.append(foot, again);
+  }
+
+  async function load() {
+    try { stats = await fetchStats(); paint(); } catch (e) {
+      if (stats) return;
+      view.innerHTML = "";
+      const p = h(`<p class="small muted"></p>`);
+      p.textContent = e.message;
+      view.append(p);
+    }
+  }
+  if (stats) paint();
+  load();
+  return box;
+}
+
+/** Put the bar in `host` (Home) when this account is a creator. Returns a cleanup function. */
+export function creatorBar(host) {
+  let alive = true, timer = 0, stats = null;
+  if (!host || !feature("creator_bar")) return () => {};
+  host.hidden = true;
+
+  function paint() {
+    host.innerHTML = "";
+    host.hidden = false;
+    const tight = tightest(stats, plan());
+    const bar = h(`<button type="button" class="crb-bar"><span class="crb-dot"></span><span class="crb-bar-online"></span>
+      <span class="crb-bar-tight"><span class="crb-bar-label"></span><span class="crb-track"><span class="crb-fill"></span></span><span class="crb-bar-n" translate="no"></span></span></button>`);
+    bar.querySelector(".crb-bar-online").textContent = stats.online === 1 ? t("1 online") : t("{0} online", stats.online.toLocaleString());
+    if (tight) {
+      bar.classList.add(`crb-${level(tight.used, tight.limit)}`);
+      bar.querySelector(".crb-bar-label").textContent = t(tight.label);
+      bar.querySelector(".crb-fill").style.width = `${Math.max(share(tight.used, tight.limit) * 100, tight.used > 0 ? 3 : 0)}%`;
+      bar.querySelector(".crb-bar-n").textContent = percentText(tight.used, tight.limit);
+    }
+    bar.setAttribute("aria-label", t("Creator: people online and limits"));
+    bar.onclick = () => openCreatorPanel(stats);
+    host.append(bar);
+  }
+
+  async function load() {
+    if (!alive || document.visibilityState === "hidden") return;
+    try { stats = await fetchStats(); if (alive) paint(); } catch { /* the last figures stay */ }
+  }
+
+  isCreator().then((yes) => {
+    if (!alive || !yes) return;
+    load();
+    timer = setInterval(load, EVERY_MS);
+  });
+  return () => { alive = false; clearInterval(timer); };
+}
+
+// ---------- looks (added once; plain solid surfaces) ----------
+if (typeof document !== "undefined" && !document.getElementById("crb-css")) {
+  const style = document.createElement("style");
+  style.id = "crb-css";
+  style.textContent = `
     .home-creator[hidden] { display: none; }
     .home-creator { margin: 0 0 var(--s-12); }
     .crb-bar { width: 100%; display: flex; align-items: center; gap: var(--s-12); min-height: 44px; padding: var(--s-8) var(--s-16); border-radius: var(--r-s);
@@ -40,5 +239,6 @@ import{h as r}from"../app.js";import{t as o}from"../i18n.js";import*as v from"..
     .crb-other > span { display: flex; flex-direction: column; gap: var(--s-4); }
     .crb-acts { justify-content: center; }
     .crb-foot { text-align: center; }
-  `,document.head.append(e)}
-//# sourceMappingURL=creatorbar.js.map
+  `;
+  document.head.append(style);
+}

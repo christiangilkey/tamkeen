@@ -1,4 +1,358 @@
-import{h as p,toast as D}from"../app.js";import{t as i}from"../i18n.js";import{FOODS as H,itemById as P,prizeOf as Z}from"./data.js";import{formOf as U}from"./genome.js";import{FEEDS_PER_DAY as A,feed as tt,hearts as N,isHungry as et}from"./idle.js";import{dayKey as ot,equip as nt,reshape as st,variantOptions as at,wearProblem as W}from"./rules.js";import{eggPicture as rt,icon as b}from"./render.js";import{portrait as R,badgeToast as it}from"./battle-ui.js";import{saveGame as B,sfx as M}from"./game.js";import{sheet as Y}from"./info.js";import{art as T,grid as j,progressText as dt,tile as I}from"./screenparts.js";import{marketStall as G}from"./market.js";import{feature as z}from"../prototype.js";import{barnKey as pt,barnList as ct}from"./farm.js";import{feedCrop as lt,isFavourite as ft}from"./farmuses.js";import{cropIcon as ut}from"./farm-ui.js";import{feedFish as ht,fishingOf as J}from"./fishing.js";import{fishById as mt}from"./fishdata.js";import{fishPicture as yt}from"./fishart.js";import{TIERS as K}from"./loot.js";import{HUNGRY_PERCENT as bt}from"./hunger-ui.js";export const dressFeedOn=()=>z("dress_feed");const vt=["hat","face","neck","held","back","shirt"],Q={hat:"Hat",face:"Face",neck:"Neck",held:"Held",back:"Back",shirt:"Shirt"},$=e=>U(e).id==="egg";export const slotsFor=e=>$(e)?["hat","back"]:vt;export function slotProblem(e,a){return a!=="back"||$(e)?"":W(e,{id:"back/x",slot:"back"})==="wings"?"wings":""}const V=(e,a)=>$(e)?rt(e,Math.round(a*.55),"px-icon"):R(e,a);let v="hat";export function openDressUp(e,{changed:a=()=>{},go:d=null}={}){const n=e.creature,{body:r,close:o}=Y("Dress up","nav_wardrobe");r.closest(".game-sheet").classList.add("df-sheet");const s=slotsFor(n);(!s.includes(v)||slotProblem(n,v))&&(v=s.find(u=>!slotProblem(n,u))||s[0]);const m=()=>{r.replaceChildren();const u=n.equipped||{},h=p('<div class="df-stage"><div class="df-side"></div><div class="df-pic"></div><div class="df-side"></div></div>'),[F,L]=h.querySelectorAll(".df-side"),_=Math.ceil(s.length/2);s.forEach((t,c)=>{const y=slotProblem(n,t),l=u[t]?P(u[t]):null,f=p(`<button type="button" class="df-slot${l?" worn":""}${t===v?" picked":""}${y?" no":""}">
-        <span class="df-slot-pic">${y?b("ui/slot_empty",24):l?T(l,40):b("ui/slot_empty",24)}</span><span class="df-slot-word"></span></button>`);f.querySelector(".df-slot-word").textContent=y?i("Own wings"):i(Q[t]),f.setAttribute("aria-pressed",t===v?"true":"false"),y&&(f.title=i("It has wings of its own, so nothing goes on its back.")),f.onclick=()=>{if(y){D(i("It has wings of its own, so nothing goes on its back."));return}v=t,M("tick"),m()},(c<_?F:L).append(f)}),h.querySelector(".df-pic").append(V(n,144)),r.append(h);const q=p('<div class="df-head"><span class="df-label"></span><span class="df-sub"></span></div>');q.querySelector(".df-label").textContent=i(Q[v]),q.querySelector(".df-sub").textContent=i("Tap one to put it on"),r.append(q);const O=e.owned.map(P).filter(t=>t&&t.slot===v),S=p('<div class="steady df-items"></div>');if(O.length){const t=j();t.classList.add("df-grid"),t.append(I({pic:b("ui/slot_empty",32),name:i("None"),on:!u[v],open:u[v]?()=>g(null):null}));for(const c of O){const y=u[v]===c.id,l=y?"":W(n,c),f=I({pic:T(c,48),name:c.name,on:y,rarity:c,sub:y?`${b("check")}<span>${i("Wearing")}</span>`:"",open:y?()=>g(null):l?()=>gt(n,c,l):()=>g(c.id)});t.append(f)}S.append(t)}else{const t=p('<p class="df-note"></p>');t.textContent=i("Nothing for this slot yet. The tailor at the market has more."),S.append(t)}const k=j();k.classList.add("df-grid","steady-ghost"),k.setAttribute("aria-hidden","true");const C=Math.max(...s.map(t=>e.owned.map(P).filter(c=>c&&c.slot===t).length+1));for(let t=0;t<C;t++)k.append(I({pic:"",name:"",sub:""}));if(S.append(k),r.append(S),$(n)&&r.append(E("Eggs wear a hat and something on the back. Everything else waits until it hatches.")),U(n).id==="juvenile"){const t=p('<div class="df-head"><span class="df-label"></span></div>');t.querySelector(".df-label").textContent=i("Colouring"),r.append(t);const c=p('<div class="df-colours"></div>'),y=e.roster.indexOf(n);for(const l of[{id:null,name:"Usual",open:!0},...at(e,n)]){const f=(n.variant||null)===l.id,w=p(`<button type="button" class="df-colour${f?" picked":""}${l.open?"":" locked"}"><span class="df-colour-pic"></span><span class="df-colour-word"></span></button>`);w.querySelector(".df-colour-pic").append(R({...n,show:null,variant:l.id},56)),l.open||w.querySelector(".df-colour-pic").append(p(`<span class="df-lock">${b("lock")}</span>`)),w.querySelector(".df-colour-word").textContent=i(l.name),w.setAttribute("aria-pressed",f?"true":"false"),w.onclick=()=>{if(!l.open){lockedColouring(n,l);return}f||(st(e,y,{variant:l.id}),B(),M("tick"),a(),m())},c.append(w)}r.append(c)}const x=p(`<div class="row df-more"><button type="button">${b("market")}<span></span></button></div>`);x.querySelector("span").textContent=i("More at the tailor"),x.querySelector("button").onclick=()=>{o(),d&&(G("tailor"),d("market"))},r.append(x)},g=u=>{nt(e,v,u),B(),M(u?"lucky":"tick"),a(),m()};return m(),o}const E=e=>Object.assign(p('<p class="df-note"></p>'),{textContent:i(e)});function X(e,a,d){const{body:n,close:r}=Y(e,"nav_wardrobe",{over:!0});n.closest(".game-sheet").classList.add("df-pop");const o=p('<div class="df-pop-pic"></div>');o.append(a),n.append(o),d(n);const s=p('<div class="row df-pop-ok"><button type="button" class="primary"></button></div>');return s.querySelector("button").textContent=i("OK"),s.querySelector("button").onclick=()=>r(),n.append(s),r}export function lockedColouring(e,a){X(i(a.name),R({...e,show:null,variant:a.id},144),d=>{const n=p('<div class="df-head"><span class="df-label"></span><span class="df-sub"></span></div>');if(n.querySelector(".df-label").textContent=i("How to unlock it"),n.querySelector(".df-sub").innerHTML=`${b("lock")} <span></span>`,n.querySelector(".df-sub span").textContent=i("Not earned yet"),d.append(n,Object.assign(p('<p class="df-note"></p>'),{textContent:`${i(a.why)}.`})),a.progress){const[o,s]=a.progress,m=p('<div class="df-progress"><div class="df-bar"><i></i></div><span class="df-sub" translate="no"></span></div>');m.querySelector("i").style.width=`${Math.round(100*Math.min(o,s)/Math.max(s,1e-9))}%`,m.querySelector("span").textContent=dt(a),d.append(m)}const r=Z(a.id);if(r){const o=p('<div class="df-prize"><span class="df-prize-pic"></span><span class="df-note"></span></div>');o.querySelector(".df-prize-pic").innerHTML=T(r,32),o.querySelector(".df-note").textContent=i("It comes with {0}.",i(r.name)),d.append(o)}})}function gt(e,a,d){X(i(a.name),p(T(a,96)),n=>{n.append(E(d==="egg"?"Eggs wear a hat and something on the back. Everything else waits until it hatches.":"It has wings of its own, so nothing goes on its back."))})}export const mealsToday=(e,a=new Date)=>e.fed&&e.fed.day===ot(a)?e.fed.n:0;export function foodsFor(e,a){const d=[];for(const o of H)e.items[o.id]>0&&d.push({key:o.id,kind:"food",name:o.name,n:e.items[o.id],loved:o.loves===a.type,tier:-1});if(z("farm"))for(const o of ct(e))d.push({key:pt(o.crop.id,o.tier),kind:"crop",name:o.crop.name,crop:o.crop,n:o.n,loved:ft(a.type,o.crop.id),tier:o.tier});const n=J(e).bag||[],r=new Map;for(const o of n){const s=`${o.sp}:${o.t}`;if(r.has(s)){r.get(s).n++;continue}const m=mt(o.sp);if(!m)continue;const g={key:s,kind:"fish",name:m.name,sp:o.sp,n:1,loved:a.type==="tide",tier:o.t};r.set(s,g),d.push(g)}return d.map((o,s)=>[o,s]).sort((o,s)=>s[0].loved-o[0].loved||o[1]-s[1]).map(([o])=>o)}export function feedOne(e,a,d=new Date){if(a.kind==="food"){const s=tt(e,a.key,d);return typeof s=="string"?s:{loved:s.loved,badges:[]}}if(a.kind==="crop"){const s=lt(e,a.key,null,d,A);return typeof s=="string"?s:{loved:s.loved,badges:[]}}const r=(J(e).bag||[]).findIndex(s=>`${s.sp}:${s.t}`===a.key);if(r<0)return"That fish isn't in your basket.";const o=ht(e,r,d);return typeof o=="string"?o:{loved:o.loved,badges:o.badges||[]}}export function openFeed(e,{changed:a=()=>{},go:d=null}={}){const n=e.creature,{body:r,close:o}=Y("Feed","food_berry");r.closest(".game-sheet").classList.add("df-sheet");const s=new Map,m=()=>{r.replaceChildren();const u=new Date,h=p(`<div class="df-feedtop"><span class="df-feedpic"></span><div class="df-who"><b class="df-name" translate="no"></b>
-      <span class="df-hearts"></span><span class="df-meals"></span></div></div>`);h.querySelector(".df-feedpic").append(V(n,96)),h.querySelector(".df-name").textContent=n.name||"",h.querySelector(".df-name").hidden=!n.name;const F=N(n);h.querySelector(".df-hearts").innerHTML=Array.from({length:5},(t,c)=>b(c<F?"heart_full":"heart_empty")).join(""),h.querySelector(".df-hearts").title=i("{0} of 5 hearts",F);const L=mealsToday(n,u);if(h.querySelector(".df-meals").textContent=i("Meals today: {0} of {1}",L,A),r.append(h),$(n)){r.append(E("Eggs don't eat. Hatch it first.")),r.append(g());return}const _=L>=A,q=p('<div class="steady df-status"></div>'),O=[[E("Full for today: it eats again tomorrow."),_]];if(z("hunger")){const t=p(`<p class="df-hungry">${b("food_berry",16)}<span></span></p>`);t.querySelector("span").textContent=i("Hungry: it fights at {0}% strength until it eats.",100-bt),O.unshift([t,et(n,u)])}for(const[t,c]of O)t.classList.toggle("steady-ghost",!c),c||t.setAttribute("aria-hidden","true"),q.append(t);r.append(q);const S=foodsFor(e,n);for(const t of S)s.has(t.key)||s.set(t.key,t);const k=[...s.keys()].map(t=>S.find(c=>c.key===t)||{...s.get(t),n:0});if(!k.length){r.append(E("You have no food yet. The baker at the market sells it, and crops from the farm and fish from the pond feed it too.")),r.append(g(!0));return}const C=p('<div class="df-head"><span class="df-label"></span><span class="df-sub"></span></div>');C.querySelector(".df-label").textContent=i("Your food"),C.querySelector(".df-sub").textContent=i("Tap one to feed it"),_&&(C.querySelector(".df-sub").style.visibility="hidden"),r.append(C);const x=j();x.classList.add("df-grid");for(const t of k){const c=t.kind==="food"?b(t.key,32):t.kind==="crop"?ut(t.crop,32):"",y=t.tier>=0&&K[t.tier]?`<span style="color:${K[t.tier].colour}">${i(K[t.tier].name)}</span>`:"",l=I({pic:c,name:t.name,sub:y,count:t.n,open:_||!t.n?null:()=>{const f=feedOne(e,t);if(typeof f=="string"){D(i(f),{error:!0});return}M(f.loved?"lucky":"pet"),D(f.loved?i("It loved that! {0} of 5 hearts",N(n)):i("Yum. {0} of 5 hearts",N(n)));for(const w of f.badges)it(w);B(),a(),m()}});t.kind==="fish"&&l.querySelector(".gs-tile-pic").append(yt(t.sp,t.tier,2)),t.n||l.classList.add("df-gone"),t.loved&&(l.classList.add("df-loved"),l.prepend(p(`<span class="df-star" title="Its favourite: counts double">${b("star",16)}</span>`))),x.append(l)}if(r.append(x),k.some(t=>t.loved)){const t=p(`<p class="df-note">${b("star",12)} <span></span></p>`);t.querySelector("span").textContent=i("Its favourite: a meal of it counts double."),r.append(t)}r.append(g())},g=(u=!1)=>{const h=p(`<div class="row df-more"><button type="button"${u?' class="primary"':""}>${b("market")}<span></span></button></div>`);return h.querySelector("span").textContent=i("More food at the baker"),h.querySelector("button").onclick=()=>{o(),d&&(G("baker"),d("market"))},h};return m(),o}export function actionsFor(e){const a=[];return $(e)||a.push({id:"feed",word:"Feed",pic:(H.find(d=>d.loves===e.type)||H[0]).id}),a.push({id:"dress",word:"Dress up",pic:"nav_wardrobe"},{id:"pat",word:"Pat",pic:"heart_full"}),a}
-//# sourceMappingURL=dressfeed-ui.js.map
+// Dress up and Feed, easy to find (prototype "dress_feed"; the owner, 2026-11-28: "I feel like there should be an easier
+// way to see how to dress up and how to feed your creature", and his pick: "tapping the creature shows three boxes to
+// the right of it showing Feed, Dress up and Pat"). The boxes are habitat.js's; here are the two sheets they open:
+//   - Dress up: the creature big in the middle with its slots round it, what you own for the chosen slot (one tap puts
+//     it on, None takes it off), and its colourings. Eggs wear a hat and something on the back only; a creature with
+//     wings of its own wears nothing on its back (rules.wearProblem, the same rules as everywhere).
+//   - Feed: its hearts, today's meals, whether it is hungry, and every food you have in one grid: the baker's, the
+//     farm's crops and the basket's fish. One tap feeds it; its favourite is starred and counts double.
+// Both in the game side's look (the stepped pixel frame of info.sheet, pixel tiles).
+
+import { h, toast } from "../app.js";
+import { t } from "../i18n.js";
+import { FOODS, itemById, prizeOf } from "./data.js";
+import { formOf } from "./genome.js";
+import { FEEDS_PER_DAY, feed, hearts, isHungry } from "./idle.js";
+import { dayKey, equip, reshape, variantOptions, wearProblem } from "./rules.js";
+import { eggPicture, icon } from "./render.js";
+import { portrait, badgeToast } from "./battle-ui.js";
+import { saveGame, sfx } from "./game.js";
+import { sheet } from "./info.js";
+import { art, grid, progressText, tile } from "./screenparts.js";
+import { marketStall } from "./market.js";
+import { feature } from "../prototype.js";
+import { barnKey, barnList } from "./farm.js";
+import { feedCrop, isFavourite } from "./farmuses.js";
+import { cropIcon } from "./farm-ui.js";
+import { feedFish, fishingOf } from "./fishing.js";
+import { fishById } from "./fishdata.js";
+import { fishPicture } from "./fishart.js";
+import { TIERS } from "./loot.js";
+import { HUNGRY_PERCENT } from "./hunger-ui.js";
+
+/** Is the prototype on? */
+export const dressFeedOn = () => feature("dress_feed");
+
+/** The slots, in the order they sit round the creature: three on its left, three on its right. */
+const ORDER = ["hat", "face", "neck", "held", "back", "shirt"];
+const SLOT_WORD = { hat: "Hat", face: "Face", neck: "Neck", held: "Held", back: "Back", shirt: "Shirt" };
+const isEggNow = (c) => formOf(c).id === "egg";
+/** Which slots this creature uses: an egg only the hat and the back. */
+export const slotsFor = (c) => (isEggNow(c) ? ["hat", "back"] : ORDER);
+/** Why it can't wear anything in `slot` at all: "wings" for the back of a creature with wings of its own, else "". */
+export function slotProblem(c, slot) {
+  if (slot !== "back" || isEggNow(c)) return "";
+  // (any back item tells: rules.wearProblem says "wings" for every one of them on a winged creature)
+  const anyBack = { id: "back/x", slot: "back" };
+  return wearProblem(c, anyBack) === "wings" ? "wings" : "";
+}
+
+/** The picture of the creature out, as big as the sheet has room for. */
+const bigPicture = (c, size) => (isEggNow(c) ? eggPicture(c, Math.round(size * 0.55), "px-icon") : portrait(c, size));
+
+let lastSlot = "hat"; // (the slot last looked at, for next time)
+
+/** The Dress up sheet. `changed()` runs after anything is put on or taken off; `go(tab)` opens a game page. */
+export function openDressUp(game, { changed = () => {}, go = null } = {}) {
+  const c = game.creature;
+  const { body, close } = sheet("Dress up", "nav_wardrobe");
+  body.closest(".game-sheet").classList.add("df-sheet");
+  const slots = slotsFor(c);
+  if (!slots.includes(lastSlot) || slotProblem(c, lastSlot)) lastSlot = slots.find((s) => !slotProblem(c, s)) || slots[0];
+
+  const paint = () => {
+    body.replaceChildren();
+    const on = c.equipped || {};
+    // the creature, its slots round it
+    const stage = h(`<div class="df-stage"><div class="df-side"></div><div class="df-pic"></div><div class="df-side"></div></div>`);
+    const [left, right] = stage.querySelectorAll(".df-side");
+    const half = Math.ceil(slots.length / 2);
+    slots.forEach((s, i) => {
+      const no = slotProblem(c, s);
+      const it = on[s] ? itemById(on[s]) : null;
+      const b = h(`<button type="button" class="df-slot${it ? " worn" : ""}${s === lastSlot ? " picked" : ""}${no ? " no" : ""}">
+        <span class="df-slot-pic">${no ? icon("ui/slot_empty", 24) : it ? art(it, 40) : icon("ui/slot_empty", 24)}</span><span class="df-slot-word"></span></button>`);
+      b.querySelector(".df-slot-word").textContent = no ? t("Own wings") : t(SLOT_WORD[s]);
+      b.setAttribute("aria-pressed", s === lastSlot ? "true" : "false");
+      if (no) b.title = t("It has wings of its own, so nothing goes on its back.");
+      b.onclick = () => {
+        if (no) { toast(t("It has wings of its own, so nothing goes on its back.")); return; }
+        lastSlot = s; sfx("tick"); paint();
+      };
+      (i < half ? left : right).append(b);
+    });
+    stage.querySelector(".df-pic").append(bigPicture(c, 144));
+    body.append(stage);
+
+    // what you own for the chosen slot
+    const head = h(`<div class="df-head"><span class="df-label"></span><span class="df-sub"></span></div>`);
+    head.querySelector(".df-label").textContent = t(SLOT_WORD[lastSlot]);
+    head.querySelector(".df-sub").textContent = t("Tap one to put it on");
+    body.append(head);
+    const mine = game.owned.map(itemById).filter((it) => it && it.slot === lastSlot);
+    // The things lie in a place as tall as the fullest slot's (unseen blank tiles in the same place; every tile is
+    // one height, app.css), so choosing a slot moves nothing: the creature and its slots above jumped by up to 90px
+    // on a phone when two slots held different numbers of things (the owner, 2026-12-01: "Fix all issues like this
+    // where things shift when selecting a response").
+    const items = h(`<div class="steady df-items"></div>`);
+    if (!mine.length) {
+      const empty = h(`<p class="df-note"></p>`);
+      empty.textContent = t("Nothing for this slot yet. The tailor at the market has more.");
+      items.append(empty);
+    } else {
+      const g = grid();
+      g.classList.add("df-grid");
+      g.append(tile({ pic: icon("ui/slot_empty", 32), name: t("None"), on: !on[lastSlot], open: on[lastSlot] ? () => wear(null) : null }));
+      for (const it of mine) {
+        const worn = on[lastSlot] === it.id;
+        const cant = worn ? "" : wearProblem(c, it);
+        const b = tile({ pic: art(it, 48), name: it.name, on: worn, rarity: it, sub: worn ? `${icon("check")}<span>${t("Wearing")}</span>` : "",
+          open: worn ? () => wear(null) : cant ? () => cantWear(c, it, cant) : () => wear(it.id) });
+        g.append(b);
+      }
+      items.append(g);
+    }
+    const room = grid();
+    room.classList.add("df-grid", "steady-ghost");
+    room.setAttribute("aria-hidden", "true");
+    const most = Math.max(...slots.map((slot) => game.owned.map(itemById).filter((it) => it && it.slot === slot).length + 1));
+    for (let i = 0; i < most; i++) room.append(tile({ pic: "", name: "", sub: "" }));
+    items.append(room);
+    body.append(items);
+    if (isEggNow(c)) body.append(note("Eggs wear a hat and something on the back. Everything else waits until it hatches."));
+
+    // its colourings (a juvenile's: rules.reshape)
+    if (formOf(c).id === "juvenile") {
+      const look = h(`<div class="df-head"><span class="df-label"></span></div>`);
+      look.querySelector(".df-label").textContent = t("Colouring");
+      body.append(look);
+      const row = h(`<div class="df-colours"></div>`);
+      const index = game.roster.indexOf(c);
+      for (const o of [{ id: null, name: "Usual", open: true }, ...variantOptions(game, c)]) {
+        const now = (c.variant || null) === o.id;
+        const b = h(`<button type="button" class="df-colour${now ? " picked" : ""}${o.open ? "" : " locked"}"><span class="df-colour-pic"></span><span class="df-colour-word"></span></button>`);
+        b.querySelector(".df-colour-pic").append(portrait({ ...c, show: null, variant: o.id }, 56));
+        if (!o.open) b.querySelector(".df-colour-pic").append(h(`<span class="df-lock">${icon("lock")}</span>`));
+        b.querySelector(".df-colour-word").textContent = t(o.name);
+        b.setAttribute("aria-pressed", now ? "true" : "false");
+        b.onclick = () => {
+          if (!o.open) { lockedColouring(c, o); return; } // (how to earn it, in a popup of this sheet's own look)
+          if (now) return; // (one it has: a tap puts it on, as before; no popup in the way)
+          reshape(game, index, { variant: o.id });
+          saveGame(); sfx("tick"); changed(); paint();
+        };
+        row.append(b);
+      }
+      body.append(row);
+    }
+
+    // more things to wear
+    const more = h(`<div class="row df-more"><button type="button">${icon("market")}<span></span></button></div>`);
+    more.querySelector("span").textContent = t("More at the tailor");
+    more.querySelector("button").onclick = () => { close(); if (go) { marketStall("tailor"); go("market"); } };
+    body.append(more);
+  };
+  const wear = (id) => {
+    equip(game, lastSlot, id);
+    saveGame();
+    sfx(id ? "lucky" : "tick");
+    changed();
+    paint();
+  };
+  paint();
+  return close;
+}
+
+const note = (text) => Object.assign(h(`<p class="df-note"></p>`), { textContent: t(text) });
+
+// A small popup over the Dress up sheet, in its own look (info.sheet over it: the gold-rimmed pixel panel, its title
+// with a picture and the close x): the thing big, and a few lines under it. The owner, 2026-11-29: "When clicking on
+// the creature costumes in this screen, it should have a pop-up in the same style as this screen is that shows you how
+// to unlock each costume."
+function popup(title, pic, fill) {
+  const { body, close } = sheet(title, "nav_wardrobe", { over: true });
+  body.closest(".game-sheet").classList.add("df-pop");
+  const view = h(`<div class="df-pop-pic"></div>`);
+  view.append(pic);
+  body.append(view);
+  fill(body);
+  const ok = h(`<div class="row df-pop-ok"><button type="button" class="primary"></button></div>`);
+  ok.querySelector("button").textContent = t("OK");
+  ok.querySelector("button").onclick = () => close();
+  body.append(ok);
+  return close;
+}
+
+/** A colouring not earned yet: it on this creature, and how to earn it, from the game's own rule (data.VARIANTS
+ * `how`; rules.variantOptions), with how far it has got for one earned by a feat ("143 / 200 words"), and the thing
+ * to wear that comes with it. Nothing here is bought: a colouring is only ever earned. */
+export function lockedColouring(c, o) {
+  popup(t(o.name), portrait({ ...c, show: null, variant: o.id }, 144), (body) => {
+    const head = h(`<div class="df-head"><span class="df-label"></span><span class="df-sub"></span></div>`);
+    head.querySelector(".df-label").textContent = t("How to unlock it");
+    head.querySelector(".df-sub").innerHTML = `${icon("lock")} <span></span>`;
+    head.querySelector(".df-sub span").textContent = t("Not earned yet");
+    body.append(head, Object.assign(h(`<p class="df-note"></p>`), { textContent: `${t(o.why)}.` }));
+    if (o.progress) {
+      const [n, goal] = o.progress;
+      const bar = h(`<div class="df-progress"><div class="df-bar"><i></i></div><span class="df-sub" translate="no"></span></div>`);
+      bar.querySelector("i").style.width = `${Math.round((100 * Math.min(n, goal)) / Math.max(goal, 1e-9))}%`;
+      bar.querySelector("span").textContent = progressText(o);
+      body.append(bar);
+    }
+    const prize = prizeOf(o.id);
+    if (prize) {
+      const gift = h(`<div class="df-prize"><span class="df-prize-pic"></span><span class="df-note"></span></div>`);
+      gift.querySelector(".df-prize-pic").innerHTML = art(prize, 32);
+      gift.querySelector(".df-note").textContent = t("It comes with {0}.", t(prize.name));
+      body.append(gift);
+    }
+  });
+}
+
+/** A thing it has but can't wear (rules.wearProblem): an egg's "not until it hatches", or wings of its own. */
+function cantWear(c, it, why) {
+  popup(t(it.name), h(art(it, 96)), (body) => {
+    body.append(note(why === "egg" ? "Eggs wear a hat and something on the back. Everything else waits until it hatches."
+      : "It has wings of its own, so nothing goes on its back."));
+  });
+}
+
+/** How many meals the creature out has had today (of FEEDS_PER_DAY). */
+export const mealsToday = (c, now = new Date()) => (c.fed && c.fed.day === dayKey(now) ? c.fed.n : 0);
+
+/**
+ * Everything the creature out could eat now, for the Feed sheet: [{key, kind, pic, name, n, loved, tier}], the
+ * favourites first. kind: "food" (the baker's: game.items), "crop" (the farm's barn: "crop:tier") or "fish" (the
+ * basket: one entry per kind and rarity, fed from the first of them).
+ */
+export function foodsFor(game, c) {
+  const out = [];
+  for (const f of FOODS) if (game.items[f.id] > 0) out.push({ key: f.id, kind: "food", name: f.name, n: game.items[f.id], loved: f.loves === c.type, tier: -1 });
+  if (feature("farm")) for (const b of barnList(game)) out.push({ key: barnKey(b.crop.id, b.tier), kind: "crop", name: b.crop.name, crop: b.crop, n: b.n, loved: isFavourite(c.type, b.crop.id), tier: b.tier });
+  const bag = (fishingOf(game).bag || []);
+  const seen = new Map();
+  for (const fish of bag) {
+    const k = `${fish.sp}:${fish.t}`;
+    if (seen.has(k)) { seen.get(k).n++; continue; }
+    const kind = fishById(fish.sp);
+    if (!kind) continue;
+    const e = { key: k, kind: "fish", name: kind.name, sp: fish.sp, n: 1, loved: c.type === "tide", tier: fish.t };
+    seen.set(k, e);
+    out.push(e);
+  }
+  // (favourites first; then the baker's, the crops, the fish, each as they came)
+  return out.map((e, i) => [e, i]).sort((a, b) => (b[0].loved - a[0].loved) || a[1] - b[1]).map(([e]) => e);
+}
+
+/** Feed it one of foodsFor's entries. Returns {loved, badges} or an error message string. */
+export function feedOne(game, e, now = new Date()) {
+  if (e.kind === "food") { const r = feed(game, e.key, now); return typeof r === "string" ? r : { loved: r.loved, badges: [] }; }
+  if (e.kind === "crop") { const r = feedCrop(game, e.key, null, now, FEEDS_PER_DAY); return typeof r === "string" ? r : { loved: r.loved, badges: [] }; }
+  const bag = fishingOf(game).bag || [];
+  const i = bag.findIndex((f) => `${f.sp}:${f.t}` === e.key);
+  if (i < 0) return "That fish isn't in your basket.";
+  const r = feedFish(game, i, now);
+  return typeof r === "string" ? r : { loved: r.loved, badges: r.badges || [] };
+}
+
+/** The Feed sheet. `changed()` runs after a meal; `go(tab)` opens a game page (the baker's stall for more food). */
+export function openFeed(game, { changed = () => {}, go = null } = {}) {
+  const c = game.creature;
+  const { body, close } = sheet("Feed", "food_berry");
+  body.closest(".game-sheet").classList.add("df-sheet");
+  const seen = new Map(); // every food shown since the sheet opened, in the order it first showed (key → its entry)
+  const paint = () => {
+    body.replaceChildren();
+    const now = new Date();
+    const top = h(`<div class="df-feedtop"><span class="df-feedpic"></span><div class="df-who"><b class="df-name" translate="no"></b>
+      <span class="df-hearts"></span><span class="df-meals"></span></div></div>`);
+    top.querySelector(".df-feedpic").append(bigPicture(c, 96));
+    top.querySelector(".df-name").textContent = c.name || "";
+    top.querySelector(".df-name").hidden = !c.name;
+    const n = hearts(c);
+    top.querySelector(".df-hearts").innerHTML = Array.from({ length: 5 }, (_, i) => icon(i < n ? "heart_full" : "heart_empty")).join("");
+    top.querySelector(".df-hearts").title = t("{0} of 5 hearts", n);
+    const meals = mealsToday(c, now);
+    top.querySelector(".df-meals").textContent = t("Meals today: {0} of {1}", meals, FEEDS_PER_DAY);
+    body.append(top);
+    if (isEggNow(c)) {
+      body.append(note("Eggs don't eat. Hatch it first."));
+      body.append(moreFood());
+      return;
+    }
+    // One place for the line about being hungry and the line about being full, there from the start with both lying
+    // in it (the one that doesn't apply unseen): a meal takes the first away and the day's last meal brings the
+    // second, and the creature above and the food below used to move by a line or two each time (the owner,
+    // 2026-12-01: "Fix all issues like this where things shift when selecting a response").
+    const full = meals >= FEEDS_PER_DAY;
+    const state = h(`<div class="steady df-status"></div>`);
+    const lines = [[note("Full for today: it eats again tomorrow."), full]];
+    if (feature("hunger")) {
+      const hungry = h(`<p class="df-hungry">${icon("food_berry", 16)}<span></span></p>`);
+      hungry.querySelector("span").textContent = t("Hungry: it fights at {0}% strength until it eats.", 100 - HUNGRY_PERCENT);
+      lines.unshift([hungry, isHungry(c, now)]);
+    }
+    for (const [line, on] of lines) {
+      line.classList.toggle("steady-ghost", !on);
+      if (!on) line.setAttribute("aria-hidden", "true");
+      state.append(line);
+    }
+    body.append(state);
+    // (a food eaten up keeps its tile, empty, until the sheet is closed: the tiles after it don't close up)
+    const have = foodsFor(game, c);
+    for (const e of have) if (!seen.has(e.key)) seen.set(e.key, e);
+    const foods = [...seen.keys()].map((key) => have.find((e) => e.key === key) || { ...seen.get(key), n: 0 });
+    if (!foods.length) {
+      body.append(note("You have no food yet. The baker at the market sells it, and crops from the farm and fish from the pond feed it too."));
+      body.append(moreFood(true));
+      return;
+    }
+    const head = h(`<div class="df-head"><span class="df-label"></span><span class="df-sub"></span></div>`);
+    head.querySelector(".df-label").textContent = t("Your food");
+    head.querySelector(".df-sub").textContent = t("Tap one to feed it");
+    if (full) head.querySelector(".df-sub").style.visibility = "hidden"; // (its room stays: the line is as tall as before)
+    body.append(head);
+    const g = grid();
+    g.classList.add("df-grid");
+    for (const e of foods) {
+      const pic = e.kind === "food" ? icon(e.key, 32) : e.kind === "crop" ? cropIcon(e.crop, 32) : "";
+      const sub = e.tier >= 0 && TIERS[e.tier] ? `<span style="color:${TIERS[e.tier].colour}">${t(TIERS[e.tier].name)}</span>` : "";
+      const b = tile({ pic, name: e.name, sub, count: e.n, open: full || !e.n ? null : () => {
+        const r = feedOne(game, e);
+        if (typeof r === "string") { toast(t(r), { error: true }); return; }
+        sfx(r.loved ? "lucky" : "pet");
+        toast(r.loved ? t("It loved that! {0} of 5 hearts", hearts(c)) : t("Yum. {0} of 5 hearts", hearts(c)));
+        for (const id of r.badges) badgeToast(id);
+        saveGame(); changed(); paint();
+      } });
+      if (e.kind === "fish") b.querySelector(".gs-tile-pic").append(fishPicture(e.sp, e.tier, 2));
+      if (!e.n) b.classList.add("df-gone"); // (eaten up: its tile stays, dimmed, with ×0)
+      if (e.loved) { b.classList.add("df-loved"); b.prepend(h(`<span class="df-star" title="Its favourite: counts double">${icon("star", 16)}</span>`)); }
+      g.append(b);
+    }
+    body.append(g);
+    if (foods.some((e) => e.loved)) {
+      const star = h(`<p class="df-note">${icon("star", 12)} <span></span></p>`);
+      star.querySelector("span").textContent = t("Its favourite: a meal of it counts double.");
+      body.append(star);
+    }
+    body.append(moreFood());
+  };
+  const moreFood = (primary = false) => {
+    const row = h(`<div class="row df-more"><button type="button"${primary ? ` class="primary"` : ""}>${icon("market")}<span></span></button></div>`);
+    row.querySelector("span").textContent = t("More food at the baker");
+    row.querySelector("button").onclick = () => { close(); if (go) { marketStall("baker"); go("market"); } };
+    return row;
+  };
+  paint();
+  return close;
+}
+
+/** The three boxes' words and pictures: [{id, word, pic}] (no Feed for an egg: eggs don't eat). */
+export function actionsFor(c) {
+  const list = [];
+  if (!isEggNow(c)) list.push({ id: "feed", word: "Feed", pic: (FOODS.find((f) => f.loves === c.type) || FOODS[0]).id });
+  list.push({ id: "dress", word: "Dress up", pic: "nav_wardrobe" }, { id: "pat", word: "Pat", pic: "heart_full" });
+  return list;
+}

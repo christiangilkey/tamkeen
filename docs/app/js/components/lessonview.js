@@ -1,20 +1,718 @@
-import{api as J,esc as H,h as l,saveFile as Ie,toast as g}from"../app.js";import{t as o}from"../i18n.js";import{icon as w}from"../icons.js";import{LESSON_AUDIO_EXT as ee,LESSON_DOC_ACCEPT as Me,isLessonAudio as fe,readLessonFiles as De}from"../lessonfiles.js";import{findQuestions as Fe}from"../lessonparse.js";import{fieldsOf as Ne,linkFields as He}from"../pagelayout.js";import{feature as L}from"../prototype.js";import{bodyOf as he,mark as Be,optionLabel as me,respot as Oe,splitItems as Re,tally as We}from"../lessons.js";import{addAudioFiles as Ye,addTrack as ge,episodeByUid as te,passageBlocks as je,removeLesson as Ge,saveLesson as $,savePassage as se,trackBlob as Ue,trackOfEpisode as Ve}from"../lessonstore.js";import{packTranscript as Ke}from"../sharetext.js";import{confirmBox as G,openModal as ne}from"./modal.js";import{openQuestionEditor as Qe,openPassageEditor as Xe}from"./lessonedit.js";import{openTranscriptEditor as Ze}from"./transcripteditor.js";import{dropZone as ze}from"../filedrop.js";import{audioBar as Je}from"./lessonbar.js";import{lessonWords as et}from"./lessonwords.js";import{pageView as tt}from"./pageview.js";import{favButton as st}from"./favbutton.js";import{tapSwitch as ye}from"./tapswitch.js";import{episodeLanguage as nt,studyLanguage as at}from"../languages.js";const K=B=>/[֐-ࣿ]/.test(B)?"rtl":"auto",ot=B=>(String(B||"").match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/)||[])[1]||"";export function lessonView(B,be,{roles:ae={teacher:[]},back:oe,assigned:ke=[]}={}){let e=be,v=[],_=null,A=!1,U=!0,O=0,I=null,E=null,F=[],N=null,x=null,Y=!1;const ie=`pv-mode:${e.id}`;let j=(()=>{try{return localStorage.getItem(ie)!=="text"}catch{return!0}})();const le=()=>"webkitdirectory"in document.createElement("input")&&!(window.matchMedia&&matchMedia("(pointer: coarse)").matches),T=!e.from,re=T&&(ae.teacher||[]).length>0;B.innerHTML="";const M=l(`<div class="lsn-view">
+// One lesson (lesson bundles): its audio tracks, the passage with its questions in place, and answer boxes that keep
+// what is typed or ticked. A lesson from a DLI teacher is handed in; a teacher's own lesson can be sent to a class,
+// corrected and sent again, and its answers read (lessonteach.js). Shared by every version.
+
+import { api, esc, h, saveFile, toast } from "../app.js";
+import { t } from "../i18n.js";
+import { icon } from "../icons.js";
+import { LESSON_AUDIO_EXT, LESSON_DOC_ACCEPT, isLessonAudio, readLessonFiles } from "../lessonfiles.js";
+import { findQuestions } from "../lessonparse.js";
+import { fieldsOf, linkFields } from "../pagelayout.js";
+import { feature } from "../prototype.js";
+import { bodyOf, mark, optionLabel, respot, splitItems, tally } from "../lessons.js";
+import { addAudioFiles, addTrack, episodeByUid, passageBlocks, removeLesson, saveLesson, savePassage, trackBlob, trackOfEpisode } from "../lessonstore.js";
+import { packTranscript } from "../sharetext.js";
+import { confirmBox, openModal } from "./modal.js";
+import { openQuestionEditor, openPassageEditor } from "./lessonedit.js";
+import { openTranscriptEditor } from "./transcripteditor.js";
+import { dropZone } from "../filedrop.js";
+import { audioBar } from "./lessonbar.js";
+import { lessonWords } from "./lessonwords.js";
+import { pageView } from "./pageview.js";
+import { favButton } from "./favbutton.js";
+import { tapSwitch } from "./tapswitch.js";
+import { episodeLanguage, studyLanguage } from "../languages.js";
+
+const dir = (text) => (/[֐-ࣿ]/.test(text) ? "rtl" : "auto");
+const youTubeId = (url) => ((String(url || "").match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || [])[1] || "");
+
+/** Fill `el` with lesson `rec`. `roles`: {teacher: [classes], student}; `back()` returns to the list. Returns a
+ *  cleanup function. */
+export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned = [] } = {}) {
+  let rec = recIn;
+  let blocks = [];
+  let passageEp = null;
+  let checking = false;
+  let alive = true;
+  let saveTimer = 0;
+  let bar = null; // the audio bar pinned at the top (prototype lesson_links, components/lessonbar.js)
+  let words = null; // the page's own words, tappable (prototype lesson_words, components/lessonwords.js)
+  let slots = [];   // the texts drawn as words, in the page's order (filled while the body is drawn)
+  let pages = null; // the file's own pages, when kept on this device (prototype file_pages, pagestore.js)
+  let sheet = null; // the pages as drawn (components/pageview.js)
+  let spaceEdit = false; // changing the pages' places to answer ("Answer spaces")
+  const modeKey = `pv-mode:${rec.id}`;
+  let pageMode = (() => { try { return localStorage.getItem(modeKey) !== "text"; } catch { return true; } })();
+  // (a folder pick: Chrome-based windows have one, a phone's file picker doesn't)
+  const folderPicking = () => "webkitdirectory" in document.createElement("input") && !(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+  const own = !rec.from; // made here (not from a teacher): its questions can be changed
+  const teacher = own && (roles.teacher || []).length > 0;
+  el.innerHTML = "";
+  const page = h(`<div class="lsn-view">
     <div class="lsn-bar"><button type="button" class="ghost" data-a="back" title="Back">← <span>My files</span></button><span class="lsn-bar-gap"></span>
-      <button type="button" class="ghost icon" data-a="more" title="More" aria-label="More">${w("more",20)}</button></div>
+      <button type="button" class="ghost icon" data-a="more" title="More" aria-label="More">${icon("more", 20)}</button></div>
     <h2 class="lsn-title"></h2><p class="small muted lsn-meta"></p>
     <section class="lsn-tracks"></section>
     <div class="lsn-sent" hidden></div>
     <div class="lsn-body"><p class="small muted">Loading…</p></div>
     <div class="lsn-foot set-actions"></div>
-  </div>`);B.append(M);const P=t=>M.querySelector(t);M.querySelector("[data-a=back]").onclick=()=>{de(),oe()},M.querySelector("[data-a=more]").onclick=t=>Ee(t.currentTarget);let ce=null;const Q=st(()=>ce);if(Q){M.querySelector("[data-a=more]").before(Q);const t=e.passage||e.tracks[0]&&e.tracks[0].uid||"";te(t).then(n=>{ce=n?n.id:null,Q.paint()})}const R=()=>{clearTimeout(O),O=setTimeout(()=>{O=0,$(e).catch(t=>g(t.message,{error:!0}))},600)};function de(){O&&(clearTimeout(O),O=0,$(e).catch(()=>null))}function X(){P(".lsn-title").textContent=e.title,P(".lsn-title").dir=K(e.title);const t=[];e.from&&t.push(e.from.class_name,e.from.teachers.join(", "),e.from.due?o("Due {0}",e.from.due):""),e.handed&&t.push(o("Handed in {0}",new Date(e.handed*1e3).toLocaleDateString())),P(".lsn-meta").textContent=t.filter(Boolean).join(" · ")}async function D(){const t=P(".lsn-tracks");t.innerHTML="";const n=l('<div class="lsn-sec"><h3>Audio</h3></div>');if(T){const a=l(`<label class="btn ghost small">${w("plus",16)} <span>Add audio</span><input type="file" multiple hidden accept="${H(`audio/*,${ee.map(i=>`.${i}`).join(",")}`)}"></label>`),r=a.querySelector("input");if(r.onchange=()=>{const i=[...r.files];r.value="",Z(i)},n.append(a),L("lesson_links")&&le()){const i=l(`<label class="btn ghost small">${w("folder",16)} <span>Add a folder</span><input type="file" multiple webkitdirectory hidden></label>`),d=i.querySelector("input");d.onchange=()=>{const h=[...d.files];d.value="",Z(h)},n.append(i)}}t.append(n),I&&I.update(e);const s=L("lesson_links")?(e.spots||[]).filter(a=>!a.track).length:0;if(s){const a=l('<p class="small lsn-missing"></p>');a.textContent=T?le()?o("{0} of {1} sound links in the file have no sound yet. Add the files (several at once, or a folder): each goes to its place by its name.",s,e.spots.length):o("{0} of {1} sound links in the file have no sound yet. Add the files (you can pick several at once): each goes to its place by its name.",s,e.spots.length):o("{0} of {1} sounds in this lesson haven't arrived yet.",s,e.spots.length),t.append(a)}if(T&&L("lesson_links")&&!e.linked&&!(e.spots||[]).length){const a=l(`<div class="lsn-relink"><p class="small muted"></p><label class="btn ghost small">${w("page",16)} <span></span><input type="file" hidden accept="${H(Me)}"></label></div>`);a.querySelector("p").textContent=o("This lesson was made before Tamkeen read a file's links to sound files. If its PDF or Word file has sound buttons, add the file again to find them."),a.querySelector("label span").textContent=o("Add the file again to find its sound links");const r=a.querySelector("input");r.onchange=()=>{const i=r.files[0];r.value="",i&&ve(i)},t.append(a)}if(!e.tracks.length){(e.spots||[]).length||t.append(l('<p class="small muted">No audio in this lesson.</p>'));return}await qe(t)}async function Z(t){if(L("lesson_links"))return we(t);const n=[...t].sort((s,a)=>s.name.localeCompare(a.name,void 0,{numeric:!0}));for(const s of n)try{g(o("Adding {0}…",s.name));const a=await ge(e,s,{title:s.name.replace(/\.[^.]+$/,"")});e=await $({...e,tracks:[...e.tracks,{uid:a.uid,title:a.title,kind:"file"}]})}catch(a){g(a.message,{error:!0})}D()}async function we(t){const n=[...t].filter(fe);if(!n.length){g(o("Those aren't sound files."),{error:!0});return}try{const s=await Ye(e,n,{isAudio:fe,onStep:a=>{a.done<a.of&&Number.isInteger(a.done)&&g(o("Adding {0} of {1}…",a.done+1,a.of))}});e=s.rec,g(s.general?s.matched?o("{0} added in their places, {1} to the lesson's audio.",s.matched,s.general):o("{0} added to the lesson's audio.",s.general):o("{0} added, each in its place.",s.matched))}catch(s){g(s.message,{error:!0})}D(),q()}async function ve(t){try{g(o("Reading the file…"));const n=await De([t],{links:!0});if(n.problems.length)throw new Error(o("{0} couldn't be read.",t.name));const s=Re(Fe(n.lines).items),a=Oe(e,v,s);e=await $({...e,spots:a,linked:1});const r=a.filter(i=>i.track).length;g(a.length?r?o("{0} sound links found: {1} of them already have their sound in the lesson.",a.length,r):o("{0} sound links found. Add the sound files: each goes to its place by its name.",a.length):o("That file has no links to sound files."))}catch(n){g(n.message||o("That didn't work. Try again in a moment."),{error:!0})}D(),q()}async function xe(t,n){try{g(o("Adding {0}…",n.name));const s=await ge(e,n,{title:n.name.replace(/\.[^.]+$/,"")});e=await $({...e,tracks:[...e.tracks,{uid:s.uid,title:s.title,kind:"file"}],spots:e.spots.map(a=>a.id===t.id?{...a,track:s.uid}:a)})}catch(s){g(s.message,{error:!0})}D(),q()}function Se(t){const n=l(`<div class="lsn-spot"><span class="lsn-spot-ico">${w("sound",18)}</span><span class="lsn-spot-name"></span><span class="lsn-spot-act"></span></div>`);n.querySelector(".lsn-spot-name").textContent=t.name;const s=n.querySelector(".lsn-spot-act");if(!t.track){n.classList.add("lsn-spot-missing");const r=l('<span class="small muted"></span>');if(r.textContent=o("not added yet"),s.append(r),T){const i=l(`<label class="btn ghost small">${w("plus",14)} <span>Add</span><input type="file" hidden accept="${H(`audio/*,${ee.map(h=>`.${h}`).join(",")}`)}"></label>`),d=i.querySelector("input");d.onchange=()=>{const h=d.files[0];d.value="",h&&xe(t,h)},s.append(i)}return n}const a=l(`<button type="button" class="primary icon small" title="Play" aria-label="Play">${w("play",16)}</button>`);return a.onclick=()=>{I&&I.play(t.track,t.name)},s.append(a),n}async function qe(t){for(const[n,s]of e.tracks.entries()){const a=l(`<div class="lsn-track"><span class="lsn-track-n"></span><span class="lsn-track-text"><strong></strong><span class="small muted"></span></span>
-        <span class="lsn-track-acts"></span></div>`);a.querySelector(".lsn-track-n").textContent=String(n+1),a.querySelector("strong").textContent=s.title||o("Track {0}",n+1),t.append(a);const r=await te(s.uid);if(!U)return;const i=a.querySelector(".muted"),d=a.querySelector(".lsn-track-acts");if(!r){i.textContent=o("Not on this device yet: it arrives with the next sync.");continue}const h=r.status;if(i.textContent=h==="done"?e.from?o("Transcript checked by your teacher"):o("Transcribed"):h==="queued"?o("Waiting to be transcribed"):h==="transcribing"||h==="downloading"?o("Being transcribed…"):h==="failed"?o("Couldn't be transcribed"):o("Not transcribed yet"),e.from&&h==="done"&&r.model&&r.model!=="teacher"&&(i.textContent=o("Transcribed")),d.append(l(`<a class="btn primary small" href="#/episode/${H(r.id)}">${w("play",16)} <span>Play</span></a>`)),h==="done"){const c=l(`<button type="button" class="ghost small">${w("edit",16)} <span>Correct the transcript</span></button>`);c.onclick=()=>Ze(r,{onSaved:()=>D()}),d.append(c)}else if(h==="new"||h==="failed"){const c=l('<button type="button" class="ghost small">Transcribe</button>');c.onclick=async()=>{await J("/episodes/transcribe",{method:"POST",body:{ids:[r.id]}}).catch(y=>g(y.message,{error:!0})),D()},d.append(c)}if(T){const c=l(`<button type="button" class="ghost icon small" title="Take out of the lesson" aria-label="Take out of the lesson">${w("close",14)}</button>`);c.onclick=async()=>{await G(o("Take “{0}” out of the lesson?",s.title),s.kind==="file"?o("Its audio file is removed too."):o("It stays in Content."),{ok:o("Take out"),danger:!0})&&(s.kind==="file"&&await J(`/episodes/${r.id}`,{method:"DELETE"}).catch(()=>null),e=await $({...e,tracks:e.tracks.filter(y=>y.uid!==s.uid)}),D())},d.append(c)}}}function $e(t,n){const s=e.answers[t.id],a=A?Be(t,e.key,s):"",r=l(`<fieldset class="lsn-q${a?` lsn-${a}`:""}"><legend><span class="lsn-qn"></span> <span class="lsn-qp"></span></legend><div class="lsn-qa"></div></fieldset>`);r.querySelector(".lsn-qn").textContent=`${t.number||n+1}.`;const i=r.querySelector(".lsn-qp");i.textContent=t.prompt,F.push({el:i,text:t.prompt}),i.dir=K(t.prompt);const d=r.querySelector(".lsn-qa"),h=`lsn-${e.id}-${t.id}`;if(t.kind==="text"){const c=t.lines>1?l(`<textarea rows="${Math.min(10,t.lines+1)}"></textarea>`):l('<input type="text">');if(c.value=typeof s=="string"?s:"",c.dir="auto",e.lang&&(c.lang=e.lang),c.setAttribute("aria-label",o("Your answer")),c.placeholder=o("Your answer"),c.oninput=()=>{e={...e,answers:{...e.answers,[t.id]:c.value}},c.value||delete e.answers[t.id],R()},d.append(c),A&&typeof e.key[t.id]=="string"){const y=l('<p class="small lsn-key"></p>');y.textContent=o("Answer: {0}",e.key[t.id]),d.append(y)}}else{const c=t.kind==="multi";for(const y of t.options){const u=c?Array.isArray(s)&&s.includes(y.id):s===y.id,f=A&&e.key[t.id]!==void 0&&[].concat(e.key[t.id]).includes(y.id),p=l(`<label class="lsn-opt${f?" lsn-right-opt":""}"><input type="${c?"checkbox":"radio"}" name="${H(h)}" value="${H(y.id)}"${u?" checked":""}>
-          <span class="lsn-ol"></span><span class="lsn-ot"></span></label>`);p.querySelector(".lsn-ol").textContent=me(y.label),p.querySelector(".lsn-ot").textContent=y.text,F.push({el:p.querySelector(".lsn-ot"),text:y.text}),p.querySelector(".lsn-ot").dir=K(y.text),p.querySelector("input").onchange=()=>{const b=[...d.querySelectorAll("input:checked")].map(k=>k.value),m={...e.answers};b.length?m[t.id]=c?b:b[0]:delete m[t.id],e={...e,answers:m},R(),A&&q()},d.append(p)}}if(a){const c=l('<p class="small lsn-mark"></p>');c.textContent=a==="right"?o("Right"):a==="wrong"?o("Not right"):e.from?o("Your teacher reads this one"):o("Written answers aren't marked."),d.append(c)}else if(A&&t.kind!=="text"&&e.key&&e.key[t.id]!==void 0){const c=l('<p class="small lsn-mark" aria-hidden="true" style="visibility: hidden"></p>');c.textContent=o("Not right"),d.append(c)}return r}function pe(){const t=l(`<div class="segmented pv-switch" role="radiogroup" aria-label="Show the file as">
+  </div>`);
+  el.append(page);
+  const $ = (s) => page.querySelector(s);
+
+  page.querySelector("[data-a=back]").onclick = () => { flush(); back(); };
+  page.querySelector("[data-a=more]").onclick = (e) => moreMenu(e.currentTarget);
+  // The favourite heart (prototype favourites): a lesson is marked by its passage (or, with none, its first track), the
+  // episode the Library's Favourites lists it by and opens it from (pages/library.js lessonOf).
+  let favId = null;
+  const fav = favButton(() => favId);
+  if (fav) {
+    page.querySelector("[data-a=more]").before(fav);
+    const uid = rec.passage || (rec.tracks[0] && rec.tracks[0].uid) || "";
+    episodeByUid(uid).then((ep) => { favId = ep ? ep.id : null; fav.paint(); });
+  }
+
+  // ---------------------------------------------------------------- saving answers
+  // Kept on the learner's own devices as they go (the synced record). A lesson from a class sends its answers online
+  // only when the student presses Hand in: a teacher never sees work in progress. (What is on screen stays the
+  // record to save from: a save that finishes late never puts back an older answer.)
+  const keep = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { saveTimer = 0; saveLesson(rec).catch((e) => toast(e.message, { error: true })); }, 600);
+  };
+  function flush() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; saveLesson(rec).catch(() => null); }
+  }
+
+  // ---------------------------------------------------------------- the parts
+  function head() {
+    $(".lsn-title").textContent = rec.title;
+    $(".lsn-title").dir = dir(rec.title);
+    const bits = [];
+    if (rec.from) bits.push(rec.from.class_name, rec.from.teachers.join(", "), rec.from.due ? t("Due {0}", rec.from.due) : "");
+    if (rec.handed) bits.push(t("Handed in {0}", new Date(rec.handed * 1000).toLocaleDateString()));
+    $(".lsn-meta").textContent = bits.filter(Boolean).join(" · ");
+  }
+
+  async function tracks() {
+    const box = $(".lsn-tracks");
+    box.innerHTML = "";
+    const headRow = h(`<div class="lsn-sec"><h3>Audio</h3></div>`);
+    if (own) {
+      const add = h(`<label class="btn ghost small">${icon("plus", 16)} <span>Add audio</span><input type="file" multiple hidden accept="${esc(`audio/*,${LESSON_AUDIO_EXT.map((x) => `.${x}`).join(",")}`)}"></label>`);
+      const input = add.querySelector("input");
+      input.onchange = () => {
+        const files = [...input.files];
+        input.value = "";
+        addAudio(files);
+      };
+      headRow.append(add);
+      // (prototype lesson_links: a whole folder of sound files at once, where the device can pick folders)
+      if (feature("lesson_links") && folderPicking()) {
+        const folder = h(`<label class="btn ghost small">${icon("folder", 16)} <span>Add a folder</span><input type="file" multiple webkitdirectory hidden></label>`);
+        const fin = folder.querySelector("input");
+        fin.onchange = () => { const files = [...fin.files]; fin.value = ""; addAudio(files); };
+        headRow.append(folder);
+      }
+    }
+    box.append(headRow);
+    if (bar) bar.update(rec);
+    const missing = feature("lesson_links") ? (rec.spots || []).filter((sp) => !sp.track).length : 0;
+    if (missing) {
+      const note = h(`<p class="small lsn-missing"></p>`);
+      note.textContent = own ? (folderPicking()
+        ? t("{0} of {1} sound links in the file have no sound yet. Add the files (several at once, or a folder): each goes to its place by its name.", missing, rec.spots.length)
+        : t("{0} of {1} sound links in the file have no sound yet. Add the files (you can pick several at once): each goes to its place by its name.", missing, rec.spots.length))
+        : t("{0} of {1} sounds in this lesson haven't arrived yet.", missing, rec.spots.length);
+      box.append(note);
+    }
+    // (a lesson made before files' links to sound files were read, v0.64.0: its file read again finds them; the
+    // file itself isn't kept, so it is picked again)
+    if (own && feature("lesson_links") && !rec.linked && !(rec.spots || []).length) {
+      const again = h(`<div class="lsn-relink"><p class="small muted"></p><label class="btn ghost small">${icon("page", 16)} <span></span><input type="file" hidden accept="${esc(LESSON_DOC_ACCEPT)}"></label></div>`);
+      again.querySelector("p").textContent = t("This lesson was made before Tamkeen read a file's links to sound files. If its PDF or Word file has sound buttons, add the file again to find them.");
+      again.querySelector("label span").textContent = t("Add the file again to find its sound links");
+      const fin = again.querySelector("input");
+      fin.onchange = () => { const f = fin.files[0]; fin.value = ""; if (f) relink(f); };
+      box.append(again);
+    }
+    if (!rec.tracks.length) {
+      if (!(rec.spots || []).length) box.append(h(`<p class="small muted">No audio in this lesson.</p>`));
+      return;
+    }
+    await trackRows(box);
+  }
+
+  /** Add audio files to this lesson as tracks, in file-name order (Add audio, or files dropped on the lesson). */
+  async function addAudio(picked) {
+    if (feature("lesson_links")) return addMatched(picked);
+    const files = [...picked].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    for (const f of files) {
+      try {
+        toast(t("Adding {0}…", f.name));
+        const tr = await addTrack(rec, f, { title: f.name.replace(/\.[^.]+$/, "") });
+        rec = await saveLesson({ ...rec, tracks: [...rec.tracks, { uid: tr.uid, title: tr.title, kind: "file" }] });
+      } catch (e) { toast(e.message, { error: true }); }
+    }
+    tracks();
+  }
+
+  /** Several sound files (Add audio, a folder, or dropped): each to the sound spot with its name, the rest as general
+   *  audio (prototype lesson_links). */
+  async function addMatched(picked) {
+    const files = [...picked].filter(isLessonAudio);
+    if (!files.length) { toast(t("Those aren't sound files."), { error: true }); return; }
+    try {
+      const out = await addAudioFiles(rec, files, { isAudio: isLessonAudio,
+        onStep: (st) => { if (st.done < st.of && Number.isInteger(st.done)) toast(t("Adding {0} of {1}…", st.done + 1, st.of)); } });
+      rec = out.rec;
+      toast(!out.general ? t("{0} added, each in its place.", out.matched)
+        : !out.matched ? t("{0} added to the lesson's audio.", out.general)
+        : t("{0} added in their places, {1} to the lesson's audio.", out.matched, out.general));
+    } catch (e) { toast(e.message, { error: true }); }
+    tracks();
+    paintBody();
+  }
+
+  /** The lesson's PDF or Word file read again for its links to sound files (a lesson made before they were read): the
+   *  spots go where the links are in the lesson as it is now; audio already in the lesson fills them by name. */
+  async function relink(file) {
+    try {
+      toast(t("Reading the file…"));
+      const read = await readLessonFiles([file], { links: true });
+      if (read.problems.length) throw new Error(t("{0} couldn't be read.", file.name));
+      const found = splitItems(findQuestions(read.lines).items);
+      const spots = respot(rec, blocks, found);
+      rec = await saveLesson({ ...rec, spots, linked: 1 });
+      const have = spots.filter((sp) => sp.track).length;
+      toast(!spots.length ? t("That file has no links to sound files.")
+        : have ? t("{0} sound links found: {1} of them already have their sound in the lesson.", spots.length, have)
+        : t("{0} sound links found. Add the sound files: each goes to its place by its name.", spots.length));
+    } catch (e) { toast(e.message || t("That didn't work. Try again in a moment."), { error: true }); }
+    tracks();
+    paintBody();
+  }
+
+  /** One file for one sound spot, whatever its name (the spot's own Add button). */
+  async function addForSpot(sp, file) {
+    try {
+      toast(t("Adding {0}…", file.name));
+      const tr = await addTrack(rec, file, { title: file.name.replace(/\.[^.]+$/, "") });
+      rec = await saveLesson({ ...rec, tracks: [...rec.tracks, { uid: tr.uid, title: tr.title, kind: "file" }],
+        spots: rec.spots.map((x) => (x.id === sp.id ? { ...x, track: tr.uid } : x)) });
+    } catch (e) { toast(e.message, { error: true }); }
+    tracks();
+    paintBody();
+  }
+
+  /** A sound spot where the file linked to it sits: a play button once its file is here, else "not added yet". */
+  function spotEl(sp) {
+    const row = h(`<div class="lsn-spot"><span class="lsn-spot-ico">${icon("sound", 18)}</span><span class="lsn-spot-name"></span><span class="lsn-spot-act"></span></div>`);
+    row.querySelector(".lsn-spot-name").textContent = sp.name;
+    const act = row.querySelector(".lsn-spot-act");
+    if (!sp.track) {
+      row.classList.add("lsn-spot-missing");
+      const note = h(`<span class="small muted"></span>`);
+      note.textContent = t("not added yet");
+      act.append(note);
+      if (own) {
+        const add = h(`<label class="btn ghost small">${icon("plus", 14)} <span>Add</span><input type="file" hidden accept="${esc(`audio/*,${LESSON_AUDIO_EXT.map((x) => `.${x}`).join(",")}`)}"></label>`);
+        const input = add.querySelector("input");
+        input.onchange = () => { const f = input.files[0]; input.value = ""; if (f) addForSpot(sp, f); };
+        act.append(add);
+      }
+      return row;
+    }
+    const play = h(`<button type="button" class="primary icon small" title="Play" aria-label="Play">${icon("play", 16)}</button>`);
+    play.onclick = () => { if (bar) bar.play(sp.track, sp.name); };
+    act.append(play);
+    return row;
+  }
+
+  async function trackRows(box) {
+    for (const [n, tr] of rec.tracks.entries()) {
+      const row = h(`<div class="lsn-track"><span class="lsn-track-n"></span><span class="lsn-track-text"><strong></strong><span class="small muted"></span></span>
+        <span class="lsn-track-acts"></span></div>`);
+      row.querySelector(".lsn-track-n").textContent = String(n + 1);
+      row.querySelector("strong").textContent = tr.title || t("Track {0}", n + 1);
+      box.append(row);
+      const ep = await episodeByUid(tr.uid);
+      if (!alive) return;
+      const note = row.querySelector(".muted");
+      const acts = row.querySelector(".lsn-track-acts");
+      if (!ep) { note.textContent = t("Not on this device yet: it arrives with the next sync."); continue; }
+      const st = ep.status;
+      note.textContent = st === "done" ? (rec.from ? t("Transcript checked by your teacher") : t("Transcribed"))
+        : st === "queued" ? t("Waiting to be transcribed") : st === "transcribing" || st === "downloading" ? t("Being transcribed…")
+        : st === "failed" ? t("Couldn't be transcribed") : t("Not transcribed yet");
+      if (rec.from && st === "done" && ep.model && ep.model !== "teacher") note.textContent = t("Transcribed");
+      acts.append(h(`<a class="btn primary small" href="#/episode/${esc(ep.id)}">${icon("play", 16)} <span>Play</span></a>`));
+      if (st === "done") {
+        const fix = h(`<button type="button" class="ghost small">${icon("edit", 16)} <span>Correct the transcript</span></button>`);
+        fix.onclick = () => openTranscriptEditor(ep, { onSaved: () => tracks() });
+        acts.append(fix);
+      } else if (st === "new" || st === "failed") {
+        const go = h(`<button type="button" class="ghost small">Transcribe</button>`);
+        go.onclick = async () => { await api("/episodes/transcribe", { method: "POST", body: { ids: [ep.id] } }).catch((e) => toast(e.message, { error: true })); tracks(); };
+        acts.append(go);
+      }
+      if (own) {
+        const drop = h(`<button type="button" class="ghost icon small" title="Take out of the lesson" aria-label="Take out of the lesson">${icon("close", 14)}</button>`);
+        drop.onclick = async () => {
+          if (!(await confirmBox(t("Take “{0}” out of the lesson?", tr.title), tr.kind === "file" ? t("Its audio file is removed too.") : t("It stays in Content."), { ok: t("Take out"), danger: true }))) return;
+          if (tr.kind === "file") await api(`/episodes/${ep.id}`, { method: "DELETE" }).catch(() => null);
+          rec = await saveLesson({ ...rec, tracks: rec.tracks.filter((x) => x.uid !== tr.uid) });
+          tracks();
+        };
+        acts.append(drop);
+      }
+    }
+  }
+
+  function questionEl(q, n) {
+    const answer = rec.answers[q.id];
+    const m = checking ? mark(q, rec.key, answer) : "";
+    const wrap = h(`<fieldset class="lsn-q${m ? ` lsn-${m}` : ""}"><legend><span class="lsn-qn"></span> <span class="lsn-qp"></span></legend><div class="lsn-qa"></div></fieldset>`);
+    wrap.querySelector(".lsn-qn").textContent = `${q.number || n + 1}.`;
+    const prompt = wrap.querySelector(".lsn-qp");
+    prompt.textContent = q.prompt;
+    slots.push({ el: prompt, text: q.prompt });
+    prompt.dir = dir(q.prompt);
+    const area = wrap.querySelector(".lsn-qa");
+    const name = `lsn-${rec.id}-${q.id}`;
+    if (q.kind === "text") {
+      const box = q.lines > 1 ? h(`<textarea rows="${Math.min(10, q.lines + 1)}"></textarea>`) : h(`<input type="text">`);
+      box.value = typeof answer === "string" ? answer : "";
+      box.dir = "auto";
+      if (rec.lang) box.lang = rec.lang;
+      box.setAttribute("aria-label", t("Your answer"));
+      box.placeholder = t("Your answer");
+      box.oninput = () => { rec = { ...rec, answers: { ...rec.answers, [q.id]: box.value } }; if (!box.value) delete rec.answers[q.id]; keep(); };
+      area.append(box);
+      if (checking && typeof rec.key[q.id] === "string") {
+        const k = h(`<p class="small lsn-key"></p>`);
+        k.textContent = t("Answer: {0}", rec.key[q.id]);
+        area.append(k);
+      }
+    } else {
+      const many = q.kind === "multi";
+      for (const o of q.options) {
+        const on = many ? Array.isArray(answer) && answer.includes(o.id) : answer === o.id;
+        const right = checking && rec.key[q.id] !== undefined && [].concat(rec.key[q.id]).includes(o.id);
+        const opt = h(`<label class="lsn-opt${right ? " lsn-right-opt" : ""}"><input type="${many ? "checkbox" : "radio"}" name="${esc(name)}" value="${esc(o.id)}"${on ? " checked" : ""}>
+          <span class="lsn-ol"></span><span class="lsn-ot"></span></label>`);
+        opt.querySelector(".lsn-ol").textContent = optionLabel(o.label);
+        opt.querySelector(".lsn-ot").textContent = o.text;
+        slots.push({ el: opt.querySelector(".lsn-ot"), text: o.text });
+        opt.querySelector(".lsn-ot").dir = dir(o.text);
+        opt.querySelector("input").onchange = () => {
+          const picked = [...area.querySelectorAll("input:checked")].map((i) => i.value);
+          const answers = { ...rec.answers };
+          if (!picked.length) delete answers[q.id]; else answers[q.id] = many ? picked : picked[0];
+          rec = { ...rec, answers };
+          keep();
+          if (checking) paintBody();
+        };
+        area.append(opt);
+      }
+    }
+    if (m) {
+      const tag = h(`<p class="small lsn-mark"></p>`);
+      tag.textContent = m === "right" ? t("Right") : m === "wrong" ? t("Not right") : rec.from ? t("Your teacher reads this one") : t("Written answers aren't marked.");
+      area.append(tag);
+    } else if (checking && q.kind !== "text" && rec.key && rec.key[q.id] !== undefined) {
+      // (Checking, and not answered yet: the mark's line is there already, unseen, so picking an answer doesn't push
+      // the questions under this one down by a line. The owner, 2026-12-01: "Fix all issues like this where things
+      // shift when selecting a response".)
+      const tag = h(`<p class="small lsn-mark" aria-hidden="true" style="visibility: hidden"></p>`);
+      tag.textContent = t("Not right");
+      area.append(tag);
+    }
+    return wrap;
+  }
+
+  /** The Page / Text switch (prototype file_pages): the file as its real pages, or as text with its questions. */
+  function modeSwitch() {
+    const sw = h(`<div class="segmented pv-switch" role="radiogroup" aria-label="Show the file as">
       <button type="button" class="seg-btn" role="radio" data-v="page">Page</button>
-      <button type="button" class="seg-btn" role="radio" data-v="text">Text</button></div>`);for(const n of t.querySelectorAll("button")){const s=n.dataset.v==="page"===j;n.classList.toggle("on",s),n.setAttribute("aria-checked",String(s)),n.onclick=()=>{if(n.dataset.v==="page"!==j){j=n.dataset.v==="page";try{localStorage.setItem(ie,j?"page":"text")}catch{}q()}}}return t}function Te(t){let n={};const s=l('<div class="lsn-sec lsn-words-sec pv-row"><span></span></div>');if(Y){const u=l(`<button type="button" class="btn ghost small">${w("plus",16)} <span>Add an answer space</span></button>`),f=l('<button type="button" class="btn small">Done</button>');u.onclick=()=>{x&&x.add()},f.onclick=()=>{Y=!1,q()},s.firstElementChild.replaceWith(u),s.append(f)}else{s.firstElementChild.replaceWith(pe());const u=l(`<button type="button" class="btn ghost small">${w("edit",16)} <span>Answer spaces</span></button>`);u.onclick=()=>{Y=!0,q()},s.append(u);const f=l(`<button type="button" class="btn ghost small">${w("print",16)} <span>Print or save as PDF</span></button>`);f.onclick=async()=>{const b=f.querySelector("span"),m=b.textContent;f.disabled=!0;try{const{printPages:k}=await import("../pageprint.js"),C=await k(N,{answers:n,edits:e.sheet&&e.sheet.f||{},onStep:(S,W)=>{b.textContent=o("Making page {0} of {1}…",S,W)}});await Ie(C,`${String(e.title||"Lesson").replace(/[/:*?"<>|]+/g," ").trim()||"Lesson"}.pdf`)}catch{g(o("The PDF couldn't be made."),{error:!0})}finally{b.textContent=m,f.disabled=!1}},s.append(f);const p=ye();p&&s.append(p)}t.append(s);const a=e.sheet&&e.sheet.f||{};if(!Y&&e.questions.length&&!N.some(u=>Ne(u,a).length)){const u=l('<p class="small muted pv-note"></p>');u.textContent=e.questions.length===1?o("Answer its question in Text."):o("Answer its {0} questions in Text.",e.questions.length),t.append(u)}const r=l('<div class="pv-host"></div>');t.append(r);const i=He(N,e.questions,a),d=new Map(e.questions.map(u=>[u.id,u])),h=u=>{const f=e.answers[u.qid];return u.opt===void 0?typeof f=="string"?f:"":(Array.isArray(f)?f.includes(u.opt):f===u.opt)?"x":""},c={...e.sheet&&e.sheet.a||{}};let y=!1;for(const[u,f]of i){if(!c[u])continue;const p=d.get(f.qid);if(e.answers[p.id]===void 0){const b=f.opt===void 0?c[u]:p.kind==="multi"?[f.opt]:f.opt;e={...e,answers:{...e.answers,[p.id]:b}}}else if(h(f)!==c[u])continue;delete c[u],y=!0}y&&(e={...e,sheet:{...e.sheet||{},a:c}},R()),n={...c};for(const[u,f]of i)n[u]=h(f);x=tt(r,N,{lang:e.lang||"",answers:n,onAnswer:(u,f)=>{const p=i.get(u);if(p){const m=d.get(p.qid),k={...e.answers};if(p.opt===void 0)f?k[m.id]=f:delete k[m.id];else if(m.kind==="multi"){const C=new Set([].concat(k[m.id]||[]));f?C.add(p.opt):C.delete(p.opt);const S=m.options.map(W=>W.id).filter(W=>C.has(W));S.length?k[m.id]=S:delete k[m.id]}else f?k[m.id]=p.opt:k[m.id]===p.opt&&delete k[m.id];if(e={...e,answers:k},R(),p.opt!==void 0&&x)for(const[C,S]of i)S.qid===m.id&&C!==u&&x.set(C,h(S));return}const b={...e.sheet&&e.sheet.a||{}};f?b[u]=f:delete b[u],e={...e,sheet:{...e.sheet||{},a:b}},R()},fields:a,onFields:(u,f)=>{e={...e,sheet:{...e.sheet||{},f:{...e.sheet&&e.sheet.f||{},[u]:f}}},R()}}),Y&&x.edit(!0),F=x.slots,E?Promise.resolve(E.paint(F)).then(()=>{x&&x.fit()}):x.fit(),z()}function q(){const t=P(".lsn-body");if(x&&(x.close(),x=null),t.innerHTML="",F=[],N&&j){Te(t);return}if(E&&(v.length||e.questions.length)){const s=l(`<div class="lsn-sec lsn-words-sec">${v.length?"<h3>Passage</h3>":"<span></span>"}</div>`);N&&s.firstElementChild.replaceWith(pe());const a=ye();a&&s.append(a),t.append(s)}else if(v.length&&_){const s=l(`<div class="lsn-sec"><h3>Passage</h3><a class="btn ghost small" href="#/episode/${H(_.id)}">${w("book",16)} <span>Read with word help</span></a></div>`);t.append(s)}let n=0;for(const s of he(v,e.questions,L("lesson_links")?e.spots||[]:[])){if(s.type==="spot"){t.append(Se(s.spot));continue}if(s.type==="block"){const a=String(s.block.kind||"p").split("|")[0],r=/^h[1-3]$/.test(a)?a==="h1"?"h3":"h4":a==="li"?"p":a==="q"?"blockquote":"p",i=document.createElement(r);i.className=`lsn-p${a==="li"?" lsn-li":""}`,i.textContent=s.block.text,i.dir=K(s.block.text),F.push({el:i,text:s.block.text}),e.lang&&/[^\u0000-\u024f\u2000-\u206f]/u.test(s.block.text)&&(i.lang=e.lang),t.append(i)}else t.append($e(s.q,n++))}!e.questions.length&&!v.length&&t.append(l('<p class="small muted">This lesson has no text. Add questions with Edit questions.</p>')),E&&E.paint(F),z()}function z(){const t=P(".lsn-foot");if(t.innerHTML="",e.from&&e.questions.length){const n=l('<button type="button" class="primary"></button>');n.textContent=e.handed?o("Hand in again"):o("Hand in"),n.onclick=Ce,t.append(n)}if(T&&e.questions.some(n=>e.key[n.id]!==void 0)){const n=l('<button type="button"></button>');n.textContent=A?o("Hide the answers"):o("Check my answers"),n.onclick=()=>{if(A=!A,q(),A){const s=We(e.questions,e.key,e.answers);g(o("{0} right, {1} not right, {2} not answered yet.",s.right,s.wrong,s.blank))}},t.append(n)}if(T){const n=l(`<button type="button">${w("edit",16)} <span>Edit questions</span></button>`);n.onclick=()=>Qe(e,v,{onSave:async(s,a)=>{e=await $({...e,questions:s,key:a}),q(),V()}}),t.append(n)}if(re){const n=l(`<button type="button">${w("send",16)} <span>Send to a class</span></button>`);n.onclick=()=>Ae(),t.append(n)}}async function Ce(){const t=e.questions.length-Object.keys(e.answers).length;if(await G(o("Hand in {0}?",e.title),t>0?o("{0} questions have no answer yet. Your teacher sees what you hand in.",t):o("Your teacher sees your answers. You can still change them and hand in again."),{ok:o("Hand in")}))try{await(await import("../dlilessons.js")).saveWork(e.from.lesson,e.answers,!0),e=await $({...e,handed:Date.now()/1e3}),X(),z(),g(o("Handed in."))}catch(n){g(n.message,{error:!0})}}function V(){const t=P(".lsn-sent");if(t.innerHTML="",t.hidden=!re||!e.sent.length,!t.hidden){t.append(l("<h3>Sent to</h3>"));for(const n of e.sent){const s=l(`<div class="lsn-sent-row"><span><strong></strong> <span class="small muted"></span></span><span class="lsn-sent-acts">
+      <button type="button" class="seg-btn" role="radio" data-v="text">Text</button></div>`);
+    for (const b of sw.querySelectorAll("button")) {
+      const on = (b.dataset.v === "page") === pageMode;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", String(on));
+      b.onclick = () => {
+        if ((b.dataset.v === "page") === pageMode) return;
+        pageMode = b.dataset.v === "page";
+        try { localStorage.setItem(modeKey, pageMode ? "page" : "text"); } catch { /* kept for now only */ }
+        paintBody();
+      };
+    }
+    return sw;
+  }
+
+  /** The file as its pages, with their lines as the page's words. "Answer spaces" (the owner's 7A, next to the switch:
+   *  22A) changes the places to answer: + Add an answer space, and Done to go back to answering. */
+  function paintPages(body) {
+    let onPage = {}; // (the answers as the pages show them: set below, and kept up to date by the page view)
+    const row = h(`<div class="lsn-sec lsn-words-sec pv-row"><span></span></div>`);
+    if (spaceEdit) {
+      const add = h(`<button type="button" class="btn ghost small">${icon("plus", 16)} <span>Add an answer space</span></button>`);
+      const done = h(`<button type="button" class="btn small">Done</button>`);
+      add.onclick = () => { if (sheet) sheet.add(); };
+      done.onclick = () => { spaceEdit = false; paintBody(); };
+      row.firstElementChild.replaceWith(add);
+      row.append(done);
+    } else {
+      row.firstElementChild.replaceWith(modeSwitch());
+      const ed = h(`<button type="button" class="btn ghost small">${icon("edit", 16)} <span>Answer spaces</span></button>`);
+      ed.onclick = () => { spaceEdit = true; paintBody(); };
+      row.append(ed);
+      // The owner's 8B: the pages with the answers written in, as a PDF made on this device, to print or to send
+      // (the computer: a save dialog; the phones: the share sheet; the web app: a download). Nothing is sent anywhere.
+      const pr = h(`<button type="button" class="btn ghost small">${icon("print", 16)} <span>Print or save as PDF</span></button>`);
+      pr.onclick = async () => {
+        const label = pr.querySelector("span");
+        const was = label.textContent;
+        pr.disabled = true;
+        try {
+          const { printPages } = await import("../pageprint.js");
+          const blob = await printPages(pages, { answers: onPage, edits: (rec.sheet && rec.sheet.f) || {},
+            onStep: (i, n) => { label.textContent = t("Making page {0} of {1}…", i, n); } });
+          await saveFile(blob, `${String(rec.title || "Lesson").replace(/[/:*?"<>|]+/g, " ").trim() || "Lesson"}.pdf`);
+        } catch {
+          toast(t("The PDF couldn't be made."), { error: true });
+        } finally {
+          label.textContent = was;
+          pr.disabled = false;
+        }
+      };
+      row.append(pr);
+      const sw = tapSwitch();
+      if (sw) row.append(sw);
+    }
+    body.append(row);
+    const placed = (rec.sheet && rec.sheet.f) || {};
+    if (!spaceEdit && rec.questions.length && !pages.some((pg) => fieldsOf(pg, placed).length)) { // (a sheet answered on its pages needs no note)
+      const note = h(`<p class="small muted pv-note"></p>`);
+      note.textContent = rec.questions.length === 1 ? t("Answer its question in Text.") : t("Answer its {0} questions in Text.", rec.questions.length);
+      body.append(note);
+    }
+    const host = h(`<div class="pv-host"></div>`);
+    body.append(host);
+    // The owner's 17B: a place on the page that belongs to one of the lesson's questions (pagelayout.js linkFields)
+    // shows and changes that question's answer, the same one the Text view has. On a class lesson too (27A): its pages
+    // came with it from the teacher (pagepack.js), and Hand in sends the answers written on them.
+    const links = linkFields(pages, rec.questions, placed);
+    const qOf = new Map(rec.questions.map((q) => [q.id, q]));
+    const shown = (l) => {
+      const a = rec.answers[l.qid];
+      if (l.opt === undefined) return typeof a === "string" ? a : "";
+      return (Array.isArray(a) ? a.includes(l.opt) : a === l.opt) ? "x" : "";
+    };
+    // (answers typed on the page before it was linked: moved to their question when it has none yet)
+    const pageA = { ...((rec.sheet && rec.sheet.a) || {}) };
+    let moved = false;
+    for (const [id, l] of links) {
+      if (!pageA[id]) continue;
+      const q = qOf.get(l.qid);
+      if (rec.answers[q.id] === undefined) {
+        const v = l.opt === undefined ? pageA[id] : q.kind === "multi" ? [l.opt] : l.opt;
+        rec = { ...rec, answers: { ...rec.answers, [q.id]: v } };
+      } else if (shown(l) !== pageA[id]) continue;
+      delete pageA[id];
+      moved = true;
+    }
+    if (moved) { rec = { ...rec, sheet: { ...(rec.sheet || {}), a: pageA } }; keep(); }
+    onPage = { ...pageA };
+    for (const [id, l] of links) onPage[id] = shown(l);
+    sheet = pageView(host, pages, { lang: rec.lang || "", answers: onPage,
+      onAnswer: (id, text) => {
+        const l = links.get(id);
+        if (l) {
+          const q = qOf.get(l.qid);
+          const answers = { ...rec.answers };
+          if (l.opt === undefined) { if (text) answers[q.id] = text; else delete answers[q.id]; }
+          else if (q.kind === "multi") {
+            const on = new Set([].concat(answers[q.id] || []));
+            if (text) on.add(l.opt); else on.delete(l.opt);
+            const list = q.options.map((o) => o.id).filter((o) => on.has(o));
+            if (list.length) answers[q.id] = list; else delete answers[q.id];
+          } else if (text) answers[q.id] = l.opt;
+          else if (answers[q.id] === l.opt) delete answers[q.id];
+          rec = { ...rec, answers };
+          keep();
+          if (l.opt !== undefined && sheet) for (const [fid, m] of links) if (m.qid === q.id && fid !== id) sheet.set(fid, shown(m));
+          return;
+        }
+        const a = { ...((rec.sheet && rec.sheet.a) || {}) };
+        if (text) a[id] = text; else delete a[id];
+        rec = { ...rec, sheet: { ...(rec.sheet || {}), a } };
+        keep(); // (saved on this device and synced like the lesson's other answers; never sent to anyone)
+      },
+      // (the places to answer on a page changed by hand: kept with the answers, so they come back the same)
+      fields: placed,
+      onFields: (n, list) => {
+        rec = { ...rec, sheet: { ...(rec.sheet || {}), f: { ...((rec.sheet && rec.sheet.f) || {}), [n]: list } } };
+        keep();
+      } });
+    if (spaceEdit) sheet.edit(true);
+    slots = sheet.slots;
+    if (words) Promise.resolve(words.paint(slots)).then(() => { if (sheet) sheet.fit(); });
+    else sheet.fit();
+    foot();
+  }
+
+  function paintBody() {
+    const body = $(".lsn-body");
+    if (sheet) { sheet.close(); sheet = null; }
+    body.innerHTML = "";
+    slots = [];
+    if (pages && pageMode) { paintPages(body); return; }
+    if (words && (blocks.length || rec.questions.length)) {
+      // (prototype lesson_words: the words are tappable right here, so no separate reader; the Tap words switch sits
+      // where its button was)
+      const row = h(`<div class="lsn-sec lsn-words-sec">${blocks.length ? "<h3>Passage</h3>" : "<span></span>"}</div>`);
+      if (pages) row.firstElementChild.replaceWith(modeSwitch());
+      const sw = tapSwitch();
+      if (sw) row.append(sw);
+      body.append(row);
+    } else if (blocks.length && passageEp) {
+      const read = h(`<div class="lsn-sec"><h3>Passage</h3><a class="btn ghost small" href="#/episode/${esc(passageEp.id)}">${icon("book", 16)} <span>Read with word help</span></a></div>`);
+      body.append(read);
+    }
+    let n = 0;
+    for (const it of bodyOf(blocks, rec.questions, feature("lesson_links") ? rec.spots || [] : [])) {
+      if (it.type === "spot") { body.append(spotEl(it.spot)); continue; }
+      if (it.type === "block") {
+        const kind = String(it.block.kind || "p").split("|")[0];
+        const tag = /^h[1-3]$/.test(kind) ? (kind === "h1" ? "h3" : "h4") : kind === "li" ? "p" : kind === "q" ? "blockquote" : "p";
+        const p = document.createElement(tag);
+        p.className = `lsn-p${kind === "li" ? " lsn-li" : ""}`;
+        p.textContent = it.block.text;
+        p.dir = dir(it.block.text);
+        slots.push({ el: p, text: it.block.text });
+        // (the lesson's language on its own text only, not on an English instruction: its font and line height follow)
+        if (rec.lang && /[^\u0000-\u024f\u2000-\u206f]/u.test(it.block.text)) p.lang = rec.lang;
+        body.append(p);
+      } else body.append(questionEl(it.q, n++));
+    }
+    if (!rec.questions.length && !blocks.length) body.append(h(`<p class="small muted">This lesson has no text. Add questions with Edit questions.</p>`));
+    if (words) words.paint(slots);
+    foot();
+  }
+
+  function foot() {
+    const f = $(".lsn-foot");
+    f.innerHTML = "";
+    if (rec.from && rec.questions.length) {
+      const hand = h(`<button type="button" class="primary"></button>`);
+      hand.textContent = rec.handed ? t("Hand in again") : t("Hand in");
+      hand.onclick = handIn;
+      f.append(hand);
+    }
+    if (own && rec.questions.some((q) => rec.key[q.id] !== undefined)) {
+      const chk = h(`<button type="button"></button>`);
+      chk.textContent = checking ? t("Hide the answers") : t("Check my answers");
+      chk.onclick = () => {
+        checking = !checking;
+        paintBody();
+        if (checking) {
+          const s = tally(rec.questions, rec.key, rec.answers);
+          toast(t("{0} right, {1} not right, {2} not answered yet.", s.right, s.wrong, s.blank));
+        }
+      };
+      f.append(chk);
+    }
+    if (own) {
+      const edit = h(`<button type="button">${icon("edit", 16)} <span>Edit questions</span></button>`);
+      edit.onclick = () => openQuestionEditor(rec, blocks, { onSave: async (questions, key) => { rec = await saveLesson({ ...rec, questions, key }); paintBody(); paintSent(); } });
+      f.append(edit);
+    }
+    if (teacher) {
+      const send = h(`<button type="button">${icon("send", 16)} <span>Send to a class</span></button>`);
+      send.onclick = () => chooseClass();
+      f.append(send);
+    }
+  }
+
+  async function handIn() {
+    const left = rec.questions.length - Object.keys(rec.answers).length;
+    if (!(await confirmBox(t("Hand in {0}?", rec.title), left > 0 ? t("{0} questions have no answer yet. Your teacher sees what you hand in.", left)
+      : t("Your teacher sees your answers. You can still change them and hand in again."), { ok: t("Hand in") }))) return;
+    try {
+      await (await import("../dlilessons.js")).saveWork(rec.from.lesson, rec.answers, true);
+      rec = await saveLesson({ ...rec, handed: Date.now() / 1000 });
+      head(); foot();
+      toast(t("Handed in."));
+    } catch (e) { toast(e.message, { error: true }); }
+  }
+
+  // ---------------------------------------------------------------- a teacher sends it
+  function paintSent() {
+    const box = $(".lsn-sent");
+    box.innerHTML = "";
+    box.hidden = !teacher || !rec.sent.length;
+    if (box.hidden) return;
+    box.append(h(`<h3>Sent to</h3>`));
+    for (const s of rec.sent) {
+      const row = h(`<div class="lsn-sent-row"><span><strong></strong> <span class="small muted"></span></span><span class="lsn-sent-acts">
         <button type="button" class="primary small" data-a="answers">See answers</button>
         <button type="button" class="small" data-a="again">Send the corrected copy</button>
-        <button type="button" class="ghost danger small" data-a="back">Take back</button></span></div>`);s.querySelector("strong").textContent=n.class_name,s.querySelector(".muted").textContent=o("Version {0}",n.version),s.onclick=async a=>{const r=a.target.closest("button")&&a.target.closest("button").dataset.a;if(r==="answers")(await import("./lessonteach.js")).openLessonReport(n.lesson,{rec:e,blocks:v});else if(r==="again")ue({id:n.cls,name:n.class_name},n);else if(r==="back"){if(!await G(o("Take {0} back from {1}?",e.title,n.class_name),o("It disappears for the students, with their answers. Your copy stays here."),{ok:o("Take back"),danger:!0}))return;try{await(await import("../dlilessons.js")).removeSent(n.cls,n.lesson),e=await $({...e,sent:e.sent.filter(i=>i.lesson!==n.lesson)}),V()}catch(i){g(i.message,{error:!0})}}},t.append(s)}}}function Ae(){const t=(ae.teacher||[]).filter(s=>!e.sent.some(a=>a.cls===s.id));if(!t.length){g(o("It's been sent to all your classes. To send a changed copy, use Send the corrected copy."));return}const n=ne({title:o("Send to a class")});n.body.append(l('<p class="small muted">The students get the passage, its audio with the transcripts as you corrected them, and the questions. The answer key stays with you.</p>'));for(const s of t){const a=l('<button type="button" class="lsn-class"></button>');a.textContent=s.name,a.onclick=()=>{n.close(),ue(s,null)},n.body.append(a)}}async function ue(t,n){const s=ne({title:o("Sending to {0}",t.name),canClose:!1}),a=l('<p class="lsn-step"></p>'),r=l('<div class="progress"><i style="width:0%"></i></div>');s.body.append(a,r);try{a.textContent=o("Getting the tracks ready…");const i=[];for(const[p,b]of e.tracks.entries()){const m=await te(b.uid);if(!m)throw new Error(o("“{0}” isn't on this device yet. Wait for the sync, then send again.",b.title));const k=m.status==="done"?Ke(await J(`/episodes/${m.id}/transcript`)):null,C=Ve(m).kind,S={title:b.title||m.title,kind:C==="episode"?"file":C,segments:k&&k.segments?k.segments:null,mime:m.audio_type||""};S.kind==="file"?n&&n.tracks[p]===b.uid||(S.blob=await Ue(m)):S.kind==="youtube"?S.youtube={id:ot(m.audio_url),title:m.title,channel:m.description||""}:S.podcast={feed_url:m.feed_url,guid:m.guid,audio_url:m.audio_url,title:m.title,image:m.image||""},i.push(S)}const d=await import("../dlilessons.js"),{trackFileName:h}=await import("../lessons.js"),c=i.map((p,b)=>p.kind==="file"&&!p.blob?h(b+1,"",p.mime):"").filter(Boolean);let y=[];if(L("file_pages")){const p=await import("../pagestore.js").then(b=>b.readPages(e.id)).catch(()=>null);p&&(y=await(await import("../pagepack.js")).packPages(p,e.sheet&&e.sheet.f||{}))}const u=await d.sendLesson({classId:t.id,rec:e,blocks:v,tracks:i,existing:n?n.lesson:null,keepFiles:c,pages:y,onStep:p=>{a.textContent=p.done<p.of?o("Uploading {0}…",p.name||""):o("Done."),r.firstElementChild.style.width=`${Math.round(100*p.done/Math.max(1,p.of))}%`}}),f={lesson:u.lesson,cls:t.id,class_name:t.name,version:u.version,at:Date.now()/1e3,tracks:e.tracks.map(p=>p.uid)};e=await $({...e,sent:[...e.sent.filter(p=>p.lesson!==u.lesson),f]}),s.close(),g(n?o("The corrected copy is on its way to {0}.",t.name):o("Sent to {0}.",t.name)),V()}catch(i){s.close(),g(i.message||o("That didn't work. Try again in a moment."),{error:!0})}}function Ee(t){const n=ne({title:e.title}),s=[];T&&s.push(["rename",o("Rename")],["text",o("Correct the passage's text")]),T&&s.push(["ai",o("Find the questions with my AI")]),s.push(["remove",o("Remove the lesson")]);for(const[a,r]of s){const i=l(`<button type="button" class="lsn-menu-item${a==="remove"?" danger":""}"></button>`);i.textContent=r,i.onclick=async()=>{if(n.close(),a==="rename"){const{askName:d}=await import("./modal.js"),h=(await d(o("Rename the lesson"),o("Title"),{value:e.title,ok:o("Save")})).trim();h&&h!==e.title&&(e=await $({...e,title:h}),await se(e,v),X())}else if(a==="text")Xe(e,v,{onSave:async d=>{await se(e,d),v=d,q()}});else if(a==="ai")Pe();else if(a==="remove"){if(!await G(o("Remove {0}?",e.title),e.from?o("It's removed from this device and your others. Your teacher keeps what you handed in."):o("Its passage, questions, answers and own audio files are removed from this device and your others."),{ok:o("Remove"),danger:!0}))return;await Ge(e),oe()}},n.body.append(i)}}async function Pe(){const{lessonPrompt:t,readLessonAnswer:n}=await import("../lessonai.js"),{askAi:s}=await import("../define-service.js"),{LANGUAGES:a}=await import("../languages.js"),r=a[e.lang]&&(a[e.lang].english||a[e.lang].name)||"the lesson's language",i=he(v,e.questions).map(d=>d.type==="block"?d.block.text:[`${d.q.number||""} ${d.q.prompt}`.trim(),...d.q.options.map(h=>`${me(h.label)} ${h.text}`.trim())].join(`
-`)).join(`
+        <button type="button" class="ghost danger small" data-a="back">Take back</button></span></div>`);
+      row.querySelector("strong").textContent = s.class_name;
+      row.querySelector(".muted").textContent = t("Version {0}", s.version);
+      row.onclick = async (e) => {
+        const a = e.target.closest("button") && e.target.closest("button").dataset.a;
+        if (a === "answers") (await import("./lessonteach.js")).openLessonReport(s.lesson, { rec, blocks });
+        else if (a === "again") sendTo({ id: s.cls, name: s.class_name }, s);
+        else if (a === "back") {
+          if (!(await confirmBox(t("Take {0} back from {1}?", rec.title, s.class_name), t("It disappears for the students, with their answers. Your copy stays here."), { ok: t("Take back"), danger: true }))) return;
+          try {
+            await (await import("../dlilessons.js")).removeSent(s.cls, s.lesson);
+            rec = await saveLesson({ ...rec, sent: rec.sent.filter((x) => x.lesson !== s.lesson) });
+            paintSent();
+          } catch (err) { toast(err.message, { error: true }); }
+        }
+      };
+      box.append(row);
+    }
+  }
 
-`);if(await G(o("Find the questions with your AI?"),o("The lesson's text goes to your AI provider only, to be read, and isn't kept. What it finds replaces the questions; you can check them after."),{ok:o("Find them")})){g(o("Asking your AI…"));try{const d=n(await s(t(i,{study:r})));if(!d.items.some(y=>y.type==="q")){g(o("Your AI found no questions in it."),{error:!0});return}const{splitItems:h}=await import("../lessons.js"),c=h(d.items);await se(e,c.blocks),v=c.blocks,e=await $({...e,questions:c.questions,key:d.key,answers:{}}),q(),g(o("{0} questions found. Check them with Edit questions.",c.questions.length))}catch(d){g(d.message,{error:!0})}}}X(),L("lesson_links")&&(I=Je(e),P(".lsn-meta").after(I.el)),L("lesson_words")&&(M.classList.add("lsn-words"),E=et(M,P(".lsn-body"),{lang:()=>e.lang||(_&&_.language?nt(_):"")||at(),title:()=>e.title,episodeId:()=>_?_.id:""})),D(),V();const Le=L("file_pages")&&E?import("../pagestore.js").then(t=>t.readPages(e.id)).catch(()=>null):Promise.resolve(null);Promise.all([je(e),Le]).then(([t,n])=>{U&&(v=t.blocks,_=t.episode,N=n,q())}).catch(()=>{U&&q()});const _e=T?ze(M,{label:"Drop to add audio to this lesson",hint:"MP3, M4A, WAV, OGG… Each file becomes a track.",accept:`audio/*,${ee.map(t=>`.${t}`).join(",")}`,wrongKind:"That isn't an audio file. Drop audio files here, such as MP3s.",onFiles:t=>Z(t),say:g}):()=>{};return()=>{U=!1,_e(),I&&I.destroy(),E&&E.close(),x&&x.close(),de()}}
-//# sourceMappingURL=lessonview.js.map
+  function chooseClass() {
+    const classes = (roles.teacher || []).filter((c) => !rec.sent.some((s) => s.cls === c.id));
+    if (!classes.length) { toast(t("It's been sent to all your classes. To send a changed copy, use Send the corrected copy.")); return; }
+    const box = openModal({ title: t("Send to a class") });
+    box.body.append(h(`<p class="small muted">The students get the passage, its audio with the transcripts as you corrected them, and the questions. The answer key stays with you.</p>`));
+    for (const c of classes) {
+      const b = h(`<button type="button" class="lsn-class"></button>`);
+      b.textContent = c.name;
+      b.onclick = () => { box.close(); sendTo(c, null); };
+      box.body.append(b);
+    }
+  }
+
+  async function sendTo(klass, before) {
+    const box = openModal({ title: t("Sending to {0}", klass.name), canClose: false });
+    const say = h(`<p class="lsn-step"></p>`);
+    const bar = h(`<div class="progress"><i style="width:0%"></i></div>`);
+    box.body.append(say, bar);
+    try {
+      say.textContent = t("Getting the tracks ready…");
+      const parts = [];
+      for (const [n, tr] of rec.tracks.entries()) {
+        const ep = await episodeByUid(tr.uid);
+        if (!ep) throw new Error(t("“{0}” isn't on this device yet. Wait for the sync, then send again.", tr.title));
+        const tx = ep.status === "done" ? packTranscript(await api(`/episodes/${ep.id}/transcript`)) : null;
+        const kind = trackOfEpisode(ep).kind;
+        const part = { title: tr.title || ep.title, kind: kind === "episode" ? "file" : kind, segments: tx && tx.segments ? tx.segments : null, mime: ep.audio_type || "" };
+        if (part.kind === "file") {
+          const kept = before && before.tracks[n] === tr.uid;
+          if (!kept) part.blob = await trackBlob(ep);
+        } else if (part.kind === "youtube") part.youtube = { id: youTubeId(ep.audio_url), title: ep.title, channel: ep.description || "" };
+        else part.podcast = { feed_url: ep.feed_url, guid: ep.guid, audio_url: ep.audio_url, title: ep.title, image: ep.image || "" };
+        parts.push(part);
+      }
+      const dl = await import("../dlilessons.js");
+      const { trackFileName } = await import("../lessons.js");
+      const keepNames = parts.map((p, n) => (p.kind === "file" && !p.blob ? trackFileName(n + 1, "", p.mime) : "")).filter(Boolean);
+      // (the lesson's pages go with it, with the places to answer as they stand here: the owner's 27A)
+      let sheets = [];
+      if (feature("file_pages")) {
+        const kept = await import("../pagestore.js").then((m) => m.readPages(rec.id)).catch(() => null);
+        if (kept) sheets = await (await import("../pagepack.js")).packPages(kept, (rec.sheet && rec.sheet.f) || {});
+      }
+      const out = await dl.sendLesson({ classId: klass.id, rec, blocks, tracks: parts, existing: before ? before.lesson : null, keepFiles: keepNames, pages: sheets,
+        onStep: (s) => { say.textContent = s.done < s.of ? t("Uploading {0}…", s.name || "") : t("Done."); bar.firstElementChild.style.width = `${Math.round(100 * s.done / Math.max(1, s.of))}%`; } });
+      const entry = { lesson: out.lesson, cls: klass.id, class_name: klass.name, version: out.version, at: Date.now() / 1000, tracks: rec.tracks.map((x) => x.uid) };
+      rec = await saveLesson({ ...rec, sent: [...rec.sent.filter((x) => x.lesson !== out.lesson), entry] });
+      box.close();
+      toast(before ? t("The corrected copy is on its way to {0}.", klass.name) : t("Sent to {0}.", klass.name));
+      paintSent();
+    } catch (e) {
+      box.close();
+      toast(e.message || t("That didn't work. Try again in a moment."), { error: true });
+    }
+  }
+
+  // ---------------------------------------------------------------- the ⋯ menu
+  function moreMenu(anchor) {
+    const box = openModal({ title: rec.title });
+    const items = [];
+    if (own) items.push(["rename", t("Rename")], ["text", t("Correct the passage's text")]);
+    if (own) items.push(["ai", t("Find the questions with my AI")]);
+    items.push(["remove", t("Remove the lesson")]);
+    for (const [a, label] of items) {
+      const b = h(`<button type="button" class="lsn-menu-item${a === "remove" ? " danger" : ""}"></button>`);
+      b.textContent = label;
+      b.onclick = async () => {
+        box.close();
+        if (a === "rename") {
+          const { askName } = await import("./modal.js");
+          const name = (await askName(t("Rename the lesson"), t("Title"), { value: rec.title, ok: t("Save") })).trim();
+          if (name && name !== rec.title) { rec = await saveLesson({ ...rec, title: name }); await savePassage(rec, blocks); head(); }
+        } else if (a === "text") {
+          openPassageEditor(rec, blocks, { onSave: async (next) => { await savePassage(rec, next); blocks = next; paintBody(); } });
+        } else if (a === "ai") {
+          aiQuestions();
+        } else if (a === "remove") {
+          if (!(await confirmBox(t("Remove {0}?", rec.title), rec.from ? t("It's removed from this device and your others. Your teacher keeps what you handed in.")
+            : t("Its passage, questions, answers and own audio files are removed from this device and your others."), { ok: t("Remove"), danger: true }))) return;
+          await removeLesson(rec);
+          back();
+        }
+      };
+      box.body.append(b);
+    }
+    void anchor;
+  }
+
+  async function aiQuestions() {
+    const { lessonPrompt, readLessonAnswer } = await import("../lessonai.js");
+    const { askAi } = await import("../define-service.js");
+    const { LANGUAGES } = await import("../languages.js");
+    const study = (LANGUAGES[rec.lang] && (LANGUAGES[rec.lang].english || LANGUAGES[rec.lang].name)) || "the lesson's language";
+    const text = bodyOf(blocks, rec.questions).map((it) => (it.type === "block" ? it.block.text
+      : [`${it.q.number || ""} ${it.q.prompt}`.trim(), ...it.q.options.map((o) => `${optionLabel(o.label)} ${o.text}`.trim())].join("\n"))).join("\n\n");
+    if (!(await confirmBox(t("Find the questions with your AI?"), t("The lesson's text goes to your AI provider only, to be read, and isn't kept. What it finds replaces the questions; you can check them after."), { ok: t("Find them") }))) return;
+    toast(t("Asking your AI…"));
+    try {
+      const got = readLessonAnswer(await askAi(lessonPrompt(text, { study })));
+      if (!got.items.some((x) => x.type === "q")) { toast(t("Your AI found no questions in it."), { error: true }); return; }
+      const { splitItems } = await import("../lessons.js");
+      const split = splitItems(got.items);
+      await savePassage(rec, split.blocks);
+      blocks = split.blocks;
+      rec = await saveLesson({ ...rec, questions: split.questions, key: got.key, answers: {} });
+      paintBody();
+      toast(t("{0} questions found. Check them with Edit questions.", split.questions.length));
+    } catch (e) { toast(e.message, { error: true }); }
+  }
+
+  // ---------------------------------------------------------------- start
+  head();
+  if (feature("lesson_links")) { bar = audioBar(rec); $(".lsn-meta").after(bar.el); }
+  if (feature("lesson_words")) {
+    page.classList.add("lsn-words");
+    words = lessonWords(page, $(".lsn-body"), {
+      lang: () => rec.lang || (passageEp && passageEp.language ? episodeLanguage(passageEp) : "") || studyLanguage(),
+      title: () => rec.title,
+      episodeId: () => (passageEp ? passageEp.id : ""),
+    });
+  }
+  tracks();
+  paintSent();
+  const pagesKept = feature("file_pages") && words ? import("../pagestore.js").then((m) => m.readPages(rec.id)).catch(() => null) : Promise.resolve(null);
+  Promise.all([passageBlocks(rec), pagesKept]).then(([p, kept]) => { if (!alive) return; blocks = p.blocks; passageEp = p.episode; pages = kept; paintBody(); })
+    .catch(() => { if (alive) paintBody(); });
+  void assigned;
+  // Audio files dropped on a lesson made here (prototype drag_drop, filedrop.js): the same as its Add audio.
+  const offDrop = own ? dropZone(page, {
+    label: "Drop to add audio to this lesson",
+    hint: "MP3, M4A, WAV, OGG… Each file becomes a track.",
+    accept: `audio/*,${LESSON_AUDIO_EXT.map((x) => `.${x}`).join(",")}`,
+    wrongKind: "That isn't an audio file. Drop audio files here, such as MP3s.",
+    onFiles: (files) => addAudio(files),
+    say: toast,
+  }) : () => {};
+  return () => { alive = false; offDrop(); if (bar) bar.destroy(); if (words) words.close(); if (sheet) sheet.close(); flush(); };
+}

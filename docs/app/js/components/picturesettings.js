@@ -1,4 +1,22 @@
-import{api as c,h as d}from"../app.js";import{t as o}from"../i18n.js";import{noticeText as l}from"../cardpicture.js";import{addPictures as p,autoOn as u,onProgress as f,setAuto as h,stopPictures as m}from"../picturebatch.js";import{openverseOn as g}from"./cardpic.js";export function pictureSettings(t){if(!g())return()=>{};const a=d(`<section class="card set-card" data-find="pictures">
+// Settings → Card voices → "Pictures on cards" (prototype "card_pictures_openverse"; picturebatch.js does the work,
+// the rules are in cardpicture.js). Without Openverse there is nothing to set: your own picture is added on the card
+// itself ("Add picture" on its back), so the section isn't shown. The same card on every version: pages/settings.js
+// on the computer, the phone's mobile/src/js/pages/settings.js.
+//   - "Add a picture to new cards": cards saved from now on get the first picture found for their meaning
+//     (Openverse, else Wikimedia Commons: cardpicture.js findPictures).
+//   - "Add pictures to my cards": the same for every card of the language being learned that has none, one every
+//     few seconds, up to 150 a day on this device; it can be stopped, and pressed again another day for the rest.
+
+import { api, h } from "../app.js";
+import { t } from "../i18n.js";
+import { noticeText } from "../cardpicture.js";
+import { addPictures, autoOn, onProgress, setAuto, stopPictures } from "../picturebatch.js";
+import { openverseOn } from "./cardpic.js";
+
+/** Put the card in `body` (nothing outside prototype mode). Returns a clean-up. */
+export function pictureSettings(body) {
+  if (!openverseOn()) return () => {};
+  const card = h(`<section class="card set-card" data-find="pictures">
     <h2>Pictures on cards</h2>
     <p class="set-hint">A picture on the back of a flashcard, found by its meaning (in English). Tap a card's picture to change it, take your own, or remove it.</p>
     <label class="check"><input type="checkbox" class="pic-auto">
@@ -8,5 +26,43 @@ import{api as c,h as d}from"../app.js";import{t as o}from"../i18n.js";import{not
     <p class="small pic-state" role="status" hidden></p>
     <p class="small muted pic-note">Only pictures anyone may use, with credit to their maker: CC0, public domain, CC BY and CC BY-SA. Cards get them a few seconds apart, up to 150 a day on this device.</p>
     <p class="small muted pic-notice"></p>
-  </section>`);t.append(a);const n=e=>a.querySelector(e);n(".pic-notice").textContent=o(l());const s=n(".pic-auto");s.checked=u(),s.onchange=()=>h(s.checked),n(".pic-all").onclick=async()=>{const e=n(".pic-all");e.disabled=!0;try{const r=await c("/vocab");p(r)||i(o("Every card with a meaning already has a picture (or none was found for it)."))}catch(r){i(r.message)}finally{e.disabled=!1}},n(".pic-stop").onclick=()=>m();function i(e){n(".pic-state").hidden=!e,n(".pic-state").textContent=e||""}return f(e=>{n(".pic-stop").hidden=!e.running,n(".pic-all").hidden=e.running,i(progressText(e))})}export function progressText(t){if(!t.total)return"";const a=t.none?` ${o("({0} had none)",t.none)}`:"";return t.running?o("Adding pictures: {0} of {1}",t.done,t.total)+a:t.stopped==="day"?o("That's all for today on this device (Openverse's daily limit). Press again tomorrow for the rest ({0} left).",t.left):t.stopped==="rate"?o("Openverse asked Tamkeen to slow down. Press again in a while for the rest ({0} left).",t.left):t.stopped==="offline"?o("Couldn't reach Openverse. Check the internet connection and press again ({0} left).",t.left):o("Pictures added to {0} cards.",t.added)+a}
-//# sourceMappingURL=picturesettings.js.map
+  </section>`);
+  body.append(card);
+  const $ = (s) => card.querySelector(s);
+  $(".pic-notice").textContent = t(noticeText());
+  const auto = $(".pic-auto");
+  auto.checked = autoOn();
+  auto.onchange = () => setAuto(auto.checked);
+  $(".pic-all").onclick = async () => {
+    const button = $(".pic-all");
+    button.disabled = true;
+    try {
+      const cards = await api("/vocab");
+      const n = addPictures(cards);
+      if (!n) show(t("Every card with a meaning already has a picture (or none was found for it)."));
+    } catch (e) {
+      show(e.message);
+    } finally {
+      button.disabled = false;
+    }
+  };
+  $(".pic-stop").onclick = () => stopPictures();
+  function show(text) { $(".pic-state").hidden = !text; $(".pic-state").textContent = text || ""; }
+  const off = onProgress((p) => {
+    $(".pic-stop").hidden = !p.running;
+    $(".pic-all").hidden = p.running;
+    show(progressText(p));
+  });
+  return off;
+}
+
+/** "Adding pictures: 12 of 40", or why it stopped. */
+export function progressText(p) {
+  if (!p.total) return "";
+  const none = p.none ? ` ${t("({0} had none)", p.none)}` : "";
+  if (p.running) return t("Adding pictures: {0} of {1}", p.done, p.total) + none;
+  if (p.stopped === "day") return t("That's all for today on this device (Openverse's daily limit). Press again tomorrow for the rest ({0} left).", p.left);
+  if (p.stopped === "rate") return t("Openverse asked Tamkeen to slow down. Press again in a while for the rest ({0} left).", p.left);
+  if (p.stopped === "offline") return t("Couldn't reach Openverse. Check the internet connection and press again ({0} left).", p.left);
+  return t("Pictures added to {0} cards.", p.added) + none;
+}

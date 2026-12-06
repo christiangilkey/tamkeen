@@ -1,2 +1,81 @@
-import{api as d}from"./app.js";import{DefinerError as p,askJson as g,askMnemonicJson as y,definerModeOf as h,dictionaryFirst as w,lookup as b,rememberAnswer as _,PROVIDERS as l}from"./definer.js";import{dictionaryDefine as v,downloadMeanings as x}from"./meanings.js";import"./tokenuse.js";import{settings as n}from"./store.js";import{isNative as k,isWeb as A}from"./native.js";import{registerPlugin as O}from"./vendor/capacitor-core.js";const c=k?O("CapacitorHttp"):null;export function definerConfig(){const t=l[n.definer_provider]?n.definer_provider:"claude";return{provider:t,key:n[`llm_key_${t}`]||"",model:n[`definer_model_${t}`]||l[t].defaultModel,language:n.definer_language||"English"}}const f=()=>h(n);export const noAi=()=>f()==="dictionary";const u=()=>{throw new p("AI is turned off (Settings → Word definitions → No AI), so this isn't available.")};export async function transport(t){if(c){const e=await c.request({url:t.url,method:"POST",headers:t.headers,data:t.body,responseType:"text",...t.timeout?{readTimeout:t.timeout*1e3}:{}});return{status:e.status,text:typeof e.data=="string"?e.data:JSON.stringify(e.data)}}const i=A&&/anthropic\.com/.test(t.url)?{...t.headers,"anthropic-dangerous-direct-browser-access":"true"}:t.headers,r=new AbortController,o=setTimeout(()=>r.abort(),(t.timeout||300)*1e3);try{const e=await fetch(t.url,{method:"POST",headers:i,body:JSON.stringify(t.body),signal:r.signal});return{status:e.status,text:await e.text()}}finally{clearTimeout(o)}}export const aiKey=t=>String(n[`llm_key_${t}`]||""),askAi=t=>noAi()?u():g(definerConfig(),t,transport),askMnemonic=t=>noAi()?u():y(definerConfig(),n,t,transport);export async function getDefinition(t,i=!1,{quick:r=!1}={}){const o=definerConfig(),e=()=>v(t,{quick:r,language:o.language}),s=()=>b(o,t,{refresh:i,quick:r,transport,load:S,save:m});if(noAi())return e();if(f()==="dictionary_first"){const a=t.lang||"ar";return w({dictionary:e,ai:s,hasKey:!!o.key,refresh:i,lang:a,getDictionary:t.phrase?null:()=>x(a)})}return s()}export const storeDefinition=(t,i)=>_(definerConfig(),t,i,m);const S=t=>d(`/definitions/${t}`),m=(t,i,r,o)=>d(`/definitions/${t}`,{method:"PUT",body:{word:i,sentence:r,data:o,provider:o.provider,model:o.model}});
-//# sourceMappingURL=define-service.js.map
+// Phone glue for the shared definer: settings, the synced answer cache, and native HTTPS.
+
+import { api } from "./app.js";
+import { DefinerError, askJson, askMnemonicJson, definerModeOf, dictionaryFirst, lookup, rememberAnswer, PROVIDERS } from "./definer.js";
+import { dictionaryDefine, downloadMeanings } from "./meanings.js";
+import "./tokenuse.js"; // keeps the day's count of tokens used (shown in Settings)
+import { settings } from "./store.js";
+import { isNative, isWeb } from "./native.js";
+import { registerPlugin } from "./vendor/capacitor-core.js";
+
+const CapacitorHttp = isNative ? registerPlugin("CapacitorHttp") : null;
+
+export function definerConfig() {
+  const provider = PROVIDERS[settings.definer_provider] ? settings.definer_provider : "claude";
+  return {
+    provider,
+    key: settings[`llm_key_${provider}`] || "",
+    model: settings[`definer_model_${provider}`] || PROVIDERS[provider].defaultModel,
+    language: settings.definer_language || "English",
+  };
+}
+
+const definerMode = () => definerModeOf(settings);
+/** "No AI" chosen in Settings: words are explained by the built-in dictionary (meanings.js), and
+ *  nothing is sent to an AI provider (the Mnemonic maker says it is off). */
+export const noAi = () => definerMode() === "dictionary";
+const aiOff = () => { throw new DefinerError("AI is turned off (Settings → Word definitions → No AI), so this isn't available."); };
+
+/** Send a provider request. Native HTTP on the phone avoids browser cross-site (CORS) limits. */
+export async function transport(req) {
+  if (CapacitorHttp) {
+    const r = await CapacitorHttp.request({ url: req.url, method: "POST", headers: req.headers, data: req.body,
+                                            responseType: "text", ...(req.timeout ? { readTimeout: req.timeout * 1000 } : {}) });
+    return { status: r.status, text: typeof r.data === "string" ? r.data : JSON.stringify(r.data) };
+  }
+  // In the web app the provider is called straight from the page with the learner's own key;
+  // Anthropic asks pages to say so explicitly.
+  const headers = isWeb && /anthropic\.com/.test(req.url) ? { ...req.headers, "anthropic-dangerous-direct-browser-access": "true" } : req.headers;
+  // (A browser's request has no time limit of its own: one the provider never answers is ended after 5 minutes, as "no
+  // answer". Long jobs, such as a whole transcript, send through here too; a word's popup gives up sooner: wordbubble.js.)
+  const stop = new AbortController();
+  const limit = setTimeout(() => stop.abort(), (req.timeout || 300) * 1000);
+  try {
+    const r = await fetch(req.url, { method: "POST", headers, body: JSON.stringify(req.body), signal: stop.signal });
+    return { status: r.status, text: await r.text() };
+  } finally {
+    clearTimeout(limit);
+  }
+}
+
+/** The learner's key for `provider` ("gemini"…), whichever provider explains words. */
+export const aiKey = (provider) => String(settings[`llm_key_${provider}`] || "");
+
+/** A small JSON answer from the learner's AI (see definer.askJson), sent the same way as a lookup. */
+export const askAi = (prompt) => (noAi() ? aiOff() : askJson(definerConfig(), prompt, transport));
+/** The same for the review card's Mnemonic maker, with its own model and thinking (Settings), and the
+ * lookups' model when the key can't use the recommended one (definer.askMnemonicJson). */
+export const askMnemonic = (prompt) => (noAi() ? aiOff() : askMnemonicJson(definerConfig(), settings, prompt, transport));
+
+/** `opts.quick` = only the meaning is wanted (see components/lookupmode.js): a full answer already
+ * kept is used as it is, otherwise a short, cheaper request is made. */
+export async function getDefinition(ctx, refresh = false, { quick = false } = {}) {
+  const cfg = definerConfig();
+  const dictionary = () => dictionaryDefine(ctx, { quick, language: cfg.language });
+  const ai = () => lookup(cfg, ctx, { refresh, quick, transport, load: loadAnswer, save: saveAnswer });
+  if (noAi()) return dictionary();
+  // Dictionary first: the AI only for the words the dictionary doesn't have (see definer.dictionaryFirst).
+  if (definerMode() === "dictionary_first") {
+    const lang = ctx.lang || "ar";
+    // (A phrase the dictionary hasn't got is no reason to download it: dictionaries rarely have phrases.)
+    return dictionaryFirst({ dictionary, ai, hasKey: !!cfg.key, refresh, lang, getDictionary: ctx.phrase ? null : () => downloadMeanings(lang) });
+  }
+  return ai();
+}
+
+/** Keep an answer for this word and sentence without asking (see definer.rememberAnswer). */
+export const storeDefinition = (ctx, data) => rememberAnswer(definerConfig(), ctx, data, saveAnswer);
+
+const loadAnswer = (key) => api(`/definitions/${key}`);
+const saveAnswer = (key, word, sentence, data) =>
+  api(`/definitions/${key}`, { method: "PUT", body: { word, sentence, data, provider: data.provider, model: data.model } });

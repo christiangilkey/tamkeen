@@ -1,9 +1,62 @@
-import{h as Z,toast as ce}from"../app.js";import{t as m}from"../i18n.js";import{icon as Ct}from"../icons.js";import{getGame as Ae,saveGame as Lt,sfx as I}from"./game.js";import{describe as $e,formOf as _e}from"./genome.js";import{garden as ot}from"./idle.js";import{artCache as Fe,composeCreature as We,icon as pe}from"./render.js";import{dayKey as Ne}from"./rules.js";import{reveal as He}from"./reveal.js";import{EPIC as de}from"./loot.js";import{CROPS as yt,RIPE_STAGE as qe,WILTED as he,barnCap as ze,barnCount as me,cropCol as De,digUp as Be,farmOf as Pt,fieldSize as Ge,harvest as Xe,inSeason as It,plantState as B,seasonOf as Ye,underGlass as Ke,water as Ue,waterAround as je}from"./farm.js";import{cropIcon as Et,harvestLine as Je,nextSeasonLine as Qe,openBarn as Ze,openFence as Ve,openPlotPlan as tn,openSeasonPeek as en,openSeedStand as nn,plantCard as rn,seasonTag as on}from"./farm-ui.js";import{canHarvest as an,keepPlan as ln,makeRoom as sn,plantFor as fn,seedFor as cn,setPlan as ue}from"./farmloop.js";import{friendOffers as pn,pctLabel as Ot}from"./companions.js";import{shownCues as dn}from"./cue.js";import{drawRing as hn,openCueBox as mn,ringsFor as un}from"./cue-ui.js";import{feature as Tt}from"../prototype.js";const it=()=>Tt("farm_loop");import{dockReview as yn}from"./reviewplay.js";import{PRACTICE_TOP_TIER as gn}from"./spotcheck.js";import{buffsOf as wn}from"./farmuses.js";import{NIGHT_DARK as ye,darkAt as xn,hourOf as kn,isNight as Mn,nightShare as bn,rainyOn as vn}from"./daylight.js";import{calm as At,glows as Sn,nightShade as Rn,rainDrops as Cn,rainShade as ge}from"./daylight-ui.js";import{FRAME_MIN_MS as Ln,frameWatch as Pn,lightingLevel as In,stepDown as En,upLevel as On}from"./lighting.js";import{drew as Tn}from"./away.js";import{finish as An,lightMap as $n}from"./lighting-ui.js";import{SOIL_X as at,newRounds as _n,roundPick as Fn,roundsOn as $t,soilLook as we,tick as Wn,untill as Nn,watered as Hn}from"./farmrounds.js";const qn={spring:"Spring",summer:"Summer",autumn:"Autumn",winter:"Winter",all:"All year"},C=26,H=8,K=Fe(),zn=[[-11,-11],[0,-11],[-11,0],[0,0]];export function openFarm({changed:_t=()=>{}}={}){const p=Ae();document.querySelector(".farm-wrap")?.remove();const U=Z(`<div class="live-wrap farm-wrap" role="dialog" aria-label="Farm"><div class="farmp">
+// The farm page (prototype "farm_page"; the owner, 2026-11-27: "tapping on the farm icon ... should just pop open a
+// farming page, which allows more real estate to make a dedicated farming type game, purchasing seeds should be able to
+// be done there and all the watering planting harvesting ... visually interesting, fun satisfying and addicting", and
+// "each interaction with them should require a question answered"). Full screen, like the fishing pond: the season,
+// glow and barn at the top, then the field with big plots and your creature among the rows, as big as the room allows,
+// with what needs doing today, the seed tray and the seed stand on its grass (the owner, 2026-11-30, layout B: "it
+// pushes it all in that tiny box and everything else is taking over"; the watering chain went: "it takes up space for
+// no reason"). Since 2026-11-28 the docked flashcards (review_play) do the jobs:
+// each card answered plants, waters or harvests (the page's own question panel is gone with Quick play); a growing plant
+// can be dug up by hand from its card. Each job's moment plays on the plot (game-art/farm/card.png): planting
+// digs, drops the seed and a sprout pops up; watering pours the can, the soil darkens and the plant grows; a wrong
+// watering drizzles; a harvest pops out with its rarity reveal (reveal.js, as fishing's catch). The owner's rules hold:
+// nothing pays for speed, every word studied grows every plant, nothing dies.
+
+import { h, toast } from "../app.js";
+import { t } from "../i18n.js";
+import { icon as lineIcon } from "../icons.js";
+import { getGame, saveGame, sfx } from "./game.js";
+import { describe, formOf } from "./genome.js";
+import { garden } from "./idle.js";
+import { artCache, composeCreature, icon } from "./render.js";
+import { dayKey } from "./rules.js";
+import { reveal } from "./reveal.js";
+import { EPIC } from "./loot.js";
+import { CROPS, RIPE_STAGE, WILTED, barnCap, barnCount, cropCol, digUp, farmOf, fieldSize, harvest, inSeason, plant, plantState, seasonOf, underGlass, water, waterAround } from "./farm.js";
+import { cropIcon, harvestLine, nextSeasonLine, openBarn, openFence, openPlotPlan, openSeasonPeek, openSeedStand, plantCard, seasonTag } from "./farm-ui.js";
+import { canHarvest, keepPlan, makeRoom, plantFor, seedFor, setPlan } from "./farmloop.js";
+import { friendOffers, pctLabel } from "./companions.js";
+import { shownCues } from "./cue.js";
+import { drawRing, openCueBox, ringsFor } from "./cue-ui.js";
+import { feature } from "../prototype.js";
+/** The farm loop (prototype "farm_loop", farmloop.js): the cards replant by plan, top up seeds, make room in the barn. */
+const loopOn = () => feature("farm_loop");
+import { dockReview } from "./reviewplay.js";
+import { PRACTICE_TOP_TIER } from "./spotcheck.js";
+import { buffsOf } from "./farmuses.js";
+import { NIGHT_DARK, darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
+import { calm, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
+import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
+import { drew } from "./away.js";
+import { finish as lightFinish, lightMap } from "./lighting-ui.js";
+import { SOIL_X, newRounds, roundPick, roundsOn, soilLook, tick, untill, watered } from "./farmrounds.js";
+
+const SEASON_NAME = { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter", all: "All year" };
+const CELL = 26;            // a plot's square in the scene, in pixels (its soil 22 across)
+const EDGE = 8;             // grass round the field
+const pic = artCache(); // (asks again after a failed load)
+const SOIL_QUARTERS = [[-11, -11], [0, -11], [-11, 0], [0, 0]]; // (a plot's soil, four tiles: made once, not every frame)
+
+/** Open the farm page. `changed()` runs after anything changes (for the Home screen's numbers). Returns close(). */
+export function openFarm({ changed = () => {} } = {}) {
+  const game = getGame();
+  document.querySelector(".farm-wrap")?.remove();
+  const wrap = h(`<div class="live-wrap farm-wrap" role="dialog" aria-label="Farm"><div class="farmp">
     <div class="farmp-top">
       <span class="farmp-title"><b></b><button type="button" class="farmp-season"><span></span></button></span>
-      <span class="farmp-chip farmp-glow" title="Glow">${pe("glow")}<b translate="no"></b></span>
-      <button type="button" class="farmp-chip farmp-barn" title="Your barn">${pe("basket")}<b translate="no"></b></button>
-      <button type="button" class="ghost icon farmp-close" title="Close (Esc)" aria-label="Close">${Ct("close",20)}</button>
+      <span class="farmp-chip farmp-glow" title="Glow">${icon("glow")}<b translate="no"></b></span>
+      <button type="button" class="farmp-chip farmp-barn" title="Your barn">${icon("basket")}<b translate="no"></b></button>
+      <button type="button" class="ghost icon farmp-close" title="Close (Esc)" aria-label="Close">${lineIcon("close", 20)}</button>
     </div>
     <div class="farmp-stage">
       <div class="farmp-field"><canvas aria-label="Your field: tap a plot"></canvas></div>
@@ -15,5 +68,472 @@ import{h as Z,toast as ce}from"../app.js";import{t as m}from"../i18n.js";import{
       </div>
     </div>
     <div class="farmp-foot"></div>
-  </div></div>`),v=t=>U.querySelector(t);document.body.append(U);const q=v("canvas"),r=q.getContext("2d");v(".farmp-title b").textContent=m("Farm"),v(".farmp-stand").textContent=m("Seed stand"),v(".farmp-season").onclick=()=>{I("tick"),en()};let $=!0,Ft=!1,E=null;const Wt={close(){},reviewing:()=>!1};let G=Wt,l={x:0,y:0,tx:0,ty:0,frame:null};const R=[];let X=null,lt=[];const _=_n();let gt=null,Nt=null;_e(p.creature).id!=="egg"&&We($e(p.creature),{eyes:"open",mouth:"smile"}).then(t=>{l.frame=t}).catch(()=>{});const z=()=>Ge(p);let F=0,O=0,Ht=0,j=3;const wt=40,qt=56,zt=()=>z()[0]*C+H*2,xt=()=>z()[1]*C+H*2+18,st=()=>zt()+F*2,ft=()=>xt()+O+Ht,kt=(t,e)=>{const[n]=z();return{x:F+H+(n-1-t)*C+C/2,y:O+H+14+e*C+C/2}};function J(){const[t,e]=z(),n=v(".farmp-stage"),a=Math.max(1,n.clientWidth),s=Math.max(1,n.clientHeight),w=window.devicePixelRatio||1,u=e*C+4,y=Math.max(G?24:44,Math.min(a/(Math.min(t,4.2)+H*2/C),s/xt()*C,(s-wt-qt)/u*C,120)),g=Math.max(1,Math.floor(y/C*w))/w,o=q.style.width,c=F,k=O;F=Math.max(0,Math.floor((a/g-zt())/2));const M=(wt+(s-qt-wt)/2)/g-e*C/2;O=Math.max(0,Math.floor(M-H-14)),Ht=Math.max(0,Math.floor(s/g)-xt()-O),l.x+=F-c,l.tx+=F-c,l.y+=O-k,l.ty+=O-k,j=Math.min(3,Math.round(g*w)),q.width=st()*j,q.height=ft()*j,q.style.width=`${Math.round(st()*g)}px`,q.style.height=`${Math.round(ft()*g)}px`,r.imageSmoothingEnabled=!1,q.style.width!==o&&Dt()}function Dt(){const t=v(".farmp-field");t.scrollLeft=getComputedStyle(t).direction==="rtl"?0:t.scrollWidth}const ct=()=>{const[t,e]=z(),n=[];for(let a=0;a<e;a++)for(let s=0;s<t;s++)n.push(`${s},${a}`);return n},L=t=>{const[e,n]=t.split(",").map(Number);return kt(e,n)};let Mt=null,Bt=-1,Gt=-1,Xt=-1,Yt=-1;const D=[];function xe(){const[t,e]=z();return(!Mt||t!==Bt||e!==Gt||F!==Xt||O!==Yt)&&(Bt=t,Gt=e,Xt=F,Yt=O,Mt=ct().map(n=>({key:n,p:L(n)}))),Mt}const Kt=t=>{for(let e=0;e<R.length;e++)if(R[e].key===t)return R[e]};function T(){const t=new Date;v(".farmp-season span").textContent=`${m(qn[Ye(t)])} · ${Qe(t)}`,v(".farmp-glow b").textContent=Math.floor(ot(p).glow).toLocaleString(),v(".farmp-barn b").textContent=me(p).toLocaleString();let e=0,n=0,a=0,s=0;for(const c of ct()){const k=B(p,c);k?k.ripe?n++:(k.thirsty&&e++,k.growing&&s++):a++}const w=v(".farmp-today");w.replaceChildren();const u=(c,k,M)=>{const W=Z(`<span class="farmp-tag ${c}">${k}<span></span></span>`);W.lastChild.textContent=M,w.append(W)};e&&u("water",Dn(),m("{0} need water",e)),n&&u("ripe",Ct("sparkle",16),m("{0} ripe",n)),a&&u("",Ct("plus",16),m("{0} empty",a)),v(".farmp-tray-head").textContent=m("Seeds to plant");const y=v(".farmp-tray");y.replaceChildren();const g=Pt(p),o=yt.filter(c=>g.seeds[c.id]>0);if(E&&!o.some(c=>c.id===E)&&(E=null),!E){const c=o.find(k=>It(k));E=c?c.id:null}for(const c of o){const k=It(c),M=Z(`<button type="button" class="farmp-seed${c.id===E?" on":""}" role="option" aria-selected="${c.id===E}">${Et(c,32)}<span class="farmp-seed-name"></span><b translate="no"></b></button>`);M.querySelector(".farmp-seed-name").textContent=m(c.name),M.querySelector("b").textContent=`×${g.seeds[c.id]}`,M.title=k?m(c.name):on(c),k||M.classList.add("off"),M.onclick=()=>{E=c.id,I("tick"),T()},y.append(M)}if(!o.length){const c=Z('<p class="farmp-empty"></p>');c.textContent=m("No seeds yet: the seed stand sells them for glow."),y.append(c)}lt=dn(pn(p,ot(p),E)),un(U,lt.map(c=>({key:c.key,open:()=>{X={key:c.plot,until:performance.now()+420},I("tick"),Vt(c)}}))),_t()}let Ut="off",bt=-1e9,jt=!1,Jt=-1e9,vt=0;const ke=t=>(t-bt>1e3&&(bt=t,Ut=Tt("hd_lighting")?In():"off",jt=Tt("hd_lighting")&&!!On()),Ut),Me=Pn();let Qt=!1;function Zt(t){if($){if(!U.isConnected){V();return}if(requestAnimationFrame(Zt),!(t-Jt<Ln)){Jt=t,Tn();try{be(t)}catch(e){Qt||(Qt=!0,console.error("Farm frame failed:",e))}}}}function be(t){const e=performance.now(),n=K("battle/terrain/grass_fill.png"),a=K("farm/soil.png"),s=K("farm/crops.png"),w=K("farm/card.png"),u=K("farm/gate.png");r.setTransform(j,0,0,j,0,0);const y=st(),g=ft(),o=xe();for(let i=0;i<o.length;i++)D[i]=B(p,o[i].key);if(D.length=o.length,r.clearRect(0,0,y,g),n)for(let i=0;i<g;i+=16)for(let x=0;x<y;x+=16)r.drawImage(n,(x/16+i/16)%4*16,0,16,16,x,i,16,16);const[c,k]=z(),M=F+H-3,W=O+H+11,Y=F+H+c*C+2,tt=O+H+14+k*C+2;r.fillStyle="#5e3a22",r.fillRect(M,W,Y-M,2),r.fillRect(M,W,2,tt-W),r.fillRect(Y-2,W,2,tt-W),r.fillRect(M,tt,(Y-M)/2-8,2),r.fillRect(M+(Y-M)/2+8,tt,(Y-M)/2-8,2),r.fillStyle="#b28048";for(let i=M;i<=Y-2;i+=8)r.fillRect(i,W-3,2,5);for(let i=W;i<=tt;i+=8)r.fillRect(M,i,2,3),r.fillRect(Y-2,i,2,3);for(let i=0;i<o.length;i++){const{key:x,p:f}=o[i],S=D[i],d=Kt(x),h=d?t-d.t0:0,N=S&&S.watered||d&&d.kind==="water"&&h>700;r.fillStyle="#3e2414",r.fillRect(f.x-12,f.y-12,24,24);let ae=N?at.wet:at.dry;if($t()&&(ae=S?at[d&&d.kind==="water"&&h<=700?d.was:we(_,x,S.watered)]:_.tilled.has(x)?at.tilled:at.dry),a)for(const[P,b]of zn)r.drawImage(a,ae,0,16,16,f.x+P,f.y+b,11,11);if(d&&d.kind==="till"&&h<600){const P=h/600;for(let b=0;b<5;b++)r.fillStyle=b%2?"#7a5030":"#3a2414",r.fillRect(Math.round(f.x-8+b*4),Math.round(f.y+4-Math.sin(P*Math.PI)*(4+b%3*2)),1,1)}if(!S&&!(d&&(d.kind==="plant"||d.kind==="dig")))continue;let nt=S?S.wilted?he:S.stage:0,mt=0,rt=!0,le=0;d&&d.kind==="plant"&&(rt=h>1900,mt=rt?Math.max(0,Math.round((2300-h)/100)):0,nt=0),d&&d.kind==="water"&&d.from!==void 0&&h<1100&&(nt=d.from),d&&d.kind==="harvest"&&(mt=-Math.round(Math.min(1,h/400)*14),rt=h<700,nt=qe),d&&d.kind==="dig"&&(nt=d.stage,le=h<450?Math.floor(h/60)%2?1:-1:0,mt=-Math.round(Math.min(1,Math.max(0,h-450)/350)*18),rt=h<950);const se=S?S.crop:yt.find(P=>P.id===(d&&d.crop)),fe=se?yt.indexOf(se):-1;if(rt&&s&&fe>=0&&(r.save(),r.beginPath(),r.rect(f.x-14,0,28,f.y+12),r.clip(),S&&S.resting&&(r.globalAlpha=.6),r.drawImage(s,De(nt)*16,fe*24,16,24,f.x-8+le,f.y-17+mt,16,24),r.restore()),d&&w){const P=b=>r.drawImage(w,b*32,0,32,32,f.x-16,f.y-20,32,32);if(d.kind==="plant")h<900?P(Math.floor(h/150)%2):h<1300?P(2):h<1500?P(3):h<1900?P(4+Math.floor(h/120)%2):h<2500&&P(13);else if(d.kind==="water"){const b=K("farm/splash.png");b&&h<1700&&r.drawImage(b,Math.min(13,Math.floor(h/110))*48,0,48,48,f.x-24,f.y-34,48,48)}else if(d.kind==="drizzle")P(11+Math.floor(h/200)%2);else if(d.kind==="harvest"){P(13),r.fillStyle="#ffe680";for(let b=0;b<6;b++){const A=b/6*Math.PI*2,ut=Math.min(1,h/600)*14;r.fillRect(Math.round(f.x+Math.cos(A)*ut),Math.round(f.y-6+Math.sin(A)*ut*.7),1,1)}}else if(d.kind==="dig"&&h>400&&h<1300){const b=(h-400)/900;for(let A=0;A<8;A++){const ut=A%2?1:-1,Te=5+A%4*3;r.fillStyle=A%3?"#6b4426":"#3e2414",r.fillRect(Math.round(f.x+ut*Te*b),Math.round(f.y+2-Math.sin(b*Math.PI)*(6+A%3*3)),A%3?1:2,A%3?1:2)}}}}if(l.x+=(l.tx-l.x)*.08,l.y+=(l.ty-l.y)*.08,$t()&&Math.hypot(l.tx-l.x,l.ty-l.y)>3)for(let i=0;i<o.length;i++){const{key:x,p:f}=o[i];x===Nt||_.tilled.has(x)||D[i]||Math.hypot(f.x+12-l.x,f.y+18-l.y)<13&&(_.tilled.add(x),At()||R.push({kind:"till",key:x,t0:t}))}l.frame&&r.drawImage(l.frame,0,0,l.frame.width,l.frame.height,Math.round(l.x-40/2),Math.round(l.y-40+4+Math.abs(Math.sin(t/160))*(Math.abs(l.tx-l.x)>1?1.5:0)),40,40);const Q=kn(),re=xn(Q),et=vn(),ht=ke(t),oe=(Mn(Q)||Q>=18)&&wn(p).lantern===Ne();if(ht!=="off"){const i=bn(Q);$n(r,{w:y,h:g,cam:0,hour:Q,lights:oe?[[l.x,l.y-14,40,.6*Math.min(1,re/ye),void 0,[255,214,120]]]:[],share:i,rain:et,now:t,calm:At(),lv:ht}),et&&ge(r,0,0,y,g),An(r,{hour:Q,share:i,cam:0,now:t,calm:At(),rain:et,lv:ht,px:j,lens:!1})}else Rn(r,0,0,y,g,re),et&&ge(r,0,0,y,g);oe&&Sn(r,[[l.x,l.y-14,34,.45]],ye,[255,214,120]);let Rt=0;for(let i=0;i<o.length;i++)D[i]&&D[i].ripe&&Rt++;let ie=null;if(Rt&&t%2800<800){let i=Math.floor(t/2800)%Rt;for(let x=0;x<o.length;x++)if(D[x]&&D[x].ripe&&i--===0){ie=o[x].key;break}}for(let i=0;i<o.length;i++){const{key:x,p:f}=o[i],S=D[i],d=Kt(x);if(X&&X.key===x&&t<X.until&&(r.fillStyle="#fff8d0",r.fillRect(f.x-12,f.y-12,24,1),r.fillRect(f.x-12,f.y+11,24,1),r.fillRect(f.x-12,f.y-12,1,24),r.fillRect(f.x+11,f.y-12,1,24)),!S&&!(d&&(d.kind==="plant"||d.kind==="dig"))){r.fillStyle="rgba(255,255,255,.5)",r.fillRect(f.x-1,f.y-4,2,8),r.fillRect(f.x-4,f.y-1,8,2);continue}if(S&&S.thirsty&&!d){const h=f.x+7,N=f.y-14+Math.round(Math.sin(t/260+f.x)*1.5);r.fillStyle="#1e2a44",r.fillRect(h-2,N-1,5,6),r.fillRect(h-1,N-3,3,2),r.fillStyle="#4a9ae8",r.fillRect(h-1,N,3,4),r.fillRect(h,N-2,1,2),r.fillStyle="#c8e8ff",r.fillRect(h-1,N,1,1)}if(S&&S.ripe&&!d&&ie===x){r.fillStyle="#fff4b4";for(const[h,N]of[[-8,-10],[8,-6],[0,-16]])r.fillRect(f.x+h,f.y+N,1,3),r.fillRect(f.x+h-1,f.y+N+1,3,1)}}for(const i of lt)if(!Pt(p).plots[i.plot]&&!R.some(x=>x.key===i.plot)){const x=L(i.plot);hn(r,x.x,x.y,15,i.key,t)}for(let i=R.length-1;i>=0;i--)t-R[i].t0>2700&&R.splice(i,1);et&&Cn(r,K("habitat/rain.png"),0,0,y,g,t),(ht!=="off"||jt)&&vt&&Me.add(t-vt,performance.now()-e)&&(En(),bt=-1e9),vt=t}function St(t){t!==gt&&(Nt=gt,gt=t);const e=L(t);l.tx=e.x+12,l.ty=e.y+18}function ve(t){const e=q.getBoundingClientRect(),n=(t.clientX-e.left)/e.width*st(),a=(t.clientY-e.top)/e.height*ft(),[s,w]=z();let u=null,y=1/0;for(let g=0;g<w;g++)for(let o=0;o<s;o++){const c=kt(o,g),k=Math.hypot(c.x-n,c.y-a);k<y&&(y=k,u=`${o},${g}`)}return y<C?u:null}q.addEventListener("click",t=>{const e=ve(t);if(e){Se(e);return}Ft||(I("tick"),Ve({changed:()=>{J(),T()}}))});function Se(t){if(Ft)return;const e=B(p,t),n=!e&&lt.find(s=>s.plot===t);if(n){X={key:t,until:performance.now()+420},I("tick"),Vt(n);return}if(e&&e.ripe)return;X={key:t,until:performance.now()+420},I("tick");const a=it()?()=>tn(t,{changed:()=>T()}):null;if(!e){a&&a();return}rn(t,{dig:()=>Re(t),plan:a})}function Vt(t){const e=m(t.crop.name),n=[{label:m("Plant {0} next",e),sub:t.own?m("{0} growth here",Ot(t.pct)):m("{0} growth here · a seed from the stand",Ot(t.pct)),on:!0,run:()=>{ue(p,t.plot,t.crop.id),Lt(),I("tick"),T()}}];t.was&&n.push({label:m("Plant {0} as usual",m(t.was.crop.name)),sub:t.was.pct?m("{0} growth here",Ot(t.was.pct)):m("No friends beside it"),run:()=>{ue(p,t.plot,t.was.crop.id),Lt(),T()}}),mn({host:v(".farmp"),key:t.key,title:m("A friend for this plot"),art:Z(Et(t.crop,32)),text:m("{0} and its neighbours here help each other grow. Your next card plants it.",e),options:n})}function Re(t){const e=B(p,t);if(!e||e.ripe)return;St(t);const n=Be(p,t);pt("dig",t,e.crop,!0,n||{stage:e.wilted?he:e.stage})}function pt(t,e,n,a,s){if(s==null||typeof s=="string"){typeof s=="string"&&ce(m(s),{error:!0}),T();return}Lt();const w=performance.now();for(let u=R.length-1;u>=0;u--)R[u].key===e&&R[u].kind==="till"&&R.splice(u,1);if(t!=="water"&&Nn(_,e),t==="plant")R.push({kind:"plant",key:e,t0:w,crop:n.id}),I("tick"),setTimeout(()=>$&&I("plant"),1900);else if(t==="water"){const u=_.wateredAt.has(e)?we(_,e,!0):"dry";Hn(_,e),a?(R.push({kind:"water",key:e,t0:w,from:s.from,was:u}),I("chain1")):(R.push({kind:"drizzle",key:e,t0:w}),I("surprise"))}else if(t==="dig")R.push({kind:"dig",key:e,t0:w,crop:n.id,stage:s.stage}),I("tick"),setTimeout(()=>$&&I("plant"),450);else if(t==="harvest"){R.push({kind:"harvest",key:e,t0:w,crop:n.id});const u=v(".farmp-field"),y=He(s.tier>=de?null:u,{rolled:!0,tier:s.tier,reward:null},{art:Z(Et(n,32)),title:m(n.name),text:Je(s),top:10}),g=s.tier>=de?null:u.querySelector(":scope > .loot:last-of-type");g&&(g.style.left=`${Math.round(u.scrollLeft+u.clientWidth/2)}px`),y.then(()=>{}).catch(()=>{})}T()}async function Ce(){if(G!==Wt||!$)return;const t=await yn({wrap:U,foot:v(".farmp-foot"),kind:"farm",turn:()=>Le(),act:(e,n)=>Pe(n,e.practice?gn:1/0),relaid:()=>{$&&J()},ended:()=>{G=null,V()}});if(!t){J();return}if(!$){t.close();return}G=t,J()}function te(){const t=o=>o.sort((c,k)=>Math.hypot(L(c).x-l.x,L(c).y-l.y)-Math.hypot(L(k).x-l.x,L(k).y-l.y))[0],e=ct().map(o=>[o,B(p,o)]),n=e.filter(([,o])=>o&&o.ripe&&(it()?an(p,o.crop):me(p)<ze(p))).map(([o])=>o);if(n.length)return{kind:"harvest",key:t(n)};const a=e.filter(([,o])=>o&&o.thirsty).map(([o])=>o);if(a.length)return{kind:"water",key:t(a)};const s=ot(p),w=E?yt.find(o=>o.id===E):null,u=o=>it()?cn(p,s,o,E):w&&Pt(p).seeds[w.id]>0&&(It(w)||Ke(p,o))?{crop:w,buy:!1,why:"picked"}:null,y=new Map(e.filter(([,o])=>!o).map(([o])=>[o,u(o)]).filter(([,o])=>o));if(y.size){const o=t([...y.keys()]);return{kind:"plant",key:o,crop:y.get(o).crop,choice:y.get(o)}}const g=Ie();return g?{kind:"water",key:g}:null}function Le(){const t=$?te():null;if(!t)return"";St(t.key),X={key:t.key,until:performance.now()+420};const e=m((t.crop||B(p,t.key).crop).name).toLowerCase();return t.kind==="harvest"?m("Off to harvest the {0}…",e):t.kind==="water"?m("Off to water the {0}…",e):m("Off to plant the {0}…",e)}async function Pe(t,e=1/0){if(!$)return null;Wn(_);const n=te();if(!n)return T(),{text:m("Everything is tended for now. Your cards still count."),lucky:!1};St(n.key);const a=n.crop||B(p,n.key).crop,s=m(a.name).toLowerCase();if(n.kind==="harvest"){const u=it()?sn(p,ot(p),a):null;u&&u.sold.length&&ce(m("Sold {0} common crops for {1} glow to make room in the barn.",u.sold.reduce((g,o)=>g+o.n,0).toLocaleString(),Math.floor(u.glow).toLocaleString())),it()&&ln(p,n.key);const y=Xe(p,n.key,Math.random,new Date,t,e);return pt("harvest",n.key,a,!0,y),typeof y=="string"?null:{text:m("Harvested the {0}",s),lucky:!0}}if(n.kind==="water"){const u=B(p,n.key).stage,y=Ue(p,n.key,!0);return pt("water",n.key,a,!0,typeof y=="string"?y:{...y,from:u,more:je(p,n.key).length}),typeof y=="string"?null:{text:m("Watered the {0}",s),lucky:!1}}const w=fn(p,ot(p),n.key,n.choice);return pt("plant",n.key,a,!0,w||{}),w?null:{text:n.choice.buy?m("Bought a seed and planted the {0}",s):m("Planted the {0}",s),lucky:!1}}function Ie(){const t=a=>a.sort((s,w)=>Math.hypot(L(s).x-l.x,L(s).y-l.y)-Math.hypot(L(w).x-l.x,L(w).y-l.y))[0],e=ct().map(a=>[a,B(p,a)]).filter(([,a])=>a&&a.growing),n=e.filter(([,a])=>a.thirsty).map(([a])=>a);return n.length?t(n):$t()?Fn(_,e.map(([a])=>a),a=>Math.hypot(L(a).x-l.x,L(a).y-l.y)):e.length?e.sort((a,s)=>s[1].pct-a[1].pct)[0][0]:null}v(".farmp-stand").onclick=()=>nn({changed:()=>T()}),v(".farmp-barn").onclick=()=>Ze({changed:()=>T()}),v(".farmp-close").onclick=()=>V();const ee=t=>{document.querySelectorAll(".modal-back").length||t.key==="Escape"&&(t.preventDefault(),V())};document.addEventListener("keydown",ee);const ne=()=>J();window.addEventListener("resize",ne);function V(){if($){if($=!1,G){const t=G;G=null,t.close()}document.removeEventListener("keydown",ee),window.removeEventListener("resize",ne),U.remove(),_t()}}J();const[Ee,Oe]=z(),dt=kt(Math.floor(Ee/2),Oe-1);return l={...l,x:dt.x+12,y:dt.y+22,tx:dt.x+12,ty:dt.y+22},T(),requestAnimationFrame(Zt),Dt(),Ce(),V}function Dn(){return'<svg class="ic" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5C8 1.5 3 7.5 3 10.5a5 5 0 0 0 10 0C13 7.5 8 1.5 8 1.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'}
-//# sourceMappingURL=farmpage.js.map
+  </div></div>`);
+  const $ = (q) => wrap.querySelector(q);
+  document.body.append(wrap);
+  const canvas = $("canvas");
+  const ctx = canvas.getContext("2d");
+  $(".farmp-title b").textContent = t("Farm");
+  $(".farmp-stand").textContent = t("Seed stand");
+  $(".farmp-season").onclick = () => { sfx("tick"); openSeasonPeek(); }; // (the next season, and the seeds it brings)
+
+  let alive = true, busy = false, seed = null;
+  // The vocab reviewer docked over the field (review_play). It is the only way to play: no plot is tapped and no question
+  // of the field's own is asked (the owner, 2026-11-28: "There shouldn't be a Quick play
+  // button to bring it back to how it was", and "That entire option shouldn't be available"). Until it has come up,
+  // `rp` holds its place.
+  const PENDING = { close() {}, reviewing: () => false };
+  let rp = PENDING;
+  let pet = { x: 0, y: 0, tx: 0, ty: 0, frame: null };
+  const moments = []; // {kind: "plant" | "water" | "drizzle" | "harvest", key, t0, grew}
+  let flash = null;   // {key, until}
+  let cues = [];      // the rings on empty plots (prototype "decision_cues"): a friend worth planting there (companions.js)
+  const rounds = newRounds(); // (prototype "farm_rounds", farmrounds.js: who is watered next, how wet the soil looks, the hoed plots)
+  let walkKey = null, walkFrom = null; // the plot your creature walks to, and the one it left (not hoed as it leaves it)
+
+  // ----- your creature among the rows -----
+  if (formOf(game.creature).id !== "egg") composeCreature(describe(game.creature), { eyes: "open", mouth: "smile" }).then((c) => { pet.frame = c; }).catch(() => {});
+
+  // ----- the field's size and where each plot is -----
+  const size = () => fieldSize(game);
+  // The meadow round the field (layout B, the owner, 2026-11-30): the scene grows by padX of grass on each side and padT /
+  // padB above and below, so the picture fills the room it has; the light, the night and the rain cover it all. The plots
+  // sit in the middle of the room between the chips on the top and bottom grass, never under them.
+  let padX = 0, padT = 0, padB = 0;
+  // Canvas pixels to each art pixel: the screen's own (a whole number, fit()), up to 3. It was always 3, so beside the
+  // cards on a computer (2 of the screen's pixels to each art pixel, or 1) every frame was drawn, lit and shrunk again
+  // at two to nine times the pixels the screen shows; the art and the light look the same either way.
+  let PX = 3;
+  const TOP_CHIPS = 40, BOTTOM_CHIPS = 56; // (css px: today's counts over the top grass; the seeds and the seed stand over the bottom)
+  const fieldW = () => size()[0] * CELL + EDGE * 2, fieldH = () => size()[1] * CELL + EDGE * 2 + 18;
+  const sceneW = () => fieldW() + padX * 2, sceneH = () => fieldH() + padT + padB;
+  /** The middle of plot (c, r) in the scene. Columns count from the field's right edge, as farmmap.spotXY. */
+  const plotXY = (c, r) => { const [w] = size(); return { x: padX + EDGE + (w - 1 - c) * CELL + CELL / 2, y: padT + EDGE + 14 + r * CELL + CELL / 2 }; };
+  /** The field as big as the room between the top and the cards' line allows (the cards keep their size: the owner, "It
+   * shouldn't make the reviewer smaller"): about four columns across a phone, never under a fingertip away from the
+   * cards (44 px a plot; 24 beside them, where the cards do the jobs), at most 120 px a plot on a big screen, and a whole
+   * number of the screen's pixels to each of the art's, so it stays crisp. The meadow fills the rest. */
+  function fit() {
+    const [w, hh] = size();
+    const stage = $(".farmp-stage");
+    const W = Math.max(1, stage.clientWidth), H = Math.max(1, stage.clientHeight);
+    const dpr = window.devicePixelRatio || 1;
+    const plotsH = hh * CELL + 4; // (the plots and their fence posts: always between the chips)
+    const cell = Math.max(rp ? 24 : 44, Math.min(W / (Math.min(w, 4.2) + (EDGE * 2) / CELL), (H / fieldH()) * CELL, ((H - TOP_CHIPS - BOTTOM_CHIPS) / plotsH) * CELL, 120));
+    const k = Math.max(1, Math.floor((cell / CELL) * dpr)) / dpr;
+    const was = canvas.style.width, wasX = padX, wasT = padT;
+    padX = Math.max(0, Math.floor((W / k - fieldW()) / 2));
+    // (the plots in the middle of the room between the chips, the meadow above and below)
+    const plotsTop = (TOP_CHIPS + (H - BOTTOM_CHIPS - TOP_CHIPS) / 2) / k - (hh * CELL) / 2;
+    padT = Math.max(0, Math.floor(plotsTop - EDGE - 14));
+    padB = Math.max(0, Math.floor(H / k) - fieldH() - padT);
+    // (your creature stays on the same plot when the meadow round it changes)
+    pet.x += padX - wasX; pet.tx += padX - wasX; pet.y += padT - wasT; pet.ty += padT - wasT;
+    PX = Math.min(3, Math.round(k * dpr));
+    canvas.width = sceneW() * PX; canvas.height = sceneH() * PX;
+    canvas.style.width = `${Math.round(sceneW() * k)}px`;
+    canvas.style.height = `${Math.round(sceneH() * k)}px`;
+    ctx.imageSmoothingEnabled = false;
+    if (canvas.style.width !== was) toStart(); // (a new size, as when the cards beside it close: back to its first plots)
+  }
+  /** Scroll the field to its right edge, where it starts by the gate and its first plots are (it grows west as the
+   * fence grows); right to left the scroll runs the other way. */
+  function toStart() {
+    const field = $(".farmp-field");
+    field.scrollLeft = getComputedStyle(field).direction === "rtl" ? 0 : field.scrollWidth;
+  }
+  const keys = () => { const [w, hh] = size(); const out = []; for (let r = 0; r < hh; r++) for (let c = 0; c < w; c++) out.push(`${c},${r}`); return out; };
+  const at = (key) => { const [c, r] = key.split(",").map(Number); return plotXY(c, r); };
+  /** Every plot and where it is, as keys() and at() give them: kept until the field or the meadow round it changes. */
+  let laid = null, laidW = -1, laidH = -1, laidX = -1, laidT = -1;
+  const states = []; // (each plot's plantState, this frame)
+  function laidOut() {
+    const [w, hh] = size();
+    if (!laid || w !== laidW || hh !== laidH || padX !== laidX || padT !== laidT) {
+      laidW = w; laidH = hh; laidX = padX; laidT = padT;
+      laid = keys().map((key) => ({ key, p: at(key) }));
+    }
+    return laid;
+  }
+  /** The moment playing on a plot, or undefined (moments.find, without a new function each time). */
+  const momentAt = (key) => { for (let i = 0; i < moments.length; i++) if (moments[i].key === key) return moments[i]; return undefined; };
+
+  // ----- the numbers at the top, today's chips, the tray -----
+  function paint() {
+    const now = new Date();
+    // (in a span of its own: a button centres text too long for it, cutting both ends off; the span trims the end only)
+    $(".farmp-season span").textContent = `${t(SEASON_NAME[seasonOf(now)])} · ${nextSeasonLine(now)}`; // ("Summer · Autumn in 3 days")
+    $(".farmp-glow b").textContent = Math.floor(garden(game).glow).toLocaleString();
+    $(".farmp-barn b").textContent = barnCount(game).toLocaleString();
+    let thirsty = 0, ripe = 0, empty = 0, growing = 0;
+    for (const k of keys()) { const s = plantState(game, k); if (!s) empty++; else if (s.ripe) ripe++; else { if (s.thirsty) thirsty++; if (s.growing) growing++; } }
+    const today = $(".farmp-today");
+    today.replaceChildren();
+    const chip = (cls, ico, text) => { const s = h(`<span class="farmp-tag ${cls}">${ico}<span></span></span>`); s.lastChild.textContent = text; today.append(s); };
+    if (thirsty) chip("water", dropIcon(), t("{0} need water", thirsty));
+    if (ripe) chip("ripe", lineIcon("sparkle", 16), t("{0} ripe", ripe));
+    if (empty) chip("", lineIcon("plus", 16), t("{0} empty", empty));
+    // (the seeds to plant, labelled as seeds: they show their crop's picture, and the owner took them for harvests;
+    // harvests are in the barn, the basket at the top)
+    $(".farmp-tray-head").textContent = t("Seeds to plant");
+    const tray = $(".farmp-tray");
+    tray.replaceChildren();
+    const f = farmOf(game);
+    const have = CROPS.filter((c) => f.seeds[c.id] > 0);
+    if (seed && !have.some((c) => c.id === seed)) seed = null;
+    if (!seed) { const first = have.find((c) => inSeason(c)); seed = first ? first.id : null; }
+    for (const c of have) {
+      const ok = inSeason(c);
+      const b = h(`<button type="button" class="farmp-seed${c.id === seed ? " on" : ""}" role="option" aria-selected="${c.id === seed}">${cropIcon(c, 32)}<span class="farmp-seed-name"></span><b translate="no"></b></button>`);
+      b.querySelector(".farmp-seed-name").textContent = t(c.name); // (its own class: the crop's picture is a span too)
+      b.querySelector("b").textContent = `×${f.seeds[c.id]}`;
+      b.title = ok ? t(c.name) : seasonTag(c); // (beside the cards only the picture shows; "Back in Autumn")
+      if (!ok) b.classList.add("off");
+      b.onclick = () => { seed = c.id; sfx("tick"); paint(); };
+      tray.append(b);
+    }
+    if (!have.length) { const p = h(`<p class="farmp-empty"></p>`); p.textContent = t("No seeds yet: the seed stand sells them for glow."); tray.append(p); }
+    cues = shownCues(friendOffers(game, garden(game), seed));
+    ringsFor(wrap, cues.map((o) => ({ key: o.key, open: () => { flash = { key: o.plot, until: performance.now() + 420 }; sfx("tick"); friendBox(o); } }))); // (a controller's Y)
+    changed();
+  }
+
+  // ----- the scene -----
+  // The lighting (prototype "hd_lighting", lighting.js; the owner, 2026-11-30: "all the lighting effects should be
+  // present during the mini games, like fishing, farming"): the village's light by the hour, leaf shadows, shafts, the
+  // night's blue with the Lantern soup glow, the rain. Under the field's marks (what a plot needs, the rings, the "+"):
+  // they stay as clear as by day. The level is this device's; the fair step-down watches these frames too.
+  let lightLv = "off", lightLvAt = -1e9, canUp = false, lastTs = -1e9, framePrev = 0;
+  const lightLevel = (now) => {
+    if (now - lightLvAt > 1000) { lightLvAt = now; lightLv = feature("hd_lighting") ? lightingLevel() : "off"; canUp = feature("hd_lighting") && !!upLevel(); }
+    return lightLv;
+  };
+  const lightWatch = frameWatch();
+  let drawFailed = false;
+  // The next frame is booked first: a frame that fails is skipped and the field carries on. (It was booked last, so one
+  // frame's error stopped the farm for good: it looked frozen.) The first failure is logged, for finding it.
+  function draw(now) {
+    if (!alive) return;
+    if (!wrap.isConnected) { close(); return; } // (its screen taken away without closing it, a live battle opening over it: stop)
+    requestAnimationFrame(draw);
+    if (now - lastTs < FRAME_MIN_MS) return; // (60 a second at most: lighting.js)
+    lastTs = now;
+    drew();
+    try { drawNow(now); } catch (err) { if (!drawFailed) { drawFailed = true; console.error("Farm frame failed:", err); } }
+  }
+  function drawNow(now) {
+    const t0 = performance.now();
+    const grass = pic("battle/terrain/grass_fill.png"), soil = pic("farm/soil.png"), crops = pic("farm/crops.png"), fx = pic("farm/card.png"), fence = pic("farm/gate.png");
+    ctx.setTransform(PX, 0, 0, PX, 0, 0);
+    // (the scene's size and its plots, worked out once a frame: asked for in every loop below, each asking made new lists,
+    // and the litter made the garbage collector stop the frames now and then)
+    const SW = sceneW(), SH = sceneH(), plots = laidOut();
+    for (let i = 0; i < plots.length; i++) states[i] = plantState(game, plots[i].key);
+    states.length = plots.length;
+    ctx.clearRect(0, 0, SW, SH);
+    if (grass) for (let y = 0; y < SH; y += 16) for (let x = 0; x < SW; x += 16) ctx.drawImage(grass, ((x / 16 + y / 16) % 4) * 16, 0, 16, 16, x, y, 16, 16);
+    // the fence round the field (its posts and rails, the planks of the farm's gate)
+    const [w, hh] = size();
+    const fx0 = padX + EDGE - 3, fy0 = padT + EDGE + 11, fx1 = padX + EDGE + w * CELL + 2, fy1 = padT + EDGE + 14 + hh * CELL + 2;
+    ctx.fillStyle = "#5e3a22"; ctx.fillRect(fx0, fy0, fx1 - fx0, 2); ctx.fillRect(fx0, fy0, 2, fy1 - fy0); ctx.fillRect(fx1 - 2, fy0, 2, fy1 - fy0);
+    ctx.fillRect(fx0, fy1, (fx1 - fx0) / 2 - 8, 2); ctx.fillRect(fx0 + (fx1 - fx0) / 2 + 8, fy1, (fx1 - fx0) / 2 - 8, 2);
+    ctx.fillStyle = "#b28048"; for (let x = fx0; x <= fx1 - 2; x += 8) ctx.fillRect(x, fy0 - 3, 2, 5); for (let y = fy0; y <= fy1; y += 8) { ctx.fillRect(fx0, y, 2, 3); ctx.fillRect(fx1 - 2, y, 2, 3); }
+    void fence;
+    // the plots
+    for (let i = 0; i < plots.length; i++) {
+      const { key, p } = plots[i], s = states[i];
+      const m = momentAt(key);
+      const t1 = m ? now - m.t0 : 0;
+      const wet = (s && s.watered) || (m && m.kind === "water" && t1 > 700);
+      ctx.fillStyle = "#3e2414"; ctx.fillRect(p.x - 12, p.y - 12, 24, 24);
+      let sx = wet ? SOIL_X.wet : SOIL_X.dry;
+      if (roundsOn()) sx = !s ? (rounds.tilled.has(key) ? SOIL_X.tilled : SOIL_X.dry) : SOIL_X[m && m.kind === "water" && t1 <= 700 ? m.was : soilLook(rounds, key, s.watered)];
+      if (soil) for (const [dx, dy] of SOIL_QUARTERS) ctx.drawImage(soil, sx, 0, 16, 16, p.x + dx, p.y + dy, 11, 11);
+      if (m && m.kind === "till" && t1 < 600) { // (hoed in passing: a few clods fly up and fall back; none with "reduce motion")
+        const q = t1 / 600;
+        for (let k = 0; k < 5; k++) { ctx.fillStyle = k % 2 ? "#7a5030" : "#3a2414"; ctx.fillRect(Math.round(p.x - 8 + k * 4), Math.round(p.y + 4 - Math.sin(q * Math.PI) * (4 + (k % 3) * 2)), 1, 1); }
+      }
+      if (!s && !(m && (m.kind === "plant" || m.kind === "dig"))) continue; // (an empty plot: its "+" comes after the night, below)
+      // the plant at its stage (by how far it has grown): planting shows its sprout only once the seed is in; a
+      // watering that moves it on a stage shows the last one first; a harvest pops it out; digging up tugs it, then it
+      // comes up out of the ground
+      let stage = s ? (s.wilted ? WILTED : s.stage) : 0;
+      let lift = 0, show = true, tug = 0;
+      if (m && m.kind === "plant") { show = t1 > 1900; lift = show ? Math.max(0, Math.round((2300 - t1) / 100)) : 0; stage = 0; }
+      if (m && m.kind === "water" && m.from !== undefined && t1 < 1100) stage = m.from;
+      if (m && m.kind === "harvest") { lift = -Math.round(Math.min(1, t1 / 400) * 14); show = t1 < 700; stage = RIPE_STAGE; }
+      if (m && m.kind === "dig") { stage = m.stage; tug = t1 < 450 ? (Math.floor(t1 / 60) % 2 ? 1 : -1) : 0; lift = -Math.round(Math.min(1, Math.max(0, t1 - 450) / 350) * 18); show = t1 < 950; }
+      const c = s ? s.crop : CROPS.find((x) => x.id === (m && m.crop));
+      const row = c ? CROPS.indexOf(c) : -1;
+      if (show && crops && row >= 0) {
+        ctx.save(); ctx.beginPath(); ctx.rect(p.x - 14, 0, 28, p.y + 12); ctx.clip();
+        if (s && s.resting) ctx.globalAlpha = 0.6;
+        ctx.drawImage(crops, cropCol(stage) * 16, row * 24, 16, 24, p.x - 8 + tug, p.y - 17 + lift, 16, 24);
+        ctx.restore();
+      }
+      // the job's moment over the plot (the card's frames: the plot sits at 8, 16 in each 32 x 32 frame, 16 across)
+      if (m && fx) {
+        const frame = (i) => ctx.drawImage(fx, i * 32, 0, 32, 32, p.x - 16, p.y - 20, 32, 32);
+        if (m.kind === "plant") { if (t1 < 900) frame(Math.floor(t1 / 150) % 2); else if (t1 < 1300) frame(2); else if (t1 < 1500) frame(3); else if (t1 < 1900) frame(4 + (Math.floor(t1 / 120) % 2)); else if (t1 < 2500) frame(13); }
+        else if (m.kind === "water") { // the splash (the owner's pick): a big drop, its crown and ripples, then sparkles (farm/splash.png: 48 x 48 frames, the soil at 16, 26)
+          const sp = pic("farm/splash.png");
+          if (sp && t1 < 1700) ctx.drawImage(sp, Math.min(13, Math.floor(t1 / 110)) * 48, 0, 48, 48, p.x - 24, p.y - 34, 48, 48);
+        }
+        else if (m.kind === "drizzle") frame(11 + (Math.floor(t1 / 200) % 2));
+        else if (m.kind === "harvest") { frame(13); ctx.fillStyle = "#ffe680"; for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2, d = Math.min(1, t1 / 600) * 14; ctx.fillRect(Math.round(p.x + Math.cos(a) * d), Math.round(p.y - 6 + Math.sin(a) * d * 0.7), 1, 1); } }
+        else if (m.kind === "dig" && t1 > 400 && t1 < 1300) { // (the soil flies as it comes up: clods arcing out and falling back)
+          const q = (t1 - 400) / 900;
+          for (let k = 0; k < 8; k++) {
+            const side = k % 2 ? 1 : -1, reach = 5 + (k % 4) * 3;
+            ctx.fillStyle = k % 3 ? "#6b4426" : "#3e2414";
+            ctx.fillRect(Math.round(p.x + side * reach * q), Math.round(p.y + 2 - Math.sin(q * Math.PI) * (6 + (k % 3) * 3)), k % 3 ? 1 : 2, k % 3 ? 1 : 2);
+          }
+        }
+      }
+    }
+    // your creature, walking to the plot being tended, a little bob as it goes
+    pet.x += (pet.tx - pet.x) * 0.08; pet.y += (pet.ty - pet.y) * 0.08;
+    // (prototype "farm_rounds": an empty plot it walks past, or up to, is hoed; not the one it is leaving)
+    if (roundsOn() && Math.hypot(pet.tx - pet.x, pet.ty - pet.y) > 3) for (let i = 0; i < plots.length; i++) {
+      const { key, p } = plots[i];
+      if (key === walkFrom || rounds.tilled.has(key) || states[i]) continue;
+      if (Math.hypot(p.x + 12 - pet.x, p.y + 18 - pet.y) < 13) { rounds.tilled.add(key); if (!calm()) moments.push({ kind: "till", key, t0: now }); }
+    }
+    if (pet.frame) { const s = 40; ctx.drawImage(pet.frame, 0, 0, pet.frame.width, pet.frame.height, Math.round(pet.x - s / 2), Math.round(pet.y - s + 4 + Math.abs(Math.sin(now / 160)) * (Math.abs(pet.tx - pet.x) > 1 ? 1.5 : 0)), s, s); }
+    // The village's day, night and weather (daylight.js, the same clock as the village): after dark its shade over
+    // the whole field, the creature too; on a rainy day the grey sky; on a Lantern soup night the creature's glow, as
+    // in the village. Then what each plot needs on top, so it reads at night as by day, and the rain over it all.
+    const hour = hourOf(), dark = darkAt(hour), rain = rainyOn(), lv = lightLevel(now);
+    const lantern = (isNight(hour) || hour >= 18) && buffsOf(game).lantern === dayKey();
+    if (lv !== "off") {
+      const share = nightShare(hour);
+      lightMap(ctx, { w: SW, h: SH, cam: 0, hour, lights: lantern ? [[pet.x, pet.y - 14, 40, 0.6 * Math.min(1, dark / NIGHT_DARK), undefined, [255, 214, 120]]] : [],
+        share, rain, now, calm: calm(), lv });
+      if (rain) rainShade(ctx, 0, 0, SW, SH);
+      // (no lens fringe or soft top edge: the field's top row and its edges stay sharp)
+      lightFinish(ctx, { hour, share, cam: 0, now, calm: calm(), rain, lv, px: PX, lens: false });
+    } else {
+      nightShade(ctx, 0, 0, SW, SH, dark);
+      if (rain) rainShade(ctx, 0, 0, SW, SH);
+    }
+    if (lantern) glows(ctx, [[pet.x, pet.y - 14, 34, 0.45]], NIGHT_DARK, [255, 214, 120]);
+    let ripeN = 0; // (their sparkle takes turns: below)
+    for (let i = 0; i < plots.length; i++) if (states[i] && states[i].ripe) ripeN++;
+    let twinkling = null;
+    if (ripeN && now % 2800 < 800) { let n = Math.floor(now / 2800) % ripeN; for (let i = 0; i < plots.length; i++) if (states[i] && states[i].ripe && n-- === 0) { twinkling = plots[i].key; break; } }
+    for (let i = 0; i < plots.length; i++) {
+      const { key, p } = plots[i], s = states[i], m = momentAt(key);
+      if (flash && flash.key === key && now < flash.until) { ctx.fillStyle = "#fff8d0"; ctx.fillRect(p.x - 12, p.y - 12, 24, 1); ctx.fillRect(p.x - 12, p.y + 11, 24, 1); ctx.fillRect(p.x - 12, p.y - 12, 1, 24); ctx.fillRect(p.x + 11, p.y - 12, 1, 24); }
+      if (!s && !(m && (m.kind === "plant" || m.kind === "dig"))) { ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(p.x - 1, p.y - 4, 2, 8); ctx.fillRect(p.x - 4, p.y - 1, 8, 2); continue; }
+      if (s && s.thirsty && !m) { const bx = p.x + 7, by = p.y - 14 + Math.round(Math.sin(now / 260 + p.x) * 1.5); ctx.fillStyle = "#1e2a44"; ctx.fillRect(bx - 2, by - 1, 5, 6); ctx.fillRect(bx - 1, by - 3, 3, 2); ctx.fillStyle = "#4a9ae8"; ctx.fillRect(bx - 1, by, 3, 4); ctx.fillRect(bx, by - 2, 1, 2); ctx.fillStyle = "#c8e8ff"; ctx.fillRect(bx - 1, by, 1, 1); }
+      // (a ripe plot's sparkle: one at a time, taking turns slowly, as on the yard's farm; the owner, 2026-11-28: "way too
+      // much sparkling happening here with all the plants")
+      if (s && s.ripe && !m && twinkling === key) { ctx.fillStyle = "#fff4b4"; for (const [dx, dy] of [[-8, -10], [8, -6], [0, -16]]) { ctx.fillRect(p.x + dx, p.y + dy, 1, 3); ctx.fillRect(p.x + dx - 1, p.y + dy + 1, 3, 1); } }
+    }
+    for (const o of cues) if (!farmOf(game).plots[o.plot] && !moments.some((m) => m.key === o.plot)) { const p = at(o.plot); drawRing(ctx, p.x, p.y, 15, o.key, now); }
+    for (let i = moments.length - 1; i >= 0; i--) if (now - moments[i].t0 > 2700) moments.splice(i, 1);
+    if (rain) rainDrops(ctx, pic("habitat/rain.png"), 0, 0, SW, SH, now); // (still with "reduce motion")
+    // (a steady slow spell steps the lighting down; room to spare steps it back up)
+    if ((lv !== "off" || canUp) && framePrev && lightWatch.add(now - framePrev, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
+    framePrev = now;
+  }
+
+  // ----- a plot tapped: what it needs, asked with a word -----
+  function walkTo(key) { if (key !== walkKey) { walkFrom = walkKey; walkKey = key; } const p = at(key); pet.tx = p.x + 12; pet.ty = p.y + 18; }
+  function plotAtPoint(e) {
+    const r = canvas.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * sceneW(), y = ((e.clientY - r.top) / r.height) * sceneH();
+    const [w, hh] = size();
+    let best = null, bd = Infinity;
+    for (let r2 = 0; r2 < hh; r2++) for (let c = 0; c < w; c++) { const p = plotXY(c, r2); const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = `${c},${r2}`; } }
+    return bd < CELL ? best : null; // (the nearest plot, a near miss included)
+  }
+  canvas.addEventListener("click", (e) => {
+    const key = plotAtPoint(e);
+    if (key) { tapPlot(key); return; }
+    if (!busy) { sfx("tick"); openFence({ changed: () => { fit(); paint(); } }); } // (the fence and the grass round it: how big the field is, and growing it)
+  });
+
+  // A plot tapped: the cards plant, water and harvest; a growing (or resting) plant can still be dug up by hand (the
+  // owner, 2026-11-28: "add the way to dig up plants if the user selects it"): its card, how far it has grown, Dig up,
+  // and what grows there next (the farm loop's plot plan, farmloop.js). An empty plot: what grows there next. A ripe
+  // one waits for the cards.
+  function tapPlot(key) {
+    if (busy) return;
+    const s = plantState(game, key);
+    const cue = !s && cues.find((o) => o.plot === key); // (an empty plot's ring: a friend to plant there, prototype "decision_cues")
+    if (cue) { flash = { key, until: performance.now() + 420 }; sfx("tick"); friendBox(cue); return; }
+    if (s && s.ripe) return;
+    flash = { key, until: performance.now() + 420 };
+    sfx("tick");
+    const plan = loopOn() ? () => openPlotPlan(key, { changed: () => paint() }) : null;
+    if (!s) { if (plan) plan(); return; }
+    plantCard(key, { dig: () => digPlot(key), plan });
+  }
+  /** An empty plot's ring tapped (planting with friends, prototype "decision_cues"): a friend its neighbours help, for the
+   * next card to plant there (the plot's plan, farmloop.js), or what it would have had; "Not now" leaves it as it is. */
+  function friendBox(o) {
+    const name = t(o.crop.name);
+    const opts = [{ label: t("Plant {0} next", name), sub: o.own ? t("{0} growth here", pctLabel(o.pct)) : t("{0} growth here · a seed from the stand", pctLabel(o.pct)), on: true,
+      run: () => { setPlan(game, o.plot, o.crop.id); saveGame(); sfx("tick"); paint(); } }];
+    if (o.was) opts.push({ label: t("Plant {0} as usual", t(o.was.crop.name)), sub: o.was.pct ? t("{0} growth here", pctLabel(o.was.pct)) : t("No friends beside it"),
+      run: () => { setPlan(game, o.plot, o.was.crop.id); saveGame(); paint(); } });
+    openCueBox({ host: $(".farmp"), key: o.key, title: t("A friend for this plot"), art: h(cropIcon(o.crop, 32)),
+      text: t("{0} and its neighbours here help each other grow. Your next card plants it.", name), options: opts });
+  }
+  /** Dig a plot up: it comes up and its seed goes back in the tray (farm.js digUp, as before), no word asked. */
+  function digPlot(key) {
+    const s = plantState(game, key);
+    if (!s || s.ripe) return;
+    walkTo(key);
+    const err = digUp(game, key);
+    finish("dig", key, s.crop, true, err || { stage: s.wilted ? WILTED : s.stage });
+  }
+
+  /** The job done: its moment, its sound, the harvest's reveal. */
+  function finish(kind, key, crop, correct, r) {
+    if (r === null || r === undefined || typeof r === "string") { if (typeof r === "string") toast(t(r), { error: true }); paint(); return; }
+    saveGame();
+    const now = performance.now();
+    for (let i = moments.length - 1; i >= 0; i--) if (moments[i].key === key && moments[i].kind === "till") moments.splice(i, 1);
+    if (kind !== "water") untill(rounds, key); // (planted, harvested or dug up: bare until it is passed again)
+    if (kind === "plant") { moments.push({ kind: "plant", key, t0: now, crop: crop.id }); sfx("tick"); setTimeout(() => alive && sfx("plant"), 1900); }
+    else if (kind === "water") { // (a full watering either way: a right answer's splash, a wrong one's drizzle and the right word)
+      const was = rounds.wateredAt.has(key) ? soilLook(rounds, key, true) : "dry"; // (its look until the splash lands: prototype "farm_rounds")
+      watered(rounds, key);
+      if (correct) { moments.push({ kind: "water", key, t0: now, from: r.from, was }); sfx("chain1"); } // (one note: no rising chain)
+      else { moments.push({ kind: "drizzle", key, t0: now }); sfx("surprise"); }
+    } else if (kind === "dig") { moments.push({ kind: "dig", key, t0: now, crop: crop.id, stage: r.stage }); sfx("tick"); setTimeout(() => alive && sfx("plant"), 450); }
+    else if (kind === "harvest") {
+      moments.push({ kind: "harvest", key, t0: now, crop: crop.id });
+      // (a chip over the field; a big find (Epic and up) over the whole screen, where all its words fit on any phone)
+      const field = $(".farmp-field");
+      const shown = reveal(r.tier >= EPIC ? null : field, { rolled: true, tier: r.tier, reward: null }, { art: h(cropIcon(crop, 32)), title: t(crop.name), text: harvestLine(r), top: 10 });
+      // (in the middle of the part of the field on screen: a wide field scrolls sideways, and the card with it)
+      const card = r.tier >= EPIC ? null : field.querySelector(":scope > .loot:last-of-type");
+      if (card) card.style.left = `${Math.round(field.scrollLeft + field.clientWidth / 2)}px`;
+      shown.then(() => {}).catch(() => {});
+    }
+    paint();
+  }
+
+  // ----- review while you play (prototype "review_play": game/reviewplay.js) -----
+  // With cards waiting, the vocab reviewer comes up over the field (beside it on a computer). Turning a card sends your
+  // creature to the next job; each answer does it, the same whichever answer: a ripe crop harvested first, then a
+  // thirsty one watered, then an empty plot planted with the seed picked in the tray.
+  // The seeds to plant and the seed stand stay under the field beside the cards (the cards plant the seed picked there).
+  // Done at the end of the cards (or on "All caught up") closes the farm.
+  async function startReview() {
+    if (rp !== PENDING || !alive) return;
+    // (`relaid`: Keep playing's compact box on a phone leaves the farm more room, or takes it back: the field is fitted again)
+    const r = await dockReview({ wrap, foot: $(".farmp-foot"), kind: "farm", turn: () => reviewWalk(), act: (a, luck) => reviewTend(luck, a.practice ? PRACTICE_TOP_TIER : Infinity), relaid: () => { if (alive) fit(); },
+      ended: () => { rp = null; close(); } });
+    if (!r) { fit(); return; } // (the words couldn't be loaded: the field shows, with nothing to tap)
+    if (!alive) { r.close(); return; }
+    rp = r;
+    fit();
+  }
+  /** The next job a card does (the farm loop, farmloop.js: so a card always has one): a ripe crop (with room in the
+   * barn, or Commons sold to make it, by the barn rule), else one not watered today, else an empty plot planted with
+   * its plan's crop (a seed bought for glow if need be), the picked seed or any that can grow there, else a growing
+   * one nearest ripe (no daily cap); the nearest your creature. Null when nothing is growing and nothing can be planted. */
+  function nextJob() {
+    const near = (list) => list.sort((a, b) => Math.hypot(at(a).x - pet.x, at(a).y - pet.y) - Math.hypot(at(b).x - pet.x, at(b).y - pet.y))[0];
+    const all = keys().map((k) => [k, plantState(game, k)]);
+    const ripe = all.filter(([, s]) => s && s.ripe && (loopOn() ? canHarvest(game, s.crop) : barnCount(game) < barnCap(game))).map(([k]) => k);
+    if (ripe.length) return { kind: "harvest", key: near(ripe) };
+    const dry = all.filter(([, s]) => s && s.thirsty).map(([k]) => k);
+    if (dry.length) return { kind: "water", key: near(dry) };
+    const g = garden(game);
+    const picked = seed ? CROPS.find((x) => x.id === seed) : null; // (without the loop: only the seed picked in the tray)
+    const choose = (k) => (loopOn() ? seedFor(game, g, k, seed)
+      : picked && farmOf(game).seeds[picked.id] > 0 && (inSeason(picked) || underGlass(game, k)) ? { crop: picked, buy: false, why: "picked" } : null);
+    const free = new Map(all.filter(([, s]) => !s).map(([k]) => [k, choose(k)]).filter(([, ch]) => ch));
+    if (free.size) { const key = near([...free.keys()]); return { kind: "plant", key, crop: free.get(key).crop, choice: free.get(key) }; }
+    const next = waterNext();
+    return next ? { kind: "water", key: next } : null;
+  }
+  /** A card turned: your creature walks to the next job. */
+  function reviewWalk() {
+    const job = alive ? nextJob() : null;
+    if (!job) return "";
+    walkTo(job.key);
+    flash = { key: job.key, until: performance.now() + 420 };
+    const name = t((job.crop || plantState(game, job.key).crop).name).toLowerCase();
+    return job.kind === "harvest" ? t("Off to harvest the {0}…", name) : job.kind === "water" ? t("Off to water the {0}…", name) : t("Off to plant the {0}…", name);
+  }
+  /** A card answered: the next job done, whatever the answer (the owner: the same in the game for "Remembered" and
+   * "Not remembered", so a watering is a full one either way); a harvest's rarity takes `luck` (the memory calls meter,
+   * a spot check passed). */
+  async function reviewTend(luck, topTier = Infinity) {
+    if (!alive) return null;
+    tick(rounds);
+    const job = nextJob();
+    if (!job) { paint(); return { text: t("Everything is tended for now. Your cards still count."), lucky: false }; }
+    walkTo(job.key);
+    const crop = job.crop || plantState(game, job.key).crop;
+    const name = t(crop.name).toLowerCase();
+    if (job.kind === "harvest") {
+      const room = loopOn() ? makeRoom(game, garden(game), crop) : null; // (the barn full: just enough Commons sold first, by the barn rule)
+      if (room && room.sold.length) toast(t("Sold {0} common crops for {1} glow to make room in the barn.", room.sold.reduce((n, x) => n + x.n, 0).toLocaleString(), Math.floor(room.glow).toLocaleString()));
+      if (loopOn()) keepPlan(game, job.key); // (the plot remembers what grew there: the next card replants it)
+      const r = harvest(game, job.key, Math.random, new Date(), luck, topTier);
+      finish("harvest", job.key, crop, true, r);
+      return typeof r === "string" ? null : { text: t("Harvested the {0}", name), lucky: true };
+    }
+    if (job.kind === "water") {
+      const from = plantState(game, job.key).stage;
+      const w = water(game, job.key, true);
+      finish("water", job.key, crop, true, typeof w === "string" ? w : { ...w, from, more: waterAround(game, job.key).length });
+      return typeof w === "string" ? null : { text: t("Watered the {0}", name), lucky: false };
+    }
+    const err = plantFor(game, garden(game), job.key, job.choice); // (its seed bought first if need be; the plot remembers it)
+    finish("plant", job.key, crop, true, err || {});
+    return err ? null : { text: job.choice.buy ? t("Bought a seed and planted the {0}", name) : t("Planted the {0}", name), lucky: false };
+  }
+
+  // ----- the buttons, the keyboard, closing -----
+  /** The nearest plot not watered today; else the growing one nearest ripe (no daily cap); with the prototype
+   * "farm_rounds", the one watered longest ago, the nearest of those (farmrounds.js roundPick). */
+  function waterNext() {
+    const near = (list) => list.sort((a, b) => Math.hypot(at(a).x - pet.x, at(a).y - pet.y) - Math.hypot(at(b).x - pet.x, at(b).y - pet.y))[0];
+    const all = keys().map((k) => [k, plantState(game, k)]).filter(([, s]) => s && s.growing);
+    const dry = all.filter(([, s]) => s.thirsty).map(([k]) => k);
+    if (dry.length) return near(dry);
+    if (roundsOn()) return roundPick(rounds, all.map(([k]) => k), (k) => Math.hypot(at(k).x - pet.x, at(k).y - pet.y));
+    return all.length ? all.sort((a, b) => b[1].pct - a[1].pct)[0][0] : null;
+  }
+  $(".farmp-stand").onclick = () => openSeedStand({ changed: () => paint() });
+  $(".farmp-barn").onclick = () => openBarn({ changed: () => paint() });
+  $(".farmp-close").onclick = () => close();
+  const onKey = (e) => {
+    if (document.querySelectorAll(".modal-back").length) return; // (a box over the page answers first)
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+  };
+  document.addEventListener("keydown", onKey);
+  const onResize = () => fit();
+  window.addEventListener("resize", onResize);
+  function close() {
+    if (!alive) return;
+    alive = false;
+    if (rp) { const r = rp; rp = null; r.close(); }
+    document.removeEventListener("keydown", onKey);
+    window.removeEventListener("resize", onResize);
+    wrap.remove();
+    changed();
+  }
+
+  fit();
+  const [w0, h0] = size();
+  const start = plotXY(Math.floor(w0 / 2), h0 - 1);
+  pet = { ...pet, x: start.x + 12, y: start.y + 22, tx: start.x + 12, ty: start.y + 22 };
+  paint();
+  requestAnimationFrame(draw);
+  toStart(); // (the field's right edge first, where it starts by the gate)
+  startReview(); // (with cards waiting, the reviewer comes up over the field: review_play)
+  return close;
+}
+
+function dropIcon() {
+  return `<svg class="ic" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5C8 1.5 3 7.5 3 10.5a5 5 0 0 0 10 0C13 7.5 8 1.5 8 1.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+}

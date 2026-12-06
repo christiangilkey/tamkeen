@@ -1,2 +1,87 @@
-import{PAGE_DONE_FRACTION as a}from"./progress.js";import{atEnd as p}from"./watched.js";export const STATES=["progress","new","done"],SORTS=["suggested","newest","oldest","shortest","longest"],DEFAULT_CHOICE=Object.freeze({show:STATES,sort:"suggested"});const m=n=>(n.audio_type||"")==="text/book";export function stateOf(n,t,o){const u=String(n.id);if(o&&o.has(u))return"done";const g=o&&o.undone instanceof Map&&o.undone.get(u)||0;if(g&&(!t||g>=(t.ts||0))){const r=stateOf(n,t,null);return r==="done"?"new":r}if(!t)return"new";if(t.kind==="page"){const r=Number(t.frac)||0;return r<=0?"new":r>=(m(n)?.999:a)?"done":"progress"}const i=Number(t.pos)||0,d=Number(t.dur)||Number(n.duration)||0;return i<=2?"new":d>0&&p(i,d)?"done":"progress"}export const addedAt=n=>Number(n.published)||Number(n.created_at)||0;export function arrange(n,t,o,u){const g=new Set(t&&Array.isArray(t.show)&&t.show.length?t.show:STATES),i=SORTS.includes(t&&t.sort)?t.sort:"suggested",d=[];for(const e of n){const s=o.get(String(e.id))||null,c=stateOf(e,s,u);g.has(c)&&d.push({ep:e,state:c,used:s&&s.ts||0,added:addedAt(e),len:Number(e.duration)||0})}const r=(e,s)=>s.added-e.added||Number(s.ep.id)-Number(e.ep.id)||0,l={progress:0,new:1,done:2},f={suggested:(e,s)=>l[e.state]-l[s.state]||(e.state==="new"?0:s.used-e.used)||r(e,s),newest:r,oldest:(e,s)=>e.added-s.added||-r(e,s),shortest:(e,s)=>!e.len-!s.len||e.len-s.len||r(e,s),longest:(e,s)=>!e.len-!s.len||s.len-e.len||r(e,s)}[i];return d.sort(f).map(e=>e.ep)}export function cleanChoice(n){const t=Array.isArray(n&&n.show)?STATES.filter(o=>n.show.includes(o)):[...STATES];return{show:t.length?t:[...STATES],sort:SORTS.includes(n&&n.sort)?n.sort:"suggested"}}export function changedCount(n,t=""){const o=cleanChoice(n);return(o.show.length<STATES.length?1:0)+(o.sort!=="suggested"?1:0)+(t?1:0)}
-//# sourceMappingURL=libsort.js.map
+// The Library's order and its Filter popup's choices (prototype library_feed; the owner, 2026-11-21: "watched things
+// to be sent to the bottom of the list by default, in progress things to be at the top and below those should be not
+// yet watched things set by date with newest added on the top. There should also be a filter button allowing you to
+// choose if you want to see watched, new, or in progress, filter by time added, length. This should be for every tab").
+// No screen code here: the tests run it as it is.
+//
+// Where something is up to, read on this device (as Home's Continue is): progress.js (how far into a podcast, video,
+// web page or book) and watched.js (played to the end). Each kind's own "finished":
+//   - something played (podcasts, audiobooks, YouTube, Netflix, reels, your own audio and videos): played to the end
+//     (watched.js), or stopped within its last bit (watched.js atEnd);
+//   - a web page: read 70% of the way (progress.js PAGE_DONE_FRACTION, as Home counts it);
+//   - a book: its last page reached.
+// Started and not finished is "in progress"; never started is "new".
+
+import { PAGE_DONE_FRACTION } from "./progress.js";
+import { atEnd } from "./watched.js";
+
+export const STATES = ["progress", "new", "done"];
+export const SORTS = ["suggested", "newest", "oldest", "shortest", "longest"];
+export const DEFAULT_CHOICE = Object.freeze({ show: STATES, sort: "suggested" });
+
+const isBook = (ep) => (ep.audio_type || "") === "text/book";
+
+/** Where `ep` is up to: "progress", "new" or "done". `p`: its progress.js entry (or none); `watched`: watched.js ids.
+ *  Marked as not watched (watched.undone, prototype mark_watched) since it was last played: never "done", even played to
+ *  its end; back among the new, or in progress if it was left part way. */
+export function stateOf(ep, p, watched) {
+  const id = String(ep.id);
+  if (watched && watched.has(id)) return "done";
+  const undone = watched && watched.undone instanceof Map ? watched.undone.get(id) || 0 : 0;
+  if (undone && (!p || undone >= (p.ts || 0))) {
+    const was = stateOf(ep, p, null);
+    return was === "done" ? "new" : was;
+  }
+  if (!p) return "new";
+  if (p.kind === "page") {
+    const frac = Number(p.frac) || 0;
+    if (frac <= 0) return "new";
+    return frac >= (isBook(ep) ? 0.999 : PAGE_DONE_FRACTION) ? "done" : "progress";
+  }
+  const pos = Number(p.pos) || 0;
+  const dur = Number(p.dur) || Number(ep.duration) || 0;
+  if (pos <= 2) return "new";
+  return dur > 0 && atEnd(pos, dur) ? "done" : "progress";
+}
+
+/** When it was added (for a podcast's episode: when it came out), in seconds. */
+export const addedAt = (ep) => Number(ep.published) || Number(ep.created_at) || 0;
+
+/**
+ * The list as the Filter popup asks: only the states in `choice.show`, in `choice.sort`'s order. "suggested" (the
+ * default): in progress first (the one used last on top), then new (newest added first), then finished (the one
+ * finished last on top). The others are by date added or by length (what has no length goes last); ties stay newest
+ * first. `progress`: a Map of id -> progress.js entry.
+ */
+export function arrange(items, choice, progress, watched) {
+  const show = new Set(choice && Array.isArray(choice.show) && choice.show.length ? choice.show : STATES);
+  const sort = SORTS.includes(choice && choice.sort) ? choice.sort : "suggested";
+  const rows = [];
+  for (const ep of items) {
+    const p = progress.get(String(ep.id)) || null;
+    const state = stateOf(ep, p, watched);
+    if (show.has(state)) rows.push({ ep, state, used: (p && p.ts) || 0, added: addedAt(ep), len: Number(ep.duration) || 0 });
+  }
+  const newest = (a, b) => b.added - a.added || Number(b.ep.id) - Number(a.ep.id) || 0;
+  const rank = { progress: 0, new: 1, done: 2 };
+  const by = {
+    suggested: (a, b) => rank[a.state] - rank[b.state] || (a.state === "new" ? 0 : b.used - a.used) || newest(a, b),
+    newest,
+    oldest: (a, b) => a.added - b.added || -newest(a, b),
+    shortest: (a, b) => (!a.len - !b.len) || a.len - b.len || newest(a, b),
+    longest: (a, b) => (!a.len - !b.len) || b.len - a.len || newest(a, b),
+  }[sort];
+  return rows.sort(by).map((r) => r.ep);
+}
+
+/** A remembered choice made safe (a list kept from an older version, or something odd in storage). */
+export function cleanChoice(raw) {
+  const show = Array.isArray(raw && raw.show) ? STATES.filter((s) => raw.show.includes(s)) : [...STATES];
+  return { show: show.length ? show : [...STATES], sort: SORTS.includes(raw && raw.sort) ? raw.sort : "suggested" };
+}
+
+/** Whether `choice` differs from the default (the Filter button then says how many things are changed). */
+export function changedCount(choice, status = "") {
+  const c = cleanChoice(choice);
+  return (c.show.length < STATES.length ? 1 : 0) + (c.sort !== "suggested" ? 1 : 0) + (status ? 1 : 0);
+}

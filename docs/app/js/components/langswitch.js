@@ -1,11 +1,175 @@
-import{api as S,h as m,on as x,saveSettings as k,showMenu as T,state as p,toast as w}from"../app.js";import{LANGUAGES as u,isLanguage as A,langAttrs as v,onStudyLanguage as C,setStudyLanguage as q,studyLanguage as f}from"../languages.js";import{effectiveList as L,toggleLearning as M,withLearning as N}from"../learnlist.js";import{languagePicker as O,learningPicker as E}from"./langpicker.js";import{openModal as I}from"./modal.js";const l=()=>p.status&&p.status.settings||{},r=t=>(u[t]||{}).name||t;export function learningList(t=l()){return L(t)}export function withLearningList(t,e=l()){return N(t,e,Date.now())}export function learningSummary(t=learningList(),e=f()){const a=t.filter(n=>n!==e).length;return a?`Learning ${r(e)} and ${a} more`:`Learning ${r(e)}`}const y=new Set,_=t=>JSON.stringify([t.study_language||"",L(t)]);function h(){for(const t of y)try{t()}catch(e){console.error(e)}}export async function switchTo(t){A(t)&&(t!==f()&&await k({study_language:t}),h(),b())}function b(){const t=document.querySelector(".learn-set");if(window.dispatchEvent(new HashChangeEvent("hashchange")),!t)return;let e=0;const a=()=>{const n=document.querySelector(".learn-set");n&&n!==t?(n.scrollIntoView({block:"center"}),setTimeout(()=>n.isConnected&&n.scrollIntoView({block:"center"}),450)):++e<40&&setTimeout(a,50)};setTimeout(a,50)}export async function setLearning(t,e){const a=l(),n=a.study_language,s=M(a,t,e);if(s.kept){w("Keep at least one language ticked.",{error:!0}),h();return}await k({learning_languages:s.list,...s.now!==n?{study_language:s.now}:{}}),h(),s.now!==n&&(w(`Now learning ${r(s.now)}. Your ${r(t)} podcasts and words are kept.`),b())}function H(){const t=I({title:"Add a language to learn"}),e=l();t.body.append(m(`<p class="muted">Its podcasts, videos, words and reviews are kept apart from your other languages.
-    Switch between them from the top bar.</p>`)),t.body.append(O(null,async a=>{t.close(),await switchTo(a)},{speaks:e.ui_language||"en",hide:learningList(e)}))}export function learningSettings({speaks:t="en"}={}){const e=m(`<div class="learn-set">
+// "Which language am I learning right now": the chip in the top bar (desktop and phone). Tapping it
+// lists the languages being learned and "Add a language…". Choosing one sets `study_language`;
+// the library, vocab, reviews, Home and search then show only what is in that language (the
+// server, or the phone's backend.js, filters by it). The languages being learned are the setting
+// `learning_languages`: the ticked tiles in Settings → Languages (learningSettings below) and the
+// switch's menu are the same list, so a change in one shows in the other at once. The list travels
+// between devices with the library (web/js/learnlist.js has the rules; app/learning.py the computer's copy).
+
+import { api, h, on, saveSettings, showMenu, state, toast } from "../app.js";
+import { LANGUAGES, isLanguage, langAttrs, onStudyLanguage, setStudyLanguage, studyLanguage } from "../languages.js";
+import { effectiveList, toggleLearning, withLearning } from "../learnlist.js";
+import { languagePicker, learningPicker } from "./langpicker.js";
+import { openModal } from "./modal.js";
+
+const settingsNow = () => (state.status && state.status.settings) || {};
+const nameOf = (code) => (LANGUAGES[code] || {}).name || code;
+
+/** The languages being learned, the current one first if it isn't on the list yet. */
+export function learningList(s = settingsNow()) {
+  return effectiveList(s);
+}
+
+/** `values` about to be saved, with the list of languages being learned (and when each changed)
+ *  filled in: a language switched to goes on the list. Used by each shell's saveSettings. */
+export function withLearningList(values, s = settingsNow()) {
+  return withLearning(values, s, Date.now());
+}
+
+/** Settings home screen's line: "Learning Arabic", or "Learning Arabic and 2 more" (the one now first). */
+export function learningSummary(list = learningList(), now = studyLanguage()) {
+  const others = list.filter((c) => c !== now).length;
+  return others ? `Learning ${nameOf(now)} and ${others} more` : `Learning ${nameOf(now)}`;
+}
+
+// Everything showing the list (the Settings tiles) repaints when it changes, whoever changed it.
+const painters = new Set();
+const keyOf = (s) => JSON.stringify([s.study_language || "", effectiveList(s)]);
+function changed() {
+  for (const fn of painters) { try { fn(); } catch (e) { console.error(e); } }
+}
+
+/** Learn `code` now: everything shown switches to it. */
+export async function switchTo(code) {
+  if (!isLanguage(code)) return;
+  if (code !== studyLanguage()) await saveSettings({ study_language: code });
+  changed();
+  redraw();
+}
+
+/** Redraw the page for the language studied now. On Settings, the languages card stays in view
+ *  (twice, like settingsui.js revealFind: the parts above it are still filling in at first). */
+function redraw() {
+  const old = document.querySelector(".learn-set");
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+  if (!old) return;
+  let tries = 0;
+  const back = () => {
+    const el = document.querySelector(".learn-set");
+    if (el && el !== old) {
+      el.scrollIntoView({ block: "center" });
+      setTimeout(() => el.isConnected && el.scrollIntoView({ block: "center" }), 450);
+    } else if (++tries < 40) setTimeout(back, 50);
+  };
+  setTimeout(back, 50);
+}
+
+/** Tick (`on`) or untick a language. At least one stays ticked; unticking the one studied now moves
+ *  to another ticked one. Nothing is deleted: an unticked language's podcasts and words stay. */
+export async function setLearning(code, on) {
+  const s = settingsNow();
+  const was = s.study_language;
+  const next = toggleLearning(s, code, on);
+  if (next.kept) { toast("Keep at least one language ticked.", { error: true }); changed(); return; }
+  await saveSettings({ learning_languages: next.list, ...(next.now !== was ? { study_language: next.now } : {}) });
+  changed();
+  if (next.now !== was) {
+    toast(`Now learning ${nameOf(next.now)}. Your ${nameOf(code)} podcasts and words are kept.`);
+    redraw();
+  }
+}
+
+function addLanguage() {
+  const m = openModal({ title: "Add a language to learn" });
+  const s = settingsNow();
+  m.body.append(h(`<p class="muted">Its podcasts, videos, words and reviews are kept apart from your other languages.
+    Switch between them from the top bar.</p>`));
+  m.body.append(languagePicker(null, async (code) => { m.close(); await switchTo(code); },
+    { speaks: s.ui_language || "en", hide: learningList(s) }));
+}
+
+/** Settings → Languages: the tiles (tap = tick or untick) and, under them, "Studying now" with one
+ *  button per ticked language (tap = study it now). Returns the element; it repaints itself. */
+export function learningSettings({ speaks = "en" } = {}) {
+  const el = h(`<div class="learn-set">
     <div class="learn-tiles"></div>
     <div class="learn-now">
       <span class="learn-now-label">Studying now</span>
       <div class="learn-now-opts" role="radiogroup" aria-label="Studying now"></div>
     </div>
     <p class="set-hint learn-keep">Unticking a language only takes it out of the switch. Its podcasts, videos, words and reviews are kept, and come back when you tick it again.</p>
-  </div>`),a=l(),n=E({list:learningList(a),now:a.study_language,speaks:t,onToggle:(i,o)=>setLearning(i,o)});e.querySelector(".learn-tiles").append(n);const s=e.querySelector(".learn-now-opts"),g=()=>{const i=l().study_language,o=learningList();n.paint(o,i),s.innerHTML=o.map(d=>`<button type="button" class="learn-now-opt" role="radio" data-lang="${d}"
-      aria-checked="${d===i}" aria-label="${r(d)}"><span ${v(d)}>${u[d].native}</span></button>`).join("")};s.addEventListener("click",async i=>{const o=i.target.closest(".learn-now-opt");!o||o.getAttribute("aria-checked")==="true"||(await switchTo(o.dataset.lang),w(`Now learning ${r(o.dataset.lang)}`))}),g(),y.add(g);const c=new MutationObserver(()=>{e.isConnected||(y.delete(g),c.disconnect())});return queueMicrotask(()=>c.observe(document.body,{childList:!0,subtree:!0})),e}function $(t,e=l()){if(!t||_(t)===_(e))return;const a=e.study_language;p.status&&p.status.settings&&Object.assign(p.status.settings,{study_language:t.study_language,learning_languages:t.learning_languages,learning_times:t.learning_times}),q(t.study_language),h(),a&&t.study_language&&t.study_language!==a&&(w(`Now learning ${r(t.study_language)}: ${r(a)} was unticked on another device. Its podcasts and words are kept.`),b())}export function mountLanguageSwitch(t){if(!t||document.querySelector(".lang-switch"))return;const e=m(`<button type="button" class="lang-switch" aria-haspopup="menu" title="The language you're learning now"></button>`),a=()=>{const n=f();e.innerHTML=`<span class="lang-switch-name" ${v(n)}></span><span class="lang-switch-caret" aria-hidden="true">▾</span>`,e.firstChild.textContent=(u[n]||{}).native||n,e.setAttribute("aria-label",`Learning ${(u[n]||{}).name||n}. Change language`)};e.onclick=n=>{n.stopPropagation();const s=e.getBoundingClientRect(),g=f(),c=learningList().map(i=>({label:`${i===g?"✓ ":""}${u[i].native} · ${u[i].name}`,run:()=>switchTo(i)}));c.push({label:"＋ Add a language…",run:H}),T(s.left,s.bottom+6,"Learning now",c)},a(),C(a),t.after(e),window.addEventListener("tamkeen:learning",n=>n.detail&&$(n.detail.after,n.detail.before)),x("sync",n=>{n&&n.state&&n.state!=="idle"||S("/settings").then(s=>$(s)).catch(()=>{})})}
-//# sourceMappingURL=langswitch.js.map
+  </div>`);
+  const s = settingsNow();
+  const tiles = learningPicker({ list: learningList(s), now: s.study_language, speaks, onToggle: (code, on) => setLearning(code, on) });
+  el.querySelector(".learn-tiles").append(tiles);
+  const opts = el.querySelector(".learn-now-opts");
+  const paint = () => {
+    const now = settingsNow().study_language;
+    const list = learningList();
+    tiles.paint(list, now);
+    opts.innerHTML = list.map((c) => `<button type="button" class="learn-now-opt" role="radio" data-lang="${c}"
+      aria-checked="${c === now}" aria-label="${nameOf(c)}"><span ${langAttrs(c)}>${LANGUAGES[c].native}</span></button>`).join("");
+  };
+  opts.addEventListener("click", async (e) => {
+    const b = e.target.closest(".learn-now-opt");
+    if (!b || b.getAttribute("aria-checked") === "true") return;
+    await switchTo(b.dataset.lang);
+    toast(`Now learning ${nameOf(b.dataset.lang)}`);
+  });
+  paint();
+  painters.add(paint);
+  // Gone from the page (another Settings section opened): stop repainting it.
+  const watch = new MutationObserver(() => { if (!el.isConnected) { painters.delete(paint); watch.disconnect(); } });
+  queueMicrotask(() => watch.observe(document.body, { childList: true, subtree: true }));
+  return el;
+}
+
+/** After a sync: another device may have ticked or unticked a language. Take the new settings and,
+ *  if the language studied here was unticked there, say so and redraw for the new one. */
+function fromOtherDevice(s, before = settingsNow()) {
+  if (!s || keyOf(s) === keyOf(before)) return;
+  const was = before.study_language;
+  // In place: on the phone this object is the stored settings themselves.
+  if (state.status && state.status.settings) {
+    Object.assign(state.status.settings, { study_language: s.study_language, learning_languages: s.learning_languages, learning_times: s.learning_times });
+  }
+  setStudyLanguage(s.study_language);
+  changed();
+  if (was && s.study_language && s.study_language !== was) {
+    toast(`Now learning ${nameOf(s.study_language)}: ${nameOf(was)} was unticked on another device. Its podcasts and words are kept.`);
+    redraw();
+  }
+}
+
+/** The chip, put into the top bar after `anchor`. */
+export function mountLanguageSwitch(anchor) {
+  if (!anchor || document.querySelector(".lang-switch")) return;
+  const chip = h(`<button type="button" class="lang-switch" aria-haspopup="menu" title="The language you're learning now"></button>`);
+  const paint = () => {
+    const code = studyLanguage();
+    chip.innerHTML = `<span class="lang-switch-name" ${langAttrs(code)}></span><span class="lang-switch-caret" aria-hidden="true">▾</span>`;
+    chip.firstChild.textContent = (LANGUAGES[code] || {}).native || code;
+    chip.setAttribute("aria-label", `Learning ${(LANGUAGES[code] || {}).name || code}. Change language`);
+  };
+  chip.onclick = (e) => {
+    e.stopPropagation();
+    const r = chip.getBoundingClientRect();
+    const now = studyLanguage();
+    const items = learningList().map((code) => ({
+      label: `${code === now ? "✓ " : ""}${LANGUAGES[code].native} · ${LANGUAGES[code].name}`,
+      run: () => switchTo(code),
+    }));
+    items.push({ label: "＋ Add a language…", run: addLanguage });
+    showMenu(r.left, r.bottom + 6, "Learning now", items);
+  };
+  paint();
+  onStudyLanguage(paint);
+  anchor.after(chip);
+  // The phone's sync says so itself, with the settings before and after (mobile/src/js/sync.js);
+  // the computer is asked after each sync.
+  window.addEventListener("tamkeen:learning", (e) => e.detail && fromOtherDevice(e.detail.after, e.detail.before));
+  on("sync", (st) => {
+    if (st && st.state && st.state !== "idle") return;
+    api("/settings").then((s) => fromOtherDevice(s)).catch(() => {});
+  });
+}

@@ -1,2 +1,72 @@
-const m="tk_web_frame_fail";export const FRAME_WAIT_MS=1e4;const h=864e5;export function readAnswer(r){const e=new URLSearchParams(String(r||"").replace(/^#/,""));return{token:e.get("access_token")||"",expiresIn:e.get("expires_in")||"",scope:e.get("scope")||"",error:e.get("error")||"",state:e.get("state")||""}}export function frameUrl({clientId:r,email:e,redirect:l,scope:s,state:o}){const c=new URLSearchParams({client_id:r,response_type:"token",scope:s,include_granted_scopes:"true",redirect_uri:l,state:o,prompt:"none"});return e&&c.set("login_hint",e),`https://accounts.google.com/o/oauth2/v2/auth?${c}`}export function frameFailedLately(r=globalThis.localStorage,e=Date.now()){try{return e-(Number(r.getItem(m))||0)<864e5}catch{return!0}}let i=null;export function renewInFrame({clientId:r,email:e,scope:l,doc:s=document,win:o=window,wait:c=1e4,store:u=globalThis.localStorage}={}){return i||(!r||frameFailedLately(u)?Promise.resolve(null):(i=new Promise(f=>{const d=Array.from(crypto.getRandomValues(new Uint8Array(16)),t=>t.toString(16).padStart(2,"0")).join(""),n=s.createElement("iframe");n.hidden=!0,n.setAttribute("aria-hidden","true"),n.tabIndex=-1,n.style.cssText="position:absolute;width:0;height:0;border:0;visibility:hidden";let g=0;const p=t=>{if(clearTimeout(g),o.removeEventListener("message",_),n.remove(),t)try{u.removeItem(m)}catch{}else try{u.setItem(m,String(Date.now()))}catch{}f(t)};function _(t){if(t.origin!==o.location.origin||t.source!==n.contentWindow||!t.data||typeof t.data.tamkeenPass!="string")return;const a=readAnswer(t.data.tamkeenPass);a.state===d&&p(a.token&&!a.error?{token:a.token,expiresIn:a.expiresIn,scope:a.scope}:null)}o.addEventListener("message",_),g=setTimeout(()=>p(null),c),n.src=frameUrl({clientId:r,email:e,scope:l,state:d,redirect:o.location.origin+o.location.pathname}),s.body.append(n)}).finally(()=>{i=null}),i))}
-//# sourceMappingURL=webpass.js.map
+// The web app's hour-long Drive pass, renewed without leaving the page (the main chat, 2026-12-05: the owner's "When I
+// first open the web app, it takes forever to load"). Once the pass had run out, opening the app went to Google's
+// sign-in page and back before showing anything (app.js renewQuietly), so it loaded twice. Now the first screen comes
+// from what is on the device, and the pass is asked for here: Google's same sign-in address, with nothing to see
+// (prompt=none, the account it had), opened in a hidden frame. Google answers by sending the frame to this app's own
+// address with the pass after the "#"; the page's first script (index.html) hands that answer to this page and loads
+// nothing more. Whether Google answers inside a frame depends on the browser (Safari keeps Google's sign-in from a
+// frame, for one): when no answer comes, the app makes the old trip at a better moment (app.js renewQuietly).
+//
+// The pass stays in this page and its storage, as before: nothing new is kept or sent anywhere.
+
+const FRAME_FAIL_KEY = "tk_web_frame_fail"; // when a frame last got no pass (not tried again for a day)
+export const FRAME_WAIT_MS = 10 * 1000;     // Google's answer arrives in a second or two on a phone's network
+const FAIL_GAP_MS = 24 * 60 * 60 * 1000;
+
+/** Google's answer as the frame's address had it after the "#": {token, expiresIn, scope, error, state}. */
+export function readAnswer(hash) {
+  const a = new URLSearchParams(String(hash || "").replace(/^#/, ""));
+  return { token: a.get("access_token") || "", expiresIn: a.get("expires_in") || "", scope: a.get("scope") || "", error: a.get("error") || "", state: a.get("state") || "" };
+}
+
+/** Google's sign-in address for a pass with nothing on screen. */
+export function frameUrl({ clientId, email, redirect, scope, state }) {
+  const q = new URLSearchParams({ client_id: clientId, response_type: "token", scope, include_granted_scopes: "true",
+    redirect_uri: redirect, state, prompt: "none" });
+  if (email) q.set("login_hint", email);
+  return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
+}
+
+/** A frame got no pass lately in this browser (so it isn't tried on every opening). */
+export function frameFailedLately(store = globalThis.localStorage, now = Date.now()) {
+  try { return now - (Number(store.getItem(FRAME_FAIL_KEY)) || 0) < FAIL_GAP_MS; } catch { return true; }
+}
+
+let trying = null;
+/**
+ * Ask Google for a new pass in a hidden frame. Resolves {token, expiresIn, scope} or null (no answer in time, Google
+ * wants a tap, or the answer wasn't for this question). `scope`: what to ask for (the Drive scope at least).
+ */
+export function renewInFrame({ clientId, email, scope, doc = document, win = window, wait = FRAME_WAIT_MS, store = globalThis.localStorage } = {}) {
+  if (trying) return trying;
+  if (!clientId || frameFailedLately(store)) return Promise.resolve(null);
+  trying = new Promise((resolve) => {
+    const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+    const frame = doc.createElement("iframe");
+    frame.hidden = true;
+    frame.setAttribute("aria-hidden", "true");
+    frame.tabIndex = -1;
+    frame.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
+    let timer = 0;
+    const done = (pass) => {
+      clearTimeout(timer);
+      win.removeEventListener("message", heard);
+      frame.remove();
+      if (!pass) { try { store.setItem(FRAME_FAIL_KEY, String(Date.now())); } catch { /* storage off */ } }
+      else { try { store.removeItem(FRAME_FAIL_KEY); } catch { /* storage off */ } }
+      resolve(pass);
+    };
+    function heard(e) {
+      // Only this app's own address, in the frame made here, answering this question.
+      if (e.origin !== win.location.origin || e.source !== frame.contentWindow || !e.data || typeof e.data.tamkeenPass !== "string") return;
+      const a = readAnswer(e.data.tamkeenPass);
+      if (a.state !== state) return;
+      done(a.token && !a.error ? { token: a.token, expiresIn: a.expiresIn, scope: a.scope } : null);
+    }
+    win.addEventListener("message", heard);
+    timer = setTimeout(() => done(null), wait);
+    frame.src = frameUrl({ clientId, email, scope, state, redirect: win.location.origin + win.location.pathname });
+    doc.body.append(frame);
+  }).finally(() => { trying = null; });
+  return trying;
+}

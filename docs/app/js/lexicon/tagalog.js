@@ -1,7 +1,170 @@
-import{EDGE_PUNCT as T}from"../wordlookup.js";const P=/^[aeiou]$/,x=4,k=["pakikipag","makapag","nakapag","ipinag","ipinang","pinaka","makiki","nakiki","magpa","nagpa","magka","nagka","pagka","ipag","ipang","pinag","maka","naka","paka","maki","naki","paki","mapa","napa","taga","mag","nag","pag","ipa","pina","ika","tag","ma","na","pa","ka","i"],L=["han","hin","nan","nin","an","in"],M=new Set(["kina","sina","nina","kanila","sila","sana","kaya","para","pala","nila","kami","tayo","kayo","siya","nito","niya","lang","naman","pero","kung","nang","ngayon"]),y=new Set(`naman namin natin amin atin akin inyo kanila ninyo sakin parin rin din nalang lamang upang
-  hanggang habang noon ngayon minsan kailan kasing malamang`.trim().split(/\s+/)),m=new Set(`${[...y].join(" ")} kailangan kahapon kaibigan katawan kapatid pamilya kapamilya tagalog
+// Tagalog: from a word to its root, so every form of a verb or adjective counts as one word.
+//
+// kumain, kakain, kinain, kumakain, kinakain -> kain; nagluto, magluluto -> luto; sinabi,
+// sasabihin -> sabi; umalis, aalis -> alis; basahin, binasa -> basa; nilinis -> linis; walang -> wala.
+//
+// Tagalog builds words by adding pieces to a root: prefixes (mag-, nag-, pag-, ma-, ka-, i-,
+// ipag-, maka-, mang- ...), infixes after the first consonant (-um-, -in-), suffixes (-an, -in,
+// -han, -hin), a repeated first syllable for actions not yet finished (kakain, magluluto), and
+// the linker -ng (magandang). The rules below take those off in every order and keep the
+// shortest result that is a real word in the language's word list (docs/lexicon/tl-roots.json.gz,
+// wordfreq's Filipino list, made by tools/build_lemmas.py). The list also knows the roots of about
+// 10,000 verb forms outright (its `forms`, from Wiktionary's conjugation tables and UD_Tagalog-NewsCrawl,
+// by tools/build_meanings.py --grammar tl), which come before the rules. Without the list a word is
+// known by its spelling. No screen or network code here: tests/js/tagalog.test.mjs.
+
+import { EDGE_PUNCT } from "../wordlookup.js";
+
+const VOWEL = /^[aeiou]$/;
+const MIN_ROOT = 4; // shorter "roots" are usually particles or noise (ma + hal is not mahal)
+
+// Longest first, so magpa- is tried before mag- and ma-.
+const PREFIXES = ["pakikipag", "makapag", "nakapag", "ipinag", "ipinang", "pinaka", "makiki", "nakiki", "magpa", "nagpa",
+  "magka", "nagka", "pagka", "ipag", "ipang", "pinag", "maka", "naka", "paka", "maki", "naki", "paki", "mapa", "napa",
+  "taga", "mag", "nag", "pag", "ipa", "pina", "ika", "tag", "ma", "na", "pa", "ka", "i"];
+const SUFFIXES = ["han", "hin", "nan", "nin", "an", "in"];
+// Little words that look like roots inside longer words but never are their root (kinain is not kina).
+const NOT_ROOTS = new Set(["kina", "sina", "nina", "kanila", "sila", "sana", "kaya", "para", "pala", "nila", "kami", "tayo",
+  "kayo", "siya", "nito", "niya", "lang", "naman", "pero", "kung", "nang", "ngayon"]);
+// Common words that only look built from a smaller one, never taken apart: naman is not nami + -an,
+// upang not upa + -ng, noon not noo ("forehead"), lalaki ("man") not laki ("size"), bayan not bayo.
+// (The first line are little words: a longer word is never built on one of them, mahabang is mahaba + -ng.)
+const LITTLE = new Set(`naman namin natin amin atin akin inyo kanila ninyo sakin parin rin din nalang lamang upang
+  hanggang habang noon ngayon minsan kailan kasing malamang`.trim().split(/\s+/));
+const KEEP = new Set(`${[...LITTLE].join(" ")} kailangan kahapon kaibigan katawan kapatid pamilya kapamilya tagalog
   manila numero bayan laban hangin tahanan kasalanan karapatan tiyan larangan nakaraan pamahalaan pamamaraan
   mamamayan kamatayan maliban panaginip maging naging magiging nagiging pagiging galing magaling tanong tulong
   tingin maaari mayroon pangalan lalaki lalake panahon pagkakataon ikalawa layunin laman
-  paraan ilalim ibabaw paniwala kapangyarihan`.trim().split(/\s+/)),$={namatay:"patay",mamatay:"patay",pumatay:"patay",pinatay:"patay",naninirahan:"tira",nanirahan:"tira",manirahan:"tira",tingnan:"tingin",tignan:"tingin",palitan:"palit",malaman:"alam",nalaman:"alam",malalaki:"laki",bigyan:"bigay",binigyan:"bigay",naniniwala:"paniwala",maniwala:"paniwala",naniwala:"paniwala",paniniwala:"paniwala"},R=/(?:[aeiou]|[aeiou'-][^aeiou'-]|ng)$/;function O(n){const i=[];for(const t of L){if(n.length-t.length<3||!n.endsWith(t))continue;const s=n.slice(0,-t.length);i.push(s);const g=s.match(/^(.*)u([^aeiou]*)$/);if(g&&i.push(`${g[1]}o${g[2]}`),!/[aeiou]$/.test(s))for(const p of"aiou")i.push(s+p)}for(const t of k){if(!n.startsWith(t)||n.length-t.length<3)continue;const s=n.slice(t.length);i.push(s),/[aeiou]$/.test(t)&&/^r[aeiou]/.test(s)&&i.push(`d${s.slice(1)}`)}let a=n.match(/^([mn])ang(.{3,})$/);return a&&i.push(a[2],`k${a[2]}`),a=n.match(/^([mn])am([aeiou].{2,})$/),a&&i.push(`p${a[2]}`,`b${a[2]}`),a=n.match(/^([mn])an([aeiou].{2,})$/),a&&i.push(`t${a[2]}`,`s${a[2]}`,`d${a[2]}`),a=n.match(/^([^aeiou])(um|in)(.{2,})$/),a&&i.push(a[1]+a[3]),a=n.match(/^(um|in)([aeiou].{2,})$/),a&&i.push(a[2]),a=n.match(/^ni([lyw].{3,})$/),a&&i.push(a[1]),a=n.match(/^([^aeiou]?[aeiou])(.+)$/),a&&a[2].startsWith(a[1])&&a[2].length>=3&&i.push(a[2]),a&&a[1][0]==="d"&&a[2].startsWith(`r${a[1].slice(1)}`)&&a[2].length>=3&&i.push(`d${a[2].slice(1)}`),i}export function tagalogWord(n){return String(n||"").normalize("NFC").toLowerCase().replace(/[’ʼ`´]/g,"'").replace(T,"").replace(/'(?:[ty]|ng)$/,"")}const E=new WeakMap;function b(n){let i=E.get(n);return i||(i=new Map(n.lemmas.map((a,t)=>[a,t])),E.set(n,i)),i}const S=new WeakMap;export function tagalogRoot(n,i){if(!i)return n;let a=S.get(i);return a||(a=new Map,S.set(i,a)),a.has(n)||a.set(n,w(n,i)),a.get(n)}function w(n,i){if($[n])return $[n];if(m.has(n))return n;const a=i.forms&&Object.prototype.hasOwnProperty.call(i.forms,n)?i.lemmas[i.forms[n]]:null;if(a)return a;const t=b(i),s=O(n).find(e=>m.has(e)&&!y.has(e));if(s)return s;const g=n.match(/^([a-z]+)-(.{3,})$/);if(g&&(k.includes(g[1])||/^[mnp]a[gn]+$/.test(g[1])))return tagalogRoot(g[2],i);if(/[aeiou]ng$/.test(n)&&n.length>4){const e=[n.slice(0,-2),n.slice(0,-1)].filter(l=>t.has(l)).sort((l,u)=>t.get(l)-t.get(u))[0];if(e&&(!t.has(n)||t.get(e)<12*t.get(n)+100))return tagalogRoot(e,i)}const p=new Map,h=new Set([n]);let c=[n];for(let e=0;e<5&&c.length&&h.size<400;e++){const l=[];for(const u of c)for(const o of O(u)){const f=o.length>=x&&R.test(o)&&t.has(o)&&!M.has(o)&&!k.includes(o);f&&p.has(u)&&p.set(u,!0),!h.has(o)&&(h.add(o),f&&m.has(o)||l.push(o),f&&p.set(o,!1))}c=l}let r=null;const W=e=>!r||(m.has(e)!==m.has(r)?m.has(e):t.get(e)<t.get(r));for(const[e,l]of p)!l&&W(e)&&(r=e);return r||n}export function tagalogLexeme(n,i=null){const a=tagalogWord(n);if(!/\p{L}/u.test(a))return null;const t=tagalogRoot(a,i);return{key:`tl|${t}|x`,lemma:t,pos:"",root:t!==a?t:""}}
-//# sourceMappingURL=tagalog.js.map
+  paraan ilalim ibabaw paniwala kapangyarihan`.trim().split(/\s+/));
+// Forms whose root the rules can't tell from a likelier-looking one (namatay: patay, not batay "basis").
+const ROOT_OF = { namatay: "patay", mamatay: "patay", pumatay: "patay", pinatay: "patay", naninirahan: "tira",
+  nanirahan: "tira", manirahan: "tira", tingnan: "tingin", tignan: "tingin", palitan: "palit", malaman: "alam",
+  nalaman: "alam", malalaki: "laki", bigyan: "bigay", binigyan: "bigay", naniniwala: "paniwala", maniwala: "paniwala",
+  naniwala: "paniwala", paniniwala: "paniwala" };
+// Tagalog words end in a vowel or in one consonant after a vowel (ng counts as one): mins is no word.
+const SHAPE = /(?:[aeiou]|[aeiou'-][^aeiou'-]|ng)$/;
+
+/** Every way of taking one piece off `s`. */
+function stripOnce(s) {
+  const out = [];
+  // (The linker -ng only ends a whole word: findRoot takes it off first. Inside the search it
+  // would turn dating into dati and tulong into tulo.)
+  for (const suf of SUFFIXES) {
+    if (s.length - suf.length < 3 || !s.endsWith(suf)) continue;
+    const root = s.slice(0, -suf.length);
+    out.push(root);
+    // A last o turns to u before a suffix: inumin <- inom, putulin <- putol, turuan <- turo.
+    const m = root.match(/^(.*)u([^aeiou]*)$/);
+    if (m) out.push(`${m[1]}o${m[2]}`);
+    // Some roots lose their last vowel before a suffix: bilhin <- bili, gawin <- gawa, dalhin <- dala.
+    if (!/[aeiou]$/.test(root)) for (const v of "aiou") out.push(root + v);
+  }
+  for (const pre of PREFIXES) {
+    if (!s.startsWith(pre) || s.length - pre.length < 3) continue;
+    const rest = s.slice(pre.length);
+    out.push(rest);
+    // A root's first d is said r after a vowel: marami <- dami, narinig <- dinig, nakarating <- dating.
+    if (/[aeiou]$/.test(pre) && /^r[aeiou]/.test(rest)) out.push(`d${rest.slice(1)}`);
+  }
+  // mang-/mam-/man- (and nang-, nam-, nan-) swallow a root's first consonant: mamili <- bili/pili,
+  // manalo <- talo, mangisda <- isda.
+  let m = s.match(/^([mn])ang(.{3,})$/);
+  if (m) out.push(m[2], `k${m[2]}`);
+  m = s.match(/^([mn])am([aeiou].{2,})$/);
+  if (m) out.push(`p${m[2]}`, `b${m[2]}`);
+  m = s.match(/^([mn])an([aeiou].{2,})$/);
+  if (m) out.push(`t${m[2]}`, `s${m[2]}`, `d${m[2]}`);
+  // -um- and -in- after the first consonant (kumain, kinain); before a vowel they are prefixes
+  // (umalis, inalis); before l, y, w -in- is written ni- (nilinis).
+  m = s.match(/^([^aeiou])(um|in)(.{2,})$/);
+  if (m) out.push(m[1] + m[3]);
+  m = s.match(/^(um|in)([aeiou].{2,})$/);
+  if (m) out.push(m[2]);
+  m = s.match(/^ni([lyw].{3,})$/);
+  if (m) out.push(m[1]);
+  // A repeated first syllable: kakain -> kain, luluto -> luto, aalis -> alis; darating -> dating.
+  m = s.match(/^([^aeiou]?[aeiou])(.+)$/);
+  if (m && m[2].startsWith(m[1]) && m[2].length >= 3) out.push(m[2]);
+  if (m && m[1][0] === "d" && m[2].startsWith(`r${m[1].slice(1)}`) && m[2].length >= 3) out.push(`d${m[2].slice(1)}`);
+  return out;
+}
+
+/** The word as the list knows it: lower case, punctuation off the ends, a clipped 't / 'y off. */
+export function tagalogWord(token) {
+  return String(token || "").normalize("NFC").toLowerCase().replace(/[’ʼ`´]/g, "'").replace(EDGE_PUNCT, "")
+    .replace(/'(?:[ty]|ng)$/, ""); // ako't, ano'ng
+}
+
+const ranks = new WeakMap();
+function rankOf(table) {
+  let r = ranks.get(table);
+  if (!r) { r = new Map(table.lemmas.map((w, i) => [w, i])); ranks.set(table, r); }
+  return r;
+}
+
+const roots = new WeakMap(); // table -> word -> root (a text repeats its words)
+
+/** The root of one word, or the word itself when no rule leads to a known shorter word. */
+export function tagalogRoot(word, table) {
+  if (!table) return word;
+  let cache = roots.get(table);
+  if (!cache) { cache = new Map(); roots.set(table, cache); }
+  if (!cache.has(word)) cache.set(word, findRoot(word, table));
+  return cache.get(word);
+}
+
+function findRoot(word, table) {
+  if (ROOT_OF[word]) return ROOT_OF[word];
+  if (KEEP.has(word)) return word;
+  // A verb form whose root the list knows: from Wiktionary's conjugation tables and UD_Tagalog-NewsCrawl's
+  // hand-made roots (tools/build_meanings.py tagalog_root_forms): tumayo is tayo, nagulat gulat, kunin kuha.
+  const listed = table.forms && Object.prototype.hasOwnProperty.call(table.forms, word) ? table.lemmas[table.forms[word]] : null;
+  if (listed) return listed;
+  const rank = rankOf(table);
+  // One piece off and it is a word never taken apart (tumulong: tulong, before tumulo + -ng; tinanong: tanong).
+  const kept = stripOnce(word).find((c) => KEEP.has(c) && !LITTLE.has(c));
+  if (kept) return kept;
+  // A prefix joined with a hyphen (nag-aaral, pinag-usapan, mag-aral): the word is what follows.
+  const dash = word.match(/^([a-z]+)-(.{3,})$/);
+  if (dash && (PREFIXES.includes(dash[1]) || /^[mnp]a[gn]+$/.test(dash[1]))) return tagalogRoot(dash[2], table);
+  // The linker on a word the list knows, taken off before anything else: -ng after a vowel (walang ->
+  // wala, isang -> isa), -g after n (noong -> noon, aking -> akin). Of the two, the commoner word; and
+  // only a word about as common as the linked one (upang is a word, not upa "rent" + -ng).
+  if (/[aeiou]ng$/.test(word) && word.length > 4) {
+    const base = [word.slice(0, -2), word.slice(0, -1)].filter((b) => rank.has(b))
+      .sort((a, b) => rank.get(a) - rank.get(b))[0];
+    if (base && (!rank.has(word) || rank.get(base) < 12 * rank.get(word) + 100)) return tagalogRoot(base, table);
+  }
+  const valid = new Map(); // a real word reached -> whether it can be taken further to another real word
+  const seen = new Set([word]);
+  let frontier = [word];
+  for (let depth = 0; depth < 5 && frontier.length && seen.size < 400; depth++) {
+    const next = [];
+    for (const s of frontier) {
+      for (const c of stripOnce(s)) {
+        const real = c.length >= MIN_ROOT && SHAPE.test(c) && rank.has(c) && !NOT_ROOTS.has(c) && !PREFIXES.includes(c);
+        if (real && valid.has(s)) valid.set(s, true); // s leads on to a smaller real word
+        if (seen.has(c)) continue;
+        seen.add(c);
+        if (!(real && KEEP.has(c))) next.push(c); // a word that is never taken apart ends the search here
+        if (real) valid.set(c, false);
+      }
+    }
+    frontier = next;
+  }
+  // Of the real words that can't be taken further (kumakain -> kakain -> kain: kain), the commonest
+  // wins (maganda: ganda, not mag + anda).
+  // A word never taken apart wins over the others (kinakailangan: kailangan, not ilang).
+  let best = null;
+  const better = (c) => !best || (KEEP.has(c) !== KEEP.has(best) ? KEEP.has(c) : rank.get(c) < rank.get(best));
+  for (const [c, further] of valid) if (!further && better(c)) best = c;
+  return best || word;
+}
+
+/** The lexeme of one Tagalog word: {key, lemma, pos, root}, or null for something that isn't a word. */
+export function tagalogLexeme(token, table = null) {
+  const word = tagalogWord(token);
+  if (!/\p{L}/u.test(word)) return null;
+  const root = tagalogRoot(word, table);
+  return { key: `tl|${root}|x`, lemma: root, pos: "", root: root !== word ? root : "" };
+}
