@@ -7800,6 +7800,7 @@
 "Downloading the vowel model… {0}%":"Baixant el model de vocals… {0} %",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"Les vocals de l'àrab necessiten un model de vocals ({0} MB, àrab estàndard).{1}",
 "Version {0} is ready":"La versió {0} és a punt",
+"The Content tab opens again with an ad blocker on":"La pestanya Contingut torna a obrir-se amb un bloquejador d'anuncis",
 "The Content tab opens again in the web app":"La pestanya Contingut torna a obrir-se a l'app web",
 "Screens that did not load now try again by themselves":"Les pantalles que no es carregaven ara ho tornen a provar soles",
 "Change your date of birth any time in Settings":"Canvia la data de naixement quan vulguis a Configuració",

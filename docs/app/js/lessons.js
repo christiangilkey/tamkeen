@@ -245,7 +245,7 @@ export function respot(rec, blocks, found) {
 }
 
 /** A lesson record as kept, or null. */
-/** What a learner wrote on a file's own pages (prototype file_pages, components/pageview.js): {a: {field id: text}},
+/** What a learner wrote on a file's own pages (prototype file_pages, components/pagesheet.js): {a: {field id: text}},
  *  and `f`, the places to answer on the pages they changed by hand ({"<page>": [field]}, pagelayout.js fieldsOf).
  *  Field ids are "<page>.<n>" (pagelayout.js keepFields); a ticked box is "x". At most 400 answers of 2000 letters,
  *  places on 200 pages, 150 a page. */

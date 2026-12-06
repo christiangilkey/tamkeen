@@ -1,5 +1,5 @@
 // Where each line of text sits on a page of an added file (prototype file_pages): the rules, with no screen, so they
-// can be tested in Node. pagefiles.js reads a PDF (or a scan of one) with them; components/pageview.js draws the page
+// can be tested in Node. pagefiles.js reads a PDF (or a scan of one) with them; components/pagesheet.js draws the page
 // with Tamkeen's own text laid in the same places.
 //
 // A line is {t, dir, x0, y0, x1, y1, size, color, unsure}: its text, "rtl" or "ltr", its box and letter size in
@@ -185,7 +185,7 @@ export const isWordy = (t) => /[\p{L}]/u.test(String(t || ""));
 // cells and tick boxes drawn on the page (found in the page's picture, so a scan has them too), and a question with
 // empty room under it. Each becomes a field {kind, x0, y0, x1, y1, lines, dir}: kind "line" (one or more lines to
 // write on), "box" (a box to write in), "cell" (an empty table cell), "tick" (a box to tick) or "gap" (room left
-// after a question). components/pageview.js puts a typing box there.
+// after a question). components/pagesheet.js puts a typing box there.
 
 const UNDERS = /^[_\s]+$/;
 const DOTS = /^[.\s\u2026]+$/;

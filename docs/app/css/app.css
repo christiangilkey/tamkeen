@@ -5431,7 +5431,7 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .habitat-bar .habitat-name[hidden] { display: none; }
 .habitat-scene .habitat-about { top: 8px; }
 
-/* ---- An added file as its real pages (prototype file_pages, components/pageview.js): the page's picture without its
+/* ---- An added file as its real pages (prototype file_pages, components/pagesheet.js): the page's picture without its
    print, and its lines laid back as Tamkeen's own text, sized from the page (--pv-k: a thousandth of its height). ---- */
 .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-16); }
 /* a phone's double-tap zoom (prototype file_pages, the owner's 3B): the pages drawn wider, scrolled across */

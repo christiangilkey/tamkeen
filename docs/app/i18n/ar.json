@@ -7800,6 +7800,7 @@
 "Downloading the vowel model… {0}%":"جارٍ تنزيل نموذج الحركات… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"تحتاج حركات العربية إلى نموذج حركات ({0} ميغابايت، العربية الفصحى). {1}",
 "Version {0} is ready":"الإصدار {0} جاهز",
+"The Content tab opens again with an ad blocker on":"تبويب المحتوى يفتح من جديد مع تشغيل مانع الإعلانات",
 "The Content tab opens again in the web app":"تبويب المحتوى يفتح من جديد في تطبيق الويب",
 "Screens that did not load now try again by themselves":"الشاشات التي لم تُحمَّل تعيد المحاولة من تلقاء نفسها",
 "Change your date of birth any time in Settings":"غيّر تاريخ ميلادك في أي وقت من الإعدادات",

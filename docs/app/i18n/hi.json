@@ -7800,6 +7800,7 @@
 "Downloading the vowel model… {0}%":"मात्रा मॉडल डाउनलोड हो रहा है… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"अरबी मात्रा-चिह्नों के लिए मात्रा मॉडल चाहिए ({0} MB, मानक अरबी)।{1}",
 "Version {0} is ready":"संस्करण {0} तैयार है",
+"The Content tab opens again with an ad blocker on":"ऐड ब्लॉकर चालू होने पर भी Content टैब फिर से खुलता है",
 "The Content tab opens again in the web app":"वेब ऐप में Content टैब फिर से खुलता है",
 "Screens that did not load now try again by themselves":"जो स्क्रीन लोड नहीं हुईं, वे अब खुद दोबारा कोशिश करती हैं",
 "Change your date of birth any time in Settings":"सेटिंग्स में कभी भी अपनी जन्मतिथि बदलो",

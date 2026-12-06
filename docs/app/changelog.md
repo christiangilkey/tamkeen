@@ -14,6 +14,10 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.88.4 — 2026-12-06
+
+- **Fixed:** **The Content tab opens again where an ad or tracker blocker is on.** The v0.88.3 card showed the real reason: one of the Content tab's files was named `pageview.js`, which looks to ad and tracker blockers (Firefox's among them) like a script that counts visits to a website, so they stopped it, and the whole Content tab with it. It has a new name, and a test now stops any of Tamkeen's files being given a name like that. *(web app)*
+
 ## v0.88.3 — 2026-12-06
 
 - **Fixed:** **The Content tab opens again in the web app on phones where it kept saying "Something went wrong".** Since v0.88.1 the web app sent its code packed smaller and served kept copies of it from the device, to open faster; on at least one phone browser the Content tab then never loaded, even after a fresh reload. Both are switched off until the cause is found, so the web app's code goes out as written, as in v0.88.0, and is checked with the server each time (the pictures are still kept). If a screen still fails to load, the card now shows the browser's own reason in small print. *(web app)*

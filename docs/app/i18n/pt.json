@@ -7800,6 +7800,7 @@
 "Downloading the vowel model… {0}%":"Baixando o modelo de vogais… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"As vogais do árabe precisam de um modelo de vogais ({0} MB, árabe padrão).{1}",
 "Version {0} is ready":"A versão {0} está pronta",
+"The Content tab opens again with an ad blocker on":"A aba Conteúdo volta a abrir com um bloqueador de anúncios",
 "The Content tab opens again in the web app":"A aba Conteúdo volta a abrir no app web",
 "Screens that did not load now try again by themselves":"Telas que não carregavam agora tentam de novo sozinhas",
 "Change your date of birth any time in Settings":"Mude sua data de nascimento quando quiser nas Configurações",
