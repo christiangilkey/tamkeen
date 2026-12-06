@@ -6,7 +6,7 @@
 // row-level security rules in supabase/schema.sql; the key below is public by design.
 
 import { googleIdToken } from "./app.js";
-import { ONLINE_MIN_AGE, onlineStatus, requireOnlineAge } from "./agegate.js";
+import { ONLINE_MIN_AGE, onlineStatus, requireOnlineAge } from "./onlineage.js";
 import * as safety from "./safety.js";
 
 export { NotReadyError, REPORT_REASONS, REPORT_THANKS } from "./safety.js";
@@ -64,7 +64,7 @@ function friendly(error) {
 }
 
 /** The signed-in user, or null. Never throws (offline just means "not available right now").
- *  Null too until the learner's age allows the online features (agegate.js): under 16 also signs out. */
+ *  Null too until the learner's age allows the online features (onlineage.js): under 16 also signs out. */
 export async function currentUser() {
   try {
     const age = await onlineStatus();

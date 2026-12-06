@@ -2,9 +2,9 @@
 // age check before it. This page doesn't sign in by itself: it hands over to the web app (/app/#/signin), which makes
 // its usual trip to Google's page and back (mobile/src/js/app.js goToGoogleSignIn / finishWebSignIn), so there is
 // one sign-in, the app's own. The age answer goes with it through the site's own storage (HANDOFF_KEY), never in
-// the address; the app saves it as the setting `online_from`, as its own age question does (web/js/agegate.js).
+// the address; the app saves it as the setting `online_from`, as its own age question does (web/js/onlineage.js).
 
-import { onlineAge, onlineFrom, opensOn, ONLINE_MIN_AGE } from "../app/js/agegate.js";
+import { onlineAge, onlineFrom, opensOn, ONLINE_MIN_AGE } from "../app/js/onlineage.js";
 
 export const HANDOFF_KEY = "tk_site_signin"; // read once by the app (siteSignIn in mobile/src/js/app.js)
 

@@ -22,7 +22,7 @@
 import { api, state, toast } from "./app.js";
 import { t } from "./i18n.js";
 import * as social from "./social.js";
-import { onlineStatus } from "./agegate.js";
+import { onlineStatus } from "./onlineage.js";
 import { dliState } from "./dli.js";
 import { hasStudyLanguage, studyLanguage } from "./languages.js";
 import { feature } from "./prototype.js";

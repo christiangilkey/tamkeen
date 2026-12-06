@@ -1,8 +1,8 @@
-// The age check for the online features (web/js/agegate.js): 16 or older, the birth month counted as younger.
+// The age check for the online features (web/js/onlineage.js): 16 or older, the birth month counted as younger.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { onlineFrom, onlineAge, ONLINE_MIN_AGE } from "../../web/js/agegate.js";
+import { onlineFrom, onlineAge, ONLINE_MIN_AGE } from "../../web/js/onlineage.js";
 
 const now = new Date(2026, 10, 6); // 6 November 2026
 
@@ -43,12 +43,12 @@ test("the age is checked before every way into the online features, and syncs be
   for (const f of ["web/js/aikeys.js", "app/aikeys.py", "app/db.py", "mobile/src/js/store.js"]) {
     assert.ok(readFileSync(new URL(f, root), "utf8").includes("online_from"), `${f} knows the setting`);
   }
-  assert.ok(readFileSync(new URL("mobile/scripts/build-www.mjs", root), "utf8").includes('"js/agegate.js"'));
+  assert.ok(readFileSync(new URL("mobile/scripts/build-www.mjs", root), "utf8").includes('"js/onlineage.js"'));
 });
 
 test("the date of birth can be changed any time in Settings, by everyone, with the same neutral form", () => {
   const root = new URL("../../", import.meta.url);
-  const gate = readFileSync(new URL("web/js/agegate.js", root), "utf8");
+  const gate = readFileSync(new URL("web/js/onlineage.js", root), "utf8");
   const account = readFileSync(new URL("web/js/components/account.js", root), "utf8");
   const friends = readFileSync(new URL("web/js/pages/friends.js", root), "utf8");
   const fn = (src, name) => src.slice(src.indexOf(`function ${name}(`), src.indexOf("\n}\n", src.indexOf(`function ${name}(`)));

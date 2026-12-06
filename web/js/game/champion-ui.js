@@ -5,7 +5,7 @@
 import { h } from "../app.js";
 import { t } from "../i18n.js";
 import { feature } from "../prototype.js";
-import { onlineStatus } from "../agegate.js";
+import { onlineStatus } from "../onlineage.js";
 import * as ranked from "../rankedsync.js";
 import { DAIS, PENNANTS, STANDS, record } from "./champion.js";
 export { showTeamOn } from "./champion.js";

@@ -1,4 +1,4 @@
-# The age check for the online features (web/js/agegate.js): 16 or older for Friends, chat and guilds.
+# The age check for the online features (web/js/onlineage.js): 16 or older for Friends, chat and guilds.
 ce6bd09c	Freunde, Chat und Gilden öffnen sich, wenn du {0} wirst{1}. Alles andere in Tamkeen funktioniert wie gewohnt.
 bfefdc1b	Freunde & Chat
 e279ce05	Dein Geburtsdatum

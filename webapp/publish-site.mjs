@@ -25,6 +25,14 @@ const site = args.find((a) => !a.startsWith("--"));
 if (!site || !existsSync(site) || (push && !existsSync(join(site, ".git")))) throw new Error("Give the folder of the learntamkeen repo (a git checkout).");
 const app = join(root, "docs", "app");
 if (!existsSync(join(app, "index.html"))) throw new Error("No web app build in docs/app: run webapp/build-web.mjs first.");
+// The sign-in page uses the app's own files (its age check: "../app/js/onlineage.js"). A build older than the page
+// (made before a file was renamed: agegate.js became onlineage.js, 2026-12-06) would leave it a missing file.
+for (const page of ["signin/signin.js"]) {
+  const src = readFileSync(join(root, "webapp", "site", page), "utf8");
+  for (const m of src.matchAll(/from\s+"\.\.\/app\/([^"]+)"/g)) {
+    if (!existsSync(join(app, m[1]))) throw new Error(`${page} needs app/${m[1]}, which docs/app doesn't have: run webapp/build-web.mjs first.`);
+  }
+}
 
 // Everything but git's own folder goes, so files the site no longer has don't linger.
 for (const name of readdirSync(site)) if (name !== ".git") rmSync(join(site, name), { recursive: true, force: true });

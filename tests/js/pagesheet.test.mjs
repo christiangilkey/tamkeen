@@ -272,11 +272,21 @@ test("a phone's double-tap zooms the block of text there to the screen's width",
 // even with fresh files. Ad and tracker blockers block a script whose address looks like a visit counter
 // ("pageview.js", "analytics.js", "tracking.js", "/ads/" …), and that took the whole Content tab with it. No code file
 // of the app may be named like one.
-test("no code file is named like an ad or a visit counter (blockers stop such files)", () => {
+// The "annoyance" lists block by name too (the main chat, 2026-12-06): "agegate.js", the age check every start loads
+// (app.js > dliclass.js > agegate.js), matched Fanboy's Annoyance list ("/agegate.js"), so with that list on the web
+// app couldn't open at all; it is onlineage.js now. Age gates, cookie and consent notices, newsletter and other popups
+// are named in those lists. (Checked against the real lists: side-session notes game-freeze/blockcheck.py.)
+test("no code file is named like an ad, a visit counter or an annoyance (blockers stop such files)", () => {
   const all = [];
   const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = `${d}/${e.name}`; if (e.isDirectory()) walk(p); else if (/\.m?js$/.test(e.name)) all.push(p.split(String.fromCharCode(92)).join("/")); } };
   walk(fileURLToPath(new URL("../../web/js", import.meta.url)));
   walk(fileURLToPath(new URL("../../mobile/src/js", import.meta.url)));
-  const bad = all.filter((p) => /(^|[\/_.-])(page-?views?|analytics?|tracking|tracker|telemetry|beacon|pixel|ads?|adverts?|advertising|banners?-?ads?|sponsors?|affiliates?|popunders?|metrics)([\/_.-]|$)/i.test(p.replace(/^.*?\/js\//, "/")));
-  assert.deepEqual(bad, []);
+  walk(fileURLToPath(new URL("../../webapp/site", import.meta.url))); // (the front page and its sign-in page)
+  const ADS = /(^|[\/_.-])(page-?views?|analytics?|tracking|tracker|telemetry|beacon|pixel|ads?|adverts?|advertising|banners?-?ads?|sponsors?|affiliates?|popunders?|metrics)([\/_.-]|$)/i;
+  const ANNOYANCES = /(^|[\/_.-])(age-?gates?|age-?verif[a-z]*|cookie-?(consent|notice|banner|law|bar)s?|consents?|gdpr|newsletters?|popups?|interstitials?)([\/_.-]|$)/i;
+  const name = (p) => p.replace(/^.*?\/(js|site)\//, "/");
+  assert.deepEqual(all.filter((p) => ADS.test(name(p))), []);
+  assert.deepEqual(all.filter((p) => ANNOYANCES.test(name(p))), []);
+  assert.ok(ANNOYANCES.test("/agegate.js") && ANNOYANCES.test("/cookie-consent.js") && !ANNOYANCES.test("/onlineage.js"), "(the pattern itself)");
+  assert.ok(all.some((p) => p.endsWith("/web/js/onlineage.js")), "the age check, under its new name");
 });

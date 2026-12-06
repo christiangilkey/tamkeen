@@ -7,7 +7,7 @@
 import { h, state, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { feature } from "../prototype.js";
-import { onlineStatus } from "../agegate.js";
+import { onlineStatus } from "../onlineage.js";
 import { icon } from "./render.js";
 import { block, details, fmt } from "./screenparts.js";
 import { GIVE_UP_S, K, K_NEW, NEW_GAMES, TIERS, signed, stakes, tierOf } from "./ranked.js";

@@ -45,7 +45,7 @@ test("the sign-in page hands its age answer to the app under the same name, neve
   const appKey = /SITE_SIGNIN_KEY = "([^"]+)"/.exec(app)[1];
   assert.equal(pageKey, appKey);
   assert.match(page, /location\.href = "\.\.\/app\/#\/signin";/);
-  assert.match(page, /from "\.\.\/app\/js\/agegate\.js"/); // the app's own age rules, not a copy
+  assert.match(page, /from "\.\.\/app\/js\/onlineage\.js"/); // the app's own age rules, not a copy
   // Reading the app's saved answer must never create the app's database on a device that never opened the app.
   assert.match(page, /onupgradeneeded = \(\) => \{ try \{ req\.transaction\.abort\(\); \}/);
 });
@@ -76,12 +76,23 @@ test("the app goes from #/signin to Google before the first-run screens, keeping
   assert.match(fn, /await goToGoogleSignIn\(\);/); // the app's one sign-in
 });
 
+/** Lay the site out in `site` (publish-site.mjs --no-push). docs/app is the build committed at each release: between a
+ * renamed file and the next build it lacks the new name (agegate.js became onlineage.js, 2026-12-06), and publishing
+ * must then refuse rather than leave the sign-in page a missing file. False when it refused so (the checks wait for
+ * the release's build). */
+function publishTo(site) {
+  const run = () => execFileSync(process.execPath, [new URL(here("webapp/publish-site.mjs")).pathname.replace(/^\/([A-Z]:)/, "$1"), site, "--no-push"], { stdio: "pipe" });
+  if (existsSync(here("docs/app/js/onlineage.js"))) { run(); return true; }
+  assert.throws(run, /signin\/signin\.js needs app\/js\/onlineage\.js, which docs\/app doesn't have: run webapp\/build-web\.mjs first\./);
+  return false;
+}
+
 test("publishing lays out the front page at the top and the app in /app/, every link in place", () => {
   const site = mkdtempSync(join(tmpdir(), "tk-site-"));
   try {
-    execFileSync(process.execPath, [new URL(here("webapp/publish-site.mjs")).pathname.replace(/^\/([A-Z]:)/, "$1"), site, "--no-push"]);
+    if (!publishTo(site)) return;
     for (const f of ["index.html", "site.css", "forward.js", "sw.js", "signin/index.html", "signin/signin.js",
-      "app/index.html", "app/sw.js", "app/js/agegate.js", "app/manifest.webmanifest", "privacy.html", "terms.html", "CNAME", ".nojekyll"]) {
+      "app/index.html", "app/sw.js", "app/js/onlineage.js", "app/manifest.webmanifest", "privacy.html", "terms.html", "CNAME", ".nojekyll"]) {
       assert.ok(existsSync(join(site, f)), f);
     }
     assert.match(readFileSync(join(site, "sw.js"), "utf8"), /registration\.unregister\(\)/); // the old app's worker retired
@@ -153,7 +164,7 @@ test("where the old app's scripts were, a never-reloaded old page is sent on to 
   assert.equal(run("/app/", "#/vocab"), null); // never from the current app
   const site = mkdtempSync(join(tmpdir(), "tk-site-"));
   try {
-    execFileSync(process.execPath, [new URL(here("webapp/publish-site.mjs")).pathname.replace(/^\/([A-Z]:)/, "$1"), site, "--no-push"]);
+    if (!publishTo(site)) return;
     for (const rel of ["app.js", "youtube.js", "pages/review.js", "game/game.js", "version.js"]) {
       assert.ok(existsSync(join(site, "app", "js", rel)), `app/js/${rel}`);
       assert.equal(readFileSync(join(site, "js", rel), "utf8"), stub, `js/${rel}`);

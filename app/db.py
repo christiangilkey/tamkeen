@@ -523,7 +523,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "mnemonic_model_openai": "",
     "mnemonic_model_grok": "",
     "mnemonic_effort": "off",
-    "online_from": "",              # age check for Friends/chat/guilds (web/js/agegate.js): "", "ok" or "YYYY-MM" (turns 16; synced: aikeys.KEYS)
+    "online_from": "",              # age check for Friends/chat/guilds (web/js/onlineage.js): "", "ok" or "YYYY-MM" (turns 16; synced: aikeys.KEYS)
     "mnemonic_prefs": "",           # what the free Mnemonic maker learned from Use and thumbs down (JSON; synced: aikeys.KEYS)
     "mnemonic_learn_own": "",       # "Learn from my own mnemonics" (web/js/review/ownmnemonic.js): "off", else on (synced: aikeys.KEYS)
     # DLI students (web/js/dli.js; all synced: aikeys.KEYS): ticked ("on"), the language studied at DLI,

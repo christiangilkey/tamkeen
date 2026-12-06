@@ -15,7 +15,7 @@ import { esc, h, state, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { icon } from "../icons.js";
 import * as social from "../social.js";
-import { onlineStatus, youngNote } from "../agegate.js";
+import { onlineStatus, youngNote } from "../onlineage.js";
 import { dliLanguageName, dliState } from "../dli.js";
 import { joined, leaveClass, myWeekNow, refresh, register, reportWeeks, shareInfo, thisWeek, unregister, useCode } from "../dliclass.js";
 import { confirmBox, openModal } from "./modal.js";

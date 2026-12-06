@@ -482,77 +482,77 @@
  {
   "id": "ce6bd09c",
   "k": "Friends, chat and guilds open when you turn {0}{1}. Everything else in Tamkeen works as usual.",
-  "f": "web/js/agegate.js"
+  "f": "web/js/onlineage.js"
  },
  {
   "id": "7896135b",
   "k": "Before you go online with Friends, chat and guilds, please enter your month and year of birth.",
-  "f": "web/js/agegate.js"
+  "f": "web/js/onlineage.js"
  },
  {
   "id": "bfefdc1b",
   "k": "Friends & chat",
-  "f": "web/js/agegate.js"
+  "f": "web/js/onlineage.js"
  },
  {
   "id": "9ce3bd42",
   "k": "OK",
-  "f": "web/js/agegate.js"
+  "f": "web/js/onlineage.js"
  },
  {
   "id": "d00c708c",
   "k": "Wrong date of birth?",
-  "f": "web/js/agegate.js"
+  "f": "web/js/onlineage.js"
  },
  {
   "id": "0b2cad8a",
   "k": "Change it",
-  "f": "web/js/agegate.js"
+  "f": "web/js/onlineage.js"
  },
  {
   "id": "c58ba8f4",
   "k": "Enter your month and year of birth. It decides whether Friends, chat and guilds are open to you.",
-  "f": "web/js/agegate.js"
+  "f": "web/js/onlineage.js"
  },
  {
   "id": "532542ed",
   "k": "Couldn't save your date of birth. Try again.",
-  "f": "web/js/agegate.js"
+  "f": "web/js/onlineage.js"
  },
  {
   "id": "1cda7ff8",
   "k": "Saved. Friends, chat and guilds are open.",
-  "f": "web/js/agegate.js"
+  "f": "web/js/onlineage.js"
  },
  {
   "id": "e279ce05",
   "k": "Your date of birth",
-  "f": "web/js/agegate.js"
+  "f": "web/js/onlineage.js"
  },
  {
   "id": "082bc378",
   "k": "Month",
-  "f": "web/js/agegate.js"
+  "f": "web/js/onlineage.js"
  },
  {
   "id": "879e3232",
   "k": "Year",
-  "f": "web/js/agegate.js"
+  "f": "web/js/onlineage.js"
  },
  {
   "id": "28f68d4c",
   "k": "Tamkeen keeps only whether you can use the online features, on your own devices and Drive, not your date of birth.",
-  "f": "web/js/agegate.js"
+  "f": "web/js/onlineage.js"
  },
  {
   "id": "77dfd213",
   "k": "Cancel",
-  "f": "web/js/agegate.js"
+  "f": "web/js/onlineage.js"
  },
  {
   "id": "2e026239",
   "k": "Continue",
-  "f": "web/js/agegate.js"
+  "f": "web/js/onlineage.js"
  },
  {
   "id": "6f442204",

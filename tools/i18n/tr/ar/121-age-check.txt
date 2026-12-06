@@ -1,4 +1,4 @@
-# The age check for the online features (web/js/agegate.js): 16 or older for Friends, chat and guilds.
+# The age check for the online features (web/js/onlineage.js): 16 or older for Friends, chat and guilds.
 ce6bd09c	تُفتح الأصدقاء والدردشة والنقابات عندما تبلغ {0}{1}. كل ما عدا ذلك في تمكين يعمل كالمعتاد.
 bfefdc1b	الأصدقاء والدردشة
 e279ce05	تاريخ ميلادك

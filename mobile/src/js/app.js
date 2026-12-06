@@ -334,7 +334,7 @@ export async function goToGoogleSignIn({ quiet = false, renew = false, tasks = f
 // ---------- learntamkeen.com/signin: the link the owner sends his students ----------
 // The site's sign-in page (webapp/site/signin/) asks the month and year of birth, keeps the answer in this site's
 // storage under SITE_SIGNIN_KEY and opens the app at "#/signin". The app then saves that answer as its own age
-// question would (agegate.js `online_from`; an answer the app already has is kept, never replaced) and makes its
+// question would (onlineage.js `online_from`; an answer the app already has is kept, never replaced) and makes its
 // usual trip to Google (goToGoogleSignIn), so signing in there is this app's one sign-in, Drive and Friends both.
 export const SITE_SIGNIN_KEY = "tk_site_signin";
 
@@ -352,7 +352,7 @@ async function siteSignIn() {
   let raw = null;
   try { raw = localStorage.getItem(SITE_SIGNIN_KEY); localStorage.removeItem(SITE_SIGNIN_KEY); } catch { /* storage off */ }
   const age = siteAgeAnswer(raw);
-  const { onlineAge } = await import("./agegate.js");
+  const { onlineAge } = await import("./onlineage.js");
   if (age && onlineAge(settings.online_from) === "ask") await saveSettingsPatch({ online_from: age });
   // Back from Google on Home (or the first-run screens, which boot sends a new learner to), not on "#/signin" again.
   history.replaceState(null, "", location.pathname + location.search + "#/");
@@ -523,7 +523,7 @@ async function finishWebSignIn() {
       await social.connectWithIdToken({ token: answer.get("id_token"), nonce: kept.nonce });
       friendsOk = true;
     } catch (e) {
-      // (not old enough yet, or not asked yet: Friends asks when it is opened; agegate.js)
+      // (not old enough yet, or not asked yet: Friends asks when it is opened; onlineage.js)
       if (!e.age) toast(e.message || "Couldn't sign in to Friends.", { error: true });
     }
     if (driveOk || friendsOk) toast(email ? `Signed in as ${email}` : "Signed in.");
