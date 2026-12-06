@@ -7800,6 +7800,7 @@
 "Downloading the vowel model… {0}%":"Download del modello delle vocali… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"Le vocali dell'arabo richiedono un modello delle vocali ({0} MB, arabo standard). {1}",
 "Version {0} is ready":"La versione {0} è pronta",
+"The Content tab opens again in the web app":"La scheda Contenuti si apre di nuovo nell'app web",
 "Screens that did not load now try again by themselves":"Le schermate che non si caricavano ora riprovano da sole",
 "Change your date of birth any time in Settings":"Cambia la tua data di nascita quando vuoi nelle Impostazioni",
 "The web app opens much faster":"L'app web si apre molto più in fretta",

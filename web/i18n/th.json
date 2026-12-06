@@ -7800,6 +7800,7 @@
 "Downloading the vowel model… {0}%":"กำลังดาวน์โหลดโมเดลสระ… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"เครื่องหมายสระภาษาอาหรับต้องใช้โมเดลสระ ({0} MB ภาษาอาหรับมาตรฐาน){1}",
 "Version {0} is ready":"เวอร์ชัน {0} พร้อมแล้ว",
+"The Content tab opens again in the web app":"แท็บเนื้อหาเปิดได้อีกครั้งในเว็บแอป",
 "Screens that did not load now try again by themselves":"หน้าจอที่โหลดไม่ขึ้นจะลองใหม่เองแล้ว",
 "Change your date of birth any time in Settings":"เปลี่ยนวันเกิดได้ทุกเมื่อในการตั้งค่า",
 "The web app opens much faster":"เว็บแอปเปิดเร็วขึ้นมาก",

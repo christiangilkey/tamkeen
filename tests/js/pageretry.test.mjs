@@ -60,17 +60,21 @@ test("the card: plain words, a Reload button that lets the kept code go, never t
   await button.onclick();
   assert.deepEqual(done, ["forget", "reload"]);
   assert.equal(button.disabled, true);
+  // (the browser's own reason, when given, in small print under the button: the main chat, 2026-12-06, v0.88.3)
+  const small = { textContent: "" };
+  showLoadFailure({ innerHTML: "", querySelector: (s) => (s === "button" ? { onclick: null } : s === "p.small" ? small : null) }, { detail: "error loading dynamically imported module: x.js" });
+  assert.equal(small.textContent, "error loading dynamically imported module: x.js");
   for (const l of ["ar", "es", "zh", "fa", "ja"]) assert.ok(JSON.parse(read(`web/i18n/${l}.json`))["This page didn't load. Check your connection, then reload."], l);
 });
 
 test("both shells use it; the web app reloads, the computer only shows the card", () => {
   const phone = read("mobile/src/js/app.js");
   assert.match(phone, /const mod = await importAgain\(PAGES\[page\]\);/);
-  assert.match(phone, /if \(isLoadFailure\(e\)\) \{\n.*\n\s+if \(isWeb && await reloadOnce\(\)\) return;\n\s+showLoadFailure\(view\);/);
+  assert.match(phone, /if \(isLoadFailure\(e\)\) \{\n.*\n\s+if \(isWeb && await reloadOnce\(\)\) return;\n\s+showLoadFailure\(view, \{ detail: String\(\(e && e\.message\) \|\| e\) \}\);/);
   assert.match(phone, /await onScreen\(\);\n\s+preloadPage\(page\);/, "other pages fetched quietly only while the app is on screen");
   const desk = read("web/js/app.js");
   assert.match(desk, /const mod = await importAgain\(PAGES\[key\]\);/);
-  assert.match(desk, /if \(isLoadFailure\(e\)\) \{ showLoadFailure\(view, \{ forget: async \(\) => \{\} \}\); return; \}/);
+  assert.match(desk, /if \(isLoadFailure\(e\)\) \{ showLoadFailure\(view, \{ forget: async \(\) => \{\}, detail: String\(\(e && e\.message\) \|\| e\) \}\); return; \}/);
 });
 
 test("a newer build's file that doesn't fit the older ones running counts too (a reload puts it right)", () => {

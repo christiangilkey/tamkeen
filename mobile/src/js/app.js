@@ -1477,7 +1477,7 @@ async function route() {
     if (isLoadFailure(e)) {
       // Still not there: the web app loads itself again once, its code fresh from the server; then plain words.
       if (isWeb && await reloadOnce()) return;
-      showLoadFailure(view);
+      showLoadFailure(view, { detail: String((e && e.message) || e) });
       return;
     }
     view.innerHTML = `<div class="page"><div class="card"><h2>Something went wrong</h2><p class="muted"></p></div></div>`;

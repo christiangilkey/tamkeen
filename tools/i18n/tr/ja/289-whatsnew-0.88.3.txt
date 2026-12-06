@@ -1,0 +1,2 @@
+# What is new in v0.88.3 (web/js/whatsnew.js).
+e63f5207	ウェブアプリでコンテンツタブがまた開くようになりました

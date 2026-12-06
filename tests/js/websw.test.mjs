@@ -211,7 +211,7 @@ test("the build lists the code, styles and words with fingerprints too", async (
   assert.match(list["js/app.js"], /^[0-9a-f]{12}$/);
   assert.ok(Object.keys(list).every((k) => /^(js|css|i18n)\//.test(k)));
   assert.equal(SOURCE.split('"__CODE__"').length, 2);
-  assert.ok(readFileSync(new URL("../../webapp/build-web.mjs", import.meta.url), "utf8").includes(`.replace('"__CODE__"', () => JSON.stringify(codeList(out)))`));
+  assert.ok(readFileSync(new URL("../../webapp/build-web.mjs", import.meta.url), "utf8").includes(`.replace('"__CODE__"', () => JSON.stringify(SMALLER_CODE ? codeList(out) : ""))`));
 });
 
 test("this build's code, kept: served with no round trip; the first time it is checked with the server", async () => {

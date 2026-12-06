@@ -696,7 +696,7 @@ async function route() {
   } catch (e) {
     console.error(e);
     if (turn !== routeTurn) return; // a page that was already left: its failure isn't this page's
-    if (isLoadFailure(e)) { showLoadFailure(view, { forget: async () => {} }); return; }
+    if (isLoadFailure(e)) { showLoadFailure(view, { forget: async () => {}, detail: String((e && e.message) || e) }); return; }
     view.innerHTML = `<div class="page"><div class="card"><h2>Something went wrong</h2><p class="muted"></p></div></div>`;
     view.querySelector("p").textContent = e.message;
   }

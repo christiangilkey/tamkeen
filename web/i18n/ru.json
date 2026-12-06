@@ -7800,6 +7800,7 @@
 "Downloading the vowel model… {0}%":"Скачивается модель огласовок… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"Для арабских огласовок нужна модель огласовок ({0} МБ, литературный арабский). {1}",
 "Version {0} is ready":"Версия {0} готова",
+"The Content tab opens again in the web app":"Вкладка «Контент» снова открывается в веб-приложении",
 "Screens that did not load now try again by themselves":"Экраны, которые не загрузились, теперь сами пробуют снова",
 "Change your date of birth any time in Settings":"Дату рождения можно изменить в настройках в любой момент",
 "The web app opens much faster":"Веб-приложение открывается гораздо быстрее",

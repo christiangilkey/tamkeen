@@ -63,7 +63,13 @@ writeFileSync(index, html);
 // The code and styles made smaller, here only (the source, the desktop and the phones' apps stay as written), each with
 // its source map (minify.mjs): after the plan above (read from the files as written) and before the service worker's
 // fingerprints below (which must be of the files as served).
-const shrunk = minifyBuild(out, root);
+// Switched off for now (the main chat, 2026-12-06, v0.88.3): from v0.88.1, the first build with smaller code and kept code
+// copies, the owner's phone (Firefox's own words: "error loading dynamically imported module") could not open the
+// Content tab, even after the app loaded itself again with fresh files. The code goes out as written, as up to v0.88.0,
+// and the service worker gets no list of it (so it keeps and serves no copies of the code; sw.js lets the old ones go)
+// until the cause is found on a real Firefox.
+const SMALLER_CODE = false;
+const shrunk = SMALLER_CODE ? minifyBuild(out, root) : { files: 0, before: 0, after: 0 };
 console.log(`Shrank ${shrunk.files} code and style files: ${Math.round(shrunk.before / 1024)} KB -> ${Math.round(shrunk.after / 1024)} KB`);
 
 // The home-screen icons (made by packaging/make_icons.py): "any" ones, shown as they are (rounded corners, for
@@ -99,7 +105,7 @@ const build = `${version}-${Date.now().toString(36)}`;
 // build's picture is shown straight away, with no wait for the network; "__CODE__" the same for its code, styles and words;
 // "__WARM__" the code files the first visit loads anyway, from the preload plan, which the worker keeps once the game shows)
 writeFileSync(join(out, "sw.js"), readFileSync(join(here, "sw.js"), "utf8").replaceAll("__BUILD__", build)
-  .replace('"__ART__"', () => JSON.stringify(artList(out))).replace('"__CODE__"', () => JSON.stringify(codeList(out)))
+  .replace('"__ART__"', () => JSON.stringify(artList(out))).replace('"__CODE__"', () => JSON.stringify(SMALLER_CODE ? codeList(out) : ""))
   .replace('"__WARM__"', () => JSON.stringify([...new Set(["js/app.js", ...plan.start, ...Object.values(plan.pages).flat()])])));
 console.log(`Built the web app in ${out} (version ${version}, go-between server ${proxy || "NOT SET YET"})`);
 

@@ -48,10 +48,13 @@ export async function reloadOnce({ store = globalThis.sessionStorage, now = Date
 }
 
 /** The card shown when the page's files didn't arrive even after that: plain words and a Reload button. */
-export function showLoadFailure(view, { forget = forgetKeptCode, reload = () => location.reload() } = {}) {
+export function showLoadFailure(view, { forget = forgetKeptCode, reload = () => location.reload(), detail = "" } = {}) {
   view.innerHTML = `<div class="page"><div class="card"><h2>Something went wrong</h2>`
     + `<p class="muted">This page didn't load. Check your connection, then reload.</p>`
-    + `<button type="button" class="btn primary">Reload</button></div></div>`;
+    + `<button type="button" class="btn primary">Reload</button><p class="muted small"></p></div></div>`;
+  // (the browser's own words, small, so a screenshot says which file and why: the main chat, 2026-12-06)
+  const small = view.querySelector("p.small");
+  if (small) small.textContent = detail;
   const b = view.querySelector("button");
   b.onclick = async () => { b.disabled = true; await forget(); reload(); };
 }

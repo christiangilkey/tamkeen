@@ -152,7 +152,7 @@ self.addEventListener("activate", (e) => e.waitUntil((async () => {
       const res = await kept.match(req);
       if (!res || res.headers.get(ART_MARK) !== CODE[rel]) await kept.delete(req);
     }
-  }
+  } else await caches.delete(KEEP_CODE); // (no list of this build's code: no copies of it served, so none kept)
 })()));
 // A chat notification tapped (web/js/chatnotify.js via mobile/src/js/app.js): open that chat in the
 // app's window, or a new one.

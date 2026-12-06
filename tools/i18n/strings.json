@@ -39010,6 +39010,11 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "e63f5207",
+  "k": "The Content tab opens again in the web app",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "db1f7ad7",
   "k": "Screens that did not load now try again by themselves",
   "f": "web/js/whatsnew.js"
