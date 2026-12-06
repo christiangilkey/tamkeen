@@ -70,7 +70,7 @@ test("27A: pages that arrive are checked before they are kept", () => {
   assert.equal(pg.kind, "pdf");
   assert.equal(pg.extra, undefined);
   assert.deepEqual(pg.lines, [{ t: "<img src=x onerror=alert(1)>", dir: "ltr", x0: 0, x1: 1000, y0: 10, y1: 30, size: 20, color: "" }],
-    "kept as text (pageview.js writes it with textContent), with numbers in range and no made-up colour");
+    "kept as text (pagesheet.js writes it with textContent), with numbers in range and no made-up colour");
   assert.deepEqual(pg.fields, [{ id: "1.4", kind: "tick", x0: 10, x1: 40, y0: 10, y1: 40, lines: 1, dir: "ltr" }]);
 });
 

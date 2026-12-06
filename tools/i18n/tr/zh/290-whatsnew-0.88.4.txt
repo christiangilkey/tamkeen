@@ -1,0 +1,2 @@
+# What is new in v0.88.4 (web/js/whatsnew.js).
+8365afcc	开着广告拦截器时，内容标签也能打开了

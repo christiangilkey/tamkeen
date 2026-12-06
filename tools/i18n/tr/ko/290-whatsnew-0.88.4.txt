@@ -1,0 +1,2 @@
+# What is new in v0.88.4 (web/js/whatsnew.js).
+8365afcc	광고 차단기를 켜도 콘텐츠 탭이 다시 열립니다

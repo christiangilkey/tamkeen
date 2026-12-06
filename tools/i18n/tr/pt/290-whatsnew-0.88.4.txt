@@ -1,0 +1,2 @@
+# What is new in v0.88.4 (web/js/whatsnew.js).
+8365afcc	A aba Conteúdo volta a abrir com um bloqueador de anúncios

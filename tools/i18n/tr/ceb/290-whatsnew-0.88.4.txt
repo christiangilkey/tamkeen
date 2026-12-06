@@ -1,0 +1,2 @@
+# What is new in v0.88.4 (web/js/whatsnew.js).
+8365afcc	Moabli na usab ang tab nga Content bisan naay ad blocker

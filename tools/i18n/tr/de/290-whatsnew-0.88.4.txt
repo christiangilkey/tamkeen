@@ -1,0 +1,2 @@
+# What is new in v0.88.4 (web/js/whatsnew.js).
+8365afcc	Der Tab Inhalte öffnet sich wieder, auch mit Werbeblocker

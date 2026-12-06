@@ -18,7 +18,7 @@ import { openTranscriptEditor } from "./transcripteditor.js";
 import { dropZone } from "../filedrop.js";
 import { audioBar } from "./lessonbar.js";
 import { lessonWords } from "./lessonwords.js";
-import { pageView } from "./pageview.js";
+import { pageView } from "./pagesheet.js";
 import { favButton } from "./favbutton.js";
 import { tapSwitch } from "./tapswitch.js";
 import { episodeLanguage, studyLanguage } from "../languages.js";
@@ -39,7 +39,7 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
   let words = null; // the page's own words, tappable (prototype lesson_words, components/lessonwords.js)
   let slots = [];   // the texts drawn as words, in the page's order (filled while the body is drawn)
   let pages = null; // the file's own pages, when kept on this device (prototype file_pages, pagestore.js)
-  let sheet = null; // the pages as drawn (components/pageview.js)
+  let sheet = null; // the pages as drawn (components/pagesheet.js)
   let spaceEdit = false; // changing the pages' places to answer ("Answer spaces")
   const modeKey = `pv-mode:${rec.id}`;
   let pageMode = (() => { try { return localStorage.getItem(modeKey) !== "text"; } catch { return true; } })();

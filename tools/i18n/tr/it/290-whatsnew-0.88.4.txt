@@ -1,0 +1,2 @@
+# What is new in v0.88.4 (web/js/whatsnew.js).
+8365afcc	La scheda Contenuti si apre di nuovo con un blocco annunci attivo

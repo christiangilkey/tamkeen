@@ -223,7 +223,7 @@ const SHARED = [
   "js/pagestore.js",
   "js/pageprint.js",   // (its pages with their answers as a PDF, made on the device)
   "js/pagepack.js",    // (its pages sent with it to a class, the owner's 27A)
-  "js/components/pageview.js",
+  "js/components/pagesheet.js",
   "js/components/transcripteditor.js",
   "js/saytext.js",
   // Settings → Sound volume: the level of the app's own sounds (not the media)

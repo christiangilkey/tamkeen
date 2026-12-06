@@ -12287,7 +12287,7 @@ were already in the app. No CHANGELOG / whatis-special line yet.
 - **Where** (`web/js/pagestore.js`): IndexedDB `tamkeen-pages`, one record per lesson id `{v, made, pages: [{n, w, h, img,
   kind, lines}]}`; lines are `{t, dir, x0, y0, x1, y1, size, color, unsure}` in thousandths of the page. Never synced or
   sent; removing the lesson forgets them (`lessonstore.js removeLesson`). Another device shows the text view as before.
-- **Showing them** (`components/lessonview.js`, `components/pageview.js`): a lesson with kept pages gets a **Page / Text**
+- **Showing them** (`components/lessonview.js`, `components/pagesheet.js`): a lesson with kept pages gets a **Page / Text**
   switch (`.segmented.pv-switch`, remembered per lesson in localStorage `pv-mode:<id>`, Page first). Page draws each
   picture with its lines as absolutely placed `.pv-line`s (`--pv-k` = a thousandth of the page's height in px, set by a
   ResizeObserver, so the text scales with the page), each line stretched up to ±30% to fill its box (`fitLine`; beyond
@@ -12326,7 +12326,7 @@ were already in the app. No CHANGELOG / whatis-special line yet.
     out), lines to write on from the other rules (not a line of text underlined) and the typed blanks, stacks of evenly
     spaced lines as one answer of N lines, and a "gap" under a line ending in ? ؟ or : with 2.6+ lines of room. Kept
     as `fields: [{id "<page>.<n>", kind, x0..y1 (thousandths), lines, dir, ruled}]` with the page.
-  - Shown (`components/pageview.js fieldEl`): a `textarea.pv-field` over each (a dashed teal outline, one row of
+  - Shown (`components/pagesheet.js fieldEl`): a `textarea.pv-field` over each (a dashed teal outline, one row of
     writing per line of the page so the letters sit on it, the page's own ink colour `--pv-ink`, right to left on an
     Arabic page and switching with what is typed, Enter in a one-line blank goes to the next); a tick box is a
     `button.pv-tick` (aria-pressed, ✓). Answers go in the lesson record as `sheet: {a: {id: text}}` (`lessons.js
@@ -12342,7 +12342,7 @@ were already in the app. No CHANGELOG / whatis-special line yet.
   what is built on 10 (B: every PDF), 14 (B: pen blue) and 17 (B: one set of answers; its Hand in part needs his own
   yes). 5A (photos as pages) waits for 10, 8B (print with answers) for 14. The inner choices of 3B and 7A went as
   pictures 19-25 and he answered all as my picks: 19B 20A 21A 22A 23B 24A 25B. Both are built:
-  - **Phone zoom (3B)** (`pageview.js`, `isPhone()`: a coarse pointer and a screen whose short side is under 600 px, so
+  - **Phone zoom (3B)** (`pagesheet.js`, `isPhone()`: a coarse pointer and a screen whose short side is under 600 px, so
     phones only, 21A): a double-tap zooms the block of text there (`pagelayout.js blockAt`: the line at the tap and the
     lines that run with it) to the screen's width (`zoomFor`, 1.5-4×) by drawing the pages wider (`.pv-zoomed`,
     `--pv-zoom`; `--pv-k` follows, so the text stays sharp and the line fitting holds) and scrolling across; the tap's
@@ -12370,7 +12370,7 @@ were already in the app. No CHANGELOG / whatis-special line yet.
   - **Every file's pages, photos as pages (10B, 5A)** (`components/lessonpanel.js importFiles` → `keepPages`): all the
     files of one lesson keep their pages in the order added: each PDF's pages, each photo as a page, numbered across
     them (`pagelayout.js renumber`, so answer space ids never clash), and a Word or text file (no page to show) as
-    `{kind: "text", name, text: [{t, para, heading}]}` drawn between the pages as plain text (`pageview.js textPart`,
+    `{kind: "text", name, text: [{t, para, heading}]}` drawn between the pages as plain text (`pagesheet.js textPart`,
     `.pv-text`; tappable words, no answer spaces). Photos (`lessonfiles.js isLessonPhoto`: jpg/png/webp/heic or image/*)
     are taken only with the prototype on (`isLessonInput`, `lessonDocAccept()` for the pickers and My files' drop and
     + picker in `pages/library.js`); each is read with the text reader (`pagefiles.js photoCanvas`: turned as the camera

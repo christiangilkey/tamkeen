@@ -2,7 +2,8 @@
 // the wiring that keeps it a prototype on every version.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { blockAt, cutBlanks, dirOf, fieldsOf, findFields, findRules, fitLine, isWordy, joinRuns, keepFields, keepLines, lineText, linePitch, moveField, newField, nextFieldId, plainText, runsOf, scanLines, splitWide, zoomFor } from "../../web/js/pagelayout.js";
 import { cleanLesson, cleanSheet } from "../../web/js/lessons.js";
 
@@ -122,9 +123,9 @@ test("a prototype: hidden behind file_pages, its files in the phone build, kept 
   assert.match(panel, /feature\("file_pages"\)/);
   assert.match(read("web/js/components/lessonview.js"), /feature\("file_pages"\)/);
   const shared = read("mobile/scripts/build-www.mjs");
-  for (const f of ["js/pagelayout.js", "js/pagefiles.js", "js/pagestore.js", "js/components/pageview.js"]) assert.ok(shared.includes(`"${f}"`), f);
+  for (const f of ["js/pagelayout.js", "js/pagefiles.js", "js/pagestore.js", "js/components/pagesheet.js"]) assert.ok(shared.includes(`"${f}"`), f);
   // nothing leaves the device: the page store is IndexedDB, and no new network call is made
-  for (const f of ["web/js/pagefiles.js", "web/js/pagestore.js", "web/js/components/pageview.js"]) {
+  for (const f of ["web/js/pagefiles.js", "web/js/pagestore.js", "web/js/components/pagesheet.js"]) {
     assert.doesNotMatch(read(f), /fetch\(|api\(|supabase|XMLHttpRequest/, f);
   }
   // PDF.js keeps running without eval
@@ -260,8 +261,22 @@ test("a phone's double-tap zooms the block of text there to the screen's width",
   assert.equal(zoomFor({ x0: 500, x1: 520 }), 4);
   assert.equal(zoomFor(null), 2);
   // phones only (21A); on the whole page a word's popup waits for a second tap (20A); zoomed, at once; a way back (19B)
-  const src = read("web/js/components/pageview.js");
+  const src = read("web/js/components/pagesheet.js");
   assert.match(src, /matchMedia\("\(pointer: coarse\)"\)\.matches\) && Math\.min\(screen\.width, screen\.height\) < 600/);
   assert.match(src, /if \(!word \|\| zoom > 1\) return;/);
   assert.match(src, /t\("Whole page"\)/);
+});
+
+// The name matters (the main chat, 2026-12-06, v0.88.4): from v0.88.1 this file was "components/pageview.js", and the
+// owner's phone (Firefox) never loaded it: "error loading dynamically imported module: …/js/components/pageview.js",
+// even with fresh files. Ad and tracker blockers block a script whose address looks like a visit counter
+// ("pageview.js", "analytics.js", "tracking.js", "/ads/" …), and that took the whole Content tab with it. No code file
+// of the app may be named like one.
+test("no code file is named like an ad or a visit counter (blockers stop such files)", () => {
+  const all = [];
+  const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = `${d}/${e.name}`; if (e.isDirectory()) walk(p); else if (/\.m?js$/.test(e.name)) all.push(p.split(String.fromCharCode(92)).join("/")); } };
+  walk(fileURLToPath(new URL("../../web/js", import.meta.url)));
+  walk(fileURLToPath(new URL("../../mobile/src/js", import.meta.url)));
+  const bad = all.filter((p) => /(^|[\/_.-])(page-?views?|analytics?|tracking|tracker|telemetry|beacon|pixel|ads?|adverts?|advertising|banners?-?ads?|sponsors?|affiliates?|popunders?|metrics)([\/_.-]|$)/i.test(p.replace(/^.*?\/js\//, "/")));
+  assert.deepEqual(bad, []);
 });

@@ -1,0 +1,2 @@
+# What is new in v0.88.4 (web/js/whatsnew.js).
+8365afcc	Bumubukas na ulit ang tab na Content kahit may ad blocker

@@ -7800,6 +7800,7 @@
 "Downloading the vowel model… {0}%":"Dina-download ang vowel model… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"Kailangan ng vowel model para sa mga patinig ng Arabe ({0} MB, Standard Arabic). {1}",
 "Version {0} is ready":"Handa na ang bersyon {0}",
+"The Content tab opens again with an ad blocker on":"Bumubukas na ulit ang tab na Content kahit may ad blocker",
 "The Content tab opens again in the web app":"Bumubukas na ulit ang tab na Content sa web app",
 "Screens that did not load now try again by themselves":"Ang mga screen na hindi nag-load ay kusa nang susubok ulit",
 "Change your date of birth any time in Settings":"Palitan ang petsa ng kapanganakan mo anumang oras sa Settings",

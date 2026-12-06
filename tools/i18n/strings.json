@@ -11002,27 +11002,27 @@
  {
   "id": "02431c54",
   "k": "Page {0}",
-  "f": "web/js/components/pageview.js"
+  "f": "web/js/components/pagesheet.js"
  },
  {
   "id": "eeb742ed",
   "k": "Whole page",
-  "f": "web/js/components/pageview.js"
+  "f": "web/js/components/pagesheet.js"
  },
  {
   "id": "f7315e7c",
   "k": "Tick box",
-  "f": "web/js/components/pageview.js"
+  "f": "web/js/components/pagesheet.js"
  },
  {
   "id": "7003b3ab",
   "k": "Remove this answer space",
-  "f": "web/js/components/pageview.js"
+  "f": "web/js/components/pagesheet.js"
  },
  {
   "id": "00fc0fc3",
   "k": "Answer space removed",
-  "f": "web/js/components/pageview.js"
+  "f": "web/js/components/pagesheet.js"
  },
  {
   "id": "1e8ba650",
@@ -39008,6 +39008,11 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "8365afcc",
+  "k": "The Content tab opens again with an ad blocker on",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "e63f5207",

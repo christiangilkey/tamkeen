@@ -1,4 +1,4 @@
-"""Answers typed on a file's own pages (prototype file_pages, web/js/components/pageview.js) live in the lesson record
+"""Answers typed on a file's own pages (prototype file_pages, web/js/components/pagesheet.js) live in the lesson record
 as `sheet` ({"a": {field id: text}}). They must travel like the lesson's other answers: a change to them alone makes the
 library differ from Drive's copy (engine._content), and the copy changed last wins when two devices meet."""
 

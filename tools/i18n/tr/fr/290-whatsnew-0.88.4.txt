@@ -1,0 +1,2 @@
+# What is new in v0.88.4 (web/js/whatsnew.js).
+8365afcc	L'onglet Contenu s'ouvre de nouveau avec un bloqueur de pubs
