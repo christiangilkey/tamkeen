@@ -1,0 +1,4 @@
+# What is new in v0.88.5 (web/js/whatsnew.js).
+ec1e5ac8	L'app web s'ouvre avec un bloqueur de nuisances actif
+86aed85a	Une indication plus claire dans la case des notes de mémorisation
+9aac8099	L'app web s'ouvre de nouveau plus vite lors des visites suivantes

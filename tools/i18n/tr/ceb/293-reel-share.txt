@@ -1,0 +1,3 @@
+# Share a reel to Tamkeen on Android (prototype reel_share).
+e19c6339	Makadugang ang Tamkeen og reels nga gi-share gikan sa Instagram app. Ang gi-share dili reel.
+95f8cfc8	Pilia una ang pinulongan nga imong gitun-an, dayon i-share pag-usab ang reel sa Tamkeen.

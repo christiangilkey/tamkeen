@@ -1,0 +1,3 @@
+# Share a reel to Tamkeen on Android (prototype reel_share).
+e19c6339	Tamkeen इंस्टाग्राम ऐप से शेयर की गई रील जोड़ सकता है। जो शेयर किया गया वह रील नहीं है।
+95f8cfc8	पहले वह भाषा चुनें जो आप सीख रहे हैं, फिर रील को दोबारा Tamkeen पर शेयर करें।

@@ -39005,6 +39005,21 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "ec1e5ac8",
+  "k": "The web app opens with an annoyance blocker on",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "86aed85a",
+  "k": "A clearer hint in the Memorization notes box",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "9aac8099",
+  "k": "The web app opens faster again on return visits",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "8365afcc",
   "k": "The Content tab opens again with an ad blocker on",
   "f": "web/js/whatsnew.js"
@@ -41132,6 +41147,16 @@
  {
   "id": "9ec8a2aa",
   "k": "{0} Opening it on YouTube instead.",
+  "f": "mobile/src/js/app.js"
+ },
+ {
+  "id": "e19c6339",
+  "k": "Tamkeen can add reels shared from the Instagram app. What was shared isn't a reel.",
+  "f": "mobile/src/js/app.js"
+ },
+ {
+  "id": "95f8cfc8",
+  "k": "Choose the language you're learning first, then share the reel to Tamkeen again.",
   "f": "mobile/src/js/app.js"
  },
  {

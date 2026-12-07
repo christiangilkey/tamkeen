@@ -1,0 +1,3 @@
+# Share a reel to Tamkeen on Android (prototype reel_share).
+e19c6339	TamkeenはInstagramアプリから共有されたリールを追加できます。共有されたものはリールではありません。
+95f8cfc8	先に学習中の言語を選んでから、もう一度リールをTamkeenに共有してください。

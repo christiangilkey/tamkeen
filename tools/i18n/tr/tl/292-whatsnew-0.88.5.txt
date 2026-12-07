@@ -1,0 +1,4 @@
+# What is new in v0.88.5 (web/js/whatsnew.js).
+ec1e5ac8	Bumubukas ang web app kahit may annoyance blocker
+86aed85a	Mas malinaw na pahiwatig sa kahon ng Memorization notes
+9aac8099	Mas mabilis na ulit bumukas ang web app sa mga susunod na pagbisita

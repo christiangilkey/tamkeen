@@ -1,0 +1,4 @@
+# What is new in v0.88.5 (web/js/whatsnew.js).
+ec1e5ac8	开着干扰拦截器时，网页版也能打开了
+86aed85a	记忆笔记框里的提示更清楚了
+9aac8099	再次打开时，网页版又变快了

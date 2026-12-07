@@ -1,0 +1,4 @@
+# What is new in v0.88.5 (web/js/whatsnew.js).
+ec1e5ac8	Die Web-App öffnet sich auch mit Störungsblocker
+86aed85a	Ein klarerer Hinweis im Feld für Merknotizen
+9aac8099	Die Web-App öffnet sich bei späteren Besuchen wieder schneller

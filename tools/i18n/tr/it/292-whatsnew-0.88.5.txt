@@ -1,0 +1,4 @@
+# What is new in v0.88.5 (web/js/whatsnew.js).
+ec1e5ac8	L'app web si apre con un blocco dei fastidi attivo
+86aed85a	Un suggerimento più chiaro nel riquadro delle note di memorizzazione
+9aac8099	L'app web si riapre più veloce nelle visite successive

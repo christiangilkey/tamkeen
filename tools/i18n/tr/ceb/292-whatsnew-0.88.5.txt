@@ -1,0 +1,4 @@
+# What is new in v0.88.5 (web/js/whatsnew.js).
+ec1e5ac8	Moabli ang web app bisan naay annoyance blocker
+86aed85a	Mas klaro nga giya sa kahon sa Memorization notes
+9aac8099	Mas paspas na usab moabli ang web app sa sunod nga pagbisita

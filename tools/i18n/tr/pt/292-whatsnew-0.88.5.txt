@@ -1,0 +1,4 @@
+# What is new in v0.88.5 (web/js/whatsnew.js).
+ec1e5ac8	O app web abre com um bloqueador de incômodos ativo
+86aed85a	Uma dica mais clara na caixa de notas de memorização
+9aac8099	O app web volta a abrir mais rápido nas visitas seguintes

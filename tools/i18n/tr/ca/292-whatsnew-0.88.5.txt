@@ -1,0 +1,4 @@
+# What is new in v0.88.5 (web/js/whatsnew.js).
+ec1e5ac8	L'app web s'obre amb un bloquejador de molèsties actiu
+86aed85a	Una pista més clara al quadre de notes de memorització
+9aac8099	L'app web torna a obrir-se més ràpid en les visites següents

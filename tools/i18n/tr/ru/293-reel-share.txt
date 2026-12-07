@@ -1,0 +1,3 @@
+# Share a reel to Tamkeen on Android (prototype reel_share).
+e19c6339	Tamkeen может добавлять рилсы, отправленные из приложения Instagram. Отправленное — не рилс.
+95f8cfc8	Сначала выберите язык, который вы изучаете, затем снова отправьте рилс в Tamkeen.

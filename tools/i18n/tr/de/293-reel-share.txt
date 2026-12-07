@@ -1,0 +1,3 @@
+# Share a reel to Tamkeen on Android (prototype reel_share).
+e19c6339	Tamkeen kann Reels hinzufügen, die aus der Instagram-App geteilt werden. Das Geteilte ist kein Reel.
+95f8cfc8	Wähle zuerst die Sprache, die du lernst, und teile das Reel dann noch einmal mit Tamkeen.

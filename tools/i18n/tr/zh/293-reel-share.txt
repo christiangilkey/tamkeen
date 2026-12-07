@@ -1,0 +1,3 @@
+# Share a reel to Tamkeen on Android (prototype reel_share).
+e19c6339	Tamkeen 可以添加从 Instagram 应用分享的短视频（Reels）。分享过来的不是 Reels。
+95f8cfc8	请先选择你正在学习的语言，然后再把这个 Reels 分享到 Tamkeen。
