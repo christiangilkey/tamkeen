@@ -63,12 +63,14 @@ writeFileSync(index, html);
 // The code and styles made smaller, here only (the source, the desktop and the phones' apps stay as written), each with
 // its source map (minify.mjs): after the plan above (read from the files as written) and before the service worker's
 // fingerprints below (which must be of the files as served).
-// Switched off for now (the main chat, 2026-12-06, v0.88.3): from v0.88.1, the first build with smaller code and kept code
-// copies, the owner's phone (Firefox's own words: "error loading dynamically imported module") could not open the
-// Content tab, even after the app loaded itself again with fresh files. The code goes out as written, as up to v0.88.0,
-// and the service worker gets no list of it (so it keeps and serves no copies of the code; sw.js lets the old ones go)
-// until the cause is found on a real Firefox.
+// Two switches (the owner's choice, 2026-12-06, after v0.88.4). From v0.88.1, the first build with both, the owner's phone
+// could not open the Content tab; v0.88.3 turned both off. The cause was an ad and tracker blocker stopping a file by its
+// name (components/pageview.js, renamed in v0.88.4), not either of these. So:
+// - SMALLER_CODE (minify) stays off for now: the code goes out as written, as up to v0.88.0, until it is checked again.
+// - KEPT_CODE is on: the service worker gets the list of this build's code with fingerprints ("__CODE__" below), so it
+//   keeps copies of the code and serves them on return visits with no round trip (sw.js; with no list it lets them go).
 const SMALLER_CODE = false;
+const KEPT_CODE = true;
 const shrunk = SMALLER_CODE ? minifyBuild(out, root) : { files: 0, before: 0, after: 0 };
 console.log(`Shrank ${shrunk.files} code and style files: ${Math.round(shrunk.before / 1024)} KB -> ${Math.round(shrunk.after / 1024)} KB`);
 
@@ -105,7 +107,7 @@ const build = `${version}-${Date.now().toString(36)}`;
 // build's picture is shown straight away, with no wait for the network; "__CODE__" the same for its code, styles and words;
 // "__WARM__" the code files the first visit loads anyway, from the preload plan, which the worker keeps once the game shows)
 writeFileSync(join(out, "sw.js"), readFileSync(join(here, "sw.js"), "utf8").replaceAll("__BUILD__", build)
-  .replace('"__ART__"', () => JSON.stringify(artList(out))).replace('"__CODE__"', () => JSON.stringify(SMALLER_CODE ? codeList(out) : ""))
+  .replace('"__ART__"', () => JSON.stringify(artList(out))).replace('"__CODE__"', () => JSON.stringify(KEPT_CODE ? codeList(out) : ""))
   .replace('"__WARM__"', () => JSON.stringify([...new Set(["js/app.js", ...plan.start, ...Object.values(plan.pages).flat()])])));
 console.log(`Built the web app in ${out} (version ${version}, go-between server ${proxy || "NOT SET YET"})`);
 

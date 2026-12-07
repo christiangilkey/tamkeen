@@ -211,7 +211,7 @@ test("the build lists the code, styles and words with fingerprints too", async (
   assert.match(list["js/app.js"], /^[0-9a-f]{12}$/);
   assert.ok(Object.keys(list).every((k) => /^(js|css|i18n)\//.test(k)));
   assert.equal(SOURCE.split('"__CODE__"').length, 2);
-  assert.ok(readFileSync(new URL("../../webapp/build-web.mjs", import.meta.url), "utf8").includes(`.replace('"__CODE__"', () => JSON.stringify(SMALLER_CODE ? codeList(out) : ""))`));
+  assert.ok(readFileSync(new URL("../../webapp/build-web.mjs", import.meta.url), "utf8").includes(`.replace('"__CODE__"', () => JSON.stringify(KEPT_CODE ? codeList(out) : ""))`));
 });
 
 test("this build's code, kept: served with no round trip; the first time it is checked with the server", async () => {
@@ -327,4 +327,22 @@ test("a copy an older build kept with those headers is served and kept again wit
   assert.equal(now.headers.get("content-encoding"), null, "kept again, clean");
   assert.equal(now.headers.get("x-tamkeen-art"), JS_PRINT);
   assert.equal(await now.clone().text(), JS);
+});
+
+test("the web build's two switches: smaller code off, kept code copies on (the owner's choice, 2026-12-06)", () => {
+  const build = readFileSync(new URL("../../webapp/build-web.mjs", import.meta.url), "utf8");
+  assert.match(build, /^const SMALLER_CODE = false;$/m, "minify stays off until the owner turns it back on");
+  assert.match(build, /^const KEPT_CODE = true;$/m, "the service worker gets the code list, so it keeps and serves copies");
+  assert.ok(build.includes("SMALLER_CODE ? minifyBuild(out, root)"), "minify follows its own switch");
+});
+
+test("with no list of the build's code, the kept code copies are let go, and code comes from the network", async () => {
+  const caches = new Map([["tamkeen-keep-code", new Map([[`${ORIGIN}/js/app.js`, new Response(JS, { headers: { "x-tamkeen-art": JS_PRINT } })]])]]);
+  const sw = worker("3", { net: js, caches });
+  await sw.activate();
+  assert.ok(!caches.has("tamkeen-keep-code"));
+  await sw.get("/js/app.js");
+  assert.equal(sw.asked.length, 1);
+  await settle();
+  assert.ok(!caches.has("tamkeen-keep-code"), "and none kept again");
 });
