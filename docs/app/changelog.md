@@ -14,6 +14,12 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.88.5 — 2026-12-07
+
+- **Fixed:** **The web app opens with an annoyance blocker on.** The file holding the age check for the online features was named `agegate.js`, a name some blockers' "annoyance" lists stop (they hide age questions on websites), and the app loads it as it opens, so with such a list switched on the web app would not open at all. It has a new name, and the test that keeps Tamkeen's files from being named like ads or visit counters now covers these names too. *(web app)*
+- **Improved:** **A clearer hint in the Memorization notes box.** An empty box now says "A word it sounds like, and a picture that links them…" (with "in CAPITALS" when Learn from my own mnemonics is on), on flashcards, in the word editor and in Add words, instead of the odd "Sound-alike in CAPITALS: MUR-DER…".
+- **Improved:** **The web app opens faster again on return visits.** It once more keeps a copy of its own code on the device and uses it straight away when that copy is this version's, instead of checking every file with the server first (switched off in v0.88.3 while the Content tab problem was found; the cause turned out to be a blocked file name, fixed in v0.88.4). The code is still sent as written, not packed smaller, for now. *(web app)*
+
 ## v0.88.4 — 2026-12-06
 
 - **Fixed:** **The Content tab opens again where an ad or tracker blocker is on.** The v0.88.3 card showed the real reason: one of the Content tab's files was named `pageview.js`, which looks to ad and tracker blockers (Firefox's among them) like a script that counts visits to a website, so they stopped it, and the whole Content tab with it. It has a new name, and a test now stops any of Tamkeen's files being given a name like that. *(web app)*

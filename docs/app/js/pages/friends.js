@@ -7,7 +7,7 @@
 // (online / last seen), and the actions as line icons in the same place on the right.
 
 import { esc, h, state, toast, showMenu } from "../app.js";
-import { changeLink, onlineStatus, youngNote } from "../agegate.js";
+import { changeLink, onlineStatus, youngNote } from "../onlineage.js";
 import * as social from "../social.js";
 import { studyCard, studyEditor } from "../components/studycard.js";
 import { avatar, tagChips } from "../components/avatar.js";
@@ -241,7 +241,7 @@ export async function render(view, { tab = "" } = {}) {
       const connected = () => { toast("Signed in. Now choose a username."); load(); };
       const age = await onlineStatus();
       if (age === "young") {
-        // Under 16 (agegate.js): nothing goes online; say when Friends opens.
+        // Under 16 (onlineage.js): nothing goes online; say when Friends opens.
         card.querySelector("p").textContent = youngNote((state.status && state.status.settings || {}).online_from);
         card.append(changeLink()); // a wrong date: the same form as Settings ("tamkeen:online-age" redraws this)
         return;

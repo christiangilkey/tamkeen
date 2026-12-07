@@ -16,6 +16,15 @@ export function parseChatLink(url) {
   return m ? m[1].toLowerCase() : null;
 }
 
+/** The text in a tamkeen://share?text=… link, else null: something shared to the Android app from another app's Share
+ * menu (prototype reel_share; MainActivity/ShareTargetPlugin.asLink make the link from what Instagram shares). */
+export function parseShareLink(url) {
+  let u;
+  try { u = new URL(String(url || "").trim()); } catch { return null; }
+  if (u.protocol.toLowerCase() !== "tamkeen:" || u.hostname.toLowerCase() !== "share") return null;
+  return (u.searchParams.get("text") || "").slice(0, 2000);
+}
+
 /** {videoId, at, source} for a valid tamkeen://watch link, else null. `at`: the second to start at
  * (null when not given); `source`: its `from` part ("" when not given). Anything else is ignored. */
 export function parseTamkeenLink(url) {

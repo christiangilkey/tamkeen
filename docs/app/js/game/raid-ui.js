@@ -7,7 +7,7 @@
 import { api, h, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { feature } from "../prototype.js";
-import { onlineStatus } from "../agegate.js";
+import { onlineStatus } from "../onlineage.js";
 import { icon as lineIcon } from "../icons.js";
 import { problemLink } from "../components/problemlink.js";
 import * as raids from "../raidsync.js";

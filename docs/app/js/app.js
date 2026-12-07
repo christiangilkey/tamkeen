@@ -28,7 +28,7 @@ import { anki, onAnki, requestAnkiSync } from "./anki-phone.js";
 import { CALENDAR_SCOPE, DRIVE_SCOPE, FILES_SCOPE, RECONNECT_EVENT, TASKS_SCOPE, accessToken, drive, signIn, useWebToken, webPassLeft } from "./drive.js";
 import { mountLanguageSwitch, withLearningList } from "./components/langswitch.js";
 import { loadParked, maybeRestore, parked } from "./reset.js";
-import { App, AppBadge, AppUpdater, Filesystem, GoogleDriveAuth, NativeHttp, Share, TamkeenClipboard, TamkeenSpeech, GOOGLE_WEB_CLIENT_ID, finalUrl, isIOS, isNative, isWeb, webFetch } from "./native.js";
+import { App, AppBadge, AppUpdater, Filesystem, GoogleDriveAuth, NativeHttp, Share, ShareTarget, TamkeenClipboard, TamkeenSpeech, GOOGLE_WEB_CLIENT_ID, finalUrl, isIOS, isNative, isWeb, webFetch } from "./native.js";
 import { audio as audioStore, kv, lib, loadLibrary, loadSettings, saveLibrary, saveSettingsPatch, settings } from "./store.js";
 import { MAX_BYTES as PICTURE_MAX_BYTES, ankiImageField, ankiName, cleanMeta, pictureFile, pictureOf } from "./cardpicture.js";
 import { audioCopy, changeWaiting, driveFileId, flushSync, onSync, requestSync, syncFresh, syncNow } from "./sync.js";
@@ -334,7 +334,7 @@ export async function goToGoogleSignIn({ quiet = false, renew = false, tasks = f
 // ---------- learntamkeen.com/signin: the link the owner sends his students ----------
 // The site's sign-in page (webapp/site/signin/) asks the month and year of birth, keeps the answer in this site's
 // storage under SITE_SIGNIN_KEY and opens the app at "#/signin". The app then saves that answer as its own age
-// question would (agegate.js `online_from`; an answer the app already has is kept, never replaced) and makes its
+// question would (onlineage.js `online_from`; an answer the app already has is kept, never replaced) and makes its
 // usual trip to Google (goToGoogleSignIn), so signing in there is this app's one sign-in, Drive and Friends both.
 export const SITE_SIGNIN_KEY = "tk_site_signin";
 
@@ -352,7 +352,7 @@ async function siteSignIn() {
   let raw = null;
   try { raw = localStorage.getItem(SITE_SIGNIN_KEY); localStorage.removeItem(SITE_SIGNIN_KEY); } catch { /* storage off */ }
   const age = siteAgeAnswer(raw);
-  const { onlineAge } = await import("./agegate.js");
+  const { onlineAge } = await import("./onlineage.js");
   if (age && onlineAge(settings.online_from) === "ask") await saveSettingsPatch({ online_from: age });
   // Back from Google on Home (or the first-run screens, which boot sends a new learner to), not on "#/signin" again.
   history.replaceState(null, "", location.pathname + location.search + "#/");
@@ -523,7 +523,7 @@ async function finishWebSignIn() {
       await social.connectWithIdToken({ token: answer.get("id_token"), nonce: kept.nonce });
       friendsOk = true;
     } catch (e) {
-      // (not old enough yet, or not asked yet: Friends asks when it is opened; agegate.js)
+      // (not old enough yet, or not asked yet: Friends asks when it is opened; onlineage.js)
       if (!e.age) toast(e.message || "Couldn't sign in to Friends.", { error: true });
     }
     if (driveOk || friendsOk) toast(email ? `Signed in as ${email}` : "Signed in.");
@@ -939,9 +939,11 @@ export async function openYouTubeLink(url) {
  */
 let openingLink = false;
 async function openTamkeenLink(url) {
-  const { parseChatLink, parseTamkeenLink } = await import("./applink.js");
+  const { parseChatLink, parseShareLink, parseTamkeenLink } = await import("./applink.js");
   const friend = parseChatLink(url); // a chat notification tapped (Android; see startChatNotices)
   if (friend) { location.hash = `#/chat/${friend}`; return; }
+  const shared = parseShareLink(url); // Share → Tamkeen in another app (prototype reel_share)
+  if (shared !== null) { await openSharedText(shared); return; }
   const link = parseTamkeenLink(url);
   if (!link || openingLink) return;
   if (!settings.welcome_seen || !settings.study_language) {
@@ -960,6 +962,40 @@ async function openTamkeenLink(url) {
   } finally {
     openingLink = false;
   }
+}
+
+/** Something shared to the Android app from another app's Share menu (prototype reel_share, the owner's choice B,
+ * 2026-12-07): a reel from Instagram is added on the Reels page at once, with the same steps, bar, time limits and Cancel
+ * as a pasted link (web-import.js addSharedReel). Android hands a link that started the app over twice (as it opened,
+ * and as the launch link), so the same reel within a minute is taken once. */
+async function openSharedText(text) {
+  const { feature } = await import("./prototype.js");
+  if (!feature("reel_share")) return; // (Share → Tamkeen is only in the menu with the prototype on: see syncShareTarget)
+  const { firstAddress } = await import("./share-target.js");
+  const { reelCode } = await import("./web-reels.js");
+  const url = firstAddress(text);
+  let host = "";
+  try { host = new URL(url).hostname; } catch { /* no address in it */ }
+  const code = /(^|[.])instagram[.]com$/i.test(host) ? reelCode(url) : "";
+  if (!code) { toast("Tamkeen can add reels shared from the Instagram app. What was shared isn't a reel.", { error: true }); return; }
+  if (!settings.welcome_seen || !settings.study_language) {
+    toast("Choose the language you're learning first, then share the reel to Tamkeen again.", { error: true });
+    return;
+  }
+  const seen = `sharedReel:${code}`;
+  if (Date.now() - Number(sessionStorage.getItem(seen) || 0) < 60000) return;
+  sessionStorage.setItem(seen, String(Date.now()));
+  if (GoogleDriveAuth) GoogleDriveAuth.closeBrowser().catch(() => {}); // (the in-app browser would cover the Reels page)
+  const { addSharedReel } = await import("./web-import.js");
+  await addSharedReel(code);
+}
+
+/** Puts "Share → Tamkeen" in the Android Share menu while prototype reel_share is on, and takes it out when it is
+ * off (at start and on return to the app, so prototype mode switched in Settings counts from the next return). */
+async function syncShareTarget() {
+  if (!ShareTarget) return;
+  const { feature } = await import("./prototype.js");
+  ShareTarget.setEnabled({ enabled: feature("reel_share") }).catch(() => {});
 }
 
 let openingVideo = false;
@@ -1830,7 +1866,8 @@ async function boot() {
       sessionStorage.setItem("launchLinkOpened", url);
       openTamkeenLink(url);
     }).catch(() => {});
-    App.addListener("resume", () => { check().then(lookForEpisodes, lookForEpisodes); planChecks(); requestAnkiSync(3000); });
+    App.addListener("resume", () => { check().then(lookForEpisodes, lookForEpisodes); planChecks(); requestAnkiSync(3000); syncShareTarget(); });
+    syncShareTarget();
     App.addListener("pause", () => { flushSync(); }); // put away: send a waiting change now
     App.addListener("backButton", () => {
       // A popup, game screen or word popup open over the page closes first, leaving you on the page under it (gamepad.js).

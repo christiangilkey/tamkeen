@@ -3458,7 +3458,7 @@ html.sel-sheets select { pointer-events: none; }
 .blocked-row .avatar { width: 32px; height: 32px; }
 .delete-account-row { margin-top: var(--s-16); padding-top: var(--s-12); border-top: 1px solid var(--line); }
 .delete-account-row p { margin: var(--s-8) 0 0; }
-/* Settings -> Friends & sharing -> Date of birth: a full-width row, its action at the end (agegate.js changeBirthDate). */
+/* Settings -> Friends & sharing -> Date of birth: a full-width row, its action at the end (onlineage.js changeBirthDate). */
 .birth-row { display: flex; align-items: center; gap: var(--s-12); padding-top: var(--s-12); border-top: 1px solid var(--line); }
 .birth-row .birth-text { flex: 1; min-width: 0; }
 .birth-row .birth-text p { margin: var(--s-4) 0 0; }

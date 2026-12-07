@@ -6,7 +6,7 @@
 import { h } from "../app.js";
 import { t } from "../i18n.js";
 import { feature } from "../prototype.js";
-import { onlineStatus } from "../agegate.js";
+import { onlineStatus } from "../onlineage.js";
 import { getGame, sfx } from "./game.js";
 import { weekNumber } from "./rules.js";
 import { TROPHY_POST } from "./yard.js";

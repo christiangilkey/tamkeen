@@ -48,8 +48,9 @@ export async function importShared(ready) {
 const hostOf = (url) => { try { return new URL(url).hostname; } catch { return ""; } };
 
 /** A reel shared from the Instagram app (prototype reel_share): the Reels page opens and adds it at once, with its progress
- *  bar there. If nothing on this device can write a reel's words down yet, the Reels page says how to set that up. */
-async function addSharedReel(code) {
+ *  bar there. If nothing on this device can write a reel's words down yet, the Reels page says how to set that up.
+ *  The Android app's Share menu comes here too (app.js openSharedText). */
+export async function addSharedReel(code) {
   try { await api("/reels/saved/send", { method: "POST", body: { codes: [code] } }); }
   catch (e) { toast(e.message || "Couldn't add that reel.", { error: true, timeout: 9000 }); }
   location.hash = "#/reels";

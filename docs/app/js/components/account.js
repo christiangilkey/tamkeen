@@ -3,7 +3,7 @@
 
 import { esc, h, state, toast } from "../app.js";
 import * as social from "../social.js";
-import { changeBirthDate, onlineStatus, youngNote } from "../agegate.js";
+import { changeBirthDate, onlineStatus, youngNote } from "../onlineage.js";
 import { confirmBox } from "./settingsui.js";
 import { blockedSection, deleteAccountBox } from "./safetyui.js";
 
@@ -39,7 +39,7 @@ export function accountSection() {
     }
     if (!profile) {
       if ((await onlineStatus()) === "young") {
-        // Under 16 (agegate.js): nothing goes online; say when Friends opens.
+        // Under 16 (onlineage.js): nothing goes online; say when Friends opens.
         panel.innerHTML = `<p class="small muted"></p>`;
         panel.firstChild.textContent = youngNote((state.status && state.status.settings || {}).online_from);
         return;
@@ -122,7 +122,7 @@ export function accountSection() {
     };
   }
 
-  // Date of birth, changeable any time by everyone (agegate.js changeBirthDate; the owner, 2026-12-05).
+  // Date of birth, changeable any time by everyone (onlineage.js changeBirthDate; the owner, 2026-12-05).
   el.querySelector("#acc-birth").onclick = () => changeBirthDate();
   // A new answer (from here, or the popup's "Change it"): open or close Friends here at once.
   const onAge = () => { if (!el.isConnected) { window.removeEventListener("tamkeen:online-age", onAge); return; } paint(); };
