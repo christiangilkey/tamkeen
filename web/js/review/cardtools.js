@@ -319,10 +319,11 @@ export const hasMnemonics = (v) => mnemonics.has(uidOf(v));
 // ---------------------------------------------------------------- learning from the learner's own mnemonics
 
 const appSettings = () => (app.status && app.status.settings) || {};
-/** What an empty Memorization notes box says: with "Learn from my own mnemonics" on, that the sound-alike goes
- * in capitals (only those words teach the Mnemonic maker). */
-export const memoPlaceholder = () => (learnsOwn(appSettings()) ? t("Sound-alike in CAPITALS: MUR-DER…")
-  : t("A sound-alike, where you heard it…"));
+/** What an empty Memorization notes box says: a word it sounds like and a picture that links them; with "Learn from
+ * my own mnemonics" on, that the word goes in capitals (only those words teach the Mnemonic maker). (The owner,
+ * 2026-12-06, after "Sound-alike in CAPITALS: MUR-DER…" read as really weird.) */
+export const memoPlaceholder = () => (learnsOwn(appSettings()) ? t("A word it sounds like, in CAPITALS, and a picture that links them…")
+  : t("A word it sounds like, and a picture that links them…"));
 
 const TIP_KEY = "tamkeen.mnemonicCapsTip";  // (this device: the tip about capitals has been shown)
 const LINE_MS = 4000;

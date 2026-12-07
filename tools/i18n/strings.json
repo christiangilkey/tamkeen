@@ -480,81 +480,6 @@
   "f": "tools/i18n/extra.txt"
  },
  {
-  "id": "ce6bd09c",
-  "k": "Friends, chat and guilds open when you turn {0}{1}. Everything else in Tamkeen works as usual.",
-  "f": "web/js/onlineage.js"
- },
- {
-  "id": "7896135b",
-  "k": "Before you go online with Friends, chat and guilds, please enter your month and year of birth.",
-  "f": "web/js/onlineage.js"
- },
- {
-  "id": "bfefdc1b",
-  "k": "Friends & chat",
-  "f": "web/js/onlineage.js"
- },
- {
-  "id": "9ce3bd42",
-  "k": "OK",
-  "f": "web/js/onlineage.js"
- },
- {
-  "id": "d00c708c",
-  "k": "Wrong date of birth?",
-  "f": "web/js/onlineage.js"
- },
- {
-  "id": "0b2cad8a",
-  "k": "Change it",
-  "f": "web/js/onlineage.js"
- },
- {
-  "id": "c58ba8f4",
-  "k": "Enter your month and year of birth. It decides whether Friends, chat and guilds are open to you.",
-  "f": "web/js/onlineage.js"
- },
- {
-  "id": "532542ed",
-  "k": "Couldn't save your date of birth. Try again.",
-  "f": "web/js/onlineage.js"
- },
- {
-  "id": "1cda7ff8",
-  "k": "Saved. Friends, chat and guilds are open.",
-  "f": "web/js/onlineage.js"
- },
- {
-  "id": "e279ce05",
-  "k": "Your date of birth",
-  "f": "web/js/onlineage.js"
- },
- {
-  "id": "082bc378",
-  "k": "Month",
-  "f": "web/js/onlineage.js"
- },
- {
-  "id": "879e3232",
-  "k": "Year",
-  "f": "web/js/onlineage.js"
- },
- {
-  "id": "28f68d4c",
-  "k": "Tamkeen keeps only whether you can use the online features, on your own devices and Drive, not your date of birth.",
-  "f": "web/js/onlineage.js"
- },
- {
-  "id": "77dfd213",
-  "k": "Cancel",
-  "f": "web/js/onlineage.js"
- },
- {
-  "id": "2e026239",
-  "k": "Continue",
-  "f": "web/js/onlineage.js"
- },
- {
   "id": "6f442204",
   "k": "Lost connection to the app's local server.",
   "f": "web/js/app.js"
@@ -3315,6 +3240,11 @@
   "f": "web/js/components/ankisync.js"
  },
  {
+  "id": "77dfd213",
+  "k": "Cancel",
+  "f": "web/js/components/ankisync.js"
+ },
+ {
   "id": "0a98dcd0",
   "k": "Delete the word and its card",
   "f": "web/js/components/ankisync.js"
@@ -3322,6 +3252,11 @@
  {
   "id": "e93d02ca",
   "k": "Move Anki cards to their language's deck",
+  "f": "web/js/components/ankisync.js"
+ },
+ {
+  "id": "9ce3bd42",
+  "k": "OK",
   "f": "web/js/components/ankisync.js"
  },
  {
@@ -4537,6 +4472,11 @@
  {
   "id": "4f4840a8",
   "k": "Continue reading",
+  "f": "web/js/components/continuecard.js"
+ },
+ {
+  "id": "2e026239",
+  "k": "Continue",
   "f": "web/js/components/continuecard.js"
  },
  {
@@ -13865,13 +13805,13 @@
   "f": "web/js/components/wordbuilder.js"
  },
  {
-  "id": "a5be0f3d",
-  "k": "Sound-alike in CAPITALS: MUR-DER…",
+  "id": "718c53cc",
+  "k": "A word it sounds like, in CAPITALS, and a picture that links them…",
   "f": "web/js/components/wordbuilder.js"
  },
  {
-  "id": "a47a280d",
-  "k": "A sound-alike",
+  "id": "6d27dbee",
+  "k": "A word it sounds like, and a picture that links them…",
   "f": "web/js/components/wordbuilder.js"
  },
  {
@@ -29865,6 +29805,66 @@
   "f": "web/js/ocr.js"
  },
  {
+  "id": "ce6bd09c",
+  "k": "Friends, chat and guilds open when you turn {0}{1}. Everything else in Tamkeen works as usual.",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "7896135b",
+  "k": "Before you go online with Friends, chat and guilds, please enter your month and year of birth.",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "bfefdc1b",
+  "k": "Friends & chat",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "d00c708c",
+  "k": "Wrong date of birth?",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "0b2cad8a",
+  "k": "Change it",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "c58ba8f4",
+  "k": "Enter your month and year of birth. It decides whether Friends, chat and guilds are open to you.",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "532542ed",
+  "k": "Couldn't save your date of birth. Try again.",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "1cda7ff8",
+  "k": "Saved. Friends, chat and guilds are open.",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "e279ce05",
+  "k": "Your date of birth",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "082bc378",
+  "k": "Month",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "879e3232",
+  "k": "Year",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "28f68d4c",
+  "k": "Tamkeen keeps only whether you can use the online features, on your own devices and Drive, not your date of birth.",
+  "f": "web/js/onlineage.js"
+ },
+ {
   "id": "5e2745e8",
   "k": "Watching videos",
   "f": "web/js/padmap.js"
@@ -36442,11 +36442,6 @@
  {
   "id": "74ff2ed8",
   "k": "It goes with the word's meaning",
-  "f": "web/js/review/cardtools.js"
- },
- {
-  "id": "9c56229a",
-  "k": "A sound-alike, where you heard it…",
   "f": "web/js/review/cardtools.js"
  },
  {

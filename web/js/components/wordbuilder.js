@@ -502,7 +502,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
       translation: wants ? (found ? "Found for you" : "Written for you") : "The sentence in your language",
       // (with "Learn from my own mnemonics" on, a mnemonic typed here teaches the maker: its sound-alike in CAPITALS)
       // (never filled in: only what the learner types)
-      memo: learnsOwn(settings()) ? "Sound-alike in CAPITALS: MUR-DER…" : "A sound-alike",
+      memo: learnsOwn(settings()) ? "A word it sounds like, in CAPITALS, and a picture that links them…" : "A word it sounds like, and a picture that links them…",
     }[f];
     // (A text box's placeholder isn't translated again by itself when it changes, and the sentence box is in
     // the language being learned: so those are translated here.)

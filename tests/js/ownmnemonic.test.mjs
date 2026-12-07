@@ -211,5 +211,9 @@ test("Learn from my own mnemonics is on unless switched off, syncs, and Forget i
   for (const f of ["web/js/pages/review.js", "web/js/components/wordeditor.js", "web/js/components/wordbuilder.js"]) {
     assert.ok(source(f).includes("learnFromNote("), `${f} learns from saved notes`);
   }
-  assert.ok(source("web/js/review/cardtools.js").includes("Sound-alike in CAPITALS: MUR-DER…"));
+  // (the owner, 2026-12-06: a word it sounds like and a picture, with CAPITALS when the setting is on)
+  for (const f of ["web/js/review/cardtools.js", "web/js/components/wordbuilder.js"]) {
+    assert.ok(source(f).includes("A word it sounds like, in CAPITALS, and a picture that links them…"), `${f}: the CAPITALS placeholder`);
+    assert.ok(source(f).includes("A word it sounds like, and a picture that links them…"), `${f}: the plain placeholder`);
+  }
 });

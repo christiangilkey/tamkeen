@@ -15,6 +15,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 ## Unreleased
 
 - **Fixed:** **The web app opens with an annoyance blocker on.** The file holding the age check for the online features was named `agegate.js`, a name some blockers' "annoyance" lists stop (they hide age questions on websites), and the app loads it as it opens, so with such a list switched on the web app would not open at all. It has a new name, and the test that keeps Tamkeen's files from being named like ads or visit counters now covers these names too. *(web app)*
+- **Improved:** **A clearer hint in the Memorization notes box.** An empty box now says "A word it sounds like, and a picture that links them…" (with "in CAPITALS" when Learn from my own mnemonics is on), on flashcards, in the word editor and in Add words, instead of the odd "Sound-alike in CAPITALS: MUR-DER…".
 
 ## v0.88.4 — 2026-12-06
 
