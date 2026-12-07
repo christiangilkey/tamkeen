@@ -33,7 +33,7 @@ on 2026-11-27, with every later file up to v22). Full rules: HANDOFF "Online saf
 in a guild with me, not a friend. *Known* = friend, guild-mate, or anyone I share a pending request, invite,
 battle, gift, message or shared folder with. *Stranger* = any other signed-in user. *Blocked* = either of us
 blocked the other (it ends the friendship and beats every other row). *Under 16 / not asked* = the age check in
-`web/js/agegate.js` hasn't passed: no online access at all (no sign-in, signed out on the device). *Admin* = the
+`web/js/onlineage.js` (agegate.js until v0.88.5: blockers stop that name) hasn't passed: no online access at all (no sign-in, signed out on the device). *Admin* = the
 service role or the Supabase SQL editor.
 
 | Online data (Supabase) | Me | Friend | Guild-mate | Stranger | Blocked | Admin |
