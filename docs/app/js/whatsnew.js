@@ -9,6 +9,16 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.89.0",
+  "A PDF in My files shows its real pages, with words to tap and boxes for your answers");
+notes("0.89.0",
+  "Folders in My files, with your videos, audio and lessons together");
+notes("0.89.0",
+  "A big Add words button on the Vocab page");
+notes("0.89.0",
+  "Join a class by typing its code, and Start class for teachers");
+notes("0.89.0",
+  "Share a reel from Instagram straight to Tamkeen");
 notes("0.88.5",
   "The web app opens with an annoyance blocker on");
 notes("0.88.5",

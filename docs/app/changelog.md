@@ -14,6 +14,14 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.89.0 — 2026-12-07
+
+- **New:** **Your files as real pages.** A PDF (or a scanned PDF) added in My files shows its real pages, with their pictures, colours and layout, and every line of text on them is Tamkeen's own text in the same place: tap a word for its popup, save it, hear it. On a worksheet, the places for answers (blank lines, ____ gaps, boxes, empty table cells, tick boxes, the room under a question) get a box to type in right on the page, and your answers are kept with the file. A Page / Text switch keeps the plain text one tap away. The pages are kept on this device only.
+- **New:** **Folders in My files.** Your own videos, audio and lesson files are together in My files (the My videos and My audio tabs go), sorted into folders of your own: make, rename and delete a folder (what was in it stays), move things in and out, and add straight into the folder you have open. Synced to your other devices through your own Google Drive.
+- **Improved:** **A big Add words button on the Vocab page.** "+ Add words" runs across the page under the Review strip, in Tamkeen's teal, in place of the small + at the top.
+- **New:** **Start class and join by code.** Anyone signed in has the Class part of Friends and joins a class by typing its code and agreeing to what is shared, in one step. Ticking "I'm a DLI teacher" is enough to make classes; each class has a Start class button that shows its code large for the room, and New class asks the class's DLI language. Teachers also get the class's editor on the Class tab (drafts, Show to students, Open for review, word lists, fixing the transcript, marking words), a guest link that opens the classroom in a browser without an account, and class battles on the teacher's battle words.
+- **New:** **Share a reel straight to Tamkeen.** On Android, Share on a reel in the Instagram app and choose Tamkeen (the Android app, or the web app installed from Chrome): the Reels page opens and adds that reel at once, instead of copying and pasting its link. Something that isn't a reel, or a share before a language is chosen, says so.
+
 ## v0.88.5 — 2026-12-07
 
 - **Fixed:** **The web app opens with an annoyance blocker on.** The file holding the age check for the online features was named `agegate.js`, a name some blockers' "annoyance" lists stop (they hide age questions on websites), and the app loads it as it opens, so with such a list switched on the web app would not open at all. It has a new name, and the test that keeps Tamkeen's files from being named like ads or visit counters now covers these names too. *(web app)*
