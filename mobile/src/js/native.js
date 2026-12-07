@@ -56,6 +56,9 @@ export const AppUpdater = isNative && Capacitor.getPlatform() === "android" ? re
 export const AppBadge = isNative ? registerPlugin("AppBadge") : null;
 /** Reset Tamkeen: clears the cookies of the app's browser windows (AppResetPlugin.java / AppResetPlugin.swift). */
 export const AppReset = isNative ? registerPlugin("AppReset") : null;
+/** "Share → Tamkeen" for reels in the Android app's Share menu, switched on with prototype reel_share (ShareTargetPlugin.java).
+ *  Android only: the iPhone's share menu would need an extension, which the AltStore build doesn't have. */
+export const ShareTarget = isNative && !isIOS ? registerPlugin("ShareTarget") : null;
 /** The phone's own text-to-speech, for cards without audio (SpeechPlugin.java: Android's
  *  TextToSpeech; SpeechPlugin.swift: the iPhone's AVSpeechSynthesizer). See web/js/devicevoice.js. */
 export const TamkeenSpeech = isNative ? registerPlugin("TamkeenSpeech") : null;

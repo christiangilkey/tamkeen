@@ -34,6 +34,22 @@
 
         </activity>
 
+        <!-- "Share → Tamkeen" on a reel in the Instagram app (prototype reel_share): Instagram shares the reel's
+             address as text. Off as installed; the app switches it on only while the prototype is on
+             (ShareTargetPlugin), and MainActivity turns the shared text into a tamkeen://share link. -->
+        <activity-alias
+            android:name=".ShareReel"
+            android:targetActivity=".MainActivity"
+            android:label="@string/app_name"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Home-screen widget: cards left to review today (ReviewWidget / ReviewBadge). -->
         <receiver
             android:name=".ReviewWidget"

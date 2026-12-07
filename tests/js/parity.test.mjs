@@ -310,6 +310,7 @@ const ANDROID_ONLY_PLUGINS = {
   AnkiDroid: "AnkiDroid is an Android app; the iPhone's AnkiMobile can't be reached by another app (the export works there)",
   AppUpdater: "the iPhone app is installed and updated through AltStore, not from inside the app",
   TamkeenClipboard: "the iPhone's web view reads the clipboard itself (navigator.clipboard), Android's refuses",
+  ShareTarget: "Share → Tamkeen for reels (prototype reel_share) is in the Android app only (the owner's choice B, 2026-12-07); the iPhone's share menu would need an extension, which the AltStore build doesn't have",
 };
 
 function plugins(dir, ext) {

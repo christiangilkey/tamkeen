@@ -1327,6 +1327,27 @@ With it on, the phone transcribes by itself at once instead of asking the comput
   address, used when the library has no reel yet) is also unseen.
 - Tests: 193 pytest (`tests/test_cloud.py` 19), 218 JS (`stt.test.mjs` 19, `instagram-phone.test.mjs` 8).
 
+### Share a reel from Instagram into the Android app (prototype reel_share, 2026-12-07, "reels-phone" side chat)
+The owner chose B on the decision picture (decision-android-share.png): "add shared Tamkeen to the Android app too".
+With prototype mode on, Tamkeen appears in the Android Share menu; Share on a reel in Instagram, pick Tamkeen, and the
+Reels page opens and adds it with the same steps, bar, time limits and Cancel as a pasted link. iPhone unchanged.
+- `AndroidManifest.xml`: an `activity-alias` `.ShareReel` of MainActivity with a SEND text/plain filter,
+  `android:enabled="false"` as installed, so ordinary users' Share menus don't change.
+- `ShareTargetPlugin.java` (new, registered in MainActivity): `setEnabled({enabled})` switches the alias
+  (PackageManager, DONT_KILL_APP; off = the manifest's default). `asLink(intent)` turns ACTION_SEND's EXTRA_TEXT into
+  `tamkeen://share?text=…` (ACTION_VIEW), applied in `onCreate` before the bridge reads the launch link and in
+  `onNewIntent`, so Capacitor's App plugin hands it to the page like a tamkeen://watch link.
+- `mobile/src/js/app.js`: `syncShareTarget()` at start and on every return to the app (`feature("reel_share")`);
+  `openTamkeenLink` → `openSharedText`: the Instagram reel code (`firstAddress`, `reelCode`), then
+  `web-import.js addSharedReel` (now exported: `/reels/saved/send`, then `#/reels`). A cold start delivers the link
+  twice (BridgeActivity.load calls onNewIntent with the launch intent, and `getLaunchUrl`), so the same reel within a
+  minute is taken once (sessionStorage). Anything else shared: "What was shared isn't a reel."
+- `web/js/applink.js parseShareLink`. Tests: `tests/js/reel-share-android.test.mjs` (4).
+- **Only a real phone can check:** that Instagram's Share sheet lists Tamkeen once prototype mode is on (and after
+  the app has been opened once, or returned to, since switching it on), that it disappears when prototype mode is off,
+  the cold-start and app-already-open cases, and the reel then being added (Android app: through the reel window).
+  Android may cache Share-sheet targets for a moment after the switch.
+
 ### Web reel player: a connection blip isn't a broken reel; word popups can't hang (2026-12-04, "reels-phone" side chat)
 The owner, web app, Spanish, reel 28 of 34 playing: "Instagram won't play that reel any more (removed, private or
 age-restricted). Skipping it." on screen at 10:30 and 10:31 (toasts lasted 4 s then, so it was put up again), and a tapped
