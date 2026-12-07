@@ -1,0 +1,6 @@
+# What is new in v0.89.0 (web/js/whatsnew.js).
+47746b3a	Ipinapakita ng PDF sa My files ang tunay nitong mga pahina, may mga salitang matatap at mga kahon para sa iyong mga sagot
+085ca486	Mga folder sa My files, magkakasama ang iyong mga video, audio at aralin
+bfc3250d	Isang malaking Add words na button sa pahina ng Vocab
+2b17e270	Sumali sa klase sa pag-type ng code nito, at Start class para sa mga guro
+d7e4497d	I-share ang reel mula sa Instagram diretso sa Tamkeen

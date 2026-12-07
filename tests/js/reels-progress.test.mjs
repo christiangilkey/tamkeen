@@ -97,7 +97,7 @@ test("when nothing here can write reels down, every message names both ways and 
 
 test("prototype reel_share: a reel shared to the installed web app is added on the Reels page, not imported as a page", async () => {
   const { PROTOTYPES } = await import("../../web/js/prototype.js");
-  assert.equal(PROTOTYPES.reel_share.released, false);
+  assert.equal(PROTOTYPES.reel_share.released, true);
   const imp = read("mobile/src/js/web-import.js");
   assert.match(imp, /if \(feature\("reel_share"\) && \/\(\^\|\\\.\)instagram\\\.com\$\/i\.test\(hostOf\(url\)\) && reelCode\(url\)\) \{ await addSharedReel\(reelCode\(url\)\); return; \}/);
   assert.match(imp, /api\("\/reels\/saved\/send", \{ method: "POST", body: \{ codes: \[code\] \} \}\)/);

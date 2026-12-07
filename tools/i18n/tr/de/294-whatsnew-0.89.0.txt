@@ -1,0 +1,6 @@
+# What is new in v0.89.0 (web/js/whatsnew.js).
+47746b3a	Ein PDF in Meine Dateien zeigt seine echten Seiten, mit Wörtern zum Antippen und Feldern für deine Antworten
+085ca486	Ordner in Meine Dateien, mit deinen Videos, Audios und Lektionen zusammen
+bfc3250d	Ein großer Button zum Hinzufügen von Wörtern auf der Vokabelseite
+2b17e270	Tritt einer Klasse mit ihrem Code bei, und Klasse starten für Lehrkräfte
+d7e4497d	Teile ein Reel aus Instagram direkt mit Tamkeen

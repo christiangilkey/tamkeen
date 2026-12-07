@@ -1,0 +1,6 @@
+# What is new in v0.89.0 (web/js/whatsnew.js).
+47746b3a	Um PDF em Meus arquivos mostra as páginas reais, com palavras para tocar e caixas para suas respostas
+085ca486	Pastas em Meus arquivos, com seus vídeos, áudios e lições juntos
+bfc3250d	Um botão grande de Adicionar palavras na página de Vocabulário
+2b17e270	Entre numa turma digitando o código dela, e Começar aula para professores
+d7e4497d	Compartilhe um reel do Instagram direto com o Tamkeen

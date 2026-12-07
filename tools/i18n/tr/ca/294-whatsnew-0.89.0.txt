@@ -1,0 +1,6 @@
+# What is new in v0.89.0 (web/js/whatsnew.js).
+47746b3a	Un PDF a Els meus fitxers mostra les seves pàgines reals, amb paraules per tocar i caselles per a les respostes
+085ca486	Carpetes a Els meus fitxers, amb els teus vídeos, àudios i lliçons junts
+bfc3250d	Un botó gran per afegir paraules a la pàgina de Vocabulari
+2b17e270	Uneix-te a una classe escrivint-ne el codi, i Comença la classe per als professors
+d7e4497d	Comparteix un reel d'Instagram directament a Tamkeen

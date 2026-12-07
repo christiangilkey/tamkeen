@@ -118,7 +118,7 @@ test("a line is stretched up to 30% to fill its box, beyond that its letters shr
 });
 
 test("a prototype: hidden behind file_pages, its files in the phone build, kept on the device only", () => {
-  assert.match(read("web/js/prototype.js"), /file_pages: \{[^}]*released: false/);
+  assert.match(read("web/js/prototype.js"), /file_pages: \{[^}]*released: true/);
   const panel = read("web/js/components/lessonpanel.js");
   assert.match(panel, /feature\("file_pages"\)/);
   assert.match(read("web/js/components/lessonview.js"), /feature\("file_pages"\)/);

@@ -1,0 +1,6 @@
+# What is new in v0.89.0 (web/js/whatsnew.js).
+47746b3a	Ang PDF sa My files magpakita sa tinuod nga mga panid niini, nga adunay mga pulong nga matuplok ug mga kahon para sa imong mga tubag
+085ca486	Mga folder sa My files, kauban ang imong mga video, audio ug leksyon
+bfc3250d	Usa ka dakong Add words nga buton sa Vocab nga panid
+2b17e270	Moapil sa klase pinaagi sa pag-type sa code niini, ug Start class para sa mga magtutudlo
+d7e4497d	I-share ang usa ka reel gikan sa Instagram diretso sa Tamkeen

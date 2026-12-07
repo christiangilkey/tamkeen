@@ -244,5 +244,5 @@ test("every version syncs it and keeps it", () => {
   const engine = read("app/sync/engine.py");
   assert.match(engine, /"file_folders": filefolders\.clean_state/, "the computer sends it");
   assert.match(engine, /content\["file_folders"\]/, "a change to it alone is uploaded");
-  assert.match(read("web/js/prototype.js"), /my_files_folders: \{[^\n]*released: false/, "a prototype until the owner says");
+  assert.match(read("web/js/prototype.js"), /my_files_folders: \{[^\n]*released: true/, "released in v0.89.0 (the owner, 2026-12-07)");
 });

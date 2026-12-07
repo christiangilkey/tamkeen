@@ -492,7 +492,7 @@ test("class content in stages, joining by code, teachers without a code, guests,
   assert.ok(selftest.includes("execute 'set local role anon';") && selftest.includes("no-cap-of-60") && selftest.includes("no-hourly-cap"));
   // a prototype, on every version: the Class part for everyone signed in, the tick without a code
   const proto = readFileSync(new URL("../../web/js/prototype.js", import.meta.url), "utf8");
-  assert.ok(/class_start: \{[^}]*released: false/.test(proto));
+  assert.ok(/class_start: \{[^}]*released: true/.test(proto));
   const app = readFileSync(new URL("../../web/js/dliclass.js", import.meta.url), "utf8");
   assert.ok(app.includes('export const classPartShown = () => (feature("class_start") && feature("class_tab")) || classTabShown();'));
   assert.ok(app.includes('rpc("dli_join_class", args)') && app.includes("wording: WORDING"));
