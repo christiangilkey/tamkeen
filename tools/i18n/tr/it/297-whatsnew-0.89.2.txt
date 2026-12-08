@@ -1,0 +1,5 @@
+# What is new in v0.89.2 (web/js/whatsnew.js).
+03b75550	Le parole che salvi appaiono in verde acqua e sbiadiscono man mano che le ricordi
+a6fec3eb	Amici non resta più bloccato su «Caricamento»
+f5b005c5	Le colture della fattoria continuano a crescere quando cambia la stagione
+9e9504be	L'arabo in alcuni font PDF non si legge più al contrario

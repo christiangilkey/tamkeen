@@ -1,0 +1,5 @@
+# What is new in v0.89.2 (web/js/whatsnew.js).
+03b75550	Les mots que vous enregistrez s'affichent en bleu-vert et pâlissent à mesure que vous les retenez
+a6fec3eb	Amis ne reste plus bloqué sur « Chargement »
+f5b005c5	Les cultures de la ferme continuent de pousser au changement de saison
+9e9504be	L'arabe de certaines polices PDF ne se lit plus à l'envers

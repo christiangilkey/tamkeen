@@ -1,0 +1,5 @@
+# What is new in v0.89.2 (web/js/whatsnew.js).
+03b75550	Gespeicherte Wörter erscheinen in Türkis und verblassen, je öfter du sie behältst
+a6fec3eb	Freunde bleibt nicht mehr bei „Wird geladen“ hängen
+f5b005c5	Pflanzen auf dem Hof wachsen weiter, wenn die Jahreszeit wechselt
+9e9504be	Arabisch in manchen PDF-Schriften wird nicht mehr rückwärts gelesen

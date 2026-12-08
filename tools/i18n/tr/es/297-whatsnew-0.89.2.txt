@@ -1,0 +1,5 @@
+# What is new in v0.89.2 (web/js/whatsnew.js).
+03b75550	Las palabras que guardas se ven en verde azulado y se atenúan a medida que las recuerdas
+a6fec3eb	Amigos ya no se queda en «Cargando»
+f5b005c5	Los cultivos de la granja siguen creciendo cuando cambia la estación
+9e9504be	El árabe de algunas fuentes PDF ya no se lee al revés

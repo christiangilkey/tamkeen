@@ -37985,6 +37985,11 @@
   "f": "web/js/social.js"
  },
  {
+  "id": "3faecc4d",
+  "k": "The online service took too long to answer.",
+  "f": "web/js/social.js"
+ },
+ {
   "id": "ca129c85",
   "k": "Friends, chat and guilds are for people {0} and older.",
   "f": "web/js/social.js"
@@ -39108,6 +39113,26 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "03b75550",
+  "k": "Words you save show in teal and fade as you remember them",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "a6fec3eb",
+  "k": "Friends no longer gets stuck on Loading",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "f5b005c5",
+  "k": "Farm crops keep growing when the season changes",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "9e9504be",
+  "k": "Arabic in some PDF fonts no longer reads backwards",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "d5494823",

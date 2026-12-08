@@ -1,0 +1,2 @@
+# Online request time limit (web/js/social.js).
+3faecc4d	Il servizio online ha impiegato troppo tempo a rispondere.

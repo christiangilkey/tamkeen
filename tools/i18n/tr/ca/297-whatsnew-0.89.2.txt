@@ -1,0 +1,5 @@
+# What is new in v0.89.2 (web/js/whatsnew.js).
+03b75550	Les paraules que deses es veuen en verd blavós i s'esvaeixen a mesura que les recordes
+a6fec3eb	Amics ja no es queda encallat a «Carregant»
+f5b005c5	Els cultius de la granja continuen creixent quan canvia l'estació
+9e9504be	L'àrab d'algunes fonts PDF ja no es llegeix al revés

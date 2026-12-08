@@ -68,9 +68,9 @@ test("a card with no language goes by the language it is written in", () => {
   assert.equal(map.get("ar|كتاب"), 0);
 });
 
-test("it waits behind its prototype", () => {
+test("it is released for everyone, still through its feature switch (v0.89.2, the owner: \"Star looks good, releae\")", () => {
   assert.ok(PROTOTYPES.card_shade, "a card_shade row in prototype.js");
-  assert.equal(PROTOTYPES.card_shade.released, false);
+  assert.equal(PROTOTYPES.card_shade.released, true);
   assert.match(read("web/js/lexicon/seen.js"), /feature\("card_shade"\)/);
 });
 

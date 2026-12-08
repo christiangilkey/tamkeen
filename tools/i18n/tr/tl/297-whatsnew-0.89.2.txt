@@ -1,0 +1,5 @@
+# What is new in v0.89.2 (web/js/whatsnew.js).
+03b75550	Ang mga salitang sine-save mo ay kulay teal at kumukupas habang naaalala mo
+a6fec3eb	Hindi na naiipit ang Friends sa Loading
+f5b005c5	Patuloy na lumalaki ang mga pananim sa bukid kapag nagpalit ang panahon
+9e9504be	Hindi na nababaligtad ang Arabic sa ilang font ng PDF
