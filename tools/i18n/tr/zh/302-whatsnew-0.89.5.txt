@@ -1,0 +1,2 @@
+# What is new in v0.89.5 (web/js/whatsnew.js).
+9af752ba	即使在屏蔽本应用的网络上，DLI 阿拉伯语学员也能收到 Arabic101 播客，每一集都已转写

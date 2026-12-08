@@ -1,0 +1,2 @@
+# What is new in v0.89.5 (web/js/whatsnew.js).
+9af752ba	Els estudiants d'àrab del DLI reben el pòdcast Arabic101 amb tots els episodis transcrits, fins i tot en xarxes que bloquegen l'aplicació

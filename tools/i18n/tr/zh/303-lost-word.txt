@@ -1,0 +1,4 @@
+# The Forgetting's Lost Word pattern (web/js/game/raid.js).
+940eadd2	失落之词
+289f71b4	迷雾在你上方写下一个巨大的词，然后把它忘掉：除了词所在的地方，四周都被迷雾笼罩。先离开字母，再回到字母上。
+2b14c119	词，话语

@@ -1,0 +1,4 @@
+# The Forgetting's Lost Word pattern (web/js/game/raid.js).
+940eadd2	Das verlorene Wort
+289f71b4	Der Nebel schreibt ein riesiges Wort über dich und vergisst es dann: Alles ringsum vernebelt, nur nicht, wo das Wort war. Geh von den Buchstaben runter und dann wieder drauf.
+2b14c119	Wort, Rede

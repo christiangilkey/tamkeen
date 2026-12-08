@@ -1,0 +1,4 @@
+# The Forgetting's Lost Word pattern (web/js/game/raid.js).
+940eadd2	Ang Nawala nga Pulong
+289f71b4	Ang gabon magsulat og dakong pulong ibabaw nimo, unya kalimtan kini: ang tanan sa palibot mogabon gawas kung asa ang pulong. Gawas sa mga letra, unya balik ngadto.
+2b14c119	pulong, sulti

@@ -1,0 +1,2 @@
+# What is new in v0.89.5 (web/js/whatsnew.js).
+9af752ba	DLI-Arabischschüler bekommen den Podcast Arabic101 mit jeder Folge transkribiert, auch in Netzen, die die App sperren

@@ -1,0 +1,4 @@
+# The Forgetting's Lost Word pattern (web/js/game/raid.js).
+940eadd2	A Palavra Perdida
+289f71b4	A névoa escreve uma palavra gigante sobre você e depois a esquece: tudo ao redor fica coberto de névoa, menos onde a palavra estava. Saia das letras e depois volte para elas.
+2b14c119	palavra, fala

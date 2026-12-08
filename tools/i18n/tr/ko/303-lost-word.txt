@@ -1,0 +1,4 @@
+# The Forgetting's Lost Word pattern (web/js/game/raid.js).
+940eadd2	잃어버린 단어
+289f71b4	안개가 머리 위에 거대한 단어를 쓰고는 잊어버려요. 단어가 있던 곳만 빼고 주변이 안개로 덮여요. 글자에서 벗어났다가 다시 글자 위로 돌아오세요.
+2b14c119	단어, 말

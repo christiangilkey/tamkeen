@@ -14,6 +14,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.89.5 — 2026-12-08
+
 - **Fixed:** **DLI Arabic students now get the Arabic101 podcast with every episode transcribed, even on networks that block the app's go-between server.** On a school or military network the web app couldn't read the podcast's episode list, so the podcast was added empty and then never tried again. Now each episode is added from the DLI material itself (its name, its place in the list and its sound file) with its ready-made transcript, so all 50 arrive in order; when the episode list can be read later, nothing comes twice. The podcast only counts as added once its transcripts are there, so a student who already got an empty one gets the episodes the next time the app starts or syncs. The same goes for "Add to my podcasts" on the DLI page. A podcast or episode you removed yourself stays removed.
 
 ## v0.89.4 — 2026-12-07

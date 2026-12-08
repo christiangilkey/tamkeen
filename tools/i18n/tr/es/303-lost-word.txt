@@ -1,0 +1,4 @@
+# The Forgetting's Lost Word pattern (web/js/game/raid.js).
+940eadd2	La palabra perdida
+289f71b4	La niebla escribe una palabra gigante sobre ti y luego la olvida: todo alrededor se llena de niebla menos donde estaba la palabra. Sal de las letras y luego vuelve a ellas.
+2b14c119	palabra, habla

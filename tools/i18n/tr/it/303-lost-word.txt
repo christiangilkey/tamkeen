@@ -1,0 +1,4 @@
+# The Forgetting's Lost Word pattern (web/js/game/raid.js).
+940eadd2	La parola perduta
+289f71b4	La nebbia scrive una parola gigante sopra di te, poi la dimentica: tutto intorno si annebbia tranne dove c'era la parola. Esci dalle lettere, poi tornaci sopra.
+2b14c119	parola, discorso

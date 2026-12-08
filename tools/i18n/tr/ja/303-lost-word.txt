@@ -1,0 +1,4 @@
+# The Forgetting's Lost Word pattern (web/js/game/raid.js).
+940eadd2	失われた言葉
+289f71b4	霧があなたの上に巨大な言葉を書き、それを忘れます。言葉があった場所以外が霧に包まれます。文字から離れ、また文字の上に戻りましょう。
+2b14c119	言葉、話

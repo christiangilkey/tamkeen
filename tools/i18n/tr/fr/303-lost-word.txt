@@ -1,0 +1,4 @@
+# The Forgetting's Lost Word pattern (web/js/game/raid.js).
+940eadd2	Le mot perdu
+289f71b4	Le brouillard écrit un mot géant au-dessus de toi, puis l'oublie : tout s'embrume autour, sauf là où était le mot. Sors des lettres, puis reviens dessus.
+2b14c119	mot, parole

@@ -1,0 +1,4 @@
+# The Forgetting's Lost Word pattern (web/js/game/raid.js).
+940eadd2	La paraula perduda
+289f71b4	La boira escriu una paraula gegant sobre teu i després l'oblida: tot s'emboira menys on era la paraula. Surt de les lletres i després torna-hi.
+2b14c119	paraula, parla

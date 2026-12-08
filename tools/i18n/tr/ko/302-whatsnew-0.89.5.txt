@@ -1,0 +1,2 @@
+# What is new in v0.89.5 (web/js/whatsnew.js).
+9af752ba	DLI 아랍어 학생은 앱을 차단하는 네트워크에서도 모든 에피소드가 전사된 Arabic101 팟캐스트를 받습니다

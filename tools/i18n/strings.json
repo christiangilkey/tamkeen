@@ -28235,13 +28235,13 @@
   "f": "web/js/game/raid.js"
  },
  {
-  "id": "0ee0e940",
-  "k": "Fog Creep",
+  "id": "940eadd2",
+  "k": "The Lost Word",
   "f": "web/js/game/raid.js"
  },
  {
-  "id": "e0f1f33d",
-  "k": "Word fog creeps over half the arena, then the other half. Cross the line in time.",
+  "id": "289f71b4",
+  "k": "The fog writes a giant word over you, then forgets it: everything round fogs but where the word was. Step off the letters, then back onto them.",
   "f": "web/js/game/raid.js"
  },
  {
@@ -28382,6 +28382,11 @@
  {
   "id": "a9e460d1",
   "k": "Upright stripes of fog, then the stripes in between. Step across.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "2b14c119",
+  "k": "word, speech",
   "f": "web/js/game/raid.js"
  },
  {
@@ -39268,6 +39273,11 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "9af752ba",
+  "k": "DLI Arabic students get the Arabic101 podcast, every episode transcribed, even on networks that block the app",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "02f5f0ae",

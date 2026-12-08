@@ -1,0 +1,4 @@
+# The Forgetting's Lost Word pattern (web/js/game/raid.js).
+940eadd2	Ang Nawalang Salita
+289f71b4	Isinusulat ng ulap ang isang higanteng salita sa ibabaw mo, saka ito kinakalimutan: inuulap ang lahat sa paligid maliban sa kinaroroonan ng salita. Umalis sa mga titik, saka bumalik sa mga ito.
+2b14c119	salita, pananalita
