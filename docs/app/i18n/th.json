@@ -7821,6 +7821,7 @@
 "Downloading the vowel model… {0}%":"กำลังดาวน์โหลดโมเดลสระ… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"เครื่องหมายสระภาษาอาหรับต้องใช้โมเดลสระ ({0} MB ภาษาอาหรับมาตรฐาน){1}",
 "Version {0} is ready":"เวอร์ชัน {0} พร้อมแล้ว",
+"In raids on a phone, the word to stand on is no longer cut off":"ในเรดบนมือถือ คำที่ต้องไปยืนไม่ถูกตัดอีกแล้ว",
 "Words you save show in teal and fade as you remember them":"คำที่คุณบันทึกจะแสดงเป็นสีเขียวอมฟ้าและจางลงเมื่อคุณจำได้",
 "Friends no longer gets stuck on Loading":"เพื่อนไม่ค้างที่ «กำลังโหลด» อีกแล้ว",
 "Farm crops keep growing when the season changes":"พืชในฟาร์มยังเติบโตต่อเมื่อเปลี่ยนฤดู",
