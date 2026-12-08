@@ -30,3 +30,17 @@ cd3e9b3e	Kung nasaan ka
 06477e41	Nasa {0} din
 40dd79a4	Nailipat sa “{0}”
 93e83e8b	Bitawan: papasok sa {0}
+8e6f0904	Wala silang laman.
+303e1022	Ang 1 bagay sa mga ito ay lilipat sa “{0}”.
+16ad32e3	Ang {0} bagay sa mga ito ay lilipat sa “{1}”.
+05225ff1	Ang 1 bagay sa mga ito ay lilipat sa Mga file ko.
+ba765a52	Ang {0} bagay sa mga ito ay lilipat sa Mga file ko.
+fdd0cdc0	Mananatili ang laman ng mga folder sa mga ito.
+214f778c	Burahin ang {0} folder?
+896fc4b9	Burahin ang {0} folder
+99d8a70b	Na-paste na teksto
+e6f86127	Mag-paste ng teksto
+09b1e7ac	I-paste o i-type ang iyong teksto rito
+dfcab857	Mag-paste muna ng teksto.
+1aa15efc	Nabura ang {0} folder
+1256bbb1	Piliin ang “{0}”

@@ -30,3 +30,17 @@ cd3e9b3e	Wo du bist
 06477e41	Auch in {0}
 40dd79a4	Nach „{0}“ verschoben
 93e83e8b	Loslassen: in {0}
+8e6f0904	Sie sind leer.
+303e1022	Die 1 Sache darin kommt nach „{0}“.
+16ad32e3	Die {0} Sachen darin kommen nach „{1}“.
+05225ff1	Die 1 Sache darin kommt in Meine Dateien.
+ba765a52	Die {0} Sachen darin kommen in Meine Dateien.
+fdd0cdc0	Ordner darin behalten ihren Inhalt.
+214f778c	{0} Ordner löschen?
+896fc4b9	{0} Ordner löschen
+99d8a70b	Eingefügter Text
+e6f86127	Text einfügen
+09b1e7ac	Text hier einfügen oder tippen
+dfcab857	Füge zuerst etwas Text ein.
+1aa15efc	{0} Ordner gelöscht
+1256bbb1	„{0}“ auswählen

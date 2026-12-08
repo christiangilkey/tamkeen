@@ -30,3 +30,17 @@ cd3e9b3e	Onde você está
 06477e41	Também em {0}
 40dd79a4	Movido para “{0}”
 93e83e8b	Solte: dentro de {0}
+8e6f0904	Estão vazias.
+303e1022	A coisa que está nelas vai para “{0}”.
+16ad32e3	As {0} coisas que estão nelas vão para “{1}”.
+05225ff1	A coisa que está nelas vai para Meus arquivos.
+ba765a52	As {0} coisas que estão nelas vão para Meus arquivos.
+fdd0cdc0	As pastas que estão nelas mantêm o que têm dentro.
+214f778c	Excluir {0} pastas?
+896fc4b9	Excluir {0} pastas
+99d8a70b	Texto colado
+e6f86127	Colar texto
+09b1e7ac	Cole ou digite seu texto aqui
+dfcab857	Cole algum texto primeiro.
+1aa15efc	{0} pastas excluídas
+1256bbb1	Selecionar “{0}”

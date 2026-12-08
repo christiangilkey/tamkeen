@@ -30,3 +30,17 @@ cd3e9b3e	On ets
 06477e41	També a {0}
 40dd79a4	Mogut a «{0}»
 93e83e8b	Deixa anar: dins de {0}
+8e6f0904	Són buides.
+303e1022	La cosa que hi ha es mou a «{0}».
+16ad32e3	Les {0} coses que hi ha es mouen a «{1}».
+05225ff1	La cosa que hi ha es mou a Els meus fitxers.
+ba765a52	Les {0} coses que hi ha es mouen a Els meus fitxers.
+fdd0cdc0	Les carpetes que hi ha conserven el seu contingut.
+214f778c	Vols esborrar {0} carpetes?
+896fc4b9	Esborra {0} carpetes
+99d8a70b	Text enganxat
+e6f86127	Enganxa text
+09b1e7ac	Enganxa o escriu el teu text aquí
+dfcab857	Primer enganxa-hi una mica de text.
+1aa15efc	S'han esborrat {0} carpetes
+1256bbb1	Selecciona «{0}»

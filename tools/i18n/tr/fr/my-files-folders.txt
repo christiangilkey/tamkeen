@@ -30,3 +30,17 @@ cd3e9b3e	Où vous êtes
 06477e41	Aussi dans {0}
 40dd79a4	Déplacé dans « {0} »
 93e83e8b	Relâchez : dans {0}
+8e6f0904	Ils sont vides.
+303e1022	L'élément qu'ils contiennent va dans « {0} ».
+16ad32e3	Les {0} éléments qu'ils contiennent vont dans « {1} ».
+05225ff1	L'élément qu'ils contiennent va dans Mes fichiers.
+ba765a52	Les {0} éléments qu'ils contiennent vont dans Mes fichiers.
+fdd0cdc0	Les dossiers qu'ils contiennent gardent leur contenu.
+214f778c	Supprimer {0} dossiers ?
+896fc4b9	Supprimer {0} dossiers
+99d8a70b	Texte collé
+e6f86127	Coller du texte
+09b1e7ac	Collez ou tapez votre texte ici
+dfcab857	Collez d'abord du texte.
+1aa15efc	{0} dossiers supprimés
+1256bbb1	Sélectionner « {0} »

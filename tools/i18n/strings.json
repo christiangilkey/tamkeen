@@ -10740,6 +10740,66 @@
   "f": "web/js/components/myfiles.js"
  },
  {
+  "id": "8e6f0904",
+  "k": "They're empty.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "303e1022",
+  "k": "The 1 thing in them moves to “{0}”.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "16ad32e3",
+  "k": "The {0} things in them move to “{1}”.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "05225ff1",
+  "k": "The 1 thing in them moves to My files.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "ba765a52",
+  "k": "The {0} things in them move to My files.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "fdd0cdc0",
+  "k": "Folders in them keep what is in them.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "214f778c",
+  "k": "Delete {0} folders?",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "896fc4b9",
+  "k": "Delete {0} folders",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "99d8a70b",
+  "k": "Pasted text",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "e6f86127",
+  "k": "Paste text",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "09b1e7ac",
+  "k": "Paste or type your text here",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "dfcab857",
+  "k": "Paste some text first.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
   "id": "e61880f0",
   "k": "Move to a folder",
   "f": "web/js/components/myfiles.js"
@@ -10797,6 +10857,26 @@
  {
   "id": "ce5d8da0",
   "k": "Your own videos, audio and lesson files. Put them in folders to keep them sorted.",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "e5084bff",
+  "k": "{0} selected",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "1aa15efc",
+  "k": "Deleted {0} folders",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "85982229",
+  "k": "Select",
+  "f": "web/js/components/myfiles.js"
+ },
+ {
+  "id": "1256bbb1",
+  "k": "Select “{0}”",
   "f": "web/js/components/myfiles.js"
  },
  {
@@ -29645,11 +29725,6 @@
   "f": "web/js/netflix-browser.js"
  },
  {
-  "id": "85982229",
-  "k": "Select",
-  "f": "web/js/netflix-pad.js"
- },
- {
   "id": "884d042c",
   "k": "That subtitle file can't be read.",
   "f": "web/js/netflix-ttml.js"
@@ -35162,11 +35237,6 @@
  {
   "id": "ae79ea1e",
   "k": "To",
-  "f": "web/js/pages/vocab.js"
- },
- {
-  "id": "e5084bff",
-  "k": "{0} selected",
   "f": "web/js/pages/vocab.js"
  },
  {

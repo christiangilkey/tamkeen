@@ -30,3 +30,17 @@ cd3e9b3e	Dónde estás
 06477e41	También en {0}
 40dd79a4	Movido a «{0}»
 93e83e8b	Suelta: dentro de {0}
+8e6f0904	Están vacías.
+303e1022	La cosa que contienen pasa a «{0}».
+16ad32e3	Las {0} cosas que contienen pasan a «{1}».
+05225ff1	La cosa que contienen pasa a Mis archivos.
+ba765a52	Las {0} cosas que contienen pasan a Mis archivos.
+fdd0cdc0	Las carpetas que contienen conservan lo que tienen dentro.
+214f778c	¿Borrar {0} carpetas?
+896fc4b9	Borrar {0} carpetas
+99d8a70b	Texto pegado
+e6f86127	Pegar texto
+09b1e7ac	Pega o escribe tu texto aquí
+dfcab857	Pega algo de texto primero.
+1aa15efc	Se borraron {0} carpetas
+1256bbb1	Seleccionar «{0}»

@@ -12256,6 +12256,19 @@ they should be drag and dropable to change their order". Small picks 1-7 answere
   teal line shows the new place (the order, as before); over ‹ My files or a part of the path, it goes out to there. Esc
   puts it back. Inside a folder even a lone folder gets a handle, so it can be dragged out. The keys still change the
   order only (Move does the rest).
+- **Paste text** (prototype `paste_text`, NOT released; the owner, 2026-12-07: "Add a paste text option in files which saves
+  as txt"): a "Paste text" row under "+ New folder" (myfiles.js `pasteTextBox`) opens a box with a name and the text; Save
+  makes a `.txt` File of it (no name typed: its first line names it) and hands it to library.js `addFilesHere`, the same
+  way as a text file chosen with +: a lesson, put in the folder open, then opened, with tappable words. Empty text: a
+  toast, the box stays. Where the entry sits was my choice (a row beside New folder, so the + button stays one tap to the
+  file picker, pick 12 A); the main chat has the pictures.
+- **Selecting several folders to delete** (prototype `folder_select`, NOT released; the owner, 2026-12-07: "select multiple
+  folders to delete at the same time"): with two or more folders at a level, "Select" beside Sort; the rows get a tick at
+  the start (tapping a row ticks it instead of opening it; no handles, no New folder), the top shows "2 selected", Cancel,
+  Delete. Delete asks once (`deleteFoldersAsk`, one confirm popup: "Delete 2 folders?", how many things in them move up and
+  where, as for one folder); one folder ticked asks the one-folder question. Rules: filefolders.js `dropFolders`,
+  `dropManyPreview` (tested). Checked live (`paste_live.py`, headless Edge, fresh data folder, not signed in to Drive) at
+  1100 px in English and 390 px in Arabic: both features, Cancel, the empty paste, the lesson made in the open folder.
 - **Kept in the synced setting `file_folders`** = `{folders: {id: {id, name, lang, made, updated} | {id, gone, updated}},
   places: {item key: {folder, updated}}, order: {folder id: {pos, updated}}, sort: {by: "new"|"az"|"mine", updated}}`; item
   key = the episode's uid, `lesson:<id>`, or `folder:<id>` for a folder inside a folder. `order` holds a dragged folder's

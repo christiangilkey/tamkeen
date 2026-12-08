@@ -30,3 +30,17 @@ cd3e9b3e	Dove sei
 06477e41	Anche in {0}
 40dd79a4	Spostato in «{0}»
 93e83e8b	Rilascia: dentro {0}
+8e6f0904	Sono vuote.
+303e1022	L'elemento al loro interno va in «{0}».
+16ad32e3	I {0} elementi al loro interno vanno in «{1}».
+05225ff1	L'elemento al loro interno va in I miei file.
+ba765a52	I {0} elementi al loro interno vanno in I miei file.
+fdd0cdc0	Le cartelle al loro interno mantengono il loro contenuto.
+214f778c	Eliminare {0} cartelle?
+896fc4b9	Elimina {0} cartelle
+99d8a70b	Testo incollato
+e6f86127	Incolla testo
+09b1e7ac	Incolla o scrivi qui il tuo testo
+dfcab857	Incolla prima un po' di testo.
+1aa15efc	{0} cartelle eliminate
+1256bbb1	Seleziona «{0}»

@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  GONE_DAYS, MAX_FOLDERS, cleanState, countByFolder, dropFolder, dropPreview, folderKey, folderOf, folderParents, folderPath, folderTree,
+  GONE_DAYS, MAX_FOLDERS, cleanState, countByFolder, dropFolder, dropFolders, dropManyPreview, dropPreview, folderKey, folderOf, folderParents, folderPath, folderTree,
   foldersInside, inFolder, itemKey, lessonKey, liveFolders, makeFolder, mergeStates, moveFolder, nestFolder, placeItem,
   renameFolder, setSort, sortOf,
 } from "../../web/js/filefolders.js";
@@ -217,6 +217,25 @@ test("deleting a folder moves what is in it up one level; its folders keep what 
   const there = dropFolder(makeFolder({}, { id: "gonepar1", name: "P" }, 1), "gonepar1", 30);
   const here = makeFolder(makeFolder({}, { id: "gonepar1", name: "P" }, 1), { id: "childaa1", name: "C", parent: "gonepar1" }, 20);
   assert.equal(folderParents(mergeStates(here, there, 40)).childaa1, "");
+});
+
+test("deleting several folders at once (prototype folder_select): each one's things move up a level, nothing is lost", () => {
+  let s = makeFolder({}, { id: "level002", name: "Level 2", lang: "ar" }, 1);
+  s = makeFolder(s, { id: "unit0003", name: "Unit 3", lang: "ar", parent: "level002" }, 2);
+  s = makeFolder(s, { id: "unit0004", name: "Unit 4", lang: "ar", parent: "level002" }, 3);
+  s = makeFolder(s, { id: "unit0005", name: "Unit 5", lang: "ar", parent: "level002" }, 4);
+  s = makeFolder(s, { id: "week0001", name: "Week 1", lang: "ar", parent: "unit0004" }, 5);
+  s = placeItem(s, "e1111", "unit0003", 6);
+  s = placeItem(s, "e2222", "unit0004", 7);
+  s = placeItem(s, "e3333", "week0001", 8);
+  assert.deepEqual(dropManyPreview(s, ["unit0003", "unit0004", "unit0004"]), { folders: 1, things: 2, to: "level002", toName: "Level 2" });
+  assert.deepEqual(dropManyPreview(s, []), { folders: 0, things: 0, to: "", toName: "" });
+  s = dropFolders(s, ["unit0003", "unit0004"], 9);
+  assert.deepEqual(liveFolders(s, "ar", "level002").map((f) => f.id).sort(), ["unit0005", "week0001"], "the third stays; Week 1 moves up");
+  assert.equal(folderOf(s, "e1111"), "level002");
+  assert.equal(folderOf(s, "e2222"), "level002");
+  assert.equal(folderOf(s, "e3333"), "week0001", "what was in Week 1 stays in it");
+  assert.deepEqual(dropFolders(s, ["nosuch01"], 10), cleanState(s), "an unknown folder changes nothing");
 });
 
 test("two devices: a loop of folders (A into B here, B into A there) is undone the same way everywhere", () => {

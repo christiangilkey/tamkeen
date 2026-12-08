@@ -30,3 +30,17 @@ cd3e9b3e	Asa ka karon
 06477e41	Anaa usab sa {0}
 40dd79a4	Nabalhin sa “{0}”
 93e83e8b	Buhii: sulod sa {0}
+8e6f0904	Wala silay sulod.
+303e1022	Ang 1 ka butang nga sulod niini mabalhin sa “{0}”.
+16ad32e3	Ang {0} ka butang nga sulod niini mabalhin sa “{1}”.
+05225ff1	Ang 1 ka butang nga sulod niini mabalhin sa Akong mga file.
+ba765a52	Ang {0} ka butang nga sulod niini mabalhin sa Akong mga file.
+fdd0cdc0	Ang mga folder nga sulod niini magpabilin sa ilang sulod.
+214f778c	Tangtangon ang {0} ka folder?
+896fc4b9	Tangtangon ang {0} ka folder
+99d8a70b	Gi-paste nga teksto
+e6f86127	I-paste ang teksto
+09b1e7ac	I-paste o i-type ang imong teksto dinhi
+dfcab857	Mag-paste una og teksto.
+1aa15efc	Natangtang ang {0} ka folder
+1256bbb1	Pilia ang “{0}”
