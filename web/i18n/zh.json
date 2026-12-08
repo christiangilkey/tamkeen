@@ -8230,6 +8230,7 @@
 "The site answered with an error ({0}). Try opening it in the app's browser and pressing the round teal button there.":"网站返回了错误（{0}）。试试在应用的浏览器中打开它，然后在那里点按圆形青色按钮。",
 "Only requests to Apple's podcast directory are allowed here.":"这里只允许访问 Apple 播客目录。",
 "Couldn't reach Apple's podcast directory. Check your connection.":"无法连接 Apple 播客目录。请检查网络连接。",
+"YouTube took too long to answer. Try again in a minute.":"YouTube 响应时间过长。请一分钟后重试。",
 "Adding YouTube videos works in the installed Android app.":"添加 YouTube 视频需要在已安装的安卓应用中进行。",
 "Couldn't open this video here.":"无法在这里打开这个视频。",
 "{0} Opening it on YouTube instead.":"{0} 改为在 YouTube 中打开。",

@@ -8230,6 +8230,7 @@
 "The site answered with an error ({0}). Try opening it in the app's browser and pressing the round teal button there.":"El sitio respondió con un error ({0}). Prueba a abrirlo en el navegador de la app y pulsa allí el botón redondo verde azulado.",
 "Only requests to Apple's podcast directory are allowed here.":"Aquí solo se permiten solicitudes al directorio de pódcasts de Apple.",
 "Couldn't reach Apple's podcast directory. Check your connection.":"No se pudo conectar con el directorio de pódcasts de Apple. Comprueba tu conexión.",
+"YouTube took too long to answer. Try again in a minute.":"YouTube tardó demasiado en responder. Inténtalo de nuevo en un minuto.",
 "Adding YouTube videos works in the installed Android app.":"Añadir vídeos de YouTube funciona en la app de Android instalada.",
 "Couldn't open this video here.":"No se pudo abrir este vídeo aquí.",
 "{0} Opening it on YouTube instead.":"{0} Se abrirá en YouTube.",

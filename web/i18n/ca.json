@@ -8230,6 +8230,7 @@
 "The site answered with an error ({0}). Try opening it in the app's browser and pressing the round teal button there.":"El lloc ha respost amb un error ({0}). Prova d'obrir-lo al navegador de l'app i prem-hi el botó rodó verd blavós.",
 "Only requests to Apple's podcast directory are allowed here.":"Aquí només es permeten sol·licituds al directori de pòdcasts d'Apple.",
 "Couldn't reach Apple's podcast directory. Check your connection.":"No s'ha pogut connectar amb el directori de pòdcasts d'Apple. Comprova la connexió.",
+"YouTube took too long to answer. Try again in a minute.":"YouTube ha trigat massa a respondre. Torna-ho a provar d'aquí a un minut.",
 "Adding YouTube videos works in the installed Android app.":"Afegir vídeos de YouTube funciona a l'app d'Android instal·lada.",
 "Couldn't open this video here.":"Aquest vídeo no s'ha pogut obrir aquí.",
 "{0} Opening it on YouTube instead.":"{0} S'obrirà a YouTube.",

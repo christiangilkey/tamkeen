@@ -1,0 +1,2 @@
+# The web app: YouTube didn't answer in time when getting a video's captions, 2026-12-07
+781512e2	YouTube hat zu lange gebraucht, um zu antworten. Versuch es in einer Minute noch einmal.

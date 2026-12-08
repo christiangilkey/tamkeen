@@ -8230,6 +8230,7 @@
 "The site answered with an error ({0}). Try opening it in the app's browser and pressing the round teal button there.":"Mitubag ang site og error ({0}). Sulayi kini pag-abli sa browser sa app ug pindota didto ang lingin nga teal nga button.",
 "Only requests to Apple's podcast directory are allowed here.":"Ang mga hangyo ra sa podcast directory sa Apple ang gitugotan dinhi.",
 "Couldn't reach Apple's podcast directory. Check your connection.":"Dili maabot ang podcast directory sa Apple. Susiha ang imong koneksyon.",
+"YouTube took too long to answer. Try again in a minute.":"Dugay kaayo mitubag ang YouTube. Sulayi pag-usab human sa usa ka minuto.",
 "Adding YouTube videos works in the installed Android app.":"Ang pagdugang og YouTube video mogana sa na-install nga Android app.",
 "Couldn't open this video here.":"Dili maablihan kini nga video dinhi.",
 "{0} Opening it on YouTube instead.":"{0} Ablihan na lang kini sa YouTube.",

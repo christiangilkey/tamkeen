@@ -8230,6 +8230,7 @@
 "The site answered with an error ({0}). Try opening it in the app's browser and pressing the round teal button there.":"Sumagot ang site ng error ({0}). Subukang buksan ito sa browser ng app at pindutin doon ang bilog na teal na button.",
 "Only requests to Apple's podcast directory are allowed here.":"Mga request lang sa podcast directory ng Apple ang pinapayagan dito.",
 "Couldn't reach Apple's podcast directory. Check your connection.":"Hindi maabot ang podcast directory ng Apple. Suriin ang koneksyon mo.",
+"YouTube took too long to answer. Try again in a minute.":"Masyadong natagalan ang YouTube sa pagsagot. Subukan ulit pagkalipas ng isang minuto.",
 "Adding YouTube videos works in the installed Android app.":"Gumagana ang pagdagdag ng YouTube video sa naka-install na Android app.",
 "Couldn't open this video here.":"Hindi mabuksan dito ang video na ito.",
 "{0} Opening it on YouTube instead.":"{0} Sa YouTube na lang ito bubuksan.",

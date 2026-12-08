@@ -8230,6 +8230,7 @@
 "The site answered with an error ({0}). Try opening it in the app's browser and pressing the round teal button there.":"ردّ الموقع بخطأ ({0}). جرّب فتحه في متصفح التطبيق واضغط الزر الدائري الفيروزي هناك.",
 "Only requests to Apple's podcast directory are allowed here.":"لا يُسمح هنا إلا بطلبات إلى دليل البودكاست من Apple.",
 "Couldn't reach Apple's podcast directory. Check your connection.":"تعذّر الوصول إلى دليل البودكاست من Apple. تحقّق من اتصالك.",
+"YouTube took too long to answer. Try again in a minute.":"استغرق يوتيوب وقتًا طويلًا للرد. حاول مرة أخرى بعد دقيقة.",
 "Adding YouTube videos works in the installed Android app.":"إضافة فيديوهات يوتيوب تعمل في تطبيق أندرويد المثبّت.",
 "Couldn't open this video here.":"تعذّر فتح هذا الفيديو هنا.",
 "{0} Opening it on YouTube instead.":"{0} سيُفتح على يوتيوب بدلًا من ذلك.",

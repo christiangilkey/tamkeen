@@ -8230,6 +8230,7 @@
 "The site answered with an error ({0}). Try opening it in the app's browser and pressing the round teal button there.":"사이트가 오류로 답했어요({0}). 앱의 브라우저에서 열고 거기서 둥근 청록색 버튼을 눌러 보세요.",
 "Only requests to Apple's podcast directory are allowed here.":"여기서는 Apple의 팟캐스트 디렉터리로 가는 요청만 허용돼요.",
 "Couldn't reach Apple's podcast directory. Check your connection.":"Apple의 팟캐스트 디렉터리에 연결하지 못했어요. 연결을 확인하세요.",
+"YouTube took too long to answer. Try again in a minute.":"YouTube의 응답이 너무 오래 걸렸습니다. 1분 후에 다시 시도하세요.",
 "Adding YouTube videos works in the installed Android app.":"유튜브 영상 추가는 설치한 안드로이드 앱에서 돼요.",
 "Couldn't open this video here.":"여기서는 이 영상을 열지 못했어요.",
 "{0} Opening it on YouTube instead.":"{0} 대신 유튜브에서 열게요.",

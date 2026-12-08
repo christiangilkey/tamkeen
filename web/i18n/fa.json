@@ -8230,6 +8230,7 @@
 "The site answered with an error ({0}). Try opening it in the app's browser and pressing the round teal button there.":"سایت با خطا پاسخ داد ({0}). آن را در مرورگر برنامه باز کنید و دکمهٔ گرد فیروزه‌ای آنجا را بزنید.",
 "Only requests to Apple's podcast directory are allowed here.":"اینجا فقط درخواست به فهرست پادکست اپل مجاز است.",
 "Couldn't reach Apple's podcast directory. Check your connection.":"به فهرست پادکست اپل دسترسی پیدا نشد. اتصال خود را بررسی کنید.",
+"YouTube took too long to answer. Try again in a minute.":"پاسخ یوتیوب بیش از حد طول کشید. یک دقیقه دیگر دوباره امتحان کنید.",
 "Adding YouTube videos works in the installed Android app.":"افزودن ویدیوهای یوتیوب در برنامهٔ اندروید نصب‌شده کار می‌کند.",
 "Couldn't open this video here.":"این ویدیو اینجا باز نشد.",
 "{0} Opening it on YouTube instead.":"{0} به جایش در یوتیوب باز می‌شود.",

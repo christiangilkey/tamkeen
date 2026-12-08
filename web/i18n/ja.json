@@ -8230,6 +8230,7 @@
 "The site answered with an error ({0}). Try opening it in the app's browser and pressing the round teal button there.":"サイトがエラー（{0}）を返しました。アプリのブラウザで開き、そこで丸い青緑のボタンを押してみてください。",
 "Only requests to Apple's podcast directory are allowed here.":"ここではAppleのポッドキャストディレクトリへのリクエストだけが許可されています。",
 "Couldn't reach Apple's podcast directory. Check your connection.":"Appleのポッドキャストディレクトリにつながりません。接続を確認してください。",
+"YouTube took too long to answer. Try again in a minute.":"YouTube からの応答に時間がかかりすぎました。1 分後にもう一度お試しください。",
 "Adding YouTube videos works in the installed Android app.":"YouTube動画の追加はインストールしたAndroidアプリで使えます。",
 "Couldn't open this video here.":"この動画はここでは開けませんでした。",
 "{0} Opening it on YouTube instead.":"{0} 代わりにYouTubeで開きます。",

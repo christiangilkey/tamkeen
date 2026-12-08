@@ -8230,6 +8230,7 @@
 "The site answered with an error ({0}). Try opening it in the app's browser and pressing the round teal button there.":"เว็บไซต์ตอบกลับด้วยข้อผิดพลาด ({0}) ลองเปิดในเบราว์เซอร์ของแอป แล้วกดปุ่มกลมสีเขียวอมฟ้าที่นั่น",
 "Only requests to Apple's podcast directory are allowed here.":"ที่นี่อนุญาตเฉพาะคำขอไปยังไดเรกทอรีพอดแคสต์ของ Apple",
 "Couldn't reach Apple's podcast directory. Check your connection.":"เชื่อมต่อไดเรกทอรีพอดแคสต์ของ Apple ไม่ได้ ตรวจสอบการเชื่อมต่อ",
+"YouTube took too long to answer. Try again in a minute.":"YouTube ตอบกลับนานเกินไป ลองอีกครั้งในอีกหนึ่งนาที",
 "Adding YouTube videos works in the installed Android app.":"การเพิ่มวิดีโอ YouTube ใช้ได้ในแอป Android ที่ติดตั้ง",
 "Couldn't open this video here.":"เปิดวิดีโอนี้ที่นี่ไม่ได้",
 "{0} Opening it on YouTube instead.":"{0} กำลังเปิดใน YouTube แทน",

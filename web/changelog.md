@@ -14,6 +14,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Fixed:** Web app → YouTube: tapping a video sometimes showed "Getting captions…" and then nothing. When YouTube turns the web app away for a video, it now always says so (before, within 20 seconds of closing that message once, nothing was shown), and a request YouTube never answers stops after 20 seconds with "YouTube took too long to answer".
 ## v0.89.0 — 2026-12-07
 
 - **New:** **Your files as real pages.** A PDF (or a scanned PDF) added in My files shows its real pages, with their pictures, colours and layout, and every line of text on them is Tamkeen's own text in the same place: tap a word for its popup, save it, hear it. On a worksheet, the places for answers (blank lines, ____ gaps, boxes, empty table cells, tick boxes, the room under a question) get a box to type in right on the page, and your answers are kept with the file. A Page / Text switch keeps the plain text one tap away. The pages are kept on this device only.
