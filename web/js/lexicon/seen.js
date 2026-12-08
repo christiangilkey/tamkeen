@@ -27,6 +27,8 @@ import { KoreanWords, romanize } from "./korean.js";
 import { stressed } from "./russian.js";
 import { lexemeOf, lexemesFor, markedTokens, needsDictionaries, pieceRanges, usesDictionaries, wholeTextOptions } from "./words.js";
 import { feature } from "../prototype.js";
+import { cardShades } from "./cardshade.js";
+import { states as reviewStates, uidOf } from "../review/deck.js";
 
 const settings = () => (state.status && state.status.settings) || {};
 
@@ -58,6 +60,47 @@ function loadKnown(fresh = false) {
 function repaint() {
   for (const v of views) { v.paint(); if (v.onPaint) { try { v.onPaint(); } catch { /* a screen's own repaint */ } } }
 }
+
+// ---------- words in your cards (prototype card_shade: lexicon/cardshade.js) ----------
+// The saved words and their review states: asked again whenever a text opens (as the seen list is), and when the
+// word popup saves a card (cardsChanged, components/wordbubble.js).
+let cardRows = null, cardStates = null, cardsLoad = null, cardsAgain = null;
+const shadeMaps = new Map(); // language -> {dicts, map}: key -> step
+async function fetchCards() {
+  const [rows, r] = await Promise.all([api("/vocab"), api("/reviews")]);
+  cardRows = Array.isArray(rows) ? rows : [];
+  cardStates = reviewStates((r && r.reviews) || {});
+  shadeMaps.clear();
+}
+function loadCards(fresh = false) {
+  if (!cardsLoad || fresh) cardsLoad = fetchCards().catch(() => { cardsLoad = null; });
+  return cardsLoad;
+}
+/** The steps of the card words in `lang`, keyed as the texts are keyed with `dicts`; null until the cards are loaded. */
+function shadesFor(lang, dicts) {
+  if (!cardRows || !dicts) return null;
+  const had = shadeMaps.get(lang);
+  if (had && had.dicts === dicts) return had.map;
+  const map = cardShades(cardRows, {
+    lang,
+    keyOf: (text) => (lexemeOf(text, lang, dicts) || {}).key || "",
+    stateOf: (c) => cardStates.get(uidOf(c)),
+    langOf: (c) => c.language || detectLanguage(c.text, lang),
+  });
+  shadeMaps.set(lang, { dicts, map });
+  return map;
+}
+/** Read the cards again and paint every text on screen with them (a card saved or answered meanwhile). */
+function refreshShades() {
+  if (!feature("card_shade")) return;
+  clearTimeout(cardsAgain);
+  cardsAgain = setTimeout(() => loadCards(true).then(() => {
+    for (const v of views) v.shades = shadesFor(v.lang, v.dicts);
+    repaint();
+  }), 800);
+}
+/** A card was saved, changed or answered: the words on screen take its shade (prototype card_shade). */
+export const cardsChanged = () => refreshShades();
 
 /** Mark lexemes (what lexemesFor / lexemeOf return) as seen. */
 /**
@@ -514,15 +557,21 @@ async function backfill(lang, dicts) {
  */
 export function seenWords({ tokens, lang, els, wait = null, start = 0 }) {
   const view = {
-    lang, lexemes: null, onPaint: null,
+    lang, lexemes: null, onPaint: null, shades: null, dicts: null,
     isNew: (i) => !!(view.lexemes && view.lexemes[i] && !known.has(view.lexemes[i].key)),
+    /** Word i's card step (lexicon/cardshade.js), or undefined when it is not one of your cards (or card_shade is off). */
+    shadeOf: (i) => (view.shades && view.lexemes && view.lexemes[i] ? view.shades.get(view.lexemes[i].key) : undefined),
     canMark: (i) => !!(view.lexemes && view.lexemes[i]),
     paint(list = els, first = 0) {
       // Russian with its table: the words show their stress (ла́дно), unless switched off in Settings.
       const stress = lang === "ru" && view.table && settings().ru_stress !== false;
       for (let k = 0; k < list.length; k++) {
         const el = list[k];
-        el.classList.toggle("new", view.isNew(first + k));
+        // A card word shows its card's step instead of new or seen (prototype card_shade; app.css .w[data-cs]).
+        const step = view.shadeOf(first + k);
+        el.classList.toggle("new", step === undefined && view.isNew(first + k));
+        if (step === undefined) { if (el.dataset.cs !== undefined) delete el.dataset.cs; }
+        else if (el.dataset.cs !== String(step)) el.dataset.cs = String(step);
         if (stress || el.dataset.stressed) {
           const text = stress ? stressed(tokens[first + k], view.table) : tokens[first + k];
           if (el.textContent !== text) el.textContent = text;
@@ -566,10 +615,13 @@ export function seenWords({ tokens, lang, els, wait = null, start = 0 }) {
       // are usually in memory already (warmed after the app starts, below), and the list of seen words is
       // asked for again only to catch another device's taps: with a copy here the colours don't wait for it.
       const shown = performance.now();
+      const shade = feature("card_shade");
+      const hadCards = !!cardsLoad;
+      const cardsNow = shade ? loadCards(true) : null; // (asked again each time, as the seen list is)
       const hadList = !!knownLoad;
       const fresh = loadKnown(true);
       if (hadList) fresh.then(() => { if (views.has(view) && view.lexemes) { view.paint(); if (view.onPaint) view.onPaint(); } });
-      const [dicts] = await Promise.all([dictionaries(lang), hadList ? null : fresh]);
+      const [dicts] = await Promise.all([dictionaries(lang), hadList ? null : fresh, hadCards ? null : cardsNow]);
       if (!views.has(view)) return;
       // No dictionaries yet: Arabic isn't coloured; Spanish, French and Italian go by spelling.
       const usable = dicts === null && !needsDictionaries(lang) ? [] : dicts;
@@ -577,6 +629,12 @@ export function seenWords({ tokens, lang, els, wait = null, start = 0 }) {
       if (dicts === null) offerDictionaries(lang); // (unless the learner said "not now")
       if (usable === null) { view.lexemes = null; return; }
       onceReady(lang, usable);
+      if (shade) {
+        view.dicts = usable;
+        view.shades = shadesFor(lang, usable);
+        // (a copy of the cards was here already: the colours didn't wait; the fresh copy paints again)
+        if (hadCards) cardsNow.then(() => { if (!views.has(view) || !view.lexemes) return; view.shades = shadesFor(lang, view.dicts); view.paint(); if (view.onPaint) view.onPaint(); });
+      }
       // A piece at a time, the words on screen first (`start`): an hour's transcript is 7,000-12,000 words,
       // about a quarter of a second's work on a computer, and more on a phone, in one go.
       view.lexemes = new Array(tokens.length);

@@ -112,7 +112,8 @@ test("new words: the list and dictionaries are read once the app is idle, so the
   assert.match(seen, /onStudyLanguage\(\(code\) => \{\s*if \(typeof document === "undefined"\) return;\s*warmSoon\(code\);/);
   assert.match(seen, /loadKnown\(\); dictionaries\(code\)\.catch/);
   // (a copy of the seen list in memory is used at once; the fresh one from the other devices repaints when it comes)
-  assert.match(seen, /const \[dicts\] = await Promise\.all\(\[dictionaries\(lang\), hadList \? null : fresh\]\);/);
+  // (the card shades, prototype card_shade, likewise: a copy of the cards is used at once, the fresh one repaints)
+  assert.match(seen, /const \[dicts\] = await Promise\.all\(\[dictionaries\(lang\), hadList \? null : fresh, hadCards \? null : cardsNow\]\);/);
 });
 
 test("audio still loading (the owner, 2026-11-20: a podcast said 'Playback failed … aborted' and then worked): no error, it plays once it can", () => {
