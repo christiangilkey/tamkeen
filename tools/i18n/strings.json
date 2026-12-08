@@ -21490,8 +21490,8 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
-  "id": "c8072dd4",
-  "k": "It's {0} now. When the season turns, these seeds go on sale; the all-year ones stay. A plant out of its season only rests, and grows again when its season comes back.",
+  "id": "979a90bb",
+  "k": "It's {0} now. When the season turns, these seeds go on sale; the all-year ones stay. Plants already in the ground keep growing whatever the season.",
   "f": "web/js/game/farm-ui.js"
  },
  {
@@ -21727,11 +21727,6 @@
  {
   "id": "8a0708f8",
   "k": "It's ripe. Harvest it into your barn.",
-  "f": "web/js/game/farm-ui.js"
- },
- {
-  "id": "6c2a3fee",
-  "k": "It rests out of its season and grows again when {0} comes back.",
   "f": "web/js/game/farm-ui.js"
  },
  {
@@ -22437,11 +22432,6 @@
  {
   "id": "f90dcd4c",
   "k": "It's ripe: harvest it.",
-  "f": "web/js/game/farm.js"
- },
- {
-  "id": "0f5d203b",
-  "k": "It's resting until its season comes back.",
   "f": "web/js/game/farm.js"
  },
  {

@@ -1,0 +1,2 @@
+# the seed stand's season line: plants in the ground keep growing (2026-12-07)
+979a90bb Ara és {0}. Quan canviï l'estació, aquestes llavors es posaran a la venda; les de tot l'any es queden. Les plantes que ja són a terra continuen creixent sigui quina sigui l'estació.

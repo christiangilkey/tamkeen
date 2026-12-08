@@ -1,0 +1,2 @@
+# the seed stand's season line: plants in the ground keep growing (2026-12-07)
+979a90bb 现在是{0}。换季时，这些种子会上架出售；全年种子保留。已经种下的植物不论什么季节都会继续生长。

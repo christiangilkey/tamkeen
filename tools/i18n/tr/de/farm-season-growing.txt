@@ -1,0 +1,2 @@
+# the seed stand's season line: plants in the ground keep growing (2026-12-07)
+979a90bb Jetzt ist {0}. Wenn die Jahreszeit wechselt, gibt es diese Samen zu kaufen; die ganzjährigen bleiben. Pflanzen, die schon im Boden sind, wachsen in jeder Jahreszeit weiter.

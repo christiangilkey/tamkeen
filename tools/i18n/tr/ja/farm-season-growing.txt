@@ -1,0 +1,2 @@
+# the seed stand's season line: plants in the ground keep growing (2026-12-07)
+979a90bb 今は{0}です。季節が変わると、これらの種が売り出されます。一年中の種はそのままです。もう植えてある植物は、どの季節でも育ち続けます。

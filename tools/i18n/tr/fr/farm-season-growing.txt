@@ -1,0 +1,2 @@
+# the seed stand's season line: plants in the ground keep growing (2026-12-07)
+979a90bb C'est {0} en ce moment. Quand la saison changera, ces graines seront en vente ; celles de toute l'année restent. Les plantes déjà en terre continuent de pousser, quelle que soit la saison.

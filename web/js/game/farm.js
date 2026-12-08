@@ -13,8 +13,8 @@
 //     minigames"): a wrong watering is a full one, and shows the right word;
 //   - nothing dies or rots: a plant left unwatered for a day looks wilted (only a look: it never loses maturity and
 //     still grows), and one watering perks it up; harvests wait in the barn. Dig up gives the seed back;
-//   - the seasons turn weekly, the same for everyone (the calendar week); a crop out of its season rests until it
-//     comes back (all-year crops never rest);
+//   - the seasons turn weekly, the same for everyone (the calendar week); the season decides what can be planted, and
+//     a crop already in the ground keeps growing out of its season (the owner's choice, 2026-12-07);
 //   - a harvest rolls its rarity through loot.js, Common up to Legendary (a golden pumpkin now and then);
 //   - seeds are bought with glow (flashcards pay glow), never with money; one rare seed packet a week.
 // Saved in `state.farm`; when two copies of a game meet, the one changed later wins (merge.js joinFarm,
@@ -250,9 +250,11 @@ export function digUp(state, key, now = new Date()) {
 /**
  * How a plant is doing: {crop, m (its maturity), need (the maturity it ripens at), pct (how far, 0-100), stage (0 seed,
  * 1 sprout, 2 growing, 3 ripe), ripe, growing (not ripe, not resting: words and waterings grow it), thirsty (not
- * watered today: the next watering's), wilted (left unwatered for a day: only a look, it still grows), resting (out of
- * season: it waits for its season), watered (watered today), days (whole days' worth, for older code)}. Null for an
- * empty spot.
+ * watered today: the next watering's), wilted (left unwatered for a day: only a look, it still grows), resting (always
+ * false now, kept for older code), watered (watered today), days (whole days' worth, for older code)}. Null for an empty
+ * spot. A plant out of its season keeps growing like any other: the season only decides what can be planted (the
+ * owner's choice, 2026-12-07: when a season turned, every unripe crop of the old one used to rest, no card had a job
+ * and the creature on the farm just sat there).
  */
 export function plantState(state, key, now = new Date()) {
   const p = farmOf(state).plots[key];
@@ -262,7 +264,7 @@ export function plantState(state, key, now = new Date()) {
   const need = needOf(c);
   const m = Math.min(need, Math.max(0, Number(p.m) || 0));
   const ripe = m >= need;
-  const resting = !ripe && !inSeason(c, now) && !underGlass(state, key); // (slice 5: the greenhouse's row grows any season)
+  const resting = false;
   const watered = p.lastWater === today; // (`last`: the day it was planted or last watered, for wilting)
   return {
     crop: c, m, need, pct: Math.floor((m / need) * 100), stage: stageOf(m / need), ripe, resting, watered, growing: !ripe && !resting,
@@ -329,7 +331,6 @@ export function water(state, key, correct, now = new Date()) {
   const s = plantState(state, key, now);
   if (!p || !s) return "Nothing is growing there.";
   if (s.ripe) return "It's ripe: harvest it.";
-  if (s.resting) return "It's resting until its season comes back.";
   const today = dayNumber(now);
   const revived = s.wilted;
   const lit = lanternLit(state, now) && nearTier(state, "lantern", key) > 0; // (the Page Lantern: a reading day)

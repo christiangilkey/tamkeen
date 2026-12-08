@@ -181,12 +181,36 @@ test("nothing dies: a plant left unwatered for a day only looks wilted, still gr
   assert.equal(plantState(s, "0,0", day(5)).wilted, false);
 });
 
-test("out of its season a plant rests (no water asked, no wilting) and grows again when its season comes back", () => {
+test("out of its season a plant keeps growing: it asks for water, takes it and grows with every word (the owner's choice, 2026-12-07)", () => {
   const s = planted("tomato");
   const off = [7, 14, 21].map(day).find((d) => !inSeason(cropById("tomato"), d));
   const st = plantState(s, "0,0", off);
-  assert.ok(st.resting && !st.thirsty && !st.wilted);
-  assert.match(water(s, "0,0", true, off), /resting/);
+  assert.ok(!st.resting && st.growing && st.thirsty, "not resting: growing and thirsty");
+  assert.deepEqual(water(s, "0,0", true, off), { grew: true, ripe: false, revived: true, lantern: false });
+  assert.equal(plantState(s, "0,0", off).m, WATER_BOOST, "the watering counted");
+  assert.deepEqual(grow(s, 1, off), { "0,0": 1 }, "and a word grows it");
+});
+
+test("across a Monday's season turn every unripe crop of the old season keeps growing, so the farm's cards always have a job", () => {
+  const s = fresh();
+  farmOf(s);
+  const sun = new Date(2026, 11, 6, 12), mon = new Date(2026, 11, 7, 12); // (autumn ends on Sunday 6 December 2026)
+  assert.equal(seasonOf(sun), "autumn");
+  assert.equal(seasonOf(mon), "winter");
+  const autumn = CROPS.filter((c) => c.season === "autumn" && !c.rare);
+  ["0,0", "1,0", "2,0"].forEach((k, i) => { const c = autumn[i % autumn.length]; s.farm.seeds[c.id] = 1; assert.equal(plant(s, k, c.id, sun), ""); });
+  for (const k of ["0,0", "1,0", "2,0"]) {
+    const st = plantState(s, k, mon);
+    assert.ok(!inSeason(st.crop, mon) && !st.ripe, "out of season, not ripe");
+    assert.ok(st.growing && st.thirsty && !st.resting, `${k} on Monday: growing and thirsty, a job for a card`);
+    assert.equal(typeof water(s, k, true, mon), "object", "watered on Monday");
+  }
+  assert.equal(Object.keys(grow(s, 1, mon)).length, 3, "a word on Monday grows all three");
+  const ripen = (k) => { while (!plantState(s, k, mon).ripe) water(s, k, true, mon); };
+  ripen("0,0");
+  assert.equal(typeof harvest(s, "0,0", Math.random, mon), "object", "and it ripens and is harvested in winter");
+  s.farm.seeds[autumn[0].id] = 1;
+  assert.match(plant(s, "0,0", autumn[0].id, mon), /out of season/, "but an autumn seed can't be planted in winter");
 });
 
 test("a harvest: its rarity rolled (Legendary at most), how many it gives, into the barn; the spot empties", () => {

@@ -1,0 +1,2 @@
+# the seed stand's season line: plants in the ground keep growing (2026-12-07)
+979a90bb 지금은 {0}이에요. 계절이 바뀌면 이 씨앗들이 판매되고, 일 년 내내 자라는 씨앗은 그대로예요. 이미 심은 식물은 계절과 상관없이 계속 자라요.

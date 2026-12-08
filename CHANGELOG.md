@@ -14,6 +14,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Fixed:** **The farm's creature sat still when a season turned.** Every Monday the season changes, and crops planted in the old season used to stop growing and stop asking for water until their season came back. With every plot like that, answering cards on the farm gave your creature nothing to do. Crops already in the ground now keep growing and keep being watered whatever the season; the season only decides which seeds can be planted.
+
 ## v0.89.1 — 2026-12-07
 
 - **Fixed:** Web app → YouTube: tapping a video sometimes showed "Getting captions…" and then nothing. When YouTube turns the web app away for a video, it now always says so (before, within 20 seconds of closing that message once, nothing was shown), and a request YouTube never answers stops after 20 seconds with "YouTube took too long to answer".
