@@ -14,6 +14,10 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.89.3 — 2026-12-07
+
+- **Fixed:** **Raids on a phone: the word to stand on was cut off.** The "Stand on your word for: …" box at the top of the raid arena, and the raid's banners, were one line that could not wrap, so on a phone a long meaning ran off both sides of the screen. They now wrap inside the arena (two to four lines for a long meaning); on a computer they stay on one line.
+
 ## v0.89.2 — 2026-12-07
 
 - **Fixed:** **The farm's creature sat still when a season turned.** Every Monday the season changes, and crops planted in the old season used to stop growing and stop asking for water until their season came back. With every plot like that, answering cards on the farm gave your creature nothing to do. Crops already in the ground now keep growing and keep being watered whatever the season; the season only decides which seeds can be planted.

@@ -7821,6 +7821,7 @@
 "Downloading the vowel model… {0}%":"جارٍ تنزيل نموذج الحركات… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"تحتاج حركات العربية إلى نموذج حركات ({0} ميغابايت، العربية الفصحى). {1}",
 "Version {0} is ready":"الإصدار {0} جاهز",
+"In raids on a phone, the word to stand on is no longer cut off":"في الغارات على الهاتف، لم تعد الكلمة التي تقف عليها مقطوعة",
 "Words you save show in teal and fade as you remember them":"الكلمات التي تحفظها تظهر بالأزرق المخضر وتبهت كلما تذكرتها",
 "Friends no longer gets stuck on Loading":"لم يعد قسم الأصدقاء يتوقف عند «جارٍ التحميل»",
 "Farm crops keep growing when the season changes":"محاصيل المزرعة تواصل النمو عند تغيّر الموسم",

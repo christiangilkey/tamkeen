@@ -7821,6 +7821,7 @@
 "Downloading the vowel model… {0}%":"मात्रा मॉडल डाउनलोड हो रहा है… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"अरबी मात्रा-चिह्नों के लिए मात्रा मॉडल चाहिए ({0} MB, मानक अरबी)।{1}",
 "Version {0} is ready":"संस्करण {0} तैयार है",
+"In raids on a phone, the word to stand on is no longer cut off":"फ़ोन पर रेड में, जिस शब्द पर खड़ा होना है वह अब कटता नहीं",
 "Words you save show in teal and fade as you remember them":"आपके सहेजे गए शब्द टील रंग में दिखते हैं और याद होते-होते फीके पड़ते हैं",
 "Friends no longer gets stuck on Loading":"मित्र अब «लोड हो रहा है» पर अटकता नहीं",
 "Farm crops keep growing when the season changes":"मौसम बदलने पर भी खेत की फ़सलें बढ़ती रहती हैं",

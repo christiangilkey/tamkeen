@@ -1,0 +1,2 @@
+# What is new in v0.89.3 (web/js/whatsnew.js).
+9c4b391a	Nei raid sul telefono, la parola su cui stare non viene più tagliata

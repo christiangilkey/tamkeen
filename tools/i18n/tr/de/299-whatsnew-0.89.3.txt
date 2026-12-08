@@ -1,0 +1,2 @@
+# What is new in v0.89.3 (web/js/whatsnew.js).
+9c4b391a	In Raids auf dem Handy wird das Wort, auf das du dich stellst, nicht mehr abgeschnitten

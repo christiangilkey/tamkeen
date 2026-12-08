@@ -39115,6 +39115,11 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "9c4b391a",
+  "k": "In raids on a phone, the word to stand on is no longer cut off",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "03b75550",
   "k": "Words you save show in teal and fade as you remember them",
   "f": "web/js/whatsnew.js"

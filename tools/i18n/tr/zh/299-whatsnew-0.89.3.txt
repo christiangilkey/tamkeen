@@ -1,0 +1,2 @@
+# What is new in v0.89.3 (web/js/whatsnew.js).
+9c4b391a	在手机上的突袭战中，要站上去的词不再被截断

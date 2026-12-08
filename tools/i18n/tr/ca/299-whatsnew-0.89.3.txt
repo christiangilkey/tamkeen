@@ -1,0 +1,2 @@
+# What is new in v0.89.3 (web/js/whatsnew.js).
+9c4b391a	A les incursions al mòbil, la paraula on t'has de posar ja no queda tallada

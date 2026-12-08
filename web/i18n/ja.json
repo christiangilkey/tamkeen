@@ -7821,6 +7821,7 @@
 "Downloading the vowel model… {0}%":"母音モデルをダウンロード中… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"アラビア語の母音記号には母音モデルが必要です（{0} MB、標準アラビア語）。{1}",
 "Version {0} is ready":"バージョン {0} の準備ができました",
+"In raids on a phone, the word to stand on is no longer cut off":"スマホのレイドで、立つべき単語が切れて表示されなくなりました",
 "Words you save show in teal and fade as you remember them":"保存した単語はティール色で表示され、覚えるにつれて薄くなります",
 "Friends no longer gets stuck on Loading":"フレンドが「読み込み中」で止まらなくなりました",
 "Farm crops keep growing when the season changes":"季節が変わっても畑の作物は育ち続けます",

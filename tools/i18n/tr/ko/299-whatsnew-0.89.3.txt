@@ -1,0 +1,2 @@
+# What is new in v0.89.3 (web/js/whatsnew.js).
+9c4b391a	휴대폰 레이드에서 서야 할 단어가 더 이상 잘리지 않습니다
