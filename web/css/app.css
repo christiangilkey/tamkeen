@@ -3042,15 +3042,23 @@ html.sel-sheets select { pointer-events: none; }
 .ch-bar { height: 8px; border-radius: var(--r-pill); corner-shape: round; background: var(--surface-2); overflow: hidden; }
 .ch-bar span { display: block; height: 100%; border-radius: inherit; background: var(--gold); transition: width .4s ease; }
 .ch-stats { font-size: var(--fs-14); font-weight: 600; }
+.course-head .ch-note { margin: 0; }
+.course-head .ch-undo { justify-self: start; min-height: 0; padding: 0; border: 0; background: none; color: var(--teal); font-size: var(--fs-14); white-space: normal; }
+.course-head .ch-undo:hover:not(:disabled) { background: none; text-decoration: underline; }
 .course-head .ch-go { justify-self: start; display: inline-flex; align-items: center; gap: var(--s-8); background: var(--teal); color: var(--teal-ink);
-  border: 1px solid var(--teal); font-weight: 600; padding: var(--s-8) var(--s-16); border-radius: var(--r-s); }
+  border: 1px solid var(--teal); font-weight: 600; padding: var(--s-8) var(--s-16); border-radius: var(--r-s);
+  white-space: normal; text-align: start; } /* (wraps: "Continue: Military & security · Level 1–1+" on a phone) */
 .course-units { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: var(--s-12); margin: var(--s-16) 0 var(--s-12); }
 .cu-tile { position: relative; display: grid; gap: var(--s-4); text-align: start; padding: var(--s-16) var(--s-16) var(--s-16); border-radius: var(--r-s); border: 1px solid var(--line);
-  background: var(--surface); color: var(--ink); cursor: pointer; overflow: hidden; }
+  background: var(--surface); color: var(--ink); cursor: pointer; overflow: hidden;
+  /* (a button keeps its text on one line and centred: a long DLI chapter name then ran off both edges. Wrapped, in one
+     column as wide as the tile) */
+  white-space: normal; justify-content: stretch; align-content: start; grid-template-columns: minmax(0, 1fr); }
 .cu-tile:hover:not(:disabled) { border-color: var(--teal); }
 .cu-n { font-family: var(--ui-font); font-variation-settings: "FLAR" var(--flair-num); font-size: var(--fs-26); font-weight: 700; line-height: var(--lh-head); color: var(--ink); }
 .cu-kind { font-size: var(--fs-12); font-weight: 600; line-height: var(--lh-text); color: var(--ink-2); } /* "Frequency" over the number */
-.cu-range { font-weight: 600; font-size: var(--fs-14); }
+.cu-range { font-weight: 600; font-size: var(--fs-14); overflow-wrap: anywhere; }
+.cu-level { font-size: var(--fs-12); font-weight: 600; color: var(--ink-2); } /* a DLI chapter's level, under its topic */
 .cu-state { display: inline-flex; align-items: center; gap: var(--s-4); font-size: var(--fs-12); color: var(--ink-2); }
 .cu-meter { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--surface-2); }
 .cu-meter span { display: block; height: 100%; background: var(--teal); }

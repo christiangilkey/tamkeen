@@ -1,0 +1,10 @@
+# The old DLI deck folders cleared out (prototype dli_cleanup, the owner, 2026-12-07).
+d327b450	Wörter, die du hinzufügst, kommen in einen Ordner für ihr Kapitel, nach ihm benannt.
+f7dc487a	Die alten DLI-Ordner zurückholen
+228a99bc	Deine DLI-Decks sind jetzt unter Inhalte → Wörter
+6e503818	Öffne dort ein Deck und füge die Wörter hinzu, die du willst: Jedes kommt in einen Ordner für sein Kapitel.
+5713ad9e	Die alten DLI-Ordner sind weg.
+5291f9a2	Die alten DLI-Ordner sind weg. Die {0} Wörter, die du schon wiederholt hast, bleiben mit ihren Wiederholungen im Ordner ihres Kapitels. Sie werden als bekannt markiert, sobald die arabischen Wortlisten heruntergeladen sind.
+874e4916	Die alten DLI-Ordner sind weg. Die {0} Wörter, die du schon wiederholt hast, bleiben mit ihren Wiederholungen im Ordner ihres Kapitels und sind als bekannt markiert.
+1a40a592	Wörter öffnen
+7ae89d3f	Die alten DLI-Ordner sind wieder da.

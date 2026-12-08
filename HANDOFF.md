@@ -12614,3 +12614,38 @@ for later button". His answers to 43 decision pictures are in the side-session n
 - **Not checked live**: the Class part needs a signed-in account, so it was checked by the tests
   only (`tests/js/dliweeks.test.mjs`, `tests/js/classwords.test.mjs`) and by the self-test's design, not on a real
   screen. Class battles need two devices and Realtime for anonymous guests (public channels); never tried live.
+
+## The old DLI deck folders cleared out (prototype `dli_cleanup`, 2026-12-07)
+
+The owner, 2026-12-07: "Delete all of the DLI and icpt folders from students that have them saved as folders from
+selecting I am a DLI student. Redirect them to the new content words tab explain in the tab that words added will be
+automatically sent to a new folder created for that Unit. If they e already reviewed that folder with the unit stuff or
+icpt stuff in it then those words only will be marked as known and saved into that folder including their scheduling data."
+
+- **What runs**: `web/js/dlicleanup.js` `cleanupDeckFolders()`, from `dlicontent.js` `addDliContent` (so on start and after
+  each sync, as the DLI content is), only with the prototype on and the DLI content unlocked. What goes and what stays is
+  `dli.js` `oldDeckPlan` (tested in `tests/js/dli-cleanup.test.mjs`): a deck's card (its source "DLI Arabic ICPT · <chapter> ·
+  word N") with no answer in `/reviews` (an answer taken back, rating 0, doesn't count) is deleted; one reviewed stays with
+  its reviews (its scheduling is made from them) and its folders, and is ticked Known in the deck (and its Frequency twin,
+  dliwords.js `onKnown`); a deck folder with no reviewed card in it is deleted; the student's own cards never reviewed are
+  only taken out of the deck folders that stay. The folder a word saved in Words goes in has the same name as the old
+  chapter folder, so a kept folder *is* that chapter's new folder.
+- **Once, safely**: the synced setting `dli_cleanup` ("done <date>", or "undone <date>") stops it for good on every device.
+  A device that syncs waits for a finished sync first (another device's reviews must be here before "never reviewed" is
+  decided). Deleting is the app's usual soft delete, carried by the sync.
+- **Undo**: before deleting anything, what goes is kept on the device (localStorage `tamkeenDliCleanupBackup`: the
+  folders' names, the deleted cards' words, meanings, sentences, sources and folders, and the own cards taken out of
+  folders). "Undo" in the box, or "Bring back the old DLI folders" in Content → Words (shown while the backup is there),
+  makes them again (new cards: none had reviews) and sets "undone". Known ticks made are left as they are.
+- **Arabic's Known ticks** need its word lists: until they are downloaded the ticks wait (`tamkeenDliCleanupKnown`, on that
+  device) and are made at a later run, with no download offer popping up meanwhile; the box says so.
+- **The box** ("Your DLI decks are now in Content → Words") opens Words; Words says under a deck's head that added words go
+  into a folder made for their chapter.
+- **Not checked live**: only on a made-up deck in a fresh test browser (no Drive sign-in): 14 deck cards in 5 chapter
+  folders, 4 reviewed, one answer taken back, one own card → 10 deleted, 3 folders kept with the 4 reviewed cards, the own
+  card unfiled, then Undo brought all 15 back. Known ticks were left waiting there (no Arabic word lists in that browser).
+  A student with Anki sync on: the deleted cards' Anki copies go at the next Anki sync too.
+
+Also (a bug fix, no prototype): the DLI chapter cards in Content → Words wrap inside their tile (topic, then level on its
+own line): a button's `white-space: nowrap` and centring had pushed long chapter names off both sides (the owner's photo,
+2026-12-07).

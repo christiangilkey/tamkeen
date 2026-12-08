@@ -172,6 +172,7 @@ const COMPUTER_ONLY_REQUESTS = {
   "POST /vowels/remove": "as /vowels/download",
   "POST /models/small/download": "the speech model is the computer's own; modeloffer.js offers it only on the computer (platform desktop, prototype quick_start)",
   "GET /models": "as /models/small/download",
+  "GET /sync/status": "dlicleanup.js asks it on the computer only (platform desktop); a phone or the web app reads settings.signed_in instead",
 };
 /** Requests only the phone answers, and why. */
 const PHONE_ONLY_REQUESTS = {

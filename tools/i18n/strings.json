@@ -6010,6 +6010,16 @@
   "f": "web/js/components/coursepanel.js"
  },
  {
+  "id": "d327b450",
+  "k": "Words you add go into a folder made for their chapter, named after it.",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
+  "id": "f7dc487a",
+  "k": "Bring back the old DLI folders",
+  "f": "web/js/components/coursepanel.js"
+ },
+ {
   "id": "89836a87",
   "k": "Frequency",
   "f": "web/js/components/coursepanel.js"
@@ -16898,6 +16908,41 @@
   "id": "d1e2c9ef",
   "k": "You're invited to {0}",
   "f": "web/js/dliclass.js"
+ },
+ {
+  "id": "228a99bc",
+  "k": "Your DLI decks are now in Content → Words",
+  "f": "web/js/dlicleanup.js"
+ },
+ {
+  "id": "6e503818",
+  "k": "Open a deck there and add the words you want: each goes into a folder made for its chapter.",
+  "f": "web/js/dlicleanup.js"
+ },
+ {
+  "id": "5713ad9e",
+  "k": "The old DLI folders are gone.",
+  "f": "web/js/dlicleanup.js"
+ },
+ {
+  "id": "5291f9a2",
+  "k": "The old DLI folders are gone. The {0} words you had reviewed stay in their chapter's folder, with their reviews. They are marked known once Arabic's word lists are downloaded.",
+  "f": "web/js/dlicleanup.js"
+ },
+ {
+  "id": "874e4916",
+  "k": "The old DLI folders are gone. The {0} words you had reviewed stay in their chapter's folder, with their reviews, and are marked known.",
+  "f": "web/js/dlicleanup.js"
+ },
+ {
+  "id": "1a40a592",
+  "k": "Open Words",
+  "f": "web/js/dlicleanup.js"
+ },
+ {
+  "id": "7ae89d3f",
+  "k": "The old DLI folders are back.",
+  "f": "web/js/dlicleanup.js"
  },
  {
   "id": "ea5a129e",

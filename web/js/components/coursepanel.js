@@ -199,6 +199,19 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     // (the quick first run: "Already know some?" lives here instead of in the first run: knowsome.js)
     const some = inCards < 50 ? knowSome(studyLanguage()) : null;
     if (some && !dli) head.append(some);
+    // (prototype "dli_cleanup": where a deck's words go, now that the old whole-deck folders are gone: dlicleanup.js)
+    if (dli && feature("dli_cleanup")) {
+      const note = h(`<p class="small muted ch-note"></p>`);
+      note.textContent = t("Words you add go into a folder made for their chapter, named after it.");
+      head.append(note);
+      import("../dlicleanup.js").then(({ canUndo, undo }) => {
+        if (!canUndo() || !note.isConnected) return;
+        const back = h(`<button type="button" class="link ch-undo"></button>`);
+        back.textContent = t("Bring back the old DLI folders");
+        back.onclick = async () => { back.disabled = true; if (await undo()) back.remove(); else back.disabled = false; };
+        note.after(back);
+      }).catch(() => {});
+    }
     box.append(head);
     const grid = h(`<div class="course-units"></div>`);
     for (const u of prog.units) {
@@ -214,8 +227,12 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
       </button>`);
       if (dli) { // (a DLI chapter: "Chapter 3 · Unit 3", by the name DLI gives it; the Frequency line above stays as it is, for the translations)
         tile.querySelector(".cu-kind").textContent = t("Chapter");
-        tile.querySelector(".cu-range").textContent = unitName(u);
-        tile.querySelector(".cu-range").setAttribute("translate", "no");
+        // ("Military & security · Level 1–1+": the topic, then the level on a line of its own)
+        const [topic, ...rest] = unitName(u).split(" · ");
+        const range = tile.querySelector(".cu-range");
+        range.textContent = topic;
+        range.setAttribute("translate", "no");
+        if (rest.length) range.after(Object.assign(h(`<span class="cu-level" translate="no"></span>`), { textContent: rest.join(" · ") }));
       }
       if (u.ready) tile.onclick = () => drawUnit(u.n);
       if (!knownOn() || !u.ready) { grid.append(tile); continue; }

@@ -280,6 +280,7 @@ const SHARED = [
   "js/dli.js",
   "js/dlicontent.js",
   "js/dliwords.js",
+  "js/dlicleanup.js",
   "js/components/dlicard.js",
   "js/components/dlipanel.js",
   // DLI classes: the sharing step, the teacher's and the owner's screens, the weekly numbers

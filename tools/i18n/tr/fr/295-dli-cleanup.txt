@@ -1,0 +1,10 @@
+# The old DLI deck folders cleared out (prototype dli_cleanup, the owner, 2026-12-07).
+d327b450	Les mots que vous ajoutez vont dans un dossier créé pour leur chapitre, à son nom.
+f7dc487a	Récupérer les anciens dossiers DLI
+228a99bc	Vos paquets DLI sont maintenant dans Contenu → Mots
+6e503818	Ouvrez-y un paquet et ajoutez les mots que vous voulez : chacun va dans un dossier créé pour son chapitre.
+5713ad9e	Les anciens dossiers DLI ont été supprimés.
+5291f9a2	Les anciens dossiers DLI ont été supprimés. Les {0} mots que vous aviez déjà révisés restent dans le dossier de leur chapitre, avec leurs révisions. Ils seront marqués comme connus une fois les listes de mots de l'arabe téléchargées.
+874e4916	Les anciens dossiers DLI ont été supprimés. Les {0} mots que vous aviez déjà révisés restent dans le dossier de leur chapitre, avec leurs révisions, et sont marqués comme connus.
+1a40a592	Ouvrir Mots
+7ae89d3f	Les anciens dossiers DLI sont de retour.

@@ -1,0 +1,10 @@
+# The old DLI deck folders cleared out (prototype dli_cleanup, the owner, 2026-12-07).
+d327b450	Ang mga pulong nga imong idugang moadto sa folder nga gihimo alang sa ilang kapitulo, nga ginganlan sunod niini.
+f7dc487a	Ibalik ang daang mga folder sa DLI
+228a99bc	Ang imong mga deck sa DLI anaa na sa Sulod → Mga pulong
+6e503818	Ablihi ang usa ka deck didto ug idugang ang mga pulong nga gusto nimo: ang matag usa moadto sa folder nga gihimo alang sa iyang kapitulo.
+5713ad9e	Wala na ang daang mga folder sa DLI.
+5291f9a2	Wala na ang daang mga folder sa DLI. Ang {0} ka pulong nga imong na-review magpabilin sa folder sa ilang kapitulo, uban sa ilang mga review. Markahan kini nga nahibal-an na kung ma-download na ang mga lista sa pulong sa Arabic.
+874e4916	Wala na ang daang mga folder sa DLI. Ang {0} ka pulong nga imong na-review magpabilin sa folder sa ilang kapitulo, uban sa ilang mga review, ug gimarkahan nga nahibal-an na.
+1a40a592	Ablihi ang Mga pulong
+7ae89d3f	Nibalik na ang daang mga folder sa DLI.

@@ -1,0 +1,10 @@
+# The old DLI deck folders cleared out (prototype dli_cleanup, the owner, 2026-12-07).
+d327b450	Les paraules que afegeixis van a una carpeta feta per al seu capítol, amb el seu nom.
+f7dc487a	Recupera les carpetes antigues del DLI
+228a99bc	Les teves baralles del DLI ara són a Contingut → Paraules
+6e503818	Obre-hi una baralla i afegeix les paraules que vulguis: cadascuna va a una carpeta feta per al seu capítol.
+5713ad9e	Les carpetes antigues del DLI ja no hi són.
+5291f9a2	Les carpetes antigues del DLI ja no hi són. Les {0} paraules que havies repassat es queden a la carpeta del seu capítol, amb els seus repassos. Es marcaran com a sabudes quan es baixin les llistes de paraules de l'àrab.
+874e4916	Les carpetes antigues del DLI ja no hi són. Les {0} paraules que havies repassat es queden a la carpeta del seu capítol, amb els seus repassos, i estan marcades com a sabudes.
+1a40a592	Obre Paraules
+7ae89d3f	Les carpetes antigues del DLI tornen a ser-hi.

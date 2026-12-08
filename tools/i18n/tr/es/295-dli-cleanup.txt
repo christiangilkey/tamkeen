@@ -1,0 +1,10 @@
+# The old DLI deck folders cleared out (prototype dli_cleanup, the owner, 2026-12-07).
+d327b450	Las palabras que añadas van a una carpeta hecha para su capítulo, con su nombre.
+f7dc487a	Recuperar las carpetas antiguas del DLI
+228a99bc	Tus mazos del DLI ahora están en Contenido → Palabras
+6e503818	Abre allí un mazo y añade las palabras que quieras: cada una va a una carpeta hecha para su capítulo.
+5713ad9e	Las carpetas antiguas del DLI ya no están.
+5291f9a2	Las carpetas antiguas del DLI ya no están. Las {0} palabras que ya habías repasado se quedan en la carpeta de su capítulo, con sus repasos. Se marcarán como sabidas cuando se descarguen las listas de palabras del árabe.
+874e4916	Las carpetas antiguas del DLI ya no están. Las {0} palabras que ya habías repasado se quedan en la carpeta de su capítulo, con sus repasos, y están marcadas como sabidas.
+1a40a592	Abrir Palabras
+7ae89d3f	Las carpetas antiguas del DLI han vuelto.
