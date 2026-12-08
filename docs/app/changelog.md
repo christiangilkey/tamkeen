@@ -14,6 +14,13 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.89.2 — 2026-12-07
+
+- **Fixed:** **The farm's creature sat still when a season turned.** Every Monday the season changes, and crops planted in the old season used to stop growing and stop asking for water until their season came back. With every plot like that, answering cards on the farm gave your creature nothing to do. Crops already in the ground now keep growing and keep being watered whatever the season; the season only decides which seeds can be planted.
+- **Fixed:** **Friends stuck on "Loading…", and the creator's "online" counter missing.** When the app opened after a while (a phone waking on a weak signal), it first renews your sign-in with the online service. If that request never got an answer, the app waited for it for ever, so Friends never finished loading and everything else online (the counter on Home, gifts, battles with friends) stayed quiet. Each sign-in and online request now stops after 15 seconds and is tried again, so Friends and the counter come back by themselves.
+- **New:** **Words in your cards fade as you learn them.** Wherever words can be tapped (podcasts and videos with their captions, reels, books, webpages, My files and their pages), a word you have saved as a card is shown in Tamkeen's teal, so it stands apart from unknown words (purple) and known words (plain). Each day you remember it in a review it fades one step toward plain text, in six clearly different steps, and after five it is almost plain. Missing it in a review brings back the full teal.
+- **Fixed:** **My files → PDF files: Arabic letter pairs read backwards.** In PDFs set in Traditional Arabic or Sakkal Majalla, some joined letter pairs (such as لت in التي) came out of the page in the wrong order, so words read "اليت" instead of "التي" and their popups found nothing. They now come out in the right order.
+
 ## v0.89.1 — 2026-12-07
 
 - **Fixed:** Web app → YouTube: tapping a video sometimes showed "Getting captions…" and then nothing. When YouTube turns the web app away for a video, it now always says so (before, within 20 seconds of closing that message once, nothing was shown), and a request YouTube never answers stops after 20 seconds with "YouTube took too long to answer".

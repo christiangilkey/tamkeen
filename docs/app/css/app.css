@@ -2411,19 +2411,23 @@ button.big, .btn.big { min-height: 44px; padding: var(--s-12) var(--s-24); font-
 .captions .w.new { color: var(--media-new); } /* over a video the text is always on dark */
 .transcript .w.new.cur, .reader-text .w.new.cur, .captions .w.new.cur { color: var(--gold-ink); }
 .transcript .w, .reader-text .w, .captions .w { transition: background-color .08s, color .35s; }
-/* Words in your cards (prototype card_shade, lexicon/cardshade.js; the owner's pick B, 2026-12-07): the new-word purple
-   fading toward plain text in five steps as the card is learned (data-cs 0 = a new card, or missed last time ... 4 = its
-   memory lasts three months or more), with no underline. Both ends read on either theme (the ink is the plain text colour:
-   white on dark); over a video, the media's own pair. On a file's real page the print shows and the text is see-through, so
-   there (only) a fading underline is the mark, as new words have there. */
-.w[data-cs] { --cs-from: var(--plum-600); --cs-to: var(--ink); --cs-p: 100%; --cs-u: 100%; }
-.w[data-cs="1"] { --cs-p: 72%; --cs-u: 85%; }
-.w[data-cs="2"] { --cs-p: 48%; --cs-u: 70%; }
-.w[data-cs="3"] { --cs-p: 28%; --cs-u: 55%; }
-.w[data-cs="4"] { --cs-p: 12%; --cs-u: 45%; }
-.captions .w[data-cs], .reel-words .w[data-cs] { --cs-from: var(--media-new); --cs-to: var(--media-ink); }
+/* Words in your cards (prototype card_shade, lexicon/cardshade.js). The owner, 2026-12-07: "saved words should actually be
+   our brands teal and then fade, in order to separate them from known and unknown words" (unknown: the new-word purple;
+   known: plain text; a word in your cards: the brand teal), and "up to reviewed 5 times ... visually distinct enough but
+   still a fade". Six even steps in oklab, so each looks as far from the next as the others, and the last keeps a clear
+   tint, further from plain text than the steps are from each other: data-cs 0 = a new card, or missed last time, then remembered 1, 2, 3, 4, and 5 or more times. (The teal here
+   is the owner's own choice, an exception to DESIGN.md's "teal means you can act on it".) It fades toward the plain text
+   colour, so white on the dark theme and over a video (the media's pair), the dark ink on the light theme. No underline;
+   on a file's real page the print shows and the text is see-through, so there (only) a fading underline is the mark. */
+.w[data-cs] { --cs-from: var(--brand-teal); --cs-to: var(--ink); --cs-p: 100%; --cs-u: 100%; }
+.w[data-cs="1"] { --cs-p: 85%; --cs-u: 88%; }
+.w[data-cs="2"] { --cs-p: 70%; --cs-u: 76%; }
+.w[data-cs="3"] { --cs-p: 55%; --cs-u: 64%; }
+.w[data-cs="4"] { --cs-p: 40%; --cs-u: 52%; }
+.w[data-cs="5"] { --cs-p: 25%; --cs-u: 42%; }
+.captions .w[data-cs], .reel-words .w[data-cs] { --cs-from: var(--media-teal); --cs-to: var(--media-ink); }
 :is(.transcript, .reader-text, .captions, .reel-words, .lsn-words .lsn-body) .w[data-cs]:not(.cur) {
-  color: color-mix(in srgb, var(--cs-from) var(--cs-p), var(--cs-to)); }
+  color: color-mix(in oklab, var(--cs-from) var(--cs-p), var(--cs-to)); }
 .lsn-words .lsn-body .pv-keep .w[data-cs]:not(.cur) { color: transparent;
   text-decoration: underline color-mix(in srgb, var(--cs-from) var(--cs-u), transparent) .12em; text-underline-offset: .15em; }
 /* Unknown words: marked with the popup's ? (lexicon/seen.js), in the owner's amber #FFBC0A. On a light

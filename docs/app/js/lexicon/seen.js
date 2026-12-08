@@ -28,7 +28,7 @@ import { stressed } from "./russian.js";
 import { lexemeOf, lexemesFor, markedTokens, needsDictionaries, pieceRanges, usesDictionaries, wholeTextOptions } from "./words.js";
 import { feature } from "../prototype.js";
 import { cardShades } from "./cardshade.js";
-import { states as reviewStates, uidOf } from "../review/deck.js";
+import { uidOf } from "../review/deck.js";
 
 const settings = () => (state.status && state.status.settings) || {};
 
@@ -62,14 +62,14 @@ function repaint() {
 }
 
 // ---------- words in your cards (prototype card_shade: lexicon/cardshade.js) ----------
-// The saved words and their review states: asked again whenever a text opens (as the seen list is), and when the
+// The saved words and their review log: asked again whenever a text opens (as the seen list is), and when the
 // word popup saves a card (cardsChanged, components/wordbubble.js).
-let cardRows = null, cardStates = null, cardsLoad = null, cardsAgain = null;
+let cardRows = null, cardLog = null, cardsLoad = null, cardsAgain = null;
 const shadeMaps = new Map(); // language -> {dicts, map}: key -> step
 async function fetchCards() {
   const [rows, r] = await Promise.all([api("/vocab"), api("/reviews")]);
   cardRows = Array.isArray(rows) ? rows : [];
-  cardStates = reviewStates((r && r.reviews) || {});
+  cardLog = (r && r.reviews) || {};
   shadeMaps.clear();
 }
 function loadCards(fresh = false) {
@@ -84,7 +84,7 @@ function shadesFor(lang, dicts) {
   const map = cardShades(cardRows, {
     lang,
     keyOf: (text) => (lexemeOf(text, lang, dicts) || {}).key || "",
-    stateOf: (c) => cardStates.get(uidOf(c)),
+    logOf: (c) => cardLog[uidOf(c)],
     langOf: (c) => c.language || detectLanguage(c.text, lang),
   });
   shadeMaps.set(lang, { dicts, map });

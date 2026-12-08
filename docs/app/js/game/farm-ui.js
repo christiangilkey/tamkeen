@@ -83,7 +83,7 @@ export function openSeasonPeek(now = new Date()) {
     list.append(b);
     return {
       title: nextSeasonLine(now),
-      text: t("It's {0} now. When the season turns, these seeds go on sale; the all-year ones stay. A plant out of its season only rests, and grows again when its season comes back.", t(SEASON_NAME[seasonOf(now)])),
+      text: t("It's {0} now. When the season turns, these seeds go on sale; the all-year ones stay. Plants already in the ground keep growing whatever the season.", t(SEASON_NAME[seasonOf(now)])),
       more: list,
       buttons: [{ word: "Close", primary: true, run: () => d.close() }],
     };
@@ -285,8 +285,7 @@ export function plantCard(key, { water = null, dig = null, harvest = () => {}, p
     const next = planOf(game, key);
     const c = s.crop;
     const text = s.ripe ? "It's ripe. Harvest it into your barn."
-      : s.resting ? t("It rests out of its season and grows again when {0} comes back.", t(SEASON_NAME[c.season]))
-        : s.wilted ? "It looks a little wilted: water it to perk it up. It still grows with every word you study."
+      : s.wilted ? "It looks a little wilted: water it to perk it up. It still grows with every word you study."
           : "Every word you study grows it a little. Watering it gives it a bigger boost.";
     const act = s.ripe ? [{ word: "Harvest", primary: true, run: () => { d.close(); harvest(); } }]
       : water && s.growing ? [{ word: "Water", primary: true, run: () => { d.close(); water(); } }] : [{ word: "Close", run: () => d.close() }];

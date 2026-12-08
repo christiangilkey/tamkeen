@@ -31,12 +31,35 @@ function loadLibrary() {
   return loading;
 }
 
+// A time limit for the sign-in and database requests. The library's own requests have none, so one that the network
+// never answers (a phone waking with a weak signal, as the owner's did at the github.io address, 2026-12-07) held the
+// sign-in renewal for ever, and with it every online feature: Friends stayed on "Loading…" and the creator bar never
+// came. Stopped, such a request counts as a network error, which the library retries and then reports. Files
+// (storage) and functions are left without a limit: a big upload on a slow phone can rightly take longer.
+export const ONLINE_WAIT_MS = 15000;
+const LIMITED = /\/(auth|rest)\/v1\//;
+
+/** `fetch` with ONLINE_WAIT_MS on sign-in and database requests (the caller's own stop signal still works too). */
+export function limitedFetch(input, init = {}, { wait = ONLINE_WAIT_MS, fetcher = (...a) => fetch(...a) } = {}) {
+  const url = typeof input === "string" ? input : (input && input.url) || String(input);
+  if (!LIMITED.test(url) || typeof AbortController === "undefined") return fetcher(input, init);
+  const timer = new AbortController();
+  const stop = setTimeout(() => timer.abort(new Error("The online service took too long to answer.")), wait);
+  let signal = timer.signal;
+  if (init.signal) {
+    if (typeof AbortSignal !== "undefined" && AbortSignal.any) signal = AbortSignal.any([init.signal, timer.signal]);
+    else { clearTimeout(stop); return fetcher(input, init); } // (an old browser: the caller's signal, as before)
+  }
+  return Promise.resolve(fetcher(input, { ...init, signal })).finally(() => clearTimeout(stop));
+}
+
 /** The Supabase client (created on first use). */
 export async function sb() {
   if (!client) {
     await loadLibrary();
     client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, storageKey: "aps-social-auth", detectSessionInUrl: false },
+      global: { fetch: limitedFetch },
     });
   }
   return client;
@@ -50,6 +73,7 @@ export async function guestSb() {
     await loadLibrary();
     guestClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false, storageKey: "aps-guest-none", detectSessionInUrl: false },
+      global: { fetch: limitedFetch },
     });
   }
   return guestClient;

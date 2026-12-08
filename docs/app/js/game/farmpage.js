@@ -267,7 +267,6 @@ export function openFarm({ changed = () => {} } = {}) {
       const row = c ? CROPS.indexOf(c) : -1;
       if (show && crops && row >= 0) {
         ctx.save(); ctx.beginPath(); ctx.rect(p.x - 14, 0, 28, p.y + 12); ctx.clip();
-        if (s && s.resting) ctx.globalAlpha = 0.6;
         ctx.drawImage(crops, cropCol(stage) * 16, row * 24, 16, 24, p.x - 8 + tug, p.y - 17 + lift, 16, 24);
         ctx.restore();
       }
