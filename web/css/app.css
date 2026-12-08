@@ -5485,7 +5485,9 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .pv-text h3 { font-size: var(--fs-20); }
 .pv-page > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; pointer-events: none; }
 .pv-line { position: absolute; display: flex; align-items: center; white-space: nowrap; line-height: 1;
-  font-family: var(--ar-font); font-size: calc(var(--pv-k) * var(--pv-s, 10) * .9 * var(--pv-shrink, 1)); }
+  font-family: var(--ar-font); font-size: calc(var(--pv-k) * var(--pv-s, 10) * .9 * var(--pv-shrink, 1));
+  pointer-events: none; } /* (only its words take a tap: a line's box, or a mark printed on its own, lying over another line's word took it, and no popup came) */
+.pv-line .w { pointer-events: auto; }
 .pv-t { display: inline-block; transform-origin: left center; }
 .pv-line[dir=rtl] .pv-t { transform-origin: right center; }
 .pv-keep, .pv-keep .w, .pv-keep .w.new { color: transparent; }

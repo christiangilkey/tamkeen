@@ -23,6 +23,10 @@ export function dirOf(s) {
   return STRONG_LTR.test(t) || /\p{L}/u.test(t) ? "ltr" : "";
 }
 
+const MARKS = /^[\u064b-\u065f\u0670\u06d6-\u06ed\s]*[\u064b-\u065f\u0670\u06d6-\u06ed][\u064b-\u065f\u0670\u06d6-\u06ed\s]*$/;
+/** Only marks (a shadda, a tanween...): nothing to read alone. */
+const isMark = (s) => MARKS.test(String(s || ""));
+
 const mul = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
 
 /**
@@ -53,13 +57,33 @@ export function runsOf(items, vt, scale = 1) {
 export function joinRuns(runs) {
   const sorted = [...runs].sort((a, b) => a.base - b.base || a.x - b.x);
   const lines = [];
+  // (a mark drawn as a piece of its own, as a browser's PDF draws a shadda, can sit further from its letters' baseline:
+  // it goes with the nearest line it lies on, or the word lost its shadda and the mark stood alone as a line)
+  const markOnly = (q) => q.runs.every((r) => isMark(r.text));
+  const joins = (q, r) => Math.abs(q.base - r.base) < Math.max(q.size, r.size) * (markOnly(q) || markOnly(r) ? 0.8 : 0.4)
+    && (!r.dir || !q.dir || q.dir === r.dir) && r.x0 < q.x1 + r.size * 1.2 && r.x1 > q.x0 - r.size * 1.2;
   for (const r of sorted) {
-    const l = lines.find((q) => Math.abs(q.base - r.base) < Math.max(q.size, r.size) * 0.4
-      && (!r.dir || !q.dir || q.dir === r.dir) && r.x < q.x1 + r.size * 1.2 && r.x + r.w > q.x0 - r.size * 1.2);
+    const run = { base: r.base, dir: r.dir, x0: r.x, x1: r.x + r.w, size: r.size, runs: [r] };
+    const l = lines.filter((q) => joins(q, run)).sort((a, b) => Math.abs(a.base - r.base) - Math.abs(b.base - r.base))[0];
     if (l) {
       l.runs.push(r);
-      l.x0 = Math.min(l.x0, r.x); l.x1 = Math.max(l.x1, r.x + r.w); l.size = Math.max(l.size, r.size); l.dir = l.dir || r.dir;
-    } else lines.push({ base: r.base, dir: r.dir, x0: r.x, x1: r.x + r.w, size: r.size, runs: [r] });
+      l.x0 = Math.min(l.x0, run.x0); l.x1 = Math.max(l.x1, run.x1); l.size = Math.max(l.size, r.size); l.dir = l.dir || r.dir;
+    } else lines.push(run);
+  }
+  // pieces of one line begun apart (its runs a hair apart in height come in that order, not left to right) and then
+  // grown together are one line (a word between them, as an underlined word drawn on its own, was its own line)
+  for (let i = 0; i < lines.length; i++) {
+    for (let j = i + 1; j < lines.length; j++) {
+      const q = lines[i], r = lines[j];
+      if (!joins(q, r)) continue;
+      const lone = markOnly(q) ? q : markOnly(r) ? r : null; // (a mark alone: to the nearest line it can join)
+      if (lone && lines.some((o) => o !== q && o !== r && !markOnly(o) && joins(o, lone)
+        && Math.abs(o.base - lone.base) < Math.abs((lone === q ? r : q).base - lone.base))) continue;
+      q.runs.push(...r.runs);
+      q.x0 = Math.min(q.x0, r.x0); q.x1 = Math.max(q.x1, r.x1); q.size = Math.max(q.size, r.size); q.dir = q.dir || r.dir;
+      lines.splice(j, 1);
+      j = i; // (q grew: look again at those after it)
+    }
   }
   for (const l of lines) {
     l.dir = l.dir || "ltr";
@@ -77,10 +101,23 @@ export function joinRuns(runs) {
  * line's (`dir`, else right to left when any letter is). A space only where the runs have a gap between them.
  */
 export function lineText(runs, dir = "") {
+  // a mark drawn as a piece of its own goes after the letter it sits on: the piece whose middle is nearest its own
+  const marks = runs.filter((r) => isMark(r.text));
+  if (marks.length && marks.length < runs.length) {
+    const rest = runs.filter((r) => !isMark(r.text)).map((r) => ({ ...r }));
+    const mid = (r) => r.x + r.w / 2;
+    for (const m of marks) {
+      const on = rest.reduce((a, b) => (Math.abs(mid(b) - mid(m)) < Math.abs(mid(a) - mid(m)) ? b : a));
+      on.text += m.text.trim();
+    }
+    runs = rest;
+  }
   const base = dir || (runs.some((r) => r.dir === "rtl") ? "rtl" : "ltr");
   const kind = (r) => (r.dir ? r.dir : DIGITS.test(r.text.trim()) ? "num" : "");
   const segs = [];
-  for (const r of [...runs].sort((a, b) => a.x - b.x)) {
+  // (by their middles: a browser's PDF can give a word's letters as pieces lying over each other, "ور" drawn from
+  // where the alef after it begins; by where each began, "فوراً" read "ف أور")
+  for (const r of [...runs].sort((a, b) => (a.x + a.w / 2) - (b.x + b.w / 2))) {
     const k = kind(r);
     const cur = segs[segs.length - 1];
     if (cur && (!k || !cur.kind || cur.kind === k)) { cur.runs.push(r); cur.kind = cur.kind || k; }
@@ -98,7 +135,9 @@ export function lineText(runs, dir = "") {
   let prev = null;
   for (const r of order) {
     const gap = prev ? Math.max(r.x - (prev.x + prev.w), prev.x - (r.x + r.w)) : 0;
-    if (t && !/\s$/.test(t) && !/^\s/.test(r.text) && gap > r.size * 0.18) t += " ";
+    // (between Arabic pieces a smaller gap: a justified line's spaces can be narrow, while the letters of a word touch
+    // or, after a letter that doesn't join, stand a hair apart: "وقداعتادتوزارات" was one word)
+    if (t && !/\s$/.test(t) && !/^\s/.test(r.text) && gap > r.size * (rtl(r) && rtl(prev) ? 0.1 : 0.18)) t += " ";
     // (a list number in a right-to-left line, given as one piece in drawn order: ".1" is "1.")
     if (rtl(r) && MIRROR[r.text]) { t += MIRROR[r.text]; prev = r; continue; } // (a bracket drawn alone in right-to-left text: its mirror is meant)
     t += base === "rtl" && kind(r) === "num" ? r.text.replace(/^([.,:،)]+)([\d٠-٩۰-۹]+)$/, "$2$1") : r.text;
@@ -339,8 +378,11 @@ export function findFields({ lines = [], blanks = [], hr = [], vr = [], w = 1000
   const writeOn = [];
   for (const r of hs) {
     if (used.has(r) || r.x1 - r.x0 < w * 0.06) continue;
-    const under = lines.some((l) => r.y >= l.base - l.size * 0.2 && r.y <= l.base + l.size * 0.6
-      && Math.min(l.x1, r.x1) - Math.max(l.x0, r.x0) > 0.5 * (r.x1 - r.x0));
+    // (the words over it together: an underlined phrase can be in two pieces of text. Under a page's underlined
+    // words a place to write took the tap meant for the word: the owner, 2026-12-07, "The word popup doesn't work")
+    const over = lines.filter((l) => r.y >= l.base - l.size * 0.2 && r.y <= l.base + l.size * 0.6)
+      .reduce((sum, l) => sum + Math.max(0, Math.min(l.x1, r.x1) - Math.max(l.x0, r.x0)), 0);
+    const under = over > 0.5 * (r.x1 - r.x0);
     if (!under) writeOn.push({ x0: r.x0, x1: r.x1, y: r.y });
   }
   for (const b of blanks) writeOn.push({ x0: b.x0, x1: b.x1, y: b.base + b.size * 0.1, size: b.size, typed: true });
