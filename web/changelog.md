@@ -15,6 +15,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 ## Unreleased
 
 - **Fixed:** **The farm's creature sat still when a season turned.** Every Monday the season changes, and crops planted in the old season used to stop growing and stop asking for water until their season came back. With every plot like that, answering cards on the farm gave your creature nothing to do. Crops already in the ground now keep growing and keep being watered whatever the season; the season only decides which seeds can be planted.
+- **Fixed:** **Friends stuck on "Loading…", and the creator's "online" counter missing.** When the app opened after a while (a phone waking on a weak signal), it first renews your sign-in with the online service. If that request never got an answer, the app waited for it for ever, so Friends never finished loading and everything else online (the counter on Home, gifts, battles with friends) stayed quiet. Each sign-in and online request now stops after 15 seconds and is tried again, so Friends and the counter come back by themselves.
 
 ## v0.89.1 — 2026-12-07
 
