@@ -95,6 +95,17 @@ function keyRefusedPopup(provider) {
   row.lastElementChild.focus();
 }
 
+// The AI couldn't be used for a reason Add words can't get round by itself (prototype "no_ai_continue", the owner
+// 2026-12-08: "there should be a button to ask me to continue with our other non ai source instead so I can continue
+// making cards"): no connection to the provider (a network that blocks it), no credit, the provider down or busy. Each
+// card it failed for says why and offers "Continue without AI": those cards are filled in from the built-in dictionary
+// and real example sentences, and so is every card after them until Add words is closed. "Always do this" (kept on
+// this device, since it is usually this device's connection) does it at once next time, with a short message.
+// (A refused key already goes on without AI by itself: key_fallback above.)
+const ALWAYS_FREE_KEY = "tk_ai_fallback";
+const alwaysFree = () => { try { return localStorage.getItem(ALWAYS_FREE_KEY) === "1"; } catch { return false; } };
+const setAlwaysFree = (on) => { try { if (on) localStorage.setItem(ALWAYS_FREE_KEY, "1"); else localStorage.removeItem(ALWAYS_FREE_KEY); } catch { /* storage off */ } };
+
 const AI_SETTINGS = "#/settings?s=words&show=key";
 const MODE_SETTINGS = "#/settings?s=words&show=mode";
 // Who makes example sentences, Free or AI (Settings → Word definitions, components/freehelpers.js).
@@ -187,7 +198,8 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
 
   // ---------------------------------------------------------------- the choices
 
-  const aiReady = () => !noAi() && !!definerConfig().key && !refusedHere(definerConfig().key);
+  let skipAi = false;  // "Continue without AI" was pressed (or done by itself): no AI until Add words closes
+  const aiReady = () => !noAi() && !!definerConfig().key && !refusedHere(definerConfig().key) && !skipAi;
   // Example sentences: the AI's only when it can be used and the learner hasn't chosen Free
   // (helpersource.js aiMakes). The meaning lookup keeps to aiReady and the lookup setting.
   const makes = (kind) => aiMakes(settings(), kind, aiReady());
@@ -273,6 +285,9 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
         const mb = Math.max(1, Math.round((dict.bytes || 0) / 1e6));
         html = `The built-in ${esc(info.name)} dictionary isn't on this device yet. <button type="button" class="link cb-getdict">${
           dict.bytes ? `Download it (${mb} MB)` : "Download it"}</button>`;
+      } else if (skipAi) {
+        html = `From the built-in dictionary for now: the AI couldn't be used. <button type="button" class="link cb-useai">Try the AI again</button>${
+          alwaysFree() ? ` · <button type="button" class="link cb-askfirst">Ask me first next time</button>` : ""}`;
       } else if (!aiReady()) {
         html = noAi() ? "From the built-in dictionary (AI is off)."
           : `From the built-in dictionary. <a href="${AI_SETTINGS}" class="cb-go">Set up AI</a> for the words it doesn't have.`;
@@ -282,7 +297,8 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
       // With no AI: real sentences people wrote (Tatoeba, Wiktionary), downloaded once.
       if (!makes("sentence") && choices.sentence === "auto") {
         // (chose Free in Settings: the way back to that choice; AI off: to AI's mode; no key: to setting one up)
-        html = freeChosen("sentence") ? `A real sentence that uses the word, from Tatoeba or Wiktionary, with its English translation. <a href="${SOURCE_SETTINGS.sentence}" class="cb-go">AI can write them instead</a>`
+        html = skipAi ? "A real sentence that uses the word, from Tatoeba or Wiktionary, with its English translation (no AI for now)."
+          : freeChosen("sentence") ? `A real sentence that uses the word, from Tatoeba or Wiktionary, with its English translation. <a href="${SOURCE_SETTINGS.sentence}" class="cb-go">AI can write them instead</a>`
           : noAi() ? `A real sentence that uses the word, from Tatoeba or Wiktionary, with its English translation. <a href="${MODE_SETTINGS}" class="cb-go">AI can write them instead</a>`
           : `A real sentence that uses the word, from Tatoeba or Wiktionary, with its English translation. <a href="${AI_SETTINGS}" class="cb-go">Set up AI</a> to have them written for you.`;
       } else if (choices.sentence === "auto") html = "A short sentence that uses the word the way a native speaker would, with its translation.";
@@ -321,6 +337,10 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
         paintOptions();
       };
     }
+    const useAi = p.querySelector(".cb-useai");
+    if (useAi) useAi.onclick = () => { skipAi = false; paintOptions(); toast(t("The AI fills in the next cards again.")); };
+    const askFirst = p.querySelector(".cb-askfirst");
+    if (askFirst) askFirst.onclick = () => { setAlwaysFree(false); paintOptions(); toast(t("Next time Add words asks before going on without AI.")); };
     // Going to Settings closes the builder (asking first when something typed would be lost).
     for (const a of p.querySelectorAll("a.cb-go")) {
       a.onclick = async (e) => {
@@ -597,6 +617,40 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     return b;
   }
 
+  /** "Continue without AI" under a card the AI failed for: fills in every such card without it (see no_ai_continue).
+   * `first`: the first such card also has "Always do this". */
+  function noAiButton(first) {
+    const wrap = h(`<div class="cb-noai"><button type="button" class="cb-noai-go">${icon("book", 16)}<span></span></button></div>`);
+    wrap.querySelector("span").textContent = t("Continue without AI");
+    let always = null;
+    if (first) {
+      const label = h(`<label class="cb-noai-always"><input type="checkbox"> <span></span></label>`);
+      label.querySelector("span").textContent = t("Always do this when the AI can't be used");
+      always = label.querySelector("input");
+      wrap.append(label);
+    }
+    wrap.querySelector("button").onclick = async () => {
+      if (busy) return;
+      if (always && always.checked) setAlwaysFree(true);
+      skipAi = true;
+      paintOptions();
+      const waiting = rows.filter((r) => r.status && r.status.noAi);
+      if (!waiting.length) return;
+      busy = true;
+      countUp();
+      footNote(t("Filling in…"));
+      try {
+        await fill(waiting);
+        const bad = rows.filter((r) => r.status && r.status.kind === "error").length;
+        footNote(bad ? t("{0} of the cards need a look: see the red notes.", bad) : t("Filled in. Look them over, then add them."), bad ? "error" : "");
+      } finally {
+        busy = false;
+        countUp();
+      }
+    };
+    return wrap;
+  }
+
   function paintStatus(row) {
     const box = row.el.querySelector(".cb-status");
     const i = rows.indexOf(row);
@@ -611,6 +665,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
       // No dictionary on this device yet: download it from here, then fill in the meanings (the owner: "a button should
       // just show up to allow them to download it right there, no sending users through navigations").
       if (row.status.getDict) box.append(dictButton());
+      if (row.status.noAi) box.append(noAiButton(rows.find((r) => r.status && r.status.noAi) === row));
     }
     const have = rep.saved && feature("word_pool") ? cardFor(mine(), row.text, lang) : null;
     if (have) box.append(haveLine(row, have));
@@ -1178,6 +1233,7 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     const todo = list.filter((r) => needsAny(r, choices));
     if (!todo.length) { for (const r of list) paintRow(r); return; }
     const refused = []; // rows whose AI request found the key refused: filled in again without AI at the end
+    const withoutAi = []; // rows the AI failed for, with "Always do this" (no_ai_continue): the same
     for (const r of todo) setStatus(r, { kind: "busy", text: t("Filling in…") });
 
     // 1. Meanings from the built-in dictionary first, where the lookup setting says so. A phrase: the entry for
@@ -1240,7 +1296,9 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
       } catch (err) {
         if (err && err.kind === "key" && feature("key_fallback")) { refusedKey = cfg.key; refusedProvider = err.provider; refused.push(...group); return; }
         const text = err && err.message ? err.message : String(err);
-        for (const r of group) setStatus(r, { kind: "error", text });
+        // (no_ai_continue: "Always do this" goes on without AI at once; otherwise each card offers to)
+        if (feature("no_ai_continue") && alwaysFree()) { skipAi = true; withoutAi.push(...group); return; }
+        for (const r of group) setStatus(r, { kind: "error", text, noAi: feature("no_ai_continue") });
         return;
       }
       group.forEach((r, i) => {
@@ -1302,6 +1360,12 @@ export function openWordBuilder({ existing = () => [], folders = [], folder = ""
     }
 
     // 5. The key was refused: those rows again, now without AI (aiReady() is false for this key), and the popup.
+    // Or the AI couldn't be used and "Always do this" was ticked once: those rows again without AI, and a message.
+    if (withoutAi.length) {
+      paintOptions();
+      await fill(withoutAi);
+      toast(t("The AI couldn't be used, so these cards were filled in without it."));
+    }
     if (refused.length) {
       await fill(refused);
       keyRefusedPopup(refusedProvider);

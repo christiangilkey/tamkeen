@@ -671,6 +671,9 @@ button.ghost.vowels-btn.on.held { background: transparent; color: var(--teal); b
 .vowels-row label { display: inline-flex; align-items: center; gap: var(--s-8); flex-basis: 100%; }
 /* Add words: a row whose meaning needs the dictionary offers to download it right there (wordbuilder.js dictButton). */
 .cb-getdict-row { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--s-8); margin: var(--s-4) 0 var(--s-4); padding: var(--s-8) var(--s-16); font-size: var(--fs-14); }
+.cb-noai { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-8) var(--s-16); margin: var(--s-4) 0; }
+.cb-noai-go { display: inline-flex; align-items: center; gap: var(--s-8); padding: var(--s-8) var(--s-16); font-size: var(--fs-14); }
+.cb-noai-always { display: inline-flex; align-items: center; gap: var(--s-8); color: var(--ink-2); font-size: var(--fs-14); }
 
 /* ---------- "Type what you hear" (dictation: js/components/dictation.js) ----------
    The panel takes the place of the words: in a player the transcript, the captions and the transcript's handle
