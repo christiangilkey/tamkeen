@@ -42,7 +42,7 @@ export const BOSS_GAP_S = [2.2, 3.4]; // seconds between the boss's attacks (sho
 // have new ones. A boss joins the turns only once its drawing is approved and its art is in (`ready`); until then The
 // Forgetting takes its week.
 export const RAID_BOSSES = {
-  forgetting: { name: "The Forgetting", element: "dusk", atk: 25, def: 21, spd: 15, moves: ["babble_wave", "garble_rain", "fog_bank"], rage: "oblivion", patterns: ["fog_creep", "word_lattice", "forgotten_mandala"], ready: true },
+  forgetting: { name: "The Forgetting", element: "dusk", atk: 25, def: 21, spd: 15, moves: ["babble_wave", "garble_rain", "fog_bank"], rage: "oblivion", patterns: ["lost_word", "word_lattice", "forgotten_mandala"], ready: true },
   marid: { name: "The Marid", element: "spark", atk: 24, def: 22, spd: 12, moves: ["crackle", "spilled_words", "stopper_slam"], rage: "bottled_storm", patterns: ["storm_stripes", "spilled_spiral", "bottle_grid"], ready: false },
   ifrit: { name: "The Ifrit", element: "ember", atk: 26, def: 20, spd: 14, moves: ["smoke_breath", "ember_spit", "ash_fall"], rage: "flare", patterns: ["fire_lanes", "ember_cross", "lantern_rings"], ready: false },
   silat: { name: "The Si'lat", element: "grove", atk: 23, def: 20, spd: 16, moves: ["thorn_lash", "bramble_snare", "borrowed_voice"], rage: "thicket_ring", patterns: ["thorn_mandala", "vine_lattice", "bramble_spiral"], ready: false },
@@ -140,7 +140,7 @@ export const BOSS_MOVES = [
   // a disc in the middle), trail (n circles of r from the boss to a player). All but the trail are centred on the
   // players' middle, so the whole shape shows on a phone (the owner, 2026-12-07). Every safe gap is at least 2 tiles (32 px) wide once a
   // creature's body (8 px a side) is taken off, and step 1 warns PATTERN_WARN_S, step 2 PATTERN_STEP_S.
-  bm("fog_creep", "Fog Creep", "dusk", 42, { kind: "half" }, { pattern: true, text: "Word fog creeps over half the arena, then the other half. Cross the line in time." }),
+  bm("lost_word", "The Lost Word", "dusk", 42, { kind: "word", cell: 32 }, { pattern: true, text: "The fog writes a giant word over you, then forgets it: everything round fogs but where the word was. Step off the letters, then back onto them." }),
   bm("word_lattice", "Word Lattice", "dusk", 40, { kind: "checker", cell: 48 }, { pattern: true, text: "Word tiles light up like a checkerboard, then the other squares. Hop to a dark square." }),
   bm("forgotten_mandala", "Forgotten Mandala", "dusk", 44, { kind: "petals", n: 5, r: 72, pr: 20, heart: 22 }, { pattern: true, text: "A fog flower blooms round you, five petals and a heart, then turns. Stand between the petals." }),
   bm("storm_stripes", "Storm Stripes", "spark", 45, { kind: "stripes", w: 28, period: 76, angle: "diag" }, { pattern: true, text: "Lightning strikes in stripes across the arena, then the stripes in between. Step across." }),
@@ -156,6 +156,60 @@ export const BOSS_MOVES = [
   bm("hop_trail", "Hop Trail", "dusk", 38, { kind: "trail", n: 4, r: 24 }, { pattern: true, text: "It hops toward one player; each landing spot is numbered and lands in turn. Get off the row." }),
   bm("split_stripes", "Split Stripes", "dusk", 45, { kind: "stripes", w: 28, period: 76, angle: 90 }, { pattern: true, text: "Upright stripes of fog, then the stripes in between. Step across." }),
 ];
+// The Lost Word (decision 90 B, the owner 2026-12-07: "the forgotten word. I think that's cool"): the fog writes the
+// word for "word" in the language the host is learning (scriptOf their raid words), each stroke one `cell` (32 px,
+// two tiles) on a grid, so every letter and the track left in step 2 is at least two tiles wide. Rows top to bottom,
+// "#" a stroke. The host picks it and sends its number with the zone, so every device draws the same word.
+export const LOST_WORDS = [
+  { id: "ar", word: "كلمة", meaning: "word", rows: [ // square Kufic, read right to left: kaf, lam, mim, taa marbuta
+    ".......#...",
+    "#.#....#.##",
+    ".......#..#",
+    "###....#..#",
+    "#.#.##.#..#",
+    "#.#.##.#..#",
+    "###########"] },
+  { id: "ko", word: "말", meaning: "word, speech", rows: [
+    "#####..#.",
+    "#...#..#.",
+    "#...#..##",
+    "#####..#.",
+    ".......#.",
+    "#######..",
+    "......#..",
+    "#######..",
+    "#........",
+    "#######.."] },
+  { id: "zh", word: "词", meaning: "word", rows: [
+    "#..######",
+    "........#",
+    "##.####.#",
+    ".#......#",
+    ".#.####.#",
+    ".#.#..#.#",
+    ".#.####.#",
+    ".##.....#",
+    "......###"] },
+  { id: "latin", word: "ECO", meaning: "echo", rows: [
+    "###.###.###",
+    "#...#...#.#",
+    "##..#...#.#",
+    "#...#...#.#",
+    "###.###.###"] },
+];
+/** Which of LOST_WORDS suits these words (the host's raid words): by the script most of them are written in. */
+export function scriptOf(words) {
+  const n = { ar: 0, ko: 0, zh: 0, latin: 0 };
+  for (const w of words || []) {
+    const s = String((w && (w.text || w.word)) || w || "");
+    if (/[\u0600-\u06FF]/.test(s)) n.ar++;
+    else if (/[\uAC00-\uD7AF\u1100-\u11FF]/.test(s)) n.ko++;
+    else if (/[\u3040-\u30FF\u4E00-\u9FFF]/.test(s)) n.zh++;
+    else if (/[A-Za-z\u00C0-\u024F]/.test(s)) n.latin++;
+  }
+  const best = Object.keys(n).sort((a, b) => n[b] - n[a])[0];
+  return n[best] ? best : null;
+}
 export const PATTERN_WARN_S = 1.4;  // a pattern's first step warns this long
 export const PATTERN_STEP_S = 1.3;  // its second step (or each further spot of a trail): shown as the one before lands, this long
 export const TRAIL_STEP_S = 0.45;   // a trail's spots land this far apart

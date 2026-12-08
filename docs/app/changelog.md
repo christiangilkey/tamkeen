@@ -14,6 +14,10 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.89.5 — 2026-12-08
+
+- **Fixed:** **DLI Arabic students now get the Arabic101 podcast with every episode transcribed, even on networks that block the app's go-between server.** On a school or military network the web app couldn't read the podcast's episode list, so the podcast was added empty and then never tried again. Now each episode is added from the DLI material itself (its name, its place in the list and its sound file) with its ready-made transcript, so all 50 arrive in order; when the episode list can be read later, nothing comes twice. The podcast only counts as added once its transcripts are there, so a student who already got an empty one gets the episodes the next time the app starts or syncs. The same goes for "Add to my podcasts" on the DLI page. A podcast or episode you removed yourself stays removed.
+
 ## v0.89.4 — 2026-12-07
 
 - **Fixed:** **Friends still stuck on "Loading…", and the creator's "online" counter still missing.** The fix in v0.89.2 stopped a sign-in renewal the network never answered, but not one whose answer started and then stalled halfway, which a phone on a weak signal can do; the app still waited for it for ever. Now every sign-in and online answer must arrive in full within 15 seconds, and loading the online features has the same limit. If the online service still hasn't answered after 15 seconds, Friends says "Still connecting…" with a Try again button, and if it can't be reached it says so (not "Sign in with Google", since you are still signed in). Friends and the Home counter then come back by themselves within about a minute and a half once the connection works. Also fixed: the app made up to six copies of its connection to the online service when it started, and each renewed your sign-in at the same moment; it now makes one.

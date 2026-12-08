@@ -851,6 +851,10 @@ const routes = [
   // format, as a t_<episode>.json.gz file brings it) stored as the sync stores a downloaded one. An
   // episode with a transcript keeps it. Items without a transcript only ask which would take one
   // (`need`). What is stored goes to Drive with the next sync, like a transcript made here.
+  // An episode the feed didn't give (it couldn't be read: a school or base network that blocks the
+  // go-between server, 2026-12-08; or it doesn't list it yet) is made from the item itself, with the id
+  // the feed's own reading gives it (episodeUid of the feed and the guid), so a later read adds no twin.
+  // One the learner deleted stays deleted.
   ["POST", /^\/premade$/, async (m, q, body) => {
     const raw = String(body.feed_url || "").trim();
     if (!/^https?:\/\//i.test(raw)) throw new ApiError("This doesn't say which podcast it is.");
@@ -866,14 +870,27 @@ const routes = [
     out.feed_id = feed.uid;
     const items = Array.isArray(body.items) ? body.items.slice(0, 5000) : [];
     const pending = new Set((await kv.get("pending_transcripts")) || []);
+    let made = 0;
     for (const [i, item] of items.entries()) {
       const guid = String((item && item.guid) || "").replace(/\s+/g, " ").trim().slice(0, 500);
       const audioUrl = /^https?:\/\//i.test(String((item && item.audio_url) || "").trim()) ? String(item.audio_url).trim().slice(0, 1000) : "";
       if (!guid && !audioUrl) { out.missing++; continue; }
       const uid = await episodeUid(feed.uid, guid || audioUrl);
-      const e = liveEpisodes().find((x) => x.feed_uid === feed.uid && (x.uid === uid || (guid && x.guid === guid)))
+      let e = liveEpisodes().find((x) => x.feed_uid === feed.uid && (x.uid === uid || (guid && x.guid === guid)))
         || (audioUrl ? liveEpisodes().find((x) => x.feed_uid === feed.uid && x.audio_url === audioUrl) : null);
-      if (!e) { out.missing++; continue; }
+      if (!e) {
+        // (deleted by the learner: left so. No audio address: nothing to play, so not made.)
+        if (!audioUrl || lib.episodes.some((x) => x.uid === uid || (x.feed_uid === feed.uid && guid && x.guid === guid))) { out.missing++; continue; }
+        const t = now();
+        const order = Number.isInteger(item.order) && item.order >= 0 ? Math.min(item.order, 100000) : i;
+        e = { uid, feed_uid: feed.uid, guid: guid || audioUrl,
+              title: String(item.title || "").replace(/\s+/g, " ").trim().slice(0, 500) || "Episode",
+              description: "", published: t - order, duration: null, image: null, audio_url: audioUrl, audio_type: null,
+              transcript_rev: null, model: null, transcribe_requested_at: null, remote_audio: 0, deleted: 0,
+              created_at: t, updated_at: t };
+        lib.episodes.push(e);
+        made++;
+      }
       const job = cloud.jobOf(e.uid);
       if (e.transcript_rev || (job && (job.status === "downloading" || job.status === "transcribing"))) { out.kept++; continue; }
       if (!item.payload) { out.need.push(i); continue; }
@@ -886,7 +903,7 @@ const routes = [
       out.stored++;
     }
     if (out.stored) await kv.set("pending_transcripts", [...pending]);
-    if (added || out.stored) changed();
+    if (added || out.stored || made) changed();
     return out;
   }],
   ["GET", /^\/youtube\/([\w-]{11})$/, async (m) => { // a video already here with its captions

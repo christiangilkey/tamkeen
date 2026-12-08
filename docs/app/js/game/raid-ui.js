@@ -12,7 +12,7 @@ import { icon as lineIcon } from "../icons.js";
 import { problemLink } from "../components/problemlink.js";
 import * as raids from "../raidsync.js";
 import { BOSSES, BATTLE_UNLOCK_WORDS } from "./data.js";
-import { GATHER_S, RAID_MAX, RAID_MIN, RAID_WORDS_MIN, STUN_S, raidBossFor, raidBossName, raidWords } from "./raid.js";
+import { GATHER_S, RAID_MAX, RAID_MIN, RAID_WORDS_MIN, STUN_S, raidBossFor, raidBossName, raidWords, scriptOf } from "./raid.js";
 import { claimRaid, pickQuestion, weekNumber } from "./rules.js";
 import { fighters, publicProfile, rentalPool } from "./battle.js";
 import { announce, getGame, saveGame, sfx, tellColouring } from "./game.js";
@@ -130,7 +130,7 @@ async function practice(bossId) {
   const { teamFrom } = await import("./partylive.js"); // (the team as a real raid takes it: as friends see it)
   const pool = rentalPool(weekNumber(new Date()));
   const allies = [0, 1, 2].map((i) => ({ username: t("Helper {0}", i + 1), team: fighters(null, pool.slice(i * 2, i * 2 + 2)), cards: vocab.length }));
-  const net = practiceNet({ boss: bossId, team: teamFrom(publicProfile(game, null).team), cards: vocab.length, v2: feature("battle_moves_v2"), allies });
+  const net = practiceNet({ boss: bossId, team: teamFrom(publicProfile(game, null).team), cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), allies });
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");
   runLiveBattle({ mode: "raid", rival: { id: null, name: bossName(bossId) }, net, words: raidWords(vocab) }, vocab);
@@ -233,7 +233,7 @@ async function battle(raid, vocab) {
   try {
     const transport = await realtimeLink(await social.sb(), raid.raid);
     if (cancelled) { transport.close(); return; }
-    link = raidNet({ raid, me: me.id, team: publicProfile(game, null).team, cards: vocab.length, v2: feature("battle_moves_v2"), transport,
+    link = raidNet({ raid, me: me.id, team: publicProfile(game, null).team, cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), transport,
       report: (said) => raids.report(raid.raid, said).then((r) => { if (said === "won") afterWin(raid); return r; }, () => null) });
     await link.connect();
   } catch (e) {

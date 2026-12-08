@@ -12,7 +12,7 @@ import { api, esc, h, state, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { icon } from "../icons.js";
 import { contentFor, deckMarks, dliLanguageName, dliState } from "../dli.js";
-import { addPodcast, loadIndex, onDeckProgress, openFile, runDli } from "../dlicontent.js";
+import { addPodcast, loadIndex, onDeckProgress, openFile, podcastReady, runDli } from "../dlicontent.js";
 import { gate, joined, refresh, serviceOn } from "../dliclass.js";
 import { openModal } from "./modal.js";
 import { mediaSound } from "../appvolume.js";
@@ -81,7 +81,7 @@ export function dliPanel(el, language) {
         add.textContent = t("Adding…");
         try {
           const r = await addPodcast(pod, language, st.key, { follow: true });
-          if (r.feedId) toast(t("{0} is in your podcasts, every episode already transcribed.", pod.title));
+          if (podcastReady(r)) toast(t("{0} is in your podcasts, every episode already transcribed.", pod.title));
           paint(r.feedId);
         } catch (e) {
           toast(e.message, { error: true });

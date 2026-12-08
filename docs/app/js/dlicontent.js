@@ -67,27 +67,32 @@ const CHUNK = 5; // transcripts sent at once (each is up to a few hundred kB)
 
 /**
  * Put one podcast in the library (unless it was added once already and `follow` is false) and give each
- * episode that has no transcript yet its ready-made one. Returns { feedId, added, stored }.
+ * episode that has no transcript yet its ready-made one. Returns { feedId, added, stored, kept } (kept: episodes
+ * that had a transcript already). Each item carries its title and place in the list, so an episode the feed
+ * couldn't give (a network that blocks the go-between server) is made from the index, in the podcast's order.
  */
 export async function addPodcast(pod, language, key, { follow = true } = {}) {
   const base = { feed_url: pod.feed, language, title: pod.title };
-  const first = await api("/premade", { method: "POST", body: { ...base, follow,
-    items: pod.episodes.map((e) => ({ guid: e.guid, audio_url: e.audio })) } });
-  if (!first || !first.feed_id) return { feedId: null, added: false, stored: 0 };
+  const item = (e) => ({ guid: e.guid, audio_url: e.audio, title: e.title, order: pod.episodes.indexOf(e) });
+  const first = await api("/premade", { method: "POST", body: { ...base, follow, items: pod.episodes.map(item) } });
+  if (!first || !first.feed_id) return { feedId: null, added: false, stored: 0, kept: 0 };
   let stored = 0;
   const need = (first.need || []).map((i) => pod.episodes[i]).filter(Boolean);
   for (let i = 0; i < need.length; i += CHUNK) {
     const items = [];
     for (const e of need.slice(i, i + CHUNK)) {
       const payload = await openTranscript(key, e.file).catch(() => null);
-      if (payload) items.push({ guid: e.guid, audio_url: e.audio, payload });
+      if (payload) items.push({ ...item(e), payload });
     }
     if (!items.length) continue;
     const r = await api("/premade", { method: "POST", body: { ...base, follow: false, items } });
     stored += (r && r.stored) || 0;
   }
-  return { feedId: first.feed_id, added: !!first.added_feed, stored };
+  return { feedId: first.feed_id, added: !!first.added_feed, stored, kept: first.kept || 0 };
 }
+
+/** Did the podcast arrive with its transcripts (some stored now, or there already)? */
+export const podcastReady = (r) => !!(r && r.feedId && (r.stored || 0) + (r.kept || 0) > 0);
 
 /** The podcasts of the learner's DLI language, each added once, with their transcripts. */
 export async function addDliPodcasts({ quiet = false } = {}) {
@@ -99,11 +104,11 @@ export async function addDliPodcasts({ quiet = false } = {}) {
   for (const pod of dli.contentFor(index, st.language).filter((x) => x.kind === "podcast")) {
     const once = dli.addedList(s).includes(dli.addedName(st.language, pod.id));
     const r = await addPodcast(pod, st.language, st.key, { follow: !once });
-    if (r.feedId && !once) {
-      // (remembered on every device, so removing it later is respected everywhere)
+    // Remembered (on every device, so removing it later is respected everywhere) only once its transcripts are
+    // here: followed with nothing in it, it is tried again at the next run (startDli, after each sync, the DLI
+    // page). Until v0.89.4 an unreadable feed was remembered empty and never tried again (2026-12-08).
+    if (!once && podcastReady(r)) {
       s = await saveSettings({ dli_added: dli.withAdded(s, st.language, pod.id) });
-    }
-    if (r.added) {
       added++;
       if (!quiet) toast(t("{0} is in your podcasts, every episode already transcribed.", pod.title));
     }
