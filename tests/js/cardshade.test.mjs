@@ -1,6 +1,6 @@
 // Run with: node --test tests/js/
 // Words in your cards fade as they are learned (prototype card_shade, lexicon/cardshade.js; the owner, 2026-12-07:
-// "Add a gradient for words you kindve gets more white the more you've reviewed it", his pick A).
+// "Add a gradient for words you kindve gets more white the more you've reviewed it", his pick B).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -73,15 +73,17 @@ test("every screen's words are painted by the one helper, and every step has its
   assert.match(seen, /el\.dataset\.cs = String\(step\)/);
   const css = read("web/css/app.css");
   for (let s = 1; s < SHADE_STEPS; s++) assert.match(css, new RegExp(`\\.w\\[data-cs="${s}"\\] \\{ --cs-p: \\d+%; --cs-u: \\d+%; \\}`));
-  // the underline never vanishes: its own share stays well above nothing at the last step
+  // the owner's pick B: no underline in the readers; on a file's real page (see-through text) the underline never vanishes
   const last = css.match(/\.w\[data-cs="4"\] \{ --cs-p: (\d+)%; --cs-u: (\d+)%; \}/);
-  assert.ok(Number(last[2]) >= 40, "the last step's underline is still clearly there");
+  assert.ok(Number(last[2]) >= 40, "the last step's underline on a real page is still clearly there");
+  assert.match(css, /\.w\[data-cs\] \{ --cs-from: var\(--plum-600\); --cs-to: var\(--ink\); --cs-p: 100%; --cs-u: 100%; \}/);
+  assert.doesNotMatch(css.match(/\.w\[data-cs\] \{[^}]*\}/)[0], /text-decoration/);
   assert.ok(Number(last[1]) > 0, "a well-known card is almost plain, not exactly plain");
   // over a video (always dark) it fades toward the media's white, on pages toward the theme's ink
   assert.match(css, /\.captions \.w\[data-cs\], \.reel-words \.w\[data-cs\] \{ --cs-from: var\(--media-new\); --cs-to: var\(--media-ink\); \}/);
   assert.match(css, /--cs-from: var\(--plum-600\); --cs-to: var\(--ink\);/);
-  // a file's real page keeps its text see-through: only the underline shows
-  assert.match(css, /\.pv-keep \.w\[data-cs\]:not\(\.cur\) \{ color: transparent; \}/);
+  // a file's real page keeps its text see-through: only the fading underline shows
+  assert.match(css, /\.pv-keep \.w\[data-cs\]:not\(\.cur\) \{ color: transparent;\s+text-decoration: underline color-mix\(in srgb, var\(--cs-from\) var\(--cs-u\), transparent\)/);
   // every screen with tappable words colours them through seenWords (the one place that sets data-cs)
   for (const page of ["web/js/pages/player.js", "web/js/pages/reader.js", "web/js/pages/book.js", "web/js/pages/reels.js", "web/js/components/lessonwords.js"])
     assert.match(read(page), /seenWords\(/, page);

@@ -1,8 +1,8 @@
 // Words in your cards, faded by how well they are known (prototype `card_shade`; the owner, 2026-12-07: "Add a
-// gradient for words you kindve gets more white the more you've reviewed it"; his pick A of the decision picture
+// gradient for words you kindve gets more white the more you've reviewed it"; his pick B of the decision picture
 // card-shade-decision.png). Wherever words can be tapped (the player and its captions, the reader, books, reels, My
 // files), a word that is one of your cards is drawn in the new-word purple fading toward plain text in five steps,
-// with a thin underline that stays (fainter as it fades), so a card word never looks like any other word.
+// with no underline (only on a file's real page, where the print shows, a fading underline is the mark).
 //
 // The step comes from the card's memory (review/fsrs.js): its stability, the days its memory lasts. About one step per
 // good review; a missed one sends it back to the start until it is remembered again. Painted by lexicon/seen.js

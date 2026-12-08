@@ -2411,12 +2411,12 @@ button.big, .btn.big { min-height: 44px; padding: var(--s-12) var(--s-24); font-
 .captions .w.new { color: var(--media-new); } /* over a video the text is always on dark */
 .transcript .w.new.cur, .reader-text .w.new.cur, .captions .w.new.cur { color: var(--gold-ink); }
 .transcript .w, .reader-text .w, .captions .w { transition: background-color .08s, color .35s; }
-/* Words in your cards (prototype card_shade, lexicon/cardshade.js; the owner's pick A, 2026-12-07): the new-word purple
+/* Words in your cards (prototype card_shade, lexicon/cardshade.js; the owner's pick B, 2026-12-07): the new-word purple
    fading toward plain text in five steps as the card is learned (data-cs 0 = a new card, or missed last time ... 4 = its
-   memory lasts three months or more), with a thin underline that stays, fainter, so a card word never looks like any other
-   word. Both ends read on either theme (the ink is the plain text colour); over a video, the media's own pair. */
-.w[data-cs] { --cs-from: var(--plum-600); --cs-to: var(--ink); --cs-p: 100%; --cs-u: 100%;
-  text-decoration: underline color-mix(in srgb, var(--cs-from) var(--cs-u), transparent) .08em; text-underline-offset: .2em; }
+   memory lasts three months or more), with no underline. Both ends read on either theme (the ink is the plain text colour:
+   white on dark); over a video, the media's own pair. On a file's real page the print shows and the text is see-through, so
+   there (only) a fading underline is the mark, as new words have there. */
+.w[data-cs] { --cs-from: var(--plum-600); --cs-to: var(--ink); --cs-p: 100%; --cs-u: 100%; }
 .w[data-cs="1"] { --cs-p: 72%; --cs-u: 85%; }
 .w[data-cs="2"] { --cs-p: 48%; --cs-u: 70%; }
 .w[data-cs="3"] { --cs-p: 28%; --cs-u: 55%; }
@@ -2424,7 +2424,8 @@ button.big, .btn.big { min-height: 44px; padding: var(--s-12) var(--s-24); font-
 .captions .w[data-cs], .reel-words .w[data-cs] { --cs-from: var(--media-new); --cs-to: var(--media-ink); }
 :is(.transcript, .reader-text, .captions, .reel-words, .lsn-words .lsn-body) .w[data-cs]:not(.cur) {
   color: color-mix(in srgb, var(--cs-from) var(--cs-p), var(--cs-to)); }
-.lsn-words .lsn-body .pv-keep .w[data-cs]:not(.cur) { color: transparent; } /* (a file's real page: only the underline) */
+.lsn-words .lsn-body .pv-keep .w[data-cs]:not(.cur) { color: transparent;
+  text-decoration: underline color-mix(in srgb, var(--cs-from) var(--cs-u), transparent) .12em; text-underline-offset: .15em; }
 /* Unknown words: marked with the popup's ? (lexicon/seen.js), in the owner's amber #FFBC0A. On a light
    page that is too pale to read as text, so it is the same hue made deeper there, as the purple is. */
 /* Important (the word popup's !, a word's tools, the Vocab page): yellow, readable on both themes (about 5:1 on white in
