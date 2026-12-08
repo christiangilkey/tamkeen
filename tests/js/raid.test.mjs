@@ -205,7 +205,7 @@ test("a practice raid pays battle XP only: no coins, no rating (picture 13 A)", 
 
 test("a boss's drawn strips have the frames raid.js expects (BOSS_ART: attack and faint in 6)", () => {
   // bosses redrawn at 6 frames so far; each joins this list when its animations are redone
-  const redone = ["ifrit", "silat", "nasnas", "marid"];
+  const redone = ["ifrit", "silat", "nasnas", "marid", "forgetting"];
   const png = (p) => { const b = readFileSync(p); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
   for (const id of redone) {
     for (const [anim, n] of Object.entries(R.BOSS_ART.anims)) {
