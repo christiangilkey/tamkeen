@@ -15,7 +15,7 @@ const read = (path) => readFileSync(fileURLToPath(new URL(`../../${path}`, impor
 // a review log entry: [time, rating, day, ms]
 const e = (day, rating = GOOD) => [day * 86400000 + 43200000, rating, day, 3000];
 
-test("a new card, or one missed last time, is full purple (step 0)", () => {
+test("a new card, or one missed last time, is full teal (step 0)", () => {
   assert.equal(shadeStep(null), 0);
   assert.equal(shadeStep(undefined), 0);
   assert.equal(shadeStep([]), 0);
@@ -82,17 +82,22 @@ test("every screen's words are painted by the one helper, and every step has its
   // the owner's pick B: no underline in the readers; on a file's real page (see-through text) the underline never vanishes
   const last = css.match(/\.w\[data-cs="5"\] \{ --cs-p: (\d+)%; --cs-u: (\d+)%; \}/);
   assert.ok(Number(last[2]) >= 40, "the last step's underline on a real page is still clearly there");
-  assert.match(css, /\.w\[data-cs\] \{ --cs-from: var\(--plum-600\); --cs-to: var\(--ink\); --cs-p: 100%; --cs-u: 100%; \}/);
+  assert.match(css, /\.w\[data-cs\] \{ --cs-from: var\(--brand-teal\); --cs-to: var\(--ink\); --cs-p: 100%; --cs-u: 100%; \}/);
   assert.doesNotMatch(css.match(/\.w\[data-cs\] \{[^}]*\}/)[0], /text-decoration/);
   assert.ok(Number(last[1]) > 0, "a well-known card is almost plain, not exactly plain");
-  // each step clearly apart from the last (the owner: "visually distinct enough but still a fade"): even gaps of 15 to 20
+  // each step clearly apart from the last (the owner: "visually distinct enough but still a fade"): five even gaps, and the last step keeps a clear tint
+  // (further from plain text than the steps are from each other: the owner wants it still told apart from known words)
   const p = [100];
   for (let n = 1; n < SHADE_STEPS; n++) p.push(Number(css.match(new RegExp(`\\.w\\[data-cs="${n}"\\] \\{ --cs-p: (\\d+)%`))[1]));
-  for (let n = 1; n < p.length; n++) assert.ok(p[n - 1] - p[n] >= 15 && p[n - 1] - p[n] <= 20, `step ${n}: ${p}`);
+  for (let n = 1; n < p.length; n++) assert.equal(p[n - 1] - p[n], p[0] - p[1], `even steps: ${p}`);
+  assert.ok(p[0] - p[1] >= 15, `each step clearly apart: ${p}`);
+  assert.ok(p[p.length - 1] > p[0] - p[1], `the last step is further from plain than a step: ${p}`);
   assert.match(css, /color: color-mix\(in oklab, var\(--cs-from\) var\(--cs-p\), var\(--cs-to\)\)/);
-  // over a video (always dark) it fades toward the media's white, on pages toward the theme's ink
-  assert.match(css, /\.captions \.w\[data-cs\], \.reel-words \.w\[data-cs\] \{ --cs-from: var\(--media-new\); --cs-to: var\(--media-ink\); \}/);
-  assert.match(css, /--cs-from: var\(--plum-600\); --cs-to: var\(--ink\);/);
+  // the owner: saved words in the brand teal (unknown ones stay the new-word purple, known ones plain); over a video
+  // (always dark) the media's teal fading toward its white, on pages toward the theme's ink
+  assert.match(css, /\.captions \.w\[data-cs\], \.reel-words \.w\[data-cs\] \{ --cs-from: var\(--media-teal\); --cs-to: var\(--media-ink\); \}/);
+  assert.match(css, /--brand-teal: var\(--teal\)/);
+  assert.match(css, /--media-teal: #2bb8c6;/);
   // a file's real page keeps its text see-through: only the fading underline shows
   assert.match(css, /\.pv-keep \.w\[data-cs\]:not\(\.cur\) \{ color: transparent;\s+text-decoration: underline color-mix\(in srgb, var\(--cs-from\) var\(--cs-u\), transparent\)/);
   // every screen with tappable words colours them through seenWords (the one place that sets data-cs)

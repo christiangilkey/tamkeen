@@ -2,12 +2,14 @@
 // "Add a gradient for words you kindve gets more white the more you've reviewed it"; his pick B of the decision picture
 // card-shade-decision.png; then on the steps: "I think it should be up to reviewed 5 times and they should look
 // visually distinct enough but still a fade"). Wherever words can be tapped (the player and its captions, the reader,
-// books, reels, My files), a word that is one of your cards is drawn in the new-word purple fading toward plain text
-// in six clearly different steps: a new card, then remembered 1, 2, 3, 4, and 5 or more times. No underline (only on a
-// file's real page, where the print shows, a fading underline is the mark).
+// books, reels, My files), a word that is one of your cards is drawn in the brand teal (the owner: "saved words should
+// actually be our brands teal and then fade, in order to separate them from known and unknown words": unknown words
+// stay the new-word purple, known ones plain text) fading toward plain text in six clearly different steps: a new card,
+// then remembered 1, 2, 3, 4, and 5 or more times. No underline (only on a file's real page, where the print shows, a
+// fading underline is the mark).
 //
 // The step is the count of reviews remembered since the card was last missed, one a day at most (pressing it again
-// the same day doesn't count twice), from the review log (review/fsrs.js `answers`). A miss sends it back to purple
+// the same day doesn't count twice), from the review log (review/fsrs.js `answers`). A miss sends it back to full teal
 // until it is remembered again. Painted by lexicon/seen.js (`data-cs` on each word), coloured in web/css/app.css
 // (`.w[data-cs]`).
 //
@@ -15,7 +17,7 @@
 
 import { AGAIN, answers } from "../review/fsrs.js";
 
-/** The number of steps: 0 = a new card (full purple) ... 5 = remembered 5 times or more (almost plain text). */
+/** The number of steps: 0 = a new card (full teal) ... 5 = remembered 5 times or more (almost plain text). */
 export const SHADE_STEPS = 6;
 
 /** Reviews remembered since the last miss, one a day at most, from a card's review log entries ([t, rating, day, ms]). */
