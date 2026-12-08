@@ -19,13 +19,17 @@ export const USERNAME_HELP = "3–20 letters, numbers, dots or underscores.";
 let client = null;
 let loading = null;
 
-function loadLibrary() {
+/** The online library, loaded once. Within ONLINE_WAIT_MS (below), or an error the next call tries again after: a load
+ *  the network never finished used to leave every online feature waiting for ever. */
+function loadLibrary(wait = ONLINE_WAIT_MS) {
   if (window.supabase) return Promise.resolve();
   loading = loading || new Promise((resolve, reject) => {
     const s = document.createElement("script");
+    const fail = () => { clearTimeout(stop); s.onload = s.onerror = null; s.remove(); loading = null; reject(new Error("Couldn't load the online features. Check your internet connection.")); };
+    const stop = setTimeout(fail, wait);
     s.src = new URL("./vendor/supabase.js", import.meta.url).href;
-    s.onload = resolve;
-    s.onerror = () => { loading = null; reject(new Error("Couldn't load the online features.")); };
+    s.onload = () => { clearTimeout(stop); resolve(); };
+    s.onerror = fail;
     document.head.append(s);
   });
   return loading;
@@ -36,28 +40,45 @@ function loadLibrary() {
 // sign-in renewal for ever, and with it every online feature: Friends stayed on "Loading…" and the creator bar never
 // came. Stopped, such a request counts as a network error, which the library retries and then reports. Files
 // (storage) and functions are left without a limit: a big upload on a slow phone can rightly take longer.
+// The limit covers the whole answer, not just its start: in v0.89.2 it stopped once the answer began, and an answer
+// that began and then stalled (the owner's phone again, 2026-12-07, Friends still on "Loading…") was waited on for
+// ever. These answers are small (a sign-in, rows of a table), so each is read in full here, inside the limit.
 export const ONLINE_WAIT_MS = 15000;
 const LIMITED = /\/(auth|rest)\/v1\//;
+const NO_BODY = new Set([204, 205, 304]); // (statuses whose answer can't have a body)
 
-/** `fetch` with ONLINE_WAIT_MS on sign-in and database requests (the caller's own stop signal still works too). */
+/** `fetch` with ONLINE_WAIT_MS on sign-in and database requests, answer included (the caller's own stop signal still
+ *  works too). */
 export function limitedFetch(input, init = {}, { wait = ONLINE_WAIT_MS, fetcher = (...a) => fetch(...a) } = {}) {
   const url = typeof input === "string" ? input : (input && input.url) || String(input);
   if (!LIMITED.test(url) || typeof AbortController === "undefined") return fetcher(input, init);
   const timer = new AbortController();
-  const stop = setTimeout(() => timer.abort(new Error("The online service took too long to answer.")), wait);
+  const tooLong = () => new Error("The online service took too long to answer.");
+  let stop;
+  const late = new Promise((_, reject) => { stop = setTimeout(() => { timer.abort(tooLong()); reject(tooLong()); }, wait); });
+  late.catch(() => {});
   let signal = timer.signal;
   if (init.signal) {
     if (typeof AbortSignal !== "undefined" && AbortSignal.any) signal = AbortSignal.any([init.signal, timer.signal]);
     else { clearTimeout(stop); return fetcher(input, init); } // (an old browser: the caller's signal, as before)
   }
-  return Promise.resolve(fetcher(input, { ...init, signal })).finally(() => clearTimeout(stop));
+  const whole = Promise.resolve(fetcher(input, { ...init, signal })).then(async (res) => {
+    if (!res || typeof res.arrayBuffer !== "function" || typeof Response === "undefined" || !(res.status >= 200)) return res;
+    const body = NO_BODY.has(res.status) ? null : await res.arrayBuffer();
+    return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
+  });
+  // (the race too, not only the stop signal: a body that ignores the signal must not hold the caller either)
+  return Promise.race([whole, late]).finally(() => clearTimeout(stop));
 }
 
-/** The Supabase client (created on first use). */
+/** The Supabase client (created on first use). Only one, ever: the parts of the app that ask for it at the same moment
+ *  (at startup, the Friends badge, chat notices and sync nudges together) all wait for the library above, so it is
+ *  checked again after the wait. It used to be made once for each of them (six in a test of the web app, 2026-12-07),
+ *  and each copy renewed the same sign-in by itself, at the same moment, and took the sign-in lock from the others. */
 export async function sb() {
   if (!client) {
     await loadLibrary();
-    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    if (!client) client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, storageKey: "aps-social-auth", detectSessionInUrl: false },
       global: { fetch: limitedFetch },
     });
@@ -71,7 +92,7 @@ let guestClient = null;
 export async function guestSb() {
   if (!guestClient) {
     await loadLibrary();
-    guestClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    if (!guestClient) guestClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false, storageKey: "aps-guest-none", detectSessionInUrl: false },
       global: { fetch: limitedFetch },
     });
@@ -85,6 +106,12 @@ function friendly(error) {
   const msg = (error && (error.message || error.error_description)) || String(error);
   if (/fetch|network|Failed to/i.test(msg)) return "Couldn't reach the online service. Check your internet connection.";
   return msg;
+}
+
+/** Is a sign-in kept on this device? (currentUser is null when the online service can't be reached too; the library
+ *  keeps the sign-in through a network failure and lets it go when the service itself refuses it.) */
+export function hasSavedSession() {
+  try { return !!localStorage.getItem("aps-social-auth"); } catch { return false; }
 }
 
 /** The signed-in user, or null. Never throws (offline just means "not available right now").

@@ -25,6 +25,9 @@ import { moreButton } from "../components/safetyui.js";
 import { dropZone } from "../filedrop.js";
 import { classPartShown, invitesCount, noticeInvites } from "../dliclass.js";
 
+// How long the list waits for my own game profile to be shared before it is drawn without waiting (ms).
+export const PUBLISH_WAIT_MS = 3000;
+
 // What is new in the classroom since the student last looked (prototype "class_start", decision 18 A: a dot, no
 // messages). pages/class.js says how many after it loads the classroom; the dot is drawn at the next redraw.
 let classNew = 0;
@@ -105,7 +108,7 @@ export async function render(view, { tab = "" } = {}) {
   view.append(h(`<div class="page friends-page">
     <h1 class="friends-title">Friends</h1>
     <div class="segmented" role="tablist" aria-label="Friends sections" hidden></div>
-    <div id="body"><p class="muted">Loading…</p></div>
+    <div id="body"><p class="muted friends-wait">Loading…</p></div>
     <input type="file" id="photo-file" accept="image/*" hidden>
   </div>`));
   const body = view.querySelector("#body");
@@ -184,6 +187,16 @@ export async function render(view, { tab = "" } = {}) {
     body.querySelectorAll(".seg-pane").forEach((pane) => { pane.hidden = pane.dataset.seg !== segment; });
   }
 
+  /** A problem reaching the online service, with a way to try again. */
+  function problem(message) {
+    segBar.hidden = true;
+    body.innerHTML = "";
+    const p = h(`<div class="card"><p style="color:var(--danger)"></p><button type="button">Try again</button></div>`);
+    p.querySelector("p").textContent = message;
+    p.querySelector("button").onclick = load;
+    body.append(p);
+  }
+
   async function load() {
     if (editing) return;
     let st;
@@ -195,6 +208,20 @@ export async function render(view, { tab = "" } = {}) {
     let seen = new Map();
     let games = new Map();
     let blockedIds = new Set();
+    // Still waiting after the online time limit (social.js ONLINE_WAIT_MS): say so, with a way to try again, instead of
+    // "Loading…" with no end (the owner's phone, 2026-12-07). The answer, whenever it comes, is drawn as usual.
+    const slow = setTimeout(() => {
+      const wait = body.querySelector(".friends-wait");
+      if (disposed || !wait) return;
+      wait.textContent = "Still connecting to the online service…";
+      let again = body.querySelector(".friends-again");
+      if (!again) {
+        again = h(`<button type="button" class="friends-again">Try again</button>`);
+        again.onclick = () => { again.disabled = true; load(); };
+        wait.after(again);
+      }
+      again.disabled = false;
+    }, social.ONLINE_WAIT_MS);
     try {
       // Everything that doesn't depend on something else is asked for at the same time: on a phone
       // each request is a round trip, and waiting for them one after another made the page slow.
@@ -204,7 +231,8 @@ export async function render(view, { tab = "" } = {}) {
       gs = gs || { guilds: [], invites: [], sent: [] };
       if (st && st.me.username) {
         const everyone = [...new Set([st.me.id, ...st.friends.map((f) => f.user.id), ...gs.guilds.flatMap((g) => g.members.map((m) => m.id))])];
-        await published; // so my own bar (what friends see of me) is current
+        // So my own bar (what friends see of me) is current; but only for a moment: the list never waits on it.
+        await Promise.race([published, new Promise((r) => setTimeout(r, PUBLISH_WAIT_MS))]);
         let blocked;
         [mine, cards, unread, tags, seen, games, blocked] = await Promise.all([
           social.myStatus(), social.statusesOf(everyone.filter((id) => id !== st.me.id)), social.unreadCounts(),
@@ -215,16 +243,18 @@ export async function render(view, { tab = "" } = {}) {
         blockedIds = new Set((blocked || []).map((b) => b.user_id));
       }
     } catch (e) {
-      if (disposed) return;
-      segBar.hidden = true;
-      body.innerHTML = "";
-      const p = h(`<div class="card"><p style="color:var(--danger)"></p><button type="button">Try again</button></div>`);
-      p.querySelector("p").textContent = e.message;
-      p.querySelector("button").onclick = load;
-      body.append(p);
+      clearTimeout(slow);
+      if (!disposed) problem(e.message);
       return;
     }
+    clearTimeout(slow);
     if (disposed) return;
+    // Signed in on this device, but the online service didn't answer, so there is no one to show (currentUser is null
+    // then too): say that, not "Sign in with Google" (a sign-in the library keeps through a network failure).
+    if (!st && social.hasSavedSession() && (await onlineStatus()) === "ok") {
+      if (!disposed) problem("Couldn't reach the online service. Check your internet connection.");
+      return;
+    }
     // Typing in "Find a friend" when a live update redraws the list: remember, to give the cursor back.
     const findHadFocus = !!document.activeElement && document.activeElement.id === "friend-find";
     body.innerHTML = "";
