@@ -54,7 +54,7 @@ def _feed(language: str = "ar") -> dict:
 def _items(payload: bool = True) -> list[dict]:
     return [{"guid": "g-1", "audio_url": "https://cdn.example.com/1.mp3", **({"payload": PAYLOAD} if payload else {})},
             {"guid": "other-guid", "audio_url": "https://cdn.example.com/2.mp3", **({"payload": PAYLOAD} if payload else {})},
-            {"guid": "g-9", "audio_url": "https://cdn.example.com/9.mp3"}]
+            {"guid": "g-9"}]  # (not in the feed, and no audio address to make it from: missing)
 
 
 def test_transcripts_are_stored_with_the_syncs_own_code(client):
@@ -118,12 +118,70 @@ def test_not_followed_unless_asked_then_followed_the_ordinary_way_in_its_languag
 
     monkeypatch.setattr(feeds, "add_feed", fake_add)
     r = client.post("/api/premade", json={"feed_url": FEED_URL, "language": "ar", "follow": True, "items": _items()}).json()
-    assert calls == [FEED_URL] and r["added_feed"] is True and r["stored"] == 1
+    # g-1 from the feed; other-guid isn't in it, so it is made from the item (its audio address) and filled too.
+    assert calls == [FEED_URL] and r["added_feed"] is True and r["stored"] == 2 and r["missing"] == 1
     with db.session() as conn:
         assert conn.execute("SELECT language FROM feeds WHERE url = ?", (FEED_URL,)).fetchone()["language"] == "ar", \
             "filed under the DLI language, not the one being studied"
     again = client.post("/api/premade", json={"feed_url": FEED_URL, "follow": True, "items": _items()}).json()
     assert calls == [FEED_URL] and again["added_feed"] is False, "followed already: not again"
+
+
+def test_an_unreadable_feed_still_brings_every_episode_with_its_transcript(client, monkeypatch):
+    """The DLI podcast on a network that blocks the feed (2026-12-08): the podcast is followed all the same, each
+    episode made from the item with the uid the feed's own reading gives it, its transcript stored; when the feed
+    can be read later, the episodes are found by their guids and none comes twice. One the learner deleted stays so."""
+    from app import db, feeds, ids
+
+    def unreachable(*a, **k):
+        raise feeds.FeedError("Couldn't reach the feed: ConnectError")
+
+    monkeypatch.setattr(feeds, "fetch", unreachable)
+    n = 50
+    items = [{"guid": f"unit-{k}", "audio_url": f"https://cdn.example.com/{k}.mp3", "title": f"Unit {k:02d}",
+              "order": k - 1} for k in range(1, n + 1)]
+    first = client.post("/api/premade", json={"feed_url": FEED_URL, "language": "ar", "title": "Arabic101",
+                                              "follow": True, "items": items})
+    assert first.status_code == 200, first.text
+    out = first.json()
+    assert out["added_feed"] is True and out["missing"] == 0 and out["need"] == list(range(n))
+    stored = 0
+    for k in range(0, n, 5):
+        r = client.post("/api/premade", json={"feed_url": FEED_URL, "items": [{**it, "payload": PAYLOAD} for it in items[k:k + 5]]})
+        stored += r.json()["stored"]
+    assert stored == n
+    fuid = ids.feed_uid(FEED_URL)
+    with db.session() as conn:
+        feed = conn.execute("SELECT * FROM feeds WHERE url = ?", (FEED_URL,)).fetchone()
+        assert feed["title"] == "Arabic101" and feed["language"] == "ar" and feed["last_error"]
+        rows = conn.execute("SELECT uid, guid, title, published, status FROM episodes WHERE feed_id = ? ORDER BY published DESC",
+                            (feed["id"],)).fetchall()
+    assert [r["guid"] for r in rows] == [f"unit-{k}" for k in range(1, n + 1)], "in the podcast's order, Unit 01 first"
+    assert all(r["uid"] == ids.episode_uid(fuid, r["guid"]) and r["status"] == "done" for r in rows)
+    assert rows[0]["title"] == "Unit 01"
+    again = client.post("/api/premade", json={"feed_url": FEED_URL, "follow": True, "items": items}).json()
+    assert again["kept"] == n and again["added_feed"] is False
+
+    # The feed can be read now: nothing comes twice, and the feed's own dates and names are taken.
+    xml = "<rss version='2.0'><channel><title>Arabic101</title>" + "".join(
+        f"<item><title>Unit {k:02d}</title><guid>unit-{k}</guid><enclosure url='https://cdn.example.com/{k}.mp3' "
+        f"type='audio/mpeg' length='1'/></item>" for k in range(1, n + 1)) + "</channel></rss>"
+    monkeypatch.setattr(feeds, "fetch", lambda url, *a: (xml.encode(), url, None, None))
+    assert feeds.refresh_feed(feed["id"]) == []
+    with db.session() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM episodes WHERE feed_id = ?", (feed["id"],)).fetchone()[0] == n
+        assert conn.execute("SELECT last_error FROM feeds WHERE id = ?", (feed["id"],)).fetchone()[0] is None
+        conn.execute("UPDATE episodes SET deleted = 1 WHERE feed_id = ? AND guid = 'unit-3'", (feed["id"],))
+    r = client.post("/api/premade", json={"feed_url": FEED_URL, "items": items}).json()
+    assert r["missing"] == 1 and r["kept"] == n - 1, "deleted by the learner: not made again"
+
+
+def test_an_unreadable_feed_with_nothing_to_bring_is_still_refused(client, monkeypatch):
+    from app import feeds
+
+    monkeypatch.setattr(feeds, "fetch", lambda *a, **k: (_ for _ in ()).throw(feeds.FeedError("Couldn't reach the feed")))
+    r = client.post("/api/premade", json={"feed_url": FEED_URL, "follow": True, "items": []})
+    assert r.status_code == 400
 
 
 def test_bad_requests_are_refused(client):

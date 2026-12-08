@@ -7,7 +7,14 @@ sync's own format (``sync.engine.store_transcript``, the very code that stores a
 from Drive). An episode that already has a transcript keeps it. Items sent without a transcript only
 ask which episodes would take one (``need``), so the page decrypts only those. Each transcript stored
 is then uploaded to the learner's Drive with the next sync like any other, so their other devices get it
-even before they unpack their own copy. ``mobile/src/js/backend.js`` has the phone's twin, and
+even before they unpack their own copy.
+
+An episode the feed didn't give (it couldn't be read: a school or base network that blocks it, 2026-12-08;
+or it doesn't list it yet) is made from the item itself (guid, audio address, title, place in the list),
+with the uid the feed's own reading gives it, so a later read finds it by its guid and adds no twin. One the
+learner deleted stays deleted. A podcast whose feed can't be read at all is followed all the same when items
+come with it, and filled in by the next feed check, as the phone does.
+``mobile/src/js/backend.js`` has the phone's twin, and
 ``web/js/dli.js checkPayload`` the twin of ``clean_payload`` (tests/test_premade.py runs both).
 """
 
@@ -15,7 +22,9 @@ from __future__ import annotations
 
 import math
 import re
+import time
 from typing import Any
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
@@ -35,6 +44,8 @@ _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 class PremadeItem(BaseModel):
     guid: str = Field("", max_length=1000)
     audio_url: str = Field("", max_length=limits.MAX_URL)
+    title: str = Field("", max_length=1000)
+    order: int | None = Field(None, ge=0)
     payload: dict[str, Any] | None = None
 
 
@@ -118,6 +129,43 @@ def _followed_feed(url: str) -> dict[str, Any] | None:
     return dict(row) if row else None
 
 
+def _follow_unread(url: str, title: str, error: str) -> dict[str, Any]:
+    """Follow a podcast whose feed couldn't be read now (as the phone's addFeed does): its name for now, its
+    episodes from the items, the rest from the next feed check (feeds.refresh_feed)."""
+    clean = feeds.normalize_url(url)
+    name = " ".join(title.split())[:300] or (urlsplit(clean).hostname or clean)
+    now = time.time()
+    with db.session() as conn:
+        tomb = conn.execute("SELECT id FROM feeds WHERE url = ? AND deleted = 1", (clean,)).fetchone()
+        if tomb:
+            feed_id = int(tomb[0])
+            conn.execute("UPDATE feeds SET deleted = 0, last_error = ?, auto_transcribe = 0, language = ? WHERE id = ?",
+                         (error, languages.study(), feed_id))
+        else:
+            feed_id = int(conn.execute(
+                "INSERT INTO feeds(url, uid, title, last_error, created_at, language) VALUES(?,?,?,?,?,?)",
+                (clean, ids.feed_uid(clean), name, error, now, languages.study())).lastrowid)
+        return dict(conn.execute("SELECT * FROM feeds WHERE id = ?", (feed_id,)).fetchone())
+
+
+def _make_episode(feed: dict[str, Any], guid: str, audio: str, item: PremadeItem, i: int) -> int | None:
+    """The episode an item names, made from the item when the feed didn't give it; None when the learner
+    deleted it or it has no audio address."""
+    key = guid or audio
+    if not audio:
+        return None
+    now = time.time()
+    order = min(item.order if item.order is not None else i, 100000)
+    with db.session() as conn:
+        if conn.execute("SELECT 1 FROM episodes WHERE feed_id = ? AND (guid = ? OR uid = ?)",
+                        (feed["id"], key, ids.episode_uid(feed["uid"], key))).fetchone():
+            return None  # (there, deleted: left so)
+        return int(conn.execute(
+            "INSERT INTO episodes(feed_id, uid, guid, title, published, audio_url, created_at) VALUES(?,?,?,?,?,?,?)",
+            (feed["id"], ids.episode_uid(feed["uid"], key), key, " ".join(item.title.split())[:500] or "Episode",
+             now - order, audio, now)).lastrowid)
+
+
 @router.post("/premade")
 def premade(body: PremadeIn) -> dict[str, Any]:
     """Returns {feed_id (None when the podcast isn't followed), added_feed, need: [indexes of items that
@@ -134,13 +182,16 @@ def premade(body: PremadeIn) -> dict[str, Any]:
     if feed is None and body.follow:
         try:
             feed = feeds.add_feed(url)
-        except feeds.FeedError as exc:
-            raise HTTPException(400, f"Couldn't add the podcast: {exc}") from exc
+        except Exception as exc:  # (unreachable, refused, or a network's own page in its place)
+            if not body.items or "already subscribed" in str(exc):
+                raise HTTPException(400, f"Couldn't add the podcast: {exc}") from exc
+            feed = _follow_unread(url, body.title, str(exc)[:500])
         added = True
         if language:  # (filed under the language it is for, not the one being studied right now)
             with db.session() as conn:
                 conn.execute("UPDATE feeds SET language = ? WHERE id = ?", (language, feed["id"]))
-    out: dict[str, Any] = {"feed_id": None, "added_feed": added, "need": [], "stored": 0, "kept": 0, "missing": 0}
+    out: dict[str, Any] = {"feed_id": None, "added_feed": added, "need": [], "stored": 0, "kept": 0, "missing": 0,
+                           "made": 0}
     if feed is None:
         return out
     out["feed_id"] = feed["id"]
@@ -155,6 +206,10 @@ def premade(body: PremadeIn) -> dict[str, Any]:
                 "SELECT id, status FROM episodes WHERE feed_id = ? AND deleted = 0 "
                 "AND (uid = ? OR (? <> '' AND guid = ?) OR (? <> '' AND audio_url = ?)) ORDER BY id LIMIT 1",
                 (feed["id"], ids.episode_uid(feed["uid"], guid or audio), guid, guid, audio, audio)).fetchone()
+        made = None if row is not None else _make_episode(feed, guid, audio, item, i)
+        if made is not None:
+            row = {"id": made, "status": "new"}
+            out["made"] += 1
         if row is None:
             out["missing"] += 1
             continue
@@ -173,7 +228,8 @@ def premade(body: PremadeIn) -> dict[str, Any]:
         with db.session() as conn, db.sync_writes(conn):
             conn.execute("UPDATE episodes SET synced_rev = NULL WHERE id = ?", (row["id"],))
         out["stored"] += 1
-    if added or out["stored"]:
+    made = out.pop("made")
+    if added or out["stored"] or made:
         events.publish("feeds", {"refreshed": True})
         sync.request()
     return out
