@@ -3155,7 +3155,11 @@ page at a time, plus uploading their own EPUB, PDF, TXT, AZW3 and DOC files. Own
   page slider, position in localStorage `book:<id>` + progress.js. Styles in app.css (`.book-reader`, `.book-foot`).
 - **Uploads:** `web/js/bookfiles.js` (own code: zip via DecompressionStream("deflate-raw"), EPUB spine, DOCX XML,
   DOC via Compound File + piece table, AZW3/MOBI PalmDOC + KF8 boundary, TXT/MD/HTML; DRM/password refused) and
-  PDF.js 6.3.289 legacy build in `web/js/vendor/pdfjs` (+cmaps; `licenses/pdfjs.txt`). Tested: TXT, DOCX, PDF
+  PDF.js 6.3.289 legacy build in `web/js/vendor/pdfjs` (+cmaps; `licenses/pdfjs.txt`), **patched**: the worker's
+  `tamkeenGlyphText` hands a glyph that stands for 2+ Arabic/Hebrew letters (a ligature: Word's ToUnicode "تي", a
+  browser's U+FC75) to the line turned round, as PDF.js then turns the whole line from drawn to reading order
+  (Traditional Arabic and Sakkal Majalla read "اليت" for "التي" without it; 2026-12-07). A new PDF.js copied in
+  needs it again: `tests/js/pdf-ligatures.test.mjs` fails until it has it. Tested: TXT, DOCX, PDF
   (made here), Alice EPUB/AZW3/MOBI from Gutenberg. **.doc reading is untested** (no sample file).
 - **UI:** Library "Books" section (Free classics / Add a file), + sheet "Book", shelf page `#/books`
   (`web/js/pages/books.js`, with `uploadBook()`), book icon in icons.js.
