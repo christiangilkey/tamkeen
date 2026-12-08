@@ -344,6 +344,28 @@ export function dropPreview(state, id) {
   return { folders, things, to: up, toName: up && s.folders[up] ? s.folders[up].name : "" };
 }
 
+/** Delete several folders at once (prototype folder_select, the owner, 2026-12-07): each as dropFolder, one after
+ *  another, so what is in each moves up one level. */
+export function dropFolders(state, ids, now = Date.now() / 1000) {
+  let s = cleanState(state);
+  for (const id of [...new Set(ids || [])]) s = dropFolder(s, id, now);
+  return s;
+}
+
+/** What deleting several folders would move, all told: {folders, things} directly in them, and where they go (the
+ *  folder they are in; the folders picked together are side by side, so it is the same for each). */
+export function dropManyPreview(state, ids) {
+  const out = { folders: 0, things: 0, to: "", toName: "" };
+  for (const id of [...new Set(ids || [])]) {
+    const p = dropPreview(state, id);
+    out.folders += p.folders;
+    out.things += p.things;
+    out.to = p.to;
+    out.toName = p.toName;
+  }
+  return out;
+}
+
 /** Put an item in a folder ("" = take it out, to the top level). A folder that is gone or unknown counts as "". */
 export function placeItem(state, key, folder, now = Date.now() / 1000) {
   const s = cleanState(state);

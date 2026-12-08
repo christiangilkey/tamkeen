@@ -155,7 +155,15 @@ function fieldsOf(c, lines, blanks, n) {
   return keepFields(fields, c.width, c.height, n);
 }
 
-/** Draw a PDF.js page on a new canvas, with or without its letters. */
+/** The operations a render task is drawing (PDF.js's own list for it), or null. */
+export const drawnOps = (task) => (task && task._internalRenderTask && task._internalRenderTask.operatorList) || null;
+
+/** Draw a PDF.js page on a new canvas, with or without its letters.
+ *  Without: the operations that draw letters are skipped by their place in the list the render itself draws. Not
+ *  page.getOperatorList's list: PDF.js joins some operations into one when it draws (a little box drawn as "save,
+ *  move, box, restore", as Word draws an underline, is one), but not in that list, so after each one its places are
+ *  out by three; the wrong operations were skipped (the font, where to write) and the page's print stayed on, moved
+ *  and doubled (the owner, 2026-12-07: "The page reader is missing text"). */
 async function drawPdf(page, pdfjs, viewport, { noText = false } = {}) {
   const c = canvasOf(viewport.width, viewport.height);
   const ctx = ctxOf(c);
@@ -163,13 +171,15 @@ async function drawPdf(page, pdfjs, viewport, { noText = false } = {}) {
   ctx.fillRect(0, 0, c.width, c.height);
   const mode = pdfjs.AnnotationMode.ENABLE_FORMS;
   let operationsFilter = null;
+  let task = null;
   if (noText) {
     const O = pdfjs.OPS;
     const text = new Set([O.showText, O.showSpacedText, O.nextLineShowText, O.nextLineSetSpacingShowText]);
-    const ops = await page.getOperatorList({ intent: "display", annotationMode: mode });
-    operationsFilter = (i) => !text.has(ops.fnArray[i]);
+    // (no list to see: nothing is skipped, and every line is then treated as letters only in a picture: covered)
+    operationsFilter = (i) => { const ops = drawnOps(task); return !(ops && text.has(ops.fnArray[i])); };
   }
-  await page.render({ canvasContext: ctx, viewport, annotationMode: mode, operationsFilter }).promise;
+  task = page.render({ canvasContext: ctx, viewport, annotationMode: mode, operationsFilter });
+  await task.promise;
   return c;
 }
 

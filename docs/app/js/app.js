@@ -801,17 +801,26 @@ export async function appleJson(url) {
   }
 }
 
+/** How long the web app waits for one answer from YouTube (through the go-between) before giving up. */
+export const YT_WAIT_MS = 20000;
 /** One web request to youtube.com, to read a video's captions: {status, text}. Made by the
  * phone itself (native code), so it isn't held back by the rules for web pages. */
 export async function ytRequest({ url, method = "GET", headers = {}, body }) {
   if (isWeb) { // the web app asks YouTube through the go-between server
-    let res;
+    // At most YT_WAIT_MS for one request, its retries and its answer included: a request that never answered left
+    // "Getting captions…" with nothing after it (the owner, 2026-12-07).
+    const stop = typeof AbortController === "undefined" ? null : new AbortController();
+    const timer = stop ? setTimeout(() => stop.abort(), YT_WAIT_MS) : 0;
     try {
-      res = await webFetch(url, { method, headers, body: body === undefined || body === null ? undefined : body });
+      const res = await webFetch(url, { method, headers, body: body === undefined || body === null ? undefined : body,
+        signal: stop ? stop.signal : undefined });
+      return { status: res.status, text: await res.text() };
     } catch (e) {
+      if (stop && stop.signal.aborted) throw new Error("YouTube took too long to answer. Try again in a minute.");
       throw new Error("Couldn't reach YouTube. Check your connection.");
+    } finally {
+      clearTimeout(timer);
     }
-    return { status: res.status, text: await res.text() };
   }
   if (!isNative) throw new Error("Adding YouTube videos works in the installed Android app.");
   let res;

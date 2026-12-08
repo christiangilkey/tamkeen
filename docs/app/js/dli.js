@@ -285,6 +285,29 @@ export function withDeckMarks(s, id, places) {
   return [...rest, `${id}:${rangesText(all)}`].join(" ").slice(0, 2000);
 }
 
+/**
+ * The old whole-deck folders, cleared out (prototype "dli_cleanup": dlicleanup.js): what goes and what stays, given the
+ * language's decks, the learner's cards (GET /vocab), that language's folders and the review log (GET /reviews: uid ->
+ * [[time, rating, ...]], a rating of 0 an answer taken back). A deck's card never reviewed goes (`gone`), one reviewed
+ * stays (`kept`, with its deck and number, for its Known tick); a deck folder with no reviewed card in it goes (`drop`),
+ * the others stay (`keptFolders`), and the learner's own cards never reviewed are taken out of those (`out`), never deleted.
+ */
+export function oldDeckPlan(decks, cards, folders, log) {
+  const reviewed = (c) => ((log && log[c.id]) || []).some((e) => Array.isArray(e) && e[1] !== 0);
+  const old = (folders || []).filter((f) => decks.some((d) => String(f.name || "").startsWith(`${d.short} · `)));
+  const oldIds = new Set(old.map((f) => f.uid));
+  const gone = [], kept = [], own = [];
+  for (const c of cards || []) {
+    const deck = decks.find((x) => deckWordOf(x, c));
+    if (deck) (reviewed(c) ? kept : gone).push({ c, deck, n: deckWordOf(deck, c) });
+    else if (!reviewed(c) && (c.folders || []).some((u) => oldIds.has(u))) own.push(c);
+  }
+  const stays = new Set((cards || []).filter(reviewed).flatMap((c) => c.folders || []));
+  const keptFolders = old.filter((f) => stays.has(f.uid)).map((f) => f.uid);
+  return { gone, kept, drop: old.filter((f) => !stays.has(f.uid)), keptFolders,
+    out: own.filter((c) => (c.folders || []).some((u) => keptFolders.includes(u))) };
+}
+
 /** A chapter's word list, opened (made by tools/dli/encrypt.mjs): { id, words: [{ n, text, meaning, notes, sentence,
  *  translation, in: [chapter ids] }] }, `in` being every chapter that has the word (its folders), the first one the
  *  chapter it is written in. A word written in another chapter is listed as { n, also: true }. A word that is

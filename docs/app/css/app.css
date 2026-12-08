@@ -2411,6 +2411,21 @@ button.big, .btn.big { min-height: 44px; padding: var(--s-12) var(--s-24); font-
 .captions .w.new { color: var(--media-new); } /* over a video the text is always on dark */
 .transcript .w.new.cur, .reader-text .w.new.cur, .captions .w.new.cur { color: var(--gold-ink); }
 .transcript .w, .reader-text .w, .captions .w { transition: background-color .08s, color .35s; }
+/* Words in your cards (prototype card_shade, lexicon/cardshade.js; the owner's pick B, 2026-12-07): the new-word purple
+   fading toward plain text in five steps as the card is learned (data-cs 0 = a new card, or missed last time ... 4 = its
+   memory lasts three months or more), with no underline. Both ends read on either theme (the ink is the plain text colour:
+   white on dark); over a video, the media's own pair. On a file's real page the print shows and the text is see-through, so
+   there (only) a fading underline is the mark, as new words have there. */
+.w[data-cs] { --cs-from: var(--plum-600); --cs-to: var(--ink); --cs-p: 100%; --cs-u: 100%; }
+.w[data-cs="1"] { --cs-p: 72%; --cs-u: 85%; }
+.w[data-cs="2"] { --cs-p: 48%; --cs-u: 70%; }
+.w[data-cs="3"] { --cs-p: 28%; --cs-u: 55%; }
+.w[data-cs="4"] { --cs-p: 12%; --cs-u: 45%; }
+.captions .w[data-cs], .reel-words .w[data-cs] { --cs-from: var(--media-new); --cs-to: var(--media-ink); }
+:is(.transcript, .reader-text, .captions, .reel-words, .lsn-words .lsn-body) .w[data-cs]:not(.cur) {
+  color: color-mix(in srgb, var(--cs-from) var(--cs-p), var(--cs-to)); }
+.lsn-words .lsn-body .pv-keep .w[data-cs]:not(.cur) { color: transparent;
+  text-decoration: underline color-mix(in srgb, var(--cs-from) var(--cs-u), transparent) .12em; text-underline-offset: .15em; }
 /* Unknown words: marked with the popup's ? (lexicon/seen.js), in the owner's amber #FFBC0A. On a light
    page that is too pale to read as text, so it is the same hue made deeper there, as the purple is. */
 /* Important (the word popup's !, a word's tools, the Vocab page): yellow, readable on both themes (about 5:1 on white in
@@ -3028,15 +3043,23 @@ html.sel-sheets select { pointer-events: none; }
 .ch-bar { height: 8px; border-radius: var(--r-pill); corner-shape: round; background: var(--surface-2); overflow: hidden; }
 .ch-bar span { display: block; height: 100%; border-radius: inherit; background: var(--gold); transition: width .4s ease; }
 .ch-stats { font-size: var(--fs-14); font-weight: 600; }
+.course-head .ch-note { margin: 0; }
+.course-head .ch-undo { justify-self: start; min-height: 0; padding: 0; border: 0; background: none; color: var(--teal); font-size: var(--fs-14); white-space: normal; }
+.course-head .ch-undo:hover:not(:disabled) { background: none; text-decoration: underline; }
 .course-head .ch-go { justify-self: start; display: inline-flex; align-items: center; gap: var(--s-8); background: var(--teal); color: var(--teal-ink);
-  border: 1px solid var(--teal); font-weight: 600; padding: var(--s-8) var(--s-16); border-radius: var(--r-s); }
+  border: 1px solid var(--teal); font-weight: 600; padding: var(--s-8) var(--s-16); border-radius: var(--r-s);
+  white-space: normal; text-align: start; } /* (wraps: "Continue: Military & security · Level 1–1+" on a phone) */
 .course-units { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: var(--s-12); margin: var(--s-16) 0 var(--s-12); }
 .cu-tile { position: relative; display: grid; gap: var(--s-4); text-align: start; padding: var(--s-16) var(--s-16) var(--s-16); border-radius: var(--r-s); border: 1px solid var(--line);
-  background: var(--surface); color: var(--ink); cursor: pointer; overflow: hidden; }
+  background: var(--surface); color: var(--ink); cursor: pointer; overflow: hidden;
+  /* (a button keeps its text on one line and centred: a long DLI chapter name then ran off both edges. Wrapped, in one
+     column as wide as the tile) */
+  white-space: normal; justify-content: stretch; align-content: start; grid-template-columns: minmax(0, 1fr); }
 .cu-tile:hover:not(:disabled) { border-color: var(--teal); }
 .cu-n { font-family: var(--ui-font); font-variation-settings: "FLAR" var(--flair-num); font-size: var(--fs-26); font-weight: 700; line-height: var(--lh-head); color: var(--ink); }
 .cu-kind { font-size: var(--fs-12); font-weight: 600; line-height: var(--lh-text); color: var(--ink-2); } /* "Frequency" over the number */
-.cu-range { font-weight: 600; font-size: var(--fs-14); }
+.cu-range { font-weight: 600; font-size: var(--fs-14); overflow-wrap: anywhere; }
+.cu-level { font-size: var(--fs-12); font-weight: 600; color: var(--ink-2); } /* a DLI chapter's level, under its topic */
 .cu-state { display: inline-flex; align-items: center; gap: var(--s-4); font-size: var(--fs-12); color: var(--ink-2); }
 .cu-meter { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--surface-2); }
 .cu-meter span { display: block; height: 100%; background: var(--teal); }
@@ -5463,7 +5486,9 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .pv-text h3 { font-size: var(--fs-20); }
 .pv-page > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; pointer-events: none; }
 .pv-line { position: absolute; display: flex; align-items: center; white-space: nowrap; line-height: 1;
-  font-family: var(--ar-font); font-size: calc(var(--pv-k) * var(--pv-s, 10) * .9 * var(--pv-shrink, 1)); }
+  font-family: var(--ar-font); font-size: calc(var(--pv-k) * var(--pv-s, 10) * .9 * var(--pv-shrink, 1));
+  pointer-events: none; } /* (only its words take a tap: a line's box, or a mark printed on its own, lying over another line's word took it, and no popup came) */
+.pv-line .w { pointer-events: auto; }
 .pv-t { display: inline-block; transform-origin: left center; }
 .pv-line[dir=rtl] .pv-t { transform-origin: right center; }
 .pv-keep, .pv-keep .w, .pv-keep .w.new { color: transparent; }

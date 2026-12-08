@@ -9,6 +9,14 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.89.1",
+  "YouTube videos no longer get stuck on Getting captions");
+notes("0.89.1",
+  "DLI chapter cards show their whole name");
+notes("0.89.1",
+  "PDF pages in My files show cleanly, without doubled print");
+notes("0.89.1",
+  "Every word on a PDF page in My files opens its popup");
 notes("0.89.0",
   "A PDF in My files shows its real pages, with words to tap and boxes for your answers");
 notes("0.89.0",

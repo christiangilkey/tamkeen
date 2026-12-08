@@ -292,6 +292,8 @@ export async function addDliDecks({ quiet = false } = {}) {
 export async function addDliContent(opts) {
   const pods = await addDliPodcasts(opts);
   const decks = await addDliDecks(opts);
+  // (prototype "dli_cleanup": the decks once put in the Vocab tab whole, cleared out once: dlicleanup.js)
+  if (feature("dli_cleanup")) await (await import("./dlicleanup.js")).cleanupDeckFolders();
   return { ...pods, ...decks, added: pods.added + decks.added };
 }
 
@@ -313,6 +315,7 @@ export function startDli() {
   // First where the learner stands online (dliclass.js: sharing on, or still to do), then the content, then
   // this week's study numbers for the teachers.
   const run = () => runDli().then(() => reportWeeks());
+  if (feature("dli_cleanup")) import("./dlicleanup.js").then((m) => m.watchSync()).catch(() => {}); // (its first sync)
   setTimeout(() => { (dli.dliState(state.status && state.status.settings).ready ? refresh() : Promise.resolve()).then(run, run); }, 4000);
   let timer = 0;
   on("sync", (st) => {

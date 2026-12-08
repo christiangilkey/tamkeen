@@ -10,7 +10,7 @@ import { t } from "../i18n.js";
 import { LOOKUP_EVENT, lookupMode } from "./lookupmode.js";
 import { showTroubleshoot } from "./troubleshoot.js";
 import { kindOf } from "../trouble.js";
-import { pronounceWord } from "../lexicon/seen.js";
+import { cardsChanged, pronounceWord } from "../lexicon/seen.js";
 import { meaningSenses, withSense } from "./dictpick.js";
 import { showPos } from "../senses.js";
 import { folderState, hasFolders, lastFolder, pickFolder } from "./savefolder.js";
@@ -591,6 +591,7 @@ export function createWordBubble(host, actions) {
       const extra = { ...(into ? { save_folders: [into] } : {}), ...(important ? { save_important: true } : {}) };
       await actions.onSave(Object.keys(extra).length ? { ...(picked || {}), ...extra } : picked);
       saved = true;
+      cardsChanged();  // (the words on screen take the new card's shade: prototype card_shade)
       shelf.second = false;
       if (important && shelf.card) shelf.card = null;  // (a second card: the one just made is the one marked)
       fillShelf();  // (its card now: the folder button shows where it is, the ! whether it is important)

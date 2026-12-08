@@ -244,9 +244,12 @@ export async function render(view, { query }) {
         if (e && e.code === "blocked") {
           // YouTube refuses requests from the web app's go-between server (a data centre) for some
           // videos, music above all, whatever is asked; from the user's own connection they work.
-          // (The fix popup's button: Settings → Get the app.)
-          offerFix("getapp", { message: "YouTube blocks the web app for this video (it often does for music). It opens in the Tamkeen app on your phone or computer, which asks YouTube from your own connection." });
-        } else if (!e.quiet) toast(e.message || "Couldn't open this video.", { error: true });
+          // (The fix popup's button: Settings → Get the app.) Within 20 s of closing that popup it keeps quiet
+          // (fixes.js QUIET_MS), which left the tap with "Getting captions…" and then nothing (the owner,
+          // 2026-12-07: a student's video "just said getting captions popup and did nothing"): the words then.
+          const message = "YouTube blocks the web app for this video (it often does for music). It opens in the Tamkeen app on your phone or computer, which asks YouTube from your own connection.";
+          offerFix("getapp", { message, onSkip: () => toast(message, { error: true, fix: false }) });
+        } else if (!e.quiet) toast(e.message || "Couldn't open this video.", { error: true, fix: false });
         card.disabled = false;
       }
     };

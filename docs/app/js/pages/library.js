@@ -1594,7 +1594,8 @@ export async function render(view, { feedId: routeFeed, query }) {
     // The top: the folders (or the open folder's heading), and My audio's Listen button.
     const head = $("#lib-head");
     head.innerHTML = "";
-    const top = filesHead({ state: folderState, counts, folder: open, lang: courseLang, hrefOf: (id) => filesHref(id), onChange: () => loadEpisodes() });
+    const top = filesHead({ state: folderState, counts, folder: open, lang: courseLang, hrefOf: (id) => filesHref(id), onChange: () => loadEpisodes(),
+      onPaste: (file) => addFilesHere([file]) }); // (prototype paste_text: the text as a .txt file, like one chosen with +)
     const rec = listenRow();
     if (rec) top.querySelector(".meta").append(rec);
     head.append(top);

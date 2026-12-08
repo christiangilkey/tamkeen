@@ -69,7 +69,9 @@ async function openSystemSettings(name) {
  * a problem the learner can fix (the popup is on screen, waiting its turn, or quiet after Dismiss: say
  * nothing else about it), false when it isn't (show the message as before). `opts`: `run` (the
  * button's own action instead of a page, e.g. signing in), `goTo(href)` (going to a page from inside
- * another box, which closes that box first), `message` (the words, when `what` is a cause).
+ * another box, which closes that box first), `message` (the words, when `what` is a cause), `onSkip()` (run when
+ * the popup isn't shown because it is quiet after Dismiss or already up: for a caller that must still say something,
+ * as the web app's YouTube list does, which otherwise left a tap on a video with no answer at all).
  */
 export function offerFix(what, opts = {}) {
   if (typeof document === "undefined" || typeof location === "undefined") return false;
@@ -81,7 +83,9 @@ export function offerFix(what, opts = {}) {
   // Already in Settings: a popup sending the learner there would be no help (the message is shown as before).
   if (goesToSettings(fixFor(cause, env)) && location.hash.startsWith("#/settings")) return false;
   const item = { cause, env, opts };
-  if (gate.ask(cause, Date.now(), item) === "show") show(item);
+  const verdict = gate.ask(cause, Date.now(), item);
+  if (verdict === "show") show(item);
+  else if (verdict === "skip" && typeof opts.onSkip === "function") opts.onSkip();
   return true;
 }
 

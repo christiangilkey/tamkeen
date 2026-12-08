@@ -9,8 +9,9 @@ import { api, h, saveSettings, showMenu, state, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { icon } from "../icons.js";
 import { askName, confirmBox, openModal } from "./modal.js";
+import { feature } from "../prototype.js";
 import {
-  SORTS, cleanState, dropFolder, dropPreview, folderParents, folderPath, folderTree, liveFolders, makeFolder, moveFolder,
+  SORTS, cleanState, dropFolder, dropFolders, dropManyPreview, dropPreview, folderParents, folderPath, folderTree, liveFolders, makeFolder, moveFolder,
   nestFolder, placeItem, renameFolder, setSort, sortOf,
 } from "../filefolders.js";
 
@@ -80,6 +81,61 @@ export async function deleteFolderAsk(folder) {
   if (!(await confirmBox(t("Delete the folder “{0}”?", folder.name), text, { ok: t("Delete the folder"), danger: true }))) return null;
   await writeFolders(dropFolder(await readFolders(), folder.id));
   return { to: p.to };
+}
+
+/** Delete several folders at once after one question (prototype folder_select, the owner, 2026-12-07: "select multiple
+ *  folders to delete at the same time"): how many, and where what is in them goes (up one level, as for one folder).
+ *  One folder alone is asked about as before. Resolves to true if deleted. */
+export async function deleteFoldersAsk(folders) {
+  if (!folders.length) return false;
+  if (folders.length === 1) return !!(await deleteFolderAsk(folders[0]));
+  const ids = folders.map((f) => f.id);
+  const p = dropManyPreview(await readFolders(), ids);
+  const n = p.folders + p.things;
+  let text = !n ? t("They're empty.")
+    : p.to ? (n === 1 ? t("The 1 thing in them moves to “{0}”.", p.toName) : t("The {0} things in them move to “{1}”.", n, p.toName))
+    : (n === 1 ? t("The 1 thing in them moves to My files.") : t("The {0} things in them move to My files.", n));
+  if (p.folders) text += ` ${t("Folders in them keep what is in them.")}`;
+  if (!(await confirmBox(t("Delete {0} folders?", ids.length), text, { ok: t("Delete {0} folders", ids.length), danger: true }))) return false;
+  await writeFolders(dropFolders(await readFolders(), ids));
+  return true;
+}
+
+// ---------- Paste text (prototype paste_text, the owner, 2026-12-07: "Add a paste text option in files which saves as
+// txt") ----------
+// A box with a name and the text; Save makes a .txt file of it, which My files adds like any text file chosen with the
+// + button (pages/library.js addFilesHere): into the folder open, then opened, with tappable words.
+
+const fileNameOf = (name) => {
+  const clean = [...String(name || "")].filter((c) => c >= " ").join("").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  return `${clean || t("Pasted text")}.txt`;
+};
+
+/** Open the Paste text box. `onSave(file)` gets the text as a .txt File once Save is pressed. */
+export function pasteTextBox(onSave) {
+  const m = openModal({ title: t("Paste text"), wide: true });
+  const form = h(`<form class="mf-paste-box"><input type="text" maxlength="80" autocomplete="off" dir="auto">
+    <textarea rows="10" dir="auto"></textarea>
+    <div class="confirm-buttons"><button type="button" class="ghost">Cancel</button><button type="submit" class="primary"></button></div></form>`);
+  const name = form.querySelector("input"), area = form.querySelector("textarea");
+  name.placeholder = t("Name");
+  name.setAttribute("aria-label", t("Name"));
+  area.placeholder = t("Paste or type your text here");
+  area.setAttribute("aria-label", t("Paste or type your text here"));
+  form.querySelector("button.primary").textContent = t("Save");
+  form.querySelector("button.ghost").onclick = () => m.close();
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const text = area.value.replace(/\r\n?/g, "\n").trim();
+    if (!text) { toast(t("Paste some text first."), { error: true }); area.focus(); return; }
+    // (no name typed: its first line names it, as a file's name names it)
+    const title = name.value.trim() || text.split("\n")[0].trim().slice(0, 60);
+    m.close();
+    onSave(new File([`${text}\n`], fileNameOf(title), { type: "text/plain" }));
+  };
+  m.body.append(form);
+  setTimeout(() => area.focus(), 30);
+  return m;
 }
 
 /** Put the item with this key in a folder ("" = out of any folder). */
@@ -164,6 +220,8 @@ function sortButton(s) {
 // before. Each level keeps its own order.
 
 let refocus = ""; // (a folder moved with the keys: its handle gets the focus back once the folders are drawn again)
+// Select mode (prototype folder_select): {level: "<lang>:<folder open>", ids: the folders ticked, count()}, or null.
+let picking = null;
 
 /** Put folder `id` just before folder `before` ("" = at the end of its level) and keep it. */
 const saveMove = (id, before, lang) => save((now) => moveFolder(now, id, before, lang));
@@ -280,8 +338,9 @@ function dragRows(list, lang) {
 /** The top of My files, at any level: the heading (inside a folder: the path back, each part a link, its name, Rename,
  *  Move and Delete), the Sort button, the folders here (each a row with how many things are in it, and a handle to drag
  *  it into the learner's own order) and "New folder". `s`: the setting; `counts`: {folder id: things directly in it}
- *  ("" = at the top). `hrefOf(id)`: the address that opens a folder ("" = My files itself). `onChange`: redraw. */
-export function filesHead({ state: s, counts, folder, lang, hrefOf, onChange }) {
+ *  ("" = at the top). `hrefOf(id)`: the address that opens a folder ("" = My files itself). `onChange`: redraw.
+ *  `onPaste(file)` (prototype paste_text): a "Paste text" row under "New folder" makes a .txt file for it. */
+export function filesHead({ state: s, counts, folder, lang, hrefOf, onChange, onPaste = null }) {
   const path = folder ? folderPath(s, folder) : [];
   const open = path.length ? path[path.length - 1] : null;
   const subs = liveFolders(s, lang, open ? open.id : "");
@@ -317,40 +376,109 @@ export function filesHead({ state: s, counts, folder, lang, hrefOf, onChange }) 
     el = h(`<div class="mf-top"><div class="lib-head mf-head"><div class="meta"><h1>My files</h1>
       <div class="desc small">Your own videos, audio and lesson files. Put them in folders to keep them sorted.</div></div></div></div>`);
   }
-  if ((counts[open ? open.id : ""] || 0) + subs.length > 1) el.append(sortButton(s));
-  const list = h(`<div class="mf-folders" role="list"><span class="mf-say" aria-live="polite"></span></div>`);
-  const many = subs.length > 1 || !!open; // (inside a folder, even one alone can be dragged out onto the path)
-  for (const f of subs) {
-    const n = countOf(f.id);
-    const row = h(`<div class="mf-row" role="listitem"><a class="mf-folder" href="${hrefOf(f.id)}">${icon("folder", 20)}<span class="mf-name"></span><span class="mf-n"></span>${icon("chevron", 16)}</a></div>`);
-    row.dataset.id = f.id;
-    row.dataset.name = f.name;
-    row.dataset.drop = f.id; // (a file can be dragged onto it)
-    named(row.querySelector(".mf-name"), f.name);
-    row.querySelector(".mf-n").textContent = n === 1 ? t("1 thing") : t("{0} things", n);
-    if (many) {
-      const grip = h(`<button type="button" class="mf-grip">${icon("grip", 20)}</button>`);
-      grip.setAttribute("aria-label", t("Move “{0}”: drag it, or use the arrow keys", f.name));
-      grip.title = t("Drag to change the order");
-      row.append(grip);
+  // (prototype folder_select: Select ticks folders here to delete them together; the folders are drawn again when it
+  // starts and stops, the rest of the top stays)
+  const level = `${lang}:${open ? open.id : ""}`;
+  const canPick = feature("folder_select") && subs.length > 1;
+  if (picking && (picking.level !== level || !canPick)) picking = null;
+  let part = null;
+  const draw = () => {
+    const next = h(`<div class="mf-part"></div>`);
+    folderPart(next);
+    if (part) part.replaceWith(next); else el.append(next);
+    part = next;
+  };
+  const folderPart = (box) => {
+    const tools = h(`<div class="mf-tools"></div>`);
+    if (picking) {
+      const n = h(`<span class="mf-count" aria-live="polite"></span>`);
+      const cancel = h(`<button type="button" class="mf-sort"></button>`);
+      const del = h(`<button type="button" class="mf-sort mf-del"></button>`);
+      cancel.textContent = t("Cancel");
+      del.textContent = t("Delete");
+      const count = () => { n.textContent = t("{0} selected", picking.ids.size); del.disabled = !picking.ids.size; };
+      picking.count = count;
+      count();
+      cancel.onclick = () => { picking = null; draw(); };
+      del.onclick = async () => {
+        const gone = subs.filter((f) => picking && picking.ids.has(f.id));
+        let ok = false;
+        try { ok = await deleteFoldersAsk(gone); } catch (e) { failed(e); }
+        if (!ok) return;
+        picking = null;
+        if (gone.length > 1) toast(t("Deleted {0} folders", gone.length));
+        onChange();
+      };
+      tools.append(n, cancel, del);
+    } else {
+      if ((counts[open ? open.id : ""] || 0) + subs.length > 1) tools.append(sortButton(s));
+      if (canPick) {
+        const pick = h(`<button type="button" class="mf-sort mf-select"></button>`);
+        pick.textContent = t("Select");
+        pick.onclick = () => { picking = { level, ids: new Set() }; draw(); };
+        tools.append(pick);
+      }
     }
-    list.append(row);
-  }
-  const add = h(`<button type="button" class="mf-new">${icon("plus", 20)} <span>New folder</span></button>`);
-  add.onclick = async () => { const id = await newFolder(lang, open ? open.id : "").catch((e) => { failed(e); return ""; }); if (id) onChange(id); };
-  list.append(add);
-  el.append(list);
-  if (many) dragRows(list, lang);
-  if (refocus) {
-    const id = refocus;
-    refocus = "";
-    requestAnimationFrame(() => { const g = list.querySelector(`.mf-row[data-id="${id}"] .mf-grip`); if (g && g.isConnected) g.focus(); });
-  }
-  if (subs.length && counts[open ? open.id : ""]) { // (files here too: their heading, under the folders)
-    const loose = h(`<h3 class="mf-loose"></h3>`);
-    loose.textContent = open ? t("Also in {0}", open.name) : t("Not in a folder");
-    el.append(loose);
-  }
+    if (tools.childElementCount) box.append(tools);
+    const list = h(`<div class="mf-folders" role="list"><span class="mf-say" aria-live="polite"></span></div>`);
+    const many = !picking && (subs.length > 1 || !!open); // (inside a folder, even one alone can be dragged out onto the path)
+    for (const f of subs) {
+      const n = countOf(f.id);
+      const row = h(`<div class="mf-row" role="listitem"><a class="mf-folder" href="${hrefOf(f.id)}">${icon("folder", 20)}<span class="mf-name"></span><span class="mf-n"></span>${icon("chevron", 16)}</a></div>`);
+      row.dataset.id = f.id;
+      row.dataset.name = f.name;
+      row.dataset.drop = f.id; // (a file can be dragged onto it)
+      named(row.querySelector(".mf-name"), f.name);
+      row.querySelector(".mf-n").textContent = n === 1 ? t("1 thing") : t("{0} things", n);
+      if (picking) { // (a tick at the start; tapping the row ticks it instead of opening the folder)
+        const tick = h(`<label class="mf-tick"><input type="checkbox"></label>`);
+        const box2 = tick.querySelector("input");
+        box2.setAttribute("aria-label", t("Select “{0}”", f.name));
+        const set = (on) => {
+          box2.checked = on;
+          row.classList.toggle("picked", on);
+          if (on) picking.ids.add(f.id); else picking.ids.delete(f.id);
+          picking.count();
+        };
+        box2.onchange = () => set(box2.checked);
+        set(picking.ids.has(f.id));
+        row.querySelector(".mf-folder").onclick = (e) => { e.preventDefault(); set(!box2.checked); };
+        delete row.dataset.drop;
+        row.prepend(tick);
+      }
+      if (many) {
+        const grip = h(`<button type="button" class="mf-grip">${icon("grip", 20)}</button>`);
+        grip.setAttribute("aria-label", t("Move “{0}”: drag it, or use the arrow keys", f.name));
+        grip.title = t("Drag to change the order");
+        row.append(grip);
+      }
+      list.append(row);
+    }
+    if (!picking) {
+      const add = h(`<button type="button" class="mf-new">${icon("plus", 20)} <span>New folder</span></button>`);
+      add.onclick = async () => { const id = await newFolder(lang, open ? open.id : "").catch((e) => { failed(e); return ""; }); if (id) onChange(id); };
+      list.append(add);
+      if (onPaste && feature("paste_text")) {
+        const paste = h(`<button type="button" class="mf-new mf-paste-row">${icon("copy", 20)} <span></span></button>`);
+        paste.querySelector("span").textContent = t("Paste text");
+        paste.onclick = () => pasteTextBox(onPaste);
+        list.append(paste);
+      }
+    }
+    box.append(list);
+    if (many) dragRows(list, lang);
+    if (refocus) {
+      const id = refocus;
+      refocus = "";
+      requestAnimationFrame(() => { const g = list.querySelector(`.mf-row[data-id="${id}"] .mf-grip`); if (g && g.isConnected) g.focus(); });
+    }
+    if (subs.length && counts[open ? open.id : ""]) { // (files here too: their heading, under the folders)
+      const loose = h(`<h3 class="mf-loose"></h3>`);
+      loose.textContent = open ? t("Also in {0}", open.name) : t("Not in a folder");
+      box.append(loose);
+    }
+  };
+  draw();
   return el;
 }
 
@@ -496,6 +624,16 @@ if (typeof document !== "undefined" && !document.getElementById("myfiles-style")
 .mf-sort { display: inline-flex; align-items: center; gap: var(--s-4); min-height: 44px; padding: 0; margin-top: var(--s-8); background: none;
   border: 0; border-radius: 0; color: var(--teal); font-size: var(--fs-14); font-weight: 600; }
 .mf-sort > svg { transform: rotate(90deg); }
+.mf-tools { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-16); }
+.mf-count { flex: 1; margin-top: var(--s-8); color: var(--ink-2); font-size: var(--fs-14); }
+.mf-del { color: var(--danger); }
+.mf-del:disabled { color: var(--ink-2); }
+.mf-tick { display: flex; align-items: center; justify-content: center; min-width: 44px; cursor: pointer; }
+.mf-tick > input { width: 20px; height: 20px; margin: 0; accent-color: var(--teal); }
+.mf-row.picked { background: var(--teal-tint); }
+.mf-paste-box { display: flex; flex-direction: column; gap: var(--s-8); }
+.mf-paste-box input { width: 100%; min-height: 44px; font-size: var(--fs-16); }
+.mf-paste-box textarea { min-height: 200px; font-size: var(--fs-16); line-height: var(--lh-text); }
 .mf-folders { display: flex; flex-direction: column; margin-top: var(--s-8); position: relative; }
 .mf-row { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
 .mf-row > .mf-folder { flex: 1; min-width: 0; border-bottom: 0; }

@@ -14,6 +14,13 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.89.1 — 2026-12-07
+
+- **Fixed:** Web app → YouTube: tapping a video sometimes showed "Getting captions…" and then nothing. When YouTube turns the web app away for a video, it now always says so (before, within 20 seconds of closing that message once, nothing was shown), and a request YouTube never answers stops after 20 seconds with "YouTube took too long to answer".
+- **Fixed:** **DLI chapter cards in Content → Words.** A chapter with a long name ("Disasters, accidents & weather · Level 1–1+") ran off both sides of its card, cutting off "Chapter", the number and the topic. Each card now shows the chapter, its number, its topic and, on a line of its own, its level, wrapped to fit on a computer and on a phone.
+- **Fixed:** **My files → PDF pages.** On pages with underlined words (as in the DLI books) the page's own print stayed on under Tamkeen's text, moved and doubled, so lines overlapped and some ran off the page. Now only Tamkeen's text shows, in place, with shaddas kept and Arabic words in the right order. A file added before this must be removed and added again to get the fixed pages.
+- **Fixed:** **My files → PDF pages.** Some words opened no popup when tapped, because a line box or an answer box lay over them. Every word on the page now opens its popup.
+
 ## v0.89.0 — 2026-12-07
 
 - **New:** **Your files as real pages.** A PDF (or a scanned PDF) added in My files shows its real pages, with their pictures, colours and layout, and every line of text on them is Tamkeen's own text in the same place: tap a word for its popup, save it, hear it. On a worksheet, the places for answers (blank lines, ____ gaps, boxes, empty table cells, tick boxes, the room under a question) get a box to type in right on the page, and your answers are kept with the file. A Page / Text switch keeps the plain text one tap away. The pages are kept on this device only.
