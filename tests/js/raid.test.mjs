@@ -215,3 +215,42 @@ test("a boss's drawn strips have the frames raid.js expects (BOSS_ART: attack an
     }
   }
 });
+
+test("patterns (decisions 85-89): three per boss, never before two ordinary moves, never the same one twice running", () => {
+  for (const [id, b] of Object.entries(R.RAID_BOSSES)) {
+    assert.equal(b.patterns.length, 3, id);
+    for (const m of b.patterns) {
+      assert.ok(R.bossMove(m) && R.bossMove(m).pattern, `${id}: ${m} is a pattern move`);
+      assert.equal(R.moveBoss(m), id, `${m} belongs to ${id}`);
+      assert.ok(!b.moves.includes(m) && b.rage !== m);
+    }
+  }
+  const boss = R.raidBoss("marid", [{ cards: 0 }, { cards: 0 }]);
+  const pats = R.RAID_BOSSES.marid.patterns;
+  for (let i = 0; i < 40; i++) for (const since of [0, 1]) assert.ok(!pats.includes(R.nextBossMove(boss, () => i / 40, "crackle", since)), "not before two ordinary moves");
+  for (let i = 0; i < 40; i++) { const m = R.nextBossMove(boss, () => (i % 10) / 25, pats[0], 2); assert.notEqual(m, pats[0], "never the same pattern twice running"); }
+  // a long fight, the way crowdbattle.js keeps count: about one attack in four is a pattern
+  let seed = 7, since = 0, last = null, n = 0, run = 0, longest = 0;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 4000; i++) {
+    const m = R.nextBossMove(boss, rand, last, since);
+    const p = pats.includes(m);
+    n += p; since = p ? 0 : since + 1; last = m;
+    run = p ? run + 1 : 0; longest = Math.max(longest, run);
+  }
+  assert.equal(longest, 1, "never two patterns in a row");
+  assert.ok(n / 4000 > 0.18 && n / 4000 < 0.3, `a pattern ${(n / 40).toFixed(0)}% of the time`);
+});
+
+test("each boss attack's own art (decision 84 A): every file BOSS_FX lists is there, with its frames", () => {
+  const png = (p) => { const b = readFileSync(p); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
+  for (const [move, parts] of Object.entries(R.BOSS_FX)) {
+    assert.ok(R.isBossMove(move), move);
+    for (const [part, n] of Object.entries(parts)) {
+      assert.ok(["hit", "mark", "land"].includes(part), `${move}: ${part}`);
+      const { w, h } = png(new URL(`../../web/game-art/boss/fx/${move}_${part}.png`, import.meta.url));
+      assert.equal(w, h * n, `${move} ${part}: ${n} square frames in a row`);
+    }
+  }
+  for (const id of Object.keys(R.RAID_BOSSES)) assert.ok(/^#[0-9a-f]{6}$/.test(R.lookOf(R.RAID_BOSSES[id].moves[0]).fill), `${id} has its own warning colour`);
+});
