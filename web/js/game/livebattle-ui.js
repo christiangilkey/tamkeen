@@ -1231,7 +1231,8 @@ export function runLiveBattle(setup, vocab) {
       const warn = !z.landed;
       const look = lookOf(z.move);
       const since = z.t - z.warn;
-      const a = warn ? 0.3 + 0.2 * z.warnT + 0.06 * Math.sin(now / 70) : Math.max(0, 0.6 - since * 1.2);
+      // (stronger since the owner's phone shots, 2026-12-07: the old 0.3 tint was lost on the busy forest floor)
+      const a = warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : Math.max(0, 0.7 - since * 1.2);
       if (a <= 0.01) continue;
       const k = warn ? 0 : Math.max(0, Math.min(1, since / 0.8)); // a ring's or sweep's wave, as it runs
       ctx.save();
@@ -1246,15 +1247,16 @@ export function runLiveBattle(setup, vocab) {
       }
       ctx.beginPath();
       zonePath(z, warn, k, view);
+      if (warn) { ctx.fillStyle = `rgba(46, 34, 47, ${0.3 * Math.min(1, a * 1.6)})`; ctx.fill("nonzero"); } // a dark wash first: the colour stands out on any ground
       ctx.fillStyle = rgba(warn ? look.fill : look.hi, a);
-      ctx.fill("evenodd");
+      ctx.fill("nonzero"); // (crossing parts join: every part is drawn the same way round, holes the other way)
       const marks = warn ? bossArt(z.move, "mark") : null;
       if (marks) { // the move's own marks, on a grid fixed to the ground so they don't swim, inside the shape only
         ctx.save();
-        ctx.clip("evenodd");
+        ctx.clip("nonzero");
         const box = zoneBox(z, view), size = marks.img.height, step = Math.max(12, size + 4);
         const f = Math.floor(now / 120) % marks.frames;
-        ctx.globalAlpha = 0.7 + 0.3 * z.warnT;
+        ctx.globalAlpha = 0.8 + 0.2 * z.warnT;
         for (let y = Math.floor(box.y0 / step) * step; y < box.y1; y += step) {
           for (let x = Math.floor(box.x0 / step) * step + ((y / step) % 2 ? step / 2 : 0); x < box.x1; x += step) {
             ctx.drawImage(marks.img, ((f + Math.abs(Math.round(x + y)) % marks.frames) % marks.frames) * size, 0, size, size, Math.round(x - size / 2), Math.round(y - size / 2), size, size);
@@ -1262,8 +1264,9 @@ export function runLiveBattle(setup, vocab) {
         }
         ctx.restore();
       }
+      if (warn) { ctx.lineWidth = 3; ctx.strokeStyle = rgba(look.hi, Math.min(0.9, a * 1.5)); ctx.stroke(); } // a bright rim in its own colour, so the shape's outline reads
       ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(229, 72, 77, ${Math.min(0.95, a * 2.4)})`; // the thin red edge (the owner, decision 84 A)
+      ctx.strokeStyle = `rgba(229, 72, 77, ${Math.min(1, a * 2.4)})`; // the thin red edge (the owner, decision 84 A), on the rim
       ctx.stroke();
       if (warn && z.kind === "circle" && z.n) { // a numbered hop (Hop Trail): which lands first
         const lab = pixelNumber(String(z.n), "#ffffff");
@@ -1278,7 +1281,7 @@ export function runLiveBattle(setup, vocab) {
   /** The part of the ground a zone can cover, cut to what is on screen. */
   function zoneBox(z, view) {
     const r = z.kind === "circle" ? z.r : z.kind === "petals" ? z.r + z.pr * 1.5 : z.kind === "spiral" ? SPIRAL_MAX + z.w : z.kind === "cross" || z.kind === "line" ? z.len
-      : z.kind === "bands" ? z.r0 + (z.n - 1) * z.step + z.w : z.kind === "cone" ? z.r : null;
+      : z.kind === "bands" ? z.r0 + (z.n - 1) * z.apart + z.w : z.kind === "cone" ? z.r : null;
     if (r == null) return view;
     return { x0: Math.max(view.x0, z.x - r), y0: Math.max(view.y0, z.y - r), x1: Math.min(view.x1, z.x + r), y1: Math.min(view.y1, z.y + r) };
   }
@@ -1330,12 +1333,14 @@ export function runLiveBattle(setup, vocab) {
         break;
       }
       case "petals":
+        if (z.heart) { ctx.moveTo(z.x + z.heart, z.y); ctx.arc(z.x, z.y, z.heart, 0, Math.PI * 2); }
         for (let i = 0; i < z.n; i++) {
           const ang = z.rot + (i * 2 * Math.PI) / z.n, cx = z.x + Math.cos(ang) * z.r, cy = z.y + Math.sin(ang) * z.r, rx = z.pr * 1.5;
           ctx.moveTo(cx + Math.cos(ang) * rx, cy + Math.sin(ang) * rx); ctx.ellipse(cx, cy, rx, z.pr * 0.75, ang, 0, Math.PI * 2);
         }
         break;
-      case "spiral":
+      case "spiral": {
+        let turnWay = 0; // which way round the arms run, so the middle's disc joins them (filled "nonzero")
         for (let arm = 0; arm < z.arms; arm++) {
           const base = z.rot + (arm * 2 * Math.PI) / z.arms, left = [], right = [];
           for (let th = 0; SPIRAL_R0 + z.pitch * th <= SPIRAL_MAX; th += 0.12) {
@@ -1345,9 +1350,13 @@ export function runLiveBattle(setup, vocab) {
             const nx = -ty / tl, ny = tx / tl, px = z.x + Math.cos(ang) * r, py = z.y + Math.sin(ang) * r;
             left.push([px + nx * z.w / 2, py + ny * z.w / 2]); right.push([px - nx * z.w / 2, py - ny * z.w / 2]);
           }
-          if (left.length > 1) poly([...left, ...right.reverse()]);
+          const pts = [...left, ...right.reverse()];
+          if (pts.length > 2) { poly(pts); for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length]; turnWay += ax * by - bx * ay; } }
         }
+        const rm = SPIRAL_R0 + z.w / 2; // where the arms meet
+        ctx.moveTo(z.x + rm, z.y); ctx.arc(z.x, z.y, rm, 0, Math.PI * 2, turnWay < 0);
         break;
+      }
       case "cross":
         for (let i = 0; i < z.n; i++) {
           const ang = z.rot + (i * 2 * Math.PI) / z.n, f = { c: Math.cos(ang), s: Math.sin(ang) };
@@ -1356,9 +1365,9 @@ export function runLiveBattle(setup, vocab) {
         break;
       case "bands":
         for (let i = 0; i < z.n; i++) {
-          const r = z.r0 + i * z.step;
+          const r = z.r0 + i * z.apart;
           ctx.moveTo(z.x + r + z.w / 2, z.y); ctx.arc(z.x, z.y, r + z.w / 2, 0, Math.PI * 2);
-          ctx.moveTo(z.x + Math.max(1, r - z.w / 2), z.y); ctx.arc(z.x, z.y, Math.max(1, r - z.w / 2), 0, Math.PI * 2, true);
+          if (r - z.w / 2 > 0) { ctx.moveTo(z.x + r - z.w / 2, z.y); ctx.arc(z.x, z.y, r - z.w / 2, 0, Math.PI * 2, true); } // (the first: a disc)
         }
         break;
       default: ctx.arc(z.x, z.y, z.r || 16, 0, Math.PI * 2);

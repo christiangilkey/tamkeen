@@ -304,11 +304,13 @@ const patternZones = (boss, id, r = 0.5) => {
   const b = make(3, { boss, map: big(), rand: () => r });
   b.players.forEach((p, i) => { const f = current(p.inst, "me"); f.x = b.boss.x + 60 + i * 30; f.y = b.boss.y + 40 - i * 25; });
   const ev = CB.openZones(b, id);
-  return { b, zones: b.zones.slice(-ev[0].zones) };
+  const fs = b.players.map((p) => current(p.inst, "me"));
+  const mid = { x: fs.reduce((t, f) => t + f.x, 0) / fs.length, y: fs.reduce((t, f) => t + f.y, 0) / fs.length };
+  return { b, mid, zones: b.zones.slice(-ev[0].zones) };
 };
 const SLOWEST = 66; // px a second: about the slowest creature ((60 + spd * 2.5) * 0.78 with spd near 0)
 const ROOM = 8;     // a safe spot counts only with this much safe ground round it
-function wayOut(z) { // the farthest any spot of the zone (32-150 px from its middle) is from a roomy safe spot
+function wayOut(z) { // the farthest any spot of the zone (within 150 px of its middle, where the players are) is from a roomy safe spot
   const roomy = [], ext = 240;
   for (let x = -ext; x <= ext; x += 4) for (let y = -ext; y <= ext; y += 4) {
     const px = z.x + x, py = z.y + y;
@@ -320,7 +322,7 @@ function wayOut(z) { // the farthest any spot of the zone (32-150 px from its mi
   let worst = 0, inside = 0;
   for (let x = -150; x <= 150; x += 8) for (let y = -150; y <= 150; y += 8) {
     const d = Math.hypot(x, y);
-    if (d > 150 || d < 32 || !CB.inPattern(z, z.x + x, z.y + y)) continue;
+    if (d > 150 || !CB.inPattern(z, z.x + x, z.y + y)) continue;
     inside++;
     let best = Infinity;
     for (const [qx, qy] of roomy) best = Math.min(best, Math.hypot(qx - z.x - x, qy - z.y - y));
@@ -335,7 +337,7 @@ test("boss patterns: two steps, the second shown as the first lands; every spot 
     for (const id of def.patterns) {
       assert.ok(bossMove(id).pattern, id);
       for (const r of [0.13, 0.87]) {
-        const { zones } = patternZones(boss, id, r);
+        const { zones, mid } = patternZones(boss, id, r);
         if (bossMove(id).zone.kind === "trail") { // numbered spots landing one after another
           assert.deepEqual(zones.map((z) => z.n), [1, 2, 3, 4], id);
           assert.ok(zones[0].warn >= 1.3 && zones.every((z, i) => !i || z.warn > zones[i - 1].warn), `${id}: in turn`);
@@ -343,6 +345,9 @@ test("boss patterns: two steps, the second shown as the first lands; every spot 
         }
         assert.equal(zones.length, 2, id);
         const [one, two] = zones;
+        // centred on the players, not the boss: the whole shape shows on a phone (the owner, 2026-12-07)
+        assert.ok(Math.hypot(one.x - mid.x, one.y - mid.y) < 0.01 && Math.hypot(two.x - mid.x, two.y - mid.y) < 0.01, `${id}: centred on the players`);
+        assert.ok(CB.inPattern(one, mid.x, mid.y) || CB.inPattern(two, mid.x, mid.y), `${id}: no calm eye where the players stand`);
         assert.ok(one.warn >= 1.3 && two.warn >= 1.3, `${id}: at least 1.3 s of warning each`);
         assert.equal(two.t, -one.warn, `${id}: step 2 waits, then shows as step 1 lands`);
         const ways = zones.map(wayOut);
@@ -354,7 +359,7 @@ test("boss patterns: two steps, the second shown as the first lands; every spot 
         // step 2 covers what step 1 left (in the band round the middle, where the players are)
         const left = ways[0].roomy.filter(([x, y]) => { const d = Math.hypot(x - one.x, y - one.y); return d >= 32 && d <= 120; });
         const share = left.filter(([x, y]) => CB.inPattern(two, x, y)).length / left.length;
-        const around = ["petals", "cross"].includes(one.kind); // these leave the boss's own middle calm
+        const around = ["petals", "cross"].includes(one.kind); // these turn, so wedges between the arms stay calm both times
         assert.ok(share >= (around ? 0.4 : 0.9), `${id}: step 2 covers ${(share * 100).toFixed(0)}% of what step 1 left`);
       }
     }

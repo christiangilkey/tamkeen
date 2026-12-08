@@ -135,22 +135,23 @@ export const BOSS_MOVES = [
   // two steps, the second over the gaps the first left (it shows as the first lands), or a row of spots landing one
   // after another. `pattern: true`; the shapes (crowdbattle.js openZones, inside): stripes (width w every `period`
   // px, at `angle`: a number of degrees, or "diag"/"any"), grid (stripes both ways), checker (squares of `cell`),
-  // half (one side of a line through the players), petals (n of them `r` from the boss, `pr` wide), spiral (`arms`
-  // from the boss, `pitch` px further out a radian), cross (arms w wide from the boss), bands (n rings w wide, `step`
-  // apart), trail (n circles of r from the boss to a player). Every safe gap is at least 2 tiles (32 px) wide once a
+  // half (one side of a line through the players), petals (n of them `r` out, `pr` wide, round a `heart`), spiral
+  // (`arms`, `pitch` px further out a radian), cross (arms w wide), bands (n rings w wide, `apart` px apart, the first
+  // a disc in the middle), trail (n circles of r from the boss to a player). All but the trail are centred on the
+  // players' middle, so the whole shape shows on a phone (the owner, 2026-12-07). Every safe gap is at least 2 tiles (32 px) wide once a
   // creature's body (8 px a side) is taken off, and step 1 warns PATTERN_WARN_S, step 2 PATTERN_STEP_S.
   bm("fog_creep", "Fog Creep", "dusk", 42, { kind: "half" }, { pattern: true, text: "Word fog creeps over half the arena, then the other half. Cross the line in time." }),
   bm("word_lattice", "Word Lattice", "dusk", 40, { kind: "checker", cell: 48 }, { pattern: true, text: "Word tiles light up like a checkerboard, then the other squares. Hop to a dark square." }),
-  bm("forgotten_mandala", "Forgotten Mandala", "dusk", 44, { kind: "petals", n: 8, r: 108, pr: 24 }, { pattern: true, text: "Eight fog petals bloom round The Forgetting, then turn. Stand between the petals." }),
+  bm("forgotten_mandala", "Forgotten Mandala", "dusk", 44, { kind: "petals", n: 5, r: 72, pr: 20, heart: 22 }, { pattern: true, text: "A fog flower blooms round you, five petals and a heart, then turns. Stand between the petals." }),
   bm("storm_stripes", "Storm Stripes", "spark", 45, { kind: "stripes", w: 28, period: 76, angle: "diag" }, { pattern: true, text: "Lightning strikes in stripes across the arena, then the stripes in between. Step across." }),
-  bm("spilled_spiral", "Spilled Spiral", "spark", 45, { kind: "spiral", arms: 3, w: 22, pitch: 34 }, { pattern: true, text: "Three arms of glowing letters spiral out of the bottle, then turn. Stand between the arms." }),
+  bm("spilled_spiral", "Spilled Spiral", "spark", 45, { kind: "spiral", arms: 3, w: 22, pitch: 34 }, { pattern: true, text: "Three arms of glowing letters spiral out round you, then turn. Stand between the arms." }),
   bm("bottle_grid", "Bottle Grid", "spark", 42, { kind: "grid", w: 14, period: 64 }, { pattern: true, text: "Bolts strike a grid of lines, then the grid shifts. Stand inside a square." }),
   bm("fire_lanes", "Fire Lanes", "ember", 45, { kind: "stripes", w: 28, period: 76, angle: 0 }, { pattern: true, text: "Lanes of fire burn across the arena, then the lanes in between. Step across." }),
-  bm("ember_cross", "Ember Cross", "ember", 45, { kind: "cross", arms: 4, w: 30 }, { pattern: true, text: "A cross of flame shoots out from the Ifrit, then it turns. Stand between the arms." }),
-  bm("lantern_rings", "Lantern Rings", "ember", 44, { kind: "bands", n: 4, w: 24, step: 72, r0: 44 }, { pattern: true, text: "Rings of fire burn round the Ifrit, then the rings in between. Stand between the rings." }),
-  bm("thorn_mandala", "Thorn Mandala", "grove", 44, { kind: "petals", n: 6, r: 84, pr: 26 }, { pattern: true, text: "A flower of thorn petals blooms round the Si'lat, then turns. Stand between the petals." }),
+  bm("ember_cross", "Ember Cross", "ember", 45, { kind: "cross", arms: 4, w: 30 }, { pattern: true, text: "A cross of flame bursts out round you, then it turns. Stand between the arms." }),
+  bm("lantern_rings", "Lantern Rings", "ember", 44, { kind: "bands", n: 3, w: 24, apart: 72, r0: 0 }, { pattern: true, text: "Rings of fire burn round you, then the rings in between. Stand between the rings." }),
+  bm("thorn_mandala", "Thorn Mandala", "grove", 44, { kind: "petals", n: 6, r: 84, pr: 22, heart: 28 }, { pattern: true, text: "A flower of thorn petals blooms round you, then turns. Stand between the petals." }),
   bm("vine_lattice", "Vine Lattice", "grove", 40, { kind: "grid", w: 14, period: 64, angle: 45 }, { pattern: true, text: "Thorny vines criss-cross the arena, then shift. Stand inside a diamond." }),
-  bm("bramble_spiral", "Bramble Spiral", "grove", 45, { kind: "spiral", arms: 2, w: 24, pitch: 24 }, { pattern: true, text: "Two bramble arms grow out in a spiral, then turn. Stand between the arms." }),
+  bm("bramble_spiral", "Bramble Spiral", "grove", 45, { kind: "spiral", arms: 2, w: 24, pitch: 24 }, { pattern: true, text: "Two bramble arms grow out in a spiral round you, then turn. Stand between the arms." }),
   bm("missing_half", "Missing Half", "dusk", 42, { kind: "half" }, { pattern: true, text: "The shadow of its missing half falls over one side of the arena, then the other. Cross the line in time." }),
   bm("hop_trail", "Hop Trail", "dusk", 38, { kind: "trail", n: 4, r: 24 }, { pattern: true, text: "It hops toward one player; each landing spot is numbered and lands in turn. Get off the row." }),
   bm("split_stripes", "Split Stripes", "dusk", 45, { kind: "stripes", w: 28, period: 76, angle: 90 }, { pattern: true, text: "Upright stripes of fog, then the stripes in between. Step across." }),
@@ -159,7 +160,7 @@ export const PATTERN_WARN_S = 1.4;  // a pattern's first step warns this long
 export const PATTERN_STEP_S = 1.3;  // its second step (or each further spot of a trail): shown as the one before lands, this long
 export const TRAIL_STEP_S = 0.45;   // a trail's spots land this far apart
 export const HALF_REACH = 100;      // px: a "half" covers this far past its line (from its middle, the slowest creature gets out in about 1 s of its 1.3)
-export const SPIRAL_R0 = 20, SPIRAL_MAX = 240; // px: a spiral's arms start this far from the boss and end this far out
+export const SPIRAL_R0 = 0, SPIRAL_MAX = 200;  // px: a spiral's arms start in its middle (no calm eye) and end this far out
 export const PATTERN_EVERY = 2;     // at least this many ordinary moves between two patterns...
 export const PATTERN_CHANCE = 0.4;  // ...then each attack is a pattern this often (in a rage too): about one attack in four
 export const bossMove = (id) => BOSS_MOVES.find((m) => m.id === id) || null;

@@ -188,7 +188,8 @@ export function openZones(b, moveId) {
   const zones = [];
   const put = (o) => zones.push({ ...base, id: ++b.seq, ...o });
   const dirTo = (f) => unit(f.x - boss.x, f.y - boss.y);
-  // a pattern: step 1 warns PATTERN_WARN_S; step 2 (`o2` changed) starts as step 1 lands (t below 0 until then)
+  // a pattern: step 1 warns PATTERN_WARN_S; step 2 (`o2` changed) starts as step 1 lands (t below 0 until then).
+  // Every pattern is centred on the players' middle (`mid`), never on the boss: the whole shape shows on a phone.
   const mid = { x: targets.reduce((t, x) => t + x.f.x, 0) / targets.length, y: targets.reduce((t, x) => t + x.f.y, 0) / targets.length };
   const turn = () => b.rand() * Math.PI * 2;
   const two = (o, o2) => { put({ ...o, warn: PATTERN_WARN_S }); put({ ...o, ...o2, t: -PATTERN_WARN_S, warn: PATTERN_STEP_S, step: 2 }); };
@@ -200,10 +201,10 @@ export function openZones(b, moveId) {
       two({ kind: z.kind, x: mid.x, y: mid.y, angle: a, w: z.w, period: z.period, off }, { off: off + z.period / 2 }); break;
     }
     case "checker": two({ kind: "checker", x: mid.x, y: mid.y, angle: 0, cell: z.cell, par: 0 }, { par: 1 }); break;
-    case "petals": { const rot = turn(); two({ kind: "petals", x: boss.x, y: boss.y, n: z.n, r: z.r, pr: z.pr, rot }, { rot: rot + Math.PI / z.n }); break; }
-    case "spiral": { const rot = turn(); two({ kind: "spiral", x: boss.x, y: boss.y, arms: z.arms, w: z.w, pitch: z.pitch, rot }, { rot: rot + Math.PI / z.arms }); break; }
-    case "cross": { const rot = Math.atan2(main.f.y - boss.y, main.f.x - boss.x); two({ kind: "cross", x: boss.x, y: boss.y, n: z.arms, w: z.w, len: 320, rot }, { rot: rot + Math.PI / z.arms }); break; }
-    case "bands": two({ kind: "bands", x: boss.x, y: boss.y, n: z.n, w: z.w, r0: z.r0, step: z.step }, { r0: z.r0 + z.step / 2 }); break;
+    case "petals": { const rot = turn(); two({ kind: "petals", x: mid.x, y: mid.y, n: z.n, r: z.r, pr: z.pr, heart: z.heart || 0, rot }, { rot: rot + Math.PI / z.n }); break; }
+    case "spiral": { const rot = turn(); two({ kind: "spiral", x: mid.x, y: mid.y, arms: z.arms, w: z.w, pitch: z.pitch, rot }, { rot: rot + Math.PI / z.arms }); break; }
+    case "cross": { const rot = turn(); two({ kind: "cross", x: mid.x, y: mid.y, n: z.arms, w: z.w, len: 200, rot }, { rot: rot + Math.PI / z.arms }); break; }
+    case "bands": two({ kind: "bands", x: mid.x, y: mid.y, n: z.n, w: z.w, r0: z.r0, apart: z.apart }, { r0: z.r0 + z.apart / 2 }); break;
     case "trail": // its hops toward one player, numbered, landing one after another
       for (let i = 0; i < z.n; i++) { const k = (i + 1) / z.n; put({ kind: "circle", x: boss.x + (main.f.x - boss.x) * k, y: boss.y + (main.f.y - boss.y) * k, r: z.r, warn: PATTERN_WARN_S + i * TRAIL_STEP_S, n: i + 1 }); }
       break;
@@ -256,6 +257,7 @@ export function inPattern(z, x, y) {
       return false;
     }
     case "petals":
+      if (z.heart && Math.hypot(dx, dy) <= z.heart + BODY) return true; // its heart: no calm eye in the players' middle
       for (let i = 0; i < z.n; i++) {
         const a = z.rot + (i * 2 * Math.PI) / z.n, px = dx - Math.cos(a) * z.r, py = dy - Math.sin(a) * z.r;
         const p = px * Math.cos(a) + py * Math.sin(a), q = across(px, py, a);
@@ -264,6 +266,7 @@ export function inPattern(z, x, y) {
       return false;
     case "spiral": {
       const d = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+      if (d <= SPIRAL_R0 + z.w / 2 + BODY) return true; // where the arms meet, in the middle
       for (let k = 0; k < z.arms; k++) {
         for (let th = wrap(ang - z.rot - (k * 2 * Math.PI) / z.arms, 2 * Math.PI); ; th += 2 * Math.PI) {
           const r = SPIRAL_R0 + z.pitch * th;
@@ -279,7 +282,7 @@ export function inPattern(z, x, y) {
         if (along >= -BODY && along <= z.len && Math.abs(across(dx, dy, a)) <= z.w / 2 + BODY) return true;
       }
       return false;
-    case "bands": { const d = Math.hypot(dx, dy); for (let i = 0; i < z.n; i++) if (Math.abs(d - (z.r0 + i * z.step)) <= z.w / 2 + BODY) return true; return false; }
+    case "bands": { const d = Math.hypot(dx, dy); for (let i = 0; i < z.n; i++) if (Math.abs(d - (z.r0 + i * z.apart)) <= z.w / 2 + BODY) return true; return false; }
     default: return false;
   }
 }
@@ -678,7 +681,10 @@ export function result(b, id = b.me) {
 const FIXED = new Set(["side", "index", "name", "look", "type", "species", "moves", "atk", "def", "spd", "hungry"]);
 const FX_KEYS = ["id", "kind", "form", "side", "move", "element", "x", "y", "dx", "dy", "r", "blast", "len", "half", "width", "warn", "t", "landed", "done", "speed", "turn"];
 const ZONE_KEYS = ["id", "move", "element", "kind", "t", "warn", "landed", "x", "y", "r", "r0", "r1", "gap", "gapAt", "dx", "dy", "w", "len", "half", "a0", "turn",
-  "angle", "period", "off", "cell", "par", "n", "pr", "rot", "arms", "pitch", "step"];
+  "angle", "period", "off", "cell", "par", "n", "pr", "heart", "rot", "arms", "pitch", "apart", "step"];
+// a shape's sizes as they arrive, kept within what any boss move uses (a huge count or a tiny period would make the
+// drawing loop for ever)
+const ZONE_LIMITS = { n: [0, 12], arms: [0, 6], pr: [0, 80], heart: [0, 80], pitch: [8, 120], period: [16, 400], cell: [16, 200], apart: [16, 200], w: [0, 160], len: [0, 600], r: [0, 400], r0: [0, 400], r1: [0, 600] };
 const BOSS_KEYS = ["x", "y", "face", "hp", "max"];
 const round = (v) => (finite(v) ? Math.round(v * 100) / 100 : v);
 
@@ -728,7 +734,7 @@ export function applySnapshot(b, s, myId = b.me) {
     b.boss.hurt = s.boss.hurt === true ? { t: 0 } : null;
   }
   if (Array.isArray(s.zones)) b.zones = s.zones.slice(0, MAX_ZONES).filter((z) => isObj(z) && bossMove(z.move) && finite(z.x) && finite(z.y) && finite(z.t) && finite(z.warn))
-    .map((z) => { const o = { hit: [] }; for (const k of ZONE_KEYS) if (z[k] !== undefined && (typeof z[k] !== "number" || finite(z[k]))) o[k] = z[k]; o.kind = ZONE_KINDS.includes(z.kind) ? z.kind : "circle"; return o; });
+    .map((z) => { const o = { hit: [] }; for (const k of ZONE_KEYS) if (z[k] !== undefined && (typeof z[k] !== "number" || finite(z[k]))) o[k] = ZONE_LIMITS[k] && finite(z[k]) ? clamp(z[k], ...ZONE_LIMITS[k]) : z[k]; o.kind = ZONE_KINDS.includes(z.kind) ? z.kind : "circle"; return o; });
   if (isObj(s.players)) for (const p of b.players) {
     const x = s.players[p.id];
     if (!isObj(x)) continue;
