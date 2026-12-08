@@ -1,0 +1,5 @@
+# What is new in v0.89.1 (web/js/whatsnew.js).
+d5494823	Les vidéos YouTube ne restent plus bloquées sur « Récupération des sous-titres »
+c083d77e	Les cartes des chapitres DLI affichent leur nom en entier
+c55d3f6b	Les pages PDF de Mes fichiers s'affichent proprement, sans texte en double
+32db1289	Chaque mot d'une page PDF de Mes fichiers ouvre sa fenêtre

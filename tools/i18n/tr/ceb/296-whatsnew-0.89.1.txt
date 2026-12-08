@@ -1,0 +1,5 @@
+# What is new in v0.89.1 (web/js/whatsnew.js).
+d5494823	Dili na ma-stuck ang mga video sa YouTube sa Getting captions
+c083d77e	Makita na ang tibuok ngalan sa mga chapter card sa DLI
+c55d3f6b	Limpyo na ang mga panid sa PDF sa My files, walay doble nga sinulat
+32db1289	Moabli na sa popup ang matag pulong sa panid sa PDF sa My files

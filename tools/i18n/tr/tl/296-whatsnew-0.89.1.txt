@@ -1,0 +1,5 @@
+# What is new in v0.89.1 (web/js/whatsnew.js).
+d5494823	Hindi na naiipit ang mga video sa YouTube sa Getting captions
+c083d77e	Buong pangalan na ang makikita sa mga chapter card ng DLI
+c55d3f6b	Malinis nang lumalabas ang mga pahina ng PDF sa My files, walang dobleng sulat
+32db1289	Nagbubukas na ng popup ang bawat salita sa pahina ng PDF sa My files

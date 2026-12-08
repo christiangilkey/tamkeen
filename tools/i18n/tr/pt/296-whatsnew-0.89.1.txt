@@ -1,0 +1,5 @@
+# What is new in v0.89.1 (web/js/whatsnew.js).
+d5494823	Os vídeos do YouTube não ficam mais presos em «Obtendo legendas»
+c083d77e	Os cartões dos capítulos DLI mostram o nome inteiro
+c55d3f6b	As páginas PDF em Meus arquivos aparecem limpas, sem texto duplicado
+32db1289	Cada palavra de uma página PDF em Meus arquivos abre sua janela

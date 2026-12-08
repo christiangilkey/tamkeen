@@ -1,0 +1,5 @@
+# What is new in v0.89.1 (web/js/whatsnew.js).
+d5494823	Los vídeos de YouTube ya no se quedan en «Obteniendo subtítulos»
+c083d77e	Las tarjetas de capítulos de DLI muestran su nombre completo
+c55d3f6b	Las páginas PDF de Mis archivos se ven limpias, sin texto duplicado
+32db1289	Cada palabra de una página PDF de Mis archivos abre su ventana

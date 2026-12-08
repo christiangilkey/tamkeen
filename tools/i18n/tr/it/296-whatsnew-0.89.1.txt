@@ -1,0 +1,5 @@
+# What is new in v0.89.1 (web/js/whatsnew.js).
+d5494823	I video di YouTube non restano più bloccati su «Recupero sottotitoli»
+c083d77e	Le schede dei capitoli DLI mostrano il nome intero
+c55d3f6b	Le pagine PDF in I miei file appaiono pulite, senza testo doppio
+32db1289	Ogni parola di una pagina PDF in I miei file apre la sua finestra

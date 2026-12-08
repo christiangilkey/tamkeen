@@ -1,0 +1,5 @@
+# What is new in v0.89.1 (web/js/whatsnew.js).
+d5494823	YouTube-Videos bleiben nicht mehr bei „Untertitel werden geladen“ hängen
+c083d77e	DLI-Kapitelkarten zeigen ihren ganzen Namen
+c55d3f6b	PDF-Seiten in Meine Dateien erscheinen sauber, ohne doppelten Druck
+32db1289	Jedes Wort auf einer PDF-Seite in Meine Dateien öffnet sein Fenster

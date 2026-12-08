@@ -1,0 +1,5 @@
+# What is new in v0.89.1 (web/js/whatsnew.js).
+d5494823	YouTube 视频不再卡在“正在获取字幕”
+c083d77e	DLI 章节卡片会显示完整名称
+c55d3f6b	“我的文件”里的 PDF 页面显示干净，不再有重叠文字
+32db1289	“我的文件”里 PDF 页面上的每个词都能打开弹窗
