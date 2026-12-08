@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { newGenome } from "../../web/js/game/genome.js";
 import { TILE, current } from "../../web/js/game/livebattle.js";
 import * as CB from "../../web/js/game/crowdbattle.js";
-import { BOSS_MOVES, RAID_BOSSES, bossMove, isBossMove, raidHealth } from "../../web/js/game/raid.js";
+import { BOSS_MOVES, LOST_WORDS, RAID_BOSSES, bossMove, isBossMove, raidHealth } from "../../web/js/game/raid.js";
 import { partyLink, teamFrom } from "../../web/js/game/partylive.js";
 
 const DT = 1 / 30;
@@ -300,8 +300,8 @@ test("pictures carry the puzzles: the guest's own word lands on its patches; the
 
 // Boss patterns (decisions 85-89): every boss's three, in two steps, each step with a way out in its warning's time.
 const big = () => { const m = field(); const cols = 90, rows = 54; return { ...m, cols, rows, width: cols * TILE, height: rows * TILE, tiles: Array(cols * rows).fill("grass"), propTiles: Array(cols * rows).fill(null) }; };
-const patternZones = (boss, id, r = 0.5) => {
-  const b = make(3, { boss, map: big(), rand: () => r });
+const patternZones = (boss, id, r = 0.5, lang = null) => {
+  const b = make(3, { boss, map: big(), rand: () => r, lang });
   b.players.forEach((p, i) => { const f = current(p.inst, "me"); f.x = b.boss.x + 60 + i * 30; f.y = b.boss.y + 40 - i * 25; });
   const ev = CB.openZones(b, id);
   const fs = b.players.map((p) => current(p.inst, "me"));
@@ -337,8 +337,9 @@ test("boss patterns: two steps, the second shown as the first lands; every spot 
     assert.equal(def.patterns.length, 3, `${boss} has three patterns`);
     for (const id of def.patterns) {
       assert.ok(bossMove(id).pattern, id);
-      for (const r of [0.13, 0.87]) {
-        const { zones, mid } = patternZones(boss, id, r);
+      const runs = bossMove(id).zone.kind === "word" ? LOST_WORDS.map((w) => [0.5, w.id]) : [[0.13], [0.87]]; // (every word)
+      for (const [r, lang] of runs) {
+        const { zones, mid } = patternZones(boss, id, r, lang);
         if (bossMove(id).zone.kind === "trail") { // numbered spots landing one after another
           assert.deepEqual(zones.map((z) => z.n), [1, 2, 3, 4], id);
           assert.ok(zones[0].warn >= 1.3 && zones.every((z, i) => !i || z.warn > zones[i - 1].warn), `${id}: in turn`);
@@ -361,7 +362,9 @@ test("boss patterns: two steps, the second shown as the first lands; every spot 
         const left = ways[0].roomy.filter(([x, y]) => { const d = Math.hypot(x - one.x, y - one.y); return d >= 32 && d <= 120; });
         const share = left.filter(([x, y]) => CB.inPattern(two, x, y)).length / left.length;
         const around = ["petals", "cross"].includes(one.kind); // these turn, so wedges between the arms stay calm both times
-        assert.ok(share >= (around ? 0.4 : 0.9), `${id}: step 2 covers ${(share * 100).toFixed(0)}% of what step 1 left`);
+        // (The Lost Word fogs only its own box in step 2: running right out of it is the other way out)
+        const least = around ? 0.4 : one.kind === "word" ? 0.75 : 0.9;
+        assert.ok(share >= least, `${id}${lang ? ` (${lang})` : ""}: step 2 covers ${(share * 100).toFixed(0)}% of what step 1 left`);
       }
     }
   }

@@ -24,7 +24,7 @@ import * as LB from "./livebattle.js";
 import * as battlemap from "./battlemap.js";
 import { BOSSES, matchup } from "./data.js";
 import { RAID_TIME_S, RAID_BOSSES, WARN_S, PATTERN_WARN_S, PATTERN_STEP_S, TRAIL_STEP_S, HALF_REACH, SPIRAL_R0, SPIRAL_MAX, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined,
-  raidBossName, MEANING_EVERY_S, MEANING_S, PATCH_AWAY, PATCH_R, SHIELD_AT, STONES, STONE_AWAY, STONE_R, STONE_RETRY_S, STUN_S, STUN_EXTRA, FOG_HIT, patchLabels } from "./raid.js";
+  raidBossName, MEANING_EVERY_S, MEANING_S, PATCH_AWAY, PATCH_R, SHIELD_AT, STONES, STONE_AWAY, STONE_R, STONE_RETRY_S, STUN_S, STUN_EXTRA, FOG_HIT, patchLabels, LOST_WORDS } from "./raid.js";
 
 export const LAG_S = 0.5;           // a player on another device: a little longer to answer (their verdict travels)
 export const SHOW_S = 0.5;          // a landed zone stays on screen this long
@@ -51,7 +51,7 @@ const farQuestion = () => ({ uid: null, prompt: "", sentence: "", options: ["", 
  *   me       the player on this device (their own words: `ask`); the others' questions wait for a verdict
  */
 export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "forgetting", me = null, ask = null, rand = Math.random, v2 = false,
-  ground = battlemap, timeLimit = RAID_TIME_S, dodges = true, autoAnswer = null, mode = "raid" } = {}) {
+  ground = battlemap, timeLimit = RAID_TIME_S, dodges = true, autoAnswer = null, mode = "raid", lang = null } = {}) {
   const arena = map || ground.generateMap(seed >>> 0);
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
   const master = raidBoss(RAID_BOSSES[boss] ? boss : "forgetting", players.map((p) => ({ cards: p.cards })));
@@ -62,6 +62,7 @@ export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "for
     mode, map: shared, width, height, rand, ground, time: 0, timeLimit, over: false, won: null, me, dodges, autoAnswer,
     boss: master, zones: [], nextBossAt: 3, lastMove: null, sincePattern: 0, seq: 0, quizzes: {}, players: [], byId: new Map(), ask,
     v2: !!v2, rage: false, events: [], nextMeaningAt: MEANING_EVERY_S, shield: null, shieldDone: false, stunUntil: 0,
+    lang: typeof lang === "string" ? lang : null, // (the script the host is learning: The Lost Word writes "word" in it)
   };
   players.slice(0, 8).forEach((p, i) => addFighter(b, p, i));
   return b;
@@ -172,7 +173,7 @@ function bossThink(b, h, events) {
 /** How long a move takes from its first warning to its last landing (a pattern's second step lands later). */
 export const moveSpan = (m) => !m || !m.zone ? WARN_S : !m.pattern ? m.warn || WARN_S
   : m.zone.kind === "trail" ? PATTERN_WARN_S + (m.zone.n - 1) * TRAIL_STEP_S : PATTERN_WARN_S + PATTERN_STEP_S;
-const PATTERN_KINDS = new Set(["half", "stripes", "grid", "checker", "petals", "spiral", "cross", "bands"]);
+const PATTERN_KINDS = new Set(["half", "stripes", "grid", "checker", "petals", "spiral", "cross", "bands", "word"]);
 export const ZONE_KINDS = ["circle", "ring", "line", "cone", "sweep", "safe", ...PATTERN_KINDS];
 
 /** The danger zones of a boss move, shown WARN_S before they land (exported for the tests). */
@@ -204,6 +205,10 @@ export function openZones(b, moveId) {
     case "petals": { const rot = turn(); two({ kind: "petals", x: mid.x, y: mid.y, n: z.n, r: z.r, pr: z.pr, heart: z.heart || 0, rot }, { rot: rot + Math.PI / z.n }); break; }
     case "spiral": { const rot = turn(); two({ kind: "spiral", x: mid.x, y: mid.y, arms: z.arms, w: z.w, pitch: z.pitch, rot }, { rot: rot + Math.PI / z.arms }); break; }
     case "cross": { const rot = turn(); two({ kind: "cross", x: mid.x, y: mid.y, n: z.arms, w: z.w, len: 200, rot }, { rot: rot + Math.PI / z.arms }); break; }
+    case "word": { // The Lost Word: the word, then everything round it but the word (its track)
+      const at = LOST_WORDS.findIndex((w) => w.id === b.lang), glyph = at >= 0 ? at : Math.floor(b.rand() * LOST_WORDS.length);
+      two({ kind: "word", x: mid.x, y: mid.y, glyph, cell: z.cell, r: WORD_MARGIN, neg: 0 }, { neg: 1 }); break;
+    }
     case "bands": two({ kind: "bands", x: mid.x, y: mid.y, n: z.n, w: z.w, r0: z.r0, apart: z.apart }, { r0: z.r0 + z.apart / 2 }); break;
     case "trail": // its hops toward one player, numbered, landing one after another
       for (let i = 0; i < z.n; i++) { const k = (i + 1) / z.n; put({ kind: "circle", x: boss.x + (main.f.x - boss.x) * k, y: boss.y + (main.f.y - boss.y) * k, r: z.r, warn: PATTERN_WARN_S + i * TRAIL_STEP_S, n: i + 1 }); }
@@ -247,6 +252,7 @@ export function openZones(b, moveId) {
 export const HIT_R = 5;  // px: its radius (10 px across)
 export const HIT_UP = 4; // px: its middle, this far above the feet (the bottom of the body, on its shadow)
 const BODY = HIT_R;
+const WORD_MARGIN = 24; // px: The Lost Word's step 2 fogs this far round the word's box
 // points on the hitbox's edge, for shapes whose grown outline isn't simple (petals, checker squares)
 const RIM = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4) * HIT_R, Math.sin((i * Math.PI) / 4) * HIT_R]);
 const wrap = (v, p) => ((v % p) + p) % p;
@@ -297,6 +303,27 @@ export function inPattern(z, x, y, pad = HIT_R) {
       }
       return false;
     case "bands": { const d = Math.hypot(dx, dy); for (let i = 0; i < z.n; i++) if (Math.abs(d - (z.r0 + i * z.apart)) <= z.w / 2 + BODY) return true; return false; }
+    case "word": {
+      const g = LOST_WORDS[z.glyph]; if (!g) return false;
+      const cell = z.cell, cols = g.rows[0].length, rows = g.rows.length, ox = -cols * cell / 2, oy = -rows * cell / 2;
+      const on = (i, j) => j >= 0 && j < rows && i >= 0 && i < cols && g.rows[j][i] === "#";
+      const at = (px, py) => on(Math.floor((px - ox) / cell), Math.floor((py - oy) / cell)); // (a point on a stroke)
+      if (!z.neg) { // step 1: the hitbox touches a stroke
+        if (!pad) return at(dx, dy);
+        for (let i = Math.floor((dx - pad - ox) / cell); i <= Math.floor((dx + pad - ox) / cell); i++) {
+          for (let j = Math.floor((dy - pad - oy) / cell); j <= Math.floor((dy + pad - oy) / cell); j++) {
+            if (!on(i, j)) continue;
+            const qx = clamp(dx, ox + i * cell, ox + (i + 1) * cell), qy = clamp(dy, oy + j * cell, oy + (j + 1) * cell);
+            if (Math.hypot(dx - qx, dy - qy) <= pad) return true;
+          }
+        }
+        return false;
+      }
+      // step 2: fog over the word's box and `r` round it, all but the word: safe on the word's track, or out of the box
+      if (Math.abs(dx) > -ox + z.r + pad || Math.abs(dy) > -oy + z.r + pad) return false;
+      for (const [a, c] of [[0, 0], ...(pad ? RIM : [])]) if (!at(dx + a, dy + c)) return true;
+      return false;
+    }
     default: return false;
   }
 }
@@ -699,10 +726,10 @@ export function result(b, id = b.me) {
 const FIXED = new Set(["side", "index", "name", "look", "type", "species", "moves", "atk", "def", "spd", "hungry"]);
 const FX_KEYS = ["id", "kind", "form", "side", "move", "element", "x", "y", "dx", "dy", "r", "blast", "len", "half", "width", "warn", "t", "landed", "done", "speed", "turn"];
 const ZONE_KEYS = ["id", "move", "element", "kind", "t", "warn", "landed", "x", "y", "r", "r0", "r1", "gap", "gapAt", "dx", "dy", "w", "len", "half", "a0", "turn",
-  "angle", "period", "off", "cell", "par", "n", "pr", "heart", "rot", "arms", "pitch", "apart", "step"];
+  "angle", "period", "off", "cell", "par", "n", "pr", "heart", "rot", "arms", "pitch", "apart", "glyph", "neg", "step"];
 // a shape's sizes as they arrive, kept within what any boss move uses (a huge count or a tiny period would make the
 // drawing loop for ever)
-const ZONE_LIMITS = { n: [0, 12], arms: [0, 6], pr: [0, 80], heart: [0, 80], pitch: [8, 120], period: [16, 400], cell: [16, 200], apart: [16, 200], w: [0, 160], len: [0, 600], r: [0, 400], r0: [0, 400], r1: [0, 600] };
+const ZONE_LIMITS = { n: [0, 12], arms: [0, 6], pr: [0, 80], heart: [0, 80], pitch: [8, 120], period: [16, 400], cell: [16, 200], apart: [16, 200], w: [0, 160], len: [0, 600], r: [0, 400], r0: [0, 400], r1: [0, 600], glyph: [0, LOST_WORDS.length - 1] };
 const BOSS_KEYS = ["x", "y", "face", "hp", "max"];
 const round = (v) => (finite(v) ? Math.round(v * 100) / 100 : v);
 

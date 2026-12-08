@@ -12,7 +12,7 @@ import { fullMap, inputName } from "../padmap.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
 import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
-import { BOSS_FX, HALF_REACH, SPIRAL_MAX, SPIRAL_R0, bossMove, isBossMove, lookOf, raidBossName } from "./raid.js";
+import { BOSS_FX, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, bossMove, isBossMove, lookOf, raidBossName } from "./raid.js";
 import { WELL_KNOWN_XP, answerQuestion, battleWordsFor, finishBattle, pickQuestion } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
@@ -105,6 +105,35 @@ const FX_INFO = {
 const STRIKE_FALL = 0.13; // seconds a strike from above takes to fall: it starts this long before its area lands
 const SKY = 70;           // px a sky dive rises
 const BODY_UP = 22; // a creature's body: this far above its feet
+/** The Lost Word's outline: closed loops round its strokes (in grid cells), each running clockwise on the screen round
+ * a stroke and the other way round a hole, so filling "nonzero" gives the letters with their holes. Made once a word. */
+const wordLoops = (() => {
+  const made = new Map();
+  return (g) => {
+    if (made.has(g)) return made.get(g);
+    const on = (i, j) => j >= 0 && j < g.rows.length && i >= 0 && i < g.rows[0].length && g.rows[j][i] === "#";
+    const from = new Map(); // "x,y" -> edges starting there
+    const add = (x0, y0, x1, y1) => { const k = `${x0},${y0}`; if (!from.has(k)) from.set(k, []); from.get(k).push([x1, y1]); };
+    g.rows.forEach((row, j) => [...row].forEach((ch, i) => {
+      if (ch !== "#") return;
+      if (!on(i, j - 1)) add(i, j, i + 1, j);
+      if (!on(i + 1, j)) add(i + 1, j, i + 1, j + 1);
+      if (!on(i, j + 1)) add(i + 1, j + 1, i, j + 1);
+      if (!on(i - 1, j)) add(i, j + 1, i, j);
+    }));
+    const loops = [];
+    for (const [k, outs] of from) {
+      while (outs.length) {
+        const start = k.split(",").map(Number), pts = [start];
+        let [x, y] = outs.pop();
+        while (`${x},${y}` !== k) { pts.push([x, y]); const next = from.get(`${x},${y}`); if (!next || !next.length) break; [x, y] = next.pop(); }
+        loops.push(pts);
+      }
+    }
+    made.set(g, loops);
+    return loops;
+  };
+})();
 const VARIETY = feature("move_variety"); // the more kinds of attack, and areas shown by their art (a prototype)
 /** Which frame of an effect shows `ms` after it started (frames from..to of its strip), or -1 once a "once" effect is over. */
 function frameAt(info, frames, ms, from = 0, to = frames - 1) {
@@ -1251,13 +1280,17 @@ export function runLiveBattle(setup, vocab) {
       ctx.fillStyle = rgba(warn ? look.fill : look.hi, a);
       ctx.fill("nonzero"); // (crossing parts join: every part is drawn the same way round, holes the other way)
       const marks = warn ? bossArt(z.move, "mark") : null;
+      if (warn) { bossArt(z.move, "land"); bossArt(z.move, "hit"); } // fetched while it warns, so the first strike isn't missed
       if (marks) { // the move's own marks, on a grid fixed to the ground so they don't swim, inside the shape only
         ctx.save();
         ctx.clip("nonzero");
         const box = zoneBox(z, view), size = marks.img.height, step = Math.max(12, size + 4);
         const f = Math.floor(now / 120) % marks.frames;
         ctx.globalAlpha = 0.8 + 0.2 * z.warnT;
-        for (let y = Math.floor(box.y0 / step) * step; y < box.y1; y += step) {
+        if (z.kind === "circle" && size >= z.r * 1.5) { // a small spot gets one big sign of its own, in its middle (the owner, 2026-12-08: bolder)
+          ctx.restore(); ctx.save(); ctx.globalAlpha = 0.85 + 0.15 * z.warnT;
+          ctx.drawImage(marks.img, f * size, 0, size, size, Math.round(z.x - size / 2), Math.round(z.y - size / 2), size, size);
+        } else for (let y = Math.floor(box.y0 / step) * step; y < box.y1; y += step) {
           for (let x = Math.floor(box.x0 / step) * step + ((y / step) % 2 ? step / 2 : 0); x < box.x1; x += step) {
             ctx.drawImage(marks.img, ((f + Math.abs(Math.round(x + y)) % marks.frames) % marks.frames) * size, 0, size, size, Math.round(x - size / 2), Math.round(y - size / 2), size, size);
           }
@@ -1281,7 +1314,7 @@ export function runLiveBattle(setup, vocab) {
   /** The part of the ground a zone can cover, cut to what is on screen. */
   function zoneBox(z, view) {
     const r = z.kind === "circle" ? z.r : z.kind === "petals" ? z.r + z.pr * 1.5 : z.kind === "spiral" ? SPIRAL_MAX + z.w : z.kind === "cross" || z.kind === "line" ? z.len
-      : z.kind === "bands" ? z.r0 + (z.n - 1) * z.apart + z.w : z.kind === "cone" ? z.r : null;
+      : z.kind === "bands" ? z.r0 + (z.n - 1) * z.apart + z.w : z.kind === "cone" ? z.r : z.kind === "word" ? 200 : null;
     if (r == null) return view;
     return { x0: Math.max(view.x0, z.x - r), y0: Math.max(view.y0, z.y - r), x1: Math.min(view.x1, z.x + r), y1: Math.min(view.y1, z.y + r) };
   }
@@ -1370,6 +1403,13 @@ export function runLiveBattle(setup, vocab) {
           if (r - z.w / 2 > 0) { ctx.moveTo(z.x + r - z.w / 2, z.y); ctx.arc(z.x, z.y, r - z.w / 2, 0, Math.PI * 2, true); } // (the first: a disc)
         }
         break;
+      case "word": { // The Lost Word: its letters; step 2, the fog round them with the letters left clear
+        const g = LOST_WORDS[z.glyph]; if (!g) break;
+        const ox = z.x - (g.rows[0].length * z.cell) / 2, oy = z.y - (g.rows.length * z.cell) / 2;
+        if (z.neg) ctx.rect(ox - z.r, oy - z.r, g.rows[0].length * z.cell + 2 * z.r, g.rows.length * z.cell + 2 * z.r);
+        for (const loop of wordLoops(g)) poly((z.neg ? [...loop].reverse() : loop).map(([i, j]) => [ox + i * z.cell, oy + j * z.cell]));
+        break;
+      }
       default: ctx.arc(z.x, z.y, z.r || 16, 0, Math.PI * 2);
     }
   }

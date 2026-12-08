@@ -18,10 +18,10 @@ export const raidMap = (seed) => generateMap(seed >>> 0);
  *   transport partylive.realtimeLink(client, raid.raid), or a stand-in
  *   report(said)  raidsync.report(raid, said); won(result): called once if the raid was won (the week's reward)
  */
-export function raidNet({ raid, me, team, cards = 0, v2 = false, transport, report = async () => null, now, rand, makeMap = raidMap, online }) {
+export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, transport, report = async () => null, now, rand, makeMap = raidMap, online }) {
   const link = partyLink({
     me, host: raid.opener, members: raid.members.map((m) => ({ id: m.id, username: m.username })), kind: "raid", seed: raid.seed,
-    team, cards, v2, transport, engine: CB, makeMap, battleOpts: { boss: raid.boss }, rejoinS: REJOIN_S, report,
+    team, cards, v2, transport, engine: CB, makeMap, battleOpts: { boss: raid.boss, lang }, rejoinS: REJOIN_S, report, // (lang: whoever hosts writes The Lost Word in their own script)
     ...(now ? { now } : {}), ...(rand ? { rand } : {}), ...(online ? { online } : {}),
   });
   let crowd = null, face = null;
@@ -87,7 +87,7 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, transport, repo
  * owner can try a raid without gathering anyone). No server and no network; the same screen, the same rules. Nothing
  * is reported, and it never gives the week's reward (only battle XP for right answers, as any battle).
  */
-export function practiceNet({ boss, team, cards = 0, v2 = false, allies = [], makeMap = raidMap, seed = (Math.random() * 2 ** 32) >>> 0 }) {
+export function practiceNet({ boss, team, cards = 0, v2 = false, lang = null, allies = [], makeMap = raidMap, seed = (Math.random() * 2 ** 32) >>> 0 }) {
   const me = "me";
   let crowd = null;
   const forMe = (events) => (events || []).filter((e) => !e.player || e.player === me || e.player === "boss" || ["left", "back", "down", "stone-lit"].includes(e.kind));
@@ -97,7 +97,7 @@ export function practiceNet({ boss, team, cards = 0, v2 = false, allies = [], ma
     get battle() { return crowd; },
     start({ ask = null } = {}) {
       crowd = CB.newCrowdBattle({ players: [{ id: me, username: "", team, cards, v2 }, ...allies.map((a, i) => ({ id: `ally${i}`, username: a.username, team: a.team, cards: a.cards || cards, auto: true }))],
-        map: makeMap(seed), boss, me, ask, v2, autoAnswer: { right: 0.75, delay: 2.2 } });
+        map: makeMap(seed), boss, me, ask, v2, lang, autoAnswer: { right: 0.75, delay: 2.2 } });
       const p = crowd.byId.get(me), inst = p.inst;
       return {
         raid: true, mode: "raid", hints: 0, aiming: null,
