@@ -310,6 +310,7 @@ const patternZones = (boss, id, r = 0.5) => {
 };
 const SLOWEST = 66; // px a second: about the slowest creature ((60 + spd * 2.5) * 0.78 with spd near 0)
 const ROOM = 8;     // a safe spot counts only with this much safe ground round it
+// (CB.inPattern's default is the real hitbox: HIT_R round a point HIT_UP above the feet, as zonesTick judges a hit)
 function wayOut(z) { // the farthest any spot of the zone (within 150 px of its middle, where the players are) is from a roomy safe spot
   const roomy = [], ext = 240;
   for (let x = -ext; x <= ext; x += 4) for (let y = -ext; y <= ext; y += 4) {
@@ -376,4 +377,30 @@ test("boss patterns travel to the other devices: the new keys and kinds, and ste
   assert.equal(guest.sincePattern, host.sincePattern);
   const v = CB.view(guest, "p1").zones;
   assert.ok(v.some((z) => z.waiting), "step 2 isn't drawn until step 1 lands");
+});
+
+// The hitbox (the owner, 2026-12-07: "small enough to actually dodge those attacks"): small, at the feet, well inside
+// the drawn creature; a creature standing visibly in a gap is never hit, and one standing on the shape always is.
+test("the hitbox: a creature drawn clear of every pattern's shape is never hit; one on it always is", () => {
+  assert.ok(CB.HIT_R <= 6 && CB.HIT_UP + CB.HIT_R <= 10, "small, at the feet");
+  // the least of a creature that shows round its feet: its lower body, 16 px wide, from 12 px above the feet to its
+  // shadow 2 px below (the smallest creatures, drawn at two thirds, are about 27 px wide)
+  const FOOT = [];
+  for (let x = -8; x <= 8; x += 2) for (let y = -12; y <= 2; y += 2) FOOT.push([x, y]);
+  let clear = 0, on = 0;
+  for (const [boss, def] of Object.entries(RAID_BOSSES)) {
+    for (const id of def.patterns) {
+      const { zones } = patternZones(boss, id, 0.37);
+      for (const z of zones) {
+        const drawn = (x, y) => (z.kind === "circle" ? Math.hypot(x - z.x, y - z.y) <= z.r : CB.inPattern(z, x, y, 0));
+        for (let x = -160; x <= 160; x += 6) for (let y = -160; y <= 160; y += 6) {
+          const f = { x: z.x + x, y: z.y + y }; // its feet
+          const hit = CB.inside(z, f);
+          if (FOOT.every(([a, c]) => !drawn(f.x + a, f.y + c))) { clear++; assert.ok(!hit, `${id}: clear of the shape at ${x},${y} but hit`); }
+          if (drawn(f.x, f.y - CB.HIT_UP)) { on++; assert.ok(hit, `${id}: on the shape at ${x},${y} but not hit`); }
+        }
+      }
+    }
+  }
+  assert.ok(clear > 5000 && on > 5000, `both kinds of spot tried (${clear} clear, ${on} on)`);
 });

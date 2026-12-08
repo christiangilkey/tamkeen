@@ -240,28 +240,42 @@ export function openZones(b, moveId) {
   return [{ kind: "boss-move", player: "boss", move: m.id, x: boss.x, y: boss.y, zones: zones.length }];
 }
 
-const BODY = 8; // px: a creature's body past the middle of it
+// A creature's hitbox (the owner, 2026-12-07: "small enough to actually dodge those attacks"): a small circle at its
+// feet, as in bullet-hell games, well inside the drawn creature (about 27-50 px wide, its shadow 16-24 px). Only real
+// overlap with a zone's drawn shape counts, so a creature standing visibly in a gap is never hit. Judged on the host
+// only (zonesTick); the other devices are told who was hit.
+export const HIT_R = 5;  // px: its radius (10 px across)
+export const HIT_UP = 4; // px: its middle, this far above the feet (the bottom of the body, on its shadow)
+const BODY = HIT_R;
+// points on the hitbox's edge, for shapes whose grown outline isn't simple (petals, checker squares)
+const RIM = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4) * HIT_R, Math.sin((i * Math.PI) / 4) * HIT_R]);
 const wrap = (v, p) => ((v % p) + p) % p;
 const across = (dx, dy, a) => -dx * Math.sin(a) + dy * Math.cos(a); // how far from a line through the middle at angle a
-const onStripe = (u, w, period, off) => { const c = wrap(u - off, period); return Math.min(c, period - c) <= w / 2 + BODY; };
-/** Is the point (x, y) (a creature's middle) inside a pattern's shape? (tests, and the screen's own check) */
-export function inPattern(z, x, y) {
+const onStripe = (u, w, period, off, pad) => { const c = wrap(u - off, period); return Math.min(c, period - c) <= w / 2 + pad; };
+/** Does a creature's hitbox at (x, y) (its middle: HIT_UP above the feet) touch a pattern's drawn shape? (tests, and
+ * the screen's own check) `pad` 0: is the point itself on the drawn shape. */
+export function inPattern(z, x, y, pad = HIT_R) {
   const dx = x - z.x, dy = y - z.y;
+  const BODY = pad;
   switch (z.kind) {
     case "half": { const d = dx * Math.cos(z.angle) + dy * Math.sin(z.angle); return d > -BODY && d < (z.len || HALF_REACH) + BODY; }
-    case "stripes": return onStripe(across(dx, dy, z.angle), z.w, z.period, z.off);
-    case "grid": return onStripe(across(dx, dy, z.angle), z.w, z.period, z.off) || onStripe(across(dx, dy, z.angle + Math.PI / 2), z.w, z.period, z.off);
+    case "stripes": return onStripe(across(dx, dy, z.angle), z.w, z.period, z.off, pad);
+    case "grid": return onStripe(across(dx, dy, z.angle), z.w, z.period, z.off, pad) || onStripe(across(dx, dy, z.angle + Math.PI / 2), z.w, z.period, z.off, pad);
     case "checker": {
       const u = dx * Math.cos(z.angle) + dy * Math.sin(z.angle), v = across(dx, dy, z.angle);
-      for (const [a, c] of [[0, 0], [BODY, 0], [-BODY, 0], [0, BODY], [0, -BODY]]) if (wrap(Math.floor((u + a) / z.cell) + Math.floor((v + c) / z.cell) + (z.par || 0), 2) === 0) return true;
+      for (const [a, c] of [[0, 0], ...(pad ? RIM : [])]) if (wrap(Math.floor((u + a) / z.cell) + Math.floor((v + c) / z.cell) + (z.par || 0), 2) === 0) return true;
       return false;
     }
     case "petals":
       if (z.heart && Math.hypot(dx, dy) <= z.heart + BODY) return true; // its heart: no calm eye in the players' middle
-      for (let i = 0; i < z.n; i++) {
-        const a = z.rot + (i * 2 * Math.PI) / z.n, px = dx - Math.cos(a) * z.r, py = dy - Math.sin(a) * z.r;
-        const p = px * Math.cos(a) + py * Math.sin(a), q = across(px, py, a);
-        if ((p / (z.pr * 1.5 + BODY)) ** 2 + (q / (z.pr * 0.75 + BODY)) ** 2 <= 1) return true;
+      for (let i = 0; i < z.n; i++) { // each petal as drawn (an ellipse), against the hitbox's middle and edge
+        const a = z.rot + (i * 2 * Math.PI) / z.n, ca = Math.cos(a), sa = Math.sin(a);
+        const px = dx - ca * z.r, py = dy - sa * z.r;
+        if (Math.hypot(px, py) > z.pr * 1.5 + pad) continue;
+        for (const [ox, oy] of [[0, 0], ...(pad ? RIM : [])]) {
+          const p = (px + ox) * ca + (py + oy) * sa, q = across(px + ox, py + oy, a);
+          if ((p / (z.pr * 1.5)) ** 2 + (q / (z.pr * 0.75)) ** 2 <= 1) return true;
+        }
       }
       return false;
     case "spiral": {
@@ -287,19 +301,23 @@ export function inPattern(z, x, y) {
   }
 }
 
-/** Is this creature inside the zone now? (`f.y - 4`: the middle of its body, as the battles hit it) */
-function inside(z, f, b) {
-  const x = f.x, y = f.y - 4;
+/** Does this creature's hitbox (HIT_R round a point HIT_UP above its feet) touch the zone now? */
+export function inside(z, f, b) {
+  const x = f.x, y = f.y - HIT_UP;
   const dx = x - z.x, dy = y - z.y;
   if (PATTERN_KINDS.has(z.kind)) return inPattern(z, x, y);
   switch (z.kind) {
-    case "circle": return Math.hypot(dx, dy) <= z.r + 8;
-    case "safe": return Math.hypot(dx, dy) > z.r - 6;
-    case "line": { const along = dx * z.dx + dy * z.dy, across = Math.abs(dx * z.dy - dy * z.dx); return along >= -8 && along <= z.len && across <= z.w / 2 + 8; }
-    case "cone": { const d = Math.hypot(dx, dy); if (d > z.r + 8) return false; const a = Math.acos(clamp((dx * z.dx + dy * z.dy) / Math.max(1e-6, d), -1, 1)); return d < 14 || a <= z.half; }
+    case "circle": return Math.hypot(dx, dy) <= z.r + HIT_R;
+    case "safe": return Math.hypot(dx, dy) > z.r - HIT_R; // (safe only with the whole hitbox in the clear spot)
+    case "line": { const along = dx * z.dx + dy * z.dy, across = Math.abs(dx * z.dy - dy * z.dx); return along >= -HIT_R && along <= z.len + HIT_R && across <= z.w / 2 + HIT_R; }
+    case "cone": { // the wedge as drawn, grown by the hitbox: inside its angle, or within HIT_R of either edge
+      const d = Math.hypot(dx, dy); if (d > z.r + HIT_R) return false; if (d <= HIT_R) return true;
+      const a = Math.acos(clamp((dx * z.dx + dy * z.dy) / Math.max(1e-6, d), -1, 1));
+      return a <= z.half || (a - z.half < Math.PI / 2 && d * Math.sin(a - z.half) <= HIT_R);
+    }
     case "ring": {
       const k = clamp((z.t - z.warn) / WAVE_S, 0, 1), r = z.r0 + (z.r1 - z.r0) * k, d = Math.hypot(dx, dy);
-      if (Math.abs(d - r) > 12) return false;
+      if (Math.abs(d - r) > 4 + HIT_R) return false; // (the wave is drawn 8 px wide)
       if (!z.gap) return true;
       const off = Math.abs(((Math.atan2(dy, dx) - z.gapAt + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
       return off * Math.max(d, 1) > z.gap / 2;
@@ -307,7 +325,7 @@ function inside(z, f, b) {
     case "sweep": {
       const k = clamp((z.t - z.warn) / WAVE_S, 0, 1), a = z.a0 + z.turn * k;
       const ux = Math.cos(a), uy = Math.sin(a), along = dx * ux + dy * uy, across = Math.abs(dx * uy - dy * ux);
-      return along >= 0 && along <= z.len && across <= z.w / 2 + 8;
+      return along >= -HIT_R && along <= z.len + HIT_R && across <= z.w / 2 + HIT_R;
     }
     default: return false;
   }
@@ -318,7 +336,7 @@ function inside(z, f, b) {
 function escapeFrom(z, f) {
   for (const r of [20, 32, 44, 56, 72, 90, 110]) for (let i = 0; i < 16; i++) {
     const a = (i * Math.PI) / 8, x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r;
-    if (!inPattern(z, x, y - 4)) return { x, y };
+    if (!inPattern(z, x, y - HIT_UP)) return { x, y };
   }
   return null;
 }
@@ -343,7 +361,7 @@ function autoDodge(b) {
 function zonesTick(b, h, events) {
   for (const z of b.zones) {
     z.t += h;
-    if (z.follow && z.t < z.warn * 0.6) { const p = b.byId.get(z.follow); const f = p && LB.current(p.inst, "me"); if (f && !f.fainted) { z.x = f.x; z.y = f.y - 4; } }
+    if (z.follow && z.t < z.warn * 0.6) { const p = b.byId.get(z.follow); const f = p && LB.current(p.inst, "me"); if (f && !f.fainted) { z.x = f.x; z.y = f.y - HIT_UP; } }
     const waves = z.kind === "ring" || z.kind === "sweep";
     if (z.t < z.warn) continue;
     if (!z.landed) {
