@@ -13720,6 +13720,21 @@
   "f": "web/js/components/wordbuilder.js"
  },
  {
+  "id": "d2d90171",
+  "k": "Ask me first next time",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
+  "id": "d8762602",
+  "k": "From the built-in dictionary for now: the AI couldn't be used.",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
+  "id": "6e409016",
+  "k": "Try the AI again",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
   "id": "614a7991",
   "k": "From the built-in dictionary (AI is off).",
   "f": "web/js/components/wordbuilder.js"
@@ -13737,6 +13752,11 @@
  {
   "id": "57c4b8d7",
   "k": "Filled in by your AI.",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
+  "id": "d7510f87",
+  "k": "A real sentence that uses the word, from Tatoeba or Wiktionary, with its English translation (no AI for now).",
   "f": "web/js/components/wordbuilder.js"
  },
  {
@@ -13797,6 +13817,16 @@
  {
   "id": "00474429",
   "k": "The dictionary is on this device now.",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
+  "id": "5cb8d594",
+  "k": "The AI fills in the next cards again.",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
+  "id": "72f77fa1",
+  "k": "Next time Add words asks before going on without AI.",
   "f": "web/js/components/wordbuilder.js"
  },
  {
@@ -13907,6 +13937,31 @@
  {
   "id": "25710ff7",
   "k": "Download the dictionary ({0} MB)",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
+  "id": "1be451ef",
+  "k": "Continue without AI",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
+  "id": "f48a5291",
+  "k": "Always do this when the AI can't be used",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
+  "id": "363eacb1",
+  "k": "Filling in…",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
+  "id": "829ddbe9",
+  "k": "{0} of the cards need a look: see the red notes.",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
+  "id": "c314ddb6",
+  "k": "Filled in. Look them over, then add them.",
   "f": "web/js/components/wordbuilder.js"
  },
  {
@@ -14085,11 +14140,6 @@
   "f": "web/js/components/wordbuilder.js"
  },
  {
-  "id": "363eacb1",
-  "k": "Filling in…",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
   "id": "23809925",
   "k": "The dictionary has no entry for the whole phrase, so this is word by word. The phrase may mean something else: change it if you know.",
   "f": "web/js/components/wordbuilder.js"
@@ -14155,6 +14205,11 @@
   "f": "web/js/components/wordbuilder.js"
  },
  {
+  "id": "59beca5a",
+  "k": "The AI couldn't be used, so these cards were filled in without it.",
+  "f": "web/js/components/wordbuilder.js"
+ },
+ {
   "id": "712ec48c",
   "k": "Finding the word…",
   "f": "web/js/components/wordbuilder.js"
@@ -14187,16 +14242,6 @@
  {
   "id": "1df5996b",
   "k": "Choose the meanings when you're ready: Add asks again.",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
-  "id": "829ddbe9",
-  "k": "{0} of the cards need a look: see the red notes.",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
-  "id": "c314ddb6",
-  "k": "Filled in. Look them over, then add them.",
   "f": "web/js/components/wordbuilder.js"
  },
  {

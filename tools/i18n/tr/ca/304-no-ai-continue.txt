@@ -1,0 +1,10 @@
+# Add words: Continue without AI (web/js/components/wordbuilder.js, prototype no_ai_continue).
+d2d90171	Pregunta'm primer la propera vegada
+d8762602	Del diccionari integrat de moment: no s'ha pogut fer servir la IA.
+6e409016	Torna a provar la IA
+d7510f87	Una frase real que fa servir la paraula, de Tatoeba o Wiktionary, amb la traducció a l'anglès (sense IA de moment).
+5cb8d594	La IA torna a omplir les properes targetes.
+72f77fa1	La propera vegada Afegeix paraules et preguntarà abans de continuar sense IA.
+1be451ef	Continua sense IA
+f48a5291	Fes-ho sempre quan no es pugui fer servir la IA
+59beca5a	No s'ha pogut fer servir la IA, així que aquestes targetes s'han omplert sense.

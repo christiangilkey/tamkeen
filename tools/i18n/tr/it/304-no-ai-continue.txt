@@ -1,0 +1,10 @@
+# Add words: Continue without AI (web/js/components/wordbuilder.js, prototype no_ai_continue).
+d2d90171	Chiedimelo prima la prossima volta
+d8762602	Dal dizionario integrato per ora: non è stato possibile usare l'IA.
+6e409016	Riprova l'IA
+d7510f87	Una frase reale che usa la parola, da Tatoeba o Wiktionary, con la traduzione inglese (per ora senza IA).
+5cb8d594	L'IA compila di nuovo le prossime schede.
+72f77fa1	La prossima volta Aggiungi parole chiederà prima di continuare senza IA.
+1be451ef	Continua senza IA
+f48a5291	Fai sempre così quando non si può usare l'IA
+59beca5a	Non è stato possibile usare l'IA, quindi queste schede sono state compilate senza.

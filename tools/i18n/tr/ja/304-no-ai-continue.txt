@@ -1,0 +1,10 @@
+# Add words: Continue without AI (web/js/components/wordbuilder.js, prototype no_ai_continue).
+d2d90171	次回はまず確認する
+d8762602	今は内蔵辞書から：AIを使えませんでした。
+6e409016	AIをもう一度試す
+d7510f87	その単語を使った実際の例文（TatoebaまたはWiktionaryから、英訳付き。今はAIなし）。
+5cb8d594	次のカードからまたAIが入力します。
+72f77fa1	次回は、AIなしで続ける前に「単語を追加」が確認します。
+1be451ef	AIなしで続ける
+f48a5291	AIを使えないときは常にこうする
+59beca5a	AIを使えなかったので、これらのカードはAIなしで入力されました。

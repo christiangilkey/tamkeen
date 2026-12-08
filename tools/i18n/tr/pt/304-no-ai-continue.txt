@@ -1,0 +1,10 @@
+# Add words: Continue without AI (web/js/components/wordbuilder.js, prototype no_ai_continue).
+d2d90171	Pergunte-me primeiro da próxima vez
+d8762602	Do dicionário embutido por enquanto: não foi possível usar a IA.
+6e409016	Tentar a IA de novo
+d7510f87	Uma frase real que usa a palavra, do Tatoeba ou do Wiktionary, com a tradução em inglês (sem IA por enquanto).
+5cb8d594	A IA volta a preencher os próximos cartões.
+72f77fa1	Da próxima vez, Adicionar palavras vai perguntar antes de continuar sem IA.
+1be451ef	Continuar sem IA
+f48a5291	Sempre fazer isso quando não der para usar a IA
+59beca5a	Não foi possível usar a IA, então estes cartões foram preenchidos sem ela.

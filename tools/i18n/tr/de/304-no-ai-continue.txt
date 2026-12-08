@@ -1,0 +1,10 @@
+# Add words: Continue without AI (web/js/components/wordbuilder.js, prototype no_ai_continue).
+d2d90171	Frag mich nächstes Mal zuerst
+d8762602	Vorerst aus dem eingebauten Wörterbuch: Die KI konnte nicht verwendet werden.
+6e409016	KI erneut versuchen
+d7510f87	Ein echter Satz mit dem Wort, aus Tatoeba oder Wiktionary, mit englischer Übersetzung (vorerst ohne KI).
+5cb8d594	Die KI füllt die nächsten Karten wieder aus.
+72f77fa1	Nächstes Mal fragt „Wörter hinzufügen“, bevor es ohne KI weitermacht.
+1be451ef	Ohne KI weitermachen
+f48a5291	Immer so machen, wenn die KI nicht verwendet werden kann
+59beca5a	Die KI konnte nicht verwendet werden, deshalb wurden diese Karten ohne sie ausgefüllt.

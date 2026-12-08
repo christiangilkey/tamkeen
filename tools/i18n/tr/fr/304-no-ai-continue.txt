@@ -1,0 +1,10 @@
+# Add words: Continue without AI (web/js/components/wordbuilder.js, prototype no_ai_continue).
+d2d90171	Demande-moi d'abord la prochaine fois
+d8762602	Depuis le dictionnaire intégré pour l'instant : l'IA n'a pas pu être utilisée.
+6e409016	Réessayer l'IA
+d7510f87	Une vraie phrase qui utilise le mot, tirée de Tatoeba ou du Wiktionnaire, avec sa traduction anglaise (sans IA pour l'instant).
+5cb8d594	L'IA remplit de nouveau les cartes suivantes.
+72f77fa1	La prochaine fois, Ajouter des mots demandera avant de continuer sans IA.
+1be451ef	Continuer sans IA
+f48a5291	Toujours faire ainsi quand l'IA ne peut pas être utilisée
+59beca5a	L'IA n'a pas pu être utilisée, ces cartes ont donc été remplies sans elle.

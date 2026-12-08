@@ -1,0 +1,10 @@
+# Add words: Continue without AI (web/js/components/wordbuilder.js, prototype no_ai_continue).
+d2d90171	Tanungin muna ako sa susunod
+d8762602	Mula sa built-in na diksiyonaryo sa ngayon: hindi magamit ang AI.
+6e409016	Subukan muli ang AI
+d7510f87	Isang totoong pangungusap na gumagamit ng salita, mula sa Tatoeba o Wiktionary, kasama ang salin nito sa Ingles (walang AI sa ngayon).
+5cb8d594	Ang AI na ulit ang pupuno sa mga susunod na card.
+72f77fa1	Sa susunod, magtatanong muna ang Add words bago magpatuloy nang walang AI.
+1be451ef	Magpatuloy nang walang AI
+f48a5291	Laging gawin ito kapag hindi magamit ang AI
+59beca5a	Hindi magamit ang AI, kaya pinunan ang mga card na ito nang wala ito.

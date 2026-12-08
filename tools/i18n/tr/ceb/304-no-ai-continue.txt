@@ -1,0 +1,10 @@
+# Add words: Continue without AI (web/js/components/wordbuilder.js, prototype no_ai_continue).
+d2d90171	Pangutan-a una ko sunod
+d8762602	Gikan sa built-in nga diksyonaryo sa pagkakaron: wala magamit ang AI.
+6e409016	Sulayi pag-usab ang AI
+d7510f87	Usa ka tinuod nga sentence nga naggamit sa pulong, gikan sa Tatoeba o Wiktionary, uban ang English nga hubad (walay AI sa pagkakaron).
+5cb8d594	Ang AI na usab ang mopuno sa sunod nga mga card.
+72f77fa1	Sa sunod, mangutana una ang Add words sa dili pa mopadayon nga walay AI.
+1be451ef	Padayon nga walay AI
+f48a5291	Buhata kini kanunay kung dili magamit ang AI
+59beca5a	Wala magamit ang AI, mao nga kini nga mga card gipuno nga wala niini.

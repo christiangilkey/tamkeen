@@ -1,0 +1,10 @@
+# Add words: Continue without AI (web/js/components/wordbuilder.js, prototype no_ai_continue).
+d2d90171	다음에는 먼저 물어보기
+d8762602	지금은 내장 사전에서 가져왔어요: AI를 사용할 수 없었어요.
+6e409016	AI 다시 시도
+d7510f87	단어를 쓴 실제 문장, Tatoeba나 Wiktionary에서 가져온 영어 번역 포함 (지금은 AI 없이).
+5cb8d594	다음 카드부터 다시 AI가 채워요.
+72f77fa1	다음에는 단어 추가가 AI 없이 계속하기 전에 물어봐요.
+1be451ef	AI 없이 계속
+f48a5291	AI를 사용할 수 없을 때는 항상 이렇게 하기
+59beca5a	AI를 사용할 수 없어서 이 카드들은 AI 없이 채워졌어요.

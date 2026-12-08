@@ -1,0 +1,10 @@
+# Add words: Continue without AI (web/js/components/wordbuilder.js, prototype no_ai_continue).
+d2d90171	下次先问我
+d8762602	暂时使用内置词典：无法使用 AI。
+6e409016	再试一次 AI
+d7510f87	一个使用该词的真实句子，来自 Tatoeba 或 Wiktionary，附英文翻译（暂不使用 AI）。
+5cb8d594	接下来的卡片将再次由 AI 填写。
+72f77fa1	下次“添加单词”会在不用 AI 继续之前先询问。
+1be451ef	不用 AI 继续
+f48a5291	无法使用 AI 时总是这样做
+59beca5a	无法使用 AI，所以这些卡片是在没有 AI 的情况下填写的。
