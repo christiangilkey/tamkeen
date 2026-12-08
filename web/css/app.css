@@ -1818,14 +1818,18 @@ canvas { -webkit-tap-highlight-color: transparent; }
 /* (rises with translate, which adds to the transform above: margin-top moved it the same but restyled and laid the page out every frame) */
 @keyframes lb-float { from { opacity: 0; translate: 0 var(--s-8); } 15% { opacity: 1; translate: 0 0; } 70% { opacity: 1; } to { opacity: 0; translate: 0 calc(-1 * var(--s-16)); } }
 .lb-banner { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); line-height: var(--lh-head); font-size: clamp(22px, 5vw, 38px);
-  font-weight: 700; white-space: nowrap; pointer-events: none; text-shadow: 0 2px 0 var(--game-black), 2px 0 0 var(--game-black), -2px 0 0 var(--game-black), 0 -2px 0 var(--game-black); }
+  width: max-content; max-width: calc(100% - 2 * var(--s-8)); text-align: center; /* (a raid's long ones wrap inside the arena, not off the screen's sides) */
+  font-weight: 700; pointer-events: none; text-shadow: 0 2px 0 var(--game-black), 2px 0 0 var(--game-black), -2px 0 0 var(--game-black), 0 -2px 0 var(--game-black); }
 .lb-banner.go { animation: lb-banner 1.4s ease-out forwards; }
 @keyframes lb-banner { from { opacity: 0; transform: translate(-50%, -50%) scale(.85); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } to { opacity: 0; } }
 .lb-combo { position: absolute; inset-inline-start: 8px; top: 8px; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; line-height: var(--lh-text); font-weight: 700; background: var(--streak); }
 /* a raid's "Find the meaning" (prototype raid_live): my word at the top, its meanings over my four patches */
-.lb-fog { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); display: inline-flex; align-items: baseline; gap: var(--s-8);
-  padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; background: var(--game-black); color: var(--game-on);
-  line-height: var(--lh-text); white-space: nowrap; pointer-events: none; }
+/* (kept inside the arena: on one line it ran past both sides of a phone's screen, cutting off the word asked; a long
+   one wraps instead, so the box is a pill on one line and a rounded box on two) */
+.lb-fog { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 var(--s-8);
+  width: max-content; max-width: calc(100% - 2 * var(--s-8)); box-sizing: border-box; text-align: center; overflow-wrap: anywhere;
+  padding: var(--s-4) var(--s-12); border-radius: var(--r-l); corner-shape: round; background: var(--game-black); color: var(--game-on);
+  line-height: var(--lh-text); pointer-events: none; }
 .lb-fog-word { font-size: var(--fs-20); }
 .lb-fog-left { font-weight: 700; color: var(--gold); }
 .lb-patch { position: absolute; transform: translate(-50%, -100%); font-weight: 700; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--game-on);
