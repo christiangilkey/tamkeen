@@ -28235,6 +28235,156 @@
   "f": "web/js/game/raid.js"
  },
  {
+  "id": "0ee0e940",
+  "k": "Fog Creep",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "e0f1f33d",
+  "k": "Word fog creeps over half the arena, then the other half. Cross the line in time.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "c20d3a1e",
+  "k": "Word Lattice",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "d03785c3",
+  "k": "Word tiles light up like a checkerboard, then the other squares. Hop to a dark square.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "6e8da28b",
+  "k": "Forgotten Mandala",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "bbbf6ad9",
+  "k": "A fog flower blooms round you, five petals and a heart, then turns. Stand between the petals.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "a160a7ef",
+  "k": "Storm Stripes",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "cedc4eb9",
+  "k": "Lightning strikes in stripes across the arena, then the stripes in between. Step across.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "25f3c2ff",
+  "k": "Spilled Spiral",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "351b4087",
+  "k": "Three arms of glowing letters spiral out round you, then turn. Stand between the arms.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "d8a0c29f",
+  "k": "Bottle Grid",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "8964a29b",
+  "k": "Bolts strike a grid of lines, then the grid shifts. Stand inside a square.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "9f6b83df",
+  "k": "Fire Lanes",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "7729b080",
+  "k": "Lanes of fire burn across the arena, then the lanes in between. Step across.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "affbf086",
+  "k": "Ember Cross",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "adf5d7f0",
+  "k": "A cross of flame bursts out round you, then it turns. Stand between the arms.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "4fc30511",
+  "k": "Lantern Rings",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "4767e949",
+  "k": "Rings of fire burn round you, then the rings in between. Stand between the rings.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "be87a45a",
+  "k": "Thorn Mandala",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "ec2b5646",
+  "k": "A flower of thorn petals blooms round you, then turns. Stand between the petals.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "b6521f58",
+  "k": "Vine Lattice",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "d950593f",
+  "k": "Thorny vines criss-cross the arena, then shift. Stand inside a diamond.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "1fdeed8a",
+  "k": "Bramble Spiral",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "9fde5fae",
+  "k": "Two bramble arms grow out in a spiral round you, then turn. Stand between the arms.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "e550c9ec",
+  "k": "Missing Half",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "9407503c",
+  "k": "The shadow of its missing half falls over one side of the arena, then the other. Cross the line in time.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "4d00ea5b",
+  "k": "Hop Trail",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "f046f33c",
+  "k": "It hops toward one player; each landing spot is numbered and lands in turn. Get off the row.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "2d59c18d",
+  "k": "Split Stripes",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "a9e460d1",
+  "k": "Upright stripes of fog, then the stripes in between. Step across.",
+  "f": "web/js/game/raid.js"
+ },
+ {
   "id": "c21ef301",
   "k": "How ranked works",
   "f": "web/js/game/ranked-ui.js"
@@ -31717,6 +31867,11 @@
  {
   "id": "5bc0fd9c",
   "k": "Daily streak: {0} days",
+  "f": "web/js/pages/friends.js"
+ },
+ {
+  "id": "723c0599",
+  "k": "Still connecting to the online service…",
   "f": "web/js/pages/friends.js"
  },
  {
@@ -37980,8 +38135,8 @@
   "f": "web/js/social.js"
  },
  {
-  "id": "c9c9d7d4",
-  "k": "Couldn't load the online features.",
+  "id": "bf5993a0",
+  "k": "Couldn't load the online features. Check your internet connection.",
   "f": "web/js/social.js"
  },
  {
@@ -39113,6 +39268,11 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "02f5f0ae",
+  "k": "Friends and the online counter recover by themselves on a weak connection",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "9c4b391a",

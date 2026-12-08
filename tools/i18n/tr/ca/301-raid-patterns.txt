@@ -1,0 +1,33 @@
+# Raid boss pattern attacks (web/js/game/raid.js) and online connection messages (web/js/social.js).
+0ee0e940	Boira Reptant
+e0f1f33d	La boira de paraules s'escampa per mitja arena i després per l'altra meitat. Creua la línia a temps.
+c20d3a1e	Gelosia de Paraules
+d03785c3	Les caselles de paraules s'il·luminen com un tauler d'escacs i després les altres caselles. Salta a una casella fosca.
+6e8da28b	Mandala Oblidat
+bbbf6ad9	Una flor de boira floreix al teu voltant, cinc pètals i un cor, i després gira. Posa't entre els pètals.
+a160a7ef	Franges de Tempesta
+cedc4eb9	Els llamps cauen en franges per l'arena i després a les franges del mig. Canvia de franja.
+25f3c2ff	Espiral Vessada
+351b4087	Tres braços de lletres brillants surten en espiral al teu voltant i després giren. Posa't entre els braços.
+d8a0c29f	Graella de l'Ampolla
+8964a29b	Els llamps cauen sobre una graella de línies i després la graella es desplaça. Posa't dins d'un quadrat.
+9f6b83df	Carrils de Foc
+7729b080	Carrils de foc cremen d'una banda a l'altra de l'arena i després els carrils del mig. Canvia de carril.
+affbf086	Creu de Brases
+adf5d7f0	Una creu de flames esclata al teu voltant i després gira. Posa't entre els braços.
+4fc30511	Anells del Fanal
+4767e949	Anells de foc cremen al teu voltant i després els anells del mig. Posa't entre els anells.
+be87a45a	Mandala d'Espines
+ec2b5646	Una flor de pètals d'espines floreix al teu voltant i després gira. Posa't entre els pètals.
+b6521f58	Gelosia de Branques
+d950593f	Unes branques espinoses s'entrecreuen per l'arena i després es desplacen. Posa't dins d'un rombe.
+1fdeed8a	Espiral d'Esbarzers
+9fde5fae	Dos braços d'esbarzer creixen en espiral al teu voltant i després giren. Posa't entre els braços.
+e550c9ec	Meitat Perduda
+9407503c	L'ombra de la seva meitat perduda cau sobre un costat de l'arena i després sobre l'altre. Creua la línia a temps.
+4d00ea5b	Rastre de Salts
+f046f33c	Salta cap a un jugador; cada punt d'aterratge està numerat i hi cau per torns. Surt de la fila.
+2d59c18d	Franges Partides
+a9e460d1	Franges verticals de boira i després les franges del mig. Canvia de franja.
+723c0599	Encara s'està connectant al servei en línia…
+bf5993a0	No s'han pogut carregar les funcions en línia. Comprova la connexió a internet.

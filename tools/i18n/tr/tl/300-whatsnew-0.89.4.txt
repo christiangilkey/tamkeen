@@ -1,0 +1,2 @@
+# What is new in v0.89.4 (web/js/whatsnew.js).
+02f5f0ae	Kusa nang bumabalik ang Friends at ang bilang ng online kapag mahina ang koneksyon

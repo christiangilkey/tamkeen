@@ -1,0 +1,33 @@
+# Raid boss pattern attacks (web/js/game/raid.js) and online connection messages (web/js/social.js).
+0ee0e940	Névoa Rastejante
+e0f1f33d	A névoa de palavras avança sobre metade da arena, depois sobre a outra metade. Cruze a linha a tempo.
+c20d3a1e	Xadrez de Palavras
+d03785c3	As casas de palavras acendem como um tabuleiro de xadrez, depois as outras casas. Pule para uma casa escura.
+6e8da28b	Mandala Esquecida
+bbbf6ad9	Uma flor de névoa desabrocha à sua volta, cinco pétalas e um miolo, depois gira. Fique entre as pétalas.
+a160a7ef	Faixas de Tempestade
+cedc4eb9	Raios caem em faixas pela arena, depois nas faixas do meio. Passe para a faixa ao lado.
+25f3c2ff	Espiral Derramada
+351b4087	Três braços de letras brilhantes saem em espiral à sua volta, depois giram. Fique entre os braços.
+d8a0c29f	Grade da Garrafa
+8964a29b	Raios caem numa grade de linhas, depois a grade se desloca. Fique dentro de um quadrado.
+9f6b83df	Corredores de Fogo
+7729b080	Corredores de fogo queimam pela arena, depois os corredores do meio. Passe para o corredor ao lado.
+affbf086	Cruz de Brasa
+adf5d7f0	Uma cruz de chamas explode à sua volta, depois gira. Fique entre os braços.
+4fc30511	Anéis da Lanterna
+4767e949	Anéis de fogo queimam à sua volta, depois os anéis do meio. Fique entre os anéis.
+be87a45a	Mandala de Espinhos
+ec2b5646	Uma flor de pétalas de espinhos desabrocha à sua volta, depois gira. Fique entre as pétalas.
+b6521f58	Treliça de Vinhas
+d950593f	Vinhas cheias de espinhos se cruzam pela arena, depois se deslocam. Fique dentro de um losango.
+1fdeed8a	Espiral de Sarças
+9fde5fae	Dois braços de sarça crescem em espiral à sua volta, depois giram. Fique entre os braços.
+e550c9ec	Metade Perdida
+9407503c	A sombra da metade que lhe falta cobre um lado da arena, depois o outro. Cruze a linha a tempo.
+4d00ea5b	Trilha de Saltos
+f046f33c	Ele salta em direção a um jogador; cada ponto de pouso é numerado e é atingido na sua vez. Saia da fileira.
+2d59c18d	Faixas Partidas
+a9e460d1	Faixas verticais de névoa, depois as faixas do meio. Passe para a faixa ao lado.
+723c0599	Ainda conectando ao serviço online…
+bf5993a0	Não foi possível carregar os recursos online. Verifique sua conexão com a internet.

@@ -1,0 +1,2 @@
+# What is new in v0.89.4 (web/js/whatsnew.js).
+02f5f0ae	Ang Friends ug ang ihap sa online mobalik ra sa ilang kaugalingon bisan hinay ang koneksyon

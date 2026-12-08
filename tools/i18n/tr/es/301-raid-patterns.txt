@@ -1,0 +1,33 @@
+# Raid boss pattern attacks (web/js/game/raid.js) and online connection messages (web/js/social.js).
+0ee0e940	Niebla reptante
+e0f1f33d	La niebla de palabras avanza sobre media arena y luego sobre la otra mitad. Cruza la línea a tiempo.
+c20d3a1e	Celosía de palabras
+d03785c3	Las casillas de palabras se iluminan como un tablero de ajedrez y luego las otras casillas. Salta a una casilla oscura.
+6e8da28b	Mandala olvidado
+bbbf6ad9	Una flor de niebla florece a tu alrededor, cinco pétalos y un corazón, y luego gira. Colócate entre los pétalos.
+a160a7ef	Franjas de tormenta
+cedc4eb9	Los rayos caen en franjas por la arena y luego en las franjas de en medio. Cambia de franja.
+25f3c2ff	Espiral derramada
+351b4087	Tres brazos de letras brillantes salen en espiral a tu alrededor y luego giran. Colócate entre los brazos.
+d8a0c29f	Rejilla de la botella
+8964a29b	Los rayos caen sobre una rejilla de líneas y luego la rejilla se desplaza. Colócate dentro de un cuadrado.
+9f6b83df	Carriles de fuego
+7729b080	Carriles de fuego arden a lo ancho de la arena y luego los carriles de en medio. Cambia de carril.
+affbf086	Cruz de brasas
+adf5d7f0	Una cruz de llamas estalla a tu alrededor y luego gira. Colócate entre los brazos.
+4fc30511	Anillos de farol
+4767e949	Anillos de fuego arden a tu alrededor y luego los anillos de en medio. Colócate entre los anillos.
+be87a45a	Mandala de espinas
+ec2b5646	Una flor de pétalos de espinas florece a tu alrededor y luego gira. Colócate entre los pétalos.
+b6521f58	Celosía de lianas
+d950593f	Lianas espinosas se entrecruzan por la arena y luego se desplazan. Colócate dentro de un rombo.
+1fdeed8a	Espiral de zarzas
+9fde5fae	Dos brazos de zarzas crecen en espiral a tu alrededor y luego giran. Colócate entre los brazos.
+e550c9ec	Mitad perdida
+9407503c	La sombra de su mitad perdida cae sobre un lado de la arena y luego sobre el otro. Cruza la línea a tiempo.
+4d00ea5b	Rastro de saltos
+f046f33c	El jefe salta hacia un jugador; cada punto de caída está numerado y aterriza en ellos por turnos. Sal de la fila.
+2d59c18d	Franjas partidas
+a9e460d1	Franjas verticales de niebla y luego las franjas de en medio. Cambia de franja.
+723c0599	Todavía conectando con el servicio en línea…
+bf5993a0	No se pudieron cargar las funciones en línea. Comprueba tu conexión a internet.

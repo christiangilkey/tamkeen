@@ -1,0 +1,2 @@
+# What is new in v0.89.4 (web/js/whatsnew.js).
+02f5f0ae	Amici e il contatore degli utenti online si riprendono da soli con una connessione debole

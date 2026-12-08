@@ -1,0 +1,2 @@
+# What is new in v0.89.4 (web/js/whatsnew.js).
+02f5f0ae	接続が弱くても、フレンドとオンライン人数が自動で復帰します

@@ -1,0 +1,33 @@
+# Raid boss pattern attacks (web/js/game/raid.js) and online connection messages (web/js/social.js).
+0ee0e940	Nebbia strisciante
+e0f1f33d	La nebbia di parole avanza su metà dell'arena, poi sull'altra metà. Attraversa la linea in tempo.
+c20d3a1e	Scacchiera di parole
+d03785c3	Le caselle di parole si accendono a scacchiera, poi le altre caselle. Salta su una casella scura.
+6e8da28b	Mandala dimenticato
+bbbf6ad9	Un fiore di nebbia sboccia intorno a te, cinque petali e un cuore, poi ruota. Mettiti tra i petali.
+a160a7ef	Strisce di tempesta
+cedc4eb9	I fulmini colpiscono a strisce attraverso l'arena, poi le strisce in mezzo. Passa alla striscia accanto.
+25f3c2ff	Spirale rovesciata
+351b4087	Tre bracci di lettere luminose si allargano a spirale intorno a te, poi ruotano. Mettiti tra i bracci.
+d8a0c29f	Griglia della bottiglia
+8964a29b	I fulmini colpiscono una griglia di linee, poi la griglia si sposta. Mettiti dentro un quadrato.
+9f6b83df	Corsie di fuoco
+7729b080	Corsie di fuoco bruciano attraverso l'arena, poi quelle in mezzo. Passa alla corsia accanto.
+affbf086	Croce di brace
+adf5d7f0	Una croce di fiamme esplode intorno a te, poi ruota. Mettiti tra i bracci.
+4fc30511	Anelli della lanterna
+4767e949	Anelli di fuoco bruciano intorno a te, poi quelli in mezzo. Mettiti tra gli anelli.
+be87a45a	Mandala di spine
+ec2b5646	Un fiore di petali spinosi sboccia intorno a te, poi ruota. Mettiti tra i petali.
+b6521f58	Reticolo di liane
+d950593f	Liane spinose si incrociano sull'arena, poi si spostano. Mettiti dentro un rombo.
+1fdeed8a	Spirale di rovi
+9fde5fae	Due bracci di rovi crescono a spirale intorno a te, poi ruotano. Mettiti tra i bracci.
+e550c9ec	Metà mancante
+9407503c	L'ombra della sua metà mancante cade su un lato dell'arena, poi sull'altro. Attraversa la linea in tempo.
+4d00ea5b	Scia di salti
+f046f33c	Il boss salta verso un giocatore; ogni punto d'atterraggio è numerato e viene colpito a turno. Esci dalla fila.
+2d59c18d	Strisce divise
+a9e460d1	Strisce verticali di nebbia, poi le strisce in mezzo. Passa alla striscia accanto.
+723c0599	Connessione al servizio online ancora in corso…
+bf5993a0	Impossibile caricare le funzioni online. Controlla la connessione a Internet.

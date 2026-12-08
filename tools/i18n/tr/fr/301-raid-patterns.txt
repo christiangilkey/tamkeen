@@ -1,0 +1,33 @@
+# Raid boss pattern attacks (web/js/game/raid.js) and online connection messages (web/js/social.js).
+0ee0e940	Brouillard rampant
+e0f1f33d	Le brouillard de mots rampe sur une moitié de l'arène, puis sur l'autre. Franchis la ligne à temps.
+c20d3a1e	Treillis de mots
+d03785c3	Des cases de mots s'allument en damier, puis les autres cases. Saute sur une case sombre.
+6e8da28b	Mandala oublié
+bbbf6ad9	Une fleur de brume éclot autour de toi, cinq pétales et un cœur, puis tourne. Place-toi entre les pétales.
+a160a7ef	Bandes d'orage
+cedc4eb9	La foudre frappe en bandes à travers l'arène, puis sur les bandes intermédiaires. Change de bande.
+25f3c2ff	Spirale renversée
+351b4087	Trois bras de lettres lumineuses se déploient en spirale autour de toi, puis tournent. Place-toi entre les bras.
+d8a0c29f	Grille de la bouteille
+8964a29b	Des éclairs frappent une grille de lignes, puis la grille se décale. Place-toi dans un carré.
+9f6b83df	Couloirs de feu
+7729b080	Des couloirs de feu brûlent à travers l'arène, puis les couloirs intermédiaires. Change de couloir.
+affbf086	Croix de braise
+adf5d7f0	Une croix de flammes jaillit autour de toi, puis tourne. Place-toi entre les bras.
+4fc30511	Anneaux de lanterne
+4767e949	Des anneaux de feu brûlent autour de toi, puis les anneaux intermédiaires. Place-toi entre les anneaux.
+be87a45a	Mandala d'épines
+ec2b5646	Une fleur aux pétales d'épines éclot autour de toi, puis tourne. Place-toi entre les pétales.
+b6521f58	Treillis de lianes
+d950593f	Des lianes épineuses s'entrecroisent dans l'arène, puis se décalent. Place-toi dans un losange.
+1fdeed8a	Spirale de ronces
+9fde5fae	Deux bras de ronces poussent en spirale autour de toi, puis tournent. Place-toi entre les bras.
+e550c9ec	Moitié manquante
+9407503c	L'ombre de sa moitié manquante tombe sur un côté de l'arène, puis sur l'autre. Franchis la ligne à temps.
+4d00ea5b	Piste de bonds
+f046f33c	Le boss bondit vers un joueur ; chaque point d'atterrissage est numéroté et il y atterrit tour à tour. Quitte la rangée.
+2d59c18d	Bandes fendues
+a9e460d1	Des bandes verticales de brume, puis les bandes intermédiaires. Change de bande.
+723c0599	Connexion au service en ligne en cours…
+bf5993a0	Impossible de charger les fonctions en ligne. Vérifiez votre connexion internet.

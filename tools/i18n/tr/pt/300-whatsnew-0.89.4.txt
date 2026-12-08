@@ -1,0 +1,2 @@
+# What is new in v0.89.4 (web/js/whatsnew.js).
+02f5f0ae	Amigos e o contador de pessoas online se recuperam sozinhos com uma conexão fraca

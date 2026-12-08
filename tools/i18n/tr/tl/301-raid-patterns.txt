@@ -1,0 +1,33 @@
+# Raid boss pattern attacks (web/js/game/raid.js) and online connection messages (web/js/social.js).
+0ee0e940	Gumagapang na Ulap
+e0f1f33d	Gumagapang ang ulap ng mga salita sa kalahati ng arena, saka sa kabilang kalahati. Tumawid sa linya bago mahuli.
+c20d3a1e	Tablero ng Salita
+d03785c3	Umiilaw ang mga tile ng salita na parang tablero ng dama, saka ang iba pang parisukat. Lumundag sa madilim na parisukat.
+6e8da28b	Nalimutang Mandala
+bbbf6ad9	Namumukadkad sa paligid mo ang isang bulaklak ng ulap, limang talulot at isang puso, saka umiikot. Tumayo sa pagitan ng mga talulot.
+a160a7ef	Guhit ng Bagyo
+cedc4eb9	Tumatama ang kidlat nang pa-guhit sa buong arena, saka sa mga guhit sa pagitan. Lumipat sa katabing guhit.
+25f3c2ff	Natapong Espiral
+351b4087	Tatlong bisig ng kumikinang na mga titik ang umiikid palabas sa paligid mo, saka umiikot. Tumayo sa pagitan ng mga bisig.
+d8a0c29f	Grid ng Bote
+8964a29b	Tumatama ang mga kidlat sa isang grid ng mga linya, saka umuusog ang grid. Tumayo sa loob ng isang parisukat.
+9f6b83df	Mga Hanay ng Apoy
+7729b080	Nag-aapoy ang mga hanay ng apoy sa buong arena, saka ang mga hanay sa pagitan. Lumipat sa katabing hanay.
+affbf086	Krus ng Baga
+adf5d7f0	Sumasabog ang isang krus ng apoy sa paligid mo, saka umiikot. Tumayo sa pagitan ng mga bisig.
+4fc30511	Mga Singsing ng Lampara
+4767e949	Nag-aapoy ang mga singsing ng apoy sa paligid mo, saka ang mga singsing sa pagitan. Tumayo sa pagitan ng mga singsing.
+be87a45a	Mandala ng Tinik
+ec2b5646	Namumukadkad sa paligid mo ang isang bulaklak na may mga talulot na tinik, saka umiikot. Tumayo sa pagitan ng mga talulot.
+b6521f58	Sala-salang Baging
+d950593f	Nagsasalikop sa buong arena ang matitinik na baging, saka umuusog. Tumayo sa loob ng isang diyamante.
+1fdeed8a	Espiral ng Dawag
+9fde5fae	Dalawang bisig ng dawag ang tumutubo nang paikid sa paligid mo, saka umiikot. Tumayo sa pagitan ng mga bisig.
+e550c9ec	Nawawalang Kalahati
+9407503c	Bumabagsak ang anino ng nawawala nitong kalahati sa isang panig ng arena, saka sa kabila. Tumawid sa linya bago mahuli.
+4d00ea5b	Bakas ng Lundag
+f046f33c	Lumulundag ito papunta sa isang manlalaro; may numero ang bawat lalapagan at tinatamaan nang sunud-sunod. Umalis sa hanay.
+2d59c18d	Hating Guhit
+a9e460d1	Patayong mga guhit ng ulap, saka ang mga guhit sa pagitan. Lumipat sa katabing guhit.
+723c0599	Kumokonekta pa sa online na serbisyo…
+bf5993a0	Hindi ma-load ang mga online feature. Tingnan ang koneksyon mo sa internet.

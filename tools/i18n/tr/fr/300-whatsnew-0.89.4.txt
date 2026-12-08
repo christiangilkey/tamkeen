@@ -1,0 +1,2 @@
+# What is new in v0.89.4 (web/js/whatsnew.js).
+02f5f0ae	Amis et le compteur des connectés se rétablissent seuls sur une connexion faible

@@ -1,0 +1,2 @@
+# What is new in v0.89.4 (web/js/whatsnew.js).
+02f5f0ae	网络较弱时，“好友”和在线人数会自动恢复

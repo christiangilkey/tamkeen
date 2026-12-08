@@ -1,0 +1,2 @@
+# What is new in v0.89.4 (web/js/whatsnew.js).
+02f5f0ae	Freunde und der Online-Zähler erholen sich bei schwacher Verbindung von selbst

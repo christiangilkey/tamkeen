@@ -1,0 +1,2 @@
+# What is new in v0.89.4 (web/js/whatsnew.js).
+02f5f0ae	연결이 약해도 친구와 접속자 수가 스스로 복구됩니다

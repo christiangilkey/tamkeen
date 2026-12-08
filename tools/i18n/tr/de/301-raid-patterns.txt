@@ -1,0 +1,33 @@
+# Raid boss pattern attacks (web/js/game/raid.js) and online connection messages (web/js/social.js).
+0ee0e940	Schleichnebel
+e0f1f33d	Wortnebel kriecht über die eine Hälfte der Arena, dann über die andere. Überquere rechtzeitig die Linie.
+c20d3a1e	Wortgitter
+d03785c3	Wortfelder leuchten wie ein Schachbrett auf, dann die anderen Felder. Spring auf ein dunkles Feld.
+6e8da28b	Vergessenes Mandala
+bbbf6ad9	Eine Nebelblume blüht um dich auf, fünf Blütenblätter und ein Herz, dann dreht sie sich. Stell dich zwischen die Blütenblätter.
+a160a7ef	Sturmstreifen
+cedc4eb9	Blitze schlagen in Streifen quer über die Arena ein, dann in die Streifen dazwischen. Wechsle den Streifen.
+25f3c2ff	Verschüttete Spirale
+351b4087	Drei Arme aus leuchtenden Buchstaben breiten sich spiralförmig um dich aus, dann drehen sie sich. Stell dich zwischen die Arme.
+d8a0c29f	Flaschengitter
+8964a29b	Blitze schlagen in ein Gitter aus Linien ein, dann verschiebt sich das Gitter. Stell dich in ein Quadrat.
+9f6b83df	Feuerbahnen
+7729b080	Feuerbahnen brennen quer über die Arena, dann die Bahnen dazwischen. Wechsle die Bahn.
+affbf086	Glutkreuz
+adf5d7f0	Ein Flammenkreuz bricht um dich hervor, dann dreht es sich. Stell dich zwischen die Arme.
+4fc30511	Laternenringe
+4767e949	Feuerringe brennen um dich herum, dann die Ringe dazwischen. Stell dich zwischen die Ringe.
+be87a45a	Dornenmandala
+ec2b5646	Eine Blume aus Dornenblättern blüht um dich auf, dann dreht sie sich. Stell dich zwischen die Blütenblätter.
+b6521f58	Rankengitter
+d950593f	Dornige Ranken ziehen sich kreuz und quer durch die Arena, dann verschieben sie sich. Stell dich in eine Raute.
+1fdeed8a	Gestrüppspirale
+9fde5fae	Zwei Arme aus Gestrüpp wachsen spiralförmig um dich herum, dann drehen sie sich. Stell dich zwischen die Arme.
+e550c9ec	Fehlende Hälfte
+9407503c	Der Schatten seiner fehlenden Hälfte fällt auf eine Seite der Arena, dann auf die andere. Überquere rechtzeitig die Linie.
+4d00ea5b	Sprungspur
+f046f33c	Der Boss hüpft auf einen Spieler zu; jeder Landepunkt ist nummeriert und er landet der Reihe nach darauf. Geh aus der Reihe.
+2d59c18d	Spaltstreifen
+a9e460d1	Senkrechte Nebelstreifen, dann die Streifen dazwischen. Wechsle den Streifen.
+723c0599	Verbindung zum Onlinedienst wird noch hergestellt…
+bf5993a0	Die Online-Funktionen konnten nicht geladen werden. Prüfe deine Internetverbindung.
