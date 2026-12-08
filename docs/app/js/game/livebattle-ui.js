@@ -12,7 +12,7 @@ import { fullMap, inputName } from "../padmap.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
 import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
-import { bossMove, raidBossName } from "./raid.js";
+import { BOSS_FX, HALF_REACH, SPIRAL_MAX, SPIRAL_R0, bossMove, isBossMove, lookOf, raidBossName } from "./raid.js";
 import { WELL_KNOWN_XP, answerQuestion, battleWordsFor, finishBattle, pickQuestion } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
@@ -99,6 +99,8 @@ const FX_INFO = {
   mark: { ms: 120, loop: true, at: [0.5, 0.65] },
   slash: { ms: [40, 50, 60, 70, 90], at: [0.5, 0.5] },
   burrow: { ms: [70, 80, 90, 110], at: [0.5, 0.75] },
+  bosshit: { ms: [60, 70, 80, 90, 100, 110, 120, 130], at: [0.5, 0.6] }, // a raid boss move's own hit (raid.js BOSS_FX)
+  bossland: { ms: [70, 70, 80, 90, 100, 110, 120, 130], at: [0.5, 0.75] }, // ...and where it lands
 };
 const STRIKE_FALL = 0.13; // seconds a strike from above takes to fall: it starts this long before its area lands
 const SKY = 70;           // px a sky dive rises
@@ -1219,34 +1221,156 @@ export function runLiveBattle(setup, vocab) {
     ctx.fillRect(Math.round(a.x) - w / 2, Math.round(a.y) - 44, Math.round(w * pct), 2);
     ctx.textAlign = "start";
   }
-  /** The boss's danger zones: red and pulsing while they warn, a flash as they land. */
+  /** The boss's danger zones (decision 84 A): each move in its boss's own colours (raid.js lookOf), its marks tiled
+   * over the shape once they are drawn (BOSS_FX), and a thin red edge kept so danger still reads; a flash of its
+   * bright colour as it lands. A pattern's second step waits (t below 0) until the first lands. */
   function drawZones(now) {
+    const view = { x0: drawn.x - 16, y0: drawn.y - 16, x1: drawn.x + viewport.w + 16, y1: drawn.y + viewport.h + 16 };
     for (const z of v.zones || []) {
+      if (z.waiting) continue;
       const warn = !z.landed;
-      const a = warn ? 0.14 + 0.22 * z.warnT + 0.08 * Math.sin(now / 70) : Math.max(0, 0.45 - (z.t - z.warn) * 0.9);
+      const look = lookOf(z.move);
+      const since = z.t - z.warn;
+      // (stronger since the owner's phone shots, 2026-12-07: the old 0.3 tint was lost on the busy forest floor)
+      const a = warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : Math.max(0, 0.7 - since * 1.2);
       if (a <= 0.01) continue;
+      const k = warn ? 0 : Math.max(0, Math.min(1, since / 0.8)); // a ring's or sweep's wave, as it runs
       ctx.save();
-      ctx.fillStyle = `rgba(229, 72, 77, ${a})`;
-      ctx.strokeStyle = `rgba(255, 120, 120, ${Math.min(1, a * 2.2)})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      if (z.kind === "circle") ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2);
-      else if (z.kind === "safe") { ctx.rect(drawn.x - 32, drawn.y - 32, viewport.w + 64, viewport.h + 64); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2, true); }
-      else if (z.kind === "cone") { const ang = Math.atan2(z.dy, z.dx); ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, z.r, ang - z.half, ang + z.half); ctx.closePath(); }
-      else if (z.kind === "line") { ctx.translate(z.x, z.y); ctx.rotate(Math.atan2(z.dy, z.dx)); ctx.rect(0, -z.w / 2, z.len, z.w); }
-      else if (z.kind === "ring") {
-        const k = warn ? 0 : Math.max(0, Math.min(1, (z.t - z.warn) / 0.8)), r = z.r0 + (z.r1 - z.r0) * k;
-        const gap = z.gap ? z.gap / Math.max(r, 1) / 2 : 0;
-        if (warn) { ctx.arc(z.x, z.y, z.r1, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.arc(z.x, z.y, z.r0, z.gapAt - gap + Math.PI * 2, z.gapAt + gap, true); }
-        else { ctx.lineWidth = 6; ctx.strokeStyle = `rgba(229, 72, 77, ${Math.min(1, a * 2)})`; ctx.arc(z.x, z.y, r, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.stroke(); ctx.restore(); continue; }
-      } else if (z.kind === "sweep") {
-        const k = warn ? 0 : Math.max(0, Math.min(1, (z.t - z.warn) / 0.8)), ang = z.a0 + z.turn * k;
-        if (warn) { ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, z.len, Math.min(z.a0, z.a0 + z.turn), Math.max(z.a0, z.a0 + z.turn)); ctx.closePath(); ctx.globalAlpha = 0.5; }
-        else { ctx.translate(z.x, z.y); ctx.rotate(ang); ctx.rect(0, -z.w / 2, z.len, z.w); }
+      if (z.kind === "ring" && !warn) { // the wave itself: a band of its colour rolling out, red-edged
+        const r = z.r0 + (z.r1 - z.r0) * k, gap = z.gap ? z.gap / Math.max(r, 1) / 2 : 0;
+        ctx.lineCap = "butt";
+        for (const [w, col] of [[8, rgba("#e5484d", Math.min(1, a * 2))], [6, rgba(look.hi, Math.min(1, a * 2))]]) {
+          ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(z.x, z.y, r, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+        continue;
       }
-      ctx.fill("evenodd");
+      ctx.beginPath();
+      zonePath(z, warn, k, view);
+      if (warn) { ctx.fillStyle = `rgba(46, 34, 47, ${0.3 * Math.min(1, a * 1.6)})`; ctx.fill("nonzero"); } // a dark wash first: the colour stands out on any ground
+      ctx.fillStyle = rgba(warn ? look.fill : look.hi, a);
+      ctx.fill("nonzero"); // (crossing parts join: every part is drawn the same way round, holes the other way)
+      const marks = warn ? bossArt(z.move, "mark") : null;
+      if (marks) { // the move's own marks, on a grid fixed to the ground so they don't swim, inside the shape only
+        ctx.save();
+        ctx.clip("nonzero");
+        const box = zoneBox(z, view), size = marks.img.height, step = Math.max(12, size + 4);
+        const f = Math.floor(now / 120) % marks.frames;
+        ctx.globalAlpha = 0.8 + 0.2 * z.warnT;
+        for (let y = Math.floor(box.y0 / step) * step; y < box.y1; y += step) {
+          for (let x = Math.floor(box.x0 / step) * step + ((y / step) % 2 ? step / 2 : 0); x < box.x1; x += step) {
+            ctx.drawImage(marks.img, ((f + Math.abs(Math.round(x + y)) % marks.frames) % marks.frames) * size, 0, size, size, Math.round(x - size / 2), Math.round(y - size / 2), size, size);
+          }
+        }
+        ctx.restore();
+      }
+      if (warn) { ctx.lineWidth = 3; ctx.strokeStyle = rgba(look.hi, Math.min(0.9, a * 1.5)); ctx.stroke(); } // a bright rim in its own colour, so the shape's outline reads
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(229, 72, 77, ${Math.min(1, a * 2.4)})`; // the thin red edge (the owner, decision 84 A), on the rim
       ctx.stroke();
+      if (warn && z.kind === "circle" && z.n) { // a numbered hop (Hop Trail): which lands first
+        const lab = pixelNumber(String(z.n), "#ffffff");
+        if (lab) { ctx.fillStyle = "rgba(46, 34, 47, 0.75)"; ctx.fillRect(Math.round(z.x - lab.width / 2) - 2, Math.round(z.y) - 7, lab.width + 4, 14); ctx.drawImage(lab, Math.round(z.x - lab.width / 2), Math.round(z.y) - 5); }
+      }
       ctx.restore();
+    }
+  }
+  const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
+  /** A move's own art (raid.js BOSS_FX lists what is drawn; nothing else is asked for): its strip and frame count. */
+  const bossArt = (move, part) => { const n = BOSS_FX[move] && BOSS_FX[move][part]; if (!n) return null; const img = want(`boss/fx/${move}_${part}.png`); return img ? { img, frames: n } : null; };
+  /** The part of the ground a zone can cover, cut to what is on screen. */
+  function zoneBox(z, view) {
+    const r = z.kind === "circle" ? z.r : z.kind === "petals" ? z.r + z.pr * 1.5 : z.kind === "spiral" ? SPIRAL_MAX + z.w : z.kind === "cross" || z.kind === "line" ? z.len
+      : z.kind === "bands" ? z.r0 + (z.n - 1) * z.apart + z.w : z.kind === "cone" ? z.r : null;
+    if (r == null) return view;
+    return { x0: Math.max(view.x0, z.x - r), y0: Math.max(view.y0, z.y - r), x1: Math.min(view.x1, z.x + r), y1: Math.min(view.y1, z.y + r) };
+  }
+  /** A zone's shape as a path on the ground (world px), one closed piece per part; shapes that reach across the
+   * whole arena are drawn only as far as the screen shows. */
+  function zonePath(z, warn, k, view) {
+    const poly = (pts) => { ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); };
+    const corners = [[view.x0, view.y0], [view.x1, view.y0], [view.x1, view.y1], [view.x0, view.y1]];
+    // the screen's corners in a frame turned to `ang` round the zone's middle: along (u) and across (w) its lines
+    const span = (ang) => {
+      const c = Math.cos(ang), s = Math.sin(ang);
+      const us = corners.map(([x, y]) => (x - z.x) * c + (y - z.y) * s), ws = corners.map(([x, y]) => -(x - z.x) * s + (y - z.y) * c);
+      return { c, s, u0: Math.min(...us), u1: Math.max(...us), w0: Math.min(...ws), w1: Math.max(...ws) };
+    };
+    const at = (f, u, w) => [z.x + u * f.c - w * f.s, z.y + u * f.s + w * f.c];
+    const stripes = (ang) => {
+      const f = span(ang);
+      for (let i = Math.floor((f.w0 - z.off - z.w) / z.period); z.off + i * z.period <= f.w1 + z.w; i++) {
+        const m = z.off + i * z.period;
+        poly([at(f, f.u0, m - z.w / 2), at(f, f.u1, m - z.w / 2), at(f, f.u1, m + z.w / 2), at(f, f.u0, m + z.w / 2)]);
+      }
+    };
+    switch (z.kind) {
+      case "circle": ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); break;
+      case "safe": ctx.rect(view.x0 - 32, view.y0 - 32, view.x1 - view.x0 + 64, view.y1 - view.y0 + 64); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2, true); break;
+      case "cone": { const ang = Math.atan2(z.dy, z.dx); ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, z.r, ang - z.half, ang + z.half); ctx.closePath(); break; }
+      case "line": { const f = { c: z.dx, s: z.dy }; poly([at(f, 0, -z.w / 2), at(f, z.len, -z.w / 2), at(f, z.len, z.w / 2), at(f, 0, z.w / 2)]); break; }
+      case "ring": { // while it warns: the band it will roll through, with its gap
+        const gap = z.gap ? z.gap / Math.max(z.r1, 1) / 2 : 0;
+        ctx.arc(z.x, z.y, z.r1, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.arc(z.x, z.y, z.r0, z.gapAt - gap + Math.PI * 2, z.gapAt + gap, true); ctx.closePath(); break;
+      }
+      case "sweep": {
+        if (warn) { ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, z.len, Math.min(z.a0, z.a0 + z.turn), Math.max(z.a0, z.a0 + z.turn)); ctx.closePath(); break; }
+        const ang = z.a0 + z.turn * k, f = { c: Math.cos(ang), s: Math.sin(ang) };
+        poly([at(f, 0, -z.w / 2), at(f, z.len, -z.w / 2), at(f, z.len, z.w / 2), at(f, 0, z.w / 2)]); break;
+      }
+      case "half": { // a band from its line out to its reach (HALF_REACH), across the whole screen
+        const f = span(z.angle - Math.PI / 2), reach = z.len || HALF_REACH; // (u along the line, w out from it)
+        poly([at(f, f.u0, 0), at(f, f.u1, 0), at(f, f.u1, reach), at(f, f.u0, reach)]); break;
+      }
+      case "stripes": stripes(z.angle); break;
+      case "grid": stripes(z.angle); stripes(z.angle + Math.PI / 2); break;
+      case "checker": {
+        const f = span(z.angle), cell = z.cell;
+        for (let i = Math.floor(f.u0 / cell); i * cell <= f.u1; i++) for (let j = Math.floor(f.w0 / cell); j * cell <= f.w1; j++) {
+          if ((((i + j + (z.par || 0)) % 2) + 2) % 2 !== 0) continue;
+          poly([at(f, i * cell, j * cell), at(f, (i + 1) * cell, j * cell), at(f, (i + 1) * cell, (j + 1) * cell), at(f, i * cell, (j + 1) * cell)]);
+        }
+        break;
+      }
+      case "petals":
+        if (z.heart) { ctx.moveTo(z.x + z.heart, z.y); ctx.arc(z.x, z.y, z.heart, 0, Math.PI * 2); }
+        for (let i = 0; i < z.n; i++) {
+          const ang = z.rot + (i * 2 * Math.PI) / z.n, cx = z.x + Math.cos(ang) * z.r, cy = z.y + Math.sin(ang) * z.r, rx = z.pr * 1.5;
+          ctx.moveTo(cx + Math.cos(ang) * rx, cy + Math.sin(ang) * rx); ctx.ellipse(cx, cy, rx, z.pr * 0.75, ang, 0, Math.PI * 2);
+        }
+        break;
+      case "spiral": {
+        let turnWay = 0; // which way round the arms run, so the middle's disc joins them (filled "nonzero")
+        for (let arm = 0; arm < z.arms; arm++) {
+          const base = z.rot + (arm * 2 * Math.PI) / z.arms, left = [], right = [];
+          for (let th = 0; SPIRAL_R0 + z.pitch * th <= SPIRAL_MAX; th += 0.12) {
+            const r = SPIRAL_R0 + z.pitch * th, ang = base + th;
+            // across the arm: the spiral's normal (its slope is pitch per radian)
+            const tx = z.pitch * Math.cos(ang) - r * Math.sin(ang), ty = z.pitch * Math.sin(ang) + r * Math.cos(ang), tl = Math.hypot(tx, ty) || 1;
+            const nx = -ty / tl, ny = tx / tl, px = z.x + Math.cos(ang) * r, py = z.y + Math.sin(ang) * r;
+            left.push([px + nx * z.w / 2, py + ny * z.w / 2]); right.push([px - nx * z.w / 2, py - ny * z.w / 2]);
+          }
+          const pts = [...left, ...right.reverse()];
+          if (pts.length > 2) { poly(pts); for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length]; turnWay += ax * by - bx * ay; } }
+        }
+        const rm = SPIRAL_R0 + z.w / 2; // where the arms meet
+        ctx.moveTo(z.x + rm, z.y); ctx.arc(z.x, z.y, rm, 0, Math.PI * 2, turnWay < 0);
+        break;
+      }
+      case "cross":
+        for (let i = 0; i < z.n; i++) {
+          const ang = z.rot + (i * 2 * Math.PI) / z.n, f = { c: Math.cos(ang), s: Math.sin(ang) };
+          poly([at(f, 0, -z.w / 2), at(f, z.len, -z.w / 2), at(f, z.len, z.w / 2), at(f, 0, z.w / 2)]);
+        }
+        break;
+      case "bands":
+        for (let i = 0; i < z.n; i++) {
+          const r = z.r0 + i * z.apart;
+          ctx.moveTo(z.x + r + z.w / 2, z.y); ctx.arc(z.x, z.y, r + z.w / 2, 0, Math.PI * 2);
+          if (r - z.w / 2 > 0) { ctx.moveTo(z.x + r - z.w / 2, z.y); ctx.arc(z.x, z.y, r - z.w / 2, 0, Math.PI * 2, true); } // (the first: a disc)
+        }
+        break;
+      default: ctx.arc(z.x, z.y, z.r || 16, 0, Math.PI * 2);
     }
   }
 
@@ -1784,7 +1908,9 @@ export function runLiveBattle(setup, vocab) {
         case "shield-break": banner(t("The shield breaks: {0} is stunned!", bossName() || t("the boss")), 2200); play("power", null, x, y - 40); sfx("lucky"); shake = 0.2; break;
         case "hit": {
           if (ev.shielded) { play("guard", null, x, y - BODY_UP, { range: [4, 5] }); float(t("The fog shields it"), x, y - 60, "weak"); break; }
-          play("impact", ev.element, x, y - BODY_UP);
+          const own = isBossMove(ev.move) ? bossArt(ev.move, "hit") : null; // a boss move's own hit (decision 84 A)
+          if (own) effects.push({ ...own, kind: "bosshit", x, y: y - BODY_UP, t: 0 });
+          else play("impact", ev.element, x, y - BODY_UP);
           numbers.push({ text: `-${ev.dmg}`, x, y: y - 44, t: 0, color: ev.mult > 1 ? "#ffd54a" : ev.mult < 1 ? "#a9b8d6" : "#ffffff" });
           if (ev.guarded) play("guard", null, x, y - BODY_UP, { range: [4, 5] }); // the bubble breaks
           if (ev.half) float(ev.target === "me" ? t("Dodged: half damage") : t("Half damage"), x, y - 72, "weak");
@@ -1863,7 +1989,13 @@ export function runLiveBattle(setup, vocab) {
         case "end": setTimeout(end, 900); break;
         // a raid (raidlive.js): the boss's own moves, its zones landing, players leaving, out, or back
         case "boss-move": { const m = bossMove(ev.move); if (m) banner(t("{0}: {1}", bossName() || t("The boss"), t(m.name)), 1100); sfx("surprise"); break; }
-        case "zone": play("burst", (bossMove(ev.move) || {}).element || "dusk", x, y); shake = Math.max(shake, 0.12); break;
+        case "zone": { // where a boss move lands: its own art once drawn; a pattern's flash is its landing (drawZones)
+          const m = bossMove(ev.move) || {}, land = bossArt(ev.move, "land");
+          if (land) effects.push({ ...land, kind: "bossland", x, y, t: 0 });
+          else if (!m.pattern) play("burst", m.element || "dusk", x, y);
+          shake = Math.max(shake, m.pattern ? 0.16 : 0.12);
+          break;
+        }
         case "down": if (ev.player === (v.raid && (v.raid.players.find((p) => p.me) || {}).id)) banner(t("Your team is out. Cheer the others on!"), 2200); break;
         case "left": case "back": {
           const who = (v.raid && v.raid.players.find((p) => p.id === ev.player)) || null;

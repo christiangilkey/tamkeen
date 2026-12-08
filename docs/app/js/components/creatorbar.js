@@ -188,11 +188,17 @@ export function creatorBar(host) {
     try { stats = await fetchStats(); if (alive) paint(); } catch { /* the last figures stay */ }
   }
 
-  isCreator().then((yes) => {
-    if (!alive || !yes) return;
-    load();
-    timer = setInterval(load, EVERY_MS);
-  });
+  // Asked again each minute until the answer is "yes": isCreator is "no" too while the online service can't be reached
+  // (a phone that opened on a bad signal, 2026-12-07), and the bar then never came. (A real "no" is kept for a day by
+  // isCreator, so asking again costs nothing.)
+  let yes = false;
+  async function tick() {
+    if (!alive || document.visibilityState === "hidden") return;
+    if (!yes) yes = await isCreator().catch(() => false);
+    if (yes) load();
+  }
+  tick();
+  timer = setInterval(tick, EVERY_MS);
   return () => { alive = false; clearInterval(timer); };
 }
 

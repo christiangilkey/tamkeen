@@ -42,11 +42,11 @@ export const BOSS_GAP_S = [2.2, 3.4]; // seconds between the boss's attacks (sho
 // have new ones. A boss joins the turns only once its drawing is approved and its art is in (`ready`); until then The
 // Forgetting takes its week.
 export const RAID_BOSSES = {
-  forgetting: { name: "The Forgetting", element: "dusk", atk: 25, def: 21, spd: 15, moves: ["babble_wave", "garble_rain", "fog_bank"], rage: "oblivion", ready: true },
-  marid: { name: "The Marid", element: "spark", atk: 24, def: 22, spd: 12, moves: ["crackle", "spilled_words", "stopper_slam"], rage: "bottled_storm", ready: false },
-  ifrit: { name: "The Ifrit", element: "ember", atk: 26, def: 20, spd: 14, moves: ["smoke_breath", "ember_spit", "ash_fall"], rage: "flare", ready: false },
-  silat: { name: "The Si'lat", element: "grove", atk: 23, def: 20, spd: 16, moves: ["thorn_lash", "bramble_snare", "borrowed_voice"], rage: "thicket_ring", ready: false },
-  nasnas: { name: "The Nasnas", element: "dusk", atk: 25, def: 20, spd: 15, moves: ["hop_crash", "half_shadow", "wisp_chase"], rage: "split_fog", ready: false },
+  forgetting: { name: "The Forgetting", element: "dusk", atk: 25, def: 21, spd: 15, moves: ["babble_wave", "garble_rain", "fog_bank"], rage: "oblivion", patterns: ["fog_creep", "word_lattice", "forgotten_mandala"], ready: true },
+  marid: { name: "The Marid", element: "spark", atk: 24, def: 22, spd: 12, moves: ["crackle", "spilled_words", "stopper_slam"], rage: "bottled_storm", patterns: ["storm_stripes", "spilled_spiral", "bottle_grid"], ready: false },
+  ifrit: { name: "The Ifrit", element: "ember", atk: 26, def: 20, spd: 14, moves: ["smoke_breath", "ember_spit", "ash_fall"], rage: "flare", patterns: ["fire_lanes", "ember_cross", "lantern_rings"], ready: false },
+  silat: { name: "The Si'lat", element: "grove", atk: 23, def: 20, spd: 16, moves: ["thorn_lash", "bramble_snare", "borrowed_voice"], rage: "thicket_ring", patterns: ["thorn_mandala", "vine_lattice", "bramble_spiral"], ready: false },
+  nasnas: { name: "The Nasnas", element: "dusk", atk: 25, def: 20, spd: 15, moves: ["hop_crash", "half_shadow", "wisp_chase"], rage: "split_fog", patterns: ["missing_half", "hop_trail", "split_stripes"], ready: false },
 };
 /** The order they take turns in, one a week (picture 33 A; the four of picture 47 kept, after The Forgetting). */
 export const RAID_TURNS = ["forgetting", "marid", "ifrit", "silat", "nasnas"];
@@ -131,8 +131,65 @@ export const BOSS_MOVES = [
   bm("half_shadow", "Half Shadow", "dusk", 45, { kind: "cone", deg: 35, r: 170 }, { text: "Its fog half lashes out in a narrow fan. Step out of the fan." }),
   bm("wisp_chase", "Wisp Chase", "dusk", 35, { kind: "circle", r: 16, at: "each" }, { homing: true, text: "A wisp of fog chases each player. Keep moving." }),
   bm("split_fog", "Split Fog", "dusk", 75, { kind: "ring", r0: 60, r1: 200, gap: 0 }, { warn: 1.5, text: "Its fog half bursts out in a wide ring. Stay close to the Nasnas, inside the ring." }),
+  // Pattern attacks (decisions 85-89, the owner 2026-12-07: "all of them", three a boss): a shape over the arena in
+  // two steps, the second over the gaps the first left (it shows as the first lands), or a row of spots landing one
+  // after another. `pattern: true`; the shapes (crowdbattle.js openZones, inside): stripes (width w every `period`
+  // px, at `angle`: a number of degrees, or "diag"/"any"), grid (stripes both ways), checker (squares of `cell`),
+  // half (one side of a line through the players), petals (n of them `r` out, `pr` wide, round a `heart`), spiral
+  // (`arms`, `pitch` px further out a radian), cross (arms w wide), bands (n rings w wide, `apart` px apart, the first
+  // a disc in the middle), trail (n circles of r from the boss to a player). All but the trail are centred on the
+  // players' middle, so the whole shape shows on a phone (the owner, 2026-12-07). Every safe gap is at least 2 tiles (32 px) wide once a
+  // creature's body (8 px a side) is taken off, and step 1 warns PATTERN_WARN_S, step 2 PATTERN_STEP_S.
+  bm("fog_creep", "Fog Creep", "dusk", 42, { kind: "half" }, { pattern: true, text: "Word fog creeps over half the arena, then the other half. Cross the line in time." }),
+  bm("word_lattice", "Word Lattice", "dusk", 40, { kind: "checker", cell: 48 }, { pattern: true, text: "Word tiles light up like a checkerboard, then the other squares. Hop to a dark square." }),
+  bm("forgotten_mandala", "Forgotten Mandala", "dusk", 44, { kind: "petals", n: 5, r: 72, pr: 20, heart: 22 }, { pattern: true, text: "A fog flower blooms round you, five petals and a heart, then turns. Stand between the petals." }),
+  bm("storm_stripes", "Storm Stripes", "spark", 45, { kind: "stripes", w: 28, period: 76, angle: "diag" }, { pattern: true, text: "Lightning strikes in stripes across the arena, then the stripes in between. Step across." }),
+  bm("spilled_spiral", "Spilled Spiral", "spark", 45, { kind: "spiral", arms: 3, w: 22, pitch: 34 }, { pattern: true, text: "Three arms of glowing letters spiral out round you, then turn. Stand between the arms." }),
+  bm("bottle_grid", "Bottle Grid", "spark", 42, { kind: "grid", w: 14, period: 64 }, { pattern: true, text: "Bolts strike a grid of lines, then the grid shifts. Stand inside a square." }),
+  bm("fire_lanes", "Fire Lanes", "ember", 45, { kind: "stripes", w: 28, period: 76, angle: 0 }, { pattern: true, text: "Lanes of fire burn across the arena, then the lanes in between. Step across." }),
+  bm("ember_cross", "Ember Cross", "ember", 45, { kind: "cross", arms: 4, w: 30 }, { pattern: true, text: "A cross of flame bursts out round you, then it turns. Stand between the arms." }),
+  bm("lantern_rings", "Lantern Rings", "ember", 44, { kind: "bands", n: 3, w: 24, apart: 72, r0: 0 }, { pattern: true, text: "Rings of fire burn round you, then the rings in between. Stand between the rings." }),
+  bm("thorn_mandala", "Thorn Mandala", "grove", 44, { kind: "petals", n: 6, r: 84, pr: 22, heart: 28 }, { pattern: true, text: "A flower of thorn petals blooms round you, then turns. Stand between the petals." }),
+  bm("vine_lattice", "Vine Lattice", "grove", 40, { kind: "grid", w: 14, period: 64, angle: 45 }, { pattern: true, text: "Thorny vines criss-cross the arena, then shift. Stand inside a diamond." }),
+  bm("bramble_spiral", "Bramble Spiral", "grove", 45, { kind: "spiral", arms: 2, w: 24, pitch: 24 }, { pattern: true, text: "Two bramble arms grow out in a spiral round you, then turn. Stand between the arms." }),
+  bm("missing_half", "Missing Half", "dusk", 42, { kind: "half" }, { pattern: true, text: "The shadow of its missing half falls over one side of the arena, then the other. Cross the line in time." }),
+  bm("hop_trail", "Hop Trail", "dusk", 38, { kind: "trail", n: 4, r: 24 }, { pattern: true, text: "It hops toward one player; each landing spot is numbered and lands in turn. Get off the row." }),
+  bm("split_stripes", "Split Stripes", "dusk", 45, { kind: "stripes", w: 28, period: 76, angle: 90 }, { pattern: true, text: "Upright stripes of fog, then the stripes in between. Step across." }),
 ];
+export const PATTERN_WARN_S = 1.4;  // a pattern's first step warns this long
+export const PATTERN_STEP_S = 1.3;  // its second step (or each further spot of a trail): shown as the one before lands, this long
+export const TRAIL_STEP_S = 0.45;   // a trail's spots land this far apart
+export const HALF_REACH = 100;      // px: a "half" covers this far past its line (from its middle, the slowest creature gets out in about 1 s of its 1.3)
+export const SPIRAL_R0 = 0, SPIRAL_MAX = 200;  // px: a spiral's arms start in its middle (no calm eye) and end this far out
+export const PATTERN_EVERY = 2;     // at least this many ordinary moves between two patterns...
+export const PATTERN_CHANCE = 0.4;  // ...then each attack is a pattern this often (in a rage too): about one attack in four
 export const bossMove = (id) => BOSS_MOVES.find((m) => m.id === id) || null;
+/** Whose move it is (the boss's id), for its look. */
+export const moveBoss = (id) => Object.keys(RAID_BOSSES).find((k) => { const b = RAID_BOSSES[k]; return [...b.moves, b.rage, ...(b.patterns || [])].includes(id); }) || null;
+/** Each boss's warning look (decision 84 A): its own colours on the ground, with a thin red edge kept so danger still
+ * reads. `fill` while it warns, `hi` as it lands; a move may have its own (MOVE_LOOK). Resurrect 64 colours. */
+export const BOSS_LOOK = {
+  forgetting: { fill: "#6b3e75", hi: "#a884f3" },
+  marid: { fill: "#4d65b4", hi: "#8fd3ff" },
+  ifrit: { fill: "#b33831", hi: "#f9c22b" },
+  silat: { fill: "#7a3045", hi: "#91db69" },
+  nasnas: { fill: "#45293f", hi: "#905ea9" },
+};
+export const MOVE_LOOK = {
+  ash_fall: { fill: "#625565", hi: "#f57d4a" },
+  smoke_breath: { fill: "#3e3546", hi: "#9babb2" },
+  missing_half: { fill: "#2e222f", hi: "#694f62" }, // the half-body shadow: darker and harder-edged than The Forgetting's word fog
+  bottled_storm: { fill: "#323353", hi: "#fbff86" },
+};
+export const lookOf = (id) => MOVE_LOOK[id] || BOSS_LOOK[moveBoss(id)] || BOSS_LOOK.forgetting;
+/** The art drawn so far for each move (game-art/boss/fx/<move>_<part>.png, square frames in a row): `hit` plays on a
+ * creature the move hits, `mark` is tiled over its warning, `land` plays where it lands. A part not listed isn't
+ * asked for (the colours stand in). raid.test.mjs checks each file is there with this many frames. */
+export const BOSS_FX = {
+  // the Marid (hand-drawn in Aseprite, game/art-src/boss/fx/)
+  crackle: { mark: 4, hit: 6 }, spilled_words: { mark: 4, hit: 6 }, stopper_slam: { mark: 4, hit: 6 }, bottled_storm: { mark: 4, hit: 6 },
+  storm_stripes: { mark: 4, hit: 6 }, spilled_spiral: { mark: 4, hit: 6 }, bottle_grid: { mark: 4, hit: 6 },
+};
 export const isBossMove = (id) => BOSS_MOVES.some((m) => m.id === id);
 
 /** A raid boss's fighter for the battle: its health from the players' shares (raidHealth). */
@@ -184,9 +241,14 @@ export function rejoined(boss, taken) {
 }
 
 /** The boss's next attack, given its health and how long since the last one (rand 0..1). */
-export function nextBossMove(boss, rand = Math.random, last = null) {
+export function nextBossMove(boss, rand = Math.random, last = null, since = 0) {
   const b = RAID_BOSSES[boss.id];
   if (!b) return null;
+  // a pattern (decisions 85-89) now and then: never two running, at least PATTERN_EVERY ordinary moves between
+  if (b.patterns && b.patterns.length && since >= PATTERN_EVERY && rand() < PATTERN_CHANCE) {
+    const pick = b.patterns.filter((m) => m !== last);
+    return pick[Math.floor(rand() * pick.length)] || b.patterns[0];
+  }
   const angry = boss.hp <= boss.max * RAGE_AT;
   const pool = angry ? [...b.moves, b.rage, b.rage] : b.moves;
   const choices = pool.filter((m) => m !== last);

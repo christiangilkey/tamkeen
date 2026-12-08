@@ -23,7 +23,7 @@
 import * as LB from "./livebattle.js";
 import * as battlemap from "./battlemap.js";
 import { BOSSES, matchup } from "./data.js";
-import { RAID_TIME_S, RAID_BOSSES, WARN_S, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined,
+import { RAID_TIME_S, RAID_BOSSES, WARN_S, PATTERN_WARN_S, PATTERN_STEP_S, TRAIL_STEP_S, HALF_REACH, SPIRAL_R0, SPIRAL_MAX, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined,
   raidBossName, MEANING_EVERY_S, MEANING_S, PATCH_AWAY, PATCH_R, SHIELD_AT, STONES, STONE_AWAY, STONE_R, STONE_RETRY_S, STUN_S, STUN_EXTRA, FOG_HIT, patchLabels } from "./raid.js";
 
 export const LAG_S = 0.5;           // a player on another device: a little longer to answer (their verdict travels)
@@ -60,7 +60,7 @@ export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "for
   Object.assign(master, { x: mid ? mid.x : width / 2, y: mid ? mid.y : height / 2, face: -1, act: null, path: null, replan: 0, target: null });
   const b = {
     mode, map: shared, width, height, rand, ground, time: 0, timeLimit, over: false, won: null, me, dodges, autoAnswer,
-    boss: master, zones: [], nextBossAt: 3, lastMove: null, seq: 0, quizzes: {}, players: [], byId: new Map(), ask,
+    boss: master, zones: [], nextBossAt: 3, lastMove: null, sincePattern: 0, seq: 0, quizzes: {}, players: [], byId: new Map(), ask,
     v2: !!v2, rage: false, events: [], nextMeaningAt: MEANING_EVERY_S, shield: null, shieldDone: false, stunUntil: 0,
   };
   players.slice(0, 8).forEach((p, i) => addFighter(b, p, i));
@@ -160,15 +160,23 @@ function bossThink(b, h, events) {
   }
   // Its next attack
   if (b.time >= b.nextBossAt && !b.zones.some((z) => !z.landed) && !b.players.some((p) => p.meaning)) { // (it holds its fire while the fog rolls in)
-    const move = nextBossMove(boss, b.rand, b.lastMove);
+    const move = nextBossMove(boss, b.rand, b.lastMove, b.sincePattern);
+    const mv = bossMove(move) || {};
+    b.sincePattern = mv.pattern ? 0 : b.sincePattern + 1;
     b.lastMove = move;
-    b.nextBossAt = b.time + ((bossMove(move) || {}).warn || WARN_S) + bossGap(boss, b.rand, live(b).length);
+    b.nextBossAt = b.time + moveSpan(mv) + bossGap(boss, b.rand, live(b).length);
     events.push(...openZones(b, move));
   }
 }
 
-/** The danger zones of a boss move, shown WARN_S before they land. */
-function openZones(b, moveId) {
+/** How long a move takes from its first warning to its last landing (a pattern's second step lands later). */
+export const moveSpan = (m) => !m || !m.zone ? WARN_S : !m.pattern ? m.warn || WARN_S
+  : m.zone.kind === "trail" ? PATTERN_WARN_S + (m.zone.n - 1) * TRAIL_STEP_S : PATTERN_WARN_S + PATTERN_STEP_S;
+const PATTERN_KINDS = new Set(["half", "stripes", "grid", "checker", "petals", "spiral", "cross", "bands"]);
+export const ZONE_KINDS = ["circle", "ring", "line", "cone", "sweep", "safe", ...PATTERN_KINDS];
+
+/** The danger zones of a boss move, shown WARN_S before they land (exported for the tests). */
+export function openZones(b, moveId) {
   const m = bossMove(moveId);
   if (!m) return [];
   const boss = b.boss;
@@ -180,7 +188,26 @@ function openZones(b, moveId) {
   const zones = [];
   const put = (o) => zones.push({ ...base, id: ++b.seq, ...o });
   const dirTo = (f) => unit(f.x - boss.x, f.y - boss.y);
+  // a pattern: step 1 warns PATTERN_WARN_S; step 2 (`o2` changed) starts as step 1 lands (t below 0 until then).
+  // Every pattern is centred on the players' middle (`mid`), never on the boss: the whole shape shows on a phone.
+  const mid = { x: targets.reduce((t, x) => t + x.f.x, 0) / targets.length, y: targets.reduce((t, x) => t + x.f.y, 0) / targets.length };
+  const turn = () => b.rand() * Math.PI * 2;
+  const two = (o, o2) => { put({ ...o, warn: PATTERN_WARN_S }); put({ ...o, ...o2, t: -PATTERN_WARN_S, warn: PATTERN_STEP_S, step: 2 }); };
   switch (z.kind) {
+    case "half": { const a = turn(); two({ kind: "half", x: mid.x, y: mid.y, angle: a, len: HALF_REACH }, { angle: a + Math.PI }); break; }
+    case "stripes": case "grid": {
+      const a = z.angle === "diag" ? (b.rand() < 0.5 ? Math.PI / 4 : (3 * Math.PI) / 4) : typeof z.angle === "number" ? (z.angle * Math.PI) / 180 : z.kind === "grid" ? 0 : turn();
+      const off = b.rand() * z.period;
+      two({ kind: z.kind, x: mid.x, y: mid.y, angle: a, w: z.w, period: z.period, off }, { off: off + z.period / 2 }); break;
+    }
+    case "checker": two({ kind: "checker", x: mid.x, y: mid.y, angle: 0, cell: z.cell, par: 0 }, { par: 1 }); break;
+    case "petals": { const rot = turn(); two({ kind: "petals", x: mid.x, y: mid.y, n: z.n, r: z.r, pr: z.pr, heart: z.heart || 0, rot }, { rot: rot + Math.PI / z.n }); break; }
+    case "spiral": { const rot = turn(); two({ kind: "spiral", x: mid.x, y: mid.y, arms: z.arms, w: z.w, pitch: z.pitch, rot }, { rot: rot + Math.PI / z.arms }); break; }
+    case "cross": { const rot = turn(); two({ kind: "cross", x: mid.x, y: mid.y, n: z.arms, w: z.w, len: 200, rot }, { rot: rot + Math.PI / z.arms }); break; }
+    case "bands": two({ kind: "bands", x: mid.x, y: mid.y, n: z.n, w: z.w, r0: z.r0, apart: z.apart }, { r0: z.r0 + z.apart / 2 }); break;
+    case "trail": // its hops toward one player, numbered, landing one after another
+      for (let i = 0; i < z.n; i++) { const k = (i + 1) / z.n; put({ kind: "circle", x: boss.x + (main.f.x - boss.x) * k, y: boss.y + (main.f.y - boss.y) * k, r: z.r, warn: PATTERN_WARN_S + i * TRAIL_STEP_S, n: i + 1 }); }
+      break;
     case "circle":
       if (z.at === "each") for (const t of targets) put({ kind: "circle", x: t.f.x, y: t.f.y, r: z.r, follow: m.homing ? t.id : null });
       else put({ kind: "circle", x: z.at === "boss" ? boss.x : main.f.x, y: z.at === "boss" ? boss.y : main.f.y, r: z.r });
@@ -208,23 +235,89 @@ function openZones(b, moveId) {
   }
   b.zones.push(...zones);
   if (b.zones.length > MAX_ZONES) b.zones.splice(0, b.zones.length - MAX_ZONES);
-  boss.act = { kind: "attack", t: 0, dur: (m.warn || WARN_S) + 0.3, move: m.id };
+  boss.act = { kind: "attack", t: 0, dur: (m.pattern ? PATTERN_WARN_S : m.warn || WARN_S) + 0.3, move: m.id };
   if (m.dark) b.dark = b.time + (m.warn || WARN_S) + WAVE_S + 1;
   return [{ kind: "boss-move", player: "boss", move: m.id, x: boss.x, y: boss.y, zones: zones.length }];
 }
 
-/** Is this creature inside the zone now? (`f.y - 4`: the middle of its body, as the battles hit it) */
-function inside(z, f, b) {
-  const x = f.x, y = f.y - 4;
+// A creature's hitbox (the owner, 2026-12-07: "small enough to actually dodge those attacks"): a small circle at its
+// feet, as in bullet-hell games, well inside the drawn creature (about 27-50 px wide, its shadow 16-24 px). Only real
+// overlap with a zone's drawn shape counts, so a creature standing visibly in a gap is never hit. Judged on the host
+// only (zonesTick); the other devices are told who was hit.
+export const HIT_R = 5;  // px: its radius (10 px across)
+export const HIT_UP = 4; // px: its middle, this far above the feet (the bottom of the body, on its shadow)
+const BODY = HIT_R;
+// points on the hitbox's edge, for shapes whose grown outline isn't simple (petals, checker squares)
+const RIM = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4) * HIT_R, Math.sin((i * Math.PI) / 4) * HIT_R]);
+const wrap = (v, p) => ((v % p) + p) % p;
+const across = (dx, dy, a) => -dx * Math.sin(a) + dy * Math.cos(a); // how far from a line through the middle at angle a
+const onStripe = (u, w, period, off, pad) => { const c = wrap(u - off, period); return Math.min(c, period - c) <= w / 2 + pad; };
+/** Does a creature's hitbox at (x, y) (its middle: HIT_UP above the feet) touch a pattern's drawn shape? (tests, and
+ * the screen's own check) `pad` 0: is the point itself on the drawn shape. */
+export function inPattern(z, x, y, pad = HIT_R) {
   const dx = x - z.x, dy = y - z.y;
+  const BODY = pad;
   switch (z.kind) {
-    case "circle": return Math.hypot(dx, dy) <= z.r + 8;
-    case "safe": return Math.hypot(dx, dy) > z.r - 6;
-    case "line": { const along = dx * z.dx + dy * z.dy, across = Math.abs(dx * z.dy - dy * z.dx); return along >= -8 && along <= z.len && across <= z.w / 2 + 8; }
-    case "cone": { const d = Math.hypot(dx, dy); if (d > z.r + 8) return false; const a = Math.acos(clamp((dx * z.dx + dy * z.dy) / Math.max(1e-6, d), -1, 1)); return d < 14 || a <= z.half; }
+    case "half": { const d = dx * Math.cos(z.angle) + dy * Math.sin(z.angle); return d > -BODY && d < (z.len || HALF_REACH) + BODY; }
+    case "stripes": return onStripe(across(dx, dy, z.angle), z.w, z.period, z.off, pad);
+    case "grid": return onStripe(across(dx, dy, z.angle), z.w, z.period, z.off, pad) || onStripe(across(dx, dy, z.angle + Math.PI / 2), z.w, z.period, z.off, pad);
+    case "checker": {
+      const u = dx * Math.cos(z.angle) + dy * Math.sin(z.angle), v = across(dx, dy, z.angle);
+      for (const [a, c] of [[0, 0], ...(pad ? RIM : [])]) if (wrap(Math.floor((u + a) / z.cell) + Math.floor((v + c) / z.cell) + (z.par || 0), 2) === 0) return true;
+      return false;
+    }
+    case "petals":
+      if (z.heart && Math.hypot(dx, dy) <= z.heart + BODY) return true; // its heart: no calm eye in the players' middle
+      for (let i = 0; i < z.n; i++) { // each petal as drawn (an ellipse), against the hitbox's middle and edge
+        const a = z.rot + (i * 2 * Math.PI) / z.n, ca = Math.cos(a), sa = Math.sin(a);
+        const px = dx - ca * z.r, py = dy - sa * z.r;
+        if (Math.hypot(px, py) > z.pr * 1.5 + pad) continue;
+        for (const [ox, oy] of [[0, 0], ...(pad ? RIM : [])]) {
+          const p = (px + ox) * ca + (py + oy) * sa, q = across(px + ox, py + oy, a);
+          if ((p / (z.pr * 1.5)) ** 2 + (q / (z.pr * 0.75)) ** 2 <= 1) return true;
+        }
+      }
+      return false;
+    case "spiral": {
+      const d = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+      if (d <= SPIRAL_R0 + z.w / 2 + BODY) return true; // where the arms meet, in the middle
+      for (let k = 0; k < z.arms; k++) {
+        for (let th = wrap(ang - z.rot - (k * 2 * Math.PI) / z.arms, 2 * Math.PI); ; th += 2 * Math.PI) {
+          const r = SPIRAL_R0 + z.pitch * th;
+          if (r > SPIRAL_MAX + z.w) break;
+          if (Math.abs(d - r) <= z.w / 2 + BODY) return true;
+        }
+      }
+      return false;
+    }
+    case "cross":
+      for (let i = 0; i < z.n; i++) {
+        const a = z.rot + (i * 2 * Math.PI) / z.n, along = dx * Math.cos(a) + dy * Math.sin(a);
+        if (along >= -BODY && along <= z.len && Math.abs(across(dx, dy, a)) <= z.w / 2 + BODY) return true;
+      }
+      return false;
+    case "bands": { const d = Math.hypot(dx, dy); for (let i = 0; i < z.n; i++) if (Math.abs(d - (z.r0 + i * z.apart)) <= z.w / 2 + BODY) return true; return false; }
+    default: return false;
+  }
+}
+
+/** Does this creature's hitbox (HIT_R round a point HIT_UP above its feet) touch the zone now? */
+export function inside(z, f, b) {
+  const x = f.x, y = f.y - HIT_UP;
+  const dx = x - z.x, dy = y - z.y;
+  if (PATTERN_KINDS.has(z.kind)) return inPattern(z, x, y);
+  switch (z.kind) {
+    case "circle": return Math.hypot(dx, dy) <= z.r + HIT_R;
+    case "safe": return Math.hypot(dx, dy) > z.r - HIT_R; // (safe only with the whole hitbox in the clear spot)
+    case "line": { const along = dx * z.dx + dy * z.dy, across = Math.abs(dx * z.dy - dy * z.dx); return along >= -HIT_R && along <= z.len + HIT_R && across <= z.w / 2 + HIT_R; }
+    case "cone": { // the wedge as drawn, grown by the hitbox: inside its angle, or within HIT_R of either edge
+      const d = Math.hypot(dx, dy); if (d > z.r + HIT_R) return false; if (d <= HIT_R) return true;
+      const a = Math.acos(clamp((dx * z.dx + dy * z.dy) / Math.max(1e-6, d), -1, 1));
+      return a <= z.half || (a - z.half < Math.PI / 2 && d * Math.sin(a - z.half) <= HIT_R);
+    }
     case "ring": {
       const k = clamp((z.t - z.warn) / WAVE_S, 0, 1), r = z.r0 + (z.r1 - z.r0) * k, d = Math.hypot(dx, dy);
-      if (Math.abs(d - r) > 12) return false;
+      if (Math.abs(d - r) > 4 + HIT_R) return false; // (the wave is drawn 8 px wide)
       if (!z.gap) return true;
       const off = Math.abs(((Math.atan2(dy, dx) - z.gapAt + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
       return off * Math.max(d, 1) > z.gap / 2;
@@ -232,13 +325,21 @@ function inside(z, f, b) {
     case "sweep": {
       const k = clamp((z.t - z.warn) / WAVE_S, 0, 1), a = z.a0 + z.turn * k;
       const ux = Math.cos(a), uy = Math.sin(a), along = dx * ux + dy * uy, across = Math.abs(dx * uy - dy * ux);
-      return along >= 0 && along <= z.len && across <= z.w / 2 + 8;
+      return along >= -HIT_R && along <= z.len + HIT_R && across <= z.w / 2 + HIT_R;
     }
     default: return false;
   }
   // (b is for zones that may later depend on the arena)
 }
 
+/** The nearest spot out of a pattern's shape (for players played by the computer): rings of tries further and further out. */
+function escapeFrom(z, f) {
+  for (const r of [20, 32, 44, 56, 72, 90, 110]) for (let i = 0; i < 16; i++) {
+    const a = (i * Math.PI) / 8, x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r;
+    if (!inPattern(z, x, y - HIT_UP)) return { x, y };
+  }
+  return null;
+}
 /** Players played by the computer (tests, trials) step out of a danger zone before it lands, as a person would. */
 function autoDodge(b) {
   for (const p of live(b)) {
@@ -251,6 +352,7 @@ function autoDodge(b) {
     let to;
     if (z.kind === "safe") to = { x: z.x, y: z.y };
     else if (z.kind === "line" || z.kind === "cone") to = { x: f.x - z.dy * 60, y: f.y + z.dx * 60 };
+    else if (PATTERN_KINDS.has(z.kind)) to = escapeFrom(z, f) || { x: f.x, y: f.y };
     else { const u = unit(f.x - z.x, f.y - z.y); to = { x: z.x + u.x * (z.r + 30), y: z.y + u.y * (z.r + 30) }; }
     LB.input(p.inst, { goTo: { x: clamp(to.x, 8, b.width - 8), y: clamp(to.y, 8, b.height - 8) } }, "me");
   }
@@ -259,7 +361,7 @@ function autoDodge(b) {
 function zonesTick(b, h, events) {
   for (const z of b.zones) {
     z.t += h;
-    if (z.follow && z.t < z.warn * 0.6) { const p = b.byId.get(z.follow); const f = p && LB.current(p.inst, "me"); if (f && !f.fainted) { z.x = f.x; z.y = f.y - 4; } }
+    if (z.follow && z.t < z.warn * 0.6) { const p = b.byId.get(z.follow); const f = p && LB.current(p.inst, "me"); if (f && !f.fainted) { z.x = f.x; z.y = f.y - HIT_UP; } }
     const waves = z.kind === "ring" || z.kind === "sweep";
     if (z.t < z.warn) continue;
     if (!z.landed) {
@@ -556,7 +658,7 @@ function allyView(p) {
            moving: !f.fainted && (f.speed || 0) > 5, act: f.act ? { kind: f.act.kind, t: Math.min(1, f.act.t / f.act.dur) } : null,
            fainted: f.fainted, down: p.down, out: p.out, asking: !!(p.dodge || p.stone || p.inst.quiz || p.asking) };
 }
-const zoneView = (z) => ({ ...z, hit: undefined, follow: undefined, warnT: Math.min(1, z.t / z.warn), landed: z.t >= z.warn });
+const zoneView = (z) => ({ ...z, hit: undefined, follow: undefined, warnT: Math.max(0, Math.min(1, z.t / z.warn)), waiting: z.t < 0, landed: z.t >= z.warn });
 
 /** Everything player `id`'s screen draws: their own battle's view, with the real boss as the rival, the other
  * players' creatures, the danger zones, and the raid's numbers. (A device that isn't fighting: the first player's.) */
@@ -596,7 +698,11 @@ export function result(b, id = b.me) {
 // A creature's fixed parts are made the same on every device from the same checked team; the rest is sent.
 const FIXED = new Set(["side", "index", "name", "look", "type", "species", "moves", "atk", "def", "spd", "hungry"]);
 const FX_KEYS = ["id", "kind", "form", "side", "move", "element", "x", "y", "dx", "dy", "r", "blast", "len", "half", "width", "warn", "t", "landed", "done", "speed", "turn"];
-const ZONE_KEYS = ["id", "move", "element", "kind", "t", "warn", "landed", "x", "y", "r", "r0", "r1", "gap", "gapAt", "dx", "dy", "w", "len", "half", "a0", "turn"];
+const ZONE_KEYS = ["id", "move", "element", "kind", "t", "warn", "landed", "x", "y", "r", "r0", "r1", "gap", "gapAt", "dx", "dy", "w", "len", "half", "a0", "turn",
+  "angle", "period", "off", "cell", "par", "n", "pr", "heart", "rot", "arms", "pitch", "apart", "step"];
+// a shape's sizes as they arrive, kept within what any boss move uses (a huge count or a tiny period would make the
+// drawing loop for ever)
+const ZONE_LIMITS = { n: [0, 12], arms: [0, 6], pr: [0, 80], heart: [0, 80], pitch: [8, 120], period: [16, 400], cell: [16, 200], apart: [16, 200], w: [0, 160], len: [0, 600], r: [0, 400], r0: [0, 400], r1: [0, 600] };
 const BOSS_KEYS = ["x", "y", "face", "hp", "max"];
 const round = (v) => (finite(v) ? Math.round(v * 100) / 100 : v);
 
@@ -612,7 +718,7 @@ export function snapshot(b) {
                       right: result(b, p.id).right || 0,
                       meaning: p.meaning ? { id: p.meaning.id, spots: p.meaning.spots.map((x) => ({ x: round(x.x), y: round(x.y) })), right: p.meaning.right, t: round(p.meaning.t), warn: p.meaning.warn } : null };
   }
-  return { time: round(b.time), over: b.over, won: b.won, rage: b.rage, dark: b.dark || 0, nextBossAt: b.nextBossAt, lastMove: b.lastMove,
+  return { time: round(b.time), over: b.over, won: b.won, rage: b.rage, dark: b.dark || 0, nextBossAt: b.nextBossAt, lastMove: b.lastMove, sincePattern: b.sincePattern,
            nextMeaningAt: round(b.nextMeaningAt), shieldDone: !!b.shieldDone, stunUntil: round(b.stunUntil || 0),
            shield: b.shield ? { stones: b.shield.stones.map((x) => ({ x: round(x.x), y: round(x.y), lit: !!x.lit })) } : null,
            boss: { ...pick(b.boss, BOSS_KEYS), act: b.boss.act ? { kind: b.boss.act.kind, t: round(b.boss.act.t), dur: b.boss.act.dur, move: b.boss.act.move || null } : null, hurt: !!b.boss.hurt },
@@ -629,6 +735,7 @@ export function applySnapshot(b, s, myId = b.me) {
   b.dark = finite(s.dark) ? s.dark : 0;
   if (finite(s.nextBossAt)) b.nextBossAt = s.nextBossAt;
   if (typeof s.lastMove === "string" && bossMove(s.lastMove)) b.lastMove = s.lastMove;
+  if (finite(s.sincePattern)) b.sincePattern = clamp(Math.floor(s.sincePattern), 0, 99);
   if (finite(s.nextMeaningAt)) b.nextMeaningAt = s.nextMeaningAt;
   if (finite(s.stunUntil)) b.stunUntil = s.stunUntil;
   b.shieldDone = s.shieldDone === true;
@@ -645,7 +752,7 @@ export function applySnapshot(b, s, myId = b.me) {
     b.boss.hurt = s.boss.hurt === true ? { t: 0 } : null;
   }
   if (Array.isArray(s.zones)) b.zones = s.zones.slice(0, MAX_ZONES).filter((z) => isObj(z) && bossMove(z.move) && finite(z.x) && finite(z.y) && finite(z.t) && finite(z.warn))
-    .map((z) => { const o = { hit: [] }; for (const k of ZONE_KEYS) if (z[k] !== undefined && (typeof z[k] !== "number" || finite(z[k]))) o[k] = z[k]; o.kind = ["circle", "ring", "line", "cone", "sweep", "safe"].includes(z.kind) ? z.kind : "circle"; return o; });
+    .map((z) => { const o = { hit: [] }; for (const k of ZONE_KEYS) if (z[k] !== undefined && (typeof z[k] !== "number" || finite(z[k]))) o[k] = ZONE_LIMITS[k] && finite(z[k]) ? clamp(z[k], ...ZONE_LIMITS[k]) : z[k]; o.kind = ZONE_KINDS.includes(z.kind) ? z.kind : "circle"; return o; });
   if (isObj(s.players)) for (const p of b.players) {
     const x = s.players[p.id];
     if (!isObj(x)) continue;

@@ -14,6 +14,10 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.89.4 — 2026-12-07
+
+- **Fixed:** **Friends still stuck on "Loading…", and the creator's "online" counter still missing.** The fix in v0.89.2 stopped a sign-in renewal the network never answered, but not one whose answer started and then stalled halfway, which a phone on a weak signal can do; the app still waited for it for ever. Now every sign-in and online answer must arrive in full within 15 seconds, and loading the online features has the same limit. If the online service still hasn't answered after 15 seconds, Friends says "Still connecting…" with a Try again button, and if it can't be reached it says so (not "Sign in with Google", since you are still signed in). Friends and the Home counter then come back by themselves within about a minute and a half once the connection works. Also fixed: the app made up to six copies of its connection to the online service when it started, and each renewed your sign-in at the same moment; it now makes one.
+
 ## v0.89.3 — 2026-12-07
 
 - **Fixed:** **Raids on a phone: the word to stand on was cut off.** The "Stand on your word for: …" box at the top of the raid arena, and the raid's banners, were one line that could not wrap, so on a phone a long meaning ran off both sides of the screen. They now wrap inside the arena (two to four lines for a long meaning); on a computer they stay on one line.
