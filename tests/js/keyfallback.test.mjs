@@ -9,7 +9,7 @@ const src = readFileSync(new URL("../../web/js/components/wordbuilder.js", impor
 
 test("a refused key: the rows are filled in again without AI, then the popup", () => {
   assert.match(src, /if \(err && err\.kind === "key" && feature\("key_fallback"\)\) \{ refusedKey = cfg\.key; refusedProvider = err\.provider; refused\.push\(\.\.\.group\); return; \}/);
-  assert.match(src, /const aiReady = \(\) => !noAi\(\) && !!definerConfig\(\)\.key && !refusedHere\(definerConfig\(\)\.key\);/, "that key isn't used again");
+  assert.match(src, /const aiReady = \(\) => !noAi\(\) && !!definerConfig\(\)\.key && !refusedHere\(definerConfig\(\)\.key\)( && !skipAi)?;/, "that key isn't used again");
   assert.match(src, /if \(refused\.length\) \{\s+await fill\(refused\);\s+keyRefusedPopup\(refusedProvider\);/);
 });
 
