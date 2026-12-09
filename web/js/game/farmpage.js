@@ -436,7 +436,10 @@ export function openFarm({ changed = () => {} } = {}) {
   /** The next job a card does (the farm loop, farmloop.js: so a card always has one): a ripe crop (with room in the
    * barn, or Commons sold to make it, by the barn rule), else one not watered today, else an empty plot planted with
    * its plan's crop (a seed bought for glow if need be), the picked seed or any that can grow there, else a growing
-   * one nearest ripe (no daily cap); the nearest your creature. Null when nothing is growing and nothing can be planted. */
+   * one nearest ripe (no daily cap); the nearest your creature. With nothing else to do and ripe crops waiting for room
+   * in the barn, a "wait": your creature goes to one and the bar says the barn is full and how to make room (the owner,
+   * 2026-12-09: "farming is doing nothing here when I answer", every plot ripe and the barn full, so no card had a job
+   * and nothing said why). Null when nothing is growing and nothing can be planted. */
   function nextJob() {
     const near = (list) => list.sort((a, b) => Math.hypot(at(a).x - pet.x, at(a).y - pet.y) - Math.hypot(at(b).x - pet.x, at(b).y - pet.y))[0];
     const all = keys().map((k) => [k, plantState(game, k)]);
@@ -451,8 +454,16 @@ export function openFarm({ changed = () => {} } = {}) {
     const free = new Map(all.filter(([, s]) => !s).map(([k]) => [k, choose(k)]).filter(([, ch]) => ch));
     if (free.size) { const key = near([...free.keys()]); return { kind: "plant", key, crop: free.get(key).crop, choice: free.get(key) }; }
     const next = waterNext();
-    return next ? { kind: "water", key: next } : null;
+    if (next) return { kind: "water", key: next };
+    const waiting = all.filter(([, s]) => s && s.ripe).map(([k]) => k); // (ripe, and the barn has no room for them)
+    return waiting.length ? { kind: "wait", key: near(waiting) } : null;
   }
+  /** What a full barn says beside the cards: a line short enough for the bar, and once a visit how to make room. */
+  let toldFull = false;
+  const barnFull = () => {
+    if (!toldFull) { toldFull = true; toast(t("The barn is full, so ripe crops wait. Sell or use some in the barn (the basket at the top), or build a bigger barn.")); }
+    return t("The barn is full ({0} of {1}): ripe crops wait.", barnCount(game).toLocaleString(), barnCap(game).toLocaleString());
+  };
   /** A card turned: your creature walks to the next job. */
   function reviewWalk() {
     const job = alive ? nextJob() : null;
@@ -460,6 +471,7 @@ export function openFarm({ changed = () => {} } = {}) {
     walkTo(job.key);
     flash = { key: job.key, until: performance.now() + 420 };
     const name = t((job.crop || plantState(game, job.key).crop).name).toLowerCase();
+    if (job.kind === "wait") return barnFull();
     return job.kind === "harvest" ? t("Off to harvest the {0}…", name) : job.kind === "water" ? t("Off to water the {0}…", name) : t("Off to plant the {0}…", name);
   }
   /** A card answered: the next job done, whatever the answer (the owner: the same in the game for "Remembered" and
@@ -471,6 +483,7 @@ export function openFarm({ changed = () => {} } = {}) {
     const job = nextJob();
     if (!job) { paint(); return { text: t("Everything is tended for now. Your cards still count."), lucky: false }; }
     walkTo(job.key);
+    if (job.kind === "wait") { flash = { key: job.key, until: performance.now() + 420 }; paint(); return { text: barnFull(), lucky: false }; }
     const crop = job.crop || plantState(game, job.key).crop;
     const name = t(crop.name).toLowerCase();
     if (job.kind === "harvest") {
