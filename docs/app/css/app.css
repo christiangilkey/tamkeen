@@ -926,6 +926,10 @@ html[dir="rtl"] .word-bubble.sheet .wb-senses { justify-content: flex-end; }  /*
 .bp-cite { display: block; font-size: var(--fs-14); line-height: var(--lh-text); margin-top: var(--s-4); color: var(--ink-2); }
 .bp-src { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
 .about-md .whatis-fold, .bp-tip { scroll-margin-top: var(--s-48); }
+.about-part > h2[data-find] { scroll-margin-top: var(--s-16); }
+/* The tip to start with (bp-star): a "Start here" badge above it, the only one on the page. Ink on paper colours:
+   teal would say "tap me" and gold "earned" (DESIGN.md). */
+.bp-badge { display: inline-block; margin: 0 0 var(--s-4); margin-inline-start: 0; background: var(--ink); color: var(--paper); }
 .whatis-fold-body > .bp-back { display: block; margin: 0 0 var(--s-8); color: var(--teal); }
 .bp-ask p { margin: 0; }
 .wb-head > .wb-srcmenu, .word-bubble > .wb-srcmenu { margin: var(--s-4) 0 var(--s-8); }
