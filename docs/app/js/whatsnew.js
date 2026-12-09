@@ -9,6 +9,8 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.89.6",
+  "Practise again: go over any folder's cards as often as you like, without changing when they come due");
 notes("0.89.5",
   "DLI Arabic students get the Arabic101 podcast, every episode transcribed, even on networks that block the app");
 notes("0.89.4",

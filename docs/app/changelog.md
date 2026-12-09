@@ -14,6 +14,11 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.89.6 — 2026-12-08
+
+- **New:** **Practise again.** Once your cards are done for the day you can go over a folder's or chapter's cards again, as often as you like, in the usual flashcards, shuffled, and stop whenever you like. It doesn't change when the cards come due and it earns nothing (no XP, rolls, coins, goal or streak); a card you miss comes back a few cards later in the same round. It's on the "All caught up" strip on the Vocab page (the folders you studied today, or all of today's cards), beside an open folder and in its ⋯ menu, and on the reviewer's summary.
+- **Fixed:** **The pond and the farm now keep to the folders you chose.** With nothing due they used to show "All caught up" or quiz you on all your words; now they run a practice round over your chosen words. Each answer still plays a moment in the game, but nothing is caught or grown and nothing is earned.
+
 ## v0.89.5 — 2026-12-08
 
 - **Fixed:** **DLI Arabic students now get the Arabic101 podcast with every episode transcribed, even on networks that block the app's go-between server.** On a school or military network the web app couldn't read the podcast's episode list, so the podcast was added empty and then never tried again. Now each episode is added from the DLI material itself (its name, its place in the list and its sound file) with its ready-made transcript, so all 50 arrive in order; when the episode list can be read later, nothing comes twice. The podcast only counts as added once its transcripts are there, so a student who already got an empty one gets the episodes the next time the app starts or syncs. The same goes for "Add to my podcasts" on the DLI page. A podcast or episode you removed yourself stays removed.

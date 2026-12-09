@@ -1147,3 +1147,11 @@ body.rv-open { overflow: hidden; }
 .gw-text strong { font-size: var(--fs-16); font-weight: 600; }
 .gw-text span { font-size: var(--fs-14); font-weight: 400; line-height: var(--lh-text); color: var(--ink-2); }
 .rv-panel-actions .rv-practice { background: var(--teal); color: #fff; }
+
+/* "Practise again" (prototype practice_again, review/practice.js): a practice round is the same reviewer; its card's
+   badge says Practice in the supporting ink, and its summary says plainly that nothing changed or was earned */
+.rv-kind.practice { background: var(--line); color: var(--ink-2); }
+.rv-panel-actions :is(.rv-again-go, .rv-again-other) { background: rgba(255, 255, 255, .14); color: #fff; } /* (Done stays the one main button) */
+.rv-panel-actions :is(.rv-again-go, .rv-again-other):hover:not(:disabled) { background: rgba(255, 255, 255, .24); }
+.rv-panel .rv-again-note { max-width: 420px; margin-inline: auto; font-size: var(--fs-14); opacity: .75; }
+.pa-note { margin: 0 0 var(--s-12); font-size: var(--fs-14); line-height: var(--lh-text); }

@@ -426,6 +426,7 @@ export function openFarm({ changed = () => {} } = {}) {
     if (rp !== PENDING || !alive) return;
     // (`relaid`: Keep playing's compact box on a phone leaves the farm more room, or takes it back: the field is fitted again)
     const r = await dockReview({ wrap, foot: $(".farmp-foot"), kind: "farm", turn: () => reviewWalk(), act: (a, luck) => reviewTend(luck, a.practice ? PRACTICE_TOP_TIER : Infinity), relaid: () => { if (alive) fit(); },
+      again: () => againLook(), // (a "Practise again" answer, prototype practice_again: a look over the plots, nothing done)
       ended: () => { rp = null; close(); } });
     if (!r) { fit(); return; } // (the words couldn't be loaded: the field shows, with nothing to tap)
     if (!alive) { r.close(); return; }
@@ -489,6 +490,18 @@ export function openFarm({ changed = () => {} } = {}) {
     const err = plantFor(game, garden(game), job.key, job.choice); // (its seed bought first if need be; the plot remembers it)
     finish("plant", job.key, crop, true, err || {});
     return err ? null : { text: job.choice.buy ? t("Bought a seed and planted the {0}", name) : t("Planted the {0}", name), lucky: false };
+  }
+
+  /** A "Practise again" answer beside the field (prototype "practice_again", reviewplay.js): your creature goes to the
+   * plot it would have tended and looks it over. Nothing is watered, planted or harvested, nothing grows, and nothing
+   * is bought, sold, rolled or paid. */
+  async function againLook() {
+    if (!alive) return null;
+    const job = nextJob();
+    if (job) { walkTo(job.key); flash = { key: job.key, until: performance.now() + 420 }; }
+    sfx("pet");
+    paint();
+    return { text: t("Practice: your creature looks the plots over. Nothing grows from it.") };
   }
 
   // ----- the buttons, the keyboard, closing -----

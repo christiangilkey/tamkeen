@@ -57,6 +57,8 @@ import { cardPicture } from "../components/cardpic.js";
 import { feature } from "../prototype.js";
 import { cardTip } from "../components/firsttips.js";
 import { CONTENT_WORDS, moreWordsShown, openMoreWords } from "../review/morewords.js";
+import { practiceAgain, practiceChoices, practiceDeck } from "../review/practice.js";
+import { PRACTICE_NOTE, openPracticePicker } from "../review/practicepick.js";
 
 const MORE_NEW = 10;      // "Learn 10 more new words" at the end of a session
 const KEY_GUARD_MS = 250; // a key held down while the card turns must not answer it too
@@ -191,6 +193,11 @@ async function play(el, frames, options) {
  *   chooseFolder ({close}) => void, "Choose another folder" in "Get more words" on "All caught up" (prototype
  *                "more_words", review/morewords.js): the folder picker for where the reviewer is; `close()` puts the
  *                reviewer away first, for a picker on the page under it (null: no folder row)
+ * "Practise again" (prototype "practice_again", review/practice.js): the same cards over a set, shuffled, changing
+ * nothing in the schedule and earning nothing:
+ *   practice     {title, words}: open straight into a practice round over these cards (null: the day's cards as always)
+ *   practiceFirst () => {title, words, own} | null: the set "Practise again" offers first on the summary (the folder
+ *                the page has open, or the game's word choice under a game)
  * Docked beside a game (prototype "review_play", game/reviewplay.js), the same reviewer with every card answered the
  * same way (the one `grade` below), drawn in a box of the game's page instead of over the whole screen:
  *   dock         the box to draw it in (null: over the whole screen, as from the Vocab page)
@@ -205,8 +212,12 @@ async function play(el, frames, options) {
  */
 export function openReview({ words, allWords = words, log, scope = "", playSnippet, say = null, onDelete = () => {},
   folders = () => [], setFolder = async () => false, newFolder = async () => null, onClose = () => {}, extraNew = 0,
+  practice = null, practiceFirst = null,
   dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null, chooseFolder = null }) {
   if (document.querySelector(".rv")) return null;
+  // A practice round on now ({title, words}): see review/practice.js. Nothing below sends an answer, moves a memory
+  // state, rolls, pays or counts toward the day while it is set.
+  let practising = practice && feature("practice_again") ? { title: String(practice.title || ""), words: practice.words || [] } : null;
   const cards = states(log);
   let perDay = newPerDay();
   // Extra new words allowed this session: asked for at the end of a session ("Learn 10 more"), or by a
@@ -407,6 +418,12 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   function begin() {
     sessionWatch.go();
     tick();
+    el.classList.toggle("rv-again", Boolean(practising));
+    if (practising) {  // a practice round: its cards shuffled, each once (missed ones come back within it)
+      todo = practiceDeck(practising.words);
+      if (todo.length) show(); else finish();
+      return;
+    }
     const p = plan(words, cards, dayNumber(), perDay + bonus);
     markExtras(p.fresh);
     todo = queue(p.due, p.fresh);
@@ -415,6 +432,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   /** After the day's allowance changed: work out the rest of the session again around the card on the table. */
   function replan() {
+    if (practising) { header(); return; }  // (a practice round's cards don't depend on the day's allowance)
     const current = $(".rv-wrap").hidden ? null : todo[0];
     const taken = current && !cards.has(uidOf(current)) ? 1 : 0;
     const p = plan(words.filter((v) => v !== current), cards, dayNumber(), perDay + bonus - taken);
@@ -437,6 +455,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
    * left of a Golden hour. A tap opens the Luck sheet. (With the game off: the plain count, as before.) */
   function paintLuck() {
     const chip = $(".rv-streak");
+    if (practising) { chip.hidden = true; return; }  // (a practice round rolls nothing)
     if (!gameOn()) {
       chip.hidden = session.streak < 2;
       chip.disabled = true;
@@ -494,7 +513,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   }
   bar.firstElementChild.addEventListener("animationend", () => { if (!counting()) bar.classList.add("over"); });
   /** The countdown is on: the bar shown and set to "Speed streak". */
-  const counting = () => timers.bar && speed.mode === "speed";
+  const counting = () => !practising && timers.bar && speed.mode === "speed";  // (a practice round: the calm bar only)
   /** The seconds the side on the table has: the card's time goal on the front, the chosen seconds on the back. */
   const sideSeconds = () => (flipped ? speed.back : goalNow()) + sideExtra;
   /** A side was put on the table (a new card, or the card turned): its countdown starts from full. */
@@ -625,8 +644,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     putToolsAway();
     const p = prompt(v), state = cards.get(uidOf(v));
     const boss = bossWord(v);
-    const kind = boss ? ["bossword", "Boss word"] : !state ? ["new", "New word"] : state.learning ? ["again", "Once more"] : ["", "Review"];
-    const tip = cardTip(); // (the first card on this device: how to answer, one quiet line: firsttips.js, prototype "first_lines")
+    const kind = practising ? ["practice", "Practice"] : boss ? ["bossword", "Boss word"] : !state ? ["new", "New word"] : state.learning ? ["again", "Once more"] : ["", "Review"];
+    const tip = practising ? "" : cardTip(); // (the first card on this device: how to answer, one quiet line: firsttips.js, prototype "first_lines")
     face.classList.remove("more");
     face.onscroll = null;
     face.innerHTML = `<div class="rv-front">
@@ -649,7 +668,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   }
 
   /** Is this word a boss (missed on four different days: game/loot.js)? Its card turns gold. */
-  const bossWord = (v) => gameOn() && !extras.has(uidOf(v)) && isBoss(getGame(), uidOf(v));
+  const bossWord = (v) => !practising && gameOn() && !extras.has(uidOf(v)) && isBoss(getGame(), uidOf(v));
 
   // Every card can be heard: its own recording, or the voice chosen for cards without one (cardvoice.js).
   const hasWordAudio = (v) => canSay(v, "word");
@@ -1047,6 +1066,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   async function grade(rating, from = "") {
     if (!flipped || busy || !todo.length || hold()) return;
+    if (practising) return practiseAnswer(rating, from);
     here();
     if (editing) closeEditor(true);  // (an answer button pressed while a text box was open: the text is kept first)
     busy = true;
@@ -1150,6 +1170,89 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     }
   }
 
+  /** A practice answer's card flies off the table as grade's does, right for "Remembered", left for "Not remembered".
+   * Until the next one is drawn the table is empty (the card's box stays, unseen: `visibility` is put back after). */
+  async function flyOff(remembered, from = "") {
+    const dir = remembered ? 1 : -1;
+    const stamp = $(`.rv-stamp.${remembered ? "yes" : "no"}`);
+    stamp.style.opacity = "1";
+    lean(dir);
+    await play(card, [{ transform: from || "none", opacity: 1 }, { transform: `translateX(${dir * 115}vw) rotate(${dir * 22}deg)`, opacity: 0.3 }],
+               { duration: 300, easing: "cubic-bezier(.5, 0, .9, .5)" });
+    card.style.transform = "";
+    card.classList.remove("dragging");
+    stamp.style.opacity = "";
+    card.style.visibility = "hidden";
+  }
+
+  /** An answer in a practice round (prototype "practice_again", review/practice.js): nothing is sent or recorded (no
+   * review log entry, no memory state, no time for the day's estimate, no speed streak), nothing rolls or pays (no XP,
+   * glow, luck, day's goal or streak). "Not remembered" brings the card back a few cards later in this round; that is
+   * all. Under a game the answer is still told (`again: true`), and the game plays a moment that gives nothing. */
+  async function practiseAnswer(rating, from = "") {
+    here();
+    if (editing) closeEditor(true);
+    busy = true;
+    flushEdits();
+    memoDone(todo[0]);
+    const word = todo[0], uid = uidOf(word);
+    cardWatch.stop();
+    tableWatch.stop();
+    sideWatch.stop();
+    bar.firstElementChild.style.animationPlayState = "paused";
+    const remembered = rating === GOOD;
+    undo.push({ word, practice: true, todo: [...todo], session: { ...session }, firstTime: !tried.has(uid) });
+    session.answered++;
+    if (!tried.has(uid)) {
+      tried.add(uid);
+      if (remembered) session.firstTry++;
+    }
+    if (remembered) {
+      session.finished++;
+      session.streak++;
+      session.best = Math.max(session.best, session.streak);
+      todo = todo.slice(1);
+    } else {
+      session.streak = 0;
+      todo = practiceAgain(todo.slice(1), word);
+    }
+    cheer(remembered, null, null);
+    clearChips();
+    header();
+    const redo = retaken.delete(uid);
+    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry: null, lucky: null, earned: null, redo, again: true }); } catch { /* the game must never stop the cards */ } }
+    if (remembered) { const line = $(".rv-progress"); line.classList.remove("bump"); void line.offsetWidth; line.classList.add("bump"); }
+    try {
+      await flyOff(remembered, from);
+    } finally {
+      card.style.visibility = "";
+      busy = false;
+    }
+    if (closed) return;
+    if (todo.length) show(); else finish();
+  }
+
+  /** Start a practice round over `choice` ({title, words}) in this same reviewer, over the whole screen or docked: the
+   * session's numbers start again, and Undo starts empty (an answer of the day's cards can't be taken back from in it). */
+  function startPractice(choice) {
+    if (closed || busy || !choice || !feature("practice_again")) return;
+    practising = { title: String(choice.title || ""), words: choice.words || [] };
+    Object.assign(session, { answered: 0, firstTry: 0, started: 0, finished: 0, streak: 0, best: 0, xp: 0 });
+    tried.clear();
+    undo.length = 0;
+    retaken.clear();
+    finds.fill(0);
+    sessionWatch.start();
+    begin();
+  }
+  /** "Practise again" on the summary: the sets to choose from (review/practice.js practiceChoices). */
+  function practiceSets() {
+    let first = null;
+    try { first = practiceFirst ? practiceFirst() : null; } catch { first = null; }
+    return practiceChoices({ words: allWords, log, folders: folders(), day: dayNumber(), first,
+      noneName: t("Not in a folder"), todayName: t("All of today's cards") });
+  }
+
   /** A roll has started a Golden hour: the table turns gold and the top bar's chip counts it down (what says
    * so in words is one of chipsFor's). */
   function goldenHour() {
@@ -1208,6 +1311,15 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     if (todo.length) memoDone(todo[0]);
     const last = undo.pop(), uid = uidOf(last.word);
     retaken.add(uid);
+    if (last.practice) {  // (a practice answer: nothing was sent or rolled, so nothing to take back but the round's place)
+      todo = last.todo.filter((x) => !x.deleted);
+      Object.assign(session, last.session);
+      if (last.firstTime) tried.delete(uid);
+      clearChips();
+      SOUND.undo();
+      show(true);
+      return;
+    }
     last.entry[1] = 0;                       // the log holds this same list: 0 means "taken back"
     send(uid, last.entry);
     forgetAnswer(last.entry[0]);
@@ -1228,7 +1340,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
    * every device's sync keeps), and comes back a few cards on, or next when the session had ended. Nothing else
    * changes (the owner: "with no other penalty"): what its roll paid and its XP stay. Returns whether it changed. */
   function regrade(word) {
-    if (closed) return false;
+    if (closed || practising) return false;  // (a practice round changes nothing, so a spot check has nothing to change)
     const i = undo.map((s) => s.word).lastIndexOf(word);
     const step = undo[i];
     const uid = uidOf(word);
@@ -1398,6 +1510,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   // ----- the end of a session -----
   function finish() {
+    if (practising) { finishPractice(); return; }
     const today = dayNumber();
     const p = plan(words, cards, today, perDay + bonus);
     const ahead = forecast(words, cards, today, 7);
@@ -1414,6 +1527,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     // "Get more words" (prototype "more_words"): over the whole screen under the line it answers; docked beside a game,
     // with the buttons, which stay in view while the rest of the summary scrolls
     const getMoreShown = moreWordsShown(feature("more_words"), studied);
+    const againSets = feature("practice_again") ? practiceSets() : [];
     $(".rv-wrap").hidden = true;
     actions.hidden = true;
     lean(0);
@@ -1442,9 +1556,13 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
         ${getMoreShown && dock ? `<button type="button" class="rv-get">Get more words</button><span class="rv-break"></span>` : ""}
         ${more ? `<button type="button" class="rv-more">Learn ${more} more new word${more === 1 ? "" : "s"}</button>` : ""}
         ${dock && onPractice ? `<button type="button" class="rv-practice">Review</button>` : ""}
+        ${againSets.length ? `<button type="button" class="rv-again-go">Practise again</button>` : ""}
         <button type="button" class="rv-done">Done</button>
       </div>`;
     panel.querySelector(".rv-done").onclick = () => close();
+    // "Practise again" (prototype "practice_again"): the folders reviewed today, or all of today's cards, once more
+    const againGo = panel.querySelector(".rv-again-go");
+    if (againGo) againGo.onclick = () => openPracticePicker(practiceSets(), startPractice);
     // (docked beside a game, prototype "practice_round": practice on words already learned, game/reviewplay.js)
     const keepPlaying = panel.querySelector(".rv-practice");
     if (keepPlaying) keepPlaying.onclick = () => onPractice();
@@ -1484,6 +1602,54 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       buzz("tick");
       const r = el.getBoundingClientRect();
       burst(r.width / 2, r.height * 0.3, 60, ["#f1cf7b", "#ffe9a8", "#2ed597", "#7fe0ea", "#d59bff", "#ffffff"], 300);
+    }
+  }
+
+  /** The end of a practice round: how it went, and nothing about rewards or the schedule but that they didn't change.
+   * "Go again" shuffles the same cards for another round; "Other cards" opens the choice of sets. */
+  function finishPractice() {
+    sessionWatch.stop();
+    cardWatch.stop();
+    tick();
+    const studied = session.answered > 0;
+    const share = studied ? session.firstTry / Math.max(1, tried.size) : null;
+    const minutes = Math.max(1, Math.round(sessionWatch.ms() / 60000));
+    $(".rv-wrap").hidden = true;
+    actions.hidden = true;
+    lean(0);
+    header();
+    panel.hidden = false;
+    panel.classList.remove("rv-cta");
+    const sets = practiceSets();
+    panel.innerHTML = `<div class="rv-panel-body">
+      <div class="rv-ring" style="--p:0"><div><b>${share == null ? "✓" : "0%"}</b><span>${studied ? t("remembered first time") : t("nothing to practise")}</span></div></div>
+      <h2>${studied ? t("Practice round done") : t("No cards to practise")}</h2>
+      <p class="rv-again-what"></p>
+      <p class="rv-again-note"></p>
+      ${studied ? `<div class="rv-stats">
+        <div><b>${tried.size}</b><span>${t("cards practised")}</span></div>
+        <div><b>${session.best}</b><span>${t("best run")}</span></div>
+      </div>` : ""}
+      </div>
+      <div class="rv-panel-actions">
+        ${practiceDeck(practising.words).length ? `<button type="button" class="rv-again-go">${t("Go again")}</button>` : ""}
+        ${sets.length ? `<button type="button" class="rv-again-other">${t("Other cards")}</button>` : ""}
+        <button type="button" class="rv-done">Done</button>
+      </div>`;
+    // (the set's name is the learner's own folder name: written in as text, not translated)
+    const what = panel.querySelector(".rv-again-what");
+    what.textContent = studied ? `${session.answered} ${session.answered === 1 ? t("answer") : t("answers")} · ${minutes} min${practising.title ? ` · ${practising.title}` : ""}` : practising.title;
+    what.setAttribute("translate", "no");
+    panel.querySelector(".rv-again-note").textContent = t(PRACTICE_NOTE);
+    panel.querySelector(".rv-done").onclick = () => close();
+    const again = panel.querySelector(".rv-again-go");
+    if (again) again.onclick = () => startPractice(practising);
+    const other = panel.querySelector(".rv-again-other");
+    if (other) other.onclick = () => openPracticePicker(sets, startPractice);
+    if (share != null) {
+      const ring = panel.querySelector(".rv-ring"), number = ring.querySelector("b");
+      ring.style.setProperty("--p", String(share));  // (no count-up, no burst and no cheer: practice is calm)
+      number.textContent = `${Math.round(share * 100)}%`;
     }
   }
 
@@ -1765,7 +1931,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   const onPop = () => close(true);
   window.addEventListener("popstate", onPop);
   window.addEventListener("hashchange", onPop);
-  const stopStudy = trackStudy("read", () => panel.hidden, null, null);  // time spent on cards counts as study time
+  const stopStudy = trackStudy("read", () => panel.hidden && !practising, null, null);  // time spent on cards counts as study time (not a practice round's: it earns nothing)
 
   let closed = false;
   function close(byHistory = false) {

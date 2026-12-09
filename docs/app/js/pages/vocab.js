@@ -39,6 +39,8 @@ import { openWordEditor, vocabIcon } from "../components/wordeditor.js";
 import { offerFix } from "../components/fixit.js";
 import { CONTENT_WORDS, openMoreWords } from "../review/morewords.js";
 import { openverseOn } from "../components/cardpic.js";
+import { practiceChoices, practiceDeck } from "../review/practice.js";
+import { openPracticePicker } from "../review/practicepick.js";
 
 /**
  * "Find words" on the Review banner (it was "Get words"; the owner, 2026-11-30: "Get words should be Find words"),
@@ -224,6 +226,7 @@ export async function render(view) {
       <button type="button" class="vocab-folder" id="folder-pick" aria-haspopup="dialog" title="Choose a folder">
         ${icon("folder", 18)}<span class="vf-name"></span><span class="vf-n"></span><span class="vf-caret" aria-hidden="true">${icon("chevron", 16)}</span>
       </button>
+      <button type="button" class="vocab-tool" id="practise-folder" hidden title="Practise again: go over this folder's cards once more. It doesn't change when they come due, and it earns nothing" aria-label="Practise this folder again">${icon("refresh", 20)}</button>
       <button type="button" class="vocab-tool vocab-imp" id="imp-only" aria-pressed="false" title="Show only the words marked important" aria-label="Important words only">${icon("important", 20)}</button>
       <button type="button" class="vocab-tool" id="sort-pick" aria-haspopup="dialog" title="Sort and filter" aria-label="Sort and filter">${vocabIcon("filter", 20)}<i class="vt-dot" hidden></i></button>
       <button type="button" class="vocab-tool" id="select-mode" title="Select words" aria-label="Select words" aria-pressed="false">${vocabIcon("select", 20)}</button>
@@ -336,6 +339,8 @@ export async function render(view) {
     name.textContent = !st.folder ? "All words" : st.folder === "none" ? "Not in a folder" : folderName(st.folder) || "";
     if (own) name.setAttribute("translate", "no"); else name.removeAttribute("translate");  // (a folder's name is the learner's)
     b.querySelector(".vf-n").textContent = String(folderCount(all, st.folder));
+    // "Practise again" beside it (prototype practice_again): the open folder's cards, once more, changing nothing
+    $("#practise-folder").hidden = !feature("practice_again") || !st.folder || !practiceDeck(reviewWords()).length;
   }
 
   /** The folder sheet: every word, those in no folder, then each folder with its count; a tap shows it (only it).
@@ -373,10 +378,17 @@ export async function render(view) {
           box.append(r);
           if (actsFor === key) {
             const acts = h(`<div class="vf-acts">
+              ${feature("practice_again") ? `<button type="button" class="vi-btn" data-act="practise">${icon("refresh", 16)}<span>Practise again</span></button>` : ""}
               <button type="button" class="vi-btn" data-act="rename">${icon("edit", 16)}<span>Rename</span></button>
               <button type="button" class="vi-btn" data-act="send">${icon("send", 16)}<span>Send to a friend</span></button>
               <button type="button" class="vi-btn vi-btn-danger" data-act="delete">${icon("trash", 16)}<span>Delete</span></button>
             </div>`);
+            const practise = acts.querySelector('[data-act="practise"]');
+            if (practise) {  // (its cards once more, shuffled: review/practice.js; none that can be shown, it says so)
+              const cards = all.filter((v) => inPicks(v, f.uid));
+              practise.disabled = !practiceDeck(cards).length;
+              practise.onclick = () => { m.close(); startPractice({ title: f.name, words: cards }); };
+            }
             acts.querySelector('[data-act="rename"]').onclick = async () => { if (await renameFolder(f) && m.el.isConnected) draw(); };
             acts.querySelector('[data-act="delete"]').onclick = async () => { if (await deleteFolder(f)) { actsFor = ""; if (m.el.isConnected) draw(); } };
             acts.querySelector('[data-act="send"]').onclick = () => {
@@ -801,6 +813,7 @@ export async function render(view) {
     // (the owner: "colored as if it did have words"), with nothing to start.
     const none = !reviewWords().length;
     banner.disabled = none;
+    againOffer = false;
     if (banner.hidden || none) {
       goal.close(); $("#goal").hidden = true;
       if (banner.hidden) return;
@@ -849,6 +862,9 @@ export async function render(view) {
       // ("3 cards back in 3 weeks" is one sentence, written in already in the reader's language: review/seeit.js)
       if (!noneLeft && next) banner.querySelector(".rb-run").setAttribute("translate", "no");
       boxShows.own = !noneLeft && Boolean(next);  // (the strip leaves it alone too)
+      // All done: "Practise again" (prototype practice_again) offers the folders reviewed today, or all of today's cards
+      againOffer = feature("practice_again") && !noneLeft && practiceSets().length > 0;
+      if (againOffer) banner.querySelector(".rb-go").textContent = "Practise again";
     }
     fitReview();
   }
@@ -889,6 +905,12 @@ export async function render(view) {
   }
 
   let getWords = false;  // the banner is the "Find words" one (renderReview)
+  let againOffer = false;  // the banner is the "Practise again" one: all done today (prototype practice_again)
+  /** The open folder's cards ({title, words, own}), offered first by "Practise again"; null with every word shown. */
+  const practiceFirst = () => (st.folder ? { title: folderName(st.folder) || "", words: reviewWords(), own: hasFolder(st.folder) } : null);
+  /** The sets "Practise again" offers here (review/practice.js). */
+  const practiceSets = () => practiceChoices({ words: all, log, folders, day: dayNumber(), first: practiceFirst(),
+    noneName: t("Not in a folder"), todayName: t("All of today's cards") });
   let reviewBonus = 0;  // the extra new words a "new words" goal wants today (renderReview works it out)
   /** Open the reviewer; `extra`: new words allowed today beyond the day's own number (a goal's). */
   function startReview(extra = reviewBonus) {
@@ -905,6 +927,23 @@ export async function render(view) {
       onClose: () => { audio.pause(); stopDevice(); if (view.isConnected) renderAll(); },  // meanings and notes may have been edited on a card
       // ("Get more words" on "All caught up", prototype "more_words": the reviewer goes, and this page's folders open)
       chooseFolder: ({ close }) => { close(); if (view.isConnected) folderSheet(); },
+      practiceFirst,
+    });
+  }
+  /** A practice round (prototype practice_again): the reviewer over `choice`'s cards ({title, words}), shuffled; nothing
+   * it does changes when they come due or earns anything (review/practice.js). */
+  function startPractice(choice) {
+    if (!choice || !feature("practice_again")) return;
+    closeOpen();
+    openReview({
+      practice: choice, practiceFirst,
+      words: choice.words, allWords: all, log, playSnippet, say, highlight,
+      scope: choice.title || "",
+      onDelete: (v) => { all = all.filter((x) => x !== v); selected.delete(v.id); },
+      folders: () => folders,
+      setFolder: (w, uid, on) => applyFolder([w], uid, on, { redraw: false }),
+      newFolder,
+      onClose: () => { audio.pause(); stopDevice(); if (view.isConnected) renderAll(); },
     });
   }
 
@@ -982,7 +1021,11 @@ export async function render(view) {
   }
 
   // ----- wiring -----
-  $("#review").onclick = () => { if (getWords) openGetWords({ chooseFolder: folderSheet }); else startReview(); };
+  $("#review").onclick = () => {
+    if (againOffer) { openPracticePicker(practiceSets(), startPractice); return; }  // (all done: prototype practice_again)
+    if (getWords) openGetWords({ chooseFolder: folderSheet }); else startReview();
+  };
+  $("#practise-folder").onclick = () => { if (st.folder) startPractice({ title: folderName(st.folder) || "", words: reviewWords() }); };
   const pickedItems = () => all.filter((v) => selected.has(v.id));
   const below = (e) => { const r = e.currentTarget.getBoundingClientRect(); return [r.left, r.bottom + 4]; };
   $("#folder-pick").onclick = folderSheet;

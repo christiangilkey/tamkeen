@@ -241,7 +241,7 @@ export const lookOf = (id) => MOVE_LOOK[id] || BOSS_LOOK[moveBoss(id)] || BOSS_L
  * asked for (the colours stand in). raid.test.mjs checks each file is there with this many frames. */
 export const BOSS_FX = {
   // the Marid (hand-drawn in Aseprite, game/art-src/boss/fx/)
-  crackle: { mark: 4, hit: 6 }, spilled_words: { mark: 4, hit: 6 }, stopper_slam: { mark: 4, hit: 6 }, bottled_storm: { mark: 4, hit: 6 },
+  crackle: { mark: 4, hit: 8, land: 8 }, spilled_words: { mark: 4, hit: 6 }, stopper_slam: { mark: 4, hit: 6 }, bottled_storm: { mark: 4, hit: 6 },
   storm_stripes: { mark: 4, hit: 6 }, spilled_spiral: { mark: 4, hit: 6 }, bottle_grid: { mark: 4, hit: 6 },
 };
 export const isBossMove = (id) => BOSS_MOVES.some((m) => m.id === id);
