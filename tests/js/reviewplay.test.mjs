@@ -489,7 +489,7 @@ test("Keep playing on a phone is one height for every question: long text steps 
 
 test("Keep playing's compact box on the farm page: the field is fitted again to the room it gets (the owner, 2026-11-29)", () => {
   const js = src("js/game/reviewplay.js");
-  assert.match(js, /export async function dockReview\(\{ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null \}\)/);
+  assert.match(js, /export async function dockReview\(\{ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null(?:, again = null)? \}\)/);
   assert.equal(js.match(/if \(relaid\) requestAnimationFrame\(\(\) => \{ if \(!closed\) relaid\(\); \}\);/g).length, 2, "when practice starts and when it ends");
   assert.match(src("js/game/farmpage.js"), /relaid: \(\) => \{ if \(alive\) fit\(\); \},/);
   const css = src("css/review.css");

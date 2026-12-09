@@ -1139,7 +1139,7 @@ export function openPond(opts = {}) {
   async function startReview() {
     if (rp !== PENDING || closed) return;
     const r = await dockReview({ wrap, foot: $(".fish-foot"), kind: "fish", turn: () => reviewCast(), act: (a, luck) => reviewCatch(luck, a.practice ? PRACTICE_TOP_TIER : Infinity),
-      practiceAct: ({ right, late }) => practiceStep(right, late), ended: () => { rp = null; close(); } });
+      practiceAct: ({ right, late }) => practiceStep(right, late), again: () => againCast(), ended: () => { rp = null; close(); } });
     if (!r) return; // (the words couldn't be loaded: the pond shows, with nothing to cast)
     if (closed) { r.close(); return; }
     rp = r;
@@ -1211,6 +1211,18 @@ export function openPond(opts = {}) {
     reelIn();
     if (sc.bob) { sc.bob = null; sc.target = null; setMode("idle"); } // (whatever it was doing, the line is in)
     return { text: late ? t("Too slow: it got away") : t("Wrong answer: it got away") };
+  }
+
+  /** A "Practise again" answer beside the pond (prototype "practice_again", reviewplay.js): the line comes back in with a
+   * splash and nothing on it. Nothing is landed, kept, rolled or paid, and the pond's luck is untouched. */
+  async function againCast() {
+    if (closed || busy) return null;
+    if (!sc.bob) reviewCast();
+    if (!sc.bob) return null;
+    splash(sc.bob.x, sc.bob.y, 4);
+    reelIn();
+    if (sc.bob) { sc.bob = null; sc.target = null; setMode("idle"); }
+    return { text: t("Practice: the line comes back in. Nothing is caught.") };
   }
 
   // ----- changing pond, the luck explained -----
