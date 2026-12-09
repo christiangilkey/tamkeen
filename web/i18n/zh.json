@@ -7973,6 +7973,7 @@
 "Downloading the vowel model… {0}%":"正在下载元音模型… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"阿拉伯语元音符号需要元音模型（{0} MB，标准阿拉伯语）。{1}",
 "Version {0} is ready":"版本 {0} 已就绪",
+"Live raid bosses (Experimental): fight the week's boss together with up to 8 friends":"实时团战首领（实验性）：与最多 8 位好友一起挑战本周首领",
 "Paste text in My files: it's kept as a text file with tappable words":"在“我的文件”中粘贴文本：保存为文本文件，每个词都可点按",
 "Practise again: go over any folder's cards as often as you like, without changing when they come due":"再练一次：任何文件夹的卡片都可以随时再过一遍，不会改变它们到期的时间",
 "DLI Arabic students get the Arabic101 podcast, every episode transcribed, even on networks that block the app":"即使在屏蔽本应用的网络上，DLI 阿拉伯语学员也能收到 Arabic101 播客，每一集都已转写",

@@ -9,6 +9,8 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.89.8",
+  "Live raid bosses (Experimental): fight the week's boss together with up to 8 friends");
 notes("0.89.7",
   "Paste text in My files: it's kept as a text file with tappable words");
 notes("0.89.6",

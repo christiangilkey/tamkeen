@@ -1,0 +1,2 @@
+# What is new in v0.89.8 (web/js/whatsnew.js).
+4d443913	Live raid boss (Eksperimental): awaya ang boss sa semana uban sa hangtod 8 ka higala

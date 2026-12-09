@@ -1,0 +1,2 @@
+# What is new in v0.89.8 (web/js/whatsnew.js).
+4d443913	Boss de raid en direct (expérimental) : affronte le boss de la semaine avec jusqu'à 8 amis

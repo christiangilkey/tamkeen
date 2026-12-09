@@ -1,0 +1,2 @@
+# What is new in v0.89.8 (web/js/whatsnew.js).
+4d443913	Chefes de raide ao vivo (experimental): enfrente o chefe da semana junto com até 8 amigos

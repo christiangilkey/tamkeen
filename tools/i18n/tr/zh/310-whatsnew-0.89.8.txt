@@ -1,0 +1,2 @@
+# What is new in v0.89.8 (web/js/whatsnew.js).
+4d443913	实时团战首领（实验性）：与最多 8 位好友一起挑战本周首领

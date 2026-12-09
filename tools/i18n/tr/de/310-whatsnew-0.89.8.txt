@@ -1,0 +1,2 @@
+# What is new in v0.89.8 (web/js/whatsnew.js).
+4d443913	Live-Raid-Bosse (experimentell): Kämpf mit bis zu 8 Freunden gemeinsam gegen den Boss der Woche

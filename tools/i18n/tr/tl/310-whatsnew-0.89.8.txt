@@ -1,0 +1,2 @@
+# What is new in v0.89.8 (web/js/whatsnew.js).
+4d443913	Live na raid boss (Eksperimental): labanan ang boss ng linggo kasama ang hanggang 8 kaibigan

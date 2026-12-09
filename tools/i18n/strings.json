@@ -39875,6 +39875,11 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "4d443913",
+  "k": "Live raid bosses (Experimental): fight the week's boss together with up to 8 friends",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "b0437137",
   "k": "Paste text in My files: it's kept as a text file with tappable words",
   "f": "web/js/whatsnew.js"

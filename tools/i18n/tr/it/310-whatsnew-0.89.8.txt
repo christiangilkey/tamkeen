@@ -1,0 +1,2 @@
+# What is new in v0.89.8 (web/js/whatsnew.js).
+4d443913	Boss dei raid dal vivo (sperimentale): combatti il boss della settimana insieme a un massimo di 8 amici

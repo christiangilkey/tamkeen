@@ -1,0 +1,2 @@
+# What is new in v0.89.8 (web/js/whatsnew.js).
+4d443913	Jefes de incursión en vivo (experimental): lucha contra el jefe de la semana junto a hasta 8 amigos
