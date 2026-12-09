@@ -21,8 +21,12 @@ test("a popup kept quiet after Dismiss is skipped: the caller is told, so it can
 
 test("the web app's YouTube list: a refused video always says so, and other failures are said plainly", () => {
   const src = read("mobile/src/js/web-youtube.js");
-  assert.match(src, /offerFix\("getapp", \{ message, onSkip: \(\) => toast\(message, \{ error: true, fix: false \}\) \}\);/);
-  assert.match(src, /else if \(!e\.quiet\) toast\(e\.message \|\| "Couldn't open this video\.", \{ error: true, fix: false \}\);/);
+  // (since 2026-12-08 a refused video ("confirm you're not a bot") opens the shared Gemini/app popup from youtube.js
+  // importVideo, which no quiet time holds back: it shows on every tap; tests/js/ytblocked.test.mjs)
+  const yt = read("web/js/youtube.js");
+  assert.match(yt, /e\.code === "blocked"/);
+  assert.doesNotMatch(yt.slice(yt.indexOf("export async function importVideo(")), /offerFix\(/, "not a fix popup, so never kept quiet");
+  assert.match(src, /if \(!e\.quiet\) toast\(e\.message \|\| "Couldn't open this video\.", \{ error: true, fix: false \}\);/);
   assert.match(src, /card\.disabled = false;/, "the card can be tapped again");
 });
 

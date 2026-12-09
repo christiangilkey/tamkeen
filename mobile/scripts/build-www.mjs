@@ -101,6 +101,7 @@ const SHARED = [
   "js/pageimport.js",
   "js/ytcaptions.js",
   "js/ytgemini.js",
+  "js/ytblocked.js",
   "js/ytcaptiontag.js",
   "js/youtube.js",
   "js/applink.js",

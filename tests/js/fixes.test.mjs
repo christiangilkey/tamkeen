@@ -194,7 +194,8 @@ test("every popup's place in Settings is a setting Settings' search knows, in th
   }
   // "Get the app" is only in the web app's Settings, and only the web app sends people there.
   assert.match(finds.find((f) => f.id === "getapp").on, /"web"/);
-  assert.match(read("mobile/src/js/web-youtube.js"), /offerFix\("getapp"/);
+  // (the YouTube popup for "confirm you're not a bot" sends there, and only in the web app: ytblocked.js, its test)
+  assert.match(read("web/js/components/geminicaptions.js"), /settingsHref\("getapp", "getapp"\)/);
 });
 
 // ---------------------------------------------------------------- one at a time, never repeated

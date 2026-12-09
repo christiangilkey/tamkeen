@@ -12653,3 +12653,47 @@ icpt stuff in it then those words only will be marked as known and saved into th
 Also (a bug fix, no prototype): the DLI chapter cards in Content → Words wrap inside their tile (topic, then level on its
 own line): a button's `white-space: nowrap` and centring had pushed long chapter names off both sides (the owner's photo,
 2026-12-07).
+
+## Web app YouTube: "confirm you're not a bot" answered within YouTube's terms (2026-12-08; bug fix, no prototype)
+The owner ("Go for YouTube"): in the web app no YouTube video he added worked; each showed "YouTube blocks the web app for
+this video (it often does for music)". They were ordinary videos.
+- **What is refused** (measured 2026-12-08 through the live go-between): only the player question (`youtubei/v1/player`,
+  the one that lists a video's caption tracks). YouTube answers it `LOGIN_REQUIRED` "Sign in to confirm you're not a
+  bot" for most requests from the Cloudflare server, at random per request, not per video (the same Arabic kids' film was
+  refused in one run and let through in the next; in one run 3 of 4 taps opened). The lists (m.youtube.com pages) still
+  load. Captions themselves were never the step refused.
+- **Ways weighed and turned down** (the owner's rule: no terms-of-service breaches):
+  - Asking as other YouTube clients until one gets through: getting around the bot check (Claude Code's own safety
+    check also refused to run that probe).
+  - The caption track address directly: it comes from the refused answer; the old `/api/timedtext?v=&lang=` returns
+    nothing; the watch page's tracks need YouTube's proof-of-origin token (`exp=xpe`), made by its anti-bot code.
+  - The Tamkeen browser extension asking from the learner's browser: tested with a throwaway extension in Edge. The player
+    question from an extension gets Google's 403 "your computer or network may be sending automated queries" (the
+    browser marks it `Origin: chrome-extension://…`; the same request from this PC without that header works). Hiding the
+    header would be dodging the check. The watch page loads from an extension, but its caption files come back empty
+    without the proof-of-origin token. So the extension is unchanged.
+  - Keeping captions on the go-between to share between learners: re-serving YouTube's content. Spacing requests out to
+    slip under the check: still getting around it.
+  - The official IFrame player is fine (it already plays the video) but gives no caption text.
+- **What was built**: Google's Gemini (which accepts a public YouTube link from anyone with a key, the app's existing
+  "no captions" route) plus the Tamkeen app. `web/js/ytblocked.js` (pure, `blockedOffer`): the words and buttons.
+  `ytcaptions.js` `fetchCaptions` gives the refusal plain words (`BLOCKED_TEXT`) and `err.video` = {videoId}; new
+  `oembedFacts` reads a video's title/channel from YouTube's public oEmbed address (asked only when Gemini is used and the
+  caller didn't know the name). `youtube.js importVideo` handles code "blocked" for every caller (the web YouTube list,
+  a pasted link, the player's Get captions, links) with `offerGeminiCaptions(..., {reason: "blocked", web})`: title
+  "YouTube won't share these captions with the web app", the reason (Tamkeen doesn't get around it), then **Make captions
+  with Gemini** (with the cost from the list's length) or **Add a Gemini key**, and **Get the app** (web app only; the only
+  button for a video over an hour). It is not a fix popup, so no quiet time after Dismiss (the 2026-12-07 silent tap
+  can't come back). `web-youtube.js` passes the card's title/channel/length (`opts.video`) and takes the "Getting
+  captions…" toast away once there is an answer (it stayed under the popup and over the opened video). The music message
+  and its `offerFix("getapp")` are gone. In the installed apps the same popup has its own words (their connection was
+  asked: "usually passes after a while") and no Get the app.
+- **Not changed, for the owner to decide**: the web app still retries YouTube's HTTP 403/429 "sorry" pages up to 4 times
+  (`native.js webFetch`: "the next try usually leaves from another [Cloudflare computer]") and, after a bot answer to
+  the ANDROID question, still asks as IOS (`ytcaptions.js CLIENTS`). Both predate this and lean on luck with YouTube's
+  check; stopping them would make fewer videos open on the web.
+- Checked: the built web app in a headless Edge at localhost:8791 against the live go-between and real YouTube (phone
+  size, Arabic): before = the old music popup; after = the new popup without and with a (made-up, never used) Gemini key.
+  Pictures in the Main Chat notes folder `youtube-web/`. Making captions with a real Gemini key was not run.
+- Tests: `tests/js/ytblocked.test.mjs`; `fixes.test.mjs` and `ytcaptions-wait.test.mjs` follow the move. New English
+  strings need the usual extract + translations (not run here).

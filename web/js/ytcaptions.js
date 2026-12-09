@@ -26,6 +26,9 @@ export function playerQuestion(id, client) {
   };
 }
 
+/** What the learner is told when YouTube asks "confirm you're not a bot" and no popup can show (ytblocked.js). */
+export const BLOCKED_TEXT = "YouTube asked Tamkeen to prove it's a person, so it won't share this video's captions here.";
+
 export class CaptionError extends Error {
   /** `code`: "no_captions" | "no_language" | "unavailable" | "blocked" (YouTube's "confirm you're not
    * a bot": it refuses where the request comes from, e.g. the web app's go-between server) | "network". */
@@ -299,8 +302,16 @@ export async function fetchCaptions(id, { language, languageName, taught = [], h
     if (tracks.length) break;
   }
   if (!info) {
+    if (blocked) {
+      // YouTube's "Sign in to confirm you're not a bot": it took the request for an automated one (the web app's
+      // go-between server above all). Not got around (ytblocked.js says why): the learner is offered Gemini instead,
+      // which needs only the id (the title and channel, when wanted, from YouTube's oEmbed: youtube.js).
+      const err = new CaptionError(BLOCKED_TEXT, "blocked");
+      err.video = { videoId: id, title: "", channel: "", duration: 0, live: false };
+      throw err;
+    }
     throw new CaptionError(refusal ? `YouTube won't show this video here: ${refusal}` : "YouTube didn't answer about this video. Try again in a minute.",
-                           blocked ? "blocked" : "unavailable");
+                           "unavailable");
   }
   const name = languageName || language;
   // What Gemini needs to write captions instead (youtube.js offers that: components/geminicaptions.js).
@@ -375,6 +386,26 @@ export async function audioInLanguage(id, language, request) {
     if (data && data.streamingData) return dubbedAudio(data, language);
   }
   return null;
+}
+
+/**
+ * A video's title and channel from YouTube's oEmbed address (YouTube's public one for showing a video on other sites,
+ * not the apps' player question): {title, channel}, "" for whatever can't be found. For a video whose captions
+ * YouTube wouldn't list (ytblocked.js), so captions Gemini writes for it still carry its name.
+ */
+export async function oembedFacts(id, request) {
+  const out = { title: "", channel: "" };
+  if (!/^[\w-]{11}$/.test(String(id || ""))) return out;
+  try {
+    const url = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`;
+    const res = await request({ url, method: "GET", headers: { "Accept-Language": "en" } });
+    const data = res && res.status < 400 ? parse(res.text) : null;
+    if (data) {
+      out.title = String(data.title || "").slice(0, 300);
+      out.channel = String(data.author_name || "").slice(0, 200);
+    }
+  } catch { /* nameless: "YouTube video" */ }
+  return out;
 }
 
 /**
