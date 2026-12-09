@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { newGenome } from "../../web/js/game/genome.js";
 import { TILE, current } from "../../web/js/game/livebattle.js";
 import * as CB from "../../web/js/game/crowdbattle.js";
-import { BOSS_MOVES, LOST_WORDS, RAID_BOSSES, bossMove, isBossMove, raidHealth } from "../../web/js/game/raid.js";
+import { BOSS_MOVES, LOST_WORDS, RAID_BOSSES, ZONE_HIT, bossMove, isBossMove, raidHealth } from "../../web/js/game/raid.js";
 import { partyLink, teamFrom } from "../../web/js/game/partylive.js";
 
 const DT = 1 / 30;
@@ -69,26 +69,47 @@ test("a right answer here, or another device's right verdict, hurts the one boss
   assert.equal(b.boss.hp, before, "a wrong answer misses");
 });
 
-test("the boss's danger zone: caught, a dodge question; right takes half the hit, wrong all of it", () => {
-  const hit = (right) => {
-    const b = make(2);
+test("the boss's danger zone: caught, the hit lands at once, in full; no question (it is dodged by moving)", () => {
+  // (the owner, 2026-12-09: "they can just move outve the way": a raid has no dodge question)
+  const hit = (dodges, zoneHit = 1) => {
+    const b = make(2, { dodges, zoneHit });
     b.nextBossAt = 1e9;
     const f = near(b, "p0");
     b.zones.push({ id: 99, move: "garble_rain", element: "dusk", kind: "circle", x: f.x, y: f.y - 4, r: 20, t: 0, warn: 0.5, landed: false, hit: [] });
     const hp = f.hp;
     run(b, 0.6);
-    assert.equal(b.quizzes.p0.role, "dodge");
-    assert.ok(CB.view(b, "p0").quiz.dodge);
-    const frozen = { x: f.x, y: f.y };
-    CB.input(b, { move: { x: 1, y: 0 } }, "p0");
-    run(b, 0.3);
-    assert.deepEqual({ x: f.x, y: f.y }, frozen, "the player's world waits for the answer");
-    CB.answer(b, "p0", right ? 0 : 2);
-    return hp - f.hp;
+    return { b, f, hp, lost: hp - f.hp };
   };
-  const half = hit(true), all = hit(false);
-  assert.ok(half > 0 && all > half);
-  assert.ok(Math.abs(all / 2 - half) <= 1, `${half} is half of ${all}`);
+  const now = hit(false);
+  assert.equal(now.b.quizzes.p0, undefined, "no dodge question");
+  const tuned = hit(false, ZONE_HIT); // (what a raid uses: tools/raid-sim.mjs set it)
+  assert.ok(Math.abs(tuned.lost - now.lost * ZONE_HIT) <= 1, `ZONE_HIT of the hit: ${tuned.lost} of ${now.lost}`);
+  assert.ok(!CB.view(now.b, "p0").quiz);
+  assert.ok(now.lost > 0, "the hit lands at once");
+  const old = hit(true); // (the old way, kept behind an option: a question, its answer halving the hit)
+  assert.equal(old.b.quizzes.p0.role, "dodge");
+  assert.equal(old.lost, 0, "the old way: nothing until the answer");
+  CB.answer(old.b, "p0", 0);
+  assert.ok(Math.abs(now.lost / 2 - (old.hp - old.f.hp)) <= 1, "and a right answer halves it");
+});
+
+test("a question doesn't stop the player: their creature goes on moving while they answer (attack or stone)", () => {
+  const b = make(2);
+  b.nextBossAt = 1e9;
+  b.nextMeaningAt = 1e9;
+  const f = near(b, "p0");
+  CB.input(b, { attack: "tackle" }, "p0");
+  run(b, 0.1);
+  assert.ok(CB.view(b, "p0").quiz, "the attack's question is open");
+  const at = { x: f.x, y: f.y };
+  CB.input(b, { move: { x: 0, y: 1 } }, "p0");
+  run(b, 0.5);
+  assert.ok(Math.hypot(f.x - at.x, f.y - at.y) > 5, "it walked while the question was open");
+  assert.ok(CB.view(b, "p0").quiz, "and the question is still there");
+  const hp = b.boss.hp;
+  CB.answer(b, "p0", 0);
+  run(b, 1.5);
+  assert.ok(b.boss.hp < hp, "a right answer still sets the move off");
 });
 
 test("the boss attacks on its own, with its own moves only", () => {
@@ -134,7 +155,11 @@ test("pictures: a second device that applies them sees the same raid; a bad pict
   CB.applySnapshot(guest, JSON.parse(JSON.stringify(CB.snapshot(host))), "p1");
   assert.equal(guest.boss.hp, host.boss.hp);
   assert.equal(guest.zones.length, host.zones.length);
-  for (const id of ["p0", "p1", "p2"]) assert.ok(Math.abs(current(guest.byId.get(id).inst, "me").x - current(host.byId.get(id).inst, "me").x) < 1e-6, `${id} where the host has it`);
+  // (where the host has it, or gliding there: the creatures go on moving now, a hit knocks them back)
+  for (const id of ["p0", "p1", "p2"]) {
+    const g = guest.byId.get(id), x = g.glide ? g.glide.x : current(g.inst, "me").x;
+    assert.ok(Math.abs(x - current(host.byId.get(id).inst, "me").x) < 1e-6, `${id} where the host has it`);
+  }
   assert.throws(() => CB.applySnapshot(guest, { time: "x" }));
   const bad = JSON.parse(JSON.stringify(CB.snapshot(host)));
   bad.boss.hp = 1e12;

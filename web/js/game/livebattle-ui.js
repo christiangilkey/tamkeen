@@ -213,6 +213,9 @@ export function runLiveBattle(setup, vocab) {
   // is the boss (drawn from its own pictures, game-art/boss/), and the other players' creatures and the boss's danger
   // zones are drawn too. Nothing here changes for any other battle.
   const RAID = !!(NET && NET.raid);
+  // A raid's questions don't stop anything (the owner, 2026-12-09: "make the answer section just replace the moves
+  // section and still allow the player to move around"): the answers sit where the moves are, and the player walks on.
+  const WALK = RAID;
   const viewNow = () => (NET && NET.view ? NET.view() : view(b));
   const bossName = () => { const id = RAID && v && v.boss && v.boss.id; const n = id ? raidBossName(id) : ""; return n ? t(n) : ""; };
   // The rebalanced moves (prototype "battle_moves_v2"; in a ranked battle only when both players' apps have them): hold a
@@ -271,6 +274,7 @@ export function runLiveBattle(setup, vocab) {
   </div></div>`);
   document.body.append(el);
   const $ = (q) => el.querySelector(q);
+  if (WALK) { $(".lb-side").classList.add("lb-dockside"); $(".lb-side").append($(".lb-quiz")); $(".lb-quiz").classList.add("dock"); }
   if (RAID) { // (the owner, picture 46 A: raids are new, marked "Experimental" beside the boss's name)
     const tag = h(`<span class="pill rd-exp"></span>`);
     tag.textContent = t("Experimental");
@@ -1275,7 +1279,6 @@ export function runLiveBattle(setup, vocab) {
     if (k !== 1) ctx.scale(k, k);
     if (shadow) ctx.drawImage(shadow, -Math.round(shadow.width / 2), -Math.floor(shadow.height / 2));
     if (a.face < 0) ctx.scale(-1, 1);
-    if (a.asking) ctx.globalAlpha = 0.75; // (answering a question: their world waits)
     if (img) drawLiving(ctx, img, a.look, now);
     ctx.restore();
     ctx.font = "8px Pixelify Sans, monospace";
@@ -1761,7 +1764,7 @@ export function runLiveBattle(setup, vocab) {
   function paintKeys() {
     for (const m of moveEls) m.btn.querySelector(".lb-key").innerHTML = keyLabel(m.place);
     for (const [i, btn] of quizButtons.entries()) btn.querySelector(".lb-key").innerHTML = keyLabel(PLACES[i]);
-    const help = RAID ? t("Walk, aim and use your moves together. Every right answer hits the boss. Step out of the red zones; if one catches you, a right answer takes half the hit. When the fog rolls in, stand on the right meaning. When the fog shields the boss, follow the gold arrow and light the word stones.")
+    const help = RAID ? t("Walk, aim and use your moves together. Every right answer hits the boss. Keep moving while you answer: step out of the red zones before they land. When the fog rolls in, stand on the right meaning. When the fog shields the boss, follow the gold arrow and light the word stones.")
       : NET ? t("Walk, aim and use your moves as in any battle. When either of you attacks, you both get a question: the first right answer wins.")
       : AIMING ? (device === "touch" ? t("Drag on the arena to move; a second finger aims. Tap a move to use it, answer, then tap where to fire.")
       : device === "pad" ? t("Left stick: walk. Right stick: aim. The buttons use your moves; after a right answer, any of them fires.")
@@ -1778,6 +1781,12 @@ export function runLiveBattle(setup, vocab) {
   let quizButtons = [];
   let quizShown = null;     // the quiz being shown
   let holdUntil = 0;        // after an answer the world waits a moment, so the right answer can be seen
+  // A raid's question sits where the moves are; on a short screen whose moves start low it moves up just enough to stay
+  // whole (over the bottom of the arena rather than off the screen).
+  function fitDock(box) {
+    const over = box.getBoundingClientRect().bottom - (innerHeight - 4);
+    if (over > 0) box.style.top = `${Math.max(0, box.offsetTop - over)}px`;
+  }
   function showQuiz(quiz) {
     quizShown = quiz;
     const q = quiz.q;
@@ -1785,6 +1794,7 @@ export function runLiveBattle(setup, vocab) {
     const m = quiz.stone ? { ...moveById("tackle"), name: t("Word stone") } : boss ? { ...boss, name: t(boss.name), icon: "move_attack" } : moveById(quiz.move);
     const box = $(".lb-quiz");
     box.innerHTML = "";
+    if (WALK) { const moves = $(".lb-moves"); box.style.top = `${moves.offsetTop}px`; box.style.minHeight = `${moves.offsetHeight}px`; requestAnimationFrame(() => fitDock(box)); }
     // Who is attacking, at the top (the owner: "when answering it should show who is attacking, the player or the
     // opponent"): your creature and "You attack", or theirs and "… attacks: defend!", so a right answer is clearly a
     // hit or a block.
@@ -2124,7 +2134,7 @@ export function runLiveBattle(setup, vocab) {
       e.preventDefault();
       return;
     }
-    if (b.over || b.quiz || paused() || performance.now() - openedAt < 500) return;
+    if (b.over || (b.quiz && !WALK) || paused() || performance.now() - openedAt < 500) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     setDevice(e.pointerType === "touch" || e.pointerType === "pen" ? "touch" : device === "pad" ? "keys" : device);
     if (AIMING && e.pointerType === "mouse") { // the mouse aims, the keys walk: a click only breaks open a cracked wall
@@ -2150,7 +2160,7 @@ export function runLiveBattle(setup, vocab) {
     if (aimPointer && aimPointer.id === e.pointerId) { aimPointer.cx = e.clientX; aimPointer.cy = e.clientY; return; }
     if (AIMING && e.pointerType === "mouse") { mouseAim = { cx: e.clientX, cy: e.clientY }; if (device === "touch") setDevice("keys"); }
     if (!pointer && e.pointerType === "mouse" && secrets.length) { const p0 = toWorld(e); canvas.style.cursor = crackAt(b, p0.x, p0.y) ? "pointer" : ""; }
-    if (!pointer || pointer.id !== e.pointerId || b.quiz || pointer.crack) return;
+    if (!pointer || pointer.id !== e.pointerId || (b.quiz && !WALK) || pointer.crack) return;
     pointer.cx = e.clientX;
     pointer.cy = e.clientY;
     const to = clampWorld(toWorld(e));
@@ -2250,7 +2260,7 @@ export function runLiveBattle(setup, vocab) {
     if (closed || document.querySelector(".modal-back")) return;
     if (STEER_KEYS[e.code]) {
       setDevice("keys");
-      if (!b.quiz) held.add(e.code);
+      if (!b.quiz || WALK) held.add(e.code);
       e.preventDefault();
       return;
     }
@@ -2533,22 +2543,22 @@ export function runLiveBattle(setup, vocab) {
     last = now;
     // (both creatures too: a first picture of each, so neither pops in after the arena shows)
     if (!arenaIn) arenaIn = (artReady(arenaFiles) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > HOLD_MS;
-    if (!paused() && (arenaIn || NET) && (now >= holdUntil || (NET && NET.guest))) {
+    if (!paused() && (arenaIn || NET) && (now >= holdUntil || WALK || (NET && NET.guest))) {
       if (pending) { show(pending); pending = null; }
       holdTick(performance.now());
-      const s = b.quiz ? null : steer();
+      const s = b.quiz && !WALK ? null : steer();
       if (s) { target = null; E.input(b, { move: s }); } else E.input(b, { move: null });
       if (AIMING && !b.quiz) aimNow();
       const events = E.step(b, dt);
-      if (b.quiz && !quizShown && b.quiz.q && !b.quiz.done) { held.clear(); showQuiz(b.quiz); }
+      if (b.quiz && !quizShown && b.quiz.q && !b.quiz.done) { if (!WALK) held.clear(); showQuiz(b.quiz); }
       else if (!b.quiz && quizShown) settle(events, null); // the time ran out
       else show(events);
     }
     v = viewNow();
     if (target && Math.hypot(v.me.x - target.x, v.me.y - target.y) < 5 && !pointer) target = null;
-    if (!b.quiz && !b.aiming && !paused()) moveCamera(dt);
+    if ((!b.quiz || WALK) && !b.aiming && !paused()) moveCamera(dt);
     // a mouse button or finger held on the arena: what is under it changes as the camera follows, so it keeps steering
-    if (pointer && !b.quiz && !paused()) {
+    if (pointer && (!b.quiz || WALK) && !paused()) {
       const to = clampWorld(toWorld({ clientX: pointer.cx, clientY: pointer.cy }));
       if (!target || Math.hypot(to.x - target.x, to.y - target.y) >= 4) { target = to; E.input(b, { goTo: target }); }
     }
