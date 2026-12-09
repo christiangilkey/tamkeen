@@ -14,6 +14,12 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.90.0 — 2026-12-09
+
+- **Improved:** **Aim your attacks in raids, as in any battle.** Before you answer, aim with the mouse, a second finger or the right stick; after a right answer you get the usual moment to aim, and a tap, a click, Space or any move button fires where you point (left alone, it fires by itself). Your creature keeps walking while you aim. Players on other devices in the raid get it too.
+- **Fixed:** **The farm beside your cards no longer does nothing when the barn is full.** With every plot ripe and no room in the barn, answers used to change nothing. Now your creature walks to a waiting crop with each answer, the bar says "The barn is full (82 of 80): ripe crops wait.", and a note says once how to make room. As soon as there is room, the next answer harvests again.
+- **Fixed:** In a raid, a long two-line meaning in the answers no longer shows the top of a third line.
+
 ## v0.89.9 — 2026-12-09
 
 - **New:** **Settings → About: the research behind Tamkeen, and Best practices for DLPT and OPI scores.** About now has its own page. Supporting studies comes first, every topic a fold you open, then Best practices: short tips to raise DLPT reading and listening and OPI speaking scores, each naming the part of Tamkeen to use and ending in its source. Tap the source to read that study in Supporting studies, with a button back to the tip. Listening starts with Type what you hear (Sentence or Gist mode in any player). How to use Tamkeen and What makes Tamkeen special follow, folded the same way, and Data & updates has a page of its own. DLI students get a one-time popup on each device that opens Best practices.

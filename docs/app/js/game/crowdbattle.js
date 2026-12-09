@@ -60,7 +60,7 @@ export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "for
   const mid = ground.safeSpotNear ? ground.safeSpotNear(shared, width / 2, height / 2, { type: master.type, species: null }) : null;
   Object.assign(master, { x: mid ? mid.x : width / 2, y: mid ? mid.y : height / 2, face: -1, act: null, path: null, replan: 0, target: null });
   const b = {
-    mode, map: shared, width, height, rand, ground, time: 0, timeLimit, over: false, won: null, me, dodges, zoneHit, autoAnswer,
+    mode, map: shared, width, height, rand, ground, time: 0, timeLimit, over: false, won: null, me, dodges, zoneHit, autoAnswer, fired: [],
     boss: master, zones: [], nextBossAt: 3, lastMove: null, sincePattern: 0, seq: 0, quizzes: {}, players: [], byId: new Map(), ask,
     v2: !!v2, rage: false, events: [], nextMeaningAt: MEANING_EVERY_S, shield: null, shieldDone: false, stunUntil: 0,
     lang: typeof lang === "string" ? lang : null, // (the script the host is learning: The Lost Word writes "word" in it)
@@ -73,7 +73,11 @@ function addFighter(b, p, i) {
   const own = p.id === b.me;
   const inst = LB.newLiveBattle({
     mine: Array.isArray(p.team) && p.team.length ? p.team : [], theirs: [standIn(b.boss)], map: b.map, mode: "raid", wordMode: "alltime",
-    cards: { me: p.cards || 0 }, ask: own ? b.ask : farQuestion, rand: b.rand, ground: b.ground, remote: true, race: false, aimMoment: false, walkQuiz: !b.dodges,
+    cards: { me: p.cards || 0 }, ask: own ? b.ask : farQuestion, rand: b.rand, ground: b.ground, remote: true, race: false, walkQuiz: !b.dodges,
+    // aiming as in any battle (the owner, 2026-12-09: "you can't aim in raid battles like you can in normal battles"): the
+    // player's aim points the moves, and a right answer opens the aim moment (the creature walks on through it); the
+    // computer's helpers fire at once
+    aim: true, aimMoment: !b.dodges && !p.auto,
     v2: b.v2 && p.v2 !== false, quizSeconds: own ? LB.QUIZ_S : LB.QUIZ_S + LAG_S, auto: !!p.auto,
   });
   inst.map = b.map; // (one arena for everyone: a move that repaints the ground repaints it for all)
@@ -114,6 +118,7 @@ export function input(b, cmd = {}, id = b.me) {
   if (!p || p.out || p.down || b.over) return;
   if (p.stone && cmd.attack) cmd = { ...cmd, attack: null }; // (one question at a time: the stone's first)
   LB.input(p.inst, cmd, "me");
+  if (cmd.fire === true && p.inst.aiming) b.fired.push(...tag(LB.fire(p.inst), p.id)); // (fire now, at the aim just given; told in the next step)
 }
 export const movesOf = (b, id) => { const p = b.byId.get(id); return p ? LB.current(p.inst, "me").moves.slice() : []; };
 
@@ -573,7 +578,7 @@ function settleStone(b, p, correct, choice) {
 // ---------- the clock ----------
 export function step(b, dt) {
   const h = clamp(Number(dt) || 0, 0, 0.25);
-  const events = [];
+  const events = b.fired.splice(0); // (moves fired from the aim moment since the last step)
   if (b.over) { for (const p of b.players) LB.step(p.inst, h); if (b.boss.act) b.boss.act.t += h; return events; }
   b.time += h;
   bossThink(b, h, events);
@@ -747,6 +752,7 @@ export function snapshot(b) {
     const lf = {};
     for (const k of Object.keys(f)) if (!FIXED.has(k)) lf[k] = f[k];
     players[p.id] = { i: p.inst.me, f: lf, bench: p.inst.mine.map((x) => ({ hp: x.hp, max: x.max, fainted: !!x.fainted })), down: p.down, out: p.out,
+                      aiming: p.inst.aiming ? { move: p.inst.aiming.move, t: round(p.inst.aiming.timeLeft), total: p.inst.aiming.total } : null,
                       combo: p.inst.combo, fx: p.inst.fx.slice(-40).map((x) => pick(x, FX_KEYS)), asking: !!(p.dodge || p.stone || p.inst.quiz),
                       right: result(b, p.id).right || 0,
                       meaning: p.meaning ? { id: p.meaning.id, spots: p.meaning.spots.map((x) => ({ x: round(x.x), y: round(x.y) })), right: p.meaning.right, t: round(p.meaning.t), warn: p.meaning.warn } : null };
@@ -801,6 +807,9 @@ export function applySnapshot(b, s, myId = b.me) {
       if (!finite(f.x) || dist(f, to) > 64) { f.x = to.x; f.y = to.y; }
     }
     p.inst.combo = Number.isInteger(x.combo) ? clamp(x.combo, 0, 9) : 0;
+    const a = x.aiming; // (the aim moment, to show; it never goes off here: the host fires it)
+    p.inst.aiming = isObj(a) && typeof a.move === "string" && Array.isArray(f.moves) && f.moves.includes(a.move) && finite(a.t) && finite(a.total)
+      ? { move: a.move, power: 0, surged: false, timeLeft: clamp(a.t, 0, LB.AIM_S), total: clamp(a.total, 0.1, LB.AIM_S) } : null;
     readMeaning(b, p, x.meaning, myId);
     if (Number.isInteger(x.right) && x.right >= 0 && x.right < 100000) p.rightSeen = x.right; // (everyone's right answers, for the victory picture)
     if (Array.isArray(x.fx)) p.inst.fx = x.fx.slice(0, 40).filter((q) => isObj(q) && finite(q.x) && finite(q.y));
@@ -829,6 +838,7 @@ export function glide(b, dt, myId = b.me) {
     const f = LB.current(p.inst, "me");
     if (p.glide && f) { f.x += (p.glide.x - f.x) * k; f.y += (p.glide.y - f.y) * k; }
     if (f && f.act) f.act.t = Math.min(f.act.dur, f.act.t + h);
+    if (p.inst.aiming) p.inst.aiming.timeLeft = Math.max(0, p.inst.aiming.timeLeft - h);
     for (const q of p.inst.fx) { if (finite(q.t)) q.t += h; if (q.kind === "projectile" && finite(q.speed) && finite(q.dx) && finite(q.dy)) { q.x += q.dx * q.speed * h; q.y += q.dy * q.speed * h; } }
   }
   for (const z of b.zones) z.t += h;

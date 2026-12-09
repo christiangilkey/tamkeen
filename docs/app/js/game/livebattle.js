@@ -902,10 +902,10 @@ export function step(b, dt) {
     else if (b.quiz.timeLeft <= 0) events.push(...answer(b, null));
     if (!b.walkQuiz) return events; // (a raid: the creatures go on moving while it is answered)
   }
-  if (b.aiming) { // the aim moment: still frozen; when it runs out the move goes where it is pointed
+  if (b.aiming) { // the aim moment: still frozen (a raid: walkQuiz, not); when it runs out the move goes where it is pointed
     b.aiming.timeLeft = Math.max(0, b.aiming.timeLeft - time);
     if (b.aiming.timeLeft <= 0) events.push(...fire(b));
-    return events;
+    if (!b.walkQuiz) return events;
   }
   for (let left = time; left > 1e-9 && !b.over && (b.walkQuiz || !b.quiz); left -= MAX_DT) tick(b, Math.min(left, MAX_DT), events);
   return events;
