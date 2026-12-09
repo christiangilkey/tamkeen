@@ -1,0 +1,2 @@
+# What is new in v0.89.9 (web/js/whatsnew.js).
+80618294	設定 → 概要：DLPT と OPI のスコアを上げるベストプラクティス。どれも研究に裏付けられています

@@ -39880,6 +39880,11 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "80618294",
+  "k": "Settings → About: Best practices for DLPT and OPI scores, each backed by a study",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "4d443913",
   "k": "Live raid bosses (Experimental): fight the week's boss together with up to 8 friends",
   "f": "web/js/whatsnew.js"

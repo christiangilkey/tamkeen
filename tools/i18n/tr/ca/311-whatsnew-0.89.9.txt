@@ -1,0 +1,2 @@
+# What is new in v0.89.9 (web/js/whatsnew.js).
+80618294	Configuració → Quant a: bones pràctiques per a les notes de DLPT i OPI, cadascuna amb un estudi al darrere

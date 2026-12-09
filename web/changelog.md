@@ -14,6 +14,10 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.89.9 — 2026-12-09
+
+- **New:** **Settings → About: the research behind Tamkeen, and Best practices for DLPT and OPI scores.** About now has its own page. Supporting studies comes first, every topic a fold you open, then Best practices: short tips to raise DLPT reading and listening and OPI speaking scores, each naming the part of Tamkeen to use and ending in its source. Tap the source to read that study in Supporting studies, with a button back to the tip. Listening starts with Type what you hear (Sentence or Gist mode in any player). How to use Tamkeen and What makes Tamkeen special follow, folded the same way, and Data & updates has a page of its own. DLI students get a one-time popup on each device that opens Best practices.
+
 ## v0.89.8 — 2026-12-09
 
 - **New:** **Live raid bosses** *(Experimental)*. The week's raid boss is now a real battle fought together by 2 to 8 friends and guild-mates at the same time, on a bigger map, each with their own creature and words. One player taps Gather a raid on Home and friends who are online tap Join; the boss gets stronger with every player. Walk, aim and use your moves together: every right answer hits the boss, and nothing stops while you answer, so keep moving. The boss marks where it will strike in red first: step out of it. When the fog rolls in, stand on your word's right meaning; at half health the boss is shielded until you light the four word stones. Someone who drops out takes their share of the boss's health with them and can come back within 30 seconds. Beating it gives the week's raid reward once a week, and every raid gives battle XP for right answers. Practice with helpers tries it on your own with three computer-played helpers. This replaces the old guild raid bar.

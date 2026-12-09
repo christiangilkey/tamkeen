@@ -1,0 +1,2 @@
+# What is new in v0.89.9 (web/js/whatsnew.js).
+80618294	Réglages → À propos : bonnes pratiques pour les notes du DLPT et de l'OPI, chacune appuyée par une étude

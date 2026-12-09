@@ -1,0 +1,2 @@
+# What is new in v0.89.9 (web/js/whatsnew.js).
+80618294	설정 → 정보: DLPT와 OPI 점수를 위한 모범 사례, 각각 연구로 뒷받침됩니다
