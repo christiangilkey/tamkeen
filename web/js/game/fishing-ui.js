@@ -26,7 +26,7 @@ import { dayNumber as reviewDay } from "../review/fsrs.js";
 import { HABITAT, TYPES } from "./data.js";
 import { describe } from "./genome.js";
 import { dayNumber, markDue, pickQuestion } from "./rules.js";
-import { FRAME, animAt, artReady, beastHeight, beastOrigin, composeCreature, drawLiving, drawingOf, dressEgg, icon, loadImage, sceneGate } from "./render.js";
+import { FRAME, actionPose, artReady, beastHeight, beastOrigin, composeCreature, drawLiving, drawingOf, dressEgg, icon, loadImage, sceneGate } from "./render.js";
 import { getGame, saveGame, sfx, trackStudy } from "./game.js";
 import { battleDictionary } from "./battle-ui.js";
 import { DUE_LUCK, EPIC, GOLDEN_LUCK, TIERS, golden, isBoss } from "./loot.js";
@@ -227,6 +227,7 @@ export function openPond(opts = {}) {
   const isEgg = look.stage === "egg";
   let eggPic = null;
   let frames = {};
+  let shownFrame = null; // the creature's picture last drawn (creatureFrame)
 
   const OWN_ART = [["dock", "fish/dock.png"], ["bobber", "fish/bobber.png"], ["exclaim", "fx/emote_exclaim.png"], ["sweat", "fx/emote_sweat.png"],
     ["love", "fx/emote_love.png"], ["shadow", "fx/shadow_m.png"], ["rain", "habitat/rain.png"], ...(boat ? [["boat", BOAT_ART]] : [])];
@@ -474,7 +475,9 @@ export function openPond(opts = {}) {
       composeCreature({ ...look, equipped: { ...(look.equipped || {}), held: null } }, pose).then((c) => { if (made === frames) frames[key] = c; },
         () => setTimeout(() => { if (made === frames && frames[key] === null) delete frames[key]; }, 2000));
     }
-    return frames[key] || Object.values(frames).find(Boolean) || null;
+    // (one not made yet: the picture it had a moment ago stays, never some other frame for an instant)
+    if (frames[key]) shownFrame = frames[key];
+    return shownFrame || Object.values(frames).find(Boolean) || null;
   }
   /** Where it holds the rod, in the scene: at the height of its "held" socket in this frame (so the rod breathes
    * with it), and never further back than its front edge, so the rod is clear of its body whatever its shape (a
@@ -686,7 +689,8 @@ export function openPond(opts = {}) {
     // the creature (or the egg), with what it is doing
     const p = (now - sc.t0) / 1000;
     const action = { cast: "cast", wait: "wait", card: "wait", fight: "reel", reel: "reel", leap: "catch", cheer: "cheer" }[sc.mode] || "idle";
-    const pose = isEgg ? { anim: "idle", frame: 0, eyes: "open" } : animAt(look, action, now - (action === "idle" ? 0 : sc.t0));
+    // (an action with no drawing of its own keeps breathing on the one clock, whatever it goes on to do: render.actionPose)
+    const pose = isEgg ? { anim: "idle", frame: 0, eyes: "open" } : actionPose(look, action, now, sc.t0);
     if (sc.mode === "cheer") pose.eyes = "happy";
     const hop = sc.mode === "cheer" ? Math.round(Math.abs(Math.sin(now / 110)) * 6 * K) : 0;
     const lean = sc.mode === "cast" && p > 0.22 && p < 0.5 ? Math.round(3 * Math.sin(Math.PI * ((p - 0.22) / 0.28))) : sc.mode === "fight" ? Math.round(Math.sin(now / 55)) : 0;

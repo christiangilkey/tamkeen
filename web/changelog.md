@@ -14,6 +14,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Fixed:** **The creature at the pond no longer flickers while you review.** With your cards under the pond, its eyes used to shut and its breathing start over at every step of a catch (the cast, the wait, the pull, the leap), about five times a card. Now it keeps breathing and blinks only now and then.
+
 ## v0.89.6 — 2026-12-08
 
 - **New:** **Practise again.** Once your cards are done for the day you can go over a folder's or chapter's cards again, as often as you like, in the usual flashcards, shuffled, and stop whenever you like. It doesn't change when the cards come due and it earns nothing (no XP, rolls, coins, goal or streak); a card you miss comes back a few cards later in the same round. It's on the "All caught up" strip on the Vocab page (the folders you studied today, or all of today's cards), beside an open folder and in its ⋯ menu, and on the reviewer's summary.

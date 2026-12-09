@@ -56,3 +56,21 @@ test("animAt steps through the frames in time, blinks now and then while still, 
   assert.equal(animAt({ beast: "cat", size: "m" }, "fly", 0).anim, "walk");
   assert.equal(animAt({ beast: "griffin", size: "s" }, "fly", 0).anim, "fly", "the hatchling flies too");
 });
+
+test("a game's action with no drawing of its own keeps the creature breathing on one clock (no blink at each step)", async () => {
+  const { actionPose } = await import("../../web/js/game/render.js");
+  const fox = { beast: "winged_fox", size: "m" };
+  // The pond beside the cards: cast, wait, reel, leap, cheer, each begun a moment after the last. None is drawn, so
+  // each shows what standing still shows at that instant, whenever it began.
+  let now = 100000;
+  for (const [name, ms] of [["cast", 860], ["wait", 700], ["reel", 500], ["catch", 300], ["cheer", 280]]) {
+    const since = now;
+    for (let t = 0; t < ms; t += 20) assert.deepEqual(actionPose(fox, name, now + t, since), animAt(fox, "idle", now + t), `${name} at ${t} ms`);
+    now += ms;
+  }
+  // (begun again at each step, as it was, its eyes were shut for the first 150 ms of every one of them)
+  assert.equal(animAt(fox, "cast", 0).eyes, "blink");
+  // An action it does have a drawing for still plays from its start.
+  assert.deepEqual(actionPose(fox, "walk", 5000, 5000), animAt(fox, "walk", 0));
+  assert.deepEqual(actionPose(fox, "fly", 5130, 5000), animAt(fox, "fly", 130));
+});
