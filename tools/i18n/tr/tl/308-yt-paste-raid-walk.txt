@@ -1,0 +1,32 @@
+# Paste YouTube's transcript (yt_paste), the YouTube bot-check messages, raids: keep moving while you answer (raid_live).
+1f537256	I-paste ang transcript ng YouTube
+3570630b	Gumagamit ng iyong Gemini key: ilang US cents para sa karamihan ng video.
+913e01e5	ang wikang pinag-aaralan mo
+3e7b0b26	Buksan ang video sa YouTube
+e90336d8	Sa ilalim ng video, i-click ang <0>...more</0>, saka ang <1>Show transcript</1>.
+56782790	Mag-click bago mismo ang unang linya ng transcript, mag-scroll hanggang dulo nito at mag-<0>Shift</0>+click pagkatapos ng huling linya. Kopyahin ito: <1>{0}C</1>.
+a8b08f0e	Ang transcript ng YouTube
+70aab881	Gawin ang aralin
+ec14dd21	I-paste rito ang transcript: {0}V
+73e40342	Nasa {0} ito, hindi {1}. Ipinapakita ng transcript ng YouTube ang sariling captions ng video, at baka walang {2} ang video na ito.
+1b845cf1	Ilang salita lang iyan. Piliin ang buong transcript, mula unang linya hanggang huli, at kopyahin ulit.
+70891c79	Walang transcript sa na-paste. Kopyahin ang mga linya ng transcript ng YouTube at i-paste rito.
+e2f636f3	{0} linya, {1} salita.
+aea5153d	Walang kasamang oras, kaya halos lang susunod ang mga salita sa video.
+736ee4e1	Humihinto ito sa {0} ng {1}. Kung masyadong maaga iyan, kopyahin hanggang sa huling linya.
+34051ff7	Ginagawa ang aralin…
+0af3607e	Hindi magawa ang aralin. Subukan ulit.
+0433e2a8	Maglakad, tumutok at gamitin ang iyong mga galaw nang sabay. Bawat tamang sagot ay tumatama sa boss. Patuloy na gumalaw habang sumasagot: umalis sa mga pulang lugar bago tumama ang mga ito. Kapag dumating ang ulap, tumayo sa tamang kahulugan. Kapag pinoprotektahan ng ulap ang boss, sundan ang gintong palaso at sindihan ang mga bato ng salita.
+e96033fd	Ang tanong ang papalit sa iyong mga galaw, at walang humihinto habang sumasagot ka: patuloy na maglakad.
+8d3da885	Minamarkahan muna ng boss nang pula kung saan tatama ang atake nito: umalis doon. Kapag naabutan ka, tatamaan ka: walang tanong na magpapahina rito.
+bc61f34c	Walang transcript na itatabi.
+35ccdc36	Hindi ibinabahagi ng YouTube ang captions na ito sa web app
+cfc47a8a	Hindi ibinabahagi ng YouTube ang captions na ito ngayon
+e006df86	Pinapapatunayan ng YouTube sa online helper ng web app na tao ito, at hindi sinusubukan ng Tamkeen na lusutan iyon. Ipinapakita ng YouTube ang parehong captions sa sarili nitong pahina: kopyahin ang transcript doon at i-paste rito. Mga isang minuto ito.
+48fd011b	Nangyayari ito sa ilang video. Subukan ang iba, o hayaang isulat ng Gemini ng Google ang captions.
+e4e0efb9	Pinapapatunayan ng YouTube sa online helper ng web app na tao ito bago ibahagi ang captions ng isang video, at hindi ito kaya ng helper. Hindi sinusubukan ng Tamkeen na lusutan iyon. Kayang panoorin ng Gemini ng Google ang video mismo at isulat ang captions, o mababasa ito ng Tamkeen app mula sa sarili mong koneksyon.
+5be9eac0	Pinapatunayan ng YouTube sa koneksyong ito na tao ito bago ibahagi ang captions ng video na ito. Karaniwang lumilipas ito pagkaraan ng ilang sandali. Kayang panoorin ngayon ng Gemini ng Google ang video mismo at isulat ang captions.
+3d7b9515	Pinapatunayan ng YouTube sa Tamkeen na tao ito, kaya hindi nito ibabahagi rito ang captions ng video na ito.
+c3cbd8c9	sa video na ito
+7233e8eb	i-sync sa oras ng video
+6a3f5738	walang resulta

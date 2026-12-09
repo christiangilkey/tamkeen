@@ -1,0 +1,32 @@
+# Paste YouTube's transcript (yt_paste), the YouTube bot-check messages, raids: keep moving while you answer (raid_live).
+1f537256	Pegar la transcripción de YouTube
+3570630b	Usa tu clave de Gemini: unos pocos centavos de dólar para la mayoría de los vídeos.
+913e01e5	el idioma que aprendes
+3e7b0b26	Abrir el vídeo en YouTube
+e90336d8	Debajo del vídeo, haz clic en <0>...más</0> y luego en <1>Mostrar transcripción</1>.
+56782790	Haz clic justo antes de la primera línea de la transcripción, desplázate hasta el final y haz <0>Mayús</0>+clic después de la última línea. Cópiala: <1>{0}C</1>.
+a8b08f0e	La transcripción de YouTube
+70aab881	Crear la lección
+ec14dd21	Pega la transcripción aquí: {0}V
+73e40342	Esto está en {0}, no en {1}. La transcripción de YouTube muestra los subtítulos del propio vídeo, y puede que este vídeo no tenga en {2}.
+1b845cf1	Son solo unas pocas palabras. Selecciona toda la transcripción, de la primera línea a la última, y vuelve a copiarla.
+70891c79	No hay ninguna transcripción en lo que pegaste. Copia las líneas de la transcripción de YouTube y pégalas aquí.
+e2f636f3	{0} líneas, {1} palabras.
+aea5153d	No venían tiempos, así que las palabras seguirán el vídeo solo de forma aproximada.
+736ee4e1	Se detiene en {0} de {1}. Si es demasiado pronto, copia hasta la última línea.
+34051ff7	Creando la lección…
+0af3607e	No se pudo crear la lección. Inténtalo de nuevo.
+0433e2a8	Camina, apunta y usa tus movimientos a la vez. Cada respuesta correcta golpea al jefe. Sigue moviéndote mientras respondes: sal de las zonas rojas antes de que caigan. Cuando llegue la niebla, ponte sobre el significado correcto. Cuando la niebla proteja al jefe, sigue la flecha dorada y enciende las piedras de palabras.
+e96033fd	Una pregunta ocupa el lugar de tus movimientos, y nada se detiene mientras respondes: sigue caminando.
+8d3da885	El jefe marca primero en rojo dónde caerá su ataque: sal de ahí. Si te alcanza, te golpea: no hay ninguna pregunta que lo suavice.
+bc61f34c	No hay ninguna transcripción que guardar.
+35ccdc36	YouTube no comparte estos subtítulos con la aplicación web
+cfc47a8a	YouTube no comparte estos subtítulos ahora mismo
+e006df86	YouTube pide al ayudante en línea de la aplicación web que demuestre que es una persona, y Tamkeen no intenta saltárselo. YouTube muestra los mismos subtítulos en su propia página: copia su transcripción y pégala aquí. Lleva más o menos un minuto.
+48fd011b	Pasa con algunos vídeos. Prueba con otro, o deja que Gemini de Google escriba los subtítulos.
+e4e0efb9	YouTube pide al ayudante en línea de la aplicación web que demuestre que es una persona antes de compartir los subtítulos de un vídeo, y el ayudante no puede. Tamkeen no intenta saltárselo. Gemini de Google puede ver el vídeo por sí mismo y escribir los subtítulos, o la aplicación Tamkeen puede leerlos desde tu propia conexión.
+5be9eac0	YouTube pidió a esta conexión que demostrara que es una persona antes de compartir los subtítulos de este vídeo. Suele pasarse al cabo de un rato. Gemini de Google puede ver el vídeo por sí mismo y escribir los subtítulos ahora.
+3d7b9515	YouTube pidió a Tamkeen que demostrara que es una persona, así que aquí no compartirá los subtítulos de este vídeo.
+c3cbd8c9	en este vídeo
+7233e8eb	sincronizar con el tiempo del vídeo
+6a3f5738	no hay resultados

@@ -1,0 +1,2 @@
+# What is new in v0.89.7 (web/js/whatsnew.js).
+b0437137	I-paste ang teksto sa Akong mga file: itipig kini isip text file nga ma-tap ang mga pulong

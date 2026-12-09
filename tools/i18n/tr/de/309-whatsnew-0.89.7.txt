@@ -1,0 +1,2 @@
+# What is new in v0.89.7 (web/js/whatsnew.js).
+b0437137	Text in Meine Dateien einfügen: Er wird als Textdatei mit antippbaren Wörtern gespeichert

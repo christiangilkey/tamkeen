@@ -1,0 +1,32 @@
+# Paste YouTube's transcript (yt_paste), the YouTube bot-check messages, raids: keep moving while you answer (raid_live).
+1f537256	I-paste ang transcript sa YouTube
+3570630b	Gamiton ang imong Gemini key: pipila ka US cents para sa kadaghanan sa mga video.
+913e01e5	ang pinulongan nga imong gitun-an
+3e7b0b26	Ablihi ang video sa YouTube
+e90336d8	Ubos sa video, i-click ang <0>...more</0>, dayon <1>Show transcript</1>.
+56782790	I-click sa wala pa ang unang linya sa transcript, i-scroll hangtod sa katapusan niini ug <0>Shift</0>+click human sa katapusang linya. Kopyaha kini: <1>{0}C</1>.
+a8b08f0e	Ang transcript sa YouTube
+70aab881	Himoa ang leksyon
+ec14dd21	I-paste ang transcript dinhi: {0}V
+73e40342	Kini {0}, dili {1}. Ang transcript sa YouTube nagpakita sa kaugalingong captions sa video, ug basin walay {2} niini nga video.
+1b845cf1	Pipila ra ka pulong kana. Pilia ang tibuok transcript, gikan sa unang linya hangtod sa katapusan, ug kopyaha pag-usab.
+70891c79	Walay transcript sa imong gi-paste. Kopyaha ang mga linya sa transcript sa YouTube ug i-paste dinhi.
+e2f636f3	{0} ka linya, {1} ka pulong.
+aea5153d	Walay mga oras nga miuban, busa ang mga pulong mosunod sa video nga gibana-bana ra.
+736ee4e1	Mohunong kini sa {0} sa {1}. Kon sayo pa kana, kopyaha hangtod sa katapusang linya.
+34051ff7	Gihimo ang leksyon…
+0af3607e	Dili mahimo ang leksyon. Sulayi pag-usab.
+0433e2a8	Lakaw, tumong ug gamita ang imong mga lihok dungan. Matag sakto nga tubag moigo sa boss. Padayon sa paglihok samtang motubag: gawas sa pula nga mga dapit sa dili pa kini motama. Kon moabot ang gabon, tindog sa sakto nga kahulogan. Kon panalipdan sa gabon ang boss, sunda ang bulawan nga pana ug dagkoti ang mga bato sa pulong.
+e96033fd	Ang pangutana mopuli sa imong mga lihok, ug walay mohunong samtang motubag ka: padayon sa paglakaw.
+8d3da885	Markahan una sa boss sa pula kon asa motama ang iyang atake: gawas niini. Kon maabtan ka, maigo ka: walay pangutana nga mopahumok niini.
+bc61f34c	Walay transcript nga tipigan.
+35ccdc36	Dili ipaambit sa YouTube kini nga captions sa web app
+cfc47a8a	Dili ipaambit sa YouTube kini nga captions karon
+e006df86	Gipapamatud-an sa YouTube ang online helper sa web app nga tawo kini, ug ang Tamkeen dili mosulay paglikay niana. Gipakita sa YouTube ang samang captions sa kaugalingong panid niini: kopyaha ang transcript niini ug i-paste dinhi. Mga usa ka minuto kini.
+48fd011b	Mahitabo kini sa pipila ka video. Sulayi ang lain, o pasulata ang Gemini sa Google sa captions.
+e4e0efb9	Gipapamatud-an sa YouTube ang online helper sa web app nga tawo kini sa dili pa ipaambit ang captions sa usa ka video, ug dili kini mahimo sa helper. Ang Tamkeen dili mosulay paglikay niana. Ang Gemini sa Google makatan-aw sa video mismo ug makasulat sa captions, o mabasa kini sa Tamkeen app gikan sa imong kaugalingong koneksyon.
+5be9eac0	Gipapamatud-an sa YouTube kini nga koneksyon nga tawo kini sa dili pa ipaambit ang captions niini nga video. Kasagaran molabay kini human sa pipila ka panahon. Ang Gemini sa Google makatan-aw sa video mismo ug makasulat sa captions karon.
+3d7b9515	Gipapamatud-an sa YouTube ang Tamkeen nga tawo kini, busa dili niini ipaambit dinhi ang captions niini nga video.
+c3cbd8c9	niini nga video
+7233e8eb	i-sync sa oras sa video
+6a3f5738	walay resulta

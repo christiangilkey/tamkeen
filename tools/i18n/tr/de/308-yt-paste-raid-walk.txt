@@ -1,0 +1,32 @@
+# Paste YouTube's transcript (yt_paste), the YouTube bot-check messages, raids: keep moving while you answer (raid_live).
+1f537256	YouTubes Transkript einfügen
+3570630b	Nutzt deinen Gemini-Schlüssel: ein paar US-Cent für die meisten Videos.
+913e01e5	die Sprache, die du lernst
+3e7b0b26	Video auf YouTube öffnen
+e90336d8	Klicke unter dem Video auf <0>...mehr</0> und dann auf <1>Transkript anzeigen</1>.
+56782790	Klicke direkt vor die erste Zeile des Transkripts, scrolle zu seinem Ende und <0>Umschalt</0>+Klick hinter die letzte Zeile. Kopiere es: <1>{0}C</1>.
+a8b08f0e	YouTubes Transkript
+70aab881	Lektion erstellen
+ec14dd21	Füge das Transkript hier ein: {0}V
+73e40342	Das ist {0}, nicht {1}. YouTubes Transkript zeigt die Untertitel des Videos selbst, und dieses Video hat vielleicht keine auf {2}.
+1b845cf1	Das sind nur wenige Wörter. Markiere das ganze Transkript, von der ersten bis zur letzten Zeile, und kopiere es noch einmal.
+70891c79	Im Eingefügten ist kein Transkript. Kopiere die Zeilen von YouTubes Transkript und füge sie hier ein.
+e2f636f3	{0} Zeilen, {1} Wörter.
+aea5153d	Es kamen keine Zeiten mit, daher folgen die Wörter dem Video nur ungefähr.
+736ee4e1	Es endet bei {0} von {1}. Ist das zu früh, kopiere bis zur letzten Zeile.
+34051ff7	Lektion wird erstellt…
+0af3607e	Die Lektion konnte nicht erstellt werden. Versuch es noch einmal.
+0433e2a8	Lauf, ziele und setz deine Attacken zugleich ein. Jede richtige Antwort trifft den Boss. Beweg dich weiter, während du antwortest: Verlass die roten Zonen, bevor sie einschlagen. Wenn der Nebel kommt, stell dich auf die richtige Bedeutung. Wenn der Nebel den Boss schützt, folge dem goldenen Pfeil und entzünde die Wortsteine.
+e96033fd	Eine Frage tritt an die Stelle deiner Attacken, und nichts hält an, während du antwortest: Lauf weiter.
+8d3da885	Der Boss markiert zuerst rot, wo sein Angriff einschlägt: Geh da raus. Erwischt er dich, trifft er dich: Es gibt keine Frage, die ihn abschwächt.
+bc61f34c	Es gibt kein Transkript zum Behalten.
+35ccdc36	YouTube teilt diese Untertitel nicht mit der Web-App
+cfc47a8a	YouTube teilt diese Untertitel gerade nicht
+e006df86	YouTube verlangt vom Online-Helfer der Web-App den Nachweis, dass er ein Mensch ist, und Tamkeen versucht nicht, das zu umgehen. YouTube zeigt dieselben Untertitel auf seiner eigenen Seite: Kopiere das Transkript dort und füge es hier ein. Das dauert etwa eine Minute.
+48fd011b	Das passiert bei manchen Videos. Probier ein anderes oder lass Googles Gemini die Untertitel schreiben.
+e4e0efb9	YouTube verlangt vom Online-Helfer der Web-App den Nachweis, dass er ein Mensch ist, bevor es die Untertitel eines Videos teilt, und der Helfer kann das nicht. Tamkeen versucht nicht, das zu umgehen. Googles Gemini kann sich das Video selbst ansehen und die Untertitel schreiben, oder die Tamkeen-App kann sie über deine eigene Verbindung lesen.
+5be9eac0	YouTube hat von dieser Verbindung den Nachweis verlangt, dass sie ein Mensch ist, bevor es die Untertitel dieses Videos teilt. Das legt sich meist nach einer Weile. Googles Gemini kann sich das Video selbst ansehen und die Untertitel jetzt schreiben.
+3d7b9515	YouTube hat von Tamkeen den Nachweis verlangt, ein Mensch zu sein, und teilt die Untertitel dieses Videos hier deshalb nicht.
+c3cbd8c9	in diesem Video
+7233e8eb	mit Videozeit synchronisieren
+6a3f5738	keine Ergebnisse

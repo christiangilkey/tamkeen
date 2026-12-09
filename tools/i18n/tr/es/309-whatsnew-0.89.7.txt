@@ -1,0 +1,2 @@
+# What is new in v0.89.7 (web/js/whatsnew.js).
+b0437137	Pega texto en Mis archivos: se guarda como archivo de texto con palabras que puedes tocar

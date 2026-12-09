@@ -1,0 +1,2 @@
+# What is new in v0.89.7 (web/js/whatsnew.js).
+b0437137	Cole texto em Meus arquivos: ele fica guardado como arquivo de texto com palavras tocáveis

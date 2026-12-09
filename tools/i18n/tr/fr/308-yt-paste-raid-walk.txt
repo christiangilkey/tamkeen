@@ -1,0 +1,32 @@
+# Paste YouTube's transcript (yt_paste), the YouTube bot-check messages, raids: keep moving while you answer (raid_live).
+1f537256	Coller la transcription de YouTube
+3570630b	Utilise ta clé Gemini : quelques centimes de dollar pour la plupart des vidéos.
+913e01e5	la langue que tu apprends
+3e7b0b26	Ouvrir la vidéo sur YouTube
+e90336d8	Sous la vidéo, clique sur <0>...plus</0>, puis sur <1>Afficher la transcription</1>.
+56782790	Clique juste avant la première ligne de la transcription, fais défiler jusqu'à la fin et fais <0>Maj</0>+clic après la dernière ligne. Copie-la : <1>{0}C</1>.
+a8b08f0e	La transcription de YouTube
+70aab881	Créer la leçon
+ec14dd21	Colle la transcription ici : {0}V
+73e40342	C'est en {0}, pas en {1}. La transcription de YouTube montre les sous-titres de la vidéo elle-même, et cette vidéo n'en a peut-être pas en {2}.
+1b845cf1	Ça ne fait que quelques mots. Sélectionne toute la transcription, de la première ligne à la dernière, et copie-la à nouveau.
+70891c79	Il n'y a pas de transcription dans ce qui a été collé. Copie les lignes de la transcription de YouTube et colle-les ici.
+e2f636f3	{0} lignes, {1} mots.
+aea5153d	Aucun horodatage n'est venu avec, donc les mots ne suivront la vidéo qu'à peu près.
+736ee4e1	Elle s'arrête à {0} sur {1}. Si c'est trop tôt, copie jusqu'à la dernière ligne.
+34051ff7	Création de la leçon…
+0af3607e	Impossible de créer la leçon. Réessaie.
+0433e2a8	Marche, vise et utilise tes attaques en même temps. Chaque bonne réponse frappe le boss. Continue de bouger pendant que tu réponds : sors des zones rouges avant qu'elles ne tombent. Quand le brouillard arrive, place-toi sur le bon sens. Quand le brouillard protège le boss, suis la flèche dorée et allume les pierres de mots.
+e96033fd	Une question prend la place de tes attaques, et rien ne s'arrête pendant que tu réponds : continue de marcher.
+8d3da885	Le boss marque d'abord en rouge l'endroit où son attaque va tomber : sors-en. S'il t'attrape, il te frappe : aucune question ne l'adoucit.
+bc61f34c	Il n'y a pas de transcription à garder.
+35ccdc36	YouTube ne partage pas ces sous-titres avec l'application web
+cfc47a8a	YouTube ne partage pas ces sous-titres pour le moment
+e006df86	YouTube demande à l'assistant en ligne de l'application web de prouver qu'il est une personne, et Tamkeen n'essaie pas de contourner cela. YouTube affiche les mêmes sous-titres sur sa propre page : copie sa transcription et colle-la ici. Cela prend environ une minute.
+48fd011b	Cela arrive avec certaines vidéos. Essaie-en une autre, ou laisse Gemini de Google écrire les sous-titres.
+e4e0efb9	YouTube demande à l'assistant en ligne de l'application web de prouver qu'il est une personne avant de partager les sous-titres d'une vidéo, et l'assistant ne le peut pas. Tamkeen n'essaie pas de contourner cela. Gemini de Google peut regarder la vidéo lui-même et écrire les sous-titres, ou l'application Tamkeen peut les lire depuis ta propre connexion.
+5be9eac0	YouTube a demandé à cette connexion de prouver qu'elle est une personne avant de partager les sous-titres de cette vidéo. Cela passe généralement au bout d'un moment. Gemini de Google peut regarder la vidéo lui-même et écrire les sous-titres dès maintenant.
+3d7b9515	YouTube a demandé à Tamkeen de prouver qu'il est une personne, il ne partagera donc pas les sous-titres de cette vidéo ici.
+c3cbd8c9	dans cette vidéo
+7233e8eb	synchroniser avec la vidéo
+6a3f5738	aucun résultat

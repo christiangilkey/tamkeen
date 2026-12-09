@@ -1,0 +1,2 @@
+# What is new in v0.89.7 (web/js/whatsnew.js).
+b0437137	Colle du texte dans Mes fichiers : il est gardé comme fichier texte aux mots touchables

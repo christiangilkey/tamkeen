@@ -1,0 +1,32 @@
+# Paste YouTube's transcript (yt_paste), the YouTube bot-check messages, raids: keep moving while you answer (raid_live).
+1f537256	Enganxa la transcripció de YouTube
+3570630b	Fa servir la teva clau de Gemini: uns quants cèntims de dòlar per a la majoria de vídeos.
+913e01e5	la llengua que aprens
+3e7b0b26	Obre el vídeo a YouTube
+e90336d8	Sota el vídeo, fes clic a <0>...més</0> i després a <1>Mostra la transcripció</1>.
+56782790	Fes clic just abans de la primera línia de la transcripció, desplaça't fins al final i fes <0>Maj</0>+clic després de l'última línia. Copia-la: <1>{0}C</1>.
+a8b08f0e	La transcripció de YouTube
+70aab881	Fes la lliçó
+ec14dd21	Enganxa la transcripció aquí: {0}V
+73e40342	Això és en {0}, no en {1}. La transcripció de YouTube mostra els subtítols del mateix vídeo, i potser aquest vídeo no en té en {2}.
+1b845cf1	Només són unes quantes paraules. Selecciona tota la transcripció, de la primera línia a l'última, i torna-la a copiar.
+70891c79	No hi ha cap transcripció en el que s'ha enganxat. Copia les línies de la transcripció de YouTube i enganxa-les aquí.
+e2f636f3	{0} línies, {1} paraules.
+aea5153d	No hi venien temps, així que les paraules seguiran el vídeo només aproximadament.
+736ee4e1	S'atura a {0} de {1}. Si és massa aviat, copia fins a l'última línia.
+34051ff7	Fent la lliçó…
+0af3607e	No s'ha pogut fer la lliçó. Torna-ho a provar.
+0433e2a8	Camina, apunta i fes servir els teus moviments alhora. Cada resposta correcta colpeja el cap final. Continua movent-te mentre respons: surt de les zones vermelles abans que caiguin. Quan arribi la boira, posa't sobre el significat correcte. Quan la boira protegeixi el cap final, segueix la fletxa daurada i encén les pedres de paraules.
+e96033fd	Una pregunta ocupa el lloc dels teus moviments, i res no s'atura mentre respons: continua caminant.
+8d3da885	El cap final marca primer en vermell on caurà el seu atac: surt-ne. Si t'atrapa, et colpeja: no hi ha cap pregunta que ho suavitzi.
+bc61f34c	No hi ha cap transcripció per desar.
+35ccdc36	YouTube no comparteix aquests subtítols amb l'aplicació web
+cfc47a8a	YouTube no comparteix aquests subtítols ara mateix
+e006df86	YouTube demana a l'ajudant en línia de l'aplicació web que demostri que és una persona, i Tamkeen no intenta esquivar-ho. YouTube mostra els mateixos subtítols a la seva pàgina: copia'n la transcripció i enganxa-la aquí. Triga un minut, més o menys.
+48fd011b	Passa amb alguns vídeos. Prova'n un altre, o deixa que Gemini de Google escrigui els subtítols.
+e4e0efb9	YouTube demana a l'ajudant en línia de l'aplicació web que demostri que és una persona abans de compartir els subtítols d'un vídeo, i l'ajudant no pot. Tamkeen no intenta esquivar-ho. Gemini de Google pot mirar el vídeo i escriure'n els subtítols, o l'aplicació Tamkeen els pot llegir des de la teva pròpia connexió.
+5be9eac0	YouTube ha demanat a aquesta connexió que demostri que és una persona abans de compartir els subtítols d'aquest vídeo. Normalment es resol al cap d'una estona. Gemini de Google pot mirar el vídeo i escriure'n els subtítols ara.
+3d7b9515	YouTube ha demanat a Tamkeen que demostri que és una persona, així que aquí no compartirà els subtítols d'aquest vídeo.
+c3cbd8c9	en aquest vídeo
+7233e8eb	sincronitza amb el temps del vídeo
+6a3f5738	cap resultat

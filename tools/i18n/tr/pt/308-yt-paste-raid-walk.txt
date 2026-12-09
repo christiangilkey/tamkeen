@@ -1,0 +1,32 @@
+# Paste YouTube's transcript (yt_paste), the YouTube bot-check messages, raids: keep moving while you answer (raid_live).
+1f537256	Colar a transcrição do YouTube
+3570630b	Usa a sua chave do Gemini: alguns centavos de dólar para a maioria dos vídeos.
+913e01e5	o idioma que você está aprendendo
+3e7b0b26	Abrir o vídeo no YouTube
+e90336d8	Abaixo do vídeo, clique em <0>...mais</0> e depois em <1>Mostrar transcrição</1>.
+56782790	Clique logo antes da primeira linha da transcrição, role até o fim e faça <0>Shift</0>+clique depois da última linha. Copie: <1>{0}C</1>.
+a8b08f0e	A transcrição do YouTube
+70aab881	Criar a lição
+ec14dd21	Cole a transcrição aqui: {0}V
+73e40342	Isto está em {0}, não em {1}. A transcrição do YouTube mostra as legendas do próprio vídeo, e este vídeo talvez não tenha legendas em {2}.
+1b845cf1	São só algumas palavras. Selecione a transcrição inteira, da primeira à última linha, e copie de novo.
+70891c79	Não há transcrição no que foi colado. Copie as linhas da transcrição do YouTube e cole aqui.
+e2f636f3	{0} linhas, {1} palavras.
+aea5153d	Não vieram horários junto, então as palavras vão acompanhar o vídeo só aproximadamente.
+736ee4e1	Termina em {0} de {1}. Se for cedo demais, copie até a última linha.
+34051ff7	Criando a lição…
+0af3607e	Não foi possível criar a lição. Tente de novo.
+0433e2a8	Ande, mire e use seus golpes ao mesmo tempo. Cada resposta certa acerta o chefe. Continue se movendo enquanto responde: saia das zonas vermelhas antes que caiam. Quando a névoa chegar, fique sobre o significado certo. Quando a névoa proteger o chefe, siga a seta dourada e acenda as pedras de palavras.
+e96033fd	Uma pergunta toma o lugar dos seus golpes, e nada para enquanto você responde: continue andando.
+8d3da885	O chefe marca primeiro em vermelho onde o ataque vai cair: saia dali. Se ele pegar você, acerta: não há pergunta que o suavize.
+bc61f34c	Não há transcrição para guardar.
+35ccdc36	O YouTube não compartilha estas legendas com o aplicativo web
+cfc47a8a	O YouTube não está compartilhando estas legendas agora
+e006df86	O YouTube pede ao assistente online do aplicativo web que prove que é uma pessoa, e o Tamkeen não tenta contornar isso. O YouTube mostra as mesmas legendas na própria página: copie a transcrição de lá e cole aqui. Leva cerca de um minuto.
+48fd011b	Isso acontece com alguns vídeos. Tente outro, ou deixe o Gemini do Google escrever as legendas.
+e4e0efb9	O YouTube pede ao assistente online do aplicativo web que prove que é uma pessoa antes de compartilhar as legendas de um vídeo, e o assistente não consegue. O Tamkeen não tenta contornar isso. O Gemini do Google pode assistir ao vídeo sozinho e escrever as legendas, ou o aplicativo Tamkeen pode lê-las pela sua própria conexão.
+5be9eac0	O YouTube pediu a esta conexão que provasse que é uma pessoa antes de compartilhar as legendas deste vídeo. Isso costuma passar depois de um tempo. O Gemini do Google pode assistir ao vídeo sozinho e escrever as legendas agora.
+3d7b9515	O YouTube pediu ao Tamkeen que provasse que é uma pessoa, então não vai compartilhar aqui as legendas deste vídeo.
+c3cbd8c9	neste vídeo
+7233e8eb	sincronizar com o tempo do vídeo
+6a3f5738	nenhum resultado

@@ -1,0 +1,2 @@
+# What is new in v0.89.7 (web/js/whatsnew.js).
+b0437137	在“我的文件”中粘贴文本：保存为文本文件，每个词都可点按
