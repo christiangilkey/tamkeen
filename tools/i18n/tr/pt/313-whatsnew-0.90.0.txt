@@ -1,0 +1,2 @@
+# What is new in v0.90.0 (web/js/whatsnew.js).
+680b5cc3	Mire seus ataques nos raides, e a fazenda ao lado dos seus cartões explica quando o celeiro está cheio

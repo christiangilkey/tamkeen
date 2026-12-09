@@ -1,0 +1,3 @@
+# The farm beside the cards with a full barn (web/js/game/farmpage.js).
+855ccb36	헛간이 꽉 찼어요 ({1} 중 {0}): 익은 작물이 기다려요.
+cef097fe	헛간이 꽉 차서 익은 작물이 기다리고 있어요. 헛간(위쪽 바구니)에서 일부를 팔거나 쓰거나, 더 큰 헛간을 지으세요.

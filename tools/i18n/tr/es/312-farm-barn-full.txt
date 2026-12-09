@@ -1,0 +1,3 @@
+# The farm beside the cards with a full barn (web/js/game/farmpage.js).
+855ccb36	El granero está lleno ({0} de {1}): los cultivos maduros esperan.
+cef097fe	El granero está lleno, así que los cultivos maduros esperan. Vende o usa algo del granero (la cesta de arriba), o construye un granero más grande.

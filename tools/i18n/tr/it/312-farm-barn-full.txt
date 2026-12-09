@@ -1,0 +1,3 @@
+# The farm beside the cards with a full barn (web/js/game/farmpage.js).
+855ccb36	Il fienile è pieno ({0} su {1}): i raccolti maturi aspettano.
+cef097fe	Il fienile è pieno, quindi i raccolti maturi aspettano. Vendi o usa qualcosa dal fienile (il cesto in alto), oppure costruisci un fienile più grande.

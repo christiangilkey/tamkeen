@@ -1,0 +1,3 @@
+# The farm beside the cards with a full barn (web/js/game/farmpage.js).
+855ccb36	O celeiro está cheio ({0} de {1}): as colheitas maduras esperam.
+cef097fe	O celeiro está cheio, então as colheitas maduras esperam. Venda ou use algo do celeiro (o cesto no topo), ou construa um celeiro maior.

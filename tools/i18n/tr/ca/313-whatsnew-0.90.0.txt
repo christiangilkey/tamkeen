@@ -1,0 +1,2 @@
+# What is new in v0.90.0 (web/js/whatsnew.js).
+680b5cc3	Apunta els atacs a les ràtzies, i la granja al costat de les targetes explica quan el graner és ple

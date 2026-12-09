@@ -1,0 +1,3 @@
+# The farm beside the cards with a full barn (web/js/game/farmpage.js).
+855ccb36	谷仓满了（{0}/{1}）：成熟的作物在等着。
+cef097fe	谷仓满了，所以成熟的作物在等着。卖掉或用掉谷仓里的一些东西（顶部的篮子），或者建一个更大的谷仓。

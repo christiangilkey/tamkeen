@@ -1,0 +1,3 @@
+# The farm beside the cards with a full barn (web/js/game/farmpage.js).
+855ccb36	Die Scheune ist voll ({0} von {1}): Reife Ernte wartet.
+cef097fe	Die Scheune ist voll, darum wartet die reife Ernte. Verkaufe oder verwende etwas aus der Scheune (der Korb oben) oder bau eine größere Scheune.

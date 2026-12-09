@@ -23075,6 +23075,16 @@
   "f": "web/js/game/farmpage.js"
  },
  {
+  "id": "cef097fe",
+  "k": "The barn is full, so ripe crops wait. Sell or use some in the barn (the basket at the top), or build a bigger barn.",
+  "f": "web/js/game/farmpage.js"
+ },
+ {
+  "id": "855ccb36",
+  "k": "The barn is full ({0} of {1}): ripe crops wait.",
+  "f": "web/js/game/farmpage.js"
+ },
+ {
   "id": "c50f6691",
   "k": "Off to harvest the {0}…",
   "f": "web/js/game/farmpage.js"
@@ -39878,6 +39888,11 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "680b5cc3",
+  "k": "Aim your attacks in raids, and the farm beside your cards explains a full barn",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "80618294",

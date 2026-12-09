@@ -1,0 +1,3 @@
+# The farm beside the cards with a full barn (web/js/game/farmpage.js).
+855ccb36	納屋がいっぱいです（{1} 中 {0}）：実った作物が待っています。
+cef097fe	納屋がいっぱいなので、実った作物が待っています。納屋（上のかご）から売るか使うか、大きな納屋を建ててね。

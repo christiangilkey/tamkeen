@@ -1,0 +1,3 @@
+# The farm beside the cards with a full barn (web/js/game/farmpage.js).
+855ccb36	Puno na ang kamalig ({0} sa {1}): naghulat ang hinog nga mga tanom.
+cef097fe	Puno na ang kamalig, busa naghulat ang hinog nga mga tanom. Ibaligya o gamita ang uban sa kamalig (ang bukag sa ibabaw), o pagtukod og mas dakong kamalig.

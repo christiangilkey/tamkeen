@@ -1,0 +1,3 @@
+# The farm beside the cards with a full barn (web/js/game/farmpage.js).
+855ccb36	La grange est pleine ({0} sur {1}) : les récoltes mûres attendent.
+cef097fe	La grange est pleine, donc les récoltes mûres attendent. Vends ou utilise une partie de la grange (le panier en haut), ou construis une grange plus grande.

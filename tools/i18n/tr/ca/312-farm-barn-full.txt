@@ -1,0 +1,3 @@
+# The farm beside the cards with a full barn (web/js/game/farmpage.js).
+855ccb36	El graner és ple ({0} de {1}): les collites madures esperen.
+cef097fe	El graner és ple, així que les collites madures esperen. Ven o fes servir alguna cosa del graner (la cistella de dalt), o construeix un graner més gran.
