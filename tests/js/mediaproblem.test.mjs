@@ -57,7 +57,12 @@ test("what's said: blocked, signed out, gone, refused, a network's page, a forma
 test("wiring: the player asks for the reason when your own video fails; each version answers", () => {
   const wait = src("../../web/js/components/mediawait.js");
   assert.match(wait, /if \(bad && explain && !asked\) \{/, "asked once a failure");
-  assert.match(wait, /const say = bad \? reason \|\| errorText/, "the reason, else the usual line");
+  assert.match(wait, /const say = bad \? reason \|\| \(looking \? t\("Couldn't load it\. Finding out why…"\) : errorText\)/,
+    "the reason; while it's looked for, says so; else the usual line");
+  // The usual line guesses nothing (the owner was signed in when it told him to check that, 2026-12-09).
+  const player = src("../../web/js/pages/player.js");
+  assert.doesNotMatch(player, /that you're signed in/);
+  assert.match(player, /t\("Couldn't load the video\. Press Try again, or play it on your phone\."\)/);
   assert.match(wait, /function again\(\) \{\n    clearTimeout\(slowTimer\);\n    reason = "";\n    asked = false;/, "Try again starts over");
   assert.match(src("../../web/js/pages/player.js"), /explain: \(\) => mediaProblem\(id\)/);
   assert.match(src("../../web/js/app.js"), /export async function mediaProblem\(\) \{ return ""; \}/, "the computer plays its own copy");

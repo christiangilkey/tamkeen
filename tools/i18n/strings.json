@@ -10825,6 +10825,11 @@
   "f": "web/js/components/lookupmode.js"
  },
  {
+  "id": "52dc7bde",
+  "k": "Couldn't load it. Finding out why…",
+  "f": "web/js/components/mediawait.js"
+ },
+ {
   "id": "e40c346f",
   "k": "The video is taking a long time to load. Check your connection.",
   "f": "web/js/components/mediawait.js"
@@ -33855,8 +33860,8 @@
   "f": "web/js/pages/player.js"
  },
  {
-  "id": "b66fc2d7",
-  "k": "Couldn't load the video. It streams from your Google Drive: check your connection and that you're signed in.",
+  "id": "437b5525",
+  "k": "Couldn't load the video. Press Try again, or play it on your phone.",
   "f": "web/js/pages/player.js"
  },
  {

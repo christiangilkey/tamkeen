@@ -12,3 +12,5 @@ ce8d1a48	Il file si scarica correttamente, ma è in HEVC (H.265), che questo bro
 1e1e7e31	Il file si scarica correttamente, ma questo browser non può riprodurre il suo tipo di video ({0}). Riproducilo sul telefono, oppure salvalo di nuovo come MP4 con video H.264 e aggiungi quello.
 b1a0bd99	Il file si scarica correttamente da Google Drive, ma questo browser non può riprodurne il formato. Riproducilo sul telefono, oppure salvalo di nuovo come MP4 con video H.264 e audio AAC e aggiungi quello.
 473d51b5	Google Drive non risponde correttamente in questo momento ({0}). Premi Riprova tra un minuto.
+52dc7bde	Impossibile caricarlo. Sto cercando il motivo…
+437b5525	Impossibile caricare il video. Premi Riprova, oppure riproducilo sul telefono.

@@ -12,3 +12,5 @@ ce8d1a48	Maayos na nada-download ang file, pero nasa HEVC (H.265) ito, na hindi 
 1e1e7e31	Maayos na nada-download ang file, pero hindi kayang i-play ng browser na ito ang uri ng video nito ({0}). I-play ito sa iyong phone, o i-save ulit bilang MP4 na may H.264 na video at iyon ang idagdag.
 b1a0bd99	Maayos na nada-download ang file mula sa Google Drive, pero hindi kayang i-play ng browser na ito ang format nito. I-play ito sa iyong phone, o i-save ulit bilang MP4 na may H.264 na video at AAC na tunog at iyon ang idagdag.
 473d51b5	Hindi maayos sumasagot ang Google Drive ngayon ({0}). Pindutin ang Subukan ulit pagkalipas ng isang minuto.
+52dc7bde	Hindi ito ma-load. Inaalam kung bakit…
+437b5525	Hindi ma-load ang video. Pindutin ang Subukan ulit, o i-play ito sa iyong phone.

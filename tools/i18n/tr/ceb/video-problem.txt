@@ -12,3 +12,5 @@ ce8d1a48	Maayo nga ma-download ang file, apan naa kini sa HEVC (H.265), nga dili
 1e1e7e31	Maayo nga ma-download ang file, apan dili ma-play niini nga browser ang klase sa video niini ({0}). I-play kini sa imong phone, o i-save pag-usab isip MP4 nga adunay H.264 nga video ug kana ang idugang.
 b1a0bd99	Maayo nga ma-download ang file gikan sa Google Drive, apan dili ma-play niini nga browser ang format niini. I-play kini sa imong phone, o i-save pag-usab isip MP4 nga adunay H.264 nga video ug AAC nga tingog ug kana ang idugang.
 473d51b5	Dili maayo motubag ang Google Drive karon ({0}). Pindota ang Sulayi pag-usab human sa usa ka minuto.
+52dc7bde	Dili kini ma-load. Gipangita ang hinungdan…
+437b5525	Dili ma-load ang video. Pindota ang Sulayi pag-usab, o i-play kini sa imong phone.

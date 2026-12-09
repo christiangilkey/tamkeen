@@ -12,3 +12,5 @@ ce8d1a48	El archivo se descarga bien, pero está en HEVC (H.265), que este naveg
 1e1e7e31	El archivo se descarga bien, pero este navegador no puede reproducir su tipo de vídeo ({0}). Reprodúcelo en tu teléfono, o guárdalo de nuevo como MP4 con vídeo H.264 y añade ese.
 b1a0bd99	El archivo se descarga bien desde Google Drive, pero este navegador no puede reproducir su formato. Reprodúcelo en tu teléfono, o guárdalo de nuevo como MP4 con vídeo H.264 y sonido AAC y añade ese.
 473d51b5	Google Drive no está respondiendo bien ahora mismo ({0}). Pulsa Intentar de nuevo dentro de un minuto.
+52dc7bde	No se pudo cargar. Averiguando por qué…
+437b5525	No se pudo cargar el vídeo. Pulsa Intentar de nuevo o reprodúcelo en tu teléfono.

@@ -12,3 +12,5 @@ ce8d1a48	O arquivo é baixado sem problemas, mas está em HEVC (H.265), que este
 1e1e7e31	O arquivo é baixado sem problemas, mas este navegador não consegue reproduzir o tipo de vídeo dele ({0}). Reproduza no seu celular, ou salve de novo como MP4 com vídeo H.264 e adicione esse.
 b1a0bd99	O arquivo é baixado do Google Drive sem problemas, mas este navegador não consegue reproduzir o formato dele. Reproduza no seu celular, ou salve de novo como MP4 com vídeo H.264 e som AAC e adicione esse.
 473d51b5	O Google Drive não está respondendo direito agora ({0}). Toque em Tentar de novo daqui a um minuto.
+52dc7bde	Não foi possível carregar. Descobrindo o motivo…
+437b5525	Não foi possível carregar o vídeo. Toque em Tentar de novo ou reproduza no seu celular.

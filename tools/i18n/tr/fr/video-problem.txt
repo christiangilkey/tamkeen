@@ -12,3 +12,5 @@ ce8d1a48	Le fichier se télécharge bien, mais il est en HEVC (H.265), que ce na
 1e1e7e31	Le fichier se télécharge bien, mais ce navigateur ne peut pas lire ce type de vidéo ({0}). Lisez-le sur votre téléphone, ou enregistrez-le à nouveau en MP4 avec une vidéo H.264 et ajoutez celui-ci.
 b1a0bd99	Le fichier se télécharge bien depuis Google Drive, mais ce navigateur ne peut pas lire son format. Lisez-le sur votre téléphone, ou enregistrez-le à nouveau en MP4 avec une vidéo H.264 et un son AAC et ajoutez celui-ci.
 473d51b5	Google Drive ne répond pas correctement pour le moment ({0}). Appuyez sur Réessayer dans une minute.
+52dc7bde	Impossible de le charger. Recherche de la cause…
+437b5525	Impossible de charger la vidéo. Appuyez sur Réessayer, ou lisez-la sur votre téléphone.

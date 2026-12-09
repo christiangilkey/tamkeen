@@ -422,7 +422,9 @@ export async function render(view, { id, query }) {
   // podcast said "Playback failed" while its audio was still loading). A load that really fails says so there, with
   // Try again, instead of a message that goes away.
   let wantPlay = false; // play was pressed and not since paused: played once it can be (play() turned down while loading)
-  const loadFailed = vid ? t("Couldn't load the video. It streams from your Google Drive: check your connection and that you're signed in.")
+  // (No guess at the reason: the owner, 2026-12-09, was signed in when it told him to check that. The real reason, where it
+  // can be found, comes from explain below.)
+  const loadFailed = vid ? t("Couldn't load the video. Press Try again, or play it on your phone.")
     : t("Couldn't load the audio. If it streams from the podcast's server, check your connection.");
   const stopWait = yt ? mediaWait(audio, { screen: $("#screen"), band: $("#captions") })
     : nf ? () => {}

@@ -12,3 +12,5 @@ ce8d1a48	Die Datei lässt sich herunterladen, ist aber in HEVC (H.265), das dies
 1e1e7e31	Die Datei lässt sich herunterladen, aber dieser Browser kann ihre Art von Video ({0}) nicht abspielen. Spiele sie auf deinem Handy ab, oder speichere sie neu als MP4 mit H.264-Video und füge diese hinzu.
 b1a0bd99	Die Datei lässt sich aus Google Drive herunterladen, aber dieser Browser kann ihr Format nicht abspielen. Spiele sie auf deinem Handy ab, oder speichere sie neu als MP4 mit H.264-Video und AAC-Ton und füge diese hinzu.
 473d51b5	Google Drive antwortet gerade nicht richtig ({0}). Tippe in einer Minute auf Noch einmal versuchen.
+52dc7bde	Konnte nicht geladen werden. Der Grund wird gesucht…
+437b5525	Das Video konnte nicht geladen werden. Tippe auf Noch einmal versuchen oder spiele es auf deinem Handy ab.

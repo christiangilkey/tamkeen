@@ -45,6 +45,7 @@ export function mediaWait(media, { screen = null, band = null, wanted = () => fa
   let stopped = false;
   let reason = "";      // what explain() found for this failure
   let asked = false;    // (asked once a failure: Try again starts over)
+  let looking = false;  // explain() hasn't answered yet
 
   /** A load that really failed (not one that was only interrupted). */
   const failed = () => !yt && !!media.error && media.error.code !== ABORTED;
@@ -62,7 +63,9 @@ export function mediaWait(media, { screen = null, band = null, wanted = () => fa
     const bad = failed();
     if (bad && explain && !asked) {
       asked = true;
-      Promise.resolve().then(explain).then((why) => { if (why && failed() && !stopped) { reason = String(why); paint(); } }).catch(() => {});
+      looking = true;
+      const done = (why) => { looking = false; if (why && failed()) reason = String(why); if (!stopped) paint(); };
+      Promise.resolve().then(explain).then(done, () => done(""));
     }
     const on = !bad && loadingNow();
     if (on !== was) {
@@ -74,7 +77,7 @@ export function mediaWait(media, { screen = null, band = null, wanted = () => fa
     // YouTube: in the video's place only until its player is there (hidden till then); after that, under it.
     const inScreen = (on || bad) && !!cover && (!yt || !media.ready);
     if (screen) screen.classList.toggle("media-loading", yt && !media.ready && !media.errorMessage);
-    const say = bad ? reason || errorText
+    const say = bad ? reason || (looking ? t("Couldn't load it. Finding out why…") : errorText)
       : !slow ? "" : yt || screen ? t("The video is taking a long time to load. Check your connection.")
       : t("The audio is taking a long time to load. Check your connection.");
     const sayIt = bad || slow;
@@ -96,6 +99,7 @@ export function mediaWait(media, { screen = null, band = null, wanted = () => fa
     clearTimeout(slowTimer);
     reason = "";
     asked = false;
+    looking = false;
     was = false; // (the wait starts over, with a fresh SLOW_MS)
     if (yt) { media.retry(); paint(); return; }
     // A <video> or <audio>: load it again, back to where it was, playing if it was (or play was pressed).
