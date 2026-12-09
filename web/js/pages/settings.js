@@ -37,7 +37,8 @@ import { dropZone } from "../filedrop.js";
 import { TARGET_NAMES, taskTarget } from "../review/sendtask.js";
 import { resetTours } from "../components/tour.js";
 import { controllerSection, controllerSummary } from "../components/controllerpanel.js";
-import { SECTIONS, confirmBox, findsFor, moreOptions, revealFind, sectionOfFind, sectionPage, settingsHome } from "../components/settingsui.js";
+import { SECTIONS, confirmBox, findsFor, moreOptions, prototypeFits, revealFind, sectionInfo, sectionOfFind, sectionPage, settingsHome } from "../components/settingsui.js";
+import { aboutSection } from "../components/aboutpage.js";
 
 const THEMES = { system: "System", light: "Light", dark: "Dark" };
 const THEME_LINE = { system: "System theme", light: "Light theme", dark: "Dark theme" };
@@ -46,7 +47,7 @@ export async function render(view, { query } = {}) {
   const status = await loadStatus();
   const show = (query && query.get("show")) || "";
   const id = (query && query.get("s")) || sectionOfFind(show);
-  if (!SECTIONS.some((x) => x.id === id) || !BUILD[id]) { home(view, status); return; }  // ("Get the app" is the web app's)
+  if (!SECTIONS.some((x) => x.id === id) || !BUILD[id] || !prototypeFits(sectionInfo(id).prototype)) { home(view, status); return; }  // ("Get the app" is the web app's)
   const { body } = sectionPage(view, id);
   const cleanups = (await BUILD[id](body, status)) || [];
   revealFind(view, show);
@@ -102,7 +103,7 @@ function home(view, status) {
 
 // ---------- the sections ----------
 
-const BUILD = { languages, dli: dliSection, words, listening, voices, look, controller: controllerSection, account, apps, data, contact };
+const BUILD = { languages, dli: dliSection, words, listening, voices, look, controller: controllerSection, account, apps, data, about: aboutSection, contact };
 
 // Contact: email SGT Gilkey a problem or a question (components/contact.js), with this computer's version
 function contact(body, status) {
@@ -461,14 +462,14 @@ function data(body, status) {
       <div class="row"><span id="app-version">Version ${esc(status.version)}</span><span class="spacer"></span><button type="button" id="check-updates">Check for updates</button></div>
       <div id="update-result" class="small"></div>
     </section>
-    <section class="card set-card stack" data-find="whatis">
+    ${feature("about_page") ? "" : `<section class="card set-card stack" data-find="whatis">
       <h2>What is Tamkeen</h2>
       <span class="small muted">A guide to the app, what makes it different, and the research behind it (in English).</span>
       <div class="row">
         <button type="button" data-whatis="howto">How to use Tamkeen</button>
         <button type="button" data-whatis="special">What makes Tamkeen special</button>
         <button type="button" data-whatis="studies">Supporting studies</button></div>
-    </section>
+    </section>`}${"" /* (with prototype about_page: Settings → About, components/aboutpage.js) */}
     <section class="card set-card stack" data-find="changelog">
       <h2>Changelog</h2>
       <div class="row"><span class="small muted">What changed in every version (in English).</span><span class="spacer"></span>

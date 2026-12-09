@@ -1,0 +1,57 @@
+35febe57	Iskor sa pagbasa (DLPT)
+fc422921	Unahin ang pinakakaraniwang mga salita.
+7bc8ea63	Kung alam mo ang halos bawat salita sa isang pahina, kaya mo itong basahin.
+5d1a7562	Pumunta sa Nilalaman → Mga salita. I-save ang mga hindi mo alam.
+49ca1c24	Gawin ang mga flashcard mo araw-araw.
+7a82dc00	Mas mabuti ang kaunti araw-araw kaysa marami nang minsanan.
+ef4cc2e1	Pumunta sa Vocab → Review. Tapusin ang mga dapat i-review.
+6a0eaa4f	Hulaan ang kahulugan bago mo baligtarin ang card.
+ae271eb6	Kapag hinugot mo ang salita mula sa alaala mo, mas tumatatak ito.
+9ff203d1	Sabihin muna sa isip ang kahulugan. Saka baligtarin ang card.
+0be89648	Magbasa ng maraming madaling teksto.
+c72eddfd	Ang pagbasa ng maraming madaling teksto ay nagpapagaling sa pagbasa mo.
+3dc9b115	Magbukas ng libro o web page na alam mo ang halos lahat ng salita. Magbasa nang 10 minuto.
+e7ac168f	Magbasa ng totoong balita.
+73d0f13d	Totoong teksto ang ginagamit ng DLPT, gaya ng balita at karatula.
+ee63dcc2	Magdagdag ng news site sa Nilalaman → Mga webpage ko. I-tap ang mga salitang hindi mo alam at i-save ang mga ito.
+691f4c2d	Iskor sa pakikinig (DLPT)
+deba3c9e	Sumabay sa pagbasa habang nakikinig.
+6224c259	Mas naiintindihan mo kapag nakikita mo ang mga salita habang naririnig mo.
+6769ef4e	Magpatugtog ng podcast. Sundan ang mga salitang umiilaw.
+8c3c48f7	I-type ang naririnig mo.
+164dab23	Ang pagsulat ng naririnig mo ay nagsasanay sa tainga mo.
+5f7ae886	Sa player, pindutin ang keyboard button. I-type ang bawat linya, saka tingnan.
+4397105a	Pabagalin ang mahihirap na bahagi, saka pakinggan ulit.
+eae71bc4	Mas marami kang nakukuha kapag mas mabagal ang salita at pinakinggan mo ulit.
+8c97a217	Bagalan ang speed o i-loop ang pangungusap. Saka ibalik sa normal na speed.
+f20e1c7a	Sabihin ito agad pagkatapos ng nagsasalita.
+5c9d9416	Ang paggaya nang malakas sa nagsasalita ay nagpapagaling sa pakikinig mo.
+2e6892cf	Magpatugtog ng isang pangungusap. I-pause. Sabihin ito gaya ng pagkakasabi niya.
+06a73140	Makinig ng totoong balita at palabas araw-araw.
+6c7e30e9	Totoong broadcast ang ginagamit ng DLPT. Ang maraming pakikinig ang nagpapalakas sa galing mo.
+6d770a1c	Makinig nang 15 minuto sa podcast o video na gusto mo.
+a5047eb1	Iskor sa pagsasalita (OPI)
+0040989f	Magsanay sa OPI nang malakas.
+66afffbb	Ang totoong usapan na may feedback ay tumutulong sa pagkatuto mo.
+372ae522	Pumunta sa Nilalaman → Usapan → Pagsasanay sa OPI. Kopyahin ang prompt sa isang AI chat at magsalita.
+f29622f0	Magkuwento sa nakaraan, kasalukuyan at hinaharap.
+71e87a44	Sa mas mataas na antas ng OPI, kailangan mong maglarawan at magkuwento sa tatlong panahon.
+2717e31d	Sa pagsasanay, sabihin ang ginawa mo, ang ginagawa mo at ang gagawin mo.
+445b94db	Itama agad ang mga mali mo.
+66457156	Ang feedback sa pagsasalita mo ay tumutulong para gumaling ka.
+a8a2a777	Basahin ang mas magandang bersyon na ibinigay ng AI. Saka sabihin ulit nang tama.
+dd1ad342	Ikuwento ang parehong kuwento nang tatlong beses, mas mabilis bawat beses.
+a9d4998b	Ang pag-ulit sa isang talumpati ay nagpapakinis sa pagsasalita mo.
+50094b79	Magsalita nang 2 minuto. Saka ikuwento ulit sa loob ng 1½ minuto. Saka sa 1 minuto.
+4507b7be	Mag-aral ng buong parirala, hindi lang mga salita.
+65b1e0c5	Ang mga handang parirala ay nagpaparinig na mas matatas ka.
+f96f16db	Pindutin at i-drag sa isang parirala para hanapin ito. I-save ito bilang card.
+5d0e3fbf	Saan galing ang mga tip na ito
+c56e4671	Ang pananaliksik sa likod ng paraan ng paggana ng Tamkeen. I-tap ang isang paksa para buksan ito (sa English).
+eb8de9ce	Pinakamahusay na gawi
+0b187546	Maiikling tip para tumaas ang iskor mo sa DLPT at OPI. Bawat isa ay gumagamit ng isang bahagi ng Tamkeen. Pumili ng isa at gawin ito ngayon.
+c5d2752f	Pataasin ang iskor mo sa DLPT at OPI
+8cdef9bb	Maiikling tip para sa pagbasa, pakikinig at pagsasalita. Ipinapakita ng bawat isa kung anong bahagi ng Tamkeen ang gagamitin.
+ded0a5dd	Ipakita
+d469f24e	Makikita mo ang mga ito kahit kailan sa Settings → Tungkol sa app.
+9731e486	Ang pananaliksik sa likod ng Tamkeen, mga tip para tumaas ang iskor mo, at kung paano ito gamitin.

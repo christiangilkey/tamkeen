@@ -1,0 +1,57 @@
+35febe57	Puntuació de lectura (DLPT)
+fc422921	Aprèn primer les paraules més comunes.
+7bc8ea63	Si coneixes gairebé totes les paraules d'una pàgina, la pots llegir.
+5d1a7562	Ves a Contingut → Paraules. Desa les que no coneguis.
+49ca1c24	Fes les targetes cada dia.
+7a82dc00	Una mica cada dia és millor que molt de cop.
+ef4cc2e1	Ves a Vocabulari → Repàs. Acaba el que toca avui.
+6a0eaa4f	Endevina el significat abans de girar la targeta.
+ae271eb6	Treure una paraula de la memòria fa que s'hi quedi.
+9ff203d1	Digues primer el significat dins del cap. Després gira la targeta.
+0be89648	Llegeix moltes coses fàcils.
+c72eddfd	Llegir molt de text fàcil et fa millor lector.
+3dc9b115	Obre un llibre o una pàgina web on coneguis gairebé totes les paraules. Llegeix 10 minuts.
+e7ac168f	Llegeix notícies reals.
+73d0f13d	El DLPT fa servir textos reals, com notícies i rètols.
+ee63dcc2	Afegeix un lloc de notícies a Contingut → Les meves pàgines web. Toca les paraules que no coneguis i desa-les.
+691f4c2d	Puntuació de comprensió oral (DLPT)
+deba3c9e	Llegeix mentre escoltes.
+6224c259	Veure les paraules mentre les sents t'ajuda a entendre més.
+6769ef4e	Posa un pòdcast. Segueix les paraules mentre s'il·luminen.
+8c3c48f7	Escriu el que sents.
+164dab23	Escriure el que sents t'entrena l'oïda.
+5f7ae886	Al reproductor, prem el botó del teclat. Escriu cada línia i després comprova-la.
+4397105a	Alenteix les parts difícils i després torna-les a escoltar.
+eae71bc4	Una parla més lenta i una segona escolta t'ajuden a entendre més.
+8c97a217	Abaixa la velocitat o posa la frase en bucle. Després torna a la velocitat normal.
+f20e1c7a	Digues-ho just després de qui parla.
+5c9d9416	Imitar en veu alta qui parla millora la teva comprensió oral.
+2e6892cf	Posa una frase. Fes pausa. Digues-la igual que ho ha fet.
+06a73140	Escolta notícies i programes reals cada dia.
+6c7e30e9	El DLPT fa servir emissions reals. Escoltar molt fa créixer la teva habilitat.
+6d770a1c	Escolta 15 minuts d'un pòdcast o un vídeo que t'agradi.
+a5047eb1	Puntuació d'expressió oral (OPI)
+0040989f	Practica l'OPI en veu alta.
+66afffbb	Parlar de debò, amb correccions, t'ajuda a aprendre.
+372ae522	Ves a Contingut → Conversa → Pràctica d'OPI. Copia el prompt en un xat d'IA i parla.
+f29622f0	Explica històries en passat, present i futur.
+71e87a44	Els nivells alts de l'OPI demanen descriure coses i explicar històries en tots tres temps.
+2717e31d	Quan practiquis, digues què vas fer, què fas i què faràs.
+445b94db	Corregeix els errors de seguida.
+66457156	Les correccions sobre com parles t'ajuden a millorar.
+a8a2a777	Llegeix la versió millor que et dona la IA. Després torna-ho a dir bé.
+dd1ad342	Explica la mateixa història tres vegades, cada vegada més ràpid.
+a9d4998b	Tornar a fer una xerrada et fa parlar amb més fluïdesa.
+50094b79	Parla 2 minuts. Després explica-ho en 1 minut i mig. Després en 1 minut.
+4507b7be	Aprèn frases senceres, no només paraules.
+65b1e0c5	Les frases fetes et fan sonar més fluid.
+f96f16db	Mantén premut i arrossega sobre una frase per buscar-la. Desa-la com a targeta.
+5d0e3fbf	D'on surten aquests consells
+c56e4671	La recerca darrere de com funciona Tamkeen. Toca un tema per obrir-lo (en anglès).
+eb8de9ce	Bones pràctiques
+0b187546	Consells curts per pujar les teves notes del DLPT i l'OPI. Cadascun fa servir una part de Tamkeen. Tria'n un i fes-lo avui.
+c5d2752f	Puja les teves notes del DLPT i l'OPI
+8cdef9bb	Consells curts per llegir, escoltar i parlar. Cadascun et mostra quina part de Tamkeen fer servir.
+ded0a5dd	Ensenya-m'ho
+d469f24e	Els tens sempre a Configuració → Quant a.
+9731e486	La recerca darrere de Tamkeen, consells per pujar les notes i com fer-lo servir.

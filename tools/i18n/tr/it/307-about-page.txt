@@ -1,0 +1,57 @@
+35febe57	Punteggio di lettura (DLPT)
+fc422921	Impara prima le parole più comuni.
+7bc8ea63	Se conosci quasi tutte le parole di una pagina, puoi leggerla.
+5d1a7562	Vai in Contenuti → Parole. Salva quelle che non conosci.
+49ca1c24	Fai le tue schede ogni giorno.
+7a82dc00	Un po' ogni giorno è meglio di tanto tutto insieme.
+ef4cc2e1	Vai in Vocabolario → Ripasso. Finisci quello che è in scadenza.
+6a0eaa4f	Indovina il significato prima di girare la scheda.
+ae271eb6	Tirare fuori una parola dalla memoria la fa restare.
+9ff203d1	Prima di' il significato nella tua testa. Poi gira la scheda.
+0be89648	Leggi tante cose facili.
+c72eddfd	Leggere tanto testo facile ti rende un lettore migliore.
+3dc9b115	Apri un libro o una pagina web dove conosci quasi tutte le parole. Leggi per 10 minuti.
+e7ac168f	Leggi notizie vere.
+73d0f13d	Il DLPT usa testi veri, come notizie e cartelli.
+ee63dcc2	Aggiungi un sito di notizie in Contenuti → Le mie pagine web. Tocca le parole che non conosci e salvale.
+691f4c2d	Punteggio di ascolto (DLPT)
+deba3c9e	Leggi mentre ascolti.
+6224c259	Vedere le parole mentre le senti ti aiuta a capire di più.
+6769ef4e	Fai partire un podcast. Segui le parole mentre si illuminano.
+8c3c48f7	Scrivi quello che senti.
+164dab23	Scrivere quello che senti allena l'orecchio.
+5f7ae886	Nel lettore, premi il pulsante della tastiera. Scrivi ogni riga, poi controllala.
+4397105a	Rallenta le parti difficili, poi riascoltale.
+eae71bc4	Un parlato più lento e un secondo ascolto ti aiutano a capire di più.
+8c97a217	Abbassa la velocità o metti la frase in loop. Poi torna alla velocità normale.
+f20e1c7a	Ripeti subito dopo chi parla.
+5c9d9416	Imitare ad alta voce chi parla migliora il tuo ascolto.
+2e6892cf	Fai partire una frase. Metti in pausa. Ripetila proprio come l'ha detta.
+06a73140	Ascolta ogni giorno notizie e programmi veri.
+6c7e30e9	Il DLPT usa trasmissioni vere. Ascoltare tanto fa crescere la tua abilità.
+6d770a1c	Ascolta per 15 minuti un podcast o un video che ti piace.
+a5047eb1	Punteggio di parlato (OPI)
+0040989f	Esercitati per l'OPI ad alta voce.
+66afffbb	Parlare davvero, con delle correzioni, ti aiuta a imparare.
+372ae522	Vai in Contenuti → Conversazione → Pratica OPI. Copia il prompt in una chat con l'IA e parla.
+f29622f0	Racconta storie al passato, al presente e al futuro.
+71e87a44	I livelli alti dell'OPI chiedono di descrivere e raccontare in tutti e tre i tempi.
+2717e31d	Mentre ti eserciti, di' cosa hai fatto, cosa fai e cosa farai.
+445b94db	Correggi subito i tuoi errori.
+66457156	Le correzioni su come parli ti aiutano a migliorare.
+a8a2a777	Leggi la versione migliore che ti dà l'IA. Poi ridillo nel modo giusto.
+dd1ad342	Racconta la stessa storia tre volte, ogni volta più veloce.
+a9d4998b	Ripetere un discorso ti fa parlare in modo più scorrevole.
+50094b79	Parla per 2 minuti. Poi raccontalo di nuovo in 1 minuto e mezzo. Poi in 1 minuto.
+4507b7be	Impara frasi intere, non solo parole.
+65b1e0c5	Le frasi fatte ti fanno sembrare più fluente.
+f96f16db	Tieni premuto e trascina su una frase per cercarla. Salvala come scheda.
+5d0e3fbf	Da dove vengono questi consigli
+c56e4671	La ricerca dietro a come funziona Tamkeen. Tocca un argomento per aprirlo (in inglese).
+eb8de9ce	Buone pratiche
+0b187546	Consigli brevi per alzare i tuoi punteggi al DLPT e all'OPI. Ognuno usa una parte di Tamkeen. Scegline uno e fallo oggi.
+c5d2752f	Alza i tuoi punteggi al DLPT e all'OPI
+8cdef9bb	Consigli brevi per leggere, ascoltare e parlare. Ognuno ti mostra quale parte di Tamkeen usare.
+ded0a5dd	Fammi vedere
+d469f24e	Li trovi sempre in Impostazioni → Informazioni.
+9731e486	La ricerca dietro a Tamkeen, consigli per alzare i tuoi punteggi e come usarlo.

@@ -7,8 +7,9 @@
 // Settings' sections in their order (components/settingsui.js SECTIONS; tests/js/padscreens.test.mjs
 // checks the two agree). Not imported from there, so this file needs nothing of the pages'.
 import { continueItems } from "./progress.js";
+import { feature } from "./prototype.js";
 
-export const SECTION_IDS = ["getapp", "languages", "dli", "words", "listening", "voices", "look", "controller", "account", "apps", "data", "contact"];
+export const SECTION_IDS = ["getapp", "languages", "dli", "words", "listening", "voices", "look", "controller", "account", "apps", "data", "about", "contact"];
 
 /** The page's path, without "#/" and the query: "", "library", "chat/abc"… */
 const path = () => location.hash.replace(/^#\/?/, "").split("?")[0];
@@ -95,8 +96,9 @@ export function screenLayer(pad) {
     const step = (d) => ({
       can: () => SECTION_IDS.includes(at),
       run: () => {
-        const i = SECTION_IDS.indexOf(at);
-        location.hash = `#/settings?s=${SECTION_IDS[(i + d + SECTION_IDS.length) % SECTION_IDS.length]}`;
+        const ids = SECTION_IDS.filter((x) => x === at || x !== "about" || feature("about_page")); // (About: prototype about_page)
+        const i = ids.indexOf(at);
+        location.hash = `#/settings?s=${ids[(i + d + ids.length) % ids.length]}`;
       },
     });
     return { area: "settings", handlers: {

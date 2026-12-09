@@ -23,7 +23,7 @@ import { commonWordsButton } from "../commonwords.js";
 import { accountSection } from "../components/account.js";
 import { ankiSyncPanel } from "../components/ankisync.js";
 import { gameOn, gameSwitch } from "../components/gameswitch.js";
-import { prototypeTaps } from "../prototype.js";
+import { feature, prototypeTaps } from "../prototype.js";
 import { resetSection } from "../components/resetapp.js";
 import { licensesFold } from "../components/licenses.js";
 import { contactCard } from "../components/contact.js";
@@ -45,7 +45,8 @@ import { settings } from "../store.js";
 import { syncNow, syncState } from "../sync.js";
 import { resetTours } from "../components/tour.js";
 import { controllerSection, controllerSummary } from "../components/controllerpanel.js";
-import { SECTIONS, confirmBox, findsFor, moreOptions, revealFind, sectionOfFind, sectionPage, settingsHome } from "../components/settingsui.js";
+import { SECTIONS, confirmBox, findsFor, moreOptions, prototypeFits, revealFind, sectionInfo, sectionOfFind, sectionPage, settingsHome } from "../components/settingsui.js";
+import { aboutSection } from "../components/aboutpage.js";
 
 const android = !isIOS && !isWeb; // AnkiDroid is an Android thing
 // Vibration: Android, and the web app on a phone whose browser can (an iPhone's can't, nor a computer).
@@ -70,7 +71,7 @@ function ago(ts) {
 export async function render(view, { query } = {}) {
   const show = (query && query.get("show")) || "";
   const id = (query && query.get("s")) || sectionOfFind(show);
-  if (!SECTIONS.some((x) => x.id === id) || (id === "getapp" && !isWeb)) { home(view); return; }  // ("Get the app" is the web app's)
+  if (!SECTIONS.some((x) => x.id === id) || (id === "getapp" && !isWeb) || !prototypeFits(sectionInfo(id).prototype)) { home(view); return; }  // ("Get the app" is the web app's)
   const { body } = sectionPage(view, id, { about: ABOUTS[id] });
   const cleanups = (await BUILD[id](body)) || [];
   revealFind(view, show);
@@ -129,7 +130,7 @@ function home(view) {
 
 // ---------- the sections ----------
 
-const BUILD = { getapp, languages, dli: dliSection, words, listening, voices, look, controller: controllerSection, account, apps, data, contact };
+const BUILD = { getapp, languages, dli: dliSection, words, listening, voices, look, controller: controllerSection, account, apps, data, about: aboutSection, contact };
 
 // Contact: email SGT Gilkey a problem or a question (components/contact.js), with this version and device
 async function contact(body) {
@@ -363,14 +364,14 @@ function data(body) {
         <button type="button" id="check-updates">Check for updates</button></div>
       <div class="small muted" id="update-result"></div>
     </section>
-    <section class="card set-card stack" data-find="whatis">
+    ${feature("about_page") ? "" : `<section class="card set-card stack" data-find="whatis">
       <h2>What is Tamkeen</h2>
       <span class="small muted">A guide to the app, what makes it different, and the research behind it (in English).</span>
       <div class="row">
         <button type="button" data-whatis="howto">How to use Tamkeen</button>
         <button type="button" data-whatis="special">What makes Tamkeen special</button>
         <button type="button" data-whatis="studies">Supporting studies</button></div>
-    </section>
+    </section>`}${"" /* (with prototype about_page: Settings → About, components/aboutpage.js) */}
     <section class="card set-card stack" data-find="changelog">
       <h2>Changelog</h2>
       <div class="row"><span class="small muted">What changed in every version (in English).</span><span class="spacer"></span>

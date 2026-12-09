@@ -1,0 +1,57 @@
+35febe57	Score en lecture (DLPT)
+fc422921	Apprenez d'abord les mots les plus courants.
+7bc8ea63	Si vous connaissez presque tous les mots d'une page, vous pouvez la lire.
+5d1a7562	Allez dans Contenu → Mots. Enregistrez ceux que vous ne connaissez pas.
+49ca1c24	Faites vos cartes tous les jours.
+7a82dc00	Un peu chaque jour vaut mieux que beaucoup d'un coup.
+ef4cc2e1	Allez dans Vocabulaire → Révision. Finissez ce qui est dû.
+6a0eaa4f	Devinez le sens avant de retourner la carte.
+ae271eb6	Aller chercher un mot dans sa mémoire le fait rester.
+9ff203d1	Dites d'abord le sens dans votre tête. Puis retournez la carte.
+0be89648	Lisez beaucoup de textes faciles.
+c72eddfd	Lire beaucoup de textes faciles fait de vous un meilleur lecteur.
+3dc9b115	Ouvrez un livre ou une page web dont vous connaissez presque tous les mots. Lisez 10 minutes.
+e7ac168f	Lisez de vraies actualités.
+73d0f13d	Le DLPT utilise de vrais textes, comme des articles et des panneaux.
+ee63dcc2	Ajoutez un site d'actualités dans Contenu → Mes pages web. Touchez les mots que vous ne connaissez pas et enregistrez-les.
+691f4c2d	Score en compréhension orale (DLPT)
+deba3c9e	Lisez en même temps que vous écoutez.
+6224c259	Voir les mots pendant que vous les entendez vous aide à comprendre plus.
+6769ef4e	Lancez un podcast. Suivez les mots qui s'allument.
+8c3c48f7	Tapez ce que vous entendez.
+164dab23	Écrire ce que vous entendez entraîne votre oreille.
+5f7ae886	Dans le lecteur, appuyez sur le bouton clavier. Tapez chaque ligne, puis vérifiez-la.
+4397105a	Ralentissez les passages difficiles, puis réécoutez-les.
+eae71bc4	Une parole plus lente et une deuxième écoute vous aident à comprendre plus.
+8c97a217	Baissez la vitesse ou mettez la phrase en boucle. Puis revenez à la vitesse normale.
+f20e1c7a	Répétez juste après la personne qui parle.
+5c9d9416	Imiter la personne qui parle, à voix haute, améliore votre compréhension orale.
+2e6892cf	Lancez une phrase. Mettez en pause. Dites-la exactement comme elle.
+06a73140	Écoutez de vraies actualités et émissions chaque jour.
+6c7e30e9	Le DLPT utilise de vraies émissions. Beaucoup d'écoute développe votre niveau.
+6d770a1c	Écoutez 15 minutes d'un podcast ou d'une vidéo qui vous plaît.
+a5047eb1	Score à l'oral (OPI)
+0040989f	Entraînez-vous à l'OPI à voix haute.
+66afffbb	Une vraie conversation, avec des corrections, vous aide à apprendre.
+372ae522	Allez dans Contenu → Conversation → Entraînement OPI. Copiez le prompt dans un chat d'IA et parlez.
+f29622f0	Racontez des histoires au passé, au présent et au futur.
+71e87a44	Les niveaux élevés de l'OPI demandent de décrire et de raconter aux trois temps.
+2717e31d	En vous entraînant, dites ce que vous avez fait, ce que vous faites et ce que vous ferez.
+445b94db	Corrigez vos erreurs tout de suite.
+66457156	Les corrections sur votre oral vous aident à progresser.
+a8a2a777	Lisez la meilleure version que l'IA vous donne. Puis redites-la correctement.
+dd1ad342	Racontez la même histoire trois fois, plus vite à chaque fois.
+a9d4998b	Redire un exposé vous fait parler plus facilement.
+50094b79	Parlez 2 minutes. Puis racontez-le encore en 1 minute 30. Puis en 1 minute.
+4507b7be	Apprenez des phrases toutes faites, pas seulement des mots.
+65b1e0c5	Les expressions toutes faites vous rendent plus fluide.
+f96f16db	Appuyez et glissez sur une expression pour la chercher. Enregistrez-la comme carte.
+5d0e3fbf	D'où viennent ces conseils
+c56e4671	Les recherches derrière le fonctionnement de Tamkeen. Touchez un sujet pour l'ouvrir (en anglais).
+eb8de9ce	Bonnes pratiques
+0b187546	Des conseils courts pour améliorer vos scores au DLPT et à l'OPI. Chacun utilise une partie de Tamkeen. Choisissez-en un et faites-le aujourd'hui.
+c5d2752f	Améliorez vos scores au DLPT et à l'OPI
+8cdef9bb	Des conseils courts pour lire, écouter et parler. Chacun montre quelle partie de Tamkeen utiliser.
+ded0a5dd	Montrez-moi
+d469f24e	Vous les retrouvez à tout moment dans Réglages → À propos.
+9731e486	Les recherches derrière Tamkeen, des conseils pour améliorer vos scores, et comment l'utiliser.

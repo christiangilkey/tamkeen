@@ -29,6 +29,9 @@ export const SECTIONS = [
   { id: "account", icon: "cloud", title: "Account & sync", about: "Google Drive sync, and Friends." },
   { id: "apps", icon: "link", title: "Apps & connections", about: "Other apps Tamkeen works with." },
   { id: "data", icon: "data", title: "Data & updates", about: "Backups, updates and starting again." },
+  // About (prototype "about_page", the owner, 2026-12-08; components/aboutpage.js): the research, Best practices
+  // for DLPT and OPI scores, and the guides, moved out of Data & updates onto a page of their own
+  { id: "about", icon: "learn", title: "About", about: "The research behind Tamkeen, tips to raise your scores, and how to use it.", prototype: "about_page" },
   // Every device (the owner, 2026-11-16): email the developer a problem or a question (components/contact.js)
   { id: "contact", icon: "message", title: "Contact", about: "Send a problem or a question to SGT Gilkey." },
 ];
@@ -100,7 +103,11 @@ export const FINDS = [
   { s: "getapp", id: "getapp", label: "Get the app", words: "download install android iphone windows mac linux desktop computer phone apk altstore", on: ["web"] },
   { s: "data", id: "backup", label: "Your data", words: "export import backup folder zip", on: ["desktop"] },
   { s: "data", id: "updates", label: "Updates", words: "version update latest", on: ["desktop", "android", "ios"] },
-  { s: "data", id: "whatis", label: "What is Tamkeen", words: "features abilities everything design research studies science sources about how it works how to use guide help getting started special techniques" },
+  { s: "data", id: "whatis", label: "What is Tamkeen", words: "features abilities everything design research studies science sources about how it works how to use guide help getting started special techniques", prototype: "!about_page" },
+  { s: "about", id: "studies", label: "Supporting studies", words: "research studies science sources evidence design why", prototype: "about_page" },
+  { s: "about", id: "bestpractices", label: "Best practices", words: "tips dlpt opi scores reading listening speaking improve test exam dli advice", prototype: "about_page" },
+  { s: "about", id: "howto", label: "How to use Tamkeen", words: "guide help getting started features everything", prototype: "about_page" },
+  { s: "about", id: "special", label: "What makes Tamkeen special", words: "features abilities techniques different special", prototype: "about_page" },
   { s: "data", id: "changelog", label: "Changelog", words: "changelog changes versions history what's new release notes" },
   { s: "data", id: "reset", label: "Reset Tamkeen", words: "start again sign out first" },
   { s: "data", id: "privacy", label: "Privacy policy, terms and cookies", words: "privacy data terms service conditions cookies legal" },
@@ -111,8 +118,12 @@ export const FINDS = [
 /** The search entries for this device (`where`: { desktop, phone, android, ios, web }) and study language. */
 export function findsFor(where, lang) {
   return FINDS.filter((f) => (!f.on || f.on.some((o) => where[o])) && (!f.langs || f.langs.includes(lang))
-    && (!f.prototype || feature(f.prototype)));  // (a prototype's setting: found only where it is on, prototype.js)
+    && prototypeFits(f.prototype));  // (a prototype's setting: found only where it is on, prototype.js)
 }
+
+/** A section's or search entry's `prototype`: none, "<id>" (shown only where it is on) or "!<id>" (only where it is
+ * off: the old place of something the prototype moves). */
+export const prototypeFits = (id) => !id || (id.startsWith("!") ? !feature(id.slice(1)) : feature(id));
 
 /** The section that holds a setting found by `show` (a data-find id), or "". */
 export const sectionOfFind = (show) => (FINDS.find((f) => f.id === show) || {}).s || "";
@@ -148,7 +159,7 @@ const VOLUME_WORDS = "sound volume loud louder quiet quieter softer level sounds
  */
 export function settingsHome(view, { summaries = {}, abouts = {}, finds = [], hide = [] } = {}) {
   cameFromHome = false;
-  const shown = SECTIONS.filter((x) => !hide.includes(x.id));
+  const shown = SECTIONS.filter((x) => !hide.includes(x.id) && prototypeFits(x.prototype));
   const page = h(`<div class="page settings set-v2">
     <div class="set-head"><h1>Settings</h1></div>
     <label class="set-search">${icon("search", 18)}
@@ -186,7 +197,7 @@ export function settingsHome(view, { summaries = {}, abouts = {}, finds = [], hi
     if (!words.length) { results.hidden = true; none.hidden = true; return; }
     const hits = finds.filter((f) => {
       const sec = sectionInfo(f.s);
-      if (!sec || hide.includes(f.s)) return false;
+      if (!sec || hide.includes(f.s) || !prototypeFits(sec.prototype)) return false;
       const hay = fold([f.label, t(f.label), sec.title, t(sec.title), f.words].join(" "));
       return words.every((w) => hay.includes(w));
     });

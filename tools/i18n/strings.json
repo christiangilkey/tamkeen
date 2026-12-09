@@ -2255,6 +2255,311 @@
   "f": "web/js/commonwords.js"
  },
  {
+  "id": "35febe57",
+  "k": "Reading scores (DLPT)",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "fc422921",
+  "k": "Learn the most common words first.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "7bc8ea63",
+  "k": "If you know almost every word on a page, you can read it.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "5d1a7562",
+  "k": "Go to Content → Words. Save the ones you don't know.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "49ca1c24",
+  "k": "Do your flashcards every day.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "7a82dc00",
+  "k": "A little every day beats a lot at once.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "ef4cc2e1",
+  "k": "Go to Vocab → Review. Finish what's due.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "6a0eaa4f",
+  "k": "Guess the meaning before you turn the card.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "ae271eb6",
+  "k": "Pulling a word out of your memory makes it stick.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "9ff203d1",
+  "k": "Say the meaning in your head first. Then turn the card.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "0be89648",
+  "k": "Read lots of easy things.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "c72eddfd",
+  "k": "Reading a lot of easy text makes you a better reader.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "3dc9b115",
+  "k": "Open a book or web page where you know most words. Read for 10 minutes.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "e7ac168f",
+  "k": "Read real news.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "73d0f13d",
+  "k": "The DLPT uses real texts, like news and signs.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "ee63dcc2",
+  "k": "Add a news site in Content → My webpages. Tap the words you don't know and save them.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "691f4c2d",
+  "k": "Listening scores (DLPT)",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "deba3c9e",
+  "k": "Read along while you listen.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "6224c259",
+  "k": "Seeing the words while you hear them helps you understand more.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "6769ef4e",
+  "k": "Play a podcast. Follow the words as they light up.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "8c3c48f7",
+  "k": "Type what you hear.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "164dab23",
+  "k": "Writing down what you hear trains your ear.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "5f7ae886",
+  "k": "In the player, press the keyboard button. Type each line, then check it.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "4397105a",
+  "k": "Slow down the hard parts, then play them again.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "eae71bc4",
+  "k": "Slower speech and a second listen help you catch more.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "8c97a217",
+  "k": "Lower the speed or loop the sentence. Then go back to normal speed.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "f20e1c7a",
+  "k": "Say it right after the speaker.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "5c9d9416",
+  "k": "Copying the speaker out loud makes your listening better.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "2e6892cf",
+  "k": "Play one sentence. Pause. Say it just like they did.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "06a73140",
+  "k": "Listen to real news and shows every day.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "6c7e30e9",
+  "k": "The DLPT uses real broadcasts. Lots of listening builds your skill.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "6d770a1c",
+  "k": "Listen for 15 minutes to a podcast or video you like.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "a5047eb1",
+  "k": "Speaking scores (OPI)",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "0040989f",
+  "k": "Practise the OPI out loud.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "66afffbb",
+  "k": "Real talk, with feedback, helps you learn.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "372ae522",
+  "k": "Go to Content → Conversation → OPI practice. Copy the prompt into an AI chat and talk.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "f29622f0",
+  "k": "Tell stories in the past, present and future.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "71e87a44",
+  "k": "Higher OPI levels need you to describe things and tell stories in all three.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "2717e31d",
+  "k": "In practice, say what you did, what you do and what you will do.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "445b94db",
+  "k": "Fix your mistakes right away.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "66457156",
+  "k": "Feedback on your speaking helps you get better.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "a8a2a777",
+  "k": "Read the better version the AI gives you. Then say it again the right way.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "dd1ad342",
+  "k": "Tell the same story three times, faster each time.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "a9d4998b",
+  "k": "Saying a talk again makes you speak more smoothly.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "50094b79",
+  "k": "Talk for 2 minutes. Then tell it again in 1½ minutes. Then in 1 minute.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "4507b7be",
+  "k": "Learn whole phrases, not just words.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "65b1e0c5",
+  "k": "Ready-made phrases make you sound more fluent.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "f96f16db",
+  "k": "Press and drag across a phrase to look it up. Save it as a card.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "5d0e3fbf",
+  "k": "Where these tips come from",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "3774a1dc",
+  "k": "Supporting studies",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "c56e4671",
+  "k": "The research behind how Tamkeen works. Tap a topic to open it (in English).",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "eb8de9ce",
+  "k": "Best practices",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "0b187546",
+  "k": "Short tips to raise your DLPT and OPI scores. Each one uses a part of Tamkeen. Pick one and do it today.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "c93eb846",
+  "k": "How to use Tamkeen",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "84601126",
+  "k": "What makes Tamkeen special",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "5e6f387e",
+  "k": "Couldn't open this page.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "c5d2752f",
+  "k": "Raise your DLPT and OPI scores",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "8cdef9bb",
+  "k": "Short tips for reading, listening and speaking. Each one shows the part of Tamkeen to use.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "e4571490",
+  "k": "Not now",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "ded0a5dd",
+  "k": "Show me",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "d469f24e",
+  "k": "You can find them any time in Settings → About.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
   "id": "719d0ef2",
   "k": "Friends & sharing",
   "f": "web/js/components/account.js"
@@ -3657,11 +3962,6 @@
  {
   "id": "f5552713",
   "k": "Battle",
-  "f": "web/js/components/classbattle.js"
- },
- {
-  "id": "e4571490",
-  "k": "Not now",
   "f": "web/js/components/classbattle.js"
  },
  {
@@ -8015,6 +8315,11 @@
   "f": "web/js/components/geminicaptions.js"
  },
  {
+  "id": "f3534216",
+  "k": "Get the app",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
   "id": "aa17a967",
   "k": "YouTube's terms don't let Tamkeen download a video's sound to make captions, but Google's Gemini can watch the video itself and write them.",
   "f": "web/js/components/geminicaptions.js"
@@ -11665,11 +11970,6 @@
   "f": "web/js/components/sensechoice.js"
  },
  {
-  "id": "f3534216",
-  "k": "Get the app",
-  "f": "web/js/components/settingsui.js"
- },
- {
   "id": "c0d74d95",
   "k": "Tamkeen for Windows, Mac, Linux, Android and iPhone.",
   "f": "web/js/components/settingsui.js"
@@ -11767,6 +12067,16 @@
  {
   "id": "dca7d5e7",
   "k": "Backups, updates and starting again.",
+  "f": "web/js/components/settingsui.js"
+ },
+ {
+  "id": "6b21fb79",
+  "k": "About",
+  "f": "web/js/components/settingsui.js"
+ },
+ {
+  "id": "9731e486",
+  "k": "The research behind Tamkeen, tips to raise your scores, and how to use it.",
   "f": "web/js/components/settingsui.js"
  },
  {
@@ -13293,26 +13603,6 @@
   "id": "2d8e8528",
   "k": "The download failed: {0}",
   "f": "web/js/components/voicesetup.js"
- },
- {
-  "id": "c93eb846",
-  "k": "How to use Tamkeen",
-  "f": "web/js/components/whatis.js"
- },
- {
-  "id": "84601126",
-  "k": "What makes Tamkeen special",
-  "f": "web/js/components/whatis.js"
- },
- {
-  "id": "3774a1dc",
-  "k": "Supporting studies",
-  "f": "web/js/components/whatis.js"
- },
- {
-  "id": "5e6f387e",
-  "k": "Couldn't open this page.",
-  "f": "web/js/components/whatis.js"
  },
  {
   "id": "fcb05ad5",
@@ -23445,26 +23735,6 @@
   "f": "web/js/game/fishing-ui.js"
  },
  {
-  "id": "54a553c3",
-  "k": "Answer this card to reel it in.",
-  "f": "web/js/game/fishing-ui.js"
- },
- {
-  "id": "373f7631",
-  "k": "Hooked! Reels left: {0}",
-  "f": "web/js/game/fishing-ui.js"
- },
- {
-  "id": "8b5c3a7c",
-  "k": "It's fighting! Reels left: {0}",
-  "f": "web/js/game/fishing-ui.js"
- },
- {
-  "id": "402ef37b",
-  "k": "A bigger fish: 2, 3 or 4 cards to reel in",
-  "f": "web/js/game/fishing-ui.js"
- },
- {
   "id": "316262b1",
   "k": "Hold on! One more",
   "f": "web/js/game/fishing-ui.js"
@@ -23540,8 +23810,23 @@
   "f": "web/js/game/fishing-ui.js"
  },
  {
+  "id": "54a553c3",
+  "k": "Answer this card to reel it in.",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
   "id": "e2b60cdc",
   "k": "The line flies out…",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "373f7631",
+  "k": "Hooked! Reels left: {0}",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "8b5c3a7c",
+  "k": "It's fighting! Reels left: {0}",
   "f": "web/js/game/fishing-ui.js"
  },
  {
@@ -23632,6 +23917,11 @@
  {
   "id": "c7c5876d",
   "k": "A practice fish (a word that isn't due)",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "402ef37b",
+  "k": "A bigger fish: 2, 3 or 4 cards to reel in",
   "f": "web/js/game/fishing-ui.js"
  },
  {
@@ -35120,6 +35410,11 @@
   "f": "web/js/pages/settings.js"
  },
  {
+  "id": "049749cb",
+  "k": "A guide to the app, what makes it different, and the research behind it (in English).",
+  "f": "web/js/pages/settings.js"
+ },
+ {
   "id": "eb32d375",
   "k": "Your library, transcripts, vocab, models and settings are stored in:",
   "f": "web/js/pages/settings.js"
@@ -35147,11 +35442,6 @@
  {
   "id": "2916184c",
   "k": "Replaces your current library with a backup (.zip).",
-  "f": "web/js/pages/settings.js"
- },
- {
-  "id": "049749cb",
-  "k": "A guide to the app, what makes it different, and the research behind it (in English).",
   "f": "web/js/pages/settings.js"
  },
  {
@@ -43185,11 +43475,6 @@
   "f": "mobile/src/js/web-youtube.js"
  },
  {
-  "id": "fbe347b9",
-  "k": "YouTube blocks the web app for this video (it often does for music). It opens in the Tamkeen app on your phone or computer, which asks YouTube from your own connection.",
-  "f": "mobile/src/js/web-youtube.js"
- },
- {
   "id": "3f86a0cb",
   "k": "That's all for now.",
   "f": "mobile/src/js/web-youtube.js"
@@ -44473,11 +44758,6 @@
   "id": "22377066",
   "k": "{0} didn't answer. Is its main window still open?",
   "f": "app/youtube.py"
- },
- {
-  "id": "6b21fb79",
-  "k": "About",
-  "f": "web/index.html"
  },
  {
   "id": "a689b0be",

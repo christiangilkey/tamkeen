@@ -321,6 +321,8 @@ export function startDli() {
   // this week's study numbers for the teachers.
   const run = () => runDli().then(() => reportWeeks());
   if (feature("dli_cleanup")) import("./dlicleanup.js").then((m) => m.watchSync()).catch(() => {}); // (its first sync)
+  // DLI students: once, a popup that takes them to Settings → About → Best practices (prototype about_page)
+  if (feature("about_page")) import("./components/aboutpage.js").then((m) => m.watchBestPractices(on)).catch(() => {});
   setTimeout(() => { (dli.dliState(state.status && state.status.settings).ready ? refresh() : Promise.resolve()).then(run, run); }, 4000);
   let timer = 0;
   on("sync", (st) => {

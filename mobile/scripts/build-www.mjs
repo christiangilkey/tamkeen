@@ -43,6 +43,7 @@ const SHARED = [
   "js/components/changelog.js",
   "changelog.md",
   "js/components/whatis.js",
+  "js/components/aboutpage.js",
   "whatis-howto.md",
   "whatis-special.md",
   "whatis-studies.md",

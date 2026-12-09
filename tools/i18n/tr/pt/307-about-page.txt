@@ -1,0 +1,57 @@
+35febe57	Nota de leitura (DLPT)
+fc422921	Aprenda primeiro as palavras mais comuns.
+7bc8ea63	Se você conhece quase todas as palavras de uma página, consegue lê-la.
+5d1a7562	Vá em Conteúdo → Palavras. Salve as que você não conhece.
+49ca1c24	Faça seus cartões todo dia.
+7a82dc00	Um pouco todo dia é melhor que muito de uma vez.
+ef4cc2e1	Vá em Vocabulário → Revisão. Termine o que está pendente.
+6a0eaa4f	Adivinhe o significado antes de virar o cartão.
+ae271eb6	Tirar uma palavra da memória faz ela grudar.
+9ff203d1	Diga o significado na sua cabeça primeiro. Depois vire o cartão.
+0be89648	Leia muita coisa fácil.
+c72eddfd	Ler muito texto fácil faz de você um leitor melhor.
+3dc9b115	Abra um livro ou uma página da web em que você conhece quase todas as palavras. Leia por 10 minutos.
+e7ac168f	Leia notícias de verdade.
+73d0f13d	O DLPT usa textos reais, como notícias e placas.
+ee63dcc2	Adicione um site de notícias em Conteúdo → Minhas páginas da web. Toque nas palavras que você não conhece e salve-as.
+691f4c2d	Nota de compreensão auditiva (DLPT)
+deba3c9e	Leia junto enquanto escuta.
+6224c259	Ver as palavras enquanto você as ouve ajuda a entender mais.
+6769ef4e	Toque um podcast. Acompanhe as palavras enquanto elas acendem.
+8c3c48f7	Digite o que você ouve.
+164dab23	Escrever o que você ouve treina o seu ouvido.
+5f7ae886	No player, toque no botão do teclado. Digite cada linha e depois confira.
+4397105a	Deixe as partes difíceis mais lentas e depois ouça de novo.
+eae71bc4	Uma fala mais lenta e uma segunda escuta ajudam você a pegar mais.
+8c97a217	Diminua a velocidade ou repita a frase em loop. Depois volte à velocidade normal.
+f20e1c7a	Fale logo depois de quem está falando.
+5c9d9416	Imitar quem fala, em voz alta, melhora a sua compreensão auditiva.
+2e6892cf	Toque uma frase. Pause. Fale do mesmo jeito que a pessoa falou.
+06a73140	Ouça notícias e programas de verdade todo dia.
+6c7e30e9	O DLPT usa transmissões reais. Ouvir bastante desenvolve a sua habilidade.
+6d770a1c	Ouça 15 minutos de um podcast ou vídeo de que você goste.
+a5047eb1	Nota de fala (OPI)
+0040989f	Pratique o OPI em voz alta.
+66afffbb	Conversar de verdade, com correções, ajuda você a aprender.
+372ae522	Vá em Conteúdo → Conversa → Prática de OPI. Copie o prompt para um chat de IA e fale.
+f29622f0	Conte histórias no passado, no presente e no futuro.
+71e87a44	Os níveis mais altos do OPI pedem que você descreva coisas e conte histórias nos três tempos.
+2717e31d	Na prática, diga o que você fez, o que faz e o que vai fazer.
+445b94db	Corrija seus erros na hora.
+66457156	Correções sobre a sua fala ajudam você a melhorar.
+a8a2a777	Leia a versão melhor que a IA dá. Depois fale de novo do jeito certo.
+dd1ad342	Conte a mesma história três vezes, mais rápido a cada vez.
+a9d4998b	Repetir uma fala deixa você mais fluente ao falar.
+50094b79	Fale por 2 minutos. Depois conte de novo em 1 minuto e meio. Depois em 1 minuto.
+4507b7be	Aprenda frases inteiras, não só palavras.
+65b1e0c5	Frases prontas deixam você mais fluente.
+f96f16db	Toque e arraste sobre uma frase para pesquisá-la. Salve como cartão.
+5d0e3fbf	De onde vêm estas dicas
+c56e4671	A pesquisa por trás de como o Tamkeen funciona. Toque em um tema para abrir (em inglês).
+eb8de9ce	Boas práticas
+0b187546	Dicas curtas para aumentar suas notas no DLPT e no OPI. Cada uma usa uma parte do Tamkeen. Escolha uma e faça hoje.
+c5d2752f	Aumente suas notas no DLPT e no OPI
+8cdef9bb	Dicas curtas para ler, ouvir e falar. Cada uma mostra que parte do Tamkeen usar.
+ded0a5dd	Mostrar
+d469f24e	Você encontra as dicas a qualquer hora em Configurações → Sobre.
+9731e486	A pesquisa por trás do Tamkeen, dicas para aumentar suas notas e como usá-lo.

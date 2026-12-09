@@ -26,5 +26,5 @@ test("Contact is a Settings section on the computer and on the phones and web ap
   assert.match(read("web/js/pages/settings.js"), /contactCard\(\{ version: status\.version, device, outside: true \}\)/);
   assert.match(read("mobile/src/js/pages/settings.js"), /const BUILD = \{[^}]*\bcontact \};/);
   assert.match(read("mobile/scripts/build-www.mjs"), /"js\/components\/contact\.js"/);
-  assert.match(read("web/js/padscreens.js"), /"data", "contact"\]/);
+  assert.match(read("web/js/padscreens.js"), /"data", ("about", )?"contact"]/); // (About: prototype about_page)
 });
