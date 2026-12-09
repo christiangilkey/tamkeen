@@ -1758,7 +1758,9 @@ export function runLiveBattle(setup, vocab) {
     </div>`);
     panel.querySelector(".lbq-move").innerHTML = icon(moveIcon(m), 16);
     const moveText = h(`<span class="lbq-move-text"></span>`);
-    moveText.textContent = moveText.title = quiz.side === "foe" ? (RAID ? t("Dodge {0}: answer right for half the hit", m.name) : t("Dodge {0}: answer before your rival", m.name)) : m.name;
+    // (a boss's moves go unnamed, the owner: "The name of the moves shouldnt display when the boss does them";
+    // the line above already says it attacks and the one below what a right answer does)
+    moveText.textContent = moveText.title = boss ? "" : quiz.side === "foe" ? (RAID ? t("Dodge {0}: answer right for half the hit", m.name) : t("Dodge {0}: answer before your rival", m.name)) : m.name;
     panel.querySelector(".lbq-move").append(moveText);
     const fighterNow = viewNow()[attacker];
     const whoName = ($(`.lb-card.${attacker} .lb-who`)?.textContent || "").trim() || t("Your rival");
@@ -2028,7 +2030,7 @@ export function runLiveBattle(setup, vocab) {
         }
         case "end": setTimeout(end, 900); break;
         // a raid (raidlive.js): the boss's own moves, its zones landing, players leaving, out, or back
-        case "boss-move": { const m = bossMove(ev.move); if (m) banner(t("{0}: {1}", bossName() || t("The boss"), t(m.name)), 1100); sfx("surprise"); break; }
+        case "boss-move": sfx("surprise"); break; // (no banner: the boss's moves go unnamed; its red marks are the warning)
         case "zone": { // where a boss move lands: its own art once drawn; a pattern's flash is its landing (drawZones)
           const m = bossMove(ev.move) || {}, land = bossArt(ev.move, "land");
           if (land) effects.push({ ...land, kind: "bossland", x, y, t: 0 });
