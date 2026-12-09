@@ -1,0 +1,14 @@
+# Your own video or audio file from Google Drive won't play: the reason (web/js/mediaproblem.js), 2026-12-09
+af783cc7	Offline ka. Ang sarili mong mga video at audio ay pinapatugtog mula sa iyong Google Drive: kumonekta sa internet at pindutin ang Subukan ulit.
+3360700d	Pinigilan ng network o ng settings ng browser ng computer na ito ang file na manggaling sa Google Drive ({0}). Madalas hinaharang ng mga computer sa trabaho at paaralan ang pag-download ng video. Subukan ito sa iyong phone o sa ibang network, o hilingin sa iyong IT team na payagan ang {0}.
+88d1ba0a	Nag-expire na ang pag-sign in mo sa Google. Mag-sign in ulit sa Google (Settings), saka pindutin ang Subukan ulit.
+70388297	Wala na ang file na ito sa iyong Google Drive. Baka nabura na ito sa Drive.
+b5f7a2a4	Masyado nang maraming download ang file na ito sa Google Drive sa ngayon. Subukan ulit pagkalipas ng mga isang oras.
+afe15e13	Hindi pinapayagan ng Google Drive na ma-download ang file na ito: minarkahan nito ang file na may problema.
+d2229770	Tumanggi ang Google Drive na ipadala ang file na ito ({0}). Mag-sign in ulit sa Google (Settings), saka pindutin ang Subukan ulit.
+02568515	Hinarang ng network ng computer na ito ang file na galing sa Google Drive ({0}). Madalas hinaharang ng mga network sa trabaho at paaralan ang pag-download ng video. Subukan ito sa iyong phone o sa ibang network, o hilingin sa iyong IT team na payagan ang {0}.
+b127a958	Nagpadala ang network ng computer na ito ng sarili nitong page sa halip na ang file mula sa Google Drive: hinaharang nito ang pag-download ng video. Subukan ito sa iyong phone o sa ibang network, o hilingin sa iyong IT team na payagan ang {0}.
+ce8d1a48	Maayos na nada-download ang file, pero nasa HEVC (H.265) ito, na hindi kayang i-play ng browser na ito. Hindi ito kaya ng Chrome at Edge sa maraming computer. I-play ito sa iyong phone, o i-save ulit bilang MP4 na may H.264 na video at iyon ang idagdag.
+1e1e7e31	Maayos na nada-download ang file, pero hindi kayang i-play ng browser na ito ang uri ng video nito ({0}). I-play ito sa iyong phone, o i-save ulit bilang MP4 na may H.264 na video at iyon ang idagdag.
+b1a0bd99	Maayos na nada-download ang file mula sa Google Drive, pero hindi kayang i-play ng browser na ito ang format nito. I-play ito sa iyong phone, o i-save ulit bilang MP4 na may H.264 na video at AAC na tunog at iyon ang idagdag.
+473d51b5	Hindi maayos sumasagot ang Google Drive ngayon ({0}). Pindutin ang Subukan ulit pagkalipas ng isang minuto.

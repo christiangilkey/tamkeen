@@ -210,6 +210,10 @@ export async function googleIdToken() {
  * has nothing to vibrate, so this does nothing here (the visual feedback is in the styles). */
 export function buzz() {}
 
+/** Why your own video or audio file didn't load (the phones and the web app look; the computer plays its own copy, and
+ * the player's usual line fits it). */
+export async function mediaProblem() { return ""; }
+
 /** The text on the clipboard (the review card's Paste button). */
 export async function readClipboard() {
   return navigator.clipboard.readText();

@@ -10,7 +10,7 @@
 // Performance: words are rendered once as <span>s. Each animation frame we binary-search
 // the sorted start times (O(log n)) and only touch the DOM when the active word changes.
 
-import { api, esc, h, on, toast, showMenu, hideMenu, download, saveSettings, state, requestNotifications, audioUrl, buzz,
+import { api, esc, h, on, toast, showMenu, hideMenu, download, saveSettings, state, requestNotifications, audioUrl, buzz, mediaProblem,
   netflixBridge, netflixSupport, openNetflix } from "../app.js";
 import { saveProgress } from "../progress.js";
 import { atEnd, markWatched } from "../watched.js";
@@ -426,7 +426,8 @@ export async function render(view, { id, query }) {
     : t("Couldn't load the audio. If it streams from the podcast's server, check your connection.");
   const stopWait = yt ? mediaWait(audio, { screen: $("#screen"), band: $("#captions") })
     : nf ? () => {}
-    : mediaWait(audio, { screen: vid ? $("#screen") : null, band: vid ? null : $(".seekrow"), wanted: () => wantPlay, errorText: loadFailed });
+    : mediaWait(audio, { screen: vid ? $("#screen") : null, band: vid ? null : $(".seekrow"), wanted: () => wantPlay, errorText: loadFailed,
+      explain: () => mediaProblem(id) }); // (the real reason, where it can be found: a work network blocking Drive, the format…)
   let speed = lsGet("speed", 1);
   $("#speed").value = String(speed);
 

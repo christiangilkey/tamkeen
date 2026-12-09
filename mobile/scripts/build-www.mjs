@@ -263,6 +263,7 @@ const SHARED = [
   "js/components/convpromptpanel.js",
   "js/components/selectsheet.js",
   "js/filedrop.js",
+  "js/mediaproblem.js",
   "js/components/troubleshoot.js",
   "js/components/tour.js",
   "js/components/firstlines.js", // (three lines on the first visit)

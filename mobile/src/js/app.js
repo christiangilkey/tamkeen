@@ -2,6 +2,7 @@
 // (library, player, vocab, search) import from "../app.js" and work unchanged.
 
 import { AUDIBLE_MESSAGE, AUDIO_TYPES, isAudibleFile } from "./audiobooks.js";
+import { explainMediaProblem, looksLikeMedia, videoCodec } from "./mediaproblem.js";
 // (The pages are fetched when first opened: PAGES, under "router". These three change things the moment they load,
 // so they still load at the start: the Class tab shown or hidden, and the fishing spots' and fish's new names.)
 import "./dliclass.js";
@@ -1151,6 +1152,66 @@ async function videoUrl(ep) {
   const id = await driveFileId(ep.audio_url.slice("drive:".length));
   if (!id) throw new Error("The video isn't in your Google Drive any more.");
   return isIOS ? `tkdrive://media/${id}` : `${location.origin}/_drive/${id}`;
+}
+
+/** Why one of your own videos or audio files from Drive didn't load, said plainly (mediaproblem.js), or "" to keep the
+ * player's usual line. Asks Drive for the file's first 64 KB, as the player did, and looks at what came back: nothing
+ * at all (a work network or browser stopping it), Google saying no, a network's own page in place of the file, or the
+ * file itself, which this browser then can't play (its kind of video read from its index: HEVC…). The owner,
+ * 2026-12-09: an MP4 in the web app on a work computer only said "check your connection". */
+export async function mediaProblem(uid) {
+  const ep = lib.episodes.find((e) => e.uid === uid);
+  if (!ep || !String(ep.audio_url || "").startsWith("drive:") || !settings.signed_in) return "";
+  if (navigator.onLine === false) return explainMediaProblem(null, { offline: true });
+  let id = null;
+  try { id = await driveFileId(ep.audio_url.slice("drive:".length)); } catch { return ""; }
+  if (!id) return explainMediaProblem({ status: 404 });
+  // The web app's helper (sw.js "_drive/") first: it may be what failed (it couldn't get the sign-in).
+  if (isWeb && navigator.serviceWorker && navigator.serviceWorker.controller) {
+    try {
+      const res = await fetch(new URL(`_drive/${encodeURIComponent(id)}`, document.baseURI).href, { headers: { Range: "bytes=0-15" }, cache: "no-store" });
+      if (res.status === 401) return explainMediaProblem({ status: 401 });
+      await res.body?.cancel().catch(() => {});
+    } catch { /* tried again straight from Drive below */ }
+  }
+  let token = "";
+  try { token = await accessToken(); } catch { return explainMediaProblem({ status: 401 }); }
+  const get = (range) => fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media`,
+    { headers: { Authorization: `Bearer ${token}`, Range: range }, cache: "no-store" });
+  let res;
+  try { res = await get("bytes=0-65535"); } catch { return explainMediaProblem({ thrown: true }); }
+  const type = res.headers.get("content-type") || "";
+  if (!res.ok) {
+    let reason = "";
+    try { const j = await res.json(); reason = (j && j.error && ((j.error.errors && j.error.errors[0] && j.error.errors[0].reason) || j.error.status)) || ""; } catch { /* not Google's */ }
+    return explainMediaProblem({ status: res.status, type, reason: String(reason) });
+  }
+  let head;
+  try { head = await firstBytes(res, 65536); } catch { return explainMediaProblem({ thrown: true }); }
+  let codec = videoCodec(head);
+  if (!codec && looksLikeMedia(head)) { // (an MP4's index is often at its end)
+    try { const tail = await get("bytes=-2097152"); if (tail.ok) codec = videoCodec(await firstBytes(tail, 2097152)); } catch { /* the start's enough */ }
+  }
+  return explainMediaProblem({ status: res.status, type, bytes: head }, { codec });
+}
+
+/** Up to `most` bytes of a download, then it's stopped (a network that ignores the asked-for range sends it all). */
+async function firstBytes(res, most) {
+  if (!res.body || !res.body.getReader) return new Uint8Array(await res.arrayBuffer()).subarray(0, most);
+  const reader = res.body.getReader();
+  const parts = [];
+  let got = 0;
+  while (got < most) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    got += value.length;
+  }
+  reader.cancel().catch(() => {});
+  const out = new Uint8Array(Math.min(got, most));
+  let at = 0;
+  for (const p of parts) { const take = p.subarray(0, out.length - at); out.set(take, at); at += take.length; if (at >= out.length) break; }
+  return out;
 }
 
 const VIDEO_EXT = /\.(mp4|m4v|mov|webm|mkv|avi|3gp)$/i;

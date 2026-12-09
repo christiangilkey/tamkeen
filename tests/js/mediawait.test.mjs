@@ -86,7 +86,7 @@ test("the spinner: in the video's place while YouTube's player loads (hidden und
   assert.match(css, /\.media-wait \{[^}]*pointer-events: none;/, "a tap on the video still plays or pauses it");
   const player = src("../../web/js/pages/player.js");
   assert.match(player, /const stopWait = yt \? mediaWait\(audio, \{ screen: \$\("#screen"\), band: \$\("#captions"\) \}\)/);
-  assert.match(player, /: mediaWait\(audio, \{ screen: vid \? \$\("#screen"\) : null, band: vid \? null : \$\("\.seekrow"\), wanted: \(\) => wantPlay, errorText: loadFailed \}\);/,
+  assert.match(player, /: mediaWait\(audio, \{ screen: vid \? \$\("#screen"\) : null, band: vid \? null : \$\("\.seekrow"\), wanted: \(\) => wantPlay, errorText: loadFailed,\s*explain: \(\) => mediaProblem\(id\) \}\);/,
     "your own videos: over the picture; audio: beside the time bar");
   assert.match(player, /disposed = true;\s*stopWait\(\);/);
   assert.match(player, /if \(text && !action\) frame\.prepend\(h\(`<span class="spinner nf-spin"/, "Netflix: a spinner beside Opening Netflix…");

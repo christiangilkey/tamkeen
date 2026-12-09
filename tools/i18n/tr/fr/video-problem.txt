@@ -1,0 +1,14 @@
+# Your own video or audio file from Google Drive won't play: the reason (web/js/mediaproblem.js), 2026-12-09
+af783cc7	Vous êtes hors ligne. Vos propres vidéos et fichiers audio sont lus depuis votre Google Drive : connectez-vous à internet et appuyez sur Réessayer.
+3360700d	Le réseau ou les réglages du navigateur de cet ordinateur ont empêché le fichier d'arriver depuis Google Drive ({0}). Les ordinateurs de travail et d'école bloquent souvent le téléchargement de vidéos. Essayez sur votre téléphone ou sur un autre réseau, ou demandez à votre service informatique d'autoriser {0}.
+88d1ba0a	Votre connexion Google a expiré. Reconnectez-vous avec Google (Réglages), puis appuyez sur Réessayer.
+70388297	Ce fichier n'est plus dans votre Google Drive. Il a peut-être été supprimé de Drive.
+b5f7a2a4	Google Drive a reçu trop de téléchargements de ce fichier pour le moment. Réessayez dans une heure environ.
+afe15e13	Google Drive ne permet pas de télécharger ce fichier : il l'a signalé comme problématique.
+d2229770	Google Drive a refusé d'envoyer ce fichier ({0}). Reconnectez-vous avec Google (Réglages), puis appuyez sur Réessayer.
+02568515	Le réseau de cet ordinateur a bloqué le fichier venant de Google Drive ({0}). Les réseaux de travail et d'école bloquent souvent le téléchargement de vidéos. Essayez sur votre téléphone ou sur un autre réseau, ou demandez à votre service informatique d'autoriser {0}.
+b127a958	Le réseau de cet ordinateur a envoyé sa propre page à la place du fichier de Google Drive : il bloque le téléchargement de vidéos. Essayez sur votre téléphone ou sur un autre réseau, ou demandez à votre service informatique d'autoriser {0}.
+ce8d1a48	Le fichier se télécharge bien, mais il est en HEVC (H.265), que ce navigateur ne peut pas lire. Chrome et Edge ne le peuvent pas sur beaucoup d'ordinateurs. Lisez-le sur votre téléphone, ou enregistrez-le à nouveau en MP4 avec une vidéo H.264 et ajoutez celui-ci.
+1e1e7e31	Le fichier se télécharge bien, mais ce navigateur ne peut pas lire ce type de vidéo ({0}). Lisez-le sur votre téléphone, ou enregistrez-le à nouveau en MP4 avec une vidéo H.264 et ajoutez celui-ci.
+b1a0bd99	Le fichier se télécharge bien depuis Google Drive, mais ce navigateur ne peut pas lire son format. Lisez-le sur votre téléphone, ou enregistrez-le à nouveau en MP4 avec une vidéo H.264 et un son AAC et ajoutez celui-ci.
+473d51b5	Google Drive ne répond pas correctement pour le moment ({0}). Appuyez sur Réessayer dans une minute.

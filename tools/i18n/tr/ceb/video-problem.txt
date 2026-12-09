@@ -1,0 +1,14 @@
+# Your own video or audio file from Google Drive won't play: the reason (web/js/mediaproblem.js), 2026-12-09
+af783cc7	Offline ka. Ang imong kaugalingong mga video ug audio gipatugtog gikan sa imong Google Drive: konektar sa internet ug pindota ang Sulayi pag-usab.
+3360700d	Ang network o ang settings sa browser niining computer mipugong nga moabot ang file gikan sa Google Drive ({0}). Kasagaran gibabagan sa mga computer sa trabahoan ug eskwelahan ang pag-download og video. Sulayi kini sa imong phone o sa laing network, o hangyoa ang imong IT team nga tugotan ang {0}.
+88d1ba0a	Na-expire na ang imong pag-sign in sa Google. Pag-sign in pag-usab sa Google (Settings), dayon pindota ang Sulayi pag-usab.
+70388297	Wala na kini nga file sa imong Google Drive. Basin gipapas na kini sa Drive.
+b5f7a2a4	Daghan na kaayo og download kini nga file sa Google Drive karon. Sulayi pag-usab human sa mga usa ka oras.
+afe15e13	Dili tugotan sa Google Drive nga ma-download kini nga file: gimarkahan niini ang file nga adunay problema.
+d2229770	Midumili ang Google Drive sa pagpadala niini nga file ({0}). Pag-sign in pag-usab sa Google (Settings), dayon pindota ang Sulayi pag-usab.
+02568515	Gibabagan sa network niining computer ang file nga gikan sa Google Drive ({0}). Kasagaran gibabagan sa mga network sa trabahoan ug eskwelahan ang pag-download og video. Sulayi kini sa imong phone o sa laing network, o hangyoa ang imong IT team nga tugotan ang {0}.
+b127a958	Nagpadala ang network niining computer og kaugalingon niining page imbes sa file gikan sa Google Drive: gibabagan niini ang pag-download og video. Sulayi kini sa imong phone o sa laing network, o hangyoa ang imong IT team nga tugotan ang {0}.
+ce8d1a48	Maayo nga ma-download ang file, apan naa kini sa HEVC (H.265), nga dili ma-play niini nga browser. Dili kini kaya sa Chrome ug Edge sa daghang computer. I-play kini sa imong phone, o i-save pag-usab isip MP4 nga adunay H.264 nga video ug kana ang idugang.
+1e1e7e31	Maayo nga ma-download ang file, apan dili ma-play niini nga browser ang klase sa video niini ({0}). I-play kini sa imong phone, o i-save pag-usab isip MP4 nga adunay H.264 nga video ug kana ang idugang.
+b1a0bd99	Maayo nga ma-download ang file gikan sa Google Drive, apan dili ma-play niini nga browser ang format niini. I-play kini sa imong phone, o i-save pag-usab isip MP4 nga adunay H.264 nga video ug AAC nga tingog ug kana ang idugang.
+473d51b5	Dili maayo motubag ang Google Drive karon ({0}). Pindota ang Sulayi pag-usab human sa usa ka minuto.

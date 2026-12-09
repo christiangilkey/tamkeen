@@ -1,0 +1,14 @@
+# Your own video or audio file from Google Drive won't play: the reason (web/js/mediaproblem.js), 2026-12-09
+af783cc7	Sei offline. I tuoi video e audio vengono riprodotti dal tuo Google Drive: connettiti a internet e premi Riprova.
+3360700d	La rete o le impostazioni del browser di questo computer hanno impedito al file di arrivare da Google Drive ({0}). I computer di lavoro e di scuola bloccano spesso il download dei video. Prova sul telefono o su un'altra rete, oppure chiedi al reparto IT di consentire {0}.
+88d1ba0a	L'accesso a Google è scaduto. Accedi di nuovo con Google (Impostazioni), poi premi Riprova.
+70388297	Questo file non è più nel tuo Google Drive. Potrebbe essere stato eliminato da Drive.
+b5f7a2a4	Google Drive ha registrato troppi download di questo file per ora. Riprova tra un'ora circa.
+afe15e13	Google Drive non consente di scaricare questo file: lo ha segnalato come problematico.
+d2229770	Google Drive si è rifiutato di inviare questo file ({0}). Accedi di nuovo con Google (Impostazioni), poi premi Riprova.
+02568515	La rete di questo computer ha bloccato il file in arrivo da Google Drive ({0}). Le reti di lavoro e di scuola bloccano spesso il download dei video. Prova sul telefono o su un'altra rete, oppure chiedi al reparto IT di consentire {0}.
+b127a958	La rete di questo computer ha inviato una propria pagina al posto del file di Google Drive: blocca il download dei video. Prova sul telefono o su un'altra rete, oppure chiedi al reparto IT di consentire {0}.
+ce8d1a48	Il file si scarica correttamente, ma è in HEVC (H.265), che questo browser non può riprodurre. Chrome ed Edge non ci riescono su molti computer. Riproducilo sul telefono, oppure salvalo di nuovo come MP4 con video H.264 e aggiungi quello.
+1e1e7e31	Il file si scarica correttamente, ma questo browser non può riprodurre il suo tipo di video ({0}). Riproducilo sul telefono, oppure salvalo di nuovo come MP4 con video H.264 e aggiungi quello.
+b1a0bd99	Il file si scarica correttamente da Google Drive, ma questo browser non può riprodurne il formato. Riproducilo sul telefono, oppure salvalo di nuovo come MP4 con video H.264 e audio AAC e aggiungi quello.
+473d51b5	Google Drive non risponde correttamente in questo momento ({0}). Premi Riprova tra un minuto.

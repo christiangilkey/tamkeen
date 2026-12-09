@@ -1,0 +1,14 @@
+# Your own video or audio file from Google Drive won't play: the reason (web/js/mediaproblem.js), 2026-12-09
+af783cc7	Você está offline. Seus próprios vídeos e áudios tocam a partir do seu Google Drive: conecte-se à internet e toque em Tentar de novo.
+3360700d	A rede ou as configurações do navegador deste computador impediram que o arquivo chegasse do Google Drive ({0}). Computadores de trabalho e de escola costumam bloquear downloads de vídeo. Tente no seu celular ou em outra rede, ou peça à equipe de TI para liberar {0}.
+88d1ba0a	Seu login do Google expirou. Entre com o Google de novo (Configurações) e toque em Tentar de novo.
+70388297	Este arquivo não está mais no seu Google Drive. Ele pode ter sido excluído do Drive.
+b5f7a2a4	O Google Drive recebeu downloads demais deste arquivo por enquanto. Tente de novo daqui a mais ou menos uma hora.
+afe15e13	O Google Drive não deixa este arquivo ser baixado: ele o marcou como problemático.
+d2229770	O Google Drive se recusou a enviar este arquivo ({0}). Entre com o Google de novo (Configurações) e toque em Tentar de novo.
+02568515	A rede deste computador bloqueou o arquivo que vinha do Google Drive ({0}). Redes de trabalho e de escola costumam bloquear downloads de vídeo. Tente no seu celular ou em outra rede, ou peça à equipe de TI para liberar {0}.
+b127a958	A rede deste computador enviou uma página própria no lugar do arquivo do Google Drive: ela bloqueia downloads de vídeo. Tente no seu celular ou em outra rede, ou peça à equipe de TI para liberar {0}.
+ce8d1a48	O arquivo é baixado sem problemas, mas está em HEVC (H.265), que este navegador não consegue reproduzir. O Chrome e o Edge não conseguem em muitos computadores. Reproduza no seu celular, ou salve de novo como MP4 com vídeo H.264 e adicione esse.
+1e1e7e31	O arquivo é baixado sem problemas, mas este navegador não consegue reproduzir o tipo de vídeo dele ({0}). Reproduza no seu celular, ou salve de novo como MP4 com vídeo H.264 e adicione esse.
+b1a0bd99	O arquivo é baixado do Google Drive sem problemas, mas este navegador não consegue reproduzir o formato dele. Reproduza no seu celular, ou salve de novo como MP4 com vídeo H.264 e som AAC e adicione esse.
+473d51b5	O Google Drive não está respondendo direito agora ({0}). Toque em Tentar de novo daqui a um minuto.

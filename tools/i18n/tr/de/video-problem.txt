@@ -1,0 +1,14 @@
+# Your own video or audio file from Google Drive won't play: the reason (web/js/mediaproblem.js), 2026-12-09
+af783cc7	Du bist offline. Deine eigenen Videos und Audiodateien werden aus deinem Google Drive abgespielt: Verbinde dich mit dem Internet und tippe auf Noch einmal versuchen.
+3360700d	Das Netzwerk oder die Browsereinstellungen dieses Computers haben verhindert, dass die Datei aus Google Drive ({0}) ankommt. Arbeits- und Schulcomputer blockieren oft das Herunterladen von Videos. Versuche es auf deinem Handy oder in einem anderen Netzwerk, oder bitte deine IT-Abteilung, {0} zuzulassen.
+88d1ba0a	Deine Google-Anmeldung ist abgelaufen. Melde dich wieder bei Google an (Einstellungen) und tippe dann auf Noch einmal versuchen.
+70388297	Diese Datei ist nicht mehr in deinem Google Drive. Vielleicht wurde sie aus Drive gelöscht.
+b5f7a2a4	Diese Datei wurde in Google Drive gerade zu oft heruntergeladen. Versuche es in etwa einer Stunde noch einmal.
+afe15e13	Google Drive lässt diese Datei nicht herunterladen: Es hat sie als problematisch markiert.
+d2229770	Google Drive hat sich geweigert, diese Datei zu senden ({0}). Melde dich wieder bei Google an (Einstellungen) und tippe dann auf Noch einmal versuchen.
+02568515	Das Netzwerk dieses Computers hat die Datei aus Google Drive ({0}) blockiert. Arbeits- und Schulnetzwerke blockieren oft das Herunterladen von Videos. Versuche es auf deinem Handy oder in einem anderen Netzwerk, oder bitte deine IT-Abteilung, {0} zuzulassen.
+b127a958	Das Netzwerk dieses Computers hat statt der Datei aus Google Drive eine eigene Seite geschickt: Es blockiert das Herunterladen von Videos. Versuche es auf deinem Handy oder in einem anderen Netzwerk, oder bitte deine IT-Abteilung, {0} zuzulassen.
+ce8d1a48	Die Datei lässt sich herunterladen, ist aber in HEVC (H.265), das dieser Browser nicht abspielen kann. Chrome und Edge können das auf vielen Computern nicht. Spiele sie auf deinem Handy ab, oder speichere sie neu als MP4 mit H.264-Video und füge diese hinzu.
+1e1e7e31	Die Datei lässt sich herunterladen, aber dieser Browser kann ihre Art von Video ({0}) nicht abspielen. Spiele sie auf deinem Handy ab, oder speichere sie neu als MP4 mit H.264-Video und füge diese hinzu.
+b1a0bd99	Die Datei lässt sich aus Google Drive herunterladen, aber dieser Browser kann ihr Format nicht abspielen. Spiele sie auf deinem Handy ab, oder speichere sie neu als MP4 mit H.264-Video und AAC-Ton und füge diese hinzu.
+473d51b5	Google Drive antwortet gerade nicht richtig ({0}). Tippe in einer Minute auf Noch einmal versuchen.

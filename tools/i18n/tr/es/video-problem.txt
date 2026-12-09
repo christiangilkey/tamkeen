@@ -1,0 +1,14 @@
+# Your own video or audio file from Google Drive won't play: the reason (web/js/mediaproblem.js), 2026-12-09
+af783cc7	Estás sin conexión. Tus propios vídeos y audios se reproducen desde tu Google Drive: conéctate a internet y pulsa Intentar de nuevo.
+3360700d	La red o la configuración del navegador de este ordenador ha impedido que el archivo llegue desde Google Drive ({0}). Los ordenadores del trabajo y de los centros de estudio suelen bloquear la descarga de vídeos. Pruébalo en tu teléfono o en otra red, o pide a tu equipo de informática que permita {0}.
+88d1ba0a	Tu sesión de Google ha caducado. Vuelve a iniciar sesión con Google (Ajustes) y pulsa Intentar de nuevo.
+70388297	Este archivo ya no está en tu Google Drive. Puede que se haya borrado de Drive.
+b5f7a2a4	Google Drive ha tenido demasiadas descargas de este archivo por ahora. Vuelve a intentarlo dentro de una hora más o menos.
+afe15e13	Google Drive no permite descargar este archivo: lo ha marcado como problemático.
+d2229770	Google Drive se ha negado a enviar este archivo ({0}). Vuelve a iniciar sesión con Google (Ajustes) y pulsa Intentar de nuevo.
+02568515	La red de este ordenador ha bloqueado el archivo que venía de Google Drive ({0}). Las redes del trabajo y de los centros de estudio suelen bloquear la descarga de vídeos. Pruébalo en tu teléfono o en otra red, o pide a tu equipo de informática que permita {0}.
+b127a958	La red de este ordenador ha enviado una página propia en lugar del archivo de Google Drive: bloquea la descarga de vídeos. Pruébalo en tu teléfono o en otra red, o pide a tu equipo de informática que permita {0}.
+ce8d1a48	El archivo se descarga bien, pero está en HEVC (H.265), que este navegador no puede reproducir. Chrome y Edge no pueden en muchos ordenadores. Reprodúcelo en tu teléfono, o guárdalo de nuevo como MP4 con vídeo H.264 y añade ese.
+1e1e7e31	El archivo se descarga bien, pero este navegador no puede reproducir su tipo de vídeo ({0}). Reprodúcelo en tu teléfono, o guárdalo de nuevo como MP4 con vídeo H.264 y añade ese.
+b1a0bd99	El archivo se descarga bien desde Google Drive, pero este navegador no puede reproducir su formato. Reprodúcelo en tu teléfono, o guárdalo de nuevo como MP4 con vídeo H.264 y sonido AAC y añade ese.
+473d51b5	Google Drive no está respondiendo bien ahora mismo ({0}). Pulsa Intentar de nuevo dentro de un minuto.

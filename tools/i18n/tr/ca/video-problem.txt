@@ -1,0 +1,14 @@
+# Your own video or audio file from Google Drive won't play: the reason (web/js/mediaproblem.js), 2026-12-09
+af783cc7	No tens connexió. Els teus vídeos i àudios es reprodueixen des del teu Google Drive: connecta't a internet i prem Torna-ho a provar.
+3360700d	La xarxa o la configuració del navegador d'aquest ordinador ha impedit que el fitxer arribi des de Google Drive ({0}). Els ordinadors de la feina i de l'escola sovint bloquegen la baixada de vídeos. Prova-ho al telèfon o en una altra xarxa, o demana a l'equip d'informàtica que permeti {0}.
+88d1ba0a	La teva sessió de Google ha caducat. Torna a iniciar la sessió amb Google (Configuració) i prem Torna-ho a provar.
+70388297	Aquest fitxer ja no és al teu Google Drive. Potser s'ha esborrat de Drive.
+b5f7a2a4	Google Drive ha tingut massa baixades d'aquest fitxer de moment. Torna-ho a provar d'aquí a una hora més o menys.
+afe15e13	Google Drive no deixa baixar aquest fitxer: l'ha marcat com a problemàtic.
+d2229770	Google Drive s'ha negat a enviar aquest fitxer ({0}). Torna a iniciar la sessió amb Google (Configuració) i prem Torna-ho a provar.
+02568515	La xarxa d'aquest ordinador ha bloquejat el fitxer que venia de Google Drive ({0}). Les xarxes de la feina i de l'escola sovint bloquegen la baixada de vídeos. Prova-ho al telèfon o en una altra xarxa, o demana a l'equip d'informàtica que permeti {0}.
+b127a958	La xarxa d'aquest ordinador ha enviat una pàgina pròpia en lloc del fitxer de Google Drive: bloqueja la baixada de vídeos. Prova-ho al telèfon o en una altra xarxa, o demana a l'equip d'informàtica que permeti {0}.
+ce8d1a48	El fitxer es baixa bé, però és en HEVC (H.265), que aquest navegador no pot reproduir. Chrome i Edge no poden en molts ordinadors. Reprodueix-lo al telèfon, o desa'l de nou com a MP4 amb vídeo H.264 i afegeix aquest.
+1e1e7e31	El fitxer es baixa bé, però aquest navegador no pot reproduir el seu tipus de vídeo ({0}). Reprodueix-lo al telèfon, o desa'l de nou com a MP4 amb vídeo H.264 i afegeix aquest.
+b1a0bd99	El fitxer es baixa bé de Google Drive, però aquest navegador no pot reproduir-ne el format. Reprodueix-lo al telèfon, o desa'l de nou com a MP4 amb vídeo H.264 i so AAC i afegeix aquest.
+473d51b5	Google Drive no respon bé ara mateix ({0}). Prem Torna-ho a provar d'aquí a un minut.
