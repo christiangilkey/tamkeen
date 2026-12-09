@@ -1846,6 +1846,10 @@ canvas { -webkit-tap-highlight-color: transparent; }
   width: max-content; max-width: calc(100% - 2 * var(--s-8)); box-sizing: border-box; text-align: center; overflow-wrap: anywhere;
   padding: var(--s-4) var(--s-12); border-radius: var(--r-l); corner-shape: round; background: var(--game-black); color: var(--game-on);
   line-height: var(--lh-text); pointer-events: none; }
+/* (livebattle-ui.js fogFrame: at the bottom when the patches are by the map's top edge; just under the arena, over the
+   ground's line, when the arena is too short for the box and the patches both) */
+.lb-fog.low { top: auto; bottom: 8px; }
+.lb-fog.under { top: calc(100% + 4px); z-index: 2; }
 .lb-fog-word { font-size: var(--fs-20); }
 .lb-fog-left { font-weight: 700; color: var(--gold); }
 .lb-patch { position: absolute; transform: translate(-50%, -100%); font-weight: 700; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--game-on);

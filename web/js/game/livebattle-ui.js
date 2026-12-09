@@ -906,7 +906,8 @@ export function runLiveBattle(setup, vocab) {
   mini.height = map.rows * MINI;
   let miniBase = null; // the terrain, drawn once (again after a terrain move)
   function paintMini() {
-    const show = W > viewport.w + 1 || H + TOP > viewport.h + 1; // only when the camera moves at all
+    // only when the camera moves at all; and not while the fog is up, as it could cover a patch's word in its corner
+    const show = (W > viewport.w + 1 || H + TOP > viewport.h + 1) && !(RAID && v.meaning);
     mini.hidden = !show;
     if (!show) return;
     if (!miniBase) {
@@ -940,6 +941,38 @@ export function runLiveBattle(setup, vocab) {
     dot(v.me, "#7fd3ff");
   }
 
+  /** While the fog is up (a raid's "stand on the meaning"), the window holds still on my four patches, with all of them
+   * and their words clear of the question box (the owner, on a phone: "the question covers the top location and its
+   * word"). The box sits at the top of the arena; at the bottom when the top can't leave room (the patches by the map's
+   * top edge); and just under the arena, over the ground's line, when the arena is too short for the box and the patches
+   * both (a small phone). Chosen once for each fog, so it doesn't jump about. My creature is kept in the window too,
+   * when that still leaves every patch in it. Returns the window's top left, in world px. */
+  let fogPlace = { id: null, at: "top" };
+  function fogFrame(m, clampTo) {
+    const arena = $(".lb-arena"), box = $(".lb-fog");
+    const k = arena.clientHeight / viewport.h || 1; // (screen px for each world px)
+    const boxH = box && !box.hidden ? box.offsetHeight : 40;
+    const keep = (boxH + 8 + 6) / k; // the box, its gap from the edge, and a little air
+    const me = v.me, sx = m.spots.map((p) => p.x), sy = m.spots.map((p) => p.y);
+    // (a word stands over its patch: paintFog)
+    const spots = { top: Math.min(...sy) - 14 - 26 / k, bottom: Math.max(...sy) + 12, left: Math.min(...sx), right: Math.max(...sx) };
+    const withMe = { top: Math.min(spots.top, me.y - 34), bottom: Math.max(spots.bottom, me.y + 6), left: Math.min(spots.left, me.x), right: Math.max(spots.right, me.x) };
+    // where the window's top may go: the camera's own limits, and those that keep every word out from under the box
+    const lo = -TOP, hi = Math.max(lo, H - viewport.h), fits = H + TOP <= viewport.h;
+    const c = lo + (H + TOP - viewport.h) / 2; // (the whole map in the window: it stays centred there)
+    const range = (sp, at) => [sp.bottom - viewport.h + (at === "low" ? keep : 0), sp.top - (at === "top" ? keep : 0)];
+    const room = (sp, at) => { const [a, b] = range(sp, at); return fits ? Math.min(b - c, c - a) : Math.min(b, hi) - Math.max(a, lo); };
+    if (fogPlace.id !== m.id) {
+      const below = arena.getBoundingClientRect().bottom + 4 + boxH <= window.innerHeight; // (room under the arena on the screen)
+      const at = room(spots, "top") >= 0 ? "top" : room(spots, "low") >= 0 ? "low" : below && room(spots, "under") >= 0 ? "under"
+        : room(spots, "low") > room(spots, "top") ? "low" : "top";
+      fogPlace = { id: m.id, at };
+    }
+    const sp = room(withMe, fogPlace.at) >= 0 ? withMe : spots;
+    const [a, b] = range(sp, fogPlace.at);
+    return { x: clampTo((sp.left + sp.right) / 2 - viewport.w / 2, viewport.w, 0, W), y: clampTo((a + b) / 2, viewport.h, -TOP, H) };
+  }
+
   /** Follow the player's creature: a small lead where it is going, kept inside the arena (centred when it all fits). */
   function moveCamera(dt) {
     const me = v.me;
@@ -955,8 +988,9 @@ export function runLiveBattle(setup, vocab) {
     cam.at = { x: me.x, y: me.y };
     const lead = { x: Math.max(-36, Math.min(36, cam.vx * LEAD)), y: Math.max(-24, Math.min(24, cam.vy * LEAD)) };
     const clampTo = (want0, size, lo, hi) => (hi - lo <= size ? lo + (hi - lo - size) / 2 : Math.max(lo, Math.min(hi - size, want0)));
-    const tx = clampTo(me.x + lead.x - viewport.w / 2, viewport.w, 0, W);
-    const ty = clampTo(me.y - 24 + lead.y - viewport.h / 2, viewport.h, -TOP, H);
+    const fog = RAID && v.meaning ? fogFrame(v.meaning, clampTo) : null;
+    const tx = fog ? fog.x : clampTo(me.x + lead.x - viewport.w / 2, viewport.w, 0, W);
+    const ty = fog ? fog.y : clampTo(me.y - 24 + lead.y - viewport.h / 2, viewport.h, -TOP, H);
     if (!cam.ready) { cam.x = tx; cam.y = ty; cam.ready = true; return; }
     const f = 1 - Math.exp(-dt * FOLLOW);
     cam.x += (tx - cam.x) * f;
@@ -1195,9 +1229,12 @@ export function runLiveBattle(setup, vocab) {
   function paintFog() {
     const m = v.meaning;
     let box = $(".lb-fog");
+    const ground = $(".lb-ground");
     if (!m) {
       if (box) box.hidden = true;
+      ground.style.visibility = "";
       for (const l of fogLabels.splice(0)) l.remove();
+      if (bannerHeld) { const [text, ms] = bannerHeld; bannerHeld = null; banner(text, ms); }
       return;
     }
     if (!box) {
@@ -1205,6 +1242,10 @@ export function runLiveBattle(setup, vocab) {
       $(".lb-arena").append(box);
     }
     box.hidden = false;
+    box.classList.toggle("low", fogPlace.id === m.id && fogPlace.at === "low");
+    const under = fogPlace.id === m.id && fogPlace.at === "under";
+    box.classList.toggle("under", under);
+    ground.style.visibility = under ? "hidden" : ""; // (the box is over the ground's line: none of it peeking out under the box)
     box.querySelector(".lb-fog-ask").textContent = m.reverse ? t("Stand on your word for:") : t("Stand on the meaning of:");
     const word = box.querySelector(".lb-fog-word");
     if (word.textContent !== m.prompt) { word.textContent = m.prompt; setLang(word, detectLanguage(m.prompt)); }
@@ -1214,7 +1255,9 @@ export function runLiveBattle(setup, vocab) {
       const l = fogLabels[i];
       const text = m.labels ? m.labels[i] || "" : "";
       if (l.textContent !== text) { l.textContent = text; if (text) setLang(l, detectLanguage(text)); }
-      l.style.left = `${((sp.x - drawn.x) / viewport.w) * 100}%`;
+      // (kept inside the arena: a long word on a patch by the map's side ran past the arena's edge)
+      const wide = l.parentElement.clientWidth, half = l.offsetWidth / 2 + 2, at = ((sp.x - drawn.x) / viewport.w) * wide;
+      l.style.left = `${half * 2 >= wide ? wide / 2 : Math.max(half, Math.min(wide - half, at))}px`;
       l.style.top = `${((sp.y - 14 - drawn.y) / viewport.h) * 100}%`;
     });
   }
@@ -1919,7 +1962,9 @@ export function runLiveBattle(setup, vocab) {
     }
   }
   let bannerTimer = 0;
+  let bannerHeld = null; // a banner that came while the fog was up: shown when it has gone (paintFog), so it never covers a patch
   function banner(text, ms = 1400) {
+    if (RAID && v.meaning) { bannerHeld = [text, ms]; return; }
     const el2 = $(".lb-banner");
     el2.textContent = text;
     el2.hidden = false;
@@ -1937,7 +1982,7 @@ export function runLiveBattle(setup, vocab) {
         case "step": play("dust", null, x - (v[ev.side]?.face || 1) * 4, y, { flip: (v[ev.side]?.face || 1) < 0 }); break;
         case "attack": sfx("common"); break;
         case "pickup": float(t("Hint card!"), x, y - 30, "strong"); play("power", null, x, y); sfx("lucky"); break;
-        case "meaning": { banner(t("The fog rolls in: stand on the right meaning!"), 1800); sfx("surprise"); } break;
+        case "meaning": sfx("surprise"); break; // (no banner: it covered the patches; the box at the top says what to do)
         case "meaning-done": { // (only my own reach the screen: raidlive.js forMe)
           const uid = ev.uid || (fogSeen && fogSeen.uid);
           if (uid) answerQuestion(game, uid, !!ev.correct);

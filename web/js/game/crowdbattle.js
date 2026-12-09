@@ -453,9 +453,12 @@ function startMeaning(b, events) {
     const f = LB.current(p.inst, "me");
     if (!f || f.fainted) continue;
     const turn = b.rand() * Math.PI * 2;
+    // (the square's middle kept far enough in from the map's edges that all four fit: by a corner, two were pushed onto
+    // the edge right next to each other and their words lay on top of each other)
+    const room = PATCH_AWAY + 12, cx = clamp(f.x, room, b.width - room), cy = clamp(f.y, room, b.height - room);
     const spots = [0, 1, 2, 3].map((k) => {
       const a = turn + k * (Math.PI / 2);
-      const x = clamp(f.x + Math.cos(a) * PATCH_AWAY, 12, b.width - 12), y = clamp(f.y + Math.sin(a) * PATCH_AWAY, 12, b.height - 12);
+      const x = clamp(cx + Math.cos(a) * PATCH_AWAY, 12, b.width - 12), y = clamp(cy + Math.sin(a) * PATCH_AWAY, 12, b.height - 12);
       const at = b.ground.safeSpotNear ? b.ground.safeSpotNear(b.map, x, y, { type: f.type, species: f.species }) : null;
       return at && Math.hypot(at.x - x, at.y - y) < PATCH_AWAY ? { x: at.x, y: at.y } : { x, y };
     });
