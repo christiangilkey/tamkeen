@@ -151,6 +151,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   const checks = [];      // spot checks to come: {word, at (the answer after which it is asked)}
   let checking = null;    // the check on screen: {q, word, buttons, done, timer, shownAt}
   let moments = Promise.resolve(); // the game's moments, one after another
+  let practising = practiseChosen; // a "Practise again" round is on (practice_again): no spot checks, no luck to show
 
   function doing(text) { if (text && !closed) bar.querySelector(".rp-doing").textContent = text; }
   // The spot checks' meter (the owner, 2026-11-28, who didn't see what "Memory calls 80%" did): what it is and what it
@@ -161,6 +162,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     const g = getGame();
     const share = callShare(g), luck = callsLuck(g);
     const b = bar.querySelector(".rp-calls");
+    b.hidden = practising; // (a practice round gives no luck, so the meter would promise what it can't give)
+    if (practising) return;
     b.textContent = share === null || callsOf(g).length < CALLS_MIN ? t("Spot checks · Luck after {0}", CALLS_MIN)
       : luck > 1 ? t("Spot checks {0}% · Luck ×{1}", Math.round(share * 100), luck) : t("Spot checks {0}% · No luck bonus", Math.round(share * 100));
     b.title = HOW();
@@ -174,6 +177,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     answers++;
     dock.classList.remove("rp-full"); // (a card answered: back under the game, if typing had taken it full screen)
     if (a.again) { // a practice round's answer: a moment that gives nothing, and never a spot check
+      if (!practising) { practising = true; paintCalls(); }
       if (!a.redo && again) {
         moments = moments.then(() => (closed ? null : again(a))).then((r) => { if (r && r.text) doing(r.text); })
           .catch((e) => stepFailed(kind, e));

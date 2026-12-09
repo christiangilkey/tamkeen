@@ -66,8 +66,8 @@ test("a round's summary counts cards, not answers", () => {
   assert.equal(roundSummary({}).share, null);
 });
 
-test("it is a prototype, waiting for the owner", () => {
-  assert.equal(PROTOTYPES.practice_again.released, false);
+test("it is released (the owner, 2026-12-08: \"Release it for practice again\"), still behind its feature check", () => {
+  assert.equal(PROTOTYPES.practice_again.released, true);
   for (const f of ["web/js/pages/review.js", "web/js/pages/vocab.js", "web/js/game/reviewplay.js"]) {
     assert.match(read(f), /feature\("practice_again"\)/, `${f} asks for the prototype`);
   }
@@ -118,4 +118,14 @@ test("the game keeps to its chosen folders when nothing is due, and practice mom
   for (const banned of ["land(", "saveGame", "rollTier", "shareCatch", "reviewCatch"]) assert.ok(!pond.includes(banned), `the pond's practice cast must not ${banned}`);
   const farm = body(read("web/js/game/farmpage.js"), "againLook");
   for (const banned of ["harvest(", "water(", "plantFor", "makeRoom", "saveGame", "keepPlan"]) assert.ok(!farm.includes(banned), `the farm's practice look must not ${banned}`);
+});
+
+test("a practice round hides the spot checks' luck meter beside the game (it gives no luck)", () => {
+  const src = read("web/js/game/reviewplay.js");
+  assert.match(src, /let practising = practiseChosen;/);
+  const paint = body(src, "paintCalls");
+  assert.match(paint, /b\.hidden = practising;/);
+  assert.match(paint, /if \(practising\) return;/);
+  const ans = body(src, "answered");
+  assert.match(ans, /if \(a\.again\) \{[^]*?if \(!practising\) \{ practising = true; paintCalls\(\); \}/);
 });
