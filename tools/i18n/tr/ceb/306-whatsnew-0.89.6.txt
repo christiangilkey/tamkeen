@@ -1,0 +1,2 @@
+# What is new in v0.89.6 (web/js/whatsnew.js).
+0fab1ae0	Praktis pag-usab: balikon ang mga card sa bisan unsang folder kanunay kutob sa gusto nimo, nga dili mausab kon kanus-a sila moabot

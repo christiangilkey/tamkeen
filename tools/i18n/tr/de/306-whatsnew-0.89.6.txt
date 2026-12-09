@@ -1,0 +1,2 @@
+# What is new in v0.89.6 (web/js/whatsnew.js).
+0fab1ae0	Noch einmal üben: Geh die Karten jedes Ordners so oft durch, wie du willst, ohne zu ändern, wann sie fällig werden

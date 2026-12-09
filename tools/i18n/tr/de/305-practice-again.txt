@@ -1,0 +1,17 @@
+# Practise again (web/js/pages/review.js, pages/vocab.js, review/practicepick.js, game/reviewplay.js; practice_again).
+a8626fcc	Übung: Dein Wesen sieht sich die Beete an. Daraus wächst nichts.
+c9888eea	Übung: Die Angelschnur kommt leer zurück. Nichts wird gefangen.
+38a60388	Übungsrunde: Nichts ist fällig, also sind das deine gewählten Wörter. Daraus wächst nichts.
+b8ba9414	Übungsrunde: Nichts ist fällig, also sind das deine gewählten Wörter. Nichts wird gefangen.
+58021593	Alle Karten von heute
+98d5bc2a	Noch einmal üben
+2018fb6f	nichts zu üben
+ac1e5dc2	Übungsrunde fertig
+e4ab5460	Keine Karten zum Üben
+4ba1130b	Noch mal
+9788af96	Andere Karten
+e83b5b7a	{0} {1} · {2} Min.{3}
+455b6e88	Noch einmal üben: Geh die Karten dieses Ordners noch einmal durch. Das ändert nicht, wann sie fällig werden, und bringt nichts ein
+09959e68	Diesen Ordner noch einmal üben
+41ce3c6e	1 Karte
+f6e40bd9	Geh Karten noch einmal durch, so oft du willst. Das ändert nicht, wann sie fällig werden, und bringt nichts ein.

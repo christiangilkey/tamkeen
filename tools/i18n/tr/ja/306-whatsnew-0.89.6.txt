@@ -1,0 +1,2 @@
+# What is new in v0.89.6 (web/js/whatsnew.js).
+0fab1ae0	もう一度練習：どのフォルダーのカードも、復習の予定を変えずに何度でも見直せます

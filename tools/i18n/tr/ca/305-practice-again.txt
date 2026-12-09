@@ -1,0 +1,17 @@
+# Practise again (web/js/pages/review.js, pages/vocab.js, review/practicepick.js, game/reviewplay.js; practice_again).
+a8626fcc	Pràctica: la teva criatura revisa les parcel·les. No en creix res.
+c9888eea	Pràctica: el fil torna buit. No es pesca res.
+38a60388	Ronda de pràctica: no toca res, així que aquestes són les paraules que has triat. No en creix res.
+b8ba9414	Ronda de pràctica: no toca res, així que aquestes són les paraules que has triat. No es pesca res.
+58021593	Totes les targetes d'avui
+98d5bc2a	Torna a practicar
+2018fb6f	res per practicar
+ac1e5dc2	Ronda de pràctica acabada
+e4ab5460	No hi ha targetes per practicar
+4ba1130b	Una altra vegada
+9788af96	Altres targetes
+e83b5b7a	{0} {1} · {2} min{3}
+455b6e88	Torna a practicar: repassa les targetes d'aquesta carpeta un cop més. No canvia quan toquen, i no guanya res
+09959e68	Torna a practicar aquesta carpeta
+41ce3c6e	1 targeta
+f6e40bd9	Repassa les targetes tan sovint com vulguis. No canvia quan toquen, i no guanya res.

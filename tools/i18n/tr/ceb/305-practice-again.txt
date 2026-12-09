@@ -1,0 +1,17 @@
+# Practise again (web/js/pages/review.js, pages/vocab.js, review/practicepick.js, game/reviewplay.js; practice_again).
+a8626fcc	Praktis: gisusi sa imong binuhat ang mga tanaman. Walay motubo gikan niini.
+c9888eea	Praktis: mobalik ang pasol nga walay sulod. Walay makuha.
+38a60388	Praktis nga round: walay nakatakda karon, mao nga kini ang imong gipili nga mga pulong. Walay motubo gikan niini.
+b8ba9414	Praktis nga round: walay nakatakda karon, mao nga kini ang imong gipili nga mga pulong. Walay makuha.
+58021593	Tanang card karong adlawa
+98d5bc2a	Praktis pag-usab
+2018fb6f	walay ipraktis
+ac1e5dc2	Nahuman ang praktis nga round
+e4ab5460	Walay card nga ipraktis
+4ba1130b	Usab
+9788af96	Ubang mga card
+e83b5b7a	{0} {1} · {2} min{3}
+455b6e88	Praktis pag-usab: balikon ang mga card niining folder. Dili kini mausab kon kanus-a sila moabot, ug walay makuha
+09959e68	Praktisa pag-usab kini nga folder
+41ce3c6e	1 ka card
+f6e40bd9	Balikon ang mga card, kanunay kutob sa gusto nimo. Dili kini mausab kon kanus-a sila moabot, ug walay makuha.

@@ -1,0 +1,17 @@
+# Practise again (web/js/pages/review.js, pages/vocab.js, review/practicepick.js, game/reviewplay.js; practice_again).
+a8626fcc	Pratica: la tua creatura controlla gli orti. Non cresce niente.
+c9888eea	Pratica: la lenza torna vuota. Non si pesca niente.
+38a60388	Giro di pratica: non c'è niente in scadenza, quindi queste sono le parole che hai scelto. Non cresce niente.
+b8ba9414	Giro di pratica: non c'è niente in scadenza, quindi queste sono le parole che hai scelto. Non si pesca niente.
+58021593	Tutte le schede di oggi
+98d5bc2a	Esercitati di nuovo
+2018fb6f	niente da esercitare
+ac1e5dc2	Giro di pratica finito
+e4ab5460	Nessuna scheda da esercitare
+4ba1130b	Ancora
+9788af96	Altre schede
+e83b5b7a	{0} {1} · {2} min{3}
+455b6e88	Esercitati di nuovo: ripassa ancora le schede di questa cartella. Non cambia quando tornano e non fa guadagnare niente
+09959e68	Esercitati di nuovo su questa cartella
+41ce3c6e	1 scheda
+f6e40bd9	Ripassa le schede quante volte vuoi. Non cambia quando tornano e non fa guadagnare niente.

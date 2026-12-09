@@ -1,0 +1,2 @@
+# What is new in v0.89.6 (web/js/whatsnew.js).
+0fab1ae0	S'entraîner encore : revois les cartes de n'importe quel dossier aussi souvent que tu veux, sans changer leur date de révision

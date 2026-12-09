@@ -22725,6 +22725,11 @@
   "f": "web/js/game/farmpage.js"
  },
  {
+  "id": "a8626fcc",
+  "k": "Practice: your creature looks the plots over. Nothing grows from it.",
+  "f": "web/js/game/farmpage.js"
+ },
+ {
   "id": "16d82f9f",
   "k": "Grain",
   "f": "web/js/game/farmuses.js"
@@ -23522,6 +23527,11 @@
  {
   "id": "a0fd4b94",
   "k": "Landed: {0} {1}",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "c9888eea",
+  "k": "Practice: the line comes back in. Nothing is caught.",
   "f": "web/js/game/fishing-ui.js"
  },
  {
@@ -28687,6 +28697,16 @@
  {
   "id": "31ff88b9",
   "k": "Turn a card: each answer lands a fish.",
+  "f": "web/js/game/reviewplay.js"
+ },
+ {
+  "id": "38a60388",
+  "k": "Practice round: nothing is due, so these are your chosen words. Nothing grows from them.",
+  "f": "web/js/game/reviewplay.js"
+ },
+ {
+  "id": "b8ba9414",
+  "k": "Practice round: nothing is due, so these are your chosen words. Nothing is caught.",
   "f": "web/js/game/reviewplay.js"
  },
  {
@@ -34350,6 +34370,11 @@
   "f": "web/js/pages/review.js"
  },
  {
+  "id": "58021593",
+  "k": "All of today's cards",
+  "f": "web/js/pages/review.js"
+ },
+ {
   "id": "fe0b394a",
   "k": "Streak shield used",
   "f": "web/js/pages/review.js"
@@ -34515,8 +34540,43 @@
   "f": "web/js/pages/review.js"
  },
  {
+  "id": "98d5bc2a",
+  "k": "Practise again",
+  "f": "web/js/pages/review.js"
+ },
+ {
   "id": "dce4bd3c",
   "k": "Coming back to you",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "2018fb6f",
+  "k": "nothing to practise",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "ac1e5dc2",
+  "k": "Practice round done",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "e4ab5460",
+  "k": "No cards to practise",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "4ba1130b",
+  "k": "Go again",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "9788af96",
+  "k": "Other cards",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "e83b5b7a",
+  "k": "{0} {1} · {2} min{3}",
   "f": "web/js/pages/review.js"
  },
  {
@@ -35317,6 +35377,16 @@
  {
   "id": "0b484587",
   "k": "Search your words. Also: folder:, is:new, is:due, is:learned, is:important, added:7, reviewed:2026-04-15..2026-04-19, learned:30, edited:",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "455b6e88",
+  "k": "Practise again: go over this folder's cards once more. It doesn't change when they come due, and it earns nothing",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "09959e68",
+  "k": "Practise this folder again",
   "f": "web/js/pages/vocab.js"
  },
  {
@@ -37555,6 +37625,16 @@
   "f": "web/js/review/morewords.js"
  },
  {
+  "id": "41ce3c6e",
+  "k": "1 card",
+  "f": "web/js/review/practicepick.js"
+ },
+ {
+  "id": "f6e40bd9",
+  "k": "Go over cards again, as often as you like. It doesn't change when they come due, and it earns nothing.",
+  "f": "web/js/review/practicepick.js"
+ },
+ {
   "id": "4fc6e7f7",
   "k": "Native",
   "f": "web/js/review/pronounce.js"
@@ -39318,6 +39398,11 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "0fab1ae0",
+  "k": "Practise again: go over any folder's cards as often as you like, without changing when they come due",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "9af752ba",

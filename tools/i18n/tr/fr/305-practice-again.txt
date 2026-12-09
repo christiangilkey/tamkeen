@@ -1,0 +1,17 @@
+# Practise again (web/js/pages/review.js, pages/vocab.js, review/practicepick.js, game/reviewplay.js; practice_again).
+a8626fcc	Entraînement : ta créature inspecte les parcelles. Rien n'y pousse.
+c9888eea	Entraînement : la ligne revient vide. Rien n'est pêché.
+38a60388	Série d'entraînement : rien n'est à revoir, voici donc les mots que tu as choisis. Rien n'y pousse.
+b8ba9414	Série d'entraînement : rien n'est à revoir, voici donc les mots que tu as choisis. Rien n'est pêché.
+58021593	Toutes les cartes du jour
+98d5bc2a	S'entraîner encore
+2018fb6f	rien à travailler
+ac1e5dc2	Série d'entraînement terminée
+e4ab5460	Aucune carte à travailler
+4ba1130b	Encore
+9788af96	Autres cartes
+e83b5b7a	{0} {1} · {2} min{3}
+455b6e88	S'entraîner encore : revois les cartes de ce dossier une fois de plus. Cela ne change pas leur date de révision et ne rapporte rien
+09959e68	Retravailler ce dossier
+41ce3c6e	1 carte
+f6e40bd9	Revois des cartes aussi souvent que tu veux. Cela ne change pas leur date de révision et ne rapporte rien.

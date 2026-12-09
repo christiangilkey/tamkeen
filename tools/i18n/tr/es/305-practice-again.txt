@@ -1,0 +1,17 @@
+# Practise again (web/js/pages/review.js, pages/vocab.js, review/practicepick.js, game/reviewplay.js; practice_again).
+a8626fcc	Práctica: tu criatura revisa las parcelas. No crece nada.
+c9888eea	Práctica: el sedal vuelve vacío. No se pesca nada.
+38a60388	Ronda de práctica: no toca nada, así que estas son tus palabras elegidas. No crece nada.
+b8ba9414	Ronda de práctica: no toca nada, así que estas son tus palabras elegidas. No se pesca nada.
+58021593	Todas las tarjetas de hoy
+98d5bc2a	Practicar otra vez
+2018fb6f	nada que practicar
+ac1e5dc2	Ronda de práctica terminada
+e4ab5460	No hay tarjetas para practicar
+4ba1130b	Otra vez
+9788af96	Otras tarjetas
+e83b5b7a	{0} {1} · {2} min{3}
+455b6e88	Practicar otra vez: repasa las tarjetas de esta carpeta una vez más. No cambia cuándo te tocan y no gana nada
+09959e68	Practicar esta carpeta otra vez
+41ce3c6e	1 tarjeta
+f6e40bd9	Repasa tarjetas otra vez, tantas veces como quieras. No cambia cuándo te tocan y no gana nada.
