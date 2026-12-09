@@ -1,0 +1,6 @@
+# The pond beside the cards: some fish take more reels (one answered card a reel), 2026-12-08
+54a553c3	回答这张卡片,把它拉近。
+373f7631	上钩了!还要收线:{0} 次
+8b5c3a7c	它在挣扎!还要收线:{0} 次
+402ef37b	更大的鱼:要 2、3 或 4 张卡片才能拉上来
+8bec7b41	翻一张卡片:每次回答都会把鱼拉近。大鱼需要更多次。

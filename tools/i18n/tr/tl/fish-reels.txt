@@ -1,0 +1,6 @@
+# The pond beside the cards: some fish take more reels (one answered card a reel), 2026-12-08
+54a553c3	Sagutin ang kard na ito para mahila ito.
+373f7631	Nakabingwit! Natitirang hila: {0}
+8b5c3a7c	Lumalaban ito! Natitirang hila: {0}
+402ef37b	Mas malaking isda: 2, 3 o 4 na kard para mahila
+8bec7b41	Baligtarin ang kard: bawat sagot ay humihila sa isda. Mas marami ang kailangan ng malalaking isda.

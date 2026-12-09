@@ -1,0 +1,6 @@
+# The pond beside the cards: some fish take more reels (one answered card a reel), 2026-12-08
+54a553c3	Responda a este cartão para recolhê-lo.
+373f7631	Fisgou! Recolhidas que faltam: {0}
+8b5c3a7c	Está lutando! Recolhidas que faltam: {0}
+402ef37b	Um peixe maior: 2, 3 ou 4 cartões para recolher
+8bec7b41	Vire um cartão: cada resposta recolhe o peixe. Peixes maiores pedem mais.

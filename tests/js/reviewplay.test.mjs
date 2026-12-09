@@ -107,16 +107,16 @@ test("one card answered docked changes the card, XP, glow, goal and roll exactly
 });
 
 test("the game's reward is the same for either answer, and an answer taken back and given again acts once", () => {
-  const fish = fn(src("js/game/fishing-ui.js"), "  async function reviewCatch(luck, topTier = Infinity) {", "\n  // ----- changing pond");
+  const fish = fn(src("js/game/fishing-ui.js"), "  async function reviewCatch(luck, topTier = Infinity, last = false) {", "\n  // ----- changing pond");
   const farm = fn(src("js/game/farmpage.js"), "  async function reviewTend(luck, topTier = Infinity) {", "\n  // ----- the buttons");
   for (const [name, f] of [["catch", fish], ["tend", farm]]) {
     assert.doesNotMatch(f, /remembered|rating|correct\b/, `${name}: nothing in it looks at the answer`);
     assert.doesNotMatch(f, /answerQuestion\(|record\(game/, `${name}: the card is the reviewer's, not recorded again`);
   }
-  assert.match(src("js/game/fishing-ui.js"), /act: \(a, luck\) => reviewCatch\(luck, a\.practice \? PRACTICE_TOP_TIER : Infinity\)/);
+  assert.match(src("js/game/fishing-ui.js"), /act: \(a, luck\) => reviewCatch\(luck, a\.practice \? PRACTICE_TOP_TIER : Infinity, !!a\.last\)/);
   assert.match(src("js/game/farmpage.js"), /act: \(a, luck\) => reviewTend\(luck, a\.practice \? PRACTICE_TOP_TIER : Infinity\)/);
   assert.match(farm, /water\(game, job\.key, true\)/, "a full watering either way");
-  assert.match(fish, /rollTier\(DUE_LUCK \* luckOf\(game, pondId\) \* \(golden\(game\) > 0 \? GOLDEN_LUCK : 1\) \* luck\)/, "the pond's luck, not the answer's");
+  assert.match(fish, /rollTier\(DUE_LUCK \* luckOf\(game, pondId\) \* \(golden\(game\) > 0 \? GOLDEN_LUCK : 1\) \* luck \* reelLuck\(reels\)\)/, "the pond's luck, not the answer's");
   // Undo: the reviewer marks the answer given again, and the game skips it
   const r = src("js/pages/review.js");
   assert.match(fn(r, "  function takeBack() {", "\n  /** A spot check"), /retaken\.add\(uid\);/);
@@ -169,7 +169,7 @@ test("spot checks: about 1 in 6 Remembered cards, a couple of cards later, four 
   assert.deepEqual(waiting, [{ word: "y", at: 4 }]);
   // the docked reviewer waits while one is open (openReview's hold), and there is no speech check anywhere
   const rp = src("js/game/reviewplay.js");
-  assert.match(rp, /hold: \(\) => !!checking \|\| !!practice,/);
+  assert.match(rp, /hold: \(\) => !!checking \|\| !!practice \|\| covers > 0,/); // (covers: a big catch has the screen)
   const r = src("js/pages/review.js");
   for (const f of ["  async function flip() {", "  async function grade(rating, from = \"\") {", "  function takeBack() {"]) assert.match(fn(r, f, "\n  }\n"), /hold\(\)/, f);
   assert.doesNotMatch(src("js/game/spotcheck.js") + rp, /SpeechRecognition|hearmic|listenrec|getUserMedia/, "the owner's 4: no voice checks");

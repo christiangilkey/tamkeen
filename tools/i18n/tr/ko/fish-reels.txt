@@ -1,0 +1,6 @@
+# The pond beside the cards: some fish take more reels (one answered card a reel), 2026-12-08
+54a553c3	이 카드에 답해서 끌어당기세요.
+373f7631	걸렸다! 남은 릴: {0}
+8b5c3a7c	버티고 있어요! 남은 릴: {0}
+402ef37b	더 큰 물고기: 끌어올리는 데 카드 2, 3, 4장
+8bec7b41	카드를 뒤집으세요: 답할 때마다 물고기를 끌어당깁니다. 큰 물고기는 더 많이 필요합니다.

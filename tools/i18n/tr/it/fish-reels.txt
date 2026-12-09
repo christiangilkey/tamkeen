@@ -1,0 +1,6 @@
+# The pond beside the cards: some fish take more reels (one answered card a reel), 2026-12-08
+54a553c3	Rispondi a questa carta per recuperarlo.
+373f7631	Ha abboccato! Recuperi rimasti: {0}
+8b5c3a7c	Sta lottando! Recuperi rimasti: {0}
+402ef37b	Un pesce più grande: 2, 3 o 4 carte per recuperarlo
+8bec7b41	Gira una carta: ogni risposta recupera il pesce. I pesci più grandi ne richiedono di più.

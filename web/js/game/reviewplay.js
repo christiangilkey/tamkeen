@@ -7,7 +7,7 @@
 // game on a phone and beside it on a computer: the same cards and scheduling, answers, Undo, editing, audio, notes and
 // mnemonics, the Important mark, rolls, XP, glow, the day's goal and the reviewer's settings, because it is the same code.
 // The game only reacts: a card turned gets it ready (a cast, a walk to the next plot), and each card answered plays one
-// game moment (a catch, a watering, a harvest, a planting), the same for "Remembered" and "Not remembered", so an
+// game moment (a reel on the fish, a watering, a harvest, a planting), the same for "Remembered" and "Not remembered", so an
 // honest "Not remembered" never costs anything in the game. About one "Remembered" card in six gets a spot check a
 // couple of cards later (game/spotcheck.js): the word and four meanings, 8 seconds. Right is "Sharp!" and a
 // luckier next catch or harvest; wrong, that card becomes "Not remembered" (nothing else). The memory calls meter, how
@@ -152,6 +152,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   let checking = null;    // the check on screen: {q, word, buttons, done, timer, shownAt}
   let moments = Promise.resolve(); // the game's moments, one after another
   let practising = practiseChosen; // a "Practise again" round is on (practice_again): no spot checks, no luck to show
+  let covers = 0;         // game moments that have the whole screen (a big catch): the cards and the spot checks wait under them
 
   function doing(text) { if (text && !closed) bar.querySelector(".rp-doing").textContent = text; }
   // The spot checks' meter (the owner, 2026-11-28, who didn't see what "Memory calls 80%" did): what it is and what it
@@ -257,6 +258,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
 
   /** A spot check on `word`: its four meanings over the cards; the cards wait for it under it (openReview's `hold`). */
   function ask(word) {
+    if (covers > 0 && !closed && !checking) { setTimeout(() => ask(word), 300); return; } // (once the big catch is put away)
     const q = closed || checking ? null : checkFor(word, vocab);
     if (!q) return;
     box.innerHTML = `<div class="rp-check-head"><b>${icon("type_spark", 16)}<span>Spot check</span></b><span class="rp-check-left" translate="no"></span></div>
@@ -518,7 +520,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     onClose: () => end(),
     onTurn: (v) => { try { doing(turn(v)); } catch { /* the cards go on */ } },
     onAnswer: answered,
-    hold: () => !!checking || !!practice,
+    hold: () => !!checking || !!practice || covers > 0,
     onPractice: feature("practice_round") ? () => startPractice() : null, // ("Keep playing" on the summary)
     // (prototype "practice_again": a practice round straight away on the chosen folders when nothing is due; and the
     // summary's Practise again offers them first)
@@ -531,7 +533,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   });
   if (!handle) { end(true); return null; }
   paintCalls();
-  if (waiting) doing(kind === "farm" ? t("Turn a card: each answer tends a plot.") : t("Turn a card: each answer lands a fish."));
+  if (waiting) doing(kind === "farm" ? t("Turn a card: each answer tends a plot.") : t("Turn a card: each answer reels a fish in. Bigger fish take more."));
   else if (practiseChosen) doing(kind === "farm" ? t("Practice round: nothing is due, so these are your chosen words. Nothing grows from them.")
     : t("Practice round: nothing is due, so these are your chosen words. Nothing is caught."));
 
@@ -553,5 +555,13 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     wrap.classList.remove("rp-on");
     if (!quiet) ended();
   }
-  return { close: () => { if (!closed) handle.close(); }, reviewing: () => !closed };
+  return { close: () => { if (!closed) handle.close(); }, reviewing: () => !closed,
+    /** A game moment has the whole screen until `done` settles (a big catch, until it is tapped away): the cards and
+     * their clocks wait under it, and no spot check opens. */
+    cover(done) {
+      covers++;
+      Promise.resolve(done).catch(() => {}).then(() => { covers = Math.max(0, covers - 1); });
+    },
+    /** Resolves once no spot check is on screen: a moment that takes the screen waits its turn, never over a timed question. */
+    quiet: () => new Promise((r) => { const look = () => (closed || !checking ? r() : setTimeout(look, 150)); look(); }) };
 }

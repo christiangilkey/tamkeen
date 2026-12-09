@@ -859,3 +859,112 @@ test("Sell all asks once first, in the app's own popup, with the count and the c
   assert.equal(box.match(/sellAll\(game\)/g).length, 1, "sold only by the popup's Sell button");
   assert.doesNotMatch(src, /\bconfirm\(/, "never the browser's own confirm box");
 });
+
+test("a catch beside the cards is shown big: over the pond, or the whole screen until tapped for the best ones", async () => {
+  const { CATCH_HOLD, CATCH_SHOW, UNTIL_TAPPED, catchHold, catchShow } = await import("../../web/js/game/fishing.js");
+  const { EPIC, RARE } = await import("../../web/js/game/loot.js");
+  const { readFileSync } = await import("node:fs");
+  assert.equal(CATCH_SHOW, "best", "the owner's pick");
+  // Common to Rare: over the pond, gone by itself. Epic and better, a new kind, a pond guardian: the whole screen.
+  for (let tier = 0; tier <= RARE; tier++) assert.equal(catchShow({ tier }), "pond");
+  for (let tier = EPIC; tier < TIERS.length; tier++) assert.equal(catchShow({ tier }), "whole");
+  assert.equal(catchShow({ tier: 0, newKind: true }), "whole");
+  assert.equal(catchShow({ tier: 0, guardian: true }), "whole");
+  // A practice round's catch never takes the screen: a timed question is on it.
+  for (const mode of ["best", "all", "pond"]) assert.equal(catchShow({ tier: EPIC, newKind: true, guardian: true, practice: true }, mode), "pond");
+  // The other two ways it could go.
+  assert.equal(catchShow({ tier: 0 }, "all"), "whole");
+  assert.equal(catchShow({ tier: EPIC, newKind: true }, "pond"), "pond");
+  assert.equal(catchHold(0), CATCH_HOLD);
+  assert.equal(catchHold(EPIC, "pond"), CATCH_HOLD * 2);
+  assert.ok(CATCH_HOLD >= 1800, "long enough to see the fish (the chip's 1.4 s was 'too quick')");
+  assert.ok(UNTIL_TAPPED >= 600000);
+  // The pond: no small chip any more; the whole screen waits for a tap with the cards held under it, never over a spot
+  // check; and a round that gives nothing ("Practise again") still shows no catch.
+  const src = readFileSync(new URL("../../web/js/game/fishing-ui.js", import.meta.url), "utf8");
+  const at = src.indexOf("async function reviewCatch(");
+  const body = src.slice(at, src.indexOf("async function practiceStep(", at));
+  assert.ok(!/mode: "chip"/.test(body), "not the chip");
+  assert.match(body, /catchShow\(\{ tier, newKind: got\.newKind, guardian: guard, practice: topTier !== Infinity, reels \}\)/);
+  assert.match(body, /await rp\.quiet\(\);[\s\S]*reveal\(wrap,[\s\S]*hold: UNTIL_TAPPED[\s\S]*rp\.cover\(shown\);\s*await shown;/);
+  assert.match(body, /reveal\(\$\("\.fish-stage"\),[\s\S]*hold: catchHold\(tier\), keys: false, hint: false/);
+  const again = src.slice(src.indexOf("async function againCast("), src.indexOf("async function againCast(") + 900);
+  assert.ok(!/reveal\(|land\(/.test(again), "a practice-again answer lands and shows nothing");
+  const rp = readFileSync(new URL("../../web/js/game/reviewplay.js", import.meta.url), "utf8");
+  assert.match(rp, /hold: \(\) => !!checking \|\| !!practice \|\| covers > 0/, "the cards and their clocks wait under it");
+  assert.match(rp, /if \(covers > 0 && !closed && !checking\) \{ setTimeout\(\(\) => ask\(word\), 300\); return; \}/, "and no spot check opens under it");
+});
+
+test("beside the cards some fish are harder to land: reels by the fish's size, one answered card a reel, every reel adds luck", async () => {
+  const { GUARDIAN_REELS, REEL_GROWTH, REEL_LEN, catchShow, reelLuck, reelPull, reelsFor } = await import("../../web/js/game/fishing.js");
+  const { EPIC, LEGENDARY, RARE, chances } = await import("../../web/js/game/loot.js");
+  // the owner's pick 2A: a small fish 1 reel, a middling one 2, a big one 3, a pond's guardian 4
+  for (const f of FISH) assert.equal(reelsFor(f.id), f.guardian ? 4 : f.size, f.id);
+  assert.equal(GUARDIAN_REELS, 4);
+  assert.equal(reelsFor("no such fish"), 1);
+  for (const p of PONDS) assert.deepEqual([...new Set(fishOf(p.id).map((f) => reelsFor(f.id)))].sort(), [1, 2, 3, 4], `${p.id}: easy fish and hard ones`);
+  // the shadow shows what you are in for: longer for each reel, the lengths of the four classes
+  assert.deepEqual(REEL_LEN, Object.values(SHADOWS).map((s) => s.len));
+  // a due word's fish: about two cards each
+  for (const p of PONDS) {
+    const mean = Object.entries(kindOdds(p.id, "m")).reduce((a, [id, share]) => a + share * reelsFor(id), 0);
+    assert.ok(mean > 1.6 && mean < 2.1, `${p.id}: ${mean} cards a fish`);
+  }
+  // 4A, "every reel adds luck": the roll is at as many times the luck as the reels it took...
+  assert.deepEqual([0, 1, 2, 3, 4, 9, NaN, undefined].map(reelLuck), [1, 1, 2, 3, 4, 4, 1, 1]);
+  // ...so, card for card, Epic and better are found as often as when every card landed a fish (and Rare too, until
+  // at the highest luck the better tiers take its place: loot.js chances), with fewer Commons to make up the count
+  for (const luck of [2, 2.5, 3.4]) {
+    for (const reels of [2, 3, 4]) {
+      const one = chances(luck), many = chances(luck * reelLuck(reels));
+      for (let tier = EPIC; tier <= LEGENDARY; tier++) assert.ok(Math.abs(many[tier] / reels - one[tier]) < 1e-12, `luck ${luck}, ${reels} reels, tier ${tier}`);
+      assert.ok(many[0] <= one[0], "never more Commons");
+    }
+  }
+  for (const reels of [2, 3]) assert.ok(Math.abs(chances(2 * reels)[RARE] / reels - chances(2)[RARE]) < 1e-12, "Rare too at a due card's luck");
+  // and it is a little longer for each reel after the first
+  const cm = (reels) => land(hatched(), { pond: "tide", sp: "ray", tier: 3, reels }, () => 0.5, T0).fish.cm;
+  assert.equal(cm(1), land(hatched(), { pond: "tide", sp: "ray", tier: 3 }, () => 0.5, T0).fish.cm, "one reel: as before");
+  assert.ok(Math.abs(cm(3) / cm(1) - (1 + 2 * REEL_GROWTH)) < 0.01);
+  assert.ok(cm(4) > cm(3) && cm(3) > cm(2) && cm(2) > cm(1));
+  // closer with each reel: from where it bit (0) to the dock (1)
+  assert.deepEqual([reelPull(1, 2), reelPull(1, 4), reelPull(3, 4), reelPull(3, 3), reelPull(5, 3), reelPull(0, 0)], [0.5, 0.25, 0.75, 1, 1, 1]);
+  // a fish that was a fight takes the whole screen when it is landed; a small one on its one reel goes by on its own
+  assert.equal(catchShow({ tier: 0, reels: 1 }), "pond");
+  for (const reels of [2, 3, 4]) assert.equal(catchShow({ tier: 0, reels }), "whole");
+  assert.equal(catchShow({ tier: 0, reels: 3, practice: true }), "pond", "never over a timed question");
+  assert.equal(catchShow({ tier: EPIC, reels: 1 }), "whole");
+
+  const src = readFileSync(new URL("../../web/js/game/fishing-ui.js", import.meta.url), "utf8");
+  const at = src.indexOf("async function reviewCatch(");
+  const body = src.slice(at, src.indexOf("async function tug(", at));
+  // one answered card is one reel: the fish stays on the line between cards, and its last reel lands it
+  assert.match(body, /hooked = \{ sh: bit, sp: kind, need: topTier !== Infinity \? 1 : reelsFor\(kind\), done: 0, from: \{ \.\.\.sc\.bob \} \};/);
+  assert.match(body, /hk\.done\+\+;\n\s+if \(hk\.done < hk\.need && !last\) \{[^\n]*\n\s+await tug\(hk\);/);
+  assert.ok(body.indexOf("await tug(hk)") < body.indexOf("rollTier("), "nothing is rolled or kept until it is landed");
+  assert.match(body, /lucky: false \};/, "a spot check's luck is kept for the landing");
+  assert.match(body, /rollTier\(DUE_LUCK \* luckOf\(game, pondId\) \* \(golden\(game\) > 0 \? GOLDEN_LUCK : 1\) \* luck \* reelLuck\(reels\)\)/);
+  assert.match(body, /land\(game, \{ pond: pondId, sp, tier, reels \}\)/);
+  // 3A: "Not remembered" reels like any answer: nothing in it looks at the answer, and no fish gets away
+  assert.doesNotMatch(body, /remembered|rating|correct\b|escape\(|away\(/);
+  // the deck's last card lands whatever is on the line (pages/review.js tells it)
+  assert.match(src, /act: \(a, luck\) => reviewCatch\(luck, a\.practice \? PRACTICE_TOP_TIER : Infinity, !!a\.last\)/);
+  assert.match(readFileSync(new URL("../../web/js/pages/review.js", import.meta.url), "utf8"), /onAnswer\(\{ word, uid, rating, remembered, entry, lucky, earned, redo, last: !todo\.length \}\)/);
+  // a card turned with a fish on the line casts nothing; a reel is never a tap (the cards cast and reel)
+  assert.match(src, /function reviewCast\(\) \{\n\s+if \(hooked && !closed\) return t\("Answer this card to reel it in\."\);/);
+  assert.match(src, /canvas\.addEventListener\("pointerdown", \(e\) => \{\n\s+if \(e\.button \|\| rp\) return;/);
+  // each reel is drawn: the fish runs out, is hauled a step closer, and the rod stays bent until the next card
+  const tug = src.slice(src.indexOf("async function tug("), src.indexOf("function letGo("));
+  assert.match(tug, /setMode\("fight"\);/);
+  assert.match(tug, /const k = reelPull\(hk\.done, hk\.need\);\n\s+const to = \{ x: lerp\(hk\.from\.x, end\.x, k\), y: lerp\(hk\.from\.y, end\.y, k\) \};/);
+  assert.doesNotMatch(tug, /land\(|rollTier|saveGame|coins|pearls/, "a reel pays nothing by itself");
+  assert.match(src, /if \(hooked && hooked\.need > 1\) \{/, "its reels show over the bobber");
+  assert.match(src, /const lenOf = \(s\) => \(rp && s\.sp \? REEL_LEN\[reelsFor\(s\.sp\) - 1\] : SHADOWS\[s\.cls\]\.len\);/);
+  // 5A: "Keep playing" as it was: one answer casts, the next lands (one reel, Common or Uncommon at most) or loses it
+  const practice = src.slice(src.indexOf("async function practiceStep("), src.indexOf("async function againCast("));
+  assert.match(practice, /const step = practiceTurn\(!!sc\.bob, right\);\n\s+if \(step === "cast"\) return \{ text: reviewCast\(\) \};\n\s+if \(step === "land"\) return reviewCatch\(1, PRACTICE_TOP_TIER\);/);
+  // leaving, or changing pond, with a fish between reels costs nothing: nothing had been rolled or kept
+  assert.match(src, /hooked = null; \/\/ \(a fish between reels beside the cards/);
+  const go = src.slice(src.indexOf("function letGo("), src.indexOf("function letGo(") + 500);
+  assert.doesNotMatch(go, /escape\(|saveGame|land\(/);
+});

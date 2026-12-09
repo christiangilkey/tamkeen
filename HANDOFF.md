@@ -11240,6 +11240,53 @@ The owner's plan: `tamkeen-plans/farming-plan.md` sections 4 and 5. Rules in `we
 
 ## Review while you play (prototype `review_play`, 2026-11-28, "Farm & habitat" side session)
 
+**The catch beside the cards is a big moment again, and the creature no longer flickers (2026-12-08, the owner: "The
+creature is flickering a lot in this screen... fish don't feel like a big reward anymore... It's just like a small
+box. The way it used to be was better, to where it like would take over the screen and it would pull it up and show
+you... It feels like it's too quick").**
+- *Flicker* (d7bfb8ec1): no creature has a drawing for cast, wait, reel, catch or cheer, so each played its idle, begun
+  again at every `setMode`: the breathing jumped to its first frame and the eyes shut for 150 ms (the idle's blink is
+  at the start of its first loop), about five times a card. `render.actionPose(look, name, now, since)` keeps an
+  undrawn action on the idle's one clock; one with a drawing still plays from `since`. `creatureFrame` shows the
+  picture drawn last while a new pose is composed (it used to show whichever frame was made first).
+- *The catch* (`fishing.js` `CATCH_SHOW`, `catchShow`, `catchHold`; `fishing-ui.js` `reviewCatch`): the small chip
+  (1.4 s) is gone. The fish is reeled in at three quarters of the usual time (the full time for one that takes the
+  screen), then shown by the shared reveal in its big form: over the pond for `CATCH_HOLD` (2 s), with no "Tap to
+  continue" (`hint: false`) and the keyboard left to the cards; or, for Epic and better, a new kind of fish and a pond
+  guardian, and any fish that took two reels or more (below), over the whole pond dialog (`wrap`) until tapped
+  (`UNTIL_TAPPED`). The owner saw it and said "The big catch screen looks good". `CATCH_SHOW` "all" (every catch waits for a tap) and
+  "pond" (none does) are the two other ways the owner was offered; change the constant and the first assert of the
+  test "a catch beside the cards is shown big" (`tests/js/fishing.test.mjs`).
+- *The cards under it* (`reviewplay.js`): the handle `dockReview` returns has `cover(promise)` (while it is pending
+  the reviewer's `hold` is true, so no card turns or is answered, its countdown waits, and `ask` puts a spot check off)
+  and `quiet()` (resolves once no spot check is on screen: the big catch waits for it, the fish held up meanwhile). A
+  practice round's catch ("Keep playing": `topTier` finite) never takes the screen, and a "Practise again" answer
+  still shows no catch at all (`againCast`).
+- *The reels* (the owner the same day: "maybe certain fish should take more tugs, and that should be animated to
+  where like they're trying to reel it in closer for certain like harder fish ... some are easier and take less
+  reels, others are harder and take more reels. And once you actually get the fish, it'll be like a bigger reward
+  where it shows you the screen with it on it"; his picks from four pictures in the main chat's notes folder
+  `fishing-feel`: reels by the fish's size, "It reels like any answer" for Not remembered, "Yes, every reel adds
+  luck", and "Leave, keep playing as it is"). Rules in `fishing.js` under "reels": `reelsFor(sp)` is the fish's own
+  `size` (1 to 3, a guardian `GUARDIAN_REELS` 4), `reelLuck(reels)` multiplies the roll's luck by the reels (every
+  tier above Common is as likely as the luck is high, so card for card Epic and better turn up as often as when each
+  card landed a fish; a test checks it), `REEL_GROWTH` makes it 5% longer a reel (`land`'s new `reels`), `reelPull`
+  is how far in it is, `REEL_LEN` the shadow's length by reels. In `fishing-ui.js`: `hooked` ({sh, sp, need, done,
+  from}) is the fish on the line between cards; `reviewCatch(luck, topTier, last)` hooks on the first answer, and
+  each answer is `done++`: not the last reel, `tug()` (mode "fight": the fish runs out, is hauled to its next place,
+  the rod stays bent, gold marks over the bobber) and it returns `lucky: false` so a passed spot check's luck is kept
+  for the landing; the last reel rolls, lands and shows it as before. A card turned with a fish on (`reviewCast`)
+  casts nothing. The line goes out to any swimming fish, no longer always the biggest (the same word's shadow comes
+  back after a catch, so the biggest was the same fish all day). `lenOf(s)` draws each shadow as long as its fish is
+  hard. `pages/review.js` tells `onAnswer` `last` (no card left), and the pond lands the fish then whatever reels it
+  had left. Nothing is rolled, kept or paid before the landing, so leaving or changing pond mid-fight (`letGo`) costs
+  nothing. "Keep playing" (`practiceStep`) is as it was: one reel, and a wrong answer there still loses the fish.
+  Five new sentences, translated in `tools/i18n/tr/<code>/fish-reels.txt`.
+- Not handled: the flashcards' own big find (Epic and better, in the card's place) at the same moment as a whole-screen
+  catch: the catch covers it, and the first key or tap puts the one registered first away.
+- Checked in a hidden phone-size browser (390x844) with a scratch driver built on `tools/design/steady.py`; not on a
+  real phone.
+
 The owner's words: the split view "absolutely must have all the same functionality and allow the user to get just as
 much from playing a game as they would from using the normal vocab reviewer"; his answers "1 yes, 2 yes 3 yes 4 no";
 and "Side by side on computer stacked on phone and four meanings only for spot checks".

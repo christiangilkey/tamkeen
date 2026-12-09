@@ -1,0 +1,6 @@
+# The pond beside the cards: some fish take more reels (one answered card a reel), 2026-12-08
+54a553c3	Réponds à cette carte pour le ramener.
+373f7631	Ça mord ! Tours de moulinet restants : {0}
+8b5c3a7c	Il se débat ! Tours de moulinet restants : {0}
+402ef37b	Un plus gros poisson : 2, 3 ou 4 cartes pour le ramener
+8bec7b41	Retourne une carte : chaque réponse ramène le poisson. Les gros poissons en demandent plus.

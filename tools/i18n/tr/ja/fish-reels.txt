@@ -1,0 +1,6 @@
+# The pond beside the cards: some fish take more reels (one answered card a reel), 2026-12-08
+54a553c3	このカードに答えて引き寄せよう。
+373f7631	かかった!あと{0}回
+8b5c3a7c	あばれている!あと{0}回
+402ef37b	大きい魚:引き寄せるのにカード2、3、4枚
+8bec7b41	カードをめくろう:答えるたびに魚を引き寄せます。大きい魚ほど多くかかります。

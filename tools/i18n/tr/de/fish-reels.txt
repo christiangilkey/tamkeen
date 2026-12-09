@@ -1,0 +1,6 @@
+# The pond beside the cards: some fish take more reels (one answered card a reel), 2026-12-08
+54a553c3	Beantworte diese Karte, um ihn einzuholen.
+373f7631	Angebissen! Noch einzuholen: {0}
+8b5c3a7c	Er wehrt sich! Noch einzuholen: {0}
+402ef37b	Ein größerer Fisch: 2, 3 oder 4 Karten zum Einholen
+8bec7b41	Dreh eine Karte um: Jede Antwort holt den Fisch ein Stück ein. Größere Fische brauchen mehr.

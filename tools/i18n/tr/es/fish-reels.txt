@@ -1,0 +1,6 @@
+# The pond beside the cards: some fish take more reels (one answered card a reel), 2026-12-08
+54a553c3	Responde esta tarjeta para recogerlo.
+373f7631	¡Picó! Recogidas que faltan: {0}
+8b5c3a7c	¡Se resiste! Recogidas que faltan: {0}
+402ef37b	Un pez más grande: 2, 3 o 4 tarjetas para recogerlo
+8bec7b41	Gira una tarjeta: cada respuesta recoge el pez. Los peces grandes piden más.

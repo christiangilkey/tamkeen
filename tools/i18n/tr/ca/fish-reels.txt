@@ -1,0 +1,6 @@
+# The pond beside the cards: some fish take more reels (one answered card a reel), 2026-12-08
+54a553c3	Respon aquesta targeta per recollir-lo.
+373f7631	Ha picat! Recollides que falten: {0}
+8b5c3a7c	Es resisteix! Recollides que falten: {0}
+402ef37b	Un peix més gros: 2, 3 o 4 targetes per recollir-lo
+8bec7b41	Gira una targeta: cada resposta recull el peix. Els peixos grossos en demanen més.

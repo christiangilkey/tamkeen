@@ -23445,6 +23445,26 @@
   "f": "web/js/game/fishing-ui.js"
  },
  {
+  "id": "54a553c3",
+  "k": "Answer this card to reel it in.",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "373f7631",
+  "k": "Hooked! Reels left: {0}",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "8b5c3a7c",
+  "k": "It's fighting! Reels left: {0}",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
+  "id": "402ef37b",
+  "k": "A bigger fish: 2, 3 or 4 cards to reel in",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
   "id": "316262b1",
   "k": "Hold on! One more",
   "f": "web/js/game/fishing-ui.js"
@@ -28695,8 +28715,8 @@
   "f": "web/js/game/reviewplay.js"
  },
  {
-  "id": "31ff88b9",
-  "k": "Turn a card: each answer lands a fish.",
+  "id": "8bec7b41",
+  "k": "Turn a card: each answer reels a fish in. Bigger fish take more.",
   "f": "web/js/game/reviewplay.js"
  },
  {

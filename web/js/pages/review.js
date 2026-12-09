@@ -202,7 +202,7 @@ async function play(el, frames, options) {
  * same way (the one `grade` below), drawn in a box of the game's page instead of over the whole screen:
  *   dock         the box to draw it in (null: over the whole screen, as from the Vocab page)
  *   onTurn       (word) => void, told as a card is turned (the game casts, or walks to its plot)
- *   onAnswer     ({word, uid, rating, remembered, entry, lucky, earned, redo}) => void, told after each answer has done
+ *   onAnswer     ({word, uid, rating, remembered, entry, lucky, earned, redo, last}) => void, told after each answer has done
  *                everything it does in the full-screen reviewer; `redo`: it answers again a card whose answer was
  *                taken back (Undo), so the game doesn't act a second time for it
  *   hold         () => boolean: while true (a spot check is open in the game) the cards wait: no turning, no answer,
@@ -1130,7 +1130,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     header();
     // Docked beside a game: the game plays its moment for this answer, everything above done as always.
     const redo = retaken.delete(uid);
-    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry, lucky, earned, redo }); } catch { /* the game must never stop the cards */ } }
+    // (`last`: no card is left after this one, so a game finishes what it has under way: the pond lands its fish)
+    if (onAnswer) { try { onAnswer({ word, uid, rating, remembered, entry, lucky, earned, redo, last: !todo.length }); } catch { /* the game must never stop the cards */ } }
     if (remembered) { const bar = $(".rv-progress"); bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump"); }
 
     const dir = remembered ? 1 : -1;

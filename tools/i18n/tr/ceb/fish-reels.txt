@@ -1,0 +1,6 @@
+# The pond beside the cards: some fish take more reels (one answered card a reel), 2026-12-08
+54a553c3	Tubaga kining kard aron mabira kini.
+373f7631	Nakubit! Nahabiling pagbira: {0}
+8b5c3a7c	Nakigbisog kini! Nahabiling pagbira: {0}
+402ef37b	Mas dakong isda: 2, 3 o 4 ka kard aron mabira
+8bec7b41	Lisoa ang kard: matag tubag mobira sa isda. Ang dagkong isda nagkinahanglan og daghan pa.

@@ -398,9 +398,9 @@ export function pearlsOf(tier, rand) {
  * Land a fish (what hook() said it was, at the best tier its fight rolled): it goes in the basket (when the basket is
  * full, its cheapest fish is sold for you), into the Fishdex, and may hold pearls. Returns {fish, pearls, newKind,
  * newTier, longest, weekBest, sold: coins from a fish sold for room}. `back`: it was the one that got away, which is
- * no longer out there.
+ * no longer out there. `reels`: how many reels it took beside the cards (below): a little longer for each after the first.
  */
-export function land(state, { pond, sp, tier, back = false }, rand = Math.random, now = new Date()) {
+export function land(state, { pond, sp, tier, back = false, reels = 1 }, rand = Math.random, now = new Date()) {
   const f = fishingOf(state);
   const e = escapedIn(state, pond, now);
   if (e && (back || tier >= e.t)) f.escaped = null;
@@ -413,7 +413,8 @@ export function land(state, { pond, sp, tier, back = false }, rand = Math.random
     state.farm.bait--;
     state.farm.at = Math.floor(now.getTime() / 1000);
   }
-  const fish = { sp, t: tier, cm: lengthOf(sp, tier, rand), w: worth };
+  // (`reels`: a fish that took more reels beside the cards is a little longer, REEL_GROWTH)
+  const fish = { sp, t: tier, cm: Math.round(lengthOf(sp, tier, rand) * (1 + REEL_GROWTH * (reelLuck(reels) - 1)) * 10) / 10, w: worth };
   const mask = f.dex[sp] || 0;
   const newKind = !mask;
   const newTier = !(mask & (1 << tier));
@@ -621,6 +622,65 @@ export function catchBoard(rows, now = new Date()) {
     .map((r) => ({ id: r.id, name: r.name, me: !!r.me, fish: r.aquarium.best }))
     .sort((a, b) => b.fish.cm - a.fish.cm || b.fish.t - a.fish.t);
 }
+
+// ----- a catch beside the cards: how big its moment is -----
+// With the cards under the pond every answer lands a fish, and each used to be told by a small chip for a second and a
+// half (the owner, 2026-12-08: "I don't like how fish don't feel like a big reward anymore, and you don't get to see
+// the fish and stuff. It's just like a small box. The way it used to be was better, to where it like would take over
+// the screen and it would pull it up and show you... It feels like it's too quick"). Now every catch is pulled up and
+// shown big. `CATCH_SHOW` says where:
+//   "best"  over the pond for CATCH_HOLD ms, the next card readable meanwhile; Epic and better, a new kind of fish, a
+//           pond guardian and every fish that was a fight (two reels or more, below: the owner, "once you actually
+//           get the fish, it'll be like a bigger reward where it shows you the screen with it on it") take the whole
+//           screen, cards and all, until tapped. Only a small fish landed on its one reel goes by on its own;
+//   "all"   every catch takes the whole screen until tapped (as before the cards were docked: a tap more on every card);
+//   "pond"  only ever over the pond, nothing waits for a tap (the best ones stay twice as long).
+// A practice round's catches ("Keep playing": a timed question is on screen) never take the screen.
+export const CATCH_SHOW = "best";
+export const CATCH_HOLD = 2000;
+export const UNTIL_TAPPED = 3600000; // (a reveal's hold: an hour is until it is tapped)
+/** "whole" (the screen, until tapped) or "pond" (over the pond, for catchHold ms) for a catch of `tier`. */
+export function catchShow({ tier, newKind = false, guardian = false, practice = false, reels = 1 }, mode = CATCH_SHOW) {
+  if (practice || mode === "pond") return "pond";
+  if (mode === "all") return "whole";
+  return tier >= EPIC || newKind || guardian || reels >= 2 ? "whole" : "pond";
+}
+export const catchHold = (tier, mode = CATCH_SHOW) => (mode === "pond" && tier >= EPIC ? CATCH_HOLD * 2 : CATCH_HOLD);
+
+// ---------- reels: some fish are harder to land (beside the cards) ----------
+// The owner, 2026-12-08: "maybe certain fish should take more tugs, and that should be animated to where like they're
+// trying to reel it in closer for certain like harder fish, so it should be like more difficult to catch some. Well,
+// some are easier and take less reels, others are harder and take more reels. And once you actually get the fish,
+// it'll be like a bigger reward where it shows you the screen with it on it."
+// His picks the same day, from four pictures:
+//   - how many reels: by the fish's size in the water. A small fish 1, a middling one 2, a big one 3, a pond's
+//     guardian 4 (the fish's own `size`, fishdata.js: its shadow is drawn that long, REEL_LEN, so it shows what you
+//     are in for). At a due word's mix of sizes (SHADOWS.m: 35, 50, 15 in 100) that is 1.8 cards a fish;
+//   - one answered card is one reel, and never a tap: nothing in the game is paid for tapping;
+//   - "Not remembered" reels like any answer ("It reels like any answer"): an honest answer never costs anything;
+//   - are the hard fish worth more? "Yes, every reel adds luck": the catch is rolled at its luck times its reels
+//     (reelLuck). Every tier above Common is as likely as its luck is high (loot.js chances), so a fish that took three
+//     cards at three times the luck finds each rare tier as often, card for card, as three one-card fish did: fewer
+//     fish, better fish, the same Rares, Epics and pearls for the same cards. It is a little longer too (REEL_GROWTH);
+//   - "Keep playing" stays as it was ("Leave, keep playing as it is"): one answer casts, the next lands or loses it.
+// No fish gets away: the line holds between cards for as long as it takes, and the last card of the deck lands whatever
+// is on it, so no reel is ever left over.
+/** The reels a pond's guardian takes. */
+export const GUARDIAN_REELS = 4;
+/** Each reel after the first makes the fish this share longer. */
+export const REEL_GROWTH = 0.05;
+/** A shadow's length (scene pixels) by the reels its fish takes: the lengths of SHADOWS' four classes. */
+export const REEL_LEN = [11, 16, 22, 30];
+/** How many answered cards it takes to land this kind of fish: its size (1 to 3), a guardian GUARDIAN_REELS. */
+export function reelsFor(sp) {
+  const f = fishById(sp);
+  if (!f) return 1;
+  return f.guardian ? GUARDIAN_REELS : Math.max(1, Math.min(3, Math.floor(Number(f.size)) || 1));
+}
+/** The luck a fish's reels add to its roll: as many times as the reels it took (1 to GUARDIAN_REELS). */
+export const reelLuck = (reels) => Math.max(1, Math.min(GUARDIAN_REELS, Math.floor(Number(reels)) || 1));
+/** How far in the fish is after `done` of its `need` reels: 0 where it bit, 1 at the dock. */
+export const reelPull = (done, need) => (need > 0 ? Math.max(0, Math.min(1, done / need)) : 1);
 
 /** The size of a fish picture, for whoever draws one. */
 export const FISH_SIZE = FISH_ART;
