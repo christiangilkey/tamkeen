@@ -61,8 +61,14 @@ export async function importVideo(link, opts = {}) {
     // (a blocked video's name, if the caller didn't know it, from YouTube's oEmbed: asked only when Gemini is used)
     const make = blocked ? async (video) => makeGeminiCaptions(video.title ? video : { ...video, ...(await nameOf(video.videoId)) })
       : makeGeminiCaptions;
+    const web = typeof window !== "undefined" && window.TAMKEEN_WEB === true;
+    // (prototype yt_paste: on a computer the web app offers pasting YouTube's own transcript; a phone can't copy it)
+    const { feature } = await import("./prototype.js");
+    const phone = web && onPhone();
+    const paste = blocked && web && !phone && feature("yt_paste")
+      ? async (video, lines) => pasteCaptions(video.title ? video : { ...video, ...(await nameOf(video.videoId)) }, lines) : null;
     const ep = await offerGeminiCaptions(e.video, { hasKey: !!aiKey("gemini"), make,
-      reason: blocked ? "blocked" : "", web: typeof window !== "undefined" && window.TAMKEEN_WEB === true });
+      reason: blocked ? "blocked" : "", web, paste, phone: phone && feature("yt_paste") });
     if (ep) return ep;
     const quiet = new Error("");
     quiet.quiet = true;
@@ -70,6 +76,23 @@ export async function importVideo(link, opts = {}) {
     throw quiet;
   }
   return saveVideo(v);
+}
+
+/** A phone or tablet (a touch screen first): YouTube's transcript can't be copied there. */
+function onPhone() {
+  if (typeof navigator === "undefined") return false;
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "")
+    || (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches);
+}
+
+/** Keep captions made from YouTube's own transcript, copied from its page and pasted (prototype yt_paste, ytpaste.js
+ * transcriptLines). `video`: {videoId, title, channel, duration}. They are YouTube's captions, so they are kept as
+ * such (no note that they could be Gemini's). Resolves to the episode. */
+export async function pasteCaptions(video, lines) {
+  if (!Array.isArray(lines) || !lines.length) throw new Error("There's no transcript to keep.");
+  const end = lines.at(-1).end;
+  return saveVideo({ ...video, duration: Number(video.duration) > 0 ? video.duration : end,
+    language: studyLanguage(), auto: false, kind: "manual", lines });
 }
 
 /** The parts of `video` ({title, channel, duration}) worth keeping: a caller's own notes of a video, cleaned. */

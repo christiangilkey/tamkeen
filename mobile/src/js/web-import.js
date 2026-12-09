@@ -12,6 +12,7 @@ import { importUrl } from "./pageimport.js";
 import { feature } from "./prototype.js";
 import { firstAddress, sharedPage, withoutShare } from "./share-target.js";
 import { reelCode } from "./web-reels.js";
+import { isYouTubeAddress, videoId } from "./ytcaptions.js";
 
 let importing = false;
 
@@ -42,7 +43,27 @@ export async function importShared(ready) {
   if (!url) { toast("What was shared has no web address in it, so there is nothing to import.", { error: true }); return; }
   if (!ready) { toast("Choose the language you're learning first, then share the page to Tamkeen again.", { error: true }); return; }
   if (feature("reel_share") && /(^|\.)instagram\.com$/i.test(hostOf(url)) && reelCode(url)) { await addSharedReel(reelCode(url)); return; }
+  if (isYouTubeAddress(url)) { await openSharedYouTube(url); return; }
   await importAddress(url);
+}
+
+/** A YouTube link shared from the YouTube app or a browser: a video opens with its captions as words, as when tapped on
+ * the YouTube page (it went to the article importer before, which made a page of YouTube's own page); a channel or
+ * any other YouTube page opens that page's videos on the YouTube page. */
+export async function openSharedYouTube(url) {
+  const id = videoId(url);
+  if (!id) { location.hash = `#/youtube?u=${encodeURIComponent(url.replace(/^https:\/\/(m|music)\./, "https://www."))}`; return; }
+  const busy = toast("Getting captions…");
+  const done = () => { if (busy && busy.remove) busy.remove(); };
+  try {
+    const { watchVideo } = await import("./youtube.js");
+    await watchVideo(id, null, { beforeOffer: done });
+  } catch (e) {
+    // (turned down in the popup that offers another way: quiet, as on the YouTube page)
+    if (!e.quiet) toast(e.message || "Couldn't open this video.", { error: true, fix: false });
+  } finally {
+    done();
+  }
 }
 
 const hostOf = (url) => { try { return new URL(url).hostname; } catch { return ""; } };
