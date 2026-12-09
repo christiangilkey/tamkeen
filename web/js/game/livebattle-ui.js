@@ -745,7 +745,7 @@ export function runLiveBattle(setup, vocab) {
     if (AIMING && v.aiming) { // the aim moment: where the move will land if it goes now, pulsing
       warnShape("me", v.aiming.area, 0.45 + 0.15 * Math.sin(now / 80), true, moveEl("me", v.aiming.move));
       if (v.aim) drawCrosshair(v.aim, now, true);
-    } else if (AIMING && v.aim && !b.quiz && !v.me.fainted) drawCrosshair(v.aim, now, false);
+    } else if (AIMING && v.aim && (!b.quiz || WALK) && !v.me.fainted) drawCrosshair(v.aim, now, false);
     if (target) {
       ctx.strokeStyle = "rgba(255, 255, 255, .7)";
       ctx.beginPath();
@@ -2548,7 +2548,7 @@ export function runLiveBattle(setup, vocab) {
       holdTick(performance.now());
       const s = b.quiz && !WALK ? null : steer();
       if (s) { target = null; E.input(b, { move: s }); } else E.input(b, { move: null });
-      if (AIMING && !b.quiz) aimNow();
+      if (AIMING && (!b.quiz || WALK)) aimNow();
       const events = E.step(b, dt);
       if (b.quiz && !quizShown && b.quiz.q && !b.quiz.done) { if (!WALK) held.clear(); showQuiz(b.quiz); }
       else if (!b.quiz && quizShown) settle(events, null); // the time ran out

@@ -85,6 +85,7 @@ export function cleanInput(m, b, moves) {
   if ("goTo" in m) cmd.goTo = pt(m.goTo, 0, w, h);
   if ("aim" in m) cmd.aim = pt(m.aim, 0, w, h);
   if (typeof m.attack === "string" && Array.isArray(moves) && moves.includes(m.attack)) { cmd.attack = m.attack; if (m.heavy === true) cmd.heavy = true; }
+  if (m.fire === true) cmd.fire = true; // (the aim moment: fire now)
   if ("hold" in m) cmd.hold = typeof m.hold === "string" && Array.isArray(moves) && moves.includes(m.hold) ? m.hold : null;
   return cmd;
 }
@@ -374,6 +375,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
       p[k] = v;
     }
     if (cmd.attack) { p.attack = cmd.attack; if (cmd.heavy) p.heavy = true; flushInput(true); }
+    if (cmd.fire === true) { p.fire = true; flushInput(true); } // (with the aim just set: they go together)
   }
   function flushInput(force = false) {
     const p = guest$.pendingIn;

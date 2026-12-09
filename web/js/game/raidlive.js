@@ -34,7 +34,8 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
     const p = mine();
     const inst = p.inst;
     return {
-      raid: true, mode: "raid", hints: 0, aiming: null,
+      raid: true, mode: "raid", hints: 0,
+      get aiming() { return inst.aiming; },
       get quiz() {
         if (p.dodge) return Object.assign(p.dodge, { side: "foe", dodge: true });
         if (p.stone) return Object.assign(p.stone, { side: "me", stone: true, move: "word_stone" });
@@ -69,8 +70,11 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
     engine: {
       step: (bb, dt) => forMe(link.engine.step(crowd, dt)),
       answer: (bb, choice) => forMe(link.engine.answer(crowd, choice)),
-      input: (bb, cmd) => link.engine.input(crowd, cmd),
-      fire: () => [],
+      input: (bb, cmd) => {
+        if (!link.isHost() && cmd && "aim" in cmd) CB.input(crowd, { aim: cmd.aim }, me); // (my own aim, drawn here at once)
+        return link.engine.input(crowd, cmd);
+      },
+      fire: () => { link.engine.input(crowd, { fire: true }); return []; }, // (it goes off on the host, at my aim)
     },
     view: () => CB.view(crowd, me),
     result: () => CB.result(crowd, me),
@@ -100,7 +104,7 @@ export function practiceNet({ boss, team, cards = 0, v2 = false, lang = null, al
         map: makeMap(seed), boss, me, ask, v2, lang, autoAnswer: { right: 0.75, delay: 2.2 } });
       const p = crowd.byId.get(me), inst = p.inst;
       return {
-        raid: true, mode: "raid", hints: 0, aiming: null,
+        raid: true, mode: "raid", hints: 0, get aiming() { return inst.aiming; },
         get quiz() { if (p.dodge) return Object.assign(p.dodge, { side: "foe", dodge: true }); if (p.stone) return Object.assign(p.stone, { side: "me", stone: true, move: "word_stone" }); return inst.quiz; },
         get over() { return crowd.over; }, get won() { return crowd.won; }, get mine() { return inst.mine; }, get theirs() { return inst.theirs; },
         get sight() { return inst.sight; }, get quizS() { return inst.quizS; }, get width() { return crowd.width; }, get height() { return crowd.height; },
@@ -112,7 +116,7 @@ export function practiceNet({ boss, team, cards = 0, v2 = false, lang = null, al
       step: (bb, dt) => forMe(CB.step(crowd, dt)),
       answer: (bb, choice) => forMe(CB.answer(crowd, me, choice)),
       input: (bb, cmd) => CB.input(crowd, cmd, me),
-      fire: () => [],
+      fire: () => { CB.input(crowd, { fire: true }, me); return []; },
     },
     view: () => CB.view(crowd, me),
     result: () => ({ ...CB.result(crowd, me), practice: true }),

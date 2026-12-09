@@ -51,6 +51,7 @@ test("a right answer here, or another device's right verdict, hurts the one boss
   assert.ok(b.byId.get("p0").inst.quiz, "p0 is asked one of its own words");
   assert.equal(b.quizzes.p0.role, "attack");
   CB.answer(b, "p0", 0);
+  CB.input(b, { fire: true }, "p0"); // (the aim moment: fired at once, at the boss)
   run(b, 1.5);
   const after = b.boss.hp;
   assert.ok(after < full, "p0's tackle hurt the boss");
@@ -59,6 +60,7 @@ test("a right answer here, or another device's right verdict, hurts the one boss
   run(b, 0.1);
   assert.equal(b.byId.get("p1").inst.quiz.q.far, true, "p1's question is on p1's device");
   CB.remoteAnswer(b, "p1", true);
+  CB.input(b, { fire: true }, "p1");
   run(b, 1.5);
   assert.ok(b.boss.hp < after, "p1's verdict counted");
   CB.input(b, { attack: "tackle" }, "p2");
@@ -108,8 +110,49 @@ test("a question doesn't stop the player: their creature goes on moving while th
   assert.ok(CB.view(b, "p0").quiz, "and the question is still there");
   const hp = b.boss.hp;
   CB.answer(b, "p0", 0);
+  CB.input(b, { fire: true }, "p0");
   run(b, 1.5);
   assert.ok(b.boss.hp < hp, "a right answer still sets the move off");
+});
+
+test("aiming as in any battle: a right answer opens the aim moment, the creature walks on, the move goes at the aim", () => {
+  // (the owner, 2026-12-09: "you can't aim in raid battles like you can in normal battles")
+  const b = make(2);
+  b.nextBossAt = 1e9;
+  b.nextMeaningAt = 1e9;
+  const f = near(b, "p0");
+  const p0 = b.byId.get("p0").inst;
+  assert.equal(p0.aimMode, true, "the player's aim points the moves");
+  CB.input(b, { attack: "tackle" }, "p0");
+  run(b, 0.1);
+  CB.answer(b, "p0", 0);
+  assert.ok(p0.aiming, "the aim moment is open");
+  assert.equal(CB.view(b, "p0").aiming.move, "tackle");
+  const at = { x: f.x, y: f.y };
+  CB.input(b, { move: { x: 0, y: 1 } }, "p0");
+  run(b, 0.5);
+  assert.ok(Math.hypot(f.x - at.x, f.y - at.y) > 5, "it walked through the aim moment");
+  assert.ok(p0.aiming, "still aiming");
+  const pic = CB.snapshot(b);
+  assert.equal(pic.players.p0.aiming.move, "tackle", "the other devices see it");
+  const guest = make(2, { me: "p0" });
+  CB.applySnapshot(guest, JSON.parse(JSON.stringify(pic)), "p0");
+  assert.equal(guest.byId.get("p0").inst.aiming.move, "tackle", "the player's own device shows it");
+  const aim = { x: f.x, y: f.y - 80 }; // (straight up: away from the boss, which is to the right)
+  CB.input(b, { aim, fire: true }, "p0");
+  assert.equal(p0.aiming, null, "fired at once");
+  CB.input(b, { aim: null }, "p0"); // (the finger let go: the aim it fired at still counts)
+  const ev = run(b, 0.1);
+  const shot = ev.find((e) => e.kind === "projectile" && e.move === "tackle" && e.player === "p0");
+  assert.ok(shot, "the move went off, told in the next step");
+  assert.deepEqual(shot.dir, { x: 0, y: -1 }, "where it was aimed (up), not at the boss (to the right)");
+  CB.input(b, { attack: "tackle" }, "p0");
+  run(b, 0.1);
+  CB.answer(b, "p0", 0);
+  run(b, 1.6);
+  assert.equal(p0.aiming, null, "not fired: it goes by itself when the moment runs out");
+  const bot = make(2, { players: [{ id: "p0" }, { id: "p1", auto: true }].map((x, i) => ({ ...players(2)[i], ...x })) });
+  assert.equal(bot.byId.get("p1").inst.aimMoment, false, "the computer's helpers fire at once");
 });
 
 test("the boss attacks on its own, with its own moves only", () => {
