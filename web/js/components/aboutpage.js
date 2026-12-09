@@ -4,8 +4,9 @@
 //   1. Supporting studies (web/whatis-studies.md), every topic a fold that starts closed;
 //   2. Best practices: short, research-backed tips for raising DLPT reading and listening scores and OPI speaking
 //      scores, each with the part of Tamkeen to use. Written for a short attention span at about a middle-school
-//      reading level ("very succinct and short and to the point and actionable"). Translated like the rest of the app;
-//      the sources stay in English;
+//      reading level ("very succinct and short and to the point and actionable"). Translated like the rest of the app.
+//      Under each tip, the study that backs it (English): tapping it opens that study's topic in Supporting studies
+//      (the owner, 2026-12-09: proof after each claim, so students know it isn't made up);
 //   3. How to use Tamkeen (whatis-howto.md) and 4. What makes Tamkeen special (whatis-special.md), folded the same way.
 // The Markdown pages are English only (translate="no"), drawn by the changelog's little reader as before (whatis.js).
 // DLI students (dli.js dliState) get a popup once per device that takes them to Best practices (offerBestPractices,
@@ -21,66 +22,64 @@ import { foldSections } from "./whatis.js";
 /** Where Best practices is, for the popup and for links. */
 export const BEST_PRACTICES = "#/settings?s=about&show=bestpractices";
 
-/** The tips. `src` is the short citation shown after each tip (English, not translated); the full references are
- * in SOURCES. Reading and listening are the DLPT's two parts, speaking is the OPI. */
+/** The tips. Each one's `cite` is the proof shown under it (the owner, 2026-12-09: "cited underneath it ... by clicking
+ * on the study, it will bring them to the supporting studies explanation page for that study"): `who` is the short
+ * citation (English, not translated) and `sec` the "###" topic of web/whatis-studies.md that explains it. Only a study
+ * that backs that very tip is cited (tests/js/aboutpage.test.mjs checks every topic exists and names the study).
+ * Reading and listening are the DLPT's two parts, speaking is the OPI. */
+const DLPT = "What the DLPT and OPI test";
 export const BEST = [
   { id: "reading", title: "Reading scores (DLPT)", tips: [
-    { do: "Learn the most common words first.", why: "If you know almost every word on a page, you can read it.",
-      how: "Go to Content → Words. Save the ones you don't know.", src: "Nation, 2006" },
+    { do: "Learn the most common words first.", why: "Common words show up in almost everything you read.",
+      how: "Go to Content → Words. Save the ones you don't know.",
+      cite: [{ who: "Nation, 2006", sec: "The most common words first" }] },
     { do: "Do your flashcards every day.", why: "A little every day beats a lot at once.",
-      how: "Go to Vocab → Review. Finish what's due.", src: "Cepeda et al., 2006" },
+      how: "Go to Vocab → Review. Finish what's due.",
+      cite: [{ who: "Cepeda et al., 2006", sec: "Reviews spaced out over time" }] },
     { do: "Guess the meaning before you turn the card.", why: "Pulling a word out of your memory makes it stick.",
-      how: "Say the meaning in your head first. Then turn the card.", src: "Karpicke & Roediger, 2008" },
+      how: "Say the meaning in your head first. Then turn the card.",
+      cite: [{ who: "Karpicke & Roediger, 2008", sec: "Recall before you see the answer" }] },
     { do: "Read lots of easy things.", why: "Reading a lot of easy text makes you a better reader.",
-      how: "Open a book or web page where you know most words. Read for 10 minutes.", src: "Nakanishi, 2015" },
+      how: "Open a book or web page where you know most words. Read for 10 minutes.",
+      cite: [{ who: "Nakanishi, 2015", sec: "Material you choose yourself" }] },
     { do: "Read real news.", why: "The DLPT uses real texts, like news and signs.",
-      how: "Add a news site in Content → My webpages. Tap the words you don't know and save them.", src: "DLIFLC; Abraham, 2008" },
+      how: "Add a news site in Content → My webpages. Tap the words you don't know and save them.",
+      cite: [{ who: "DLIFLC", sec: DLPT }, { who: "Abraham, 2008", sec: "Tap a word for its meaning" }] },
   ] },
   { id: "listening", title: "Listening scores (DLPT)", tips: [
-    { do: "Read along while you listen.", why: "Seeing the words while you hear them helps you understand more.",
-      how: "Play a podcast. Follow the words as they light up.", src: "Chang, 2009" },
+    { do: "Read along while you listen.", why: "Reading along while you listen makes you a better listener.",
+      how: "Play a podcast. Follow the words as they light up.",
+      cite: [{ who: "Chang & Millett, 2014", sec: "Read along while you listen" }] },
     { do: "Type what you hear.", why: "Writing down what you hear trains your ear.",
-      how: "In the player, press the keyboard button. Type each line, then check it.", src: "Kiany & Shiramiry, 2002" },
-    { do: "Slow down the hard parts, then play them again.", why: "Slower speech and a second listen help you catch more.",
-      how: "Lower the speed or loop the sentence. Then go back to normal speed.", src: "Griffiths, 1992; Chang & Read, 2006" },
-    { do: "Say it right after the speaker.", why: "Copying the speaker out loud makes your listening better.",
-      how: "Play one sentence. Pause. Say it just like they did.", src: "Hamada, 2016" },
-    { do: "Listen to real news and shows every day.", why: "The DLPT uses real broadcasts. Lots of listening builds your skill.",
-      how: "Listen for 15 minutes to a podcast or video you like.", src: "DLIFLC; Renandya & Farrell, 2011" },
+      how: "In the player, press the keyboard button. Type each line, then check it.",
+      cite: [{ who: "Kiany & Shiramiry, 2002", sec: "Type what you hear" }] },
+    { do: "Slow down the hard parts.", why: "Slower speech is easier to understand.",
+      how: "Lower the speed or loop the sentence. Then go back to normal speed.",
+      cite: [{ who: "Griffiths, 1992", sec: "Slower speech" }] },
+    { do: "Say it right after the speaker.", why: "Copying the speaker out loud helps you catch the sounds.",
+      how: "Play one sentence. Pause. Say it just like they did.",
+      cite: [{ who: "Hamada, 2016", sec: "Saying it right after the speaker" }] },
+    { do: "Watch real news and shows with captions on.", why: "The DLPT uses real broadcasts. Captions in the language help you understand them.",
+      how: "Turn on captions in the language you're learning. Watch for 15 minutes.",
+      cite: [{ who: "DLIFLC", sec: DLPT }, { who: "Montero Perez et al., 2013", sec: "Learning from real podcasts, videos and books" }] },
   ] },
   { id: "speaking", title: "Speaking scores (OPI)", tips: [
     { do: "Practise the OPI out loud.", why: "Real talk, with feedback, helps you learn.",
-      how: "Go to Content → Conversation → OPI practice. Copy the prompt into an AI chat and talk.", src: "Mackey & Goo, 2007" },
-    { do: "Tell stories in the past, present and future.", why: "Higher OPI levels need you to describe things and tell stories in all three.",
-      how: "In practice, say what you did, what you do and what you will do.", src: "ILR speaking levels" },
+      how: "Go to Content → Conversation → Mock OPI. Answer out loud.",
+      cite: [{ who: "Mackey & Goo, 2007", sec: "Speaking with feedback" }] },
+    { do: "Practise the past, present and future.", why: "Getting time right is part of what moves you up the OPI scale.",
+      how: "In practice, say what you did, what you do and what you will do.",
+      cite: [{ who: "ILR speaking levels", sec: DLPT }] },
     { do: "Fix your mistakes right away.", why: "Feedback on your speaking helps you get better.",
-      how: "Read the better version the AI gives you. Then say it again the right way.", src: "Lyster & Saito, 2010" },
+      how: "Read the better version the AI gives you. Then say it again the right way.",
+      cite: [{ who: "Lyster & Saito, 2010", sec: "Speaking with feedback" }] },
     { do: "Tell the same story three times, faster each time.", why: "Saying a talk again makes you speak more smoothly.",
-      how: "Talk for 2 minutes. Then tell it again in 1½ minutes. Then in 1 minute.", src: "de Jong & Perfetti, 2011" },
+      how: "Talk for 2 minutes. Then tell it again in 1½ minutes. Then in 1 minute.",
+      cite: [{ who: "de Jong & Perfetti, 2011", sec: "Telling the same story again" }] },
     { do: "Learn whole phrases, not just words.", why: "Ready-made phrases make you sound more fluent.",
-      how: "Press and drag across a phrase to look it up. Save it as a card.", src: "Boers et al., 2006" },
+      how: "Press and drag across a phrase to look it up. Save it as a card.",
+      cite: [{ who: "Boers et al., 2006", sec: "Learning whole phrases" }] },
   ] },
-];
-
-/** The full references behind the tips (English, like the Supporting studies page). */
-export const SOURCES = [
-  "Abraham, L. B. (2008). Computer-mediated glosses in second language reading comprehension and vocabulary learning: A meta-analysis. *Computer Assisted Language Learning, 21*(3), 199–226. [https://doi.org/10.1080/09588220802090246](https://doi.org/10.1080/09588220802090246)",
-  "Boers, F., Eyckmans, J., Kappel, J., Stengers, H., & Demecheleer, M. (2006). Formulaic sequences and perceived oral proficiency: Putting a Lexical Approach to the test. *Language Teaching Research, 10*(3), 245–261. [https://doi.org/10.1191/1362168806lr195oa](https://doi.org/10.1191/1362168806lr195oa)",
-  "Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. *Psychological Bulletin, 132*(3), 354–380. [https://doi.org/10.1037/0033-2909.132.3.354](https://doi.org/10.1037/0033-2909.132.3.354)",
-  "Chang, A. C.-S. (2009). Gains to L2 listeners from reading while listening vs. listening only in comprehending short stories. *System, 37*(4), 652–663. [https://doi.org/10.1016/j.system.2009.09.009](https://doi.org/10.1016/j.system.2009.09.009)",
-  "Chang, A. C.-S., & Read, J. (2006). The effects of listening support on the listening performance of EFL learners. *TESOL Quarterly, 40*(2), 375–397. [https://doi.org/10.2307/40264527](https://doi.org/10.2307/40264527)",
-  "de Jong, N., & Perfetti, C. A. (2011). Fluency training in the ESL classroom: An experimental study of fluency development and proceduralization. *Language Learning, 61*(2), 533–568. [https://doi.org/10.1111/j.1467-9922.2010.00620.x](https://doi.org/10.1111/j.1467-9922.2010.00620.x)",
-  "Defense Language Institute Foreign Language Center. *DLPT5 familiarization guides* (the passages are taken from real sources: news, broadcasts, signs). [https://www.dliflc.edu/resources/dlpt-guides/generic-fam-guide-mc-cbt](https://www.dliflc.edu/resources/dlpt-guides/generic-fam-guide-mc-cbt)",
-  "Griffiths, R. (1992). Speech rate and listening comprehension: Further evidence of the relationship. *TESOL Quarterly, 26*(2), 385–390. [https://doi.org/10.2307/3587015](https://doi.org/10.2307/3587015)",
-  "Hamada, Y. (2016). Shadowing: Who benefits and how? Uncovering a booming EFL teaching technique for listening comprehension. *Language Teaching Research, 20*(1), 35–52. [https://doi.org/10.1177/1362168815597504](https://doi.org/10.1177/1362168815597504)",
-  "Interagency Language Roundtable. *ILR skill level descriptions: Speaking.* [https://www.govtilr.org/Skills/ILRscale2.htm](https://www.govtilr.org/Skills/ILRscale2.htm)",
-  "Karpicke, J. D., & Roediger, H. L., III. (2008). The critical importance of retrieval for learning. *Science, 319*(5865), 966–968. [https://doi.org/10.1126/science.1152408](https://doi.org/10.1126/science.1152408)",
-  "Kiany, G. R., & Shiramiry, E. (2002). The effect of frequent dictation on the listening comprehension ability of elementary EFL learners. *TESL Canada Journal, 20*(1), 57–63. [https://doi.org/10.18806/tesl.v20i1.938](https://doi.org/10.18806/tesl.v20i1.938)",
-  "Lyster, R., & Saito, K. (2010). Oral feedback in classroom SLA: A meta-analysis. *Studies in Second Language Acquisition, 32*(2), 265–302. [https://doi.org/10.1017/S0272263109990520](https://doi.org/10.1017/S0272263109990520)",
-  "Mackey, A., & Goo, J. (2007). Interaction research in SLA: A meta-analysis and research synthesis. In A. Mackey (Ed.), *Conversational interaction in second language acquisition* (pp. 407–452). Oxford University Press.",
-  "Nakanishi, T. (2015). A meta-analysis of extensive reading research. *TESOL Quarterly, 49*(1), 6–37. [https://doi.org/10.1002/tesq.157](https://doi.org/10.1002/tesq.157)",
-  "Nation, I. S. P. (2006). How large a vocabulary is needed for reading and listening? *Canadian Modern Language Review, 63*(1), 59–82. [https://doi.org/10.3138/cmlr.63.1.59](https://doi.org/10.3138/cmlr.63.1.59)",
-  "Renandya, W. A., & Farrell, T. S. C. (2011). 'Teacher, the tape is too fast!' Extensive listening in ELT. *ELT Journal, 65*(1), 52–59. [https://doi.org/10.1093/elt/ccq015](https://doi.org/10.1093/elt/ccq015)",
 ];
 
 /** A part of a drawn page whose "##" heading has no folds under it (Supporting studies' list of every study) as
@@ -91,15 +90,38 @@ export function foldBareParts(html) {
       : `<details class="whatis-fold"><summary>${head}</summary><div class="whatis-fold-body">${rest}</div></details>`));
 }
 
-/** The Best practices part: one fold per score, then where the tips come from. */
+/** The Best practices part: one fold per score. Under each tip, the study behind it: a link that opens that study's
+ * topic in Supporting studies above (openStudy). */
 function bestPracticesHtml() {
+  const cite = (c) => `<a class="bp-src" href="#/settings?s=about&amp;show=studies" data-sec="${esc(c.sec)}" translate="no" dir="ltr">${esc(c.who)}</a>`;
   const tip = (x) => `<li class="bp-tip"><strong class="bp-do">${esc(x.do)}</strong>
       <span class="bp-how">${esc(x.how)}</span>
-      <span class="bp-why">${esc(x.why)} <span class="bp-src" translate="no" dir="ltr">(${esc(x.src)})</span></span></li>`;
-  return `${BEST.map((part) => `<details class="whatis-fold bp-fold" data-bp="${part.id}"><summary>${esc(part.title)}</summary>
-      <div class="whatis-fold-body"><ol class="bp-tips">${part.tips.map(tip).join("")}</ol></div></details>`).join("")}
-    <details class="whatis-fold bp-sources"><summary>Where these tips come from</summary>
-      <div class="whatis-fold-body changelog whatis" translate="no">${changelogHtml(SOURCES.map((s) => `- ${s}`).join("\n"))}</div></details>`;
+      <span class="bp-why">${esc(x.why)}</span>
+      <span class="bp-cite">${x.cite.length > 1 ? "Sources:" : "Source:"} ${x.cite.map(cite).join(" · ")}</span></li>`;
+  return BEST.map((part) => `<details class="whatis-fold bp-fold" data-bp="${part.id}"><summary>${esc(part.title)}</summary>
+      <div class="whatis-fold-body"><ol class="bp-tips">${part.tips.map(tip).join("")}</ol></div></details>`).join("");
+}
+
+/** Open the Supporting studies topic called `sec` (its "###" heading), scroll to it and ring it, with a way back to
+ * the tip (`from`) at its top. */
+function openStudy(page, sec, from) {
+  const fold = [...page.querySelectorAll('[data-md="whatis-studies.md"] details.whatis-fold')]
+    .find((d) => d.querySelector("summary")?.textContent.trim() === sec);
+  if (!fold) return false;
+  for (const old of page.querySelectorAll(".bp-back")) old.remove();
+  fold.open = true;
+  if (from) {
+    const back = h(`<button type="button" class="ghost bp-back">Back to the tip</button>`);
+    back.onclick = () => {
+      back.remove();
+      from.scrollIntoView({ block: "center" });
+      from.classList.remove("set-found"); void from.offsetWidth; from.classList.add("set-found");
+    };
+    fold.querySelector(".whatis-fold-body")?.prepend(back);
+  }
+  fold.scrollIntoView({ block: "start" });
+  fold.classList.remove("set-found"); void fold.offsetWidth; fold.classList.add("set-found");
+  return true;
 }
 
 /** Fill the About section's page (`body`). `show`: the setting asked for (#/settings?s=about&show=…). */
@@ -112,7 +134,7 @@ export function aboutSection(body, { show = new URLSearchParams(location.hash.sp
     </section>
     <section class="about-part">
       <h2 data-find="bestpractices">Best practices</h2>
-      <p class="set-hint">Short tips to raise your DLPT and OPI scores. Each one uses a part of Tamkeen. Pick one and do it today.</p>
+      <p class="set-hint">Short tips to raise your DLPT and OPI scores. Each one uses a part of Tamkeen. Tap a source to read the study behind it.</p>
       <div class="bp-parts">${bestPracticesHtml()}</div>
     </section>
     <section class="about-part">
@@ -126,8 +148,9 @@ export function aboutSection(body, { show = new URLSearchParams(location.hash.sp
   </div>`));
   // Sent here by the popup or a link: the three scores open, ready to read.
   if (show === "bestpractices") for (const d of body.querySelectorAll(".bp-fold")) d.open = true;
+  const loaded = [];
   for (const box of body.querySelectorAll("[data-md]")) {
-    fetch(box.dataset.md, { cache: "no-cache" })
+    loaded.push(fetch(box.dataset.md, { cache: "no-cache" })
       .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
       .then((md) => {
         let html = changelogHtml(md);
@@ -135,8 +158,18 @@ export function aboutSection(body, { show = new URLSearchParams(location.hash.sp
         if (box.dataset.skipIntro) html = html.replace(/^(<p>[\s\S]*?<\/p>)+(?=<h3>)/, "");
         box.innerHTML = foldBareParts(foldSections(html));
       })
-      .catch(() => { box.textContent = t("Couldn't open this page."); });
+      .catch(() => { box.textContent = t("Couldn't open this page."); }));
   }
+  // A tip's source: its study, opened where it is (once the studies have arrived). If the topic can't be found,
+  // the link's own address opens Supporting studies.
+  body.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a.bp-src[data-sec]");
+    if (!a) return;
+    e.preventDefault();
+    Promise.all(loaded).then(() => {
+      if (!openStudy(body, a.dataset.sec, a.closest(".bp-tip") || a)) location.hash = a.getAttribute("href");
+    });
+  });
   return [];
 }
 

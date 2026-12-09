@@ -1,6 +1,5 @@
 35febe57	Iskor sa pagbasa (DLPT)
 fc422921	Tun-i una ang pinakakomon nga mga pulong.
-7bc8ea63	Kung kabalo ka sa halos tanang pulong sa usa ka panid, mabasa nimo kini.
 5d1a7562	Adto sa Sulod → Mga pulong. I-save ang wala nimo kabalo.
 49ca1c24	Buhata ang imong mga flashcard adlaw-adlaw.
 7a82dc00	Mas maayo ang gamay matag adlaw kaysa daghan sa usa ka higayon.
@@ -16,26 +15,16 @@ e7ac168f	Pagbasa og tinuod nga balita.
 ee63dcc2	Pagdugang og news site sa Sulod → Akong mga webpage. I-tap ang mga pulong nga wala nimo kabalo ug i-save kini.
 691f4c2d	Iskor sa pagpaminaw (DLPT)
 deba3c9e	Pagbasa samtang naminaw.
-6224c259	Mas makasabot ka kung makita nimo ang mga pulong samtang madungog nimo kini.
 6769ef4e	Pagpatokar og podcast. Sunda ang mga pulong samtang mosiga kini.
 8c3c48f7	I-type ang imong madungog.
 164dab23	Ang pagsulat sa imong madungog mobansay sa imong dunggan.
 5f7ae886	Sa player, pindota ang keyboard button. I-type ang matag linya, dayon susiha.
-4397105a	Hinayi ang lisod nga mga bahin, dayon paminawa pag-usab.
-eae71bc4	Mas daghan kang masabtan kung hinay ang sulti ug paminawon nimo pag-usab.
 8c97a217	Ubsi ang speed o i-loop ang sentence. Dayon ibalik sa normal nga speed.
 f20e1c7a	Isulti dayon human sa nagsulti.
-5c9d9416	Ang pagsundog og kusog sa nagsulti mopauswag sa imong pagpaminaw.
 2e6892cf	Pagpatokar og usa ka sentence. I-pause. Isulti kini sama sa iyang pagkasulti.
-06a73140	Paminaw og tinuod nga balita ug mga show adlaw-adlaw.
-6c7e30e9	Tinuod nga broadcast ang gigamit sa DLPT. Ang daghang pagpaminaw mopalig-on sa imong kahanas.
-6d770a1c	Paminaw og 15 minutos sa podcast o video nga ganahan nimo.
 a5047eb1	Iskor sa pagsulti (OPI)
 0040989f	Bansaya ang OPI og kusog.
 66afffbb	Ang tinuod nga panag-istorya nga naay feedback motabang nimo sa pagkat-on.
-372ae522	Adto sa Sulod → Panag-istoryahanay → Praktis sa OPI. Kopyaha ang prompt ngadto sa usa ka AI chat ug pagsulti.
-f29622f0	Pag-istorya sa nangagi, karon ug sa umaabot.
-71e87a44	Ang mas taas nga lebel sa OPI nanginahanglan nga mohulagway ka ug mo-istorya sa tulo ka panahon.
 2717e31d	Sa praktis, isulti ang imong gibuhat, ang imong gibuhat karon ug ang imong buhaton.
 445b94db	Tul-ira dayon ang imong mga sayop.
 66457156	Ang feedback sa imong pagsulti motabang nimo nga mouswag.
@@ -46,12 +35,25 @@ a9d4998b	Ang pagsulti pag-usab sa usa ka pakigpulong mopahamis sa imong pagsulti
 4507b7be	Tun-i ang tibuok nga mga phrase, dili lang mga pulong.
 65b1e0c5	Ang andam na nga mga phrase mopahimo nimo nga mas larino.
 f96f16db	Pindota ug i-drag sa usa ka phrase aron pangitaon kini. I-save kini isip card.
-5d0e3fbf	Asa gikan kining mga tip
 c56e4671	Ang panukiduki luyo sa paglihok sa Tamkeen. I-tap ang usa ka topic aron ablihan kini (sa Iningles).
 eb8de9ce	Labing maayo nga mga pamaagi
-0b187546	Mubo nga mga tip aron mosaka ang imong iskor sa DLPT ug OPI. Ang matag usa naggamit og usa ka bahin sa Tamkeen. Pagpili og usa ug buhata kini karon.
 c5d2752f	Pasakaa ang imong iskor sa DLPT ug OPI
 8cdef9bb	Mubo nga mga tip para sa pagbasa, pagpaminaw ug pagsulti. Ang matag usa magpakita kung unsang bahin sa Tamkeen ang gamiton.
 ded0a5dd	Ipakita
 d469f24e	Makit-an nimo kini bisan kanus-a sa Settings → Mahitungod.
 9731e486	Ang panukiduki luyo sa Tamkeen, mga tip aron mosaka ang imong iskor, ug unsaon kini paggamit.
+ef798381	Ang komon nga mga pulong makita sa halos tanan nga imong gibasa.
+207442da	Ang pagbasa samtang naminaw makapaayo sa imong pagpaminaw.
+22b7084b	Hinayi ang lisod nga mga bahin.
+78a4af46	Mas sayon sabton ang mas hinay nga pagsulti.
+6640919f	Ang pagsundog og kusog dayon human sa nagsulti makatabang nimo nga madungog ang mga tingog.
+4d6239d6	Tan-awa ang tinuod nga balita ug mga salida nga naay caption.
+5fae0558	Tinuod nga broadcast ang gigamit sa DLPT. Ang caption sa samang pinulongan makatabang nimo nga masabtan kini.
+efeb87f8	I-on ang caption sa pinulongan nga imong gitun-an. Tan-awa sulod sa 15 minutos.
+06f9e29c	Adto sa Sulod → Panag-istoryahanay → Mock OPI. Tubaga og kusog.
+12d5d17c	Praktisa ang nangagi, karon ug umaabot.
+bce01cbc	Ang husto nga paggamit sa panahon sa berbo kabahin sa makapasaka sa imong lebel sa OPI.
+ada52d88	Mga gigikanan:
+922acd28	Gigikanan:
+0e9eee1f	Balik sa tip
+7efa44ed	Mubo nga mga tip aron mosaka ang imong iskor sa DLPT ug OPI. Ang matag usa naggamit og usa ka bahin sa Tamkeen. I-tap ang usa ka gigikanan aron mabasa ang pagtuon nga nagsuporta niini.

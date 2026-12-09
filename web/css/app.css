@@ -923,7 +923,10 @@ html[dir="rtl"] .word-bubble.sheet .wb-senses { justify-content: flex-end; }  /*
 .bp-do { display: block; font-size: var(--fs-16); font-weight: 600; }
 .bp-how, .bp-why { display: block; font-size: var(--fs-14); line-height: var(--lh-text); margin-top: var(--s-4); }
 .bp-why { color: var(--ink-2); }
-.bp-src { font-size: var(--fs-12); }
+.bp-cite { display: block; font-size: var(--fs-14); line-height: var(--lh-text); margin-top: var(--s-4); color: var(--ink-2); }
+.bp-src { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
+.about-md .whatis-fold, .bp-tip { scroll-margin-top: var(--s-48); }
+.whatis-fold-body > .bp-back { display: block; margin: 0 0 var(--s-8); color: var(--teal); }
 .bp-ask p { margin: 0; }
 .wb-head > .wb-srcmenu, .word-bubble > .wb-srcmenu { margin: var(--s-4) 0 var(--s-8); }
 /* the tag is a button: it opens the menu of sources (defsource.js) */

@@ -1,6 +1,5 @@
 35febe57	Puntuación de lectura (DLPT)
 fc422921	Aprende primero las palabras más comunes.
-7bc8ea63	Si conoces casi todas las palabras de una página, puedes leerla.
 5d1a7562	Ve a Contenido → Palabras. Guarda las que no conozcas.
 49ca1c24	Haz tus tarjetas todos los días.
 7a82dc00	Un poco cada día es mejor que mucho de golpe.
@@ -16,26 +15,16 @@ e7ac168f	Lee noticias reales.
 ee63dcc2	Añade un sitio de noticias en Contenido → Mis páginas web. Toca las palabras que no conozcas y guárdalas.
 691f4c2d	Puntuación de comprensión auditiva (DLPT)
 deba3c9e	Lee mientras escuchas.
-6224c259	Ver las palabras mientras las oyes te ayuda a entender más.
 6769ef4e	Pon un pódcast. Sigue las palabras mientras se iluminan.
 8c3c48f7	Escribe lo que oyes.
 164dab23	Escribir lo que oyes entrena tu oído.
 5f7ae886	En el reproductor, pulsa el botón del teclado. Escribe cada línea y luego compruébala.
-4397105a	Ralentiza las partes difíciles y luego vuelve a ponerlas.
-eae71bc4	Un habla más lenta y una segunda escucha te ayudan a entender más.
 8c97a217	Baja la velocidad o repite la frase en bucle. Luego vuelve a la velocidad normal.
 f20e1c7a	Dilo justo después del hablante.
-5c9d9416	Imitar al hablante en voz alta mejora tu comprensión auditiva.
 2e6892cf	Pon una frase. Pausa. Dila igual que él o ella.
-06a73140	Escucha noticias y programas reales todos los días.
-6c7e30e9	El DLPT usa emisiones reales. Escuchar mucho desarrolla tu habilidad.
-6d770a1c	Escucha 15 minutos de un pódcast o un vídeo que te guste.
 a5047eb1	Puntuación de expresión oral (OPI)
 0040989f	Practica el OPI en voz alta.
 66afffbb	Hablar de verdad, con correcciones, te ayuda a aprender.
-372ae522	Ve a Contenido → Conversación → Práctica OPI. Copia el prompt en un chat de IA y habla.
-f29622f0	Cuenta historias en pasado, presente y futuro.
-71e87a44	Los niveles altos del OPI piden describir cosas y contar historias en los tres tiempos.
 2717e31d	Al practicar, di lo que hiciste, lo que haces y lo que harás.
 445b94db	Corrige tus errores enseguida.
 66457156	Las correcciones a lo que dices te ayudan a mejorar.
@@ -46,12 +35,25 @@ a9d4998b	Repetir una charla hace que hables con más soltura.
 4507b7be	Aprende frases enteras, no solo palabras.
 65b1e0c5	Las frases hechas te hacen sonar más fluido.
 f96f16db	Mantén pulsado y arrastra sobre una frase para buscarla. Guárdala como tarjeta.
-5d0e3fbf	De dónde salen estos consejos
 c56e4671	La investigación detrás de cómo funciona Tamkeen. Toca un tema para abrirlo (en inglés).
 eb8de9ce	Mejores prácticas
-0b187546	Consejos cortos para subir tus notas del DLPT y del OPI. Cada uno usa una parte de Tamkeen. Elige uno y hazlo hoy.
 c5d2752f	Sube tus notas del DLPT y del OPI
 8cdef9bb	Consejos cortos para leer, escuchar y hablar. Cada uno te muestra qué parte de Tamkeen usar.
 ded0a5dd	Muéstramelo
 d469f24e	Los tienes siempre en Ajustes → Acerca de.
 9731e486	La investigación detrás de Tamkeen, consejos para subir tus notas y cómo usarlo.
+ef798381	Las palabras comunes aparecen en casi todo lo que lees.
+207442da	Leer mientras escuchas te hace escuchar mejor.
+22b7084b	Ve más despacio en las partes difíciles.
+78a4af46	El habla más lenta es más fácil de entender.
+6640919f	Repetir en voz alta lo que dice el hablante te ayuda a captar los sonidos.
+4d6239d6	Mira noticias y programas reales con subtítulos.
+5fae0558	El DLPT usa emisiones reales. Los subtítulos en el idioma te ayudan a entenderlas.
+efeb87f8	Activa los subtítulos en el idioma que estás aprendiendo. Mira 15 minutos.
+06f9e29c	Ve a Contenido → Conversación → Simulacro de OPI. Responde en voz alta.
+12d5d17c	Practica el pasado, el presente y el futuro.
+bce01cbc	Usar bien los tiempos verbales te ayuda a subir de nivel en el OPI.
+ada52d88	Fuentes:
+922acd28	Fuente:
+0e9eee1f	Volver al consejo
+7efa44ed	Consejos cortos para subir tus notas del DLPT y del OPI. Cada uno usa una parte de Tamkeen. Toca una fuente para leer el estudio en que se basa.

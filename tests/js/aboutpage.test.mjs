@@ -1,0 +1,62 @@
+// Run with: node --test tests/js/
+// Settings → About, Best practices (web/js/components/aboutpage.js, prototype about_page): every tip names the study
+// behind it, and tapping that opens the study's topic in Supporting studies (web/whatis-studies.md). The owner
+// (2026-12-09): proof under each tip, so students know it isn't made up. So each citation must point at a topic that
+// exists and that really discusses that study.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const root = new URL("../../", import.meta.url);
+const read = (f) => readFileSync(new URL(f, root), "utf8");
+
+/** The citations in the tips: [{ who, sec }]. */
+function citations() {
+  const src = read("web/js/components/aboutpage.js");
+  const consts = Object.fromEntries([...src.matchAll(/^const (\w+) = "([^"]+)";/gm)].map((m) => [m[1], m[2]]));
+  return [...src.matchAll(/\{ who: "([^"]+)", sec: (?:"([^"]+)"|(\w+)) \}/g)]
+    .map((m) => ({ who: m[1], sec: m[2] || consts[m[3]] }));
+}
+
+/** Supporting studies' topics: heading → its text. */
+function topics() {
+  const md = read("web/whatis-studies.md");
+  const out = {};
+  for (const part of md.split(/^### /m).slice(1)) {
+    const [head, ...rest] = part.split("\n");
+    assert.ok(!(head in out), `"${head}" is a topic only once`);
+    out[head] = rest.join("\n").split(/^## /m)[0];
+  }
+  return out;
+}
+
+test("every Best practices tip cites at least one study", () => {
+  const src = read("web/js/components/aboutpage.js");
+  const tips = (src.match(/\{ do: "/g) || []).length;
+  const cited = (src.match(/cite: \[\{ who: /g) || []).length;
+  assert.equal(tips, 15, "three scores, five tips each");
+  assert.equal(cited, tips, "each tip has its citation");
+});
+
+test("each citation opens a Supporting studies topic that discusses that study", () => {
+  const all = topics();
+  // (sources that aren't named by an author in the topic's text)
+  const named = { DLIFLC: "Defense Language Institute", "ILR speaking levels": "ILR" };
+  const cites = citations();
+  assert.ok(cites.length >= 15);
+  for (const { who, sec } of cites) {
+    assert.ok(sec && sec in all, `"${sec}" (for ${who}) is a topic in whatis-studies.md`);
+    const author = named[who] || who.split(/,| & | et al\./)[0].trim();
+    const year = (who.match(/\d{4}/) || [""])[0];
+    assert.ok(all[sec].includes(author), `the "${sec}" topic names ${author}`);
+    if (year) assert.ok(new RegExp(`${author}[^\\n]*\\(${year}\\)`).test(all[sec]), `the "${sec}" topic lists ${who} under Studies`);
+  }
+});
+
+test("every study a topic lists is also in Part 2, the list of every study", () => {
+  const md = read("web/whatis-studies.md");
+  const [part1, part2] = md.split("## Part 2 · Every study cited");
+  const refs = (txt) => new Set(txt.split("\n").filter((l) => l.startsWith("- ")));
+  const all = refs(part2);
+  for (const r of refs(part1)) assert.ok(all.has(r), `Part 2 lists: ${r.slice(0, 60)}`);
+});

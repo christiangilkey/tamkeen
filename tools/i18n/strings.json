@@ -2265,8 +2265,8 @@
   "f": "web/js/components/aboutpage.js"
  },
  {
-  "id": "7bc8ea63",
-  "k": "If you know almost every word on a page, you can read it.",
+  "id": "ef798381",
+  "k": "Common words show up in almost everything you read.",
   "f": "web/js/components/aboutpage.js"
  },
  {
@@ -2345,8 +2345,8 @@
   "f": "web/js/components/aboutpage.js"
  },
  {
-  "id": "6224c259",
-  "k": "Seeing the words while you hear them helps you understand more.",
+  "id": "207442da",
+  "k": "Reading along while you listen makes you a better listener.",
   "f": "web/js/components/aboutpage.js"
  },
  {
@@ -2370,13 +2370,18 @@
   "f": "web/js/components/aboutpage.js"
  },
  {
-  "id": "4397105a",
-  "k": "Slow down the hard parts, then play them again.",
+  "id": "41975898",
+  "k": "Type what you hear",
   "f": "web/js/components/aboutpage.js"
  },
  {
-  "id": "eae71bc4",
-  "k": "Slower speech and a second listen help you catch more.",
+  "id": "22b7084b",
+  "k": "Slow down the hard parts.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "78a4af46",
+  "k": "Slower speech is easier to understand.",
   "f": "web/js/components/aboutpage.js"
  },
  {
@@ -2390,8 +2395,8 @@
   "f": "web/js/components/aboutpage.js"
  },
  {
-  "id": "5c9d9416",
-  "k": "Copying the speaker out loud makes your listening better.",
+  "id": "6640919f",
+  "k": "Copying the speaker out loud helps you catch the sounds.",
   "f": "web/js/components/aboutpage.js"
  },
  {
@@ -2400,18 +2405,18 @@
   "f": "web/js/components/aboutpage.js"
  },
  {
-  "id": "06a73140",
-  "k": "Listen to real news and shows every day.",
+  "id": "4d6239d6",
+  "k": "Watch real news and shows with captions on.",
   "f": "web/js/components/aboutpage.js"
  },
  {
-  "id": "6c7e30e9",
-  "k": "The DLPT uses real broadcasts. Lots of listening builds your skill.",
+  "id": "5fae0558",
+  "k": "The DLPT uses real broadcasts. Captions in the language help you understand them.",
   "f": "web/js/components/aboutpage.js"
  },
  {
-  "id": "6d770a1c",
-  "k": "Listen for 15 minutes to a podcast or video you like.",
+  "id": "efeb87f8",
+  "k": "Turn on captions in the language you're learning. Watch for 15 minutes.",
   "f": "web/js/components/aboutpage.js"
  },
  {
@@ -2430,18 +2435,18 @@
   "f": "web/js/components/aboutpage.js"
  },
  {
-  "id": "372ae522",
-  "k": "Go to Content → Conversation → OPI practice. Copy the prompt into an AI chat and talk.",
+  "id": "06f9e29c",
+  "k": "Go to Content → Conversation → Mock OPI. Answer out loud.",
   "f": "web/js/components/aboutpage.js"
  },
  {
-  "id": "f29622f0",
-  "k": "Tell stories in the past, present and future.",
+  "id": "12d5d17c",
+  "k": "Practise the past, present and future.",
   "f": "web/js/components/aboutpage.js"
  },
  {
-  "id": "71e87a44",
-  "k": "Higher OPI levels need you to describe things and tell stories in all three.",
+  "id": "bce01cbc",
+  "k": "Getting time right is part of what moves you up the OPI scale.",
   "f": "web/js/components/aboutpage.js"
  },
  {
@@ -2495,8 +2500,18 @@
   "f": "web/js/components/aboutpage.js"
  },
  {
-  "id": "5d0e3fbf",
-  "k": "Where these tips come from",
+  "id": "ada52d88",
+  "k": "Sources:",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "922acd28",
+  "k": "Source:",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "0e9eee1f",
+  "k": "Back to the tip",
   "f": "web/js/components/aboutpage.js"
  },
  {
@@ -2515,8 +2530,8 @@
   "f": "web/js/components/aboutpage.js"
  },
  {
-  "id": "0b187546",
-  "k": "Short tips to raise your DLPT and OPI scores. Each one uses a part of Tamkeen. Pick one and do it today.",
+  "id": "7efa44ed",
+  "k": "Short tips to raise your DLPT and OPI scores. Each one uses a part of Tamkeen. Tap a source to read the study behind it.",
   "f": "web/js/components/aboutpage.js"
  },
  {
@@ -6407,11 +6422,6 @@
  {
   "id": "26e109dd",
   "k": "Type what you hear: these words or their sentences, one at a time",
-  "f": "web/js/components/coursepanel.js"
- },
- {
-  "id": "41975898",
-  "k": "Type what you hear",
   "f": "web/js/components/coursepanel.js"
  },
  {

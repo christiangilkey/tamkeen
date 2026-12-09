@@ -1,6 +1,5 @@
 35febe57	Punkte beim Lesen (DLPT)
 fc422921	Lerne zuerst die häufigsten Wörter.
-7bc8ea63	Wenn du fast jedes Wort auf einer Seite kennst, kannst du sie lesen.
 5d1a7562	Geh zu Inhalte → Wörter. Speichere die, die du nicht kennst.
 49ca1c24	Mach deine Karteikarten jeden Tag.
 7a82dc00	Jeden Tag ein bisschen ist besser als viel auf einmal.
@@ -16,26 +15,16 @@ e7ac168f	Lies echte Nachrichten.
 ee63dcc2	Füge eine Nachrichtenseite in Inhalte → Meine Webseiten hinzu. Tippe auf Wörter, die du nicht kennst, und speichere sie.
 691f4c2d	Punkte beim Hören (DLPT)
 deba3c9e	Lies mit, während du hörst.
-6224c259	Die Wörter zu sehen, während du sie hörst, hilft dir, mehr zu verstehen.
 6769ef4e	Spiel einen Podcast ab. Folge den Wörtern, wie sie aufleuchten.
 8c3c48f7	Schreib auf, was du hörst.
 164dab23	Aufschreiben, was du hörst, trainiert dein Ohr.
 5f7ae886	Drück im Player auf die Tastatur-Taste. Tipp jede Zeile und prüfe sie dann.
-4397105a	Mach schwere Stellen langsamer und hör sie dann noch einmal.
-eae71bc4	Langsameres Sprechen und ein zweites Hören helfen dir, mehr zu verstehen.
 8c97a217	Stell die Geschwindigkeit runter oder wiederhole den Satz in einer Schleife. Dann zurück auf normale Geschwindigkeit.
 f20e1c7a	Sprich direkt nach der Person, die spricht.
-5c9d9416	Die sprechende Person laut nachzumachen, verbessert dein Hörverstehen.
 2e6892cf	Spiel einen Satz ab. Pause. Sag ihn genauso wie sie.
-06a73140	Hör jeden Tag echte Nachrichten und Sendungen.
-6c7e30e9	Der DLPT nutzt echte Sendungen. Viel Hören baut dein Können auf.
-6d770a1c	Hör 15 Minuten einen Podcast oder ein Video, das dir gefällt.
 a5047eb1	Punkte beim Sprechen (OPI)
 0040989f	Übe das OPI laut.
 66afffbb	Echte Gespräche mit Rückmeldung helfen dir beim Lernen.
-372ae522	Geh zu Inhalte → Gespräch → OPI-Training. Kopiere den Prompt in einen KI-Chat und sprich.
-f29622f0	Erzähle Geschichten in Vergangenheit, Gegenwart und Zukunft.
-71e87a44	Höhere OPI-Stufen verlangen, dass du in allen drei Zeiten beschreibst und erzählst.
 2717e31d	Sag beim Üben, was du gemacht hast, was du machst und was du machen wirst.
 445b94db	Korrigiere deine Fehler sofort.
 66457156	Rückmeldung zu deinem Sprechen hilft dir, besser zu werden.
@@ -46,12 +35,25 @@ a9d4998b	Einen Vortrag zu wiederholen, macht dein Sprechen flüssiger.
 4507b7be	Lerne ganze Wendungen, nicht nur Wörter.
 65b1e0c5	Feste Wendungen lassen dich flüssiger klingen.
 f96f16db	Drück und zieh über eine Wendung, um sie nachzuschlagen. Speichere sie als Karte.
-5d0e3fbf	Woher diese Tipps kommen
 c56e4671	Die Forschung dahinter, wie Tamkeen funktioniert. Tippe auf ein Thema, um es zu öffnen (auf Englisch).
 eb8de9ce	Beste Methoden
-0b187546	Kurze Tipps, um deine DLPT- und OPI-Punkte zu verbessern. Jeder nutzt einen Teil von Tamkeen. Such dir einen aus und mach ihn heute.
 c5d2752f	Verbessere deine DLPT- und OPI-Punkte
 8cdef9bb	Kurze Tipps fürs Lesen, Hören und Sprechen. Jeder zeigt, welchen Teil von Tamkeen du nutzt.
 ded0a5dd	Zeig es mir
 d469f24e	Du findest sie jederzeit unter Einstellungen → Über.
 9731e486	Die Forschung hinter Tamkeen, Tipps für bessere Punkte und wie man es benutzt.
+ef798381	Häufige Wörter kommen in fast allem vor, was du liest.
+207442da	Mitlesen beim Hören macht dich zu einem besseren Zuhörer.
+22b7084b	Mach die schweren Stellen langsamer.
+78a4af46	Langsamere Sprache ist leichter zu verstehen.
+6640919f	Den Sprecher gleich danach laut nachzusprechen hilft dir, die Laute herauszuhören.
+4d6239d6	Schau echte Nachrichten und Sendungen mit Untertiteln.
+5fae0558	Der DLPT nutzt echte Sendungen. Untertitel in der Sprache helfen dir, sie zu verstehen.
+efeb87f8	Schalte Untertitel in der Sprache ein, die du lernst. Schau 15 Minuten lang.
+06f9e29c	Geh zu Inhalte → Gespräch → Probe-OPI. Antworte laut.
+12d5d17c	Übe Vergangenheit, Gegenwart und Zukunft.
+bce01cbc	Die Zeiten richtig zu benutzen gehört dazu, auf der OPI-Skala aufzusteigen.
+ada52d88	Quellen:
+922acd28	Quelle:
+0e9eee1f	Zurück zum Tipp
+7efa44ed	Kurze Tipps, um deine DLPT- und OPI-Punkte zu verbessern. Jeder nutzt einen Teil von Tamkeen. Tippe auf eine Quelle, um die Studie dahinter zu lesen.
