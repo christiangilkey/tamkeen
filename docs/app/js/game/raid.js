@@ -27,6 +27,9 @@ export const RAID_TIME_S = 300;     // the boss must go down within this, or the
 export const SHARE_HP = 1360;       // the boss's health per player, the same for everyone (picture 11 B)
 export const RAGE_AT = 0.5;         // under this share of its health, the boss gets its fourth move
 export const BOSS_HIT = 0.3;         // a boss move's power times this, times its attack over the creature's defence (tuned by tools/raid-sim.mjs)
+// A boss move that catches a creature hits in full now (no dodge question, 2026-12-09), so its hit is this much of
+// bossDamage: set by tools/raid-sim.mjs so a raid's damage stays about what it was when three answers in four halved it.
+export const ZONE_HIT = 0.8;
 export const WARN_S = 1;            // a boss attack's danger zone shows this long before it lands
 export const BOSS_GAP_S = [2.2, 3.4]; // seconds between the boss's attacks (shorter in a rage)
 
@@ -241,8 +244,8 @@ export const lookOf = (id) => MOVE_LOOK[id] || BOSS_LOOK[moveBoss(id)] || BOSS_L
  * asked for (the colours stand in). raid.test.mjs checks each file is there with this many frames. */
 export const BOSS_FX = {
   // the Marid (hand-drawn in Aseprite, game/art-src/boss/fx/)
-  crackle: { mark: 4, hit: 8, land: 8 }, spilled_words: { mark: 4, hit: 6 }, stopper_slam: { mark: 4, hit: 6 }, bottled_storm: { mark: 4, hit: 6 },
-  storm_stripes: { mark: 4, hit: 6 }, spilled_spiral: { mark: 4, hit: 6 }, bottle_grid: { mark: 4, hit: 6 },
+  crackle: { mark: 4, hit: 8, land: 8 }, spilled_words: { mark: 4, hit: 8 }, stopper_slam: { mark: 4, hit: 8, land: 8 }, bottled_storm: { mark: 4, hit: 8 },
+  storm_stripes: { mark: 4, hit: 8 }, spilled_spiral: { mark: 4, hit: 8 }, bottle_grid: { mark: 4, hit: 8 },
 };
 export const isBossMove = (id) => BOSS_MOVES.some((m) => m.id === id);
 
@@ -316,7 +319,7 @@ export const bossGap = (boss, rand = Math.random, players = RAID_MAX) => {
   return (lo + rand() * (hi - lo)) * (angry ? 0.75 : 1) * few;
 };
 
-/** Damage a boss move does to a player's creature (before a right dodge answer halves it). */
+/** Damage a boss move does to a player's creature (crowdbattle.js caught() takes ZONE_HIT of it). */
 export function bossDamage(move, boss, target, matchup = 1) {
   const m = typeof move === "string" ? bossMove(move) : move;
   if (!m || !target) return 0;

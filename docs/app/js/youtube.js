@@ -4,7 +4,7 @@
 
 import { api, platform, saveSettings, state, ytRequest } from "./app.js";
 import { LANGUAGE_CODES, langInfo, studyLanguage } from "./languages.js";
-import { audioInLanguage, fetchCaptions, fetchChannel, videoId } from "./ytcaptions.js";
+import { audioInLanguage, fetchCaptions, fetchChannel, oembedFacts, videoId } from "./ytcaptions.js";
 import { handmadeOnly } from "./youtube-home.js";
 import { cleanFollows, fillChannel, isFollowed, markWatched, setFollow } from "./ytfollow.js";
 
@@ -38,7 +38,10 @@ export async function libraryVideo(id) {
  * offered captions written by Gemini instead
  * (components/geminicaptions.js), unless `opts.offer` is false; `opts.beforeOffer()` runs just before
  * the offer shows (to clear the way to it, e.g. close the phone's in-app browser). Turned down, it
- * throws an Error with `quiet: true`: the learner chose that, so there is nothing to tell them. */
+ * throws an Error with `quiet: true`: the learner chose that, so there is nothing to tell them.
+ * When YouTube asks "confirm you're not a bot" (code "blocked": the web app's go-between server, above all) the same
+ * offer says so, with the Tamkeen app as the other way in the web app (ytblocked.js). `opts.video`: what the caller
+ * already knows of the video ({title, channel, duration}, e.g. from a list of videos), for that offer. */
 export async function importVideo(link, opts = {}) {
   const id = videoId(link);
   if (!id) throw new Error("Paste a YouTube link, like https://www.youtube.com/watch?v=…");
@@ -46,12 +49,26 @@ export async function importVideo(link, opts = {}) {
   try {
     v = await readVideo(id);
   } catch (e) {
-    // (no captions at all, or none in the language: the two that lists of videos tag, see ytcaptiontag.js)
-    if (!(e && (e.code === "no_captions" || e.code === "no_language") && e.video) || opts.offer === false || typeof document === "undefined") throw e;
+    // (no captions at all, or none in the language: the two that lists of videos tag, see ytcaptiontag.js; or YouTube
+    // wouldn't say, "confirm you're not a bot")
+    if (!(e && (e.code === "no_captions" || e.code === "no_language" || e.code === "blocked") && e.video) || opts.offer === false
+        || typeof document === "undefined") throw e;
+    const blocked = e.code === "blocked";
+    if (blocked) e.video = { ...e.video, ...knownFacts(opts.video) };
     if (opts.beforeOffer) { try { await opts.beforeOffer(e); } catch { /* the offer shows anyway */ } }
     const { offerGeminiCaptions } = await import("./components/geminicaptions.js");
     const { aiKey } = await import("./define-service.js");
-    const ep = await offerGeminiCaptions(e.video, { hasKey: !!aiKey("gemini"), make: makeGeminiCaptions });
+    // (a blocked video's name, if the caller didn't know it, from YouTube's oEmbed: asked only when Gemini is used)
+    const make = blocked ? async (video) => makeGeminiCaptions(video.title ? video : { ...video, ...(await nameOf(video.videoId)) })
+      : makeGeminiCaptions;
+    const web = typeof window !== "undefined" && window.TAMKEEN_WEB === true;
+    // (prototype yt_paste: on a computer the web app offers pasting YouTube's own transcript; a phone can't copy it)
+    const { feature } = await import("./prototype.js");
+    const phone = web && onPhone();
+    const paste = blocked && web && !phone && feature("yt_paste")
+      ? async (video, lines) => pasteCaptions(video.title ? video : { ...video, ...(await nameOf(video.videoId)) }, lines) : null;
+    const ep = await offerGeminiCaptions(e.video, { hasKey: !!aiKey("gemini"), make,
+      reason: blocked ? "blocked" : "", web, paste, phone: phone && feature("yt_paste") });
     if (ep) return ep;
     const quiet = new Error("");
     quiet.quiet = true;
@@ -59,6 +76,40 @@ export async function importVideo(link, opts = {}) {
     throw quiet;
   }
   return saveVideo(v);
+}
+
+/** A phone or tablet (a touch screen first): YouTube's transcript can't be copied there. */
+function onPhone() {
+  if (typeof navigator === "undefined") return false;
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "")
+    || (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches);
+}
+
+/** Keep captions made from YouTube's own transcript, copied from its page and pasted (prototype yt_paste, ytpaste.js
+ * transcriptLines). `video`: {videoId, title, channel, duration}. They are YouTube's captions, so they are kept as
+ * such (no note that they could be Gemini's). Resolves to the episode. */
+export async function pasteCaptions(video, lines) {
+  if (!Array.isArray(lines) || !lines.length) throw new Error("There's no transcript to keep.");
+  const end = lines.at(-1).end;
+  return saveVideo({ ...video, duration: Number(video.duration) > 0 ? video.duration : end,
+    language: studyLanguage(), auto: false, kind: "manual", lines });
+}
+
+/** The parts of `video` ({title, channel, duration}) worth keeping: a caller's own notes of a video, cleaned. */
+export function knownFacts(video) {
+  const out = {};
+  if (!video || typeof video !== "object") return out;
+  if (typeof video.title === "string" && video.title.trim()) out.title = video.title.trim().slice(0, 300);
+  if (typeof video.channel === "string" && video.channel.trim()) out.channel = video.channel.trim().slice(0, 200);
+  const d = Number(video.duration);
+  if (Number.isFinite(d) && d > 0) out.duration = d;
+  return out;
+}
+
+/** A video's title and channel from YouTube's oEmbed ({title, channel}; "YouTube video" when it can't say). */
+async function nameOf(id) {
+  const facts = await oembedFacts(id, ytRequest);
+  return { title: facts.title || "YouTube video", channel: facts.channel };
 }
 
 /** Captions for a video YouTube has none for, written by the learner's Gemini from the video's link

@@ -205,12 +205,14 @@ export function brainOf(skill = 0.7, over = null) {
  *   remote        the rival is a person on another device (rankedlive.js): no computer plays it; its controls come
  *                 through input(b, cmd, "foe") and its answers through remoteAnswer
  *   aimMoment     false: no aim moment after a right answer (aiming still points the moves)
+ *   walkQuiz      the world doesn't wait for the player's question: the creatures go on moving while it is answered
+ *                 (a raid, crowdbattle.js; the owner, 2026-12-09: "still allow the player to move around")
  *   v2            the rebalanced moves (prototype "battle_moves_v2"): own cooldowns, held moves go heavy (HOLD_S), at most
  *                 three attacks and one other move (fitMoves), the new shapes (data.js LIVE_V2)
  */
 export function newLiveBattle({ mine, theirs, map = null, mode = "wild", wordMode = "last100", cards = {}, ask = null, words = null, game = null,
   foeForm = 0.7, rival = null, rule = null, rand = Math.random, ground = DEFAULT_GROUND, auto = false, autoSkill = 0.7, sight = SIGHT,
-  brain = null, quizSeconds = QUIZ_S, aim = false, race = false, autoDodge = false, remote = false, aimMoment = true, v2 = false } = {}) {
+  brain = null, quizSeconds = QUIZ_S, aim = false, race = false, autoDodge = false, remote = false, aimMoment = true, v2 = false, walkQuiz = false } = {}) {
   const wm = wordModeOf(wordMode);
   const scale = (side) => (wm === "alltime" && cards && cards[side] != null ? cardScale(cards[side]) : 1);
   const arena = map || ground.generateMap((rand() * 2 ** 32) >>> 0);
@@ -220,7 +222,7 @@ export function newLiveBattle({ mine, theirs, map = null, mode = "wild", wordMod
     map: { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under }, // terrain moves repaint the copy
     mine: mine.map((f, i) => liveFighter(f, "me", i, scale("me"), !!v2)), theirs: theirs.map((f, i) => liveFighter(f, "foe", i, scale("foe"), !!v2)),
     me: 0, foe: 0, time: 0, over: false, won: null, brink: false, combo: 0, foeCombo: 0, answers: { right: 0, wrong: 0, fast: 0 },
-    quiz: null, aimMode: !!aim, aimMoment: aimMoment !== false, aiming: null, race: !!race, autoDodge: !!autoDodge, remote: !!remote, fx: [], nextId: 1, swap: { me: null, foe: null }, potionUsed: false, asked: [], spikesUp: true,
+    quiz: null, walkQuiz: !!walkQuiz, aimMode: !!aim, aimMoment: aimMoment !== false, aiming: null, race: !!race, autoDodge: !!autoDodge, remote: !!remote, fx: [], nextId: 1, swap: { me: null, foe: null }, potionUsed: false, asked: [], spikesUp: true,
     hints: 0, pickups: [], nextHint: 0, // hint cards held (this battle only) and lying on the ground
     traps: (arena.hazards || []).filter((h) => h && h.kind === "axe").map((h) => ({ ...h, hit: { me: -9, foe: -9 } })),
     ctl: { me: newControl(), foe: newControl() }, ai: { me: auto ? newAi() : null, foe: remote ? null : newAi() }, ask: null,
@@ -898,14 +900,14 @@ export function step(b, dt) {
     b.quiz.timeLeft = Math.max(0, b.quiz.timeLeft - time);
     if (b.quiz.rivalAt != null && b.quiz.total - b.quiz.timeLeft >= b.quiz.rivalAt) events.push(...answer(b, RIVAL)); // the rival was quicker
     else if (b.quiz.timeLeft <= 0) events.push(...answer(b, null));
-    return events;
+    if (!b.walkQuiz) return events; // (a raid: the creatures go on moving while it is answered)
   }
   if (b.aiming) { // the aim moment: still frozen; when it runs out the move goes where it is pointed
     b.aiming.timeLeft = Math.max(0, b.aiming.timeLeft - time);
     if (b.aiming.timeLeft <= 0) events.push(...fire(b));
     return events;
   }
-  for (let left = time; left > 1e-9 && !b.over && !b.quiz; left -= MAX_DT) tick(b, Math.min(left, MAX_DT), events);
+  for (let left = time; left > 1e-9 && !b.over && (b.walkQuiz || !b.quiz); left -= MAX_DT) tick(b, Math.min(left, MAX_DT), events);
   return events;
 }
 

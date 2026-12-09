@@ -187,6 +187,7 @@ export function dliCard(body) {
       const key = await contentKey(typed);
       pw.value = "";
       await saveSettings({ dli_student: "on", dli_key: key });
+      setTimeout(() => import("./aboutpage.js").then((m) => m.offerBestPractices()).catch(() => {}), 1500); // (prototype about_page: Best practices, once)
       paint();
       if (dliOpen(settings())) runDli().then(paint);
     } catch (err) {

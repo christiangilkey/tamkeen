@@ -486,6 +486,19 @@ export function animAt(look, name, ms, seed = 0, speed = 1) {
   return { anim, frame, eyes: blink ? "blink" : "open", done: false };
 }
 
+/**
+ * The pose for something a game has the creature do (`name`: "cast", "reel", "cheer"...) that began at `since`, at
+ * `now`. An action it has a drawing for plays from its start. One it has none for (the mini-games ask for actions not
+ * drawn yet: it stands breathing) keeps to the one clock its idle runs on, so that going from one such action to the
+ * next changes nothing: begun again at each, its breathing jumped back to the first frame and its eyes shut every time
+ * (the blink is at the start of the first loop), which at the pond beside the cards was about five blinks a card (the
+ * owner, 2026-12-08: "The creature is flickering a lot in this screen").
+ */
+export function actionPose(look, name, now, since = 0, seed = 0) {
+  const own = actionOf(drawingOf(look).anims, name) !== "idle";
+  return animAt(look, name, own ? now - since : now, seed);
+}
+
 /** A gold edge round everything drawn so far (the Champion form). */
 function goldEdge(ctx) {
   const { width: w, height: h } = ctx.canvas;

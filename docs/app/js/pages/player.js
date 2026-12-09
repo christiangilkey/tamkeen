@@ -10,7 +10,7 @@
 // Performance: words are rendered once as <span>s. Each animation frame we binary-search
 // the sorted start times (O(log n)) and only touch the DOM when the active word changes.
 
-import { api, esc, h, on, toast, showMenu, hideMenu, download, saveSettings, state, requestNotifications, audioUrl, buzz,
+import { api, esc, h, on, toast, showMenu, hideMenu, download, saveSettings, state, requestNotifications, audioUrl, buzz, mediaProblem,
   netflixBridge, netflixSupport, openNetflix } from "../app.js";
 import { saveProgress } from "../progress.js";
 import { atEnd, markWatched } from "../watched.js";
@@ -422,11 +422,14 @@ export async function render(view, { id, query }) {
   // podcast said "Playback failed" while its audio was still loading). A load that really fails says so there, with
   // Try again, instead of a message that goes away.
   let wantPlay = false; // play was pressed and not since paused: played once it can be (play() turned down while loading)
-  const loadFailed = vid ? t("Couldn't load the video. It streams from your Google Drive: check your connection and that you're signed in.")
+  // (No guess at the reason: the owner, 2026-12-09, was signed in when it told him to check that. The real reason, where it
+  // can be found, comes from explain below.)
+  const loadFailed = vid ? t("Couldn't load the video. Press Try again, or play it on your phone.")
     : t("Couldn't load the audio. If it streams from the podcast's server, check your connection.");
   const stopWait = yt ? mediaWait(audio, { screen: $("#screen"), band: $("#captions") })
     : nf ? () => {}
-    : mediaWait(audio, { screen: vid ? $("#screen") : null, band: vid ? null : $(".seekrow"), wanted: () => wantPlay, errorText: loadFailed });
+    : mediaWait(audio, { screen: vid ? $("#screen") : null, band: vid ? null : $(".seekrow"), wanted: () => wantPlay, errorText: loadFailed,
+      explain: () => mediaProblem(id) }); // (the real reason, where it can be found: a work network blocking Drive, the format…)
   let speed = lsGet("speed", 1);
   $("#speed").value = String(speed);
 

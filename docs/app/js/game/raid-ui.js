@@ -271,7 +271,8 @@ export function raidLiveHelp() {
   add(t("A raid is a live battle: {0} to {1} friends and guild-mates fight this week's boss together, each with their own creatures and their own words.", RAID_MIN, RAID_MAX));
   add(t("Gather a raid and your friends and guild-mates who are online can join for {0} minutes. Start it once two or more are in; at {1} it starts by itself.", GATHER_S / 60, RAID_MAX));
   add(t("Every right answer powers a move at the boss. The boss's health grows with every player, so it lasts about as long for two as for eight."));
-  add(t("The boss marks where its attack will land in red first: step out of it. If it catches you, a right answer takes half the hit."));
+  add(t("A question takes the place of your moves, and nothing stops while you answer: keep walking."));
+  add(t("The boss marks where its attack will land in red first: step out of it. If it catches you, it hits you: there is no question to soften it."));
   add(t("Below half its health the boss gets angry: faster, with one more move of its own. Its moves are its own: no creature can ever learn them."));
   add(t("The questions are the words you learned this week. With fewer than {0} this week, your newest other words fill in.", RAID_WORDS_MIN));
   add(t("Now and then the fog rolls in: four patches appear round your creature with meanings on them. Stand on the right meaning of your word before the fog lands, or it hits you."));

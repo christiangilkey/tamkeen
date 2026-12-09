@@ -212,6 +212,7 @@ export function notice(host, { art = "", name = "", text = "", colour = "#aab4c3
  *                   small: the one-line chip from the start, for where there is little room
  *           also    a few more words after the reward's own, quieter (the XP an answer earned)
  *           hold    how long it stays once landed, in ms
+ *           hint    false for a big reveal without "Tap to continue" (one that goes by itself and holds nothing up)
  *           sound   false for none
  *           keys    false to leave the keyboard alone (a big reveal otherwise takes Space, Enter and Escape)}
  * Returns a Promise that resolves when the reveal has gone, with:
@@ -278,7 +279,7 @@ export function reveal(host, result, opts = {}) {
     const made = luckText(result && result.parts);
     if (made) why.push(made);
     $(".loot-why").textContent = why.join(" · ");
-    $(".loot-hint").textContent = t("Tap to continue");
+    $(".loot-hint").textContent = opts.hint === false ? "" : t("Tap to continue"); // (none on one that goes by itself)
   }
 
   const paint = (i) => {

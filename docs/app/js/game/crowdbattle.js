@@ -8,8 +8,9 @@
 // whatever that player's moves took off it comes off the real boss. So movement, moves, the ground, cooldowns, held
 // moves and the questions are the tuned ones, unchanged. What is new lives here: the boss itself (it walks after the
 // players and attacks with its own moves, raid.js BOSS_MOVES: a danger zone on the ground first, then it lands on
-// everyone inside), the dodge question for a player caught in it (right: half the hit), the clock, and the end.
-// A player in a question stands still while everyone else fights on (only their own battle waits).
+// everyone inside), the hit for a player caught in it, the clock, and the end.
+// A player in a question goes on moving (the owner, 2026-12-09): nothing waits for an answer, and the boss's moves are
+// dodged by stepping out of the red; one that catches a creature hits it at once (there is no dodge question).
 // The puzzles (raid.js): "Find the meaning" (the fog rolls in; only the patch with the right meaning of the player's own
 // word is clear) and the word stones (at half health the fog shields the boss; lighting the stones with right answers
 // breaks it and stuns the boss).
@@ -24,7 +25,7 @@ import * as LB from "./livebattle.js";
 import * as battlemap from "./battlemap.js";
 import { BOSSES, matchup } from "./data.js";
 import { RAID_TIME_S, RAID_BOSSES, WARN_S, PATTERN_WARN_S, PATTERN_STEP_S, TRAIL_STEP_S, HALF_REACH, SPIRAL_R0, SPIRAL_MAX, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined,
-  raidBossName, MEANING_EVERY_S, MEANING_S, PATCH_AWAY, PATCH_R, SHIELD_AT, STONES, STONE_AWAY, STONE_R, STONE_RETRY_S, STUN_S, STUN_EXTRA, FOG_HIT, patchLabels, LOST_WORDS } from "./raid.js";
+  raidBossName, ZONE_HIT, MEANING_EVERY_S, MEANING_S, PATCH_AWAY, PATCH_R, SHIELD_AT, STONES, STONE_AWAY, STONE_R, STONE_RETRY_S, STUN_S, STUN_EXTRA, FOG_HIT, patchLabels, LOST_WORDS } from "./raid.js";
 
 export const LAG_S = 0.5;           // a player on another device: a little longer to answer (their verdict travels)
 export const SHOW_S = 0.5;          // a landed zone stays on screen this long
@@ -51,7 +52,7 @@ const farQuestion = () => ({ uid: null, prompt: "", sentence: "", options: ["", 
  *   me       the player on this device (their own words: `ask`); the others' questions wait for a verdict
  */
 export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "forgetting", me = null, ask = null, rand = Math.random, v2 = false,
-  ground = battlemap, timeLimit = RAID_TIME_S, dodges = true, autoAnswer = null, mode = "raid", lang = null } = {}) {
+  ground = battlemap, timeLimit = RAID_TIME_S, dodges = false, zoneHit = ZONE_HIT, autoAnswer = null, mode = "raid", lang = null } = {}) {
   const arena = map || ground.generateMap(seed >>> 0);
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
   const master = raidBoss(RAID_BOSSES[boss] ? boss : "forgetting", players.map((p) => ({ cards: p.cards })));
@@ -59,7 +60,7 @@ export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "for
   const mid = ground.safeSpotNear ? ground.safeSpotNear(shared, width / 2, height / 2, { type: master.type, species: null }) : null;
   Object.assign(master, { x: mid ? mid.x : width / 2, y: mid ? mid.y : height / 2, face: -1, act: null, path: null, replan: 0, target: null });
   const b = {
-    mode, map: shared, width, height, rand, ground, time: 0, timeLimit, over: false, won: null, me, dodges, autoAnswer,
+    mode, map: shared, width, height, rand, ground, time: 0, timeLimit, over: false, won: null, me, dodges, zoneHit, autoAnswer,
     boss: master, zones: [], nextBossAt: 3, lastMove: null, sincePattern: 0, seq: 0, quizzes: {}, players: [], byId: new Map(), ask,
     v2: !!v2, rage: false, events: [], nextMeaningAt: MEANING_EVERY_S, shield: null, shieldDone: false, stunUntil: 0,
     lang: typeof lang === "string" ? lang : null, // (the script the host is learning: The Lost Word writes "word" in it)
@@ -72,7 +73,7 @@ function addFighter(b, p, i) {
   const own = p.id === b.me;
   const inst = LB.newLiveBattle({
     mine: Array.isArray(p.team) && p.team.length ? p.team : [], theirs: [standIn(b.boss)], map: b.map, mode: "raid", wordMode: "alltime",
-    cards: { me: p.cards || 0 }, ask: own ? b.ask : farQuestion, rand: b.rand, ground: b.ground, remote: true, race: false, aimMoment: false,
+    cards: { me: p.cards || 0 }, ask: own ? b.ask : farQuestion, rand: b.rand, ground: b.ground, remote: true, race: false, aimMoment: false, walkQuiz: !b.dodges,
     v2: b.v2 && p.v2 !== false, quizSeconds: own ? LB.QUIZ_S : LB.QUIZ_S + LAG_S, auto: !!p.auto,
   });
   inst.map = b.map; // (one arena for everyone: a move that repaints the ground repaints it for all)
@@ -111,11 +112,12 @@ const tag = (events, player) => events.map((e) => ({ ...e, player }));
 export function input(b, cmd = {}, id = b.me) {
   const p = b.byId.get(id);
   if (!p || p.out || p.down || b.over) return;
+  if (p.stone && cmd.attack) cmd = { ...cmd, attack: null }; // (one question at a time: the stone's first)
   LB.input(p.inst, cmd, "me");
 }
 export const movesOf = (b, id) => { const p = b.byId.get(id); return p ? LB.current(p.inst, "me").moves.slice() : []; };
 
-/** This device's player answers (an attack question or a dodge question). */
+/** This device's player answers (an attack question, a stone's; a dodge question only with the `dodges` option). */
 export function answer(b, id, choice) {
   const p = b.byId.get(id);
   if (!p || b.over) return [];
@@ -410,11 +412,12 @@ function zonesTick(b, h, events) {
   b.zones = b.zones.filter((z) => z.t < z.warn + (z.kind === "ring" || z.kind === "sweep" ? WAVE_S : 0) + SHOW_S);
 }
 
-/** A player's creature is caught by a boss move: a dodge question (right: half the hit), or the hit at once. */
+/** A player's creature is caught by a boss move: the hit at once, ZONE_HIT of it (with the old `dodges` option: a dodge
+ * question first, a right answer halving it). */
 function caught(b, p, z) {
   const m = bossMove(z.move);
   const f = LB.current(p.inst, "me");
-  const dmg = bossDamage(m, b.boss, f, matchup(m.element, f.type));
+  const dmg = bossDamage(m, b.boss, f, matchup(m.element, f.type)) * (b.dodges ? 1 : b.zoneHit); // (in full: ZONE_HIT)
   const own = p.id === b.me;
   const busy = p.dodge || p.inst.quiz;
   const q = !busy && b.dodges ? (own ? (b.ask ? b.ask(m.id, p.inst) : null) : farQuestion()) : null;
@@ -453,9 +456,12 @@ function startMeaning(b, events) {
     const f = LB.current(p.inst, "me");
     if (!f || f.fainted) continue;
     const turn = b.rand() * Math.PI * 2;
+    // (the square's middle kept far enough in from the map's edges that all four fit: by a corner, two were pushed onto
+    // the edge right next to each other and their words lay on top of each other)
+    const room = PATCH_AWAY + 12, cx = clamp(f.x, room, b.width - room), cy = clamp(f.y, room, b.height - room);
     const spots = [0, 1, 2, 3].map((k) => {
       const a = turn + k * (Math.PI / 2);
-      const x = clamp(f.x + Math.cos(a) * PATCH_AWAY, 12, b.width - 12), y = clamp(f.y + Math.sin(a) * PATCH_AWAY, 12, b.height - 12);
+      const x = clamp(cx + Math.cos(a) * PATCH_AWAY, 12, b.width - 12), y = clamp(cy + Math.sin(a) * PATCH_AWAY, 12, b.height - 12);
       const at = b.ground.safeSpotNear ? b.ground.safeSpotNear(b.map, x, y, { type: f.type, species: f.species }) : null;
       return at && Math.hypot(at.x - x, at.y - y) < PATCH_AWAY ? { x: at.x, y: at.y } : { x, y };
     });
@@ -490,7 +496,7 @@ function meaningTick(b, h, events) {
       const k = b.rand() < b.autoAnswer.right ? m.right : (m.right + 1 + Math.floor(b.rand() * 3)) % 4;
       LB.input(p.inst, { goTo: m.spots[k] }, "me");
     }
-    if (busy(p)) continue; // (the fog waits for a player in a question)
+    if (b.dodges && busy(p)) continue; // (the fog waits for a player in a question; not once nothing waits: walkQuiz)
     m.t += h;
     if (m.t < m.warn) continue;
     p.meaning = null;
@@ -587,7 +593,7 @@ export function step(b, dt) {
     if (p.stone) {
       p.stone.timeLeft -= h;
       if (p.stone.timeLeft <= 0) events.push(...settleStone(b, p, false, null));
-      continue;
+      if (b.dodges) continue; // (the old way: this player's world waits; now they walk on while answering)
     }
     if (p.down) { LB.step(p.inst, h); continue; }
     const s = p.inst.theirs[0];

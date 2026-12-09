@@ -26,7 +26,7 @@ import { dayNumber as reviewDay } from "../review/fsrs.js";
 import { HABITAT, TYPES } from "./data.js";
 import { describe } from "./genome.js";
 import { dayNumber, markDue, pickQuestion } from "./rules.js";
-import { FRAME, animAt, artReady, beastHeight, beastOrigin, composeCreature, drawLiving, drawingOf, dressEgg, icon, loadImage, sceneGate } from "./render.js";
+import { FRAME, actionPose, artReady, beastHeight, beastOrigin, composeCreature, drawLiving, drawingOf, dressEgg, icon, loadImage, sceneGate } from "./render.js";
 import { getGame, saveGame, sfx, trackStudy } from "./game.js";
 import { battleDictionary } from "./battle-ui.js";
 import { DUE_LUCK, EPIC, GOLDEN_LUCK, TIERS, golden, isBoss } from "./loot.js";
@@ -36,6 +36,7 @@ import { feature } from "../prototype.js";
 import {
   canFish, classify, upgradeReady, escape, escapedIn, fightLength, fishById, fishingOf, hook, kindOdds, land, luckOf, nextShadows, pickKind, pondById, pondNeed, pondShadows, pondWords,
   questionFor, record, roundOf, tierOfRoll, turnTaken, PONDS,
+  REEL_LEN, UNTIL_TAPPED, catchHold, catchShow, reelLuck, reelPull, reelsFor,
 } from "./fishing.js";
 import { SPRITE, fishPicture, fishSprite, fishTile } from "./fishart.js";
 import { BAITS, SPOTS, baitOffer, baitsOf, spotById, spotOffer, spotsOn } from "./fishspots.js";
@@ -227,6 +228,7 @@ export function openPond(opts = {}) {
   const isEgg = look.stage === "egg";
   let eggPic = null;
   let frames = {};
+  let shownFrame = null; // the creature's picture last drawn (creatureFrame)
 
   const OWN_ART = [["dock", "fish/dock.png"], ["bobber", "fish/bobber.png"], ["exclaim", "fx/emote_exclaim.png"], ["sweat", "fx/emote_sweat.png"],
     ["love", "fx/emote_love.png"], ["shadow", "fx/shadow_m.png"], ["rain", "habitat/rain.png"], ...(boat ? [["boat", BOAT_ART]] : [])];
@@ -378,6 +380,9 @@ export function openPond(opts = {}) {
   }
 
   // ----- the shadows -----
+  /** A shadow's length: beside the cards, by the reels its fish takes (fishing.reelsFor: a bigger shadow is a longer
+   * fight); otherwise by what its word is (SHADOWS). */
+  const lenOf = (s) => (rp && s.sp ? REEL_LEN[reelsFor(s.sp) - 1] : SHADOWS[s.cls].len);
   const spot = () => { const sw = swim(); return { x: lerp(sw.x0, sw.x1, rand()), y: lerp(sw.y0, sw.y1, rand()) }; };
   function spawn(s, inside) {
     const p = spot();
@@ -399,11 +404,11 @@ export function openPond(opts = {}) {
     if (s.alpha < 1 && s.mode !== "leave" && s.mode !== "flee") s.alpha = Math.min(1, s.alpha + dt * 2);
     let tx = s.tx, ty = s.ty, speed = s.speed;
     if (s.mode === "leave" || s.mode === "flee") { tx = W + 60; ty = s.y; speed = s.mode === "flee" ? 150 : 40; s.alpha = Math.max(0, s.alpha - dt * (s.mode === "flee" ? 1.6 : 0.8)); }
-    else if (s.mode === "approach" && sc.bob) { tx = sc.bob.x + s.side * (SHADOWS[s.cls].len / 2 + 2); ty = sc.bob.y + 1; speed = s.rush || 40; }
+    else if (s.mode === "approach" && sc.bob) { tx = sc.bob.x + s.side * (lenOf(s) / 2 + 2); ty = sc.bob.y + 1; speed = s.rush || 40; }
     else if (s.mode === "nibble" || s.mode === "hooked") {
       if (sc.bob) { // on the line: it tugs about the bobber
         const pull = s.mode === "hooked" ? 4 : 1;
-        s.x = sc.bob.x + s.side * (SHADOWS[s.cls].len / 2 + 1) + Math.sin(now / 90 + s.phase) * pull;
+        s.x = sc.bob.x + s.side * (lenOf(s) / 2 + 1) + Math.sin(now / 90 + s.phase) * pull;
         s.y = sc.bob.y + 1 + Math.cos(now / 130 + s.phase) * pull * 0.5;
       }
       return;
@@ -426,7 +431,7 @@ export function openPond(opts = {}) {
   }
   function drawShadow(s, now) {
     const big = s === sc.target && sc.aura ? 1.15 : 1;
-    const len = Math.round(SHADOWS[s.cls].len * big);
+    const len = Math.round(lenOf(s) * big);
     const hgt = Math.max(3, Math.round(len * 0.42));
     const body = Math.round(len * 0.74);
     const tail = len - body;
@@ -474,7 +479,9 @@ export function openPond(opts = {}) {
       composeCreature({ ...look, equipped: { ...(look.equipped || {}), held: null } }, pose).then((c) => { if (made === frames) frames[key] = c; },
         () => setTimeout(() => { if (made === frames && frames[key] === null) delete frames[key]; }, 2000));
     }
-    return frames[key] || Object.values(frames).find(Boolean) || null;
+    // (one not made yet: the picture it had a moment ago stays, never some other frame for an instant)
+    if (frames[key]) shownFrame = frames[key];
+    return shownFrame || Object.values(frames).find(Boolean) || null;
   }
   /** Where it holds the rod, in the scene: at the height of its "held" socket in this frame (so the rod breathes
    * with it), and never further back than its front edge, so the rod is clear of its body whatever its shape (a
@@ -686,7 +693,8 @@ export function openPond(opts = {}) {
     // the creature (or the egg), with what it is doing
     const p = (now - sc.t0) / 1000;
     const action = { cast: "cast", wait: "wait", card: "wait", fight: "reel", reel: "reel", leap: "catch", cheer: "cheer" }[sc.mode] || "idle";
-    const pose = isEgg ? { anim: "idle", frame: 0, eyes: "open" } : animAt(look, action, now - (action === "idle" ? 0 : sc.t0));
+    // (an action with no drawing of its own keeps breathing on the one clock, whatever it goes on to do: render.actionPose)
+    const pose = isEgg ? { anim: "idle", frame: 0, eyes: "open" } : actionPose(look, action, now, sc.t0);
     if (sc.mode === "cheer") pose.eyes = "happy";
     const hop = sc.mode === "cheer" ? Math.round(Math.abs(Math.sin(now / 110)) * 6 * K) : 0;
     const lean = sc.mode === "cast" && p > 0.22 && p < 0.5 ? Math.round(3 * Math.sin(Math.PI * ((p - 0.22) / 0.28))) : sc.mode === "fight" ? Math.round(Math.sin(now / 55)) : 0;
@@ -745,6 +753,14 @@ export function openPond(opts = {}) {
       const bx = sc.bob.x + (taut && tg ? Math.sin(now / 90 + tg.phase) * 3 : 0);
       drawLine(tip, [bx, sc.bob.y - 3 + Math.max(0, dip)], taut ? 0 : 5);
       drawBobber(bx, sc.bob.y, dip);
+      // a fish that takes more than one reel: its reels over the bobber, gold for each one done (no words needed)
+      if (hooked && hooked.need > 1) {
+        const n = hooked.need, x0 = Math.round(bx) - Math.floor((n * 4 - 1) / 2), y0 = Math.round(sc.bob.y) - 13;
+        for (let i = 0; i < n; i++) {
+          ctx.fillStyle = "#1b1420"; ctx.fillRect(x0 + i * 4 - 1, y0 - 1, 5, 5);
+          ctx.fillStyle = i < hooked.done ? "#ffd75c" : "#5a6a8a"; ctx.fillRect(x0 + i * 4, y0, 3, 3);
+        }
+      }
     }
     // a fish out of the water: leaping to the creature, then held up
     if (sc.fish) {
@@ -1052,10 +1068,9 @@ export function openPond(opts = {}) {
     if (words) { say(words, 1700); sc.emote = { id: "sweat", until: performance.now() + 1500 }; }
     await wait(words ? 1200 : 300);
   }
-  /** Reel it in: the shadow is pulled to the dock, then the fish leaps out and is held up. `fast`: beside the cards
-   * (review_play), in about half the time. */
-  async function reel(sh, sp, fast = false) {
-    const k = fast ? 0.55 : 1;
+  /** Reel it in: the shadow is pulled to the dock, then the fish leaps out and is held up. `k`: how much of the usual
+   * time it takes (beside the cards, a little less for a catch that is shown over the pond only). */
+  async function reel(sh, sp, k = 1) {
     setMode("reel");
     const from = { ...sc.bob };
     const to = aboard() ? { x: stand.x + 22, y: BOAT_WATER - 2 } : { x: DOCK_END + 2, y: FEET_Y + 8 }; // (to the bow, or the dock's end)
@@ -1127,10 +1142,12 @@ export function openPond(opts = {}) {
   let catchOpen = null;
   let fighting = null; // the fish being fought ({sp, tier}): walking away from the fight lets it go, as a wrong answer does
   let lootOpen = null; // the reveal playing (reveal.js), so it can be taken away if the pond is closed under it
+  let hooked = null; // beside the cards: the fish on the line between answers, {sh, sp, need, done, from} (fishing.js reels)
 
   // ----- review while you play (prototype "review_play": game/reviewplay.js) -----
   // With cards waiting, the vocab reviewer comes up over the pond (beside it on a computer). Turning a card casts; each
-  // answer lands the fish on the line, the same whichever answer. It is the only way to fish: the pond's own casts and
+  // answer is one reel on the fish on the line, the same whichever answer, and its last reel lands it (a small fish
+  // takes one, a big one three: fishing.js reelsFor). It is the only way to fish: the pond's own casts and
   // questions are never offered (the owner, 2026-11-28: "There shouldn't be a Quick play
   // button to bring it back to how it was", and "That entire option shouldn't be available"). Done at the end of the cards (or on "All caught up")
   // closes the pond.
@@ -1138,16 +1155,20 @@ export function openPond(opts = {}) {
   let rp = PENDING; // the docked reviewer; until it has come up, PENDING holds its place (nothing casts meanwhile)
   async function startReview() {
     if (rp !== PENDING || closed) return;
-    const r = await dockReview({ wrap, foot: $(".fish-foot"), kind: "fish", turn: () => reviewCast(), act: (a, luck) => reviewCatch(luck, a.practice ? PRACTICE_TOP_TIER : Infinity),
+    const r = await dockReview({ wrap, foot: $(".fish-foot"), kind: "fish", turn: () => reviewCast(), act: (a, luck) => reviewCatch(luck, a.practice ? PRACTICE_TOP_TIER : Infinity, !!a.last),
       practiceAct: ({ right, late }) => practiceStep(right, late), again: () => againCast(), ended: () => { rp = null; close(); } });
     if (!r) return; // (the words couldn't be loaded: the pond shows, with nothing to cast)
     if (closed) { r.close(); return; }
     rp = r;
   }
-  /** A card turned beside the pond: the line goes out to the biggest fish swimming (or the middle of the water). */
+  /** A card turned beside the pond: the line goes out to one of the fish swimming, any of them (or the middle of the
+   * water), so easy fish and hard ones come as they swim. With a fish already on the line it stays out: this card's
+   * answer is its next reel. */
   function reviewCast() {
+    if (hooked && !closed) return t("Answer this card to reel it in.");
     if (closed || busy || trip || sc.mode !== "idle") return "";
-    const s = sc.shadows.filter((x) => x.mode === "swim" && x.alpha > 0.5).sort((a, b) => SHADOWS[b.cls].len - SHADOWS[a.cls].len)[0];
+    const swimming = sc.shadows.filter((x) => x.mode === "swim" && x.alpha > 0.5);
+    const s = swimming[Math.floor(rand() * swimming.length)];
     const sw = swim();
     sc.bob = s ? { x: clamp(s.x + 12 * s.dir, sw.x0, sw.x1), y: clamp(s.y, sw.y0, sw.y1) } : { x: lerp(sw.x0, sw.x1, 0.4), y: lerp(sw.y0, sw.y1, 0.5) };
     sc.target = null;
@@ -1155,47 +1176,127 @@ export function openPond(opts = {}) {
     sfx("pet");
     return t("The line flies out…");
   }
-  /** A card answered beside the pond: the fish on the line is landed whatever the answer (the owner: the same in the
-   * game for "Remembered" and "Not remembered"), its rarity rolled at the pond's luck (a due card's, the rod, the
-   * creature's home water, a Golden hour) times `luck` (the memory calls meter, a spot check passed), Legendary at most,
-   * and not counted in the flashcards' own luck record (farm.rollTier). No fights here: the cards set the pace. */
+  /** A card answered beside the pond: one reel on the fish on the line, whatever the answer (the owner: the same in the
+   * game for "Remembered" and "Not remembered"; of the reels, "It reels like any answer"). A fish takes as many reels
+   * as it is big (fishing.reelsFor: 1 to 3, a guardian 4). Until its last one each reel is a tug (below): the line
+   * pulls tight, the fish fights and comes a step closer to the dock, and it stays on the line for the next card. Its
+   * last reel lands it: its rarity is rolled then, at the pond's luck (a due card's, the rod, the creature's home
+   * water, a Golden hour) times `luck` (the memory calls meter, a spot check passed, kept for the landing) times its
+   * reels (reelLuck: "every reel adds luck"), Legendary at most, and not counted in the flashcards' own luck record
+   * (farm.rollTier). `last`: the deck's last card lands the fish whatever reels it still had. Nothing gets away.
+   * It is pulled up and shown big (fishing.catchShow): over the pond for a moment, or, the best ones, over the whole
+   * screen until tapped, the cards and their clocks waiting under it (reviewplay's cover) and never over a spot check
+   * that is being answered (its quiet). */
   // (`topTier`: practice's smaller catches, spotcheck.js PRACTICE_TOP_TIER)
-  async function reviewCatch(luck, topTier = Infinity) {
+  async function reviewCatch(luck, topTier = Infinity, last = false) {
     if (trip && tripDone) await tripDone.p; // (the boat under way: the catch waits for it to come in)
     if (closed || busy) return null;
-    if (!sc.bob) reviewCast();
-    if (!sc.bob) return null;
+    if (!hooked && !sc.bob) reviewCast();
+    if (!sc.bob) { hooked = null; return null; }
     busy = true;
+    let landed = false;
     try {
-      const free = sc.shadows.filter((x) => x.mode === "swim" || x.mode === "approach" || x.mode === "nibble")
-        .sort((a, b) => Math.hypot(a.x - sc.bob.x, a.y - sc.bob.y) - Math.hypot(b.x - sc.bob.x, b.y - sc.bob.y));
-      const sh = sc.target || free[0] || null;
-      const sp = sh && sh.sp ? sh.sp : pickKind(pondId, sh ? sh.cls : "m", rand);
-      const tier = Math.min(topTier, rollTier(DUE_LUCK * luckOf(game, pondId) * (golden(game) > 0 ? GOLDEN_LUCK : 1) * luck));
-      const got = land(game, { pond: pondId, sp, tier });
+      if (!hooked) { // the bite: this answer's reel is its first
+        const free = sc.shadows.filter((x) => x.mode === "swim" || x.mode === "approach" || x.mode === "nibble")
+          .sort((a, b) => Math.hypot(a.x - sc.bob.x, a.y - sc.bob.y) - Math.hypot(b.x - sc.bob.x, b.y - sc.bob.y));
+        const bit = sc.target || free[0] || null;
+        const kind = bit && bit.sp ? bit.sp : pickKind(pondId, bit ? bit.cls : "m", rand);
+        // (a practice catch, "Keep playing": one reel, as it was)
+        hooked = { sh: bit, sp: kind, need: topTier !== Infinity ? 1 : reelsFor(kind), done: 0, from: { ...sc.bob } };
+        if (bit) {
+          if (bit.side !== 1 && bit.side !== -1) bit.side = bit.x <= sc.bob.x ? -1 : 1; // (one that hadn't come over yet)
+          bit.mode = "hooked";
+          sc.target = bit;
+        }
+        sc.emote = { id: "exclaim", until: performance.now() + 600 };
+        splash(sc.bob.x, sc.bob.y, 8);
+        sfx("surprise");
+      }
+      const hk = hooked;
+      hk.done++;
+      if (hk.done < hk.need && !last) { // not its last reel: a tug, and it stays on the line for the next card
+        await tug(hk);
+        if (closed) return null;
+        const left = hk.need - hk.done;
+        return { text: hk.done === 1 ? t("Hooked! Reels left: {0}", left) : t("It's fighting! Reels left: {0}", left), lucky: false };
+      }
+      hooked = null;
+      landed = true;
+      const sh = hk.sh, sp = hk.sp, reels = hk.done;
+      const tier = Math.min(topTier, rollTier(DUE_LUCK * luckOf(game, pondId) * (golden(game) > 0 ? GOLDEN_LUCK : 1) * luck * reelLuck(reels)));
+      const got = land(game, { pond: pondId, sp, tier, reels });
       saveGame();
       changed();
       shareCatch(got);
-      if (sh) sh.mode = "hooked";
-      sc.emote = { id: "exclaim", until: performance.now() + 600 };
-      splash(sc.bob.x, sc.bob.y, 8);
-      sfx("surprise");
-      await reel(sh, sp, true);
+      const guard = guardShow && isGuardian(sp);
+      const show = catchShow({ tier, newKind: got.newKind, guardian: guard, practice: topTier !== Infinity, reels });
+      if (lootOpen) { lootOpen.close(); lootOpen = null; } // (the catch before, if it is still up: this one is on its way)
+      await reel(sh, sp, show === "whole" ? 1 : 0.75);
       if (closed) return null;
       const fish = fishById(sp);
       fishSprite(sp, tier).then((pic) => { if (sc.fish) sc.fish.sprite = pic; });
-      reveal($(".fish-stage"), { rolled: true, tier, reward: null }, { art: fishTile(sp, tier), title: t(fish.name),
-        text: [got.fish.cm.toLocaleString(), "cm"].join(" "), top: 10, mode: "chip", hold: 1400, keys: false });
       paintHud();
+      const what = got.newKind ? t("New fish!") : got.longest ? t("Your longest yet") : got.newTier ? t("New in your Fishdex") : "";
+      const told = { art: fishTile(sp, tier), title: guard ? t("Pond guardian: {0}", t(fish.name)) : t(fish.name),
+        text: [[got.fish.cm.toLocaleString(), "cm"].join(" "), what].filter(Boolean).join(" · "), top: 10, mode: "show" };
+      if (show === "whole") {
+        if (rp.quiet) await rp.quiet(); // (a spot check being answered is finished first: the fish is held up meanwhile)
+        if (closed) return null;
+        const shown = reveal(wrap, { rolled: true, tier, reward: null }, { ...told, hold: UNTIL_TAPPED });
+        lootOpen = shown;
+        if (rp.cover) rp.cover(shown);
+        await shown;
+        if (lootOpen === shown) lootOpen = null;
+      } else {
+        const shown = reveal($(".fish-stage"), { rolled: true, tier, reward: null }, { ...told, hold: catchHold(tier), keys: false, hint: false });
+        lootOpen = shown;
+        shown.then(() => { if (lootOpen === shown) lootOpen = null; });
+        await shown.landed; // (it goes by itself, or at a tap on it, or when the next fish is on its way)
+      }
       return { text: t("Landed: {0} {1}", t(TIERS[tier].name), t(fish.name)), lucky: true };
     } finally {
-      sc.fish = null;
-      sc.aura = null;
-      sc.bob = null;
-      sc.target = null;
       busy = false;
-      if (!closed) { setMode("idle"); refresh(); }
+      if (landed || closed || !hooked) { // (the line comes in; between reels it stays out, the fish on it)
+        sc.fish = null;
+        sc.aura = null;
+        sc.bob = null;
+        sc.target = null;
+        if (!closed) { setMode("idle"); refresh(); }
+      }
     }
+  }
+  /** One reel that isn't the last: the fish runs out a little, then is hauled in to its next place, `done` of `need`
+   * of the way from where it bit to the dock (fishing.reelPull), thrashing and splashing as it comes; the rod stays
+   * bent and the line tight after it (the "fight" pose) until the next card's answer. */
+  async function tug(hk) {
+    setMode("fight");
+    const from = { ...sc.bob };
+    const end = aboard() ? { x: stand.x + 22, y: BOAT_WATER - 2 } : { x: DOCK_END + 2, y: FEET_Y + 8 }; // (as reel's)
+    const k = reelPull(hk.done, hk.need);
+    const to = { x: lerp(hk.from.x, end.x, k), y: lerp(hk.from.y, end.y, k) };
+    const t0 = performance.now(), ms = 950;
+    while (!closed && sc.bob && performance.now() - t0 < ms) {
+      const q = (performance.now() - t0) / ms;
+      const e = q < 0.22 ? -0.2 * Math.sin((q / 0.22) * (Math.PI / 2)) : lerp(-0.2, 1, ease((q - 0.22) / 0.78));
+      sc.bob.x = lerp(from.x, to.x, e) + Math.sin(q * 20) * 3 * (1 - q);
+      sc.bob.y = lerp(from.y, to.y, e) + Math.cos(q * 14) * 1.5 * (1 - q);
+      if (rand() < 0.35) splash(sc.bob.x, sc.bob.y, 1, 0.7);
+      await wait(30);
+    }
+    if (closed || !sc.bob) return;
+    sc.bob.x = to.x;
+    sc.bob.y = to.y;
+    splash(to.x, to.y, 6, 0.9);
+    sfx("tick");
+  }
+  /** The fish on the line is let go (the pond changed under it): nothing had been rolled or kept, so nothing is lost. */
+  function letGo() {
+    if (!hooked) return;
+    if (hooked.sh && hooked.sh.mode === "hooked") { hooked.sh.mode = "swim"; hooked.sh.rest = 0; }
+    hooked = null;
+    sc.bob = null;
+    sc.target = null;
+    if (!closed) setMode("idle");
   }
 
   /** "Keep playing" at the pond (the owner, 2026-11-28: one answer should not do both the cast and the catch): the
@@ -1203,6 +1304,7 @@ export function openPond(opts = {}) {
    * a right answer reels the fish in (Common or Uncommon at most: PRACTICE_TOP_TIER) and a wrong one, or none in time,
    * lets it get away: the line comes back empty and the next answer casts again. Nothing is recorded either way. */
   async function practiceStep(right, late) {
+    if (hooked) return reviewCatch(1); // (a fish from the cards still on the line: this answer is its next reel, as theirs)
     const step = practiceTurn(!!sc.bob, right);
     if (step === "cast") return { text: reviewCast() };
     if (step === "land") return reviewCatch(1, PRACTICE_TOP_TIER);
@@ -1217,6 +1319,7 @@ export function openPond(opts = {}) {
    * splash and nothing on it. Nothing is landed, kept, rolled or paid, and the pond's luck is untouched. */
   async function againCast() {
     if (closed || busy) return null;
+    letGo();
     if (!sc.bob) reviewCast();
     if (!sc.bob) return null;
     splash(sc.bob.x, sc.bob.y, 4);
@@ -1250,6 +1353,7 @@ export function openPond(opts = {}) {
   /** Off to another pond: by boat (prototype "boat") a trip, steaming off to the right and in again from the left;
    * from the pier's dock to a pond reached by boat it only comes in, and back to the dock it only steams off. */
   function changePond(id) {
+    letGo(); // (a fish on the line stays in the pond that is left)
     const kind = boat ? tripKind(pondId, id) : "";
     if (!kind) { arrivePond(id); return; }
     if (sc.mode === "wait" || sc.mode === "cast") reelIn();
@@ -1293,6 +1397,7 @@ export function openPond(opts = {}) {
       [t("A word due for review"), "×2"],
       [t("A word you often miss (a big shadow)"), "×1.25"],
       [t("A practice fish (a word that isn't due)"), "×0.25"],
+      [t("A bigger fish: 2, 3 or 4 cards to reel in"), "×2, ×3, ×4"],
     ];
     const box = h(`<div class="fish-luck-list"></div>`);
     for (const [k, v] of rows) {
@@ -1384,6 +1489,7 @@ export function openPond(opts = {}) {
       saveGame();
     }
     if (fighting) { escape(game, { pond: pondId, sp: fighting.sp, tier: fighting.tier }); fighting = null; saveGame(); }
+    hooked = null; // (a fish between reels beside the cards: nothing was rolled or kept yet)
     closed = true;
     if (tripDone) { tripDone.resolve(); tripDone = null; } // (a catch waiting for the boat: let go, as the pond closes)
     if (rp) { const r = rp; rp = null; r.close(); }

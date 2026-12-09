@@ -912,6 +912,22 @@ html[dir="rtl"] .word-bubble.sheet .wb-senses { justify-content: flex-end; }  /*
 .whatis-fold-body { padding: 0 var(--s-16) var(--s-16); }
 .whatis-fold-body li { margin: var(--s-8) 0; }
 @media (prefers-reduced-motion: reduce) { .whatis-fold > summary::after { transition: none; } }
+/* Settings → About (components/aboutpage.js, prototype about_page): four parts set apart by space and a heading,
+   each topic a fold; a Best practices tip is the thing to do, how to do it in Tamkeen, then why (with its source) */
+.about-part { margin: 0 0 var(--s-48); }
+.about-part > h2 { font-size: var(--fs-20); line-height: var(--lh-head); margin: 0 0 var(--s-4); }
+.about-part > .set-hint { margin: 0 0 var(--s-8); }
+.about-md h3 { font-size: var(--fs-16); margin-top: var(--s-16); }
+.bp-tips { margin: 0; padding-inline-start: var(--s-24); }
+.whatis-fold-body li.bp-tip { margin: var(--s-16) 0; }
+.bp-do { display: block; font-size: var(--fs-16); font-weight: 600; }
+.bp-how, .bp-why { display: block; font-size: var(--fs-14); line-height: var(--lh-text); margin-top: var(--s-4); }
+.bp-why { color: var(--ink-2); }
+.bp-cite { display: block; font-size: var(--fs-14); line-height: var(--lh-text); margin-top: var(--s-4); color: var(--ink-2); }
+.bp-src { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
+.about-md .whatis-fold, .bp-tip { scroll-margin-top: var(--s-48); }
+.whatis-fold-body > .bp-back { display: block; margin: 0 0 var(--s-8); color: var(--teal); }
+.bp-ask p { margin: 0; }
 .wb-head > .wb-srcmenu, .word-bubble > .wb-srcmenu { margin: var(--s-4) 0 var(--s-8); }
 /* the tag is a button: it opens the menu of sources (defsource.js) */
 button.wb-src { display: inline-flex; align-items: center; gap: var(--s-4); max-width: 100%; min-width: 0; min-height: 0; overflow: hidden;
@@ -1830,6 +1846,10 @@ canvas { -webkit-tap-highlight-color: transparent; }
   width: max-content; max-width: calc(100% - 2 * var(--s-8)); box-sizing: border-box; text-align: center; overflow-wrap: anywhere;
   padding: var(--s-4) var(--s-12); border-radius: var(--r-l); corner-shape: round; background: var(--game-black); color: var(--game-on);
   line-height: var(--lh-text); pointer-events: none; }
+/* (livebattle-ui.js fogFrame: at the bottom when the patches are by the map's top edge; just under the arena, over the
+   ground's line, when the arena is too short for the box and the patches both) */
+.lb-fog.low { top: auto; bottom: 8px; }
+.lb-fog.under { top: calc(100% + 4px); z-index: 2; }
 .lb-fog-word { font-size: var(--fs-20); }
 .lb-fog-left { font-weight: 700; color: var(--gold); }
 .lb-patch { position: absolute; transform: translate(-50%, -100%); font-weight: 700; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--game-on);
@@ -1913,6 +1933,30 @@ canvas { -webkit-tap-highlight-color: transparent; }
 /* The question: the battle waits behind it. */
 .lb-quiz, .lb-end { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: var(--s-16); background: color-mix(in srgb, var(--game-black) 60%, transparent); }
 .lb-quiz[hidden], .lb-end[hidden] { display: none; }
+/* A raid's question (WALK in livebattle-ui.js): in the moves' place, over them, with the arena still in play above */
+.lb-dockside { position: relative; }
+.lb-quiz.dock[hidden] { display: none; }
+.lb-quiz.dock { position: absolute; inset-inline: 0; bottom: auto; display: flex; justify-content: center; padding: 0; background: none; }
+.lb-quiz.dock .lbq { position: relative; width: min(640px, 100%); min-height: inherit; gap: var(--s-4); padding: var(--s-8) var(--s-12); }
+.lb-quiz.dock .lbq-turn { display: none; }
+.lb-quiz.dock .lbq-head { font-size: var(--fs-16); }
+.lb-quiz.dock .lbq-left { font-size: var(--fs-16); }
+.lb-quiz.dock .lbq-bar { height: 6px; }
+.lb-quiz.dock .lbq-ask { font-size: var(--fs-12); line-height: 1.3; }
+.lb-quiz.dock .lbq-prompt, .lb-quiz.dock .lbq-q { --lbq-size: 26px; }
+.lb-quiz.dock .lbq-q { height: auto; }
+.lb-quiz.dock .lbq-options { --lbq-row: 46px; --lbq-lines: 2; margin-top: var(--s-4); gap: var(--s-8); }
+.lb-quiz.dock .lbq-opt { padding: var(--s-4) var(--s-12) var(--s-4) var(--s-32); line-height: 1.25; }
+.lb-quiz.dock .lbq-opt .lb-key { top: 50%; translate: 0 -50%; }
+/* (the verdict and the Hint button take the "Which of your words…" line's place, so the box is no taller for them) */
+.lb-quiz.dock .lbq-foot { position: absolute; inset-inline: var(--s-12); top: 42px; height: 24px; min-height: 0 !important; overflow: hidden; pointer-events: none; }
+.lb-quiz.dock .lbq-foot > * { pointer-events: auto; }
+.lb-quiz.dock .lbq-foot:has(.lbq-verdict:not([hidden], .steady-ghost)),
+.lb-quiz.dock .lbq-foot:has(> .lbq-hint:not([hidden])) { background: var(--game-night); }
+.lb-quiz.dock .lbq-verdict { font-size: var(--fs-16); }
+.lb-quiz.dock .lbq-hint { min-height: 0; padding-block: 0; }
+/* (what the box covers stays in place, so the arena keeps its size, but out of sight) */
+.lb-dockside:has(> .lb-quiz.dock:not([hidden])) > :is(.lb-moves, .lb-extra, .lb-help) { visibility: hidden; }
 .lbq, .lb-end-card { width: min(640px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--s-12); padding: var(--s-16); border-radius: var(--r-l);
   background: var(--game-night); color: var(--game-on); text-align: center; }
 .lbq-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-12); font-weight: 700; }
@@ -3363,6 +3407,17 @@ html.sel-sheets select { pointer-events: none; }
 .fix-actions { display: flex; flex-direction: column; gap: var(--s-8); margin-top: var(--s-24); }
 .fix-actions button { width: 100%; min-height: 48px; font-size: var(--fs-16); font-weight: 600; border-radius: var(--r-s); white-space: normal; }
 .fix-actions .fix-no { background: var(--surface-2); color: var(--ink); }
+/* Paste YouTube's transcript (prototype yt_paste, components/geminicaptions.js): the popup's second step, wider, its
+   steps and box read from the start of the line; the line under the box says what was found or what is wrong. */
+.modal-back.fix-back .modal-box.fix-box.paste-step { width: min(560px, 100%); max-height: 96vh; text-align: start; }
+.fix-box.paste-step .modal-head { text-align: center; }
+.paste-steps { margin: 0; padding-inline-start: var(--s-24); display: flex; flex-direction: column; gap: var(--s-8); font-size: var(--fs-16); line-height: var(--lh-text); }
+.paste-steps li::marker { color: var(--ink-2); font-weight: 600; }
+.paste-steps a { color: var(--teal); font-weight: 600; }
+.paste-box { display: block; margin-top: var(--s-16); min-height: 120px; max-height: 30vh; font-size: var(--fs-16); line-height: var(--lh-text); }
+.paste-sum { margin: var(--s-8) 0 0; min-height: var(--s-24); font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
+.paste-sum.bad { color: var(--danger); }
+.paste-step .fix-actions { margin-top: var(--s-16); }
 
 /* ---------- game controllers (gamepad.js, components/controllerpanel.js) ----------
    The highlight the D-pad moves between buttons: a thick teal ring that shows on any background. */

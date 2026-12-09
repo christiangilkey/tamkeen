@@ -23,10 +23,11 @@ const ABORTED = 1; // MediaError.MEDIA_ERR_ABORTED: the load was interrupted (a 
  * `media`: YouTube's (ytmedia.js: its `loading`, `ready`, "loadingchange" and `retry()`), a <video> or an <audio>.
  * `screen`: the video's box (the spinner goes over it). `band`: where the line goes after (YouTube: under the video;
  * audio: the time bar). `wanted()`: play was pressed and is still wanted (a <video> or <audio> whose play() was turned
- * down while loading: player.js plays it once it can). `errorText`: what a load that really failed says. Returns a
- * function that stops it.
+ * down while loading: player.js plays it once it can). `errorText`: what a load that really failed says. `explain()`:
+ * the real reason a load failed, found once it has (a promise of the words, or "" to keep `errorText`; your own videos
+ * and audio from Drive: app.js mediaProblem). Returns a function that stops it.
  */
-export function mediaWait(media, { screen = null, band = null, wanted = () => false, errorText = "", slowMs = SLOW_MS } = {}) {
+export function mediaWait(media, { screen = null, band = null, wanted = () => false, errorText = "", explain = null, slowMs = SLOW_MS } = {}) {
   const yt = typeof media.retry === "function";
   const cover = screen ? h(`<div class="media-wait" role="status" hidden>
       <span class="spinner" aria-hidden="true"></span><span class="media-wait-text">Loading…</span>
@@ -42,6 +43,9 @@ export function mediaWait(media, { screen = null, band = null, wanted = () => fa
   let slow = false;
   let was = false;
   let stopped = false;
+  let reason = "";      // what explain() found for this failure
+  let asked = false;    // (asked once a failure: Try again starts over)
+  let looking = false;  // explain() hasn't answered yet
 
   /** A load that really failed (not one that was only interrupted). */
   const failed = () => !yt && !!media.error && media.error.code !== ABORTED;
@@ -57,6 +61,12 @@ export function mediaWait(media, { screen = null, band = null, wanted = () => fa
   function paint() {
     if (stopped) return;
     const bad = failed();
+    if (bad && explain && !asked) {
+      asked = true;
+      looking = true;
+      const done = (why) => { looking = false; if (why && failed()) reason = String(why); if (!stopped) paint(); };
+      Promise.resolve().then(explain).then(done, () => done(""));
+    }
     const on = !bad && loadingNow();
     if (on !== was) {
       was = on;
@@ -67,7 +77,7 @@ export function mediaWait(media, { screen = null, band = null, wanted = () => fa
     // YouTube: in the video's place only until its player is there (hidden till then); after that, under it.
     const inScreen = (on || bad) && !!cover && (!yt || !media.ready);
     if (screen) screen.classList.toggle("media-loading", yt && !media.ready && !media.errorMessage);
-    const say = bad ? errorText
+    const say = bad ? reason || (looking ? t("Couldn't load it. Finding out why…") : errorText)
       : !slow ? "" : yt || screen ? t("The video is taking a long time to load. Check your connection.")
       : t("The audio is taking a long time to load. Check your connection.");
     const sayIt = bad || slow;
@@ -87,6 +97,9 @@ export function mediaWait(media, { screen = null, band = null, wanted = () => fa
 
   function again() {
     clearTimeout(slowTimer);
+    reason = "";
+    asked = false;
+    looking = false;
     was = false; // (the wait starts over, with a fresh SLOW_MS)
     if (yt) { media.retry(); paint(); return; }
     // A <video> or <audio>: load it again, back to where it was, playing if it was (or play was pressed).

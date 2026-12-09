@@ -6,13 +6,13 @@
 // dubbed in the language being studied gets "Arabic track available" (its own sound is another language).
 
 import { esc, toast, ytRequest } from "./app.js";
-import { offerFix } from "./components/fixit.js";
 import { aiKey } from "./define-service.js";
 import { icon } from "./icons.js";
 import { LANGUAGE_CODES, langInfo } from "./languages.js";
 import { webFetch } from "./native.js";
 import { lib, settings } from "./store.js";
 import { checkCaptions } from "./ytcaptions.js";
+import { seconds as lengthSeconds } from "./ytgemini.js";
 import { DUB_TEXT, captionChecker, tagText } from "./ytcaptiontag.js";
 import { t } from "./i18n.js";
 import { MAX_PAGES, moreRequest, nextPage, pageSettings } from "./ytmore.js";
@@ -236,20 +236,19 @@ export async function render(view, { query }) {
     card.onclick = async () => {
       if (card.disabled) return;
       card.disabled = true;
-      toast("Getting captions…");
+      // (taken away once there is an answer: it stayed under the popup and over the opened video, as if still busy)
+      const busy = toast("Getting captions…");
+      const done = () => { if (busy && busy.remove) busy.remove(); };
       try {
         const { watchVideo } = await import("./youtube.js");
-        await watchVideo(v.id);
+        // (what the list knows of the video goes along: if YouTube asks the go-between "are you a bot", the popup that
+        // offers Gemini instead (youtube.js importVideo, ytblocked.js) can give its length and cost, and keep its name)
+        await watchVideo(v.id, null, { video: { title: v.title, channel: v.channel, duration: lengthSeconds(v.length) }, beforeOffer: done });
+        done();
       } catch (e) {
-        if (e && e.code === "blocked") {
-          // YouTube refuses requests from the web app's go-between server (a data centre) for some
-          // videos, music above all, whatever is asked; from the user's own connection they work.
-          // (The fix popup's button: Settings → Get the app.) Within 20 s of closing that popup it keeps quiet
-          // (fixes.js QUIET_MS), which left the tap with "Getting captions…" and then nothing (the owner,
-          // 2026-12-07: a student's video "just said getting captions popup and did nothing"): the words then.
-          const message = "YouTube blocks the web app for this video (it often does for music). It opens in the Tamkeen app on your phone or computer, which asks YouTube from your own connection.";
-          offerFix("getapp", { message, onSkip: () => toast(message, { error: true, fix: false }) });
-        } else if (!e.quiet) toast(e.message || "Couldn't open this video.", { error: true, fix: false });
+        done();
+        // (turned down in that popup: quiet; with no popup possible, the plain words of ytcaptions.js BLOCKED_TEXT)
+        if (!e.quiet) toast(e.message || "Couldn't open this video.", { error: true, fix: false });
         card.disabled = false;
       }
     };

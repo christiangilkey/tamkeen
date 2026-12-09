@@ -213,6 +213,9 @@ export function runLiveBattle(setup, vocab) {
   // is the boss (drawn from its own pictures, game-art/boss/), and the other players' creatures and the boss's danger
   // zones are drawn too. Nothing here changes for any other battle.
   const RAID = !!(NET && NET.raid);
+  // A raid's questions don't stop anything (the owner, 2026-12-09: "make the answer section just replace the moves
+  // section and still allow the player to move around"): the answers sit where the moves are, and the player walks on.
+  const WALK = RAID;
   const viewNow = () => (NET && NET.view ? NET.view() : view(b));
   const bossName = () => { const id = RAID && v && v.boss && v.boss.id; const n = id ? raidBossName(id) : ""; return n ? t(n) : ""; };
   // The rebalanced moves (prototype "battle_moves_v2"; in a ranked battle only when both players' apps have them): hold a
@@ -271,6 +274,7 @@ export function runLiveBattle(setup, vocab) {
   </div></div>`);
   document.body.append(el);
   const $ = (q) => el.querySelector(q);
+  if (WALK) { $(".lb-side").classList.add("lb-dockside"); $(".lb-side").append($(".lb-quiz")); $(".lb-quiz").classList.add("dock"); }
   if (RAID) { // (the owner, picture 46 A: raids are new, marked "Experimental" beside the boss's name)
     const tag = h(`<span class="pill rd-exp"></span>`);
     tag.textContent = t("Experimental");
@@ -906,7 +910,8 @@ export function runLiveBattle(setup, vocab) {
   mini.height = map.rows * MINI;
   let miniBase = null; // the terrain, drawn once (again after a terrain move)
   function paintMini() {
-    const show = W > viewport.w + 1 || H + TOP > viewport.h + 1; // only when the camera moves at all
+    // only when the camera moves at all; and not while the fog is up, as it could cover a patch's word in its corner
+    const show = (W > viewport.w + 1 || H + TOP > viewport.h + 1) && !(RAID && v.meaning);
     mini.hidden = !show;
     if (!show) return;
     if (!miniBase) {
@@ -940,6 +945,38 @@ export function runLiveBattle(setup, vocab) {
     dot(v.me, "#7fd3ff");
   }
 
+  /** While the fog is up (a raid's "stand on the meaning"), the window holds still on my four patches, with all of them
+   * and their words clear of the question box (the owner, on a phone: "the question covers the top location and its
+   * word"). The box sits at the top of the arena; at the bottom when the top can't leave room (the patches by the map's
+   * top edge); and just under the arena, over the ground's line, when the arena is too short for the box and the patches
+   * both (a small phone). Chosen once for each fog, so it doesn't jump about. My creature is kept in the window too,
+   * when that still leaves every patch in it. Returns the window's top left, in world px. */
+  let fogPlace = { id: null, at: "top" };
+  function fogFrame(m, clampTo) {
+    const arena = $(".lb-arena"), box = $(".lb-fog");
+    const k = arena.clientHeight / viewport.h || 1; // (screen px for each world px)
+    const boxH = box && !box.hidden ? box.offsetHeight : 40;
+    const keep = (boxH + 8 + 6) / k; // the box, its gap from the edge, and a little air
+    const me = v.me, sx = m.spots.map((p) => p.x), sy = m.spots.map((p) => p.y);
+    // (a word stands over its patch: paintFog)
+    const spots = { top: Math.min(...sy) - 14 - 26 / k, bottom: Math.max(...sy) + 12, left: Math.min(...sx), right: Math.max(...sx) };
+    const withMe = { top: Math.min(spots.top, me.y - 34), bottom: Math.max(spots.bottom, me.y + 6), left: Math.min(spots.left, me.x), right: Math.max(spots.right, me.x) };
+    // where the window's top may go: the camera's own limits, and those that keep every word out from under the box
+    const lo = -TOP, hi = Math.max(lo, H - viewport.h), fits = H + TOP <= viewport.h;
+    const c = lo + (H + TOP - viewport.h) / 2; // (the whole map in the window: it stays centred there)
+    const range = (sp, at) => [sp.bottom - viewport.h + (at === "low" ? keep : 0), sp.top - (at === "top" ? keep : 0)];
+    const room = (sp, at) => { const [a, b] = range(sp, at); return fits ? Math.min(b - c, c - a) : Math.min(b, hi) - Math.max(a, lo); };
+    if (fogPlace.id !== m.id) {
+      const below = arena.getBoundingClientRect().bottom + 4 + boxH <= window.innerHeight; // (room under the arena on the screen)
+      const at = room(spots, "top") >= 0 ? "top" : room(spots, "low") >= 0 ? "low" : below && room(spots, "under") >= 0 ? "under"
+        : room(spots, "low") > room(spots, "top") ? "low" : "top";
+      fogPlace = { id: m.id, at };
+    }
+    const sp = room(withMe, fogPlace.at) >= 0 ? withMe : spots;
+    const [a, b] = range(sp, fogPlace.at);
+    return { x: clampTo((sp.left + sp.right) / 2 - viewport.w / 2, viewport.w, 0, W), y: clampTo((a + b) / 2, viewport.h, -TOP, H) };
+  }
+
   /** Follow the player's creature: a small lead where it is going, kept inside the arena (centred when it all fits). */
   function moveCamera(dt) {
     const me = v.me;
@@ -955,8 +992,9 @@ export function runLiveBattle(setup, vocab) {
     cam.at = { x: me.x, y: me.y };
     const lead = { x: Math.max(-36, Math.min(36, cam.vx * LEAD)), y: Math.max(-24, Math.min(24, cam.vy * LEAD)) };
     const clampTo = (want0, size, lo, hi) => (hi - lo <= size ? lo + (hi - lo - size) / 2 : Math.max(lo, Math.min(hi - size, want0)));
-    const tx = clampTo(me.x + lead.x - viewport.w / 2, viewport.w, 0, W);
-    const ty = clampTo(me.y - 24 + lead.y - viewport.h / 2, viewport.h, -TOP, H);
+    const fog = RAID && v.meaning ? fogFrame(v.meaning, clampTo) : null;
+    const tx = fog ? fog.x : clampTo(me.x + lead.x - viewport.w / 2, viewport.w, 0, W);
+    const ty = fog ? fog.y : clampTo(me.y - 24 + lead.y - viewport.h / 2, viewport.h, -TOP, H);
     if (!cam.ready) { cam.x = tx; cam.y = ty; cam.ready = true; return; }
     const f = 1 - Math.exp(-dt * FOLLOW);
     cam.x += (tx - cam.x) * f;
@@ -1195,9 +1233,12 @@ export function runLiveBattle(setup, vocab) {
   function paintFog() {
     const m = v.meaning;
     let box = $(".lb-fog");
+    const ground = $(".lb-ground");
     if (!m) {
       if (box) box.hidden = true;
+      ground.style.visibility = "";
       for (const l of fogLabels.splice(0)) l.remove();
+      if (bannerHeld) { const [text, ms] = bannerHeld; bannerHeld = null; banner(text, ms); }
       return;
     }
     if (!box) {
@@ -1205,6 +1246,10 @@ export function runLiveBattle(setup, vocab) {
       $(".lb-arena").append(box);
     }
     box.hidden = false;
+    box.classList.toggle("low", fogPlace.id === m.id && fogPlace.at === "low");
+    const under = fogPlace.id === m.id && fogPlace.at === "under";
+    box.classList.toggle("under", under);
+    ground.style.visibility = under ? "hidden" : ""; // (the box is over the ground's line: none of it peeking out under the box)
     box.querySelector(".lb-fog-ask").textContent = m.reverse ? t("Stand on your word for:") : t("Stand on the meaning of:");
     const word = box.querySelector(".lb-fog-word");
     if (word.textContent !== m.prompt) { word.textContent = m.prompt; setLang(word, detectLanguage(m.prompt)); }
@@ -1214,7 +1259,9 @@ export function runLiveBattle(setup, vocab) {
       const l = fogLabels[i];
       const text = m.labels ? m.labels[i] || "" : "";
       if (l.textContent !== text) { l.textContent = text; if (text) setLang(l, detectLanguage(text)); }
-      l.style.left = `${((sp.x - drawn.x) / viewport.w) * 100}%`;
+      // (kept inside the arena: a long word on a patch by the map's side ran past the arena's edge)
+      const wide = l.parentElement.clientWidth, half = l.offsetWidth / 2 + 2, at = ((sp.x - drawn.x) / viewport.w) * wide;
+      l.style.left = `${half * 2 >= wide ? wide / 2 : Math.max(half, Math.min(wide - half, at))}px`;
       l.style.top = `${((sp.y - 14 - drawn.y) / viewport.h) * 100}%`;
     });
   }
@@ -1232,7 +1279,6 @@ export function runLiveBattle(setup, vocab) {
     if (k !== 1) ctx.scale(k, k);
     if (shadow) ctx.drawImage(shadow, -Math.round(shadow.width / 2), -Math.floor(shadow.height / 2));
     if (a.face < 0) ctx.scale(-1, 1);
-    if (a.asking) ctx.globalAlpha = 0.75; // (answering a question: their world waits)
     if (img) drawLiving(ctx, img, a.look, now);
     ctx.restore();
     ctx.font = "8px Pixelify Sans, monospace";
@@ -1718,7 +1764,7 @@ export function runLiveBattle(setup, vocab) {
   function paintKeys() {
     for (const m of moveEls) m.btn.querySelector(".lb-key").innerHTML = keyLabel(m.place);
     for (const [i, btn] of quizButtons.entries()) btn.querySelector(".lb-key").innerHTML = keyLabel(PLACES[i]);
-    const help = RAID ? t("Walk, aim and use your moves together. Every right answer hits the boss. Step out of the red zones; if one catches you, a right answer takes half the hit. When the fog rolls in, stand on the right meaning. When the fog shields the boss, follow the gold arrow and light the word stones.")
+    const help = RAID ? t("Walk, aim and use your moves together. Every right answer hits the boss. Keep moving while you answer: step out of the red zones before they land. When the fog rolls in, stand on the right meaning. When the fog shields the boss, follow the gold arrow and light the word stones.")
       : NET ? t("Walk, aim and use your moves as in any battle. When either of you attacks, you both get a question: the first right answer wins.")
       : AIMING ? (device === "touch" ? t("Drag on the arena to move; a second finger aims. Tap a move to use it, answer, then tap where to fire.")
       : device === "pad" ? t("Left stick: walk. Right stick: aim. The buttons use your moves; after a right answer, any of them fires.")
@@ -1735,6 +1781,12 @@ export function runLiveBattle(setup, vocab) {
   let quizButtons = [];
   let quizShown = null;     // the quiz being shown
   let holdUntil = 0;        // after an answer the world waits a moment, so the right answer can be seen
+  // A raid's question sits where the moves are; on a short screen whose moves start low it moves up just enough to stay
+  // whole (over the bottom of the arena rather than off the screen).
+  function fitDock(box) {
+    const over = box.getBoundingClientRect().bottom - (innerHeight - 4);
+    if (over > 0) box.style.top = `${Math.max(0, box.offsetTop - over)}px`;
+  }
   function showQuiz(quiz) {
     quizShown = quiz;
     const q = quiz.q;
@@ -1742,6 +1794,7 @@ export function runLiveBattle(setup, vocab) {
     const m = quiz.stone ? { ...moveById("tackle"), name: t("Word stone") } : boss ? { ...boss, name: t(boss.name), icon: "move_attack" } : moveById(quiz.move);
     const box = $(".lb-quiz");
     box.innerHTML = "";
+    if (WALK) { const moves = $(".lb-moves"); box.style.top = `${moves.offsetTop}px`; box.style.minHeight = `${moves.offsetHeight}px`; requestAnimationFrame(() => fitDock(box)); }
     // Who is attacking, at the top (the owner: "when answering it should show who is attacking, the player or the
     // opponent"): your creature and "You attack", or theirs and "… attacks: defend!", so a right answer is clearly a
     // hit or a block.
@@ -1758,7 +1811,9 @@ export function runLiveBattle(setup, vocab) {
     </div>`);
     panel.querySelector(".lbq-move").innerHTML = icon(moveIcon(m), 16);
     const moveText = h(`<span class="lbq-move-text"></span>`);
-    moveText.textContent = moveText.title = quiz.side === "foe" ? (RAID ? t("Dodge {0}: answer right for half the hit", m.name) : t("Dodge {0}: answer before your rival", m.name)) : m.name;
+    // (a boss's moves go unnamed, the owner: "The name of the moves shouldnt display when the boss does them";
+    // the line above already says it attacks and the one below what a right answer does)
+    moveText.textContent = moveText.title = boss ? "" : quiz.side === "foe" ? (RAID ? t("Dodge {0}: answer right for half the hit", m.name) : t("Dodge {0}: answer before your rival", m.name)) : m.name;
     panel.querySelector(".lbq-move").append(moveText);
     const fighterNow = viewNow()[attacker];
     const whoName = ($(`.lb-card.${attacker} .lb-who`)?.textContent || "").trim() || t("Your rival");
@@ -1917,7 +1972,9 @@ export function runLiveBattle(setup, vocab) {
     }
   }
   let bannerTimer = 0;
+  let bannerHeld = null; // a banner that came while the fog was up: shown when it has gone (paintFog), so it never covers a patch
   function banner(text, ms = 1400) {
+    if (RAID && v.meaning) { bannerHeld = [text, ms]; return; }
     const el2 = $(".lb-banner");
     el2.textContent = text;
     el2.hidden = false;
@@ -1935,7 +1992,7 @@ export function runLiveBattle(setup, vocab) {
         case "step": play("dust", null, x - (v[ev.side]?.face || 1) * 4, y, { flip: (v[ev.side]?.face || 1) < 0 }); break;
         case "attack": sfx("common"); break;
         case "pickup": float(t("Hint card!"), x, y - 30, "strong"); play("power", null, x, y); sfx("lucky"); break;
-        case "meaning": { banner(t("The fog rolls in: stand on the right meaning!"), 1800); sfx("surprise"); } break;
+        case "meaning": sfx("surprise"); break; // (no banner: it covered the patches; the box at the top says what to do)
         case "meaning-done": { // (only my own reach the screen: raidlive.js forMe)
           const uid = ev.uid || (fogSeen && fogSeen.uid);
           if (uid) answerQuestion(game, uid, !!ev.correct);
@@ -2028,7 +2085,7 @@ export function runLiveBattle(setup, vocab) {
         }
         case "end": setTimeout(end, 900); break;
         // a raid (raidlive.js): the boss's own moves, its zones landing, players leaving, out, or back
-        case "boss-move": { const m = bossMove(ev.move); if (m) banner(t("{0}: {1}", bossName() || t("The boss"), t(m.name)), 1100); sfx("surprise"); break; }
+        case "boss-move": sfx("surprise"); break; // (no banner: the boss's moves go unnamed; its red marks are the warning)
         case "zone": { // where a boss move lands: its own art once drawn; a pattern's flash is its landing (drawZones)
           const m = bossMove(ev.move) || {}, land = bossArt(ev.move, "land");
           if (land) effects.push({ ...land, kind: "bossland", x, y, t: 0 });
@@ -2077,7 +2134,7 @@ export function runLiveBattle(setup, vocab) {
       e.preventDefault();
       return;
     }
-    if (b.over || b.quiz || paused() || performance.now() - openedAt < 500) return;
+    if (b.over || (b.quiz && !WALK) || paused() || performance.now() - openedAt < 500) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     setDevice(e.pointerType === "touch" || e.pointerType === "pen" ? "touch" : device === "pad" ? "keys" : device);
     if (AIMING && e.pointerType === "mouse") { // the mouse aims, the keys walk: a click only breaks open a cracked wall
@@ -2103,7 +2160,7 @@ export function runLiveBattle(setup, vocab) {
     if (aimPointer && aimPointer.id === e.pointerId) { aimPointer.cx = e.clientX; aimPointer.cy = e.clientY; return; }
     if (AIMING && e.pointerType === "mouse") { mouseAim = { cx: e.clientX, cy: e.clientY }; if (device === "touch") setDevice("keys"); }
     if (!pointer && e.pointerType === "mouse" && secrets.length) { const p0 = toWorld(e); canvas.style.cursor = crackAt(b, p0.x, p0.y) ? "pointer" : ""; }
-    if (!pointer || pointer.id !== e.pointerId || b.quiz || pointer.crack) return;
+    if (!pointer || pointer.id !== e.pointerId || (b.quiz && !WALK) || pointer.crack) return;
     pointer.cx = e.clientX;
     pointer.cy = e.clientY;
     const to = clampWorld(toWorld(e));
@@ -2203,7 +2260,7 @@ export function runLiveBattle(setup, vocab) {
     if (closed || document.querySelector(".modal-back")) return;
     if (STEER_KEYS[e.code]) {
       setDevice("keys");
-      if (!b.quiz) held.add(e.code);
+      if (!b.quiz || WALK) held.add(e.code);
       e.preventDefault();
       return;
     }
@@ -2486,22 +2543,22 @@ export function runLiveBattle(setup, vocab) {
     last = now;
     // (both creatures too: a first picture of each, so neither pops in after the arena shows)
     if (!arenaIn) arenaIn = (artReady(arenaFiles) && (RAID ? ["me"] : ["me", "foe"]).every((side) => [...frames].some(([k, f]) => f && k.startsWith(`${side}|`)))) || now - arenaAsked > HOLD_MS;
-    if (!paused() && (arenaIn || NET) && (now >= holdUntil || (NET && NET.guest))) {
+    if (!paused() && (arenaIn || NET) && (now >= holdUntil || WALK || (NET && NET.guest))) {
       if (pending) { show(pending); pending = null; }
       holdTick(performance.now());
-      const s = b.quiz ? null : steer();
+      const s = b.quiz && !WALK ? null : steer();
       if (s) { target = null; E.input(b, { move: s }); } else E.input(b, { move: null });
       if (AIMING && !b.quiz) aimNow();
       const events = E.step(b, dt);
-      if (b.quiz && !quizShown && b.quiz.q && !b.quiz.done) { held.clear(); showQuiz(b.quiz); }
+      if (b.quiz && !quizShown && b.quiz.q && !b.quiz.done) { if (!WALK) held.clear(); showQuiz(b.quiz); }
       else if (!b.quiz && quizShown) settle(events, null); // the time ran out
       else show(events);
     }
     v = viewNow();
     if (target && Math.hypot(v.me.x - target.x, v.me.y - target.y) < 5 && !pointer) target = null;
-    if (!b.quiz && !b.aiming && !paused()) moveCamera(dt);
+    if ((!b.quiz || WALK) && !b.aiming && !paused()) moveCamera(dt);
     // a mouse button or finger held on the arena: what is under it changes as the camera follows, so it keeps steering
-    if (pointer && !b.quiz && !paused()) {
+    if (pointer && (!b.quiz || WALK) && !paused()) {
       const to = clampWorld(toWorld({ clientX: pointer.cx, clientY: pointer.cy }));
       if (!target || Math.hypot(to.x - target.x, to.y - target.y) >= 4) { target = to; E.input(b, { goTo: target }); }
     }
