@@ -16,9 +16,6 @@ ee63dcc2	Adicione um site de notícias em Conteúdo → Minhas páginas da web. 
 691f4c2d	Nota de compreensão auditiva (DLPT)
 deba3c9e	Leia junto enquanto escuta.
 6769ef4e	Toque um podcast. Acompanhe as palavras enquanto elas acendem.
-8c3c48f7	Digite o que você ouve.
-164dab23	Escrever o que você ouve treina o seu ouvido.
-5f7ae886	No player, toque no botão do teclado. Digite cada linha e depois confira.
 8c97a217	Diminua a velocidade ou repita a frase em loop. Depois volte à velocidade normal.
 f20e1c7a	Fale logo depois de quem está falando.
 2e6892cf	Toque uma frase. Pause. Fale do mesmo jeito que a pessoa falou.
@@ -57,3 +54,6 @@ ada52d88	Fontes:
 922acd28	Fonte:
 0e9eee1f	Voltar à dica
 7efa44ed	Dicas curtas para aumentar suas notas no DLPT e no OPI. Cada uma usa uma parte do Tamkeen. Toque em uma fonte para ler o estudo por trás dela.
+6c595f21	Treine o ouvido com Escreva o que você ouve.
+e79e112e	Escrever o que você ouve, linha por linha, treina o seu ouvido.
+d85541ba	Em qualquer player, toque no botão do teclado. Escolha Frase para escrever cada linha, ou Ideia geral para escrever o que algumas frases disseram.

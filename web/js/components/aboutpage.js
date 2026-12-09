@@ -47,12 +47,15 @@ export const BEST = [
       cite: [{ who: "DLIFLC", sec: DLPT }, { who: "Abraham, 2008", sec: "Tap a word for its meaning" }] },
   ] },
   { id: "listening", title: "Listening scores (DLPT)", tips: [
+    // The owner (2026-12-09, the emergency update): Tamkeen's own listening training, highlighted at the top. Its study
+    // is about dictation (writing down what was said), which is Sentence and Word; Gist has no study of its own, so the
+    // "why" claims only the writing down.
+    { star: true, do: "Train your ear with Type what you hear.", why: "Writing down what you hear, line by line, trains your ear.",
+      how: "In any player, press the keyboard button. Pick Sentence to write each line, or Gist to write what a few sentences said.",
+      cite: [{ who: "Kiany & Shiramiry, 2002", sec: "Type what you hear" }] },
     { do: "Read along while you listen.", why: "Reading along while you listen makes you a better listener.",
       how: "Play a podcast. Follow the words as they light up.",
       cite: [{ who: "Chang & Millett, 2014", sec: "Read along while you listen" }] },
-    { do: "Type what you hear.", why: "Writing down what you hear trains your ear.",
-      how: "In the player, press the keyboard button. Type each line, then check it.",
-      cite: [{ who: "Kiany & Shiramiry, 2002", sec: "Type what you hear" }] },
     { do: "Slow down the hard parts.", why: "Slower speech is easier to understand.",
       how: "Lower the speed or loop the sentence. Then go back to normal speed.",
       cite: [{ who: "Griffiths, 1992", sec: "Slower speech" }] },
@@ -94,7 +97,8 @@ export function foldBareParts(html) {
  * topic in Supporting studies above (openStudy). */
 function bestPracticesHtml() {
   const cite = (c) => `<a class="bp-src" href="#/settings?s=about&amp;show=studies" data-sec="${esc(c.sec)}" translate="no" dir="ltr">${esc(c.who)}</a>`;
-  const tip = (x) => `<li class="bp-tip"><strong class="bp-do">${esc(x.do)}</strong>
+  // (`star`: the one tip to start with, marked so it stands out; the owner, 2026-12-09)
+  const tip = (x) => `<li class="bp-tip${x.star ? " bp-star" : ""}">${x.star ? `<span class="badge bp-badge">Start here</span>` : ""}<strong class="bp-do">${esc(x.do)}</strong>
       <span class="bp-how">${esc(x.how)}</span>
       <span class="bp-why">${esc(x.why)}</span>
       <span class="bp-cite">${x.cite.length > 1 ? "Sources:" : "Source:"} ${x.cite.map(cite).join(" · ")}</span></li>`;
@@ -146,7 +150,10 @@ export function aboutSection(body, { show = new URLSearchParams(location.hash.sp
       <div class="changelog whatis about-md" translate="no" data-md="whatis-special.md">…</div>
     </section>
   </div>`));
-  // Sent here by the popup or a link: the three scores open, ready to read.
+  // Sent here by the popup or a link: the three scores open, ready to read, with Best practices at the top of the
+  // screen (the owner, 2026-12-09: "directly opening up the best practices part, not the top of supporting studies").
+  // Supporting studies sits above it and fills in after the page opens, pushing it down, so it is brought back to the
+  // top once that has arrived, unless the reader has started scrolling or tapping by then.
   if (show === "bestpractices") for (const d of body.querySelectorAll(".bp-fold")) d.open = true;
   const loaded = [];
   for (const box of body.querySelectorAll("[data-md]")) {
@@ -159,6 +166,20 @@ export function aboutSection(body, { show = new URLSearchParams(location.hash.sp
         box.innerHTML = foldBareParts(foldSections(html));
       })
       .catch(() => { box.textContent = t("Couldn't open this page."); }));
+  }
+  if (show === "bestpractices") {
+    let moved = false;
+    const stop = () => { moved = true; };
+    const opts = { passive: true, once: true };
+    for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) window.addEventListener(ev, stop, opts);
+    const top = () => {
+      const head = body.querySelector('[data-find="bestpractices"]');
+      if (!moved && head && head.isConnected) head.scrollIntoView({ block: "start" });
+    };
+    // (after Settings' own reveal, which centres it, and again once everything above it has arrived)
+    setTimeout(top, 600);
+    Promise.allSettled(loaded).then(() => requestAnimationFrame(() => { top(); setTimeout(top, 400); }));
+    setTimeout(() => { for (const ev of ["wheel", "touchstart", "keydown", "pointerdown"]) window.removeEventListener(ev, stop, opts); }, 8000);
   }
   // A tip's source: its study, opened where it is (once the studies have arrived). If the topic can't be found,
   // the link's own address opens Supporting studies.

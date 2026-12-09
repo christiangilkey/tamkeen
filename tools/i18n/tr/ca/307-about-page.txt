@@ -16,9 +16,6 @@ ee63dcc2	Afegeix un lloc de notícies a Contingut → Les meves pàgines web. To
 691f4c2d	Puntuació de comprensió oral (DLPT)
 deba3c9e	Llegeix mentre escoltes.
 6769ef4e	Posa un pòdcast. Segueix les paraules mentre s'il·luminen.
-8c3c48f7	Escriu el que sents.
-164dab23	Escriure el que sents t'entrena l'oïda.
-5f7ae886	Al reproductor, prem el botó del teclat. Escriu cada línia i després comprova-la.
 8c97a217	Abaixa la velocitat o posa la frase en bucle. Després torna a la velocitat normal.
 f20e1c7a	Digues-ho just després de qui parla.
 2e6892cf	Posa una frase. Fes pausa. Digues-la igual que ho ha fet.
@@ -57,3 +54,6 @@ ada52d88	Fonts:
 922acd28	Font:
 0e9eee1f	Torna al consell
 7efa44ed	Consells curts per pujar les teves notes del DLPT i l'OPI. Cadascun fa servir una part de Tamkeen. Toca una font per llegir l'estudi que hi ha al darrere.
+6c595f21	Entrena l'oïda amb Escriu el que sents.
+e79e112e	Escriure el que sents, línia a línia, t'entrena l'oïda.
+d85541ba	A qualsevol reproductor, prem el botó del teclat. Tria Frase per escriure cada línia, o Idea general per escriure què deien unes quantes frases.

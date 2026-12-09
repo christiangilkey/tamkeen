@@ -2340,6 +2340,26 @@
   "f": "web/js/components/aboutpage.js"
  },
  {
+  "id": "6c595f21",
+  "k": "Train your ear with Type what you hear.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "e79e112e",
+  "k": "Writing down what you hear, line by line, trains your ear.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "d85541ba",
+  "k": "In any player, press the keyboard button. Pick Sentence to write each line, or Gist to write what a few sentences said.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "41975898",
+  "k": "Type what you hear",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
   "id": "deba3c9e",
   "k": "Read along while you listen.",
   "f": "web/js/components/aboutpage.js"
@@ -2352,26 +2372,6 @@
  {
   "id": "6769ef4e",
   "k": "Play a podcast. Follow the words as they light up.",
-  "f": "web/js/components/aboutpage.js"
- },
- {
-  "id": "8c3c48f7",
-  "k": "Type what you hear.",
-  "f": "web/js/components/aboutpage.js"
- },
- {
-  "id": "164dab23",
-  "k": "Writing down what you hear trains your ear.",
-  "f": "web/js/components/aboutpage.js"
- },
- {
-  "id": "5f7ae886",
-  "k": "In the player, press the keyboard button. Type each line, then check it.",
-  "f": "web/js/components/aboutpage.js"
- },
- {
-  "id": "41975898",
-  "k": "Type what you hear",
   "f": "web/js/components/aboutpage.js"
  },
  {
@@ -2497,6 +2497,11 @@
  {
   "id": "f96f16db",
   "k": "Press and drag across a phrase to look it up. Save it as a card.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "54acc280",
+  "k": "Start here",
   "f": "web/js/components/aboutpage.js"
  },
  {

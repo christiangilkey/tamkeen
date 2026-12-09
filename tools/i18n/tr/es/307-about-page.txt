@@ -16,9 +16,6 @@ ee63dcc2	Añade un sitio de noticias en Contenido → Mis páginas web. Toca las
 691f4c2d	Puntuación de comprensión auditiva (DLPT)
 deba3c9e	Lee mientras escuchas.
 6769ef4e	Pon un pódcast. Sigue las palabras mientras se iluminan.
-8c3c48f7	Escribe lo que oyes.
-164dab23	Escribir lo que oyes entrena tu oído.
-5f7ae886	En el reproductor, pulsa el botón del teclado. Escribe cada línea y luego compruébala.
 8c97a217	Baja la velocidad o repite la frase en bucle. Luego vuelve a la velocidad normal.
 f20e1c7a	Dilo justo después del hablante.
 2e6892cf	Pon una frase. Pausa. Dila igual que él o ella.
@@ -57,3 +54,6 @@ ada52d88	Fuentes:
 922acd28	Fuente:
 0e9eee1f	Volver al consejo
 7efa44ed	Consejos cortos para subir tus notas del DLPT y del OPI. Cada uno usa una parte de Tamkeen. Toca una fuente para leer el estudio en que se basa.
+6c595f21	Entrena tu oído con Escribe lo que oyes.
+e79e112e	Escribir lo que oyes, línea a línea, entrena tu oído.
+d85541ba	En cualquier reproductor, pulsa el botón del teclado. Elige Frase para escribir cada línea, o Idea general para escribir lo que decían unas cuantas frases.

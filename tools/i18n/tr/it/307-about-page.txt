@@ -16,9 +16,6 @@ ee63dcc2	Aggiungi un sito di notizie in Contenuti → Le mie pagine web. Tocca l
 691f4c2d	Punteggio di ascolto (DLPT)
 deba3c9e	Leggi mentre ascolti.
 6769ef4e	Fai partire un podcast. Segui le parole mentre si illuminano.
-8c3c48f7	Scrivi quello che senti.
-164dab23	Scrivere quello che senti allena l'orecchio.
-5f7ae886	Nel lettore, premi il pulsante della tastiera. Scrivi ogni riga, poi controllala.
 8c97a217	Abbassa la velocità o metti la frase in loop. Poi torna alla velocità normale.
 f20e1c7a	Ripeti subito dopo chi parla.
 2e6892cf	Fai partire una frase. Metti in pausa. Ripetila proprio come l'ha detta.
@@ -57,3 +54,6 @@ ada52d88	Fonti:
 922acd28	Fonte:
 0e9eee1f	Torna al consiglio
 7efa44ed	Consigli brevi per alzare i tuoi punteggi al DLPT e all'OPI. Ognuno usa una parte di Tamkeen. Tocca una fonte per leggere lo studio su cui si basa.
+6c595f21	Allena l'orecchio con Scrivi quello che senti.
+e79e112e	Scrivere quello che senti, riga per riga, allena l'orecchio.
+d85541ba	In qualsiasi lettore, premi il pulsante della tastiera. Scegli Frase per scrivere ogni riga, o Senso generale per scrivere cosa dicevano alcune frasi.

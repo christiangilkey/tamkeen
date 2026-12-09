@@ -16,9 +16,6 @@ ee63dcc2	Magdagdag ng news site sa Nilalaman → Mga webpage ko. I-tap ang mga s
 691f4c2d	Iskor sa pakikinig (DLPT)
 deba3c9e	Sumabay sa pagbasa habang nakikinig.
 6769ef4e	Magpatugtog ng podcast. Sundan ang mga salitang umiilaw.
-8c3c48f7	I-type ang naririnig mo.
-164dab23	Ang pagsulat ng naririnig mo ay nagsasanay sa tainga mo.
-5f7ae886	Sa player, pindutin ang keyboard button. I-type ang bawat linya, saka tingnan.
 8c97a217	Bagalan ang speed o i-loop ang pangungusap. Saka ibalik sa normal na speed.
 f20e1c7a	Sabihin ito agad pagkatapos ng nagsasalita.
 2e6892cf	Magpatugtog ng isang pangungusap. I-pause. Sabihin ito gaya ng pagkakasabi niya.
@@ -57,3 +54,6 @@ ada52d88	Mga pinagmulan:
 922acd28	Pinagmulan:
 0e9eee1f	Bumalik sa tip
 7efa44ed	Maiikling tip para tumaas ang iskor mo sa DLPT at OPI. Bawat isa ay gumagamit ng isang bahagi ng Tamkeen. I-tap ang isang pinagmulan para mabasa ang pag-aaral sa likod nito.
+6c595f21	Sanayin ang tainga mo sa Isulat ang naririnig mo.
+e79e112e	Ang pagsulat ng naririnig mo, linya por linya, ay nagsasanay sa tainga mo.
+d85541ba	Sa kahit anong player, pindutin ang keyboard button. Piliin ang Pangungusap para isulat ang bawat linya, o Diwa para isulat ang sinabi ng ilang pangungusap.

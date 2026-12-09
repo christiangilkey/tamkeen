@@ -32,7 +32,7 @@ function topics() {
 
 test("every Best practices tip cites at least one study", () => {
   const src = read("web/js/components/aboutpage.js");
-  const tips = (src.match(/\{ do: "/g) || []).length;
+  const tips = (src.match(/\{ (?:star: true, )?do: "/g) || []).length;
   const cited = (src.match(/cite: \[\{ who: /g) || []).length;
   assert.equal(tips, 15, "three scores, five tips each");
   assert.equal(cited, tips, "each tip has its citation");
@@ -59,4 +59,12 @@ test("every study a topic lists is also in Part 2, the list of every study", () 
   const refs = (txt) => new Set(txt.split("\n").filter((l) => l.startsWith("- ")));
   const all = refs(part2);
   for (const r of refs(part1)) assert.ok(all.has(r), `Part 2 lists: ${r.slice(0, 60)}`);
+});
+
+test("one tip is marked to start with: Type what you hear, in Listening (the owner, 2026-12-09)", () => {
+  const src = read("web/js/components/aboutpage.js");
+  const stars = [...src.matchAll(/\{ star: true, do: "([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(stars, ["Train your ear with Type what you hear."]);
+  const listening = src.slice(src.indexOf('id: "listening"'), src.indexOf('id: "speaking"'));
+  assert.ok(listening.indexOf("star: true") > 0 && listening.indexOf("star: true") < listening.indexOf("{ do: "), "first in Listening");
 });
