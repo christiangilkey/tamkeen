@@ -28385,6 +28385,11 @@
   "f": "web/js/game/raid-ui.js"
  },
  {
+  "id": "09af140c",
+  "k": "You have this week's raid reward. Fight {0} any time: right answers still earn battle XP.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
   "id": "4da67fac",
   "k": "You beat {0} this week. Fight it again any time: right answers still earn battle XP.",
   "f": "web/js/game/raid-ui.js"
@@ -28407,6 +28412,11 @@
  {
   "id": "22c74774",
   "k": "Your friends and guild-mates who are online now can join: {0} to {1} players.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "d05bab58",
+  "k": "Tomorrow's boss: {0}",
   "f": "web/js/game/raid-ui.js"
  },
  {
@@ -28480,6 +28490,11 @@
   "f": "web/js/game/raid-ui.js"
  },
  {
+  "id": "0b70bb46",
+  "k": "A raid is a live battle: {0} to {1} friends and guild-mates fight today's boss together, each with their own creatures and their own words.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
   "id": "9d9423ad",
   "k": "A raid is a live battle: {0} to {1} friends and guild-mates fight this week's boss together, each with their own creatures and their own words.",
   "f": "web/js/game/raid-ui.js"
@@ -28527,6 +28542,11 @@
  {
   "id": "c077c448",
   "k": "If someone's connection drops, the boss loses their share of its health; back within 30 seconds, they rejoin.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
+  "id": "90a847a0",
+  "k": "A new boss comes each day. Beat any of them to earn the week's raid reward, once a week. Every raid gives battle XP for your right answers, as any battle does.",
   "f": "web/js/game/raid-ui.js"
  },
  {

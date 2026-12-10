@@ -1,0 +1,5 @@
+# Daily raid bosses (prototype raid_daily), 2026-12-10
+09af140c	Ya tienes la recompensa de incursión de esta semana. Lucha contra {0} cuando quieras: las respuestas correctas siguen dando XP de batalla.
+d05bab58	El jefe de mañana: {0}
+0b70bb46	Una incursión es una batalla en tiempo real: de {0} a {1} amigos y compañeros de gremio luchan juntos contra el jefe de hoy, cada uno con sus propias criaturas y sus propias palabras.
+90a847a0	Cada día llega un jefe nuevo. Vence a cualquiera de ellos para ganar la recompensa de incursión de la semana, una vez por semana. Cada incursión da XP de batalla por tus respuestas correctas, como cualquier batalla.

@@ -1,0 +1,5 @@
+# Daily raid bosses (prototype raid_daily), 2026-12-10
+09af140c	Naa na nimo ang ganti sa raid karong semanaha. Awaya ang {0} bisan kanus-a: ang sakto nga mga tubag mohatag gihapon og XP sa sangka.
+d05bab58	Ang boss ugma: {0}
+0b70bb46	Ang raid usa ka live nga sangka: {0} hangtod {1} ka higala ug kauban sa guild ang dungan nga moaway sa boss karong adlawa, ang matag usa gamit ang kaugalingong mga linalang ug kaugalingong mga pulong.
+90a847a0	Adunay bag-ong boss matag adlaw. Pildiha bisan kinsa kanila aron makuha ang ganti sa raid sa semana, kausa matag semana. Ang matag raid mohatag og XP sa sangka para sa imong sakto nga mga tubag, sama sa bisan unsang sangka.

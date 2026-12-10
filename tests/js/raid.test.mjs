@@ -32,6 +32,30 @@ test("The Forgetting and the four mythology bosses kept take turns, each with fo
   assert.equal(R.BOSS_MOVES.length, new Set(R.BOSS_MOVES.map((m) => m.id)).size, "no two boss moves share an id");
 });
 
+test("daily raid bosses (prototype raid_daily, the owner's picks 3 A and 4 A): a new boss each day, approved ones only", () => {
+  const day = (y, m, d, hour = 12) => new Date(y, m, d, hour); // (the player's own days, as raidBossOfDay counts them)
+  for (let k = 0; k < 10; k++) assert.equal(R.raidBossOfDay(day(2026, 11, 10 + k)), "forgetting", "only The Forgetting is approved: it every day");
+  const saved = Object.fromEntries(Object.entries(R.RAID_BOSSES).map(([id, b]) => [id, b.ready]));
+  try {
+    R.RAID_BOSSES.ifrit.ready = true; // one more approved: the two take turns, a day each
+    const two = Array.from({ length: 6 }, (_, k) => R.raidBossOfDay(day(2027, 0, 4 + k)));
+    assert.deepEqual(new Set(two), new Set(["forgetting", "ifrit"]));
+    for (let k = 1; k < two.length; k++) assert.notEqual(two[k], two[k - 1], "a different boss each day");
+    assert.ok(!two.includes("marid"), "a boss not approved never comes up");
+    for (const b of Object.values(R.RAID_BOSSES)) b.ready = true; // all approved: each the same share, in turn
+    const n = R.RAID_TURNS.length;
+    const seen = Array.from({ length: 4 * n }, (_, k) => R.raidBossOfDay(day(2027, 0, 4 + k)));
+    for (const id of R.RAID_TURNS) assert.equal(seen.filter((x) => x === id).length, 4, `${id}: four days in twenty`);
+    assert.deepEqual(seen.slice(0, n).sort(), [...R.RAID_TURNS].sort(), "five days, five bosses");
+    assert.equal(R.raidBossOfDay(day(2027, 0, 4, 0)), R.raidBossOfDay(day(2027, 0, 4, 23)), "the same boss all day");
+    assert.notEqual(R.raidBossOfDay(day(2027, 0, 4, 23)), R.raidBossOfDay(day(2027, 0, 5, 0)), "a new one at midnight");
+  } finally { for (const [id, r] of Object.entries(saved)) R.RAID_BOSSES[id].ready = r; }
+  const ui = readFileSync(new URL("../../web/js/game/raid-ui.js", import.meta.url), "utf8");
+  assert.match(ui, /const daily = \(\) => feature\("raid_daily"\);/);
+  assert.match(ui, /daily\(\) \? raidBossOfDay\(date\) : raidBossFor\(date\)/, "the week's boss without the prototype");
+  assert.match(ui, /raids\.open\(boss\.id, week\)/, "the reward and the server's rows stay weekly (pick 3 A: no new SQL)");
+});
+
 test("boss moves can never be learned, bought, given, merged or brought into a battle between people", () => {
   assert.ok(R.SEPARATE);
   for (const m of R.BOSS_MOVES) {

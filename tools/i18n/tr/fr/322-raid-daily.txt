@@ -1,0 +1,5 @@
+# Daily raid bosses (prototype raid_daily), 2026-12-10
+09af140c	Vous avez la récompense de raid de cette semaine. Affrontez {0} quand vous voulez : les bonnes réponses rapportent toujours de l'XP de combat.
+d05bab58	Le boss de demain : {0}
+0b70bb46	Un raid est un combat en direct : de {0} à {1} amis et membres de votre guilde affrontent ensemble le boss du jour, chacun avec ses propres créatures et ses propres mots.
+90a847a0	Un nouveau boss arrive chaque jour. Battez n'importe lequel pour gagner la récompense de raid de la semaine, une fois par semaine. Chaque raid rapporte de l'XP de combat pour vos bonnes réponses, comme tout combat.

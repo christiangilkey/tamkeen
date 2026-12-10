@@ -1,0 +1,5 @@
+# Daily raid bosses (prototype raid_daily), 2026-12-10
+09af140c	Ja tens la recompensa d'incursió d'aquesta setmana. Lluita contra {0} quan vulguis: les respostes correctes continuen donant XP de batalla.
+d05bab58	El cap de demà: {0}
+0b70bb46	Una incursió és una batalla en temps real: de {0} a {1} amics i companys de gremi lluiten junts contra el cap d'avui, cadascú amb les seves criatures i les seves paraules.
+90a847a0	Cada dia arriba un cap nou. Venç-ne qualsevol per guanyar la recompensa d'incursió de la setmana, un cop per setmana. Cada incursió dona XP de batalla per les teves respostes correctes, com qualsevol batalla.

@@ -1,0 +1,5 @@
+# Daily raid bosses (prototype raid_daily), 2026-12-10
+09af140c	Hai già la ricompensa del raid di questa settimana. Affronta {0} quando vuoi: le risposte giuste danno ancora XP di battaglia.
+d05bab58	Il boss di domani: {0}
+0b70bb46	Un raid è una battaglia in tempo reale: da {0} a {1} amici e compagni di gilda affrontano insieme il boss del giorno, ognuno con le proprie creature e le proprie parole.
+90a847a0	Ogni giorno arriva un nuovo boss. Sconfiggine uno qualsiasi per ottenere la ricompensa del raid della settimana, una volta a settimana. Ogni raid dà XP di battaglia per le tue risposte giuste, come qualsiasi battaglia.

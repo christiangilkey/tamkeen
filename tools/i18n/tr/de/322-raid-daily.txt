@@ -1,0 +1,5 @@
+# Daily raid bosses (prototype raid_daily), 2026-12-10
+09af140c	Du hast die Raid-Belohnung dieser Woche. Kämpf jederzeit gegen {0}: Richtige Antworten bringen weiter Kampf-EP.
+d05bab58	Boss von morgen: {0}
+0b70bb46	Ein Raid ist ein Live-Kampf: {0} bis {1} Freunde und Gildenmitglieder kämpfen gemeinsam gegen den Boss des Tages, jeder mit seinen eigenen Wesen und seinen eigenen Wörtern.
+90a847a0	Jeden Tag kommt ein neuer Boss. Besiege einen beliebigen, um die Raid-Belohnung der Woche zu verdienen, einmal pro Woche. Jeder Raid bringt Kampf-EP für deine richtigen Antworten, wie jeder Kampf.

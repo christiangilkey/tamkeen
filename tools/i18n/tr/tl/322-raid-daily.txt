@@ -1,0 +1,5 @@
+# Daily raid bosses (prototype raid_daily), 2026-12-10
+09af140c	Nasa iyo na ang gantimpala ng raid ngayong linggo. Labanan ang {0} anumang oras: may battle XP pa rin ang mga tamang sagot.
+d05bab58	Ang boss bukas: {0}
+0b70bb46	Ang raid ay isang live na laban: {0} hanggang {1} kaibigan at kasama sa guild ang sabay-sabay na lumalaban sa boss ngayong araw, bawat isa may sariling mga nilalang at sariling mga salita.
+90a847a0	May bagong boss araw-araw. Talunin ang alinman sa kanila para makuha ang gantimpala ng raid ng linggo, isang beses bawat linggo. Nagbibigay ng battle XP ang bawat raid para sa mga tamang sagot mo, gaya ng anumang laban.

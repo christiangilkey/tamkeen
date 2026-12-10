@@ -12,7 +12,7 @@ import { icon as lineIcon } from "../icons.js";
 import { problemLink } from "../components/problemlink.js";
 import * as raids from "../raidsync.js";
 import { BOSSES, BATTLE_UNLOCK_WORDS } from "./data.js";
-import { GATHER_S, RAID_MAX, RAID_MIN, RAID_WORDS_MIN, STUN_S, raidBossFor, raidBossName, raidWords, scriptOf } from "./raid.js";
+import { GATHER_S, RAID_MAX, RAID_MIN, RAID_WORDS_MIN, STUN_S, raidBossFor, raidBossName, raidBossOfDay, raidWords, scriptOf } from "./raid.js";
 import { claimRaid, pickQuestion, weekNumber } from "./rules.js";
 import { fighters, publicProfile, rentalPool } from "./battle.js";
 import { announce, getGame, saveGame, sfx, tellColouring } from "./game.js";
@@ -22,6 +22,9 @@ import { block, details } from "./screenparts.js";
 const ART = new URL("../../game-art/", import.meta.url).href;
 const bossOf = (id) => BOSSES.find((b) => b.id === id) || { id, name: raidBossName(id), text: "" };
 const bossName = (id) => t(raidBossName(id) || bossOf(id).name);
+/** The boss on `date`: the day's with the prototype "raid_daily" (raid.js raidBossOfDay), else the week's. */
+const daily = () => feature("raid_daily");
+const bossOn = (date) => (daily() ? raidBossOfDay(date) : raidBossFor(date));
 
 /** Why this player can't raid yet (a sentence), or "": enough words with meanings, a hatched creature. */
 function notReady(game, vocab) {
@@ -45,7 +48,7 @@ export function raidLiveBlock(me, changed = () => {}) {
   if (!feature("raid_live")) return null;
   const now = new Date();
   const week = weekNumber(now);
-  const boss = bossOf(raidBossFor(now));
+  const boss = bossOf(bossOn(now));
   const ask = h(`<button type="button" class="ghost icon fr-raid-help">${lineIcon("question", 18)}</button>`);
   ask.title = t("How raids work");
   ask.setAttribute("aria-label", ask.title);
@@ -77,7 +80,8 @@ export function raidLiveBlock(me, changed = () => {}) {
       btn.querySelector("span").textContent = t("Claim the raid reward");
       btn.onclick = () => { payWeek(); changed(); fill(); };
       body.append(btn);
-    } else if (wk.mine) body.append(line(t("You beat {0} this week. Fight it again any time: right answers still earn battle XP.", bossName(boss.id))));
+    } else if (wk.mine && daily()) body.append(line(t("You have this week's raid reward. Fight {0} any time: right answers still earn battle XP.", bossName(boss.id))));
+    else if (wk.mine) body.append(line(t("You beat {0} this week. Fight it again any time: right answers still earn battle XP.", bossName(boss.id))));
     if (wk.beaten.length) body.append(line(t("Beaten this week by: {0}", wk.beaten.join(", ")), true));
     for (const inv of open) {
       const row = h(`<div class="rd-invite"><span class="rd-invite-text"></span><button type="button" class="primary small"></button></div>`);
@@ -92,6 +96,8 @@ export function raidLiveBlock(me, changed = () => {}) {
     if (!open.length) go.classList.add("primary");
     go.onclick = () => gather(() => raids.open(boss.id, week), changed);
     body.append(go, line(t("Your friends and guild-mates who are online now can join: {0} to {1} players.", RAID_MIN, RAID_MAX), true));
+    const next = bossOn(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12));
+    if (daily() && next !== boss.id) body.append(line(t("Tomorrow's boss: {0}", bossName(next)), true));
     body.append(practiceButton(boss.id));
   }
   function say(text) { body.replaceChildren(line(text), practiceButton(boss.id)); }
@@ -268,7 +274,8 @@ async function afterWin(raid) {
 export function raidLiveHelp() {
   const ul = h(`<ul class="info-list"></ul>`);
   const add = (text) => { const li = h(`<li></li>`); li.textContent = text; ul.append(li); };
-  add(t("A raid is a live battle: {0} to {1} friends and guild-mates fight this week's boss together, each with their own creatures and their own words.", RAID_MIN, RAID_MAX));
+  if (feature("raid_daily")) add(t("A raid is a live battle: {0} to {1} friends and guild-mates fight today's boss together, each with their own creatures and their own words.", RAID_MIN, RAID_MAX));
+  else add(t("A raid is a live battle: {0} to {1} friends and guild-mates fight this week's boss together, each with their own creatures and their own words.", RAID_MIN, RAID_MAX));
   add(t("Gather a raid and your friends and guild-mates who are online can join for {0} minutes. Start it once two or more are in; at {1} it starts by itself.", GATHER_S / 60, RAID_MAX));
   add(t("Every right answer powers a move at the boss. The boss's health grows with every player, so it lasts about as long for two as for eight."));
   add(t("A question takes the place of your moves, and nothing stops while you answer: keep walking."));
@@ -278,7 +285,8 @@ export function raidLiveHelp() {
   add(t("Now and then the fog rolls in: four patches appear round your creature with meanings on them. Stand on the right meaning of your word before the fog lands, or it hits you."));
   add(t("At half its health the fog shields the boss: nothing hurts it. Follow the gold arrow to the word stones round it and answer a word at each. When all four are lit, the shield breaks and the boss is stunned for {0} seconds, taking extra damage.", STUN_S));
   add(t("If someone's connection drops, the boss loses their share of its health; back within 30 seconds, they rejoin."));
-  add(t("Beat the boss to earn the week's raid reward, once a week. Every raid gives battle XP for your right answers, as any battle does."));
+  if (feature("raid_daily")) add(t("A new boss comes each day. Beat any of them to earn the week's raid reward, once a week. Every raid gives battle XP for your right answers, as any battle does."));
+  else add(t("Beat the boss to earn the week's raid reward, once a week. Every raid gives battle XP for your right answers, as any battle does."));
   const box = details(() => ({ title: t("How raids work"), more: ul, buttons: [{ word: "OK", primary: true, run: () => box.close() }] }));
   return box;
 }

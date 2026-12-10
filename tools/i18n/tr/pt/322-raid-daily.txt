@@ -1,0 +1,5 @@
+# Daily raid bosses (prototype raid_daily), 2026-12-10
+09af140c	Você já tem a recompensa de raide desta semana. Enfrente {0} quando quiser: respostas certas continuam dando XP de batalha.
+d05bab58	O chefe de amanhã: {0}
+0b70bb46	Um raide é uma batalha em tempo real: de {0} a {1} amigos e colegas de guilda enfrentam juntos o chefe do dia, cada um com suas próprias criaturas e suas próprias palavras.
+90a847a0	Todo dia chega um chefe novo. Vença qualquer um deles para ganhar a recompensa de raide da semana, uma vez por semana. Todo raide dá XP de batalha pelas suas respostas certas, como qualquer batalha.
