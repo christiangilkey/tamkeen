@@ -1,14 +1,17 @@
 # Adventure mode: the game plan (2026-12-10, planning only, no game code yet)
 
 **In plain words.** Adventure is a new way to play the creature game. You take your team of three into the fog, walk
-around big maps with the same movement and moves as today's battles, open chests, fight wild creatures, and pick up
-**items that make you stronger for the rest of that run**. The run gets harder every minute, like Risk of Rain 2. To
-move on from each area you wake a **Waystone** by answering a few of your **real flashcards** (counted reviews, the same
-ones the Vocab tab would give you). The last area is the Word Collector's Archive. When the run ends, its items are
-gone, but every item you have found stays in your **Item book**, and you keep the usual rewards from the cards you
-answered. Areas follow the six fishing spots, then add caves, a dungeon and a fort.
+around big maps with the same movement and moves as today's battles, fight wild creatures (they drop **loose
+letters**, the words' letters the fog stole), open chests, find secret caves and puzzles, and pick up **items that make
+you stronger for the rest of that run**. Friends and guild-mates can join. The run gets harder every minute, like Risk of Rain 2. To
+move on from each area you wake a **Waystone** by answering **5 of your real flashcards** (counted reviews, the same
+ones the Vocab tab would give you); chests ask for a card too. While you answer, an **energy shield** wraps your
+creatures and nothing can hurt them. The last area is the Word Collector's Archive. When the run ends, its items are
+gone, but every item you have found stays in your **Item book**. You keep the usual rewards from the cards you
+answered, coins from the fights, and, for beating the Word Collector, special skins. Areas follow the six fishing spots, then add caves, a dungeon and a fort.
 
-Nothing here is built yet. Decisions for the owner are at the end (section 14), one picture each, with my picks marked.
+Nothing here is built yet. **The owner answered decisions 1-10 on 2026-12-10** (section 14). Three new pictures
+(11-13) wait for him.
 
 The owner's words (2026-12-10): "I want an adventure mode where the player cn go around exploring areas and it get more
 powerful collection items and it will be like a roguelke using he current battle type movement already, But therewill be
@@ -141,7 +144,7 @@ That a new equipment replaces the old one is only partly confirmed.
 | Risk of Rain 2 | Tamkeen Adventure | Why it fits or changes |
 |---|---|---|
 | Clock-driven difficulty | **The Fog clock**: the fog thickens each minute; label "Mist → Haze → Fog → Thick fog → Murk → Deep fog → The Forgetting" | Lore fit. **The clock stops while you answer cards**, so studying is never punished |
-| Gold from kills, chests cost gold × coeff^1.25 | **Glimmers**: run-only sparks dropped by foes, gone at the end of the run | No money and no coins inside the run; nothing is ever bought with real money |
+| Gold from kills, chests cost gold × coeff^1.25 | **Loose letters** (decision 11): the stolen letters a fog-muddled creature drops when the fog leaves it; run-only | No money and no coins inside the run; nothing is ever bought with real money |
 | White / green / red / yellow / lunar / void | Common / Uncommon / Legendary (the loot.js tier names and colours) / Guardian / Fog-touched / Echo | Same names as the rolls already use |
 | Stacking linear, hyperbolic, exponential | The same three rules, written on every item card | Readable growth |
 | Teleporter + boss + 90 s hold | **Waystone**: wake it with **real flashcards**, then its guardian comes | The owner's "things which require actual review cards" |
@@ -192,18 +195,20 @@ These are facts from the code (paths under `web/js/game/` unless shown otherwise
 
 ```
 Camp (pick team of 3, see the Item book)
-  -> Area 1 (explore, fight, glimmers, chests, shrines, seals)
-     -> Waystone: answer real cards to wake it (clock stops) -> its guardian -> guardian's item
-        -> Choose the next door (2 areas offered) -> Quiet Market sometimes (clock stops)
+  -> Area 1 (explore, fight, letters, chests, shrines, seals)
+     -> Waystone: answer 5 real cards to wake it (energy shield, clock stops) -> its guardian -> guardian's item
+        -> "Switch your words?" (the games' word picker, openWordChoice)
+        -> Choose one of two doors (section 4.1) -> Quiet Market sometimes (clock stops)
   -> Area 2 -> Waystone -> Area 3 -> Waystone
-  -> The Archive: the Word Collector (decision 8)
+  -> The Archive: the Word Collector, the final boss (decision 8)
   -> Run ends: summary, Item book entries, usual rewards (decision 7); or "Go deeper" (loop)
 ```
 
 - **Inside an area.** Your lead creature walks the map with today's movement (drag to walk, keys, stick). Wild foes
   wander. Come close and a fight starts *where you stand*, with today's battle rules: moves, questions on each move,
-  aiming, heavy holds and swapping. Win and they drop glimmers. Chests cost glimmers. The fog clock ticks while you
-  walk and fight.
+  aiming, heavy holds and swapping. Win and the fog leaves the creature: it drops its **loose letters** and runs
+  home. Chests cost letters and a real card. The fog clock ticks while you walk and fight, and the run gets more
+  intense the longer you take, as in Risk of Rain 2.
 - **Losing.** When all three creatures faint, the run ends. You keep the Item book entries and whatever the run earned
   under decision 7. Creatures are never hurt outside the run, and hunger and talents work as in other battles.
 - **Pausing.** The run saves at every Waystone (decision 4), so a phone user can stop between areas and carry on
@@ -232,7 +237,7 @@ own water colours, lights and weather from `pondscenes.js`, and a guardian at it
 | Hidden | **The Quiet Market**: a Muffle caravan in the fog (clock stops) | village, small | none | lanterns | none |
 | Hidden | **The Lost Steps**: the North Road's lost stairs (clock stops) | ruins + snow | dusk | wisps | none; a shrine to clean away a Fog-touched item |
 
-- **Short run (my pick in decision 4):** tier 1 → tier 2 → tier 3, then the Archive. The tier 4 places join a longer
+- **Short run (the owner chose it, decision 4):** tier 1 → tier 2 → tier 3, then the Archive. The tier 4 places join a longer
   run or a loop.
 - **Variety, like RoR2's map variants:**
   - Every area has a seed, so the layout, chests, the Waystone's place and the side rooms change each time.
@@ -241,6 +246,29 @@ own water colours, lights and weather from `pondscenes.js`, and a guardian at it
 - **The fishing link:** the area you're in uses that pond's name and water, and its fish show in the water. A spot
   stays locked in Adventure until the pond is open in fishing (`open` in `PONDS`), so fishing progress opens Adventure
   areas without giving strength.
+
+### 4.1 The two doors (owner: "choose one of two doors"; it needs a lore reason)
+**Why there are doors.** The Waystones are old Muffle road-stones. Before the Forgetting, every road had a name, and
+the stones *said* the names: that is how travellers found their way. The fog took the names, so the roads faded. When
+your words wake a Waystone, it remembers **two** of its old roads. Two arches of light rise beside it, and each one
+carries **the road's name, written as a word in the language you are learning**. The other roads stay asleep, waiting
+for more words.
+
+**What a door shows:**
+- The place's name as a word to read. For example, the Ember springs door reads the word for "fire" in your language.
+  Tap it for its meaning and to hear it, so choosing a road is itself a small piece of reading.
+- The element sign of most foes there, and its weather (rain, steam, fog).
+- A glimpse through the arch: the guardian's silhouette and how many chests the stone "remembers".
+
+**More ideas (decision 12 asks which to use):**
+- **A fogged door.** Once in a while, one of the two names is still under fog: you don't know where it goes, but the
+  area behind it is richer (one more big chest, a harder guardian). This is Risk of Rain 2's risk-for-reward feeling.
+- **A sealed third door.** At most once a run, a third arch stands sealed in purple fog. Three real cards open it, and
+  it leads to a hidden place: the Quiet Market or the Lost Steps.
+- **A Muffle wayfinder.** At each Waystone, a travelling Muffle (a road-singer whose songs the Forgetting took) hums
+  the first notes of each road's old song: a hint about what's ahead. Songs Return lore: each road you walk gives
+  them back a line.
+- **Loops.** On "Go deeper", the doors' words are harder ones from your own cards, and they lead to the night versions.
 
 ---
 
@@ -280,7 +308,7 @@ Every number below is a placeholder for simulation (section 12).
 | 6 | Cooling leaf | move cooldowns × 0.94 | multiplies |
 | 7 | Tinder pouch | 8% chance on hit to burn (3 s) | adds up to 100% |
 | 8 | Tide shell | on swapping in, a shield of 10% health for 4 s | adds up |
-| 9 | Moth jar | picking up glimmers heals 1% | adds up |
+| 9 | Moth jar | picking up letters heals 1% | adds up |
 | 10 | Muffle scarf | the first hit after 6 s untouched does 15% less | less each time |
 | 11 | Root boots | standing still 1 s: +10% defence (like Bustling Fungus) | adds up |
 | 12 | Hint pouch | hint cards (they take away 2 wrong answers) turn up 25% more often | adds up |
@@ -302,7 +330,7 @@ Every number below is a placeholder for simulation (section 12).
 | 24 | Steady hands | aim moments last +0.3 s | adds up, capped at +1.2 s |
 | 25 | Spring water | healing ground heals double; burning ground hurts half | multiplies |
 | 26 | Scavenger's bag | 10% chance a small chest holds two | less each time |
-| 27 | Bargain ribbon | forges and carts cost 15% fewer glimmers | less each time |
+| 27 | Bargain ribbon | forges and carts cost 15% fewer letters | less each time |
 | 28 | Static coil | hits arc to a second foe within reach (once packs exist, decision 6) | adds up |
 
 **Legendary (8)**
@@ -344,7 +372,7 @@ Every number below is a placeholder for simulation (section 12).
 
 Aim for about 80 items by the last phase (about 25 / 25 / 15 / 9 / 6 / 6).
 
-**Relics (equipment), if decision 10 says yes.** One at a time, with a cooldown, on one small extra button:
+**Relics (equipment): the owner said yes (decision 10).** One at a time, with a cooldown, on one small extra button:
 - Brazier flask: heal 30%.
 - Storm bottle: lightning on the nearest foe.
 - Fog bell: clears the fog and reveals the map.
@@ -386,15 +414,15 @@ Aim for about 80 items by the last phase (about 25 / 25 / 15 / 9 / 6 / 6).
   - grove: heals its friends;
   - stone: reflects;
   - dusk: hides between hits.
-- They drop more glimmers, and sometimes an item.
+- They drop more letters, and sometimes an item.
 
 ### 6.4 Chests and other things to use
 | Thing | Cost | Gives |
 |---|---|---|
-| Satchel (small chest) | 25 glimmers × fog^1.25 | 79% Common, 20% Uncommon, 1% Legendary |
-| Big chest | 50 × fog^1.25 | 80% Uncommon, 20% Legendary |
-| **Word-sealed vault** | **8 real cards** (no glimmers) | 1 Legendary; tier 2 and later |
-| Muffle cart | 25 / 50 × fog^1.25 | 3 items shown, you take one (the multishop) |
+| Satchel (small chest) | 25 letters × fog^1.25 **+ 1 real card** | 79% Common, 20% Uncommon, 1% Legendary |
+| Big chest | 50 × fog^1.25 **+ 2 real cards** | 80% Uncommon, 20% Legendary |
+| **Word-sealed vault** | **8 real cards** (no letters) | 1 Legendary; tier 2 and later |
+| Muffle cart | 25 / 50 × fog^1.25 **+ 1 real card** | 3 items shown, you take one (the multishop) |
 | **Word shrine** | **3 real cards** | choose 1 of 3 Uncommons |
 | Brazier of challenge | free | the next guardian is twice as strong and drops twice as much (Shrine of the Mountain) |
 | Muffle forge | one of your items | an item of the same tier that you can see (the printer) |
@@ -402,9 +430,12 @@ Aim for about 80 items by the last phase (about 25 / 25 / 15 / 9 / 6 / 6).
 | Cauldron (camp only) | 3 Commons → 1 Uncommon; 5 Uncommons → 1 Legendary | |
 | **Fog altar** | **1 real card from your hardest words** | 1 Fog-touched item |
 | **Fog wall** over a secret room | **3 real cards** | the room behind it: a free satchel or relic |
+| Chest found by a secret or puzzle (section 7.1) | **1 real card**, no letters (the puzzle was the price) | as its kind |
 | Camp fire (between areas) | **optional 5 real cards** | the whole team healed |
 
-- **Glimmers left when you leave** become a small heal, the way RoR2 turns unspent gold into experience, so you spend
+- **Why chests take letters and a card (lore).** A chest is a Muffle traveller's chest that the fog sealed shut.
+  The loose letters pay the lock, and the word you answer turns the key.
+- **Letters left when you leave** become a small heal, the way RoR2 turns unspent gold into experience, so you spend
   before you go.
 - **No Shrine of Chance**, because paying to maybe get nothing feels like gambling. No pay-to-continue, ever.
 
@@ -415,22 +446,47 @@ Aim for about 80 items by the last phase (about 25 / 25 / 15 / 9 / 6 / 6).
 This is how the player still learns. It is the heart of the plan.
 
 1. **Waystones (the exit). This is the required part.**
-   - Each area's exit wakes only after you answer about 5 real cards there: 5, then 6, then 7, and 8 in the Archive.
+   - Each area's exit wakes only after you answer **5 real cards** there, every time (the owner's pick).
    - The cards come from **the real Vocab queue**, docked under the game the way the pond and the farm do it
      (`dockReview`). They are FSRS-graded, sent to `/reviews`, earn XP and roll for glow, exactly like the Vocab tab.
    - Then the guardian comes.
-   - A short run therefore asks for about **25 real cards**, plus the optional ones below.
+   - Chests ask for cards too (the owner, 2026-12-10): **1 for a satchel or a cart, 2 for a big chest**.
+   - A short run therefore asks for about **20 Waystone cards + 15-20 chest cards**, so about 35-40, plus the optional
+     ones below. At about 7 s a card, that's about 5 minutes of real study in a 20-minute run. The clock stops for
+     it, so it never costs the run anything. Tune the counts once it's playable: if chests feel slow, a satchel's card
+     can become "1 card per 2 satchels".
 2. **Optional places that pay for more cards:**
    - word shrines (3 cards);
    - sealed vaults (8);
    - fog walls (3);
    - the camp fire (5);
    - the Fog altar (1 hard word).
-   - About **40-60 cards** for a player who opens everything.
+   - About **50-70 cards** for a player who opens everything.
 3. **Scholar's quill** (Legendary) and its Common partner "Ink-stained page" (+1% to all stats per card, later phase)
    make cards **power** the run, not only open it.
 4. **Battle questions stay as they are today.** Each move asks a word, and right answers fire. They are the game's own
    word practice (`rules.answerQuestion`, not FSRS), so battling is unchanged, as the owner asked.
+
+### The energy shield (owner, 2026-12-10: "players creatures [are] invincible while answering flashcards")
+- The moment the reviewer opens, an **energy shield** rises round your creature: a shimmering bubble in the
+  Remembered teal of Resurrect 64 (`0eaf9b`, `30e1b9`, `8ff8e2`), with the Muffles' glyphs circling slowly in its rim.
+  It holds while you answer, and **nothing can hurt you**: hits, ground damage, spikes and swinging axes all bounce off
+  it with a ripple.
+- Foes stop and circle at a short distance. In co-op (section 7.2) they turn to other players.
+- When you finish, the shield fades with a 1 s pop. For that second foes can't hit you either, so you're never hit the
+  instant you close the cards.
+- Solo, the fog clock stops while the shield is up. In co-op the clock stops only while *everyone* is answering,
+  because a shared clock can't stop for one player.
+- Battle questions on move presses stay exactly as today. The shield is for real flashcards only.
+- Art: rise (3 frames), loop (6 frames), pop (3 frames), sized for the 88 px creature frame, plus a ripple when hit.
+  Reduce motion shows it still.
+
+### After each area: switch your words (owner, 2026-12-10)
+After the guardian falls, before the doors, one line asks **"Switch your words?"** with the games' own word picker
+(`battle-ui.js openWordChoice`: newest 100, all-time, due, or folders; the same box the pond and the farm use). What
+you pick sets the battle questions and puzzle words for the next area, and the practice cards when nothing is due.
+**To check in phase 2:** whether real due cards can be limited to the chosen folders, or always come from the whole
+queue as they do under the pond today.
 
 ### The rules that keep it honest and fair
 - **A card counts when answered, right or wrong.** Seals and Waystones fill on *answers*, never on "Remembered". The
@@ -444,6 +500,66 @@ This is how the player still learns. It is the heart of the plan.
 - **Cards keep paying what they pay today:** glow, XP and rolls, never coins (loot.js rule: cards pay glow, battles pay
   coins).
 
+### 7.1 Secrets, hidden places and puzzles (owner, 2026-12-10: "secret entrances, caves, systems ... things that hold chests inside of them")
+The area director lays out **1-3 secrets an area** (more in later tiers). None are marked on the map until found,
+though the Trail map and Fog lantern items help.
+
+**Hidden ways in:**
+- Cracked walls: they already exist in battle maps (`cracked_wall`, `opens`, the `secrets` list) and open with a tap.
+- A waterfall you can walk behind (Willow falls).
+- A hollow tree (woods).
+- A loose grate (dungeon).
+- A collapsed shaft (mines).
+- A sunken stair that shows at low tide (Lantern bay).
+- A ring of standing stones that hums (Mistmere).
+- A lava tube that cools when you answer (Ember springs).
+
+**Hidden places:** a door leads to a **small side map** (about 30 × 20 tiles, made by `generateMap` in the cave or
+dungeon theme) with 1-3 chests, sometimes an elite guarding them. The clock keeps running there, because it's play.
+
+**Systems:** a few linked secrets that open one big prize:
+- **Old Muffle tunnels:** three entrances across the map. Open all three, and the middle hoard room opens.
+- **Lantern chain:** four dark lanterns spread over the area. Light each one with a real card, and the vault at the
+  centre opens.
+- **Tide gates** (Lantern bay): sluice wheels that drain a flooded cellar.
+
+**Puzzles that use your words** (they reuse what raids already have where possible):
+| Puzzle | How it works | Words from |
+|---|---|---|
+| **Word stones** | 4 stones; stand at each and answer one card to light it; all lit opens the way (raid `crowdbattle.js` stones) | **real cards** |
+| **Meaning floor** | a word is shown; four floor patches carry meanings; stand on the right one, 3 rounds (raid "find the meaning" patches) | game words |
+| **Glyph door** | the door shows a word; touch the carved tile with its meaning or its card picture | game words |
+| **Echo statue** | a statue says a word aloud; walk to the statue holding its meaning (only for words with sound) | game words |
+| **Fog maze** | a corridor of fog; each card answered clears the next stretch | **real cards** |
+| **Spell the lock** | step on letter tiles to spell a short word you're learning (alphabet languages only; meaning tiles for Chinese and Japanese; right to left for Arabic and Persian) | game words |
+| **Plates and crates** | push a crate onto a plate: no words, now and then, for a breather | none |
+
+- Game-word puzzles give no reward for speed, and a wrong step only means trying again: no damage, no lost item.
+- Real-card puzzles follow the card rules below (any honest answer counts).
+- **Inside:** chests (1 real card, no letters), a relic, a Fog altar, or the sealed door to the Quiet Market.
+- Art for secrets is in section 9.
+
+### 7.2 Playing together (owner, 2026-12-10: "your friends and or guild can join")
+- **Who.** Friends and guild-mates join a run as they join raids: one opens, the others join while it gathers. Size:
+  decision 13 (my pick: up to 4, like Risk of Rain 2).
+- **How it's built.** The raid's own link (`partylive.js`): the opener's device runs the run, the others send their
+  controls, and everything arriving is checked. The lobby is a small new SQL file, the next free number (v31 by the
+  notes), modelled on `v23-raid-live.sql`:
+  - friends and guild-mates only;
+  - blocked players never meet;
+  - under 16 / signed out have no online access;
+  - a row added to CLAUDE.md's access table when it's built.
+- **Fair shares.** Each player has their own team, items and letters. A chest gives its item to whoever opens it, and
+  answers that player's card. The guardian drops one item per player. Each player answers their own 5 cards at a
+  Waystone, so everyone studies, under their own shield. Difficulty rises with players: 1 + 0.3 for each extra player,
+  as in Risk of Rain 2.
+- **Falling.** A player whose three creatures all faint watches until the next Waystone, then comes back. The run
+  ends only when everyone is down.
+- **Limits.** The free Realtime plan allows about 100 messages a second for the whole app; a raid at 4 players uses
+  about 5 pictures a second. Adventure maps hold more foes, so the picture must stay small (only what's near
+  players). Measure before release.
+- **Rewards.** Each player gets their own coins (same daily cap) and skins. Card rewards are each player's own.
+
 ---
 
 ## 8. Lore: the road to the Word Collector
@@ -456,6 +572,11 @@ The Forgetting"). Adventure is that campaign.
   fog. Each run is a trip into the fog toward it.
 - **The fog's foes.** Wild creatures in the fog are "fog-muddled": not evil, just lost. When you beat one, it shakes
   the fog off and runs home. No creature is "killed", which keeps the game cosy.
+- **Loose letters** (the currency, decision 11). The Forgetting is thick with the letters it stole: the pieces of
+  sleeping words. A fog-muddled creature carries some in its fur. When the fog leaves it, the letters fall loose and
+  glow on the ground, small glyphs of the Muffles' script. Muffle locks were always worked with letters, so the
+  letters open the fog-sealed chests, and the word you answer turns the key. They fade when the run ends: letters
+  alone are not a word.
 - **Waystones** are the old Muffle road-stones, word-stones like the Wellspring Glyph but small. The Collector put them
   to sleep. Words wake them, as words wake everything in this world: "every word you learn wakes one of ours". The
   rule stays true, because real learning is what wakes them.
@@ -464,11 +585,22 @@ The Forgetting"). Adventure is that campaign.
   Mistmere as a mid-run danger.
 - **Items** are things the Muffles lost or left behind in the fog: Tuck's kettle, the lantern girl's spare lantern, a
   fisher's tide shell. Their item-book entries carry one line of story each, written for all 18 languages.
-- **The Word Collector** (decision 8).
-  - My pick: you meet him at the end of the Archive and break his jars. He escapes each time ("Words always find their
+- **The Word Collector** (decision 8: the owner chose the final boss).
+  - You meet him at the end of the Archive and break his jars. He escapes each time ("Words always find their
     way home ... but I collect faster"), so the story can keep going.
   - Each run that reaches him frees a jar. A freed jar gives the village a new Muffle line, never strength.
   - Rule kept: a word only wakes in the learner by real learning. Jars are story, not a learning shortcut.
+  - **The Collector's skins** (owner, 2026-12-10: "special skins can be won from beating the final boss (they must be
+    very cool)"). Beating him wins a skin for a creature: cosmetic only, never sold, animated, the rarest-looking
+    things in the game. First ideas, each drawn in Aseprite and shown to the owner before it's built:
+    - **Inkbound:** a deep ink-black body; letters of the language you're learning drift off it like sparks.
+    - **Jarlight:** glassy and see-through, with a captured glow pulsing slowly inside, like a freed word.
+    - **Unwritten:** page-white, with gold glyph outlines that write themselves across the body and fade.
+    - **Fogwalker:** violet mist trails every step, the eyes glow teal, and the fog parts round it.
+    - **Collector's seal:** a wax-seal crest, the Archive's mark of a run won.
+  - The first win gives a skin you choose. Later wins give one you don't have yet, then colour variants. They work
+    like today's feat colourings (`forms.js`), so they show everywhere a creature is drawn, friends' screens
+    included. No rank or "better" mark comes with them.
 - **New Muffle lines:**
   - about 20 for the village ("You went past the Waystones?");
   - one intro line per area;
@@ -490,17 +622,22 @@ shapes, no doubles.
 | Shrines and places | word shrine, brazier of challenge, Muffle forge, scrap pile, cauldron, fog altar, fog wall (uses fog_wisps), camp fire, doors (2 kinds), portal | ~11 props, ~40 frames |
 | Item icons | 47 at 16 × 16 (+ a 32 × 32 picture for the item card) | ~95 |
 | Relic icons | 6 | 6 (+6 big) |
-| Tier frames, glimmer, fog-clock icon | UI pieces | ~10 |
+| Tier frames, loose-letter icon, fog-clock icon | UI pieces | ~10 |
 | Elite crowns | 6 element auras × 4 frames | 24 frames |
+| **Energy shield** | rise 3, loop 6, pop 3 frames at the 88 px creature frame, a hit ripple, a small icon | ~14 frames |
+| **Loose letters** | the dropped glyph (6 shapes × 4 glow frames), the counter icon, the pick-up sparkle | ~30 frames |
+| **Doors** | the arch of light (rise, idle, enter), the fogged door, the sealed third door, the word plate | ~20 frames |
+| **Secrets and puzzles** | waterfall passage, hollow tree, grate, shaft, sunken stair, standing-stone ring, lava tube; word stones (reuse the raid's), meaning patches (reuse), glyph door + 4 tiles, echo statue, letter tiles, plate + crate, lanterns (dark, lit), sluice wheel | ~25 props, ~60 frames |
+| **The Collector's skins** | 5 skins (each an animated colouring over every creature body) | 5 sets, the biggest art job after the bosses |
 | Guardians | reuse Si'lat, Ifrit, Marid, Nasnas, Mumbler, Static, Blank Page; **new**: Tide leviathan (walking form), Geode warden, each idle / attack / hurt / down at 96 px | 2 new × 4 strips |
 | The Word Collector | 128 px: idle, cast, hurt, flee, and jar-smash FX | ~5 strips |
-| FX | glimmer drop, pickup, seal breaking, waystone beam, fog clearing, burn, shock, root, stun, echo ring | ~10 strips |
+| FX | letter drop, pickup, seal breaking, waystone beam, fog clearing, burn, shock, root, stun, echo ring | ~10 strips |
 | Wild foes | none new: built from creature parts as today | 0 |
-| Screens | area HUD (clock, label, glimmers, item strip), item pickup card, Item book, door choice, run summary, camp | 6 screens (code, DESIGN.md) |
+| Screens | area HUD (clock, label, letters, item strip), item pickup card, Item book, door choice, run summary, camp | 6 screens (code, DESIGN.md) |
 | Words | ~50 item names + descriptions + story lines, ~10 area names, ~40 Muffle lines, UI strings; 18 languages | ~600 strings |
 | Sound | synthesised in code like reveal.js | 0 files |
 
-About 150 new pictures or strips in all. Most is small (16 px icons); the big pieces are 3 bosses and 2 tile sets.
+About 250 new pictures or strips in all. Most is small (16 px icons); the big pieces are 3 bosses and 2 tile sets.
 
 ---
 
@@ -520,18 +657,22 @@ About 150 new pictures or strips in all. Most is small (16 px icons); the big pi
 ### New files (pure logic kept apart from drawing, as elsewhere in the game)
 | File | Job |
 |---|---|
-| `adventure.js` (pure) | The run's state: seed, area list, fog clock, glimmers, items, team health. Its rules (costs, drops, card counts) are numbers at the top. Also `cleanAdventure` for `rules.normalize` |
+| `adventure.js` (pure) | The run's state: seed, area list, fog clock, letters, items, team health. Its rules (costs, drops, card counts) are numbers at the top. Also `cleanAdventure` for `rules.normalize` |
 | `advitems.js` (pure) | `ITEMS` (tier, stacking, numbers) and `applyItems(fighter, items)` for stat items, plus the hook handlers (on hit, on hurt, on faint, on win) |
 | `advmap.js` (pure) | Wraps `generateMap` and places the Waystone, chests, shrines, seals, fog walls and foe camps with the area director's points |
 | `advdirector.js` (pure) | The foe director: points per second, spawn choice, elites, the cap of 8 |
 | `advbattle.js` | The trick from `crowdbattle.js`, the other way round. One arena (the whole area). Your team's `newLiveBattle` fights a **stand-in**. When a foe comes close, its health and stats are copied into the stand-in, and copied back out when it leaves or falls. Foes that aren't engaged walk on the map as plain walkers. Later, packs = several stand-ins (decision 6) |
 | `adventure-ui.js` | Drives `runLiveBattle` through `setup.net`, as `raidlive.js practiceNet` does. Draws the HUD, the props and the fog. Docks the reviewer for seals and Waystones |
 | `advbook.js` + `advbook-ui.js` | The Item book: which items have been seen, story lines, best depth (no creature ranks) |
+| `advsecrets.js` (pure) | Secrets, side maps, systems and puzzle state; the puzzle rules (which use real cards, which use game words) |
+| `advparty.js` | Co-op over `partylive.js` (as raids): lobby calls, the host's picture of the run, guests' controls, checks on everything arriving |
 
 ### Small, careful changes to existing files
 - **`livebattle.js`:**
   - add an optional `hooks` option (onHit, onHurt, onFaint, onWin, cooldown and hold multipliers);
-  - add a "no foe engaged" state, so you can walk with nothing to fight.
+  - add a "no foe engaged" state, so you can walk with nothing to fight;
+  - add a **shielded** flag: no damage from any source while it's on (the energy shield). This is like raids'
+    "standing still in a question", but nothing lands.
   - Both default to "do nothing", so every other mode plays exactly as now.
   - Re-run `move-audit.mjs` and `gym-trials.mjs` to show nothing moved.
 - **`livebattle-ui.js`:**
@@ -541,10 +682,10 @@ About 150 new pictures or strips in all. Most is small (16 px icons); the big pi
   - `state.adventure = {run, book, best}` in `newState()`;
   - add it to `normalize`;
   - give it a `merge.js` rule: the newest run wins, and the Item book joins across devices.
-- **`prototype.js`:** rows `adventure`, then `adventure_spots`, `adventure_deep`, `adventure_archive`, `adventure_packs`.
+- **`prototype.js`:** rows `adventure`, then `adventure_spots`, `adventure_deep`, `adventure_archive`, `adventure_party`, `adventure_packs`.
 
 ### Save and devices
-- **The save stays small:** seed, area index, clock, glimmers, item counts and team health, a few hundred bytes. It
+- **The save stays small:** seed, area index, clock, letters, item counts and team health, a few hundred bytes. It
   lives in `game_state`, so it goes to Google Drive and other devices like the rest of the game.
 - **A run in the middle of an area isn't saved.** Leaving mid-area goes back to the last Waystone. That is simpler and
   safe with two devices.
@@ -570,7 +711,7 @@ About 150 new pictures or strips in all. Most is small (16 px icons); the big pi
   - items never leave the run;
   - nothing pays coins from cards.
 - `tools/game_sim/adventure-sim.mjs` plays runs with computer players (as `raid-sim.mjs` does) to tune foe strength,
-  drops and glimmers. The owner judges balance by simulated win rates. Target: about half of first runs reach the
+  drops and letters. The owner judges balance by simulated win rates. Target: about half of first runs reach the
   Archive.
 - `tools/i18n/extract.mjs` picks up the new strings at release.
 
@@ -580,12 +721,13 @@ About 150 new pictures or strips in all. Most is small (16 px icons); the big pi
 
 | Phase | Flag | What's playable | Rough size |
 |---|---|---|---|
-| **1. One area** | `adventure` | Camp → Willow falls (forest map) → walk, 6-10 roaming wild foes, 1 v 1 fights where you stand, glimmers, satchels with the 16 Commons, a Waystone with 5 real cards, the Si'lat guardian, run summary, Item book | the engine pieces (advbattle, hooks, walk-with-no-foe), ~25 icons, Waystone + satchel art |
-| **2. The run** | `adventure` | 3 areas (tier 1-3 placeholders on existing themes), fog clock and label, difficulty level choice, big chests, Uncommons, word shrines, sealed vaults, door choice, save at Waystones, the cauldron at camp | ~15 icons, shrine and vault art, sims |
+| **1. One area** | `adventure` | Camp → Willow falls (forest map) → walk, 6-10 roaming wild foes, 1 v 1 fights where you stand, the energy shield during cards, loose letters, satchels (letters + 1 card) with the 16 Commons, a Waystone with 5 real cards, the Si'lat guardian, run summary, Item book | the engine pieces (advbattle, hooks, walk-with-no-foe), ~25 icons, Waystone + satchel art |
+| **2. The run** | `adventure` | 3 areas (tier 1-3 placeholders on existing themes), fog clock and label, difficulty level choice, big chests, Uncommons, word shrines, sealed vaults, the two doors with their words, "Switch your words?" after each area, save at Waystones, the cauldron at camp, the first secrets (cracked walls, side caves, word stones, meaning floor) | ~15 icons, shrine and vault art, sims |
 | **3. The six spots** | `adventure_spots` | all six fishing-spot areas with their light and weather, their guardians (raid art + 2 new), Legendary and Guardian items, elites, Muffle carts, forges, scrap | 2 bosses, ~20 icons, crowns |
-| **4. Deep places** | `adventure_deep` | the dungeon, fort and Echo mines (tier 4), fog walls on secret rooms, the camp fire, relics (decision 10), the Quiet Market | mines theme, relic art |
-| **5. The Archive** | `adventure_archive` | the Archive, the Word Collector, Fog altars and Fog-touched items, Echo items, the Lost Steps, "Go deeper" loops and night variants | Archive theme, Collector art, lore lines |
-| **6. Polish** | `adventure_packs` | packs of 2-3 foes at once (engine), item list to ~80, more variants, music, translations, release on the owner's say-so | engine work + sims |
+| **4. Deep places** | `adventure_deep` | the dungeon, fort and Echo mines (tier 4), fog walls on secret rooms, secret systems (tunnels, lantern chain, tide gates) and the other puzzles, the camp fire, relics (the owner said yes), the Quiet Market, the fogged and sealed doors | mines theme, relic art |
+| **5. The Archive** | `adventure_archive` | the Archive, the Word Collector, **the Collector's skins**, Fog altars and Fog-touched items, Echo items, the Lost Steps, "Go deeper" loops and night variants |
+| **6. Together** | `adventure_party` | friends and guild-mates join (decision 13), the lobby SQL (v31), shared Waystones, the access-table row | lobby, host pictures, checks, Realtime load test | Archive theme, Collector art, lore lines |
+| **7. Polish** | `adventure_packs` | packs of 2-3 foes at once (engine), item list to ~80, more variants, music, translations, release on the owner's say-so | engine work + sims |
 
 Each phase gets its decision pictures and films before it is offered for release. Nothing is released without the
 owner's "merge it to live".
@@ -599,39 +741,59 @@ owner's "merge it to live".
 - **Win rate:** about half of first full runs reach the Archive; about 1 in 4 beat the Collector.
 - **Strength:** items may at most roughly double a creature's damage by the Archive on Breeze. Players can stack more
   on Storm, where the fog also climbs faster.
-- **Coins from fights:** decision 7; if yes, the same per-fight pay as wild battles, with a daily cap.
+- **Coins from fights** (the owner chose yes): the same per-fight pay as wild battles, with a daily cap. Plus the
+  Collector's skins for beating the final boss.
 
 ---
 
 ## 13. The owner's rules, checked (and where they become decisions)
 | Rule | How Adventure keeps it | Decision? |
 |---|---|---|
-| **No money** | Nothing in Adventure is ever sold. Glimmers are run-only and can't be bought. No pay-to-continue. No Shrine of Chance | none |
+| **No money** | Nothing in Adventure is ever sold. Loose letters are run-only and can't be bought. No pay-to-continue. No Shrine of Chance | none |
 | **No battle strength** | Item power exists **only inside a run, only against the game's own foes**, and is gone when the run ends. Nothing reaches PvP, ranked, raids or gyms. Talents and well-fed bonuses already work this way ("against the game only"). Today wearables are cosmetic by rule, so stat items are new | **1** (items reset or carry over), **7** (what you take home) |
 | **No pay for tapping** | Cards under 1 s don't count. Seals count answers, not "Remembered". Battle questions pay nothing extra for speed | 3 |
+| **Online play (co-op)** | Friends and guild-mates only; no under-16 or signed-out access; blocked players never meet; a new SQL file and an access-table row; everything arriving is checked, as raids do | 13 |
 | **No pet rankings** | Items belong to the run, not a creature. The run summary shows the team, never a grade. The Item book shows items found, not creatures. No leaderboard of creatures | none |
 | **Every feature in all versions** | Pure `web/js`, checked in desktop, Android, iPhone and the web app at every phase | none |
 | **Mobile web and locked-down browsers first** | Canvas 2D, no downloads, art per area, 8 foes cap, save at Waystones, short run by default | 4, 6, 10 |
-| **The Word Collector not shown until the owner says** | He appears only in phase 5, and only if decision 8 says so | **8** |
+| **The Word Collector not shown until the owner says** | The owner said yes (decision 8, 2026-12-10): he is the final boss, built in phase 5 | answered |
 | **Plum means new words** | Fog-touched items use Resurrect 64 violet, not the app's plum | none |
 | **New features as prototypes** | Every phase behind its own `feature()` row | none |
 
 ---
 
-## 14. Decisions for the owner (one picture each, my pick marked)
+## 14. Decisions for the owner
+
+### Answered by the owner, 2026-12-10
+| # | Question | The owner's answer |
+|---|---|---|
+| 1 | Do items stay after a run? | **A:** items reset after each run (the Item book keeps what you found) |
+| 2 | Where do real flashcards come in? | **A**, with **5 cards for every Waystone**, and **chests need cards too** (1 for a satchel or a cart, 2 for a big chest). Also **secrets and puzzles** that unlock hidden entrances, caves and systems holding chests (section 7.1) |
+| 3 | What if no cards are due? | **A**, and after each area it asks whether to **switch words**, with the same picker the other mini-games use (`openWordChoice`) |
+| 4 | How long is a run? | **A:** 3 areas + the Archive, about 20 minutes, saved at each Waystone |
+| 5 | How does it get harder? | **A:** "it just progressively gets more intense the longer you go like in risk of rain". Also: **creatures are invincible while answering flashcards, shown by an energy shield** (section 7) |
+| 6 | How many foes at once? | **C:** one at a time first, small packs later, **and friends and/or guild-mates can join** (section 7.2) |
+| 7 | What do you take home? | **B:** coins like any battle (daily cap), **plus special skins won by beating the final boss, "they must be very cool"** (section 8) |
+| 8 | Does the Word Collector appear? | **A:** he is the final boss |
+| 9 | How do you pick the next area? | **A:** one of two doors, **with a lore reason and more ideas** (section 4.1) |
+| 10 | An active relic with its own button? | **A:** yes |
+
+The owner's words: "I think the currency the creatures drop should be based on our lore. We need players creatures to
+be invincible while answering flashcards, this should be represented visually by a energy shield. Items reset after
+each run I think 5 wake each way stone. Flashcards, They should also need to be answered for chests. And maybe certain
+special puzzles to unlock, like secret things in the overworld. Like maybe secret entrances, caves, systems, like things
+that hold chests inside of them. 3a also after each area it will ask to if they want to switch folders to another, same
+picker as the one in the already made word switcher for the other mini games 4A 5 it just progressively gets more
+intense the longer you go like in risk of rain 6 C but your friends and or guild can join 7 coins also special skins
+can be won from beating the final boss (they must be very cool) 8 final boss 9 choose one of two doors (this must get a
+lore explanation and maybe some more creative ideas 10 yes"
+
+### New, waiting for the owner (pictures 11-13)
+| # | Question | Options | My pick |
+|---|---|---|---|
+| 11 | What do foes drop (the lore currency)? | A **Loose letters**: the stolen letters fall out when the fog leaves a creature / B Wisp-lights: the fog's wisps turn to light / C Word-crumbs: crumbs of sleeping words | **A** |
+| 12 | Which door ideas go in? | A two word-arches only / B + a fogged mystery door now and then / C B + a sealed third door once a run, to a hidden place | **C** |
+| 13 | How many can play together? | A up to 4, like Risk of Rain 2 / B up to 8, like raids / C 2 only | **A** |
 
 The pictures are in the main chat's notes folder:
 `C:\Users\chris\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\side-session-notes\local_baaec0af-0d45-4a10-82e7-e6890f9401b9\adventure-mode\`
-
-| # | Question | Options | My pick |
-|---|---|---|---|
-| 1 | Do items stay after a run? | A reset, but the Item book keeps what you found / B everything resets, no book / C a few items carry over | **A** |
-| 2 | How do real flashcards gate the run? | A wake each Waystone with cards, plus optional seals / B cards are the money for chests / C cards only open optional extras | **A** |
-| 3 | What if no cards are due? | A your own new cards, then practice cards that don't change your schedule / B seals open for free / C Adventure waits until you study | **A** |
-| 4 | How long is a run? | A 3 areas + the Archive, about 20 min, saved at each Waystone / B 4 areas + the Archive, about 30 min / C endless until you fall | **A** |
-| 5 | How does it get harder? | A a fog clock that rises each minute and stops during cards / B only per area cleared / C a clock that also runs during cards | **A** |
-| 6 | How many foes fight you at once? | A one at a time, where you meet it / B packs at once (big engine work first) / C one at a time first, packs of 2-3 later | **C** |
-| 7 | What do you take home? | A only things to see (Item book, trophies) + the usual card rewards / B A + coins like any battle, with a daily cap / C A + a Keepsake chest of cosmetics at the end | **B** |
-| 8 | Does the Word Collector appear? | A final boss of the Archive who escapes each time / B never seen, only his jar-keepers / C only after a set number of runs or 3,000 known words | **A** |
-| 9 | How do you pick the next area? | A choose one of two doors / B a fixed order like the fishing spots / C random | **A** |
-| 10 | An active relic with a cooldown? | A yes, one small extra button / B no, all items work by themselves / C the relic takes your "other" move's place during the run | **A** |
