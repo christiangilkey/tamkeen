@@ -34,7 +34,7 @@ test("every Best practices tip cites at least one study", () => {
   const src = read("web/js/components/aboutpage.js");
   const tips = (src.match(/\{ (?:star: true, )?do: "/g) || []).length;
   const cited = (src.match(/cite: \[\{ who: /g) || []).length;
-  assert.equal(tips, 15, "three scores, five tips each");
+  assert.equal(tips, 16, "three scores, five tips each, and Reading's textbook tip (the owner, 2026-12-10)");
   assert.equal(cited, tips, "each tip has its citation");
 });
 
@@ -67,4 +67,11 @@ test("one tip is marked to start with: Type what you hear, in Listening (the own
   assert.deepEqual(stars, ["Train your ear with Type what you hear."]);
   const listening = src.slice(src.indexOf('id: "listening"'), src.indexOf('id: "speaking"'));
   assert.ok(listening.indexOf("star: true") > 0 && listening.indexOf("star: true") < listening.indexOf("{ do: "), "first in Listening");
+});
+
+test("Reading tells students they can read their own textbook in My files (the owner, 2026-12-10)", () => {
+  const src = read("web/js/components/aboutpage.js");
+  const reading = src.slice(src.indexOf('id: "reading"'), src.indexOf('id: "listening"'));
+  assert.match(reading, /do: "Read your textbook in Tamkeen\."/);
+  assert.match(reading, /Content → My files\. Press \+ and add your textbook's PDF or Word file\./);
 });

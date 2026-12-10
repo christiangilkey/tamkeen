@@ -39,6 +39,11 @@ export const BEST = [
     { do: "Guess the meaning before you turn the card.", why: "Pulling a word out of your memory makes it stick.",
       how: "Say the meaning in your head first. Then turn the card.",
       cite: [{ who: "Karpicke & Roediger, 2008", sec: "Recall before you see the answer" }] },
+    // The owner (2026-12-10): students can put their textbook files in My files. Its study backs the tapping (a
+    // meaning one tap away while reading), not reading one's own course book as such, so the "why" claims only that.
+    { do: "Read your textbook in Tamkeen.", why: "Seeing a word's meaning while you read helps you understand it and learn the word.",
+      how: "Go to Content → My files. Press + and add your textbook's PDF or Word file. Tap the words you don't know.",
+      cite: [{ who: "Abraham, 2008", sec: "Tap a word for its meaning" }] },
     { do: "Read lots of easy things.", why: "Reading a lot of easy text makes you a better reader.",
       how: "Open a book or web page where you know most words. Read for 10 minutes.",
       cite: [{ who: "Nakanishi, 2015", sec: "Material you choose yourself" }] },
