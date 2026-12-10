@@ -1,0 +1,2 @@
+# What is new in v0.90.1 (web/js/whatsnew.js).
+73726c0e	Makita na usab ang mga reel gikan sa imong gi-save sa Instagram, ug ang bag-ong mga card makakuha og hulagway sa ilang kaugalingon

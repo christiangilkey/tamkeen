@@ -1,0 +1,2 @@
+# What is new in v0.90.1 (web/js/whatsnew.js).
+73726c0e	Instagram에 저장한 릴스가 다시 목록에 나오고, 새 카드에는 그림이 저절로 붙어요

@@ -1,0 +1,2 @@
+# What is new in v0.90.1 (web/js/whatsnew.js).
+73726c0e	Reels aus deinen Instagram-Speicherungen werden wieder aufgelistet, und neue Karten bekommen von selbst ein Bild

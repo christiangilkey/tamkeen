@@ -1,0 +1,2 @@
+# What is new in v0.90.1 (web/js/whatsnew.js).
+73726c0e	I reel salvati su Instagram tornano nell'elenco, e le nuove schede ricevono un'immagine da sole

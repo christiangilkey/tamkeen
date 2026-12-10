@@ -1,0 +1,3 @@
+# Reels: log lines about the remembered Instagram name (app/reels_worker.py).
+60f03389	gamit ang ngalan nga nahinumdoman alang sa maong account
+59900055	walay ngalan nga nahinumdoman alang niini

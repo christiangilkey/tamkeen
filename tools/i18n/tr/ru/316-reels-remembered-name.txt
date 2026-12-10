@@ -1,0 +1,3 @@
+# Reels: log lines about the remembered Instagram name (app/reels_worker.py).
+60f03389	используется имя, запомненное для этого аккаунта
+59900055	имя для него не запомнено

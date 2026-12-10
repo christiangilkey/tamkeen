@@ -1,0 +1,3 @@
+# Reels: log lines about the remembered Instagram name (app/reels_worker.py).
+60f03389	باستخدام الاسم المحفوظ لذلك الحساب
+59900055	لا يوجد اسم محفوظ له

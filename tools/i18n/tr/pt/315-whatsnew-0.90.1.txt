@@ -1,0 +1,2 @@
+# What is new in v0.90.1 (web/js/whatsnew.js).
+73726c0e	Os reels salvos no Instagram voltam a aparecer, e os cartões novos ganham uma imagem sozinhos

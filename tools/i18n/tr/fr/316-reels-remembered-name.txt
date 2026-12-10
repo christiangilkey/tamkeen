@@ -1,0 +1,3 @@
+# Reels: log lines about the remembered Instagram name (app/reels_worker.py).
+60f03389	avec le nom retenu pour ce compte
+59900055	aucun nom n'est retenu pour lui

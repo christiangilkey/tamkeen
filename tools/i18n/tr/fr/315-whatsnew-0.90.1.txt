@@ -1,0 +1,2 @@
+# What is new in v0.90.1 (web/js/whatsnew.js).
+73726c0e	Les reels enregistrés sur Instagram s'affichent de nouveau, et les nouvelles cartes reçoivent une image d'elles-mêmes

@@ -1,0 +1,2 @@
+# What is new in v0.90.1 (web/js/whatsnew.js).
+73726c0e	Instagram の保存済みリールが再び一覧に表示され、新しいカードには自動で画像が付きます

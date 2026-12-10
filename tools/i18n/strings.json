@@ -39900,6 +39900,11 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "73726c0e",
+  "k": "Reels from your Instagram saves list again, and new cards get a picture by themselves",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "680b5cc3",
   "k": "Aim your attacks in raids, and the farm beside your cards explains a full barn",
   "f": "web/js/whatsnew.js"
@@ -44597,6 +44602,16 @@
  {
   "id": "a5272ae2",
   "k": "That Facebook account has no Instagram account linked to it. Sign in with an Instagram username and password in the window instead.",
+  "f": "app/reels_worker.py"
+ },
+ {
+  "id": "60f03389",
+  "k": "using the name remembered for that account",
+  "f": "app/reels_worker.py"
+ },
+ {
+  "id": "59900055",
+  "k": "no name is remembered for it",
   "f": "app/reels_worker.py"
  },
  {

@@ -9,6 +9,8 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.90.1",
+  "Reels from your Instagram saves list again, and new cards get a picture by themselves");
 notes("0.90.0",
   "Aim your attacks in raids, and the farm beside your cards explains a full barn");
 notes("0.89.9",

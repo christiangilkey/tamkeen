@@ -1,0 +1,2 @@
+# What is new in v0.90.1 (web/js/whatsnew.js).
+73726c0e	Lumalabas na ulit ang mga reel mula sa mga na-save mo sa Instagram, at kusang nagkakaroon ng larawan ang mga bagong card
