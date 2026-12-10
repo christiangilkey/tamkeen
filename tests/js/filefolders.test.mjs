@@ -238,6 +238,29 @@ test("deleting several folders at once (prototype folder_select): each one's thi
   assert.deepEqual(dropFolders(s, ["nosuch01"], 10), cleanState(s), "an unknown folder changes nothing");
 });
 
+test("the delete question counts what the folders' rows show, not places left by removed files or other languages", () => {
+  // (Temkeen Main Chat, 2026-12-10: Homework "1 thing" and Unit 3 "0 things" ticked, and the question said "The 2 things")
+  let s = makeFolder({}, { id: "homework", name: "Homework", lang: "ar" }, 1);
+  s = makeFolder(s, { id: "unit0003", name: "Unit 3", lang: "ar" }, 2);
+  s = makeFolder(s, { id: "spanish1", name: "Tarea", lang: "es", parent: "unit0003" }, 3); // (another language's folder)
+  s = placeItem(s, "e1111", "homework", 4); // (shown)
+  s = placeItem(s, "e9999", "homework", 5); // (a file since removed: its place is still on record)
+  const shown = ["e1111"];
+  const counts = countByFolder(s, shown, (k) => k);
+  const view = { counts, lang: "ar" };
+  const row = (id) => (counts[id] || 0) + liveFolders(s, "ar", id).length; // (as My files' rows count: filesHead countOf)
+  assert.equal(row("homework") + row("unit0003"), 1);
+  const p = dropManyPreview(s, ["homework", "unit0003"], view);
+  assert.equal(p.folders + p.things, 1, "the question says 1, as the rows do");
+  assert.deepEqual(dropPreview(s, "homework", view), { folders: 0, things: 1, to: "", toName: "" });
+  assert.deepEqual(dropPreview(s, "unit0003", view), { folders: 0, things: 0, to: "", toName: "" });
+  assert.equal(dropManyPreview(s, ["homework", "unit0003"]).things, 2, "without the view, every place on record counts (as before)");
+  // Deleting still moves everything, the hidden ones too: nothing is lost.
+  s = dropFolders(s, ["homework", "unit0003"], 9);
+  assert.equal(folderOf(s, "e9999"), "");
+  assert.equal(folderParents(s).spanish1, "");
+});
+
 test("two devices: a loop of folders (A into B here, B into A there) is undone the same way everywhere", () => {
   let base = makeFolder({}, { id: "folderaa", name: "A" }, 1);
   base = makeFolder(base, { id: "folderbb", name: "B" }, 2);

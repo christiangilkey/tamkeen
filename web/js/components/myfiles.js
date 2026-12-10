@@ -70,14 +70,15 @@ export async function renameFolderAsk(folder) {
 }
 
 /** Delete a folder after asking. Everything in it moves up one level (the owner's picks 5 and 14): its files, and its
- *  folders with what is in them. Resolves to {to: the folder it was in, "" = My files}, or null if not deleted. */
-export async function deleteFolderAsk(folder) {
-  const p = dropPreview(await readFolders(), folder.id);
+ *  folders with what is in them. `view` ({counts, lang}, as filesHead has them) makes the question count what the
+ *  folder's row shows. Resolves to {to: the folder it was in, "" = My files}, or null if not deleted. */
+export async function deleteFolderAsk(folder, view = {}) {
+  const p = dropPreview(await readFolders(), folder.id, view);
   const n = p.folders + p.things;
   let text = !n ? t("It's empty.")
     : p.to ? (n === 1 ? t("The 1 thing in it moves to “{0}”.", p.toName) : t("The {0} things in it move to “{1}”.", n, p.toName))
     : (n === 1 ? t("The 1 thing in it moves to My files.") : t("The {0} things in it move to My files.", n));
-  if (p.folders) text += ` ${t("Folders in it keep what is in them.")}`;
+  if (p.folders) text += ` ${t("Folders inside it move too, with everything in them.")}`;
   if (!(await confirmBox(t("Delete the folder “{0}”?", folder.name), text, { ok: t("Delete the folder"), danger: true }))) return null;
   await writeFolders(dropFolder(await readFolders(), folder.id));
   return { to: p.to };
@@ -86,16 +87,16 @@ export async function deleteFolderAsk(folder) {
 /** Delete several folders at once after one question (prototype folder_select, the owner, 2026-12-07: "select multiple
  *  folders to delete at the same time"): how many, and where what is in them goes (up one level, as for one folder).
  *  One folder alone is asked about as before. Resolves to true if deleted. */
-export async function deleteFoldersAsk(folders) {
+export async function deleteFoldersAsk(folders, view = {}) {
   if (!folders.length) return false;
-  if (folders.length === 1) return !!(await deleteFolderAsk(folders[0]));
+  if (folders.length === 1) return !!(await deleteFolderAsk(folders[0], view));
   const ids = folders.map((f) => f.id);
-  const p = dropManyPreview(await readFolders(), ids);
+  const p = dropManyPreview(await readFolders(), ids, view);
   const n = p.folders + p.things;
   let text = !n ? t("They're empty.")
     : p.to ? (n === 1 ? t("The 1 thing in them moves to “{0}”.", p.toName) : t("The {0} things in them move to “{1}”.", n, p.toName))
     : (n === 1 ? t("The 1 thing in them moves to My files.") : t("The {0} things in them move to My files.", n));
-  if (p.folders) text += ` ${t("Folders in them keep what is in them.")}`;
+  if (p.folders) text += ` ${t("Folders inside them move too, with everything in them.")}`;
   if (!(await confirmBox(t("Delete {0} folders?", ids.length), text, { ok: t("Delete {0} folders", ids.length), danger: true }))) return false;
   await writeFolders(dropFolders(await readFolders(), ids));
   return true;
@@ -368,7 +369,7 @@ export function filesHead({ state: s, counts, folder, lang, hrefOf, onChange, on
     el.querySelector(".mf-rename").onclick = async () => { if (await renameFolderAsk(open)) onChange(); };
     el.querySelector(".mf-move-folder").onclick = async () => { try { if (await moveFolderAsk(open, lang)) onChange(); } catch (e) { failed(e); } };
     el.querySelector(".mf-delete").onclick = async () => {
-      const gone = await deleteFolderAsk(open).catch((e) => { failed(e); return null; });
+      const gone = await deleteFolderAsk(open, { counts, lang }).catch((e) => { failed(e); return null; });
       if (gone) location.hash = hrefOf(gone.to);
     };
   } else {
@@ -403,7 +404,7 @@ export function filesHead({ state: s, counts, folder, lang, hrefOf, onChange, on
       del.onclick = async () => {
         const gone = subs.filter((f) => picking && picking.ids.has(f.id));
         let ok = false;
-        try { ok = await deleteFoldersAsk(gone); } catch (e) { failed(e); }
+        try { ok = await deleteFoldersAsk(gone, { counts, lang }); } catch (e) { failed(e); }
         if (!ok) return;
         picking = null;
         if (gone.length > 1) toast(t("Deleted {0} folders", gone.length));

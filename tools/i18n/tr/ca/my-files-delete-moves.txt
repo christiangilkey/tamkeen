@@ -1,0 +1,2 @@
+9d2788a3	Les carpetes que conté també es mouen, amb tot el que tenen a dins.
+f3663851	Les carpetes que contenen també es mouen, amb tot el que tenen a dins.

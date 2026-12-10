@@ -335,12 +335,17 @@ export function dropFolder(state, id, now = Date.now() / 1000) {
   return cleanState({ ...s, folders: { ...s.folders, [id]: { id, gone: t, updated: t } } });
 }
 
-/** What deleting a folder would move: how many folders and things are directly in it, and where they would go. */
-export function dropPreview(state, id) {
+/** What deleting a folder would move: how many folders and things are directly in it, and where they would go.
+ *  `view` counts as the folder's row does (My files: "1 thing"): `counts` ({folder id: things shown in it}, from
+ *  countByFolder over the files that still exist) and `lang` (only that language's folders). Without it, every place
+ *  on record counts, a file since removed or another language's included, so the question could say "2 things" under
+ *  rows that add up to 1 (Temkeen Main Chat, 2026-12-10). */
+export function dropPreview(state, id, { counts = null, lang = "" } = {}) {
   const s = cleanState(state);
   const up = folderParents(s)[id] || "";
-  const folders = liveFolders(s, "", id).length;
-  const things = Object.entries(s.places).filter(([key, p]) => p.folder === id && !key.startsWith("folder:")).length;
+  const folders = liveFolders(s, lang, id).length;
+  const things = counts ? Math.max(0, Number(counts[id]) || 0)
+    : Object.entries(s.places).filter(([key, p]) => p.folder === id && !key.startsWith("folder:")).length;
   return { folders, things, to: up, toName: up && s.folders[up] ? s.folders[up].name : "" };
 }
 
@@ -354,10 +359,10 @@ export function dropFolders(state, ids, now = Date.now() / 1000) {
 
 /** What deleting several folders would move, all told: {folders, things} directly in them, and where they go (the
  *  folder they are in; the folders picked together are side by side, so it is the same for each). */
-export function dropManyPreview(state, ids) {
+export function dropManyPreview(state, ids, view = {}) {
   const out = { folders: 0, things: 0, to: "", toName: "" };
   for (const id of [...new Set(ids || [])]) {
-    const p = dropPreview(state, id);
+    const p = dropPreview(state, id, view);
     out.folders += p.folders;
     out.things += p.things;
     out.to = p.to;

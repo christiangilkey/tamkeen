@@ -1,0 +1,2 @@
+9d2788a3	As pastas dentro dela também são movidas, com tudo o que têm dentro.
+f3663851	As pastas dentro delas também são movidas, com tudo o que têm dentro.

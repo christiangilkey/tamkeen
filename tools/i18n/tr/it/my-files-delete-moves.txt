@@ -1,0 +1,2 @@
+9d2788a3	Anche le cartelle al suo interno vengono spostate, con tutto il loro contenuto.
+f3663851	Anche le cartelle al loro interno vengono spostate, con tutto il loro contenuto.

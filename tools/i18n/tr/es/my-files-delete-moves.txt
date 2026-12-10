@@ -1,0 +1,2 @@
+9d2788a3	Las carpetas que contiene también se mueven, con todo lo que tienen dentro.
+f3663851	Las carpetas que contienen también se mueven, con todo lo que tienen dentro.

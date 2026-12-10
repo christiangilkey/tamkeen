@@ -1,0 +1,2 @@
+9d2788a3	Les dossiers qu’il contient sont aussi déplacés, avec tout leur contenu.
+f3663851	Les dossiers qu’ils contiennent sont aussi déplacés, avec tout leur contenu.

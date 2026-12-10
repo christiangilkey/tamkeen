@@ -11160,8 +11160,8 @@
   "f": "web/js/components/myfiles.js"
  },
  {
-  "id": "adc8ec22",
-  "k": "Folders in it keep what is in them.",
+  "id": "9d2788a3",
+  "k": "Folders inside it move too, with everything in them.",
   "f": "web/js/components/myfiles.js"
  },
  {
@@ -11200,8 +11200,8 @@
   "f": "web/js/components/myfiles.js"
  },
  {
-  "id": "fdd0cdc0",
-  "k": "Folders in them keep what is in them.",
+  "id": "f3663851",
+  "k": "Folders inside them move too, with everything in them.",
   "f": "web/js/components/myfiles.js"
  },
  {
