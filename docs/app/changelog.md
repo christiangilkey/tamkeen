@@ -14,6 +14,11 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.90.1 — 2026-12-10
+
+- **Fixed:** **Reels from your Instagram saves list again when Instagram won't say who is signed in.** Listing a collection could stop with "Couldn't tell which Instagram account is signed in", because Instagram is retiring the one address Tamkeen asked, a few accounts at a time. A collection found on your Saved page now goes straight to its address without asking, and otherwise Tamkeen tries four ways to read your username from the signed-in page, then the name it last read for that same account. The phones get the same four ways.
+- **Improved:** **New cards get a picture by themselves.** "Add a picture to new cards" in Settings is now on unless you switched it off, and switching it off is remembered. The first time you review, a short tip on the back of the card shows how to add, change or remove a picture, and that Vocab → ⋯ → Add pictures fills the cards you already have.
+
 ## v0.90.0 — 2026-12-09
 
 - **Improved:** **Aim your attacks in raids, as in any battle.** Before you answer, aim with the mouse, a second finger or the right stick; after a right answer you get the usual moment to aim, and a tap, a click, Space or any move button fires where you point (left alone, it fires by itself). Your creature keeps walking while you aim. Players on other devices in the raid get it too.

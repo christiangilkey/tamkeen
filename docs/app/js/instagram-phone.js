@@ -23,6 +23,42 @@
       });
   }
 
+  // Who is signed in, from what the page itself holds (see whoami).
+  var NOT_A_NAME = /^(explore|reels?|direct|accounts|stories|p|tv|about|legal|developer|privacy|web|challenge|emails|session|your_activity|notifications|create|threads|saved)$/i;
+  function goodName(n) { return typeof n === "string" && /^[A-Za-z0-9._]{1,30}$/.test(n) && !NOT_A_NAME.test(n) ? n : ""; }
+  function cookieId() {
+    try { var m = /(?:^|; )ds_user_id=(\d+)/.exec(document.cookie || ""); return m ? m[1] : ""; } catch (e) { return ""; }
+  }
+  function nameInPageData(id) {
+    if (!id) return "";
+    try {
+      var near = new RegExp('\\{[^{}]*"(?:pk|id|pk_id|fbid|user_id)":"?' + id + '(?!\\d)[^{}]*\\}', "g");
+      var scripts = document.querySelectorAll('script[type="application/json"]');
+      for (var i = 0; i < scripts.length; i++) {
+        var found = (scripts[i].textContent || "").match(near) || [];
+        for (var j = 0; j < found.length; j++) {
+          var u = /"username":"([A-Za-z0-9._]{1,30})"/.exec(found[j]);
+          if (u && goodName(u[1])) return u[1];
+        }
+      }
+    } catch (e) { /* no page data */ }
+    return "";
+  }
+  function nameInProfileLink() {
+    try {
+      var names = {};
+      var links = document.querySelectorAll("a[href]");
+      for (var i = 0; i < links.length; i++) {
+        var a = links[i];
+        if (a.closest && a.closest('main, article, [role="dialog"]')) continue;
+        var m = /^\/([A-Za-z0-9._]{1,30})\/$/.exec(a.getAttribute("href") || "");
+        if (m && goodName(m[1]) && a.querySelector("img")) names[m[1]] = 1;
+      }
+      var all = Object.keys(names);
+      return all.length === 1 ? all[0] : "";
+    } catch (e) { return ""; }
+  }
+
   function area(x) { return (x.width || 0) * (x.height || 0); }
 
   // The reel's sound on its own, from the stream description Instagram keeps beside the video
@@ -85,10 +121,23 @@
 
   var JOBS = {
     // Who is signed in ("" = nobody).
+    // Instagram keeps retiring the addresses that say so (its old /api/v1/ ones went a few accounts
+    // at a time in late 2026), so this tries several, as the computer's window does
+    // (web/js/instagram-worker.js whoAmI): the page's own data beside the signed-in person's number,
+    // then two of the site's addresses, then the page's one "Profile" link.
     whoami: function () {
+      function done(n) { return { username: goodName(n) }; }
+      var id = cookieId();
+      var name = nameInPageData(id);
+      if (name) return Promise.resolve(done(name));
       return get("/api/v1/accounts/edit/web_form_data/").then(function (d) {
-        return { username: (d && d.form_data && d.form_data.username) || "" };
-      }).catch(function () { return { username: "" }; });
+        return goodName(d && d.form_data && d.form_data.username);
+      }).catch(function () { return ""; }).then(function (n) {
+        if (n || !id) return n;
+        return get("/api/v1/users/" + id + "/info/").then(function (d) {
+          return goodName(d && d.user && d.user.username);
+        }).catch(function () { return ""; });
+      }).then(function (n) { return done(n || nameInProfileLink()); });
     },
     // Instagram's website has no address that lists the user's collections (the app's own one,
     // /api/v1/collections/list/, answers "not found" there; checked on the real site 2026-10-12).

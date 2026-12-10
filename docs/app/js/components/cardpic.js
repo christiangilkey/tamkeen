@@ -146,6 +146,32 @@ export function cardPicture(host, v, { onChange = () => {} } = {}) {
   return { refresh };
 }
 
+// ---------------------------------------------------------------- the one-time tip
+
+/**
+ * The tip under the picture on the back of a review card, the first time one is reviewed on this device (prototype
+ * card_pictures_auto; picturebatch.js tipDue): how to add or change a card's picture, that new cards get one by
+ * themselves, and where to give the cards you have one. Shown once (marked as shown at once), with "Got it" to close it.
+ * Plain text under the picture, no box (DESIGN.md).
+ */
+const TIP_WAIT_MS = 400;
+export async function pictureTip(host) {
+  if (!host || !picturesOn()) return;
+  const { tipDue, tipShown } = await import("../picturebatch.js");
+  // (the card's own first-time hint, tour.js, opens on the same back: the picture tip waits for a card without one)
+  await new Promise((r) => setTimeout(r, TIP_WAIT_MS));
+  if (document.querySelector(".tour")) return;
+  if (!tipDue() || !host.isConnected) return;
+  tipShown();
+  host.hidden = false;
+  host.innerHTML = `<p class="cp-tip-text"></p><p class="cp-tip-text"></p>
+    <button type="button" class="cp-tip-ok">Got it</button>`;
+  const [one, two] = host.querySelectorAll(".cp-tip-text");
+  one.textContent = t("Cards can have a picture. Tap Add picture, or the picture, to choose one, take a photo or remove it.");
+  two.textContent = t("New cards get one by themselves. For cards you already have: Vocab → ⋯ → Add pictures.");
+  host.querySelector(".cp-tip-ok").onclick = (e) => { e.stopPropagation(); host.hidden = true; host.innerHTML = ""; };
+}
+
 // ---------------------------------------------------------------- the picker
 
 /** The picker for card `v`: Openverse's pictures for its meaning, your own picture, or none. */
