@@ -492,6 +492,43 @@ def test_synced_collections_merge_like_the_phones():
            "items": [{"id": "17900000000000001", "name": "Arabic comedy"}, {"id": "17900000000000003", "name": "x" * 80}]}
 
 
+def test_a_collection_whose_address_is_known_needs_no_username(world):
+    # The owner's "Couldn't tell which Instagram account is signed in" (2026-12-09): the chosen collection's whole
+    # address was known from the Saved page, so asking Instagram who is signed in was never needed for it.
+    _drive, a, _b = world
+    with a:
+        reels.remember_collections(SAVED_LINKS)
+        reels.update(collection="18012345678901234")
+
+        def never():
+            raise AssertionError("Instagram was asked who is signed in")
+
+        assert reels.saved_path(reels.load(), never) == "/me.name/saved/arabic-comedy/18012345678901234/"
+        reels.update(collection=reels.ALL_SAVED)
+        assert reels.saved_path(reels.load(), lambda: "Learner") == "/learner/saved/all-posts/"
+
+
+def test_the_signed_in_name_is_remembered_for_when_instagram_wont_say(world, monkeypatch):
+    from app import reels_worker
+    _drive, a, _b = world
+    page = {"id": "4242", "name": "Learner"}
+    monkeypatch.setattr(reels_worker, "_js", lambda window, script: page["id"] if script.endswith("userId()") else "")
+    monkeypatch.setattr(reels_worker, "_ask", lambda window, script, seconds=30: page["name"])
+    with a:
+        assert reels_worker._username(None, "") == "learner"
+        assert reels.load()["me"] == {"id": "4242", "name": "learner"}
+        page["name"] = ""  # Instagram stops saying
+        assert reels_worker._username(None, "") == "learner"
+        page["id"] = "99"  # someone else signed in to the window: never the last account's name
+        with pytest.raises(reels_worker.Stopped, match="Couldn't tell which Instagram account"):
+            reels_worker._username(None, "")
+        page["id"] = ""
+        with pytest.raises(reels_worker.Stopped):
+            reels_worker._username(None, "")
+    for bad in ({"id": "x", "name": "learner"}, {"id": "1", "name": "no spaces allowed"}, "learner", None):
+        assert reels._clean_me(bad) == {}
+
+
 def test_collections_found_on_one_device_reach_the_other(world):
     drive, a, b = world
     with a:

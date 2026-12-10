@@ -305,14 +305,24 @@ def _await_sign_in(window: Any, hook: str) -> bool:
     return False
 
 
-def _username(window: Any) -> str:
-    """Whose Instagram account the window is signed in to (needed for the address of their Saved page)."""
-    name = _ask(window, "(" + _GET + ")('/api/v1/accounts/edit/web_form_data/').then(function(d){"
-                        "return (d&&d.form_data&&d.form_data.username)||''}).catch(function(){return ''})", 30)
+def _username(window: Any, hook: str) -> str:
+    """Whose Instagram account the window is signed in to (needed for the address of their Saved page).
+    The page is asked (web/js/instagram-worker.js whoAmI, which tries several ways, as Instagram keeps
+    retiring the addresses that say). The answer is remembered for that account, for a day when none
+    of the ways answers."""
+    user_id = str(_js(window, hook + ";window.__tkReels.userId()") or "")
+    name = _ask(window, hook + ";window.__tkReels.whoAmI()", 40)
     try:
-        return reels.clean_username(str(name or ""))
+        name = reels.clean_username(str(name or ""))
     except reels.ReelError:
-        raise Stopped("Couldn't tell which Instagram account is signed in. Try again.") from None
+        name = reels.known_username(user_id)
+        log.info("Instagram didn't say who is signed in; %s", "using the name remembered for that account" if name
+                 else "no name is remembered for it")
+        if not name:
+            raise Stopped("Couldn't tell which Instagram account is signed in. Try again.") from None
+        return name
+    reels.remember_username(user_id, name)
+    return name
 
 
 _LINKS = ("JSON.stringify([].map.call(document.querySelectorAll('main a[href], a[href*=\"/saved/\"]'),function(a){"
@@ -557,7 +567,7 @@ def _run_collections() -> None:
         hook = (paths.web_dir() / "js" / "instagram-worker.js").read_text(encoding="utf-8")
         window = _signed_in_window(hook, "your saves couldn't be read")
         _say("finding", "Looking at your saved collections…")
-        me = _username(window)
+        me = _username(window, hook)
         _open(window, f"https://www.instagram.com/{me}/saved/", hook, scrolls=1)
         on_page = [{"path": link.get("href"), "name": link.get("text")} for link in _links(window)]
         before = reels.load()["collections"]
@@ -610,7 +620,7 @@ def _run_listing() -> None:
         window = _signed_in_window(hook, "your saves couldn't be read")
         state = reels.load()
         _say("finding", "Reading that collection on Instagram…")
-        posts = _saved_posts(window, hook, reels.saved_path(state, _username(window)))[: reels.LIST_LIMIT]
+        posts = _saved_posts(window, hook, reels.saved_path(state, lambda: _username(window, hook)))[: reels.LIST_LIMIT]
         for i, p in enumerate(posts):  # who made each one, where the page itself didn't say
             if p.get("user"):
                 continue
@@ -684,7 +694,7 @@ def _run(count: int) -> None:
         posts: list[dict[str, Any]] = []
         if mode == "saved":
             _say("finding", "Reading your saved posts…")
-            posts = _saved_posts(window, hook, reels.saved_path(state, _username(window)))
+            posts = _saved_posts(window, hook, reels.saved_path(state, lambda: _username(window, hook)))
             if not posts:
                 raise Stopped("No saved posts were found there. Save some reels on Instagram first, or choose another collection.")
         if mode in ("popular", "mix"):

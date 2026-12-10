@@ -71,7 +71,69 @@
     [].forEach.call(document.querySelectorAll('script[type="application/json"]'), function (s) { scan(s.textContent); });
   } catch (e) { /* nothing there */ }
 
+  // Whose account the window is signed in to. Instagram keeps retiring the addresses that say so
+  // (it moved its old /api/v1/ ones a few accounts at a time in late 2026), so several ways are
+  // tried, cheapest first. All of them only read what the signed-in page itself is shown.
+  var NOT_A_NAME = /^(explore|reels?|direct|accounts|stories|p|tv|about|legal|developer|privacy|web|challenge|emails|session|your_activity|notifications|create|threads|saved)$/i;
+  function cookieId() {
+    var m = /(?:^|; )ds_user_id=(\d+)/.exec(document.cookie || "");
+    return m ? m[1] : "";
+  }
+  function goodName(n) { return typeof n === "string" && /^[A-Za-z0-9._]{1,30}$/.test(n) && !NOT_A_NAME.test(n) ? n : ""; }
+  // 1. The page's own data: the signed-in person's number (from the cookie above) beside a username.
+  function nameInPageData(id) {
+    try {
+      var v = window._sharedData && window._sharedData.config && window._sharedData.config.viewer;
+      if (v && goodName(v.username)) return v.username;
+    } catch (e) { /* not there */ }
+    if (!id) return "";
+    var near = new RegExp('\\{[^{}]*"(?:pk|id|pk_id|fbid|user_id)":"?' + id + '(?!\\d)[^{}]*\\}', "g");
+    var scripts = document.querySelectorAll('script[type="application/json"]');
+    for (var i = 0; i < scripts.length; i++) {
+      var found = (scripts[i].textContent || "").match(near) || [];
+      for (var j = 0; j < found.length; j++) {
+        var u = /"username":"([A-Za-z0-9._]{1,30})"/.exec(found[j]);
+        if (u && goodName(u[1])) return u[1];
+      }
+    }
+    return "";
+  }
+  // 3. The site's "Profile" link: the one link to a person's page with a picture in it that sits
+  // outside the posts (not in <main>, a post, or a pop-up). Only an answer if there is exactly one.
+  function nameInProfileLink() {
+    var names = {};
+    var links = document.querySelectorAll("a[href]");
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      if (a.closest && a.closest('main, article, [role="dialog"]')) continue;
+      var m = /^\/([A-Za-z0-9._]{1,30})\/$/.exec(a.getAttribute("href") || "");
+      if (m && goodName(m[1]) && a.querySelector("img")) names[m[1]] = 1;
+    }
+    var all = Object.keys(names);
+    return all.length === 1 ? all[0] : "";
+  }
+  // 2. Two of the site's own addresses (null when one is gone or answers with a page instead).
+  function ask(path) {
+    return realFetch.call(window, path, { credentials: "include",
+      headers: { "X-IG-App-ID": "936619743392459", "X-Requested-With": "XMLHttpRequest" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
   window.__tkReels = {
+    /** The signed-in person's number on Instagram ("" if nobody), for remembering their username. */
+    userId: function () { return cookieId(); },
+    /** A promise of the signed-in person's username, or "" if no way of asking answered. */
+    whoAmI: function () {
+      var id = cookieId();
+      var name = nameInPageData(id);
+      if (name) return Promise.resolve(name);
+      return ask("/api/v1/accounts/edit/web_form_data/").then(function (d) {
+        var n = goodName(d && d.form_data && d.form_data.username);
+        if (n || !id) return n;
+        return ask("/api/v1/users/" + id + "/info/").then(function (d2) { return goodName(d2 && d2.user && d2.user.username); });
+      }).then(function (n) { return n || nameInProfileLink(); }, function () { return nameInProfileLink(); });
+    },
     /** Everything noted on this page so far, as JSON text. */
     posts: function () { return JSON.stringify(Object.keys(posts).map(function (c) { return posts[c]; })); },
     /** "yes" when the window is signed in to Instagram. Only whether, never who. */

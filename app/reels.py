@@ -21,7 +21,7 @@ from __future__ import annotations
 import math
 import re
 import time
-from typing import Any
+from typing import Any, Callable
 
 from . import arabic, db, ids, languages
 from .transcriber import Segment, Word
@@ -144,7 +144,33 @@ def load() -> dict[str, Any]:
         if isinstance(state.get("skipped"), dict) else {},
         # True once the user has signed in to Instagram through Facebook in the app's window.
         "facebook": bool(state.get("facebook")),
+        # Whose Instagram account the app's window was last signed in to ({id, name}), for when
+        # Instagram won't say (see remember_username). Stays on this computer.
+        "me": _clean_me(state.get("me")),
     }
+
+
+def _clean_me(me: Any) -> dict[str, str]:
+    if isinstance(me, dict) and re.fullmatch(r"\d{1,25}", str(me.get("id") or "")):
+        try:
+            return {"id": str(me["id"]), "name": clean_username(str(me.get("name") or ""))}
+        except ReelError:
+            pass
+    return {}
+
+
+def remember_username(user_id: str, name: str) -> None:
+    """Note that Instagram account number `user_id` is called `name` (both as the window read them)."""
+    me = _clean_me({"id": user_id, "name": name})
+    state = load()
+    if me and state["me"] != me:
+        save({**state, "me": me})
+
+
+def known_username(user_id: str) -> str:
+    """The name last read for Instagram account number `user_id`, or "" (never another account's)."""
+    me = load()["me"]
+    return me["name"] if user_id and me.get("id") == str(user_id) else ""
 
 
 _COLLECTION_PATH = re.compile(r"^/[A-Za-z0-9._]{1,30}/saved/[^/?#]{1,200}/(\d{5,25})/?$")
@@ -195,13 +221,18 @@ def merge_collections(page_items: list[dict[str, Any]], named: dict[str, str], u
     return clean_collections(out)
 
 
-def saved_path(state: dict[str, Any], username: str) -> str:
-    """The address (on instagram.com) of the chosen collection's page, or of everything saved."""
+def saved_path(state: dict[str, Any], username: str | Callable[[], str]) -> str:
+    """The address (on instagram.com) of the chosen collection's page, or of everything saved.
+    `username` may be a function that finds it: it is only asked when the address isn't known
+    already (a collection read from the Saved page has its whole address)."""
+    def name() -> str:
+        return clean_username(username() if callable(username) else username)
+
     for c in state["collections"]:
         if c["id"] == state["collection"]:
             # One found by the phone: an address with a stand-in name, as in merge_collections.
-            return c["path"] or f"/{clean_username(username)}/saved/c/{c['id']}/"
-    return f"/{clean_username(username)}/saved/all-posts/"
+            return c["path"] or f"/{name()}/saved/c/{c['id']}/"
+    return f"/{name()}/saved/all-posts/"
 
 
 def save(state: dict[str, Any]) -> dict[str, Any]:

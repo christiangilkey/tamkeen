@@ -14,6 +14,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Fixed:** **Reels from your Instagram saves list again when Instagram won't say who is signed in.** Listing a collection could stop with "Couldn't tell which Instagram account is signed in", because Instagram is retiring the one address Tamkeen asked, a few accounts at a time. A collection found on your Saved page now goes straight to its address without asking, and otherwise Tamkeen tries four ways to read your username from the signed-in page, then the name it last read for that same account. The phones get the same four ways.
+
 ## v0.90.0 — 2026-12-09
 
 - **Improved:** **Aim your attacks in raids, as in any battle.** Before you answer, aim with the mouse, a second finger or the right stick; after a right answer you get the usual moment to aim, and a tap, a click, Space or any move button fires where you point (left alone, it fires by itself). Your creature keeps walking while you aim. Players on other devices in the raid get it too.

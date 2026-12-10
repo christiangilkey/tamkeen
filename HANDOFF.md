@@ -1327,6 +1327,25 @@ With it on, the phone transcribes by itself at once instead of asking the comput
   address, used when the library has no reel yet) is also unseen.
 - Tests: 193 pytest (`tests/test_cloud.py` 19), 218 JS (`stt.test.mjs` 19, `instagram-phone.test.mjs` 8).
 
+### Who is signed in to Instagram: four ways, not one (2026-12-09, "reels-phone" side chat)
+
+The owner's "Couldn't tell which Instagram account is signed in. Try again." on the computer's Reels page (From my
+Instagram saves, v0.90.0). Both apps used to ask one address, `/api/v1/accounts/edit/web_form_data/`; Instagram has
+been retiring its old `/api/v1/` web addresses a few accounts at a time (other projects report `/api/v1/media/<id>/info/`
+going the same way), so the answer came back empty. Not reproduced on the real site: the app's Instagram session was
+locked by the running app and the browser pane isn't signed in, so it was tried against a pretend page.
+- `web/js/instagram-worker.js` `whoAmI()` (computer) and `mobile/src/js/instagram-phone.js` `whoami` (phone) try, in
+  order: the page's own data (`script[type="application/json"]`: the innermost `{…}` holding the `ds_user_id` cookie's
+  number and a `"username"`); the old address; `/api/v1/users/<number>/info/`; the page's one Profile link (a link to
+  `/<name>/` with a picture, outside `main`, posts and pop-ups; two candidates = no answer).
+- `reels.saved_path(state, username)` takes a function for `username` and calls it only when the address isn't known:
+  a collection read from the Saved page has its whole path, so listing it no longer asks at all.
+- `reels_worker._username(window, hook)` remembers `{id, name}` in the reels state (`me`, this computer only) and
+  falls back to it only for the same account number.
+- If Instagram also retires `/api/v1/media/<id>/info/`, `_details` / `_video_address` (computer) and the phone's jobs
+  that use it lose the maker and the video address quietly; watch for that next.
+- Tests: `tests/js/instagram-whoami.test.mjs` (both scripts, 13), `tests/test_reels.py` (2).
+
 ### Share a reel from Instagram into the Android app (prototype reel_share, 2026-12-07, "reels-phone" side chat)
 The owner chose B on the decision picture (decision-android-share.png): "add shared Tamkeen to the Android app too".
 With prototype mode on, Tamkeen appears in the Android Share menu; Share on a reel in Instagram, pick Tamkeen, and the
