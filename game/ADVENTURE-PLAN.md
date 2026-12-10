@@ -498,8 +498,8 @@ are a layer on top of any monster (×6 cost), not new monsters. A rare "family e
 family. (Each monster's page is linked below; the patterns: https://riskofrain2.wiki.gg/wiki/Directors,
 https://riskofrain2.wiki.gg/wiki/Monsters, https://riskofrain2.wiki.gg/wiki/Family_Events.)
 
-**The lore: two families** (decision 14):
-- **Fog-muddled locals.** Each area's own animals, lost in the Forgetting: fog-glazed violet eyes and a wisp of fog
+**The lore: two families** (the owner chose this, decision 14 A):
+- **Fog-muddled locals.** Each area's own animals (and, in Muffle-built places, the nameless things of section 6.6), lost in the Forgetting: fog-glazed violet eyes and a wisp of fog
   on their backs. Beaten, the fog leaves them, their eyes clear, a few loose letters fall, and they run home. Nobody
   is killed.
 - **The Collector's makings.** Servants the Word Collector **made out of stolen letters**: ink, paper, wax and glass
@@ -568,7 +568,7 @@ Art direction: "detailed, cool, a splash of cute", eerie rather than scary for l
 
 Links are to the Risk of Rain 2 wiki.
 
-**Total: 6 makings + 29 locals = 35 kinds** (decision 15). They're built area by area, so phase 1 needs only 5:
+**Total: 6 makings + 29 locals = 35 kinds** (the owner chose this, decision 15 A). They're built area by area, so phase 1 needs only 5:
 Inkling, Page wisp, Thornhog, Puffcap and Lily leaper.
 
 **Mixing.** Each area's foe director draws from its 3 locals plus the makings: early on mostly locals, and more
@@ -578,6 +578,127 @@ runs thick here...") and that area fills with one family only, for example an In
 **Elites** (section 6.3) crown any of these, so 35 kinds × 6 crowns gives lots of variety from little art.
 
 **Guardians** (Waystone bosses) stay as in section 4. They're bigger, with 3-4 attacks, like the raid bosses.
+
+### 6.6 Every foe's story, and how its area is built around it (owner, 2026-12-10, with 14 A and 15 A: "There should be legitmte lore behind each one and they should interact with the enbionrment in different ways and the envionrment should be built around them in some way")
+**The rule that ties it to the lore.** The Forgetting is the Word Collector's purple fog, and it takes **words**.
+- **An animal that loses its words forgets its ways.** It loses its calls, its paths and what it used to do for the
+  Muffles, and turns on anyone who comes near. When the fog leaves it, it remembers, and goes back to what it did.
+- **In places the Muffles built** (dungeon, fort, mines), the fog has also crept into the **things left behind**.
+  An object whose name is taken forgets what it was for and wanders: an empty helm, a straw dummy. These are the
+  "nameless things" (decision 16).
+- **The Collector's makings** are not muddled at all. He built them out of the letters he stole, to carry the fog and
+  guard what he took. Beaten, they come apart into loose letters.
+- **Nobody dies.** Locals shake off the fog and leave. Nameless things fall still. Makings burst into letters.
+
+**How each foe meets its area.** Every foe gets three things:
+- **Uses its ground:** how it uses or changes the ground while you fight it.
+- **Built around it:** what in its area is there because of it, so the area makes sense with it in it. These are part
+  of the area's 8-12 props in section 4.2; no new kind of asset.
+- **When beaten:** what changes in the area for the rest of your visit. The changes are small and readable, and always
+  help you.
+
+Each area's three locals belong together: one area, one story.
+
+**The Collector's makings (in every area)**
+| Foe | Who it is | Uses its ground | Built around it | When beaten |
+|---|---|---|---|---|
+| **Inkling** | The first thing the Collector ever made: a drop of the ink he writes his lists in, given legs. Inklings run ahead of the fog and mark where it will go next | leaves ink puddles that slow you; they soak into the ground and stay | **ink trails**: dark drips across every area, leading to the Collector's caches (a satchel at the end of each long trail) | its puddles dry up |
+| **Page wisp** | A page torn from a Muffle storybook, folded into a bird by the fog. It still has a few faded letters on its wings | its darts pin leaves and pages to tree trunks | **paper nests** in trees and rafters: rustling bundles of folded pages. A nest you shake down drops letters | the page unfolds and floats down, blank |
+| **Jar-keeper** | A walking glass jar holding a stolen word as a trapped glow. It carries the word back to the Archive, slowly | the trapped light scorches a line on the ground wherever it fires | **jar cairns**: piles of empty jars where keepers rest. They are the **vault chests** (8 cards), because the Collector stores what he takes there | the jar cracks, the glow fades out as loose letters (a word can't wake this way: only real learning wakes words) |
+| **Hush moth** | Grey moths bred on the dust of forgotten things. Where they settle, writing fades | its dust settles on **signs and the door-arches**, blanking the names | **blank signposts** along the paths; the **door hidden in fog** (decision 12) is a door the moths have covered | the dust blows off: nearby signs and arch names come back |
+| **Wax seal** | Red sealing wax with a stamp face: the Collector's seal of ownership, walking about to claim things | stamps a mark on the ground; anything it stamps is "his" | **wax-sealed chests and doors** everywhere. The **sealed third door** (decision 12) is sealed by seals | it melts into a puddle, and one sealed thing near it opens for free |
+| **Quill knight** | A great quill the Collector writes with, set on legs and plated in ink. It writes the fog's borders (tier 3 on) | its inkline writes a line of spikes into the ground | **ink-written lines** across paths: dark "keep out" lines that block shortcuts | the lines it wrote fade, opening a shortcut |
+
+**Lantern bay shore: the lighthouse that forgot its light**
+The fog took the word for *light*, and the old lighthouse went dark. Everything on the shore has lost its way home
+since.
+| Foe | Who it is | Uses its ground | Built around it | When beaten |
+|---|---|---|---|---|
+| **Lampshell** | Hermit crabs that wear the lighthouse's broken lantern glasses as shells. They used to carry the lamp-oil glow down to the boats at night | burrows into the wet sand and pops up elsewhere; the barnacle balls it lobs stick to rocks | **broken lanterns and glass** scattered along the beach (shed shells); **sand mounds** where a crab is buried: dig one for a small find | its glass glows again for a moment and lights the sand around it |
+| **Tide jelly** | Jellyfish that rode the tide in to rest under the lighthouse's beam. With no beam, they drift up the beach looking for it | comes in **with the tide** (the area hazard); its pulse rings splash the sand into shallows | **rock pools** where the jellies rest at low tide, glowing faintly | it slips back into a rock pool and the pool lights up, showing what's at the bottom |
+| **Fog gull** | Gulls that called the harbour's names from the mooring posts so the boats knew where to land. Their calls are gone | perches on mooring posts and net poles; its dives knock nets and buoys loose | **gull nests** crowning the dark lighthouse and the posts; a big nest is a satchel | it lands on a post and cries one clear call: the nearest lantern buoy lights |
+
+**Willow falls: the garden nobody tends**
+The falls were the Muffles' garden: hedgehogs kept the roots, mushrooms kept the moss, frogs sang the falls' name at
+dusk. The fog stopped the song, and the garden is growing wild.
+| Foe | Who it is | Uses its ground | Built around it | When beaten |
+|---|---|---|---|---|
+| **Thornhog** | Hedgehogs that kept the willows' roots clear. Muddled, they curl up and roll, growing brambles as they go | **brambles grow along its rolling path**; when it rams a tree, fruit and seeds drop | **bramble hedges and tunnels** (its old trails), some hiding secret paths | it uncurls and trundles off; the brambles it grew wither, opening the path |
+| **Puffcap** | Walking mushrooms that grow where the falls' spray lands. They kept the moss soft for travellers | plants itself and grows a **ring of moss** that heals foes | **moss rings** (fairy rings) in the mossy grass, and mushroom clusters by the spray | its moss ring stays, and now heals **you** when you stand in it |
+| **Lily leaper** | Frogs that sang the falls' name every dusk. With the name gone, they only croak and jump | **leaps from lily pad to lily pad**; each landing tips the pads and rocks the plank footbridges | **lily pads** across the river (its stepping stones); the plank bridges were built where frogs gathered | its pads stay put: you can cross the river on them |
+
+**Ember springs: the fires that lost their rhythm**
+The springs used to keep time: the vents breathed slowly, the newts cooled the lava, the ticks kept the coals warm.
+The fog broke the rhythm.
+| Foe | Who it is | Uses its ground | Built around it | When beaten |
+|---|---|---|---|---|
+| **Cinder newt** | Newts that bathe in lava, then cool off in the teal spring. They paved the springs by sitting in the lava until it set | its fireballs **scorch shrubs**; it cools off in the teal pools between attacks | **cooled crust paths** across the lava (newt-made); **charred shrubs** where they've fired | it slips into the spring and a hiss of steam cools the lava nearest it into a new path |
+| **Ember tick** | Little ticks that hatch in coal beds and keep the coals warm. Muddled, they burst | each pop leaves **a patch of fire that becomes coals** | **coal beds** (their nests) in the ash fields | the last tick in a bed leaves the coals cold, safe to cross |
+| **Vent toad** | Great toads that live inside the steam vents. **The vents breathe because the toads breathe**, so the area hazard is their breathing | bursts up from under you; lobs lava blobs that burn the ground | **steam vents** with a rhythm you can learn, which is the toads breathing | its vent falls quiet for the rest of the visit |
+
+**Stormwatch tarn: the watch with no one to call it**
+Muffle watchmen used to stand in the towers and call the storms by name, so the lightning knew where to strike. The
+watchmen are long gone, and the fog took the names.
+| Foe | Who it is | Uses its ground | Built around it | When beaten |
+|---|---|---|---|---|
+| **Static sprite** | Sparks born when lightning strikes the watchmen's iron rods, playful and quick | blinks between **iron rods**; when lightning hits a rod a new sprite can appear | **iron rods** across the moor (the area hazard's helpers) | it fizzles into the nearest rod, and that rod draws the next strike away from you |
+| **Storm ram** | Rams that graze the heather on the high ground and butt the thunder back into the sky | its ring wave **flattens the heather in circles** | **flattened heather rings** across the moor where rams have reared | it bounds away up the slope; its ring of heather stands up again as cover |
+| **Tower rook** | Rooks that rang the watchtowers' bells to warn of storms. Their clang is a bell-ring now aimed at you | perches on the towers; its clang **calls lightning** onto the marks | **bells in the ruined watchtowers**; rook nests in the stonework | it rings its bell once more, properly: lightning stops striking for a little while |
+
+**Crystal grotto: the dark under the hill**
+The grotto glitters because of what lives in it: beetles grow the geodes, bats carry the light, and some of the
+crystals are alive.
+| Foe | Who it is | Uses its ground | Built around it | When beaten |
+|---|---|---|---|---|
+| **Geode beetle** | Beetles that eat crystal and grow geodes in their shells. They shed them like old coats | curls up against walls and **rolls into crystal clusters, cracking them** | **geodes** (shed shells) everywhere, including the house-sized geode chamber: the shell of a beetle long gone | it leaves its shell behind: crack it for letters |
+| **Glow bat** | Bats that eat glow-worm threads and carry the light in their wings. They lit the grotto for the Muffle miners | in the **darkness** hazard it is a moving light, and lights crystals as it passes | **glow-worm threads** hanging from the roof (their food) | it flies up and hangs as a lantern: a pool of light stays there |
+| **Crystal lurker** | Crystals that are secretly alive, creeping along the walls an inch a year. Some clusters you pass are lurkers asleep | grows out of walls and fires shards from them | **crystal clusters on the walls**: most are just crystal, some are lurkers | it falls still and becomes an ordinary cluster that lights when hit |
+
+**Mistmere: the marsh where the wisps lost their places**
+Wisps hang over locked places (the canon). In Mistmere the fog is so thick that wisps have lost the places they guard,
+and the marsh's sleepers and moths have gathered around the confusion.
+| Foe | Who it is | Uses its ground | Built around it | When beaten |
+|---|---|---|---|---|
+| **Lure wisp** | A wisp that has forgotten which locked place it was guarding, and lures you about trying to find it | blinks through the **fog banks**, leaving afterimages | **the ring of standing stones**: the locked place the wisps lost (a secret) | it drifts back to its place: a secret nearby shows itself |
+| **Bog maw** | A huge old marsh pike that sleeps under the black water. The Muffles built their boardwalks around its sleeping spots | sleeps as **a ring of bubbles**; when it rises, the boardwalk planks beside it tip | **boardwalks that bend around bubbling patches**, where it sleeps | it sinks back to sleep; its bubbles stop and you can cross its water |
+| **Moon moth** | Moths that pollinate the moon-white lilies at night. Where they gather, fog gathers too | its orbs burst on lilies and lily beds glow; it **pulls fog banks** after it | **moon-white lilies** that glow where moths have been | the fog around it thins, and the lilies stay lit |
+
+**Sunken dungeon: why the crypt is flooded** (decision 16 covers the nameless things)
+| Foe | Who it is | Uses its ground | Built around it | When beaten |
+|---|---|---|---|---|
+| **Empty helm** *(nameless thing)* | The armour of the crypt's old guard. The fog took the word for *guard* and filled the armour instead. It walks the same round it always walked | its chain sweep **knocks over candles and scatters bones** | **chains** along its round; drowned candles; worn footprints in the stone where it always paces | it falls into a heap of armour; its round is quiet |
+| **Grate rats** | Rats living in the drains. They gnaw the grates, so the **water gates** open and shut at random | dart in and out of **drain grates** | **drain grates and sluice gates** along the floor, rusted by their gnawing | the rats scatter, and their nearest water gate stays open |
+| **Gargoyle** *(nameless thing)* | The dungeon's stone drain-spouts, woken by the fog. They forgot they were spouts, so the water pours inside: **this is why the dungeon is flooded** | leaps down and slams, splashing the flooded floor | **gargoyle spouts** on every wall pouring water in; the deeper floods are under them | it turns back into a spout and stops pouring: the water near it drains |
+
+**Old fort: the Collector's stronghold**
+The Muffles' old fort is the one place the Collector has taken outright. His violet banners fly from it.
+| Foe | Who it is | Uses its ground | Built around it | When beaten |
+|---|---|---|---|---|
+| **Banner bearer** | Magpies, who love anything that glints. The Collector's banners are stitched with stolen letters that glint, so the muddled magpies carry them everywhere | **plants banners** whose ring shields its friends | **the Collector's banners** all over the fort, and magpie hoards of glinting letters | it drops its banner and flies off; the banner falls and its letters scatter (a hoard to pick up) |
+| **Crossbow scarecrow** *(nameless thing)* | The fort's old straw practice dummies. The fog took the word for *practice*, so they shoot back | fires along the **arrow slits'** lines | **arrow slits** and the old practice yard with its straw targets | it slumps, and the arrow slit it stood at goes quiet |
+| **Shield guard** | Tortoises that took the fort's dropped shields as shells, like the shore's lantern crabs. Their front is all shield | blocks paths; **pushes crates and barrels** when it bashes | **dropped shields** around the fort, and barricades the tortoises have shoved together | it pulls into its shield; you can push it aside like a crate |
+
+**Echo mines: the mines that echo the wrong thing**
+The mines used to echo the miners' words back to them, which is how they found their way in the dark. With the words
+gone, the mines echo only movements.
+| Foe | Who it is | Uses its ground | Built around it | When beaten |
+|---|---|---|---|---|
+| **Echo bat** | Bats that learned the miners' words from the echoes and repeated them, guiding miners home. With no words to echo, they copy your moves | hangs from **timber props** and repeats your last move | **timber props** with bats hanging in rows; old chalk arrows the miners drew | it flies home and the old chalk arrows near it glow, pointing the way |
+| **Cave grub** | Huge grubs that dug the mines' first tunnels; the miners followed them. Their tunnels run above the mine, so **the roof is cracked where they dig** | lays rock bombs; when beaten it rumbles and the roof drops dust | **cracked roof** (the falling-rock hazard) over their tunnels, and holes in the walls | it burrows away, and the cracked roof above it settles |
+| **Ore slinger** | Moles who collect ore in heaps like treasure. Muddled, they throw it | hurls rocks from its **ore heaps**, which shrink as it throws | **ore heaps** (its stashes) beside the rails | it burrows into its heap; what's left of the heap is yours (letters) |
+
+**The Archive: the Collector's own house**
+| Foe | Who it is | Uses its ground | Built around it | When beaten |
+|---|---|---|---|---|
+| **Index mites** | Crumbs of letters that fell off as the Collector filed his jars, come to life. They nibble the shelves' labels | nibble **page labels and shelf names** | **half-eaten labels** on every shelf and drawer, ink crumbs on the floor | each puff of mites leaves a few loose letters behind |
+| **Shelf golem** | One of the Archive's own shelves, stood up to guard its jars. Its "ink balls" are spilt ink pots | **topples books and ink** in a wave (the area's toppling-shelf hazard comes from these) | **gaps in the shelf walls** where golems stood up and walked off | it sits back down as a shelf; its jars are safe to open |
+
+**Where you read the lore.** See decision 17: a Field journal that fills in as you meet each foe.
+
+**The plan's rules still hold:**
+- **Words.** No foe ever holds or wakes a word. Words wake only by real learning.
+- **Muffles.** No Muffle is ever a foe.
+- **The Word Collector.** He stays offstage until the Archive (decision 8).
 
 ---
 
@@ -804,7 +925,7 @@ far, which is why it's built area by area: each phase ships only the areas and f
 | `advdirector.js` (pure) | The foe director: points per second, spawn choice, elites, the cap of 8 |
 | `advbattle.js` | The trick from `crowdbattle.js`, the other way round. One arena (the whole area). Your team's `newLiveBattle` fights a **stand-in**. When a foe comes close, its health and stats are copied into the stand-in, and copied back out when it leaves or falls. Foes that aren't engaged walk on the map as plain walkers. Later, packs = several stand-ins (decision 6) |
 | `adventure-ui.js` | Drives `runLiveBattle` through `setup.net`, as `raidlive.js practiceNet` does. Draws the HUD, the props and the fog. Docks the reviewer for seals and Waystones |
-| `advbook.js` + `advbook-ui.js` | The Item book: which items have been seen, story lines, best depth (no creature ranks) |
+| `advbook.js` + `advbook-ui.js` | The Item book: which items have been seen, story lines, best depth (no creature ranks); if decision 17 A, the Field journal of foes (sketch, story, home) |
 | `advfoes.js` (pure) | `FOES` (family, area, size, stats, basic hit, signature attack, art) and their **foe-only moves** (kept out of `data.js` MOVES, like raid `BOSS_MOVES`; a test checks no creature can hold one). Warnings use the raids' zone shapes. A few new move behaviours: split on defeat, sleep-until-near, wall turret, healing ring, banner, front shield, echo of the player's last move |
 | `advsecrets.js` (pure) | Secrets, side maps, systems and puzzle state; the puzzle rules (which use real cards, which use game words) |
 | `advparty.js` | Co-op over `partylive.js` (as raids): lobby calls, the host's picture of the run, guests' controls, checks on everything arriving |
@@ -865,7 +986,7 @@ far, which is why it's built area by area: each phase ships only the areas and f
 
 | Phase | Flag | What's playable | Rough size |
 |---|---|---|---|
-| **1. One area** | `adventure` | Camp → Willow falls (forest map) → walk, 6-10 roaming wild foes, 1 v 1 fights where you stand, the energy shield during cards, loose letters, Willow falls' own ground, props and falls, its current hazard, 5 foes (Inkling, Page wisp, Thornhog, Puffcap, Lily leaper), satchels (letters + 1 card) with the 16 Commons, a Waystone with 5 real cards, the Si'lat guardian, run summary, Item book | the engine pieces (advbattle, hooks, walk-with-no-foe), ~25 icons, Waystone + satchel art |
+| **1. One area** | `adventure` | Camp → Willow falls (forest map) → walk, 6-10 roaming wild foes, 1 v 1 fights where you stand, the energy shield during cards, loose letters, Willow falls' own ground, props and falls (built around its foes: bramble tunnels, moss rings, lily pads), its current hazard, 5 foes (Inkling, Page wisp, Thornhog, Puffcap, Lily leaper), satchels (letters + 1 card) with the 16 Commons, a Waystone with 5 real cards, the Si'lat guardian, run summary, Item book | the engine pieces (advbattle, hooks, walk-with-no-foe), ~25 icons, Waystone + satchel art |
 | **2. The run** | `adventure` | 3 areas (tier 1-3 placeholders on existing themes), fog clock and label, difficulty level choice, big chests, Uncommons, word shrines, sealed vaults, the two doors with their words, "Switch your words?" after each area, save at Waystones, the cauldron at camp, the first secrets (cracked walls, side caves, word stones, meaning floor) | ~15 icons, shrine and vault art, sims |
 | **3. The six spots** | `adventure_spots` | all six fishing-spot areas with their own ground, props, landmark, hazard and 3 local foes each, the other makings, their light and weather, their guardians (raid art + 2 new), Legendary and Guardian items, elites, Muffle carts, forges, scrap | 2 bosses, ~20 icons, crowns |
 | **4. Deep places** | `adventure_deep` | the dungeon, fort and Echo mines (tier 4), fog walls on secret rooms, secret systems (tunnels, lantern chain, tide gates) and the other puzzles, the camp fire, relics (the owner said yes), the Quiet Market, the fogged and sealed doors | mines theme, relic art |
@@ -942,8 +1063,15 @@ lore explanation and maybe some more creative ideas 10 yes"
 The pictures are in the main chat's notes folder:
 `C:\Users\chris\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\side-session-notes\local_baaec0af-0d45-4a10-82e7-e6890f9401b9\adventure-mode\`
 
-### New, waiting for the owner (pictures 14-15), from his message of 2026-12-10 about distinct areas and lore foes
+### Answered by the owner, 2026-12-10 (pictures 14-15): "1A 2A (There should be legitmte lore behind each one and they should interact with the enbionrment in different ways and the envionrment should be built around them in some way)"
+| # | Question | Answer |
+|---|---|---|
+| 14 | Who are the common foes? | **A**: two families, each area's fog-muddled locals + the Collector's makings |
+| 15 | How many kinds of common foe? | **A**: 3 local per area + 6 makings = 35 kinds |
+| + | (his words) | every foe has its own lore, meets its area in its own way, and the area is built around it: section 6.6 |
+
+### New, waiting for the owner (pictures 16-17)
 | # | Question | Options | My pick |
 |---|---|---|---|
-| 14 | Who are the common foes? | A **two families**: each area's fog-muddled animals + the Collector's makings made of stolen letters, in every area / B only fog-muddled copies of the game's own creatures (little new art, but they look like your pets) / C only the Collector's makings everywhere | **A** |
-| 15 | How many kinds of common foe? | A **3 local per area + 6 makings (35)**, built area by area / B 2 local + 4 makings (22) / C 5 local + 8 makings (53) | **A** |
+| 16 | In Muffle-built places (dungeon, fort), may some foes be **"nameless things"**: objects the fog took the name of, so they forgot what they were for (an empty helm, straw dummies, stone spouts)? | A **yes**: 3 of the 35 (Empty helm, Crossbow scarecrow, Gargoyle), the rest animals / B no, animals only: swap them for a cave eel, a fort hound and a stone lizard / C yes, and more of them: every foe in built places is a nameless thing | **A** |
+| 17 | Where do players read each foe's story? | A **a Field journal**: each foe's page fills in as you meet and beat it (a sketch first, then its story, then where it lives), plus a line on first meeting / B one line when you first meet it, nothing more / C no text: the story is only told by the places (nests, burrows, spouts) | **A** |
