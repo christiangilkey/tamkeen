@@ -23,7 +23,8 @@ import { dayKey } from "./rules.js";
 import { reveal } from "./reveal.js";
 import { EPIC } from "./loot.js";
 import { CROPS, RIPE_STAGE, WILTED, barnCap, barnCount, cropCol, digUp, farmOf, fieldSize, harvest, inSeason, plant, plantState, seasonOf, underGlass, water, waterAround } from "./farm.js";
-import { cropIcon, harvestLine, nextSeasonLine, openBarn, openFence, openPlotPlan, openSeasonPeek, openSeedStand, plantCard, seasonTag } from "./farm-ui.js";
+import { cropIcon, harvestLine, nextSeasonLine, openBarn, openFence, openFruitStall, openPlotPlan, openSeasonPeek, openSeedStand, plantCard, seasonTag } from "./farm-ui.js";
+import { orderBubble } from "./farmingame-ui.js";
 import { canHarvest, keepPlan, makeRoom, plantFor, seedFor, setPlan } from "./farmloop.js";
 import { friendOffers, pctLabel } from "./companions.js";
 import { shownCues } from "./cue.js";
@@ -50,10 +51,14 @@ const SOIL_QUARTERS = [[-11, -11], [0, -11], [-11, 0], [0, 0]]; // (a plot's soi
 /** Open the farm page. `changed()` runs after anything changes (for the Home screen's numbers). Returns close(). */
 export function openFarm({ changed = () => {} } = {}) {
   const game = getGame();
+  // (prototype "farm_in_game", farmingame.js: a Sell button at the top opens the fruit stall over the farm, and a
+  // Muffle's bubble over the field fills one of today's orders with one tap, without leaving the cards)
+  const inGame = feature("farm_in_game");
   document.querySelector(".farm-wrap")?.remove();
   const wrap = h(`<div class="live-wrap farm-wrap" role="dialog" aria-label="Farm"><div class="farmp">
     <div class="farmp-top">
       <span class="farmp-title"><b></b><button type="button" class="farmp-season"><span></span></button></span>
+      ${inGame ? `<button type="button" class="farmp-chip farmp-sell">${icon("market")}<span></span></button>` : ""}
       <span class="farmp-chip farmp-glow" title="Glow">${icon("glow")}<b translate="no"></b></span>
       <button type="button" class="farmp-chip farmp-barn" title="Your barn">${icon("basket")}<b translate="no"></b></button>
       <button type="button" class="ghost icon farmp-close" title="Close (Esc)" aria-label="Close">${lineIcon("close", 20)}</button>
@@ -75,6 +80,9 @@ export function openFarm({ changed = () => {} } = {}) {
   const ctx = canvas.getContext("2d");
   $(".farmp-title b").textContent = t("Farm");
   $(".farmp-stand").textContent = t("Seed stand");
+  if (inGame) $(".farmp-sell span").textContent = t("Sell");
+  const today$ = () => $(".farmp-today");
+  const orders = inGame ? orderBubble($(".farmp-stage"), { top: () => (today$().offsetHeight ? today$().offsetTop + today$().offsetHeight : 0) + 8, changed: () => paint() }) : null;
   $(".farmp-season").onclick = () => { sfx("tick"); openSeasonPeek(); }; // (the next season, and the seeds it brings)
 
   let alive = true, busy = false, seed = null;
@@ -165,6 +173,7 @@ export function openFarm({ changed = () => {} } = {}) {
     $(".farmp-season span").textContent = `${t(SEASON_NAME[seasonOf(now)])} · ${nextSeasonLine(now)}`; // ("Summer · Autumn in 3 days")
     $(".farmp-glow b").textContent = Math.floor(garden(game).glow).toLocaleString();
     $(".farmp-barn b").textContent = barnCount(game).toLocaleString();
+    if (inGame) $(".farmp-sell").classList.toggle("full", barnCount(game) >= barnCap(game)); // (a full barn: the Sell button lights up)
     let thirsty = 0, ripe = 0, empty = 0, growing = 0;
     for (const k of keys()) { const s = plantState(game, k); if (!s) empty++; else if (s.ripe) ripe++; else { if (s.thirsty) thirsty++; if (s.growing) growing++; } }
     const today = $(".farmp-today");
@@ -195,6 +204,7 @@ export function openFarm({ changed = () => {} } = {}) {
     if (!have.length) { const p = h(`<p class="farmp-empty"></p>`); p.textContent = t("No seeds yet: the seed stand sells them for glow."); tray.append(p); }
     cues = shownCues(friendOffers(game, garden(game), seed));
     ringsFor(wrap, cues.map((o) => ({ key: o.key, open: () => { flash = { key: o.plot, until: performance.now() + 420 }; sfx("tick"); friendBox(o); } }))); // (a controller's Y)
+    if (orders) orders.paint(game); // (under today's chips, now they're laid out)
     changed();
   }
 
@@ -461,7 +471,7 @@ export function openFarm({ changed = () => {} } = {}) {
   /** What a full barn says beside the cards: a line short enough for the bar, and once a visit how to make room. */
   let toldFull = false;
   const barnFull = () => {
-    if (!toldFull) { toldFull = true; toast(t("The barn is full, so ripe crops wait. Sell or use some in the barn (the basket at the top), or build a bigger barn.")); }
+    if (!toldFull) { toldFull = true; toast(inGame ? t("The barn is full, so ripe crops wait. Tap Sell at the top to make room, or build a bigger barn.") : t("The barn is full, so ripe crops wait. Sell or use some in the barn (the basket at the top), or build a bigger barn.")); }
     return t("The barn is full ({0} of {1}): ripe crops wait.", barnCount(game).toLocaleString(), barnCap(game).toLocaleString());
   };
   /** A card turned: your creature walks to the next job. */
@@ -530,6 +540,7 @@ export function openFarm({ changed = () => {} } = {}) {
   }
   $(".farmp-stand").onclick = () => openSeedStand({ changed: () => paint() });
   $(".farmp-barn").onclick = () => openBarn({ changed: () => paint() });
+  if (inGame) $(".farmp-sell").onclick = () => { sfx("tick"); openFruitStall({ changed: () => paint() }); }; // (the cards wait while it's open: reviewplay.js COVERS)
   $(".farmp-close").onclick = () => close();
   const onKey = (e) => {
     if (document.querySelectorAll(".modal-back").length) return; // (a box over the page answers first)

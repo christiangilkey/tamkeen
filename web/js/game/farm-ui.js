@@ -752,8 +752,18 @@ export function openFruitStall({ changed = () => {} } = {}) {
       const price = sellPrice(it.crop, it.tier);
       const btn = h(`<button type="button" class="primary farm-buy"></button>`);
       btn.innerHTML = `${t("Sell")} ${amount("glow", price)}`;
-      btn.onclick = () => { const got = sell(game, g, key, 1); if (typeof got === "string") { toast(t(got), { error: true }); return; } sfx("tick"); saveGame(); changed(); d.redraw(); };
-      more.append(row({ pic: cropIcon(it.crop, 32), name: t(it.crop.name), sub: `×${fmt(it.n)}${it.tier ? ` · ${t(TIERS[it.tier].name)}` : ""}`, end: btn }));
+      const sellN = (n) => { const got = sell(game, g, key, n); if (typeof got === "string") { toast(t(got), { error: true }); return; } sfx("tick"); saveGame(); changed(); d.redraw(); };
+      btn.onclick = () => sellN(1);
+      let end = btn;
+      // (prototype "farm_in_game": opened over the farm, a whole pile sells in one tap, for what one at a time fetches)
+      if (feature("farm_in_game") && it.n > 1) {
+        const all = h(`<button type="button" class="farm-buy farm-sell-all"></button>`);
+        all.innerHTML = `${t("Sell all")} ${amount("glow", price * it.n)}`;
+        all.onclick = () => sellN(it.n);
+        end = h(`<span class="farm-sell-pair"></span>`);
+        end.append(all, btn);
+      }
+      more.append(row({ pic: cropIcon(it.crop, 32), name: t(it.crop.name), sub: `×${fmt(it.n)}${it.tier ? ` · ${t(TIERS[it.tier].name)}` : ""}`, end }));
     }
     return {
       title: "Fruit stall",

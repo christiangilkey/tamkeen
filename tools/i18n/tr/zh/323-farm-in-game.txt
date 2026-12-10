@@ -1,0 +1,2 @@
+# Orders and selling inside the farm, prototype farm_in_game (web/js/game/farmpage.js).
+3f8f534b	谷仓满了，所以成熟的作物在等着。点顶部的“出售”腾出地方，或者建一个更大的谷仓。

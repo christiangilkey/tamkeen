@@ -1,0 +1,2 @@
+# Orders and selling inside the farm, prototype farm_in_game (web/js/game/farmpage.js).
+3f8f534b	納屋がいっぱいなので、実った作物が待っています。上の「売る」をタップして場所を空けるか、大きな納屋を建ててね。

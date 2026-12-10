@@ -1,0 +1,2 @@
+# Orders and selling inside the farm, prototype farm_in_game (web/js/game/farmpage.js).
+3f8f534b	खलिहान भरा है, इसलिए पकी फ़सलें इंतज़ार कर रही हैं। जगह बनाने के लिए ऊपर "बेचें" पर टैप करें, या बड़ा खलिहान बनाएँ।

@@ -42,5 +42,5 @@ test("beside the cards a crop waiting for the barn is still a job: the creature 
   assert.match(tend, /if \(job\.kind === "wait"\) \{[^}]*walkTo|walkTo\(job\.key\);\s*\n\s*if \(job\.kind === "wait"\)/, "an answer walks the creature there");
   assert.match(tend, /job\.kind === "wait"\) \{[^\n]*return \{ text: barnFull\(\)/, "and says why, never \"Everything is tended\"");
   assert.match(src, /t\("The barn is full \(\{0\} of \{1\}\): ripe crops wait\."/, "short enough for the bar");
-  assert.match(src, /toast\(t\("The barn is full, so ripe crops wait\. Sell or use some in the barn \(the basket at the top\), or build a bigger barn\."\)\)/, "and how to make room, once a visit");
+  assert.match(src, /toast\((?:inGame \? t\("The barn is full, so ripe crops wait\. Tap Sell at the top to make room, or build a bigger barn\."\) : )?t\("The barn is full, so ripe crops wait\. Sell or use some in the barn \(the basket at the top\), or build a bigger barn\."\)\)/, "and how to make room, once a visit (with farm_in_game, the Sell button at the top)");
 });

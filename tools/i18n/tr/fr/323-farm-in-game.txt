@@ -1,0 +1,2 @@
+# Orders and selling inside the farm, prototype farm_in_game (web/js/game/farmpage.js).
+3f8f534b	La grange est pleine, donc les récoltes mûres attendent. Touche « Vendre » en haut pour faire de la place, ou construis une grange plus grande.

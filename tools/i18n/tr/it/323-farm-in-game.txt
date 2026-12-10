@@ -1,0 +1,2 @@
+# Orders and selling inside the farm, prototype farm_in_game (web/js/game/farmpage.js).
+3f8f534b	Il fienile è pieno, quindi i raccolti maturi aspettano. Tocca «Vendi» in alto per fare spazio, oppure costruisci un fienile più grande.

@@ -1,0 +1,2 @@
+# Orders and selling inside the farm, prototype farm_in_game (web/js/game/farmpage.js).
+3f8f534b	O celeiro está cheio, então as colheitas maduras esperam. Toque em "Vender" no topo para abrir espaço, ou construa um celeiro maior.

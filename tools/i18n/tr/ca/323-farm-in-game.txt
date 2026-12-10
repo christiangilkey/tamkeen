@@ -1,0 +1,2 @@
+# Orders and selling inside the farm, prototype farm_in_game (web/js/game/farmpage.js).
+3f8f534b	El graner és ple, així que les collites madures esperen. Toca «Ven» a dalt per fer lloc, o construeix un graner més gran.

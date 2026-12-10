@@ -1,0 +1,2 @@
+# Orders and selling inside the farm, prototype farm_in_game (web/js/game/farmpage.js).
+3f8f534b	ยุ้งฉางเต็มแล้ว พืชที่สุกจึงรออยู่ แตะ "ขาย" ด้านบนเพื่อเพิ่มที่ว่าง หรือสร้างยุ้งฉางที่ใหญ่ขึ้น

@@ -1,0 +1,2 @@
+# Orders and selling inside the farm, prototype farm_in_game (web/js/game/farmpage.js).
+3f8f534b	انبار پر است، پس محصول‌های رسیده منتظر می‌مانند. برای جا باز کردن «فروختن» را در بالا بزن، یا انبار بزرگ‌تری بساز.

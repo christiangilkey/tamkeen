@@ -1,0 +1,2 @@
+# Orders and selling inside the farm, prototype farm_in_game (web/js/game/farmpage.js).
+3f8f534b	Амбар полон, поэтому спелый урожай ждёт. Нажмите «Продать» вверху, чтобы освободить место, или постройте амбар побольше.

@@ -1,0 +1,2 @@
+# Orders and selling inside the farm, prototype farm_in_game (web/js/game/farmpage.js).
+3f8f534b	Puno na ang kamalig, busa naghulat ang hinog nga mga tanom. I-tap ang "Ibaligya" sa ibabaw aron makahatag og luna, o pagtukod og mas dakong kamalig.
