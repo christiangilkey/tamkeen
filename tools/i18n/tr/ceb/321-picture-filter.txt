@@ -1,0 +1,2 @@
+# The card pictures' content filter (picturesafe.js, components/cardpic.js), 2026-12-10
+23b2fead	Dili mangita og hulagway para niining mga pulonga. Puwede nimong gamiton ang imong kaugalingong hulagway.

@@ -785,6 +785,7 @@
 "Remove picture":"画像を削除",
 "Type a word or two to search for.":"検索する言葉を1〜2語入力してください。",
 "Searching for pictures…":"画像を検索中…",
+"No pictures are looked for with these words. You can use your own picture.":"この言葉では画像を検索しません。自分の画像を使うことはできます。",
 "No pictures found. Try other words, in English.":"画像が見つかりませんでした。別の言葉を英語でお試しください。",
 "Adding the picture…":"画像を追加中…",
 "Changelog":"変更履歴",

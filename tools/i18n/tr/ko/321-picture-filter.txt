@@ -1,0 +1,2 @@
+# The card pictures' content filter (picturesafe.js, components/cardpic.js), 2026-12-10
+23b2fead	이 단어로는 그림을 찾지 않습니다. 내 그림을 넣을 수는 있습니다.

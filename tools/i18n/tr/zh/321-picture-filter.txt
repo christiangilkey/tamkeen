@@ -1,0 +1,2 @@
+# The card pictures' content filter (picturesafe.js, components/cardpic.js), 2026-12-10
+23b2fead	不会用这些词搜索图片。你可以使用自己的图片。

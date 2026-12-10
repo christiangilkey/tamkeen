@@ -785,6 +785,7 @@
 "Remove picture":"เอารูปออก",
 "Type a word or two to search for.":"พิมพ์หนึ่งหรือสองคำเพื่อค้นหา",
 "Searching for pictures…":"กำลังค้นหารูป…",
+"No pictures are looked for with these words. You can use your own picture.":"จะไม่ค้นหารูปด้วยคำเหล่านี้ คุณใช้รูปของคุณเองได้",
 "No pictures found. Try other words, in English.":"ไม่พบรูป ลองคำอื่นเป็นภาษาอังกฤษ",
 "Adding the picture…":"กำลังเพิ่มรูป…",
 "Changelog":"บันทึกการเปลี่ยนแปลง",

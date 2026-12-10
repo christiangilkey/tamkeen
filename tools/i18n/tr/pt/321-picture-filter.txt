@@ -1,0 +1,2 @@
+# The card pictures' content filter (picturesafe.js, components/cardpic.js), 2026-12-10
+23b2fead	Não buscamos imagens com estas palavras. Você pode usar sua própria imagem.

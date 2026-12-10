@@ -3935,6 +3935,11 @@
   "f": "web/js/components/cardpic.js"
  },
  {
+  "id": "23b2fead",
+  "k": "No pictures are looked for with these words. You can use your own picture.",
+  "f": "web/js/components/cardpic.js"
+ },
+ {
   "id": "e97c323f",
   "k": "No pictures found. Try other words, in English.",
   "f": "web/js/components/cardpic.js"

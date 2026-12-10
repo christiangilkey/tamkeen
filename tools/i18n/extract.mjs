@@ -36,6 +36,8 @@ const EXCLUDE = [/\/vendor\//, /\/wordlists\//, /lexicon\/arabic\.js$/, /web\/js
   /web\/js\/voiceask\.js$/,
   // (and the same in each app language: already in that language, never translated)
   /web\/js\/voiceask-native\.js$/,
+  // (the card pictures' content filter: lists of words to keep pictures out, never shown)
+  /web\/js\/picturesafe\.js$/,
   // (prototype mode: the features' names and the secret switch's messages are for the owner only)
   /web\/js\/prototype\.js$/,
   // (the Muffles' lines: in the language being learned, never translated; web/js/game/muffles.js)
