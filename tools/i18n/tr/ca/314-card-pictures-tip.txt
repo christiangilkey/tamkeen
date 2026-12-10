@@ -1,0 +1,3 @@
+# One-time tip on card pictures (components/cardpic.js pictureTip, prototype card_pictures_auto), 2026-12-09
+3629a29d	Les targetes poden tenir una imatge. Toca Afegeix una imatge, o la imatge, per triar-ne una, fer una foto o treure-la.
+d31a8998	Les targetes noves en reben una soles. Per a les targetes que ja tens: Vocabulari → ⋯ → Afegeix imatges.

@@ -8,6 +8,12 @@
 // short meaning (cardpicture.js findPictures: Openverse, else Wikimedia Commons); the learner can change it on the
 // card at any time (components/cardpic.js).
 //
+// On unless switched off (prototype "card_pictures_auto", the owner's pick "C: both", 2026-12-09: many asked how to put
+// pictures on cards and weren't finding it): with it, "Add a picture to new cards" is on for everyone who hasn't
+// switched it off; switching it off is remembered ("0"). (Before, off was stored as no value at all, so someone who
+// turned it on and then off before this can't be told from someone who never touched it: they get it on once.) The
+// same prototype shows a one-time tip on the back of a review card (tipDue / tipShown; components/cardpic.js pictureTip).
+//
 // Try again later (the owner's pick, 2026-11-29, with Commons: prototype card_pictures_commons): cards that couldn't be done because the picture sites were down,
 // slowed Tamkeen down or the device was offline are kept (WAIT_KEY, this device) and done later: RETRY_MS after the
 // stop while the app stays open, the next time a card is saved, and when the Vocab page opens (resumeWaiting).
@@ -15,7 +21,8 @@
 import { feature } from "./prototype.js";
 import { BATCH_GAP_MS, batchRoom, cardsWanting, commonsOn, countSearch, findPictures, firstPicture, pictureOf, searchQuery } from "./cardpicture.js";
 
-const AUTO_KEY = "tk_pic_auto";     // "1": cards saved from now on get a picture (this device)
+const AUTO_KEY = "tk_pic_auto";     // "1" on, "0" switched off (this device); no value: the default
+const TIP_KEY = "tk_pic_tip_seen";  // "1": the one-time tip on the review card has been shown
 const TRIED_KEY = "tk_pic_tried";   // uids searched for with nothing found
 const TRIED_MAX = 3000;
 const WAIT_KEY = "tk_pic_waiting";  // [{id, uid}] of cards to try again later
@@ -27,9 +34,23 @@ const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const openverseOn = () => feature("card_pictures") && feature("card_pictures_openverse");
-export const autoOn = () => openverseOn() && (store() || { getItem: () => null }).getItem(AUTO_KEY) === "1";
+/** Is "Add a picture to new cards" on here: switched on, or (card_pictures_auto) not switched off. */
+export function autoOn() {
+  if (!openverseOn()) return false;
+  const value = (store() || { getItem: () => null }).getItem(AUTO_KEY);
+  if (value === "1") return true;
+  if (value === "0") return false;
+  return feature("card_pictures_auto");
+}
 export function setAuto(on) {
-  try { on ? localStorage.setItem(AUTO_KEY, "1") : localStorage.removeItem(AUTO_KEY); } catch { /* no storage: stays off */ }
+  try { localStorage.setItem(AUTO_KEY, on ? "1" : "0"); } catch { /* no storage: stays as it is */ }
+}
+
+/** Is the one-time tip about pictures due (card_pictures_auto, never shown on this device)? */
+export const tipDue = () => openverseOn() && feature("card_pictures_auto") && (store() || { getItem: () => null }).getItem(TIP_KEY) !== "1";
+/** The tip has been shown: never again on this device. */
+export function tipShown() {
+  try { localStorage.setItem(TIP_KEY, "1"); } catch { /* no storage: it may show again */ }
 }
 
 function tried() {
@@ -137,7 +158,11 @@ export function run(deps = testDeps) {
     const put = use || (await import("./components/cardpic.js")).useResult;
     let first = true;
     while (queue.length) {
-      if (!room()) { progress.stopped = "day"; break; }
+      if (!room()) {  // (the day's searches used up: with Commons on, the rest wait for tomorrow, then go on)
+        progress.stopped = "day";
+        if (commonsOn()) keepWaiting(queue);
+        break;
+      }
       const v = queue.shift();
       if (!v) continue;
       seen.delete(v.uid || v.id);

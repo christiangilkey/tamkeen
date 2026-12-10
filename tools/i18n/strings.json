@@ -3840,6 +3840,21 @@
   "f": "web/js/components/cardpic.js"
  },
  {
+  "id": "5b8027fa",
+  "k": "Got it",
+  "f": "web/js/components/cardpic.js"
+ },
+ {
+  "id": "3629a29d",
+  "k": "Cards can have a picture. Tap Add picture, or the picture, to choose one, take a photo or remove it.",
+  "f": "web/js/components/cardpic.js"
+ },
+ {
+  "id": "d31a8998",
+  "k": "New cards get one by themselves. For cards you already have: Vocab → ⋯ → Add pictures.",
+  "f": "web/js/components/cardpic.js"
+ },
+ {
   "id": "c99d4d93",
   "k": "Picture for “{0}”",
   "f": "web/js/components/cardpic.js"
@@ -11337,11 +11352,6 @@
  {
   "id": "defca688",
   "k": "Step {0} of 4",
-  "f": "web/js/components/onboarding.js"
- },
- {
-  "id": "5b8027fa",
-  "k": "Got it",
   "f": "web/js/components/onboarding.js"
  },
  {

@@ -1,0 +1,3 @@
+# One-time tip on card pictures (components/cardpic.js pictureTip, prototype card_pictures_auto), 2026-12-09
+3629a29d	การ์ดมีรูปได้ แตะ เพิ่มรูป หรือแตะที่รูป เพื่อเลือกรูป ถ่ายรูป หรือเอารูปออก
+d31a8998	การ์ดใหม่จะได้รูปเอง สำหรับการ์ดที่มีอยู่แล้ว: คำศัพท์ → ⋯ → เพิ่มรูป

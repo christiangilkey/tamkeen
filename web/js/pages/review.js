@@ -53,7 +53,7 @@ import { BACK_CHOICES, BACK_MAX, BACK_MIN, BOOST, answered as speedAnswered, bar
          shouldHold, todayBest, useBoost } from "../review/speedstreak.js";
 import { icon } from "../icons.js";
 import { appOut } from "../appvolume.js";
-import { cardPicture } from "../components/cardpic.js";
+import { cardPicture, pictureTip } from "../components/cardpic.js";
 import { feature } from "../prototype.js";
 import { cardTip } from "../components/firsttips.js";
 import { CONTENT_WORDS, moreWordsShown, openMoreWords } from "../review/morewords.js";
@@ -911,6 +911,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
         <div class="rv-ans-sentence" ${lang} hidden></div>
         <div class="rv-ans-trans" translate="no" hidden></div>
         <div class="rv-pic" hidden></div>
+        <div class="rv-pic-tip" role="note" hidden></div>
         <div class="rv-listen"></div>
       </div>
       <div class="rv-details">
@@ -973,6 +974,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     paintListen(v);
     // The picture on the back (components/cardpic.js, prototype card_pictures): a tap changes it.
     cardPicture(face.querySelector(".rv-pic"), v, { onChange: () => more() });
+    // ... and the first time on this device, a tip on how to add pictures (cardpic.js pictureTip, prototype card_pictures_auto)
+    pictureTip(face.querySelector(".rv-pic-tip")).then(more, () => {});
 
     const wait = nextWait(cards.get(uidOf(v)) || null, dayNumber());
     // ("see it in 2 days" is put in already translated, as one sentence: review/seeit.js says why)

@@ -1,0 +1,3 @@
+# One-time tip on card pictures (components/cardpic.js pictureTip, prototype card_pictures_auto), 2026-12-09
+3629a29d	Karten können ein Bild haben. Tippe auf Bild hinzufügen oder auf das Bild, um eins zu wählen, ein Foto zu machen oder es zu entfernen.
+d31a8998	Neue Karten bekommen von selbst eins. Für Karten, die du schon hast: Vokabeln → ⋯ → Bilder hinzufügen.

@@ -1,0 +1,3 @@
+# One-time tip on card pictures (components/cardpic.js pictureTip, prototype card_pictures_auto), 2026-12-09
+3629a29d	カードには画像を付けられます。「画像を追加」か画像をタップすると、選ぶ・撮影する・削除するができます。
+d31a8998	新しいカードには自動で付きます。今あるカードには：単語帳 → ⋯ → 画像を追加。

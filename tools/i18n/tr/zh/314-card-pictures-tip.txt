@@ -1,0 +1,3 @@
+# One-time tip on card pictures (components/cardpic.js pictureTip, prototype card_pictures_auto), 2026-12-09
+3629a29d	卡片可以有图片。点按“添加图片”或图片本身，即可选择图片、拍照或移除。
+d31a8998	新卡片会自动配上图片。已有的卡片：词汇 → ⋯ → 添加图片。

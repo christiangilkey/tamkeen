@@ -1,0 +1,3 @@
+# One-time tip on card pictures (components/cardpic.js pictureTip, prototype card_pictures_auto), 2026-12-09
+3629a29d	Le schede possono avere un'immagine. Tocca Aggiungi immagine, o l'immagine, per sceglierne una, scattare una foto o toglierla.
+d31a8998	Le schede nuove ne ricevono una da sole. Per le schede che hai già: Vocabolario → ⋯ → Aggiungi immagini.

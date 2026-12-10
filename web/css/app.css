@@ -4895,6 +4895,11 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .vi-pic .cp-img img { max-height: 160px; }
 .vi-pic .cp-credit { text-align: start; }
 .rv-pic { margin-top: var(--s-8); }
+/* The one-time tip on pictures (cardpic.js pictureTip): plain text under the picture, no box */
+.rv-pic-tip { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); max-width: 30em; margin-top: var(--s-8); text-align: center; }
+.rv-pic-tip[hidden] { display: none; }
+.cp-tip-text { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
+.cp-tip-ok { margin-top: var(--s-4); padding: 0 var(--s-12); min-height: 32px; border: 0; background: transparent; color: var(--teal); font-size: var(--fs-14); font-weight: 600; }
 
 .cp-back .modal-box { width: min(720px, 100%); }
 .cp-back .modal-body { display: flex; flex-direction: column; gap: var(--s-12); }
