@@ -1,3 +1,1 @@
-20bb13fe	Lisez votre manuel dans Tamkeen.
 1e6ed995	Voir le sens d'un mot pendant que vous lisez vous aide à le comprendre et à l'apprendre.
-c8e5572b	Allez dans Contenu → Mes fichiers. Appuyez sur + et ajoutez le PDF ou le fichier Word de votre manuel. Touchez les mots que vous ne connaissez pas.

@@ -1,0 +1,2 @@
+7505745b	Posa el teu llibre de text a Els meus fitxers i segueix-lo a classe.
+080ae04d	Afegeix els PDF del curs i els fitxers del llibre de text a Contingut → Els meus fitxers. Obre'ls a classe per seguir el teu llibre de veritat. Toca una paraula que no coneguis i prem Desa per guardar-la per a més tard.

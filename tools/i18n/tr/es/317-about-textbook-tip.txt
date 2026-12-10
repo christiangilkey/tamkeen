@@ -1,3 +1,1 @@
-20bb13fe	Lee tu libro de texto en Tamkeen.
 1e6ed995	Ver el significado de una palabra mientras lees te ayuda a entenderla y a aprenderla.
-c8e5572b	Ve a Contenido → Mis archivos. Pulsa + y añade el PDF o el archivo Word de tu libro de texto. Toca las palabras que no conozcas.

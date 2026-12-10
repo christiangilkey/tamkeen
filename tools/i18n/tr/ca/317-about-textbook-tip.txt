@@ -1,3 +1,1 @@
-20bb13fe	Llegeix el teu llibre de text a Tamkeen.
 1e6ed995	Veure el significat d'una paraula mentre llegeixes t'ajuda a entendre-la i a aprendre-la.
-c8e5572b	Ves a Contingut → Els meus fitxers. Prem + i afegeix el PDF o el fitxer Word del teu llibre de text. Toca les paraules que no coneguis.

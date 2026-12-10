@@ -61,19 +61,24 @@ test("every study a topic lists is also in Part 2, the list of every study", () 
   for (const r of refs(part1)) assert.ok(all.has(r), `Part 2 lists: ${r.slice(0, 60)}`);
 });
 
-test("one tip is marked to start with: Type what you hear, in Listening (the owner, 2026-12-09)", () => {
+test("Reading and Listening each start with a tip marked Start here (the owner, 2026-12-09 and 2026-12-10)", () => {
   const src = read("web/js/components/aboutpage.js");
   const stars = [...src.matchAll(/\{ star: true, do: "([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(stars, ["Train your ear with Type what you hear."]);
-  const listening = src.slice(src.indexOf('id: "listening"'), src.indexOf('id: "speaking"'));
-  assert.ok(listening.indexOf("star: true") > 0 && listening.indexOf("star: true") < listening.indexOf("{ do: "), "first in Listening");
+  assert.deepEqual(stars, ["Put your textbook in My files and follow it in class.", "Train your ear with Type what you hear."]);
+  for (const [from, to] of [['id: "reading"', 'id: "listening"'], ['id: "listening"', 'id: "speaking"']]) {
+    const part = src.slice(src.indexOf(from), src.indexOf(to));
+    assert.ok(part.indexOf("star: true") > 0 && part.indexOf("star: true") < part.indexOf("{ do: "), `first in ${from}`);
+  }
 });
 
-test("Reading tells students they can read their own textbook in My files (the owner, 2026-12-10)", () => {
+test("the textbook tip: course files in My files, followed in class, words kept with Save (the owner, 2026-12-10)", () => {
   const src = read("web/js/components/aboutpage.js");
   const reading = src.slice(src.indexOf('id: "reading"'), src.indexOf('id: "listening"'));
-  assert.match(reading, /do: "Read your textbook in Tamkeen\."/);
-  assert.match(reading, /Content → My files\. Press \+ and add your textbook's PDF or Word file\./);
+  assert.match(reading, /Add your course PDFs and textbook files in Content → My files\. Open them in class/);
+  assert.match(reading, /press Save to keep it for later/);
+  // (the word popup's own button, and My files' own name)
+  assert.match(read("web/js/components/wordbubble.js"), /"Saved" : "Save"\}<\/button>/);
+  assert.match(read("web/js/pages/library.js"), /label: "My files"/);
 });
 
 test("Reading explains meanings in context with a Gemini key, in the app's own words (the owner, 2026-12-10)", () => {

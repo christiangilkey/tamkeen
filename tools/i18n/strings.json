@@ -2260,6 +2260,21 @@
   "f": "web/js/components/aboutpage.js"
  },
  {
+  "id": "7505745b",
+  "k": "Put your textbook in My files and follow it in class.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "1e6ed995",
+  "k": "Seeing a word's meaning while you read helps you understand it and learn the word.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "080ae04d",
+  "k": "Add your course PDFs and textbook files in Content → My files. Open them in class to follow along with your real textbook. Tap a word you don't know and press Save to keep it for later.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
   "id": "fc422921",
   "k": "Learn the most common words first.",
   "f": "web/js/components/aboutpage.js"
@@ -2302,21 +2317,6 @@
  {
   "id": "9ff203d1",
   "k": "Say the meaning in your head first. Then turn the card.",
-  "f": "web/js/components/aboutpage.js"
- },
- {
-  "id": "20bb13fe",
-  "k": "Read your textbook in Tamkeen.",
-  "f": "web/js/components/aboutpage.js"
- },
- {
-  "id": "1e6ed995",
-  "k": "Seeing a word's meaning while you read helps you understand it and learn the word.",
-  "f": "web/js/components/aboutpage.js"
- },
- {
-  "id": "c8e5572b",
-  "k": "Go to Content → My files. Press + and add your textbook's PDF or Word file. Tap the words you don't know.",
   "f": "web/js/components/aboutpage.js"
  },
  {
