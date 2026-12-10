@@ -1,12 +1,13 @@
 // Run with: node --test tests/js/
 // Paste YouTube's transcript (prototype yt_paste, ytpaste.js): when YouTube won't share a video's captions with the web
-// app, a learner on a computer copies the transcript from YouTube's own page and pastes it. What is pasted is read the
+// app, a learner on a computer copies the transcript from YouTube's own page and pastes it (since 2026-12-10 the whole
+// page: Ctrl+A, Ctrl+C, and Tamkeen picks the transcript out). What is pasted is read the
 // way YouTube's transcript panel copies (checked on youtube.com, 2026-12-09), and a Share → Tamkeen of a YouTube link
 // opens the video, not the article importer.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { MIN_WORDS, timeOf, transcriptLines } from "../../web/js/ytpaste.js";
+import { MIN_WORDS, htmlRows, timeOf, transcriptLines } from "../../web/js/ytpaste.js";
 import { blockedOffer } from "../../web/js/ytblocked.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
@@ -25,6 +26,87 @@ const PANEL = [
   "1:02:03", "1 hour, 2 minutes, 3 seconds", "هذه هي النهاية",
   "Sync to video time",
 ].join("\n");
+
+// The whole watch page copied with Ctrl+A, Ctrl+C (the owner, 2026-12-10: fewer clicks), as a real copy in Edge comes
+// (checked 2026-12-10): as plain text each transcript line runs its time, its spoken label and its words together;
+// around it, the title, the description (with its own chapter times), other videos with their lengths, an advert.
+const PAGE = [
+  "Skip navigation", "Sign in", "قصة الكلاب في المدينة | برنامج", "Subscribe", "25,174,091 views  Jan 6, 2007",
+  "0:00 Intro", "1:00 Why dogs", "Show transcript", "In this video", "Chapters", "Transcript", "Search transcript",
+  "Chapter 1: Introduction",
+  "0:000 secondsمرحبا بكم في حلقة جديدة من البرنامج",
+  "0:2727 secondsاليوم نتحدث عن الكلاب في الشوارع",
+  "1:001 minuteكيف تعيش الكلاب معنا منذ آلاف السنين",
+  "Chapter 2: Why",
+  "1:011 minute, 1 secondوماذا يمكن أن نفعل",
+  "1:111 minute, 11 seconds(ضحك) هذا سؤال صعب",
+  "2:272 minutes, 27 secondsلكن الجواب بسيط",
+  "3:273 minutes, 27 secondsنحن نحب الكلاب",
+  "1:02:031 hour, 2 minutes, 3 seconds12 كلبا في كل شارع",
+  "39:49", "Be Braggalicious: Why Bragging Helps", "Sponsored",
+  "17:55", "Bring on the learning revolution!", "TED", "794K", "11y ago",
+].join("\n");
+const PAGE_LINES = [
+  [0, "مرحبا بكم في حلقة جديدة من البرنامج"], [27, "اليوم نتحدث عن الكلاب في الشوارع"],
+  [60, "كيف تعيش الكلاب معنا منذ آلاف السنين"], [61, "وماذا يمكن أن نفعل"], [71, "(ضحك) هذا سؤال صعب"],
+  [147, "لكن الجواب بسيط"], [207, "نحن نحب الكلاب"], [3723, "12 كلبا في كل شارع"],
+];
+// The same page as the copy's HTML: each line's time, label and words in elements of their own.
+const seg = (t, label, words) => `<div><macro-markers-panel-item-view-model role="button"><transcript-segment-view-model>`
+  + `<div aria-hidden="true" class="ytwTranscriptSegmentViewModelTimestamp">${t}</div>`
+  + `<div class="ytwTranscriptSegmentViewModelTimestampA11yLabel">${label}</div>`
+  + `<span class="ytAttributedStringHost" role="text">${words}</span></transcript-segment-view-model></macro-markers-panel-item-view-model></div>`;
+const PAGE_HTML = `<html><body><style>.x{color:red}</style><h1><span>قصة الكلاب في المدينة | برنامج</span></h1>`
+  + `<div id="description"><a href="/watch?v=Rjw1319nwrQ&amp;t=0s">0:00</a> Intro<br><a href="/watch?v=Rjw1319nwrQ&amp;t=60s">1:00</a> Why dogs</div>`
+  + `<div>Transcript</div><div>Search transcript</div><div>Chapter 1: Introduction</div>`
+  + seg("0:00", "0 seconds", "مرحبا بكم في حلقة جديدة من البرنامج")
+  + seg("0:27", "27 seconds", "اليوم نتحدث عن <b>الكلاب</b> في الشوارع")
+  + seg("1:00", "1 minute", "كيف تعيش الكلاب معنا منذ آلاف السنين")
+  + `<div>Chapter 2: Why</div>`
+  + seg("1:01", "1 minute, 1 second", "وماذا يمكن أن نفعل")
+  + seg("1:11", "1 minute, 11 seconds", "(ضحك) هذا سؤال صعب")
+  + seg("2:27", "2 minutes, 27 seconds", "لكن الجواب بسيط")
+  + seg("3:27", "3 minutes, 27 seconds", "نحن نحب الكلاب")
+  + seg("1:02:03", "1 hour, 2 minutes, 3 seconds", "12 كلبا في كل شارع")
+  + `<div><div>39:49</div><span>Be Braggalicious: Why Bragging Helps</span><div>Sponsored</div></div>`
+  + `<a href="/watch?v=abcdefghijk"><div>17:55</div><div>Bring on the learning revolution!</div></a></body></html>`;
+
+test("the whole YouTube page copied: only the transcript is kept, from its plain text or its HTML", () => {
+  for (const [how, r] of [["text", transcriptLines(PAGE, { duration: 3730, study: "ar" })],
+    ["html", transcriptLines("", { duration: 3730, study: "ar", html: PAGE_HTML })],
+    ["both", transcriptLines(PAGE, { duration: 3730, study: "ar", html: PAGE_HTML })]]) {
+    assert.equal(r.problem, "", how);
+    assert.equal(r.timed, true, how);
+    assert.deepEqual(r.lines.map((l) => [l.start, l.text]), PAGE_LINES, how);
+  }
+});
+
+test("labels run together with the words: the unit word is learnt from the paste, whatever the case of the words", () => {
+  // Lower-case words straight after "seconds" (Spanish captions), a singular "second", words that start alike.
+  const rows = [];
+  const words = ["hola a todos", "hoy hablamos de perros", "son muy buenos amigos", "the end of the show is near",
+    "There's a raft of research", "The second is that", "y también de gatos", "sí claro que sí"];
+  const times = ["0:05", "0:15", "0:25", "1:05", "1:15", "1:25", "2:01", "3:01"];
+  const labels = ["5 seconds", "15 seconds", "25 seconds", "1 minute, 5 seconds", "1 minute, 15 seconds",
+    "1 minute, 25 seconds", "2 minutes, 1 second", "3 minutes, 1 second"];
+  times.forEach((t, i) => rows.push(`${t}${labels[i]}${words[i]}`));
+  const r = transcriptLines(rows.join("\n"), { study: "es" });
+  assert.deepEqual(r.lines.map((l) => l.text), words);
+});
+
+test("a page copied with the transcript closed, and another video's page, are told apart from a transcript", () => {
+  const closed = PAGE.split("\n").filter((row) => !/^(?:\d+:)?\d+:\d\d\d/.test(row) && !/^Chapter/.test(row)).join("\n");
+  assert.equal(transcriptLines(closed, { duration: 3730, study: "ar" }).problem, "closed");
+  // (the copy's HTML says it is a YouTube page: its description's chapter times don't pass for a transcript)
+  const closedHtml = PAGE_HTML.replace(/<div><macro-markers[\s\S]*?<\/macro-markers-panel-item-view-model><\/div>/g, "");
+  assert.equal(transcriptLines(closed, { duration: 3730, study: "ar", html: closedHtml }).problem, "closed");
+  assert.equal(transcriptLines("", { duration: 3730, study: "ar", html: closedHtml }).problem, "closed");
+  // HTML to rows: elements apart, text inside a line together, marks decoded, scripts and styles gone.
+  assert.deepEqual(htmlRows("<div>a &amp; <b>b</b></div><div>&#1605;&#x0631;</div><script>x</script>").split("\n").map((r) => r.trim()).filter(Boolean),
+    ["a & b", "مر"]);
+  const popup = read("web/js/components/geminicaptions.js");
+  assert.match(popup, /That's another video's page/);
+});
 
 test("times: m:ss and h:mm:ss, nothing else", () => {
   assert.equal(timeOf("0:00"), 0);
@@ -98,7 +180,7 @@ test("the offer in the web app: pasting first on a computer, a short message on 
   assert.deepEqual(pick(blockedOffer({ web: true, paste: true, hasKey: true, seconds: 600 })), { primary: "paste", secondary: "gemini" });
   // Pasting has no length limit; Gemini's hour still holds.
   assert.deepEqual(pick(blockedOffer({ web: true, paste: true, hasKey: true, seconds: 7200, maxSeconds: 3600 })), { primary: "paste", secondary: null });
-  assert.match(blockedOffer({ web: true, paste: true }).text, /paste it here/);
+  assert.match(blockedOffer({ web: true, paste: true }).text, /paste them here/);
   assert.match(blockedOffer({ web: true, paste: true }).text, /doesn't try to get around/);
   const phone = blockedOffer({ web: true, phone: true, hasKey: false, seconds: 600 });
   assert.ok(phone.text.length < blockedOffer({ web: true }).text.length, "shorter than before");
@@ -113,8 +195,18 @@ test("a prototype, on a computer only, and kept as YouTube's own captions", () =
   assert.match(yt, /blocked && web && !phone && feature\("yt_paste"\)/);
   assert.match(yt, /kind: "manual"/);
   const popup = read("web/js/components/geminicaptions.js");
-  assert.match(popup, /Paste YouTube's transcript/);
   assert.match(popup, /youtube\.com\/watch\?v=\$\{encodeURIComponent\(video\.videoId\)\}/, "opens the video on YouTube's own page");
+  // As few clicks as can be (the owner, 2026-12-10): the main button opens YouTube, the whole page is copied, and a
+  // Ctrl+V anywhere in the popup (no box to click into) makes the lesson at once; the listeners go with the popup.
+  assert.match(popup, /Open the video on YouTube/);
+  assert.match(popup, /window\.open\(url, "_blank", "noopener"\)/);
+  assert.match(popup, /\$\{key\}A<\/b>, then <b>\$\{key\}C/);
+  assert.match(popup, /document\.addEventListener\("paste", onPaste\)/);
+  assert.match(popup, /document\.removeEventListener\("paste", onPaste\)/);
+  assert.doesNotMatch(popup, /<textarea/, "no box to paste into");
+  // Read by itself only when the learner has let Tamkeen read the clipboard, and only this video's page.
+  assert.match(popup, /state === "granted"/);
+  assert.match(popup, /if \(quiet && !ours\) return;/);
   // The phone and web builds copy web/js files by name: a missing one stops the popup from opening at all.
   assert.match(read("mobile/scripts/build-www.mjs"), /"js\/ytpaste\.js"/);
 });
