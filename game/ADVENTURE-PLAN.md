@@ -270,6 +270,49 @@ for more words.
   them back a line.
 - **Loops.** On "Go deeper", the doors' words are harder ones from your own cards, and they lead to the night versions.
 
+
+### 4.2 Each area's own look and feel (owner, 2026-12-10: "I want each area to be quite visually distinct and have its own assets and feel")
+**How Risk of Rain 2 does it.** Every environment has its own look and its own hazard or feature:
+- geysers that lift you in Wetland Aspect;
+- tar pots and pressure plates in Abandoned Aqueduct;
+- nests that summon a boss in Siren's Call;
+- heat lightning in Tenebrous Quagmire.
+
+Each also draws foes from **its own small pool**, about 4-6 basic kinds (https://riskofrain2.wiki.gg/wiki/Environments,
+https://riskofrain2.wiki.gg/wiki/Directors).
+
+**Tamkeen's rule for every area:**
+- **Ground:** 4-6 new ground tiles of its own, made with the same procedural recipes as the original grass, dirt and
+  water (ART-STYLE.md), so they match.
+- **Props:** 8-12 signature props.
+- **Landmark:** one set-piece you remember it by.
+- **Air:** ambient effects in the air.
+- **Weather and light:** its own weather and colour of light (`lighting-ui.js lightMap` and `pondscenes.js` weather).
+- **Hazard:** one area hazard that always warns before it acts.
+- **Foes:** 3 local foes of its own (section 6.5).
+- **Colours:** every colour from Resurrect 64. Each area leans on two or three ramps, so a screenshot tells you where
+  you are.
+- **Water:** areas that touch a fishing spot reuse its water colours and props from the pond rework.
+
+| Area | Feel | Main colours (Resurrect 64 ramps) | New ground | Signature props | Landmark | In the air | Area hazard (warning, then effect) |
+|---|---|---|---|---|---|---|---|
+| **Lantern bay shore** | salt, lamps, dusk | teal, tan sand, lamp gold | wet sand, rock pool, shingle, kelp bed | mooring posts, net poles, lobster pots (pond rework), beached rowboats, lantern buoys, driftwood arches, sea-glass | the dark old lighthouse on its rock | spray, gull shadows, lamp glow | **The tide:** a ripple line runs up the beach 5 s ahead, then low ground floods into shallows (slow) for 30 s, about every 90 s |
+| **Willow falls** | green, wet, loud | green, teal, white spray | mossy grass, roots, river stones, falls pool | willows, reeds, lily pads, plank footbridges, a water wheel, a fallen log bridge | the great falls with a cave behind (a secret) | spray, fireflies at dusk, a rainbow in the spray by day | **The current:** arrows on the water; river tiles push you downstream, and logs float past (dodge them) |
+| **Ember springs** | ash and steam | ash greys, lava red to gold, the dark green-teal mineral water (owner's pond pick) | ash, cooled crust, coals, lava, mineral pool | crags, steam vents, charred shrubs, stone basin rims, obsidian | a lava fall pouring into the teal spring, steam where they meet | drifting embers, heat shimmer, steam columns | **Vents:** a hiss and a glow 1.5 s ahead, then a burst of steam (hurt and push), in a rhythm you can learn |
+| **Stormwatch tarn** | wind and lightning | slate blue, heather olive, lightning yellow | heather, peat, slate shelf, tarn shallows | ruined watchtowers (pond rework), wind-bent pines, cairns, iron rods | the tallest watchtower with its lightning rod | slanting rain, mist, flashes | **Lightning:** marked spots crackle for 1.5 s, then strike; the iron rods draw strikes away from you |
+| **Crystal grotto** | dark, glittering, cold | deep blue, violet, crystal cyan, pink geodes | cave floor, crystal floor, still pool, glow-moss | stalactites, geodes, crystal clusters (exist), glow-worm threads | a geode chamber as big as a house | drips, crystal glints | **Darkness:** you see in a circle of light round your creature; crystals light up when hit, and some light stays |
+| **Mistmere** | fog, moon, marsh | violet (not the app's plum), moon white, blue caps | marsh, boardwalk, reed bed, black still water | broken arch, leaning standing stones, moon-white lilies, glowing blue caps (pond rework), sunken statues | a ring of standing stones (a secret) | rolling fog banks, wisps, moon glow | **Fog banks:** a wall of fog drifts across; inside it foes show only their eyes, and aim moments are shorter |
+| **Sunken dungeon** | stone, chains, torchlight | cool greys, torch orange, moss green | flooded floor, drain grates, moss on stone | chains, cages, statues (exist), sluice gates, drowned candles | a flooded crypt hall with a sunken stair | torch flicker, drips, dust | **Axes and spikes** (exist) and **water gates** that open and shut with a clank 2 s ahead |
+| **Old fort** | banners, walls, wind | warm stone, faded violet banners, iron | broken flagstones, rubble, scorched floor | the Collector's banners (violet, a jar sign), arrow slits, broken gate, siege cart, weapon racks (exist) | the keep with the Collector's banner on top | flags in the wind, ash | **Arrow slits:** a red line from a slit for 1 s, then bolts fly along it |
+| **Echo mines** | rails and echoes | browns, ore copper and green, lantern gold | rails, timber floor, ore vein rock, rubble | mine carts, timber props, ore heaps, lanterns on hooks, a winch | the great shaft with a lift | dust motes, swinging lantern light | **Carts:** a bell rings and the rails glow 2 s ahead, then a cart runs the line; **falling rock** under cracked roof (a shadow grows first) |
+| **The Archive** | ink and jars | ink black, violet jar-glow, parchment, wax red | ink-stained boards, parchment floor, ink pools | tall shelves (walls), ladders, book stacks, glowing word-jars, wax-sealed doors, giant quills | the Collector's reading hall of jars | floating letters, dust in jar-light | **Ink tide:** waves of ink roll across the floor (slow), with a dark line 2 s ahead; **toppling shelves** along a marked line |
+| *The Quiet Market* (hidden) | lanterns in the fog, calm | lantern gold, soft violet | packed earth, rugs | caravan wagons, stalls (exist), Muffle traders | the caravan's lantern tree | slow wisps | none (the clock stops) |
+| *The Lost Steps* (hidden) | snow, wind, old stone | snow white, cold blue, wisps | worn stone steps, snow (exists) | broken railings, carved milestones, a shrine | the view of where the fog came from | snowfall, wisps | none (the clock stops) |
+
+**Sound.** Each area gets its own ambience, made in code like the reveal's sounds: waves and gulls; the falls'
+roar; hissing vents; wind and thunder; drips and crystal chimes; frogs and an owl; chains and echo; flags; rail
+clicks; page rustle. No sound files are needed.
+
 ---
 
 ## 5. Items
@@ -401,8 +444,10 @@ Aim for about 80 items by the last phase (about 25 / 25 / 15 / 9 / 6 / 6).
   - It turns secret rooms behind cracked walls into **fog rooms** (word seal, section 7).
 - **Foe director**, while you play:
   - It earns points every second: `0.75 × (1 + 0.4 × fog)`.
-  - It spends them on wild creatures of the area's element, and on **elite foes** at ×6 cost.
-  - Wild creatures are built by `wildTeam()` with the area's element.
+  - It spends them on the area's own foes and the Collector's makings (section 6.5), and on **elite foes** at ×6
+    cost.
+  - Foes are their own kinds now, not the player's creatures. `wildTeam()` is used only for a rare "wild creature
+    lost in the fog" that can be befriended after the run (an idea for later, not planned).
   - At most **8 foes awake on the map** at once, because of phone performance.
 
 ### 6.3 Elites ("Fog-crowned" foes)
@@ -438,6 +483,101 @@ Aim for about 80 items by the last phase (about 25 / 25 / 15 / 9 / 6 / 6).
 - **Letters left when you leave** become a small heal, the way RoR2 turns unspent gold into experience, so you spend
   before you go.
 - **No Shrine of Chance**, because paying to maybe get nothing feels like gambling. No pay-to-continue, ever.
+
+
+### 6.5 Common foes: who they are, and each one's signature attack (owner, 2026-12-10: "various common enemies that confirm to our lore, each should have its standard gimmick attack, look to risk of rain for inspiration")
+**What Risk of Rain 2 teaches.** Each basic monster does **one** thing you learn to read: a warning, then the attack,
+then a clear way out.
+- The Stone Golem's laser tracks you for 3 s, and walls block it.
+- The Bighorn Bison scrapes its hooves for 1.5 s, then charges, and is stunned if it hits a wall.
+- The Jellyfish glows, then explodes.
+- The Clay Apothecary marks a red circle 1.5 s before its mortar lands.
+
+Each environment draws from its own small pool (about 4-6 basic kinds), so foes are part of a place's identity. Elites
+are a layer on top of any monster (×6 cost), not new monsters. A rare "family event" fills a whole stage with one
+family. (Each monster's page is linked below; the patterns: https://riskofrain2.wiki.gg/wiki/Directors,
+https://riskofrain2.wiki.gg/wiki/Monsters, https://riskofrain2.wiki.gg/wiki/Family_Events.)
+
+**The lore: two families** (decision 14):
+- **Fog-muddled locals.** Each area's own animals, lost in the Forgetting: fog-glazed violet eyes and a wisp of fog
+  on their backs. Beaten, the fog leaves them, their eyes clear, a few loose letters fall, and they run home. Nobody
+  is killed.
+- **The Collector's makings.** Servants the Word Collector **made out of stolen letters**: ink, paper, wax and glass
+  jars. They walk in every area, and there are more of them as the fog thickens. Beaten, they **come apart into loose
+  letters**, so they drop the most. This is the plain reason the currency exists.
+
+They must never look like the player's creatures:
+- no big friendly eyes;
+- their own silhouettes;
+- one sharp, readable shape each.
+
+Art direction: "detailed, cool, a splash of cute", eerie rather than scary for locals, stranger for the makings.
+
+**Rules for every signature attack:**
+- **Warning before the attack.** Every attack warns 0.6-2 s ahead with a shape on the ground (the raids' danger zones:
+  circles, lines, cones, rings with a gap, from `crowdbattle.js`) and a sound. Then it acts, and there is always a
+  way out: step aside, get behind a wall, leave the circle, or hit it first.
+- **One gimmick, plus a plain basic hit.**
+- **Foe-only moves.** These moves live in their own table, as raid boss moves do, so no creature can ever learn,
+  buy or be gifted them; a test checks it.
+- **Warnings stay up while the shield is up.** Foes don't attack during real flashcards (section 7). A warning
+  already on the ground stays where it is, but it can't hurt a shielded creature.
+
+**The Collector's makings (every area, 6 kinds):**
+| Foe | Role | Signature attack (warning → effect → way out) | Inspired by |
+|---|---|---|---|
+| **Inkling**: a blot of ink on four thin legs | swarm, melee | **Blot hop:** crouches 0.6 s, hops onto you, leaves an ink puddle that slows for 2 s. Step aside; don't fight in the ink | Beetle (https://riskofrain2.wiki.gg/wiki/Beetle) |
+| **Page wisp**: a torn page folded into a floating bird | fragile, ranged | **Paper cuts:** its edges glow 1.2 s while it aims, then 3 paper darts in a narrow fan. Trees and walls block them | Lesser Wisp (https://riskofrain2.wiki.gg/wiki/Lesser_Wisp) |
+| **Jar-keeper**: a walking glass jar, a trapped glow inside | tank | **Jar-light:** the lid rattles and a red line tracks you for 2 s, then the trapped light bursts along it. Break the line with a wall | Stone Golem (https://riskofrain2.wiki.gg/wiki/Stone_Golem) |
+| **Hush moth**: a moth of grey dust | area denial | **Hush dust:** a dust ball shows over its head for 2 s, then it's thrown; the cloud lasts 6 s, and inside it your cooldowns run at half speed. Leave the cloud | Mini Mushrum (https://riskofrain2.wiki.gg/wiki/Mini_Mushrum) |
+| **Wax seal**: a blob of red sealing wax with a stamp face | splitter | **Stamp:** a red ring under you for 1 s, then a stamp. Beaten, it splits into 2 small seals, then 4 drips | Gup (https://riskofrain2.wiki.gg/wiki/Gup) |
+| **Quill knight**: a tall quill with ink-stained plates (tier 3 and later) | elite-like bruiser | **Inkline:** plunges its nib; a line of ink spikes races toward you along the ground. Step sideways | Beetle Guard's Sunder (https://riskofrain2.wiki.gg/wiki/Beetle_Guard) |
+
+**Local foes (3 an area):**
+| Area | Foe | Role | Signature attack (warning → effect → way out) | Inspired by |
+|---|---|---|---|---|
+| Lantern bay shore | **Lampshell**: a crab wearing a broken lantern glass | burrowed mortar | buries in the sand; lobs barnacle balls whose landing rings show 1.5 s ahead. Keep moving, or rush it | Hermit Crab (https://riskofrain2.wiki.gg/wiki/Hermit_Crab) |
+| Lantern bay shore | **Tide jelly**: a jellyfish drifting over the sand | floating exploder | drifts close, glows brighter for 1 s, then pulses a water ring. Step out of the ring, or beat it first | Jellyfish (https://riskofrain2.wiki.gg/wiki/Jellyfish) |
+| Lantern bay shore | **Fog gull** | flier | circles high; its shadow marks a line on the ground, then it dives along it. Step off the line | Alloy Vulture (https://riskofrain2.wiki.gg/wiki/Alloy_Vulture) |
+| Willow falls | **Thornhog**: a hedgehog of brambles | charger | scrapes and lowers its head for 1.2 s, rolls as a thorn ball in a straight line; dizzy for 2 s if it hits a tree. Sidestep, then hit it | Bighorn Bison (https://riskofrain2.wiki.gg/wiki/Bighorn_Bison) |
+| Willow falls | **Puffcap**: a walking mushroom | healer | plants itself and grows a ring of moss that heals the foes in it. Beat it first | Mini Mushrum's healing ring (https://riskofrain2.wiki.gg/wiki/Mini_Mushrum) |
+| Willow falls | **Lily leaper**: a frog with a lily-pad hat | leaper | croaks for 0.8 s; a splash mark appears where it will land, then it leaps. Leave the mark | Lynx Berserker (https://riskofrain2.wiki.gg/wiki/Lynx_Berserker) |
+| Ember springs | **Cinder newt** | spitter | its throat glows for 0.6 s, then a slow fireball. Strafe | Lemurian (https://riskofrain2.wiki.gg/wiki/Lemurian) |
+| Ember springs | **Ember tick** | kamikaze | swells and flashes, leaps and pops into a small fire patch, costing itself half its health. Dodge the landing | Larva (https://riskofrain2.wiki.gg/wiki/Larva) |
+| Ember springs | **Vent toad** | ambusher | the ground shimmers in a ring under you for 1 s, then it bursts up from below; it also lobs lava blobs that burn the ground. Keep moving | Scorch Worm (https://riskofrain2.wiki.gg/wiki/Scorch_Worm) |
+| Stormwatch tarn | **Static sprite** | ranged, slippery | sparks over its head for 1 s, then a slow homing ball you can't shoot down; when hit, it blinks away. Outrun the ball | Child (https://riskofrain2.wiki.gg/wiki/Child) |
+| Stormwatch tarn | **Storm ram** | ring wave | rears up for 1 s, then a ring of lightning rolls outward with one gap. Run through the gap | the raids' ring wave with a gap |
+| Stormwatch tarn | **Tower rook** | perched flier | clangs; three lightning marks appear and drop one by one on where you are. Keep moving | Brass Contraption (https://riskofrain2.wiki.gg/wiki/Brass_Contraption) |
+| Crystal grotto | **Geode beetle** | armoured | curls up: hits from the front bounce off, then it uncurls into a roll. Hit it from the side or as it uncurls | Beetle Guard's armour (https://riskofrain2.wiki.gg/wiki/Beetle_Guard) |
+| Crystal grotto | **Glow bat** | erratic flier | flits about at random; a quick shriek cone (0.4 s warning) pushes you back. Read its glow | Blind Pest (https://riskofrain2.wiki.gg/wiki/Blind_Pest) |
+| Crystal grotto | **Crystal lurker** | wall turret | grows out of a cave wall; shrinks for 1 s, then fires a homing crystal shard. Hide behind rock | Void Barnacle (https://riskofrain2.wiki.gg/wiki/Void_Barnacle) |
+| Mistmere | **Lure wisp** | blinker | blinks toward you in a zig-zag, leaving fading afterimages, then a double slash. Listen for the chime, then move | Imp (https://riskofrain2.wiki.gg/wiki/Imp) |
+| Mistmere | **Bog maw** | sleeping turret | sleeps under the marsh as a ring of bubbles until you're close, then rises, charges 1 s and spits. Go round, or wake it on purpose | Alpha Construct (https://riskofrain2.wiki.gg/wiki/Alpha_Construct) |
+| Mistmere | **Moon moth** | slow heavy flier | charges an orb in each wing for 2 s; each bursts in a wide circle. Get out of both | Greater Wisp (https://riskofrain2.wiki.gg/wiki/Greater_Wisp) |
+| Sunken dungeon | **Empty helm**: armour with only fog inside | sweeper | winds up for 1 s, then sweeps its chain round in a circle with a gap. Step into the gap | Clay Templar's wind-up (https://riskofrain2.wiki.gg/wiki/Clay_Templar) |
+| Sunken dungeon | **Grate rats** | pack biters | dart out of drains in twos and threes with quick short lunges. Keep them in front of you | Blind Vermin (https://riskofrain2.wiki.gg/wiki/Blind_Vermin) |
+| Sunken dungeon | **Gargoyle** | stone ambusher | still as a statue, then leaps toward you and slams (a shadow grows for 1 s). Leave the shadow | Parent (https://riskofrain2.wiki.gg/wiki/Parent) |
+| Old fort | **Banner bearer** | support | plants a Collector's banner; foes in its ring take less damage. Knock the banner down first | Mending elites (https://riskofrain2.wiki.gg/wiki/Monsters) |
+| Old fort | **Crossbow scarecrow** | turret | a red line from its bow for 1 s, then a bolt along it. Step off the line | the Stone Golem's line warning |
+| Old fort | **Shield guard** | blocker | its shield blocks from the front; a bash pushes you back. Circle round it | Beetle Guard (https://riskofrain2.wiki.gg/wiki/Beetle_Guard) |
+| Echo mines | **Echo bat** | copycat (Tamkeen's own idea) | hangs upside down and **repeats your last move back at you** 1 s later, shown first as a faint copy. Don't stand where you just attacked | none (new) |
+| Echo mines | **Cave grub** | bomb layer | lays a line of rock bombs that pop 1 s later; beaten, it rumbles for 2 s and dust falls in a wide circle. Run | Void Reaver (https://riskofrain2.wiki.gg/wiki/Void_Reaver) |
+| Echo mines | **Ore slinger** | mortar | slams the ground; a red circle marks a falling rock 1.5 s later. Leave the circle | Clay Apothecary (https://riskofrain2.wiki.gg/wiki/Clay_Apothecary) |
+| The Archive | **Index mites** | swarm | tiny letter-shaped mites in crowds; each nips and runs. Keep moving | Gip (https://riskofrain2.wiki.gg/wiki/Gup) |
+| The Archive | **Shelf golem** | heavy | charges 3 s, then fires a wavy line of ink balls. Read the wave and step through | Lunar Chimera (Golem) (https://riskofrain2.wiki.gg/wiki/Lunar_Chimera_(Golem)) |
+
+Links are to the Risk of Rain 2 wiki.
+
+**Total: 6 makings + 29 locals = 35 kinds** (decision 15). They're built area by area, so phase 1 needs only 5:
+Inkling, Page wisp, Thornhog, Puffcap and Lily leaper.
+
+**Mixing.** Each area's foe director draws from its 3 locals plus the makings: early on mostly locals, and more
+makings as the fog thickens. Rarely, a **fog bank** (RoR2's family event): one line at the start of an area ("The ink
+runs thick here...") and that area fills with one family only, for example an Inkling swarm.
+
+**Elites** (section 6.3) crown any of these, so 35 kinds × 6 crowns gives lots of variety from little art.
+
+**Guardians** (Waystone bosses) stay as in section 4. They're bigger, with 3-4 attacks, like the raid bosses.
 
 ---
 
@@ -616,7 +756,7 @@ shapes, no doubles.
 
 | Group | What | Rough count |
 |---|---|---|
-| Areas | the 12 existing themes cover most areas; **new**: Archive theme (floor, wall, shelves, jar props, rugs, broken-jar decals) and Echo mines (rails, carts, lantern beams) | ~2 tile sets, ~25 props |
+| Areas (owner: each its own look) | per area: 4-6 new ground tiles (procedural recipes, ART-STYLE.md), 8-12 signature props, 1 landmark, 2-3 ambient effects, the hazard's art (tide line, vents, lightning marks, fog bank, ink tide, carts...) × 10 areas; the existing themes give the base | ~50 tiles, ~100 props, 10 landmarks, ~30 FX strips |
 | Waystone | dormant, waking (4 frames), lit (4 frames), beam | 1 prop, ~10 frames |
 | Chests | satchel, big chest, sealed vault, Muffle cart (each closed, opening 3 frames, open) | 4 × ~5 frames |
 | Shrines and places | word shrine, brazier of challenge, Muffle forge, scrap pile, cauldron, fog altar, fog wall (uses fog_wisps), camp fire, doors (2 kinds), portal | ~11 props, ~40 frames |
@@ -632,12 +772,13 @@ shapes, no doubles.
 | Guardians | reuse Si'lat, Ifrit, Marid, Nasnas, Mumbler, Static, Blank Page; **new**: Tide leviathan (walking form), Geode warden, each idle / attack / hurt / down at 96 px | 2 new × 4 strips |
 | The Word Collector | 128 px: idle, cast, hurt, flee, and jar-smash FX | ~5 strips |
 | FX | letter drop, pickup, seal breaking, waystone beam, fog clearing, burn, shock, root, stun, echo ring | ~10 strips |
-| Wild foes | none new: built from creature parts as today | 0 |
+| **Common foes** | 35 kinds (section 6.5), each idle 4, move 4, warning 3, attack 4, hurt 2, leave/come apart 5 frames (about 22); small 32 px, medium 48 px, big 64 px; each with its warning shape and a fog-lifting or letters-bursting effect | ~770 frames |
 | Screens | area HUD (clock, label, letters, item strip), item pickup card, Item book, door choice, run summary, camp | 6 screens (code, DESIGN.md) |
 | Words | ~50 item names + descriptions + story lines, ~10 area names, ~40 Muffle lines, UI strings; 18 languages | ~600 strings |
 | Sound | synthesised in code like reveal.js | 0 files |
 
-About 250 new pictures or strips in all. Most is small (16 px icons); the big pieces are 3 bosses and 2 tile sets.
+About 1,500 frames in all, most of them foes (about 770) and area pieces. It's the biggest art job in Tamkeen so
+far, which is why it's built area by area: each phase ships only the areas and foes it uses. Most is small (16 px icons); the big pieces are 3 bosses and 2 tile sets.
 
 ---
 
@@ -664,6 +805,7 @@ About 250 new pictures or strips in all. Most is small (16 px icons); the big pi
 | `advbattle.js` | The trick from `crowdbattle.js`, the other way round. One arena (the whole area). Your team's `newLiveBattle` fights a **stand-in**. When a foe comes close, its health and stats are copied into the stand-in, and copied back out when it leaves or falls. Foes that aren't engaged walk on the map as plain walkers. Later, packs = several stand-ins (decision 6) |
 | `adventure-ui.js` | Drives `runLiveBattle` through `setup.net`, as `raidlive.js practiceNet` does. Draws the HUD, the props and the fog. Docks the reviewer for seals and Waystones |
 | `advbook.js` + `advbook-ui.js` | The Item book: which items have been seen, story lines, best depth (no creature ranks) |
+| `advfoes.js` (pure) | `FOES` (family, area, size, stats, basic hit, signature attack, art) and their **foe-only moves** (kept out of `data.js` MOVES, like raid `BOSS_MOVES`; a test checks no creature can hold one). Warnings use the raids' zone shapes. A few new move behaviours: split on defeat, sleep-until-near, wall turret, healing ring, banner, front shield, echo of the player's last move |
 | `advsecrets.js` (pure) | Secrets, side maps, systems and puzzle state; the puzzle rules (which use real cards, which use game words) |
 | `advparty.js` | Co-op over `partylive.js` (as raids): lobby calls, the host's picture of the run, guests' controls, checks on everything arriving |
 
@@ -671,6 +813,8 @@ About 250 new pictures or strips in all. Most is small (16 px icons); the big pi
 - **`livebattle.js`:**
   - add an optional `hooks` option (onHit, onHurt, onFaint, onWin, cooldown and hold multipliers);
   - add a "no foe engaged" state, so you can walk with nothing to fight;
+  - draw a foe as a single sprite strip at its own size: today the raid boss path (`drawBoss`, `livebattle-ui.js:1126`)
+    does this for the foe side, and Adventure foes use the same path;
   - add a **shielded** flag: no damage from any source while it's on (the energy shield). This is like raids'
     "standing still in a question", but nothing lands.
   - Both default to "do nothing", so every other mode plays exactly as now.
@@ -721,9 +865,9 @@ About 250 new pictures or strips in all. Most is small (16 px icons); the big pi
 
 | Phase | Flag | What's playable | Rough size |
 |---|---|---|---|
-| **1. One area** | `adventure` | Camp → Willow falls (forest map) → walk, 6-10 roaming wild foes, 1 v 1 fights where you stand, the energy shield during cards, loose letters, satchels (letters + 1 card) with the 16 Commons, a Waystone with 5 real cards, the Si'lat guardian, run summary, Item book | the engine pieces (advbattle, hooks, walk-with-no-foe), ~25 icons, Waystone + satchel art |
+| **1. One area** | `adventure` | Camp → Willow falls (forest map) → walk, 6-10 roaming wild foes, 1 v 1 fights where you stand, the energy shield during cards, loose letters, Willow falls' own ground, props and falls, its current hazard, 5 foes (Inkling, Page wisp, Thornhog, Puffcap, Lily leaper), satchels (letters + 1 card) with the 16 Commons, a Waystone with 5 real cards, the Si'lat guardian, run summary, Item book | the engine pieces (advbattle, hooks, walk-with-no-foe), ~25 icons, Waystone + satchel art |
 | **2. The run** | `adventure` | 3 areas (tier 1-3 placeholders on existing themes), fog clock and label, difficulty level choice, big chests, Uncommons, word shrines, sealed vaults, the two doors with their words, "Switch your words?" after each area, save at Waystones, the cauldron at camp, the first secrets (cracked walls, side caves, word stones, meaning floor) | ~15 icons, shrine and vault art, sims |
-| **3. The six spots** | `adventure_spots` | all six fishing-spot areas with their light and weather, their guardians (raid art + 2 new), Legendary and Guardian items, elites, Muffle carts, forges, scrap | 2 bosses, ~20 icons, crowns |
+| **3. The six spots** | `adventure_spots` | all six fishing-spot areas with their own ground, props, landmark, hazard and 3 local foes each, the other makings, their light and weather, their guardians (raid art + 2 new), Legendary and Guardian items, elites, Muffle carts, forges, scrap | 2 bosses, ~20 icons, crowns |
 | **4. Deep places** | `adventure_deep` | the dungeon, fort and Echo mines (tier 4), fog walls on secret rooms, secret systems (tunnels, lantern chain, tide gates) and the other puzzles, the camp fire, relics (the owner said yes), the Quiet Market, the fogged and sealed doors | mines theme, relic art |
 | **5. The Archive** | `adventure_archive` | the Archive, the Word Collector, **the Collector's skins**, Fog altars and Fog-touched items, Echo items, the Lost Steps, "Go deeper" loops and night variants |
 | **6. Together** | `adventure_party` | friends and guild-mates join (decision 13), the lobby SQL (v31), shared Waystones, the access-table row | lobby, host pictures, checks, Realtime load test | Archive theme, Collector art, lore lines |
@@ -797,3 +941,9 @@ lore explanation and maybe some more creative ideas 10 yes"
 
 The pictures are in the main chat's notes folder:
 `C:\Users\chris\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\side-session-notes\local_baaec0af-0d45-4a10-82e7-e6890f9401b9\adventure-mode\`
+
+### New, waiting for the owner (pictures 14-15), from his message of 2026-12-10 about distinct areas and lore foes
+| # | Question | Options | My pick |
+|---|---|---|---|
+| 14 | Who are the common foes? | A **two families**: each area's fog-muddled animals + the Collector's makings made of stolen letters, in every area / B only fog-muddled copies of the game's own creatures (little new art, but they look like your pets) / C only the Collector's makings everywhere | **A** |
+| 15 | How many kinds of common foe? | A **3 local per area + 6 makings (35)**, built area by area / B 2 local + 4 makings (22) / C 5 local + 8 makings (53) | **A** |
