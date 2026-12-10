@@ -1,0 +1,2 @@
+# What is new in v0.90.2 (web/js/whatsnew.js).
+d986efcd	새 학습 팁 두 가지: 교과서를 Tamkeen에서 읽고, 각 단어의 뜻을 그 문장 속에서 알아보세요

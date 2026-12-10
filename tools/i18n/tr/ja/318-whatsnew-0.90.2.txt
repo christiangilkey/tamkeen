@@ -1,0 +1,2 @@
+# What is new in v0.90.2 (web/js/whatsnew.js).
+d986efcd	新しい学習のヒントが2つ：教科書を Tamkeen で読もう、そして単語の意味をその文の中で確かめよう

@@ -1,0 +1,2 @@
+# What is new in v0.90.2 (web/js/whatsnew.js).
+d986efcd	Due nuovi consigli di studio: leggi il tuo libro di testo in Tamkeen e ottieni il significato di ogni parola nella sua frase

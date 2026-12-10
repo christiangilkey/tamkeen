@@ -14,6 +14,10 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.90.2 — 2026-12-10
+
+- **Improved:** **Two new tips in Settings → About → Best practices.** Reading now starts with: put your textbook in My files and follow it in class. Add your course PDFs and textbook files in Content → My files, open them in class, and tap a word and press Save to keep it for later. A second new tip: get each word's meaning in its own sentence by adding a free Gemini key in Settings → Word definitions and picking AI explanations.
+
 ## v0.90.1 — 2026-12-10
 
 - **Fixed:** **Reels from your Instagram saves list again when Instagram won't say who is signed in.** Listing a collection could stop with "Couldn't tell which Instagram account is signed in", because Instagram is retiring the one address Tamkeen asked, a few accounts at a time. A collection found on your Saved page now goes straight to its address without asking, and otherwise Tamkeen tries four ways to read your username from the signed-in page, then the name it last read for that same account. The phones get the same four ways.

@@ -1,0 +1,2 @@
+# What is new in v0.90.2 (web/js/whatsnew.js).
+d986efcd	Dalawang bagong tip sa pag-aaral: basahin ang iyong textbook sa Tamkeen, at kunin ang kahulugan ng bawat salita sa sarili nitong pangungusap

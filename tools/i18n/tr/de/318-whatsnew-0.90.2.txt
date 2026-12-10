@@ -1,0 +1,2 @@
+# What is new in v0.90.2 (web/js/whatsnew.js).
+d986efcd	Zwei neue Lerntipps: Lies dein Lehrbuch in Tamkeen und hol dir die Bedeutung jedes Wortes in seinem eigenen Satz

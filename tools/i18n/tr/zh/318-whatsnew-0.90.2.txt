@@ -1,0 +1,2 @@
+# What is new in v0.90.2 (web/js/whatsnew.js).
+d986efcd	两条新的学习提示：在 Tamkeen 里读你的课本，并在句子中查看每个词的意思

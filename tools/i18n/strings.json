@@ -39930,6 +39930,11 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "d986efcd",
+  "k": "Two new study tips: read your textbook in Tamkeen, and get each word's meaning in its own sentence",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "73726c0e",
   "k": "Reels from your Instagram saves list again, and new cards get a picture by themselves",
   "f": "web/js/whatsnew.js"
