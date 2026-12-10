@@ -30,6 +30,13 @@ export const BEST_PRACTICES = "#/settings?s=about&show=bestpractices";
 const DLPT = "What the DLPT and OPI test";
 export const BEST = [
   { id: "reading", title: "Reading scores (DLPT)", tips: [
+    // The owner (2026-12-10): "stress the uploading your material PDFs to files ... and state that you can follow it
+    // during class with your actual textbook files to save words for later". First in Reading, marked "Start here" like
+    // Listening's first tip. "Save" is the word popup's own button (wordbubble.js). Its study backs the tapping (a
+    // meaning one tap away while reading); no study is cited for using it in class, and the "why" claims only the tapping.
+    { star: true, do: "Put your textbook in My files and follow it in class.", why: "Seeing a word's meaning while you read helps you understand it and learn the word.",
+      how: "Add your course PDFs and textbook files in Content → My files. Open them in class to follow along with your real textbook. Tap a word you don't know and press Save to keep it for later.",
+      cite: [{ who: "Abraham, 2008", sec: "Tap a word for its meaning" }] },
     { do: "Learn the most common words first.", why: "Common words show up in almost everything you read.",
       how: "Go to Content → Words. Save the ones you don't know.",
       cite: [{ who: "Nation, 2006", sec: "The most common words first" }] },
@@ -39,6 +46,14 @@ export const BEST = [
     { do: "Guess the meaning before you turn the card.", why: "Pulling a word out of your memory makes it stick.",
       how: "Say the meaning in your head first. Then turn the card.",
       cite: [{ who: "Karpicke & Roediger, 2008", sec: "Recall before you see the answer" }] },
+    // The owner (2026-12-10): "explain how you can get vocabulary definitions in context by adding a free Gemini key".
+    // Settings → Word definitions (aisetup.js): the default, Dictionary first, asks the AI only about words the
+    // dictionary lacks, so the tip says to pick AI explanations. "Free" only as the app puts it (keyhelp.js: "Gemini has
+    // a free allowance, so you can start without a payment card"). Its study: a meaning written for that very passage,
+    // beside it (a marginal gloss), against looking the word up in a dictionary.
+    { do: "Get each word's meaning in its own sentence.", why: "A meaning that fits the sentence, right beside it, helps you learn the word.",
+      how: "Go to Settings → Word definitions. Pick AI explanations and Gemini (Google). Press Get your Gemini API key and paste it in. Gemini has a free allowance, so you don't need a payment card.",
+      cite: [{ who: "Hulstijn et al., 1996", sec: "Tap a word for its meaning" }] },
     { do: "Read lots of easy things.", why: "Reading a lot of easy text makes you a better reader.",
       how: "Open a book or web page where you know most words. Read for 10 minutes.",
       cite: [{ who: "Nakanishi, 2015", sec: "Material you choose yourself" }] },
