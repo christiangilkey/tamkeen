@@ -10,8 +10,8 @@ creatures and nothing can hurt them. The last area is the Word Collector's Archi
 gone, but every item you have found stays in your **Item book**. You keep the usual rewards from the cards you
 answered, coins from the fights, and, for beating the Word Collector, special skins. Areas follow the six fishing spots, then add caves, a dungeon and a fort.
 
-Nothing here is built yet. **The owner answered decisions 1-10 on 2026-12-10** (section 14). Three new pictures
-(11-13) wait for him.
+Nothing here is built yet. **The owner answered decisions 1-10 on 2026-12-10** (section 14). He answered
+11-13 the same day: Loose letters, all three door ideas, up to 4 players together.
 
 The owner's words (2026-12-10): "I want an adventure mode where the player cn go around exploring areas and it get more
 powerful collection items and it will be like a roguelke using he current battle type movement already, But therewill be
@@ -144,7 +144,7 @@ That a new equipment replaces the old one is only partly confirmed.
 | Risk of Rain 2 | Tamkeen Adventure | Why it fits or changes |
 |---|---|---|
 | Clock-driven difficulty | **The Fog clock**: the fog thickens each minute; label "Mist → Haze → Fog → Thick fog → Murk → Deep fog → The Forgetting" | Lore fit. **The clock stops while you answer cards**, so studying is never punished |
-| Gold from kills, chests cost gold × coeff^1.25 | **Loose letters** (decision 11): the stolen letters a fog-muddled creature drops when the fog leaves it; run-only | No money and no coins inside the run; nothing is ever bought with real money |
+| Gold from kills, chests cost gold × coeff^1.25 | **Loose letters** (the owner chose it, decision 11): the stolen letters a fog-muddled creature drops when the fog leaves it; run-only | No money and no coins inside the run; nothing is ever bought with real money |
 | White / green / red / yellow / lunar / void | Common / Uncommon / Legendary (the loot.js tier names and colours) / Guardian / Fog-touched / Echo | Same names as the rolls already use |
 | Stacking linear, hyperbolic, exponential | The same three rules, written on every item card | Readable growth |
 | Teleporter + boss + 90 s hold | **Waystone**: wake it with **real flashcards**, then its guardian comes | The owner's "things which require actual review cards" |
@@ -260,7 +260,7 @@ for more words.
 - The element sign of most foes there, and its weather (rain, steam, fog).
 - A glimpse through the arch: the guardian's silhouette and how many chests the stone "remembers".
 
-**More ideas (decision 12 asks which to use):**
+**More ideas (the owner chose all three, decision 12 C):**
 - **A fogged door.** Once in a while, one of the two names is still under fog: you don't know where it goes, but the
   area behind it is richer (one more big chest, a harder guardian). This is Risk of Rain 2's risk-for-reward feeling.
 - **A sealed third door.** At most once a run, a third arch stands sealed in purple fog. Three real cards open it, and
@@ -541,7 +541,7 @@ dungeon theme) with 1-3 chests, sometimes an elite guarding them. The clock keep
 
 ### 7.2 Playing together (owner, 2026-12-10: "your friends and or guild can join")
 - **Who.** Friends and guild-mates join a run as they join raids: one opens, the others join while it gathers. Size:
-  decision 13 (my pick: up to 4, like Risk of Rain 2).
+  **up to 4 players**, like Risk of Rain 2 (the owner chose it, decision 13).
 - **How it's built.** The raid's own link (`partylive.js`): the opener's device runs the run, the others send their
   controls, and everything arriving is checked. The lobby is a small new SQL file, the next free number (v31 by the
   notes), modelled on `v23-raid-live.sql`:
@@ -788,12 +788,12 @@ intense the longer you go like in risk of rain 6 C but your friends and or guild
 can be won from beating the final boss (they must be very cool) 8 final boss 9 choose one of two doors (this must get a
 lore explanation and maybe some more creative ideas 10 yes"
 
-### New, waiting for the owner (pictures 11-13)
-| # | Question | Options | My pick |
+### Answered by the owner, 2026-12-10 (pictures 11-13): "11 loose letters, 12 c, 13 A"
+| # | Question | Options | The owner's answer |
 |---|---|---|---|
-| 11 | What do foes drop (the lore currency)? | A **Loose letters**: the stolen letters fall out when the fog leaves a creature / B Wisp-lights: the fog's wisps turn to light / C Word-crumbs: crumbs of sleeping words | **A** |
-| 12 | Which door ideas go in? | A two word-arches only / B + a fogged mystery door now and then / C B + a sealed third door once a run, to a hidden place | **C** |
-| 13 | How many can play together? | A up to 4, like Risk of Rain 2 / B up to 8, like raids / C 2 only | **A** |
+| 11 | What do foes drop (the lore currency)? | A **Loose letters**: the stolen letters fall out when the fog leaves a creature / B Wisp-lights: the fog's wisps turn to light / C Word-crumbs: crumbs of sleeping words | **A: Loose letters** |
+| 12 | Which door ideas go in? | A two word-arches only / B + a fogged mystery door now and then / C B + a sealed third door once a run, to a hidden place | **C: all three** |
+| 13 | How many can play together? | A up to 4, like Risk of Rain 2 / B up to 8, like raids / C 2 only | **A: up to 4** |
 
 The pictures are in the main chat's notes folder:
 `C:\Users\chris\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\side-session-notes\local_baaec0af-0d45-4a10-82e7-e6890f9401b9\adventure-mode\`
