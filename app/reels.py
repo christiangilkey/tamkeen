@@ -168,9 +168,15 @@ def remember_username(user_id: str, name: str) -> None:
 
 
 def known_username(user_id: str) -> str:
-    """The name last read for Instagram account number `user_id`, or "" (never another account's)."""
-    me = load()["me"]
-    return me["name"] if user_id and me.get("id") == str(user_id) else ""
+    """The name last read for Instagram account number `user_id`, or "" (never another account's).
+    Before any name was remembered (as on the first run after v0.90.0), the name in the addresses of
+    the collections found on this computer's Saved page, if they all agree: that is whose saves they are."""
+    state = load()
+    me = state["me"]
+    if me:
+        return me["name"] if user_id and me["id"] == str(user_id) else ""
+    names = {c["path"].split("/")[1].lower() for c in state["collections"] if c["path"]}
+    return names.pop() if user_id and len(names) == 1 else ""
 
 
 _COLLECTION_PATH = re.compile(r"^/[A-Za-z0-9._]{1,30}/saved/[^/?#]{1,200}/(\d{5,25})/?$")

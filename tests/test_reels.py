@@ -529,6 +529,22 @@ def test_the_signed_in_name_is_remembered_for_when_instagram_wont_say(world, mon
         assert reels._clean_me(bad) == {}
 
 
+def test_before_any_name_is_remembered_the_saved_collections_say_whose_they_are(world, monkeypatch):
+    # The owner after v0.90.0: nothing remembered yet, Instagram silent, but collections found on the Saved page
+    # (their addresses hold his username) and others found only by the phone (no address).
+    from app import reels_worker
+    _drive, a, _b = world
+    monkeypatch.setattr(reels_worker, "_js", lambda window, script: "4242" if script.endswith("userId()") else "")
+    monkeypatch.setattr(reels_worker, "_ask", lambda window, script, seconds=30: "")
+    with a:
+        reels.remember_collections(SAVED_LINKS)
+        assert reels_worker._username(None, "") == "me.name"
+        assert reels.load()["me"] == {}, "a name not read from the page isn't remembered as that account's"
+        reels.remember_username("99", "someone.else")  # another account has been seen in the window since
+        assert reels.known_username("4242") == ""
+        assert reels.known_username("99") == "someone.else"
+
+
 def test_collections_found_on_one_device_reach_the_other(world):
     drive, a, b = world
     with a:

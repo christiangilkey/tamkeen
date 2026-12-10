@@ -1342,6 +1342,9 @@ locked by the running app and the browser pane isn't signed in, so it was tried 
   a collection read from the Saved page has its whole path, so listing it no longer asks at all.
 - `reels_worker._username(window, hook)` remembers `{id, name}` in the reels state (`me`, this computer only) and
   falls back to it only for the same account number.
+  Before any name is remembered (the first run after v0.90.0), `reels.known_username` takes the name in the addresses
+  of the collections found on the Saved page, if they all agree (not remembered as that account's). The owner's 18
+  collections: 5 have addresses ("spanish transcribe" among them, so listing it never asks), 13 came from the phone.
 - If Instagram also retires `/api/v1/media/<id>/info/`, `_details` / `_video_address` (computer) and the phone's jobs
   that use it lose the maker and the video address quietly; watch for that next.
 - Tests: `tests/js/instagram-whoami.test.mjs` (both scripts, 13), `tests/test_reels.py` (2).
