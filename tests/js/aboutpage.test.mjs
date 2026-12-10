@@ -34,7 +34,7 @@ test("every Best practices tip cites at least one study", () => {
   const src = read("web/js/components/aboutpage.js");
   const tips = (src.match(/\{ (?:star: true, )?do: "/g) || []).length;
   const cited = (src.match(/cite: \[\{ who: /g) || []).length;
-  assert.equal(tips, 16, "three scores, five tips each, and Reading's textbook tip (the owner, 2026-12-10)");
+  assert.equal(tips, 17, "three scores, five tips each, and Reading's textbook and Gemini tips (the owner, 2026-12-10)");
   assert.equal(cited, tips, "each tip has its citation");
 });
 
@@ -74,4 +74,18 @@ test("Reading tells students they can read their own textbook in My files (the o
   const reading = src.slice(src.indexOf('id: "reading"'), src.indexOf('id: "listening"'));
   assert.match(reading, /do: "Read your textbook in Tamkeen\."/);
   assert.match(reading, /Content → My files\. Press \+ and add your textbook's PDF or Word file\./);
+});
+
+test("Reading explains meanings in context with a Gemini key, in the app's own words (the owner, 2026-12-10)", () => {
+  const src = read("web/js/components/aboutpage.js");
+  const reading = src.slice(src.indexOf('id: "reading"'), src.indexOf('id: "listening"'));
+  assert.match(reading, /do: "Get each word's meaning in its own sentence\."/);
+  // The steps name the real controls (components/aisetup.js, definer.js) and "free" only as keyhelp.js says it.
+  const setup = read("web/js/components/aisetup.js"), definer = read("web/js/definer.js"), help = read("web/js/components/keyhelp.js");
+  assert.match(reading, /Settings → Word definitions\. Pick AI explanations and Gemini \(Google\)\. Press Get your Gemini API key/);
+  assert.match(read("web/js/components/settingsui.js"), /title: "Word definitions"/);
+  assert.match(setup, /<strong>AI explanations<\/strong>/);
+  assert.match(definer, /label: "Gemini \(Google\)"/);
+  assert.match(setup, /`Get your \$\{info\.short\} API key ↗`/);
+  assert.match(help, /Gemini has a free allowance, so you can start without a payment card/);
 });

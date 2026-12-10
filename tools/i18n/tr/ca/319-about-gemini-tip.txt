@@ -1,0 +1,3 @@
+58962966	Mira el significat de cada paraula a la seva frase.
+b87d23da	Un significat que encaixa amb la frase, just al costat, t'ajuda a aprendre la paraula.
+f368dede	Ves a Configuració → Definicions de paraules. Tria Explicacions amb IA i Gemini (Google). Prem Obtén la teva clau d'API (Gemini) i enganxa-la. Gemini té una quota gratuïta, així que no cal cap targeta de pagament.

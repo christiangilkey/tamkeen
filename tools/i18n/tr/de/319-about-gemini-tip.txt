@@ -1,0 +1,3 @@
+58962966	Lies die Bedeutung jedes Wortes in seinem Satz.
+b87d23da	Eine Bedeutung, die zum Satz passt und direkt daneben steht, hilft dir, das Wort zu lernen.
+f368dede	Geh zu Einstellungen → Worterklärungen. Wähl KI-Erklärungen und Gemini (Google). Drück auf Hol dir deinen API-Schlüssel für Gemini und füge ihn ein. Gemini hat ein kostenloses Kontingent, du brauchst also keine Zahlungskarte.

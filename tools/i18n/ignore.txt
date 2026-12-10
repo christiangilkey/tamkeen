@@ -826,6 +826,7 @@ f3612ed2  # Settings → About, Best practices: a source, kept in English (Abrah
 d8dde6da  # Settings → About, Best practices: a source, kept in English (Chang & Millett, 2014)
 96960d0f  # Settings → About, Best practices: a source, kept in English (Griffiths, 1992)
 549d89c0  # Settings → About, Best practices: a source, kept in English (Montero Perez et al., 2013)
+9961b4dc  # Settings → About, Best practices: a source, kept in English (Hulstijn et al., 1996)
 3fe81602  # Settings → About, Best practices: the Supporting studies topic a source opens (never shown) (What the DLPT and OPI test)
 ba8c761e  # Settings → About, Best practices: the Supporting studies topic a source opens (never shown) (The most common words first)
 e6d97a9d  # Settings → About, Best practices: the Supporting studies topic a source opens (never shown) (Reviews spaced out over time)

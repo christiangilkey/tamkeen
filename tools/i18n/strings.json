@@ -2320,6 +2320,21 @@
   "f": "web/js/components/aboutpage.js"
  },
  {
+  "id": "58962966",
+  "k": "Get each word's meaning in its own sentence.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "b87d23da",
+  "k": "A meaning that fits the sentence, right beside it, helps you learn the word.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
+  "id": "f368dede",
+  "k": "Go to Settings → Word definitions. Pick AI explanations and Gemini (Google). Press Get your Gemini API key and paste it in. Gemini has a free allowance, so you don't need a payment card.",
+  "f": "web/js/components/aboutpage.js"
+ },
+ {
   "id": "0be89648",
   "k": "Read lots of easy things.",
   "f": "web/js/components/aboutpage.js"

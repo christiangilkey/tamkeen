@@ -44,6 +44,14 @@ export const BEST = [
     { do: "Read your textbook in Tamkeen.", why: "Seeing a word's meaning while you read helps you understand it and learn the word.",
       how: "Go to Content → My files. Press + and add your textbook's PDF or Word file. Tap the words you don't know.",
       cite: [{ who: "Abraham, 2008", sec: "Tap a word for its meaning" }] },
+    // The owner (2026-12-10): "explain how you can get vocabulary definitions in context by adding a free Gemini key".
+    // Settings → Word definitions (aisetup.js): the default, Dictionary first, asks the AI only about words the
+    // dictionary lacks, so the tip says to pick AI explanations. "Free" only as the app puts it (keyhelp.js: "Gemini has
+    // a free allowance, so you can start without a payment card"). Its study: a meaning written for that very passage,
+    // beside it (a marginal gloss), against looking the word up in a dictionary.
+    { do: "Get each word's meaning in its own sentence.", why: "A meaning that fits the sentence, right beside it, helps you learn the word.",
+      how: "Go to Settings → Word definitions. Pick AI explanations and Gemini (Google). Press Get your Gemini API key and paste it in. Gemini has a free allowance, so you don't need a payment card.",
+      cite: [{ who: "Hulstijn et al., 1996", sec: "Tap a word for its meaning" }] },
     { do: "Read lots of easy things.", why: "Reading a lot of easy text makes you a better reader.",
       how: "Open a book or web page where you know most words. Read for 10 minutes.",
       cite: [{ who: "Nakanishi, 2015", sec: "Material you choose yourself" }] },

@@ -1,0 +1,3 @@
+58962966	Tan-awa ang kahulogan sa matag pulong sulod sa iyang sentence.
+b87d23da	Ang kahulogan nga mohaum sa sentence, diha ra sa kilid, motabang nimo nga makat-on sa pulong.
+f368dede	Adto sa Settings → Kahulogan sa pulong. Pilia ang Mga pagpatin-aw sa AI ug Gemini (Google). Pindota ang Kuhaa ang imong Gemini API key ug i-paste kini. Ang Gemini adunay libre nga allowance, mao nga dili nimo kinahanglan ang payment card.

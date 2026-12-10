@@ -1,0 +1,3 @@
+58962966	Voyez le sens de chaque mot dans sa phrase.
+b87d23da	Un sens qui correspond à la phrase, juste à côté, vous aide à apprendre le mot.
+f368dede	Allez dans Réglages → Définitions des mots. Choisissez Explications par IA et Gemini (Google). Appuyez sur Obtenir votre clé API Gemini, puis collez-la. Gemini a un quota gratuit, donc pas besoin de carte de paiement.
