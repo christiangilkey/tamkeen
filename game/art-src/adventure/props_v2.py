@@ -885,6 +885,201 @@ def water_wheel(f):
     return grid
 
 
+# ================================================================ prop_great_falls: 96 x 128, 4 frames. The
+# landmark of Willow Falls: a mossy cliff of rough stone courses, the river sliding over its grassy lip and falling as a
+# white curtain into falls_pool. The streaks fall 4 px a frame (a 16 px loop), the foam churns at the foot and flecks
+# drift out over the pool (the water has no outline: the pool tile shows round it). prop_great_falls_open: the same
+# cliff with the curtain parted round the secret cave mouth, same size and frames.
+STONE = "2e222f 3e3546 625565 7f708a 9babb2"
+FALLS_PARTS = dict(A=(STONE, 2, 1.0, 0.5), B=(STONE, 2, 1.0, 0.5), C=(STONE, 2, 1.0, 0.5), D=(STONE, 2, 1.0, 0.5),
+                   G=(HEDGE, 2, 1.2, 0.6), M=(MOSS, 2, 1.0, 0.8), V=("165a4c 239063 1ebc73", 1, 0.6, 0.0),
+                   K=(STONE, 2, 1.2, 0.4), L=(STONE, 2, 1.2, 0.4), N=(MOSS, 3, 0.8, 0.6))
+FALLS_ORDER = "VNKLMGABCD"
+FW, FH, LIP, FOOT, FCX = 96, 128, 14, 108, 47.5                    # FCX: the curtain's middle
+FALLS_COURSES = [9, 17, 26, 33, 43, 51, 60, 71, 79, 89, 97, 105, 112]
+
+
+def _fh(a, b):
+    n = (a * 374761393 + b * 668265263) & 0xFFFFFFFF
+    return ((n ^ (n >> 13)) * 1274126177) & 0xFFFF
+
+
+def _river(y):                                                      # the river's banks above the lip
+    return 34 - 3 * y / LIP, 61 + 3 * y / LIP
+
+
+def _curtain(y):                                                    # the curtain's sides, spreading as it falls
+    k = (y - LIP) / (FOOT - LIP)
+    return 31 - 3 * k, 64 + 3 * k
+
+
+def _gap(y):                                                        # how far the curtain is parted (open version)
+    return (max(0.0, 12.5 ** 2 - (y - 78.5) ** 2) ** 0.5) if y < 78.5 else 12.5
+
+
+def _streams(y, open_):
+    a, b = _curtain(y)
+    if not open_ or _gap(y) < 0.5:
+        return [(a, b)]
+    g = _gap(y)
+    return [(a, FCX - g), (FCX + g, b)]
+
+
+def _mouth(x, y):                                                   # inside the cave mouth: an arch on the pool
+    dx = (x - FCX) / 8.6
+    if y > FOOT or abs(dx) > 1:
+        return False
+    return y >= FOOT - 13 or ((y - (FOOT - 13)) / 13.5) ** 2 + dx * dx <= 1
+
+
+def great_falls(f, open_=False):
+    import math
+    W, H = FW, FH
+    g = [["."] * W for _ in range(H)]
+    rng_j = [[(-_fh(c, 1) % 11) + sum(9 + _fh(c, k + 2) % 9 for k in range(i)) for i in range(12)]
+             for c in range(len(FALLS_COURSES))]
+    cb = [9 + round(math.sin(x * 0.5) * 1.2 + math.sin(x * 1.3 + 1) * 0.8) + (2 if _fh(x, 11) % 7 == 0 else 0)
+          for x in range(W)]
+    for y in range(H):
+        cl = round(2.2 + 1.2 * math.sin(y * 0.15) + 0.6 * math.sin(y * 0.5))
+        cr = W - 1 - round(2.2 + 1.2 * math.sin(y * 0.13 + 2) + 0.6 * math.sin(y * 0.45 + 1))
+        for x in range(cl, cr + 1):
+            if y > 111 or y < 9:
+                continue
+            ci = max(c for c in range(len(FALLS_COURSES))
+                     if c == 0 or FALLS_COURSES[c] + round(math.sin(x * 0.45 + c * 1.7) * 1.4) <= y)
+            top = FALLS_COURSES[ci] + round(math.sin(x * 0.45 + ci * 1.7) * 1.4)
+            bi = sum(1 for j in rng_j[ci] if j + round(math.sin(y * 0.8 + j) * 0.8) <= x)
+            ch = "ABCD"[(bi % 2) + 2 * (ci % 2)]
+            mossy = _fh(ci * 31 + bi, 7) % 5 < 2 or (x < 12 or x > 83) and _fh(ci, bi) % 3 == 0
+            depth = 1 + (_fh(x, ci) % 3 == 0) + (3 if _fh(x // 2, ci + 40) % 9 == 0 else 0)
+            if mossy and ci > 0 and y - top < depth:
+                ch = "M"
+            g[y][x] = ch
+    for x in range(1, W - 1):                                       # the grassy cap, tufts hanging over the edge
+        a, b = _river(0)
+        t = 1 + round(1.0 + math.sin(x * 0.55) * 0.9 + math.sin(x * 1.9) * 0.6)
+        for y in range(t, cb[x] + 1):
+            ra, rb = _river(y)
+            if x < ra - 0.5 or x > rb + 0.5:
+                g[y][x] = "G"
+    for x0, ln in ((6, 14), (13, 24), (21, 9), (74, 11), (82, 26), (90, 15)):   # vines down the face
+        for k in range(ln):
+            y = cb[x0] + 1 + k
+            x = x0 + round(math.sin(y / 3) * 0.8)
+            g[y][x] = "V"
+            if k % 4 == 2 and k < ln - 1:
+                g[y][x + (1 if k % 8 == 2 else -1)] = "V"
+    for cx, cy, rx, ry, ch in ((12, 113, 11.5, 8, "K"), (27, 117, 7.5, 5.5, "L"), (84, 113, 11.5, 8, "K"),
+                               (69, 117, 7.5, 5.5, "L"), (4, 104, 5, 6, "L"), (92, 104, 5, 6, "L")):
+        for y in range(H):                                          # boulders at the foot, moss on their tops
+            for x in range(W):
+                d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+                if d <= 1:
+                    g[y][x] = "N" if d > 0.45 and y < cy - ry * 0.45 and _fh(x, 3) % 4 else ch
+    if open_:
+        for y in range(H):
+            for x in range(W):
+                if _mouth(x, y):
+                    g[y][x] = "."
+                elif any(_mouth(x + dx, y + dy) for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2)) \
+                        and y <= FOOT:
+                    g[y][x] = "L"                                   # the arch stones round the mouth
+                elif abs(x - FCX) <= 10 and FOOT < y <= FOOT + 3 and ((x - FCX) / 10.5) ** 2 + (
+                        (y - FOOT - 1) / 2.6) ** 2 <= 1:
+                    g[y][x] = "K"                                   # a sill to step in from
+    grid = render((g, {}, None), FALLS_PARTS, FALLS_ORDER)
+    ramp = ["#" + c for c in STONE.split()]
+    for y in range(LIP, FOOT + 1):                                  # wet stone darkens beside the water
+        for s in _streams(y, open_):
+            for x in range(W):
+                d = min(abs(x - s[0]), abs(x - s[1]))
+                if d <= 2.5 and not (s[0] <= x <= s[1]) and grid[y][x] in ramp[1:] and g[y][x] in "ABCD":
+                    grid[y][x] = ramp[ramp.index(grid[y][x]) - 1]
+    if open_:
+        for y in range(H):                                          # the dark mouth, a few teal glints deep in
+            for x in range(W):
+                if _mouth(x, y):
+                    edge = not _mouth(x - 1, y) or not _mouth(x, y - 1)
+                    grid[y][x] = "#3e3546" if edge and y < FOOT - 4 else "#2e222f"
+        for x, y, c in ((44, 99, "#30e1b9"), (52, 101, "#0eaf9b"), (48, 95, "#0b8a8f"), (41, 104, "#0b8a8f"),
+                        (55, 105, "#0b5e65")):
+            grid[y][x] = c
+    for y in range(0, LIP + 1):                                     # the river sliding to the lip
+        a, b = _river(y)
+        for x in range(W):
+            if not (a - 0.5 <= x <= b + 0.5):
+                continue
+            d = min(x - a, b - x)
+            k = x // 2
+            t = (y - 2 * f + _fh(k, 21)) % 8
+            if y >= LIP - 1:
+                c = "#ffffff" if (x + f + y) % 3 else "#c7dcd0"     # the crest going over
+            elif d < 1:
+                c = "#0b5e65"
+            elif y >= LIP - 4:
+                c = "#8ff8e2" if t < 2 else "#0eaf9b"
+            else:
+                c = "#0eaf9b" if t == 0 and _fh(k, 22) % 2 else ("#8ff8e2" if t == 1 and _fh(k, 23) % 3 == 0
+                                                                  else "#0b8a8f")
+            grid[y][x] = c
+    for y in range(LIP + 1, FOOT + 1):                              # the curtain
+        for a, b in _streams(y, open_):
+            for x in range(W):
+                if not (a - 0.5 <= x <= b + 0.5) or g[y][x] not in "ABCDM":
+                    continue
+                d = min(x - a, b - x)
+                k = x // 2
+                L = 2 + _fh(k, 5) % 5 + (3 if y > FOOT - 8 else 0)
+                t = (y - 4 * f + _fh(k, 3)) % 16
+                if d < 1:
+                    c = "#0b5e65"
+                elif d < 2.5:
+                    c = "#0b8a8f" if t >= L else "#0eaf9b"
+                elif y <= LIP + 3:
+                    c = "#8ff8e2" if y == LIP + 1 or (x + y) % 2 else "#30e1b9"   # glassy just past the lip
+                elif t < L:
+                    c = "#ffffff"
+                elif t < L + 2:
+                    c = "#c7dcd0"
+                elif d < 5:
+                    c = "#0eaf9b"
+                else:
+                    c = ("#8ff8e2", "#30e1b9", "#0eaf9b", "#8ff8e2")[_fh(k, 7) % 4]
+                grid[y][x] = c
+    feet = [(a, b) for a, b in _streams(FOOT, open_)]
+    for x in range(W):                                              # the foam where it lands, churning
+        for a, b in feet:
+            if not (a - 5 <= x <= b + 5):
+                continue
+            edge = int(min(x - (a - 5), (b + 5) - x))
+            top = FOOT - 1 - round(1.5 + 1.5 * math.sin((x + 3 * f) * 0.7) + 0.8 * math.sin((x - 2 * f) * 1.9))
+            top += max(0, 3 - edge)
+            bot = FOOT + 4 - max(0, 2 - edge)
+            for y in range(top, bot + 1):
+                if g[y][x] in "KLN" or (open_ and _mouth(x, y)):
+                    continue
+                n = _fh(x * 3 + f, y)
+                c = "#ffffff" if y < top + 2 or n % 3 else "#c7dcd0"
+                if y == bot:
+                    c = "#8ff8e2" if n % 2 else "#c7dcd0"
+                grid[y][x] = c
+    for y in range(FOOT + 3, H):                                    # flecks and ripples drifting out over the pool
+        for x in range(W):
+            if grid[y][x] is not None:
+                continue
+            r = math.hypot(x - FCX, (y - FOOT) * 2.0)
+            if r > 50:
+                continue
+            ring = (r - 3 * f) % 12
+            n = _fh(x, y * 7 + (int(r - 3 * f) // 12) * 13)
+            if ring < 1 and n % 3 == 0:
+                grid[y][x] = "#8ff8e2"
+            elif n % max(4, int(r / 3)) == 0 and n % 5 < 2:
+                grid[y][x] = "#ffffff" if r < 30 else "#8ff8e2"
+    return grid
+
+
 PROPS = {
     "prop_bramble_hedge": [(f"prop_bramble_hedge_{k + 1}", hedge(v), f"Bramble hedge, variant {k + 1} of 3")
                            for k, v in enumerate(HEDGES)],
@@ -913,6 +1108,10 @@ PROPS = {
                           for f in (0, 1)],
     "prop_water_wheel": [(f"prop_water_wheel_{f + 1}", water_wheel(f), f"Water wheel, turn frame {f + 1} of 4")
                          for f in range(4)],
+    "prop_great_falls": [(f"prop_great_falls_{f + 1}", great_falls(f), f"The great falls, frame {f + 1} of 4")
+                         for f in range(4)],
+    "prop_great_falls_open": [(f"prop_great_falls_open_{f + 1}", great_falls(f, True),
+                               f"The great falls parted round the cave, frame {f + 1} of 4") for f in range(4)],
     "decal_pinned_page": [(f"decal_pinned_page_{k + 1}", typed(r, PAGE_KEY),
                            f"A page pinned to a tree trunk, variant {k + 1} of 3") for k, r in enumerate(PINNED_PAGES)],
     "decal_ink_trail": [(f"decal_ink_trail_{k + 1}", ink_trail(v), f"Inkling's ink drips, cell {k + 1} of 4")
