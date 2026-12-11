@@ -1,0 +1,3 @@
+# What is new in v0.90.3 (web/js/whatsnew.js).
+919b34e8	Un filtro di sicurezza tiene lontane dalle tue schede le immagini esplicite e violente, e puoi selezionare più cartelle insieme in I miei file
+6518aec7	Continua a creare schede senza IA, Disney+ con l'estensione del browser e le vecchie cartelle DLI rimosse

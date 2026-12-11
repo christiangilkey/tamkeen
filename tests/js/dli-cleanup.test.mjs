@@ -45,8 +45,8 @@ test("an ICPT deck's cards are never taken for the basic deck's (\"DLI Arabic IC
   assert.deepEqual(p.drop.map((f) => f.uid), ["f1", "f2"]);
 });
 
-test("a prototype, and gated by it everywhere it acts", () => {
-  assert.equal(PROTOTYPES.dli_cleanup.released, false);
+test("released (the owner, 2026-12-10), and gated by its switch everywhere it acts", () => {
+  assert.equal(PROTOTYPES.dli_cleanup.released, true);
   const content = read("web/js/dlicontent.js");
   assert.match(content, /if \(feature\("dli_cleanup"\)\) await \(await import\("\.\/dlicleanup\.js"\)\)\.cleanupDeckFolders\(\);/);
   const cleanup = read("web/js/dlicleanup.js");

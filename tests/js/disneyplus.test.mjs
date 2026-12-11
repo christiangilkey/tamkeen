@@ -100,8 +100,8 @@ test("the web app links to the extension's own Disney+ page only at an extension
   assert.match(disneyNote(true), /computer/);
 });
 
-test("Disney+ is a prototype, and the extension never asks for it unless the viewer allows it", () => {
-  assert.equal(PROTOTYPES.disney_plus.released, false);
+test("Disney+ is released (the owner, 2026-12-10), and the extension never asks for it unless the viewer allows it", () => {
+  assert.equal(PROTOTYPES.disney_plus.released, true);
   const m = JSON.parse(readFileSync(new URL("../../extension/manifest.json", import.meta.url), "utf8"));
   const everywhere = JSON.stringify([m.host_permissions, m.content_scripts.map((c) => c.matches)]);
   assert.doesNotMatch(everywhere, /disneyplus/); // (asked for at install: never)

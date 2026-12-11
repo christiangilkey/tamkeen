@@ -1,0 +1,3 @@
+# What is new in v0.90.3 (web/js/whatsnew.js).
+919b34e8	Un filtre de sécurité écarte les images explicites et violentes de vos cartes, et vous pouvez sélectionner plusieurs dossiers à la fois dans Mes fichiers
+6518aec7	Continuez à créer des cartes sans IA, Disney+ avec l'extension du navigateur, et les anciens dossiers DLI supprimés

@@ -39975,6 +39975,16 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "919b34e8",
+  "k": "A safety filter keeps explicit and graphic pictures off your cards, and you can select several folders in My files at once",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "6518aec7",
+  "k": "Keep making cards without AI, Disney+ with the browser extension, and the old DLI deck folders cleared out",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "d986efcd",
   "k": "Two new study tips: read your textbook in Tamkeen, and get each word's meaning in its own sentence",
   "f": "web/js/whatsnew.js"

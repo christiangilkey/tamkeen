@@ -1,0 +1,3 @@
+# What is new in v0.90.3 (web/js/whatsnew.js).
+919b34e8	Inilalayo ng isang safety filter ang mga tahasan at marahas na larawan sa iyong mga card, at maaari kang pumili ng ilang folder nang sabay sa Mga file ko
+6518aec7	Ituloy ang paggawa ng mga card kahit walang AI, Disney+ gamit ang browser extension, at inalis na ang mga lumang folder ng DLI

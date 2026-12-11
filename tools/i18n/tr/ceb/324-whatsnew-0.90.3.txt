@@ -1,0 +1,3 @@
+# What is new in v0.90.3 (web/js/whatsnew.js).
+919b34e8	Usa ka safety filter nga magpugong sa malaw-ay ug bayolenteng mga hulagway sa imong mga card, ug makapili ka og daghang folder sa Akong mga file dungan
+6518aec7	Padayon sa paghimo og mga card bisan walay AI, Disney+ gamit ang browser extension, ug gikuha na ang daang mga folder sa DLI

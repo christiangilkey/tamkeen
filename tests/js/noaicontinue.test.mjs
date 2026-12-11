@@ -30,7 +30,7 @@ test("Always do this: kept on this device, and goes on without asking", () => {
   assert.match(src, /cb-askfirst/, "a way to undo it");
 });
 
-test("a prototype, not released yet", async () => {
+test("released for everyone (the owner, 2026-12-10)", async () => {
   const { PROTOTYPES } = await import("../../web/js/prototype.js");
-  assert.equal(PROTOTYPES.no_ai_continue.released, false);
+  assert.equal(PROTOTYPES.no_ai_continue.released, true);
 });

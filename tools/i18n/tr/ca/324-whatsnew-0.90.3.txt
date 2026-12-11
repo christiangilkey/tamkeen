@@ -1,0 +1,3 @@
+# What is new in v0.90.3 (web/js/whatsnew.js).
+919b34e8	Un filtre de seguretat manté les imatges explícites i violentes fora de les teves targetes, i pots seleccionar diverses carpetes alhora a Els meus fitxers
+6518aec7	Continua fent targetes sense IA, Disney+ amb l'extensió del navegador, i les carpetes antigues de DLI ja no hi són

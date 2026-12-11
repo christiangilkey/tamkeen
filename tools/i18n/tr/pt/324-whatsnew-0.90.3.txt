@@ -1,0 +1,3 @@
+# What is new in v0.90.3 (web/js/whatsnew.js).
+919b34e8	Um filtro de segurança mantém imagens explícitas e violentas longe dos seus cartões, e você pode selecionar várias pastas de uma vez em Meus arquivos
+6518aec7	Continue criando cartões sem IA, Disney+ com a extensão do navegador e as pastas antigas do DLI removidas

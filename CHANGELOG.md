@@ -14,6 +14,14 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.90.3 — 2026-12-10
+
+- **Improved:** **A safety filter for card pictures.** Pictures found for your cards, both the automatic ones and the ones you pick, now leave out explicit and graphic images. The picture sites' strictest safe setting is always on, art-museum, medical and 3D collections are left out, and a list of explicit, gory, self-harm, drug and hate words in every language Tamkeen teaches is checked against each search and each picture's title, tags and description. Words such as blood or dead get no automatic picture, though you can still add your own. Pictures already on your cards are checked again too: a caught one is hidden, not deleted.
+- **New:** **Select several folders in My files.** Press **Select** beside Sort, tick the folders, and delete them together. It asks once, saying how many folders and that what's in them moves up one level, as when you delete one.
+- **New:** **Continue without AI in Add words.** When the AI can't be used (no connection to it, no credit left, or the provider is down), each card it couldn't fill says why and has a **Continue without AI** button. It fills the card from the built-in dictionary and real example sentences, and does the same for the cards after it until you close Add words. Tick **Always do this** to have it happen by itself next time on this device.
+- **New:** **Disney+ with the Tamkeen browser extension.** In the Movies/TV notes, **Use it on Disney+** lets the extension onto disneyplus.com (the browser asks once). A panel beside Disney+'s player then shows the subtitle line as words you can tap, and the words you save go to your Vocab. It only reads the screen; it never controls the player or downloads anything.
+- **Improved:** **DLI students: the old whole-deck folders are cleared out of Vocab.** Once, after a sync, cards you never reviewed are removed, and cards you did review stay, with their reviews, in their chapter's folder, ticked Known. You can undo it from the box that explains it, or with **Bring back the old DLI folders** in Content → Words.
+
 ## v0.90.2 — 2026-12-10
 
 - **Improved:** **Two new tips in Settings → About → Best practices.** Reading now starts with: put your textbook in My files and follow it in class. Add your course PDFs and textbook files in Content → My files, open them in class, and tap a word and press Save to keep it for later. A second new tip: get each word's meaning in its own sentence by adding a free Gemini key in Settings → Word definitions and picking AI explanations.
