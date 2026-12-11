@@ -19305,6 +19305,16 @@
   "f": "web/js/game/battlemap.js"
  },
  {
+  "id": "f649616a",
+  "k": "Bramble hedge",
+  "f": "web/js/game/battlemap.js"
+ },
+ {
+  "id": "584227d5",
+  "k": "Reeds",
+  "f": "web/js/game/battlemap.js"
+ },
+ {
   "id": "afb106c7",
   "k": "Meadow",
   "f": "web/js/game/battlemap.js"
@@ -25067,11 +25077,6 @@
  {
   "id": "c4f97bce",
   "k": "Mostly big fish, the rarer kinds a little less often.",
-  "f": "web/js/game/fishspots.js"
- },
- {
-  "id": "584227d5",
-  "k": "Reeds",
   "f": "web/js/game/fishspots.js"
  },
  {
