@@ -17870,6 +17870,26 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "002a6380",
+  "k": "Thornhogs guard these brambles. Beat them to clear the way.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "9cefe9f2",
+  "k": "A Puffcap keeps this fairy ring. Beat it and the ring is yours.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "0ae0cb27",
+  "k": "The brambles wither: a satchel was hidden inside!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "2071934b",
+  "k": "The fairy ring glows: stand in it to heal.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "403e8a36",
   "k": "The Si'lat has come!",
   "f": "web/js/game/adventure-ui.js"
