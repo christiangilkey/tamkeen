@@ -219,8 +219,8 @@ function makeHud(a) {
         case "waystone": speak(t("The Waystone is awake."), 2000); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;
         case "nest": sfx("surprise"); break;
-        case "secret-near": speak(e.what === "tunnel" ? t("Thornhogs guard these brambles. Beat them to clear the way.") : t("A Puffcap keeps this fairy ring. Beat it and the ring is yours."), 2600); break;
-        case "secret": speak(e.what === "tunnel" ? t("The brambles wither: a satchel was hidden inside!") : t("The fairy ring glows: stand in it to heal."), 2600); sfx("surprise"); break;
+        case "secret-near": speak(e.what === "tunnel" ? t("Thornhogs guard these brambles. Beat them to clear the way.") : e.what === "falls" ? t("The water sounds hollow behind the falls.") : t("A Puffcap keeps this fairy ring. Beat it and the ring is yours."), 2600); break;
+        case "secret": speak(e.what === "tunnel" ? t("The brambles wither: a satchel was hidden inside!") : e.what === "falls" ? t("A cave behind the falls! A satchel waits at its mouth.") : t("The fairy ring glows: stand in it to heal."), 2600); sfx("surprise"); break;
         case "guardian": speak(t("The Si'lat has come!"), 2200); break;
         case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
         case "card-fast": speak(t("Too quick to count: take a moment with each card."), 2000); break;

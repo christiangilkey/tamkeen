@@ -43,11 +43,15 @@ export const SECRET_NEAR = 70;     // px: coming this close to a closed secret, 
  *   tunnel  a bramble tunnel hiding a satchel: the brambles wither and the satchel (letters and a real card, as any) is
  *           there to open. Nothing else behind it yet (W6: story pages, waits for the owner).
  *   fairy   a moss ring kept by a Puffcap: once it is beaten the ring glows and heals the player's creature standing in it,
- *           `heal` of its health a second. No coins, nothing that skips a real card (the reward rules). */
+ *           `heal` of its health a second. No coins, nothing that skips a real card (the reward rules).
+ *   falls   the cave behind the great falls (the map's landmark, battlemap's great_falls; no guards): walking into the
+ *           curtain finds it, the water parts on the cave mouth and a satchel waits there. Nothing else inside yet
+ *           (WORLD-BIBLE: the Si'lat's cracked jars, waiting for their art and the owner). */
 export const SECRETS = {
   willow: [
     { kind: "tunnel", guard: "thornhog", guards: 2, r: 0 },
     { kind: "fairy", guard: "puffcap", guards: 1, r: 22, heal: 0.04 },
+    { kind: "falls", guards: 0 },
   ],
 };
 export const PICKUP_R = 18;         // px: letters this close are picked up
@@ -62,11 +66,12 @@ export const CROSSINGS = { willow: { bridges: 2, logs: 1, race: 1, pads: 1 } };
  * trunks: stand under one a moment and it shakes down, dropping `nestLetters` worth of loose letters (fog-scaled, as
  * a foe's); logs floating down the river (one every `logEvery` seconds, `logsMax` at once), knocking whoever they meet
  * (foes too) for `logHit` of their health; never through the shield, nor anyone on a footbridge.
- * Tuned by tools/game_sim/adventure-sim.mjs (30 runs x 3 min, 2026-12-10): a nest is worth one local foe (8, as a
- * Thornhog or a Lily leaper), so hunting nests earns 30 letters a minute at best against fighting's 89; a log knocks
- * 5%, so a creature that never dodges and lives in the river loses 4.5% a minute (fighting: 9%), 10% at worst in 10 s,
- * never fainting; a fighter loses 0.1% a minute to logs. Simulate again after any change. */
-export const MARKS = { willow: { trails: 1, nests: 3, nestLetters: 8, logEvery: [5, 9], logsMax: 3, logHit: 0.05 } };
+ * Tuned by tools/game_sim/adventure-sim.mjs (30 runs x 3 min): a nest is worth one local foe (8, as a Thornhog or a
+ * Lily leaper), so hunting nests earns 22-30 letters a minute at best against fighting's 90. Logs (again 2026-12-11,
+ * once the river left the great falls' pool, so it runs shorter): a knock of 4%, one every 7-11 s, so a creature that
+ * never dodges and lives in the river loses 5.3% a minute (fighting: 9-10%), 8.6% at worst in 10 s, never fainting;
+ * a fighter loses 0.4% a minute to logs. Simulate again after any change. */
+export const MARKS = { willow: { trails: 1, nests: 3, nestLetters: 8, logEvery: [7, 11], logsMax: 3, logHit: 0.04 } };
 export const NEST_STILL = 0.6;     // s standing under a nest before it shakes...
 export const NEST_SHAKE = 0.6;     // ...and this long shaking before it falls
 export const MAGNET_R = 56;        // ...and letters this close drift toward the creature
@@ -323,6 +328,13 @@ function placeSecrets(a) {
     return !t || !battlemap.WATERY.has(t.id);
   };
   for (const s of SECRETS[a.area] || []) {
+    if (s.kind === "falls") { // (at the landmark itself: the curtain is the way in, the satchel at its foot)
+      const p = (a.map.props || []).find((q) => q.id === "great_falls");
+      if (!p) continue;
+      const T = battlemap.TILE, t = { id: ++a.seq, kind: "falls", x: (p.x + 3) * T, y: p.y * T - 6, open: false, told: false, at: [p.x, p.y] };
+      a.things.push(t, { id: ++a.seq, kind: "satchel", x: (p.x + 3) * T, y: p.y * T + 13, open: false, hidden: true, in: t.id });
+      continue;
+    }
     let at = null;
     for (let k = 0; k < 16 && !at; k++) {
       const p = spotAt(a, null, { min: 320 });
@@ -339,6 +351,14 @@ function placeSecrets(a) {
       if (f) f.guard = t.id;
     }
   }
+}
+/** Behind the great falls: the curtain parts on the cave (its second picture) and the satchel there shows. */
+function openFalls(a, t, events) {
+  t.open = true;
+  const p = (a.map.props || []).find((q) => q.id === "great_falls" && q.x === t.at[0] && q.y === t.at[1]);
+  if (p) p.alt = true;
+  for (const s of a.things) if (s.in === t.id) s.hidden = false;
+  events.push({ kind: "secret", what: t.kind, thing: t.id, x: t.x, y: t.y });
 }
 /** Beating a secret's last guard opens it. */
 function guardDown(a, f, events) {
@@ -704,7 +724,7 @@ export function nearThing(a) {
   if (!m || m.fainted || a.over) return null;
   let best = null;
   for (const t of a.things) {
-    if (t.kind === "tunnel" || t.kind === "fairy" || t.hidden) continue; // (a secret is opened by beating its guards; what it hides waits)
+    if (t.kind === "tunnel" || t.kind === "fairy" || t.kind === "falls" || t.hidden) continue; // (a secret is opened by beating its guards; what it hides waits)
     if (t.kind === "satchel" && t.open) continue;
     if (t.kind === "waystone" && t.awake) continue;
     const d = dist(t, m);
@@ -823,7 +843,8 @@ export function step(a, dt) {
     for (const r of a.rings) if (r.mine && Math.hypot(m.x - r.x, m.y - HIT_UP - r.y) < r.r) m.hp = Math.min(m.max, m.hp + m.max * 0.03 * h);
     for (const t of a.things) {
       if (t.kind === "fairy" && t.open && Math.hypot(m.x - t.x, m.y - HIT_UP - t.y) < t.r) m.hp = Math.min(m.max, m.hp + m.max * t.heal * h);
-      if ((t.kind === "fairy" || t.kind === "tunnel") && !t.open && !t.told && dist(t, m) < SECRET_NEAR) { t.told = true; events.push({ kind: "secret-near", what: t.kind, thing: t.id }); }
+      if ((t.kind === "fairy" || t.kind === "tunnel" || t.kind === "falls") && !t.open && !t.told && dist(t, m) < SECRET_NEAR) { t.told = true; events.push({ kind: "secret-near", what: t.kind, thing: t.id }); }
+      if (t.kind === "falls" && !t.open && Math.abs(m.x - t.x) <= battlemap.TILE && m.y < t.y + 6) openFalls(a, t, events); // (walked in behind the curtain)
     }
   }
   // hint cards: the Hint pouch brings the next one sooner

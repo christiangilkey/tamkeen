@@ -86,7 +86,7 @@ export function advDrawer({ ctx, want, bossFrame }) {
   function things(v, put, seen) {
     const adv = v.adv;
     if (!adv) return;
-    for (const t of adv.things) if (t.kind !== "fairy" && !t.hidden && seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t);
+    for (const t of adv.things) if (t.kind !== "fairy" && t.kind !== "falls" && !t.hidden && seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t);
     for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
     for (const n of adv.nests || []) if (seen(n.x - 24, n.y - 64, n.x + 24, n.y + 8)) put(n.y + 0.5, 13, n); // (just after its tree)
     for (const f of adv.foes) { const s = (f.size || 32) / 2 + 8; if (seen(f.x - s, f.y - s * 2, f.x + s, f.y + 8)) put(f.y, 10, f); }

@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import * as A from "../../web/js/game/adventure.js";
 import { FOES, FOE_MOVES, GUARDIANS, AREA_FOES, foeMove } from "../../web/js/game/advfoes.js";
 import * as AB from "../../web/js/game/advbattle.js";
+import * as battlemap from "../../web/js/game/battlemap.js";
 import { MOVES } from "../../web/js/game/data.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
@@ -159,6 +160,32 @@ test("secrets: a bramble tunnel hides a satchel until its Thornhogs are beaten; 
   }
 });
 
+test("the cave behind the great falls: walk in behind the curtain, the water parts on the cave, a satchel waits at its mouth", () => {
+  for (const seed of [7, 11, 23]) {
+    const a = area(seed);
+    const falls = a.things.find((t) => t.kind === "falls"), p = a.map.props.find((q) => q.id === "great_falls");
+    assert.ok(falls && p, `seed ${seed}: the falls and its secret`);
+    const satchel = a.things.find((t) => t.in === falls.id);
+    assert.ok(satchel && satchel.hidden && !p.alt, "hidden, the curtain whole");
+    assert.ok(battlemap.canStand(a.map, falls.x, falls.y, { type: "grove", species: "quad" }), "the way in behind the curtain is open ground");
+    assert.ok(!battlemap.canStand(a.map, falls.x - 40, falls.y, { type: "grove", species: "quad" }), "the cliff beside it is not");
+    a.foes = []; a.popUntil = 1e9; a.points = -1e12; a.crossings = []; a.nextLog = 1e9;
+    a.inst.ai.me = null;
+    const m = a.inst.mine[a.inst.me], ev = [];
+    const run = (n) => { for (let i = 0; i < n; i++) { ev.push(...AB.step(a, 1 / 30)); } };
+    Object.assign(m, { x: falls.x - 30, y: p.y * battlemap.TILE + 40 });
+    run(5);
+    assert.ok(!falls.open && ev.some((e) => e.kind === "secret-near" && e.what === "falls"), "near it: a hint, still closed");
+    Object.assign(m, { x: falls.x, y: (p.y - 1) * battlemap.TILE + 8 });
+    run(2);
+    assert.ok(falls.open && p.alt && !satchel.hidden, "walked in: found, the curtain parted, the satchel out");
+    assert.ok(ev.some((e) => e.kind === "secret" && e.what === "falls"));
+    Object.assign(m, { x: satchel.x, y: satchel.y });
+    const near = AB.nearThing(a);
+    assert.equal(near && near.thing, satchel.id, "the satchel opens as any (real cards)");
+  }
+});
+
 test("footbridges and lily pads: the current carries nobody on them; a leaper landing rocks a bridge, and a tipping pad lets the current back", () => {
   for (const seed of [7, 11, 23]) {
     const a = area(seed);
@@ -238,7 +265,7 @@ test("the foes' marks: an ink trail to a satchel, paper nests that shake down le
     for (let k = 0; k < 60; k++) AB.step(a, 1 / 60);
     const lost = (m.max - m.hp) / m.max;
     if (shield) assert.equal(m.hp, m.max, "nothing through the shield");
-    else assert.ok(lost > 0.035 && lost < 0.065, `knocked once, about 5% (MARKS.logHit): ${lost}`);
+    else assert.ok(lost > 0.03 && lost < 0.05, `knocked once, about 4% (MARKS.logHit): ${lost}`);
   }
 });
 

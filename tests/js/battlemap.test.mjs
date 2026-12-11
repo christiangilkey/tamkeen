@@ -57,7 +57,7 @@ const tileIndex = (map, p) => Math.floor(p.y / TILE) * map.cols + Math.floor(p.x
 
 test("the terrain table: every field filled, the ids other parts use, art names", () => {
   assert.equal(TERRAIN_IDS.length, 41, "22 grounds; Willow falls' 6; the built places' walls, fence and floors; the village's fields and fountain; traps");
-  assert.equal(new Set(PROP_IDS.map((id) => PROPS[id].kind)).size, 42, "42 kinds of prop (and their varieties)");
+  assert.equal(new Set(PROP_IDS.map((id) => PROPS[id].kind)).size, 43, "43 kinds of prop (and their varieties)");
   for (const t of Object.values(TERRAIN)) {
     for (const k of ["id", "name", "text", "walk", "cross", "shots", "speed", "grip", "atk", "def", "heal", "burn", "favours", "bonus",
       "status", "fixed", "under", "anim", "art", "likes", "hinders"]) assert.ok(k in t, `${t.id} has ${k}`);
@@ -78,11 +78,12 @@ test("the terrain table: every field filled, the ids other parts use, art names"
   for (const p of Object.values(PROPS)) {
     assert.equal(p.walk, false); assert.equal(p.shots, false);
     assert.equal(p.art, `battle/terrain/prop_${p.id}.png`);
-    assert.ok(p.foot >= 1 && p.foot <= 3);
+    assert.ok(p.foot >= 1 && p.foot <= (p.shape ? 6 : 3)); // (a landmark with a shape blocks more: the great falls)
+    if (p.shape) assert.ok(p.shape.every((row) => row.length === p.foot) && p.shape.length * 16 === p.size[1], `${p.id}: its shape fits its picture`);
   }
   const files = terrainArtFiles();
   assert.equal(files.length, (TERRAIN_IDS.length + 1) * 2 + PROP_IDS.length + Object.keys(DECALS).length + Object.keys(ORNAMENTS).length
-    + Object.keys(ROOFS).length + Object.keys(ROOF_EXTRAS).length + Object.keys(HAZARDS).length, "with bridge_v's sheets");
+    + Object.keys(ROOFS).length + Object.keys(ROOF_EXTRAS).length + Object.keys(HAZARDS).length + PROP_IDS.filter((id) => PROPS[id].alt).length, "with bridge_v's sheets and the props' second pictures");
   assert.equal(new Set(files).size, files.length);
   for (const [id, th] of Object.entries(THEMES)) {
     assert.ok(th.uses.includes(th.base), `${id}: base ground listed`);
@@ -160,7 +161,7 @@ test("fair to both sides: the same ground around each start, halves alike, the a
       }
       return counts;
     };
-    assert.deepEqual(around(m.starts.me), around(m.starts.foe), `${m.theme} ${m.seed}: start areas`);
+    if (THEMES[m.theme].pick !== false) assert.deepEqual(around(m.starts.me), around(m.starts.foe), `${m.theme} ${m.seed}: start areas`); // (not Adventure's own maps: see below)
     for (const s of [m.starts.me, m.starts.foe]) {
       for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
         if (Math.hypot(dx, dy) > 2.5) continue; // the promise: 2.5 tiles round each start
@@ -171,6 +172,7 @@ test("fair to both sides: the same ground around each start, halves alike, the a
       }
     }
     const f = fairness(m);
+    if (THEMES[m.theme].pick === false) continue; // (Adventure's own maps, never a two-sided arena: their landmarks sit where they belong)
     assert.ok(f.ok, `${m.theme} ${m.seed}: ${JSON.stringify(f.worst)} share ${f.share}`);
   }
 });
@@ -205,10 +207,12 @@ test("maps look natural: terrain comes in patches, props stand on their footprin
     assert.ok(lone <= other * 0.15, `${m.theme} ${m.seed}: ${lone} lone tiles of ${other}`);
     assert.ok(other >= m.tiles.length * 0.15, `${m.theme} ${m.seed}: something besides the base ground`);
     const blocked = m.propTiles.filter(Boolean).length;
-    assert.equal(blocked, m.props.reduce((s, p) => s + p.w, 0), "propTiles match the props list");
+    const held = (p) => (PROPS[p.id].shape ? PROPS[p.id].shape.join("").split("#").length - 1 : p.w);
+    assert.equal(blocked, m.props.reduce((s, p) => s + held(p), 0), "propTiles match the props list");
     for (const p of m.props) {
       assert.equal(p.w, PROPS[p.id].foot);
-      for (let k = 0; k < p.w; k++) assert.equal(m.propTiles[p.y * m.cols + p.x + k], p.id);
+      const shape = PROPS[p.id].shape || ["#".repeat(p.w)]; // (the rows it blocks, its foot row last)
+      shape.forEach((row, r) => { for (let k = 0; k < p.w; k++) assert.equal(m.propTiles[(p.y - shape.length + 1 + r) * m.cols + p.x + k], row[k] === "#" ? p.id : null, `${p.id} blocks its shape`); });
       assert.ok(TERRAIN[m.tiles[p.y * m.cols + p.x]].walk, "props stand on walkable ground");
     }
     for (let i = 1; i < m.props.length; i++) assert.ok(m.props[i - 1].y <= m.props[i].y, "props come sorted by y (draw order)");
@@ -571,7 +575,8 @@ test("built places: roofs over the buildings, the village's square and landmarks
 test("the brazier's fire moves: a strip of 4 frames, braziers out of step, still with reduce motion (the owner, 2026-11-29)", () => {
   assert.equal(PROPS.brazier.frames, 4);
   assert.equal(PROPS.water_wheel.frames, 4, "(and Willow falls' water wheel turns)");
-  for (const p of Object.values(PROPS)) if (p.id !== "brazier" && p.id !== "water_wheel") assert.equal(p.frames, 1, `${p.id} is one picture`);
+  assert.equal(PROPS.great_falls.frames, 4, "(and its great falls pour)");
+  for (const p of Object.values(PROPS)) if (!["brazier", "water_wheel", "great_falls"].includes(p.id)) assert.equal(p.frames, 1, `${p.id} is one picture`);
   const png = readFileSync(new URL("../../web/game-art/battle/terrain/prop_brazier.png", import.meta.url));
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [16 * 4, 32], "four 16 x 32 frames side by side");
   const a = { id: "brazier", x: 3, y: 6 }, b = { id: "brazier", x: 18, y: 4 }; // (the championship hall's two)

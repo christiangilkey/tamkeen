@@ -190,6 +190,13 @@ const BASE_PROPS = [
   prop("bramble_hedge", "Bramble hedge", 32, 16, 2, "bramble_hedge", 1, 3),
   prop("reeds", "Reeds", 16, 32, 1, "reeds", 1, 2),
   prop("water_wheel", "Water wheel", 48, 48, 3, "water_wheel", 4), // (turning: 4 frames; stands in the mill race)
+  // the great falls (Willow falls' landmark): a cliff over the map's top edge, the falls pouring into the pool at its
+  // foot. `shape`: the tiles it blocks, its picture's rows top to bottom (8 rows of 6, the foot row last): the gap is
+  // the curtain and the foam under it, which you can walk into (behind the falls). `alt`: its second picture (the
+  // same frames, kept in step), the curtain parted on the cave, shown once Adventure finds it. `fixed`: never taken
+  // away to open a path
+  { ...prop("great_falls", "Great falls", 96, 128, 6, "great_falls", 4), alt: "battle/terrain/prop_great_falls_open.png", fixed: true,
+    shape: ["######", "######", "######", "######", "######", "######", "##..##", "##..##"] },
 ];
 const named = Object.fromEntries(BASE_PROPS.map((p) => [p.id, p.name]));
 /** A variety of a prop: it shares its kind's name. */
@@ -312,7 +319,7 @@ export const HAZARDS = {
 
 /** Every art file the arenas use (paths under web/game-art/), for data.artFiles(). */
 export function terrainArtFiles() {
-  return [...Object.values(SHEETS).flatMap((t) => [t.edges, t.fill]), ...Object.values(PROPS).map((p) => p.art),
+  return [...Object.values(SHEETS).flatMap((t) => [t.edges, t.fill]), ...Object.values(PROPS).flatMap((p) => (p.alt ? [p.art, p.alt] : [p.art])),
     ...Object.values(DECALS).map((d) => d.art), ...Object.values(ORNAMENTS).map((o) => o.art),
     ...Object.values(ROOFS).map((r) => r.sheet || r.image), ...Object.values(ROOF_EXTRAS).map((e) => e.art),
     ...Object.values(HAZARDS).map((h) => h.art)];
@@ -1175,8 +1182,12 @@ function propRing(ctx, id, radius, pairs) {
 // ---- props ----
 
 function footprint(ctx, id, anchor) {
-  const x = X(ctx, anchor), y = Y(ctx, anchor);
+  const x = X(ctx, anchor), y = Y(ctx, anchor), shape = PROPS[id].shape;
   const cells = [];
+  if (shape) { // (rows up from the foot row, which is the last)
+    shape.forEach((row, r) => { for (let k = 0; k < row.length; k++) if (row[k] === "#") { const j = at(ctx, x + k, y - (shape.length - 1) + r); if (j >= 0) cells.push(j); } });
+    return cells;
+  }
   for (let k = 0; k < PROPS[id].foot; k++) cells.push(at(ctx, x + k, y));
   return cells;
 }
@@ -1322,8 +1333,8 @@ function clearStarts(ctx) {
   }
 }
 function removeProp(ctx, i) {
-  const k = ctx.props.findIndex((p) => p.y === Y(ctx, i) && X(ctx, i) >= p.x && X(ctx, i) < p.x + p.w);
-  if (k < 0) return;
+  const k = ctx.props.findIndex((p) => (PROPS[p.id].shape ? footprint(ctx, p.id, at(ctx, p.x, p.y)).includes(i) : p.y === Y(ctx, i) && X(ctx, i) >= p.x && X(ctx, i) < p.x + p.w));
+  if (k < 0 || PROPS[ctx.props[k].id].fixed) return;
   const p = ctx.props[k];
   for (const j of footprint(ctx, p.id, at(ctx, p.x, p.y))) ctx.propTiles[j] = null;
   ctx.props.splice(k, 1);
@@ -2161,17 +2172,38 @@ function fortress(ctx, r) {
 
 /** Willow falls: the white pool where the falls land, at the river's top end (it stays at the top: after the build
  * only the ground round the starts is made to match). */
+export const FALLS_ROWS = 7; // the great falls' cliff covers the map's top rows (its foam lands on this row)
 function fallsPool(ctx, r) {
   const top = [];
   for (let x = 0; x < ctx.cols; x++) if (ctx.tiles[at(ctx, x, 0)] === "current_s") top.push(x);
   if (!top.length) return;
-  // centred on the map's middle (the river's top is never far from it), so both halves hold as much of it
-  const cx = (ctx.cols - 1) / 2, rad = Math.max(2, Math.min(4, ctx.rows / 8)) + r.range(0, 0.8);
-  for (let y = 0; y <= Math.ceil(rad); y++) for (let x = Math.floor(cx - rad * 1.5); x <= Math.ceil(cx + rad * 1.5); x++) {
+  // centred on the river's top (never far from the map's middle), so the river leaves the falls' own pool (Willow falls
+  // is Adventure's alone, never a two-sided arena, so its halves needn't match); round the cliff's foot, so its top
+  // half lies under the cliff
+  const cx = Math.max(3, Math.min(ctx.cols - 4, top.reduce((s, x) => s + x, 0) / top.length)), rad = Math.max(3, Math.min(4.5, ctx.rows / 8)) + r.range(0, 0.6), cy = FALLS_ROWS;
+  for (let y = 0; y <= cy + Math.ceil(rad); y++) for (let x = Math.floor(cx - rad * 1.5); x <= Math.ceil(cx + rad * 1.5); x++) {
     const i = at(ctx, x, y);
     if (i < 0 || ctx.clear[i] || ctx.keep[i]) continue;
-    if (((x - cx) / 1.5) ** 2 + y ** 2 <= rad * rad) setTile(ctx, i, "falls_pool");
+    if (((x - cx) / 1.5) ** 2 + (y - cy) ** 2 <= rad * rad) setTile(ctx, i, "falls_pool");
   }
+  // the cliff (its shape's blocked tiles), with pool under the curtain and its foam, where you can walk in
+  const L = Math.round(cx - 2.5), anchor = at(ctx, L, FALLS_ROWS);
+  if (anchor < 0 || L + 6 > ctx.cols) return;
+  for (let y = 0; y <= FALLS_ROWS; y++) for (let x = L; x < L + 6; x++) if (ctx.keep[at(ctx, x, y)]) return; // (never on the ground kept round a start)
+  const blocked = new Set(footprint(ctx, "great_falls", anchor));
+  for (let y = 0; y <= FALLS_ROWS; y++) for (let x = L; x < L + 6; x++) {
+    const i = at(ctx, x, y);
+    if (ctx.propTiles[i]) removeProp(ctx, i);
+    setTile(ctx, i, "falls_pool"); // (under the rock too, where nothing shows: the falls' own water)
+    if (blocked.has(i)) ctx.propTiles[i] = "great_falls";
+    else ctx.clear[i] = 1; // (the way in behind the curtain stays open: nothing grows there)
+  }
+  // the river comes over the falls: where its top runs beside the cliff instead, the pool reaches up to take it
+  for (let y = 0; y <= FALLS_ROWS; y++) for (let x = 0; x < ctx.cols; x++) {
+    const i = at(ctx, x, y);
+    if (ctx.tiles[i] === "current_s" && !ctx.propTiles[i]) setTile(ctx, i, "falls_pool");
+  }
+  ctx.props.push({ id: "great_falls", x: L, y: FALLS_ROWS, w: 6, flip: false });
 }
 /** Willow falls: the Muffles' old mill race, a straight channel flowing east across the map above the middle (it meets
  * the river and runs on to the east edge, so both halves hold as much of it). */
@@ -2274,7 +2306,7 @@ export const THEMES = {
     name: "Willow falls", base: "moss_grass", light: "day", sym: "rotate", carve: { deep_water: "shallows" }, pick: false,
     uses: ["moss_grass", "roots", "river_stones", "forest_floor", "tall_grass", "flowers", "mud", "dirt", "shallows", "deep_water", "spring",
       "falls_pool", "current_s", "current_e"],
-    props: ["tree", "pine", "bush", "mushroom", "boulder", "log", "stump", "bramble_hedge", "reeds", "water_wheel"],
+    props: ["tree", "pine", "bush", "mushroom", "boulder", "log", "stump", "bramble_hedge", "reeds", "water_wheel", "great_falls"],
     varieties: {
       tree: [["tree_willow", 4], ["tree", 1.5], ["tree_round", 1], ["tree_birch", 1], ["tree_twisted", 0.8]],
       mushroom: [["mushroom", 2], ["mushroom_giant", 1]], pine: [["pine", 2], ["pine_tall", 1]],

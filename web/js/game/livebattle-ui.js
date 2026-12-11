@@ -312,7 +312,7 @@ export function runLiveBattle(setup, vocab) {
     want(tr.art.fill);
     if (tr.anim) { want(tr.art.edges.replace(".png", "_anim.png")); want(tr.art.fill.replace(".png", "_anim.png")); }
   }
-  for (const p of map.props) if (PROPS[p.id]) want(PROPS[p.id].art);
+  for (const p of map.props) if (PROPS[p.id]) { want(PROPS[p.id].art); if (PROPS[p.id].alt) want(PROPS[p.id].alt); } // (a second picture: the great falls parted)
   for (const id of new Set((map.decals || []).map((d) => d.id))) if (arena.DECALS && arena.DECALS[id]) want(arena.DECALS[id].art);
   if (arena.DECALS && arena.DECALS.rubble && (map.secrets || []).length) want(arena.DECALS.rubble.art);
   for (const o of map.ornaments || []) if (ORNAMENTS[o.id]) want(ORNAMENTS[o.id].art);
@@ -787,7 +787,7 @@ export function runLiveBattle(setup, vocab) {
     const put = (y, k, o) => { const t = slots[n] || (slots[n] = { y: 0, k: 0, o: null }); t.y = y; t.k = k; t.o = o; things[n++] = t; };
     for (const p of map.props) {
       const px = p.x * TILE, py = (p.y + 1) * TILE;
-      if (px > ox + viewport.w + 32 || px + p.w * TILE < ox - 32 || py < oy || py - 80 > oy + viewport.h) continue; // out of the window
+      if (px > ox + viewport.w + 32 || px + p.w * TILE < ox - 32 || py < oy || py - Math.max(80, (PROPS[p.id] && PROPS[p.id].size[1]) || 0) > oy + viewport.h) continue; // out of the window
       if (secrets.some((sc) => !secretOpen(sc) && p.x >= sc.x0 && p.x < sc.x0 + sc.w && p.y >= sc.y0 && p.y < sc.y0 + sc.h)) continue; // (a tall one would peek over the rock)
       put(py, 0, p);
     }
@@ -1029,7 +1029,7 @@ export function runLiveBattle(setup, vocab) {
 
   function drawProp(p, now) {
     const info = PROPS[p.id];
-    const img = info && want(info.art);
+    const img = info && want(p.alt && info.alt ? info.alt : info.art);
     const footW = p.w * TILE;
     const cx = p.x * TILE + footW / 2;
     const bottom = (p.y + 1) * TILE;
