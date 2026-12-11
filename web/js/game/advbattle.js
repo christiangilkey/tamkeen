@@ -33,6 +33,7 @@ export const LEASH = 430;          // ...and gives up past this
 export const ENGAGE = 230;         // px: the nearest foe this close is the one the player's moves aim at
 export const KEEP_OFF = 64;        // px: while the shield is up, foes keep this far away
 export const POP_S = 1;            // after the cards close: this long more with nothing able to hurt
+export const SLIDE_S = 0.25;       // a rolling or leaping foe is drawn travelling to where its move put it
 export const HURT_S = 0.3;         // a hit foe flinches this long (its hurt strip plays across it)
 export const LEAVE_S = 1.2;        // a beaten foe's last moment on the map
 export const PICKUP_R = 18;        // px: letters this close are picked up
@@ -196,6 +197,7 @@ function followPath(a, f, goal, h, share = 1) {
 function foeThink(a, f, h, events) {
   const info = statsOf(f);
   if (f.hurt > 0) f.hurt = Math.max(0, f.hurt - h);
+  if (f.slide && (f.slide.t += h) >= SLIDE_S) f.slide = null;
   if (f.burn) { // the Tinder pouch's fire
     if (a.inst.time >= f.burn.until) f.burn = null;
     else hurtFoe(a, f, f.burn.dps * h, events, { burn: true });
@@ -340,6 +342,7 @@ function zonesTick(a, h, events) {
 function landed(a, f, z, events) {
   const mv = moveOf(z.move);
   if (!mv) return;
+  const from = { x: f.x, y: f.y };
   if (mv.after === "hop" || mv.blink) {
     if (f.fly || a.ground.canStand(a.map, z.x, z.y + HIT_UP, walker(f.type))) { f.x = z.x; f.y = z.y + HIT_UP; }
     if (mv.puddle) a.puddles.push({ id: ++a.seq, x: z.x, y: z.y, r: 16, until: a.inst.time + mv.puddle });
@@ -352,6 +355,8 @@ function landed(a, f, z, events) {
     if (!f.fly && !a.ground.canStand(a.map, f.x, f.y, walker(f.type))) { const s = a.ground.safeSpotNear(a.map, f.x, f.y, walker(f.type)); if (s) { f.x = s.x; f.y = s.y; } }
     if (z.blocked) { f.dizzy = DIZZY_S; events.push({ kind: "dizzy", foe: f.id, x: f.x, y: f.y }); } // (it met a tree)
   }
+  // The move puts it at the far end at once; the screen draws it travelling there (a roll, a leap), never a blink.
+  if ((mv.after === "hop" || mv.after === "roll") && (f.x !== from.x || f.y !== from.y)) f.slide = { x0: from.x, y0: from.y, t: 0 };
   if (mv.after === "heal") a.rings.push({ id: ++a.seq, foe: f.id, x: z.x, y: z.y, r: z.r, until: a.inst.time + 8, heal: mv.heal || 8, mine: false });
 }
 /** A foe's move catches the player's creature (not under the shield, not just stepped in). */
@@ -653,7 +658,9 @@ const zoneView = (z) => ({ ...z, hit: undefined, warnT: clamp(z.t / z.warn, 0, 1
 function foeView(a, f) {
   const g = f.guardian ? GUARDIANS[f.guardian] : null;
   const info = g || FOES[f.kind];
-  return { id: f.id, kind: f.kind, boss: g ? g.boss : null, name: info.name, size: info.size, x: f.x, y: f.y, face: f.face, hp: f.hp, max: f.max,
+  const k = f.slide ? clamp(f.slide.t / SLIDE_S, 0, 1) : 1, e = k * (2 - k); // eased: fast, then settling
+  const x = f.slide ? f.slide.x0 + (f.x - f.slide.x0) * e : f.x, y = f.slide ? f.slide.y0 + (f.y - f.slide.y0) * e : f.y;
+  return { id: f.id, kind: f.kind, boss: g ? g.boss : null, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
            level: f.level, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / LEAVE_S, 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
            moving: !f.act && !f.leave && f.state === "chase", act: f.act ? { kind: f.act.kind, t: clamp(f.act.t / f.act.dur, 0, 1), warnEnd: f.act.warn ? f.act.warn / f.act.dur : 0.8, move: f.act.move } : null };

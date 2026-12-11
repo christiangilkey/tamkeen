@@ -76,7 +76,7 @@ export function advDrawer({ ctx, want, bossFrame }) {
     if (f.boss) { guardian(f, now); return; }
     const info = FOES[f.kind] || {};
     const size = f.size || 32;
-    const lift = f.fly ? 10 + Math.round(Math.sin(now / 260 + f.id) * 2) : 0;
+    const lift = (f.fly ? 10 + Math.round(Math.sin(now / 260 + f.id) * 2) : 0) + (f.hop || 0);
     // Beaten: a leave strip plays across the foe's last moment when it is drawn; without one, a making bursts into
     // letters and a local fades as it runs home.
     const leaveArt = f.leaving ? strip(`adventure/foes/${f.kind}/leave.png`) : null;
