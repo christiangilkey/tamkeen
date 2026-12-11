@@ -730,6 +730,92 @@ PINNED_PAGES = [
 ]
 
 
+# ================================================================ prop_log_bridge (64 x 16) and prop_floating_log
+# (32 x 16, 2 frames of bobbing). Old willow logs: grey-brown bark (not the Muffles' orange planks), pale end grain
+# with rings, moss on top. The bridge's right end snapped off the tree in splinters; a branch stub sticks up.
+MOSS = "313638 165a4c 239063 1ebc73 91db69"
+LOG_PARTS = dict(L=(BARK, 2, 1.7, 0.3), E="#ab947a", P=("694f62 966c6c ab947a", 1, 0.8, 0.0),
+                 M=(MOSS, 2, 1.2, 0.8), S=(BARK, 2, 0.8, 0.0))
+LOG_ORDER = "MSEPL"
+
+
+def _end_grain(g, fixed, cx, cy, rx, ry):
+    """An oval cut end: part E, pale weathered wood with one ring and a dark heart; bark along its right edge."""
+    for y in range(len(g)):
+        for x in range(len(g[0])):
+            d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+            if d <= 1:
+                g[y][x] = "E"
+                fixed[(x, y)] = ("#694f62" if d > 0.55 and x > cx else "#b2ba90" if d > 0.55 else
+                                 "#ab947a" if d > 0.2 else "#b2ba90")
+    fixed[(round(cx), round(cy))] = "#966c6c"
+
+
+def log_bridge():
+    W, H = 64, 16
+    g = [["."] * W for _ in range(H)]
+    fixed = {}
+    for x in range(4, 58):
+        top = 4 - (x % 13 in (5, 6)) + (x % 17 == 9)
+        bot = 11 + (x % 19 in (3, 4, 5))
+        for y in range(top, bot + 1):
+            g[y][x] = "L"
+    for x, ys in ((58, range(5, 11)), (59, range(5, 8)), (60, (6,)), (59, (9, 10)), (60, (10,)), (61, (10,)),
+                  (58, (4, 11))):
+        for y in ys:
+            g[y][x] = "P"                                           # the snapped end: pale splinters
+    for x, ys in ((57, range(6, 10)),):
+        for y in ys:
+            fixed[(x, y)] = "#45293f"                               # the break's dark heart
+    _end_grain(g, fixed, 4.8, 7.6, 3.0, 4.4)
+    for x, y in ((41, 1), (42, 1), (40, 2), (41, 2), (42, 2), (39, 3), (40, 3), (41, 3)):
+        g[y][x] = "S"                                               # a branch stub, up and to the right
+    fixed[(41, 1)] = fixed[(42, 1)] = "#ab947a"
+    for a, b in ((10, 19), (29, 36), (47, 53)):                     # moss along the top, dripping down a little
+        for x in range(a, b + 1):
+            y = next(y for y in range(H) if g[y][x] == "L")
+            deep = 1 + (a < x < b) + ((x - a) % 4 == 2)
+            for d in range(deep):
+                g[y + d][x] = "M"
+    for y, spans in ((6, ((14, 21), (31, 38), (49, 54))), (9, ((9, 13), (24, 33), (42, 48)))):
+        for a, b in spans:                                          # bark grooves along the log
+            for x in range(a, b + 1):
+                if g[y][x] == "L":
+                    fixed[(x, y)] = "#694f62"
+    for (x, y), c in (((23, 7), "#45293f"), ((22, 7), "#694f62"), ((24, 7), "#694f62"), ((23, 6), "#694f62"),
+                      ((23, 8), "#694f62"), ((24, 6), "#ab947a")):
+        fixed[(x, y)] = c                                           # a knot
+    return render((g, fixed, (32.0, 13.5, 29.5, 1.8)), LOG_PARTS, LOG_ORDER)
+
+
+def floating_log(f):
+    """32 x 16. f 0 high in the water, f 1 bobbed down a pixel: the waterline foam and the wake at its ends move."""
+    W, H = 32, 16
+    g = [["."] * W for _ in range(H)]
+    fixed = {}
+    top = 5 + f
+    for x in range(5, 27):
+        for y in range(top - (x % 11 == 4), 11):
+            g[y][x] = "L"
+    for x, y in ((27, top + 1), (27, top + 2), (27, top + 3), (28, top + 2)):
+        g[y][x] = "P"
+    _end_grain(g, fixed, 5.0, (top + 10) / 2, 1.6, (11 - top) / 2)
+    for x in range(10, 16):
+        g[top - (x % 11 == 4)][x] = "M"
+    for x, y in ((19, top - 1), (20, top - 2), (21, top - 2)):
+        g[y][x] = "S"
+    fixed[(21, top - 2)] = "#ab947a"
+    for x in range(4, 30):                                          # the waterline: the log sinks into it
+        if x % 3 != f:
+            fixed[(x, 11)] = FOAM
+    for x, y in (((2, 10), (3, 11), (28, 11), (29, 10)), ((1, 11), (2, 10), (29, 10), (30, 11)))[f]:
+        fixed[(x, y)] = FOAM if y == 11 else "#ffffff"
+    for x in range(6, 26):
+        if x % 4 == f * 2:
+            fixed[(x, 12)] = "#0b8a8f"                              # the log's dark under the surface
+    return render((g, fixed, None), LOG_PARTS, LOG_ORDER)
+
+
 PROPS = {
     "prop_bramble_hedge": [(f"prop_bramble_hedge_{k + 1}", hedge(v), f"Bramble hedge, variant {k + 1} of 3")
                            for k, v in enumerate(HEDGES)],
@@ -753,6 +839,9 @@ PROPS = {
     "prop_paper_nest": [("prop_paper_nest_1", paper_nest("still"), "Paper nest on a willow branch"),
                         ("prop_paper_nest_2", paper_nest("shaking"), "Paper nest shaking: a page flies off"),
                         ("prop_paper_nest_3", paper_nest("fallen"), "Paper nest fallen: pages spill out")],
+    "prop_log_bridge": [("prop_log_bridge_1", log_bridge(), "A fallen willow log across the river")],
+    "prop_floating_log": [(f"prop_floating_log_{f + 1}", floating_log(f), f"Floating log, bob frame {f + 1} of 2")
+                          for f in (0, 1)],
     "decal_pinned_page": [(f"decal_pinned_page_{k + 1}", typed(r, PAGE_KEY),
                            f"A page pinned to a tree trunk, variant {k + 1} of 3") for k, r in enumerate(PINNED_PAGES)],
     "decal_ink_trail": [(f"decal_ink_trail_{k + 1}", ink_trail(v), f"Inkling's ink drips, cell {k + 1} of 4")
