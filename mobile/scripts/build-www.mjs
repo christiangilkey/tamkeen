@@ -334,6 +334,8 @@ const SHARED = [
   // Pictures on the backs of cards (prototype card_pictures)
   "js/cardpicture.js",
   "js/picturesafe.js",
+  "js/picturecheck.js",
+  "js/vendor/picturecheck",
   "js/picturebatch.js",
   "js/components/cardpic.js",
   "js/components/picturesettings.js",

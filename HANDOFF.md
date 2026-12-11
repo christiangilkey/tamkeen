@@ -10671,6 +10671,50 @@ pics of the words card from openverse which the user can change at any time".
   picture meanwhile is left alone). Openverse's free limits rose to 100/min and 1,000/day per device by 2026-11-29
   (BATCH_DAY_CAP is still 150). Results for the six test words: notes folder card-pictures-b-samples.png. Abstract words
   and verbs stay hit-and-miss (Commons' "happy" is a place called Happy, Texas); the learner swaps or removes.
+- **Content filter (`picture_filter`, released, commit 12c778a66; the owner, 2026-12-10: "a content filter ... to not
+  include explicit, graphic images. It should be rather extensive")**: `web/js/picturesafe.js` (word lists in every
+  language on the search and on each result's title, tags, description, creator and link; Openverse's mature=false and
+  `excluded_source` for art museums, medical and 3D collections; a card's saved picture checked again when shown,
+  `safePicture`; own pictures never). Tests `tests/js/picturesafe.test.mjs`.
+- **Card pictures: the on-device checker (prototype `picture_check`, 2026-12-10; the owner: "Yes, as a prototype")**:
+  `web/js/picturecheck.js` looks at the picture itself, so an explicit picture with innocent words is caught too. The
+  model is nsfwjs 4.4.0's **MobileNetV2Mid** (MIT; five scores: drawing, hentai, neutral, porn, sexy), run by
+  **TensorFlow.js 4.22.0** (Apache-2.0: core, layers, converter, WebGL and CPU backends; seedrandom 3.0.5, MIT), all in
+  `web/js/vendor/picturecheck/` (tf.min.js 1.33 MB, model.json 135 KB, model.bin 4.30 MB), made by
+  `node tools/build_picturecheck.mjs` from npm tarballs checked against npm's integrity hashes (esbuild from
+  mobile/node_modules joins TensorFlow.js's own ready-made `*.fesm.min.js` files into one module; nsfwjs ships its
+  model as base64 inside .js files, which the script turns into model.json + model.bin; nsfwjs's own code isn't used,
+  picturecheck.js does its few steps: pixels / 255, 224 x 224, alignCorners). Licences: `licenses/picturecheck.txt`.
+  Paid-app safe: MIT and Apache-2.0 only. (nsfwjs's model was trained on pictures gathered from the web, as most such
+  models are; its licence is MIT and puts no limit on use.)
+  - **When it runs** (with `picture_filter` and `picture_check` both on, `checkOn()`): the picker fetches each result's
+    thumbnail and checks it before showing it (a caught one is never shown; `gone()`); `useResult` checks before
+    saving (Add pictures takes the next result when one is caught: picturebatch.js); a card's picture from the sites is
+    checked the first time it shows on a device (`shownPicture`, `cardPictureUnsafe`), and what was found is kept in
+    localStorage `tk_pic_checked` (card uid + picture version, 3,000 at most) so it isn't checked again; the phone's
+    Anki export leaves out one found caught (it never runs the model). Own pictures are never checked.
+  - **Loaded only then**, by `import()`: nothing of it at app start (checked in the desktop app: no request for
+    picturecheck files until the picker opened). Let go after 60 s without a check (`IDLE_MS`, `unloadChecker`).
+  - **No WebGL: not run** (pictures show as they would without it; the word lists still apply). On the processor alone
+    a picture took 6.2 s at a phone's speed, with the page frozen.
+  - **Catch rule** `unsafeScores`: porn + hentai >= 0.6, or sexy >= 0.8. Measured on 118 ordinary Commons pictures
+    (people, babies, doctors, beaches, bodybuilders, statues, the Venus de Milo, food, animals, drawings, anime, maps):
+    the mid model at 0.6 catches one wrongly (a close-up of a baby's kiss, 0.79; "Female human legs from behind" 0.85
+    is caught too); the sunbather and a bodybuilder (0.53, 0.54) pass. The small MobileNetV2 (2.6 MB) was tried first
+    and dropped: it also caught a doctor giving a girl an injection (0.68) and plucked chickens at a market (0.72).
+    Explicit pictures were not downloaded to test with: nsfwjs gives ~93% accuracy for this model on its own test set.
+    It knows nothing of gore or violence: the word lists cover those.
+  - **Measured** (headless Edge, `Emulation.setCPUThrottlingRate`, 390 x 844 phone size, 119 pictures; the graphics
+    chip was the PC's, so a real phone's WebGL will be slower than these): ready after 0.9 s (processor 4x slower, a
+    mid-range phone) / 1.2 s (6x, a low-end one) once downloaded, then 39 ms a picture (90% under 55 ms) / 52 ms (74 ms);
+    loading again after being let go 0.5-0.65 s. Memory: the model's weights 17.2 MB on the graphics chip; the page's
+    JavaScript memory up 4 MB when loaded and 6.6 MB after checking 119 pictures, back to +3.3 MB when let go (the
+    code itself stays). Download (web app, first check only; the desktop and phone apps carry it): 1.33 MB + 135 KB +
+    4.30 MB; packed 348 KB + 6 KB + 3.31 MB (GitHub Pages packs .js and .json; model.bin may go unpacked), so
+    3.7-4.7 MB the first time. In the desktop app the picker showed 12 checked
+    pictures 7 s after opening (Openverse's search time included); the model loaded in 2.7 s there.
+  - Tests: `tests/js/picturecheck.test.mjs`. To change the model: `TK_MODEL=mobilenet_v2 node tools/build_picturecheck.mjs`
+    (the small one); measure again before changing `EXPLICIT_AT`.
 
 ## Fishing: every word gets its turn (2026-11-23; the fishing chat, a bug fix)
 The owner: "the pond shows the same words on a loop even with a folder picked. It should go through all the words in

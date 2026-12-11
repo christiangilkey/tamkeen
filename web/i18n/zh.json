@@ -769,6 +769,7 @@
 "This picture is empty.":"这张图片是空的。",
 "This picture is too large.":"这张图片太大了。",
 "That picture couldn't be fetched. Try another one.":"无法获取那张图片。请换一张试试。",
+"This picture can't be used. Choose another one.":"这张图片不能使用。请换一张。",
 "Add picture":"添加图片",
 "Change or remove the picture":"更换或移除图片",
 "This picture isn't on this device yet. Sync and try again.":"这张图片还不在这台设备上。请同步后重试。",

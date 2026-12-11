@@ -137,7 +137,7 @@ test("pictures already on cards are checked again when shown and exported", asyn
     assert.ok(pic.safePicture({ picture: JSON.stringify({ v: "a1b2c3d4e5f6", src: "own" }) }), "the learner's own: never");
   });
   assert.match(read("web/js/components/cardpic.js"), /const meta = safePicture\(v\);/, "shown through the filter");
-  assert.match(read("mobile/src/js/app.js"), /const meta = safePicture\(v\);/, "the phone's Anki export too");
+  assert.match(read("mobile/src/js/app.js"), /(const|let) meta = safePicture\(v\);/, "the phone's Anki export too");
   assert.ok(read("mobile/scripts/build-www.mjs").includes('"js/picturesafe.js"'), "every version gets it");
 });
 

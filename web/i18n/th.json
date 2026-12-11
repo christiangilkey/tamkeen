@@ -769,6 +769,7 @@
 "This picture is empty.":"รูปนี้ว่างเปล่า",
 "This picture is too large.":"รูปนี้ใหญ่เกินไป",
 "That picture couldn't be fetched. Try another one.":"ดึงรูปนั้นมาไม่ได้ ลองรูปอื่น",
+"This picture can't be used. Choose another one.":"ใช้รูปนี้ไม่ได้ เลือกรูปอื่น",
 "Add picture":"เพิ่มรูป",
 "Change or remove the picture":"เปลี่ยนหรือเอารูปออก",
 "This picture isn't on this device yet. Sync and try again.":"รูปนี้ยังไม่อยู่ในอุปกรณ์นี้ ซิงค์แล้วลองอีกครั้ง",

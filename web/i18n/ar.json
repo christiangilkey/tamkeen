@@ -769,6 +769,7 @@
 "This picture is empty.":"هذه الصورة فارغة.",
 "This picture is too large.":"هذه الصورة كبيرة جدًا.",
 "That picture couldn't be fetched. Try another one.":"تعذّر جلب تلك الصورة. جرّب صورة أخرى.",
+"This picture can't be used. Choose another one.":"لا يمكن استخدام هذه الصورة. اختر صورة أخرى.",
 "Add picture":"إضافة صورة",
 "Change or remove the picture":"تغيير الصورة أو إزالتها",
 "This picture isn't on this device yet. Sync and try again.":"هذه الصورة ليست على هذا الجهاز بعد. زامِن وحاول مرة أخرى.",

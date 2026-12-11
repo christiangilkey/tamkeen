@@ -769,6 +769,7 @@
 "This picture is empty.":"Aquesta imatge és buida.",
 "This picture is too large.":"Aquesta imatge és massa gran.",
 "That picture couldn't be fetched. Try another one.":"No s'ha pogut baixar aquesta imatge. Prova'n una altra.",
+"This picture can't be used. Choose another one.":"Aquesta imatge no es pot fer servir. Tria'n una altra.",
 "Add picture":"Afegeix una imatge",
 "Change or remove the picture":"Canvia o treu la imatge",
 "This picture isn't on this device yet. Sync and try again.":"Aquesta imatge encara no és en aquest dispositiu. Sincronitza i torna-ho a provar.",

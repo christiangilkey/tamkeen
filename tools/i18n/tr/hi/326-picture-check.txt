@@ -1,0 +1,2 @@
+# The on-device picture checker (picturecheck.js, components/cardpic.js), 2026-12-10
+58041ded	यह चित्र इस्तेमाल नहीं किया जा सकता। कोई दूसरा चुनें।

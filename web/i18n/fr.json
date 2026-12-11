@@ -769,6 +769,7 @@
 "This picture is empty.":"Cette image est vide.",
 "This picture is too large.":"Cette image est trop grande.",
 "That picture couldn't be fetched. Try another one.":"Impossible de récupérer cette image. Essayez-en une autre.",
+"This picture can't be used. Choose another one.":"Cette image ne peut pas être utilisée. Choisissez-en une autre.",
 "Add picture":"Ajouter une image",
 "Change or remove the picture":"Changer ou retirer l'image",
 "This picture isn't on this device yet. Sync and try again.":"Cette image n'est pas encore sur cet appareil. Synchronisez et réessayez.",

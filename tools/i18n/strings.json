@@ -3855,6 +3855,11 @@
   "f": "web/js/components/cardpic.js"
  },
  {
+  "id": "58041ded",
+  "k": "This picture can't be used. Choose another one.",
+  "f": "web/js/components/cardpic.js"
+ },
+ {
   "id": "a7854ff2",
   "k": "Add picture",
   "f": "web/js/components/cardpic.js"
