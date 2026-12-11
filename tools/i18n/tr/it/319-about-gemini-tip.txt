@@ -1,3 +1,2 @@
 58962966	Leggi il significato di ogni parola nella sua frase.
 b87d23da	Un significato adatto alla frase, proprio accanto, ti aiuta a imparare la parola.
-f368dede	Vai in Impostazioni → Definizioni delle parole. Scegli Spiegazioni con l'IA e Gemini (Google). Premi Ottieni la tua chiave API Gemini e incollala. Gemini ha una quota gratuita, quindi non serve una carta di pagamento.

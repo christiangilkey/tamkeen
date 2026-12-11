@@ -1,3 +1,2 @@
 58962966	Mira el significado de cada palabra en su frase.
 b87d23da	Un significado que encaja con la frase, justo al lado, te ayuda a aprender la palabra.
-f368dede	Ve a Ajustes → Definiciones de palabras. Elige Explicaciones con IA y Gemini (Google). Pulsa Obtén tu clave de API de Gemini y pégala. Gemini tiene un uso gratuito, así que no necesitas tarjeta de pago.

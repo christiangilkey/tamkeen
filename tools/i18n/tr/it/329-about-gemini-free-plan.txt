@@ -1,0 +1,1 @@
+e1e3767d	Vai in Impostazioni → Definizioni delle parole. Scegli Spiegazioni con l'IA e Gemini (Google). Premi Ottieni la tua chiave API Gemini e incollala. Gemini ha una quota gratuita, quindi non serve una carta di pagamento. Con il piano gratuito di Google, Google può usare quello che invii per migliorare i suoi prodotti, quindi non inviare nulla di privato.

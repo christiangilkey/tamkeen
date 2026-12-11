@@ -464,7 +464,7 @@
 "Say the meaning in your head first. Then turn the card.":"まず頭の中で意味を言う。それからカードをめくろう。",
 "Get each word's meaning in its own sentence.":"単語の意味を、その文の中での意味で見よう。",
 "A meaning that fits the sentence, right beside it, helps you learn the word.":"文に合った意味がすぐ横にあると、単語を覚えやすくなります。",
-"Go to Settings → Word definitions. Pick AI explanations and Gemini (Google). Press Get your Gemini API key and paste it in. Gemini has a free allowance, so you don't need a payment card.":"設定 → 単語の解説 を開く。「AIによる解説」と Gemini (Google) を選ぶ。「GeminiのAPIキーを取得」を押して、キーを貼り付けよう。Geminiには無料枠があるので、支払いカードはいりません。",
+"Go to Settings → Word definitions. Pick AI explanations and Gemini (Google). Press Get your Gemini API key and paste it in. Gemini has a free allowance, so you don't need a payment card. On Google's free plan, Google may use what you send to improve its products, so don't send anything private.":"設定 → 単語の解説 を開く。「AIによる解説」と Gemini (Google) を選ぶ。「GeminiのAPIキーを取得」を押して、キーを貼り付けよう。Geminiには無料枠があるので、支払いカードはいりません。Google の無料プランでは、送った内容が Google の製品改善に使われることがあります。個人的な内容は送らないでください。",
 "Read lots of easy things.":"やさしいものをたくさん読もう。",
 "Reading a lot of easy text makes you a better reader.":"やさしい文をたくさん読むと、読む力がつきます。",
 "Open a book or web page where you know most words. Read for 10 minutes.":"ほとんどの単語がわかる本やウェブページを開いて、10分読もう。",

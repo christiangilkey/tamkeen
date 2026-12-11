@@ -1,0 +1,1 @@
+e1e3767d	Ve a Ajustes → Definiciones de palabras. Elige Explicaciones con IA y Gemini (Google). Pulsa Obtén tu clave de API de Gemini y pégala. Gemini tiene un uso gratuito, así que no necesitas tarjeta de pago. Con el plan gratuito de Google, Google puede usar lo que envías para mejorar sus productos, así que no envíes nada privado.

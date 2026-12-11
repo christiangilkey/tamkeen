@@ -1,3 +1,2 @@
 58962966	Tingnan ang kahulugan ng bawat salita sa sarili nitong pangungusap.
 b87d23da	Ang kahulugang tugma sa pangungusap, nasa tabi mismo, ay tumutulong sa iyong matutunan ang salita.
-f368dede	Pumunta sa Settings → Kahulugan ng mga salita. Piliin ang Paliwanag ng AI at Gemini (Google). Pindutin ang Kunin ang Gemini API key mo at i-paste ito. May libreng allowance ang Gemini, kaya hindi mo kailangan ng payment card.

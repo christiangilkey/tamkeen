@@ -1,0 +1,1 @@
+e1e3767d	Geh zu Einstellungen → Worterklärungen. Wähl KI-Erklärungen und Gemini (Google). Drück auf Hol dir deinen API-Schlüssel für Gemini und füge ihn ein. Gemini hat ein kostenloses Kontingent, du brauchst also keine Zahlungskarte. Im kostenlosen Tarif von Google darf Google das, was du sendest, zur Verbesserung seiner Produkte nutzen. Sende also nichts Privates.
