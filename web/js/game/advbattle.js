@@ -33,6 +33,7 @@ export const LEASH = 430;          // ...and gives up past this
 export const ENGAGE = 230;         // px: the nearest foe this close is the one the player's moves aim at
 export const KEEP_OFF = 64;        // px: while the shield is up, foes keep this far away
 export const POP_S = 1;            // after the cards close: this long more with nothing able to hurt
+export const HURT_S = 0.3;         // a hit foe flinches this long (its hurt strip plays across it)
 export const LEAVE_S = 1.2;        // a beaten foe's last moment on the map
 export const PICKUP_R = 18;        // px: letters this close are picked up
 export const MAGNET_R = 56;        // ...and letters this close drift toward the creature
@@ -310,7 +311,7 @@ function attack(a, f, moveId) {
   a.zones.push(...out);
   if (a.zones.length > MAX_ZONES) a.zones.splice(0, a.zones.length - MAX_ZONES);
   const longest = Math.max(...out.map((zz) => zz.warn));
-  f.act = { kind: "attack", t: 0, dur: longest + 0.25, move: mv.id };
+  f.act = { kind: "attack", t: 0, dur: longest + 0.25, warn: longest, move: mv.id };
   f.path = null;
   return [{ kind: "foe-move", foe: f.id, move: mv.id, x: f.x, y: f.y }];
 }
@@ -378,7 +379,7 @@ function hitMe(a, f, z) {
 function hurtFoe(a, f, dmg, events, extra = {}) {
   if (f.leave || dmg <= 0) return;
   f.hp = Math.max(0, f.hp - dmg);
-  f.hurt = 0.3;
+  f.hurt = HURT_S;
   if (f.hp <= 0) beaten(a, f, events);
   else if (!extra.burn) events.push({ kind: "foe-hit", foe: f.id, dmg: Math.round(dmg), x: f.x, y: f.y });
 }
@@ -653,9 +654,9 @@ function foeView(a, f) {
   const g = f.guardian ? GUARDIANS[f.guardian] : null;
   const info = g || FOES[f.kind];
   return { id: f.id, kind: f.kind, boss: g ? g.boss : null, name: info.name, size: info.size, x: f.x, y: f.y, face: f.face, hp: f.hp, max: f.max,
-           level: f.level, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0,
+           level: f.level, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / LEAVE_S, 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
-           moving: !f.act && !f.leave && f.state === "chase", act: f.act ? { kind: f.act.kind, t: clamp(f.act.t / f.act.dur, 0, 1), move: f.act.move } : null };
+           moving: !f.act && !f.leave && f.state === "chase", act: f.act ? { kind: f.act.kind, t: clamp(f.act.t / f.act.dur, 0, 1), warnEnd: f.act.warn ? f.act.warn / f.act.dur : 0.8, move: f.act.move } : null };
 }
 export function view(a) {
   const v = LB.view(a.inst);

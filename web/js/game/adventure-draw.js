@@ -77,17 +77,27 @@ export function advDrawer({ ctx, want, bossFrame }) {
     const info = FOES[f.kind] || {};
     const size = f.size || 32;
     const lift = f.fly ? 10 + Math.round(Math.sin(now / 260 + f.id) * 2) : 0;
-    if (f.leaving && f.making) { burst(f, now); return; }
+    // Beaten: a leave strip plays across the foe's last moment when it is drawn; without one, a making bursts into
+    // letters and a local fades as it runs home.
+    const leaveArt = f.leaving ? strip(`adventure/foes/${f.kind}/leave.png`) : null;
+    if (f.leaving && f.making && !leaveArt) { burst(f, now); return; }
     ctx.save();
-    if (f.leaving) ctx.globalAlpha = 1 - f.leaveT;
+    if (f.leaving) ctx.globalAlpha = leaveArt ? Math.min(1, (1 - f.leaveT) / 0.3) : 1 - f.leaveT;
     shadow(x, y, size * 0.32);
-    const anim = f.hurt ? "hurt" : f.act ? (f.act.t < 0.8 ? "warn" : "attack") : f.moving ? "move" : "idle";
-    const art = strip(`adventure/foes/${f.kind}/${anim}.png`) || (anim !== "idle" ? strip(`adventure/foes/${f.kind}/idle.png`) : null);
-    const crouch = f.act && f.act.t < 0.8 ? Math.round(Math.sin(now / 45) * 1) : 0;
+    const warnEnd = f.act ? f.act.warnEnd || 0.8 : 0;
+    const warning = !!f.act && f.act.t < warnEnd;
+    const anim = f.leaving ? "leave" : f.hurt ? "hurt" : f.act ? (warning ? "warn" : "attack") : f.moving ? "move" : "idle";
+    const own = leaveArt || strip(`adventure/foes/${f.kind}/${anim}.png`); // its own strip, or idle in its place
+    const art = own || (anim !== "idle" ? strip(`adventure/foes/${f.kind}/idle.png`) : null);
+    const crouch = warning ? Math.round(Math.sin(now / 45) * 1) : 0;
     ctx.translate(x + crouch, y - lift);
     if (f.face > 0) ctx.scale(-1, 1);
     if (art) {
-      const i = anim === "idle" || anim === "move" ? Math.floor(now / 150) % art.n : Math.min(art.n - 1, Math.floor((f.act ? f.act.t : 0.5) * art.n));
+      // idle and move loop; the others play once across their own moment: the warning, the strike after it, the
+      // flinch, the leaving.
+      const once = anim === "leave" ? f.leaveT : anim === "hurt" ? f.hurtT || 0 : anim === "warn" ? f.act.t / warnEnd
+        : anim === "attack" ? (f.act.t - warnEnd) / Math.max(0.01, 1 - warnEnd) : null;
+      const i = once === null || !own ? Math.floor(now / 150) % art.n : Math.min(art.n - 1, Math.max(0, Math.floor(once * art.n)));
       ctx.drawImage(art.img, i * art.size, 0, art.size, art.size, -Math.round(art.size / 2), -art.size + 2, art.size, art.size);
     } else placeholder(f, info, size, now);
     ctx.restore();
