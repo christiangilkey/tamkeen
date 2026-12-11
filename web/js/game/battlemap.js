@@ -189,6 +189,7 @@ const BASE_PROPS = [
   // Willow falls (Adventure): the Thornhogs' old trails grown into hedges; reeds by the water
   prop("bramble_hedge", "Bramble hedge", 32, 16, 2, "bramble_hedge", 1, 3),
   prop("reeds", "Reeds", 16, 32, 1, "reeds", 1, 2),
+  prop("water_wheel", "Water wheel", 48, 48, 3, "water_wheel", 4), // (turning: 4 frames; stands in the mill race)
 ];
 const named = Object.fromEntries(BASE_PROPS.map((p) => [p.id, p.name]));
 /** A variety of a prop: it shares its kind's name. */
@@ -2184,6 +2185,11 @@ function millRace(ctx, r) {
     if (ctx.clear[i] || ctx.keep[i] || WATERY.has(t) || !TERRAIN[t].walk) continue;
     setTile(ctx, i, "current_e");
   }
+  // the mill's water wheel, standing in the race (its current runs east, the way the wheel turns), clear of the river
+  const river = (x) => { for (let dy = -2; dy <= 2; dy++) for (let dx = -4; dx <= 6; dx++) { const j = at(ctx, x + dx, y + dy); if (j >= 0 && WATERY.has(ctx.tiles[j]) && ctx.tiles[j] !== "current_e") return true; } return false; };
+  const spots = [];
+  for (let x = 1; x + 3 < ctx.cols; x++) if (!river(x) && fits(ctx, "water_wheel", at(ctx, x, y), ["current_e"])) spots.push(x);
+  if (spots.length) put(ctx, "water_wheel", at(ctx, spots[r.int(0, spots.length - 1)], y), false);
 }
 
 // ---------- themes ----------
@@ -2268,7 +2274,7 @@ export const THEMES = {
     name: "Willow falls", base: "moss_grass", light: "day", sym: "rotate", carve: { deep_water: "shallows" }, pick: false,
     uses: ["moss_grass", "roots", "river_stones", "forest_floor", "tall_grass", "flowers", "mud", "dirt", "shallows", "deep_water", "spring",
       "falls_pool", "current_s", "current_e"],
-    props: ["tree", "pine", "bush", "mushroom", "boulder", "log", "stump", "bramble_hedge", "reeds"],
+    props: ["tree", "pine", "bush", "mushroom", "boulder", "log", "stump", "bramble_hedge", "reeds", "water_wheel"],
     varieties: {
       tree: [["tree_willow", 4], ["tree", 1.5], ["tree_round", 1], ["tree_birch", 1], ["tree_twisted", 0.8]],
       mushroom: [["mushroom", 2], ["mushroom_giant", 1]], pine: [["pine", 2], ["pine_tall", 1]],

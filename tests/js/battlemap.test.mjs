@@ -57,7 +57,7 @@ const tileIndex = (map, p) => Math.floor(p.y / TILE) * map.cols + Math.floor(p.x
 
 test("the terrain table: every field filled, the ids other parts use, art names", () => {
   assert.equal(TERRAIN_IDS.length, 41, "22 grounds; Willow falls' 6; the built places' walls, fence and floors; the village's fields and fountain; traps");
-  assert.equal(new Set(PROP_IDS.map((id) => PROPS[id].kind)).size, 41, "41 kinds of prop (and their varieties)");
+  assert.equal(new Set(PROP_IDS.map((id) => PROPS[id].kind)).size, 42, "42 kinds of prop (and their varieties)");
   for (const t of Object.values(TERRAIN)) {
     for (const k of ["id", "name", "text", "walk", "cross", "shots", "speed", "grip", "atk", "def", "heal", "burn", "favours", "bonus",
       "status", "fixed", "under", "anim", "art", "likes", "hinders"]) assert.ok(k in t, `${t.id} has ${k}`);
@@ -570,7 +570,8 @@ test("built places: roofs over the buildings, the village's square and landmarks
 
 test("the brazier's fire moves: a strip of 4 frames, braziers out of step, still with reduce motion (the owner, 2026-11-29)", () => {
   assert.equal(PROPS.brazier.frames, 4);
-  for (const p of Object.values(PROPS)) if (p.id !== "brazier") assert.equal(p.frames, 1, `${p.id} is one picture`);
+  assert.equal(PROPS.water_wheel.frames, 4, "(and Willow falls' water wheel turns)");
+  for (const p of Object.values(PROPS)) if (p.id !== "brazier" && p.id !== "water_wheel") assert.equal(p.frames, 1, `${p.id} is one picture`);
   const png = readFileSync(new URL("../../web/game-art/battle/terrain/prop_brazier.png", import.meta.url));
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [16 * 4, 32], "four 16 x 32 frames side by side");
   const a = { id: "brazier", x: 3, y: 6 }, b = { id: "brazier", x: 18, y: 4 }; // (the championship hall's two)

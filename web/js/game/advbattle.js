@@ -216,7 +216,8 @@ function placeCrossings(a) {
     for (let yy = Math.max(0, y - 2); yy <= Math.min(rows - 1, y + 2); yy++) for (let x = 0; x < cols; x++) if (battlemap.WATERY.has(at(x, yy)) && at(x, yy) !== "current_e") river.push(x);
     for (let x = 1; x < cols - 1; x++) {
       const land = (yy) => { const t = battlemap.TERRAIN[at(x, yy)]; return t && t.walk && !battlemap.WATERY.has(t.id); };
-      if (at(x, y) === "current_e" && land(y - 1) && land(y + 1) && river.every((r) => Math.abs(r - x) >= 4)) spots.push(x);
+      const wheel = (a.map.props || []).some((p) => p.id === "water_wheel" && p.y === y && x >= p.x - 3 && x <= p.x + p.w + 2); // (not by the water wheel)
+      if (at(x, y) === "current_e" && land(y - 1) && land(y + 1) && !wheel && river.every((r) => Math.abs(r - x) >= 4)) spots.push(x);
     }
     if (spots.length) {
       const x = spots[Math.floor(a.rand() * spots.length)];
