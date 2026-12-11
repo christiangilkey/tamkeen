@@ -25,11 +25,19 @@ export function advDrawer({ ctx, want, bossFrame }) {
   want("adventure/things/waystone.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
   for (const k of ["rise", "pop", "ripple"]) want(`adventure/shield_${k}.png`);
   want("battle/terrain/decal_fairy_ring.png"); want("battle/terrain/prop_bramble_tunnel.png"); // (the secrets)
+  for (const p of ["footbridge", "footbridge_v", "lily_pad_big"]) want(`battle/terrain/prop_${p}.png`); // (the crossings)
 
   /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
   function ground(v, now) {
     const adv = v.adv;
     if (!adv) return;
+    for (const c of adv.crossings || []) { // footbridges (a rocking frame) and big lily pads (tipping left or right)
+      const [file, w, h, fi] = c.kind === "pad" ? ["lily_pad_big", 24, 16, c.tip < 0 ? 1 : c.tip > 0 ? 2 : 0]
+        : c.kind === "bridge_v" ? ["footbridge_v", 16, 48, c.rock ? 1 : 0] : ["footbridge", 48, 16, c.rock ? 1 : 0];
+      const img = want(`battle/terrain/prop_${file}.png`);
+      if (img) ctx.drawImage(img, fi * w, 0, w, h, Math.round(c.x - w / 2), Math.round(c.y - h / 2), w, h);
+      else { ctx.fillStyle = c.kind === "pad" ? R64.moss : "#966c6c"; ctx.fillRect(Math.round(c.x - w / 2), Math.round(c.y - h / 2), w, h); }
+    }
     for (const t of adv.things) { // a fairy ring: plain moss while its Puffcap keeps it, glowing teal once it heals (48x32 cells)
       if (t.kind !== "fairy") continue;
       const img = want("battle/terrain/decal_fairy_ring.png");

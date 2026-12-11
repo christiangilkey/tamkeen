@@ -158,6 +158,50 @@ test("secrets: a bramble tunnel hides a satchel until its Thornhogs are beaten; 
   }
 });
 
+test("footbridges and lily pads: the current carries nobody on them; a leaper landing rocks a bridge, and a tipping pad lets the current back", () => {
+  for (const seed of [7, 11, 23]) {
+    const a = area(seed);
+    const kinds = a.crossings.map((c) => c.kind);
+    assert.ok(kinds.filter((k) => k === "bridge").length >= 1 && kinds.includes("pad") && kinds.includes("bridge_v"), `seed ${seed}: ${kinds}`);
+    for (const c of a.crossings) assert.ok(a.map.tiles[Math.floor(c.y / 16) * a.map.cols + Math.floor(c.x / 16)].startsWith("current_"), "each crosses the current");
+    a.foes = [];
+    a.popUntil = 1e9; // (nothing else about: no new foes, nothing hurts)
+    a.inst.ai.me = null;
+    const m = a.inst.mine[a.inst.me];
+    const bridge = a.crossings.find((c) => c.kind === "bridge"), pad = a.crossings.find((c) => c.kind === "pad");
+    const second = () => { for (let i = 0; i < 60; i++) AB.step(a, 1 / 60); };
+    // the player's creature: steady on the bridge
+    Object.assign(m, { x: bridge.x, y: bridge.y });
+    second();
+    assert.ok(Math.abs(m.y - bridge.y) < 1, `on the bridge: ${m.y - bridge.y}`);
+    // a foe: steady on a pad, carried off it while it tips
+    a.foes = [{ id: 999, kind: "thornhog", type: "grove", x: pad.x, y: pad.y, home: { x: pad.x, y: pad.y }, hp: 50, max: 50, atk: 1, def: 1,
+      state: "wander", path: null, replan: 0, nextAt: 99, act: null, face: -1, hurt: 0, dizzy: 30, leave: 0, burn: null, level: 1, fly: false }];
+    const foe = a.foes[0];
+    second();
+    assert.ok(Math.abs(foe.y - pad.y) < 1, `on a still pad: ${foe.y - pad.y}`);
+    pad.tipUntil = a.inst.time + 0.5; pad.tip = 1;
+    second();
+    assert.ok(foe.y - pad.y > 5, `a tipping pad: carried ${foe.y - pad.y}`);
+  }
+  // a Lily leaper landing by a footbridge rocks it
+  const a = area(7);
+  const bridge = a.crossings.find((c) => c.kind === "bridge");
+  const m = a.inst.mine[a.inst.me];
+  a.inst.ai.me = null;
+  a.foes = a.foes.filter((f) => f.kind === "lily_leaper").slice(0, 1);
+  assert.equal(a.foes.length, 1, "seed 7 has a Lily leaper");
+  const leaper = a.foes[0];
+  Object.assign(leaper, { x: bridge.x - 70, y: bridge.y, home: { x: bridge.x - 70, y: bridge.y }, state: "chase", dizzy: 0, guard: null });
+  let rocked = false;
+  for (let i = 0; i < 60 * 20 && !rocked; i++) {
+    Object.assign(m, { x: bridge.x + 10, y: bridge.y, hp: m.max }); // (it leaps at the creature standing on the bridge)
+    AB.step(a, 1 / 60);
+    rocked = AB.view(a).adv.crossings.some((c) => c.rock);
+  }
+  assert.ok(rocked, "the bridge rocked under a landing");
+});
+
 test("nothing hurts the player's creatures while the shield is up", () => {
   const a = area(11);
   const sat = a.things.find((t) => t.kind === "satchel");

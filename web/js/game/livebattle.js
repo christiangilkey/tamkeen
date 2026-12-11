@@ -1043,7 +1043,7 @@ function run(b, f, h, events) {
     const dv = Math.hypot(ax, ay), most = ACCEL * Math.max(0.05, g.grip) * h;
     if (dv > most) { f.vx += (ax / dv) * most; f.vy += (ay / dv) * most; } else { f.vx = want.x; f.vy = want.y; }
     slide(b, f, f.vx * h, f.vy * h);
-    if (g.flow) slide(b, f, g.flow.x * h, g.flow.y * h); // (the current carries it downstream)
+    if (g.flow && !f.steady) slide(b, f, g.flow.x * h, g.flow.y * h); // (the current carries it downstream; not on a footbridge: `steady`, Adventure)
     // Stuck against something on the way somewhere: find the way again (twice), then give up.
     const c = b.ctl[f.side];
     const pace = Math.hypot(want.x, want.y);

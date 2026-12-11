@@ -50,7 +50,13 @@ export const SECRETS = {
     { kind: "fairy", guard: "puffcap", guards: 1, r: 22, heal: 0.04 },
   ],
 };
-export const PICKUP_R = 18;        // px: letters this close are picked up
+export const PICKUP_R = 18;
+export const ROCK_S = 0.6;         // a footbridge rocks this long after something lands by it
+export const TIP_S = 0.5;          // ...and a big lily pad tips this long (the current has you again while it does)
+/** Each area's crossings (plan 6.6, the Lily leaper's mark on Willow falls): plank footbridges over the river
+ * (`bridges`) and over the mill race (`race`), and a row of big lily pads on the current (`pads`). On one the current
+ * carries nobody; something landing by it rocks a bridge or tips a pad. */
+export const CROSSINGS = { willow: { bridges: 2, race: 1, pads: 1 } };        // px: letters this close are picked up
 export const MAGNET_R = 56;        // ...and letters this close drift toward the creature
 export const TOUCH_R = 30;         // px: a satchel or the Waystone this close can be used
 export const SATCHELS = 4;
@@ -96,6 +102,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   };
   a.park = parkSpot(a);
   placeThings(a);
+  placeCrossings(a);
   placeSecrets(a);
   for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
 
@@ -147,6 +154,65 @@ function placeThings(a) {
     }
     if (s) a.things.push({ id: ++a.seq, kind: "satchel", x: s.x, y: s.y, open: false });
   }
+}
+
+/** The footbridges and lily pads (CROSSINGS): bridges across the river's current where it runs in one band, away from
+ * the falls pool and the race and from each other; a bridge north to south across the race; a row of pads elsewhere. */
+function placeCrossings(a) {
+  a.crossings = [];
+  const want = CROSSINGS[a.area];
+  const { cols, rows, tiles } = a.map;
+  if (!want || !cols || !tiles) return;
+  const T = battlemap.TILE;
+  const at = (x, y) => (x >= 0 && y >= 0 && x < cols && y < rows ? tiles[y * cols + x] : null);
+  const rowHas = (y, id) => { for (let x = 0; x < cols; x++) if (at(x, y) === id) return true; return false; };
+  const race = []; const pool = [];
+  for (let y = 0; y < rows; y++) { if (rowHas(y, "current_e")) race.push(y); if (rowHas(y, "falls_pool")) pool.push(y); }
+  const used = [];
+  const farFrom = (y, list, d) => list.every((r) => Math.abs(r - y) >= d);
+  const band = (y) => { // the river's current in row y, if it runs in one band of 1-3 tiles
+    const xs = []; for (let x = 0; x < cols; x++) if (at(x, y) === "current_s") xs.push(x);
+    return xs.length && xs.length <= 3 && xs[xs.length - 1] - xs[0] === xs.length - 1 ? xs : null;
+  };
+  const rowsOk = [];
+  for (let y = 1; y < rows - 1; y++) if (band(y) && farFrom(y, race, 3) && farFrom(y, pool, 3)) rowsOk.push(y);
+  const pick = (gap) => {
+    const free = rowsOk.filter((y) => farFrom(y, used, gap));
+    if (!free.length) return null;
+    const y = free[Math.floor(a.rand() * free.length)];
+    used.push(y);
+    return y;
+  };
+  for (let k = 0; k < want.bridges; k++) {
+    const y = pick(8); if (y == null) break;
+    const xs = band(y), cx = ((xs[0] + xs[xs.length - 1] + 1) / 2) * T;
+    a.crossings.push({ id: ++a.seq, kind: "bridge", x: cx, y: (y + 0.5) * T, w: 48, h: 16, rockUntil: 0 });
+  }
+  for (let k = 0; k < want.pads; k++) {
+    const y = pick(5); if (y == null) break;
+    for (const x of band(y)) a.crossings.push({ id: ++a.seq, kind: "pad", x: (x + 0.5) * T, y: (y + 0.5) * T, w: 20, h: 14, tipUntil: 0, tip: 0 });
+  }
+  if (want.race && race.length) {
+    const y = race[0], spots = [];
+    const river = [];
+    for (let yy = Math.max(0, y - 2); yy <= Math.min(rows - 1, y + 2); yy++) for (let x = 0; x < cols; x++) if (battlemap.WATERY.has(at(x, yy)) && at(x, yy) !== "current_e") river.push(x);
+    for (let x = 1; x < cols - 1; x++) {
+      const land = (yy) => { const t = battlemap.TERRAIN[at(x, yy)]; return t && t.walk && !battlemap.WATERY.has(t.id); };
+      if (at(x, y) === "current_e" && land(y - 1) && land(y + 1) && river.every((r) => Math.abs(r - x) >= 4)) spots.push(x);
+    }
+    if (spots.length) {
+      const x = spots[Math.floor(a.rand() * spots.length)];
+      a.crossings.push({ id: ++a.seq, kind: "bridge_v", x: (x + 0.5) * T, y: (y + 0.5) * T, w: 16, h: 48, rockUntil: 0 });
+    }
+  }
+}
+/** Whether feet at (x, y) stand on a crossing that holds them (a bridge; a pad that isn't tipping). */
+function steadyAt(a, x, y) {
+  for (const c of a.crossings || []) {
+    if (c.kind === "pad" && a.inst.time < c.tipUntil) continue;
+    if (Math.abs(x - c.x) <= c.w / 2 && Math.abs(y - c.y) <= c.h / 2 + 2) return true;
+  }
+  return false;
 }
 
 /** The area's secrets (SECRETS), each away from the start and the other things, with its guards beside it. */
@@ -246,7 +312,7 @@ function followPath(a, f, goal, h, share = 1) {
 /** A river current under a foe carries it as it carries the team (battlemap.js TERRAIN `flow`, livebattle.js flowFor):
  * Tide foes half as far, flyers not at all, and only onto ground it can stand on. */
 function carry(a, f, h) {
-  if (f.fly || !a.ground.terrainAt) return;
+  if (f.fly || !a.ground.terrainAt || steadyAt(a, f.x, f.y)) return;
   const t = a.ground.terrainAt(a.map, f.x, f.y);
   if (!t || !t.flow) return;
   const k = f.type === "tide" ? 0.5 : 1;
@@ -407,6 +473,11 @@ function landed(a, f, z, events) {
   if (mv.after === "hop" || mv.blink) {
     if (f.fly || a.ground.canStand(a.map, z.x, z.y + HIT_UP, walker(f.type))) { f.x = z.x; f.y = z.y + HIT_UP; }
     if (mv.puddle) a.puddles.push({ id: ++a.seq, x: z.x, y: z.y, r: 16, until: a.inst.time + mv.puddle });
+    for (const c of a.crossings) { // the landing rocks a footbridge near it and tips a pad it lands on (to the side it lands)
+      const d = Math.hypot(c.x - f.x, c.y - f.y);
+      if (c.kind !== "pad" && d < 48) c.rockUntil = a.inst.time + ROCK_S;
+      if (c.kind === "pad" && d < 20) { c.tipUntil = a.inst.time + TIP_S; c.tip = f.x < c.x ? -1 : 1; }
+    }
   }
   if (mv.after === "roll" && z.kind === "line") {
     const x1 = z.x + z.dx * z.len, y1 = z.y + z.dy * z.len + HIT_UP;
@@ -620,6 +691,7 @@ export function step(a, dt) {
   if (s.act && s.act.kind === "faint") s.act = null;
   const m0 = me(a);
   const cdBefore = m0 ? { ...m0.cd } : null;
+  if (m0) m0.steady = steadyAt(a, m0.x, m0.y); // (on a footbridge the current doesn't carry it: livebattle.js)
   const ev = LB.step(inst, h);
   const taken = BIG - s.hp;
   s.hp = BIG;
@@ -755,7 +827,8 @@ export function view(a) {
     shell: a.shell && a.inst.time < a.shell.until && a.shell.hp > 0,
     foes: a.foes.map((f) => foeView(a, f)), engaged: foe ? foe.id : null,
     things: a.things.map((t) => ({ ...t })), drops: a.drops.map((d) => ({ ...d })), rings: a.rings.map((r) => ({ ...r })), puddles: a.puddles.map((p) => ({ ...p })),
-    brambles: a.brambles.map((b) => ({ ...b })), near, seal: a.seal ? { kind: a.seal.kind, got: a.seal.got, need: a.seal.need, x: sealT ? sealT.x : 0, y: sealT ? sealT.y : 0 } : null,
+    brambles: a.brambles.map((b) => ({ ...b })), near,
+    crossings: (a.crossings || []).map((c) => ({ id: c.id, kind: c.kind, x: c.x, y: c.y, rock: a.inst.time < (c.rockUntil || 0), tip: a.inst.time < (c.tipUntil || 0) ? c.tip : 0 })), seal: a.seal ? { kind: a.seal.kind, got: a.seal.got, need: a.seal.need, x: sealT ? sealT.x : 0, y: sealT ? sealT.y : 0 } : null,
     map: Math.min(2, a.run.items.trail_map || 0), holdK: 1 - A.amount(a.run.items, "whetstone"), guardian: a.guardian,
   };
   v.over = a.over;

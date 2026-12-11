@@ -237,9 +237,10 @@ function VARIETIES() {
 // Small things on the ground that don't block anything (pebbles, leaves, shells, cracks...), drawn on the ground
 // after its layers and before props and creatures. `decal_<id>.png` is a strip of `variants` cells of `size`;
 // `on`: the grounds it may lie on; `near`: it only lies within 2 tiles of one of these (shells by the water), or
-// {ground: [ids]} for a rule on one ground only (tufts on sand only next to grass).
-const decal = (id, on, { variants = 4, size = [16, 16], near = null } = {}) =>
-  ({ id, on, near, variants, size, art: `battle/terrain/decal_${id}.png` });
+// {ground: [ids]} for a rule on one ground only (tufts on sand only next to grass). `water`: it floats, so it may lie
+// on the water grounds in its `on` (other decals never do).
+const decal = (id, on, { variants = 4, size = [16, 16], near = null, water = false } = {}) =>
+  ({ id, on, near, variants, size, water, art: `battle/terrain/decal_${id}.png` });
 export const DECALS = Object.fromEntries(DECAL_LIST().map((d) => [d.id, d]));
 function DECAL_LIST() {
   return [
@@ -255,6 +256,7 @@ function DECAL_LIST() {
     decal("crack", ["sand", "dirt", "ash", "high", "cave_floor", "cobbles", "stone_floor"]),
     decal("mushrooms", ["forest_floor", "grass", "moss_grass", "shadow", "cave_floor"]),
     // Willow falls: little mushrooms where the falls' spray lands (the Puffcaps' doing)
+    decal("lily_pads", ["falls_pool", "shallows"], { water: true }), // (Willow falls: the Lily leapers' pads)
     decal("mushroom_cluster", ["moss_grass", "forest_floor"], { near: ["falls_pool", "current_s", "current_e", "shallows", "river_stones"] }),
     decal("snowdrift", ["snow"]),
     decal("cinders", ["ash"]),
@@ -1426,7 +1428,8 @@ function decorate(ctx) {
   const key = ctx.k++;
   // plain noise is enough here (decals needn't be fair): where they gather, and which kind gathers where
   const noise = (k, i, scale) => (fbm((ctx.salt ^ Math.imul(k, 0x9e3779b1)) | 0, X(ctx, i), Y(ctx, i), scale, 2) - 0.5) / 0.12;
-  const free = (j) => j >= 0 && !ctx.propTiles[j] && paintable(ctx.tiles[j]);
+  const floats = new Set(list.flatMap(([id]) => (DECALS[id].water ? DECALS[id].on : []))); // (water a floating decal may lie on)
+  const free = (j) => j >= 0 && !ctx.propTiles[j] && (paintable(ctx.tiles[j]) || floats.has(ctx.tiles[j]));
   const nearAny = (i, ids) => {
     const x = X(ctx, i), y = Y(ctx, i);
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
@@ -2272,7 +2275,7 @@ export const THEMES = {
       log: [["log_mossy", 2], ["log_fallen", 1]], stump: [["stump_mossy", 2], ["stump", 1]],
       boulder: [["boulder_mossy", 3], ["boulder", 1]], bush: [["bush", 3], ["bush_flower", 1]],
     },
-    decals: [["puddle", 2], ["leaves", 2], ["mushrooms", 2], ["mushroom_cluster", 3], ["tuft", 2], ["pebbles", 1.5], ["flowers", 1]],
+    decals: [["puddle", 2], ["leaves", 2], ["mushrooms", 2], ["mushroom_cluster", 3], ["tuft", 2], ["pebbles", 1.5], ["flowers", 1], ["lily_pads", 3]],
     build(ctx, r) {
       const G = ctx.grow;
       // the river: a current you can wade, carried south, from the pool where the falls land at the top edge
