@@ -17880,6 +17880,11 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "a953bda7",
+  "k": "The water sounds hollow behind the falls.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "9cefe9f2",
   "k": "A Puffcap keeps this fairy ring. Beat it and the ring is yours.",
   "f": "web/js/game/adventure-ui.js"
@@ -17887,6 +17892,11 @@
  {
   "id": "0ae0cb27",
   "k": "The brambles wither: a satchel was hidden inside!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "6c83d566",
+  "k": "A cave behind the falls! A satchel waits at its mouth.",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -19342,6 +19352,11 @@
  {
   "id": "a5d2688b",
   "k": "Water wheel",
+  "f": "web/js/game/battlemap.js"
+ },
+ {
+  "id": "11433fae",
+  "k": "Great falls",
   "f": "web/js/game/battlemap.js"
  },
  {
