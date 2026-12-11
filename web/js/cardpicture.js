@@ -249,11 +249,17 @@ async function wikidataSearch(words, lang, { fetcher, timeoutMs }) {
 }
 
 // Small words, and words that say nothing a picture could show, left out of a meaning's words (senseWords).
-const STOP_WORDS = new Set(("a an the of to in on at by for from with without and or as is are be been its it that which who whom this these "
-  + "those their his her into onto off out up down over under than then also used use using one two four any all some such other others "
-  + "form type kind part member item thing things object objects group set class instance something someone person people professional "
-  + "profession occupation position role field area order taxon species genus family category concept process state general common usually "
-  + "often typically especially various certain large small long short new old major minor main earth's adj adv noun verb pl masc fem").split(" "));
+const STOP_WORDS = new Set([
+  "a", "an", "the", "of", "to", "in", "on", "at", "by", "for", "from", "with", "without", "and", "or", "as", "is",
+  "are", "be", "been", "its", "it", "that", "which", "who", "whom", "this", "these", "those", "their", "his", "her",
+  "into", "onto", "off", "out", "up", "down", "over", "under", "than", "then", "also", "used", "use", "using", "one",
+  "two", "four", "any", "all", "some", "such", "other", "others", "form", "type", "kind", "part", "member", "item",
+  "thing", "things", "object", "objects", "group", "set", "class", "instance", "something", "someone", "person",
+  "people", "professional", "profession", "occupation", "position", "role", "field", "area", "order", "taxon",
+  "species", "genus", "family", "category", "concept", "process", "state", "general", "common", "usually", "often",
+  "typically", "especially", "various", "certain", "large", "small", "long", "short", "new", "old", "major", "minor",
+  "main", "earth's", "adj", "adv", "noun", "verb", "pl", "masc", "fem"
+]);
 /** A word's rough stem, to compare words in a title or tags with a meaning's ("mammals" and "mammal", "medical" and
  * "medicine": the first five letters of the word without a plural s). */
 export const stemOf = (w) => {
