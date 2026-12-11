@@ -41,8 +41,28 @@ NOFLECK = 0          # a part's 4th number: fleck strength (0: none; small icons
 ITEMS = {}
 
 
-def item(iid, rows, parts, order=""):
-    ITEMS.setdefault(iid, []).append(frame(rows, parts, order))
+def big(rows):
+    """The 32 x 32 card drawing's part map: Scale2x (EPX) on the letters, so curves and diagonals come out round
+    instead of as doubled stair-steps. Shading and the outline are then worked out at 32 px by frame()."""
+    H, W = len(rows), len(rows[0])
+    at = lambda x, y: rows[y][x] if 0 <= x < W and 0 <= y < H else "."
+    out = [[None] * (2 * W) for _ in range(2 * H)]
+    for y in range(H):
+        for x in range(W):
+            p, a, b, c, d = at(x, y), at(x, y - 1), at(x + 1, y), at(x - 1, y), at(x, y + 1)
+            out[2 * y][2 * x] = a if c == a and c != d and a != b else p
+            out[2 * y][2 * x + 1] = b if a == b and a != c and b != d else p
+            out[2 * y + 1][2 * x] = c if d == c and d != b and c != a else p
+            out[2 * y + 1][2 * x + 1] = d if b == d and b != a and d != c else p
+    return ["".join(r) for r in out]
+
+
+def item(iid, rows, parts, order="", extra=None):
+    """16 x 16 icon, then the 32 x 32 card drawing from the same parts (extra: {(x, y): '#rrggbb'} touches on top)."""
+    g = frame(big(rows), parts, order)
+    for (x, y), c in (extra or {}).items():
+        g[y][x] = c
+    ITEMS.setdefault(iid, []).extend([frame(rows, parts, order), g])
 
 
 # ---------------------------------------------------------------- pebble_charm: a smooth river pebble on a cord
@@ -368,15 +388,15 @@ item("bright_button", [
 ], dict(b=(BRASS, 2, 1.4, NOFLECK), r="#9e4539", h="#4c3e24"), "hrb")
 
 
-def preview(scale=6):
+def preview(scale=4):
     from PIL import Image
     ids = list(ITEMS)
-    cols = 8
-    cell = 34
+    cols = 4
+    cell = 50
     rows_n = -(-len(ids) // cols)
-    im = Image.new("RGBA", (cols * cell * scale, rows_n * cell * scale), (36, 132, 96, 255))
+    im = Image.new("RGBA", (cols * cell * scale, rows_n * 34 * scale), (36, 132, 96, 255))
     for k, iid in enumerate(ids):
-        ox, oy = (k % cols) * cell, (k // cols) * cell
+        ox, oy = (k % cols) * cell, (k // cols) * 34
         dx = 0
         for g in ITEMS[iid]:
             for y, r in enumerate(g):
