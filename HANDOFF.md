@@ -10715,6 +10715,25 @@ pics of the words card from openverse which the user can change at any time".
     pictures 7 s after opening (Openverse's search time included); the model loaded in 2.7 s there.
   - Tests: `tests/js/picturecheck.test.mjs`. To change the model: `TK_MODEL=mobilenet_v2 node tools/build_picturecheck.mjs`
     (the small one); measure again before changing `EXPLICIT_AT`.
+- **Card pictures for the card's meaning (2026-12-10; the owner: "fix the doctor search too": "doctor" for "médico"
+  showed Doctor Who costumes, a mask and a list of titles)**: not a prototype (it improves the released search). The
+  picker and Add pictures pass the card to `findPictures`. `cardSense` asks Wikidata (wbsearchentities, one request
+  after the other, the app's Api-User-Agent) for the English meaning and for the card's own word in its language;
+  the item both name is the meaning (doctor + médico → physician Q39631; spring + primavera → the season), with the
+  words in the meaning's brackets ("spring (season)": `meaningHints`) first. Acronyms ("BAT"), items without a
+  description and NOT_A_THING ones are never picked. It gives the item's words, the other meanings' words (`avoid`)
+  and up to three films/series/brands named with the word (`not`: "doctor who", "apple inc", "spring framework").
+  Kept on the device (localStorage `tk_pic_senses`, 400 newest); a failure is never kept; a 429 stops Wikidata for
+  its retry-after. With a meaning, `findBoth` asks Openverse (`openverseWords`: `doctor -"doctor who"`, 20 results)
+  and Commons (files depicting the item) at the same time and `rankPictures` orders them: the word in the title, the
+  meaning's words in title or tags, a Commons file depicting it, Openverse photos sharing two words with Commons'
+  (`sharedWords`: "rodents", "classroom"); slides, screenshots, posters, costumes, museums, fiction (OFF_TOPIC) and the
+  other meanings' words after; Commons paintings and maps after (featured pictures not put ahead: for "fire" they were
+  a rocket test and a dancer); the same picture from both sites once; two at most of one photographer's series before
+  the rest. No meaning found (or Commons off): the old flow, Openverse first. Costs per new word: 2 Wikidata + 1
+  Commons request more. Before/after for 10 words (doctor, teacher, bank, bat, mouse, apple, spring, fire, letter,
+  train): Main Chat notes `picture-search-*.png`, `picture-search-relevance.md`. Tests
+  `tests/js/cardpicture-sense.test.mjs`.
 
 ## Fishing: every word gets its turn (2026-11-23; the fishing chat, a bug fix)
 The owner: "the pond shows the same words on a loop even with a folder picked. It should go through all the words in

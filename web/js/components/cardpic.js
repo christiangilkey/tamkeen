@@ -235,7 +235,7 @@ export function openPicturePicker(v, { onChange = () => {} } = {}) {
     moreRow.hidden = true;
     try {
       countSearch(storage(), today());
-      const found = await findPictures(query, { page, from: next ? from : "" });  // (Openverse, else Wikimedia Commons)
+      const found = await findPictures(query, { page, from: next ? from : "", card: v });  // (both sites for the card's meaning: cardpicture.js)
       from = found.from;
       if (mine !== run) return;
       pages = found.pages;

@@ -172,7 +172,7 @@ export function run(deps = testDeps) {
       if (progress.stopped === "stopped") break;  // (Stop pressed while waiting)
       try {
         count();
-        const { results } = await search(searchQuery(v.meaning), { pageSize: 5 });
+        const { results } = await search(searchQuery(v.meaning), { pageSize: 5, card: v });  // (the card's meaning: cardpicture.js cardSense)
         // (the first picture that fits; one the on-device checker catches gives way to the next: picturecheck.js)
         let card = null;
         for (const pick of (results || []).filter(Boolean)) {
