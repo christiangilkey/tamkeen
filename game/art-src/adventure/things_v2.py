@@ -241,6 +241,85 @@ def letter(rows):
     return g
 
 
+# ================================================================ The energy shield: a bubble of the Remembered teal,
+# mostly rim (the middle stays clear so the creature shows through), lit from the top left with a shine inside, and
+# five Muffle glyphs riding in the rim, each in a bead of deep teal. It is light, not a thing, so like the fog's wisp it has no #2e222f ring: its
+# outer edge is the deep teal #0b8a8f. 48 x 48, centred on the creature. The loop turns the glyphs one fifth of the
+# way between neighbours over six frames, so frame 6 runs on into frame 1. Rise (3), pop (3) and ripple (3) too.
+import math
+
+SH_C = 23.5                                                       # the centre, between pixels: a symmetric ring
+SH_GLYPHS = [["xx.", ".x.", ".xx"]] * 5                           # one rune in every bead: the loop moves each bead
+                                                                  # to the next one's place, so they must match
+SH_STEPS = ["0b5e65", "0b8a8f", "0eaf9b", "30e1b9", "8ff8e2", "ffffff"]
+
+
+def _lit(x, y):
+    """How much this point faces the light (top left): -1 .. 1."""
+    a = math.atan2(y - SH_C, x - SH_C)
+    return math.cos(a - math.radians(-135))
+
+
+def shield(r=21.5, turn=0.0, glyphs=True, shine=True, boost=0, gaps=None, dots=()):
+    g = [[None] * 48 for _ in range(48)]
+    for y in range(48):
+        for x in range(48):
+            d = math.hypot(x - SH_C, y - SH_C)
+            ang = math.degrees(math.atan2(y - SH_C, x - SH_C)) % 360
+            if gaps and any(lo <= ang < hi for lo, hi in gaps):
+                continue
+            k = None
+            if r - 0.5 <= d < r + 0.5:
+                k = 1                                               # outer edge
+            elif r - 2.5 <= d < r - 0.5:
+                k = 2                                               # the band
+            elif r - 3.5 <= d < r - 2.5:
+                k = 3                                               # the inner glow edge
+            if k is None:
+                continue
+            lit = _lit(x, y)
+            k += 1 if lit > 0.55 else (-1 if lit < -0.6 and k > 1 else 0)
+            g[y][x] = "#" + SH_STEPS[max(0, min(5, k + boost))]
+    if shine and r > 12:
+        for t in range(200, 252, 3):                              # a short shine arc inside, top left
+            rr = r - 6
+            x, y = round(SH_C + rr * math.cos(math.radians(t))), round(SH_C + rr * math.sin(math.radians(t)))
+            g[y][x] = "#8ff8e2"
+    if glyphs:
+        for k, gl in enumerate(SH_GLYPHS):
+            t = math.radians(turn + k * 72 - 90)
+            cx, cy = (math.floor(SH_C + (r - 1.5) * f(t) + 0.5 + 1e-6) for f in (math.cos, math.sin))
+            bright = "#ffffff" if _lit(cx, cy) > 0.3 else "#8ff8e2"
+            for j in range(-2, 3):                                  # a bead of deep teal the glyph sits in
+                for i in range(-2, 3):
+                    if abs(i) + abs(j) < 4:
+                        g[cy + j][cx + i] = "#0b5e65" if abs(i) == 2 or abs(j) == 2 else "#0b8a8f"
+            for j, row in enumerate(gl):
+                for i, ch in enumerate(row):
+                    if ch == "x":
+                        g[cy - 1 + j][cx - 1 + i] = bright
+    for x, y, c in dots:
+        g[y][x] = c
+    return g
+
+
+def _sparks(r, n, seed):
+    out = []
+    for k in range(n):
+        t = math.radians(seed + k * (360 / n))
+        x, y = round(SH_C + r * math.cos(t)), round(SH_C + r * math.sin(t))
+        out += [(x, y, "#ffffff"), (x + 1, y, "#8ff8e2"), (x, y + 1, "#30e1b9")]
+    return out
+
+
+SH_LOOP = [shield(turn=k * 12) for k in range(6)]
+SH_RISE = [shield(r=9.5, glyphs=False, shine=False), shield(r=15.5, glyphs=False), shield(r=20.5, turn=0, boost=1)]
+SH_POP = [shield(boost=2, glyphs=False), shield(r=22.5, glyphs=False, shine=False, boost=1,
+          gaps=[(a, a + 24) for a in range(10, 360, 45)]), shield(r=22.5, glyphs=False, shine=False,
+          gaps=[(0, 360)], dots=_sparks(21, 8, 30))]
+SH_RIPPLE = [shield(boost=2, turn=0), shield(r=20.5, boost=1, turn=0), shield(r=21.5, turn=0)]
+
+
 THINGS = {
     "waystone": [(f"waystone_{k + 1}", waystone(min(k, 5), k == 6),
                   "Waystone dormant" if k == 0 else "Waystone awake" if k == 6 else f"Waystone: {k} of 5 glyphs lit")
@@ -250,6 +329,12 @@ THINGS = {
                 ("satchel_3", satchel(SA_UP), "Satchel opening: the flap stands up"),
                 ("satchel_4", satchel(SA_OPEN), "Satchel open: the flap thrown back, a glint inside")],
     "letters": [(f"letters_{k + 1}", letter(r), f"Loose letter {k + 1} of 6") for k, r in enumerate(LETTERS)],
+    "shield": [(f"shield_{k + 1}", g, f"Energy shield loop {k + 1} of 6: the glyphs turn") for k, g in enumerate(SH_LOOP)],
+    "shield_rise": [(f"shield_rise_{k + 1}", g, f"Shield rising {k + 1} of 3") for k, g in enumerate(SH_RISE)],
+    "shield_pop": [(f"shield_pop_{k + 1}", g, f"Shield popping {k + 1} of 3: flash, breaks, sparks")
+                   for k, g in enumerate(SH_POP)],
+    "shield_ripple": [(f"shield_ripple_{k + 1}", g, f"Shield ripple {k + 1} of 3: a hit bounces off")
+                      for k, g in enumerate(SH_RIPPLE)],
 }
 
 
