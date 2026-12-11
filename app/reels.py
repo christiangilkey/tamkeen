@@ -18,6 +18,7 @@ listening to one, and storing it. It is what the tests cover.
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import time
@@ -114,6 +115,10 @@ NOT_OUTSIDE = "can't be shown outside Instagram"
 
 def needs_signin(audio_url: str | None) -> bool:
     return str(audio_url or "").endswith(SIGNIN_MARK)
+
+
+def valid_code(code: Any) -> bool:
+    return isinstance(code, str) and bool(_CODE.match(code))
 
 
 def embed_url(code: str) -> str:
@@ -302,6 +307,56 @@ def tidy_listing(posts: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 _THUMB_HOST = re.compile(r"(^|\.)(cdninstagram\.com|fbcdn\.net)$")
+
+
+# ----- covers: a small copy of each saved reel's picture, kept as the reel's `image` (web/js/reelcover.js) -----
+
+COVER_MAX = 16000  # characters of a cover's data: address (web/js/reelcover.js COVER_MAX)
+_COVER = re.compile(r"^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$")
+
+
+def is_cover(image: Any) -> bool:
+    """A cover as kept on a reel: a small JPEG, as a data: address the page made (reelcover.js shrinkCover)."""
+    return isinstance(image, str) and len(image) <= COVER_MAX and bool(_COVER.match(image))
+
+
+def covers_missing(limit: int = 40) -> list[dict[str, Any]]:
+    """Saved reels that have no cover yet, newest first: [{id, code}]."""
+    with db.session() as conn:
+        rows = conn.execute(
+            "SELECT id, guid FROM episodes WHERE audio_type = ? AND deleted = 0 AND (image IS NULL OR image = '') "
+            "ORDER BY published DESC LIMIT ?", (REEL_TYPE, max(1, min(int(limit), 200)))).fetchall()
+    return [{"id": int(r["id"]), "code": r["guid"]} for r in rows if _CODE.match(r["guid"] or "")]
+
+
+def cover_from_embed(html: str) -> str:
+    """The address of the reel's picture on its embed page (the twin of reelFromEmbed in mobile/src/js/web-reels.js),
+    or "" when the page doesn't carry it."""
+    text = str(html or "")
+    key = '"contextJSON":'
+    at = text.find(key)
+    if at < 0:
+        return ""
+    try:
+        inner, _end = json.JSONDecoder().raw_decode(text, at + len(key))  # the JSON written as a string
+        outer = json.loads(inner) if isinstance(inner, str) else {}
+    except ValueError:
+        return ""
+    media = ((outer.get("gql_data") or {}).get("shortcode_media") or (outer.get("context") or {}).get("media") or {}) \
+        if isinstance(outer, dict) else {}
+    url = str(media.get("display_url") or media.get("thumbnail_src") or "") if isinstance(media, dict) else ""
+    return url if thumb_allowed(url) else ""
+
+
+def set_cover(ep_id: int, image: str) -> None:
+    """Keep `image` as the cover of saved reel `ep_id` (it then syncs to the user's other devices)."""
+    if not is_cover(image):
+        raise ReelError("That isn't a small JPEG picture.")
+    with db.session() as conn:
+        done = conn.execute(f"UPDATE episodes SET image = ?, updated_at = {db.NOW_SQL} WHERE id = ? AND audio_type = ?",
+                            (image, int(ep_id), REEL_TYPE)).rowcount
+    if not done:
+        raise ReelError("There's no such reel.")
 
 
 def thumb_allowed(url: str) -> bool:

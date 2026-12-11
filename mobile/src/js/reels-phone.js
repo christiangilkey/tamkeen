@@ -463,13 +463,13 @@ export async function saveReel({ code, creator, caption, segments, language, mod
     Object.assign(feed, { deleted: 0, updated_at: t });
   }
   const uid = await episodeUid(fuid, code);
-  const fields = { title: titleFor(caption, creator), description: creator, image: null,
+  const fields = { title: titleFor(caption, creator), description: creator, // (its cover, if it has one, is kept: reelcover.js)
                    audio_url: `${SITE}/reel/${code}/${signin ? "#signin" : ""}`, audio_type: REEL_TYPE,
                    duration: seconds || (segments.length ? segments.at(-1).end : null), deleted: 0 };
   let ep = lib.episodes.find((e) => e.uid === uid);
   if (ep) Object.assign(ep, fields);
   else {
-    ep = { uid, feed_uid: fuid, guid: code, published: t, transcribe_requested_at: null, remote_audio: 0, created_at: t, ...fields };
+    ep = { uid, feed_uid: fuid, guid: code, published: t, transcribe_requested_at: null, remote_audio: 0, created_at: t, image: null, ...fields };
     lib.episodes.push(ep);
   }
   return storeTranscript(uid, segments, model, { language });

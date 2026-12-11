@@ -984,8 +984,9 @@ async function renderPlayer(view, { query }) {
     seenNav = "";
     skipping = false;
     loadedAt = Date.now();
-    if (!opened) { opened = true; await surface.open({ url: reelAddress(ep), el: stage, ...stageRect() }); }
-    else await surface.load(reelAddress(ep));
+    // Its kept cover (reelcover.js) shows while the reel loads (the web app's player; the apps show Instagram's page).
+    if (!opened) { opened = true; await surface.open({ url: reelAddress(ep), el: stage, poster: ep.image || "", ...stageRect() }); }
+    else await surface.load(reelAddress(ep), ep.image || "");
   }
 
   function onState(s) {

@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
+import base64
 from typing import Any
 
 import httpx
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from .. import db, languages, reels, reels_worker, transcriber
+from .. import db, languages, reels, reels_worker, sync, transcriber
 
 router = APIRouter(prefix="/reels", tags=["reels"])
 
@@ -116,6 +117,52 @@ def thumb(u: str) -> Response:
     if r.status_code != 200 or not kind.startswith("image/") or len(r.content) > 3_000_000:
         raise HTTPException(404, "No picture.")
     return Response(r.content, media_type=kind, headers={"Cache-Control": "private, max-age=3600"})
+
+
+# Covers for saved reels (web/js/reelcover.js): which reels have none, each one's picture as Instagram's embed page
+# shows it (the page shrinks it), and keeping the small copy.
+@router.get("/covers/missing")
+def covers_missing() -> list[dict[str, Any]]:
+    return reels.covers_missing()
+
+
+@router.get("/cover-source/{code}")
+def cover_source(code: str) -> dict[str, str]:
+    """The reel's picture from its public embed page, whole, as a data: address ("" when the page has none)."""
+    if not reels.valid_code(code):
+        raise HTTPException(400, "That doesn't look like a reel.")
+    agent = {"User-Agent": "Mozilla/5.0"}
+    try:
+        page = httpx.get(reels.embed_url(code) + "captioned/", timeout=httpx.Timeout(20, connect=10), follow_redirects=True,
+                         headers=agent)
+        if page.status_code == 404:
+            return {"src": ""}
+        if page.status_code != 200:
+            raise HTTPException(502, f"Instagram answered with an error ({page.status_code}).")
+        address = reels.cover_from_embed(page.text)
+        if not address:
+            return {"src": ""}
+        pic = httpx.get(address, timeout=httpx.Timeout(20, connect=10), follow_redirects=False, headers=agent)
+    except httpx.HTTPError as exc:
+        raise HTTPException(502, "Couldn't reach Instagram.") from exc
+    kind = pic.headers.get("content-type", "").split(";")[0].strip()
+    if pic.status_code != 200 or not kind.startswith("image/") or len(pic.content) > 3_000_000:
+        return {"src": ""}
+    return {"src": f"data:{kind};base64,{base64.b64encode(pic.content).decode('ascii')}"}
+
+
+class CoverIn(BaseModel):
+    image: str = Field("", max_length=reels.COVER_MAX)
+
+
+@router.put("/{ep_id}/cover")
+def put_cover(ep_id: int, body: CoverIn) -> dict[str, bool]:
+    try:
+        reels.set_cover(ep_id, body.image)
+    except reels.ReelError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    sync.request()  # (the Library isn't redrawn for each one: the covers show the next time it is)
+    return {"ok": True}
 
 
 @router.post("/cancel")

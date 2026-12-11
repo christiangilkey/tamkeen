@@ -780,6 +780,25 @@ const routes = [
   ["POST", /^\/reels\/saved\/list$/, (m, q, body) => phoneReels.startListing(String(body.collection || "all"))],
   ["POST", /^\/reels\/saved\/send$/, (m, q, body) => phoneReels.startSelected(body.codes)],
   ["POST", /^\/reels\/cancel$/, () => { phoneReels.cancelReels(); return phoneReels.reelsStatus(); }],
+  // Covers for saved reels (web/js/reelcover.js; the twin of app/api/reels.py): which reels have none, each one's
+  // picture as Instagram's embed page shows it (the page shrinks it), and keeping the small copy.
+  ["GET", /^\/reels\/covers\/missing$/, () => lib.episodes
+    .filter((e) => e.audio_type === "video/instagram" && !e.deleted && !e.image && /^[A-Za-z0-9_-]{5,40}$/.test(e.guid || ""))
+    .sort((x, y) => (y.published || 0) - (x.published || 0)).slice(0, 40).map((e) => ({ id: e.uid, code: e.guid }))],
+  ["GET", /^\/reels\/cover-source\/([A-Za-z0-9_-]{5,40})$/, async (m) => {
+    const { reelCoverSource } = await import("./web-reels.js");
+    return { src: await reelCoverSource(m[1]) };
+  }],
+  ["PUT", /^\/reels\/([^/]+)\/cover$/, async (m, q, body) => {
+    const { isCover } = await import("./reelcover.js");
+    if (!isCover(body.image)) throw new ApiError("That isn't a small JPEG picture.");
+    const ep = lib.episodes.find((e) => e.uid === decodeURIComponent(m[1]) && e.audio_type === "video/instagram");
+    if (!ep) throw new ApiError("There's no such reel.");
+    ep.image = body.image;
+    ep.updated_at = now();
+    changed();
+    return { ok: true };
+  }],
   // A reel a friend sent, accepted in the chat, with the words that came with it (the twin of app/api/shared.py).
   ["POST", /^\/shared\/reel$/, async (m, q, body) => {
     const code = String(body.code || "");

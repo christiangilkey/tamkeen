@@ -14,6 +14,7 @@ import { startTranslating } from "./i18n.js";
 import { applyTabNames } from "./tabnames.js";
 import { feature } from "./prototype.js";
 import { startListenSync } from "./listensync.js";
+import { startReelCovers } from "./reelcover.js";
 import { applyPageSize, applyPixelNumberSize, isAbsurdPageSize, PAGE_SIZE_DEFAULT } from "./textsize.js";
 import { initScrollHints } from "./scrollhint.js";
 import { installSelectSheets } from "./components/selectsheet.js";
@@ -837,6 +838,7 @@ async function boot() {
   startBadge();
   startSyncPace();
   startListenSync(api, on); // what was listened to, watched and read reaches the user's other devices (listensync.js)
+  startReelCovers(api); // saved reels without a picture get a small copy of Instagram's, a few at a time (reelcover.js)
   // DLI students: their DLI language's podcasts, with transcripts, once unlocked (dlicontent.js)
   import("./dlicontent.js").then(({ startDli }) => startDli()).catch(() => {});
   // After each sync, pass on the creature game's state in case another device saved a newer one.

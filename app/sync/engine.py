@@ -239,15 +239,20 @@ def merge(remote: dict[str, Any], result: Result) -> list[tuple[int, str, float]
             else:
                 local_id, local_rev = local["id"], local["transcribed_at"]
                 if _newer(r, local):
+                    # A picture this computer has (a saved reel's cover, reelcover.js) is kept when the newer record has none.
                     conn.execute(
                         "UPDATE episodes SET uid=?, title=?, description=?, published=COALESCE(?, published), "
-                        "duration=COALESCE(duration, ?), image=?, audio_url=?, audio_type=?, "
+                        "duration=COALESCE(duration, ?), image=COALESCE(NULLIF(?, ''), image), audio_url=?, audio_type=?, "
                         "language=COALESCE(?, language), "
                         "transcribe_requested_at=MAX(COALESCE(transcribe_requested_at, 0), COALESCE(?, 0)), "
-                        "remote_audio=MAX(remote_audio, ?), deleted=MAX(deleted, ?), updated_at=? WHERE id=?",
+                        "remote_audio=MAX(remote_audio, ?), deleted=MAX(deleted, ?), "
+                        # (then it is newer than both, so the picture reaches the device that sent the record too)
+                        "updated_at=CASE WHEN COALESCE(?, '') = '' AND COALESCE(image, '') != '' THEN MAX(?, ?) ELSE ? END "
+                        "WHERE id=?",
                         (r["uid"], r["title"], r["description"] or "", r["published"], r["duration"], r["image"],
                          r["audio_url"], r["audio_type"], _language(r), r["transcribe_requested_at"],
-                         r["remote_audio"] or 0, r.get("deleted") or 0, r["updated_at"], local_id))
+                         r["remote_audio"] or 0, r.get("deleted") or 0,
+                         r["image"], r["updated_at"], time.time(), r["updated_at"], local_id))
                     result.merged["episodes"] += 1
                 if r.get("deleted") and not local["deleted"]:
                     videos.delete_episode_files(conn, local_id)

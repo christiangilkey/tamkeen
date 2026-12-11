@@ -21,6 +21,7 @@ import { chosenCountry, handmadeOnly, youtubeHome } from "./youtube-home.js";
 import { startTranslating, translateHtml } from "./i18n.js";
 import { applyTabNames } from "./tabnames.js";
 import { startListenSync } from "./listensync.js";
+import { startReelCovers } from "./reelcover.js";
 import { isSaved, savedSites, setSite } from "./browser-sites.js";
 import { addUploadedVideo, checkFeeds, fillLanguages, handle, wordLang } from "./backend.js";
 import { keepDeviceChoice, onJob, resumeLocal } from "./transcribe-service.js";
@@ -1925,6 +1926,7 @@ async function boot() {
   window.addEventListener("tamkeen:review-closed", () => { flushSync(); }); // a review session ended: send it now
   startNudges(() => check());
   startListenSync(api, on); // what was listened to, watched and read reaches the user's other devices (listensync.js)
+  startReelCovers(api); // saved reels without a picture get a small copy of Instagram's, a few at a time (reelcover.js)
   let lastDone = new Set(lib.episodes.filter((e) => e.transcript_rev).map((e) => e.uid));
   onSync((s) => {
     emit("sync", s);

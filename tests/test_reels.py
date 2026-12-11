@@ -573,3 +573,68 @@ def test_collections_found_on_one_device_reach_the_other(world):
         state = reels.load()
         assert state["collection"] == "17900000000000001"
         assert state["collections"][0]["path"] == "/me.name/saved/arabic-comedy/18012345678901234/"
+
+
+# ----- covers (web/js/reelcover.js): a small copy of each saved reel's picture -----
+
+COVER = "data:image/jpeg;base64," + "A" * 3000
+
+
+def _embed(media):
+    """An embed page as Instagram writes it: the reel's details as JSON, written inside a JavaScript string."""
+    import json
+    return '<script>window.__additionalDataLoaded("extra",{"contextJSON":' + json.dumps(json.dumps({"context": {"media": media}})) + "});</script>"
+
+
+def test_a_reels_cover_is_read_from_its_embed_page():
+    assert reels.cover_from_embed(_embed({"display_url": "https://scontent-lax3-1.cdninstagram.com/v/t51/still.jpg?x=1"})) \
+        == "https://scontent-lax3-1.cdninstagram.com/v/t51/still.jpg?x=1"
+    assert reels.cover_from_embed(_embed({"thumbnail_src": "https://instagram.fsjc1-1.fna.fbcdn.net/a.jpg"})).endswith("/a.jpg")
+    assert reels.cover_from_embed(_embed({"display_url": "https://evil.example/still.jpg"})) == "", "only Instagram's picture servers"
+    assert reels.cover_from_embed("<html>no reel here</html>") == ""
+    assert reels.cover_from_embed('"contextJSON":"not json') == ""
+
+
+def test_reels_without_a_cover_get_one_kept_small(world):
+    _, a, _ = world
+    with a:
+        ep = reels.save_reel("DdWrMMkitIL", "hamostreet1", "", SPEECH, "ar", "m")
+        old = reels.save_reel("OlderReel12", "someone", "", SPEECH, "ar", "m")
+        assert {r["code"] for r in reels.covers_missing()} == {"DdWrMMkitIL", "OlderReel12"}
+        with db.session() as conn:
+            before = conn.execute("SELECT updated_at FROM episodes WHERE id = ?", (ep["id"],)).fetchone()[0]
+        reels.set_cover(ep["id"], COVER)
+        with db.session() as conn:
+            row = conn.execute("SELECT image, updated_at FROM episodes WHERE id = ?", (ep["id"],)).fetchone()
+        assert row["image"] == COVER and row["updated_at"] > before, "a new cover is sent to the other devices"
+        assert [r["code"] for r in reels.covers_missing()] == ["OlderReel12"]
+        for bad in ("https://scontent.cdninstagram.com/a.jpg", "data:image/png;base64,AAAA", "data:image/jpeg;base64," + "A" * 20000):
+            with pytest.raises(reels.ReelError):
+                reels.set_cover(old["id"], bad)
+        with pytest.raises(reels.ReelError):
+            reels.set_cover(987654, COVER)
+        again = reels.save_reel("DdWrMMkitIL", "hamostreet1", "new words", SPEECH, "ar", "m")
+        with db.session() as conn:
+            assert conn.execute("SELECT image FROM episodes WHERE id = ?", (again["id"],)).fetchone()[0] == COVER, \
+                "hearing a reel again keeps its cover"
+
+
+def test_a_cover_is_not_wiped_by_a_newer_record_without_one(world):
+    drive, a, b = world
+    with a:
+        ep = reels.save_reel("DdWrMMkitIL", "hamostreet1", "", SPEECH, "ar", "m")
+    a.sync(drive)
+    b.sync(drive)
+    with a:
+        reels.set_cover(ep["id"], COVER)
+    with b:  # meanwhile, before B has heard of the cover, the reel changes there (an older device, say)
+        with db.session() as conn:
+            conn.execute("UPDATE episodes SET title = 'Renamed on B' WHERE guid = 'DdWrMMkitIL'")
+    b.sync(drive)
+    a.sync(drive)
+    b.sync(drive)
+    for device in (a, b):
+        with device:
+            with db.session() as conn:
+                row = conn.execute("SELECT title, image FROM episodes WHERE guid = 'DdWrMMkitIL'").fetchone()
+            assert row["title"] == "Renamed on B" and row["image"] == COVER

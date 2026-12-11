@@ -1327,6 +1327,28 @@ With it on, the phone transcribes by itself at once instead of asking the comput
   address, used when the library has no reel yet) is also unseen.
 - Tests: 193 pytest (`tests/test_cloud.py` 19), 218 JS (`stt.test.mjs` 19, `instagram-phone.test.mjs` 8).
 
+### Reel covers: a small picture kept on each saved reel (2026-12-11, "reels-phone" side chat)
+
+The owner asked for pictures on saved Instagram reels ("lets add that"). Reels were saved with `image: null`, so the
+Library showed a grey box. Instagram's picture addresses expire and its picture servers won't show inside other pages,
+so the picture itself is kept: a JPEG data: address in the episode's `image` (it syncs in library.json.gz like any
+episode field). Shipped as a plain improvement, not a prototype.
+- `web/js/reelcover.js` (all versions, started from both app.js files): every 3 minutes while showing (first after
+  15 s), `GET /reels/covers/missing`, then for up to 6 reels `GET /reels/cover-source/<code>` (the still from the
+  reel's public embed page, whole), shrinks it to 135 x 240 at most (JPEG 0.62, smaller if over `COVER_MAX` = 16000
+  characters; real ones are about 5-7 KB), `PUT /reels/<id>/cover`. A reel with no picture is tried once more 3 days
+  later, then never (localStorage `tk-reel-covers-tried`); two connection failures end a round.
+- Backends: `app/api/reels.py` + `reels.covers_missing / cover_from_embed / set_cover` (computer, httpx);
+  `mobile/src/js/backend.js` + `web-reels.js reelCoverSource` (phone: NativeHttp; web app: the go-between server).
+  Both refuse anything but a small JPEG data: address; setting one stamps `updated_at` so it syncs.
+- Sync keeps a cover: a newer record without `image` doesn't wipe one (`engine.py` COALESCE; `sync.js`), and the
+  kept record is stamped now so the cover goes back to the device that sent it. `saveReel` on the phone no longer
+  writes `image: null` over a cover when a reel is heard again.
+- The web app's reel player shows the cover as its poster from the start (`webReelSurface` open/load `poster`).
+- Tried on the web app (headless Edge, 390 x 844) with real reels: covers 135 x 240, 5.7 and 7.3 KB, in 1.5-3 s;
+  a made-up reel stayed grey. Not tried on the Android app (NativeHttp) or the computer app against Instagram.
+- Tests: `tests/js/reelcover.test.mjs` (8), `tests/test_reels.py` (3).
+
 ### Who is signed in to Instagram: four ways, not one (2026-12-09, "reels-phone" side chat)
 
 The owner's "Couldn't tell which Instagram account is signed in. Try again." on the computer's Reels page (From my

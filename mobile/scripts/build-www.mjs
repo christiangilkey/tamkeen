@@ -186,6 +186,7 @@ const SHARED = [
   "js/tabnames.js",
   "js/listening.js",
   "js/listensync.js",
+  "js/reelcover.js",
   "js/components/continuecard.js",
   "js/components/homemap.js",
   "js/coursepacks.js",
