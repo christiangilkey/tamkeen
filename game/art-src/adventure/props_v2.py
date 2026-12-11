@@ -816,6 +816,75 @@ def floating_log(f):
     return render((g, fixed, None), LOG_PARTS, LOG_ORDER)
 
 
+# ================================================================ prop_water_wheel: 48 x 48, 4 frames of turning. The
+# Muffles' old undershot wheel, side on: their orange wood, 16 boards between two rims, 8 spokes to an iron hub, an
+# A-frame trestle behind. The river runs left to right under it, so the wheel turns anticlockwise on screen; 4 frames
+# step one eighth of a turn (45 degrees / 4, two boards), so the loop is seamless. Its foot is in the water: the paddles vanish
+# under churning foam at row 38, and water drips off the paddles rising on the right. No ground shadow (it stands in
+# the river).
+WHEEL_PARTS = dict(P=(WOOD, 3, 0.8, 0.0), R=(WOOD, 2, 1.0, 0.3), S=(WOOD, 2, 0.6, 0.0), D="#45293f",
+                   H=("2e222f 3e3546 625565 7f708a", 2, 1.0, 0.0), B=(WOOD, 1, 0.8, 0.3))
+WHEEL_ORDER = "HPDRSB"
+
+
+def water_wheel(f):
+    import math
+    W, H, cx, cy, wl = 48, 48, 23.5, 21.5, 38
+    g = [["."] * W for _ in range(H)]
+    angles = [math.radians(-11.25 * f + 45 * k) for k in range(8)]
+    for x0, x1 in ((23.5, 4.0), (23.5, 42.0)):                    # the trestle behind, hub down to the water
+        for t in range(0, 101):
+            x = x0 + (x1 - x0) * t / 100
+            y = cy + (wl - cy) * t / 100
+            for dx in (0, 1):
+                g[round(y)][int(x) + dx] = "B"
+    boards = [math.radians(-11.25 * f + 22.5 * k) for k in range(16)]
+    for y in range(wl):
+        for x in range(W):
+            vx, vy = x - cx, y - cy
+            r = math.hypot(vx, vy)
+            ch = None
+            if r <= 3.2:
+                ch = "H"
+            elif r < 14.6:
+                if any(3.0 <= vx * math.cos(a) + vy * math.sin(a) and abs(-vx * math.sin(a) + vy * math.cos(a)) <= 0.9
+                       for a in angles):
+                    ch = "S"
+            elif r < 16.2 or 20.0 <= r <= 21.6:
+                ch = "R"                                            # the inner and outer rims
+            elif r < 20.0:                                          # the buckets: boards with dark gaps between
+                ch = "D"
+                if any(vx * math.cos(a) + vy * math.sin(a) > 0 and abs(-vx * math.sin(a) + vy * math.cos(a)) <= 1.5
+                       for a in boards):
+                    ch = "P"
+            if ch:
+                g[y][x] = ch
+    grid = render((g, {}, None), WHEEL_PARTS, WHEEL_ORDER)
+    for y in range(H):                                              # no outline inside the rim: water shows through
+        for x in range(W):
+            if grid[y][x] == "#2e222f" and g[y][x] == "." and math.hypot(x - cx, y - cy) < 14.4:
+                grid[y][x] = None
+    grid[round(cy)][int(cx)] = "#2e222f"                            # the axle end
+    for x in range(W):                                              # churning foam where the paddles go under
+        half = math.sqrt(max(0.0, 21.5 ** 2 - (wl - cy) ** 2))
+        if abs(x - cx) <= half + 2:
+            for y, c in ((wl - 1, "#ffffff"), (wl, FOAM), (wl + 1, FOAM)):
+                n = (x * 7 + y * 3 + f * 5) % 9
+                if (y == wl - 1 and n < 3 and grid[y][x]) or (y == wl and n != 4) or (y == wl + 1 and n < 4):
+                    grid[y][x] = c
+    for y, xs in ((wl + 3, (3, 4, 5, 40, 41, 42)), (wl + 5, (8, 9, 33, 34, 35)), (wl + 7, (16, 17, 26, 27))):
+        for x in xs:                                                # ripples drifting downstream (right)
+            grid[y][(x + 2 * f) % W] = FOAM
+    for a in angles:                                                # drips off the rising paddles on the right
+        if -1.2 < a % (2 * math.pi) - (2 * math.pi if a % (2 * math.pi) > math.pi else 0) < 0.4:
+            px = round(cx + 22 * math.cos(a)) + 1
+            py = round(cy + 22 * math.sin(a)) + 1 + f % 2
+            for yy in (py, py + 2):
+                if 0 <= yy < wl - 1 and 0 <= px < W and grid[yy][px] is None:
+                    grid[yy][px] = FOAM if yy == py else "#ffffff"
+    return grid
+
+
 PROPS = {
     "prop_bramble_hedge": [(f"prop_bramble_hedge_{k + 1}", hedge(v), f"Bramble hedge, variant {k + 1} of 3")
                            for k, v in enumerate(HEDGES)],
@@ -842,6 +911,8 @@ PROPS = {
     "prop_log_bridge": [("prop_log_bridge_1", log_bridge(), "A fallen willow log across the river")],
     "prop_floating_log": [(f"prop_floating_log_{f + 1}", floating_log(f), f"Floating log, bob frame {f + 1} of 2")
                           for f in (0, 1)],
+    "prop_water_wheel": [(f"prop_water_wheel_{f + 1}", water_wheel(f), f"Water wheel, turn frame {f + 1} of 4")
+                         for f in range(4)],
     "decal_pinned_page": [(f"decal_pinned_page_{k + 1}", typed(r, PAGE_KEY),
                            f"A page pinned to a tree trunk, variant {k + 1} of 3") for k, r in enumerate(PINNED_PAGES)],
     "decal_ink_trail": [(f"decal_ink_trail_{k + 1}", ink_trail(v), f"Inkling's ink drips, cell {k + 1} of 4")
