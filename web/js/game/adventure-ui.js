@@ -39,6 +39,8 @@ const STYLE = `
 .adv-end-list span { padding: 2px 8px; border-radius: 10px; background: rgba(199, 220, 208, .12); }
 .adv-ico { width: 16px; height: 16px; image-rendering: pixelated; vertical-align: -3px; }
 .adv-end-list .adv-ico { margin-right: 4px; }
+.adv-ico.big { width: 32px; height: 32px; flex: none; }
+.adv-say.has-ico:not([hidden]) { display: flex; align-items: center; gap: 8px; text-align: start; }
 .adv-bag { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 1px 3px; vertical-align: -3px; }
 .adv-bag small { font-size: .75em; margin-left: -1px; }
 `;
@@ -50,14 +52,16 @@ function addStyle() {
   document.head.append(s);
 }
 
-/** An item's 16 x 16 icon (game-art/adventure/items/<id>.png); if it has none yet, its name in place of it. */
-function itemIcon(id) {
+/** An item's 16 x 16 icon (game-art/adventure/items/<id>.png; `big`: its 32 x 32 card icon, <id>_big.png); if it has
+ * none yet, its name in place of it (the big one: nothing, as the name is said beside it). */
+function itemIcon(id, big = false) {
   const it = A.itemById(id);
   const name = it ? t(it.name) : id;
-  const img = h(`<img class="adv-ico" alt="" width="16" height="16">`);
-  img.alt = name; img.title = name;
-  img.addEventListener("error", () => img.replaceWith(document.createTextNode(name)), { once: true });
-  img.src = `game-art/adventure/items/${id}.png`;
+  const px = big ? 32 : 16;
+  const img = h(`<img class="adv-ico${big ? " big" : ""}" alt="" width="${px}" height="${px}">`);
+  if (!big) { img.alt = name; img.title = name; } // (the big one sits beside its name: no second reading)
+  img.addEventListener("error", () => (big ? img.remove() : img.replaceWith(document.createTextNode(name))), { once: true });
+  img.src = `game-art/adventure/items/${id}${big ? "_big" : ""}.png`;
   return img;
 }
 
@@ -171,7 +175,7 @@ function makeHud(a) {
     btn.style.top = `${Math.max(0, bottom - line.offsetHeight - btn.offsetHeight - 14)}px`;
   }
   let shown = "", near = null, dock = null, sayTimer = 0, stopped = false;
-  const speak = (text, ms = 1800) => { say.textContent = text; say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  const speak = (text, ms = 1800, icon = null) => { say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
   btn.onclick = () => use();
   async function use() {
@@ -210,7 +214,7 @@ function makeHud(a) {
     for (const e of list || []) {
       switch (e.kind) {
         case "letters": sfx("tick"); break;
-        case "item": { const it = A.itemById(e.item); if (it) speak(t("{0}: {1}", t(it.name), t(it.text)), 2600); sfx("lucky"); break; }
+        case "item": { const it = A.itemById(e.item); if (it) speak(t("{0}: {1}", t(it.name), t(it.text)), 2600, itemIcon(e.item, true)); sfx("lucky"); break; }
         case "satchel": sfx("surprise"); break;
         case "waystone": speak(t("The Waystone is awake."), 2000); sfx("surprise"); break;
         case "guardian": speak(t("The Si'lat has come!"), 2200); break;
