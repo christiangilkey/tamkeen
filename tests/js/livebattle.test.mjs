@@ -21,9 +21,9 @@ const at = (c, r) => ({ x: c * TILE + 8, y: r * TILE + 8 });
 const mk = (type, { moves = ["tackle"], species = "biped", hp = 100, atk = 20, def = 20, spd = 20, name = "" } = {}) =>
   ({ name, look: { species, beast: "test", type }, type, max: hp, hp, atk, def, spd, moves, heals: 2 });
 // An arena drawn as text: . grass, g tall grass, m mud, i ice, h high ground, c hot coals, s spring,
-// a shallows, d deep water, w wall, o a boulder (a prop on grass).
+// a shallows, d deep water, w wall, o a boulder (a prop on grass), ~ a river current flowing south, > one flowing east.
 const LEGEND = { ".": "grass", g: "tall_grass", m: "mud", i: "ice", h: "high", c: "coals", s: "spring", a: "shallows", d: "deep_water", w: "wall", o: "grass",
-  "^": "spikes", x: "cracked_wall", f: "stone_floor", D: "dungeon_wall" };
+  "^": "spikes", x: "cracked_wall", f: "stone_floor", D: "dungeon_wall", "~": "current_s", ">": "current_e" };
 function arena(rows, starts) {
   const tiles = [], propTiles = [];
   for (const line of rows) for (const ch of line) { tiles.push(LEGEND[ch]); propTiles.push(ch === "o" ? "boulder" : null); }
@@ -152,6 +152,22 @@ test("click or tap to move: it walks there around obstacles, and fits through a 
   input(b, { move: null, goTo: at(2, 1) });
   input(b, { goTo: null });
   assert.equal(b.ctl.me.dest, null);
+});
+
+test("a river current carries a creature downstream: Tide creatures half as far, floaters not at all", () => {
+  const drift = (ch, type = "ember", species = "biped") => {
+    const b = duel({ map: field(ch), mine: [mk(type, { species })] });
+    const me = current(b, "me"), x = me.x, y = me.y;
+    run(b, 1);
+    return { dx: me.x - x, dy: me.y - y };
+  };
+  assert.ok(Math.abs(drift(".").dy) < 0.5 && Math.abs(drift(".").dx) < 0.5, "standing still on grass, it stays put");
+  const south = drift("~"), east = drift(">");
+  assert.ok(south.dy > 20 && Math.abs(south.dx) < 0.5, `a south current carries it south: ${JSON.stringify(south)}`);
+  assert.ok(east.dx > 20 && Math.abs(east.dy) < 0.5, `an east current carries it east: ${JSON.stringify(east)}`);
+  const tide = drift("~", "tide").dy;
+  assert.ok(tide > south.dy * 0.4 && tide < south.dy * 0.6, "a Tide creature half as far");
+  assert.ok(Math.abs(drift("~", "ember", "floater").dy) < 0.5, "a floater hovers over it");
 });
 
 test("the ground under its feet: mud slows, ice slides, deep water only for swimmers and floaters", () => {

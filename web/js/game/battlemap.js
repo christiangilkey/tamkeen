@@ -28,8 +28,11 @@ const ELEMENTS = ["ember", "tide", "grove", "spark", "stone", "dusk"]; // data.T
 //   joinLand its edges join to walkable land (a bridge joins the banks at its ends)
 //   spikes   share of max HP a creature standing here loses each time the spikes shoot up (every 2 s, livebattle.js)
 //   opens    a weak wall the player can break open (clicking it from close by): the terrain it becomes
+//   flow     [dx, dy]: the water carries whoever stands in it this way, in px a second (livebattle.js; Tide
+//            creatures half as much, floaters not at all)
 //   likes / hinders   elements it helps / hurts (worked out from the above, for icons)
 const NO_EFFECT = "No effect.";
+const CURRENT = 30; // px a second: how hard a river current pushes (a creature walks about 100)
 // How many textures each ground's middle tiles come in: `<id>_fill.png` holds them in groups of 4 tiles (group 0 =
 // tiles 0-3, the usual look; group 1 = tiles 4-7...), all sharing the base colour at their edges. Big plain areas
 // then show patches of each texture (fillIndex). Animated terrains keep one group.
@@ -37,7 +40,7 @@ const FILL_GROUPS = { grass: 4, sand: 3, snow: 3, ash: 3, cave_floor: 3, high: 3
 function terrain(id, name, text, o = {}) {
   const t = {
     id, name, text, walk: true, cross: [], shots: true, speed: 1, grip: 1, atk: 1, def: 1, heal: 0, burn: 0,
-    favours: {}, bonus: {}, status: null, fixed: false, under: null, anim: false, joinLand: false, spikes: 0, opens: null,
+    favours: {}, bonus: {}, status: null, fixed: false, under: null, anim: false, joinLand: false, spikes: 0, opens: null, flow: null,
     fills: FILL_GROUPS[id] || 1, ...o,
     art: { edges: `battle/terrain/${id}.png`, fill: `battle/terrain/${id}_fill.png` },
   };
@@ -94,6 +97,13 @@ export const TERRAIN = Object.fromEntries([
     { def: 1.1, speed: 0.85, bonus: { grove: { speed: 1 } }, status: "leaf" }),
   terrain("river_stones", "River stones", "A little slower. Tide creatures move freely and hit a little harder.",
     { speed: 0.85, favours: { tide: 1.1 }, bonus: { tide: { speed: 1 } }, status: "wet" }),
+  terrain("falls_pool", "Falls pool", "Slower. Tide creatures are faster and hit harder; Ember creatures hit softer.",
+    { speed: 0.7, favours: { tide: 1.15, ember: 0.85 }, bonus: { tide: { speed: 1.1 } }, status: "wet", under: "shallows", anim: true }),
+  // the river's current: the same water drawn flowing two ways (pixel art can't be turned), pushing downstream
+  terrain("current_s", "River current", "Carries you downstream, Tide creatures less; a little slower.",
+    { speed: 0.85, favours: { tide: 1.1 }, status: "wet", under: "shallows", anim: true, flow: [0, CURRENT] }),
+  terrain("current_e", "River current", "Carries you downstream, Tide creatures less; a little slower.",
+    { speed: 0.85, favours: { tide: 1.1 }, status: "wet", under: "shallows", anim: true, flow: [CURRENT, 0] }),
   // built
   terrain("bridge", "Bridge", NO_EFFECT, { fixed: true, under: "deep_water", joinLand: true }),
   terrain("wall", "Wall", "Blocks movement and attacks.", { walk: false, shots: false, fixed: true }),
@@ -374,7 +384,7 @@ export function canRepaint(map, tx, ty) {
 
 // ---------- drawing a map ----------
 
-const WATERY = new Set(["shallows", "deep_water", "spring", "lava", "river_stones"]);
+const WATERY = new Set(["shallows", "deep_water", "spring", "lava", "river_stones", "falls_pool", "current_s", "current_e"]);
 /** Dry ground a bridge can end on. */
 const dryLand = (id) => TERRAIN[id].walk && !WATERY.has(id);
 /**
@@ -2132,6 +2142,34 @@ function fortress(ctx, r) {
   }
 }
 
+/** Willow falls: the white pool where the falls land, at the river's top end (it stays at the top: after the build
+ * only the ground round the starts is made to match). */
+function fallsPool(ctx, r) {
+  const top = [];
+  for (let x = 0; x < ctx.cols; x++) if (ctx.tiles[at(ctx, x, 0)] === "current_s") top.push(x);
+  if (!top.length) return;
+  // centred on the map's middle (the river's top is never far from it), so both halves hold as much of it
+  const cx = (ctx.cols - 1) / 2, rad = Math.max(2, Math.min(4, ctx.rows / 8)) + r.range(0, 0.8);
+  for (let y = 0; y <= Math.ceil(rad); y++) for (let x = Math.floor(cx - rad * 1.5); x <= Math.ceil(cx + rad * 1.5); x++) {
+    const i = at(ctx, x, y);
+    if (i < 0 || ctx.clear[i] || ctx.keep[i]) continue;
+    if (((x - cx) / 1.5) ** 2 + y ** 2 <= rad * rad) setTile(ctx, i, "falls_pool");
+  }
+}
+/** Willow falls: the Muffles' old mill race, a straight channel flowing east across the map above the middle (it meets
+ * the river and runs on to the east edge, so both halves hold as much of it). */
+function millRace(ctx, r) {
+  const startRow = Math.min(...ctx.starts.map((i) => Y(ctx, i)));
+  const y = Math.min(Math.round(ctx.rows * r.range(0.2, 0.3)), startRow - ctx.zone - 2); // (above the ground round the starts, which is kept alike)
+  if (y < 1) return;
+  for (let x = 0; x < ctx.cols; x++) {
+    const i = at(ctx, x, y);
+    const t = ctx.tiles[i];
+    if (ctx.clear[i] || ctx.keep[i] || WATERY.has(t) || !TERRAIN[t].walk) continue;
+    setTile(ctx, i, "current_e");
+  }
+}
+
 // ---------- themes ----------
 // Each theme: its base ground, a light hint for the screen (day / night / dim / warm), how it is symmetric
 // ("rotate" = turned 180 degrees, "mirror" = left-right, "either" = picked by the seed), what replaces blocked
@@ -2207,11 +2245,13 @@ export const THEMES = {
     },
   },
   // Adventure mode's Willow falls (game/ADVENTURE-PLAN.md, game/adventure-art-brief.md part 2: "green, wet, loud"):
-  // never picked for a battle (`pick: false`); a river runs through it with stones at its edges, willows on knotted
-  // roots, damp moss for ground
+  // never picked for a battle (`pick: false`); a river you can wade runs through it from the pool under the falls,
+  // carrying you south, crossed by the Muffles' old mill race flowing east; stones at the water's edge, willows on
+  // knotted roots, damp moss for ground
   willow: {
-    name: "Willow falls", base: "moss_grass", light: "day", sym: "rotate", carve: { deep_water: "bridge" }, pick: false,
-    uses: ["moss_grass", "roots", "river_stones", "forest_floor", "tall_grass", "flowers", "mud", "dirt", "shallows", "deep_water", "bridge", "spring"],
+    name: "Willow falls", base: "moss_grass", light: "day", sym: "rotate", carve: { deep_water: "shallows" }, pick: false,
+    uses: ["moss_grass", "roots", "river_stones", "forest_floor", "tall_grass", "flowers", "mud", "dirt", "shallows", "deep_water", "spring",
+      "falls_pool", "current_s", "current_e"],
     props: ["tree", "pine", "bush", "mushroom", "boulder", "log", "stump"],
     varieties: {
       tree: [["tree_willow", 4], ["tree", 1.5], ["tree_round", 1], ["tree_birch", 1], ["tree_twisted", 0.8]],
@@ -2222,7 +2262,10 @@ export const THEMES = {
     decals: [["puddle", 2], ["leaves", 2], ["mushrooms", 2], ["tuft", 2], ["pebbles", 1.5], ["flowers", 1]],
     build(ctx, r) {
       const G = ctx.grow;
-      river(ctx, { core: "deep_water", bank: "shallows", width: r.int(1, 2), crossing: "bridge", crossings: 2 });
+      // the river: a current you can wade, carried south, from the pool where the falls land at the top edge
+      river(ctx, { core: "current_s", bank: "shallows", width: r.int(1, 2) });
+      fallsPool(ctx, r);
+      millRace(ctx, r);
       ring(ctx, ["shallows"], "river_stones", { chance: r.range(0.35, 0.55), on: ["moss_grass"] }); // stones at the water's edge
       patch(ctx, "forest_floor", r.range(0.12, 0.2), 5);
       patch(ctx, "roots", r.range(0.06, 0.1), 3, { on: ["moss_grass", "forest_floor"] });

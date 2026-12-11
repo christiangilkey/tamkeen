@@ -112,7 +112,13 @@ function groundAt(b, f, x = f.x, y = f.y) {
   const hp = num(e.hp, 0);
   return { id: t ? t.id : null, status: t ? t.status || null : null, speed: num(e.speed, 1), grip: num(e.grip, Number.isFinite(e.slip) ? 1 - e.slip : 1),
            atk: num(e.atk, 1), def: num(e.def, 1), heal: num(e.heal, Math.max(0, hp)), burn: num(e.burn, Math.max(0, -hp)),
-           spikes: t ? num(t.spikes, 0) : 0 };
+           spikes: t ? num(t.spikes, 0) : 0, flow: t && t.flow ? flowFor(f, t.flow) : null };
+}
+/** How a river current carries this creature (battlemap.js TERRAIN `flow`): Tide creatures half as much, floaters not at all. */
+function flowFor(f, flow) {
+  if (f.species === "floater" || f.plan === "floater") return null;
+  const k = f.type === "tide" ? 0.5 : 1;
+  return { x: flow[0] * k, y: flow[1] * k };
 }
 /** Whether the creature's feet fit at (x, y). */
 function fits(b, f, x, y) {
@@ -1037,6 +1043,7 @@ function run(b, f, h, events) {
     const dv = Math.hypot(ax, ay), most = ACCEL * Math.max(0.05, g.grip) * h;
     if (dv > most) { f.vx += (ax / dv) * most; f.vy += (ay / dv) * most; } else { f.vx = want.x; f.vy = want.y; }
     slide(b, f, f.vx * h, f.vy * h);
+    if (g.flow) slide(b, f, g.flow.x * h, g.flow.y * h); // (the current carries it downstream)
     // Stuck against something on the way somewhere: find the way again (twice), then give up.
     const c = b.ctl[f.side];
     const pace = Math.hypot(want.x, want.y);
