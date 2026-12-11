@@ -113,10 +113,105 @@ def waystone(lit, awake=False):
     return g
 
 
+# ================================================================ The satchel: a Muffle traveller's leather satchel
+# with a strap loop, its flap held shut by a wisp of the fog's violet round a brass clasp. Frames: closed; the wisp
+# thins and the flap lifts (a dark mouth under it); the flap stands up (its paler underside towards us, the clasp at
+# its top); open (the flap thrown back behind, a glint inside). 24 x 24, its foot on the ground at row 22.
+LEATHER = "7a3045 9e4539 cd683d e6904e fbb954"
+BRASS = "9e4539 f79617 f9c22b fbff86"
+SA_PARTS = dict(f=(LEATHER, 2, 1.1, 0.3), b=(LEATHER, 1, 1.0, 0.3), u=(LEATHER, 3, 0.9, 0.3), s=(LEATHER, 1, 0.6, 0.3),
+                k=(BRASS, 2, 1.0, 0), e="#7a3045", d="#45293f", G="#fbff86", W="#ffffff",
+                **{"~": "#a884f3", "^": "#eaaded", "v": "#905ea9"})
+STRAP = [
+    "........................",
+    "........................",
+    "........................",
+    ".........ssssss.........",
+    "........ss....ss........",
+    ".......ss......ss.......",
+    ".......s........s.......",
+    ".......s........s.......",
+]
+BODY = [
+    "....bbbbbbbbbbbbbbbb....",
+    "...bbbbbbbbbbbbbbbbbb...",
+    "...bbbbbbbbbbbbbbbbbb...",
+    "....bbbbbbbbbbbbbbbbb...",
+    ".....bbbbbbbbbbbbbbb....",
+    "........................",
+    "........................",
+]                                                    # rows 17-23
+SA_CLOSED = STRAP + [
+    ".....ffffffffffffff.....",
+    "....ffffffffffffffff....",
+    "....ffffffffffffffff....",
+    "....ffffffffffffffff....",
+    "....ffffffffffffffff....",
+    "....bffffffffffffffb....",
+    "....bbfffffkkffffbbb....",
+    "....bbbbfffkkffbbbbb....",
+    "....bbbbbbbkkbbbbbbb....",
+] + BODY
+SA_LIFT = STRAP[:7] + [
+    ".....ffffffffffffff.....",
+    "....ffffffffffffffff....",
+    "....ffffffffffffffff....",
+    "....ffffffffffffffff....",
+    "....ffffffffffffffff....",
+    "....dffffffffffffffd....",
+    "....bdfffffkkffffddb....",
+    "....bbddfffkkffdddbb....",
+    "....bbbbdddddddbbbbb....",
+    "....bbbbbbbbbbbbbbbb....",
+] + BODY
+SA_UP = [
+    "........................",
+    "........................",
+    ".......uuuuuuuuuu.......",
+    "......uuuuukkuuuuuu.....",
+    ".....uuuuuuuuuuuuuu.....",
+    ".....uuuuuuuuuuuuuu.....",
+    ".....uuuuuuuuuuuuuu.....",
+    ".....uuuuuuuuuuuuuu.....",
+    ".....uuuuuuuuuuuuuu.....",
+    ".....uuuuuuuuuuuuuu.....",
+    "....bbbbbbbbbbbbbbbb....",
+    "....beeeeeeeeeeeeeeb....",
+    "....bddddGdddddddddb....",
+    "....bbddddddddddddbb....",
+    "....bbbbbbbbbbbbbbbb....",
+    "....bbbbbbbbbbbbbbbb....",
+] + BODY[:1] + BODY
+SA_OPEN = STRAP + [
+    ".....ffffffffffffff.....",
+    "....ffffffffffffffff....",
+    "....bbbbbbbbbbbbbbbb....",
+    "....beeeeeeGeeeeeeeb....",
+    "....bddddGWGdddddddb....",
+    "....bbdddddGddddddbb....",
+    "....bbbbbbbbbbbbbbbb....",
+    "....bbbbbbbbbbbbbbbb....",
+] + BODY[:1] + BODY
+WISP_CLOSED = {(10, 14): "~", (10, 15): "^", (10, 16): "~", (11, 17): "v", (12, 17): "~", (13, 16): "^", (13, 15): "~",
+               (14, 14): "~", (15, 13): "^", (15, 12): "~", (16, 11): "v", (16, 10): "~", (17, 9): "^"}
+WISP_LIFT = {(15, 9): "~", (17, 7): "^"}
+
+
+def satchel(rows, wisp=None):
+    rows = [list(r) for r in rows]
+    for (x, y), ch in (wisp or {}).items():
+        rows[y][x] = ch
+    return frame(["".join(r) for r in rows], SA_PARTS, "kfub")
+
+
 THINGS = {
     "waystone": [(f"waystone_{k + 1}", waystone(min(k, 5), k == 6),
                   "Waystone dormant" if k == 0 else "Waystone awake" if k == 6 else f"Waystone: {k} of 5 glyphs lit")
                  for k in range(7)],
+    "satchel": [("satchel_1", satchel(SA_CLOSED, WISP_CLOSED), "Satchel closed: the fog's wisp holds the clasp"),
+                ("satchel_2", satchel(SA_LIFT, WISP_LIFT), "Satchel opening: the wisp thins, the flap lifts"),
+                ("satchel_3", satchel(SA_UP), "Satchel opening: the flap stands up"),
+                ("satchel_4", satchel(SA_OPEN), "Satchel open: the flap thrown back, a glint inside")],
 }
 
 
