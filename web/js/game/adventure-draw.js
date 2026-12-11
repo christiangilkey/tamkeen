@@ -7,6 +7,8 @@
 //   foes/<kind>/<anim>.png   square frames side by side: idle, move, warn, attack, hurt, leave
 //   things/waystone.png      dormant, then lit (frames side by side); things/satchel.png closed, open
 //   letters.png              the six loose letters, one frame each; shield.png the shield's loop
+//   fx/*.png                 the foes' marks on the ground (ink puddles, brambles, moss tufts), the Page wisp's paper
+//                            dart, and the great falls' spray and rainbow: square cells side by side, 120 ms a frame
 
 import { FOES } from "./advfoes.js";
 import { POP_S } from "./advbattle.js";
@@ -27,6 +29,8 @@ export function advDrawer({ ctx, want, bossFrame }) {
   want("battle/terrain/decal_fairy_ring.png"); want("battle/terrain/prop_bramble_tunnel.png"); // (the secrets)
   for (const p of ["footbridge", "footbridge_v", "lily_pad_big", "log_bridge", "floating_log", "paper_nest"]) want(`battle/terrain/prop_${p}.png`); // (crossings, marks)
   for (const p of ["ink_trail", "pinned_page"]) want(`battle/terrain/decal_${p}.png`);
+  for (const p of ["ink_puddle", "bramble", "bramble_wither", "moss_tuft", "moss_tuft_mine", "paper_dart", "spray", "rainbow"]) want(`adventure/fx/${p}.png`);
+  const FRAME = 120; // ms: the fx strips' pace
 
   /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
   function ground(v, now) {
@@ -57,29 +61,68 @@ export function advDrawer({ ctx, want, bossFrame }) {
       else { ctx.strokeStyle = rgba(t.open ? R64.tealHi : R64.mossHi, 0.8); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(t.x, t.y, t.r, t.r * 0.6, 0, 0, Math.PI * 2); ctx.stroke(); }
       if (t.open) { ctx.fillStyle = rgba(R64.tealPale, 0.08 + 0.05 * Math.sin(now / 400)); ctx.beginPath(); ctx.ellipse(t.x, t.y, t.r, t.r * 0.6, 0, 0, Math.PI * 2); ctx.fill(); }
     }
-    for (const r of adv.rings) {
+    const time = adv.time || 0;
+    for (const r of adv.rings) { // a Puffcap's moss ring: a soft wash ringed with tufts (teal: the one that heals you)
+      const tuft = want(`adventure/fx/${r.mine ? "moss_tuft_mine" : "moss_tuft"}.png`);
       ctx.save();
-      ctx.fillStyle = rgba(r.mine ? R64.tealHi : R64.moss, 0.22 + 0.05 * Math.sin(now / 300));
+      ctx.fillStyle = rgba(r.mine ? R64.tealHi : R64.moss, (tuft ? 0.14 : 0.22) + 0.05 * Math.sin(now / 300));
       ctx.strokeStyle = rgba(r.mine ? R64.tealPale : R64.mossHi, 0.7);
       ctx.lineWidth = 2;
       ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.fill(); if (!tuft) ctx.stroke();
       ctx.restore();
+      if (tuft) {
+        const n = Math.max(6, Math.round((Math.PI * 2 * r.r) / 13));
+        for (let i = 0; i < n; i++) { const ang = (i / n) * Math.PI * 2; ctx.drawImage(tuft, ((i + r.id) % 4) * 16, 0, 16, 16, Math.round(r.x + Math.cos(ang) * r.r) - 8, Math.round(r.y + Math.sin(ang) * r.r) - 12, 16, 16); }
+      }
     }
-    for (const p of adv.puddles) {
+    const pool = want("adventure/fx/ink_puddle.png");
+    for (const p of adv.puddles) { // an Inkling's puddle: the splash, wet (a violet glint now and then), drying at the end
+      if (pool) {
+        const age = time - (p.at ?? time), left = p.until - time;
+        const fi = left < 0.6 ? 3 : age < FRAME / 1000 ? 0 : Math.floor((now + p.id * 300) / 700) % 3 === 2 ? 2 : 1;
+        ctx.drawImage(pool, fi * 32, 0, 32, 32, Math.round(p.x) - 16, Math.round(p.y) - 12, 32, 32);
+        continue;
+      }
       ctx.fillStyle = rgba(R64.inkPool, 0.75);
       ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, p.r, p.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = rgba(R64.violet, 0.35);
       ctx.fillRect(Math.round(p.x - p.r / 3), Math.round(p.y + 1), 3, 1);
     }
-    for (const b of adv.brambles) {
+    const piece = want("adventure/fx/bramble.png"), wither = want("adventure/fx/bramble_wither.png");
+    for (const b of adv.brambles) { // a Thornhog's roll: a bramble every 7 px, crumbling in its last moments
       const len = Math.hypot(b.x1 - b.x0, b.y1 - b.y0), n = Math.max(1, Math.floor(len / 7));
+      const going = b.until - time < 0.36 ? Math.min(2, Math.floor((0.36 - (b.until - time)) / 0.12)) : -1;
       for (let i = 0; i <= n; i++) {
         const k = i / n, x = Math.round(b.x0 + (b.x1 - b.x0) * k), y = Math.round(b.y0 + (b.y1 - b.y0) * k);
+        if (going >= 0 && wither) { ctx.drawImage(wither, going * 16, 0, 16, 16, x - 8, y - 12, 16, 16); continue; }
+        if (piece) { ctx.drawImage(piece, ((i + b.id) % 4) * 16, 0, 16, 16, x - 8, y - 12, 16, 16); continue; }
         ctx.fillStyle = R64.bramble; ctx.fillRect(x - 2, y - 2, 4, 3);
         ctx.fillStyle = (i % 2) ? R64.brambleHi : "#676633"; ctx.fillRect(x - 1 + (i % 3) - 1, y - 3, 2, 1);
       }
     }
+  }
+
+  /** Over the props and creatures: the Page wisps' paper darts in flight, the great falls' spray and its rainbow. */
+  function fx(v, now, calm = false) {
+    const adv = v.adv;
+    if (!adv) return;
+    const dart = want("adventure/fx/paper_dart.png");
+    for (const z of v.zones || []) { // (a fan of darts flies the length of each line once it lands)
+      if (z.move !== "paper_cuts" || z.kind !== "line" || !z.landed) continue;
+      const k = (z.t - z.warn) / 0.3;
+      if (k > 1) continue;
+      const x = z.x + z.dx * z.len * k, y = z.y + z.dy * z.len * k;
+      ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(Math.atan2(z.dy, z.dx));
+      if (dart) ctx.drawImage(dart, (calm ? 0 : Math.floor(now / FRAME) % 2) * 8, 0, 8, 8, -4, -4, 8, 8);
+      else { ctx.fillStyle = R64.sand; ctx.fillRect(-4, -1, 8, 2); }
+      ctx.restore();
+    }
+    const f = adv.falls;
+    if (!f) return;
+    const bow = want("adventure/fx/rainbow.png"), spray = want("adventure/fx/spray.png");
+    if (bow) ctx.drawImage(bow, Math.round(f.x) + 44 - 32, Math.round(f.y) + 34 - 32); // (by day, in the spray over the pool, beside the falls, not over the cave)
+    if (spray) for (const [dx, off] of [[-14, 0], [0, 2], [14, 4]]) ctx.drawImage(spray, (calm ? off : (Math.floor(now / FRAME) + off) % 6) * 32, 0, 32, 32, Math.round(f.x + dx) - 16, Math.round(f.y) - 18, 32, 32);
   }
 
   /** Each standing thing, in its place among the props and creatures (livebattle-ui sorts them by y). */
@@ -327,5 +370,5 @@ export function advDrawer({ ctx, want, bossFrame }) {
     return out;
   }
 
-  return { ground, things, drawThing, over, mapDots };
+  return { ground, things, drawThing, fx, over, mapDots };
 }

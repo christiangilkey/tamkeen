@@ -717,7 +717,7 @@ export function runLiveBattle(setup, vocab) {
 
     // Props and creatures, back to front.
     drawThings(now, ox, oy, seen);
-    if (ADVDRAW) ADVDRAW.over(v, now, calm()); // (the energy shield, over the creature)
+    if (ADVDRAW) { ADVDRAW.fx(v, now, calm()); ADVDRAW.over(v, now, calm()); } // (darts, the falls' spray; the energy shield, over the creature)
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LIGHT[map.light]) { ctx.fillStyle = LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (litNow) drawMarks(now);

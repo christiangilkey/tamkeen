@@ -593,7 +593,7 @@ function landed(a, f, z, events) {
   const from = { x: f.x, y: f.y };
   if (mv.after === "hop" || mv.blink) {
     if (f.fly || a.ground.canStand(a.map, z.x, z.y + HIT_UP, walker(f.type))) { f.x = z.x; f.y = z.y + HIT_UP; }
-    if (mv.puddle) a.puddles.push({ id: ++a.seq, x: z.x, y: z.y, r: 16, until: a.inst.time + mv.puddle });
+    if (mv.puddle) a.puddles.push({ id: ++a.seq, x: z.x, y: z.y, r: 16, at: a.inst.time, until: a.inst.time + mv.puddle });
     for (const c of a.crossings) { // the landing rocks a footbridge near it and tips a pad it lands on (to the side it lands)
       const d = Math.hypot(c.x - f.x, c.y - f.y);
       if (c.kind !== "pad" && c.kind !== "log" && d < 48) c.rockUntil = a.inst.time + ROCK_S; // (a log doesn't rock)
@@ -920,6 +920,11 @@ function end(a, won, events) {
 export function quit(a) { const ev = []; end(a, false, ev); return ev; }
 
 // ---------- what the screen draws ----------
+/** Where the great falls pour into their pool (the middle of the foam, world px), for its spray; null without one. */
+function fallsFoot(a) {
+  if (a.fallsAt === undefined) { const p = (a.map.props || []).find((q) => q.id === "great_falls"); a.fallsAt = p ? { x: (p.x + 3) * battlemap.TILE, y: p.y * battlemap.TILE + 8 } : null; }
+  return a.fallsAt;
+}
 const zoneView = (z) => ({ ...z, hit: undefined, warnT: clamp(z.t / z.warn, 0, 1), waiting: z.t < 0, landed: z.t >= z.warn });
 function foeView(a, f) {
   const g = f.guardian ? GUARDIANS[f.guardian] : null;
@@ -944,7 +949,7 @@ export function view(a) {
   const sealT = a.seal && a.things.find((t) => t.id === a.seal.thing);
   v.adv = {
     area: a.area, name: a.name, phase: a.phase, letters: a.run.letters, items: { ...a.run.items }, fog: f0, label: A.fogLabel(f0), level: A.foeLevel(f0),
-    minutes: a.run.minutes, shield: !!a.seal,
+    minutes: a.run.minutes, shield: !!a.seal, time: a.inst.time, falls: fallsFoot(a),
     ripple: a.seal && a.ripple && a.inst.time - a.ripple.at < RIPPLE_S ? { t: clamp((a.inst.time - a.ripple.at) / RIPPLE_S, 0, 1), right: a.ripple.right } : null,
     pop: !a.seal && a.inst.time < a.popUntil ? clamp((a.popUntil - a.inst.time) / POP_S, 0, 1) : 0,
     shell: a.shell && a.inst.time < a.shell.until && a.shell.hp > 0,
