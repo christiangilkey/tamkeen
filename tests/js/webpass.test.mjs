@@ -68,13 +68,14 @@ test("a pass from the frame made here, for this question; anything else is ignor
   assert.equal(frameFailedLately(store), false);
 });
 
-test("no answer in time, or Google wanting a tap: no pass, and no frame again for a day", async () => {
+test("no answer in time, or Google wanting a tap: no pass, and no frame again for half an hour", async () => {
   const { win, doc, frames } = page();
   const store = memory();
   assert.equal(await renewInFrame({ clientId: "id", scope: "d", doc, win, store, wait: 20 }), null);
   assert.equal(frames[0].removed, true);
   assert.equal(frameFailedLately(store), true);
-  assert.equal(frameFailedLately(store, Date.now() + 25 * 60 * 60 * 1000), false, "tried again after a day");
+  assert.equal(frameFailedLately(store, Date.now() + 20 * 60 * 1000), true, "not again within half an hour");
+  assert.equal(frameFailedLately(store, Date.now() + 31 * 60 * 1000), false, "tried again after half an hour (2026-12-11: a day kept the reconnect button up all day)");
   assert.equal(await renewInFrame({ clientId: "id", scope: "d", doc, win, store }), null);
   assert.equal(frames.length, 1, "not tried while it failed lately");
   const p2 = page();
@@ -97,15 +98,28 @@ test("the page's first script hands the frame's answer over and loads nothing mo
   assert.ok(!/await renewQuietly\(\)/.test(boot.slice(0, boot.indexOf("route();"))), "nothing waits for Google before the first screen");
   assert.ok(!app.includes("Reconnecting to Google…"));
   assert.match(boot, /if \(!cameBack && settings\.signed_in && webPassLeft\(\) < 2 \* 60 \* 1000\) setTimeout\(renewQuietly, 1500\);/);
-  // the frame first; the trip to Google's page only with a change to send, after half a minute, at a quiet moment
-  const renew = app.slice(app.indexOf("function renewQuietly()"), app.indexOf("/** The web app: sign in to Friends."));
+  // the frame first; the trip to Google's page with a change to send or at a natural moment, after half a minute, quietly
+  const renew = app.slice(app.indexOf("function renewQuietly("), app.indexOf("/** The web app: sign in to Friends."));
   const at = (s) => { const i = renew.indexOf(s); assert.ok(i > 0, s); return i; };
-  assert.ok(at("await passInFrame()") < at("Date.now() - frontSince < HOP_AFTER_MS || !changeWaiting()"));
-  assert.ok(at("!changeWaiting()") < at("goToGoogleSignIn({ quiet: true })"));
+  assert.ok(at("await passInFrame()") < at("Date.now() - frontSince < HOP_AFTER_MS || !(moment || changeWaiting())"));
+  assert.ok(at("!(moment || changeWaiting())") < at("goToGoogleSignIn({ quiet: true })"));
   assert.match(app, /const HOP_AFTER_MS = 30 \* 1000;/);
   assert.match(app, /window\.addEventListener\(PASS_EVENT, \(\) => \{ chip\.hidden = true; chip\.disabled = false; \}\);/, "the button goes when a pass came");
   assert.match(app, /webPassLeft\(\) < 60 \* 1000 && !\(await passInFrame\(\)\)/, "the refresh button tries the frame first too");
   const sync = read("mobile/src/js/sync.js");
   assert.match(sync, /export const changeWaiting = \(\) => unsent \|\| pending\.pending;/);
   assert.match(sync, /unsent = unsent \|\| sending; \/\/ not sent after all/);
+});
+
+test("the Reconnect Google button shows only when Google has said a tap is needed (the owner, 2026-12-11)", () => {
+  const app = read("mobile/src/js/app.js");
+  const at = app.indexOf("window.addEventListener(RECONNECT_EVENT, () => {");
+  const body = app.slice(at, app.indexOf("});\n    });", at));
+  const gate = body.indexOf("if (how || !quietFailedLately()) return;");
+  assert.ok(gate > 0 && gate < body.indexOf("chip.hidden = false;"), "a pass that ran out is renewed quietly, not a button");
+  // the trip happens at natural moments: a page change and the reviewer closing, once the pass has run out
+  assert.match(app, /setTimeout\(\(\) => renewQuietly\(\{ moment: true \}\), 400\)/);
+  assert.match(app, /window\.addEventListener\("tamkeen:review-closed", \(\) => \{ if \(!chip\.hidden \|\| webPassLeft\(\) < 2 \* 60 \* 1000\) setTimeout\(\(\) => renewQuietly\(\{ moment: true \}\), 400\); \}\);/);
+  // only Google's own "no" (the quiet trip coming back with an error) marks a tap as needed
+  assert.match(app, /if \(quiet && \(answer\.get\("error"\) \|\| answer\.get\("state"\) !== kept\.state\)\) \{ quietFailed\(\); return; \}/);
 });

@@ -9,9 +9,12 @@
 //
 // The pass stays in this page and its storage, as before: nothing new is kept or sent anywhere.
 
-const FRAME_FAIL_KEY = "tk_web_frame_fail"; // when a frame last got no pass (not tried again for a day)
+const FRAME_FAIL_KEY = "tk_web_frame_fail"; // when a frame last got no pass (not tried again for half an hour)
 export const FRAME_WAIT_MS = 10 * 1000;     // Google's answer arrives in a second or two on a phone's network
-const FAIL_GAP_MS = 24 * 60 * 60 * 1000;
+// Half an hour, not a day (the owner, 2026-12-11: a reconnect button on every use): one slow or refused try (Google's
+// redirect address was missing until 2026-12-04) kept the frame from trying again all day. A try is a hidden frame for
+// a few seconds, so browsers where it never works lose nothing by it.
+const FAIL_GAP_MS = 30 * 60 * 1000;
 
 /** Google's answer as the frame's address had it after the "#": {token, expiresIn, scope, error, state}. */
 export function readAnswer(hash) {

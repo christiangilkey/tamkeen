@@ -433,18 +433,18 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 let hopping = null;
 /** The web app, once the Drive pass has run out (or nearly): a new one from a hidden frame first (nothing leaves the
- *  page). If that can't be had, the trip to Google's page and straight back, with nothing to tap or see, only when
- *  a change made here waits to be sent (changeWaiting), the app has been open half a minute (HOP_AFTER_MS), it is a
- *  quiet moment (busyNow) and Google hasn't lately said it needs a tap; else the "Reconnect Google" button waits.
- *  The trip is never made twice in ten minutes (a pass lasts an hour, so a second one that soon means something is
- *  wrong), so it can't go round in circles. Resolves "renewed" (the frame brought one), "went" (the page is leaving
- *  for Google's) or "". */
-function renewQuietly() {
+ *  page). If that can't be had, the trip to Google's page and straight back, with nothing to tap or see, when a
+ *  change made here waits to be sent (changeWaiting) or at a natural moment (`moment`: the learner changed page or
+ *  closed the reviewer, so the page is being redrawn anyway), once the app has been open half a minute
+ *  (HOP_AFTER_MS), at a quiet moment (busyNow) and when Google hasn't lately said it needs a tap. The trip is never
+ *  made twice in ten minutes (a pass lasts an hour, so a second one that soon means something is wrong), so it can't
+ *  go round in circles. Resolves "renewed" (the frame brought one), "went" (the page is leaving for Google's) or "". */
+function renewQuietly({ moment = false } = {}) {
   if (!hopping) hopping = (async () => {
     if (!isWeb || !settings.signed_in || !settings.google_email || webPassLeft() > 2 * 60 * 1000) return "";
     if (!navigator.onLine || document.visibilityState !== "visible") return "";
     if (await passInFrame()) { syncNow({ changed: changeWaiting() }).catch(() => {}); return "renewed"; }
-    if (Date.now() - frontSince < HOP_AFTER_MS || !changeWaiting()) return "";
+    if (Date.now() - frontSince < HOP_AFTER_MS || !(moment || changeWaiting())) return "";
     if (busyNow() || quietFailedLately()) return "";
     try { if (Date.now() - (Number(localStorage.getItem(QUIET_TRY_KEY)) || 0) < 10 * 60 * 1000) return ""; } catch { return ""; }
     // Google reachable? (On a poor connection the trip would end on the browser's "no internet" page.)
@@ -1834,16 +1834,25 @@ async function boot() {
     chip.onclick = () => { chip.disabled = true; goToGoogleSignIn({ renew: true }); };
     let told = false;
     window.addEventListener(PASS_EVENT, () => { chip.hidden = true; chip.disabled = false; });
+    // The owner, 2026-12-11: "I also keep getting a reconnect button everytime i use the app". The pass lasts an hour,
+    // so on almost every opening it had run out; the hidden frame can't renew it in browsers that keep Google's
+    // sign-in out of frames (and a failed frame wasn't tried again for a day), and the trip to Google's page waited
+    // for a change to send, so syncing found no pass and the button showed, though Google had refused nothing. Now
+    // the button shows only when Google has said a tap is needed (quietFailedLately); otherwise the app renews by
+    // itself at the next natural moment (a page change, the reviewer closed), and syncing waits till then.
     window.addEventListener(RECONNECT_EVENT, () => {
       renewQuietly().then((how) => {
-        if (how) return;
+        if (how || !quietFailedLately()) return; // renewed, or will be at the next natural moment: nothing to show
         chip.hidden = false;
-        if (told || !quietFailedLately()) return; // the app will hop by itself soon: nothing to say
+        if (told) return;
         told = true; // Google wants a tap: say so once per visit, in the fix popup
         offerFix("reconnect", { run: () => chip.click() });
       });
     });
-    window.addEventListener("hashchange", () => { if (!chip.hidden) setTimeout(renewQuietly, 400); });
+    // A page change is a natural moment for the trip (the page is redrawn anyway) when the pass has run out.
+    window.addEventListener("hashchange", () => {
+      if (settings.signed_in && (!chip.hidden || webPassLeft() < 2 * 60 * 1000)) setTimeout(() => renewQuietly({ moment: true }), 400);
+    });
     let hiddenAt = 0;
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { hiddenAt = Date.now(); return; }
@@ -1853,7 +1862,7 @@ async function boot() {
     if (!cameBack && settings.signed_in && webPassLeft() < 2 * 60 * 1000) setTimeout(renewQuietly, 1500);
     // Closing the reviewer is a quiet moment: renew then, if the pass ran out during the session (the
     // answers wait here and go with the sync that follows the renewal).
-    window.addEventListener("tamkeen:review-closed", () => { if (!chip.hidden || webPassLeft() < 2 * 60 * 1000) setTimeout(renewQuietly, 400); });
+    window.addEventListener("tamkeen:review-closed", () => { if (!chip.hidden || webPassLeft() < 2 * 60 * 1000) setTimeout(() => renewQuietly({ moment: true }), 400); });
   }
   // The refresh button (components/refreshbutton.js), just before Search. In the web app it hides
   // while "Reconnect Google" shows (that button does the same, and the bar is narrow).
