@@ -1,0 +1,3 @@
+# What is new in v0.90.4 (web/js/whatsnew.js).
+bf4d0a60	Las imágenes de las tarjetas también se revisan en tu dispositivo, y cuatro nuevos jefes de incursión se turnan cada día
+6943c20e	Completa los pedidos de los Muffles y vende sin salir de la granja, y pega la transcripción de YouTube cuando bloquea sus subtítulos

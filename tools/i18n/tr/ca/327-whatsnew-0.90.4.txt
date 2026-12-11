@@ -1,0 +1,3 @@
+# What is new in v0.90.4 (web/js/whatsnew.js).
+bf4d0a60	Les imatges de les targetes també es revisen al teu dispositiu, i quatre nous caps de ràtzia s'alternen cada dia
+6943c20e	Omple les comandes dels Muffles i ven sense sortir de la granja, i enganxa la transcripció de YouTube quan en bloqueja els subtítols

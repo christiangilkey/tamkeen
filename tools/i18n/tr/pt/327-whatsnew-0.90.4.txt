@@ -1,0 +1,3 @@
+# What is new in v0.90.4 (web/js/whatsnew.js).
+bf4d0a60	As imagens dos cartões também são verificadas no seu dispositivo, e quatro novos chefes de raide se revezam a cada dia
+6943c20e	Atenda aos pedidos dos Muffles e venda sem sair da fazenda, e cole a transcrição do YouTube quando as legendas estiverem bloqueadas

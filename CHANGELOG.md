@@ -14,6 +14,16 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.90.4 — 2026-12-10
+
+- **Improved:** **A second safety check for card pictures, on your device.** Each picture from Openverse or Wikimedia Commons is now also looked at by a small picture-recognition model on your device: before it shows in the picker, before it goes on a card, and the first time a card's picture shows. So an explicit picture is caught even when its title and tags look innocent. Nothing is sent anywhere, and your own photos aren't checked. The web app downloads the checker once (about 4–5 MB) the first time a picture is checked; on a device that can't run it, the word filter still applies.
+- **New:** **Four new raid bosses, and a new boss every day.** The Marid, the Ifrit, the Si'lat and the Nasnas join The Forgetting, and the raid boss changes at your own midnight. Home shows tomorrow's boss. The raid reward is still once a week, for beating any day's boss.
+- **New:** **Fill orders and sell without leaving the farm.** When the barn has enough for one of today's orders, the Muffle who asked appears by the field with a speech bubble: one tap on **Give** fills it, and your cards carry on. A gold **Sell** button at the top opens the fruit stall over the farm (it turns solid gold when the barn is full), and the cards and their timers wait while it's open. Rewards are the same as at the village and the barn.
+- **New:** **Paste YouTube's transcript when YouTube won't share its captions** (the web app on a computer). Open the video on YouTube, click **...more** and **Show transcript**, press Ctrl+A and Ctrl+C, come back and press Ctrl+V: the lesson is made from YouTube's own transcript. It only appears for videos where YouTube blocks the captions.
+- **Improved:** **Card pictures match the card's meaning.** Tamkeen first works out which thing a card means ("doctor" for "médico" is a physician, not Doctor Who or a degree), then searches Openverse and Wikimedia Commons for photos of it, leaving out films and series named with the word and putting slides, posters, costumes and the word's other meanings last. Searches are also quicker.
+- **Fixed:** **Raid battles fit on phones held sideways.** The fourth move, the bottom of the map and the question card used to be cut off; on short screens the small labels under each move now hide to make room.
+- **Improved:** The Gemini tip in **Settings → About → Best practices** now says that on Google's free plan, Google may use what you send to improve its products, so don't send anything private.
+
 ## v0.90.3 — 2026-12-10
 
 - **Improved:** **A safety filter for card pictures.** Pictures found for your cards, both the automatic ones and the ones you pick, now leave out explicit and graphic images. The picture sites' strictest safe setting is always on, art-museum, medical and 3D collections are left out, and a list of explicit, gory, self-harm, drug and hate words in every language Tamkeen teaches is checked against each search and each picture's title, tags and description. Words such as blood or dead get no automatic picture, though you can still add your own. Pictures already on your cards are checked again too: a caught one is hidden, not deleted.

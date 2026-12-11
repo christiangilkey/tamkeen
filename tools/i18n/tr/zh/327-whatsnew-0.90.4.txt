@@ -1,0 +1,3 @@
+# What is new in v0.90.4 (web/js/whatsnew.js).
+bf4d0a60	卡片图片也会在你的设备上检查，四个新的突袭首领每天轮换登场
+6943c20e	不离开农场就能完成 Muffle 的订单并出售作物；YouTube 屏蔽字幕时，可以粘贴它的文字稿

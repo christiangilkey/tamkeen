@@ -189,8 +189,8 @@ test("the offer in the web app: pasting first on a computer, a short message on 
   assert.equal(blockedOffer({ web: false, paste: true, hasKey: true }).primary, "gemini");
 });
 
-test("a prototype, on a computer only, and kept as YouTube's own captions", () => {
-  assert.equal(PROTOTYPES.yt_paste.released, false);
+test("released (the owner, 2026-12-10), on a computer only, and kept as YouTube's own captions", () => {
+  assert.equal(PROTOTYPES.yt_paste.released, true);
   const yt = read("web/js/youtube.js");
   assert.match(yt, /blocked && web && !phone && feature\("yt_paste"\)/);
   assert.match(yt, /kind: "manual"/);

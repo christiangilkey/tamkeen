@@ -9,6 +9,10 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.90.4",
+  "Card pictures are also checked on your device, and four new raid bosses take turns each day");
+notes("0.90.4",
+  "Fill Muffle orders and sell without leaving the farm, and paste YouTube's transcript when its captions are blocked");
 notes("0.90.3",
   "A safety filter keeps explicit and graphic pictures off your cards, and you can select several folders in My files at once");
 notes("0.90.3",

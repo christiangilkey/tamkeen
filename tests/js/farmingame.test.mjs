@@ -13,9 +13,9 @@ const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8")
 const DAY = new Date(2026, 11, 10, 12);
 const fresh = () => ({ review: {}, stats: {}, day: { key: "2026-12-10" }, items: {}, roster: [], coins: 0, owned: [], decor: [], tags: [] });
 
-test("a prototype, off for everyone until the owner releases it", () => {
-  assert.equal(PROTOTYPES.farm_in_game?.released, false);
-  assert.equal(feature("farm_in_game"), false);
+test("released for everyone (the owner, 2026-12-10)", () => {
+  assert.equal(PROTOTYPES.farm_in_game?.released, true);
+  assert.equal(feature("farm_in_game"), true);
 });
 
 test("the bubble shows only once the barn holds enough for an order, the first one it can fill", () => {

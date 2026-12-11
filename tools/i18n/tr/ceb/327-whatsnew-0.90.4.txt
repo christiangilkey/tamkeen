@@ -1,0 +1,3 @@
+# What is new in v0.90.4 (web/js/whatsnew.js).
+bf4d0a60	Gisusi usab ang mga hulagway sa card sa imong device, ug upat ka bag-ong raid boss ang magpuli-puli matag adlaw
+6943c20e	Pun-a ang mga order sa Muffles ug pamaligya nga dili mobiya sa uma, ug i-paste ang transcript sa YouTube kung gibabagan ang mga caption niini

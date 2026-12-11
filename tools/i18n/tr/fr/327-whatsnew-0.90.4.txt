@@ -1,0 +1,3 @@
+# What is new in v0.90.4 (web/js/whatsnew.js).
+bf4d0a60	Les images des cartes sont aussi vérifiées sur votre appareil, et quatre nouveaux boss de raid se relaient chaque jour
+6943c20e	Remplissez les commandes des Muffles et vendez sans quitter la ferme, et collez la transcription de YouTube quand ses sous-titres sont bloqués

@@ -1,0 +1,3 @@
+# What is new in v0.90.4 (web/js/whatsnew.js).
+bf4d0a60	Kartenbilder werden jetzt auch auf deinem Gerät geprüft, und vier neue Raid-Bosse wechseln sich täglich ab
+6943c20e	Muffle-Bestellungen erfüllen und verkaufen, ohne die Farm zu verlassen, und YouTubes Transkript einfügen, wenn die Untertitel gesperrt sind
