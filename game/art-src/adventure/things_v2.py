@@ -51,33 +51,34 @@ def _ws():
 
 WS = _ws()
 
-# Five Muffle glyphs, 5 x 5, one stroke a pixel wide (no doubles), cut down the stone's middle (x 21-25).
+# Five Muffle glyphs cut down the stone's middle (x 20-26), each glyph of web/game-art/muffle/glyphs.png (the owner's
+# script that looks like no real letter) cut down from 7 x 7 to 5 x 5, one stroke a pixel wide (no doubles).
 GLYPHS = [
     ["..#..",
      ".#.#.",
      "#.#.#",
      ".#.#.",
-     "..#.."],      # the eye
-    ["#...#",
-     ".#.#.",
-     "..#..",
-     "..#..",
-     ".#..."],      # the branch
-    ["..#..",
+     "..#.."],      # the eye (glyph 0): its ring and the dot in it
+    [".#.#.",
+     "#.#.#",
      "#...#",
      ".#.#.",
+     "..#.."],      # the heart (glyph 4)
+    ["###..",
+     "#.#..",
+     "#####",
+     "..#.#",
+     "..###"],      # the step (glyph 5): two linked boxes
+    ["#...#",
      "..#..",
-     "..#.."],      # the cup
-    [".##..",
-     "#..#.",
-     "...#.",
-     "..#..",
-     "..##."],      # the hook
-    ["#.#.#",
-     "#.#.#",
      ".###.",
      "..#..",
-     ".#.#."],      # the root
+     "#...#"],      # the four crosses (glyph 7): its middle cross and the corners
+    [".#.#.",
+     "#...#",
+     ".....",
+     "#...#",
+     ".#.#."],      # the broken ring (glyph 3)
 ]
 GLYPH_X, GLYPH_Y = [20, 21, 21, 22, 22], [9, 16, 23, 30, 36]
 MOTES = {(13, 9): TEAL_PALE, (34, 6): TEAL, (11, 22): TEAL, (37, 15): TEAL_PALE, (36, 29): TEAL, (10, 34): TEAL_PALE}
@@ -101,7 +102,8 @@ def waystone(lit, awake=False):
         first = min(cut, key=lambda p: (p[1], p[0]))
         for (x, y) in cut:                                   # the groove's lower-right lip catches the light
             lx, ly = x + 1, y + 1
-            if (lx, ly) not in cut and WS[ly][lx] == "s":
+            walls = sum((lx + dx, ly + dy) in cut for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if (lx, ly) not in cut and WS[ly][lx] == "s" and walls < 3:   # a lip never fills a glyph's hole
                 g[ly][lx] = TEAL_DEEP if on else "#9babb2"
         for (x, y) in cut:
             g[y][x] = (TEAL_PALE if (x, y) == first else TEAL) if on else "#3e3546"
@@ -250,7 +252,7 @@ def letter(rows):
 import math
 
 SH_C = 23.5                                                       # the centre, between pixels: a symmetric ring
-SH_GLYPHS = [["xx.", ".x.", ".xx"]] * 5                           # one rune in every bead: the loop moves each bead
+SH_GLYPHS = [[".x.", "x.x", ".x."]] * 5                           # the eye's ring (Muffle glyph 0) in every bead: the loop moves each bead
                                                                   # to the next one's place, so they must match
 SH_STEPS = ["0b5e65", "0b8a8f", "0eaf9b", "30e1b9", "8ff8e2", "ffffff"]
 
