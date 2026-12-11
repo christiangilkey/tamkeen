@@ -12,18 +12,20 @@ test("The Forgetting and the four mythology bosses kept take turns, each with fo
   assert.deepEqual(Object.keys(R.RAID_BOSSES), R.RAID_TURNS, "they take turns in this order (picture 33 A)");
   for (const id of Object.keys(R.RAID_BOSSES)) assert.ok(R.raidBossName(id), `${id} has a name`);
   assert.deepEqual(R.RAID_TURNS, ["forgetting", "marid", "ifrit", "silat", "nasnas"], "picture 47's six less the Ghul and the Rukh (cut 2026-12-04), after The Forgetting");
-  assert.deepEqual(Object.entries(R.RAID_BOSSES).filter(([, b]) => b.ready).map(([id]) => id), ["forgetting"], "only The Forgetting's art is in the game so far");
+  assert.deepEqual(Object.entries(R.RAID_BOSSES).filter(([, b]) => b.ready).map(([id]) => id), R.RAID_TURNS, "all five approved (the owner, 2026-12-10: \"Decision 3, all of them\")");
   assert.deepEqual([R.RAID_BOSSES.marid.element, R.RAID_BOSSES.ifrit.element], ["spark", "ember"], "the Word Jar's and the Snuffer's elements (picture 47)");
   assert.equal(R.RAID_BOSSES.forgetting.element, "dusk", "always dusk (the owner's pick)");
   assert.deepEqual([...R.RAID_BOSSES.forgetting.moves, R.RAID_BOSSES.forgetting.rage], ["babble_wave", "garble_rain", "fog_bank", "oblivion"]);
-  for (const d of ["2026-12-01", "2027-03-15", "2027-08-30"]) assert.equal(R.raidBossFor(new Date(d)), "forgetting");
-  const saved = Object.fromEntries(Object.entries(R.RAID_BOSSES).map(([id, b]) => [id, b.ready]));
-  try { // once all are drawn, one a week in turn
-    for (const b of Object.values(R.RAID_BOSSES)) b.ready = true;
+  { // all approved: one a week in turn
     const n = R.RAID_TURNS.length;
     const seen = Array.from({ length: n + 1 }, (_, k) => R.raidBossFor(new Date(Date.UTC(2027, 0, 4 + 7 * k))));
     assert.deepEqual(new Set(seen.slice(0, n)).size, n, "five weeks, five bosses");
     assert.equal(seen[n], seen[0], "then round again");
+  }
+  const saved = Object.fromEntries(Object.entries(R.RAID_BOSSES).map(([id, b]) => [id, b.ready]));
+  try { // a boss not approved: The Forgetting takes its week
+    for (const [id, b] of Object.entries(R.RAID_BOSSES)) b.ready = id === "forgetting";
+    for (const d of ["2026-12-01", "2027-03-15", "2027-08-30"]) assert.equal(R.raidBossFor(new Date(d)), "forgetting");
   } finally { for (const [id, r] of Object.entries(saved)) R.RAID_BOSSES[id].ready = r; }
   for (const [id, b] of Object.entries(R.RAID_BOSSES)) {
     assert.equal(b.moves.length, 3, id);
@@ -34,9 +36,10 @@ test("The Forgetting and the four mythology bosses kept take turns, each with fo
 
 test("daily raid bosses (prototype raid_daily, the owner's picks 3 A and 4 A): a new boss each day, approved ones only", () => {
   const day = (y, m, d, hour = 12) => new Date(y, m, d, hour); // (the player's own days, as raidBossOfDay counts them)
-  for (let k = 0; k < 10; k++) assert.equal(R.raidBossOfDay(day(2026, 11, 10 + k)), "forgetting", "only The Forgetting is approved: it every day");
   const saved = Object.fromEntries(Object.entries(R.RAID_BOSSES).map(([id, b]) => [id, b.ready]));
   try {
+    for (const [id, b] of Object.entries(R.RAID_BOSSES)) b.ready = id === "forgetting"; // only The Forgetting approved
+    for (let k = 0; k < 10; k++) assert.equal(R.raidBossOfDay(day(2026, 11, 10 + k)), "forgetting", "only The Forgetting is approved: it every day");
     R.RAID_BOSSES.ifrit.ready = true; // one more approved: the two take turns, a day each
     const two = Array.from({ length: 6 }, (_, k) => R.raidBossOfDay(day(2027, 0, 4 + k)));
     assert.deepEqual(new Set(two), new Set(["forgetting", "ifrit"]));
@@ -50,6 +53,14 @@ test("daily raid bosses (prototype raid_daily, the owner's picks 3 A and 4 A): a
     assert.equal(R.raidBossOfDay(day(2027, 0, 4, 0)), R.raidBossOfDay(day(2027, 0, 4, 23)), "the same boss all day");
     assert.notEqual(R.raidBossOfDay(day(2027, 0, 4, 23)), R.raidBossOfDay(day(2027, 0, 5, 0)), "a new one at midnight");
   } finally { for (const [id, r] of Object.entries(saved)) R.RAID_BOSSES[id].ready = r; }
+  { // as approved (2026-12-10: all of them): the five take daily turns, in RAID_TURNS order, round again after five days
+    const n = R.RAID_TURNS.length;
+    const days = Array.from({ length: 2 * n }, (_, k) => R.raidBossOfDay(day(2027, 1, 1 + k)));
+    assert.deepEqual(new Set(days.slice(0, n)).size, n, "five days, five bosses");
+    assert.deepEqual(days.slice(n), days.slice(0, n), "then the same five again");
+    const at = R.RAID_TURNS.indexOf(days[0]);
+    assert.deepEqual(days.slice(0, n), [...R.RAID_TURNS.slice(at), ...R.RAID_TURNS.slice(0, at)], "in RAID_TURNS order");
+  }
   const ui = readFileSync(new URL("../../web/js/game/raid-ui.js", import.meta.url), "utf8");
   assert.match(ui, /const daily = \(\) => feature\("raid_daily"\);/);
   assert.match(ui, /daily\(\) \? raidBossOfDay\(date\) : raidBossFor\(date\)/, "the week's boss without the prototype");

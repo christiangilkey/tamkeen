@@ -43,13 +43,14 @@ export const BOSS_GAP_S = [2.2, 3.4]; // seconds between the boss's attacks (sho
 // Forgetting. Later that day he cut two of the six ("ghoul and teh bird one rukha are cut"), leaving four: the Marid
 // and the Ifrit take over the Word Jar's and the Snuffer's elements and moves (picture 47); the Si'lat and the Nasnas
 // have new ones. A boss joins the turns only once its drawing is approved and its art is in (`ready`); until then The
-// Forgetting takes its week.
+// Forgetting takes its week. The owner approved all four on 2026-12-10, from pictures of each in battle ("Decision 3,
+// all of them").
 export const RAID_BOSSES = {
   forgetting: { name: "The Forgetting", element: "dusk", atk: 25, def: 21, spd: 15, moves: ["babble_wave", "garble_rain", "fog_bank"], rage: "oblivion", patterns: ["lost_word", "word_lattice", "forgotten_mandala"], ready: true },
-  marid: { name: "The Marid", element: "spark", atk: 24, def: 22, spd: 12, moves: ["crackle", "spilled_words", "stopper_slam"], rage: "bottled_storm", patterns: ["storm_stripes", "spilled_spiral", "bottle_grid"], ready: false },
-  ifrit: { name: "The Ifrit", element: "ember", atk: 26, def: 20, spd: 14, moves: ["smoke_breath", "ember_spit", "ash_fall"], rage: "flare", patterns: ["fire_lanes", "ember_cross", "lantern_rings"], ready: false },
-  silat: { name: "The Si'lat", element: "grove", atk: 23, def: 20, spd: 16, moves: ["thorn_lash", "bramble_snare", "borrowed_voice"], rage: "thicket_ring", patterns: ["thorn_mandala", "vine_lattice", "bramble_spiral"], ready: false },
-  nasnas: { name: "The Nasnas", element: "dusk", atk: 25, def: 20, spd: 15, moves: ["hop_crash", "half_shadow", "wisp_chase"], rage: "split_fog", patterns: ["missing_half", "hop_trail", "split_stripes"], ready: false },
+  marid: { name: "The Marid", element: "spark", atk: 24, def: 22, spd: 12, moves: ["crackle", "spilled_words", "stopper_slam"], rage: "bottled_storm", patterns: ["storm_stripes", "spilled_spiral", "bottle_grid"], ready: true },
+  ifrit: { name: "The Ifrit", element: "ember", atk: 26, def: 20, spd: 14, moves: ["smoke_breath", "ember_spit", "ash_fall"], rage: "flare", patterns: ["fire_lanes", "ember_cross", "lantern_rings"], ready: true },
+  silat: { name: "The Si'lat", element: "grove", atk: 23, def: 20, spd: 16, moves: ["thorn_lash", "bramble_snare", "borrowed_voice"], rage: "thicket_ring", patterns: ["thorn_mandala", "vine_lattice", "bramble_spiral"], ready: true },
+  nasnas: { name: "The Nasnas", element: "dusk", atk: 25, def: 20, spd: 15, moves: ["hop_crash", "half_shadow", "wisp_chase"], rage: "split_fog", patterns: ["missing_half", "hop_trail", "split_stripes"], ready: true },
 };
 /** The order they take turns in, one a week (picture 33 A; the four of picture 47 kept, after The Forgetting). */
 export const RAID_TURNS = ["forgetting", "marid", "ifrit", "silat", "nasnas"];
