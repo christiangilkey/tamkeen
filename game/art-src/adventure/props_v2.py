@@ -210,18 +210,155 @@ def reeds(v):
                   dict(q=(REED, 2, 0.8, 0.5), b=(BLADE, 2, 0.8, 0.5), n=(CATTAIL, 2, 1.5, 0.3)))
 
 
+
+# ---------------------------------------------------------------- Decals (ground scatter, 16x16 cells)
+# Like the original decals (decal_mushrooms, decal_flowers): tiny, no outline, a 1-2 px ground shadow, here
+# #2e222f at alpha 100 (the originals: off-palette #140a26 at 100). Typed pixel for pixel.
+DECAL_SHADOW = "#2e222f64"
+SHROOM_KEY = dict(d="#0b5e65", m="#0b8a8f", t="#0eaf9b", l="#30e1b9", h="#8ff8e2", c="#fdcbb0", s="#ab947a",
+                  k="#966c6c", S=DECAL_SHADOW)                  # Puffcap's teal caps, cream spots, pale stems
+
+SHROOMS = [
+    ["................",
+     "................",
+     "................",
+     "................",
+     "................",
+     "................",
+     ".....lht........",
+     "....lctmm.......",
+     "....ddddd.......",
+     "......cs........",
+     "......sk..ltm...",
+     ".......SSSddd...",
+     "...........c....",
+     "...........sS...",
+     "............S...",
+     "................"],
+    ["................",
+     "................",
+     "................",
+     "................",
+     "..lt............",
+     "..dd............",
+     "..sS.....ht.....",
+     "........ltm.....",
+     "........ddd.....",
+     ".........cS.....",
+     ".........sS.....",
+     "...lt...........",
+     "...ddS..........",
+     "....sS..........",
+     "................",
+     "................"],
+    ["................",
+     "................",
+     "................",
+     "................",
+     "......lhht......",
+     ".....lcttmm.....",
+     ".....ltcttm.....",
+     ".....dddddd.....",
+     ".......cs.......",
+     ".......csS......",
+     ".......skSS.....",
+     "..lt.....SS.....",
+     "..ddS...........",
+     "...sS...........",
+     "................",
+     "................"],
+    ["................",
+     "................",
+     "................",
+     "................",
+     "................",
+     "................",
+     "................",
+     "......ht.lt.....",
+     ".....lctmddS....",
+     ".....ddddcsS....",
+     ".......cssS.....",
+     "...lt..skS......",
+     "...ddS..SS......",
+     "....sS..........",
+     "................",
+     "................"],
+]
+
+
+def typed(rows, key):
+    return [[key[ch] if ch != "." else None for ch in r] for r in rows]
+
+
+def shroom_mini(g, x, y, glow=False):
+    """A 3-wide button mushroom with its cap's top row at y (used round the fairy ring)."""
+    top, mid = ("h", "l") if glow else ("l", "t")
+    for dx, ch in ((0, top), (1, mid), (2, "m")):
+        g[y][x + dx] = SHROOM_KEY[ch]
+    for dx in range(3):
+        g[y + 1][x + dx] = SHROOM_KEY["d"]
+    g[y + 2][x + 1] = SHROOM_KEY["c"]
+    if g[y + 2][x + 2] is None:
+        g[y + 2][x + 2] = DECAL_SHADOW
+
+
+RING_MOSS = dict(dark="#4c3e24", body="#676633", lit="#a2a947", hi="#d5e04b")
+RING_GLOW = dict(dark="#0b5e65", body="#0eaf9b", lit="#30e1b9", hi="#8ff8e2")
+RING_N = 10                                                         # mushrooms round the ring
+
+
+def fairy_ring(glow):
+    import math
+    W, H, cx, cy, rx, ry = 48, 32, 23.5, 15.5, 19.5, 11.0
+    pal = RING_GLOW if glow else RING_MOSS
+    g = [[None] * W for _ in range(H)]
+    for y in range(H):
+        for x in range(W):
+            dx, dy = (x - cx) / rx, (y - cy) / ry
+            e, th = math.hypot(dx, dy), math.atan2(dy, dx)
+            out = 1.0 + 0.06 * math.sin(9 * th + 0.5) + 0.03 * math.sin(17 * th)       # lumpy tufts outside
+            inn = out - (0.26 + 0.07 * math.sin(7 * th + 1.0) + 0.04 * math.sin(13 * th + 2))
+            if inn <= e <= out:
+                f = (e - inn) / (out - inn)                                 # 0 inner edge .. 1 outer edge
+                upleft = (dx * 0.8 + dy) < 0.15                             # light from the top left
+                h = (x * 7 + y * 13) % 11
+                if f > 0.55 and upleft:
+                    c = pal["hi"] if h in (0, 6) else pal["lit"]
+                elif f < 0.35 and not upleft:
+                    c = pal["dark"]
+                elif upleft:
+                    c = pal["lit"] if h in (1, 5, 8) else pal["body"]
+                else:
+                    c = pal["dark"] if h in (2, 9) else pal["body"]
+                g[y][x] = c
+    for i in range(RING_N):
+        th = 2 * math.pi * (i + 0.35) / RING_N
+        x = round(cx + rx * 0.9 * math.cos(th)) - 1
+        y = round(cy + ry * 0.9 * math.sin(th)) - 2
+        shroom_mini(g, x, y, glow)
+    if glow:                                                            # motes rising inside the healing ring
+        for x, y in [(16, 10), (24, 8), (30, 13), (19, 17), (27, 19), (13, 15), (34, 10), (22, 13)]:
+            g[y][x] = "#8ff8e2" if (x + y) % 2 else "#ffffff"
+    return g
+
+
 PROPS = {
     "prop_bramble_hedge": [(f"prop_bramble_hedge_{k + 1}", hedge(v), f"Bramble hedge, variant {k + 1} of 3")
                            for k, v in enumerate(HEDGES)],
     "prop_bramble_tunnel": [("prop_bramble_tunnel_1", tunnel(), "Bramble tunnel over the secret path"),
                             ("prop_bramble_tunnel_2", tunnel_cleared(), "Bramble tunnel cleared: withered heaps")],
     "prop_reeds": [(f"prop_reeds_{k + 1}", reeds(v), f"Reeds, variant {k + 1} of 2") for k, v in enumerate(REEDS)],
+    "decal_mushroom_cluster": [(f"decal_mushroom_cluster_{k + 1}", typed(r, SHROOM_KEY),
+                                f"Puffcap's mushrooms where the spray lands, cell {k + 1} of 4")
+                               for k, r in enumerate(SHROOMS)],
+    "decal_fairy_ring": [("decal_fairy_ring_1", fairy_ring(False), "Fairy ring: moss and tiny mushrooms"),
+                         ("decal_fairy_ring_2", fairy_ring(True), "Fairy ring glowing teal: it heals you")],
 }
 
 
 def write_plan(name, grid, title):
     colours = sorted({c for r in grid for c in r if c})
-    off = [c for c in colours if c[1:7] not in R64 or (len(c) > 7 and c != SHADOW)]
+    off = [c for c in colours if c[1:7] not in R64 or (len(c) > 7 and c not in (SHADOW, DECAL_SHADOW))]
     assert not off, (name, off)
     letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
     pal = {c: letters[i] for i, c in enumerate(colours)}
