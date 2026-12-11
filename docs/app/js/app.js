@@ -31,7 +31,7 @@ import { mountLanguageSwitch, withLearningList } from "./components/langswitch.j
 import { loadParked, maybeRestore, parked } from "./reset.js";
 import { App, AppBadge, AppUpdater, Filesystem, GoogleDriveAuth, NativeHttp, Share, ShareTarget, TamkeenClipboard, TamkeenSpeech, GOOGLE_WEB_CLIENT_ID, finalUrl, isIOS, isNative, isWeb, webFetch } from "./native.js";
 import { audio as audioStore, kv, lib, loadLibrary, loadSettings, saveLibrary, saveSettingsPatch, settings } from "./store.js";
-import { MAX_BYTES as PICTURE_MAX_BYTES, ankiImageField, ankiName, cleanMeta, pictureFile, pictureOf } from "./cardpicture.js";
+import { MAX_BYTES as PICTURE_MAX_BYTES, ankiImageField, ankiName, cleanMeta, pictureFile, pictureOf, safePicture } from "./cardpicture.js";
 import { audioCopy, changeWaiting, driveFileId, flushSync, onSync, requestSync, syncFresh, syncNow } from "./sync.js";
 import { renewInFrame } from "./webpass.js";
 import { importAgain, isLoadFailure, reloadOnce, showLoadFailure } from "./pageretry.js";
@@ -1314,7 +1314,7 @@ function exportDeck(url) {
 
 /** A card's picture for the Anki deck (cardpicture.js): the copy on this device, else none. */
 async function ankiPicture(v) {
-  const meta = pictureOf(v);
+  const meta = safePicture(v);  // (none when the content filter catches it: picturesafe.js)
   const file = pictureFile(v.uid, meta);
   if (!file) return null;
   const blob = await audioStore.get(picKey(file));

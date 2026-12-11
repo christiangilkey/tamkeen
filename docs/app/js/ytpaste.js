@@ -1,19 +1,23 @@
 // "Paste YouTube's transcript" (prototype yt_paste, the owner, 2026-12-09): when YouTube won't share a video's
 // captions with the web app ("Sign in to confirm you're not a bot", ytblocked.js), a learner on a computer can open the
-// video on YouTube, click "...more" and then "Show transcript", copy it and paste it here. This turns what was pasted
-// into the app's caption lines. Pure (no page), so it is unit-tested (tests/js/ytpaste.test.mjs);
+// video on YouTube, click "...more" and then "Show transcript", copy the whole page (Ctrl+A, Ctrl+C: the owner,
+// 2026-12-10, wanted fewer clicks than selecting the transcript by hand) and paste it here. This picks the transcript
+// out of what was pasted and turns it into the app's caption lines. Pure (no page), so it is unit-tested (tests/js/ytpaste.test.mjs);
 // components/geminicaptions.js draws the step and youtube.js keeps the lines like YouTube's own captions.
 //
 // Nothing here asks YouTube for anything: the learner reads the transcript on YouTube's own page, as anyone can, and
 // pastes the text. Not offered on phones: YouTube's app can't copy its transcript, and its phone site only through
 // "Desktop site" and long-presses.
 //
-// What a copy of YouTube's transcript panel looks like (checked on youtube.com, 2026-12-09): for each line, its time
-// ("1:01"), then a label only screen readers show ("1 minute, 1 second"; copied too), then the words. Chapter titles
-// ("Chapter 1: The creativity crisis") sit between lines with no time, and the panel's own words ("Transcript",
-// "Search transcript", "Sync to video time") come along when the selection takes them in. With the panel's
-// timestamps switched off, or text from somewhere else, there are no times at all: the lines are then spread over the
-// video's length.
+// What a copy of YouTube's transcript panel looks like (checked on youtube.com, 2026-12-09 and 2026-12-10, a real
+// Ctrl+A, Ctrl+C in Edge): for each line, its time ("1:01"), then a label only screen readers show ("1 minute, 1 second";
+// copied too), then the words. As plain text the three run together on one line ("1:011 minute, 1 secondThe second
+// is..."); the copy's HTML keeps them apart. Chapter titles ("Chapter 1: The creativity crisis") sit between lines with
+// no time, and around the panel comes the rest of the page: the title, the description, other videos with their
+// lengths ("17:55" and a title), adverts. The spoken label is what tells the transcript apart: only its lines have
+// one, so when any line has one, only those lines are kept. A whole page copied with the transcript closed has no such
+// lines and its times don't follow one another: "closed". Text with no times at all (from somewhere else) is spread
+// over the video's length.
 
 import { spread } from "./ytcaptions.js";
 import { detectLanguage } from "./languages.js";
@@ -37,10 +41,16 @@ const tidy = (text) => String(text ?? "")
 
 const TIME = /^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})$/;
 const TIME_FIRST = /^((?:\d{1,2}:)?\d{1,2}:\d{2})\s+(\S.*)$/;
+// (the time with its spoken label straight after it, as plain text copies the panel: "0:2727 secondsGood morning.")
+const TIME_GLUED = /^((?:\d{1,2}:)?\d{1,2}:\d{2})(\d.*)$/;
+/** The most HTML read from one paste (an hour's page copies as about 1.6 MB of it). */
+export const MAX_HTML = 12000000;
 // The panel's own words, and YouTube's chapter titles (in English; another language's chapter title stays as a line).
 const PANEL_WORDS = new Set(["transcript", "search transcript", "in this video", "chapters", "sync to video time",
   "show transcript", "close transcript", "close", "more actions", "no results"]);
 const CHAPTER = /^chapter \d+\b/i;
+// (another language's chapter title between two lines of the transcript: a word, a number, a colon)
+const CHAPTER_ANY = /^[\p{L}\p{M}]+\s*\d+\s*[:：]/u;
 
 /** "1:02:03" → 3723; anything else → NaN. */
 export function timeOf(text) {
@@ -60,10 +70,106 @@ function isTimeLabel(line, stamp) {
   return said.join(",") === (wanted.length ? wanted : [0]).join(",");
 }
 
-/** What was pasted → [{start, text}] with the times it had (start NaN when it had none). */
+/** The numbers a time's spoken label says, in order ("1:01" → [1, 1], "1:00" → [1], "0:00" → [0]), and which part
+ * the last one is (0 hours, 1 minutes, 2 seconds). */
+function spoken(stamp) {
+  const parts = stamp.split(":").map(Number);
+  while (parts.length < 3) parts.unshift(0);
+  const said = [];
+  let last = 2;
+  parts.forEach((n, i) => { if (n) { said.push(n); last = i; } });
+  return said.length ? { said, last } : { said: [0], last: 2 };
+}
+
+/** A time's label run together with the words after it ("27 secondsGood morning."), split into the label's
+ * in-between units ("minute" of "1 minute, 1 second"), a key for its last unit ("2:27": seconds, 27) and the rest
+ * (the last unit's word and then the words: "secondsGood morning."); null when it isn't that time's label. */
+function gluedLabel(rest, stamp) {
+  const { said, last } = spoken(stamp);
+  const mids = [];
+  let s = rest;
+  for (let i = 0; i < said.length; i++) {
+    const n = new RegExp(`^${said[i]}(?!\\d)\\s*`).exec(s);
+    if (!n) return null;
+    s = s.slice(n[0].length);
+    if (i < said.length - 1) {
+      const unit = /^([^\d,،、]{1,24}?)\s*[,،、]\s*/u.exec(s);
+      if (!unit) return null;
+      mids.push(unit[1].trim());
+      s = s.slice(unit[0].length);
+    }
+  }
+  return { mids, key: `${last}:${said.at(-1)}`, tail: s };
+}
+
+/** The words of the last unit, learnt from the paste itself, in whatever language YouTube's page is in: lines whose
+ * labels end alike ("...27 seconds") start their rest with the same word, so what two or more of them share is that
+ * word. (A share that only one such group has, and that is another group's word with more after it, is that word plus
+ * the same first letter of the words by chance: the shorter word is meant.) */
+function unitWords(glued) {
+  const groups = new Map();
+  for (const g of glued) {
+    if (!groups.has(g.key)) groups.set(g.key, []);
+    groups.get(g.key).push(g.tail);
+  }
+  const shared = [];
+  for (const [key, tails] of groups) {
+    if (tails.length < 2) continue;
+    let p = tails[0];
+    for (const t of tails) {
+      let k = 0;
+      while (k < p.length && k < t.length && p[k] === t[k]) k++;
+      p = p.slice(0, k);
+    }
+    p = wordPart(p);
+    if (p.trim()) shared.push({ key, unit: p });
+  }
+  const count = new Map();
+  for (const { unit } of shared) count.set(unit, (count.get(unit) || 0) + 1);
+  const words = new Set(glued.flatMap((g) => g.mids));
+  const byKey = new Map();
+  for (const { key, unit } of shared) {
+    const shorter = count.get(unit) >= 2 ? "" : [...count.keys()]
+      .filter((v) => v !== unit && unit.startsWith(v) && count.get(v) >= 2).sort((a, b) => b.length - a.length)[0];
+    words.add(shorter || unit);
+    byKey.set(key, shorter || unit);
+  }
+  return { byKey, words: [...words].filter(Boolean).sort((a, b) => b.length - a.length) };
+}
+
+const isLatin = (c) => /[A-Za-z\u00C0-\u024F]/.test(c);
+/** A shared start cut where a unit word can't go on: a small letter then a capital ("secondThe"), another script, a
+ * mark other than a dot. */
+function wordPart(p) {
+  for (let k = 1; k < p.length; k++) {
+    const c = p[k];
+    if ((/\p{Ll}/u.test(p[k - 1]) && /\p{Lu}/u.test(c)) || (/\p{L}/u.test(c) && isLatin(c) !== isLatin(p[0]))
+      || (/[\p{P}\p{S}]/u.test(c) && c !== ".")) return p.slice(0, k);
+  }
+  return p;
+}
+
+/** The words after a run-together label's last unit: the unit word its own group learnt ("second" for "1 second"),
+ * else the longest learnt one it starts with, is dropped; with none, the word ends where the letters change (a
+ * capital, a space, a mark, another script). */
+function afterUnit(tail, own, words) {
+  const known = own && tail.startsWith(own) ? own : words.find((w) => tail.startsWith(w));
+  if (known) return tail.slice(known.length);
+  let k = 0;
+  while (k < tail.length) {
+    const c = tail[k];
+    if (/[\s\p{P}\p{S}\d]/u.test(c) || (k > 0 && (/\p{Lu}/u.test(c) || isLatin(c) !== isLatin(tail[0])))) break;
+    k++;
+  }
+  return tail.slice(k);
+}
+
+/** What was pasted → {list: [{start, text}] with the times it had (start NaN when it had none), closed}. `closed`:
+ * a YouTube page copied without its transcript (times that don't follow one another, none with a spoken label). */
 function pieces(text) {
   const rows = String(text || "").slice(0, MAX_CHARS).replace(/\r\n?/g, "\n").split("\n").map((r) => r.trim()).filter(Boolean);
   const out = [];
+  const glued = [];
   let open = null; // the line being filled: the last time seen, waiting for its words
   let stamp = "";
   let label = false; // the time's spoken label may come next
@@ -73,26 +179,94 @@ function pieces(text) {
     if (TIME.test(row)) {
       const at = timeOf(row);
       if (Number.isFinite(at)) {
-        open = { start: at, text: "" };
+        open = { start: at, text: "", more: [], labelled: false };
         out.push(open);
         stamp = row;
         label = true;
         continue;
       }
     }
-    if (label && isTimeLabel(row, stamp)) { label = false; continue; }
+    if (label && isTimeLabel(row, stamp)) { label = false; open.labelled = true; continue; }
     label = false;
+    const together = TIME_GLUED.exec(row);
+    const split = together && Number.isFinite(timeOf(together[1])) ? gluedLabel(together[2], together[1]) : null;
+    if (split) { // "0:2727 secondsGood morning." (YouTube's panel copied as plain text)
+      open = { start: timeOf(together[1]), text: "", more: [], labelled: true, split };
+      out.push(open);
+      glued.push(split);
+      continue;
+    }
     const first = TIME_FIRST.exec(row);
     if (first && Number.isFinite(timeOf(first[1]))) { // "0:27 Good morning." on one line (older copies, tabs)
-      open = { start: timeOf(first[1]), text: tidy(first[2]) };
+      open = { start: timeOf(first[1]), text: tidy(first[2]), more: [], labelled: false };
       out.push(open);
       continue;
     }
     if (!clean) continue;
-    if (open) open.text = open.text ? `${open.text} ${clean}` : clean;
-    else out.push({ start: NaN, text: clean });
+    if (open && !open.text) open.text = clean;
+    else if (open) open.more.push(clean);
+    else out.push({ start: NaN, text: clean, more: [], labelled: false });
   }
-  return out.filter((p) => p.text);
+  if (glued.length) {
+    const { byKey, words } = unitWords(glued);
+    for (const p of out) if (p.split) p.text = tidy(afterUnit(p.split.tail, byKey.get(p.split.key), words));
+  }
+  const timed = out.filter((p) => Number.isFinite(p.start));
+  if (out.some((p) => p.labelled)) {
+    // Only the transcript's own lines. A row after one of them belongs to it (a line YouTube broke in two) when the
+    // transcript goes on after it; after the last line comes the rest of the page.
+    const list = [];
+    out.forEach((p, i) => {
+      if (!p.labelled) return;
+      const next = out[i + 1];
+      const more = next && next.labelled ? p.more.filter((r) => !CHAPTER_ANY.test(r)) : [];
+      const all = [p.text, ...more].filter(Boolean).join(" ");
+      if (all) list.push({ start: p.start, text: all });
+    });
+    return { list, closed: false, labelled: true };
+  }
+  if (timed.length) {
+    // No spoken labels (an older copy, or another page): the longest run of times that follow one another is the
+    // transcript; a page whose times jump about (other videos' lengths) has none.
+    let best = [0, 0];
+    let from = 0;
+    for (let i = 1; i <= timed.length; i++) {
+      if (i === timed.length || !(timed[i].start >= timed[i - 1].start)) {
+        if (i - from > best[1] - best[0]) best = [from, i];
+        from = i;
+      }
+    }
+    const run = timed.slice(best[0], best[1]);
+    if (run.length < Math.max(2, timed.length * 0.8)) return { list: [], closed: true };
+    const keep = new Set(run);
+    const list = [];
+    for (const p of out) {
+      if (keep.has(p)) list.push({ start: p.start, text: [p.text, ...p.more].filter(Boolean).join(" ") });
+      else if (!Number.isFinite(p.start) && list.length) list[list.length - 1].text += ` ${[p.text, ...p.more].join(" ")}`;
+    }
+    return { list: list.filter((p) => p.text.trim()), closed: false };
+  }
+  return { list: out.map((p) => ({ start: NaN, text: [p.text, ...p.more].filter(Boolean).join(" ") })).filter((p) => p.text), closed: false };
+}
+
+/** What a copy carried as HTML → plain rows, each element's text on its own row (so a line's time, its spoken label
+ * and its words come apart), text inside a line (links, bold) kept together. Pure: no page needed. */
+export function htmlRows(html) {
+  const named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", "#39": "'" };
+  return String(html || "").slice(0, MAX_HTML)
+    .replace(/<(script|style|template|noscript|svg)\b[\s\S]*?<\/\1\s*>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/<br\b[^>]*>/gi, "\n")
+    .replace(/<\/?(?:span|a|b|i|em|strong|u|s|font|bdi|bdo|small|sub|sup|mark|abbr|q|cite|code|wbr|img)\b[^>]*>/gi, "")
+    .replace(/<[^>]*>/g, "\n")
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, e) => {
+      if (e[0] === "#") {
+        const n = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : Number(e.slice(1));
+        return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : " ";
+      }
+      return named[e.toLowerCase()] ?? all;
+    });
 }
 
 /** Untimed text in lines of a phrase or a sentence each, at most MAX_LINE_WORDS words. */
@@ -118,10 +292,21 @@ function phrases(texts) {
  * `lines`: the app's caption lines [{start, end, text, words: [[start, end, word], ...]}], each ending where the next
  * begins; `timed`: the paste carried YouTube's times (else the lines are spread over `duration`, the video's length
  * in seconds when known); `words`: how many words; `language`: the language its letters say it is in (languages.js
- * detectLanguage, `study` as the hint); `problem`: "" when it makes a lesson, else "empty", "short" or "language".
+ * detectLanguage, `study` as the hint); `problem`: "" when it makes a lesson, else "empty", "closed" (a YouTube page
+ * without its transcript open), "short" or "language". `html`: the same copy as HTML, when the paste carried it (read
+ * first: its rows keep each line's time, label and words apart).
  */
-export function transcriptLines(text, { duration = 0, study = "ar" } = {}) {
-  const found = pieces(text);
+export function transcriptLines(text, { duration = 0, study = "ar", html = "" } = {}) {
+  let read = html ? pieces(htmlRows(html)) : null;
+  if (read && !read.labelled && /watch\?v=|[?&]v=[\w-]{11}/.test(String(html).slice(0, MAX_HTML))) {
+    // (a YouTube page, and none of its lines has a spoken label: the transcript wasn't open. Its description's own
+    // chapter times would otherwise pass for a short transcript.)
+    read = { list: [], closed: true };
+  } else if (!read || !read.list.length) {
+    const plain = pieces(text);
+    if (!read || plain.list.length || !read.closed) read = plain;
+  }
+  const found = read.list;
   const timedCount = found.filter((p) => Number.isFinite(p.start)).length;
   const timed = timedCount > 0 && timedCount >= found.length / 2;
   const length = Number(duration) > 0 ? Number(duration) : 0;
@@ -158,6 +343,6 @@ export function transcriptLines(text, { duration = 0, study = "ar" } = {}) {
   const words = lines.reduce((n, l) => n + l.words.length, 0);
   const sample = lines.slice(0, 80).map((l) => l.text).join(" ");
   const language = sample ? detectLanguage(sample, study) : study;
-  const problem = !lines.length ? "empty" : words < MIN_WORDS ? "short" : language !== study ? "language" : "";
+  const problem = !lines.length ? (read.closed ? "closed" : "empty") : words < MIN_WORDS ? "short" : language !== study ? "language" : "";
   return { lines, timed, words, language, problem };
 }

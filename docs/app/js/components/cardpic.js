@@ -16,7 +16,7 @@ import { t } from "../i18n.js";
 import { feature } from "../prototype.js";
 import { openModal } from "./modal.js";
 import { BOTH_DOWN, DOWN, MAX_BYTES, PICTURE_SIDE, QUALITY, cleanMeta, countSearch, creditText, findPictures, licenseName,
-         commonsOn, noticeText, pictureMeta, pictureOf, searchQuery } from "../cardpicture.js";
+         commonsOn, noticeText, pictureMeta, pictureOf, safePicture, searchQuery } from "../cardpicture.js";
 
 /** A phone or tablet (a camera to take the photo with), rather than a computer. */
 const touchDevice = () => {
@@ -104,7 +104,7 @@ export function cardPicture(host, v, { onChange = () => {} } = {}) {
   let shown = "";
   function refresh() {
     if (!picturesOn()) { host.hidden = true; host.innerHTML = ""; return; }
-    const meta = pictureOf(v);
+    const meta = safePicture(v);  // (none when the content filter catches it: picturesafe.js)
     const key = meta ? meta.v : "";
     if (key === shown && host.childElementCount) return;
     shown = key;
@@ -220,6 +220,7 @@ export function openPicturePicker(v, { onChange = () => {} } = {}) {
       from = found.from;
       if (mine !== run) return;
       pages = found.pages;
+      if (found.blocked) { say("No pictures are looked for with these words. You can use your own picture."); return; }
       for (const r of found.results) grid.append(tile(r));
       say(grid.childElementCount ? "" : "No pictures found. Try other words, in English.");
       moreRow.hidden = !found.results.length || page >= pages;

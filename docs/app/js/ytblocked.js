@@ -26,7 +26,7 @@ export function blockedOffer({ web = false, hasKey = false, seconds = 0, maxSeco
   const long = Number(seconds) > maxSeconds;
   const title = web ? "YouTube won't share these captions with the web app" : "YouTube won't share these captions right now";
   if (web && paste) {
-    const text = "YouTube asks the web app's online helper to prove it's a person, and Tamkeen doesn't try to get around that. YouTube shows the same captions on its own page: copy its transcript and paste it here. It takes about a minute.";
+    const text = "YouTube asks the web app's online helper to prove it's a person, and Tamkeen doesn't try to get around that. The same captions are on YouTube's own page: copy them there and paste them here.";
     return { title, text, long, primary: "paste", secondary: hasKey && !long ? "gemini" : null };
   }
   if (web && phone) {

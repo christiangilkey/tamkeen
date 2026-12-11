@@ -16,7 +16,7 @@
 //     fast answers pay nothing extra.
 
 import { BOSSES, MOVES, TYPES } from "./data.js";
-import { battleWords, weekNumber } from "./rules.js";
+import { battleWords, dayNumber, weekNumber } from "./rules.js";
 import { cardScale } from "./livebattle.js";
 
 export const RAID_MIN = 2;          // players needed to start
@@ -57,6 +57,17 @@ export const RAID_TURNS = ["forgetting", "marid", "ifrit", "silat", "nasnas"];
 export function raidBossFor(date = new Date()) {
   const id = RAID_TURNS[((weekNumber(date) % RAID_TURNS.length) + RAID_TURNS.length) % RAID_TURNS.length];
   return RAID_BOSSES[id] && RAID_BOSSES[id].ready ? id : "forgetting";
+}
+/** The raid boss for the day of `date`, with the prototype "raid_daily" (the owner, 2026-12-10: "I want raid bosses
+ * to cycle every day"; his picks 3 A and 4 A): a new boss at each of the player's own midnights, as the farm's and
+ * the pond's days. Only approved bosses (`ready`) take turns, in RAID_TURNS order, each the same share of days; so
+ * The Forgetting every day until another is approved. The reward stays the week's, once a week, for beating any
+ * day's boss (rules.claimRaid; the server's rows stay weekly, supabase/v23-raid-live.sql). A raid keeps the boss
+ * its opener saw, so a friend joining after midnight, or in another time zone, fights that one. */
+export function raidBossOfDay(date = new Date()) {
+  const turns = RAID_TURNS.filter((id) => RAID_BOSSES[id] && RAID_BOSSES[id].ready);
+  const n = turns.length;
+  return n ? turns[((dayNumber(date) % n) + n) % n] : "forgetting";
 }
 /** The owner's pick (10 + picture 40 A): a raid asks only the words learned this week (from Monday); with fewer than
  * RAID_WORDS_MIN of them, the newest older words fill up to that many, so a raid can always start. */

@@ -40,6 +40,12 @@
 // device, so it shows offline. The card itself only carries `picture`, a short JSON text: its version and credit.
 
 import { feature } from "./prototype.js";
+import { EXCLUDED_SOURCES, unsafeMeta, unsafeOpenverse, unsafeQuery, unsafeText } from "./picturesafe.js";
+
+/** Is the content filter on (picturesafe.js; row picture_filter, on for everyone unless the owner says otherwise)? */
+export const filterOn = () => feature("picture_filter");
+/** Is this search one no picture is looked for (picturesafe.js unsafeQuery, with the filter on)? */
+export const blockedQuery = (query) => filterOn() && !!unsafeQuery(query);
 
 export const API = "https://api.openverse.org/v1/images/";
 export const LICENSES = ["cc0", "pdm", "by", "by-sa"];
@@ -82,6 +88,8 @@ export function searchQuery(meaning) {
 export function searchUrl(query, { page = 1, pageSize = PAGE_SIZE } = {}) {
   const q = new URLSearchParams({ q: String(query || "").slice(0, 200), license: LICENSES.join(","), mature: "false",
                                   page_size: String(pageSize), page: String(Math.max(1, Math.min(20, page | 0))) });
+  // (collections known for nudity in art, graphic medical pictures and 3D models: never asked, picturesafe.js)
+  if (filterOn()) q.set("excluded_source", EXCLUDED_SOURCES.join(","));
   return `${API}?${q}`;
 }
 
@@ -109,7 +117,7 @@ export function cleanResult(r) {
  * an Error whose `rate` is true when it was the rate limit (try again later). */
 export async function searchPictures(query, { page = 1, pageSize = PAGE_SIZE, fetcher = globalThis.fetch, timeoutMs = TIMEOUT_MS } = {}) {
   const q = String(query || "").trim();
-  if (!q) return { results: [], pages: 0 };
+  if (!q || blockedQuery(q)) return { results: [], pages: 0, ...(q ? { blocked: true } : {}) };
   let res;
   const stop = typeof AbortController === "function" ? new AbortController() : null;
   const timer = stop ? setTimeout(() => stop.abort(), timeoutMs) : 0;
@@ -130,7 +138,9 @@ export async function searchPictures(query, { page = 1, pageSize = PAGE_SIZE, fe
   }
   if (!res.ok) throw Object.assign(new Error(`Openverse didn't answer (${res.status}). Try again later.`), { down: res.status >= 500 });
   const data = await res.json();
-  const results = (Array.isArray(data && data.results) ? data.results : []).map(cleanResult).filter(Boolean);
+  const results = (Array.isArray(data && data.results) ? data.results : [])
+    .filter((r) => !(filterOn() && unsafeOpenverse(r)))  // (its title, tags, maker, links: picturesafe.js)
+    .map(cleanResult).filter(Boolean);
   return { results, pages: Math.max(0, Number(data && data.page_count) || 0) };
 }
 
@@ -173,6 +183,9 @@ export function commonsResult(page, query = "") {
   const title = text(plain(val("ObjectName")) || String(page.title || "").replace(/^File:/, "").replace(/\.[a-z0-9]+$/i, ""), 200);
   const cats = val("Categories").replace(/\|/g, " · ");
   if (UNSAFE.test(`${title} ${plain(val("ImageDescription"))} ${cats}`) || PEOPLE.test(`${title} ${cats}`)) return null;
+  if (filterOn() && unsafeText(`${title} ${plain(val("ImageDescription"))} ${cats} ${plain(val("Artist"))} ${ii.descriptionurl || ""}`)) {
+    return null;  // (the content filter's words, in every language: picturesafe.js)
+  }
   const thumb = httpsUrl(ii.thumburl);
   if (!thumb || (Number(ii.width) || 0) < 200) return null;
   // (Commons' own order is kept, a good picture a little ahead, paintings, maps and the like behind)
@@ -235,7 +248,7 @@ export async function wikidataItem(word, { fetcher = globalThis.fetch, timeoutMs
 export async function searchCommons(query, { page = 1, pageSize = 20, fetcher = globalThis.fetch, timeoutMs = TIMEOUT_MS,
                                              item = undefined } = {}) {
   const q = String(query || "").trim();
-  if (!q) return { results: [], pages: 0 };
+  if (!q || blockedQuery(q)) return { results: [], pages: 0, ...(q ? { blocked: true } : {}) };
   const sense = item === undefined ? await wikidataItem(q, { fetcher, timeoutMs }) : item;
   if (sense) {
     const found = await commonsSearch(q, { page, pageSize, fetcher, timeoutMs, depicts: sense });
@@ -272,6 +285,8 @@ async function commonsSearch(q, { page, pageSize, fetcher, timeoutMs, depicts = 
  * ("openverse" / "commons", for "More pictures"). Returns {results, pages, from}. */
 export async function findPictures(query, { page = 1, from = "", openverse = searchPictures, commons = searchCommons, useCommons = commonsOn(),
                                             ...opts } = {}) {
+  // (a search on the filter's list is never sent to either site: picturesafe.js unsafeQuery)
+  if (blockedQuery(query)) return { results: [], pages: 0, from: "", blocked: true };
   if (!useCommons) return { ...(await openverse(query, { page, ...opts })), from: "openverse" };
   let first = null;
   if (from !== "commons") {
@@ -377,7 +392,15 @@ export const batchRoom = (store, day) => searchesToday(store, day) < BATCH_DAY_C
 /** The cards "Add pictures" would give a picture: in the language being learned, with a meaning, without one, not
  * already tried (`tried`: a Set of uids searched for and found nothing). */
 export function cardsWanting(cards, tried = new Set()) {
-  return (cards || []).filter((v) => v && !v.deleted && !pictureOf(v) && searchQuery(v.meaning) && !tried.has(v.uid || v.id));
+  return (cards || []).filter((v) => v && !v.deleted && !pictureOf(v) && searchQuery(v.meaning) && !blockedQuery(searchQuery(v.meaning))
+    && !tried.has(v.uid || v.id));
+}
+
+/** A card's picture as it may be shown (and exported): none when the content filter catches it by what the picture
+ * keeps (its title, maker, link: picturesafe.js unsafeMeta). It stays on the card, only not shown. */
+export function safePicture(card) {
+  const meta = pictureOf(card);
+  return meta && filterOn() && unsafeMeta(meta) ? null : meta;
 }
 
 /** The first picture that fits a card: the first usable result (Openverse ranks them; Commons' are ranked above). */

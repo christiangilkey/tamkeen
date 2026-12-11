@@ -3416,10 +3416,9 @@ html.sel-sheets select { pointer-events: none; }
    steps and box read from the start of the line; the line under the box says what was found or what is wrong. */
 .modal-back.fix-back .modal-box.fix-box.paste-step { width: min(560px, 100%); max-height: 96vh; text-align: start; }
 .fix-box.paste-step .modal-head { text-align: center; }
-.paste-steps { margin: 0; padding-inline-start: var(--s-24); display: flex; flex-direction: column; gap: var(--s-8); font-size: var(--fs-16); line-height: var(--lh-text); }
+.paste-steps { margin: var(--s-12) 0 0; padding-inline-start: var(--s-24); display: flex; flex-direction: column; gap: var(--s-8); font-size: var(--fs-16); line-height: var(--lh-text); }
 .paste-steps li::marker { color: var(--ink-2); font-weight: 600; }
 .paste-steps a { color: var(--teal); font-weight: 600; }
-.paste-box { display: block; margin-top: var(--s-16); min-height: 120px; max-height: 30vh; font-size: var(--fs-16); line-height: var(--lh-text); }
 .paste-sum { margin: var(--s-8) 0 0; min-height: var(--s-24); font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
 .paste-sum.bad { color: var(--danger); }
 .paste-step .fix-actions { margin-top: var(--s-16); }
@@ -5209,6 +5208,34 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
     calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px),
     calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
 @media (prefers-reduced-motion: reduce) { .order-folk { animation: none; } }
+/* Orders and selling inside the farm (prototype "farm_in_game", game/farmingame.js). The Sell button at the top: the
+   game's gold edge (gold means earned: it is where the glow comes from), the stall's pixel icon and the pixel font; a full
+   barn fills it gold. The order bubble over the field: the Muffle who asks, at 1x, breathing as on its order card, and
+   its bubble in the Muffles' own look (.order-bubble), with a stepped pixel tail towards it. */
+.farmp-sell { gap: var(--s-8); border: 2px solid var(--gold); color: var(--ink); cursor: pointer; font-family: var(--fun-font); font-variant-ligatures: none;
+  font-size: var(--fs-16); font-weight: 400; }
+.farmp-sell .px-icon, .farmp-order-ask .px-icon { image-rendering: pixelated; }
+.farmp-sell:hover, .farmp-sell:focus-visible { background: var(--hl); color: var(--gold-ink); }
+.farmp-sell.full { background: var(--gold); color: var(--gold-ink); }
+.farmp-order { position: absolute; z-index: 3; inset-inline: var(--s-8); width: max-content; max-width: calc(100% - var(--s-16)); margin-inline: auto;
+  display: flex; align-items: flex-end; gap: var(--s-12); }
+.farmp-order-folk { flex: none; width: 40px; height: 40px; image-rendering: pixelated; background: 0 0 / 680px 40px no-repeat; animation: order-breath 1.04s steps(1) infinite; }
+.farmp-order-say { position: relative; min-width: 0; display: flex; align-items: center; gap: var(--s-8); margin-bottom: var(--s-16);
+  padding: var(--s-4) var(--s-4) var(--s-4) var(--s-8); border: 2px solid var(--game-on); border-radius: 0; background: var(--game-black); color: var(--game-on); }
+.farmp-order-say::before, .farmp-order-say::after { content: ""; position: absolute; width: 4px; height: 4px; background: var(--game-on); }
+.farmp-order-say::before { inset-inline-start: -6px; bottom: 2px; }
+.farmp-order-say::after { inset-inline-start: -10px; bottom: -2px; }
+.farmp-order-ask { display: inline-flex; align-items: center; gap: var(--s-4); }
+.farmp-order-ask b { font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-20); font-variant-numeric: tabular-nums; }
+.farmp-order-give { display: inline-flex; align-items: center; gap: var(--s-8); min-height: 40px; padding: var(--s-4) var(--s-12); border: 0; border-radius: 0;
+  background: var(--teal); color: var(--teal-ink); font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); cursor: pointer;
+  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px)); }
+.farmp-order-give .gs-amount { font-family: var(--fun-font); font-variant-ligatures: none; color: inherit; }
+.farmp-order-later { flex: none; align-self: flex-start; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r-pill);
+  background: var(--game-night-2); color: var(--game-on); cursor: pointer; }
+.farm-sell-pair { display: inline-flex; flex-direction: column; align-items: stretch; gap: var(--s-4); } /* (one above the other: the crop's name keeps its room on a phone) */
+@media (prefers-reduced-motion: reduce) { .farmp-order-folk { animation: none; } }
 /* A Muffle's quest (prototype muffle_quests, quests-ui.js): the order card's look, with the quest's step in the head and
    the Muffle's line in its bubble (the words you know in their script's font, the rest in the forgotten script). */
 .q-step { font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-14); color: var(--ink-2); white-space: nowrap; }

@@ -9,6 +9,10 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.90.3",
+  "A safety filter keeps explicit and graphic pictures off your cards, and you can select several folders in My files at once");
+notes("0.90.3",
+  "Keep making cards without AI, Disney+ with the browser extension, and the old DLI deck folders cleared out");
 notes("0.90.2",
   "Two new study tips: read your textbook in Tamkeen, and get each word's meaning in its own sentence");
 notes("0.90.1",
