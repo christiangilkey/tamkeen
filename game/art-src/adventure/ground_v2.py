@@ -15,6 +15,8 @@ _fill.png is the 4 frames of middle tile 0, <id>_fill_anim.png the 4 middle tile
     .venv/Scripts/python game/art-src/adventure/ground_v2.py preview [png]   a test map, for looking at
     .venv/Scripts/python game/art-src/adventure/ground_v2.py ops <plan> [from <plan>]   what to draw (JSON)
     .venv/Scripts/python game/art-src/adventure/ground_v2.py check <plan> <png> [x0]   pixels off
+    .venv/Scripts/python game/art-src/adventure/ground_v2.py assemble <id> <sheets.png> <fills.png> <dir>
+        an animated terrain's four game files, cut from the two spritesheet exports
 """
 
 from __future__ import annotations
@@ -500,7 +502,92 @@ class RiverStones(Ground):
         water_banks(img, sh, frame)
 
 
-TERRAINS = {t.id: t for t in (MossGrass(), Roots(), RiverStones())}
+FOAM_RING = [(1, 0), (2, 0), (3, 1), (3, 2), (2, 3), (1, 3), (0, 2), (0, 1)]   # 8 steps round a 4x4 swirl
+
+
+class FallsPool(Ground):
+    """The white-flecked pool at the foot of the falls: deeper, churned water; foam swirls turn once round in 4 frames."""
+    id = "falls_pool"
+    frames = 4
+
+    def base(self, salt, frame):
+        return speckle(rng(self.id, "base", salt), W["dark"], [(W["deep"], 0.10, 2), (W["body"], 0.16, 2)])
+
+    def details(self, img, r, ok, frame, variant):
+        ok = ok.copy()
+        for i in range([2, 1, 2, 3][variant]):
+            p = None
+            for _ in range(40):
+                x, y = int(r.integers(1, T - 4)), int(r.integers(1, T - 4))
+                if free(ok, x, y, 4, 4):
+                    p = (x, y)
+                    break
+            ph = int(r.integers(0, 8))
+            if not p:
+                continue
+            x, y = p
+            ok[max(y - 1, 0):y + 5, max(x - 1, 0):x + 5] = False
+            for dx, dy in FOAM_RING:             # the churned ring, lighter than the pool
+                put(img, x + dx, y + dy, W["body"])
+            for dx, dy in ((1, 1), (2, 2)):      # its darker eye
+                put(img, x + dx, y + dy, W["deep"])
+            h = (ph + frame * 2) % 8             # the foam running round it: two steps a frame
+            for k, c in enumerate((W["white"], W["foam"], W["pale"], W["light"])):
+                dx, dy = FOAM_RING[(h - k) % 8]
+                put(img, x + dx, y + dy, c)
+        for _ in range([5, 4, 6, 5][variant]):  # loose flecks of foam, each circling a pixel
+            x, y = int(r.integers(1, T - 1)), int(r.integers(1, T - 1))
+            ph = int(r.integers(0, 4))
+            c = W["foam"] if r.random() < 0.6 else W["pale"]
+            dx, dy = SWIRL[(frame + ph) % 4]
+            if ok[y, x] and ok[y + dy, x + dx]:
+                put(img, x + dx, y + dy, c)
+
+    def rim(self, img, sh, frame):
+        water_banks(img, sh, frame)
+
+
+SWIRL = [(0, 0), (1, 0), (1, 1), (0, 1)]
+
+
+class Current(Ground):
+    """Shallow river water that flows: flow lines slide 4 px a frame downstream (16 px in 4 frames, so it loops),
+    a bright head at the front of each so you can see which way it pushes. `axis` e (east) or s (south): the same
+    water turned, drawn pixel by pixel (pixel art isn't rotated)."""
+    frames = 4
+
+    def __init__(self, axis):
+        self.axis = axis
+        self.id = "current_" + axis
+
+    def base(self, salt, frame):
+        img = speckle(rng("current", "base", salt), W["body"], [(W["dark"], 0.08, 2), (W["light"], 0.04, 1)])
+        return img if self.axis == "e" else np.ascontiguousarray(img.transpose(1, 0, 2))
+
+    def details(self, img, r, ok, frame, variant):
+        def at(a, b):   # a along the flow, b across it
+            return (a, b) if self.axis == "e" else (b, a)
+
+        rows = [int(v) for v in r.permutation(np.arange(1, T - 1, 3))][:[3, 3, 4, 3][variant]]
+        for b in rows:
+            a0, L = int(r.integers(0, T)), int(r.integers(5, 9))
+            for k in range(L):
+                a = (a0 + frame * 4 + k) % T
+                x, y = at(a, b)
+                if not ok[y, x]:
+                    continue
+                c = W["pale"] if k == L - 1 else W["lighter"] if k >= L - 3 else W["light"]
+                put(img, x, y, c)
+                if 0 < k < L - 1:   # the trough behind the crest
+                    x2, y2 = at(a, b + 1)
+                    if ok[y2, x2]:
+                        put(img, x2, y2, W["dark"])
+
+    def rim(self, img, sh, frame):
+        water_banks(img, sh, frame)
+
+
+TERRAINS = {t.id: t for t in (MossGrass(), Roots(), RiverStones(), FallsPool(), Current("e"), Current("s"))}
 
 
 # ---------- plans, preview, drawing lists, checks ----------
@@ -548,6 +635,13 @@ def plans():
         if t.frames == 1:
             write(t.id, to_plan(t.sheet(), f"{t.id}: dual-grid sheet"))
             write(f"{t.id}_fill", to_plan(t.fill_strip(), f"{t.id}: 4 middle tiles"))
+        else:   # one plan per frame: frame k of <id>.aseprite, and of <id>_fill.aseprite (the 4 middle tiles)
+            for k in range(t.frames):
+                write(f"{t.id}_f{k}", to_plan(t.sheet(k), f"{t.id}: dual-grid sheet, frame {k}"))
+                strip = blank(4 * T, T)
+                for v in range(4):
+                    strip[:, v * T:(v + 1) * T] = t.fill(v, k)
+                write(f"{t.id}_fill_f{k}", to_plan(strip, f"{t.id}: 4 middle tiles, frame {k}"))
     ok = {"#" + c for c in R64}
     bad = 0
     for f in PLANS.glob("*.txt"):
@@ -572,8 +666,12 @@ def ops(name, base=None):
         print(json.dumps({"rect": body, "n": len(px), "pixels": px}, separators=(",", ":")))
         return
     # see-through sheet: draw every other pixel, then bucket-fill the body colour where a fill can't leak
-    drawn = {k for k, c in P.items() if c != body}
     want = {k for k, c in P.items() if c == body}
+    # body pixels next to see-through ones are drawn too: they wall the fills in, so a fill can't leak out
+    rim = {(x, y) for (x, y) in want if any(0 <= x + dx < w and 0 <= y + dy < h and (x + dx, y + dy) not in P
+                                           for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+    want -= rim
+    drawn = {k for k, c in P.items() if c != body} | rim
     seen, seeds, extra = set(), [], []
     for start in sorted(want, key=lambda t: (t[1], t[0])):
         if start in seen:
@@ -612,6 +710,26 @@ def check(name, png, x0=0):
             if got != P.get((x, y)):
                 off.append((x, y, got, P.get((x, y))))
     print(name, "size", im.size, "pixels off:", len(off), off[:12])
+
+
+def assemble(tid, sheets_png, fills_png, out_dir):
+    """The game's four files for an animated terrain, cut from the two exported spritesheets (nothing is drawn
+    here): <id>_anim.png is the sheets' export as it is; <id>.png its frame 0; <id>_fill_anim.png the middle tiles
+    down by frames across; <id>_fill.png that's top row (the 4 frames of middle tile 0)."""
+    from PIL import Image
+    out = Path(out_dir)
+    sheets = Image.open(sheets_png).convert("RGBA")
+    fills = Image.open(fills_png).convert("RGBA")   # 256x16: frame k's 4 middle tiles at x = 64k
+    assert sheets.size == (256, 64) and fills.size == (256, 16), (sheets.size, fills.size)
+    sheets.save(out / f"{tid}_anim.png")
+    sheets.crop((0, 0, 64, 64)).save(out / f"{tid}.png")
+    fa = Image.new("RGBA", (64, 64))
+    for k in range(4):
+        for v in range(4):
+            fa.paste(fills.crop((64 * k + T * v, 0, 64 * k + T * (v + 1), T)), (T * k, T * v))
+    fa.save(out / f"{tid}_fill_anim.png")
+    fa.crop((0, 0, 64, T)).save(out / f"{tid}_fill.png")
+    print("wrote", [f"{tid}{s}.png" for s in ("", "_anim", "_fill", "_fill_anim")])
 
 
 def preview():
@@ -659,3 +777,5 @@ if __name__ == "__main__":
         ops(sys.argv[2], sys.argv[4] if len(sys.argv) > 4 else None)
     elif cmd == "check":
         check(sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 0)
+    elif cmd == "assemble":
+        assemble(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])
