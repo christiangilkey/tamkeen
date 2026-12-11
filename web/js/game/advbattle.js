@@ -195,6 +195,17 @@ function followPath(a, f, goal, h, share = 1) {
   return false;
 }
 
+/** A river current under a foe carries it as it carries the team (battlemap.js TERRAIN `flow`, livebattle.js flowFor):
+ * Tide foes half as far, flyers not at all, and only onto ground it can stand on. */
+function carry(a, f, h) {
+  if (f.fly || !a.ground.terrainAt) return;
+  const t = a.ground.terrainAt(a.map, f.x, f.y);
+  if (!t || !t.flow) return;
+  const k = f.type === "tide" ? 0.5 : 1;
+  const x = f.x + t.flow[0] * k * h, y = f.y + t.flow[1] * k * h;
+  if (a.ground.canStand(a.map, x, y, walker(f.type))) { f.x = x; f.y = y; }
+}
+
 function foeThink(a, f, h, events) {
   const info = statsOf(f);
   if (f.hurt > 0) f.hurt = Math.max(0, f.hurt - h);
@@ -209,6 +220,7 @@ function foeThink(a, f, h, events) {
     if (!FOES[f.kind] || FOES[f.kind].family !== "making") walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, h, 1.2);
     return;
   }
+  carry(a, f, h); // (whatever it is doing: lure one into the river and it drifts off while it aims)
   if (f.act) { // an attack being made: it stands still until it lands
     f.act.t += h;
     if (f.act.t >= f.act.dur) f.act = null;

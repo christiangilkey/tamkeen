@@ -90,6 +90,33 @@ test("a run: foes roam and fight, letters drop, a satchel opens with letters and
   assert.ok(a.foes.some((f) => f.guardian));
 });
 
+test("a river current carries foes as it carries the team: Tide foes half as far, flyers not at all", () => {
+  // One foe set down, dizzy, on the willow river's south current (with more of it below) as far from the player as can
+  // be; one second later.
+  const drift = (set = () => {}) => {
+    const a = area();
+    const m = a.inst.mine[a.inst.me];
+    let best = null;
+    for (let i = 0; i < a.map.tiles.length; i++) {
+      if ([0, 1, 2, 3].some((k) => a.map.tiles[i + k * a.map.cols] !== "current_s")) continue; // (river below it, to drift along)
+      const x = (i % a.map.cols) * 16 + 8, y = Math.floor(i / a.map.cols) * 16 + 8, d = Math.hypot(x - m.x, y - m.y);
+      if (!best || d > best.d) best = { x, y, d };
+    }
+    assert.ok(best, "the willow river has a south current");
+    const f = a.foes[0];
+    Object.assign(f, { x: best.x, y: best.y, state: "wander", act: null, dizzy: 5, fly: false }); // (dizzy: it stands still, so only the water moves it)
+    set(f);
+    const y0 = f.y, x0 = f.x;
+    for (let i = 0; i < 60; i++) AB.step(a, 1 / 60);
+    return { dx: f.x - x0, dy: f.y - y0 };
+  };
+  const plain = drift((f) => { f.type = "ember"; });
+  assert.ok(plain.dy > 20 && Math.abs(plain.dx) < 0.5, `carried south: ${JSON.stringify(plain)}`);
+  const tide = drift((f) => { f.type = "tide"; }).dy;
+  assert.ok(tide > plain.dy * 0.4 && tide < plain.dy * 0.6, `a Tide foe half as far: ${tide} vs ${plain.dy}`);
+  assert.ok(Math.abs(drift((f) => { f.fly = true; }).dy) < 0.5, "a flyer is not carried");
+});
+
 test("nothing hurts the player's creatures while the shield is up", () => {
   const a = area(11);
   const sat = a.things.find((t) => t.kind === "satchel");
