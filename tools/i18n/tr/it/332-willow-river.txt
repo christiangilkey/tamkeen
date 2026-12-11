@@ -1,0 +1,3 @@
+0ac233d2	Pozza della cascata
+66996ce1	Corrente del fiume
+03520875	Ti trascina a valle, le creature Marea meno; e ti rallenta un po'.

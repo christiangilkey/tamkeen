@@ -1,0 +1,3 @@
+0ac233d2	Poço da cascata
+66996ce1	Correnteza do rio
+03520875	Leva você rio abaixo, as criaturas Maré menos; e deixa você um pouco mais lento.

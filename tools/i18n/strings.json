@@ -18990,6 +18990,21 @@
   "f": "web/js/game/battlemap.js"
  },
  {
+  "id": "0ac233d2",
+  "k": "Falls pool",
+  "f": "web/js/game/battlemap.js"
+ },
+ {
+  "id": "66996ce1",
+  "k": "River current",
+  "f": "web/js/game/battlemap.js"
+ },
+ {
+  "id": "03520875",
+  "k": "Carries you downstream, Tide creatures less; a little slower.",
+  "f": "web/js/game/battlemap.js"
+ },
+ {
   "id": "34214aaa",
   "k": "Bridge",
   "f": "web/js/game/battlemap.js"

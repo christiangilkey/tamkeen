@@ -1,0 +1,3 @@
+0ac233d2	Poza de la cascada
+66996ce1	Corriente del río
+03520875	Te arrastra río abajo, a las criaturas Marea menos; y te frena un poco.
