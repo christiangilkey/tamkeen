@@ -1,20 +1,12 @@
-"""Finding and transcribing a batch of reels: the part that drives a window.
+"""Reading the user's Instagram saves and transcribing the reels they pick: the part that drives a window.
 
-"Get 10 reels" opens the app's own Instagram window (the user signs in there once; the sign-in
-stays in the app's browser storage like any other site's). A background thread then:
-  1. reads what is popular: Instagram's search for a few comedy words in the language being
-     studied (web/js/instagram-worker.js notes the posts the site describes to the page), which
-     also refreshes the list of popular creators;
-  2. reads the reel lists of the creators to follow (popular ones, the user's own, or both);
-  3. tries the best unseen reels one by one: opens the reel's embed page (the version Instagram
-     makes for showing a reel elsewhere; a reel that won't show there is skipped, because the
-     phone plays it from that page), fetches the video once to a temporary file so Whisper can
-     hear it, checks the language, writes the transcript, and deletes the file.
+The app's own Instagram window is opened (the user signs in there once; the sign-in stays in the app's
+browser storage like any other site's). The user picks a collection, the worker lists the posts in it
+(`start_listing`), the user ticks the ones they want, and exactly those are listened to and kept
+(`start_selected`; a reel shared to Tamkeen or pasted as a link goes the same way). For each one it
+opens the reel's embed page (the version Instagram makes for showing a reel elsewhere), fetches the
+video once to a temporary file so Whisper can hear it, writes the transcript, and deletes the file.
 Only the address and the words are kept (see reels.py).
-
-With the choice "From my Instagram saves" there is no batch of ten. The user picks a collection,
-the worker lists the posts in it (`start_listing`), the user ticks the ones they want, and exactly
-those are listened to and kept (`start_selected`).
 
 Everything here needs a real pywebview window, so it is exercised by a scripted real-window run
 rather than by the unit tests.
@@ -29,7 +21,6 @@ import threading
 import time
 import uuid
 from typing import Any
-from urllib.parse import quote
 
 import httpx
 
@@ -42,7 +33,6 @@ log = logging.getLogger(__name__)
 SIGNIN_MINUTES = 10
 PAGE_PAUSE = 2.0             # seconds between pages, so this looks like a person browsing
 MAX_VIDEO_BYTES = 120 * 1024 * 1024
-TRIES_PER_REEL = 6           # give up after checking this many times the number asked for
 HIDE_WINDOW = True           # once signed in, work out of sight
 
 _lock = threading.Lock()
@@ -84,20 +74,6 @@ def _note(creator: str, title: str, outcome: str, kept: bool) -> None:
 
 def cancel() -> None:
     _cancel.set()
-
-
-def start(count: int = 10) -> dict[str, Any]:
-    global _thread
-    if not available():
-        raise reels.ReelError("Getting reels works in the installed computer app (it needs its own Instagram window).")
-    with _lock:
-        if _thread is not None and _thread.is_alive():
-            raise reels.ReelError("Already getting reels.")
-        _cancel.clear()
-        _status.update(state="starting", message="Opening Instagram…", kept=0, target=int(count), checked=0, log=[])
-        _thread = threading.Thread(target=_run, args=(int(count),), name="reels", daemon=True)
-        _thread.start()
-    return status()
 
 
 def start_collections() -> dict[str, Any]:
@@ -145,7 +121,7 @@ def _begin(target: Any, args: tuple[Any, ...], name: str, count: int = 0) -> dic
 
 def start_listing(collection: str) -> dict[str, Any]:
     """List the posts in one of the user's saved collections (or in everything saved), for picking."""
-    reels.update(mode="saved", collection=collection)
+    reels.update(collection=collection)
     return _begin(_run_listing, (), "reels-listing")
 
 
@@ -678,86 +654,3 @@ def _run_selected(codes: list[str]) -> None:
         _say("error", f"Getting those reels failed ({exc.__class__.__name__}: {exc}).")
     finally:
         _close(window)
-
-
-def _run(count: int) -> None:
-    window = None
-    try:
-        lang = languages.study()
-        name = languages.LANGUAGES.get(lang, lang)
-        engine = transcriber.get()  # fails here, with a clear message, if no model is set up
-        hook = (paths.web_dir() / "js" / "instagram-worker.js").read_text(encoding="utf-8")
-        window = _signed_in_window(hook, "no reels were fetched")
-
-        state = reels.load()
-        mode = state["mode"]
-        posts: list[dict[str, Any]] = []
-        if mode == "saved":
-            _say("finding", "Reading your saved posts…")
-            posts = _saved_posts(window, hook, reels.saved_path(state, lambda: _username(window, hook)))
-            if not posts:
-                raise Stopped("No saved posts were found there. Save some reels on Instagram first, or choose another collection.")
-        if mode in ("popular", "mix"):
-            words = reels.COMEDY_WORDS.get(lang, [])
-            # A fresh list of popular creators needs fewer searches; a stale or empty one, all of them.
-            for i, word in enumerate(words[: 2 if reels.popular_is_fresh(state, lang) else 4]):
-                _say("finding", f"Looking at what's popular in {name} ({i + 1})…")
-                _open(window, "https://www.instagram.com/explore/search/keyword/?q=" + quote(word), hook, scrolls=2)
-                found = _posts(window)
-                for p in found:
-                    p["comedy"] = True
-                posts += found
-                time.sleep(PAGE_PAUSE)
-            if posts:
-                reels.remember_popular(lang, posts)
-                state = reels.load()
-        popular = {c["username"] for c in reels.popular_creators(state, lang)}
-        for i, creator in enumerate([] if mode == "saved" else reels.creators_to_visit(state, lang, mode)):
-            _say("finding", f"Reading @{creator}'s reels…")
-            _open(window, f"https://www.instagram.com/{creator}/reels/", hook, scrolls=1)
-            for p in _posts(window):
-                if str(p.get("user") or "").lower() == creator:
-                    p["video"] = True  # everything in a reels list is a reel
-                    p["comedy"] = creator in popular
-                    posts.append(p)
-            time.sleep(PAGE_PAUSE)
-
-        with db.session() as conn:
-            have = {r["guid"] for r in conn.execute(
-                "SELECT e.guid FROM episodes e JOIN feeds f ON f.id = e.feed_id WHERE f.url = ? AND e.deleted = 0",
-                (reels.LOCAL_FEED_URL,))}
-        candidates = reels.pick_candidates(posts, set(state["seen"]) | have, state, lang, mode, limit=count * TRIES_PER_REEL)
-        if not candidates:
-            raise Stopped("No new reels were found. Add creators, or choose “Popular” or “A mix”." if mode == "mine" and not state["mine"]
-                          else "Nothing new there: every video in those saves has already been tried." if mode == "saved"
-                          else "No new reels were found this time. Try again later.")
-        kept = checked = 0
-        for cand in candidates:
-            if kept >= count:
-                break
-            if _cancel.is_set():
-                raise Stopped("Stopped.")
-            checked += 1
-            _say("checking", f"Listening to reel {checked} (kept {kept} of {count})…", kept=kept, checked=checked)
-            if _attempt(window, hook, cand, lang, engine, own_save=mode == "saved"):
-                kept += 1
-        events.publish("feeds", {"refreshed": True})
-        sync.request()
-        _say("done", f"{kept} reel{'' if kept == 1 else 's'} ready ({checked} checked). They sync to your phone with everything else.",
-             kept=kept, checked=checked)
-    except Stopped as exc:
-        if _status.get("kept"):
-            events.publish("feeds", {"refreshed": True})
-            sync.request()
-        _say("stopped", str(exc))
-    except transcriber.NoModelError as exc:
-        _say("error", str(exc))
-    except Exception as exc:
-        log.exception("Getting reels failed")
-        _say("error", f"Getting reels failed ({exc.__class__.__name__}: {exc}).")
-    finally:
-        if window is not None:
-            try:
-                window.destroy()
-            except Exception:
-                pass

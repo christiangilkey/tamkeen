@@ -11,8 +11,8 @@
 // is all that is needed (instagram-phone.js runs inside it). The sign-in is the one made in the
 // app's own browser; that browser and the reel window share their cookies.
 //
-// Only "From my Instagram saves" is offered on the phone. "Popular" and "my creators" need the
-// window to browse search pages and profiles, which the computer's window can and this one can't.
+// Reels come only from the user (the owner, 2026-12-11): their own Instagram saves, a reel shared
+// to Tamkeen from Instagram, or a pasted link. All three end in startSelected.
 
 import { GoogleDriveAuth, isNative, isWeb } from "./native.js";
 import { LANGUAGES, detectLanguage, isLanguage } from "./languages.js";
@@ -679,7 +679,7 @@ export async function reelsView() {
   const known = collectionsNow();
   const lang = settings.study_language || "ar";
   return {
-    phone: true, web: isWeb, available: hereOn() && lang !== "ceb", computer_only: lang === "ceb" ? BISAYA_REELS : "", model_ready: true, mode: "saved", modes: isWeb ? [] : ["saved"], mine: [], selected: [], popular: [],
+    phone: true, web: isWeb, available: hereOn() && lang !== "ceb", computer_only: lang === "ceb" ? BISAYA_REELS : "", model_ready: true,
     collections: known.items, collection: known.chosen, language: lang, language_name: (LANGUAGES[lang] || {}).name || lang,
     status: reelsStatus(),
   };

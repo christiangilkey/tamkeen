@@ -1,8 +1,8 @@
 // Reels: Instagram reels to study, one after another.
 //
-// On the computer this page is where a batch is made ("Get 10 reels": popular in the language
-// being studied, only your own creators, or a mix; see app/reels_worker.py). Only each reel's
-// address and its words are kept. On the phone it is where they are watched: the reel plays from
+// Reels come only from the user (the owner, 2026-12-11): picked from their own Instagram saves (a
+// collection, then tick the reels; app/reels_worker.py on the computer, reels-phone.js on the phone),
+// shared to Tamkeen from Instagram, or pasted as a link. Only each reel's address and its words are kept. On the phone it is where they are watched: the reel plays from
 // Instagram's own embed page in a window at the top (reel-embed.js runs inside it), and below is
 // a bar split in two: the words on the left, the word popup on the right. When a reel ends the
 // next one starts by itself.
@@ -108,13 +108,6 @@ export async function render(view, params) {
 
 // ------------------------------------------------------------------------------------- the list
 
-const MODES = [
-  ["popular", (lang) => `Popular in ${lang} right now`, "Comedy first. The app looks at what is doing well on Instagram each time, so this list changes."],
-  ["mine", () => "Only my creators", "Just the creators you have ticked below."],
-  ["mix", () => "A mix of both", "Your creators first, topped up with popular ones."],
-  ["saved", () => "From my Instagram saves", "Reels you saved on Instagram yourself: one of your collections, or everything you've saved."],
-];
-
 /** How far the reel being added has got: a bar with its percentage (status.bar), as episodes show theirs. */
 function reelBar(st) {
   return `<div class="reel-bar-progress" title="${st.left ? esc(st.left) : ""}"><div class="progress" role="progressbar" aria-label="Adding the reel"
@@ -142,9 +135,9 @@ async function renderList(view) {
     </div>`));
   const $ = (sel) => view.querySelector(sel);
   pageGuide("reels", view.querySelector(".reels"), [
-    { target: ".reel-modes", title: "Which reels", text: "Get reels from creators you follow, a mix, or reels you saved on Instagram." },
     { target: "#reel-colls", title: "1. Choose a collection", text: "Pick one of your Instagram collections, or everything you saved." },
     { target: ".reel-picks", title: "2. Tick the reels you want", text: "Tick the reels to add. One that didn't work last time can be ticked again." },
+    { target: "#reel-link", title: "Or paste a link", text: "Paste an Instagram reel's link to add just that reel." },
     { target: "#reel-find-tip", title: "Finding reels", text: "Find reels on Instagram: search for something in the language you're learning and save the reels you like to a collection. Then choose it here." },
     { target: "#reel-list", title: "Your reels", text: "The reels you have. Watch plays one with its words underneath; tap any word to see what it means." },
     { target: "#reel-watch", title: "Watch them all", text: "Play your reels one after another." },
@@ -157,11 +150,6 @@ async function renderList(view) {
   let choosing = "";   // the collection just chosen from the list, while Instagram is being read
   let lastAsk = null;  // the last thing asked of Instagram, to ask again once the user has signed in
   let askedForCollections = false;
-  // How many reels to get, for "Get N reels". Remembered on this device.
-  const COUNT_KEY = "reels:count";
-  const cleanCount = (n) => Math.max(1, Math.min(30, Math.round(Number(n)) || 10));
-  let howMany = 10;
-  try { howMany = cleanCount(localStorage.getItem(COUNT_KEY) || 10); } catch { /* storage unavailable */ }
   const loadSaved = async () => { try { saved = await api("/reels/saved"); } catch { /* keep what we had */ } };
 
   async function drawList() {
@@ -183,8 +171,8 @@ async function renderList(view) {
         : phone && info && info.available
         ? "No reels yet. Save reels you like on Instagram, then choose that collection above and tick the reels you want."
         : phone
-        ? "No reels yet. They are found on your computer: open Tamkeen there, go to Content → Reels and press “Get 10 reels”. They arrive here the next time both sync."
-        : "No reels yet. Choose which reels you want above and press “Get reels”."}</div>`));
+        ? "No reels yet. Reels you add in Tamkeen on your computer arrive here the next time both sync."
+        : "No reels yet. Save reels you like on Instagram, then choose that collection above and tick the reels you want."}</div>`));
       return;
     }
     // In the Library's order (libsort.js): reels not watched yet first, newest first, and the watched ones at the bottom
@@ -210,7 +198,7 @@ async function renderList(view) {
     }
   }
 
-  // ----- getting a batch (computer only) -----
+  // ----- getting reels: from the user's Instagram saves, or a pasted link (the app on the computer and the phone) -----
   function drawGet() {
     const box = $("#reel-get");
     box.innerHTML = "";
@@ -232,99 +220,34 @@ async function renderList(view) {
     }
     const st = info.status || {};
     const busy = !!st.running;
-    const chosen = new Set(info.selected);
-    const modes = MODES.filter(([key]) => !info.modes || info.modes.includes(key));
     const card = h(`<div class="card reel-getcard">
-      <strong>${modes.length > 1 ? "Which reels?" : "Reels from my Instagram saves"}</strong>
-      <div class="reel-modes" ${modes.length > 1 ? "" : "hidden"}>${modes.map(([key, label, hint]) => `<label class="reel-mode" title="${esc(hint)}">
-        <input type="radio" name="reel-mode" value="${key}" ${info.mode === key ? "checked" : ""}> <span>${esc(label(info.language_name))}</span></label>`).join("")}</div>
-      <div class="reel-creators" ${modes.some(([key]) => key === "mine" || key === "mix") ? "" : "hidden"}>
-        <details class="reel-drop" id="reel-drop">
-          <summary><strong>My creators</strong> <span class="muted">${info.mine.length ? `${chosen.size} of ${info.mine.length} chosen` : "none yet"}</span></summary>
-          <div class="reel-droplist" id="reel-mine"></div>
-          <form class="row" id="reel-add"><input type="text" placeholder="Instagram username, e.g. @creator" autocomplete="off" required>
-            <button type="submit">Add</button></form>
-          <div class="small muted" id="reel-pop-label" hidden>Popular in ${esc(info.language_name)} right now (press + to follow one):</div>
-          <div class="reel-chips" id="reel-popular"></div>
-        </details>
-      </div>
-      <div class="reel-saved" id="reel-saved" ${info.mode === "saved" ? "" : "hidden"}>
+      <strong>Reels from my Instagram saves</strong>
+      <div class="reel-saved" id="reel-saved">
         <strong>1. Choose a collection</strong>
         <div class="row reel-collrow" id="reel-colls"></div>
         <div id="reel-picker"></div>
       </div>
-      <div class="row reel-howmany" id="reel-howmany" ${info.mode !== "saved" ? "" : "hidden"}>
-        <strong>How many?</strong>
-        <span class="reel-count">
-          <button type="button" id="reel-less" title="One fewer" ${busy ? "disabled" : ""}>−</button>
-          <input type="number" id="reel-n-want" min="1" max="30" step="1" inputmode="numeric" value="${howMany}" aria-label="How many reels to get" ${busy ? "disabled" : ""}>
-          <button type="button" id="reel-more" title="One more" ${busy ? "disabled" : ""}>+</button>
-        </span>
-      </div>
-      <p class="small muted reel-find-tip" id="reel-find-tip" ${info.mode === "saved" ? "" : "hidden"}>To find ${esc(info.language_name)} reels,
+      <p class="small muted reel-find-tip" id="reel-find-tip">To find ${esc(info.language_name)} reels,
         search Instagram for a word or hashtag in ${esc(info.language_name)} and save the reels you like to a collection. Then choose
         that collection above and tick them.</p>
       <div class="row">
-        <button type="button" class="primary" id="reel-go" ${busy ? "disabled" : ""} ${info.mode === "saved" ? "hidden" : ""}></button>
-        <button type="button" class="primary" id="reel-send" ${info.mode === "saved" ? "" : "hidden"} disabled></button>
+        <button type="button" class="primary" id="reel-send" disabled></button>
         <button type="button" class="ghost" id="reel-stop" ${busy ? "" : "hidden"}>Stop</button>
         <button type="button" class="primary" id="reel-signin" ${st.needs_signin && !busy ? "" : "hidden"}>Sign in to Instagram</button>
         <span class="small muted" id="reel-status"></span>
       </div>
       ${busy && st.bar != null ? reelBar(st) : ""}
       <div class="reel-log" id="reel-log"></div>
+      <form class="row reel-paste" id="reel-link">
+        <input type="url" inputmode="url" placeholder="Paste an Instagram reel link" aria-label="Instagram reel link" ${busy ? "disabled" : ""}>
+        <button type="submit" ${busy ? "disabled" : ""}>Add</button>
+      </form>
       ${info.model_ready ? "" : `<p class="small" style="color:var(--danger)">Choose a transcription model first (Settings → Model): reels are listened to with it.</p>`}
     </div>`);
     box.append(card);
     const q = (sel) => card.querySelector(sel);
-    const change = async (body) => {
-      try { info = await api("/reels/choices", { method: "PUT", body }); drawGet(); view.querySelector("#reel-drop").open = true; }
-      catch (e) { toast(e.message, { error: true }); }
-    };
-    card.querySelectorAll('input[name="reel-mode"]').forEach((r) => {
-      r.onchange = () => api("/reels/choices", { method: "PUT", body: { mode: r.value } }).then((v) => { info = v; drawGet(); });
-    });
     drawSaved(card, busy);
-    const mine = q("#reel-mine");
-    for (const name of info.mine) {
-      const row = h(`<label class="reel-pick"><input type="checkbox" ${chosen.has(name) ? "checked" : ""}> <span>@${esc(name)}</span>
-        <button type="button" class="ghost icon" title="Remove from my creators">✕</button></label>`);
-      row.querySelector("input").onchange = (e) => {
-        e.target.checked ? chosen.add(name) : chosen.delete(name);
-        change({ selected: [...chosen] });
-      };
-      row.querySelector("button").onclick = (e) => { e.preventDefault(); change({ remove: name }); };
-      mine.append(row);
-    }
-    if (!info.mine.length) mine.append(h(`<p class="small muted">Add creators you like here, or press + on a popular one below.</p>`));
-    q("#reel-add").onsubmit = (e) => { e.preventDefault(); change({ add: e.target.querySelector("input").value }); };
-    const popular = info.popular.filter((c) => !info.mine.includes(c.username)).slice(0, 14);
-    q("#reel-pop-label").hidden = !popular.length;
-    for (const c of popular) {
-      const chip = h(`<button type="button" class="reel-chip" title="Add @${esc(c.username)} to my creators">+ @${esc(c.username)}</button>`);
-      chip.onclick = () => change({ add: c.username });
-      q("#reel-popular").append(chip);
-    }
-    // The counter: − and +, or type a number (1 to 30). Both buttons say how many they will get.
-    const want = q("#reel-n-want");
-    const paintCount = () => {
-      q("#reel-go").textContent = busy ? "Getting reels…" : `Get ${howMany} reel${howMany === 1 ? "" : "s"}`;
-    };
-    const setCount = (n, typed = false) => {
-      howMany = cleanCount(n);
-      if (!typed) want.value = howMany;
-      try { localStorage.setItem(COUNT_KEY, String(howMany)); } catch { /* storage unavailable */ }
-      paintCount();
-    };
-    q("#reel-less").onclick = () => setCount(howMany - 1);
-    q("#reel-more").onclick = () => setCount(howMany + 1);
-    want.oninput = () => { if (want.value !== "") setCount(want.value, true); };
-    want.onchange = () => setCount(want.value || howMany);
-    paintCount();
-    q("#reel-go").onclick = async () => {
-      try { info.status = await api("/reels/batch", { method: "POST", body: { count: howMany } }); drawGet(); watchBatch(); }
-      catch (e) { toast(e.message, { error: true }); }
-    };
+    q("#reel-link").onsubmit = (e) => { e.preventDefault(); addLink(e.target.querySelector("input").value); };
     q("#reel-stop").onclick = () => api("/reels/cancel", { method: "POST" }).catch(() => {});
     // On the phone the sign-in is made in Tamkeen's own browser, which shares it with the reel window.
     q("#reel-signin").onclick = () => openInstagramSignIn().catch((e) => toast(e.message, { error: true }));
@@ -370,10 +293,7 @@ async function renderList(view) {
     // (one reel at a time here: the line above says what happened to it, so there is no list of reels under it)
     card.querySelector("#reel-link").onsubmit = (e) => {
       e.preventDefault();
-      const link = e.target.querySelector("input").value.trim();
-      const m = /instagram\.com\/(?:[\w.]+\/)?(?:reels?|p|tv)\/([A-Za-z0-9_-]{5,40})/.exec(link);
-      if (!m) { toast("Paste a link to an Instagram reel, like https://www.instagram.com/reel/…", { error: true }); return; }
-      start("/reels/saved/send", { codes: [m[1]] });
+      addLink(e.target.querySelector("input").value);
     };
   }
 
@@ -383,8 +303,13 @@ async function renderList(view) {
     try { info.status = await api(path, { method: "POST", body }); drawGet(); watchBatch(); }
     catch (e) { toast(e.message, { error: true }); }
   };
+  // A pasted reel link: that one reel is added (as a ticked save is).
+  const addLink = (text) => {
+    const m = /instagram\.com\/(?:[\w.]+\/)?(?:reels?|p|tv)\/([A-Za-z0-9_-]{5,40})/.exec(String(text || "").trim());
+    if (!m) { toast("Paste a link to an Instagram reel, like https://www.instagram.com/reel/…", { error: true }); return; }
+    start("/reels/saved/send", { codes: [m[1]] });
+  };
   function drawSaved(card, busy) {
-    if (info.mode !== "saved") return;
     const q = (sel) => card.querySelector(sel);
     const colls = q("#reel-colls");
     const known = info.collections || [];
@@ -485,16 +410,14 @@ async function renderList(view) {
     if (!info) return;
     const was = info.status && info.status.running;
     info.status = st;
-    const open = view.querySelector("#reel-drop")?.open;
     const scrolled = view.querySelector(".reel-picks")?.scrollTop || 0;
     drawGet();
-    if (open) view.querySelector("#reel-drop").open = true;
     if (scrolled && view.querySelector(".reel-picks")) view.querySelector(".reel-picks").scrollTop = scrolled;
     if (st.kept !== lastKept || (was && !st.running)) { lastKept = st.kept; drawList(); }
     if (was && !st.running) {
       choosing = "";
       picked.clear(); // what was ticked has been dealt with
-      // The popular list, the collections, the collection's reels and which are "already in your reels" may all have changed.
+      // The collections, the collection's reels and which are "already in your reels" may all have changed.
       Promise.all([api("/reels").then((v) => { info = v; }), loadSaved()]).then(() => drawGet()).catch(() => {});
       if (st.state === "error" || st.state === "stopped") toast(st.message, { error: st.state === "error" });
     }

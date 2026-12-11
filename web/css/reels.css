@@ -1,23 +1,12 @@
-/* Reels: the list and "Get 10 reels" page, and the phone's reel player (a window for Instagram's
+/* Reels: the list and the page that adds reels from your Instagram saves, and the phone's reel player (a window for Instagram's
    embed page on top, and a bar below split in two: the words on the left, the word popup on the
    right). Shared with the Android app. Uses the colour tokens from app.css. */
 
 /* ---------- the Reels page ---------- */
 .reels { max-width: 900px; }
 .reel-getcard { display: flex; flex-direction: column; gap: var(--s-12); margin-bottom: var(--s-16); }
-.reel-modes { display: flex; flex-wrap: wrap; gap: var(--s-8) var(--s-16); }
-.reel-mode { display: inline-flex; align-items: center; gap: var(--s-8); cursor: pointer; }
-.reel-drop { border: 1px solid var(--line); border-radius: var(--r-s); padding: var(--s-8) var(--s-12); background: var(--surface-2); }
-.reel-drop summary { cursor: pointer; display: flex; gap: var(--s-8); align-items: baseline; }
-.reel-drop[open] summary { margin-bottom: var(--s-8); }
-.reel-droplist { display: flex; flex-direction: column; gap: var(--s-4); margin-bottom: var(--s-8); max-height: 240px; overflow: auto; }
-.reel-pick { display: flex; align-items: center; gap: var(--s-8); padding: var(--s-4) 0; cursor: pointer; }
-.reel-pick span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.reel-pick button { min-height: 26px; padding: 0 var(--s-8); }
-.reel-drop form input { flex: 1; min-width: 0; }
-.reel-chips { display: flex; flex-wrap: wrap; gap: var(--s-8); margin-top: var(--s-8); }
-.reel-chip { border-radius: var(--r-pill); corner-shape: round; min-height: 28px; padding: var(--s-4) var(--s-12); font-size: var(--fs-14); }
-.reel-saved { display: flex; flex-direction: column; gap: var(--s-8); border: 1px solid var(--line); border-radius: var(--r-s); padding: var(--s-8) var(--s-12); background: var(--surface-2); }
+/* (no box of its own: the card around it is the box) */
+.reel-saved { display: flex; flex-direction: column; gap: var(--s-8); }
 .reel-saved[hidden] { display: none; }
 .reel-saved select { flex: 1; min-width: 0; }
 .reel-saved .hint { margin: 0; }
@@ -45,14 +34,11 @@
   .reel-pickrow .txt { grid-column: 3; }
   .reel-pickrow .tag { grid-column: 3; max-width: none; text-align: start; justify-self: start; }
 }
-/* "How many?": a counter (− number +) beside the buttons that get that many reels. */
-.reel-howmany { gap: var(--s-12); flex-wrap: wrap; align-items: center; }
-.reel-count { display: inline-flex; align-items: center; gap: var(--s-4); }
-.reel-count button { min-width: 36px; min-height: 36px; padding: 0; font-size: var(--fs-20); line-height: 1; }
-.reel-count input { width: 56px; min-height: 36px; text-align: center; font-size: var(--fs-16); -moz-appearance: textfield; appearance: textfield; }
-.reel-count input::-webkit-outer-spin-button, .reel-count input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 /* The random button names the language and "from all of Instagram": on a phone it wraps onto two lines instead of running off the screen. */
 #reel-random { white-space: normal; max-width: 100%; text-align: center; line-height: var(--lh-head); }
+/* "Paste an Instagram reel link": the box takes the row's width beside its button. */
+.reel-paste { gap: var(--s-8); }
+.reel-paste input { flex: 1; min-width: 0; }
 /* "1. Choose a collection": the drop-down list of collection names, and the button that fills it. */
 .reel-collrow { gap: var(--s-8); flex-wrap: wrap; align-items: center; }
 .reel-collrow select { flex: 1 1 220px; min-width: 0; max-width: 460px; min-height: 36px; }

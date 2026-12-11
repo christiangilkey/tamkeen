@@ -88,10 +88,10 @@ Press the round **?** button in the top bar (or the ? key on a computer) and Tam
 - **Netflix titles on your phone**: titles watched on the computer arrive in Content on your phone with their subtitles to read.
 
 **Instagram reels**
-- **Reels in your language**: the computer finds popular reels in the language you're learning and turns their speech into words, and they play one after another with the words underneath.
-- **Your own Instagram saves**: get reels from your saved Instagram posts, all of them or one collection, and tick the ones you want *(desktop app and phones)*.
-- **Random reels**: get a chosen number of random reels from all of Instagram in the language you're learning *(desktop app and phones)*.
-- **Add a reel by its link**: in the web app, a public reel can be added from its link *(web app)*.
+- **Reels in your language**: the Instagram reels you choose have their speech turned into words, and they play one after another with the words underneath.
+- **Your own Instagram saves**: pick reels from your saved Instagram posts, all of them or one collection, and tick the ones you want *(desktop app and phones)*.
+- **Share a reel to Tamkeen**: tap Share on a reel in Instagram and choose Tamkeen, and the reel is added *(Android)*.
+- **Add a reel by its link**: paste a reel's link on the Reels page to add just that reel.
 - **Reel player**: reels show big captions, new words in purple, a pause-or-keep-playing switch while you look words up, and the next or previous reel.
 
 **Audiobooks**

@@ -1,4 +1,4 @@
-"""Reels: the choices on the Reels page, starting a batch, and how it is going."""
+"""Reels: the user's Instagram saves on the Reels page, the reels they pick, and how it is going."""
 
 from __future__ import annotations
 
@@ -19,9 +19,7 @@ def _view() -> dict[str, Any]:
     state = reels.load()
     lang = languages.study()
     return {
-        "mode": state["mode"], "mine": state["mine"], "selected": state["selected"],
         "collections": [{"id": c["id"], "name": c["name"]} for c in state["collections"]], "collection": state["collection"],
-        "popular": reels.popular_creators(state, lang)[:20],
         "language": lang, "language_name": languages.LANGUAGES.get(lang, lang),
         "available": reels_worker.available(), "model_ready": bool(db.get_setting("model_size")) or transcriber.cloud.config() is not None,
         "status": reels_worker.status(),
@@ -34,32 +32,16 @@ def get_reels() -> dict[str, Any]:
 
 
 class Choices(BaseModel):
-    mode: str | None = None
-    add: str | None = None
-    remove: str | None = None
-    selected: list[str] | None = None
     collection: str | None = None
 
 
 @router.put("/choices")
 def set_choices(body: Choices) -> dict[str, Any]:
     try:
-        reels.update(body.mode, body.add, body.remove, body.selected, body.collection)
+        reels.update(body.collection)
     except reels.ReelError as exc:
         raise HTTPException(400, str(exc)) from exc
     return _view()
-
-
-class Batch(BaseModel):
-    count: int = 10
-
-
-@router.post("/batch")
-def start_batch(body: Batch) -> dict[str, Any]:
-    try:
-        return reels_worker.start(max(1, min(body.count, 30)))
-    except reels.ReelError as exc:
-        raise HTTPException(400, str(exc)) from exc
 
 
 @router.post("/collections")

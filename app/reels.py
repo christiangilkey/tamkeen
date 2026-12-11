@@ -1,9 +1,9 @@
 """Instagram Reels to study later on the phone.
 
-Nothing of a reel is kept except its address and the words spoken in it. The computer finds
-popular reels in the language being studied (see reels_worker.py, which drives a signed-in
-Instagram window), listens to each one once with Whisper to check the language and write the
-transcript, and stores it as an ordinary episode of the built-in "Reels" feed, so the transcript
+Nothing of a reel is kept except its address and the words spoken in it. Reels come only from the
+user: picked from their own Instagram saves (see reels_worker.py, which drives a signed-in
+Instagram window), shared to Tamkeen from Instagram, or pasted as a link. The computer listens to
+each one once with Whisper to write the transcript, and stores it as an ordinary episode of the built-in "Reels" feed, so the transcript
 syncs to the phone like any other. The phone then plays each reel from Instagram's own embed page
 with the words underneath. What marks a reel out:
     audio_url    https://www.instagram.com/reel/<code>/
@@ -31,36 +31,8 @@ LOCAL_FEED_URL = "local:reels"
 LOCAL_FEED_TITLE = "Reels"
 REEL_TYPE = "video/instagram"
 SETTING = "reels"
-MODES = ("popular", "mine", "mix", "saved")
 ALL_SAVED = "all"  # the choice "everything I have saved", as opposed to one collection
 
-# What the worker types into Instagram's search to find what is popular, per language. Comedy
-# first (the owner's choice); the last two words of each list are general, used only to fill up.
-COMEDY_WORDS = {
-    "ar": ["كوميديا", "مضحك", "مقالب", "ضحك"],
-    "es": ["comedia", "humor", "chistes", "gracioso"],
-    "fr": ["humour", "drôle", "sketch", "blague"],
-    "ja": ["お笑い", "コント", "爆笑", "あるある"],
-    "zh": ["搞笑", "喜剧", "段子", "脱口秀"],
-    "ru": ["юмор", "приколы", "смешно", "комедия"],
-    "it": ["comicità", "divertente", "scherzi", "battute"],
-    "tl": ["katatawanan", "nakakatawa", "biruan", "banat"],
-    "pt": ["humor", "comédia", "engraçado", "zoeira"],
-    "ca": ["humor", "comèdia", "divertit", "acudits"],
-    "ceb": ["katawa", "kataw-anan", "bisaya comedy", "binuang"],
-    "th": ["ตลก", "ขำขัน", "แกล้ง", "มุกตลก"],
-    "hi": ["कॉमेडी", "मज़ेदार", "हिंदी कॉमेडी", "hindi comedy"],
-    "ko": ["개그", "웃긴영상", "몰카", "웃음"],
-    "en": ["comedy", "funny", "pranks", "standup"],
-    "de": ["deutsche comedy", "witze", "lustig", "witzig"],
-    "fa": ["طنز", "کمدی", "خنده", "سوتی"],
-    # Latin: few reels are spoken in Latin at all; these are the words its speakers tag them with (the language
-    # check that follows drops the many that only talk about Latin in another language).
-    "la": ["latine", "iocus", "facetiae", "ridiculum"],
-}
-
-POPULAR_KEPT = 40            # creators remembered per language
-POPULAR_FRESH_SECONDS = 12 * 3600
 MAX_SECONDS = 240            # longer videos are not "reels" for this purpose
 MIN_WORDS = 8
 MIN_WORDS_PER_SECOND = 0.35  # below this it is music or silence with a few words
@@ -130,12 +102,10 @@ def embed_url(code: str) -> str:
 def load() -> dict[str, Any]:
     raw = db.get_setting(SETTING)
     state = raw if isinstance(raw, dict) else {}
-    mine = [u for u in state.get("mine") or [] if isinstance(u, str)]
+    # (Until 2026-12-11 there was also a choice of "Popular", "Only my creators" or "A mix", with the user's
+    # creators and a remembered list of popular ones: the owner removed them. Those keys are not read, so they
+    # go when the state is next saved; reels already added that way stay.)
     return {
-        "mode": state.get("mode") if state.get("mode") in MODES else "mix",
-        "mine": mine,
-        "selected": [u for u in state.get("selected") or [] if u in mine],
-        "popular": state.get("popular") if isinstance(state.get("popular"), dict) else {},
         "seen": [c for c in state.get("seen") or [] if isinstance(c, str)][-SEEN_KEPT:],
         # The user's own saved collections on Instagram, as last read from their Saved page, and the
         # one chosen. Names and numbers are synced with the phone (synced_collections); each one's
@@ -251,25 +221,9 @@ def save(state: dict[str, Any]) -> dict[str, Any]:
     return state
 
 
-def update(mode: str | None = None, add: str | None = None, remove: str | None = None,
-           selected: list[str] | None = None, collection: str | None = None) -> dict[str, Any]:
-    """Change the choices on the Reels page. A newly added creator starts selected."""
+def update(collection: str | None = None) -> dict[str, Any]:
+    """Change the choice on the Reels page: which saved collection to list."""
     state = load()
-    if mode is not None:
-        if mode not in MODES:
-            raise ReelError("Unknown choice.")
-        state["mode"] = mode
-    if add:
-        name = clean_username(add)
-        if name not in state["mine"]:
-            state["mine"].append(name)
-        if name not in state["selected"]:
-            state["selected"].append(name)
-    if remove:
-        state["mine"] = [u for u in state["mine"] if u != remove]
-    if selected is not None:
-        state["selected"] = [u for u in dict.fromkeys(selected) if u in state["mine"]]
-    state["selected"] = [u for u in state["selected"] if u in state["mine"]]
     if collection is not None:
         if collection != ALL_SAVED and not any(c["id"] == collection for c in state["collections"]):
             raise ReelError("That collection isn't in the list. Press “Find my collections” again.")
@@ -465,16 +419,6 @@ def _sync_soon() -> None:
     sync.request(30)
 
 
-def popular_creators(state: dict[str, Any], lang: str) -> list[dict[str, Any]]:
-    entry = state["popular"].get(lang) or {}
-    return [c for c in entry.get("creators") or [] if isinstance(c, dict) and c.get("username")]
-
-
-def popular_is_fresh(state: dict[str, Any], lang: str, now: float | None = None) -> bool:
-    entry = state["popular"].get(lang) or {}
-    return bool(entry.get("creators")) and (now or time.time()) - float(entry.get("at") or 0) < POPULAR_FRESH_SECONDS
-
-
 def mark_seen(codes: list[str]) -> None:
     state = load()
     state["seen"] = list(dict.fromkeys([*state["seen"], *codes]))[-SEEN_KEPT:]
@@ -488,118 +432,6 @@ def mark_outcome(code: str, reason: str = "") -> None:
     if reason:
         state["skipped"][code] = reason[:120]
     save(state)
-
-
-# ---------------------------------------------------------------- choosing
-
-def _popularity(post: dict[str, Any]) -> float:
-    """One number for "how popular": plays where Instagram gave them, else likes (worth more each)."""
-    plays = float(post.get("plays") or 0)
-    likes = float(post.get("likes") or 0)
-    return max(plays, likes * 12.0)
-
-
-def rank_creators(posts: list[dict[str, Any]], now: float | None = None) -> list[dict[str, Any]]:
-    """Who is popular right now, judged from the posts a search turned up: every creator scores
-    the popularity of their posts in it, recent posts counting most. Comedy searches count double."""
-    now = now or time.time()
-    scores: dict[str, dict[str, Any]] = {}
-    for p in posts:
-        user = str(p.get("user") or "").lower()
-        if not _USERNAME.match(user):
-            continue
-        age_days = max(0.0, (now - float(p.get("taken") or now)) / 86400)
-        fresh = 1.0 if age_days <= 30 else 0.5 if age_days <= 180 else 0.2
-        gain = math.log10(1 + _popularity(p)) * fresh * (2.0 if p.get("comedy") else 1.0)
-        entry = scores.setdefault(user, {"username": user, "score": 0.0, "posts": 0, "verified": False})
-        entry["score"] += gain
-        entry["posts"] += 1
-        entry["verified"] = entry["verified"] or bool(p.get("verified"))
-    ranked = sorted(scores.values(), key=lambda c: (-c["score"], c["username"]))[:POPULAR_KEPT]
-    for c in ranked:
-        c["score"] = round(c["score"], 2)
-    return ranked
-
-
-def remember_popular(lang: str, posts: list[dict[str, Any]], now: float | None = None) -> list[dict[str, Any]]:
-    """Refresh the list of popular creators for a language. Creators from the previous list stay
-    for a while with a fading score, so one odd search doesn't wipe the list."""
-    now = now or time.time()
-    state = load()
-    fresh = rank_creators(posts, now)
-    names = {c["username"] for c in fresh}
-    for old in popular_creators(state, lang):
-        if old["username"] not in names and float(old.get("score") or 0) > 1:
-            fresh.append({**old, "score": round(float(old["score"]) * 0.6, 2)})
-    fresh.sort(key=lambda c: (-c["score"], c["username"]))
-    state["popular"][lang] = {"at": now, "creators": fresh[:POPULAR_KEPT]}
-    save(state)
-    return state["popular"][lang]["creators"]
-
-
-def creators_to_visit(state: dict[str, Any], lang: str, mode: str | None = None, limit: int = 8) -> list[str]:
-    """Whose reel lists to read for this batch."""
-    mode = mode or state["mode"]
-    mine = state["selected"] or state["mine"]
-    popular = [c["username"] for c in popular_creators(state, lang)]
-    if mode == "mine":
-        return mine[:limit]
-    if mode == "popular":
-        return popular[:limit]
-    half = max(1, limit // 2)  # a mix: your own first, topped up with popular ones
-    picked = mine[:half]
-    picked += [u for u in popular if u not in picked][:limit - len(picked)]
-    return picked
-
-
-def pick_candidates(posts: list[dict[str, Any]], seen: list[str] | set[str], state: dict[str, Any], lang: str,
-                    mode: str | None = None, limit: int = 60) -> list[dict[str, Any]]:
-    """The reels to try, best first: unseen videos, the most popular first, taking turns between
-    creators so one account can't fill the batch. In "mine" only chosen creators count."""
-    mode = mode or state["mode"]
-    seen = set(seen)
-    if mode == "saved":
-        # The user's own saves: every unseen one, in the order Instagram lists them (newest save
-        # first). No ranking and no taking turns: they chose these themselves.
-        out_saved: list[dict[str, Any]] = []
-        for p in posts:
-            code = str(p.get("code") or "")
-            if _CODE.match(code) and code not in seen and not any(q["code"] == code for q in out_saved):
-                out_saved.append({**p, "code": code, "user": str(p.get("user") or "").lower()})
-        return out_saved[:limit]
-    mine = set(state["selected"] or state["mine"])
-    best: dict[str, dict[str, Any]] = {}
-    for p in posts:
-        code = str(p.get("code") or "")
-        user = str(p.get("user") or "").lower()
-        if not _CODE.match(code) or not _USERNAME.match(user) or code in seen or not p.get("video", True):
-            continue
-        if p.get("seconds") and float(p["seconds"]) > MAX_SECONDS:
-            continue
-        if mode == "mine" and user not in mine:
-            continue
-        prev = best.get(code)
-        merged = {**(prev or {}), **{k: v for k, v in p.items() if v not in (None, "", 0)}, "code": code, "user": user}
-        merged["comedy"] = bool(p.get("comedy") or (prev or {}).get("comedy"))
-        best[code] = merged
-
-    def worth(p: dict[str, Any]) -> float:
-        score = math.log10(1 + _popularity(p))
-        if p.get("comedy"):
-            score += 0.5
-        if mode == "mix" and p["user"] in mine:
-            score += 0.3
-        return score
-
-    by_user: dict[str, list[dict[str, Any]]] = {}
-    for p in sorted(best.values(), key=lambda p: (-worth(p), p["code"])):
-        by_user.setdefault(p["user"], []).append(p)
-    out: list[dict[str, Any]] = []
-    # Round after round: each creator's best remaining reel, the most popular reel first.
-    for turn in range(max((len(v) for v in by_user.values()), default=0)):
-        layer = [v[turn] for v in by_user.values() if len(v) > turn]
-        out.extend(sorted(layer, key=lambda p: (-worth(p), p["code"])))
-    return out[:limit]
 
 
 # ---------------------------------------------------------------- judging what was heard

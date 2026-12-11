@@ -1327,6 +1327,30 @@ With it on, the phone transcribes by itself at once instead of asking the comput
   address, used when the library has no reel yet) is also unseen.
 - Tests: 193 pytest (`tests/test_cloud.py` 19), 218 JS (`stt.test.mjs` 19, `instagram-phone.test.mjs` 8).
 
+### Reels only from the user: "Which reels?" taken out (2026-12-11, "reels-phone" side chat)
+
+The owner: "lets get rid of the popular in language button, I want it to only pull from saves or from sending it to
+the tamkeen app or pasting the link in", then "Get rid of the Which reels slecter, it will only pull the saved or sent
+reels". Reels now come in three ways only: the user's own Instagram saves (collection, then tick), a reel shared to
+Tamkeen (Android share sheet, "Send to Tamkeen"), and a pasted link. Tamkeen never goes looking for reels itself.
+- Gone on the computer: the modes "Popular", "Only my creators", "A mix" (`reels.MODES`), the creators list
+  (`mine`/`selected`), the remembered popular creators (`popular`, `COMEDY_WORDS`, `rank_creators`,
+  `remember_popular`, `creators_to_visit`, `pick_candidates`), "Get N reels" (`reels_worker.start`/`_run`,
+  `POST /api/reels/batch`) and "How many?" (localStorage `reels:count`, left unread). `reels.update` takes only
+  `collection`. Old `mode`/`mine`/`selected`/`popular` keys are no longer read and go when the state is next
+  saved, so any old choice quietly becomes the saves. Reels added that way stay.
+- The phone and web app only ever had the saves (and the web app the link box); their view no longer sends
+  `mode`/`modes`/`mine`/`popular`.
+- The Reels page (`web/js/pages/reels.js` drawGet) goes straight to "Reels from my Instagram saves", and now has a
+  "Paste an Instagram reel link" box on the computer and in the phone app too (`addLink`, shared with the web app's
+  box): a pasted reel goes through `/reels/saved/send` like a ticked save (the computer reads its maker with
+  `_details`). The saves section is no longer a box inside the card (DESIGN.md).
+- `reels.verdict`/`language_to_use` still have their "not your own save" branches (language check, near ties);
+  nothing calls them that way now (every reel is the user's own). Left in (small and tested); could go later.
+- Help: `whatis-howto.md` (no popular or random reels; share and paste bullets), `whatis-special.md` reels bullet.
+- Tests: `tests/js/reels-only-yours.test.mjs`, `tests/test_reels.py` (`test_only_the_users_own_reels_are_offered`).
+  Picture: Main Chat notes `reels-page-saves-only-phone.png`.
+
 ### Reel covers: a small picture kept on each saved reel (2026-12-11, "reels-phone" side chat)
 
 The owner asked for pictures on saved Instagram reels ("lets add that"). Reels were saved with `image: null`, so the

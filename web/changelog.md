@@ -14,6 +14,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Changed:** **Reels come only from you.** The Reels page no longer offers popular reels, your creators or a mix of both: it goes straight to your Instagram saves (choose a collection, tick the reels you want), with a box to paste a reel's link, and a reel you share to Tamkeen from Instagram is still added as before. Reels you already have stay.
 - **Improved:** **Saved Instagram reels show their picture.** Reels in the Library used to show a grey box. Now each one keeps a small copy of the picture Instagram's own reel page shows (about 7 KB, so hundreds of reels add little to what syncs), on every device, and the web app's reel player shows it while the reel loads. Reels saved before this get theirs a few at a time in the background; one that's no longer on Instagram keeps the grey box.
 
 ## v0.90.4 — 2026-12-10
