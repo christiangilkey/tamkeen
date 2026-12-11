@@ -147,6 +147,8 @@ const SHARED = [
   "js/scanwords.js",
   "js/scanread.js",
   "js/ocr.js",
+  "js/ocrprep.js",
+  "js/ocrread.js",
   "js/vendor/tesseract",
   "js/youtube-home.js",
   "js/ytfollow.js",

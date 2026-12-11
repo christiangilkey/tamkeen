@@ -12851,3 +12851,38 @@ this video (it often does for music)". They were ordinary videos.
   Pictures in the Main Chat notes folder `youtube-web/`. Making captions with a real Gemini key was not run.
 - Tests: `tests/js/ytblocked.test.mjs`; `fixes.test.mjs` and `ytcaptions-wait.test.mjs` follow the move. New English
   strings need the usual extract + translations (not run here).
+
+## Sturdier reading of scanned pages (prototype `better_scans`, 2026-12-11, "Uploaded files" chat; NOT released)
+
+The owner: the file reader should cope with fuzzy text, text turned other ways, scans with lines or bits of letters
+missing, and many fonts; his file (a 20-page scanned 1990 DLI MSA Basic Course S-1 Reading Test, ~300 dpi, no text
+layer) came out jumbled in My files. What was wrong, read the way a phone does it (`lessonocr.js`, ara+eng, psm 3):
+Arabic words read as Latin junk ("Zalsy", "cial", "gal)"), the lesson text taken from Tesseract's `data.text`, which
+runs the last two words of each Arabic line together ("صديقتهاسلمى", "بحاجةإليها"), lines of specks ("a ) > = :8 1",
+"~ ="), and misread faint/broken letters.
+
+- **`web/js/ocrprep.js`** (pure, tested in node): `inkOf` (Sauvola, window a 40th of the longer side so big flashcard
+  letters stay solid), `fillGaps` (a pixel between two ink pixels, across/up/diagonal, becomes ink: broken strokes),
+  `skewOf`/`layoutOf` (projection profiles: the angle −12..12° at which ink gathers into rows best, and whether rows or
+  columns win by 1.4×: lines across, or up and down). Canvas helpers `greyOf`, `drawGrey`, `turned`, `makeCanvas`.
+- **`web/js/ocrread.js`** `readPage(canvas, read, {rtl})`: the page straightened and made clean ink (`cleanInk`), read
+  with psm 3; kept when Tesseract's mean word confidence ≥ 62, else tried at 180/90/270 (90/270 first when `layoutOf`
+  says the lines run up and down; Tesseract turns most sideways pages itself) and the best `readingWorth` kept; still
+  unsure, the grey page itself. Then `dropSpecks` (a line with fewer than 2 letters and no sure number: careful on
+  purpose, a blurred real line like "(A) A traffic light." at 31% stays) and, for Arabic/Persian, `rereadLatin`: each
+  Latin word in a mostly right-to-left line that Tesseract was unsure of (< 85), or that sits between two Arabic words,
+  is cut out and read again with psm 8 and `tessedit_char_blacklist` = Latin letters (`ocr.js readText`'s new `avoid`:
+  the same worker, no second language download); an Arabic reading of 2+ letters replaces it (a word Tesseract was
+  sure was English needs the Arabic at ≥ 30). `textOfLines` makes the text from the words (paragraphs kept).
+  Returns the page **as read** (`canvas`): `lessonocr.ocrPageLines` passes it on and `lessonpanel.js` keeps that one
+  for the Page view, as the line boxes belong to it. `scanread.js` (Add words → Scan) reads its first pass the same way.
+- **Measured on his file** (8 pages, dictionary check against the app's 52k Arabic sentences): Latin junk inside Arabic
+  lines 46 words → 4, Arabic words that are real words 88.5% → 90%, junk lines gone (the old count of 25 included
+  numbers; numbers now stay), page 1's stamp and "DEFENSE LANGUAGE INSTITUTE" now read. Pages turned −7°, 10°,
+  182° (upside down and crooked), 90° and 270° all come out straight. Time about the same (2–3.5 s a page warm on
+  this PC); an upside-down page ~5–7 s (read twice). His whole file imported in My files: ~50 s for 20 pages.
+- **Not done** (choices for the owner in the report): a block turned on its own inside an upright page (a stamp, a
+  sideways table) is read as Tesseract finds it; no upscaling (tried 1.5×: worse on this file); no use of the
+  dictionary to correct words (e.g. "تقلت" for "نقلت").
+- Tests: `tests/js/ocrread.test.mjs` with `tests/js/fixtures/ocr-p12.json` (a 60% grey crop of his page 12, passage
+  24, and Tesseract's old answer for that page, cut down to words; not the PDF).

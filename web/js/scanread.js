@@ -7,6 +7,7 @@ import { SCRIPTS, parseList } from "./addwords.js";
 import { AI_SIDE, JPEG_QUALITY, OCR_SIDE, THUMB_SIDE, fitSize, markOddOnes, ocrList, ocrText, readScan, readScanText,
   readingScore, scanPrompt, studyScript, textPrompt, worthAnotherLook } from "./scanwords.js";
 import { readText } from "./ocr.js";
+import { feature } from "./prototype.js";
 
 /** A picture the learner chose, took or pasted, decoded: {img, width, height}. The phone's way up
  * (from the photo's own record of how the camera was held) is applied by the browser. */
@@ -101,8 +102,9 @@ export async function readAllWithAi(pic, { study, lang }) {
  * block (and, for a language with its own script, as one column), counting only lines it is sure of
  * word for word (a shadow can look like letters read these ways). */
 export async function readAllOnDevice(pic, { pair, lang, zhScript = "", onProgress = () => {} }) {
-  const page = scaled(pic, OCR_SIDE, { grey: true });
-  let read = ocrText(await readText(page, pair, { zhScript, onProgress }), { lang });
+  const first = await firstReading(pic, { pair, lang, zhScript, onProgress });
+  const page = first.page;
+  let read = ocrText(first.data, { lang });
   const script = studyScript(lang);
   for (const psm of ["6", ...(SCRIPTS[lang] ? ["4"] : [])]) {
     if (script.test(read.text)) break;
@@ -110,6 +112,17 @@ export async function readAllOnDevice(pic, { pair, lang, zhScript = "", onProgre
       { lang, minConfidence: 70, minWord: 75 });
   }
   return read;
+}
+
+/** The photo made ready and read once: {page (the picture read, which later readings use too), data (Tesseract's
+ *  answer)}. With prototype better_scans the page is made clean ink, turned straight and the right way up first, and
+ *  read the sturdier way (ocrread.js). */
+async function firstReading(pic, { pair, lang, zhScript, onProgress }) {
+  const page = scaled(pic, OCR_SIDE, { grey: true });
+  if (!feature("better_scans")) return { page, data: await readText(page, pair, { zhScript, onProgress }) };
+  const { readPage } = await import("./ocrread.js");
+  const got = await readPage(page, (p, opts) => readText(p, pair, { zhScript, onProgress, ...opts }), { rtl: lang === "ar" || lang === "fa" });
+  return { page: got.canvas, data: got.data };
 }
 
 /** Read the photo with the learner's AI: {cards, total, cut} (scanwords.js readScan). `study` is
@@ -124,8 +137,9 @@ export async function readWithAi(pic, { study }) {
  * would be pasted). A card with a word that was hard to read has `doubt` (the list says "check it").
  * `pair` is "es+en" (ocr.js). */
 export async function readOnDevice(pic, { pair, lang, zhScript = "", onProgress = () => {} }) {
-  const page = scaled(pic, OCR_SIDE, { grey: true });
-  let lines = ocrList(await readText(page, pair, { zhScript, onProgress }));
+  const first = await firstReading(pic, { pair, lang, zhScript, onProgress });
+  const page = first.page;
+  let lines = ocrList(first.data);
   // Short of the language being learned: the page again, as one block of text, then (for a language
   // with its own script) as one column of lines; the reading with the most of it is kept
   // (scanwords.js worthAnotherLook). When the first found nothing at all, a shadow or a pattern can

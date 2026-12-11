@@ -82,7 +82,7 @@ export async function importFiles(files, { onDone }) {
       const got = await ocrPageLines(canvas, lang);
       try {
         if (!scans.has(file)) scans.set(file, new Map());
-        scans.get(file).set(page, await (await import("../pagefiles.js")).scanPage(canvas, got.lines, { n: page }));
+        scans.get(file).set(page, await (await import("../pagefiles.js")).scanPage(got.canvas || canvas, got.lines, { n: page }));
       } catch { /* drawn again later */ }
       return got.text;
     };
@@ -93,7 +93,7 @@ export async function importFiles(files, { onDone }) {
       const pf = await import("../pagefiles.js");
       const canvas = await pf.photoCanvas(file);
       const got = await ocrPageLines(canvas, lang);
-      try { photos.set(file, await pf.scanPage(canvas, got.lines, { kind: "photo", n: 1 })); } catch { /* text only */ }
+      try { photos.set(file, await pf.scanPage(got.canvas || canvas, got.lines, { kind: "photo", n: 1 })); } catch { /* text only */ }
       return got.text;
     };
     const read = await readLessonFiles([...docs, ...sounds], { ocr, ocrPhoto: pagesOn ? ocrPhoto : null, links: feature("lesson_links"),

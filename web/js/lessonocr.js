@@ -3,6 +3,7 @@
 // language is read together with English, since DLI handouts give their instructions in English. Every line is
 // kept (Scan keeps only the language being learned; a lesson needs its questions and instructions too).
 
+import { feature } from "./prototype.js";
 import { OCR_LANGS } from "./scanwords.js";
 
 /** The pair Tesseract reads a lesson in `lang` with: "ar+en", or "en". */
@@ -27,13 +28,23 @@ export async function ocrPage(canvas, lang) {
 }
 
 /** The same, with where each line sits on the picture (scanwords.js ocrLines: words, boxes, how sure the reader is),
- *  for showing the page itself (prototype file_pages, pagefiles.js). */
+ *  for showing the page itself (prototype file_pages, pagefiles.js): {text, lines, canvas}. `canvas` is the page as it
+ *  was read, which the lines' boxes belong to: with prototype better_scans it may have been turned straight or the
+ *  right way up (ocrread.js), so show that one. */
 export async function ocrPageLines(canvas, lang) {
   const { downloadOcr, ocrStatus, readText } = await import("./ocr.js");
   const { ocrLines } = await import("./scanwords.js");
   const pair = lessonOcrPair(lang);
   const st = await ocrStatus(pair).catch(() => null);
   if (!st || !st.installed) await downloadOcr(pair);
+  if (feature("better_scans")) {
+    const { readPage, textOfLines, wordLines } = await import("./ocrread.js");
+    const got = await readPage(canvas, (pic, opts) => readText(pic, pair, opts), { rtl: RTL_LANGS.has(lang) });
+    return { text: tidyOcr(textOfLines(wordLines(got.data))), lines: ocrLines(got.data), canvas: got.canvas };
+  }
   const data = await readText(canvas, pair, { psm: "3" });
-  return { text: tidyOcr(data && data.text), lines: ocrLines(data) };
+  return { text: tidyOcr(data && data.text), lines: ocrLines(data), canvas };
 }
+
+/** Languages written right to left whose words Tesseract can mistake for English (ocrread.js). */
+const RTL_LANGS = new Set(["ar", "fa", "he", "ur", "ps"]);

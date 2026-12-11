@@ -182,6 +182,9 @@ function finishQuestion(q) {
     q.options = [{ label: "", text: q.tf[0] }, { label: "", text: q.tf[1] }];
   } else {
     q.kind = "text";
+    // (one option alone, the others' letters misread on a scan ("iB) A tree", "(0D)"): its words stay with the question
+    // rather than being lost)
+    if (q.options.length === 1) q.prompt = tidy(`${q.prompt} ${q.options[0].label.replace(/^[(\[]+|[)\].:\-–]+$/gu, "")}) ${q.options[0].text}`);
     q.options = [];
   }
   // a short answer line ("The capital is ____.") or room for a paragraph

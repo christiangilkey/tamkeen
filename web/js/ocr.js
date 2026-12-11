@@ -108,16 +108,17 @@ async function workerFor(pair, { zhScript = "" } = {}) {
  * `onProgress(fraction, what)` hears how far it has got. `psm` is how Tesseract looks for the text:
  * "3" (the page's own layout: columns, a table; the usual) or "11" (any text it can find, as a
  * flashcard with one big word needs). Resolves to Tesseract's answer ({text, blocks, confidence}),
- * which scanwords.js ocrList turns into a list.
+ * which scanwords.js ocrList turns into a list. `avoid` is letters it may not read (Latin letters, to read a line of
+ * Arabic again without the English its words can be mistaken for; ocrread.js).
  */
-export async function readText(image, pair, { zhScript = "", psm = "3", onProgress = () => {} } = {}) {
+export async function readText(image, pair, { zhScript = "", psm = "3", avoid = "", onProgress = () => {} } = {}) {
   progressTo = (m) => {
     if (!m || typeof m.progress !== "number") return;
     onProgress(m.status === "recognizing text" ? m.progress : 0, m.status === "recognizing text" ? "reading" : "starting");
   };
   try {
     const worker = await workerFor(pair, { zhScript });
-    await worker.setParameters({ tessedit_pageseg_mode: String(psm), preserve_interword_spaces: "1" });
+    await worker.setParameters({ tessedit_pageseg_mode: String(psm), preserve_interword_spaces: "1", tessedit_char_blacklist: avoid });
     const { data } = await worker.recognize(image, {}, { text: true, blocks: true });
     return data;
   } finally {
