@@ -439,6 +439,27 @@ M["sky_orb"] = [(1, 1, BALL, CANVAS, 4, 1.6), (3, 8, ["##", "##"], CANVAS, 5, 1)
 for _id, _parts in M.items():
     PIECES[_id if _id.startswith("move_") else f"move/{_id}"] = built(_parts)
 
+# Riptide redrawn as a whirlpool (the owner's pick C, 2026-12-11): the curling wave bent into a ring with a foam lip,
+# so it reads as water and as a ring, apart from Focus and Resonance. Planned pixel by pixel, replacing the wave above.
+PIECES["move/riptide"] = (dict(A="#120c18", B="#1f7290", C="#2a8ca2", D="#44a8b4", E="#72c6c6", F="#b4e6de", G="#f0fff8"), [
+    "......AAAAAA....",
+    "....AAFEEEEFAA..",
+    "...AGEEDFEEEEDA.",
+    "..AEEEGGAAEDDDDA",
+    ".AEEFEAA..AAADDC",
+    ".AEEDA.......ACC",
+    "AEDEA.........AA",
+    "AEEEA...........",
+    "AECDA....AAA....",
+    ".ACDDA..ACCBA...",
+    ".ADCCCAACCCA....",
+    "..ADCCCCCCCA....",
+    "...ACCCCCAA.....",
+    "....AAAAA.......",
+    "................",
+    "................",
+])
+
 
 # ---------------------------------------------------------------- batch 5a: the small symbols (icon/<id>.png, 16 x 16): the
 # six element types, the four stats, the hearts and the game's nav icons. Bold shapes that read at 12-18 px, the old
