@@ -24,11 +24,19 @@ export function advDrawer({ ctx, want, bossFrame }) {
   for (const kind of Object.keys(FOES)) for (const anim of ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); // (asked for early)
   want("adventure/things/waystone.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
   for (const k of ["rise", "pop", "ripple"]) want(`adventure/shield_${k}.png`);
+  want("battle/terrain/decal_fairy_ring.png"); want("battle/terrain/prop_bramble_tunnel.png"); // (the secrets)
 
   /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
   function ground(v, now) {
     const adv = v.adv;
     if (!adv) return;
+    for (const t of adv.things) { // a fairy ring: plain moss while its Puffcap keeps it, glowing teal once it heals (48x32 cells)
+      if (t.kind !== "fairy") continue;
+      const img = want("battle/terrain/decal_fairy_ring.png");
+      if (img) ctx.drawImage(img, t.open ? 48 : 0, 0, 48, 32, Math.round(t.x) - 24, Math.round(t.y) - 16, 48, 32);
+      else { ctx.strokeStyle = rgba(t.open ? R64.tealHi : R64.mossHi, 0.8); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(t.x, t.y, t.r, t.r * 0.6, 0, 0, Math.PI * 2); ctx.stroke(); }
+      if (t.open) { ctx.fillStyle = rgba(R64.tealPale, 0.08 + 0.05 * Math.sin(now / 400)); ctx.beginPath(); ctx.ellipse(t.x, t.y, t.r, t.r * 0.6, 0, 0, Math.PI * 2); ctx.fill(); }
+    }
     for (const r of adv.rings) {
       ctx.save();
       ctx.fillStyle = rgba(r.mine ? R64.tealHi : R64.moss, 0.22 + 0.05 * Math.sin(now / 300));
@@ -58,7 +66,7 @@ export function advDrawer({ ctx, want, bossFrame }) {
   function things(v, put, seen) {
     const adv = v.adv;
     if (!adv) return;
-    for (const t of adv.things) if (seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t);
+    for (const t of adv.things) if (t.kind !== "fairy" && !t.hidden && seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t);
     for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
     for (const f of adv.foes) { const s = (f.size || 32) / 2 + 8; if (seen(f.x - s, f.y - s * 2, f.x + s, f.y + 8)) put(f.y, 10, f); }
   }
@@ -178,6 +186,10 @@ export function advDrawer({ ctx, want, bossFrame }) {
         for (let i = 0; i < t.need; i++) { ctx.fillStyle = i < t.got || t.awake ? R64.tealHi : "#3e3546"; ctx.fillRect(x - 2, y - 31 + i * 6, 4, 3); }
       }
       if (t.awake) { ctx.fillStyle = rgba(R64.tealPale, 0.18 + 0.08 * Math.sin(now / 200)); ctx.fillRect(x - 3, y - 140, 6, 104); }
+    } else if (t.kind === "tunnel") { // the bramble arch; withered heaps with the path open once its Thornhogs are beaten
+      const img = want("battle/terrain/prop_bramble_tunnel.png");
+      if (img) ctx.drawImage(img, t.open ? 48 : 0, 0, 48, 32, x - 24, y - 29, 48, 32); // (its foot: row 29)
+      else { ctx.fillStyle = t.open ? "#676633" : R64.bramble; ctx.fillRect(x - 20, y - (t.open ? 6 : 24), 40, t.open ? 6 : 24); }
     } else {
       shadow(x, y, 9, 3);
       const art = strip("adventure/things/satchel.png");
@@ -277,7 +289,7 @@ export function advDrawer({ ctx, want, bossFrame }) {
     const out = [];
     for (const t of adv.things) {
       if (t.kind === "waystone") out.push({ x: t.x, y: t.y, c: t.awake ? R64.tealPale : R64.tealHi });
-      else if (adv.map >= 1 && !t.open) out.push({ x: t.x, y: t.y, c: R64.gold });
+      else if (adv.map >= 1 && t.kind === "satchel" && !t.open && !t.hidden) out.push({ x: t.x, y: t.y, c: R64.gold });
     }
     for (const f of adv.foes) if (!f.leaving && (f.boss || f.engaged || adv.map >= 2)) out.push({ x: f.x, y: f.y, c: f.boss ? R64.red : "#ff5a5a" });
     return out;

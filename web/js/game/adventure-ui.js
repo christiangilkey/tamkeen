@@ -217,6 +217,8 @@ function makeHud(a) {
         case "item": { const it = A.itemById(e.item); if (it) speak(t("{0}: {1}", t(it.name), t(it.text)), 2600, itemIcon(e.item, true)); sfx("lucky"); break; }
         case "satchel": sfx("surprise"); break;
         case "waystone": speak(t("The Waystone is awake."), 2000); sfx("surprise"); break;
+        case "secret-near": speak(e.what === "tunnel" ? t("Thornhogs guard these brambles. Beat them to clear the way.") : t("A Puffcap keeps this fairy ring. Beat it and the ring is yours."), 2600); break;
+        case "secret": speak(e.what === "tunnel" ? t("The brambles wither: a satchel was hidden inside!") : t("The fairy ring glows: stand in it to heal."), 2600); sfx("surprise"); break;
         case "guardian": speak(t("The Si'lat has come!"), 2200); break;
         case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
         case "card-fast": speak(t("Too quick to count: take a moment with each card."), 2000); break;

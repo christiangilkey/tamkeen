@@ -9,6 +9,7 @@ import * as AB from "../../web/js/game/advbattle.js";
 import { MOVES } from "../../web/js/game/data.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
+import { HIT_UP } from "../../web/js/game/crowdbattle.js";
 
 const src = (p) => readFileSync(new URL(`../../web/js/${p}`, import.meta.url), "utf8");
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
@@ -115,6 +116,46 @@ test("a river current carries foes as it carries the team: Tide foes half as far
   const tide = drift((f) => { f.type = "tide"; }).dy;
   assert.ok(tide > plain.dy * 0.4 && tide < plain.dy * 0.6, `a Tide foe half as far: ${tide} vs ${plain.dy}`);
   assert.ok(Math.abs(drift((f) => { f.fly = true; }).dy) < 0.5, "a flyer is not carried");
+});
+
+test("secrets: a bramble tunnel hides a satchel until its Thornhogs are beaten; a fairy ring heals once its Puffcap is", () => {
+  for (const seed of [7, 11, 23]) {
+    const a = area(seed);
+    const tunnel = a.things.find((t) => t.kind === "tunnel"), fairy = a.things.find((t) => t.kind === "fairy");
+    assert.ok(tunnel && fairy, `seed ${seed}: both secrets are placed`);
+    assert.ok(a.foes.length <= AB.START_FOES, "the guards count among the first foes");
+    const hidden = a.things.find((t) => t.in === tunnel.id);
+    assert.ok(hidden && hidden.kind === "satchel" && hidden.hidden, "a satchel waits inside the tunnel");
+    const hogs = a.foes.filter((f) => f.guard === tunnel.id), puff = a.foes.filter((f) => f.guard === fairy.id);
+    assert.deepEqual(hogs.map((f) => f.kind), ["thornhog", "thornhog"]);
+    assert.deepEqual(puff.map((f) => f.kind), ["puffcap"]);
+    // nothing else about: the other foes gone, the shield's after-moment kept up (no new foes, nothing hurts)
+    a.foes = [...hogs, ...puff];
+    a.popUntil = 1e9;
+    const m = a.inst.mine[a.inst.me];
+    Object.assign(m, { x: hidden.x, y: hidden.y });
+    assert.ok(!AB.nearThing(a) || AB.nearThing(a).thing !== hidden.id, "the hidden satchel can't be opened");
+    const ev = [];
+    AB.hurtFoe(a, hogs[0], 1e6, ev);
+    assert.ok(hidden.hidden && !tunnel.open, "one Thornhog left: still closed");
+    AB.hurtFoe(a, hogs[1], 1e6, ev);
+    assert.ok(tunnel.open && !hidden.hidden, "both beaten: the brambles wither");
+    assert.ok(ev.some((e) => e.kind === "secret" && e.what === "tunnel"));
+    const near = AB.nearThing(a);
+    assert.equal(near && near.thing, hidden.id, "now it can be opened...");
+    assert.equal(near.cards, A.SATCHEL_CARDS, "...with real cards, as any satchel");
+    // the fairy ring: nothing while its Puffcap keeps it, a steady heal once it is beaten
+    Object.assign(m, { x: fairy.x, y: fairy.y + HIT_UP, hp: Math.round(m.max / 2) });
+    a.inst.ai.me = null; // (the computer stops playing it: it stays there)
+    const hp0 = m.hp;
+    for (let i = 0; i < 60; i++) AB.step(a, 1 / 60);
+    assert.ok(Math.abs(m.hp - hp0) < 1, `no heal yet: ${hp0} -> ${m.hp}`);
+    AB.hurtFoe(a, puff[0], 1e6, ev);
+    assert.ok(fairy.open);
+    for (let i = 0; i < 60; i++) AB.step(a, 1 / 60);
+    const gain = (m.hp - hp0) / m.max;
+    assert.ok(gain > 0.03 && gain < 0.05, `heals about 4% a second: ${gain}`);
+  }
 });
 
 test("nothing hurts the player's creatures while the shield is up", () => {

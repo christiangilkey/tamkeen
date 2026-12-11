@@ -37,6 +37,19 @@ export const POP_S = 1;            // after the cards close: this long more with
 export const SLIDE_S = 0.25;       // a rolling or leaping foe is drawn travelling to where its move put it
 export const HURT_S = 0.3;         // a hit foe flinches this long (its hurt strip plays across it)
 export const LEAVE_S = 1.2;        // a beaten foe's last moment on the map
+export const SECRET_NEAR = 70;     // px: coming this close to a closed secret, the player is told who guards it
+/** Each area's secrets (ADVENTURE-PLAN 7.1; prototype, kept as data so they change easily once the owner settles 7.1
+ * and W6). A secret stands somewhere quiet, guarded by `guards` of the area's own `guard` foes; beating them all opens it.
+ *   tunnel  a bramble tunnel hiding a satchel: the brambles wither and the satchel (letters and a real card, as any) is
+ *           there to open. Nothing else behind it yet (W6: story pages, waits for the owner).
+ *   fairy   a moss ring kept by a Puffcap: once it is beaten the ring glows and heals the player's creature standing in it,
+ *           `heal` of its health a second. No coins, nothing that skips a real card (the reward rules). */
+export const SECRETS = {
+  willow: [
+    { kind: "tunnel", guard: "thornhog", guards: 2, r: 0 },
+    { kind: "fairy", guard: "puffcap", guards: 1, r: 22, heal: 0.04 },
+  ],
+};
 export const PICKUP_R = 18;        // px: letters this close are picked up
 export const MAGNET_R = 56;        // ...and letters this close drift toward the creature
 export const TOUCH_R = 30;         // px: a satchel or the Waystone this close can be used
@@ -83,7 +96,9 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   };
   a.park = parkSpot(a);
   placeThings(a);
-  for (let i = 0; i < START_FOES; i++) spawn(a, pickFoe(a, true), true);
+  placeSecrets(a);
+  for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
+
   applyItems(a);
   return a;
 }
@@ -134,6 +149,39 @@ function placeThings(a) {
   }
 }
 
+/** The area's secrets (SECRETS), each away from the start and the other things, with its guards beside it. */
+function placeSecrets(a) {
+  const quiet = (p) => { // on plain ground, not in the water
+    const t = a.ground.terrainAt ? a.ground.terrainAt(a.map, p.x, p.y) : null;
+    return !t || !battlemap.WATERY.has(t.id);
+  };
+  for (const s of SECRETS[a.area] || []) {
+    let at = null;
+    for (let k = 0; k < 16 && !at; k++) {
+      const p = spotAt(a, null, { min: 320 });
+      if (p && quiet(p) && a.things.every((t) => dist(t, p) > 200)) at = p;
+    }
+    if (!at) continue;
+    const t = { id: ++a.seq, kind: s.kind, x: at.x, y: at.y, open: false, r: s.r, heal: s.heal || 0, told: false };
+    a.things.push(t);
+    if (s.kind === "tunnel") a.things.push({ id: ++a.seq, kind: "satchel", x: at.x, y: at.y + 1, open: false, hidden: true, in: t.id });
+    for (let g = 0; g < s.guards; g++) {
+      const ang = (g / s.guards) * Math.PI * 2 + a.rand(), d = 34 + a.rand() * 16;
+      const p = spotAt(a, { x: at.x + Math.cos(ang) * d, y: at.y + Math.sin(ang) * d }, { type: FOES[s.guard] ? FOES[s.guard].element : "grove" });
+      const f = p && spawn(a, s.guard, true, p);
+      if (f) f.guard = t.id;
+    }
+  }
+}
+/** Beating a secret's last guard opens it. */
+function guardDown(a, f, events) {
+  const t = a.things.find((x) => x.id === f.guard);
+  if (!t || t.open || a.foes.some((o) => o.guard === t.id && o !== f && !o.leave)) return;
+  t.open = true;
+  for (const s of a.things) if (s.in === t.id) s.hidden = false;
+  events.push({ kind: "secret", what: t.kind, thing: t.id, x: t.x, y: t.y });
+}
+
 // ---------- foes ----------
 /** The foe director's next pick: the area's locals, and the Collector's makings more often as the fog thickens. */
 function pickFoe(a, first = false) {
@@ -141,10 +189,10 @@ function pickFoe(a, first = false) {
   const list = a.rand() < (first ? 0.2 : makingShare(fog(a))) ? pool.makings : pool.locals;
   return list[Math.floor(a.rand() * list.length)];
 }
-function spawn(a, kind, start = false) {
+function spawn(a, kind, start = false, place = null) {
   const info = FOES[kind];
   if (!info) return null;
-  const at = start ? spotAt(a, null, { min: 300, type: info.element }) : outOfView(a, info.element);
+  const at = place || (start ? spotAt(a, null, { min: 300, type: info.element }) : outOfView(a, info.element));
   if (!at) return null;
   const k = A.foeScale(fog(a));
   const f = {
@@ -397,7 +445,8 @@ function hitMe(a, f, z) {
 }
 
 // ---------- the foes being hit ----------
-function hurtFoe(a, f, dmg, events, extra = {}) {
+/** A foe takes `dmg` (beaten at 0 health: letters, what it leaves, a secret it guards opened). Exported for the tests. */
+export function hurtFoe(a, f, dmg, events, extra = {}) {
   if (f.leave || dmg <= 0) return;
   f.hp = Math.max(0, f.hp - dmg);
   f.hurt = HURT_S;
@@ -421,6 +470,7 @@ function beaten(a, f, events) {
   // when beaten, each one leaves something in its place (the plan, 6.6 "When beaten")
   if (f.kind === "thornhog") a.brambles = a.brambles.filter((b) => b.foe !== f.id); // its brambles wither, opening the path
   if (f.kind === "puffcap") for (const r of a.rings) if (r.foe === f.id) { r.mine = true; r.until = Infinity; } // its ring now heals you
+  if (f.guard) guardDown(a, f, events);
   const k = A.amount(a.run.items, "kettle");
   const m = me(a);
   if (k && m && !m.fainted) m.hp = Math.min(m.max, m.hp + m.max * k);
@@ -482,6 +532,7 @@ export function nearThing(a) {
   if (!m || m.fainted || a.over) return null;
   let best = null;
   for (const t of a.things) {
+    if (t.kind === "tunnel" || t.kind === "fairy" || t.hidden) continue; // (a secret is opened by beating its guards; what it hides waits)
     if (t.kind === "satchel" && t.open) continue;
     if (t.kind === "waystone" && t.awake) continue;
     const d = dist(t, m);
@@ -596,6 +647,10 @@ export function step(a, dt) {
     if (leaf < 1 && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0 && m.cd[id] < (cdBefore[id] ?? Infinity)) m.cd[id] = Math.max(0, m.cd[id] - h * (1 / leaf - 1));
     for (const p of a.puddles) if (inst.time < p.until && Math.hypot(m.x - p.x, m.y - HIT_UP - p.y) < p.r + 4) m.slow = Math.max(m.slow || 0, 0.3);
     for (const r of a.rings) if (r.mine && Math.hypot(m.x - r.x, m.y - HIT_UP - r.y) < r.r) m.hp = Math.min(m.max, m.hp + m.max * 0.03 * h);
+    for (const t of a.things) {
+      if (t.kind === "fairy" && t.open && Math.hypot(m.x - t.x, m.y - HIT_UP - t.y) < t.r) m.hp = Math.min(m.max, m.hp + m.max * t.heal * h);
+      if ((t.kind === "fairy" || t.kind === "tunnel") && !t.open && !t.told && dist(t, m) < SECRET_NEAR) { t.told = true; events.push({ kind: "secret-near", what: t.kind, thing: t.id }); }
+    }
   }
   // hint cards: the Hint pouch brings the next one sooner
   if (inst.nextHint !== a.hintAt) {

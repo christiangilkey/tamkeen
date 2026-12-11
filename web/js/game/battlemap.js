@@ -397,7 +397,7 @@ export function canRepaint(map, tx, ty) {
 
 // ---------- drawing a map ----------
 
-const WATERY = new Set(["shallows", "deep_water", "spring", "lava", "river_stones", "falls_pool", "current_s", "current_e"]);
+export const WATERY = new Set(["shallows", "deep_water", "spring", "lava", "river_stones", "falls_pool", "current_s", "current_e"]);
 /** Dry ground a bridge can end on. */
 const dryLand = (id) => TERRAIN[id].walk && !WATERY.has(id);
 /**
