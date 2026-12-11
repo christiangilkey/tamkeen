@@ -1,0 +1,29 @@
+# Item moth_jar (16 px)
+SIZE 16 16
+A=#2e222f
+B=#323353
+C=#45293f
+D=#484a77
+E=#4d9be6
+F=#7a3045
+G=#8fd3ff
+H=#9e4539
+I=#ab947a
+J=#cd683d
+K=#fdcbb0
+.....AAAAAA.....
+....AJJJJJHA....
+....AHFFFFFA....
+....AAGGGEAA....
+...AGGGGGGGEA...
+..AGEEGGGEDDEA..
+..AGKKEDDDKKDA..
+..AGKKKCCKKKBA..
+..AGDKKCCKKDBA..
+..AGDIDCCBIDBA..
+..AGEEDDDBDBBA..
+..AEEEDDDDDDBA..
+...ADBBBBBBBA...
+....AAAAAAAA....
+................
+................

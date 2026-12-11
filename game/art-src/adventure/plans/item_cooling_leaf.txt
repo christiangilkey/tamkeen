@@ -1,0 +1,27 @@
+# Item cooling_leaf (16 px)
+SIZE 16 16
+A=#165a4c
+B=#1ebc73
+C=#239063
+D=#2e222f
+E=#4d65b4
+F=#4d9be6
+G=#8fd3ff
+H=#91db69
+I=#ffffff
+..........DD....
+........DDHHD...
+......DDHHHBBD..
+.....DHHHHBBCDD.
+....DHHHBBBBBHBD
+...DHHBBBCBBBBCD
+..DHBBBBCABBBCD.
+..DHBBBCABCBCD..
+.DHBBBCABCCAAD..
+.DHBBCABCAGGD...
+.DHBCABAAFEIED..
+.DBCABACADEEED..
+DADDAAAAD.DDD...
+AD..DDDD........
+D...............
+................

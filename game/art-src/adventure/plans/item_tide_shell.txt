@@ -1,0 +1,26 @@
+# Item tide_shell (16 px)
+SIZE 16 16
+A=#2e222f
+B=#30e1b9
+C=#753c54
+D=#8ff8e2
+E=#a24b6f
+F=#cf657f
+G=#ed8099
+H=#fca790
+................
+......AAAAA.....
+.....AHHHHGAD...
+....AHGFFFGFAB..
+...AHGFCCCEFFAB.
+..AHGFCGEECEEA..
+..AHFCFCCEECEA..
+..AHECEECCECEA..
+..AFFECEEECFCA..
+...AGFECCCECCA..
+...AFFFFEECEEEA.
+.B..AFEEEEEEECEA
+.....AAECCCCCAA.
+.......AAAAAA...
+................
+................
