@@ -24,6 +24,7 @@ import { kv, lib, now, saveLibrary, saveSettingsPatch, settings, transcripts } f
 import { driveFileId, requestSync } from "./sync.js";
 import { feature } from "./prototype.js";
 import { decodeTo16k, localLanguage, localModelLabel, localSpeed, localTier, transcribeLocal, wordsToSegments } from "./localstt.js";
+import { mend } from "./sttmend.js";
 
 const USE_KEY = "sttUse";
 const PARTIAL = (uid) => `stt_partial:${uid}`; // kv: what a long episode's last try finished (sttjob.js canResume)
@@ -249,6 +250,23 @@ export function fileKind(type, url) {
 
 const megabytes = (n) => `${Math.round(n / 1048576)} MB`;
 
+/**
+ * The provider's answer (`parsed`, from parseTranscription) with the speech it skipped sent again and filled in
+ * (sttmend.js: a DLI passage's English opening made Whisper skip the rest of its first 30 seconds). `audio` is what
+ * was sent (a Blob or bytes, decoded here only when something looks skipped), `offset` where it starts in the file.
+ * Resolves to the lines.
+ */
+async function mendSkipped(cfg, parsed, audio, language, job, offset = 0) {
+  const r = await mend({
+    segments: parsed.segments, duration: parsed.duration, offset,
+    sound: () => decodeTo16k(audio instanceof Blob ? audio : new Blob([audio])),
+    ask: async (bytes) => parseTranscription(await postAudio(cfg, { bytes, name: "again.wav", type: "audio/wav", language }, job)).segments,
+    stop: () => { if (job && job.cancelled) throw new Cancelled(); },
+  });
+  if (r.resent) countUse(cfg, r.resent);
+  return r.segments;
+}
+
 /** An episode that lives on the web: fetch it bit by bit and send it. Resolves to {segments, seconds}.
  * An MP3 is sent in pieces, each kept as it is done (kv `stt_partial:<uid>`), so a later try of the
  * same file carries on after the last piece kept instead of starting again (and paying again). */
@@ -274,7 +292,9 @@ async function hearFromWeb(cfg, uid, address, language, job) {
     const hear = async (p, extra) => {
       const data = await postAudio(cfg, { bytes: p.bytes, name: "piece.mp3", type: "audio/mpeg", language }, job, extra);
       countUse(cfg, p.seconds);
-      return parseTranscription(data, (t) => t + p.start);
+      const parsed = parseTranscription(data, (t) => t + p.start);
+      if (!parsed.duration) parsed.duration = p.seconds;
+      return { ...parsed, segments: await mendSkipped(cfg, parsed, p.bytes, language, job, p.start) };
     };
     const keep = (state) => kv.set(PARTIAL(uid), { address, model, language, total, src, at: Date.now(), ...state })
       .catch((e) => console.warn("Couldn't keep the transcript so far", e));
@@ -303,10 +323,11 @@ async function hearFromWeb(cfg, uid, address, language, job) {
   }
   const parts = await fetchWhole({ first, fetchRange, job, ctx });
   job.set("transcribing", 50);
-  const data = await postAudio(cfg, { bytes: new Blob(parts), ...fileKind(head.type, src), language }, job);
+  const blob = new Blob(parts);
+  const data = await postAudio(cfg, { bytes: blob, ...fileKind(head.type, src), language }, job);
   const parsed = parseTranscription(data);
   countUse(cfg, parsed.duration);
-  return { segments: parsed.segments, seconds: parsed.duration };
+  return { segments: await mendSkipped(cfg, parsed, blob, language, job), seconds: parsed.duration };
 }
 
 /** Left for the computer, with why (said on the episode: a file too big, or one this device can't read). */
@@ -329,7 +350,7 @@ async function hearOwnFile(cfg, ep, language, job) {
   const data = await postAudio(cfg, { bytes: file, name: `file.${ending.toLowerCase()}`, type: ep.audio_type || file.type || "video/mp4", language }, job);
   const parsed = parseTranscription(data);
   countUse(cfg, parsed.duration);
-  return { segments: parsed.segments, seconds: parsed.duration };
+  return { segments: await mendSkipped(cfg, parsed, file, language, job), seconds: parsed.duration };
 }
 
 // ------------------------------------------------------------------- written down on this device

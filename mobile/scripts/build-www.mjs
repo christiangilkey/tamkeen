@@ -330,6 +330,7 @@ const SHARED = [
   "js/tokenuse.js",
   "js/stt.js",
   "js/sttjob.js",
+  "js/sttmend.js",
   "js/components/sttsetup.js",
   "js/components/localsttpanel.js",
   "js/components/ownmodel.js",
