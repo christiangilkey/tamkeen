@@ -8,9 +8,6 @@ afe15e13	Google Drive no deixa baixar aquest fitxer: l'ha marcat com a problemà
 d2229770	Google Drive s'ha negat a enviar aquest fitxer ({0}). Torna a iniciar la sessió amb Google (Configuració) i prem Torna-ho a provar.
 02568515	La xarxa d'aquest ordinador ha bloquejat el fitxer que venia de Google Drive ({0}). Les xarxes de la feina i de l'escola sovint bloquegen la baixada de vídeos. Prova-ho al telèfon o en una altra xarxa, o demana a l'equip d'informàtica que permeti {0}.
 b127a958	La xarxa d'aquest ordinador ha enviat una pàgina pròpia en lloc del fitxer de Google Drive: bloqueja la baixada de vídeos. Prova-ho al telèfon o en una altra xarxa, o demana a l'equip d'informàtica que permeti {0}.
-ce8d1a48	El fitxer es baixa bé, però és en HEVC (H.265), que aquest navegador no pot reproduir. Chrome i Edge no poden en molts ordinadors. Reprodueix-lo al telèfon, o desa'l de nou com a MP4 amb vídeo H.264 i afegeix aquest.
-1e1e7e31	El fitxer es baixa bé, però aquest navegador no pot reproduir el seu tipus de vídeo ({0}). Reprodueix-lo al telèfon, o desa'l de nou com a MP4 amb vídeo H.264 i afegeix aquest.
-b1a0bd99	El fitxer es baixa bé de Google Drive, però aquest navegador no pot reproduir-ne el format. Reprodueix-lo al telèfon, o desa'l de nou com a MP4 amb vídeo H.264 i so AAC i afegeix aquest.
 473d51b5	Google Drive no respon bé ara mateix ({0}). Prem Torna-ho a provar d'aquí a un minut.
 52dc7bde	No s'ha pogut carregar. S'està buscant el motiu…
 437b5525	No s'ha pogut carregar el vídeo. Prem Torna-ho a provar, o reprodueix-lo al telèfon.

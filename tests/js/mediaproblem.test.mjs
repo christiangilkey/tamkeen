@@ -47,7 +47,13 @@ test("what's said: blocked, signed out, gone, refused, a network's page, a forma
   assert.match(explainMediaProblem({ status: 407, type: "text/html" }), /network blocked the file/, "a proxy asking for its own sign-in");
   assert.match(explainMediaProblem({ status: 200, type: "text/html", bytes: bytes("<html>Access denied</html>") }), /sent a page of its own in place of the file/);
   assert.match(explainMediaProblem({ status: 206, type: "video/mp4", bytes: mp4("hvc1") }, { codec: "hevc" }), /HEVC \(H\.265\), which this browser can't play/);
-  assert.match(explainMediaProblem({ status: 206, type: "video/mp4", bytes: mp4("av01") }, { codec: "av1" }), /its kind of video \(AV1\)/);
+  // In plain words (the owner, 2026-12-10): the phone's setting, never "save it as H.264".
+  for (const codec of ["hevc", "av1", "h264"]) {
+    const said = explainMediaProblem({ status: 206, type: "video/mp4", bytes: mp4("hvc1") }, { codec });
+    assert.match(said, /Settings > Camera > Formats > Most Compatible\) and add the video again\./);
+    assert.doesNotMatch(said, /H\.264|AAC/);
+  }
+  assert.match(explainMediaProblem({ status: 206, type: "video/mp4", bytes: mp4("av01") }, { codec: "av1" }), /this kind of video \(AV1\)/);
   assert.match(explainMediaProblem({ status: 206, type: "video/mp4", bytes: mp4("avc1") }, { codec: "h264" }), /downloads fine from Google Drive, but this browser can't play its format/);
   assert.match(explainMediaProblem({ status: 503, type: "application/json" }), /isn't answering properly just now \(503\)/);
   assert.match(explainMediaProblem(null, { offline: true }), /You're offline/);

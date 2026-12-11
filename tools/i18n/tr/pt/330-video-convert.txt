@@ -1,0 +1,8 @@
+# Phone videos converted so computers play them (prototype video_convert) and the can't-play messages in plain words, 2026-12-10
+59c16e19	Este vídeo está em HEVC (H.265), que este navegador não consegue reproduzir: o Chrome e o Edge não conseguem em muitos computadores. Ele toca no seu celular. Para resolver aqui, configure o celular para filmar no formato comum (iPhone: Ajustes > Câmera > Formatos > Mais Compatível) e adicione o vídeo de novo.
+770f3a93	Este navegador não consegue reproduzir este tipo de vídeo ({0}). Talvez toque no seu celular. Para resolver aqui, configure o celular para filmar no formato comum (iPhone: Ajustes > Câmera > Formatos > Mais Compatível) e adicione o vídeo de novo.
+ed3d1d59	O arquivo é baixado do Google Drive sem problemas, mas este navegador não consegue reproduzir o formato dele. Tente no seu celular. Se for um vídeo que você filmou, configure o celular para filmar no formato comum (iPhone: Ajustes > Câmera > Formatos > Mais Compatível) e adicione o vídeo de novo.
+31b9dc07	Criando uma cópia que os computadores reproduzem: {0}%
+53c92f11	Adicionado como estava
+30592530	Este vídeo está em HEVC (H.265) e este aparelho não conseguiu convertê-lo, então ele foi adicionado como estava: toca em celulares, mas não em muitos computadores. Para resolver, adicione o vídeo pelo celular que o filmou, ou configure esse celular para filmar no formato comum (iPhone: Ajustes > Câmera > Formatos > Mais Compatível) e adicione-o de novo.
+4c5f39db	Interrompido. O vídeo não foi adicionado.

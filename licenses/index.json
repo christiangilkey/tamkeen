@@ -46,5 +46,6 @@
   {"name": "Piper and its voices: card voices made on this computer (optional download)", "license": "MIT; voices CC0 / CC BY / CC BY-SA / public domain; eSpeak NG GPL-3.0", "file": "piper.txt", "on": ["desktop"]},
   {"name": "Transformers.js (Conversation’s understanding model)", "license": "Apache 2.0", "file": "transformers-js.txt"},
   {"name": "ONNX Runtime Web", "license": "MIT", "file": "onnxruntime-web.txt"},
-  {"name": "multilingual-e5-small (understanding model, downloaded on request)", "license": "MIT", "file": "multilingual-e5-small.txt"}
+  {"name": "multilingual-e5-small (understanding model, downloaded on request)", "license": "MIT", "file": "multilingual-e5-small.txt"},
+  {"name": "Mediabunny: phone videos converted so computers play them", "license": "MPL 2.0", "file": "mediabunny.txt"}
 ]

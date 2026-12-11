@@ -386,6 +386,7 @@ export async function render(view, { feedId: routeFeed, query }) {
         <div class="upload-status" id="upload-status" hidden>
           <div class="small"><span id="upload-name"></span> <span class="muted" id="upload-pct"></span></div>
           <div class="progress"><i id="upload-bar"></i></div>
+          <button type="button" class="ghost" id="upload-cancel" hidden>Cancel</button>
         </div>
         <div class="episodes" id="episodes"></div>
         <div class="row" style="justify-content:center;margin-top:12px"><button type="button" id="more" hidden>Load more</button></div>
@@ -2103,22 +2104,41 @@ export async function render(view, { feedId: routeFeed, query }) {
     btn.disabled = true;
     box.hidden = false;
     $("#upload-name").textContent = file.name;
-    const paint = (frac) => {
-      $("#upload-pct").textContent = `${Math.round(frac * 100)}%`;
+    // (prototype video_convert: a phone's HEVC video is first made into a copy computers play, which can be stopped)
+    const stopper = new AbortController();
+    const cancel = $("#upload-cancel");
+    cancel.onclick = () => { cancel.disabled = true; stopper.abort(); };
+    const paint = (frac, stage) => {
+      const pct = Math.round(frac * 100);
+      cancel.hidden = stage !== "convert";
+      $("#upload-pct").textContent = stage === "convert" ? t("Making a copy computers can play: {0}%", pct) : `${pct}%`;
       $("#upload-bar").style.width = `${frac * 100}%`;
     };
     paint(0);
     try {
-      const ep = await uploadVideo(file, paint);
+      const ep = await uploadVideo(file, paint, { signal: stopper.signal });
       toast(`Added “${ep.title}”. ${ep.note || "It's being transcribed now."}`);
+      if (ep.kept) keptBox(ep.kept); // (too long for a toast, which shows for a second)
       if (await keptInMyFiles(ep)) scheduleReload();
       else { location.hash = `#/feed/${ep.feed_id}`; scheduleReload(); }
     } catch (err) {
-      toast(err.message, { error: true });
+      toast(err.message, { error: !err.cancelled });
     } finally {
       btn.disabled = false;
       box.hidden = true;
+      cancel.hidden = true;
+      cancel.disabled = false;
     }
+  }
+  /** Prototype video_convert: why a phone's HEVC video was added as it was, in a box with OK (it needs reading). */
+  function keptBox(text) {
+    const m = openModal({ title: t("Added as it was") });
+    const p = h(`<p class="muted confirm-text"></p>`);
+    p.textContent = text;
+    const row = h(`<div class="confirm-buttons"><button type="button" class="primary">OK</button></div>`);
+    row.firstElementChild.onclick = () => m.close();
+    m.body.append(p, row);
+    row.firstElementChild.focus();
   }
   // Files dropped on the tab showing (prototype drag_drop, filedrop.js): the same import as its + button, with the
   // same kinds of file. My files has its own (components/lessonpanel.js); other tabs take no files.

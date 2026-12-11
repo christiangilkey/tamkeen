@@ -8,9 +8,6 @@ afe15e13	Google Drive no permite descargar este archivo: lo ha marcado como prob
 d2229770	Google Drive se ha negado a enviar este archivo ({0}). Vuelve a iniciar sesión con Google (Ajustes) y pulsa Intentar de nuevo.
 02568515	La red de este ordenador ha bloqueado el archivo que venía de Google Drive ({0}). Las redes del trabajo y de los centros de estudio suelen bloquear la descarga de vídeos. Pruébalo en tu teléfono o en otra red, o pide a tu equipo de informática que permita {0}.
 b127a958	La red de este ordenador ha enviado una página propia en lugar del archivo de Google Drive: bloquea la descarga de vídeos. Pruébalo en tu teléfono o en otra red, o pide a tu equipo de informática que permita {0}.
-ce8d1a48	El archivo se descarga bien, pero está en HEVC (H.265), que este navegador no puede reproducir. Chrome y Edge no pueden en muchos ordenadores. Reprodúcelo en tu teléfono, o guárdalo de nuevo como MP4 con vídeo H.264 y añade ese.
-1e1e7e31	El archivo se descarga bien, pero este navegador no puede reproducir su tipo de vídeo ({0}). Reprodúcelo en tu teléfono, o guárdalo de nuevo como MP4 con vídeo H.264 y añade ese.
-b1a0bd99	El archivo se descarga bien desde Google Drive, pero este navegador no puede reproducir su formato. Reprodúcelo en tu teléfono, o guárdalo de nuevo como MP4 con vídeo H.264 y sonido AAC y añade ese.
 473d51b5	Google Drive no está respondiendo bien ahora mismo ({0}). Pulsa Intentar de nuevo dentro de un minuto.
 52dc7bde	No se pudo cargar. Averiguando por qué…
 437b5525	No se pudo cargar el vídeo. Pulsa Intentar de nuevo o reprodúcelo en tu teléfono.

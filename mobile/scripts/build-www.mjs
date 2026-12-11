@@ -264,6 +264,10 @@ const SHARED = [
   "js/components/selectsheet.js",
   "js/filedrop.js",
   "js/mediaproblem.js",
+  "js/videoconvert.js",
+  "js/videoconvert-core.js",
+  "js/videoconvert-worker.js",
+  "js/vendor/mediabunny",
   "js/components/troubleshoot.js",
   "js/components/tour.js",
   "js/components/firstlines.js", // (three lines on the first visit)

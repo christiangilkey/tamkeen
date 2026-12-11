@@ -1,0 +1,8 @@
+# Phone videos converted so computers play them (prototype video_convert) and the can't-play messages in plain words, 2026-12-10
+59c16e19	Aquest vídeo és en HEVC (H.265), que aquest navegador no pot reproduir: Chrome i Edge no poden en molts ordinadors. Es reprodueix al telèfon. Per arreglar-ho aquí, configura el telèfon perquè gravi en el format habitual (iPhone: Configuració > Càmera > Formats > Més compatible) i torna a afegir el vídeo.
+770f3a93	Aquest navegador no pot reproduir aquest tipus de vídeo ({0}). Potser es reprodueix al telèfon. Per arreglar-ho aquí, configura el telèfon perquè gravi en el format habitual (iPhone: Configuració > Càmera > Formats > Més compatible) i torna a afegir el vídeo.
+ed3d1d59	El fitxer es baixa bé de Google Drive, però aquest navegador no pot reproduir-ne el format. Prova-ho al telèfon. Si és un vídeo que has gravat tu, configura el telèfon perquè gravi en el format habitual (iPhone: Configuració > Càmera > Formats > Més compatible) i torna a afegir el vídeo.
+31b9dc07	S'està fent una còpia que els ordinadors poden reproduir: {0}%
+53c92f11	Afegit tal com era
+30592530	Aquest vídeo és en HEVC (H.265) i aquest dispositiu no l'ha pogut convertir, així que s'ha afegit tal com era: es reprodueix als telèfons, però no a molts ordinadors. Per arreglar-ho, afegeix el vídeo des del telèfon que el va gravar, o configura aquest telèfon perquè gravi en el format habitual (iPhone: Configuració > Càmera > Formats > Més compatible) i torna a afegir-lo.
+4c5f39db	Aturat. El vídeo no s'ha afegit.

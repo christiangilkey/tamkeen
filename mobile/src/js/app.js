@@ -1241,8 +1241,11 @@ export function ownFilesBlocked() {
 /** Upload a video or audio file to Drive; the computer transcribes it on its next sync (or this phone, with
  *  cloud transcription). `book` ({key, title}): a chapter of an audiobook of the user's own (audiobooks.js);
  *  `transcribe: false` leaves it for later. `title`: the item's name instead of the file's; `recording`: made
- *  with Library → My audio → Listen (web/js/listenrec.js), always audio, `duration` its length in seconds. */
-export async function uploadVideo(file, onProgress, { book = null, transcribe = true, title = "", recording = false, duration = null, lesson = false } = {}) {
+ *  with Library → My audio → Listen (web/js/listenrec.js), always audio, `duration` its length in seconds.
+ *  Prototype video_convert: a phone's HEVC video is first made into H.264 here (videoconvert.js), with
+ * `onProgress(fraction, "convert")` as it goes and `signal` (an AbortSignal) to stop it; the result's `kept` says
+ *  why one couldn't be (added as it was). */
+export async function uploadVideo(file, onProgress, { book = null, transcribe = true, title = "", recording = false, duration = null, lesson = false, signal = null } = {}) {
   if (isAudibleFile(file.name)) throw new Error(AUDIBLE_MESSAGE); // copy-protected: never opened
   if (ownFilesBlocked()) throw new Error(ownFilesBlocked());
   // Video or audio: the file's type decides (the same button path serves both).
@@ -1251,10 +1254,12 @@ export async function uploadVideo(file, onProgress, { book = null, transcribe = 
   if (recording && !audioExt) throw new Error("That recording couldn't be read. Try again.");
   const audio = !!audioExt || (file.type || "").startsWith("audio/");
   if ((book || lesson) && !audio) throw new Error("Choose audio files (MP3, M4B, M4A, AAC, OGG, Opus, FLAC, WAV…).");
-  const ext = audio ? audioExt : (file.name.match(VIDEO_EXT) || [])[1];
-  if (!audio && !ext && !(file.type || "").startsWith("video/")) {
+  if (!audio && !(file.name.match(VIDEO_EXT) || [])[1] && !(file.type || "").startsWith("video/")) {
     throw new Error("Choose a video file (MP4, MOV, WebM, MKV, AVI, 3GP) or an audio file (MP3, M4A, M4B, WAV, OGG, Opus, FLAC, AAC).");
   }
+  let kept = "";
+  if (!audio) ({ file, kept } = await convertHevc(file, onProgress, signal));
+  const ext = audio ? audioExt : (file.name.match(VIDEO_EXT) || [])[1];
   const suffix = `.${(ext || (audio ? "mp3" : "mp4")).toLowerCase()}`;
   // (An audio file's type from its name, as the computer gives it: an .m4b audiobook is AAC in an MP4 box,
   // whatever type the device says, if any.)
@@ -1269,7 +1274,26 @@ export async function uploadVideo(file, onProgress, { book = null, transcribe = 
   await kv.set("drive_files", files);
   const name = String(title || "").replace(/\s+/g, " ").trim().slice(0, 300) || file.name.replace(/\.[^.]+$/, "") || (audio ? "Audio" : "Video");
   const ep = await addUploadedVideo({ uid, title: name, driveName, mime, duration: length, audio, file, book, transcribe, lesson: !!lesson });
-  return { ...ep, note: ep.here ? "It's being transcribed now." : "Your computer transcribes it the next time it syncs." };
+  return { ...ep, kept, note: ep.here ? "It's being transcribed now." : "Your computer transcribes it the next time it syncs." };
+}
+
+/** Prototype video_convert (the owner's pick A, 2026-12-10): a video filmed in HEVC (H.265), which many computers
+ * can't play, made into an H.264 MP4 on this device before it goes to Drive; only the copy is kept. Gives
+ * { file, kept }: the file to add, and why it is the original after all ("" when converted or not HEVC). Stopping
+ * it stops the adding. */
+async function convertHevc(file, onProgress, signal) {
+  const { feature } = await import("./prototype.js");
+  if (!feature("video_convert")) return { file, kept: "" };
+  const conv = await import("./videoconvert.js");
+  if ((await conv.fileVideoCodec(file)) !== "hevc") return { file, kept: "" };
+  try {
+    const copy = await conv.convertForComputers(file, { signal, onProgress: (f) => onProgress && onProgress(f, "convert") });
+    if (onProgress) onProgress(0);
+    return { file: copy, kept: "" };
+  } catch (err) {
+    if (err && err.code === "cancel") throw Object.assign(new Error("Stopped. The video wasn't added."), { cancelled: true });
+    return { file, kept: conv.keptMessage(err && err.code) };
+  }
 }
 
 // ---------- exports (share sheet) ----------

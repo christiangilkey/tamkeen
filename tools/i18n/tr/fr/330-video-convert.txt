@@ -1,0 +1,8 @@
+# Phone videos converted so computers play them (prototype video_convert) and the can't-play messages in plain words, 2026-12-10
+59c16e19	Cette vidéo est en HEVC (H.265), que ce navigateur ne peut pas lire : Chrome et Edge ne le peuvent pas sur beaucoup d'ordinateurs. Elle se lit sur votre téléphone. Pour régler cela ici, réglez votre téléphone pour filmer au format habituel (iPhone : Réglages > Appareil photo > Formats > Le plus compatible) et ajoutez à nouveau la vidéo.
+770f3a93	Ce navigateur ne peut pas lire ce type de vidéo ({0}). Elle se lit peut-être sur votre téléphone. Pour régler cela ici, réglez votre téléphone pour filmer au format habituel (iPhone : Réglages > Appareil photo > Formats > Le plus compatible) et ajoutez à nouveau la vidéo.
+ed3d1d59	Le fichier se télécharge bien depuis Google Drive, mais ce navigateur ne peut pas lire son format. Essayez-le sur votre téléphone. Si c'est une vidéo que vous avez filmée, réglez votre téléphone pour filmer au format habituel (iPhone : Réglages > Appareil photo > Formats > Le plus compatible) et ajoutez à nouveau la vidéo.
+31b9dc07	Création d'une copie lisible par les ordinateurs : {0} %
+53c92f11	Ajoutée telle quelle
+30592530	Cette vidéo est en HEVC (H.265) et cet appareil n'a pas pu la convertir, elle a donc été ajoutée telle quelle : elle se lit sur les téléphones, mais pas sur beaucoup d'ordinateurs. Pour régler cela, ajoutez la vidéo depuis le téléphone qui l'a filmée, ou réglez ce téléphone pour filmer au format habituel (iPhone : Réglages > Appareil photo > Formats > Le plus compatible) et ajoutez-la à nouveau.
+4c5f39db	Arrêté. La vidéo n'a pas été ajoutée.

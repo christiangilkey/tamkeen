@@ -1,0 +1,8 @@
+# Phone videos converted so computers play them (prototype video_convert) and the can't-play messages in plain words, 2026-12-10
+59c16e19	Nasa HEVC (H.265) ang video na ito, na hindi kayang i-play ng browser na ito: hindi ito kaya ng Chrome at Edge sa maraming computer. Napi-play ito sa iyong phone. Para maayos ito dito, i-set ang iyong phone na mag-film sa karaniwang format (iPhone: Settings > Camera > Formats > Most Compatible) at idagdag ulit ang video.
+770f3a93	Hindi kayang i-play ng browser na ito ang ganitong uri ng video ({0}). Baka napi-play ito sa iyong phone. Para maayos ito dito, i-set ang iyong phone na mag-film sa karaniwang format (iPhone: Settings > Camera > Formats > Most Compatible) at idagdag ulit ang video.
+ed3d1d59	Maayos na nada-download ang file mula sa Google Drive, pero hindi kayang i-play ng browser na ito ang format nito. Subukan ito sa iyong phone. Kung video ito na ikaw ang nag-film, i-set ang iyong phone na mag-film sa karaniwang format (iPhone: Settings > Camera > Formats > Most Compatible) at idagdag ulit ang video.
+31b9dc07	Gumagawa ng kopyang napi-play ng mga computer: {0}%
+53c92f11	Idinagdag nang walang binago
+30592530	Nasa HEVC (H.265) ang video na ito at hindi ito na-convert ng device na ito, kaya idinagdag ito nang walang binago: napi-play ito sa mga phone pero hindi sa maraming computer. Para maayos ito, idagdag ang video mula sa phone na ginamit sa pag-film, o i-set ang phone na iyon na mag-film sa karaniwang format (iPhone: Settings > Camera > Formats > Most Compatible) at idagdag ito ulit.
+4c5f39db	Itinigil. Hindi naidagdag ang video.

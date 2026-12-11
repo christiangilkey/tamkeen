@@ -1,0 +1,8 @@
+# Phone videos converted so computers play them (prototype video_convert) and the can't-play messages in plain words, 2026-12-10
+59c16e19	Naa sa HEVC (H.265) kini nga video, nga dili ma-play niini nga browser: dili kini kaya sa Chrome ug Edge sa daghang computer. Ma-play kini sa imong phone. Aron maayo kini dinhi, i-set ang imong phone nga mag-film sa naandang format (iPhone: Settings > Camera > Formats > Most Compatible) ug idugang pag-usab ang video.
+770f3a93	Dili ma-play niini nga browser kining klase sa video ({0}). Basin ma-play kini sa imong phone. Aron maayo kini dinhi, i-set ang imong phone nga mag-film sa naandang format (iPhone: Settings > Camera > Formats > Most Compatible) ug idugang pag-usab ang video.
+ed3d1d59	Maayo nga ma-download ang file gikan sa Google Drive, apan dili ma-play niini nga browser ang format niini. Sulayi kini sa imong phone. Kon video kini nga ikaw ang nag-film, i-set ang imong phone nga mag-film sa naandang format (iPhone: Settings > Camera > Formats > Most Compatible) ug idugang pag-usab ang video.
+31b9dc07	Naghimo og kopya nga ma-play sa mga computer: {0}%
+53c92f11	Gidugang sama sa kaniadto
+30592530	Naa sa HEVC (H.265) kini nga video ug wala kini ma-convert niini nga device, mao nga gidugang kini sama sa kaniadto: ma-play kini sa mga phone apan dili sa daghang computer. Aron maayo kini, idugang ang video gikan sa phone nga gigamit sa pag-film, o i-set kana nga phone nga mag-film sa naandang format (iPhone: Settings > Camera > Formats > Most Compatible) ug idugang kini pag-usab.
+4c5f39db	Gihunong. Wala madugang ang video.

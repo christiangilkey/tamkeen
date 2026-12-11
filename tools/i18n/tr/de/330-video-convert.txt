@@ -1,0 +1,8 @@
+# Phone videos converted so computers play them (prototype video_convert) and the can't-play messages in plain words, 2026-12-10
+59c16e19	Dieses Video ist in HEVC (H.265), das dieser Browser nicht abspielen kann: Chrome und Edge können das auf vielen Computern nicht. Auf deinem Handy läuft es. Um das hier zu beheben, stell dein Handy so ein, dass es im üblichen Format filmt (iPhone: Einstellungen > Kamera > Formate > Maximale Kompatibilität), und füge das Video noch einmal hinzu.
+770f3a93	Dieser Browser kann diese Art von Video ({0}) nicht abspielen. Auf deinem Handy läuft es vielleicht. Um das hier zu beheben, stell dein Handy so ein, dass es im üblichen Format filmt (iPhone: Einstellungen > Kamera > Formate > Maximale Kompatibilität), und füge das Video noch einmal hinzu.
+ed3d1d59	Die Datei lässt sich aus Google Drive herunterladen, aber dieser Browser kann ihr Format nicht abspielen. Versuch es auf deinem Handy. Wenn du das Video selbst gefilmt hast, stell dein Handy so ein, dass es im üblichen Format filmt (iPhone: Einstellungen > Kamera > Formate > Maximale Kompatibilität), und füge das Video noch einmal hinzu.
+31b9dc07	Kopie für Computer wird erstellt: {0} %
+53c92f11	Unverändert hinzugefügt
+30592530	Dieses Video ist in HEVC (H.265), und dieses Gerät konnte es nicht umwandeln, daher wurde es unverändert hinzugefügt: Es läuft auf Handys, aber auf vielen Computern nicht. Um das zu beheben, füge das Video von dem Handy hinzu, mit dem es gefilmt wurde, oder stell dieses Handy so ein, dass es im üblichen Format filmt (iPhone: Einstellungen > Kamera > Formate > Maximale Kompatibilität), und füge es noch einmal hinzu.
+4c5f39db	Abgebrochen. Das Video wurde nicht hinzugefügt.

@@ -1,0 +1,8 @@
+# Phone videos converted so computers play them (prototype video_convert) and the can't-play messages in plain words, 2026-12-10
+59c16e19	Questo video è in HEVC (H.265), che questo browser non può riprodurre: Chrome ed Edge non ci riescono su molti computer. Sul telefono si riproduce. Per risolvere qui, imposta il telefono per registrare nel formato abituale (iPhone: Impostazioni > Fotocamera > Formati > Più compatibile) e aggiungi di nuovo il video.
+770f3a93	Questo browser non può riprodurre questo tipo di video ({0}). Sul telefono potrebbe riprodursi. Per risolvere qui, imposta il telefono per registrare nel formato abituale (iPhone: Impostazioni > Fotocamera > Formati > Più compatibile) e aggiungi di nuovo il video.
+ed3d1d59	Il file si scarica correttamente da Google Drive, ma questo browser non può riprodurne il formato. Provalo sul telefono. Se è un video che hai registrato tu, imposta il telefono per registrare nel formato abituale (iPhone: Impostazioni > Fotocamera > Formati > Più compatibile) e aggiungi di nuovo il video.
+31b9dc07	Creazione di una copia riproducibile sui computer: {0}%
+53c92f11	Aggiunto così com'è
+30592530	Questo video è in HEVC (H.265) e questo dispositivo non è riuscito a convertirlo, quindi è stato aggiunto così com'è: si riproduce sui telefoni ma non su molti computer. Per risolvere, aggiungi il video dal telefono con cui è stato registrato, oppure imposta quel telefono per registrare nel formato abituale (iPhone: Impostazioni > Fotocamera > Formati > Più compatibile) e aggiungilo di nuovo.
+4c5f39db	Interrotto. Il video non è stato aggiunto.
