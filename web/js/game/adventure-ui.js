@@ -37,6 +37,10 @@ const STYLE = `
 @media (min-width: 900px) { .live-wrap.rp-on > .lb { height: 100%; } }
 .adv-end-list { display: flex; flex-wrap: wrap; gap: 4px 8px; justify-content: center; }
 .adv-end-list span { padding: 2px 8px; border-radius: 10px; background: rgba(199, 220, 208, .12); }
+.adv-ico { width: 16px; height: 16px; image-rendering: pixelated; vertical-align: -3px; }
+.adv-end-list .adv-ico { margin-right: 4px; }
+.adv-bag { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 1px 3px; vertical-align: -3px; }
+.adv-bag small { font-size: .75em; margin-left: -1px; }
 `;
 function addStyle() {
   if (document.getElementById("adv-style")) return;
@@ -44,6 +48,17 @@ function addStyle() {
   s.id = "adv-style";
   s.textContent = STYLE;
   document.head.append(s);
+}
+
+/** An item's 16 x 16 icon (game-art/adventure/items/<id>.png); if it has none yet, its name in place of it. */
+function itemIcon(id) {
+  const it = A.itemById(id);
+  const name = it ? t(it.name) : id;
+  const img = h(`<img class="adv-ico" alt="" width="16" height="16">`);
+  img.alt = name; img.title = name;
+  img.addEventListener("error", () => img.replaceWith(document.createTextNode(name)), { once: true });
+  img.src = `game-art/adventure/items/${id}.png`;
+  return img;
 }
 
 /** Start a run (from the Battle screen's Adventure block). `close` closes the sheet first. */
@@ -128,7 +143,7 @@ function summary(a, lines) {
   const ids = Object.keys(r.items);
   if (ids.length) {
     const list = h(`<div class="adv-end-list"></div>`);
-    for (const id of ids) { const s = document.createElement("span"); const it = A.itemById(id); s.textContent = `${t(it.name)}${r.items[id] > 1 ? ` ×${r.items[id]}` : ""}`; list.append(s); }
+    for (const id of ids) { const s = document.createElement("span"); const it = A.itemById(id); s.append(itemIcon(id), `${t(it.name)}${r.items[id] > 1 ? ` ×${r.items[id]}` : ""}`); list.append(s); }
     const head = document.createElement("div");
     head.textContent = t("Items this run (they stay in the run; the Item book remembers them):");
     lines.append(head, list);
@@ -212,12 +227,19 @@ function makeHud(a) {
     place();
     const adv = v.adv;
     const items = Object.values(adv.items).reduce((s, n) => s + n, 0);
-    const key = `${adv.label}|${adv.level}|${adv.letters}|${items}|${adv.near ? adv.near.thing + ":" + adv.near.can + ":" + adv.near.cards + ":" + adv.near.letters : ""}|${!!dock}`;
+    const key = `${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${adv.near ? adv.near.thing + ":" + adv.near.can + ":" + adv.near.cards + ":" + adv.near.letters : ""}|${!!dock}`;
     if (key === shown) return;
     shown = key;
     line.querySelector(".adv-fog").textContent = t("{0} · foe level {1}", t(adv.label), adv.level);
     line.querySelector(".adv-letters").textContent = t("{0} loose letters", adv.letters);
-    line.querySelector(".adv-items").textContent = items ? ` · ${items === 1 ? t("1 item") : t("{0} items", items)}` : "";
+    const bagEl = line.querySelector(".adv-items"); // the run's items as their icons (a count by each one held twice or more)
+    bagEl.replaceChildren();
+    if (items) {
+      const bag = h(`<span class="adv-bag"></span>`);
+      bag.setAttribute("aria-label", items === 1 ? t("1 item") : t("{0} items", items));
+      for (const [id, n] of Object.entries(adv.items)) { bag.append(itemIcon(id)); if (n > 1) { const c = document.createElement("small"); c.textContent = `×${n}`; bag.append(c); } }
+      bagEl.append(" · ", bag);
+    }
     near = adv.near;
     btn.hidden = !near || !!dock;
     if (near) {

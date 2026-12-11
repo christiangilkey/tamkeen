@@ -198,7 +198,15 @@ export function advDrawer({ ctx, want, bossFrame }) {
   /** Loose letters on the ground, bobbing and glinting; an item dropped by a foe. */
   function drop(d, now) {
     const x = Math.round(d.x), y = Math.round(d.y) - 4 - Math.round(Math.abs(Math.sin(now / 240 + d.id)) * 2);
-    if (d.kind === "item") { ctx.fillStyle = R64.ink; ctx.fillRect(x - 5, y - 5, 10, 10); ctx.fillStyle = R64.sand; ctx.fillRect(x - 4, y - 4, 8, 8); return; }
+    if (d.kind === "item") {
+      const icon = want(`adventure/items/${d.item}.png`); // its own 16 x 16 icon, a soft glint under it
+      if (icon) {
+        ctx.fillStyle = rgba(R64.gold, 0.25 + 0.15 * Math.sin(now / 200 + d.id));
+        ctx.beginPath(); ctx.ellipse(x, y + 7, 7, 2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.drawImage(icon, x - 8, y - 8, 16, 16);
+      } else { ctx.fillStyle = R64.ink; ctx.fillRect(x - 5, y - 5, 10, 10); ctx.fillStyle = R64.sand; ctx.fillRect(x - 4, y - 4, 8, 8); }
+      return;
+    }
     const art = strip("adventure/letters.png");
     if (art) ctx.drawImage(art.img, (d.shape % art.n) * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size / 2, art.size, art.size);
     else {
