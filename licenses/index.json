@@ -4,7 +4,7 @@
   {"name": "faster-whisper", "license": "MIT", "file": "faster-whisper.txt", "on": ["desktop"]},
   {"name": "CTranslate2", "license": "MIT", "file": "ctranslate2.txt", "on": ["desktop"]},
   {"name": "mlx-whisper / MLX (Apple Silicon builds)", "license": "MIT", "file": "mlx-whisper.txt", "on": ["desktop"]},
-  {"name": "FFmpeg (via PyAV)", "license": "LGPL v2.1 or later", "file": "ffmpeg.txt", "on": ["desktop"]},
+  {"name": "FFmpeg (via PyAV), with x264 and x265", "license": "LGPL v3 or later; x264 and x265 GPL v2 or later", "file": "ffmpeg.txt", "on": ["desktop"]},
   {"name": "PyAV", "license": "BSD 3-Clause", "file": "pyav.txt", "on": ["desktop"]},
   {"name": "Silero VAD", "license": "MIT", "file": "silero-vad.txt", "on": ["desktop"]},
   {"name": "Noto Naskh Arabic font", "license": "SIL Open Font License 1.1", "file": "noto-naskh-arabic.txt"},
