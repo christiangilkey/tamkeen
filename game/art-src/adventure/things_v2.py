@@ -205,38 +205,39 @@ def satchel(rows, wisp=None):
 
 
 # ================================================================ Loose letters: six letters the Forgetting shook loose
-# from words, small Muffle glyphs in 2 px strokes (a tent, a curl, a hook, a zigzag, a ring with a tail, a fork), so
-# each reads as a letter, never a coin. Violet #a884f3, its down-right edges #905ea9, a #eaaded glint top left, the
-# one outline round it all. 12 x 12, one shape a frame.
+# from words. They are the Muffles' own forgotten script, copied stroke for stroke from web/game-art/muffle/glyphs.png
+# (the top 7 x 7 of six of its 12 glyphs), never our letters: the owner had that script drawn so no symbol looks like a
+# real letter, and the game is played in 18 languages. Violet #a884f3 strokes, #905ea9 on the side away from the light,
+# a #eaaded glint on the top-left stroke, the one outline round every stroke. 12 x 12, one glyph a frame.
 LETTERS = [
-    ["............", ".....xx.....", "....xxxx....", "...xx..xx...", "...xx..xx...", "..xxxxxxxx..",
-     "..xx....xx..", "..xx....xx..", ".xxx....xxx.", "............", "............", "............"],
-    ["............", "....xxxx....", "...xxxxxx...", "..xx....xx..", "..xx..xxxx..", "..xx..xx....",
-     "..xx........", "...xxxxxx...", "....xxxxx...", "............", "............", "............"],
-    ["............", "...xxxxxx...", "...xxxxxx...", "......xx....", "......xx....", "......xx....",
-     ".xx...xx....", ".xxx.xxx....", "..xxxxx.....", "............", "............", "............"],
-    ["............", "..xxxxxxx...", "..xxxxxxx...", ".......xx...", ".....xxx....", "....xxx.....",
-     "...xx.......", "...xxxxxxx..", "...xxxxxxx..", "............", "............", "............"],
-    ["............", "....xxxx....", "...xxxxxx...", "..xx....xx..", "..xx....xx..", "..xx....xx..",
-     "...xxxxxx...", "....xxxxxx..", "........xxx.", "............", "............", "............"],
-    ["............", ".xx..xx..xx.", ".xx..xx..xx.", ".xx..xx..xx.", "..xxxxxxxx..", "...xxxxxx...",
-     ".....xx.....", ".....xx.....", "....xxxx....", "............", "............", "............"],
+    ["............", "............", "....xxx.....", "...x...x....", "..x..x..x...", "..x.x.x.x...",
+     "..x..x..x...", "...x...x....", "....xxx.....", "............", "............", "............"],   # the eye (glyph 0)
+    ["............", "............", "...xx.xx....", "..x..x..x...", "..x.....x...", "...x...x....",
+     "....x.x.....", ".....x......", ".....x......", "............", "............", "............"],   # the heart (glyph 4)
+    ["............", "............", "..xxx.......", "..x.x.......", "..xxxxxxx...", "......x.x...",
+     "......xxx...", "....x.......", "....x.......", "............", "............", "............"],   # the step (glyph 5)
+    ["............", "............", "...x...x....", "..xxx.xxx...", "...x...x....", ".....x......",
+     "...x...x....", "..xxx.xxx...", "...x...x....", "............", "............", "............"],   # the four crosses (glyph 7)
+    ["............", "............", "..xxxxxxx...", "..x.....x...", "..x.xxx.x...", "..x.x.x.x...",
+     "..x.x...x...", "..x.xxxxx...", "..x.........", "............", "............", "............"],   # the key (glyph 10)
+    ["............", "............", "...x...x....", "..x.x.x.x...", "...x...x....", ".....x......",
+     "....x.x.....", "...x...x....", "....xxx.....", "............", "............", "............"],   # the cup (glyph 11)
 ]
 
 
 def letter(rows):
-    rows = ["." * len(rows[0])] + rows[:-1]                       # centred: the game bobs it about its middle
     H, W = len(rows), len(rows[0])
     on = lambda x, y: 0 <= x < W and 0 <= y < H and rows[y][x] == "x"
+    pts = [(x, y) for y in range(H) for x in range(W) if on(x, y)]
+    cx, cy = (min(x for x, _ in pts) + max(x for x, _ in pts)) / 2, (min(y for _, y in pts) + max(y for _, y in pts)) / 2
     g = [[None] * W for _ in range(H)]
-    glint = next((x, y) for y in range(H) for x in range(W) if on(x, y))
+    for x, y in pts:
+        g[y][x] = "#905ea9" if (x - cx) + (y - cy) > 2 else "#a884f3"
     for y in range(H):
         for x in range(W):
-            if on(x, y):
-                g[y][x] = "#905ea9" if not on(x + 1, y) or not on(x, y + 1) else "#a884f3"
-            elif any(on(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            if g[y][x] is None and any(on(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 g[y][x] = OUT
-    gx, gy = glint
+    gx, gy = min(pts, key=lambda p: (p[1], p[0]))
     g[gy][gx] = "#eaaded"
     return g
 

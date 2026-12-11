@@ -575,8 +575,14 @@ def wisp_off(x, y, k):
     return [(x + 2, y - 9, "^"), (x + 4, y - 8, "^")]
 
 
-GLYPHS = [(".Y.", "Y.Y", "YYY", "Y.Y"), ("YJ.", "Y.Y", "YY.", "YYY"), ("JYY", "Y..", "Y..", ".YY"),
-          ("Y.Y", "YYY", ".Y.", ".Y."), ("YYY", ".Y.", ".Y.", "YJY")]
+# The loose letters are the Muffles' own forgotten script (web/game-art/muffle/glyphs.png), never our letters: the owner
+# had that script drawn so no symbol looks like a real letter, and the game is played in 18 languages. These are its
+# glyphs cut down to 5 x 5, one stroke a pixel wide: the eye (0), the step (5), the reticle (7), the key (10), the heart (4).
+GLYPHS = [("..Y..", ".Y.Y.", "Y.J.Y", ".Y.Y.", "..Y.."),
+          ("JY...", "Y.Y..", "YYYYY", "..Y.Y", "...YY"),
+          (".J.Y.", "YY.YY", "..Y..", "YY.YY", ".Y.Y."),
+          ("JYYYY", "Y...Y", "Y.Y.Y", "Y.YYY", "Y...."),
+          (".J.Y.", "Y.Y.Y", "Y...Y", ".Y.Y.", "..Y..")]
 
 
 def glyph(x, y, n):
@@ -794,18 +800,17 @@ FOES["inkling"].update({
     "inkling_attack_3": (IN_SPLAT, INX, _IO, "Inkling hop 3: splat"),
     "inkling_hurt_1": (inkling(IN_LEGS_1, 1), IN_SHUT, _IO, "Inkling hurt 1: sags, eyes squeezed"),
     "inkling_hurt_2": (IN_IDLE_1, INX, _IO, "Inkling hurt 2"),
-    "inkling_leave_1": (IN_IDLE_1, INX, _IO, "Inkling leave 1: letters glint through the ink",
-                        {"puts": glyph(9, 15, 0) + glyph(19, 12, 3)}),
-    "inkling_leave_2": (IN_CORE, INX, _IO, "Inkling leave 2: it bursts into loose letters",
-                        {"puts": glyph(3, 10, 0) + glyph(23, 9, 3) + glyph(5, 21, 1) + glyph(24, 19, 2) + glyph(14, 6, 4)}),
-    "inkling_leave_3": (BLANK, INX, _IO, "Inkling leave 3: the letters fly apart",
-                        {"fit": False, "puts": glyph(2, 7, 0) + glyph(25, 6, 3) + glyph(2, 21, 1) + glyph(26, 18, 2)
-                         + glyph(14, 3, 4) + [(14, 23, "d"), (17, 25, "d")]}),
-    "inkling_leave_4": (BLANK, INX, _IO, "Inkling leave 4: drifting up, fading",
-                        {"fit": False, "puts": glyph(2, 4, 0) + glyph(26, 3, 3) + glyph(3, 17, 1)
-                         + [(25, 15, "J"), (15, 2, "J"), (16, 3, "%")]}),
-    "inkling_leave_5": (BLANK, INX, _IO, "Inkling leave 5: gone",
-                        {"fit": False, "puts": [(3, 2, "^"), (27, 1, "^"), (4, 14, "~")]}),
+    "inkling_leave_1": (IN_IDLE_1, INX, _IO, "Inkling leave 1: a letter glints through the ink",
+                        {"puts": glyph(10, 15, 0)}),
+    "inkling_leave_2": (IN_IDLE_1, INX, _IO, "Inkling leave 2: more letters show through",
+                        {"puts": glyph(6, 16, 1) + glyph(13, 14, 0) + glyph(21, 16, 3)}),
+    "inkling_leave_3": (IN_IDLE_1, INX, _IO, "Inkling leave 3: the letters press out of its sides",
+                        {"puts": glyph(1, 15, 1) + glyph(13, 14, 0) + glyph(26, 15, 3)}),
+    "inkling_leave_4": (IN_CORE, INX, _IO, "Inkling leave 4: it bursts into loose letters",
+                        {"puts": glyph(2, 11, 1) + glyph(23, 10, 3) + glyph(4, 21, 2) + glyph(23, 21, 4) + glyph(13, 5, 0)}),
+    "inkling_leave_5": (BLANK, INX, _IO, "Inkling leave 5: the letters fly apart",
+                        {"fit": False, "puts": glyph(1, 6, 1) + glyph(26, 5, 3) + glyph(2, 23, 2) + glyph(26, 22, 4)
+                         + glyph(13, 1, 0) + [(14, 24, "d"), (17, 26, "d")]}),
 })
 
 
@@ -837,6 +842,7 @@ def page(flip=False):
 
 
 PAGE_A, PAGE_B = page(), page(True)
+PAGE_TORN = ["".join("." if x >= 20 else c for x, c in enumerate(r)) for r in PAGE_A]   # its right end gone to letters
 FOES["page_wisp"].update({
     "page_wisp_warn_1": (PW_UP, PWX, _PWO, "Page wisp warn 1: aims, wings up"),
     "page_wisp_warn_2": (PW_UP, PWX, _PWO, "Page wisp warn 2: its edges glow", {"glow": "#6b3e75"}),
@@ -851,8 +857,11 @@ FOES["page_wisp"].update({
     "page_wisp_leave_1": (PW_DOWN, PW_BLANK, _PWO, "Page wisp leave 1: the writing fades off it"),
     "page_wisp_leave_2": (PAGE_A, PG, "cfN", "Page wisp leave 2: it unfolds into a blank page", {"fit": False}),
     "page_wisp_leave_3": (PAGE_A, PG, "cfN", "Page wisp leave 3: floats down", {"fit": False, "dy": 3}),
-    "page_wisp_leave_4": (PAGE_A, PG, "cfN", "Page wisp leave 4: floats down", {"fit": False, "dy": 6}),
-    "page_wisp_leave_5": (PAGE_A, PG, "cfN", "Page wisp leave 5: settles", {"fit": False, "dy": 9}),
+    "page_wisp_leave_4": (PAGE_TORN, PG, "cfN", "Page wisp leave 4: the page tears into loose letters",
+                          {"fit": False, "dy": 5, "puts": glyph(22, 9, 3) + glyph(25, 17, 0) + [(20, 22, "D")]}),
+    "page_wisp_leave_5": (BLANK, PG, "cfN", "Page wisp leave 5: the letters fly off; a scrap of page drifts",
+                          {"fit": False, "puts": glyph(3, 9, 4) + glyph(24, 4, 3) + glyph(26, 19, 0) + glyph(12, 21, 2)
+                           + [(15, 12, "D"), (16, 12, "D"), (16, 13, "D")]}),
 })
 
 
