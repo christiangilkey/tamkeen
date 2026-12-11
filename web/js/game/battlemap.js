@@ -136,9 +136,10 @@ export const TERRAIN_IDS = Object.keys(TERRAIN);
 // tiles behind (draw order by y). `size` is the picture in px (the art's own size wins if it differs). `kind`:
 // the obstacle it is a variety of (a birch is a kind of tree); the themes say which varieties grow where, and the
 // map picks them by region, so a stretch of woods is birches and another oaks. `frames` > 1: the picture is a strip of
-// that many frames side by side, played in a loop (propFrame), as the brazier's fire.
-const prop = (id, name, w, h, foot, kind = id, frames = 1) =>
-  ({ id, name, kind, size: [w, h], foot, frames, walk: false, shots: false, art: `battle/terrain/prop_${id}.png` });
+// that many frames side by side, played in a loop (propFrame), as the brazier's fire. `variants` > 1: the strip holds
+// that many looks first (each with its frames), one picked by where the prop stands (propVariant), as the hedges.
+const prop = (id, name, w, h, foot, kind = id, frames = 1, variants = 1) =>
+  ({ id, name, kind, size: [w, h], foot, frames, variants, walk: false, shots: false, art: `battle/terrain/prop_${id}.png` });
 const BASE_PROPS = [
   prop("boulder", "Boulder", 16, 16, 1),
   prop("rock_big", "Big rock", 32, 32, 2),
@@ -185,6 +186,9 @@ const BASE_PROPS = [
   prop("log_fallen", "Fallen tree", 48, 32, 3, "log"), prop("log_mossy", "Fallen tree", 48, 16, 3, "log"),
   prop("stump", "Stump", 16, 16, 1), prop("stump_big", "Stump", 32, 24, 2, "stump"),
   prop("stump_axe", "Stump", 16, 16, 1, "stump"), prop("stump_mossy", "Stump", 16, 16, 1, "stump"),
+  // Willow falls (Adventure): the Thornhogs' old trails grown into hedges; reeds by the water
+  prop("bramble_hedge", "Bramble hedge", 32, 16, 2, "bramble_hedge", 1, 3),
+  prop("reeds", "Reeds", 16, 32, 1, "reeds", 1, 2),
 ];
 const named = Object.fromEntries(BASE_PROPS.map((p) => [p.id, p.name]));
 /** A variety of a prop: it shares its kind's name. */
@@ -200,6 +204,13 @@ export function propFrame(p, ms, still = false) {
   const n = (PROPS[p.id] && PROPS[p.id].frames) || 1;
   return n > 1 && !still ? (Math.floor(ms / PROP_FRAME_MS) + (p.x | 0) + (p.y | 0)) % n : 0;
 }
+/** Which look of a prop with `variants` shows: the same for a spot every time. */
+export function propVariant(p) {
+  const n = (PROPS[p.id] && PROPS[p.id].variants) || 1;
+  return n > 1 ? hashN(p.x | 0, p.y | 0, 0x5eed) % n : 0;
+}
+/** The cell of prop `p`'s strip to draw `ms` into the scene (its look, then its frame). */
+export const propCell = (p, ms, still = false) => propVariant(p) * ((PROPS[p.id] && PROPS[p.id].frames) || 1) + propFrame(p, ms, still);
 function VARIETIES() {
   return [
     variety("tree_birch", "tree", 32, 64, 1), variety("tree_autumn", "tree", 48, 64, 2), variety("tree_fruit", "tree", 48, 64, 2),
@@ -232,17 +243,19 @@ const decal = (id, on, { variants = 4, size = [16, 16], near = null } = {}) =>
 export const DECALS = Object.fromEntries(DECAL_LIST().map((d) => [d.id, d]));
 function DECAL_LIST() {
   return [
-    decal("pebbles", ["grass", "dirt", "sand", "cave_floor", "ash", "high", "snow", "cobbles", "stone_floor"]),
-    decal("twigs", ["grass", "forest_floor", "dirt"]),
-    decal("leaves", ["forest_floor", "grass"]),
-    decal("tuft", ["grass", "dirt", "sand"], { near: { sand: ["grass", "tall_grass"] } }),
-    decal("flowers", ["grass"], { variants: 6 }),
+    decal("pebbles", ["grass", "moss_grass", "dirt", "sand", "cave_floor", "ash", "high", "snow", "cobbles", "stone_floor"]),
+    decal("twigs", ["grass", "moss_grass", "forest_floor", "dirt"]),
+    decal("leaves", ["forest_floor", "grass", "moss_grass"]),
+    decal("tuft", ["grass", "moss_grass", "dirt", "sand"], { near: { sand: ["grass", "tall_grass"] } }),
+    decal("flowers", ["grass", "moss_grass"], { variants: 6 }),
     decal("bones", ["sand", "ash", "dirt", "stone_floor"]),
     decal("shells", ["sand"], { near: ["shallows", "deep_water"] }),
     decal("seaweed", ["sand"], { near: ["shallows", "deep_water"] }),
-    decal("puddle", ["grass", "dirt", "mud", "cave_floor", "cobbles", "stone_floor"]),
+    decal("puddle", ["grass", "moss_grass", "dirt", "mud", "cave_floor", "cobbles", "stone_floor"]),
     decal("crack", ["sand", "dirt", "ash", "high", "cave_floor", "cobbles", "stone_floor"]),
-    decal("mushrooms", ["forest_floor", "grass", "shadow", "cave_floor"]),
+    decal("mushrooms", ["forest_floor", "grass", "moss_grass", "shadow", "cave_floor"]),
+    // Willow falls: little mushrooms where the falls' spray lands (the Puffcaps' doing)
+    decal("mushroom_cluster", ["moss_grass", "forest_floor"], { near: ["falls_pool", "current_s", "current_e", "shallows", "river_stones"] }),
     decal("snowdrift", ["snow"]),
     decal("cinders", ["ash"]),
     // the built places
@@ -2252,14 +2265,14 @@ export const THEMES = {
     name: "Willow falls", base: "moss_grass", light: "day", sym: "rotate", carve: { deep_water: "shallows" }, pick: false,
     uses: ["moss_grass", "roots", "river_stones", "forest_floor", "tall_grass", "flowers", "mud", "dirt", "shallows", "deep_water", "spring",
       "falls_pool", "current_s", "current_e"],
-    props: ["tree", "pine", "bush", "mushroom", "boulder", "log", "stump"],
+    props: ["tree", "pine", "bush", "mushroom", "boulder", "log", "stump", "bramble_hedge", "reeds"],
     varieties: {
       tree: [["tree_willow", 4], ["tree", 1.5], ["tree_round", 1], ["tree_birch", 1], ["tree_twisted", 0.8]],
       mushroom: [["mushroom", 2], ["mushroom_giant", 1]], pine: [["pine", 2], ["pine_tall", 1]],
       log: [["log_mossy", 2], ["log_fallen", 1]], stump: [["stump_mossy", 2], ["stump", 1]],
       boulder: [["boulder_mossy", 3], ["boulder", 1]], bush: [["bush", 3], ["bush_flower", 1]],
     },
-    decals: [["puddle", 2], ["leaves", 2], ["mushrooms", 2], ["tuft", 2], ["pebbles", 1.5], ["flowers", 1]],
+    decals: [["puddle", 2], ["leaves", 2], ["mushrooms", 2], ["mushroom_cluster", 3], ["tuft", 2], ["pebbles", 1.5], ["flowers", 1]],
     build(ctx, r) {
       const G = ctx.grow;
       // the river: a current you can wade, carried south, from the pool where the falls land at the top edge
@@ -2275,7 +2288,12 @@ export const THEMES = {
       if (ctx.big > 1.5) lake(ctx, r.range(0.01, 0.02), 4 * G, { on: ["moss_grass", "forest_floor", "tall_grass"] });
       roads(ctx, "dirt", ["moss_grass", "forest_floor", "tall_grass", "flowers", "mud", "roots"]);
       if (ctx.big > 1.5) springs(ctx, r.int(1, Math.round(ctx.big))); else if (r.chance(0.5)) spring(ctx);
-      ridges(ctx, [["pine", 1], ["tree", 2], ["bush", 1]], ridgeCount(ctx, 1.2));
+      ridges(ctx, [["bramble_hedge", 3], ["tree", 1.5], ["bush", 1]], ridgeCount(ctx, 1.2)); // (the Thornhogs' overgrown trails)
+      const wet = (x, y) => { // reeds grow within a tile of the water
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const j = at(ctx, x + dx, y + dy); if (j >= 0 && WATERY.has(ctx.tiles[j])) return true; }
+        return false;
+      };
+      scatter(ctx, [["reeds", 1]], r.range(0.25, 0.4), { on: ["moss_grass", "forest_floor", "mud"], near: wet, clump: 1.4 });
       scatter(ctx, [["tree", 4], ["pine", 1.5], ["bush", 1.5], ["mushroom", 1], ["boulder", 0.8], ["log", 0.5], ["stump", 0.6]], r.range(0.08, 0.12),
         { on: ["moss_grass", "forest_floor", "tall_grass", "roots"], scale: 5, clump: 1.6 });
     },

@@ -21,7 +21,7 @@ import { HUNGRY_PERCENT, wantedFood } from "./hunger-ui.js";
 import * as social from "../social.js";
 import { badgeToast, battleDictionary, moveHelp, moveLine, moveTagText, openBattleMenu } from "./battle-ui.js";
 import * as arena from "./battlemap.js";
-import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, propFrame, roofRows } from "./battlemap.js";
+import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, propCell, roofRows } from "./battlemap.js";
 import { calm, rainDrops, rainShade } from "./daylight-ui.js";
 import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
@@ -1034,11 +1034,11 @@ export function runLiveBattle(setup, vocab) {
     const cx = p.x * TILE + footW / 2;
     const bottom = (p.y + 1) * TILE;
     if (img) {
-      const fw = img.width / (info.frames || 1); // (a moving prop's picture is a strip of frames: the brazier's fire; still with "reduce motion")
+      const fw = img.width / ((info.frames || 1) * (info.variants || 1)); // (a strip of looks and frames: the hedges, the brazier's fire; still with "reduce motion")
       ctx.save();
       ctx.translate(Math.round(cx), bottom);
       if (p.flip) ctx.scale(-1, 1);
-      ctx.drawImage(img, propFrame(p, now, calm()) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
+      ctx.drawImage(img, propCell(p, now, calm()) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
       ctx.restore();
       return;
     }

@@ -57,7 +57,7 @@ const tileIndex = (map, p) => Math.floor(p.y / TILE) * map.cols + Math.floor(p.x
 
 test("the terrain table: every field filled, the ids other parts use, art names", () => {
   assert.equal(TERRAIN_IDS.length, 41, "22 grounds; Willow falls' 6; the built places' walls, fence and floors; the village's fields and fountain; traps");
-  assert.equal(new Set(PROP_IDS.map((id) => PROPS[id].kind)).size, 39, "39 kinds of prop (and their varieties)");
+  assert.equal(new Set(PROP_IDS.map((id) => PROPS[id].kind)).size, 41, "41 kinds of prop (and their varieties)");
   for (const t of Object.values(TERRAIN)) {
     for (const k of ["id", "name", "text", "walk", "cross", "shots", "speed", "grip", "atk", "def", "heal", "burn", "favours", "bonus",
       "status", "fixed", "under", "anim", "art", "likes", "hinders"]) assert.ok(k in t, `${t.id} has ${k}`);
