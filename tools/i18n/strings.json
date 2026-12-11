@@ -17870,6 +17870,11 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "ffc96ce0",
+  "k": "A paper nest! Stand still under it to shake it down.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "002a6380",
   "k": "Thornhogs guard these brambles. Beat them to clear the way.",
   "f": "web/js/game/adventure-ui.js"
