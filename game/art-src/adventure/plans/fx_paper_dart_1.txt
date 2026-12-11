@@ -1,0 +1,16 @@
+# Paper dart in flight, frame 1 of 2
+SIZE 8 8
+A=#2e222f
+B=#7f708a
+C=#9babb2
+D=#a884f3
+E=#c7dcd0
+F=#ffffff
+........
+AA......
+AFAA....
+.AFFFAA.
+.ACEEFFA
+.ABCAAA.
+ADA.....
+AA......

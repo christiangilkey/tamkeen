@@ -1,0 +1,10 @@
+# Firefly blink, frame 3 of 4
+SIZE 4 4
+A=#d5e04b
+B=#d5e04b80
+C=#fbff86
+D=#ffffff
+.BB.
+BDCB
+BCAB
+.BB.

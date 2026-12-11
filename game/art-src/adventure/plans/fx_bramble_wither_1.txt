@@ -1,0 +1,28 @@
+# Bramble withering: browned
+SIZE 16 16
+A=#2e222f
+B=#45293f
+C=#4c3e24
+D=#676633
+E=#694f62
+F=#966c6c
+G=#a2a947
+H=#ab947a
+I=#b2ba90
+J=#c7dcd0
+................
+................
+.........A......
+....AAAAAJAA....
+...AIIIHFBGGA...
+..AIJEFDIGFDGA..
+..AIEGGCIGDFCA..
+..AGFDDCCDGCFA..
+..AFCCCFFDCCEJA.
+.AHFFFFCEFEECBA.
+.AFEBEEEECCBCBEA
+.ACBBBBBBBBBBBA.
+..AAAAAAAAAAAA..
+................
+................
+................

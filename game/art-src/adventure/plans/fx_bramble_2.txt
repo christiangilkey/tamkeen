@@ -1,0 +1,31 @@
+# Bramble trail piece, variant 2 of 4
+SIZE 16 16
+A=#165a4c
+B=#1ebc73
+C=#239063
+D=#2e222f
+E=#313638
+F=#6b3e75
+G=#7a3045
+H=#91db69
+I=#9e4539
+J=#a884f3
+K=#b33831
+L=#cd683d
+M=#fbb954
+................
+................
+................
+.........DDD....
+.....DDDDHHMD...
+....DBHIGILGCD..
+...DHIIAHCHCID..
+..DMGHBAACCAID..
+.DIGCABCAIAACID.
+DIDBCKAAIJFCEIMD
+.DCCCCAIAFDAAED.
+.DCEEEIEEEEEEED.
+..DDDDDDDDDDDD..
+................
+................
+................

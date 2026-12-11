@@ -1,0 +1,9 @@
+# Firefly blink, frame 2 of 4
+SIZE 4 4
+A=#676633
+B=#a2a947
+C=#d5e04b
+....
+.CB.
+.BA.
+....
