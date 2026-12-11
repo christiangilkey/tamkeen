@@ -925,6 +925,16 @@ function fallsFoot(a) {
   if (a.fallsAt === undefined) { const p = (a.map.props || []).find((q) => q.id === "great_falls"); a.fallsAt = p ? { x: (p.x + 3) * battlemap.TILE, y: p.y * battlemap.TILE + 8 } : null; }
   return a.fallsAt;
 }
+/** Where fireflies drift (drawing only): round the falls pool, and in the shade under every fourth willow. */
+function glowSpots(a) {
+  if (a.glowAt === undefined) {
+    const T = battlemap.TILE, f = fallsFoot(a), out = [];
+    if (f) out.push({ x: f.x - 40, y: f.y + 30 }, { x: f.x + 30, y: f.y + 50 }, { x: f.x - 10, y: f.y + 70 });
+    (a.map.props || []).filter((p) => p.id === "tree_willow").forEach((p, i) => { if (i % 4 === 0) out.push({ x: (p.x + p.w / 2) * T, y: p.y * T - 6 }); });
+    a.glowAt = out;
+  }
+  return a.glowAt;
+}
 const zoneView = (z) => ({ ...z, hit: undefined, warnT: clamp(z.t / z.warn, 0, 1), waiting: z.t < 0, landed: z.t >= z.warn });
 function foeView(a, f) {
   const g = f.guardian ? GUARDIANS[f.guardian] : null;
@@ -949,7 +959,7 @@ export function view(a) {
   const sealT = a.seal && a.things.find((t) => t.id === a.seal.thing);
   v.adv = {
     area: a.area, name: a.name, phase: a.phase, letters: a.run.letters, items: { ...a.run.items }, fog: f0, label: A.fogLabel(f0), level: A.foeLevel(f0),
-    minutes: a.run.minutes, shield: !!a.seal, time: a.inst.time, falls: fallsFoot(a),
+    minutes: a.run.minutes, shield: !!a.seal, time: a.inst.time, falls: fallsFoot(a), glow: glowSpots(a),
     ripple: a.seal && a.ripple && a.inst.time - a.ripple.at < RIPPLE_S ? { t: clamp((a.inst.time - a.ripple.at) / RIPPLE_S, 0, 1), right: a.ripple.right } : null,
     pop: !a.seal && a.inst.time < a.popUntil ? clamp((a.popUntil - a.inst.time) / POP_S, 0, 1) : 0,
     shell: a.shell && a.inst.time < a.shell.until && a.shell.hp > 0,

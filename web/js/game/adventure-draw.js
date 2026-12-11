@@ -29,7 +29,7 @@ export function advDrawer({ ctx, want, bossFrame }) {
   want("battle/terrain/decal_fairy_ring.png"); want("battle/terrain/prop_bramble_tunnel.png"); // (the secrets)
   for (const p of ["footbridge", "footbridge_v", "lily_pad_big", "log_bridge", "floating_log", "paper_nest"]) want(`battle/terrain/prop_${p}.png`); // (crossings, marks)
   for (const p of ["ink_trail", "pinned_page"]) want(`battle/terrain/decal_${p}.png`);
-  for (const p of ["ink_puddle", "bramble", "bramble_wither", "moss_tuft", "moss_tuft_mine", "paper_dart", "spray", "rainbow"]) want(`adventure/fx/${p}.png`);
+  for (const p of ["ink_puddle", "bramble", "bramble_wither", "moss_tuft", "moss_tuft_mine", "paper_dart", "spray", "rainbow", "firefly"]) want(`adventure/fx/${p}.png`);
   const FRAME = 120; // ms: the fx strips' pace
 
   /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
@@ -103,10 +103,19 @@ export function advDrawer({ ctx, want, bossFrame }) {
     }
   }
 
-  /** Over the props and creatures: the Page wisps' paper darts in flight, the great falls' spray and its rainbow. */
+  /** Over the props and creatures: fireflies, the Page wisps' paper darts in flight, the great falls' spray and its
+   * rainbow. */
   function fx(v, now, calm = false) {
     const adv = v.adv;
     if (!adv) return;
+    const fly = want("adventure/fx/firefly.png");
+    if (fly) adv.glow.forEach((g, i) => { // (a few at a time: each drifts in a slow loop and rests unlit for a while; still, lit, with reduce motion)
+      const ph = i * 2.39, cyc = (now / 1000 + ph * 3) % 14;
+      if (!calm && cyc > 9) return;
+      const x = calm ? g.x : g.x + Math.cos(now / 2300 + ph) * 14 + Math.sin(now / 900 + ph) * 3;
+      const y = calm ? g.y - 8 : g.y - 8 + Math.sin(now / 1700 + ph) * 8;
+      ctx.drawImage(fly, (calm ? 2 : Math.floor(now / FRAME + i) % 4) * 4, 0, 4, 4, Math.round(x) - 2, Math.round(y) - 2, 4, 4);
+    });
     const dart = want("adventure/fx/paper_dart.png");
     for (const z of v.zones || []) { // (a fan of darts flies the length of each line once it lands)
       if (z.move !== "paper_cuts" || z.kind !== "line" || !z.landed) continue;
