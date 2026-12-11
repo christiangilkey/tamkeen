@@ -17,6 +17,8 @@ import { feature } from "../prototype.js";
 import { openModal } from "./modal.js";
 import { BOTH_DOWN, DOWN, MAX_BYTES, PICTURE_SIDE, QUALITY, cleanMeta, countSearch, creditText, findPictures, licenseName,
          commonsOn, noticeText, pictureMeta, pictureOf, safePicture, searchQuery } from "../cardpicture.js";
+// (picturecheck.js is small; TensorFlow.js and the model it loads come only when a picture is checked)
+import { cardPictureUnsafe, checkOn, checkPicture, keyOf, verdict } from "../picturecheck.js";
 
 /** A phone or tablet (a camera to take the photo with), rather than a computer. */
 const touchDevice = () => {
@@ -88,10 +90,22 @@ export async function fetchThumb(result) {
   return res.blob();
 }
 
-/** Put an Openverse result on a card: fetched, made small, kept. Returns the card as saved. */
-export async function useResult(card, result) {
-  const blob = await shrinkPicture(await fetchThumb(result));
-  return savePicture(card.id, blob, cleanMeta(pictureMeta(result)));
+export const CAUGHT = "This picture can't be used. Choose another one.";
+
+/** Put an Openverse result on a card: fetched, made small, kept. Returns the card as saved. With the on-device
+ * checker on (prototype picture_check), a picture it catches is refused (an error with `unsafe`), unless the picker
+ * checked this very picture already (`checked`, its fetched copy in `blob`). */
+export async function useResult(card, result, { checked = false, blob = null } = {}) {
+  const thumb = blob || (await fetchThumb(result));
+  if (checkOn() && !checked && (await checkPicture(thumb)).unsafe) throw Object.assign(new Error(CAUGHT), { unsafe: true });
+  return savePicture(card.id, await shrinkPicture(thumb), cleanMeta(pictureMeta(result)));
+}
+
+/** Card `v`'s picture as it may be shown: none when the word lists catch it (safePicture), or when the on-device
+ * checker caught it here before (picturecheck.js keeps what it found). */
+export function shownPicture(v) {
+  const meta = safePicture(v);
+  return meta && checkOn() && meta.src !== "own" && verdict(keyOf(v.uid || v.id, meta)) === true ? null : meta;
 }
 
 // ---------------------------------------------------------------- the picture on a card
@@ -104,7 +118,7 @@ export function cardPicture(host, v, { onChange = () => {} } = {}) {
   let shown = "";
   function refresh() {
     if (!picturesOn()) { host.hidden = true; host.innerHTML = ""; return; }
-    const meta = safePicture(v);  // (none when the content filter catches it: picturesafe.js)
+    const meta = shownPicture(v);  // (none when the content filter catches it: picturesafe.js, picturecheck.js)
     const key = meta ? meta.v : "";
     if (key === shown && host.childElementCount) return;
     shown = key;
@@ -125,7 +139,12 @@ export function cardPicture(host, v, { onChange = () => {} } = {}) {
     if (line) { line.textContent = credit; line.title = meta.title || credit; }
     host.querySelector(".cp-img").onclick = (e) => { e.stopPropagation(); pick(); };
     img.onerror = () => { if (shown === key) host.querySelector(".cp-img").classList.add("cp-missing"); };
-    pictureUrl(v, meta).then((url) => { if (shown === key) img.src = url; }, () => {
+    // (with the on-device checker on, a picture from the sites not checked on this device yet is checked before it shows)
+    const checking = checkOn() && meta.src !== "own" && verdict(keyOf(v.uid || v.id, meta)) === null;
+    pictureUrl(v, meta).then(async (url) => {
+      if (checking && (await cardPictureUnsafe(v.uid || v.id, meta, url))) { if (shown === key) { shown = ""; refresh(); } return; }
+      if (shown === key) img.src = url;
+    }, () => {
       if (shown !== key) return;
       const b = host.querySelector(".cp-img");
       b.classList.add("cp-missing");
@@ -216,7 +235,7 @@ export function openPicturePicker(v, { onChange = () => {} } = {}) {
     moreRow.hidden = true;
     try {
       countSearch(storage(), today());
-      const found = await findPictures(query, { page, from: next ? from : "" });  // (Openverse, else Wikimedia Commons)
+      const found = await findPictures(query, { page, from: next ? from : "", card: v });  // (both sites for the card's meaning: cardpicture.js)
       from = found.from;
       if (mine !== run) return;
       pages = found.pages;
@@ -233,23 +252,40 @@ export function openPicturePicker(v, { onChange = () => {} } = {}) {
 
   function tile(r) {
     const b = h(`<button type="button" class="cp-tile"><img alt="" loading="lazy" referrerpolicy="no-referrer"><span class="cp-tile-credit"></span></button>`);
-    b.querySelector("img").src = r.thumb;
-    b.querySelector("img").alt = r.title || "";
+    const img = b.querySelector("img");
+    let checked = null;  // (with the checker on: the picture's copy, fetched and checked before it shows)
+    if (checkOn()) {
+      fetchThumb(r).then(async (blob) => {
+        const found = await checkPicture(blob);
+        if (found.unsafe) { gone(b); return; }
+        checked = blob;
+        const url = URL.createObjectURL(blob);
+        img.onload = () => URL.revokeObjectURL(url);
+        img.src = url;
+      }).catch(() => gone(b));
+    } else img.src = r.thumb;
+    img.alt = r.title || "";
     b.querySelector(".cp-tile-credit").textContent = `${licenseName(r.license, r.license_version)}${r.creator ? ` · ${r.creator}` : ""}`;
     b.title = r.title || "";
-    b.querySelector("img").onerror = () => b.remove();
+    img.onerror = () => gone(b);
     b.onclick = async () => {
       if (b.classList.contains("busy")) return;
       b.classList.add("busy");
       say("Adding the picture…");
       try {
-        done(await useResult(v, r));
+        done(await useResult(v, r, checked ? { checked: true, blob: checked } : {}));
       } catch (e) {
         b.classList.remove("busy");
         say(e.message, true);
       }
     };
     return b;
+  }
+
+  /** Tile `b` taken away (its picture didn't load, or the checker caught it); none left: say so. */
+  function gone(b) {
+    b.remove();
+    if (!busy && !grid.childElementCount) say("No pictures found. Try other words, in English.");
   }
 
   /** The camera (`camera`), or the photos / files, through the browser's own file box. */

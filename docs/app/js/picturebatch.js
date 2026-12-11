@@ -19,7 +19,7 @@
 // stop while the app stays open, the next time a card is saved, and when the Vocab page opens (resumeWaiting).
 
 import { feature } from "./prototype.js";
-import { BATCH_GAP_MS, batchRoom, cardsWanting, commonsOn, countSearch, findPictures, firstPicture, pictureOf, searchQuery } from "./cardpicture.js";
+import { BATCH_GAP_MS, batchRoom, cardsWanting, commonsOn, countSearch, findPictures, pictureOf, searchQuery } from "./cardpicture.js";
 
 const AUTO_KEY = "tk_pic_auto";     // "1" on, "0" switched off (this device); no value: the default
 const TIP_KEY = "tk_pic_tip_seen";  // "1": the one-time tip on the review card has been shown
@@ -172,10 +172,13 @@ export function run(deps = testDeps) {
       if (progress.stopped === "stopped") break;  // (Stop pressed while waiting)
       try {
         count();
-        const { results } = await search(searchQuery(v.meaning), { pageSize: 5 });
-        const pick = firstPicture(results);
-        if (pick) {
-          const card = await put(v, pick);
+        const { results } = await search(searchQuery(v.meaning), { pageSize: 5, card: v });  // (the card's meaning: cardpicture.js cardSense)
+        // (the first picture that fits; one the on-device checker catches gives way to the next: picturecheck.js)
+        let card = null;
+        for (const pick of (results || []).filter(Boolean)) {
+          try { card = await put(v, pick); break; } catch (e) { if (!e || !e.unsafe) throw e; }
+        }
+        if (card) {
           Object.assign(v, { picture: card.picture || "" });
           progress.added++;
           changed(v, card);

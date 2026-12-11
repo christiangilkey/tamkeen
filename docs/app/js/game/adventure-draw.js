@@ -1,0 +1,245 @@
+// Adventure mode on the battle screen's canvas (prototype "adventure"): the foes, the satchels and the Waystone, the
+// loose letters, the moss rings, ink puddles and brambles, and the energy shield. livebattle-ui.js calls these at its
+// own moments (the ground, things back to front, over the world); the art comes through its own `want` (loaded once,
+// retried later), and until a picture is drawn a plain stand-in shape shows so the game can be played and tested.
+//
+// Art (game-art/adventure/, hand-drawn in Aseprite on Resurrect 64, game/art-src/adventure/):
+//   foes/<kind>/<anim>.png   square frames side by side: idle, move, warn, attack, hurt, leave
+//   things/waystone.png      dormant, then lit (frames side by side); things/satchel.png closed, open
+//   letters.png              the six loose letters, one frame each; shield.png the shield's loop
+
+import { FOES } from "./advfoes.js";
+
+const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
+  moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b" };
+const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
+
+/** The drawing helpers, made once per battle screen: `ctx` its canvas, `want(file)` its picture loader (null until in),
+ * `bossFrame(view, now)` its raid boss picture (for the guardian). */
+export function advDrawer({ ctx, want, bossFrame }) {
+  const strip = (file) => { const img = want(file); return img ? { img, n: Math.max(1, Math.round(img.width / img.height)), size: img.height } : null; };
+  for (const kind of Object.keys(FOES)) for (const anim of ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); // (asked for early)
+  want("adventure/things/waystone.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
+
+  /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
+  function ground(v, now) {
+    const adv = v.adv;
+    if (!adv) return;
+    for (const r of adv.rings) {
+      ctx.save();
+      ctx.fillStyle = rgba(r.mine ? R64.tealHi : R64.moss, 0.22 + 0.05 * Math.sin(now / 300));
+      ctx.strokeStyle = rgba(r.mine ? R64.tealPale : R64.mossHi, 0.7);
+      ctx.lineWidth = 2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    for (const p of adv.puddles) {
+      ctx.fillStyle = rgba(R64.inkPool, 0.75);
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, p.r, p.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = rgba(R64.violet, 0.35);
+      ctx.fillRect(Math.round(p.x - p.r / 3), Math.round(p.y + 1), 3, 1);
+    }
+    for (const b of adv.brambles) {
+      const len = Math.hypot(b.x1 - b.x0, b.y1 - b.y0), n = Math.max(1, Math.floor(len / 7));
+      for (let i = 0; i <= n; i++) {
+        const k = i / n, x = Math.round(b.x0 + (b.x1 - b.x0) * k), y = Math.round(b.y0 + (b.y1 - b.y0) * k);
+        ctx.fillStyle = R64.bramble; ctx.fillRect(x - 2, y - 2, 4, 3);
+        ctx.fillStyle = (i % 2) ? R64.brambleHi : "#676633"; ctx.fillRect(x - 1 + (i % 3) - 1, y - 3, 2, 1);
+      }
+    }
+  }
+
+  /** Each standing thing, in its place among the props and creatures (livebattle-ui sorts them by y). */
+  function things(v, put, seen) {
+    const adv = v.adv;
+    if (!adv) return;
+    for (const t of adv.things) if (seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t);
+    for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
+    for (const f of adv.foes) { const s = (f.size || 32) / 2 + 8; if (seen(f.x - s, f.y - s * 2, f.x + s, f.y + 8)) put(f.y, 10, f); }
+  }
+  function drawThing(k, o, now, v) {
+    if (k === 10) foe(o, now, v);
+    else if (k === 11) thing(o, now, v);
+    else if (k === 12) drop(o, now);
+  }
+
+  function shadow(x, y, rx, ry = rx * 0.3) {
+    ctx.fillStyle = "rgba(20, 10, 38, .4)";
+    ctx.beginPath(); ctx.ellipse(Math.round(x) + 1, Math.round(y) + 1, rx, Math.max(2, ry), 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  /** A foe: its own picture when drawn (else a stand-in shape in its colours), fog-glazed violet eyes, its warning
+   * crouch, its level and health once it is the one being fought. Beaten: a local fades running home, a making bursts. */
+  function foe(f, now, v) {
+    const x = Math.round(f.x), y = Math.round(f.y);
+    if (f.boss) { guardian(f, now); return; }
+    const info = FOES[f.kind] || {};
+    const size = f.size || 32;
+    const lift = f.fly ? 10 + Math.round(Math.sin(now / 260 + f.id) * 2) : 0;
+    if (f.leaving && f.making) { burst(f, now); return; }
+    ctx.save();
+    if (f.leaving) ctx.globalAlpha = 1 - f.leaveT;
+    shadow(x, y, size * 0.32);
+    const anim = f.hurt ? "hurt" : f.act ? (f.act.t < 0.8 ? "warn" : "attack") : f.moving ? "move" : "idle";
+    const art = strip(`adventure/foes/${f.kind}/${anim}.png`) || (anim !== "idle" ? strip(`adventure/foes/${f.kind}/idle.png`) : null);
+    const crouch = f.act && f.act.t < 0.8 ? Math.round(Math.sin(now / 45) * 1) : 0;
+    ctx.translate(x + crouch, y - lift);
+    if (f.face > 0) ctx.scale(-1, 1);
+    if (art) {
+      const i = anim === "idle" || anim === "move" ? Math.floor(now / 150) % art.n : Math.min(art.n - 1, Math.floor((f.act ? f.act.t : 0.5) * art.n));
+      ctx.drawImage(art.img, i * art.size, 0, art.size, art.size, -Math.round(art.size / 2), -art.size + 2, art.size, art.size);
+    } else placeholder(f, info, size, now);
+    ctx.restore();
+    if (f.hurt && !f.leaving) { ctx.fillStyle = "rgba(255, 255, 255, .35)"; ctx.beginPath(); ctx.arc(x, y - size / 2 - lift, size * 0.3, 0, Math.PI * 2); ctx.fill(); }
+    if (f.dizzy) stars(x, y - size - lift + 4, now);
+    if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - size - lift + 6, 3, 4); }
+    if (f.engaged && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
+  }
+  /** Until a foe's picture is drawn: a body in its zone colours with the fog's violet glaze in its eyes. */
+  function placeholder(f, info, size, now) {
+    const look = info.look || { fill: "#625565", hi: "#c7dcd0" };
+    const w = Math.round(size * 0.42), h = Math.round(size * 0.34) + (f.moving ? Math.round(Math.sin(now / 90)) : 0);
+    ctx.fillStyle = R64.ink;
+    ctx.beginPath(); ctx.ellipse(0, -h, w + 1, h + 1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = look.fill;
+    ctx.beginPath(); ctx.ellipse(0, -h, w, h, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = look.hi;
+    ctx.fillRect(-Math.round(w * 0.6), -h * 2 + 3, Math.round(w * 0.5), 2);
+    ctx.fillStyle = R64.violet; // (the fog's glaze in its eyes)
+    ctx.fillRect(-Math.round(w * 0.55), -h - 2, 2, 2);
+    ctx.fillRect(-Math.round(w * 0.15), -h - 2, 2, 2);
+  }
+  function guardian(f, now) {
+    const fr = bossFrame({ id: f.boss, fainted: f.leaving, act: f.act, hurt: f.hurt }, now);
+    const x = Math.round(f.x), y = Math.round(f.y);
+    shadow(x, y, 30, 8);
+    if (fr) {
+      ctx.save();
+      ctx.translate(x, y + (f.leaving ? 0 : Math.round(Math.sin(now / 420) * 1.5)));
+      if (f.face > 0) ctx.scale(-1, 1);
+      if (f.leaving) ctx.globalAlpha = 1 - f.leaveT * 0.6;
+      ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
+      ctx.restore();
+    }
+    if (!f.leaving) bar(x, y - (fr ? fr.size : 80) + 2, f, R64.red, 40);
+  }
+  /** A making comes apart: its letters fly off, a scatter of violet glyph flecks. */
+  function burst(f, now) {
+    const k = f.leaveT, x = f.x, y = f.y - 10;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + f.id, r = 4 + k * 26;
+      ctx.fillStyle = rgba(i % 2 ? R64.violet : R64.sand, 1 - k);
+      ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r - k * 8), 2, 3);
+    }
+    void now;
+  }
+  function bar(x, y, f, colour, w = 24) {
+    const pct = Math.max(0, Math.min(1, f.hp / Math.max(1, f.max)));
+    ctx.fillStyle = "rgba(27, 20, 32, .85)"; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 4);
+    ctx.fillStyle = colour; ctx.fillRect(x - w / 2, y, Math.round(w * pct), 2);
+  }
+  function stars(x, y, now) {
+    for (let k = 0; k < 3; k++) {
+      const a = now / 260 + (k * Math.PI * 2) / 3;
+      ctx.fillStyle = k ? "#f9c22b" : "#fbff86";
+      ctx.fillRect(Math.round(x + Math.cos(a) * 9) - 1, Math.round(y + Math.sin(a) * 3) - 1, 2, 2);
+    }
+  }
+
+  /** A satchel (closed, open) or the Waystone (dormant; its runes lighting card by card; awake). */
+  function thing(t, now, v) {
+    const x = Math.round(t.x), y = Math.round(t.y);
+    const near = v.adv.near && v.adv.near.thing === t.id;
+    if (t.kind === "waystone") {
+      shadow(x, y, 12, 4);
+      const art = strip("adventure/things/waystone.png");
+      if (art) {
+        const i = t.awake ? art.n - 1 : Math.min(art.n - 2, Math.floor((t.got / Math.max(1, t.need)) * (art.n - 1)));
+        ctx.drawImage(art.img, Math.max(0, i) * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size + 3, art.size, art.size);
+      } else {
+        ctx.fillStyle = R64.ink; ctx.fillRect(x - 8, y - 36, 16, 37);
+        ctx.fillStyle = "#7f708a"; ctx.fillRect(x - 7, y - 35, 14, 35);
+        ctx.fillStyle = "#9babb2"; ctx.fillRect(x - 7, y - 35, 3, 35);
+        for (let i = 0; i < t.need; i++) { ctx.fillStyle = i < t.got || t.awake ? R64.tealHi : "#3e3546"; ctx.fillRect(x - 2, y - 31 + i * 6, 4, 3); }
+      }
+      if (t.awake) { ctx.fillStyle = rgba(R64.tealPale, 0.18 + 0.08 * Math.sin(now / 200)); ctx.fillRect(x - 3, y - 140, 6, 104); }
+    } else {
+      shadow(x, y, 9, 3);
+      const art = strip("adventure/things/satchel.png");
+      if (art) ctx.drawImage(art.img, (t.open ? art.n - 1 : 0) * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size + 2, art.size, art.size);
+      else {
+        ctx.fillStyle = R64.ink; ctx.fillRect(x - 8, y - 12, 16, 12);
+        ctx.fillStyle = t.open ? "#694f62" : "#966c6c"; ctx.fillRect(x - 7, y - 11, 14, 10);
+        ctx.fillStyle = t.open ? "#45293f" : "#ab947a"; ctx.fillRect(x - 7, y - 11, 14, 3);
+        if (!t.open) { ctx.fillStyle = R64.gold; ctx.fillRect(x - 1, y - 9, 2, 3); }
+      }
+    }
+    if (near) { // a soft ring: this can be used now
+      ctx.strokeStyle = rgba(R64.gold, 0.6 + 0.3 * Math.sin(now / 140));
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(x, y + 1, 16, 5, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+  /** Loose letters on the ground, bobbing and glinting; an item dropped by a foe. */
+  function drop(d, now) {
+    const x = Math.round(d.x), y = Math.round(d.y) - 4 - Math.round(Math.abs(Math.sin(now / 240 + d.id)) * 2);
+    if (d.kind === "item") { ctx.fillStyle = R64.ink; ctx.fillRect(x - 5, y - 5, 10, 10); ctx.fillStyle = R64.sand; ctx.fillRect(x - 4, y - 4, 8, 8); return; }
+    const art = strip("adventure/letters.png");
+    if (art) ctx.drawImage(art.img, (d.shape % art.n) * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size / 2, art.size, art.size);
+    else {
+      ctx.fillStyle = R64.ink; ctx.fillRect(x - 3, y - 4, 6, 8);
+      ctx.fillStyle = Math.floor(now / 200 + d.id) % 4 ? R64.violet : "#eaaded";
+      ctx.fillRect(x - 2, y - 3, 4, 2); ctx.fillRect(x - 1, y - 1, 2, 4);
+    }
+  }
+
+  /** Over the world: the energy shield round the player's creature while real cards are open (the owner, 2026-12-10:
+   * "invincible while answering flashcards ... represented visually by a energy shield"): a teal bubble with glyphs
+   * slowly circling its rim, popping as the cards close. */
+  function over(v, now, calm = false) {
+    const adv = v.adv;
+    if (!adv || !v.me || v.me.fainted) return;
+    const on = adv.shield, pop = adv.pop, shell = adv.shell;
+    if (!on && !pop && !shell) return;
+    const x = Math.round(v.me.x), y = Math.round(v.me.y) - 14;
+    const r = on ? 22 + (calm ? 0 : Math.sin(now / 300)) : shell ? 20 : 22 + (1 - pop) * 10;
+    const a = on ? 1 : shell ? 0.5 : pop;
+    ctx.save();
+    ctx.globalAlpha = a;
+    const art = strip("adventure/shield.png");
+    if (art && on) {
+      const i = calm ? 0 : Math.floor(now / 120) % art.n;
+      ctx.drawImage(art.img, i * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size / 2, art.size, art.size);
+    } else {
+      ctx.fillStyle = rgba(R64.teal, 0.16);
+      ctx.strokeStyle = rgba(R64.tealHi, 0.9);
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = rgba(R64.tealPale, 0.6); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x - 4, y - 5, r - 6, Math.PI * 1.05, Math.PI * 1.45); ctx.stroke(); // (its shine, top left)
+      if (on) for (let k = 0; k < 5; k++) { // glyphs circling the rim
+        const ang = (calm ? 0 : now / 1400) + (k * Math.PI * 2) / 5;
+        ctx.fillStyle = R64.tealPale;
+        const gx = Math.round(x + Math.cos(ang) * r), gy = Math.round(y + Math.sin(ang) * r);
+        ctx.fillRect(gx - 1, gy - 2, 1, 4); ctx.fillRect(gx, gy - 2, 2, 1);
+      }
+    }
+    ctx.restore();
+  }
+
+  /** The minimap's dots: the Waystone always, satchels with a Trail map, every foe with two. */
+  function mapDots(v) {
+    const adv = v.adv;
+    if (!adv) return [];
+    const out = [];
+    for (const t of adv.things) {
+      if (t.kind === "waystone") out.push({ x: t.x, y: t.y, c: t.awake ? R64.tealPale : R64.tealHi });
+      else if (adv.map >= 1 && !t.open) out.push({ x: t.x, y: t.y, c: R64.gold });
+    }
+    for (const f of adv.foes) if (!f.leaving && (f.boss || f.engaged || adv.map >= 2)) out.push({ x: f.x, y: f.y, c: f.boss ? R64.red : "#ff5a5a" });
+    return out;
+  }
+
+  return { ground, things, drawThing, over, mapDots };
+}

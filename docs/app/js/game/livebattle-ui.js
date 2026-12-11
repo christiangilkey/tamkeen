@@ -213,6 +213,9 @@ export function runLiveBattle(setup, vocab) {
   // is the boss (drawn from its own pictures, game-art/boss/), and the other players' creatures and the boss's danger
   // zones are drawn too. Nothing here changes for any other battle.
   const RAID = !!(NET && NET.raid);
+  // Adventure mode (prototype "adventure", adventure-ui.js): a run is a practice raid's way of playing (answers while
+  // walking, danger zones), with its own foes, satchels, Waystone and energy shield drawn by adventure-draw.js.
+  const ADV = !!(NET && NET.adventure);
   // A raid's questions don't stop anything (the owner, 2026-12-09: "make the answer section just replace the moves
   // section and still allow the player to move around"): the answers sit where the moves are, and the player walks on.
   const WALK = RAID;
@@ -275,7 +278,7 @@ export function runLiveBattle(setup, vocab) {
   document.body.append(el);
   const $ = (q) => el.querySelector(q);
   if (WALK) { $(".lb-side").classList.add("lb-dockside"); $(".lb-side").append($(".lb-quiz")); $(".lb-quiz").classList.add("dock"); }
-  if (RAID) { // (the owner, picture 46 A: raids are new, marked "Experimental" beside the boss's name)
+  if (RAID && !ADV) { // (the owner, picture 46 A: raids are new, marked "Experimental" beside the boss's name)
     const tag = h(`<span class="pill rd-exp"></span>`);
     tag.textContent = t("Experimental");
     tag.title = t("Raids are new. Found a problem?");
@@ -321,6 +324,7 @@ export function runLiveBattle(setup, vocab) {
   if ((map.hazards || []).length) want(HAZARDS.axe.art);
   want("fx/shadow_m.png");
   want("ui/digits.png");
+  const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want, bossFrame }) : null; // (Adventure's own pictures)
   // The arena shows, and the battle starts, only once its ground, props and roofs are all in (render.js sceneGate; the
   // owner, 2026-11-30: scenes "sometimes load in very slowly"), or after HOLD_MS on a network that has gone. A battle
   // against a person on another device runs on regardless (the two must stay in step); only its picture waits.
@@ -713,6 +717,7 @@ export function runLiveBattle(setup, vocab) {
 
     // Props and creatures, back to front.
     drawThings(now, ox, oy, seen);
+    if (ADVDRAW) ADVDRAW.over(v, now, calm()); // (the energy shield, over the creature)
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LIGHT[map.light]) { ctx.fillStyle = LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (litNow) drawMarks(now);
@@ -725,7 +730,7 @@ export function runLiveBattle(setup, vocab) {
    * theirs), the aim, the target ring. */
   function drawMarks(now) {
     const pulse = 0.22 + 0.16 * Math.sin(now / 110);
-    if (RAID) { drawFog(now); drawZones(now); }
+    if (RAID) { if (ADVDRAW) ADVDRAW.ground(v, now); drawFog(now); drawZones(now); }
     const moveEl = (side, id) => { const m = moveById(id); return m.own ? v[side].type : m.element || null; };
     for (const side of ["me", "foe"]) {
       const c = v[side].charging;
@@ -791,6 +796,7 @@ export function runLiveBattle(setup, vocab) {
     put(v.foe.y, 2, "foe");
     if (RAID) for (const a of v.allies || []) if (!a.out && seen(a.x - 24, a.y - 64, a.x + 24, a.y + 8)) put(a.y, 8, a);
     if (RAID) for (const st of v.stones || []) if (seen(st.x - 12, st.y - 30, st.x + 12, st.y + 4)) put(st.y, 9, st);
+    if (ADVDRAW) ADVDRAW.things(v, put, seen);
     for (const o of map.ornaments || []) {
       const info = ORNAMENTS[o.id];
       if (info && info.stand && seen(o.x, o.y, o.x + info.size[0], o.y + info.size[1])) put(o.y + info.size[1], 3, o);
@@ -813,6 +819,7 @@ export function runLiveBattle(setup, vocab) {
         case 6: drawAxe(o); break;
         case 8: drawAlly(o, now); break;
         case 9: drawStone(o, now); break;
+        case 10: case 11: case 12: ADVDRAW.drawThing(th.k, o, now, v); break;
         default: drawFlying(o, now);
       }
     }
@@ -940,7 +947,8 @@ export function runLiveBattle(setup, vocab) {
       miniCtx.fillStyle = "#ffd54a";
       miniCtx.fillRect(Math.round(p.x * k) - 1, Math.round(p.y * k) - 1, 3, 3);
     }
-    dot(v.foe, "#ff5a5a");
+    if (!ADV) dot(v.foe, "#ff5a5a");
+    if (ADVDRAW) for (const p of ADVDRAW.mapDots(v)) dot(p, p.c);
     if (RAID) for (const a of v.allies || []) if (!a.out) dot(a, "#7dd3fc");
     dot(v.me, "#7fd3ff");
   }
@@ -1304,7 +1312,7 @@ export function runLiveBattle(setup, vocab) {
     for (const z of v.zones || []) {
       if (z.waiting) continue;
       const warn = !z.landed;
-      const look = lookOf(z.move);
+      const look = z.look || lookOf(z.move); // (an Adventure foe's zones come in its own colours)
       const since = z.t - z.warn;
       // (stronger since the owner's phone shots, 2026-12-07: the old 0.3 tint was lost on the busy forest floor)
       const a = warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : Math.max(0, 0.7 - since * 1.2);
@@ -1346,7 +1354,7 @@ export function runLiveBattle(setup, vocab) {
       if (warn) { ctx.lineWidth = 3; ctx.strokeStyle = rgba(look.hi, Math.min(0.9, a * 1.5)); ctx.stroke(); } // a bright rim in its own colour, so the shape's outline reads
       ctx.lineWidth = 1;
       ctx.strokeStyle = `rgba(229, 72, 77, ${Math.min(1, a * 2.4)})`; // the thin red edge (the owner, decision 84 A), on the rim
-      ctx.stroke();
+      if (!z.heal) ctx.stroke(); // (a foe's healing ring isn't a danger to you: no red edge)
       if (warn && z.kind === "circle" && z.n) { // a numbered hop (Hop Trail): which lands first
         const lab = pixelNumber(String(z.n), "#ffffff");
         if (lab) { ctx.fillStyle = "rgba(46, 34, 47, 0.75)"; ctx.fillRect(Math.round(z.x - lab.width / 2) - 2, Math.round(z.y) - 7, lab.width + 4, 14); ctx.drawImage(lab, Math.round(z.x - lab.width / 2), Math.round(z.y) - 5); }
@@ -1461,7 +1469,7 @@ export function runLiveBattle(setup, vocab) {
   }
 
   function drawCreature(side, now) {
-    if (RAID && side === "foe") { drawBoss(now); return; }
+    if (RAID && side === "foe") { if (!ADV) drawBoss(now); return; } // (Adventure's foes: adventure-draw.js)
     const c = v[side];
     const i = v.index[side];
     const f = team(side)[i];
@@ -1593,7 +1601,7 @@ export function runLiveBattle(setup, vocab) {
       const bar = card.querySelector(".hud-bar i");
       bar.style.width = `${pct}%`;
       card.classList.toggle("low", pct <= 20);
-      const key = `${v.index[side]}|${c.type}`;
+      const key = `${v.index[side]}|${c.type}${ADV ? `|${f.name}` : ""}`; // (Adventure: the foe fought changes)
       if (card.dataset.key !== key) {
         card.dataset.key = key;
         const who = card.querySelector(".lb-who");
@@ -1764,7 +1772,8 @@ export function runLiveBattle(setup, vocab) {
   function paintKeys() {
     for (const m of moveEls) m.btn.querySelector(".lb-key").innerHTML = keyLabel(m.place);
     for (const [i, btn] of quizButtons.entries()) btn.querySelector(".lb-key").innerHTML = keyLabel(PLACES[i]);
-    const help = RAID ? t("Walk, aim and use your moves together. Every right answer hits the boss. Keep moving while you answer: step out of the red zones before they land. When the fog rolls in, stand on the right meaning. When the fog shields the boss, follow the gold arrow and light the word stones.")
+    const help = ADV ? t("Walk the area with your team. Near a foe, your moves aim at it: step out of its coloured warnings before they land. At a satchel or the Waystone, press the button: real cards open it, under a shield.")
+      : RAID ? t("Walk, aim and use your moves together. Every right answer hits the boss. Keep moving while you answer: step out of the red zones before they land. When the fog rolls in, stand on the right meaning. When the fog shields the boss, follow the gold arrow and light the word stones.")
       : NET ? t("Walk, aim and use your moves as in any battle. When either of you attacks, you both get a question: the first right answer wins.")
       : AIMING ? (device === "touch" ? t("Drag on the arena to move; a second finger aims. Tap a move to use it, answer, then tap where to fire.")
       : device === "pad" ? t("Left stick: walk. Right stick: aim. The buttons use your moves; after a right answer, any of them fires.")
@@ -1911,6 +1920,7 @@ export function runLiveBattle(setup, vocab) {
   /** The question is over (answered, or out of time): show how it went, then carry on. */
   /** Who the rival is, for "... answered quicker": its owner's name in a friend, gym or rental battle, else the creature. */
   function rivalName() {
+    if (ADV) { const f = team("foe")[0]; return (f && f.name) || t("the foe"); }
     if (RAID) return bossName() || t("The boss");
     if (setup.rival && setup.rival.name) return setup.rival.name;
     const f = team("foe")[v.index.foe];
@@ -2228,7 +2238,7 @@ export function runLiveBattle(setup, vocab) {
     if (!pressing) return;
     if (b.quiz || b.aiming || b.over || v.me.fainted || paused()) { stopHold(); return; }
     if (pressing.pad && !actionHeld(pressing.pad)) { letGo(); return; }
-    const k = (now - pressing.at) / (HOLD_S * 1000);
+    const k = (now - pressing.at) / (HOLD_S * (ADV && v && v.adv ? v.adv.holdK : 1) * 1000);
     if (k >= 1) { const p = stopHold(); use(p.slot, true); return; }
     const m = moveEls.find((x) => x.id === pressing.id);
     if (!m) return;
@@ -2241,7 +2251,7 @@ export function runLiveBattle(setup, vocab) {
     }
   }
   /** How far the player's creature has charged a held move, 0..1, for its glow (the screen's own hold, or the engine's). */
-  const heldShare = (side) => (side === "me" && pressing ? Math.min(1, (performance.now() - pressing.at) / (HOLD_S * 1000)) : v[side].hold ? v[side].hold.t : 0);
+  const heldShare = (side) => (side === "me" && pressing ? Math.min(1, (performance.now() - pressing.at) / (HOLD_S * (ADV && v && v.adv ? v.adv.holdK : 1) * 1000)) : v[side].hold ? v[side].hold.t : 0);
 
   /** A move's place pressed (a button, a key, the controller): its move, or in a question its answer. `heavy`: it was
    * held (HOLDING), its heavy version. */
@@ -2373,7 +2383,7 @@ export function runLiveBattle(setup, vocab) {
     });
   }
   $(".lb-pause").onclick = () => pause();
-  if (NET) $(".lb-pause").hidden = true; // (two people: nobody can stop the other's battle)
+  if (NET && !ADV) $(".lb-pause").hidden = true; // (two people: nobody can stop the other's battle; an Adventure run is one person's)
 
   // ----- leaving (the X in the corner; the phone's back gesture presses it, gamepad.js closeTopBox) -----
   // It asks first, with Carry on highlighted, and leaving ends the fight as "Leave the battle" in the pause box always
@@ -2384,12 +2394,13 @@ export function runLiveBattle(setup, vocab) {
     if (closed || pausedBy) return;
     if (b.over) { if ($(".lb-end").innerHTML) close(); return; }
     if (quizShown) return; // (a question waiting to come up never does if the player leaves: nothing is marked)
-    if (!NET) pausedBy++; // (against a person the battle carries on while the box is up)
+    if (!NET || ADV) pausedBy++; // (against a person the battle carries on while the box is up)
     held.clear();
-    const go = RAID ? await pauseBox(t("Leave the raid?"), t("The others fight on without you. The answers you gave still count for your words."))
+    const go = ADV ? await pauseBox(t("Leave the run?"), t("The run ends here. The Item book keeps what you found, and the cards you answered still count for your words."))
+      : RAID ? await pauseBox(t("Leave the raid?"), t("The others fight on without you. The answers you gave still count for your words."))
       : NET ? await pauseBox(t("Leave the battle?"), t("Leaving a ranked battle counts as a loss. The answers you gave still count for your words."))
       : await pauseBox(t("Leave the battle?"), t("The battle ends here, with no reward and nothing lost. The answers you gave still count for your words."));
-    if (!NET) pausedBy--;
+    if (!NET || ADV) pausedBy--;
     if (NET && go && !closed && !b.over) NET.quit(); // (ranked: leaving is a loss, told to the other player and the server)
     if (!go || closed) return;
     saveGame();
@@ -2428,11 +2439,11 @@ export function runLiveBattle(setup, vocab) {
       ...gymLines(pay.gym),
     ].filter(Boolean);
     const box = $(".lb-end");
-    const card = h(`<div class="lb-end-card"><h2>${RAID ? (result.won ? t("Raid won!") : t("The boss got away")) : result.won ? "You won!" : "You lost this one"}</h2><div class="lb-end-lines"></div>
+    const card = h(`<div class="lb-end-card"><h2>${ADV ? (result.won ? t("The area is clear!") : t("The run is over")) : RAID ? (result.won ? t("Raid won!") : t("The boss got away")) : result.won ? "You won!" : "You lost this one"}</h2><div class="lb-end-lines"></div>
       <div class="lb-end-buttons"><button type="button" class="primary" id="lb-again">Battle again</button><button type="button" id="lb-done">Done</button></div></div>`);
     for (const line of lines) { const p = document.createElement("div"); p.innerHTML = line; card.querySelector(".lb-end-lines").append(p); } // numbers and fixed text only
-    if (RAID && result.won) raidTeam(card); // (the owner, picture 39 A: one victory picture for everyone, before each one's own rewards)
-    if (RAID) { // (picture 46 A) after the raid, never during it: a way to tell SGT Gilkey what went wrong
+    if (RAID && !ADV && result.won) raidTeam(card); // (the owner, picture 39 A: one victory picture for everyone, before each one's own rewards)
+    if (RAID && !ADV) { // (picture 46 A) after the raid, never during it: a way to tell SGT Gilkey what went wrong
       const note = h(`<p class="small muted rd-problem"><span></span> </p>`);
       note.firstChild.textContent = t("Raids are new. Found a problem?");
       note.append(problemLink("raids"));
@@ -2442,8 +2453,9 @@ export function runLiveBattle(setup, vocab) {
     box.hidden = false;
     card.querySelector("#lb-done").onclick = close;
     card.querySelector("#lb-again").onclick = () => { close(); (setup.again || openBattleMenu)(); };
-    if (RAID) card.querySelector("#lb-again").hidden = true; // (another raid is gathered from the raid's own panel)
-    (RAID ? card.querySelector("#lb-done") : card.querySelector("#lb-again")).focus({ preventScroll: true });
+    if (ADV) card.querySelector("#lb-again").textContent = t("New run");
+    if (RAID && !ADV) card.querySelector("#lb-again").hidden = true; // (another raid is gathered from the raid's own panel)
+    (RAID && !ADV ? card.querySelector("#lb-done") : card.querySelector("#lb-again")).focus({ preventScroll: true });
     if (NET) NET.finish(result.won, card.querySelector(".lb-end-lines"));
   }
 

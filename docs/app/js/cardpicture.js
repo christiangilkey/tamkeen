@@ -110,6 +110,8 @@ export function cleanResult(r) {
     license, license_version: text(r.license_version, 10), license_url: httpsUrl(r.license_url),
     source: httpsUrl(r.foreign_landing_url), provider: text(r.source || r.provider, 40),
     width: Number(r.width) || 0, height: Number(r.height) || 0,
+    // (its tags, only to rank the results: rankPictures. Not kept with the card.)
+    tags: (Array.isArray(r.tags) ? r.tags : []).slice(0, 30).map((t) => text(t && t.name, 40)).filter(Boolean),
   };
 }
 
@@ -197,6 +199,7 @@ export function commonsResult(page, query = "") {
     license: lic.license, license_version: lic.version, license_url: httpsUrl(val("LicenseUrl")),
     source: httpsUrl(ii.descriptionurl), provider: "wikimedia", origin: "commons",
     width: Number(ii.width) || 0, height: Number(ii.height) || 0, score, index: Number(page.index) || 0,
+    tags: cats.split(" · ").map((c) => text(c, 60)).filter(Boolean).slice(0, 30),  // (its categories, to rank it: rankPictures)
   };
 }
 
@@ -217,30 +220,157 @@ export function commonsUrl(query, { page = 1, pageSize = 20, item = "" } = {}) {
 }
 
 // Wikidata items that are not the everyday thing a word names (Apple Inc, a song, a surname...).
-const NOT_A_THING = /\b(company|corporation|business|record label|label|song|single|album|band|group|film|movie|television|tv series|series|episode|given name|family name|surname|name|village|parish|town|city|municipality|county|river in|ship|sloop|video game|software|service|brand|magazine|newspaper|novel|book by|character|musician|singer|rapper|politician|wikimedia|disambiguation|journal|website|organization|team|club)\b/i;
+const NOT_A_THING = /\b(company|corporation|business|record label|label|song|single by|album|band|musical group|rock group|pop group|film|movie|television|tv series|book series|film series|episode|audio track|track by|given name|family name|surname|name|village|parish|town|city|municipality|county|province|commune|river in|ship|sloop|video game|software|framework|service|brand|trademark|magazine|newspaper|novel|book by|character|fictional|franchise|comics?|manga|anime|musician|singer|rapper|politician|president|governor|actor|actress|footballer|wikimedia|disambiguation|journal|website|organization|team|club)\b/i;
 
-/** The Wikidata item a word names exactly ("apple" → Q89, the fruit), or "" (no such item, or only a company, song,
- * name... of that name). One request (wbsearchentities). */
-export async function wikidataItem(word, { fetcher = globalThis.fetch, timeoutMs = TIMEOUT_MS } = {}) {
-  const w = String(word || "").trim().toLowerCase();
-  if (!w) return "";
-  const q = new URLSearchParams({ action: "wbsearchentities", search: w, language: "en", uselang: "en", type: "item", limit: "8",
+let wikidataRest = 0;  // (Wikidata asked Tamkeen to slow down: not asked again before then)
+/** Wikidata's items for `words` in language `lang` (wbsearchentities: id, label, description, what matched), null when
+ * Wikidata doesn't answer (or asked to wait: then not asked again for as long as it said). One request. */
+async function wikidataSearch(words, lang, { fetcher, timeoutMs }) {
+  if (Date.now() < wikidataRest) return null;
+  const q = new URLSearchParams({ action: "wbsearchentities", search: words, language: lang, uselang: "en", type: "item", limit: "10",
                                   format: "json", origin: "*" });
   const stop = typeof AbortController === "function" ? new AbortController() : null;
   const timer = stop ? setTimeout(() => stop.abort(), timeoutMs) : 0;
   try {
     const res = await fetcher(`https://www.wikidata.org/w/api.php?${q}`, { credentials: "omit", referrerPolicy: "no-referrer",
       headers: { Accept: "application/json", "Api-User-Agent": APP_AGENT }, ...(stop ? { signal: stop.signal } : {}) });
-    if (!res.ok) return "";
+    if (res.status === 429) {
+      const wait = Number(res.headers && typeof res.headers.get === "function" ? res.headers.get("retry-after") : 0) || 60;
+      wikidataRest = Date.now() + Math.min(3600, Math.max(10, wait)) * 1000;
+    }
+    if (!res.ok) return null;
     const data = await res.json();
-    const hit = (Array.isArray(data && data.search) ? data.search : []).find((x) => x && /^Q\d{1,12}$/.test(String(x.id || ""))
-      && String(x.label || "").toLowerCase() === w && !NOT_A_THING.test(String(x.description || "")));
-    return hit ? hit.id : "";
+    return (Array.isArray(data && data.search) ? data.search : []).filter((x) => x && /^Q\d{1,12}$/.test(String(x.id || "")));
   } catch {
-    return "";  // (no help from Wikidata: the plain search is used)
+    return null;  // (no help from Wikidata: the plain search is used)
   } finally {
     clearTimeout(timer);
   }
+}
+
+// Small words, and words that say nothing a picture could show, left out of a meaning's words (senseWords).
+const STOP_WORDS = new Set([
+  "a", "an", "the", "of", "to", "in", "on", "at", "by", "for", "from", "with", "without", "and", "or", "as", "is",
+  "are", "be", "been", "its", "it", "that", "which", "who", "whom", "this", "these", "those", "their", "his", "her",
+  "into", "onto", "off", "out", "up", "down", "over", "under", "than", "then", "also", "used", "use", "using", "one",
+  "two", "four", "any", "all", "some", "such", "other", "others", "form", "type", "kind", "part", "member", "item",
+  "thing", "things", "object", "objects", "group", "set", "class", "instance", "something", "someone", "person",
+  "people", "professional", "profession", "occupation", "position", "role", "field", "area", "order", "taxon",
+  "species", "genus", "family", "category", "concept", "process", "state", "general", "common", "usually", "often",
+  "typically", "especially", "various", "certain", "large", "small", "long", "short", "new", "old", "major", "minor",
+  "main", "earth's", "adj", "adv", "noun", "verb", "pl", "masc", "fem"
+]);
+/** A word's rough stem, to compare words in a title or tags with a meaning's ("mammals" and "mammal", "medical" and
+ * "medicine": the first five letters of the word without a plural s). */
+export const stemOf = (w) => {
+  let x = String(w || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  if (x.length > 4 && /[^s]s$/.test(x)) x = x.slice(0, -1);
+  return x.slice(0, 5);
+};
+/** The stems of the words in `text` that say something (no small words, nothing under 3 letters). */
+export function stemsOf(text) {
+  const out = new Set();
+  for (const w of String(text || "").toLowerCase().split(/[^\p{L}\p{N}']+/u)) {
+    if (w.length >= 3 && !STOP_WORDS.has(w)) out.add(stemOf(w));
+  }
+  return out;
+}
+
+/** The words in brackets that say which meaning a card's word has ("spring (season)" → season, "letter (of the
+ * alphabet); handwriting" → alphabet). Not grammar notes ("(adj.)") or other forms ("(doctora: female doctor)"). */
+export function meaningHints(meaning) {
+  const first = (String(meaning || "").split(/[;,/|•·\n]| - | – /)[0] || "");
+  const out = [];
+  for (const m of first.matchAll(/\(([^)]{1,60})\)/g)) {
+    if (/[:=]/.test(m[1])) continue;
+    for (const w of stemsOf(m[1])) out.push(w);
+  }
+  return out.slice(0, 4);
+}
+
+const exactly = (x, w) => {  // (an item named `w` itself, or by one of its other names: never an acronym, "BAT" for "bat")
+  const said = String((x.match && x.match.text) || x.label || "");
+  return (said.toLowerCase() === w && said !== said.toUpperCase()) || String(x.label || "").toLowerCase() === w;
+};
+const SENSES_KEY = "tk_pic_senses";  // (what Wikidata said for a card's word, kept on the device: asked once per word)
+function sensesKept() {
+  try {
+    const all = JSON.parse(localStorage.getItem(SENSES_KEY) || "{}");
+    return all && typeof all === "object" && !Array.isArray(all) ? all : {};
+  } catch { return {}; }
+}
+function keepSense(key, sense) {
+  try {
+    const all = sensesKept();
+    delete all[key];
+    all[key] = sense || 0;
+    const keys = Object.keys(all);
+    for (const k of keys.slice(0, Math.max(0, keys.length - 400))) delete all[k];  // (the 400 newest)
+    localStorage.setItem(SENSES_KEY, JSON.stringify(all));
+  } catch { /* no storage: asked again next time */ }
+}
+
+/** The card's meaning as a Wikidata item, to find its pictures by: {id, label, words (stems of words that go with that
+ * meaning), avoid (stems of the word's other meanings), not (films, series, brands... named with the word: "doctor who")},
+ * or null when Wikidata knows no thing of that name. `word` and `lang`: the card's own word in its language. The item
+ * both name is the meaning ("doctor" and "médico": physician, never a doctoral degree or Doctor Who; "spring" and
+ * "primavera": the season). `hints`: meaningHints. Wikidata is asked once or twice, one request after the other, and
+ * its answer kept on the device (SENSES_KEY: the words looked up, nothing else), so a word is looked up once. */
+export async function cardSense(query, { word = "", lang = "", hints = [], fetcher = globalThis.fetch, timeoutMs = TIMEOUT_MS } = {}) {
+  const w = String(query || "").trim().toLowerCase();
+  if (!w) return null;
+  const own = String(word || "").trim();
+  const ask = own && lang && lang !== "en" && own.toLowerCase() !== w;
+  const key = `${w}\n${ask ? `${lang}:${own}` : ""}\n${hints.join(" ")}`;
+  const cache = fetcher === globalThis.fetch && typeof localStorage !== "undefined";  // (tests give their own fetcher: never kept)
+  if (cache) {
+    const kept = sensesKept()[key];
+    if (kept !== undefined) return kept || null;
+  }
+  const en = await wikidataSearch(w, "en", { fetcher, timeoutMs });
+  if (!en) return null;  // (Wikidata not answering: nothing kept, asked again next time)
+  let sure = true;
+  const things = en.filter((x) => exactly(x, w) && x.description && !NOT_A_THING.test(String(x.description)));  // (no description: too little known)
+  let sense = null;
+  if (things.length) {
+    const listed = ask ? await wikidataSearch(own, lang, { fetcher, timeoutMs }) : [];
+    if (!listed) sure = false;  // (the card's own word not looked up: this meaning is used, but not kept)
+    const theirs = new Set((listed || []).map((x) => x.id));
+    const said = (x) => `${x.label || ""} ${x.description || ""} ${(x.match && x.match.text) || ""}`;
+    const rank = (x, i) => [hints.some((h) => stemsOf(said(x)).has(h)) ? 0 : 1, theirs.has(x.id) ? 0 : 1,
+                            theirs.has(x.id) && String(x.label || "").toLowerCase() !== w ? 1 : 0, i];
+    const order = things.map((x, i) => [rank(x, i), x]).sort((a, b) => {
+      for (let k = 0; k < 4; k++) if (a[0][k] !== b[0][k]) return a[0][k] - b[0][k];
+      return 0;
+    });
+    const pick = order[0][1];
+    const words = stemsOf(said(pick));
+    for (const h of hints) words.add(h);
+    const self = stemsOf(w);
+    for (const x of self) words.delete(x);
+    const avoid = new Set();
+    // (the word's other meanings, unless the card's own word has them too: "fire" and "fuego" both name a blaze)
+    for (const x of things) if (x !== pick && !theirs.has(x.id)) for (const st of stemsOf(said(x))) if (!words.has(st) && !self.has(st)) avoid.add(st);
+    // (films, series, brands, software... whose name has the word in it: "Doctor Who", "Spring Framework"; never "house mouse")
+    const not = [];
+    for (const x of en) {
+      const name = String(x.label || "").toLowerCase().replace(/[^\p{L}\p{N}' -]+/gu, " ").replace(/\s+/g, " ").trim();
+      const rest = name.split(" ").filter((p) => p !== w);
+      if (x === pick || x.id === pick.id || !NOT_A_THING.test(String(x.description || "")) || !new RegExp(`(^| )${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( |$)`).test(name)) continue;
+      if (!rest.length || rest.every((p) => p === "the" || p === "a" || p === "an") || name.length > 40) continue;  // (never "the teacher")
+      if (!not.includes(name)) not.push(name);
+    }
+    sense = { id: pick.id, label: String(pick.label || ""), words: [...words].slice(0, 24), avoid: [...avoid].slice(0, 24), not: not.slice(0, 3) };
+  }
+  if (cache && sure) keepSense(key, sense);
+  return sense;
+}
+
+/** The Wikidata item a word names exactly ("apple" → Q89, the fruit; "doctor" → physician), or "" (no such item, or only
+ * a company, song, name... of that name). One request (wbsearchentities). */
+export async function wikidataItem(word, { fetcher = globalThis.fetch, timeoutMs = TIMEOUT_MS } = {}) {
+  const sense = await cardSense(word, { fetcher, timeoutMs });
+  return sense ? sense.id : "";
 }
 
 /** Search Wikimedia Commons (the same answer shape as searchPictures). Throws `down` / `offline` errors like it. First
@@ -282,11 +412,21 @@ async function commonsSearch(q, { page, pageSize, fetcher, timeoutMs, depicts = 
 
 /** Pictures for a card: Openverse first; Wikimedia Commons when Openverse is down, refuses, or finds nothing (only with
  * `useCommons`: prototype card_pictures_commons; without it Openverse alone, as before). `from` asks one of them only
- * ("openverse" / "commons", for "More pictures"). Returns {results, pages, from}. */
+ * ("openverse" / "commons", for "More pictures"). Returns {results, pages, from}.
+ * With `card` (the picker and "Add pictures"), the card's meaning is looked up first (cardSense: the card's word in its
+ * own language says which meaning) and both sites are asked: Openverse without the films and series named with the
+ * word, Commons for files depicting that very thing; the two answers ranked together (rankPictures), `from` "both". */
 export async function findPictures(query, { page = 1, from = "", openverse = searchPictures, commons = searchCommons, useCommons = commonsOn(),
-                                            ...opts } = {}) {
+                                            card = null, sense = undefined, ...opts } = {}) {
   // (a search on the filter's list is never sent to either site: picturesafe.js unsafeQuery)
   if (blockedQuery(query)) return { results: [], pages: 0, from: "", blocked: true };
+  if (card && useCommons && from !== "openverse" && from !== "commons") {
+    const q = String(query || "").trim();
+    const own = q.toLowerCase() === searchQuery(card.meaning).toLowerCase();  // (the card's own meaning, not words typed in)
+    const s = sense !== undefined ? sense
+      : await cardSense(q, own ? { word: card.text, lang: card.language, hints: meaningHints(card.meaning) } : {});
+    if (s) return findBoth(q, s, { page, openverse, commons, ...opts });
+  }
   if (!useCommons) return { ...(await openverse(query, { page, ...opts })), from: "openverse" };
   let first = null;
   if (from !== "commons") {
@@ -305,6 +445,123 @@ export async function findPictures(query, { page = 1, from = "", openverse = sea
     if (first && first.offline && e.offline) throw first;
     throw Object.assign(new Error(BOTH_DOWN), { down: !!(e.down || (first && first.down)), rate: !!(e.rate && (!first || first.rate)) });
   }
+}
+
+/** Openverse's search words for a meaning: the word, without the films, series and brands named with it
+ * (`doctor -"doctor who"`). Left as the plain words when that would trip the content filter. */
+export function openverseWords(query, sense) {
+  const q = String(query || "").trim();
+  const not = (sense && Array.isArray(sense.not) ? sense.not : []).filter((n) => /^[\p{L}\p{N}' -]{1,40}$/u.test(n)).slice(0, 3);
+  const words = not.length ? `${q} ${not.map((n) => `-"${n}"`).join(" ")}` : q;
+  return blockedQuery(words) ? q : words;
+}
+
+async function findBoth(q, sense, { page, openverse, commons, pageSize = PAGE_SIZE, ...opts }) {
+  const size = Math.max(pageSize, 20);  // (more asked for than shown: the best of them are shown)
+  const [ov, cm] = await Promise.allSettled([
+    openverse(openverseWords(q, sense), { ...opts, page, pageSize: size }),
+    commons(q, { ...opts, page, pageSize: size, item: sense.id }),
+  ]);
+  if (ov.status === "rejected" && cm.status === "rejected") {
+    const [a, b] = [ov.reason || {}, cm.reason || {}];
+    if (a.offline && b.offline) throw a;
+    throw Object.assign(new Error(BOTH_DOWN), { down: !!(a.down || b.down), rate: !!(a.rate && b.rate) });
+  }
+  const ovFound = ov.status === "fulfilled" ? ov.value : { results: [], pages: 0 };
+  const cmFound = cm.status === "fulfilled" ? cm.value : { results: [], pages: 0 };
+  const depicts = cmFound.depicts === sense.id;
+  const extra = depicts ? sharedWords(cmFound.results, q) : [];
+  const results = rankPictures([...ovFound.results.map((r, i) => ({ r, i, o: 0 })), ...cmFound.results.map((r, i) => ({ r, i, o: 1, depicts }))],
+                               q, sense, { extra }).slice(0, pageSize);
+  // (from "both": "More pictures" asks both again, for the next page of each)
+  return { results, pages: Math.max(Number(ovFound.pages) || 0, Number(cmFound.pages) || 0), from: "both", sense: sense.id };
+}
+
+// Commons categories that say how a file came to Commons, not what it shows (sharedWords leaves them out).
+const HOW_FILED = /^(self-published|uploaded|files? |photographs taken|taken (with|on|in)|flickr|images? |featured|quality|valued|pictures? |photos? |cc[- ]|pd[- ]|pd$|items with|media |pages |gfdl|licen|created with|selected by|wiki|supported by|\d)|\b(1[89]|20)\d\d\b|wikidata|wikipedia|template|information|geograph|gwtoolset|batch|museum|artworks?|location|merged|public domain|author died|license|unidentified|candidates/i;
+// Stems too general to say what a picture shows (sharedWords leaves them out).
+const VAGUE_SHARED = new Set(["image", "photo", "pictu", "view", "work", "unite", "state", "red", "blue", "green", "white", "black", "three", "two",
+  "many", "more", "year", "betwe", "insid", "img", "with", "near", "day", "night", "front", "back", "side", "left", "right", "top"]);
+
+/** Words that pictures depicting the meaning share (Commons files' titles and categories: "classroom", "school" for a
+ * teacher; "rodents" for a mouse), two files at least (a series of photos counting once); only what they show, not how
+ * they were filed. Openverse photos
+ * with these words in their tags are the right meaning too (rankPictures `extra`). */
+export function sharedWords(results, query) {
+  const self = stemsOf(query);
+  const count = new Map();
+  const series = new Map();  // (one series of photos, "Teacher in a classroom 06", "... 16", counts once)
+  for (const r of results || []) {
+    const k = `${String(r.title || "").toLowerCase().replace(/[^\p{L}]+/gu, " ").trim()}\n${String(r.creator || "").toLowerCase()}`;
+    const cats = (Array.isArray(r.tags) ? r.tags : []).filter((c) => !HOW_FILED.test(c));
+    const words = series.get(k) || new Set();
+    for (const w of stemsOf(`${r.title || ""} ${cats.join(" ")}`)) if (!self.has(w) && !VAGUE_SHARED.has(w) && !/\d/.test(w)) words.add(w);
+    series.set(k, words);
+  }
+  for (const words of series.values()) for (const w of words) count.set(w, (count.get(w) || 0) + 1);
+  return [...count].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 16).map(([w]) => w);
+}
+
+// Words in a picture's title or tags that say it isn't the thing itself: fiction, toys and costumes, posters, screens,
+// documents, exhibits. Ranked after the others (rankPictures), never left out.
+const OFF_TOPIC = /\b(doctor who|tardis|daleks?|cyberm[ae]n|batman|superman|spider-?man|marvel|star wars|star trek|pok[eé]mon|disney|mickey|minecraft|lego|cosplay|costumes?|toys?|figurines?|action figures?|plush|comics?|cartoons?|anime|movies?|films?|tv series|television|episodes?|trailers?|posters?|banners?|logos?|screenshots?|memes?|slides?|infographics?|quotes?|typography|signs?|signage|menus?|dropdown|web ?pages?|websites?|diagrams?|charts?|maps?|exhibits?|exhibitions?|museums?|masks?|mascots?|statues?|sculptures?|illustrations?|drawings?|paintings?|clip ?art|icons?|emojis?|stickers?|covers?|stamps?|coins?|banknotes?|graffiti|murals?|advert\w*|ads|fig(ure)?\.? ?\d+)\b|\w\.0\d\d\b/gi;  // ("teacher.001": a slide)
+
+/** Search results from Openverse (`o` 0) and Commons (`o` 1) in the order to show them: by how well each fits the
+ * meaning (its words in the title, the meaning's own words in its title or tags, a Commons file depicting the meaning,
+ * words Commons' pictures of it share, a painting or map behind), fiction, toys, posters and the like and the word's other
+ * meanings after; otherwise each site's own
+ * order, taking turns. The same picture from both sites shown once, and two at most from one series of photos (one
+ * title, one photographer) before the others. Returns the results. */
+export function rankPictures(entries, query, sense = null, { extra = [] } = {}) {
+  const self = stemsOf(query);
+  const words = new Set(sense ? sense.words : []);
+  const shared = new Set(extra.filter((w) => !words.has(w)));
+  const avoid = new Set(sense ? sense.avoid : []);
+  const seen = new Map();
+  const scored = [];
+  for (const e of entries) {
+    const r = e.r;
+    if (!r) continue;
+    const title = String(r.title || "");
+    const tags = (Array.isArray(r.tags) ? r.tags : []).join(" · ");
+    // (the same picture from both sites: Commons' own number in Openverse's link, or the same title by the same person)
+    const same = String(r.source || "").match(/curid=(\d+)/);
+    const named = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const keys = [named ? `${named}\n${String(r.creator || "").toLowerCase()}` : "", same ? `c${same[1]}` : "", e.o === 1 ? `c${r.id}` : ""].filter(Boolean);
+    if (keys.some((k) => seen.has(k) && seen.get(k) !== e.o)) continue;
+    for (const k of keys) if (!seen.has(k)) seen.set(k, e.o);
+    const inTitle = stemsOf(title);
+    const all = new Set([...inTitle, ...stemsOf(tags)]);
+    let score = 0;
+    if (self.size && [...self].every((x) => inTitle.has(x))) score += 2;
+    let fits = 0;
+    for (const x of words) if (all.has(x)) fits++;
+    // (an Openverse photo sharing two or more words with what Commons' pictures of the meaning show: one is too often chance)
+    if (e.o === 0 && [...shared].filter((x) => all.has(x)).length >= 2) fits++;
+    score += Math.min(2, fits);
+    let other = 0;
+    for (const x of avoid) if (all.has(x)) other++;
+    score -= Math.min(2, other);
+    const off = (text) => [...text.matchAll(OFF_TOPIC)].some((m) => !self.has(stemOf(m[0].split(/\s+/).pop())) && !words.has(stemOf(m[0].split(/\s+/).pop())));
+    if (off(title)) score -= 2;
+    else if (off(tags)) score -= 1;
+    if (e.depicts) score += 1;
+    score += Math.min(0, Number(r.score) || 0);  // (Commons' own marks: a painting or map behind. Featured pictures aren't put
+    // ahead here: one that only shows the thing somewhere, a rocket's flame for "fire", would come before plain photos of it)
+    scored.push({ r, score, i: e.i, o: e.o });
+  }
+  scored.sort((a, b) => b.score - a.score || a.i - b.i || a.o - b.o);
+  // (two at most from one series of photos, "Teacher in a classroom 06", "... 16" by one photographer, before the others:
+  // the rest after. Different people's photos all called "Fire" aren't a series.)
+  const series = new Map(), first = [], later = [];
+  for (const x of scored) {
+    const name = String(x.r.title || "").toLowerCase().replace(/[^\p{L}]+/gu, " ").trim();
+    const k = name ? `${name}\n${String(x.r.creator || "").toLowerCase()}` : "";
+    const n = (series.get(k) || 0) + 1;
+    series.set(k, n);
+    (k && n > 2 ? later : first).push(x.r);
+  }
+  return [...first, ...later];
 }
 
 /** A new picture's version: a short random hex text (part of its file's name, so a changed picture is a new file). */

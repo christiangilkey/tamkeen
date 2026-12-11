@@ -1,0 +1,233 @@
+// Adventure mode on the screen (prototype "adventure"; game/ADVENTURE-PLAN.md). Phase 1: one area, Willow falls.
+//
+// The run plays on the battle screen (livebattle-ui.js runLiveBattle), handed a `net` as a practice raid is
+// (raidlive.js practiceNet): the battle comes from advbattle.js, the screen draws it, and its Adventure parts come from
+// here and adventure-draw.js. On top of the arena this adds a thin line (the fog's name, the loose letters, the items)
+// and one button when the creature stands at a satchel or the Waystone. Pressing it docks the real flashcard reviewer
+// (reviewplay.js dockReview, as the pond and the farm do), with the energy shield up until the cards close.
+
+import { h, toast } from "../app.js";
+import { t } from "../i18n.js";
+import { feature } from "../prototype.js";
+import * as AB from "./advbattle.js";
+import * as A from "./adventure.js";
+import { advDrawer } from "./adventure-draw.js";
+import { fighters } from "./battle.js";
+import { getGame, saveGame, sfx } from "./game.js";
+import { teamOf } from "./battlescreen.js";
+
+const STYLE = `
+.lb-arena.adv-on { position: relative; }
+.adv-hud, .adv-act, .adv-say { line-height: 1.35; } /* (the arena box has none, for its picture) */
+.adv-hud { position: absolute; left: 6px; top: 0; max-width: calc(100% - 12px); padding: 2px 8px; border-radius: 10px; background: rgba(46, 34, 47, .8);
+  pointer-events: none; font-size: var(--fs-12, 12px); color: #c7dcd0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
+.adv-hud .adv-letters { color: #eaaded; }
+.adv-act { position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 24px);
+  padding: 8px 16px; border-radius: 14px; border: 0; background: #0eaf9b; color: #2e222f; font-weight: 700; font-size: var(--fs-14, 14px); }
+.adv-act.cant { background: #625565; color: #c7dcd0; }
+.adv-say { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); z-index: 3; padding: 4px 12px; border-radius: 12px;
+  background: rgba(46, 34, 47, .88); color: #fff; font-size: var(--fs-14, 14px); white-space: nowrap; pointer-events: none; }
+/* the cards open (a satchel, the Waystone): the arena keeps its half with the shield in view; the moves step aside, as
+   nothing fights while the shield is up */
+.live-wrap.rp-on > .lb { position: relative; flex: 1 1 0; min-height: 0; height: auto; width: 100%; }
+.live-wrap.rp-on > .lb > .lb-stage { flex: 1 1 0; min-height: 0; }
+.live-wrap.rp-on > .lb > :not(.lb-top):not(.lb-stage):not(.adv-foot) { display: none; }
+.adv-foot { width: 100%; }
+.adv-foot:empty { display: none; }
+@media (min-width: 900px) { .live-wrap.rp-on > .lb { height: 100%; } }
+.adv-end-list { display: flex; flex-wrap: wrap; gap: 4px 8px; justify-content: center; }
+.adv-end-list span { padding: 2px 8px; border-radius: 10px; background: rgba(199, 220, 208, .12); }
+`;
+function addStyle() {
+  if (document.getElementById("adv-style")) return;
+  const s = document.createElement("style");
+  s.id = "adv-style";
+  s.textContent = STYLE;
+  document.head.append(s);
+}
+
+/** Start a run (from the Battle screen's Adventure block). `close` closes the sheet first. */
+export async function startAdventure(vocab, { close = () => {} } = {}) {
+  if (!feature("adventure")) return;
+  const game = getGame();
+  const order = teamOf(game);
+  if (!order.length) { toast(t("Hatch a creature first: it walks the run.")); return; }
+  close();
+  const team = fighters(game, order.map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
+  const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: 1 });
+  saveGame();
+  const { runLiveBattle } = await import("./livebattle-ui.js");
+  runLiveBattle({ mode: "adventure", rival: { id: null, name: t("Willow falls") }, net, again: () => startAdventure(vocab) }, vocab);
+}
+
+/**
+ * The run, shaped as the battle screen's `net` (as raidlive.js practiceNet): one device, no network.
+ * `adventure: true` tells the screen to draw Adventure's parts with `drawer`; `raid: true` keeps the raids' way of
+ * answering while walking on, and their danger zones.
+ */
+export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0 }) {
+  let a = null;
+  let hud = null, recorded = false;
+  const onEvents = (events) => { if (hud) hud.events(events); return events; };
+  const net = {
+    raid: true, adventure: true, practice: true, guest: false,
+    connect: async () => ({ players: [] }),
+    get battle() { return a; },
+    start({ ask = null } = {}) {
+      a = AB.newArea({ area, team, cards, v2, ask, seed, level });
+      const inst = a.inst;
+      setTimeout(() => { hud = makeHud(a); }, 0); // (once the screen is in the page)
+      return {
+        raid: true, adventure: true, mode: "adventure", get hints() { return inst.hints; }, get aiming() { return inst.aiming; }, get quiz() { return inst.quiz; },
+        get over() { return a.over; }, get won() { return a.won; }, get mine() { return inst.mine; }, get theirs() { return inst.theirs; },
+        get sight() { return inst.sight; }, get quizS() { return inst.quizS; }, get width() { return a.width; }, get height() { return a.height; },
+        get map() { return a.map; }, get v2() { return inst.v2; }, get answers() { return inst.answers; },
+      };
+    },
+    engine: {
+      step: (bb, dt) => onEvents(AB.step(a, dt)),
+      answer: (bb, choice) => onEvents(AB.answer(a, choice)),
+      input: (bb, cmd) => AB.input(a, cmd),
+      fire: () => { AB.input(a, { fire: true }); return []; },
+    },
+    view: () => { const v = AB.view(a); if (hud) hud.paint(v); return v; },
+    result: () => AB.result(a),
+    players: () => [],
+    attach: () => {},
+    quit: async () => { AB.quit(a); record(); if (hud) hud.stop(); },
+    /** The end card: the run's summary under the battle's own lines, and the Item book kept. */
+    finish: async (won, lines) => {
+      record();
+      if (hud) hud.stop();
+      if (lines) summary(a, lines);
+    },
+    stop: () => { if (hud) hud.stop(); },
+    drawer: (opts) => advDrawer(opts),
+  };
+  function record() {
+    if (recorded || !a) return;
+    recorded = true;
+    const game = getGame();
+    const r = AB.result(a);
+    A.recordRun(game, r);
+    saveGame();
+  }
+  return net;
+}
+
+/** The end card's Adventure lines: letters, items found, foes met, real cards answered. */
+function summary(a, lines) {
+  const r = AB.result(a);
+  const p = document.createElement("div");
+  p.textContent = r.won ? t("Willow falls is clear.") : t("The run ends here.");
+  lines.prepend(p);
+  const facts = document.createElement("div");
+  facts.textContent = t("{0} real cards answered · {1} foes beaten · {2} loose letters left", r.cards,
+    Object.entries(r.beaten).reduce((s, [, n]) => s + n, 0), r.letters);
+  lines.append(facts);
+  const ids = Object.keys(r.items);
+  if (ids.length) {
+    const list = h(`<div class="adv-end-list"></div>`);
+    for (const id of ids) { const s = document.createElement("span"); const it = A.itemById(id); s.textContent = `${t(it.name)}${r.items[id] > 1 ? ` ×${r.items[id]}` : ""}`; list.append(s); }
+    const head = document.createElement("div");
+    head.textContent = t("Items this run (they stay in the run; the Item book remembers them):");
+    lines.append(head, list);
+  }
+}
+
+/** The line over the arena and the use button; the cards docked when it's pressed. */
+function makeHud(a) {
+  const wrap = document.querySelector(".live-wrap");
+  const arena = wrap && wrap.querySelector(".lb-arena");
+  if (!arena) return null;
+  addStyle();
+  arena.classList.add("adv-on");
+  const line = h(`<div class="adv-hud" aria-live="polite"><span class="adv-fog"></span> · <span class="adv-letters"></span><span class="adv-items"></span></div>`);
+  const btn = h(`<button type="button" class="adv-act" hidden></button>`);
+  const say = h(`<div class="adv-say" hidden></div>`);
+  arena.append(line, btn, say);
+  const foot = h(`<div class="adv-foot"></div>`); // (the cards' line, under the arena while they're open)
+  arena.closest(".lb").append(foot);
+  const canvas = arena.querySelector("canvas");
+  /** The line and the button sit at the foot of the arena's picture (the arena box can be taller than the picture). */
+  function place() {
+    const bottom = canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
+    line.style.top = `${Math.max(0, bottom - line.offsetHeight - 6)}px`;
+    btn.style.top = `${Math.max(0, bottom - line.offsetHeight - btn.offsetHeight - 14)}px`;
+  }
+  let shown = "", near = null, dock = null, sayTimer = 0, stopped = false;
+  const speak = (text, ms = 1800) => { say.textContent = text; say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+
+  btn.onclick = () => use();
+  async function use() {
+    if (!near || dock || a.over) return;
+    if (!near.can) { speak(t("{0} loose letters needed: beat foes to find more.", near.letters)); sfx("surprise"); return; }
+    const opened = AB.openSeal(a, near.thing);
+    if (!opened.ok) return;
+    const kind = near.kind;
+    speak(kind === "waystone" ? t("The shield is up: answer {0} cards to wake the Waystone.", near.cards) : t("The shield is up: answer a card to open the satchel."), 2600);
+    const { dockReview } = await import("./reviewplay.js");
+    const tell = (ans) => {
+      const ev = AB.sealAnswer(a, ans);
+      events(ev);
+      const s = a.seal;
+      if (!s) return { text: "" };
+      const text = s.got >= s.need ? "" : kind === "waystone" ? t("Waystone: {0} of {1} cards", s.got, s.need) : t("Satchel: {0} of {1}", s.got, s.need);
+      if (s.got >= s.need) setTimeout(() => { if (dock) dock.close(); }, 700);
+      return { text };
+    };
+    dock = await dockReview({
+      wrap, foot, kind: "adventure",
+      turn: () => "",
+      act: async (ans) => tell(ans),
+      again: async (ans) => tell({ ...ans, again: true }),
+      practiceAct: async () => tell({ practice: true }),
+      ended: () => { dock = null; events(AB.closeSeal(a)); },
+    });
+    if (!dock) { events(AB.closeSeal(a)); toast(t("Your words couldn't be loaded. Try again in a moment.")); return; }
+    const calls = wrap.querySelector(".rp-calls");
+    if (calls) calls.hidden = true; // (the spot checks' luck is the pond's and the farm's: nothing in a run)
+    const doing = wrap.querySelector(".rp-doing");
+    if (doing) doing.textContent = kind === "waystone" ? t("Waystone: {0} of {1} cards", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) : t("Satchel: answer a card");
+  }
+
+  function events(list) {
+    for (const e of list || []) {
+      switch (e.kind) {
+        case "letters": sfx("tick"); break;
+        case "item": { const it = A.itemById(e.item); if (it) speak(t("{0}: {1}", t(it.name), t(it.text)), 2600); sfx("lucky"); break; }
+        case "satchel": sfx("surprise"); break;
+        case "waystone": speak(t("The Waystone is awake."), 2000); sfx("surprise"); break;
+        case "guardian": speak(t("The Si'lat has come!"), 2200); break;
+        case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
+        case "card-fast": speak(t("Too quick to count: take a moment with each card."), 2000); break;
+        case "dodged": speak(t("Dodged!"), 800); break;
+        default: break;
+      }
+    }
+  }
+
+  function paint(v) {
+    if (stopped || !v.adv) return;
+    place();
+    const adv = v.adv;
+    const items = Object.values(adv.items).reduce((s, n) => s + n, 0);
+    const key = `${adv.label}|${adv.level}|${adv.letters}|${items}|${adv.near ? adv.near.thing + ":" + adv.near.can + ":" + adv.near.cards + ":" + adv.near.letters : ""}|${!!dock}`;
+    if (key === shown) return;
+    shown = key;
+    line.querySelector(".adv-fog").textContent = t("{0} · foe level {1}", t(adv.label), adv.level);
+    line.querySelector(".adv-letters").textContent = t("{0} loose letters", adv.letters);
+    line.querySelector(".adv-items").textContent = items ? ` · ${items === 1 ? t("1 item") : t("{0} items", items)}` : "";
+    near = adv.near;
+    btn.hidden = !near || !!dock;
+    if (near) {
+      btn.classList.toggle("cant", !near.can);
+      btn.textContent = near.kind === "waystone" ? t("Wake the Waystone · {0} cards", near.cards) : t("Open the satchel · {0} letters + 1 card", near.letters);
+    }
+  }
+
+  return {
+    paint, events,
+    stop() { stopped = true; clearTimeout(sayTimer); if (dock) dock.close(); line.remove(); btn.remove(); say.remove(); foot.remove(); },
+  };
+}

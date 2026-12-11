@@ -90,6 +90,11 @@
   "file": "tesseract.txt"
  },
  {
+  "name": "NSFWJS model and TensorFlow.js: checking card pictures on the device",
+  "license": "MIT; Apache 2.0",
+  "file": "picturecheck.txt"
+ },
+ {
   "name": "The free book shelf: Project Gutenberg, Wikisource, Aozora Bunko (optional download)",
   "license": "Public domain",
   "file": "free-books.txt"
