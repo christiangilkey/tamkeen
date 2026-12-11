@@ -17,6 +17,7 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 /** The drawing helpers, made once per battle screen: `ctx` its canvas, `want(file)` its picture loader (null until in),
  * `bossFrame(view, now)` its raid boss picture (for the guardian). */
 export function advDrawer({ ctx, want, bossFrame }) {
+  const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
   const strip = (file) => { const img = want(file); return img ? { img, n: Math.max(1, Math.round(img.width / img.height)), size: img.height } : null; };
   for (const kind of Object.keys(FOES)) for (const anim of ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); // (asked for early)
   want("adventure/things/waystone.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
@@ -177,7 +178,10 @@ export function advDrawer({ ctx, want, bossFrame }) {
     } else {
       shadow(x, y, 9, 3);
       const art = strip("adventure/things/satchel.png");
-      if (art) ctx.drawImage(art.img, (t.open ? art.n - 1 : 0) * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size + 2, art.size, art.size);
+      if (t.open && !openedAt.has(t.id)) openedAt.set(t.id, now);
+      // closed, then the opening frames 120 ms each, then open (the last frame)
+      const fi = !art || !t.open ? 0 : Math.min(art.n - 1, 1 + Math.floor((now - openedAt.get(t.id)) / 120));
+      if (art) ctx.drawImage(art.img, fi * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size + 2, art.size, art.size);
       else {
         ctx.fillStyle = R64.ink; ctx.fillRect(x - 8, y - 12, 16, 12);
         ctx.fillStyle = t.open ? "#694f62" : "#966c6c"; ctx.fillRect(x - 7, y - 11, 14, 10);
