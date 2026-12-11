@@ -1,0 +1,29 @@
+# Big lily pad tipped left (the leaper landed)
+SIZE 24 16
+A=#0b5e65
+B=#0b8a8f
+C=#0eaf9b
+D=#165a4c
+E=#1ebc73
+F=#239063
+G=#2e222f
+H=#2e222f6e
+I=#8fd3ff
+J=#91db69
+K=#cddf6c
+........................
+........................
+..............GGGGGGG...
+..........GGGGEKKKKKJG..
+........GGKKJKJJKJFJEFG.
+.......GKKJKFJJEFFEEEFG.
+......IKJJJEFEFFEEEEDFG.
+.....AIKFJJEEDFFFFFEFG..
+....BAIKJFEEFGGGGGGGG...
+...BAAIEFEEEEEGHHHHHHHH.
+..BAAAIJFFFJEEEGHHHHHHH.
+..CAAAIJEFFDEDDFGHHHHHH.
+..AAAAIKFFFDDDGGHHHHHHH.
+...AAAIFFDGGGGHHHHHHH...
+.......GGGHHHHHHHH......
+........................

@@ -342,6 +342,182 @@ def fairy_ring(glow):
     return g
 
 
+# ---------------------------------------------------------------- Lily leaper's water: lily pads and footbridges
+LILY = dict(d="#165a4c", m="#239063", l="#1ebc73", h="#91db69", y="#cddf6c")
+BLOOM = dict(W="#ffffff", w="#eaaded", q="#f68181", p="#f04f78", g="#f9c22b")
+
+
+def lily(g, cx, cy, rx, ry, notch):
+    """A small notched pad (no outline, like the decals): lit rim up-left, dark rim down-right, a 1 px shadow."""
+    import math
+    pts = set()
+    for y in range(len(g)):
+        for x in range(len(g[0])):
+            dx, dy = (x - cx) / rx, (y - cy) / ry
+            e = math.hypot(dx, dy)
+            d = (math.atan2(dy, dx) - notch + math.pi) % (2 * math.pi) - math.pi
+            if e <= 1 and not (abs(d) < 0.34 and e > 0.15):
+                pts.add((x, y))
+    for x, y in pts:
+        lit = -0.5 * (x - cx) / rx - 0.8 * (y - cy) / ry
+        f = (x * 7 + y * 13) % 11
+        if (x + 1, y) not in pts or (x, y + 1) not in pts:
+            c = "d"
+        elif (x - 1, y) not in pts or (x, y - 1) not in pts:
+            c = "h" if lit > 0.35 else "l"
+        elif lit > 0.2:
+            c = "h" if f == 3 else "l"
+        else:
+            c = "d" if f == 4 else ("l" if f == 7 else "m")
+        g[y][x] = LILY[c]
+    for x, y in pts:
+        if (x, y + 1) not in pts and y + 1 < len(g) and g[y + 1][x] is None:
+            g[y + 1][x] = DECAL_SHADOW
+
+
+def bloom(g, x, y, open_=False):
+    """A pink bud (2 x 2) or an open water lily, its top left at x, y."""
+    cells = ({(1, 0): "W", (0, 1): "w", (1, 1): "g", (2, 1): "w", (0, 2): "q", (1, 2): "w", (2, 2): "p",
+              (-1, 1): "q", (3, 1): "p"} if open_ else {(0, 0): "w", (1, 0): "q", (0, 1): "q", (1, 1): "p"})
+    for (dx, dy), ch in cells.items():
+        g[y + dy][x + dx] = BLOOM[ch]
+
+
+LILY_PADS = [
+    dict(pads=[(6.5, 7.0, 4.2, 2.8, 0.5), (12.0, 11.5, 2.3, 1.6, 2.6)], blooms=[]),
+    dict(pads=[(8.0, 8.0, 4.6, 3.0, -2.4)], blooms=[(8, 6, False)]),
+    dict(pads=[(4.0, 4.5, 2.6, 1.8, 1.0), (11.5, 6.0, 2.8, 1.9, 2.2), (7.0, 11.0, 3.2, 2.1, -0.6)], blooms=[]),
+    dict(pads=[(7.5, 8.5, 4.5, 3.0, 0.9)], blooms=[(5, 6, True)]),
+]
+
+
+def lily_pads(v):
+    g = [[None] * 16 for _ in range(16)]
+    for pad in v["pads"]:
+        lily(g, *pad)
+    for x, y, o in v["blooms"]:
+        bloom(g, x, y, o)
+    return g
+
+
+PAD_PARTS = {"P": (LEAFC, 2, 1.2, 0.7), "&": ("0b5e65 0b8a8f 0eaf9b", 0, 0.6, 0.4)}
+FOAM = "#8fd3ff"
+
+
+def big_pad(tip):
+    """prop_lily_pad_big, 24 x 16: the Lily leaper's stepping stone. tip 0 still, -1 the left side dips under the
+    water, +1 the right side. The sunk part shows teal through the water, with foam at the waterline."""
+    import math
+    W, H, cx, cy, rx, ry = 24, 16, 11.5, 8.0, 10.2, 4.6
+    k = 0.3 * tip
+    g = [["."] * W for _ in range(H)]
+    for y in range(H):
+        for x in range(W):
+            y0 = y - k * (x - cx)
+            dx, dy = (x - cx) / rx, (y0 - cy) / ry
+            e = math.hypot(dx, dy)
+            d = (math.atan2(dy, dx) - 0.8 + math.pi) % (2 * math.pi) - math.pi
+            if e <= 1 and not (abs(d) < 0.3 and e > 0.12):
+                g[y][x] = "&" if tip and (x - cx) * tip > 4.5 else "P"
+    fixed = {}
+    for th in (math.pi, -2.3, -1.5, -0.6, 2.0, 2.7):            # veins from the notch's point
+        for t in (0.35, 0.5, 0.65, 0.8):
+            x = round(cx + rx * t * math.cos(th))
+            y = round(cy + ry * t * math.sin(th) + k * (x - cx))
+            if g[y][x] == "P" and all(g[y + j][x + i] == "P" for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                fixed[(x, y)] = "#239063"
+    for y in range(H):
+        for x in range(W):
+            nb = [g[y + j][x + i] for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= x + i < W and 0 <= y + j < H]
+            if g[y][x] == "&" and "P" in nb:
+                fixed[(x, y)] = FOAM
+    return render((g, fixed, (13.0, 10.5, 10.0, 4.0)), PAD_PARTS)
+
+
+WOOD = "45293f 7a3045 9e4539 cd683d e6904e fbb954"
+BRIDGE_PARTS = {"w": (WOOD, 2, 1.0, 0.45), "B": (WOOD, 2, 0.8, 0.45), "F": (WOOD, 1, 0.5, 0.45),
+                "o": (WOOD, 2, 1.0, 0.45), "g": "#45293f"}
+ROPE = ("#c7dcd0", "#ab947a")
+
+
+def footbridge(rock):
+    """prop_footbridge, 48 x 16: a plank footbridge the Muffles built, running east-west. Boards across the deck
+    (each a lit left edge, a dark gap after it), a beam each side, two posts with a rope rail on the far side,
+    pilings under the near side. rock 1: the middle sags a pixel and the rope swings low (the leaper landed)."""
+    W, H = 48, 16
+    g = [["."] * W for _ in range(H)]
+    sag = lambda x: 1 if rock and 13 <= x <= 34 else 0
+    for x0 in (5, 23, 41):                                          # pilings into the water
+        for y in (13, 14):
+            g[y][x0] = g[y][x0 + 1] = "o"
+    edges, x = [], 2
+    while x < 46:
+        w = 3 + ((x * 5) % 7 == 1)
+        edges.append((x, min(x + w, 46)))
+        x += w + 1
+    for i, (a, b) in enumerate(edges):
+        top, bot = 5 - (i % 3 == 1), 11 + (i % 4 == 2)
+        for x in range(a, b):
+            for y in range(top, bot + 1):
+                g[y + sag(x)][x] = "w"
+        if b < 46:
+            for y in range(5, 12):
+                g[y + sag(b)][b] = "g"
+    for x in range(1, 47):
+        s = sag(x)
+        if g[4 + s][x] == ".":
+            g[4 + s][x] = "B"
+        if g[12 + s][x] == ".":
+            g[12 + s][x] = "B"
+        g[13 + s][x] = "F"
+    for x0 in (3, 43):                                              # posts on the far side
+        for y in range(1, 5):
+            g[y][x0] = g[y][x0 + 1] = "o"
+    fixed = {}
+    for x in range(5, 43):
+        y = 2 + (1 if 12 <= x <= 35 else 0) + (1 if rock and 16 <= x <= 31 else 0)
+        fixed[(x, y)] = ROPE[(x // 2) % 2]
+    return render((g, fixed, (25.0, 14.5, 23.0, 1.6)), BRIDGE_PARTS)
+
+
+def footbridge_v(rock):
+    """prop_footbridge_v, 16 x 48: the same bridge running north-south. Boards across (a lit top edge, a dark gap
+    under), beams each side, the rope rail on the west side between two posts. rock 1: the middle sways a pixel."""
+    W, H = 16, 48
+    g = [["."] * W for _ in range(H)]
+    sway = lambda y: 1 if rock and 14 <= y <= 33 else 0
+    edges, y = [], 2
+    while y < 46:
+        h = 3 + ((y * 5) % 7 == 1)
+        edges.append((y, min(y + h, 46)))
+        y += h + 1
+    for i, (a, b) in enumerate(edges):
+        left, right = 4 - (i % 3 == 1), 11 + (i % 4 == 2)
+        for y in range(a, b):
+            for x in range(left, right + 1):
+                g[y][x + sway(y)] = "w"
+        if b < 46:
+            for x in range(4, 12):
+                g[b][x + sway(b)] = "g"
+    for y in range(1, 47):
+        s = sway(y)
+        if g[y][3 + s] == ".":
+            g[y][3 + s] = "B"
+        if g[y][12 + s] == ".":
+            g[y][12 + s] = "B"
+        g[y][13 + s] = "F"
+    for x in range(3, 14):
+        g[46][x] = "F"
+    for y0 in (2, 42):                                              # posts on the west side
+        for y in range(y0, y0 + 3):
+            g[y][1] = g[y][2] = "o" if g[y][2] == "." else g[y][2]
+    fixed = {}
+    for y in range(5, 42):
+        x = 1 - (1 if 12 <= y <= 35 else 0) * 0 - (1 if rock and 16 <= y <= 31 else 0)
+        fixed[(x, y)] = ROPE[(y // 2) % 2]
+    return render((g, fixed, (10.0, 25.0, 5.5, 22.5)), BRIDGE_PARTS)
+
+
 PROPS = {
     "prop_bramble_hedge": [(f"prop_bramble_hedge_{k + 1}", hedge(v), f"Bramble hedge, variant {k + 1} of 3")
                            for k, v in enumerate(HEDGES)],
@@ -353,6 +529,15 @@ PROPS = {
                                for k, r in enumerate(SHROOMS)],
     "decal_fairy_ring": [("decal_fairy_ring_1", fairy_ring(False), "Fairy ring: moss and tiny mushrooms"),
                          ("decal_fairy_ring_2", fairy_ring(True), "Fairy ring glowing teal: it heals you")],
+    "decal_lily_pads": [(f"decal_lily_pads_{k + 1}", lily_pads(v), f"Lily pads on the water, cell {k + 1} of 4")
+                        for k, v in enumerate(LILY_PADS)],
+    "prop_lily_pad_big": [("prop_lily_pad_big_1", big_pad(0), "Big lily pad: the Lily leaper's stepping stone"),
+                          ("prop_lily_pad_big_2", big_pad(-1), "Big lily pad tipped left (the leaper landed)"),
+                          ("prop_lily_pad_big_3", big_pad(1), "Big lily pad tipped right")],
+    "prop_footbridge": [("prop_footbridge_1", footbridge(0), "Plank footbridge, east-west"),
+                        ("prop_footbridge_2", footbridge(1), "Plank footbridge rocking: the middle sags")],
+    "prop_footbridge_v": [("prop_footbridge_v_1", footbridge_v(0), "Plank footbridge, north-south"),
+                          ("prop_footbridge_v_2", footbridge_v(1), "Plank footbridge north-south, rocking")],
 }
 
 
