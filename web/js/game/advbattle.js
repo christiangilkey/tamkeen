@@ -50,7 +50,7 @@ export const SECRETS = {
     { kind: "fairy", guard: "puffcap", guards: 1, r: 22, heal: 0.04 },
   ],
 };
-export const PICKUP_R = 18;
+export const PICKUP_R = 18;         // px: letters this close are picked up
 export const ROCK_S = 0.6;         // a footbridge rocks this long after something lands by it
 export const TIP_S = 0.5;          // ...and a big lily pad tips this long (the current has you again while it does)
 /** Each area's crossings (plan 6.6, the Lily leaper's mark on Willow falls): plank footbridges over the river
@@ -61,10 +61,14 @@ export const CROSSINGS = { willow: { bridges: 2, logs: 1, race: 1, pads: 1 } };
  * the Collector's cache); Page wisps' paper nests in the willows (`nests`), with the pages their darts pinned to the
  * trunks: stand under one a moment and it shakes down, dropping `nestLetters` worth of loose letters (fog-scaled, as
  * a foe's); logs floating down the river (one every `logEvery` seconds, `logsMax` at once), knocking whoever they meet
- * (foes too) for `logHit` of their health; never through the shield, nor anyone on a footbridge. */
-export const MARKS = { willow: { trails: 1, nests: 3, nestLetters: 10, logEvery: [5, 9], logsMax: 3, logHit: 0.08 } };
+ * (foes too) for `logHit` of their health; never through the shield, nor anyone on a footbridge.
+ * Tuned by tools/game_sim/adventure-sim.mjs (30 runs x 3 min, 2026-12-10): a nest is worth one local foe (8, as a
+ * Thornhog or a Lily leaper), so hunting nests earns 30 letters a minute at best against fighting's 89; a log knocks
+ * 5%, so a creature that never dodges and lives in the river loses 4.5% a minute (fighting: 9%), 10% at worst in 10 s,
+ * never fainting; a fighter loses 0.1% a minute to logs. Simulate again after any change. */
+export const MARKS = { willow: { trails: 1, nests: 3, nestLetters: 8, logEvery: [5, 9], logsMax: 3, logHit: 0.05 } };
 export const NEST_STILL = 0.6;     // s standing under a nest before it shakes...
-export const NEST_SHAKE = 0.6;     // ...and this long shaking before it falls        // px: letters this close are picked up
+export const NEST_SHAKE = 0.6;     // ...and this long shaking before it falls
 export const MAGNET_R = 56;        // ...and letters this close drift toward the creature
 export const TOUCH_R = 30;         // px: a satchel or the Waystone this close can be used
 export const SATCHELS = 4;
