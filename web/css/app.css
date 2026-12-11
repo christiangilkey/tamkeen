@@ -2060,11 +2060,26 @@ canvas { -webkit-tap-highlight-color: transparent; }
   .lb-ground { height: auto; min-height: 2.8em; } /* beside the arena its height doesn't move the arena */
   .lb-ground-in { -webkit-line-clamp: 4; line-clamp: 4; }
 }
-/* a phone held sideways: one column of smaller buttons */
+/* a phone held sideways: one column of smaller buttons. Everything stays on the screen (the owner, 2026-12-10: "fix the
+   sideways phone thing"): the arena's row never grows past what is left (minmax(0, 1fr)), so the moves can't push it
+   off the bottom; each card's name and pips share a line; and when the column is still too short for four moves with
+   their labels (a phone 390px tall or less), the labels give way first. */
 @media (orientation: landscape) and (max-height: 560px) {
-  .lb { grid-template-columns: 1fr minmax(200px, 32%); gap: var(--s-8) var(--s-12); }
+  .lb { grid-template-columns: minmax(0, 1fr) minmax(200px, 32%); grid-template-rows: auto minmax(0, 1fr); gap: var(--s-8) var(--s-12);
+    padding-block: max(var(--s-8), env(safe-area-inset-top)) max(var(--s-8), env(safe-area-inset-bottom)); }
   .lb-top { max-width: none; justify-self: stretch; }
-  .lb-side { gap: var(--s-8); }
+  .lb-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s-8); row-gap: var(--s-4); }
+  .lb-card.foe { grid-template-columns: auto minmax(0, 1fr); }
+  .lb-card .lb-name { grid-row: 1; }
+  .lb-card .lb-pips { grid-row: 1; }
+  .lb-card.me .lb-name, .lb-card.foe .lb-pips { grid-column: 1; }
+  .lb-card.me .lb-pips, .lb-card.foe .lb-name { grid-column: 2; }
+  .lb-card.foe .lb-name { justify-self: end; }
+  .lb-card .hud-bar { grid-row: 2; grid-column: 1 / -1; }
+  .lb-stage { min-width: 0; min-height: 0; } /* (the canvas's last size never holds the column open: a narrower phone) */
+  .lb-side { gap: var(--s-8); min-height: 0; container-type: size; }
+  .lb-ground { min-height: 0; }
+  .lb-ground-in { -webkit-line-clamp: 2; line-clamp: 2; }
   .lb-moves { grid-template-columns: 1fr; gap: var(--s-4); }
   .lb-move { --cut: 12px; min-height: 46px; padding-block: var(--s-4); }
   .lb-move strong { font-size: var(--fs-16); }
@@ -2085,6 +2100,15 @@ canvas { -webkit-tap-highlight-color: transparent; }
   .lbq-opt { font-size: var(--fs-16); }
   .lbq-text[data-fit="1"] { font-size: var(--fs-14); line-height: 17px; }
   .lbq-text[data-fit="2"] { font-size: var(--fs-12); line-height: 14px; }
+  @container (max-height: 340px) {
+    .lb-tagline { display: none; }
+    .lb-move { min-height: 0; }
+  }
+}
+/* a short phone held upright (360 x 640, 320 x 568): the lines of help under the moves give their room to the arena,
+   as they do on a phone held sideways, so the arena stays big enough to walk in */
+@media (orientation: portrait) and (max-height: 700px) {
+  .lb-help { display: none; }
 }
 @media (max-width: 600px) {
   .lb { gap: var(--s-8); }

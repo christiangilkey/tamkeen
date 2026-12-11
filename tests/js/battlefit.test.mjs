@@ -1,0 +1,32 @@
+// The live battle screen fits a phone held sideways (the owner, 2026-12-10: "fix the sideways phone thing"): at 844 x 390
+// and 740 x 360 the bottom of the arena and the fourth move were cut off, because the moves' column made the arena's
+// row taller than the screen. These read web/css/app.css; the pictures and the measuring are in the notes folder.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const css = readFileSync(new URL("../../web/css/app.css", import.meta.url), "utf8");
+const block = (head) => {
+  const at = css.indexOf(head);
+  assert.ok(at >= 0, `${head} is there`);
+  let depth = 0;
+  for (let i = css.indexOf("{", at); i < css.length; i++) {
+    if (css[i] === "{") depth++;
+    else if (css[i] === "}" && --depth === 0) return css.slice(at, i + 1);
+  }
+  return "";
+};
+
+test("a phone held sideways: the arena's row never grows past the screen, and the moves' column fits it", () => {
+  const side = block("@media (orientation: landscape) and (max-height: 560px)");
+  assert.match(side, /\.lb \{[^}]*grid-template-columns: minmax\(0, 1fr\) minmax\(200px, 32%\);[^}]*grid-template-rows: auto minmax\(0, 1fr\);/,
+    "both tracks may shrink: the moves can't push the arena off the bottom, the canvas can't push it off the side");
+  assert.match(side, /\.lb-stage \{ min-width: 0; min-height: 0; \}/);
+  assert.match(side, /\.lb-side \{[^}]*min-height: 0;[^}]*container-type: size;/, "the moves' column is measured by its own height");
+  assert.match(side, /@container \(max-height: 340px\) \{\s*\.lb-tagline \{ display: none; \}/, "a short column: the moves' labels give way first");
+  assert.match(side, /\.lb-help \{ display: none; \}/);
+});
+
+test("a short phone held upright: the help lines give their room to the arena", () => {
+  assert.match(block("@media (orientation: portrait) and (max-height: 700px)"), /\.lb-help \{ display: none; \}/);
+});
