@@ -32,6 +32,7 @@ export const AGGRO = 170;          // px: a foe notices the player's creature th
 export const LEASH = 430;          // ...and gives up past this
 export const ENGAGE = 230;         // px: the nearest foe this close is the one the player's moves aim at
 export const KEEP_OFF = 64;        // px: while the shield is up, foes keep this far away
+export const RIPPLE_S = 0.3;       // a hit landing on the shield: its ripple is drawn this long
 export const POP_S = 1;            // after the cards close: this long more with nothing able to hurt
 export const SLIDE_S = 0.25;       // a rolling or leaping foe is drawn travelling to where its move put it
 export const HURT_S = 0.3;         // a hit foe flinches this long (its hurt strip plays across it)
@@ -362,7 +363,10 @@ function landed(a, f, z, events) {
 /** A foe's move catches the player's creature (not under the shield, not just stepped in). */
 function hitMe(a, f, z) {
   const m = me(a);
-  if (shielded(a) || m.grace > 0) return [{ kind: "shielded", x: m.x, y: m.y }];
+  if (shielded(a) || m.grace > 0) {
+    if (a.seal) a.ripple = { at: a.inst.time, right: z.x > m.x }; // (the shield shows where it was struck)
+    return [{ kind: "shielded", x: m.x, y: m.y }];
+  }
   const mv = moveOf(z.move);
   if (a.rand() < A.amount(a.run.items, "lucky_feather")) return [{ kind: "dodged", x: m.x, y: m.y }];
   const info = statsOf(f);
@@ -678,7 +682,9 @@ export function view(a) {
   const sealT = a.seal && a.things.find((t) => t.id === a.seal.thing);
   v.adv = {
     area: a.area, name: a.name, phase: a.phase, letters: a.run.letters, items: { ...a.run.items }, fog: f0, label: A.fogLabel(f0), level: A.foeLevel(f0),
-    minutes: a.run.minutes, shield: !!a.seal, pop: !a.seal && a.inst.time < a.popUntil ? clamp((a.popUntil - a.inst.time) / POP_S, 0, 1) : 0,
+    minutes: a.run.minutes, shield: !!a.seal,
+    ripple: a.seal && a.ripple && a.inst.time - a.ripple.at < RIPPLE_S ? { t: clamp((a.inst.time - a.ripple.at) / RIPPLE_S, 0, 1), right: a.ripple.right } : null,
+    pop: !a.seal && a.inst.time < a.popUntil ? clamp((a.popUntil - a.inst.time) / POP_S, 0, 1) : 0,
     shell: a.shell && a.inst.time < a.shell.until && a.shell.hp > 0,
     foes: a.foes.map((f) => foeView(a, f)), engaged: foe ? foe.id : null,
     things: a.things.map((t) => ({ ...t })), drops: a.drops.map((d) => ({ ...d })), rings: a.rings.map((r) => ({ ...r })), puddles: a.puddles.map((p) => ({ ...p })),

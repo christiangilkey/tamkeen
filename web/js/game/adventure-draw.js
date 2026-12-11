@@ -9,6 +9,7 @@
 //   letters.png              the six loose letters, one frame each; shield.png the shield's loop
 
 import { FOES } from "./advfoes.js";
+import { POP_S } from "./advbattle.js";
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b" };
@@ -17,10 +18,12 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 /** The drawing helpers, made once per battle screen: `ctx` its canvas, `want(file)` its picture loader (null until in),
  * `bossFrame(view, now)` its raid boss picture (for the guardian). */
 export function advDrawer({ ctx, want, bossFrame }) {
+  let shieldSince = null; // when this screen first drew the shield up (its rise plays from then)
   const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
   const strip = (file) => { const img = want(file); return img ? { img, n: Math.max(1, Math.round(img.width / img.height)), size: img.height } : null; };
   for (const kind of Object.keys(FOES)) for (const anim of ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); // (asked for early)
   want("adventure/things/waystone.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
+  for (const k of ["rise", "pop", "ripple"]) want(`adventure/shield_${k}.png`);
 
   /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
   function ground(v, now) {
@@ -230,9 +233,26 @@ export function advDrawer({ ctx, want, bossFrame }) {
     ctx.save();
     ctx.globalAlpha = a;
     const art = strip("adventure/shield.png");
-    if (art && on) {
+    if (on) { if (shieldSince === null) shieldSince = now; } else shieldSince = null;
+    const cell = (s, i, flip = false) => { // one 48 x 48 frame of a shield strip, centred on the creature
+      ctx.save();
+      if (flip) { ctx.translate(x * 2, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(s.img, i * s.size, 0, s.size, s.size, x - s.size / 2, y - s.size / 2, s.size, s.size);
+      ctx.restore();
+    };
+    const rise = on && !calm ? strip("adventure/shield_rise.png") : null;
+    const riseI = rise ? Math.floor((now - shieldSince) / 80) : -1; // (the ring grows, 80 ms a frame, then the loop)
+    const popArt = !on && pop && !shell ? strip("adventure/shield_pop.png") : null;
+    const popI = popArt ? Math.floor(((1 - pop) * POP_S) / 0.12) : -1; // (flash, pieces, sparks: 120 ms a frame)
+    if (rise && riseI < rise.n) cell(rise, riseI);
+    else if (art && on) {
       const i = calm ? 0 : Math.floor(now / 120) % art.n;
-      ctx.drawImage(art.img, i * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size / 2, art.size, art.size);
+      cell(art, i);
+      const rip = adv.ripple && strip("adventure/shield_ripple.png");
+      if (rip) cell(rip, Math.min(rip.n - 1, Math.floor(adv.ripple.t * rip.n)), adv.ripple.right); // (drawn on the left: mirrored for a hit from the right)
+    } else if (popArt) {
+      ctx.globalAlpha = 1;
+      if (popI < popArt.n - (calm ? 1 : 0)) cell(popArt, popI); // (calm: no flying sparks)
     } else {
       ctx.fillStyle = rgba(R64.teal, 0.16);
       ctx.strokeStyle = rgba(R64.tealHi, 0.9);
