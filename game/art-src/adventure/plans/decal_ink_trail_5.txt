@@ -1,0 +1,23 @@
+# The end blot: a pool of ink by the Collector's cache
+SIZE 16 16
+A=#2e222f
+B=#323353
+C=#45293f
+D=#6b3e75
+E=#a884f3
+................
+.............A..
+....C....A..ABA.
+.B......DA...A..
+.......DBA...C..
+......DBBA......
+..DDDDBBBBDA....
+AABBBEEBBBBBA...
+..ABBBBBBBBBBA.B
+...ABBBCCBBEBBA.
+....BBBBBCBBBBA.
+C...BBBBAAAAAAA.
+...AAAAA.......A
+..A.............
+............C...
+.........B......

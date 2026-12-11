@@ -518,6 +518,79 @@ def footbridge_v(rock):
     return render((g, fixed, (10.0, 25.0, 5.5, 22.5)), BRIDGE_PARTS)
 
 
+# ================================================================ Inkling's ink trail: dark drips across the area that
+# lead to the Collector's caches. Flat wet ink, no outline and no shadow: the darkest violet ink with a lit rim on top
+# and a single glint on the bigger drops, so it reads as glossy and fresh on grass or dirt.
+INKD = dict(e="#2e222f", b="#323353", r="#45293f", l="#6b3e75", g="#a884f3")
+
+
+def _blob(ellipses, size=16):
+    cells = set()
+    for cx, cy, rx, ry in ellipses:
+        cells |= {(x, y) for y in range(size) for x in range(size)
+                  if ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1.0}
+    return cells
+
+
+def _paint_ink(g, cells):
+    for x, y in cells:
+        c = INKD["b"]
+        if (x + 1, y) not in cells or (x, y + 1) not in cells:
+            c = INKD["e"]                                           # the wet edge down-right
+        elif (x, y - 1) not in cells and len(cells) > 4:
+            c = INKD["l"]                                           # only the top rim catches the light: it lies flat
+        g[y][x] = c
+
+
+def ink_drop(g, cx, cy, rx, ry):
+    cells = _blob([(cx, cy, rx, ry)])
+    _paint_ink(g, cells)
+    if len(cells) >= 12:
+        x, y = min(cells, key=lambda p: (p[0] - cx + rx * 0.4) ** 2 + (p[1] - cy + ry * 0.4) ** 2)
+        g[y][x] = INKD["g"]
+
+
+INK_TRAILS = [                                                      # (drops (cx, cy, rx, ry), specks (x, y, colour))
+    dict(drops=[(2.5, 9.5, 1.8, 1.4), (8.0, 8.0, 3.0, 2.2), (13.5, 7.0, 1.7, 1.3)],
+         specks=[(11, 9, "b"), (5, 7, "r"), (15, 9, "b"), (0, 11, "r"), (6, 11, "b")]),
+    dict(drops=[(3.5, 3.5, 1.9, 1.4), (8.5, 8.5, 3.0, 2.3), (13.0, 13.0, 1.7, 1.3)],
+         specks=[(6, 6, "b"), (11, 11, "r"), (15, 15, "b"), (1, 1, "r"), (12, 6, "r")]),
+    dict(drops=[(8.0, 2.5, 1.7, 1.3), (7.5, 7.5, 2.7, 2.0), (8.5, 13.0, 2.5, 1.8)],
+         specks=[(10, 5, "b"), (5, 10, "r"), (11, 15, "r"), (4, 5, "b"), (11, 10, "b")]),
+    dict(drops=[(5.0, 5.5, 2.8, 2.0), (11.5, 11.0, 2.4, 1.7)],
+         specks=[(9, 3, "b"), (1, 9, "r"), (8, 9, "b"), (14, 6, "r"), (13, 14, "b"), (4, 13, "r")]),
+]
+
+
+def ink_trail(v):
+    g = [[None] * 16 for _ in range(16)]
+    for d in v["drops"]:
+        ink_drop(g, *d)
+    for x, y, c in v["specks"]:
+        if g[y][x] is None:
+            g[y][x] = INKD[c]
+    return g
+
+
+def ink_blot():
+    """The end of a long trail: a wide splash the Inkling left by the cache, with runs and drops flung round it."""
+    g = [[None] * 16 for _ in range(16)]
+    pool = _blob([(8.0, 8.5, 4.8, 3.4), (4.0, 7.5, 2.4, 2.0), (12.0, 10.0, 2.6, 2.0), (8.5, 5.0, 2.0, 1.6),
+                  (6.0, 11.5, 2.2, 1.4)])
+    pool |= {(1, 7), (0, 7), (14, 11), (15, 12), (9, 2), (9, 3), (3, 12), (2, 13)}   # runs reaching out of the pool
+    _paint_ink(g, pool)
+    for x, y in [(7, 9), (8, 9), (9, 10)]:                          # a darker dip where the ink is deepest
+        g[y][x] = INKD["r"]
+    for x, y in [(5, 7), (6, 7), (11, 9)]:                          # the glints
+        g[y][x] = INKD["g"]
+    for x, y, c in [(1, 3, "b"), (13, 4, "r"), (15, 8, "b"), (0, 11, "r"), (9, 15, "b"), (12, 14, "r"),
+                    (4, 2, "r")]:
+        if g[y][x] is None:
+            g[y][x] = INKD[c]
+    ink_drop(g, 13.5, 2.5, 1.4, 1.1)                                # a last drop flicked off
+    return g
+
+
 PROPS = {
     "prop_bramble_hedge": [(f"prop_bramble_hedge_{k + 1}", hedge(v), f"Bramble hedge, variant {k + 1} of 3")
                            for k, v in enumerate(HEDGES)],
@@ -538,6 +611,9 @@ PROPS = {
                         ("prop_footbridge_2", footbridge(1), "Plank footbridge rocking: the middle sags")],
     "prop_footbridge_v": [("prop_footbridge_v_1", footbridge_v(0), "Plank footbridge, north-south"),
                           ("prop_footbridge_v_2", footbridge_v(1), "Plank footbridge north-south, rocking")],
+    "decal_ink_trail": [(f"decal_ink_trail_{k + 1}", ink_trail(v), f"Inkling's ink drips, cell {k + 1} of 4")
+                        for k, v in enumerate(INK_TRAILS)]
+                       + [("decal_ink_trail_5", ink_blot(), "The end blot: a pool of ink by the Collector's cache")],
 }
 
 
