@@ -44,7 +44,7 @@ export const SATCHELS = 4;
 export const DIZZY_S = 2;
 export const BIG = 1e6;            // the stand-in's health: it never faints; the foes' own health is kept here
 const MAX_ZONES = 40;
-const AREAS = { willow: { name: "Willow falls", theme: "forest", cols: 84, rows: 50 } };
+const AREAS = { willow: { name: "Willow falls", theme: "willow", cols: 84, rows: 50 } };
 export const AREA_IDS = Object.keys(AREAS);
 export const areaName = (id) => (AREAS[id] || AREAS.willow).name;
 

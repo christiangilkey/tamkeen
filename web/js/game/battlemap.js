@@ -88,6 +88,12 @@ export const TERRAIN = Object.fromEntries([
   // dark
   terrain("shadow", "Shadow", "Dusk creatures hit 20% harder and defend better; Spark creatures hit softer.",
     { favours: { dusk: 1.2, spark: 0.9 }, bonus: { dusk: { def: 1.1 } }, status: "dark" }),
+  // Willow falls (Adventure mode's first area; its own theme, `pick: false`): damp moss, willow roots, stones in the river
+  terrain("moss_grass", "Moss", NO_EFFECT),
+  terrain("roots", "Willow roots", "Defence +10%, a little slower. Grove creatures move freely.",
+    { def: 1.1, speed: 0.85, bonus: { grove: { speed: 1 } }, status: "leaf" }),
+  terrain("river_stones", "River stones", "A little slower. Tide creatures move freely and hit a little harder.",
+    { speed: 0.85, favours: { tide: 1.1 }, bonus: { tide: { speed: 1 } }, status: "wet" }),
   // built
   terrain("bridge", "Bridge", NO_EFFECT, { fixed: true, under: "deep_water", joinLand: true }),
   terrain("wall", "Wall", "Blocks movement and attacks.", { walk: false, shots: false, fixed: true }),
@@ -368,7 +374,7 @@ export function canRepaint(map, tx, ty) {
 
 // ---------- drawing a map ----------
 
-const WATERY = new Set(["shallows", "deep_water", "spring", "lava"]);
+const WATERY = new Set(["shallows", "deep_water", "spring", "lava", "river_stones"]);
 /** Dry ground a bridge can end on. */
 const dryLand = (id) => TERRAIN[id].walk && !WATERY.has(id);
 /**
@@ -2200,6 +2206,37 @@ export const THEMES = {
         { on: ["grass", "forest_floor", "tall_grass"], scale: 5, clump: 1.6 });
     },
   },
+  // Adventure mode's Willow falls (game/ADVENTURE-PLAN.md, game/adventure-art-brief.md part 2: "green, wet, loud"):
+  // never picked for a battle (`pick: false`); a river runs through it with stones at its edges, willows on knotted
+  // roots, damp moss for ground
+  willow: {
+    name: "Willow falls", base: "moss_grass", light: "day", sym: "rotate", carve: { deep_water: "bridge" }, pick: false,
+    uses: ["moss_grass", "roots", "river_stones", "forest_floor", "tall_grass", "flowers", "mud", "dirt", "shallows", "deep_water", "bridge", "spring"],
+    props: ["tree", "pine", "bush", "mushroom", "boulder", "log", "stump"],
+    varieties: {
+      tree: [["tree_willow", 4], ["tree", 1.5], ["tree_round", 1], ["tree_birch", 1], ["tree_twisted", 0.8]],
+      mushroom: [["mushroom", 2], ["mushroom_giant", 1]], pine: [["pine", 2], ["pine_tall", 1]],
+      log: [["log_mossy", 2], ["log_fallen", 1]], stump: [["stump_mossy", 2], ["stump", 1]],
+      boulder: [["boulder_mossy", 3], ["boulder", 1]], bush: [["bush", 3], ["bush_flower", 1]],
+    },
+    decals: [["puddle", 2], ["leaves", 2], ["mushrooms", 2], ["tuft", 2], ["pebbles", 1.5], ["flowers", 1]],
+    build(ctx, r) {
+      const G = ctx.grow;
+      river(ctx, { core: "deep_water", bank: "shallows", width: r.int(1, 2), crossing: "bridge", crossings: 2 });
+      ring(ctx, ["shallows"], "river_stones", { chance: r.range(0.35, 0.55), on: ["moss_grass"] }); // stones at the water's edge
+      patch(ctx, "forest_floor", r.range(0.12, 0.2), 5);
+      patch(ctx, "roots", r.range(0.06, 0.1), 3, { on: ["moss_grass", "forest_floor"] });
+      patch(ctx, "tall_grass", r.range(0.06, 0.1), 3.5);
+      patch(ctx, "flowers", r.range(0.02, 0.04), 2.5, { on: ["moss_grass"] });
+      patch(ctx, "mud", r.range(0.03, 0.06), 3, { on: ["moss_grass", "forest_floor"] });
+      if (ctx.big > 1.5) lake(ctx, r.range(0.01, 0.02), 4 * G, { on: ["moss_grass", "forest_floor", "tall_grass"] });
+      roads(ctx, "dirt", ["moss_grass", "forest_floor", "tall_grass", "flowers", "mud", "roots"]);
+      if (ctx.big > 1.5) springs(ctx, r.int(1, Math.round(ctx.big))); else if (r.chance(0.5)) spring(ctx);
+      ridges(ctx, [["pine", 1], ["tree", 2], ["bush", 1]], ridgeCount(ctx, 1.2));
+      scatter(ctx, [["tree", 4], ["pine", 1.5], ["bush", 1.5], ["mushroom", 1], ["boulder", 0.8], ["log", 0.5], ["stump", 0.6]], r.range(0.08, 0.12),
+        { on: ["moss_grass", "forest_floor", "tall_grass", "roots"], scale: 5, clump: 1.6 });
+    },
+  },
   shore: {
     name: "Shore", base: "sand", light: "day", sym: "mirror", carve: { deep_water: "shallows" },
     uses: ["sand", "grass", "tall_grass", "shallows", "deep_water", "high", "mud"],
@@ -2490,6 +2527,8 @@ for (const [id, t] of Object.entries(THEMES)) {
   t.props = [...new Set(kinds.flatMap((k) => (t.varieties[k] ? t.varieties[k].map(([v]) => v) : [k])))];
 }
 export const THEME_IDS = Object.keys(THEMES);
+/** The themes a battle can be given at random (Adventure's areas have `pick: false`: only their own runs use them). */
+const PICK_IDS = THEME_IDS.filter((id) => THEMES[id].pick !== false);
 
 /**
  * A random arena. Same seed (and options) = same map. `theme` is picked from the seed when not given.
@@ -2499,7 +2538,7 @@ export const THEME_IDS = Object.keys(THEMES);
  */
 export function generateMap(seed, { theme = null, cols = 90, rows = 54 } = {}) {
   const seedNum = seedNumber(seed);
-  const themeId = theme || THEME_IDS[hashN(seedNum, 0x7e3a) % THEME_IDS.length];
+  const themeId = theme || PICK_IDS[hashN(seedNum, 0x7e3a) % PICK_IDS.length];
   if (!THEMES[themeId]) throw new Error("battlemap:unknown-theme:" + themeId);
   let map = null;
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {

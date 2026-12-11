@@ -56,7 +56,7 @@ function reach(map, from, creature = walker) {
 const tileIndex = (map, p) => Math.floor(p.y / TILE) * map.cols + Math.floor(p.x / TILE);
 
 test("the terrain table: every field filled, the ids other parts use, art names", () => {
-  assert.equal(TERRAIN_IDS.length, 35, "22 grounds; the built places' walls, fence and floors; the village's fields and fountain; traps");
+  assert.equal(TERRAIN_IDS.length, 38, "22 grounds; Willow falls' 3; the built places' walls, fence and floors; the village's fields and fountain; traps");
   assert.equal(new Set(PROP_IDS.map((id) => PROPS[id].kind)).size, 39, "39 kinds of prop (and their varieties)");
   for (const t of Object.values(TERRAIN)) {
     for (const k of ["id", "name", "text", "walk", "cross", "shots", "speed", "grip", "atk", "def", "heal", "burn", "favours", "bonus",
@@ -123,6 +123,7 @@ test("the same seed always makes the same map; other seeds make other maps", () 
   assert.deepEqual(generateMap("friend-battle-17"), generateMap("friend-battle-17"), "string seeds too");
   const picked = new Set(BIG.concat(SMALL).map((s) => generateMap(s, { cols: 30, rows: 18 }).theme));
   assert.ok(picked.size >= 5, "with no theme given, seeds pick many themes");
+  assert.ok(!picked.has("willow"), "Adventure's Willow falls is never picked for a battle");
   for (const m of all) {
     const [cols, rows] = m.cols === 90 ? [90, 54] : [30, 18];
     assert.equal(m.rows, rows);
