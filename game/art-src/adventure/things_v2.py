@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from foes_v2 import HERE, frame, write_plan  # noqa: E402
+from foes_v2 import HERE, OUT, frame, write_plan  # noqa: E402
 
 STONE = "45293f 3e3546 625565 7f708a 9babb2 c7dcd0"                # the fog's dead grey: cool, violet in the dark
 MOSSG = "165a4c 239063 547e64 92a984"                               # wet moss: deep green to sage
@@ -204,6 +204,43 @@ def satchel(rows, wisp=None):
     return frame(["".join(r) for r in rows], SA_PARTS, "kfub")
 
 
+# ================================================================ Loose letters: six letters the Forgetting shook loose
+# from words, small Muffle glyphs in 2 px strokes (a tent, a curl, a hook, a zigzag, a ring with a tail, a fork), so
+# each reads as a letter, never a coin. Violet #a884f3, its down-right edges #905ea9, a #eaaded glint top left, the
+# one outline round it all. 12 x 12, one shape a frame.
+LETTERS = [
+    ["............", ".....xx.....", "....xxxx....", "...xx..xx...", "...xx..xx...", "..xxxxxxxx..",
+     "..xx....xx..", "..xx....xx..", ".xxx....xxx.", "............", "............", "............"],
+    ["............", "....xxxx....", "...xxxxxx...", "..xx....xx..", "..xx..xxxx..", "..xx..xx....",
+     "..xx........", "...xxxxxx...", "....xxxxx...", "............", "............", "............"],
+    ["............", "...xxxxxx...", "...xxxxxx...", "......xx....", "......xx....", "......xx....",
+     ".xx...xx....", ".xxx.xxx....", "..xxxxx.....", "............", "............", "............"],
+    ["............", "..xxxxxxx...", "..xxxxxxx...", ".......xx...", ".....xxx....", "....xxx.....",
+     "...xx.......", "...xxxxxxx..", "...xxxxxxx..", "............", "............", "............"],
+    ["............", "....xxxx....", "...xxxxxx...", "..xx....xx..", "..xx....xx..", "..xx....xx..",
+     "...xxxxxx...", "....xxxxxx..", "........xxx.", "............", "............", "............"],
+    ["............", ".xx..xx..xx.", ".xx..xx..xx.", ".xx..xx..xx.", "..xxxxxxxx..", "...xxxxxx...",
+     ".....xx.....", ".....xx.....", "....xxxx....", "............", "............", "............"],
+]
+
+
+def letter(rows):
+    rows = ["." * len(rows[0])] + rows[:-1]                       # centred: the game bobs it about its middle
+    H, W = len(rows), len(rows[0])
+    on = lambda x, y: 0 <= x < W and 0 <= y < H and rows[y][x] == "x"
+    g = [[None] * W for _ in range(H)]
+    glint = next((x, y) for y in range(H) for x in range(W) if on(x, y))
+    for y in range(H):
+        for x in range(W):
+            if on(x, y):
+                g[y][x] = "#905ea9" if not on(x + 1, y) or not on(x, y + 1) else "#a884f3"
+            elif any(on(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                g[y][x] = OUT
+    gx, gy = glint
+    g[gy][gx] = "#eaaded"
+    return g
+
+
 THINGS = {
     "waystone": [(f"waystone_{k + 1}", waystone(min(k, 5), k == 6),
                   "Waystone dormant" if k == 0 else "Waystone awake" if k == 6 else f"Waystone: {k} of 5 glyphs lit")
@@ -212,6 +249,7 @@ THINGS = {
                 ("satchel_2", satchel(SA_LIFT, WISP_LIFT), "Satchel opening: the wisp thins, the flap lifts"),
                 ("satchel_3", satchel(SA_UP), "Satchel opening: the flap stands up"),
                 ("satchel_4", satchel(SA_OPEN), "Satchel open: the flap thrown back, a glint inside")],
+    "letters": [(f"letters_{k + 1}", letter(r), f"Loose letter {k + 1} of 6") for k, r in enumerate(LETTERS)],
 }
 
 

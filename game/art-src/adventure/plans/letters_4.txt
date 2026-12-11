@@ -1,0 +1,18 @@
+# Loose letter 4 of 6
+SIZE 12 12
+A=#2e222f
+B=#905ea9
+C=#a884f3
+D=#eaaded
+............
+..AAAAAAA...
+.ADCCCCCBA..
+.ABBBBBCBA..
+..AAAAACBA..
+....ACCBA...
+...ACBBA....
+..ACBAAAAA..
+..ACCCCCCBA.
+..ABBBBBBBA.
+...AAAAAAA..
+............
