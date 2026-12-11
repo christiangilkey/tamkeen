@@ -19340,6 +19340,11 @@
   "f": "web/js/game/battlemap.js"
  },
  {
+  "id": "a5d2688b",
+  "k": "Water wheel",
+  "f": "web/js/game/battlemap.js"
+ },
+ {
   "id": "afb106c7",
   "k": "Meadow",
   "f": "web/js/game/battlemap.js"
