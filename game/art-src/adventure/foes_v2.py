@@ -207,10 +207,20 @@ def fit(rows, drop, left):
 def build(kind):
     spec = FOES[kind]
     out = []
-    for name, (rows, parts, order, title) in spec.items():
-        if kind in FIT:
+    for name, entry in spec.items():
+        rows, parts, order, title = entry[:4]
+        opt = entry[4] if len(entry) > 4 else {}              # the action frames: placed after the fit (see ACTIONS)
+        if kind in FIT and opt.get("fit", True):
             rows = fit(rows, *FIT[kind])
+        if opt.get("flip"):
+            rows = [r[::-1] for r in rows]
+        if opt.get("dx") or opt.get("dy"):
+            rows = shift(rows, opt.get("dx", 0), opt.get("dy", 0))
+        if opt.get("puts"):
+            rows = put(rows, opt["puts"])
         grid = frame(rows, parts, order)
+        if opt.get("glow"):
+            glow_ring(grid, opt["glow"])
         edge = [(x, y) for y, r in enumerate(grid) for x, c in enumerate(r) if c and c != OUT and (x in (0, 31) or y in (0, 31))]
         assert not edge, (name, edge[:4])
         out.append((name, grid, write_plan(name, grid, title)))
@@ -525,6 +535,326 @@ FOES["page_wisp"] = {
     "page_wisp_idle_1": (PW_UP, PW, _PWO, "Page wisp flap 1: wings up (32x32, faces left)"),
     "page_wisp_idle_2": (PW_DOWN, PW, _PWO, "Page wisp flap 2: wings down"),
 }
+
+
+# ================================================================ ACTIONS (brief 1.1): warn (3 frames), attack (3-4),
+# hurt (2), leave (5). Most are the idle and walk maps moved, crouched, lifted or turned; the new shapes (the thornhog's
+# rolling ball, the inkling's splat and burst of letters, the page wisp's blank page) are typed below. An entry's fifth
+# item places the frame after the fit: flip (turned to go home, facing right), dx/dy, puts (single pixels in the frame's
+# own coordinates) and glow (a soft ring round the outline). Locals leaving shake off the fog: the wisp lifts away and
+# the violet leaves their eyes (the "clear" eye colours below).
+SOFT = "~^%&"                                                     # + the Remembered teal's motes: no outline either
+FX = {"~": "#a884f3", "^": "#eaaded", "%": "#8ff8e2", "&": "#30e1b9", "Y": "#a884f3", "J": "#eaaded", "O": "#8ff8e2", "D": "#c7dcd0"}
+
+
+def shift(rows, dx, dy=0):
+    W, H = len(rows[0]), len(rows)
+    out = []
+    for y in range(H):
+        src = rows[y - dy] if 0 <= y - dy < H else "." * W
+        out.append("." * dx + src[:W - dx] if dx >= 0 else src[-dx:] + "." * -dx)
+    return out
+
+
+def glow_ring(grid, colour):
+    """A soft 1 px ring outside the outline (the page wisp's edges glowing as it aims)."""
+    H, W = len(grid), len(grid[0])
+    ring = [(x, y) for y in range(1, H - 1) for x in range(1, W - 1) if grid[y][x] is None and any(
+        grid[y + dy][x + dx] == OUT for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for x, y in ring:
+        grid[y][x] = colour
+
+
+def wisp_off(x, y, k):
+    """The fog's wisp leaving a local's back: k=1 lifted clear of it, k=2 higher and thinning, k=3 a last glint."""
+    if k == 1:
+        return [(x + 1, y - 2, "~"), (x + 2, y - 2, "~"), (x + 2, y - 3, "~"), (x + 1, y - 4, "~"), (x + 2, y - 4, "^"),
+                (x, y - 5, "~"), (x + 1, y - 5, "^"), (x - 1, y - 6, "^")]
+    if k == 2:
+        return [(x + 2, y - 5, "~"), (x + 3, y - 6, "~"), (x + 2, y - 7, "^"), (x + 1, y - 8, "^"), (x + 3, y - 8, "~")]
+    return [(x + 2, y - 9, "^"), (x + 4, y - 8, "^")]
+
+
+GLYPHS = [(".Y.", "Y.Y", "YYY", "Y.Y"), ("YJ.", "Y.Y", "YY.", "YYY"), ("JYY", "Y..", "Y..", ".YY"),
+          ("Y.Y", "YYY", ".Y.", ".Y."), ("YYY", ".Y.", ".Y.", "YJY")]
+
+
+def glyph(x, y, n):
+    """One loose letter (a small Muffle glyph glowing violet) with its top left at (x, y)."""
+    return [(x + i, y + j, c) for j, r in enumerate(GLYPHS[n % len(GLYPHS)]) for i, c in enumerate(r) if c != "."]
+
+
+# ---------------------------------------------------------------- Thornhog
+TH_CLEAR = dict(TH, E="#2e222f", e="#ffffff", **FX)               # the violet gone from its eye: a dark bright eye
+TH_SHUT = dict(TH, E="#45293f", e="#966c6c", **FX)
+THX = dict(TH, **FX)
+
+
+def th_ball(rot):
+    """Curled into a ball of quills (the bramble stem round it, its pale belly and snout tucked in), turned rot
+    quarter-turns anticlockwise: rolling left. Light stays at the top left as it turns."""
+    import math
+    cx, cy = 15.5, 18.5
+    rows = []
+    for y in range(32):
+        r_ = ""
+        for x in range(32):
+            dx, dy = x - cx, y - cy
+            for _ in range(rot):
+                dx, dy = -dy, dx
+            r = math.hypot(dx, dy)
+            a = math.atan2(dy, dx)
+            R = 10.3 + 0.55 * math.sin(5 * a + 1) + 0.35 * math.sin(3 * a + 2)
+            if r > R:
+                r_ += "."
+                continue
+            ch = "b"
+            if math.sin(4 * a + 0.55 * r) > 0.8 and r > 2.5:
+                ch = "z"
+            if r > R - 1.1 and math.sin(9 * a) > 0.75:
+                ch = "t"
+            if abs(a - 2.25) < 0.62 and r > R - 4.2:
+                ch = "s"
+                if abs(a - 2.25) < 0.22 and R - 3.6 < r < R - 1.6:
+                    ch = "h"
+                if abs(a - 2.25) < 0.2 and r >= R - 1.6:
+                    ch = "n"
+            if abs(r - 6.6) < 0.55 and -2.7 < a < 0.9:
+                ch = "B"
+            for ta in (-2.1, -0.95, 0.25):
+                if math.hypot(dx - 7.5 * math.cos(ta), dy - 7.5 * math.sin(ta)) < 0.6:
+                    ch = "T"
+            bx, by = 3.6 * math.cos(-0.5), 3.6 * math.sin(-0.5)
+            d = math.hypot(dx - bx, dy - by)
+            if d < 1.6:
+                ch = "W" if dx - bx < 0 and dy - by < 0 else "V"
+                if d < 0.75 and dx - bx < 0:
+                    ch = "w"
+            lx, ly = 7.2 * math.cos(1.25), 7.2 * math.sin(1.25)
+            if math.hypot(dx - lx, dy - ly) < 1.1:
+                ch = "l"
+            r_ += ch
+        rows.append(r_)
+    return wisp(rows, 18, 8)
+
+
+def th_stem(rows):
+    """The bramble stem through the quills, without the fog's wisp (a local that has shaken it off)."""
+    top = next(i for i, r in enumerate(rows) if "b" in r) - 6
+    rows = line(rows, [(12, 11 + top), (16, 14 + top), (19, 17 + top)], "B")
+    rows = line(rows, [(12, 12 + top), (16, 15 + top)], "B")
+    rows = line(rows, [(23, 18 + top), (27, 20 + top), (30, 20 + top)], "B")
+    return put(rows, [(14, 11 + top, "T"), (26, 19 + top, "T"), (29, 19 + top, "T")])
+
+
+_TB = "lwWVTBtnhsbz"
+TH_WALK = thornhog(legs(TH_IDLE_1, 27, TH_STRIDE))
+TH_LOW = thornhog(sink(legs(TH_IDLE_1, 27, TH_TOGETHER), 27, 2), 1)
+TH_BARE = thornhog(TH_IDLE_1)
+FOES["thornhog"].update({
+    "thornhog_warn_1": (TH_WALK, THX, _ORD, "Thornhog warn 1: scrapes the ground"),
+    "thornhog_warn_2": (TH_LOW, THX, _ORD, "Thornhog warn 2: head down, hunched"),
+    "thornhog_warn_3": (th_ball(0), THX, _TB, "Thornhog warn 3: curled into a ball", {"fit": False}),
+    "thornhog_attack_1": (th_ball(1), THX, _TB, "Thornhog roll 1 (a quarter turn each frame)", {"fit": False}),
+    "thornhog_attack_2": (th_ball(2), THX, _TB, "Thornhog roll 2", {"fit": False}),
+    "thornhog_attack_3": (th_ball(3), THX, _TB, "Thornhog roll 3", {"fit": False}),
+    "thornhog_attack_4": (th_ball(0), THX, _TB, "Thornhog roll 4", {"fit": False}),
+    "thornhog_hurt_1": (thornhog(sink(TH_IDLE_1, 27), 1), TH_SHUT, _ORD, "Thornhog hurt 1: flinches, eye shut"),
+    "thornhog_hurt_2": (thornhog(TH_IDLE_1), THX, _ORD, "Thornhog hurt 2"),
+    "thornhog_leave_1": (thornhog(TH_IDLE_1, 1), THX, _ORD, "Thornhog leave 1: the fog stirs off its back"),
+    "thornhog_leave_2": (th_stem(TH_IDLE_1), TH_CLEAR, _ORD, "Thornhog leave 2: the wisp lifts away, the violet leaves its eye",
+                         {"puts": wisp_off(25, 9, 1)}),
+    "thornhog_leave_3": (th_stem(TH_IDLE_1), TH_CLEAR, _ORD, "Thornhog leave 3: the fog thins away", {"puts": wisp_off(25, 9, 2)}),
+    "thornhog_leave_4": (th_stem(legs(TH_IDLE_1, 27, TH_STRIDE)), TH_CLEAR, _ORD, "Thornhog leave 4: walks off home (the game faces it the way it goes)",
+                         {"puts": wisp_off(25, 11, 3)}),
+    "thornhog_leave_5": (th_stem(sink(legs(TH_IDLE_1, 27, TH_TOGETHER), 27)), TH_CLEAR, _ORD, "Thornhog leave 5: trundles off"),
+})
+
+
+# ---------------------------------------------------------------- Puffcap
+PCX = dict(PC, **FX)
+PC_CLEAR = dict(PC, E="#3e3546", **FX)
+PC_SHUT = dict(PC, E="#ab947a", **FX)
+PC_GLOW = dict(PC, c=(TEAL, 3, 1.5, 0.7), S="#8ff8e2", P="#ffffff", m=(MOSS, 3, 1.0), **FX)
+PC_ROOTS_IN = [                                                     # roots dug in: they reach below the feet
+    "......rrrrsss.....ssssrrrr......",
+    ".....rrrr...........rr.rrrr.....",
+    "....rr.rr.............rr..rr....",
+    "....r...r.............r....r....",
+]
+PC_ROOTS_DEEP = [
+    "......rrrrsss.....ssssrrrr......",
+    ".....rrrrr.........rrr.rrrr.....",
+    "....rr.rr.r.......r.rr..rrr.....",
+    "...rr...r.r.......r..r...r.r....",
+]
+_PW1 = wisp(PC_IDLE_1, 22, 6)
+FOES["puffcap"].update({
+    "puffcap_warn_1": (wisp(sink(PC_IDLE_1, 27), 22, 7), PCX, _PO, "Puffcap warn 1: plants its feet"),
+    "puffcap_warn_2": (wisp(legs(sink(PC_IDLE_1, 27), 27, PC_ROOTS_IN), 22, 7, 1), PCX, _PO, "Puffcap warn 2: roots dig in"),
+    "puffcap_warn_3": (wisp(legs(sink(PC_IDLE_1, 27), 27, PC_ROOTS_DEEP), 22, 7), PC_GLOW, _PO,
+                       "Puffcap warn 3: roots deep, the cap starts to glow"),
+    "puffcap_attack_1": (wisp(legs(sink(PC_IDLE_1, 27), 27, PC_ROOTS_DEEP), 22, 7, 1), PC_GLOW, _PO,
+                         "Puffcap moss ring 1: it glows", {"puts": [(3, 14, "%"), (28, 12, "&"), (6, 8, "&")]}),
+    "puffcap_attack_2": (wisp(legs(PC_IDLE_1, 27, PC_ROOTS_DEEP), 22, 6), PC_GLOW, _PO, "Puffcap moss ring 2: brightest",
+                         {"puts": [(2, 11, "%"), (29, 9, "%"), (5, 5, "&"), (26, 4, "&"), (1, 20, "&"), (30, 18, "&")]}),
+    "puffcap_attack_3": (wisp(legs(sink(PC_IDLE_1, 27), 27, PC_ROOTS_DEEP), 22, 7, 1), PCX, _PO,
+                         "Puffcap moss ring 3: the glow sinks into the ring", {"puts": [(2, 7, "%"), (29, 5, "&")]}),
+    "puffcap_hurt_1": (wisp(sink(PC_IDLE_1, 19), 22, 7, 1), PC_SHUT, _PO, "Puffcap hurt 1: squashed, eyes shut"),
+    "puffcap_hurt_2": (wisp(PC_IDLE_1, 22, 6), PCX, _PO, "Puffcap hurt 2"),
+    "puffcap_leave_1": (PC_IDLE_1, PCX, _PO, "Puffcap leave 1: the fog lifts off its cap", {"puts": wisp_off(21, 9, 1)}),
+    "puffcap_leave_2": (PC_IDLE_1, PC_CLEAR, _PO, "Puffcap leave 2: the violet clears from its eyes",
+                        {"puts": wisp_off(21, 9, 2)}),
+    "puffcap_leave_3": (sink(PC_IDLE_1, 19, 2), PC_CLEAR, _PO, "Puffcap leave 3: a little bow", {"puts": wisp_off(21, 10, 3)}),
+    "puffcap_leave_4": (PC_IDLE_1, PC_CLEAR, _PO, "Puffcap leave 4: waddles off home (the game faces it the way it goes)"),
+    "puffcap_leave_5": (sink(legs(PC_IDLE_1, 27, PC_STEP), 27), PC_CLEAR, _PO, "Puffcap leave 5: waddles off"),
+})
+
+
+# ---------------------------------------------------------------- Lily leaper
+LLX = dict(LL, **FX)
+LL_CLEAR = dict(LL, E="#f9c22b", **FX)                             # a frog's own gold eye
+LL_SHUT = dict(LL, E="#547e64", q="#313638", w="#547e64", **FX)
+LL_SING = dict(LL_CLEAR, t=("0eaf9b 30e1b9 8ff8e2 ffffff", 2, 0.8, 0.4))
+NOTE = [(0, 3, "O"), (1, 3, "O"), (0, 4, "O"), (1, 4, "O"), (2, 0, "O"), (2, 1, "O"), (2, 2, "O"), (2, 3, "O"),
+        (3, 0, "O"), (4, 1, "O")]
+
+
+def note(x, y):
+    return [(x + i, y + j, c) for i, j, c in NOTE]
+
+
+LL_LEAP = put(rise(LL_1, 6), [(25, 21, "F"), (26, 22, "F"), (27, 23, "F"), (28, 24, "F"), (24, 22, "F"), (25, 23, "F"),
+                              (26, 24, "F")])
+FOES["lily_leaper"].update({
+    "lily_leaper_warn_1": (wisp(LL_PUFF, 23, 13, 1), LLX, _LO, "Lily leaper warn 1: the throat puffs (a croak)"),
+    "lily_leaper_warn_2": (wisp(sink(LL_PUFF, 27), 23, 14), LLX, _LO, "Lily leaper warn 2: crouches"),
+    "lily_leaper_warn_3": (wisp(sink(LL_PUFF, 27, 2), 23, 15, 1), LLX, _LO, "Lily leaper warn 3: crouched low"),
+    "lily_leaper_attack_1": (wisp(rise(LL_1, 3), 23, 10), LLX, _LO, "Lily leaper leap 1: springs up"),
+    "lily_leaper_attack_2": (wisp(LL_LEAP, 23, 7, 1), LLX, _LO, "Lily leaper leap 2: stretched out, legs trailing"),
+    "lily_leaper_attack_3": (wisp(sink(LL_1, 27, 2), 23, 15), LLX, _LO, "Lily leaper leap 3: lands squat"),
+    "lily_leaper_hurt_1": (wisp(LL_PUFF, 23, 13, 1), LL_SHUT, _LO, "Lily leaper hurt 1: gulps, eye shut"),
+    "lily_leaper_hurt_2": (wisp(LL_1, 23, 13), LLX, _LO, "Lily leaper hurt 2"),
+    "lily_leaper_leave_1": (LL_PUFF, LLX, _LO, "Lily leaper leave 1: the fog lifts off its back",
+                            {"puts": wisp_off(22, 13, 1)}),
+    "lily_leaper_leave_2": (LL_PUFF, LL_SING, _LO, "Lily leaper leave 2: one clear sung note, the throat glowing",
+                            {"puts": wisp_off(22, 13, 2) + note(2, 2)}),
+    "lily_leaper_leave_3": (LL_1, LL_CLEAR, _LO, "Lily leaper leave 3: the note rises", {"puts": note(4, 1)}),
+    "lily_leaper_leave_4": (sink(LL_1, 27), LL_CLEAR, _LO, "Lily leaper leave 4: crouches to hop home (the game faces it the way it goes)"),
+    "lily_leaper_leave_5": (rise(LL_1, 3), LL_CLEAR, _LO, "Lily leaper leave 5: hops away"),
+})
+
+
+# ---------------------------------------------------------------- Inkling: a making, so it bursts into loose letters
+INX = dict(IN, **FX)
+IN_SHUT = dict(IN, E="#45293f", e="#45293f", **FX)
+IN_SPLAY = [((6, 18), (2, 19), (0, 23), (0, 28)), ((10, 19), (7, 23), (5, 28)),
+            ((21, 19), (25, 23), (27, 28)), ((26, 18), (30, 19), (31, 23), (31, 28))]
+IN_TUCK = [((6, 18), (4, 20), (5, 23)), ((10, 19), (9, 22)), ((21, 19), (23, 22)), ((26, 18), (28, 20), (27, 23))]
+IN_SPLAT = [
+    "................................",
+] * 17 + [
+    "........d...............d.......",
+    ".....d..............d.......d...",
+    "................................",
+    "...d.......iiiiiiiiii........d..",
+    ".......iiiiiiiiiiiiiiiiiii......",
+    "....iiiiGgiiiiiiiiiiiiiiiiiii...",
+    "..iiiiiGgiiiWWWiiiiWWWiiiiiiiii.",
+    ".iiiiiiiiiiiWEeiiiiWEeiiiiiiiiii",
+    ".iiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "..iiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "...dddiiiiiiiiiiiiiiiiiiiiiiiidd",
+    ".....ddd..iiiiiiiiii.iiiiiiii.dd",
+    "................................",
+    "................................",
+    "................................",
+]
+IN_CORE = [                                                         # what's left of the blot as the letters burst out
+    "................................",
+] * 12 + [
+    "................................",
+    "...........ii...................",
+    "..........iiiiiii..i............",
+    ".........iiiiiiiiiiii...........",
+    "........iiiiWWWiiiiiii..........",
+    "........iiiiWEeiiiiiiii.........",
+    ".........iiiiiiiiiiiii..........",
+    "..........iiiiiiiiiii...........",
+    "............iii..ii.............",
+    "............dd..................",
+] + ["................................"] * 10
+BLANK = ["." * 32] * 32
+FOES["inkling"].update({
+    "inkling_warn_1": (inkling(IN_LEGS_1, 1), INX, _IO, "Inkling warn 1: sags"),
+    "inkling_warn_2": (inkling(IN_SPLAY, 2), INX, _IO, "Inkling warn 2: squashes flat, legs splay"),
+    "inkling_warn_3": (inkling(IN_SPLAY, 3), INX, _IO, "Inkling warn 3: flattest"),
+    "inkling_attack_1": (rise(inkling(IN_TUCK), 2), INX, _IO, "Inkling hop 1: springs, legs tucked"),
+    "inkling_attack_2": (rise(inkling(IN_TUCK), 4), INX, _IO, "Inkling hop 2: stretched mid-hop"),
+    "inkling_attack_3": (IN_SPLAT, INX, _IO, "Inkling hop 3: splat"),
+    "inkling_hurt_1": (inkling(IN_LEGS_1, 1), IN_SHUT, _IO, "Inkling hurt 1: sags, eyes squeezed"),
+    "inkling_hurt_2": (IN_IDLE_1, INX, _IO, "Inkling hurt 2"),
+    "inkling_leave_1": (IN_IDLE_1, INX, _IO, "Inkling leave 1: letters glint through the ink",
+                        {"puts": glyph(9, 15, 0) + glyph(19, 12, 3)}),
+    "inkling_leave_2": (IN_CORE, INX, _IO, "Inkling leave 2: it bursts into loose letters",
+                        {"puts": glyph(3, 10, 0) + glyph(23, 9, 3) + glyph(5, 21, 1) + glyph(24, 19, 2) + glyph(14, 6, 4)}),
+    "inkling_leave_3": (BLANK, INX, _IO, "Inkling leave 3: the letters fly apart",
+                        {"fit": False, "puts": glyph(2, 7, 0) + glyph(25, 6, 3) + glyph(2, 21, 1) + glyph(26, 18, 2)
+                         + glyph(14, 3, 4) + [(14, 23, "d"), (17, 25, "d")]}),
+    "inkling_leave_4": (BLANK, INX, _IO, "Inkling leave 4: drifting up, fading",
+                        {"fit": False, "puts": glyph(2, 4, 0) + glyph(26, 3, 3) + glyph(3, 17, 1)
+                         + [(25, 15, "J"), (15, 2, "J"), (16, 3, "%")]}),
+    "inkling_leave_5": (BLANK, INX, _IO, "Inkling leave 5: gone",
+                        {"fit": False, "puts": [(3, 2, "^"), (27, 1, "^"), (4, 14, "~")]}),
+})
+
+
+# ---------------------------------------------------------------- Page wisp: unfolds and floats down, blank
+PWX = dict(PW, **FX)
+PW_SHUT = dict(PW, E="#625565", **FX)
+PW_BLANK = dict(PW, w=(PAPER, 2, 0.6, 0.3), E="#7f708a", **FX)     # the writing faded off it, the fog gone
+PG = dict(PWX, N=(PAPER, 3, 1.0, 0.3), c="#9babb2", f=(PAPER, 2, 0.8, 0.3))
+def page(flip=False):
+    """The blank page the wisp unfolds into: a thin sheet tipped down at the left, its left edge torn where it came out
+    of the book, the fold it was creased along, and one corner still turned over."""
+    torn = {8: 1, 9: 0, 10: 2, 11: 1, 12: 0, 13: 1, 14: 2, 15: 0, 16: 1}
+    rows = [["."] * 32 for _ in range(32)]
+    for x in range(4, 29):
+        top = round(13 - (x - 4) * 5 / 24)
+        for y in range(top, top + 7):
+            if x - 4 < torn.get(y - top + 8, 0):
+                continue
+            rows[y][x] = "N"
+    for y in range(8, 21):                                           # the old fold
+        x = 16 + (y - 11) // 3
+        if rows[y][x] == "N":
+            rows[y][x] = "c"
+    for x, y in ((28, 8), (27, 8), (28, 9), (26, 8), (27, 9), (28, 10)):   # the turned-over corner
+        if rows[y][x] == "N":
+            rows[y][x] = "f"
+    rows = ["".join(r) for r in rows]
+    return [r[::-1] for r in rows] if flip else rows
+
+
+PAGE_A, PAGE_B = page(), page(True)
+FOES["page_wisp"].update({
+    "page_wisp_warn_1": (PW_UP, PWX, _PWO, "Page wisp warn 1: aims, wings up"),
+    "page_wisp_warn_2": (PW_UP, PWX, _PWO, "Page wisp warn 2: its edges glow", {"glow": "#6b3e75"}),
+    "page_wisp_warn_3": (PW_UP, PWX, _PWO, "Page wisp warn 3: glowing bright", {"glow": "#a884f3"}),
+    "page_wisp_attack_1": (PW_DOWN, PWX, _PWO, "Page wisp paper cuts 1: wings snap down, three darts fly",
+                           {"glow": "#a884f3", "puts": [(2, 3, "D"), (3, 3, "D"), (4, 4, "D"), (1, 6, "D"), (2, 6, "D"),
+                                                         (3, 6, "D"), (2, 9, "D"), (3, 8, "D"), (4, 8, "D")]}),
+    "page_wisp_attack_2": (PW_DOWN, PWX, _PWO, "Page wisp paper cuts 2: the darts away"),
+    "page_wisp_attack_3": (PW_UP, PWX, _PWO, "Page wisp paper cuts 3: wings up again"),
+    "page_wisp_hurt_1": (PW_DOWN, PW_SHUT, _PWO, "Page wisp hurt 1: buffeted, eye shut"),
+    "page_wisp_hurt_2": (PW_UP, PWX, _PWO, "Page wisp hurt 2"),
+    "page_wisp_leave_1": (PW_DOWN, PW_BLANK, _PWO, "Page wisp leave 1: the writing fades off it"),
+    "page_wisp_leave_2": (PAGE_A, PG, "cfN", "Page wisp leave 2: it unfolds into a blank page", {"fit": False}),
+    "page_wisp_leave_3": (PAGE_A, PG, "cfN", "Page wisp leave 3: floats down", {"fit": False, "dy": 3}),
+    "page_wisp_leave_4": (PAGE_A, PG, "cfN", "Page wisp leave 4: floats down", {"fit": False, "dy": 6}),
+    "page_wisp_leave_5": (PAGE_A, PG, "cfN", "Page wisp leave 5: settles", {"fit": False, "dy": 9}),
+})
+
 
 if __name__ == "__main__":
     for kind in sys.argv[1:] or FOES:
