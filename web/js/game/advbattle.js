@@ -56,7 +56,15 @@ export const TIP_S = 0.5;          // ...and a big lily pad tips this long (the 
 /** Each area's crossings (plan 6.6, the Lily leaper's mark on Willow falls): plank footbridges over the river
  * (`bridges`) and over the mill race (`race`), and a row of big lily pads on the current (`pads`). On one the current
  * carries nobody; something landing by it rocks a bridge or tips a pad. */
-export const CROSSINGS = { willow: { bridges: 2, race: 1, pads: 1 } };        // px: letters this close are picked up
+export const CROSSINGS = { willow: { bridges: 2, logs: 1, race: 1, pads: 1 } };
+/** Each area's marks left by its foes (plan 6.6), as data: an Inkling's ink trail leading to one satchel (`trails`,
+ * the Collector's cache); Page wisps' paper nests in the willows (`nests`), with the pages their darts pinned to the
+ * trunks: stand under one a moment and it shakes down, dropping `nestLetters` worth of loose letters (fog-scaled, as
+ * a foe's); logs floating down the river (one every `logEvery` seconds, `logsMax` at once), knocking whoever they meet
+ * (foes too) for `logHit` of their health; never through the shield, nor anyone on a footbridge. */
+export const MARKS = { willow: { trails: 1, nests: 3, nestLetters: 10, logEvery: [5, 9], logsMax: 3, logHit: 0.08 } };
+export const NEST_STILL = 0.6;     // s standing under a nest before it shakes...
+export const NEST_SHAKE = 0.6;     // ...and this long shaking before it falls        // px: letters this close are picked up
 export const MAGNET_R = 56;        // ...and letters this close drift toward the creature
 export const TOUCH_R = 30;         // px: a satchel or the Waystone this close can be used
 export const SATCHELS = 4;
@@ -103,6 +111,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.park = parkSpot(a);
   placeThings(a);
   placeCrossings(a);
+  placeMarks(a);
   placeSecrets(a);
   for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
 
@@ -188,6 +197,11 @@ function placeCrossings(a) {
     const xs = band(y), cx = ((xs[0] + xs[xs.length - 1] + 1) / 2) * T;
     a.crossings.push({ id: ++a.seq, kind: "bridge", x: cx, y: (y + 0.5) * T, w: 48, h: 16, rockUntil: 0 });
   }
+  for (let k = 0; k < (want.logs || 0); k++) { // a fallen log across the river (64 px: it reaches further than a footbridge)
+    const y = pick(8); if (y == null) break;
+    const xs = band(y), cx = ((xs[0] + xs[xs.length - 1] + 1) / 2) * T;
+    a.crossings.push({ id: ++a.seq, kind: "log", x: cx, y: (y + 0.5) * T, w: 64, h: 16, rockUntil: 0 });
+  }
   for (let k = 0; k < want.pads; k++) {
     const y = pick(5); if (y == null) break;
     for (const x of band(y)) a.crossings.push({ id: ++a.seq, kind: "pad", x: (x + 0.5) * T, y: (y + 0.5) * T, w: 20, h: 14, tipUntil: 0, tip: 0 });
@@ -206,6 +220,88 @@ function placeCrossings(a) {
     }
   }
 }
+/** The foes' marks (MARKS): the ink trail to a satchel, the paper nests in the willows. */
+function placeMarks(a) {
+  a.trails = []; a.nests = []; a.logs = []; a.nextLog = 0; a.nestTold = false;
+  const want = MARKS[a.area];
+  if (!want) return;
+  const T = battlemap.TILE;
+  const land = (x, y) => { const t = a.ground.terrainAt ? a.ground.terrainAt(a.map, x, y) : null; return !t || (t.walk && !battlemap.WATERY.has(t.id)); };
+  const satchels = a.things.filter((t) => t.kind === "satchel" && !t.hidden);
+  for (let k = 0; k < want.trails && k < satchels.length; k++) {
+    const s = satchels[k];
+    const drips = (from) => { // every 20 px along a wobbling line to the satchel, only on dry ground
+      const out = [], n = Math.floor(dist(from, s) / 20), ux = (s.x - from.x) / dist(from, s), uy = (s.y - from.y) / dist(from, s);
+      for (let i = 0; i < n; i++) {
+        const k2 = i / n, wob = Math.sin(k2 * Math.PI * 3 + s.id) * 18 * (1 - k2);
+        const x = from.x + (s.x - from.x) * k2 - uy * wob, y = from.y + (s.y - from.y) * k2 + ux * wob;
+        if (land(x, y)) out.push({ x: Math.round(x), y: Math.round(y), v: Math.floor(a.rand() * 4) });
+      }
+      return out;
+    };
+    let best = [];
+    for (let i = 0; i < 12; i++) { // the longest dry trail of a few tries (a river would cut it short)
+      const ang = a.rand() * Math.PI * 2, r = 260 + a.rand() * 160;
+      const p = { x: clamp(s.x + Math.cos(ang) * r, 24, a.width - 24), y: clamp(s.y + Math.sin(ang) * r, 24, a.height - 24) };
+      if (!land(p.x, p.y)) continue;
+      const d = drips(p);
+      if (d.length > best.length) best = d;
+    }
+    if (!best.length) continue;
+    a.trails.push(...best);
+    a.trails.push({ x: Math.round(s.x), y: Math.round(s.y) + 2, v: 4, end: s.id }); // (the end blot, under the satchel)
+  }
+  const from = a.inst.starts.me;
+  const trees = (a.map.props || []).filter((p) => { const info = battlemap.PROPS[p.id]; return info && info.kind === "tree" && info.size[0] === 48 && info.size[1] === 64; })
+    .map((p) => ({ x: (p.x + p.w / 2) * T, y: (p.y + 1) * T }))
+    .filter((p) => dist(p, from) > 220);
+  for (let k = 0; k < want.nests && trees.length; k++) {
+    const i = Math.floor(a.rand() * trees.length), p = trees.splice(i, 1)[0];
+    if (a.nests.some((q) => dist(q, p) < 240)) { k--; continue; }
+    const pages = Array.from({ length: 1 + Math.floor(a.rand() * 2) }, (_, j) => ({ dx: j ? 3 : -5, dy: j ? -6 : 0, v: Math.floor(a.rand() * 3) }));
+    a.nests.push({ id: ++a.seq, x: p.x, y: p.y, state: "still", until: 0, pages });
+  }
+}
+/** The marks over time: a paper nest shakes down under a creature standing still below it; logs float and knock. */
+function marksTick(a, h, events) {
+  const want = MARKS[a.area];
+  if (!want) return;
+  const m = me(a), time = a.inst.time;
+  for (const n of a.nests) {
+    const under = m && !m.fainted && Math.hypot(m.x - n.x, m.y - (n.y + 6)) < 24;
+    if (n.state === "still" && m && !a.nestTold && Math.hypot(m.x - n.x, m.y - n.y) < 70) { a.nestTold = true; events.push({ kind: "nest-near", nest: n.id }); }
+    if (n.state === "still" && under && a.stillFor >= NEST_STILL) { n.state = "shaking"; n.until = time + NEST_SHAKE; }
+    else if (n.state === "shaking" && time >= n.until) {
+      n.state = "fallen";
+      const total = A.lettersFor(want.nestLetters, fog(a)), bits = 3;
+      for (let i = 0; i < bits; i++) a.drops.push({ id: ++a.seq, kind: "letters", n: Math.round(total / bits), x: n.x + 10 + (i - 1) * 9, y: n.y + 8 + (i % 2) * 5, t: 0, shape: Math.floor(a.rand() * 6) });
+      events.push({ kind: "nest", nest: n.id, x: n.x, y: n.y, letters: total });
+    }
+  }
+  // logs: spawned at the river's first current row, carried by the current until it ends
+  if (!a.nextLog) a.nextLog = time + want.logEvery[0] * a.rand();
+  if (time >= a.nextLog && a.logs.length < want.logsMax) {
+    a.nextLog = time + want.logEvery[0] + a.rand() * (want.logEvery[1] - want.logEvery[0]);
+    const { cols, rows, tiles } = a.map;
+    for (let y = 0; y < rows && cols; y++) {
+      const xs = []; for (let x = 0; x < cols; x++) if (tiles[y * cols + x] === "current_s") xs.push(x);
+      if (xs.length) { const x = xs[Math.floor(a.rand() * xs.length)]; a.logs.push({ id: ++a.seq, x: (x + 0.5) * battlemap.TILE, y: (y + 0.5) * battlemap.TILE, hit: [] }); break; }
+    }
+  }
+  for (const g of a.logs) {
+    const t = a.ground.terrainAt ? a.ground.terrainAt(a.map, g.x, g.y) : null;
+    if (!t || !t.flow) { g.gone = true; continue; }
+    g.x += t.flow[0] * h; g.y += t.flow[1] * h;
+    const hits = (p) => Math.abs(p.x - g.x) < 18 && Math.abs(p.y - g.y) < 10;
+    if (m && !m.fainted && !g.hit.includes("me") && !m.steady && hits(m)) {
+      g.hit.push("me");
+      if (!shielded(a) && !(m.grace > 0)) events.push(...LB.hurtFrom(a.inst, "me", m.max * want.logHit, { move: "log", dir: { x: m.x < g.x ? -1 : 1, y: 0.4 } }).map((e) => ({ ...e, log: g.id })));
+    }
+    for (const f of a.foes) if (!f.fly && !f.leave && !f.guardian && !g.hit.includes(f.id) && !steadyAt(a, f.x, f.y) && hits(f)) { g.hit.push(f.id); hurtFoe(a, f, f.max * want.logHit, events); }
+  }
+  a.logs = a.logs.filter((g) => !g.gone && g.y < a.height + 16);
+}
+
 /** Whether feet at (x, y) stand on a crossing that holds them (a bridge; a pad that isn't tipping). */
 function steadyAt(a, x, y) {
   for (const c of a.crossings || []) {
@@ -475,7 +571,7 @@ function landed(a, f, z, events) {
     if (mv.puddle) a.puddles.push({ id: ++a.seq, x: z.x, y: z.y, r: 16, until: a.inst.time + mv.puddle });
     for (const c of a.crossings) { // the landing rocks a footbridge near it and tips a pad it lands on (to the side it lands)
       const d = Math.hypot(c.x - f.x, c.y - f.y);
-      if (c.kind !== "pad" && d < 48) c.rockUntil = a.inst.time + ROCK_S;
+      if (c.kind !== "pad" && c.kind !== "log" && d < 48) c.rockUntil = a.inst.time + ROCK_S; // (a log doesn't rock)
       if (c.kind === "pad" && d < 20) { c.tipUntil = a.inst.time + TIP_S; c.tip = f.x < c.x ? -1 : 1; }
     }
   }
@@ -682,6 +778,7 @@ export function step(a, dt) {
   if (!shielded(a)) a.run.minutes += h / 60; // (the clock stops for real cards, as the plan says)
   for (const f of a.foes) foeThink(a, f, h, events);
   zonesTick(a, h, events);
+  marksTick(a, h, events);
   // the stand-in: where the engaged foe is, with its numbers (the stand-in's own health never runs out)
   const s = inst.theirs[0];
   const foe = engage(a);
@@ -828,6 +925,8 @@ export function view(a) {
     foes: a.foes.map((f) => foeView(a, f)), engaged: foe ? foe.id : null,
     things: a.things.map((t) => ({ ...t })), drops: a.drops.map((d) => ({ ...d })), rings: a.rings.map((r) => ({ ...r })), puddles: a.puddles.map((p) => ({ ...p })),
     brambles: a.brambles.map((b) => ({ ...b })), near,
+    trails: a.trails || [], nests: (a.nests || []).map((n) => ({ id: n.id, x: n.x, y: n.y, state: n.state, pages: n.pages })),
+    logs: (a.logs || []).map((g) => ({ id: g.id, x: g.x, y: g.y })),
     crossings: (a.crossings || []).map((c) => ({ id: c.id, kind: c.kind, x: c.x, y: c.y, rock: a.inst.time < (c.rockUntil || 0), tip: a.inst.time < (c.tipUntil || 0) ? c.tip : 0 })), seal: a.seal ? { kind: a.seal.kind, got: a.seal.got, need: a.seal.need, x: sealT ? sealT.x : 0, y: sealT ? sealT.y : 0 } : null,
     map: Math.min(2, a.run.items.trail_map || 0), holdK: 1 - A.amount(a.run.items, "whetstone"), guardian: a.guardian,
   };

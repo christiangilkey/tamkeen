@@ -819,7 +819,7 @@ export function runLiveBattle(setup, vocab) {
         case 6: drawAxe(o); break;
         case 8: drawAlly(o, now); break;
         case 9: drawStone(o, now); break;
-        case 10: case 11: case 12: ADVDRAW.drawThing(th.k, o, now, v); break;
+        case 10: case 11: case 12: case 13: ADVDRAW.drawThing(th.k, o, now, v); break; // (Adventure: foes, things, drops, paper nests)
         default: drawFlying(o, now);
       }
     }

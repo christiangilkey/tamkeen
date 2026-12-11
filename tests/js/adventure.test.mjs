@@ -96,6 +96,7 @@ test("a river current carries foes as it carries the team: Tide foes half as far
   // be; one second later.
   const drift = (set = () => {}) => {
     const a = area();
+    a.crossings = []; a.nextLog = 1e9; // (the current alone: no bridges, pads nor floating logs)
     const m = a.inst.mine[a.inst.me];
     let best = null;
     for (let i = 0; i < a.map.tiles.length; i++) {
@@ -200,6 +201,45 @@ test("footbridges and lily pads: the current carries nobody on them; a leaper la
     rocked = AB.view(a).adv.crossings.some((c) => c.rock);
   }
   assert.ok(rocked, "the bridge rocked under a landing");
+});
+
+test("the foes' marks: an ink trail to a satchel, paper nests that shake down letters, logs that knock (not through the shield)", () => {
+  for (const seed of [7, 11, 23]) {
+    const a = area(seed);
+    assert.ok(a.crossings.some((c) => c.kind === "log"), `seed ${seed}: a log bridge`);
+    const end = a.trails[a.trails.length - 1];
+    assert.ok(a.trails.length >= 10 && end.v === 4, `seed ${seed}: a long trail ending in a blot (${a.trails.length})`);
+    const s = a.things.find((t) => t.id === end.end);
+    assert.ok(s && s.kind === "satchel" && Math.hypot(s.x - end.x, s.y - end.y) < 4, "...under a satchel");
+    assert.equal(a.nests.length, 3);
+    // a nest: stand still under it and it shakes, then falls with letters
+    a.foes = []; a.points = -1e9; a.inst.ai.me = null; a.nextLog = 1e9;
+    const m = a.inst.mine[a.inst.me];
+    const n = a.nests[0];
+    Object.assign(m, { x: n.x, y: n.y + 6 });
+    const letters = a.run.letters, ev = [];
+    for (let i = 0; i < 60 * 1.6; i++) ev.push(...AB.step(a, 1 / 60));
+    assert.equal(n.state, "fallen", "the nest fell");
+    const fell = ev.filter((e) => e.kind === "nest");
+    assert.equal(fell.length, 1, "once");
+    assert.ok(fell[0].letters > 0 && a.run.letters + a.drops.filter((d) => d.kind === "letters").reduce((t, d) => t + d.n, 0) > letters, "it dropped letters");
+  }
+  // a log floating down the current knocks the creature once; through the shield, nothing
+  for (const shield of [false, true]) {
+    const a = area(7);
+    a.foes = []; a.points = -1e9; a.inst.ai.me = null; a.nextLog = 1e9;
+    if (shield) a.popUntil = 1e9;
+    const m = a.inst.mine[a.inst.me];
+    const i = a.map.tiles.findIndex((t, j) => t === "current_s" && !a.crossings.some((c) => Math.hypot(c.x - ((j % a.map.cols) + 0.5) * 16, c.y - (Math.floor(j / a.map.cols) + 0.5) * 16) < 60)
+      && a.map.tiles[j + a.map.cols * 3] === "current_s");
+    const x = (i % a.map.cols + 0.5) * 16, y = (Math.floor(i / a.map.cols) + 0.5) * 16;
+    a.logs.push({ id: 9999, x, y, hit: [] });
+    Object.assign(m, { x, y: y + 8, hp: m.max });
+    for (let k = 0; k < 60; k++) AB.step(a, 1 / 60);
+    const lost = (m.max - m.hp) / m.max;
+    if (shield) assert.equal(m.hp, m.max, "nothing through the shield");
+    else assert.ok(lost > 0.06 && lost < 0.1, `knocked once, about 8%: ${lost}`);
+  }
 });
 
 test("nothing hurts the player's creatures while the shield is up", () => {

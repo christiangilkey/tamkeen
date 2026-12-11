@@ -25,17 +25,29 @@ export function advDrawer({ ctx, want, bossFrame }) {
   want("adventure/things/waystone.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
   for (const k of ["rise", "pop", "ripple"]) want(`adventure/shield_${k}.png`);
   want("battle/terrain/decal_fairy_ring.png"); want("battle/terrain/prop_bramble_tunnel.png"); // (the secrets)
-  for (const p of ["footbridge", "footbridge_v", "lily_pad_big"]) want(`battle/terrain/prop_${p}.png`); // (the crossings)
+  for (const p of ["footbridge", "footbridge_v", "lily_pad_big", "log_bridge", "floating_log", "paper_nest"]) want(`battle/terrain/prop_${p}.png`); // (crossings, marks)
+  for (const p of ["ink_trail", "pinned_page"]) want(`battle/terrain/decal_${p}.png`);
 
   /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
   function ground(v, now) {
     const adv = v.adv;
     if (!adv) return;
-    for (const c of adv.crossings || []) { // footbridges (a rocking frame) and big lily pads (tipping left or right)
+    const trail = want("battle/terrain/decal_ink_trail.png"); // an Inkling's drips, ending in a blot under a satchel
+    for (const p of adv.trails || []) {
+      if (trail) ctx.drawImage(trail, p.v * 16, 0, 16, 16, p.x - 8, p.y - 8, 16, 16);
+      else { ctx.fillStyle = rgba(R64.inkPool, 0.7); ctx.fillRect(p.x - 2, p.y - 1, 4, 3); }
+    }
+    const log = want("battle/terrain/prop_floating_log.png"); // logs floating down the river (under the bridges), bobbing
+    for (const g of adv.logs || []) {
+      const fi = Math.floor((now + g.id * 170) / 450) % 2;
+      if (log) ctx.drawImage(log, fi * 32, 0, 32, 16, Math.round(g.x - 16), Math.round(g.y - 8), 32, 16);
+      else { ctx.fillStyle = "#6e4c30"; ctx.fillRect(Math.round(g.x - 14), Math.round(g.y - 4), 28, 8); }
+    }
+    for (const c of adv.crossings || []) { // footbridges (a rocking frame), the log bridge, big lily pads (tipping left or right)
       const [file, w, h, fi] = c.kind === "pad" ? ["lily_pad_big", 24, 16, c.tip < 0 ? 1 : c.tip > 0 ? 2 : 0]
-        : c.kind === "bridge_v" ? ["footbridge_v", 16, 48, c.rock ? 1 : 0] : ["footbridge", 48, 16, c.rock ? 1 : 0];
+        : c.kind === "bridge_v" ? ["footbridge_v", 16, 48, c.rock ? 1 : 0] : c.kind === "log" ? ["log_bridge", 64, 16, 0] : ["footbridge", 48, 16, c.rock ? 1 : 0];
       const img = want(`battle/terrain/prop_${file}.png`);
-      if (img) ctx.drawImage(img, fi * w, 0, w, h, Math.round(c.x - w / 2), Math.round(c.y - h / 2), w, h);
+      if (img) ctx.drawImage(img, fi * w, 0, w, h, Math.round(c.x - w / 2), Math.round(c.y - (c.kind === "log" ? 7 : h / 2)), w, h); // (the log's walkable top: rows 3-11)
       else { ctx.fillStyle = c.kind === "pad" ? R64.moss : "#966c6c"; ctx.fillRect(Math.round(c.x - w / 2), Math.round(c.y - h / 2), w, h); }
     }
     for (const t of adv.things) { // a fairy ring: plain moss while its Puffcap keeps it, glowing teal once it heals (48x32 cells)
@@ -76,12 +88,24 @@ export function advDrawer({ ctx, want, bossFrame }) {
     if (!adv) return;
     for (const t of adv.things) if (t.kind !== "fairy" && !t.hidden && seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t);
     for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
+    for (const n of adv.nests || []) if (seen(n.x - 24, n.y - 64, n.x + 24, n.y + 8)) put(n.y + 0.5, 13, n); // (just after its tree)
     for (const f of adv.foes) { const s = (f.size || 32) / 2 + 8; if (seen(f.x - s, f.y - s * 2, f.x + s, f.y + 8)) put(f.y, 10, f); }
   }
   function drawThing(k, o, now, v) {
     if (k === 10) foe(o, now, v);
     else if (k === 11) thing(o, now, v);
     else if (k === 12) drop(o, now);
+    else if (k === 13) nest(o);
+  }
+  /** A paper nest in its willow (still, shaking) with the pages pinned to the trunk; fallen, at the tree's foot. */
+  function nest(n) {
+    const x = Math.round(n.x), y = Math.round(n.y);
+    const pin = want("battle/terrain/decal_pinned_page.png");
+    if (pin) for (const p of n.pages || []) ctx.drawImage(pin, p.v * 8, 0, 8, 8, x - 4 + p.dx, y - 18 + p.dy, 8, 8); // (on the trunk)
+    const img = want("battle/terrain/prop_paper_nest.png");
+    if (!img) return;
+    if (n.state === "fallen") ctx.drawImage(img, 48, 0, 24, 24, x + 2, y - 18, 24, 24);
+    else ctx.drawImage(img, n.state === "shaking" ? 24 : 0, 0, 24, 24, x - 12, y - 64 + 8, 24, 24); // (in the canopy: the willow's top-left + 12, 8)
   }
 
   function shadow(x, y, rx, ry = rx * 0.3) {
