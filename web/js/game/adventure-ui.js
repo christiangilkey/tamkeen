@@ -119,10 +119,10 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
 function summary(a, lines) {
   const r = AB.result(a);
   const p = document.createElement("div");
-  p.textContent = r.won ? t("Willow falls is clear: the Si'lat has gone back to its thicket.") : t("The fog closed in. The run ends here.");
+  p.textContent = r.won ? t("Willow falls is clear.") : t("The run ends here.");
   lines.prepend(p);
   const facts = document.createElement("div");
-  facts.textContent = t("{0} real cards answered · {1} foes freed from the fog · {2} loose letters left", r.cards,
+  facts.textContent = t("{0} real cards answered · {1} foes beaten · {2} loose letters left", r.cards,
     Object.entries(r.beaten).reduce((s, [, n]) => s + n, 0), r.letters);
   lines.append(facts);
   const ids = Object.keys(r.items);
@@ -197,9 +197,8 @@ function makeHud(a) {
         case "letters": sfx("tick"); break;
         case "item": { const it = A.itemById(e.item); if (it) speak(t("{0}: {1}", t(it.name), t(it.text)), 2600); sfx("lucky"); break; }
         case "satchel": sfx("surprise"); break;
-        case "waystone": speak(t("The Waystone wakes, and something stirs in the thicket…"), 2600); sfx("surprise"); break;
+        case "waystone": speak(t("The Waystone is awake."), 2000); sfx("surprise"); break;
         case "guardian": speak(t("The Si'lat has come!"), 2200); break;
-        case "foe-down": if (e.guardian) speak(t("The fog leaves the Si'lat."), 2200); break;
         case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
         case "card-fast": speak(t("Too quick to count: take a moment with each card."), 2000); break;
         case "dodged": speak(t("Dodged!"), 800); break;

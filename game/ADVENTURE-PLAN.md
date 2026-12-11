@@ -693,7 +693,7 @@ gone, the mines echo only movements.
 | **Index mites** | Crumbs of letters that fell off as the Collector filed his jars, come to life. They nibble the shelves' labels | nibble **page labels and shelf names** | **half-eaten labels** on every shelf and drawer, ink crumbs on the floor | each puff of mites leaves a few loose letters behind |
 | **Shelf golem** | One of the Archive's own shelves, stood up to guard its jars. Its "ink balls" are spilt ink pots | **topples books and ink** in a wave (the area's toppling-shelf hazard comes from these) | **gaps in the shelf walls** where golems stood up and walked off | it sits back down as a shelf; its jars are safe to open |
 
-**Where you read the lore.** See decision 17: a Field journal that fills in as you meet each foe.
+**Where you read the lore.** Nowhere in words (decision 17 C): no Field journal and no first-meeting line. The places tell it: what is built around each foe, and what changes when it is beaten, must be clear from the art alone. The table above is for the people making the art, never shown in the game.
 
 **The plan's rules still hold:**
 - **Words.** No foe ever holds or wakes a word. Words wake only by real learning.
@@ -925,7 +925,7 @@ far, which is why it's built area by area: each phase ships only the areas and f
 | `advdirector.js` (pure) | The foe director: points per second, spawn choice, elites, the cap of 8 |
 | `advbattle.js` | The trick from `crowdbattle.js`, the other way round. One arena (the whole area). Your team's `newLiveBattle` fights a **stand-in**. When a foe comes close, its health and stats are copied into the stand-in, and copied back out when it leaves or falls. Foes that aren't engaged walk on the map as plain walkers. Later, packs = several stand-ins (decision 6) |
 | `adventure-ui.js` | Drives `runLiveBattle` through `setup.net`, as `raidlive.js practiceNet` does. Draws the HUD, the props and the fog. Docks the reviewer for seals and Waystones |
-| `advbook.js` + `advbook-ui.js` | The Item book: which items have been seen, story lines, best depth (no creature ranks); if decision 17 A, the Field journal of foes (sketch, story, home) |
+| `advbook.js` + `advbook-ui.js` | The Item book: which items have been seen, best depth (no creature ranks); no foe stories (decision 17 C: no Field journal) |
 | `advfoes.js` (pure) | `FOES` (family, area, size, stats, basic hit, signature attack, art) and their **foe-only moves** (kept out of `data.js` MOVES, like raid `BOSS_MOVES`; a test checks no creature can hold one). Warnings use the raids' zone shapes. A few new move behaviours: split on defeat, sleep-until-near, wall turret, healing ring, banner, front shield, echo of the player's last move |
 | `advsecrets.js` (pure) | Secrets, side maps, systems and puzzle state; the puzzle rules (which use real cards, which use game words) |
 | `advparty.js` | Co-op over `partylive.js` (as raids): lobby calls, the host's picture of the run, guests' controls, checks on everything arriving |
@@ -1070,8 +1070,8 @@ The pictures are in the main chat's notes folder:
 | 15 | How many kinds of common foe? | **A**: 3 local per area + 6 makings = 35 kinds |
 | + | (his words) | every foe has its own lore, meets its area in its own way, and the area is built around it: section 6.6 |
 
-### New, waiting for the owner (pictures 16-17)
-| # | Question | Options | My pick |
-|---|---|---|---|
-| 16 | In Muffle-built places (dungeon, fort), may some foes be **"nameless things"**: objects the fog took the name of, so they forgot what they were for (an empty helm, straw dummies, stone spouts)? | A **yes**: 3 of the 35 (Empty helm, Crossbow scarecrow, Gargoyle), the rest animals / B no, animals only: swap them for a cave eel, a fort hound and a stone lizard / C yes, and more of them: every foe in built places is a nameless thing | **A** |
-| 17 | Where do players read each foe's story? | A **a Field journal**: each foe's page fills in as you meet and beat it (a sketch first, then its story, then where it lives), plus a line on first meeting / B one line when you first meet it, nothing more / C no text: the story is only told by the places (nests, burrows, spouts) | **A** |
+### Answered by the owner, 2026-12-10 (pictures 16-17): "Decision 1A, yes. Decision 2. Adventure 17, where players read each foe's story. C, no text at all."
+| # | Question | Answer |
+|---|---|---|
+| 16 | In Muffle-built places, may some foes be "nameless things"? | **A**: yes, 3 of the 35 (Empty helm, Crossbow scarecrow, Gargoyle), only in places the Muffles built; the rest are animals |
+| 17 | Where do players read each foe's story? | **C**: no text at all. No Field journal, no line on first meeting. Each foe's story is told only by its place: nests, burrows, spouts, and what changes when it is beaten. Plain foe names and the Item book stay. So the area art carries the lore: section 6.6's "Built around it" and "When beaten" columns are what must be drawn |

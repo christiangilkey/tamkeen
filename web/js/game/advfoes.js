@@ -38,20 +38,15 @@ export const isFoeMove = (id) => FOE_MOVES.some((m) => m.id === id);
  */
 export const FOES = {
   inkling: { name: "Inkling", family: "making", area: null, element: "dusk", size: 32, hp: 48, atk: 14, def: 12, spd: 22, speed: 0.95,
-    role: "chase", reach: 46, keep: 0, moves: ["ink_nip", "blot_hop"], every: 2.2, letters: 12, look: { fill: "#45293f", hi: "#a884f3" },
-    story: "The first thing the Collector ever made: a drop of the ink he writes his lists in, given legs." },
+    role: "chase", reach: 46, keep: 0, moves: ["ink_nip", "blot_hop"], every: 2.2, letters: 12, look: { fill: "#45293f", hi: "#a884f3" } },
   page_wisp: { name: "Page wisp", family: "making", area: null, element: "dusk", size: 32, hp: 38, atk: 15, def: 10, spd: 20, speed: 0.8, fly: true,
-    role: "kite", reach: 170, keep: 110, moves: ["paper_cuts", "paper_cuts"], every: 3, letters: 12, look: { fill: "#625565", hi: "#c7dcd0" },
-    story: "A page torn from a Muffle storybook, folded into a bird by the fog. A few faded letters are still on its wings." },
+    role: "kite", reach: 170, keep: 110, moves: ["paper_cuts", "paper_cuts"], every: 3, letters: 12, look: { fill: "#625565", hi: "#c7dcd0" } },
   thornhog: { name: "Thornhog", family: "local", area: "willow", element: "grove", size: 32, hp: 70, atk: 16, def: 16, spd: 18, speed: 0.75,
-    role: "chase", reach: 170, keep: 0, moves: ["bramble_jab", "thorn_roll"], every: 3.2, letters: 8, look: { fill: "#4c3e24", hi: "#a2a947" },
-    story: "Hedgehogs that kept the willows' roots clear. Muddled, they curl up and roll, growing brambles as they go." },
+    role: "chase", reach: 170, keep: 0, moves: ["bramble_jab", "thorn_roll"], every: 3.2, letters: 8, look: { fill: "#4c3e24", hi: "#a2a947" } },
   puffcap: { name: "Puffcap", family: "local", area: "willow", element: "grove", size: 32, hp: 60, atk: 13, def: 14, spd: 14, speed: 0.55,
-    role: "plant", reach: 120, keep: 70, moves: ["spore_puff", "moss_ring"], every: 3.4, letters: 8, look: { fill: "#165a4c", hi: "#91db69" },
-    story: "Walking mushrooms that grow where the falls' spray lands. They kept the moss soft for travellers." },
+    role: "plant", reach: 120, keep: 70, moves: ["spore_puff", "moss_ring"], every: 3.4, letters: 8, look: { fill: "#165a4c", hi: "#91db69" } },
   lily_leaper: { name: "Lily leaper", family: "local", area: "willow", element: "tide", size: 32, hp: 56, atk: 16, def: 13, spd: 22, speed: 0.85,
-    role: "leap", reach: 150, keep: 50, moves: ["tongue_flick", "lily_leap"], every: 2.8, letters: 8, look: { fill: "#0b5e65", hi: "#8ff8e2" },
-    story: "Frogs that sang the falls' name every dusk. With the name gone, they only croak and jump." },
+    role: "leap", reach: 150, keep: 50, moves: ["tongue_flick", "lily_leap"], every: 2.8, letters: 8, look: { fill: "#0b5e65", hi: "#8ff8e2" } },
 };
 export const FOE_IDS = Object.keys(FOES);
 
