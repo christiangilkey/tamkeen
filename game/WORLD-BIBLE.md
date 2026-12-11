@@ -754,6 +754,136 @@ One-time scenes the next time the player goes outside, then a small lasting chan
 | Quiet Market found | Tuck stands at the window with the lamp | the lamp in the tavern window, lit every night |
 | Lark and Wick home (7.3 arc 2) | a festival song in the tavern | Lark in the tavern evenings |
 
+### 7.5 Who each Muffle is (the owner, 2026-12-11, with W5: "each muffle should be different and have some background, story and motives")
+Today a Muffle's lines are its own few plus its place's shared "any Muffle" lines, so everyone at the market says
+"The apple is red and the banana is yellow", and some own lines miss the character (Bo, the loud herald, says the
+same polite things as Odo). The fix: every Muffle has the profile below, every line is said by one Muffle only, and
+it is written in that Muffle's voice. The lines stay short, everyday and simple (the learner reads them), so a voice
+comes from *how* a Muffle talks (questions, orders, jokes, counting, sighs) as much as from what it talks about.
+Relations: Lou is Mae's father and Kip's grandpa; Ebb is Nell's great-aunt, and both descend from the lantern girl
+(her name: still the owner's to choose, written [the lantern girl] until then); Lune and Sol are twins; Tuck is
+Lark and Wick's father.
+
+Each profile: **who**, **past**, **wants**, **voice** (the rule every line keeps), **the Forgetting and the
+Collector**, **places** (the Adventure areas it talks about).
+
+**The market**
+- **Marlo** (grocer, fruit stall). *Who:* the village joker, round and loud, sells fruit and bad puns. *Past:* his
+  uncle was a miner in the Echo mines and came home after the fog with no songs, only silence; Marlo decided then
+  that if the words were gone he'd at least keep the laughing. *Wants:* one real laugh out of Ebb. *Voice:* jokes,
+  riddles, "Ha!", talks to his fruit as if it were people. *The fog:* makes jokes about it so the children aren't
+  afraid; never jokes about the Collector. *Places:* the Echo mines (his uncle), Ember springs ("hot rocks, hot
+  apples?").
+- **Suri** (tailor, cloth stall). *Who:* sharp-eyed and exact, fixes everyone's hood whether they asked or not.
+  *Past:* the night of the fog her best friend Hollin left with the Wayfarers in a hood Suri had sewn crooked; she
+  has never sewn a crooked stitch since. *Wants:* to give Hollin a perfect hood when the caravan comes home; she
+  sews one for every traveller who left and keeps them in a chest. *Voice:* short orders and small fixes: "Hold
+  still." "Turn." "Better." *The fog:* hates untidy things, and the fog is the untidiest thing there is; she doesn't
+  trust the Collector *because* he was so neat. *Places:* the Quiet Market (Hollin), Mistmere.
+- **Pip** (baker, bread stall). *Who:* the anxious baker, kind, says sorry for everything. *Past:* burned the
+  festival loaf the first year after the fog, when nobody could remember the bread song that timed the oven.
+  *Wants:* a festival loaf that isn't burnt (the pip-loaf quest), and to remember the bread song. *Voice:* questions
+  and apologies: "Is it OK? Sorry!" *The fog:* frightened of it, frightened of everything; brave once, for a loaf for
+  you when you beat the Collector. *Places:* Willow falls' old garden (grain once grew there).
+- **Wren** (florist, flower stall). *Who:* shy, whispers, gives flowers instead of talking. *Past:* the summer after
+  the fog she walked up to Willow falls and heard her brother's voice calling from the thicket; she nearly followed
+  it, and ran home instead. It was the Si'lat. *Wants:* never to hear that voice again, and for nobody else to
+  answer it. *Voice:* whispers, "Shh", two or three words at most, ends lines with "for you". *The fog:* quiet about
+  it; flowers don't need names, she says (Clem disagrees). *Places:* Willow falls (the voice).
+- **Hazel** (cook, big pot). *Who:* gruff, feeds everybody, shows love only through soup. *Past:* her family were
+  the bath-keepers of Ember springs who counted the vents' breaths; her pot was fired in the springs' kilns, the last
+  pot made there before the fog. *Wants:* everyone fed, and to see the springs once more. *Voice:* the fewest words
+  of anyone: orders about eating. "Sit." "Eat." "More?" *The fog:* "Fog is cold. Soup is hot. Done." She is angry the
+  kilns make jars now. *Places:* Ember springs.
+- **Bix** (on the market bench, eating). *Who:* the sleepy one, always eating or napping. *Past:* he was the village's
+  night watchman, who walked the square calling the hours, and the night the fog came he fell asleep on his bench.
+  Nobody blames him; he blames himself, and he never sleeps at night any more, only all day. *Wants:* to stay awake
+  one whole night and see the fog come back, so he can call out in time. *Voice:* half-asleep, "Zzz", food; very
+  rarely, at night, wide awake and serious. *The fog:* "I was the watchman. I slept." *Places:* the Echo mines (the
+  miners sang him to sleep as a boy).
+
+**The tavern**
+- **Tuck** (barkeep). *Who:* the gossip, loves a story more than tea. *Past:* ran the singing hall; his children
+  Lark and Wick left with the Wayfarers the night of the fog, and he talks all day so he won't think about it.
+  *Wants:* news, any news, of his children (the tuck-hall quest, then the Lark and Wick arc). *Voice:* questions,
+  secrets and "Shh!": "Did you hear?" He won't say his children's names until you have met them. *The fog:* the
+  first to say the Collector keeps words in jars, and proud of being right. *Places:* the Quiet Market, the Archive.
+
+**The hall**
+- **Bo** (herald, at the door). *Who:* loud, proud, sure every day is the biggest day. *Past:* trained as a herald at
+  the Old fort, where the heralds learned to shout across the moor; after the fog his big voice was the only one
+  left that could still call people together. *Wants:* the hall full and famous again, and to be the loudest herald
+  ever. *Voice:* SHOUTS, announcements, "Listen! Listen!", calls everything great. *The fog:* sees the Collector as a
+  rival herald with worse banners. *Places:* the Old fort, Stormwatch tarn (a storm in a bottle "is a story!").
+- **Odo** (custodian, at the counter). *Who:* precise, dry, keeps the hall's register. *Past:* the fog took every name
+  in the book, every champion who ever stood in the hall; he has started it again from page one. *Wants:* the book
+  full of names again (his register arc). *Voice:* counts, forms and rules: "Name, please. One. Two." Never an
+  exclamation. *The fog:* cold, quiet anger at the Collector, the only Muffle who is truly angry. *Places:* the
+  Sunken dungeon (the wall of names).
+
+**The pier**
+- **Nell** (fisher). *Who:* says little, notices everything. *Past:* the lantern girl was her grandmother's
+  grandmother; her family kept the tower's light until the night it went out. *Wants:* the tower lit (the
+  nell-lantern quest), and one day to say [the lantern girl]'s name aloud. *Voice:* "Hm.", short calm sentences
+  about the sea, never a question. *The fog:* watches it like weather; certain it will lift. *Places:* Lantern bay
+  shore (the leviathan "is looking for boats").
+
+**The square**
+- **Kip** (child, walks about). *Who:* the curious one, all questions, collects things. *Past:* born after the fog,
+  so he has never heard the village sing; he thinks the old stories are adventures, not losses. *Wants:* to find the
+  Lost Steps past the Overlook and draw a map of everywhere. *Voice:* questions and "!": "What is this? Why?" *The
+  fog:* not afraid; wants to fight the Collector himself. *Places:* everywhere, especially the Crystal grotto and the
+  Lost Steps.
+- **Mae** (walks about the square). *Who:* Kip's mother, Lou's daughter, the village's worrier. *Past:* was on the
+  marsh road the night the fog came and walked home through it, holding a lantern and saying Kip's name so she
+  wouldn't forget it. *Wants:* nobody else lost. *Voice:* orders out of love: eat, wear a scarf, come home. *The fog:*
+  afraid of it, and of the wisps; she says so. *Places:* Mistmere (where the fog came from).
+- **Lou** (on the bench, eating). *Who:* old, slow, kind, sighs "Ah." *Past:* a fisher and road-walker who sailed his
+  boat, the Little Gull, to the Old Harbour each spring; after the fog he stopped walking and left the boat there.
+  *Wants:* to see the sea again (the Lou and Kip arc). *Voice:* "Ah.", slow sentences about the past, birds and the
+  sea. *The fog:* sad more than afraid. *Places:* Lantern bay shore (the Little Gull).
+- **Fen** (musician, lute). *Who:* dreamy, forgets what he was saying mid-song. *Past:* left with the Wayfarers the
+  night of the fog to find music elsewhere; learned the lute at the Drowned orchard; came home alone a year later,
+  with one broken string, and won't say why. *Wants:* to write a song the fog can't take. *Voice:* half-sung, trails
+  off ("La la... wait"), talks about songs and stars. *The fog:* thinks the Collector "never heard a song twice".
+  *Places:* the Quiet Market (Hollin, Lark), the Echo mines.
+- **Lune** (dancer). *Who:* Sol's twin, fast, loud, must win. *Past:* the twins were babies the night of the fog;
+  Lune decided early that if the village couldn't sing, it could at least jump. *Wants:* to win, at everything.
+  *Voice:* commands and races: "Jump! Faster! I win!" *The fog:* laughs at the scary bits, to be brave. *Places:*
+  Mistmere (laughs at the Nasnas; Sol scolds).
+- **Sol** (dancer). *Who:* Lune's twin, slow, calm, gentle. *Past:* the same as Lune's; Sol decided the village needed
+  calm more than speed. *Wants:* everyone to slow down and dance together. *Voice:* soft, few words, "Slowly.
+  Together." Often answers Lune. *The fog:* feels sorry for the things lost in it. *Places:* the Echo mines ("your
+  voice comes back").
+- **Oro** (the elder, by the fire). *Who:* the storyteller: tall tales by day, true stories by night. *Past:* the
+  oldest Muffle; he knew the Collector when he was the quiet guest and liked him. *Wants:* the stories told before he
+  forgets them. *Voice:* "Long ago...", big fish by day, quiet truths at night. *The fog:* pities the Collector (W1 A):
+  "Not a bad man. A sad one." *Places:* the Archive, the Lost Steps, the Crystal grotto.
+
+**Lantern Cove**
+- **Ebb** (lighthouse keeper). *Who:* gruff, keeps rules, secretly soft. *Past:* kept the tower until the night it
+  went dark, then stood on the rock every night anyway. *Wants:* the light kept, and the tower's first flame back from
+  the Ifrit (the Ebb arc). *Voice:* rules and duties: "Clean glass. Bright light." Short; one "Hm." *The fog:* pities
+  the Ifrit ("It is cold without it. Poor thing."). *Places:* Ember springs, Lantern bay.
+- **Dory** (boatbuilder). *Who:* cheerful, practical, counts boards. *Past:* apprenticed to the harbour builders at
+  the Old Harbour before the fog; came to the cove to build boats nobody can sail far yet. *Wants:* to sail a boat she
+  built to the Old Harbour. *Voice:* work sounds and counting: "Tap, tap! One more board." *The fog:* not afraid of it,
+  only of a leaky boat. *Places:* Lantern bay shore (the Old Harbour).
+- **Clem** (gardener). *Who:* gentle, slow, forgets names. *Past:* kept the old garden above Willow falls, where every
+  plant had a name; the fog took the names and Clem moved to the cove with the seeds. *Wants:* every flower's name
+  back (the name garden arc). *Voice:* talks to the flowers, starts names and can't finish them ("Its name is...").
+  *The fog:* sad, patient: "Slowly, slowly." *Places:* Willow falls.
+- **Tolly** (bell-ringer). *Who:* the cove's town crier, excited by everything. *Past:* inherited a small hand bell
+  from the moor's watchmen, who rang the big bell on Stormwatch tarn to name the storms. *Wants:* a BIG bell (the big
+  bell arc). *Voice:* "Ding!", news, CAPITALS. *The fog:* rings the bell at it. *Places:* Stormwatch tarn.
+
+**The shared lines.** Every "any Muffle" line goes to the one Muffle whose voice fits, reworded into that voice
+(market-2 "The apple is red and the banana is yellow" becomes Marlo's; market-4's shirt, Suri's; tavern-1's tea,
+Tuck's; the pier's, Nell's; cove-4 "The light went out the night of the fog", Ebb's). A line no voice fits is
+dropped. Each Muffle then has about ten lines: the times of day, a festival line, one about its past, one about
+what it wants, one about the fog, and the Adventure lines of 7.2. Built behind a prototype flag (`muffle_voices`):
+with it off the village speaks as today.
+
 ---
 
 ## 8. The world answers the player's learning (pictures, never strength)
@@ -809,35 +939,35 @@ Waystone**.
 
 Each has options and a pick; one decision picture each, in the main chat's notes folder (`adventure-mode/world-*.png`).
 
-- **W1. Who the Word Collector is.**
+- **W1. Who the Word Collector is.** **The owner (2026-12-11): A.**
   A: a grieving scholar, the last speaker of a lost language, who jars words so none can ever die again: proud,
   sad and wrong. B: a proud tyrant who wants only his own words heard (the old outline's wording). C: never
   explained. **Pick A**: it gives him a motive that is about language itself, and keeps "proud wizard who wanted the
   words for himself" true.
-- **W2. What the Muffles' language is.**
+- **W2. What the Muffles' language is.** **The owner (2026-12-11): A.**
   A: the Wellspring tongue, the root of every language, so it wakes as whichever language you learn. B: their own
   language, which your learning somehow wakes. C: never explained. **Pick A**: it explains why the game works in
   all 18 languages.
-- **W3. The jinn guardians: prisoners or servants?**
+- **W3. The jinn guardians: prisoners or servants?** **The owner (2026-12-11): C.**
   A: all bound against their will. B: all willing servants, paid in stolen things. C: each with its own reason (the
   Marid a prisoner, the Ifrit paid in the lighthouse flame, the Si'lat a rival thief, the Nasnas waiting for its
   other half). **Pick C**: four different motives, and it settles the raid text's "sealed in a bottle" against the
   plan's "jar-keepers".
-- **W4. How far to change the fishing spots.**
+- **W4. How far to change the fishing spots.** **The owner (2026-12-11): A.**
   A: keep names and fish; add the lore pieces (dark lighthouse until 1,000 words, lost-thing catches, changes after
   Adventure wins). B: rebuild each spot as the edge of its Adventure area, renaming ponds and fish to fit. C: leave
   fishing as it is. **Pick A**: the spots get story and change with the player, and nothing fishing players know
   is taken away.
-- **W5. How much village life to build first.**
+- **W5. How much village life to build first.** **The owner (2026-12-11): A**, and every Muffle its own character (7.5).
   A: the Adventure Muffle lines, Oro's three new stories, the first three arcs (Lou and Kip, Tuck's children, Ebb's
   flame) and the town events. B: lines only. C: everything in section 7 at once. **Pick A**: the most life for the
   least art.
-- **W6. Story pages.**
+- **W6. Story pages.** **The owner (2026-12-11): B.**
   A: no written lore beyond Muffle lines, Oro's stories and the one-line item notes (as decision 17 C). B: also
   **story pages** found in secret places (Lou's log, the storm book, the miners' song...), kept in a "Pages" tab of
   the Item book. Foes still have no text. C: a full journal that also describes each foe. **Pick B**: secrets get a
   reward worth finding, and decision 17 C still holds for foes.
-- **W7. The Collector's arc in the long run.**
+- **W7. The Collector's arc in the long run.** **The owner (2026-12-11): A.**
   A: he stays the final boss, escaping each time; the fog slowly shows it has slipped his control. B: the fog
   becomes the true last enemy in deep loops, and the Collector ends up helping against it. C: he can be
   talked round in the end, and the jars returned. **Pick A for now, B later**: the first build keeps decision 8
