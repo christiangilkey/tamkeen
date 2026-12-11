@@ -17800,6 +17800,506 @@
   "f": "web/js/fixes.js"
  },
  {
+  "id": "517e481e",
+  "k": "Willow falls",
+  "f": "web/js/game/advbattle.js"
+ },
+ {
+  "id": "695bad88",
+  "k": "Hatch a creature first: it walks the run.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "63800302",
+  "k": "Willow falls is clear.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "9de1b2bc",
+  "k": "The run ends here.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "04268c60",
+  "k": "{0} real cards answered · {1} foes beaten · {2} loose letters left",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "69def761",
+  "k": "Items this run (they stay in the run; the Item book remembers them):",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "becbbc02",
+  "k": "{0} loose letters needed: beat foes to find more.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "d189abc2",
+  "k": "The shield is up: answer {0} cards to wake the Waystone.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "8eeb2be3",
+  "k": "The shield is up: answer a card to open the satchel.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "af70edea",
+  "k": "Waystone: {0} of {1} cards",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "3236feec",
+  "k": "Satchel: {0} of {1}",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "a644ec5d",
+  "k": "Your words couldn't be loaded. Try again in a moment.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "ea6abcce",
+  "k": "Satchel: answer a card",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "950c2915",
+  "k": "The Waystone is awake.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "403e8a36",
+  "k": "The Si'lat has come!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "c5f0ba6f",
+  "k": "It hit a tree: dizzy!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "2906e650",
+  "k": "Too quick to count: take a moment with each card.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "2567d5e9",
+  "k": "Dodged!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "c6e54b84",
+  "k": "{0} · foe level {1}",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "384fbcae",
+  "k": "{0} loose letters",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "19884f40",
+  "k": "1 item",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "026a1b0e",
+  "k": "{0} items",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "ff05cb8f",
+  "k": "Wake the Waystone · {0} cards",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "d4d9d75f",
+  "k": "Open the satchel · {0} letters + 1 card",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "609d7298",
+  "k": "Mist",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "a51bf593",
+  "k": "Haze",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "bae15ef8",
+  "k": "Fog",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "86490dc9",
+  "k": "Thick fog",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "fee02a13",
+  "k": "Murk",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "b12ff19a",
+  "k": "Deep fog",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "47e17523",
+  "k": "The Forgetting",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "7de90a65",
+  "k": "Common",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "471e133c",
+  "k": "Pebble charm",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "37402cba",
+  "k": "+6% attack",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "b3ca293e",
+  "k": "+6% attack a copy",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "900c1bc8",
+  "k": "Thick hide",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "438fcd34",
+  "k": "+8% health",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "e888e4f4",
+  "k": "+8% health a copy",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "b14f43e1",
+  "k": "Quick sandals",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "2d11876a",
+  "k": "+7% walking speed",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "3b45b51d",
+  "k": "+7% a copy",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "31f763da",
+  "k": "Lucky feather",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "b72d7932",
+  "k": "A chance to dodge a foe's attack",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "6c74c76a",
+  "k": "less each copy, never every time",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "dd6b7310",
+  "k": "Whetstone",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "66b8e556",
+  "k": "Held (heavy) moves fill faster",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "00d759cd",
+  "k": "Cooling leaf",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "78fcb481",
+  "k": "Moves are ready again sooner",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "441a8e4e",
+  "k": "cooldowns × 0.94 a copy",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "9f97997e",
+  "k": "Tinder pouch",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "067a328d",
+  "k": "8% chance a hit sets the foe burning",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "e7dc8bf3",
+  "k": "+8% a copy",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "af9be27f",
+  "k": "Tide shell",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "69561114",
+  "k": "A creature stepping in gets a shield",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "8efc9411",
+  "k": "+10% of its health a copy",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "c4d42aee",
+  "k": "Moth jar",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "8de03d1d",
+  "k": "Picking up letters heals 1%",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "52a19203",
+  "k": "+1% a copy",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "1d3e7431",
+  "k": "Muffle scarf",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "ec45147e",
+  "k": "The first hit after 6 s untouched does less",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "0bb5cb6d",
+  "k": "Root boots",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "fdbe4e62",
+  "k": "Standing still for 1 s: +10% defence",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "b329ae9c",
+  "k": "+10% a copy",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "7f7ab6d7",
+  "k": "Hint pouch",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "be19848f",
+  "k": "Hint cards turn up more often",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "c8197155",
+  "k": "+25% a copy",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "7312a57e",
+  "k": "Ink drop",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "cc105744",
+  "k": "Foes you hit take +5% from you",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "a3489fc7",
+  "k": "+5% a copy",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "2ef3d390",
+  "k": "Trail map",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "f353582d",
+  "k": "The map shows satchels and the Waystone",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "76828ff0",
+  "k": "and the foes, from 2 copies",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "2cb7c2c6",
+  "k": "Kettle",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "0f8b5844",
+  "k": "Heal 8% after each foe you beat",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "822a54fc",
+  "k": "Bright button",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "8983e64a",
+  "k": "Beaten foes sometimes drop an item",
+  "f": "web/js/game/adventure.js"
+ },
+ {
+  "id": "afc3bed4",
+  "k": "Blot Hop",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "5f112424",
+  "k": "It crouches, hops onto you and leaves an ink puddle that slows. Step aside.",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "d8877f6e",
+  "k": "Ink Nip",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "51115542",
+  "k": "A quick bite in front of it.",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "fbda584b",
+  "k": "Paper Cuts",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "285eed87",
+  "k": "Its edges glow while it aims, then three paper darts fly in a narrow fan. Trees and walls block them.",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "2e063812",
+  "k": "Thorn Roll",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "892005ec",
+  "k": "It scrapes and lowers its head, then rolls as a thorn ball in a straight line. Sidestep: it is dizzy if it hits a tree.",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "1f2be095",
+  "k": "Bramble Jab",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "9a2ad878",
+  "k": "A jab of thorns in front of it.",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "c8aa39d5",
+  "k": "Moss Ring",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "c4bc92d2",
+  "k": "It plants itself and grows a ring of moss that heals the foes in it. Beat it first.",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "9a313908",
+  "k": "Spore Puff",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "b1c2765c",
+  "k": "A puff of spores lands where you stand.",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "271c7953",
+  "k": "Lily Leap",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "c86d3c6b",
+  "k": "It croaks, a splash mark shows where it will land, then it leaps. Leave the mark.",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "5c9d2a4a",
+  "k": "Tongue Flick",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "462a5f12",
+  "k": "Its tongue flicks out in a short line.",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "e6548848",
+  "k": "Inkling",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "4f6b974c",
+  "k": "Page wisp",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "e6c356cb",
+  "k": "Thornhog",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "09756cd4",
+  "k": "Puffcap",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "09a9d71f",
+  "k": "Lily leaper",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "9a1e6362",
+  "k": "The Si'lat",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
   "id": "22850bab",
   "k": "Last {0} words",
   "f": "web/js/game/battle-ui.js"
@@ -18117,6 +18617,16 @@
  {
   "id": "47c316a3",
   "k": "Even fight",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "db56e2e1",
+  "k": "Adventure",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "50c1d3f2",
+  "k": "A run through the fog",
   "f": "web/js/game/battle-ui.js"
  },
  {
@@ -21567,11 +22077,6 @@
  {
   "id": "2cebb5b5",
   "k": "Noise where the words should be.",
-  "f": "web/js/game/data.js"
- },
- {
-  "id": "47e17523",
-  "k": "The Forgetting",
   "f": "web/js/game/data.js"
  },
  {
@@ -26870,6 +27375,11 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "614bd586",
+  "k": "Walk the area with your team. Near a foe, your moves aim at it: step out of its coloured warnings before they land. At a satchel or the Waystone, press the button: real cards open it, under a shield.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "0433e2a8",
   "k": "Walk, aim and use your moves together. Every right answer hits the boss. Keep moving while you answer: step out of the red zones before they land. When the fog rolls in, stand on the right meaning. When the fog shields the boss, follow the gold arrow and light the word stones.",
   "f": "web/js/game/livebattle-ui.js"
@@ -27045,6 +27555,11 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "77948d18",
+  "k": "the foe",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "d6897de8",
   "k": "The boss",
   "f": "web/js/game/livebattle-ui.js"
@@ -27127,11 +27642,6 @@
  {
   "id": "09fef5d8",
   "k": "Failed",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "2567d5e9",
-  "k": "Dodged!",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -27260,6 +27770,16 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "0a4142ee",
+  "k": "Leave the run?",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "063dd5d3",
+  "k": "The run ends here. The Item book keeps what you found, and the cards you answered still count for your words.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "ab84eeaf",
   "k": "Leave the raid?",
   "f": "web/js/game/livebattle-ui.js"
@@ -27335,6 +27855,16 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "1b3b5e7e",
+  "k": "The area is clear!",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "407d43b1",
+  "k": "The run is over",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "085410ea",
   "k": "Raid won!",
   "f": "web/js/game/livebattle-ui.js"
@@ -27357,6 +27887,11 @@
  {
   "id": "8f651398",
   "k": "Battle again",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "95686558",
+  "k": "New run",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -27388,11 +27923,6 @@
   "id": "149d7ab3",
   "k": "Go!",
   "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "7de90a65",
-  "k": "Common",
-  "f": "web/js/game/loot.js"
  },
  {
   "id": "630e0b25",
@@ -28130,11 +28660,6 @@
   "f": "web/js/game/ordercard.js"
  },
  {
-  "id": "517e481e",
-  "k": "Willow falls",
-  "f": "web/js/game/pondscenes.js"
- },
- {
   "id": "f626d5b6",
   "k": "Ember springs",
   "f": "web/js/game/pondscenes.js"
@@ -28587,11 +29112,6 @@
  {
   "id": "e0f3416f",
   "k": "The Ifrit",
-  "f": "web/js/game/raid.js"
- },
- {
-  "id": "9a1e6362",
-  "k": "The Si'lat",
   "f": "web/js/game/raid.js"
  },
  {

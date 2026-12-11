@@ -1,0 +1,104 @@
+695bad88	Primer fes eclosionar una criatura: és ella qui juga la partida.
+63800302	Les Cascades dels Salzes ja són lliures.
+9de1b2bc	La partida s'acaba aquí.
+04268c60	{0} targetes de veritat respostes · {1} enemics vençuts · queden {2} lletres soltes
+69def761	Objectes d'aquesta partida (es queden a la partida; el Llibre d'objectes els recorda):
+becbbc02	Calen {0} lletres soltes: venç enemics per trobar-ne més.
+d189abc2	L'escut és actiu: respon {0} targetes per despertar la Pedra del camí.
+8eeb2be3	L'escut és actiu: respon una targeta per obrir el sarró.
+af70edea	Pedra del camí: {0} de {1} targetes
+3236feec	Sarró: {0} de {1}
+a644ec5d	No s'han pogut carregar les teves paraules. Torna-ho a provar d'aquí a un moment.
+ea6abcce	Sarró: respon una targeta
+950c2915	La Pedra del camí s'ha despertat.
+403e8a36	Ha arribat la Si'lat!
+c5f0ba6f	Ha xocat amb un arbre: està marejat!
+2906e650	Massa ràpid per comptar: pren-te un moment amb cada targeta.
+c6e54b84	{0} · nivell dels enemics {1}
+384fbcae	{0} lletres soltes
+19884f40	1 objecte
+026a1b0e	{0} objectes
+ff05cb8f	Desperta la Pedra del camí · {0} targetes
+d4d9d75f	Obre el sarró · {0} lletres + 1 targeta
+609d7298	Boirina
+a51bf593	Calitja
+bae15ef8	Boira
+86490dc9	Boira espessa
+fee02a13	Foscor
+b12ff19a	Boira fonda
+471e133c	Amulet de còdol
+37402cba	+6 % d'atac
+b3ca293e	+6 % d'atac per còpia
+900c1bc8	Pell gruixuda
+438fcd34	+8 % de salut
+e888e4f4	+8 % de salut per còpia
+b14f43e1	Sandàlies lleugeres
+2d11876a	+7 % de velocitat en caminar
+3b45b51d	+7 % per còpia
+31f763da	Ploma de la sort
+b72d7932	Probabilitat d'esquivar l'atac d'un enemic
+6c74c76a	cada còpia en suma menys, mai cada vegada
+dd6b7310	Pedra d'esmolar
+66b8e556	Els moviments mantinguts (pesants) es carreguen més de pressa
+00d759cd	Fulla fresca
+78fcb481	Els moviments tornen a estar a punt abans
+441a8e4e	recàrregues × 0,94 per còpia
+9f97997e	Bosseta d'esca
+067a328d	8 % de probabilitat que un cop faci cremar l'enemic
+e7dc8bf3	+8 % per còpia
+af9be27f	Petxina de marea
+69561114	La criatura que entra en joc rep un escut
+8efc9411	+10 % de la seva salut per còpia
+c4d42aee	Pot d'arnes
+8de03d1d	Recollir lletres cura un 1 %
+52a19203	+1 % per còpia
+1d3e7431	Bufanda de Muffle
+ec45147e	El primer cop després de 6 s sense rebre'n fa menys mal
+0bb5cb6d	Botes d'arrel
+fdbe4e62	Quiet durant 1 s: +10 % de defensa
+b329ae9c	+10 % per còpia
+7f7ab6d7	Bosseta de pistes
+be19848f	Les targetes amb pista surten més sovint
+c8197155	+25 % per còpia
+7312a57e	Gota de tinta
+cc105744	Els enemics que colpeges reben un +5 % de mal teu
+a3489fc7	+5 % per còpia
+2ef3d390	Mapa de senders
+f353582d	El mapa mostra els sarrons i la Pedra del camí
+76828ff0	i els enemics, a partir de 2 còpies
+2cb7c2c6	Bullidor
+0f8b5844	Cura un 8 % després de cada enemic vençut
+822a54fc	Botó brillant
+8983e64a	Els enemics vençuts de vegades deixen anar un objecte
+afc3bed4	Salt de Taca
+5f112424	S'ajup, salta sobre teu i deixa un bassal de tinta que alenteix. Aparta't.
+d8877f6e	Mos de Tinta
+51115542	Una mossegada ràpida al davant.
+fbda584b	Talls de Paper
+285eed87	Les vores li brillen mentre apunta, i després tres dards de paper volen en un ventall estret. Els arbres i les parets els aturen.
+2e063812	Rodolada d'Espines
+892005ec	Esgarrapa el terra i abaixa el cap, i després rodola com una bola d'espines en línia recta. Aparta't de costat: si xoca amb un arbre, queda marejat.
+1f2be095	Punxada d'Esbarzer
+9a2ad878	Una punxada d'espines al davant.
+c8aa39d5	Anell de Molsa
+c4bc92d2	S'arrela i fa créixer un anell de molsa que cura els enemics que hi ha a dins. Venç-lo primer.
+9a313908	Bufada d'Espores
+b1c2765c	Una bufada d'espores cau on ets.
+271c7953	Salt de Nenúfar
+c86d3c6b	Rauca, una marca d'esquitx mostra on caurà i després salta. Surt de la marca.
+5c9d2a4a	Cop de Llengua
+462a5f12	Treu la llengua en una línia curta.
+e6548848	Tinteta
+4f6b974c	Follet de pàgina
+e6c356cb	Porcespina
+09756cd4	Bufabolet
+09a9d71f	Saltanenúfars
+db56e2e1	Aventura
+50c1d3f2	Una partida a través de la boira
+614bd586	Recorre la zona amb el teu equip. A prop d'un enemic, els teus moviments hi apunten: surt dels seus avisos de colors abans que caiguin. En un sarró o a la Pedra del camí, prem el botó: les targetes de veritat l'obren, sota un escut.
+77948d18	l'enemic
+0a4142ee	Vols sortir de la partida?
+063dd5d3	La partida s'acaba aquí. El Llibre d'objectes guarda el que has trobat, i les targetes que has respost continuen comptant per a les teves paraules.
+1b3b5e7e	La zona és lliure!
+407d43b1	La partida s'ha acabat
+95686558	Partida nova

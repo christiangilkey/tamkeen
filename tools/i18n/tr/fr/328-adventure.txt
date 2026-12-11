@@ -1,0 +1,104 @@
+695bad88	Fais d'abord éclore une créature : c'est elle qui part en expédition.
+63800302	Tu as libéré les Chutes des Saules.
+9de1b2bc	L'expédition s'arrête ici.
+04268c60	{0} réponses à tes vraies cartes · {1} ennemis vaincus · il reste {2} lettres égarées
+69def761	Objets de cette expédition (ils restent dans l'expédition ; le Livre des objets s'en souvient) :
+becbbc02	Il faut {0} lettres égarées : bats des ennemis pour en trouver d'autres.
+d189abc2	Le bouclier est levé : réponds à {0} cartes pour réveiller la Pierre du Chemin.
+8eeb2be3	Le bouclier est levé : réponds à une carte pour ouvrir la besace.
+af70edea	Pierre du Chemin : {0} cartes sur {1}
+3236feec	Besace : {0} sur {1}
+a644ec5d	Impossible de charger tes mots. Réessaie dans un instant.
+ea6abcce	Besace : réponds à une carte
+950c2915	La Pierre du Chemin est réveillée.
+403e8a36	La Si'lat est arrivée !
+c5f0ba6f	Choc contre un arbre : la tête lui tourne !
+2906e650	Trop rapide pour compter : prends un moment pour chaque carte.
+c6e54b84	{0} · ennemis de niveau {1}
+384fbcae	{0} lettres égarées
+19884f40	1 objet
+026a1b0e	{0} objets
+ff05cb8f	Réveiller la Pierre du Chemin · {0} cartes
+d4d9d75f	Ouvrir la besace · {0} lettres + 1 carte
+609d7298	Brume légère
+a51bf593	Brume
+bae15ef8	Brouillard
+86490dc9	Brouillard épais
+fee02a13	Pénombre
+b12ff19a	Brouillard profond
+471e133c	Breloque caillou
+37402cba	+6 % d'attaque
+b3ca293e	+6 % d'attaque par exemplaire
+900c1bc8	Cuir épais
+438fcd34	+8 % de santé
+e888e4f4	+8 % de santé par exemplaire
+b14f43e1	Sandales rapides
+2d11876a	+7 % de vitesse de marche
+3b45b51d	+7 % par exemplaire
+31f763da	Plume porte-bonheur
+b72d7932	Une chance d'esquiver l'attaque d'un ennemi
+6c74c76a	moins à chaque exemplaire, jamais à tous les coups
+dd6b7310	Pierre à aiguiser
+66b8e556	Les attaques maintenues (lourdes) se chargent plus vite
+00d759cd	Feuille fraîche
+78fcb481	Les attaques sont prêtes plus tôt
+441a8e4e	temps de recharge × 0,94 par exemplaire
+9f97997e	Bourse à amadou
+067a328d	8 % de chances qu'un coup enflamme l'ennemi
+e7dc8bf3	+8 % par exemplaire
+af9be27f	Coquillage des marées
+69561114	Une créature qui entre en jeu reçoit un bouclier
+8efc9411	+10 % de sa santé par exemplaire
+c4d42aee	Bocal de phalènes
+8de03d1d	Ramasser des lettres rend 1 % de santé
+52a19203	+1 % par exemplaire
+1d3e7431	Écharpe Muffle
+ec45147e	Le premier coup reçu après 6 s sans être touché fait moins mal
+0bb5cb6d	Bottes racines
+fdbe4e62	Immobile pendant 1 s : +10 % de défense
+b329ae9c	+10 % par exemplaire
+7f7ab6d7	Bourse à indices
+be19848f	Les cartes indice apparaissent plus souvent
+c8197155	+25 % par exemplaire
+7312a57e	Goutte d'encre
+cc105744	Les ennemis que tu frappes subissent +5 % de tes coups
+a3489fc7	+5 % par exemplaire
+2ef3d390	Plan des sentiers
+f353582d	Le plan montre les besaces et la Pierre du Chemin
+76828ff0	et les ennemis, dès 2 exemplaires
+2cb7c2c6	Bouilloire
+0f8b5844	Rend 8 % de santé après chaque ennemi vaincu
+822a54fc	Bouton brillant
+8983e64a	Les ennemis vaincus lâchent parfois un objet
+afc3bed4	Bond de pâté
+5f112424	Il s'accroupit, bondit sur toi et laisse une flaque d'encre qui ralentit. Écarte-toi.
+d8877f6e	Morsure d'encre
+51115542	Une morsure rapide, droit devant.
+fbda584b	Coupures de papier
+285eed87	Ses bords brillent pendant qu'il vise, puis trois fléchettes de papier partent en éventail étroit. Les arbres et les murs les arrêtent.
+2e063812	Roulade d'épines
+892005ec	Il gratte le sol et baisse la tête, puis roule en ligne droite en boule d'épines. Esquive sur le côté : s'il heurte un arbre, il est sonné.
+1f2be095	Pique de ronce
+9a2ad878	Un coup d'épines, droit devant.
+c8aa39d5	Anneau de mousse
+c4bc92d2	Il s'enracine et fait pousser un anneau de mousse qui soigne les ennemis à l'intérieur. Bats-le en premier.
+9a313908	Bouffée de spores
+b1c2765c	Une bouffée de spores tombe là où tu te tiens.
+271c7953	Bond de nénuphar
+c86d3c6b	Il coasse, une marque d'éclaboussure montre où il va atterrir, puis il bondit. Quitte la marque.
+5c9d2a4a	Coup de langue
+462a5f12	Sa langue jaillit sur une courte ligne.
+e6548848	Encrinet
+4f6b974c	Follet de page
+e6c356cb	Hérissonce
+09756cd4	Pouffignon
+09a9d71f	Saute-nénuphar
+db56e2e1	Aventure
+50c1d3f2	Une traversée du brouillard
+614bd586	Parcours la zone avec ton équipe. Près d'un ennemi, tes attaques le visent : sors de ses alertes colorées avant qu'elles ne frappent. À une besace ou à la Pierre du Chemin, touche le bouton : elles s'ouvrent avec tes vraies cartes, sous un bouclier.
+77948d18	l'ennemi
+0a4142ee	Quitter l'expédition ?
+063dd5d3	L'expédition s'arrête ici. Le Livre des objets garde ce que tu as trouvé, et les cartes auxquelles tu as répondu comptent toujours pour tes mots.
+1b3b5e7e	Zone libérée !
+407d43b1	L'expédition est terminée
+95686558	Nouvelle expédition

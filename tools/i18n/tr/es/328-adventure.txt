@@ -1,0 +1,104 @@
+695bad88	Primero haz eclosionar una criatura: es ella quien recorre la expedición.
+63800302	Has despejado las Cascadas de los Sauces.
+9de1b2bc	La expedición termina aquí.
+04268c60	{0} tarjetas de verdad respondidas · {1} enemigos vencidos · quedan {2} letras sueltas
+69def761	Objetos de esta expedición (se quedan en la expedición; el Libro de objetos los recuerda):
+becbbc02	Hacen falta {0} letras sueltas: vence enemigos para encontrar más.
+d189abc2	El escudo está activo: responde {0} tarjetas para despertar la Piedra del Camino.
+8eeb2be3	El escudo está activo: responde una tarjeta para abrir el morral.
+af70edea	Piedra del Camino: {0} de {1} tarjetas
+3236feec	Morral: {0} de {1}
+a644ec5d	No se pudieron cargar tus palabras. Inténtalo de nuevo en un momento.
+ea6abcce	Morral: responde una tarjeta
+950c2915	La Piedra del Camino ha despertado.
+403e8a36	¡Ha llegado la Si'lat!
+c5f0ba6f	Chocó contra un árbol: ¡todo le da vueltas!
+2906e650	Demasiado rápido para contar: tómate un momento con cada tarjeta.
+c6e54b84	{0} · enemigos de nivel {1}
+384fbcae	{0} letras sueltas
+19884f40	1 objeto
+026a1b0e	{0} objetos
+ff05cb8f	Despertar la Piedra del Camino · {0} tarjetas
+d4d9d75f	Abrir el morral · {0} letras + 1 tarjeta
+609d7298	Bruma
+a51bf593	Neblina
+bae15ef8	Niebla
+86490dc9	Niebla espesa
+fee02a13	Penumbra
+b12ff19a	Niebla cerrada
+471e133c	Amuleto de guijarro
+37402cba	+6 % de ataque
+b3ca293e	+6 % de ataque por copia
+900c1bc8	Piel gruesa
+438fcd34	+8 % de salud
+e888e4f4	+8 % de salud por copia
+b14f43e1	Sandalias veloces
+2d11876a	+7 % de velocidad al caminar
+3b45b51d	+7 % por copia
+31f763da	Pluma de la suerte
+b72d7932	Probabilidad de esquivar un ataque enemigo
+6c74c76a	cada copia suma menos, nunca todas las veces
+dd6b7310	Piedra de afilar
+66b8e556	Los movimientos que se mantienen (fuertes) se cargan antes
+00d759cd	Hoja fresca
+78fcb481	Los movimientos vuelven a estar listos antes
+441a8e4e	tiempos de recarga × 0,94 por copia
+9f97997e	Bolsa de yesca
+067a328d	8 % de probabilidad de que un golpe prenda fuego al enemigo
+e7dc8bf3	+8 % por copia
+af9be27f	Concha de marea
+69561114	La criatura que entra al relevo recibe un escudo
+8efc9411	+10 % de su salud por copia
+c4d42aee	Tarro de polillas
+8de03d1d	Recoger letras cura un 1 %
+52a19203	+1 % por copia
+1d3e7431	Bufanda Muffle
+ec45147e	El primer golpe que recibes tras 6 s intacto hace menos daño
+0bb5cb6d	Botas de raíz
+fdbe4e62	Quedarse quieto 1 s: +10 % de defensa
+b329ae9c	+10 % por copia
+7f7ab6d7	Bolsa de pistas
+be19848f	Las cartas de pista aparecen más a menudo
+c8197155	+25 % por copia
+7312a57e	Gota de tinta
+cc105744	Los enemigos que golpeas reciben un 5 % más de daño de tu parte
+a3489fc7	+5 % por copia
+2ef3d390	Mapa de senderos
+f353582d	El mapa muestra los morrales y la Piedra del Camino
+76828ff0	y los enemigos, desde 2 copias
+2cb7c2c6	Tetera
+0f8b5844	Cura un 8 % tras cada enemigo que vences
+822a54fc	Botón brillante
+8983e64a	Los enemigos vencidos a veces sueltan un objeto
+afc3bed4	Salto de borrón
+5f112424	Se agacha, salta sobre ti y deja un charco de tinta que frena. Apártate.
+d8877f6e	Mordisco de tinta
+51115542	Un mordisco rápido justo delante.
+fbda584b	Cortes de papel
+285eed87	Sus bordes brillan mientras apunta y luego lanza tres dardos de papel en un abanico estrecho. Los árboles y los muros los bloquean.
+2e063812	Rueda de espinas
+892005ec	Escarba y baja la cabeza, y luego rueda en línea recta como una bola de espinas. Apártate de lado: si choca con un árbol, se marea.
+1f2be095	Pinchazo de zarza
+9a2ad878	Un pinchazo de espinas justo delante.
+c8aa39d5	Anillo de musgo
+c4bc92d2	Se planta y hace crecer un anillo de musgo que cura a los enemigos que están dentro. Véncelo primero.
+9a313908	Soplo de esporas
+b1c2765c	Un soplo de esporas cae donde estás.
+271c7953	Salto de nenúfar
+c86d3c6b	Croa, una marca de salpicadura muestra dónde caerá y luego salta. Sal de la marca.
+5c9d2a4a	Lengüetazo
+462a5f12	Saca la lengua en una línea corta.
+e6548848	Tintito
+4f6b974c	Fatuo de página
+e6c356cb	Erizarza
+09756cd4	Pufseta
+09a9d71f	Saltanenúfar
+db56e2e1	Aventura
+50c1d3f2	Una travesía por la niebla
+614bd586	Recorre la zona con tu equipo. Cerca de un enemigo, tus movimientos apuntan hacia él: sal de sus avisos de color antes de que caigan. En un morral o en la Piedra del Camino, toca el botón: se abren con tus tarjetas de verdad, bajo un escudo.
+77948d18	el enemigo
+0a4142ee	¿Abandonar la expedición?
+063dd5d3	La expedición termina aquí. El Libro de objetos guarda lo que encontraste, y las tarjetas que respondiste siguen contando para tus palabras.
+1b3b5e7e	¡Zona despejada!
+407d43b1	La expedición ha terminado
+95686558	Nueva expedición

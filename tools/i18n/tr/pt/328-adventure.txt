@@ -1,0 +1,104 @@
+695bad88	Primeiro faça uma criatura nascer: é ela que faz a expedição.
+63800302	Você liberou as Cascatas dos Salgueiros.
+9de1b2bc	A expedição termina aqui.
+04268c60	{0} cartões de verdade respondidos · {1} inimigos vencidos · sobraram {2} letras soltas
+69def761	Itens desta expedição (eles ficam na expedição; o Livro de itens se lembra deles):
+becbbc02	Você precisa de {0} letras soltas: vença inimigos para achar mais.
+d189abc2	O escudo está ativo: responda {0} cartões para despertar a Pedra do Caminho.
+8eeb2be3	O escudo está ativo: responda um cartão para abrir a bolsinha.
+af70edea	Pedra do Caminho: {0} de {1} cartões
+3236feec	Bolsinha: {0} de {1}
+a644ec5d	Não foi possível carregar suas palavras. Tente de novo daqui a pouco.
+ea6abcce	Bolsinha: responda um cartão
+950c2915	A Pedra do Caminho despertou.
+403e8a36	A Si'lat chegou!
+c5f0ba6f	Bateu numa árvore: que tontura!
+2906e650	Rápido demais para contar: reserve um momento para cada cartão.
+c6e54b84	{0} · inimigos de nível {1}
+384fbcae	{0} letras soltas
+19884f40	1 item
+026a1b0e	{0} itens
+ff05cb8f	Despertar a Pedra do Caminho · {0} cartões
+d4d9d75f	Abrir a bolsinha · {0} letras + 1 cartão
+609d7298	Bruma
+a51bf593	Neblina
+bae15ef8	Névoa
+86490dc9	Névoa densa
+fee02a13	Penumbra
+b12ff19a	Névoa profunda
+471e133c	Amuleto de pedrinha
+37402cba	+6% de ataque
+b3ca293e	+6% de ataque por cópia
+900c1bc8	Couro grosso
+438fcd34	+8% de saúde
+e888e4f4	+8% de saúde por cópia
+b14f43e1	Sandálias ligeiras
+2d11876a	+7% de velocidade ao andar
+3b45b51d	+7% por cópia
+31f763da	Pena da sorte
+b72d7932	Uma chance de desviar do ataque de um inimigo
+6c74c76a	menos a cada cópia, nunca sempre
+dd6b7310	Pedra de amolar
+66b8e556	Golpes segurados (pesados) carregam mais rápido
+00d759cd	Folha fresca
+78fcb481	Os golpes ficam prontos de novo mais cedo
+441a8e4e	tempo de recarga × 0,94 por cópia
+9f97997e	Saquinho de pederneira
+067a328d	8% de chance de um acerto deixar o inimigo pegando fogo
+e7dc8bf3	+8% por cópia
+af9be27f	Concha da maré
+69561114	Uma criatura que entra em campo ganha um escudo
+8efc9411	+10% da saúde dela por cópia
+c4d42aee	Pote de mariposas
+8de03d1d	Pegar letras cura 1%
+52a19203	+1% por cópia
+1d3e7431	Cachecol Muffle
+ec45147e	O primeiro golpe recebido após 6 s sem ser tocado causa menos dano
+0bb5cb6d	Botas de raiz
+fdbe4e62	Parado por 1 s: +10% de defesa
+b329ae9c	+10% por cópia
+7f7ab6d7	Saquinho de dicas
+be19848f	Cartas de dica aparecem com mais frequência
+c8197155	+25% por cópia
+7312a57e	Gota de tinta
+cc105744	Inimigos que você acerta levam +5% de dano seu
+a3489fc7	+5% por cópia
+2ef3d390	Mapa da trilha
+f353582d	O mapa mostra as bolsinhas e a Pedra do Caminho
+76828ff0	e os inimigos, a partir de 2 cópias
+2cb7c2c6	Chaleira
+0f8b5844	Cura 8% após cada inimigo vencido
+822a54fc	Botão brilhante
+8983e64a	Inimigos vencidos às vezes deixam cair um item
+afc3bed4	Pulo de Borrão
+5f112424	Ele se agacha, pula em cima de você e deixa uma poça de tinta que deixa lento. Saia do caminho.
+d8877f6e	Mordida de Tinta
+51115542	Uma mordida rápida bem à frente.
+fbda584b	Cortes de Papel
+285eed87	As bordas dele brilham enquanto mira, depois três dardos de papel voam num leque estreito. Árvores e paredes os bloqueiam.
+2e063812	Rolo de Espinhos
+892005ec	Ele raspa o chão e abaixa a cabeça, depois rola em linha reta como uma bola de espinhos. Desvie para o lado: se bater numa árvore, fica tonto.
+1f2be095	Espetada de Sarça
+9a2ad878	Uma espetada de espinhos bem à frente.
+c8aa39d5	Anel de Musgo
+c4bc92d2	Ele se planta e faz crescer um anel de musgo que cura os inimigos dentro dele. Vença-o primeiro.
+9a313908	Baforada de Esporos
+b1c2765c	Uma baforada de esporos cai onde você está.
+271c7953	Salto de Nenúfar
+c86d3c6b	Ele coaxa, uma marca de respingo mostra onde vai cair, e então salta. Saia da marca.
+5c9d2a4a	Bote de Língua
+462a5f12	A língua dele dispara numa linha curta.
+e6548848	Tintinha
+4f6b974c	Fátuo de página
+e6c356cb	Ouriçarça
+09756cd4	Bufungo
+09a9d71f	Pula-nenúfar
+db56e2e1	Aventura
+50c1d3f2	Uma travessia pela névoa
+614bd586	Percorra a área com seu time. Perto de um inimigo, seus golpes miram nele: saia dos avisos coloridos dele antes que acertem. Na bolsinha ou na Pedra do Caminho, toque no botão: elas se abrem com seus cartões de verdade, sob um escudo.
+77948d18	o inimigo
+0a4142ee	Sair da expedição?
+063dd5d3	A expedição termina aqui. O Livro de itens guarda o que você encontrou, e os cartões que você respondeu continuam contando para suas palavras.
+1b3b5e7e	Área liberada!
+407d43b1	A expedição acabou
+95686558	Nova expedição

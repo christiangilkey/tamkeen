@@ -1,0 +1,104 @@
+695bad88	Magpisa muna ng nilalang: ito ang maglalakbay.
+63800302	Wala nang kalaban sa Talon ng Wilow.
+9de1b2bc	Dito nagtatapos ang lakbay.
+04268c60	{0} totoong card ang nasagot · {1} kalaban ang natalo · {2} nakalas na titik ang natira
+69def761	Mga item sa lakbay na ito (nasa lakbay lang sila; tanda sila ng Aklat ng Item):
+becbbc02	Kailangan ng {0} nakalas na titik: talunin ang mga kalaban para makahanap pa.
+d189abc2	Nakataas ang kalasag: sagutin ang {0} card para gisingin ang Batong Daan.
+8eeb2be3	Nakataas ang kalasag: sumagot ng isang card para buksan ang bayong.
+af70edea	Batong Daan: {0} sa {1} card
+3236feec	Bayong: {0} sa {1}
+a644ec5d	Hindi ma-load ang mga salita mo. Subukan ulit maya-maya.
+ea6abcce	Bayong: sumagot ng isang card
+950c2915	Gising na ang Batong Daan.
+403e8a36	Dumating na ang Si'lat!
+c5f0ba6f	Tumama sa puno: nahilo!
+2906e650	Masyadong mabilis para mabilang: maglaan ng sandali sa bawat card.
+c6e54b84	{0} · antas ng kalaban {1}
+384fbcae	{0} nakalas na titik
+19884f40	1 item
+026a1b0e	{0} item
+ff05cb8f	Gisingin ang Batong Daan · {0} card
+d4d9d75f	Buksan ang bayong · {0} titik + 1 card
+609d7298	Manipis na hamog
+a51bf593	Labo
+bae15ef8	Hamog
+86490dc9	Makapal na hamog
+fee02a13	Dilim
+b12ff19a	Malalim na hamog
+471e133c	Agimat na bato
+37402cba	+6% atake
+b3ca293e	+6% atake bawat kopya
+900c1bc8	Makapal na balat
+438fcd34	+8% buhay
+e888e4f4	+8% buhay bawat kopya
+b14f43e1	Maliksing sandalyas
+2d11876a	+7% bilis ng lakad
+3b45b51d	+7% bawat kopya
+31f763da	Balahibong suwerte
+b72d7932	Tsansang maiwasan ang atake ng kalaban
+6c74c76a	mas kaunti sa bawat kopya, hindi kailanman palagi
+dd6b7310	Hasaan
+66b8e556	Mas mabilis mapuno ang mga galaw na pinipindot nang matagal (mabigat)
+00d759cd	Malamig na dahon
+78fcb481	Mas maagang handa ulit ang mga galaw
+441a8e4e	hintay × 0.94 bawat kopya
+9f97997e	Supot ng pansindi
+067a328d	8% tsansang masunog ang kalaban sa isang tama
+e7dc8bf3	+8% bawat kopya
+af9be27f	Kabibe ng taog
+69561114	May kalasag ang nilalang na papasok
+8efc9411	+10% ng buhay nito bawat kopya
+c4d42aee	Garapon ng gamugamo
+8de03d1d	Nagpapagaling ng 1% ang pagpulot ng titik
+52a19203	+1% bawat kopya
+1d3e7431	Alampay ng Muffle
+ec45147e	Mas mahina ang unang tama pagkatapos ng 6 s na walang tama
+0bb5cb6d	Botang ugat
+fdbe4e62	Nakatayo nang 1 s: +10% depensa
+b329ae9c	+10% bawat kopya
+7f7ab6d7	Supot ng pahiwatig
+be19848f	Mas madalas lumabas ang mga card na may pahiwatig
+c8197155	+25% bawat kopya
+7312a57e	Patak ng tinta
+cc105744	+5% ang tama mo sa mga kalabang natamaan mo
+a3489fc7	+5% bawat kopya
+2ef3d390	Mapa ng daan
+f353582d	Ipinapakita ng mapa ang mga bayong at ang Batong Daan
+76828ff0	at ang mga kalaban, mula 2 kopya
+2cb7c2c6	Takure
+0f8b5844	Gumaling ng 8% pagkatapos ng bawat kalabang natalo
+822a54fc	Makinang na butones
+8983e64a	Minsan may naiiwang item ang mga natalong kalaban
+afc3bed4	Lundag ng Mantsa
+5f112424	Yumuyuko ito, lumulundag sa iyo at nag-iiwan ng lusak ng tinta na nagpapabagal. Umiwas sa gilid.
+d8877f6e	Kagat ng Tinta
+51115542	Mabilis na kagat sa harap nito.
+fbda584b	Hiwa ng Papel
+285eed87	Kumikinang ang mga gilid nito habang umaasinta, saka lumilipad ang tatlong palasong papel sa makitid na pamaypay. Hinaharang ito ng mga puno at pader.
+2e063812	Gulong ng Tinik
+892005ec	Kumakalaykay ito at yumuyuko, saka gumugulong bilang bola ng tinik nang diretso. Umiwas sa gilid: nahihilo ito kapag tumama sa puno.
+1f2be095	Tusok ng Dawag
+9a2ad878	Tusok ng tinik sa harap nito.
+c8aa39d5	Singsing ng Lumot
+c4bc92d2	Itinatanim nito ang sarili at nagpapatubo ng singsing ng lumot na nagpapagaling sa mga kalaban sa loob. Talunin muna ito.
+9a313908	Buga ng Ispora
+b1c2765c	Bumabagsak ang buga ng ispora sa kinatatayuan mo.
+271c7953	Lundag ng Liryo
+c86d3c6b	Kumokokak ito, may markang talsik na nagpapakita kung saan ito babagsak, saka lumulundag. Umalis sa marka.
+5c9d2a4a	Pitik ng Dila
+462a5f12	Lumalabas ang dila nito sa isang maikling linya.
+e6548848	Tintaling
+4f6b974c	Santelmong pahina
+e6c356cb	Tinikbaboy
+09756cd4	Bugakabute
+09a9d71f	Lundag-liryo
+db56e2e1	Pakikipagsapalaran
+50c1d3f2	Isang lakbay sa hamog
+614bd586	Libutin ang lugar kasama ang team mo. Kapag malapit sa kalaban, tumututok dito ang mga galaw mo: umalis sa makukulay nitong babala bago tumama. Sa bayong o sa Batong Daan, pindutin ang button: binubuksan ito ng totoong card, sa ilalim ng kalasag.
+77948d18	ang kalaban
+0a4142ee	Iwan ang lakbay?
+063dd5d3	Dito nagtatapos ang lakbay. Itatago ng Aklat ng Item ang mga nahanap mo, at bibilang pa rin para sa mga salita mo ang mga card na nasagot mo.
+1b3b5e7e	Wala nang kalaban sa lugar!
+407d43b1	Tapos na ang lakbay
+95686558	Bagong lakbay

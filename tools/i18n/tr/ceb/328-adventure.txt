@@ -1,0 +1,104 @@
+695bad88	Pagpusa una og linalang: kini ang molakaw sa biyahe.
+63800302	Limpyo na ang Busay sa Willow.
+9de1b2bc	Dinhi matapos ang biyahe.
+04268c60	{0} ka tinuod nga card ang natubag · {1} ka kaaway ang napildi · {2} ka nagkatag nga letra ang nahibilin
+69def761	Mga butang niining biyahe (magpabilin sila sa biyahe; hinumdoman sila sa Libro sa mga Butang):
+becbbc02	Kinahanglan og {0} ka nagkatag nga letra: pildiha ang mga kaaway aron makakita og dugang.
+d189abc2	Nakaalsa ang taming: tubaga ang {0} ka card aron pukawon ang Bato sa Dalan.
+8eeb2be3	Nakaalsa ang taming: tubaga ang usa ka card aron maablihan ang bag.
+af70edea	Bato sa Dalan: {0} sa {1} ka card
+3236feec	Bag: {0} sa {1}
+a644ec5d	Wala ma-load ang imong mga pulong. Sulayi pag-usab sa kadiyot.
+ea6abcce	Bag: tubaga ang usa ka card
+950c2915	Nahigmata na ang Bato sa Dalan.
+403e8a36	Ania na ang Si'lat!
+c5f0ba6f	Naigo kini sa kahoy: nalipong!
+2906e650	Paspas kaayo aron maihap: hinay-hinaya ang matag card.
+c6e54b84	{0} · lebel sa kaaway {1}
+384fbcae	{0} ka nagkatag nga letra
+19884f40	1 ka butang
+026a1b0e	{0} ka butang
+ff05cb8f	Pukawa ang Bato sa Dalan · {0} ka card
+d4d9d75f	Ablihi ang bag · {0} ka letra + 1 ka card
+609d7298	Hamog
+a51bf593	Nipis nga gabon
+bae15ef8	Gabon
+86490dc9	Baga nga gabon
+fee02a13	Ngitngit nga gabon
+b12ff19a	Lawom nga gabon
+471e133c	Anting-anting nga Batobato
+37402cba	+6% atake
+b3ca293e	+6% atake matag kopya
+900c1bc8	Baga nga Panit
+438fcd34	+8% kusog
+e888e4f4	+8% kusog matag kopya
+b14f43e1	Paspas nga Sandalyas
+2d11876a	+7% kapaspas sa paglakaw
+3b45b51d	+7% matag kopya
+31f763da	Swerteng Balhibo
+b72d7932	Higayon nga malikayan ang atake sa kaaway
+6c74c76a	mas gamay matag kopya, dili gayod matag higayon
+dd6b7310	Bairan
+66b8e556	Mas paspas mapuno ang mga gipugngan (bug-at) nga lihok
+00d759cd	Bugnaw nga Dahon
+78fcb481	Mas sayo nga andam na usab ang mga lihok
+441a8e4e	paghulat × 0.94 matag kopya
+9f97997e	Puyo sa Pangsilaob
+067a328d	8% higayon nga ang igo mosunog sa kaaway
+e7dc8bf3	+8% matag kopya
+af9be27f	Kinhason sa Taob
+69561114	Ang linalang nga mosulod makakuha og taming
+8efc9411	+10% sa kusog niini matag kopya
+c4d42aee	Garapon sa Anunugba
+8de03d1d	Ang pagpunit og mga letra moayo og 1%
+52a19203	+1% matag kopya
+1d3e7431	Bandana sa Muffle
+ec45147e	Mas gamay ang danyos sa unang igo human sa 6 s nga walay nakaigo
+0bb5cb6d	Botas nga Gamot
+fdbe4e62	Pagbarog nga dili molihok sulod sa 1 s: +10% depensa
+b329ae9c	+10% matag kopya
+7f7ab6d7	Puyo sa Timaan
+be19848f	Mas kanunay motungha ang mga card sa timaan
+c8197155	+25% matag kopya
+7312a57e	Tulo sa Tinta
+cc105744	Ang mga kaaway nga imong maigo modawat og +5% gikan nimo
+a3489fc7	+5% matag kopya
+2ef3d390	Mapa sa Agianan
+f353582d	Gipakita sa mapa ang mga bag ug ang Bato sa Dalan
+76828ff0	ug ang mga kaaway, gikan sa 2 ka kopya
+2cb7c2c6	Kitil
+0f8b5844	Mamaayo og 8% human sa matag kaaway nga imong napildi
+822a54fc	Hayag nga Butones
+8983e64a	Usahay mohulog og butang ang napildi nga mga kaaway
+afc3bed4	Lukso sa Mantsa
+5f112424	Moyukbo kini, molukso nimo ug mobilin og linaw sa tinta nga mopahinay. Paliso.
+d8877f6e	Kagat sa Tinta
+51115542	Paspas nga kagat sa atubangan niini.
+fbda584b	Samad sa Papel
+285eed87	Mosiga ang mga ngilit niini samtang moumang, unya tulo ka papel nga pana ang molupad sa pig-ot nga abaniko. Ang mga kahoy ug bungbong mopugong niini.
+2e063812	Ligid sa Tunok
+892005ec	Mokalot kini ug moyuko sa ulo, unya moligid isip bola sa tunok sa tul-id nga linya. Paliso: malipong kini kon maigo sa kahoy.
+1f2be095	Duslak sa Sampinit
+9a2ad878	Duslak sa mga tunok sa atubangan niini.
+c8aa39d5	Lingin sa Lumot
+c4bc92d2	Motanom kini sa kaugalingon ug mopatubo og lingin sa lumot nga moayo sa mga kaaway sulod niini. Pildiha kini una.
+9a313908	Buga sa Spora
+b1c2765c	Usa ka buga sa spora ang motugpa diin ka nagbarog.
+271c7953	Lukso sa Lirio
+c86d3c6b	Mokokak kini, may marka sa pisik nga mopakita kon asa kini motugpa, unya molukso. Pahawa sa marka.
+5c9d2a4a	Pitik sa Dila
+462a5f12	Molabtik ang dila niini sa mubo nga linya.
+e6548848	Tintahon
+4f6b974c	Kalag sa Panid
+e6c356cb	Baboy-tunok
+09756cd4	Kabuting Buga
+09a9d71f	Lukso-lirio
+db56e2e1	Panimpalad
+50c1d3f2	Usa ka biyahe latas sa gabon
+614bd586	Lakawa ang lugar uban sa imong team. Duol sa kaaway, motumong niini ang imong mga lihok: gawas sa iyang kolor nga mga pasidaan sa dili pa kini moigo. Sa bag o sa Bato sa Dalan, pindota ang button: ang imong tinuod nga mga card ang moabli niini, ilalom sa taming.
+77948d18	ang kaaway
+0a4142ee	Biyaan ang biyahe?
+063dd5d3	Dinhi matapos ang biyahe. Gitipigan sa Libro sa mga Butang ang imong nakit-an, ug ang mga card nga imong natubag maihap gihapon para sa imong mga pulong.
+1b3b5e7e	Limpyo na ang lugar!
+407d43b1	Nahuman na ang biyahe
+95686558	Bag-ong biyahe

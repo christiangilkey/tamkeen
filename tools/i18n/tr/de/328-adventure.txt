@@ -1,0 +1,104 @@
+695bad88	Lass zuerst ein Wesen schlüpfen: Es zieht für dich los.
+63800302	Die Weidenfälle sind frei.
+9de1b2bc	Der Lauf endet hier.
+04268c60	{0} echte Karten beantwortet · {1} Gegner besiegt · {2} lose Buchstaben übrig
+69def761	Gegenstände in diesem Lauf (sie bleiben im Lauf; das Gegenstandsbuch merkt sie sich):
+becbbc02	{0} lose Buchstaben nötig: Besiege Gegner, um mehr zu finden.
+d189abc2	Der Schild ist aktiv: Beantworte {0} Karten, um den Wegstein zu wecken.
+8eeb2be3	Der Schild ist aktiv: Beantworte eine Karte, um die Tasche zu öffnen.
+af70edea	Wegstein: {0} von {1} Karten
+3236feec	Tasche: {0} von {1}
+a644ec5d	Deine Wörter konnten nicht geladen werden. Versuch es gleich noch einmal.
+ea6abcce	Tasche: Beantworte eine Karte
+950c2915	Der Wegstein ist erwacht.
+403e8a36	Die Si'lat ist da!
+c5f0ba6f	Gegen einen Baum geprallt: benommen!
+2906e650	Zu schnell zum Zählen: Nimm dir für jede Karte einen Moment.
+c6e54b84	{0} · Gegnerstufe {1}
+384fbcae	{0} lose Buchstaben
+19884f40	1 Gegenstand
+026a1b0e	{0} Gegenstände
+ff05cb8f	Wegstein wecken · {0} Karten
+d4d9d75f	Tasche öffnen · {0} Buchstaben + 1 Karte
+609d7298	Nebelhauch
+a51bf593	Dunst
+bae15ef8	Nebel
+86490dc9	Dichter Nebel
+fee02a13	Nebelsuppe
+b12ff19a	Tiefer Nebel
+471e133c	Kieselamulett
+37402cba	+6 % Angriff
+b3ca293e	+6 % Angriff pro Exemplar
+900c1bc8	Dickes Fell
+438fcd34	+8 % Gesundheit
+e888e4f4	+8 % Gesundheit pro Exemplar
+b14f43e1	Flinke Sandalen
+2d11876a	+7 % Laufgeschwindigkeit
+3b45b51d	+7 % pro Exemplar
+31f763da	Glücksfeder
+b72d7932	Chance, einem gegnerischen Angriff auszuweichen
+6c74c76a	pro Exemplar etwas weniger, nie jedes Mal
+dd6b7310	Wetzstein
+66b8e556	Gehaltene (schwere) Züge laden schneller auf
+00d759cd	Kühlblatt
+78fcb481	Züge sind schneller wieder bereit
+441a8e4e	Wartezeiten × 0,94 pro Exemplar
+9f97997e	Zunderbeutel
+067a328d	8 % Chance, dass ein Treffer den Gegner in Brand setzt
+e7dc8bf3	+8 % pro Exemplar
+af9be27f	Gezeitenmuschel
+69561114	Ein eingewechseltes Wesen bekommt einen Schild
+8efc9411	+10 % seiner Gesundheit pro Exemplar
+c4d42aee	Mottenglas
+8de03d1d	Buchstaben aufsammeln heilt 1 %
+52a19203	+1 % pro Exemplar
+1d3e7431	Muffle-Schal
+ec45147e	Nach 6 s ohne Treffer richtet der erste Treffer weniger an
+0bb5cb6d	Wurzelstiefel
+fdbe4e62	1 s stillstehen: +10 % Verteidigung
+b329ae9c	+10 % pro Exemplar
+7f7ab6d7	Hinweisbeutel
+be19848f	Hinweiskarten tauchen öfter auf
+c8197155	+25 % pro Exemplar
+7312a57e	Tintentropfen
+cc105744	Gegner, die du triffst, nehmen von dir +5 % Schaden
+a3489fc7	+5 % pro Exemplar
+2ef3d390	Wanderkarte
+f353582d	Die Wanderkarte zeigt Taschen und den Wegstein
+76828ff0	und ab 2 Exemplaren die Gegner
+2cb7c2c6	Teekessel
+0f8b5844	8 % Heilung nach jedem besiegten Gegner
+822a54fc	Glanzknopf
+8983e64a	Besiegte Gegner lassen manchmal einen Gegenstand fallen
+afc3bed4	Klecksprung
+5f112424	Es duckt sich, springt auf dich und hinterlässt eine Tintenpfütze, die bremst. Geh zur Seite.
+d8877f6e	Tintenbiss
+51115542	Ein schneller Biss nach vorn.
+fbda584b	Papierschnitte
+285eed87	Seine Ränder glühen, während es zielt, dann fliegen drei Papierpfeile in einem schmalen Fächer. Bäume und Wände halten sie auf.
+2e063812	Dornenrolle
+892005ec	Es scharrt und senkt den Kopf, dann rollt es als Dornenkugel geradeaus. Weich seitlich aus: Trifft es einen Baum, ist es benommen.
+1f2be095	Brombeerstich
+9a2ad878	Ein Dornenstich nach vorn.
+c8aa39d5	Moosring
+c4bc92d2	Es pflanzt sich ein und lässt einen Moosring wachsen, der die Gegner darin heilt. Besiege es zuerst.
+9a313908	Sporenwolke
+b1c2765c	Eine Sporenwolke landet dort, wo du stehst.
+271c7953	Seerosensprung
+c86d3c6b	Es quakt, eine Spritzmarke zeigt, wo es landet, dann springt es. Verlass die Marke.
+5c9d2a4a	Zungenschnalzer
+462a5f12	Seine Zunge schnellt in einer kurzen Linie hervor.
+e6548848	Tintling
+4f6b974c	Seitenirrlicht
+e6c356cb	Dornigel
+09756cd4	Pustekappe
+09a9d71f	Seerosenspringer
+db56e2e1	Abenteuer
+50c1d3f2	Ein Lauf durch den Nebel
+614bd586	Zieh mit deinem Team durch das Gebiet. In der Nähe eines Gegners zielen deine Züge auf ihn: Tritt aus seinen farbigen Warnungen, bevor sie treffen. An einer Tasche oder am Wegstein drückst du den Knopf: Echte Karten öffnen sie, unter einem Schild.
+77948d18	der Gegner
+0a4142ee	Lauf verlassen?
+063dd5d3	Der Lauf endet hier. Das Gegenstandsbuch behält, was du gefunden hast, und die beantworteten Karten zählen weiter für deine Wörter.
+1b3b5e7e	Das Gebiet ist frei!
+407d43b1	Der Lauf ist vorbei
+95686558	Neuer Lauf

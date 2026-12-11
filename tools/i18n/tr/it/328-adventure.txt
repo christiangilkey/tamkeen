@@ -1,0 +1,104 @@
+695bad88	Prima fai schiudere una creatura: è lei che fa la spedizione.
+63800302	Hai liberato le Cascate dei Salici.
+9de1b2bc	La spedizione finisce qui.
+04268c60	{0} risposte alle tue carte vere · {1} nemici sconfitti · restano {2} lettere sparse
+69def761	Oggetti di questa spedizione (restano nella spedizione; il Libro degli oggetti li ricorda):
+becbbc02	Servono {0} lettere sparse: sconfiggi nemici per trovarne altre.
+d189abc2	Lo scudo è attivo: rispondi a {0} carte per risvegliare la Pietra del Cammino.
+8eeb2be3	Lo scudo è attivo: rispondi a una carta per aprire la bisaccia.
+af70edea	Pietra del Cammino: {0} carte su {1}
+3236feec	Bisaccia: {0} su {1}
+a644ec5d	Non è stato possibile caricare le tue parole. Riprova tra un momento.
+ea6abcce	Bisaccia: rispondi a una carta
+950c2915	La Pietra del Cammino si è risvegliata.
+403e8a36	È arrivata la Si'lat!
+c5f0ba6f	Contro un albero: che capogiro!
+2906e650	Troppo veloce per contare: prenditi un momento per ogni carta.
+c6e54b84	{0} · nemici di livello {1}
+384fbcae	{0} lettere sparse
+19884f40	1 oggetto
+026a1b0e	{0} oggetti
+ff05cb8f	Risveglia la Pietra del Cammino · {0} carte
+d4d9d75f	Apri la bisaccia · {0} lettere + 1 carta
+609d7298	Foschia
+a51bf593	Caligine
+bae15ef8	Nebbia
+86490dc9	Nebbia fitta
+fee02a13	Penombra
+b12ff19a	Nebbia profonda
+471e133c	Amuleto di sassolino
+37402cba	+6% di attacco
+b3ca293e	+6% di attacco per copia
+900c1bc8	Pelle spessa
+438fcd34	+8% di salute
+e888e4f4	+8% di salute per copia
+b14f43e1	Sandali svelti
+2d11876a	+7% di velocità di camminata
+3b45b51d	+7% per copia
+31f763da	Piuma fortunata
+b72d7932	Una probabilità di schivare l'attacco di un nemico
+6c74c76a	meno a ogni copia, mai ogni volta
+dd6b7310	Pietra da affilare
+66b8e556	Le mosse tenute premute (pesanti) si caricano prima
+00d759cd	Foglia fresca
+78fcb481	Le mosse tornano pronte prima
+441a8e4e	tempi di ricarica × 0,94 per copia
+9f97997e	Sacchetto d'acciarino
+067a328d	8% di probabilità che un colpo dia fuoco al nemico
+e7dc8bf3	+8% per copia
+af9be27f	Conchiglia di marea
+69561114	Una creatura che entra in campo riceve uno scudo
+8efc9411	+10% della sua salute per copia
+c4d42aee	Barattolo di falene
+8de03d1d	Raccogliere lettere cura dell'1%
+52a19203	+1% per copia
+1d3e7431	Sciarpa Muffle
+ec45147e	Il primo colpo subito dopo 6 s indenne fa meno danni
+0bb5cb6d	Stivali di radici
+fdbe4e62	Fermo per 1 s: +10% di difesa
+b329ae9c	+10% per copia
+7f7ab6d7	Sacchetto dei suggerimenti
+be19848f	Le carte suggerimento compaiono più spesso
+c8197155	+25% per copia
+7312a57e	Goccia d'inchiostro
+cc105744	I nemici che colpisci subiscono il 5% in più da te
+a3489fc7	+5% per copia
+2ef3d390	Mappa dei sentieri
+f353582d	La mappa mostra le bisacce e la Pietra del Cammino
+76828ff0	e i nemici, da 2 copie
+2cb7c2c6	Bollitore
+0f8b5844	Cura l'8% dopo ogni nemico sconfitto
+822a54fc	Bottone lucente
+8983e64a	I nemici sconfitti a volte lasciano un oggetto
+afc3bed4	Balzo di macchia
+5f112424	Si accovaccia, ti salta addosso e lascia una pozza d'inchiostro che rallenta. Spostati.
+d8877f6e	Morso d'inchiostro
+51115542	Un morso rapido proprio davanti.
+fbda584b	Tagli di carta
+285eed87	I suoi bordi brillano mentre mira, poi tre dardi di carta volano in un ventaglio stretto. Alberi e muri li bloccano.
+2e063812	Rotolata spinosa
+892005ec	Raspa il terreno e abbassa la testa, poi rotola in linea retta come una palla di spine. Scansati di lato: se colpisce un albero, resta stordito.
+1f2be095	Stoccata di rovo
+9a2ad878	Una stoccata di spine proprio davanti.
+c8aa39d5	Anello di muschio
+c4bc92d2	Si pianta e fa crescere un anello di muschio che cura i nemici al suo interno. Sconfiggilo per primo.
+9a313908	Sbuffo di spore
+b1c2765c	Uno sbuffo di spore cade dove ti trovi.
+271c7953	Balzo di ninfea
+c86d3c6b	Gracida, un segno di schizzi mostra dove atterrerà, poi salta. Esci dal segno.
+5c9d2a4a	Colpo di lingua
+462a5f12	La sua lingua scatta in una breve linea.
+e6548848	Inchiostrino
+4f6b974c	Fatuo di pagina
+e6c356cb	Riccirovo
+09756cd4	Sbuffungo
+09a9d71f	Saltaninfea
+db56e2e1	Avventura
+50c1d3f2	Una traversata nella nebbia
+614bd586	Percorri la zona con la tua squadra. Vicino a un nemico, le tue mosse lo prendono di mira: esci dai suoi avvisi colorati prima che colpiscano. Davanti a una bisaccia o alla Pietra del Cammino, tocca il pulsante: si aprono con le tue carte vere, sotto uno scudo.
+77948d18	il nemico
+0a4142ee	Lasciare la spedizione?
+063dd5d3	La spedizione finisce qui. Il Libro degli oggetti conserva ciò che hai trovato, e le carte a cui hai risposto contano ancora per le tue parole.
+1b3b5e7e	Zona liberata!
+407d43b1	La spedizione è finita
+95686558	Nuova spedizione
