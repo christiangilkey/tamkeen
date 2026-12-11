@@ -18965,6 +18965,31 @@
   "f": "web/js/game/battlemap.js"
  },
  {
+  "id": "752fbb36",
+  "k": "Moss",
+  "f": "web/js/game/battlemap.js"
+ },
+ {
+  "id": "a3a04006",
+  "k": "Willow roots",
+  "f": "web/js/game/battlemap.js"
+ },
+ {
+  "id": "17a15e03",
+  "k": "Defence +10%, a little slower. Grove creatures move freely.",
+  "f": "web/js/game/battlemap.js"
+ },
+ {
+  "id": "4fdea094",
+  "k": "River stones",
+  "f": "web/js/game/battlemap.js"
+ },
+ {
+  "id": "726922c0",
+  "k": "A little slower. Tide creatures move freely and hit a little harder.",
+  "f": "web/js/game/battlemap.js"
+ },
+ {
   "id": "34214aaa",
   "k": "Bridge",
   "f": "web/js/game/battlemap.js"

@@ -1,0 +1,5 @@
+752fbb36	Molsa
+a3a04006	Arrels de salze
+17a15e03	Defensa +10 %, però et frena una mica. Les criatures Bosquet es mouen lliurement.
+4fdea094	Pedres de riu
+726922c0	Et frena una mica. Les criatures Marea es mouen lliurement i colpegen una mica més fort.

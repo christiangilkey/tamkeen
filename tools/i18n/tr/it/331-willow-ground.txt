@@ -1,0 +1,5 @@
+752fbb36	Muschio
+a3a04006	Radici di salice
+17a15e03	Difesa +10%, ma ti rallenta un po'. Le creature Bosco si muovono liberamente.
+4fdea094	Sassi di fiume
+726922c0	Ti rallenta un po'. Le creature Marea si muovono liberamente e colpiscono un po' più forte.

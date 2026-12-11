@@ -1,0 +1,5 @@
+752fbb36	Musgo
+a3a04006	Raízes de salgueiro
+17a15e03	Defesa +10%, mas deixa você um pouco mais lento. As criaturas Bosque se movem livremente.
+4fdea094	Pedras do rio
+726922c0	Deixa você um pouco mais lento. As criaturas Maré se movem livremente e acertam um pouco mais forte.

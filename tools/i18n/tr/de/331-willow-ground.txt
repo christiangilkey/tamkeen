@@ -1,0 +1,5 @@
+752fbb36	Moos
+a3a04006	Weidenwurzeln
+17a15e03	Verteidigung +10 %, etwas langsamer. Hain-Wesen bewegen sich ungehindert.
+4fdea094	Flusssteine
+726922c0	Etwas langsamer. Flut-Wesen bewegen sich ungehindert und treffen etwas stärker.

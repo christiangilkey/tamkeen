@@ -1,0 +1,5 @@
+752fbb36	Mousse
+a3a04006	Racines de saule
+17a15e03	Défense +10 %, ralentit un peu. Les créatures Bosquet s'y déplacent librement.
+4fdea094	Galets de rivière
+726922c0	Ralentit un peu. Les créatures Marée s'y déplacent librement et frappent un peu plus fort.

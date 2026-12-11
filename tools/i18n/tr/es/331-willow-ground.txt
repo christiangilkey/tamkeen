@@ -1,0 +1,5 @@
+752fbb36	Musgo
+a3a04006	Raíces de sauce
+17a15e03	Defensa +10 %, pero te frena un poco. Las criaturas Arboleda se mueven sin trabas.
+4fdea094	Piedras del río
+726922c0	Te frena un poco. Las criaturas Marea se mueven sin trabas y golpean un poco más fuerte.
