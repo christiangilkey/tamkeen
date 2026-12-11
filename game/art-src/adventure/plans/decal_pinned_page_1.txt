@@ -1,0 +1,18 @@
+# A page pinned to a tree trunk, variant 1 of 3
+SIZE 8 8
+A=#2e222f64
+B=#625565
+C=#6b3e75
+D=#7f708a
+E=#9babb2
+F=#a884f3
+G=#c7dcd0
+H=#ffffff
+...FC...
+.GHCGG..
+.GBBGEA.
+.GGGBEA.
+.GBBGEA.
+.GGGGEA.
+..EEEDA.
+...AAA..

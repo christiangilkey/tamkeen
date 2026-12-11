@@ -95,10 +95,10 @@ def bramble(W, H, x0, top, bot, clumps, canes, thorns=(), berries=(), red=(), ho
     return g, fixed, shade
 
 
-def render(spec, parts):
+def render(spec, parts, order=ORDER):
     g, fixed, shade = spec
     rows = ["".join(r) for r in g]
-    grid = frame(rows, dict(parts, h="#000000"), ORDER)
+    grid = frame(rows, dict(parts, h="#000000"), order)
     for (x, y), c in fixed.items():
         grid[y][x] = c
     if shade:
@@ -591,6 +591,145 @@ def ink_blot():
     return g
 
 
+# ================================================================ prop_paper_nest: 24 x 24, 3 frames. The Page wisps'
+# rustling bundle of folded pages, wedged on a willow branch: torn pages folded round a dark hollow, corners sticking
+# up, faded writing on the faces, a wisp of the fog's violet inside. Shaking: the top tips a pixel and a page flies
+# off. Fallen: it lies on its side on the ground (with a shadow) and its pages spill out. In the tree it casts none.
+BARK = "45293f 694f62 966c6c ab947a"
+PAPER_R = "625565 7f708a 9babb2 c7dcd0 ffffff"
+NEST_PARTS = dict(A=(PAPER_R, 2, 0.6, 0.2), C=(PAPER_R, 2, 0.6, 0.2), D=(PAPER_R, 2, 0.6, 0.2),
+                  E=(PAPER_R, 2, 0.6, 0.2), G=(PAPER_R, 2, 0.6, 0.2), I=(PAPER_R, 3, 0.8, 0.2),
+                  J=(PAPER_R, 3, 0.8, 0.2), K=(PAPER_R, 3, 0.8, 0.2), M=(PAPER_R, 2, 0.8, 0.2),
+                  P=(PAPER_R, 3, 0.6, 0.2), Q=(PAPER_R, 3, 0.6, 0.2), R=(PAPER_R, 3, 0.6, 0.2),
+                  o=("2e222f 3e3546 625565", 1, 0.6, 0.3), B=(BARK, 2, 0.8, 0.3), L=(LEAFC, 2, 1.0, 0.5))
+NEST_ORDER = "PQRKIJMoGEDCABL"
+INKW = "#625565"                                                    # faded writing on the pages
+NEST_UP = [
+    "........................",
+    "........................",
+    "........................",
+    "..........A.............",
+    ".........AA......C......",
+    "....D....AAA....CC......",
+    "....DD..AAAAE..CCC......",
+    "....DDDAAAAEEECCCCG.....",
+    "...DDDDoooooooooCCGG....",
+    "...DDooooooooooooGGG....",
+    "...IIIooooooooooJJJJ....",
+    "..IIIIIIooooooJJJJJJ....",
+    "..IIIIIIIIKKKKJJJJJJM...",
+    "...IIIIIKKKKKKKJJJJMM...",
+    "....IIIKKKKKKKKKJJMMM...",
+    ".....IIKKKKKKKKKKMMM....",
+    "LL.BBBBIKKKKKKKKMMBBB.LL",
+    "LLBBBBBBBBBBBBBBBBBBBBLL",
+    ".L..BBBBBBBBBBBBBBBB..L.",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+]
+NEST_WRITING = [(4, 12), (5, 12), (7, 12), (10, 13), (11, 13), (13, 13), (9, 15), (10, 15), (12, 15), (13, 15),
+                (16, 11), (17, 11), (15, 12), (16, 12), (18, 12), (19, 14)]
+NEST_FOG = [(12, 9), (11, 10)]
+NEST_CREASE = [(12, 12), (11, 13), (11, 14), (10, 15), (5, 11), (5, 12), (4, 13), (17, 11), (18, 12), (18, 13)]
+NEST_LOOSE = {(19, 1): "P", (20, 1): "P", (18, 2): "P", (19, 2): "P", (20, 2): "P", (19, 3): "P"}
+NEST_FALLEN = [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    ".........AA.............",
+    "......DDAAAAEE..........",
+    ".....DDDDAAAEEEEGG......",
+    "....DDDDDoooooEEGGG.....",
+    "...IIIIIooooooooGGG.....",
+    "..IIIIIIooooooooJJJ.....",
+    "..IIIIIIIKKoooJJJJJ.PP..",
+    "...IIIIKKKKKKKJJJJ.PPPP.",
+    "....IIKKKKKKKKKJJ...PP..",
+    ".QQ...KKKKKKKK....RR....",
+    "QQQ..............RRR....",
+    ".Q..............RR......",
+    "........................",
+    "........................",
+]
+NEST_FALLEN_WRITING = [(4, 15), (5, 15), (8, 17), (9, 17), (11, 17), (7, 18), (9, 18), (10, 18), (15, 16),
+                       (16, 16), (21, 17), (22, 17), (1, 20), (18, 20)]
+
+
+def _seams(rows, fixed):
+    """A darker line where one page overlaps the next, so the folds read as separate sheets."""
+    pages = set("ACDEGIJKMPQR")
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch in pages and x and r[x - 1] in pages and r[x - 1] != ch and (x, y) not in fixed:
+                fixed[(x, y)] = "#7f708a"
+
+
+def paper_nest(state):
+    if state == "fallen":
+        rows = [list(r) for r in NEST_FALLEN]
+        fixed = {p: INKW for p in NEST_FALLEN_WRITING}
+        fixed[(11, 15)] = "#6b3e75"
+        _seams(rows, fixed)
+        return render((rows, fixed, (11.5, 20.0, 10.5, 2.6)), NEST_PARTS, NEST_ORDER)
+    rows = [list(r) for r in NEST_UP]
+    fixed = {p: "#9babb2" for p in NEST_CREASE}
+    fixed.update({p: INKW for p in NEST_WRITING})
+    fixed.update({p: "#6b3e75" for p in NEST_FOG})
+    if state == "shaking":                                          # the top half tips a pixel right
+        for y in range(3, 10):
+            row = rows[y]
+            rows[y] = ["."] + row[:-1]
+        fixed = {(x + (1 if y < 10 else 0), y): c for (x, y), c in fixed.items()}
+        for (x, y), ch in NEST_LOOSE.items():
+            rows[y][x] = ch
+        fixed[(19, 2)] = INKW
+    _seams(rows, fixed)
+    return render((rows, fixed, None), NEST_PARTS, NEST_ORDER)
+
+
+# ================================================================ decal_pinned_page: 8 x 8, 3 variants. A torn page a
+# Page wisp's dart pinned to a tree trunk: pale paper with faded writing, the violet pin head up top, a soft shadow
+# to the lower right where the page stands off the bark. A decal: no outline.
+PAGE_KEY = dict(W="#ffffff", c="#c7dcd0", b="#9babb2", m="#7f708a", w="#625565", v="#a884f3", V="#6b3e75",
+                S=DECAL_SHADOW)
+PINNED_PAGES = [
+    ["...vV...",
+     ".cWVcc..",
+     ".cwwcbS.",
+     ".cccwbS.",
+     ".cwwcbS.",
+     ".ccccbS.",
+     "..bbbmS.",
+     "...SSS.."],
+    ["........",
+     "..vcc...",
+     ".cVWcc..",
+     "cwwccbc.",
+     ".ccwwcbS",
+     "..ccccbS",
+     "...cbmS.",
+     "....SS.."],
+    ["........",
+     ".Vv.....",
+     ".cVccc..",
+     ".cwwwcS.",
+     ".ccccbS.",
+     ".cwwcbS.",
+     ".c.cb.S.",
+     "..S.S..."],
+]
+
+
 PROPS = {
     "prop_bramble_hedge": [(f"prop_bramble_hedge_{k + 1}", hedge(v), f"Bramble hedge, variant {k + 1} of 3")
                            for k, v in enumerate(HEDGES)],
@@ -611,6 +750,11 @@ PROPS = {
                         ("prop_footbridge_2", footbridge(1), "Plank footbridge rocking: the middle sags")],
     "prop_footbridge_v": [("prop_footbridge_v_1", footbridge_v(0), "Plank footbridge, north-south"),
                           ("prop_footbridge_v_2", footbridge_v(1), "Plank footbridge north-south, rocking")],
+    "prop_paper_nest": [("prop_paper_nest_1", paper_nest("still"), "Paper nest on a willow branch"),
+                        ("prop_paper_nest_2", paper_nest("shaking"), "Paper nest shaking: a page flies off"),
+                        ("prop_paper_nest_3", paper_nest("fallen"), "Paper nest fallen: pages spill out")],
+    "decal_pinned_page": [(f"decal_pinned_page_{k + 1}", typed(r, PAGE_KEY),
+                           f"A page pinned to a tree trunk, variant {k + 1} of 3") for k, r in enumerate(PINNED_PAGES)],
     "decal_ink_trail": [(f"decal_ink_trail_{k + 1}", ink_trail(v), f"Inkling's ink drips, cell {k + 1} of 4")
                         for k, v in enumerate(INK_TRAILS)]
                        + [("decal_ink_trail_5", ink_blot(), "The end blot: a pool of ink by the Collector's cache")],
