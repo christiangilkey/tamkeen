@@ -33,6 +33,7 @@ import { feature } from "../prototype.js";
 import { icon as lineIcon } from "../icons.js";
 import { getGame, saveGame } from "./game.js";
 import { runLiveBattle } from "./livebattle-ui.js";
+import { startAdventure } from "./adventure-ui.js";
 import { sheet as helpSheet } from "./info.js";
 import { feedFirst, hungryButton, hungrySignHtml } from "./hunger-ui.js";
 import { isHungry } from "./idle.js";
@@ -441,6 +442,7 @@ function battleBlocks(game, vocab, ctx) {
   return [
     teamBlock(game, ctx.go),
     quickBlock(game, vocab, ctx.close),
+    adventureBlock(vocab, ctx.close), // (prototype "adventure": null without it)
     gymsBlock(game, vocab, ctx.close),
     rankedBlock(game, vocab, ctx.close, (match, refresh) => startRankedBattle(match, vocab, refresh)), // (prototype "ranked": null without it)
     recordBlock(game),
@@ -572,6 +574,18 @@ function quickBlock(game, vocab, close) {
   rental.querySelector(".gs-tile-pic").append(portrait(pool[0], 64));
   grid.append(wild, rental);
   b.append(grid);
+  return b;
+}
+
+/** Adventure mode (prototype "adventure", game/ADVENTURE-PLAN.md): a run through an area of the Muffles' land. */
+function adventureBlock(vocab, close) {
+  if (!feature("adventure")) return null;
+  const b = block("Adventure");
+  const g = h(`<div class="gs-grid bt-two"></div>`);
+  const run = tile({ pic: "", name: "Willow falls", sub: "A run through the fog", open: () => startAdventure(vocab, { close }) });
+  run.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48);
+  g.append(run);
+  b.append(g);
   return b;
 }
 

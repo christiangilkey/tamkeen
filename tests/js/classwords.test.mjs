@@ -144,7 +144,7 @@ test("a guest's creatures: three of the six first creatures, grown to the team t
 
 test("wiring: class battles are a live battle in mode class, with no rating", () => {
   const rules = read("web/js/game/rules.js");
-  assert.ok(/result\.mode !== "raid" && result\.mode !== "class"\)/.test(rules), "a class battle changes no rating");
+  assert.ok(/result\.mode !== "raid" && result\.mode !== "class"(?: && result\.mode !== "adventure")?\)/.test(rules), "a class battle changes no rating");
   const live = read("web/js/game/rankedlive.js");
   assert.ok(live.includes('v2 = false, mode = "ranked",') && live.includes("makeMap(seed >>> 0), mode, wordMode"));
   const cb = read("web/js/components/classbattle.js");

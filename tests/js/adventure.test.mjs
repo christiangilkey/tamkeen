@@ -1,0 +1,125 @@
+// Adventure mode, phase 1 (prototype "adventure"; game/ADVENTURE-PLAN.md): the run's rules (adventure.js), its foes
+// (advfoes.js), the area engine (advbattle.js) and how it is wired to the Battle screen.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as A from "../../web/js/game/adventure.js";
+import { FOES, FOE_MOVES, GUARDIANS, AREA_FOES, foeMove } from "../../web/js/game/advfoes.js";
+import * as AB from "../../web/js/game/advbattle.js";
+import { MOVES } from "../../web/js/game/data.js";
+import { fighters, wildTeam } from "../../web/js/game/battle.js";
+import { rng } from "../../web/js/game/genome.js";
+
+const src = (p) => readFileSync(new URL(`../../web/js/${p}`, import.meta.url), "utf8");
+const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
+const area = (seed = 7) => { const rand = rng(seed); return AB.newArea({ team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: true }); };
+
+test("the fog thickens with time and with each area cleared; costs and letters grow with it", () => {
+  assert.equal(A.fogOf(0, 1, 0), 1);
+  assert.ok(A.fogOf(10, 1, 0) > A.fogOf(5, 1, 0));
+  assert.ok(A.fogOf(10, 3, 0) > A.fogOf(10, 1, 0), "Storm thickens faster than Breeze");
+  assert.ok(A.fogOf(0, 1, 2) > A.fogOf(0, 1, 1));
+  assert.ok(A.satchelCost(2) > A.satchelCost(1));
+  assert.ok(A.lettersFor(8, 2) > A.lettersFor(8, 1));
+});
+
+test("there are 16 Common items, each stacking its own way, and rolls only give Commons", () => {
+  assert.equal(A.ITEM_IDS.length, 16);
+  for (const id of A.ITEM_IDS) assert.equal(A.itemById(id).tier, "common");
+  const r = rng(3);
+  for (let i = 0; i < 200; i++) assert.ok(A.ITEM_IDS.includes(A.rollItem(r)));
+  assert.ok(A.amount({ lucky_feather: 9 }, "lucky_feather") < 1, "a 'less' item never reaches 100%");
+  assert.ok(A.amount({ pebble_charm: 2 }, "pebble_charm") > A.amount({ pebble_charm: 1 }, "pebble_charm"));
+});
+
+test("a seal counts answered real cards, but not redos nor answers quicker than a second apart", () => {
+  const s = A.newSeal(3, 0);
+  assert.equal(A.sealAnswer(s, { remembered: true }, 500), false); // (too quick after opening)
+  assert.equal(s.got, 0);
+  A.sealAnswer(s, { remembered: false }, 2000);
+  A.sealAnswer(s, { remembered: true, redo: true }, 4000);
+  assert.equal(s.got, 1, "a wrong answer counts (the cards are the price, not a test); a redo doesn't");
+  A.sealAnswer(s, { remembered: true }, 6000);
+  assert.equal(A.sealAnswer(s, { remembered: true }, 8000), true);
+});
+
+test("foe moves are kept out of the creatures' moves, as raid boss moves are", () => {
+  for (const id of Object.keys(FOE_MOVES)) assert.ok(!MOVES.some((m) => m.id === id), `${id} is a creature move`);
+  for (const [id, f] of Object.entries(FOES)) for (const m of f.moves) assert.ok(foeMove(m), `${id}: ${m}`);
+  for (const k of [...AREA_FOES.willow.locals, ...AREA_FOES.willow.makings]) assert.ok(FOES[k], k);
+  assert.equal(GUARDIANS.willow.boss, "silat");
+});
+
+test("a run: foes roam and fight, letters drop, a satchel opens with letters and a card, the Waystone wakes the guardian", () => {
+  const a = area();
+  assert.ok(a.foes.length >= 5 && a.foes.length <= AB.MAX_FOES);
+  assert.equal(a.things.filter((t) => t.kind === "waystone").length, 1);
+  const kinds = {};
+  for (let i = 0; i < 60 * 60 && !a.over; i++) {
+    const m = a.inst.mine[a.inst.me];
+    const f = a.foes.filter((x) => !x.leave).sort((p, q) => Math.hypot(p.x - m.x, p.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y))[0];
+    if (f && i % 30 === 0) AB.input(a, { goTo: { x: f.x, y: f.y } });
+    if (i % 20 === 0) AB.input(a, { attack: m.moves[0] });
+    if (a.inst.quiz) AB.answer(a, a.inst.quiz.q.answer);
+    if (a.inst.aiming) AB.fire(a);
+    for (const e of AB.step(a, 1 / 60)) kinds[e.kind] = (kinds[e.kind] || 0) + 1;
+  }
+  assert.ok(kinds["foe-move"] > 0, "foes attack");
+  assert.ok(kinds["foe-down"] > 0, "foes are beaten");
+  assert.ok(a.run.letters > 0, "letters are picked up");
+  for (const f of a.foes) assert.ok(f.hp <= f.max && f.hp >= 0);
+
+  a.run.letters = 999;
+  const sat = a.things.find((t) => t.kind === "satchel");
+  const m = a.inst.mine[a.inst.me];
+  Object.assign(m, { x: sat.x, y: sat.y });
+  assert.equal(AB.openSeal(a, sat.id).ok, true);
+  assert.equal(AB.view(a).adv.shield, true, "the shield is up while the cards are open");
+  const ev = AB.sealAnswer(a, { remembered: true }, Date.now() + 5000);
+  assert.ok(ev.some((e) => e.kind === "satchel") && ev.some((e) => e.kind === "item"));
+  assert.ok(a.run.letters < 999);
+  AB.closeSeal(a);
+  assert.equal(AB.view(a).adv.shield, false);
+
+  const way = a.things.find((t) => t.kind === "waystone");
+  Object.assign(m, { x: way.x, y: way.y });
+  AB.openSeal(a, way.id);
+  let woke = [];
+  for (let k = 1; k <= A.WAYSTONE_CARDS; k++) woke = AB.sealAnswer(a, { remembered: true }, Date.now() + 10000 + 3000 * k);
+  assert.ok(woke.some((e) => e.kind === "guardian"));
+  assert.ok(a.foes.some((f) => f.guardian));
+});
+
+test("nothing hurts the player's creatures while the shield is up", () => {
+  const a = area(11);
+  const sat = a.things.find((t) => t.kind === "satchel");
+  a.run.letters = 999;
+  const m = a.inst.mine[a.inst.me];
+  Object.assign(m, { x: sat.x, y: sat.y });
+  AB.openSeal(a, sat.id);
+  for (const f of a.foes) { f.x = m.x + 30; f.y = m.y; f.state = "chase"; }
+  const hp = a.inst.mine.map((f) => f.hp);
+  for (let i = 0; i < 60 * 15; i++) AB.step(a, 1 / 60);
+  assert.deepEqual(a.inst.mine.map((f) => f.hp), hp);
+  assert.equal(a.zones.filter((z) => !z.landed).length, 0, "foes hold their attacks");
+});
+
+test("the result: mode adventure, no rating, items never leave the run; the Item book keeps counts only", () => {
+  const a = area();
+  AB.addItem(a, "pebble_charm");
+  const r = AB.result(a);
+  assert.equal(r.mode, "adventure");
+  const state = {};
+  A.recordRun(state, { ...r, won: true, areas: 1 });
+  assert.equal(state.adventure.items.pebble_charm, 1);
+  assert.equal(state.adventure.runs, 1);
+  assert.ok(!("coins" in r) && !("gems" in r), "the run pays no money of its own");
+  assert.match(src("game/rules.js"), /result\.mode !== "class" && result\.mode !== "adventure"\)/, "no rating change from a run");
+});
+
+test("the Battle screen shows Adventure only to prototype devices", () => {
+  assert.match(src("prototype.js"), /\n  adventure: \{ name: "Adventure mode[^\n]*released: false/);
+  const ui = src("game/battle-ui.js");
+  assert.match(ui, /function adventureBlock\(vocab, close\) \{\n  if \(!feature\("adventure"\)\) return null;/);
+  assert.match(src("game/adventure-ui.js"), /if \(!feature\("adventure"\)\) return;/);
+});
