@@ -1,0 +1,14 @@
+# Paste YouTube's transcript with fewer clicks (yt_paste): copy the whole YouTube page, press Ctrl+V back in Tamkeen, 2026-12-10.
+b9cfc406	Copia els subtítols de YouTube
+d2bf6fff	A <0>YouTube</0>, fes clic a <1>...més</1> sota el vídeo i després a <2>Mostra la transcripció</2>.
+2539b7db	Prem <0>{0}A</0> i després <1>{1}C</1>.
+ba782ca6	Torna aquí i prem
+e4b177bd	Aquesta és la pàgina d'un altre vídeo. Obre aquest amb l'enllaç de YouTube del pas 1 i torna a copiar.
+f8c32a10	La transcripció no estava oberta: fes clic a ...més, després a Mostra la transcripció, i torna a copiar.
+2b4fa091	Només són unes quantes paraules. A YouTube, obre la transcripció i després prem {0}A i {1}C.
+185fc4f3	No hi ha cap transcripció en el que has copiat. A YouTube, obre la transcripció i després prem {0}A i {1}C.
+17f1c3a8	{0} línies. S'atura a {1} de {2}: si és massa aviat, torna a copiar.
+24799a84	no hi ha porta-retalls
+39f43138	Tamkeen no pot llegir el que has copiat en aquest navegador. Prem {0}V en lloc d'això.
+20dfffcd	Tornes de YouTube? Prem {0}V.
+65b655ed	YouTube demana a l'ajudant en línia de l'aplicació web que demostri que és una persona, i Tamkeen no intenta esquivar-ho. Els mateixos subtítols són a la pàgina de YouTube: copia'ls allà i enganxa'ls aquí.

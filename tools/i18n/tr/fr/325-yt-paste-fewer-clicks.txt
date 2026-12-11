@@ -1,0 +1,14 @@
+# Paste YouTube's transcript with fewer clicks (yt_paste): copy the whole YouTube page, press Ctrl+V back in Tamkeen, 2026-12-10.
+b9cfc406	Copie les sous-titres depuis YouTube
+d2bf6fff	Sur <0>YouTube</0>, clique sur <1>...plus</1> sous la vidéo, puis sur <2>Afficher la transcription</2>.
+2539b7db	Appuie sur <0>{0}A</0>, puis sur <1>{1}C</1>.
+ba782ca6	Reviens ici et appuie sur
+e4b177bd	C'est la page d'une autre vidéo. Ouvre celle-ci avec le lien YouTube de l'étape 1 et copie à nouveau.
+f8c32a10	La transcription n'était pas ouverte : clique sur ...plus, puis sur Afficher la transcription, et copie à nouveau.
+2b4fa091	Ça ne fait que quelques mots. Sur YouTube, ouvre la transcription, puis appuie sur {0}A et {1}C.
+185fc4f3	Il n'y a pas de transcription dans ce que tu as copié. Sur YouTube, ouvre la transcription, puis appuie sur {0}A et {1}C.
+17f1c3a8	{0} lignes. Elle s'arrête à {1} sur {2} : si c'est trop tôt, copie à nouveau.
+24799a84	pas de presse-papiers
+39f43138	Tamkeen n'a pas le droit de lire ce que tu as copié dans ce navigateur. Appuie plutôt sur {0}V.
+20dfffcd	De retour de YouTube ? Appuie sur {0}V.
+65b655ed	YouTube demande à l'assistant en ligne de l'application web de prouver qu'il est une personne, et Tamkeen n'essaie pas de contourner cela. Les mêmes sous-titres sont sur la page de YouTube : copie-les là-bas et colle-les ici.

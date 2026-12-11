@@ -1,0 +1,14 @@
+# Paste YouTube's transcript with fewer clicks (yt_paste): copy the whole YouTube page, press Ctrl+V back in Tamkeen, 2026-12-10.
+b9cfc406	Kopyahin ang captions mula sa YouTube
+d2bf6fff	Sa <0>YouTube</0>, i-click ang <1>...more</1> sa ilalim ng video, saka ang <2>Show transcript</2>.
+2539b7db	Pindutin ang <0>{0}A</0>, saka ang <1>{1}C</1>.
+ba782ca6	Bumalik dito at pindutin ang
+e4b177bd	Pahina iyan ng ibang video. Buksan ang video na ito gamit ang YouTube link sa hakbang 1 at kopyahin ulit.
+f8c32a10	Hindi bukas ang transcript: i-click ang ...more, saka ang Show transcript, at kopyahin ulit.
+2b4fa091	Ilang salita lang iyan. Sa YouTube, buksan ang transcript, saka pindutin ang {0}A at {1}C.
+185fc4f3	Walang transcript sa kinopya mo. Sa YouTube, buksan ang transcript, saka pindutin ang {0}A at {1}C.
+17f1c3a8	{0} linya. Humihinto ito sa {1} ng {2}: kung masyadong maaga iyan, kopyahin ulit.
+24799a84	walang clipboard
+39f43138	Hindi pinapayagan ang Tamkeen na basahin ang kinopya mo sa browser na ito. Pindutin na lang ang {0}V.
+20dfffcd	Galing ka sa YouTube? Pindutin ang {0}V.
+65b655ed	Pinapapatunayan ng YouTube sa online helper ng web app na tao ito, at hindi sinusubukan ng Tamkeen na lusutan iyon. Nasa sariling pahina ng YouTube ang parehong captions: kopyahin doon at i-paste rito.

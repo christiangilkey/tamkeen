@@ -1,0 +1,14 @@
+# Paste YouTube's transcript with fewer clicks (yt_paste): copy the whole YouTube page, press Ctrl+V back in Tamkeen, 2026-12-10.
+b9cfc406	Copie as legendas do YouTube
+d2bf6fff	No <0>YouTube</0>, clique em <1>...mais</1> abaixo do vídeo e depois em <2>Mostrar transcrição</2>.
+2539b7db	Pressione <0>{0}A</0> e depois <1>{1}C</1>.
+ba782ca6	Volte aqui e pressione
+e4b177bd	Essa é a página de outro vídeo. Abra este com o link do YouTube do passo 1 e copie de novo.
+f8c32a10	A transcrição não estava aberta: clique em ...mais, depois em Mostrar transcrição, e copie de novo.
+2b4fa091	São só algumas palavras. No YouTube, abra a transcrição e depois pressione {0}A e {1}C.
+185fc4f3	Não há transcrição no que você copiou. No YouTube, abra a transcrição e depois pressione {0}A e {1}C.
+17f1c3a8	{0} linhas. Termina em {1} de {2}: se for cedo, copie de novo.
+24799a84	sem área de transferência
+39f43138	O Tamkeen não pode ler o que você copiou neste navegador. Pressione {0}V em vez disso.
+20dfffcd	Voltou do YouTube? Pressione {0}V.
+65b655ed	O YouTube pede ao assistente online do aplicativo web que prove que é uma pessoa, e o Tamkeen não tenta contornar isso. As mesmas legendas estão na própria página do YouTube: copie-as lá e cole aqui.

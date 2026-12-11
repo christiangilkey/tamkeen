@@ -1,0 +1,14 @@
+# Paste YouTube's transcript with fewer clicks (yt_paste): copy the whole YouTube page, press Ctrl+V back in Tamkeen, 2026-12-10.
+b9cfc406	Kopyaha ang captions gikan sa YouTube
+d2bf6fff	Sa <0>YouTube</0>, i-click ang <1>...more</1> ubos sa video, dayon <2>Show transcript</2>.
+2539b7db	Pindota ang <0>{0}A</0>, dayon <1>{1}C</1>.
+ba782ca6	Balik dinhi ug pindota ang
+e4b177bd	Panid kana sa laing video. Ablihi kini nga video gamit ang YouTube link sa lakang 1 ug kopyaha pag-usab.
+f8c32a10	Wala maablihi ang transcript: i-click ang ...more, dayon Show transcript, ug kopyaha pag-usab.
+2b4fa091	Pipila ra ka pulong kana. Sa YouTube, ablihi ang transcript, dayon pindota ang {0}A ug {1}C.
+185fc4f3	Walay transcript sa imong gikopya. Sa YouTube, ablihi ang transcript, dayon pindota ang {0}A ug {1}C.
+17f1c3a8	{0} ka linya. Mohunong kini sa {1} sa {2}: kon sayo pa kana, kopyaha pag-usab.
+24799a84	walay clipboard
+39f43138	Dili gitugotan ang Tamkeen nga basahon ang imong gikopya niining browser. Pindota na lang ang {0}V.
+20dfffcd	Gikan ka sa YouTube? Pindota ang {0}V.
+65b655ed	Gipapamatud-an sa YouTube ang online helper sa web app nga tawo kini, ug ang Tamkeen dili mosulay paglikay niana. Anaa sa kaugalingong panid sa YouTube ang samang captions: kopyaha didto ug i-paste dinhi.

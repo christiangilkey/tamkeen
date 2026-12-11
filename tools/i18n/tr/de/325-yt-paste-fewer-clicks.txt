@@ -1,0 +1,14 @@
+# Paste YouTube's transcript with fewer clicks (yt_paste): copy the whole YouTube page, press Ctrl+V back in Tamkeen, 2026-12-10.
+b9cfc406	Kopiere die Untertitel von YouTube
+d2bf6fff	Klicke auf <0>YouTube</0> unter dem Video auf <1>...mehr</1> und dann auf <2>Transkript anzeigen</2>.
+2539b7db	Drücke <0>{0}A</0> und dann <1>{1}C</1>.
+ba782ca6	Komm hierher zurück und drücke
+e4b177bd	Das ist die Seite eines anderen Videos. Öffne dieses mit dem YouTube-Link aus Schritt 1 und kopiere noch einmal.
+f8c32a10	Das Transkript war nicht geöffnet: Klicke auf ...mehr, dann auf Transkript anzeigen, und kopiere noch einmal.
+2b4fa091	Das sind nur wenige Wörter. Öffne auf YouTube das Transkript und drücke dann {0}A und {1}C.
+185fc4f3	In dem, was du kopiert hast, ist kein Transkript. Öffne auf YouTube das Transkript und drücke dann {0}A und {1}C.
+17f1c3a8	{0} Zeilen. Es endet bei {1} von {2}: Ist das zu früh, kopiere noch einmal.
+24799a84	keine Zwischenablage
+39f43138	Tamkeen darf in diesem Browser nicht lesen, was du kopiert hast. Drücke stattdessen {0}V.
+20dfffcd	Zurück von YouTube? Drücke {0}V.
+65b655ed	YouTube verlangt vom Online-Helfer der Web-App den Nachweis, dass er ein Mensch ist, und Tamkeen versucht nicht, das zu umgehen. Dieselben Untertitel stehen auf YouTubes eigener Seite: Kopiere sie dort und füge sie hier ein.

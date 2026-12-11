@@ -1,0 +1,14 @@
+# Paste YouTube's transcript with fewer clicks (yt_paste): copy the whole YouTube page, press Ctrl+V back in Tamkeen, 2026-12-10.
+b9cfc406	从 YouTube 复制字幕
+d2bf6fff	在 <0>YouTube</0> 上，点击视频下方的 <1>...更多</1>，然后点击 <2>显示转写文稿</2>。
+2539b7db	按 <0>{0}A</0>，然后按 <1>{1}C</1>。
+ba782ca6	回到这里，按
+e4b177bd	这是另一个视频的页面。请用第 1 步中的 YouTube 链接打开这个视频，再复制一次。
+f8c32a10	转写文稿没有打开：点击 ...更多，然后点击 显示转写文稿，再复制一次。
+2b4fa091	只有几个词。请在 YouTube 上打开转写文稿，然后按 {0}A 和 {1}C。
+185fc4f3	复制的内容里没有转写文稿。请在 YouTube 上打开转写文稿，然后按 {0}A 和 {1}C。
+17f1c3a8	{0} 行。停在 {2} 中的 {1}：如果太早，请再复制一次。
+24799a84	没有剪贴板
+39f43138	在这个浏览器里，Tamkeen 无法读取你复制的内容。请改按 {0}V。
+20dfffcd	从 YouTube 回来了？按 {0}V。
+65b655ed	YouTube 要求网页版的在线助手证明自己是人，Tamkeen 不会设法绕过。同样的字幕就在 YouTube 自己的页面上：在那里复制，然后粘贴到这里。

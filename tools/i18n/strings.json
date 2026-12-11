@@ -8410,11 +8410,6 @@
   "f": "web/js/components/geminicaptions.js"
  },
  {
-  "id": "1f537256",
-  "k": "Paste YouTube's transcript",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
   "id": "02dfcc5b",
   "k": "This video is longer than an hour, too long for Gemini to caption in one go.",
   "f": "web/js/components/geminicaptions.js"
@@ -8440,8 +8435,28 @@
   "f": "web/js/components/geminicaptions.js"
  },
  {
+  "id": "b9cfc406",
+  "k": "Copy the captions from YouTube",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
   "id": "913e01e5",
   "k": "the language you're learning",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "d2bf6fff",
+  "k": "On <0>YouTube</0>, click <1>...more</1> under the video, then <2>Show transcript</2>.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "2539b7db",
+  "k": "Press <0>{0}A</0>, then <1>{1}C</1>.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "ba782ca6",
+  "k": "Come back here and press",
   "f": "web/js/components/geminicaptions.js"
  },
  {
@@ -8450,43 +8465,8 @@
   "f": "web/js/components/geminicaptions.js"
  },
  {
-  "id": "e90336d8",
-  "k": "Under the video, click <0>...more</0>, then <1>Show transcript</1>.",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "56782790",
-  "k": "Click just before the first line of the transcript, scroll to its end and <0>Shift</0>+click after the last line. Copy it: <1>{0}C</1>.",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "a8b08f0e",
-  "k": "YouTube's transcript",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "70aab881",
-  "k": "Make the lesson",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "ec14dd21",
-  "k": "Paste the transcript here: {0}V",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "73e40342",
-  "k": "This is in {0}, not {1}. YouTube's transcript shows the video's own captions, and this video may have none in {2}.",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "1b845cf1",
-  "k": "That's only a few words. Select the whole transcript, from its first line to its last, and copy it again.",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "70891c79",
-  "k": "There's no transcript in what was pasted. Copy the lines of YouTube's transcript and paste them here.",
+  "id": "34051ff7",
+  "k": "Making the lesson…",
   "f": "web/js/components/geminicaptions.js"
  },
  {
@@ -8495,23 +8475,63 @@
   "f": "web/js/components/geminicaptions.js"
  },
  {
-  "id": "aea5153d",
-  "k": "No times came with it, so the words will follow the video only roughly.",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "736ee4e1",
-  "k": "It stops at {0} of {1}. If that's early, copy down to the last line.",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "34051ff7",
-  "k": "Making the lesson…",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
   "id": "0af3607e",
   "k": "Couldn't make the lesson. Try again.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "e4b177bd",
+  "k": "That's another video's page. Open this one with the YouTube link in step 1 and copy again.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "73e40342",
+  "k": "This is in {0}, not {1}. YouTube's transcript shows the video's own captions, and this video may have none in {2}.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "f8c32a10",
+  "k": "The transcript wasn't open: click ...more, then Show transcript, and copy again.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "2b4fa091",
+  "k": "That's only a few words. On YouTube, open the transcript, then press {0}A and {1}C.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "185fc4f3",
+  "k": "There's no transcript in what you copied. On YouTube, open the transcript, then press {0}A and {1}C.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "70aab881",
+  "k": "Make the lesson",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "17f1c3a8",
+  "k": "{0} lines. It stops at {1} of {2}: if that's early, copy again.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "24799a84",
+  "k": "no clipboard",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "39f43138",
+  "k": "Tamkeen isn't allowed to read what you copied in this browser. Press {0}V instead.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "db248300",
+  "k": "Paste",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "20dfffcd",
+  "k": "Back from YouTube? Press {0}V.",
   "f": "web/js/components/geminicaptions.js"
  },
  {
@@ -14887,11 +14907,6 @@
  {
   "id": "2bc362a1",
   "k": "{0}{1} · added {2}{3}",
-  "f": "web/js/components/wordeditor.js"
- },
- {
-  "id": "db248300",
-  "k": "Paste",
   "f": "web/js/components/wordeditor.js"
  },
  {
@@ -22565,6 +22580,11 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
+  "id": "beb1a435",
+  "k": "Sell all",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
   "id": "e6e244e5",
   "k": "Fruit stall",
   "f": "web/js/game/farm-ui.js"
@@ -23050,6 +23070,46 @@
   "f": "web/js/game/farm.js"
  },
  {
+  "id": "d4b83e87",
+  "k": "Muffle",
+  "f": "web/js/game/farmingame-ui.js"
+ },
+ {
+  "id": "184eb63a",
+  "k": "Thank you!",
+  "f": "web/js/game/farmingame-ui.js"
+ },
+ {
+  "id": "c9065713",
+  "k": "The grocer",
+  "f": "web/js/game/farmingame.js"
+ },
+ {
+  "id": "1ed92cba",
+  "k": "The baker",
+  "f": "web/js/game/farmingame.js"
+ },
+ {
+  "id": "91aa11ad",
+  "k": "The barkeep",
+  "f": "web/js/game/farmingame.js"
+ },
+ {
+  "id": "53b7002c",
+  "k": "The florist",
+  "f": "web/js/game/farmingame.js"
+ },
+ {
+  "id": "8759d86b",
+  "k": "The tailor",
+  "f": "web/js/game/farmingame.js"
+ },
+ {
+  "id": "a0b25834",
+  "k": "The fisher",
+  "f": "web/js/game/farmingame.js"
+ },
+ {
   "id": "ecb851f2",
   "k": "There are no seeds to plant.",
   "f": "web/js/game/farmloop.js"
@@ -23117,6 +23177,11 @@
  {
   "id": "b035bc49",
   "k": "{0} and its neighbours here help each other grow. Your next card plants it.",
+  "f": "web/js/game/farmpage.js"
+ },
+ {
+  "id": "3f8f534b",
+  "k": "The barn is full, so ripe crops wait. Tap Sell at the top to make room, or build a bigger barn.",
   "f": "web/js/game/farmpage.js"
  },
  {
@@ -23357,11 +23422,6 @@
  {
   "id": "c078ba43",
   "k": "Thank you! The {0} is yours: it stands in your cottage.",
-  "f": "web/js/game/festival-ui.js"
- },
- {
-  "id": "184eb63a",
-  "k": "Thank you!",
   "f": "web/js/game/festival-ui.js"
  },
  {
@@ -24267,11 +24327,6 @@
  {
   "id": "f6cd9e3e",
   "k": "Sold {0} fish: +{1} coins",
-  "f": "web/js/game/fishscreen.js"
- },
- {
-  "id": "beb1a435",
-  "k": "Sell all",
   "f": "web/js/game/fishscreen.js"
  },
  {
@@ -25850,36 +25905,6 @@
   "f": "web/js/game/habitat.js"
  },
  {
-  "id": "c9065713",
-  "k": "The grocer",
-  "f": "web/js/game/habitat.js"
- },
- {
-  "id": "1ed92cba",
-  "k": "The baker",
-  "f": "web/js/game/habitat.js"
- },
- {
-  "id": "91aa11ad",
-  "k": "The barkeep",
-  "f": "web/js/game/habitat.js"
- },
- {
-  "id": "53b7002c",
-  "k": "The florist",
-  "f": "web/js/game/habitat.js"
- },
- {
-  "id": "8759d86b",
-  "k": "The tailor",
-  "f": "web/js/game/habitat.js"
- },
- {
-  "id": "a0b25834",
-  "k": "The fisher",
-  "f": "web/js/game/habitat.js"
- },
- {
   "id": "1e4df96a",
   "k": "Words you know: {0} of {1}",
   "f": "web/js/game/habitat.js"
@@ -25967,11 +25992,6 @@
  {
   "id": "280b1cb3",
   "k": "Eat",
-  "f": "web/js/game/habitat.js"
- },
- {
-  "id": "d4b83e87",
-  "k": "Muffle",
   "f": "web/js/game/habitat.js"
  },
  {
@@ -41885,8 +41905,8 @@
   "f": "web/js/ytblocked.js"
  },
  {
-  "id": "e006df86",
-  "k": "YouTube asks the web app's online helper to prove it's a person, and Tamkeen doesn't try to get around that. YouTube shows the same captions on its own page: copy its transcript and paste it here. It takes about a minute.",
+  "id": "65b655ed",
+  "k": "YouTube asks the web app's online helper to prove it's a person, and Tamkeen doesn't try to get around that. The same captions are on YouTube's own page: copy them there and paste them here.",
   "f": "web/js/ytblocked.js"
  },
  {
