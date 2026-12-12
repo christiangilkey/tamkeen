@@ -754,7 +754,7 @@ function hitMe(a, f, z) {
  * checked at the centre alone could leave its feet half inside a rock, and from there no step fits, so it never moved
  * again (the items team's run sim, 2026-12-11: most runs that "ran out of time"). */
 function feetFit(a, m, x, y) {
-  const c = walker(m.type), cs = a.ground.canStand, F = LB.FEET;
+  const c = { type: m.type, species: m.species }, cs = a.ground.canStand, F = LB.FEET; // (as livebattle.js who(): a floater may stand on shallows; without its species it was pulled off water every step, the items team found)
   return cs(a.map, x - F.rx, y - F.ry, c) && cs(a.map, x + F.rx - 0.01, y - F.ry, c) && cs(a.map, x - F.rx, y + F.ry - 0.01, c) && cs(a.map, x + F.rx - 0.01, y + F.ry - 0.01, c);
 }
 /** Push the player's creature `px` along `dir`, a few pixels at a time, stopping where its feet would no longer fit

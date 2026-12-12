@@ -473,3 +473,22 @@ test("a push never leaves the creature's feet in a rock, and a creature found we
   AB.step(a, 0.05);
   assert.ok(fits(m.x, m.y), "a step frees it");
 });
+
+test("a floater standing on shallows is left there (its feet are checked with its species, as its own steps are)", () => {
+  for (const seed of [7, 11, 23, 5]) {
+    const a = area(seed);
+    a.foes = []; a.points = -1e9; a.inst.ai.me = null; a.nextLog = 1e9;
+    const m = a.inst.mine[a.inst.me];
+    m.species = "floater";
+    const fl = { type: m.type, species: "floater" }, plain = { type: m.type, species: null };
+    const fits = (x, y, c) => [[-6, -4], [5.99, -4], [-6, 3.99], [5.99, 3.99]].every(([dx, dy]) => a.ground.canStand(a.map, x + dx, y + dy, c));
+    let spot = null; // feet fit for a floater, not for others: on water
+    for (let y = 40; y < a.height - 40 && !spot; y += 4) for (let x = 40; x < a.width - 40; x += 4) if (fits(x, y, fl) && [0, 1, 2, 3, 4, 5, 6, 7].every((k) => !fits(x + Math.cos(k * Math.PI / 4) * 12, y + Math.sin(k * Math.PI / 4) * 12, plain) && fits(x + Math.cos(k * Math.PI / 4) * 12, y + Math.sin(k * Math.PI / 4) * 12, fl)) && !fits(x, y, plain)) { spot = { x, y }; break; }
+    if (!spot) continue;
+    Object.assign(m, spot);
+    AB.step(a, 0.05);
+    assert.ok(Math.hypot(m.x - spot.x, m.y - spot.y) < 4, `seed ${seed}: it stays on the water (moved ${Math.round(Math.hypot(m.x - spot.x, m.y - spot.y))} px)`);
+    return;
+  }
+  assert.fail("no water a floater can stand on");
+});
