@@ -161,3 +161,59 @@ test("C: the washing sways (still, a breath, a gust, a breath) only with cove_li
   assert.match(UI, /export const SWAY = \{ order: \[0, 1, 2, 1\], ms: \d+ \}/);
   assert.match(UI, /const frame = p\.sway \? \(life && !still \? SWAY\.order\[/);
 });
+
+test("G: the fish stall stands on the square only with cove_life; tapped, it opens your own Fishdex and never sells", async () => {
+  const { coveBlocked, tapCove, STALL_FRONT, COVE_WALK } = await import("../../web/js/game/glyphcove.js");
+  const st = COVE_PIECES.find((p) => p.id === "fish_stall");
+  assert.ok(st && st.life && st.frames === 2 && st.block > 0);
+  const pic = PNG(new URL("../../web/game-art/cove/fish_stall.png", import.meta.url));
+  assert.deepEqual([pic.width, pic.height], [st.w * 2, st.h]);
+  assert.ok(st.x - st.w / 2 > 96 || st.y < 96, "clear of the village gate's corner");
+  // tapping it: only with the prototype
+  assert.equal(tapCove(st.x, st.y - 10, false, true).kind, "stall");
+  assert.notEqual(tapCove(st.x, st.y - 10, false, false).kind, "stall");
+  // its foot blocks the ground only with the prototype; the spot in front of it stays open
+  const key = (p) => `${Math.round(p.x)},${Math.round(p.y)}`;
+  const foot = key({ x: st.x, y: st.y - 2 });
+  assert.ok(coveBlocked(key, undefined, false, true).has(foot));
+  assert.ok(!coveBlocked(key, undefined, false, false).has(foot));
+  assert.ok(!coveBlocked(key, undefined, false, true).has(key(STALL_FRONT)), "the spot in front is open");
+  assert.ok(STALL_FRONT.y >= COVE_WALK.y0 && STALL_FRONT.y <= COVE_WALK.y1);
+  const HAB = readFileSync(new URL("../../web/js/game/habitat.js", import.meta.url), "utf8");
+  assert.match(HAB, /if \(what === "covestall"\) \{ sfx\("tick"\); go\("fishdex"\); return; \}/);
+  assert.match(HAB, /tapCove\(x, y, gateOn\(\), feature\("cove_life"\)\)/);
+  assert.match(HAB, /coveBlocked\(\(p\) => cellKey\(p, COVE_WALK\), undefined, gateOn\(\), feature\("cove_life"\)\)/);
+  assert.match(UI, /if \(p\.life && !life\) continue;/);
+  const DATA = readFileSync(new URL("../../web/js/game/data.js", import.meta.url), "utf8");
+  assert.match(DATA, /\["fish_stall", \[80, 34\]\]/);
+});
+
+test("I: hens peck and potter by the haystack (gone to roost after dark) and a cat sleeps on the round house's step", () => {
+  const hen = PNG(new URL("../../web/game-art/cove/hen.png", import.meta.url));
+  const cat = PNG(new URL("../../web/game-art/cove/cat.png", import.meta.url));
+  assert.deepEqual([hen.width, hen.height], [40, 10]);
+  assert.deepEqual([cat.width, cat.height], [56, 9]);
+  const m = UI.match(/export const HENS = \{ w: 10, foot: 8, ms: (\d+), peck: \d+, walk: (\d+), at: (\[.*?\]) \};/);
+  assert.ok(m, "HENS");
+  const reach = Number(m[2]) / Number(m[1]);
+  for (const h of eval(m[3])) {
+    assert.ok(h.x >= 16 && h.x + reach + 10 <= 42 && h.y >= 64 && h.y <= 86, "by the haystack");
+  }
+  assert.match(UI, /export const CAT = \{ x: 112, y: 142, w: 14, h: 9, foot: 7,/);
+  assert.match(UI, /if \(hen && dark < 0\.35\)/);
+  assert.match(UI, /if \(still\) \{ sprite\(ctx, pic, 2, w, w, h\.x, h\.y - foot, false\); return; \}/);
+  assert.match(UI, /const frame = still \? 0 :/);
+  const DATA = readFileSync(new URL("../../web/js/game/data.js", import.meta.url), "utf8");
+  assert.match(DATA, /extra\("cove\/hen\.png", \[40, 10\]\); extra\("cove\/cat\.png", \[56, 9\]\);/);
+});
+
+test("K: the lantern string spans the square's two lamp posts, lit after dark, with fireflies (none with reduce motion)", () => {
+  const s = COVE_PIECES.find((p) => p.id === "lantern_string");
+  assert.ok(s && s.life && s.over && s.frames === 2 && s.block === 0 && s.glows.length === 6);
+  assert.match(UI, /out\.push\(\{ y: p\.over \? 999 : p\.y - 1, draw/);
+  assert.equal(s.x - s.w / 2, 154, "its left end at the left post's shaft");
+  assert.equal(s.x + s.w / 2, 262, "its right end at the right post's shaft");
+  const pic = PNG(new URL("../../web/game-art/cove/lantern_string.png", import.meta.url));
+  assert.deepEqual([pic.width, pic.height], [s.w * 2, s.h]);
+  assert.match(UI, /if \(dark >= 0\.35 && !still\) out\.push\(\{ y: 1000, draw: \(\) => fireflies\(ctx, now, dark\) \}\)/);
+});

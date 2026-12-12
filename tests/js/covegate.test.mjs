@@ -66,8 +66,8 @@ test("the habitat: the gate is drawn, walked and tapped through only with Advent
   const HAB = src("game/habitat.js");
   assert.match(HAB, /const gateOn = \(\) => coveOn\(\) && feature\("adventure"\);/);
   assert.match(HAB, /coveMap\(gateOn\(\)\)/);
-  assert.match(HAB, /coveBlocked\(\(p\) => cellKey\(p, COVE_WALK\), undefined, gateOn\(\)\)/);
-  assert.match(HAB, /tapCove\(x, y, gateOn\(\)\)/);
+  assert.match(HAB, /coveBlocked\(\(p\) => cellKey\(p, COVE_WALK\), undefined, gateOn\(\)(, feature\("cove_life"\))?\)/); // (then whether the cove's fish stall stands: covelife.test.mjs)
+  assert.match(HAB, /tapCove\(x, y, gateOn\(\)(, feature\("cove_life"\))?\)/);
   assert.match(HAB, /if \(what === "covegate"\) \{ leaveByGate\(\); return; \}/);
   assert.match(HAB, /adv\.startAdventure\(vocab, \{ resume: !!adv\.savedRun\(game\) \}\)/);
   assert.match(HAB, /window\.addEventListener\("tamkeen-go-gate", onGoGate\)/);

@@ -74,7 +74,8 @@ const COVE_DECALS = [
 
 /** The hand-drawn pieces (game-art/cove/<id>.png): x the middle of the picture, y its foot (bottom edge), w x h its
  * size; `frames` 2 when the picture has a second frame with its windows lit for the night; `glows` its windows (px in
- * the picture) for the night's light; `block` how deep its foot blocks the ground (0: nothing). */
+ * the picture) for the night's light; `block` how deep its foot blocks the ground (0: nothing); `life` only with the
+ * prototype "cove_life" (coveBlocked's and tapCove's `life`); `over` drawn over everything standing (strung up high). */
 export const COVE_PIECES = [
   { id: "tall_house", x: 88, y: 66, w: 48, h: 61, frames: 2, glows: [[23, 18], [9, 35], [18, 35], [25, 50], [35, 50]], block: 12 },
   { id: "laundry", x: 142, y: 60, w: 46, h: 26, frames: 1, sway: 3, glows: [], block: 0 }, // (`sway`: its cloths blowing, 3 frames played 1, 2, 3, 2 with prototype "cove_life": glyphcove-ui.js SWAY)
@@ -88,6 +89,10 @@ export const COVE_PIECES = [
   { id: "balcony_house", x: 222, y: 144, w: 52, h: 70, frames: 2, glows: [[11, 36], [39, 36], [13, 55], [38, 55]], block: 12 },
   { id: "boat", x: 506, y: 140, w: 40, h: 18, frames: 1, glows: [], block: 0 },
   { id: "stilt_house", x: 548, y: 142, w: 46, h: 62, frames: 2, glows: [[12, 31]], block: 0 },
+  // (the fish stall on the square, idea G: tapped, your own Fishdex; it never sells)
+  { id: "fish_stall", x: 176, y: 104, w: 40, h: 34, frames: 2, glows: [[37, 16.5]], block: 6, life: true },
+  // (the lantern string over the square between its two lamp posts, idea K: lit at dusk)
+  { id: "lantern_string", x: 208, y: 97, w: 108, h: 15, frames: 2, glows: [[16, 7], [31, 10], [46, 11], [61, 11], [76, 10], [91, 7]], block: 0, life: true, over: true },
 ];
 /** The lighthouse on its rocks in the bay (game-art/cove/lighthouse.png, 2 frames: dark, lit), its lamp and the
  * keeper's window (px in the cove), and where a tap finds it. */
@@ -176,25 +181,29 @@ export function coveMap(gate = false) {
 
 const COVE_WALKABLE = new Set(["grass", "dirt", "flowers", "tall_grass", "sand", "bridge", "cobbles"]); // (no water: the bridge crosses the stream)
 /** Whether a point is under a piece's foot (its picture's bottom `block` px, less 3 px each side). */
-const underPiece = (x, y) => COVE_PIECES.some((p) => p.block && x >= p.x - p.w / 2 + 3 && x <= p.x + p.w / 2 - 3 && y >= p.y - p.block && y <= p.y);
+const underPiece = (x, y, life = false) => COVE_PIECES.some((p) => p.block && (!p.life || life) && x >= p.x - p.w / 2 + 3 && x <= p.x + p.w / 2 - 3 && y >= p.y - p.block && y <= p.y);
 /** Whether a point is under the gate's wall or its post (their bottom 6 px). */
 const underGate = (x, y) => y >= H - 6 && (GATE.wall.some(([c]) => x >= c * TILE && x < (c + 1) * TILE) || Math.abs(x - GATE.post.x) <= 6);
 /** The grid squares (room.js cells over COVE_WALK) the creature can't walk on: the water, the props' feet, the houses';
  * with the gate (prototype "adventure"), its wall's and post's feet. */
-export function coveBlocked(cellKeyOf, extra = new Set(), gate = false) {
+export function coveBlocked(cellKeyOf, extra = new Set(), gate = false, life = false) {
   const out = new Set(extra);
   const m = coveMap(gate);
   for (let y = COVE_WALK.y0; y <= COVE_WALK.y1; y += 2) {
     for (let x = COVE_WALK.x0; x <= COVE_WALK.x1; x += 2) {
       const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), i = ty * m.cols + tx;
-      if (!COVE_WALKABLE.has(m.tiles[i]) || m.propTiles[i] || underPiece(x, y) || (gate && underGate(x, y))) out.add(cellKeyOf({ x, y }));
+      if (!COVE_WALKABLE.has(m.tiles[i]) || m.propTiles[i] || underPiece(x, y, life) || (gate && underGate(x, y))) out.add(cellKeyOf({ x, y }));
     }
   }
   return out;
 }
+/** Where the creature stands to look at the fish stall (in front of its crate). */
+export const STALL_FRONT = { x: 176, y: 114 };
 /** What a tap in the cove means: "up" (back to the village: the top of the path), "lighthouse", "gate" (with the gate,
- * prototype "adventure": its leaves, post or sign), or "ground". */
-export function tapCove(x, y, gate = false) {
+ * prototype "adventure": its leaves, post or sign), "stall" (with `life`, prototype "cove_life": the fish stall), or "ground". */
+export function tapCove(x, y, gate = false, life = false) {
+  const st = life && COVE_PIECES.find((p) => p.id === "fish_stall");
+  if (st && Math.abs(x - st.x) <= st.w / 2 && y >= st.y - st.h && y <= st.y + 2) return { kind: "stall" }; // (prototype "cove_life")
   if (x >= 2 * TILE && x <= 5 * TILE && y <= 22) return { kind: "up" };
   if (gate && ((x >= GATE.x0 && x <= GATE.x1 && y >= H - 30) || (Math.abs(x - GATE.post.x) <= 8 && y >= H - 32) || (Math.abs(x - GATE.sign.x) <= 8 && y >= GATE.sign.foot - 30 && y <= GATE.sign.foot))) return { kind: "gate" };
   const r = LIGHTHOUSE.rect;

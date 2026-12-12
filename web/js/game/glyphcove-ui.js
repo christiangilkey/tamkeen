@@ -22,6 +22,14 @@ import { COVE_PIECES, LIGHTHOUSE, SHORE, chimneyTops } from "./glyphcove.js";
  * spokes make the 4 a loop), drawn over the house at picture px (52, 26). It stands still unless the cove is alive
  * (prototype "cove_life") and reduce motion is off. */
 /** The washing on the line blowing in the wind (prototype "cove_life", idea C; a piece's `sway` frames): still, a breath, a gust. */
+/** The hens by the haystack (prototype "cove_life", idea I; cove/hen.png: 4 frames of 10 x 10, pecking 0-1, walking
+ * 2-3, feet on its row 8): `at` each one's left end and foot, `phase` (ms) so they don't keep step. */
+export const HENS = { w: 10, foot: 8, ms: 250, peck: 3000, walk: 3000, at: [{ x: 18, y: 72, phase: 0 }, { x: 20, y: 82, phase: 2300 }] };
+/** The cat asleep on the round house's step (idea I; cove/cat.png: 4 frames of 14 x 9, asleep 0-1, stretching 2-3, paws on
+ * its row 7): breathing a frame every `breath` ms, a stretch (`stretch` ms) every `every` ms. */
+export const CAT = { x: 112, y: 142, w: 14, h: 9, foot: 7, breath: 900, every: 21000, stretch: 1800 };
+/** The fireflies after dark (idea K): spots on the square and by its hedges (cove px), how far each wanders, how slowly. */
+export const FIREFLIES = { at: [[150, 74], [170, 90], [196, 78], [222, 92], [246, 76], [268, 88], [132, 96], [288, 70]], r: 7, ms: 2400, core: "#fbff86", halo: "#d5e04b" };
 export const SWAY = { order: [0, 1, 2, 1], ms: 300 };
 export const WHEEL = { on: "long_house", dx: 52, dy: 26, size: 27, frames: 4, ms: 180 };
 
@@ -42,13 +50,14 @@ export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0
   const night = dark >= LIT_FROM;
   const life = feature("cove_life"), still = calm();
   for (const p of COVE_PIECES) {
+    if (p.life && !life) continue; // (the fish stall: prototype "cove_life")
     const pic = img(`cove/${p.id}.png`);
     if (!pic) continue;
     const frame = p.sway ? (life && !still ? SWAY.order[Math.floor(now / SWAY.ms) % SWAY.order.length] : 0) : p.frames === 2 && night ? 1 : 0; // (the washing blowing: SWAY)
     const afloat = life && p.id === "boat";
     const dy = afloat && !still ? Math.floor(now / 900) % 2 : 0; // (a pixel up and down at its mooring)
     if (afloat && !still) out.push({ y: p.y - 2, draw: () => ripples(ctx, p, now) });
-    out.push({ y: p.y - 1, draw: () => ctx.drawImage(pic, frame * p.w, 0, p.w, p.h, Math.round(p.x - p.w / 2), p.y - p.h + dy, p.w, p.h) });
+    out.push({ y: p.over ? 999 : p.y - 1, draw: () => ctx.drawImage(pic, frame * p.w, 0, p.w, p.h, Math.round(p.x - p.w / 2), p.y - p.h + dy, p.w, p.h) });
     const wheel = p.id === WHEEL.on && img("cove/waterwheel.png");
     if (wheel) {
       const f = life && !still ? Math.floor(now / WHEEL.ms) % WHEEL.frames : 0, S = WHEEL.size;
@@ -61,6 +70,10 @@ export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0
     out.push({ y: -1, draw: () => waves(ctx, now, still) }); // (on the sand, under everything standing)
     const gpic = img("cove/gull.png");
     if (gpic) gulls(out, ctx, gpic, now, still || dark >= 0.35);
+    const hen = img("cove/hen.png"), cat = img("cove/cat.png");
+    if (hen && dark < 0.35) for (const h of HENS.at) out.push({ y: h.y, draw: () => drawHen(ctx, hen, h, now, still) }); // (gone to roost after dark)
+    if (cat) out.push({ y: CAT.y, draw: () => drawCat(ctx, cat, now, still) });
+    if (dark >= 0.35 && !still) out.push({ y: 1000, draw: () => fireflies(ctx, now, dark) }); // (over the square at night)
   }
   const tower = img("cove/lighthouse.png");
   if (tower) {
@@ -75,6 +88,56 @@ export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0
       }
     } });
   }
+}
+
+/** One frame of a strip, its top-left at x, y; flipped to face left. */
+function sprite(ctx, pic, frame, w, h, x, y, left) {
+  if (!left) { ctx.drawImage(pic, frame * w, 0, w, h, x, y, w, h); return; }
+  ctx.save();
+  ctx.translate(x + w, y);
+  ctx.scale(-1, 1);
+  ctx.drawImage(pic, frame * w, 0, w, h, 0, 0, w, h);
+  ctx.restore();
+}
+
+/** A hen by the haystack (HENS): pecks a while, then steps along a pixel a step, there and back. Still with reduce motion. */
+function drawHen(ctx, pic, h, now, still) {
+  const { w, foot, ms, peck, walk } = HENS;
+  if (still) { sprite(ctx, pic, 2, w, w, h.x, h.y - foot, false); return; }
+  const t = now + h.phase, cycle = peck + walk, lap = Math.floor(t / cycle), k = t % cycle;
+  const left = lap % 2 === 1, steps = walk / ms;
+  const step = k < peck ? 0 : Math.floor((k - peck) / ms) + 1;
+  const done = left ? steps - Math.min(step, steps) : Math.min(step, steps); // (how far along its few pixels it is)
+  const frame = k < peck ? Math.floor(k / ms) % 2 : 2 + (step % 2);
+  sprite(ctx, pic, frame, w, w, Math.round(h.x + done), h.y - foot, left);
+}
+
+/** The cat asleep on the round house's step (CAT), breathing; now and then it stretches. Still with reduce motion. */
+function drawCat(ctx, pic, now, still) {
+  const { x, y, w, h, foot, breath, every, stretch } = CAT;
+  const k = now % every;
+  const frame = still ? 0 : k >= every - stretch ? (k < every - stretch / 2 ? 2 : 3) : Math.floor(now / breath) % 2;
+  sprite(ctx, pic, frame, w, h, x - w / 2, y - foot, false);
+}
+
+/** The fireflies over the square and its hedges after dark (idea K; FIREFLIES): each drifts round its own spot and
+ * glows up and fades. Not drawn with reduce motion. */
+function fireflies(ctx, now, dark) {
+  const F = FIREFLIES;
+  ctx.save();
+  F.at.forEach(([fx, fy], i) => {
+    const a = now / F.ms + i * 1.7;
+    const glow = Math.max(0, Math.sin(now / (F.ms * 0.6) + i * 2.3));
+    if (glow < 0.15) return;
+    const x = Math.round(fx + Math.cos(a) * F.r), y = Math.round(fy + Math.sin(a * 1.3) * F.r * 0.6);
+    ctx.globalAlpha = Math.min(1, dark) * glow * 0.35;
+    ctx.fillStyle = F.halo;
+    ctx.fillRect(x - 1, y - 1, 3, 3);
+    ctx.globalAlpha = Math.min(1, dark) * glow;
+    ctx.fillStyle = F.core;
+    ctx.fillRect(x, y, 1, 1);
+  });
+  ctx.restore();
 }
 
 /** One gull, its picture's top-left at x, y; flipped to face left. */
@@ -164,7 +227,7 @@ export const beamAngle = (now) => (calm() ? Math.PI : (now / 9000) * Math.PI * 2
 export function coveLights(ctx, { dark = 0, lit = false, k = 1, now = 0 }) {
   if (dark >= LIT_FROM) {
     const windows = [];
-    for (const p of COVE_PIECES) if (p.frames === 2) for (const [wx, wy] of p.glows) windows.push([p.x - p.w / 2 + wx + 0.5, p.y - p.h + wy + 0.5, 12, 0.5, p.y + 3]); // (+ the ground in front: its pool of light, prototype "hd_lighting")
+    for (const p of COVE_PIECES) if (p.frames === 2 && (!p.life || feature("cove_life"))) for (const [wx, wy] of p.glows) windows.push([p.x - p.w / 2 + wx + 0.5, p.y - p.h + wy + 0.5, 12, 0.5, p.y + 3]); // (+ the ground in front: its pool of light, prototype "hd_lighting")
     if (lit) windows.push([LIGHTHOUSE.window.x, LIGHTHOUSE.window.y, 12, 0.5]);
     glows(ctx, windows, dark);
   }
