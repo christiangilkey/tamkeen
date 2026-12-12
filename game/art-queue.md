@@ -74,7 +74,7 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 | hush_moth (32) | adv-foes | done (see git log) |
 | Makings: wax_seal (48) + wax_seal_small + wax_drip | adv-foes | done (see git log) |
 | Tide leviathan (96 px): idle 4, attack 6, hit 2, faint 6 (brief section 9) | adv-foes | done (see git log) |
-| Ground tiles, props, landmark, hazard (the tide line), effects (areas brief section 1) | adv-areas | ground done (wet_sand, shingle, rock_pool, kelp_bed; see git log); landmark done (2e5de5fd4); props done (3d969a812); decals done (3004f21bb); effects done (b480c6fc7: gull_shadow, lamp_glow, tide_foam); next: secret pieces (beacon_cairn, little_gull, sunken_stair, dug_mound) |
+| Ground tiles, props, landmark, hazard (the tide line), effects (areas brief section 1) | adv-areas | ground done (wet_sand, shingle, rock_pool, kelp_bed; see git log); landmark done (2e5de5fd4); props done (3d969a812); decals done (3004f21bb); effects done (b480c6fc7: gull_shadow, lamp_glow, tide_foam); secret pieces done (d6ebb2a5b: beacon_cairn, little_gull, sunken_stair, dug_mound). Shore all done |
 
 ## 4. The other areas, in run order
 
@@ -110,3 +110,4 @@ Story art from lore-words only if a story moment needs a picture.
 | 2026-12-12 | Lantern bay shore props (8 props, 11 looks) | 3d969a812 |
 | 2026-12-12 | Lantern bay shore decals (sea glass, broken lantern, sand mound) | 3004f21bb |
 | 2026-12-12 | Lantern bay shore effects (gull shadow, lamp glow, tide foam) | b480c6fc7 |
+| 2026-12-12 | Lantern bay shore secret pieces (beacon cairn, Little Gull wreck, sunken stair, dug mound) | d6ebb2a5b |
