@@ -31,7 +31,8 @@ const NO_ITEMS = bool("--no-items"), QUIET = bool("--quiet");
 bool("--no-camp"); // (gone: health between areas is now the game's own rule, adventure.js areaDone)
 const TIERS = A.RUN_TIERS; // the short run: tiers 1, 2 and 3, then the Archive (stop TIERS + 1)
 const inTier = (t) => AREA_IDS.filter((id) => AREA_ROWS[id].tier === t);
-const RUNS = Number(args[0]) || 40, DT = 1 / 30, MAX_AREA_S = EXPLORE + 300;
+const CAP = Number(flag("--cap", 300)); // (seconds past EXPLORE before an area counts as timed out)
+const RUNS = Number(args[0]) || 40, DT = 1 / 30, MAX_AREA_S = EXPLORE + CAP;
 for (const kv of SETS.split(",").filter(Boolean)) { const [id, n] = kv.split("="); const it = IT.itemById(id); if (it) it.n = Number(n); }
 
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
