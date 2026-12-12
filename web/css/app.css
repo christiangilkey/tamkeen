@@ -1913,7 +1913,10 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-move.el-stone { --c1: color-mix(in srgb, var(--el-stone) 45%, var(--game-on)); --c2: var(--el-stone); --c3: color-mix(in srgb, var(--el-stone) 50%, var(--game-black)); }
 .lb-move.el-dusk { --c1: color-mix(in srgb, var(--el-dusk) 45%, var(--game-on)); --c2: var(--el-dusk); --c3: color-mix(in srgb, var(--el-dusk) 50%, var(--game-black)); }
 .lb-mi { flex: none; width: 32px; height: 32px; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--game-black) 55%, transparent)); }
-.lb-mt { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.lb-mt { display: flex; flex-direction: column; flex: 1; min-width: 0; container: lb-mt / inline-size; }
+.lb-pn { flex: none; } /* a move's power: never cut */
+.lb-cd .lb-pw { overflow: hidden; text-overflow: ellipsis; }
+@container lb-mt (max-width: 150px) { .lb-cd .lb-pw { display: none; } } /* (a 360 px phone: the pill and the number, the word "Power" gives way) */
 .lb-move strong, .lb-pill, .lb-cd, .lb-tagline { text-shadow: -1px 0 var(--game-night), 1px 0 var(--game-night), 0 -1px var(--game-night), 0 1px var(--game-night), 1px 1px var(--game-night), 0 2px var(--game-night); }
 .lb-move strong { font-size: var(--fs-20); font-weight: 700; line-height: var(--lh-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-sub { display: flex; align-items: center; gap: var(--s-8); min-width: 0; margin-top: var(--s-4); }

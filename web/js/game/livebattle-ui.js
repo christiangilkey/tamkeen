@@ -1608,6 +1608,8 @@ export function runLiveBattle(setup, vocab) {
         const own = f.name || (side === "foe" && (setup.mode === "friend" || setup.mode === "gym") && setup.rival ? setup.rival.name : "");
         who.textContent = own || (side === "me" ? t("Your creature") : setup.mode === "wild" ? t("Wild creature") : t("Rival"));
         if (own) who.setAttribute("translate", "no"); else who.removeAttribute("translate"); // a name is never translated
+        // a long name on a small phone (84 px at 360 px wide): one size smaller before it is cut with … (the main chat's pick A)
+        fitName(who);
         // The element's picture, made as an element: a friend's creature came from their device, so its
         // type is never put into HTML (and one the game doesn't have shows no picture).
         const elBox = card.querySelector(".lb-el");
@@ -1749,10 +1751,34 @@ export function runLiveBattle(setup, vocab) {
       const cd = m.btn.querySelector(".lb-cd");
       const mv = moveById(m.id);
       if (s.why === "cooldown") cd.innerHTML = `${icon("clock")} ${Math.ceil(s.left)}`;
+      else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && mv.kind === "attack") numbered(cd, "Power {0}", s.power ?? mv.power);
       else cd.textContent = WHY[s.why] !== undefined ? t(WHY[s.why]) || ""
-        : s.inRange === false ? t("Out of range") : s.uses !== null && s.uses !== undefined ? t("{0} left", s.uses)
-          : mv.kind === "attack" ? t("Power {0}", s.power ?? mv.power) : "";
+        : s.inRange === false ? t("Out of range") : s.uses !== null && s.uses !== undefined ? t("{0} left", s.uses) : "";
     }
+  }
+
+  /** A creature's name in the header: on a small phone (84 px for it at 360 px wide) a long one steps down a size or two
+   * before it is cut with … (the main chat's pick A, 2026-12-11). Measured again once the pixel font is in: a name that
+   * fitted in the stand-in font may not in the real one. */
+  const fitOne = (who) => { if (!who.isConnected || !who.clientWidth) return; who.style.fontSize = ""; for (const k of ["0.85em", "0.72em"]) { if (who.scrollWidth <= who.clientWidth) break; who.style.fontSize = k; } };
+  const fitAll = () => requestAnimationFrame(() => { for (const w of el.querySelectorAll(".lb-who")) fitOne(w); }); // (next frame: never inside the observer's own pass)
+  // again when the header's size changes (it settling, a phone turned) and when a font comes in (the pixel font is
+  // fetched when first used, so a name measured in the stand-in font may not fit in the real one)
+  const nameRoom = typeof ResizeObserver === "function" ? new ResizeObserver(fitAll) : null;
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fitAll);
+  function fitName(who) {
+    const card = who.closest(".lb-card");
+    if (nameRoom && card && !card.dataset.fits) { card.dataset.fits = "1"; nameRoom.observe(card); }
+    requestAnimationFrame(() => fitOne(who));
+  }
+  /** "Power 45" (or "Heavy 80") beside a move's pill, its words and its number apart: on a narrow button (a 360 px
+   * phone, app.css @container lb-mt) the words give way and the number always shows whole. */
+  function numbered(el, line, n) {
+    const text = t(line, n), num = String(n), at = num ? text.indexOf(num) : -1;
+    if (at < 0) { el.textContent = text; return; }
+    const word = (s) => { const w = document.createElement("span"); w.className = "lb-pw"; w.textContent = s; return w; };
+    const b = document.createElement("span"); b.className = "lb-pn"; b.textContent = num;
+    el.replaceChildren(...[text.slice(0, at), null, text.slice(at + num.length)].map((s) => (s === null ? b : s.trim() ? word(s) : null)).filter(Boolean));
   }
 
   // What each place's button is called on this device: the controller's button, the key, or nothing (a finger).
@@ -2246,7 +2272,7 @@ export function runLiveBattle(setup, vocab) {
     if (!m.btn.classList.contains("holding")) {
       m.btn.classList.add("holding");
       const s = v.moves.find((x) => x.id === pressing.id);
-      m.btn.querySelector(".lb-cd").textContent = t("Heavy {0}", s && s.heavy ? s.heavy : "");
+      numbered(m.btn.querySelector(".lb-cd"), "Heavy {0}", s && s.heavy ? s.heavy : "");
       m.last = "holding";
     }
   }
@@ -2600,6 +2626,8 @@ export function runLiveBattle(setup, vocab) {
     stopDevice();
     releasePad();
     ro.disconnect();
+    if (nameRoom) nameRoom.disconnect();
+    if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener("loadingdone", fitAll);
     window.removeEventListener("resize", fit);
     window.removeEventListener("keydown", onKey);
     window.removeEventListener("keyup", onKeyUp);
