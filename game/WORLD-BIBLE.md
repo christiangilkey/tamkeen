@@ -627,7 +627,7 @@ Simple English, like every Muffle line.
 ## Adventure: Lantern bay shore
 [Lou | square, bench | before adv seen-shore | looking at the sea] "Past the cove there is an old harbour. My boat is there. Was there."
 [Lou | square, bench | adv seen-shore | looking at the sea] "You went past the cove? Did you see my boat? The Little Gull."
-[Nell | pier | adv guardian-leviathan | watching the bay] "The big fish walked on the sand? Hm. It is looking for boats."
+[Nell | pier | adv guardian-tide_leviathan | watching the bay] "The big fish walked on the sand? Hm. It is looking for boats."
 [Dory | cove | adv seen-shore | at the boatyard] "The old harbour! One day my boat will go there."
 
 ## Adventure: Willow falls

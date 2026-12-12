@@ -200,7 +200,7 @@ test("Adventure's flags: kept in the save, known ones only, and every adv line w
   assert.equal(setFlag(game, "seen-narnia"), false, "an unknown flag is refused");
   assert.deepEqual([...flagsOf(game)], ["seen-willow"]);
   assert.deepEqual([...flagsOf({ advFlags: ["seen-shore", "<b>", 5] })], ["seen-shore"], "anything else in the save is ignored");
-  for (const e of SCRIPT) for (const m of String(e.when).matchAll(/adv\s+([a-z0-9-]+)/g)) assert.ok(FLAGS.includes(m[1]), `${e.id}: ${m[1]} is a flag a run sets`);
+  for (const e of SCRIPT) for (const m of String(e.when).matchAll(/adv\s+([a-z0-9_-]+)/g)) assert.ok(FLAGS.includes(m[1]), `${e.id}: ${m[1]} is a flag a run sets`);
   const src = readFileSync(new URL("../../web/js/game/merge.js", import.meta.url), "utf8");
   assert.match(src, /"trophySeen", "advFlags"\]\) out\[k\] = union/, "two devices' flags are joined");
   const py = readFileSync(new URL("../../app/sync/gamemerge.py", import.meta.url), "utf8");

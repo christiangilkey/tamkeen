@@ -2941,7 +2941,7 @@ export const SCRIPT = [
     zh: "总有一天我会说出她的名字。还不是时候。",
     th: "สักวันฉันจะพูดชื่อเธอ ยังไม่ใช่ตอนนี้",
     la: "Aliquando nomen eius dicam. Nondum." },
-  { id: "pier-21", place: "pier", who: "fisher", when: "adv guardian-leviathan", doing: "watching the bay",
+  { id: "pier-21", place: "pier", who: "fisher", when: "adv guardian-tide_leviathan", doing: "watching the bay",
     en: "The big fish walks on the sand. Hm. It is looking for boats.",
     ar: "السمكة الكبيرة تمشي على الرمل. همم. إنها تبحث عن قوارب.",
     es: "El pez grande camina por la arena. Hum. Busca barcos.",
@@ -3287,7 +3287,7 @@ export const SCRIPT = [
     zh: "会唱歌的水晶？我能要一个吗？求你了？",
     th: "คริสตัลร้องเพลงได้เหรอ ขออันหนึ่งได้ไหม นะ!",
     la: "Crystalla quae cantant? Licetne mihi unum? Quaeso?" },
-  { id: "square-94", place: "square", who: "villager1", when: "adv guardian-warden", doing: "drawing a map",
+  { id: "square-94", place: "square", who: "villager1", when: "adv guardian-geode_warden", doing: "drawing a map",
     en: "A beetle as big as a house? Can I see it? Can I?",
     ar: "خنفساء بحجم بيت؟ هل أستطيع أن أراها؟ هل أستطيع؟",
     es: "¿Un escarabajo tan grande como una casa? ¿Puedo verlo? ¿Puedo?",
@@ -3306,7 +3306,7 @@ export const SCRIPT = [
     zh: "跟房子一样大的甲虫？我能看看吗？能吗？",
     th: "ด้วงตัวใหญ่เท่าบ้านเหรอ ขอดูได้ไหม ได้ไหม!",
     la: "Scarabaeus tam magnus quam domus? Licetne videre? Licetne?" },
-  { id: "square-95", place: "square", who: "villager1", when: "adv guardian-blank", doing: "drawing a map",
+  { id: "square-95", place: "square", who: "villager1", when: "adv guardian-blank_page", doing: "drawing a map",
     en: "A map that rubs itself out? I would draw it back! Every line!",
     ar: "خريطة تمحو نفسها؟ سأرسمها من جديد! كل خط!",
     es: "¿Un mapa que se borra solo? ¡Yo lo dibujaría otra vez! ¡Cada línea!",
@@ -6751,7 +6751,7 @@ export function fits(when, ctx = {}) {
     // all; "adv seen-willow": once that flag is set; "before adv seen-willow": until then. Without Adventure, "adv" and
     // "adventure" lines are never said and "before adv" lines always are)
     if (w === "adventure") { if (!ctx.adv) return false; continue; }
-    const v = /^(before\s+)?adv\s+([a-z0-9-]+)$/.exec(w);
+    const v = /^(before\s+)?adv\s+([a-z0-9_-]+)$/.exec(w);
     if (v) { const has = !!(ctx.adv && ctx.adv.has(v[2])); if (v[1] ? has : !has) return false; continue; }
     return false; // (a word this doesn't know: never said, rather than said at the wrong time)
   }

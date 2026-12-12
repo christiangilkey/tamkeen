@@ -199,7 +199,7 @@
 [Nell | pier | voices | listening to the waves] "The waves talk. I listen."  #pier-18
 [Nell | pier | voices, afternoon | waiting for a bite] "Be patient. The fish will come."  #pier-19
 [Nell | pier | voices, evening | looking at the tower] "One day I will say her name. Not yet."  #pier-20
-[Nell | pier | adv guardian-leviathan | watching the bay] "The big fish walks on the sand. Hm. It is looking for boats."  #pier-21
+[Nell | pier | adv guardian-tide_leviathan | watching the bay] "The big fish walks on the sand. Hm. It is looking for boats."  #pier-21
 
 ## Square: any Muffle there
 [any square Muffle | square | any | about the square] "Good morning, my friend!"  #square-1
@@ -221,8 +221,8 @@
 [Kip | square | voices, festival | at the festival] "Festival! Can I stay up late? Can I? Please?"  #square-38
 [Kip | square | voices | showing off] "Grandpa had a boat! A real boat! Did you know?"  #square-39
 [Kip | square | adv seen-grotto | drawing a map] "Crystals that sing? Can I have one? Please?"  #square-78
-[Kip | square | adv guardian-warden | drawing a map] "A beetle as big as a house? Can I see it? Can I?"  #square-94
-[Kip | square | adv guardian-blank | drawing a map] "A map that rubs itself out? I would draw it back! Every line!"  #square-95
+[Kip | square | adv guardian-geode_warden | drawing a map] "A beetle as big as a house? Can I see it? Can I?"  #square-94
+[Kip | square | adv guardian-blank_page | drawing a map] "A map that rubs itself out? I would draw it back! Every line!"  #square-95
 [Kip | square | adv steps | drawing a map] "Past the Overlook! Grandpa said nobody can. You did!"  #square-91
 
 ## Square: Mae

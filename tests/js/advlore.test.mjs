@@ -6,7 +6,7 @@ import {
   wayLine, DOOR_LINES, endLine, COLLECTOR, collectorLine, flagsFor, pick,
 } from "../../web/js/game/advlore.js";
 import { DOOR_WORDS, DOOR_LANGS, doorWord } from "../../web/js/game/advwords.js";
-import { SCRIPT_LANGS } from "../../web/js/game/muffle-script.js";
+import { SCRIPT_LANGS, fits } from "../../web/js/game/muffle-script.js";
 
 test("door words: every road has one word in every study language", () => {
   assert.deepEqual([...DOOR_LANGS].sort(), [...SCRIPT_LANGS].sort());
@@ -35,6 +35,14 @@ test("advlore's areas are the engine's areas, id for id (advareas.js AREAS)", as
   const ids = Object.keys(AREAS).filter((a) => a !== "market" && a !== "steps");
   assert.deepEqual([...AREA_IDS].sort(), [...ids].sort());
   for (const a of Object.keys(AREAS)) assert.ok(DOOR_WORDS[a], `no door word for ${a}`);
+});
+
+test("advlore's guardians are the foes team's guardians, id for id (advfoes.js GUARDIANS)", async () => {
+  const { GUARDIANS } = await import("../../web/js/game/advfoes.js");
+  const bosses = Object.values(GUARDIANS).map((g) => g.boss).filter((b) => b !== "word_collector"); // (his flags: collector-N)
+  assert.deepEqual([...GUARDIAN_IDS].sort(), [...bosses].sort());
+  for (const b of bosses) assert.deepEqual(flagsFor("guardian", b), [`guardian-${b}`], b);
+  assert.ok(fits("adv guardian-tide_leviathan", { adv: new Set(["guardian-tide_leviathan"]) }), "ids with _ work in when-words");
 });
 
 test("area, start, Waystone, door and end lines are all there", () => {
