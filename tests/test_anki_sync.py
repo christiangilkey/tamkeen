@@ -165,7 +165,15 @@ HIDE = [("to raise your voice (Egyptian dialect: 'تعلّي' = to make a fuss)"
         ("كِتَاب = book", "كتاب"), ("book (كتاب), volume", "كتاب"), ("cat (gato)", "gato"), ("animal", "animal"),
         ("“gato”, cat", "gato"), ("كتاب", "كتاب"), ("to eat (食べる, たべる)", "食べる"), ("house (дом); home", "дом"),
         ("peace (שלום) / hello", "שלום"), ("the cat = el Gato, a pet", "gato"), ("ein „Haus“, house", "Haus"),
-        ("a, ; / b", "x"), ("", "كتاب"), ("water (الماء) ,, drink", "ماء")]
+        ("a, ; / b", "x"), ("", "كتاب"), ("water (الماء) ,, drink", "ماء"),
+        # its forms and romanizations give it away too (the owner, 2026-12-12)
+        ("(despedirse) to say goodbye; to fire (from a job)", "despedir"), ("our (feminine: nossa)", "nosso"),
+        ("to call; (llamarse) to be called", "llamar"), ("there (near you); dihang: when", "diha"),
+        ("calm; calma!: take it easy", "calma"), ("plural of casa", "casa"), ("house; see casas", "casa"),
+        ("(bar) on; upon (علاوه بر: besides)", "بر"), ("(zhōng) middle; in; among (在…中)", "中"),
+        ("[kā] 's; of (के or की)", "का"), ("(bpai) to go", "ไป"), ("(political) party", "حِزْب"),
+        ("(my) mother (はは)", "母"), ("(de) 's; of", "的"), ("sake; مِنْ أَجْلِ: for", "أَجْل"),
+        ("gas (fuel; cooking gas)", "gas"), ("(al capdavant de: at the head of)", "capdavant")]
 FRONTS = [{"text": "قلم", "meaning": "pen (قلم)", "sentence": "هذا قلم", "translation": ""},
           {"text": "قلم", "meaning": "", "sentence": "هذا قلم جديد", "translation": ""},
           {"text": "قلم", "meaning": "", "sentence": "", "translation": "This is a new pen."},

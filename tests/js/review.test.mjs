@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { AGAIN, GOOD, ankiCard, ankiData, ankiLog, ankiSchedule, answer, dayNumber, history, nextWait, recall, replay, waitFor } from "../../web/js/review/fsrs.js";
-import { forecast, hideAnswer, plan, prompt, queue, requeue, reviewable, states, strength, waitText } from "../../web/js/review/deck.js";
+import { forecast, hideAnswer, plan, prompt, queue, requeue, reviewable, splitAnswer, states, strength, waitText } from "../../web/js/review/deck.js";
 import { earn, newState, REVIEW_CLEAR_CARDS, REVIEW_SHARE } from "../../web/js/game/rules.js";
 
 const py = JSON.parse(readFileSync(new URL("../fixtures/fsrs_parity.json", import.meta.url), "utf8"));
@@ -84,6 +84,33 @@ test("the front of a card never gives the word away, whatever its saved meaning 
   // A "meaning" that is only the word itself is nothing to ask with.
   assert.equal(prompt({ uid: "b", text: "كتاب", meaning: "كتاب" }), null);
   assert.equal(prompt({ uid: "b", text: "كتاب", meaning: "كتاب", translation: "This is a ⟦book⟧." }).meaning, "book", "the marked part stands in");
+});
+
+test("the front hides the word's forms and romanizations too (the owner, 2026-12-12)", () => {
+  // The card the owner found: despedir, its meaning "(despedirse) to say goodbye; to fire (from a job)".
+  const card = { uid: "d", text: "despedir", meaning: "(despedirse) to say goodbye; to fire (from a job)" };
+  assert.equal(prompt(card).meaning, "to say goodbye; to fire (from a job)");
+  assert.deepEqual(splitAnswer(card.meaning, card.text), { meaning: "to say goodbye; to fire (from a job)", removed: ["(despedirse)"] });
+  // forms, with or without accents, in brackets, after a ":" or a "see"
+  assert.equal(hideAnswer("our (feminine: nossa)", "nosso"), "our");
+  assert.equal(hideAnswer("to call; (llamarse) to be called", "llamar"), "to call; to be called");
+  assert.equal(hideAnswer("there (near you); dihang: when", "diha"), "there (near you)", "another word's gloss goes whole");
+  assert.equal(hideAnswer("calm; calma!: take it easy", "calma"), "calm; take it easy", "the word as a label: only it goes");
+  assert.equal(hideAnswer("house; see casas", "casa"), "house");
+  assert.equal(hideAnswer("to lend; (prestar atención) to pay attention", "prestar"), "to lend; to pay attention");
+  // romanizations and readings at the start
+  assert.equal(hideAnswer("(bar) on; upon (علاوه بر: besides)", "بر"), "on; upon");
+  assert.equal(hideAnswer("(zhōng) middle; in; among (在…中)", "中"), "middle; in; among");
+  assert.equal(hideAnswer("(de) 's; of", "的"), "'s; of", "one syllable of toneless pinyin");
+  assert.equal(hideAnswer("[kā] 's; of (के or की)", "का"), "'s; of");
+  assert.equal(hideAnswer("(bpai) to go", "ไป"), "to go");
+  assert.equal(hideAnswer("sake; مِنْ أَجْلِ: for", "أَجْل"), "sake", "another phrase's gloss is not the word's meaning");
+  // ... but an English label stays, and a cognate is never taken out bare
+  assert.equal(hideAnswer("(political) party", "حِزْب"), "(political) party");
+  assert.equal(hideAnswer("(my) mother (はは)", "母"), "(my) mother");
+  assert.equal(hideAnswer("problem", "problema"), "problem");
+  // nothing left: the old rule decides (the word itself only)
+  assert.equal(hideAnswer("plural of casa", "casa"), "plural of casa");
 });
 
 test("today's plan: what is due, most overdue first, then new words up to the day's allowance", () => {

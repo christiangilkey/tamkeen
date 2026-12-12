@@ -57,6 +57,11 @@ test("a course word becomes an ordinary card, in the course's folder, saying whe
     text: "فِي", meaning: "in", sentence: "أَسْكُنُ فِي بَيْتٍ.", translation: "I live ⟦in⟧ a house.", notes: "",
     folders: ["d1"], source: "Arabic basics · word 1" });
   assert.deepEqual(cardOf(COURSE.words[0], COURSE).folders, []);
+  // a meaning that names the word or its forms loses them, and they go to the notes (the owner, 2026-12-12)
+  const despedir = cardOf({ n: 7, word: "despedir", meaning: "(despedirse) to say goodbye; to fire (from a job)" }, COURSE);
+  assert.equal(despedir.meaning, "to say goodbye; to fire (from a job)");
+  assert.equal(despedir.notes, "despedirse");
+  assert.equal(cardOf({ n: 8, word: "中", meaning: "(zhōng) middle; in", note: "a note" }, COURSE).notes, "a note\nzhōng");
   assert.equal(markedHtml("I live ⟦in⟧ a <small> house.", esc), "I live <b>in</b> a &lt;small&gt; house.");
 });
 

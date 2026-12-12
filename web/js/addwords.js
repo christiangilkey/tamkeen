@@ -393,7 +393,7 @@ export function batchPrompt(items, { study = "Arabic", speaks = "English", sense
     ? `\nA "phrase:" line is several words learned together (a set phrase, idiom, greeting or collocation). Its "meaning" is what the whole phrase means as one unit, the way a native speaker understands it, never its words translated one by one. Its "sentence" uses the whole phrase, in a form natives use.`
     : "";
   const system = `You help a language learner make flashcards for ${study} words. For each word you get, fill in only the fields it asks for, and leave the others as "".${phrases}
-"meaning": a short meaning in ${speaks}: a few words, the most common sense (if a meaning is given, keep to that sense).
+"meaning": a short meaning in ${speaks}: a few words, the most common sense (if a meaning is given, keep to that sense). It is the question side of a flashcard whose answer is the word, so never write the word or any form of it there, and nothing in ${study}.
 "sentence": one ${study} sentence that uses the word exactly the way native speakers really use it. It must:
 - sound like something a native speaker would actually say or write in everyday life: idiomatic and natural, never stiff textbook language, and never translated word for word from ${speaks};
 - make complete sense on its own: one clear, ordinary, believable situation that shows what the word means (no odd or random mix of ideas);
