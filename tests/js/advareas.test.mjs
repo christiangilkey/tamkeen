@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import * as battlemap from "../../web/js/game/battlemap.js";
 import * as AR from "../../web/js/game/advareas.js";
 import * as HZ from "../../web/js/game/advhazards.js";
+import { existsSync } from "node:fs";
 
 const PAL = new Set(("2e222f 3e3546 625565 966c6c ab947a 694f62 7f708a 9babb2 c7dcd0 ffffff 6e2727 b33831 ea4f36 f57d4a ae2334 e83b3b " +
   "fb6b1d f79617 f9c22b 7a3045 9e4539 cd683d e6904e fbb954 4c3e24 676633 a2a947 d5e04b fbff86 165a4c 239063 1ebc73 91db69 cddf6c " +
@@ -125,6 +126,27 @@ test("breakable props (prototype breakable_props): a family the battle knows, ne
       else assert.equal(q.breaks, AR.AREA_PROPS[q.adv].breaks, `${id}: ${q.adv}`);
     }
   }
+});
+
+test("a drawn ground has its art, and once battlemap takes it (addGround) the map shows it as itself", () => {
+  const drawn = Object.values(AR.GROUND).filter((g) => g.drawn);
+  assert.ok(drawn.length >= 4, "the shore's four grounds are drawn");
+  for (const g of drawn) {
+    const files = [`${g.id}.png`, `${g.id}_fill.png`, ...(g.anim ? [`${g.id}_anim.png`, `${g.id}_fill_anim.png`] : [])];
+    for (const f of files) assert.ok(existsSync(new URL(`../../web/game-art/battle/terrain/${f}`, import.meta.url)), `${g.id}: ${f}`);
+  }
+  // a battlemap stand-in with addGround (the real one may not have it yet): the shore then shows its own ground
+  const added = [];
+  const bm = { ...battlemap, TERRAIN: { ...battlemap.TERRAIN }, addGround(id, name, text, o, rankAs) { added.push([id, rankAs]); this.TERRAIN[id] = { id, name, text, ...o }; } };
+  assert.deepEqual(AR.registerGround({ TERRAIN: {} }), [], "no addGround: nothing");
+  const a = AR.AREAS.shore;
+  const map = AR.dressMap(battlemap.generateMap(7, { theme: a.theme, cols: a.cols, rows: a.rows }), "shore", AR.seeded(7), bm);
+  assert.deepEqual(added.map(([id]) => id).sort(), drawn.map((g) => g.id).sort());
+  for (const [id, rankAs] of added) assert.ok(battlemap.TERRAIN[rankAs], `${id} drawn above ${rankAs}`);
+  assert.ok(map.tiles.some((g) => drawn.some((d) => d.id === g)), "the shore's own ground shows as itself");
+  assert.equal(bm.TERRAIN.rock_pool.anim, true);
+  assert.equal(bm.TERRAIN.shingle.speed, 1.1, "its own numbers win over its stand-in's");
+  assert.deepEqual(AR.registerGround(bm), [], "a second call adds nothing");
 });
 
 test("dressing is the same for the same seed, and a variant's look changes the ground", () => {

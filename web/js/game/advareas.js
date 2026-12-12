@@ -9,7 +9,8 @@
 // it (decision 17 C).
 //
 // Art: until the asset chat draws a piece (game/adventure-art-briefs/), each new ground and prop is drawn as an
-// existing one (`stand`), and `drawn: false` says so. When a picture lands, set `drawn: true`: nothing else changes.
+// existing one (`stand`), and `drawn: false` says so. When a picture lands, set `drawn: true` (and `anim: true` for a
+// moving ground with its _anim sheets): registerGround() then hands it to battlemap.js, which draws it as itself.
 // The game always keeps the real ground's id in `map.advTiles`, so the hazards and secrets work either way.
 //
 //   const map = dressMap(battlemap.generateMap(seed, {theme: AREAS[id].theme, cols, rows}), id, rand, battlemap, variant)
@@ -21,10 +22,10 @@
 // until its art arrives, and the foe whose story it carries. `like`: an existing terrain whose numbers it copies.
 export const GROUND = {
   // Lantern bay shore
-  wet_sand: { name: "Wet sand", like: "sand", stand: "sand", area: "shore", story: "lampshell", text: "A little slower." },
-  shingle: { name: "Shingle", stand: "dirt", area: "shore", text: "A little faster. Stone creatures hit harder and defend better.", opts: { speed: 1.1, favours: { stone: 1.2 }, bonus: { stone: { def: 1.1 } }, status: "rock" } },
-  rock_pool: { name: "Rock pool", like: "shallows", stand: "shallows", area: "shore", story: "tide_jelly", watery: true },
-  kelp_bed: { name: "Kelp bed", like: "mud", stand: "mud", area: "shore", watery: true, text: "Much slower. Tide creatures wade through it more easily." },
+  wet_sand: { name: "Wet sand", drawn: true, like: "sand", stand: "sand", area: "shore", story: "lampshell", text: "A little slower." },
+  shingle: { name: "Shingle", drawn: true, stand: "dirt", area: "shore", text: "A little faster. Stone creatures hit harder and defend better.", opts: { speed: 1.1, favours: { stone: 1.2 }, bonus: { stone: { def: 1.1 } }, status: "rock" } },
+  rock_pool: { name: "Rock pool", drawn: true, anim: true, like: "shallows", stand: "shallows", area: "shore", story: "tide_jelly", watery: true },
+  kelp_bed: { name: "Kelp bed", drawn: true, anim: true, like: "mud", stand: "mud", area: "shore", watery: true, text: "Much slower. Tide creatures wade through it more easily." },
   // Ember springs
   cooled_crust: { name: "Cooled crust", stand: "dirt", area: "ember", story: "cinder_newt", text: "A path of cooled lava, safe to walk.", opts: { status: "rock" } },
   mineral_pool: { name: "Mineral spring", like: "spring", stand: "spring", area: "ember", watery: true },
@@ -62,7 +63,7 @@ export const GROUND = {
   packed_earth: { name: "Packed earth", stand: "dirt", area: "market", text: "", opts: {} },
   worn_steps: { name: "Worn steps", like: "cobbles", stand: "cobbles", area: "steps" },
 };
-for (const [id, g] of Object.entries(GROUND)) { g.id = id; g.drawn = false; }
+for (const [id, g] of Object.entries(GROUND)) { g.id = id; g.drawn = !!g.drawn; }
 export const GROUND_IDS = Object.keys(GROUND);
 
 // ---------- the new props ----------
@@ -152,7 +153,7 @@ export const AREA_PROPS = {
   fog_view: P("Where the fog came from", 96, 64, 6, "rock_big_ice", { landmark: true }),
   washing_shrine: P("The washing shrine", 32, 48, 2, "statue", { frames: 4, area: "steps", secret: "wash" }),
 };
-for (const [id, p] of Object.entries(AREA_PROPS)) { p.id = id; p.drawn = false; }
+for (const [id, p] of Object.entries(AREA_PROPS)) { p.id = id; p.drawn = !!p.drawn; }
 /** Decals (lying flat, blocking nothing): `on` the grounds they may lie on; `stand` the existing decal drawn till then. */
 export const AREA_DECALS = {
   ink_marks: { on: ["cave_floor", "crystal_floor"], stand: "pebbles", story: "quill_knight" },
@@ -461,6 +462,29 @@ function noise(rand, cols, rows, scale) {
   };
 }
 /**
+ * Hand every drawn new ground to battlemap.js (`ground` is that module) as a terrain of its own: the numbers of the
+ * terrain it is `like` (else its stand-in), its own `opts`, name, text and `anim`, drawn just above its stand-in.
+ * Needs battlemap's addGround(id, name, text, opts, rankAs); without it (or before the art) the stand-in shows.
+ * Safe to call again: a ground battlemap already knows is left alone. Returns the ids it added.
+ */
+const SKIP = new Set(["id", "name", "text", "art", "likes", "hinders", "fills"]);
+export function registerGround(ground) {
+  const added = [];
+  if (!ground || typeof ground.addGround !== "function" || !ground.TERRAIN) return added;
+  for (const g of Object.values(GROUND)) {
+    if (!g.drawn || ground.TERRAIN[g.id]) continue;
+    const base = ground.TERRAIN[g.like || g.stand];
+    if (!base) continue;
+    const o = {};
+    for (const [k, v] of Object.entries(base)) if (!SKIP.has(k)) o[k] = v && typeof v === "object" ? structuredClone(v) : v;
+    Object.assign(o, g.opts || {}, { anim: !!g.anim });
+    ground.addGround(g.id, g.name, g.text || base.text, o, g.stand);
+    added.push(g.id);
+  }
+  return added;
+}
+
+/**
  * Dress a generated map as area `id`: its ground recipe, signature props, decals and landmark, and the variant's look.
  * The map's own tiles get each new ground's id when battlemap.js knows it (`ground.TERRAIN[id]`, once registered), else
  * its stand-in; `map.advTiles` always keeps the real ids. Props too: the real prop once `ground.PROPS` has it, else the
@@ -471,6 +495,7 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
   const a = AREAS[id];
   if (!map || !a || a.built) return map;
   const { cols, rows } = map;
+  registerGround(ground); // (the grounds whose art has landed: drawn as themselves)
   const known = (g) => !!(ground && ground.TERRAIN && ground.TERRAIN[g]);
   const show = (g) => (GROUND[g] ? (known(g) ? g : GROUND[g].stand) : g);
   const adv = map.tiles.slice();
