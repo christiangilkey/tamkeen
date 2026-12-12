@@ -51,12 +51,10 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 
 | Piece | Team | Status |
 |---|---|---|
-| Waystone beam (`waystone_beam.png`, 16 px wide, 4 frames; optional) | engine lead | needs brief |
-| Big chest (closed, opening ×3, open) | adv-areas | needs brief |
-| Sealed vault, Muffle cart | adv-areas | needs brief |
+| Waystone beam, big chest, sealed vault, Muffle cart, cloaked chest (areas brief, shared pieces; 49d8d2b4c) | adv-areas | waiting (after the Uncommons) |
 | Brief: game/adventure-items-art-brief.md (7ecb74397), 93 pictures, in the items team's order: | | |
-| Tier frames, 8 × (20 px + 40 px) | adv-items | waiting (next) |
-| 12 Uncommon items, 16 px + 32 px | adv-items | waiting (next) |
+| Tier frames, 8 × (20 px + 40 px) | adv-items | done (eeb963d81) |
+| 12 Uncommon items, 16 px + 32 px | adv-items | drawing |
 | 8 Legendary items | adv-items | waiting |
 | 6 Guardian items | adv-items | waiting |
 | 6 relics | adv-items | waiting |
@@ -72,23 +70,24 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 | lampshell (32), tide_jelly (32), fog_gull (32) | adv-foes | waiting |
 | Makings: jar_keeper (48), hush_moth (32), wax_seal (48) + wax_seal_small + wax_drip | adv-foes | waiting |
 | Tide leviathan (96 px): idle, attack, hit, faint (brief section 9) | adv-foes | waiting |
-| Ground tiles, props, landmark, hazard (the tide line), effects | adv-areas | needs brief |
+| Ground tiles, props, landmark, hazard (the tide line), effects (areas brief section 1) | adv-areas | waiting |
 
 ## 4. The other areas, in run order
 
 | Area | Foes (adv-foes) | Ground, props, landmark, hazard, effects (adv-areas) |
 |---|---|---|
-| Ember springs | waiting: cinder_newt, ember_tick, vent_toad (brief 2) | needs brief |
-| Stormwatch tarn | waiting: static_sprite, storm_ram, tower_rook (brief 3) | needs brief |
-| Crystal grotto | waiting: geode_beetle, glow_bat, crystal_lurker, quill_knight, Geode warden 96 px (briefs 4, 9) | needs brief |
-| Mistmere | waiting: lure_wisp, bog_maw, moon_moth (brief 5) | needs brief |
-| The Archive | waiting: index_mites, shelf_golem, collector_jar, fx/jar_smash; the Word Collector 128 px, owner to see his look first (briefs 7, 10) | needs brief |
-| Sunken dungeon, Old fort, Echo mines | waiting: empty_helm, grate_rats, gargoyle; banner_bearer, banner, crossbow_scarecrow, shield_guard; echo_bat, cave_grub, ore_slinger (brief 6) | needs brief |
-| Quiet Market, Lost Steps | n/a | needs brief |
+| Ember springs | waiting: cinder_newt, ember_tick, vent_toad (brief 2) | waiting (areas brief 2) |
+| Stormwatch tarn | waiting: static_sprite, storm_ram, tower_rook (brief 3) | waiting (areas brief 3) |
+| Crystal grotto | waiting: geode_beetle, glow_bat, crystal_lurker, quill_knight, Geode warden 96 px (briefs 4, 9) | waiting (areas brief 4) |
+| Mistmere | waiting: lure_wisp, bog_maw, moon_moth (brief 5) | waiting (areas brief 5) |
+| The Archive | waiting: index_mites, shelf_golem, collector_jar, fx/jar_smash; the Word Collector 128 px, owner to see his look first (briefs 7, 10) | waiting (areas brief 9) |
+| Sunken dungeon, Old fort, Echo mines | waiting: empty_helm, grate_rats, gargoyle; banner_bearer, banner, crossbow_scarecrow, shield_guard; echo_bat, cave_grub, ore_slinger (brief 6) | waiting (areas brief 6-8) |
+| Quiet Market, Lost Steps | n/a | waiting (areas brief 10-11) |
 
 Elite crowns (6 × 24 px × 4 frames, foes brief section 8): waiting, drawn when the fog first reaches "Fog".
 
-Shared pieces that come with the area that first needs them: shrines and places,
+Shared pieces (areas brief, last section): shrines and places, the doors and the puzzle props come before Ember springs, with the chests.
+Other shared pieces that come with the area that first needs them: shrines and places,
 doors, secrets and puzzle props, the Collector's skins, the effects strips (ADVENTURE-PLAN.md section 9).
 Story art from lore-words only if a story moment needs a picture.
 
@@ -99,3 +98,4 @@ Story art from lore-words only if a story moment needs a picture.
 | 2026-12-11 | Riptide move icon: whirlpool (owner's pick C) | 917ae4976 |
 | 2026-12-11 | Riptide move icon: small inner curl (owner approved) | 388e1f1d6 |
 | 2026-12-11 | Willow falls air and ground effects (9 strips) | b9454c1f4 |
+| 2026-12-11 | Adventure tier frames, 8 × 2 sizes | eeb963d81 |
