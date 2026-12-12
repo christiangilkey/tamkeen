@@ -251,7 +251,7 @@ function makeHud(a) {
   arena.classList.add("adv-on");
   const line = h(`<div class="adv-hud" aria-live="polite"><span class="adv-fog"></span> · <span class="adv-letters"></span><span class="adv-items"></span></div>`);
   const btn = h(`<button type="button" class="adv-act" hidden></button>`);
-  const say = h(`<div class="adv-say" hidden></div>`);
+  const say = h(`<div class="adv-say" dir="auto" hidden></div>`);
   const relic = h(`<button type="button" class="adv-relic" hidden><span class="adv-relic-ico"></span><span class="adv-relic-txt"></span></button>`); // (the run's relic: use it, then it waits)
   relic.onclick = () => { if (!a.over && !dock) events(AB.useRelic(a)); };
   arena.append(line, btn, say, relic);
