@@ -18630,8 +18630,8 @@
   "f": "web/js/game/advdoors-ui.js"
  },
  {
-  "id": "c4bc5dd7",
-  "k": "{0} chests remembered",
+  "id": "d82c2fc4",
+  "k": "{0} chests",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
@@ -18835,94 +18835,99 @@
   "f": "web/js/game/adventure.js"
  },
  {
-  "id": "afc3bed4",
-  "k": "Blot Hop",
-  "f": "web/js/game/advfoes.js"
- },
- {
-  "id": "5f112424",
-  "k": "It crouches, hops onto you and leaves an ink puddle that slows. Step aside.",
-  "f": "web/js/game/advfoes.js"
- },
- {
   "id": "d8877f6e",
   "k": "Ink Nip",
-  "f": "web/js/game/advfoes.js"
+  "f": "web/js/game/advfoemoves.js"
  },
  {
   "id": "51115542",
   "k": "A quick bite in front of it.",
-  "f": "web/js/game/advfoes.js"
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "afc3bed4",
+  "k": "Blot Hop",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "5f112424",
+  "k": "It crouches, hops onto you and leaves an ink puddle that slows. Step aside.",
+  "f": "web/js/game/advfoemoves.js"
  },
  {
   "id": "fbda584b",
   "k": "Paper Cuts",
-  "f": "web/js/game/advfoes.js"
+  "f": "web/js/game/advfoemoves.js"
  },
  {
   "id": "285eed87",
   "k": "Its edges glow while it aims, then three paper darts fly in a narrow fan. Trees and walls block them.",
-  "f": "web/js/game/advfoes.js"
- },
- {
-  "id": "2e063812",
-  "k": "Thorn Roll",
-  "f": "web/js/game/advfoes.js"
- },
- {
-  "id": "892005ec",
-  "k": "It scrapes and lowers its head, then rolls as a thorn ball in a straight line. Sidestep: it is dizzy if it hits a tree.",
-  "f": "web/js/game/advfoes.js"
+  "f": "web/js/game/advfoemoves.js"
  },
  {
   "id": "1f2be095",
   "k": "Bramble Jab",
-  "f": "web/js/game/advfoes.js"
+  "f": "web/js/game/advfoemoves.js"
  },
  {
   "id": "9a2ad878",
   "k": "A jab of thorns in front of it.",
-  "f": "web/js/game/advfoes.js"
+  "f": "web/js/game/advfoemoves.js"
  },
  {
-  "id": "c8aa39d5",
-  "k": "Moss Ring",
-  "f": "web/js/game/advfoes.js"
+  "id": "2e063812",
+  "k": "Thorn Roll",
+  "f": "web/js/game/advfoemoves.js"
  },
  {
-  "id": "c4bc92d2",
-  "k": "It plants itself and grows a ring of moss that heals the foes in it. Beat it first.",
-  "f": "web/js/game/advfoes.js"
+  "id": "892005ec",
+  "k": "It scrapes and lowers its head, then rolls as a thorn ball in a straight line. Sidestep: it is dizzy if it hits a tree.",
+  "f": "web/js/game/advfoemoves.js"
  },
  {
   "id": "9a313908",
   "k": "Spore Puff",
-  "f": "web/js/game/advfoes.js"
+  "f": "web/js/game/advfoemoves.js"
  },
  {
   "id": "b1c2765c",
   "k": "A puff of spores lands where you stand.",
-  "f": "web/js/game/advfoes.js"
+  "f": "web/js/game/advfoemoves.js"
  },
  {
-  "id": "271c7953",
-  "k": "Lily Leap",
-  "f": "web/js/game/advfoes.js"
+  "id": "c8aa39d5",
+  "k": "Moss Ring",
+  "f": "web/js/game/advfoemoves.js"
  },
  {
-  "id": "c86d3c6b",
-  "k": "It croaks, a splash mark shows where it will land, then it leaps. Leave the mark.",
-  "f": "web/js/game/advfoes.js"
+  "id": "c4bc92d2",
+  "k": "It plants itself and grows a ring of moss that heals the foes in it. Beat it first.",
+  "f": "web/js/game/advfoemoves.js"
  },
  {
   "id": "5c9d2a4a",
   "k": "Tongue Flick",
-  "f": "web/js/game/advfoes.js"
+  "f": "web/js/game/advfoemoves.js"
  },
  {
   "id": "462a5f12",
   "k": "Its tongue flicks out in a short line.",
-  "f": "web/js/game/advfoes.js"
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "271c7953",
+  "k": "Lily Leap",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "c86d3c6b",
+  "k": "It croaks, a splash mark shows where it will land, then it leaps. Leave the mark.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "e738c7d8",
+  "k": "Echo",
+  "f": "web/js/game/advfoemoves.js"
  },
  {
   "id": "e6548848",
@@ -18932,6 +18937,11 @@
  {
   "id": "4f6b974c",
   "k": "Page wisp",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "61ae353e",
+  "k": "Collector's jar",
   "f": "web/js/game/advfoes.js"
  },
  {
@@ -18955,6 +18965,36 @@
   "f": "web/js/game/advfoes.js"
  },
  {
+  "id": "e0f3416f",
+  "k": "The Ifrit",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "bc5374a9",
+  "k": "The Marid",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "8a220242",
+  "k": "The Nasnas",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "3d02ef52",
+  "k": "The Mumbler",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "af92969a",
+  "k": "Static",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "56474600",
+  "k": "Words always find their way home... but I collect faster.",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
   "id": "7de90a65",
   "k": "Common",
   "f": "web/js/game/advitems.js"
@@ -18972,11 +19012,6 @@
  {
   "id": "6809e874",
   "k": "Guardian",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "e738c7d8",
-  "k": "Echo",
   "f": "web/js/game/advitems.js"
  },
  {
@@ -19770,11 +19805,6 @@
   "f": "web/js/game/advitems.js"
  },
  {
-  "id": "61ae353e",
-  "k": "Collector's jar",
-  "f": "web/js/game/advitems.js"
- },
- {
   "id": "6451991d",
   "k": "+50% attack",
   "f": "web/js/game/advitems.js"
@@ -20302,11 +20332,6 @@
  {
   "id": "45bb927f",
   "k": "Put it down.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "56474600",
-  "k": "Words always find their way home... but I collect faster.",
   "f": "web/js/game/advlore.js"
  },
  {
@@ -24350,11 +24375,6 @@
   "f": "web/js/game/data.js"
  },
  {
-  "id": "3d02ef52",
-  "k": "The Mumbler",
-  "f": "web/js/game/data.js"
- },
- {
   "id": "7bd136e6",
   "k": "A fog of garbled speech.",
   "f": "web/js/game/data.js"
@@ -24367,11 +24387,6 @@
  {
   "id": "8720a6ee",
   "k": "It stares back at you.",
-  "f": "web/js/game/data.js"
- },
- {
-  "id": "af92969a",
-  "k": "Static",
   "f": "web/js/game/data.js"
  },
  {
@@ -31358,21 +31373,6 @@
   "id": "e2d11279",
   "k": "Beat the boss to earn the week's raid reward, once a week. Every raid gives battle XP for your right answers, as any battle does.",
   "f": "web/js/game/raid-ui.js"
- },
- {
-  "id": "bc5374a9",
-  "k": "The Marid",
-  "f": "web/js/game/raid.js"
- },
- {
-  "id": "e0f3416f",
-  "k": "The Ifrit",
-  "f": "web/js/game/raid.js"
- },
- {
-  "id": "8a220242",
-  "k": "The Nasnas",
-  "f": "web/js/game/raid.js"
  },
  {
   "id": "d4582921",
