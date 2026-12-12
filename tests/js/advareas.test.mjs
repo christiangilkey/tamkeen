@@ -96,6 +96,7 @@ test("each new area dresses a real map: its own ground shows, the landmark stand
       assert.ok(map.advProps.some((p) => p.landmark), `${id}/${seed}: its landmark`);
       assert.ok(map.advProps.length >= (AR.AREAS[id].hidden ? 3 : 6), `${id}/${seed}: props (${map.advProps.length})`);
       for (const p of map.props) assert.ok(battlemap.PROPS[p.id], `${id}: drawn prop ${p.id}`);
+      for (const p of map.advProps) assert.ok(p.y >= Math.ceil(battlemap.PROPS[p.id].size[1] / 16) - 1, `${id}/${seed}: ${p.adv} hangs off the top (row ${p.y})`);
       // the area's props never cut a way off: every tile reachable without them still is (bar the props' own tiles)
       const withProps = reach(map);
       const bare = { ...map, propTiles: map.propTiles.slice() };

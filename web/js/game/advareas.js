@@ -584,6 +584,9 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
     const shown = real ? pid : p.stand;
     const foot = real ? ground.PROPS[pid].foot : ground && ground.PROPS && ground.PROPS[p.stand] ? ground.PROPS[p.stand].foot : p.foot;
     if (!free(i, foot)) return null;
+    // (a tall picture stands far enough down that it never hangs off the map's top edge)
+    const tall = (ground && ground.PROPS && ground.PROPS[shown] && ground.PROPS[shown].size[1]) || p.size[1];
+    if (Math.floor(i / cols) < Math.ceil(tall / 16) - 1) return null;
     for (let k = 0; k < foot; k++) map.propTiles[i + k] = shown;
     const prop = { id: shown, x: i % cols, y: Math.floor(i / cols), w: foot, flip: rand() < 0.5, adv: pid, ...(p.breaks && !extra.landmark ? { breaks: p.breaks } : {}), ...extra };
     map.props.push(prop);
