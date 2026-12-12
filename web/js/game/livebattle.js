@@ -121,6 +121,18 @@ function flowFor(f, flow) {
   const k = f.type === "tide" ? 0.5 : 1;
   return { x: flow[0] * k, y: flow[1] * k };
 }
+/** Walking a way (a tap, or a foe's way) through a current: it leans into the water, so that with the push it still
+ * goes where it heads, as fast as it can (never faster than it walks). The stick and the keys aren't helped: the player
+ * steers. (Without it, the push held a creature against a corner on its way out of the river, for good.) */
+function intoCurrent(want, flow, top) {
+  const sp = Math.hypot(want.x, want.y);
+  if (!sp) return want; // (standing: the current carries it, as ever)
+  const ux = want.x / sp, uy = want.y / sp, along = ux * flow.x + uy * flow.y;
+  const room = top * top - (flow.x * flow.x + flow.y * flow.y) + along * along;
+  const s = room >= 0 ? Math.min(sp, along + Math.sqrt(room)) : 0; // (how fast it can go its way, with the push)
+  const x = ux * Math.max(0, s) - flow.x, y = uy * Math.max(0, s) - flow.y, n = Math.hypot(x, y);
+  return n > top ? { x: (x / n) * top, y: (y / n) * top } : { x, y }; // (a current stronger than its walk: it does its best)
+}
 /** Whether the creature's feet fit at (x, y). */
 function fits(b, f, x, y) {
   const c = who(f), m = b.map, cs = b.ground.canStand;
@@ -360,6 +372,9 @@ function setDest(b, side, to, retry = false) {
   const f = current(b, side);
   const c = b.ctl[side];
   const goal = nearestFit(b, f, Math.max(0, Math.min(b.width, to.x)), Math.max(0, Math.min(b.height, to.y)));
+  // the same place again (a finger held on the arena sends it as the camera follows): the same way on, and its stuck
+  // count goes on (a new way each time, its count reset, kept a creature pinned in a current: the items team's sim)
+  if (!retry && c.dest && c.path && Math.hypot(goal.x - c.dest.x, goal.y - c.dest.y) < 6) return;
   const path = b.ground.findPath(b.map, { x: f.x, y: f.y }, goal, who(f));
   c.dest = goal;
   c.path = path && path.length ? path : [goal];
@@ -1067,7 +1082,8 @@ function run(b, f, h, events) {
   if (f.dash) dashOn(b, f, o, h, events);
   else {
     const top = speedOf(f.spd) * g.speed * (f.haste > 0 ? HASTE : 1) * (f.slow > 0 ? SLOW : 1);
-    const want = f.stun > 0 || f.charging ? { x: 0, y: 0 } : wanted(b, f, top);
+    let want = f.stun > 0 || f.charging ? { x: 0, y: 0 } : wanted(b, f, top);
+    if (g.flow && !f.steady && b.ctl[f.side].dest && !b.ctl[f.side].move) want = intoCurrent(want, g.flow, top); // (on its way through a current: it leans into it)
     const ax = want.x - f.vx, ay = want.y - f.vy;
     const dv = Math.hypot(ax, ay), most = ACCEL * Math.max(0.05, g.grip) * h;
     if (dv > most) { f.vx += (ax / dv) * most; f.vy += (ay / dv) * most; } else { f.vx = want.x; f.vy = want.y; }
