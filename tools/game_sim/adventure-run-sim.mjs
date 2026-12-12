@@ -17,6 +17,7 @@
 
 import * as AB from "../../web/js/game/advbattle.js";
 import * as IT from "../../web/js/game/advitems.js";
+import * as CH from "../../web/js/game/advchests.js";
 import * as A from "../../web/js/game/adventure.js";
 import { AREAS as AREA_ROWS, AREA_IDS } from "../../web/js/game/advareas.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
@@ -28,6 +29,8 @@ const bool = (name) => { const i = args.indexOf(name); if (i < 0) return false; 
 const EXPLORE = Number(flag("--explore", 240)), LEVEL = Number(flag("--level", 1)), RIGHT = Number(flag("--right", 0.9));
 const SETS = flag("--set", "");
 const NO_ITEMS = bool("--no-items"), QUIET = bool("--quiet");
+const SKIP_CHESTS = String(flag("--skip-chest", "")).split(",").filter(Boolean); // (chest kinds the player leaves shut: big, vault, cart, cloaked)
+const SATCHELS_ONLY = bool("--satchels-only"); // (the old player: walks to satchels only, never the big chest, vault, cart or a found cloaked chest)
 const BREAK = bool("--break"); // (prototype "breakable_props": attacks break rocks and trees and fly on)
 bool("--no-camp"); // (gone: health between areas is now the game's own rule, adventure.js areaDone)
 const TIERS = A.RUN_TIERS; // the short run: tiers 1, 2 and 3, then the Archive (stop TIERS + 1)
@@ -41,6 +44,7 @@ const dist = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
 const me = (a) => a.inst.mine[a.inst.me];
 /** Whether a creature stands half inside a prop or a wall (its foot box doesn't fit, so none of its steps can): a sign
  * of a push that didn't check the whole foot box. Counted as "wedged" in the results. */
+const wanted = (kind) => (SATCHELS_ONLY ? kind === "satchel" : CH.isChest({ kind }) && !SKIP_CHESTS.includes(kind));
 const wedged = (a, c) => { const G = a.inst.ground, M = a.inst.map, W = { type: c.type, species: c.species };
   return [[-6, -4], [5.99, -4], [-6, 3.99], [5.99, 3.99]].some(([dx, dy]) => !G.canStand(M, c.x + dx, c.y + dy, W)); };
 
@@ -67,18 +71,25 @@ function playArea(team, run, clock, stats) {
     const m = me(a);
     if (!m) break;
     if (i % 15 === 0) {
-      // what to walk to: an affordable satchel, the Waystone once it is time, else the nearest foe
+      // what to walk to: an affordable chest (any kind the player can see), the Waystone once it is time, else the
+      // nearest foe; a cart opened shows three and the player takes the first (they're of one tier)
       const near = AB.nearThing(a);
-      if (near && near.can && !a.seal && (near.kind === "satchel" || (near.kind === "waystone" && t >= explore))) {
-        if (AB.openSeal(a, near.thing).ok) { const ev = []; answerSeal(a, clock, ev); for (const e of ev) note(e, stats); }
+      if (near && near.kind === "cart-pick") for (const e of AB.pickCart(a, near.thing, near.choices[0])) note(e, stats);
+      else if (near && near.can && !a.seal && (wanted(near.kind) || (near.kind === "waystone" && t >= explore))) {
+        if (AB.openSeal(a, near.thing).ok) {
+          const ev = []; answerSeal(a, clock, ev); for (const e of ev) note(e, stats);
+          const cart = ev.find((e) => e.kind === "cart");
+          if (cart) for (const e of AB.pickCart(a, cart.thing, cart.choices[0])) note(e, stats);
+        }
       }
       goal = null;
       const things = (a.things || []).filter((x) => !x.hidden);
       if (a.phase === "explore") {
-        const cost = Math.round(A.satchelCost(A.fogOf(a.run.minutes, a.level, a.run.cleared)) * IT.costMult(a.run.items)); // the real price
-        const sat = things.filter((x) => x.kind === "satchel" && !x.open).sort((p, q) => dist(p, m) - dist(q, m))[0];
+        const fog = A.fogOf(a.run.minutes, a.level, a.run.cleared), mult = IT.costMult(a.run.items); // the real prices
+        const open = (x) => CH.choosing(x) || (!x.open && wanted(x.kind) && CH.seen(x) && a.run.letters >= CH.priceOf(x, fog, mult).letters);
+        const chest = things.filter(open).sort((p, q) => dist(p, m) - dist(q, m))[0];
         if (t >= explore) goal = things.find((x) => x.kind === "waystone" && !x.awake) || null;
-        else if (sat && a.run.letters >= cost && (AB.nearThing(a) ? AB.nearThing(a).can : true)) goal = sat;
+        else if (chest && (AB.nearThing(a) ? AB.nearThing(a).can || AB.nearThing(a).kind === "cart-pick" : true)) goal = chest;
       }
       const foe = a.foes.filter((x) => !x.leave).sort((p, q) => dist(p, m) - dist(q, m))[0];
       if (!goal && foe) goal = foe;
