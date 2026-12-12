@@ -24,7 +24,10 @@ export const RAID_MAX = 8;          // players at most (at 8 it starts by itself
 export const GATHER_S = 180;        // a raid gathers players for this long
 export const REJOIN_S = 30;         // a dropped player may come back within this, and the boss gets their share back
 export const RAID_TIME_S = 300;     // the boss must go down within this, or the raid is lost
-export const SHARE_HP = 1360;       // the boss's health per player, the same for everyone (picture 11 B)
+// the boss's health per player, the same for everyone (picture 11 B). 30% lower since 2026-12-12 (was 1360; the owner:
+// "the raid bosses should be lowered in difficulty by maybe like 30%"): measured with tools/raid-sim.mjs at 80% right,
+// a raid is won about 28% sooner with about 29% less of the party's health gone; the boss hits as hard as before.
+export const SHARE_HP = 952;
 export const RAGE_AT = 0.5;         // under this share of its health, the boss gets its fourth move
 export const BOSS_HIT = 0.3;         // a boss move's power times this, times its attack over the creature's defence (tuned by tools/raid-sim.mjs)
 // A boss move that catches a creature hits in full now (no dodge question, 2026-12-09), so its hit is this much of
