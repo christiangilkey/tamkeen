@@ -223,6 +223,22 @@ test("the host goes quiet: the next member in joining order runs the battle on, 
   } finally { p.stop(); }
 });
 
+test("after a handover a guest sends its Auto / Manual aim switch again, so the new host has it", async () => {
+  const p = party();
+  try {
+    await p.connect();
+    p.links.c.engine.input(p.b.c, { aimMoment: false, aimWait: 2 });
+    p.run(0.4);
+    assert.ok(p.b.a.inputs.some(([id, c]) => id === "c" && c.aimMoment === false), "the first host has it");
+    p.cut.a = true;
+    p.run(HANDOVER_S + 1);
+    assert.equal(p.links.c.host, "b", "c follows b");
+    p.run(0.5);
+    const got = p.b.b.inputs.filter(([id]) => id === "c").map(([, c]) => c);
+    assert.ok(got.some((c) => c.aimMoment === false && c.aimWait === 2), "sent again to the new host, unasked");
+  } finally { p.stop(); }
+});
+
 test("a class game: the teacher's device hosts without fighting, and can't be replaced", async () => {
   const p = party({ ids: ["s1", "s2", "s3"], host: "teacher", handover: false, kind: "class" });
   try {

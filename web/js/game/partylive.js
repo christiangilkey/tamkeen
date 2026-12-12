@@ -319,6 +319,8 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     hostId = m.id;
     lastSnap = now();
     guest$.lastSeq = 0;
+    // the new host never heard my Auto / Manual aim switch (it is sent only when it changes): send it once more
+    for (const k of ["aimMoment", "aimWait"]) if (k in guest$.sentIn && !(k in guest$.pendingIn)) guest$.pendingIn[k] = guest$.sentIn[k];
     hooks.host(m.id);
   }
   /** Who runs the battle if the host is gone: the first member in joining order still heard (me included). */
