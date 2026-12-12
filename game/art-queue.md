@@ -74,19 +74,23 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 | hush_moth (32) | adv-foes | done (see git log) |
 | Makings: wax_seal (48) + wax_seal_small + wax_drip | adv-foes | done (see git log) |
 | Tide leviathan (96 px): idle 4, attack 6, hit 2, faint 6 (brief section 9) | adv-foes | done (see git log) |
-| Ground tiles, props, landmark, hazard (the tide line), effects (areas brief section 1) | adv-areas | waiting |
+| Ground tiles, props, landmark, hazard (the tide line), effects (areas brief section 1) | adv-areas | ground done (wet_sand, shingle, rock_pool, kelp_bed; see git log); next: landmark, props, decals, effects |
 
 ## 4. The other areas, in run order
 
 | Area | Foes (adv-foes) | Ground, props, landmark, hazard, effects (adv-areas) |
 |---|---|---|
-| Ember springs | waiting: cinder_newt, ember_tick, vent_toad (brief 2) | waiting (areas brief 2) |
+| Ember springs | done (see git log): cinder_newt, ember_tick, vent_toad (brief 2) | waiting (areas brief 2) |
 | Stormwatch tarn | waiting: static_sprite, storm_ram, tower_rook (brief 3) | waiting (areas brief 3) |
 | Crystal grotto | waiting: geode_beetle, glow_bat, crystal_lurker, quill_knight, Geode warden 96 px (briefs 4, 9) | waiting (areas brief 4) |
 | Mistmere | waiting: lure_wisp, bog_maw, moon_moth (brief 5) | waiting (areas brief 5) |
 | The Archive | waiting: index_mites, shelf_golem, collector_jar, fx/jar_smash; the Word Collector 128 px, owner to see his look first (briefs 7, 10) | waiting (areas brief 9) |
 | Sunken dungeon, Old fort, Echo mines | waiting: empty_helm, grate_rats, gargoyle; banner_bearer, banner, crossbow_scarecrow, shield_guard; echo_bat, cave_grub, ore_slinger (brief 6) | waiting (areas brief 6-8) |
 | Quiet Market, Lost Steps | n/a | waiting (areas brief 10-11) |
+
+Engine lead's briefs (2026-12-12, notes folder art-brief-breaks-and-village-gate.md):
+- Break strips, battle/terrain/break_stone|wood|plant|crystal.png, 48 px × 6: drawing (helper chat).
+- Village wall, gate (closed + 4 opening) and sign: waiting; comes after the breaks, while the owner picks the gate's spot.
 
 Elite crowns (6 × 24 px × 4 frames, foes brief section 8): waiting, drawn when the fog first reaches "Fog".
 
