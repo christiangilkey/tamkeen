@@ -34,6 +34,7 @@ export const TILE = battlemap.TILE;
 export const QUIZ_S = 5;            // seconds to answer a question
 export const FAST_S = 2;            // answered within this: a fast answer, and the combo chain grows
 export const AIM_S = 1.5;           // with player aiming: how long the world waits after a right answer while the move is aimed
+export const AIM_WAIT_MAX = 6;      // the longest aim moment ("Manual aim", input's `aimWait`): only where the world keeps moving
 export const DODGE = 0.5;           // the answer race: what's left of an attack the other side out-answered (half damage)
 export const RIVAL = "rival";       // answer(b, RIVAL): the rival answered first
 export const COMBO = [1, 1.15, 1.3, 1.5]; // the chain's multiplier on the next move; the last step is a "surge"
@@ -228,7 +229,10 @@ export function brainOf(skill = 0.7, over = null) {
  *   quizSeconds   how long the player has to answer each question (QUIZ_S unless given; 2..10)
  *   remote        the rival is a person on another device (rankedlive.js): no computer plays it; its controls come
  *                 through input(b, cmd, "foe") and its answers through remoteAnswer
- *   aimMoment     false: no aim moment after a right answer (aiming still points the moves)
+ *   aimMoment     false: no aim moment after a right answer (aiming still points the moves). The player's own switch
+ *                 (prototype "adventure", the owner: "a button to toggle auto aim and manual aim") turns it off and on
+ *                 again through input's `aimMoment`, and lengthens it through `aimWait` (seconds, up to AIM_WAIT_MAX: in a
+ *                 battle on one device, or where the world keeps moving; never past AIM_S in a frozen battle with a person)
  *   walkQuiz      the world doesn't wait for the player's question: the creatures go on moving while it is answered
  *                 (a raid, crowdbattle.js; the owner, 2026-12-09: "still allow the player to move around")
  *   v2            the rebalanced moves (prototype "battle_moves_v2"): own cooldowns, held moves go heavy (HOLD_S), at most
@@ -247,7 +251,7 @@ export function newLiveBattle({ mine, theirs, map = null, mode = "wild", wordMod
     map: { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under }, // terrain moves repaint the copy
     mine: mine.map((f, i) => liveFighter(f, "me", i, scale("me"), !!v2)), theirs: theirs.map((f, i) => liveFighter(f, "foe", i, scale("foe"), !!v2)),
     me: 0, foe: 0, time: 0, over: false, won: null, brink: false, combo: 0, foeCombo: 0, answers: { right: 0, wrong: 0, fast: 0 },
-    quiz: null, walkQuiz: !!walkQuiz, aimMode: !!aim, aimMoment: aimMoment !== false, aiming: null, race: !!race, autoDodge: !!autoDodge, remote: !!remote, fx: [], nextId: 1, swap: { me: null, foe: null }, potionUsed: false, asked: [], spikesUp: true,
+    quiz: null, walkQuiz: !!walkQuiz, aimMode: !!aim, aimMoment: aimMoment !== false, aimCan: aimMoment !== false, aimS: AIM_S, aiming: null, race: !!race, autoDodge: !!autoDodge, remote: !!remote, fx: [], nextId: 1, swap: { me: null, foe: null }, potionUsed: false, asked: [], spikesUp: true,
     hints: 0, pickups: [], nextHint: 0, // hint cards held (this battle only) and lying on the ground
     traps: (arena.hazards || []).filter((h) => h && h.kind === "axe").map((h) => ({ ...h, hit: { me: -9, foe: -9 } })),
     ctl: { me: newControl(), foe: newControl() }, ai: { me: auto ? newAi() : null, foe: remote ? null : newAi() }, ask: null,
@@ -345,6 +349,11 @@ export function input(b, cmd = {}, side = "me") {
     c.aim = p && Number.isFinite(p.x) && Number.isFinite(p.y) ? { x: p.x, y: p.y } : null;
   }
   if (cmd.sight && side === "me") b.sight = sightOf(cmd.sight);
+  // the player's Auto aim / Manual aim switch: no aim moment, or one (only where the battle was made with one), and how long
+  if ("aimMoment" in cmd && side === "me") b.aimMoment = !!cmd.aimMoment && b.aimCan;
+  if ("aimWait" in cmd && side === "me" && Number.isFinite(cmd.aimWait)) {
+    b.aimS = Math.max(AIM_S * 0.5, Math.min(!b.remote || b.walkQuiz ? AIM_WAIT_MAX : AIM_S, cmd.aimWait));
+  }
 }
 
 function setDest(b, side, to, retry = false) {
@@ -504,7 +513,7 @@ export function answer(b, choice) {
     b.combo = 0;
     const events = [{ kind: "answer", side: "me", move: m.id, uid: qz.q.uid, correct: false, rival: true, fast: false, choice: null, right: qz.q.answer, x: f.x, y: f.y }];
     if (b.aimMode && b.aimMoment && m.kind === "attack") {
-      b.aiming = { move: m.id, power, surged: false, half: true, timeLeft: AIM_S, total: AIM_S, version: qz.version || null };
+      b.aiming = { move: m.id, power, surged: false, half: true, timeLeft: b.aimS, total: b.aimS, version: qz.version || null };
       events.push({ kind: "aim", side: "me", move: m.id, x: f.x, y: f.y });
     } else use(b, "me", m.id, power, events, { half: true, version: qz.version || null });
     return events;
@@ -519,7 +528,7 @@ export function answer(b, choice) {
   const surged = correct && b.combo >= COMBO.length - 1;
   b.combo = fast ? Math.min(COMBO.length - 1, b.combo + 1) : 0;
   if (correct && b.aimMode && b.aimMoment && m.kind === "attack") { // the player aims it now: the world keeps waiting
-    b.aiming = { move: m.id, power, surged, timeLeft: AIM_S, total: AIM_S, version: qz.version || null };
+    b.aiming = { move: m.id, power, surged, timeLeft: b.aimS, total: b.aimS, version: qz.version || null };
     events.push({ kind: "aim", side: "me", move: m.id, x: f.x, y: f.y });
   } else if (correct) use(b, "me", m.id, power, events, { surged, version: qz.version || null });
   else fail(b, f, m, picked === null ? "time" : "wrong", events, qz.version);

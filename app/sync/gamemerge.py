@@ -364,6 +364,11 @@ def combine(mine: dict[str, Any], theirs: dict[str, Any]) -> dict[str, Any]:
     if party_b is not None and (party_a is None or _num(party_b.get("at")) > _num(party_a.get("at"))):
         out["party"] = party_b
 
+    # The Auto aim / Manual aim switch (rules.js aimStyle): the one chosen later.
+    aim_a, aim_b = _obj(a.get("aim")), _obj(b.get("aim"))
+    if aim_b is not None and (aim_a is None or _num(aim_b.get("at")) > _num(aim_a.get("at"))):
+        out["aim"] = aim_b
+
     # Adventure's saved run (adventure.js cleanRun; an ended run leaves {v: 1, over: true, at}): the newer one is kept.
     def run_of(v: Any) -> dict[str, Any] | None:
         return v if isinstance(v, dict) and v.get("v") == 1 else None

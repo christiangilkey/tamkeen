@@ -189,6 +189,7 @@ export function normalize(state) {
   if (!(s.active >= 0 && s.active < s.roster.length)) s.active = 0;
   if (!GOALS.includes(s.goal)) s.goal = 10;
   if (!["last100", "unlimited", "due", "folder"].includes(s.battleMode)) s.battleMode = "last100";
+  if ("aim" in s && !(s.aim && typeof s.aim === "object" && AIM_STYLES.includes(s.aim.style))) delete s.aim; // (aimStyle)
   // Wings put on a creature with wings of its own (before it was refused) go back in the bag.
   for (const g of s.roster) {
     const on = g && g.equipped;
@@ -1029,6 +1030,16 @@ export function battleWords(vocab, mode = "last100", { due = null, folder = "", 
 export function markDue(vocab, ids) {
   Object.defineProperty(vocab, "reviewDue", { value: ids, configurable: true, enumerable: false, writable: true });
   return vocab;
+}
+
+/** The player's Auto aim / Manual aim switch in battles (the owner, 2026-12-12: "a button to toggle auto aim and manual
+ * aim", for Adventure, battles and raids alike): `state.aim` {style, at}, the newer one kept in sync (merge.js). None
+ * chosen: "auto". */
+export const AIM_STYLES = ["auto", "manual"];
+export const aimStyle = (state) => (state && state.aim && state.aim.style === "manual" ? "manual" : "auto");
+export function setAimStyle(state, style, at = Date.now()) {
+  if (!AIM_STYLES.includes(style)) return;
+  state.aim = { style, at };
 }
 
 /** The words a battle asks, by the owner's choice (`state.battleMode`, the folders picked: battlePicks). */

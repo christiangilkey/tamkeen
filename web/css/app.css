@@ -1866,6 +1866,15 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-hints[hidden] { display: none; }
 /* the ground note is always two lines high (cut with "..." past that; the whole text is its title), so the arena
    above it never changes size, nor the camera's view, as the creature walks from one ground to another */
+/* the ground's line, and at its end the Auto aim / Manual aim switch (livebattle-ui.js applyAim): just over the moves, for
+   the thumb, and nothing on the arena covered */
+.lb-groundrow { flex: none; display: flex; align-items: center; gap: var(--s-8); max-width: 760px; }
+.lb-groundrow > .lb-ground { flex: 1 1 auto; min-width: 0; }
+.lb-aimtog { flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-4); min-width: 64px; min-height: 40px;
+  padding: var(--s-4) var(--s-8); border: 0; border-radius: var(--r-s); font: inherit; font-size: var(--fs-12); font-weight: 700;
+  line-height: 1; white-space: nowrap; background: var(--game-night-2); color: var(--game-on); cursor: pointer; }
+.lb-aimtog[aria-pressed="true"] { color: var(--gold); }
+.lb-aimtog[hidden] { display: none; }
 .lb-ground { flex: none; display: flex; align-items: center; justify-content: center; height: 2.8em; max-width: 760px; overflow: hidden;
   font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; }
 .lb-ground-in { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }

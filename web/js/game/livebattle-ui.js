@@ -13,7 +13,7 @@ import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
 import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
 import { BOSS_FX, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, bossMove, isBossMove, lookOf, raidBossName } from "./raid.js";
-import { WELL_KNOWN_XP, answerQuestion, battleWordsFor, finishBattle, pickQuestion } from "./rules.js";
+import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
@@ -26,7 +26,7 @@ import { calm, rainDrops, rainShade } from "./daylight-ui.js";
 import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
-import { AIM_S, COMBO, HOLD_S, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
+import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
 import { isChallengeWord } from "./challenge.js";
 import { snippetPlayer } from "../snippetplayer.js";
@@ -194,6 +194,9 @@ export function runLiveBattle(setup, vocab) {
   // Prototype "battle_aim" (the owner: aim and fire after the right answer; aim with a second finger, the mouse or the
   // right stick, and walk with W A S D or the left stick): the player points their own attacks.
   const AIMING = feature("battle_aim");
+  // (the Auto aim / Manual aim switch: applyAim, below)
+  const AIM_SWITCH = AIMING && feature("adventure");
+  let manualAim = AIM_SWITCH ? aimStyle(game) === "manual" : true;
   // Smaller creatures (prototype "small_battlers"; the owner: "our creatures should be a bit smaller compared to the over
   // world ... this might be good to reflect in battles as well"). The canvas is then as sharp as the screen (`zoom`
   // device pixels per game pixel) and a creature is drawn at a whole number of them per pixel, about two thirds of the
@@ -267,7 +270,7 @@ export function runLiveBattle(setup, vocab) {
       <canvas class="lb-mini" hidden aria-hidden="true"></canvas>
       <div class="lb-banner" hidden></div><span class="lb-combo" hidden></span><span class="lb-hints" hidden></span></div></div>
     <div class="lb-side">
-      <div class="lb-ground"></div>
+      <div class="lb-groundrow"><div class="lb-ground"></div><button type="button" class="lb-aimtog" hidden></button></div>
       <div class="lb-moves"></div>
       <div class="lb-extra${b.mode === "wild" ? " reserve" : ""}"></div>
       <div class="lb-help small"></div>
@@ -1769,8 +1772,31 @@ export function runLiveBattle(setup, vocab) {
         btn.addEventListener("pointerup", up);
         btn.addEventListener("pointercancel", up);
       }
+      // Manual aim: in the aim moment, press a move's button and drag the way the move should go; letting go fires it
+      btn.addEventListener("pointerdown", (e) => {
+        if (!AIM_SWITCH || !manualAim || !b.aiming || paused() || (e.pointerType === "mouse" && e.button !== 0)) return;
+        btnAim = { id: e.pointerId, x0: e.clientX, y0: e.clientY, cx: e.clientX, cy: e.clientY, moved: false };
+        try { btn.setPointerCapture(e.pointerId); } catch { /* it still ends on pointerup */ }
+      });
+      btn.addEventListener("pointermove", (e) => {
+        if (!btnAim || btnAim.id !== e.pointerId) return;
+        btnAim.cx = e.clientX; btnAim.cy = e.clientY;
+        if (Math.hypot(btnAim.cx - btnAim.x0, btnAim.cy - btnAim.y0) > 10) btnAim.moved = true;
+        if (btnAim.moved) aimNow();
+      });
+      const btnAimUp = (e) => {
+        if (!btnAim || btnAim.id !== e.pointerId) return;
+        if (e.type === "pointerup" && b.aiming) { btnAim.cx = e.clientX; btnAim.cy = e.clientY; aimNow(); shoot(); btnAimEnded = performance.now(); }
+        btnAim = null;
+      };
+      btn.addEventListener("pointerup", btnAimUp);
+      btn.addEventListener("pointercancel", btnAimUp);
       // (a press already went off from pointerdown/up: the click that follows it is not another press)
-      btn.addEventListener("click", (e) => { if (HOLDING && e.detail > 0 && performance.now() - pressEnded < 500) return; use(place.slot); });
+      btn.addEventListener("click", (e) => {
+        if (HOLDING && e.detail > 0 && performance.now() - pressEnded < 500) return;
+        if (performance.now() - btnAimEnded < 500) return; // (it fired as the drag let go)
+        use(place.slot);
+      });
       box.append(btn);
       return { btn, id, place, last: "" };
     });
@@ -1845,7 +1871,7 @@ export function runLiveBattle(setup, vocab) {
     const help = ADV ? t("Walk the area with your team. Near a foe, your moves aim at it: step out of its coloured warnings before they land. At a satchel or the Waystone, press the button: real cards open it, under a shield.")
       : RAID ? t("Walk, aim and use your moves together. Every right answer hits the boss. Keep moving while you answer: step out of the red zones before they land. When the fog rolls in, stand on the right meaning. When the fog shields the boss, follow the gold arrow and light the word stones.")
       : NET ? t("Walk, aim and use your moves as in any battle. When either of you attacks, you both get a question: the first right answer wins.")
-      : AIMING ? (device === "touch" ? t("Drag on the arena to move; a second finger aims. Tap a move to use it, answer, then tap where to fire.")
+      : AIMING && manualAim ? (device === "touch" ? t("Drag on the arena to move; a second finger aims. Tap a move to use it, answer, then tap where to fire.")
       : device === "pad" ? t("Left stick: walk. Right stick: aim. The buttons use your moves; after a right answer, any of them fires.")
         : t("Walk with W A S D or the arrow keys; the mouse aims. Moves: U I J K (or 1 2 3 4). After a right answer, click where to fire (or press Space)."))
       : device === "touch" ? t("Drag on the arena to move. Tap a move to use it.")
@@ -2217,6 +2243,40 @@ export function runLiveBattle(setup, vocab) {
   let aimPointer = null;   // {id, cx, cy}
   let mouseAim = null;     // {cx, cy}
   let stickAim = null;     // {x, y, tilt}
+  let btnAim = null;       // {id, x0, y0, cx, cy, moved}: a move's button pressed in the aim moment and dragged (Manual aim)
+  let btnAimEnded = 0;     // when the last one let go (its click is not another press)
+  // The player's Auto aim / Manual aim switch (prototype "adventure"; the owner, 2026-12-12: "a button to toggle auto aim
+  // and manual aim", in Adventure, battles and raids alike; rules.js aimStyle, synced). Auto: no aim moment, the moves go
+  // at the foe at once, nothing steers them. Manual: the aim moment (up to AIM_WAIT_MAX where the world keeps moving),
+  // a finger, the mouse or the right stick points them, and a move's button dragged in the aim moment aims it. Without
+  // the prototype the battle aims as before (the battle_aim way) and no switch shows.
+  const aimsByHand = () => AIMING && manualAim;
+  /** Tell the battle what the switch says: an aim moment or none, and how long (not a ranked battle's: both devices
+   * keep theirs as made; in a raid it reaches the host's own battle, and the others' once partylive passes it on). */
+  function applyAim() {
+    const tog = $(".lb-aimtog");
+    if (tog) {
+      tog.hidden = !AIM_SWITCH;
+      tog.innerHTML = `${lineIcon(manualAim ? "target" : "bolt", 16)}<span></span>`;
+      tog.querySelector("span").textContent = manualAim ? t("Manual aim") : t("Auto aim");
+      tog.setAttribute("aria-pressed", manualAim ? "true" : "false");
+      tog.title = manualAim ? t("You aim each attack. Tap to let the game aim for you.") : t("Your attacks go at the foe by themselves. Tap to aim them yourself.");
+    }
+    if (!AIM_SWITCH) return;
+    paintKeys();
+    canvas.style.cursor = manualAim ? "crosshair" : "";
+    if (!manualAim) { stickAim = null; mouseAim = null; aimPointer = null; btnAim = null; }
+    if (NET && !ADV && !RAID) { if (!manualAim) E.input(b, { aim: null }); return; }
+    E.input(b, { aimMoment: manualAim, aimWait: manualAim ? AIM_WAIT_MAX : AIM_S });
+    if (!manualAim) E.input(b, { aim: null });
+  }
+  function toggleAim() {
+    manualAim = !manualAim;
+    setAimStyle(game, manualAim ? "manual" : "auto");
+    saveGame();
+    applyAim();
+    sfx("tick");
+  }
   function shoot() {
     if (!b.aiming) return;
     const events = E.fire(b);
@@ -2235,13 +2295,13 @@ export function runLiveBattle(setup, vocab) {
     if (b.over || (b.quiz && !WALK) || paused() || performance.now() - openedAt < 500) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     setDevice(e.pointerType === "touch" || e.pointerType === "pen" ? "touch" : device === "pad" ? "keys" : device);
-    if (AIMING && e.pointerType === "mouse") { // the mouse aims, the keys walk: a click only breaks open a cracked wall
+    if (aimsByHand() && e.pointerType === "mouse") { // the mouse aims, the keys walk: a click only breaks open a cracked wall
       const p = clampWorld(toWorld(e));
       if (crackAt(b, p.x, p.y)) { target = p; E.input(b, { open: p }); }
       e.preventDefault();
       return;
     }
-    if (AIMING && pointer && pointer.id !== e.pointerId) { // a second finger: it aims while the first walks
+    if (aimsByHand() && pointer && pointer.id !== e.pointerId) { // a second finger: it aims while the first walks
       aimPointer = { id: e.pointerId, cx: e.clientX, cy: e.clientY };
       try { canvas.setPointerCapture(e.pointerId); } catch { /* the aim still ends on pointerup */ }
       e.preventDefault();
@@ -2256,7 +2316,7 @@ export function runLiveBattle(setup, vocab) {
   });
   canvas.addEventListener("pointermove", (e) => {
     if (aimPointer && aimPointer.id === e.pointerId) { aimPointer.cx = e.clientX; aimPointer.cy = e.clientY; return; }
-    if (AIMING && e.pointerType === "mouse") { mouseAim = { cx: e.clientX, cy: e.clientY }; if (device === "touch") setDevice("keys"); }
+    if (aimsByHand() && e.pointerType === "mouse") { mouseAim = { cx: e.clientX, cy: e.clientY }; if (device === "touch") setDevice("keys"); }
     if (!pointer && e.pointerType === "mouse" && secrets.length) { const p0 = toWorld(e); canvas.style.cursor = crackAt(b, p0.x, p0.y) ? "pointer" : ""; }
     if (!pointer || pointer.id !== e.pointerId || (b.quiz && !WALK) || pointer.crack) return;
     pointer.cx = e.clientX;
@@ -2278,15 +2338,22 @@ export function runLiveBattle(setup, vocab) {
   canvas.addEventListener("pointercancel", lift);
   canvas.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") mouseAim = null; });
   if (AIMING) { canvas.style.cursor = "crosshair"; claimRightStick(true); }
+  $(".lb-aimtog").onclick = (e) => { e.stopPropagation(); toggleAim(); };
+  applyAim();
   /** Where the player is aiming now (a point in the world), told to the battle; null = at the rival. */
   function aimNow() {
     if (!AIMING) return null;
     let p = null;
     const me = v.me;
+    if (!manualAim) { E.input(b, { aim: null }); return null; } // (Auto aim: at the foe)
     const stick = padAim();
     const tilt = Math.hypot(stick.x, stick.y);
     if (tilt > 0.35) { stickAim = { x: stick.x / tilt, y: stick.y / tilt, tilt: Math.min(1, tilt) }; setDevice("pad"); }
-    if (aimPointer) p = clampWorld(toWorld({ clientX: aimPointer.cx, clientY: aimPointer.cy }));
+    if (btnAim && btnAim.moved) { // a move's button dragged: that way from the creature, further the further it is dragged
+      const dx = btnAim.cx - btnAim.x0, dy = btnAim.cy - btnAim.y0, len = Math.hypot(dx, dy) || 1;
+      const reach = 40 + 190 * Math.min(1, len / 90);
+      p = clampWorld({ x: me.x + (dx / len) * reach, y: me.y + (dy / len) * reach });
+    } else if (aimPointer) p = clampWorld(toWorld({ clientX: aimPointer.cx, clientY: aimPointer.cy }));
     else if (stickAim && device === "pad") { const reach = 40 + 190 * stickAim.tilt; p = { x: me.x + stickAim.x * reach, y: me.y + stickAim.y * reach }; }
     else if (mouseAim && device !== "touch") p = clampWorld(toWorld({ clientX: mouseAim.cx, clientY: mouseAim.cy }));
     E.input(b, { aim: p });
