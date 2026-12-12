@@ -24,11 +24,16 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 
 /** The drawing helpers, made once per battle screen: `ctx` its canvas, `want(file)` its picture loader (null until in),
  * `bossFrame(view, now)` its raid boss picture (for the guardian). */
-export function advDrawer({ ctx, want, bossFrame }) {
+export function advDrawer({ ctx, want, bossFrame, foes = null }) {
   let shieldSince = null; // when this screen first drew the shield up (its rise plays from then)
   const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
   const strip = (file) => { const img = want(file); return img ? { img, n: Math.max(1, Math.round(img.width / img.height)), size: img.height } : null; };
-  for (const kind of Object.keys(FOES)) for (const anim of ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); // (asked for early)
+  // The foes' pictures: asked for at the first frame drawn, not here. The screen shows once every picture asked for here
+  // has come or is known to be missing, and a missing one is known only after 8.6 s of retries (render.js RETRY_MS), so
+  // a foe without its art yet (most of the 35, and any without a move strip, like the Page wisp) held the arena black
+  // for the whole 6 s wait (render.js HOLD_MS). Only the foes this area sends (`foes`); any other is asked for when drawn.
+  let foesAsked = false;
+  const askFoes = () => { foesAsked = true; for (const kind of foes || Object.keys(FOES)) for (const anim of ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); };
   want("adventure/things/waystone.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
   for (const k of ["rise", "pop", "ripple"]) want(`adventure/shield_${k}.png`);
   want("battle/terrain/decal_fairy_ring.png"); want("battle/terrain/prop_bramble_tunnel.png"); // (the secrets)
@@ -36,14 +41,16 @@ export function advDrawer({ ctx, want, bossFrame }) {
   for (const p of ["ink_trail", "pinned_page"]) want(`battle/terrain/decal_${p}.png`);
   for (const p of ["ink_puddle", "bramble", "bramble_wither", "moss_tuft", "moss_tuft_mine", "paper_dart", "spray", "rainbow", "firefly"]) want(`adventure/fx/${p}.png`);
   const FRAME = 120; // ms: the fx strips' pace
-  const hz = hazardDrawer({ ctx, want }); // (the areas team's: each area's hazard, its warnings first)
+  let hazards = null; // (the areas team's: each area's hazard, its warnings first. Made at its first use, so its pictures
+  const hz = () => hazards || (hazards = hazardDrawer({ ctx, want })); // load while the run goes on and never hold the arena back)
   const secretDraw = (t) => (t && !t.hidden && SECRET_DRAW[t.kind]) || null; // (the areas team's: secrets after Willow falls)
 
   /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
   function ground(v, now) {
+    if (!foesAsked) askFoes();
     const adv = v.adv;
     if (!adv) return;
-    if (adv.hazard) hz.ground(adv.hazard, now);
+    if (adv.hazard) hz().ground(adv.hazard, now);
     for (const t of adv.things) { const d = secretDraw(t); if (d && d.layer === "under") d.draw(ctx, t, now, want); }
     const trail = want("battle/terrain/decal_ink_trail.png"); // an Inkling's drips, ending in a blot under a satchel
     for (const p of adv.trails || []) {
@@ -418,7 +425,7 @@ export function advDrawer({ ctx, want, bossFrame }) {
    * slowly circling its rim, popping as the cards close. */
   function over(v, now, calm = false) {
     const adv = v.adv;
-    if (adv && adv.hazard) hz.over(adv.hazard, now, { me: v.me }); // (the dark, fog banks, a bolt: over the world)
+    if (adv && adv.hazard) hz().over(adv.hazard, now, { me: v.me }); // (the dark, fog banks, a bolt: over the world)
     if (!adv || !v.me || v.me.fainted) return;
     const on = adv.shield, pop = adv.pop, shell = adv.shell;
     if (!on && !pop && !shell) return;

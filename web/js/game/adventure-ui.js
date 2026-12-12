@@ -56,6 +56,7 @@ const STYLE = `
 .adv-ico.big { width: 32px; height: 32px; flex: none; }
 .adv-say.has-card { white-space: normal; width: min(320px, calc(100% - 24px)); padding: 10px 14px; border-radius: 16px; background: #2e222f; text-align: start; }
 .adv-say.has-card .adv-card { border: 0; margin: 0; padding: 0; background: none; }
+.adv-say.has-card .ab-lore, .adv-say.has-card .ab-price { display: none; } /* (the arena's look: what it is and does; its story waits in the Item book) */
 .adv-say.has-ico:not([hidden]) { display: flex; align-items: center; gap: 8px; text-align: start; }
 .adv-bag { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 1px 3px; vertical-align: -3px; }
 .adv-bag small { font-size: .75em; margin-left: -1px; }
@@ -207,7 +208,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     stop: () => { if (hud) hud.stop(); },
     /** The end card's first button: on to the doors while the run goes on, else a new run. */
     againLabel: () => (run && run.stage === "doors" ? t("On to the doors") : t("New run")),
-    drawer: (opts) => advDrawer(opts),
+    drawer: (opts) => advDrawer({ ...opts, foes: a ? AB.foeKinds(a) : null }),
   };
   function record() {
     if (recorded || !a) return;

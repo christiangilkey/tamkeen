@@ -1052,6 +1052,12 @@ export const fire = (a) => (a.over ? [] : LB.fire(a.inst));
 
 // ---------- satchels, the Waystone, and the real cards ----------
 /** The satchel or Waystone the player's creature stands at, with what it costs now: {thing, letters, cards, can, why}. */
+/** The kinds of foe this area can send (its pool, or the test's own), and any on the map now: the drawing asks for these
+ * pictures before the arena shows (adventure-draw.js). */
+export function foeKinds(a) {
+  const pool = a.foePool || [...(AREA_FOES[a.area] || AREA_FOES.willow).makings, ...(AREA_FOES[a.area] || AREA_FOES.willow).locals];
+  return [...new Set([...pool, ...a.foes.map((f) => f.kind)])].filter((k) => FOES[k]);
+}
 export function nearThing(a) {
   const m = me(a);
   if (!m || m.fainted || a.over) return null;
