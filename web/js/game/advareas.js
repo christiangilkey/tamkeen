@@ -83,7 +83,7 @@ export const AREA_PROPS = {
   wreck_rock: P("Black wreck-rock", 32, 32, 2, "rock_big", { variants: 2, breaks: "stone" }),
   harbour_stump: P("Harbour stump", 16, 32, 1, "pillar", { story: "fog_gull", breaks: "wood" }),
   // the drowned Old Harbour (the World Bible 4.1: the tower itself stands across the water, in the cove)
-  old_harbour: P("The drowned Old Harbour", 64, 80, 4, "statue", { landmark: true }),
+  old_harbour: P("The drowned Old Harbour", 64, 80, 4, "statue", { landmark: true, drawn: true }),
   // placed by their secrets, not scattered: the beacon chain's four cairns (alt: lit) and Lou's wreck, the Little Gull
   beacon_cairn: P("Beacon cairn", 16, 32, 1, "stalagmite", { alt: true, area: "shore", secret: "beacon" }),
   little_gull: P("The Little Gull, Lou's wreck", 64, 32, 4, "log_fallen", { area: "shore", secret: "wreck" }),
@@ -485,6 +485,22 @@ export function registerGround(ground) {
 }
 
 /**
+ * Hand every drawn new prop to battlemap.js as a prop of its own (its size, foot, frames and looks), the way
+ * registerGround does the grounds. Needs battlemap's addProp(id, name, w, h, foot, {frames, variants}); without it the
+ * stand-in shows. Safe to call again. Returns the ids it added.
+ */
+export function registerProps(ground) {
+  const added = [];
+  if (!ground || typeof ground.addProp !== "function" || !ground.PROPS) return added;
+  for (const p of Object.values(AREA_PROPS)) {
+    if (!p.drawn || ground.PROPS[p.id]) continue;
+    ground.addProp(p.id, p.name, p.size[0], p.size[1], p.foot, { frames: p.frames || 1, variants: p.variants || 1 });
+    added.push(p.id);
+  }
+  return added;
+}
+
+/**
  * Dress a generated map as area `id`: its ground recipe, signature props, decals and landmark, and the variant's look.
  * The map's own tiles get each new ground's id when battlemap.js knows it (`ground.TERRAIN[id]`, once registered), else
  * its stand-in; `map.advTiles` always keeps the real ids. Props too: the real prop once `ground.PROPS` has it, else the
@@ -496,6 +512,7 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
   if (!map || !a || a.built) return map;
   const { cols, rows } = map;
   registerGround(ground); // (the grounds whose art has landed: drawn as themselves)
+  registerProps(ground); // (and the props)
   const known = (g) => !!(ground && ground.TERRAIN && ground.TERRAIN[g]);
   const show = (g) => (GROUND[g] ? (known(g) ? g : GROUND[g].stand) : g);
   const adv = map.tiles.slice();

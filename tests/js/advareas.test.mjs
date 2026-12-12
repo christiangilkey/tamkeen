@@ -150,6 +150,23 @@ test("a drawn ground has its art, and once battlemap takes it (addGround) the ma
   assert.deepEqual(AR.registerGround(bm), [], "a second call adds nothing");
 });
 
+test("a drawn prop has its picture, and once battlemap takes it (addProp) the map stands it as itself", () => {
+  const drawn = Object.values(AR.AREA_PROPS).filter((p) => p.drawn);
+  assert.ok(drawn.some((p) => p.id === "old_harbour"), "the shore's landmark is drawn");
+  for (const p of drawn) assert.ok(existsSync(new URL(`../../web/game-art/battle/terrain/prop_${p.id}.png`, import.meta.url)), `prop_${p.id}.png`);
+  const added = [];
+  const PROPS = Object.fromEntries(Object.entries(battlemap.PROPS).filter(([id]) => !drawn.some((d) => d.id === id)));
+  const bm = { ...battlemap, PROPS, addProp(id, name, w, h, foot, o) { added.push(id); this.PROPS[id] = { id, name, size: [w, h], foot, ...o, art: `battle/terrain/prop_${id}.png` }; } };
+  assert.deepEqual(AR.registerProps({ PROPS: {} }), [], "no addProp: nothing");
+  const a = AR.AREAS.shore;
+  const map = AR.dressMap(battlemap.generateMap(7, { theme: a.theme, cols: a.cols, rows: a.rows }), "shore", AR.seeded(7), bm);
+  assert.deepEqual(added.sort(), drawn.map((p) => p.id).sort());
+  const lm = map.advProps.find((q) => q.landmark);
+  assert.equal(lm.id, "old_harbour", "the landmark stands as itself");
+  assert.equal(lm.w, AR.AREA_PROPS.old_harbour.foot);
+  assert.deepEqual(AR.registerProps(bm), [], "a second call adds nothing");
+});
+
 test("dressing is the same for the same seed, and a variant's look changes the ground", () => {
   const a = dressed("shore", 5), b = dressed("shore", 5);
   assert.deepEqual(a.advTiles, b.advTiles);
