@@ -1879,9 +1879,9 @@ canvas { -webkit-tap-highlight-color: transparent; }
    style): each in its element's colour (--c1 the shine at the top, --c2 the body, --c3 the deep shade), a round left end
    holding the controller's button or the key, a slanted right end, a thick dark outline with a light inner edge; the name
    big and outlined, under it the element in a pill and the move's power, or its wait, or why it can't be used now. */
-.lb-moves { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-8); max-width: 640px; }
+.lb-moves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8); max-width: 640px; } /* (minmax 0: a long move name or "Out of range" shortens with … instead of pushing the right-hand buttons off a 360 px screen) */
 .lb-move { --c1: color-mix(in srgb, var(--el-plain) 45%, var(--game-on)); --c2: var(--el-plain); --c3: color-mix(in srgb, var(--el-plain) 50%, var(--game-black)); --cut: 16px;
-  position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--s-8); min-height: 60px; box-sizing: border-box;
+  position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--s-8); min-height: 60px; min-width: 0; box-sizing: border-box;
   padding: var(--s-8) calc(var(--cut) + var(--s-8)) var(--s-8) var(--s-8); border: 0; border-radius: var(--r-pill) 0 0 var(--r-pill); background: var(--game-night); color: var(--game-on);
   text-align: start; white-space: normal; clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
 /* the fill, 3 px inside the outline: the element's colour, lighter at the top, with a thin light edge */
