@@ -135,6 +135,65 @@ def waterwheel():
     return x0, y0, x1 - x0 + 1, y1 - y0 + 1
 
 
+
+# ==================================================================================================== F. the shore fisher
+# A Muffle, so it is drawn with the Muffles' own parts (tools/game_art/muffles.py: their hoods, mittens, boots, outline) and
+# the fisher's look (teal hood, wide straw hat). Its strip has fisher.png's 17 frames (muffles.js POSE): frames 0-8 and
+# 13-16 are the fisher's own; 9-10 ("eat" in POSE) stand side on with the line out, the float bobbing at the bottom
+# right; 11-12 ("cook") pull up a small fish that wriggles on the line.
+sys.path.insert(0, str(HERE.parents[2] / "tools" / "game_art"))
+import muffles as mm  # noqa: E402
+
+LINE = mm.hexc("e8e4f0")
+
+
+def plan_of(name, im):
+    w, hh = im.size
+    px = im.load()
+    write(name, [["#%02x%02x%02x" % px[x, y][:3] + ("" if px[x, y][3] == 255 else "%02x" % px[x, y][3]) if px[x, y][3] else None
+                  for x in range(w)] for y in range(hh)], w, hh)
+
+
+def fishing(k, reel):
+    hood = mm.HOODS[mm.MUFFLES["fisher"]]
+    cv = mm.C()
+    mm.legs(cv, "side", 0)
+    mm.cloak(cv, hood, "side")
+    mm.head(cv, hood, "side")
+    mm.hats(cv, "fisher", "side")
+    if reel:  # the rod swung up, both mittens high on it; the fish on the line beside the tip
+        tip = (37, 3)
+        mm.arm(cv, hood, 21, 23, 25, 22)
+        cv.line(26, 23, tip[0], tip[1], mm.hexc("7a5a3a")); cv.line(25, 25, 26, 23, mm.hexc("4a3420"))
+        fy = 13 + k
+        cv.ell(35.5, fy + 0.5, 2.6, 1.6, mm.hexc("8ab8d8")); cv.put(35, fy - 1, mm.hexc("c8e4f4")); cv.put(36, fy - 1, mm.hexc("c8e4f4"))
+        cv.put(34, fy, mm.hexc("1a1a2a"))  # its eye (the head is up, by the line)
+        for (x, y) in ((((36, fy + 2), (37, fy + 3)) if k == 0 else ((37, fy + 2), (36, fy + 3)))):  # the tail flicks
+            cv.put(x, y, mm.hexc("5a88b0"))
+    else:  # the rod held out over the water, its tip dipping a little with the float
+        tip = (37, 11 + k)
+        mm.arm(cv, hood, 21, 23, 25, 25)
+        cv.line(26, 25, tip[0], tip[1], mm.hexc("7a5a3a")); cv.line(25, 27, 26, 25, mm.hexc("4a3420"))
+    cv.outline()
+    if reel:
+        cv.line(tip[0] + 1, tip[1] + 1, 35, 11 + k, LINE)
+    else:
+        fx, fy = 38, 35 + k  # the float, red over white, on the water at the bottom right
+        cv.line(tip[0] + 1, tip[1] + 1, fx, fy - 1, LINE)
+        cv.put(fx, fy, mm.hexc("e04848")); cv.put(fx, fy + 1, mm.hexc("f4f0ff"))
+    return cv.im
+
+
+def shorefisher():
+    base = mm.strip("fisher")
+    for f in range(17):
+        if 9 <= f <= 12:
+            im = fishing((f - 9) % 2, f >= 11)
+        else:
+            im = base.crop((f * 40, 0, f * 40 + 40, 40))
+        plan_of(f"shorefisher_{f + 1}", im)
+
+
 if __name__ == "__main__":
     PLANS.mkdir(exist_ok=True)
     long_house_parts()
@@ -225,4 +284,5 @@ def gull():
 
 
 if __name__ == "__main__":
-    gull()
+    for job in sys.argv[1:] or ["gull"]:
+        globals()[job]()
