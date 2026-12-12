@@ -6,6 +6,7 @@
 // Art (game-art/adventure/, hand-drawn in Aseprite on Resurrect 64, game/art-src/adventure/):
 //   foes/<kind>/<anim>.png   square frames side by side: idle, move, warn, attack, hurt, leave
 //   things/waystone.png      dormant, then lit (frames side by side); things/satchel.png closed, open
+//   fx/waystone_beam.png     the lit Waystone's beam: 4 frames of 16x96, a loop, rising from the stone's top
 //   letters.png              the six loose letters, one frame each; shield.png the shield's loop
 //   fx/*.png                 the foes' marks on the ground (ink puddles, brambles, moss tufts), the Page wisp's paper
 //                            dart, and the great falls' spray and rainbow: square cells side by side, 120 ms a frame
@@ -34,7 +35,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
   // for the whole 6 s wait (render.js HOLD_MS). Only the foes this area sends (`foes`); any other is asked for when drawn.
   let foesAsked = false;
   const askFoes = () => { foesAsked = true; for (const kind of foes || Object.keys(FOES)) for (const anim of ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); };
-  want("adventure/things/waystone.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
+  want("adventure/things/waystone.png"); want("adventure/fx/waystone_beam.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
   for (const k of ["rise", "pop", "ripple"]) want(`adventure/shield_${k}.png`);
   want("battle/terrain/decal_fairy_ring.png"); want("battle/terrain/prop_bramble_tunnel.png"); // (the secrets)
   for (const p of ["footbridge", "footbridge_v", "lily_pad_big", "log_bridge", "floating_log", "paper_nest"]) want(`battle/terrain/prop_${p}.png`); // (crossings, marks)
@@ -374,7 +375,11 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
         ctx.fillStyle = "#9babb2"; ctx.fillRect(x - 7, y - 35, 3, 35);
         for (let i = 0; i < t.need; i++) { ctx.fillStyle = i < t.got || t.awake ? R64.tealHi : "#3e3546"; ctx.fillRect(x - 2, y - 31 + i * 6, 4, 3); }
       }
-      if (t.awake) { ctx.fillStyle = rgba(R64.tealPale, 0.18 + 0.08 * Math.sin(now / 200)); ctx.fillRect(x - 3, y - 140, 6, 104); }
+      if (t.awake) { // its beam of light, rising from the stone's top (fx/waystone_beam.png: 4 frames of 16x96, a loop)
+        const beam = want("adventure/fx/waystone_beam.png");
+        if (beam) ctx.drawImage(beam, (Math.floor(now / 140) % 4) * 16, 0, 16, 96, x - 8, y - 38 - 96, 16, 96);
+        else { ctx.fillStyle = rgba(R64.tealPale, 0.18 + 0.08 * Math.sin(now / 200)); ctx.fillRect(x - 3, y - 140, 6, 104); }
+      }
     } else if (t.kind === "tunnel") { // the bramble arch; withered heaps with the path open once its Thornhogs are beaten
       const img = want("battle/terrain/prop_bramble_tunnel.png");
       if (img) ctx.drawImage(img, t.open ? 48 : 0, 0, 48, 32, x - 24, y - 29, 48, 32); // (its foot: row 29)
