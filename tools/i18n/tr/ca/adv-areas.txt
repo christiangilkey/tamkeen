@@ -1,0 +1,143 @@
+5a2b7a05	Sorra mullada
+e9c45217	Còdols
+69293a39	Bassal de roca
+5035143d	Camp d'algues
+0f20133e	Crosta freda
+5033e048	Un camí de lava freda, segur per caminar-hi.
+f7d9c4ba	Font mineral
+a7c0c13c	Bruc
+c3f7e411	Torba
+a046995e	Lleixa de pissarra
+84af858a	Aigües somes de l'estany
+dc92c710	Terra de cristall
+2c5dae25	Bassa quieta
+47810f32	Brilla suaument a la foscor.
+222ef363	Aiguamoll
+d4529cfa	Passarel·la de fusta
+b12c9a11	Canyissar
+045b3879	Aigua negra
+fbd1e9a8	Terra inundada
+f41eb773	Reixa del desguàs
+de18aa0a	Lloses trencades
+7bdb0978	Runa
+cb8ff7bb	Terra socarrada
+eba3c971	Vies
+6d697fdc	Una vagoneta hi corre quan sona la campana.
+1f92a3da	Paviment de fusta
+a53580d2	Veta de mineral
+4a89bdcb	Taulons tacats de tinta
+01dd3bec	Terra de pergamí
+064305f2	Bassal de tinta
+4d85230d	Terra piconada
+7684a02f	Esglaons gastats
+dead2ed5	Norai
+13c041b3	Pal de xarxes
+dd06e86e	Nansa de llagostes
+3872d340	Barca varada
+a41120fc	Arc de fusta de deriva
+a57a312a	Niu de gavina
+0e9e2160	Roca negra del naufragi
+f625d7c9	Pilot trencat del port
+0bf25f14	El Port Vell negat
+8117fa0a	Fita de senyals
+95f112ad	La Petita Gavina, el naufragi d'en Lou
+b173d9c0	Penyal
+9d70b2f4	Vora de la conca
+8d5fc26a	Arbust cremat
+048c64cf	Forn dels terrissers
+569353ab	Pila de pots per acabar
+897a8be1	Cascada de lava
+75f72e1a	Talaia en ruïnes
+3e89f00f	Pi vinclat pel vent
+4787f3bc	Fita de pedres
+f4477e8b	Barra de ferro
+9ef3e880	Gran talaia de la gran campana
+abe447b0	Campana de la talaia
+109cfd3a	Pissarra gravada
+bb243d99	Estalactita
+ad78f311	Geoda
+f0876888	Fils de cuques de llum
+f3188fec	Cambra de geodes
+2b10a653	Cristall cantaire
+0455d4e4	Menhir
+9f3ed167	Arc trencat
+d0f20082	Bolets blaus
+4e9e0490	Estàtua enfonsada
+e83dc00d	Cercle de menhirs
+82fdaa5a	El mig pot
+2f09e232	Comporta
+05761038	Espelmes negades
+fa72f69d	Gàrgola
+ab2ce47d	El mur dels noms
+6d1ebef0	L'estendard del Col·leccionista
+4414dc45	Portal trencat
+8c99eba0	Carro de pots
+44e04738	Corn de senyals
+285d256b	Diana de palla
+131cddeb	El torreó del Col·leccionista
+57e38441	Vagoneta
+9fbed928	Puntal de fusta
+11c88075	Munt de mineral
+7e222f47	Fanal penjat d'un ganxo
+68d64fe8	Torn
+474740ee	El gran pou
+0bf3d1de	Escala de mà
+2d1621c1	Pila de llibres
+a7f40c4c	Porta segellada amb cera
+e39f7741	Ploma gegant
+abdd9fd0	Rellotge de peu
+3b62f501	La sala de lectura dels pots
+d7fb72d3	L'escriptori del Col·leccionista
+e5ca7aa9	Carro de la caravana
+0d0145e6	El carro de Hollin, amb fanals penjats
+ba0532cd	Barana trencada
+727bdd3e	Pedra mil·liària gravada
+8584cdc7	D'on va venir la boira
+f0ca8c85	El santuari del rentat
+5bc41535	Riba de la Badia dels fanals
+9c635034	la costa on no arriba la llum
+80ff878b	onatge, una campana de boia que repica a contratemps, crits de gavina que s'aturen a mitges
+3fe8a2b7	verd, humit, sorollós
+0643efee	el bramul del salt d'aigua
+7f2a1da5	els focs que van perdre el ritme
+8e3a45df	respiració lenta i fonda de les escletxes, xiulets i espetecs
+857b2b82	la talaia sense ningú que doni l'avís
+ec0c493e	vent sobre el bruc, una campana esquerdada, trons
+465bff2a	la foscor sota el turó
+cc550814	degoteig, i un brunzit que canvia de nota a cada cristall
+5597b077	on els focs follets van perdre el seu lloc
+20029145	gairebé res: passos esmorteïts, la música s'esvaeix, una campana llunyana
+5700e752	Masmorra enfonsada
+f7a412e0	els noms sota el camí
+cbfdb08a	un murmuri greu, gairebé paraules; degoteig; cadenes
+a04b5175	Fort vell
+e6d0c63f	la fortalesa del Col·leccionista
+da227c00	estendards que espeteguen, el so esquerdat d'un corn
+bce364f4	Mines de l'eco
+778e89a3	les mines que retornen un eco equivocat
+341aa3bd	les teves passes que tornen un moment tard; vies que grinyolen
+34017304	L'Arxiu
+c4cac910	la casa del Col·leccionista
+e1ba9dfe	silenci, un rellotge que fa tic-tac, una ploma que grata en algun lloc
+bbce13da	El Mercat Silenciós
+6b731891	la caravana a la boira
+dbb12b80	la cançó de la Lark, suau, des del mig del cercle
+03628fa6	Els Esglaons Perduts
+2e53aa3b	el camí més enllà del Mirador
+afc5ee7d	vent sobre la neu, petits dringadissos de focs follets
+0a858c95	Pluja
+4ebc1824	Vapor
+3749c843	Tempesta
+c046a829	Degoteig
+142b5758	Vent
+f596e606	Pols
+ae12c6a0	Més cofres, un guardià més dur
+43b1a3d2	Una porta segellada
+779308a2	{0} targetes de veritat en trenquen els segells
+2d7806b9	Tres camins endavant
+a33f81b9	Un camí endavant
+c4bc5dd7	{0} cofres recordats
+7cee4ab5	Deixa-ho per ara
+ddc2ec18	Respon {0} targetes per trencar els segells.
+35b5fdbe	Segells: {0} de {1}
+735b3a00	Els segells aguanten. Tria un camí, o torna a provar els segells.

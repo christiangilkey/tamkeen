@@ -1,0 +1,143 @@
+5a2b7a05	Basa nga balas
+e9c45217	Baybayon nga graba
+69293a39	Lim-aw sa batoon
+5035143d	Tapok sa kelp
+0f20133e	Nabugnaw nga panit sa lava
+5033e048	Dalan sa nabugnaw nga lava, luwas lakwon.
+f7d9c4ba	Tubod sa mineral
+a7c0c13c	Sagbot nga heather
+c3f7e411	Yutang pit
+a046995e	Bakilid sa slate
+84af858a	Mabaw sa linaw
+dc92c710	Salog nga kristal
+2c5dae25	Kalmadong lim-aw
+47810f32	Hinay nga nagsiga sa kangitngit.
+222ef363	Lamakan
+d4529cfa	Agianang tabla
+b12c9a11	Tapok sa tambo
+045b3879	Itom nga tubig
+fbd1e9a8	Nabahang salog
+f41eb773	Rehas sa kanal
+de18aa0a	Nabuak nga batong salog
+7bdb0978	Mga guba
+cb8ff7bb	Nasunog nga salog
+eba3c971	Riles
+6d697fdc	Adunay kariton nga modagan niini kon motingog ang kampana.
+1f92a3da	Salog nga kahoy
+a53580d2	Ugat sa mineral
+4a89bdcb	Mga tabla nga namantsahan og tinta
+01dd3bec	Salog nga pergamino
+064305f2	Lim-aw sa tinta
+4d85230d	Gipig-ot nga yuta
+7684a02f	Nagasgas nga mga ang-ang
+dead2ed5	Tukod-higtanan sa sakayan
+13c041b3	Tukod sa pukot
+dd06e86e	Bubo sa banagan
+3872d340	Nasangad nga baroto
+a41120fc	Arko sa anod nga kahoy
+a57a312a	Salag sa kanaway
+0e9e2160	Itom nga bato sa nabanggang barko
+f625d7c9	Tuod sa pantalan
+0bf25f14	Ang nalunod nga Daang Pantalan
+8117fa0a	Tapok sa bato nga siga-timaan
+95f112ad	Ang Gamayng Kanaway, ang naguba nga sakayan ni Lou
+b173d9c0	Pangpang nga bato
+9d70b2f4	Ngilit sa lubak
+8d5fc26a	Nasunog nga kahoykahoy
+048c64cf	Hudno sa mga magkokolon
+569353ab	Tapok sa wala mahuman nga garapon
+897a8be1	Busay sa lava
+75f72e1a	Gun-ob nga bantayan
+3e89f00f	Pino nga gibawog sa hangin
+4787f3bc	Tapok sa bato
+f4477e8b	Puthaw nga sungkod
+9ef3e880	Ang dakong bantayan nga adunay dakong kampana
+abe447b0	Kampana sa bantayan
+109cfd3a	Kinulit nga slate
+bb243d99	Stalaktita
+ad78f311	Geode
+f0876888	Mga hilo sa ulod nga nagsiga
+f3188fec	Lawak sa geode
+2b10a653	Nagkanta nga kristal
+0455d4e4	Nagtindog nga bato
+9f3ed167	Nabuak nga arko
+d0f20082	Asul nga uhong
+4e9e0490	Nalunod nga estatwa
+e83dc00d	Lingin sa nagtindog nga mga bato
+82fdaa5a	Ang tunga nga garapon
+2f09e232	Ganghaan sa tubig
+05761038	Nalunod nga mga kandila
+fa72f69d	Alulod nga gargoyle
+ab2ce47d	Ang bungbong sa mga ngalan
+6d1ebef0	Ang bandera sa Tigkolekta
+4414dc45	Nabuak nga ganghaan
+8c99eba0	Kariton sa mga garapon
+44e04738	Budyong
+285d256b	Target nga dagami
+131cddeb	Ang torre sa Tigkolekta
+57e38441	Kariton sa minahan
+9fbed928	Tukod nga kahoy
+11c88075	Tapok sa mineral
+7e222f47	Parol sa kawit
+68d64fe8	Kabrestante
+474740ee	Ang dakong buho sa minahan
+0bf3d1de	Hagdan
+2d1621c1	Tapok sa libro
+a7f40c4c	Pultahan nga gisilyohan og talo
+e39f7741	Higanteng pluma
+abdd9fd0	Taas nga orasan
+3b62f501	Ang hawanan sa pagbasa sa mga garapon
+d7fb72d3	Ang lamesa sa Tigkolekta
+e5ca7aa9	Karwahe sa karaban
+0d0145e6	Ang karwahe ni Hollin, gisabitan og mga parol
+ba0532cd	Nabuak nga barandilya
+727bdd3e	Kinulit nga muhon
+8584cdc7	Diin naggikan ang gabon
+f0ca8c85	Ang shrine sa paghugas
+5bc41535	Baybayon sa Luok sa mga parol
+9c635034	ang baybayon nga dili maabot sa kahayag
+80ff878b	balod, kampana sa boya nga nagkalanting nga sayop sa tiyempo, tingog sa kanaway nga nahunong sa tunga
+3fe8a2b7	lunhaw, basa, saba
+0643efee	ang dahunog sa busay
+7f2a1da5	ang mga kalayo nga nawad-an sa ilang ritmo
+8e3a45df	hinay ug lawom nga pagginhawa gikan sa mga buho, sitsit ug lagatik
+857b2b82	ang bantayan nga wala nay mosinggit
+ec0c493e	hangin latas sa heather, liki nga kampana, dalugdog
+465bff2a	ang kangitngit ilalom sa bungtod
+cc550814	tulo, ug hagong nga mausab ang tono sa matag kristal
+5597b077	diin nawad-an sa ilang dapit ang mga santilmo
+20029145	hapit wala: hinay nga mga lakang, mohilom ang musika, layo nga kampana
+5700e752	Nalunod nga bilanggoan
+f7a412e0	ang mga ngalan ilalom sa dalan
+cbfdb08a	ubos nga hinagawhaw, hapit na mga pulong; tulo; mga kadena
+a04b5175	Daang kuta
+e6d0c63f	ang kuta sa Tigkolekta
+da227c00	mga bandera nga nagkapakpak, garaw nga tingog sa budyong
+bce364f4	Minahan sa alingawngaw
+778e89a3	ang mga minahan nga sayop ang alingawngaw
+341aa3bd	ang imong kaugalingong lakang nga mobalik nga nalangan og gamay; nagkagiyok nga riles
+34017304	Ang Arkibo
+c4cac910	ang balay sa Tigkolekta
+e1ba9dfe	kahilom, tiktak sa orasan, kagiskis sa pluma bisan asa
+bbce13da	Ang Hilom nga Merkado
+6b731891	ang karaban sa gabon
+dbb12b80	ang kanta ni Lark, hinay, gikan sa tunga sa lingin
+03628fa6	Ang Nawala nga mga Ang-ang
+2e53aa3b	ang dalan lapas sa Lantawanan
+afc5ee7d	hangin ibabaw sa niyebe, gagmay nga lagting sa santilmo
+0a858c95	Ulan
+4ebc1824	Alisngaw
+3749c843	Bagyo
+c046a829	Tulo
+142b5758	Hangin
+f596e606	Abog
+ae12c6a0	Mas daghang baul, mas lisod nga tigbantay
+43b1a3d2	Usa ka silyado nga pultahan
+779308a2	{0} ka tinuod nga card ang moguba sa mga silyo niini
+2d7806b9	Tulo ka dalan sa unahan
+a33f81b9	Usa ka dalan sa unahan
+c4bc5dd7	{0} ka baul ang nahinumduman
+7cee4ab5	Hunong sa una
+ddc2ec18	Tubaga ang {0} ka card aron gubaon ang mga silyo.
+35b5fdbe	Mga silyo: {0} sa {1}
+735b3a00	Lig-on pa ang mga silyo. Pilia ang usa ka dalan, o sulayi pag-usab ang mga silyo.

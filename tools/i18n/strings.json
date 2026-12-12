@@ -6600,6 +6600,11 @@
   "f": "web/js/components/creatorbar.js"
  },
  {
+  "id": "64fc2e52",
+  "k": "{0} signed in · {1} not signed in",
+  "f": "web/js/components/creatorbar.js"
+ },
+ {
   "id": "817b79b0",
   "k": "Creator",
   "f": "web/js/components/creatorbar.js"
@@ -6617,6 +6622,31 @@
  {
   "id": "a85a678b",
   "k": "Seen in the last day",
+  "f": "web/js/components/creatorbar.js"
+ },
+ {
+  "id": "8dee70bf",
+  "k": "Signed in, today",
+  "f": "web/js/components/creatorbar.js"
+ },
+ {
+  "id": "a5c73a77",
+  "k": "Not signed in, today",
+  "f": "web/js/components/creatorbar.js"
+ },
+ {
+  "id": "554e55db",
+  "k": "Not signed in, by day",
+  "f": "web/js/components/creatorbar.js"
+ },
+ {
+  "id": "1ee17a4b",
+  "k": "Devices that used Tamkeen without signing in to Friends, counted with a random code that changes every day: no names, no accounts. \"Sync only\" means signed in to Google for syncing but not to Friends. Days are UTC.",
+  "f": "web/js/components/creatorbar.js"
+ },
+ {
+  "id": "49d1c5f5",
+  "k": "{0} ({1} sync only)",
   "f": "web/js/components/creatorbar.js"
  },
  {
@@ -6702,6 +6732,11 @@
  {
   "id": "80cbed25",
   "k": "{0} online",
+  "f": "web/js/components/creatorbar.js"
+ },
+ {
+  "id": "53bad2a9",
+  "k": "{0} not signed in",
   "f": "web/js/components/creatorbar.js"
  },
  {
@@ -17800,9 +17835,874 @@
   "f": "web/js/fixes.js"
  },
  {
+  "id": "5a2b7a05",
+  "k": "Wet sand",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "6d4397ac",
+  "k": "A little slower.",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "e9c45217",
+  "k": "Shingle",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "f64ebe53",
+  "k": "A little faster. Stone creatures hit harder and defend better.",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "69293a39",
+  "k": "Rock pool",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "5035143d",
+  "k": "Kelp bed",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "aeb8680c",
+  "k": "Much slower. Tide creatures wade through it more easily.",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "0f20133e",
+  "k": "Cooled crust",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "5033e048",
+  "k": "A path of cooled lava, safe to walk.",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "f7d9c4ba",
+  "k": "Mineral spring",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "a7c0c13c",
+  "k": "Heather",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "c3f7e411",
+  "k": "Peat",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "a046995e",
+  "k": "Slate shelf",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "84af858a",
+  "k": "Tarn shallows",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "dc92c710",
+  "k": "Crystal floor",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "2c5dae25",
+  "k": "Still pool",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "47810f32",
+  "k": "Glows softly in the dark.",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "222ef363",
+  "k": "Marsh",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "d4529cfa",
+  "k": "Boardwalk",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "b12c9a11",
+  "k": "Reed bed",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "045b3879",
+  "k": "Black water",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "fbd1e9a8",
+  "k": "Flooded floor",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "f41eb773",
+  "k": "Drain grate",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "de18aa0a",
+  "k": "Broken flagstones",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "7bdb0978",
+  "k": "Rubble",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "cb8ff7bb",
+  "k": "Scorched floor",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "eba3c971",
+  "k": "Rails",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "6d697fdc",
+  "k": "A cart runs along these when the bell rings.",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "1f92a3da",
+  "k": "Timber floor",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "a53580d2",
+  "k": "Ore vein",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "4a89bdcb",
+  "k": "Ink-stained boards",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "01dd3bec",
+  "k": "Parchment floor",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "064305f2",
+  "k": "Ink pool",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "9c4cd273",
+  "k": "Shelves",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "4d85230d",
+  "k": "Packed earth",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "7684a02f",
+  "k": "Worn steps",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "dead2ed5",
+  "k": "Mooring post",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "13c041b3",
+  "k": "Net pole",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "dd06e86e",
+  "k": "Lobster pot",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "3872d340",
+  "k": "Beached rowboat",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "a41120fc",
+  "k": "Driftwood arch",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "a57a312a",
+  "k": "Gull nest",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "0e9e2160",
+  "k": "Black wreck-rock",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "f625d7c9",
+  "k": "Harbour stump",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "0bf25f14",
+  "k": "The drowned Old Harbour",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "8117fa0a",
+  "k": "Beacon cairn",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "95f112ad",
+  "k": "The Little Gull, Lou's wreck",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "b173d9c0",
+  "k": "Crag",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "9d70b2f4",
+  "k": "Basin rim",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "8d5fc26a",
+  "k": "Charred shrub",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "048c64cf",
+  "k": "Potters' kiln",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "569353ab",
+  "k": "Stack of unfinished jars",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "897a8be1",
+  "k": "Lava fall",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "75f72e1a",
+  "k": "Ruined watchtower",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "3e89f00f",
+  "k": "Wind-bent pine",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "4787f3bc",
+  "k": "Cairn",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "f4477e8b",
+  "k": "Iron rod",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "9ef3e880",
+  "k": "Great watchtower with the great bell",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "abe447b0",
+  "k": "Watch bell",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "109cfd3a",
+  "k": "Carved slate",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "bb243d99",
+  "k": "Stalactite",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "ad78f311",
+  "k": "Geode",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "f0876888",
+  "k": "Glow-worm threads",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "f3188fec",
+  "k": "Geode chamber",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "2b10a653",
+  "k": "Singing crystal",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "0455d4e4",
+  "k": "Standing stone",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "9f3ed167",
+  "k": "Broken arch",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "d0f20082",
+  "k": "Blue caps",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "4e9e0490",
+  "k": "Sunken statue",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "e83dc00d",
+  "k": "Ring of standing stones",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "82fdaa5a",
+  "k": "The half jar",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "2f09e232",
+  "k": "Sluice gate",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "05761038",
+  "k": "Drowned candles",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "fa72f69d",
+  "k": "Gargoyle spout",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "ab2ce47d",
+  "k": "The name wall",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "6d1ebef0",
+  "k": "The Collector's banner",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "4414dc45",
+  "k": "Broken gate",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "8c99eba0",
+  "k": "Cart of jars",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "44e04738",
+  "k": "Signal horn",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "285d256b",
+  "k": "Straw target",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "131cddeb",
+  "k": "The Collector's keep",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "57e38441",
+  "k": "Mine cart",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "9fbed928",
+  "k": "Timber prop",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "11c88075",
+  "k": "Ore heap",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "7e222f47",
+  "k": "Lantern on a hook",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "68d64fe8",
+  "k": "Winch",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "474740ee",
+  "k": "The great shaft",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "0bf3d1de",
+  "k": "Ladder",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "2d1621c1",
+  "k": "Book stack",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "7fb7ad8a",
+  "k": "Word jar",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "a7f40c4c",
+  "k": "Wax-sealed door",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "e39f7741",
+  "k": "Giant quill",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "abdd9fd0",
+  "k": "Tall clock",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "3b62f501",
+  "k": "The reading hall of jars",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "d7fb72d3",
+  "k": "The Collector's desk",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "e5ca7aa9",
+  "k": "Caravan wagon",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "0d0145e6",
+  "k": "Hollin's wagon, hung with lanterns",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "ba0532cd",
+  "k": "Broken railing",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "727bdd3e",
+  "k": "Carved milestone",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "8584cdc7",
+  "k": "Where the fog came from",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "f0ca8c85",
+  "k": "The washing shrine",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "5bc41535",
+  "k": "Lantern bay shore",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "9c635034",
+  "k": "the coast the light can't reach",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "80ff878b",
+  "k": "surf, a buoy bell clanking off-beat, gull cries that stop halfway",
+  "f": "web/js/game/advareas.js"
+ },
+ {
   "id": "517e481e",
   "k": "Willow falls",
-  "f": "web/js/game/advbattle.js"
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "3fe8a2b7",
+  "k": "green, wet, loud",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "0643efee",
+  "k": "the falls' roar",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "f626d5b6",
+  "k": "Ember springs",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "7f2a1da5",
+  "k": "the fires that lost their rhythm",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "8e3a45df",
+  "k": "slow deep breathing from the vents, hiss and crackle",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "8b782b22",
+  "k": "Stormwatch tarn",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "857b2b82",
+  "k": "the watch with no one to call it",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "ec0c493e",
+  "k": "wind across the heather, a cracked bell, thunder",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "3d8601d3",
+  "k": "Crystal grotto",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "465bff2a",
+  "k": "the dark under the hill",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "cc550814",
+  "k": "drips, and a hum that changes note past each crystal",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "e94afe39",
+  "k": "Mistmere",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "5597b077",
+  "k": "where the wisps lost their places",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "20029145",
+  "k": "almost none: muffled steps, the music drops away, a far bell",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "5700e752",
+  "k": "Sunken dungeon",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "f7a412e0",
+  "k": "the names under the road",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "cbfdb08a",
+  "k": "a low murmur, almost words; dripping; chains",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "a04b5175",
+  "k": "Old fort",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "e6d0c63f",
+  "k": "the Collector's stronghold",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "da227c00",
+  "k": "banners snapping, a horn's crackling noise",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "bce364f4",
+  "k": "Echo mines",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "778e89a3",
+  "k": "the mines that echo the wrong thing",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "341aa3bd",
+  "k": "your own footsteps coming back a moment late; rails creaking",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "34017304",
+  "k": "The Archive",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "c4cac910",
+  "k": "the Collector's house",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "e1ba9dfe",
+  "k": "silence, a clock ticking, a pen scratching somewhere",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "bbce13da",
+  "k": "The Quiet Market",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "6b731891",
+  "k": "the caravan in the fog",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "dbb12b80",
+  "k": "Lark's song, soft, from the middle of the ring",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "03628fa6",
+  "k": "The Lost Steps",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "2e53aa3b",
+  "k": "the road beyond the Overlook",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "afc5ee7d",
+  "k": "wind over snow, small wisp chimes",
+  "f": "web/js/game/advareas.js"
+ },
+ {
+  "id": "b9881ac7",
+  "k": "Not found yet",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
+  "id": "3d83a94d",
+  "k": "Ready again {0} s after use",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
+  "id": "91748f9e",
+  "k": "Replaces every {0} you carry",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
+  "id": "da4249ea",
+  "k": "Seen, not taken yet",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
+  "id": "e6ca3420",
+  "k": "Relics",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
+  "id": "8140ca84",
+  "k": "Item book",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
+  "id": "fadb8f88",
+  "k": "{0} of {1} found",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
+  "id": "83858e92",
+  "k": "1 run",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
+  "id": "17134d21",
+  "k": "{0} runs",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
+  "id": "a119f600",
+  "k": "deepest run: 1 area",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
+  "id": "143d2083",
+  "k": "deepest run: {0} areas",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
+  "id": "86bd2087",
+  "k": "the Word Collector beaten once",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
+  "id": "2a12f19e",
+  "k": "the Word Collector beaten {0} times",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
+  "id": "bfe09c62",
+  "k": "Items you find on an Adventure run are kept here, with a line of their story.",
+  "f": "web/js/game/advbook-ui.js"
+ },
+ {
+  "id": "0a858c95",
+  "k": "Rain",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "4ebc1824",
+  "k": "Steam",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "3749c843",
+  "k": "Storm",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "c046a829",
+  "k": "Drips",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "bae15ef8",
+  "k": "Fog",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "142b5758",
+  "k": "Wind",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "f596e606",
+  "k": "Dust",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "9c8238f6",
+  "k": "Snow",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "01ba255e",
+  "k": "A road under fog",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "ae12c6a0",
+  "k": "More chests, a harder guardian",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "43b1a3d2",
+  "k": "A sealed door",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "779308a2",
+  "k": "{0} real cards break its seals",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "2d7806b9",
+  "k": "Three roads on",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "a33f81b9",
+  "k": "One road on",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "57d7efd9",
+  "k": "Two roads on",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "c4bc5dd7",
+  "k": "{0} chests remembered",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "e792a853",
+  "k": "Switch your words?",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "7cee4ab5",
+  "k": "Stop for now",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "ddc2ec18",
+  "k": "Answer {0} cards to break the seals.",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "2906e650",
+  "k": "Too quick to count: take a moment with each card.",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "35b5fdbe",
+  "k": "Seals: {0} of {1}",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "735b3a00",
+  "k": "The seals hold. Pick a road, or try the seals again.",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "a644ec5d",
+  "k": "Your words couldn't be loaded. Try again in a moment.",
+  "f": "web/js/game/advdoors-ui.js"
  },
  {
   "id": "695bad88",
@@ -17810,8 +18710,28 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "63800302",
-  "k": "Willow falls is clear.",
+  "id": "1e48242e",
+  "k": "The run is won: the fog lifts here.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "44fcc344",
+  "k": "The Waystone remembers two roads. The run is saved here: you can stop and carry on later.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "ea393e90",
+  "k": "On to the doors",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "95686558",
+  "k": "New run",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "e1faa7c9",
+  "k": "{0} is clear.",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -17852,11 +18772,6 @@
  {
   "id": "3236feec",
   "k": "Satchel: {0} of {1}",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "a644ec5d",
-  "k": "Your words couldn't be loaded. Try again in a moment.",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -17905,8 +18820,13 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "403e8a36",
-  "k": "The Si'lat has come!",
+  "id": "a87b0456",
+  "k": "{0} has come!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "41f464fb",
+  "k": "The guardian has come!",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -17915,13 +18835,38 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "2906e650",
-  "k": "Too quick to count: take a moment with each card.",
+  "id": "2567d5e9",
+  "k": "Dodged!",
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "2567d5e9",
-  "k": "Dodged!",
+  "id": "70e544ff",
+  "k": "Shrugged off!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "c3e16480",
+  "k": "Back on its feet!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "670faefb",
+  "k": "Time slows…",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "1237ccb0",
+  "k": "Unseen!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "bcd5bdad",
+  "k": "The fog clears: the map shows.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "7064e353",
+  "k": "They scatter!",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -17945,6 +18890,16 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "8ccff128",
+  "k": "{0}: ready in {1} s",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "88c1fba4",
+  "k": "Use {0}: {1}",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "ff05cb8f",
   "k": "Wake the Waystone · {0} cards",
   "f": "web/js/game/adventure-ui.js"
@@ -17965,11 +18920,6 @@
   "f": "web/js/game/adventure.js"
  },
  {
-  "id": "bae15ef8",
-  "k": "Fog",
-  "f": "web/js/game/adventure.js"
- },
- {
   "id": "86490dc9",
   "k": "Thick fog",
   "f": "web/js/game/adventure.js"
@@ -17987,231 +18937,6 @@
  {
   "id": "47e17523",
   "k": "The Forgetting",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "7de90a65",
-  "k": "Common",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "471e133c",
-  "k": "Pebble charm",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "37402cba",
-  "k": "+6% attack",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "b3ca293e",
-  "k": "+6% attack a copy",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "900c1bc8",
-  "k": "Thick hide",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "438fcd34",
-  "k": "+8% health",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "e888e4f4",
-  "k": "+8% health a copy",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "b14f43e1",
-  "k": "Quick sandals",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "2d11876a",
-  "k": "+7% walking speed",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "3b45b51d",
-  "k": "+7% a copy",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "31f763da",
-  "k": "Lucky feather",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "b72d7932",
-  "k": "A chance to dodge a foe's attack",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "6c74c76a",
-  "k": "less each copy, never every time",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "dd6b7310",
-  "k": "Whetstone",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "66b8e556",
-  "k": "Held (heavy) moves fill faster",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "00d759cd",
-  "k": "Cooling leaf",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "78fcb481",
-  "k": "Moves are ready again sooner",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "441a8e4e",
-  "k": "cooldowns × 0.94 a copy",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "9f97997e",
-  "k": "Tinder pouch",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "067a328d",
-  "k": "8% chance a hit sets the foe burning",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "e7dc8bf3",
-  "k": "+8% a copy",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "af9be27f",
-  "k": "Tide shell",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "69561114",
-  "k": "A creature stepping in gets a shield",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "8efc9411",
-  "k": "+10% of its health a copy",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "c4d42aee",
-  "k": "Moth jar",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "8de03d1d",
-  "k": "Picking up letters heals 1%",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "52a19203",
-  "k": "+1% a copy",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "1d3e7431",
-  "k": "Muffle scarf",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "ec45147e",
-  "k": "The first hit after 6 s untouched does less",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "0bb5cb6d",
-  "k": "Root boots",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "fdbe4e62",
-  "k": "Standing still for 1 s: +10% defence",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "b329ae9c",
-  "k": "+10% a copy",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "7f7ab6d7",
-  "k": "Hint pouch",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "be19848f",
-  "k": "Hint cards turn up more often",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "c8197155",
-  "k": "+25% a copy",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "7312a57e",
-  "k": "Ink drop",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "cc105744",
-  "k": "Foes you hit take +5% from you",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "a3489fc7",
-  "k": "+5% a copy",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "2ef3d390",
-  "k": "Trail map",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "f353582d",
-  "k": "The map shows satchels and the Waystone",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "76828ff0",
-  "k": "and the foes, from 2 copies",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "2cb7c2c6",
-  "k": "Kettle",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "0f8b5844",
-  "k": "Heal 8% after each foe you beat",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "822a54fc",
-  "k": "Bright button",
-  "f": "web/js/game/adventure.js"
- },
- {
-  "id": "8983e64a",
-  "k": "Beaten foes sometimes drop an item",
   "f": "web/js/game/adventure.js"
  },
  {
@@ -18333,6 +19058,1616 @@
   "id": "9a1e6362",
   "k": "The Si'lat",
   "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "7de90a65",
+  "k": "Common",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "630e0b25",
+  "k": "Uncommon",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b7e89165",
+  "k": "Legendary",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "6809e874",
+  "k": "Guardian",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "e738c7d8",
+  "k": "Echo",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "471e133c",
+  "k": "Pebble charm",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "37402cba",
+  "k": "+6% attack",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b3ca293e",
+  "k": "+6% attack a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "f5214aa0",
+  "k": "A river pebble on a cord, smooth from a hundred years of thumbs.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "900c1bc8",
+  "k": "Thick hide",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "438fcd34",
+  "k": "+8% health",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "e888e4f4",
+  "k": "+8% health a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "9b88cc18",
+  "k": "Tanned by Suri's mother. \"Thick hide, warm heart.\"",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b14f43e1",
+  "k": "Quick sandals",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "2d11876a",
+  "k": "+7% walking speed",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "3b45b51d",
+  "k": "+7% a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "0a40add9",
+  "k": "Woven of willow grass. They remember every road they walked.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "31f763da",
+  "k": "Lucky feather",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b72d7932",
+  "k": "A chance to dodge a foe's attack",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "6c74c76a",
+  "k": "less each copy, never every time",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "971334ab",
+  "k": "A fog gull's feather, from before it forgot its call.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "dd6b7310",
+  "k": "Whetstone",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "66b8e556",
+  "k": "Held (heavy) moves fill faster",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "9720d0c9",
+  "k": "From the Ember springs kilns. It sharpens a move the way you sharpen a word: by use.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "00d759cd",
+  "k": "Cooling leaf",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "78fcb481",
+  "k": "Moves are ready again sooner",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "441a8e4e",
+  "k": "cooldowns × 0.94 a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "ce7c094e",
+  "k": "A willow leaf that is always wet with spray.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "9f97997e",
+  "k": "Tinder pouch",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "067a328d",
+  "k": "8% chance a hit sets the foe burning",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "e7dc8bf3",
+  "k": "+8% a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "25c004c2",
+  "k": "Ebb keeps one for the lamp. This is her spare.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "af9be27f",
+  "k": "Tide shell",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "69561114",
+  "k": "A creature stepping in gets a shield",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "8efc9411",
+  "k": "+10% of its health a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "4104cfd4",
+  "k": "Hold it to your ear: the sea says your name.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "c4d42aee",
+  "k": "Moth jar",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "8de03d1d",
+  "k": "Picking up letters heals 1%",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "52a19203",
+  "k": "+1% a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "97e68d02",
+  "k": "The moths in it eat dust, not words. Clem says they're friends.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "1d3e7431",
+  "k": "Muffle scarf",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "ec45147e",
+  "k": "The first hit after 6 s untouched does less",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b4e31e48",
+  "k": "Mae knitted it. \"Wear a scarf!\"",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "0bb5cb6d",
+  "k": "Root boots",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "fdbe4e62",
+  "k": "Standing still for 1 s: +10% defence",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b329ae9c",
+  "k": "+10% a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "9de5b6dc",
+  "k": "Clem's garden boots. Stand still long enough and they sprout.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "7f7ab6d7",
+  "k": "Hint pouch",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "be19848f",
+  "k": "Hint cards turn up more often",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "c8197155",
+  "k": "+25% a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "7e3416f3",
+  "k": "Tuck's secrets, sewn shut. Only a hint gets out.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "7312a57e",
+  "k": "Ink drop",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "cc105744",
+  "k": "Foes you hit take +5% from you",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "a3489fc7",
+  "k": "+5% a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "046e0c8a",
+  "k": "The Collector's own ink. It marks whatever it touches as owned.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "2ef3d390",
+  "k": "Trail map",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "f353582d",
+  "k": "The map shows satchels and the Waystone",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "76828ff0",
+  "k": "and the foes, from 2 copies",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "e6b67da5",
+  "k": "Drawn by Lou, long ago, before he stopped walking.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "2cb7c2c6",
+  "k": "Kettle",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "0f8b5844",
+  "k": "Heal 8% after each foe you beat",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "9fd1414c",
+  "k": "Tuck's old travel kettle. It still whistles the first notes of a song.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "822a54fc",
+  "k": "Bright button",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "8983e64a",
+  "k": "Beaten foes sometimes drop an item",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "f0abe2b7",
+  "k": "Off Bo's herald coat. Magpies follow it anywhere.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "6315bbc6",
+  "k": "Echo bell",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "d098c0b5",
+  "k": "Held moves ring again 0.5 s later for 20%",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "fcb8c708",
+  "k": "+20% a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "1f16c724",
+  "k": "The Echo mines' bell. It answers a moment late.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "c6de1e33",
+  "k": "Thorn vest",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "0e00e10a",
+  "k": "15% of the damage you take goes back to the foe",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "5456a452",
+  "k": "+15% a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "c7ed4d40",
+  "k": "Grown, not sewn. Suri won't touch it.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b7b11d09",
+  "k": "Second wind",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "eaf992a1",
+  "k": "When a creature faints, the next comes in with a shield",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "1fbf92c9",
+  "k": "+20% of its health a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "905036cb",
+  "k": "A Wayfarer's whistle: one blow and someone comes running.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b051d67e",
+  "k": "Glyph chalk",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "a3516af3",
+  "k": "one glyph fewer a copy (5, 4, 3...)",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "700c27d1",
+  "k": "Muffle letters drawn on a paw. They light when you're right.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "0ebd9c18",
+  "k": "Wanderer's lantern",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "f4d6c8f6",
+  "k": "A hint card at the start of each fight; picking one up heals 5%",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "9dc0139a",
+  "k": "+5% healing a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "65005292",
+  "k": "Every Wayfarer carries one. The light is for the next traveller.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "02d43a9f",
+  "k": "Fog lantern",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b348e6a7",
+  "k": "Satchels show the item inside before you open them",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b76dbb2f",
+  "k": "and the map shows them, from 2 copies",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "c6cfb7e6",
+  "k": "Its glass was ground at the Crystal grotto. Fog doesn't like crystal.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "c29fb0cd",
+  "k": "Herald's horn",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "de60c842",
+  "k": "After each foe you beat: +25% speed and attack for 6 s",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "c12714dd",
+  "k": "3 s longer a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "c6c708ec",
+  "k": "Bo's second-best horn. \"Listen! Listen!\"",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b898f222",
+  "k": "Steady hands",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "ee798f06",
+  "k": "Aim moments last 0.3 s longer",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "ae17fefe",
+  "k": "+0.3 s a copy, up to +1.2 s",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "10a7bd8c",
+  "k": "Dory's carving gloves. Measure twice.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "9bb72e4e",
+  "k": "Spring water",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "9a108888",
+  "k": "Healing ground heals double; burning ground hurts half",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "4c50056b",
+  "k": "× 2 again a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "a0d47ed1",
+  "k": "Wellspring water, carried in a gourd.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "0d4efa2d",
+  "k": "Wayfarer's pack",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "6ec7d911",
+  "k": "A satchel sometimes holds two items",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "0182b6a5",
+  "k": "Wick's old pack, patched many times. There is always room.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "dcd73aa4",
+  "k": "Bargain ribbon",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "94c89f7a",
+  "k": "Everything costs 15% fewer letters",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "55b5caa9",
+  "k": "Tied on by Hollin. \"For a friend of the road.\"",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "f264ab48",
+  "k": "Static coil",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "4210a69e",
+  "k": "Your hits jump to a second foe close by for 35%",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "484a8f40",
+  "k": "+35% a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "edbe60ad",
+  "k": "A spring from the fort's signal horn. It still crackles.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "34789e82",
+  "k": "Phoenix plume",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "1c41c9c3",
+  "k": "Once an area, a creature that would faint stays up with 40% health",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "bf39b1c8",
+  "k": "one more time an area a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "10c255a1",
+  "k": "Shed by the Phoenix fish of the hot spring, once a century.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "c29209c7",
+  "k": "Storm crown",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "7a55a3b4",
+  "k": "Every 4th hit calls lightning for 150%",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "d0ddae78",
+  "k": "+100% a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "6424d28c",
+  "k": "The watchmen's captain wore it on the tallest tower.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "77047c69",
+  "k": "Leviathan scale",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "560e8d08",
+  "k": "+40% health; hits smaller than 5% of your health do nothing",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "348e9bce",
+  "k": "+40% health a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "ec383194",
+  "k": "One scale of the bay's old guardian. It is warm, like a hand.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "d2462836",
+  "k": "Scholar's quill",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "20dac959",
+  "k": "Every real card you answer this run: +2% to all stats (up to 30 cards)",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "0805b3d7",
+  "k": "+2% a card a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "657ca23d",
+  "k": "The pen the Collector wrote his first list with. It prefers you.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "458bde7e",
+  "k": "Twin shadow",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "1cb708a9",
+  "k": "Each move also fires a shadow copy at 60%",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "66de40a3",
+  "k": "+30% a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b6248f08",
+  "k": "A Nasnas's missing half is out there. Is this it?",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "fbae825f",
+  "k": "Ember heart",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "7e13230a",
+  "k": "Burning foes burn twice as fast",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "a02f4fb7",
+  "k": "What's left of an ember tick's coal bed, and still beating.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "eb4de550",
+  "k": "Seed of ages",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "f994881d",
+  "k": "In a fight, heal 1.5% a second",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "c1d5aaae",
+  "k": "From the oldest willow at the falls. It has seen everything.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "dc8b8170",
+  "k": "Moon halo",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "75b49634",
+  "k": "Once a fight, under 25% health, time slows for 2 s",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "6a2b7b44",
+  "k": "1 s longer a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "96c0eea9",
+  "k": "Moon lilies close round you like a hand.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "df1268f3",
+  "k": "Si'lat thorn",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "a57aed24",
+  "k": "Every 8 s, a hit roots the foe for 1 s",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "894125e1",
+  "k": "+0.5 s a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "0ed751b5",
+  "k": "It calls your name in her voice. Don't answer.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "3d5f4920",
+  "k": "Ifrit cinder",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "de868358",
+  "k": "Held moves leave a patch of fire",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "4068429f",
+  "k": "a hotter patch a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "d5a11dd5",
+  "k": "A crumb of the first flame. It wants to go home to the tower.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "fa0c0b14",
+  "k": "Marid stopper",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "907ab672",
+  "k": "Held hits stun the foe briefly",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b535eb90",
+  "k": "+0.3 s a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "94635b70",
+  "k": "The bottle's stopper. The storm inside is listening.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "04c59306",
+  "k": "Half shadow",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "65dc1171",
+  "k": "After a dodge, foes lose sight of you for 1.5 s",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "295a043f",
+  "k": "+0.75 s a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "4c456961",
+  "k": "Half of something, looking for its other half.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "ab683173",
+  "k": "Leviathan wake",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "f6afcc54",
+  "k": "A creature stepping in sends a wave that pushes foes away",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "01496c9e",
+  "k": "a wider wave a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b3d2b1bc",
+  "k": "The bay remembers which way is home.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "908dd818",
+  "k": "Geode core",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "65b4d8ec",
+  "k": "+20% defence; crystal shards throw a share of each hit back",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "8ca12475",
+  "k": "The warden's oldest crystal. A word has gone hard inside it.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "61ae353e",
+  "k": "Collector's jar",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "6451991d",
+  "k": "+50% attack",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "1120dce4",
+  "k": "+50% a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "f2a623c6",
+  "k": "Empty. It wants to be full.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "5fcc4f6e",
+  "k": "Battle questions give 3 s, not 5",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "dc0a50b5",
+  "k": "Hollow bell",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "6d066b36",
+  "k": "All healing × 2",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "58767257",
+  "k": "It rings with no sound.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "dce5b4a9",
+  "k": "Ground never heals you",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "a6d3ebdc",
+  "k": "Glass lantern",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "8eadd8ad",
+  "k": "Double damage",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "92d55809",
+  "k": "Bright, and very easy to break.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "0da2b3aa",
+  "k": "Half health (halved again a copy)",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b6af67a4",
+  "k": "Whispering map",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "523737de",
+  "k": "The whole area shows on the map",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "fa07d6d7",
+  "k": "It tells you everything, and asks a little too much.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "ae58c693",
+  "k": "Chests cost 50% more letters",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "8fe1603f",
+  "k": "Hush stone",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "511c8e90",
+  "k": "Foes can't use their signature attack",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "377b91dc",
+  "k": "A hush moth's egg, cold as a coin.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "d2ecf306",
+  "k": "Nor can you use your fourth move",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "fb3833a5",
+  "k": "Unwritten page",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "00179a59",
+  "k": "+2% attack for every foe beaten this run",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "059252f5",
+  "k": "+2% a foe a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "ecb73ce9",
+  "k": "Pages fill. So does the fog.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "27dc02f8",
+  "k": "The fog clock runs 30% faster",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "eea334df",
+  "k": "Echo of the pebble",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "aa83a5bf",
+  "k": "Every 5th hit does +60%",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "cbe98a40",
+  "k": "+60% a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "0d592015",
+  "k": "The pebble, remembered wrongly, and better.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "81455033",
+  "k": "Echo of the feather",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "5a1793da",
+  "k": "A chance to dodge, and a dodge sends the hit back",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "2fb91576",
+  "k": "The gull remembered its call, and now it shouts.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "19bcfc58",
+  "k": "Echo of the kettle",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "3584ad73",
+  "k": "After each foe you beat, heal 2% for each foe still in the area",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "c634bc5b",
+  "k": "+2% a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "bd721cee",
+  "k": "The kettle whistles for everyone still out there.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "0d7b1f87",
+  "k": "Echo of the scarf",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "a521c82f",
+  "k": "After 6 s untouched, your next hit does +100%",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "3c072861",
+  "k": "Mae's scarf, knitted in a jar. Tighter.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "d8b797af",
+  "k": "Echo of the tinder",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "bd06dedf",
+  "k": "Held moves always set the foe burning, and burns last 3 × longer",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "e05603be",
+  "k": "a hotter burn a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "213f8255",
+  "k": "One spark, kept a long time.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "e34de069",
+  "k": "Brazier flask",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "ab03e119",
+  "k": "Heal 30%",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "30807349",
+  "k": "Hazel fills it with soup, but it works with anything warm.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "5922f068",
+  "k": "Storm bottle",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "8d03d531",
+  "k": "Lightning strikes the nearest foe",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "c0a9b663",
+  "k": "A thunderstorm, corked on the tallest tower.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "e12c80cb",
+  "k": "Fog bell",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "42e49cd9",
+  "k": "The fog clears: the whole map shows for 20 s",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b147f033",
+  "k": "Rung from the lighthouse when the fog came in. Nobody heard it.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "0ff41141",
+  "k": "Muffle whistle",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "4e8f7d7a",
+  "k": "A Muffle drops you a hint card",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "965c221c",
+  "k": "Blow it, and somebody small comes running with a clue.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "fcc1b570",
+  "k": "Hourglass",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "c4289a5f",
+  "k": "The fog clock slows for 20 s",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "1eb9fa00",
+  "k": "Lou's sand-glass. He says the sand runs slower when you're not looking.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "0f5b85a2",
+  "k": "Rope",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "6dc9ea80",
+  "k": "Walk out of a fight that is going badly",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "c3aa1ab8",
+  "k": "Every Wayfarer ties one on. You never know which way home is.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "6867e600",
+  "k": "Relic",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "54b91daf",
+  "k": "The coast the light can't reach.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "146ea8ce",
+  "k": "The garden nobody tends.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "bc927854",
+  "k": "The fires that lost their rhythm.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "69ed5fab",
+  "k": "The watch with no one to call it.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "1f63ab1d",
+  "k": "The dark under the hill.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "3e3e7dbb",
+  "k": "Where the wisps lost their places.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "f74f0329",
+  "k": "The names under the road.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "144ff441",
+  "k": "The Collector's stronghold.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "b604407b",
+  "k": "The mines that echo the wrong thing.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "2d73dd4c",
+  "k": "Mind the shelves. Everything here is kept.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "9aaf6c5a",
+  "k": "Lanterns in the fog. Someone is singing.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "ce677481",
+  "k": "The road beyond the Overlook. Wisps sit on every step.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "981fc0a6",
+  "k": "The fog is thin tonight. The road is open.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "bac99bbd",
+  "k": "Your team is ready. The fog is waiting.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "6e577640",
+  "k": "Bix lights a lantern for you. Go, and come back.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "570cbfb2",
+  "k": "The Waystone says its name again.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "98b3fd93",
+  "k": "The stone remembers. Two roads wake.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "1cb8b84c",
+  "k": "Real words, said aloud: the fog lets go of the stone.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "85574c10",
+  "k": "Two roads remember their names. Choose one.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "13997ac6",
+  "k": "This road's name is still under fog.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "66b04b7d",
+  "k": "A sealed road. Three real words will open it.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "a7354a15",
+  "k": "The fog draws back. The road goes on.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "2eedb0e8",
+  "k": "The Waystone will remember where you stopped.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "b28616c3",
+  "k": "The fog closes behind you. Your creatures are safe at home.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "9092e5b8",
+  "k": "The words you said tonight are still yours.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "3e6a0d51",
+  "k": "The fog keeps the road. It can't keep what you learned.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "c5b70ef0",
+  "k": "A jar breaks. A word flies home to the village.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "05d0462e",
+  "k": "He is gone again, but one word is free.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "5b8962fe",
+  "k": "The shrine's water still runs clear. Wash one fog-touched thing.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "8bd22edd",
+  "k": "The fog lets go of it.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "548d020b",
+  "k": "A traveller, in my house? Mind the shelves. Everything here is kept.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "276cfd38",
+  "k": "Careless. You will lose them. Everyone does.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "9ae1badc",
+  "k": "You keep them in your head? Heads forget. Jars don't.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "22296a6e",
+  "k": "So many. And still you say them every day. Why?",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "e5a1b792",
+  "k": "They are not asleep in you at all. ...How?",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "460b09a3",
+  "k": "You again. You still say them out loud, I see.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "3c68817d",
+  "k": "Ten times. I have stopped counting jars and started counting you.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "77fd08d0",
+  "k": "Every jar you break, I fill again. I have ink. I have time.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "1567a9ef",
+  "k": "Stop! That one was a lullaby. Do you know how rare...?",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "8137ce0c",
+  "k": "That label... the fog has eaten it. What was in that jar?",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "1d59aef1",
+  "k": "No!",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "8e3b8d1d",
+  "k": "Careful. It is very old.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "aa9ab987",
+  "k": "That was mine to keep.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "45bb927f",
+  "k": "Put it down.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "56474600",
+  "k": "Words always find their way home... but I collect faster.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "2abae510",
+  "k": "Fly home, then, little word. I will find another.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "724f60e7",
+  "k": "Ten words, said again. I don't understand you. I will.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "c7e20755",
+  "k": "Rest. I will keep your words safe for you.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "fe468030",
+  "k": "Deeper? The fog is hungrier down there. Even I don't go.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "babc90dd",
+  "k": "Old beacon cairns stand cold along this shore.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "1b5b7d4c",
+  "k": "A cairn catches light.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "95bc4ad9",
+  "k": "The beacon chain burns again! Something washed up where it points.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "388512c5",
+  "k": "The wreck creaks. Something rattles in its hold.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "39053b60",
+  "k": "The Little Gull's hold opens: Lou left a satchel here.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "bb3ca6ce",
+  "k": "Warm air breathes from a crack in the rock. Something guards it.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "969127b0",
+  "k": "The way into the lava tube is clear: a satchel waits inside.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "3767d66a",
+  "k": "The potters' kiln is still warm.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "14313065",
+  "k": "Behind the kiln's door: a satchel, kept dry.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "f64c5581",
+  "k": "Watch bells, and a slate carved with marks. Ring them in its order.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "88151403",
+  "k": "The bell rings true.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "17e99003",
+  "k": "That bell isn't next. Look at the marks and try another.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "67f30623",
+  "k": "The bells ring together: the watch remembers, and leaves you a satchel.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "d793ec0b",
+  "k": "Something keeps watch by this cairn.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "9a8c4d7a",
+  "k": "The cairn is yours: a satchel was tucked inside.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "e731afd7",
+  "k": "The crystals hum, each its own note. Touch them in order.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "ebb1f4b2",
+  "k": "The crystal sings back.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "6422fbaf",
+  "k": "A sour note: that one comes later. Nothing lost.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "8dca9241",
+  "k": "The crystals sing together, and the wall opens on a satchel.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "cf0070b6",
+  "k": "Ink drips down a narrow shaft here.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "aee73ccd",
+  "k": "At the foot of the ink shaft: a satchel.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "14a615de",
+  "k": "A ring of stones hums very low. Touch every stone.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "6636539a",
+  "k": "The stone hums louder.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "7ea2a4b7",
+  "k": "The ring hums as one: in its middle, a satchel.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "9efb8995",
+  "k": "Half a jar sits in the mud, as if dropped in a hurry.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "bc7725ad",
+  "k": "Inside the half jar: a satchel.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "09a5843d",
+  "k": "One grate in the floor sits loose.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "98b1c1d4",
+  "k": "Under the loose grate: a satchel, still dry.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "cc3d5d4f",
+  "k": "Old sluice wheels. Turn them all to drain the cell.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "741d1197",
+  "k": "A wheel turns, and water drains away.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "dae62541",
+  "k": "The cell drains: a satchel was left behind the bars.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "153c47f8",
+  "k": "A small gate in the wall, guarded.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "fd70271f",
+  "k": "The postern opens: a satchel inside the wall.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "43a7ea31",
+  "k": "The map room's flags are numbered. Touch them in order.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "832a2df6",
+  "k": "The flag stands up.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "5b41993f",
+  "k": "Not that flag yet. Check the numbers.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "7cbc4de4",
+  "k": "The map is whole again, and a drawer slides open: a satchel.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "eac54787",
+  "k": "Something lives in the collapsed shaft.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "a313ea68",
+  "k": "The shaft is clear: a satchel lies in the dust.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "7e33d5ac",
+  "k": "Chalk arrows, numbered, on the walls. Follow them in order.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "f7815a1e",
+  "k": "The next arrow points on.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "dde11d68",
+  "k": "That arrow isn't next. Follow the numbers.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "41091081",
+  "k": "The last arrow points at a hidden vault: a satchel inside.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "008a3778",
+  "k": "The Collector's desk. A drawer is open a crack.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "71560621",
+  "k": "In the Collector's desk: a satchel of taken things.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "d87e1806",
+  "k": "Clear water runs over the washing shrine.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "160de213",
+  "k": "The shrine washes the fog away, and leaves a satchel.",
+  "f": "web/js/game/advsecrets.js"
  },
  {
   "id": "22850bab",
@@ -18665,6 +21000,16 @@
   "f": "web/js/game/battle-ui.js"
  },
  {
+  "id": "89a58a1b",
+  "k": "Carry on",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "16861b80",
+  "k": "From the last Waystone",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
   "id": "ad0985d5",
   "k": "Choose three, in the order they come out. Your rival fights with the other three.",
   "f": "web/js/game/battle-ui.js"
@@ -18835,16 +21180,6 @@
   "f": "web/js/game/battlemap.js"
  },
  {
-  "id": "6d4397ac",
-  "k": "A little slower.",
-  "f": "web/js/game/battlemap.js"
- },
- {
-  "id": "9c8238f6",
-  "k": "Snow",
-  "f": "web/js/game/battlemap.js"
- },
- {
   "id": "5af5aec3",
   "k": "Slower.",
   "f": "web/js/game/battlemap.js"
@@ -18892,11 +21227,6 @@
  {
   "id": "eaff7cfc",
   "k": "Mud",
-  "f": "web/js/game/battlemap.js"
- },
- {
-  "id": "aeb8680c",
-  "k": "Much slower. Tide creatures wade through it more easily.",
   "f": "web/js/game/battlemap.js"
  },
  {
@@ -18952,11 +21282,6 @@
  {
   "id": "ea8f8b94",
   "k": "Cobbles",
-  "f": "web/js/game/battlemap.js"
- },
- {
-  "id": "f64ebe53",
-  "k": "A little faster. Stone creatures hit harder and defend better.",
   "f": "web/js/game/battlemap.js"
  },
  {
@@ -19282,11 +21607,6 @@
  {
   "id": "f4018045",
   "k": "Counter",
-  "f": "web/js/game/battlemap.js"
- },
- {
-  "id": "9c4cd273",
-  "k": "Shelves",
   "f": "web/js/game/battlemap.js"
  },
  {
@@ -20782,11 +23102,6 @@
  {
   "id": "72bd5677",
   "k": "Swirl lollipop",
-  "f": "web/js/game/data.js"
- },
- {
-  "id": "7fb7ad8a",
-  "k": "Word jar",
   "f": "web/js/game/data.js"
  },
  {
@@ -27855,11 +30170,6 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "89a58a1b",
-  "k": "Carry on",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
   "id": "0a4142ee",
   "k": "Leave the run?",
   "f": "web/js/game/livebattle-ui.js"
@@ -27980,11 +30290,6 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "95686558",
-  "k": "New run",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
   "id": "fa74591f",
   "k": "{0} right",
   "f": "web/js/game/livebattle-ui.js"
@@ -28015,11 +30320,6 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "630e0b25",
-  "k": "Uncommon",
-  "f": "web/js/game/loot.js"
- },
- {
   "id": "cce370d2",
   "k": "Rare",
   "f": "web/js/game/loot.js"
@@ -28027,11 +30327,6 @@
  {
   "id": "b3efd0d2",
   "k": "Epic",
-  "f": "web/js/game/loot.js"
- },
- {
-  "id": "b7e89165",
-  "k": "Legendary",
   "f": "web/js/game/loot.js"
  },
  {
@@ -28748,26 +31043,6 @@
   "id": "a7419509",
   "k": "Filled",
   "f": "web/js/game/ordercard.js"
- },
- {
-  "id": "f626d5b6",
-  "k": "Ember springs",
-  "f": "web/js/game/pondscenes.js"
- },
- {
-  "id": "8b782b22",
-  "k": "Stormwatch tarn",
-  "f": "web/js/game/pondscenes.js"
- },
- {
-  "id": "3d8601d3",
-  "k": "Crystal grotto",
-  "f": "web/js/game/pondscenes.js"
- },
- {
-  "id": "e94afe39",
-  "k": "Mistmere",
-  "f": "web/js/game/pondscenes.js"
  },
  {
   "id": "a6f13d62",
@@ -31362,6 +33637,11 @@
  {
   "id": "1cda7ff8",
   "k": "Saved. Friends, chat and guilds are open.",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "3c06265b",
+  "k": "Signing in also opens Friends, chat and guilds, so your friends see when you're online. Please enter your month and year of birth.",
   "f": "web/js/onlineage.js"
  },
  {
@@ -34880,46 +37160,6 @@
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "3a1f994d",
-  "k": "Popular in {0} right now",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "5b59e6e1",
-  "k": "Comedy first. The app looks at what is doing well on Instagram each time, so this list changes.",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "80c15bea",
-  "k": "Only my creators",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "667e1e2d",
-  "k": "Just the creators you have ticked below.",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "bc6fef4b",
-  "k": "A mix of both",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "dc9dcf7a",
-  "k": "Your creators first, topped up with popular ones.",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "75c864af",
-  "k": "From my Instagram saves",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "315194ad",
-  "k": "Reels you saved on Instagram yourself: one of your collections, or everything you've saved.",
-  "f": "web/js/pages/reels.js"
- },
- {
   "id": "7bf0d19e",
   "k": "Adding the reel",
   "f": "web/js/pages/reels.js"
@@ -34935,18 +37175,8 @@
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "17fcebd2",
-  "k": "Which reels",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "e2a0641d",
-  "k": "Get reels from creators you follow, a mix, or reels you saved on Instagram.",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "15dcfe7b",
-  "k": "1. Choose a collection",
+  "id": "d75554f4",
+  "k": "Choose a collection",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -34962,6 +37192,16 @@
  {
   "id": "a721f2c5",
   "k": "Tick the reels to add. One that didn't work last time can be ticked again.",
+  "f": "web/js/pages/reels.js"
+ },
+ {
+  "id": "25a22e91",
+  "k": "Or paste a link",
+  "f": "web/js/pages/reels.js"
+ },
+ {
+  "id": "8281b252",
+  "k": "Paste an Instagram reel's link to add just that reel.",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -35010,13 +37250,8 @@
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "c3ce2425",
-  "k": "No reels yet. They are found on your computer: open Tamkeen there, go to Content → Reels and press “Get 10 reels”. They arrive here the next time both sync.",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "d2bd5a05",
-  "k": "No reels yet. Choose which reels you want above and press “Get reels”.",
+  "id": "30fd4f11",
+  "k": "No reels yet. Reels you add in Tamkeen on your computer arrive here the next time both sync.",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -35035,58 +37270,13 @@
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "d032a9c7",
-  "k": "Which reels?",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "2e78f26e",
-  "k": "Reels from my Instagram saves",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "52b26d3d",
-  "k": "{0} of {1} chosen",
-  "f": "web/js/pages/reels.js"
- },
- {
   "id": "b93e9b2b",
   "k": "Choose a transcription model first (Settings → Model): reels are listened to with it.",
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "e51052d8",
-  "k": "My creators",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "d204d5d4",
-  "k": "Instagram username, e.g. @creator",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "2fbcfcfd",
-  "k": "Popular in {0} right now (press + to follow one):",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "a6a2fd45",
-  "k": "How many?",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "c18657e6",
-  "k": "One fewer",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "2fe07a5f",
-  "k": "How many reels to get",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "8c87ebbd",
-  "k": "One more",
+  "id": "2e78f26e",
+  "k": "Reels from my Instagram saves",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -35100,28 +37290,13 @@
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "1b8fb836",
-  "k": "Remove from my creators",
+  "id": "4bb4efb6",
+  "k": "Paste an Instagram reel link",
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "d70b1d33",
-  "k": "Add creators you like here, or press + on a popular one below.",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "29086cd7",
-  "k": "Add @{0} to my creators",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "e287a6e3",
-  "k": "Getting reels…",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "497fe891",
-  "k": "Get {0} reel{1}",
+  "id": "0dfb37d0",
+  "k": "Instagram reel link",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -35137,16 +37312,6 @@
  {
   "id": "c5c47401",
   "k": "Add a reel",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "4bb4efb6",
-  "k": "Paste an Instagram reel link",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "0dfb37d0",
-  "k": "Instagram reel link",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -37928,6 +40093,11 @@
   "id": "9e63da7d",
   "k": "That match has ended.",
   "f": "web/js/rankedsync.js"
+ },
+ {
+  "id": "fc065e97",
+  "k": "not a picture",
+  "f": "web/js/reelcover.js"
  },
  {
   "id": "b5072f7e",
@@ -43200,6 +45370,16 @@
   "f": "mobile/src/js/backend.js"
  },
  {
+  "id": "cd82d805",
+  "k": "That isn't a small JPEG picture.",
+  "f": "mobile/src/js/backend.js"
+ },
+ {
+  "id": "fd721cb1",
+  "k": "There's no such reel.",
+  "f": "mobile/src/js/backend.js"
+ },
+ {
   "id": "1bd35f3f",
   "k": "That doesn't look like a reel.",
   "f": "mobile/src/js/backend.js"
@@ -44405,6 +46585,11 @@
   "f": "mobile/src/js/web-reels.js"
  },
  {
+  "id": "1104f50b",
+  "k": "Instagram answered with an error ({0}).",
+  "f": "mobile/src/js/web-reels.js"
+ },
+ {
   "id": "f38905d0",
   "k": "Couldn't reach Instagram",
   "f": "mobile/src/js/web-reels.js"
@@ -44647,6 +46832,11 @@
  {
   "id": "f0cbe469",
   "k": "No picture.",
+  "f": "app/api/reels.py"
+ },
+ {
+  "id": "5bacf3a2",
+  "k": "Couldn't reach Instagram.",
   "f": "app/api/reels.py"
  },
  {
@@ -45290,16 +47480,6 @@
   "f": "app/reels.py"
  },
  {
-  "id": "39bc1b6f",
-  "k": "Getting reels works in the installed computer app (it needs its own Instagram window).",
-  "f": "app/reels_worker.py"
- },
- {
-  "id": "b09c2b91",
-  "k": "Already getting reels.",
-  "f": "app/reels_worker.py"
- },
- {
   "id": "7e4f80e0",
   "k": "Reading your saves works in the installed computer app (it needs its own Instagram window).",
   "f": "app/reels_worker.py"
@@ -45422,56 +47602,6 @@
  {
   "id": "42e17d02",
   "k": "Getting those reels failed ({0}: {1}).",
-  "f": "app/reels_worker.py"
- },
- {
-  "id": "37c936a3",
-  "k": "Reading your saved posts…",
-  "f": "app/reels_worker.py"
- },
- {
-  "id": "1e756cd5",
-  "k": "No saved posts were found there. Save some reels on Instagram first, or choose another collection.",
-  "f": "app/reels_worker.py"
- },
- {
-  "id": "bec2e4e2",
-  "k": "Looking at what's popular in {0} ({1})…",
-  "f": "app/reels_worker.py"
- },
- {
-  "id": "13bad01a",
-  "k": "Reading @{0}'s reels…",
-  "f": "app/reels_worker.py"
- },
- {
-  "id": "234d7e5e",
-  "k": "No new reels were found. Add creators, or choose “Popular” or “A mix”.",
-  "f": "app/reels_worker.py"
- },
- {
-  "id": "52a16bfd",
-  "k": "Nothing new there: every video in those saves has already been tried.",
-  "f": "app/reels_worker.py"
- },
- {
-  "id": "d7b1a9ec",
-  "k": "No new reels were found this time. Try again later.",
-  "f": "app/reels_worker.py"
- },
- {
-  "id": "cbf2cd0c",
-  "k": "Listening to reel {0} (kept {1} of {2})…",
-  "f": "app/reels_worker.py"
- },
- {
-  "id": "8f45b7fa",
-  "k": "{0} reel{1} ready ({2} checked). They sync to your phone with everything else.",
-  "f": "app/reels_worker.py"
- },
- {
-  "id": "44244e4a",
-  "k": "Getting reels failed ({0}: {1}).",
   "f": "app/reels_worker.py"
  },
  {
@@ -46053,250 +48183,5 @@
   "id": "c4277de7",
   "k": "Privacy policy of the extension",
   "f": "extension/install.html"
- },
- {
-  "id": "54b91daf",
-  "k": "The coast the light can't reach.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "146ea8ce",
-  "k": "The garden nobody tends.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "bc927854",
-  "k": "The fires that lost their rhythm.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "69ed5fab",
-  "k": "The watch with no one to call it.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "1f63ab1d",
-  "k": "The dark under the hill.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "3e3e7dbb",
-  "k": "Where the wisps lost their places.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "f74f0329",
-  "k": "The names under the road.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "144ff441",
-  "k": "The Collector's stronghold.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "b604407b",
-  "k": "The mines that echo the wrong thing.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "2d73dd4c",
-  "k": "Mind the shelves. Everything here is kept.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "9aaf6c5a",
-  "k": "Lanterns in the fog. Someone is singing.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "ce677481",
-  "k": "The road beyond the Overlook. Wisps sit on every step.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "981fc0a6",
-  "k": "The fog is thin tonight. The road is open.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "bac99bbd",
-  "k": "Your team is ready. The fog is waiting.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "6e577640",
-  "k": "Bix lights a lantern for you. Go, and come back.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "570cbfb2",
-  "k": "The Waystone says its name again.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "98b3fd93",
-  "k": "The stone remembers. Two roads wake.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "1cb8b84c",
-  "k": "Real words, said aloud: the fog lets go of the stone.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "85574c10",
-  "k": "Two roads remember their names. Choose one.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "13997ac6",
-  "k": "This road's name is still under fog.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "66b04b7d",
-  "k": "A sealed road. Three real words will open it.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "a7354a15",
-  "k": "The fog draws back. The road goes on.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "2eedb0e8",
-  "k": "The Waystone will remember where you stopped.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "b28616c3",
-  "k": "The fog closes behind you. Your creatures are safe at home.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "9092e5b8",
-  "k": "The words you said tonight are still yours.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "3e6a0d51",
-  "k": "The fog keeps the road. It can't keep what you learned.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "c5b70ef0",
-  "k": "A jar breaks. A word flies home to the village.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "05d0462e",
-  "k": "He is gone again, but one word is free.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "5b8962fe",
-  "k": "The shrine's water still runs clear. Wash one fog-touched thing.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "8bd22edd",
-  "k": "The fog lets go of it.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "548d020b",
-  "k": "A traveller, in my house? Mind the shelves. Everything here is kept.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "276cfd38",
-  "k": "Careless. You will lose them. Everyone does.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "9ae1badc",
-  "k": "You keep them in your head? Heads forget. Jars don't.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "22296a6e",
-  "k": "So many. And still you say them every day. Why?",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "e5a1b792",
-  "k": "They are not asleep in you at all. ...How?",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "460b09a3",
-  "k": "You again. You still say them out loud, I see.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "3c68817d",
-  "k": "Ten times. I have stopped counting jars and started counting you.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "77fd08d0",
-  "k": "Every jar you break, I fill again. I have ink. I have time.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "1567a9ef",
-  "k": "Stop! That one was a lullaby. Do you know how rare...?",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "8137ce0c",
-  "k": "That label... the fog has eaten it. What was in that jar?",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "1d59aef1",
-  "k": "No!",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "8e3b8d1d",
-  "k": "Careful. It is very old.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "aa9ab987",
-  "k": "That was mine to keep.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "45bb927f",
-  "k": "Put it down.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "56474600",
-  "k": "Words always find their way home... but I collect faster.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "2abae510",
-  "k": "Fly home, then, little word. I will find another.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "724f60e7",
-  "k": "Ten words, said again. I don't understand you. I will.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "c7e20755",
-  "k": "Rest. I will keep your words safe for you.",
-  "f": "web/js/game/advlore.js"
- },
- {
-  "id": "fe468030",
-  "k": "Deeper? The fog is hungrier down there. Even I don't go.",
-  "f": "web/js/game/advlore.js"
  }
 ]

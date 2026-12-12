@@ -1,0 +1,143 @@
+5a2b7a05	Areia molhada
+e9c45217	Cascalho
+69293a39	Poça de maré
+5035143d	Leito de algas
+0f20133e	Crosta fria
+5033e048	Um caminho de lava fria, seguro para andar.
+f7d9c4ba	Fonte mineral
+a7c0c13c	Urze
+c3f7e411	Turfa
+a046995e	Laje de ardósia
+84af858a	Águas rasas do lago
+dc92c710	Chão de cristal
+2c5dae25	Poça parada
+47810f32	Brilha suavemente no escuro.
+222ef363	Pântano
+d4529cfa	Passarela de tábuas
+b12c9a11	Juncal
+045b3879	Água negra
+fbd1e9a8	Chão alagado
+f41eb773	Grade de escoamento
+de18aa0a	Lajes quebradas
+7bdb0978	Entulho
+cb8ff7bb	Chão chamuscado
+eba3c971	Trilhos
+6d697fdc	Um vagonete corre por eles quando o sino toca.
+1f92a3da	Piso de madeira
+a53580d2	Veio de minério
+4a89bdcb	Tábuas manchadas de tinta
+01dd3bec	Chão de pergaminho
+064305f2	Poça de tinta
+4d85230d	Terra batida
+7684a02f	Degraus gastos
+dead2ed5	Poste de atracação
+13c041b3	Poste de redes
+dd06e86e	Armadilha de lagosta
+3872d340	Bote encalhado
+a41120fc	Arco de madeira trazida pelo mar
+a57a312a	Ninho de gaivota
+0e9e2160	Rocha negra do naufrágio
+f625d7c9	Estaca partida do porto
+0bf25f14	O Porto Velho submerso
+8117fa0a	Marco de sinalização
+95f112ad	A Pequena Gaivota, o naufrágio de Lou
+b173d9c0	Penhasco
+9d70b2f4	Borda da bacia
+8d5fc26a	Arbusto carbonizado
+048c64cf	Forno dos oleiros
+569353ab	Pilha de potes inacabados
+897a8be1	Cascata de lava
+75f72e1a	Torre de vigia em ruínas
+3e89f00f	Pinheiro curvado pelo vento
+4787f3bc	Marco de pedras
+f4477e8b	Barra de ferro
+9ef3e880	Grande torre de vigia com o grande sino
+abe447b0	Sino da vigia
+109cfd3a	Ardósia entalhada
+bb243d99	Estalactite
+ad78f311	Geodo
+f0876888	Fios de larvas luminosas
+f3188fec	Câmara de geodos
+2b10a653	Cristal cantante
+0455d4e4	Menir
+9f3ed167	Arco quebrado
+d0f20082	Cogumelos azuis
+4e9e0490	Estátua afundada
+e83dc00d	Círculo de menires
+82fdaa5a	O meio pote
+2f09e232	Comporta
+05761038	Velas afogadas
+fa72f69d	Gárgula
+ab2ce47d	O muro dos nomes
+6d1ebef0	O estandarte do Colecionador
+4414dc45	Portão quebrado
+8c99eba0	Carroça de potes
+44e04738	Trompa de sinal
+285d256b	Alvo de palha
+131cddeb	O torreão do Colecionador
+57e38441	Vagonete
+9fbed928	Escora de madeira
+11c88075	Monte de minério
+7e222f47	Lanterna num gancho
+68d64fe8	Guincho
+474740ee	O grande poço
+0bf3d1de	Escada de mão
+2d1621c1	Pilha de livros
+a7f40c4c	Porta selada com cera
+e39f7741	Pena gigante
+abdd9fd0	Relógio de pé
+3b62f501	A sala de leitura dos potes
+d7fb72d3	A escrivaninha do Colecionador
+e5ca7aa9	Carroção da caravana
+0d0145e6	O carroção de Hollin, com lanternas penduradas
+ba0532cd	Grade quebrada
+727bdd3e	Marco de estrada entalhado
+8584cdc7	De onde veio a névoa
+f0ca8c85	O santuário da lavagem
+5bc41535	Praia da Baía das lanternas
+9c635034	a costa aonde a luz não chega
+80ff878b	ondas quebrando, um sino de boia batendo fora do ritmo, gritos de gaivota que param no meio
+3fe8a2b7	verde, molhado, barulhento
+0643efee	o rugido da cascata
+7f2a1da5	os fogos que perderam o ritmo
+8e3a45df	respiração lenta e funda das fendas, chiado e estalos
+857b2b82	a vigia sem ninguém para dar o alerta
+ec0c493e	vento sobre a urze, um sino rachado, trovões
+465bff2a	o escuro sob a colina
+cc550814	gotejar, e um zumbido que muda de nota a cada cristal
+5597b077	onde os fogos-fátuos perderam o seu lugar
+20029145	quase nada: passos abafados, a música some, um sino distante
+5700e752	Masmorra submersa
+f7a412e0	os nomes sob o caminho
+cbfdb08a	um murmúrio baixo, quase palavras; gotejar; correntes
+a04b5175	Forte velho
+e6d0c63f	a fortaleza do Colecionador
+da227c00	estandartes estalando ao vento, o som rachado de uma trompa
+bce364f4	Minas do eco
+778e89a3	as minas que ecoam a coisa errada
+341aa3bd	seus próprios passos voltando um instante atrasados; trilhos rangendo
+34017304	O Arquivo
+c4cac910	a casa do Colecionador
+e1ba9dfe	silêncio, um relógio tiquetaqueando, uma pena arranhando em algum lugar
+bbce13da	O Mercado Silencioso
+6b731891	a caravana na névoa
+dbb12b80	a canção de Lark, suave, do meio do círculo
+03628fa6	Os Degraus Perdidos
+2e53aa3b	o caminho além do Mirante
+afc5ee7d	vento sobre a neve, tilintar leve de fogos-fátuos
+0a858c95	Chuva
+4ebc1824	Vapor
+3749c843	Tempestade
+c046a829	Goteiras
+142b5758	Vento
+f596e606	Poeira
+ae12c6a0	Mais baús, um guardião mais forte
+43b1a3d2	Uma porta selada
+779308a2	{0} cartões de verdade quebram seus selos
+2d7806b9	Três caminhos à frente
+a33f81b9	Um caminho à frente
+c4bc5dd7	{0} baús lembrados
+7cee4ab5	Parar por agora
+ddc2ec18	Responda {0} cartões para quebrar os selos.
+35b5fdbe	Selos: {0} de {1}
+735b3a00	Os selos resistem. Escolha um caminho, ou tente os selos de novo.

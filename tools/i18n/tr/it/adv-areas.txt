@@ -1,0 +1,143 @@
+5a2b7a05	Sabbia bagnata
+e9c45217	Ciottoli
+69293a39	Pozza di scogli
+5035143d	Distesa di alghe
+0f20133e	Crosta raffreddata
+5033e048	Un sentiero di lava raffreddata, sicuro da percorrere.
+f7d9c4ba	Sorgente minerale
+a7c0c13c	Erica
+c3f7e411	Torba
+a046995e	Cengia d'ardesia
+84af858a	Secche del lago
+dc92c710	Suolo di cristallo
+2c5dae25	Pozza immobile
+47810f32	Brilla debolmente nel buio.
+222ef363	Palude
+d4529cfa	Passerella di assi
+b12c9a11	Canneto
+045b3879	Acqua nera
+fbd1e9a8	Pavimento allagato
+f41eb773	Grata di scolo
+de18aa0a	Lastre rotte
+7bdb0978	Macerie
+cb8ff7bb	Pavimento bruciacchiato
+eba3c971	Binari
+6d697fdc	Un carrello ci corre sopra quando suona la campana.
+1f92a3da	Pavimento di legno
+a53580d2	Vena di minerale
+4a89bdcb	Assi macchiate d'inchiostro
+01dd3bec	Pavimento di pergamena
+064305f2	Pozza d'inchiostro
+4d85230d	Terra battuta
+7684a02f	Gradini consumati
+dead2ed5	Bitta
+13c041b3	Palo per le reti
+dd06e86e	Nassa per aragoste
+3872d340	Barca a remi in secca
+a41120fc	Arco di legno spiaggiato
+a57a312a	Nido di gabbiano
+0e9e2160	Scoglio nero del naufragio
+f625d7c9	Palo spezzato del porto
+0bf25f14	Il Vecchio Porto sommerso
+8117fa0a	Ometto di segnalazione
+95f112ad	Il Piccolo Gabbiano, il relitto di Lou
+b173d9c0	Rupe
+9d70b2f4	Bordo del bacino
+8d5fc26a	Arbusto carbonizzato
+048c64cf	Fornace dei vasai
+569353ab	Pila di barattoli incompiuti
+897a8be1	Cascata di lava
+75f72e1a	Torre di vedetta in rovina
+3e89f00f	Pino piegato dal vento
+4787f3bc	Ometto di pietre
+f4477e8b	Sbarra di ferro
+9ef3e880	Grande torre di vedetta con la grande campana
+abe447b0	Campana della vedetta
+109cfd3a	Ardesia incisa
+bb243d99	Stalattite
+ad78f311	Geode
+f0876888	Fili di lucciole
+f3188fec	Camera delle geodi
+2b10a653	Cristallo cantante
+0455d4e4	Menhir
+9f3ed167	Arco spezzato
+d0f20082	Funghi blu
+4e9e0490	Statua sommersa
+e83dc00d	Cerchio di menhir
+82fdaa5a	Il mezzo barattolo
+2f09e232	Chiusa
+05761038	Candele annegate
+fa72f69d	Doccione
+ab2ce47d	Il muro dei nomi
+6d1ebef0	Lo stendardo del Collezionista
+4414dc45	Portone rotto
+8c99eba0	Carretto di barattoli
+44e04738	Corno da segnale
+285d256b	Bersaglio di paglia
+131cddeb	Il mastio del Collezionista
+57e38441	Carrello da miniera
+9fbed928	Puntello di legno
+11c88075	Mucchio di minerale
+7e222f47	Lanterna appesa a un gancio
+68d64fe8	Argano
+474740ee	Il grande pozzo
+0bf3d1de	Scala a pioli
+2d1621c1	Pila di libri
+a7f40c4c	Porta sigillata con la ceralacca
+e39f7741	Penna d'oca gigante
+abdd9fd0	Orologio a pendolo
+3b62f501	La sala di lettura dei barattoli
+d7fb72d3	La scrivania del Collezionista
+e5ca7aa9	Carro della carovana
+0d0145e6	Il carro di Hollin, con lanterne appese
+ba0532cd	Ringhiera rotta
+727bdd3e	Pietra miliare incisa
+8584cdc7	Da dove è venuta la nebbia
+f0ca8c85	Il santuario del lavacro
+5bc41535	Riva della Baia delle lanterne
+9c635034	la costa che la luce non raggiunge
+80ff878b	risacca, una campana di boa che batte fuori tempo, strida di gabbiani che si interrompono a metà
+3fe8a2b7	verde, bagnato, rumoroso
+0643efee	il fragore della cascata
+7f2a1da5	i fuochi che hanno perso il ritmo
+8e3a45df	respiro lento e profondo dalle bocche, sibili e crepitii
+857b2b82	la vedetta senza nessuno che dia l'allarme
+ec0c493e	vento sull'erica, una campana incrinata, tuoni
+465bff2a	il buio sotto la collina
+cc550814	gocciolio, e un ronzio che cambia nota a ogni cristallo
+5597b077	dove i fuochi fatui hanno perso il loro posto
+20029145	quasi niente: passi attutiti, la musica svanisce, una campana lontana
+5700e752	Sotterraneo sommerso
+f7a412e0	i nomi sotto la strada
+cbfdb08a	un mormorio basso, quasi parole; gocciolio; catene
+a04b5175	Forte vecchio
+e6d0c63f	la roccaforte del Collezionista
+da227c00	stendardi che schioccano, il suono gracchiante di un corno
+bce364f4	Miniere dell'eco
+778e89a3	le miniere che restituiscono l'eco sbagliata
+341aa3bd	i tuoi passi che tornano un attimo in ritardo; binari che cigolano
+34017304	L'Archivio
+c4cac910	la casa del Collezionista
+e1ba9dfe	silenzio, un orologio che ticchetta, una penna che graffia da qualche parte
+bbce13da	Il Mercato Silenzioso
+6b731891	la carovana nella nebbia
+dbb12b80	il canto di Lark, sommesso, dal centro del cerchio
+03628fa6	I Gradini Perduti
+2e53aa3b	la strada oltre il Belvedere
+afc5ee7d	vento sulla neve, piccoli tintinnii di fuochi fatui
+0a858c95	Pioggia
+4ebc1824	Vapore
+3749c843	Tempesta
+c046a829	Gocciolio
+142b5758	Vento
+f596e606	Polvere
+ae12c6a0	Più forzieri, un guardiano più tosto
+43b1a3d2	Una porta sigillata
+779308a2	{0} carte vere ne spezzano i sigilli
+2d7806b9	Tre strade davanti
+a33f81b9	Una strada davanti
+c4bc5dd7	{0} forzieri ricordati
+7cee4ab5	Fermati qui per ora
+ddc2ec18	Rispondi a {0} carte per spezzare i sigilli.
+35b5fdbe	Sigilli: {0} su {1}
+735b3a00	I sigilli reggono. Scegli una strada, o riprova con i sigilli.

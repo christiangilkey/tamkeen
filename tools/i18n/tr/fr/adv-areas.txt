@@ -1,0 +1,143 @@
+5a2b7a05	Sable mouillé
+e9c45217	Galets
+69293a39	Mare entre les rochers
+5035143d	Lit de varech
+0f20133e	Croûte refroidie
+5033e048	Un sentier de lave refroidie, sans danger.
+f7d9c4ba	Source minérale
+a7c0c13c	Bruyère
+c3f7e411	Tourbe
+a046995e	Corniche d'ardoise
+84af858a	Eaux basses du lac
+dc92c710	Sol de cristal
+2c5dae25	Bassin immobile
+47810f32	Luit doucement dans le noir.
+222ef363	Marais
+d4529cfa	Passerelle de planches
+b12c9a11	Roselière
+045b3879	Eau noire
+fbd1e9a8	Sol inondé
+f41eb773	Grille d'égout
+de18aa0a	Dalles brisées
+7bdb0978	Gravats
+cb8ff7bb	Sol calciné
+eba3c971	Rails
+6d697fdc	Un wagonnet y passe quand la cloche sonne.
+1f92a3da	Plancher de bois
+a53580d2	Filon de minerai
+4a89bdcb	Planches tachées d'encre
+01dd3bec	Sol de parchemin
+064305f2	Flaque d'encre
+4d85230d	Terre battue
+7684a02f	Marches usées
+dead2ed5	Poteau d'amarrage
+13c041b3	Perche à filets
+dd06e86e	Casier à homards
+3872d340	Barque échouée
+a41120fc	Arche de bois flotté
+a57a312a	Nid de mouette
+0e9e2160	Rocher noir de l'épave
+f625d7c9	Vieux pieu du port
+0bf25f14	Le Vieux Port englouti
+8117fa0a	Cairn du fanal
+95f112ad	La Petite Mouette, l'épave de Lou
+b173d9c0	Escarpement
+9d70b2f4	Bord du bassin
+8d5fc26a	Arbuste calciné
+048c64cf	Four des potiers
+569353ab	Pile de bocaux inachevés
+897a8be1	Chute de lave
+75f72e1a	Tour de guet en ruine
+3e89f00f	Pin courbé par le vent
+4787f3bc	Cairn
+f4477e8b	Tige de fer
+9ef3e880	Grande tour de guet à la grande cloche
+abe447b0	Cloche de guet
+109cfd3a	Ardoise gravée
+bb243d99	Stalactite
+ad78f311	Géode
+f0876888	Fils de vers luisants
+f3188fec	Chambre des géodes
+2b10a653	Cristal chantant
+0455d4e4	Menhir
+9f3ed167	Arche brisée
+d0f20082	Chapeaux bleus
+4e9e0490	Statue engloutie
+e83dc00d	Cercle de menhirs
+82fdaa5a	Le demi-bocal
+2f09e232	Vanne d'écluse
+05761038	Bougies noyées
+fa72f69d	Gargouille
+ab2ce47d	Le mur des noms
+6d1ebef0	La bannière du Collectionneur
+4414dc45	Portail brisé
+8c99eba0	Charrette de bocaux
+44e04738	Cor d'alerte
+285d256b	Cible de paille
+131cddeb	Le donjon du Collectionneur
+57e38441	Wagonnet
+9fbed928	Étai de bois
+11c88075	Tas de minerai
+7e222f47	Lanterne à un crochet
+68d64fe8	Treuil
+474740ee	Le grand puits
+0bf3d1de	Échelle
+2d1621c1	Pile de livres
+a7f40c4c	Porte scellée à la cire
+e39f7741	Plume géante
+abdd9fd0	Grande horloge
+3b62f501	La salle de lecture des bocaux
+d7fb72d3	Le bureau du Collectionneur
+e5ca7aa9	Roulotte
+0d0145e6	La roulotte de Hollin, ornée de lanternes
+ba0532cd	Rambarde brisée
+727bdd3e	Borne gravée
+8584cdc7	D'où est venu le brouillard
+f0ca8c85	Le sanctuaire des ablutions
+5bc41535	Rivage de la baie des lanternes
+9c635034	la côte que la lumière n'atteint pas
+80ff878b	le ressac, une cloche de bouée qui sonne à contretemps, des cris de mouettes qui s'arrêtent net
+3fe8a2b7	vert, humide, bruyant
+0643efee	le grondement de la chute
+7f2a1da5	les feux qui ont perdu leur rythme
+8e3a45df	un souffle lent et profond monte des fissures, sifflements et crépitements
+857b2b82	le guet sans personne pour donner l'alerte
+ec0c493e	le vent sur la bruyère, une cloche fêlée, le tonnerre
+465bff2a	l'obscurité sous la colline
+cc550814	des gouttes, et un bourdonnement qui change de note à chaque cristal
+5597b077	là où les feux follets ont perdu leur place
+20029145	presque rien : des pas étouffés, la musique s'efface, une cloche lointaine
+5700e752	Cachots engloutis
+f7a412e0	les noms sous la route
+cbfdb08a	un murmure grave, presque des mots ; des gouttes ; des chaînes
+a04b5175	Vieux fort
+e6d0c63f	la forteresse du Collectionneur
+da227c00	des bannières qui claquent, le grésillement d'un cor
+bce364f4	Mines de l'écho
+778e89a3	les mines qui renvoient le mauvais écho
+341aa3bd	tes propres pas qui reviennent un instant trop tard ; des rails qui grincent
+34017304	Les Archives
+c4cac910	la maison du Collectionneur
+e1ba9dfe	le silence, une horloge qui tique, une plume qui gratte quelque part
+bbce13da	Le Marché silencieux
+6b731891	la caravane dans le brouillard
+dbb12b80	le chant de Lark, doux, au milieu du cercle
+03628fa6	Les Marches perdues
+2e53aa3b	la route au-delà du Belvédère
+afc5ee7d	le vent sur la neige, de petits tintements de feux follets
+0a858c95	Pluie
+4ebc1824	Vapeur
+3749c843	Tempête
+c046a829	Gouttes
+142b5758	Vent
+f596e606	Poussière
+ae12c6a0	Plus de coffres, un gardien plus coriace
+43b1a3d2	Une porte scellée
+779308a2	{0} vraies cartes brisent ses sceaux
+2d7806b9	Encore trois routes
+a33f81b9	Encore une route
+c4bc5dd7	{0} coffres en mémoire
+7cee4ab5	Arrêter pour l'instant
+ddc2ec18	Réponds à {0} cartes pour briser les sceaux.
+35b5fdbe	Sceaux : {0} sur {1}
+735b3a00	Les sceaux tiennent bon. Choisis une route, ou retente les sceaux.

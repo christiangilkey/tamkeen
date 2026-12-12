@@ -1,0 +1,143 @@
+5a2b7a05	Nasser Sand
+e9c45217	Kiesstrand
+69293a39	Gezeitentümpel
+5035143d	Tangbett
+0f20133e	Erkaltete Kruste
+5033e048	Ein Pfad aus erkalteter Lava, sicher begehbar.
+f7d9c4ba	Mineralquelle
+a7c0c13c	Heidekraut
+c3f7e411	Torf
+a046995e	Schiefersims
+84af858a	Flachwasser am Bergsee
+dc92c710	Kristallboden
+2c5dae25	Stiller Teich
+47810f32	Leuchtet sanft im Dunkeln.
+222ef363	Sumpf
+d4529cfa	Holzsteg
+b12c9a11	Schilfgürtel
+045b3879	Schwarzes Wasser
+fbd1e9a8	Überfluteter Boden
+f41eb773	Abflussgitter
+de18aa0a	Zerbrochene Steinplatten
+7bdb0978	Geröll
+cb8ff7bb	Versengter Boden
+eba3c971	Schienen
+6d697fdc	Wenn die Glocke läutet, fährt hier ein Wagen entlang.
+1f92a3da	Holzboden
+a53580d2	Erzader
+4a89bdcb	Tintenfleckige Dielen
+01dd3bec	Pergamentboden
+064305f2	Tintenlache
+4d85230d	Festgestampfte Erde
+7684a02f	Ausgetretene Stufen
+dead2ed5	Anlegepfahl
+13c041b3	Netzstange
+dd06e86e	Hummerkorb
+3872d340	Gestrandetes Ruderboot
+a41120fc	Treibholzbogen
+a57a312a	Möwennest
+0e9e2160	Schwarzer Wrackfelsen
+f625d7c9	Pfahlstumpf am Hafen
+0bf25f14	Der versunkene Alte Hafen
+8117fa0a	Leuchtfeuer-Steinmann
+95f112ad	Die Kleine Möwe, Lous Wrack
+b173d9c0	Felsklippe
+9d70b2f4	Beckenrand
+8d5fc26a	Verkohlter Strauch
+048c64cf	Töpferofen
+569353ab	Stapel unfertiger Gläser
+897a8be1	Lavafall
+75f72e1a	Verfallener Wachturm
+3e89f00f	Windgebeugte Kiefer
+4787f3bc	Steinmann
+f4477e8b	Eisenstab
+9ef3e880	Großer Wachturm mit der großen Glocke
+abe447b0	Wachglocke
+109cfd3a	Gemeißelter Schiefer
+bb243d99	Stalaktit
+ad78f311	Geode
+f0876888	Glühwurmfäden
+f3188fec	Geodenkammer
+2b10a653	Singender Kristall
+0455d4e4	Menhir
+9f3ed167	Zerbrochener Bogen
+d0f20082	Blaukappen
+4e9e0490	Versunkene Statue
+e83dc00d	Steinkreis
+82fdaa5a	Das halbe Glas
+2f09e232	Schleusentor
+05761038	Ertrunkene Kerzen
+fa72f69d	Wasserspeier
+ab2ce47d	Die Namensmauer
+6d1ebef0	Banner des Wortsammlers
+4414dc45	Zerbrochenes Tor
+8c99eba0	Karren voller Gläser
+44e04738	Signalhorn
+285d256b	Strohzielscheibe
+131cddeb	Burg des Wortsammlers
+57e38441	Grubenlore
+9fbed928	Holzstempel
+11c88075	Erzhaufen
+7e222f47	Laterne am Haken
+68d64fe8	Seilwinde
+474740ee	Der große Schacht
+0bf3d1de	Leiter
+2d1621c1	Bücherstapel
+a7f40c4c	Wachsversiegelte Tür
+e39f7741	Riesige Schreibfeder
+abdd9fd0	Standuhr
+3b62f501	Der Lesesaal der Gläser
+d7fb72d3	Schreibtisch des Wortsammlers
+e5ca7aa9	Planwagen
+0d0145e6	Hollins Wagen, mit Laternen behängt
+ba0532cd	Zerbrochenes Geländer
+727bdd3e	Gemeißelter Meilenstein
+8584cdc7	Wo der Nebel herkam
+f0ca8c85	Der Waschschrein
+5bc41535	Ufer der Laternenbucht
+9c635034	die Küste, die kein Licht erreicht
+80ff878b	Brandung, eine Bojenglocke, die aus dem Takt scheppert, Möwenschreie, die mittendrin abbrechen
+3fe8a2b7	grün, nass, laut
+0643efee	das Tosen des Wasserfalls
+7f2a1da5	die Feuer, die ihren Takt verloren haben
+8e3a45df	langsames, tiefes Atmen aus den Schloten, Zischen und Knistern
+857b2b82	die Wacht, die niemand mehr ausruft
+ec0c493e	Wind über der Heide, eine gesprungene Glocke, Donner
+465bff2a	das Dunkel unter dem Hügel
+cc550814	Tropfen und ein Summen, das an jedem Kristall den Ton wechselt
+5597b077	wo die Irrlichter ihren Platz verloren
+20029145	fast nichts: gedämpfte Schritte, die Musik verklingt, eine ferne Glocke
+5700e752	Versunkener Kerker
+f7a412e0	die Namen unter dem Weg
+cbfdb08a	ein leises Murmeln, fast Wörter; Tropfen; Ketten
+a04b5175	Altes Fort
+e6d0c63f	die Festung des Wortsammlers
+da227c00	knatternde Banner, das knisternde Tuten eines Horns
+bce364f4	Echominen
+778e89a3	die Minen, deren Echo falsch antwortet
+341aa3bd	deine eigenen Schritte, die einen Moment zu spät zurückkommen; knarrende Schienen
+34017304	Das Archiv
+c4cac910	das Haus des Wortsammlers
+e1ba9dfe	Stille, eine tickende Uhr, irgendwo kratzt eine Feder
+bbce13da	Der Stille Markt
+6b731891	die Karawane im Nebel
+dbb12b80	Larks Lied, leise, aus der Mitte des Kreises
+03628fa6	Die Verlorenen Stufen
+2e53aa3b	der Weg hinter dem Aussichtspunkt
+afc5ee7d	Wind über Schnee, leises Irrlicht-Klingeln
+0a858c95	Regen
+4ebc1824	Dampf
+3749c843	Sturm
+c046a829	Tropfen
+142b5758	Wind
+f596e606	Staub
+ae12c6a0	Mehr Truhen, ein stärkerer Wächter
+43b1a3d2	Eine versiegelte Tür
+779308a2	{0} echte Karten brechen ihre Siegel
+2d7806b9	Noch drei Wege
+a33f81b9	Noch ein Weg
+c4bc5dd7	{0} Truhen in Erinnerung
+7cee4ab5	Erst einmal aufhören
+ddc2ec18	Beantworte {0} Karten, um die Siegel zu brechen.
+35b5fdbe	Siegel: {0} von {1}
+735b3a00	Die Siegel halten. Wähle einen Weg oder versuch es noch einmal mit den Siegeln.

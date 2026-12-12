@@ -1,0 +1,143 @@
+5a2b7a05	Arena mojada
+e9c45217	Guijarral
+69293a39	Poza de marea
+5035143d	Lecho de algas
+0f20133e	Costra enfriada
+5033e048	Un camino de lava enfriada, seguro para pisar.
+f7d9c4ba	Manantial mineral
+a7c0c13c	Brezo
+c3f7e411	Turba
+a046995e	Repisa de pizarra
+84af858a	Bajíos de la laguna
+dc92c710	Suelo de cristal
+2c5dae25	Poza quieta
+47810f32	Brilla suavemente en la oscuridad.
+222ef363	Pantano
+d4529cfa	Pasarela de tablas
+b12c9a11	Cañaveral
+045b3879	Agua negra
+fbd1e9a8	Suelo inundado
+f41eb773	Rejilla de desagüe
+de18aa0a	Losas rotas
+7bdb0978	Escombros
+cb8ff7bb	Suelo chamuscado
+eba3c971	Raíles
+6d697fdc	Una vagoneta corre por ellos cuando suena la campana.
+1f92a3da	Suelo de madera
+a53580d2	Veta de mineral
+4a89bdcb	Tablas manchadas de tinta
+01dd3bec	Suelo de pergamino
+064305f2	Charco de tinta
+4d85230d	Tierra apisonada
+7684a02f	Escalones gastados
+dead2ed5	Noray
+13c041b3	Palo de redes
+dd06e86e	Nasa de langostas
+3872d340	Bote varado
+a41120fc	Arco de madera de deriva
+a57a312a	Nido de gaviota
+0e9e2160	Roca negra del naufragio
+f625d7c9	Pilote roto del puerto
+0bf25f14	El Puerto Viejo sumergido
+8117fa0a	Mojón de señales
+95f112ad	La Pequeña Gaviota, el pecio de Lou
+b173d9c0	Peñasco
+9d70b2f4	Borde de la cuenca
+8d5fc26a	Arbusto calcinado
+048c64cf	Horno de los alfareros
+569353ab	Pila de tarros sin acabar
+897a8be1	Cascada de lava
+75f72e1a	Atalaya en ruinas
+3e89f00f	Pino doblado por el viento
+4787f3bc	Mojón de piedras
+f4477e8b	Barra de hierro
+9ef3e880	Gran atalaya de la gran campana
+abe447b0	Campana de la atalaya
+109cfd3a	Pizarra tallada
+bb243d99	Estalactita
+ad78f311	Geoda
+f0876888	Hilos de gusanos de luz
+f3188fec	Cámara de geodas
+2b10a653	Cristal cantor
+0455d4e4	Menhir
+9f3ed167	Arco roto
+d0f20082	Setas azules
+4e9e0490	Estatua hundida
+e83dc00d	Círculo de menhires
+82fdaa5a	El medio tarro
+2f09e232	Compuerta
+05761038	Velas ahogadas
+fa72f69d	Gárgola
+ab2ce47d	El muro de los nombres
+6d1ebef0	El estandarte del Coleccionista
+4414dc45	Portón roto
+8c99eba0	Carro de tarros
+44e04738	Cuerno de señales
+285d256b	Diana de paja
+131cddeb	El torreón del Coleccionista
+57e38441	Vagoneta
+9fbed928	Puntal de madera
+11c88075	Montón de mineral
+7e222f47	Farol en un gancho
+68d64fe8	Torno
+474740ee	El gran pozo
+0bf3d1de	Escalera de mano
+2d1621c1	Pila de libros
+a7f40c4c	Puerta sellada con cera
+e39f7741	Pluma gigante
+abdd9fd0	Reloj de pie
+3b62f501	La sala de lectura de los tarros
+d7fb72d3	El escritorio del Coleccionista
+e5ca7aa9	Carromato de la caravana
+0d0145e6	El carromato de Hollin, con faroles colgados
+ba0532cd	Barandilla rota
+727bdd3e	Hito tallado
+8584cdc7	De donde vino la niebla
+f0ca8c85	El santuario del lavado
+5bc41535	Orilla de la Bahía de los faroles
+9c635034	la costa a la que no llega la luz
+80ff878b	oleaje, una campana de boya que suena a destiempo, graznidos de gaviota que se cortan a medias
+3fe8a2b7	verde, húmedo, ruidoso
+0643efee	el rugido de la cascada
+7f2a1da5	los fuegos que perdieron el ritmo
+8e3a45df	respiración lenta y profunda de las grietas, siseo y crepitar
+857b2b82	la atalaya sin nadie que dé el aviso
+ec0c493e	viento sobre el brezo, una campana rajada, truenos
+465bff2a	la oscuridad bajo la colina
+cc550814	goteo, y un zumbido que cambia de nota en cada cristal
+5597b077	donde los fuegos fatuos perdieron su sitio
+20029145	casi nada: pasos amortiguados, la música se apaga, una campana lejana
+5700e752	Mazmorra hundida
+f7a412e0	los nombres bajo el camino
+cbfdb08a	un murmullo grave, casi palabras; goteo; cadenas
+a04b5175	Fuerte viejo
+e6d0c63f	la fortaleza del Coleccionista
+da227c00	estandartes que restallan, el sonido rasposo de un cuerno
+bce364f4	Minas del eco
+778e89a3	las minas que devuelven el eco equivocado
+341aa3bd	tus propios pasos que vuelven un momento tarde; raíles que crujen
+34017304	El Archivo
+c4cac910	la casa del Coleccionista
+e1ba9dfe	silencio, un reloj que hace tictac, una pluma que rasca en algún sitio
+bbce13da	El Mercado Silencioso
+6b731891	la caravana en la niebla
+dbb12b80	la canción de Lark, suave, desde el centro del círculo
+03628fa6	Los Escalones Perdidos
+2e53aa3b	el camino más allá del Mirador
+afc5ee7d	viento sobre la nieve, leves campanillas de fuegos fatuos
+0a858c95	Lluvia
+4ebc1824	Vapor
+3749c843	Tormenta
+c046a829	Goteo
+142b5758	Viento
+f596e606	Polvo
+ae12c6a0	Más cofres, un guardián más duro
+43b1a3d2	Una puerta sellada
+779308a2	{0} tarjetas de verdad rompen sus sellos
+2d7806b9	Tres caminos por delante
+a33f81b9	Un camino por delante
+c4bc5dd7	{0} cofres recordados
+7cee4ab5	Dejarlo por ahora
+ddc2ec18	Responde {0} tarjetas para romper los sellos.
+35b5fdbe	Sellos: {0} de {1}
+735b3a00	Los sellos resisten. Elige un camino, o vuelve a intentarlo con los sellos.

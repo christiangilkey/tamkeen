@@ -1,0 +1,143 @@
+5a2b7a05	Basang buhangin
+e9c45217	Batuhang baybay
+69293a39	Sanaw sa batuhan
+5035143d	Kumpol ng kelp
+0f20133e	Lumamig na balat ng lava
+5033e048	Daan ng lumamig na lava, ligtas lakaran.
+f7d9c4ba	Bukal ng mineral
+a7c0c13c	Damong heather
+c3f7e411	Lupang-pit
+a046995e	Pasamano ng pisarang bato
+84af858a	Babaw ng lawa
+dc92c710	Sahig na kristal
+2c5dae25	Tahimik na sanaw
+47810f32	Marahang kumikinang sa dilim.
+222ef363	Latian
+d4529cfa	Daanang tabla
+b12c9a11	Kumpol ng tambo
+045b3879	Itim na tubig
+fbd1e9a8	Binahang sahig
+f41eb773	Rehas ng kanal
+de18aa0a	Basag na baldosang bato
+7bdb0978	Guho
+cb8ff7bb	Sunog na sahig
+eba3c971	Riles
+6d697fdc	May karitong tumatakbo rito kapag tumunog ang kampana.
+1f92a3da	Sahig na kahoy
+a53580d2	Ugat ng mineral
+4a89bdcb	Mga tablang may mantsa ng tinta
+01dd3bec	Sahig na pergamino
+064305f2	Sanaw ng tinta
+4d85230d	Siksik na lupa
+7684a02f	Pudpod na baitang
+dead2ed5	Tulos-taliran ng bangka
+13c041b3	Tukod ng lambat
+dd06e86e	Bubo ng ulang
+3872d340	Sumadsad na bangka
+a41120fc	Arko ng anod na kahoy
+a57a312a	Pugad ng kanaway
+0e9e2160	Itim na batong pinagwasakan
+f625d7c9	Tuod sa daungan
+0bf25f14	Ang lumubog na Lumang Daungan
+8117fa0a	Bunton ng batong hudyat
+95f112ad	Ang Munting Kanaway, ang wasak na bangka ni Lou
+b173d9c0	Batong-bangin
+9d70b2f4	Gilid ng lubak
+8d5fc26a	Sunog na palumpong
+048c64cf	Hurno ng mga magpapalayok
+569353ab	Salansan ng di-tapos na garapon
+897a8be1	Talon ng lava
+75f72e1a	Gibang bantayan
+3e89f00f	Pinong binaluktot ng hangin
+4787f3bc	Bunton ng bato
+f4477e8b	Barang bakal
+9ef3e880	Ang malaking bantayan na may malaking kampana
+abe447b0	Kampana ng bantayan
+109cfd3a	Inukit na pisarang bato
+bb243d99	Istalaktita
+ad78f311	Geode
+f0876888	Mga hibla ng uod-ilaw
+f3188fec	Silid ng geode
+2b10a653	Umaawit na kristal
+0455d4e4	Nakatayong bato
+9f3ed167	Sirang arko
+d0f20082	Asul na kabute
+4e9e0490	Lumubog na estatwa
+e83dc00d	Bilog ng nakatayong bato
+82fdaa5a	Ang kalahating garapon
+2f09e232	Pintong-tubig
+05761038	Mga lunod na kandila
+fa72f69d	Alulod na gargoyle
+ab2ce47d	Ang pader ng mga pangalan
+6d1ebef0	Ang bandila ng Tagapangolekta
+4414dc45	Sirang tarangkahan
+8c99eba0	Kariton ng mga garapon
+44e04738	Tambuli
+285d256b	Puntiryang dayami
+131cddeb	Ang tore ng Tagapangolekta
+57e38441	Kariton ng minahan
+9fbed928	Tukod na kahoy
+11c88075	Bunton ng mineral
+7e222f47	Parol sa kawit
+68d64fe8	Kabrestante
+474740ee	Ang malaking balon ng minahan
+0bf3d1de	Hagdan
+2d1621c1	Salansan ng aklat
+a7f40c4c	Pintong selyado ng pagkit
+e39f7741	Higanteng pluma
+abdd9fd0	Matangkad na orasan
+3b62f501	Ang bulwagang-basahan ng mga garapon
+d7fb72d3	Ang mesa ng Tagapangolekta
+e5ca7aa9	Bagon ng karaban
+0d0145e6	Ang bagon ni Hollin, sabit-sabit ang mga parol
+ba0532cd	Sirang barandilya
+727bdd3e	Inukit na muhon
+8584cdc7	Kung saan nagmula ang hamog
+f0ca8c85	Ang dambanang hugasan
+5bc41535	Baybayin ng Look ng mga parol
+9c635034	ang baybaying hindi naaabot ng liwanag
+80ff878b	alon, kampana ng boyang kumakalansing nang wala sa tiyempo, huni ng kanaway na naputol sa gitna
+3fe8a2b7	luntian, basa, maingay
+0643efee	ang dagundong ng talon
+7f2a1da5	ang mga apoy na nawalan ng indayog
+8e3a45df	mabagal at malalim na hininga mula sa mga singawan, sagitsit at lagitik
+857b2b82	ang bantayang wala nang sumisigaw
+ec0c493e	hanging dumadaan sa heather, basag na kampana, kulog
+465bff2a	ang dilim sa ilalim ng burol
+cc550814	patak, at ugong na nag-iiba ng tono sa bawat kristal
+5597b077	kung saan nawalan ng lugar ang mga santelmo
+20029145	halos wala: mahihinang yabag, naglalaho ang musika, malayong kampana
+5700e752	Lumubog na piitan
+f7a412e0	ang mga pangalan sa ilalim ng daan
+cbfdb08a	mahinang bulong, halos salita; tulo; mga kadena
+a04b5175	Lumang kuta
+e6d0c63f	ang muog ng Tagapangolekta
+da227c00	pumapagaspas na bandila, garalgal na tunog ng tambuli
+bce364f4	Minahan ng alingawngaw
+778e89a3	ang mga minahang mali ang alingawngaw
+341aa3bd	ang sarili mong yabag na bumabalik nang medyo huli; lumalangitngit na riles
+34017304	Ang Arkibo
+c4cac910	ang bahay ng Tagapangolekta
+e1ba9dfe	katahimikan, tiktak ng orasan, kaluskos ng pluma sa kung saan
+bbce13da	Ang Tahimik na Pamilihan
+6b731891	ang karaban sa hamog
+dbb12b80	ang awit ni Lark, mahina, mula sa gitna ng bilog
+03628fa6	Ang Nawawalang Baitang
+2e53aa3b	ang daan lampas sa Tanawan
+afc5ee7d	hangin sa ibabaw ng niyebe, munting kalansing ng santelmo
+0a858c95	Ulan
+4ebc1824	Singaw
+3749c843	Bagyo
+c046a829	Tulo
+142b5758	Hangin
+f596e606	Alikabok
+ae12c6a0	Mas maraming baul, mas mabangis na bantay
+43b1a3d2	Isang selyadong pinto
+779308a2	Masisira ng {0} totoong card ang mga selyo nito
+2d7806b9	Tatlong daan sa unahan
+a33f81b9	Isang daan sa unahan
+c4bc5dd7	{0} baul ang natatandaan
+7cee4ab5	Huminto muna
+ddc2ec18	Sagutin ang {0} card para sirain ang mga selyo.
+35b5fdbe	Mga selyo: {0} sa {1}
+735b3a00	Matibay pa ang mga selyo. Pumili ng daan, o subukan ulit ang mga selyo.
