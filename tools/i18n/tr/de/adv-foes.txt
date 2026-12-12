@@ -1,0 +1,215 @@
+0432c0cf	Glasrempler
+871a2c22	Es rammt dich mit seinem schweren Glas.
+c2026bf9	Der Deckel klappert und eine rote Linie folgt dir, dann bricht das gefangene Licht entlang der Linie hervor. Unterbrich die Linie mit einer Wand.
+8cbb4ec9	Staubschnipser
+120fa536	Eine Prise grauer Staub, nach dir geschnippt.
+17c53e1a	Stillstaub
+3b376732	Siegelstoß
+b65e8022	Es stößt dich mit seiner Stempelseite.
+973fc7c1	Stempel
+14107689	Ein roter Ring unter dir, dann ein Stempel. Verlass den Ring.
+f514dd89	Tropfenklatscher
+2d14294b	Ein Tropfen heißes Wachs landet dort, wo du stehst.
+594c0702	Federstich
+b28ee295	Ein Stich mit seiner Federspitze nach vorn.
+e7e0cdb7	Tintenlinie
+b9b012b1	Er rammt seine Feder in den Boden, und eine Linie aus Tintenstacheln rast über den Boden auf dich zu. Geh zur Seite.
+47f04fc7	Scherenzwick
+d956e590	Ein Schnappen ihrer Schere.
+055f170a	Seepockenwurf
+edfd6bdc	Sie gräbt sich in den Sand und wirft Seepockenkugeln; ihre Landeringe erscheinen zuerst. Bleib in Bewegung oder stürm auf sie zu.
+37bf3a87	Quallenstich
+d705fa96	Ein Stich der nachschleifenden Fäden.
+edd04541	Gezeitenpuls
+12129387	Sie leuchtet heller, dann sendet sie einen Wasserring aus. Tritt aus dem Ring oder besiege sie vorher.
+d6bb126c	Möwenpick
+4be559fc	Ein scharfer Schnabelhieb.
+59f3d9cd	Möwensturz
+ec9765e1	Ihr Schatten zeichnet eine Linie auf den Boden, dann stößt sie entlang der Linie herab. Verlass die Linie.
+156cbf64	Schwanzpeitsche
+a205ef62	Ein Hieb mit seinem heißen Schwanz.
+973b54b2	Aschespucke
+e6c2f43e	Zeckenbiss
+e7323a99	Ein heißer kleiner Biss.
+ee8f6c16	Zeckenknall
+031e3884	Sie schwillt an und blinkt, springt und zerplatzt zu einem kleinen Feuerfleck. Weich der Landung aus.
+c53d36e9	Lavawurf
+c19967bf	Ein Lavaklumpen fliegt im Bogen heran und verbrennt den Boden, wo er landet.
+2edd4c3b	Schlotausbruch
+40482649	Der Boden flimmert in einem Ring unter dir, dann bricht es von unten hervor. Bleib in Bewegung.
+9133892f	Statikschlag
+d08ac0ee	Ein statisches Knistern.
+e5cbfeca	Funkenball
+90bb4ebc	Kopfstoß
+9218f76f	Er senkt die Hörner und stößt zu.
+d33cffd9	Donnerring
+682cf104	Er bäumt sich auf, dann rollt ein Blitzring mit einer Lücke nach außen. Lauf durch die Lücke.
+5024749b	Krähenpick
+a05df269	Ein Schnabelhieb von oben.
+3513b1cc	Glockenschlag
+7b674b3c	Kieferzange
+fd969b20	Ein Schnappen von Kristallkiefern.
+5c7fc702	Geodenrolle
+fff8bf2b	Er rollt sich ein (Treffer von vorn prallen ab), dann rollt er los. Triff ihn von der Seite oder wenn er sich entrollt.
+a00ff7ad	Fledermausbiss
+90debad5	Ein blitzschneller Biss.
+5830fbd1	Kreischen
+3e3af36b	Ein kurzes Kreischen in einem Kegel stößt dich zurück. Achte auf ihr Leuchten.
+c7fadd77	Kristalldorn
+49e84de2	Rundherum wachsen Stacheln aus ihm.
+0d52de5b	Kristallsplitter
+ff6a19a1	Irrlichtberührung
+41b882ba	Eine kalte Berührung.
+d3d006b5	Doppelhieb
+ed1d9f7d	Schlundbiss
+921b7061	Sein riesiges Maul schnappt vor ihm zu.
+da02461c	Schlundspucke
+f3f231bb	Er erhebt sich, lädt auf und spuckt einen Strahl schwarzen Wassers. Geh außen herum oder weck ihn absichtlich.
+c5bf5d97	Flügelschlag
+742f6d3b	Ein schwerer Schlag ihrer Flügel.
+eb51d19e	Zwillingskugeln
+503fda59	Sie lädt in jedem Flügel eine Kugel auf, und jede zerplatzt in einem weiten Kreis. Geh aus beiden raus.
+ecab5677	Helmhieb
+0b6d0ba1	Ein Schlag mit einem leeren Panzerhandschuh.
+e749bcba	Kettenschwung
+a634b4e0	Er holt aus, dann schwingt er seine Kette im Kreis, mit einer Lücke. Stell dich in die Lücke.
+726fdaf4	Rattenbiss
+a59d2ea2	Ein schneller Zwick.
+91ff8e94	Rattensprung
+1a70eeef	Ein kurzer, schneller Sprung. Behalte sie vor dir.
+8ef65d03	Steinklaue
+3a0c4c31	Ein Hieb mit Steinklauen.
+5f41ccb8	Speiersturz
+9aa35dbb	Still wie eine Statue, dann springt er auf dich zu und schlägt ein; sein Schatten wächst zuerst. Verlass den Schatten.
+e6ff0c73	Elsternpick
+83573355	Ein Pick nach allem, was glänzt.
+b681b604	Banner aufpflanzen
+3c4b517c	Er pflanzt ein Banner des Wortsammlers auf; Gegner in seinem Ring nehmen weniger Schaden. Wirf zuerst das Banner um.
+f47acef5	Strohhieb
+004d23fd	Ein Schlag mit einem Arm aus Stroh.
+9809980f	Bolzen
+a8ae7576	Eine rote Linie von ihrer Armbrust, dann ein Bolzen entlang der Linie. Verlass die Linie.
+b371a842	Schildkrötenbiss
+28a673de	Ein langsamer, harter Biss.
+f40644f5	Schildstoß
+71504da8	Sein Schild blockt von vorn, und ein Stoß drängt dich zurück. Lauf um ihn herum.
+6b781a2a	Flügelstreich
+32a52c69	Ein Streich mit einem ledrigen Flügel.
+e738c7d8	Echo
+1ab9b2bb	Sie wirft deinen letzten Zug eine Sekunde später auf dich zurück, zuerst als blasse Kopie gezeigt. Bleib nicht dort, wo du gerade angegriffen hast.
+8765318f	Larvenschubser
+8020a61f	Ein langsamer, schwerer Stoß.
+a596c9bc	Felsbomben
+591b224a	Deckensturz
+c57aabef	Schwer verletzt grollt sie, und die Decke stürzt in einem weiten Kreis um sie herum ein. Renn.
+1935fc99	Schaufelhieb
+d9db504c	Ein Hieb mit breiten Grabklauen.
+308def07	Erzfall
+9f2285be	Er schlägt auf den Boden; ein roter Kreis markiert einen fallenden Felsen. Verlass den Kreis.
+3e0e8108	Milbenknabbern
+78f2c30a	Ein winziger Biss, dann rennt sie weg.
+e808ca02	Regalwucht
+119b6bac	Er kippt nach vorn und kracht herunter.
+a88f2f14	Tintenwelle
+183cd4a2	Gezeitenwucht
+ac52ddf2	Er bäumt sich auf und lässt sein Gewicht auf deine Stelle krachen. Geh unter ihm weg.
+e15b56c8	Sog
+d74a0366	Ein Schwall Meerwasser rauscht entlang einer breiten Linie. Verlass die Linie.
+96e834d0	Gischtsalve
+073bed8e	Er bläst Gischt hoch in die Luft; sie regnet in Kreisen um dich herab. Geh aus den Kreisen.
+c04c4523	Strudel
+d5018068	Der Sand wird zu Meer und ein Wasserring rollt nach außen. Lauf durch die Lücke.
+8add7a76	Kristallregen
+ce9e6cba	Überall fallen Kristalle von der Decke. Such dir eine Lücke.
+043d621e	Geodenwucht
+6f8933a8	Er rollt sich zusammen und kracht auf deine Stelle. Geh aus dem Kreis.
+d4a03192	Splitterschauer
+ebdb89f7	Ein Splitterschauer vor ihm. Geh aus dem Kegel.
+cda4cb59	Kristallring
+a7ce7448	Die Kristalle werden dunkel und ein Stachelring rollt nach außen. Bleib nah beim Wächter, innerhalb des Rings.
+0a017913	Murmelwelle
+991ff330	Ein Ring aus gemurmelten Wörtern rollt nach außen. Geh durch die Lücke.
+4da0a620	Tropfende Wörter
+975d9e08	Wörter tropfen in Kreisen um dich von der Gruftdecke. Geh aus den Kreisen.
+a0ec350a	Wörterkette
+0fde402c	Eine Kette aus Wörtern schwingt vor ihm herum. Geh hinter ihn.
+cc32e669	Überflutung
+66ebc4a1	Rauschstoß
+f7d39220	Rauschstöße überall im Hof. Such dir eine Lücke.
+7c57fc26	Rückkopplungslinie
+770e5af3	Ein Rückkopplungskreischen entlang einer Linie. Verlass die Linie.
+2880d494	Alarmkegel
+1e342c64	Ein Alarm plärrt vor ihm. Geh aus dem Kegel.
+6068254b	Weißes Rauschen
+e3bf5568	Die Fackeln flackern und ein Ring aus Rauschen rollt nach außen. Bleib nah dran, innerhalb des Rings.
+3cef6b7d	Ausradieren
+ad8bfa6c	Ein leerer Fleck breitet sich dort aus, wo du stehst. Geh da raus.
+01c4482b	Randlinien
+2172a818	Seitenfalz
+1ec65710	Sie faltet sich vor sich über den Boden. Geh aus dem Kegel.
+283d7670	Blankweiß
+0147c725	Gläserwurf
+4a2b5e16	Er wirft Gläser, die in Kreisen um dich zerspringen. Geh aus den Kreisen.
+d498a7a5	Federsturm
+abec6e58	Tintenflut
+1ad8e4f5	Eine Tintenwelle schwappt vor ihm hinaus. Geh hinter ihn.
+fd5baff5	Ruf der Geschöpfe
+0df9d5ea	Er verstreut Buchstaben, und zwei seiner Geschöpfe erheben sich daraus.
+504e856d	Gläser aufstellen
+1c928243	Er stellt seine Gläser auf; solange eins steht, spürt er kaum etwas. Zerbrich die Gläser.
+1fc7590c	Die Sammlung
+379af64b	Stillmotte
+89a404eb	Wachssiegel
+ca0fafe3	Kleines Wachssiegel
+7176906b	Wachstropfen
+adf647e0	Federritter
+809f2f52	Lampenmuschel
+22b626df	Gezeitenqualle
+5cd6e3c8	Nebelmöwe
+7d735cd0	Aschemolch
+939f7ed2	Glutzecke
+c26d461d	Schlotkröte
+c555f606	Knisterkobold
+1189806b	Sturmbock
+e53a527c	Turmkrähe
+541786da	Geodenkäfer
+f9c7fea0	Glühfledermaus
+f549a781	Kristalllauerer
+b9011a6d	Locklicht
+ffb2ecae	Moorschlund
+e6e9b8c4	Mondmotte
+42b0cb9d	Leerer Helm
+6a59ead1	Gitterratten
+96e0accc	Wasserspeier
+7c03ce34	Bannerträger
+1052c732	Armbrust-Vogelscheuche
+aad16895	Schildwächter
+683135c4	Echofledermaus
+39a2bd5d	Höhlenlarve
+d42d062d	Erzschleuderer
+4e63ca1f	Registermilben
+74eb43b0	Regalgolem
+ffc3f92a	Der Gezeiten-Leviathan
+bf46cf61	Der Geodenwächter
+7c4bb41e	Leere Seite
+82ccb5d8	Der Wortsammler
+ef837c03	Jedes verlorene Wort kommt am Ende zu mir.
+d0ae436e	Du willst sie wieder verstreuen? Dann sammle ich eben schneller.
+6e7707e4	Dann bleib. Sei ein Wort mehr in meinen Regalen.
+9dc5d9df	Über ihrem Kopf erscheint ein Staubball, dann wird er geworfen. In der Wolke laden deine Züge nur halb so schnell nach. Verlass die Wolke.
+c9ab57fd	Seine Kehle glüht, dann fliegt ein langsamer Feuerball auf dich zu. Lauf seitwärts.
+78455159	Über seinem Kopf sammeln sich Funken, dann folgt dir eine langsame Kugel; man kann sie nicht abschießen. Lauf ihr davon.
+6176950f	Sie läutet; drei Blitzmarkierungen fallen nacheinander auf deine Stelle. Bleib in Bewegung.
+74c10f2d	Er zieht sich zusammen, dann schießt er einen Kristallsplitter, der dir folgt. Versteck dich hinter Felsen.
+6625e7c6	Es springt im Zickzack auf dich zu, hinterlässt Nachbilder und schlägt dann zweimal zu. Hör auf das Klingen, dann beweg dich.
+8747da6b	Sie legt eine Reihe Felsbomben, die eine Sekunde später platzen. Tritt aus der Linie.
+99b87212	Er lädt auf, dann feuert er eine Wellenlinie aus Tintenkugeln. Lies die Welle und geh hindurch.
+52b6275a	Funkenkette
+48626966	Ein Funke springt von seiner Krone auf deine Stelle.
+ad1f7c20	Wasser füllt die Gruft bis auf eine trockene Stelle. Stell dich auf die trockene Stelle.
+ce6b47e5	Heftlinien rasen über den Boden auf dich zu. Geh zur Seite.
+75d6a1d5	Alles wird weiß bis auf eine Stelle. Stell dich auf die Stelle.
+bff6581a	Ein Sturm aus Federkielen rast über den Boden. Lies die Welle und geh hindurch.
+48bff589	Alle Gläser öffnen sich auf einmal, und der Nebel füllt die Halle bis auf eine freie Stelle. Stell dich auf die freie Stelle.
+3d02ef52	Das Genuschel
+af92969a	Rauschen

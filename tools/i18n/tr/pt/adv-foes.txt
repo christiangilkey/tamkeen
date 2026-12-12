@@ -1,0 +1,215 @@
+0432c0cf	Trombada de Pote
+871a2c22	Ele avança dando um encontrão com seu vidro pesado.
+c2026bf9	A tampa chacoalha e uma linha vermelha segue você; depois a luz presa explode ao longo dela. Corte a linha com uma parede.
+8cbb4ec9	Peteleco de Poeira
+120fa536	Uma pitada de poeira cinza lançada em você.
+17c53e1a	Pó do Silêncio
+3b376732	Trombada de Selo
+b65e8022	Ele empurra você com sua cara de carimbo.
+973fc7c1	Carimbada
+14107689	Um anel vermelho embaixo de você, depois uma carimbada. Saia do anel.
+f514dd89	Pingo Ardente
+2d14294b	Um pingo de cera quente cai onde você está.
+594c0702	Espetada de Pena
+b28ee295	Uma espetada da pena bem à frente.
+e7e0cdb7	Linha de Tinta
+b9b012b1	Ele crava a pena e uma linha de espinhos de tinta corre pelo chão até você. Desvie para o lado.
+47f04fc7	Beliscão de Pinça
+d956e590	Uma beliscada da pinça.
+055f170a	Bombas de Craca
+edfd6bdc	Ele se enterra na areia e arremessa bolas de cracas; os anéis de onde vão cair aparecem antes. Não pare de se mover, ou parta para cima dele.
+37bf3a87	Ferroada de Água-viva
+d705fa96	Uma ferroada dos tentáculos.
+edd04541	Pulso da Maré
+12129387	Ela brilha mais forte, depois solta um anel de água. Saia do anel, ou vença-a primeiro.
+d6bb126c	Bicada de Gaivota
+4be559fc	Uma bicada afiada.
+59f3d9cd	Mergulho de Gaivota
+ec9765e1	A sombra dela marca uma linha no chão, depois ela mergulha ao longo da linha. Saia da linha.
+156cbf64	Chicote de Cauda
+a205ef62	Uma chicotada da cauda quente.
+973b54b2	Cuspe de Brasa
+e6c2f43e	Mordiscada de Carrapato
+e7323a99	Uma mordidinha quente.
+ee8f6c16	Estouro de Carrapato
+031e3884	Ele incha e pisca, salta e estoura numa pequena mancha de fogo. Desvie de onde ele cair.
+c53d36e9	Tiro de Lava
+c19967bf	Uma bolha de lava voa em arco e queima o chão onde cai.
+2edd4c3b	Erupção
+40482649	O chão tremeluz num anel embaixo de você, depois ele irrompe lá de baixo. Não pare de se mover.
+9133892f	Choque Estático
+d08ac0ee	Um estalo de estática.
+e5cbfeca	Bola de Faíscas
+90bb4ebc	Cabeçada
+9218f76f	Ele abaixa os chifres e dá uma cabeçada.
+d33cffd9	Anel do Trovão
+682cf104	Ele empina, depois um anel de raios se espalha com uma abertura. Passe correndo pela abertura.
+5024749b	Bicada de Gralha
+a05df269	Uma bicada lá de cima.
+3513b1cc	Badalada
+7b674b3c	Mandíbula
+fd969b20	Uma mordida de mandíbulas de cristal.
+5c7fc702	Rolo de Geodo
+fff8bf2b	Ele se enrola (golpes de frente ricocheteiam), depois se desenrola rolando. Acerte-o pelo lado ou quando ele se desenrolar.
+a00ff7ad	Mordida de Morcego
+90debad5	Uma mordida num rasante.
+5830fbd1	Guincho
+3e3af36b	Um guincho rápido em cone empurra você para trás. Observe o brilho dele.
+c7fadd77	Espinho de Cristal
+49e84de2	Espinhos brotam em volta dele.
+0d52de5b	Estilhaço de Cristal
+ff6a19a1	Toque de Fátuo
+41b882ba	Um toque gelado.
+d3d006b5	Corte Duplo
+ed1d9f7d	Bocada Voraz
+921b7061	Suas enormes mandíbulas se fecham de uma vez à frente dele.
+da02461c	Cusparada Negra
+f3f231bb	Ele emerge, se prepara e cospe um jato de água negra. Dê a volta, ou acorde-o de propósito.
+c5bf5d97	Batida de Asas
+742f6d3b	Uma batida pesada das asas.
+eb51d19e	Orbes Gêmeos
+503fda59	Ela carrega um orbe em cada asa, e cada um explode num círculo largo. Saia dos dois.
+ecab5677	Pancada de Elmo
+0b6d0ba1	Um golpe de uma manopla vazia.
+e749bcba	Varredura de Corrente
+a634b4e0	Ele toma impulso, depois gira a corrente num círculo com uma abertura. Entre na abertura.
+726fdaf4	Mordiscada de Rato
+a59d2ea2	Uma mordiscada rápida.
+91ff8e94	Bote de Rato
+1a70eeef	Um bote curto e rápido. Mantenha-os à sua frente.
+8ef65d03	Garra de Pedra
+3a0c4c31	Uma patada de garras de pedra.
+5f41ccb8	Baque de Gárgula
+9aa35dbb	Parada como uma estátua, de repente ela salta na sua direção e cai com tudo; antes, a sombra dela cresce. Saia da sombra.
+e6ff0c73	Bicada de Pega
+83573355	Uma bicada em tudo o que brilha.
+b681b604	Fincar Estandarte
+3c4b517c	Finca um estandarte do Colecionador; os inimigos dentro do anel dele levam menos dano. Derrube o estandarte primeiro.
+f47acef5	Tapa de Palha
+004d23fd	Um tapa com um braço de palha.
+9809980f	Virote
+a8ae7576	Uma linha vermelha sai da besta, depois um virote voa por ela. Saia da linha.
+b371a842	Mordida de Tartaruga
+28a673de	Uma mordida lenta e forte.
+f40644f5	Pancada de Escudo
+71504da8	O escudo dele bloqueia de frente, e uma pancada empurra você para trás. Dê a volta nele.
+6b781a2a	Raspão de Asa
+32a52c69	Um raspão de uma asa de couro.
+e738c7d8	Eco
+1ab9b2bb	Ele devolve seu último golpe contra você um segundo depois; antes, ele aparece como uma cópia fraca. Não fique onde você acabou de atacar.
+8765318f	Trombada de Larva
+8020a61f	Um empurrão lento e pesado.
+a596c9bc	Bombas de Pedra
+591b224a	Desabamento
+c57aabef	Muito ferida, ela ronca e o teto desaba num círculo largo em volta dela. Corra.
+1935fc99	Patada de Pá
+d9db504c	Uma patada das garras largas de cavar.
+308def07	Queda de Minério
+9f2285be	Ele bate no chão; um círculo vermelho marca onde vai cair uma pedra. Saia do círculo.
+3e0e8108	Mordiscada de Ácaro
+78f2c30a	Uma mordidinha, e sai correndo.
+e808ca02	Baque de Prateleira
+119b6bac	Ele tomba para a frente e cai com tudo.
+a88f2f14	Onda de Tinta
+183cd4a2	Baque da Maré
+ac52ddf2	Ele se ergue e despenca com todo o peso onde você está. Saia de baixo dele.
+e15b56c8	Ressaca
+d74a0366	Uma onda de água do mar avança por uma linha larga. Saia da linha.
+96e834d0	Chuva de Borrifos
+073bed8e	Ele sopra borrifos bem alto; eles caem em círculos ao seu redor. Saia dos círculos.
+c04c4523	Redemoinho
+d5018068	A areia vira mar e um anel de água se espalha. Passe correndo pela abertura.
+8add7a76	Chuva de Cristal
+ce9e6cba	Cristais caem do teto por toda parte. Encontre um espaço livre.
+043d621e	Baque de Geodo
+6f8933a8	Ele se enrola e cai com tudo no seu lugar. Saia de baixo do círculo.
+d4a03192	Rajada de Estilhaços
+ebdb89f7	Uma rajada de estilhaços à frente dele. Saia do cone.
+cda4cb59	Anel de Cristal
+a7ce7448	Os cristais escurecem e um anel de espinhos se espalha. Fique perto do guardião, dentro do anel.
+0a017913	Onda de Murmúrios
+991ff330	Um anel de palavras murmuradas se espalha. Passe pela abertura.
+4da0a620	Palavras Gotejantes
+975d9e08	Palavras pingam do teto da cripta em círculos ao seu redor. Saia deles.
+a0ec350a	Corrente de Palavras
+0fde402c	Uma corrente de palavras gira à frente dele. Fique atrás dele.
+cc32e669	Afogar
+66ebc4a1	Explosão Estática
+f7d39220	Explosões de estática pelo pátio todo. Encontre um espaço livre.
+7c57fc26	Linha de Microfonia
+770e5af3	Um guincho de microfonia ao longo de uma linha. Saia da linha.
+2880d494	Cone de Alarme
+1e342c64	Um alarme estridente bem à frente. Saia do cone.
+6068254b	Ruído Branco
+e3bf5568	As tochas tremulam e um anel de ruído se espalha. Fique perto, dentro do anel.
+3cef6b7d	Apagar
+ad8bfa6c	Uma mancha em branco se espalha onde você está. Saia dela.
+01c4482b	Linhas de Margem
+2172a818	Dobra de Página
+1ec65710	Ela se dobra sobre o chão bem à frente. Saia do cone.
+283d7670	Deu Branco
+0147c725	Arremesso de Potes
+4a2b5e16	Ele arremessa potes que se espatifam em círculos ao seu redor. Saia dos círculos.
+d498a7a5	Tempestade de Penas
+abec6e58	Maré de Tinta
+1ad8e4f5	Uma onda de tinta se espalha à frente dele. Fique atrás dele.
+fd5baff5	Chamar as Criações
+0df9d5ea	Ele espalha letras, e delas se levantam duas das suas criações.
+504e856d	Dispor os Potes
+1c928243	Ele dispõe os potes; enquanto houver um de pé, ele quase não sente nada. Quebre os potes.
+1fc7590c	A Coleção
+379af64b	Mariposa do silêncio
+89a404eb	Selo de lacre
+ca0fafe3	Selinho de lacre
+7176906b	Pingo de lacre
+adf647e0	Cavaleiro de pena
+809f2f52	Caranguejo-lanterna
+22b626df	Água-viva da maré
+5cd6e3c8	Gaivota da névoa
+7d735cd0	Tritão de cinza
+939f7ed2	Carrapato de brasa
+c26d461d	Sapo-fumarola
+c555f606	Duendinho estático
+1189806b	Carneiro da tempestade
+e53a527c	Gralha da torre
+541786da	Besouro-geodo
+f9c7fea0	Morcego luminoso
+f549a781	Espreitador de cristal
+b9011a6d	Fátuo chamariz
+ffb2ecae	Bocão do brejo
+e6e9b8c4	Mariposa-lua
+42b0cb9d	Elmo vazio
+6a59ead1	Ratos de bueiro
+96e0accc	Gárgula
+7c03ce34	Porta-estandarte
+1052c732	Espantalho besteiro
+aad16895	Guarda de escudo
+683135c4	Morcego-eco
+39a2bd5d	Larva da caverna
+d42d062d	Atira-minério
+4e63ca1f	Ácaros do índice
+74eb43b0	Golem-estante
+ffc3f92a	O Leviatã da maré
+bf46cf61	O Guardião dos geodos
+7c4bb41e	Página em Branco
+82ccb5d8	O Colecionador de Palavras
+ef837c03	Toda palavra perdida acaba vindo até mim.
+d0ae436e	Você as espalharia de novo? Então vou juntá-las mais rápido.
+6e7707e4	Então fique. Seja mais uma palavra nas minhas prateleiras.
+9dc5d9df	Uma bola de poeira aparece sobre a cabeça dela, depois é lançada. Dentro da nuvem seus golpes recarregam na metade da velocidade. Saia da nuvem.
+c9ab57fd	A garganta dele brilha, depois uma bola de fogo lenta vem na sua direção. Mova-se para o lado.
+78455159	Faíscas se juntam sobre a cabeça dele, depois uma bola lenta segue você; ela não pode ser abatida. Corra mais rápido que ela.
+6176950f	Ela badala; três marcas de raio caem uma após a outra onde você está. Não pare de se mover.
+74c10f2d	Ele se encolhe, depois dispara um estilhaço de cristal que segue você. Esconda-se atrás de uma rocha.
+6625e7c6	Ele some e reaparece até você em zigue-zague, deixando imagens de si para trás, depois corta duas vezes. Escute o tilintar e então se mova.
+8747da6b	Ela põe uma fileira de bombas de pedra que estouram um segundo depois. Saia da linha.
+99b87212	Ele se carrega, depois dispara uma linha ondulada de bolas de tinta. Leia a onda e passe por ela.
+52b6275a	Corrente de Faíscas
+48626966	Uma faísca salta da coroa dele até onde você está.
+ad1f7c20	A água enche a cripta, exceto um ponto seco. Entre no ponto seco.
+ce6b47e5	Linhas de caderno correm pelo chão até você. Desvie para o lado.
+75d6a1d5	Tudo fica branco, exceto um ponto. Entre no ponto.
+bff6581a	Uma tempestade de penas atravessa o chão. Leia a onda e passe por ela.
+48bff589	Todos os potes se abrem de uma vez e a névoa enche o salão, exceto um ponto livre. Entre no ponto livre.
+3d02ef52	O Resmungão
+af92969a	Estática

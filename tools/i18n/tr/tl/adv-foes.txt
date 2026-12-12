@@ -1,0 +1,212 @@
+0432c0cf	Bunggo ng Garapon
+871a2c22	Sumusugod ito, ibinabangga ang mabigat nitong salamin.
+c2026bf9	Kumakalansing ang takip at sinusundan ka ng pulang linya, saka sumasabog ang nakakulong na liwanag sa linyang iyon. Magtago sa likod ng pader para maputol ang linya.
+8cbb4ec9	Pitik ng Alikabok
+120fa536	Isang kurot ng abuhing alikabok na ipinitik sa iyo.
+17c53e1a	Alikabok ng Katahimikan
+3b376732	Bunggo ng Selyo
+b65e8022	Binubunggo ka nito ng nakaukit nitong mukha.
+973fc7c1	Tatak
+14107689	Pulang singsing sa ilalim mo, saka isang tatak. Umalis sa singsing.
+f514dd89	Patak ng Pagkit
+2d14294b	Isang patak ng mainit na pagkit ang bumabagsak sa kinatatayuan mo.
+594c0702	Tusok ng Pluma
+b28ee295	Isang tusok ng dulo ng pluma nito sa harap nito.
+e7e0cdb7	Linya ng Tinta
+b9b012b1	Isinasaksak nito ang pluma, at isang linya ng tinik na tinta ang humahagibis sa lupa papunta sa iyo. Humakbang patagilid.
+47f04fc7	Ipit ng Sipit
+d956e590	Isang ipit ng sipit nito.
+055f170a	Hagis ng Sisi
+edfd6bdc	Bumabaon ito sa buhangin at naghahagis ng mga bolang sisi; unang lumilitaw ang mga singsing kung saan babagsak ang mga ito. Huwag tumigil sa paggalaw, o sugurin ito.
+37bf3a87	Kagat ng Dikya
+d705fa96	Kagat ng nakalaylay nitong galamay.
+edd04541	Pintig ng Taog
+12129387	Lalo itong kumikinang, saka naglalabas ng singsing ng tubig. Umalis sa singsing, o talunin ito bago iyon.
+d6bb126c	Tuka ng Gaviota
+4be559fc	Isang matalas na tuka.
+59f3d9cd	Sisid ng Gaviota
+ec9765e1	Nagmamarka ng linya sa lupa ang anino nito, saka ito sumisisid sa linyang iyon. Umalis sa linya.
+156cbf64	Hagupit ng Buntot
+a205ef62	Isang hampas ng mainit nitong buntot.
+973b54b2	Dura ng Baga
+e6c2f43e	Kagat ng Garapata
+e7323a99	Isang maliit at mainit na kagat.
+ee8f6c16	Putok ng Garapata
+031e3884	Lumolobo at kumikislap ito, lumulundag at pumuputok bilang maliit na apoy sa lupa. Iwasan ang babagsakan nito.
+c53d36e9	Hagis ng Lava
+c19967bf	Isang kimpal ng lava ang pumapaarko at sinusunog ang lupang binabagsakan nito.
+2edd4c3b	Sabog ng Singawan
+40482649	Kumikinang nang pabilog ang lupa sa ilalim mo, saka may sumasabog mula sa ilalim. Huwag tumigil sa paggalaw.
+9133892f	Pitik ng Kuryente
+d08ac0ee	Isang lagitik ng kuryente.
+e5cbfeca	Bola ng Kislap
+90bb4ebc	Suwag
+9218f76f	Ibinababa nito ang mga sungay at sumusuwag.
+d33cffd9	Singsing ng Kulog
+682cf104	Tumitindig ito, saka gumugulong palabas ang singsing ng kidlat na may isang puwang. Tumakbo sa puwang.
+5024749b	Tuka ng Uwak
+a05df269	Isang tuka mula sa itaas.
+3513b1cc	Palo ng Kampana
+7b674b3c	Panga
+fd969b20	Isang sakmal ng pangang kristal.
+5c7fc702	Gulong ng Geode
+fff8bf2b	Bumibilot ito (tumatalbog ang tama mula sa harap), saka bumubukadkad at gumugulong. Tamaan ito sa gilid o habang bumubukadkad.
+a00ff7ad	Kagat ng Paniki
+90debad5	Isang biglang kagat.
+5830fbd1	Tili
+3e3af36b	Isang mabilis na tiling hugis-kono ang tumutulak sa iyo paatras. Bantayan ang kinang nito.
+c7fadd77	Tinik na Kristal
+49e84de2	Tumutubo ang mga tinik sa paligid nito.
+0d52de5b	Bubog na Kristal
+ff6a19a1	Haplos ng Santelmo
+41b882ba	Isang malamig na haplos.
+d3d006b5	Dobleng Laslas
+ed1d9f7d	Sakmal ng Bunganga
+921b7061	Biglang sumasara ang malalaki nitong panga sa harap nito.
+da02461c	Dura ng Bunganga
+f3f231bb	Umaangat ito, nag-iipon ng lakas, at bumubuga ng itim na tubig. Umikot sa gilid, o sadyang gisingin ito.
+c5bf5d97	Hampas ng Pakpak
+742f6d3b	Isang mabigat na kampay ng mga pakpak nito.
+eb51d19e	Kambal na Bola
+503fda59	Nag-iipon ito ng bola sa bawat pakpak, at sumasabog ang bawat isa sa malapad na bilog. Umalis sa dalawa.
+ecab5677	Bayo ng Helmet
+0b6d0ba1	Isang suntok ng walang-lamang guwantes na bakal.
+e749bcba	Wasiwas ng Kadena
+a634b4e0	Umaamba ito, saka iwinawasiwas ang kadena nang paikot na may isang puwang. Pumasok sa puwang.
+726fdaf4	Kagat ng Daga
+a59d2ea2	Isang mabilis na kagat.
+91ff8e94	Sugod ng Daga
+1a70eeef	Isang maikli at mabilis na sugod. Panatilihin sila sa harap mo.
+8ef65d03	Kukong Bato
+3a0c4c31	Isang kalmot ng mga kukong bato.
+5f41ccb8	Bagsak ng Gargoyle
+9aa35dbb	Hindi gumagalaw na parang estatwa, saka ito lumulundag papunta sa iyo at bumabagsak; unang lumalaki ang anino nito. Umalis sa anino.
+e6ff0c73	Tuka ng Magpie
+83573355	Tuka sa anumang kumikinang.
+b681b604	Itirik ang Bandila
+3c4b517c	Nagtitirik ito ng bandila ng Tagapangolekta; mas mahina ang tama sa mga kalabang nasa bilog nito. Ibagsak muna ang bandila.
+f47acef5	Hampas ng Dayami
+004d23fd	Isang palo ng brasong dayami.
+9809980f	Palaso
+a8ae7576	Isang pulang linya mula sa pana nito, saka isang palaso sa linyang iyon. Umalis sa linya.
+b371a842	Kagat ng Pagong
+28a673de	Isang mabagal at madiing kagat.
+f40644f5	Bayo ng Kalasag
+71504da8	Sinasangga ng kalasag nito ang tama mula sa harap, at tinutulak ka ng bayo nito paatras. Umikot sa paligid nito.
+6b781a2a	Hagip ng Pakpak
+32a52c69	Isang hagip ng parang-katad na pakpak.
+1ab9b2bb	Inuulit nito pabalik sa iyo ang huli mong galaw makalipas ang isang segundo, na unang lumilitaw bilang malabong kopya. Huwag tumayo kung saan ka kaaatake lang.
+8765318f	Tulak ng Uod
+8020a61f	Isang mabagal at mabigat na tulak.
+a596c9bc	Bombang Bato
+591b224a	Guho ng Kisame
+c57aabef	Malubha ang sugat, umuugong ito at gumuguho ang kisame sa malapad na bilog sa paligid nito. Tumakbo.
+1935fc99	Kahig ng Pala
+d9db504c	Isang kalmot ng malalapad na kukong panghukay.
+308def07	Bagsak ng Mineral
+9f2285be	Hinahampas nito ang lupa; may pulang bilog na nagmamarka ng nahuhulog na bato. Umalis sa bilog.
+3e0e8108	Ngatngat ng Hanip
+78f2c30a	Isang maliit na kagat, saka ito tumatakbo.
+e808ca02	Bagsak ng Istante
+119b6bac	Tumatagilid ito paharap at bumabagsak nang malakas.
+a88f2f14	Alon ng Tinta
+183cd4a2	Bagsak ng Taog
+ac52ddf2	Tumitindig ito at ibinabagsak ang bigat nito sa kinatatayuan mo. Umalis sa ilalim nito.
+e15b56c8	Hila ng Alon
+d74a0366	Isang bugso ng tubig-dagat ang rumaragasa sa isang malapad na linya. Umalis sa linya.
+96e834d0	Ulan ng Wisik
+073bed8e	Ibinubuga nito ang wisik nang mataas; bumabagsak ito nang pabilog sa paligid mo. Umalis sa mga bilog.
+c04c4523	Uli-uli
+d5018068	Nagiging dagat ang buhangin at gumugulong palabas ang singsing ng tubig. Tumakbo sa puwang.
+8add7a76	Ulan ng Kristal
+ce9e6cba	Bumabagsak ang mga kristal mula sa kisame sa buong paligid. Humanap ng puwang.
+043d621e	Bagsak ng Geode
+6f8933a8	Bumibilot ito at bumabagsak sa puwesto mo. Umalis sa ilalim ng bilog.
+d4a03192	Sabog ng Bubog
+ebdb89f7	Isang sabog ng bubog sa harap nito. Umalis sa kono.
+cda4cb59	Singsing na Kristal
+a7ce7448	Dumidilim ang mga kristal at gumugulong palabas ang singsing ng mga tinik. Manatiling malapit sa bantay, sa loob ng singsing.
+0a017913	Alon ng Bulong
+991ff330	Gumugulong palabas ang singsing ng mga ibinubulong na salita. Dumaan sa puwang nito.
+4da0a620	Tumutulong Salita
+975d9e08	Tumutulo ang mga salita mula sa kisame ng kripta nang pabilog sa paligid mo. Umalis sa mga ito.
+a0ec350a	Kadena ng Salita
+0fde402c	Umiikot sa harap nito ang kadena ng mga salita. Pumunta sa likod nito.
+cc32e669	Lunod
+66ebc4a1	Sabog ng Kaluskos
+f7d39220	Mga sabog ng kaluskos sa buong bakuran. Humanap ng puwang.
+7c57fc26	Linya ng Ugong
+770e5af3	Isang matinis na ugong sa isang linya. Umalis sa linya.
+2880d494	Kono ng Alarma
+1e342c64	Isang malakas na alarma sa harap nito. Umalis sa kono.
+6068254b	Puting Ingay
+e3bf5568	Kumukurap ang mga sulo at gumugulong palabas ang singsing ng ingay. Manatiling malapit, sa loob ng singsing.
+3cef6b7d	Bura
+ad8bfa6c	Kumakalat ang isang blangkong patse sa kinatatayuan mo. Umalis doon.
+01c4482b	Linya ng Gilid
+2172a818	Tupi ng Pahina
+1ec65710	Tumutupi ito sa lupa sa harap nito. Umalis sa kono.
+283d7670	Pagkablangko
+0147c725	Hagis ng Garapon
+4a2b5e16	Naghahagis siya ng mga garapong nababasag nang pabilog sa paligid mo. Umalis sa mga bilog.
+d498a7a5	Bagyo ng Pluma
+abec6e58	Taog ng Tinta
+1ad8e4f5	Isang alon ng tinta ang humahampas sa harap niya. Pumunta sa likod niya.
+fd5baff5	Tawag sa mga Likha
+0df9d5ea	Nagkakalat siya ng mga titik, at dalawa sa kanyang mga likha ang tumatayo mula sa mga ito.
+504e856d	Ihanay ang mga Garapon
+1c928243	Inihahanay niya ang kanyang mga garapon; habang may nakatayo pang isa, halos wala siyang nararamdaman. Basagin ang mga garapon.
+1fc7590c	Ang Koleksiyon
+379af64b	Gamugamong pabulong
+89a404eb	Selyong pagkit
+ca0fafe3	Maliit na selyong pagkit
+7176906b	Patak ng pagkit
+adf647e0	Kabalyerong pluma
+809f2f52	Ilawkabibe
+22b626df	Dikya ng taog
+5cd6e3c8	Gaviota ng hamog
+7d735cd0	Butiking baga
+939f7ed2	Garapatang baga
+c26d461d	Palakang singawan
+c555f606	Lambanang kislap
+1189806b	Tupang-bagyo
+e53a527c	Uwak ng tore
+541786da	Salagubang na geode
+f9c7fea0	Paniking makinang
+f549a781	Abang-kristal
+b9011a6d	Santelmong pang-akit
+ffb2ecae	Bunganga ng latian
+e6e9b8c4	Gamugamong buwan
+42b0cb9d	Walang-lamang helmet
+6a59ead1	Daga ng rehas
+96e0accc	Gargoyle
+7c03ce34	Tagadala ng bandila
+1052c732	Panakot-ibong may pana
+aad16895	Bantay na may kalasag
+683135c4	Paniking alingawngaw
+39a2bd5d	Uod ng kuweba
+d42d062d	Manghahagis ng mineral
+4e63ca1f	Hanip ng indeks
+74eb43b0	Golem na istante
+ffc3f92a	Ang Leviathan ng alon
+bf46cf61	Ang Bantay ng Geode
+7c4bb41e	Blangkong Pahina
+82ccb5d8	Ang Tagapangolekta ng Salita
+ef837c03	Bawat salitang nawawala, sa akin din napupunta sa huli.
+d0ae436e	Ikakalat mo ulit sila? Kung gayon, bibilisan ko ang pag-ipon.
+6e7707e4	Kung gayon, manatili ka. Maging isa pang salita sa mga istante ko.
+9dc5d9df	May lumilitaw na bola ng alikabok sa ibabaw ng ulo nito, saka ito inihahagis. Sa loob ng ulap, kalahati ang bilis ng pagbalik ng mga galaw mo. Umalis sa ulap.
+c9ab57fd	Kumikinang ang lalamunan nito, saka may mabagal na bolang apoy na papunta sa iyo. Gumalaw patagilid.
+78455159	Nagtitipon ang mga kislap sa ibabaw ng ulo nito, saka may mabagal na bolang sumusunod sa iyo; hindi ito mapapabagsak. Takasan ito sa pagtakbo.
+6176950f	Kumakalembang ito; tatlong marka ng kidlat ang isa-isang bumabagsak sa kinatatayuan mo. Huwag tumigil sa paggalaw.
+74c10f2d	Lumiliit ito, saka nagpapaputok ng bubog na kristal na sumusunod sa iyo. Magtago sa likod ng bato.
+6625e7c6	Pakislap-kislap itong lumalapit sa iyo nang pa-zigzag, nag-iiwan ng mga anino, saka dalawang beses na lumalaslas. Pakinggan ang kililing, saka gumalaw.
+8747da6b	Naglalatag ito ng hanay ng mga bombang bato na pumuputok makalipas ang isang segundo. Umalis sa linya.
+99b87212	Nag-iipon ito ng lakas, saka nagpapaputok ng kulot na linya ng mga bola ng tinta. Basahin ang alon at dumaan dito.
+52b6275a	Kadena ng Kislap
+48626966	Isang kislap ang tumatalon mula sa korona nito papunta sa kinatatayuan mo.
+ad1f7c20	Napupuno ng tubig ang kripta maliban sa isang tuyong puwesto. Pumasok sa tuyong puwesto.
+ce6b47e5	Mga linyang parang sa kuwaderno ang humahagibis sa lupa papunta sa iyo. Humakbang patagilid.
+75d6a1d5	Pumuputi ang lahat maliban sa isang puwesto. Pumasok sa puwestong iyon.
+bff6581a	Isang bagyo ng pluma ang humahagibis sa sahig. Basahin ang alon at dumaan dito.
+48bff589	Sabay-sabay na bumubukas ang lahat ng garapon at pinupuno ng hamog ang bulwagan maliban sa isang malinaw na puwesto. Pumasok sa malinaw na puwesto.

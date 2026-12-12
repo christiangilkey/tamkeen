@@ -1,0 +1,215 @@
+0432c0cf	Bangga sa Garapon
+871a2c22	Mosulong kini ug ibangga ang bug-at nga bildo niini.
+c2026bf9	Mokalatog ang taklob ug mosunod nimo ang pula nga linya, unya mobuto subay niini ang natanggong nga kahayag. Putla ang linya gamit ang bungbong.
+8cbb4ec9	Pitik sa Abog
+120fa536	Gipitik niini nimo ang gamay nga abuhon nga abog.
+17c53e1a	Abog sa Hilom
+3b376732	Bangga sa Selyo
+b65e8022	Ibangga niini nimo ang nawong niini nga selyo.
+973fc7c1	Tatak
+14107689	Pula nga lingin ilalom nimo, unya motatak. Gawas sa lingin.
+f514dd89	Tulo nga Pisik
+2d14294b	Usa ka tulo sa init nga kandila ang motugpa diin ka nagbarog.
+594c0702	Duslak sa Pluma
+b28ee295	Duslak sa pluma niini sa atubangan.
+e7e0cdb7	Linya sa Tinta
+b9b012b1	Itusok niini ang pluma, ug usa ka linya sa mga tunok sa tinta ang modagan padulong nimo subay sa yuta. Paliso.
+47f04fc7	Ipit sa Kumo
+d956e590	Kalit nga ipit sa kumo niini.
+055f170a	Labay sa Sisi
+edfd6bdc	Molubong kini sa balas ug molabay og mga bola sa sisi; mauna pagpakita ang lingin diin kini motugpa. Padayon sa paglihok, o dali-dali kining sulonga.
+37bf3a87	Tusok sa Bukya
+d705fa96	Usa ka tusok sa nagbitay nga galamay.
+edd04541	Pulso sa Taob
+12129387	Mosiga kini og mas hayag, unya mopagawas og lingin sa tubig. Gawas sa lingin, o pildiha kini una.
+d6bb126c	Tuka sa Kanaway
+4be559fc	Usa ka hait nga tuka.
+59f3d9cd	Salom sa Kanaway
+ec9765e1	Magmarka og linya sa yuta ang anino niini, unya mosalom kini subay niini. Pahawa sa linya.
+156cbf64	Hampak sa Ikog
+a205ef62	Usa ka pitik sa init nga ikog niini.
+973b54b2	Luwa sa Baga
+e6c2f43e	Kagat sa Garapata
+e7323a99	Usa ka init nga gamay nga kagat.
+ee8f6c16	Buto sa Garapata
+031e3884	Mohubag kini ug mokidlap, molukso ug mobuto nga mahimong gamay nga kalayo. Likayi ang tugpaanan.
+c53d36e9	Labay sa Lava
+c19967bf	Usa ka tipak sa lava ang moarko ug mosunog sa yuta diin kini motugpa.
+2edd4c3b	Buto sa Buga
+40482649	Mokidlap-kidlap ang yuta sa lingin ilalom nimo, unya mobuto kini gikan sa ubos. Padayon sa paglihok.
+9133892f	Pitik sa Kuryente
+d08ac0ee	Usa ka pitik sa kuryente.
+e5cbfeca	Bola sa Kislap
+90bb4ebc	Umpog
+9218f76f	Iyuko niini ang sungay ug moumpog.
+d33cffd9	Lingin sa Dalugdog
+682cf104	Motindog kini, unya usa ka lingin sa kilat nga may usa ka lusot ang moligid pagawas. Dagan latas sa lusot.
+5024749b	Tuka sa Uwak
+a05df269	Usa ka tuka gikan sa ibabaw.
+3513b1cc	Bagting sa Kampana
+7b674b3c	Kagat sa Apapangig
+fd969b20	Kalit nga kagat sa kristal nga apapangig.
+5c7fc702	Ligid sa Geode
+fff8bf2b	Mokulot kini (mobalik ra ang mga igo gikan sa atubangan), unya mobuklad ug moligid. Igoa kini gikan sa kilid o samtang nagbuklad.
+a00ff7ad	Kagat sa Kwaknit
+90debad5	Paspas nga kagat samtang molupad.
+5830fbd1	Tiyabaw
+3e3af36b	Usa ka paspas nga tiyabaw sa porma sa abaniko ang moduso nimo paatras. Bantayi ang siga niini.
+c7fadd77	Tunok sa Kristal
+49e84de2	Motubo ang mga tunok palibot niini.
+0d52de5b	Tipik sa Kristal
+ff6a19a1	Hikap sa Santilmo
+41b882ba	Usa ka bugnaw nga hikap.
+d3d006b5	Dobleng Laslas
+ed1d9f7d	Kagat sa Bunganga
+921b7061	Kusog nga mosirado ang dagkong apapangig niini sa atubangan.
+da02461c	Luwa sa Bunganga
+f3f231bb	Mobangon kini, mokarga, ug moluwa og bugwak sa itom nga tubig. Liko palibot, o tuyoa nga pukawon kini.
+c5bf5d97	Hapak sa Pako
+742f6d3b	Usa ka bug-at nga kapakapa sa mga pako niini.
+eb51d19e	Kaluha nga Bola
+503fda59	Mokarga kini og bola sa matag pako, ug ang matag usa mobuto sa lapad nga lingin. Gawas sa duha.
+ecab5677	Bunal sa Helmet
+0b6d0ba1	Usa ka bunal sa haw-ang nga guwantes nga puthaw.
+e749bcba	Silhig sa Kadena
+a634b4e0	Moandam kini, unya iwasiwas ang kadena niini palibot sa lingin nga may usa ka lusot. Sulod sa lusot.
+726fdaf4	Kagat sa Ilaga
+a59d2ea2	Usa ka paspas nga kagat.
+91ff8e94	Ambak sa Ilaga
+1a70eeef	Mubo ug paspas nga ambak. Ipabilin sila sa imong atubangan.
+8ef65d03	Kuko sa Bato
+3a0c4c31	Usa ka kalmot sa kuko nga bato.
+5f41ccb8	Hampak sa Gargoyle
+9aa35dbb	Hilom sama sa estatwa, unya molukso kini paingon nimo ug mohampak; mauna og dako ang anino niini. Gawas sa anino.
+e6ff0c73	Tuka sa Magpie
+83573355	Tuka-on niini ang bisan unsang mosilaw.
+b681b604	Itusok ang Bandera
+3c4b517c	Itusok niini ang bandera sa Tigkolekta; mas gamay ang danyos nga madawat sa mga kaaway sulod sa lingin niini. Tumba una ang bandera.
+f47acef5	Hampak sa Uhot
+004d23fd	Usa ka hampak sa bukton nga uhot.
+9809980f	Udyong
+a8ae7576	Usa ka pula nga linya gikan sa pana niini, unya usa ka udyong subay niini. Pahawa sa linya.
+b371a842	Kagat sa Bao
+28a673de	Hinay apan kusog nga kagat.
+f40644f5	Bunal sa Taming
+71504da8	Ang taming niini mopugong sa atubangan, ug ang bunal moduso nimo paatras. Libuta kini.
+6b781a2a	Hapak sa Pako
+32a52c69	Usa ka hapak sa pako nga daw panit.
+e738c7d8	Alingawngaw
+1ab9b2bb	Usbon niini ang imong katapusang lihok balik nimo human sa usa ka segundo; una kining makita isip luspad nga kopya. Ayaw pagbarog diin ka bag-o lang miatake.
+8765318f	Bangga sa Ulod
+8020a61f	Hinay ug bug-at nga duso.
+a596c9bc	Bomba nga Bato
+591b224a	Pagkahugno sa Atop
+c57aabef	Kon grabe na ang samad, modahunog kini ug mahugno ang atop sa lapad nga lingin palibot niini. Dagan.
+1935fc99	Kalot sa Pala
+d9db504c	Usa ka kalmot sa lapad nga kuko nga pangkalot.
+308def07	Hulog nga Bato
+9f2285be	Mohampak kini sa yuta; usa ka pula nga lingin ang nagmarka sa mahulog nga bato. Gawas sa lingin.
+3e0e8108	Kutkot sa Garapata
+78f2c30a	Gamay nga kagat, unya modagan.
+e808ca02	Hampak sa Estante
+119b6bac	Mokiling kini paabante ug mohampak paubos.
+a88f2f14	Balud sa Tinta
+183cd4a2	Hampak sa Taob
+ac52ddf2	Mobangon kini ug ipahampak ang kabug-at niini diin ka nagbarog. Gawas sa ilalom niini.
+e15b56c8	Sulog sa Ilalom
+d74a0366	Usa ka dagsang sa tubig-dagat ang modagan subay sa lapad nga linya. Pahawa sa linya.
+96e834d0	Ulan sa Pisik
+073bed8e	Ibuga niini ang pisik sa taas; mobundak kini nga mga lingin palibot nimo. Pahawa sa mga lingin.
+c04c4523	Alimpulos
+d5018068	Mahimong dagat ang balas ug usa ka lingin sa tubig ang moligid pagawas. Dagan latas sa lusot.
+8add7a76	Ulan sa Kristal
+ce9e6cba	Mahulog ang mga kristal gikan sa atop bisan asa. Pangitag lusot.
+043d621e	Hampak sa Geode
+6f8933a8	Mokulot kini ug mohagsa sa imong dapit. Gawas sa ilalom sa lingin.
+d4a03192	Saboy sa Tipik
+ebdb89f7	Usa ka saboy sa mga tipik sa atubangan niini. Gawas sa abaniko.
+cda4cb59	Lingin sa Kristal
+a7ce7448	Mongitngit ang mga kristal ug usa ka lingin sa mga tunok ang moligid pagawas. Pabilin duol sa magbalantay, sulod sa lingin.
+0a017913	Balud sa Ngulob
+991ff330	Usa ka lingin sa gingulob nga mga pulong ang moligid pagawas. Agi sa lusot niini.
+4da0a620	Nagtulo nga mga Pulong
+975d9e08	Motulo ang mga pulong gikan sa atop sa lubnganan, nga mga lingin palibot nimo. Pahawa niini.
+a0ec350a	Kadena sa mga Pulong
+0fde402c	Mowasiwas ang usa ka kadena sa mga pulong sa atubangan niini. Adto sa luyo niini.
+cc32e669	Lumos
+66ebc4a1	Buto sa Saba
+f7d39220	Mobuto ang saba bisan asa sa nataran. Pangitag lusot.
+7c57fc26	Linya sa Lanog
+770e5af3	Usa ka hait nga lanog subay sa linya. Pahawa sa linya.
+2880d494	Abaniko sa Alarma
+1e342c64	Usa ka kusog nga alarma sa atubangan niini. Gawas sa abaniko.
+6068254b	Puting Saba
+e3bf5568	Mokidlap-kidlap ang mga sulo ug usa ka lingin sa saba ang moligid pagawas. Pabilin duol, sulod sa lingin.
+3cef6b7d	Papas
+ad8bfa6c	Mokaylap ang usa ka blangko nga bahin diin ka nagbarog. Gawas niini.
+01c4482b	Mga Linya sa Margin
+2172a818	Pilo sa Panid
+1ec65710	Mopilo kini ibabaw sa yuta sa atubangan niini. Gawas sa abaniko.
+283d7670	Blangko
+0147c725	Labay sa Garapon
+4a2b5e16	Molabay siya og mga garapon nga mabuak sa mga lingin palibot nimo. Pahawa sa mga lingin.
+d498a7a5	Bagyo sa Pluma
+abec6e58	Taob sa Tinta
+1ad8e4f5	Usa ka balud sa tinta ang moagas sa iyang atubangan. Adto sa iyang luyo.
+fd5baff5	Tawga ang mga Hinimo
+0df9d5ea	Ikatag niya ang mga letra, ug duha sa iyang mga hinimo ang motindog gikan niini.
+504e856d	Han-ay sa Garapon
+1c928243	Ihan-ay niya ang iyang mga garapon; samtang adunay usa nga nagbarog, halos wala siyay mabati. Buaka ang mga garapon.
+1fc7590c	Ang Koleksyon
+379af64b	Anunugba sa Hilom
+89a404eb	Selyo sa Kandila
+ca0fafe3	Gamay nga Selyo sa Kandila
+7176906b	Tulo sa Kandila
+adf647e0	Kabalyero sa Pluma
+809f2f52	Kinhason-lampara
+22b626df	Bukya sa Taob
+5cd6e3c8	Kanaway sa Gabon
+7d735cd0	Butiki sa Uling
+939f7ed2	Garapata sa Baga
+c26d461d	Baki sa Bulkan
+c555f606	Diwata sa Kuryente
+1189806b	Karnero sa Bagyo
+e53a527c	Uwak sa Torre
+541786da	Bakukang nga Geode
+f9c7fea0	Kwaknit nga Masiga
+f549a781	Tigtago sa Kristal
+b9011a6d	Santilmong Manlilingla
+ffb2ecae	Bunganga sa Lamakan
+e6e9b8c4	Anunugba sa Bulan
+42b0cb9d	Haw-ang nga Helmet
+6a59ead1	Mga Ilaga sa Rehas
+96e0accc	Gargoyle
+7c03ce34	Tigdala sa Bandera
+1052c732	Tinawo nga may Pana
+aad16895	Bantay nga may Taming
+683135c4	Kwaknit sa Alingawngaw
+39a2bd5d	Ulod sa Langub
+d42d062d	Tiglabay sa Mina
+4e63ca1f	Mga Garapata sa Indise
+74eb43b0	Golem sa Estante
+ffc3f92a	Ang Leviathan sa Taob
+bf46cf61	Ang Magbalantay sa Geode
+7c4bb41e	Blangkong Panid
+82ccb5d8	Ang Tigkolekta sa mga Pulong
+ef837c03	Ang matag pulong nga nawala, moabot ra gihapon kanako sa katapusan.
+d0ae436e	Ikatag na usab nimo sila? Nan, mas paspas ko silang tigumon.
+6e7707e4	Pabilin na lang, nan. Mahimong usa pa ka pulong sa akong mga estante.
+9dc5d9df	Motungha ang bola sa abog ibabaw sa ulo niini, unya ilabay kini. Sulod sa panganod, ang imong mga lihok mobalik sa tunga nga kakusog. Gawas sa panganod.
+c9ab57fd	Mosiga ang tutunlan niini, unya usa ka hinay nga bola sa kalayo ang moabot nimo. Lihok patagilid.
+78455159	Magtigom ang mga kislap ibabaw sa ulo niini, unya usa ka hinay nga bola ang mosunod nimo; dili kini mapusil. Dagan palayo niini.
+6176950f	Mobagting kini; tulo ka marka sa kilat ang mahulog usa-usa diin ka nagbarog. Padayon sa paglihok.
+74c10f2d	Mokuyos kini, unya mopabuto og tipik sa kristal nga mosunod nimo. Tago luyo sa bato.
+6625e7c6	Mokidlap kini paduol nimo nga zigzag, mobilin og mga anino, unya molaslas sa makaduha. Paminaw sa tingting, unya lihok.
+8747da6b	Magbutang kini og linya sa mga bomba nga bato nga mobuto human sa usa ka segundo. Pahawa sa linya.
+99b87212	Mokarga kini, unya mopabuto og balod-balod nga linya sa mga bola sa tinta. Basaha ang balud ug agi niini.
+52b6275a	Kadena sa Kislap
+48626966	Usa ka kislap ang molukso gikan sa korona niini paingon diin ka nagbarog.
+ad1f7c20	Mapuno sa tubig ang lubnganan gawas sa usa ka uga nga dapit. Sulod sa uga nga dapit.
+ce6b47e5	Mga tul-id nga linya ang modagan subay sa yuta padulong nimo. Paliso.
+75d6a1d5	Maputi ang tanan gawas sa usa ka dapit. Sulod sa dapit.
+bff6581a	Usa ka bagyo sa mga pluma ang modagan latas sa salog. Basaha ang balud ug agi niini.
+48bff589	Dungan nga maabli ang tanang garapon ug mapuno sa gabon ang hawanan gawas sa usa ka tin-aw nga dapit. Sulod sa tin-aw nga dapit.
+3d02ef52	Ang Yangongo
+af92969a	Static

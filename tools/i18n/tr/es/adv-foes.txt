@@ -1,0 +1,212 @@
+0432c0cf	Empujón de tarro
+871a2c22	Embiste hacia delante con su pesado cristal.
+c2026bf9	La tapa tiembla y una línea roja te sigue; luego la luz atrapada estalla a lo largo de ella. Corta la línea con un muro.
+8cbb4ec9	Capirotazo de polvo
+120fa536	Te lanza una pizca de polvo gris.
+17c53e1a	Polvo del silencio
+3b376732	Empujón de sello
+b65e8022	Te empuja con su cara de sello.
+973fc7c1	Sellazo
+14107689	Un anillo rojo bajo tus pies y luego un sellazo. Sal del anillo.
+f514dd89	Gota ardiente
+2d14294b	Una gota de cera caliente cae donde estás.
+594c0702	Pinchazo de plumilla
+b28ee295	Una estocada de su plumilla justo delante.
+e7e0cdb7	Línea de tinta
+b9b012b1	Clava su plumilla y una línea de púas de tinta corre por el suelo hacia ti. Apártate de lado.
+47f04fc7	Pellizco de pinza
+d956e590	Un chasquido de su pinza.
+055f170a	Bombas de percebe
+edfd6bdc	Se entierra en la arena y lanza bolas de percebes; primero se ven los anillos donde caerán. No dejes de moverte, o lánzate a por él.
+37bf3a87	Picadura de medusa
+d705fa96	Una picadura de sus tentáculos.
+edd04541	Pulso de marea
+12129387	Brilla con más fuerza y luego lanza un anillo de agua. Sal del anillo, o véncela primero.
+d6bb126c	Picotazo de gaviota
+4be559fc	Un picotazo seco.
+59f3d9cd	Picado de gaviota
+ec9765e1	Su sombra marca una línea en el suelo y luego se lanza en picado por ella. Sal de la línea.
+156cbf64	Coletazo
+a205ef62	Un latigazo de su cola ardiente.
+973b54b2	Escupitajo de brasas
+e6c2f43e	Mordisco de garrapata
+e7323a99	Un mordisquito ardiente.
+ee8f6c16	Estallido de garrapata
+031e3884	Se hincha y destella, salta y revienta en una pequeña mancha de fuego. Esquiva el aterrizaje.
+c53d36e9	Tiro de lava
+c19967bf	Una bola de lava vuela en arco y quema el suelo donde cae.
+2edd4c3b	Erupción
+40482649	El suelo reverbera en un anillo bajo tus pies y luego sale disparado desde abajo. No dejes de moverte.
+9133892f	Descarga estática
+d08ac0ee	Un chisporroteo de estática.
+e5cbfeca	Bola de chispas
+90bb4ebc	Cabezazo
+9218f76f	Baja los cuernos y embiste.
+d33cffd9	Anillo de trueno
+682cf104	Se encabrita y luego un anillo de rayos se expande con un hueco. Pasa corriendo por el hueco.
+5024749b	Picotazo de grajo
+a05df269	Un picotazo desde arriba.
+3513b1cc	Campanada
+7b674b3c	Mandíbula
+fd969b20	Un chasquido de mandíbulas de cristal.
+5c7fc702	Rueda de geoda
+fff8bf2b	Se hace una bola (los golpes de frente rebotan) y luego se desenrolla rodando. Golpéalo de lado o cuando se desenrolle.
+a00ff7ad	Mordisco de murciélago
+90debad5	Un mordisco veloz.
+5830fbd1	Chillido
+3e3af36b	Un chillido rápido en cono te hace retroceder. Fíjate en su brillo.
+c7fadd77	Púa de cristal
+49e84de2	Le brotan púas alrededor.
+0d52de5b	Esquirla de cristal
+ff6a19a1	Toque de fatuo
+41b882ba	Un toque helado.
+d3d006b5	Doble tajo
+ed1d9f7d	Tarascada
+921b7061	Sus enormes fauces se cierran de golpe delante de él.
+da02461c	Escupitajo negro
+f3f231bb	Emerge, carga y escupe un chorro de agua negra. Rodéalo, o despiértalo a propósito.
+c5bf5d97	Aletazo
+742f6d3b	Un fuerte batir de alas.
+eb51d19e	Orbes gemelos
+503fda59	Carga un orbe en cada ala, y cada uno estalla en un círculo amplio. Sal de los dos.
+ecab5677	Golpe de yelmo
+0b6d0ba1	Un golpe de un guantelete vacío.
+e749bcba	Barrido de cadena
+a634b4e0	Toma impulso y luego barre en círculo con su cadena, dejando un hueco. Métete en el hueco.
+726fdaf4	Mordisco de rata
+a59d2ea2	Un mordisco rápido.
+91ff8e94	Embestida de rata
+1a70eeef	Una embestida corta y rápida. Mantenlas delante de ti.
+8ef65d03	Garra de piedra
+3a0c4c31	Un zarpazo de garras de piedra.
+5f41ccb8	Golpe de gárgola
+9aa35dbb	Quieta como una estatua, de pronto salta hacia ti y cae con fuerza; antes crece su sombra. Sal de la sombra.
+e6ff0c73	Picotazo de urraca
+83573355	Un picotazo a todo lo que brilla.
+b681b604	Plantar estandarte
+3c4b517c	Planta un estandarte del Coleccionista; los enemigos dentro de su anillo reciben menos daño. Derriba primero el estandarte.
+f47acef5	Manotazo de paja
+004d23fd	Un manotazo con un brazo de paja.
+9809980f	Virote
+a8ae7576	Una línea roja sale de su ballesta y luego un virote la recorre. Sal de la línea.
+b371a842	Mordisco de tortuga
+28a673de	Un mordisco lento y duro.
+f40644f5	Golpe de escudo
+71504da8	Su escudo bloquea de frente, y un golpe te hace retroceder. Rodéalo.
+6b781a2a	Roce de ala
+32a52c69	Un roce de un ala correosa.
+1ab9b2bb	Te devuelve tu último movimiento un segundo después; antes se ve como una copia tenue. No te quedes donde acabas de atacar.
+8765318f	Empujón de larva
+8020a61f	Un empujón lento y pesado.
+a596c9bc	Bombas de roca
+591b224a	Derrumbe
+c57aabef	Malherida, retumba y el techo se derrumba en un círculo amplio a su alrededor. Corre.
+1935fc99	Zarpazo de pala
+d9db504c	Un zarpazo de sus anchas garras de excavar.
+308def07	Caída de mineral
+9f2285be	Golpea el suelo; un círculo rojo marca dónde cae una roca. Sal del círculo.
+3e0e8108	Mordisqueo de ácaro
+78f2c30a	Un mordisquito, y sale corriendo.
+e808ca02	Golpe de estante
+119b6bac	Se inclina hacia delante y cae de golpe.
+a88f2f14	Ola de tinta
+183cd4a2	Golpe de marea
+ac52ddf2	Se alza y deja caer todo su peso donde estás. Sal de debajo.
+e15b56c8	Resaca
+d74a0366	Una oleada de agua de mar avanza por una línea ancha. Sal de la línea.
+96e834d0	Ráfaga de espuma
+073bed8e	Lanza espuma muy alto; cae en círculos a tu alrededor. Sal de los círculos.
+c04c4523	Remolino
+d5018068	La arena se vuelve mar y un anillo de agua se expande. Pasa corriendo por el hueco.
+8add7a76	Lluvia de cristal
+ce9e6cba	Caen cristales del techo por todas partes. Busca un hueco.
+043d621e	Golpe de geoda
+6f8933a8	Se enrolla y cae con fuerza sobre tu sitio. Sal del círculo.
+d4a03192	Lluvia de esquirlas
+ebdb89f7	Una ráfaga de esquirlas delante de él. Sal del cono.
+cda4cb59	Anillo de cristal
+a7ce7448	Los cristales se oscurecen y un anillo de púas se expande. Quédate cerca del guardián, dentro del anillo.
+0a017913	Ola de murmullos
+991ff330	Se expande un anillo de palabras murmuradas. Pasa por el hueco.
+4da0a620	Palabras que gotean
+975d9e08	Del techo de la cripta gotean palabras en círculos a tu alrededor. Sal de ellos.
+a0ec350a	Cadena de palabras
+0fde402c	Una cadena de palabras gira delante de él. Ponte detrás.
+cc32e669	Ahogar
+66ebc4a1	Estallido estático
+f7d39220	Estallidos de estática por todo el patio. Busca un hueco.
+7c57fc26	Línea de acople
+770e5af3	Un chirrido de acople recorre una línea. Sal de la línea.
+2880d494	Cono de alarma
+1e342c64	Un estruendo de alarma justo delante. Sal del cono.
+6068254b	Ruido blanco
+e3bf5568	Las antorchas parpadean y un anillo de ruido se expande. Quédate cerca, dentro del anillo.
+3cef6b7d	Borrar
+ad8bfa6c	Una mancha en blanco se extiende donde estás. Sal de ella.
+01c4482b	Líneas de margen
+2172a818	Doblez de página
+1ec65710	Se dobla sobre el suelo que tiene delante. Sal del cono.
+283d7670	Mente en blanco
+0147c725	Lanzamiento de tarros
+4a2b5e16	Lanza tarros que se hacen añicos en círculos a tu alrededor. Sal de los círculos.
+d498a7a5	Tormenta de plumas
+abec6e58	Marea de tinta
+1ad8e4f5	Una ola de tinta se derrama delante de él. Ponte detrás de él.
+fd5baff5	Llamar a sus hechuras
+0df9d5ea	Esparce letras, y de ellas se alzan dos de sus hechuras.
+504e856d	Colocar los tarros
+1c928243	Coloca sus tarros; mientras quede uno en pie, apenas siente nada. Rompe los tarros.
+1fc7590c	La Colección
+379af64b	Polilla del silencio
+89a404eb	Sello de lacre
+ca0fafe3	Sellito de lacre
+7176906b	Gota de lacre
+adf647e0	Caballero de pluma
+809f2f52	Cangrefarol
+22b626df	Medusa de marea
+5cd6e3c8	Gaviota de niebla
+7d735cd0	Tritón de ceniza
+939f7ed2	Garrapata de ascuas
+c26d461d	Sapo fumarola
+c555f606	Duendecillo estático
+1189806b	Carnero de tormenta
+e53a527c	Grajo de la torre
+541786da	Escarabajo geoda
+f9c7fea0	Murciélago luminoso
+f549a781	Acechador de cristal
+b9011a6d	Fatuo señuelo
+ffb2ecae	Tragón de ciénaga
+e6e9b8c4	Polilla lunar
+42b0cb9d	Yelmo vacío
+6a59ead1	Ratas de rejilla
+96e0accc	Gárgola
+7c03ce34	Portaestandarte
+1052c732	Espantapájaros ballestero
+aad16895	Guardia con escudo
+683135c4	Murciélago eco
+39a2bd5d	Larva de cueva
+d42d062d	Lanzamenas
+4e63ca1f	Ácaros del índice
+74eb43b0	Gólem estantería
+ffc3f92a	El Leviatán de marea
+bf46cf61	El Guardián de las geodas
+7c4bb41e	Página en Blanco
+82ccb5d8	El Coleccionista de Palabras
+ef837c03	Toda palabra que se pierde acaba viniendo a mí.
+d0ae436e	¿Las volverías a esparcir? Entonces las reuniré más rápido.
+6e7707e4	Quédate, pues. Sé una palabra más en mis estantes.
+9dc5d9df	Aparece una bola de polvo sobre su cabeza y luego la lanza. Dentro de la nube tus movimientos se recargan a mitad de velocidad. Sal de la nube.
+c9ab57fd	Le brilla la garganta y luego una bola de fuego lenta va hacia ti. Muévete de lado.
+78455159	Se juntan chispas sobre su cabeza y luego una bola lenta te persigue; no se puede derribar. Déjala atrás corriendo.
+6176950f	Resuena como una campana; tres marcas de rayo caen una tras otra donde estás. No dejes de moverte.
+74c10f2d	Se encoge y luego dispara una esquirla de cristal que te persigue. Escóndete tras una roca.
+6625e7c6	Aparece y desaparece hacia ti en zigzag, dejando imágenes de sí mismo, y luego da dos tajos. Escucha el tintineo y luego muévete.
+8747da6b	Pone una fila de bombas de roca que revientan un segundo después. Sal de la línea.
+99b87212	Se carga y luego dispara una línea ondulada de bolas de tinta. Lee la ola y atraviésala.
+52b6275a	Cadena de chispas
+48626966	Una chispa salta de su corona hasta donde estás.
+ad1f7c20	El agua llena la cripta salvo un punto seco. Métete en el punto seco.
+ce6b47e5	Líneas de cuaderno corren por el suelo hacia ti. Apártate de lado.
+75d6a1d5	Todo se vuelve blanco salvo un punto. Métete en el punto.
+bff6581a	Una tormenta de plumas cruza el suelo a toda velocidad. Lee la ola y atraviésala.
+48bff589	Todos los tarros se abren a la vez y la niebla llena la sala salvo un punto despejado. Métete en el punto despejado.

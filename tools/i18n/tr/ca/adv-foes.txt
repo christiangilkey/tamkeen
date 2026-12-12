@@ -1,0 +1,215 @@
+0432c0cf	Empenta de Pot
+871a2c22	Envesteix endavant amb el seu vidre feixuc.
+c2026bf9	La tapa trontolla i una línia vermella et segueix; després la llum atrapada hi esclata al llarg. Talla la línia amb una paret.
+8cbb4ec9	Tret de Pols
+120fa536	Un pessic de pols grisa llançat cap a tu.
+17c53e1a	Pols del Silenci
+3b376732	Empenta de Segell
+b65e8022	T'empeny amb la seva cara de segell.
+973fc7c1	Segellada
+14107689	Un anell vermell sota teu, i després una segellada. Surt de l'anell.
+f514dd89	Gota Ardent
+2d14294b	Una gota de cera calenta cau on ets.
+594c0702	Punxada de Plumí
+b28ee295	Una punxada del plumí al davant.
+e7e0cdb7	Línia de Tinta
+b9b012b1	Clava el plumí i una línia de punxes de tinta corre per terra cap a tu. Aparta't de costat.
+47f04fc7	Pessic de Pinça
+d956e590	Un cop de pinça.
+055f170a	Bombes d'Aglà de Mar
+edfd6bdc	S'enterra a la sorra i llança boles d'aglans de mar; primer es veuen els anells on cauran. No paris de moure't, o llança't a sobre seu.
+37bf3a87	Fiblada de Medusa
+d705fa96	Una fiblada dels tentacles.
+edd04541	Pulsació de Marea
+12129387	Brilla més fort i després allibera un anell d'aigua. Surt de l'anell, o venç-la primer.
+d6bb126c	Picada de Gavina
+4be559fc	Un cop de bec sec.
+59f3d9cd	Picat de Gavina
+ec9765e1	La seva ombra marca una línia a terra i després s'hi llança en picat. Surt de la línia.
+156cbf64	Cop de Cua
+a205ef62	Una fuetada de la seva cua ardent.
+973b54b2	Escopinada de Brasa
+e6c2f43e	Mossegada de Paparra
+e7323a99	Una mossegadeta calenta.
+ee8f6c16	Esclat de Paparra
+031e3884	S'infla i fa pampallugues, salta i esclata en una petita taca de foc. Esquiva on caurà.
+c53d36e9	Tret de Lava
+c19967bf	Una bola de lava vola fent un arc i crema el terra on cau.
+2edd4c3b	Erupció
+40482649	El terra tremola en un anell sota teu i després surt disparat des de baix. No paris de moure't.
+9133892f	Descàrrega Estàtica
+d08ac0ee	Un espetec d'estàtica.
+e5cbfeca	Bola d'Espurnes
+90bb4ebc	Cop de Cap
+9218f76f	Abaixa les banyes i envesteix.
+d33cffd9	Anell de Tro
+682cf104	S'encabrita i després surt rodant un anell de llamps amb un forat. Passa corrents pel forat.
+5024749b	Picada de Gralla
+a05df269	Un cop de bec des de dalt.
+3513b1cc	Campanada
+7b674b3c	Mandíbula
+fd969b20	Un cop de mandíbules de cristall.
+5c7fc702	Rodolada de Geoda
+fff8bf2b	Es fa una bola (els cops de cara reboten) i després es desenrotlla rodolant. Colpeja'l de costat o quan es desenrotlli.
+a00ff7ad	Mossegada de Ratpenat
+90debad5	Una mossegada fugaç.
+5830fbd1	Xiscle
+3e3af36b	Un xiscle ràpid en forma de con t'empeny enrere. Fixa't en la seva lluïssor.
+c7fadd77	Punxa de Cristall
+49e84de2	Li brollen punxes al voltant.
+0d52de5b	Estella de Cristall
+ff6a19a1	Toc de Follet
+41b882ba	Un toc gelat.
+d3d006b5	Doble Tall
+ed1d9f7d	Queixalada
+921b7061	Les seves grans mandíbules es tanquen de cop al davant.
+da02461c	Escopinada Negra
+f3f231bb	Emergeix, carrega i escup un raig d'aigua negra. Fes-hi la volta, o desperta'l expressament.
+c5bf5d97	Batec d'Ales
+742f6d3b	Un batec feixuc de les ales.
+eb51d19e	Orbes Bessons
+503fda59	Carrega un orbe a cada ala, i cadascun esclata en un cercle ample. Surt de tots dos.
+ecab5677	Cop d'Elm
+0b6d0ba1	Un cop d'un guantellet buit.
+e749bcba	Escombrada de Cadena
+a634b4e0	Agafa impuls i després escombra en cercle amb la cadena, deixant un forat. Fica't al forat.
+726fdaf4	Mossegada de Rata
+a59d2ea2	Una mossegadeta ràpida.
+91ff8e94	Envestida de Rata
+1a70eeef	Una envestida curta i ràpida. Mantén-les davant teu.
+8ef65d03	Urpa de Pedra
+3a0c4c31	Una urpada d'urpes de pedra.
+5f41ccb8	Patacada de Gàrgola
+9aa35dbb	Quieta com una estàtua, de cop salta cap a tu i cau amb força; abans, la seva ombra creix. Surt de l'ombra.
+e6ff0c73	Picada de Garsa
+83573355	Un cop de bec a tot el que brilla.
+b681b604	Plantar Estendard
+3c4b517c	Planta un estendard del Col·leccionista; els enemics dins el seu anell reben menys mal. Tomba primer l'estendard.
+f47acef5	Manotada de Palla
+004d23fd	Una manotada amb un braç de palla.
+9809980f	Virot
+a8ae7576	Una línia vermella surt de la seva ballesta i després un virot la recorre. Surt de la línia.
+b371a842	Mossegada de Tortuga
+28a673de	Una mossegada lenta i forta.
+f40644f5	Cop d'Escut
+71504da8	El seu escut bloca de cara, i un cop t'empeny enrere. Fes-li la volta.
+6b781a2a	Cop d'Ala
+32a52c69	Un cop d'una ala coriàcia.
+e738c7d8	Eco
+1ab9b2bb	Et retorna el teu últim moviment un segon després; abans es veu com una còpia tènue. No et quedis on acabes d'atacar.
+8765318f	Empenta de Larva
+8020a61f	Una empenta lenta i feixuga.
+a596c9bc	Bombes de Roca
+591b224a	Esfondrament
+c57aabef	Molt ferida, retruny i el sostre s'esfondra en un cercle ample al seu voltant. Corre.
+1935fc99	Urpada de Pala
+d9db504c	Una urpada de les seves amples urpes d'excavar.
+308def07	Caiguda de Mineral
+9f2285be	Pica a terra; un cercle vermell marca on cau una roca. Surt del cercle.
+3e0e8108	Rosegada d'Àcar
+78f2c30a	Una mossegadeta, i fuig corrents.
+e808ca02	Patacada de Prestatge
+119b6bac	S'inclina endavant i cau de cop.
+a88f2f14	Onada de Tinta
+183cd4a2	Patacada de Marea
+ac52ddf2	S'alça i deixa caure tot el seu pes on ets. Surt de sota.
+e15b56c8	Ressaca
+d74a0366	Una onada d'aigua de mar avança per una línia ampla. Surt de la línia.
+96e834d0	Ruixat d'Escuma
+073bed8e	Llança escuma ben amunt; cau en cercles al teu voltant. Surt dels cercles.
+c04c4523	Remolí
+d5018068	La sorra es torna mar i surt rodant un anell d'aigua. Passa corrents pel forat.
+8add7a76	Pluja de Cristall
+ce9e6cba	Cauen cristalls del sostre per tot arreu. Busca un forat.
+043d621e	Patacada de Geoda
+6f8933a8	Es fa una bola i cau de cop sobre el teu lloc. Surt de sota el cercle.
+d4a03192	Ruixat d'Estelles
+ebdb89f7	Un ruixat d'estelles al davant. Surt del con.
+cda4cb59	Anell de Cristall
+a7ce7448	Els cristalls s'enfosqueixen i surt rodant un anell de punxes. Queda't a prop del guardià, dins l'anell.
+0a017913	Onada de Murmuris
+991ff330	Surt rodant un anell de paraules murmurades. Passa pel forat.
+4da0a620	Paraules que Degoten
+975d9e08	Del sostre de la cripta degoten paraules en cercles al teu voltant. Surt-ne.
+a0ec350a	Cadena de Paraules
+0fde402c	Una cadena de paraules gira davant seu. Posa't al darrere.
+cc32e669	Ofegar
+66ebc4a1	Esclat Estàtic
+f7d39220	Esclats d'estàtica per tot el pati. Busca un forat.
+7c57fc26	Línia d'Acoblament
+770e5af3	Un xiscle d'acoblament al llarg d'una línia. Surt de la línia.
+2880d494	Con d'Alarma
+1e342c64	Una alarma estrident al davant. Surt del con.
+6068254b	Soroll Blanc
+e3bf5568	Les torxes tremolen i surt rodant un anell de soroll. Queda't a prop, dins l'anell.
+3cef6b7d	Esborrar
+ad8bfa6c	Una taca en blanc s'escampa on ets. Surt-ne.
+01c4482b	Línies de Marge
+2172a818	Plec de Pàgina
+1ec65710	Es plega sobre el terra que té al davant. Surt del con.
+283d7670	Ment en Blanc
+0147c725	Llançament de Pots
+4a2b5e16	Llança pots que es fan miques en cercles al teu voltant. Surt dels cercles.
+d498a7a5	Tempesta de Plomes
+abec6e58	Marea de Tinta
+1ad8e4f5	Una onada de tinta s'escampa davant seu. Posa't darrere seu.
+fd5baff5	Cridar les Creacions
+0df9d5ea	Escampa lletres, i se n'aixequen dues de les seves creacions.
+504e856d	Posar els Pots
+1c928243	Posa els seus pots; mentre n'hi hagi un de dret, gairebé no nota res. Trenca els pots.
+1fc7590c	La Col·lecció
+379af64b	Arna del silenci
+89a404eb	Segell de lacre
+ca0fafe3	Segellet de lacre
+7176906b	Gota de lacre
+adf647e0	Cavaller de ploma
+809f2f52	Cranc-fanal
+22b626df	Medusa de marea
+5cd6e3c8	Gavina de boira
+7d735cd0	Tritó de cendra
+939f7ed2	Paparra de brasa
+c26d461d	Gripau fumarola
+c555f606	Diablet estàtic
+1189806b	Marrà de tempesta
+e53a527c	Gralla de la torre
+541786da	Escarabat geoda
+f9c7fea0	Ratpenat lluent
+f549a781	Aguaitador de cristall
+b9011a6d	Follet d'esquer
+ffb2ecae	Golafre d'aiguamoll
+e6e9b8c4	Arna lunar
+42b0cb9d	Elm buit
+6a59ead1	Rates de claveguera
+96e0accc	Gàrgola
+7c03ce34	Portaestendard
+1052c732	Espantaocells ballester
+aad16895	Guarda d'escut
+683135c4	Ratpenat eco
+39a2bd5d	Larva de cova
+d42d062d	Llançamineral
+4e63ca1f	Àcars de l'índex
+74eb43b0	Gòlem prestatgeria
+ffc3f92a	El Leviatan de marea
+bf46cf61	El Guardià de les geodes
+7c4bb41e	Pàgina en Blanc
+82ccb5d8	El Col·leccionista de Paraules
+ef837c03	Tota paraula que es perd acaba venint a mi.
+d0ae436e	Les tornaries a escampar? Doncs les aplegaré més de pressa.
+6e7707e4	Queda't, doncs. Sigues una paraula més als meus prestatges.
+9dc5d9df	Apareix una bola de pols sobre el seu cap i després la llança. Dins el núvol els teus moviments es recarreguen a mitja velocitat. Surt del núvol.
+c9ab57fd	Li brilla la gola i després una bola de foc lenta ve cap a tu. Mou-te de costat.
+78455159	Les espurnes s'apleguen sobre el seu cap i després una bola lenta et persegueix; no es pot abatre. Deixa-la enrere corrent.
+6176950f	Ressona com una campana; tres marques de llamp cauen una darrere l'altra on ets. No paris de moure't.
+74c10f2d	S'encongeix i després dispara una estella de cristall que et persegueix. Amaga't darrere una roca.
+6625e7c6	Apareix i desapareix cap a tu en ziga-zaga, deixant imatges de si mateix, i després talla dues vegades. Escolta la dringadissa i llavors mou-te.
+8747da6b	Posa una línia de bombes de roca que esclaten un segon després. Surt de la línia.
+99b87212	Carrega i després dispara una línia ondulada de boles de tinta. Llegeix l'onada i passa-hi a través.
+52b6275a	Cadena d'Espurnes
+48626966	Una espurna salta de la seva corona fins on ets.
+ad1f7c20	L'aigua omple la cripta excepte un sol punt sec. Fica't al punt sec.
+ce6b47e5	Línies de llibreta corren per terra cap a tu. Aparta't de costat.
+75d6a1d5	Tot es torna blanc excepte un punt. Fica't al punt.
+bff6581a	Una tempesta de plomes travessa el terra a tota velocitat. Llegeix l'onada i passa-hi a través.
+48bff589	Tots els pots s'obren alhora i la boira omple la sala excepte un sol punt lliure. Fica't al punt lliure.
+3d02ef52	El Remugador
+af92969a	Estàtica

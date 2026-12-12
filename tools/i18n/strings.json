@@ -48023,5 +48023,1065 @@
   "id": "c4277de7",
   "k": "Privacy policy of the extension",
   "f": "extension/install.html"
+ },
+ {
+  "id": "0432c0cf",
+  "k": "Jar Bump",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "871a2c22",
+  "k": "It shoulders forward with its heavy glass.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "c2026bf9",
+  "k": "The lid rattles and a red line tracks you, then the trapped light bursts along it. Break the line with a wall.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "8cbb4ec9",
+  "k": "Dust Flick",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "120fa536",
+  "k": "A pinch of grey dust flicked at you.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "17c53e1a",
+  "k": "Hush Dust",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "9dc5d9df",
+  "k": "A dust ball shows over its head, then it's thrown. In the cloud your moves come back at half speed. Leave the cloud.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "3b376732",
+  "k": "Seal Bump",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "b65e8022",
+  "k": "It bumps you with its stamp face.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "973fc7c1",
+  "k": "Stamp",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "14107689",
+  "k": "A red ring under you, then a stamp. Leave the ring.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "f514dd89",
+  "k": "Drip Splat",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "2d14294b",
+  "k": "A drip of hot wax lands where you stand.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "594c0702",
+  "k": "Nib Jab",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "b28ee295",
+  "k": "A stab of its nib in front of it.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "e7e0cdb7",
+  "k": "Inkline",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "b9b012b1",
+  "k": "It plunges its nib, and a line of ink spikes races toward you along the ground. Step sideways.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "47f04fc7",
+  "k": "Claw Pinch",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "d956e590",
+  "k": "A snap of its claw.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "055f170a",
+  "k": "Barnacle Lob",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "edfd6bdc",
+  "k": "It buries in the sand and lobs barnacle balls; their landing rings show first. Keep moving, or rush it.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "37bf3a87",
+  "k": "Jelly Sting",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "d705fa96",
+  "k": "A trailing sting.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "edd04541",
+  "k": "Tide Pulse",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "12129387",
+  "k": "It glows brighter, then pulses a ring of water. Step out of the ring, or beat it first.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "d6bb126c",
+  "k": "Gull Peck",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "4be559fc",
+  "k": "A sharp peck.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "59f3d9cd",
+  "k": "Gull Dive",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "ec9765e1",
+  "k": "Its shadow marks a line on the ground, then it dives along it. Step off the line.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "156cbf64",
+  "k": "Tail Whip",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "a205ef62",
+  "k": "A flick of its hot tail.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "973b54b2",
+  "k": "Cinder Spit",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "c9ab57fd",
+  "k": "Its throat glows, then a slow fireball comes at you. Strafe.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "e6c2f43e",
+  "k": "Tick Nip",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "e7323a99",
+  "k": "A hot little bite.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "ee8f6c16",
+  "k": "Tick Pop",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "031e3884",
+  "k": "It swells and flashes, leaps and pops into a small fire patch. Dodge the landing.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "c53d36e9",
+  "k": "Lava Lob",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "c19967bf",
+  "k": "A blob of lava arcs over and burns the ground where it lands.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "2edd4c3b",
+  "k": "Vent Burst",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "40482649",
+  "k": "The ground shimmers in a ring under you, then it bursts up from below. Keep moving.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "9133892f",
+  "k": "Static Zap",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "d08ac0ee",
+  "k": "A crackle of static.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "e5cbfeca",
+  "k": "Spark Ball",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "78455159",
+  "k": "Sparks over its head, then a slow ball follows you; it can't be shot down. Outrun it.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "90bb4ebc",
+  "k": "Headbutt",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "9218f76f",
+  "k": "It lowers its horns and butts.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "d33cffd9",
+  "k": "Thunder Ring",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "682cf104",
+  "k": "It rears up, then a ring of lightning rolls outward with one gap. Run through the gap.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "5024749b",
+  "k": "Rook Peck",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "a05df269",
+  "k": "A peck from above.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "3513b1cc",
+  "k": "Bell Strike",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "6176950f",
+  "k": "It clangs; three lightning marks drop one by one on where you are. Keep moving.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "7b674b3c",
+  "k": "Mandible",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "fd969b20",
+  "k": "A snap of crystal jaws.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "5c7fc702",
+  "k": "Geode Roll",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "fff8bf2b",
+  "k": "It curls up (hits from the front bounce off), then uncurls into a roll. Hit it from the side or as it uncurls.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "a00ff7ad",
+  "k": "Bat Bite",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "90debad5",
+  "k": "A darting bite.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "5830fbd1",
+  "k": "Shriek",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "3e3af36b",
+  "k": "A quick shriek in a cone pushes you back. Read its glow.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "c7fadd77",
+  "k": "Crystal Spike",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "49e84de2",
+  "k": "Spikes grow out round it.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "0d52de5b",
+  "k": "Crystal Shard",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "74c10f2d",
+  "k": "It shrinks, then fires a crystal shard that follows you. Hide behind rock.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "ff6a19a1",
+  "k": "Wisp Touch",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "41b882ba",
+  "k": "A cold touch.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "d3d006b5",
+  "k": "Double Slash",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "6625e7c6",
+  "k": "It blinks toward you in a zig-zag, leaving afterimages, then slashes twice. Listen for the chime, then move.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "ed1d9f7d",
+  "k": "Maw Chomp",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "921b7061",
+  "k": "Its great jaws snap shut in front of it.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "da02461c",
+  "k": "Maw Spit",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "f3f231bb",
+  "k": "It rises, charges, and spits a jet of black water. Go round, or wake it on purpose.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "c5bf5d97",
+  "k": "Wing Buffet",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "742f6d3b",
+  "k": "A heavy beat of its wings.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "eb51d19e",
+  "k": "Twin Orbs",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "503fda59",
+  "k": "It charges an orb in each wing, and each bursts in a wide circle. Get out of both.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "ecab5677",
+  "k": "Helm Bash",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "0b6d0ba1",
+  "k": "A blow of an empty gauntlet.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "e749bcba",
+  "k": "Chain Sweep",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "a634b4e0",
+  "k": "It winds up, then sweeps its chain round in a circle with a gap. Step into the gap.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "726fdaf4",
+  "k": "Rat Nip",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "a59d2ea2",
+  "k": "A quick nip.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "91ff8e94",
+  "k": "Rat Lunge",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "1a70eeef",
+  "k": "A short, quick lunge. Keep them in front of you.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "8ef65d03",
+  "k": "Stone Claw",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "3a0c4c31",
+  "k": "A swipe of stone claws.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "5f41ccb8",
+  "k": "Gargoyle Slam",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "9aa35dbb",
+  "k": "Still as a statue, then it leaps toward you and slams; its shadow grows first. Leave the shadow.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "e6ff0c73",
+  "k": "Magpie Peck",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "83573355",
+  "k": "A peck at anything that glints.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "b681b604",
+  "k": "Plant Banner",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "3c4b517c",
+  "k": "It plants a Collector's banner; foes in its ring take less. Knock the banner down first.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "f47acef5",
+  "k": "Straw Swat",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "004d23fd",
+  "k": "A swat of a straw arm.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "9809980f",
+  "k": "Bolt",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "a8ae7576",
+  "k": "A red line from its bow, then a bolt along it. Step off the line.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "b371a842",
+  "k": "Tortoise Bite",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "28a673de",
+  "k": "A slow, hard bite.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "f40644f5",
+  "k": "Shield Bash",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "71504da8",
+  "k": "Its shield blocks from the front, and a bash pushes you back. Circle round it.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "6b781a2a",
+  "k": "Wing Clip",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "32a52c69",
+  "k": "A clip of a leathery wing.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "1ab9b2bb",
+  "k": "It repeats your last move back at you a second later, shown first as a faint copy. Don't stand where you just attacked.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "8765318f",
+  "k": "Grub Bump",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "8020a61f",
+  "k": "A slow, heavy shove.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "a596c9bc",
+  "k": "Rock Bombs",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "8747da6b",
+  "k": "It lays a line of rock bombs that pop a second later. Step off the line.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "591b224a",
+  "k": "Roof Fall",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "c57aabef",
+  "k": "Badly hurt, it rumbles and the roof falls in a wide circle round it. Run.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "1935fc99",
+  "k": "Shovel Swipe",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "d9db504c",
+  "k": "A swipe of broad digging claws.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "308def07",
+  "k": "Ore Drop",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "9f2285be",
+  "k": "It slams the ground; a red circle marks a falling rock. Leave the circle.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "3e0e8108",
+  "k": "Mite Nibble",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "78f2c30a",
+  "k": "A tiny nip, then it runs.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "e808ca02",
+  "k": "Shelf Slam",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "119b6bac",
+  "k": "It tips forward and slams down.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "a88f2f14",
+  "k": "Ink Wave",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "99b87212",
+  "k": "It charges, then fires a wavy line of ink balls. Read the wave and step through.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "52b6275a",
+  "k": "Spark Chain",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "48626966",
+  "k": "A spark jumps from its crown to where you stand.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "183cd4a2",
+  "k": "Tidal Slam",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "ac52ddf2",
+  "k": "It rears and brings its weight down where you stand. Get out from under it.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "e15b56c8",
+  "k": "Undertow",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "d74a0366",
+  "k": "A surge of sea water rushes along a wide line. Leave the line.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "96e834d0",
+  "k": "Spray Volley",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "073bed8e",
+  "k": "It blows spray high; it rains down in circles round you. Move off the circles.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "c04c4523",
+  "k": "Whirlpool",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "d5018068",
+  "k": "The sand turns to sea and a ring of water rolls out. Run through the gap.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "8add7a76",
+  "k": "Crystal Rain",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "ce9e6cba",
+  "k": "Crystals fall from the roof all round. Find a gap.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "043d621e",
+  "k": "Geode Slam",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "6f8933a8",
+  "k": "It rolls up and crashes down on your spot. Get out from under the circle.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "d4a03192",
+  "k": "Shard Spray",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "ebdb89f7",
+  "k": "A spray of shards in front of it. Step out of the cone.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "cda4cb59",
+  "k": "Crystal Ring",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "a7ce7448",
+  "k": "The crystals go dark and a ring of spikes rolls out. Stay close to the warden, inside the ring.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "0a017913",
+  "k": "Mumble Wave",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "991ff330",
+  "k": "A ring of mumbled words rolls out. Step through its gap.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "4da0a620",
+  "k": "Dripping Words",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "975d9e08",
+  "k": "Words drip from the crypt's roof in circles round you. Move off them.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "a0ec350a",
+  "k": "Chain of Words",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "0fde402c",
+  "k": "A chain of words swings round in front of it. Get behind it.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "cc32e669",
+  "k": "Drown Out",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "ad1f7c20",
+  "k": "Water fills the crypt except one dry spot. Get into the dry spot.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "66ebc4a1",
+  "k": "Static Burst",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "f7d39220",
+  "k": "Bursts of static all over the yard. Find a gap.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "7c57fc26",
+  "k": "Feedback Line",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "770e5af3",
+  "k": "A screech of feedback along a line. Leave the line.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "2880d494",
+  "k": "Alarm Cone",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "1e342c64",
+  "k": "A blare of alarm in front of it. Step out of the cone.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "6068254b",
+  "k": "White Noise",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "e3bf5568",
+  "k": "The torches gutter and a ring of noise rolls out. Stay close, inside the ring.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "3cef6b7d",
+  "k": "Erase",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "ad8bfa6c",
+  "k": "A blank patch spreads where you stand. Get out of it.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "01c4482b",
+  "k": "Margin Lines",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "ce6b47e5",
+  "k": "Ruled lines race along the ground toward you. Step sideways.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "2172a818",
+  "k": "Page Fold",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "1ec65710",
+  "k": "It folds over the ground in front of it. Step out of the cone.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "283d7670",
+  "k": "Blank Out",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "75d6a1d5",
+  "k": "Everything goes white but one spot. Get into the spot.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "0147c725",
+  "k": "Jar Toss",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "4a2b5e16",
+  "k": "He tosses jars that shatter in circles round you. Move off the circles.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "d498a7a5",
+  "k": "Quill Storm",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "bff6581a",
+  "k": "A storm of quills races along the floor. Read the wave and step through.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "abec6e58",
+  "k": "Ink Tide",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "1ad8e4f5",
+  "k": "A wave of ink washes out in front of him. Get behind him.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "fd5baff5",
+  "k": "Call the Makings",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "0df9d5ea",
+  "k": "He scatters letters, and two of his makings stand up out of them.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "504e856d",
+  "k": "Set the Jars",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "1c928243",
+  "k": "He sets out his jars; while one stands he hardly feels a thing. Break the jars.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "1fc7590c",
+  "k": "The Collection",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "48bff589",
+  "k": "Every jar opens at once and the fog fills the hall but one clear spot. Get into the clear spot.",
+  "f": "web/js/game/advfoemoves.js"
+ },
+ {
+  "id": "379af64b",
+  "k": "Hush moth",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "89a404eb",
+  "k": "Wax seal",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "ca0fafe3",
+  "k": "Small wax seal",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "7176906b",
+  "k": "Wax drip",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "adf647e0",
+  "k": "Quill knight",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "809f2f52",
+  "k": "Lampshell",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "22b626df",
+  "k": "Tide jelly",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "5cd6e3c8",
+  "k": "Fog gull",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "7d735cd0",
+  "k": "Cinder newt",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "939f7ed2",
+  "k": "Ember tick",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "c26d461d",
+  "k": "Vent toad",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "c555f606",
+  "k": "Static sprite",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "1189806b",
+  "k": "Storm ram",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "e53a527c",
+  "k": "Tower rook",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "541786da",
+  "k": "Geode beetle",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "f9c7fea0",
+  "k": "Glow bat",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "f549a781",
+  "k": "Crystal lurker",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "b9011a6d",
+  "k": "Lure wisp",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "ffb2ecae",
+  "k": "Bog maw",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "e6e9b8c4",
+  "k": "Moon moth",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "42b0cb9d",
+  "k": "Empty helm",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "6a59ead1",
+  "k": "Grate rats",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "96e0accc",
+  "k": "Gargoyle",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "7c03ce34",
+  "k": "Banner bearer",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "1052c732",
+  "k": "Crossbow scarecrow",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "aad16895",
+  "k": "Shield guard",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "683135c4",
+  "k": "Echo bat",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "39a2bd5d",
+  "k": "Cave grub",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "d42d062d",
+  "k": "Ore slinger",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "4e63ca1f",
+  "k": "Index mites",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "74eb43b0",
+  "k": "Shelf golem",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "ffc3f92a",
+  "k": "The Tide leviathan",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "bf46cf61",
+  "k": "The Geode warden",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "7c4bb41e",
+  "k": "Blank Page",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "82ccb5d8",
+  "k": "The Word Collector",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "ef837c03",
+  "k": "Every word that's lost comes to me in the end.",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "d0ae436e",
+  "k": "You'd scatter them again? Then I'll gather faster.",
+  "f": "web/js/game/advfoes.js"
+ },
+ {
+  "id": "6e7707e4",
+  "k": "Stay, then. Be one more word on my shelves.",
+  "f": "web/js/game/advfoes.js"
  }
 ]

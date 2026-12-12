@@ -1,0 +1,212 @@
+0432c0cf	Coup de bocal
+871a2c22	Il fonce sur toi de tout son poids de verre.
+c2026bf9	Le couvercle cliquette et une ligne rouge te suit, puis la lumière captive jaillit le long de cette ligne. Coupe la ligne en passant derrière un mur.
+8cbb4ec9	Pichenette de poussière
+120fa536	Une pincée de poussière grise lancée sur toi.
+17c53e1a	Poudre de silence
+3b376732	Coup de sceau
+b65e8022	Il te heurte avec sa face gravée.
+973fc7c1	Coup de tampon
+14107689	Un anneau rouge sous toi, puis un coup de tampon. Sors de l'anneau.
+f514dd89	Ploc de cire
+2d14294b	Une goutte de cire chaude tombe là où tu te tiens.
+594c0702	Estoc de plume
+b28ee295	Un coup de bec de plume, droit devant.
+e7e0cdb7	Ligne d'encre
+b9b012b1	Il plante sa plume, et une ligne de pointes d'encre file vers toi au sol. Fais un pas de côté.
+47f04fc7	Pincement
+d956e590	Un claquement de pince.
+055f170a	Lancer de balanes
+edfd6bdc	Elle s'enfouit dans le sable et lance des boules de balanes ; leurs cercles d'impact apparaissent d'abord. Continue de bouger, ou fonce sur elle.
+37bf3a87	Piqûre de méduse
+d705fa96	Un filament qui pique au passage.
+edd04541	Pulsation des marées
+12129387	Elle brille plus fort, puis émet un anneau d'eau. Sors de l'anneau, ou bats-la avant.
+d6bb126c	Bec de mouette
+4be559fc	Un coup de bec acéré.
+59f3d9cd	Piqué de mouette
+ec9765e1	Son ombre trace une ligne au sol, puis elle pique le long de cette ligne. Sors de la ligne.
+156cbf64	Coup de queue
+a205ef62	Un coup de sa queue brûlante.
+973b54b2	Crachat de cendres
+e6c2f43e	Morsure de tique
+e7323a99	Une petite morsure brûlante.
+ee8f6c16	Éclat de tique
+031e3884	Elle gonfle et clignote, bondit et éclate en une petite flaque de feu. Évite l'endroit où elle atterrit.
+c53d36e9	Jet de lave
+c19967bf	Une boule de lave décrit un arc et brûle le sol là où elle tombe.
+2edd4c3b	Souffle de fumerolle
+40482649	Le sol miroite en anneau sous toi, puis tout jaillit d'en dessous. Continue de bouger.
+9133892f	Décharge statique
+d08ac0ee	Un crépitement d'électricité statique.
+e5cbfeca	Boule d'étincelles
+90bb4ebc	Coup de tête
+9218f76f	Il baisse les cornes et charge.
+d33cffd9	Anneau de tonnerre
+682cf104	Il se cabre, puis un anneau de foudre se propage avec une seule ouverture. Passe par l'ouverture.
+5024749b	Bec de freux
+a05df269	Un coup de bec venu d'en haut.
+3513b1cc	Coup de cloche
+7b674b3c	Mandibule
+fd969b20	Un claquement de mâchoires de cristal.
+5c7fc702	Roulade géode
+fff8bf2b	Il se met en boule (les coups de face rebondissent), puis se déroule et roule sur toi. Frappe-le de côté ou quand il se déroule.
+a00ff7ad	Morsure de chauve-souris
+90debad5	Une morsure fulgurante.
+5830fbd1	Cri strident
+3e3af36b	Un cri bref en cône te repousse. Guette sa lueur.
+c7fadd77	Pic de cristal
+49e84de2	Des pics jaillissent tout autour de lui.
+0d52de5b	Éclat de cristal
+ff6a19a1	Toucher de follet
+41b882ba	Un toucher glacé.
+d3d006b5	Double entaille
+ed1d9f7d	Grande bouchée
+921b7061	Ses grandes mâchoires claquent devant elle.
+da02461c	Crachat noir
+f3f231bb	Elle se dresse, se charge, et crache un jet d'eau noire. Contourne-la, ou réveille-la exprès.
+c5bf5d97	Battement d'ailes
+742f6d3b	Un lourd battement d'ailes.
+eb51d19e	Orbes jumeaux
+503fda59	Elle charge un orbe dans chaque aile, et chacun éclate en un large cercle. Sors des deux.
+ecab5677	Coup de heaume
+0b6d0ba1	Un coup de gantelet vide.
+e749bcba	Balayage de chaîne
+a634b4e0	Il prend son élan, puis fait tournoyer sa chaîne en cercle, avec une ouverture. Place-toi dans l'ouverture.
+726fdaf4	Morsure de rat
+a59d2ea2	Un petit coup de dents rapide.
+91ff8e94	Bond de rat
+1a70eeef	Un bond court et rapide. Garde-les devant toi.
+8ef65d03	Griffe de pierre
+3a0c4c31	Un coup de griffes de pierre.
+5f41ccb8	Chute de gargouille
+9aa35dbb	Immobile comme une statue, elle bondit soudain vers toi et s'écrase ; son ombre grandit d'abord. Sors de l'ombre.
+e6ff0c73	Bec de pie
+83573355	Un coup de bec sur tout ce qui brille.
+b681b604	Planter la bannière
+3c4b517c	Il plante une bannière du Collectionneur ; les ennemis dans son cercle subissent moins de dégâts. Abats d'abord la bannière.
+f47acef5	Gifle de paille
+004d23fd	Un revers de bras de paille.
+9809980f	Carreau
+a8ae7576	Une ligne rouge part de son arbalète, puis un carreau la suit. Sors de la ligne.
+b371a842	Morsure de tortue
+28a673de	Une morsure lente et dure.
+f40644f5	Coup de bouclier
+71504da8	Son bouclier bloque les coups de face, et un coup de bouclier te repousse. Tourne autour de lui.
+6b781a2a	Coup d'aile
+32a52c69	Un coup d'aile parcheminée.
+1ab9b2bb	Elle te renvoie ta dernière attaque une seconde plus tard, montrée d'abord comme une copie pâle. Ne reste pas là où tu viens d'attaquer.
+8765318f	Poussée de larve
+8020a61f	Une poussée lente et lourde.
+a596c9bc	Bombes de roche
+591b224a	Éboulement
+c57aabef	Gravement blessée, elle gronde et le plafond s'effondre en un large cercle autour d'elle. Fuis.
+1935fc99	Coup de pelle
+d9db504c	Un coup de larges griffes de fouisseur.
+308def07	Chute de minerai
+9f2285be	Il frappe le sol ; un cercle rouge marque un rocher qui tombe. Sors du cercle.
+3e0e8108	Grignotage
+78f2c30a	Une toute petite morsure, puis il file.
+e808ca02	Chute d'étagère
+119b6bac	Il bascule en avant et s'abat.
+a88f2f14	Vague d'encre
+183cd4a2	Écrasement des marées
+ac52ddf2	Il se dresse et abat tout son poids là où tu te tiens. Sors de dessous.
+e15b56c8	Ressac
+d74a0366	Une déferlante d'eau de mer file sur une large ligne. Sors de la ligne.
+96e834d0	Salve d'embruns
+073bed8e	Il souffle des embruns très haut ; ils retombent en cercles autour de toi. Sors des cercles.
+c04c4523	Tourbillon
+d5018068	Le sable devient mer et un anneau d'eau se propage. Passe par l'ouverture.
+8add7a76	Pluie de cristaux
+ce9e6cba	Des cristaux tombent du plafond tout autour. Trouve une ouverture.
+043d621e	Écrasement de géode
+6f8933a8	Il se met en boule et s'écrase sur toi. Sors du cercle.
+d4a03192	Gerbe d'éclats
+ebdb89f7	Une gerbe d'éclats devant lui. Sors du cône.
+cda4cb59	Anneau de cristal
+a7ce7448	Les cristaux s'éteignent et un anneau de pics se propage. Reste près du gardien, à l'intérieur de l'anneau.
+0a017913	Vague de murmures
+991ff330	Un anneau de mots marmonnés se propage. Passe par l'ouverture.
+4da0a620	Mots qui suintent
+975d9e08	Des mots suintent du plafond de la crypte en cercles autour de toi. Sors-en.
+a0ec350a	Chaîne de mots
+0fde402c	Une chaîne de mots balaie l'espace devant lui. Passe derrière lui.
+cc32e669	Submersion
+66ebc4a1	Salve de parasites
+f7d39220	Des salves de parasites partout dans la cour. Trouve une ouverture.
+7c57fc26	Ligne de larsen
+770e5af3	Un larsen strident le long d'une ligne. Sors de la ligne.
+2880d494	Cône d'alarme
+1e342c64	Une alarme hurle devant lui. Sors du cône.
+6068254b	Bruit blanc
+e3bf5568	Les torches vacillent et un anneau de bruit se propage. Reste tout près, à l'intérieur de l'anneau.
+3cef6b7d	Effacement
+ad8bfa6c	Une tache blanche s'étend là où tu te tiens. Sors-en.
+01c4482b	Lignes de marge
+2172a818	Pli de page
+1ec65710	Elle se replie sur le sol devant elle. Sors du cône.
+283d7670	Trou blanc
+0147c725	Lancer de bocaux
+4a2b5e16	Il lance des bocaux qui éclatent en cercles autour de toi. Sors des cercles.
+d498a7a5	Tempête de plumes
+abec6e58	Marée d'encre
+1ad8e4f5	Une vague d'encre déferle devant lui. Passe derrière lui.
+fd5baff5	Appel des créations
+0df9d5ea	Il éparpille des lettres, et deux de ses créations s'en relèvent.
+504e856d	Poser les bocaux
+1c928243	Il dispose ses bocaux ; tant qu'il en reste un debout, il ne sent presque rien. Brise les bocaux.
+1fc7590c	La Collection
+379af64b	Phalène feutrée
+89a404eb	Sceau de cire
+ca0fafe3	Petit sceau de cire
+7176906b	Coulure de cire
+adf647e0	Chevalier-plume
+809f2f52	Lampecoque
+22b626df	Méduse des marées
+5cd6e3c8	Mouette des brumes
+7d735cd0	Triton des cendres
+939f7ed2	Tique de braise
+c26d461d	Crapaud des fumerolles
+c555f606	Lutin statique
+1189806b	Bélier d'orage
+e53a527c	Freux du beffroi
+541786da	Scarabée géode
+f9c7fea0	Chauve-souris luisante
+f549a781	Rôdeur de cristal
+b9011a6d	Follet trompeur
+ffb2ecae	Gueule des marais
+e6e9b8c4	Phalène lunaire
+42b0cb9d	Heaume vide
+6a59ead1	Rats des grilles
+96e0accc	Gargouille
+7c03ce34	Porte-bannière
+1052c732	Épouvantail arbalétrier
+aad16895	Garde-bouclier
+683135c4	Chauve-souris écho
+39a2bd5d	Larve des cavernes
+d42d062d	Lance-minerai
+4e63ca1f	Acariens d'index
+74eb43b0	Golem d'étagère
+ffc3f92a	Le Léviathan des marées
+bf46cf61	Le Gardien des géodes
+7c4bb41e	Page blanche
+82ccb5d8	Le Collectionneur de mots
+ef837c03	Chaque mot perdu finit par venir à moi.
+d0ae436e	Vous voulez encore les disperser ? Alors je ramasserai plus vite.
+6e7707e4	Restez, alors. Soyez un mot de plus sur mes étagères.
+9dc5d9df	Une boule de poussière apparaît au-dessus de sa tête, puis elle est lancée. Dans le nuage, tes attaques se rechargent deux fois moins vite. Sors du nuage.
+c9ab57fd	Sa gorge rougeoie, puis une boule de feu lente arrive sur toi. Déplace-toi de côté.
+78455159	Des étincelles s'amassent au-dessus de sa tête, puis une boule lente te suit ; impossible de l'abattre. Distance-la en courant.
+6176950f	Il sonne ; trois marques de foudre tombent l'une après l'autre là où tu es. Continue de bouger.
+74c10f2d	Il se ramasse, puis tire un éclat de cristal qui te suit. Cache-toi derrière un rocher.
+6625e7c6	Il file vers toi en zigzag, laissant des images fantômes, puis frappe deux fois. Guette le tintement, puis bouge.
+8747da6b	Elle pose une ligne de bombes de roche qui éclatent une seconde plus tard. Sors de la ligne.
+99b87212	Il se charge, puis tire une ligne ondulée de boules d'encre. Lis la vague et passe au travers.
+52b6275a	Chaîne d'étincelles
+48626966	Une étincelle saute de sa couronne jusque là où tu te tiens.
+ad1f7c20	L'eau remplit la crypte sauf un endroit au sec. Place-toi à l'endroit sec.
+ce6b47e5	Des lignes de cahier filent au sol vers toi. Fais un pas de côté.
+75d6a1d5	Tout devient blanc sauf un endroit. Place-toi à cet endroit.
+bff6581a	Une tempête de plumes file sur le sol. Lis la vague et passe au travers.
+48bff589	Tous les bocaux s'ouvrent d'un coup et le brouillard remplit la salle sauf un endroit dégagé. Place-toi à l'endroit dégagé.
