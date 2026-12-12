@@ -141,3 +141,4 @@ c4bc5dd7	{0} forzieri ricordati
 ddc2ec18	Rispondi a {0} carte per spezzare i sigilli.
 35b5fdbe	Sigilli: {0} su {1}
 735b3a00	I sigilli reggono. Scegli una strada, o riprova con i sigilli.
+d82c2fc4	{0} forzieri

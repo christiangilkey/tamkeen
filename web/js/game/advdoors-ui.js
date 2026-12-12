@@ -118,9 +118,9 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
   const cards = doorCards(choice, lookup, { lang, appLang });
   const root = h(`<div class="advd live-wrap" role="dialog" aria-modal="true"></div>`);
   const stage = h(`<div class="advd-stage"></div>`);
-  const title = h(`<h2 class="advd-title"></h2>`);
+  const title = h(`<h2 class="advd-title" dir="auto"></h2>`);
   title.textContent = cards.some((c) => c.kind === "sealed") ? t("Three roads on") : cards.length === 1 ? t("One road on") : t("Two roads on");
-  const say = h(`<p class="advd-say"></p>`);
+  const say = h(`<p class="advd-say" dir="auto"></p>`);
   say.textContent = t(cards.some((c) => c.kind === "sealed") ? DOOR_LINES.sealed : cards.some((c) => c.kind === "fog") ? DOOR_LINES.fogged : DOOR_LINES.two);
   const row = h(`<div class="advd-doors"></div>`);
   const foot = h(`<div class="advd-foot"></div>`);
@@ -131,25 +131,25 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
   for (const c of cards) {
     const b = h(`<button type="button" class="advd-door"></button>`);
     b.append(archPicture(c.kind, c.element));
-    const w = h(`<span class="advd-word"></span>`);
+    const w = h(`<span class="advd-word" dir="auto"></span>`);
     w.textContent = c.title;
     if (c.kind !== "arch" || !c.word) w.classList.add("advd-name");
     if (c.word) w.setAttribute("translate", "no"); // (a studied word: never run through the interface's translation)
     if (c.word && /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/.test(c.word)) w.classList.add("advd-ar"); // (Arabic and Persian script: its own font)
     b.append(w);
-    if (c.meaning) { const m = h(`<span class="advd-mean"></span>`); m.textContent = c.meaning; b.append(m); }
-    if (c.kind === "arch" && c.word) { const n = h(`<span class="advd-mean"></span>`); n.textContent = c.name; b.append(n); }
+    if (c.meaning) { const m = h(`<span class="advd-mean" dir="auto"></span>`); m.textContent = c.meaning; b.append(m); }
+    if (c.kind === "arch" && c.word) { const n = h(`<span class="advd-mean" dir="auto"></span>`); n.textContent = c.name; b.append(n); }
     const facts = h(`<span class="advd-facts"></span>`);
     if (c.element) { const ico = h(`<img alt="" width="16" height="16">`); ico.src = `game-art/icon/type_${c.element}.png`; ico.addEventListener("error", () => ico.remove(), { once: true }); facts.append(ico); }
-    const bits = [c.sub, c.weather, c.chests ? t("{0} chests remembered", c.chests) : null].filter(Boolean);
-    if (bits.length) facts.append(bits.join(" · "));
+    const bits = [c.sub, c.weather, c.chests ? t("{0} chests", c.chests) : null].filter(Boolean);
+    if (bits.length) { const tx = h(`<span dir="auto"></span>`); tx.textContent = bits.join(" · "); facts.append(tx); }
     if (facts.childNodes.length) b.append(facts);
     b.onclick = () => (c.kind === "sealed" && sealHere ? openSeal(c) : pick(c.door));
     row.append(b);
   }
   const acts = h(`<div class="advd-row"></div>`);
-  if (words) { const sw = h(`<button type="button"></button>`); sw.textContent = t("Switch your words?"); sw.onclick = () => words(); acts.append(sw); }
-  if (rest) { const st = h(`<button type="button" class="link"></button>`); st.textContent = t("Stop for now"); st.onclick = () => { close(); rest(); }; acts.append(st); }
+  if (words) { const sw = h(`<button type="button" dir="auto"></button>`); sw.textContent = t("Switch your words?"); sw.onclick = () => words(); acts.append(sw); }
+  if (rest) { const st = h(`<button type="button" class="link" dir="auto"></button>`); st.textContent = t("Stop for now"); st.onclick = () => { close(); rest(); }; acts.append(st); }
   stage.append(title, say, row, acts);
   root.append(stage, foot);
   (container || document.body).append(root);

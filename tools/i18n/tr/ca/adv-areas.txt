@@ -141,3 +141,4 @@ c4bc5dd7	{0} cofres recordats
 ddc2ec18	Respon {0} targetes per trencar els segells.
 35b5fdbe	Segells: {0} de {1}
 735b3a00	Els segells aguanten. Tria un camí, o torna a provar els segells.
+d82c2fc4	{0} cofres

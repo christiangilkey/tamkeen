@@ -141,3 +141,4 @@ c4bc5dd7	{0} baús lembrados
 ddc2ec18	Responda {0} cartões para quebrar os selos.
 35b5fdbe	Selos: {0} de {1}
 735b3a00	Os selos resistem. Escolha um caminho, ou tente os selos de novo.
+d82c2fc4	{0} baús

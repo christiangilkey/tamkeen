@@ -141,3 +141,4 @@ c4bc5dd7	{0} coffres en mémoire
 ddc2ec18	Réponds à {0} cartes pour briser les sceaux.
 35b5fdbe	Sceaux : {0} sur {1}
 735b3a00	Les sceaux tiennent bon. Choisis une route, ou retente les sceaux.
+d82c2fc4	{0} coffres
