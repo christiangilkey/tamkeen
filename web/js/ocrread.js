@@ -3,9 +3,11 @@
 // Sauvola's test with small gaps in the strokes filled, for faint, blurred and broken print); a reading that looks
 // unsure is tried again another way and the better kept. The text is made from the words Tesseract found (its own
 // text runs the last two words of a right-to-left line together), without lines that are only specks, and with
-// Latin "words" that are an Arabic word misread (a scan read with Arabic and English together) read again as Arabic.
+// Latin "words" that are an Arabic word misread (a scan read with Arabic and English together) read again as Arabic,
+// and Arabic words that lost their dots put right with a word list (ocrwords.js). Ink the page's reading left out (a
+// block turned on its own: a stamp, a sideways table, a note up the margin) is read again by itself, turned to suit.
 
-import { drawGrey, fillGaps, greyOf, inkOf, layoutOf, makeCanvas, turned } from "./ocrprep.js";
+import { drawGrey, fillGaps, greyOf, inkOf, layoutOf, looseInk, makeCanvas, turned } from "./ocrprep.js";
 
 const RTL_LETTER = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
 const RTL_WORD = /^[^\p{L}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u;
@@ -98,9 +100,10 @@ const LATIN_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
  * Read a page (`canvas`) with `read(picture, {psm, avoid})` (ocr.js readText for the right languages) the sturdier
  * way: {data, canvas, turn, skew}. `canvas` in the answer is the page as it was read (turned the right way up and
  * straight), which the line boxes in `data` belong to: show that one. `rtl`: the page's language is written right
- * to left, so Latin "words" Tesseract wasn't sure of in its lines are read again, without Latin letters.
+ * to left, so Latin "words" Tesseract wasn't sure of in its lines are read again, without Latin letters. `words`: an
+ * ocrwords.js ArabicWords, to put right the Arabic words Tesseract was unsure of (fixWords).
  */
-export async function readPage(canvas, read, { rtl = false } = {}) {
+export async function readPage(canvas, read, { rtl = false, words = null } = {}) {
   const g = greyOf(canvas);
   const { across, skew } = layoutOf(inkOf(g), g.w, g.h);
   const attempt = async (turn) => {
@@ -125,6 +128,8 @@ export async function readPage(canvas, read, { rtl = false } = {}) {
   }
   dropSpecks(best.data);
   if (rtl) await rereadLatin(best, read);
+  best.loose = await readLoose(best, read);
+  if (words) best.fixed = fixWords(best.data, words);
   return best;
 }
 
@@ -176,6 +181,123 @@ async function rereadLatin(best, read) {
     l.words = raw;
     l.text = raw.map((w) => w.text).join(" ");
   }
+}
+
+/** Words this sure count as read: the ink under them isn't looked at again. Not a word in a box much taller than wide:
+ *  that is Tesseract reading a turned line across ("uonssnb" for "question" written up the page), however sure; nor
+ *  one of a character or two ("1", "q"), which it finds in anything. */
+const COVERED = 50;
+const lettersIn = (w) => (String(w.text || "").match(LETTER) || []).length;
+const charsIn = (w) => (String(w.text || "").match(/[\p{L}\p{N}]/gu) || []).length;
+const turnedWord = (w) => lettersIn(w) >= 2 && w.bbox.y1 - w.bbox.y0 > (w.bbox.x1 - w.bbox.x0) * 1.3;
+const readWell = (w) => (w.confidence || 0) >= COVERED && charsIn(w) > 2 && !turnedWord(w);
+/** A place read by itself is kept when its words are this sure on average and worth more than what was read there. */
+const LOOSE_SURE = 60;
+/** The confidence a turned place's words are given (their own kept in `readConf`): under a page view's 40, so it
+ *  keeps the print there rather than lay straight text across a turned block (pagelayout.js scanLines). */
+const TURNED_CONF = 39;
+
+const worthOfWords = (ws) => ws.reduce((n, w) => n + Math.max(0, (w.confidence || 0) - 40) * ((String(w.text || "").match(LETTER) || []).length), 0) / 60;
+
+/** Places with ink the page's reading left out (ocrprep.js looseInk), each read by itself the way its lines run (a
+ *  block turned on its own inside an upright page; print too faint for the whole page's reading). One read well
+ *  takes the place of what was read there (Tesseract's guesses at turned letters), as a block of its own where it lies
+ *  on the page; its lines' boxes are the whole place. How many places were added. */
+async function readLoose(best, read) {
+  const c = best.canvas;
+  const scale = Math.min(1, 1000 / Math.max(c.width, c.height));
+  const small = scale < 1 ? turned(c, 0, scale) : c;
+  const g = greyOf(small);
+  const all = linesIn(best.data).flatMap((l) => ((l && l.words) || []).filter((w) => w && w.bbox));
+  const read_ = all.filter(readWell).map((w) => {
+    const pad = (w.bbox.y1 - w.bbox.y0) * 0.3;
+    return { w, x0: w.bbox.x0 - pad, y0: w.bbox.y0 - pad, x1: w.bbox.x1 + pad, y1: w.bbox.y1 + pad };
+  });
+  const covered = read_.map((b) => ({ x0: b.x0 * scale, y0: b.y0 * scale, x1: b.x1 * scale, y1: b.y1 * scale }));
+  let added = 0;
+  for (const p of looseInk(inkOf(g), g.w, g.h, covered)) {
+    // (a margin round it, more along its length: the first or last letters of a line may have been left out of it)
+    const side = Math.max(c.width, c.height);
+    const tall = p.y1 - p.y0 > p.x1 - p.x0;
+    const padX = Math.round(side * (tall ? 0.01 : 0.03)), padY = Math.round(side * (tall ? 0.03 : 0.01));
+    const box = { x0: Math.max(0, Math.floor(p.x0 / scale) - padX), y0: Math.max(0, Math.floor(p.y0 / scale) - padY),
+      x1: Math.min(c.width, Math.ceil(p.x1 / scale) + padX), y1: Math.min(c.height, Math.ceil(p.y1 / scale) + padY) };
+    const crop = stripOf(c, box.x0, box.y0, box.x1 - box.x0, box.y1 - box.y0);
+    // what was read inside the place (Tesseract's guesses at its letters, even sure ones: "300", "q") goes if the place
+    // reads well; words read well round it that reach into it are left out of it, to be read once
+    const inside = (w) => { const x = (w.bbox.x0 + w.bbox.x1) / 2, y = (w.bbox.y0 + w.bbox.y1) / 2; return x >= box.x0 && x <= box.x1 && y >= box.y0 && y <= box.y1; };
+    const before = all.filter(inside);
+    const cx = crop.getContext("2d");
+    cx.fillStyle = "#fff";
+    for (const b of read_) if (!inside(b.w) && b.x1 > box.x0 && b.x0 < box.x1 && b.y1 > box.y0 && b.y0 < box.y1) cx.fillRect(b.x0 - box.x0, b.y0 - box.y0, b.x1 - b.x0, b.y1 - b.y0);
+    const cg = greyOf(crop);
+    const { across, skew } = layoutOf(inkOf(cg), cg.w, cg.h);
+    // (its lines run up or down the page: turned a quarter either way. Lines across the page are read again only where
+    // nothing was read at all (print too faint): unsure words in a line stay in their line, not cut out of it)
+    const turns = across === -1 ? [90, 270] : before.length ? (across === 1 ? [] : [90, 270]) : across === 1 ? [0] : [0, 90, 270];
+    let got = null;
+    for (const turn of turns) {
+      let data;
+      try { data = await read(cleanInk(turn || skew ? turned(crop, turn - skew) : crop), { psm: "6" }); } catch { continue; }
+      dropSpecks(data);
+      const worth = readingWorth(data);
+      if (!got || worth > got.worth) got = { data, worth, turn };
+      if (meanConf(data) >= SURE) break;
+    }
+    if (!got || meanConf(got.data) < LOOSE_SURE || got.worth < Math.max(2, worthOfWords(before) * 1.5)) continue;
+    // what was read there before goes; the place's own lines come in where it lies (blocks are in reading order)
+    const gone = new Set(before);
+    for (const b of best.data.blocks || []) for (const para of (b && b.paragraphs) || []) {
+      para.lines = ((para && para.lines) || []).filter((l) => {
+        if (!(l.words || []).some((w) => gone.has(w))) return true;
+        l.words = l.words.filter((w) => !gone.has(w));
+        l.text = l.words.map((w) => w.text).join(" ");
+        return l.words.length > 0;
+      });
+    }
+    const bbox = { x0: box.x0, y0: box.y0, x1: box.x1, y1: box.y1 };
+    const turnedBox = got.turn !== 0 || Math.abs(skew) > 3;
+    const paragraphs = [];
+    for (const b of got.data.blocks || []) for (const para of (b && b.paragraphs) || []) {
+      const lines = ((para && para.lines) || []).filter((l) => (l.words || []).length).map((l) => ({
+        ...l, bbox,
+        words: l.words.map((w) => ({ ...w, bbox, ...(turnedBox ? { readConf: w.confidence, confidence: Math.min(w.confidence, TURNED_CONF) } : {}) })),
+      }));
+      if (lines.length) paragraphs.push({ ...para, bbox, lines });
+    }
+    if (!paragraphs.length) continue;
+    const blocks = best.data.blocks || (best.data.blocks = []);
+    const top = (b) => (b && b.bbox ? b.bbox.y0 : Infinity);
+    const at = blocks.findIndex((b) => top(b) > box.y0);
+    blocks.splice(at < 0 ? blocks.length : at, 0, { bbox, paragraphs, turned: got.turn });
+    added++;
+  }
+  return added;
+}
+
+// An Arabic word inside what Tesseract gives as one (its punctuation and digits around it left as they are).
+const ARABIC_RUN = /(?:(?=\p{Script=Arabic})[\p{L}\p{M}])+/gu;
+
+/** The Arabic words Tesseract was unsure of in `data`, put right with `words` (ocrwords.js ArabicWords: a word that
+ *  lost its dots, "تقلت" for "نقلت"). Changes `data` itself; how many words were changed. */
+export function fixWords(data, words) {
+  let n = 0;
+  for (const l of linesIn(data)) {
+    let changed = false;
+    for (const w of (l && l.words) || []) {
+      const text = String((w && w.text) || "");
+      const runs = text.match(ARABIC_RUN) || [];
+      if (runs.length !== 1) continue;
+      const conf = Number.isFinite(w.readConf) ? w.readConf : Number.isFinite(w.confidence) ? w.confidence : 0;
+      const fix = words.correct(runs[0], conf);
+      if (!fix || fix === runs[0]) continue;
+      w.text = text.replace(runs[0], fix);
+      changed = true;
+      n++;
+    }
+    if (changed) l.text = l.words.map((w) => w.text).join(" ");
+  }
+  return n;
 }
 
 function stripOf(canvas, x, y, w, h) {

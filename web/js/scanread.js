@@ -121,7 +121,8 @@ async function firstReading(pic, { pair, lang, zhScript, onProgress }) {
   const page = scaled(pic, OCR_SIDE, { grey: true });
   if (!feature("better_scans")) return { page, data: await readText(page, pair, { zhScript, onProgress }) };
   const { readPage } = await import("./ocrread.js");
-  const got = await readPage(page, (p, opts) => readText(p, pair, { zhScript, onProgress, ...opts }), { rtl: lang === "ar" || lang === "fa" });
+  const { scanWordList } = await import("./lessonocr.js");
+  const got = await readPage(page, (p, opts) => readText(p, pair, { zhScript, onProgress, ...opts }), { rtl: lang === "ar" || lang === "fa", words: await scanWordList(lang) });
   return { page: got.canvas, data: got.data };
 }
 

@@ -122,6 +122,56 @@ export function layoutOf(ink, w, h, { max = 12 } = {}) {
   return { across: 0, skew: 0 };
 }
 
+/**
+ * Places on a page with ink that none of the reader's words cover (`covered`: boxes {x0, y0, x1, y1} in the same
+ * pixels): what it left unread, such as a block turned on its own (a stamp, a sideways table, a note written up the
+ * margin) or print too faint for it. Ink nearer than about a letter's width counts as one place. Places too small for
+ * a few words, ruled lines, filled shapes and scattered specks are left out. [{x0, y0, x1, y1, ink}], largest first.
+ */
+export function looseInk(ink, w, h, covered = [], { most = 3 } = {}) {
+  const left = Uint8Array.from(ink);
+  for (const b of covered) {
+    const x0 = Math.max(0, Math.floor(b.x0)), x1 = Math.min(w, Math.ceil(b.x1));
+    const y0 = Math.max(0, Math.floor(b.y0)), y1 = Math.min(h, Math.ceil(b.y1));
+    for (let y = y0; y < y1; y++) left.fill(0, y * w + x0, y * w + Math.max(x0, x1));
+  }
+  const side = Math.max(w, h);
+  const r = Math.max(2, Math.round(side / 120));
+  const { s, W } = integrals(left, w, h);
+  const near = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+    for (let x = 0; x < w; x++) if (boxSum(s, W, Math.max(0, x - r), y0, Math.min(w, x + r + 1), y1) > 0) near[y * w + x] = 1;
+  }
+  const out = [];
+  const stack = [];
+  for (let start = 0; start < near.length; start++) {
+    if (near[start] !== 1) continue;
+    let x0 = w, y0 = h, x1 = 0, y1 = 0, n = 0;
+    near[start] = 2;
+    stack.push(start);
+    while (stack.length) {
+      const i = stack.pop();
+      const x = i % w, y = (i - x) / w;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      n += left[i];
+      if (x > 0 && near[i - 1] === 1) { near[i - 1] = 2; stack.push(i - 1); }
+      if (x + 1 < w && near[i + 1] === 1) { near[i + 1] = 2; stack.push(i + 1); }
+      if (y > 0 && near[i - w] === 1) { near[i - w] = 2; stack.push(i - w); }
+      if (y + 1 < h && near[i + w] === 1) { near[i + w] = 2; stack.push(i + w); }
+    }
+    // (the box less the joining margin; a place must be long enough for a few words, as thick as a line of print,
+    // hold some ink, and not be mostly ink: a picture, a filled box or a thick rule)
+    x0 = Math.min(w - 1, x0 + r); y0 = Math.min(h - 1, y0 + r); x1 = Math.max(x0, x1 - r); y1 = Math.max(y0, y1 - r);
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    const fill = n / (bw * bh);
+    if (Math.max(bw, bh) >= side * 0.06 && Math.min(bw, bh) >= side * 0.012 && n >= (side / 100) ** 2 * 3 && fill >= 0.03 && fill <= 0.45) {
+      out.push({ x0, y0, x1: x1 + 1, y1: y1 + 1, ink: n });
+    }
+  }
+  return out.sort((a, b) => b.ink - a.ink).slice(0, most);
+}
+
 // ---------------------------------------------------------------- on a canvas (the browser)
 
 /** A new canvas (a page's own where there is one: Tesseract reads those everywhere). */

@@ -12917,8 +12917,36 @@ runs the last two words of each Arabic line together ("صديقتهاسلمى", 
   numbers; numbers now stay), page 1's stamp and "DEFENSE LANGUAGE INSTITUTE" now read. Pages turned −7°, 10°,
   182° (upside down and crooked), 90° and 270° all come out straight. Time about the same (2–3.5 s a page warm on
   this PC); an upside-down page ~5–7 s (read twice). His whole file imported in My files: ~50 s for 20 pages.
-- **Not done** (choices for the owner in the report): a block turned on its own inside an upright page (a stamp, a
-  sideways table) is read as Tesseract finds it; no upscaling (tried 1.5×: worse on this file); no use of the
-  dictionary to correct words (e.g. "تقلت" for "نقلت").
+- **Not done after job 1**: no upscaling (tried 1.5×: worse on this file). Blocks turned on their own and
+  dictionary correction: done in job 2 below.
+
+**Job 2 (the owner's picks A, B and C, 2026-12-11), same prototype:**
+- **A, question numbers and choice letters** (`lessonparse.js`, only for lines from a scan: `lessonfiles.js`
+  `scanLines` marks them `scan: true` when `better_scans` is on). A number alone on its line ("24.", "No. 24",
+  "(24)", "00)") is joined to the question that follows. A choice whose letter was misread is read as the letter due
+  next when its first token looks like it (`LOOKALIKE`: "iB)", "(0D)", "8.", "©", "4." for A, a reversed ")4(" at the
+  end of a right-to-left line); a lone "A" or a line ending "?" is never taken for one. 3-6 short English lines right
+  after a question with no choices yet become A, B, C... (`unlabelledRun`). Specks at a line's edges go. A question
+  whose number was lost gets the one after the question before (fixes "25." for 24). His file: 41 questions with 25
+  lacking A-D → 39, all with A-D, numbered as on paper. **Still missed**: question 27, whose four choices come
+  before the question in the scan's reading order.
+- **B, misread Arabic words** (`web/js/ocrwords.js`, `ocrread.js fixWords`): an unsure word (Tesseract < 75) of 3+
+  letters is matched by its *rasm* (the letters without their dots, joined and final shapes kept apart) against a
+  word list, cost = letters changed (ة/ه, ى/ي cheap; hamza on alef never changed), scored with the word's
+  frequency; changed only when one answer is clearly best; a word the list knows changes only by a cheap change.
+  Vowel marks kept. The list: `docs/lexicon/ar-examples.json.gz` (Tatoeba + Wiktionary, CC BY 2.0 FR / CC BY-SA:
+  commercial use fine), loaded through `examples.js examplesOf` (the Add words download, cached once per session in
+  `lessonocr.scanWordList`, ~0.5 s, 72k words). **Never the CAMeL tables** (GPL; a test fails if ocrwords.js
+  names them). His file: 1,683 words checked, 25 changed, 23 right (wrong: إيني→إنني for ابني, لحثلة→لحيلة for لحظة).
+- **C, a block turned on its own** (`ocrprep.js looseInk`, `ocrread.js readLoose`): after the page is read, ink not
+  under a well-read word (conf ≥ 50, more than 2 characters, not a tall thin box: that is Tesseract reading a turned
+  line across) is grouped into places; up to 3 big enough, with a text-like fill, are cut out, and `layoutOf` says
+  which way their lines run. Lines up and down: turned 90 and 270 and read with psm 6; lines across: read again
+  only when nothing was read there at all (faint print). The reading replaces what was read inside the place only
+  when its mean confidence is ≥ 60 and it's worth 1.5× more; its words are capped at conf 39 (`readConf` keeps the
+  real one) so the Page view keeps the print there. A synthetic test (his page 12 with page 2's instructions turned
+  90° in the margin): junk → the three lines read (the last letters of each line cut off). 270° Tesseract already
+  read by itself. On his 20 real pages it changes only page 1's faint title. Costs ~0.25 s a page (77 s for 20).
+- Tests: `tests/js/ocrread.test.mjs` (26), pictures in Main Chat notes `scans-abc-*.png`.
 - Tests: `tests/js/ocrread.test.mjs` with `tests/js/fixtures/ocr-p12.json` (a 60% grey crop of his page 12, passage
   24, and Tesseract's old answer for that page, cut down to words; not the PDF).

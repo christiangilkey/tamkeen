@@ -39,11 +39,27 @@ export async function ocrPageLines(canvas, lang) {
   if (!st || !st.installed) await downloadOcr(pair);
   if (feature("better_scans")) {
     const { readPage, textOfLines, wordLines } = await import("./ocrread.js");
-    const got = await readPage(canvas, (pic, opts) => readText(pic, pair, opts), { rtl: RTL_LANGS.has(lang) });
+    const got = await readPage(canvas, (pic, opts) => readText(pic, pair, opts), { rtl: RTL_LANGS.has(lang), words: await scanWordList(lang) });
     return { text: tidyOcr(textOfLines(wordLines(got.data))), lines: ocrLines(got.data), canvas: got.canvas };
   }
   const data = await readText(canvas, pair, { psm: "3" });
   return { text: tidyOcr(data && data.text), lines: ocrLines(data), canvas };
+}
+
+const wordLists = new Map(); // lang -> Promise of an ArabicWords, or null
+/** The word list a scanned page's misread words are put right with (prototype better_scans; ocrwords.js): for Arabic,
+ *  made from the examples file "Add words" uses (examples.js; downloaded the first time, as there). null for other
+ *  languages, or when the file can't be had (no connection): the page is read as before. */
+export function scanWordList(lang) {
+  if (lang !== "ar") return Promise.resolve(null);
+  if (!wordLists.has(lang)) {
+    wordLists.set(lang, (async () => {
+      const [{ examplesOf }, { ArabicWords }] = await Promise.all([import("./examples.js"), import("./ocrwords.js")]);
+      const pack = await examplesOf(lang);
+      return pack && pack.sentences && pack.sentences.length ? ArabicWords.fromExamples(pack) : null;
+    })().catch(() => null).then((w) => { if (!w) wordLists.delete(lang); return w; }));
+  }
+  return wordLists.get(lang);
 }
 
 /** Languages written right to left whose words Tesseract can mistake for English (ocrread.js). */
