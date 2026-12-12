@@ -467,7 +467,10 @@ const statsOf = (f) => (f.guardian ? GUARDIANS[f.guardian] : FOES[f.kind]);
 const moveOf = (id) => foeMove(id) || bossMove(id);
 
 /** A foe walks toward a point at its own pace, sliding along what stops it (fliers float over everything). */
-function walkTo(a, f, to, h, share = 1) {
+/** A step toward `to`. `settle`: the foe is backing off or idling, not going somewhere: a flier then only stops where a
+ * walker could stand, so it never parks over a wall or deep water where nothing can reach it (the items team's run
+ * sim, 2026-12-12: a hush moth sat over the Archive's wall for 7 minutes). Crossing over a wall on the way is fine. */
+function walkTo(a, f, to, h, share = 1, settle = false) {
   const info = statsOf(f);
   if (f.rootUntil > a.inst.time) return false; // (rooted by an item: it can't move)
   const ground = a.hazard && HZ.hazardAt ? HZ.hazardAt(a.hazard, f.x, f.y) : null;
@@ -475,7 +478,9 @@ function walkTo(a, f, to, h, share = 1) {
   const d = dist(f, to);
   if (d < 1) return true;
   const u = unit(to.x - f.x, to.y - f.y), s = Math.min(top, d);
-  const tryAt = (x, y) => f.fly ? x > 8 && y > 8 && x < a.width - 8 && y < a.height - 8 : a.ground.canStand(a.map, x, y, walker(f.type)) && !(a.hazard && HZ.blocks && HZ.blocks(a.hazard, x, y));
+  const walkerAt = (x, y) => a.ground.canStand(a.map, x, y, walker(f.type)) && !(a.hazard && HZ.blocks && HZ.blocks(a.hazard, x, y));
+  const over = f.fly && settle && !walkerAt(f.x, f.y); // (already over a wall: any step may take it off)
+  const tryAt = (x, y) => f.fly ? x > 8 && y > 8 && x < a.width - 8 && y < a.height - 8 && (!settle || over || walkerAt(x, y)) : walkerAt(x, y);
   if (tryAt(f.x + u.x * s, f.y + u.y * s)) { f.x += u.x * s; f.y += u.y * s; }
   else if (tryAt(f.x + u.x * s, f.y)) f.x += u.x * s;
   else if (tryAt(f.x, f.y + u.y * s)) f.y += u.y * s;
@@ -558,21 +563,25 @@ function foeThink(a, f, h, events) {
       const r = 20 + a.rand() * 60, ang = a.rand() * Math.PI * 2;
       f.wanderTo = { x: clamp(f.home.x + Math.cos(ang) * r, 16, a.width - 16), y: clamp(f.home.y + Math.sin(ang) * r, 16, a.height - 16) };
     }
-    walkTo(a, f, f.wanderTo, h, 0.4);
+    walkTo(a, f, f.wanderTo, h, 0.4, true);
     return;
   }
   // chasing
   if (d > LEASH && !f.guardian) { f.state = "wander"; f.path = null; return; }
   if (shielded(a)) { // the shield is up: it keeps off and holds its attack
-    if (d < KEEP_OFF) walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, h, 0.6);
+    if (d < KEEP_OFF) walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, h, 0.6, true);
     f.nextAt = Math.max(f.nextAt, a.inst.time + 0.8);
     return;
   }
   const role = FM.ROLES[info.role]; // (a guardian's row may have a role too)
   if (role && role.think) { role.think(foeCtx(a, f, { d }), h); return; }
   const reach = info.reach || 60, keep = info.keep || 0;
-  if (keep && d < keep * 0.8) walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, h, 0.7); // (it backs off to its range)
+  if (keep && d < keep * 0.8) walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, h, 0.7, true); // (it backs off to its range)
   else if (d > reach * 0.85) followPath(a, f, { x: m.x, y: m.y }, h);
+  else if (f.fly && !a.ground.canStand(a.map, f.x, f.y, walker(f.type)) && a.ground.safeSpotNear) { // in range, but over a wall: it drifts to open ground
+    const s = a.ground.safeSpotNear(a.map, f.x, f.y, walker(f.type));
+    if (s) walkTo(a, f, s, h, 0.5);
+  }
   if (Math.abs(m.x - f.x) > 2) f.face = m.x < f.x ? -1 : 1;
   if (d <= reach && a.inst.time >= f.nextAt && !a.zones.some((z) => z.foe === f.id && !z.landed)) {
     const id = chooseMove(a, f, d);
@@ -850,7 +859,7 @@ function beaten(a, f, events) {
   const making = FOES[f.kind] && FOES[f.kind].family === "making";
   a.run.beaten[f.kind] = (a.run.beaten[f.kind] || 0) + 1; // (the guardian by its own name: "silat")
   const el = f.elite ? FM.ELITES[f.elite] : null;
-  const n = Math.max(1, Math.round(A.lettersFor(info.letters || 8, fog(a)) * (el ? el.letters || 1 : 1)));
+  const n = Math.max(1, Math.round(A.lettersFor(info.letters || 8, fog(a)) * A.TUNE.foeLetters * (el ? el.letters || 1 : 1)));
   const bits = Math.min(6, Math.max(2, Math.round(n / 4)));
   for (let i = 0; i < bits; i++) {
     const ang = a.rand() * Math.PI * 2, r = 6 + a.rand() * 18;

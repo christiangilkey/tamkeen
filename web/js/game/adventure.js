@@ -11,6 +11,9 @@
 export const WAYSTONE_CARDS = 5;        // real cards that wake a Waystone (the owner's pick)
 export const SATCHEL_CARDS = 1;         // and a satchel (the owner, 2026-12-10: chests ask for cards too)
 export const SATCHEL_LETTERS = 25;      // a satchel's letters at the start of a run; times fog^1.25 later
+/** Numbers a simulation may change for a test (A.TUNE.foeLetters = 1: the old letters). foeLetters: a beaten foe's
+ * letters, times this (the owner's pick 9 A, 2026-12-12: half; runs ended with too many letters to spare). */
+export const TUNE = { foeLetters: 0.5 };
 export const FAST_MS = 1000;            // an answer quicker than this doesn't count (loot.js FAST_MS_BY.cards)
 export const LEVELS = { breeze: 1, rain: 2, storm: 3 }; // RoR2's Drizzle, Rainstorm, Monsoon
 export const FOG_LABELS = ["Mist", "Haze", "Fog", "Thick fog", "Murk", "Deep fog", "The Forgetting"];
