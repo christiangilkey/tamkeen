@@ -203,6 +203,16 @@ const named = Object.fromEntries(BASE_PROPS.map((p) => [p.id, p.name]));
 const variety = (id, kind, w, h, foot) => prop(id, named[kind], w, h, foot, kind);
 export const PROPS = Object.fromEntries([...BASE_PROPS, ...VARIETIES()].map((p) => [p.id, p]));
 export const PROP_IDS = Object.keys(PROPS);
+/** A prop from outside (the Adventure areas' own props, advareas registerProps): made like the built-in ones (its art
+ * battle/terrain/prop_<id>.png, `w` x `h` px, `foot` tiles wide; o: frames, variants, alt, fixed) and added to PROPS, so
+ * it blocks its foot like any prop and the arena and artahead find its art. Its kind is its own id, so it breaks only
+ * when the map's prop says so (`breaks`, propBreaks). Called again with the same id, the first stays. (PROP_IDS, the
+ * built-in list, is unchanged.) */
+export function addProp(id, name, w, h, foot, o = {}) {
+  if (PROPS[id]) return PROPS[id];
+  PROPS[id] = { ...prop(id, name, w, h, foot, id, o.frames || 1, o.variants || 1), ...(o.alt ? { alt: o.alt } : {}), ...(o.fixed ? { fixed: true } : {}) };
+  return PROPS[id];
+}
 /** How long one frame of a moving prop shows (the wall torches' pace). */
 export const PROP_FRAME_MS = 140;
 /** Which frame of prop `p` ({id, x, y}) shows `ms` into the scene: a loop, each prop a step or two out of time with its
