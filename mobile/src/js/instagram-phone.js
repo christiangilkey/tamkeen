@@ -143,13 +143,18 @@
     // /api/v1/collections/list/, answers "not found" there; checked on the real site 2026-10-12).
     // But every saved post says which collections it is in, and a collection will give its name.
     // So the app walks the saves a page at a time (savedIds) and asks each new number for its
-    // name (collectionName).
+    // name: alongside the next page (savedIds' `names`), so the names cost no waiting of their own,
+    // and the last ones with collectionNames.
     //
     // One page of the user's saves, newest first: the collection numbers its posts carry, how many
-    // posts it had, and where the next page starts ("" = that was the last).
+    // posts it had, where the next page starts ("" = that was the last), and the posts themselves
+    // with the collections each is in (so a collection chosen right after needn't be read again).
+    // `names`: collection numbers to look up at the same time (see collectionNames); their answers
+    // come back as `named`.
     savedIds: function (arg) {
       var max = arg && arg.max ? String(arg.max) : "";
-      return fetch("/api/v1/feed/saved/posts/" + (max ? "?max_id=" + encodeURIComponent(max) : ""),
+      var asked = JOBS.collectionNames({ ids: (arg && arg.names) || [] });
+      var read = fetch("/api/v1/feed/saved/posts/" + (max ? "?max_id=" + encodeURIComponent(max) : ""),
                    { credentials: "include", headers: { "X-IG-App-ID": APP_ID, "X-Requested-With": "XMLHttpRequest" } })
         .then(function (r) {
           if (!r.ok) throw new Error("http " + r.status);
@@ -164,16 +169,48 @@
             var found = m[1].match(/\d{5,25}/g) || [];
             for (var i = 0; i < found.length; i++) if (ids.indexOf(found[i]) < 0) ids.push(found[i]);
           }
-          return { ids: ids, posts: ((d && d.items) || []).length, next: d && d.more_available && d.next_max_id ? String(d.next_max_id) : "" };
+          // The posts, with each one's collection numbers kept as text (see above).
+          var items = [];
+          try {
+            var quoted = JSON.parse(text.replace(/("saved_collection_ids":\s*\[)([^\]]*)\]/g, function (all, start, inside) {
+              return start + (inside.match(/\d{5,25}/g) || []).map(function (n) { return '"' + n + '"'; }).join(",") + "]";
+            }));
+            var list = (quoted && quoted.items) || [];
+            for (var j = 0; j < list.length; j++) {
+              var m2 = list[j] && (list[j].media || list[j]);
+              var p = post(m2);
+              if (!p) continue;
+              var cs = (m2.saved_collection_ids || list[j].saved_collection_ids || []).map(String).filter(function (c) { return /^\d{5,25}$/.test(c); });
+              items.push({ post: p, in: cs });
+            }
+          } catch (e) { items = []; }
+          return { ids: ids, posts: ((d && d.items) || []).length, next: d && d.more_available && d.next_max_id ? String(d.next_max_id) : "", items: items };
         });
+      return Promise.all([read, asked]).then(function (both) { both[0].named = both[1]; return both[0]; });
     },
-    // The name of one collection ("" if Instagram won't say).
+    // Several collections' names at once: {number: {name, whole}} (see collectionName); one Instagram
+    // won't name is left out.
+    collectionNames: function (arg) {
+      var ids = ((arg && arg.ids) || []).map(String).filter(function (id) { return /^\d{5,25}$/.test(id); }).slice(0, 30);
+      var out = {};
+      return Promise.all(ids.map(function (id) {
+        return JOBS.collectionName({ id: id }).then(function (a) { out[id] = a; }, function () {});
+      })).then(function () { return out; });
+    },
+    // The name of one collection ("" if Instagram won't say). The answer also carries the
+    // collection's newest posts: when it says there are no more, that is the whole collection
+    // (`whole`), and choosing it right after needn't ask Instagram again.
     collectionName: function (arg) {
       var id = String((arg && arg.id) || "");
       if (!/^\d{5,25}$/.test(id)) return Promise.reject(new Error("not a collection"));
       return get("/api/v1/feed/collection/" + id + "/all/").then(function (d) {
         var c = (d && d.save_media_response) || d || {};
-        return { name: typeof c.collection_name === "string" ? c.collection_name.slice(0, 80) : "" };
+        var out = { name: typeof c.collection_name === "string" ? c.collection_name.slice(0, 80) : "" };
+        if (Array.isArray(c.items) && c.items.length && c.more_available === false) { // only when it plainly says so
+          out.whole = [];
+          for (var i = 0; i < c.items.length; i++) { var p = post(c.items[i] && (c.items[i].media || c.items[i])); if (p) out.whole.push(p); }
+        }
+        return out;
       });
     },
     // The posts in one collection ("all" = everything saved), newest save first.

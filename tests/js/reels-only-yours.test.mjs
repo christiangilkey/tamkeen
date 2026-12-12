@@ -25,8 +25,8 @@ test("the Reels page has no choice of which reels, no creators and no popular on
 
 test("it goes straight to the user's saves, with a box to paste a reel's link", () => {
   assert.ok(PAGE.includes("<strong>Reels from my Instagram saves</strong>"));
-  assert.ok(PAGE.includes("<strong>Choose a collection</strong>"));
-  assert.ok(!PAGE.includes("1. Choose"), "no step numbers now there is only one step");
+  assert.ok(!PAGE.includes("<strong>Choose a collection</strong>"), "no heading over the drop-down, which says it already");
+  assert.ok(!/title: "\d\. /.test(PAGE), "no step numbers in the tour");
   assert.ok(PAGE.includes(`<form class="row reel-paste" id="reel-link">`), "the app on the computer and the phone");
   assert.ok(PAGE.includes(`<form class="row" id="reel-link" style="gap:8px">`), "the web app's link box");
   // Both boxes add the pasted reel the way a ticked save is added.

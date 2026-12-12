@@ -96,10 +96,17 @@ test("a page of saves gives the numbers of the collections its posts are in, and
   const p = page({ "/api/v1/feed/saved/posts/": (path) => (path.includes("max_id=NEXT") ? { items: [{ media: { code: "Last000004" } }], more_available: false } : body) });
   const first = await p.ask("savedIds", {});
   assert.equal(first.error, "");
-  assert.deepEqual({ ...first.result, ids: [...first.result.ids] },
+  const { items, named, ...rest } = first.result;
+  assert.deepEqual({ ...named }, {}, "no names were asked for");
+  assert.deepEqual({ ...rest, ids: [...rest.ids] },
     { ids: ["17900000000000001", "18446744073709551557", "17900000000000003"], posts: 3, next: "NEXT" });
+  // The posts come too, each with the collections it is in (the long number exact), so a collection
+  // chosen right after needn't be read again.
+  assert.deepEqual(items.map((x) => [x.post.code, [...x.in]]),
+    [["First00001", ["17900000000000001", "18446744073709551557"]], ["Second0002", []], ["Third00003", ["17900000000000001", "17900000000000003"]]]);
   const last = await p.ask("savedIds", { max: "NEXT" });
-  assert.deepEqual({ ...last.result, ids: [...last.result.ids] }, { ids: [], posts: 1, next: "" });
+  assert.deepEqual({ ...last.result, ids: [...last.result.ids], items: last.result.items.map((x) => x.post.code), named: undefined },
+    { ids: [], posts: 1, next: "", items: ["Last000004"], named: undefined });
   assert.deepEqual(p.asked.map((a) => a.path), ["/api/v1/feed/saved/posts/", "/api/v1/feed/saved/posts/?max_id=NEXT"]);
   assert.equal((await page({}).ask("savedIds", {})).error, "http 404", "a refusal is an error, not an empty page");
 });
@@ -107,11 +114,40 @@ test("a page of saves gives the numbers of the collections its posts are in, and
 test("a collection gives its name when asked by its number", async () => {
   const p = page({ "/api/v1/feed/collection/17900000000000001/all/": { save_media_response: { collection_id: "17900000000000001", collection_name: "Arabic", items: [] }, status: "ok" },
                    "/api/v1/feed/collection/17900000000000002/all/": { status: "ok" } });
-  assert.deepEqual({ ...(await p.ask("collectionName", { id: "17900000000000001" })).result }, { name: "Arabic" });
+  assert.deepEqual({ ...(await p.ask("collectionName", { id: "17900000000000001" })).result }, { name: "Arabic" },
+    "an empty list of posts is not taken for the whole collection");
   assert.deepEqual({ ...(await p.ask("collectionName", { id: "17900000000000002" })).result }, { name: "" }, "no name given");
   assert.equal((await p.ask("collectionName", { id: "17900000000000009" })).error, "http 404");
   assert.equal((await p.ask("collectionName", { id: "../../accounts" })).error, "not a collection", "only a number is ever put in the address");
   assert.equal(p.asked.some((a) => a.path.includes("accounts")), false);
+});
+
+test("a collection that says it has no more posts hands back the whole of it", async () => {
+  const p = page({ "/api/v1/feed/collection/17900000000000001/all/": { save_media_response: { collection_name: "Arabic",
+      items: [{ media: media("Arab000001") }, { media: media("Arab000002") }], more_available: false } },
+    "/api/v1/feed/collection/17900000000000002/all/": { save_media_response: { collection_name: "Big",
+      items: [{ media: media("Big0000001") }], more_available: true } } });
+  const small = (await p.ask("collectionName", { id: "17900000000000001" })).result;
+  assert.deepEqual([small.name, small.whole.map((x) => x.code)], ["Arabic", ["Arab000001", "Arab000002"]]);
+  const big = (await p.ask("collectionName", { id: "17900000000000002" })).result;
+  assert.deepEqual([big.name, big.whole], ["Big", undefined], "more to come: not the whole collection");
+});
+
+test("collections' names are asked alongside the next page of saves, so they cost no wait of their own", async () => {
+  const p = page({
+    "/api/v1/feed/saved/posts/": { items: [{ media: { code: "First00001", saved_collection_ids: [] } }], more_available: false },
+    "/api/v1/feed/collection/17900000000000001/all/": { save_media_response: { collection_name: "Arabic" } },
+    "/api/v1/feed/collection/17900000000000002/all/": { save_media_response: { collection_name: "Small",
+      items: [{ media: media("Small00001") }], more_available: false } } });
+  const s = await p.ask("savedIds", { max: "", names: ["17900000000000001", "17900000000000002", "17900000000000009", "../x"] });
+  assert.equal(s.error, "");
+  assert.deepEqual(Object.keys(s.result.named), ["17900000000000001", "17900000000000002"], "one Instagram won't name is left out");
+  assert.equal(s.result.named["17900000000000001"].name, "Arabic");
+  assert.deepEqual(s.result.named["17900000000000002"].whole.map((x) => x.code), ["Small00001"]);
+  assert.equal(p.asked.some((a) => a.path.includes("/x")), false, "only numbers are put in addresses");
+  const last = await p.ask("collectionNames", { ids: ["17900000000000001"] });
+  assert.deepEqual(Object.keys(last.result), ["17900000000000001"]);
+  assert.deepEqual(Object.keys((await p.ask("savedIds", {})).result.named), [], "no names asked, none given");
 });
 
 test("one post is asked for afresh by the number its short code stands for", async () => {

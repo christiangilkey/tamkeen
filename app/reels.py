@@ -235,6 +235,41 @@ def update(collection: str | None = None) -> dict[str, Any]:
 
 
 LIST_LIMIT = 80  # posts of one collection shown for picking
+WALK_KEEP = 15 * 60  # seconds a look for collections is trusted to list one of them (videos' addresses expire)
+
+
+def walk_record(read: Any, complete: bool, at: float) -> dict[str, Any]:
+    """What a look for collections read on the way (`reels_worker._walk_saves`), tidied:
+    {at, complete, all: [post], lists: {number: [post]}, whole: {number: [post]}}, each list at most
+    LIST_LIMIT, newest save first. `whole` is a collection whose own answer said it had no more."""
+    read = read if isinstance(read, dict) else {}
+
+    def posts(items: Any) -> list[dict[str, Any]]:
+        return [p for p in items if isinstance(p, dict) and _CODE.match(str(p.get("code") or ""))][:LIST_LIMIT] \
+            if isinstance(items, list) else []
+
+    def lists(by: Any) -> dict[str, list[dict[str, Any]]]:
+        return {str(k): posts(v) for k, v in by.items() if re.fullmatch(r"\d{5,25}", str(k)) and isinstance(v, list)} \
+            if isinstance(by, dict) else {}
+
+    return {"at": float(at), "complete": bool(complete), "all": posts(read.get("all")),
+            "lists": lists(read.get("by")), "whole": lists(read.get("whole"))}
+
+
+def from_walk(walked: dict[str, Any], collection: str, at: float, limit: int = LIST_LIMIT) -> list[dict[str, Any]] | None:
+    """The posts of `collection` from the last look for collections (`walk_record`), newest first, or
+    None when that look can't be sure it saw them all (then Instagram is asked, as before). Sure means
+    the collection's own answer said it had no more, or every save was read, or there are `limit`
+    already. The twin of fromWalk in mobile/src/js/reels-phone.js."""
+    if not walked or not walked.get("at") or at < walked["at"] or at - walked["at"] > WALK_KEEP:
+        return None
+    whole = (walked.get("whole") or {}).get(collection)
+    if collection != ALL_SAVED and isinstance(whole, list):
+        return whole[:limit]
+    found = walked.get("all") if collection == ALL_SAVED else (walked.get("lists") or {}).get(collection)
+    if not isinstance(found, list):
+        return [] if walked.get("complete") and collection != ALL_SAVED else None
+    return found[:limit] if walked.get("complete") or len(found) >= limit else None
 
 
 def tidy_listing(posts: list[dict[str, Any]]) -> list[dict[str, Any]]:

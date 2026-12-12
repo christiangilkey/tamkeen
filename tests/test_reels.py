@@ -547,3 +547,66 @@ def test_a_cover_is_not_wiped_by_a_newer_record_without_one(world):
             with db.session() as conn:
                 row = conn.execute("SELECT title, image FROM episodes WHERE guid = 'DdWrMMkitIL'").fetchone()
             assert row["title"] == "Renamed on B" and row["image"] == COVER
+
+
+# ----- a collection chosen right after the look for collections is listed from what that look read -----
+
+def _posts(n, tag="P"):
+    return [{"code": f"{tag}{i:08d}", "user": "some.creator", "caption": "hola", "video": True, "seconds": 20, "thumb": ""}
+            for i in range(n)]
+
+
+def test_what_the_walk_read_is_kept_tidy_and_small():
+    walked = reels.walk_record({"all": _posts(90) + [{"code": "bad code!"}, "nonsense"],
+                                "by": {"17900000000000001": _posts(3, "A"), "not-a-number": _posts(2), "17900000000000002": "x"},
+                                "whole": {"17900000000000003": _posts(2, "C")}}, False, NOW)
+    assert len(walked["all"]) == reels.LIST_LIMIT
+    assert list(walked["lists"]) == ["17900000000000001"]
+    assert [p["code"] for p in walked["whole"]["17900000000000003"]] == ["C00000000", "C00000001"]
+    assert reels.walk_record(None, True, NOW) == {"at": NOW, "complete": True, "all": [], "lists": {}, "whole": {}}
+
+
+def test_a_collection_is_listed_from_the_walk_only_when_the_walk_saw_all_of_it():
+    w = reels.walk_record({"all": _posts(80), "by": {"17900000000000001": _posts(80, "A"), "17900000000000002": _posts(5, "B")},
+                           "whole": {"17900000000000003": _posts(3, "C")}}, False, NOW)
+    assert len(reels.from_walk(w, "17900000000000001", NOW + 60)) == 80
+    assert len(reels.from_walk(w, "all", NOW + 60)) == 80
+    assert len(reels.from_walk(w, "17900000000000003", NOW + 60)) == 3  # its own answer said it had no more
+    assert reels.from_walk(w, "17900000000000002", NOW + 60) is None  # the walk stopped early: older ones may be missing
+    done = reels.walk_record({"all": _posts(12), "by": {"17900000000000002": _posts(5, "B")}}, True, NOW)
+    assert len(reels.from_walk(done, "17900000000000002", NOW + 60)) == 5
+    assert reels.from_walk(done, "17900000000000009", NOW + 60) == []
+    assert reels.from_walk(done, "all", NOW + reels.WALK_KEEP + 1) is None  # videos' addresses expire
+    assert reels.from_walk({}, "all", NOW) is None
+
+
+def test_the_phone_and_the_computer_trust_a_walk_for_as_long():
+    from pathlib import Path
+
+    phone = (Path(__file__).resolve().parents[1] / "mobile" / "src" / "js" / "reels-phone.js").read_text(encoding="utf-8")
+    assert f"const WALK_KEEP = {reels.WALK_KEEP // 60} * 60;" in phone
+
+
+def test_choosing_a_collection_just_walked_needs_no_instagram_window(world, monkeypatch):
+    from app import reels_worker
+
+    reels.remember_collections([{"id": "17900000000000001", "name": "Spanish comedy"}])
+    reels.update(collection="17900000000000001")
+
+    def no_window(*args, **kwargs):
+        raise AssertionError("Instagram was opened again")
+
+    monkeypatch.setattr(reels_worker, "_signed_in_window", no_window)
+    monkeypatch.setattr(reels_worker, "_walked", reels.walk_record({"by": {"17900000000000001": _posts(4, "A")}}, True, NOW))
+    monkeypatch.setattr(reels_worker.time, "time", lambda: NOW + 30)
+    reels_worker._run_listing()
+    assert reels_worker.status()["state"] == "done"
+    assert [p["code"] for p in reels_worker.listing()["posts"]] == [f"A{i:08d}" for i in range(4)]
+
+
+def test_the_walk_asks_names_alongside_and_keeps_the_posts():
+    from app import reels_worker
+
+    walk = reels_worker._WALK
+    assert "asking.push(name(id))" in walk and "Promise.all(asking)" in walk  # names asked while the walk goes on
+    assert "keep(t)" in walk and "w.whole[id]" in walk and "c.more_available===false" in walk

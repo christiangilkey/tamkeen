@@ -1719,7 +1719,33 @@ then tick one by one, not just search through all of your collections for you".
   - **Measured on the owner's account**: 20 collections, all named (the computer knew 11 before). Phone-style
     window: 39 pages, 100 seconds, about 30 MB. It is done once; the list is remembered ("↻ Look again"
     walks again).
-- **The drop-down** (`drawSaved` in `web/js/pages/reels.js`, both shells): "1. Choose a collection" is now a
+  - **Quicker, and no second read (2026-12-12, "reels-phone" side chat; the owner: "is it looking at all the
+    reels? because when i select a collection it does that again anyways")**. Yes, it reads up to 40 pages of
+    saves: Instagram's website has no list of collections. Two changes:
+    1. **Names alongside the walk.** Each new collection's name used to be asked between two pages,
+       one at a time (20 extra waits on the owner's account). The computer now asks them at the same time as the walk
+       (`_WALK`: `asking`, `Promise.all` at the end). The phone's bridge can't overlap two asks (a late answer
+       to an old job is ignored), so `savedIds` takes `names`: the previous page's new numbers are looked up
+       in the same ask as the next page (`named` in the answer), the last ones with `collectionNames`.
+    2. **What the walk read is kept** (in memory, 15 minutes: `WALK_KEEP`, the same on both): every page of
+       saves carries its posts, each with its `saved_collection_ids`, so the walk keeps up to 80 posts per
+       collection and 80 of everything; and a collection's `/all/` answer (asked for its name) is the whole
+       collection when it says `more_available: false` (`whole`). Choosing a collection right after is
+       listed from that, with no Instagram window and nothing read, when the walk is sure it saw all of it:
+       the collection's own answer said it had no more, or every save was read, or 80 are there already
+       (`reels.from_walk` on the computer, `fromWalk` in `reels-phone.js`; `reels.walk_record` tidies the
+       computer's). Otherwise it is read as before. The long ids are quoted before parsing (exact past 2^53).
+    - **Measured on a pretend account shaped like the owner's** (20 collections, the last first met on page
+      29, 1,000 saves; every request counted as one second; `node measure2.mjs` in that chat's scratchpad):
+      finding them, computer about 75 to 50 seconds, phone about 88 to 57 (the same 40 pages; the
+      saving is the 20 name waits). Then choosing one: 13 of the 20 straight from memory (no window, no
+      request); 7 big ones that the walk saw only part of are read as before (2-4 pages, and on the computer
+      the Saved page and each post's maker as before). **Not yet tried on the real site** (no signing in from
+      a side chat): that `/all/` carries `items` and `more_available` is assumed; when it doesn't, nothing
+      is taken from it and the collection is read as before.
+    - Not changed: the 10 empty pages read at the end before giving up (`WALK_QUIET`, about 10 seconds on
+      the owner's account). Lowering it would be quicker but could miss a collection last used long ago.
+- **The drop-down** (`drawSaved` in `web/js/pages/reels.js`, both shells; no heading over it since 2026-12-12, the owner's ask): "1. Choose a collection" is now a
   `<select id="reel-coll">`: "Choose a collection…", every collection by name, then "Everything I've saved",
   with the button `#reel-find` beside it ("Find my collections" when none are known, else "↻ Look again").
   Choosing one lists its reels for ticking as before. The chips (`.reel-coll`) are gone.

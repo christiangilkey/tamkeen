@@ -136,7 +136,7 @@ async function renderList(view) {
   const $ = (sel) => view.querySelector(sel);
   pageGuide("reels", view.querySelector(".reels"), [
     { target: "#reel-colls", title: "Choose a collection", text: "Pick one of your Instagram collections, or everything you saved." },
-    { target: ".reel-picks", title: "2. Tick the reels you want", text: "Tick the reels to add. One that didn't work last time can be ticked again." },
+    { target: ".reel-picks", title: "Tick the reels you want", text: "Tick the reels to add. One that didn't work last time can be ticked again." },
     { target: "#reel-link", title: "Or paste a link", text: "Paste an Instagram reel's link to add just that reel." },
     { target: "#reel-find-tip", title: "Finding reels", text: "Find reels on Instagram: search for something in the language you're learning and save the reels you like to a collection. Then choose it here." },
     { target: "#reel-list", title: "Your reels", text: "The reels you have. Watch plays one with its words underneath; tap any word to see what it means." },
@@ -223,7 +223,6 @@ async function renderList(view) {
     const card = h(`<div class="card reel-getcard">
       <strong>Reels from my Instagram saves</strong>
       <div class="reel-saved" id="reel-saved">
-        <strong>Choose a collection</strong>
         <div class="row reel-collrow" id="reel-colls"></div>
         <div id="reel-picker"></div>
       </div>

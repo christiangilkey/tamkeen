@@ -162,6 +162,23 @@ function storeCollections(record) {
 }
 
 let listed = { collection: "", posts: [], at: 0 }; // the collection last looked at (in memory only)
+
+// What the last look for collections read on the way (startCollections walks the saves, and each
+// page carries its posts), so a collection chosen right after is listed from that instead of being
+// read from Instagram a second time. In memory only, and only for a while (videos' addresses expire).
+const WALK_KEEP = 15 * 60; // seconds
+let walked = { at: 0, complete: false, all: [], lists: {}, whole: {} };
+
+/** The posts of `collection` from the walk `w` (newest first, at most `limit`), or null when the walk
+ * can't be sure it saw them all: then Instagram is asked, as before. Sure means the collection's own
+ * answer said it had no more (`whole`), or every save was read, or there are `limit` already. */
+export function fromWalk(w, collection, at, limit = LIST_LIMIT) {
+  if (!w || !w.at || at < w.at || at - w.at > WALK_KEEP) return null;
+  if (collection !== ALL_SAVED && Array.isArray(w.whole && w.whole[collection])) return w.whole[collection].slice(0, limit);
+  const list = collection === ALL_SAVED ? w.all : (w.lists || {})[collection];
+  if (!Array.isArray(list)) return w.complete && collection !== ALL_SAVED ? [] : null;
+  return w.complete || list.length >= limit ? list.slice(0, limit) : null;
+}
 // `bar`: how far the reel being added has got, 0-100 (null when no reel is being added); `left`: "about 2 min left", or "".
 const status = { state: "idle", message: "", kept: 0, target: 0, checked: 0, log: [], running: false, needs_signin: false, bar: null, left: "" };
 const hearers = new Set();
@@ -283,9 +300,12 @@ function previewInstagram() {
     async ask(what, arg) {
       await new Promise((r) => setTimeout(r, 400));
       if (what === "whoami") { const was = signedIn; signedIn = true; sessionStorage.setItem("tk-preview-ig", "1"); return { username: was ? "preview" : "" }; }
-      if (what === "savedIds") return arg.max ? { ids: ["17900000000000002", "17900000000000003"], posts: 21, next: "" }
-        : { ids: ["17900000000000001", "17900000000000002"], posts: 21, next: "page2" };
-      if (what === "collectionName") return { name: { "17900000000000001": "Arabic", "17900000000000002": "Funny", "17900000000000003": "Cooking 🍲" }[arg.id] || "" };
+      const names = { "17900000000000001": "Arabic", "17900000000000002": "Funny", "17900000000000003": "Cooking 🍲" };
+      const named = (ids) => Object.fromEntries((ids || []).filter((id) => names[id]).map((id) => [id, { name: names[id] }]));
+      if (what === "savedIds") return arg.max ? { ids: ["17900000000000002", "17900000000000003"], posts: 21, next: "", named: named(arg.names) }
+        : { ids: ["17900000000000001", "17900000000000002"], posts: 21, next: "page2", named: named(arg.names) };
+      if (what === "collectionNames") return named(arg.ids);
+      if (what === "collectionName") return { name: names[arg.id] || "" };
       if (what === "list") return { posts: arg.collection === "all" ? posts : posts.slice(0, 3) };
       if (what === "info") return { post: posts.find((p) => p.code === arg.code) || null };
       return null;
@@ -317,16 +337,16 @@ export const NOT_SET_UP = "Choose how reels are written down first, in Settings 
 export const BISAYA_REELS = "Bisaya reels can't be transcribed on a phone. Get them in Tamkeen on your computer (Content → Reels), "
   + "with the Bisaya transcription model downloaded there (Settings → Listening & transcripts). They show up here the next time both sync.";
 
-async function job(target, work) {
+async function job(target, work, { instagram = true } = {}) {
   if ((settings.study_language || "") === "ceb") throw new Error(BISAYA_REELS);
   if (status.running) throw new Error("Busy with Instagram already. Try again when that has finished.");
   if (!hereOn()) throw new Error(NOT_SET_UP);
   cancelled = false;
-  say("starting", isWeb ? "Starting…" : "Opening Instagram…", { kept: 0, target, checked: 0, log: [], running: true, needs_signin: false, bar: null, left: "" });
+  say("starting", isWeb || !instagram ? "Starting…" : "Opening Instagram…", { kept: 0, target, checked: 0, log: [], running: true, needs_signin: false, bar: null, left: "" });
   (async () => {
     let ig = null;
     try {
-      ig = await signedInInstagram();
+      if (instagram) ig = await signedInInstagram(); // not needed when the answer is already here
       await work(ig);
     } catch (e) {
       if (e instanceof NeedsSignIn) {
@@ -385,36 +405,56 @@ export function startCollections() {
     await load();
     const before = collectionsNow().items;
     const found = [];       // [{id, name}], most recently saved-to first
-    const looked = new Set();
+    const looked = new Set();  // collection numbers met in the saves
+    const answered = new Set(); // ... and asked for their names
+    const seen = { all: [], lists: {}, whole: {} }; // the posts read on the way (see fromWalk)
     const remember = (complete) => {
       // Collections known from before that this walk didn't reach are kept, unless it read every save.
       storeCollections(foundCollections(settings.ig_collections,
-        complete ? [...found] : [...found, ...before.filter((c) => !looked.has(c.id))], Math.floor(now())));
+        complete ? [...found] : [...found, ...before.filter((c) => !answered.has(c.id))], Math.floor(now())));
     };
     const count = () => `${found.length} collection${found.length === 1 ? "" : "s"}`;
     let next = "";
     let quiet = 0;
     let complete = false;
+    let waiting = []; // collection numbers whose names are still to be asked
+    // The answers about collections' names: each named one is kept (with its posts, when that is the whole of it).
+    const named = (ids, answers) => {
+      for (const id of ids) {
+        answered.add(id);
+        const a = (answers && Object.prototype.hasOwnProperty.call(answers, id) && answers[id]) || {};
+        const name = String(a.name || "").replace(/\s+/g, " ").trim().slice(0, 80);
+        if (Array.isArray(a.whole)) seen.whole[id] = a.whole.slice(0, LIST_LIMIT);
+        if (name) found.push({ id, name });
+      }
+      if (ids.length) remember(false);
+    };
     try {
       for (let page = 0; page < WALK_PAGES; page++) {
         if (cancelled) throw new Stopped(`Stopped. Found ${count()} so far.`);
         say("finding", found.length ? `Looking through your Instagram saves… ${count()} so far. (Stop keeps the ones found.)` : "Looking through your Instagram saves for your collections…");
-        const r = (await ig.ask("savedIds", { max: next }, 60)) || {};
-        const fresh = (r.ids || []).map(String).filter((id) => /^\d{5,25}$/.test(id) && !looked.has(id));
-        for (const id of fresh) {
-          looked.add(id);
-          let name = "";
-          try { name = String(((await ig.ask("collectionName", { id }, 60)) || {}).name || "").replace(/\s+/g, " ").trim().slice(0, 80); }
-          catch (e) { console.warn("Instagram wouldn't name a collection", e); }
-          if (name) { found.push({ id, name }); remember(false); }
+        const r = (await ig.ask("savedIds", { max: next, names: waiting }, 90)) || {};
+        named(waiting, r.named);
+        for (const item of Array.isArray(r.items) ? r.items : []) {
+          if (!item || !item.post) continue;
+          if (seen.all.length < LIST_LIMIT) seen.all.push(item.post);
+          for (const id of Array.isArray(item.in) ? item.in.map(String) : []) {
+            const list = Object.prototype.hasOwnProperty.call(seen.lists, id) ? seen.lists[id] : (seen.lists[id] = []);
+            if (list.length < LIST_LIMIT) list.push(item.post);
+          }
         }
+        const fresh = (r.ids || []).map(String).filter((id) => /^\d{5,25}$/.test(id) && !looked.has(id));
+        for (const id of fresh) looked.add(id);
+        waiting = fresh; // named alongside the next page (or straight after the last)
         quiet = fresh.length ? 0 : quiet + 1;
         next = String(r.next || "");
         if (!next) { complete = true; break; }
         if (quiet >= WALK_QUIET) break;
       }
+      if (waiting.length) named(waiting, await ig.ask("collectionNames", { ids: waiting }, 90));
     } finally {
       remember(complete); // also when stopped or cut off: what was found is kept
+      walked = { at: now(), complete, ...seen };
     }
     const known = collectionsNow().items;
     say("done", known.length ? `Found ${known.length} saved collection${known.length === 1 ? "" : "s"}. Choose one from the list.`
@@ -433,14 +473,20 @@ export async function startListing(collection) {
   await load();
   if (collection !== ALL_SAVED && !collectionsNow().items.some((c) => c.id === collection)) throw new Error("That collection isn't in the list. Press “Find my collections” again.");
   choose(collection);
+  // Just read while looking for the collections: no need to read it again.
+  const ready = fromWalk(walked, collection, now());
   return job(0, async (ig) => {
-    say("finding", "Reading that collection on Instagram…");
-    const posts = tidy(((await ig.ask("list", { collection, limit: LIST_LIMIT }, 90)) || {}).posts);
+    let posts;
+    if (ready) posts = tidy(ready);
+    else {
+      say("finding", "Reading that collection on Instagram…");
+      posts = tidy(((await ig.ask("list", { collection, limit: LIST_LIMIT }, 90)) || {}).posts);
+    }
     say("finding", "Getting the pictures…");
     await showable(posts);
     listed = { collection, posts, at: now() };
     say("done", posts.length ? `${posts.length} saved post${posts.length === 1 ? "" : "s"} found. Tick the ones you want.` : "Nothing is saved there yet.");
-  });
+  }, { instagram: !ready });
 }
 
 /** The first line of what the reel's maker wrote, else "@creator" (as reels.title_for on the computer). */

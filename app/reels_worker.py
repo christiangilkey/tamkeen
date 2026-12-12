@@ -41,6 +41,9 @@ _cancel = threading.Event()
 _status: dict[str, Any] = {"state": "idle", "message": "", "kept": 0, "target": 0, "checked": 0, "log": []}
 # The posts of the saved collection last looked at, for the picking list (kept in memory only).
 _listing: dict[str, Any] = {"collection": "", "posts": [], "at": 0.0}
+# The posts read while looking for the collections (`reels.walk_record`), so one chosen right after
+# is listed from them instead of being read again (`reels.from_walk`). In memory only.
+_walked: dict[str, Any] = {}
 
 
 class Stopped(RuntimeError):
@@ -493,35 +496,49 @@ WALK_SECONDS = 420
 # Run in the Instagram window. The Saved page only draws the first few collections, and the site has
 # no address that lists them all. But every saved post says which collections it is in, and a
 # collection gives its name when asked: so walk the saves a page at a time, and ask each new number
-# for its name. Progress is left in window.__tkWalk for `_walk_saves` to read.
-_WALK = ("(function(PAGES,QUIET){var H={credentials:'include',headers:{'X-IG-App-ID':'936619743392459','X-Requested-With':'XMLHttpRequest'}};"
-         "var w=window.__tkWalk={pages:0,names:{},done:false,stop:false,complete:false,error:''};var seen={},quiet=0;"
+# for its name (alongside the walk, not between its pages). The posts read on the way are kept too,
+# under each collection they are in (at most LIM each), so that a collection chosen right after
+# needn't be read from Instagram again (`reels.from_walk`); and a collection's own answer, when it
+# says it has no more, is the whole of it. Progress is left in window.__tkWalk for `_walk_saves`.
+_WALK = ("(function(PAGES,QUIET,LIM){var H={credentials:'include',headers:{'X-IG-App-ID':'936619743392459','X-Requested-With':'XMLHttpRequest'}};"
+         "var w=window.__tkWalk={pages:0,names:{},done:false,stop:false,complete:false,error:'',all:[],by:{},whole:{}};var seen={},quiet=0,asking=[];"
+         "function small(m){var c=((m.image_versions2||{}).candidates||[]).slice().sort(function(a,b){return (a.width||0)*(a.height||0)-(b.width||0)*(b.height||0)}),t='';"
+         "for(var i=0;i<c.length;i++){t=c[i].url||t;if((c[i].width||0)>=150)break}"
+         "return {code:m.code,user:(m.user||m.owner||{}).username||'',caption:((m.caption&&m.caption.text)||'').slice(0,300),"
+         "video:m.media_type===2,seconds:Math.round(m.video_duration||0),thumb:t}}"
          "function name(id){return fetch('/api/v1/feed/collection/'+id+'/all/',H).then(function(r){return r.json()}).then(function(d){"
-         "var c=(d&&d.save_media_response)||d||{};if(typeof c.collection_name==='string'&&c.collection_name)w.names[id]=c.collection_name.slice(0,80)})"
+         "var c=(d&&d.save_media_response)||d||{};if(typeof c.collection_name==='string'&&c.collection_name)w.names[id]=c.collection_name.slice(0,80);"
+         "if(Array.isArray(c.items)&&c.items.length&&c.more_available===false){w.whole[id]=[];c.items.forEach(function(it){var m=it&&(it.media||it);"
+         "if(m&&typeof m.code==='string'&&w.whole[id].length<LIM)w.whole[id].push(small(m))})}})"
          ".catch(function(){})}"
+         "function keep(t){try{var d=JSON.parse(t.replace(/(\"saved_collection_ids\":\\s*\\[)([^\\]]*)\\]/g,function(a,s,x){"
+         "return s+(x.match(/\\d{5,25}/g)||[]).map(function(n){return '\"'+n+'\"'}).join(',')+']'}));"
+         "(d.items||[]).forEach(function(it){var m=it&&(it.media||it);if(!m||typeof m.code!=='string')return;var p=small(m);"
+         "if(w.all.length<LIM)w.all.push(p);(m.saved_collection_ids||it.saved_collection_ids||[]).forEach(function(id){id=String(id);"
+         "if(!/^\\d{5,25}$/.test(id))return;var l=Object.prototype.hasOwnProperty.call(w.by,id)?w.by[id]:(w.by[id]=[]);if(l.length<LIM)l.push(p)})})}catch(e){}}"
          "function page(max){return fetch('/api/v1/feed/saved/posts/'+(max?'?max_id='+encodeURIComponent(max):''),H)"
          ".then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.text()}).then(function(t){w.pages++;"
          "var d=JSON.parse(t),fresh=[],re=/\"saved_collection_ids\":\\s*\\[([^\\]]*)\\]/g,m;"
          "while((m=re.exec(t))){(m[1].match(/\\d{5,25}/g)||[]).forEach(function(id){if(!seen[id]){seen[id]=1;fresh.push(id)}})}"
-         "quiet=fresh.length?0:quiet+1;"
-         "return fresh.reduce(function(c,id){return c.then(function(){return name(id)})},Promise.resolve()).then(function(){"
+         "keep(t);quiet=fresh.length?0:quiet+1;fresh.forEach(function(id){asking.push(name(id))});"
          "var more=!!(d.more_available&&d.next_max_id);if(!more){w.complete=true;return null}"
-         "if(w.stop||w.pages>=PAGES||quiet>=QUIET)return null;return page(String(d.next_max_id))})})}"
-         "page('').catch(function(e){w.error=String((e&&e.message)||e)}).then(function(){w.done=true})})")
+         "if(w.stop||w.pages>=PAGES||quiet>=QUIET)return null;return page(String(d.next_max_id))})}"
+         "page('').catch(function(e){w.error=String((e&&e.message)||e)}).then(function(){return Promise.all(asking)}).then(function(){w.done=true})})")
 
 
 def _walk_saves(window: Any) -> tuple[dict[str, str], bool]:
     """The user's collections as {number: name}, worked out from their saves, and whether every
     save was read. Says how it is getting on; "Stop" keeps what was found so far."""
-    _js(window, f"{_WALK}({WALK_PAGES},{WALK_QUIET})")
+    _js(window, f"{_WALK}({WALK_PAGES},{WALK_QUIET},{reels.LIST_LIMIT})")
     end = time.monotonic() + WALK_SECONDS
     walk: dict[str, Any] = {}
     while time.monotonic() < end:
         time.sleep(1)
         if not _alive(window):
             break
-        try:
-            walk = json.loads(_js(window, "JSON.stringify(window.__tkWalk||{})") or "{}")
+        try:  # (the posts read on the way are fetched once, at the end)
+            walk = json.loads(_js(window, "JSON.stringify(window.__tkWalk?{pages:__tkWalk.pages,names:__tkWalk.names,"
+                                          "done:__tkWalk.done,complete:__tkWalk.complete,error:__tkWalk.error}:{})") or "{}")
         except ValueError:
             walk = {}
         n = len(walk.get("names") or {})
@@ -534,7 +551,15 @@ def _walk_saves(window: Any) -> tuple[dict[str, str], bool]:
     if walk.get("error"):
         log.info("Walking the saves for collections stopped early: %s", walk["error"])
     names = {str(k): str(v) for k, v in (walk.get("names") or {}).items()}
-    return names, bool(walk.get("complete"))
+    complete = bool(walk.get("complete"))
+    try:
+        read = json.loads(_js(window, "JSON.stringify(window.__tkWalk?{all:__tkWalk.all,by:__tkWalk.by,whole:__tkWalk.whole}:{})") or "{}")
+    except (ValueError, TypeError):
+        read = {}
+    with _lock:
+        _walked.clear()
+        _walked.update(reels.walk_record(read, complete, time.time()))
+    return names, complete
 
 
 def _run_collections() -> None:
@@ -592,9 +617,18 @@ def _close(window: Any) -> None:
 def _run_listing() -> None:
     window = None
     try:
+        state = reels.load()
+        with _lock:
+            ready = reels.from_walk(_walked, state["collection"], time.time())
+        if ready is not None:  # just read while looking for the collections: no need to read it again
+            tidy = reels.tidy_listing(ready)
+            with _lock:
+                _listing.update(collection=state["collection"], posts=tidy, at=time.time())
+            _say("done", f"{len(tidy)} saved post{'' if len(tidy) == 1 else 's'} found. Tick the ones you want." if tidy
+                 else "Nothing is saved there yet.")
+            return
         hook = (paths.web_dir() / "js" / "instagram-worker.js").read_text(encoding="utf-8")
         window = _signed_in_window(hook, "your saves couldn't be read")
-        state = reels.load()
         _say("finding", "Reading that collection on Instagram…")
         posts = _saved_posts(window, hook, reels.saved_path(state, lambda: _username(window, hook)))[: reels.LIST_LIMIT]
         for i, p in enumerate(posts):  # who made each one, where the page itself didn't say
