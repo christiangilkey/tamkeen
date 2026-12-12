@@ -234,7 +234,7 @@ export const AREAS = {
       { id: "night", light: "night", weather: "steam", loop: true },
     ],
     guardian: "ember", boss: "ifrit",
-    secrets: [{ kind: "lava_tube", guards: 2 }, { kind: "kiln" }],
+    secrets: [{ kind: "lava_tube", guards: 2, guard: "vent_toad" }, { kind: "kiln" }],
   },
   storm: {
     name: "Stormwatch tarn", tier: 2, flag: "adventure_spots", theme: "meadow", cols: 84, rows: 50, pond: "spark", element: "spark",
@@ -256,7 +256,7 @@ export const AREAS = {
       { id: "mist", light: "day", weather: "fog", tune: { lightning: { every: [6, 9] } } },
     ],
     guardian: "storm", boss: "marid",
-    secrets: [{ kind: "bells" }, { kind: "cairn", guards: 2 }],
+    secrets: [{ kind: "bells" }, { kind: "cairn", guards: 2, guard: "storm_ram" }],
   },
   grotto: {
     name: "Crystal grotto", tier: 3, flag: "adventure_spots", theme: "cave", cols: 84, rows: 50, pond: "stone", element: "stone",
@@ -337,7 +337,7 @@ export const AREAS = {
       { id: "night", light: "night", weather: "wind", loop: true },
     ],
     guardian: "fort", boss: "static",
-    secrets: [{ kind: "postern", guards: 3 }, { kind: "map_room" }],
+    secrets: [{ kind: "postern", guards: 3, guard: "shield_guard" }, { kind: "map_room" }],
   },
   mines: {
     name: "Echo mines", tier: 4, flag: "adventure_deep", theme: "cave", cols: 84, rows: 50, pond: null, element: "stone",
@@ -358,7 +358,7 @@ export const AREAS = {
       { id: "flooded", light: "dark", weather: "drips", look: "flooded" },
     ],
     guardian: "mines", boss: "blank_page",
-    secrets: [{ kind: "shaft", guards: 2 }, { kind: "chalk" }],
+    secrets: [{ kind: "shaft", guards: 2, guard: "ore_slinger" }, { kind: "chalk" }],
   },
   archive: {
     name: "The Archive", tier: 5, flag: "adventure_archive", theme: "dungeon", cols: 84, rows: 50, pond: null, element: "all",
