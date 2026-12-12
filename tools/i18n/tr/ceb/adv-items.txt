@@ -1,0 +1,193 @@
+# Adventure items: names, effects, lore lines, relics, the Item book (advitems.js, advbook-ui.js)
+b9881ac7	Wala pa makit-i
+3d83a94d	Andam na usab {0} s human gamita
+91748f9e	Ilisan ang matag {0} nga imong gidala
+da4249ea	Nakita na, apan wala pa makuha
+e6ca3420	Mga Relikya
+8140ca84	Libro sa mga Butang
+fadb8f88	{0} sa {1} ang nakit-an
+83858e92	1 ka biyahe
+17134d21	{0} ka biyahe
+a119f600	kinalayoang biyahe: 1 ka lugar
+143d2083	kinalayoang biyahe: {0} ka lugar
+86bd2087	napildi ang Tigkolekta sa Pulong kausa
+2a12f19e	napildi ang Tigkolekta sa Pulong {0} ka higayon
+bfe09c62	Dinhi gitipigan ang mga butang nga imong makit-an sa usa ka biyahe sa Panimpalad, uban ang usa ka linya sa ilang istorya.
+6809e874	Tigbantay
+f5214aa0	Usa ka batobato sa suba nga gihigtan og pisi, hamis na sa usa ka gatos ka tuig nga paghikap sa mga kumagko.
+9b88cc18	Giandam sa inahan ni Suri. "Baga nga panit, mainit nga kasingkasing."
+0a40add9	Hinabol gikan sa sagbot sa willow. Nahinumdom sila sa matag dalan nga ilang nalaktan.
+971334ab	Balhibo sa usa ka kanaway sa gabon, gikan pa sa panahon nga wala pa niini makalimti ang iyang huni.
+9720d0c9	Gikan sa mga hudno sa Tubod sa Baga. Gibaid niini ang lihok sama sa pagbaid nimo og pulong: pinaagi sa paggamit.
+ce7c094e	Usa ka dahon sa willow nga kanunay basa sa pisik.
+25c004c2	Adunay usa si Ebb para sa lampara. Kini ang iyang reserba.
+4104cfd4	Idapat kini sa imong dalunggan: gisulti sa dagat ang imong ngalan.
+97e68d02	Abog ang gikaon sa mga anunugba niini, dili mga pulong. Matod ni Clem, managhigala sila.
+b4e31e48	Gilala kini ni Mae. "Pagsul-ob og bandana!"
+9de5b6dc	Ang botas ni Clem sa tanaman. Pagbarog nga dili molihok og dugay, ug moturok sila.
+7e3416f3	Mga sekreto ni Tuck, gitahi nga sirado. Timaan ra ang makagawas.
+046e0c8a	Ang kaugalingong tinta sa Tigkolekta. Bisan unsa nga matandog niini, markahan niini nga iya.
+e6b67da5	Gidrowing ni Lou, kaniadto pa, sa wala pa siya mohunong sa paglakaw.
+9fd1414c	Ang daang kitil ni Tuck nga pangbiyahe. Mopito pa gihapon kini sa unang mga nota sa usa ka kanta.
+f0abe2b7	Gikan sa kupo ni Bo nga tigmantala. Sundan kini sa mga magpie bisan asa.
+6315bbc6	Kampana sa Lanog
+d098c0b5	Ang mga gipugngan nga lihok motingog pag-usab 0.5 s human, sa 20%
+fcb8c708	+20% matag kopya
+1f16c724	Ang kampana sa Minahan sa Lanog. Motubag kini nga gamay nga nalangan.
+c6de1e33	Tsaleko nga Tunok
+0e00e10a	Ang 15% sa danyos nga imong madawat mobalik sa kaaway
+5456a452	+15% matag kopya
+c7ed4d40	Gipatubo, dili gitahi. Dili kini hikapon ni Suri.
+b7b11d09	Ikaduhang Ginhawa
+eaf992a1	Kon makuyapan ang usa ka linalang, ang sunod mosulod nga may taming
+1fbf92c9	+20% sa kusog niini matag kopya
+905036cb	Pito sa magpapanaw: usa ka huyop ug adunay modagan paingon nimo.
+b051d67e	Tisa sa Glyph
+a3516af3	usa ka glyph nga mas gamay matag kopya (5, 4, 3...)
+700c27d1	Mga letra sa Muffle nga gidrowing sa usa ka tiil. Mosiga sila kon husto ka.
+0ebd9c18	Parol sa Lumalaag
+f4d6c8f6	Usa ka card sa timaan sa sinugdanan sa matag away; ang pagpunit og usa moayo og 5%
+9dc0139a	+5% pag-ayo matag kopya
+65005292	Ang matag magpapanaw nagdala og usa. Ang kahayag para sa sunod nga magpapanaw.
+02d43a9f	Parol sa Gabon
+b348e6a7	Ipakita sa mga bag ang butang sa sulod sa dili pa nimo ablihan
+b76dbb2f	ug ipakita kini sa mapa, gikan sa 2 ka kopya
+c6cfb7e6	Ang bildo niini gibaid sa Langob sa kristal. Dili ganahan ang gabon sa kristal.
+c29fb0cd	Budyong sa Tigmantala
+de60c842	Human sa matag kaaway nga imong mapildi: +25% kapaspas ug atake sulod sa 6 s
+c12714dd	3 s nga mas dugay matag kopya
+c6c708ec	Ang ikaduhang pinakanindot nga budyong ni Bo. "Paminaw! Paminaw!"
+b898f222	Lig-on nga Kamot
+ee798f06	0.3 s nga mas dugay ang mga higayon sa pag-umang
+ae17fefe	+0.3 s matag kopya, hangtod +1.2 s
+10a7bd8c	Ang mga gwantes ni Dory sa pagkulit. Sukda kaduha.
+9bb72e4e	Tubig sa Tubod
+9a108888	Doble ang pag-ayo sa yuta nga moayo; katunga ra ang samad sa nagdilaab nga yuta
+4c50056b	× 2 pag-usab matag kopya
+a0d47ed1	Tubig gikan sa Tuburan, gidala sa usa ka tabayag.
+0d4efa2d	Putos sa Magpapanaw
+6ec7d911	Usahay adunay duha ka butang ang usa ka bag
+0182b6a5	Ang daang putos ni Wick, pila na ka higayon nga gitapakan. Kanunay adunay lugar.
+dcd73aa4	Laso sa Baratilyo
+94c89f7a	15% nga mas gamay nga letra ang presyo sa tanan
+55b5caa9	Gihigot ni Hollin. "Para sa usa ka higala sa dalan."
+f264ab48	Likaw sa Kuryente
+4210a69e	Molukso ang imong mga igo ngadto sa ikaduhang kaaway nga duol, sa 35%
+484a8f40	+35% matag kopya
+edbe60ad	Usa ka muelye gikan sa budyong pang-signal sa kuta. Nagpagawas pa gihapon kini og aligato.
+34789e82	Balhibo sa Phoenix
+1c41c9c3	Kausa matag lugar, ang linalang nga makuyapan na unta magpabiling nagbarog nga may 40% kusog
+bf39b1c8	usa pa ka higayon matag lugar, matag kopya
+10c255a1	Gihulog sa isda nga phoenix sa init nga tubod, kausa sa usa ka siglo.
+c29209c7	Korona sa Bagyo
+7a55a3b4	Ang matag ika-4 nga igo motawag og kilat nga 150%
+d0ddae78	+100% matag kopya
+6424d28c	Gisul-ob kini sa kapitan sa mga guwardiya sa kinatas-ang torre.
+77047c69	Himbis sa Leviathan
+560e8d08	+40% kusog; ang mga igo nga ubos sa 5% sa imong kusog walay epekto
+348e9bce	+40% kusog matag kopya
+ec383194	Usa ka himbis sa karaang tigbantay sa luok. Init kini, sama sa kamot.
+d2462836	Pluma sa Eskolar
+20dac959	Matag tinuod nga card nga imong matubag niining biyahe: +2% sa tanang stat (hangtod 30 ka card)
+0805b3d7	+2% matag card, matag kopya
+657ca23d	Ang pluma nga gigamit sa Tigkolekta sa pagsulat sa iyang unang lista. Mas ganahan kini nimo.
+458bde7e	Kaluha nga Anino
+1cb708a9	Ang matag lihok mopalupad usab og anino nga kopya sa 60%
+66de40a3	+30% matag kopya
+b6248f08	Anaa pa sa gawas ang nawala nga katunga sa usa ka Nasnas. Kini na kaha?
+fbae825f	Kasingkasing sa Baga
+7e13230a	Ang nagdilaab nga mga kaaway masunog nga doble ka paspas
+a02f4fb7	Ang nahibilin sa higdaanan nga uling sa usa ka garapata sa baga, ug nagpitik pa gihapon.
+eb4de550	Liso sa mga Kapanahonan
+f994881d	Sa away, mamaayo og 1.5% matag segundo
+c1d5aaae	Gikan sa kinatigulangang willow sa busay. Nakita na niini ang tanan.
+dc8b8170	Halo sa Bulan
+75b49634	Kausa matag away, kon ubos sa 25% ang kusog, mohinay ang oras sulod sa 2 s
+6a2b7b44	1 s nga mas dugay matag kopya
+96c0eea9	Ang mga lirio sa bulan mosira palibot nimo sama sa usa ka kamot.
+df1268f3	Tunok sa Si'lat
+a57aed24	Matag 8 s, ang usa ka igo mopugong sa kaaway sa iyang lugar sulod sa 1 s
+894125e1	+0.5 s matag kopya
+0ed751b5	Tawgon niini ang imong ngalan sa iyang tingog. Ayaw tubaga.
+3d5f4920	Uling sa Ifrit
+de868358	Ang mga gipugngan nga lihok mobilin og bahin nga nagdilaab
+4068429f	mas init nga bahin matag kopya
+d5a11dd5	Usa ka mumho sa unang siga. Gusto kining mopauli sa torre.
+fa0c0b14	Tapon sa Marid
+907ab672	Ang mga gipugngan nga igo mopalipong sa kaaway kadiyot
+b535eb90	+0.3 s matag kopya
+94635b70	Ang tapon sa botelya. Naminaw ang bagyo sa sulod.
+04c59306	Tunga nga Anino
+65dc1171	Human makalikay, dili ka makita sa mga kaaway sulod sa 1.5 s
+295a043f	+0.75 s matag kopya
+4c456961	Katunga sa usa ka butang, nangita sa laing katunga niini.
+ab683173	Balod sa Leviathan
+f6afcc54	Ang linalang nga mosulod mopadala og balod nga motukmod sa mga kaaway palayo
+01496c9e	mas lapad nga balod matag kopya
+b3d2b1bc	Nahinumdom ang luok kon asa ang dalan pauli.
+908dd818	Kinauyokan sa Geode
+65b4d8ec	+20% depensa; ang mga tipak sa kristal mobalik sa bahin sa matag igo
+8ca12475	Ang kinadaang kristal sa Tigbantay sa geode. Adunay pulong nga mitig-a sa sulod niini.
+61ae353e	Garapon sa Tigkolekta
+6451991d	+50% atake
+1120dce4	+50% matag kopya
+f2a623c6	Walay sulod. Gusto kining mapuno.
+5fcc4f6e	Ang mga pangutana sa away mohatag og 3 s, dili 5
+dc0a50b5	Haw-ang nga Kampana
+6d066b36	Tanang pag-ayo × 2
+58767257	Mobagting kini nga walay tingog.
+dce5b4a9	Dili gayod ka ayohon sa yuta
+a6d3ebdc	Parol nga Bildo
+8eadd8ad	Doble nga danyos
+92d55809	Hayag, ug dali kaayong mabuak.
+0da2b3aa	Katunga nga kusog (tungaon pag-usab matag kopya)
+b6af67a4	Mapa nga Mohunghong
+523737de	Makita sa mapa ang tibuok lugar
+fa07d6d7	Isulti niini kanimo ang tanan, ug gamay nga sobra ang iyang pangayoon.
+ae58c693	50% nga mas daghang letra ang presyo sa mga kaban
+8fe1603f	Bato sa Kahilom
+511c8e90	Dili magamit sa mga kaaway ang ilang espesyal nga atake
+377b91dc	Itlog sa usa ka anunugba sa kahilom, bugnaw sama sa sensilyo.
+d2ecf306	Ug dili usab nimo magamit ang imong ikaupat nga lihok
+fb3833a5	Panid nga Wala Masulati
+00179a59	+2% atake sa matag kaaway nga napildi niining biyahe
+059252f5	+2% matag kaaway, matag kopya
+ecb73ce9	Mapuno ang mga panid. Ingon man ang gabon.
+27dc02f8	30% nga mas paspas ang dagan sa orasan sa gabon
+eea334df	Lanog sa Batobato
+aa83a5bf	Ang matag ika-5 nga igo adunay +60%
+cbe98a40	+60% matag kopya
+0d592015	Ang batobato, sayop ang pagkahinumdom, ug mas nindot pa.
+81455033	Lanog sa Balhibo
+5a1793da	Higayon nga makalikay, ug ang paglikay mobalik sa igo
+2fb91576	Nahinumdoman sa kanaway ang iyang huni, ug karon nagsinggit na kini.
+19bcfc58	Lanog sa Kitil
+3584ad73	Human sa matag kaaway nga imong mapildi, mamaayo og 2% para sa matag kaaway nga anaa pa sa lugar
+c634bc5b	+2% matag kopya
+bd721cee	Mopito ang kitil para sa tanan nga anaa pa didto sa gawas.
+0d7b1f87	Lanog sa Bandana
+a521c82f	Human sa 6 s nga walay nakaigo, ang imong sunod nga igo adunay +100%
+3c072861	Ang bandana ni Mae, gilala sulod sa garapon. Mas hugot.
+d8b797af	Lanog sa Pangsilaob
+bd06dedf	Ang mga gipugngan nga lihok kanunay mosunog sa kaaway, ug ang paso molungtad og 3 × mas dugay
+e05603be	mas init nga paso matag kopya
+213f8255	Usa ka aligato, dugay nga gitipigan.
+e34de069	Prasko sa Brasero
+ab03e119	Mamaayo og 30%
+30807349	Pun-on kini ni Hazel og sabaw, apan mogana kini sa bisan unsang mainit.
+5922f068	Botelya sa Bagyo
+8d03d531	Ang kilat moigo sa labing duol nga kaaway
+c0a9b663	Usa ka bagyo nga may dalugdog, gisungsongan sa kinatas-ang torre.
+e12c80cb	Kampana sa Gabon
+42e49cd9	Mawala ang gabon: makita ang tibuok mapa sulod sa 20 s
+b147f033	Gibagting gikan sa parola dihang miabot ang gabon. Walay nakadungog.
+0ff41141	Pito sa Muffle
+4e8f7d7a	Usa ka Muffle mohulog kanimo og card sa timaan
+965c221c	Huypa kini, ug adunay gamay nga modagan paingon nimo nga may timaan.
+fcc1b570	Orasan sa Balas
+c4289a5f	Mohinay ang orasan sa gabon sulod sa 20 s
+1eb9fa00	Ang orasan sa balas ni Lou. Matod niya, mas hinay ang agas sa balas kon wala ka magtan-aw.
+0f5b85a2	Pisi
+6dc9ea80	Biyai ang away nga dili maayo ang dagan
+c3aa1ab8	Ang matag magpapanaw adunay gihigot nga usa. Dili nimo mahibal-an kon asa ang dalan pauli.
+6867e600	Relikya

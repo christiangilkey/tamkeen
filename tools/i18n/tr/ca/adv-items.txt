@@ -1,0 +1,193 @@
+# Adventure items: names, effects, lore lines, relics, the Item book (advitems.js, advbook-ui.js)
+b9881ac7	Encara no trobat
+3d83a94d	Torna a estar a punt {0} s després de fer-lo servir
+91748f9e	Substitueix tots els «{0}» que portes
+da4249ea	Vist, però encara no agafat
+e6ca3420	Relíquies
+8140ca84	Llibre d'objectes
+fadb8f88	{0} de {1} trobats
+83858e92	1 partida
+17134d21	{0} partides
+a119f600	partida més llarga: 1 zona
+143d2083	partida més llarga: {0} zones
+86bd2087	Col·leccionista de Paraules vençut un cop
+2a12f19e	Col·leccionista de Paraules vençut {0} cops
+bfe09c62	Els objectes que trobes en una partida d'Aventura es guarden aquí, amb una línia de la seva història.
+6809e874	Guardià
+f5214aa0	Un còdol de riu penjat d'un cordill, polit per cent anys de polzes.
+9b88cc18	Adobada per la mare de Suri. «Pell gruixuda, cor calent.»
+0a40add9	Teixides d'herba de salze. Recorden cada camí que han fet.
+971334ab	La ploma d'una gavina de la boira, d'abans que oblidés el seu crit.
+9720d0c9	Dels forns de les Fonts de les Brases. Esmola un moviment com s'esmola una paraula: fent-la servir.
+ce7c094e	Una fulla de salze sempre molla d'esquitxos.
+25c004c2	L'Ebb en té una per al fanal. Aquesta és la de recanvi.
+4104cfd4	Acosta-te-la a l'orella: el mar diu el teu nom.
+97e68d02	Les arnes de dins mengen pols, no paraules. Clem diu que són amigues.
+b4e31e48	La Mae l'ha feta de mitja. «Posa't una bufanda!»
+9de5b6dc	Les botes de jardí de Clem. Si et quedes quiet prou estona, treuen brots.
+7e3416f3	Els secrets d'en Tuck, cosits ben tancats. Només se n'escapa una pista.
+046e0c8a	La tinta del mateix Col·leccionista. Tot el que toca, ho marca com a seu.
+e6b67da5	El va dibuixar en Lou, fa molt de temps, abans que deixés de caminar.
+9fd1414c	El vell bullidor de viatge d'en Tuck. Encara xiula les primeres notes d'una cançó.
+f0abe2b7	Arrencat de la casaca d'herald de Bo. Les garses el segueixen a tot arreu.
+6315bbc6	Campana de l'eco
+d098c0b5	Els moviments mantinguts tornen a sonar 0,5 s després amb un 20 %
+fcb8c708	+20 % per còpia
+1f16c724	La campana de les Mines de l'Eco. Respon un moment tard.
+c6de1e33	Armilla d'espines
+0e00e10a	El 15 % del mal que reps torna a l'enemic
+5456a452	+15 % per còpia
+c7ed4d40	Crescuda, no cosida. Suri no la vol ni tocar.
+b7b11d09	Segon alè
+eaf992a1	Quan una criatura cau, la següent entra amb un escut
+1fbf92c9	+20 % de la seva salut per còpia
+905036cb	Un xiulet de caminant: un sol buf i algú hi ve corrents.
+b051d67e	Guix de glifs
+a3516af3	un glif menys per còpia (5, 4, 3...)
+700c27d1	Lletres de Muffle dibuixades en una pota. S'il·luminen quan l'encertes.
+0ebd9c18	Fanal del rodamón
+f4d6c8f6	Una targeta amb pista a l'inici de cada combat; recollir-ne una cura un 5 %
+9dc0139a	+5 % de curació per còpia
+65005292	Tots els caminants en porten un. La llum és per al viatger que vindrà.
+02d43a9f	Fanal de la boira
+b348e6a7	Els sarrons mostren l'objecte que tenen abans que els obris
+b76dbb2f	i el mapa els mostra, a partir de 2 còpies
+c6cfb7e6	El seu vidre es va polir a la Gruta de cristall. A la boira no li agrada el cristall.
+c29fb0cd	Corn d'herald
+de60c842	Després de cada enemic vençut: +25 % de velocitat i d'atac durant 6 s
+c12714dd	3 s més per còpia
+c6c708ec	El segon millor corn de Bo. «Escolteu! Escolteu!»
+b898f222	Mans fermes
+ee798f06	Els moments d'apuntar duren 0,3 s més
+ae17fefe	+0,3 s per còpia, fins a +1,2 s
+10a7bd8c	Els guants de tallar fusta de la Dory. Mesura-ho dos cops.
+9bb72e4e	Aigua de font
+9a108888	El terra que cura cura el doble; el terra que crema fa la meitat de mal
+4c50056b	× 2 un altre cop per còpia
+a0d47ed1	Aigua de la Deu, portada en una carabassa.
+0d4efa2d	Farcell de caminant
+6ec7d911	De vegades un sarró conté dos objectes
+0182b6a5	El vell farcell d'en Wick, apedaçat mil vegades. Sempre hi cap alguna cosa més.
+dcd73aa4	Cinta de ganga
+94c89f7a	Tot costa un 15 % menys de lletres
+55b5caa9	Lligada per la Hollin. «Per a un amic del camí.»
+f264ab48	Bobina estàtica
+4210a69e	Els teus cops salten a un segon enemic proper amb un 35 %
+484a8f40	+35 % per còpia
+edbe60ad	Una molla del corn de senyals del fort. Encara espetega.
+34789e82	Plomall de fènix
+1c41c9c3	Un cop per zona, una criatura que hauria de caure es manté dreta amb un 40 % de salut
+bf39b1c8	una vegada més per zona per còpia
+10c255a1	El deixa anar el peix fènix de la font termal, un cop cada segle.
+c29209c7	Corona de tempesta
+7a55a3b4	Cada 4t cop crida un llamp del 150 %
+d0ddae78	+100 % per còpia
+6424d28c	La portava el capità de la guaita dalt de la torre més alta.
+77047c69	Escata de leviatan
+560e8d08	+40 % de salut; els cops de menys del 5 % de la teva salut no fan res
+348e9bce	+40 % de salut per còpia
+ec383194	Una escata del vell guardià de la badia. És calenta, com una mà.
+d2462836	Ploma d'erudit
+20dac959	Cada targeta de veritat que respons en aquesta partida: +2 % a totes les estadístiques (fins a 30 targetes)
+0805b3d7	+2 % per targeta per còpia
+657ca23d	La ploma amb què el Col·leccionista va escriure la seva primera llista. Et prefereix a tu.
+458bde7e	Ombra bessona
+1cb708a9	Cada moviment també dispara una còpia d'ombra al 60 %
+66de40a3	+30 % per còpia
+b6248f08	La meitat perduda d'un Nasnas és per aquí fora. Deu ser aquesta?
+fbae825f	Cor de brasa
+7e13230a	Els enemics que cremen es consumeixen el doble de ràpid
+a02f4fb7	El que queda del llit de carbó d'una paparra de brasa, i encara batega.
+eb4de550	Llavor dels segles
+f994881d	En combat, cura un 1,5 % per segon
+c1d5aaae	Del salze més vell de la cascada. Ho ha vist tot.
+dc8b8170	Halo de lluna
+75b49634	Un cop per combat, per sota del 25 % de salut, el temps s'alenteix durant 2 s
+6a2b7b44	1 s més per còpia
+96c0eea9	Els lliris de lluna es tanquen al teu voltant com una mà.
+df1268f3	Espina de la Si'lat
+a57aed24	Cada 8 s, un cop deixa l'enemic arrelat durant 1 s
+894125e1	+0,5 s per còpia
+0ed751b5	Diu el teu nom amb la veu d'ella. No responguis.
+3d5f4920	Caliu d'Ifrit
+de868358	Els moviments mantinguts deixen una clapa de foc
+4068429f	una clapa més calenta per còpia
+d5a11dd5	Una engruna de la primera flama. Vol tornar a casa, a la torre.
+fa0c0b14	Tap del Marid
+907ab672	Els cops mantinguts atordeixen breument l'enemic
+b535eb90	+0,3 s per còpia
+94635b70	El tap de l'ampolla. La tempesta de dins escolta.
+04c59306	Mitja ombra
+65dc1171	Després d'esquivar, els enemics et perden de vista durant 1,5 s
+295a043f	+0,75 s per còpia
+4c456961	La meitat d'alguna cosa, que busca l'altra meitat.
+ab683173	Estela de leviatan
+f6afcc54	La criatura que entra en joc envia una onada que aparta els enemics
+01496c9e	una onada més ampla per còpia
+b3d2b1bc	La badia recorda cap on és casa.
+908dd818	Nucli de geoda
+65b4d8ec	+20 % de defensa; uns fragments de cristall retornen part de cada cop
+8ca12475	El cristall més antic del guardià de la geoda. Una paraula s'hi ha endurit a dins.
+61ae353e	Pot del Col·leccionista
+6451991d	+50 % d'atac
+1120dce4	+50 % per còpia
+f2a623c6	Buit. Vol estar ple.
+5fcc4f6e	Les preguntes de combat donen 3 s, no 5
+dc0a50b5	Campana buida
+6d066b36	Tota la curació × 2
+58767257	Sona sense fer cap so.
+dce5b4a9	El terra no et cura mai
+a6d3ebdc	Fanal de vidre
+8eadd8ad	Mal doble
+92d55809	Brillant, i molt fàcil de trencar.
+0da2b3aa	Meitat de salut (es torna a reduir a la meitat per còpia)
+b6af67a4	Mapa xiuxiuejant
+523737de	Tota la zona es veu al mapa
+fa07d6d7	T'ho explica tot, i demana una mica massa.
+ae58c693	Els cofres costen un 50 % més de lletres
+8fe1603f	Pedra del silenci
+511c8e90	Els enemics no poden fer servir el seu atac característic
+377b91dc	L'ou d'una arna del silenci, fred com una moneda.
+d2ecf306	Ni tu no pots fer servir el teu quart moviment
+fb3833a5	Pàgina en blanc
+00179a59	+2 % d'atac per cada enemic vençut en aquesta partida
+059252f5	+2 % per enemic per còpia
+ecb73ce9	Les pàgines s'omplen. I la boira, també.
+27dc02f8	El rellotge de la boira va un 30 % més de pressa
+eea334df	Eco del còdol
+aa83a5bf	Cada 5è cop fa un +60 %
+cbe98a40	+60 % per còpia
+0d592015	El còdol, mal recordat, i millor.
+81455033	Eco de la ploma
+5a1793da	Probabilitat d'esquivar, i esquivar retorna el cop
+2fb91576	La gavina va recordar el seu crit, i ara crida.
+19bcfc58	Eco del bullidor
+3584ad73	Després de cada enemic vençut, cura un 2 % per cada enemic que encara quedi a la zona
+c634bc5b	+2 % per còpia
+bd721cee	El bullidor xiula per a tothom que encara és allà fora.
+0d7b1f87	Eco de la bufanda
+a521c82f	Després de 6 s sense rebre cap cop, el teu pròxim cop fa un +100 %
+3c072861	La bufanda de la Mae, feta de mitja dins un pot. Més estreta.
+d8b797af	Eco de l'esca
+bd06dedf	Els moviments mantinguts sempre fan cremar l'enemic, i les cremades duren 3 × més
+e05603be	una cremada més calenta per còpia
+213f8255	Una espurna, guardada molt de temps.
+e34de069	Flascó de braser
+ab03e119	Cura un 30 %
+30807349	La Hazel l'omple de sopa, però funciona amb qualsevol cosa calenta.
+5922f068	Ampolla de tempesta
+8d03d531	Un llamp colpeja l'enemic més proper
+c0a9b663	Una tempesta, tapada amb un suro dalt de la torre més alta.
+e12c80cb	Campana de la boira
+42e49cd9	La boira s'esvaeix: tot el mapa es veu durant 20 s
+b147f033	La van tocar des del far quan va arribar la boira. Ningú no la va sentir.
+0ff41141	Xiulet de Muffle
+4e8f7d7a	Un Muffle et deixa una targeta amb pista
+965c221c	Bufa-hi, i algú petitó vindrà corrents amb una pista.
+fcc1b570	Rellotge de sorra
+c4289a5f	El rellotge de la boira s'alenteix durant 20 s
+1eb9fa00	El rellotge de sorra d'en Lou. Diu que la sorra cau més a poc a poc quan no la mires.
+0f5b85a2	Corda
+6dc9ea80	Surt d'un combat que va malament
+c3aa1ab8	Tots els caminants en porten una de lligada. Mai no saps cap on és casa.
+6867e600	Relíquia

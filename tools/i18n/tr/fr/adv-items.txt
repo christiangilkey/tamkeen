@@ -1,0 +1,193 @@
+# Adventure items: names, effects, lore lines, relics, the Item book (advitems.js, advbook-ui.js)
+b9881ac7	Pas encore trouvé
+3d83a94d	De nouveau prête {0} s après usage
+91748f9e	Remplace chaque {0} que tu portes
+da4249ea	Vu, pas encore pris
+e6ca3420	Reliques
+8140ca84	Livre des objets
+fadb8f88	{0} sur {1} trouvés
+83858e92	1 expédition
+17134d21	{0} expéditions
+a119f600	expédition la plus profonde : 1 zone
+143d2083	expédition la plus profonde : {0} zones
+86bd2087	le Collectionneur de mots battu une fois
+2a12f19e	le Collectionneur de mots battu {0} fois
+bfe09c62	Les objets que tu trouves pendant une expédition d'Aventure sont gardés ici, avec une ligne de leur histoire.
+6809e874	Gardien
+f5214aa0	Un galet de rivière au bout d'un cordon, poli par cent ans de pouces.
+9b88cc18	Tanné par la mère de Suri. « Cuir épais, cœur chaud. »
+0a40add9	Tressées en herbe de saule. Elles se souviennent de chaque route parcourue.
+971334ab	Une plume de mouette du brouillard, d'avant qu'elle oublie son cri.
+9720d0c9	Des fours des Sources de braise. Elle aiguise une attaque comme on aiguise un mot : à l'usage.
+ce7c094e	Une feuille de saule toujours mouillée d'embruns.
+25c004c2	Ebb en garde une pour la lampe. Celle-ci, c'est sa réserve.
+4104cfd4	Porte-le à ton oreille : la mer dit ton nom.
+97e68d02	Les phalènes à l'intérieur mangent la poussière, pas les mots. Clem dit que ce sont ses amies.
+b4e31e48	C'est Mae qui l'a tricotée. « Mets une écharpe ! »
+9de5b6dc	Les bottes de jardin de Clem. Reste immobile assez longtemps et elles bourgeonnent.
+7e3416f3	Les secrets de Tuck, cousus serré. Seul un indice s'en échappe.
+046e0c8a	L'encre du Collectionneur lui-même. Elle marque comme sien tout ce qu'elle touche.
+e6b67da5	Dessiné par Lou, il y a longtemps, avant qu'il ne cesse de marcher.
+9fd1414c	La vieille bouilloire de voyage de Tuck. Elle siffle encore les premières notes d'une chanson.
+f0abe2b7	Tombé du manteau de héraut de Bo. Les pies le suivent partout.
+6315bbc6	Cloche d'écho
+d098c0b5	Les attaques maintenues résonnent à nouveau 0,5 s plus tard, à 20 %
+fcb8c708	+20 % par exemplaire
+1f16c724	La cloche des Mines de l'Écho. Elle répond avec un temps de retard.
+c6de1e33	Gilet d'épines
+0e00e10a	15 % des dégâts que tu subis sont renvoyés à l'ennemi
+5456a452	+15 % par exemplaire
+c7ed4d40	Poussé, pas cousu. Suri refuse d'y toucher.
+b7b11d09	Second souffle
+eaf992a1	Quand une créature tombe K.O., la suivante entre avec un bouclier
+1fbf92c9	+20 % de sa santé par exemplaire
+905036cb	Un sifflet de Voyageur : un coup de sifflet et quelqu'un accourt.
+b051d67e	Craie à glyphes
+a3516af3	un glyphe de moins par exemplaire (5, 4, 3...)
+700c27d1	Des lettres des Muffles dessinées sur une patte. Elles s'allument quand tu as juste.
+0ebd9c18	Lanterne du vagabond
+f4d6c8f6	Une carte indice au début de chaque combat ; en ramasser une rend 5 % de santé
+9dc0139a	+5 % de soin par exemplaire
+65005292	Chaque Voyageur en porte une. La lumière est pour celui qui passera ensuite.
+02d43a9f	Lanterne de brume
+b348e6a7	Les besaces montrent l'objet qu'elles contiennent avant que tu les ouvres
+b76dbb2f	et le plan les montre, dès 2 exemplaires
+c6cfb7e6	Son verre a été poli à la Grotte de cristal. Le brouillard n'aime pas le cristal.
+c29fb0cd	Cor du héraut
+de60c842	Après chaque ennemi vaincu : +25 % de vitesse et d'attaque pendant 6 s
+c12714dd	3 s de plus par exemplaire
+c6c708ec	Le deuxième meilleur cor de Bo. « Oyez ! Oyez ! »
+b898f222	Mains sûres
+ee798f06	Les moments de visée durent 0,3 s de plus
+ae17fefe	+0,3 s par exemplaire, jusqu'à +1,2 s
+10a7bd8c	Les gants de sculpteur de Dory. Mesure deux fois.
+9bb72e4e	Eau de source
+9a108888	Le sol qui soigne soigne deux fois plus ; le sol brûlant fait moitié moins mal
+4c50056b	encore × 2 par exemplaire
+a0d47ed1	De l'eau de la Source, portée dans une gourde.
+0d4efa2d	Sac du Voyageur
+6ec7d911	Une besace contient parfois deux objets
+0182b6a5	Le vieux sac de Wick, rapiécé maintes fois. Il reste toujours de la place.
+dcd73aa4	Ruban des bonnes affaires
+94c89f7a	Tout coûte 15 % de lettres en moins
+55b5caa9	Noué par Hollin. « Pour un ami de la route. »
+f264ab48	Bobine statique
+4210a69e	Tes coups sautent sur un deuxième ennemi proche, à 35 %
+484a8f40	+35 % par exemplaire
+edbe60ad	Un ressort de la sirène du fort. Il crépite encore.
+34789e82	Plume de phénix
+1c41c9c3	Une fois par zone, une créature qui allait tomber K.O. tient bon avec 40 % de santé
+bf39b1c8	une fois de plus par zone par exemplaire
+10c255a1	Perdue par le poisson phénix de la source chaude, une fois par siècle.
+c29209c7	Couronne d'orage
+7a55a3b4	Chaque 4e coup appelle la foudre, à 150 %
+d0ddae78	+100 % par exemplaire
+6424d28c	Le capitaine du guet la portait sur la plus haute tour.
+77047c69	Écaille de Léviathan
+560e8d08	+40 % de santé ; les coups inférieurs à 5 % de ta santé n'ont aucun effet
+348e9bce	+40 % de santé par exemplaire
+ec383194	Une écaille du vieux gardien de la baie. Elle est tiède, comme une main.
+d2462836	Calame de l'érudit
+20dac959	Chaque vraie carte à laquelle tu réponds pendant l'expédition : +2 % à toutes les statistiques (jusqu'à 30 cartes)
+0805b3d7	+2 % par carte par exemplaire
+657ca23d	La plume avec laquelle le Collectionneur a écrit sa première liste. Elle te préfère.
+458bde7e	Ombre jumelle
+1cb708a9	Chaque attaque lance aussi une copie d'ombre à 60 %
+66de40a3	+30 % par exemplaire
+b6248f08	La moitié manquante d'un Nasnas rôde quelque part. Serait-ce elle ?
+fbae825f	Cœur de braise
+7e13230a	Les ennemis en feu brûlent deux fois plus vite
+a02f4fb7	Ce qui reste du lit de charbon d'une tique de braise, et il bat encore.
+eb4de550	Graine des âges
+f994881d	En combat, récupère 1,5 % de santé par seconde
+c1d5aaae	Du plus vieux saule de la cascade. Il a tout vu.
+dc8b8170	Halo de lune
+75b49634	Une fois par combat, sous 25 % de santé, le temps ralentit pendant 2 s
+6a2b7b44	1 s de plus par exemplaire
+96c0eea9	Les lys de lune se referment autour de toi comme une main.
+df1268f3	Épine de la Si'lat
+a57aed24	Toutes les 8 s, un coup enracine l'ennemi pendant 1 s
+894125e1	+0,5 s par exemplaire
+0ed751b5	Elle dit ton nom avec la voix de la Si'lat. Ne réponds pas.
+3d5f4920	Escarbille de l'Ifrit
+de868358	Les attaques maintenues laissent une nappe de feu
+4068429f	une nappe plus chaude par exemplaire
+d5a11dd5	Une miette de la première flamme. Elle veut rentrer chez elle, à la tour.
+fa0c0b14	Bouchon du Marid
+907ab672	Les coups maintenus étourdissent brièvement l'ennemi
+b535eb90	+0,3 s par exemplaire
+94635b70	Le bouchon de la bouteille. L'orage à l'intérieur écoute.
+04c59306	Demi-ombre
+65dc1171	Après une esquive, les ennemis te perdent de vue pendant 1,5 s
+295a043f	+0,75 s par exemplaire
+4c456961	La moitié de quelque chose, qui cherche son autre moitié.
+ab683173	Sillage du Léviathan
+f6afcc54	Une créature qui entre en jeu lance une vague qui repousse les ennemis
+01496c9e	une vague plus large par exemplaire
+b3d2b1bc	La baie se souvient du chemin de la maison.
+908dd818	Noyau de géode
+65b4d8ec	+20 % de défense ; des éclats de cristal renvoient une part de chaque coup
+8ca12475	Le plus vieux cristal du garde. Un mot s'est durci à l'intérieur.
+61ae353e	Bocal du Collectionneur
+6451991d	+50 % d'attaque
+1120dce4	+50 % par exemplaire
+f2a623c6	Vide. Il veut être plein.
+5fcc4f6e	Les questions de combat donnent 3 s, pas 5
+dc0a50b5	Cloche creuse
+6d066b36	Tous les soins × 2
+58767257	Elle sonne sans faire de bruit.
+dce5b4a9	Le sol ne te soigne jamais
+a6d3ebdc	Lanterne de verre
+8eadd8ad	Dégâts doublés
+92d55809	Brillante, et très facile à casser.
+0da2b3aa	Santé réduite de moitié (encore de moitié par exemplaire)
+b6af67a4	Plan murmurant
+523737de	Toute la zone apparaît sur le plan
+fa07d6d7	Il te dit tout, et en demande un peu trop.
+ae58c693	Les coffres coûtent 50 % de lettres en plus
+8fe1603f	Pierre de silence
+511c8e90	Les ennemis ne peuvent pas utiliser leur attaque fétiche
+377b91dc	Un œuf de phalène du silence, froid comme une pièce.
+d2ecf306	Et tu ne peux pas non plus utiliser ta quatrième attaque
+fb3833a5	Page vierge
+00179a59	+2 % d'attaque pour chaque ennemi vaincu pendant l'expédition
+059252f5	+2 % par ennemi par exemplaire
+ecb73ce9	Les pages se remplissent. Le brouillard aussi.
+27dc02f8	L'horloge du brouillard tourne 30 % plus vite
+eea334df	Écho du caillou
+aa83a5bf	Chaque 5e coup fait +60 %
+cbe98a40	+60 % par exemplaire
+0d592015	Le caillou, dont on se souvient mal, et en mieux.
+81455033	Écho de la plume
+5a1793da	Une chance d'esquiver, et une esquive renvoie le coup
+2fb91576	La mouette s'est souvenue de son cri, et maintenant elle le hurle.
+19bcfc58	Écho de la bouilloire
+3584ad73	Après chaque ennemi vaincu, récupère 2 % de santé par ennemi encore présent dans la zone
+c634bc5b	+2 % par exemplaire
+bd721cee	La bouilloire siffle pour tous ceux qui sont encore dehors.
+0d7b1f87	Écho de l'écharpe
+a521c82f	Après 6 s sans être touché, ton prochain coup fait +100 %
+3c072861	L'écharpe de Mae, tricotée dans un bocal. Plus serrée.
+d8b797af	Écho de l'amadou
+bd06dedf	Les attaques maintenues enflamment toujours l'ennemi, et les brûlures durent 3 × plus longtemps
+e05603be	une brûlure plus forte par exemplaire
+213f8255	Une étincelle, gardée longtemps.
+e34de069	Flasque du brasero
+ab03e119	Rend 30 % de santé
+30807349	Hazel la remplit de soupe, mais elle marche avec tout ce qui est chaud.
+5922f068	Bouteille d'orage
+8d03d531	La foudre frappe l'ennemi le plus proche
+c0a9b663	Un orage, mis en bouteille sur la plus haute tour.
+e12c80cb	Cloche de brume
+42e49cd9	Le brouillard se lève : tout le plan s'affiche pendant 20 s
+b147f033	Sonnée depuis le phare quand le brouillard est arrivé. Personne ne l'a entendue.
+0ff41141	Sifflet Muffle
+4e8f7d7a	Un Muffle te laisse une carte indice
+965c221c	Souffle dedans, et quelqu'un de tout petit accourt avec un indice.
+fcc1b570	Sablier
+c4289a5f	L'horloge du brouillard ralentit pendant 20 s
+1eb9fa00	Le sablier de Lou. Il dit que le sable coule plus lentement quand on ne le regarde pas.
+0f5b85a2	Corde
+6dc9ea80	Quitte un combat qui tourne mal
+c3aa1ab8	Chaque Voyageur en noue une à sa ceinture. On ne sait jamais de quel côté est la maison.
+6867e600	Relique

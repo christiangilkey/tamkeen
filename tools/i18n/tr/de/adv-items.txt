@@ -1,0 +1,193 @@
+# Adventure items: names, effects, lore lines, relics, the Item book (advitems.js, advbook-ui.js)
+b9881ac7	Noch nicht gefunden
+3d83a94d	Nach Gebrauch in {0} s wieder bereit
+91748f9e	Ersetzt alle Exemplare von „{0}“, die du trägst
+da4249ea	Gesehen, noch nicht genommen
+e6ca3420	Relikte
+8140ca84	Gegenstandsbuch
+fadb8f88	{0} von {1} gefunden
+83858e92	1 Lauf
+17134d21	{0} Läufe
+a119f600	weitester Lauf: 1 Gebiet
+143d2083	weitester Lauf: {0} Gebiete
+86bd2087	Wortsammler einmal besiegt
+2a12f19e	Wortsammler {0}-mal besiegt
+bfe09c62	Gegenstände, die du auf einem Abenteuerlauf findest, werden hier aufbewahrt, mit einer Zeile ihrer Geschichte.
+6809e874	Wächter
+f5214aa0	Ein Flusskiesel an einer Schnur, glattgerieben von den Daumen aus hundert Jahren.
+9b88cc18	Gegerbt von Suris Mutter. „Dickes Fell, warmes Herz.“
+0a40add9	Aus Weidengras geflochten. Sie erinnern sich an jeden Weg, den sie gegangen sind.
+971334ab	Die Feder einer Nebelmöwe, aus der Zeit, bevor sie ihren Ruf vergaß.
+9720d0c9	Aus den Brennöfen der Glutquellen. Er schärft einen Zug so, wie man ein Wort schärft: durch Gebrauch.
+ce7c094e	Ein Weidenblatt, das immer nass von Gischt ist.
+25c004c2	Ebb hat einen für die Lampe. Das hier ist ihr Ersatz.
+4104cfd4	Halt sie ans Ohr: Das Meer sagt deinen Namen.
+97e68d02	Die Motten darin fressen Staub, keine Wörter. Clem sagt, sie sind Freunde.
+b4e31e48	Mae hat ihn gestrickt. „Zieh einen Schal an!“
+9de5b6dc	Clems Gartenstiefel. Steh lange genug still, und sie treiben aus.
+7e3416f3	Tucks Geheimnisse, zugenäht. Nur ein Hinweis kommt heraus.
+046e0c8a	Die Tinte des Sammlers selbst. Was sie berührt, zeichnet sie als sein Eigentum.
+e6b67da5	Von Lou gezeichnet, vor langer Zeit, bevor er aufhörte zu wandern.
+9fd1414c	Tucks alter Reisekessel. Er pfeift noch immer die ersten Töne eines Liedes.
+f0abe2b7	Von Bos Heroldsmantel. Elstern folgen ihm überallhin.
+6315bbc6	Echoglocke
+d098c0b5	Gehaltene Züge hallen 0,5 s später mit 20 % nach
+fcb8c708	+20 % pro Exemplar
+1f16c724	Die Glocke der Echominen. Sie antwortet einen Moment zu spät.
+c6de1e33	Dornenweste
+0e00e10a	15 % des Schadens, den du nimmst, geht an den Gegner zurück
+5456a452	+15 % pro Exemplar
+c7ed4d40	Gewachsen, nicht genäht. Suri fasst sie nicht an.
+b7b11d09	Zweiter Atem
+eaf992a1	Geht ein Wesen k. o., kommt das nächste mit einem Schild herein
+1fbf92c9	+20 % seiner Gesundheit pro Exemplar
+905036cb	Eine Pfeife der Fahrenden: einmal hineinblasen, und jemand kommt angerannt.
+b051d67e	Glyphenkreide
+a3516af3	pro Exemplar eine Glyphe weniger (5, 4, 3 ...)
+700c27d1	Muffle-Buchstaben, auf eine Pfote gemalt. Sie leuchten, wenn du richtig liegst.
+0ebd9c18	Wandererlaterne
+f4d6c8f6	Eine Hinweiskarte zu Beginn jedes Kampfes; eine aufzuheben heilt 5 %
+9dc0139a	+5 % Heilung pro Exemplar
+65005292	Jeder Fahrende trägt eine. Das Licht ist für den nächsten Reisenden.
+02d43a9f	Nebellaterne
+b348e6a7	Taschen zeigen den Gegenstand darin, bevor du sie öffnest
+b76dbb2f	und ab 2 Exemplaren zeigt die Karte sie
+c6cfb7e6	Ihr Glas wurde in der Kristallgrotte geschliffen. Nebel mag keinen Kristall.
+c29fb0cd	Heroldshorn
+de60c842	Nach jedem besiegten Gegner: 6 s lang +25 % Geschwindigkeit und Angriff
+c12714dd	3 s länger pro Exemplar
+c6c708ec	Bos zweitbestes Horn. „Hört her! Hört her!“
+b898f222	Ruhige Hände
+ee798f06	Zielmomente dauern 0,3 s länger
+ae17fefe	+0,3 s pro Exemplar, bis zu +1,2 s
+10a7bd8c	Dorys Schnitzhandschuhe. Zweimal messen.
+9bb72e4e	Quellwasser
+9a108888	Heilender Boden heilt doppelt; brennender Boden schadet nur halb
+4c50056b	pro Exemplar noch einmal × 2
+a0d47ed1	Wasser aus der Quelle, in einer Kürbisflasche getragen.
+0d4efa2d	Bündel der Fahrenden
+6ec7d911	Eine Tasche enthält manchmal zwei Gegenstände
+0182b6a5	Wicks altes Bündel, oft geflickt. Es ist immer noch Platz darin.
+dcd73aa4	Feilschband
+94c89f7a	Alles kostet 15 % weniger Buchstaben
+55b5caa9	Von Hollin angebunden. „Für einen Freund der Straße.“
+f264ab48	Funkenspule
+4210a69e	Deine Treffer springen mit 35 % auf einen zweiten Gegner in der Nähe über
+484a8f40	+35 % pro Exemplar
+edbe60ad	Eine Sprungfeder aus dem Signalhorn der Festung. Sie knistert noch immer.
+34789e82	Phönixfeder
+1c41c9c3	Einmal pro Gebiet bleibt ein Wesen, das k. o. ginge, mit 40 % Gesundheit stehen
+bf39b1c8	pro Exemplar einmal mehr pro Gebiet
+10c255a1	Abgeworfen vom Phönixfisch der heißen Quelle, einmal in hundert Jahren.
+c29209c7	Sturmkrone
+7a55a3b4	Jeder 4. Treffer ruft einen Blitz mit 150 % herbei
+d0ddae78	+100 % pro Exemplar
+6424d28c	Der Hauptmann der Turmwache trug sie auf dem höchsten Turm.
+77047c69	Leviathanschuppe
+560e8d08	+40 % Gesundheit; Treffer unter 5 % deiner Gesundheit bewirken nichts
+348e9bce	+40 % Gesundheit pro Exemplar
+ec383194	Eine Schuppe des alten Wächters der Bucht. Sie ist warm, wie eine Hand.
+d2462836	Gelehrtenfeder
+20dac959	Jede echte Karte, die du in diesem Lauf beantwortest: +2 % auf alle Werte (bis zu 30 Karten)
+0805b3d7	+2 % pro Karte pro Exemplar
+657ca23d	Die Feder, mit der der Sammler seine erste Liste schrieb. Sie mag dich lieber.
+458bde7e	Zwillingsschatten
+1cb708a9	Jeder Zug feuert zusätzlich eine Schattenkopie mit 60 % ab
+66de40a3	+30 % pro Exemplar
+b6248f08	Die fehlende Hälfte eines Nasnas ist irgendwo da draußen. Ist sie das hier?
+fbae825f	Glutherz
+7e13230a	Brennende Gegner brennen doppelt so schnell
+a02f4fb7	Was vom Kohlebett einer Glutzecke übrig ist – und es schlägt noch.
+eb4de550	Samen der Zeitalter
+f994881d	Im Kampf 1,5 % Heilung pro Sekunde
+c1d5aaae	Von der ältesten Weide am Wasserfall. Er hat alles gesehen.
+dc8b8170	Mondhof
+75b49634	Einmal pro Kampf, unter 25 % Gesundheit, läuft die Zeit 2 s lang langsamer
+6a2b7b44	1 s länger pro Exemplar
+96c0eea9	Mondlilien schließen sich um dich wie eine Hand.
+df1268f3	Si'lat-Dorn
+a57aed24	Alle 8 s hält ein Treffer den Gegner 1 s lang fest
+894125e1	+0,5 s pro Exemplar
+0ed751b5	Er ruft deinen Namen mit ihrer Stimme. Antworte nicht.
+3d5f4920	Ifrit-Glut
+de868358	Gehaltene Züge hinterlassen eine brennende Stelle
+4068429f	pro Exemplar eine heißere Stelle
+d5a11dd5	Ein Krümel der ersten Flamme. Er will heim zum Turm.
+fa0c0b14	Marid-Korken
+907ab672	Gehaltene Treffer betäuben den Gegner kurz
+b535eb90	+0,3 s pro Exemplar
+94635b70	Der Korken der Flasche. Der Sturm darin hört zu.
+04c59306	Halbschatten
+65dc1171	Nach einem Ausweichen verlieren Gegner dich 1,5 s lang aus den Augen
+295a043f	+0,75 s pro Exemplar
+4c456961	Die Hälfte von etwas, auf der Suche nach seiner anderen Hälfte.
+ab683173	Leviathanwoge
+f6afcc54	Ein eingewechseltes Wesen schickt eine Welle aus, die Gegner wegstößt
+01496c9e	pro Exemplar eine breitere Welle
+b3d2b1bc	Die Bucht weiß noch, wo es nach Hause geht.
+908dd818	Geodenkern
+65b4d8ec	+20 % Verteidigung; Kristallsplitter werfen einen Teil jedes Treffers zurück
+8ca12475	Der älteste Kristall des Geodenwächters. Ein Wort ist darin hart geworden.
+61ae353e	Glas des Sammlers
+6451991d	+50 % Angriff
+1120dce4	+50 % pro Exemplar
+f2a623c6	Leer. Es will voll sein.
+5fcc4f6e	Kampffragen geben 3 s statt 5
+dc0a50b5	Hohle Glocke
+6d066b36	Alle Heilung × 2
+58767257	Sie läutet ohne einen Ton.
+dce5b4a9	Der Boden heilt dich nie
+a6d3ebdc	Glaslaterne
+8eadd8ad	Doppelter Schaden
+92d55809	Hell – und sehr zerbrechlich.
+0da2b3aa	Halbe Gesundheit (pro Exemplar noch einmal halbiert)
+b6af67a4	Flüsternde Karte
+523737de	Das ganze Gebiet ist auf der Karte zu sehen
+fa07d6d7	Sie verrät dir alles und verlangt ein bisschen zu viel.
+ae58c693	Truhen kosten 50 % mehr Buchstaben
+8fe1603f	Stillstein
+511c8e90	Gegner können ihren Spezialangriff nicht einsetzen
+377b91dc	Das Ei einer Stillmotte, kalt wie eine Münze.
+d2ecf306	Und du kannst deinen vierten Zug auch nicht einsetzen
+fb3833a5	Unbeschriebene Seite
+00179a59	+2 % Angriff für jeden in diesem Lauf besiegten Gegner
+059252f5	+2 % pro Gegner pro Exemplar
+ecb73ce9	Seiten füllen sich. Der Nebel auch.
+27dc02f8	Die Nebeluhr läuft 30 % schneller
+eea334df	Echo des Kiesels
+aa83a5bf	Jeder 5. Treffer richtet +60 % an
+cbe98a40	+60 % pro Exemplar
+0d592015	Der Kiesel, falsch erinnert – und besser.
+81455033	Echo der Feder
+5a1793da	Chance auszuweichen, und ein Ausweichen schickt den Treffer zurück
+2fb91576	Die Möwe hat sich an ihren Ruf erinnert, und jetzt schreit sie.
+19bcfc58	Echo des Kessels
+3584ad73	Nach jedem besiegten Gegner 2 % Heilung für jeden Gegner, der noch im Gebiet ist
+c634bc5b	+2 % pro Exemplar
+bd721cee	Der Kessel pfeift für alle, die noch da draußen sind.
+0d7b1f87	Echo des Schals
+a521c82f	Nach 6 s ohne Treffer richtet dein nächster Treffer +100 % an
+3c072861	Maes Schal, in einem Glas gestrickt. Enger.
+d8b797af	Echo des Zunders
+bd06dedf	Gehaltene Züge setzen den Gegner immer in Brand, und Brände halten 3-mal so lange
+e05603be	pro Exemplar ein heißerer Brand
+213f8255	Ein Funke, lange aufbewahrt.
+e34de069	Glutflasche
+ab03e119	30 % heilen
+30807349	Hazel füllt sie mit Suppe, aber es geht mit allem, was warm ist.
+5922f068	Sturmflasche
+8d03d531	Ein Blitz trifft den nächsten Gegner
+c0a9b663	Ein Gewitter, auf dem höchsten Turm verkorkt.
+e12c80cb	Nebelglocke
+42e49cd9	Der Nebel lichtet sich: 20 s lang ist die ganze Karte zu sehen
+b147f033	Vom Leuchtturm geläutet, als der Nebel kam. Niemand hat sie gehört.
+0ff41141	Muffle-Pfeife
+4e8f7d7a	Ein Muffle lässt dir eine Hinweiskarte da
+965c221c	Blas hinein, und jemand Kleines kommt mit einem Hinweis angerannt.
+fcc1b570	Sanduhr
+c4289a5f	Die Nebeluhr läuft 20 s lang langsamer
+1eb9fa00	Lous Stundenglas. Er sagt, der Sand rinnt langsamer, wenn man nicht hinschaut.
+0f5b85a2	Seil
+6dc9ea80	Verlass einen Kampf, der schlecht läuft
+c3aa1ab8	Jeder Fahrende bindet sich eins um. Man weiß nie, wo es nach Hause geht.
+6867e600	Relikt

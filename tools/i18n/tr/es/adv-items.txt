@@ -1,0 +1,193 @@
+# Adventure items: names, effects, lore lines, relics, the Item book (advitems.js, advbook-ui.js)
+b9881ac7	Aún sin encontrar
+3d83a94d	Vuelve a estar lista {0} s después de usarla
+91748f9e	Sustituye a cada {0} que llevas
+da4249ea	Visto, aún sin recoger
+e6ca3420	Reliquias
+8140ca84	Libro de objetos
+fadb8f88	{0} de {1} encontrados
+83858e92	1 expedición
+17134d21	{0} expediciones
+a119f600	expedición más profunda: 1 zona
+143d2083	expedición más profunda: {0} zonas
+86bd2087	el Coleccionista de Palabras, vencido una vez
+2a12f19e	el Coleccionista de Palabras, vencido {0} veces
+bfe09c62	Los objetos que encuentras en una expedición de Aventura se guardan aquí, con una línea de su historia.
+6809e874	Guardián
+f5214aa0	Un guijarro de río en un cordón, pulido por cien años de pulgares.
+9b88cc18	Curtida por la madre de Suri. «Piel gruesa, corazón cálido.»
+0a40add9	Tejidas con hierba de sauce. Recuerdan cada camino que han recorrido.
+971334ab	Una pluma de gaviota de la niebla, de antes de que olvidara su graznido.
+9720d0c9	De los hornos de las Fuentes de ascuas. Afila un movimiento como se afila una palabra: usándolo.
+ce7c094e	Una hoja de sauce siempre mojada por las salpicaduras.
+25c004c2	Ebb guarda una para la lámpara. Esta es la de repuesto.
+4104cfd4	Acércatela al oído: el mar dice tu nombre.
+97e68d02	Las polillas de dentro comen polvo, no palabras. Clem dice que son amigas.
+b4e31e48	La tejió Mae. «¡Ponte una bufanda!»
+9de5b6dc	Las botas de jardín de Clem. Quédate quieto el tiempo suficiente y echarán brotes.
+7e3416f3	Los secretos de Tuck, bien cosidos. Solo se escapa una pista.
+046e0c8a	La tinta del propio Coleccionista. Marca como suyo todo lo que toca.
+e6b67da5	Lo dibujó Lou hace mucho, antes de dejar de caminar.
+9fd1414c	La vieja tetera de viaje de Tuck. Aún silba las primeras notas de una canción.
+f0abe2b7	Caído de la casaca de heraldo de Bo. Las urracas lo siguen a todas partes.
+6315bbc6	Campana del eco
+d098c0b5	Los movimientos que se mantienen resuenan 0,5 s después con un 20 %
+fcb8c708	+20 % por copia
+1f16c724	La campana de las Minas del Eco. Responde con un instante de retraso.
+c6de1e33	Chaleco de espinas
+0e00e10a	El 15 % del daño que recibes vuelve al enemigo
+5456a452	+15 % por copia
+c7ed4d40	Cultivado, no cosido. Suri no quiere ni tocarlo.
+b7b11d09	Segundo aliento
+eaf992a1	Cuando una criatura cae debilitada, la siguiente entra con un escudo
+1fbf92c9	+20 % de su salud por copia
+905036cb	Un silbato de Caminante: un soplido y alguien viene corriendo.
+b051d67e	Tiza de glifos
+a3516af3	un glifo menos por copia (5, 4, 3...)
+700c27d1	Letras de los Muffles dibujadas en una pata. Se iluminan cuando aciertas.
+0ebd9c18	Farol del errante
+f4d6c8f6	Una carta de pista al empezar cada combate; recoger una cura un 5 %
+9dc0139a	+5 % de curación por copia
+65005292	Todo Caminante lleva uno. La luz es para el siguiente viajero.
+02d43a9f	Farol de niebla
+b348e6a7	Los morrales muestran el objeto que llevan dentro antes de abrirlos
+b76dbb2f	y el mapa los muestra, desde 2 copias
+c6cfb7e6	Su cristal se talló en la Gruta de cristal. A la niebla no le gusta el cristal.
+c29fb0cd	Cuerno del heraldo
+de60c842	Tras cada enemigo que vences: +25 % de velocidad y ataque durante 6 s
+c12714dd	3 s más por copia
+c6c708ec	El segundo mejor cuerno de Bo. «¡Oíd, oíd!»
+b898f222	Manos firmes
+ee798f06	Los momentos de apuntar duran 0,3 s más
+ae17fefe	+0,3 s por copia, hasta +1,2 s
+10a7bd8c	Los guantes de tallar de Dory. Mide dos veces.
+9bb72e4e	Agua de manantial
+9a108888	El suelo que cura cura el doble; el suelo que quema hace la mitad de daño
+4c50056b	otro × 2 por copia
+a0d47ed1	Agua del Manantial, llevada en una calabaza.
+0d4efa2d	Mochila del Caminante
+6ec7d911	A veces un morral trae dos objetos
+0182b6a5	La vieja mochila de Wick, remendada mil veces. Siempre queda sitio.
+dcd73aa4	Cinta de rebaja
+94c89f7a	Todo cuesta un 15 % menos de letras
+55b5caa9	Atada por Hollin. «Para un amigo del camino.»
+f264ab48	Bobina estática
+4210a69e	Tus golpes saltan a un segundo enemigo cercano con un 35 %
+484a8f40	+35 % por copia
+edbe60ad	Un resorte de la sirena del fuerte. Aún chisporrotea.
+34789e82	Pluma de fénix
+1c41c9c3	Una vez por zona, una criatura que iba a caer debilitada aguanta con un 40 % de salud
+bf39b1c8	una vez más por zona por copia
+10c255a1	La muda el pez fénix de la fuente termal, una vez cada siglo.
+c29209c7	Corona de tormenta
+7a55a3b4	Cada 4.º golpe invoca un rayo del 150 %
+d0ddae78	+100 % por copia
+6424d28c	La llevaba el capitán de la guardia en la torre más alta.
+77047c69	Escama de leviatán
+560e8d08	+40 % de salud; los golpes de menos del 5 % de tu salud no te hacen nada
+348e9bce	+40 % de salud por copia
+ec383194	Una escama del viejo guardián de la bahía. Está tibia, como una mano.
+d2462836	Cálamo del erudito
+20dac959	Cada tarjeta de verdad que respondes en esta expedición: +2 % a todas las estadísticas (hasta 30 tarjetas)
+0805b3d7	+2 % por tarjeta por copia
+657ca23d	La pluma con la que el Coleccionista escribió su primera lista. Te prefiere a ti.
+458bde7e	Sombra gemela
+1cb708a9	Cada movimiento lanza también una copia de sombra al 60 %
+66de40a3	+30 % por copia
+b6248f08	La mitad perdida de un Nasnas anda por ahí. ¿Será esta?
+fbae825f	Corazón de brasa
+7e13230a	Los enemigos en llamas arden el doble de rápido
+a02f4fb7	Lo que queda del lecho de carbón de una garrapata de ascuas, y aún late.
+eb4de550	Semilla de los siglos
+f994881d	En combate, curas un 1,5 % por segundo
+c1d5aaae	Del sauce más viejo de la cascada. Lo ha visto todo.
+dc8b8170	Halo lunar
+75b49634	Una vez por combate, con menos del 25 % de salud, el tiempo se ralentiza durante 2 s
+6a2b7b44	1 s más por copia
+96c0eea9	Los lirios lunares se cierran a tu alrededor como una mano.
+df1268f3	Espina de la Si'lat
+a57aed24	Cada 8 s, un golpe deja al enemigo enraizado durante 1 s
+894125e1	+0,5 s por copia
+0ed751b5	Dice tu nombre con la voz de ella. No contestes.
+3d5f4920	Rescoldo del Ifrit
+de868358	Los movimientos que se mantienen dejan una mancha de fuego
+4068429f	una mancha más caliente por copia
+d5a11dd5	Una miga de la primera llama. Quiere volver a casa, a la torre.
+fa0c0b14	Tapón del Marid
+907ab672	Los golpes que se mantienen aturden un momento al enemigo
+b535eb90	+0,3 s por copia
+94635b70	El tapón de la botella. La tormenta de dentro está escuchando.
+04c59306	Media sombra
+65dc1171	Tras esquivar, los enemigos te pierden de vista durante 1,5 s
+295a043f	+0,75 s por copia
+4c456961	La mitad de algo, que busca su otra mitad.
+ab683173	Estela del Leviatán
+f6afcc54	La criatura que entra al relevo lanza una ola que aparta a los enemigos
+01496c9e	una ola más ancha por copia
+b3d2b1bc	La bahía recuerda hacia dónde queda su casa.
+908dd818	Núcleo de geoda
+65b4d8ec	+20 % de defensa; unas esquirlas de cristal devuelven parte de cada golpe
+8ca12475	El cristal más antiguo del guardia. Dentro se ha endurecido una palabra.
+61ae353e	Tarro del Coleccionista
+6451991d	+50 % de ataque
+1120dce4	+50 % por copia
+f2a623c6	Vacío. Quiere estar lleno.
+5fcc4f6e	Las preguntas de combate dan 3 s, no 5
+dc0a50b5	Campana hueca
+6d066b36	Toda la curación × 2
+58767257	Suena sin hacer ningún ruido.
+dce5b4a9	El suelo nunca te cura
+a6d3ebdc	Farol de vidrio
+8eadd8ad	Daño doble
+92d55809	Brillante, y muy fácil de romper.
+0da2b3aa	La mitad de salud (otra vez a la mitad por copia)
+b6af67a4	Mapa susurrante
+523737de	Toda la zona aparece en el mapa
+fa07d6d7	Te lo cuenta todo, y pide un poco demasiado.
+ae58c693	Los cofres cuestan un 50 % más de letras
+8fe1603f	Piedra del silencio
+511c8e90	Los enemigos no pueden usar su ataque característico
+377b91dc	Un huevo de polilla del silencio, frío como una moneda.
+d2ecf306	Y tú tampoco puedes usar tu cuarto movimiento
+fb3833a5	Página sin escribir
+00179a59	+2 % de ataque por cada enemigo vencido en esta expedición
+059252f5	+2 % por enemigo por copia
+ecb73ce9	Las páginas se llenan. La niebla también.
+27dc02f8	El reloj de la niebla corre un 30 % más rápido
+eea334df	Eco del guijarro
+aa83a5bf	Cada 5.º golpe hace un +60 %
+cbe98a40	+60 % por copia
+0d592015	El guijarro, mal recordado, y mejor.
+81455033	Eco de la pluma
+5a1793da	Probabilidad de esquivar, y al esquivar devuelves el golpe
+2fb91576	La gaviota recordó su graznido, y ahora lo grita.
+19bcfc58	Eco de la tetera
+3584ad73	Tras cada enemigo que vences, curas un 2 % por cada enemigo que quede en la zona
+c634bc5b	+2 % por copia
+bd721cee	La tetera silba por todos los que aún siguen ahí fuera.
+0d7b1f87	Eco de la bufanda
+a521c82f	Tras 6 s sin que te toquen, tu siguiente golpe hace un +100 %
+3c072861	La bufanda de Mae, tejida dentro de un tarro. Más apretada.
+d8b797af	Eco de la yesca
+bd06dedf	Los movimientos que se mantienen siempre prenden fuego al enemigo, y las quemaduras duran 3 × más
+e05603be	una quemadura más intensa por copia
+213f8255	Una chispa, guardada mucho tiempo.
+e34de069	Frasco de brasero
+ab03e119	Cura un 30 %
+30807349	Hazel lo llena de sopa, pero funciona con cualquier cosa caliente.
+5922f068	Botella de tormenta
+8d03d531	Un rayo cae sobre el enemigo más cercano
+c0a9b663	Una tormenta eléctrica, embotellada en la torre más alta.
+e12c80cb	Campana de niebla
+42e49cd9	La niebla se despeja: todo el mapa se ve durante 20 s
+b147f033	La tocaron desde el faro cuando llegó la niebla. Nadie la oyó.
+0ff41141	Silbato Muffle
+4e8f7d7a	Un Muffle te deja una carta de pista
+965c221c	Sóplalo y alguien pequeñito vendrá corriendo con una pista.
+fcc1b570	Reloj de arena
+c4289a5f	El reloj de la niebla va más lento durante 20 s
+1eb9fa00	El reloj de arena de Lou. Dice que la arena cae más despacio cuando no miras.
+0f5b85a2	Cuerda
+6dc9ea80	Sal de un combate que va mal
+c3aa1ab8	Todo Caminante lleva una atada. Nunca se sabe hacia dónde queda casa.
+6867e600	Reliquia

@@ -1,0 +1,193 @@
+# Adventure items: names, effects, lore lines, relics, the Item book (advitems.js, advbook-ui.js)
+b9881ac7	Ainda não encontrado
+3d83a94d	Pronta de novo {0} s depois do uso
+91748f9e	Substitui cada {0} que você leva
+da4249ea	Visto, ainda não pego
+e6ca3420	Relíquias
+8140ca84	Livro de itens
+fadb8f88	{0} de {1} encontrados
+83858e92	1 expedição
+17134d21	{0} expedições
+a119f600	expedição mais funda: 1 área
+143d2083	expedição mais funda: {0} áreas
+86bd2087	o Colecionador de Palavras vencido uma vez
+2a12f19e	o Colecionador de Palavras vencido {0} vezes
+bfe09c62	Os itens que você encontra numa expedição de Aventura ficam guardados aqui, com uma linha da história deles.
+6809e874	Guardião
+f5214aa0	Uma pedrinha de rio num cordão, lisinha de cem anos de polegares.
+9b88cc18	Curtido pela mãe de Suri. “Couro grosso, coração quente.”
+0a40add9	Trançadas com capim de salgueiro. Elas se lembram de cada estrada por onde andaram.
+971334ab	Uma pena de gaivota da névoa, de antes de ela esquecer o seu grito.
+9720d0c9	Dos fornos das Fontes de brasa. Ela afia um golpe do jeito que se afia uma palavra: com o uso.
+ce7c094e	Uma folha de salgueiro sempre molhada de respingos.
+25c004c2	Ebb guarda um para a lamparina. Este é o reserva dela.
+4104cfd4	Encoste no ouvido: o mar diz o seu nome.
+97e68d02	As mariposas lá dentro comem poeira, não palavras. Clem diz que elas são amigas.
+b4e31e48	Foi Mae que tricotou. “Use um cachecol!”
+9de5b6dc	As botas de jardim de Clem. Fique parado por tempo suficiente e elas brotam.
+7e3416f3	Os segredos de Tuck, costurados bem fechados. Só escapa uma dica.
+046e0c8a	A tinta do próprio Colecionador. Marca como dele tudo o que toca.
+e6b67da5	Desenhado por Lou, há muito tempo, antes de ele parar de andar.
+9fd1414c	A velha chaleira de viagem de Tuck. Ainda assobia as primeiras notas de uma canção.
+f0abe2b7	Caiu do casaco de arauto de Bo. As pegas o seguem para qualquer lugar.
+6315bbc6	Sino do eco
+d098c0b5	Golpes segurados ressoam de novo 0,5 s depois, com 20%
+fcb8c708	+20% por cópia
+1f16c724	O sino das Minas do Eco. Ele responde com um instante de atraso.
+c6de1e33	Colete de espinhos
+0e00e10a	15% do dano que você recebe volta para o inimigo
+5456a452	+15% por cópia
+c7ed4d40	Cultivado, não costurado. Suri nem encosta nele.
+b7b11d09	Segundo fôlego
+eaf992a1	Quando uma criatura desmaia, a próxima entra com um escudo
+1fbf92c9	+20% da saúde dela por cópia
+905036cb	Um apito de Andarilho: um sopro e alguém vem correndo.
+b051d67e	Giz de glifos
+a3516af3	um glifo a menos por cópia (5, 4, 3...)
+700c27d1	Letras dos Muffles desenhadas numa pata. Elas acendem quando você acerta.
+0ebd9c18	Lanterna do errante
+f4d6c8f6	Uma carta de dica no começo de cada luta; pegar uma cura 5%
+9dc0139a	+5% de cura por cópia
+65005292	Todo Andarilho carrega uma. A luz é para o próximo viajante.
+02d43a9f	Lanterna da névoa
+b348e6a7	As bolsinhas mostram o item de dentro antes de você abri-las
+b76dbb2f	e o mapa as mostra, a partir de 2 cópias
+c6cfb7e6	O vidro dela foi polido na Gruta de cristal. A névoa não gosta de cristal.
+c29fb0cd	Trompa do arauto
+de60c842	Após cada inimigo vencido: +25% de velocidade e ataque por 6 s
+c12714dd	3 s a mais por cópia
+c6c708ec	A segunda melhor trompa de Bo. “Ouçam! Ouçam!”
+b898f222	Mãos firmes
+ee798f06	Os momentos de mira duram 0,3 s a mais
+ae17fefe	+0,3 s por cópia, até +1,2 s
+10a7bd8c	As luvas de entalhe de Dory. Meça duas vezes.
+9bb72e4e	Água da fonte
+9a108888	Chão que cura cura o dobro; chão que queima machuca a metade
+4c50056b	× 2 de novo por cópia
+a0d47ed1	Água da Nascente, levada numa cabaça.
+0d4efa2d	Mochila do Andarilho
+6ec7d911	Às vezes uma bolsinha traz dois itens
+0182b6a5	A velha mochila de Wick, remendada muitas vezes. Sempre cabe mais um.
+dcd73aa4	Fita da pechincha
+94c89f7a	Tudo custa 15% menos letras
+55b5caa9	Amarrada por Hollin. “Para um amigo da estrada.”
+f264ab48	Bobina estática
+4210a69e	Seus acertos pulam para um segundo inimigo próximo, com 35%
+484a8f40	+35% por cópia
+edbe60ad	Uma mola da sirene do forte. Ainda estala.
+34789e82	Pluma de fênix
+1c41c9c3	Uma vez por área, uma criatura que ia desmaiar continua de pé com 40% de saúde
+bf39b1c8	mais uma vez por área por cópia
+10c255a1	Solta pelo peixe-fênix da fonte termal, uma vez a cada século.
+c29209c7	Coroa da tempestade
+7a55a3b4	Todo 4º acerto chama um raio de 150%
+d0ddae78	+100% por cópia
+6424d28c	O capitão da guarda a usava na torre mais alta.
+77047c69	Escama de Leviatã
+560e8d08	+40% de saúde; acertos menores que 5% da sua saúde não fazem nada
+348e9bce	+40% de saúde por cópia
+ec383194	Uma escama do velho guardião da baía. É morna, como uma mão.
+d2462836	Pena do erudito
+20dac959	Cada cartão de verdade que você responde nesta expedição: +2% em todos os atributos (até 30 cartões)
+0805b3d7	+2% por cartão por cópia
+657ca23d	A pena com que o Colecionador escreveu sua primeira lista. Ela prefere você.
+458bde7e	Sombra gêmea
+1cb708a9	Cada golpe também dispara uma cópia de sombra com 60%
+66de40a3	+30% por cópia
+b6248f08	A metade perdida de um Nasnas anda por aí. Será esta?
+fbae825f	Coração de brasa
+7e13230a	Inimigos pegando fogo queimam duas vezes mais rápido
+a02f4fb7	O que restou do leito de carvão de um carrapato de brasa, e ainda bate.
+eb4de550	Semente das eras
+f994881d	Numa luta, cura 1,5% por segundo
+c1d5aaae	Do salgueiro mais velho da cascata. Ele já viu de tudo.
+dc8b8170	Halo da lua
+75b49634	Uma vez por luta, abaixo de 25% de saúde, o tempo desacelera por 2 s
+6a2b7b44	1 s a mais por cópia
+96c0eea9	Os lírios da lua se fecham ao seu redor como uma mão.
+df1268f3	Espinho da Si'lat
+a57aed24	A cada 8 s, um acerto prende o inimigo com raízes por 1 s
+894125e1	+0,5 s por cópia
+0ed751b5	Ele chama o seu nome com a voz dela. Não responda.
+3d5f4920	Tição do Ifrit
+de868358	Golpes segurados deixam uma mancha de fogo
+4068429f	uma mancha mais quente por cópia
+d5a11dd5	Um farelo da primeira chama. Ele quer voltar para casa, para a torre.
+fa0c0b14	Rolha do Marid
+907ab672	Acertos segurados atordoam o inimigo por um instante
+b535eb90	+0,3 s por cópia
+94635b70	A rolha da garrafa. A tempestade lá dentro está escutando.
+04c59306	Meia sombra
+65dc1171	Depois de desviar, os inimigos perdem você de vista por 1,5 s
+295a043f	+0,75 s por cópia
+4c456961	Metade de alguma coisa, procurando a outra metade.
+ab683173	Esteira do Leviatã
+f6afcc54	Uma criatura que entra em campo manda uma onda que empurra os inimigos para longe
+01496c9e	uma onda mais larga por cópia
+b3d2b1bc	A baía se lembra do caminho de casa.
+908dd818	Núcleo de geodo
+65b4d8ec	+20% de defesa; lascas de cristal devolvem parte de cada acerto
+8ca12475	O cristal mais antigo do guarda. Uma palavra endureceu lá dentro.
+61ae353e	Pote do Colecionador
+6451991d	+50% de ataque
+1120dce4	+50% por cópia
+f2a623c6	Vazio. Ele quer estar cheio.
+5fcc4f6e	As perguntas de batalha dão 3 s, não 5
+dc0a50b5	Sino oco
+6d066b36	Toda cura × 2
+58767257	Ele toca sem fazer som.
+dce5b4a9	O chão nunca cura você
+a6d3ebdc	Lanterna de vidro
+8eadd8ad	Dano dobrado
+92d55809	Brilhante, e muito fácil de quebrar.
+0da2b3aa	Metade da saúde (cai pela metade de novo por cópia)
+b6af67a4	Mapa sussurrante
+523737de	A área inteira aparece no mapa
+fa07d6d7	Ele conta tudo, e pede um pouco demais.
+ae58c693	Os baús custam 50% mais letras
+8fe1603f	Pedra do silêncio
+511c8e90	Os inimigos não podem usar o ataque característico deles
+377b91dc	Um ovo de mariposa do silêncio, frio como uma moeda.
+d2ecf306	Nem você pode usar o seu quarto golpe
+fb3833a5	Página não escrita
+00179a59	+2% de ataque para cada inimigo vencido nesta expedição
+059252f5	+2% por inimigo por cópia
+ecb73ce9	As páginas se enchem. A névoa também.
+27dc02f8	O relógio da névoa corre 30% mais rápido
+eea334df	Eco da pedrinha
+aa83a5bf	Todo 5º acerto causa +60%
+cbe98a40	+60% por cópia
+0d592015	A pedrinha, lembrada do jeito errado, e melhor.
+81455033	Eco da pena
+5a1793da	Uma chance de desviar, e desviar devolve o acerto
+2fb91576	A gaivota lembrou o seu grito, e agora berra.
+19bcfc58	Eco da chaleira
+3584ad73	Após cada inimigo vencido, cura 2% para cada inimigo que ainda está na área
+c634bc5b	+2% por cópia
+bd721cee	A chaleira assobia por todos que ainda estão lá fora.
+0d7b1f87	Eco do cachecol
+a521c82f	Após 6 s sem ser tocado, seu próximo acerto causa +100%
+3c072861	O cachecol de Mae, tricotado dentro de um pote. Mais apertado.
+d8b797af	Eco da pederneira
+bd06dedf	Golpes segurados sempre deixam o inimigo pegando fogo, e as queimaduras duram 3 × mais
+e05603be	uma queimadura mais forte por cópia
+213f8255	Uma faísca, guardada por muito tempo.
+e34de069	Cantil do braseiro
+ab03e119	Cura 30%
+30807349	Hazel enche de sopa, mas funciona com qualquer coisa quente.
+5922f068	Garrafa de tempestade
+8d03d531	Um raio cai no inimigo mais próximo
+c0a9b663	Uma tempestade de raios, arrolhada na torre mais alta.
+e12c80cb	Sino da névoa
+42e49cd9	A névoa se dissipa: o mapa inteiro aparece por 20 s
+b147f033	Tocado do farol quando a névoa chegou. Ninguém ouviu.
+0ff41141	Apito Muffle
+4e8f7d7a	Um Muffle deixa uma carta de dica para você
+965c221c	Sopre, e alguém pequenininho vem correndo com uma pista.
+fcc1b570	Ampulheta
+c4289a5f	O relógio da névoa desacelera por 20 s
+1eb9fa00	A ampulheta de Lou. Ele diz que a areia cai mais devagar quando você não está olhando.
+0f5b85a2	Corda
+6dc9ea80	Saia de uma luta que está indo mal
+c3aa1ab8	Todo Andarilho leva uma amarrada. Nunca se sabe para que lado fica a casa.
+6867e600	Relíquia

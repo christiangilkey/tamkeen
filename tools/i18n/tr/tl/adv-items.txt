@@ -1,0 +1,193 @@
+# Adventure items: names, effects, lore lines, relics, the Item book (advitems.js, advbook-ui.js)
+b9881ac7	Hindi pa nahahanap
+3d83a94d	Handa ulit {0} s matapos gamitin
+91748f9e	Pinapalitan ang bawat {0} na dala mo
+da4249ea	Nakita na, pero hindi pa nakukuha
+e6ca3420	Mga relikya
+8140ca84	Aklat ng Item
+fadb8f88	{0} sa {1} ang nahanap
+83858e92	1 lakbay
+17134d21	{0} lakbay
+a119f600	pinakamalayong lakbay: 1 lugar
+143d2083	pinakamalayong lakbay: {0} lugar
+86bd2087	natalo ang Tagapangolekta ng Salita nang isang beses
+2a12f19e	natalo ang Tagapangolekta ng Salita nang {0} beses
+bfe09c62	Dito itinatago ang mga item na nahahanap mo sa isang lakbay ng Pakikipagsapalaran, kasama ang isang linya ng kanilang kuwento.
+6809e874	Bantay
+f5214aa0	Isang batong-ilog sa tali, kinis na sa isandaang taon ng mga hinlalaki.
+9b88cc18	Kinulti ng nanay ni Suri. "Makapal na balat, mainit na puso."
+0a40add9	Hinabi mula sa damong willow. Naaalala nila ang bawat daang nilakaran nila.
+971334ab	Balahibo ng isang gaviota ng hamog, mula pa noong hindi pa nito nakakalimutan ang huni nito.
+9720d0c9	Mula sa mga pugon ng Bukal ng Baga. Hinahasa nito ang galaw gaya ng paghasa mo sa salita: sa paggamit.
+ce7c094e	Isang dahon ng willow na laging basa ng wisik.
+25c004c2	May isa si Ebb para sa lampara. Ito ang reserba niya.
+4104cfd4	Ilapit mo sa tainga: sinasabi ng dagat ang pangalan mo.
+97e68d02	Alikabok ang kinakain ng mga gamugamo rito, hindi salita. Sabi ni Clem, magkakaibigan daw sila.
+b4e31e48	Niniting ito ni Mae. "Magsuot ka ng alampay!"
+9de5b6dc	Ang mga botang panghardin ni Clem. Tumayo ka lang nang matagal, at uusbong sila.
+7e3416f3	Mga lihim ni Tuck, tinahing sarado. Pahiwatig lang ang nakakalabas.
+046e0c8a	Ang mismong tinta ng Tagapangolekta. Anumang madampian nito, minamarkahan nitong pag-aari niya.
+e6b67da5	Iginuhit ni Lou, noong unang panahon, bago siya tumigil sa paglalakad.
+9fd1414c	Ang lumang pambiyaheng takure ni Tuck. Sumisipol pa rin ito ng mga unang nota ng isang awit.
+f0abe2b7	Galing sa amerikana ni Bo na tagapagbalita. Sinusundan ito ng mga magpie kahit saan.
+6315bbc6	Kampana ng alingawngaw
+d098c0b5	Umuulit ang mga galaw na pinipindot nang matagal makalipas ang 0.5 s, sa lakas na 20%
+fcb8c708	+20% bawat kopya
+1f16c724	Ang kampana ng Minahan ng Alingawngaw. Sumasagot ito nang medyo huli.
+c6de1e33	Tsalekong may tinik
+0e00e10a	Bumabalik sa kalaban ang 15% ng pinsalang natatamo mo
+5456a452	+15% bawat kopya
+c7ed4d40	Pinatubo, hindi tinahi. Ayaw itong hawakan ni Suri.
+b7b11d09	Ikalawang hininga
+eaf992a1	Kapag nawalan ng malay ang isang nilalang, may kalasag ang susunod na papasok
+1fbf92c9	+20% ng buhay nito bawat kopya
+905036cb	Pito ng manlalakbay: isang ihip lang at may tatakbong darating.
+b051d67e	Tisa ng glyph
+a3516af3	isang glyph na mas kaunti bawat kopya (5, 4, 3...)
+700c27d1	Mga titik ng Muffle na iginuhit sa isang paa. Umiilaw ang mga ito kapag tama ka.
+0ebd9c18	Parol ng lagalag
+f4d6c8f6	Isang card ng pahiwatig sa simula ng bawat laban; nagpapagaling ng 5% ang pagpulot nito
+9dc0139a	+5% paggaling bawat kopya
+65005292	May dala nito ang bawat manlalakbay. Ang liwanag ay para sa susunod na maglalakbay.
+02d43a9f	Parol ng hamog
+b348e6a7	Ipinapakita ng mga bayong ang item sa loob bago mo pa buksan
+b76dbb2f	at ipinapakita sila ng mapa, mula 2 kopya
+c6cfb7e6	Kinikis ang salamin nito sa Yungib ng kristal. Ayaw ng hamog sa kristal.
+c29fb0cd	Tambuli ng tagapagbalita
+de60c842	Pagkatapos ng bawat kalabang natalo mo: +25% bilis at atake nang 6 s
+c12714dd	3 s na mas matagal bawat kopya
+c6c708ec	Ang pangalawang pinakamagandang tambuli ni Bo. "Makinig! Makinig!"
+b898f222	Matatag na kamay
+ee798f06	0.3 s na mas matagal ang mga sandali ng pag-asinta
+ae17fefe	+0.3 s bawat kopya, hanggang +1.2 s
+10a7bd8c	Mga guwantes ni Dory sa pag-uukit. Sukating makalawa.
+9bb72e4e	Tubig-bukal
+9a108888	Doble ang paggaling sa lupang nagpapagaling; kalahati lang ang sakit ng nasusunog na lupa
+4c50056b	× 2 ulit bawat kopya
+a0d47ed1	Tubig mula sa Bukal, dala sa isang upo.
+0d4efa2d	Balutan ng manlalakbay
+6ec7d911	Minsan may dalawang item ang isang bayong
+0182b6a5	Lumang balutan ni Wick, ilang ulit nang tinagpian. Laging may puwang pa.
+dcd73aa4	Laso ng tawad
+94c89f7a	15% na mas kaunting titik ang halaga ng lahat
+55b5caa9	Itinali ni Hollin. "Para sa isang kaibigan sa daan."
+f264ab48	Likaw ng kuryente
+4210a69e	Tumatalon ang mga tama mo sa pangalawang kalabang malapit, sa lakas na 35%
+484a8f40	+35% bawat kopya
+edbe60ad	Isang muwelye mula sa tambuling panghudyat ng kuta. Kumikislap-kislap pa rin ito.
+34789e82	Balahibo ng phoenix
+1c41c9c3	Isang beses bawat lugar, ang nilalang na mawawalan na sana ng malay ay mananatiling nakatayo nang may 40% buhay
+bf39b1c8	isa pang beses bawat lugar, bawat kopya
+10c255a1	Inilaglag ng isdang phoenix ng mainit na bukal, minsan sa isang siglo.
+c29209c7	Korona ng bagyo
+7a55a3b4	Bawat ika-4 na tama ay tumatawag ng kidlat na 150%
+d0ddae78	+100% bawat kopya
+6424d28c	Suot ito ng kapitan ng mga tanod sa pinakamataas na tore.
+77047c69	Kaliskis ng leviathan
+560e8d08	+40% buhay; walang epekto ang mga tamang mas mababa sa 5% ng buhay mo
+348e9bce	+40% buhay bawat kopya
+ec383194	Isang kaliskis ng matandang bantay ng look. Mainit ito, gaya ng kamay.
+d2462836	Pluma ng iskolar
+20dac959	Bawat totoong card na nasagot mo sa lakbay na ito: +2% sa lahat ng stat (hanggang 30 card)
+0805b3d7	+2% bawat card, bawat kopya
+657ca23d	Ang plumang ginamit ng Tagapangolekta sa una niyang listahan. Mas gusto ka nito.
+458bde7e	Kambal na anino
+1cb708a9	Bawat galaw ay nagpapalipad din ng aninong kopya na 60%
+66de40a3	+30% bawat kopya
+b6248f08	Nasa labas pa ang nawawalang kalahati ng isang Nasnas. Ito na kaya iyon?
+fbae825f	Puso ng baga
+7e13230a	Dalawang beses na mas mabilis masunog ang mga nasusunog na kalaban
+a02f4fb7	Ang natira sa higaang-uling ng isang garapatang baga, at tumitibok pa rin.
+eb4de550	Binhi ng mga panahon
+f994881d	Sa laban, gumaling nang 1.5% bawat segundo
+c1d5aaae	Mula sa pinakamatandang willow sa talon. Nakita na nito ang lahat.
+dc8b8170	Halo ng buwan
+75b49634	Isang beses bawat laban, kapag mas mababa sa 25% ang buhay, bumabagal ang oras nang 2 s
+6a2b7b44	1 s na mas matagal bawat kopya
+96c0eea9	Sumasara sa paligid mo ang mga liryo ng buwan, gaya ng isang kamay.
+df1268f3	Tinik ng Si'lat
+a57aed24	Bawat 8 s, hindi makagalaw ang kalaban nang 1 s dahil sa isang tama
+894125e1	+0.5 s bawat kopya
+0ed751b5	Tinatawag nito ang pangalan mo sa boses niya. Huwag kang sasagot.
+3d5f4920	Baga ng Ifrit
+de868358	Nag-iiwan ng tagpi ng apoy ang mga galaw na pinipindot nang matagal
+4068429f	mas mainit na tagpi bawat kopya
+d5a11dd5	Isang mumo ng unang apoy. Gusto nitong umuwi sa tore.
+fa0c0b14	Tapon ng Marid
+907ab672	Saglit na nahihilo ang kalaban sa mga tamang pinipindot nang matagal
+b535eb90	+0.3 s bawat kopya
+94635b70	Ang tapon ng bote. Nakikinig ang bagyo sa loob.
+04c59306	Kalahating anino
+65dc1171	Pagkatapos umiwas, hindi ka makikita ng mga kalaban nang 1.5 s
+295a043f	+0.75 s bawat kopya
+4c456961	Kalahati ng isang bagay, hinahanap ang kabilang kalahati nito.
+ab683173	Daluyong ng leviathan
+f6afcc54	Nagpapadala ng alon ang nilalang na papasok, at itinutulak nito palayo ang mga kalaban
+01496c9e	mas malapad na alon bawat kopya
+b3d2b1bc	Naaalala ng look kung saan ang daan pauwi.
+908dd818	Ubod ng geode
+65b4d8ec	+20% depensa; ibinabalik ng mga piraso ng kristal ang bahagi ng bawat tama
+8ca12475	Ang pinakamatandang kristal ng Bantay ng geode. May salitang tumigas sa loob nito.
+61ae353e	Garapon ng Tagapangolekta
+6451991d	+50% atake
+1120dce4	+50% bawat kopya
+f2a623c6	Walang laman. Gusto nitong mapuno.
+5fcc4f6e	3 s ang ibinibigay ng mga tanong sa laban, hindi 5
+dc0a50b5	Hungkag na kampana
+6d066b36	Lahat ng paggaling × 2
+58767257	Tumutunog ito nang walang tunog.
+dce5b4a9	Hindi ka kailanman pinapagaling ng lupa
+a6d3ebdc	Parol na salamin
+8eadd8ad	Dobleng pinsala
+92d55809	Maliwanag, at napakadaling mabasag.
+0da2b3aa	Kalahating buhay (hinahati ulit bawat kopya)
+b6af67a4	Bumubulong na mapa
+523737de	Makikita sa mapa ang buong lugar
+fa07d6d7	Sinasabi nito sa iyo ang lahat, at medyo sobra ang hinihingi nito.
+ae58c693	50% na mas maraming titik ang halaga ng mga kaban
+8fe1603f	Batong pampatahimik
+511c8e90	Hindi magamit ng mga kalaban ang natatangi nilang atake
+377b91dc	Itlog ng isang gamugamong pampatahimik, kasinlamig ng barya.
+d2ecf306	At hindi mo rin magagamit ang ikaapat mong galaw
+fb3833a5	Pahinang hindi pa nasusulatan
+00179a59	+2% atake sa bawat kalabang natalo sa lakbay na ito
+059252f5	+2% bawat kalaban, bawat kopya
+ecb73ce9	Napupuno ang mga pahina. Ganoon din ang hamog.
+27dc02f8	30% na mas mabilis ang takbo ng orasan ng hamog
+eea334df	Alingawngaw ng bato
+aa83a5bf	Bawat ika-5 tama ay may +60%
+cbe98a40	+60% bawat kopya
+0d592015	Ang bato, mali ang pagkakaalala, at mas maganda pa.
+81455033	Alingawngaw ng balahibo
+5a1793da	Tsansang makaiwas, at ibinabalik ng pag-iwas ang tama
+2fb91576	Naalala ng gaviota ang huni nito, at ngayon ay sumisigaw na ito.
+19bcfc58	Alingawngaw ng takure
+3584ad73	Pagkatapos ng bawat kalabang natalo mo, gumaling nang 2% para sa bawat kalabang nasa lugar pa
+c634bc5b	+2% bawat kopya
+bd721cee	Sumisipol ang takure para sa lahat ng nasa labas pa.
+0d7b1f87	Alingawngaw ng alampay
+a521c82f	Pagkatapos ng 6 s na walang tama, may +100% ang susunod mong tama
+3c072861	Alampay ni Mae, niniting sa loob ng garapon. Mas masikip.
+d8b797af	Alingawngaw ng pansindi
+bd06dedf	Laging sinusunog ng mga galaw na pinipindot nang matagal ang kalaban, at 3 × mas matagal ang paso
+e05603be	mas mainit na paso bawat kopya
+213f8255	Isang kislap, matagal nang iniingatan.
+e34de069	Prasko ng brasero
+ab03e119	Gumaling nang 30%
+30807349	Sinasalinan ito ni Hazel ng sabaw, pero gumagana ito sa kahit anong mainit.
+5922f068	Bote ng bagyo
+8d03d531	Tinatamaan ng kidlat ang pinakamalapit na kalaban
+c0a9b663	Isang bagyong may kulog, tinapunan sa pinakamataas na tore.
+e12c80cb	Kampana ng hamog
+42e49cd9	Lumilinaw ang hamog: makikita ang buong mapa nang 20 s
+b147f033	Pinatunog mula sa parola nang dumating ang hamog. Walang nakarinig.
+0ff41141	Pito ng Muffle
+4e8f7d7a	Inihuhulog sa iyo ng isang Muffle ang isang card ng pahiwatig
+965c221c	Hipan mo, at may maliit na tatakbo papunta sa iyo dala ang isang pahiwatig.
+fcc1b570	Orasang buhangin
+c4289a5f	Bumabagal ang orasan ng hamog nang 20 s
+1eb9fa00	Orasang buhangin ni Lou. Sabi niya, mas mabagal daw dumaloy ang buhangin kapag hindi ka nakatingin.
+0f5b85a2	Lubid
+6dc9ea80	Umalis sa labang hindi maganda ang takbo
+c3aa1ab8	Bawat manlalakbay ay may nakataling isa. Hindi mo alam kung saan ang daan pauwi.
+6867e600	Relikya

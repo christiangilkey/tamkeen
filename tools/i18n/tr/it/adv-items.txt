@@ -1,0 +1,193 @@
+# Adventure items: names, effects, lore lines, relics, the Item book (advitems.js, advbook-ui.js)
+b9881ac7	Non ancora trovato
+3d83a94d	Di nuovo pronta {0} s dopo l'uso
+91748f9e	Sostituisce ogni {0} che porti
+da4249ea	Visto, non ancora preso
+e6ca3420	Reliquie
+8140ca84	Libro degli oggetti
+fadb8f88	{0} su {1} trovati
+83858e92	1 spedizione
+17134d21	{0} spedizioni
+a119f600	spedizione più profonda: 1 zona
+143d2083	spedizione più profonda: {0} zone
+86bd2087	il Collezionista di Parole sconfitto una volta
+2a12f19e	il Collezionista di Parole sconfitto {0} volte
+bfe09c62	Gli oggetti che trovi in una spedizione di Avventura restano qui, con una riga della loro storia.
+6809e874	Guardiano
+f5214aa0	Un sassolino di fiume su un cordino, levigato da cent'anni di pollici.
+9b88cc18	Conciata dalla madre di Suri. «Pelle spessa, cuore caldo.»
+0a40add9	Intrecciati con erba di salice. Ricordano ogni strada che hanno percorso.
+971334ab	Una piuma di gabbiano della nebbia, di prima che dimenticasse il suo verso.
+9720d0c9	Dalle fornaci delle Sorgenti di brace. Affila una mossa come si affila una parola: usandola.
+ce7c094e	Una foglia di salice sempre bagnata di spruzzi.
+25c004c2	Ebb ne tiene uno per la lampada. Questo è quello di scorta.
+4104cfd4	Avvicinala all'orecchio: il mare dice il tuo nome.
+97e68d02	Le falene dentro mangiano polvere, non parole. Clem dice che sono amiche.
+b4e31e48	L'ha fatta a maglia Mae. «Mettiti la sciarpa!»
+9de5b6dc	Gli stivali da giardino di Clem. Resta fermo abbastanza a lungo e germogliano.
+7e3416f3	I segreti di Tuck, cuciti stretti. Ne esce solo un suggerimento.
+046e0c8a	L'inchiostro del Collezionista in persona. Segna come suo tutto ciò che tocca.
+e6b67da5	Disegnata da Lou, tanto tempo fa, prima che smettesse di camminare.
+9fd1414c	Il vecchio bollitore da viaggio di Tuck. Fischia ancora le prime note di una canzone.
+f0abe2b7	Caduto dalla giubba da araldo di Bo. Le gazze lo seguono ovunque.
+6315bbc6	Campana dell'eco
+d098c0b5	Le mosse tenute premute risuonano di nuovo 0,5 s dopo, al 20%
+fcb8c708	+20% per copia
+1f16c724	La campana delle Miniere dell'Eco. Risponde con un attimo di ritardo.
+c6de1e33	Gilet di spine
+0e00e10a	Il 15% dei danni che subisci torna al nemico
+5456a452	+15% per copia
+c7ed4d40	Cresciuto, non cucito. Suri non vuole nemmeno toccarlo.
+b7b11d09	Secondo fiato
+eaf992a1	Quando una creatura va KO, la successiva entra con uno scudo
+1fbf92c9	+20% della sua salute per copia
+905036cb	Un fischietto da Viandante: un soffio e qualcuno arriva di corsa.
+b051d67e	Gesso dei glifi
+a3516af3	un glifo in meno per copia (5, 4, 3...)
+700c27d1	Lettere dei Muffle disegnate su una zampa. Si illuminano quando rispondi giusto.
+0ebd9c18	Lanterna del girovago
+f4d6c8f6	Una carta suggerimento all'inizio di ogni scontro; raccoglierne una cura del 5%
+9dc0139a	+5% di cura per copia
+65005292	Ogni Viandante ne porta una. La luce è per il prossimo viaggiatore.
+02d43a9f	Lanterna della nebbia
+b348e6a7	Le bisacce mostrano l'oggetto che contengono prima che tu le apra
+b76dbb2f	e la mappa le mostra, da 2 copie
+c6cfb7e6	Il suo vetro è stato molato nella Grotta di cristallo. Alla nebbia il cristallo non piace.
+c29fb0cd	Corno dell'araldo
+de60c842	Dopo ogni nemico sconfitto: +25% di velocità e attacco per 6 s
+c12714dd	3 s in più per copia
+c6c708ec	Il secondo corno migliore di Bo. «Udite! Udite!»
+b898f222	Mani ferme
+ee798f06	I momenti di mira durano 0,3 s in più
+ae17fefe	+0,3 s per copia, fino a +1,2 s
+10a7bd8c	I guanti da intaglio di Dory. Misura due volte.
+9bb72e4e	Acqua di sorgente
+9a108888	Il terreno che cura cura il doppio; il terreno che brucia fa metà danno
+4c50056b	di nuovo × 2 per copia
+a0d47ed1	Acqua della Sorgente, portata in una zucca.
+0d4efa2d	Zaino del Viandante
+6ec7d911	A volte una bisaccia contiene due oggetti
+0182b6a5	Il vecchio zaino di Wick, rattoppato mille volte. C'è sempre posto.
+dcd73aa4	Nastro dell'affare
+94c89f7a	Tutto costa il 15% di lettere in meno
+55b5caa9	Legato da Hollin. «Per un amico della strada.»
+f264ab48	Bobina statica
+4210a69e	I tuoi colpi saltano su un secondo nemico vicino, al 35%
+484a8f40	+35% per copia
+edbe60ad	Una molla della sirena del forte. Crepita ancora.
+34789e82	Piuma di fenice
+1c41c9c3	Una volta per zona, una creatura che andrebbe KO resta in piedi con il 40% di salute
+bf39b1c8	una volta in più per zona per copia
+10c255a1	Persa dal pesce fenice della sorgente calda, una volta ogni secolo.
+c29209c7	Corona della tempesta
+7a55a3b4	Ogni 4° colpo richiama un fulmine al 150%
+d0ddae78	+100% per copia
+6424d28c	La portava il capitano delle sentinelle sulla torre più alta.
+77047c69	Scaglia di Leviatano
+560e8d08	+40% di salute; i colpi inferiori al 5% della tua salute non ti fanno nulla
+348e9bce	+40% di salute per copia
+ec383194	Una scaglia del vecchio guardiano della baia. È tiepida, come una mano.
+d2462836	Penna dello studioso
+20dac959	Ogni carta vera a cui rispondi in questa spedizione: +2% a tutte le statistiche (fino a 30 carte)
+0805b3d7	+2% per carta per copia
+657ca23d	La penna con cui il Collezionista scrisse la sua prima lista. Preferisce te.
+458bde7e	Ombra gemella
+1cb708a9	Ogni mossa lancia anche una copia d'ombra al 60%
+66de40a3	+30% per copia
+b6248f08	La metà mancante di un Nasnas è là fuori, da qualche parte. Che sia questa?
+fbae825f	Cuore di brace
+7e13230a	I nemici in fiamme bruciano due volte più in fretta
+a02f4fb7	Ciò che resta del letto di carboni di una zecca di brace, e batte ancora.
+eb4de550	Seme delle ere
+f994881d	In uno scontro, cura dell'1,5% al secondo
+c1d5aaae	Dal salice più vecchio della cascata. Ha visto tutto.
+dc8b8170	Alone lunare
+75b49634	Una volta per scontro, sotto il 25% di salute, il tempo rallenta per 2 s
+6a2b7b44	1 s in più per copia
+96c0eea9	I gigli lunari si chiudono intorno a te come una mano.
+df1268f3	Spina della Si'lat
+a57aed24	Ogni 8 s, un colpo inchioda il nemico con le radici per 1 s
+894125e1	+0,5 s per copia
+0ed751b5	Chiama il tuo nome con la voce di lei. Non rispondere.
+3d5f4920	Tizzone dell'Ifrit
+de868358	Le mosse tenute premute lasciano una chiazza di fuoco
+4068429f	una chiazza più calda per copia
+d5a11dd5	Una briciola della prima fiamma. Vuole tornare a casa, alla torre.
+fa0c0b14	Tappo del Marid
+907ab672	I colpi tenuti premuti stordiscono brevemente il nemico
+b535eb90	+0,3 s per copia
+94635b70	Il tappo della bottiglia. La tempesta là dentro sta ascoltando.
+04c59306	Mezz'ombra
+65dc1171	Dopo una schivata, i nemici ti perdono di vista per 1,5 s
+295a043f	+0,75 s per copia
+4c456961	La metà di qualcosa, in cerca della sua altra metà.
+ab683173	Scia del Leviatano
+f6afcc54	Una creatura che entra in campo manda un'onda che respinge i nemici
+01496c9e	un'onda più ampia per copia
+b3d2b1bc	La baia ricorda la strada di casa.
+908dd818	Nucleo di geode
+65b4d8ec	+20% di difesa; schegge di cristallo rimandano indietro parte di ogni colpo
+8ca12475	Il cristallo più antico del custode. Dentro, una parola si è indurita.
+61ae353e	Barattolo del Collezionista
+6451991d	+50% di attacco
+1120dce4	+50% per copia
+f2a623c6	Vuoto. Vuole essere pieno.
+5fcc4f6e	Le domande in battaglia danno 3 s, non 5
+dc0a50b5	Campana cava
+6d066b36	Tutte le cure × 2
+58767257	Suona senza fare rumore.
+dce5b4a9	Il terreno non ti cura mai
+a6d3ebdc	Lanterna di vetro
+8eadd8ad	Danni doppi
+92d55809	Luminosa, e facilissima da rompere.
+0da2b3aa	Metà salute (dimezzata ancora per copia)
+b6af67a4	Mappa sussurrante
+523737de	Tutta la zona appare sulla mappa
+fa07d6d7	Ti dice tutto, e chiede un po' troppo.
+ae58c693	I forzieri costano il 50% di lettere in più
+8fe1603f	Pietra del silenzio
+511c8e90	I nemici non possono usare il loro attacco caratteristico
+377b91dc	Un uovo di falena del silenzio, freddo come una moneta.
+d2ecf306	E nemmeno tu puoi usare la tua quarta mossa
+fb3833a5	Pagina non scritta
+00179a59	+2% di attacco per ogni nemico sconfitto in questa spedizione
+059252f5	+2% per nemico per copia
+ecb73ce9	Le pagine si riempiono. Anche la nebbia.
+27dc02f8	L'orologio della nebbia corre il 30% più veloce
+eea334df	Eco del sassolino
+aa83a5bf	Ogni 5° colpo fa +60%
+cbe98a40	+60% per copia
+0d592015	Il sassolino, ricordato male, e meglio.
+81455033	Eco della piuma
+5a1793da	Una probabilità di schivare, e una schivata rimanda indietro il colpo
+2fb91576	Il gabbiano si è ricordato il suo verso, e ora lo grida.
+19bcfc58	Eco del bollitore
+3584ad73	Dopo ogni nemico sconfitto, cura del 2% per ogni nemico ancora nella zona
+c634bc5b	+2% per copia
+bd721cee	Il bollitore fischia per tutti quelli che sono ancora là fuori.
+0d7b1f87	Eco della sciarpa
+a521c82f	Dopo 6 s senza essere colpito, il tuo prossimo colpo fa +100%
+3c072861	La sciarpa di Mae, lavorata a maglia dentro un barattolo. Più stretta.
+d8b797af	Eco dell'acciarino
+bd06dedf	Le mosse tenute premute danno sempre fuoco al nemico, e le bruciature durano 3 × di più
+e05603be	una bruciatura più forte per copia
+213f8255	Una scintilla, conservata a lungo.
+e34de069	Fiaschetta del braciere
+ab03e119	Cura del 30%
+30807349	Hazel la riempie di zuppa, ma funziona con qualunque cosa calda.
+5922f068	Bottiglia della tempesta
+8d03d531	Un fulmine colpisce il nemico più vicino
+c0a9b663	Un temporale, tappato in bottiglia sulla torre più alta.
+e12c80cb	Campana della nebbia
+42e49cd9	La nebbia si dirada: tutta la mappa si vede per 20 s
+b147f033	Suonata dal faro quando arrivò la nebbia. Nessuno la sentì.
+0ff41141	Fischietto Muffle
+4e8f7d7a	Un Muffle ti lascia una carta suggerimento
+965c221c	Soffiaci dentro, e qualcuno di piccolo arriva di corsa con un indizio.
+fcc1b570	Clessidra
+c4289a5f	L'orologio della nebbia rallenta per 20 s
+1eb9fa00	La clessidra di Lou. Dice che la sabbia scende più piano quando non guardi.
+0f5b85a2	Corda
+6dc9ea80	Esci da uno scontro che si mette male
+c3aa1ab8	Ogni Viandante ne lega una alla cintura. Non si sa mai da che parte sia casa.
+6867e600	Reliquia
