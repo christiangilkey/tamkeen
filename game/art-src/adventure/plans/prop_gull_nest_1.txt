@@ -1,0 +1,32 @@
+# A Fog-gull's nest with two eggs and sea glass
+SIZE 16 16
+A=#2e222f
+B=#2e222f6e
+C=#30e1b9
+D=#45293f
+E=#676633
+F=#694f62
+G=#7f708a
+H=#8ff8e2
+I=#966c6c
+J=#9babb2
+K=#ab947a
+L=#c7dcd0
+M=#cd683d
+N=#ffffff
+................
+................
+................
+................
+................
+................
+.......AA.....A.
+......ANNAA.AADA
+..AAAALGANLADIA.
+.ADKLILLJJGJAA..
+..AKDIIIDIIICH..
+..ALMIDIIEDMFA..
+.AKEDMIEDFMFDFA.
+.ADFFFDFFFDFFFA.
+..AAAAAAAAAAAABB
+...BBBBBBBBBBBB.

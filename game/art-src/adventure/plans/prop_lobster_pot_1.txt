@@ -1,0 +1,28 @@
+# Lobster pot, look 1 of 2
+SIZE 16 16
+A=#2e222f
+B=#2e222f6e
+C=#45293f
+D=#694f62
+E=#6e2727
+F=#966c6c
+G=#9e4539
+H=#ab947a
+I=#cd683d
+J=#fbb954
+................
+................
+................
+................
+................
+.....AAAAA...AA.
+....AHHCHHA.AIIA
+...ACFACAFCAIAGA
+..AHCADCDACFAAJI
+..AHCFADAFCCAAIE
+..ACCCCCCCCCA.AA
+.AHFCFFCFFCDDA..
+.AHFCFFCDCCDCA..
+.ACCCCCCCCCCCA..
+..AAAAAAAAAAABBB
+...BBBBBBBBBBBB.

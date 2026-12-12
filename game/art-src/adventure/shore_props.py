@@ -159,8 +159,392 @@ def old_harbour():
     return render((g, fixed, (37.0, 77.0, 28.0, 2.6)), parts, "KLIEPQBARSvw")
 
 
+# ================================================================ the shore's props (brief section 1). Each cell keeps
+# its feet near the bottom with its own soft shadow below to the right, like the props it stands among.
+ROCK = "2e222f 3e3546 625565 7f708a 9babb2"                         # black wreck-rock, wet
+BLEACH = "694f62 966c6c ab947a c7dcd0"                              # driftwood, bleached by sun and salt
+ROPE = "7a3045 9e4539 cd683d e6904e"                                # hemp rope, tarred brown
+HULL = "323353 0b5e65 0b8a8f 0eaf9b"                                # the boats' old teal paint
+NETC = ("#966c6c", "#ab947a")
+GLINT, BARN_D = "#c7dcd0", "#9babb2"
+DROP = ("#ffffff", "#c7dcd0")                                       # a gull's droppings on its perch
+
+
+def canvas(W, H):
+    return [["."] * W for _ in range(H)], {}
+
+
+def putter(g):
+    H, W = len(g), len(g[0])
+
+    def put(x, y, ch):
+        if 0 <= x < W and 0 <= y < H:
+            g[y][x] = ch
+    return put
+
+
+def line(put, a, b, ch):
+    (x0, y0), (x1, y1) = a, b
+    n = max(abs(x1 - x0), abs(y1 - y0), 1)
+    for i in range(n + 1):
+        put(round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n), ch)
+
+
+def blob(put, top, x0, bot, ch):
+    """A silhouette from its top edge: top[i] is the first row of column x0 + i, down to bot."""
+    for i, t in enumerate(top):
+        for y in range(t, bot + 1):
+            put(x0 + i, y, ch)
+
+
+def droppings(fixed, g, pts):
+    for k, (x, y) in enumerate(pts):
+        if g[y][x] != ".":
+            fixed[(x, y)] = DROP[k % 2]
+
+
+def barnacles(fixed, g, pts):
+    for k, (x, y) in enumerate(pts):
+        if g[y][x] != ".":
+            fixed[(x, y)] = GLINT if k % 3 else BARN_D
+
+
+def tide(fixed, g, y, chars, x0=0, x1=None):
+    x1 = len(g[0]) if x1 is None else x1
+    for x in range(x0, x1):
+        if g[y][x] in chars:
+            fixed[(x, y)] = ALGAE2
+        if y + 1 < len(g) and g[y + 1][x] in chars:
+            fixed[(x, y + 1)] = ALGAE
+
+
+# --- prop_mooring_post: 16 x 32. A sea-bleached oak post with an iron cap, a hemp rope wound round it with a slack
+# loop and a frayed end, a green tide line and barnacles low down; the gulls' perch (droppings, a feather at its foot).
+def mooring_post():
+    g, fixed = canvas(16, 32)
+    put = putter(g)
+    for y in range(5, 29):
+        a, b = 5 - (y >= 26) - (y >= 28), 10 + (y >= 27)
+        if y == 5:
+            a, b = 6, 9
+        for x in range(a, b + 1):
+            put(x, y, "P")
+    for x in range(5, 11):
+        put(x, 7, "I"); put(x, 8, "I")
+    for y in (14, 15):
+        for x in range(4, 12):
+            put(x, y, "r")
+    for k in range(8):                                                # the mooring line, off to a boat
+        put(12 + k // 3, 15 + k, "r")
+    for x in range(4, 12):
+        for y in (14, 15):
+            if (x + y) % 3 == 0:
+                fixed[(x, y)] = "#7a3045"                             # the twist of the strands
+    for x, y in ((6, 7), (9, 8), (7, 8)):
+        fixed[(x, y)] = "#9e4539"                                     # rust on the cap
+    for x, y in ((7, 11), (8, 18), (6, 22), (9, 24), (7, 19), (8, 12)):
+        fixed[(x, y)] = "#694f62"                                     # cracks in the grain
+    droppings(fixed, g, [(7, 5), (8, 5), (8, 6), (9, 6), (8, 9), (8, 10)])
+    tide(fixed, g, 22, "P")
+    barnacles(fixed, g, [(5, 25), (6, 26), (10, 24), (9, 26), (4, 27), (7, 27), (10, 27)])
+    for x, y in ((12, 27), (13, 27), (14, 26)):
+        put(x, y, "f")                                                # a grey gull feather on the sand
+    parts = dict(P=(BLEACH, 2, 1.0, 0.6), I=(IRON, 1, 0.6, 0), r=(ROPE, 2, 0.6, 0.3), f=(BLEACH, 3, 0.3, 0))
+    return render((g, fixed, (9.0, 29.6, 6.0, 1.6)), parts, "frIP")
+
+
+# --- prop_harbour_stump: 16 x 32. What is left of a harbour bollard: a squat stump of cut stone, its top broken, an
+# iron mooring ring rusting on its face, kelp thrown over it, droppings where the gulls stand.
+def harbour_stump():
+    g, fixed = canvas(16, 32)
+    put = putter(g)
+    blob(put, [21, 19, 17, 16, 16, 17, 18, 17, 16, 17, 19, 21], 2, 28, "S")
+    for x in (1, 14):
+        put(x, 27, "S"); put(x, 28, "S")
+    for x, y in ((9, 21), (10, 21), (8, 22), (11, 22), (8, 23), (11, 23), (9, 24), (10, 24)):
+        put(x, y, "O")                                                # the iron mooring ring, hanging off its staple
+    put(9, 20, "O"); put(10, 20, "O")
+    rows = ["".join(r) for r in g]
+    for y in range(32):
+        for x in range(16):
+            if rows[y][x] == "S" and (y in (20, 26) or (y < 26 and x == 5 and y > 20) or (y > 26 and x == 9)):
+                fixed[(x, y)] = MORTAR
+    for x, y in ((9, 22), (10, 22), (9, 23), (10, 23)):
+        fixed[(x, y)] = "#3e3546"                                     # stone seen through the ring
+    fixed[(11, 23)] = "#9e4539"; fixed[(8, 22)] = "#9e4539"           # rust
+    for x, y, n in ((3, 19, 5), (4, 17, 3), (5, 16, 2), (12, 18, 6), (11, 17, 2)):
+        for k in range(n):
+            put(x - (k > 2), y + k, "K")
+    droppings(fixed, g, [(7, 17), (8, 17), (8, 18), (5, 18), (10, 18)])
+    tide(fixed, g, 24, "S", 0, 5)
+    tide(fixed, g, 24, "S", 11, 16)
+    barnacles(fixed, g, [(3, 26), (4, 27), (12, 26), (11, 28), (13, 27), (2, 25)])
+    parts = dict(S=(STONE, 2, 1.1, 0.6), O=(IRON, 1, 0.6, 0), K=(KELP, 1, 0.8, 0.5))
+    return render((g, fixed, (8.6, 29.6, 7.4, 1.6)), parts, "KOS")
+
+
+# --- prop_wreck_rock: 32 x 32, 2 looks. The black wreck-rocks of the flats: a lumped boulder with a smaller one
+# leaning on it (look 1), and a low shelf holding a rock pool, mussels on its rim (look 2). Wet glints on the lit
+# tops, barnacles and kelp low down.
+def wreck_rock(look):
+    g, fixed = canvas(32, 32)
+    put = putter(g)
+    if look == 0:
+        blob(put, [24, 20, 16, 13, 11, 10, 9, 9, 8, 8, 9, 10, 10, 11, 13, 14, 15, 17, 18, 20, 23], 3, 28, "K")
+        blob(put, [24, 21, 19, 18, 17, 17, 18, 19, 21, 23, 26], 19, 28, "k")
+        glints = [(8, 11), (9, 10), (11, 9), (12, 9), (7, 13), (21, 18), (22, 17), (23, 17), (6, 15), (14, 10)]
+        cracks = [(13, 14), (14, 15), (14, 16), (15, 17), (9, 18), (10, 19), (24, 22), (25, 23)]
+        kelp = [(4, 22, 6), (5, 21, 4), (17, 14, 5), (18, 15, 3), (27, 22, 5)]
+    else:                                                             # a low shelf of rock, a pool on top
+        blob(put, [25, 21, 18, 16, 15, 14, 14, 13, 13, 13, 13, 13, 13, 13, 14, 14, 13, 14, 15, 16, 17, 19, 21, 24],
+             4, 28, "K")
+        blob(put, [25, 23, 22, 22, 23, 25], 23, 28, "k")
+        for x in range(9, 19):
+            put(x, 13, "w")                                           # the pool's surface, seen nearly edge on
+        for x in range(10, 18):
+            put(x, 14, "w")
+        glints = [(7, 16), (8, 15), (6, 18), (20, 15), (21, 16), (24, 22), (25, 22)]
+        cracks = [(13, 18), (13, 19), (14, 20), (9, 22), (10, 23), (19, 21), (20, 22)]
+        kelp = [(5, 23, 4), (19, 14, 4), (20, 14, 3), (27, 23, 4)]
+        for x, y, c in ((11, 13, "#8ff8e2"), (12, 13, "#30e1b9"), (15, 14, "#0eaf9b")):
+            fixed[(x, y)] = c                                         # the evening sky in the pool
+        for x, y in ((18, 15), (19, 16), (17, 15)):
+            fixed[(x, y)] = "#323353"                                 # mussels on the rim
+    rows = ["".join(r) for r in g]
+    for x, y in glints:
+        if rows[y][x] in "Kk":
+            fixed[(x, y)] = GLINT if (x + y) % 2 else BARN_D
+    for x, y in cracks:
+        if rows[y][x] in "Kk":
+            fixed[(x, y)] = "#2e222f"
+    for x, y, n in kelp:
+        for k in range(n):
+            put(x + (k > 2 and (x + k) % 2), y + k, "g")
+    rows = ["".join(r) for r in g]
+    barnacles(fixed, g, [(x, y) for x, y in ((5, 25), (6, 27), (10, 24), (12, 27), (15, 22), (21, 26), (23, 24),
+                                             (26, 27), (17, 25), (9, 21)) if rows[y][x] in "Kk"])
+    parts = dict(K=(ROCK, 1, 1.3, 0.7), k=(ROCK, 1, 1.2, 0.7), w=("0b5e65 0b8a8f 0eaf9b", 1, 0.5, 0),
+                 g=(KELP, 1, 0.8, 0.5))
+    return render((g, fixed, (17.0, 29.4, 14.0, 2.0)), parts, "gwkK")
+
+
+# --- prop_net_pole: 16 x 48. A tall drying pole with a crossbar lashed near the top, an old net hung over it in
+# two drapes, cork floats along its hem; the gulls sit on the bar (droppings down the pole).
+def net_pole():
+    g, fixed = canvas(16, 48)
+    put = putter(g)
+    for y in range(3, 45):
+        for x in (7, 8):
+            put(x, y, "P")
+        if y >= 42:
+            put(6, y, "P"); put(9, y, "P")
+    put(6, 44, "P"); put(9, 43, "P")
+    for x in range(1, 15):
+        put(x, 7, "Q"); put(x, 8, "Q")
+    put(0, 8, "Q"); put(15, 7, "Q")
+    for x, y in ((6, 6), (9, 6), (6, 9), (9, 9), (6, 10)):
+        put(x, y, "r")                                                # the lashing
+    hem = {}                                                          # the net: a mesh under the bar, both sides
+    for side, (xa, xb, low) in enumerate(((1, 6, 26), (9, 14, 20))):
+        for x in range(xa, xb + 1):
+            bottom = low - abs(x - (xa + xb) / 2) * (1.2 if side == 0 else 0.9)
+            bottom = round(bottom + (x % 2))
+            hem[x] = bottom
+            for y in range(9, bottom + 1):
+                if (x + y) % 5 == 0 or (x - y) % 5 == 0:
+                    put(x, y, "n")
+    for x, y in hem.items():
+        put(x, y + 1, "n")
+    for x in (2, 5, 11, 13):
+        put(x, hem[x] + 2, "c"); put(x + 1, hem[x] + 2, "c"); put(x, hem[x] + 3, "c"); put(x + 1, hem[x] + 3, "c")
+    for k, (x, y) in enumerate(((4, 6), (5, 6), (11, 6), (12, 6), (8, 10), (8, 11), (7, 14), (8, 13))):
+        if g[y][x] in "PQ":
+            fixed[(x, y)] = DROP[k % 2]
+    for x, y in ((4, 6), (5, 6), (11, 6), (12, 6)):
+        if g[y][x] == ".":
+            put(x, y, "d")
+    tide(fixed, g, 36, "P")
+    barnacles(fixed, g, [(7, 40), (8, 42), (6, 43), (9, 44)])
+    rows = ["".join(r) for r in g]
+    for (x, y) in [(x, y) for y in range(48) for x in range(16) if rows[y][x] == "n"]:
+        fixed[(x, y)] = NETC[(x + y) % 2]
+    parts = dict(P=(WOOD, 2, 0.9, 0.5), Q=(WOOD, 2, 0.8, 0.5), r=(ROPE, 2, 0.5, 0), c=(BRASS, 2, 0.6, 0),
+                 n="#694f62", d=("c7dcd0 ffffff", 0, 0.3, 0))
+    return render((g, fixed, (9.0, 45.6, 6.0, 1.6)), parts, "cdrnQP")
+
+
+# --- prop_lobster_pot: 16 x 16, 2 looks. A slatted wooden creel with a net end and a rope to a cork float (look
+# 1); one tipped on its side, its door open and a slat sprung, kelp caught in it (look 2).
+def lobster_pot(look):
+    g, fixed = canvas(16, 16)
+    put = putter(g)
+    if look == 0:
+        tops = [11, 8, 7, 6, 6, 6, 6, 6, 7, 8, 11]
+        blob(put, tops, 2, 13, "L")
+        for x in range(2, 13):
+            for y in range(tops[x - 2], 14):
+                if x in (4, 7, 10) or y in (10, 13):
+                    fixed[(x, y)] = "#45293f"                        # the slats' gaps and the base board
+                elif (x + y) % 2 and 7 <= y <= 9 and 5 <= x <= 9:
+                    fixed[(x, y)] = "#2e222f"                        # dark inside, seen between the slats
+        for x, y in ((6, 8), (8, 8), (7, 9)):
+            fixed[(x, y)] = "#694f62"                                # the net funnel at the end
+        for x, y in ((12, 7), (13, 6), (14, 6), (14, 7)):
+            put(x, y, "r")
+        put(14, 8, "c"); put(15, 8, "c"); put(14, 9, "c"); put(15, 9, "c")
+    else:
+        tops = [13, 10, 9, 8, 8, 8, 9, 9, 10, 12]
+        blob(put, tops, 2, 13, "L")
+        for x in range(2, 12):
+            for y in range(tops[x - 2], 14):
+                if y in (10, 13) or x == 2:
+                    fixed[(x, y)] = "#45293f"
+        for x, y in ((6, 10), (7, 10), (6, 11), (7, 11), (8, 11), (6, 12), (7, 12)):
+            fixed[(x, y)] = "#2e222f"                                # the door hangs open: dark inside
+        for x, y in ((12, 9), (13, 8), (13, 7), (14, 6)):
+            put(x, y, "L")                                           # a sprung slat
+        for x, y in ((3, 7), (3, 6), (4, 5), (9, 7), (10, 6), (10, 5)):
+            put(x, y, "g")
+    parts = dict(L=(WOOD, 2, 0.9, 0.5), r=(ROPE, 2, 0.5, 0), c=(BRASS, 2, 0.6, 0), g=(KELP, 1, 0.6, 0.5))
+    return render((g, fixed, (8.5, 14.4, 7.0, 1.4)), parts, "crgL")
+
+
+# --- prop_rowboat: 48 x 32, 2 looks. A beached rowboat, its old teal paint flaking to bare wood, plank seats and
+# an oar (look 1); the same boat turned over on the sand, a dark gap under its gunwale, barnacles on the hull
+# (look 2).
+def rowboat(look):
+    g, fixed = canvas(48, 32)
+    put = putter(g)
+    if look == 0:
+        for x in range(4, 44):
+            t = (x - 4) / 39
+            rim = round(15 - 5 * (t - 0.45) ** 2 * 4 + (3 if x > 38 else 0) * (x - 38) / 6 * 0 - (2 if x > 40 else 0))
+            keel = round(26 - 6 * abs(t - 0.5) ** 2 * 4)
+            for y in range(rim, keel + 1):
+                put(x, y, "H")
+            if x < 41:
+                put(x, rim - 1, "G")                                 # the gunwale
+        for x, y in ((44, 12), (45, 11), (44, 11), (43, 11)):
+            put(x, y, "G")                                           # the bow's stem post
+        for x in range(10, 40):                                      # inside: the far side's planks seen over the rim
+            pass
+        for xs in ((13, 16), (24, 27), (34, 36)):
+            for x in range(*xs):
+                put(x, 12, "s"); put(x, 13, "s")
+        for k in range(26):                                          # an oar resting across the seats
+            put(9 + k, 10 + k // 9, "o")
+        for x, y in ((35, 13), (36, 13), (37, 13), (36, 14), (37, 14), (38, 14)):
+            put(x, y, "o")                                           # its blade
+        plank = lambda y: y in (18, 22)
+        for y in range(32):
+            for x in range(48):
+                if g[y][x] == "H":
+                    if plank(y):
+                        fixed[(x, y)] = "#323353"
+                    elif ((x * 7 + y * 13) % 41) < 2 and y > 15 and x % 9 < 4:
+                        fixed[(x, y)] = "#966c6c"                    # paint flaked to bare wood
+        for x in (14, 15, 22, 30, 31):
+            if g[24][x] == "H":
+                fixed[(x, 24)] = GLINT
+    else:
+        for x in range(3, 45):
+            t = (x - 3) / 41
+            top = round(11 + 7 * ((t - 0.5) * 2) ** 2)
+            for y in range(top, 26):
+                put(x, y, "H")
+            put(x, 26, "G")
+        for x in range(8, 40):
+            put(x, 27, "u")                                          # the dark gap under the gunwale
+        for x in range(4, 44):
+            for y in range(32):
+                if g[y][x] == "H" and y in (15, 20):
+                    fixed[(x, y)] = "#323353"
+                elif g[y][x] == "H" and ((x * 5 + y * 11) % 37) < 2 and x % 8 < 3:
+                    fixed[(x, y)] = "#966c6c"
+        barnacles(fixed, g, [(x, y) for x, y in ((12, 22), (13, 23), (20, 24), (28, 23), (35, 22), (36, 24),
+                                                 (16, 25), (31, 25))])
+        for x in range(21, 27):
+            if g[12][x] == "H":
+                fixed[(x, 12)] = "#45293f"                           # the keel line along the top
+        for k, (x, y) in enumerate(((22, 11), (25, 11))):
+            fixed[(x, y)] = DROP[k % 2]
+    parts = dict(H=(HULL, 2, 1.0, 0.12), G=(WOOD, 2, 0.6, 0.3), s=(WOOD, 2, 0.5, 0.3), o=(BLEACH, 2, 0.5, 0.2),
+                 u="#2e222f")
+    return render((g, fixed, (24.0, 28.6, 21.0, 2.2)), parts, "osGuH")
+
+
+# --- prop_driftwood_arch: 32 x 32. Two bleached driftwood trunks leaned into an arch, their root ends on the sand,
+# a broken branch and a strand of net with shells tied on it hanging from the top.
+def driftwood_arch():
+    g, fixed = canvas(32, 32)
+    put = putter(g)
+    for k in range(29):                                              # the left trunk: root on the sand, top at right
+        t = k / 28
+        x = round(3 + 15 * t + 2 * math.sin(t * 3.1))
+        y = round(28 - 22 * t)
+        w = 4 if t < 0.35 else 3 if t < 0.75 else 2
+        for d in range(w):
+            put(x + d - 1, y, "A")
+    for k in range(25):                                              # the right trunk, leaning in under it
+        t = k / 24
+        x = round(28 - 13 * t - 1.5 * math.sin(t * 3.0))
+        y = round(28 - 19 * t)
+        w = 3 if t < 0.6 else 2
+        for d in range(w):
+            put(x - d + 1, y, "B")
+    for x, y in ((2, 27), (3, 27), (2, 28), (3, 28), (1, 28), (28, 27), (29, 28), (30, 28)):
+        put(x, y, "A" if x < 16 else "B")                            # the root ends
+    for x, y in ((19, 5), (20, 4), (21, 3), (22, 3), (12, 13), (11, 12), (10, 12)):
+        put(x, y, "A")                                               # broken branches
+    for k in range(9):                                               # a strand of net hanging from the top
+        put(17 + (k % 2), 10 + k, "n")
+    for x, y in ((17, 13), (18, 16), (17, 19)):
+        put(x, y, "e")                                               # shells tied on it
+    rows = ["".join(r) for r in g]
+    for (x, y) in [(x, y) for y in range(32) for x in range(32) if rows[y][x] in "AB"]:
+        if (x * 3 + y * 7) % 11 == 0:
+            fixed[(x, y)] = "#694f62"                                # the grain's cracks
+    parts = dict(A=(BLEACH, 2, 1.0, 0.5), B=(BLEACH, 2, 0.9, 0.5), n="#694f62", e=("cf657f ed8099 fca790", 1, 0.3, 0))
+    return render((g, fixed, (16.0, 29.6, 14.0, 1.8)), parts, "enAB")
+
+
+# --- prop_gull_nest: 16 x 16. A Fog-gull's nest: a ring of driftwood twigs, kelp and an orange rope end, two
+# speckled eggs and a shard of sea glass it found shining in it.
+def gull_nest():
+    g, fixed = canvas(16, 16)
+    put = putter(g)
+    blob(put, [12, 10, 9, 9, 10, 10, 10, 10, 9, 9, 10, 12], 2, 13, "N")
+    for x, y in ((6, 8), (7, 7), (8, 7), (6, 9), (7, 9), (8, 9), (9, 8), (9, 9)):
+        put(x, y, "E")                                               # the eggs, in the hollow
+    put(10, 9, "E"); put(10, 8, "E"); put(11, 9, "E")
+    for x, y in ((3, 9), (2, 9), (12, 8), (13, 8), (14, 7)):
+        put(x, y, "N")                                               # twigs sticking out
+    for x, y in ((4, 11), (5, 12), (10, 12), (11, 11)):
+        fixed[(x, y)] = "#cd683d"                                    # a bit of orange rope woven in
+    for x, y in ((3, 12), (7, 12), (9, 11)):
+        fixed[(x, y)] = "#676633"                                    # kelp
+    for x, y in ((7, 8), (10, 9)):
+        fixed[(x, y)] = "#7f708a"                                    # speckles
+    fixed[(12, 10)] = "#30e1b9"; fixed[(13, 10)] = "#8ff8e2"         # the sea glass
+    rows = ["".join(r) for r in g]
+    for (x, y) in [(x, y) for y in range(16) for x in range(16) if rows[y][x] == "N" and (x + 2 * y) % 4 == 0]:
+        fixed.setdefault((x, y), "#45293f")
+    parts = dict(N=(BLEACH, 1, 0.9, 0.6), E=("9babb2 c7dcd0 ffffff", 1, 0.8, 0))
+    return render((g, fixed, (8.5, 14.4, 7.0, 1.4)), parts, "EN")
+
+
 PROPS = {
     "prop_old_harbour": [("prop_old_harbour_1", old_harbour(), "The drowned Old Harbour: a broken arch, an empty lantern")],
+    "prop_mooring_post": [("prop_mooring_post_1", mooring_post(), "Mooring post: a gull perch")],
+    "prop_harbour_stump": [("prop_harbour_stump_1", harbour_stump(), "Harbour stump with its iron ring")],
+    "prop_wreck_rock": [(f"prop_wreck_rock_{k + 1}", wreck_rock(k), f"Black wreck-rock, look {k + 1} of 2")
+                        for k in (0, 1)],
+    "prop_net_pole": [("prop_net_pole_1", net_pole(), "Net pole: a net drying on a crossbar, the gulls' perch")],
+    "prop_lobster_pot": [(f"prop_lobster_pot_{k + 1}", lobster_pot(k), f"Lobster pot, look {k + 1} of 2")
+                         for k in (0, 1)],
+    "prop_rowboat": [(f"prop_rowboat_{k + 1}", rowboat(k), f"Beached rowboat, look {k + 1} of 2") for k in (0, 1)],
+    "prop_driftwood_arch": [("prop_driftwood_arch_1", driftwood_arch(), "Driftwood arch")],
+    "prop_gull_nest": [("prop_gull_nest_1", gull_nest(), "A Fog-gull's nest with two eggs and sea glass")],
 }
 
 if __name__ == "__main__":
