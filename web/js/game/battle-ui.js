@@ -594,6 +594,16 @@ function adventureBlock(vocab, close) {
     on.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48);
     g.prepend(on);
   }
+  // the village gate on Lantern Cove's south side (the owner's pick, 2026-12-12): walk there and out; where the cove
+  // isn't open yet (habitat.js doesn't take it), the run starts straight away
+  const gate = tile({ pic: "", name: "Walk to the gate", sub: "Out through Lantern Cove", open: () => {
+    close();
+    const ask = { handled: false };
+    window.dispatchEvent(new CustomEvent("tamkeen-go-gate", { detail: ask }));
+    if (!ask.handled) startAdventure(vocab, { resume: !!savedRun() });
+  } });
+  gate.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48); // (as the run's own tiles; the Battle sheet redesign chat fits it to the new layout)
+  g.prepend(gate);
   const book = tile({ pic: "", name: "Item book", sub: "Everything your runs have found", open: async () => { const { openItemBook } = await import("./advbook-ui.js"); openItemBook(getGame()); } });
   book.querySelector(".gs-tile-pic").innerHTML = icon("adventure/ui/book", 48); // (the items art brief's book, 16 px drawn 3x)
   g.append(book);

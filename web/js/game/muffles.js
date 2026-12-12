@@ -46,6 +46,10 @@ export const FOLK = [
   { id: "boatbuilder", x: 464, y: 118, place: "cove", scene: "cove" },
   { id: "gardener", x: 270, y: 128, place: "cove", scene: "cove" },
   { id: "bellringer", x: 300, y: 80, place: "cove", scene: "cove" },
+  // Bix at the village gate on the cove's south side (prototype "adventure"; the owner's pick, 2026-12-12: "Bix
+  // guards"), behind the low wall beside the gate (glyphcove.js GATE.bix); the lines are the script's place
+  // "gate". Only while the gate is there (habitat.js folkHere, `adventure`).
+  { id: "diner1", x: 34, y: 122, place: "gate", scene: "cove", adventure: true },
   // Lantern Cove alive (prototype "cove_life", the owner's Decision 5, 2026-12-12; `life`: only with it, habitat.js
   // folk): Gus fishing from the sand at the beach's edge, his float in the shallows.
   { id: "shorefisher", x: 522, y: 86, place: "cove", scene: "cove", act: "fish", life: true },

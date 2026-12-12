@@ -107,6 +107,25 @@ export const chimneyTops = () => CHIMNEYS.map(([id, dx]) => {
  * `reach` how far up the sand a wave comes. */
 export const SHORE = { x: 533, y0: 0, y1: 95, reach: 5 };
 
+// ---------- the village gate (prototype "adventure"; the owner's pick, 2026-12-12: on the cove's south side, by a low
+// wall, decision-pictures/village-gate-cove-south.png): the way out of the village to an Adventure run ----------
+/** The gate at the cove's bottom edge, west of the round house: its two leaves (game-art/village/village_gate.png, 5
+ * frames of 32 x 32, closed then opening) across x0..x1, their foot on the bottom edge; the low wall to its left
+ * (village_wall.png's 16 px tiles: [column, tile], 1 a plain run, 3 its right end; the stump stands in column 2); the
+ * lantern post on its left side (village_post.png's second 16 x 32); the sign by the path (village_sign.png, painted
+ * marks: advwords.js gateSign says it); the path down to it; where Bix stands, and where the creature stops to go out. */
+export const GATE = {
+  x0: 4 * TILE, x1: 6 * TILE, foot: H,
+  wall: [[0, 1], [1, 3]],
+  post: { x: 3 * TILE + 8, foot: H },
+  sign: { x: 3 * TILE + 8, foot: 6 * TILE + 8 },
+  path: [[4, 7], [5, 7], [4, 8], [5, 8]],
+  bix: { x: 34, y: 122 }, // (on the grass behind the low wall, beside the post)
+  spot: { x: 5 * TILE, y: H - 6 },
+};
+/** Whether a point is in the gate's way out (the bottom of its opening). */
+export const atGate = (x, y) => x >= GATE.x0 + 2 && x <= GATE.x1 - 2 && y >= H - 14;
+
 /** Where its feet may be in the cove; where it comes in from the village (the top of the path, column 3) and walks to. */
 export const COVE_WALK = { x0: 8, x1: COVE_W - 8, y0: 20, y1: H - 4 };
 export const COVE_IN = { x: 3 * TILE + 8, y: 6 };
@@ -138,18 +157,19 @@ function groundUnder(tiles, cols) {
 
 let made = null;
 /** The cove as a battle map (battlemap.drawCorners draws its ground, as glyphcave.js trailMap). */
-export function coveMap() {
-  if (made) return made;
+export function coveMap(gate = false) {
+  if (made && made.gate === !!gate) return made;
   const cols = COVE_COLS;
   const tiles = [];
   for (const row of COVE) for (const ch of row) tiles.push(COVE_LETTERS[ch] || "grass");
+  if (gate) for (const [x, y] of GATE.path) tiles[y * cols + x] = "dirt"; // (prototype "adventure": the path on down to the gate)
   const propTiles = tiles.map(() => null);
   const props = COVE_PROPS.map((p) => ({ ...p, w: p.w || 1 }));
   for (const p of props) for (let k = 0; k < p.w; k++) propTiles[p.y * cols + p.x + k] = p.id;
   made = {
     seed: "cove", seedNum: 20261129, theme: "village", cols, rows: COVE.length, width: cols * TILE, height: H, base: "grass",
     light: "day", tiles, propTiles, under: groundUnder(tiles, cols), props: props.sort((a, b) => a.y - b.y || a.x - b.x),
-    decals: COVE_DECALS, ornaments: [], hazards: [], secrets: [], roofs: [],
+    decals: COVE_DECALS, ornaments: [], hazards: [], secrets: [], roofs: [], gate: !!gate,
   };
   return made;
 }
@@ -157,21 +177,26 @@ export function coveMap() {
 const COVE_WALKABLE = new Set(["grass", "dirt", "flowers", "tall_grass", "sand", "bridge", "cobbles"]); // (no water: the bridge crosses the stream)
 /** Whether a point is under a piece's foot (its picture's bottom `block` px, less 3 px each side). */
 const underPiece = (x, y) => COVE_PIECES.some((p) => p.block && x >= p.x - p.w / 2 + 3 && x <= p.x + p.w / 2 - 3 && y >= p.y - p.block && y <= p.y);
-/** The grid squares (room.js cells over COVE_WALK) the creature can't walk on: the water, the props' feet, the houses'. */
-export function coveBlocked(cellKeyOf, extra = new Set()) {
+/** Whether a point is under the gate's wall or its post (their bottom 6 px). */
+const underGate = (x, y) => y >= H - 6 && (GATE.wall.some(([c]) => x >= c * TILE && x < (c + 1) * TILE) || Math.abs(x - GATE.post.x) <= 6);
+/** The grid squares (room.js cells over COVE_WALK) the creature can't walk on: the water, the props' feet, the houses';
+ * with the gate (prototype "adventure"), its wall's and post's feet. */
+export function coveBlocked(cellKeyOf, extra = new Set(), gate = false) {
   const out = new Set(extra);
-  const m = coveMap();
+  const m = coveMap(gate);
   for (let y = COVE_WALK.y0; y <= COVE_WALK.y1; y += 2) {
     for (let x = COVE_WALK.x0; x <= COVE_WALK.x1; x += 2) {
       const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), i = ty * m.cols + tx;
-      if (!COVE_WALKABLE.has(m.tiles[i]) || m.propTiles[i] || underPiece(x, y)) out.add(cellKeyOf({ x, y }));
+      if (!COVE_WALKABLE.has(m.tiles[i]) || m.propTiles[i] || underPiece(x, y) || (gate && underGate(x, y))) out.add(cellKeyOf({ x, y }));
     }
   }
   return out;
 }
-/** What a tap in the cove means: "up" (back to the village: the top of the path), "lighthouse", or "ground". */
-export function tapCove(x, y) {
+/** What a tap in the cove means: "up" (back to the village: the top of the path), "lighthouse", "gate" (with the gate,
+ * prototype "adventure": its leaves, post or sign), or "ground". */
+export function tapCove(x, y, gate = false) {
   if (x >= 2 * TILE && x <= 5 * TILE && y <= 22) return { kind: "up" };
+  if (gate && ((x >= GATE.x0 && x <= GATE.x1 && y >= H - 30) || (Math.abs(x - GATE.post.x) <= 8 && y >= H - 32) || (Math.abs(x - GATE.sign.x) <= 8 && y >= GATE.sign.foot - 30 && y <= GATE.sign.foot))) return { kind: "gate" };
   const r = LIGHTHOUSE.rect;
   if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) return { kind: "lighthouse" };
   return { kind: "ground" };
