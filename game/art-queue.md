@@ -54,7 +54,7 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 | Waystone beam, big chest, sealed vault, Muffle cart, cloaked chest (areas brief, shared pieces; 49d8d2b4c) | adv-areas | done (11a6f439d) |
 | Shrines and places: word shrine, brazier, Muffle forge, scrap pile, cauldron, fog altar, camp fire, portal (areas brief, shared pieces) | adv-areas | done (8fd3721a1) |
 | Doors: door_arch (8 frames), door_fog (6), door_sealed (6), door_plate (helper chat) | adv-areas | done (e84c41910) |
-| Puzzle props: word stone, meaning tile, glyph door, glyph tile, echo statue, letter tile, plate, crate, chain lantern, sluice wheel, tide gate, side exit | adv-areas | drawing next |
+| Puzzle props: word stone, meaning tile, glyph door, glyph tile, echo statue, letter tile, plate, crate, chain lantern, sluice wheel, tide gate, side exit | adv-areas | done (c4600082e) |
 | Brief: game/adventure-items-art-brief.md (7ecb74397), 93 pictures, in the items team's order: | | |
 | Tier frames, 8 × (20 px + 40 px) | adv-items | done (eeb963d81) |
 | 11 Uncommon items, 16 px + 32 px (Steady hands removed by the owner, c6a147c51) | adv-items | done (4906f47de) |
@@ -83,7 +83,7 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 
 | Area | Foes (adv-foes) | Ground, props, landmark, hazard, effects (adv-areas) |
 |---|---|---|
-| Ember springs | done (f81decae4, helper chat): cinder_newt, ember_tick, vent_toad (brief 2) | waiting (areas brief 2) |
+| Ember springs | done (f81decae4, helper chat): cinder_newt, ember_tick, vent_toad (brief 2) | drawing (helper chat, areas brief 2) |
 | Stormwatch tarn | waiting: static_sprite, storm_ram, tower_rook (brief 3) | waiting (areas brief 3) |
 | Crystal grotto | waiting: geode_beetle, glow_bat, crystal_lurker, quill_knight, Geode warden 96 px (briefs 4, 9) | waiting (areas brief 4) |
 | Mistmere | waiting: lure_wisp, bog_maw, moon_moth (brief 5) | waiting (areas brief 5) |
@@ -95,7 +95,7 @@ Engine lead's briefs (2026-12-12, notes folder art-brief-breaks-and-village-gate
 - Break strips, battle/terrain/break_stone|wood|plant|crystal.png, 48 px × 6: done (804c4d53f, helper chat).
 - Village wall, gate (closed + 4 opening), posts and sign: done (19c1cdc56: web/game-art/village/village_wall|gate|post|sign.png). A wooden-fence gate for the trail is still "maybe later".
 
-Crystal break strip: may be brightened (hard to see on the dark grotto floor); waiting for the owner (Decision 7).
+Crystal break strip: the owner said yes to brightening it (Decision 7, 2026-12-12); the helper chat is doing it before Ember springs.
 
 Elite crowns (6 × 24 px × 4 frames, foes brief section 8): waiting, drawn when the fog first reaches "Fog".
 
@@ -103,6 +103,8 @@ Shared pieces (areas brief, last section): shrines and places, the doors and the
 Other shared pieces that come with the area that first needs them: shrines and places,
 doors, secrets and puzzle props, the Collector's skins, the effects strips (ADVENTURE-PLAN.md section 9).
 Story art from lore-words only if a story moment needs a picture.
+
+Lantern Cove livelier ideas A to M (owner Decision 5, 2026-12-12): briefs to come from the cove chat ("Glyph cave chapter rewards"): waterwheel, laundry, gull, fisher pose, Muffle with a basket, child Muffle, fish stall, hen, cat, lantern string, bell post.
 
 ## Done log
 
@@ -122,3 +124,4 @@ Story art from lore-words only if a story moment needs a picture.
 | 2026-12-12 | Shared shrines and places (8): word shrine, brazier, Muffle forge, scrap pile, cauldron, fog altar, camp fire, portal | 8fd3721a1 |
 | 2026-12-12 | Ember springs foes: cinder_newt, ember_tick, vent_toad (helper chat) | f81decae4 |
 | 2026-12-12 | Doors: arch, fog, sealed, plate (helper chat) | e84c41910 |
+| 2026-12-12 | Puzzle props (12): word stone, meaning tile, glyph door, glyph tile, echo statue, letter tile, plate, crate, chain lantern, sluice wheel, tide gate, side exit | c4600082e |
