@@ -19,6 +19,9 @@ preview/<name>.png. Frames and looks sit side by side in one strip.
     fx_heat_shimmer    128x32, 4 frames  faint wavy lines over the hottest ground
     fx_steam_column    96x48, 6 frames   a column of steam rising and spreading (also the vent's burst)
     thing_steam_vent   64x16, 4 frames   quiet, hissing (the warning), bursting, quieted for good
+    thing_lava_tube    128x32, 4 frames  secret entrance: a lava hole cooling into an open tube
+    thing_bathhouse_door 96x32, 3 frames secret entrance: the bathhouse door, its carving glowing, open
+    thing_jar_kiln     192x48, 4 frames  secret entrance: his jar vault, shut, glowing, open, letters pouring out
 
 Run from podcast-studio: .venv/Scripts/python game/art-src/adventure/ember_area.py [name ...]
 """
@@ -489,6 +492,226 @@ def steam_vent(f):
     return g
 
 
+# ================================================================ things/lava_tube.png: 128 x 32, 4 frames of 32. A
+# hole in the crust full of lava, seen from above in a low basalt rim: (1) hot, bright lava, flecks of crust drifting;
+# (2) cooling, crust plates closing over it; (3) dark, a few cracks still glowing (both while a real card is answered
+# beside it); (4) cool: an open tube going down, its far wall catching the light, the rest a black drop.
+TUBE_CRACKS = [(9, 16), (10, 16), (11, 17), (12, 17), (13, 18), (14, 18), (15, 18), (16, 17), (17, 17), (18, 16),
+               (19, 16), (20, 15), (21, 15), (15, 19), (15, 20), (14, 21), (16, 15), (17, 14), (12, 14), (12, 15)]
+
+
+def lava_tube(f):
+    g, fixed = canvas(32, 32)
+    put = putter(g)
+    cx, cy = 15.5, 16.5
+    for y in range(32):
+        for x in range(32):
+            if ((x - cx) / 13.5) ** 2 + ((y - cy) / 10.5) ** 2 <= 1:
+                put(x, y, "R")
+    for y in range(32):
+        for x in range(32):
+            q = math.sqrt(((x - cx) / 9.5) ** 2 + ((y - cy - 0.5) / 6.8) ** 2)
+            if q > 1.22 or g[y][x] != "R":
+                continue
+            if q > 1:                                                 # the rim's inner lip, lit by the lava
+                if f < 2:
+                    fixed[(x, y)] = "#b33831" if f == 0 else "#6e2727"
+                continue
+            if f == 0:
+                c = LAVA[6] if q < .3 else LAVA[5] if q < .55 else LAVA[4] if q < .8 else LAVA[3]
+                if _h(x, y, 5) < 14 and q > .35:
+                    c = LAVA[2]                                       # flecks of crust drifting
+            elif f == 1:
+                c = LAVA[5] if q < .25 else LAVA[3] if q < .5 else LAVA[2] if q < .78 else LAVA[1]
+                if _h(x, y, 6) < 45 and q > .3:
+                    c = "#45293f"                                     # crust plates closing over it
+            elif f == 2:
+                c = "#3e3546" if q < .8 else "#2e222f"
+                if _h(x, y, 7) < 25:
+                    c = "#45293f"
+            else:
+                c = "#2e222f"                                         # the drop
+                if y < cy and q > .55:
+                    c = "#625565" if q > .82 else "#3e3546"           # the far wall, catching the light
+                elif q > .86:
+                    c = "#3e3546"
+            fixed[(x, y)] = c
+    if f == 2:
+        for k, (x, y) in enumerate(TUBE_CRACKS):
+            fixed[(x, y)] = LAVA[3] if 4 <= k <= 9 else LAVA[1]       # the last cracks still glowing
+    if f == 0:
+        for x, y, c in ((12, 5, "#c7dcd060"), (13, 4, "#9babb240"), (19, 6, "#c7dcd060"), (20, 5, "#9babb240"),
+                        (16, 3, "#9babb240")):
+            fixed[(x, y)] = c                                         # heat haze lifting off it
+    return render((g, fixed, None), dict(R=(BASALT, 2, 1.0, 0.6)), "R")
+
+
+# ================================================================ things/bathhouse_door.png: 96 x 32, 3 frames of 32.
+# The old bathhouse door cut into an ash-grey crag: a cream mineral-stone arch and lintel, two plank leaves banded in
+# iron. Carved on the lintel, the counting song as tally marks, half of them worn away. (1) shut; (2) the carving
+# glowing gold, the lost marks back; (3) open: the dark bath inside, its teal water, steam drifting out.
+DOOR_TOP = [None, 17, 13, 11, 8, 6, 7, 5, 6, 4, 5, 3, 4, 2, 4, 5, 3, 1, 3, 4, 5, 3, 6, 5, 7, 6, 9, 8, 11, 14, 17]
+TALLY = [9, 10, 11, 13, 14, 16, 18, 19, 20, 22]                     # the song's beats; the last five are worn away
+
+
+def _arch(x, y, cx, top, half, foot):
+    """Inside a round-topped arch: straight sides x in cx +- half from the spring line down to foot, a half-round
+    top whose crown is on row top."""
+    spring = top + half
+    if y > foot or y < top or abs(x - cx) > half:
+        return False
+    return y >= spring or ((x - cx) / half) ** 2 + ((y - spring) / half) ** 2 <= 1
+
+
+def bathhouse_door(f):
+    g, fixed = canvas(32, 32)
+    put = putter(g)
+    for x, top in enumerate(DOOR_TOP):
+        if top is not None:
+            for y in range(top, 29):
+                put(x, y, "C")
+    for y in range(32):
+        for x in range(32):
+            if g[y][x] == "C" and y in (12, 20, 25) and _h(x, y, 8) < 55 and not 7 <= x <= 24:
+                fixed[(x, y)] = "#3e3546"                             # the crag's ledges
+    for y in range(6, 10):                                            # the lintel slab
+        for x in range(8, 24):
+            put(x, y, "T")
+    for y in range(10, 29):
+        for x in range(32):
+            if _arch(x, y, 15.5, 10, 6.5, 28):
+                put(x, y, "T")                                        # the arch's cut stones
+    for y in range(10, 29):
+        for x in range(32):
+            if _arch(x, y, 15.5, 12, 4.5, 28):
+                if f < 2:                                             # the door: planks banded in iron
+                    c = "#694f62" if x in (11, 14, 17) else "#45293f"
+                    if x in (13, 16, 19) or (x == 15 and y > 12):
+                        c = "#2e222f"
+                    if y in (19, 25):
+                        c = "#3e3546"
+                        if x in (12, 19):
+                            c = "#7f708a"                             # a rivet
+                else:                                                 # open: the bath inside
+                    c = "#2e222f"
+                    if y >= 25:
+                        c = "#0b8a8f" if (y == 25 and _h(x, y, 9) < 50) else "#0b5e65"
+                    elif y >= 23 and _h(x, y, 10) < 30:
+                        c = "#3e3546"
+                fixed[(x, y)] = c
+    for k, x in enumerate(TALLY):                                     # the counting song, carved on the lintel
+        if f == 0:
+            if k < 5:
+                fixed[(x, 7)] = "#625565"; fixed[(x, 8)] = "#625565"
+            elif k % 2:
+                fixed[(x, 8)] = "#7f708a"                             # a worn trace of the lost marks
+        else:
+            fixed[(x, 7)] = "#fbff86" if f == 1 else "#f9c22b"
+            fixed[(x, 8)] = "#f9c22b" if f == 1 else "#fb6b1d"
+    if f == 1:
+        for x in (8, 23):
+            fixed[(x, 7)] = "#fb6b1d"                                 # the glow spilling to the slab's ends
+    if f == 2:
+        for x, y, c in ((13, 15, "#625565"), (14, 14, "#7f708a"), (17, 16, "#625565"), (18, 14, "#625565"),
+                        (16, 13, "#7f708a"), (15, 17, "#3e3546"), (12, 19, "#3e3546"), (19, 20, "#3e3546")):
+            fixed[(x, y)] = c                                         # steam inside, in the dark
+        for x, y, c in ((14, 1, "#c7dcd060"), (15, 0, "#9babb240"), (18, 1, "#9babb240"), (13, 0, "#9babb240"),
+                        (21, 2, "#c7dcd040")):
+            fixed[(x, y)] = c                                         # and drifting up over the crag
+    parts = dict(C=(CRAG, 2, 1.2, 0.6), T=(TRAV, 1, 0.8, 0.5))
+    return render((g, fixed, (17, 29.5, 14.5, 2.0)), parts, "TC")
+
+
+# ================================================================ things/jar_kiln.png: 192 x 48, 4 frames of 48. The
+# biggest kiln, the vault of his new empty jars: the potters' kiln grown huge, an iron door in its mouth. (1) shut,
+# violet fog curling from the seams; (2) the door glowing; (3) open, shelves full of empty grey jars; (4) the jars
+# broken, the letters they held pouring out in gold. Its foot on row 43.
+GLYPHS = dict(A=[(0, 0), (0, 1), (0, 2)],
+              B=[(0, 0), (0, 1), (1, 1), (2, 1), (3, 1), (3, 0), (1, 3)],
+              N=[(0, 1), (1, 2), (2, 2), (3, 1), (1, 0)],
+              M=[(1, 0), (2, 0), (1, 1), (2, 1), (1, 2), (1, 3)])
+POURING = [(20, 38, "A"), (25, 36, "B"), (31, 40, "N"), (35, 37, "A"), (38, 33, "B"), (41, 29, "M"), (44, 25, "A"),
+           (13, 40, "B"), (8, 37, "A"), (4, 33, "M"), (2, 28, "A"), (29, 21, "N"), (33, 15, "A"), (28, 10, "B"),
+           (17, 17, "M"), (40, 42, "A")]
+SHARDS = [(18, 33), (19, 33), (23, 33), (27, 32), (28, 33), (17, 39), (18, 39), (21, 38), (22, 39), (26, 39),
+          (29, 38), (30, 39), (24, 41), (20, 42), (27, 42), (16, 42)]
+
+
+def jar_kiln(f):
+    g, fixed = canvas(48, 48)
+    put = putter(g)
+    cx = 23.5
+    for y in range(10, 44):
+        for x in range(48):
+            if y <= 27:
+                inside = ((x - cx) / 18.0) ** 2 + ((y - 27.5) / 17.5) ** 2 <= 1
+            else:
+                inside = abs(x - cx) <= 18.0 + (y - 27) * 0.12
+            if inside:
+                put(x, y, "B")
+    for x in range(20, 28):                                           # the smoke hole's collar
+        put(x, 8, "c"); put(x, 9, "c")
+    rows = rows_of(g)
+    for y in range(11, 44):                                           # brick courses, joints staggered
+        for x in range(48):
+            if rows[y][x] == "B" and (y % 4 == 0 or (x + (y // 4) * 4) % 8 == 0):
+                fixed[(x, y)] = "#45293f"
+    for x, y in ((22, 8), (23, 8), (24, 8), (25, 8), (23, 9), (24, 9)):
+        fixed[(x, y)] = LAVA[3] if f == 1 else "#2e222f"              # the smoke hole
+    mouth = [(x, y) for y in range(24, 44) for x in range(48) if _arch(x, y, cx, 26, 7.5, 43)]
+    edge = {(x, y) for x, y in mouth if not all(_arch(x + dx, y + dy, cx, 26, 7.5, 44)
+                                                 for dx, dy in ((1, 0), (-1, 0), (0, -1)))}
+    for x, y in mouth:
+        if f < 2:                                                     # the iron door
+            c = "#3e3546"
+            if x in (19, 28) or (x, y) in edge:
+                c = "#2e222f" if f == 0 else "#f79617" if (x, y) not in edge else LAVA[3]
+            elif x == 17:
+                c = "#625565"
+            if (x in (18, 23, 29) and y in (30, 36, 41)):
+                c = "#7f708a" if f == 0 else LAVA[5]                  # rivets
+            fixed[(x, y)] = c
+        else:
+            fixed[(x, y)] = "#2e222f" if y < 40 else "#3e3546" if (x + y) % 3 else "#45293f"
+    if f < 2:
+        for x, y in ((23, 35), (24, 35), (23, 36), (24, 36)):
+            fixed[(x, y)] = "#625565" if f == 0 else LAVA[6]          # the lock
+        fixed[(23, 37)] = "#2e222f" if f == 0 else LAVA[4]
+    if f == 2:
+        for x in range(17, 31):
+            if (x, 34) in fixed:
+                fixed[(x, 34)] = "#45293f"                            # a shelf
+        for jx, jy in ((19, 29), (24, 29), (17, 35), (22, 35), (27, 35)):
+            for dy, (a, b) in enumerate(((1, 2), (0, 3), (0, 3), (0, 3), (1, 2))):
+                for dx in range(a, b + 1):
+                    fixed[(jx + dx, jy + dy)] = "#9babb2" if dx == a else "#7f708a" if dx < b else "#625565"
+            fixed[(jx + 1, jy)] = "#2e222f"                           # empty: a dark mouth
+            fixed[(jx + 2, jy)] = "#c7dcd0"
+    if f == 3:
+        for k, (x, y) in enumerate(SHARDS):
+            fixed[(x, y)] = ("#9babb2", "#7f708a", "#625565")[k % 3]   # the jars broken
+        for x, y, ch in POURING:
+            for k, (dx, dy) in enumerate(GLYPHS[ch]):
+                fixed[(x + dx, y + dy)] = "#fbff86" if k == 0 else "#f9c22b"   # the letters pouring out
+    if f < 3:
+        for x, y in ((32, 27), (33, 26), (34, 25), (34, 24), (33, 23), (14, 29), (13, 28)):
+            put(x, y, "f")                                            # his violet fog curling from the seams
+    parts = dict(B=(BRICK, 2, 1.2, 0.6), c=(BRICK, 1, 0.6, 0.4), f=(" ".join(c[1:] for c in FOG), 1, 0.8, 0))
+    return render((g, fixed, (25, 44.5, 20.5, 2.4)), parts, "fcB")
+
+
+THINGS = {
+    "thing_lava_tube": [(f"thing_lava_tube_{f + 1}", lava_tube(f), t) for f, t in
+                        enumerate(["Lava tube: hot", "Lava tube: cooling", "Lava tube: nearly cool",
+                                   "Lava tube: cool, open"])],
+    "thing_bathhouse_door": [(f"thing_bathhouse_door_{f + 1}", bathhouse_door(f), t) for f, t in
+                             enumerate(["Bathhouse door: shut", "Bathhouse door: the carving glowing",
+                                        "Bathhouse door: open"])],
+    "thing_jar_kiln": [(f"thing_jar_kiln_{f + 1}", jar_kiln(f), t) for f, t in
+                       enumerate(["Jar kiln: shut", "Jar kiln: the door glowing", "Jar kiln: open, his empty jars",
+                                  "Jar kiln: the jars broken, letters pouring out"])],
+}
+
 PROPS = {
     "prop_lava_fall": [(f"prop_lava_fall_{f + 1}", lava_fall(f), f"Lava fall, frame {f + 1} of 4") for f in range(4)],
     "prop_crag": [(f"prop_crag_{k + 1}", crag(k), f"Crag, look {k + 1} of 2") for k in (0, 1)],
@@ -512,7 +735,7 @@ FX = {
 
 if __name__ == "__main__":
     from fx_v2 import write_plan as fx_plan
-    names = sys.argv[1:] or list(PROPS) + list(FX)
+    names = sys.argv[1:] or list(PROPS) + list(FX) + list(THINGS)
     for name in names:
         if name in FX:
             fr = FX[name]
@@ -520,7 +743,7 @@ if __name__ == "__main__":
                 print(n, fx_plan(n, g, t), "colours")
             preview(f"fx_{name}", fr, scale=8 if len(fr[0][1]) <= 16 else 4)
         else:
-            fr = PROPS[name]
+            fr = PROPS.get(name) or THINGS[name]
             for n, g, t in fr:
                 print(n, write_plan(n, g, t), "colours")
             preview(name, fr)
