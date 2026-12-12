@@ -80,8 +80,16 @@ export function hazardDrawer({ ctx, want }) {
       const x = (i % cols) * TILE, y = Math.floor(i / cols) * TILE;
       const edge = [[i - cols, 0, -1], [i + cols, 0, 1], [i - 1, -1, 0], [i + 1, 1, 0]].filter(([j]) => !set.has(j));
       if (!edge.length) continue;
-      if (foam) frame(foam, f0 ? 1 + (Math.floor(now / 160) + i) % 3 : 0, 16, 16, x, y);
-      else {
+      if (foam) { // (drawn with the land along its top edge: turned so its crest faces the land on each dry side)
+        const n = Math.max(1, Math.round(foam.width / 16)), fi = (f0 ? 1 + (Math.floor(now / 160) + i) % 3 : 0) % n;
+        for (const [, dx, dy] of edge) {
+          ctx.save();
+          ctx.translate(x + TILE / 2, y + TILE / 2);
+          ctx.rotate(dy < 0 ? 0 : dy > 0 ? Math.PI : dx > 0 ? Math.PI / 2 : -Math.PI / 2);
+          ctx.drawImage(foam, fi * 16, 0, 16, 16, -TILE / 2, -TILE / 2, 16, 16);
+          ctx.restore();
+        }
+      } else {
         ctx.fillStyle = C.foam;
         for (const [, dx, dy] of edge) ctx.fillRect(dx > 0 ? x + TILE - 2 : x, dy > 0 ? y + TILE - 2 : y, dx ? 2 : TILE, dy ? 2 : TILE);
       }

@@ -498,3 +498,15 @@ test("each secret is placed in the real engine, and opens onto a satchel of 1 re
     }
   }
 });
+
+import { hazardDrawer as HZD } from "../../web/js/game/advhazards-draw.js";
+test("the tide's foam is turned to face the land on each dry side of a flooded tile", () => {
+  const angles = [];
+  const ctx = new Proxy({ canvas: { width: 480, height: 300 } }, {
+    get: (o, k) => (k in o ? o[k] : k === "rotate" ? (a) => angles.push(Math.round((a * 180) / Math.PI)) : () => ({ addColorStop() {} })),
+    set: (o, k, v) => { o[k] = v; return true; },
+  });
+  const hz = HZD({ ctx, want: (f) => (/tide_foam/.test(f) ? { width: 64, height: 16 } : null) });
+  hz.ground({ tide: { state: "flood", low: [4], up: 0 }, cols: 3, cues: [] }, 1000); // (one tile, land all round)
+  assert.deepEqual(angles.sort((a, b) => a - b), [-90, 0, 90, 180]);
+});
