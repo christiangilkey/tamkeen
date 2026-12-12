@@ -1,0 +1,23 @@
+# Tide foam: up the sand
+SIZE 16 16
+A=#8ff8e280
+B=#c7dcd0
+C=#c7dcd060
+D=#ffffff
+E=#ffffff80
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBDDDDDBBBBB
+BBBDDDAAAAADDDBB
+DDDAAA...E.AAADD
+AAAEEE..E....EAA
+EEE.E...CC..E..E
+..E.C.C....C....
+CC......CC.C...C
+..............C.
+................
+................
+................
+................
+................
+................

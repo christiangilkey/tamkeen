@@ -599,6 +599,86 @@ SAND_MOUND = [                                      # where a Lampshell has dug 
 ]
 
 
+# ================================================================ Effects (web/game-art/adventure/fx/), like fx_v2.py:
+# no outline, a few fixed see-through steps (80 b0 60 40). Plans plans/fx_<name>_<n>.txt.
+def fx_blank(W, H):
+    return [[None] * W for _ in range(H)]
+
+
+def gull_shadow():
+    """32 x 16: a gull gliding, seen from above: head up, wings bent at the wrist and swept back to pointed tips.
+    Solid #2e222f (the game draws it at 30%); the wing tips fade."""
+    g, C, E = fx_blank(32, 16), "#2e222f", "#2e222f80"
+    for y in range(4, 11):
+        for x in range(14, 18):
+            g[y][x] = C
+    g[3][15] = g[3][16] = C                                          # head
+    for x in range(14, 18):
+        g[11][x] = C                                                 # tail fan
+    g[12][15] = g[12][16] = E
+    for d in range(13):
+        if d <= 5:
+            lead, trail = (4 if d >= 4 else 5), (8 if d <= 2 else 7)
+        else:
+            lead, trail = round(4 + (d - 5) * 0.6), round(7 + (d - 5) * 0.35)
+        for y in range(lead, trail + 1):
+            c = E if d >= 11 or (d >= 9 and y == lead) else C
+            g[y][13 - d] = c
+            g[y][18 + d] = c
+    return g
+
+
+def lamp_glow(f):
+    """32 x 32, 4 frames: a warm halo round a relit lamp, #f9c22b at the heart to #e6904e, see-through and fading to
+    nothing at the edge; the rings breathe in and out a little, and their edges shimmer, for a slow flicker."""
+    g = fx_blank(32, 32)
+    grow = [0.0, 0.7, 1.1, 0.5][f]
+    bands = [(6.0, "#f9c22bb0"), (8.5, "#f9c22b80"), (11.0, "#e6904e60"), (13.5, "#e6904e40")]
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot(x + 0.5 - 16, y + 0.5 - 16)
+            for r, c in bands:
+                edge = r + grow
+                if d < edge - 0.5 or (d < edge + 0.5 and _h(x, y, f) < 50):
+                    g[y][x] = c
+                    break
+    return g
+
+
+def tide_foam(f):
+    """16 x 16, 4 frames, the sand along the TOP edge and the flood below (the game turns it for the other sides).
+    Frame 1: the warning, one thin white line where the water will reach. 2-4: the surf breaking on the sand, a
+    band of foam with lace trailing into the water, rolling up and drawing back. Tiles side by side (period 16)."""
+    g = fx_blank(16, 16)
+    if f == 0:
+        for x in range(16):
+            y = 1 + round(0.7 * math.sin(2 * math.pi * x / 8))
+            g[y][x] = "#ffffff"
+            g[y + 1][x] = "#8ff8e2b0"
+        return g
+    base, lace, dens, ph = [(2, 3, 85, 0.0), (3, 5, 75, 1.6), (1, 7, 60, 3.2)][f - 1]
+    for x in range(16):
+        c = base + round(math.sin(2 * math.pi * x / 16 + ph))
+        for y in range(0, c):
+            g[y][x] = "#c7dcd0"
+        g[c][x] = "#ffffff"
+        g[c + 1][x] = "#8ff8e280"
+        for k in range(1, lace + 1):
+            y = c + 1 + k
+            if y < 16 and _h(x, y, f) < dens - k * 8:
+                g[y][x] = "#ffffff80" if k <= lace // 2 else "#c7dcd060"
+    return g
+
+
+FX_SHORE = {
+    "gull_shadow": [("fx_gull_shadow_1", gull_shadow(), "A gull's shadow gliding over the sand")],
+    "lamp_glow": [(f"fx_lamp_glow_{f + 1}", lamp_glow(f), f"A relit lamp's glow, frame {f + 1} of 4") for f in range(4)],
+    "tide_foam": [(f"fx_tide_foam_{f + 1}", tide_foam(f), t) for f, t in
+                  enumerate(["Tide foam: the warning line", "Tide foam: the surf rolls in", "Tide foam: up the sand",
+                             "Tide foam: drawing back"])],
+}
+
+
 PROPS = {
     "prop_old_harbour": [("prop_old_harbour_1", old_harbour(), "The drowned Old Harbour: a broken arch, an empty lantern")],
     "prop_mooring_post": [("prop_mooring_post_1", mooring_post(), "Mooring post: a gull perch")],
@@ -620,6 +700,14 @@ PROPS = {
 }
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["fx"]:
+        from fx_v2 import write_plan as fx_plan
+        for name in sys.argv[2:] or FX_SHORE:
+            fr = FX_SHORE[name]
+            for n, g, t in fr:
+                print(n, fx_plan(n, g, t), "colours")
+            preview(f"fx_{name}", fr, scale=8 if len(fr[0][1]) <= 16 else 4)
+        sys.exit()
     for name in sys.argv[1:] or PROPS:
         fr = PROPS[name]
         for n, g, t in fr:
