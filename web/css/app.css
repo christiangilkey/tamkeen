@@ -1947,7 +1947,6 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-extra.reserve { display: flex; flex: none; height: 32px; } /* wild battles: the potion's row keeps its room all fight */
 .lb-potion { display: inline-flex; align-items: center; gap: var(--s-8); max-width: 100%; padding: var(--s-8) var(--s-16); border-radius: var(--r-s); font-size: var(--fs-14); white-space: nowrap; }
 .lb-potion span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.lb-help { max-width: 640px; text-align: center; color: color-mix(in srgb, var(--game-on) 55%, transparent); }
 /* The question: the battle waits behind it. */
 .lb-quiz, .lb-end { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: var(--s-16); background: color-mix(in srgb, var(--game-black) 60%, transparent); }
 .lb-quiz[hidden], .lb-end[hidden] { display: none; }
@@ -1975,7 +1974,7 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-quiz.dock .lbq-verdict { font-size: var(--fs-16); }
 .lb-quiz.dock .lbq-hint { min-height: 0; padding-block: 0; }
 /* (what the box covers stays in place, so the arena keeps its size, but out of sight) */
-.lb-dockside:has(> .lb-quiz.dock:not([hidden])) > :is(.lb-moves, .lb-extra, .lb-help) { visibility: hidden; }
+.lb-dockside:has(> .lb-quiz.dock:not([hidden])) > :is(.lb-moves, .lb-extra) { visibility: hidden; }
 .lbq, .lb-end-card { width: min(640px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--s-12); padding: var(--s-16); border-radius: var(--r-l);
   background: var(--game-night); color: var(--game-on); text-align: center; }
 .lbq-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-12); font-weight: 700; }
@@ -2099,7 +2098,6 @@ canvas { -webkit-tap-highlight-color: transparent; }
   .lb-move strong { font-size: var(--fs-16); }
   .lb-mi { width: 24px; height: 24px; }
   .lb-mi img { width: 24px; height: 24px; }
-  .lb-help { display: none; }
   .lb-quiz, .lb-end { place-items: center; }
   .lbq { gap: var(--s-8); padding: var(--s-12); }
   .lbq-turn { padding: var(--s-4) var(--s-12); }
@@ -2118,11 +2116,6 @@ canvas { -webkit-tap-highlight-color: transparent; }
     .lb-tagline { display: none; }
     .lb-move { min-height: 0; }
   }
-}
-/* a short phone held upright (360 x 640, 320 x 568): the lines of help under the moves give their room to the arena,
-   as they do on a phone held sideways, so the arena stays big enough to walk in */
-@media (orientation: portrait) and (max-height: 700px) {
-  .lb-help { display: none; }
 }
 @media (max-width: 600px) {
   .lb { gap: var(--s-8); }

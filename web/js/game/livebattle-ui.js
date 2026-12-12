@@ -273,7 +273,6 @@ export function runLiveBattle(setup, vocab) {
       <div class="lb-groundrow"><div class="lb-ground"></div><button type="button" class="lb-aimtog" hidden></button></div>
       <div class="lb-moves"></div>
       <div class="lb-extra${b.mode === "wild" ? " reserve" : ""}"></div>
-      <div class="lb-help small"></div>
     </div>
     <div class="lb-quiz" hidden></div>
     <div class="lb-end" hidden></div>
@@ -1868,17 +1867,8 @@ export function runLiveBattle(setup, vocab) {
   function paintKeys() {
     for (const m of moveEls) m.btn.querySelector(".lb-key").innerHTML = keyLabel(m.place);
     for (const [i, btn] of quizButtons.entries()) btn.querySelector(".lb-key").innerHTML = keyLabel(PLACES[i]);
-    const help = ADV ? t("Walk the area with your team. Near a foe, your moves aim at it: step out of its coloured warnings before they land. At a satchel or the Waystone, press the button: real cards open it, under a shield.")
-      : RAID ? t("Walk, aim and use your moves together. Every right answer hits the boss. Keep moving while you answer: step out of the red zones before they land. When the fog rolls in, stand on the right meaning. When the fog shields the boss, follow the gold arrow and light the word stones.")
-      : NET ? t("Walk, aim and use your moves as in any battle. When either of you attacks, you both get a question: the first right answer wins.")
-      : AIMING && manualAim ? (device === "touch" ? t("Drag on the arena to move; a second finger aims. Tap a move to use it, answer, then tap where to fire.")
-      : device === "pad" ? t("Left stick: walk. Right stick: aim. The buttons use your moves; after a right answer, any of them fires.")
-        : t("Walk with W A S D or the arrow keys; the mouse aims. Moves: U I J K (or 1 2 3 4). After a right answer, click where to fire (or press Space)."))
-      : device === "touch" ? t("Drag on the arena to move. Tap a move to use it.")
-      : device === "pad" ? t("Left stick or D-pad: walk. The buttons use your moves.")
-        : t("Walk with W A S D or the arrow keys, or click where to go. Moves: U I J K (or 1 2 3 4).");
-    // (the rebalanced moves) how to make a move stronger, after the rest
-    $(".lb-help").textContent = HOLDING ? `${help} ${t("Hold a move's button to make it stronger: a bigger hit, then a longer wait.")}` : help;
+    // (no help paragraph under the moves: the owner, 2026-12-12, "All this text at the bottom is unnecessary and feels
+    // cluttered"; each move button shows its key, and the satchel's and the Waystone's button says what it does)
   }
   function setDevice(d) { if (d !== device) { device = d; paintKeys(); } }
 

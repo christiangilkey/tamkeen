@@ -24,9 +24,9 @@ test("a phone held sideways: the arena's row never grows past the screen, and th
   assert.match(side, /\.lb-stage \{ min-width: 0; min-height: 0; \}/);
   assert.match(side, /\.lb-side \{[^}]*min-height: 0;[^}]*container-type: size;/, "the moves' column is measured by its own height");
   assert.match(side, /@container \(max-height: 340px\) \{\s*\.lb-tagline \{ display: none; \}/, "a short column: the moves' labels give way first");
-  assert.match(side, /\.lb-help \{ display: none; \}/);
 });
 
-test("a short phone held upright: the help lines give their room to the arena", () => {
-  assert.match(block("@media (orientation: portrait) and (max-height: 700px)"), /\.lb-help \{ display: none; \}/);
+test("no help paragraph under the moves, on any screen (the owner, 2026-12-12: \"unnecessary and feels cluttered\")", () => {
+  assert.doesNotMatch(css, /\.lb-help\b/);
+  assert.doesNotMatch(readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8"), /lb-help/);
 });
