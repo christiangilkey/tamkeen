@@ -69,7 +69,6 @@ export const WAYSTONE_LINES = [
 export const DOOR_LINES = {
   two: "Two roads remember their names. Choose one.",
   fogged: "This road's name is still under fog.",
-  sealed: "A sealed road. Three real words will open it.",
 };
 export const CLEARED_LINE = "The fog draws back. The road goes on.";
 export const SAVED_LINE = "The Waystone will remember where you stopped.";

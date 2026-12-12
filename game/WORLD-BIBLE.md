@@ -1188,7 +1188,7 @@ in muffle-script.js, place `camp`:
 - A Waystone wakes (one of): "The Waystone says its name again." / "The stone remembers. Two roads wake." / "Real
   words, said aloud: the fog lets go of the stone."
 - The doors: "Two roads remember their names. Choose one." / a fogged arch: "This road's name is still under fog." /
-  the sealed arch: "A sealed road. Three real words will open it."
+  the sealed arch: "A sealed road. {0} real cards will open it." (advdoors-ui.js's own line)
 - The run ends, all three fainted: "The fog closes behind you. Your creatures are safe at home." and below it (one of):
   "The words you said tonight are still yours." / "The fog keeps the road. It can't keep what you learned."
 - An area cleared, the run going on: "The fog draws back. The road goes on."
