@@ -283,6 +283,98 @@ def gull():
         art_out(name, rows, 12, 8)
 
 
+# ==================================================================================================== H: two more Muffles
+# A grown-up who walks the lanes with a basket, and two small Muffles (3/4 size) who play by the well. They are drawn by
+# muffles.py's own frame() so they match the village's Muffles; the children through a canvas that draws every shape at
+# 3/4 size about their feet (the shapes are drawn small, not shrunk afterwards, so no pixel is blurred or doubled).
+WICKER = [mm.hexc("7a5030"), mm.hexc("a8743a"), mm.hexc("c8904a")]
+KIDS = {"child1": ("b", "e04848"), "child2": ("a", "f0d060")}  # body, scarf
+_worn, _hats, _C = mm.worn, mm.hats, mm.C
+
+
+def basket_in(cv, mx, my):
+    """A wicker basket hanging below the mitten at (mx, my) by its handle; a loaf and an apple peep over its rim."""
+    for (x, y) in ((mx - 4, my + 4), (mx - 3, my + 3), (mx - 2, my + 2), (mx + 3, my + 2), (mx + 4, my + 3), (mx + 5, my + 4)):
+        cv.put(x, y, WICKER[0])
+    cv.ell(mx - 0.5, my + 4.6, 2, 1.2, mm.hexc("c88a4a")); cv.put(mx - 1, my + 4, mm.hexc("e8b070"))
+    cv.ell(mx + 3, my + 4.5, 1.1, 1.1, mm.hexc("e04848")); cv.put(mx + 3, my + 4, mm.hexc("ff9080"))
+    for y in range(my + 5, my + 9):
+        x0, x1 = (mx - 3, mx + 4) if y == my + 8 else (mx - 4, mx + 5)
+        for x in range(x0, x1 + 1):
+            c = WICKER[2] if y == my + 5 else WICKER[0] if (x == x1 or y == my + 8) else WICKER[2] if x == x0 else WICKER[1]
+            cv.put(x, y, c)
+    cv.ell(mx + 0.5, my + 0.5, 2.8, 2.6, mm.MITT[1]); cv.put(mx + 1, my + 1, mm.MITT[0])  # the hand round the handle
+
+
+def h_worn(cv, name, view):
+    if name in KIDS:  # a little knitted scarf, its end hanging down the front
+        c = mm.hexc(KIDS[name][1])
+        cv.rect(15 if view == "side" else 14, 21, 24 if view == "side" else 26, 22, c)
+        if view == "front":
+            cv.rect(23, 23, 24, 26, c)
+        return
+    if name != "basket":
+        return _worn(cv, name, view)
+    if cv.act is not None:
+        return
+    sw = {0: 0, 1: 1, 2: -1}[cv.step]
+    if view == "side":
+        basket_in(cv, 22 + {0: 0, 1: 3, 2: -3}[cv.step], 28)
+    elif view == "front":
+        basket_in(cv, 27, 27 - sw)
+    else:
+        basket_in(cv, 12, 27 + sw)
+
+
+def h_hats(cv, name, view):
+    if name == "basket":  # a red kerchief knotted over the hood
+        sx = -1 if view == "side" else 0
+        for x in range(12 + sx, 29 + sx):
+            up = 0 if 15 < x < 26 else 1
+            cv.put(x, 4 + up, mm.hexc("e04848")); cv.put(x, 5 + up, mm.hexc("a83030"))
+        cv.ell(11 if view == "side" else 28, 6, 1.6, 1.4, mm.hexc("e04848"))
+        return
+    return _hats(cv, name, view)
+
+
+class Small(_C):
+    """Draws everything at 3/4 size about the point between the feet (20, 37)."""
+    def put(self, x, y, c):
+        x2 = 20 + (x - 20) * 0.75
+        y2 = 37 + (y + self.oy - 37) * 0.75
+        x2, y2 = math.floor(x2 + 0.5), math.floor(y2 + 0.5)
+        if 0 <= x2 < self.w and 0 <= y2 < self.h:
+            self.px[x2, y2] = c
+
+
+def h_frame(name, view, step, act):
+    """muffles.frame() with the cove's extra Muffles: the canvas knows the pose so the basket can swing with the arm."""
+    small = name in KIDS
+    base = Small if small else _C
+
+    class Cv(base):
+        def __init__(self, oy=0, size=None):
+            super().__init__(oy, size)
+            self.view, self.step, self.act = view, step, act
+    mm.C, mm.worn, mm.hats = Cv, h_worn, h_hats
+    mm.MUFFLES.update({"basket": "c", **{k: v[0] for k, v in KIDS.items()}})
+    try:
+        return mm.frame(name, view, step, act)
+    finally:
+        mm.C, mm.worn, mm.hats = _C, _worn, _hats
+
+
+def lane_muffles():
+    """basket_1..17, child1_1..17, child2_1..17: the Muffle strip layout (muffles.js POSE). They only walk (and the
+    children hop, frames 15-16), so the eating, cooking and lute slots (9-14) hold the standing front frame."""
+    for name in ("basket", "child1", "child2"):
+        for f, (view, step, act) in enumerate(mm.POSES):
+            if 9 <= f <= 14 or (name == "basket" and f >= 15):
+                view, step, act = "front", 0, None
+            plan_of(f"{name}_{f + 1}", h_frame(name, view, step, act))
+
+
+
 if __name__ == "__main__":
     for job in sys.argv[1:] or ["gull"]:
         globals()[job]()
