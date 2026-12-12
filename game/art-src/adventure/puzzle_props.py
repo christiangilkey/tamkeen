@@ -273,25 +273,29 @@ def plate(f):
 
 
 # ================================================================ crate: 16 x 16, 1 frame
-# A pushable crate of dark oak boards with iron corners and rivets (darker than the village crate, so it reads as a
-# thing you can move).
+# A pushable crate of oak boards with iron corners, a rope handle on its front and a bright lip to its lid. Redone
+# 2026-12-12 at the areas chat's word: the first, dark oak crate was lost on the dark dungeon floor beside the creature,
+# so the boards are a step lighter, the lid's front edge is lit, and the rope handle and its two pale rivets say "push me".
 def crate(_f):
     cv = Canvas(16, 16)
-    cv.rect(2, 2, 13, 5, "T")
-    cv.rect(2, 6, 13, 14, "f")
+    cv.rect(2, 2, 13, 5, "T")                                           # the lid, seen from above
+    cv.rect(2, 6, 13, 14, "f")                                          # the front: two boards
     for x in (2, 13):
         for y in range(6, 15):
-            cv.put(x, y, "i")
+            cv.put(x, y, "i")                                           # the iron corner bands
     fixed = {}
-    for x in range(4, 12):
-        fixed[(x, 9)] = "#45293f"
-        fixed[(x, 12)] = "#45293f"
-    for x in (6, 10):
-        fixed[(x, 3)] = "#45293f"
-        fixed[(x, 4)] = "#45293f"
-    for xy in ((2, 7), (13, 7), (2, 13), (13, 13)):
-        fixed[xy] = "#9babb2"
-    return shade(cv.rows(), dict(T=(OAK, 2, 0.4), f=(OAK, 1, 0.5), i=(IRON, 2, 0.0)), fixed=fixed)
+    for x in (6, 10):                                                   # the lid's board joints
+        fixed[(x, 3)] = "#9e4539"
+        fixed[(x, 4)] = "#9e4539"
+    for x in range(3, 13):                                              # the lid's front edge, lit
+        fixed[(x, 5)] = "#fbb954" if x < 9 else "#e6904e"
+        fixed[(x, 10)] = "#6e2727"                                      # the joint between the boards
+    for xy in ((2, 7), (13, 7), (2, 13), (13, 13)):                     # the bands' rivets
+        fixed[xy] = "#c7dcd0" if xy[0] == 2 else "#9babb2"
+    fixed[(5, 7)] = "#c7dcd0"; fixed[(10, 7)] = "#9babb2"               # the handle's rivets, and its rope
+    for xy in ((5, 8), (6, 9), (7, 9), (8, 9), (9, 9), (10, 8)):
+        fixed[xy] = "#ab947a" if xy[0] < 8 else "#966c6c"
+    return shade(cv.rows(), dict(T=(OAK, 3, 0.4), f=(OAK, 2, 0.5), i=(IRON, 2, 0.0)), fixed=fixed)
 
 
 # ================================================================ chain_lantern: 16 x 32, 3 frames
