@@ -84,3 +84,11 @@ test("the Battle sheet's \"Walk to the gate\" asks the habitat to walk there; wi
 test("a walk ends the creature's rest (a creature lying down, sent somewhere while resting, used to never get up)", () => {
   assert.match(src("game/habitat.js"), /pet\.after = after;\s*pet\.moodT = Math\.max\(pet\.moodT, 4\);[^\n]*\n\s*if \(pet\.path\.length\) pet\.wait = 0;/);
 });
+
+test("the gate's lantern is lit after dark with the lamp posts (nightLights)", () => {
+  assert.match(src("game/habitat.js"), /if \(inCove\(\) && gateOn\(\)\) glow\(GATE\.post\.x, GATE\.post\.foot - 24,/);
+});
+
+test("an egg sent to the gate stays put and is told to hatch first (it can't walk a run)", () => {
+  assert.match(src("game/habitat.js"), /e\.detail\.handled = true;\s*if \(isEgg\(\)\) \{ toast\(t\("Hatch a creature first: it walks the run\."\)\); return; \}\s*if \(!inCove\(\)\) goThrough\("cove"\);/);
+});

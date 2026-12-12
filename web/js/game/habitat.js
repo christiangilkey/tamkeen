@@ -920,6 +920,7 @@ export function habitat() {
     if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
     if (inYard() && festOn()) for (const [x, y, r, a] of festivalLights()) glow(x, y, r, a); // (the festival's paper lanterns)
     if (inYard() && storiesOn() && evening(hourOf())) glow(...fireLight()); // (the Story Circle's fire)
+    if (inCove() && gateOn()) glow(GATE.post.x, GATE.post.foot - 24, 24, 0.55, GATE.post.foot - 1); // (the village gate's lantern post, and its pool of light)
     glows(ctx, lights, dark); // (daylight-ui.js: the same glow as the farm page's and the pond's)
     if (inTrail() || (inYard() && trailOn())) glows(ctx, trailLights({ village: inYard(), lit: glyphHere().waystones || 0 }), dark, [110, 230, 255]); // (the waystones' blue, the cave mouth's)
     if (inOverlook()) overlookLights(ctx, dark); // (the elder's hut's windows, the waystone)
@@ -1034,7 +1035,7 @@ export function habitat() {
     if (inTrail() && northOn()) stepsScene(out, { ctx, img: yimg, now });
     if (inOverlook()) overlookScene(out, { ctx, img: yimg });
     if (inCove()) coveScene(out, { ctx, img: yimg, dark: darkAt(hourOf()), lit: lighthouseOn(), k: lighthouseOn() ? momentOf("lighthouse", now) : 1, now }); // (the houses, the lighthouse)
-    if (inCove() && gateOn()) gateScene(out, { ctx, img: yimg, opened: gateOpened, now: performance.now(), calm: calm(), dark: darkAt(hourOf()) }); // (the village gate, its wall, post and sign)
+    if (inCove() && gateOn()) gateScene(out, { ctx, img: yimg, opened: gateOpened, now: performance.now(), calm: calm() }); // (the village gate, its wall, post and sign; its lantern lit with the lamps, nightLights)
     if (inCave() && awakeOn()) ringScene(out, { ctx, img: yimg, now });
     if (inYard() && shrineTier(game)) { // the Star Shrine (slice 3), once there is stardust
       const pic = yimg(`farm/shrine_${shrineTier(game)}.png`);
@@ -1976,12 +1977,13 @@ export function habitat() {
       .catch(() => {})
       .finally(() => setTimeout(back, 1500)); // (the gate shuts behind it once the run's screen is up)
   }
-  /** "Walk to the gate" on the Battle sheet (battle-ui.js): to the cove's gate, and out (an egg: straight there). */
+  /** "Walk to the gate" on the Battle sheet (battle-ui.js): to the cove's gate, and out. An egg can't walk a run: it
+   * stays where it is, told so (as "New run" tells it). */
   const onGoGate = (e) => {
     if (!gateOn() || !e.detail) return;
     e.detail.handled = true;
+    if (isEgg()) { toast(t("Hatch a creature first: it walks the run.")); return; }
     if (!inCove()) goThrough("cove");
-    if (isEgg()) { pet.x = GATE.spot.x; pet.y = GATE.spot.y - 10; camReady = false; return; } // (it can't walk: it is there, at the gate)
     walkTo(GATE.spot, "use:covegate");
   };
   window.addEventListener("tamkeen-go-gate", onGoGate);
