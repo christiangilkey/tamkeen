@@ -77,38 +77,52 @@ export const AREA_PROPS = {
   rowboat: P("Beached rowboat", 48, 32, 3, "log_fallen", { variants: 2 }),
   driftwood_arch: P("Driftwood arch", 32, 32, 2, "pillar_fallen"),
   gull_nest: P("Gull nest", 16, 16, 1, "bush_dry", { story: "fog_gull" }),
-  dark_lighthouse: P("Old lighthouse", 48, 96, 3, "statue", { landmark: true, alt: true }), // alt: its lamp lit again
+  wreck_rock: P("Black wreck-rock", 32, 32, 2, "rock_big", { variants: 2 }),
+  harbour_stump: P("Harbour stump", 16, 32, 1, "pillar", { story: "fog_gull" }),
+  // the drowned Old Harbour (the World Bible 4.1: the tower itself stands across the water, in the cove)
+  old_harbour: P("The drowned Old Harbour", 64, 80, 4, "statue", { landmark: true }),
+  // placed by their secrets, not scattered: the beacon chain's four cairns (alt: lit) and Lou's wreck, the Little Gull
+  beacon_cairn: P("Beacon cairn", 16, 32, 1, "stalagmite", { alt: true, area: "shore", secret: "beacon" }),
+  little_gull: P("The Little Gull, Lou's wreck", 64, 32, 4, "log_fallen", { area: "shore", secret: "wreck" }),
   // Ember springs: "ash and steam"
   crag: P("Crag", 32, 32, 2, "rock_big_cracked", { variants: 2 }),
   basin_rim: P("Basin rim", 32, 16, 2, "rock_big_flat"),
   charred_shrub: P("Charred shrub", 16, 16, 1, "bush_dry", { story: "cinder_newt" }),
+  kiln: P("Potters' kiln", 32, 32, 2, "well", { variants: 2 }),
+  jar_stack: P("Stack of unfinished jars", 16, 32, 1, "barrel", { story: "jar_keeper", variants: 2 }),
   lava_fall: P("Lava fall", 96, 96, 6, "obsidian_big", { landmark: true, frames: 4 }),
   // Stormwatch tarn: "wind and lightning"
   watchtower_ruin: P("Ruined watchtower", 32, 64, 2, "pillar", { story: "tower_rook", variants: 2 }),
   bent_pine: P("Wind-bent pine", 32, 64, 2, "pine_dead"),
   cairn: P("Cairn", 16, 32, 1, "stalagmite"),
   iron_rod: P("Iron rod", 16, 48, 1, "lamp_post", { story: "static_sprite", hazard: "rod" }), // (placed by the hazard)
-  great_watchtower: P("Great watchtower", 48, 112, 3, "statue_knight", { landmark: true }),
+  great_watchtower: P("Great watchtower with the great bell", 48, 112, 3, "statue_knight", { landmark: true }),
+  // the bell puzzle: three towers' bells, rung in the order carved on a slate (alt: ringing)
+  tower_bell: P("Watch bell", 16, 32, 1, "lamp_post", { alt: true, area: "storm", secret: "bells" }),
+  carved_slate: P("Carved slate", 16, 16, 1, "boulder", { area: "storm", secret: "bells" }),
   // Crystal grotto: "dark, glittering, cold"
   stalactite: P("Stalactite", 16, 32, 1, "stalagmite"),
   geode: P("Geode", 32, 32, 2, "rock_big_cluster", { story: "geode_beetle", variants: 2 }),
   glow_thread: P("Glow-worm threads", 16, 32, 1, "crystal", { story: "glow_bat" }),
   geode_chamber: P("Geode chamber", 96, 80, 6, "rock_big_cracked", { landmark: true }),
+  singing_crystal: P("Singing crystal", 16, 32, 1, "crystal", { frames: 3, area: "grotto", secret: "echo" }),
   // Mistmere: "fog, moon, marsh"
   standing_stone: P("Standing stone", 16, 48, 1, "pillar", { variants: 2 }),
   broken_arch: P("Broken arch", 48, 48, 3, "pillar_fallen"),
   blue_caps: P("Blue caps", 16, 16, 1, "mushroom"),
   sunken_statue: P("Sunken statue", 16, 32, 1, "statue_gargoyle", { water: true }),
   stone_ring: P("Ring of standing stones", 96, 64, 6, "pillar", { landmark: true }),
+  half_jar: P("The half jar", 16, 32, 1, "barrel", { area: "mistmere", secret: "half_jar" }),
   // Sunken dungeon: "stone, chains, torchlight"
   sluice_gate: P("Sluice gate", 16, 32, 1, "cage", { story: "grate_rats", hazard: "gate" }),
   drowned_candles: P("Drowned candles", 16, 16, 1, "brazier"),
   gargoyle_spout: P("Gargoyle spout", 16, 32, 1, "statue_gargoyle", { story: "gargoyle" }),
-  flooded_crypt: P("Flooded crypt", 96, 64, 6, "statue_knight", { landmark: true }),
+  name_wall: P("The name wall", 96, 64, 6, "statue_knight", { landmark: true, alt: true }), // alt: a name come back
   // Old fort: "banners, walls, wind"
   collector_banner: P("The Collector's banner", 16, 48, 1, "banner", { story: "banner_bearer" }),
   broken_gate: P("Broken gate", 48, 32, 3, "pillar_fallen"),
-  siege_cart: P("Siege cart", 32, 32, 2, "cart"),
+  jar_cart: P("Cart of jars", 32, 32, 2, "cart", { story: "jar_keeper" }),
+  signal_horn: P("Signal horn", 32, 32, 2, "statue"),
   straw_target: P("Straw target", 16, 32, 1, "scarecrow", { story: "crossbow_scarecrow" }),
   keep_banner: P("The Collector's keep", 64, 112, 4, "throne", { landmark: true }),
   // Echo mines: "rails and echoes"
@@ -124,18 +138,22 @@ export const AREA_PROPS = {
   word_jar: P("Word jar", 16, 32, 1, "barrel", { story: "jar_keeper", frames: 4 }),
   wax_door: P("Wax-sealed door", 32, 48, 2, "statue", { story: "wax_seal" }),
   giant_quill: P("Giant quill", 16, 64, 1, "banner", { story: "quill_knight" }),
+  tall_clock: P("Tall clock", 16, 48, 1, "pillar", { frames: 2 }),
   reading_hall: P("The reading hall of jars", 112, 96, 7, "shelf_books", { landmark: true }),
+  collector_desk: P("The Collector's desk", 48, 32, 3, "crate", { area: "archive", secret: "desk" }),
   // The Quiet Market
   caravan_wagon: P("Caravan wagon", 48, 48, 3, "vendor_cart"),
-  lantern_tree: P("Lantern tree", 48, 80, 2, "tree_round", { landmark: true, frames: 4 }),
+  hollin_wagon: P("Hollin's wagon, hung with lanterns", 64, 64, 4, "vendor_cart", { landmark: true, frames: 4 }),
   // The Lost Steps
   broken_railing: P("Broken railing", 32, 16, 2, "pillar_fallen"),
   milestone: P("Carved milestone", 16, 32, 1, "pillar"),
   fog_view: P("Where the fog came from", 96, 64, 6, "rock_big_ice", { landmark: true }),
+  washing_shrine: P("The washing shrine", 32, 48, 2, "statue", { frames: 4, area: "steps", secret: "wash" }),
 };
 for (const [id, p] of Object.entries(AREA_PROPS)) { p.id = id; p.drawn = false; }
 /** Decals (lying flat, blocking nothing): `on` the grounds they may lie on; `stand` the existing decal drawn till then. */
 export const AREA_DECALS = {
+  ink_marks: { on: ["cave_floor", "crystal_floor"], stand: "pebbles", story: "quill_knight" },
   sea_glass: { on: ["wet_sand", "sand", "shingle"], stand: "shells", story: "lampshell" },
   broken_lantern: { on: ["wet_sand", "sand", "shingle"], stand: "pebbles", story: "lampshell" },
   sand_mound: { on: ["wet_sand", "sand"], stand: "pebbles", story: "lampshell" }, // (dig one: advsecrets "mound")
@@ -162,7 +180,7 @@ export const AREA_DECALS = {
 export const AREAS = {
   shore: {
     name: "Lantern bay shore", tier: 1, flag: "adventure_spots", theme: "shore", cols: 84, rows: 50, pond: "tide", element: "tide",
-    word: ["sea", "beach", "light"], feel: "salt, lamps, dusk", light: "dusk", weather: "rain",
+    word: ["sea", "beach", "light"], feel: "the coast the light can't reach", light: "dusk", weather: "rain",
     ramps: ["0b5e65", "0b8a8f", "30e1b9", "ab947a", "e6904e", "f9c22b"],
     recipe: [
       ["near", ["sand"], "wet_sand", ["deep_water", "shallows"], 3, 0.9],
@@ -170,10 +188,10 @@ export const AREAS = {
       ["blob", ["sand", "wet_sand"], "rock_pool", 5, 1.2],
       ["noise", ["sand"], "shingle", 0.18, 6],
     ],
-    props: [["mooring_post", 3], ["net_pole", 2], ["lobster_pot", 2], ["rowboat", 1], ["driftwood_arch", 1], ["gull_nest", 1.5]],
+    props: [["mooring_post", 2], ["harbour_stump", 2], ["wreck_rock", 2], ["net_pole", 1.5], ["lobster_pot", 2], ["rowboat", 1], ["driftwood_arch", 1], ["gull_nest", 1.5]],
     propOn: ["sand", "wet_sand", "shingle", "grass"], density: 0.012,
-    decals: [["sea_glass", 2], ["broken_lantern", 2], ["sand_mound", 1]], landmark: "dark_lighthouse",
-    air: ["spray", "gull_shadow", "lamp_glow"], sound: "waves and gulls", hazard: "tide",
+    decals: [["sea_glass", 2], ["broken_lantern", 2], ["sand_mound", 1]], landmark: "old_harbour",
+    air: ["spray", "gull_shadow", "lamp_glow"], sound: "surf, a buoy bell clanking off-beat, gull cries that stop halfway", hazard: "tide",
     variants: [
       { id: "dusk", light: "dusk", weather: "rain" },
       { id: "high_tide", light: "dusk", weather: "none", tune: { tide: { every: [60, 75], reach: 5 } }, look: "flooded" },
@@ -199,16 +217,16 @@ export const AREAS = {
   },
   ember: {
     name: "Ember springs", tier: 2, flag: "adventure_spots", theme: "volcanic", cols: 84, rows: 50, pond: "ember", element: "ember",
-    word: ["fire", "hot", "stone"], feel: "ash and steam", light: "warm", weather: "steam",
+    word: ["fire", "hot", "stone"], feel: "the fires that lost their rhythm", light: "warm", weather: "steam",
     ramps: ["3e3546", "625565", "b33831", "fb6b1d", "f9c22b", "0b5e65", "0b8a8f"],
     recipe: [
       ["near", ["ash", "dirt"], "cooled_crust", ["lava"], 1, 0.35],
       ["swap", ["dirt"], "cooled_crust", 1],
       ["blob", ["ash"], "mineral_pool", 3, 1.6],
     ],
-    props: [["crag", 3], ["basin_rim", 1.5], ["charred_shrub", 2]], propOn: ["ash", "cooled_crust", "high"], density: 0.012,
+    props: [["crag", 3], ["basin_rim", 1.5], ["charred_shrub", 2], ["kiln", 1], ["jar_stack", 1.5]], propOn: ["ash", "cooled_crust", "high"], density: 0.012,
     decals: [["coal_bed", 2]], landmark: "lava_fall",
-    air: ["embers", "heat_shimmer", "steam_column"], sound: "hissing vents", hazard: "vents",
+    air: ["embers", "heat_shimmer", "steam_column"], sound: "slow deep breathing from the vents, hiss and crackle", hazard: "vents",
     variants: [
       { id: "steam", light: "warm", weather: "steam" },
       { id: "burnt", light: "warm", weather: "ash", look: "burnt", tune: { vents: { count: [7, 9] } } },
@@ -218,7 +236,7 @@ export const AREAS = {
   },
   storm: {
     name: "Stormwatch tarn", tier: 2, flag: "adventure_spots", theme: "meadow", cols: 84, rows: 50, pond: "spark", element: "spark",
-    word: ["storm", "rain", "wind"], feel: "wind and lightning", light: "dusk", weather: "storm",
+    word: ["storm", "rain", "wind"], feel: "the watch with no one to call it", light: "dusk", weather: "storm",
     ramps: ["323353", "484a77", "4d65b4", "676633", "a2a947", "f9c22b"],
     recipe: [
       ["swap", ["grass", "flowers"], "heather", 0.55],
@@ -229,7 +247,7 @@ export const AREAS = {
     ],
     props: [["watchtower_ruin", 1.5], ["bent_pine", 3], ["cairn", 2]], propOn: ["heather", "grass", "slate_shelf", "peat"], density: 0.012,
     decals: [["heather_ring", 2]], landmark: "great_watchtower",
-    air: ["slanting_rain", "mist", "flash"], sound: "wind and thunder", hazard: "lightning",
+    air: ["slanting_rain", "mist", "flash"], sound: "wind across the heather, a cracked bell, thunder", hazard: "lightning",
     variants: [
       { id: "rain", light: "dusk", weather: "storm" },
       { id: "thunder", light: "night", weather: "storm", tune: { lightning: { every: [3, 5] } } },
@@ -239,16 +257,16 @@ export const AREAS = {
   },
   grotto: {
     name: "Crystal grotto", tier: 3, flag: "adventure_spots", theme: "cave", cols: 84, rows: 50, pond: "stone", element: "stone",
-    word: ["cave", "stone", "dark"], feel: "dark, glittering, cold", light: "dark", weather: "drips",
-    ramps: ["323353", "484a77", "6b3e75", "905ea9", "8fd3ff", "f68181"],
+    word: ["cave", "stone", "dark"], feel: "the dark under the hill", light: "dark", weather: "drips",
+    ramps: ["323353", "484a77", "4d9be6", "8fd3ff", "cf657f", "f68181"],
     recipe: [
       ["swap", ["crystals"], "crystal_floor", 1],
       ["swap", ["shallows"], "still_pool", 1],
       ["noise", ["shadow", "cave_floor"], "glow_moss", 0.08, 5],
     ],
     props: [["stalactite", 3], ["geode", 2], ["glow_thread", 2]], propOn: ["cave_floor", "shadow", "crystal_floor", "glow_moss"], density: 0.014,
-    decals: [], landmark: "geode_chamber",
-    air: ["drips", "crystal_glint"], sound: "drips and crystal chimes", hazard: "dark",
+    decals: [["ink_marks", 1]], landmark: "geode_chamber",
+    air: ["drips", "crystal_glint"], sound: "drips, and a hum that changes note past each crystal", hazard: "dark",
     variants: [
       { id: "dark", light: "dark", weather: "drips" },
       { id: "flooded", light: "dark", weather: "drips", look: "flooded" },
@@ -258,7 +276,7 @@ export const AREAS = {
   },
   mistmere: {
     name: "Mistmere", tier: 3, flag: "adventure_spots", theme: "night", cols: 84, rows: 50, pond: "dusk", element: "dusk",
-    word: ["fog", "moon", "night"], feel: "fog, moon, marsh", light: "night", weather: "fog",
+    word: ["fog", "moon", "night"], feel: "where the wisps lost their places", light: "night", weather: "fog",
     ramps: ["45293f", "6b3e75", "a884f3", "c7dcd0", "ffffff", "4d9be6"],
     recipe: [
       ["swap", ["grass"], "marsh", 0.5],
@@ -268,7 +286,7 @@ export const AREAS = {
     ],
     props: [["standing_stone", 2.5], ["broken_arch", 1], ["blue_caps", 2.5], ["sunken_statue", 0.8]], propOn: ["grass", "marsh", "shadow", "flowers"], density: 0.012,
     decals: [["moon_lily", 3]], landmark: "stone_ring",
-    air: ["fog_bank", "wisps", "moon_glow"], sound: "frogs and an owl", hazard: "fog",
+    air: ["fog_bank", "wisps", "moon_glow"], sound: "almost none: muffled steps, the music drops away, a far bell", hazard: "fog",
     variants: [
       { id: "fog", light: "night", weather: "fog" },
       { id: "moonlit", light: "night", weather: "none", tune: { fog: { banks: [1, 2] } } },
@@ -278,7 +296,7 @@ export const AREAS = {
   },
   dungeon: {
     name: "Sunken dungeon", tier: 4, flag: "adventure_deep", theme: "dungeon", cols: 84, rows: 50, pond: null, element: "mixed",
-    word: ["prison", "chain", "key"], feel: "stone, chains, torchlight", light: "dim", weather: "drips",
+    word: ["prison", "chain", "key"], feel: "the names under the road", light: "dim", weather: "drips",
     ramps: ["3e3546", "625565", "9babb2", "fb6b1d", "547e64"],
     recipe: [
       ["near", ["stone_floor"], "flooded_floor", ["dungeon_wall"], 1, 0.25],
@@ -286,8 +304,8 @@ export const AREAS = {
       ["noise", ["stone_floor"], "drain_grate", 0.03, 2],
     ],
     props: [["drowned_candles", 2], ["gargoyle_spout", 1.5]], propOn: ["stone_floor", "cobbles"], density: 0.008,
-    decals: [["footprints", 1]], landmark: "flooded_crypt",
-    air: ["torch_flicker", "drips", "dust"], sound: "chains and echo", hazard: "gates",
+    decals: [["footprints", 1]], landmark: "name_wall",
+    air: ["torch_flicker", "drips", "dust"], sound: "a low murmur, almost words; dripping; chains", hazard: "gates",
     variants: [
       { id: "torchlit", light: "dim", weather: "drips" },
       { id: "flooded", light: "dim", weather: "drips", look: "flooded" },
@@ -297,16 +315,16 @@ export const AREAS = {
   },
   fort: {
     name: "Old fort", tier: 4, flag: "adventure_deep", theme: "fortress", cols: 84, rows: 50, pond: null, element: "mixed",
-    word: ["castle", "wall", "flag"], feel: "banners, walls, wind", light: "dusk", weather: "wind",
-    ramps: ["966c6c", "ab947a", "6b3e75", "905ea9", "694f62"],
+    word: ["castle", "wall", "flag"], feel: "the Collector's stronghold", light: "dusk", weather: "wind",
+    ramps: ["625565", "9babb2", "6b3e75", "905ea9", "ae2334", "e83b3b"],
     recipe: [
       ["swap", ["cobbles"], "broken_flags", 1],
       ["noise", ["stone_floor", "dirt"], "rubble", 0.12, 4],
       ["noise", ["grass", "dirt"], "scorched_floor", 0.06, 5],
     ],
-    props: [["collector_banner", 2], ["siege_cart", 1], ["straw_target", 1.5], ["broken_gate", 0.6]], propOn: ["grass", "dirt", "broken_flags", "stone_floor", "rubble"], density: 0.01,
+    props: [["collector_banner", 2], ["jar_cart", 1], ["signal_horn", 0.5], ["straw_target", 1.5], ["broken_gate", 0.6]], propOn: ["grass", "dirt", "broken_flags", "stone_floor", "rubble"], density: 0.01,
     decals: [["dropped_shield", 2]], landmark: "keep_banner",
-    air: ["flags", "ash"], sound: "flags in the wind", hazard: "slits",
+    air: ["flags", "ash"], sound: "banners snapping, a horn's crackling noise", hazard: "slits",
     variants: [
       { id: "dusk", light: "dusk", weather: "wind" },
       { id: "burnt", light: "warm", weather: "ash", look: "burnt" },
@@ -316,8 +334,8 @@ export const AREAS = {
   },
   mines: {
     name: "Echo mines", tier: 4, flag: "adventure_deep", theme: "cave", cols: 84, rows: 50, pond: null, element: "stone",
-    word: ["mine", "gold", "stone"], feel: "rails and echoes", light: "dark", weather: "dust",
-    ramps: ["4c3e24", "7a3045", "9e4539", "cd683d", "239063", "f9c22b"],
+    word: ["mine", "gold", "stone"], feel: "the mines that echo the wrong thing", light: "dark", weather: "dust",
+    ramps: ["4c3e24", "9e4539", "cd683d", "f9c22b", "c7dcd0", "625565"],
     recipe: [
       ["swap", ["crystals"], "ore_rock", 1],
       ["swap", ["shadow"], "timber_floor", 0.5],
@@ -326,7 +344,7 @@ export const AREAS = {
     ],
     props: [["mine_cart", 1], ["timber_prop", 3], ["ore_heap", 2], ["hook_lantern", 1.5], ["winch", 0.5]], propOn: ["cave_floor", "timber_floor", "shadow"], density: 0.012,
     decals: [["chalk_arrow", 1.5]], landmark: "great_shaft",
-    air: ["dust_motes", "lantern_swing"], sound: "rail clicks", hazard: "carts",
+    air: ["dust_motes", "lantern_swing"], sound: "your own footsteps coming back a moment late; rails creaking", hazard: "carts",
     variants: [
       { id: "lanterns", light: "dark", weather: "dust" },
       { id: "collapsed", light: "dark", weather: "dust", look: "collapsed", tune: { rock: { every: [4, 7] } } },
@@ -336,7 +354,7 @@ export const AREAS = {
   },
   archive: {
     name: "The Archive", tier: 5, flag: "adventure_archive", theme: "dungeon", cols: 84, rows: 50, pond: null, element: "all",
-    word: ["library", "book", "word"], feel: "ink and jars", light: "purple", weather: "none",
+    word: ["library", "book", "word"], feel: "the Collector's house", light: "purple", weather: "none",
     ramps: ["2e222f", "45293f", "6b3e75", "a884f3", "c7dcd0", "ae2334"],
     recipe: [
       ["swap", ["dungeon_wall"], "shelf_wall", 1],
@@ -345,27 +363,27 @@ export const AREAS = {
       ["swap", ["shallows"], "ink_pool", 1],
       ["swap", ["spikes"], "ink_boards", 1],
     ],
-    props: [["book_stack", 3], ["word_jar", 2], ["ladder", 1.5], ["giant_quill", 0.6]], propOn: ["ink_boards", "parchment_floor"], density: 0.012,
+    props: [["book_stack", 3], ["word_jar", 2], ["ladder", 1.5], ["giant_quill", 0.6], ["tall_clock", 0.4]], propOn: ["ink_boards", "parchment_floor"], density: 0.012,
     decals: [["ink_crumbs", 2], ["half_label", 1.5]], landmark: "reading_hall",
-    air: ["floating_letters", "jar_dust"], sound: "page rustle", hazard: "ink",
+    air: ["floating_letters", "jar_dust"], sound: "silence, a clock ticking, a pen scratching somewhere", hazard: "ink",
     variants: [{ id: "jars", light: "purple", weather: "none" }, { id: "ink_flood", light: "purple", weather: "none", tune: { ink: { every: [12, 18] } } }],
     guardian: "archive", boss: "word_collector",
   },
   market: {
     name: "The Quiet Market", tier: 0, flag: "adventure_deep", theme: "village", cols: 44, rows: 28, pond: null, element: null, hidden: true,
-    word: ["market", "shop", "lantern"], feel: "lanterns in the fog, calm", light: "dusk", weather: "fog",
-    ramps: ["f9c22b", "fbb954", "905ea9", "a884f3"],
+    word: ["market", "shop", "lantern"], feel: "the caravan in the fog", light: "dusk", weather: "fog",
+    ramps: ["ae2334", "e83b3b", "fdcbb0", "f9c22b", "905ea9", "a884f3"],
     recipe: [["swap", ["grass", "dirt", "tall_grass", "flowers"], "packed_earth", 0.7]],
-    props: [["caravan_wagon", 2]], propOn: ["packed_earth", "grass"], density: 0.01, decals: [["rug", 2]], landmark: "lantern_tree",
-    air: ["slow_wisps"], sound: "soft voices", hazard: null, clockStops: true, variants: [{ id: "lanterns", light: "dusk", weather: "fog" }], guardian: null,
+    props: [["caravan_wagon", 2]], propOn: ["packed_earth", "grass"], density: 0.01, decals: [["rug", 2]], landmark: "hollin_wagon",
+    air: ["slow_wisps"], sound: "Lark's song, soft, from the middle of the ring", hazard: null, clockStops: true, variants: [{ id: "lanterns", light: "dusk", weather: "fog" }], guardian: null,
   },
   steps: {
     name: "The Lost Steps", tier: 0, flag: "adventure_archive", theme: "snow", cols: 44, rows: 28, pond: null, element: "dusk", hidden: true,
-    word: ["stairs", "road", "snow"], feel: "snow, wind, old stone", light: "dusk", weather: "snow",
+    word: ["stairs", "road", "snow"], feel: "the road beyond the Overlook", light: "dusk", weather: "snow",
     ramps: ["ffffff", "c7dcd0", "8fd3ff", "4d9be6", "a884f3"],
     recipe: [["swap", ["high", "ice"], "worn_steps", 0.8]],
     props: [["broken_railing", 2], ["milestone", 1.5]], propOn: ["snow", "worn_steps"], density: 0.01, decals: [], landmark: "fog_view",
-    air: ["snowfall", "wisps"], sound: "wind", hazard: null, clockStops: true, variants: [{ id: "snowfall", light: "dusk", weather: "snow" }, { id: "clear", light: "night", weather: "none" }],
+    air: ["snowfall", "wisps"], sound: "wind over snow, small wisp chimes", hazard: null, clockStops: true, variants: [{ id: "snowfall", light: "dusk", weather: "snow" }, { id: "clear", light: "night", weather: "none" }],
     guardian: null,
   },
 };
