@@ -1,7 +1,7 @@
 """The four battle break strips (prototype `breakable_props`): a prop an attack broke bursts into its bits.
 Brief: side-session-notes art-brief-breaks-and-village-gate.md section 1, via the asset chat (2026-12-12).
 
-One generic strip per family, 6 frames of 48 x 48 in one row, played over 0.45 s: 1 the shape cracks, 2-4 it bursts
+One generic strip per family (and a pink crystal strip for the grotto's pink crystal), 6 frames of 48 x 48 in one row, played over 0.45 s: 1 the shape cracks, 2-4 it bursts
 outward, 5-6 the bits settle and fade to almost nothing (the decals already on the ground keep the rubble).
 The burst's foot is the bottom centre of each frame (x 24, solids rest on row 46, their outline on row 47).
 
@@ -30,6 +30,9 @@ WOOD = "4c3e24 694f62 966c6c ab947a"
 LEAF = "165a4c 547e64 1ebc73 91db69"
 GEM = "4d65b4 4d9be6 8fd3ff ffffff"
 GEM_LIT = "4d9be6 8fd3ff 8fd3ff ffffff"         # the shards on the ground: pale bodies, white edges (owner, decision 7)
+SHARD = ("8fd3ff", "ffffff", "4d9be6", "4d65b4")  # big shards: fill, lit top-left edge, shaded edge, one deep pixel
+PINK = "905ea9 a884f3 eaaded ffffff"             # the grotto's pink crystal (prop_crystal_pink) in Resurrect 64
+PINK_SHARD = ("eaaded", "ffffff", "a884f3", "905ea9")
 DUST = ("c7dcd0", "9babb2")                    # inner, outer
 WDUST = ("c7dcd0", "ab947a")
 
@@ -141,15 +144,29 @@ class F:
                 if r0 <= d <= r1 and h(x, y) < dens:
                     self.put(x, y, cols[0] if d < (r0 + r1) / 2 else cols[1])
 
-    def glint(self, cx, cy, arm):
+    def shard(self, m, cols):
+        """A big shard that reads at 1x: outline, a 1 px white edge top-left, a light fill, the bottom-right edge
+        shaded and only its lowest right pixel deep."""
+        fill, lit, shade, deep = cols
+        self.ring(m)
+        for (x, y) in m:
+            if (x - 1, y) not in m or (x, y - 1) not in m: c = lit
+            elif (x + 1, y) not in m or (x, y + 1) not in m: c = shade
+            else: c = fill
+            self.put(x, y, c)
+        x, y = max(m, key=lambda q: (q[0] + q[1], q[1]))
+        if self.g[(x, y)] != "#" + lit:
+            self.put(x, y, deep)
+
+    def glint(self, cx, cy, arm, tip="8fd3ff"):
         self.put(cx, cy, "ffffff")
         for i in range(1, arm + 1):
-            c = "ffffff" if i < arm else "8fd3ff"
+            c = "ffffff" if i < arm else tip
             for dx, dy in ((i, 0), (-i, 0), (0, i), (0, -i)):
                 self.put(cx + dx, cy + dy, c)
         if arm >= 3:
             for dx, dy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
-                self.put(cx + dx, cy + dy, "8fd3ff")
+                self.put(cx + dx, cy + dy, tip)
 
     def sparkle(self, x, y):
         self.put(x, y, "ffffff")
@@ -308,45 +325,46 @@ def plant():
     return fs
 
 
-# ---- crystal: cracks with light, shatters into shards with a short glint ----
-def crystal():
+# ---- crystal: cracks with light, shatters into a few big shards with a short glint ----
+# One layout for both crystals: the blue (break_crystal) and the grotto's pink (break_crystal_pink, asset chat
+# 2026-12-12). Frames 3-6 use fewer, bigger shards (about twice the old area) so they read at 1x on a phone.
+def crystal(body=GEM, cols=SHARD):
+    tip = cols[0]
     fs = []
     f = F()                                                        # 1 a crystal cracks, light leaks
-    f.chunk(poly([(13, 46), (13, 39), (16, 35), (19, 39), (19, 46)]), GEM, facet=True)
-    f.chunk(poly([(20, 46), (20, 30), (24, 22), (29, 30), (29, 46)]), GEM, facet=True)
+    f.chunk(poly([(13, 46), (13, 39), (16, 35), (19, 39), (19, 46)]), body, facet=True)
+    f.chunk(poly([(20, 46), (20, 30), (24, 22), (29, 30), (29, 46)]), body, facet=True)
     f.crack([(25, 27), (23, 32), (26, 37), (23, 42)], "ffffff")
     fs.append(f)
     f = F()                                                        # 2 it splits, a glint at the heart
-    f.chunk(poly([(11, 46), (11, 40), (14, 36), (17, 40), (17, 46)]), GEM, facet=True)
-    f.chunk(poly([(18, 45), (18, 30), (22, 21), (23, 45)]), GEM, facet=True)
-    f.chunk(poly([(27, 46), (27, 22), (32, 31), (32, 46)]), GEM, facet=True)
-    f.glint(25, 34, 3)
+    f.chunk(poly([(11, 46), (11, 40), (14, 36), (17, 40), (17, 46)]), body, facet=True)
+    f.chunk(poly([(18, 45), (18, 30), (22, 21), (23, 45)]), body, facet=True)
+    f.chunk(poly([(27, 46), (27, 22), (32, 31), (32, 46)]), body, facet=True)
+    f.glint(25, 34, 3, tip)
     fs.append(f)
-    f = F()                                                        # 3 shards burst, the big glint
-    for c in ((10, 28, 3, "ul"), (38, 26, 3, "ur"), (16, 17, 2, "u"), (32, 15, 2, "u"), (6, 40, 3, "l"),
-              (42, 39, 3, "r"), (24, 9, 2, "u")):
-        f.chunk(shard(*c), GEM_LIT, facet=True)
-    f.glint(24, 36, 5)
+    f = F()                                                        # 3 five big shards burst, the big glint
+    for c in ((10, 27, 4, "ul"), (38, 25, 4, "ur"), (17, 13, 3, "u"), (32, 12, 3, "u"), (7, 39, 3, "l"),
+              (41, 38, 3, "r")):
+        f.shard(shard(*c), cols)
+    f.glint(24, 34, 5, tip)
     fs.append(f)
     f = F()                                                        # 4 they fall, the glint shrinks
-    for c in ((7, 36, 3, "l"), (41, 35, 3, "r"), (14, 28, 2, "d"), (34, 26, 2, "d"), (5, 43, 2, "u"),
-              (43, 43, 2, "u"), (24, 22, 2, "d")):
-        f.chunk(shard(*c), GEM_LIT, facet=True)
-    f.glint(24, 40, 2)
+    for c in ((8, 34, 4, "l"), (40, 33, 4, "r"), (16, 25, 3, "d"), (33, 23, 3, "d"), (24, 17, 3, "d")):
+        f.shard(shard(*c), cols)
+    f.glint(24, 40, 2, tip)
     fs.append(f)
-    f = F()                                                        # 5 small shards on the ground, sparkles
-    for c in ((9, 44, 1, "u"), (39, 44, 1, "u"), (18, 44, 1, "u"), (30, 44, 1, "u")):
-        f.chunk(shard(*c), GEM_LIT, facet=True)
-    for p in ((15, 37), (33, 35), (24, 31), (24, 43)):
+    f = F()                                                        # 5 four shards on the ground, sparkles
+    for c in ((8, 42, 2, "u"), (40, 42, 2, "u"), (18, 43, 2, "u"), (30, 43, 2, "u")):
+        f.shard(shard(*c), cols)
+    for p in ((14, 35), (34, 34), (24, 31)):
         f.sparkle(*p)
-    f.glint(9, 39, 1)                                              # a shard catches the light
-    f.glint(39, 39, 1)
+    f.glint(24, 41, 1, tip)
     fs.append(f)
-    f = F()                                                        # 6 almost nothing
-    f.sparkle(13, 40)
-    f.sparkle(35, 38)
-    f.chunk(shard(24, 44, 1, "u"), GEM_LIT, facet=True)
-    f.glint(24, 40, 1)                                             # the last shard's glint
+    f = F()                                                        # 6 almost nothing: one shard, its glint
+    f.sparkle(13, 38)
+    f.sparkle(35, 37)
+    f.shard(shard(24, 43, 2, "u"), cols)
+    f.glint(24, 37, 1, tip)
     fs.append(f)
     return fs
 
@@ -372,8 +390,8 @@ def write(fam, i, f):
 
 def main():
     from PIL import Image
-    fams = {"stone": stone(), "wood": wood(), "plant": plant(), "crystal": crystal()}
-    sheet = Image.new("RGBA", (S * 6 * 6, S * 4 * 6), (90, 120, 80, 255))
+    fams = {"stone": stone(), "wood": wood(), "plant": plant(), "crystal": crystal(), "crystal_pink": crystal(PINK, PINK_SHARD)}
+    sheet = Image.new("RGBA", (S * 6 * 6, S * 5 * 6), (90, 120, 80, 255))
     for r, (fam, fs) in enumerate(fams.items()):
         for i, f in enumerate(fs, 1):
             n, clumps = write(fam, i, f)
