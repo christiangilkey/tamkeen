@@ -89,8 +89,8 @@ export const COVE_PIECES = [
   { id: "balcony_house", x: 222, y: 144, w: 52, h: 70, frames: 2, glows: [[11, 36], [39, 36], [13, 55], [38, 55]], block: 12 },
   { id: "boat", x: 506, y: 140, w: 40, h: 18, frames: 1, glows: [], block: 0 },
   { id: "stilt_house", x: 548, y: 142, w: 46, h: 62, frames: 2, glows: [[12, 31]], block: 0 },
-  // (the fish stall on the square, idea G: tapped, your own Fishdex; it never sells)
-  { id: "fish_stall", x: 176, y: 104, w: 40, h: 34, frames: 2, glows: [[37, 16.5]], block: 6, life: true },
+  // (the fish stall below the square, idea G, clear of the well (the owner, 2026-12-12): tapped, your own Fishdex; it never sells)
+  { id: "fish_stall", x: 174, y: 124, w: 40, h: 34, frames: 2, glows: [[37, 16.5]], block: 6, life: true },
   // (the lantern string over the square between its two lamp posts, idea K: lit at dusk)
   { id: "lantern_string", x: 208, y: 97, w: 108, h: 15, frames: 2, glows: [[16, 7], [31, 10], [46, 11], [61, 11], [76, 10], [91, 7]], block: 0, life: true, over: true },
 ];
@@ -197,8 +197,8 @@ export function coveBlocked(cellKeyOf, extra = new Set(), gate = false, life = f
   }
   return out;
 }
-/** Where the creature stands to look at the fish stall (in front of its crate). */
-export const STALL_FRONT = { x: 176, y: 114 };
+/** Where the creature stands to look at the fish stall (at its front left corner: the crate and sacks lie in front of it). */
+export const STALL_FRONT = { x: 150, y: 128 };
 /** What a tap in the cove means: "up" (back to the village: the top of the path), "lighthouse", "gate" (with the gate,
  * prototype "adventure": its leaves, post or sign), "stall" (with `life`, prototype "cove_life": the fish stall), or "ground". */
 export function tapCove(x, y, gate = false, life = false) {
