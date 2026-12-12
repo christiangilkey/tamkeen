@@ -14,7 +14,10 @@ import { FOES } from "./advfoes.js";
 import { POP_S } from "./advbattle.js";
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
-  moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b" };
+  moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
+  orange: "#fb6b1d", grey: "#9babb2", greyDark: "#625565" };
+/** An element's colour (an orb's, a mark's). */
+const ELEMENT = { grove: "#91db69", ember: "#fb6b1d", tide: "#4d9be6", spark: "#f9c22b", stone: "#ab947a", dusk: "#a884f3", plain: "#c7dcd0" };
 const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
 
 /** The drawing helpers, made once per battle screen: `ctx` its canvas, `want(file)` its picture loader (null until in),
@@ -101,6 +104,30 @@ export function advDrawer({ ctx, want, bossFrame }) {
         ctx.fillStyle = (i % 2) ? R64.brambleHi : "#676633"; ctx.fillRect(x - 1 + (i % 3) - 1, y - 3, 2, 1);
       }
     }
+    for (const c of adv.clouds || []) { // a foe's cloud (slows the moves): a grey wash with drifting puffs, thinning as it ends
+      const fade = Math.min(1, (c.until - time) / 0.6);
+      ctx.fillStyle = rgba(R64.grey, 0.22 * fade);
+      ctx.beginPath(); ctx.ellipse(c.x, c.y, c.r, c.r * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 5; i++) {
+        const ang = (i / 5) * Math.PI * 2 + now / 2400 + c.id, rr = c.r * 0.55;
+        ctx.fillStyle = rgba(i % 2 ? R64.grey : R64.sand, 0.3 * fade);
+        ctx.beginPath(); ctx.arc(Math.round(c.x + Math.cos(ang) * rr), Math.round(c.y + Math.sin(ang) * rr * 0.7), c.r * 0.3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    for (const fi of [...(adv.fires || []), ...(adv.patches || []).map((q) => ({ ...q, mine: true }))]) { // fire on the ground (a foe's; an item's, teal-edged: it burns foes): a scorched patch with flickering tongues
+      const fade = Math.min(1, (fi.until - time) / 0.5);
+      ctx.fillStyle = rgba(R64.inkPool, 0.45 * fade);
+      ctx.beginPath(); ctx.ellipse(fi.x, fi.y, fi.r, fi.r * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+      if (fi.mine) { ctx.strokeStyle = rgba(R64.tealHi, 0.6 * fade); ctx.lineWidth = 1; ctx.stroke(); }
+      const n = Math.max(3, Math.round(fi.r / 5));
+      for (let i = 0; i < n; i++) {
+        const ang = (i / n) * Math.PI * 2 + fi.id, rr = fi.r * (0.3 + ((i * 37) % 10) / 16);
+        const fx0 = Math.round(fi.x + Math.cos(ang) * rr), fy0 = Math.round(fi.y + Math.sin(ang) * rr * 0.6);
+        const tall = 3 + ((Math.floor(now / 110) + i) % 3);
+        ctx.fillStyle = rgba((Math.floor(now / 110) + i) % 2 ? R64.gold : R64.orange, fade);
+        ctx.fillRect(fx0 - 1, fy0 - tall, 2, tall);
+      }
+    }
   }
 
   /** Over the props and creatures: fireflies, the Page wisps' paper darts in flight, the great falls' spray and its
@@ -126,6 +153,19 @@ export function advDrawer({ ctx, want, bossFrame }) {
       if (dart) ctx.drawImage(dart, (calm ? 0 : Math.floor(now / FRAME) % 2) * 8, 0, 8, 8, -4, -4, 8, 8);
       else { ctx.fillStyle = R64.sand; ctx.fillRect(-4, -1, 8, 2); }
       ctx.restore();
+    }
+    for (const z of v.zones || []) { // a foe's orb: a glowing ball in its element's colour, drifting after the creature
+      if (z.kind !== "orb" || z.waiting) continue;
+      const col = ELEMENT[z.element] || R64.violet, pulse = 0.5 + 0.5 * Math.sin(now / 90);
+      const x = Math.round(z.x), y = Math.round(z.y);
+      ctx.fillStyle = rgba(col, 0.25 + 0.15 * pulse);
+      ctx.beginPath(); ctx.arc(x, y, z.r + 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = R64.ink;
+      ctx.beginPath(); ctx.arc(x, y, z.r * 0.7 + 1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(x, y, z.r * 0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(x - 2, y - 2, 2, 2);
+      if (!z.landed) { ctx.strokeStyle = rgba(R64.red, 0.8); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); ctx.stroke(); } // (still arming)
     }
     const f = adv.falls;
     if (!f) return;
@@ -169,6 +209,7 @@ export function advDrawer({ ctx, want, bossFrame }) {
    * crouch, its level and health once it is the one being fought. Beaten: a local fades running home, a making bursts. */
   function foe(f, now, v) {
     const x = Math.round(f.x), y = Math.round(f.y);
+    if (f.hidden) { mound(f, now); return; } // (burrowed or still: only a hint of it shows)
     if (f.boss) { guardian(f, now); return; }
     const info = FOES[f.kind] || {};
     const size = f.size || 32;
@@ -200,7 +241,44 @@ export function advDrawer({ ctx, want, bossFrame }) {
     if (f.hurt && !f.leaving) { ctx.fillStyle = "rgba(255, 255, 255, .35)"; ctx.beginPath(); ctx.arc(x, y - size / 2 - lift, size * 0.3, 0, Math.PI * 2); ctx.fill(); }
     if (f.dizzy) stars(x, y - size - lift + 4, now);
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - size - lift + 6, 3, 4); }
+    if (f.elite && !f.leaving) crown(x, y - size - lift - (f.engaged ? 8 : 2), now);
+    if (f.mark && !f.leaving) mark(f, x, y - lift, size, now);
     if (f.engaged && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
+  }
+  /** A hidden foe (burrowed, a statue asleep): a low mound that breathes now and then. */
+  function mound(f, now) {
+    const x = Math.round(f.x), y = Math.round(f.y), b = Math.floor(now / 600 + f.id) % 5 === 0 ? 1 : 0;
+    ctx.fillStyle = R64.ink; ctx.beginPath(); ctx.ellipse(x, y - 2, 9, 4 + b, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = R64.greyDark; ctx.beginPath(); ctx.ellipse(x, y - 2, 8, 3 + b, 0, Math.PI, 0); ctx.fill();
+  }
+  /** A Fog-crowned (elite) foe: three violet points over its head, glowing. */
+  function crown(x, y, now) {
+    const art = want("adventure/fx/elite_crown.png"); // (16x8 frames side by side, when drawn)
+    if (art) { const nf = Math.max(1, Math.round(art.width / 16)); ctx.drawImage(art, (Math.floor(now / FRAME) % nf) * 16, 0, 16, 8, x - 8, y - 8, 16, 8); return; }
+    const g = 0.6 + 0.4 * Math.sin(now / 200);
+    ctx.fillStyle = R64.ink; ctx.fillRect(x - 6, y - 3, 13, 3);
+    ctx.fillStyle = rgba(R64.violet, g);
+    ctx.fillRect(x - 5, y - 2, 11, 1);
+    for (const dx of [-5, 0, 5]) ctx.fillRect(x + dx, y - (dx ? 4 : 6), 1, dx ? 2 : 4);
+  }
+  /** What a foe shows of its state (advfoemoves.js api.mark): asleep, its shield, its banner. */
+  function mark(f, x, y, size, now) {
+    if (f.mark === "sleeping") {
+      for (let k = 0; k < 2; k++) {
+        const t = ((now / 900 + k * 0.5) % 1), zx = x + 6 + Math.round(t * 6), zy = Math.round(y - size + 4 - t * 12);
+        ctx.fillStyle = rgba(R64.sand, 1 - t);
+        ctx.fillRect(zx, zy, 4, 1); ctx.fillRect(zx + 2, zy + 1, 1, 1); ctx.fillRect(zx + 1, zy + 2, 1, 1); ctx.fillRect(zx, zy + 3, 4, 1);
+      }
+    } else if (f.mark === "shield") {
+      const sx = x + (f.face > 0 ? 1 : -1) * Math.round(size * 0.42);
+      ctx.fillStyle = R64.ink; ctx.fillRect(sx - 2, y - Math.round(size * 0.7), 4, Math.round(size * 0.55));
+      ctx.fillStyle = R64.grey; ctx.fillRect(sx - 1, y - Math.round(size * 0.7) + 1, 2, Math.round(size * 0.55) - 2);
+    } else if (f.mark === "banner") {
+      const bx = x - Math.round(size * 0.3), top = y - size - 6, wave = Math.round(Math.sin(now / 200));
+      ctx.fillStyle = R64.ink; ctx.fillRect(bx, top, 1, size);
+      ctx.fillStyle = R64.red; ctx.fillRect(bx + 1, top + wave, 7, 5);
+      ctx.fillStyle = R64.gold; ctx.fillRect(bx + 3, top + 2 + wave, 2, 1);
+    }
   }
   /** Until a foe's picture is drawn: a body in its zone colours with the fog's violet glaze in its eyes. */
   function placeholder(f, info, size, now) {

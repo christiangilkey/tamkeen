@@ -19,6 +19,7 @@ import { recordRun as bookRun } from "./advbook.js";
 import { openModal } from "../components/modal.js";
 import { pondOpen } from "./fishing.js";
 import * as L from "./advlore.js";
+import { relicById } from "./advitems.js";
 import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
@@ -33,6 +34,9 @@ const STYLE = `
 .adv-act { position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 24px);
   padding: 8px 16px; border-radius: 14px; border: 0; background: #0eaf9b; color: #2e222f; font-weight: 700; font-size: var(--fs-14, 14px); }
 .adv-act.cant { background: #625565; color: #c7dcd0; }
+.adv-relic { position: absolute; right: 6px; top: 0; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border-radius: 14px;
+  border: 0; background: #f9c22b; color: #2e222f; font-weight: 700; font-size: var(--fs-14, 14px); }
+.adv-relic.wait { background: #625565; color: #c7dcd0; }
 .adv-say { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); z-index: 3; padding: 4px 12px; border-radius: 12px;
   background: rgba(46, 34, 47, .88); color: #fff; font-size: var(--fs-14, 14px); white-space: nowrap; pointer-events: none; }
 /* the cards open (a satchel, the Waystone): the arena keeps its half with the shield in view; the moves step aside, as
@@ -254,7 +258,9 @@ function makeHud(a) {
   const line = h(`<div class="adv-hud" aria-live="polite"><span class="adv-fog"></span> · <span class="adv-letters"></span><span class="adv-items"></span></div>`);
   const btn = h(`<button type="button" class="adv-act" hidden></button>`);
   const say = h(`<div class="adv-say" hidden></div>`);
-  arena.append(line, btn, say);
+  const relic = h(`<button type="button" class="adv-relic" hidden><span class="adv-relic-ico"></span><span class="adv-relic-txt"></span></button>`); // (the run's relic: use it, then it waits)
+  relic.onclick = () => { if (!a.over && !dock) events(AB.useRelic(a)); };
+  arena.append(line, btn, say, relic);
   const foot = h(`<div class="adv-foot"></div>`); // (the cards' line, under the arena while they're open)
   arena.closest(".lb").append(foot);
   const canvas = arena.querySelector("canvas");
@@ -263,6 +269,7 @@ function makeHud(a) {
     const bottom = canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
     line.style.top = `${Math.max(0, bottom - line.offsetHeight - 6)}px`;
     btn.style.top = `${Math.max(0, bottom - line.offsetHeight - btn.offsetHeight - 14)}px`;
+    relic.style.top = `${Math.max(0, bottom - line.offsetHeight - relic.offsetHeight - 14)}px`;
   }
   let shown = "", near = null, dock = null, sayTimer = 0, stopped = false;
   const speak = (text, ms = 1800, icon = null) => { say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
@@ -315,6 +322,14 @@ function makeHud(a) {
         case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
         case "card-fast": speak(t("Too quick to count: take a moment with each card."), 2000); break;
         case "dodged": speak(t("Dodged!"), 800); break;
+        case "shrugged": speak(t("Shrugged off!"), 800); break;
+        case "relic-used": { const rl = relicById(e.item); if (rl) speak(t(rl.text), 1600, itemIcon(rl.id, true)); sfx("lucky"); break; }
+        case "item-proc": { // (an item worked: a word for the big ones, a tick for the rest)
+          const say2 = { revive: t("Back on its feet!"), slow_time: t("Time slows…"), unseen: t("Unseen!"), reveal: t("The fog clears: the map shows."), flee: t("They scatter!") }[e.do];
+          if (say2) speak(say2, 1400);
+          sfx(say2 ? "lucky" : "tick");
+          break;
+        }
         default: break;
       }
     }
@@ -325,7 +340,8 @@ function makeHud(a) {
     place();
     const adv = v.adv;
     const items = Object.values(adv.items).reduce((s, n) => s + n, 0);
-    const key = `${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${adv.near ? adv.near.thing + ":" + adv.near.can + ":" + adv.near.cards + ":" + adv.near.letters : ""}|${!!dock}`;
+    const wait = Math.ceil(adv.relicWait || 0);
+    const key = `${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${adv.near ? adv.near.thing + ":" + adv.near.can + ":" + adv.near.cards + ":" + adv.near.letters : ""}|${!!dock}|${adv.relic}|${wait}`;
     if (key === shown) return;
     shown = key;
     line.querySelector(".adv-fog").textContent = t("{0} · foe level {1}", t(adv.label), adv.level);
@@ -338,6 +354,22 @@ function makeHud(a) {
       for (const [id, n] of Object.entries(adv.items)) { bag.append(itemIcon(id)); if (n > 1) { const c = document.createElement("small"); c.textContent = `×${n}`; bag.append(c); } }
       bagEl.append(" · ", bag);
     }
+    const rl = adv.relic ? relicById(adv.relic) : null;
+    relic.hidden = !rl || !!dock;
+    if (rl) {
+      relic.classList.toggle("wait", wait > 0);
+      relic.disabled = wait > 0;
+      const ico = relic.querySelector(".adv-relic-ico");
+      if (ico.dataset.id !== rl.id) { // (its icon, or nothing until it is drawn: the name is beside it)
+        ico.dataset.id = rl.id;
+        const img = h(`<img class="adv-ico" alt="" width="16" height="16">`);
+        img.addEventListener("error", () => img.remove(), { once: true });
+        img.src = `game-art/adventure/items/${rl.id}.png`;
+        ico.replaceChildren(img);
+      }
+      relic.querySelector(".adv-relic-txt").textContent = wait > 0 ? t("{0} s", wait) : t(rl.name);
+      relic.setAttribute("aria-label", wait > 0 ? t("{0}: ready in {1} s", t(rl.name), wait) : t("Use {0}: {1}", t(rl.name), t(rl.text)));
+    }
     near = adv.near;
     btn.hidden = !near || !!dock;
     if (near) {
@@ -349,6 +381,6 @@ function makeHud(a) {
   if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; clearTimeout(sayTimer); if (dock) dock.close(); line.remove(); btn.remove(); say.remove(); foot.remove(); },
+    stop() { stopped = true; clearTimeout(sayTimer); if (dock) dock.close(); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }
