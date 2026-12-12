@@ -956,6 +956,323 @@ F.FOES["hush_moth"] = {
                           HM, _HMO, "Hush moth leave 5: a last sifting of dust, a fading letter"),
 }
 
+# ================================================================ Wax seal (48 px), wax seal small (32 px) and wax drip
+# (32 px), makings: red sealing wax, the Collector's seal of ownership walking about to claim things. A thick glossy
+# blob with a stamped face (his jar sign pressed in, as on his banners) and drips run down it. Beaten, the seal splits
+# down the middle into two small seals; a small seal splits into two drips; a drip melts into a puddle and letters.
+WAXR = "45293f 6e2727 b33831 ea4f36 f57d4a"
+HOTW = "6e2727 b33831 ea4f36 f57d4a fca790"                       # the drip: hotter, brighter wax
+WS = dict(w=(WAXR, 3, 1.3, 0.04), s=(WAXR, 2, 0.8, 0.1), d=(WAXR, 2, 0.6, 0), R=(WAXR, 3, 1.4, 0),
+          f=("45293f 6e2727 b33831", 1, 0.3, 0), e=("ea4f36 f57d4a fca790", 1, 0.8, 0), u="#6e2727", U="#f57d4a",
+          g="#fdcbb0", G="#fca790", k=(WAXR, 2, 0.6, 0.2), n="#6e2727", c="#45293f",
+          x=(WAXR, 3, 0.5, 0.3), **FX, **{":": "#9babb2", "'": "#c7dcd0", "y": "#6b3e75", "j": "#905ea9"})
+WD = dict(WS, w=(HOTW, 2, 1.3, 0.2), s=(HOTW, 1, 0.8, 0.3))
+WD_HOT = dict(WS, w=(HOTW, 3, 1.3, 0.2), s=(HOTW, 2, 0.8, 0.3))
+_WSO = "eRdkxws"
+# His jar sign as a stamp: a lid, the neck, round shoulders, the body.
+EMB = {48: [".eeeeee.", "..eeee..", "...ee...", "..eeee..", ".eeeeee.", ".eeeeee.", ".eeeeee.", "..eeee.."],
+       32: ["eeeee", ".eee.", "eeeee", "eeeee", ".eee."]}
+
+
+def wgrid(n):
+    return [["."] * n for _ in range(n)]
+
+
+def wput(g, pts):
+    for x, y, ch in pts:
+        if 0 <= x < len(g) and 0 <= y < len(g):
+            g[y][x] = ch
+    return g
+
+
+def wrot(g, deg, px, py):
+    """g turned by deg about (px, py) (each pixel taken from where it sat before); positive tips the top left."""
+    import math
+    n = len(g)
+    c, sn = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    out = wgrid(n)
+    for y in range(n):
+        for x in range(n):
+            dx, dy = x + 0.5 - px, y + 0.5 - py
+            xs, ys = math.floor(px + dx * c - dy * sn), math.floor(py + dx * sn + dy * c)
+            if 0 <= xs < n and 0 <= ys < n:
+                out[y][x] = g[ys][xs]
+    return out
+
+
+def wover(g, h, dx=0, dy=0):
+    """h laid over g, moved by (dx, dy)."""
+    n = len(g)
+    for y in range(n):
+        for x in range(n):
+            if h[y][x] != "." and 0 <= x + dx < n and 0 <= y + dy < n:
+                g[y + dy][x + dx] = h[y][x]
+    return g
+
+
+def seal(n=48, sq=1.0, st=1.0, lean=0.0, face=0.0, dent=0.0, disc=True, gl=0.0, drips=True):
+    """The seal standing (base on row n - 3, facing left). sq widens, st heightens; lean tips the top forward (left,
+    in pixels at the top); face turns the stamp from the side (0) round to the front (1); dent pushes in the upper
+    front; gl slides the gloss."""
+    import math
+    k = n / 48
+    base = n - 3
+    cx = 24.0 * k
+    a, b = 14.5 * k * sq, 15.0 * k * st
+    cy = base - b + 3.0 * k
+    shear = lambda y: lean * (base - y) / (2 * b - 3 * k)
+    g = wgrid(n)
+    body = set()
+    for y in range(n):
+        for x in range(n):
+            if y > base:
+                continue
+            u, v = (x + 0.5 - shear(y + 0.5) - cx) / a, (y + 0.5 - cy) / b
+            if u * u + v * v < 1:
+                body.add((x, y))
+            elif ((x + 0.5 - cx + 0.6 * k) / (a + 2.6 * k)) ** 2 + ((y + 0.5 - base - 0.3) / (2.3 * k)) ** 2 < 1:
+                g[y][x] = "s"                                    # the skirt where it has run out on the ground
+    for x, y in body:
+        g[y][x] = "w"
+    if dent:                                                     # a blow has pushed in the upper front
+        dcx, dcy = cx - 0.78 * a + shear(cy - 0.5 * b), cy - 0.52 * b
+        dr = (4.6 + 1.4 * dent) * k
+        for y in range(n):
+            for x in range(n):
+                d = math.hypot(x + 0.5 - dcx, y + 0.5 - dcy)
+                if d < dr and g[y][x] == "w":
+                    g[y][x] = "."
+                elif d < dr + 1.3 * k and g[y][x] == "w" and x + 0.5 > dcx - 1:
+                    g[y][x] = "n"
+    if drips:                                                    # drips run down the sides, the far one in shade
+        wd = max(1, round(2 * k))
+        for xf, v0, ln in ((0.74, -0.2, 0.55), (-0.84, 0.2, 0.4), (0.4, 0.5, 0.3)):
+            y0 = round(cy + v0 * b)
+            y1 = min(base - 1, round(y0 + ln * b))
+            for y in range(y0, y1 + 1):
+                xc = round(cx + xf * a + shear(y + 0.5))
+                bulb = 1 if y >= y1 - round(1.5 * k) else 0     # a bead where the run has stopped
+                for x in range(xc - bulb, xc + wd + bulb):
+                    if y == y1 and bulb and x in (xc - bulb, xc + wd + bulb - 1):
+                        continue
+                    if (x, y) in body or any((x + ex, y) in body for ex in (-1, 1)):
+                        g[y][x] = "d"                         # it runs on the wax, never out from it like an arm
+    if disc:                                                     # the stamped face: a raised lip round a sunk floor
+        r = 7.8 * k
+        sy = cy - 0.12 * b
+        sx = cx + (-0.47 + 0.47 * face) * a + shear(sy)
+        rx, ry = r * (0.62 + 0.38 * face), r
+        emb = EMB[48 if n >= 48 else 32]
+        ew, eh = len(emb[0]), len(emb)
+        lip = 1.0
+        inside = {}
+        for y in range(n):
+            for x in range(n):
+                d = math.hypot((x + 0.5 - sx) / rx, (y + 0.5 - sy) / ry)
+                if d < 1 and g[y][x] in "wd":
+                    inside[(x, y)] = "R" if d > 1 - lip / r else "f"
+        for (x, y), ch in inside.items():
+            if ch == "f":
+                px, py = (x + 0.5 - sx) / rx * r, y + 0.5 - sy
+                i, j = math.floor(px + ew / 2), math.floor(py + eh / 2)
+                if 0 <= i < ew and 0 <= j < eh and emb[j][i] == "e":
+                    ch = "e"
+                elif inside.get((x - 1, y)) == "R" or inside.get((x, y - 1)) == "R":
+                    ch = "u"                                     # the lip's shadow across the sunk floor
+                elif inside.get((x + 1, y)) == "R" or inside.get((x, y + 1)) == "R":
+                    ch = "U"                                     # the far wall catching the light
+            g[y][x] = ch
+    for y in range(n):                                           # the gloss, high on the lit side
+        for x in range(n):
+            if g[y][x] != "w":
+                continue
+            u, v = (x + 0.5 - shear(y + 0.5) - cx) / a, (y + 0.5 - cy) / b
+            d = ((u + 0.36 + gl) / 0.2) ** 2 + ((v + 0.7) / 0.11) ** 2
+            if d < 1:
+                g[y][x] = "g" if d < 0.3 else "G"
+    return g
+
+
+def split(g, mid, gap, tilt, sink=0, crack=False):
+    """The seal coming apart down column mid: crack draws the dark line; then the halves lean out by tilt degrees
+    and move gap pixels apart, the cut faces showing."""
+    n = len(g)
+    base = n - 3
+    if crack:
+        g = [r[:] for r in g]
+        for y in range(n):
+            x = mid + (0, 1, 1, 0, -1, -1)[y % 6]
+            if g[y][x] not in ".s":
+                g[y][x] = "c"
+        return g
+    left, right = wgrid(n), wgrid(n)
+    for y in range(n):
+        for x in range(n):
+            if g[y][x] != ".":
+                (left if x < mid else right)[y][x] = g[y][x]
+    for y in range(n):
+        if left[y][mid - 1] not in ".s":
+            left[y][mid - 1] = "k"
+        if right[y][mid] not in ".s":
+            right[y][mid] = "k"
+    lx = min(x for r in left for x, c in enumerate(r) if c != ".")
+    rx = max(x for r in right for x, c in enumerate(r) if c != ".")
+    left = wrot(left, tilt, lx + 1, base + 1)                   # each half tips outward over its own outer edge
+    right = wrot(right, -tilt, rx, base + 1)
+    out = wgrid(n)
+    wover(out, left, -gap, sink)
+    wover(out, right, gap, sink)
+    return out
+
+
+def wletters(g, pts):
+    for x, y, n_, dim in pts:
+        wput(g, [(px, py, ("y" if c == "Y" else "j") if dim else c) for px, py, c in F.glyph(x, y, n_)])
+    return g
+
+
+def wdust(g, pts):
+    return wput(g, [(x, y, c) for x, y, c in pts if g[y][x] == "."])
+
+
+def slam(n=48):
+    """The stamp slammed down flat: the seal pressed into a wide cake, wax squeezed out, dust thrown up."""
+    g = seal(n, sq=1.32, st=0.52, disc=False, gl=0.05)
+    k = n / 48
+    b = n - 3
+    puffs = [(round(3 * k), b - 1, ":"), (round(2 * k), b - 3, "'"), (round(5 * k), b - 4, ":"), (round(1 * k), b - 6, ":"),
+             (round(44 * k), b - 1, ":"), (round(45 * k), b - 3, "'"), (round(43 * k), b - 5, ":"), (round(46 * k), b - 7, "'")]
+    return wdust(g, [(max(1, min(n - 2, x)), y, c) for x, y, c in puffs])
+
+
+SEAL = {}
+for _n, _kind, _desc in ((48, "wax_seal", "Wax seal"), (32, "wax_seal_small", "Small wax seal")):
+    _k = _n / 48
+    _mid = round(24 * _k)
+    _gl = [(_n - 5 if _n >= 48 else 2), 2]
+    SEAL[_kind] = {
+        f"{_kind}_idle_1": (rows_of(seal(_n)), WS, _WSO, f"{_desc} idle 1 ({_n}x{_n}, faces left; base on row {_n - 3})"),
+        f"{_kind}_idle_2": (rows_of(seal(_n, 1.04, 0.96, gl=0.04)), WS, _WSO, f"{_desc} idle 2: it wobbles, settling wide"),
+        f"{_kind}_idle_3": (rows_of(seal(_n, 1.01, 0.99)), WS, _WSO, f"{_desc} idle 3"),
+        f"{_kind}_idle_4": (rows_of(seal(_n, 0.97, 1.03, gl=-0.03)), WS, _WSO, f"{_desc} idle 4: it wobbles up"),
+        f"{_kind}_move_1": (rows_of(seal(_n, 0.93, 1.07, lean=3 * _k)), WS, _WSO, f"{_desc} squelch 1: it leans forward"),
+        f"{_kind}_move_2": (rows_of(wover(wgrid(_n), seal(_n, 1.1, 0.9, lean=1 * _k, gl=0.05), -1)), WS, _WSO,
+                            f"{_desc} squelch 2: it slumps forward, spreading"),
+        f"{_kind}_move_3": (rows_of(wover(wgrid(_n), seal(_n, 0.97, 1.04, lean=-1 * _k), -1)), WS, _WSO,
+                            f"{_desc} squelch 3: it draws itself up after"),
+        f"{_kind}_move_4": (rows_of(seal(_n, 1.05, 0.95, gl=0.03)), WS, _WSO, f"{_desc} squelch 4"),
+        f"{_kind}_warn_1": (rows_of(seal(_n, 0.95, 1.1, lean=-1 * _k, face=0.35)), WS, _WSO,
+                            f"{_desc} warn 1: Stamp; it rears up, the stamp face turning"),
+        f"{_kind}_warn_2": (rows_of(seal(_n, 0.9, 1.2, lean=-2 * _k, face=0.7)), WS, _WSO, f"{_desc} warn 2: taller"),
+        f"{_kind}_warn_3": (rows_of(seal(_n, 0.86, 1.28, lean=-3 * _k, face=1.0, gl=-0.04)), WS, _WSO,
+                            f"{_desc} warn 3: at its tallest, the stamp full on to you"),
+        f"{_kind}_attack_1": (rows_of(seal(_n, 0.9, 1.16, lean=9 * _k, face=0.5)), WS, _WSO,
+                              f"{_desc} attack 1: it throws itself forward"),
+        f"{_kind}_attack_2": (rows_of(slam(_n)), WS, _WSO, f"{_desc} attack 2: the stamp slams down flat"),
+        f"{_kind}_attack_3": (rows_of(seal(_n, 1.12, 0.86, lean=-1 * _k, gl=0.04)), WS, _WSO,
+                              f"{_desc} attack 3: it peels back up off the ground"),
+        f"{_kind}_attack_4": (rows_of(seal(_n, 0.98, 1.02)), WS, _WSO, f"{_desc} attack 4: settling"),
+        f"{_kind}_hurt_1": (rows_of(wover(wgrid(_n), seal(_n, 1.04, 0.95, lean=-2 * _k, dent=1.0), 1)), WS, _WSO,
+                            f"{_desc} hurt 1: a dent knocked into it"),
+        f"{_kind}_hurt_2": (rows_of(seal(_n, 1.0, 0.98, lean=-1 * _k, dent=0.4)), WS, _WSO,
+                            f"{_desc} hurt 2: the dent fills back out"),
+        f"{_kind}_leave_1": (rows_of(wletters(split(seal(_n), _mid, 0, 0, crack=True), [(_gl[0] - 2, 4, 1, False)] if _n >= 48 else [])),
+                             WS, _WSO, f"{_desc} leave 1: a crack runs down the middle"),
+        f"{_kind}_leave_2": (rows_of(wletters(split(seal(_n), _mid, max(1, round(1 * _k * _k)), 4 * _k), [(round(21 * _k), round(4 * _k), 3, False)])),
+                             WS, _WSO, f"{_desc} leave 2: it splits; a letter comes out of the split"),
+        f"{_kind}_leave_3": (rows_of(wletters(split(seal(_n), _mid, max(1, round(2 * _k * _k)), 10 * _k), [(round(20 * _k), 1, 3, True), (round(7 * _k), round(6 * _k), 4, False)])),
+                             WS, _WSO, f"{_desc} leave 3: the halves fall apart"),
+        f"{_kind}_leave_4": (rows_of(wletters(split(seal(_n, 1.06, 0.9), _mid, max(1, round(3 * _k * _k)), 14 * _k), [(round(8 * _k), 1, 4, True), (round(30 * _k), round(5 * _k), 0, False)])),
+                             WS, _WSO, f"{_desc} leave 4: the halves slump"),
+        f"{_kind}_leave_5": (rows_of(wletters(split(seal(_n, 1.1, 0.84), _mid, max(1, round(4 * _k * _k)), 12 * _k), [(round(31 * _k), 1, 0, True)])),
+                             WS, _WSO, f"{_desc} leave 5: two halves, rounding off"),
+    }
+F.FOES.update(SEAL)
+
+
+def bead(n=32, sq=1.0, st=1.0, lift=0, bend=0.0, tail=1.0, gl=0.0):
+    """The drip: a bead of hot wax about 12 px tall, its tail curling up where it fell from; lift raises it off the
+    ground (hopping), bend curls the tail back."""
+    import math
+    base = n - 3
+    cx = 16.0
+    r = 4.6
+    a, b = r * sq, r * st
+    cy = base + 0.5 - b - lift
+    g = wgrid(n)
+    tlen = 5.5 * tail * st
+    top = cy - b - tlen + 1.5
+    for y in range(n):
+        for x in range(n):
+            if y > base:
+                continue
+            u, v = (x + 0.5 - cx) / a, (y + 0.5 - cy) / b
+            inside = u * u + v * v < 1
+            if not inside and top <= y + 0.5 < cy - b * 0.4:
+                t = (y + 0.5 - top) / (cy - b * 0.4 - top)
+                hw = 0.4 + t * t * a * 0.7
+                xc = cx + bend * (1 - t) ** 2
+                inside = abs(x + 0.5 - xc) < hw
+            if inside:
+                d = ((u + 0.35 + gl) / 0.26) ** 2 + ((v + 0.42) / 0.2) ** 2
+                g[y][x] = ("g" if d < 0.35 else "G") if d < 1 else "w"
+    return g
+
+
+def puddle(n=32, w=7.5, lump=0.0, bubble=False):
+    """The drip melted: a flat glossy puddle, a lump of it still standing in the middle."""
+    import math
+    base = n - 3
+    g = wgrid(n)
+    for y in range(n):
+        for x in range(n):
+            if y > base:
+                continue
+            if ((x + 0.5 - 16) / w) ** 2 + ((y + 0.5 - base - 0.6) / 2.0) ** 2 < 1:
+                g[y][x] = "s"
+            if lump and ((x + 0.5 - 16.5) / (2.6 + lump)) ** 2 + ((y + 0.5 - base + lump) / (1.2 + 2 * lump)) ** 2 < 1:
+                g[y][x] = "w"
+    wput(g, [(13, base - 1, "G"), (12, base - 1, "g")] if not lump else [(15, base - round(2.2 * lump), "g")])
+    if bubble:
+        wput(g, [(20, base - 1, "x")])
+    return g
+
+
+def wsplash(g, pts):
+    return wput(g, [(x, y, "d") for x, y in pts if g[y][x] == "."])
+
+
+F.FOES["wax_drip"] = {
+    "wax_drip_idle_1": (rows_of(bead()), WD, _WSO, "Wax drip idle 1 (32x32, a bead about 12 px in the middle; base on row 29)"),
+    "wax_drip_idle_2": (rows_of(bead(sq=1.12, st=0.88, bend=0.5)), WD, _WSO, "Wax drip idle 2: it squats"),
+    "wax_drip_idle_3": (rows_of(bead(sq=0.94, st=1.07, bend=-0.5, gl=-0.04)), WD, _WSO, "Wax drip idle 3: it bobs up"),
+    "wax_drip_idle_4": (rows_of(bead(bend=0.3)), WD, _WSO, "Wax drip idle 4"),
+    "wax_drip_move_1": (rows_of(bead(sq=1.18, st=0.82, bend=0.8)), WD, _WSO, "Wax drip hop 1: it crouches"),
+    "wax_drip_move_2": (rows_of(bead(sq=0.86, st=1.16, lift=4, bend=1.6, tail=1.2)), WD, _WSO, "Wax drip hop 2: up"),
+    "wax_drip_move_3": (rows_of(bead(sq=1.0, st=1.0, lift=6, bend=2.2)), WD, _WSO, "Wax drip hop 3: at the top of the hop"),
+    "wax_drip_move_4": (rows_of(bead(sq=1.1, st=0.9, lift=1, bend=1.0)), WD, _WSO, "Wax drip hop 4: coming down"),
+    "wax_drip_warn_1": (rows_of(bead(sq=1.12, st=0.88, bend=0.6)), WD_HOT, _WSO, "Wax drip warn 1: it squats and heats up"),
+    "wax_drip_warn_2": (rows_of(bead(sq=1.22, st=0.78, bend=0.9)), WD_HOT, _WSO, "Wax drip warn 2: lower, hotter"),
+    "wax_drip_warn_3": (rows_of(bead(sq=1.3, st=0.72, bend=1.2, gl=0.04)), WD_HOT, _WSO, "Wax drip warn 3: ready to spring"),
+    "wax_drip_attack_1": (rows_of(bead(sq=0.8, st=1.24, lift=6, bend=2.4, tail=1.3)), WD_HOT, _WSO, "Wax drip attack 1: it leaps"),
+    "wax_drip_attack_2": (rows_of(wsplash(puddle(w=8.5, lump=0.9), [(6, 25), (25, 24), (8, 22), (23, 21), (5, 27), (27, 27)])),
+                          WD_HOT, _WSO, "Wax drip attack 2: it lands with a splash of hot wax"),
+    "wax_drip_attack_3": (rows_of(wsplash(bead(sq=1.25, st=0.75, bend=0.6), [(6, 27), (26, 26)])), WD, _WSO,
+                          "Wax drip attack 3: it pulls itself back together"),
+    "wax_drip_attack_4": (rows_of(bead(sq=1.06, st=0.95, bend=0.3)), WD, _WSO, "Wax drip attack 4: settling"),
+    "wax_drip_hurt_1": (rows_of(wover(wgrid(32), bead(sq=1.3, st=0.7, bend=-1.0), 1)), WD, _WSO, "Wax drip hurt 1: squashed flat"),
+    "wax_drip_hurt_2": (rows_of(bead(sq=0.92, st=1.08, bend=0.5)), WD, _WSO, "Wax drip hurt 2: it wobbles back up"),
+    "wax_drip_leave_1": (rows_of(bead(sq=1.2, st=0.8, tail=0.6)), WD, _WSO, "Wax drip leave 1: it sags, melting"),
+    "wax_drip_leave_2": (rows_of(puddle(w=6.5, lump=1.0)), WD, _WSO, "Wax drip leave 2: it runs out flat"),
+    "wax_drip_leave_3": (rows_of(wletters(puddle(w=7.5, lump=0.4), [(14, 12, 1, False)])), WD, _WSO,
+                         "Wax drip leave 3: a puddle; a letter rises out of it"),
+    "wax_drip_leave_4": (rows_of(wletters(puddle(w=8.0, bubble=True), [(16, 7, 1, True), (8, 14, 4, False)])), WD, _WSO,
+                         "Wax drip leave 4: more letters"),
+    "wax_drip_leave_5": (rows_of(wletters(puddle(w=8.5), [(9, 8, 4, True)])), WD, _WSO,
+                         "Wax drip leave 5: a puddle and a fading letter"),
+}
+
+
 ANIMS = ("idle", "move", "warn", "attack", "hurt", "leave")
 
 if __name__ == "__main__":
