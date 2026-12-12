@@ -9,6 +9,8 @@
 // under that point is the one whose effects it gets. Movement is free (not on the grid); only effects and
 // blocking go by tile.
 
+import { joinCell } from "./groundjoin.js";
+
 export const TILE = 16;
 const ELEMENTS = ["ember", "tide", "grove", "spark", "stone", "dusk"]; // data.TYPE_IDS (kept here so this file stands alone)
 
@@ -586,15 +588,7 @@ export function addGround(id, name, text, o = {}, rankAs = null) {
 /** What to draw in dual-grid cell (cx, cy), bottom to top: [{ terrain, mask (NW 1 NE 2 SW 4 SE 8), fill }]; `terrain`
  * is a terrain id or `bridge_v` (SHEETS has the art for each). */
 export function drawCorners(map, cx, cy) {
-  const clampX = (x) => Math.max(0, Math.min(map.cols - 1, x)), clampY = (y) => Math.max(0, Math.min(map.rows - 1, y));
-  const corners = [[cx - 1, cy - 1, 1], [cx, cy - 1, 2], [cx - 1, cy, 4], [cx, cy, 8]];
-  const stacks = corners.map(([x, y, bit]) => {
-    const tx = clampX(x), ty = clampY(y);
-    const chain = chainAt(map, tx, ty);
-    // a bridge is drawn by the way its deck runs
-    if (chain[chain.length - 1] === "bridge" && bridgeAxis(map, tx, ty) === "v") chain[chain.length - 1] = "bridge_v";
-    return { bit, chain };
-  });
+  const stacks = cornerChains(map, cx, cy).map((chain, k) => ({ bit: 1 << k, chain }));
   const mask = {};
   for (const { bit, chain } of stacks) for (const t of chain) mask[t] = (mask[t] || 0) | bit;
   // order: each corner's own stack first (what lies on what), then the global order
@@ -610,7 +604,21 @@ export function drawCorners(map, cx, cy) {
     todo.splice(todo.indexOf(t), 1);
     out.push({ terrain: t, mask: t === map.base ? 15 : mask[t], fill: fillIndex(map, cx, cy, t) });
   }
-  return out;
+  // where two grounds meet, the background one runs under the other: no line of base ground between them (groundjoin.js,
+  // the areas team's; drawing only, the tiles themselves never change)
+  return joinCell(map, out, stacks.map((s) => s.chain));
+}
+
+/** The four corner stacks of dual-grid cell (cx, cy), NW NE SW SE, each bottom to top: what drawCorners reads. */
+export function cornerChains(map, cx, cy) {
+  const clampX = (x) => Math.max(0, Math.min(map.cols - 1, x)), clampY = (y) => Math.max(0, Math.min(map.rows - 1, y));
+  return [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]].map(([x, y]) => {
+    const tx = clampX(x), ty = clampY(y);
+    const chain = chainAt(map, tx, ty);
+    // a bridge is drawn by the way its deck runs
+    if (chain[chain.length - 1] === "bridge" && bridgeAxis(map, tx, ty) === "v") chain[chain.length - 1] = "bridge_v";
+    return chain;
+  });
 }
 
 // ---------- finding a way ----------
