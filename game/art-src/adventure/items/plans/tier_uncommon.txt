@@ -1,0 +1,25 @@
+# Adventure UI tier_uncommon (20 px)
+SIZE 20 20
+A=#165a4c
+B=#1ebc73
+C=#2e222f
+.CCCCCCCCCCCCCCCCCC.
+CBBBBBBBBBBBBBBBBBAC
+CB................AC
+CB................AC
+CB................AC
+CB................AC
+CB................AC
+CB................AC
+CB................AC
+CB................AC
+CB................AC
+CB................AC
+CB................AC
+CB................AC
+CB................AC
+CB................AC
+CB................AC
+CB................AC
+CAAAAAAAAAAAAAAAAAAC
+.CCCCCCCCCCCCCCCCCC.

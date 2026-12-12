@@ -1,0 +1,26 @@
+# Adventure UI tier_guardian (20 px)
+SIZE 20 20
+A=#2e222f
+B=#676633
+C=#d5e04b
+D=#fbff86
+.AAAAA.A.AA.A.AAAAA.
+ACCCCCADADDADACCCCBA
+AC....ACCCCCCA....BA
+AC.....AAAAAA.....BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+ABBBBBBBBBBBBBBBBBBA
+.AAAAAAAAAAAAAAAAAA.

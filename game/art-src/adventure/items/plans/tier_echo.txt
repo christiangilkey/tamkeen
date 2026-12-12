@@ -1,0 +1,25 @@
+# Adventure UI tier_echo (20 px)
+SIZE 20 20
+A=#2e222f
+B=#831c5d
+C=#c32454
+.AAAAAAAAAAAAAAAAAA.
+ACCCCCCCCCCCCCCCCCBA
+AC................BA
+AC................BA
+AC...............BBA
+AC...............BBA
+AC...............BBA
+AC...............BBA
+AC...............BBA
+AC...............BBA
+AC...............BBA
+AC...............BBA
+AC...............BBA
+AC...............BBA
+AC...............BBA
+AC...............BBA
+AC...............BBA
+AC..BBBBBBBBBBBBBBBA
+ABBBBBBBBBBBBBBBBBBA
+.AAAAAAAAAAAAAAAAAA.

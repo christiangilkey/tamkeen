@@ -1,0 +1,26 @@
+# Adventure UI tier_relic (20 px)
+SIZE 20 20
+A=#0b5e65
+B=#2e222f
+C=#30e1b9
+D=#8ff8e2
+.BBBBBBBBBBBBBBBBBB.
+BCCCCCCBDCABCCCCCCAB
+BC.....BC.AB......AB
+BC.....BCAAB......AB
+BC......BBB.......AB
+BC................AB
+BC................AB
+BC................AB
+BC................AB
+BC................AB
+BC................AB
+BC................AB
+BC................AB
+BC................AB
+BC................AB
+BC................AB
+BC................AB
+BC................AB
+BAAAAAAAAAAAAAAAAAAB
+.BBBBBBBBBBBBBBBBBB.

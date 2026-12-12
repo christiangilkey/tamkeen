@@ -1,0 +1,26 @@
+# Adventure UI tier_fog (20 px)
+SIZE 20 20
+A=#2e222f
+B=#905ea9
+C=#a884f3
+D=#eaaded
+.AAAAAAAAAAAAAACDAA.
+ACCCCCCCCCCCCCDCCCBA
+AC................CA
+AC................BA
+AC................BC
+AC................DA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+ABBBBBBBBBBBBBBBBBBA
+.AAAAAAAAAAAAAAAAAA.

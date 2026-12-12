@@ -1,0 +1,27 @@
+# Adventure UI tier_legendary (20 px)
+SIZE 20 20
+A=#2e222f
+B=#9e4539
+C=#f9c22b
+D=#fbff86
+E=#ffffff
+.AAAAAAAAAAAAAAAAAA.
+ACCDECCCCCCCCCCCCCBA
+ACD...............BA
+AD................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+AC................BA
+ABBBBBBBBBBBBBBBBBBA
+.AAAAAAAAAAAAAAAAAA.
