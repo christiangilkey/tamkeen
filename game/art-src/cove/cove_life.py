@@ -583,6 +583,44 @@ def hen_cat():
         art_out(name, rows, 14, 9, shadow=(1, 12, 8))
 
 
+# ==================================================================================================== K. the lantern string
+# A rope slung between the two lamp posts on the lane (battlemap lamp_post at tiles 9 and 16, row 6: their shafts at
+# cove x 150-153 and 262-265, the collar under each lamp head at cove y 82-83). The picture runs from cove x 154 to 261
+# (108 px: the rope's ends touch the shafts just under the collars), its top at cove y 82; so x the middle 208, foot
+# (bottom edge) 97. Six paper lanterns hang from it, red, gold and teal by turns; by day their paper is plain, at night
+# (frame 2) each is lit from inside like the houses' windows. The rope itself is one dark line, no outline round it
+# (a 3 px band would weigh too much); the lanterns have the usual outline.
+LANTERN_X = (16, 31, 46, 61, 76, 91)                            # (even about the middle, 53.5, like the sag)
+LANTERN_PAPER = (("CLOTH", 5), ("HAY", 5), ("TEAL", 4), ("CLOTH", 5), ("HAY", 5), ("TEAL", 4))
+
+
+def lantern_string():
+    p = Plan(108, 15)
+
+    def sag(x):
+        return 1 + round(7 * math.sin(math.pi * x / 107))
+    for (x, (pal_name, k)) in zip(LANTERN_X, LANTERN_PAPER):
+        pal = getattr(ch, pal_name)
+        y = sag(x) + 1
+        p.shade(x, y, IRON, 3)                                    # the cap, a pixel of iron at the knot
+        p.shade(x - 1, y + 1, pal, k)                             # the paper: round, lit at its upper left
+        p.shade(x, y + 1, pal, k + 1)
+        p.shade(x + 1, y + 1, pal, k - 1)
+        p.shade(x - 1, y + 2, pal, k + 1)
+        p.shade(x, y + 2, pal, k + 2)
+        p.shade(x + 1, y + 2, pal, k - 1)
+        p.shade(x - 1, y + 3, pal, k - 1)
+        p.shade(x, y + 3, pal, k)
+        p.shade(x + 1, y + 3, pal, k - 2)
+        p.shade(x, y + 4, IRON, 2)                                # the base, a tassel's knot
+        p.panes.append([(x - 1, y + 1), (x, y + 1), (x + 1, y + 1), (x - 1, y + 2), (x, y + 2), (x + 1, y + 2),
+                        (x - 1, y + 3), (x, y + 3), (x + 1, y + 3)])
+    p.outline()
+    for x in range(108):                                          # the rope, over the outline's top edge
+        p.shade(x, sag(x), ch.ROPE, 0 if x in (0, 107) else 1 if x % 4 else 0)
+    return p.write("lantern_string")
+
+
 if __name__ == "__main__":
     for job in sys.argv[1:] or ["gull"]:
         globals()[job]()
