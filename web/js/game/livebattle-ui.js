@@ -207,7 +207,7 @@ export function runLiveBattle(setup, vocab) {
   const NET = setup.net || null; // (a ranked battle against a person on another device)
   const b = NET ? NET.start({ ask, aim: AIMING })
     : newLiveBattle({ ...setup, map: setup.map || generateMap((Math.random() * 2 ** 32) >>> 0), wordMode: game.battleMode, rand: Math.random, ask, aim: AIMING, race: RACING,
-      v2: feature("battle_moves_v2") });
+      v2: feature("battle_moves_v2"), breakProps: feature("breakable_props") }); // (a battle against a person online keeps its rocks: both devices play the same)
   const E = NET ? NET.engine : { step, answer, input, fire };
   // A live raid (prototype "raid_live", raidlive.js): up to 8 players against a raid boss. The same screen: the rival
   // is the boss (drawn from its own pictures, game-art/boss/), and the other players' creatures and the boss's danger
@@ -778,6 +778,48 @@ export function runLiveBattle(setup, vocab) {
     lightFinish(ctx, { hour: sky.hour, share, cam: ox, camY: oy, now, calm: calm(), rain: sky.rain, lv, px: RES(), lens: false, worldH: H, particles: !sky.indoor, glow: false });
   }
 
+  // Prototype "breakable_props": a rock, a tree, a crate an attack broke. It shakes, bursts into its bits and is gone,
+  // leaving a few on the ground. Its own break strip (battle/terrain/break_<family>.png, frames of BREAK_PX, the foot at
+  // the bottom) once the asset chat has drawn it; until then the prop's own picture shakes, squashes and fades.
+  const breaking = [];
+  const BREAK_S = 0.45, BREAK_PX = 48;
+  const BREAK_BITS = { stone: "rubble", crystal: "pebbles", wood: "twigs", plant: "leaves" };
+  const BREAK_EL = { stone: "stone", crystal: "dusk", wood: "grove", plant: "grove" };
+  const BREAK_RGB = { stone: ["#7f708a", "#4b3d44"], crystal: ["#a884f3", "#fbb954"], wood: ["#a2442a", "#c7dcd0"], plant: ["#5daf8d", "#3e8948"] };
+  function drawBreaking(k, now) {
+    const s = (now - k.at) / 1000, u = Math.min(1, s / BREAK_S);
+    const strip = want(`battle/terrain/break_${k.family}.png`);
+    if (strip && strip.height >= BREAK_PX) {
+      const n = Math.max(1, Math.floor(strip.width / BREAK_PX)), i = Math.min(n - 1, Math.floor(u * n));
+      ctx.drawImage(strip, i * BREAK_PX, 0, BREAK_PX, BREAK_PX, Math.round(k.x - BREAK_PX / 2), k.y - BREAK_PX, BREAK_PX, BREAK_PX);
+      return;
+    }
+    const info = PROPS[k.id], img = info && want(info.art);
+    if (img) { // shake (a fifth of the time), then squash down into the ground and fade
+      const fw = img.width / ((info.frames || 1) * (info.variants || 1));
+      const jig = calm() || u > 0.25 ? 0 : (Math.floor(s * 33) % 2 ? 1 : -1);
+      const sq = u <= 0.25 ? 1 : 1 - (u - 0.25) / 0.75;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, sq * 1.4));
+      ctx.translate(Math.round(k.x) + jig, k.y);
+      if (k.flip) ctx.scale(-1, 1);
+      ctx.scale(1 + (1 - sq) * 0.25, Math.max(0.05, sq));
+      ctx.drawImage(img, k.cell * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
+      ctx.restore();
+    }
+    if (calm() || u <= 0.2) return; // the bits fly out (a few pixels in the family's colours, the same way each time)
+    const [c1, c2] = BREAK_RGB[k.family] || BREAK_RGB.stone;
+    const b = (u - 0.2) / 0.8;
+    for (let i = 0; i < 8; i++) {
+      const ang = Math.PI * (1.05 + (i / 7) * 0.9) + ((k.seed >> i) & 1) * 0.15, sp = 14 + ((k.seed >> (i + 3)) & 7) * 2;
+      const px = k.x + Math.cos(ang) * sp * b, py = k.y - Math.min(18, k.h * 0.4) + Math.sin(ang) * sp * b + 26 * b * b;
+      ctx.globalAlpha = 1 - b * 0.7;
+      ctx.fillStyle = i % 3 ? c1 : c2;
+      ctx.fillRect(Math.round(px), Math.round(py), i % 2 ? 2 : 1, 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   /** Props and creatures, back to front. (Each thing a kept slot, {y, k: what it is, o: it}, not a new function a
    * frame: the same things in the same order, a stable sort by y as before.) */
   const things = [], slots = [];
@@ -805,6 +847,7 @@ export function runLiveBattle(setup, vocab) {
     for (const sc of secrets) if (sc.alpha >= 0.02 && seen(sc.x0 * TILE, sc.y0 * TILE, (sc.x0 + sc.w) * TILE, (sc.y0 + sc.h) * TILE)) put((sc.y0 + sc.h) * TILE + 1, 5, sc);
     for (const hz of v.traps || []) if (seen(hz.x - 64, hz.y - 64, hz.x + 64, hz.y + 8)) put(hz.y + 1, 6, hz);
     for (const p of v.fx) if (!p.warn) put(p.y + (p.kind === "area" ? 0 : 2), 7, p);
+    for (let i = breaking.length - 1; i >= 0; i--) if (now - breaking[i].at > BREAK_S * 1000 + 100) breaking.splice(i, 1); else put(breaking[i].y, 14, breaking[i]);
     things.length = n;
     things.sort(byY);
     for (const th of things) {
@@ -820,6 +863,7 @@ export function runLiveBattle(setup, vocab) {
         case 8: drawAlly(o, now); break;
         case 9: drawStone(o, now); break;
         case 10: case 11: case 12: case 13: ADVDRAW.drawThing(th.k, o, now, v); break; // (Adventure: foes, things, drops, paper nests)
+        case 14: drawBreaking(o, now); break;
         default: drawFlying(o, now);
       }
     }
@@ -2111,6 +2155,24 @@ export function runLiveBattle(setup, vocab) {
           banner(t("A hidden room!"), 1400);
           sfx("lucky");
           break;
+        case "prop-break": { // (prototype "breakable_props") an attack broke a rock, a tree, a crate: it bursts, its bits stay
+          const info = PROPS[ev.prop], hgt = info ? info.size[1] : 16, fam = ev.family || "stone";
+          const p = { id: ev.prop, x: (ev.c + ev.w / 2) * TILE, y: (ev.r + 1) * TILE, w: ev.w, flip: !!ev.flip, family: fam, h: hgt, at: performance.now(),
+            cell: propCell({ id: ev.prop, x: ev.c, y: ev.r }, 0, true), seed: (ev.c * 7919 + ev.r * 104729) >>> 0 };
+          breaking.push(p);
+          play("dust", null, p.x - 5, p.y);
+          play("dust", null, p.x + 5, p.y, { flip: true });
+          play("impact", BREAK_EL[fam], p.x, p.y - Math.min(20, hgt / 2));
+          const bits = BREAK_BITS[fam];
+          if (bits && arena.DECALS && arena.DECALS[bits]) {
+            map.decals = [...(map.decals || []), ...Array.from({ length: ev.w }, (_, k) => ({ id: bits, v: (ev.c + k + ev.r) % 4, x: (ev.c + k) * TILE, y: ev.r * TILE, flip: (ev.c + k) % 2 === 1 }))];
+            groundDirty = true;
+          }
+          miniBase = null;
+          shake = Math.max(shake, ev.w > 1 ? 0.1 : 0.05);
+          sfx(`break_${fam}`);
+          break;
+        }
         case "faint": play("faint", null, x, y); banner(t("{0} is out!", whose(ev.side))); sfx("surprise"); break;
         case "swap": {
           const f = team(ev.side)[ev.index];

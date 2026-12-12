@@ -28,6 +28,7 @@ const bool = (name) => { const i = args.indexOf(name); if (i < 0) return false; 
 const EXPLORE = Number(flag("--explore", 240)), LEVEL = Number(flag("--level", 1)), RIGHT = Number(flag("--right", 0.9));
 const SETS = flag("--set", "");
 const NO_ITEMS = bool("--no-items"), QUIET = bool("--quiet");
+const BREAK = bool("--break"); // (prototype "breakable_props": attacks break rocks and trees and fly on)
 bool("--no-camp"); // (gone: health between areas is now the game's own rule, adventure.js areaDone)
 const TIERS = A.RUN_TIERS; // the short run: tiers 1, 2 and 3, then the Archive (stop TIERS + 1)
 const inTier = (t) => AREA_IDS.filter((id) => AREA_ROWS[id].tier === t);
@@ -57,7 +58,7 @@ function answerSeal(a, clock, events) {
 function playArea(team, run, clock, stats) {
   const seed = A.areaSeed(run), rand = rng(seed);
   const explore = run.area === "archive" ? 60 : EXPLORE;
-  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)) });
+  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), breakProps: BREAK });
   const r = rng(seed * 7 + 1);
   let goal = null, t = 0, ownAi = null;
   const steps = Math.round(MAX_AREA_S / DT);

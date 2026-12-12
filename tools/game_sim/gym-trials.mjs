@@ -27,6 +27,8 @@ import { feature } from "../../web/js/prototype.js";
 // The rules battles are played by: the app's own (the rebalanced moves once prototype "battle_moves_v2" is released or on),
 // unless `v2` is given (--v2 or --v1 on the command line).
 const APP_V2 = feature("battle_moves_v2");
+// --break: prototype "breakable_props" (an attack breaks the rock or tree in its way and flies on).
+const BREAK = process.argv.includes("--break");
 
 const QUESTION = { uid: "w", prompt: "?", options: ["a", "b", "c", "d"], answer: 0 };
 const DT = 1 / 60;
@@ -63,7 +65,7 @@ export function gymBattle(leader, seed, { right = 0.8, pace = "ordinary", skill 
   const body = same || leader;
   const theirs = fighters(null, leaderTeam(body), { scale: leaderScale(body, v2) });
   const map = generateMap(seed, { theme: body.theme || undefined, cols, rows });
-  const b = newLiveBattle({ ...gymSetup(leader), mine, theirs, map, rand, auto: true, autoSkill: skill, race: true, autoDodge: true, ask: () => QUESTION, v2 });
+  const b = newLiveBattle({ ...gymSetup(leader), mine, theirs, map, rand, auto: true, autoSkill: skill, race: true, autoDodge: true, ask: () => QUESTION, v2, breakProps: BREAK });
   return play(b, rand, right, pace);
 }
 
@@ -73,7 +75,7 @@ export function wildBattle(seed, { right = 0.8, pace = "ordinary", skill = 0.7, 
   const mine = playerTeam(rand, { wild: true, v2 }, hungry);
   const theirs = fighters(null, wildTeam(rand, mine.length));
   const map = generateMap(seed, { cols, rows });
-  const b = newLiveBattle({ ...wildSetup(rand), mine, theirs, map, rand, auto: true, autoSkill: skill, race: true, autoDodge: true, ask: () => QUESTION, v2 });
+  const b = newLiveBattle({ ...wildSetup(rand), mine, theirs, map, rand, auto: true, autoSkill: skill, race: true, autoDodge: true, ask: () => QUESTION, v2, breakProps: BREAK });
   return play(b, rand, right, pace);
 }
 

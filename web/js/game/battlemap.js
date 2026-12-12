@@ -397,6 +397,59 @@ export function blocksShot(map, x, y) {
   if (!inside(map, tx, ty)) return true;
   return !!propAt(map, tx, ty) || !TERRAIN[tileAt(map, tx, ty)].shots;
 }
+// ---------- breakable props (prototype "breakable_props", the owner 2026-12-12) ----------
+// "Rocks, trees and many other obstacles shouldn't block attacks: they should break instead." A shot or a beam that
+// meets one of these breaks it and flies on; the rest (walls, the built places' furniture and landmarks, the great
+// falls, a prop a secret stands by: `solid` on the map's prop) still stop it, so a map keeps its edges and rooms.
+// The family says how it breaks: its sound, its puff and the bits it leaves (battle/terrain/break_<family>.png when drawn).
+const BREAK_FAMILY = {
+  boulder: "stone", rock_big: "stone", stalagmite: "stone", obsidian: "stone",
+  crystal: "crystal",
+  tree: "wood", pine: "wood", palm: "wood", log: "wood", stump: "wood", crate: "wood", barrel: "wood", cart: "wood", scarecrow: "wood",
+  bush: "plant", cactus: "plant", mushroom: "plant", reeds: "plant", bramble_hedge: "plant", haystack: "plant", sacks: "plant",
+};
+/** The family a prop breaks as ("stone", "crystal", "wood", "plant"), or null for one that never breaks. */
+export function breakFamily(id) {
+  const info = PROPS[id];
+  return info && !info.fixed && !info.shape ? BREAK_FAMILY[info.kind] || BREAK_FAMILY[id] || null : null;
+}
+/** The map's prop standing on a tile (its foot), or null. */
+export function propOn(map, tx, ty) {
+  const id = propAt(map, tx, ty);
+  if (!id) return null;
+  return (map.props || []).find((p) => p.id === id && p.y === ty && tx >= p.x && tx < p.x + (p.w || 1)) || null;
+}
+/** How the map's prop `p` breaks, or null when it stays: never a landmark, a prop a secret stands by (`taken`) or one
+ * marked `solid`; an Adventure area's own prop (`adv`, drawn with another's picture) only when the area says so
+ * (`breaks`: its family). */
+export function propBreaks(p) {
+  if (!p || p.solid || p.taken || p.landmark) return null;
+  if (p.breaks) return typeof p.breaks === "string" ? p.breaks : breakFamily(p.id);
+  if (p.adv && !PROPS[p.adv]) return null;
+  return breakFamily(p.id);
+}
+/** Whether a breakable prop stands at a point (world px): one a shot breaks rather than stops at. */
+export function breakableAt(map, x, y) {
+  const { tx, ty } = tileOf(x, y);
+  if (!propAt(map, tx, ty)) return false;
+  return !!propBreaks(propOn(map, tx, ty));
+}
+/**
+ * Break the breakable prop at a point (world px): it leaves the map (its tiles free to walk and shoot across).
+ * New arrays for `props` and `propTiles`, never a change in place: the map a battle copied from is left whole, and a
+ * new `propTiles` is a new key for the ways-through cache (findPath). Returns what broke ({id, family, x, y, w, flip},
+ * its foot in tiles), or null when nothing breakable stands there.
+ */
+export function breakProp(map, x, y) {
+  if (!breakableAt(map, x, y)) return null;
+  const { tx, ty } = tileOf(x, y);
+  const p = propOn(map, tx, ty);
+  map.props = map.props.filter((q) => q !== p);
+  map.propTiles = map.propTiles.slice();
+  for (let k = 0; k < (p.w || 1); k++) if (inside(map, p.x + k, p.y)) map.propTiles[p.y * map.cols + p.x + k] = null;
+  return { id: p.id, family: propBreaks(p), x: p.x, y: p.y, w: p.w || 1, flip: !!p.flip };
+}
+
 /** Whether a terrain move may repaint a tile (not water, lava, walls, bridges, nor under a prop). */
 export function canRepaint(map, tx, ty) {
   const id = tileAt(map, tx, ty);

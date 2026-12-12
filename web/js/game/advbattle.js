@@ -101,6 +101,8 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const rng32 = (seed) => { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; };
 const dist = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
 const unit = (dx, dy) => { const d = Math.hypot(dx, dy); return d > 1e-9 ? { x: dx / d, y: dy / d } : { x: 1, y: 0 }; };
+/** Whether a prop at (x, y) breaks rather than stops an attack (prototype "breakable_props"). */
+const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || battlemap.breakableAt)(a.map, x, y);
 
 // ---------- starting ----------
 /**
@@ -111,7 +113,7 @@ const unit = (dx, dy) => { const d = Math.hypot(dx, dy); return d > 1e-9 ? { x: 
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
@@ -121,7 +123,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
   const inst = LB.newLiveBattle({
     mine: team, theirs: [standIn()], map: shared, mode: "adventure", wordMode: "alltime", cards: { me: cards || 0 }, ask, rand, ground,
-    remote: true, race: false, walkQuiz: true, aim: true, aimMoment: !auto, v2: !!v2, auto,
+    remote: true, race: false, walkQuiz: true, aim: true, aimMoment: !auto, v2: !!v2, auto, breakProps,
   });
   inst.map = shared;
   // hint cards on the ground, as in a wild battle (a remote rival turns them off; Adventure has none)
@@ -288,13 +290,14 @@ function placeMarks(a) {
   }
   const from = a.inst.starts.me;
   const trees = (a.map.props || []).filter((p) => { const info = battlemap.PROPS[p.id]; return info && info.kind === "tree" && info.size[0] === 48 && info.size[1] === 64; })
-    .map((p) => ({ x: (p.x + p.w / 2) * T, y: (p.y + 1) * T }))
+    .map((p) => ({ x: (p.x + p.w / 2) * T, y: (p.y + 1) * T, prop: p }))
     .filter((p) => dist(p, from) > 220);
   for (let k = 0; k < want.nests && trees.length; k++) {
     const i = Math.floor(a.rand() * trees.length), p = trees.splice(i, 1)[0];
     if (a.nests.some((q) => dist(q, p) < 240)) { k--; continue; }
     const pages = Array.from({ length: 1 + Math.floor(a.rand() * 2) }, (_, j) => ({ dx: j ? 3 : -5, dy: j ? -6 : 0, v: Math.floor(a.rand() * 3) }));
     a.nests.push({ id: ++a.seq, x: p.x, y: p.y, state: "still", until: 0, pages });
+    p.prop.solid = true; // (a tree with a paper nest in it never breaks: the nest needs its branches)
   }
 }
 /** The marks over time: a paper nest shakes down under a creature standing still below it; logs float and knock. */
@@ -601,9 +604,14 @@ function attack(a, f, moveId, { again = false } = {}) {
   const out = [];
   const put = (o) => { const zz = { ...base, id: ++a.seq, ...o }; out.push(zz); return zz; };
   const dir = unit(m.x - f.x, m.y - f.y);
-  const lineTo = (dx, dy, len) => { // a line from the foe, cut short where a wall or a tree stops it
+  // A line from the foe, cut short where a wall or a tree stops it. With breakable props (prototype "breakable_props")
+  // a shot's line goes on through the rocks and trees (they break as it lands); a foe rolling its own body along it
+  // still stops at the first one, and breaks it (dizzy: lure a Thornhog into a tree).
+  const roll = mv.after === "roll";
+  const lineTo = (dx, dy, len) => {
     let l = 0;
-    while (l < len && !a.ground.blocksShot(a.map, f.x + dx * (l + 8), f.y - HIT_UP + dy * (l + 8))) l += 8;
+    const stop = (x, y) => a.ground.blocksShot(a.map, x, y) && (roll || !breaks(a, x, y));
+    while (l < len && !stop(f.x + dx * (l + 8), f.y - HIT_UP + dy * (l + 8))) l += 8;
     return { len: Math.max(16, l), blocked: l < len };
   };
   switch (z.kind) {
@@ -681,6 +689,11 @@ function zonesTick(a, h, events) {
     if (!z.landed) {
       z.landed = true;
       events.push({ kind: "zone", id: z.id, move: z.move, x: z.x, y: z.y });
+      if (z.kind === "line" && a.inst.breakProps) { // the rocks and trees along a line break as it lands; a roll breaks the one it met
+        const by = { side: "foe", move: z.move, element: z.element };
+        if (z.after === "roll") { if (z.blocked) LB.smashLine(a.inst, z.x + z.dx * z.len, z.y + z.dy * z.len, z.dx, z.dy, 14, by, events); }
+        else LB.smashLine(a.inst, z.x, z.y, z.dx, z.dy, z.len, by, events);
+      }
       if (f && !f.leave) landed(a, f, z, events);
     }
     const waves = z.kind === "ring" || z.kind === "sweep";
@@ -984,7 +997,7 @@ function foeCtx(a, f, extra = {}) {
     own: (kind) => (Array.isArray(a[kind]) ? a[kind].filter((o) => o.foe === f.id) : []),
     clear: (kind) => { if (Array.isArray(a[kind])) a[kind] = a[kind].filter((o) => o.foe !== f.id); },
     shielded: () => shielded(a),
-    blocked: (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 8); for (let i = 1; i <= n; i++) if (a.ground.blocksShot(a.map, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n)) return true; return false; },
+    blocked: (x0, y0, x1, y1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 8); for (let i = 1; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n, y = y0 + ((y1 - y0) * i) / n; if (a.ground.blocksShot(a.map, x, y) && !breaks(a, x, y)) return true; } return false; }, // (a rock or a tree that breaks is no cover)
     canStand: (x, y) => a.ground.canStand(a.map, x, y, walker(f.type)),
     rand: () => a.rand(),
     get time() { return a.inst.time; },

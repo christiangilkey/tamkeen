@@ -131,10 +131,28 @@ function walkable(b, f, x0, y0, x1, y1) {
   for (let i = 1; i <= n; i++) if (!fits(b, f, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n)) return false;
   return true;
 }
+/** Whether a breakable prop (a rock, a tree, a crate...) stands at a point and the battle breaks them (b.breakProps,
+ * prototype "breakable_props"): a shot breaks it and flies on, so it doesn't count as in the way. */
+const breakable = (b, x, y) => b.breakProps && (b.ground.breakableAt || battlemap.breakableAt)(b.map, x, y);
+/** Whether a shot stops at a point: a wall, a prop that doesn't break, the map's edge. */
+const stopsShot = (b, x, y) => b.ground.blocksShot(b.map, x, y) && !breakable(b, x, y);
+/** Break the prop at a point (when it breaks): it leaves the map, and the screen shows it break (a "prop-break"). */
+function smash(b, x, y, p, events) {
+  if (!breakable(b, x, y)) return null;
+  const gone = (b.ground.breakProp || battlemap.breakProp)(b.map, x, y);
+  if (gone) events.push({ kind: "prop-break", side: p.side, move: p.move, element: p.element, prop: gone.id, family: gone.family,
+    c: gone.x, r: gone.y, w: gone.w, flip: gone.flip, x: (gone.x + gone.w / 2) * TILE, y: (gone.y + 1) * TILE });
+  return gone;
+}
+/** Break every breakable prop along a line from (x, y): a beam as it lands. */
+export function smashLine(b, x, y, dx, dy, len, p, events) {
+  if (!b.breakProps) return;
+  for (let s = 6; s <= len; s += 4) smash(b, x + dx * s, y + dy * s, p, events);
+}
 /** Whether a shot could fly straight from one point to another. */
 function clearShot(b, x0, y0, x1, y1) {
   const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6);
-  for (let i = 1; i < n; i++) if (b.ground.blocksShot(b.map, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n)) return false;
+  for (let i = 1; i < n; i++) if (stopsShot(b, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n)) return false;
   return true;
 }
 const inHurt = (f, x, y, pad) => ((x - f.x) / (HURT.rx + pad)) ** 2 + ((y - (f.y - HURT.lift)) / (HURT.ry + pad)) ** 2 <= 1;
@@ -218,12 +236,13 @@ export function brainOf(skill = 0.7, over = null) {
  */
 export function newLiveBattle({ mine, theirs, map = null, mode = "wild", wordMode = "last100", cards = {}, ask = null, words = null, game = null,
   foeForm = 0.7, rival = null, rule = null, rand = Math.random, ground = DEFAULT_GROUND, auto = false, autoSkill = 0.7, sight = SIGHT,
-  brain = null, quizSeconds = QUIZ_S, aim = false, race = false, autoDodge = false, remote = false, aimMoment = true, v2 = false, walkQuiz = false } = {}) {
+  brain = null, quizSeconds = QUIZ_S, aim = false, race = false, autoDodge = false, remote = false, aimMoment = true, v2 = false, walkQuiz = false,
+  breakProps = false } = {}) {
   const wm = wordModeOf(wordMode);
   const scale = (side) => (wm === "alltime" && cards && cards[side] != null ? cardScale(cards[side]) : 1);
   const arena = map || ground.generateMap((rand() * 2 ** 32) >>> 0);
   const b = {
-    v2: !!v2, mode, rule, rival, wordMode: wm, rand, ground, sight: sightOf(sight), foeForm: Math.max(0.35, Math.min(0.95, Number(foeForm) || 0.7)), autoSkill,
+    v2: !!v2, breakProps: !!breakProps, mode, rule, rival, wordMode: wm, rand, ground, sight: sightOf(sight), foeForm: Math.max(0.35, Math.min(0.95, Number(foeForm) || 0.7)), autoSkill,
     quizS: Math.max(2, Math.min(10, Number(quizSeconds) || QUIZ_S)),
     map: { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under }, // terrain moves repaint the copy
     mine: mine.map((f, i) => liveFighter(f, "me", i, scale("me"), !!v2)), theirs: theirs.map((f, i) => liveFighter(f, "foe", i, scale("foe"), !!v2)),
@@ -682,7 +701,7 @@ function ahead(b, f, o, lm) {
 }
 
 function beamLength(b, x, y, d, range) {
-  for (let s = 6; s <= range; s += 4) if (b.ground.blocksShot(b.map, x + d.x * s, y + d.y * s)) return s;
+  for (let s = 6; s <= range; s += 4) if (stopsShot(b, x + d.x * s, y + d.y * s)) return s;
   return range;
 }
 
@@ -1209,7 +1228,9 @@ function flight(b, h, events) {
           hit(b, p.shot, target, { x: p.dx, y: p.dy }, events);
           p.done = true;
           if (p.blast) events.push({ kind: "blast", side: p.side, move: p.move, element: p.element, x: p.x, y: p.y, r: p.blast });
-        } else if (b.ground.blocksShot(b.map, p.x, p.y) || p.left <= 0) {
+        } else {
+          smash(b, p.x, p.y, p, events); // (a rock or a tree in its way breaks, when the battle breaks them: it flies on)
+          if (!b.ground.blocksShot(b.map, p.x, p.y) && p.left > 0) continue;
           p.done = true;
           if (p.blast) { // an orb bursts where it stops: what is close enough is still hit
             events.push({ kind: "blast", side: p.side, move: p.move, element: p.element, x: p.x, y: p.y, r: p.blast });
@@ -1240,6 +1261,7 @@ function flight(b, h, events) {
           const struck = !target.fainted && Math.hypot(target.x - p.x, target.y - p.y) <= p.r + 6;
           if (!(struck && hit(b, p.shot, target, unit(target.x - p.x, target.y - p.y), events))) miss(b, p, "dodged", events);
         } else {
+          smashLine(b, p.x, p.y, p.dx, p.dy, p.len, p, events); // (the rocks and trees along it break)
           // The point of the beam nearest the target's middle.
           const tx = target.x, ty = target.y - HURT.lift;
           const along = Math.max(0, Math.min(p.len, (tx - p.x) * p.dx + (ty - p.y) * p.dy));
@@ -1257,6 +1279,7 @@ function flight(b, h, events) {
 /** A full beam (v2), held for p.last seconds after its warning: the first moment the target is in it, it is hit. */
 function beamHeld(b, p, target, events) {
   if (p.t < p.warn) return;
+  if (!p.landed) smashLine(b, p.x, p.y, p.dx, p.dy, p.len, p, events);
   p.landed = true;
   if (!p.struck && !target.fainted) {
     const tx = target.x, ty = target.y - HURT.lift;

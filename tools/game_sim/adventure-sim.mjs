@@ -17,6 +17,7 @@ import { rng } from "../../web/js/game/genome.js";
 const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const nestLetters = flag("--nest-letters"), logHit = flag("--log-hit"), logEvery = flag("--log-every");
+const BREAK = args.includes("--break") && !!args.splice(args.indexOf("--break"), 1); // (prototype "breakable_props": attacks break rocks and trees)
 const RUNS = Number(args[0]) || 30, SECONDS = Number(args[1]) || 180, DT = 1 / 30, RIGHT = 0.95;
 const M = AB.MARKS.willow;
 if (nestLetters) M.nestLetters = Number(nestLetters);
@@ -26,7 +27,7 @@ if (logEvery) M.logEvery = logEvery.split(",").map(Number);
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 function newRun(seed) {
   const rand = rng(seed);
-  return AB.newArea({ team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: true });
+  return AB.newArea({ team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: true, breakProps: BREAK });
 }
 const me = (a) => a.inst.mine[a.inst.me];
 const quiet = (a) => { a.foes = []; a.points = -1e12; }; // no foes now, and the director never affords one
