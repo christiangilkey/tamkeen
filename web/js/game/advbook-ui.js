@@ -89,24 +89,24 @@ export function itemCard(id, { fresh = false, state = "found" } = {}) {
   const box = h(`<div class="ab-card"></div>`);
   if (!c) return box;
   box.append(itemPic(id, true, state));
-  const name = h(`<div class="ab-name"></div>`);
+  const name = h(`<div class="ab-name" dir="auto"></div>`);
   name.textContent = state === "unknown" ? t("Not found yet") : t(c.name);
   if (fresh) { const n = h(`<span class="ab-new"></span>`); n.textContent = t("New"); name.append(n); }
-  const tier = h(`<div class="ab-tier"></div>`);
+  const tier = h(`<div class="ab-tier" dir="auto"></div>`);
   tier.style.setProperty("--tier", c.tier === "relic" ? RELIC_COLOUR : c.colour);
   tier.textContent = t(c.tierName);
   box.append(name, tier);
   if (state === "unknown") return box;
-  const text = h(`<div class="ab-text"></div>`);
+  const text = h(`<div class="ab-text" dir="auto"></div>`);
   text.textContent = t(c.text);
   box.append(text);
   const rel = relicById(id);
-  const per = h(`<div class="ab-per"></div>`);
+  const per = h(`<div class="ab-per" dir="auto"></div>`);
   per.textContent = rel ? t("Ready again {0} s after use", rel.cd) : c.partner ? t("Replaces every {0} you carry", t(c.partner)) + (c.per ? ` · ${t(c.per, ...c.perArgs)}` : "") : c.per ? t(c.per, ...c.perArgs) : "";
   if (per.textContent) box.append(per);
-  if (c.price) { const p = h(`<div class="ab-price"></div>`); p.textContent = t(c.price); box.append(p); }
-  if (state === "seen") { const s = h(`<div class="ab-per"></div>`); s.textContent = t("Seen, not taken yet"); box.append(s); }
-  const lore = h(`<p class="ab-lore"></p>`);
+  if (c.price) { const p = h(`<div class="ab-price" dir="auto"></div>`); p.textContent = t(c.price); box.append(p); }
+  if (state === "seen") { const s = h(`<div class="ab-per" dir="auto"></div>`); s.textContent = t("Seen, not taken yet"); box.append(s); }
+  const lore = h(`<p class="ab-lore" dir="auto"></p>`);
   lore.textContent = t(c.lore);
   box.append(lore);
   return box;
@@ -123,7 +123,7 @@ export function openItemBook(game) {
   const { body, close } = sheet(t("Item book"), `<img class="ab-book" alt="" width="32" height="32">`);
   const bookImg = body.parentElement.querySelector(".ab-book");
   if (bookImg) { bookImg.style.imageRendering = "pixelated"; bookImg.addEventListener("error", () => bookImg.remove(), { once: true }); bookImg.src = "game-art/adventure/ui/book.png"; }
-  const top = h(`<div><div class="ab-top"></div><div class="ab-sub"></div></div>`);
+  const top = h(`<div><div class="ab-top" dir="auto"></div><div class="ab-sub" dir="auto"></div></div>`);
   top.querySelector(".ab-top").textContent = t("{0} of {1} found", view.found, view.total);
   const bits = [view.runs === 1 ? t("1 run") : t("{0} runs", view.runs)];
   if (view.best) bits.push(view.best === 1 ? t("deepest run: 1 area") : t("deepest run: {0} areas", view.best));
@@ -141,7 +141,7 @@ export function openItemBook(game) {
   };
   let first = null;
   for (const page of view.pages) {
-    const head = h(`<div class="ab-tierhead"><span></span><small></small></div>`);
+    const head = h(`<div class="ab-tierhead"><span dir="auto"></span><small dir="auto"></small></div>`);
     head.querySelector("span").textContent = t(TIER_HEAD[page.tier] || TIERS[page.tier].name);
     const got = page.entries.filter((e) => e.found).length;
     head.querySelector("small").textContent = t("{0} of {1}", got, page.entries.length);
@@ -159,6 +159,6 @@ export function openItemBook(game) {
     body.append(head, grid);
   }
   if (first) show(...first);
-  else { const p = h(`<p class="ab-sub"></p>`); p.textContent = t("Items you find on an Adventure run are kept here, with a line of their story."); slot.append(p); }
+  else { const p = h(`<p class="ab-sub" dir="auto"></p>`); p.textContent = t("Items you find on an Adventure run are kept here, with a line of their story."); slot.append(p); }
   return close;
 }
