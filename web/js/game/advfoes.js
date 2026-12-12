@@ -216,8 +216,8 @@ export const GUARDIANS = {
   // The Word Collector (decision 8; the plan, section 8): three acts, each begun by setting out his jars. While any jar
   // stands he takes only COLLECTOR.guarded of each hit, so the player breaks the jars first. In act 2 he calls his
   // makings too; in act 3 he adds The Collection. At no health he doesn't fall: he flees, and the run is won.
-  archive: guard("word_collector", "The Word Collector", "dusk", 1200, 15, 22, ["jar_toss", "quill_storm", "ink_tide"], "the_collection", {
-    size: 128, reach: 170, every: 2.4, letters: 120, art: "new", collector: true, hurt: "collector", guarded: 0.3,
+  archive: guard("word_collector", "The Word Collector", "dusk", 1900, 4, 22, ["jar_toss", "quill_storm", "ink_tide"], "the_collection", {
+    size: 128, reach: 170, every: 5, letters: 120, art: "new", collector: true, hurt: "collector", guarded: 0.5,
     flee: "Words always find their way home... but I collect faster.",
     phases: [
       { at: 1, moves: ["jar_toss", "quill_storm", "ink_tide"], open: "set_jars", say: "Every word that's lost comes to me in the end." },
