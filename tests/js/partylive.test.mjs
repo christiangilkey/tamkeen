@@ -127,6 +127,25 @@ test("a guest's controls reach the host checked; strangers and moves it doesn't 
   } finally { p.stop(); }
 });
 
+test("a guest's Auto / Manual aim switch reaches the host, checked: a yes or no, and a wait kept in range", async () => {
+  const p = party();
+  try {
+    await p.connect();
+    p.links.b.engine.input(p.b.b, { aimMoment: false, aimWait: 3 });
+    p.run(0.3);
+    const got = p.b.a.inputs.filter(([id]) => id === "b").map(([, c]) => c);
+    assert.ok(got.some((c) => c.aimMoment === false), "Auto: the aim moment off");
+    assert.ok(got.some((c) => c.aimWait === 3), "the wait as sent");
+    p.inject("a", { from: "b", t: "in", aimMoment: "yes", aimWait: 99 });
+    p.inject("a", { from: "b", t: "in", aimWait: -4 });
+    p.inject("a", { from: "b", t: "in", aimWait: "long" });
+    p.run(0.2);
+    const later = p.b.a.inputs.filter(([id]) => id === "b").map(([, c]) => c).slice(got.length);
+    assert.ok(!later.some((c) => "aimMoment" in c), "only true or false");
+    assert.deepEqual(later.filter((c) => "aimWait" in c).map((c) => c.aimWait), [6, 0.75], "kept between 0.75 and 6 seconds; not a number: left out");
+  } finally { p.stop(); }
+});
+
 test("each player answers their own question; a right answer hurts the boss for everyone", async () => {
   const p = party();
   try {
