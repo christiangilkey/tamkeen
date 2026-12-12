@@ -77,3 +77,16 @@ test("smoke thickens in the evening and in autumn and winter", () => {
   assert.match(UI, /const thick = night \|\| \["autumn", "winter"\]\.includes\(seasonOf\(\)\)/);
   assert.match(UI, /const n = thick \? 6 : 4/);
 });
+
+test("A: the waterwheel is its own picture over the long house, drawn for everyone, turning only with cove_life", () => {
+  const pic = PNG(new URL("../../web/game-art/cove/waterwheel.png", import.meta.url));
+  assert.equal(pic.width, 27 * 4);
+  assert.equal(pic.height, 27);
+  assert.match(UI, /export const WHEEL = \{ on: "long_house", dx: 52, dy: 26, size: 27, frames: 4, ms: 180 \}/);
+  assert.match(UI, /const wheel = p\.id === WHEEL\.on && img\("cove\/waterwheel\.png"\)/, "not behind the prototype: long_house.png lost its wheel");
+  assert.match(UI, /const f = life && !still \? Math\.floor\(now \/ WHEEL\.ms\) % WHEEL\.frames : 0/);
+  const DATA = readFileSync(new URL("../../web/js/game/data.js", import.meta.url), "utf8");
+  assert.match(DATA, /extra\("cove\/waterwheel\.png", \[108, 27\]\)/);
+  const house = COVE_PIECES.find((p) => p.id === "long_house");
+  assert.ok(52 + 27 <= house.w + 1 && 26 + 27 <= house.h, "the wheel sits on the house's picture");
+});

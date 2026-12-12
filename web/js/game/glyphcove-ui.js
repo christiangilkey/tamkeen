@@ -9,13 +9,19 @@
 // skipped.
 //
 // The cove alive (prototype "cove_life"; the owner's Decision 5, 2026-12-12): smoke from the chimneys (thicker in the
-// evening and in autumn and winter), the boat bobbing at its mooring with ripples round it, and the waves washing up
-// the beach and drawing back. With "reduce motion" all of it holds still.
+// evening and in autumn and winter), the boat bobbing at its mooring with ripples round it, the waves washing up the
+// beach and drawing back, and the long house's waterwheel turning (its own picture since 2026-12-12, drawn still
+// without the prototype). With "reduce motion" all of it holds still.
 
 import { feature } from "../prototype.js";
 import { calm, glows } from "./daylight-ui.js";
 import { seasonOf } from "./farm.js";
 import { COVE_PIECES, LIGHTHOUSE, SHORE, chimneyTops } from "./glyphcove.js";
+
+/** The long house's waterwheel (game-art/cove/waterwheel.png, 4 frames of 27 x 27, each 1/32 of a turn on: its 8
+ * spokes make the 4 a loop), drawn over the house at picture px (52, 26). It stands still unless the cove is alive
+ * (prototype "cove_life") and reduce motion is off. */
+export const WHEEL = { on: "long_house", dx: 52, dy: 26, size: 27, frames: 4, ms: 180 };
 
 /** Windows lit from this much dark on (the evening; daylight.js darkAt). */
 const LIT_FROM = 0.2;
@@ -35,6 +41,11 @@ export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0
     const dy = afloat && !still ? Math.floor(now / 900) % 2 : 0; // (a pixel up and down at its mooring)
     if (afloat && !still) out.push({ y: p.y - 2, draw: () => ripples(ctx, p, now) });
     out.push({ y: p.y - 1, draw: () => ctx.drawImage(pic, frame * p.w, 0, p.w, p.h, Math.round(p.x - p.w / 2), p.y - p.h + dy, p.w, p.h) });
+    const wheel = p.id === WHEEL.on && img("cove/waterwheel.png");
+    if (wheel) {
+      const f = life && !still ? Math.floor(now / WHEEL.ms) % WHEEL.frames : 0, S = WHEEL.size;
+      out.push({ y: p.y - 0.9, draw: () => ctx.drawImage(wheel, f * S, 0, S, S, Math.round(p.x - p.w / 2) + WHEEL.dx, p.y - p.h + WHEEL.dy, S, S) });
+    }
   }
   if (life) {
     const thick = night || ["autumn", "winter"].includes(seasonOf());
