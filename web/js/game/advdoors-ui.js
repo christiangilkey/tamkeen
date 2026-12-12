@@ -54,15 +54,16 @@ const STYLE = `
 @media (min-width: 900px) { .advd.rp-on { flex-direction: row; } .advd.rp-on > .advd-stage { flex: 1 1 0; height: 100%; } }
 .advd-title { margin: 0; font-family: var(--fun-font); font-size: var(--fs-26); line-height: var(--lh-head); text-align: center; }
 .advd-say { margin: 0; max-width: 34em; font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; opacity: .8; }
-.advd-doors { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--s-16); width: 100%; }
-.advd-door { flex: 0 1 168px; min-width: 140px; display: flex; flex-direction: column; align-items: center; gap: var(--s-8); padding: var(--s-12) var(--s-8);
+.advd-doors { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: var(--s-16); width: 100%; }
+.advd-door { flex: 0 1 168px; min-width: 140px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--s-8); white-space: normal; padding: var(--s-12) var(--s-8);
   border: 0; border-radius: var(--r-s); background: var(--game-night); color: inherit; font: inherit; cursor: pointer; text-align: center; }
 .advd-door:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
 .advd-door canvas, .advd-door img { width: 96px; height: 128px; image-rendering: pixelated; }
-.advd-word { font-family: var(--ar-font); font-size: var(--fs-34); line-height: var(--lh-head); color: var(--game-on); overflow-wrap: anywhere; }
+.advd-word { max-width: 100%; font-family: var(--fun-font); font-size: var(--fs-34); line-height: var(--lh-head); color: var(--game-on); overflow-wrap: anywhere; }
+.advd-word.advd-ar { font-family: var(--ar-font); }
 .advd-word.advd-name { font-family: var(--fun-font); font-size: var(--fs-20); }
-.advd-mean { font-size: var(--fs-14); opacity: .75; }
-.advd-facts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-4) var(--s-8); font-size: var(--fs-12); opacity: .8; }
+.advd-mean { max-width: 100%; font-size: var(--fs-14); opacity: .75; overflow-wrap: anywhere; }
+.advd-facts { max-width: 100%; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-4) var(--s-8); font-size: var(--fs-12); opacity: .8; }
 .advd-facts img { width: 16px; height: 16px; image-rendering: pixelated; }
 .advd-row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-12); }
 .advd-row button { min-height: 44px; }
@@ -134,6 +135,7 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
     w.textContent = c.title;
     if (c.kind !== "arch" || !c.word) w.classList.add("advd-name");
     if (c.word) w.setAttribute("translate", "no"); // (a studied word: never run through the interface's translation)
+    if (c.word && /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/.test(c.word)) w.classList.add("advd-ar"); // (Arabic and Persian script: its own font)
     b.append(w);
     if (c.meaning) { const m = h(`<span class="advd-mean"></span>`); m.textContent = c.meaning; b.append(m); }
     if (c.kind === "arch" && c.word) { const n = h(`<span class="advd-mean"></span>`); n.textContent = c.name; b.append(n); }
