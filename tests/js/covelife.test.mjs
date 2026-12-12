@@ -152,3 +152,12 @@ test("H: Hettie walks the lane with her basket, Moss runs round the well and Peb
   const HAB = readFileSync(new URL("../../web/js/game/habitat.js", import.meta.url), "utf8");
   assert.match(HAB, /const step = Math\.min\(d, \(f\.speed \|\| 9\) \* dt\)/);
 });
+
+test("C: the washing sways (still, a breath, a gust, a breath) only with cove_life and never with reduce motion", () => {
+  const laundry = COVE_PIECES.find((p) => p.id === "laundry");
+  assert.equal(laundry.sway, 3);
+  const pic = PNG(new URL("../../web/game-art/cove/laundry.png", import.meta.url));
+  assert.equal(pic.width, laundry.w * laundry.sway);
+  assert.match(UI, /export const SWAY = \{ order: \[0, 1, 2, 1\], ms: \d+ \}/);
+  assert.match(UI, /const frame = p\.sway \? \(life && !still \? SWAY\.order\[/);
+});

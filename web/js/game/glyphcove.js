@@ -77,7 +77,7 @@ const COVE_DECALS = [
  * the picture) for the night's light; `block` how deep its foot blocks the ground (0: nothing). */
 export const COVE_PIECES = [
   { id: "tall_house", x: 88, y: 66, w: 48, h: 61, frames: 2, glows: [[23, 18], [9, 35], [18, 35], [25, 50], [35, 50]], block: 12 },
-  { id: "laundry", x: 142, y: 60, w: 46, h: 26, frames: 1, glows: [], block: 0 },
+  { id: "laundry", x: 142, y: 60, w: 46, h: 26, frames: 1, sway: 3, glows: [], block: 0 }, // (`sway`: its cloths blowing, 3 frames played 1, 2, 3, 2 with prototype "cove_life": glyphcove-ui.js SWAY)
   { id: "cottage", x: 236, y: 64, w: 56, h: 44, frames: 2, glows: [[8, 29], [26, 29]], block: 10 },
   { id: "long_house", x: 326, y: 66, w: 78, h: 56, frames: 2, glows: [[10, 36], [22, 36], [47, 36]], block: 10 },
   { id: "hill_house", x: 420, y: 62, w: 50, h: 44, frames: 1, glows: [[14, 26], [33, 26]], block: 10 },

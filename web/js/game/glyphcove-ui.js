@@ -21,6 +21,8 @@ import { COVE_PIECES, LIGHTHOUSE, SHORE, chimneyTops } from "./glyphcove.js";
 /** The long house's waterwheel (game-art/cove/waterwheel.png, 4 frames of 27 x 27, each 1/32 of a turn on: its 8
  * spokes make the 4 a loop), drawn over the house at picture px (52, 26). It stands still unless the cove is alive
  * (prototype "cove_life") and reduce motion is off. */
+/** The washing on the line blowing in the wind (prototype "cove_life", idea C; a piece's `sway` frames): still, a breath, a gust. */
+export const SWAY = { order: [0, 1, 2, 1], ms: 300 };
 export const WHEEL = { on: "long_house", dx: 52, dy: 26, size: 27, frames: 4, ms: 180 };
 
 /** The gulls (prototype "cove_life", idea E; game-art/cove/gull.png: 4 frames of 12 x 8, wings up, wings down,
@@ -42,7 +44,7 @@ export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0
   for (const p of COVE_PIECES) {
     const pic = img(`cove/${p.id}.png`);
     if (!pic) continue;
-    const frame = p.frames === 2 && night ? 1 : 0;
+    const frame = p.sway ? (life && !still ? SWAY.order[Math.floor(now / SWAY.ms) % SWAY.order.length] : 0) : p.frames === 2 && night ? 1 : 0; // (the washing blowing: SWAY)
     const afloat = life && p.id === "boat";
     const dy = afloat && !still ? Math.floor(now / 900) % 2 : 0; // (a pixel up and down at its mooring)
     if (afloat && !still) out.push({ y: p.y - 2, draw: () => ripples(ctx, p, now) });

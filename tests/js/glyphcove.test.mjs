@@ -96,9 +96,9 @@ test("every piece is hand-drawn at its size, with its Aseprite source, and liste
     const f = `web/game-art/cove/${p.id}.png`;
     assert.ok(existsSync(root(f)), f);
     const png = readFileSync(root(f));
-    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [p.w * (p.frames || 1), p.h], `${p.id}: ${p.frames || 1} frame(s) of ${p.w} x ${p.h}`);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [p.w * (p.frames || 1) * (p.sway || 1), p.h], `${p.id}: ${(p.frames || 1) * (p.sway || 1)} frame(s) of ${p.w} x ${p.h}`);
     assert.ok(existsSync(root(`game/art-src/cove/${p.id}.aseprite`)), `${p.id}.aseprite`);
-    assert.ok(DATA.includes(`["${p.id}", [${p.w * (p.frames || 1)}, ${p.h}]]`), `data.js lists cove/${p.id}.png at its size`);
+    assert.ok(DATA.includes(`["${p.id}", [${p.w * (p.frames || 1) * (p.sway || 1)}, ${p.h}]]`), `data.js lists cove/${p.id}.png at its size`);
   }
 });
 

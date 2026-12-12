@@ -856,7 +856,7 @@ export function artFiles() {
     ["cave_mouth", [64, 56]], ["hill_rocks", [32, 24]], ["pool", [96, 24]], ["mini_glyph", [28, 20]], ["waterfall", [384, 48]], ["stream", [352, 96]]]) extra(`cave/${id}.png`, size); // (waterfall, stream: prototype "trail_waterfall")
   // Lantern Cove (prototype "lantern_cove", glyphcove-ui.js; hand-drawn: game/art-src/cove/): the houses with windows in
   // two frames (by day; lit from inside), the lighthouse dark and lit (glyphcove.js COVE_PIECES, LIGHTHOUSE)
-  for (const [id, size] of [["tall_house", [96, 61]], ["laundry", [46, 26]], ["cottage", [112, 44]], ["long_house", [156, 56]],
+  for (const [id, size] of [["tall_house", [96, 61]], ["laundry", [138, 26]], ["cottage", [112, 44]], ["long_house", [156, 56]],
     ["hill_house", [50, 44]], ["fish_rack", [40, 30]], ["boathouse", [88, 56]], ["tiny_hut", [60, 36]], ["round_house", [88, 46]],
     ["balcony_house", [104, 70]], ["boat", [40, 18]], ["stilt_house", [92, 62]], ["lighthouse", [144, 120]]]) extra(`cove/${id}.png`, size);
   extra("cove/waterwheel.png", [108, 27]); // (the long house's wheel, 4 frames: glyphcove-ui.js WHEEL; prototype "cove_life" turns it)
