@@ -418,6 +418,76 @@ def laundry():
         p.write(f"laundry_{k + 1}")
 
 
+# ==================================================================================================== G. the fish stall
+# A small stall on the square (40 x 34) in the cove's own ramps: a red and cream striped awning with a scalloped edge
+# on two posts, a plank crate heaped with ice, three fish laid on it (two silver, one red), and a lantern on a bracket
+# off the right post. Plan.write makes the night frame itself (cove2_fish_stall_lit: the lantern's glass lit warm) and
+# cove2_fish_stall_glows.json (where the code puts the glow). Only the player's own catches: no prices, no coins.
+FISH_L = (".ddd..t", "hemmmt.", ".lll..t")                  # a fish lying on its side, head to the left
+
+
+def fish_stall():
+    p = Plan(40, 34)
+    CL = ch.CLOTH
+    for y in range(3, 10):                                       # the awning, wider at its front edge
+        for x in range(5 - (y - 3) // 2, 35 + (y - 3) // 2):
+            red = (x - 2) // 4 % 2
+            k = 5 + (1 if x < 12 else 0) - (1 if x > 28 else 0) - (1 if y >= 8 else 0)
+            spot = max(-1, min(1, fleck(x, y, 201 + red))) * (h(x, y, 201 + red) % 3 == 0)
+            p.shade(x, y, CL if red else ch.CANVAS, k + red + spot)
+    for x in range(2, 38):                                       # the valance, then its scallops
+        red = (x - 2) // 4 % 2
+        p.shade(x, 10, CL if red else ch.CANVAS, (4 if red else 3) + (x < 12))
+        if (x - 2) % 4 in (1, 2):
+            p.shade(x, 11, CL if red else ch.CANVAS, (3 if red else 2) + (x < 12))
+    for y in range(11, 32):                                      # the posts (in the awning's shade at the top)
+        top = 1 if y < 14 else 0
+        p.shade(4, y, PLANK, 6 - top - (h(4, y) % 7 == 0)); p.shade(5, y, PLANK, 4 - top)
+        p.shade(34, y, PLANK, 5 - top - (h(34, y) % 7 == 0)); p.shade(35, y, PLANK, 3 - top)
+    for y in range(19, 32):                                      # the crate: three boards, its corners battened
+        for x in range(6, 34):
+            if y == 19:
+                p.shade(x, y, PLANK, 7 - (x > 29))
+            elif y in (23, 27):
+                p.shade(x, y, PLANK, 2)
+            elif x in (6, 7):
+                p.shade(x, y, PLANK, 6 if x == 6 else 5)
+            elif x in (32, 33):
+                p.shade(x, y, PLANK, 3 if x == 33 else 4)
+            else:
+                k = 5 + (x < 11) - (x > 27) - (y in (22, 26, 31))
+                p.shade(x, y, PLANK, k + max(-1, min(1, fleck(x, y, 203))) * (h(x, y, 203) % 2))
+    for y, (a, b) in ((16, (9, 30)), (17, (8, 31)), (18, (7, 32))):   # the ice, heaped
+        for x in range(a, b + 1):
+            k = 7
+            if h(x, y, 204) % 5 == 0 or (y == 16 and x < 16):
+                k = 8
+            if x > 28 or (y == 18 and h(x, y, 205) % 3 == 0):
+                k = 6
+            p.shade(x, y, ch.SHALLOW, k)
+
+    def fish(x0, y0, pal, tones, left=True):
+        for r, row in enumerate(FISH_L):
+            for i, c in enumerate(row if left else row[::-1]):
+                if c == "e":
+                    p.shade(x0 + i, y0 + r, IRON, 0)
+                elif c != ".":
+                    p.shade(x0 + i, y0 + r, pal, tones[c])
+    silver = {"d": 2, "m": 5, "l": 7, "h": 4, "t": 3}             # darker than the ice, so they read on it
+    fish(9, 15, ch.SLATE, silver)
+    fish(17, 14, CL, {"d": 3, "m": 6, "l": 7, "h": 5, "t": 4}, left=False)
+    fish(24, 15, ch.SLATE, silver)
+    p.shade(36, 13, IRON, 4); p.shade(37, 13, IRON, 3); p.shade(37, 14, IRON, 2)     # the lantern on its bracket
+    for x in (36, 37, 38):
+        p.shade(x, 15, IRON, 4 if x < 38 else 2); p.shade(x, 18, IRON, 3 if x < 38 else 1)
+    for y in (16, 17):
+        p.shade(36, y, IRON, 4); p.shade(38, y, IRON, 2)
+    p.shade(37, 16, ch.SLATE, 6); p.shade(37, 17, IRON, 2)       # its glass by day: dark, a glint of sky
+    p.panes.append([(37, 16), (37, 17)])
+    p.outline()
+    p.ground_shadow(3, 37, 32, rows=2)
+    return p.write("fish_stall")
+
 
 if __name__ == "__main__":
     for job in sys.argv[1:] or ["gull"]:
