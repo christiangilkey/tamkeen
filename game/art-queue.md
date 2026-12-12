@@ -104,7 +104,7 @@ Other shared pieces that come with the area that first needs them: shrines and p
 doors, secrets and puzzle props, the Collector's skins, the effects strips (ADVENTURE-PLAN.md section 9).
 Story art from lore-words only if a story moment needs a picture.
 
-Lantern Cove livelier ideas A to M (owner Decision 5, 2026-12-12): brief received (notes folder cove-life-art-brief.md), drawing in this chat in the order A, E, F, H, then C, G, I, K, L: waterwheel, laundry, gull, fisher pose, Muffle with a basket, child Muffle, fish stall, hen, cat, lantern string, bell post. Done: A waterwheel (94ddc1c10), E gull (d16741d9f), F shore fisher (acc754397). Next: H basket Muffle and child Muffles, then C, G, I, K, L.
+Lantern Cove livelier ideas A to M (owner Decision 5, 2026-12-12): brief received (notes folder cove-life-art-brief.md), drawing in this chat in the order A, E, F, H, then C, G, I, K, L: waterwheel, laundry, gull, fisher pose, Muffle with a basket, child Muffle, fish stall, hen, cat, lantern string, bell post. Done: A waterwheel (94ddc1c10), E gull (d16741d9f), F shore fisher (acc754397), H basket Muffle + child1 + child2 (395b3dd1c). Next: C, G, I, K, L.
 
 ## Done log
 
