@@ -162,13 +162,21 @@ test("C: the washing sways (still, a breath, a gust, a breath) only with cove_li
   assert.match(UI, /const frame = p\.sway \? \(life && !still \? SWAY\.order\[/);
 });
 
-test("G: the fish stall stands on the square only with cove_life; tapped, it opens your own Fishdex and never sells", async () => {
+test("G: the fish stall stands below the square, clear of the well, only with cove_life; tapped, it opens your own Fishdex and never sells", async () => {
   const { coveBlocked, tapCove, STALL_FRONT, COVE_WALK } = await import("../../web/js/game/glyphcove.js");
   const st = COVE_PIECES.find((p) => p.id === "fish_stall");
   assert.ok(st && st.life && st.frames === 2 && st.block > 0);
   const pic = PNG(new URL("../../web/game-art/cove/fish_stall.png", import.meta.url));
   assert.deepEqual([pic.width, pic.height], [st.w * 2, st.h]);
   assert.ok(st.x - st.w / 2 > 96 || st.y < 96, "clear of the village gate's corner");
+  // the whole well shows (the owner, 2026-12-12): the stall's picture starts below the well's foot, and keeps off the houses beside it
+  const G = readFileSync(new URL("../../web/js/game/glyphcove.js", import.meta.url), "utf8");
+  const well = Number(G.match(/\{ id: "well", x: \d+, y: (\d+), w: 2 \}/)[1]); // (COVE_PROPS: the row of its foot)
+  assert.ok(st.y - st.h >= (well + 1) * 16, "below the well");
+  for (const id of ["round_house", "balcony_house"]) {
+    const h = COVE_PIECES.find((p) => p.id === id);
+    assert.ok(st.x + st.w / 2 <= h.x - h.w / 2 || st.x - st.w / 2 >= h.x + h.w / 2, `beside the ${id}, not over it`);
+  }
   // tapping it: only with the prototype
   assert.equal(tapCove(st.x, st.y - 10, false, true).kind, "stall");
   assert.notEqual(tapCove(st.x, st.y - 10, false, false).kind, "stall");
