@@ -662,10 +662,150 @@ item("geode_core", [
     | {xy: "#3e3546" for xy in _line((6, 4), (4, 6), (4, 8)) | _line((26, 17), (24, 20), (22, 22))})
 
 
+# ================================================================ 4. Fog-touched (6): strong, with a price
+# Drawn a little wrong: the Forgetting's violet fog (soft ~ and %, no outline) clings to each, never the app's plum.
+FOG = {"~": "#a884f3", "%": "#905ea9"}
+
+
+def _diag(x0, y0, n, dx=-1, dy=1):
+    return {(x0 + i * dx, y0 + i * dy) for i in range(n)}
+
+
+# ---------------------------------------------------------------- collectors_jar: an empty jar, lid ajar, fog inside
+item("collectors_jar", [
+    "................",
+    ".........lll..%.",
+    "......lllllll~..",
+    ".....llllll.~~%.",
+    ".....nnnnnn.....",
+    "....gggggggg....",
+    "...giiiiiiiig...",
+    "..giii~~~iiiig..",
+    "..gii~iii~iiig..",
+    "..gi~i%%i~iiig..",
+    "..gi~ii~i~iiig..",
+    "..gii%ii~iiiig..",
+    "..giii~~iiiiig..",
+    "...gi%%~~~iig...",
+    "....gggggggg....",
+    "................",
+], dict(l=(IRON, 2, 1.0, NOFLECK), n=(PALE, 1, 0.6, NOFLECK), g=(PALE, 2, 1.0, NOFLECK),
+        i=(PALE, 3, 0.4, NOFLECK), **FOG), "lngi", extra={(3, 8): "#ffffff", (3, 9): "#ffffff"})
+
+# ---------------------------------------------------------------- hollow_bell: a grey bell, a hole where the clapper was
+item("hollow_bell", [
+    "................",
+    ".......hh.......",
+    "......hhhh......",
+    "......bbbb......",
+    ".....bbbbbb.....",
+    ".....bbbbbb.....",
+    ".....bb..bb.....",
+    ".....bb..bb.....",
+    "....bbbbbbbb....",
+    "...bbbbbbbbbb...",
+    "..bbbbbbbbbbbb..",
+    "..rrrrrrrrrrrr..",
+    "....mmmmmmmm....",
+    "~%..........%~..",
+    ".~~%......%~~...",
+    "................",
+], dict(h=(IRON, 2, 1.0, NOFLECK), b=(PALE, 1, 1.2, NOFLECK), r=(PALE, 1, 0.6, NOFLECK), m="#3e3546",
+        **FOG), "hrbm")
+
+# ---------------------------------------------------------------- glass_lantern: a thin bright lantern, one hairline crack
+item("glass_lantern", [
+    ".......hh.......",
+    "......h..h......",
+    ".....cccccc.....",
+    ".....gggggg.....",
+    ".....gwwwwg.....",
+    ".....gwwOwg.....",
+    ".....gwOYwg.....",
+    ".....gwYYwg.....",
+    ".....gwOOwg.....",
+    ".....gwwwwg.....",
+    ".....gwwwwg.....",
+    ".....gggggg.....",
+    "....bbbbbbbb....",
+    "..~%..bbbb..%~..",
+    ".~%~~......~~%~.",
+    "................",
+], dict(h=(IRON, 2, 1.0, NOFLECK), c=(IRON, 2, 1.0, NOFLECK), g=(PALE, 2, 1.0, NOFLECK),
+        w=(FLAMEGLASS, 2, 0.5, NOFLECK), O="#fbff86", Y="#ffffff", b=(IRON, 1, 1.0, NOFLECK), **FOG), "YOwgcbh",
+    extra={xy: "#cd683d" for xy in _diag(9, 8, 3)},
+    extra_big={xy: "#cd683d" for xy in _diag(19, 15, 7)})
+
+# ---------------------------------------------------------------- whispering_map: an old map, violet writing drifting off
+item("whispering_map", [
+    "................",
+    ".ppppppppppp....",
+    ".ppppppppppp....",
+    ".ppwwpwwwpww.~..",
+    ".ppppppppppp..%.",
+    ".ppwwwpwwpww~..~",
+    ".ppppppppppp.%..",
+    ".ppppppppppp....",
+    ".ppppppppppp....",
+    ".pprpprpkpkp....",
+    ".ppppppppkpp....",
+    ".pppppppkpkp....",
+    ".ppppppppppp....",
+    "..pppppppppp....",
+    "...ppppppppp....",
+    "................",
+], dict(p=(PARCH, 2, 1.0, NOFLECK), w="#905ea9", r="#9e4539", k="#ae2334", **FOG), "wrkp")
+
+
+# ---------------------------------------------------------------- hush_stone: a smooth grey egg-stone, dust-moth wings
+def _hush():
+    p = {}
+    for y in range(16):
+        for x in range(16):
+            ry = 6.4
+            rx = 5.4 if y >= 9 else 5.4 - (9 - y) * 0.22          # an egg: narrower at the top
+            if ((x - 7.5) / rx) ** 2 + ((y - 8.6) / ry) ** 2 <= 1:
+                p[(x, y)] = "s"
+    wings = {6: (4, 11), 7: (4, 5, 10, 11), 8: (4, 5, 6, 9, 10, 11), 9: (5, 6, 9, 10), 10: (5, 10)}
+    for y, xs in wings.items():
+        for x in xs:
+            p[(x, y)] = "m"
+    for y in (8, 9, 10):
+        p[(7, y)] = p[(8, y)] = "d"
+    p[(6, 7)] = p[(9, 7)] = "d"
+    for xy in ((1, 14), (2, 15), (13, 14), (14, 15), (12, 15)):
+        p[xy] = "~"
+    for xy in ((1, 13), (14, 14), (3, 15)):
+        p[xy] = "%"
+    return grid_from(p)
+
+
+item("hush_stone", _hush(), dict(s=(PALE, 1, 1.2, NOFLECK), m="#c7dcd0", d="#625565", **FOG), "dms")
+
+# ---------------------------------------------------------------- unwritten_page: a blank page, fog seeping from its edge
+item("unwritten_page", [
+    "................",
+    "..ppppppppp.....",
+    "..pppppppppe....",
+    "..pppppppppee...",
+    "..ppppppppppp...",
+    "..ppppppppppp~..",
+    "..pppppppppp~%..",
+    "..ppppppppppp.~.",
+    "..pppppppppp~~%.",
+    "..ppppppppp%~..~",
+    "..pppppppppp~%..",
+    "..ppppppppp~%~..",
+    "..pppppppp%~~.~.",
+    "..ppppppp~%~%...",
+    "...~%~~%~~.~....",
+    ".....~..%.......",
+], dict(p=(PAPER, 1, 1.0, NOFLECK), e=(PAPER, 0, 0.5, NOFLECK), **FOG), "ep")
+
+
 # ================================================================ 6. Relics (6): objects you use, a touch chunkier
 # Plans go to plans/relic_<id>[_big].txt; the pictures to web/game-art/adventure/relics/<id>[_big].png.
 RELICS = set()
-FOG = {"~": "#a884f3", "%": "#905ea9"}       # the Forgetting's violet fog: soft, no outline
 
 
 def relic(iid, *a, **k):
