@@ -5,7 +5,7 @@
 c6a02c09	Cap amic al costat
 ca669956	Plantar {0} després
 32791ba7	{0} de creixement aquí · una llavor de la parada
-9cd4fa85	Un amic per a aquesta parcel·la
+07818d92	Planta aquí el millor cultiu
 b035bc49	{0} i els seus veïns s'ajuden a créixer aquí. La teva propera targeta el planta.
 1c6079df	On llançar
 0bd7e917	Qualsevol esquer

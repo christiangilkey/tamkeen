@@ -5,7 +5,7 @@
 c6a02c09	Walang kaibigan sa tabi
 ca669956	Itanim ang {0} sunod
 32791ba7	{0} na paglaki dito · binhi mula sa tindahan
-9cd4fa85	Kaibigan para sa lupang ito
+07818d92	Itanim dito ang pinakamagandang pananim
 b035bc49	Nagtutulungan sa paglaki ang {0} at ang mga katabi nito dito. Itatanim ito ng susunod mong card.
 1c6079df	Saan maghahagis
 0bd7e917	Kahit anong pain

@@ -387,7 +387,7 @@ export function openFarm({ changed = () => {} } = {}) {
       run: () => { setPlan(game, o.plot, o.crop.id); saveGame(); sfx("tick"); paint(); } }];
     if (o.was) opts.push({ label: t("Plant {0} as usual", t(o.was.crop.name)), sub: o.was.pct ? t("{0} growth here", pctLabel(o.was.pct)) : t("No friends beside it"),
       run: () => { setPlan(game, o.plot, o.was.crop.id); saveGame(); paint(); } });
-    openCueBox({ host: $(".farmp"), key: o.key, title: t("A friend for this plot"), art: h(cropIcon(o.crop, 32)),
+    openCueBox({ host: $(".farmp"), key: o.key, title: t("Plant best crop here"), art: h(cropIcon(o.crop, 32)),
       text: t("{0} and its neighbours here help each other grow. Your next card plants it.", name), options: opts });
   }
   /** Dig a plot up: it comes up and its seed goes back in the tray (farm.js digUp, as before), no word asked. */

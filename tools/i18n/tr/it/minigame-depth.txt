@@ -5,7 +5,7 @@
 c6a02c09	Nessun amico accanto
 ca669956	Pianta {0} dopo
 32791ba7	{0} di crescita qui · un seme dal banco
-9cd4fa85	Un amico per questo appezzamento
+07818d92	Pianta qui la coltura migliore
 b035bc49	{0} e i suoi vicini qui si aiutano a crescere. La tua prossima carta lo pianta.
 1c6079df	Dove lanciare
 0bd7e917	Qualsiasi esca

@@ -5,7 +5,7 @@
 c6a02c09	Walay higala sa kilid
 ca669956	Itanom ang {0} sunod
 32791ba7	{0} nga pagtubo dinhi · liso gikan sa tindahan
-9cd4fa85	Higala alang niining yuta
+07818d92	Itanom dinhi ang labing maayong tanom
 b035bc49	Nagtinabangay sa pagtubo ang {0} ug ang mga silingan niini dinhi. Itanom kini sa sunod nimong card.
 1c6079df	Asa ilabay
 0bd7e917	Bisan unsang paon

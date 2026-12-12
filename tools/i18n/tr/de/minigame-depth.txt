@@ -5,7 +5,7 @@
 c6a02c09	Keine Freunde daneben
 ca669956	Als Nächstes {0} pflanzen
 32791ba7	{0} Wachstum hier · ein Samen vom Stand
-9cd4fa85	Ein Freund für dieses Beet
+07818d92	Hier die beste Pflanze setzen
 b035bc49	{0} und seine Nachbarn hier helfen einander beim Wachsen. Deine nächste Karte pflanzt es.
 1c6079df	Wohin auswerfen
 0bd7e917	Beliebiger Köder

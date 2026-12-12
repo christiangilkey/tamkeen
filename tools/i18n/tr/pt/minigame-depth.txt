@@ -5,7 +5,7 @@
 c6a02c09	Sem amigos ao lado
 ca669956	Plantar {0} a seguir
 32791ba7	{0} de crescimento aqui · uma semente da banca
-9cd4fa85	Um amigo para este canteiro
+07818d92	Plante aqui a melhor cultura
 b035bc49	{0} e os vizinhos aqui ajudam-se a crescer. O seu próximo cartão planta-o.
 1c6079df	Onde lançar
 0bd7e917	Qualquer isca
