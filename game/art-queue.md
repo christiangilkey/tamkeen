@@ -54,8 +54,8 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 | Waystone beam, big chest, sealed vault, Muffle cart, cloaked chest (areas brief, shared pieces; 49d8d2b4c) | adv-areas | waiting (after the Uncommons) |
 | Brief: game/adventure-items-art-brief.md (7ecb74397), 93 pictures, in the items team's order: | | |
 | Tier frames, 8 × (20 px + 40 px) | adv-items | done (eeb963d81) |
-| 12 Uncommon items, 16 px + 32 px | adv-items | drawing |
-| 8 Legendary items | adv-items | waiting |
+| 12 Uncommon items, 16 px + 32 px | adv-items | done (4906f47de) |
+| 8 Legendary items | adv-items | drawing |
 | 6 Guardian items | adv-items | waiting |
 | 6 relics | adv-items | waiting |
 | 6 Fog-touched items | adv-items | waiting |
