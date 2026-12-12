@@ -72,8 +72,8 @@ export const FOES = {
     { part: true, reach: 80, moves: ["drip_splat", "drip_splat"], every: 2.4, letters: 3, look: { fill: R64.wax, hi: R64.orange } }),
   quill_knight: foe("Quill knight", "making", null, "dusk", 64, { hp: 150, atk: 21, def: 22, spd: 16, speed: 0.7 },
     { reach: 160, moves: ["nib_jab", "inkline"], every: 3.2, letters: 26, tier: 3, look: { fill: R64.ash, hi: R64.violet }, left: "lines_fade" }),
-  collector_jar: foe("Collector's jar", "making", null, "dusk", 32, { hp: 70, atk: 0, def: 10, spd: 0, speed: 0.01 },
-    { part: true, role: "still", beaten: "jar", reach: 0, moves: [], every: 99, letters: 6, look: { fill: R64.slate, hi: R64.gold } }),
+  collector_jar: foe("Collector's jar", "making", null, "dusk", 32, { hp: 70, atk: 0, def: 10, spd: 0, speed: 0 },
+    { part: true, role: "still", rooted: true, beaten: "jar", reach: 0, moves: [], every: 99, letters: 6, look: { fill: R64.slate, hi: R64.gold } }),
 
   // ---- Lantern bay shore ----
   lampshell: foe("Lampshell", "local", "shore", "tide", 32, { hp: 58, atk: 15, def: 18, spd: 14, speed: 0.6 },
@@ -112,13 +112,13 @@ export const FOES = {
     { reach: 170, moves: ["mandible", "geode_roll"], every: 3.4, letters: 12, look: { fill: R64.blue, hi: R64.pink }, traits: { front: { cut: 0.85, deg: 70, curl: true } }, left: "shell_letters" }),
   glow_bat: foe("Glow bat", "local", "grotto", "dusk", 32, { hp: 36, atk: 14, def: 9, spd: 26, speed: 1.1 },
     { fly: true, reach: 90, moves: ["bat_bite", "shriek"], every: 2.4, letters: 6, look: { fill: R64.plum, hi: R64.cyan }, traits: { flit: true }, ground: "dark", left: "lantern_hangs" }),
-  crystal_lurker: foe("Crystal lurker", "local", "grotto", "stone", 48, { hp: 80, atk: 17, def: 22, spd: 10, speed: 0.01 },
+  crystal_lurker: foe("Crystal lurker", "local", "grotto", "stone", 48, { hp: 80, atk: 17, def: 22, spd: 10, speed: 0 },
     { role: "plant", reach: 240, moves: ["crystal_spike", "crystal_shard"], every: 3.4, letters: 10, look: { fill: R64.cyan, hi: R64.pale }, traits: { turret: true, wall: true }, left: "cluster_still" }),
 
   // ---- Mistmere ----
   lure_wisp: foe("Lure wisp", "local", "mistmere", "dusk", 32, { hp: 42, atk: 16, def: 10, spd: 24, speed: 0.95 },
     { fly: true, reach: 150, moves: ["wisp_touch", "double_slash"], every: 3, look: { fill: R64.sky, hi: R64.pale }, ground: "fog", left: "secret_shows" }),
-  bog_maw: foe("Bog maw", "local", "mistmere", "tide", 64, { hp: 130, atk: 19, def: 20, spd: 10, speed: 0.01 },
+  bog_maw: foe("Bog maw", "local", "mistmere", "tide", 64, { hp: 130, atk: 19, def: 20, spd: 10, speed: 0 },
     { role: "plant", reach: 230, moves: ["maw_chomp", "maw_spit"], every: 3.4, letters: 16, look: { fill: R64.blue, hi: R64.tealHi }, traits: { turret: true, sleep: { wake: 110, r: 26, back: 6, sign: "bubbles" } }, left: "bubbles_stop" }),
   moon_moth: foe("Moon moth", "local", "mistmere", "dusk", 48, { hp: 84, atk: 18, def: 14, spd: 14, speed: 0.45 },
     { fly: true, role: "kite", reach: 170, keep: 90, moves: ["wing_buffet", "twin_orbs"], every: 4.2, letters: 12, look: { fill: R64.pale, hi: R64.violet }, ground: "fog", left: "fog_thins" }),
@@ -134,9 +134,9 @@ export const FOES = {
   // ---- the Old fort ----
   banner_bearer: foe("Banner bearer", "local", "fort", "spark", 32, { hp: 50, atk: 14, def: 12, spd: 22, speed: 0.9 },
     { role: "kite", reach: 150, keep: 110, moves: ["magpie_peck", "plant_banner"], every: 4.5, letters: 10, look: { fill: R64.ash, hi: R64.pale }, left: "hoard_scatters" }),
-  banner: foe("The Collector's banner", "making", null, "dusk", 32, { hp: 40, atk: 0, def: 12, spd: 0, speed: 0.01 },
+  banner: foe("The Collector's banner", "making", null, "dusk", 32, { hp: 40, atk: 0, def: 12, spd: 0, speed: 0 },
     { part: true, role: "plant", reach: 0, moves: [], every: 99, letters: 6, look: { fill: R64.plum, hi: R64.violet }, traits: { turret: true, banner: { r: 70, cut: 0.4 } } }),
-  crossbow_scarecrow: foe("Crossbow scarecrow", "local", "fort", "grove", 48, { hp: 70, atk: 18, def: 14, spd: 10, speed: 0.01 },
+  crossbow_scarecrow: foe("Crossbow scarecrow", "local", "fort", "grove", 48, { hp: 70, atk: 18, def: 14, spd: 10, speed: 0 },
     { nameless: true, role: "plant", reach: 260, moves: ["straw_swat", "bolt"], every: 3, letters: 10, look: { fill: R64.olive, hi: R64.brown }, traits: { turret: true }, ground: "slits", left: "slit_quiet" }),
   shield_guard: foe("Shield guard", "local", "fort", "stone", 48, { hp: 110, atk: 17, def: 22, spd: 12, speed: 0.5 },
     { reach: 64, moves: ["tortoise_bite", "shield_bash"], every: 3, letters: 12, look: { fill: R64.moss, hi: R64.stone }, traits: { front: { cut: 0.8, deg: 75 } }, left: "pushable" }),

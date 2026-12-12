@@ -110,7 +110,7 @@ export const FOE_MOVES = [
 
   // ---- the Old fort: the Collector's stronghold ----
   fm("magpie_peck", "Magpie Peck", "spark", 14, { kind: "circle", r: 14, at: "front" }, { warn: 0.5, text: "A peck at anything that glints." }),
-  fm("plant_banner", "Plant Banner", "dusk", 0, { kind: "circle", r: 14, at: "self" }, { warn: 1, after: "banner", text: "It plants a Collector's banner; foes in its ring take less. Knock the banner down first." }),
+  fm("plant_banner", "Plant Banner", "dusk", 0, { kind: "circle", r: 70, at: "self" }, { warn: 1, after: "banner", text: "It plants a Collector's banner; foes in its ring take less. Knock the banner down first." }),
   fm("straw_swat", "Straw Swat", "grove", 16, { kind: "circle", r: 16, at: "front" }, { warn: 0.6, text: "A swat of a straw arm." }),
   fm("bolt", "Bolt", "stone", 34, { kind: "line", w: 10, len: 280 }, { warn: 1, text: "A red line from its bow, then a bolt along it. Step off the line." }),
   fm("tortoise_bite", "Tortoise Bite", "stone", 18, { kind: "circle", r: 15, at: "front" }, { warn: 0.7, text: "A slow, hard bite." }),
@@ -164,8 +164,8 @@ export const FOE_MOVES = [
   fm("jar_toss", "Jar Toss", "dusk", 40, { kind: "circles", n: 5, r: 22 }, { warn: 1.2, text: "He tosses jars that shatter in circles round you. Move off the circles." }),
   fm("quill_storm", "Quill Storm", "dusk", 44, { kind: "row", n: 10, r: 16, step: 0.07, wave: 40 }, { warn: 1.2, text: "A storm of quills races along the floor. Read the wave and step through." }),
   fm("ink_tide", "Ink Tide", "tide", 40, { kind: "cone", deg: 150, r: 200 }, { warn: 1.3, then: "slow", text: "A wave of ink washes out in front of him. Get behind him." }),
-  fm("call_makings", "Call the Makings", "dusk", 0, { kind: "circle", r: 16, at: "self" }, { warn: 1.2, after: "summon", summon: ["inkling", "page_wisp", "wax_seal"], n: 2, text: "He scatters letters, and two of his makings stand up out of them." }),
-  fm("set_jars", "Set the Jars", "dusk", 0, { kind: "circle", r: 16, at: "self" }, { warn: 1.2, after: "jars", jars: 4, text: "He sets out his jars; while one stands he hardly feels a thing. Break the jars." }),
+  fm("call_makings", "Call the Makings", "dusk", 0, { kind: "circle", r: 60, at: "self" }, { warn: 1.2, after: "summon", summon: ["inkling", "page_wisp", "wax_seal"], n: 2, text: "He scatters letters, and two of his makings stand up out of them." }),
+  fm("set_jars", "Set the Jars", "dusk", 0, { kind: "circle", r: 90, at: "self" }, { warn: 1.2, after: "jars", jars: 4, text: "He sets out his jars; while one stands he hardly feels a thing. Break the jars." }),
   fm("the_collection", "The Collection", "dusk", 80, { kind: "safe", r: 46 }, { warn: 2.6, text: "Every jar opens at once and the fog fills the hall but one clear spot. Get into the clear spot." }),
 ];
 

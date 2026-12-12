@@ -37,7 +37,7 @@ test("all 35 foes: 6 makings and 29 locals, each with its plain hit, its signatu
   for (const k of F.FOE_IDS) {
     const f = F.FOES[k];
     assert.ok([32, 48, 64].includes(f.size), `${k} size`);
-    assert.ok(f.hp > 0 && f.def > 0 && f.speed > 0, `${k} stats (a rooted foe is slow, never 0: the engine reads 0 as its default)`);
+    assert.ok(f.hp > 0 && f.def > 0 && (f.speed > 0 || (f.speed === 0 && f.rooted)), `${k} stats (only a rooted foe has speed 0: it never walks)`);
     if (f.part && f.moves.length === 0) continue; // (a banner, a jar: things to break)
     assert.ok(f.moves.length >= 2, `${k} has a plain hit and a signature`);
     for (const id of f.moves) assert.ok(F.foeMove(id), `${k}: ${id}`);
