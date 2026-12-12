@@ -73,7 +73,7 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 | jar_keeper (48) | adv-foes | done (see git log) |
 | hush_moth (32) | adv-foes | done (see git log) |
 | Makings: wax_seal (48) + wax_seal_small + wax_drip | adv-foes | done (see git log) |
-| Tide leviathan (96 px): idle, attack, hit, faint (brief section 9) | adv-foes | next |
+| Tide leviathan (96 px): idle 4, attack 6, hit 2, faint 6 (brief section 9) | adv-foes | done (see git log) |
 | Ground tiles, props, landmark, hazard (the tide line), effects (areas brief section 1) | adv-areas | waiting |
 
 ## 4. The other areas, in run order
