@@ -1,0 +1,355 @@
+// Adventure mode's areas (advareas.js) and their hazards (advhazards.js): every area after Willow falls, dressed on a
+// real battle map, walkable end to end; each hazard always warns before it acts; the doors keep the run's rules.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as battlemap from "../../web/js/game/battlemap.js";
+import * as AR from "../../web/js/game/advareas.js";
+import * as HZ from "../../web/js/game/advhazards.js";
+
+const PAL = new Set(("2e222f 3e3546 625565 966c6c ab947a 694f62 7f708a 9babb2 c7dcd0 ffffff 6e2727 b33831 ea4f36 f57d4a ae2334 e83b3b " +
+  "fb6b1d f79617 f9c22b 7a3045 9e4539 cd683d e6904e fbb954 4c3e24 676633 a2a947 d5e04b fbff86 165a4c 239063 1ebc73 91db69 cddf6c " +
+  "313638 374e4a 547e64 92a984 b2ba90 0b5e65 0b8a8f 0eaf9b 30e1b9 8ff8e2 323353 484a77 4d65b4 4d9be6 8fd3ff 45293f 6b3e75 905ea9 " +
+  "a884f3 eaaded 753c54 a24b6f cf657f ed8099 831c5d c32454 f04f78 f68181 fca790 fdcbb0").split(" "));
+const NEW = AR.AREA_IDS.filter((id) => !AR.AREAS[id].built);
+const dressed = (id, seed = 11, variant = null) => {
+  const a = AR.AREAS[id];
+  const map = battlemap.generateMap(seed, { theme: a.theme, cols: a.cols, rows: a.rows });
+  return AR.dressMap(map, id, AR.seeded(seed), battlemap, variant);
+};
+/** Every walkable tile reachable from the player's start (4-way, props block). */
+function reach(map) {
+  const { cols, rows } = map, seen = new Uint8Array(cols * rows);
+  const ok = (i) => battlemap.TERRAIN[map.tiles[i]] && battlemap.TERRAIN[map.tiles[i]].walk && !map.propTiles[i];
+  const s = Math.floor(map.starts.me.y / 16) * cols + Math.floor(map.starts.me.x / 16);
+  const q = [s]; seen[s] = 1;
+  while (q.length) {
+    const i = q.pop(), x = i % cols, y = Math.floor(i / cols);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const xx = x + dx, yy = y + dy, j = yy * cols + xx;
+      if (xx < 0 || yy < 0 || xx >= cols || yy >= rows || seen[j] || !ok(j)) continue;
+      seen[j] = 1; q.push(j);
+    }
+  }
+  return seen;
+}
+
+test("every area has its row: a theme that exists, the run order, its look, its foes and its door word", () => {
+  const tiers = {};
+  for (const [id, a] of Object.entries(AR.AREAS)) {
+    assert.ok(battlemap.THEMES[a.theme], `${id}: theme ${a.theme}`);
+    assert.ok(a.name && a.feel && a.word.length >= 2, id);
+    assert.ok(a.variants.length >= (a.hidden ? 1 : 2), `${id}: 2-3 variants`);
+    for (const c of a.ramps) assert.ok(PAL.has(c), `${id}: ${c} is Resurrect 64`);
+    assert.ok(["adventure", "adventure_spots", "adventure_deep", "adventure_archive"].includes(a.flag), id);
+    (tiers[a.tier] ||= []).push(id);
+    if (a.hidden) assert.equal(a.guardian, null, `${id}: no guardian in a hidden place`);
+    else assert.equal(a.guardian, id, `${id}: GUARDIANS is keyed by the area`);
+    if (!a.built) {
+      assert.ok(AR.AREA_PROPS[a.landmark] && AR.AREA_PROPS[a.landmark].landmark, `${id}: its landmark`);
+      for (const [p] of a.props) assert.ok(AR.AREA_PROPS[p], `${id}: prop ${p}`);
+      for (const [d] of a.decals) assert.ok(AR.AREA_DECALS[d], `${id}: decal ${d}`);
+      assert.ok(a.props.length + a.decals.length + 1 >= 3, id);
+    }
+  }
+  assert.deepEqual(tiers[1].sort(), ["shore", "willow"]);
+  assert.deepEqual(tiers[2].sort(), ["ember", "storm"]);
+  assert.deepEqual(tiers[3].sort(), ["grotto", "mistmere"]);
+  assert.deepEqual(tiers[4].sort(), ["dungeon", "fort", "mines"]);
+  assert.deepEqual(tiers[5], ["archive"]);
+  assert.deepEqual(tiers[0].sort(), ["market", "steps"]);
+  // the six fishing spots, each on its own pond (fishing progress opens them)
+  assert.deepEqual(["shore", "willow", "ember", "storm", "grotto", "mistmere"].map((id) => AR.AREAS[id].pond), ["tide", "grove", "ember", "spark", "stone", "dusk"]);
+});
+
+test("the new ground and props: each drawn as an existing piece until its art lands, and built round a foe", () => {
+  for (const [id, g] of Object.entries(AR.GROUND)) {
+    assert.ok(battlemap.TERRAIN[g.stand], `${id}: stand-in ${g.stand}`);
+    if (g.like) assert.ok(battlemap.TERRAIN[g.like], `${id}: like ${g.like}`);
+    assert.ok(AR.AREAS[g.area], id);
+    if (g.story) assert.ok([...Object.values(AR.LOCALS).flat(), ...AR.MAKINGS].includes(g.story), `${id}: ${g.story}`);
+  }
+  for (const [id, p] of Object.entries(AR.AREA_PROPS)) {
+    assert.ok(battlemap.PROPS[p.stand], `${id}: stand-in ${p.stand}`);
+    if (p.story) assert.ok([...Object.values(AR.LOCALS).flat(), ...AR.MAKINGS].includes(p.story), `${id}: ${p.story}`);
+  }
+  for (const [id, d] of Object.entries(AR.AREA_DECALS)) assert.ok(battlemap.DECALS[d.stand], `${id}: stand-in ${d.stand}`);
+  // every local foe of every new area has something in its area built round it (the owner's 6.6)
+  const told = new Set([...Object.values(AR.GROUND), ...Object.values(AR.AREA_PROPS), ...Object.values(AR.AREA_DECALS)].map((x) => x.story).filter(Boolean));
+  const byHazard = { vent_toad: "vents", static_sprite: "lightning", tide_jelly: "tide", lure_wisp: "fog", moon_moth: "fog", tower_rook: "lightning",
+    crossbow_scarecrow: "slits", cave_grub: "rock", glow_bat: "dark", crystal_lurker: "dark", bog_maw: "fog" };
+  for (const id of NEW) for (const f of AR.LOCALS[id]) assert.ok(told.has(f) || byHazard[f], `${id}: nothing built round ${f}`);
+});
+
+test("each new area dresses a real map: its own ground shows, the landmark stands, and nowhere is cut off", () => {
+  const count = (seen) => seen.reduce((s, v) => s + v, 0);
+  for (const id of NEW) {
+    for (const seed of [3, 11]) {
+      const before = battlemap.generateMap(seed, { theme: AR.AREAS[id].theme, cols: AR.AREAS[id].cols, rows: AR.AREAS[id].rows });
+      const was = count(reach(before));
+      const map = dressed(id, seed);
+      assert.equal(map.area, id);
+      assert.equal(map.advTiles.length, map.tiles.length);
+      const own = new Set(map.advTiles.filter((g) => AR.GROUND[g] && AR.GROUND[g].area === id));
+      assert.ok(own.size >= 1, `${id}/${seed}: its own ground (${[...own]})`);
+      for (let i = 0; i < map.tiles.length; i++) assert.ok(battlemap.TERRAIN[map.tiles[i]], `${id}: drawn tile ${map.tiles[i]}`);
+      assert.ok(map.advProps.some((p) => p.landmark), `${id}/${seed}: its landmark`);
+      assert.ok(map.advProps.length >= (AR.AREAS[id].hidden ? 3 : 6), `${id}/${seed}: props (${map.advProps.length})`);
+      for (const p of map.props) assert.ok(battlemap.PROPS[p.id], `${id}: drawn prop ${p.id}`);
+      // the area's props never cut a way off: every tile reachable without them still is (bar the props' own tiles)
+      const withProps = reach(map);
+      const bare = { ...map, propTiles: map.propTiles.slice() };
+      for (const p of map.advProps) for (let k = 0; k < p.w; k++) bare.propTiles[p.y * map.cols + p.x + k] = null;
+      const without = reach(bare);
+      for (let i = 0; i < without.length; i++) if (without[i] && !bare.propTiles[i] && !map.propTiles[i]) assert.ok(withProps[i], `${id}/${seed}: tile ${i} cut off by a prop`);
+      // and its own ground (bog, ink, rubble) keeps nearly all of the map in reach
+      assert.ok(count(without) >= was * 0.9, `${id}/${seed}: reachable ${count(without)} of ${was}`);
+    }
+  }
+});
+
+test("dressing is the same for the same seed, and a variant's look changes the ground", () => {
+  const a = dressed("shore", 5), b = dressed("shore", 5);
+  assert.deepEqual(a.advTiles, b.advTiles);
+  assert.deepEqual(a.props, b.props);
+  const plain = dressed("dungeon", 9, AR.AREAS.dungeon.variants[0]), wet = dressed("dungeon", 9, AR.AREAS.dungeon.variants[1]);
+  const n = (m) => m.advTiles.filter((g) => g === "flooded_floor").length;
+  assert.ok(n(wet) > n(plain), `flooded ${n(wet)} > ${n(plain)}`);
+  assert.equal(AR.pickVariant("shore", 4, 0).loop, undefined, "loop 1 has no night-only variants");
+  assert.ok(AR.pickVariant("shore", 4, 1).loop || AR.pickVariant("shore", 4, 1).light === "night", "Go deeper brings the night ones");
+});
+
+test("an area opens only with its prototype row and its fishing pond (no strength, only progress)", () => {
+  const on = (rows) => (f) => rows.includes(f);
+  assert.equal(AR.areaOpen("willow", { feature: on(["adventure"]) }), true);
+  assert.equal(AR.areaOpen("shore", { feature: on(["adventure"]) }), false);
+  assert.equal(AR.areaOpen("shore", { feature: on(["adventure", "adventure_spots"]) }), true);
+  assert.equal(AR.areaOpen("ember", { feature: on(["adventure", "adventure_spots"]), pondOpen: (p) => p !== "ember" }), false);
+  assert.deepEqual(AR.lockOf("ember", { feature: on(["adventure", "adventure_spots"]), pondOpen: () => false }), { pond: "ember" });
+  assert.equal(AR.areaOpen("dungeon", { feature: on(["adventure", "adventure_spots"]) }), false);
+  assert.equal(AR.areaOpen("archive", { feature: on(["adventure_archive"]) }), false, "nothing without the adventure row");
+});
+
+test("the doors: two arches to the next tier, a fogged one now and then, the sealed third at most once a run", () => {
+  const all = { feature: () => true, pondOpen: () => true };
+  const rand = AR.seeded(1);
+  for (let k = 0; k < 200; k++) {
+    const d1 = AR.doorsFor({ area: "shore", cleared: 1, seen: ["shore"] }, rand, all);
+    assert.equal(d1.doors.length, 2);
+    assert.deepEqual(d1.doors.map((d) => d.area).sort(), ["ember", "storm"]);
+    assert.ok(d1.doors.every((d) => !d.fogged), "no fog at the first Waystone");
+    const d2 = AR.doorsFor({ area: "storm", cleared: 2, seen: ["shore", "storm"] }, rand, all);
+    assert.deepEqual(d2.doors.map((d) => d.area).sort(), ["grotto", "mistmere"]);
+    assert.ok(d2.doors.filter((d) => d.fogged).length <= 1);
+    const d3 = AR.doorsFor({ area: "grotto", cleared: 3, seen: ["shore", "storm", "grotto"] }, rand, all);
+    assert.deepEqual(d3.doors.map((d) => d.area), ["archive"], "the short run: tier 3, then the Archive");
+    const deep = AR.doorsFor({ area: "grotto", cleared: 3, seen: ["shore", "storm", "grotto"], long: true }, rand, all);
+    assert.ok(deep.doors.every((d) => AR.AREAS[d.area].tier === 4), "a long run walks the deep places");
+    const after = AR.doorsFor({ area: "fort", cleared: 4, seen: ["shore", "storm", "grotto", "fort"], long: true, deepDone: 1 }, rand, all);
+    assert.deepEqual(after.doors.map((d) => d.area), ["archive"]);
+    assert.equal(AR.doorsFor({ area: "shore", cleared: 1, sealedShown: true }, rand, all).sealed, null, "once a run");
+  }
+  let fogged = 0, sealed = 0;
+  for (let k = 0; k < 2000; k++) {
+    const d = AR.doorsFor({ area: "ember", cleared: 2, seen: ["willow", "ember"] }, rand, all);
+    if (d.doors.some((x) => x.fogged)) { fogged++; const f = d.doors.find((x) => x.fogged); assert.ok(f.chests > AR.DOORS.chests && f.guardianX > 1, "richer and harder"); }
+    if (d.sealed) { sealed++; assert.ok(["market", "steps"].includes(d.sealed.area)); assert.equal(d.sealed.cards, 3); }
+  }
+  assert.ok(fogged > 250 && fogged < 550, `fogged now and then: ${fogged}/2000`);
+  assert.ok(sealed > 500 && sealed < 900, `sealed sometimes: ${sealed}/2000`);
+  // a locked spot is never a door; there is always a way on
+  const noEmber = { feature: () => true, pondOpen: (p) => p !== "ember" };
+  for (let k = 0; k < 50; k++) assert.deepEqual(AR.doorsFor({ area: "willow", cleared: 1, seen: ["willow"] }, rand, noEmber).doors.map((d) => d.area), ["storm"]);
+  const none = { feature: (f) => f === "adventure", pondOpen: () => true };
+  assert.ok(AR.doorsFor({ area: "willow", cleared: 1, seen: ["willow"] }, rand, none).doors.length >= 0);
+  // the door's face: the road's word looked up in your language, or nothing under fog
+  const face = AR.doorFace({ area: "ember", word: AR.AREAS.ember.word, element: "ember" }, (m) => (m === "fire" ? "نار" : null));
+  assert.equal(face.word, "نار");
+  assert.equal(AR.doorFace({ area: "ember", fogged: true, chests: 5 }).word, null);
+});
+
+// ---------- the hazards ----------
+const HAZ_AREAS = Object.entries(HZ.AREA_HAZARDS).filter(([, p]) => p.length).map(([id]) => id);
+
+/** Play a hazard for `secs`, a creature wandering about; returns its events with their time. */
+function play(id, secs, seed = 4) {
+  const map = dressed(id, seed);
+  const rand = AR.seeded(seed + 1);
+  const h = HZ.newHazard(id, map, rand);
+  const out = [];
+  let x = map.starts.me.x, y = map.starts.me.y, t = 0;
+  const dt = 1 / 20;
+  for (let s = 0; s < secs / dt; s++) {
+    t += dt;
+    x = Math.max(8, Math.min(map.width - 8, x + Math.sin(t * 0.37) * 60 * dt));
+    y = Math.max(8, Math.min(map.height - 8, y + Math.cos(t * 0.23) * 60 * dt));
+    const foes = [{ id: 1, x: x + 40, y }, { id: 2, x, y: y - 50 }];
+    for (const e of HZ.stepHazard(h, dt, [{ id: "me", me: true, x, y }, ...foes])) out.push({ ...e, t });
+  }
+  return { h, map, out };
+}
+
+test("every area's hazard warns before it acts: nothing hurts without its cue shown at least a second before", () => {
+  for (const id of HAZ_AREAS) {
+    const { h, out } = play(id, 600);
+    assert.ok(h, id);
+    const warned = new Map();
+    let acted = 0, hurts = 0;
+    for (const e of out) {
+      if (e.what === "warn") { warned.set(e.cue.id, e.t); continue; }
+      if (!e.cue) continue;
+      assert.ok(warned.has(e.cue.id), `${id}: ${e.what} without a warning`);
+      assert.ok(e.t - warned.get(e.cue.id) >= HZ.WARN_MIN - 0.06, `${id}: ${e.what} warned only ${e.t - warned.get(e.cue.id)} s`);
+      if (e.what === "hurt") hurts++; else acted++;
+    }
+    if (!["grotto", "mistmere"].includes(id)) assert.ok(acted > 3, `${id}: it acts (${acted})`); // (the dark and the fog only hide)
+  }
+});
+
+test("Lantern bay's tide: a 5 s warning, low ground floods (slow) for 30 s, then ebbs, about every 90 s", () => {
+  const { h, out } = play("shore", 400);
+  const floods = out.filter((e) => e.what === "flood"), ebbs = out.filter((e) => e.what === "ebb");
+  assert.ok(floods.length >= 3 && floods.length <= 5, `floods ${floods.length}`);
+  assert.ok(ebbs.length >= floods.length - 1);
+  const warn = out.find((e) => e.what === "warn" && e.cue.part === "tide");
+  assert.ok(Math.abs(floods[0].t - warn.t - 5) < 0.1);
+  const p = h.parts.tide;
+  assert.ok(p.low.size > 20, `low ground ${p.low.size} tiles`);
+  // while it floods, low ground is slow; high ground isn't
+  const i = [...p.low][0], q = { x: (i % h.cols) * 16 + 8, y: Math.floor(i / h.cols) * 16 + 8 };
+  p.state = "flood";
+  assert.ok(HZ.hazardAt(h, q.x, q.y).speed < 1);
+  p.state = "low"; h.cues = [];
+  assert.equal(HZ.hazardAt(h, q.x, q.y).speed, 1);
+  assert.equal(HZ.tideState(h), "low");
+});
+
+test("Ember springs' vents keep their own beat; a Vent toad beaten quiets its vent for good", () => {
+  const { h, out } = play("ember", 120);
+  const bursts = out.filter((e) => e.what === "burst");
+  const v1 = h.parts.vents.list[0];
+  const mine = bursts.filter((e) => Math.hypot(e.x - v1.x, e.y - v1.y) < 1).map((e) => e.t);
+  for (let k = 2; k < mine.length; k++) assert.ok(Math.abs(mine[k] - mine[k - 1] - v1.beat) < 0.1, "the same rhythm every time");
+  assert.equal(HZ.nearestVent(h, v1.x + 3, v1.y), v1.id);
+  assert.ok(HZ.quietVent(h, v1.id));
+  const later = [];
+  for (let s = 0; s < 400; s++) later.push(...HZ.stepHazard(h, 0.05, []));
+  assert.ok(!later.some((e) => e.what === "burst" && Math.hypot(e.x - v1.x, e.y - v1.y) < 1));
+  // a burst hurts and pushes whoever stands in it, outward, unless shielded
+  const c = HZ.HAZARD.vents;
+  const h2 = HZ.newHazard("ember", dressed("ember", 4), AR.seeded(9));
+  const v = h2.parts.vents.list[0];
+  const got = [];
+  for (let s = 0; s < 400; s++) got.push(...HZ.stepHazard(h2, 0.05, [{ id: "me", x: v.x + 10, y: v.y }, { id: "safe", x: v.x - 10, y: v.y, safe: true }]));
+  const hurt = got.filter((e) => e.what === "hurt" && e.target === "me");
+  assert.ok(hurt.length >= 1 && hurt[0].hurt === c.hurt && hurt[0].push[0] > 0);
+  assert.ok(!got.some((e) => e.what === "hurt" && e.target === "safe"), "the energy shield: never hurt");
+});
+
+test("Stormwatch's lightning: marks near you, iron rods draw strikes off you; a rook calls one, a rook beaten calms it", () => {
+  const map = dressed("storm", 4);
+  const h = HZ.newHazard("storm", map, AR.seeded(3));
+  const rods = h.parts.lightning.rods;
+  assert.ok(rods.length >= 4);
+  const r = rods[0];
+  const c = HZ.callStrike(h, r.x + 20, r.y);
+  assert.equal(c.shape.x, r.x, "drawn to the rod");
+  assert.equal(c.hurt, 0, "a strike on a rod hurts nobody");
+  const far = HZ.callStrike(h, r.x + 900, r.y + 900);
+  assert.ok(far.hurt > 0);
+  assert.ok(HZ.calmStorm(h, 5));
+  const ev = [];
+  for (let s = 0; s < 80; s++) ev.push(...HZ.stepHazard(h, 0.05, [{ id: "me", me: true, x: 400, y: 400 }]));
+  assert.ok(!ev.some((e) => e.what === "warn" && e.cue.part === "lightning" && e.cue.id > far.id), "no new marks while calm");
+  assert.ok(HZ.nearestRod(h, r.x, r.y) === r.id);
+  assert.ok(HZ.chargeRod(h, r.id));
+});
+
+test("Crystal grotto's dark: a circle round you; hit crystals light and some light stays; a Glow bat's lantern stays", () => {
+  const h = HZ.newHazard("grotto", dressed("grotto", 4), AR.seeded(2));
+  const me = { x: 300, y: 300 };
+  assert.equal(HZ.lightAt(h, 300, 300, me), 1);
+  assert.equal(HZ.lightAt(h, 600, 600, me), 0);
+  HZ.lightCrystal(h, 600, 600);
+  assert.equal(HZ.lightAt(h, 600, 600, me), 1);
+  for (let s = 0; s < 40 * 20; s++) HZ.stepHazard(h, 0.05, []);
+  assert.ok(HZ.lights(h).some((l) => l.x === 600 && l.r > 10), "some light stays");
+  HZ.hangLantern(h, 900, 300);
+  assert.ok(HZ.lightAt(h, 900, 300, me) === 1);
+  assert.equal(HZ.lightAt(null, 1, 1), 1, "elsewhere it is never dark");
+});
+
+test("Mistmere's fog banks come in from beyond the edge; inside, foes are hidden and aim is shorter; moths pull and thin them", () => {
+  const map = dressed("mistmere", 4);
+  const h = HZ.newHazard("mistmere", map, AR.seeded(5));
+  const b = h.parts.fog.banks[0];
+  const inside = HZ.hazardAt(h, b.x, b.y);
+  assert.ok(inside.hidden && inside.aim < 1);
+  // a bank that drifts off the map comes back from beyond the far edge, never popping up over you
+  for (let s = 0; s < 3000; s++) HZ.stepHazard(h, 0.1, []);
+  const W = map.cols * 16;
+  for (const q of h.parts.fog.banks) assert.ok(q.x > -q.w - 1 && q.x < W + q.w + 1);
+  const fresh = HZ.newHazard("mistmere", map, AR.seeded(6));
+  const wind = fresh.parts.fog.wind[0];
+  fresh.parts.fog.banks[0].x = wind > 0 ? W + 500 : -500;
+  HZ.stepHazard(fresh, 0.1, []);
+  const nb = fresh.parts.fog.banks[0];
+  assert.ok(wind > 0 ? nb.x + nb.w / 2 <= 0 : nb.x - nb.w / 2 >= W, "comes in from off the map");
+  assert.ok(HZ.pullFog(h, 100, 100));
+  const before = h.parts.fog.banks.map((q) => q.w * q.thin);
+  HZ.thinFog(h, h.parts.fog.banks[0].x, h.parts.fog.banks[0].y);
+  assert.ok(h.parts.fog.banks[0].thin < 1 && before.length);
+});
+
+test("the Sunken dungeon's water gates clank 2 s before they shut; a shut gate is a wall; a Grate rat beaten holds one open", () => {
+  const map = dressed("dungeon", 4);
+  const h = HZ.newHazard("dungeon", map, AR.seeded(3));
+  assert.ok(h.parts.gates.list.length >= 2, `gates ${h.parts.gates.list.length}`);
+  const g = h.parts.gates.list[0];
+  const ev = [];
+  for (let s = 0; s < 30 * 20; s++) ev.push(...HZ.stepHazard(h, 0.05, []).map((e) => ({ ...e, s })));
+  const shut = ev.find((e) => e.what === "gate-shut" && e.cue.id && Math.hypot(e.x - g.x, e.y - g.y) < 1);
+  assert.ok(shut, "it shuts");
+  const w = ev.find((e) => e.what === "warn" && e.cue.id === shut.cue.id);
+  assert.ok((shut.s - w.s) * 0.05 >= 1.95);
+  g.open = false;
+  assert.ok(HZ.blocks(h, g.x, g.y));
+  assert.ok(HZ.holdGate(h, HZ.nearestGate(h, g.x, g.y)));
+  assert.ok(!HZ.blocks(h, g.x, g.y));
+  for (let s = 0; s < 60 * 20; s++) HZ.stepHazard(h, 0.05, []);
+  assert.ok(g.open, "held open for good");
+});
+
+test("the Old fort's arrow slits, the Echo mines' carts and rock, the Archive's ink tide and shelves", () => {
+  const fort = play("fort", 120);
+  assert.ok(fort.h.parts.slits.list.length >= 3);
+  assert.ok(fort.out.some((e) => e.what === "bolts"));
+  const s = fort.h.parts.slits.list[0];
+  assert.ok(HZ.quietSlit(fort.h, HZ.nearestSlit(fort.h, s.x, s.y)));
+  const mines = play("mines", 200);
+  assert.ok(mines.h.parts.carts.lines.length >= 1, "rails laid");
+  assert.ok(mines.out.some((e) => e.what === "cart"));
+  const sp = mines.h.parts.rock.spots[0];
+  assert.ok(HZ.settleRoof(mines.h, sp.x, sp.y) >= 1);
+  assert.ok(mines.h.parts.rock.spots[0].settled);
+  const arch = play("archive", 200);
+  assert.ok(arch.out.some((e) => e.what === "wave"));
+  // the ink wave slows whoever it rolls over, while it rolls
+  const h = arch.h;
+  const wave = { kind: "band", axis: "x", at: 100, w: 56, x: 100, y: 0, dir: 1 };
+  h.cues.push({ id: 999, part: "ink", what: "wave", shape: wave, warn: 2, t: 3, lasts: 10, slow: 0.5, acted: true, hits: new Set() });
+  assert.equal(HZ.hazardAt(h, 100, 300).speed, 0.5);
+  assert.equal(HZ.hazardAt(h, 400, 300).speed, 1);
+});
+
+test("no hazard where there is none; every function is safe with no hazard at all", () => {
+  for (const id of ["willow", "market", "steps"]) assert.equal(HZ.newHazard(id, dressed(id === "willow" ? "shore" : id, 3), Math.random), null, id);
+  assert.deepEqual(HZ.stepHazard(null, 1, []), []);
+  assert.deepEqual(HZ.hazardAt(null, 1, 1), { speed: 1, hidden: false, aim: 1, wall: false });
+  for (const f of [HZ.quietVent, HZ.holdGate, HZ.quietSlit]) assert.equal(f(null, 1), false);
+  assert.equal(HZ.settleRoof(null, 0, 0), 0);
+  assert.equal(HZ.callStrike(null, 0, 0), null);
+  assert.equal(HZ.nearestVent(null, 0, 0), null);
+  assert.equal(HZ.hazardView(null), null);
+  const v = HZ.hazardView(play("shore", 30).h);
+  assert.ok(v.tide && Array.isArray(v.cues));
+});

@@ -1,0 +1,649 @@
+// Adventure mode: every area after Willow falls, as data (prototype rows "adventure_spots", "adventure_deep",
+// "adventure_archive"; the plan, game/ADVENTURE-PLAN.md sections 4, 4.1, 4.2 and 6.6). No screen code, no imports.
+//
+// In plain words. Each area is one of the battle maps' themes (battlemap.js generateMap) dressed in its own ground,
+// props, landmark and hazard, so a screenshot tells you where you are (the owner, 2026-12-10: "I want each area to be
+// quite visually distinct and have its own assets and feel"). Its ground and props are built round the three local
+// foes who live there (the owner's 14 A and 15 A, section 6.6): the Lampshells' sand mounds and broken lanterns, the
+// Vent toads' vents, the Static sprites' iron rods, and so on. Nothing here is written as story text: the places tell
+// it (decision 17 C).
+//
+// Art: until the asset chat draws a piece (game/adventure-art-briefs/), each new ground and prop is drawn as an
+// existing one (`stand`), and `drawn: false` says so. When a picture lands, set `drawn: true`: nothing else changes.
+// The game always keeps the real ground's id in `map.advTiles`, so the hazards and secrets work either way.
+//
+//   const map = dressMap(battlemap.generateMap(seed, {theme: AREAS[id].theme, cols, rows}), id, rand, battlemap, variant)
+//   areaOpen(id, {feature, pondOpen})    doorsFor(run, rand, {open, ...})    pickVariant(id, seed, loop)
+
+// ---------- the new ground ----------
+// Each: its name, what it does (the effect options are battlemap.js terrain()'s, and the text reuses an existing
+// terrain's text where the effect is the same, so most need no new translation), the existing ground it is drawn as
+// until its art arrives, and the foe whose story it carries. `like`: an existing terrain whose numbers it copies.
+export const GROUND = {
+  // Lantern bay shore
+  wet_sand: { name: "Wet sand", like: "sand", stand: "sand", area: "shore", story: "lampshell", text: "A little slower." },
+  shingle: { name: "Shingle", stand: "dirt", area: "shore", text: "A little faster. Stone creatures hit harder and defend better.", opts: { speed: 1.1, favours: { stone: 1.2 }, bonus: { stone: { def: 1.1 } }, status: "rock" } },
+  rock_pool: { name: "Rock pool", like: "shallows", stand: "shallows", area: "shore", story: "tide_jelly", watery: true },
+  kelp_bed: { name: "Kelp bed", like: "mud", stand: "mud", area: "shore", watery: true, text: "Much slower. Tide creatures wade through it more easily." },
+  // Ember springs
+  cooled_crust: { name: "Cooled crust", stand: "dirt", area: "ember", story: "cinder_newt", text: "A path of cooled lava, safe to walk.", opts: { status: "rock" } },
+  mineral_pool: { name: "Mineral spring", like: "spring", stand: "spring", area: "ember", watery: true },
+  // Stormwatch tarn
+  heather: { name: "Heather", like: "tall_grass", stand: "tall_grass", area: "storm", story: "storm_ram" },
+  peat: { name: "Peat", like: "mud", stand: "mud", area: "storm" },
+  slate_shelf: { name: "Slate shelf", like: "high", stand: "high", area: "storm" },
+  tarn_shallows: { name: "Tarn shallows", like: "shallows", stand: "shallows", area: "storm", watery: true },
+  // Crystal grotto
+  crystal_floor: { name: "Crystal floor", like: "crystals", stand: "crystals", area: "grotto", story: "geode_beetle" },
+  still_pool: { name: "Still pool", like: "shallows", stand: "shallows", area: "grotto", watery: true },
+  glow_moss: { name: "Glow-moss", stand: "tall_grass", area: "grotto", story: "glow_bat", text: "Glows softly in the dark.", opts: { status: "leaf" } },
+  // Mistmere
+  marsh: { name: "Marsh", like: "mud", stand: "mud", area: "mistmere" },
+  boardwalk: { name: "Boardwalk", stand: "wood_floor", area: "mistmere", story: "bog_maw", text: "", opts: { fixed: true } },
+  reed_bed: { name: "Reed bed", like: "tall_grass", stand: "tall_grass", area: "mistmere" },
+  black_water: { name: "Black water", like: "deep_water", stand: "deep_water", area: "mistmere", story: "bog_maw", watery: true },
+  // Sunken dungeon
+  flooded_floor: { name: "Flooded floor", like: "shallows", stand: "shallows", area: "dungeon", story: "gargoyle", watery: true },
+  drain_grate: { name: "Drain grate", stand: "cobbles", area: "dungeon", story: "grate_rats", text: "", opts: {} },
+  // Old fort
+  broken_flags: { name: "Broken flagstones", like: "cobbles", stand: "cobbles", area: "fort" },
+  rubble: { name: "Rubble", stand: "dirt", area: "fort", story: "shield_guard", text: "A little slower.", opts: { speed: 0.85 } },
+  scorched_floor: { name: "Scorched floor", stand: "ash", area: "fort", text: "", opts: {} },
+  // Echo mines (a new theme: tunnels with rails)
+  rails: { name: "Rails", stand: "cobbles", area: "mines", text: "A cart runs along these when the bell rings.", opts: {} },
+  timber_floor: { name: "Timber floor", stand: "wood_floor", area: "mines", text: "", opts: {} },
+  ore_rock: { name: "Ore vein", like: "high", stand: "high", area: "mines", story: "ore_slinger" },
+  // The Archive (a new theme: shelves for walls)
+  ink_boards: { name: "Ink-stained boards", stand: "wood_floor", area: "archive", text: "", opts: {} },
+  parchment_floor: { name: "Parchment floor", stand: "sand", area: "archive", text: "", opts: {} },
+  ink_pool: { name: "Ink pool", like: "mud", stand: "mud", area: "archive", story: "inkling" },
+  shelf_wall: { name: "Shelves", like: "dungeon_wall", stand: "dungeon_wall", area: "archive", story: "shelf_golem" },
+  // the hidden places
+  packed_earth: { name: "Packed earth", stand: "dirt", area: "market", text: "", opts: {} },
+  worn_steps: { name: "Worn steps", like: "cobbles", stand: "cobbles", area: "steps" },
+};
+for (const [id, g] of Object.entries(GROUND)) { g.id = id; g.drawn = false; }
+export const GROUND_IDS = Object.keys(GROUND);
+
+// ---------- the new props ----------
+// `size` [w, h] px and `foot` tiles as battlemap.js prop(); `stand`: the existing prop drawn until its art exists;
+// `frames`/`variants` as battlemap; `water`: it stands in shallow water; `story`: the foe it is there because of.
+const P = (name, w, h, foot, stand, o = {}) => ({ name, size: [w, h], foot, stand, frames: 1, variants: 1, ...o });
+export const AREA_PROPS = {
+  // Lantern bay shore: "salt, lamps, dusk"
+  mooring_post: P("Mooring post", 16, 32, 1, "pillar", { story: "fog_gull" }),
+  net_pole: P("Net pole", 16, 48, 1, "lamp_post", { story: "fog_gull" }),
+  lobster_pot: P("Lobster pot", 16, 16, 1, "crate", { variants: 2 }),
+  rowboat: P("Beached rowboat", 48, 32, 3, "log_fallen", { variants: 2 }),
+  driftwood_arch: P("Driftwood arch", 32, 32, 2, "pillar_fallen"),
+  gull_nest: P("Gull nest", 16, 16, 1, "bush_dry", { story: "fog_gull" }),
+  dark_lighthouse: P("Old lighthouse", 48, 96, 3, "statue", { landmark: true, alt: true }), // alt: its lamp lit again
+  // Ember springs: "ash and steam"
+  crag: P("Crag", 32, 32, 2, "rock_big_cracked", { variants: 2 }),
+  basin_rim: P("Basin rim", 32, 16, 2, "rock_big_flat"),
+  charred_shrub: P("Charred shrub", 16, 16, 1, "bush_dry", { story: "cinder_newt" }),
+  lava_fall: P("Lava fall", 96, 96, 6, "obsidian_big", { landmark: true, frames: 4 }),
+  // Stormwatch tarn: "wind and lightning"
+  watchtower_ruin: P("Ruined watchtower", 32, 64, 2, "pillar", { story: "tower_rook", variants: 2 }),
+  bent_pine: P("Wind-bent pine", 32, 64, 2, "pine_dead"),
+  cairn: P("Cairn", 16, 32, 1, "stalagmite"),
+  iron_rod: P("Iron rod", 16, 48, 1, "lamp_post", { story: "static_sprite", hazard: "rod" }), // (placed by the hazard)
+  great_watchtower: P("Great watchtower", 48, 112, 3, "statue_knight", { landmark: true }),
+  // Crystal grotto: "dark, glittering, cold"
+  stalactite: P("Stalactite", 16, 32, 1, "stalagmite"),
+  geode: P("Geode", 32, 32, 2, "rock_big_cluster", { story: "geode_beetle", variants: 2 }),
+  glow_thread: P("Glow-worm threads", 16, 32, 1, "crystal", { story: "glow_bat" }),
+  geode_chamber: P("Geode chamber", 96, 80, 6, "rock_big_cracked", { landmark: true }),
+  // Mistmere: "fog, moon, marsh"
+  standing_stone: P("Standing stone", 16, 48, 1, "pillar", { variants: 2 }),
+  broken_arch: P("Broken arch", 48, 48, 3, "pillar_fallen"),
+  blue_caps: P("Blue caps", 16, 16, 1, "mushroom"),
+  sunken_statue: P("Sunken statue", 16, 32, 1, "statue_gargoyle", { water: true }),
+  stone_ring: P("Ring of standing stones", 96, 64, 6, "pillar", { landmark: true }),
+  // Sunken dungeon: "stone, chains, torchlight"
+  sluice_gate: P("Sluice gate", 16, 32, 1, "cage", { story: "grate_rats", hazard: "gate" }),
+  drowned_candles: P("Drowned candles", 16, 16, 1, "brazier"),
+  gargoyle_spout: P("Gargoyle spout", 16, 32, 1, "statue_gargoyle", { story: "gargoyle" }),
+  flooded_crypt: P("Flooded crypt", 96, 64, 6, "statue_knight", { landmark: true }),
+  // Old fort: "banners, walls, wind"
+  collector_banner: P("The Collector's banner", 16, 48, 1, "banner", { story: "banner_bearer" }),
+  broken_gate: P("Broken gate", 48, 32, 3, "pillar_fallen"),
+  siege_cart: P("Siege cart", 32, 32, 2, "cart"),
+  straw_target: P("Straw target", 16, 32, 1, "scarecrow", { story: "crossbow_scarecrow" }),
+  keep_banner: P("The Collector's keep", 64, 112, 4, "throne", { landmark: true }),
+  // Echo mines: "rails and echoes"
+  mine_cart: P("Mine cart", 32, 24, 2, "cart"),
+  timber_prop: P("Timber prop", 16, 48, 1, "pillar", { story: "echo_bat" }),
+  ore_heap: P("Ore heap", 32, 16, 2, "rock_big_flat", { story: "ore_slinger" }),
+  hook_lantern: P("Lantern on a hook", 16, 32, 1, "lamp_post"),
+  winch: P("Winch", 32, 32, 2, "well"),
+  great_shaft: P("The great shaft", 80, 80, 5, "well", { landmark: true }),
+  // The Archive: "ink and jars"
+  ladder: P("Ladder", 16, 48, 1, "pillar"),
+  book_stack: P("Book stack", 16, 16, 1, "crate", { variants: 3 }),
+  word_jar: P("Word jar", 16, 32, 1, "barrel", { story: "jar_keeper", frames: 4 }),
+  wax_door: P("Wax-sealed door", 32, 48, 2, "statue", { story: "wax_seal" }),
+  giant_quill: P("Giant quill", 16, 64, 1, "banner", { story: "quill_knight" }),
+  reading_hall: P("The reading hall of jars", 112, 96, 7, "shelf_books", { landmark: true }),
+  // The Quiet Market
+  caravan_wagon: P("Caravan wagon", 48, 48, 3, "vendor_cart"),
+  lantern_tree: P("Lantern tree", 48, 80, 2, "tree_round", { landmark: true, frames: 4 }),
+  // The Lost Steps
+  broken_railing: P("Broken railing", 32, 16, 2, "pillar_fallen"),
+  milestone: P("Carved milestone", 16, 32, 1, "pillar"),
+  fog_view: P("Where the fog came from", 96, 64, 6, "rock_big_ice", { landmark: true }),
+};
+for (const [id, p] of Object.entries(AREA_PROPS)) { p.id = id; p.drawn = false; }
+/** Decals (lying flat, blocking nothing): `on` the grounds they may lie on; `stand` the existing decal drawn till then. */
+export const AREA_DECALS = {
+  sea_glass: { on: ["wet_sand", "sand", "shingle"], stand: "shells", story: "lampshell" },
+  broken_lantern: { on: ["wet_sand", "sand", "shingle"], stand: "pebbles", story: "lampshell" },
+  sand_mound: { on: ["wet_sand", "sand"], stand: "pebbles", story: "lampshell" }, // (dig one: advsecrets "mound")
+  heather_ring: { on: ["heather"], stand: "tuft", story: "storm_ram" },
+  coal_bed: { on: ["ash"], stand: "cinders", story: "ember_tick" },
+  moon_lily: { on: ["marsh", "black_water", "still_pool"], stand: "lily_pads", water: true, story: "moon_moth" },
+  dropped_shield: { on: ["broken_flags", "rubble", "dirt", "grass"], stand: "rubble", story: "shield_guard" },
+  chalk_arrow: { on: ["timber_floor", "cave_floor", "rubble"], stand: "crack", story: "echo_bat" },
+  ink_crumbs: { on: ["ink_boards", "parchment_floor"], stand: "pebbles", story: "index_mites" },
+  half_label: { on: ["ink_boards", "parchment_floor"], stand: "straw", story: "index_mites" },
+  footprints: { on: ["stone_floor", "flooded_floor"], stand: "crack", story: "empty_helm" },
+  rug: { on: ["packed_earth"], stand: "rug" },
+};
+
+// ---------- the areas ----------
+// tier: 1-3 the short run (the owner's decision 4), 4 the deep places (a longer run or a loop), 5 the Archive (final),
+// 0 a hidden place behind the sealed third door (the clock stops there). flag: the prototype row it needs.
+// theme: the battle map theme it is built on (its own `adv_*` theme once battlemap.js has one). pond: the fishing pond
+// whose spot it is (locked until that pond is open: fishing progress opens areas, never strength). word: the road's
+// name on its door, as meanings to look up in the language you're learning, first found wins (4.1). ramps: Resurrect
+// 64 colours it leans on (4.2). light / weather: the screen's (pondscenes.js weather names where they match).
+// hazard: advhazards.js AREA_HAZARDS. foes: advfoes.js AREA_FOES (the foes team's). guardian: the advfoes.js GUARDIANS
+// key (the area's own id), boss: its art. secrets: advsecrets.js SECRET_KINDS rows, which the engine places.
+export const AREAS = {
+  shore: {
+    name: "Lantern bay shore", tier: 1, flag: "adventure_spots", theme: "shore", cols: 84, rows: 50, pond: "tide", element: "tide",
+    word: ["sea", "beach", "light"], feel: "salt, lamps, dusk", light: "dusk", weather: "rain",
+    ramps: ["0b5e65", "0b8a8f", "30e1b9", "ab947a", "e6904e", "f9c22b"],
+    recipe: [
+      ["near", ["sand"], "wet_sand", ["deep_water", "shallows"], 3, 0.9],
+      ["blob", ["shallows"], "kelp_bed", 4, 2],
+      ["blob", ["sand", "wet_sand"], "rock_pool", 5, 1.2],
+      ["noise", ["sand"], "shingle", 0.18, 6],
+    ],
+    props: [["mooring_post", 3], ["net_pole", 2], ["lobster_pot", 2], ["rowboat", 1], ["driftwood_arch", 1], ["gull_nest", 1.5]],
+    propOn: ["sand", "wet_sand", "shingle", "grass"], density: 0.012,
+    decals: [["sea_glass", 2], ["broken_lantern", 2], ["sand_mound", 1]], landmark: "dark_lighthouse",
+    air: ["spray", "gull_shadow", "lamp_glow"], sound: "waves and gulls", hazard: "tide",
+    variants: [
+      { id: "dusk", light: "dusk", weather: "rain" },
+      { id: "high_tide", light: "dusk", weather: "none", tune: { tide: { every: [60, 75], reach: 5 } }, look: "flooded" },
+      { id: "night", light: "night", weather: "rain", loop: true },
+    ],
+    guardian: "shore", boss: "tide_leviathan",
+  },
+  willow: { // (built by the engine lead: battlemap.js theme "willow", advbattle.js; listed here so doors and the run can name it)
+    name: "Willow falls", tier: 1, flag: "adventure", theme: "willow", cols: 84, rows: 50, pond: "grove", element: "grove",
+    word: ["river", "water", "tree"], feel: "green, wet, loud", light: "day", weather: "rain",
+    ramps: ["165a4c", "239063", "1ebc73", "0b8a8f", "ffffff"], recipe: [], props: [], decals: [], landmark: "great_falls",
+    air: ["spray", "firefly", "rainbow"], sound: "the falls' roar", hazard: "current",
+    variants: [{ id: "day", light: "day", weather: "rain" }, { id: "dusk", light: "dusk", weather: "none" }, { id: "night", light: "night", weather: "rain", loop: true }],
+    guardian: "willow", boss: "silat", built: true,
+    // (the engine reads these rows: advbattle.js SECRETS, CROSSINGS and MARKS; numbers tuned by the engine lead's sim)
+    secrets: [
+      { kind: "tunnel", guard: "thornhog", guards: 2, r: 0 },
+      { kind: "fairy", guard: "puffcap", guards: 1, r: 22, heal: 0.04 },
+      { kind: "falls", guards: 0 },
+    ],
+    crossings: { bridges: 2, logs: 1, race: 1, pads: 1 },
+    marks: { trails: 1, nests: 3, nestLetters: 8, logEvery: [7, 11], logsMax: 3, logHit: 0.04 },
+  },
+  ember: {
+    name: "Ember springs", tier: 2, flag: "adventure_spots", theme: "volcanic", cols: 84, rows: 50, pond: "ember", element: "ember",
+    word: ["fire", "hot", "stone"], feel: "ash and steam", light: "warm", weather: "steam",
+    ramps: ["3e3546", "625565", "b33831", "fb6b1d", "f9c22b", "0b5e65", "0b8a8f"],
+    recipe: [
+      ["near", ["ash", "dirt"], "cooled_crust", ["lava"], 1, 0.35],
+      ["swap", ["dirt"], "cooled_crust", 1],
+      ["blob", ["ash"], "mineral_pool", 3, 1.6],
+    ],
+    props: [["crag", 3], ["basin_rim", 1.5], ["charred_shrub", 2]], propOn: ["ash", "cooled_crust", "high"], density: 0.012,
+    decals: [["coal_bed", 2]], landmark: "lava_fall",
+    air: ["embers", "heat_shimmer", "steam_column"], sound: "hissing vents", hazard: "vents",
+    variants: [
+      { id: "steam", light: "warm", weather: "steam" },
+      { id: "burnt", light: "warm", weather: "ash", look: "burnt", tune: { vents: { count: [7, 9] } } },
+      { id: "night", light: "night", weather: "steam", loop: true },
+    ],
+    guardian: "ember", boss: "ifrit",
+  },
+  storm: {
+    name: "Stormwatch tarn", tier: 2, flag: "adventure_spots", theme: "meadow", cols: 84, rows: 50, pond: "spark", element: "spark",
+    word: ["storm", "rain", "wind"], feel: "wind and lightning", light: "dusk", weather: "storm",
+    ramps: ["323353", "484a77", "4d65b4", "676633", "a2a947", "f9c22b"],
+    recipe: [
+      ["swap", ["grass", "flowers"], "heather", 0.55],
+      ["swap", ["tall_grass"], "heather", 1],
+      ["swap", ["mud"], "peat", 1],
+      ["swap", ["high"], "slate_shelf", 1],
+      ["swap", ["shallows"], "tarn_shallows", 1],
+    ],
+    props: [["watchtower_ruin", 1.5], ["bent_pine", 3], ["cairn", 2]], propOn: ["heather", "grass", "slate_shelf", "peat"], density: 0.012,
+    decals: [["heather_ring", 2]], landmark: "great_watchtower",
+    air: ["slanting_rain", "mist", "flash"], sound: "wind and thunder", hazard: "lightning",
+    variants: [
+      { id: "rain", light: "dusk", weather: "storm" },
+      { id: "thunder", light: "night", weather: "storm", tune: { lightning: { every: [3, 5] } } },
+      { id: "mist", light: "day", weather: "fog", tune: { lightning: { every: [6, 9] } } },
+    ],
+    guardian: "storm", boss: "marid",
+  },
+  grotto: {
+    name: "Crystal grotto", tier: 3, flag: "adventure_spots", theme: "cave", cols: 84, rows: 50, pond: "stone", element: "stone",
+    word: ["cave", "stone", "dark"], feel: "dark, glittering, cold", light: "dark", weather: "drips",
+    ramps: ["323353", "484a77", "6b3e75", "905ea9", "8fd3ff", "f68181"],
+    recipe: [
+      ["swap", ["crystals"], "crystal_floor", 1],
+      ["swap", ["shallows"], "still_pool", 1],
+      ["noise", ["shadow", "cave_floor"], "glow_moss", 0.08, 5],
+    ],
+    props: [["stalactite", 3], ["geode", 2], ["glow_thread", 2]], propOn: ["cave_floor", "shadow", "crystal_floor", "glow_moss"], density: 0.014,
+    decals: [], landmark: "geode_chamber",
+    air: ["drips", "crystal_glint"], sound: "drips and crystal chimes", hazard: "dark",
+    variants: [
+      { id: "dark", light: "dark", weather: "drips" },
+      { id: "flooded", light: "dark", weather: "drips", look: "flooded" },
+      { id: "deep", light: "dark", weather: "none", loop: true, tune: { dark: { see: 64 } } },
+    ],
+    guardian: "grotto", boss: "geode_warden",
+  },
+  mistmere: {
+    name: "Mistmere", tier: 3, flag: "adventure_spots", theme: "night", cols: 84, rows: 50, pond: "dusk", element: "dusk",
+    word: ["fog", "moon", "night"], feel: "fog, moon, marsh", light: "night", weather: "fog",
+    ramps: ["45293f", "6b3e75", "a884f3", "c7dcd0", "ffffff", "4d9be6"],
+    recipe: [
+      ["swap", ["grass"], "marsh", 0.5],
+      ["swap", ["tall_grass"], "reed_bed", 1],
+      ["swap", ["deep_water"], "black_water", 1],
+      ["swap", ["bridge"], "boardwalk", 1],
+    ],
+    props: [["standing_stone", 2.5], ["broken_arch", 1], ["blue_caps", 2.5], ["sunken_statue", 0.8]], propOn: ["grass", "marsh", "shadow", "flowers"], density: 0.012,
+    decals: [["moon_lily", 3]], landmark: "stone_ring",
+    air: ["fog_bank", "wisps", "moon_glow"], sound: "frogs and an owl", hazard: "fog",
+    variants: [
+      { id: "fog", light: "night", weather: "fog" },
+      { id: "moonlit", light: "night", weather: "none", tune: { fog: { banks: [1, 2] } } },
+      { id: "drowned", light: "night", weather: "rain", look: "flooded" },
+    ],
+    guardian: "mistmere", boss: "nasnas",
+  },
+  dungeon: {
+    name: "Sunken dungeon", tier: 4, flag: "adventure_deep", theme: "dungeon", cols: 84, rows: 50, pond: null, element: "mixed",
+    word: ["prison", "chain", "key"], feel: "stone, chains, torchlight", light: "dim", weather: "drips",
+    ramps: ["3e3546", "625565", "9babb2", "fb6b1d", "547e64"],
+    recipe: [
+      ["near", ["stone_floor"], "flooded_floor", ["dungeon_wall"], 1, 0.25],
+      ["blob", ["stone_floor"], "flooded_floor", 5, 2.5],
+      ["noise", ["stone_floor"], "drain_grate", 0.03, 2],
+    ],
+    props: [["drowned_candles", 2], ["gargoyle_spout", 1.5]], propOn: ["stone_floor", "cobbles"], density: 0.008,
+    decals: [["footprints", 1]], landmark: "flooded_crypt",
+    air: ["torch_flicker", "drips", "dust"], sound: "chains and echo", hazard: "gates",
+    variants: [
+      { id: "torchlit", light: "dim", weather: "drips" },
+      { id: "flooded", light: "dim", weather: "drips", look: "flooded" },
+      { id: "dark", light: "dark", weather: "none", loop: true },
+    ],
+    guardian: "dungeon", boss: "mumbler",
+  },
+  fort: {
+    name: "Old fort", tier: 4, flag: "adventure_deep", theme: "fortress", cols: 84, rows: 50, pond: null, element: "mixed",
+    word: ["castle", "wall", "flag"], feel: "banners, walls, wind", light: "dusk", weather: "wind",
+    ramps: ["966c6c", "ab947a", "6b3e75", "905ea9", "694f62"],
+    recipe: [
+      ["swap", ["cobbles"], "broken_flags", 1],
+      ["noise", ["stone_floor", "dirt"], "rubble", 0.12, 4],
+      ["noise", ["grass", "dirt"], "scorched_floor", 0.06, 5],
+    ],
+    props: [["collector_banner", 2], ["siege_cart", 1], ["straw_target", 1.5], ["broken_gate", 0.6]], propOn: ["grass", "dirt", "broken_flags", "stone_floor", "rubble"], density: 0.01,
+    decals: [["dropped_shield", 2]], landmark: "keep_banner",
+    air: ["flags", "ash"], sound: "flags in the wind", hazard: "slits",
+    variants: [
+      { id: "dusk", light: "dusk", weather: "wind" },
+      { id: "burnt", light: "warm", weather: "ash", look: "burnt" },
+      { id: "night", light: "night", weather: "wind", loop: true },
+    ],
+    guardian: "fort", boss: "static",
+  },
+  mines: {
+    name: "Echo mines", tier: 4, flag: "adventure_deep", theme: "cave", cols: 84, rows: 50, pond: null, element: "stone",
+    word: ["mine", "gold", "stone"], feel: "rails and echoes", light: "dark", weather: "dust",
+    ramps: ["4c3e24", "7a3045", "9e4539", "cd683d", "239063", "f9c22b"],
+    recipe: [
+      ["swap", ["crystals"], "ore_rock", 1],
+      ["swap", ["shadow"], "timber_floor", 0.5],
+      ["swap", ["ice"], "cave_floor", 1],
+      ["lines", ["cave_floor", "timber_floor", "shadow", "ore_rock", "high"], "rails", 3, 14],
+    ],
+    props: [["mine_cart", 1], ["timber_prop", 3], ["ore_heap", 2], ["hook_lantern", 1.5], ["winch", 0.5]], propOn: ["cave_floor", "timber_floor", "shadow"], density: 0.012,
+    decals: [["chalk_arrow", 1.5]], landmark: "great_shaft",
+    air: ["dust_motes", "lantern_swing"], sound: "rail clicks", hazard: "carts",
+    variants: [
+      { id: "lanterns", light: "dark", weather: "dust" },
+      { id: "collapsed", light: "dark", weather: "dust", look: "collapsed", tune: { rock: { every: [4, 7] } } },
+      { id: "flooded", light: "dark", weather: "drips", look: "flooded" },
+    ],
+    guardian: "mines", boss: "blank_page",
+  },
+  archive: {
+    name: "The Archive", tier: 5, flag: "adventure_archive", theme: "dungeon", cols: 84, rows: 50, pond: null, element: "all",
+    word: ["library", "book", "word"], feel: "ink and jars", light: "purple", weather: "none",
+    ramps: ["2e222f", "45293f", "6b3e75", "a884f3", "c7dcd0", "ae2334"],
+    recipe: [
+      ["swap", ["dungeon_wall"], "shelf_wall", 1],
+      ["swap", ["stone_floor", "cobbles", "cave_floor"], "ink_boards", 1],
+      ["noise", ["ink_boards"], "parchment_floor", 0.25, 6],
+      ["swap", ["shallows"], "ink_pool", 1],
+      ["swap", ["spikes"], "ink_boards", 1],
+    ],
+    props: [["book_stack", 3], ["word_jar", 2], ["ladder", 1.5], ["giant_quill", 0.6]], propOn: ["ink_boards", "parchment_floor"], density: 0.012,
+    decals: [["ink_crumbs", 2], ["half_label", 1.5]], landmark: "reading_hall",
+    air: ["floating_letters", "jar_dust"], sound: "page rustle", hazard: "ink",
+    variants: [{ id: "jars", light: "purple", weather: "none" }, { id: "ink_flood", light: "purple", weather: "none", tune: { ink: { every: [12, 18] } } }],
+    guardian: "archive", boss: "word_collector",
+  },
+  market: {
+    name: "The Quiet Market", tier: 0, flag: "adventure_deep", theme: "village", cols: 44, rows: 28, pond: null, element: null, hidden: true,
+    word: ["market", "shop", "lantern"], feel: "lanterns in the fog, calm", light: "dusk", weather: "fog",
+    ramps: ["f9c22b", "fbb954", "905ea9", "a884f3"],
+    recipe: [["swap", ["grass", "dirt", "tall_grass", "flowers"], "packed_earth", 0.7]],
+    props: [["caravan_wagon", 2]], propOn: ["packed_earth", "grass"], density: 0.01, decals: [["rug", 2]], landmark: "lantern_tree",
+    air: ["slow_wisps"], sound: "soft voices", hazard: null, clockStops: true, variants: [{ id: "lanterns", light: "dusk", weather: "fog" }], guardian: null,
+  },
+  steps: {
+    name: "The Lost Steps", tier: 0, flag: "adventure_archive", theme: "snow", cols: 44, rows: 28, pond: null, element: "dusk", hidden: true,
+    word: ["stairs", "road", "snow"], feel: "snow, wind, old stone", light: "dusk", weather: "snow",
+    ramps: ["ffffff", "c7dcd0", "8fd3ff", "4d9be6", "a884f3"],
+    recipe: [["swap", ["high", "ice"], "worn_steps", 0.8]],
+    props: [["broken_railing", 2], ["milestone", 1.5]], propOn: ["snow", "worn_steps"], density: 0.01, decals: [], landmark: "fog_view",
+    air: ["snowfall", "wisps"], sound: "wind", hazard: null, clockStops: true, variants: [{ id: "snowfall", light: "dusk", weather: "snow" }, { id: "clear", light: "night", weather: "none" }],
+    guardian: null,
+  },
+};
+for (const [id, a] of Object.entries(AREAS)) a.id = id;
+export const AREA_IDS = Object.keys(AREAS);
+/** The foes who live in each area (plan 6.6), named here so the art and the ground can be checked against them; the
+ * foes team's advfoes.js AREA_FOES is what the game plays. */
+export const LOCALS = {
+  shore: ["lampshell", "tide_jelly", "fog_gull"], willow: ["thornhog", "puffcap", "lily_leaper"],
+  ember: ["cinder_newt", "ember_tick", "vent_toad"], storm: ["static_sprite", "storm_ram", "tower_rook"],
+  grotto: ["geode_beetle", "glow_bat", "crystal_lurker"], mistmere: ["lure_wisp", "bog_maw", "moon_moth"],
+  dungeon: ["empty_helm", "grate_rats", "gargoyle"], fort: ["banner_bearer", "crossbow_scarecrow", "shield_guard"],
+  mines: ["echo_bat", "cave_grub", "ore_slinger"], archive: ["index_mites", "shelf_golem"], market: [], steps: [],
+};
+export const MAKINGS = ["inkling", "page_wisp", "jar_keeper", "hush_moth", "wax_seal", "quill_knight"];
+
+// ---------- which areas can be played ----------
+/**
+ * Whether area `id` can be played: its prototype row is on, and its fishing spot's pond is open (a spot stays locked in
+ * Adventure until its pond is open in fishing, the plan 4). `feature(id)` and `pondOpen(pondId)` come from the game.
+ */
+export function areaOpen(id, { feature = () => false, pondOpen = () => true } = {}) {
+  const a = AREAS[id];
+  if (!a) return false;
+  if (a.flag !== "adventure" && !feature(a.flag)) return false;
+  if (!feature("adventure")) return false;
+  return !a.pond || !!pondOpen(a.pond);
+}
+/** Why an area is locked, for the door's glimpse: {flag} or {pond} or null. */
+export function lockOf(id, { feature = () => false, pondOpen = () => true } = {}) {
+  const a = AREAS[id];
+  if (!a) return { missing: true };
+  if (!feature("adventure") || (a.flag !== "adventure" && !feature(a.flag))) return { flag: a.flag };
+  if (a.pond && !pondOpen(a.pond)) return { pond: a.pond };
+  return null;
+}
+
+// ---------- seeds and variants ----------
+/** A small seeded random (mulberry32), so an area's dressing is the same for the same seed. */
+export function seeded(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+/** The area's look this time: one of its variants by the seed; loop 2 and on ("Go deeper") brings the night ones. */
+export function pickVariant(id, seed = 0, loop = 0) {
+  const a = AREAS[id];
+  if (!a || !a.variants.length) return null;
+  const pool = loop > 0 ? a.variants.filter((v) => v.loop || v.light === "night") : a.variants.filter((v) => !v.loop);
+  const list = pool.length ? pool : a.variants;
+  return list[(seed >>> 0) % list.length];
+}
+
+// ---------- dressing a map ----------
+const NEAR4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+/** A smooth noise 0..1 over tiles, `scale` tiles across a lump. */
+function noise(rand, cols, rows, scale) {
+  const gw = Math.ceil(cols / scale) + 2, gh = Math.ceil(rows / scale) + 2, g = Array.from({ length: gw * gh }, () => rand());
+  return (x, y) => {
+    const fx = x / scale, fy = y / scale, ix = Math.floor(fx), iy = Math.floor(fy), u = fx - ix, v = fy - iy;
+    const s = (a, b) => g[(iy + b) * gw + ix + a];
+    const su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+    return (s(0, 0) * (1 - su) + s(1, 0) * su) * (1 - sv) + (s(0, 1) * (1 - su) + s(1, 1) * su) * sv;
+  };
+}
+/**
+ * Dress a generated map as area `id`: its ground recipe, signature props, decals and landmark, and the variant's look.
+ * The map's own tiles get each new ground's id when battlemap.js knows it (`ground.TERRAIN[id]`, once registered), else
+ * its stand-in; `map.advTiles` always keeps the real ids. Props too: the real prop once `ground.PROPS` has it, else the
+ * stand-in. Props are only put where they can't cut a way off: every prop stands in a ring of open, prop-free ground.
+ * Never on the ground kept round the starts. Returns the map (changed in place), with `map.area` and `map.variant`.
+ */
+export function dressMap(map, id, rand = Math.random, ground = null, variant = null) {
+  const a = AREAS[id];
+  if (!map || !a || a.built) return map;
+  const { cols, rows } = map;
+  const known = (g) => !!(ground && ground.TERRAIN && ground.TERRAIN[g]);
+  const show = (g) => (GROUND[g] ? (known(g) ? g : GROUND[g].stand) : g);
+  const adv = map.tiles.slice();
+  const st = map.starts ? [map.starts.me, map.starts.foe].filter(Boolean) : [];
+  const kept = (i) => st.some((s) => Math.hypot(s.x - ((i % cols) * 16 + 8), s.y - (Math.floor(i / cols) * 16 + 8)) < 6 * 16);
+  const set = (i, g) => { adv[i] = g; };
+  const v = variant || pickVariant(id, map.seedNum || 0, 0) || {};
+  const recipe = [...a.recipe, ...(LOOKS[v.look] ? LOOKS[v.look](id) : [])];
+  for (const [op, on, to, ...args] of recipe) {
+    const isOn = (i) => on.includes(adv[i]);
+    if (op === "swap") { const [chance] = args; const f = noise(rand, cols, rows, 5); for (let i = 0; i < adv.length; i++) if (isOn(i) && f(i % cols, Math.floor(i / cols)) < chance) set(i, to); }
+    else if (op === "noise") { const [cover, scale] = args; const f = noise(rand, cols, rows, scale); for (let i = 0; i < adv.length; i++) if (isOn(i) && f(i % cols, Math.floor(i / cols)) > 1 - cover * 1.6) set(i, to); }
+    else if (op === "near") {
+      const [nearSet, d, chance] = args;
+      for (let i = 0; i < adv.length; i++) {
+        if (!isOn(i) || rand() > chance) continue;
+        const x = i % cols, y = Math.floor(i / cols);
+        let close = false;
+        for (let dy = -d; dy <= d && !close; dy++) for (let dx = -d; dx <= d && !close; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < cols && yy < rows && nearSet.includes(map.tiles[yy * cols + xx])) close = true; }
+        if (close) set(i, to);
+      }
+    } else if (op === "blob") {
+      const [count, r] = args;
+      const cand = []; for (let i = 0; i < adv.length; i++) if (isOn(i) && !kept(i)) cand.push(i);
+      for (let k = 0; k < count && cand.length; k++) {
+        const c = cand[Math.floor(rand() * cand.length)], cx = c % cols, cy = Math.floor(c / cols), rr = r + rand() * 0.8;
+        for (let dy = -Math.ceil(rr); dy <= Math.ceil(rr); dy++) for (let dx = -Math.ceil(rr); dx <= Math.ceil(rr); dx++) {
+          const xx = cx + dx, yy = cy + dy, j = yy * cols + xx;
+          if (xx < 0 || yy < 0 || xx >= cols || yy >= rows || Math.hypot(dx, dy) > rr || !on.includes(adv[j]) || kept(j)) continue;
+          set(j, to);
+        }
+      }
+    } else if (op === "lines") {
+      // straight rail lines across open floor, each at least `min` tiles long (the Echo mines' carts run on them)
+      const [count, min] = args;
+      for (let k = 0, tries = 0; k < count && tries < 60; tries++) {
+        const horiz = rand() < 0.6, y0 = 2 + Math.floor(rand() * (rows - 4)), x0 = 2 + Math.floor(rand() * (cols - 4));
+        let best = null, run = [];
+        const len = horiz ? cols : rows;
+        for (let s = 0; s <= len; s++) {
+          const i = horiz ? y0 * cols + s : s * cols + x0;
+          if (s < len && on.includes(adv[i]) && !map.propTiles?.[i]) run.push(i);
+          else { if (run.length >= min && (!best || run.length > best.length)) best = run; run = []; }
+        }
+        if (!best || best.some((i) => kept(i))) continue;
+        for (const i of best) set(i, to);
+        k++;
+      }
+    }
+  }
+  // the tiles as drawn: the real ground where battlemap knows it, else its stand-in
+  for (let i = 0; i < adv.length; i++) if (adv[i] !== map.tiles[i]) map.tiles[i] = show(adv[i]);
+  map.advTiles = adv;
+  // props: the landmark first (far from the starts, toward the map's top), then the signature props
+  const free = (i, foot) => {
+    const x = i % cols, y = Math.floor(i / cols);
+    if (x < 1 || y < 1 || x + foot >= cols || y + 1 >= rows) return false;
+    for (let yy = y - 1; yy <= y + 1; yy++) for (let xx = x - 1; xx <= x + foot; xx++) {
+      const j = yy * cols + xx, g = adv[j];
+      if (map.propTiles[j] || kept(j) || !g || /wall|deep_water|black_water|lava|fence|fountain|rails|boardwalk|bridge/.test(g)) return false;
+      if (GROUND[g] && GROUND[g].watery) return false;
+      if (ground && ground.TERRAIN && ground.TERRAIN[map.tiles[j]] && (!ground.TERRAIN[map.tiles[j]].walk || ground.TERRAIN[map.tiles[j]].fixed)) return false;
+    }
+    return true;
+  };
+  const placeOne = (pid, i, extra = {}) => {
+    const p = AREA_PROPS[pid];
+    const real = !!(ground && ground.PROPS && ground.PROPS[pid]);
+    const shown = real ? pid : p.stand;
+    const foot = real ? ground.PROPS[pid].foot : ground && ground.PROPS && ground.PROPS[p.stand] ? ground.PROPS[p.stand].foot : p.foot;
+    if (!free(i, foot)) return null;
+    for (let k = 0; k < foot; k++) map.propTiles[i + k] = shown;
+    const prop = { id: shown, x: i % cols, y: Math.floor(i / cols), w: foot, flip: rand() < 0.5, adv: pid, ...extra };
+    map.props.push(prop);
+    return prop;
+  };
+  map.advProps = [];
+  if (a.landmark && AREA_PROPS[a.landmark]) {
+    const cand = [];
+    for (let i = 0; i < adv.length; i++) if (a.propOn.includes(adv[i])) cand.push(i);
+    const far = (i) => Math.min(...st.map((s) => Math.hypot(s.x - ((i % cols) * 16 + 8), s.y - (Math.floor(i / cols) * 16 + 8))), 9999);
+    cand.sort((p, q) => far(q) - far(p));
+    for (const i of cand.slice(0, 400)) { const pr = placeOne(a.landmark, i, { landmark: true }); if (pr) { map.advProps.push(pr); break; } }
+  }
+  if (a.props.length) {
+    const total = a.props.reduce((s, [, w]) => s + w, 0);
+    const want = Math.round(cols * rows * (a.density || 0.01));
+    // (picked among the tiles a prop may stand on, so a walled place like the dungeon is as dressed as an open one)
+    const on = [];
+    for (let i = 0; i < adv.length; i++) if (a.propOn.includes(adv[i])) on.push(i);
+    for (let k = 0, tries = 0; on.length && k < want && tries < want * 12; tries++) {
+      const i = on[Math.floor(rand() * on.length)];
+      let roll = rand() * total, pid = a.props[0][0];
+      for (const [id2, w] of a.props) { roll -= w; if (roll <= 0) { pid = id2; break; } }
+      const pr = placeOne(pid, i);
+      if (pr) { map.advProps.push(pr); k++; }
+    }
+  }
+  map.props.sort((p, q) => p.y - q.y || p.x - q.x);
+  // decals, flat on the ground
+  if (a.decals.length) {
+    const total = a.decals.reduce((s, [, w]) => s + w, 0);
+    const want = Math.round(cols * rows * 0.01);
+    for (let k = 0, tries = 0; k < want && tries < want * 10; tries++) {
+      const i = Math.floor(rand() * adv.length);
+      let roll = rand() * total, did = a.decals[0][0];
+      for (const [id2, w] of a.decals) { roll -= w; if (roll <= 0) { did = id2; break; } }
+      const d = AREA_DECALS[did];
+      if (!d || !d.on.includes(adv[i]) || map.propTiles[i]) continue;
+      const real = !!(ground && ground.DECALS && ground.DECALS[did]);
+      map.decals.push({ id: real ? did : d.stand, v: Math.floor(rand() * 4), x: (i % cols) * 16, y: Math.floor(i / cols) * 16, flip: rand() < 0.5, adv: did });
+      k++;
+    }
+    map.decals.sort((p, q) => p.y - q.y || p.x - q.x);
+  }
+  map.area = id;
+  map.variant = v.id || null;
+  map.light = v.light || a.light;
+  map.weather = v.weather || a.weather;
+  return map;
+}
+/** A variant's look, as more recipe steps: "flooded" (more water), "burnt" (scorched ground), "collapsed" (rubble). */
+const LOOKS = {
+  flooded: (id) => ({
+    shore: [["near", ["wet_sand", "sand"], "rock_pool", ["deep_water", "shallows"], 1, 0.45]],
+    grotto: [["blob", ["cave_floor", "shadow"], "still_pool", 5, 2]],
+    mistmere: [["swap", ["marsh", "grass"], "black_water", 0.12]],
+    dungeon: [["blob", ["stone_floor"], "flooded_floor", 8, 3]],
+    mines: [["blob", ["cave_floor", "timber_floor"], "shallows", 4, 2]],
+  }[id] || []),
+  burnt: (id) => ({
+    ember: [["noise", ["ash"], "coals", 0.12, 4]],
+    fort: [["noise", ["grass", "dirt", "broken_flags"], "scorched_floor", 0.2, 5]],
+  }[id] || []),
+  collapsed: () => [["noise", ["cave_floor", "timber_floor"], "rubble", 0.15, 4]],
+};
+
+// ---------- the doors (4.1) ----------
+export const DOORS = {
+  fogChance: 0.2,      // now and then one of the two names is still under fog (decision 12 C): richer, harder behind it
+  fogFrom: 1,          // ...from the second Waystone on (areas cleared before the choice)
+  fogChests: 1,        // ...one more big chest
+  fogGuardian: 1.25,   // ...and a harder guardian
+  sealedChance: 0.35,  // the sealed third door, at most once a run
+  sealedCards: 3,      // three real cards open it (advsecrets.js keeps the seal, adventure.js newSeal)
+  chests: 4,           // the satchels a stone "remembers" (the glimpse through the arch)
+};
+/** The areas of tier `tier` that can be played. */
+export const tierAreas = (tier, opts) => AREA_IDS.filter((id) => AREAS[id].tier === tier && areaOpen(id, opts));
+/** The first area of a run: tier 1, one of those open (Willow falls is always there with "adventure"). */
+export function firstArea(rand = Math.random, opts = {}) {
+  const open = tierAreas(1, opts);
+  return open.length ? open[Math.floor(rand() * open.length)] : "willow";
+}
+/**
+ * The doors at a Waystone, once its guardian is beaten (the plan 4.1). `run`: {area, cleared (areas done, this one
+ * included), seen: [areas played], sealedShown, long, loop}. Returns {doors: [{area, fogged, word, loop}], sealed}:
+ *   - two word-arches to the next tier's areas (the short run, decision 4: tier 1, 2, 3, then the Archive; a long run
+ *     or a loop walks tier 4's deep places after tier 3). If only one is open, one door; if none, the open area of an
+ *     earlier tier not yet played (there is always a way on).
+ *   - now and then one of them fogged (from the second Waystone on): its name hidden, the place richer and harder.
+ *   - at most once a run, a sealed third door (3 real cards) to a hidden place: the Quiet Market or the Lost Steps.
+ *     A hidden place doesn't count as an area: after it, the two doors wait again.
+ *   - the Archive is the last door (one arch), when its row is on; without it the run ends after tier 3.
+ */
+export function doorsFor(run, rand = Math.random, opts = {}) {
+  const r = run || {};
+  const here = AREAS[r.area] || AREAS.willow;
+  const seen = new Set(r.seen || []);
+  const deep = !!(r.long || r.loop > 0);
+  const tier = here.tier === 0 ? r.tier || 1 : here.tier;
+  let next = tier + 1;
+  if (next === 4 && !deep) next = 5;
+  if (next === 5 && deep && tier === 3) next = 4;
+  if (tier === 4 && (r.deepDone || 0) >= 1) next = 5;
+  let doors;
+  if (next === 5 || tier === 5) {
+    doors = tier === 5 ? [] : areaOpen("archive", opts) ? ["archive"] : [];
+  } else {
+    let pool = tierAreas(next, opts).filter((id) => !seen.has(id));
+    if (!pool.length) pool = AREA_IDS.filter((id) => AREAS[id].tier >= 1 && AREAS[id].tier < next && !seen.has(id) && areaOpen(id, opts));
+    if (!pool.length) pool = tierAreas(1, opts).filter((id) => id !== r.area);
+    for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(rand() * (k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
+    doors = pool.slice(0, 2);
+  }
+  const out = doors.map((id) => ({ area: id, fogged: false, word: AREAS[id].word, hard: (r.loop || 0) > 0, element: AREAS[id].element,
+    weather: AREAS[id].weather, guardian: AREAS[id].guardian, chests: DOORS.chests }));
+  if (out.length === 2 && (r.cleared || 0) >= DOORS.fogFrom + 1 - 1 && (r.cleared || 0) >= 2 && rand() < DOORS.fogChance) {
+    const d = out[Math.floor(rand() * 2)];
+    d.fogged = true; d.chests = DOORS.chests + DOORS.fogChests; d.guardianX = DOORS.fogGuardian;
+  }
+  let sealed = null;
+  const hidden = ["market", "steps"].filter((id) => areaOpen(id, opts) && !seen.has(id));
+  if (!r.sealedShown && hidden.length && out.length && here.tier !== 0 && rand() < DOORS.sealedChance) {
+    sealed = { area: hidden.length > 1 && rand() < 0.4 ? hidden[1] : hidden[0], cards: DOORS.sealedCards, word: null };
+  }
+  return { doors: out, sealed };
+}
+/** What a door shows (for the screen): the road's word to look up, or nothing under fog; its sign and weather. */
+export function doorFace(door, lookup = () => null) {
+  if (!door) return null;
+  if (door.fogged) return { fogged: true, word: null, meaning: null, element: null, weather: null, guardian: null, chests: door.chests };
+  let word = null, meaning = null;
+  for (const m of door.word || []) { const w = lookup(m, { hard: door.hard }); if (w) { word = w; meaning = m; break; } }
+  return { fogged: false, word, meaning, name: AREAS[door.area].name, element: door.element, weather: door.weather, guardian: door.guardian, chests: door.chests };
+}
