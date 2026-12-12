@@ -105,8 +105,6 @@ export const ITEMS = [
     "Its glass was ground at the Crystal grotto. Fog doesn't like crystal."),
   it("heralds_horn", "uncommon", "Herald's horn", "longer", 6, "After each foe you beat: +25% speed and attack for 6 s", "3 s longer a copy",
     "Bo's second-best horn. \"Listen! Listen!\""),
-  it("steady_hands", "uncommon", "Steady hands", "add", 0.3, "Aim moments last 0.3 s longer", "+0.3 s a copy, up to +1.2 s",
-    "Dory's carving gloves. Measure twice."),
   it("spring_water", "uncommon", "Spring water", "mult", 2, "Healing ground heals double; burning ground hurts half", "× 2 again a copy",
     "Wellspring water, carried in a gourd."),
   it("wayfarers_pack", "uncommon", "Wayfarer's pack", "less", 0.11, "A satchel sometimes holds two items", LESS,
@@ -332,8 +330,10 @@ export function liveStats(st, items, stats, { time = 0, still = 0 } = {}) {
 export const cdMult = (items) => amount(items, "cooling_leaf");
 /** A held (heavy) move's hold time × this (the Whetstone). */
 export const holdMult = (items) => 1 - amount(items, "whetstone");
-/** Seconds added to each aim moment (Steady hands, up to 1.2). */
-export const aimBonus = (items) => Math.min(1.2, amount(items, "steady_hands"));
+/** Seconds added to each aim moment: none. Steady hands, the one item that gave them, is gone (the owner, 2026-12-12:
+ * "Steady hands, never offered on auto. If that's an item, just get rid of it."); kept only until advbattle.js stops
+ * asking. */
+export const aimBonus = () => 0;
 /** Seconds to answer a battle question (5, or 3 with the Collector's jar). */
 export const quizSeconds = (items, base = 5) => (has(items, "collectors_jar") ? 3 : base);
 /** Hint cards turn up this many times as often (Hint pouch). */

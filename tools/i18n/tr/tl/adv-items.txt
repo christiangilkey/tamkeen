@@ -57,10 +57,6 @@ c29fb0cd	Tambuli ng tagapagbalita
 de60c842	Pagkatapos ng bawat kalabang natalo mo: +25% bilis at atake nang 6 s
 c12714dd	3 s na mas matagal bawat kopya
 c6c708ec	Ang pangalawang pinakamagandang tambuli ni Bo. "Makinig! Makinig!"
-b898f222	Matatag na kamay
-ee798f06	0.3 s na mas matagal ang mga sandali ng pag-asinta
-ae17fefe	+0.3 s bawat kopya, hanggang +1.2 s
-10a7bd8c	Mga guwantes ni Dory sa pag-uukit. Sukating makalawa.
 9bb72e4e	Tubig-bukal
 9a108888	Doble ang paggaling sa lupang nagpapagaling; kalahati lang ang sakit ng nasusunog na lupa
 4c50056b	× 2 ulit bawat kopya

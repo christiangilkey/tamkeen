@@ -57,10 +57,6 @@ c29fb0cd	Corn d'herald
 de60c842	Després de cada enemic vençut: +25 % de velocitat i d'atac durant 6 s
 c12714dd	3 s més per còpia
 c6c708ec	El segon millor corn de Bo. «Escolteu! Escolteu!»
-b898f222	Mans fermes
-ee798f06	Els moments d'apuntar duren 0,3 s més
-ae17fefe	+0,3 s per còpia, fins a +1,2 s
-10a7bd8c	Els guants de tallar fusta de la Dory. Mesura-ho dos cops.
 9bb72e4e	Aigua de font
 9a108888	El terra que cura cura el doble; el terra que crema fa la meitat de mal
 4c50056b	× 2 un altre cop per còpia

@@ -18,7 +18,7 @@ Each item gets **two pictures**:
 No tier colour inside the icon itself: the tier frame (below) carries the tier, so an item never needs redrawing if it
 changes tier. Lore lines are from `game/WORLD-BIBLE.md` section 5 (they are the "what it is" to draw).
 
-## 1. Uncommon (12): `items/<id>.png` + `items/<id>_big.png`
+## 1. Uncommon (11): `items/<id>.png` + `items/<id>_big.png` (Steady hands was the 12th; the owner removed it on 2026-12-12)
 | id | name | what it does | picture (and its lore) |
 |---|---|---|---|
 | `echo_bell` | Echo bell | held moves ring again 0.5 s later | a small iron miner's bell with a faint second outline beside it. "The Echo mines' bell. It answers a moment late." |
@@ -28,7 +28,6 @@ changes tier. Lore lines are from `game/WORLD-BIBLE.md` section 5 (they are the 
 | `wanderers_lantern` | Wanderer's lantern | a hint card at each fight's start | a small travel lantern on a hook, warm gold light |
 | `fog_lantern` | Fog lantern | satchels show what's inside | a lantern with crystal glass (cyan `#8fd3ff`), a wisp of violet fog pushed back from it |
 | `heralds_horn` | Herald's horn | a burst of speed and attack after a win | Bo's curled brass horn with a little ribbon |
-| `steady_hands` | Steady hands | aim moments last longer | a pair of carving gloves, one finger pointing |
 | `spring_water` | Spring water | healing ground heals double | a gourd of water, a teal drop at the stopper |
 | `wayfarers_pack` | Wayfarer's pack | a satchel sometimes holds two | a patched travel pack, stuffed full, a strap undone |
 | `bargain_ribbon` | Bargain ribbon | everything costs fewer letters | a ribbon tied in a bow round a loose letter (the letter glyph violet as in `letters.png`) |
@@ -115,4 +114,4 @@ edge top-left, darker bottom-right.
 | `web/game-art/adventure/ui/book.png` | 16 × 16 | 1 | the Item book button: a small bound book with a ribbon marker and a glint on its cover |
 
 ## Count
-31 items × 2 + 6 relics × 2 + 8 tier frames × 2 + 3 HUD icons = **93 pictures**.
+30 items × 2 + 6 relics × 2 + 8 tier frames × 2 + 3 HUD icons = **91 pictures** (93 before Steady hands was removed).

@@ -11,12 +11,12 @@ const src = (p) => readFileSync(new URL(`../../web/js/${p}`, import.meta.url), "
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} is not ${b}`);
 const fixed = (...xs) => { let i = 0; return () => xs[Math.min(i++, xs.length - 1)]; };
 
-test("the plan's 47 starter items are all there, in their tiers (16 / 12 / 8 / 6 / 5), with the 6th Fog-touched and the Echoes", () => {
+test("the plan's 46 starter items are all there, in their tiers (16 / 11 / 8 / 6 / 5), with the 6th Fog-touched and the Echoes", () => {
   const n = (t) => I.itemsOfTier(t).length;
-  assert.deepEqual([n("common"), n("uncommon"), n("legendary"), n("guardian")], [16, 12, 8, 6]);
+  assert.deepEqual([n("common"), n("uncommon"), n("legendary"), n("guardian")], [16, 11, 8, 6]); // (12 Uncommons until Steady hands went, 2026-12-12)
   assert.equal(n("fog"), 6);
   assert.equal(n("echo"), 5);
-  assert.equal(I.ITEMS.length - n("echo") - 1, 47, "the plan's 47, plus the Unwritten page");
+  assert.equal(I.ITEMS.length - n("echo") - 1, 46, "the plan's 46, plus the Unwritten page");
   assert.equal(new Set(I.ITEM_IDS).size, I.ITEMS.length, "ids are unique");
   assert.equal(I.RELICS.length, 6);
   for (const i of I.ITEMS) {
@@ -181,7 +181,7 @@ test("the multipliers, and the Fog-touched prices", () => {
   near(I.cdMult({ cooling_leaf: 1 }), 0.94);
   near(I.holdMult({}), 1);
   assert.ok(I.holdMult({ whetstone: 2 }) < 1);
-  assert.equal(I.aimBonus({ steady_hands: 9 }), 1.2, "capped at +1.2 s");
+  assert.equal(I.aimBonus({ steady_hands: 9 }), 0, "Steady hands is gone: no item adds aim time");
   assert.equal(I.quizSeconds({}), 5);
   assert.equal(I.quizSeconds({ collectors_jar: 1 }), 3);
   near(I.hintRate({ hint_pouch: 2 }), 1.5);
@@ -283,4 +283,25 @@ test("the Item book: found and seen, best depth, joined across devices, never a 
   assert.ok(B.isNew(joined, "thorn_vest") && !B.isNew(joined, "kettle"));
   const ui = (() => { try { return src("game/advbook-ui.js"); } catch { return ""; } })();
   if (ui) assert.ok(!/foe|creature.*(rank|grade|best)/i.test(ui.replace(/\/\/.*$/gm, "")), "the book's screen shows no foes and no creature ranks");
+});
+
+// The owner, 2026-12-12: "Steady hands, never offered on auto. If that's an item, just get rid of it." A save made
+// before then may hold copies mid-run, and a book that found it: both load, with it quietly left out.
+test("Steady hands is gone: never in a satchel, and old saves holding it still load without it", async () => {
+  const A = await import("../../web/js/game/adventure.js");
+  assert.equal(I.itemById("steady_hands"), null, "no such item");
+  assert.ok(!I.ITEM_IDS.includes("steady_hands"));
+  const r = rng(7);
+  for (let k = 0; k < 4000; k++) assert.notEqual(I.rollItem(r, "uncommon"), "steady_hands");
+  for (let k = 0; k < 400; k++) assert.notEqual(I.guardianDrop("silat", r), "steady_hands");
+  const run = A.newRun({ seed: 5 });
+  const old = JSON.parse(JSON.stringify({ ...run, items: { steady_hands: 3, whetstone: 2 } }));
+  const back = A.cleanRun(old);
+  assert.ok(back, "the old run still loads");
+  assert.deepEqual(back.items, { whetstone: 2 }, "its Steady hands dropped, the rest kept");
+  assert.equal(I.itemCount(back.items), 2);
+  const book = B.cleanBook({ ...B.newBook(), items: { steady_hands: 4, whetstone: 1 }, seen: { steady_hands: 1 }, runs: 3 });
+  assert.deepEqual(book.items, { whetstone: 1 });
+  assert.deepEqual(book.seen, {});
+  assert.equal(book.runs, 3);
 });

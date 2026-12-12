@@ -57,10 +57,6 @@ c29fb0cd	Trompa do arauto
 de60c842	Após cada inimigo vencido: +25% de velocidade e ataque por 6 s
 c12714dd	3 s a mais por cópia
 c6c708ec	A segunda melhor trompa de Bo. “Ouçam! Ouçam!”
-b898f222	Mãos firmes
-ee798f06	Os momentos de mira duram 0,3 s a mais
-ae17fefe	+0,3 s por cópia, até +1,2 s
-10a7bd8c	As luvas de entalhe de Dory. Meça duas vezes.
 9bb72e4e	Água da fonte
 9a108888	Chão que cura cura o dobro; chão que queima machuca a metade
 4c50056b	× 2 de novo por cópia

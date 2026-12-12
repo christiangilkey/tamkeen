@@ -57,10 +57,6 @@ c29fb0cd	Budyong sa Tigmantala
 de60c842	Human sa matag kaaway nga imong mapildi: +25% kapaspas ug atake sulod sa 6 s
 c12714dd	3 s nga mas dugay matag kopya
 c6c708ec	Ang ikaduhang pinakanindot nga budyong ni Bo. "Paminaw! Paminaw!"
-b898f222	Lig-on nga Kamot
-ee798f06	0.3 s nga mas dugay ang mga higayon sa pag-umang
-ae17fefe	+0.3 s matag kopya, hangtod +1.2 s
-10a7bd8c	Ang mga gwantes ni Dory sa pagkulit. Sukda kaduha.
 9bb72e4e	Tubig sa Tubod
 9a108888	Doble ang pag-ayo sa yuta nga moayo; katunga ra ang samad sa nagdilaab nga yuta
 4c50056b	× 2 pag-usab matag kopya

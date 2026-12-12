@@ -336,7 +336,7 @@ clicks; page rustle. No sound files are needed.
 - **Less each time:** each copy adds less and never reaches 100%: chance = 1 − 1 / (1 + k × copies).
 - **Multiplies:** each copy multiplies (cooldowns × 0.85 per copy).
 
-### 5.3 Starter list (47 items, plus Echo examples)
+### 5.3 Starter list (46 items, plus Echo examples)
 Stats are the battle's own: health, attack, defence, speed, move cooldowns, the heavy hold, aim moments and hint cards.
 Every number below is a placeholder for simulation (section 12).
 
@@ -360,7 +360,10 @@ Every number below is a placeholder for simulation (section 12).
 | 15 | Kettle | after each won fight, heal 8% | adds up |
 | 16 | Bright button | +5% chance a foe drops a Common item | less each time |
 
-**Uncommon (12)**
+**Uncommon (11)**
+
+(Steady hands, aim moments +0.3 s, was removed on 2026-12-12: the owner, "Steady hands, never offered on auto. If that's an item, just get rid of it." With the Auto aim switch it did nothing.)
+
 | # | Item | What it does | Stacks |
 |---|---|---|---|
 | 17 | Echo bell | heavy attacks ring again 0.5 s later for 20% | adds up |
@@ -370,43 +373,42 @@ Every number below is a placeholder for simulation (section 12).
 | 21 | Wanderer's lantern | +1 hint card at the start of every fight; picking one up heals 5% | adds up |
 | 22 | Fog lantern | clears the fog wider round you; seals show what they hold | adds up |
 | 23 | Hunter's horn | after a won fight, +25% speed and attack for 6 s | longer each copy |
-| 24 | Steady hands | aim moments last +0.3 s | adds up, capped at +1.2 s |
-| 25 | Spring water | healing ground heals double; burning ground hurts half | multiplies |
-| 26 | Scavenger's bag | 10% chance a small chest holds two | less each time |
-| 27 | Bargain ribbon | forges and carts cost 15% fewer letters | less each time |
-| 28 | Static coil | hits arc to a second foe within reach (once packs exist, decision 6) | adds up |
+| 24 | Spring water | healing ground heals double; burning ground hurts half | multiplies |
+| 25 | Scavenger's bag | 10% chance a small chest holds two | less each time |
+| 26 | Bargain ribbon | forges and carts cost 15% fewer letters | less each time |
+| 27 | Static coil | hits arc to a second foe within reach (once packs exist, decision 6) | adds up |
 
 **Legendary (8)**
 | # | Item | What it does | Stacks |
 |---|---|---|---|
-| 29 | Phoenix plume | once an area, a fainted creature gets up at 40% | +1 use a copy |
-| 30 | Storm crown | every 4th hit calls lightning for 150% | +100% a copy |
-| 31 | Leviathan scale | +40% health; hits under 5% of your health do nothing | adds up |
-| 32 | **Scholar's quill** | every real card you answer this run gives +2% to all stats (cap: 30 cards a run) | +2% a copy |
-| 33 | Twin shadow | each move also fires a copy at 60% | +30% a copy |
-| 34 | Ember heart | burning foes burn twice as fast | multiplies |
-| 35 | Seed of ages | heal 1.5% a second in fights | +1% a copy |
-| 36 | Moon halo | under 25% health, time slows for 2 s (once a fight) | longer each copy |
+| 28 | Phoenix plume | once an area, a fainted creature gets up at 40% | +1 use a copy |
+| 29 | Storm crown | every 4th hit calls lightning for 150% | +100% a copy |
+| 30 | Leviathan scale | +40% health; hits under 5% of your health do nothing | adds up |
+| 31 | **Scholar's quill** | every real card you answer this run gives +2% to all stats (cap: 30 cards a run) | +2% a copy |
+| 32 | Twin shadow | each move also fires a copy at 60% | +30% a copy |
+| 33 | Ember heart | burning foes burn twice as fast | multiplies |
+| 34 | Seed of ages | heal 1.5% a second in fights | +1% a copy |
+| 35 | Moon halo | under 25% health, time slows for 2 s (once a fight) | longer each copy |
 
 **Guardian items (6)**, one per area guardian:
 | # | Item | Guardian | What it does |
 |---|---|---|---|
-| 37 | Si'lat thorn | Si'lat | every 8 s, a hit roots the foe for 1 s |
-| 38 | Ifrit cinder | Ifrit | heavy attacks leave a patch of fire |
-| 39 | Marid stopper | Marid | heavy hits stun briefly |
-| 40 | Half shadow | Nasnas | after a dodge, unseen for 1.5 s |
-| 41 | Leviathan wake | Tide leviathan | dashes leave a wave that pushes |
-| 42 | Geode core | Geode warden | +20% defence; crystals throw shots back |
+| 36 | Si'lat thorn | Si'lat | every 8 s, a hit roots the foe for 1 s |
+| 37 | Ifrit cinder | Ifrit | heavy attacks leave a patch of fire |
+| 38 | Marid stopper | Marid | heavy hits stun briefly |
+| 39 | Half shadow | Nasnas | after a dodge, unseen for 1.5 s |
+| 40 | Leviathan wake | Tide leviathan | dashes leave a wave that pushes |
+| 41 | Geode core | Geode warden | +20% defence; crystals throw shots back |
 
 **Fog-touched (5)**: from a **Fog altar**. You answer one of *your own hardest words* (loot.js "boss words", missed on
 4 days) as a real card. Right or wrong, you take the item: the price is studying the word, not getting it right.
 | # | Item | Gift | Cost |
 |---|---|---|---|
-| 43 | Collector's jar | +50% attack | battle questions give 3 s, not 5 |
-| 44 | Hollow bell | all healing ×2 | ground never heals you |
-| 45 | Glass lantern | double damage | half health (like Shaped Glass) |
-| 46 | Whispering map | the whole area is shown | chests cost 50% more |
-| 47 | Hush stone | foes can't use their "other" move | nor can you |
+| 42 | Collector's jar | +50% attack | battle questions give 3 s, not 5 |
+| 43 | Hollow bell | all healing ×2 | ground never heals you |
+| 44 | Glass lantern | double damage | half health (like Shaped Glass) |
+| 45 | Whispering map | the whole area is shown | chests cost 50% more |
+| 46 | Hush stone | foes can't use their "other" move | nor can you |
 
 **Echo (later phase)**: found in the Collector's broken jars. Taking one turns every copy of its partner into it:
 - Echo of the pebble: +6% attack becomes "every 5th hit +60%".
@@ -887,7 +889,7 @@ shapes, no doubles.
 | Waystone | dormant, waking (4 frames), lit (4 frames), beam | 1 prop, ~10 frames |
 | Chests | satchel, big chest, sealed vault, Muffle cart (each closed, opening 3 frames, open) | 4 × ~5 frames |
 | Shrines and places | word shrine, brazier of challenge, Muffle forge, scrap pile, cauldron, fog altar, fog wall (uses fog_wisps), camp fire, doors (2 kinds), portal | ~11 props, ~40 frames |
-| Item icons | 47 at 16 × 16 (+ a 32 × 32 picture for the item card) | ~95 |
+| Item icons | 46 at 16 × 16 (+ a 32 × 32 picture for the item card) | ~93 |
 | Relic icons | 6 | 6 (+6 big) |
 | Tier frames, loose-letter icon, fog-clock icon | UI pieces | ~10 |
 | Elite crowns | 6 element auras × 4 frames | 24 frames |

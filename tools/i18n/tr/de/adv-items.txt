@@ -57,10 +57,6 @@ c29fb0cd	Heroldshorn
 de60c842	Nach jedem besiegten Gegner: 6 s lang +25 % Geschwindigkeit und Angriff
 c12714dd	3 s länger pro Exemplar
 c6c708ec	Bos zweitbestes Horn. „Hört her! Hört her!“
-b898f222	Ruhige Hände
-ee798f06	Zielmomente dauern 0,3 s länger
-ae17fefe	+0,3 s pro Exemplar, bis zu +1,2 s
-10a7bd8c	Dorys Schnitzhandschuhe. Zweimal messen.
 9bb72e4e	Quellwasser
 9a108888	Heilender Boden heilt doppelt; brennender Boden schadet nur halb
 4c50056b	pro Exemplar noch einmal × 2

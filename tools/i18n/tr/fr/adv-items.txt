@@ -57,10 +57,6 @@ c29fb0cd	Cor du héraut
 de60c842	Après chaque ennemi vaincu : +25 % de vitesse et d'attaque pendant 6 s
 c12714dd	3 s de plus par exemplaire
 c6c708ec	Le deuxième meilleur cor de Bo. « Oyez ! Oyez ! »
-b898f222	Mains sûres
-ee798f06	Les moments de visée durent 0,3 s de plus
-ae17fefe	+0,3 s par exemplaire, jusqu'à +1,2 s
-10a7bd8c	Les gants de sculpteur de Dory. Mesure deux fois.
 9bb72e4e	Eau de source
 9a108888	Le sol qui soigne soigne deux fois plus ; le sol brûlant fait moitié moins mal
 4c50056b	encore × 2 par exemplaire

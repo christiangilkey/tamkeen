@@ -57,10 +57,6 @@ c29fb0cd	Cuerno del heraldo
 de60c842	Tras cada enemigo que vences: +25 % de velocidad y ataque durante 6 s
 c12714dd	3 s más por copia
 c6c708ec	El segundo mejor cuerno de Bo. «¡Oíd, oíd!»
-b898f222	Manos firmes
-ee798f06	Los momentos de apuntar duran 0,3 s más
-ae17fefe	+0,3 s por copia, hasta +1,2 s
-10a7bd8c	Los guantes de tallar de Dory. Mide dos veces.
 9bb72e4e	Agua de manantial
 9a108888	El suelo que cura cura el doble; el suelo que quema hace la mitad de daño
 4c50056b	otro × 2 por copia

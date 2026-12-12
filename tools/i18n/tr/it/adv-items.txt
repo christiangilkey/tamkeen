@@ -57,10 +57,6 @@ c29fb0cd	Corno dell'araldo
 de60c842	Dopo ogni nemico sconfitto: +25% di velocità e attacco per 6 s
 c12714dd	3 s in più per copia
 c6c708ec	Il secondo corno migliore di Bo. «Udite! Udite!»
-b898f222	Mani ferme
-ee798f06	I momenti di mira durano 0,3 s in più
-ae17fefe	+0,3 s per copia, fino a +1,2 s
-10a7bd8c	I guanti da intaglio di Dory. Misura due volte.
 9bb72e4e	Acqua di sorgente
 9a108888	Il terreno che cura cura il doppio; il terreno che brucia fa metà danno
 4c50056b	di nuovo × 2 per copia
