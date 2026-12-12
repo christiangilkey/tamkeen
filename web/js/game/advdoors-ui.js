@@ -1,0 +1,175 @@
+// Adventure mode's doors (ADVENTURE-PLAN.md 4.1; the areas team's screen): after a Waystone's guardian, the stone
+// remembers two of its old roads and two arches of light rise. Each carries the road's name as a word in the language
+// you are learning (its meaning under it), the sign of most foes there, its weather, and how many chests the stone
+// remembers. Now and then one road is still under fog: where it goes is hidden, but it holds more and its guardian is
+// harder. Once a run a third arch stands sealed: three real cards open it, onto a hidden place (the Quiet Market or the
+// Lost Steps). The cards count right or wrong, and one answered too fast doesn't count (adventure.js newSeal).
+//
+//   showDoors(container, { doors, sealed }, { lookup, onPick, words, rest })   (advareas.js doorsFor gives the doors)
+//     lookup(meaning, {hard}) -> a word of the learner's for that meaning, or null (then the place's name shows)
+//     onPick(door)            -> walk through it (a sealed door comes back with `sealed: true`, once its cards are done)
+//     words()                 -> "Switch your words?"
+//     rest()                  -> stop here: the run is saved at the Waystone
+// Pictures: game-art/adventure/things/door_arch.png, door_fog.png, door_sealed.png (the art brief,
+// game/adventure-areas-art-brief.md); until they exist each arch is drawn as a plain stand-in.
+import { h, toast } from "../app.js";
+import { t } from "../i18n.js";
+import * as AR from "./advareas.js";
+import * as A from "./adventure.js";
+
+const ART = "game-art/adventure/things/";
+const W = 48, H = 64; // one arch frame (the brief)
+// the light in each arch, by the element of the road (Resurrect 64; pixel art keeps its own palette)
+const LIGHT = { tide: "#4d9be6", grove: "#1ebc73", ember: "#fb6b1d", spark: "#f9c22b", stone: "#8fd3ff", dusk: "#a884f3" };
+const WEATHER = { rain: "Rain", steam: "Steam", storm: "Storm", drips: "Drips", fog: "Fog", wind: "Wind", dust: "Dust", snow: "Snow" };
+
+/** What each arch shows (pure, for the tests): the doors and the sealed one, in order. */
+export function doorCards({ doors = [], sealed = null } = {}, lookup = () => null) {
+  const out = doors.map((d) => {
+    const f = AR.doorFace(d, lookup);
+    if (f.fogged) return { kind: "fog", door: d, title: t("A road under fog"), sub: t("More chests, a harder guardian"), chests: d.chests, element: null, weather: null };
+    const name = t(AR.AREAS[d.area].name);
+    return { kind: "arch", door: d, word: f.word, meaning: f.word ? t(f.meaning) : null, title: f.word || name,
+      name, chests: d.chests, element: f.element, weather: WEATHER[f.weather] ? t(WEATHER[f.weather]) : null };
+  });
+  if (sealed) out.push({ kind: "sealed", door: { ...sealed, sealed: true }, title: t("A sealed door"), sub: t("{0} real cards break its seals", sealed.cards), cards: sealed.cards, chests: null, element: null, weather: null });
+  return out;
+}
+
+const STYLE = `
+.advd { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: var(--game-night-2); color: var(--game-on); }
+.advd-stage { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: var(--s-16); padding: var(--s-24) var(--s-16); box-sizing: border-box; }
+.advd.rp-on { flex-direction: column; justify-content: flex-start; }
+.advd.rp-on > .advd-stage { flex: 9 1 0; }
+@media (min-width: 900px) { .advd.rp-on { flex-direction: row; } .advd.rp-on > .advd-stage { flex: 1 1 0; height: 100%; } }
+.advd-title { margin: 0; font-family: var(--fun-font); font-size: var(--fs-26); line-height: var(--lh-head); text-align: center; }
+.advd-say { margin: 0; max-width: 34em; font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; opacity: .8; }
+.advd-doors { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: var(--s-16); width: 100%; }
+.advd-door { flex: 0 1 168px; min-width: 140px; display: flex; flex-direction: column; align-items: center; gap: var(--s-8); padding: var(--s-12) var(--s-8);
+  border: 0; border-radius: var(--r-s); background: var(--game-night); color: inherit; font: inherit; cursor: pointer; text-align: center; }
+.advd-door:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.advd-door canvas, .advd-door img { width: 96px; height: 128px; image-rendering: pixelated; }
+.advd-word { font-family: var(--ar-font); font-size: var(--fs-34); line-height: var(--lh-head); color: var(--game-on); overflow-wrap: anywhere; }
+.advd-word.advd-name { font-family: var(--fun-font); font-size: var(--fs-20); }
+.advd-mean { font-size: var(--fs-14); opacity: .75; }
+.advd-facts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-4) var(--s-8); font-size: var(--fs-12); opacity: .8; }
+.advd-facts img { width: 16px; height: 16px; image-rendering: pixelated; }
+.advd-row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-12); }
+.advd-row button { min-height: 44px; }
+.advd-foot { flex: 0 0 auto; }
+`;
+function addStyle() {
+  if (document.getElementById("advd-style")) return;
+  const style = document.createElement("style");
+  style.id = "advd-style";
+  style.textContent = `${STYLE}`;
+  document.head.append(style);
+}
+
+/** The arch, as a stand-in until door_*.png is drawn: a stone arch with the road's light (or fog, or three seals). */
+function standIn(kind, element) {
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  const arch = (x, y, w, hh) => { g.beginPath(); g.moveTo(x, y + hh); g.lineTo(x, y + w / 2); g.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); g.lineTo(x + w, y + hh); g.closePath(); };
+  g.fillStyle = "#625565"; arch(4, 4, 40, 58); g.fill();
+  g.fillStyle = "#2e222f"; arch(10, 10, 28, 52); g.fill();
+  if (kind === "arch") {
+    g.globalAlpha = 0.85; g.fillStyle = LIGHT[element] || "#c7dcd0"; arch(12, 12, 24, 50); g.fill();
+    g.globalAlpha = 0.6; g.fillStyle = "#ffffff"; arch(18, 18, 12, 44); g.fill();
+  } else if (kind === "fog") {
+    for (let k = 0; k < 7; k++) { g.globalAlpha = 0.5; g.fillStyle = k % 2 ? "#a884f3" : "#c7dcd0"; g.beginPath(); g.arc(14 + (k * 7) % 22, 20 + k * 6, 7, 0, Math.PI * 2); g.fill(); }
+  } else {
+    g.fillStyle = "#694f62"; g.fillRect(12, 26, 24, 36);
+    g.globalAlpha = 0.5; g.fillStyle = "#6b3e75"; arch(10, 10, 28, 52); g.fill(); g.globalAlpha = 1;
+    for (let k = 0; k < 3; k++) { g.fillStyle = "#ae2334"; g.beginPath(); g.arc(24, 30 + k * 10, 3.5, 0, Math.PI * 2); g.fill(); }
+  }
+  g.globalAlpha = 1; g.fillStyle = "#9babb2"; g.fillRect(2, 60, 44, 4);
+  return c;
+}
+/** The arch's picture: its art (frame 0, the idle) once drawn, else the stand-in. */
+function archPicture(kind, element) {
+  const pic = standIn(kind, element);
+  const img = new Image();
+  img.onload = () => {
+    const g = pic.getContext("2d");
+    g.clearRect(0, 0, W, H);
+    g.drawImage(img, 0, 0, W, H, 0, 0, W, H);
+    if (kind === "arch" && LIGHT[element]) { g.globalCompositeOperation = "source-atop"; g.globalAlpha = 0.25; g.fillStyle = LIGHT[element]; g.fillRect(0, 0, W, H); }
+  };
+  img.src = ART + (kind === "fog" ? "door_fog.png" : kind === "sealed" ? "door_sealed.png" : "door_arch.png");
+  return pic;
+}
+
+/** Show the doors over `container`; returns {close}. */
+export function showDoors(container, choice, { lookup = () => null, onPick = () => {}, words = null, rest = null } = {}) {
+  addStyle();
+  const cards = doorCards(choice, lookup);
+  const root = h(`<div class="advd live-wrap" role="dialog" aria-modal="true"></div>`);
+  const stage = h(`<div class="advd-stage"></div>`);
+  const title = h(`<h2 class="advd-title"></h2>`);
+  title.textContent = cards.some((c) => c.kind === "sealed") ? t("Three roads on") : cards.length === 1 ? t("One road on") : t("Two roads on");
+  const say = h(`<p class="advd-say"></p>`);
+  say.textContent = t("The Waystone remembers two roads. The run is saved here: you can stop and carry on later.");
+  const row = h(`<div class="advd-doors"></div>`);
+  const foot = h(`<div class="advd-foot"></div>`);
+  let dock = null, done = false;
+  const close = () => { if (dock) dock.close(); root.remove(); };
+  const pick = (door) => { if (done) return; done = true; close(); onPick(door); };
+
+  for (const c of cards) {
+    const b = h(`<button type="button" class="advd-door"></button>`);
+    b.append(archPicture(c.kind, c.element));
+    const w = h(`<span class="advd-word"></span>`);
+    w.textContent = c.title;
+    if (c.kind !== "arch" || !c.word) w.classList.add("advd-name");
+    if (c.word) w.setAttribute("translate", "no"); // (a studied word: never run through the interface's translation)
+    b.append(w);
+    if (c.meaning) { const m = h(`<span class="advd-mean"></span>`); m.textContent = c.meaning; b.append(m); }
+    if (c.kind === "arch" && c.word) { const n = h(`<span class="advd-mean"></span>`); n.textContent = c.name; b.append(n); }
+    const facts = h(`<span class="advd-facts"></span>`);
+    if (c.element) { const ico = h(`<img alt="" width="16" height="16">`); ico.src = `game-art/icon/type_${c.element}.png`; ico.addEventListener("error", () => ico.remove(), { once: true }); facts.append(ico); }
+    const bits = [c.sub, c.weather, c.chests ? t("{0} chests remembered", c.chests) : null].filter(Boolean);
+    if (bits.length) facts.append(bits.join(" · "));
+    if (facts.childNodes.length) b.append(facts);
+    b.onclick = () => (c.kind === "sealed" ? openSeal(c) : pick(c.door));
+    row.append(b);
+  }
+  const acts = h(`<div class="advd-row"></div>`);
+  if (words) { const sw = h(`<button type="button"></button>`); sw.textContent = t("Switch your words?"); sw.onclick = () => words(); acts.append(sw); }
+  if (rest) { const st = h(`<button type="button" class="link"></button>`); st.textContent = t("Stop for now"); st.onclick = () => { close(); rest(); }; acts.append(st); }
+  stage.append(title, say, row, acts);
+  root.append(stage, foot);
+  (container || document.body).append(root);
+  const first = row.querySelector("button");
+  if (first) first.focus();
+
+  /** The sealed door: three real cards with the reviewer docked under the doors; full, it opens. */
+  async function openSeal(c) {
+    if (dock || done) return;
+    const seal = A.newSeal(c.cards);
+    say.textContent = t("Answer {0} cards to break the seals.", c.cards);
+    const { dockReview } = await import("./reviewplay.js");
+    const tell = (ans) => {
+      const was = seal.fast;
+      const full = A.sealAnswer(seal, ans);
+      const text = full ? "" : seal.fast > was ? t("Too quick to count: take a moment with each card.") : t("Seals: {0} of {1}", seal.got, seal.need);
+      if (full) setTimeout(() => pick(c.door), 700);
+      return { text };
+    };
+    dock = await dockReview({
+      wrap: root, foot, kind: "adventure",
+      turn: () => "",
+      act: async (ans) => tell(ans),
+      again: async (ans) => tell({ ...ans, again: true }),
+      practiceAct: async () => tell({ practice: true }),
+      ended: () => { dock = null; if (!done) say.textContent = t("The seals hold. Pick a road, or try the seals again."); },
+    });
+    if (!dock) { toast(t("Your words couldn't be loaded. Try again in a moment.")); return; }
+    const calls = root.querySelector(".rp-calls");
+    if (calls) calls.hidden = true;
+    const doing = root.querySelector(".rp-doing");
+    if (doing) doing.textContent = t("Seals: {0} of {1}", 0, c.cards);
+  }
+  return { close };
+}

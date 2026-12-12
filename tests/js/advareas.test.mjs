@@ -156,6 +156,12 @@ test("the doors: two arches to the next tier, a fogged one now and then, the sea
   }
   assert.ok(fogged > 250 && fogged < 550, `fogged now and then: ${fogged}/2000`);
   assert.ok(sealed > 500 && sealed < 900, `sealed sometimes: ${sealed}/2000`);
+  // after a hidden place the doors go on from the tier you left by (the engine passes tier 1 for it)
+  for (let k = 0; k < 50; k++) {
+    const after = AR.doorsFor({ area: "market", tier: 1, cleared: 2, seen: ["willow", "storm", "market"], sealedShown: true }, rand, all);
+    assert.deepEqual(after.doors.map((d) => d.area).sort(), ["grotto", "mistmere"]);
+    assert.equal(after.sealed, null);
+  }
   // a locked spot is never a door; there is always a way on
   const noEmber = { feature: () => true, pondOpen: (p) => p !== "ember" };
   for (let k = 0; k < 50; k++) assert.deepEqual(AR.doorsFor({ area: "willow", cleared: 1, seen: ["willow"] }, rand, noEmber).doors.map((d) => d.area), ["storm"]);

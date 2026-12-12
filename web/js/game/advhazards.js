@@ -571,7 +571,7 @@ export function hazardView(h) {
   if (!h) return null;
   const P = h.parts;
   return {
-    area: h.area, t: h.t,
+    area: h.area, t: h.t, cols: h.cols,
     cues: h.cues.map((c) => ({ ...lean(c), t: c.t, k: clamp(c.t / c.warn, 0, 1), acted: c.acted, run: c.acted ? clamp((c.t - c.warn) / Math.max(0.01, c.lasts), 0, 1) : 0 })),
     tide: P.tide ? { state: P.tide.state, low: [...P.tide.low], up: P.tide.up } : null,
     vents: P.vents ? P.vents.list.map((v) => ({ id: v.id, x: v.x, y: v.y, quiet: v.quiet })) : null,

@@ -629,7 +629,9 @@ export function doorsFor(run, rand = Math.random, opts = {}) {
   const here = AREAS[r.area] || AREAS.willow;
   const seen = new Set(r.seen || []);
   const deep = !!(r.long || r.loop > 0);
-  const tier = here.tier === 0 ? r.tier || 1 : here.tier;
+  // a hidden place keeps the tier of the road you left by (the last real area walked), so the doors after it go on
+  const before = (r.seen || []).map((id) => AREAS[id]).filter((x) => x && x.tier > 0).pop();
+  const tier = here.tier === 0 ? (before ? before.tier : r.tier || 1) : here.tier;
   let next = tier + 1;
   if (next === 4 && !deep) next = 5;
   if (next === 5 && deep && tier === 3) next = 4;
