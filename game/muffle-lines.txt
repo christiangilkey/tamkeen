@@ -412,6 +412,11 @@
 [Tolly | cove, by the long house | adventure, before adv seen-storm | ringing the hand bell] "On the moor there is a big bell. A BIG bell! Ding!"  #cove-50
 [Tolly | cove, by the long house | adv seen-storm | polishing the hand bell] "You saw the big bell? Is it bigger than me? DING!"  #cove-51
 
+## Village gate (Adventure): Bix
+[Bix | gate, by the village gate | any | watching the road] "Going out? The fog is out there. I'll watch the road."  #gate-1
+[Bix | gate, by the village gate | any | lighting a lantern] "Go on. I'll keep the lantern lit until you're back."  #gate-2
+[Bix | gate, by the village gate | any | yawning at last] "You're back! Good. Now I can yawn."  #gate-3
+
 ## Camp (Adventure): Bix
 [Bix | camp, by the camp fire | any | keeping the camp fire] "I keep the fire. I don't sleep. Not here."  #camp-1
 [Bix | camp, by the camp fire | night | watching the fog] "The fog is quiet tonight. I'm watching it."  #camp-2

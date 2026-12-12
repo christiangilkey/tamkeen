@@ -37,4 +37,9 @@ export function doorWord(area, lang, appLang = "en") {
   return { word, meaning: at(appLang) || row[0] };
 }
 
+/** The sign by the village gate (Adventure is walked out through it), in every study language, like the doors: read
+ * in the language being learned (through the Muffle reader, so unknown words show as glyphs). */
+export const GATE_SIGN = ["Village gate. Past here: the fog. Come home safe.", "بوابة القرية. بعدها: الضباب. ارجع إلى البيت سالمًا.", "Puerta del pueblo. Más allá: la niebla. Vuelve a casa a salvo.", "Porte du village. Plus loin : le brouillard. Rentre bien à la maison.", "Porta del villaggio. Oltre: la nebbia. Torna a casa sano e salvo.", "Portão da vila. Depois daqui: a névoa. Volte para casa em segurança.", "Porta del poble. Més enllà: la boira. Torna a casa sa i estalvi.", "Dorftor. Dahinter: der Nebel. Komm sicher nach Hause.", "Ворота деревни. Дальше — туман. Возвращайся домой целым.", "Tarangkahan ng nayon. Lampas dito: ang ulap. Umuwi nang ligtas.", "Ganghaan sa baryo. Lapas dinhi: ang gabon. Pauli nga luwas.", "دروازهٔ روستا. بعد از این‌جا: مه. سالم به خانه برگرد.", "गाँव का फाटक। इसके आगे: कोहरा। सही-सलामत घर लौटना।", "마을 문. 이 밖은 안개. 집에 안전하게 돌아오세요.", "村の門。この先は霧。ぶじに家に帰ってね。", "村门。过了这里：雾。平安回家。", "ประตูหมู่บ้าน ข้างหน้าคือหมอก กลับบ้านให้ปลอดภัยนะ", "Porta vici. Ultra: nebula. Domum salvus redi."];
+export const gateSign = (lang) => GATE_SIGN[LANGS.indexOf(lang)] || GATE_SIGN[0];
+
 export const DOOR_LANGS = LANGS;

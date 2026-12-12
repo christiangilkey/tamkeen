@@ -101,7 +101,7 @@ test("the Muffle script: one entry a line, each with an id, a place, who and whe
   for (const e of SCRIPT) {
     assert.ok(/^[a-z0-9]+(-[a-z0-9]+)*-\d+$/.test(e.id) && !ids.has(e.id), `${e.id}: a new id`);
     ids.add(e.id);
-    assert.ok(["market", "tavern", "hall", "pier", "square", "story", "quest", "cove", "camp", "caravan"].includes(e.place), `${e.id}: a place the village has`);
+    assert.ok(["market", "tavern", "hall", "pier", "square", "story", "quest", "cove", "camp", "caravan", "gate"].includes(e.place), `${e.id}: a place the village has`);
     assert.ok(e.who === "anyone" || folk.has(e.who), `${e.id}: said by anyone there, or a Muffle who lives here`);
     const { FLAGS } = await import("../../web/js/game/advlore.js");
     const all = new Set(FLAGS);
@@ -170,7 +170,7 @@ test("fits: voices, no voices, adventure, adv <flag> and before adv <flag>", asy
 test("with Muffle voices on, each Muffle says only its own lines, about ten of them, in every language; off, the village speaks as before", async () => {
   const { SCRIPT, SCRIPT_LANGS, NAMES } = await import("../../web/js/game/muffle-script.js");
   const { linesFor } = await import("../../web/js/game/muffles.js");
-  const own = (id) => SCRIPT.filter((e) => e.who === id && !["quest", "story"].includes(e.place) && !/\badv\b|adventure|\bafter\b|no voices/.test(e.when));
+  const own = (id) => SCRIPT.filter((e) => e.who === id && !["quest", "story", "camp", "caravan", "gate"].includes(e.place) && !/\badv\b|adventure|\bafter\b|no voices/.test(e.when));
   for (const id of FOLK.map((f) => f.id)) {
     assert.ok(own(id).length >= 9 && own(id).length <= 14, `${NAMES[id]} has about ten lines of its own (${own(id).length})`);
   }
@@ -214,4 +214,17 @@ test("Adventure's camp and Quiet Market: Bix, Kip and the Wayfarers speak there 
   const bix = FOLK.find((f) => f.id === "diner1");
   const camp = new Set(SCRIPT.filter((e) => e.place === "camp").map((e) => e.en));
   assert.ok(!linesFor(bix, "en", { hour: 20 }).some((l) => camp.has(l)), "the camp's lines stay at the camp");
+});
+
+test("Adventure's village gate: Bix's three lines, in every language, said only at the gate", async () => {
+  const { SCRIPT, SCRIPT_LANGS } = await import("../../web/js/game/muffle-script.js");
+  const { linesFor } = await import("../../web/js/game/muffles.js");
+  for (const id of ["gate-1", "gate-2", "gate-3"]) {
+    const e = SCRIPT.find((x) => x.id === id);
+    assert.ok(e && e.place === "gate" && e.who === "diner1", id);
+    for (const l of SCRIPT_LANGS) assert.ok(e[l] && e[l].length <= 80, `${id} ${l}`);
+  }
+  const bix = FOLK.find((f) => f.id === "diner1");
+  const gate = new Set(SCRIPT.filter((e) => e.place === "gate").map((e) => e.en));
+  for (const hour of [3, 12, 20]) assert.ok(!linesFor(bix, "en", { hour, voices: true }).some((l) => gate.has(l)), "the gate's lines stay at the gate");
 });

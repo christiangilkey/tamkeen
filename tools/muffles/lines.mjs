@@ -21,7 +21,8 @@ export const TXT = join(root, "game", "muffle-lines.txt");
 const JS = join(root, "web", "js", "game", "muffle-script.js");
 
 const PLACE_WORD = { market: "market", tavern: "tavern", hall: "hall", pier: "pier", square: "square", story: "story circle", quest: "quest card", cove: "cove",
-  camp: "camp", caravan: "caravan" }; // (camp, caravan: Adventure's camp and the Quiet Market, advlore.js)
+  camp: "camp", caravan: "caravan", gate: "gate" }; // (camp, caravan: Adventure's camp and the Quiet Market, advlore.js; gate: the
+  // village gate Adventure is walked out through, Bix's three lines, picked by id)
 const WORD_PLACE = Object.fromEntries(Object.entries(PLACE_WORD).map(([k, v]) => [v, k]));
 WORD_PLACE["village square"] = "square";
 
@@ -30,7 +31,7 @@ const HEAD = `# Every line the Muffles say: one line a row, what it's about on t
 #   [who | where | when | what they're doing] "the line in English"  #its id
 #
 #   who      a Muffle's name (Pip, Hazel, Nell...), or "any market Muffle" (every Muffle there says it, in turn)
-#   where    the place (market, tavern, hall, pier, square, story circle, quest card, cove; in Adventure: camp, caravan),
+#   where    the place (market, tavern, hall, pier, square, story circle, quest card, cove; in Adventure: camp, caravan, gate),
 #            then the spot if it has one
 #   when     any, day (6 to 18), morning, afternoon, evening, night, a season (spring...), festival (Sundays),
 #            "words 200" (knows 200 words), "under 1000" (knows fewer), "after pip-loaf" (that quest story is done);

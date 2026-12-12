@@ -5,7 +5,7 @@ import {
   AREA_IDS, GUARDIAN_IDS, FLAGS, flagsOf, setFlag, AREA_LINES, areaLine, START_LINES, startLine, WAYSTONE_LINES,
   wayLine, DOOR_LINES, endLine, COLLECTOR, collectorLine, flagsFor, pick,
 } from "../../web/js/game/advlore.js";
-import { DOOR_WORDS, DOOR_LANGS, doorWord } from "../../web/js/game/advwords.js";
+import { DOOR_WORDS, DOOR_LANGS, doorWord, GATE_SIGN, gateSign } from "../../web/js/game/advwords.js";
 import { SCRIPT_LANGS, fits } from "../../web/js/game/muffle-script.js";
 
 test("door words: every road has one word in every study language", () => {
@@ -88,4 +88,11 @@ test("flagsFor names only known flags, and setFlag keeps them once", () => {
   assert.equal(setFlag(game, "made-up"), false);
   assert.deepEqual([...flagsOf(game)], ["seen-ember"]);
   assert.equal(flagsOf({ advFlags: ["nonsense", 5, "market"] }).size, 1);
+});
+
+test("the gate sign: one line in every study language", () => {
+  assert.equal(GATE_SIGN.length, DOOR_LANGS.length);
+  for (const s of GATE_SIGN) assert.ok(typeof s === "string" && s.trim() && s.length <= 80, s);
+  assert.equal(gateSign("en"), "Village gate. Past here: the fog. Come home safe.");
+  assert.equal(gateSign("xx"), GATE_SIGN[0]);
 });
