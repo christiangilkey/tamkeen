@@ -26,6 +26,7 @@ import { calm, rainDrops, rainShade } from "./daylight-ui.js";
 import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
+import { airDrawer } from "./advair-draw.js";
 import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
 import { isChallengeWord } from "./challenge.js";
@@ -327,6 +328,7 @@ export function runLiveBattle(setup, vocab) {
   want("fx/shadow_m.png");
   want("ui/digits.png");
   const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want, bossFrame }) : null; // (Adventure's own pictures)
+  const AIR = ADV ? airDrawer({ ctx, want, map }) : null; // (each area's air: spray, embers, rain, mist ...; advair-draw.js)
   // The arena shows, and the battle starts, only once its ground, props and roofs are all in (render.js sceneGate; the
   // owner, 2026-11-30: scenes "sometimes load in very slowly"), or after HOLD_MS on a network that has gone. A battle
   // against a person on another device runs on regardless (the two must stay in step); only its picture waits.
@@ -719,6 +721,7 @@ export function runLiveBattle(setup, vocab) {
 
     // Props and creatures, back to front.
     drawThings(now, ox, oy, seen);
+    if (AIR) AIR.draw(now, calm());
     if (ADVDRAW) { ADVDRAW.fx(v, now, calm()); ADVDRAW.over(v, now, calm()); } // (darts, the falls' spray; the energy shield, over the creature)
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LIGHT[map.light]) { ctx.fillStyle = LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }

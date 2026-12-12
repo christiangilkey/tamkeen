@@ -260,6 +260,14 @@ function VARIETIES() {
 const decal = (id, on, { variants = 4, size = [16, 16], near = null, water = false } = {}) =>
   ({ id, on, near, variants, size, water, art: `battle/terrain/decal_${id}.png` });
 export const DECALS = Object.fromEntries(DECAL_LIST().map((d) => [d.id, d]));
+/** A decal from outside (the Adventure areas' own, advareas registerDecals): made like the built-in ones (its art
+ * battle/terrain/decal_<id>.png, `on` the grounds it lies on; o: variants, size, near, water) and added to DECALS, flat,
+ * blocking nothing. Called again with the same id, the first stays. */
+export function addDecal(id, on, o = {}) {
+  if (DECALS[id]) return DECALS[id];
+  DECALS[id] = decal(id, on, o);
+  return DECALS[id];
+}
 function DECAL_LIST() {
   return [
     decal("pebbles", ["grass", "moss_grass", "dirt", "sand", "cave_floor", "ash", "high", "snow", "cobbles", "stone_floor"]),

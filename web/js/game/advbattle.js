@@ -1077,12 +1077,10 @@ export function input(a, cmd = {}) {
   LB.input(a.inst, cmd, "me");
   if (cmd.fire === true && a.inst.aiming) a.fired.push(...LB.fire(a.inst));
 }
-/** A battle question answered (the game's own words): the aim moment gets the items' extra time; Glyph chalk counts. */
+/** A battle question answered (the game's own words): Glyph chalk counts. */
 export function answer(a, choice) {
   if (a.over) return [];
   const ev = LB.answer(a.inst, choice);
-  const aim = a.inst.aiming;
-  if (aim && !aim.items) { const more = IT.aimBonus(a.run.items); aim.items = true; aim.timeLeft += more; aim.total += more; }
   const got = ev.find((e) => e.kind === "answer" && e.side === "me" && !e.dodge);
   if (got) ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { right: !!got.correct }), null));
   return ev;
