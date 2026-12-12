@@ -1,0 +1,30 @@
+# Item spring_water (16 px)
+SIZE 16 16
+A=#2e222f
+B=#30e1b9
+C=#4c3e24
+D=#676633
+E=#694f62
+F=#7a3045
+G=#8ff8e2
+H=#966c6c
+I=#9e4539
+J=#a2a947
+K=#cd683d
+L=#d5e04b
+.......AA...A...
+......AKIA.ABA..
+......AIFAABGBA.
+.....AHEEEABBBA.
+.....ALLLJAAAA..
+....ALLLLLLA....
+....ALLLLJDA....
+.....ALLJDA.....
+....ALJJJJJA....
+...ALJJJJJJDA...
+..ALJJJJJJDDDA..
+..ALJJJJDDDDCA..
+..AJJJJDDDDDCA..
+...AJDDDDDDCA...
+....ADCCCCCA....
+.....AAAAAA.....

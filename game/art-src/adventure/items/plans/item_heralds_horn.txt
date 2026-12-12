@@ -1,0 +1,26 @@
+# Item heralds_horn (16 px)
+SIZE 16 16
+A=#2e222f
+B=#9e4539
+C=#ae2334
+D=#e83b3b
+E=#f68181
+F=#f79617
+G=#f9c22b
+H=#fbff86
+................
+................
+....AAAAA....A..
+...AHHHHHA..AFA.
+..AHHGGGHHAAGBA.
+.AHHGAAAGGHHFBA.
+.AHGA...AHGGFBA.
+.AHGA...AHGFBBA.
+.AHFA...AGFFBBA.
+.AGGGAAAGFBBBBA.
+..AGGGGGFBAABBA.
+.ABAFBBBBA..ABA.
+ABA.AEEDA....A..
+.A..ADADA.......
+...ADA.ACA......
+....A...A.......

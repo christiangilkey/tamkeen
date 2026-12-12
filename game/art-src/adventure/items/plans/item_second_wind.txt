@@ -1,0 +1,26 @@
+# Item second_wind (16 px)
+SIZE 16 16
+A=#2e222f
+B=#45293f
+C=#7a3045
+D=#9e4539
+E=#c7dcd0
+F=#cd683d
+G=#e6904e
+H=#ffffff
+................
+............EE..
+.........EE...E.
+........EH.E..E.
+........E..E.E..
+........EEE.....
+.AAAAAA..AAA....
+ACGGGGGAAGGGA...
+ACGGGGFBBGFFFA..
+ACFFFFFFFDFFFFA.
+.AAAAAAGFFFFFDA.
+......AGFFFDDCA.
+......AFFDDDDCA.
+.......ADDDDCA..
+........ADCCA...
+.........AAA....
