@@ -133,7 +133,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   proxy.noGround = true;
   const a = {
     area, name: info.name, map: shared, width: inst.width, height: inst.height, rand, ground, inst, time: 0, level: clamp(Math.floor(level) || 1, 1, 3),
-    run: { items: {}, letters: 0, minutes: 0, cleared: 0, beaten: {}, cards: 0, ...(run || {}) },
+    run: { items: {}, letters: 0, minutes: 0, cleared: 0, beaten: {}, cards: 0, ...(run || {}), portal: null }, // (portal: woken in this area only)
     foes: [], zones: [], drops: [], rings: [], puddles: [], brambles: [], clouds: [], fires: [], things: [], seq: 0, lastMove: null, meBurn: null,
     foePool: Array.isArray(foes) && foes.filter((k) => FOES[k]).length ? foes.filter((k) => FOES[k]) : null, points: 0, fired: [], events: [], // (foePool: tests and the sim, any foes on any map)
     engaged: null, seal: null, popUntil: 0, over: false, won: null, phase: "explore", guardian: null, lastHurt: -99, stillFor: 0,
@@ -1129,16 +1129,18 @@ export function nearThing(a) {
   let best = null;
   for (const t of a.things) {
     if (t.secret || t.hidden) continue; // (a secret is opened by beating its guards or finding it; what it hides waits)
-    if (CH.isChest(t) && (!CH.seen(t) || (t.open && !CH.choosing(t)))) continue; // (a cloaked chest once found; a cart until chosen from)
+    if (CH.isChest(t) && (!CH.seen(t) || (t.open && !CH.choosing(t)))) continue; // (a cloaked chest once found; a cart or shrine until chosen from)
+    if (CH.isPlace(t) && !CH.placeReady(t)) continue; // (a brazier, a Fog altar: inert until their effects are built)
     if (t.kind === "waystone" && t.awake) continue;
     const d = dist(t, m);
     if (d < TOUCH_R && (!best || d < dist(best, m))) best = t;
   }
   if (!best) return null;
-  if (CH.choosing(best)) return { thing: best.id, kind: "cart-pick", letters: 0, cards: 0, can: true, why: null, choices: best.choices };
+  if (CH.choosing(best)) return { thing: best.id, kind: "pick", chest: best.kind, letters: 0, cards: 0, can: true, why: null, choices: best.choices };
+  if (CH.isPlace(best)) return { thing: best.id, kind: "use", place: best.kind, letters: 0, cards: 0, can: true, why: null }; // (usePlace)
   if (CH.isChest(best)) { // (advchests.js: a secret's prize costs a real card and no letters)
     const { letters, cards } = CH.priceOf(best, fog(a), IT.costMult(a.run.items));
-    if (IT.seesInside(a.run.items) && !best.holds && best.kind !== "cart") best.holds = CH.roll(best, a.rand, a.run.items); // (the Fog lantern sees inside)
+    if (IT.seesInside(a.run.items) && !best.holds && !CH.isOffer(best)) best.holds = CH.roll(best, a.rand, a.run.items); // (the Fog lantern sees inside)
     return { thing: best.id, kind: best.kind, letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null };
   }
   return { thing: best.id, kind: "waystone", letters: 0, cards: best.need - best.got, can: true, why: null };
@@ -1148,7 +1150,7 @@ export function openSeal(a, thingId) {
   const near = nearThing(a);
   if (!near || near.thing !== thingId) return { ok: false, why: "far" };
   if (!near.can) return { ok: false, why: near.why };
-  if (near.kind === "cart-pick") return { ok: false, why: "pick" }; // (no cards: the screen shows the cart's three, pickCart)
+  if (near.kind === "pick" || near.kind === "use") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace)
   const t = a.things.find((x) => x.id === thingId);
   a.seal = { thing: t.id, kind: t.kind, letters: near.letters, ...A.newSeal(near.cards) };
   return { ok: true };
@@ -1169,7 +1171,7 @@ export function sealAnswer(a, ans, now = Date.now()) {
     a.run.letters -= s.letters;
     t.open = true;
     const ids = t.holds || CH.roll(t, a.rand, a.run.items);
-    if (t.kind === "cart") { t.choices = ids; events.push({ kind: "cart", thing: t.id, choices: ids, x: t.x, y: t.y }); return events; } // (pickCart)
+    if (CH.isOffer(t)) { t.choices = ids; events.push({ kind: "offer", chest: t.kind, thing: t.id, choices: ids, x: t.x, y: t.y }); return events; } // (pickOffer)
     events.push({ kind: "satchel", chest: t.kind, thing: t.id, item: ids[0], items: ids, x: t.x, y: t.y });
     for (const id of ids) addItem(a, id, events);
   } else {
@@ -1180,34 +1182,43 @@ export function sealAnswer(a, ans, now = Date.now()) {
   }
   return events;
 }
-/** The item taken from an opened Muffle cart: one of its three (advchests.js); the other two are gone. */
-export function pickCart(a, thingId, itemId) {
+/** The item taken from an opened Muffle cart or word shrine: one of its three (advchests.js); the other two are gone. */
+export function pickOffer(a, thingId, itemId) {
   const t = a.things.find((x) => x.id === thingId);
   if (!CH.choosing(t) || !t.choices.includes(itemId) || a.over) return [];
   t.picked = itemId;
-  const events = [{ kind: "satchel", chest: "cart", thing: t.id, item: itemId, items: [itemId], x: t.x, y: t.y }];
+  const events = [{ kind: "satchel", chest: t.kind, thing: t.id, item: itemId, items: [itemId], x: t.x, y: t.y }];
   addItem(a, itemId, events);
-  events.push(...closeCart(a));
+  events.push(...closeOffer(a));
   return events;
+}
+// (the cart's own names before the word shrine shared them; kept for callers not yet moved over)
+export { pickOffer as pickCart, holdOffer as holdCart, closeOffer as closeCart };
+/** A brazier or Fog altar used (advchests.js PLACES: the engine fills `use` in; until then nearThing never offers one). */
+export function usePlace(a, thingId) {
+  const t = a.things.find((x) => x.id === thingId);
+  if (!CH.placeReady(t) || a.over) return [];
+  return CH.PLACES[t.kind].use(a, t) || [];
 }
 /** The cards closed (done, or the player closed them early): the shield pops; a Waystone keeps the cards answered. */
 export function closeSeal(a) {
   if (!a.seal) return [];
   const t = a.things.find((x) => x.id === a.seal.thing);
   a.seal = null;
-  if (CH.choosing(t) && !a.over) { a.picking = t.id; return []; } // (the shield stays up while the cart's three are chosen from)
+  if (CH.choosing(t) && !a.over) { a.picking = t.id; return []; } // (the shield stays up while the three are chosen from)
   a.popUntil = a.inst.time + POP_S;
   return [{ kind: "shield-pop" }];
 }
-/** Back at a cart still to be chosen from: the shield goes up again while its three are on screen (closeCart drops it). */
-export function holdCart(a, thingId) {
+/** Back at a cart or shrine still to be chosen from: the shield goes up again while its three are on screen (closeOffer
+ * drops it). */
+export function holdOffer(a, thingId) {
   const near = nearThing(a);
-  if (!near || near.kind !== "cart-pick" || near.thing !== thingId || a.seal) return false;
+  if (!near || near.kind !== "pick" || near.thing !== thingId || a.seal) return false;
   a.picking = thingId;
   return true;
 }
-/** The cart's sheet gone (an item taken, or closed to choose later): the shield pops as after the cards. */
-export function closeCart(a) {
+/** The pick sheet gone (an item taken, or closed to choose later): the shield pops as after the cards. */
+export function closeOffer(a) {
   if (!a.picking) return [];
   a.picking = null;
   a.popUntil = a.inst.time + POP_S;
@@ -1443,5 +1454,5 @@ export function result(a) {
   const ans = a.inst.answers || { right: 0, wrong: 0 };
   return { mode: "adventure", won: !!a.won, flawless: false, comeback: false, rival: null, right: ans.right || 0, wrong: ans.wrong || 0,
            letters: a.run.letters, items: { ...a.run.items }, beaten: { ...a.run.beaten }, cards: a.run.cards, minutes: a.run.minutes, areas: a.won ? 1 : 0,
-           area: a.area, relic: a.ist.relic || null, hp: a.inst.mine.map((f) => (f.fainted ? 0 : Math.max(0, Math.min(1, f.hp / Math.max(1, f.max))))) };
+           area: a.area, relic: a.ist.relic || null, portal: a.run.portal || null, hp: a.inst.mine.map((f) => (f.fainted ? 0 : Math.max(0, Math.min(1, f.hp / Math.max(1, f.max))))) };
 }

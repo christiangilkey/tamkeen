@@ -84,7 +84,7 @@ export const areaSeed = (run) => (Math.imul((run.seed >>> 0) ^ 0x9e3779b9, run.c
 /** What the area just played gave the run (advbattle result): letters, items, relic, cards, foes, the clock, health. */
 export function areaDone(run, r, now = Date.now()) {
   Object.assign(run, { letters: count(r.letters), items: { ...(r.items || {}) }, relic: r.relic || null, cards: count(r.cards), beaten: { ...(r.beaten || {}) },
-                       minutes: Math.max(0, Number(r.minutes) || 0), at: now / 1000 });
+                       minutes: Math.max(0, Number(r.minutes) || 0), at: now / 1000, portal: r.portal || null }); // (portal: a fog portal woken in it, advsecrets)
   if (!r.won) { run.stage = "over"; run.won = false; return run; }
   run.cleared++;
   run.hp = (r.hp || []).map((x) => Math.min(1, Math.max(HEAL_BETWEEN, (Number(x) || 0) + HEAL_BETWEEN)));
@@ -122,6 +122,7 @@ export function cleanRun(v) {
     hp: Array.isArray(v.hp) ? v.hp.slice(0, 6).map((x) => Math.max(0, Math.min(1, Number(x) || 0))) : [],
     loop: Math.min(9, count(v.loop)), sealedShown: !!v.sealedShown, stage: ["area", "doors", "over"].includes(v.stage) ? v.stage : "doors",
     won: !!v.won, at: Number.isFinite(Number(v.at)) ? Math.max(0, Number(v.at)) : 0,
+    portal: AREAS[v.portal] && AREAS[v.portal].hidden ? v.portal : null, // (a fog portal woken in the last area: a hidden place's id)
   };
 }
 /** What's left in the save when a run ends: a mark with the time, so an older copy's saved run loses to it (merge.js). */

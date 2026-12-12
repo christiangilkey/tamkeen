@@ -77,6 +77,7 @@ export const SECRET_KINDS = {
 // ---------- the places after Willow falls ----------
 const NEAR = 16; // px: how close the creature's feet must come to a marker or a found place
 const feet = (api) => { const m = api.me; return m && !m.fainted ? { x: m.x, y: m.y - (api.hitUp || 0) } : null; };
+const CRATE_R = 13; // px: how close the creature's feet come to a crate's middle to push it
 const close = (api, p, r = NEAR) => { const f = feet(api); return !!f && Math.hypot(f.x - p.x, f.y - p.y) < r; };
 /** The satchel a secret hides: shown when it opens; 1 real card, no letters. */
 const prize = (api, t, dy = 10) => api.addThing({ kind: "satchel", x: t.x, y: t.y + dy, open: false, hidden: true, in: t.id, secret: false, free: true });
@@ -105,11 +106,14 @@ function find(kind, { prop = null, mark = null } = {}) {
     open(ctx) { const p = ctx.t.prop && ctx.api.props(prop ? [].concat(prop)[0] : "").find((q) => q.x === ctx.t.prop[0] && q.y === ctx.t.prop[1]); if (p) ctx.api.setProp(p, { alt: true }); },
   };
 }
-function chain(kind, { n = 3, ordered = false, mark = "cairn", spread = [70, 150] } = {}) {
+/** A row's `chance` (0-1): how often an area places this secret at all (none: always). */
+const placed = (ctx) => ctx.s.chance === undefined || ctx.api.rand() < ctx.s.chance;
+function chain(kind, { n = 3, ordered = false, mark = "cairn", spread = [70, 150], site = null } = {}) {
   return {
     place(ctx) {
       const api = ctx.api;
-      const at = quietSpot(api);
+      if (!placed(ctx)) return null;
+      const at = (site && site(ctx)) || quietSpot(api);
       if (!at) return null;
       const marks = [];
       const want = ctx.s.n || n;
@@ -159,6 +163,24 @@ function edgeSpot(ctx) {
     const x = (tx + 0.5) * T, y = (ty + 0.5) * T;
     if (id(x, y) !== "shallows" || !api.canStand(x, y)) continue;
     if (![[T, 0], [-T, 0], [0, T], [0, -T]].some(([dx, dy]) => dry.has(id(x + dx, y + dy)))) continue;
+    if (m && Math.hypot(m.x - x, m.y - y) < 260) continue;
+    if (ctx.a.things.some((t) => Math.hypot(t.x - x, t.y - y) < 160)) continue;
+    all.push({ x, y });
+  }
+  return all.length ? all[Math.floor(api.rand() * all.length)] : null;
+}
+/** Dry beach right by the sea, for a tide gate: sand or shingle a creature can stand on with water next to it, away from
+ * the start and the other secrets. */
+function beachSpot(ctx) {
+  const api = ctx.api, map = ctx.a && ctx.a.map, T = api.tile;
+  if (!map || !map.cols) return null;
+  const id = (x, y) => { const g = api.terrainAt(x, y); return g ? g.id : null; };
+  const dry = new Set(["sand", "wet_sand", "shingle"]), wet = new Set(["shallows", "deep_water"]);
+  const m = api.me, all = [];
+  for (let ty = 3; ty < map.rows - 3; ty++) for (let tx = 3; tx < map.cols - 3; tx++) {
+    const x = (tx + 0.5) * T, y = (ty + 0.5) * T;
+    if (!dry.has(id(x, y)) || !api.canStand(x, y)) continue;
+    if (![[T, 0], [-T, 0], [0, T], [0, -T]].some(([dx, dy]) => wet.has(id(x + dx, y + dy)))) continue;
     if (m && Math.hypot(m.x - x, m.y - y) < 260) continue;
     if (ctx.a.things.some((t) => Math.hypot(t.x - x, t.y - y) < 160)) continue;
     all.push({ x, y });
@@ -255,6 +277,64 @@ function AREA_SECRETS() {
     desk: find("desk", { prop: ["collector_desk"], mark: "desk" }),
     // The Lost Steps: the washing shrine
     wash: find("wash", { prop: ["washing_shrine"], mark: "shrine" }),
+    // Lantern bay's tide gates: sluice wheels round a flooded cellar's gate; turn every wheel (walk onto it, any order)
+    // and the water drains, the gate opens on a satchel. The gate itself is the thing (tide_gate.png), the wheels its marks
+    tide_gates: chain("tide_gates", { n: 3, mark: "sluice_wheel", spread: [80, 150], site: beachSpot }),
+    // Plates and crates (a breather, no words): push the crate along a straight lane onto the stone plate and a satchel
+    // slides out. A crate pushed into a wall for a moment, or far off, slides back to where it started: nothing is lost
+    plates: {
+      place(ctx) {
+        const api = ctx.api, T = api.tile;
+        if (!placed(ctx)) return null;
+        for (let k = 0; k < 12; k++) {
+          const at = quietSpot(api);
+          if (!at) return null;
+          const cx = (Math.floor(at.x / T) + 0.5) * T, cy = (Math.floor(at.y / T) + 0.5) * T;
+          const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].sort(() => api.rand() - 0.5);
+          for (const [ux, uy] of dirs) {
+            // (the lane: a tile behind the crate to push from, the crate, two tiles, the plate, and one past it)
+            if (![-1, 0, 1, 2, 3, 4].every((d) => api.canStand(cx + ux * d * T, cy + uy * d * T))) continue;
+            const t = api.addThing({ kind: "plates", x: cx + ux * 3 * T, y: cy + uy * 3 * T, crate: { x: cx, y: cy, x0: cx, y0: cy }, stuck: 0, done: false });
+            prize(api, t, uy > 0 ? 16 : -14);
+            return t;
+          }
+        }
+        return null;
+      },
+      near: () => true,
+      tick(ctx, h) {
+        const t = ctx.t, api = ctx.api, f = feet(api), c = t.crate;
+        if (!t || t.open || t.done || !c) return;
+        const back = () => { c.x = c.x0; c.y = c.y0; t.stuck = 0; api.event({ kind: "secret-wrong", what: "plates", thing: t.id, x: c.x, y: c.y }); };
+        if (f) {
+          const dx = c.x - f.x, dy = c.y - f.y;
+          if (Math.hypot(dx, dy) < CRATE_R) { // (pushed along the way the creature leans into it most)
+            const nx = Math.abs(dx) >= Math.abs(dy) ? f.x + Math.sign(dx || 1) * CRATE_R : c.x;
+            const ny = Math.abs(dx) >= Math.abs(dy) ? c.y : f.y + Math.sign(dy || 1) * CRATE_R;
+            const lead = { x: nx + Math.sign(nx - c.x) * 7, y: ny + Math.sign(ny - c.y) * 7 }; // (its far edge, too)
+            if (api.canStand(nx, ny) && api.canStand(lead.x, lead.y)) { c.x = nx; c.y = ny; t.stuck = 0; }
+            else if ((t.stuck += h) > 1.5) back();
+          }
+        }
+        if (Math.hypot(c.x - c.x0, c.y - c.y0) > 8 * api.tile) back();
+        if (Math.hypot(c.x - t.x, c.y - t.y) < 7) { c.x = t.x; c.y = t.y; t.done = true; }
+      },
+      touch: (ctx) => !!ctx.t.done,
+    },
+    // A fog portal (any area that lists it, by its `chance`): a ring of old stone, far from the start. Walked into, it
+    // wakes, and after this area's Waystone the doors show one more road: to the Lost Steps (advareas doorsFor, by the
+    // run's `portal`). Nothing to pay: finding it was the price.
+    portal: {
+      place(ctx) {
+        if (!placed(ctx)) return null;
+        const at = ctx.api.spotAt({ min: 320, quiet: true });
+        if (!at) return null;
+        return ctx.api.addThing({ kind: "portal", x: at.x, y: at.y, r: NEAR });
+      },
+      near: () => true,
+      touch: (ctx) => close(ctx.api, ctx.t, ctx.t.r),
+      open(ctx) { if (ctx.a && ctx.a.run) ctx.a.run.portal = "steps"; },
+    },
   };
 }
 
@@ -280,4 +360,7 @@ export const SECRET_LINES = {
   chalk: { near: "Chalk arrows, numbered, on the walls. Follow them in order.", step: "The next arrow points on.", wrong: "That arrow isn't next. Follow the numbers.", open: "The last arrow points at a hidden vault: a satchel inside." },
   desk: { near: "The Collector's desk. A drawer is open a crack.", open: "In the Collector's desk: a satchel of taken things." },
   wash: { near: "Clear water runs over the washing shrine.", open: "The shrine washes the fog away, and leaves a satchel." },
+  tide_gates: { near: "Sluice wheels, and a flooded cellar behind a gate. Turn every wheel.", step: "The wheel turns, and the water drops.", open: "The cellar drains: a satchel was waiting behind the gate." },
+  plates: { near: "A loose crate, and a stone plate in the floor. Push the crate onto the plate.", wrong: "The crate slides back to where it started.", open: "The plate sinks with a clunk, and a satchel slides out." },
+  portal: { near: "A ring of old stone, with fog turning in its middle. Walk into it.", open: "The portal wakes. After the Waystone, a road to the Lost Steps opens." },
 };

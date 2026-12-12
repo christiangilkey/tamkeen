@@ -19,3 +19,10 @@ bea06b98	Isang nakatagong baul! Itinago ito ng ulap.
 4975265f	Natanggal ang mga takip ng kariton: kumuha ng isa sa tatlo.
 b41e9493	Ang kariton ng Muffle: kumuha ng isa
 178b8c8d	I-tap ang gusto mo: isa lang ang puwede mong kunin.
+6165deb1	Pumili sa dambana ng salita
+ff08b7ae	Sumagot sa dambana ng salita · {0} card
+1468e576	Nakataas ang kalasag: sumagot ng {0} card sa dambana ng salita.
+c74efc9f	Dambana ng salita: sumagot ng {0} card
+c7ac0810	Dambana ng salita: {0} sa {1}
+e3d9ba43	Nagpapailaw ang dambana ng tatlong regalo: kumuha ng isa.
+cc1756e2	Ang dambana ng salita: kumuha ng isa

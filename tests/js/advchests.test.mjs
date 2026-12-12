@@ -123,27 +123,27 @@ test("in the real engine: a Muffle cart opens on three and gives exactly the one
     standAt(a, t);
     const items0 = { ...a.run.items };
     const { ev } = answerAll(a, t.id);
-    const shown = ev.find((e) => e.kind === "cart");
+    const shown = ev.find((e) => e.kind === "offer" && e.chest === "cart");
     assert.ok(shown && shown.choices.length === 3, "three shown");
     assert.deepEqual(a.run.items, items0, "nothing given before a pick");
     // the shield stays up from the cards closing until the sheet goes (taken, or closed to choose later)
     assert.ok(CH.choosing(t) && a.picking === t.id && AB.view(a).adv.shield, "shield up while choosing, after the cards");
     assert.ok(!ev.some((e) => e.kind === "shield-pop"), "no pop as the cards close");
-    assert.deepEqual(AB.closeCart(a).map((e) => e.kind), ["shield-pop"], "sheet closed: the shield pops");
+    assert.deepEqual(AB.closeOffer(a).map((e) => e.kind), ["shield-pop"], "sheet closed: the shield pops");
     assert.ok(!a.picking && !AB.view(a).adv.shield);
     standAt(a, t);
-    assert.ok(AB.holdCart(a, t.id), "back at the cart, the sheet open again");
+    assert.ok(AB.holdOffer(a, t.id), "back at the cart, the sheet open again");
     assert.ok(AB.view(a).adv.shield, "shield up again while its sheet is open");
-    assert.equal(AB.nearThing(a).kind, "cart-pick", "walking back to it: still to choose");
+    assert.equal(AB.nearThing(a).kind, "pick", "walking back to it: still to choose");
     assert.equal(AB.openSeal(a, t.id).ok, false, "no cards to answer for the pick");
-    assert.deepEqual(AB.pickCart(a, t.id, "not_an_item"), [], "only one of its three");
+    assert.deepEqual(AB.pickOffer(a, t.id, "not_an_item"), [], "only one of its three");
     const pick = shown.choices[1];
-    const got = AB.pickCart(a, t.id, pick);
+    const got = AB.pickOffer(a, t.id, pick);
     assert.ok(got.some((e) => e.kind === "satchel" && e.item === pick));
     assert.ok(got.some((e) => e.kind === "shield-pop") && !a.picking, "taking one brings the shield down");
     const gained = Object.keys(a.run.items).filter((k) => (a.run.items[k] || 0) > (items0[k] || 0));
     assert.equal(gained.length, 1, "exactly one item");
-    assert.deepEqual(AB.pickCart(a, t.id, shown.choices[0]), [], "and only once");
+    assert.deepEqual(AB.pickOffer(a, t.id, shown.choices[0]), [], "and only once");
     assert.equal(AB.nearThing(a), null, "the cart is done");
   });
 });
@@ -170,4 +170,56 @@ test("in the real engine: a cloaked chest stays hidden until the creature comes 
     assert.ok(ev.some((e) => e.kind === "satchel" && e.chest === "cloaked"));
   });
   void HIT_UP;
+});
+
+test("a word shrine: 3 real cards and no letters, three different Uncommons, one taken with the shield up while choosing", () => {
+  assert.deepEqual(CH.priceOf({ kind: "shrine" }, 3), { letters: 0, cards: 3 });
+  const r = rng(12);
+  for (let i = 0; i < 200; i++) {
+    const ids = CH.roll({ kind: "shrine" }, r);
+    assert.equal(new Set(ids).size, 3);
+    for (const id of ids) assert.equal(IT.itemById(id).tier, "uncommon");
+  }
+  allChests(() => {
+    const a = areaX("ember", 51);
+    a.run.letters = 0; // (a shrine takes no letters)
+    const t = a.things.find((x) => x.kind === "shrine");
+    assert.ok(t, "placed");
+    standAt(a, t);
+    const near = AB.nearThing(a);
+    assert.equal(near.kind, "shrine"); assert.equal(near.cards, 3); assert.equal(near.letters, 0); assert.ok(near.can);
+    const { ev } = answerAll(a, t.id);
+    const shown = ev.find((e) => e.kind === "offer" && e.chest === "shrine");
+    assert.ok(shown && shown.choices.length === 3);
+    assert.ok(AB.view(a).adv.shield, "shield up while choosing");
+    const got = AB.pickOffer(a, t.id, shown.choices[2]);
+    assert.ok(got.some((e) => e.kind === "satchel" && e.chest === "shrine" && e.item === shown.choices[2]));
+    assert.ok(!AB.view(a).adv.shield || a.inst.time < a.popUntil, "the shield comes down (popping)");
+    assert.equal(AB.nearThing(a), null, "used");
+  });
+});
+
+test("the brazier and the Fog altar stand in their areas but do nothing until the engine builds their effects", () => {
+  allChests(() => {
+    const a = areaX("grotto", 61);
+    for (const kind of ["brazier", "fog_altar"]) {
+      const t = a.things.find((x) => x.kind === kind);
+      assert.ok(t, `${kind} placed in a tier 3 area`);
+      standAt(a, t);
+      assert.equal(AB.nearThing(a), null, `${kind}: no button yet`);
+      assert.deepEqual(AB.usePlace(a, t.id), [], `${kind}: use does nothing yet`);
+    }
+    const low = CH.chestsFor({ area: "storm", rand: rng(5) }).map((c) => c.kind);
+    assert.ok(low.includes("brazier") && !low.includes("fog_altar"), "the altar from tier 3 only");
+    // once the engine marks one ready, nearThing offers it and usePlace calls its use()
+    const was = CH.PLACES.brazier.ready, use = CH.PLACES.brazier.use;
+    try {
+      CH.PLACES.brazier.ready = true; CH.PLACES.brazier.use = (aa, t) => { t.used = true; return [{ kind: "lit" }]; };
+      const t = a.things.find((x) => x.kind === "brazier");
+      standAt(a, t);
+      assert.equal(AB.nearThing(a).kind, "use");
+      assert.deepEqual(AB.usePlace(a, t.id), [{ kind: "lit" }]);
+      assert.equal(AB.nearThing(a), null, "used once");
+    } finally { CH.PLACES.brazier.ready = was; CH.PLACES.brazier.use = use; }
+  });
 });

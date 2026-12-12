@@ -19,3 +19,10 @@ bea06b98	Um baú encoberto! A névoa o escondia.
 4975265f	Os panos da carroça caem: pegue um dos três.
 b41e9493	A carroça dos Muffle: pegue um
 178b8c8d	Toque no que você quiser: só dá para pegar um.
+6165deb1	Escolher no santuário das palavras
+ff08b7ae	Responder no santuário das palavras · {0} cartões
+1468e576	O escudo está ativo: responda {0} cartões no santuário das palavras.
+c74efc9f	Santuário das palavras: responda {0} cartões
+c7ac0810	Santuário das palavras: {0} de {1}
+e3d9ba43	O santuário ilumina três presentes: pegue um.
+cc1756e2	O santuário das palavras: pegue um

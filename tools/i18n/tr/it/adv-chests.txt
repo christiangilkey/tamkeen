@@ -19,3 +19,10 @@ bea06b98	Un forziere velato! La nebbia lo nascondeva.
 4975265f	I teli del carretto cadono: prendine uno dei tre.
 b41e9493	Il carretto dei Muffle: prendine uno
 178b8c8d	Tocca quello che vuoi: puoi prenderne solo uno.
+6165deb1	Scegli al santuario delle parole
+ff08b7ae	Rispondi al santuario delle parole · {0} carte
+1468e576	Lo scudo è attivo: rispondi a {0} carte al santuario delle parole.
+c74efc9f	Santuario delle parole: rispondi a {0} carte
+c7ac0810	Santuario delle parole: {0} su {1}
+e3d9ba43	Il santuario illumina tre doni: prendine uno.
+cc1756e2	Il santuario delle parole: prendine uno

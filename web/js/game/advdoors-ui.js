@@ -22,6 +22,7 @@
 //   door_fog.png     6 frames: fog 0-3 (a loop), enter 4-5
 //   door_sealed.png  6 frames: three seals 0, one breaking per real card 1-3, opening 4-5
 //   door_plate.png   40x12, the blank plate under each arch
+//   portal.png       32x48, 6 frames (a loop): the fog portal's road, after one was found in the area
 // Until a picture loads, each arch is drawn as a plain stand-in. Less motion asked for: one still frame each.
 import { h, toast } from "../app.js";
 import { t } from "../i18n.js";
@@ -40,6 +41,7 @@ const WEATHER = { rain: "Rain", steam: "Steam", storm: "Storm", drips: "Drips", 
 /** What each arch shows (pure, for the tests): the doors and the sealed one, in order. */
 export function doorCards({ doors = [], sealed = null } = {}, lookup = () => null, { lang = null, appLang = "en" } = {}) {
   const out = doors.map((d) => {
+    if (d.portal) return { kind: "portal", door: d, title: t(AR.AREAS[d.area].name), sub: t("Through the fog portal you found. The clock stops there."), chests: null, element: null, weather: null };
     const f = AR.doorFace(d, lookup || (() => null));
     if (!f.fogged && !f.word && lang) { const dw = doorWord(d.area, lang, appLang); if (dw) { f.word = dw.word; f.meaning = dw.meaning; f.known = true; } }
     if (f.fogged) return { kind: "fog", door: d, title: t("A road under fog"), sub: t("More chests, a harder guardian"), chests: d.chests, element: null, weather: null };
@@ -93,7 +95,7 @@ function standIn(kind, element) {
   if (kind === "arch") {
     g.globalAlpha = 0.85; g.fillStyle = LIGHT[element] || "#c7dcd0"; arch(12, 12, 24, 50); g.fill();
     g.globalAlpha = 0.6; g.fillStyle = "#ffffff"; arch(18, 18, 12, 44); g.fill();
-  } else if (kind === "fog") {
+  } else if (kind === "fog" || kind === "portal") {
     for (let k = 0; k < 7; k++) { g.globalAlpha = 0.5; g.fillStyle = k % 2 ? "#a884f3" : "#c7dcd0"; g.beginPath(); g.arc(14 + (k * 7) % 22, 20 + k * 6, 7, 0, Math.PI * 2); g.fill(); }
   } else {
     g.fillStyle = "#694f62"; g.fillRect(12, 26, 24, 36);
@@ -107,6 +109,7 @@ function standIn(kind, element) {
 export function doorFrame(kind, ms, { seals = 0, openAt = null, still = false } = {}) {
   const k = Math.max(0, Math.floor(ms / STEP));
   if (kind === "fog") return still ? 0 : k % 4;
+  if (kind === "portal") return still ? 0 : k % 6;
   if (kind === "sealed") {
     if (openAt !== null) return Math.min(5, 4 + Math.floor(Math.max(0, ms - openAt) / STEP));
     return Math.min(3, Math.max(0, seals));
@@ -135,7 +138,8 @@ function archPicture(kind, element) {
       last = key;
       g.clearRect(0, 0, pic.width, pic.height);
       if (art) {
-        g.drawImage(img, fi * W, 0, W, H, 0, 0, W, H);
+        if (kind === "portal") g.drawImage(img, fi * 32, 0, 32, 48, (W - 32) / 2, H - 48, 32, 48); // (its own 32x48 frames)
+        else g.drawImage(img, fi * W, 0, W, H, 0, 0, W, H);
         if (kind === "arch" && LIGHT[element]) { // (the road's light, tinted by the next area's element: the arch only)
           g.save(); g.globalCompositeOperation = "source-atop"; g.globalAlpha = 0.25; g.fillStyle = LIGHT[element]; g.fillRect(0, 0, W, H); g.restore();
         }
@@ -144,7 +148,7 @@ function archPicture(kind, element) {
     }
     if (pic.isConnected || ms < 2000) requestAnimationFrame(paint); // (stops once the doors are gone)
   };
-  img.src = ART + (kind === "fog" ? "door_fog.png" : kind === "sealed" ? "door_sealed.png" : "door_arch.png");
+  img.src = ART + (kind === "fog" ? "door_fog.png" : kind === "sealed" ? "door_sealed.png" : kind === "portal" ? "portal.png" : "door_arch.png");
   plate.src = ART + "door_plate.png";
   paint();
   return pic;
@@ -157,7 +161,7 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
   const root = h(`<div class="advd live-wrap" role="dialog" aria-modal="true"></div>`);
   const stage = h(`<div class="advd-stage"></div>`);
   const title = h(`<h2 class="advd-title" dir="auto"></h2>`);
-  title.textContent = cards.some((c) => c.kind === "sealed") ? t("Three roads on") : cards.length === 1 ? t("One road on") : t("Two roads on");
+  title.textContent = cards.length >= 4 ? t("Four roads on") : cards.length === 3 ? t("Three roads on") : cards.length === 1 ? t("One road on") : t("Two roads on");
   const say = h(`<p class="advd-say" dir="auto"></p>`);
   const sealedCard = cards.find((c) => c.kind === "sealed");
   // (the sealed door's own line, in cards like its card: DOOR_LINES.sealed said "words")

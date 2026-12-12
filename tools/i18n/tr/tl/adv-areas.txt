@@ -143,3 +143,5 @@ ddc2ec18	Sagutin ang {0} card para sirain ang mga selyo.
 735b3a00	Matibay pa ang mga selyo. Pumili ng daan, o subukan ulit ang mga selyo.
 d82c2fc4	{0} baul
 8e21dcfa	Isang selyadong daan. Bubuksan ito ng {0} totoong card.
+031ecbaf	Sa pintuan ng ulap na nahanap mo. Doon, humihinto ang orasan.
+1739f48e	Apat na daan sa unahan

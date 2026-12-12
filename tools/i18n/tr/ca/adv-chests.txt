@@ -19,3 +19,10 @@ bea06b98	Un cofre amagat! La boira l'amagava.
 4975265f	Cauen les teles del carro: agafa'n un dels tres.
 b41e9493	El carro dels Muffle: agafa'n un
 178b8c8d	Toca el que vulguis: només en pots agafar un.
+6165deb1	Tria al santuari de paraules
+ff08b7ae	Respon al santuari de paraules · {0} targetes
+1468e576	L'escut és actiu: respon {0} targetes al santuari de paraules.
+c74efc9f	Santuari de paraules: respon {0} targetes
+c7ac0810	Santuari de paraules: {0} de {1}
+e3d9ba43	El santuari il·lumina tres regals: agafa'n un.
+cc1756e2	El santuari de paraules: agafa'n un

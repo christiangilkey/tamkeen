@@ -470,8 +470,9 @@ test("each secret is placed in the real engine, and opens onto a satchel of 1 re
   for (const [id, row] of Object.entries(AR.AREAS)) {
     if (row.built || !(row.secrets || []).length) continue;
     for (const s of row.secrets) {
-      if (s.kind === "mound") continue; // (a small find of letters, no satchel: its own test below)
+      if (s.kind === "mound" || s.kind === "portal" || s.kind === "plates") continue; // (letters; a road; a crate to push: their own tests)
       let placed = 0, opened = 0;
+      const chance = s.chance; s.chance = undefined; // (one placed by its chance: always, for this)
       for (const seed of [11, 12, 13]) {
         const a = areaX(id, seed);
         const t = a.things.find((x) => x.kind === s.kind && x.secret);
@@ -500,6 +501,7 @@ test("each secret is placed in the real engine, and opens onto a satchel of 1 re
         else { assert.ok(a.foes.some((f) => f.guard === t.id), `${id}/${s.kind}: guards stand round it`); for (const f of a.foes.filter((o) => o.guard === t.id)) { f.hp = 0; } continue; }
         if (t.open) { opened++; assert.equal(prize.hidden, false, `${id}/${s.kind}: the satchel shows`); }
       }
+      s.chance = chance;
       assert.ok(placed >= 2, `${id}/${s.kind}: placed on most maps (${placed}/3)`);
       if (!s.guards || row.secrets.length) assert.ok(opened >= 1 || s.guards, `${id}/${s.kind}: opens (${opened})`);
     }
@@ -548,6 +550,41 @@ test("Lantern bay has its Little Gull wreck on the map, and the wreck's secret s
   assert.ok(by >= 2, `the wreck's hold is the Little Gull's on most maps (${by}/3)`);
 });
 
+import * as AX from "../../web/js/game/adventure.js";
+test("a fog portal: placed by its chance in tier 2-4 areas; walked into, it adds a road to the Lost Steps after the Waystone", () => {
+  for (const [id, row] of Object.entries(AR.AREAS)) {
+    const has = (row.secrets || []).some((s) => s.kind === "portal");
+    assert.equal(has, row.tier >= 2 && row.tier <= 4, `${id}: a portal only in tiers 2-4`);
+  }
+  const row = AR.AREAS.ember.secrets.find((s) => s.kind === "portal"), was = row.chance;
+  row.chance = 1;
+  try {
+    const a = areaX("ember", 21);
+    const t = a.things.find((x) => x.kind === "portal" && x.secret);
+    assert.ok(t, "placed");
+    assert.equal(a.run.portal, null);
+    standAt(a, { x: t.x + 200, y: t.y });
+    assert.ok(!t.open, "asleep until walked into");
+    standAt(a, t);
+    assert.ok(t.open, "woken");
+    assert.equal(a.run.portal, "steps");
+    assert.equal(AB.result(a).portal, "steps", "carried out of the area");
+    const run = AX.newRun({ seed: 3, level: 1, first: "ember" });
+    AX.areaDone(run, { ...AB.result(a), won: true });
+    assert.equal(run.portal, "steps");
+    assert.equal(AX.cleanRun(run).portal, "steps", "kept in a saved run");
+    const all = { feature: () => true };
+    const { doors, sealed } = AR.doorsFor({ ...run, tier: AX.runTier(run) }, () => 0.01, all);
+    const road = doors.find((d) => d.portal);
+    assert.ok(road && road.area === "steps", "a road to the Lost Steps");
+    assert.ok(!sealed || sealed.area !== "steps", "the sealed door never doubles it");
+    const none = AR.doorsFor({ ...run, portal: null, tier: AX.runTier(run) }, () => 0.01, all);
+    assert.ok(!none.doors.some((d) => d.portal), "no portal, no road");
+    const next = AB.newArea({ area: "storm", team: fighters(null, wildTeam(rngX(4), 3)), cards: 400, ask: askX, rand: rngX(5), seed: 5, auto: true, run });
+    assert.equal(next.run.portal, null, "it counts only for the area it was woken in");
+  } finally { row.chance = was; }
+});
+
 test("the Little Gull is washed up on the beach: its whole footing on sand, wet sand or shingle, never the grass", () => {
   for (let seed = 1; seed <= 40; seed++) {
     const map = dressed("shore", seed);
@@ -556,5 +593,33 @@ test("the Little Gull is washed up on the beach: its whole footing on sand, wet 
     for (let k = 0; k < g.w; k++) for (const j of [g.y * map.cols + g.x + k, (g.y - 1) * map.cols + g.x + k]) {
       assert.ok(AR.AREA_PROPS.little_gull.on.includes(map.advTiles[j]), `seed ${seed}: ${map.advTiles[j]} under the wreck`);
     }
+  }
+});
+
+test("plates and crates: push the crate along its lane onto the plate and the satchel shows; a lost crate slides back", () => {
+  for (const id of ["dungeon", "fort"]) {
+    const row = AR.AREAS[id].secrets.find((x) => x.kind === "plates"), was = row.chance;
+    row.chance = 1;
+    try {
+      let solved = 0;
+      for (const seed of [11, 12, 13]) {
+        const a = areaX(id, seed);
+        const t = a.things.find((x) => x.kind === "plates" && x.secret);
+        if (!t) continue;
+        const c = t.crate, prize = a.things.find((x) => x.in === t.id);
+        assert.ok(prize && prize.hidden && prize.free, `${id}: a hidden, free satchel`);
+        const T = 16, ux = Math.sign(t.x - c.x), uy = Math.sign(t.y - c.y);
+        assert.equal(Math.hypot(t.x - c.x, t.y - c.y), 3 * T, "the plate three tiles down the crate's lane");
+        // a crate taken far off slides back to its start (nothing lost)
+        c.x = c.x0 + 10 * T * (ux || 1); AB.step(a, 0.02);
+        assert.deepEqual([c.x, c.y], [c.x0, c.y0], `${id}: the lost crate is back`);
+        // walk in behind it and push it home, a few pixels a step
+        for (let k = -20; k <= 3 * T + 4 && !t.open; k += 3) standAt(a, { x: c.x0 + ux * (k - 12), y: c.y0 + uy * (k - 12) });
+        assert.ok(t.done && t.open, `${id}/${seed}: the plate is pressed`);
+        assert.equal(prize.hidden, false, `${id}: the satchel shows`);
+        solved++;
+      }
+      assert.ok(solved >= 2, `${id}: placed and solved on most maps (${solved}/3)`);
+    } finally { row.chance = was; }
   }
 });

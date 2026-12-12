@@ -19,3 +19,10 @@ bea06b98	¡Un cofre oculto! La niebla lo escondía.
 4975265f	Caen las telas del carro: toma uno de los tres.
 b41e9493	El carro de los Muffle: toma uno
 178b8c8d	Toca el que quieras: solo puedes tomar uno.
+6165deb1	Elegir en el santuario de palabras
+ff08b7ae	Responder en el santuario de palabras · {0} tarjetas
+1468e576	El escudo está activo: responde {0} tarjetas en el santuario de palabras.
+c74efc9f	Santuario de palabras: responde {0} tarjetas
+c7ac0810	Santuario de palabras: {0} de {1}
+e3d9ba43	El santuario ilumina tres regalos: toma uno.
+cc1756e2	El santuario de palabras: toma uno

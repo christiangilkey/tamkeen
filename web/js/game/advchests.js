@@ -1,6 +1,6 @@
 // Adventure mode's chests beside the satchel (ADVENTURE-PLAN 6.4; prototype "adventure"). Owned by the areas team;
 // the engine (advbattle.js) places them with the satchels (chestsFor), prices them when the creature stands at one
-// (priceOf), opens them when the real cards are answered (roll), and a cart's pick goes through pickCart there.
+// (priceOf), opens them when the real cards are answered (roll), and a cart's or shrine's pick goes through pickOffer there.
 //
 //   satchel   25 letters × fog^1.25 + 1 real card      79% Common, 20% Uncommon, 1% Legendary (the engine's own)
 //   big       50 letters × fog^1.25 + 2 real cards     80% Uncommon, 20% Legendary
@@ -8,7 +8,13 @@
 //   cart      25 letters (a satchel's odds) or 50 (a big chest's) × fog^1.25 + 1 real card: three of one tier shown,
 //             you take one (advitems rollOffer "cart" / "cart_big"); the shield stays up while you choose
 //   cloaked   a satchel nearly invisible in the fog until the creature comes close; then it opens like a satchel
+//   shrine    a word shrine: 3 real cards, no letters: three Uncommons shown, you take one (rollOffer "shrine")
 //   any chest a secret or puzzle hid (`free`): 1 real card and no letters, the puzzle was the price
+// The cart and the shrine are "offers": opened, they show three and wait for the pick (the shield held meanwhile).
+//
+// Places that are used rather than opened (PLACES, placed here too; drawn by advchests-draw.js): the brazier of
+// challenge and the Fog altar. Their effects are the engine's (ADVENTURE-PLAN 6.4); until it fills `use`, they stand
+// in the area and do nothing (nearThing skips them while `ready` is false).
 //
 // The owner's reward rules hold: every price is the run's own letters and real cards, every reward is a run item;
 // nothing gives coins, gems or strength outside the run; every chest always gives something (no Shrine of Chance).
@@ -22,28 +28,39 @@ export const CHEST_KINDS = {
   cloaked: { letters: 1, cards: SATCHEL_CARDS, odds: "satchel" },
   big: { letters: 2, cards: 2, odds: "big" },
   vault: { letters: 0, cards: 8, odds: "vault", tier: 2 },
-  cart: { letters: 1, cards: 1, choices: 3 }, // (letters × 2 for a big cart)
+  cart: { letters: 1, cards: 1, choices: 3, offer: (t) => (t.cart === "big" ? "cart_big" : "cart") }, // (letters × 2 for a big cart)
+  shrine: { letters: 0, cards: 3, choices: 3, offer: () => "shrine" },
+};
+/** Places used rather than opened. use(a, t) -> events: the engine's to fill in; `ready` false keeps them inert. */
+export const PLACES = {
+  brazier: { tier: 1, ready: false, use: () => [] }, // the next guardian twice as strong, dropping twice as much (in the run)
+  fog_altar: { tier: 3, ready: false, use: () => [] }, // one of your hardest words, answered for real: a Fog-touched item
 };
 /** How likely each new chest is in an area (one at most of each): the satchels stay the engine's SATCHELS. */
-export const CHEST_CHANCE = { big: 0.6, cart: 0.5, vault: 0.4, cloaked: 0.35 };
+export const CHEST_CHANCE = { big: 0.6, cart: 0.5, vault: 0.4, cloaked: 0.35, shrine: 0.4, brazier: 0.4, fog_altar: 0.3 };
 /** A big cart (50 letters, a big chest's odds) rather than a small one (25, a satchel's), this share of the time. */
 export const CART_BIG = 0.3;
 /** How close (px) the creature must come for a cloaked chest to show itself. */
 export const FIND_R = 56;
 
 export const isChest = (t) => !!t && !!CHEST_KINDS[t.kind];
+/** A place (brazier, Fog altar) and whether the engine has made it usable yet. */
+export const isPlace = (t) => !!t && !!PLACES[t.kind];
+export const placeReady = (t) => isPlace(t) && !!PLACES[t.kind].ready && !t.used;
+/** A kind that shows three and waits for a pick (the cart, the word shrine). */
+export const isOffer = (t) => !!t && !!(CHEST_KINDS[t.kind] || {}).offer;
 /** A chest the player can see: a cloaked one only once found. */
 export const seen = (t) => isChest(t) && (t.kind !== "cloaked" || !!t.found);
-/** A cart opened but not yet chosen from: the player may still pick (walk back to it any time). */
-export const choosing = (t) => !!t && t.kind === "cart" && !!t.open && !t.picked && Array.isArray(t.choices);
+/** A cart or shrine opened but not yet chosen from: the player may still pick (walk back to it any time). */
+export const choosing = (t) => isOffer(t) && !!t.open && !t.picked && Array.isArray(t.choices);
 
 /** The new chests an area places (besides its satchels): [{kind, cart?}]. None in a hidden place (`calm`). */
 export function chestsFor(a) {
   const row = AREAS[a.area] || {};
   if (a.calm) return [];
   const out = [];
-  for (const kind of ["big", "cart", "vault", "cloaked"]) {
-    const k = CHEST_KINDS[kind];
+  for (const kind of ["big", "cart", "vault", "cloaked", "shrine", "brazier", "fog_altar"]) {
+    const k = CHEST_KINDS[kind] || PLACES[kind];
     if (k.tier && !((row.tier || 1) >= k.tier)) continue;
     if (a.rand() >= CHEST_CHANCE[kind]) continue;
     out.push(kind === "cart" ? { kind, cart: a.rand() < CART_BIG ? "big" : "small" } : kind === "cloaked" ? { kind, found: false } : { kind });
@@ -62,7 +79,8 @@ export function priceOf(t, fog, mult = 1) {
 
 /** What chest `t` holds: item ids (a cart: three different ones of one tier, one to take; the items team's rollOffer). */
 export function roll(t, rand = Math.random, items = {}) {
-  if (t.kind === "cart") return IT.rollOffer(t.cart === "big" ? "cart_big" : "cart", rand, CHEST_KINDS.cart.choices);
+  const k = CHEST_KINDS[t.kind];
+  if (k && k.offer) return IT.rollOffer(k.offer(t), rand, k.choices);
   return IT.rollChest((CHEST_KINDS[t.kind] || CHEST_KINDS.satchel).odds, rand, items);
 }
 

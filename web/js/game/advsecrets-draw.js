@@ -111,9 +111,51 @@ const mound = {
     g.beginPath(); g.ellipse(Math.round(t.x), Math.round(t.y), 6, 3, 0, 0, Math.PI * 2); g.fill();
   },
 };
+/** A strip from adventure/things/ (frames of w x h side by side), frame i drawn with its bottom edge's middle at (x, y). */
+function strip(g, want, file, w, h, i, x, y) {
+  const img = want(`adventure/things/${file}.png`);
+  if (!img) return false;
+  const n = Math.max(1, Math.round(img.width / w));
+  g.drawImage(img, Math.min(n - 1, i) * w, 0, w, h, Math.round(x - w / 2), Math.round(y - h), w, h);
+  return true;
+}
+/** Lantern bay's tide gates: the cellar's gate (tide_gate.png 16x32: shut, a trickle once a wheel turns, open) and its
+ * sluice wheels (sluice_wheel.png 32x32, 4 frames: still until turned, then turning). */
+const tideGates = {
+  layer: "things",
+  draw(g, t, now, want) {
+    for (const m of t.marks || []) {
+      if (!strip(g, want, "sluice_wheel", 32, 32, m.lit ? Math.floor(now / 150) % 4 : 0, m.x, m.y + 4)) marker(g, "wheel", m, now, want);
+    }
+    const i = t.open || t.done ? 2 : (t.marks || []).some((m) => m.lit) ? 1 : 0;
+    if (!strip(g, want, "tide_gate", 16, 32, i, t.x, t.y + 2)) { g.fillStyle = i === 2 ? C.dark : C.wood; g.fillRect(Math.round(t.x) - 7, Math.round(t.y) - 28, 14, 28); }
+  },
+};
+/** Plates and crates: the stone plate (plate.png 16x16: up, pressed) and the crate on it or on its way (crate.png). */
+const plates = {
+  layer: "things",
+  draw(g, t, now, want) {
+    if (!strip(g, want, "plate", 16, 16, t.done || t.open ? 1 : 0, t.x, t.y + 8)) { g.fillStyle = C.stone; g.fillRect(Math.round(t.x) - 6, Math.round(t.y) - 3, 12, 6); }
+    const c = t.crate;
+    if (c && !strip(g, want, "crate", 16, 16, 0, c.x, c.y + 6)) { g.fillStyle = C.wood; g.fillRect(Math.round(c.x) - 7, Math.round(c.y) - 9, 14, 14); }
+  },
+};
+/** A fog portal: portal.png, 32x48, a loop of 6, standing on its feet; dim and slow until walked into, then bright. */
+function portal(g, t, now, want) {
+  const img = want("adventure/things/portal.png");
+  const x = Math.round(t.x), y = Math.round(t.y);
+  const fi = Math.floor(now / (t.open ? 110 : 220)) % 6;
+  g.save();
+  g.globalAlpha = t.open ? 1 : 0.6;
+  if (img) g.drawImage(img, fi * 32, 0, 32, 48, x - 16, y - 46, 32, 48);
+  else { g.fillStyle = C.dark; g.beginPath(); g.ellipse(x, y - 20, 13, 20, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = rgba(C.chalk, 0.5); g.beginPath(); g.ellipse(x, y - 20, 8, 14, 0, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+}
 
 export const DRAW = {
-  ...CHEST_DRAW, // (the chests beside the satchel: big, vault, cart, cloaked; advchests-draw.js)
+  ...CHEST_DRAW, // (the chests beside the satchel, the word shrine, the brazier, the Fog altar; advchests-draw.js)
+  portal: { layer: "things", draw: portal },
+  tide_gates: tideGates, plates, // (a fog portal: dim until walked into, then turning bright)
   stair, mound,
   beacon: chain, bells: chain, echo: chain, ring: chain, sluice: chain, map_room: chain, chalk: chain,
   wreck: glint, kiln: glint, ink_shaft: glint, half_jar: glint, grate: glint, desk: glint, wash: glint,

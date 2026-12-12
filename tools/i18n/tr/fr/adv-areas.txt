@@ -143,3 +143,5 @@ ddc2ec18	Réponds à {0} cartes pour briser les sceaux.
 735b3a00	Les sceaux tiennent bon. Choisis une route, ou retente les sceaux.
 d82c2fc4	{0} coffres
 8e21dcfa	Une route scellée. {0} vraies cartes l'ouvriront.
+031ecbaf	Par le portail de brume que tu as trouvé. Là-bas, l'horloge s'arrête.
+1739f48e	Encore quatre routes

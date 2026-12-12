@@ -19,3 +19,10 @@ bea06b98	Usa ka tinagong kaban! Gitagoan kini sa gabon.
 4975265f	Natangtang ang mga tabon sa kariton: pagkuha og usa sa tulo.
 b41e9493	Ang kariton sa Muffle: pagkuha og usa
 178b8c8d	I-tap ang gusto nimo: usa ra ang imong makuha.
+6165deb1	Pagpili sa altar sa pulong
+ff08b7ae	Tubaga sa altar sa pulong · {0} ka card
+1468e576	Nakaalsa ang taming: tubaga ang {0} ka card sa altar sa pulong.
+c74efc9f	Altar sa pulong: tubaga ang {0} ka card
+c7ac0810	Altar sa pulong: {0} sa {1}
+e3d9ba43	Ang altar nagpasiga og tulo ka gasa: pagkuha og usa.
+cc1756e2	Ang altar sa pulong: pagkuha og usa

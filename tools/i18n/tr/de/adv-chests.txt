@@ -19,3 +19,10 @@ bea06b98	Eine verhüllte Truhe! Der Nebel hat sie versteckt.
 4975265f	Die Tücher des Karrens fallen: Nimm eines der drei.
 b41e9493	Der Muffle-Karren: Nimm eines
 178b8c8d	Tippe auf das, was du willst: Du kannst nur eines nehmen.
+6165deb1	Am Wortschrein wählen
+ff08b7ae	Am Wortschrein antworten · {0} Karten
+1468e576	Der Schild ist aktiv: Beantworte {0} Karten am Wortschrein.
+c74efc9f	Wortschrein: Beantworte {0} Karten
+c7ac0810	Wortschrein: {0} von {1}
+e3d9ba43	Der Schrein lässt drei Gaben leuchten: Nimm eine.
+cc1756e2	Der Wortschrein: Nimm eine

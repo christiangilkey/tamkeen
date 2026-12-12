@@ -19,3 +19,10 @@ bea06b98	Un coffre voilé ! Le brouillard le cachait.
 4975265f	Les toiles de la charrette tombent : prends-en un des trois.
 b41e9493	La charrette des Muffle : prends-en un
 178b8c8d	Touche celui que tu veux : tu ne peux en prendre qu'un.
+6165deb1	Choisir au sanctuaire des mots
+ff08b7ae	Répondre au sanctuaire des mots · {0} cartes
+1468e576	Le bouclier est levé : réponds à {0} cartes au sanctuaire des mots.
+c74efc9f	Sanctuaire des mots : réponds à {0} cartes
+c7ac0810	Sanctuaire des mots : {0} sur {1}
+e3d9ba43	Le sanctuaire fait briller trois cadeaux : prends-en un.
+cc1756e2	Le sanctuaire des mots : prends-en un

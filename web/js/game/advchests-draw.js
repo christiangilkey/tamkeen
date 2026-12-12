@@ -5,19 +5,35 @@
 //   sealed_vault.png   6 frames of 32x32: closed, crack, cracks with light, seal split, open and glowing, empty
 //   muffle_cart.png    5 frames of 48x32: covered, three cloths coming off, glints (room above for the three items)
 //   cloaked_chest.png  5 frames of 24x16: fog only, found, lid lifting, lid up, open
+//   word_shrine.png    4 frames of 32x32: idle, glowing (its three on show), used, spent
+//   brazier.png        4 frames of 16x32: cold, then lit (a loop of 3); lit once the engine marks it `used`
+//   fog_altar.png      4 frames of 32x32: idle, pulse, pulse (its idle breathes), spent
 // Until a picture loads, a small stand-in shape.
 const ART = {
   big: { file: "big_chest", w: 32, h: 24, n: 5 },
   vault: { file: "sealed_vault", w: 32, h: 32, n: 6 },
   cart: { file: "muffle_cart", w: 48, h: 32, n: 5 },
   cloaked: { file: "cloaked_chest", w: 24, h: 16, n: 5 },
+  shrine: { file: "word_shrine", w: 32, h: 32, n: 4 },
+  brazier: { file: "brazier", w: 16, h: 32, n: 4 },
+  fog_altar: { file: "fog_altar", w: 32, h: 32, n: 4 },
 };
+const doneAt = new Map(); // thing id -> when this screen first drew a shrine chosen from
 const STEP = 120; // ms a frame while opening
 const openedAt = new Map(); // thing id -> when this screen first drew it open
 
 /** Which frame of `kind` to draw for thing `t` now. */
 export function frameOf(t, now) {
   const art = ART[t.kind];
+  const loop = (n, ms = 200) => Math.floor(now / ms) % n;
+  if (t.kind === "brazier") return t.used ? 1 + loop(3, 140) : 0;
+  if (t.kind === "fog_altar") return t.used ? 3 : [0, 1, 2, 1][loop(4, 320)];
+  if (t.kind === "shrine") {
+    if (!t.open) return 0;
+    if (!t.picked) return 1;
+    if (!doneAt.has(t.id)) doneAt.set(t.id, now);
+    return now - doneAt.get(t.id) < 600 ? 2 : 3;
+  }
   if (!t.open) { openedAt.delete(t.id); return t.kind === "cloaked" ? (t.found ? 1 : 0) : 0; }
   if (!openedAt.has(t.id)) openedAt.set(t.id, now);
   const k = Math.floor((now - openedAt.get(t.id)) / STEP);
@@ -37,8 +53,8 @@ function chest(g, t, now, want) {
     g.fillRect(x - a.w / 2 + 3, y - a.h + 5, a.w - 6, a.h - 6);
     if (!t.open) { g.fillStyle = "#f9c22b"; g.fillRect(x - 1, y - a.h / 2, 2, 3); }
   }
-  // the cart's three items, above its baskets, until one is taken
-  if (t.kind === "cart" && t.open && !t.picked && Array.isArray(t.choices)) {
+  // a cart's or shrine's three items, above it, until one is taken
+  if ((t.kind === "cart" || t.kind === "shrine") && t.open && !t.picked && Array.isArray(t.choices)) {
     t.choices.forEach((id, i) => {
       const icon = want(`adventure/items/${id}.png`);
       const ix = x - 24 + i * 16, iy = y - a.h - 6 - Math.round(Math.abs(Math.sin(now / 260 + i)) * 2);

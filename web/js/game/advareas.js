@@ -183,6 +183,8 @@ for (const [id, d] of Object.entries(AREA_DECALS)) { d.id = id; d.drawn = !!d.dr
 // 64 colours it leans on (4.2). light / weather: the screen's (pondscenes.js weather names where they match).
 // hazard: advhazards.js AREA_HAZARDS. foes: advfoes.js AREA_FOES (the foes team's). guardian: the advfoes.js GUARDIANS
 // key (the area's own id), boss: its art. secrets: advsecrets.js SECRET_KINDS rows, which the engine places.
+/** How often an area of tier 2-4 hides a fog portal to the Lost Steps (advsecrets.js portal; the doors then show it). */
+export const PORTAL_CHANCE = 0.2;
 export const AREAS = {
   shore: {
     name: "Lantern bay shore", tier: 1, flag: "adventure_spots", theme: "shore", cols: 84, rows: 50, pond: "tide", element: "tide",
@@ -204,7 +206,7 @@ export const AREAS = {
       { id: "night", light: "night", weather: "rain", loop: true },
     ],
     guardian: "shore", boss: "tide_leviathan",
-    secrets: [{ kind: "beacon" }, { kind: "wreck" }, { kind: "stair" }, { kind: "mound", n: 3 }],
+    secrets: [{ kind: "beacon" }, { kind: "wreck" }, { kind: "stair" }, { kind: "mound", n: 3 }, { kind: "tide_gates", chance: 0.5 }],
   },
   willow: { // (built by the engine lead: battlemap.js theme "willow", advbattle.js; listed here so doors and the run can name it)
     name: "Willow falls", tier: 1, flag: "adventure", theme: "willow", cols: 84, rows: 50, pond: "grove", element: "grove",
@@ -240,7 +242,7 @@ export const AREAS = {
       { id: "night", light: "night", weather: "steam", loop: true },
     ],
     guardian: "ember", boss: "ifrit",
-    secrets: [{ kind: "lava_tube", guards: 2, guard: "vent_toad" }, { kind: "kiln" }],
+    secrets: [{ kind: "lava_tube", guards: 2, guard: "vent_toad" }, { kind: "kiln" }, { kind: "portal", chance: PORTAL_CHANCE }],
   },
   storm: {
     name: "Stormwatch tarn", tier: 2, flag: "adventure_spots", theme: "meadow", cols: 84, rows: 50, pond: "spark", element: "spark",
@@ -262,7 +264,7 @@ export const AREAS = {
       { id: "mist", light: "day", weather: "fog", tune: { lightning: { every: [6, 9] } } },
     ],
     guardian: "storm", boss: "marid",
-    secrets: [{ kind: "bells" }, { kind: "cairn", guards: 2, guard: "storm_ram" }],
+    secrets: [{ kind: "bells" }, { kind: "cairn", guards: 2, guard: "storm_ram" }, { kind: "portal", chance: PORTAL_CHANCE }],
   },
   grotto: {
     name: "Crystal grotto", tier: 3, flag: "adventure_spots", theme: "cave", cols: 84, rows: 50, pond: "stone", element: "stone",
@@ -282,7 +284,7 @@ export const AREAS = {
       { id: "deep", light: "dark", weather: "none", loop: true, tune: { dark: { see: 64 } } },
     ],
     guardian: "grotto", boss: "geode_warden",
-    secrets: [{ kind: "echo" }, { kind: "ink_shaft" }],
+    secrets: [{ kind: "echo" }, { kind: "ink_shaft" }, { kind: "portal", chance: PORTAL_CHANCE }],
   },
   mistmere: {
     name: "Mistmere", tier: 3, flag: "adventure_spots", theme: "night", cols: 84, rows: 50, pond: "dusk", element: "dusk",
@@ -303,7 +305,7 @@ export const AREAS = {
       { id: "drowned", light: "night", weather: "rain", look: "flooded" },
     ],
     guardian: "mistmere", boss: "nasnas",
-    secrets: [{ kind: "ring" }, { kind: "half_jar" }],
+    secrets: [{ kind: "ring" }, { kind: "half_jar" }, { kind: "portal", chance: PORTAL_CHANCE }],
   },
   dungeon: {
     name: "Sunken dungeon", tier: 4, flag: "adventure_deep", theme: "dungeon", cols: 84, rows: 50, pond: null, element: "mixed",
@@ -323,7 +325,7 @@ export const AREAS = {
       { id: "dark", light: "dark", weather: "none", loop: true },
     ],
     guardian: "dungeon", boss: "mumbler",
-    secrets: [{ kind: "grate" }, { kind: "sluice" }],
+    secrets: [{ kind: "grate" }, { kind: "sluice" }, { kind: "plates", chance: 0.6 }, { kind: "portal", chance: PORTAL_CHANCE }],
   },
   fort: {
     name: "Old fort", tier: 4, flag: "adventure_deep", theme: "fortress", cols: 84, rows: 50, pond: null, element: "mixed",
@@ -343,7 +345,7 @@ export const AREAS = {
       { id: "night", light: "night", weather: "wind", loop: true },
     ],
     guardian: "fort", boss: "static",
-    secrets: [{ kind: "postern", guards: 3, guard: "shield_guard" }, { kind: "map_room" }],
+    secrets: [{ kind: "postern", guards: 3, guard: "shield_guard" }, { kind: "map_room" }, { kind: "plates", chance: 0.6 }, { kind: "portal", chance: PORTAL_CHANCE }],
   },
   mines: {
     name: "Echo mines", tier: 4, flag: "adventure_deep", theme: "cave", cols: 84, rows: 50, pond: null, element: "stone",
@@ -364,7 +366,7 @@ export const AREAS = {
       { id: "flooded", light: "dark", weather: "drips", look: "flooded" },
     ],
     guardian: "mines", boss: "blank_page",
-    secrets: [{ kind: "shaft", guards: 2, guard: "ore_slinger" }, { kind: "chalk" }],
+    secrets: [{ kind: "shaft", guards: 2, guard: "ore_slinger" }, { kind: "chalk" }, { kind: "portal", chance: PORTAL_CHANCE }],
   },
   archive: {
     name: "The Archive", tier: 5, flag: "adventure_archive", theme: "dungeon", cols: 84, rows: 50, pond: null, element: "all",
@@ -743,8 +745,12 @@ export function doorsFor(run, rand = Math.random, opts = {}) {
     const d = out[Math.floor(rand() * 2)];
     d.fogged = true; d.chests = DOORS.chests + DOORS.fogChests; d.guardianX = DOORS.fogGuardian;
   }
+  // a fog portal woken in this area (advsecrets.js): one more road, to its hidden place, with nothing to pay
+  const portal = r.portal && AREAS[r.portal] && AREAS[r.portal].hidden && !seen.has(r.portal) && areaOpen(r.portal, opts) && out.length && here.tier !== 0
+    ? { area: r.portal, portal: true, fogged: false, word: null, element: AREAS[r.portal].element, weather: AREAS[r.portal].weather, guardian: null, chests: DOORS.chests } : null;
+  if (portal) out.push(portal);
   let sealed = null;
-  const hidden = ["market", "steps"].filter((id) => areaOpen(id, opts) && !seen.has(id));
+  const hidden = ["market", "steps"].filter((id) => areaOpen(id, opts) && !seen.has(id) && !(portal && id === portal.area));
   if (!r.sealedShown && hidden.length && out.length && here.tier !== 0 && rand() < DOORS.sealedChance) {
     sealed = { area: hidden.length > 1 && rand() < 0.4 ? hidden[1] : hidden[0], cards: DOORS.sealedCards, word: null };
   }
