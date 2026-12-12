@@ -470,6 +470,7 @@ test("each secret is placed in the real engine, and opens onto a satchel of 1 re
   for (const [id, row] of Object.entries(AR.AREAS)) {
     if (row.built || !(row.secrets || []).length) continue;
     for (const s of row.secrets) {
+      if (s.kind === "mound") continue; // (a small find of letters, no satchel: its own test below)
       let placed = 0, opened = 0;
       for (const seed of [11, 12, 13]) {
         const a = areaX(id, seed);
@@ -489,6 +490,12 @@ test("each secret is placed in the real engine, and opens onto a satchel of 1 re
           for (const q of [...t.marks].sort((x, y) => x.n - y.n)) standAt(a, q);
           assert.ok(t.marks.every((q) => q.lit), `${id}/${s.kind}: all lit`);
           AB.step(a, 0.02);
+        } else if (t.kind === "stair") { // under the sea until the tide's ebb shows the steps
+          Object.assign(a.hazard.parts.tide, { state: "low", next: 60 });
+          standAt(a, t);
+          assert.equal(t.open, false, `${id}/stair: shut while the water covers it`);
+          Object.assign(a.hazard.parts.tide, { state: "ebb", until: 6 }); // (as the tide's own ebb: 12 s after a flood)
+          standAt(a, t);
         } else if (t.walk !== false) standAt(a, t); // a found place (or a guarded one with no guards to spawn)
         else { assert.ok(a.foes.some((f) => f.guard === t.id), `${id}/${s.kind}: guards stand round it`); for (const f of a.foes.filter((o) => o.guard === t.id)) { f.hp = 0; } continue; }
         if (t.open) { opened++; assert.equal(prize.hidden, false, `${id}/${s.kind}: the satchel shows`); }
@@ -509,4 +516,22 @@ test("the tide's foam is turned to face the land on each dry side of a flooded t
   const hz = HZD({ ctx, want: (f) => (/tide_foam/.test(f) ? { width: 64, height: 16 } : null) });
   hz.ground({ tide: { state: "flood", low: [4], up: 0 }, cols: 3, cues: [] }, 1000); // (one tile, land all round)
   assert.deepEqual(angles.sort((a, b) => a - b), [-90, 0, 90, 180]);
+});
+
+test("Lantern bay's sand mounds: walking onto one digs it open on a few of this run's letters, and nothing else", () => {
+  let dug = 0;
+  for (const seed of [11, 12, 13]) {
+    const a = areaX("shore", seed);
+    const ms = a.things.filter((x) => x.kind === "mound" && x.secret);
+    assert.ok(ms.length >= 2, `seed ${seed}: mounds placed (${ms.length})`);
+    assert.equal(ms.filter((m) => m.first).length, 1, "only the first tells the player");
+    for (const m of ms) assert.ok(["sand", "wet_sand"].includes(a.ground.terrainAt(a.map, m.x, m.y).id), "on sand");
+    assert.ok(!a.things.some((x) => ms.some((m) => x.in === m.id)), "no satchel behind a mound");
+    const before = a.drops.filter((d) => d.kind === "letters").length;
+    standAt(a, ms[0]);
+    assert.ok(ms[0].open, "dug open");
+    assert.ok(a.drops.filter((d) => d.kind === "letters").length > before || a.run.letters > 0, "letters dropped");
+    dug++;
+  }
+  assert.equal(dug, 3);
 });

@@ -26,6 +26,7 @@
 //   guarded  beat the guards round it (the area's own locals); with none to spawn, walking onto it opens it
 // SECRET_LINES[kind] = {near, open, step?, wrong?}: the screen's hint lines, in English for t().
 import { AREA_FOES, FOES } from "./advfoes.js";
+import { tideState } from "./advhazards.js";
 
 export const SECRET_KINDS = {
   /** A bramble tunnel hiding a satchel: its Thornhogs beaten, the brambles wither and the satchel is there to open. */
@@ -146,6 +147,33 @@ function chain(kind, { n = 3, ordered = false, mark = "cairn", spread = [70, 150
     touch: (ctx) => !!ctx.t.done,
   };
 }
+/** A tile at the sea's edge for the sunken stair: shallow water with dry ground beside it, away from the start and the
+ * other secrets, where a creature can stand. Found from the map itself: the tide is made after the secrets. */
+function edgeSpot(ctx) {
+  const api = ctx.api, map = ctx.a && ctx.a.map, T = api.tile;
+  if (!map || !map.cols) return null;
+  const id = (x, y) => { const g = api.terrainAt(x, y); return g ? g.id : null; };
+  const dry = new Set(["sand", "wet_sand", "shingle"]);
+  const m = api.me, all = [];
+  for (let ty = 2; ty < map.rows - 2; ty++) for (let tx = 2; tx < map.cols - 2; tx++) {
+    const x = (tx + 0.5) * T, y = (ty + 0.5) * T;
+    if (id(x, y) !== "shallows" || !api.canStand(x, y)) continue;
+    if (![[T, 0], [-T, 0], [0, T], [0, -T]].some(([dx, dy]) => dry.has(id(x + dx, y + dy)))) continue;
+    if (m && Math.hypot(m.x - x, m.y - y) < 260) continue;
+    if (ctx.a.things.some((t) => Math.hypot(t.x - x, t.y - y) < 160)) continue;
+    all.push({ x, y });
+  }
+  return all.length ? all[Math.floor(api.rand() * all.length)] : null;
+}
+/** Sand for a Lampshell's mound: a quiet spot on (wet) sand, away from the other secrets. */
+function sandSpot(api) {
+  for (let k = 0; k < 30; k++) {
+    const p = api.spotAt({ min: 200, quiet: true, apart: 120 });
+    const g = p && api.terrainAt(p.x, p.y);
+    if (g && (g.id === "sand" || g.id === "wet_sand")) return p;
+  }
+  return null;
+}
 function guarded(kind, { n = 2, mark = "cave" } = {}) {
   return {
     place(ctx) {
@@ -170,6 +198,38 @@ function AREA_SECRETS() {
     // Lantern bay shore: light the old beacon chain; Lou's boat, the Little Gull, wrecked on the rocks
     beacon: chain("beacon", { n: 4, mark: "beacon_cairn" }),
     wreck: find("wreck", { prop: ["little_gull", "wreck_rock", "rowboat"], mark: "hold" }),
+    // the sunken stair into the Old Harbour's customs cellar: under the sea except while the tide's ebb pulls it back
+    // (about every 90 s, advhazards.js); walking down the wet steps then finds a satchel. No clock: the ebb comes again.
+    stair: {
+      place(ctx) {
+        const at = edgeSpot(ctx);
+        if (!at) return null;
+        const t = ctx.api.addThing({ kind: "stair", x: at.x, y: at.y, r: NEAR, dry: false });
+        prize(ctx.api, t);
+        return t;
+      },
+      near: () => true,
+      // (with no tide to wait for, a test map or a hazard switched off, the steps are always showing)
+      tick(ctx) { ctx.t.dry = !ctx.a || !ctx.a.hazard || tideState(ctx.a.hazard) === "ebb"; },
+      touch: (ctx) => (!ctx.a || !ctx.a.hazard || tideState(ctx.a.hazard) === "ebb") && close(ctx.api, ctx.t, ctx.t.r),
+    },
+    // Lampshells' sand mounds (a crab once buried there): walking onto one digs it open on a few letters (this run's
+    // own, as a beaten foe's: never anything from outside the run). Only the first tells the player.
+    mound: {
+      place(ctx) {
+        let first = null;
+        for (let k = 0; k < (ctx.s.n || 3); k++) {
+          const at = sandSpot(ctx.api);
+          if (!at) break;
+          const t = ctx.api.addThing({ kind: "mound", x: at.x, y: at.y, r: NEAR, first: !first });
+          first = first || t;
+        }
+        return first;
+      },
+      near: (ctx) => !!ctx.t.first,
+      touch: (ctx) => close(ctx.api, ctx.t, ctx.t.r),
+      open(ctx) { ctx.api.drop("letters", Math.max(1, Math.round(4 * Math.max(1, ctx.api.fog || 1) ** 1.15)), { x: ctx.t.x, y: ctx.t.y + 4 }); },
+    },
     // Ember springs: a lava tube kept by its toads; the potters' kiln still warm
     lava_tube: guarded("lava_tube", { n: 2, mark: "tube" }),
     kiln: find("kiln", { prop: ["kiln", "jar_stack"], mark: "kiln" }),
@@ -202,6 +262,8 @@ function AREA_SECRETS() {
 export const SECRET_LINES = {
   beacon: { near: "Old beacon cairns stand cold along this shore.", step: "A cairn catches light.", open: "The beacon chain burns again! Something washed up where it points." },
   wreck: { near: "The wreck creaks. Something rattles in its hold.", open: "The Little Gull's hold opens: Lou left a satchel here." },
+  stair: { near: "Stone steps go down under the water here. Wait for the tide to pull back.", open: "The tide pulls back: down the wet steps, a satchel in the old customs cellar." },
+  mound: { near: "A sand mound: a Lampshell buried something here. Walk over the mounds to dig.", open: "You dig out the mound: loose letters!" },
   lava_tube: { near: "Warm air breathes from a crack in the rock. Something guards it.", open: "The way into the lava tube is clear: a satchel waits inside." },
   kiln: { near: "The potters' kiln is still warm.", open: "Behind the kiln's door: a satchel, kept dry." },
   bells: { near: "Watch bells, and a slate carved with marks. Ring them in its order.", step: "The bell rings true.", wrong: "That bell isn't next. Look at the marks and try another.", open: "The bells ring together: the watch remembers, and leaves you a satchel." },

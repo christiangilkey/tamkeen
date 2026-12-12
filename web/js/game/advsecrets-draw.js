@@ -59,7 +59,36 @@ const glint = {
   },
 };
 
+/** A picture from adventure/things/ in square cells side by side, its feet at (x, y); or null if it hasn't loaded. */
+function cell(g, want, file, size, i, x, y) {
+  const img = want(`adventure/things/${file}.png`);
+  if (!img) return false;
+  const n = Math.max(1, Math.round(img.width / size));
+  g.drawImage(img, Math.min(n - 1, i) * size, 0, size, size, Math.round(x - size / 2), Math.round(y - size / 2), size, size);
+  return true;
+}
+/** The sunken stair: under the water (1), wet steps while the tide's ebb shows them (2), open on the cellar's lamp (3). */
+const stair = {
+  layer: "under",
+  draw(g, t, now, want) {
+    if (cell(g, want, "sunken_stair", 32, t.open ? 2 : t.dry ? 1 : 0, t.x, t.y)) return;
+    const x = Math.round(t.x), y = Math.round(t.y);
+    g.fillStyle = t.open ? C.gold : t.dry ? C.dark : rgba(C.ink, 0.45);
+    for (let k = 0; k < 3; k++) g.fillRect(x - 10 + k * 2, y - 8 + k * 5, 20 - k * 4, 4);
+  },
+};
+/** A Lampshell's sand mound: whole (1), dug open with a glint (2). */
+const mound = {
+  layer: "under",
+  draw(g, t, now, want) {
+    if (cell(g, want, "dug_mound", 16, t.open ? 1 : 0, t.x, t.y)) return;
+    g.fillStyle = t.open ? C.dark : C.chalk;
+    g.beginPath(); g.ellipse(Math.round(t.x), Math.round(t.y), 6, 3, 0, 0, Math.PI * 2); g.fill();
+  },
+};
+
 export const DRAW = {
+  stair, mound,
   beacon: chain, bells: chain, echo: chain, ring: chain, sluice: chain, map_room: chain, chalk: chain,
   wreck: glint, kiln: glint, ink_shaft: glint, half_jar: glint, grate: glint, desk: glint, wash: glint,
   lava_tube: glint, cairn: glint, postern: glint, shaft: glint,

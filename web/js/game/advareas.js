@@ -85,8 +85,8 @@ export const AREA_PROPS = {
   // the drowned Old Harbour (the World Bible 4.1: the tower itself stands across the water, in the cove)
   old_harbour: P("The drowned Old Harbour", 64, 80, 4, "statue", { landmark: true, drawn: true }),
   // placed by their secrets, not scattered: the beacon chain's four cairns (alt: lit) and Lou's wreck, the Little Gull
-  beacon_cairn: P("Beacon cairn", 16, 32, 1, "stalagmite", { alt: true, area: "shore", secret: "beacon" }),
-  little_gull: P("The Little Gull, Lou's wreck", 64, 32, 4, "log_fallen", { area: "shore", secret: "wreck" }),
+  beacon_cairn: P("Beacon cairn", 16, 32, 1, "stalagmite", { alt: true, area: "shore", secret: "beacon", drawn: true }),
+  little_gull: P("The Little Gull, Lou's wreck", 64, 32, 4, "log_fallen", { area: "shore", secret: "wreck", drawn: true }),
   // Ember springs: "ash and steam"
   crag: P("Crag", 32, 32, 2, "rock_big_cracked", { variants: 2, breaks: "stone" }),
   basin_rim: P("Basin rim", 32, 16, 2, "rock_big_flat"),
@@ -202,7 +202,7 @@ export const AREAS = {
       { id: "night", light: "night", weather: "rain", loop: true },
     ],
     guardian: "shore", boss: "tide_leviathan",
-    secrets: [{ kind: "beacon" }, { kind: "wreck" }],
+    secrets: [{ kind: "beacon" }, { kind: "wreck" }, { kind: "stair" }, { kind: "mound", n: 3 }],
   },
   willow: { // (built by the engine lead: battlemap.js theme "willow", advbattle.js; listed here so doors and the run can name it)
     name: "Willow falls", tier: 1, flag: "adventure", theme: "willow", cols: 84, rows: 50, pond: "grove", element: "grove",
