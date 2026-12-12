@@ -59,8 +59,8 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 | 6 Guardian items, 16 px + 32 px | adv-items | done (637ffb4ab) |
 | 6 relics, 16 px + 32 px | adv-items | done (de5609ac6) |
 | 6 Fog-touched items | adv-items | done (dd397db68) |
-| 5 Echo items | adv-items | drawing |
-| HUD: letter counter, fog clock (7 frames), Item book button | adv-items | waiting |
+| 5 Echo items | adv-items | done (2e68d41c2) |
+| HUD: letter counter, fog clock (7 frames), Item book button | adv-items | drawing |
 
 ## 3. Lantern bay shore
 
