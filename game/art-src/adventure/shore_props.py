@@ -599,6 +599,226 @@ SAND_MOUND = [                                      # where a Lampshell has dug 
 ]
 
 
+# ================================================================ the shore's secret pieces (brief section 1, "Placed by
+# its secrets" and "Secret entrance"). Props keep the props' rules (outline, shadow); the dug mound matches the decals.
+FIRE = {"o": "#cd683d", "O": "#e6904e", "y": "#fbb954", "Y": "#f9c22b", "w": "#fbff86"}
+FLAME = ["...oO..oO...", "...OyO.Oo...", "..oOyOOyO...", "..OyYyyYOo..", "..OyYwwYyO..",
+         "..OyYwwYyO.."]                                         # the beacon's fire, rows 1-6 over its basket
+
+
+# --- prop_beacon_cairn: 16 x 32, 2 looks. A cairn of five sea stones with an iron fire-basket on top, the old
+# beacon the keepers lit for the boats. Look 1: cold, charred logs and grey ash in the basket, kelp thrown over the
+# stones. Look 2: lit, a fire burning, its light warming the basket's rim and the top stone.
+def beacon_cairn(look):
+    g, fixed = canvas(16, 32)
+    put = putter(g)
+    blob(put, [26, 24, 23, 23, 23, 23, 24, 26], 1, 28, "a")
+    blob(put, [24, 22, 21, 21, 22, 23, 25], 8, 28, "b")
+    blob(put, [19, 17, 16, 16, 16, 16, 16, 17, 18, 20], 3, 22, "c")
+    blob(put, [13, 12, 11, 11, 12, 13], 5, 15, "d")
+    for x in range(4, 12):
+        put(x, 7, "I")                                                # the basket's rim
+    for y in (8, 9):
+        for x in (4, 7, 8, 11):
+            put(x, y, "I")                                            # its bars
+    for x in range(5, 11):
+        put(x, 10, "I")                                               # its bowl
+    for y in (8, 9):
+        for x in (5, 6, 9, 10):
+            put(x, y, "L")                                            # what is inside, between the bars
+    if look == 0:
+        for x, y, c in ((5, 8, "#45293f"), (6, 8, "#694f62"), (9, 8, "#625565"), (10, 8, "#45293f"),
+                        (5, 9, "#2e222f"), (6, 9, "#45293f"), (9, 9, "#45293f"), (10, 9, "#2e222f"),
+                        (6, 7, "#7f708a"), (9, 7, "#9babb2")):
+            fixed[(x, y)] = c                                         # charred logs, a little grey ash on the rim
+        for x, y, n in ((2, 21, 4), (3, 19, 3), (12, 17, 4), (13, 22, 4)):
+            for k in range(n):
+                put(x + (k > 1 and k % 2), y + k, "K")                # kelp the storms threw over it
+    else:
+        for r, row in enumerate(FLAME):
+            for i, ch in enumerate(row):
+                if ch != ".":
+                    put(2 + i, r + 1, "F")
+                    fixed[(2 + i, r + 1)] = FIRE[ch]
+        for x, y, c in ((5, 8, "#f9c22b"), (6, 8, "#fbb954"), (9, 8, "#fbb954"), (10, 8, "#e6904e"),
+                        (5, 9, "#e6904e"), (6, 9, "#cd683d"), (9, 9, "#cd683d"), (10, 9, "#9e4539")):
+            fixed[(x, y)] = c                                         # the embers seen between the bars
+        for x in range(4, 12):
+            if (x, 7) not in fixed:
+                fixed[(x, 7)] = "#cd683d" if x % 3 else "#e6904e"     # the rim hot from the fire
+        for x, y in ((7, 11), (8, 11), (6, 12), (9, 12)):
+            fixed[(x, y)] = "#e6904e" if y == 11 else "#cd683d"       # firelight on the top stone
+        for x, y in ((5, 16), (6, 16), (8, 16), (9, 16)):
+            fixed[(x, y)] = "#9e4539"                                 # and a warm edge on the one below
+    rows = ["".join(r) for r in g]
+    barnacles(fixed, g, [(x, y) for x, y in ((2, 27), (4, 26), (10, 26), (12, 27), (13, 25)) if rows[y][x] in "ab"])
+    parts = dict(a=(STONE, 1, 1.0, 0.6), b=(STONE, 2, 1.0, 0.6), c=(STONE, 2, 1.0, 0.6), d=(STONE, 2, 1.0, 0.6),
+                 I=(IRON, 1, 0.5, 0), L="#2e222f", K=(KELP, 1, 0.8, 0.5), F="#e6904e")
+    return render((g, fixed, (8.6, 29.4, 7.0, 1.6)), parts, "FKILdcba")
+
+
+# --- prop_little_gull: 64 x 32, footprint 4. The Little Gull, Lou's fishing boat, wrecked on the flats: a navy hull
+# with a red strake, sunk to the waterline in the sand and listing, its side stove in amidships (dark inside, the
+# ribs showing), the mast snapped and leaning with a rag of sail on its spar, a white gull painted on the bow.
+HULL2 = "2e222f 323353 484a77 4d65b4"
+
+
+def little_gull():
+    g, fixed = canvas(64, 32)
+    put = putter(g)
+    rim = {}
+    for x in range(3, 59):
+        t = (x - 3) / 55
+        rim[x] = round(16 - 8 * t ** 1.8)
+        bot = 27 - max(0, 9 - x) // 2 if x <= 46 else round(27 - (x - 46) ** 1.5 * 0.33)
+        for y in range(rim[x], bot + 1):
+            put(x, y, "H")
+        put(x, rim[x] - 1, "G")                                       # the gunwale
+    for y in range(7, 11):
+        put(59, y, "G")                                               # the stem post at the bow
+    put(60, 7, "G")
+    hole = {}
+    for x in range(25, 34):                                           # stove in amidships
+        hole[x] = rim[x] + 5 + (_h(x, 3) < 45) + (x in (28, 29, 30))
+        for y in range(rim[x], hole[x] + 1):
+            put(x, y, "u")
+    for x in (27, 30, 33):
+        for y in range(rim[x] - 1, hole[x] + 1):
+            put(x, y, "W")                                            # the ribs
+    for x, y in ((24, rim[24] + 2), (25, rim[25] + 1), (34, rim[34] + 3)):
+        put(x, y, "H")                                                # splintered plank ends
+    mast = {}
+    for k in range(rim[36] - 3):                                      # the snapped mast, leaning back over the hole
+        x, y = 36 - k * 5 // 9, rim[36] - 1 - k
+        mast[y] = x
+        put(x, y, "M"); put(x + 1, y, "M")
+    for y in range(4, 13):                                            # a torn rag of sail hanging off it
+        for x in range(mast.get(y, 32) - 7 + (y - 4) // 2, mast.get(y, 32)):
+            if g[y][x] == "." and not (y >= 10 and _h(x, y, 5) < 50) and not (x < mast.get(y, 32) - 5 and y < 6):
+                put(x, y, "s")
+    rows = ["".join(r) for r in g]
+    for x in range(3, 59):
+        y = rim[x] + 2
+        if rows[y][x] == "H":
+            fixed[(x, y)] = "#9e4539"                                 # the red strake
+        if rows[y + 1][x] == "H":
+            fixed[(x, y + 1)] = "#6e2727"
+        for y in (rim[x] + 7, rim[x] + 11):
+            if y < 32 and rows[y][x] == "H":
+                fixed[(x, y)] = "#323353"                             # plank seams
+        for y in range(rim[x], 28):
+            if rows[y][x] == "H" and (x, y) not in fixed and _h(x, y, 9) < 3:
+                fixed[(x, y)] = "#966c6c"                             # paint flaked to bare wood
+    gy = rim[50] + 5
+    for x, y in ((49, gy), (50, gy + 1), (51, gy), (52, gy), (53, gy + 1), (54, gy)):
+        fixed[(x, y)] = "#ffffff"                                     # the painted gull on the bow
+    fixed[(51, gy + 1)] = fixed[(52, gy + 1)] = "#c7dcd0"
+    tide(fixed, g, 21, "H")
+    for x, y, n in ((8, rim[8] - 1, 5), (15, rim[15] - 1, 4), (40, rim[40] - 1, 6), (46, rim[46] - 1, 3)):
+        for k in range(n):
+            put(x + (k > 2 and k % 2), y + k, "g")                    # kelp over the gunwale
+    rows = ["".join(r) for r in g]
+    barnacles(fixed, g, [(x, y) for x, y in ((6, 25), (9, 26), (14, 24), (19, 26), (37, 25), (42, 26), (47, 24),
+                                             (51, 22), (55, 20), (11, 23)) if rows[y][x] == "H"])
+    droppings(fixed, g, [(25, rim[25] - 1), (44, rim[44] - 1), (min(mast.values(), default=30), min(mast))])
+    parts = dict(H=(HULL2, 2, 1.0, 0.15), G=(WOOD, 2, 0.6, 0.3), u="#2e222f", W=(WOOD, 1, 0.5, 0.3),
+                 M=(BLEACH, 2, 0.6, 0.3), s=("7f708a 9babb2 c7dcd0", 1, 0.6, 0.3), g=(KELP, 1, 0.8, 0.5))
+    return render((g, fixed, (31.0, 28.6, 29.0, 2.4)), parts, "gsMWGuH")
+
+
+# --- things/sunken_stair.png: 96 x 32, 3 frames of 32 x 32. Stone steps down into the Old Harbour's customs cellar,
+# seen from above in a rim of cut stone. 1: high tide, a dark square of water under ripples. 2: low tide, the wet
+# steps showing, a puddle and kelp on them. 3: open, a lantern's warm glow coming up from the doorway below.
+TREAD = ["#9babb2", "#7f708a", "#625565", "#3e3546"]
+RISER = ["#625565", "#3e3546", "#2e222f", "#2e222f"]
+
+
+def sunken_stair(f):
+    g, fixed = canvas(32, 32)
+    put = putter(g)
+    for y in range(6, 28):
+        for x in range(4, 28):
+            if 7 <= x <= 24 and 9 <= y <= 24:
+                put(x, y, "i")
+            else:
+                put(x, y, "R")
+    for x, y in ((4, 6), (27, 6), (4, 27), (27, 27)):
+        g[y][x] = "."                                                 # round the slab's corners
+    for y in range(6, 28):
+        for x in range(4, 28):
+            if g[y][x] == "R" and ((x in (12, 20) and y < 9) or (x in (11, 19) and y > 24) or
+                                   (y in (13, 19) and (x < 7 or x > 24))):
+                fixed[(x, y)] = MORTAR                                # the joints between the rim's blocks
+    steps = [(23, 24, 22), (20, 21, 19), (17, 18, 16), (14, 15, 13)]
+    for y in range(9, 25):
+        for x in range(7, 25):
+            c = "#2e222f"                                             # the doorway at the bottom of the flight
+            for k, (t0, t1, r) in enumerate(steps):
+                if t0 <= y <= t1:
+                    c = TREAD[k]
+                elif y == r:
+                    c = RISER[k]
+            if x <= 8 and y >= 13:
+                c = "#3e3546" if x == 8 else "#2e222f"                # the left wall, in its own shade
+            if x >= 23 and y >= 13:
+                c = "#7f708a" if x == 23 else "#625565"               # the right wall, catching the light
+            fixed[(x, y)] = c
+    if f == 0:                                                        # high tide: all under water
+        for y in range(9, 25):
+            for x in range(7, 25):
+                deep = y < 16
+                c = "#323353" if deep else ("#0b5e65" if fixed[(x, y)] in TREAD[:2] else "#323353")
+                if (y + (x // 6)) % 4 == 0 and _h(x, y, 1) < 70:
+                    c = "#0b8a8f"                                     # ripples
+                if (y + (x // 6)) % 4 == 0 and _h(x, y, 2) < 12:
+                    c = "#8ff8e2"
+                fixed[(x, y)] = c
+        ramp = WET
+    elif f == 1:                                                      # low tide: wet steps
+        for k, (t0, _t1, _r) in enumerate(steps[:3]):
+            for x in range(9, 23):
+                if _h(x, t0, 3) < 35:
+                    fixed[(x, t0)] = "#c7dcd0" if k == 0 else "#9babb2"   # wet glints on the step edges
+        for x, y in ((13, 18), (14, 18), (15, 18), (16, 18), (14, 17), (15, 17), (12, 18)):
+            fixed[(x, y)] = "#0b5e65"                                 # a puddle left on a step
+        fixed[(14, 17)] = "#0b8a8f"; fixed[(13, 18)] = "#0b8a8f"
+        for x, y, n in ((19, 14, 4), (10, 20, 3), (21, 21, 3)):
+            for k in range(n):
+                fixed[(x + (k % 2), y + k)] = "#676633" if k % 2 else "#a2a947"   # kelp on the steps
+        ramp = WET
+    else:                                                             # open: a lantern below
+        for y, w, c in ((10, 7.0, "#45293f"), (11, 7.0, "#45293f"), (12, 7.0, "#45293f"), (10, 3.5, "#6e2727"),
+                        (11, 3.5, "#6e2727"), (12, 3.5, "#6e2727"), (11, 2.5, "#9e4539"), (12, 2.5, "#9e4539"),
+                        (13, 3.5, "#6e2727"), (14, 4.0, "#cd683d"), (15, 3.0, "#9e4539"), (17, 2.5, "#9e4539")):
+            for x in range(9, 23):
+                if abs(x - 15.5) < w:
+                    fixed[(x, y)] = c                                 # warm light in the doorway, up the steps
+        for x, y, c in ((15, 10, "#3e3546"), (16, 10, "#3e3546"), (15, 11, "#fbff86"), (16, 11, "#f9c22b"),
+                        (15, 12, "#fbb954"), (16, 12, "#e6904e"), (14, 11, "#cd683d"), (17, 11, "#cd683d")):
+            fixed[(x, y)] = c                                         # the lantern itself, at the bottom
+        ramp = STONE
+    if f < 2:
+        tide(fixed, g, 25, "R", 4, 28)
+        barnacles(fixed, g, [(5, 22), (6, 26), (26, 21), (25, 26), (5, 10), (26, 8)])
+    parts = dict(R=(ramp, 2, 1.0, 0.6), i="#2e222f")
+    return render((g, fixed, None), parts, "iR")
+
+
+# --- things/dug_mound.png: 32 x 16, 2 frames of 16 x 16. A Lampshell's sand mound like the decals' (no outline):
+# 1 whole, its breathing hole on top; 2 dug open, sand thrown aside and something glinting in the hollow.
+DUG_KEY = dict(MOUND_KEY, y="#fbb954", Y="#e6904e", W="#ffffff")
+DUG_MOUND = [
+    ["................", "................", "................", "................", "................",
+     "......llm.......", "....lllhHmm.....", "...llllmmmmd....", "..llllmmmmmdd...", "..lmmmmmmmdddS..",
+     "...eeeeeeeeeSS..", ".....SSSSSSS....", "................", "................", "................",
+     "................"],
+    ["................", "................", "................", "................", ".l..........m...",
+     "......lm..l.....", "...lllmd.llmd...", "..llmeHHHHemd...", "..lmeHHyHHHedd..", "..lmeHHWYHHedS..",
+     "...eemmddmmeSS..", ".....SSSSSSS....", "................", "................", "................",
+     "................"],
+]
+
+
 # ================================================================ Effects (web/game-art/adventure/fx/), like fx_v2.py:
 # no outline, a few fixed see-through steps (80 b0 60 40). Plans plans/fx_<name>_<n>.txt.
 def fx_blank(W, H):
@@ -697,6 +917,13 @@ PROPS = {
                               f"Broken lantern, cell {k + 1} of 4") for k, r in enumerate(BROKEN_LANTERN)],
     "decal_sand_mound": [(f"decal_sand_mound_{k + 1}", typed(r, MOUND_KEY), f"Lampshell sand mound, cell {k + 1} of 4")
                          for k, r in enumerate(SAND_MOUND)],
+    "prop_beacon_cairn": [(f"prop_beacon_cairn_{k + 1}", beacon_cairn(k), ["Beacon cairn, cold", "Beacon cairn, lit"][k])
+                          for k in (0, 1)],
+    "prop_little_gull": [("prop_little_gull_1", little_gull(), "The Little Gull, Lou's wreck")],
+    "thing_sunken_stair": [(f"thing_sunken_stair_{f + 1}", sunken_stair(f),
+                            ["Sunken stair: high tide", "Sunken stair: low tide", "Sunken stair: open"][f]) for f in range(3)],
+    "thing_dug_mound": [(f"thing_dug_mound_{k + 1}", typed(r, DUG_KEY), ["Lampshell mound", "Lampshell mound, dug open"][k])
+                        for k, r in enumerate(DUG_MOUND)],
 }
 
 if __name__ == "__main__":
