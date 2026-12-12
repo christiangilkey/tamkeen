@@ -93,6 +93,20 @@ export const COVE_PIECES = [
  * keeper's window (px in the cove), and where a tap finds it. */
 export const LIGHTHOUSE = { x: 604, y: 144, w: 72, h: 120, lamp: { x: 583, y: 38 }, window: { x: 616, y: 106 }, rect: [568, 24, 602, 140] };
 
+// ---------- the cove alive (prototype "cove_life"; the owner's Decision 5, 2026-12-12: all of the "livelier" ideas,
+// decision-pictures/lantern-cove-livelier-ideas.png; the ones without new art first: smoke, the boat, the waves) ----------
+/** The chimneys that smoke: the piece, and the chimney's middle in px from the picture's left (its top is the
+ * picture's top row). */
+export const CHIMNEYS = [["tall_house", 35], ["cottage", 8], ["long_house", 16], ["long_house", 43], ["hill_house", 34], ["tiny_hut", 22], ["balcony_house", 41], ["stilt_house", 33]];
+/** Where each chimney's smoke starts (cove px), and its house's foot (the smoke is drawn just after the house). */
+export const chimneyTops = () => CHIMNEYS.map(([id, dx]) => {
+  const p = COVE_PIECES.find((q) => q.id === id);
+  return p && { x: Math.round(p.x - p.w / 2) + dx, y: p.y - p.h, foot: p.y };
+}).filter(Boolean);
+/** The beach's edge, where the waves wash up and draw back: the sand meets the shallows at x (cove px), from y0 to y1;
+ * `reach` how far up the sand a wave comes. */
+export const SHORE = { x: 533, y0: 0, y1: 95, reach: 5 };
+
 /** Where its feet may be in the cove; where it comes in from the village (the top of the path, column 3) and walks to. */
 export const COVE_WALK = { x0: 8, x1: COVE_W - 8, y0: 20, y1: H - 4 };
 export const COVE_IN = { x: 3 * TILE + 8, y: 6 };

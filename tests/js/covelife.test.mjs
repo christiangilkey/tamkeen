@@ -1,0 +1,79 @@
+// Lantern Cove comes alive (prototype "cove_life": game/glyphcove.js CHIMNEYS, SHORE; game/glyphcove-ui.js). The owner's
+// Decision 5, 2026-12-12: all of the "livelier" ideas (decision-pictures/lantern-cove-livelier-ideas.png), the ones that
+// need no new art first: smoke from the chimneys, the boat bobbing with ripples, the waves on the beach.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { inflateSync } from "node:zlib";
+import { PROTOTYPES } from "../../web/js/prototype.js";
+import { CHIMNEYS, COVE_PIECES, SHORE, chimneyTops, coveMap } from "../../web/js/game/glyphcove.js";
+
+/** A PNG's alpha at a pixel (8-bit RGBA or RGB, as Aseprite saves them; the reader in room.test.mjs). */
+function PNG(url) {
+  const buf = readFileSync(url);
+  let pos = 8, w = 0, h = 0, type = 0;
+  const idat = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos), kind = buf.toString("ascii", pos + 4, pos + 8), data = buf.subarray(pos + 8, pos + 8 + len);
+    if (kind === "IHDR") { w = data.readUInt32BE(0); h = data.readUInt32BE(4); type = data[9]; }
+    else if (kind === "IDAT") idat.push(data);
+    pos += 12 + len;
+  }
+  const ch = type === 6 ? 4 : 3;
+  const raw = inflateSync(Buffer.concat(idat));
+  const stride = w * ch, rows = [], prev = new Uint8Array(stride);
+  for (let y = 0; y < h; y++) {
+    const row = new Uint8Array(stride), f = raw[y * (stride + 1)];
+    for (let x = 0; x < stride; x++) {
+      const v = raw[y * (stride + 1) + 1 + x], a = x >= ch ? row[x - ch] : 0, b = prev[x], c = x >= ch ? prev[x - ch] : 0;
+      const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+      row[x] = (v + [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f]) & 255;
+    }
+    rows.push(row);
+    prev.set(row);
+  }
+  return { width: w, height: h, alpha: (x, y) => (ch === 4 ? rows[y][x * 4 + 3] : 255) };
+}
+const UI = readFileSync(new URL("../../web/js/game/glyphcove-ui.js", import.meta.url), "utf8");
+
+test("a prototype of its own, not released", () => {
+  assert.ok(PROTOTYPES.cove_life);
+  assert.equal(PROTOTYPES.cove_life.released, false);
+  assert.match(UI, /const life = feature\("cove_life"\)/);
+  assert.match(UI, /if \(life\) \{/);
+});
+
+test("smoke rises from each chimney's top: a chimney's middle is drawn in its house's top row", () => {
+  assert.equal(chimneyTops().length, CHIMNEYS.length);
+  for (const [id, dx] of CHIMNEYS) {
+    const p = COVE_PIECES.find((q) => q.id === id);
+    assert.ok(p, id);
+    const pic = PNG(new URL(`../../web/game-art/cove/${id}.png`, import.meta.url));
+    assert.ok(pic.alpha(dx, 0) > 0, `${id}: its chimney at ${dx} reaches the picture's top`);
+    for (let f = 0; f < p.frames; f++) assert.ok(pic.alpha(f * p.w + dx, 0) > 0, `${id}: the chimney in frame ${f} too`);
+  }
+  for (const c of chimneyTops()) assert.ok(c.x >= 0 && c.x < 640 && c.y >= 0, JSON.stringify(c));
+});
+
+test("the waves wash along the beach's edge: sand up the beach, shallows past the foam", () => {
+  const m = coveMap();
+  const tile = (px, py) => m.tiles[Math.floor(py / 16) * m.cols + Math.floor(px / 16)];
+  for (let y = SHORE.y0; y <= SHORE.y1; y += 4) {
+    assert.equal(tile(SHORE.x - SHORE.reach - 8, y), "sand", `sand above the foam at y ${y}`);
+    assert.equal(tile(SHORE.x + 4, y), "shallows", `water below it at y ${y}`);
+  }
+});
+
+test("nothing moves with reduce motion on, and the boat stays put then", () => {
+  assert.match(UI, /const life = feature\("cove_life"\), still = calm\(\)/);
+  assert.match(UI, /const dy = afloat && !still \?/);
+  assert.match(UI, /if \(afloat && !still\) out\.push/);
+  assert.match(UI, /const k = still \? \(i \+ 0\.5\) \/ n :/);
+  assert.match(UI, /const s = still \? 0\.5 :/);
+  assert.match(UI, /const t = still \? 0 :/);
+});
+
+test("smoke thickens in the evening and in autumn and winter", () => {
+  assert.match(UI, /const thick = night \|\| \["autumn", "winter"\]\.includes\(seasonOf\(\)\)/);
+  assert.match(UI, /const n = thick \? 6 : 4/);
+});

@@ -7,9 +7,15 @@
 // and after dark its beam sweeps slowly over the bay. On the first visit after the chapter, the moment: a spark climbs
 // the tower, the lamp catches, the beam sweeps once round. With "reduce motion" the beam holds still and the moment is
 // skipped.
+//
+// The cove alive (prototype "cove_life"; the owner's Decision 5, 2026-12-12): smoke from the chimneys (thicker in the
+// evening and in autumn and winter), the boat bobbing at its mooring with ripples round it, and the waves washing up
+// the beach and drawing back. With "reduce motion" all of it holds still.
 
+import { feature } from "../prototype.js";
 import { calm, glows } from "./daylight-ui.js";
-import { COVE_PIECES, LIGHTHOUSE } from "./glyphcove.js";
+import { seasonOf } from "./farm.js";
+import { COVE_PIECES, LIGHTHOUSE, SHORE, chimneyTops } from "./glyphcove.js";
 
 /** Windows lit from this much dark on (the evening; daylight.js darkAt). */
 const LIT_FROM = 0.2;
@@ -20,11 +26,20 @@ const CATCH = 0.55;
  * and the lighthouse (`lit`: the chapter reached; `k`: how far through its moment, 1 when done). */
 export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0 }) {
   const night = dark >= LIT_FROM;
+  const life = feature("cove_life"), still = calm();
   for (const p of COVE_PIECES) {
     const pic = img(`cove/${p.id}.png`);
     if (!pic) continue;
     const frame = p.frames === 2 && night ? 1 : 0;
-    out.push({ y: p.y - 1, draw: () => ctx.drawImage(pic, frame * p.w, 0, p.w, p.h, Math.round(p.x - p.w / 2), p.y - p.h, p.w, p.h) });
+    const afloat = life && p.id === "boat";
+    const dy = afloat && !still ? Math.floor(now / 900) % 2 : 0; // (a pixel up and down at its mooring)
+    if (afloat && !still) out.push({ y: p.y - 2, draw: () => ripples(ctx, p, now) });
+    out.push({ y: p.y - 1, draw: () => ctx.drawImage(pic, frame * p.w, 0, p.w, p.h, Math.round(p.x - p.w / 2), p.y - p.h + dy, p.w, p.h) });
+  }
+  if (life) {
+    const thick = night || ["autumn", "winter"].includes(seasonOf());
+    for (const c of chimneyTops()) out.push({ y: c.foot - 0.5, draw: () => smoke(ctx, c, now, thick, still) });
+    out.push({ y: -1, draw: () => waves(ctx, now, still) }); // (on the sand, under everything standing)
   }
   const tower = img("cove/lighthouse.png");
   if (tower) {
@@ -39,6 +54,47 @@ export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0
       }
     } });
   }
+}
+
+/** A thread of smoke from a chimney (as the village's, habitat.js): puffs rising, drifting and fading; more of them
+ * and thicker when `thick`; still puffs with "reduce motion". */
+function smoke(ctx, c, now, thick, still) {
+  const n = thick ? 6 : 4, a0 = thick ? 0.7 : 0.5;
+  for (let i = 0; i < n; i++) {
+    const k = still ? (i + 0.5) / n : ((now / 2600) + i / n) % 1;
+    ctx.fillStyle = `rgba(230, 226, 236, ${(a0 * (1 - k)).toFixed(2)})`;
+    const px = Math.round(c.x + Math.sin(k * 5 + i) * 2 + k * 8), py = Math.round(c.y - 1 - k * 26), r = 1 + Math.round(k * 3);
+    ctx.fillRect(px - r, py - r + 1, r * 2, r * 2 - 2);
+    ctx.fillRect(px - r + 1, py - r, r * 2 - 2, r * 2);
+  }
+}
+
+/** Rings of ripples round the moored boat: short light dashes at its waterline, sliding out and fading. */
+function ripples(ctx, p, now) {
+  for (let r = 0; r < 2; r++) {
+    const k = ((now / 2400) + r / 2) % 1;
+    const half = Math.round(p.w / 2 + 1 + k * 8), wide = Math.round(8 + k * 14);
+    ctx.fillStyle = `rgba(214, 240, 255, ${(0.7 * (1 - k)).toFixed(2)})`;
+    ctx.fillRect(p.x - half - 3, p.y - 4, 3, 1); // (off the stern and the bow)
+    ctx.fillRect(p.x + half, p.y - 4, 3, 1);
+    ctx.fillRect(p.x - wide, p.y + 1 + Math.round(k * 2), 5, 1); // (below the hull)
+    ctx.fillRect(p.x + wide - 5, p.y + 1 + Math.round(k * 2), 5, 1);
+  }
+}
+
+/** The waves at the beach's edge (glyphcove.js SHORE): a line of foam washing up the sand and drawing back, a fainter
+ * one behind it, and the wet sand it leaves darker for a moment. */
+function waves(ctx, now, still) {
+  const s = still ? 0.5 : (Math.sin(now / 1500) + 1) / 2; // (0: drawn back, 1: as far up the sand as it comes)
+  const x0 = SHORE.x - Math.round(s * SHORE.reach);
+  const wob = (y, t) => Math.round(Math.sin(y * 0.45 + t) * 1.2);
+  const t = still ? 0 : now / 1100;
+  ctx.fillStyle = `rgba(120, 92, 60, ${(0.22 * (1 - s)).toFixed(2)})`; // (the wet sand, as the wave draws back)
+  for (let y = SHORE.y0; y <= SHORE.y1; y += 2) ctx.fillRect(SHORE.x - SHORE.reach + wob(y, t), y, SHORE.reach - Math.round(s * SHORE.reach), 2);
+  ctx.fillStyle = "rgba(244, 250, 255, 0.85)";
+  for (let y = SHORE.y0; y <= SHORE.y1; y++) ctx.fillRect(x0 + wob(y, t), y, 2, 1);
+  ctx.fillStyle = "rgba(244, 250, 255, 0.35)";
+  for (let y = SHORE.y0; y <= SHORE.y1; y += 2) ctx.fillRect(x0 + 3 + wob(y, t + 1.3), y, 1, 1);
 }
 
 /** The beam's direction (radians, 0 = east, sweeping round), slow and steady; still with "reduce motion". */
