@@ -39,7 +39,7 @@
 /* "Paste an Instagram reel link": the box takes the row's width beside its button. */
 .reel-paste { gap: var(--s-8); }
 .reel-paste input { flex: 1; min-width: 0; }
-/* "1. Choose a collection": the drop-down list of collection names, and the button that fills it. */
+/* "Choose a collection": the drop-down list of collection names, and the button that fills it. */
 .reel-collrow { gap: var(--s-8); flex-wrap: wrap; align-items: center; }
 .reel-collrow select { flex: 1 1 220px; min-width: 0; max-width: 460px; min-height: 36px; }
 /* The "sign in to Instagram" notice in the right half of the player's bar (see askSignIn in reels.js). */
