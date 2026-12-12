@@ -45,7 +45,8 @@ const me = (a) => a.inst.mine[a.inst.me];
 /** Whether a creature stands half inside a prop or a wall (its foot box doesn't fit, so none of its steps can): a sign
  * of a push that didn't check the whole foot box. Counted as "wedged" in the results. */
 const picking = (near) => !!near && (near.kind === "cart-pick" || near.kind === "pick"); // (a cart showing its three; "pick" in the areas team's next advbattle)
-const wanted = (kind) => (SATCHELS_ONLY ? kind === "satchel" : CH.isChest({ kind }) && !SKIP_CHESTS.includes(kind));
+// (a puzzle chest, `loot: false`: word stones, the lantern chain, costs a card and gives no item or letters; left shut)
+const wanted = (kind) => (SATCHELS_ONLY ? kind === "satchel" : CH.isChest({ kind }) && !SKIP_CHESTS.includes(kind) && (CH.CHEST_KINDS[kind] || {}).loot !== false);
 const wedged = (a, c) => { const G = a.inst.ground, M = a.inst.map, W = { type: c.type, species: c.species };
   return [[-6, -4], [5.99, -4], [-6, 3.99], [5.99, 3.99]].some(([dx, dy]) => !G.canStand(M, c.x + dx, c.y + dy, W)); };
 
