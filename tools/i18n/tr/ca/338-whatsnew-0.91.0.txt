@@ -1,0 +1,3 @@
+# What is new in v0.91.0 (web/js/whatsnew.js).
+4abb17e4	Els caps de ràtzia són un 30% més fàcils, i els botons de moviment de les batalles són més clars i caben als mòbils estrets
+702f8bdd	El significat d'una targeta ja no delata la paraula, i les paraules llargues de les targetes s'encongeixen per cabre

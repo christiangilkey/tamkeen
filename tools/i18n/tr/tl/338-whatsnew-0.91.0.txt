@@ -1,0 +1,3 @@
+# What is new in v0.91.0 (web/js/whatsnew.js).
+4abb17e4	Mga 30% nang mas madali ang mga raid boss, at mas malinaw na ang mga button ng galaw sa laban at kasya na sa makikitid na telepono
+702f8bdd	Hindi na ibinubunyag ng kahulugan sa card ang salita, at lumiliit ang mahahabang salita sa card para magkasya

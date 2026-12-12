@@ -1,0 +1,3 @@
+# What is new in v0.91.0 (web/js/whatsnew.js).
+4abb17e4	I boss del raid sono circa il 30% più facili, e i pulsanti delle mosse in battaglia sono più chiari e stanno sui telefoni stretti
+702f8bdd	Il significato di una scheda non svela più la parola, e le parole lunghe sulle schede si rimpiccioliscono per starci

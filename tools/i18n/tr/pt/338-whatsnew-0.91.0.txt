@@ -1,0 +1,3 @@
+# What is new in v0.91.0 (web/js/whatsnew.js).
+4abb17e4	Os chefes de raide estão cerca de 30% mais fáceis, e os botões de golpe nas batalhas estão mais claros e cabem em celulares estreitos
+702f8bdd	O significado de um cartão não entrega mais a palavra, e as palavras longas nos cartões diminuem para caber

@@ -1,0 +1,3 @@
+# What is new in v0.91.0 (web/js/whatsnew.js).
+4abb17e4	Raid-Bosse sind etwa 30 % leichter, und die Angriffstasten in Kämpfen sind klarer und passen auf schmale Handys
+702f8bdd	Die Bedeutung einer Karte verrät das Wort nicht mehr, und lange Wörter auf Karten werden kleiner, damit sie passen
