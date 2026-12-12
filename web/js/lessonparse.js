@@ -11,6 +11,8 @@
 // kind: "choice" (one answer), "multi" (tick every right one), "tf" (true or false), "text" (written answer; `lines`
 // says how much room: 1 = a short answer, 3 or more = a paragraph).
 
+import COMMON_EN from "./wordlists/en.js";
+
 // ---------- reading the marks at the start of a line ----------
 const DIGITS = { "٠": 0, "١": 1, "٢": 2, "٣": 3, "٤": 4, "٥": 5, "٦": 6, "٧": 7, "٨": 8, "٩": 9,
   "۰": 0, "۱": 1, "۲": 2, "۳": 3, "۴": 4, "۵": 5, "۶": 6, "۷": 7, "۸": 8, "۹": 9 };
@@ -232,6 +234,24 @@ const choicePhrase = (l) => !!l && l.scan && !l.audioLink && !l.heading && l.tex
 // A scanned line of a mark or two and no word ("00)", "~", "|"): a speck or a ring round a letter, read as text.
 const SCAN_JUNK = /^[^\p{L}]{1,4}$/u;
 
+// A scanned English word with a digit or a mark inside it ("Sund2¥s"): the letters those are often misread for.
+const INNER_MARK = { 2: "az", 4: "a", 5: "s", 0: "o", 1: "li", 8: "b", 3: "e", 6: "bg", 9: "g", "¥": "y", $: "s", "€": "e", "©": "c", "@": "a", "|": "li", "£": "e" };
+const MARKED_WORD = /[A-Za-z][A-Za-z0-9¥$€©@|£]*[A-Za-z]/g;
+const COMMON_EN_SET = new Set(COMMON_EN);
+/** `text` with each such word put right when exactly one way of reading its marks as letters is a known word
+ *  (`known`: words read cleanly elsewhere in the same scan, and English's 1000 commonest). */
+function fixMarkedWords(text, known) {
+  return text.replace(MARKED_WORD, (word) => {
+    const odd = [...word].filter((c) => !/[A-Za-z]/.test(c));
+    if (!odd.length || odd.length > 2 || word.length - odd.length < 3 || odd.some((c) => !INNER_MARK[c])) return word;
+    let ways = [""];
+    for (const c of word) ways = ways.flatMap((w) => (/[A-Za-z]/.test(c) ? [w + c] : [...INNER_MARK[c]].map((l) => w + l)));
+    const isKnown = (w) => known.has(w.toLowerCase()) || COMMON_EN_SET.has(w.toLowerCase());
+    const hits = [...new Set(ways.filter(isKnown))];
+    return hits.length === 1 ? hits[0] : word;
+  });
+}
+
 export function findQuestions(lines) {
   const items = [];
   const key = {};
@@ -264,6 +284,10 @@ export function findQuestions(lines) {
     const ticked = q.options.filter((o) => o.ticked).map((o) => o.id);
     if (ticked.length && key[q.id] == null) key[q.id] = q.kind === "multi" ? ticked : ticked[0];
     for (const o of q.options) delete o.ticked;
+    if (q._scan) {
+      q.prompt = fixMarkedWords(q.prompt, knownWords);
+      for (const o of q.options) o.text = fixMarkedWords(o.text, knownWords);
+    }
     const { tf, _keyRaw, _ticked, _room, _audio, _scan, ...clean } = q;
     items.push({ type: "q", q: clean });
     for (const a of _audio || []) items.push(audioItem(a, clean.id));
@@ -271,6 +295,8 @@ export function findQuestions(lines) {
   };
 
   const list = (lines || []).map((l) => ({ ...l, text: tidy(l.text) })).filter((l) => l.text || l.box || l.audioLink);
+  // the English words a scan read cleanly (all letters), to put right the ones it read with a digit or mark inside
+  const knownWords = new Set(list.filter((l) => l.scan).flatMap((l) => l.text.match(/\b[A-Za-z]{3,}\b/g) || []).map((w) => w.toLowerCase()));
   // a scanned page that gives the choices before their question ("Shortage of housing." … "What happened in Lebanon?"
   // "00)" "27.", his ICPT test's question 27): the question with its number is put first, its choices after it
   for (let i = 3; i < list.length; i++) {

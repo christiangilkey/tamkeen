@@ -241,6 +241,20 @@ test("his question 27: the choices printed before the question, its number after
   assert.ok(!kept.some((q) => q.options.some((o) => o.text === "He came.")));
 });
 
+test("his question 9: a digit or mark inside a scanned English word is put right when one reading is a known word", () => {
+  const qs = questionsOf(scanned([
+    "9. When were Marwan’s days off?", "(A) Thursdays and Fridays.", "(B) Saturdays and Sund2¥s.", "(C) Fridays and holidays.",
+    "(D) Sundays and holidays.", "10. Which jet?", "(A) The B52s flew.", "(B) He sang a s0ng.",
+  ].join("\n")));
+  assert.equal(qs[0].options[1].text, "Saturdays and Sundays.");
+  // (a name with digits stays; so does a word whose fix isn't a word the scan or English's commonest words know)
+  assert.equal(qs[1].options[0].text, "The B52s flew.");
+  assert.equal(qs[1].options[1].text, "He sang a song.");
+  // (only a scan is put right: a typed file's "Sund2¥s" is as written)
+  const typed = questionsOf(linesOfText("9. When?\na) Sund2¥s.\nb) Sundays."));
+  assert.equal(typed[0].options[0].text, "Sund2¥s.");
+});
+
 test("only a scan is read this way: a file's own \"8.\" stays a question, and so does one before a fresh run of choices", () => {
   const text = "7. What is it?\n(A) One.\n(B) Two.\n(C) Three.\n8. Complete the sentence:\n(A) Yes.\n(B) No.";
   assert.deepEqual(summary(questionsOf(scanned(text))), ["7 ABC", "8 AB"]);

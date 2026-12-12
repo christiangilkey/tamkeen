@@ -12964,6 +12964,11 @@ runs the last two words of each Arabic line together ("صديقتهاسلمى", 
   right before a question that has a lone number after it (a junk line between allowed), the question goes first with
   that number and the lines after it, to be read as its choices (job 3, 2026-12-12). (The choice letters were always
   on the same line as their answers in the app; only the raw text of the page splits them.)
+  A scanned question's English word with a digit or mark inside its letters ("Sund2¥s") is put right
+  (`fixMarkedWords`: 2 as a/z, ¥ as y, 0 as o...) only when exactly one reading is a known word: one read cleanly
+  elsewhere in the same scan, or in `wordlists/en.js` (English's 1000 commonest). His test: only that word, fixed.
+  Not done: the sideways test block's smudged "5" ("&§"): read alone it gave "H", digits only "0"/"5" by setting,
+  so it is left as an obvious mark (picture `scans-v3-q9-and-5.png`).
 - **B, misread Arabic words** (`web/js/ocrwords.js`, `ocrread.js fixWords`): an unsure word (Tesseract < 75) of 3+
   letters is matched by its *rasm* (the letters without their dots, joined and final shapes kept apart) against a
   word list, cost = letters changed (ة/ه, ى/ي cheap; hamza on alef never changed), scored with the word's
