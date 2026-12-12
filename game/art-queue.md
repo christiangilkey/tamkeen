@@ -56,8 +56,8 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 | Tier frames, 8 × (20 px + 40 px) | adv-items | done (eeb963d81) |
 | 12 Uncommon items, 16 px + 32 px | adv-items | done (4906f47de) |
 | 8 Legendary items, 16 px + 32 px | adv-items | done (907895b14) |
-| 6 Guardian items | adv-items | drawing |
-| 6 relics | adv-items | waiting |
+| 6 Guardian items, 16 px + 32 px | adv-items | done (637ffb4ab) |
+| 6 relics | adv-items | drawing |
 | 6 Fog-touched items | adv-items | waiting |
 | 5 Echo items | adv-items | waiting |
 | HUD: letter counter, fog clock (7 frames), Item book button | adv-items | waiting |
