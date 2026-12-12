@@ -112,3 +112,20 @@ test("E: the gulls circle the bay and one sits on the fish rack's top bar; at ni
   const DATA = readFileSync(new URL("../../web/js/game/data.js", import.meta.url), "utf8");
   assert.match(DATA, /extra\("cove\/gull\.png", \[48, 8\]\)/);
 });
+
+test("F: Gus fishes from the sand at the beach's edge, only with cove_life; now and then he pulls up a fish", async () => {
+  const { FOLK, POSE, ACT_MS, FISH_CYCLE, FISH_PULL, poseOf } = await import("../../web/js/game/muffles.js");
+  const gus = FOLK.find((f) => f.id === "shorefisher");
+  assert.ok(gus && gus.life && gus.scene === "cove" && gus.place === "cove" && gus.act === "fish");
+  const HAB = readFileSync(new URL("../../web/js/game/habitat.js", import.meta.url), "utf8");
+  assert.match(HAB, /const folk = FOLK\.filter\(\(f\) => !f\.life \|\| feature\("cove_life"\)\)\.map\(/);
+  const m = coveMap();
+  assert.equal(m.tiles[Math.floor(gus.y / 16) * m.cols + Math.floor(gus.x / 16)], "sand", "his feet on the sand");
+  assert.equal(m.tiles[Math.floor(gus.y / 16) * m.cols + Math.floor((gus.x + 15) / 16)], "shallows", "his float in the water");
+  const pic = PNG(new URL("../../web/game-art/muffle/shorefisher.png", import.meta.url));
+  assert.equal(pic.width, 17 * 40);
+  const frames = new Set();
+  for (let t = 0; t < FISH_CYCLE; t += 50) frames.add(poseOf({ ...gus, phase: 0 }, t).frame);
+  assert.deepEqual([...frames].sort(), [...POSE.fish, ...POSE.catch].sort(), "the line out, and the catch");
+  assert.equal(poseOf({ ...gus, phase: 0 }, FISH_CYCLE - FISH_PULL + 10).frame, POSE.catch[Math.floor((FISH_CYCLE - FISH_PULL + 10) / ACT_MS.catch) % 2]);
+});

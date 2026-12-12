@@ -1122,7 +1122,8 @@ export function habitat() {
   }
   // ----- the Muffles (muffles.js): where each is, and what it says -----
   const MUFFLE_NAMES = { grocer: "The grocer", baker: "The baker", barkeep: "The barkeep", florist: "The florist", tailor: "The tailor", fisher: "The fisher" };
-  const folk = FOLK.map((f, i) => ({ ...f, home: { x: f.x, y: f.y }, dir: 1, phase: f.phase ?? i * 0.37, said: 0, spoke: 0, to: null, mv: null, rest: 2 + i }));
+  // (`life`: Lantern Cove's new folk, only with the prototype "cove_life")
+  const folk = FOLK.filter((f) => !f.life || feature("cove_life")).map((f, i) => ({ ...f, home: { x: f.x, y: f.y }, dir: 1, phase: f.phase ?? i * 0.37, said: 0, spoke: 0, to: null, mv: null, rest: 2 + i }));
   // (prototype "boat": the fisher keeps to the pier's far planks, clear of the boat moored along its end)
   if (boatOn()) { const fisher = folk.find((f) => f.id === "fisher"); if (fisher) { fisher.x = 862; fisher.y = 86; } }
   for (const f of folk) f.home = { x: f.x, y: f.y }; // (where each stands on other days: the festival's guests go back there)

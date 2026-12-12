@@ -106,7 +106,7 @@ test("the cove's four Muffles show in the cove (folkHere), the keeper on the roc
   const HAB = readFileSync(new URL("../../web/js/game/habitat.js", import.meta.url), "utf8");
   assert.match(HAB, /const folkHere = \(\) => \(inTrail\(\) \|\| inCave\(\) \|\| inOverlook\(\) \? \[\] : folk\.filter\(\(f\) => \(f\.scene \|\| "yard"\) === \(inCove\(\) \? "cove" :/);
   const { FOLK } = await import("../../web/js/game/muffles.js");
-  const cove = FOLK.filter((f) => f.scene === "cove");
+  const cove = FOLK.filter((f) => f.scene === "cove" && !f.life); // (the new folk only with "cove_life": covelife.test.mjs)
   assert.deepEqual(cove.map((f) => f.id).sort(), ["bellringer", "boatbuilder", "gardener", "lampkeeper"]);
   const keeper = cove.find((f) => f.id === "lampkeeper");
   assert.equal(keeper.glyph, "lighthouse");

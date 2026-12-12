@@ -46,6 +46,9 @@ export const FOLK = [
   { id: "boatbuilder", x: 464, y: 118, place: "cove", scene: "cove" },
   { id: "gardener", x: 270, y: 128, place: "cove", scene: "cove" },
   { id: "bellringer", x: 300, y: 80, place: "cove", scene: "cove" },
+  // Lantern Cove alive (prototype "cove_life", the owner's Decision 5, 2026-12-12; `life`: only with it, habitat.js
+  // folk): Gus fishing from the sand at the beach's edge, his float in the shallows.
+  { id: "shorefisher", x: 522, y: 86, place: "cove", scene: "cove", act: "fish", life: true },
 ];
 
 /** The Muffles met in Adventure (prototype "adventure"; WORLD-BIBLE 12.7, 12.8): Bix keeps the camp fire at the fog's
@@ -63,10 +66,13 @@ export const ADV_FOLK = [
 export const POSE = {
   front: 0, frontWalk: [1, 2], side: 3, sideWalk: [4, 5], back: 6, backWalk: [7, 8],
   eat: [9, 10], cook: [11, 12], lute: [13, 14], dance: [15, 16],
+  fish: [9, 10], catch: [11, 12], // (Gus's own strip, muffle/shorefisher.png: the line out, the float bobbing; a fish pulled up)
   tell: [1, 2], // (the elder's own strip, muffle/elder.png: 0 standing, 1-2 telling a story with his staff and mitten)
 };
 /** How long each frame of a busy Muffle lasts (ms). */
-export const ACT_MS = { eat: 900, cook: 380, lute: 320, dance: 420, tell: 650 };
+export const ACT_MS = { eat: 900, cook: 380, lute: 320, dance: 420, tell: 650, fish: 600, catch: 250 };
+/** How often a fisher pulls up a fish (ms), and for how long it wriggles on the line. */
+export const FISH_CYCLE = 11000, FISH_PULL = 1500;
 /** The frame a Muffle shows at time `now` (ms) and which way it faces (1 right, -1 left): busy with its `act`; walking
  * (`move`: {dx, dy}, the way it is going) side on, away or towards you, a step every 180 ms; else standing, facing you. */
 export function poseOf(f, now, move = null) {
@@ -74,6 +80,7 @@ export function poseOf(f, now, move = null) {
   if (f.act && POSE[f.act]) {
     const k = Math.floor(t / ACT_MS[f.act]);
     if (f.act === "dance") return { frame: POSE.dance[k % 2], dir: k % 4 === 3 ? -1 : 1 }; // (it turns as it dances)
+    if (f.act === "fish" && t % FISH_CYCLE >= FISH_CYCLE - FISH_PULL) return { frame: POSE.catch[Math.floor(t / ACT_MS.catch) % 2], dir: 1 }; // (now and then a fish)
     return { frame: POSE[f.act][k % 2], dir: 1 };
   }
   if (move && (move.dx || move.dy)) {
