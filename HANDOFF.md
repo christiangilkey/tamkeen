@@ -3147,8 +3147,13 @@ docs/app at every release** so the web app matches.
   on the computer and phones; a quiet web renewal signs a lost Friends sign-in back in), and A, the anonymous count
   (`social.js anonBeat` + `supabase/v25-anonymous-count.sql`, run folder file 31): a device not signed in to Friends
   sends a random daily code; the creator bar shows "N online · M not signed in" and a by-day list. Not built: D (a
-  long-lasting Drive key through the Cloudflare worker; the owner hasn't answered). Privacy policy: "Counting how many
-  people use Tamkeen" (docs/privacy.html#count).
+  long-lasting Drive key through the Cloudflare worker; the owner, 2026-12-12: "leave for now", any sign-in step must
+  stay as easy as plain Google sign-in). Privacy policy: "Counting how many people use Tamkeen"
+  (docs/privacy.html#count). SQL 31 run by the owner 2026-12-12. The one-time age question (2026-12-12, same
+  prototype; `onlineage.js askAgeOnce`, the owner's exact wording in ONCE_TEXT): people synced with Google whose age
+  was never asked, once per account, after a review closes or on Home a minute after opening, never over a game, sound,
+  typing or a popup. "Not now" is kept as `online_from` "later" (reads as "ask"). 16+: Friends signs in with nothing to
+  tap (the web app from a hidden frame asking Google for an ID token too: `app.js friendsInFrame`, webpass `nonce`).
   Subscriptions: a plan only, on hold (owner: "hold off… just wanted a structure and some ideas"): Paddle as merchant
   of record, sold on the site, tied to the Google sign-in, cancel from Settings, in-app renewal notices. The old github.io address is kept on purpose (owner's choice): moving the
   tamkeen repo's Pages to the domain would redirect github.io, and GitHub's redirects carry no CORS header, so installed

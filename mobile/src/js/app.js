@@ -429,6 +429,23 @@ async function passInFrame() {
   return true;
 }
 const PASS_EVENT = "tamkeen:drive-pass"; // a new pass came without leaving the page
+
+/** The web app: sign in to Friends with nothing on screen (prototype one_signin: the one-time age question, social.js
+ *  friendsAfterSignIn). A hidden frame asks Google for an ID token along with a new Drive pass. Resolves true when
+ *  signed in, false when Google wants a tap (the next quiet trip to Google does it then), null away from the web app. */
+export async function friendsInFrame() {
+  if (!isWeb) return null;
+  if (!settings.signed_in || !settings.google_email || !navigator.onLine) return false;
+  const nonce = randomHex(16);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce));
+  const hashed = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  const pass = await renewInFrame({ clientId: GOOGLE_WEB_CLIENT_ID, email: settings.google_email, scope: `openid email ${DRIVE_SCOPE}`, nonce: hashed });
+  if (!pass || !pass.idToken) return false;
+  if (String(pass.scope).split(" ").includes(DRIVE_SCOPE)) { useWebToken(pass.token, pass.expiresIn, pass.scope); window.dispatchEvent(new Event(PASS_EVENT)); }
+  const social = await import("./social.js");
+  await social.connectWithIdToken({ token: pass.idToken, nonce });
+  return true;
+}
 // The trip to Google's page reloads the app, so never in the first half minute after it opened or came back to the
 // front (the main chat, 2026-12-05: the owner's slow first open was partly this trip, the app loading twice).
 const HOP_AFTER_MS = 30 * 1000;
@@ -528,7 +545,10 @@ async function finishWebSignIn() {
     import("./prototype.js").then(async ({ feature }) => {
       if (!feature("one_signin")) return;
       const social = await import("./social.js");
-      if (!(await social.currentUser())) await social.connectWithIdToken({ token, nonce: kept.nonce });
+      if (!(await social.currentUser())) {
+        await social.connectWithIdToken({ token, nonce: kept.nonce });
+        toast("You're signed in to Friends.");
+      }
     }).catch(() => {});
   }
   if (!renewing) {

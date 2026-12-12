@@ -4,7 +4,8 @@
 //
 // Asked once, neutrally (month and year of birth, nothing filled in, no hint of the "right" answer), and kept
 // in the synced setting `online_from` so another device doesn't ask again: "" not asked yet, "ok" 16 or older,
-// "YYYY-MM" the month the learner turns 16. The birth date itself is not kept, and none of it goes online.
+// "YYYY-MM" the month the learner turns 16, "later" ("Not now" on the one-time question below: still not asked, so
+// read as "ask" everywhere). The birth date itself is not kept, and none of it goes online.
 
 export const ONLINE_MIN_AGE = 16;
 
@@ -137,17 +138,93 @@ export async function askAgeAtSignIn() {
   return onlineAge(value);
 }
 
+/**
+ * The one-time question for people who already sync (the owner, 2026-12-12; prototype `one_signin`): signed in to
+ * Google for syncing, but their age was never asked, so Friends never signed in and they never showed as online. Asked
+ * once per account at a quiet moment (startAgeAsk, below), in the owner's words (ONCE_TEXT). "Not now" is kept as
+ * `online_from` = "later" (ASKED_LATER): synced like any answer, so no other device asks, and it still reads as "not
+ * asked" everywhere else (onlineAge), so Friends and Sign in ask as before, and Settings → Date of birth answers it.
+ */
+export const ASKED_LATER = "later";
+export const ONCE_TITLE = "Show when you're online";
+export const ONCE_TEXT = "Your Google sign-in can now sign you in to Friends too, so friends can see when you're online, and you can chat, battle and join guilds. Because Friends lets you talk with other people, privacy laws only allow it for people 16 and older. Tamkeen keeps only whether you can use the online features, on your own devices and Drive, not your date of birth.";
+const ONCE_KEY = "tamkeenAgeAsked"; // this device asked already (before the synced answer has saved)
+
+/** Should the one-time question show now? Only for an account synced with Google whose age was never asked (not even
+ *  "Not now"), with the prototype on. Pure, for the tests: `s` the settings, `asked` this device asked already. */
+export function shouldAskOnce({ on, s, synced, asked }) {
+  return !!on && !!synced && !asked && String((s && s.online_from) || "") === "";
+}
+
+/** Something on screen the question must not interrupt: sound or video playing, typing, a popup, a player, the
+ *  reviewer, or a game on screen (battles, fishing, Adventure: `.live-wrap`). */
+export function busyNow(doc = typeof document !== "undefined" ? document : null) {
+  if (!doc) return true;
+  const hash = (doc.defaultView && doc.defaultView.location && doc.defaultView.location.hash) || "";
+  if (/^#\/(episode|chat|welcome|reels\/play)/.test(hash)) return true;
+  if ([...doc.querySelectorAll("audio, video")].some((m) => !m.paused && !m.ended)) return true;
+  if (doc.body.classList.contains("rv-open") || doc.body.classList.contains("in-player")) return true;
+  const f = doc.activeElement;
+  if (f && f !== doc.body && f.matches("input, textarea, select, [contenteditable]")) return true;
+  return [...doc.querySelectorAll('[role="dialog"], [role="alertdialog"], .modal-back, .tour, .live-wrap')].some((el) => el.getClientRects().length > 0);
+}
+
+let askingOnce = false;
+/** Ask the one-time question now, if it should show and nothing is in the way. Resolves the outcome: "" (not shown),
+ *  "later" (Not now), "ok" or "young". */
+export async function askAgeOnce() {
+  if (askingOnce) return "";
+  const { feature } = await import("./prototype.js");
+  let asked = false;
+  try { asked = !!localStorage.getItem(ONCE_KEY); } catch { asked = true; /* storage off: never asked again and again */ }
+  const app = await import("./app.js");
+  if (!shouldAskOnce({ on: feature("one_signin"), s: await settingsNow(), synced: true, asked })) return ""; // (before asking the computer)
+  const synced = typeof app.syncedToGoogle === "function" ? !!(await app.syncedToGoogle()) : false;
+  if (!shouldAskOnce({ on: true, s: await settingsNow(), synced, asked }) || busyNow()) return "";
+  askingOnce = true;
+  try { localStorage.setItem(ONCE_KEY, "1"); } catch { /* storage off */ }
+  let value = "";
+  try { value = await askBirthMonth(ONCE_TEXT, { title: ONCE_TITLE, cancel: "Not now", note: false }); } finally { askingOnce = false; }
+  try { await app.saveSettings({ online_from: value || ASKED_LATER }); } catch { return ""; }
+  if (!value) return ASKED_LATER;
+  const status = onlineAge(value);
+  const social = await import("./social.js");
+  if (status === "ok") {
+    // Signed in to Friends with nothing to tap (the web app: a hidden frame). If Google wants a tap there, the web
+    // app's next quiet trip to Google does it instead (app.js finishWebSignIn), which says so then.
+    if (await social.friendsAfterSignIn()) app.toast("You're signed in to Friends.");
+  } else {
+    try { await social.currentUser(); } catch { /* signs this device out of the online service when "young" */ }
+    await showYoungNote();
+  }
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("tamkeen:online-age", { detail: status }));
+  return status;
+}
+
+/** The quiet moments for the one-time question (called once at start, social.js startBadge): just after a flashcard
+ *  review closes, and on coming to the Games tab at least a minute after the app opened. */
+export function startAgeAsk() {
+  if (typeof window === "undefined") return;
+  const opened = Date.now();
+  const soon = () => setTimeout(() => { askAgeOnce().catch(() => {}); }, 1200);
+  window.addEventListener("tamkeen:review-closed", soon);
+  window.addEventListener("hashchange", () => {
+    if (/^#?\/?(home)?$/.test(location.hash) && Date.now() - opened > 60000) soon();
+  });
+}
+
 /** The month-and-year form: neutral, nothing filled in, no hint of the "right" answer. Resolves the `online_from`
  *  value for the answer (onlineFrom), or "" when closed without one. Saves nothing itself. `cancel`: the words on the
- *  button that closes it. */
-async function askBirthMonth(intro, { cancel = "Cancel" } = {}) {
+ *  button that closes it; `title`: the popup's title; `note`: false leaves out the line on what is kept (the intro
+ *  says it). */
+async function askBirthMonth(intro, { cancel = "Cancel", title = "Your date of birth", note = true } = {}) {
   const { openModal } = await import("./components/modal.js");
   const { h } = await import("./app.js");
   const year = new Date().getFullYear();
   const months = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(undefined, { month: "long" }));
   return new Promise((resolve) => {
     let answered = false;
-    const box = openModal({ title: "Your date of birth", onClose: () => { if (!answered) resolve(""); } });
+    const box = openModal({ title, onClose: () => { if (!answered) resolve(""); } });
     box.body.append(h(`<form class="stack" id="age-form">
       <p></p>
       <div class="row">
@@ -161,6 +238,7 @@ async function askBirthMonth(intro, { cancel = "Cancel" } = {}) {
     const $ = (q) => box.body.querySelector(q);
     $("#age-form > p").textContent = intro;
     if (cancel !== "Cancel") $("#age-cancel").textContent = cancel;
+    if (!note) $("#age-form > p.small").remove();
     $("#age-month").querySelectorAll("option[value]:not([value=''])").forEach((o, i) => { o.textContent = months[i]; });
     const ready = () => { $("#age-ok").disabled = !onlineFrom($("#age-year").value, $("#age-month").value); };
     $("#age-month").onchange = ready;

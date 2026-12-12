@@ -6,7 +6,7 @@
 // row-level security rules in supabase/schema.sql; the key below is public by design.
 
 import { googleIdToken } from "./app.js";
-import { ONLINE_MIN_AGE, onlineStatus, requireOnlineAge } from "./onlineage.js";
+import { ONLINE_MIN_AGE, onlineStatus, requireOnlineAge, startAgeAsk } from "./onlineage.js";
 import * as safety from "./safety.js";
 
 export { NotReadyError, REPORT_REASONS, REPORT_THANKS } from "./safety.js";
@@ -162,6 +162,12 @@ export async function friendsAfterSignIn() {
   try {
     const { feature } = await import("./prototype.js");
     if (!feature("one_signin") || (await onlineStatus()) !== "ok" || (await currentUser())) return false;
+    // The web app: never by leaving the page (googleIdToken goes to Google's), only from a hidden frame.
+    const app = await import("./app.js");
+    if (typeof app.friendsInFrame === "function") {
+      const quiet = await app.friendsInFrame();
+      if (quiet !== null) return quiet;
+    }
     await connectWithIdToken(await googleIdToken());
     return true;
   } catch { return false; }
@@ -376,6 +382,8 @@ export function startBadge() {
   setTimeout(beat, 1500);
   document.addEventListener("visibilitychange", () => heartbeat(document.visibilityState !== "hidden"));
   window.addEventListener("pagehide", () => heartbeat(false));
+  // The one-time age question for people who already sync (prototype one_signin): at quiet moments (onlineage.js).
+  startAgeAsk();
   // The anonymous count (anonBeat, below): the same rhythm, for a device not signed in to Friends.
   const here = () => { if (document.visibilityState !== "hidden") anonBeat(true); };
   setInterval(here, 60000);
