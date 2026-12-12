@@ -48,6 +48,17 @@ export const FOLK = [
   { id: "bellringer", x: 300, y: 80, place: "cove", scene: "cove" },
 ];
 
+/** The Muffles met in Adventure (prototype "adventure"; WORLD-BIBLE 12.7, 12.8): Bix keeps the camp fire at the fog's
+ * edge and Kip sneaks out to it; the Quiet Market's Wayfarers are Hollin, Lark (Tuck's daughter) and Wick (his son).
+ * The Adventure screen speaks for them with lineFor and readLine, as the village does. `art`: the strip to draw. */
+export const ADV_FOLK = [
+  { id: "diner1", place: "camp", art: "diner1" },
+  { id: "villager1", place: "camp", art: "villager1" },
+  { id: "wayfarer", place: "caravan", art: "wayfarer" },
+  { id: "singer", place: "caravan", art: "singer" },
+  { id: "trader", place: "caravan", art: "trader" },
+];
+
 /** Which frame of a Muffle's strip (tools/game_art/muffles.py POSES, 40 x 40 each) shows what. */
 export const POSE = {
   front: 0, frontWalk: [1, 2], side: 3, sideWalk: [4, 5], back: 6, backWalk: [7, 8],
@@ -151,11 +162,13 @@ export function readLine(line, known, lang, seen = null) {
 export const lineWords = (line, lang) => wordRanges(String(line), lang).map(([from, to]) => String(line).slice(from, to));
 
 /** The script's lines a Muffle may say now in this language: its place's (anyone's) and its own, that fit the moment
- * (`ctx`: muffle-script.js fits), in the script's order. */
+ * (`ctx`: muffle-script.js fits), in the script's order. With `ctx.voices` (prototype muffle_voices, WORLD-BIBLE 7.5)
+ * only its own: every Muffle has its own character, and each shared line went to the one whose voice fits it. */
 export function linesFor(folk, lang, ctx = {}) {
   const out = [];
   for (const e of SCRIPT) {
     if (e.place !== folk.place || (e.who !== "anyone" && e.who !== folk.id)) continue;
+    if (ctx.voices && e.who === "anyone") continue; // (prototype muffle_voices: every line is one Muffle's own, in its voice)
     if (typeof e[lang] !== "string" || (e.langs && !e.langs.includes(lang)) || !fits(e.when, ctx)) continue;
     out.push(e[lang]);
   }

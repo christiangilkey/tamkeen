@@ -825,6 +825,12 @@ dungeon theme) with 1-3 chests, sometimes an elite guarding them. The clock keep
 
 ## 8. Lore: the road to the Word Collector
 
+**The whole story, every line, and where each lives in the code: `game/WORLD-BIBLE.md` section 12** (the Collector's
+life and lines, each guardian's and area's story, why the doors exist, the door words, the camp, the Quiet Market,
+the Lost Steps, the run's start, end and victory lines). Lines in the app's language are in `web/js/game/advlore.js`;
+what Muffles say (camp, Quiet Market) in `muffle-script.js`; door words in `web/js/game/advwords.js`. The lantern girl's
+name is **Lumi** (the owner, 2026-12-11), said by nobody until Lantern night.
+
 The Muffles' own story already points here: the owner wants "an adventure campaign around him later" (HANDOFF "Lore:
 The Forgetting"). Adventure is that campaign.
 

@@ -3,9 +3,14 @@
 #   [who | where | when | what they're doing] "the line in English"  #its id
 #
 #   who      a Muffle's name (Pip, Hazel, Nell...), or "any market Muffle" (every Muffle there says it, in turn)
-#   where    the place (market, tavern, hall, pier, square, story circle, quest card, cove), then the spot if it has one
+#   where    the place (market, tavern, hall, pier, square, story circle, quest card, cove; in Adventure: camp, caravan),
+#            then the spot if it has one
 #   when     any, day (6 to 18), morning, afternoon, evening, night, a season (spring...), festival (Sundays),
-#            "words 200" (knows 200 words), "after pip-loaf" (that quest story is done); with commas, all must hold
+#            "words 200" (knows 200 words), "under 1000" (knows fewer), "after pip-loaf" (that quest story is done);
+#            "voices" (only while the new Muffle voices are being tried: then each Muffle says only its own lines),
+#            "no voices" (only without them); "adventure" (Adventure is on), "adv seen-willow" (once the player has
+#            been to Willow falls in Adventure; the list: web/js/game/advlore.js FLAGS), "before adv seen-willow"
+#            (until then); with commas, all must hold
 #   doing    what they're doing then (for you to read; the game doesn't check it)
 #
 # To take a line out of the game: delete its row, save, and tell a Tamkeen chat "sync the Muffle lines".
@@ -29,12 +34,28 @@
 [Marlo | market, fruit stall | day | selling fruit] "Why is the banana happy? It is yellow! Ha!"  #market-12
 [Marlo | market, fruit stall | night | packing up the stall] "Good night, little pears. Sleep well."  #market-13
 [Marlo | market, fruit stall | festival | at the festival] "My pumpkin is the biggest! Well, almost."  #market-14
+[Marlo | market, fruit stall | voices | setting out the fruit] "Hello! Fresh fruit today. The pears say hello too!"  #market-35
+[Marlo | market, fruit stall | voices | selling fruit] "The apple is red. The banana is yellow. And I am hungry! Ha!"  #market-36
+[Marlo | market, fruit stall | voices, afternoon | weighing apples] "How many words did you learn today? Me? One. Pear!"  #market-37
+[Marlo | market, fruit stall | voices | polishing an apple] "My uncle came home from the mines with no songs. So, jokes!"  #market-38
+[Marlo | market, fruit stall | voices, evening | counting the pears] "One day Ebb will laugh at my joke. One day! Ha!"  #market-39
+[Marlo | market, fruit stall | voices | selling fruit] "The fog took our words? Ha! My jokes were too bad to take."  #market-40
+[Marlo | market, fruit stall | adv seen-ember | selling fruit] "Hot springs? Hot rocks! Hot apples? Ha!"  #market-73
+[Marlo | market, fruit stall | adv seen-mines | selling fruit] "The mines? My uncle dug there. He ate many apples. Ha!"  #market-76
 
 ## Market: Suri
 [Suri | market, cloth stall | day | sewing at the cloth stall] "Hold still. Your hood is crooked."  #market-15
 [Suri | market, cloth stall | evening | finishing a hood] "One more stitch. Then one more. Perfect!"  #market-16
 [Suri | market, cloth stall | night | closing the cloth stall] "Too dark to sew. Not too dark to see your hood."  #market-17
 [Suri | market, cloth stall | festival | at the festival] "Everyone needs a new hood today. Everyone!"  #market-18
+[Suri | market, cloth stall | voices | holding up a shirt] "This shirt is pretty. Turn. Yes. Better."  #market-41
+[Suri | market, cloth stall | voices, morning | opening the cloth stall] "Up. Hood on. Straight. Good morning."  #market-42
+[Suri | market, cloth stall | voices | sewing] "I sewed one crooked hood. Once. Never again."  #market-43
+[Suri | market, cloth stall | voices, afternoon | folding a hood into a chest] "A chest of hoods. For the travellers, when they come home."  #market-44
+[Suri | market, cloth stall | voices | frowning at the mist] "The fog is untidy. I don't like untidy."  #market-45
+[Suri | market, cloth stall | voices, evening | cutting thread] "The quiet guest was very neat. Too neat. I don't trust neat."  #market-46
+[Suri | market, cloth stall | adv seen-mistmere | brushing a hood] "The marsh! Hold still. There is mud on your hood."  #market-75
+[Suri | market, cloth stall | adv market | sewing a hood] "You saw Hollin? Is the hood still crooked? My fault."  #market-78
 
 ## Market: Pip
 [Pip | market, bread stall | after pip-loaf | telling their story, once its quests are done] "I burned the festival bread once. Everyone laughed."  #market-9
@@ -43,24 +64,52 @@
 [Pip | market, bread stall | afternoon | at the bread stall] "Is the bread OK? Too big? Too small?"  #market-20
 [Pip | market, bread stall | night | closing the bread stall] "Is the oven off? I think so. I hope so."  #market-21
 [Pip | market, bread stall | festival | baking for the festival] "The festival bread! Please don't burn, please."  #market-22
+[Pip | market, bread stall | voices | holding out a loaf] "Do you want bread? It is warm. Too warm? Sorry!"  #market-47
+[Pip | market, bread stall | voices | watching the oven] "There was a song for the oven. Nobody remembers it. Sorry."  #market-48
+[Pip | market, bread stall | voices, afternoon | humming at the oven] "If I find the bread song again, no more burnt bread. Maybe?"  #market-49
+[Pip | market, bread stall | voices | hiding behind the bread] "The fog? Don't say it! Sorry. It scares me."  #market-50
+[Pip | market, bread stall | voices, evening | taking out the last loaf] "Last loaf of the day. Is it burnt? A little. Sorry!"  #market-51
+[Pip | market, bread stall | adv collector-1 | baking] "You beat the Word Collector? I made you a loaf! Is it burnt?"  #market-77
 
 ## Market: Wren
 [Wren | market, flower stall | morning | watering the flowers] "Oh. The flowers are open. Shh."  #market-23
 [Wren | market, flower stall | day | at the flower stall] "Flowers? For you."  #market-24
 [Wren | market, flower stall | night | covering the flowers] "Good night, flowers. Good night, moon."  #market-25
 [Wren | market, flower stall | spring | at the flower stall] "Spring! Look... new flowers."  #market-26
+[Wren | market, flower stall | voices | holding out flowers] "These flowers... for your house. For you."  #market-52
+[Wren | market, flower stall | voices | looking toward the falls] "At the falls, a voice called me. I ran home. Shh."  #market-53
+[Wren | market, flower stall | voices, afternoon | whispering over the flowers] "If a voice calls you in the woods... don't answer."  #market-54
+[Wren | market, flower stall | voices | arranging flowers] "Flowers don't need names. They just grow."  #market-55
+[Wren | market, flower stall | voices, festival | giving out flowers] "Festival flowers. For everyone. For you."  #market-56
+[Wren | market, flower stall | voices, evening | covering the flowers] "Shh. The flowers are going to sleep."  #market-57
+[Wren | market, flower stall | adv guardian-silat | putting flowers in water] "A voice in the woods? A friend's voice? Shh. Don't answer."  #market-70
 
 ## Market: Hazel
 [Hazel | market, big pot | day | stirring the big pot] "Eat. Sit. More soup?"  #market-27
 [Hazel | market, big pot | evening | serving supper] "Hungry? Of course you are. Sit."  #market-28
 [Hazel | market, big pot | night | cleaning the big pot] "The pot is cold. Come back tomorrow."  #market-29
 [Hazel | market, big pot | winter | stirring the big pot] "Cold? Soup. Now."  #market-30
+[Hazel | market, big pot | voices | filling a bowl] "Thank you. Come back. Come back hungry."  #market-58
+[Hazel | market, big pot | voices, morning | lighting the fire] "Morning. Soup is not ready. Wait."  #market-59
+[Hazel | market, big pot | voices | stirring slowly] "My family counted the hot springs' breaths. In. Out."  #market-60
+[Hazel | market, big pot | voices, afternoon | tasting the soup] "The hot springs. I want to see them once more. Then soup."  #market-61
+[Hazel | market, big pot | voices | stirring the big pot] "Fog is cold. Soup is hot. Done."  #market-62
+[Hazel | market, big pot | voices, festival | cooking for the festival] "Festival. Big pot. Eat."  #market-63
+[Hazel | market, big pot | adventure, before adv seen-ember | stirring the soup] "My pot is from the hot springs. Best pots. Best soup."  #market-71
+[Hazel | market, big pot | adv seen-ember | stirring the soup] "Jars in our kilns. Not soup jars. Bad."  #market-72
 
 ## Market: Bix
 [Bix | market, the bench | day | eating on the market bench] "Tasty. More, please."  #market-31
 [Bix | market, the bench | afternoon | napping on the bench] "Soup, then a nap. Then soup."  #market-32
-[Bix | market, the bench | night | dozing on the bench] "Night already? Good. Sleep time."  #market-33
+[Bix | market, the bench | night, no voices | dozing on the bench] "Night already? Good. Sleep time."  #market-33
 [Bix | market, the bench | festival | at the festival feast] "A feast! Wake me for the cake."  #market-34
+[Bix | market, the bench | voices, morning | yawning on the bench] "The market is busy in the morning. I am not. Zzz."  #market-64
+[Bix | market, the bench | voices, night | wide awake on the bench] "Night. I don't sleep at night now. I watch."  #market-65
+[Bix | market, the bench | voices, night | wide awake on the bench] "I was the night watchman. The fog came. I slept."  #market-66
+[Bix | market, the bench | voices, evening | watching the hills] "If the fog comes back, I will see it. I will call out."  #market-67
+[Bix | market, the bench | voices, day | dozing on the bench] "Zzz... the fog? Where? Oh. A dream."  #market-68
+[Bix | market, the bench | voices, evening | sitting up straight] "Evening. Soup, then... no nap. Tonight I stay awake."  #market-69
+[Bix | market, the bench | adv seen-grotto | half asleep] "Under the hill... the miners sang. Zzz. Then, quiet."  #market-74
 
 ## Tavern: any Muffle there
 [any tavern Muffle | tavern | any | behind the bar] "Welcome! Sit down and have some tea."  #tavern-1
@@ -78,6 +127,15 @@
 [Tuck | tavern | night | keeping the lamp in the window] "Late, late! But one more story?"  #tavern-11
 [Tuck | tavern | festival | watching the festival] "Who is dancing with who? I must know!"  #tavern-12
 [Tuck | tavern | any | leaning over the bar with a secret] "They say the Word Collector keeps words in jars! Shh!"  #tavern-13
+[Tuck | tavern | voices | behind the bar] "Welcome! Sit, sit! Tea? And news?"  #tavern-14
+[Tuck | tavern | voices | pouring tea] "The tea is hot, the coffee is strong, and the news is new!"  #tavern-15
+[Tuck | tavern | voices, evening | watching the door] "Your friends come every evening. I know! I know everything."  #tavern-16
+[Tuck | tavern | voices, evening | waving at Fen] "Music tonight? Fen, play something! Anything!"  #tavern-17
+[Tuck | tavern | voices | leaning on the bar] "Tell me a story from your journey! Who? Where? When?"  #tavern-18
+[Tuck | tavern | voices, night | looking at the lamp in the window] "My... no. No names. Tell me news from the road instead."  #tavern-19
+[Tuck | tavern | adv seen-archive | leaning on the bar] "Jars! I told you! Didn't I tell you? Shh!"  #tavern-20
+[Tuck | tavern | adv market, evening | keeping the lamp in the window] "A caravan in the fog? Who was there? What did they look like?"  #tavern-21
+[Tuck | tavern | adv lark | keeping the lamp in the window] "Lark sings? Still? ...Thank you. Sit. Have some tea."  #tavern-22
 
 ## Hall: any Muffle there
 [any hall Muffle | hall | any | at the hall] "This is the hall of champions."  #hall-1
@@ -92,6 +150,16 @@
 [Bo | hall, the hall's door | day | standing at the hall's door] "Listen! The great hall is open! Come in!"  #hall-8
 [Bo | hall, the hall's door | night | closing the hall's door] "The hall is closed. Even heroes sleep. Me too."  #hall-9
 [Bo | hall, the hall's door | festival | at the festival] "Me? The best dancer? Yes. Of course."  #hall-10
+[Bo | hall, the hall's door | voices | throwing the door open] "LISTEN! This is the hall of champions! The GREAT hall!"  #hall-16
+[Bo | hall, the hall's door | voices, day | at the hall's door] "Are you ready for the battle? I am! I am always ready!"  #hall-17
+[Bo | hall, the hall's door | voices | at the hall's door] "The hall's leader is very strong! Almost as loud as me!"  #hall-18
+[Bo | hall, the hall's door | voices | puffing out his chest] "I learned to shout at the old fort. Across the WHOLE moor!"  #hall-19
+[Bo | hall, the hall's door | voices, afternoon | looking at the empty seats] "One day, the hall is FULL! Every seat! Listen! Listen!"  #hall-20
+[Bo | hall, the hall's door | voices, evening | at the hall's door] "After the fog, only my voice was big enough. So I SHOUT!"  #hall-21
+[Bo | hall, the hall's door | adv guardian-marid | at the hall's door] "A storm in a bottle! Listen! Listen! What a story!"  #hall-27
+[Bo | hall, the hall's door | adv seen-fort | at the hall's door] "The old fort! I learned to shout there! Now HE lives there!"  #hall-30
+[Bo | hall, the hall's door | adv seen-fort | at the hall's door] "His banners are purple. MY banners are BETTER!"  #hall-31
+[Bo | hall, the hall's door | adv guardian-static | at the hall's door] "That horn was LOUD? Louder than ME? No!"  #hall-33
 
 ## Hall: Odo
 [Odo | hall, the counter | morning | opening the register] "You are early. Good."  #hall-11
@@ -99,6 +167,14 @@
 [Odo | hall, the counter | evening | counting the keys] "We close soon. Please be quick."  #hall-13
 [Odo | hall, the counter | night | locking the register] "It is very late. The book is closed."  #hall-14
 [Odo | hall, the counter | any | turning the register's blank pages] "The fog took every name here. We start again. One. Two."  #hall-15
+[Odo | hall, the counter | voices | writing in the register] "Every champion started with one word. Then two. Then three."  #hall-22
+[Odo | hall, the counter | voices, afternoon | at the counter] "Train every day. Win one day. That is the rule."  #hall-23
+[Odo | hall, the counter | voices | at the counter] "Courage first. Strength second. That is the order."  #hall-24
+[Odo | hall, the counter | voices | closing the blank register] "He took every name in this book. I have not forgiven him."  #hall-25
+[Odo | hall, the counter | voices, day | holding out a pen] "Sign here, please. Clearly. Thank you."  #hall-26
+[Odo | hall, the counter | adv seen-dungeon | turning the blank pages] "A wall of names under the road? Bring me one. I will write it."  #hall-28
+[Odo | hall, the counter | adv names | writing in the book] "One more name in the book. Good. Next."  #hall-29
+[Odo | hall, the counter | adv guardian-mumbler | at the counter] "Every name at once, and none of them. One at a time, please."  #hall-32
 
 ## Pier: any Muffle there
 [any pier Muffle | pier | any | on the pier] "The sea is calm today."  #pier-1
@@ -114,8 +190,16 @@
 [Nell | pier | morning | fishing off the pier] "Calm. Good fish today."  #pier-9
 [Nell | pier | day | waiting for a bite] "Hm. Wait. Big fish."  #pier-10
 [Nell | pier | evening | fishing at sunset] "The sun is low. The fish come up."  #pier-11
-[Nell | pier | night | watching the dark tower] "Look. The tower. Still dark."  #pier-12
+[Nell | pier | night, under 1000 | watching the dark tower] "Look. The tower. Still dark."  #pier-12
 [Nell | pier | under 1000 | looking at the dark tower] "Purple wisps by the tower. The fog is still there."  #pier-13
+[Nell | pier | voices | on the pier] "Hm. The sea is calm today."  #pier-14
+[Nell | pier | voices, morning | casting her line] "Many fish in the morning. Few at noon."  #pier-15
+[Nell | pier | voices | pointing at the water] "Hm. A big fish. There."  #pier-16
+[Nell | pier | voices | looking at the water] "Cold water. Beautiful water."  #pier-17
+[Nell | pier | voices | listening to the waves] "The waves talk. I listen."  #pier-18
+[Nell | pier | voices, afternoon | waiting for a bite] "Be patient. The fish will come."  #pier-19
+[Nell | pier | voices, evening | looking at the tower] "One day I will say her name. Not yet."  #pier-20
+[Nell | pier | adv guardian-leviathan | watching the bay] "The big fish walks on the sand. Hm. It is looking for boats."  #pier-21
 
 ## Square: any Muffle there
 [any square Muffle | square | any | about the square] "Good morning, my friend!"  #square-1
@@ -131,6 +215,15 @@
 [Kip | square | evening | drawing a map] "Where does the North Road go? Do you know?"  #square-9
 [Kip | square | night | out late] "I can't sleep. The stars are too big!"  #square-10
 [Kip | square | under 2000 | drawing a map] "Grandpa says the fog still hides the old steps. I'll find them!"  #square-32
+[Kip | square | voices | running about] "Where do you live? I live here! With Mum and Grandpa!"  #square-35
+[Kip | square | voices | drawing a map] "I'm making a map of everywhere! Even the fog!"  #square-36
+[Kip | square | voices, afternoon | swinging a stick] "When I'm big, I will beat the Word Collector! Pow!"  #square-37
+[Kip | square | voices, festival | at the festival] "Festival! Can I stay up late? Can I? Please?"  #square-38
+[Kip | square | voices | showing off] "Grandpa had a boat! A real boat! Did you know?"  #square-39
+[Kip | square | adv seen-grotto | drawing a map] "Crystals that sing? Can I have one? Please?"  #square-78
+[Kip | square | adv guardian-warden | drawing a map] "A beetle as big as a house? Can I see it? Can I?"  #square-94
+[Kip | square | adv guardian-blank | drawing a map] "A map that rubs itself out? I would draw it back! Every line!"  #square-95
+[Kip | square | adv steps | drawing a map] "Past the Overlook! Grandpa said nobody can. You did!"  #square-91
 
 ## Square: Mae
 [Mae | square | morning | bustling about the square] "Come here! Did you eat? Eat something!"  #square-11
@@ -138,34 +231,86 @@
 [Mae | square | evening | calling her family home] "Kip! Time to come home!"  #square-13
 [Mae | square | festival | running the festival] "The table here, the lanterns there. Go, go!"  #square-14
 [Mae | square | under 2000 | keeping an eye on everyone] "Don't go near the purple wisps! Well... not alone."  #square-33
+[Mae | square | voices, morning | bustling about the square] "Good morning, my friend! Did you sleep? Did you eat?"  #square-40
+[Mae | square | voices | knitting] "The night of the fog, I walked home saying Kip's name. Kip. Kip."  #square-41
+[Mae | square | voices | keeping an eye on everyone] "Nobody else gets lost. Not one. Do you hear me?"  #square-42
+[Mae | square | voices, night | calling everyone in] "It is late! Bed! Everyone, bed!"  #square-43
+[Mae | square | voices, afternoon | looking for her father] "Where is my father? On the bench, with the birds. Of course."  #square-44
+[Mae | square | adventure, before adv seen-mistmere | knitting] "The fog came from the marsh. Don't go. Well... not alone."  #square-80
+[Mae | square | adv seen-mistmere | knitting] "You went to the marsh! Did you eat? Sit down!"  #square-81
+[Mae | square | adv lou-map | knitting] "You came back. Good. Now eat."  #square-93
 
 ## Square: Lou
-[Lou | square, bench by the well | day | feeding the birds by the well] "Ah. The birds come every day."  #square-15
-[Lou | square, bench by the well | afternoon | resting on the bench by the well] "Long ago, I fished every day."  #square-16
-[Lou | square, bench by the well | evening | looking toward the sea] "The sea... I miss it. Ah."  #square-17
-[Lou | square, bench by the well | night | by the well at night] "Good night, old well. Good night, birds."  #square-18
+[Lou | square, bench by the fountain | day | feeding the birds by the fountain] "Ah. The birds come every day."  #square-15
+[Lou | square, bench by the fountain | afternoon | resting on the bench by the fountain] "Long ago, I fished every day."  #square-16
+[Lou | square, bench by the fountain | evening | looking toward the sea] "The sea... I miss it. Ah."  #square-17
+[Lou | square, bench by the fountain | night | by the fountain at night] "Good night, old fountain. Good night, birds."  #square-18
+[Lou | square, bench by the fountain | voices, day | feeding the birds] "Ah. The weather is nice today. Good for birds."  #square-45
+[Lou | square, bench by the fountain | voices | resting on the bench] "My boat was the Little Gull. Every spring, to the old harbour."  #square-46
+[Lou | square, bench by the fountain | voices, evening | looking toward the sea] "I would like to see the sea once more. Ah."  #square-47
+[Lou | square, bench by the fountain | voices | resting on the bench] "The fog... it is sad, more than scary. Ah."  #square-48
+[Lou | square, bench by the fountain | voices, morning | feeding the birds] "Ah. Morning. The birds are early. Me too."  #square-49
+[Lou | square, bench by the fountain | voices, festival | watching the dancers] "Festival. Ah. Mae dances. Kip dances. I watch."  #square-50
+[Lou | square, bench by the fountain | adventure, before adv seen-shore, evening | looking at the sea] "Past the cove is an old harbour. My boat is there. Was there."  #square-75
+[Lou | square, bench by the fountain | adv seen-shore | looking at the sea] "Ah. You went past the cove. Did you see my boat? The Little Gull?"  #square-76
+[Lou | square, bench by the fountain | adv collector-1 | looking at the fountain] "Ah. A word came home last night. I heard it."  #square-87
+[Lou | square, bench by the fountain | adv lou-map | looking at the sea] "Kip found my old map? Then I will walk again. A little. Ah."  #square-92
 
 ## Square: Fen
 [Fen | square | day | playing his lute] "Listen! La la... wait, what was I saying?"  #square-19
 [Fen | square | evening | playing at sunset] "This song is for the sunset."  #square-20
 [Fen | square | night | playing under the stars] "The stars are a song too, you know."  #square-21
 [Fen | square | festival | playing at the festival] "Again! One more song! Everyone, dance!"  #square-22
+[Fen | square | voices | playing his lute] "I walked with the road-singers once. Then I came home. La la."  #square-51
+[Fen | square | voices | tuning the lute] "I want a song the fog can't take. I'm still writing it."  #square-52
+[Fen | square | voices, night | playing softly] "The Word Collector never heard a song twice. Poor man."  #square-53
+[Fen | square | voices, afternoon | looking at a broken string] "This string is broken. Since that year. Don't ask."  #square-54
+[Fen | square | voices, morning | playing a short tune] "Morning songs are short. Like this. La! Done."  #square-55
+[Fen | square | voices | forgetting his song] "A song about... birds? Yes. Birds. Where was I?"  #square-56
+[Fen | square | adv clear-willow, evening | listening] "Listen! The frogs at the falls are singing again. La la!"  #square-77
+[Fen | square | adv seen-mines | tuning the lute] "The mines sing back, they say. Did they? La... la?"  #square-85
+[Fen | square | adv market | tuning the lute] "Hollin's caravan! I walked with them. Lark taught me this song."  #square-89
 
 ## Square: Lune
 [Lune | square | day | dancing in the square] "Jump! Faster! Again!"  #square-23
-[Lune | square | afternoon | racing about the square] "Race you to the well! I win!"  #square-24
+[Lune | square | afternoon | racing about the square] "Race you to the fountain! I win!"  #square-24
 [Lune | square | night | dancing in the dark] "Dancing in the dark! Even better!"  #square-25
+[Lune | square | voices | dancing round your creature] "Your creature is cute! Is it fast? Race me!"  #square-57
+[Lune | square | voices, morning | jumping about] "Up! Up! The sun is up! Dance!"  #square-58
+[Lune | square | voices, festival | leading the dance] "The festival dance! I'm first! Sol, faster!"  #square-59
+[Lune | square | voices, evening | spinning] "Sol says slow. I say fast! Fast is better!"  #square-60
+[Lune | square | voices | jumping] "The village can't sing? Then it can jump! Jump!"  #square-61
+[Lune | square | voices | laughing a little too loud] "The fog is scary? Ha! I laugh at it. Ha! Ha!... ha."  #square-62
+[Lune | square | adv guardian-nasnas | resting after the dance] "Half a person, hopping? Ha! ...Sol says it's sad. Oh."  #square-82
 
 ## Square: Sol
 [Sol | square | day | dancing in the square] "Slowly. Together. Beautiful."  #square-26
 [Sol | square | evening | resting after the dance] "It's OK. Lune always wins. Almost."  #square-27
 [Sol | square | night | walking home under the stars] "Shh. The village is sleeping."  #square-28
+[Sol | square | voices | dancing slowly] "Every word you learn wakes one of ours. Slowly. Together."  #square-63
+[Sol | square | voices, morning | stretching] "Good morning. Slowly, slowly."  #square-64
+[Sol | square | voices, festival | holding out a hand] "Dance with us. Together is better."  #square-65
+[Sol | square | voices | watching Lune] "Lune likes fast. The village needs slow. Breathe."  #square-66
+[Sol | square | voices | looking at the hills] "So many things lost in the fog. I feel sorry for them."  #square-67
+[Sol | square | voices, afternoon | calling after Lune] "Lune, wait. Let them catch up."  #square-68
+[Sol | square | adv guardian-nasnas | resting after the dance] "Half a person, looking for its other half. That is sad."  #square-83
+[Sol | square | adv seen-mines | resting after the dance] "In the mines your voice comes back. Slowly. Together."  #square-84
 
 ## Square: Oro
 [Oro | square, by the fire | night | by the Story Circle's fire] "Sit by the fire. Long ago..."  #square-29
 [Oro | square, by the fire | day | by the Story Circle's fire] "A fish THIS big! It's true!"  #square-30
 [Oro | square, by the fire | afternoon | dozing by the fire] "Zzz... Work? I'm asleep. Zzz."  #square-31
-[Oro | square, by the fire | evening | wondering aloud by the fire] "The Word Collector... where is he now? Who knows?"  #square-34
+[Oro | square, by the fire | evening, before adv seen-archive | wondering aloud by the fire] "The Word Collector... where is he now? Who knows?"  #square-34
+[Oro | square, by the fire | voices | by the Story Circle's fire] "Long ago we had many words. Help us find them."  #square-69
+[Oro | square, by the fire | voices | by the Story Circle's fire] "I am the oldest Muffle. I forget a little. So, listen!"  #square-70
+[Oro | square, by the fire | voices, night | by the Story Circle's fire] "The quiet guest... I liked him, once. Long ago."  #square-71
+[Oro | square, by the fire | voices, day | telling a tall tale] "A fish as big as the hall! Well. As big as a boat."  #square-72
+[Oro | square, by the fire | voices, morning | dozing by the fire] "Morning. My stories are still asleep. Zzz."  #square-73
+[Oro | square, by the fire | voices, night | looking into the fire] "Not a bad man, the Collector. A sad one."  #square-74
+[Oro | square, by the fire | adv seen-grotto, night | by the fire] "Someone digs under the hill. Toward the spring. Why?"  #square-79
+[Oro | square, by the fire | adv collector-1, night | by the fire] "So you met him. He was our guest once. A quiet guest."  #square-86
+[Oro | square, by the fire | adv seen-archive, evening | by the fire] "He is in his house of jars. Far, far away."  #square-88
+[Oro | square, by the fire | adv steps, night | by the fire] "The steps past the Overlook! I climbed them once. Cold!"  #square-90
 
 ## Story circle: Oro
 [Oro | story circle, by the fire | any | telling story 1, line 1 of 6] "Long ago, our village sang every evening."  #story1-1
@@ -221,6 +366,10 @@
 [Ebb | cove, lighthouse rock | night | watching the sea] "Look at the sea. No fog tonight."  #cove-10
 [Ebb | cove, lighthouse rock | after nell-lantern | about Nell] "Nell is my sister's granddaughter. She remembers."  #cove-11
 [Ebb | cove, lighthouse rock | any | thinking of the old days] "A girl once held a lantern here. Brave girl."  #cove-12
+[Ebb | cove, lighthouse rock | voices | looking at the lighthouse] "The light is back. The fog stays far away now. Good."  #cove-43
+[Ebb | cove, lighthouse rock | voices | polishing her lantern] "Our first flame is gone. One day it comes back. Hm."  #cove-44
+[Ebb | cove, lighthouse rock | voices, morning | putting out the lamp] "Light at dusk. Out at dawn. That is the rule."  #cove-45
+[Ebb | cove, lighthouse rock | adv guardian-ifrit | polishing her lantern] "The fire spirit has our flame. Poor thing. It is cold."  #cove-49
 
 ## Cove: Dory
 [Dory | cove, by the boathouse | morning | starting work] "Good morning! Today I make a new boat."  #cove-13
@@ -229,6 +378,11 @@
 [Dory | cove, by the boathouse | evening | putting the tools away] "Tools in the box. Boat on the sand. Good night!"  #cove-16
 [Dory | cove, by the boathouse | under 1000 | building] "My boat will go to the tower. One day!"  #cove-17
 [Dory | cove, by the boathouse | words 1000 | building] "Now the light is on, I can sail at night!"  #cove-18
+[Dory | cove, by the boathouse | voices | painting a boat] "The sea is blue and my boats are red. One, two, three red boats!"  #cove-35
+[Dory | cove, by the boathouse | voices, under 1000 | looking at the dark lighthouse] "The light went out the night of the fog. No boats at night since."  #cove-36
+[Dory | cove, by the boathouse | voices | planing a board] "I learned on the old harbour's boats. Big boats! Now, small ones."  #cove-37
+[Dory | cove, by the boathouse | voices | checking a boat for leaks] "Fog? I'm not scared of fog. A leaky boat, yes!"  #cove-38
+[Dory | cove, by the boathouse | adv seen-shore | at the boatyard] "The old harbour! One day my boat goes there. Tap, tap!"  #cove-46
 
 ## Cove: Clem
 [Clem | cove, in the flowers | morning | watering the flowers] "Good morning, flowers. Drink, drink."  #cove-19
@@ -237,6 +391,12 @@
 [Clem | cove, in the flowers | evening | smelling the flowers] "The flowers close their eyes in the evening."  #cove-22
 [Clem | cove, in the flowers | spring | in the spring flowers] "Spring! Everything is green again."  #cove-23
 [Clem | cove, in the flowers | any | about words] "Every flower has a name. You help me find them."  #cove-24
+[Clem | cove, in the flowers | voices, morning | watering the flowers] "The sea smells good in the morning. The flowers think so too."  #cove-39
+[Clem | cove, in the flowers | voices | planting seeds] "I kept a garden once. Every plant there had a name."  #cove-40
+[Clem | cove, in the flowers | voices | talking to a flower] "The fog took their names. Not their colours. Slowly, slowly."  #cove-41
+[Clem | cove, in the flowers | voices, festival | in the festival flowers] "Festival! Every flower wears its best colour today."  #cove-42
+[Clem | cove, in the flowers | adventure, before adv seen-willow | watering the flowers] "Up the falls was my old garden. Does it still grow?"  #cove-47
+[Clem | cove, in the flowers | adv seen-willow | watering the flowers] "The frogs at the falls... do they still sing? No? Oh. Slowly."  #cove-48
 
 ## Cove: Tolly
 [Tolly | cove, by the long house | morning | ringing the hand bell] "Ding! Ding! Good morning, cove!"  #cove-25
@@ -245,3 +405,39 @@
 [Tolly | cove, by the long house | evening | ringing softly] "Ding... The day is done. Go home!"  #cove-28
 [Tolly | cove, by the long house | festival | ringing for the festival] "Ding, ding, ding! Today is the festival!"  #cove-29
 [Tolly | cove, by the long house | night | whispering] "Shh. No bell at night. Everyone is sleeping."  #cove-30
+[Tolly | cove, by the long house | voices | ringing the hand bell] "Ding! Welcome to the cove! Mind the sand!"  #cove-31
+[Tolly | cove, by the long house | voices | holding up the bell] "This bell is from the moor's watchmen! They rang it at storms!"  #cove-32
+[Tolly | cove, by the long house | voices, afternoon | ringing at the mist] "Fog! Fog! Ding, ding! ...It didn't go. Ding."  #cove-33
+[Tolly | cove, by the long house | voices | calling everyone] "NEWS! Dory has a new board! That is the news!"  #cove-34
+[Tolly | cove, by the long house | adventure, before adv seen-tarn | ringing the hand bell] "On the moor there is a big bell. A BIG bell! Ding!"  #cove-50
+[Tolly | cove, by the long house | adv seen-tarn | polishing the hand bell] "You saw the big bell? Is it bigger than me? DING!"  #cove-51
+
+## Camp (Adventure): Bix
+[Bix | camp, by the camp fire | any | keeping the camp fire] "I keep the fire. I don't sleep. Not here."  #camp-1
+[Bix | camp, by the camp fire | night | watching the fog] "The fog is quiet tonight. I'm watching it."  #camp-2
+[Bix | camp, by the camp fire | any | lighting a lantern] "Go. I will keep the fire lit for you."  #camp-3
+[Bix | camp, by the camp fire | any | poking the fire] "Back? Good. Sit by the fire."  #camp-4
+[Bix | camp, by the camp fire | adv collector-1 | wide awake] "You beat him? I stayed awake all night. We both did well."  #camp-5
+
+## Camp (Adventure): Kip
+[Kip | camp, by the camp fire | any | peeking round the cart] "Can I come? Please? Next time?"  #camp-6
+[Kip | camp, by the camp fire | any | holding out a pocket] "Bring me a crystal! Or a feather!"  #camp-7
+[Kip | camp, by the camp fire | evening | hiding behind the cart] "Mum thinks I'm in bed. Shh!"  #camp-8
+
+## Quiet Market (Adventure): Hollin
+[Hollin | caravan, in the wagon ring | any | by the lantern tree] "Welcome, friend of the road. Sit. The fog can't find us here."  #caravan-1
+[Hollin | caravan, in the wagon ring | any | sorting lost things] "We pick up what the fog drops."  #caravan-2
+[Hollin | caravan, in the wagon ring | any | looking toward the village] "We left the night of the fog. We can't go home with empty hands."  #caravan-3
+[Hollin | caravan, in the wagon ring | any | pulling at a crooked hood] "My hood is crooked. Suri sewed it. I love it."  #caravan-4
+[Hollin | caravan, in the wagon ring | adv lark | looking toward the village] "Tell Tuck... no. Not yet."  #caravan-5
+
+## Quiet Market (Adventure): Lark
+[Lark | caravan, in the wagon ring | any | singing softly] "Shh. Listen. The only song left out here."  #caravan-6
+[Lark | caravan, in the wagon ring | any | laughing] "Mae still worries about the wisps? Ha! Some things never change."  #caravan-7
+[Lark | caravan, in the wagon ring | any | resting between songs] "Does my father still talk all day?"  #caravan-8
+[Lark | caravan, in the wagon ring | any | quietly] "We are well. We are ashamed. Don't tell him that part."  #caravan-9
+
+## Quiet Market (Adventure): Wick
+[Wick | caravan, in the wagon ring | any | at his cart] "Letters for things! Good things! Mostly good."  #caravan-10
+[Wick | caravan, in the wagon ring | any | holding up a lost thing] "Everything here was lost once. Now it's found."  #caravan-11
+[Wick | caravan, in the wagon ring | any | at his cart] "My sister sings. I sell. Fair, no?"  #caravan-12

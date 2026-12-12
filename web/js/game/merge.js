@@ -331,7 +331,7 @@ export function combine(mine, theirs) {
   if (partyB && (!partyA || num(partyB.at) > num(partyA.at))) out.party = partyB;
 
   // Things owned or earned once: kept from both.
-  for (const k of ["owned", "attacks", "badges", "tags", "glyphSeen", "scenes", "trophySeen"]) out[k] = union(a[k], b[k]); // (scenes: intro.js, each plays once; trophySeen: the badge case, trophyshelf.js)
+  for (const k of ["owned", "attacks", "badges", "tags", "glyphSeen", "scenes", "trophySeen", "advFlags"]) out[k] = union(a[k], b[k]); // (scenes: intro.js, each plays once; trophySeen: the badge case, trophyshelf.js; advFlags: what Adventure runs did, for the Muffles' lines, advlore.js)
   out.stats = maxNumbers(a.stats, b.stats);
   for (const k of ["best_streak", "known", "glyphReached"]) out[k] = Math.max(num(a[k]), num(b[k])); // (glyphReached: the glyph's chapters, kept)
   if (typeof b.last_complete === "string" && (typeof a.last_complete !== "string" || b.last_complete > a.last_complete

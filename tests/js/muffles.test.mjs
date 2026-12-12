@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { FOLK, GLYPH_COUNT, LINES, glyphsFor, knownKeys, lineFor, lineWords, readLine } from "../../web/js/game/muffles.js";
+import { ADV_FOLK, FOLK, GLYPH_COUNT, LINES, glyphsFor, knownKeys, lineFor, lineWords, readLine } from "../../web/js/game/muffles.js";
 import { STATIONS } from "../../web/js/game/yard.js";
 import { LANGUAGE_CODES } from "../../web/js/languages.js";
 
@@ -97,13 +97,16 @@ test("the Muffle script: one entry a line, each with an id, a place, who and whe
   const { ARCS } = await import("../../web/js/game/quests.js");
   const arcs = new Set(ARCS.map((a) => a.id)); // ("after <arc>": a story arc of the Muffles' quests)
   const ids = new Set();
-  const folk = new Set([...FOLK.map((f) => f.id), "elder"]);
+  const folk = new Set([...FOLK.map((f) => f.id), ...ADV_FOLK.map((f) => f.id), "elder"]);
   for (const e of SCRIPT) {
     assert.ok(/^[a-z0-9]+(-[a-z0-9]+)*-\d+$/.test(e.id) && !ids.has(e.id), `${e.id}: a new id`);
     ids.add(e.id);
-    assert.ok(["market", "tavern", "hall", "pier", "square", "story", "quest", "cove"].includes(e.place), `${e.id}: a place the village has`);
+    assert.ok(["market", "tavern", "hall", "pier", "square", "story", "quest", "cove", "camp", "caravan"].includes(e.place), `${e.id}: a place the village has`);
     assert.ok(e.who === "anyone" || folk.has(e.who), `${e.id}: said by anyone there, or a Muffle who lives here`);
-    assert.ok(fits(e.when, { arcs }), `${e.id}: "${e.when}" is a when the script knows`);
+    const { FLAGS } = await import("../../web/js/game/advlore.js");
+    const all = new Set(FLAGS);
+    assert.ok(fits(e.when, { arcs, voices: true, adv: all }) || fits(e.when, { arcs, voices: false, adv: new Set() }) || fits(e.when, { arcs }),
+      `${e.id}: "${e.when}" is a when the script knows`);
     const langs = e.langs || SCRIPT_LANGS;
     const most = e.place === "story" ? 140 : 80; // (a story line may run longer: the elder tells it a line at a time, when tapped)
     for (const l of langs) assert.ok(typeof e[l] === "string" && e[l].length > 3 && e[l].length <= most, `${e.id} in ${l}`);
@@ -143,9 +146,72 @@ test("the owner's file game/muffle-lines.txt and the game's muffle-script.js say
   assert.deepEqual(m.news.map((n) => `line ${n.row}: ${n.why}`), [], "rows waiting for their translations");
   assert.deepEqual(m.gone, [], "lines deleted from the file are still in the game: sync");
   assert.deepEqual(m.script, SCRIPT, "who, where, when and what they're doing as the file says, in its order: sync");
-  for (const id of Object.keys(NAMES)) assert.ok(FOLK.some((f) => f.id === id), `${id}: a Muffle`);
+  for (const id of Object.keys(NAMES)) assert.ok(FOLK.some((f) => f.id === id) || ADV_FOLK.some((f) => f.id === id), `${id}: a Muffle`);
   const day = SCRIPT.filter((e) => /\bday\b/.test(e.when));
   assert.ok(day.length > 0);
   const { fits } = await import("../../web/js/game/muffle-script.js");
   assert.ok(fits("day", { hour: 10 }) && !fits("day", { hour: 21 }), "day: 6 to 18");
+});
+
+// Every Muffle its own voice (prototype muffle_voices; the owner, 2026-12-11: "each muffle should be different and follow
+// their own personality, background, story and motives"; WORLD-BIBLE 7.5) and the lines that wait for Adventure runs.
+test("fits: voices, no voices, adventure, adv <flag> and before adv <flag>", async () => {
+  const { fits } = await import("../../web/js/game/muffle-script.js");
+  assert.ok(fits("voices", { voices: true }) && !fits("voices", {}) && !fits("voices", { voices: false }));
+  assert.ok(fits("no voices", {}) && !fits("no voices", { voices: true }));
+  const adv = new Set(["seen-willow"]);
+  assert.ok(fits("adv seen-willow", { adv }) && !fits("adv seen-shore", { adv }) && !fits("adv seen-willow", {}), "adv: only once the flag is set");
+  assert.ok(fits("before adv seen-shore", { adv }) && !fits("before adv seen-willow", { adv }) && fits("before adv seen-shore", {}), "before adv: until then");
+  assert.ok(fits("adventure", { adv: new Set() }) && !fits("adventure", {}), "adventure: Adventure is on");
+  assert.ok(!fits("adventure, before adv seen-shore", {}), "a rumour needs Adventure on");
+  assert.ok(fits("voices, evening", { voices: true, hour: 19 }) && !fits("voices, evening", { voices: true, hour: 9 }));
+});
+
+test("with Muffle voices on, each Muffle says only its own lines, about ten of them, in every language; off, the village speaks as before", async () => {
+  const { SCRIPT, SCRIPT_LANGS, NAMES } = await import("../../web/js/game/muffle-script.js");
+  const { linesFor } = await import("../../web/js/game/muffles.js");
+  const own = (id) => SCRIPT.filter((e) => e.who === id && !["quest", "story"].includes(e.place) && !/\badv\b|adventure|\bafter\b|no voices/.test(e.when));
+  for (const id of FOLK.map((f) => f.id)) {
+    assert.ok(own(id).length >= 9 && own(id).length <= 14, `${NAMES[id]} has about ten lines of its own (${own(id).length})`);
+  }
+  const voiceIds = new Set(SCRIPT.filter((e) => /\bvoices\b/.test(e.when) && !/no voices/.test(e.when)).map((e) => e.en));
+  for (const f of FOLK) for (const lang of SCRIPT_LANGS) for (const hour of [3, 8, 14, 19, 23]) {
+    const ctx = { hour, season: "spring", festival: false, known: 1500 };
+    const on = linesFor(f, lang, { ...ctx, voices: true });
+    assert.ok(on.length >= 2, `${f.id} has something to say at ${hour}h in ${lang} (${on.length})`);
+    const anyone = new Set(SCRIPT.filter((e) => e.who === "anyone").map((e) => e[lang]));
+    assert.ok(!on.some((l) => anyone.has(l) && !SCRIPT.some((e) => e.who === f.id && e[lang] === l)), `${f.id}: no shared lines with voices on`);
+    if (lang === "en") {
+      const off = linesFor(f, lang, ctx);
+      assert.ok(!off.some((l) => voiceIds.has(l)), `${f.id}: no new voice lines while it is off`);
+    }
+  }
+  const bix = FOLK.find((f) => f.id === "diner1");
+  assert.ok(linesFor(bix, "en", { hour: 23 }).includes("Night already? Good. Sleep time."), "off: Bix naps at night, as before");
+  assert.ok(!linesFor(bix, "en", { hour: 23, voices: true }).includes("Night already? Good. Sleep time."), "on: Bix, the old night watchman, stays awake");
+});
+
+test("Adventure's flags: kept in the save, known ones only, and every adv line waits for a real one", async () => {
+  const { FLAGS, flagsOf, setFlag } = await import("../../web/js/game/advlore.js");
+  const { SCRIPT } = await import("../../web/js/game/muffle-script.js");
+  const game = {};
+  assert.equal(setFlag(game, "seen-willow"), true);
+  assert.equal(setFlag(game, "seen-willow"), false, "once");
+  assert.equal(setFlag(game, "seen-narnia"), false, "an unknown flag is refused");
+  assert.deepEqual([...flagsOf(game)], ["seen-willow"]);
+  assert.deepEqual([...flagsOf({ advFlags: ["seen-shore", "<b>", 5] })], ["seen-shore"], "anything else in the save is ignored");
+  for (const e of SCRIPT) for (const m of String(e.when).matchAll(/adv\s+([a-z0-9-]+)/g)) assert.ok(FLAGS.includes(m[1]), `${e.id}: ${m[1]} is a flag a run sets`);
+  const src = readFileSync(new URL("../../web/js/game/merge.js", import.meta.url), "utf8");
+  assert.match(src, /"trophySeen", "advFlags"\]\) out\[k\] = union/, "two devices' flags are joined");
+  const py = readFileSync(new URL("../../app/sync/gamemerge.py", import.meta.url), "utf8");
+  assert.match(py, /"scenes", "advFlags"\)/, "and on the desktop");
+});
+
+test("Adventure's camp and Quiet Market: Bix, Kip and the Wayfarers speak there (and only there), in every language", async () => {
+  const { SCRIPT, SCRIPT_LANGS } = await import("../../web/js/game/muffle-script.js");
+  const { linesFor } = await import("../../web/js/game/muffles.js");
+  for (const f of ADV_FOLK) for (const lang of SCRIPT_LANGS) assert.ok(linesFor(f, lang, { hour: 20, adv: new Set() }).length >= 2, `${f.id} at the ${f.place} in ${lang}`);
+  const bix = FOLK.find((f) => f.id === "diner1");
+  const camp = new Set(SCRIPT.filter((e) => e.place === "camp").map((e) => e.en));
+  assert.ok(!linesFor(bix, "en", { hour: 20 }).some((l) => camp.has(l)), "the camp's lines stay at the camp");
 });

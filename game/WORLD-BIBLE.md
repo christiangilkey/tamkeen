@@ -12,7 +12,8 @@ the things that the villagers say as well in town. I want the world to feel actu
 `game/ADVENTURE-PLAN.md` (the run, the 35 foes and how each area is built around them, sections 4, 6.5, 6.6, 7, 8)
 and the canon in HANDOFF "Lore: The Forgetting". Where the plan already says something, this file points to it
 rather than repeating it. The owner's open choices are in **section 10**, each with options and a pick; until he
-chooses, the picks are what this file assumes.
+chooses, the picks are what this file assumes. **Section 12** is Adventure's story told in full, with every line the game shows for it
+and where in the code each one lives (the lore team, 2026-12-11).
 
 **Rules this file keeps (all the owner's):**
 - A word wakes **only by real learning**. No item, jar, boss or event ever wakes a word or stands in for a review.
@@ -67,6 +68,11 @@ The Muffles settled round the spring and spoke a language "so full their village
   storms. The Echo mines echoed the miners' words so they could find their way home. Bath-keepers at Ember springs
   counted the vents' breaths. The **lantern girl** (Oro's second story) held a lantern on the rocks one dark night,
   and the tower built where she stood kept the word for light.
+- **Her name was Lumi** (the owner, 2026-12-11: "sure, give her a name"). Short and soft like the rest of the cast,
+  and to many learners it sounds like light (Latin *lumen*, Italian *lumi*, "lamps", French *lumière*), so when Nell
+  finally says it, the player hears why. **Nobody in the game says it** until then: it was the first Muffle name the
+  Collector jarred (4.10), so Oro's story says only "a young girl", Nell says "her name", and the item is "the lantern
+  girl's lantern". It is spoken once, on Lantern night (7.3, arc 7), and from then on Nell and Ebb use it.
 - **The Waystones**: the Muffles set a small word-stone, a sister of the Glyph, at every road's start. Each one
   *said* its road's name, and travellers followed the names.
 - **The old ones.** The wild places were older than the Muffles. The jinn lived there (the Marid on the storm moor,
@@ -741,7 +747,7 @@ change to the village. None gives strength or coins. They are listed in the orde
 7. **Nell and the lantern girl's name.** The first Muffle name the Collector took.
    - Steps: Nell's quest (exists) → beat the Collector 10 times → `name-jar`: the jar with the lantern girl's name is
      freed. **Lantern night** in the cove: everyone gathers at the lighthouse at dusk; Nell says the name for the
-     first time. (The name itself is the owner's to choose, W7.)
+     first time: "Lumi." (Named 2026-12-11, 2.2.)
 
 ### 7.4 Events in town after big moments
 One-time scenes the next time the player goes outside, then a small lasting change:
@@ -761,7 +767,7 @@ same polite things as Odo). The fix: every Muffle has the profile below, every l
 it is written in that Muffle's voice. The lines stay short, everyday and simple (the learner reads them), so a voice
 comes from *how* a Muffle talks (questions, orders, jokes, counting, sighs) as much as from what it talks about.
 Relations: Lou is Mae's father and Kip's grandpa; Ebb is Nell's great-aunt, and both descend from the lantern girl
-(her name: still the owner's to choose, written [the lantern girl] until then); Lune and Sol are twins; Tuck is
+(her name is **Lumi**, 2.2, said by nobody until Lantern night); Lune and Sol are twins; Tuck is
 Lark and Wick's father.
 
 Each profile: **who**, **past**, **wants**, **voice** (the rule every line keeps), **the Forgetting and the
@@ -824,7 +830,7 @@ Collector**, **places** (the Adventure areas it talks about).
 **The pier**
 - **Nell** (fisher). *Who:* says little, notices everything. *Past:* the lantern girl was her grandmother's
   grandmother; her family kept the tower's light until the night it went out. *Wants:* the tower lit (the
-  nell-lantern quest), and one day to say [the lantern girl]'s name aloud. *Voice:* "Hm.", short calm sentences
+  nell-lantern quest), and one day to say Lumi's name aloud. *Voice:* "Hm.", short calm sentences
   about the sea, never a question. *The fog:* watches it like weather; certain it will lift. *Places:* Lantern bay
   shore (the leviathan "is looking for boats").
 
@@ -972,7 +978,8 @@ Each has options and a pick; one decision picture each, in the main chat's notes
   becomes the true last enemy in deep loops, and the Collector ends up helping against it. C: he can be
   talked round in the end, and the jars returned. **Pick A for now, B later**: the first build keeps decision 8
   exactly; this file already lays the clues for B so the story can grow.
-- (Smaller, for later: the lantern girl's name, and whether the Lost Steps should need the North Road chapter.)
+- (Smaller: the lantern girl's name, the owner 2026-12-11 "sure, give her a name": **Lumi**, 2.2. Still for later:
+  whether the Lost Steps should need the North Road chapter; 12.9 assumes they do.)
 
 ---
 
@@ -985,3 +992,246 @@ Each has options and a pick; one decision picture each, in the main chat's notes
 4. Story pages (W6), with the secrets they sit in.
 5. The arcs (7.3), then the town events (7.4).
 6. Each area's art through the asset chat, area by area (section 9).
+
+---
+
+## 12. Adventure's story, told in full (the lore team, 2026-12-11)
+
+The owner, 2026-12-11: "I want to get all the enemies made, the assets, the items, the lore. I want all of it made".
+This section is the story a run tells, from the camp to the Archive, and **every line the game shows for it**. Where
+each line lives in the code:
+- **Lines in the app's language** (the run's words: the camp, area names, Waystones, doors, the end of a run, the
+  Word Collector): `web/js/game/advlore.js`, in English, shown through `t()` and translated with `tools/i18n`.
+- **What a Muffle says** (the camp's Bix and Kip, the Quiet Market's Hollin, Lark and Wick): in the language being
+  learned, with unknown words in Muffle glyphs, as in the village (the owner's rule for every Muffle). They live in
+  `web/js/game/muffle-script.js` (places `camp` and `caravan`) and `game/muffle-lines.txt`, all 18 languages.
+- **The door words** (a road's name, read in the language being learned): `web/js/game/advwords.js`, 18 languages.
+- **Foes say nothing** (decision 17 C). A guardian's story below is for the people who make the area: it must be
+  drawn into the place (6.6 "Built around it"), never written on screen. The only guardian text in the game is its
+  name when it comes ("The Si'lat has come!").
+
+### 12.1 The Word Collector: his whole story
+
+He is the last speaker of a dead language, and he cannot bear one more word dying. Everything he does comes from that,
+and everything he does is wrong in the same way: he keeps words by stopping them being said.
+
+1. **The grey city (long ago).** He was born in the Old Hand's city of scribes, where words were written more than
+   spoken. His mother sang to him in the Old Hand. One by one the speakers died or moved away and spoke other
+   languages; by the time he was grown, he spoke it only with her. When she died, he had nobody to say it to.
+2. **The forgetting of his own tongue.** He wrote down every word he still had. It didn't help: a written word with
+   nobody to say it to fades from the one who wrote it. Within ten years he couldn't read his own lists. He kept one
+   word he could still feel the shape of, in a small glass jar (its glow almost out now, on his desk in the Archive).
+3. **The long walk.** He swore that no word would ever be lost again. He learned glass from the Saltglass dune-makers
+   and ink from the scribes, and walked from village to village writing languages down, always arriving too late.
+   He crossed Frostbell pass in winter (his footprints are still frozen there, 4.13), and came over the hills to the
+   Muffles.
+4. **The quiet guest (one season).** The Muffles took him in. He sat by Oro's fire every night and wrote. He loved
+   Oro's story of the lantern girl most, and asked for it again and again. Children followed him because he gave them
+   paper. He liked them, and they liked him. Oro called him "the quiet guest" because he listened more than anyone.
+5. **The turn (the autumn festival).** At the festival the children sang the old harvest song with new words they
+   had made up, and everyone laughed and joined in. To him it was a murder done in daylight: an old word dropped,
+   a new one in its place, and nobody even sad. That night he bottled his first word: **his own name**, so that
+   nobody could ever change it. Then **Lumi's name**, so her story could never be told wrong. He told himself he
+   was keeping them safe.
+6. **The night of the fog.** He knew a word being said can't be taken, so he waited for night, when nobody speaks.
+   The purple fog was meant to be a gentle sleep. He walked the village with his makings and jarred the sleeping
+   words, and left before dawn.
+7. **What went wrong.** The fog kept the crumbs he couldn't jar, and grew a hunger of its own: the Forgetting. It
+   swallowed three of the Muffles' built places (the Mumbler, Static, the Blank Page), and now it eats his labels too.
+   He made the Forgetting and can no longer steer it.
+8. **Now.** He lives in the Archive beyond Mistmere. He fires new jars in the Ember springs kilns, gathers them at the
+   Old fort, and has begun digging toward the Wellspring under the Crystal grotto, because if he could jar the spring
+   itself, **no language anywhere would ever change again**. That is his last plan, and the reason the run matters.
+9. **What he doesn't know.** The player's words can't be taken: they are being said. Every run proves the thing he
+   decided was impossible, and he can't stop coming back to look.
+
+**What he wants from the player.** Nothing, at first: they are one more careless speaker. As the player knows more
+words he becomes curious, then shaken (his lines in 12.2 follow that). He never begs, never threatens a creature,
+never says anything cruel about the Muffles. He is polite, tired and sure he is right.
+
+**How he looks** (for the art brief, plan 8): tall and thin beside the round Muffles, a long ink-stained coat with
+glass jars on cords at the belt, round spectacles, a quill behind one ear, a satchel of labels. Not a monster: a
+scholar. Violet light leaks from the jars he carries.
+
+### 12.2 The Word Collector's lines (advlore.js `collectorLine`)
+Simple English, short, said in a speech box over him; translated into the app's language.
+
+| When | Line |
+|---|---|
+| He appears, the first time ever | "A traveller, in my house? Mind the shelves. Everything here is kept." |
+| He appears, the player knows fewer than 500 words | "Careless. You will lose them. Everyone does." |
+| ... 500 to 1,499 | "You keep them in your head? Heads forget. Jars don't." |
+| ... 1,500 to 2,999 | "So many. And still you say them every day. Why?" |
+| ... 3,000 or more | "They are not asleep in you at all. ...How?" |
+| He appears, after 3 wins | "You again. You still say them out loud, I see." |
+| He appears, after 10 wins | "Ten times. I have stopped counting jars and started counting you." |
+| Two thirds of his health gone | "Every jar you break, I fill again. I have ink. I have time." |
+| One third left | "Stop! That one was a lullaby. Do you know how rare...?" |
+| One third left, after 3 wins (the W7 B clue) | "That label... the fog has eaten it. What was in that jar?" |
+| A jar breaks (one of four, at random) | "No!" / "Careful. It is very old." / "That was mine to keep." / "Put it down." |
+| He escapes (the canon line) | "Words always find their way home... but I collect faster." |
+| He escapes, after 3 wins | "Fly home, then, little word. I will find another." |
+| He escapes, after 10 wins | "Ten words, said again. I don't understand you. I will." |
+| The run ends in the Archive (the player's team faints) | "Rest. I will keep your words safe for you." |
+| "Go deeper" (a loop) | "Deeper? The fog is hungrier down there. Even I don't go." |
+
+### 12.3 The guardians' stories (for the area makers; no text in the game)
+Each is told in its place: what is built round it, what changes when it is beaten (6.6). Section 4 has the short form;
+here is each one whole.
+- **The Tide leviathan (Lantern bay shore).** A great fish older than the harbour, which swam ahead of the boats on
+  dark nights. Lumi's lantern and the leviathan worked together: the light showed the rocks, the fish showed the way.
+  When the fog took the harbour's names, it forgot which water was home. Now at low tide it drags itself onto the
+  flats and searches the wrecks for a boat to guide. *Drawn:* its furrows across the flats lead to the *Little Gull*;
+  barnacled posts it has rubbed smooth. *Beaten:* it slides back into the bay and its fin turns, once, toward the dark
+  tower.
+- **The Si'lat (Willow falls).** A thicket spirit who collects voices as he collects words. She came to the falls after
+  the fog because a garden whose frogs had stopped singing was full of unclaimed voices. She serves him only to get
+  near his carriers, and robs them: behind the falls, her cave holds cracked jars with voices in them instead of
+  words. She calls travellers in a friend's voice (Wren heard her brother). *Drawn:* the cave of cracked jars; thorn
+  arches shaped like ears. *Beaten:* one cracked jar in the cave lets its voice go: a frog's four-note song drifts out
+  over the pool.
+- **The Ifrit (Ember springs).** The fire under the springs, which kept the potters' kilns hot for their praise. The
+  Collector paid it with the lighthouse's first flame, taken the night of the fog, and set it to fire his jars. It
+  isn't wicked: it is afraid of the cold the fog brings, and the flame is the warmest thing it has ever held.
+  *Drawn:* the jar kiln, a small gold flame caged in its heart. *Beaten:* a spark of that flame escapes and floats off
+  toward the sea (Ebb's arc).
+- **The Marid (Stormwatch tarn).** The moor's own storm, which the watchmen named and so tamed politely. The Collector
+  caught it in a great bottle to guard the tarn. The bottle is cracking. *Drawn:* the bottle sunk in the tarn,
+  lightning leaking from its crack; the iron rods all bent toward it. *Beaten:* the crack widens; a clean storm washes
+  the moor for the rest of the visit.
+- **The Geode warden (Crystal grotto).** The oldest geode beetle, grown as big as a house over a thousand years of
+  eating fallen crystal (fallen words). It kept the deep pool where the Geode whale sleeps. Muddled by the fog, it
+  guards the pool against everyone, the Collector's diggers included. *Drawn:* its trail of chewed crystal stumps;
+  the ink shaft it has half blocked with its own shed shell. *Beaten:* it curls up and sleeps across the ink shaft,
+  so the makings can't dig past it that visit.
+- **The Nasnas (Mistmere).** Half a traveller: a Wayfarer crossing the marsh the night of the fog, caught at its edge,
+  half taken into it. The Collector holds the other half in a jar and has promised it back "when the last word is
+  jarred". So it guards his road, hopping on one leg, and every word the player learns puts that day further off.
+  *Drawn:* the half jar on a stone; one set of footprints that stops in the middle of the boardwalk. *Beaten:* it sits
+  down by the half jar and doesn't move until you leave.
+- **The Mumbler (Sunken dungeon).** Not the Collector's. The Name Vault murmured the names of everyone who had gone,
+  all day, so they were still said. The fog swallowed the murmur and it became a thing: every name at once and none
+  of them. *Drawn:* the name wall gone blank around it; candles that gutter when it passes. *Beaten:* the murmur stops,
+  and for a moment one name on the wall can be read (Odo's arc).
+- **Static (the Old fort).** The fort's signal horns called across the moor; the fog filled them and they blare noise
+  where the words should be. *Drawn:* horns on every tower, cracked; magpies that flinch when it sounds. *Beaten:* the
+  horns go quiet, and the Collector's banners hang still.
+- **The Blank Page (the Echo mines).** The mine book that redrew itself as the miners dug. Filled with fog, it unwrites
+  the tunnels as you walk. *Drawn:* chalk arrows that fade as you pass; walls that weren't there. *Beaten:* the
+  miners' chalk arrows come back, all pointing home.
+
+### 12.4 Each area's story, and the line that greets you
+When you walk into an area, its name shows with one line (advlore.js `areaLine`): the place's story, never a foe's.
+
+| Area | Its story in three beats | The line |
+|---|---|---|
+| Lantern bay shore | Boats once came in to the Old Harbour with new words. The fog took the word for light; the tower went dark and the harbour sank. The leviathan still looks for boats to guide. | "The coast the light can't reach." |
+| Willow falls | The Muffles' name garden, where frogs sang every plant its name at dusk. The names went; the garden grew wild. The Si'lat moved in for the voices. | "The garden nobody tends." |
+| Ember springs | The bathhouse and the potters' kilns, kept in rhythm by a counting song. The song went; the vents lost time. The Collector fires his jars here now. | "The fires that lost their rhythm." |
+| Stormwatch tarn | Watchmen named each storm from their towers, and named storms passed politely. The names went; the storm was bottled. The bottle is cracking. | "The watch with no one to call it." |
+| Crystal grotto | Crystals are words that seeped down from the Wellspring and went hard. The miners sang the bats to follow them. Now ink marks go down, toward the spring. | "The dark under the hill." |
+| Mistmere | The meeting ring of the Wayfarers, each stone a road to another land. The fog came this way first. The wisps lost their stones. | "Where the wisps lost their places." |
+| Sunken dungeon | The Name Vault, where the names of the gone were carved and said. The names went blank; the murmur became the Mumbler. | "The names under the road." |
+| Old fort | The hill fort that watched the road. The one place the Collector holds outright: his jars are gathered here. | "The Collector's stronghold." |
+| Echo mines | Tunnels that echoed the miners' words back to guide them home. Now they echo only footsteps, and the map unwrites itself. | "The mines that echo the wrong thing." |
+| The Archive | His house: every sleeping word in a jar, every label in his hand, and the fog nibbling at the labels. | "Mind the shelves. Everything here is kept." |
+| The Quiet Market | The Wayfarers' caravan, hidden in the fog since the night it came. | "Lanterns in the fog. Someone is singing." |
+| The Lost Steps | The pilgrims' road past the Overlook, up to the shrine that washes muddled words. | "The road beyond the Overlook." |
+
+### 12.5 Why the doors exist (plan 4.1, in full)
+- **Roads are kept by their names** (the law of names, 2.2). Each Muffle road had a Waystone at its start that said its
+  name all day; travellers followed the names. The fog put the stones to sleep, the names went quiet, and the roads
+  faded into the fog.
+- **Your words wake a Waystone**, and a woken stone tries to say its roads again. It has only just woken, so it can
+  remember **two** of them: two arches of light rise, and each says its road's name **as a word in the language you
+  are learning** (12.6). That is why choosing a road is a small piece of reading.
+- **The fogged door.** Sometimes the stone remembers that there was a road but not its name: the arch is filled with
+  fog. Roads the fog has held longest are wilder (a richer place, a harder guardian).
+- **The sealed third door.** The Wayfarers hide two places from the Collector: their caravan (the Quiet Market) and the
+  pilgrims' road to the washing shrine (the Lost Steps). Their roads are sealed in fog on purpose, and open only to
+  someone who says real words (three real cards): the makings can carry letters, but they can't say a word.
+- **The hum.** A Wayfarer road-singer sometimes stands at the Waystone and hums each road's old tune. The Forgetting
+  took the words of their road-songs; each road you walk gives them back a line (Songs Return lore).
+- **Loops.** On "Go deeper" the stones remember older, harder names, from your own cards.
+
+### 12.6 The door words (advwords.js; the road names, in every language)
+A road's name is one everyday word, chosen so a beginner can read it (the owner's rule: lines short and elementary).
+| Road | Word | Why |
+|---|---|---|
+| Lantern bay shore | sea | the harbour's road |
+| Willow falls | flower | the name garden |
+| Ember springs | fire | the kilns and the Ifrit |
+| Stormwatch tarn | rain | the storms of the moor |
+| Crystal grotto | stone | words gone hard |
+| Mistmere | moon | the moon-lit marsh |
+| Sunken dungeon | name | the Name Vault |
+| Old fort | wall | the hill fort |
+| Echo mines | voice | the echoing tunnels |
+| The Archive | word | his house of words |
+| The Quiet Market | song | Lark's song |
+| The Lost Steps | snow | the cold road up |
+
+### 12.7 The camp, the run and its end (advlore.js)
+**The camp** sits where the North Road meets the fog, past the Overlook's foot. A fire, a cart, a Waystone that is
+always awake (the first one the Muffles relit). **Bix keeps it.** He was the night watchman who slept the night the
+fog came (7.5); now he keeps the camp fire every night and watches the fog's edge, wide awake, and this is how he
+makes it right. **Kip** turns up whenever he can get away from Mae. Their lines (in the language being learned) are
+in muffle-script.js, place `camp`:
+- Bix: "I keep the fire. I don't sleep. Not here." / "The fog is quiet tonight. I'm watching it." / "Go. I will keep
+  the fire lit for you." / "Back? Good. Sit by the fire." / (after the first win over the Collector) "You beat him?
+  I stayed awake all night. We both did well."
+- Kip: "Can I come? Please? Next time?" / "Bring me a crystal! Or a feather!" / "Mum thinks I'm in bed. Shh!"
+
+**The run's own lines** (the app's language):
+- Starting a run (one of): "The fog is thin tonight. The road is open." / "Your team is ready. The fog is waiting."
+  / "Bix lights a lantern for you. Go, and come back."
+- A Waystone wakes (one of): "The Waystone says its name again." / "The stone remembers. Two roads wake." / "Real
+  words, said aloud: the fog lets go of the stone."
+- The doors: "Two roads remember their names. Choose one." / a fogged arch: "This road's name is still under fog." /
+  the sealed arch: "A sealed road. Three real words will open it."
+- The run ends, all three fainted: "The fog closes behind you. Your creatures are safe at home." and below it (one of):
+  "The words you said tonight are still yours." / "The fog keeps the road. It can't keep what you learned."
+- An area cleared, the run going on: "The fog draws back. The road goes on."
+- The Collector beaten (victory): "A jar breaks. A word flies home to the village." and below it: "He is gone again,
+  but one word is free." Then in the village, Jar night (7.4).
+- Quitting at a Waystone (the run is saved): "The Waystone will remember where you stopped."
+
+### 12.8 The Quiet Market (place `caravan`; the language being learned)
+Hidden behind a sealed door. Wagons in a ring, lanterns, Lark singing in the middle; the fog clock stops. Who is there
+and what they say:
+- **Hollin** (leads the caravan; an old road-singer; Suri's best friend, still in the crooked hood Suri sewed):
+  "Welcome, friend of the road. Sit. The fog can't find us here." / "We pick up what the fog drops." / "We left the
+  night of the fog. We can't go back with empty hands." / "My hood is crooked. Suri sewed it. I love it." / (once the
+  player has met Lark) "Tell Tuck... no. Not yet."
+- **Lark** (Tuck's daughter; the only one who sings in the fog): "Shh. Listen. The only song left out here." /
+  "Mae still says that? Ha! Some things never change." / "Does my father still talk all day?" / "We are well. We
+  are ashamed. Don't tell him that part."
+- **Wick** (Tuck's son; the trader): "Letters for things! Good things! Mostly good." / "Everything here was lost
+  once. Now it's found." / "My sister sings. I sell. Fair, no?"
+Talking to Lark sets the flag `lark` (Tuck's arc, 7.3). Art: Hollin, Lark and Wick as Muffles (section 9); brief sent
+to the asset chat.
+
+### 12.9 The Lost Steps
+**What they are.** Not the North Road steps (the village opens those at 2,000 words). These are the old **pilgrim
+steps** that go on past the Overlook, up into the snow, toward the hills the fog came over. At the top is the
+**washing shrine**: a stone basin fed by a thread of Wellspring water that has run all the way up inside the hill.
+Long ago Muffles climbed here with words gone muddled (a name said wrong for years, a song half forgotten) and said
+them over the water until they came clear. Oro climbed them when he was young (his line in the village).
+
+**In the Forgetting.** The fog's last wisps sat down on every step and stayed. The shrine still works, because its
+water still comes from the spring: here, and only here, a Fog-touched item can be washed clean (plan 4: you lose its
+price and its gift becomes a plain one; numbers are the items team's).
+
+**Why they matter for the long story.** From the top you can see where the fog came from: a faint path over the
+far hills toward Frostbell pass, the way the Collector came. The Overlook's telescope shows these steps once found
+(section 8). Later, the steps are the road to the Wellspring's source (the thread for W7 B).
+
+**Their lines** (the app's language): arriving, "The road beyond the Overlook. Wisps sit on every step." At the
+shrine: "The shrine's water still runs clear. Wash one fog-touched thing." After washing: "The fog lets go of it."
+The clock stops here, as at the Quiet Market. Assumed: the Lost Steps' sealed door only appears once the player has
+the North Road chapter (2,000 words), so the village's steps come first (an open point in section 10).
+
+### 12.10 Lines the items team should check with us
+The items team writes its own Item book notes (5.2-5.7) and checks them with the lore team. Rules for a note: one line;
+ties the item to a Muffle, a place or the Forgetting; never explains a foe (17 C); never names Lumi (her name is in a
+jar until Lantern night); keeps every Muffle's character (Hazel's soup, Mae's scarf, Tolly's bell).

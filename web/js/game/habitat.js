@@ -51,6 +51,7 @@ import { aquariumView, drawTinyFish } from "./aquarium.js";
 import { TANK_SIZE } from "./fishdata.js";
 import { TIERS } from "./loot.js";
 import { feature, waiting } from "../prototype.js";
+import { flagsOf } from "./advlore.js";
 import { fireHtml, setFire } from "../review/fire.js";
 import { lastStreak } from "../review/flame.js";
 import { BEATS, KNOCK, KNOCK_SOUNDS, introSpots, knockDue, markScene } from "./intro.js";
@@ -1172,7 +1173,8 @@ export function habitat() {
     // (known: the words known as the Glyph counts them, so the Frequency words ticked Known count too: the owner, 2026-12-01)
     const ticked = glyphNow() && glyphNow().lang === lang ? Number(glyphNow().marked) || 0 : 0;
     const ctx = { hour: hourOf(), season: seasonOf(), festival: festivalDay(), known: learned ? knownKeys(vocab || [], learned, game.review, lang).size + ticked : undefined,
-      arcs: feature("muffle_quests") ? arcsDone(game) : undefined }; // (arcs: the quests' stories told, for their "after" lines)
+      arcs: feature("muffle_quests") ? arcsDone(game) : undefined, // (arcs: the quests' stories told, for their "after" lines)
+      voices: feature("muffle_voices"), adv: feature("adventure") ? flagsOf(game) : undefined }; // (each Muffle its own voice; what Adventure runs did)
     const line = given || lineFor(f, lang, f.said++, ctx);
     f.spoke = performance.now();
     // which of its words you know: saved and remembered, well known from battles, woken by orders, or SEEN in a text
