@@ -83,7 +83,7 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 
 | Area | Foes (adv-foes) | Ground, props, landmark, hazard, effects (adv-areas) |
 |---|---|---|
-| Ember springs | done (f81decae4, helper chat): cinder_newt, ember_tick, vent_toad (brief 2) | drawing (helper chat, areas brief 2) |
+| Ember springs | done (f81decae4, helper chat): cinder_newt, ember_tick, vent_toad (brief 2) | drawing (helper chat, areas brief 2: ground, props, effects, decal, then the 3 secret entrances) |
 | Stormwatch tarn | waiting: static_sprite, storm_ram, tower_rook (brief 3) | waiting (areas brief 3) |
 | Crystal grotto | waiting: geode_beetle, glow_bat, crystal_lurker, quill_knight, Geode warden 96 px (briefs 4, 9) | waiting (areas brief 4) |
 | Mistmere | waiting: lure_wisp, bog_maw, moon_moth (brief 5) | waiting (areas brief 5) |
@@ -95,7 +95,7 @@ Engine lead's briefs (2026-12-12, notes folder art-brief-breaks-and-village-gate
 - Break strips, battle/terrain/break_stone|wood|plant|crystal.png, 48 px × 6: done (804c4d53f, helper chat).
 - Village wall, gate (closed + 4 opening), posts and sign: done (19c1cdc56: web/game-art/village/village_wall|gate|post|sign.png). A wooden-fence gate for the trail is still "maybe later".
 
-Crystal break strip: the owner said yes to brightening it (Decision 7, 2026-12-12); the helper chat is doing it before Ember springs.
+Crystal break strip: brightened (owner Decision 7, 2026-12-12): done (159a0278e, helper chat).
 
 Elite crowns (6 × 24 px × 4 frames, foes brief section 8): waiting, drawn when the fog first reaches "Fog".
 
@@ -104,7 +104,7 @@ Other shared pieces that come with the area that first needs them: shrines and p
 doors, secrets and puzzle props, the Collector's skins, the effects strips (ADVENTURE-PLAN.md section 9).
 Story art from lore-words only if a story moment needs a picture.
 
-Lantern Cove livelier ideas A to M (owner Decision 5, 2026-12-12): briefs to come from the cove chat ("Glyph cave chapter rewards"): waterwheel, laundry, gull, fisher pose, Muffle with a basket, child Muffle, fish stall, hen, cat, lantern string, bell post.
+Lantern Cove livelier ideas A to M (owner Decision 5, 2026-12-12): brief received (notes folder cove-life-art-brief.md), drawing in this chat in the order A, E, F, H, then C, G, I, K, L: waterwheel, laundry, gull, fisher pose, Muffle with a basket, child Muffle, fish stall, hen, cat, lantern string, bell post.
 
 ## Done log
 
@@ -125,3 +125,4 @@ Lantern Cove livelier ideas A to M (owner Decision 5, 2026-12-12): briefs to com
 | 2026-12-12 | Ember springs foes: cinder_newt, ember_tick, vent_toad (helper chat) | f81decae4 |
 | 2026-12-12 | Doors: arch, fog, sealed, plate (helper chat) | e84c41910 |
 | 2026-12-12 | Puzzle props (12): word stone, meaning tile, glyph door, glyph tile, echo statue, letter tile, plate, crate, chain lantern, sluice wheel, tide gate, side exit | c4600082e |
+| 2026-12-12 | Crystal break strip brightened, frames 3-6 (helper chat) | 159a0278e |
