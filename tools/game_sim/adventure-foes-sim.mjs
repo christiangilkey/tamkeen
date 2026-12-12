@@ -30,7 +30,7 @@ const EXPLORE = flag("--explore", 200); // s of exploring an area before the Way
 const CAMP = flag("--camp", 0.5);       // the share of players who pay the camp fire's 5 cards (a full heal) between areas
 const BREAK = (() => { const i = args.indexOf("--break"); if (i < 0) return false; args.splice(i, 1); return true; })(); // (prototype "breakable_props")
 const RIGHT = flag("--right", 0.95);       // the share of cards answered right
-const ONLY = (() => { const i = args.indexOf("--only"); return i >= 0 ? args.splice(i, 2)[1].split(",") : null; })(); // (guardians: only these areas)
+const ONLY = (() => { const i = args.indexOf("--only"); return i >= 0 ? args.splice(i, 2)[1].split(",") : null; })(); // (areas and guardians: only these areas)
 const MODE = args[0] || "all", RUNS = Number(args[1]) || 20, SECONDS = Number(args[2]) || 150, DT = 1 / 30;
 const ORDER = ["shore", "willow", "ember", "storm", "grotto", "mistmere", "dungeon", "fort", "mines", "archive"];
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
@@ -113,7 +113,7 @@ function foes() {
 }
 
 function guardians() {
-  for (const area of ORDER) {
+  for (const area of ORDER.filter((x) => !ONLY || ONLY.includes(x))) {
     const cleared = TIER[area];
     const runs = [];
     for (let k = 0; k < RUNS; k++) {
