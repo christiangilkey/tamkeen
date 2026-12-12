@@ -85,7 +85,7 @@ test("after an answer, the right word is said (as battles and the pond say it), 
   const fn = ui.slice(ui.indexOf("export function sayAnswer("), ui.indexOf("// ---------- the farm's question card"));
   assert.match(fn, /s\.game_sound === false\) return;/, "game sound off: not said");
   assert.match(fn, /cardSayer\(snippetPlayer\(\)\.playSnippet, \{ popup: false \}\)/, "the shared sayer: the card's recording, the voice settings, the device");
-  assert.match(fn, /farmPlayer\.said\(v, "word"\)/);
+  assert.match(fn, /farmPlayer\.said\(v, answerPart\(v, getGame\(\)\)\)/, "the word, or its sentence (answersay.js)");
   assert.match(ui, /answerQuestion\(game, q\.uid, correct\);\n {6}sayAnswer\(q, vocab\);/);
 });
 

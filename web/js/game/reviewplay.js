@@ -38,6 +38,7 @@ import { practiceDeck } from "../review/practice.js";
 import { picksName } from "../review/folderpicks.js";
 import { battlePicks, setWords } from "./rules.js";
 import { getGame, saveGame, sfx } from "./game.js";
+import { answerPart } from "./answersay.js";
 import { CALLS_LUCK_MAX, CALLS_MIN, CHECK_AFTER, CHECK_SECONDS, SHARP_LUCK, callShare, callsLuck, callsOf, checkFor, clockWhile, dueCheck, nextPractice, noteCall,
   wantsCheck } from "./spotcheck.js";
 import { feature } from "../prototype.js";
@@ -49,6 +50,10 @@ const TYPING = "input:not([type=checkbox]):not([type=radio]):not([type=button]):
 
 /** The longest the next question waits for an answer's word to be said (a long recording is cut short by it). */
 const AUDIO_WAIT_MS = 4000;
+/** With "Hear answers in a sentence" on (answersay.js), the wait for the sentence: a course sentence takes 1.7 s (2.3 s
+ * for nine in ten), so most are heard out; a longer one plays on while the game goes on, and never holds it up longer
+ * than a word could. */
+const SENTENCE_WAIT_MS = 2500;
 
 /** The spot check's time as 8 gold blocks that go out one by one (the owner's pick of the arcade look, 2026-11-28). */
 const TIME_BLOCKS = "<i></i>".repeat(8);
@@ -126,8 +131,9 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
    * when the reviewer's "Play audio automatically" is off. Resolves when it has been said (at most AUDIO_WAIT_MS on). */
   const sayAnswer = (v) => {
     if (!v || closed || !reviewAutoplay()) return Promise.resolve();
-    const said = Promise.resolve().then(() => say(v, "word")).then((playing) => (playing && playing.ended) || null).catch(() => null);
-    return Promise.race([said, new Promise((r) => setTimeout(r, AUDIO_WAIT_MS))]);
+    const part = answerPart(v, getGame()); // (the word, or its sentence)
+    const said = Promise.resolve().then(() => say(v, part)).then((playing) => (playing && playing.ended) || null).catch(() => null);
+    return Promise.race([said, new Promise((r) => setTimeout(r, part === "sentence" ? SENTENCE_WAIT_MS : AUDIO_WAIT_MS))]);
   };
   /** The next question, or the cards, after an answer: once `ms` have passed and the word has been said. */
   const afterAnswer = (heard, ms, then) => Promise.all([heard, new Promise((r) => setTimeout(r, ms))]).then(then);

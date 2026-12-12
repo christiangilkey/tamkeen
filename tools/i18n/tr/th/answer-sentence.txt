@@ -1,0 +1,3 @@
+# Hear answers in a sentence: the switch in the Game words box (web/js/game/answersay.js, prototype answer_sentence)
+cce79970	ฟังคำตอบในประโยค
+0346c307	หลังจากตอบ คำนั้นจะถูกอ่านในประโยคตัวอย่างของมัน ทั้งในการต่อสู้และทุกมินิเกม คำที่ไม่มีประโยคจะถูกอ่านเดี่ยว ๆ

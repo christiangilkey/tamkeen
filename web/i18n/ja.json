@@ -4329,6 +4329,8 @@
 "In the Collector's desk: a satchel of taken things.":"言葉あつめの学者の机の中に、奪われたものの入った小袋があります。",
 "Clear water runs over the washing shrine.":"清めの祠に、澄んだ水が流れています。",
 "The shrine washes the fog away, and leaves a satchel.":"祠が霧を洗い流し、小袋を残しました。",
+"Hear answers in a sentence":"答えを文の中で聞く",
+"After you answer, the word is said in its example sentence, in battles and every mini-game. Words without one are said on their own.":"答えたあと、その単語を例文の中で読み上げます。バトルとすべてのミニゲームで使えます。例文のない単語は単語だけを読み上げます。",
 "Last {0} words":"直近の{0}語",
 "Flashcards due":"復習期限のカード",
 "A folder":"フォルダ",

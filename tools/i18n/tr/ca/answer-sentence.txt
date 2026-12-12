@@ -1,0 +1,3 @@
+# Hear answers in a sentence: the switch in the Game words box (web/js/game/answersay.js, prototype answer_sentence)
+cce79970	Escolta les respostes en una frase
+0346c307	Quan respons, la paraula es diu dins la seva frase d'exemple, a les batalles i a cada minijoc. Les paraules sense frase es diuen soles.

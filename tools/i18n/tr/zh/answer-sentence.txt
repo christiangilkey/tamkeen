@@ -1,0 +1,3 @@
+# Hear answers in a sentence: the switch in the Game words box (web/js/game/answersay.js, prototype answer_sentence)
+cce79970	在句子中听答案
+0346c307	回答后，这个词会在它的例句中读出来，战斗和每个小游戏都是这样。没有例句的词只读这个词。

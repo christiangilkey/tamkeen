@@ -382,7 +382,7 @@ test("the pond says the right answer's word when a choice is made, as battles do
   assert.match(src, /import \{ snippetPlayer \} from "\.\.\/snippetplayer\.js";/);
   assert.match(src, /const sayCard = cardSayer\(player\.playSnippet, \{ popup: false \}\);/, "the shared player: one word at a time");
   assert.match(src, /game_sound === false\) return;/, "game sound off: not said");
-  assert.match(src, /sayCard\(v, "word"\)\.catch\(\(\) => \{\}\);/, "not awaited: the card moves on at once");
+  assert.match(src, /sayCard\(v, answerPart\(v, getGame\(\)\)\)\.catch\(\(\) => \{\}\);/, "not awaited: the card moves on at once (the word, or its sentence: answersay.js)");
   assert.doesNotMatch(src, /await sayCard|await sayAnswer/);
   assert.match(src, /if \(i !== null\) sayAnswer\(c\.q\);/, "said for a right or a wrong choice, not when the time ran out");
   assert.match(src, /correct \? 500 : 1400/, "the card's own timings are as they were");

@@ -1,0 +1,3 @@
+# Hear answers in a sentence: the switch in the Game words box (web/js/game/answersay.js, prototype answer_sentence)
+cce79970	答えを文の中で聞く
+0346c307	答えたあと、その単語を例文の中で読み上げます。バトルとすべてのミニゲームで使えます。例文のない単語は単語だけを読み上げます。

@@ -4219,6 +4219,8 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .gs-block .bt-folder-pick, .gs-block .bt-folder-pick:hover:not(:disabled) { background: var(--surface-2); }
 .bt-folder-pick span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .bt-words-note { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; }
+/* "Hear answers in a sentence" under the choice of words (game/answersay.js; prototype answer_sentence): a row with its switch */
+.ans-say { display: flex; flex-direction: column; gap: var(--s-4); margin-top: var(--s-16); padding-bottom: var(--s-16); }
 /* (The folder's row keeps its place while another choice is made, and the tick has its place in every row of the rows'
    picker: nothing comes in or goes when a choice is tapped; battle-ui.js wordModePicker.) */
 .bt-folder-pick.bt-away { visibility: hidden; }

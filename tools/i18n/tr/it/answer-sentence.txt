@@ -1,0 +1,3 @@
+# Hear answers in a sentence: the switch in the Game words box (web/js/game/answersay.js, prototype answer_sentence)
+cce79970	Ascolta le risposte in una frase
+0346c307	Dopo la risposta, la parola viene detta nella sua frase d'esempio, nelle battaglie e in ogni minigioco. Le parole senza frase vengono dette da sole.

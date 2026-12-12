@@ -32,6 +32,7 @@ import { FRAME, animatePortrait, composeCreature, icon } from "./render.js";
 import { feature } from "../prototype.js";
 import { icon as lineIcon } from "../icons.js";
 import { getGame, saveGame } from "./game.js";
+import { answerSwitch } from "./answersay.js";
 import { runLiveBattle } from "./livebattle-ui.js";
 import { startAdventure, savedRun } from "./adventure-ui.js";
 import { sheet as helpSheet } from "./info.js";
@@ -216,10 +217,12 @@ export function openWordChoice({ changed = () => {}, play = null } = {}) {
     if (rows) {
       const go = (uids) => { m.close(); if (play) play(uids); };
       wait.replaceWith(wordModePicker(game, changed, { vocab, folders: folderList, play: go }));
+      m.body.append(answerSwitch(game, saveGame)); // (Hear answers in a sentence: prototype answer_sentence, answersay.js)
       return;
     }
     wait.replaceWith(wordModePicker(game, changed, { vocab, folders: folderList }),
       h(`<p class="bt-words-note muted">Battles and fishing both ask these words.</p>`));
+    m.body.append(answerSwitch(game, saveGame));
   }).catch(() => { wait.textContent = t("Your words couldn't be loaded. Try again."); });
   return m;
 }

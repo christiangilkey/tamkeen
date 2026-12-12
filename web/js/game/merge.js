@@ -332,6 +332,9 @@ export function combine(mine, theirs) {
   // The Auto aim / Manual aim switch (rules.js aimStyle): the one chosen later.
   const aimA = obj(a.aim), aimB = obj(b.aim);
   if (aimB && (!aimA || num(aimB.at) > num(aimA.at))) out.aim = aimB;
+  // "Hear answers in a sentence" (answersay.js `say`): the one chosen later.
+  const sayA = obj(a.say), sayB = obj(b.say);
+  if (sayB && (!sayA || num(sayB.at) > num(sayA.at))) out.say = sayB;
 
   // Adventure's saved run (adventure.js cleanRun, saved at a Waystone; an ended run leaves {v: 1, over: true, at}): a run
   // isn't joined, the newer one is kept, so a run ended on one device doesn't come back from an older copy.

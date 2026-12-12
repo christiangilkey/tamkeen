@@ -21635,6 +21635,16 @@
   "f": "web/js/game/advsecrets.js"
  },
  {
+  "id": "cce79970",
+  "k": "Hear answers in a sentence",
+  "f": "web/js/game/answersay.js"
+ },
+ {
+  "id": "0346c307",
+  "k": "After you answer, the word is said in its example sentence, in battles and every mini-game. Words without one are said on their own.",
+  "f": "web/js/game/answersay.js"
+ },
+ {
   "id": "22850bab",
   "k": "Last {0} words",
   "f": "web/js/game/battle-ui.js"

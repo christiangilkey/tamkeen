@@ -1,0 +1,3 @@
+# Hear answers in a sentence: the switch in the Game words box (web/js/game/answersay.js, prototype answer_sentence)
+cce79970	Antworten in einem Satz hören
+0346c307	Nach deiner Antwort wird das Wort in seinem Beispielsatz gesprochen, in Kämpfen und in jedem Minispiel. Wörter ohne Satz werden allein gesprochen.

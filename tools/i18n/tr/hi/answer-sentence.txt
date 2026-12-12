@@ -1,0 +1,3 @@
+# Hear answers in a sentence: the switch in the Game words box (web/js/game/answersay.js, prototype answer_sentence)
+cce79970	जवाब एक वाक्य में सुनें
+0346c307	जवाब देने के बाद, शब्द अपने उदाहरण वाक्य में बोला जाता है, लड़ाइयों में और हर मिनी-गेम में। जिन शब्दों का वाक्य नहीं है, वे अकेले बोले जाते हैं।

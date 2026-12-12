@@ -1,0 +1,3 @@
+# Hear answers in a sentence: the switch in the Game words box (web/js/game/answersay.js, prototype answer_sentence)
+cce79970	Paminawa ang mga tubag sa usa ka sentence
+0346c307	Human ka motubag, ang pulong isulti sulod sa iyang pananglitan nga sentence, sa mga away ug sa matag mini-game. Ang mga pulong nga walay sentence isulti nga sila ra.

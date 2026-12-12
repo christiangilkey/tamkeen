@@ -29,6 +29,7 @@ import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
 import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
+import { answerPart } from "./answersay.js";
 import { isChallengeWord } from "./challenge.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer, stopDevice } from "../voiceplay.js";
@@ -185,7 +186,7 @@ export function runLiveBattle(setup, vocab) {
     const s = appState.status && appState.status.settings;
     if (s && s.game_sound === false) return;
     const v = words.find((w) => String(w.uid || w.id) === q.uid);
-    if (v) sayCard(v, "word").catch(() => {});
+    if (v) sayCard(v, answerPart(v, game)).catch(() => {}); // (the word, or its sentence: answersay.js)
   };
   const ask = () => {
     const q = pickQuestion(game, words, Math.random, new Date(), asked, dict);

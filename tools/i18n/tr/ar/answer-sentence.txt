@@ -1,0 +1,3 @@
+# Hear answers in a sentence: the switch in the Game words box (web/js/game/answersay.js, prototype answer_sentence)
+cce79970	اسمع الإجابات في جملة
+0346c307	بعد أن تجيب، تُقال الكلمة في جملتها المثال، في المعارك وفي كل لعبة صغيرة. الكلمات التي ليس لها جملة تُقال وحدها.

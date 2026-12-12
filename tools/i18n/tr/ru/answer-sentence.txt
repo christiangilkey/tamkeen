@@ -1,0 +1,3 @@
+# Hear answers in a sentence: the switch in the Game words box (web/js/game/answersay.js, prototype answer_sentence)
+cce79970	Слушать ответы в предложении
+0346c307	После ответа слово звучит в своём примере-предложении, в битвах и в каждой мини-игре. Слова без предложения звучат отдельно.

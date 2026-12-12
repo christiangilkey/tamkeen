@@ -369,6 +369,11 @@ def combine(mine: dict[str, Any], theirs: dict[str, Any]) -> dict[str, Any]:
     if aim_b is not None and (aim_a is None or _num(aim_b.get("at")) > _num(aim_a.get("at"))):
         out["aim"] = aim_b
 
+    # "Hear answers in a sentence" (web/js/game/answersay.js `say`): the one chosen later.
+    say_a, say_b = _obj(a.get("say")), _obj(b.get("say"))
+    if say_b is not None and (say_a is None or _num(say_b.get("at")) > _num(say_a.get("at"))):
+        out["say"] = say_b
+
     # Adventure's saved run (adventure.js cleanRun; an ended run leaves {v: 1, over: true, at}): the newer one is kept.
     def run_of(v: Any) -> dict[str, Any] | None:
         return v if isinstance(v, dict) and v.get("v") == 1 else None

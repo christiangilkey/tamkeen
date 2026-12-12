@@ -1,0 +1,3 @@
+# Hear answers in a sentence: the switch in the Game words box (web/js/game/answersay.js, prototype answer_sentence)
+cce79970	پاسخ‌ها را در یک جمله بشنو
+0346c307	بعد از پاسخ دادن، کلمه در جملهٔ نمونه‌اش گفته می‌شود، در نبردها و همهٔ مینی‌بازی‌ها. کلمه‌هایی که جمله ندارند تنها گفته می‌شوند.

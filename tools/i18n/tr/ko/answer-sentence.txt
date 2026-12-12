@@ -1,0 +1,3 @@
+# Hear answers in a sentence: the switch in the Game words box (web/js/game/answersay.js, prototype answer_sentence)
+cce79970	답을 문장으로 듣기
+0346c307	답한 뒤 단어를 예문 속에서 읽어 줍니다. 배틀과 모든 미니게임에서요. 예문이 없는 단어는 단어만 읽어 줍니다.

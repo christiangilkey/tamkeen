@@ -1,0 +1,3 @@
+# Hear answers in a sentence: the switch in the Game words box (web/js/game/answersay.js, prototype answer_sentence)
+cce79970	Pakinggan ang mga sagot sa isang pangungusap
+0346c307	Pagkasagot mo, sasabihin ang salita sa halimbawang pangungusap nito, sa mga laban at sa bawat mini-game. Ang mga salitang walang pangungusap ay sasabihin nang mag-isa.
