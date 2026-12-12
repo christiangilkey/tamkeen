@@ -139,3 +139,90 @@ if __name__ == "__main__":
     PLANS.mkdir(exist_ok=True)
     long_house_parts()
     print("waterwheel at house px x, y, w, h:", waterwheel())
+
+
+# ==================================================================================================== Resurrect 64 pieces
+# The new things (no old picture to match) use the owner's 64 colours (game/ART-STYLE.md), one outline outside only.
+R64 = {
+    "o": "#2e222f", "w": "#ffffff", "l": "#c7dcd0", "g": "#9babb2", "G": "#7f708a", "d": "#3e3546", "D": "#625565",
+    "y": "#f9c22b", "Y": "#fbb954", "r": "#e6904e", "R": "#cd683d", "k": "#4c3e24", "b": "#9e4539", "B": "#6e2727",
+    "t": "#ab947a", "T": "#966c6c", "c": "#694f62", "n": "#8fd3ff", "N": "#4d9be6", "u": "#4d65b4", "p": "#ea4f36",
+    "P": "#b33831", "f": "#fca790", "F": "#f68181", "s": "#fdcbb0", "S": "#e83b3b", "h": "#fbff86", "q": "#0b8a8f",
+    "Q": "#0eaf9b", "v": "#30e1b9", "V": "#8ff8e2", "m": "#547e64", "M": "#374e4a", "a": "#92a984", "x": "#140a266e",
+    "e": "#2e222f",  # an eye (the outline colour, inside)
+}
+
+
+def art(name, rows, key=None):
+    """A frame drawn as rows of letters (R64 above; '.' is see-through), written as a plan."""
+    key = key or R64
+    w = max(len(r) for r in rows)
+    grid = [[key[c] if c != "." else None for c in r.ljust(w, ".")] for r in rows]
+    write(name, grid, w, len(rows))
+
+
+def art_out(name, rows, w, hh, at=(1, 1), key=None, shadow=None):
+    """A frame drawn as rows of letters without an outline, placed at `at` on a w x hh frame; then one outline round
+    the outside (4 neighbours, as the cove houses), and an optional see-through shadow row (x0, x1, y) under it."""
+    key = key or R64
+    grid = [[None] * w for _ in range(hh)]
+    for y, r in enumerate(rows):
+        for x, c in enumerate(r):
+            if c != ".":
+                grid[at[1] + y][at[0] + x] = key[c]
+    edge = [(x, y) for y in range(hh) for x in range(w) if not grid[y][x] and any(
+        0 <= x + dx < w and 0 <= y + dy < hh and grid[y + dy][x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for x, y in edge:
+        grid[y][x] = R64["o"]
+    if shadow:
+        x0, x1, y = shadow
+        for x in range(x0, x1 + 1):
+            if not grid[y][x]:
+                grid[y][x] = R64["x"]
+    write(name, grid, w, hh)
+
+
+# E. a gull (12 x 8): white and grey with a yellow beak, black wing tips; facing right (the code flips it)
+GULL = {
+    "gull_1": [  # flying, wings up
+        "dd........",
+        "dGgg......",
+        ".Gggg.ww..",
+        ".wGggwwwey",
+        "lwwwwwwwY.",
+        "..llll....",
+    ],
+    "gull_2": [  # flying, wings down
+        "..........",
+        "......ww..",
+        ".wwwwwwwey",
+        "lwGggwwwY.",
+        ".Gggll....",
+        "ddG.......",
+    ],
+    "gull_3": [  # sitting, on the fish rack
+        ".....ww...",
+        "....wwey..",
+        "..ggwwwY..",
+        ".dGggww...",
+        "ddGglll...",
+        "...r.r....",
+    ],
+    "gull_4": [  # sitting, beak open (calling): the head up
+        ".....wwy..",
+        "....wwe.Y.",
+        "..ggwww...",
+        ".dGggww...",
+        "ddGglll...",
+        "...r.r....",
+    ],
+}
+
+
+def gull():
+    for name, rows in GULL.items():
+        art_out(name, rows, 12, 8)
+
+
+if __name__ == "__main__":
+    gull()
