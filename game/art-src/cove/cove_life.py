@@ -489,6 +489,100 @@ def fish_stall():
     return p.write("fish_stall")
 
 
+# ==================================================================================================== I. a hen and a cat
+# Resurrect 64 like the gull, one outline round the outside (art_out) and a see-through shadow under the feet. Both
+# face right (the code flips them). The hen (10 x 10): russet, a red comb and wattle, a dark tail; pecking (head down,
+# head half up) and walking (legs apart, head bobbed down). The cat (14 x 9): ginger with darker stripes and cream
+# paws; asleep in a curl (breathing: the back up, then down) and stretching (a bow, then an arched back).
+HEN = {
+    "hen_1": [  # pecking: the beak at the ground
+        "........",
+        "B.......",
+        "BB......",
+        "BBrrrr..",
+        ".rrrRRrS",
+        ".bRRRRre",
+        "..bbbbSr",
+        "...Y.Y.y",
+    ],
+    "hen_2": [  # pecking: the head coming up
+        "........",
+        "B.......",
+        "BB....S.",
+        "BBrrrrer",
+        ".rrrRRRy",
+        ".bRRRRS.",
+        "..bbbb..",
+        "...Y.Y..",
+    ],
+    "hen_3": [  # walking: head up, legs together
+        ".....SS.",
+        "B...rrr.",
+        "BB..rery",
+        "BBrrrRS.",
+        ".rrrRRR.",
+        ".bRRRRb.",
+        "..bbbb..",
+        "...Y.Y..",
+    ],
+    "hen_4": [  # walking: a step, the head bobbed down
+        "........",
+        "B....SS.",
+        "BB..rrr.",
+        "BBrrrery",
+        ".rrrRRS.",
+        ".bRRRRb.",
+        "..bbbb..",
+        "..Y...Y.",
+    ],
+}
+CAT = {
+    "cat_1": [  # asleep, breathing in: the back up
+        "........R.R.",
+        "..YYYYY.rYr.",
+        ".YrRrrRrrrrr",
+        "rrrrrrrrrbbr",
+        "rRrrRrrrrrsF",
+        "RRRRRRRrsss.",
+        ".Rrrrrrrrs..",
+    ],
+    "cat_2": [  # asleep, breathing out: the back down a pixel
+        "........R.R.",
+        "........rYr.",
+        ".YYYYYYrrrrr",
+        "rrRrrRrrrbbr",
+        "rRrrRrrrrrsF",
+        "RRRRRRRrsss.",
+        ".Rrrrrrrrs..",
+    ],
+    "cat_3": [  # stretching: a bow, front paws out, tail up
+        "Y...........",
+        "YY..........",
+        ".rrRr.......",
+        ".rRrrRrr.R.R",
+        ".rrrRRrrrYrr",
+        ".r.r.RRrrrdF",
+        ".s.s...sssss",
+    ],
+    "cat_4": [  # stretching: up on all four legs, the back arched
+        "Y...........",
+        "Y...YYYY.R.R",
+        ".YrrRrrRrrrr",
+        "..rRrrRrrrdF",
+        "..rrRRRRrrr.",
+        "..r.r..r.r..",
+        "..s.s..s.s..",
+    ],
+}
+
+
+def hen_cat():
+    for name, rows in HEN.items():
+        art_out(name, rows, 10, 10, shadow=(2, 8, 9))
+    for name, rows in CAT.items():
+        art_out(name, rows, 14, 9, shadow=(1, 12, 8))
+
+
 if __name__ == "__main__":
     for job in sys.argv[1:] or ["gull"]:
         globals()[job]()
