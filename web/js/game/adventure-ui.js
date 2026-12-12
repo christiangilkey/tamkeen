@@ -1,4 +1,6 @@
-// Adventure mode on the screen (prototype "adventure"; game/ADVENTURE-PLAN.md). Phase 1: one area, Willow falls.
+// Adventure mode on the screen (prototype "adventure"; game/ADVENTURE-PLAN.md). The run (phase 2): an area, its
+// Waystone and guardian, then "Switch your words?" and the doors to the next area, three areas and the Archive; the run
+// saved at every Waystone (game save `advRun`, adventure.js cleanRun), so it carries on later on any device.
 //
 // The run plays on the battle screen (livebattle-ui.js runLiveBattle), handed a `net` as a practice raid is
 // (raidlive.js practiceNet): the battle comes from advbattle.js, the screen draws it, and its Adventure parts come from
@@ -12,6 +14,10 @@ import { feature } from "../prototype.js";
 import * as AB from "./advbattle.js";
 import * as A from "./adventure.js";
 import { advDrawer } from "./adventure-draw.js";
+import * as AR from "./advareas.js";
+import { recordRun as bookRun } from "./advbook.js";
+import { openModal } from "../components/modal.js";
+import { pondOpen } from "./fishing.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { teamOf } from "./battlescreen.js";
@@ -65,18 +71,86 @@ function itemIcon(id, big = false) {
   return img;
 }
 
-/** Start a run (from the Battle screen's Adventure block). `close` closes the sheet first. */
-export async function startAdventure(vocab, { close = () => {} } = {}) {
+/** Which areas can be played on this device (advareas.js areaOpen): the prototype rows, and the ponds open in fishing. */
+function openOpts(game) {
+  return { feature, pondOpen: (id) => { try { return pondOpen(game, id); } catch { return true; } } };
+}
+/** The saved run, if there is one to carry on (stopped at a Waystone). */
+export const savedRun = (game = getGame()) => (feature("adventure") ? A.cleanRun(game && game.advRun) : null);
+
+/** Start a run (from the Battle screen's Adventure block), or carry on the saved one (`resume`). `close` closes the
+ * sheet first. */
+export async function startAdventure(vocab, { close = () => {}, resume = false } = {}) {
   if (!feature("adventure")) return;
   const game = getGame();
-  const order = teamOf(game);
-  if (!order.length) { toast(t("Hatch a creature first: it walks the run.")); return; }
+  if (!teamOf(game).length) { toast(t("Hatch a creature first: it walks the run.")); return; }
   close();
+  let run = resume ? savedRun(game) : null;
+  if (!run) {
+    run = A.newRun({ first: AR.firstArea(Math.random, openOpts(game)), level: 1 });
+    game.advRun = null;
+  }
+  if (run.stage === "doors") { chooseDoor(vocab, run); return; }
+  playArea(vocab, run);
+}
+
+/** One area of the run on the battle screen. */
+async function playArea(vocab, run) {
+  const game = getGame();
+  const order = teamOf(game);
   const team = fighters(game, order.map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
-  const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: 1 });
+  const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, area: run.area, seed: A.areaSeed(run), run });
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");
-  runLiveBattle({ mode: "adventure", rival: { id: null, name: t("Willow falls") }, net, again: () => startAdventure(vocab) }, vocab);
+  const name = (AR.AREAS[run.area] || AR.AREAS.willow).name;
+  runLiveBattle({ mode: "adventure", rival: { id: null, name: t(name) }, net,
+    again: () => (run.stage === "doors" ? chooseDoor(vocab, run) : startAdventure(vocab)) }, vocab);
+}
+
+/** The run's end: the Item book keeps what was found (advbook.js), and the saved run goes. */
+function endRun(run) {
+  const game = getGame();
+  bookRun(game, { items: run.items, relics: run.relic ? [run.relic] : [], won: run.won, final: run.won && run.area === "archive", areas: run.cleared });
+  game.advRun = null;
+  saveGame();
+}
+
+/** After a Waystone: "Switch your words?", then the doors (for now a plain choice; the areas team's door screen
+ * replaces it). No door left: the run is won. */
+async function chooseDoor(vocab, run) {
+  const game = getGame();
+  const opts = openOpts(game);
+  const { doors, sealed } = AR.doorsFor({ ...run, tier: A.runTier(run) }, Math.random, opts);
+  if (!doors.length && !sealed) { run.stage = "over"; run.won = true; endRun(run); toast(t("The run is won: the fog lifts here.")); return; }
+  const go = async (door) => {
+    if (!door) return;
+    A.enterArea(run, door.area, { sealed: !!door.sealed });
+    game.advRun = A.cleanRun(run);
+    saveGame();
+    playArea(vocab, run);
+  };
+  const words = async () => {
+    const { openWordChoice } = await import("./battle-ui.js");
+    openWordChoice({ changed: async () => { const m = await import("./battle-ui.js"); if (m.loadWords) vocab = await m.loadWords(getGame()); } });
+  };
+  // (the areas team's door screen, advdoors-ui.js showDoors(host, {doors, sealed}, {lookup, onPick, words}), goes here
+  // once it is in; until then this plain one)
+  const m = openModal({ title: t("Two roads on") });
+  const say = document.createElement("p");
+  say.textContent = t("The Waystone remembers two roads. The run is saved here: you can stop and carry on later.");
+  m.body.append(say);
+  const row = h(`<div class="gs-grid bt-two"></div>`);
+  for (const d of doors) {
+    const b = h(`<button type="button" class="primary"></button>`);
+    b.textContent = d.fogged ? t("A road under fog") : t((AR.AREAS[d.area] || {}).name || d.area);
+    b.onclick = () => { m.close(); go(d); };
+    row.append(b);
+  }
+  m.body.append(row);
+  const sw = h(`<button type="button"></button>`);
+  sw.textContent = t("Switch your words?");
+  sw.onclick = words;
+  m.body.append(sw);
 }
 
 /**
@@ -84,7 +158,7 @@ export async function startAdventure(vocab, { close = () => {} } = {}) {
  * `adventure: true` tells the screen to draw Adventure's parts with `drawer`; `raid: true` keeps the raids' way of
  * answering while walking on, and their danger zones.
  */
-export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0 }) {
+export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0, run = null }) {
   let a = null;
   let hud = null, recorded = false;
   const onEvents = (events) => { if (hud) hud.events(events); return events; };
@@ -93,7 +167,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     connect: async () => ({ players: [] }),
     get battle() { return a; },
     start({ ask = null } = {}) {
-      a = AB.newArea({ area, team, cards, v2, ask, seed, level });
+      a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null }); // (a copy: the saved run changes only at a Waystone)
       const inst = a.inst;
       setTimeout(() => { hud = makeHud(a); }, 0); // (once the screen is in the page)
       return {
@@ -121,6 +195,8 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       if (lines) summary(a, lines);
     },
     stop: () => { if (hud) hud.stop(); },
+    /** The end card's first button: on to the doors while the run goes on, else a new run. */
+    againLabel: () => (run && run.stage === "doors" ? t("On to the doors") : t("New run")),
     drawer: (opts) => advDrawer(opts),
   };
   function record() {
@@ -128,8 +204,10 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     recorded = true;
     const game = getGame();
     const r = AB.result(a);
-    A.recordRun(game, r);
-    saveGame();
+    if (!run) { bookRun(game, { items: r.items, relics: r.relic ? [r.relic] : [], won: r.won, areas: r.areas }); saveGame(); return; }
+    A.areaDone(run, r);
+    if (A.runOver(run)) endRun(run);
+    else { game.advRun = A.cleanRun(run); saveGame(); } // (saved at the Waystone)
   }
   return net;
 }
@@ -138,7 +216,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
 function summary(a, lines) {
   const r = AB.result(a);
   const p = document.createElement("div");
-  p.textContent = r.won ? t("Willow falls is clear.") : t("The run ends here.");
+  p.textContent = r.won ? t("{0} is clear.", t(a.name)) : t("The run ends here.");
   lines.prepend(p);
   const facts = document.createElement("div");
   facts.textContent = t("{0} real cards answered · {1} foes beaten · {2} loose letters left", r.cards,

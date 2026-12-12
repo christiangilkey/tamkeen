@@ -33,7 +33,7 @@ import { feature } from "../prototype.js";
 import { icon as lineIcon } from "../icons.js";
 import { getGame, saveGame } from "./game.js";
 import { runLiveBattle } from "./livebattle-ui.js";
-import { startAdventure } from "./adventure-ui.js";
+import { startAdventure, savedRun } from "./adventure-ui.js";
 import { sheet as helpSheet } from "./info.js";
 import { feedFirst, hungryButton, hungrySignHtml } from "./hunger-ui.js";
 import { isHungry } from "./idle.js";
@@ -85,7 +85,7 @@ let folderList = []; // the Vocab page's folders ({uid, name}, in its order), fo
 /** The saved words, and how many of them the owner knows (remembered in the flashcards, or well
  * known from battles). The count is kept in the game, so friends' all-time battles can use it. The list
  * also notes which words the flashcards have due for review now (rules.js markDue), for "due" battles. */
-async function loadWords(game) {
+export async function loadWords(game) {
   let vocab = [];
   let log = {};
   try { vocab = await api("/vocab"); } catch { /* shown as zero words */ }
@@ -582,9 +582,15 @@ function adventureBlock(vocab, close) {
   if (!feature("adventure")) return null;
   const b = block("Adventure");
   const g = h(`<div class="gs-grid bt-two"></div>`);
-  const run = tile({ pic: "", name: "Willow falls", sub: "A run through the fog", open: () => startAdventure(vocab, { close }) });
+  const run = tile({ pic: "", name: "New run", sub: "A run through the fog", open: () => startAdventure(vocab, { close }) });
   run.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48);
   g.append(run);
+  const saved = savedRun();
+  if (saved) { // (stopped at a Waystone: carry on from there)
+    const on = tile({ pic: "", name: "Carry on", sub: "From the last Waystone", open: () => startAdventure(vocab, { close, resume: true }) });
+    on.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48);
+    g.prepend(on);
+  }
   b.append(g);
   return b;
 }

@@ -146,6 +146,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
 
   if (a.run.relic) IT.takeRelic(a.ist, a.run.relic, 0);
   applyItems(a);
+  const hp = run && Array.isArray(run.hp) ? run.hp : null; // (health carried from the area before: a share of each one's)
+  if (hp) a.inst.mine.forEach((f, i) => { if (typeof hp[i] === "number") f.hp = Math.max(1, Math.round(f.max * Math.max(0.05, Math.min(1, hp[i])))); });
   return a;
 }
 
@@ -1222,5 +1224,6 @@ export function view(a) {
 export function result(a) {
   const ans = a.inst.answers || { right: 0, wrong: 0 };
   return { mode: "adventure", won: !!a.won, flawless: false, comeback: false, rival: null, right: ans.right || 0, wrong: ans.wrong || 0,
-           letters: a.run.letters, items: { ...a.run.items }, beaten: { ...a.run.beaten }, cards: a.run.cards, minutes: a.run.minutes, areas: a.won ? 1 : 0 };
+           letters: a.run.letters, items: { ...a.run.items }, beaten: { ...a.run.beaten }, cards: a.run.cards, minutes: a.run.minutes, areas: a.won ? 1 : 0,
+           area: a.area, relic: a.ist.relic || null, hp: a.inst.mine.map((f) => (f.fainted ? 0 : Math.max(0, Math.min(1, f.hp / Math.max(1, f.max))))) };
 }

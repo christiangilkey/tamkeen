@@ -363,3 +363,30 @@ test("hooks: items work through advitems.js: a relic heals when used, then waits
   AB.addItem(a, "thick_hide");
   assert.ok(m.max > hp, "stat items apply at once");
 });
+
+// ---------- the run across areas (phase 2) ----------
+test("the run: an area won goes to the doors with the fog clock, letters, items and health carried; lost ends it", () => {
+  const run = A.newRun({ seed: 9, first: "willow" });
+  const a = AB.newArea({ area: run.area, team: fighters(null, wildTeam(rng(1), 3)), cards: 400, ask, rand: rng(2), seed: A.areaSeed(run), run: JSON.parse(JSON.stringify(run)), auto: true });
+  AB.addItem(a, "pebble_charm");
+  a.run.letters = 33; a.run.minutes = 4; a.won = true;
+  A.areaDone(run, AB.result(a));
+  assert.equal(run.stage, "doors");
+  assert.equal(run.cleared, 1);
+  assert.equal(run.letters, 33);
+  assert.equal(run.items.pebble_charm, 1);
+  assert.ok(run.hp.every((x) => x >= A.HEAL_BETWEEN && x <= 1), "everyone stands again at a Waystone");
+  const saved = A.cleanRun(JSON.parse(JSON.stringify(run)));
+  assert.deepEqual(saved.items, run.items);
+  A.enterArea(run, "shore");
+  const b = AB.newArea({ area: run.area, team: fighters(null, wildTeam(rng(1), 3)), cards: 400, ask, rand: rng(3), seed: A.areaSeed(run), run: JSON.parse(JSON.stringify(run)), auto: true });
+  assert.ok(A.fogOf(b.run.minutes, 1, b.run.cleared) > A.fogOf(0, 1, 0), "the fog carries on thickening");
+  assert.equal(b.run.letters, 33);
+  const lost = A.newRun({ first: "willow" });
+  A.areaDone(lost, { won: false, letters: 5 });
+  assert.ok(A.runOver(lost) && !lost.won);
+  assert.equal(A.cleanRun({ v: 1, area: "nowhere" }), null);
+  assert.equal(A.cleanRun({ v: 1, area: "willow", items: { not_an_item: 3 }, relic: "nope" }).relic, null);
+  const x = A.newRun({ now: 1000 }), y = A.newRun({ now: 2000 });
+  assert.equal(A.joinRuns(x, y).at, 2, "two devices: the newer run");
+});
