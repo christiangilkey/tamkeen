@@ -552,6 +552,18 @@ export const SHEETS = {
   bridge_v: { edges: "battle/terrain/bridge_v.png", fill: "battle/terrain/bridge_v_fill.png", anim: false },
 };
 const RANK = Object.fromEntries(DRAW_ORDER.map((id, k) => [id, k]));
+/** A terrain from outside (the Adventure areas' own grounds, advareas registerGround): made like the built-in ones and
+ * added to TERRAIN and SHEETS, drawn in a cell just above `rankAs` (its stand-in, so a rock pool draws where shallows
+ * would), else just under the walls (never over a wall or a bridge). Its art: battle/terrain/<id>.png and <id>_fill.png
+ * (and _anim with `anim`). Called again with the same id, the first stays. (TERRAIN_IDS, the built-in list, is unchanged.) */
+export function addGround(id, name, text, o = {}, rankAs = null) {
+  if (TERRAIN[id]) return TERRAIN[id];
+  const t = terrain(id, name, text, o);
+  TERRAIN[id] = t;
+  SHEETS[id] = { edges: t.art.edges, fill: t.art.fill, anim: t.anim };
+  RANK[id] = rankAs != null && RANK[rankAs] != null ? RANK[rankAs] + 0.5 : RANK.wall - 0.5;
+  return t;
+}
 
 /** What to draw in dual-grid cell (cx, cy), bottom to top: [{ terrain, mask (NW 1 NE 2 SW 4 SE 8), fill }]; `terrain`
  * is a terrain id or `bridge_v` (SHEETS has the art for each). */
