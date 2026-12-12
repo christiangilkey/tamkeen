@@ -1,0 +1,49 @@
+54b91daf	La costa che la luce non raggiunge.
+146ea8ce	Il giardino che nessuno cura.
+bc927854	I fuochi che hanno perso il ritmo.
+69ed5fab	La vedetta senza nessuno che dia l'allarme.
+1f63ab1d	Il buio sotto la collina.
+3e3e7dbb	Dove i fuochi fatui hanno perso il loro posto.
+f74f0329	I nomi sotto la strada.
+144ff441	La roccaforte del Collezionista.
+b604407b	Le miniere che restituiscono l'eco sbagliata.
+2d73dd4c	Attenzione agli scaffali. Qui tutto è custodito.
+9aaf6c5a	Lanterne nella nebbia. Qualcuno sta cantando.
+ce677481	La strada oltre il Belvedere. Su ogni gradino è posato un fuoco fatuo.
+981fc0a6	Stanotte la nebbia è rada. La strada è aperta.
+bac99bbd	La tua squadra è pronta. La nebbia attende.
+6e577640	Bix accende una lanterna per te. Va', e torna.
+570cbfb2	La Pietra del Cammino dice di nuovo il suo nome.
+98b3fd93	La pietra ricorda. Si risvegliano due strade.
+1cb8b84c	Parole vere, dette ad alta voce: la nebbia lascia andare la pietra.
+85574c10	Due strade ricordano il loro nome. Scegline una.
+13997ac6	Il nome di questa strada è ancora sotto la nebbia.
+66b04b7d	Una strada sigillata. Tre parole vere la apriranno.
+a7354a15	La nebbia si ritira. La strada continua.
+2eedb0e8	La Pietra del Cammino ricorderà dove hai interrotto.
+b28616c3	La nebbia si chiude alle tue spalle. Le tue creature sono al sicuro a casa.
+9092e5b8	Le parole che hai detto stanotte sono ancora tue.
+3e6a0d51	La nebbia si tiene la strada. Non può tenersi ciò che hai imparato.
+c5b70ef0	Un barattolo si rompe. Una parola vola a casa, al villaggio.
+05d0462e	Se n'è andato di nuovo, ma una parola è libera.
+5b8962fe	L'acqua del santuario scorre ancora limpida. Lava una cosa toccata dalla nebbia.
+8bd22edd	La nebbia lo lascia andare.
+548d020b	Un viaggiatore, in casa mia? Attenzione agli scaffali. Qui tutto è custodito.
+276cfd38	Che sbadataggine. Le perderai. Tutti le perdono.
+9ae1badc	Le tieni in testa? Le teste dimenticano. I barattoli no.
+22296a6e	Così tante. Eppure le dici ogni giorno. Perché?
+e5a1b792	Non sono affatto addormentate in te. ...Come?
+460b09a3	Ancora tu. Vedo che le dici ancora ad alta voce.
+3c68817d	Dieci volte. Ho smesso di contare i barattoli e ho cominciato a contare te.
+77fd08d0	Ogni barattolo che rompi, lo riempio di nuovo. Ho inchiostro. Ho tempo.
+1567a9ef	Fermati! Quella era una ninna nanna. Sai quanto è rara...?
+8137ce0c	Quell'etichetta... la nebbia se l'è mangiata. Cosa c'era in quel barattolo?
+1d59aef1	No!
+8e3b8d1d	Attenzione. È molto antico.
+aa9ab987	Quello era mio, da custodire.
+45bb927f	Mettilo giù.
+56474600	Le parole trovano sempre la strada di casa... ma io colleziono più in fretta.
+2abae510	Vola a casa, allora, piccola parola. Ne troverò un'altra.
+724f60e7	Dieci parole, dette di nuovo. Non ti capisco. Ti capirò.
+c7e20755	Riposa. Terrò al sicuro le tue parole per te.
+fe468030	Più giù? Laggiù la nebbia è più affamata. Nemmeno io ci vado.

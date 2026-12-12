@@ -1,0 +1,49 @@
+54b91daf	Die Küste, die kein Licht erreicht.
+146ea8ce	Der Garten, den niemand pflegt.
+bc927854	Die Feuer, die ihren Takt verloren haben.
+69ed5fab	Die Wacht, die niemand mehr ausruft.
+1f63ab1d	Das Dunkel unter dem Hügel.
+3e3e7dbb	Wo die Irrlichter ihren Platz verloren.
+f74f0329	Die Namen unter dem Weg.
+144ff441	Die Festung des Wortsammlers.
+b604407b	Die Minen, deren Echo falsch antwortet.
+2d73dd4c	Vorsicht mit den Regalen. Hier wird alles aufbewahrt.
+9aaf6c5a	Laternen im Nebel. Jemand singt.
+ce677481	Der Weg hinter dem Aussichtspunkt. Auf jeder Stufe sitzen Irrlichter.
+981fc0a6	Der Nebel ist heute Nacht dünn. Der Weg ist offen.
+bac99bbd	Dein Team ist bereit. Der Nebel wartet.
+6e577640	Bix zündet dir eine Laterne an. Geh, und komm zurück.
+570cbfb2	Der Wegstein spricht wieder seinen Namen.
+98b3fd93	Der Stein erinnert sich. Zwei Wege erwachen.
+1cb8b84c	Echte Wörter, laut gesprochen: Der Nebel lässt den Stein los.
+85574c10	Zwei Wege erinnern sich an ihre Namen. Wähle einen.
+13997ac6	Der Name dieses Weges liegt noch unter Nebel.
+66b04b7d	Ein versiegelter Weg. Drei echte Wörter öffnen ihn.
+a7354a15	Der Nebel weicht zurück. Der Weg geht weiter.
+2eedb0e8	Der Wegstein merkt sich, wo du stehen geblieben bist.
+b28616c3	Der Nebel schließt sich hinter dir. Deine Wesen sind sicher zu Hause.
+9092e5b8	Die Wörter, die du heute Nacht gesagt hast, gehören noch immer dir.
+3e6a0d51	Der Nebel behält den Weg. Was du gelernt hast, kann er nicht behalten.
+c5b70ef0	Ein Glas zerbricht. Ein Wort fliegt heim ins Dorf.
+05d0462e	Er ist wieder fort, aber ein Wort ist frei.
+5b8962fe	Das Wasser des Schreins fließt noch klar. Wasch eine Sache, die der Nebel berührt hat.
+8bd22edd	Der Nebel lässt es los.
+548d020b	Ein Reisender, in meinem Haus? Vorsicht mit den Regalen. Hier wird alles aufbewahrt.
+276cfd38	Leichtsinnig. Du wirst sie verlieren. Das tun alle.
+9ae1badc	Du bewahrst sie im Kopf auf? Köpfe vergessen. Gläser nicht.
+22296a6e	So viele. Und trotzdem sprichst du sie jeden Tag aus. Warum?
+e5a1b792	Sie schlafen gar nicht in dir. ...Wie?
+460b09a3	Du schon wieder. Du sprichst sie immer noch laut aus, wie ich sehe.
+3c68817d	Zehnmal. Ich habe aufgehört, Gläser zu zählen, und angefangen, dich zu zählen.
+77fd08d0	Jedes Glas, das du zerbrichst, fülle ich wieder. Ich habe Tinte. Ich habe Zeit.
+1567a9ef	Halt! Das war ein Wiegenlied. Weißt du, wie selten...?
+8137ce0c	Dieses Etikett... der Nebel hat es gefressen. Was war in diesem Glas?
+1d59aef1	Nein!
+8e3b8d1d	Vorsicht. Es ist sehr alt.
+aa9ab987	Das gehörte mir.
+45bb927f	Leg es hin.
+56474600	Wörter finden immer nach Hause... aber ich sammle schneller.
+2abae510	Dann flieg heim, kleines Wort. Ich finde ein anderes.
+724f60e7	Zehn Wörter, wieder ausgesprochen. Ich verstehe dich nicht. Noch nicht.
+c7e20755	Ruh dich aus. Ich bewahre deine Wörter für dich auf.
+fe468030	Tiefer? Dort unten ist der Nebel hungriger. Selbst ich gehe da nicht hin.

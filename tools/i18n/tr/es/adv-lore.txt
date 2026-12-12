@@ -1,0 +1,49 @@
+54b91daf	La costa a la que no llega la luz.
+146ea8ce	El jardín que nadie cuida.
+bc927854	Los fuegos que perdieron el ritmo.
+69ed5fab	La atalaya sin nadie que dé el aviso.
+1f63ab1d	La oscuridad bajo la colina.
+3e3e7dbb	Donde los fuegos fatuos perdieron su sitio.
+f74f0329	Los nombres bajo el camino.
+144ff441	La fortaleza del Coleccionista.
+b604407b	Las minas que devuelven el eco equivocado.
+2d73dd4c	Cuidado con los estantes. Aquí se guarda todo.
+9aaf6c5a	Faroles en la niebla. Alguien está cantando.
+ce677481	El camino más allá del Mirador. Hay fuegos fatuos posados en cada escalón.
+981fc0a6	La niebla está ligera esta noche. El camino está abierto.
+bac99bbd	Tu equipo está listo. La niebla espera.
+6e577640	Bix te enciende un farol. Ve, y vuelve.
+570cbfb2	La Piedra del Camino vuelve a decir su nombre.
+98b3fd93	La piedra recuerda. Despiertan dos caminos.
+1cb8b84c	Palabras de verdad, dichas en voz alta: la niebla suelta la piedra.
+85574c10	Dos caminos recuerdan su nombre. Elige uno.
+13997ac6	El nombre de este camino sigue bajo la niebla.
+66b04b7d	Un camino sellado. Tres palabras de verdad lo abrirán.
+a7354a15	La niebla retrocede. El camino continúa.
+2eedb0e8	La Piedra del Camino recordará dónde lo dejaste.
+b28616c3	La niebla se cierra tras de ti. Tus criaturas están a salvo en casa.
+9092e5b8	Las palabras que dijiste esta noche siguen siendo tuyas.
+3e6a0d51	La niebla se queda el camino. No puede quedarse lo que aprendiste.
+c5b70ef0	Un tarro se rompe. Una palabra vuela de vuelta al pueblo.
+05d0462e	Se ha vuelto a ir, pero una palabra es libre.
+5b8962fe	El agua del santuario aún corre limpia. Lava una cosa que haya tocado la niebla.
+8bd22edd	La niebla lo suelta.
+548d020b	¿Un viajero en mi casa? Cuidado con los estantes. Aquí se guarda todo.
+276cfd38	Qué descuido. Las perderás. Todo el mundo las pierde.
+9ae1badc	¿Las guardas en la cabeza? Las cabezas olvidan. Los tarros, no.
+22296a6e	Tantas. Y aun así las dices cada día. ¿Por qué?
+e5a1b792	No están dormidas en ti en absoluto. ...¿Cómo?
+460b09a3	Tú otra vez. Ya veo que sigues diciéndolas en voz alta.
+3c68817d	Diez veces. He dejado de contar tarros y he empezado a contarte a ti.
+77fd08d0	Cada tarro que rompes, lo vuelvo a llenar. Tengo tinta. Tengo tiempo.
+1567a9ef	¡Para! Esa era una nana. ¿Sabes lo rara que es...?
+8137ce0c	Esa etiqueta... la niebla se la ha comido. ¿Qué había en ese tarro?
+1d59aef1	¡No!
+8e3b8d1d	Cuidado. Es muy antiguo.
+aa9ab987	Eso era mío, para guardarlo.
+45bb927f	Déjalo.
+56474600	Las palabras siempre encuentran el camino a casa... pero yo colecciono más rápido.
+2abae510	Vuela a casa, pues, palabrita. Encontraré otra.
+724f60e7	Diez palabras, dichas otra vez. No te entiendo. Te entenderé.
+c7e20755	Descansa. Guardaré tus palabras a buen recaudo.
+fe468030	¿Más hondo? Allí abajo la niebla tiene más hambre. Ni siquiera yo bajo.

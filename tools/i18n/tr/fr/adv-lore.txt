@@ -1,0 +1,49 @@
+54b91daf	La côte que la lumière n'atteint pas.
+146ea8ce	Le jardin dont personne ne s'occupe.
+bc927854	Les feux qui ont perdu leur rythme.
+69ed5fab	Le guet sans personne pour donner l'alerte.
+1f63ab1d	L'obscurité sous la colline.
+3e3e7dbb	Là où les feux follets ont perdu leur place.
+f74f0329	Les noms sous la route.
+144ff441	La forteresse du Collectionneur.
+b604407b	Les mines qui renvoient le mauvais écho.
+2d73dd4c	Attention aux étagères. Ici, tout est conservé.
+9aaf6c5a	Des lanternes dans le brouillard. Quelqu'un chante.
+ce677481	La route au-delà du Belvédère. Des feux follets se posent sur chaque marche.
+981fc0a6	Le brouillard est léger ce soir. La route est ouverte.
+bac99bbd	Votre équipe est prête. Le brouillard attend.
+6e577640	Bix allume une lanterne pour vous. Allez-y, et revenez.
+570cbfb2	La Pierre du Chemin redit son nom.
+98b3fd93	La pierre se souvient. Deux routes s'éveillent.
+1cb8b84c	De vrais mots, dits à voix haute : le brouillard lâche la pierre.
+85574c10	Deux routes se souviennent de leur nom. Choisissez-en une.
+13997ac6	Le nom de cette route est encore sous le brouillard.
+66b04b7d	Une route scellée. Trois vrais mots l'ouvriront.
+a7354a15	Le brouillard recule. La route continue.
+2eedb0e8	La Pierre du Chemin se souviendra de l'endroit où vous en étiez.
+b28616c3	Le brouillard se referme derrière vous. Vos créatures sont en sécurité à la maison.
+9092e5b8	Les mots que vous avez dits ce soir sont toujours à vous.
+3e6a0d51	Le brouillard garde la route. Il ne peut pas garder ce que vous avez appris.
+c5b70ef0	Un bocal se brise. Un mot rentre au village à tire-d'aile.
+05d0462e	Il est encore parti, mais un mot est libre.
+5b8962fe	L'eau du sanctuaire coule toujours claire. Lavez une chose touchée par le brouillard.
+8bd22edd	Le brouillard le relâche.
+548d020b	Un voyageur, chez moi ? Attention aux étagères. Ici, tout est conservé.
+276cfd38	Quelle négligence. Vous les perdrez. Tout le monde les perd.
+9ae1badc	Vous les gardez dans votre tête ? Les têtes oublient. Les bocaux, non.
+22296a6e	Tant de mots. Et vous les dites encore chaque jour. Pourquoi ?
+e5a1b792	Ils ne dorment pas du tout en vous. ...Comment ?
+460b09a3	Encore vous. Vous les dites toujours à voix haute, je vois.
+3c68817d	Dix fois. J'ai cessé de compter les bocaux pour commencer à vous compter.
+77fd08d0	Chaque bocal que vous brisez, je le remplis à nouveau. J'ai de l'encre. J'ai du temps.
+1567a9ef	Arrêtez ! C'était une berceuse. Savez-vous combien c'est rare... ?
+8137ce0c	Cette étiquette... le brouillard l'a dévorée. Qu'y avait-il dans ce bocal ?
+1d59aef1	Non !
+8e3b8d1d	Doucement. Il est très ancien.
+aa9ab987	C'était à moi de le garder.
+45bb927f	Posez ça.
+56474600	Les mots retrouvent toujours le chemin de la maison... mais je collectionne plus vite.
+2abae510	Rentre chez toi, alors, petit mot. J'en trouverai un autre.
+724f60e7	Dix mots, redits. Je ne vous comprends pas. Je vous comprendrai.
+c7e20755	Reposez-vous. Je garderai vos mots à l'abri.
+fe468030	Plus bas ? Là-dessous, le brouillard a plus faim. Même moi, je n'y vais pas.

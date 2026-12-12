@@ -46053,5 +46053,250 @@
   "id": "c4277de7",
   "k": "Privacy policy of the extension",
   "f": "extension/install.html"
+ },
+ {
+  "id": "54b91daf",
+  "k": "The coast the light can't reach.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "146ea8ce",
+  "k": "The garden nobody tends.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "bc927854",
+  "k": "The fires that lost their rhythm.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "69ed5fab",
+  "k": "The watch with no one to call it.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "1f63ab1d",
+  "k": "The dark under the hill.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "3e3e7dbb",
+  "k": "Where the wisps lost their places.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "f74f0329",
+  "k": "The names under the road.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "144ff441",
+  "k": "The Collector's stronghold.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "b604407b",
+  "k": "The mines that echo the wrong thing.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "2d73dd4c",
+  "k": "Mind the shelves. Everything here is kept.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "9aaf6c5a",
+  "k": "Lanterns in the fog. Someone is singing.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "ce677481",
+  "k": "The road beyond the Overlook. Wisps sit on every step.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "981fc0a6",
+  "k": "The fog is thin tonight. The road is open.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "bac99bbd",
+  "k": "Your team is ready. The fog is waiting.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "6e577640",
+  "k": "Bix lights a lantern for you. Go, and come back.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "570cbfb2",
+  "k": "The Waystone says its name again.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "98b3fd93",
+  "k": "The stone remembers. Two roads wake.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "1cb8b84c",
+  "k": "Real words, said aloud: the fog lets go of the stone.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "85574c10",
+  "k": "Two roads remember their names. Choose one.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "13997ac6",
+  "k": "This road's name is still under fog.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "66b04b7d",
+  "k": "A sealed road. Three real words will open it.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "a7354a15",
+  "k": "The fog draws back. The road goes on.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "2eedb0e8",
+  "k": "The Waystone will remember where you stopped.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "b28616c3",
+  "k": "The fog closes behind you. Your creatures are safe at home.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "9092e5b8",
+  "k": "The words you said tonight are still yours.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "3e6a0d51",
+  "k": "The fog keeps the road. It can't keep what you learned.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "c5b70ef0",
+  "k": "A jar breaks. A word flies home to the village.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "05d0462e",
+  "k": "He is gone again, but one word is free.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "5b8962fe",
+  "k": "The shrine's water still runs clear. Wash one fog-touched thing.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "8bd22edd",
+  "k": "The fog lets go of it.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "548d020b",
+  "k": "A traveller, in my house? Mind the shelves. Everything here is kept.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "276cfd38",
+  "k": "Careless. You will lose them. Everyone does.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "9ae1badc",
+  "k": "You keep them in your head? Heads forget. Jars don't.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "22296a6e",
+  "k": "So many. And still you say them every day. Why?",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "e5a1b792",
+  "k": "They are not asleep in you at all. ...How?",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "460b09a3",
+  "k": "You again. You still say them out loud, I see.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "3c68817d",
+  "k": "Ten times. I have stopped counting jars and started counting you.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "77fd08d0",
+  "k": "Every jar you break, I fill again. I have ink. I have time.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "1567a9ef",
+  "k": "Stop! That one was a lullaby. Do you know how rare...?",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "8137ce0c",
+  "k": "That label... the fog has eaten it. What was in that jar?",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "1d59aef1",
+  "k": "No!",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "8e3b8d1d",
+  "k": "Careful. It is very old.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "aa9ab987",
+  "k": "That was mine to keep.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "45bb927f",
+  "k": "Put it down.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "56474600",
+  "k": "Words always find their way home... but I collect faster.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "2abae510",
+  "k": "Fly home, then, little word. I will find another.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "724f60e7",
+  "k": "Ten words, said again. I don't understand you. I will.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "c7e20755",
+  "k": "Rest. I will keep your words safe for you.",
+  "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "fe468030",
+  "k": "Deeper? The fog is hungrier down there. Even I don't go.",
+  "f": "web/js/game/advlore.js"
  }
 ]
