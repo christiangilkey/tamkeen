@@ -79,7 +79,7 @@ function playArea(team, run, clock, stats) {
       else if (near && near.can && !a.seal && (wanted(near.kind) || (near.kind === "waystone" && t >= explore))) {
         if (AB.openSeal(a, near.thing).ok) {
           const ev = []; answerSeal(a, clock, ev); for (const e of ev) note(e, stats);
-          const cart = ev.find((e) => e.kind === "cart");
+          const cart = ev.find((e) => e.kind === "cart" || e.kind === "offer"); // ("offer" in the areas team's next advbattle)
           if (cart) for (const e of AB.pickCart(a, cart.thing, cart.choices[0])) note(e, stats);
         }
       }
