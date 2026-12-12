@@ -1697,14 +1697,15 @@ export function runLiveBattle(setup, vocab) {
       hud.ground = gk;
       const box = $(".lb-ground");
       box.innerHTML = "";
-      box.title = tr ? `${tr.name}: ${tr.text}` : "";
+      const trName = tr ? t(tr.name) : "", trText = tr && tr.text ? t(tr.text) : ""; // (translated whole, before its first sentence is taken: the catalogs hold whole texts)
+      box.title = tr ? `${trName}: ${trText}` : "";
       if (tr) {
         const line = h(`<span class="lb-ground-in"></span>`);
         const sw = h(`<span class="lb-swatch"></span>`);
         const img = art.get(tr.art.fill);
         if (img) sw.style.backgroundImage = `url("${ART}${tr.art.fill}")`; else sw.style.background = PLACEHOLDER[tr.id] || "#777";
         const name = h(`<strong></strong>`);
-        name.textContent = tr.name;
+        name.textContent = trName;
         line.append(sw, name);
         for (const [list, cls] of [[tr.likes || [], "up"], [tr.hinders || [], "down"]]) {
           for (const e of list) {
@@ -1717,8 +1718,9 @@ export function runLiveBattle(setup, vocab) {
         // what it does: its first sentence (the ground's + and − already say which creatures it suits), the rest a tap
         // away, so nothing is cut on a small phone (the main chat, 2026-12-12) and the arena above never moves
         // (a sentence ends at . ! ? 。 ؟, or a clause at ; ؛ which is then left off)
-        const full = tr.text || "", first = full.match(/^(.+?)([.!?\u3002\u061f;\u061b])(?:\s|$)/u);
-        const short = first && first[0].trim().length < full.trim().length ? first[1] + (/[;\u061b]/u.test(first[2]) ? "" : first[2]) : full;
+        const full = trText, first = full.match(/^(.+?)(?:([.!?\u061f;\u061b])(?:\s|$)|([\u3002\uff01\uff1f\uff1b]))/u); // (。！？； need no space after)
+        const stop = first ? first[2] || first[3] : "";
+        const short = first && first[0].trim().length < full.trim().length ? first[1] + (/[;\u061b\uff1b]/u.test(stop) ? "" : stop) : full;
         const what = h(`<span class="muted"></span>`);
         what.textContent = short;
         line.append(what);
@@ -1729,7 +1731,7 @@ export function runLiveBattle(setup, vocab) {
         if (more) {
           line.append(h(`<span class="lb-more">${lineIcon("more", 16)}</span>`));
           const tip = h(`<span class="lb-ground-full" role="status"></span>`);
-          tip.textContent = `${tr.name}: ${full}`;
+          tip.textContent = `${trName}: ${full}`;
           box.append(tip);
         }
         box.setAttribute("role", more ? "button" : "status");
