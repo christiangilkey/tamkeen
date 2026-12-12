@@ -621,6 +621,50 @@ def lantern_string():
     return p.write("lantern_string")
 
 
+# ==================================================================================================== L. the bell post
+# A wooden post with an arm out to the right and a brass bell on a hook under the arm's end (the harbour bell, rung when
+# boats come in). 18 x 28: the post at x 2-3, its foot at y 25 (the shadow under it to y 27), the bell's hook at (11, 5).
+# Three frames: still, swung left, swung right. At this size a turned bell breaks into jaggies, so the swing is a lean:
+# each row of the bell shifted a little more than the one above it (its lip 2 px), and the clapper, lagging behind,
+# shows under the lip on the side the bell has left.
+BELL_ROWS = (   # the upright bell under the hook, crown to lip: (its left dx, its tones: L 7, l 6, m 5, d 4, D 3)
+    (-1, "lmd"),
+    (-1, "Lmd"),
+    (-2, "lLmdD"),
+    (-2, "lLmdD"),
+    (-3, "lmmmddD"),
+)
+BELL_K = {"L": 7, "l": 6, "m": 5, "d": 4, "D": 3}
+
+
+def bell_post_frame(lean):
+    p = Plan(18, 28)
+    for y in range(3, 26):                                        # the post, lit at its left
+        p.shade(2, y, PLANK, 6 - (h(2, y) % 6 == 0)); p.shade(3, y, PLANK, 4 - (y < 5))
+    for x in range(1, 5):                                         # its cap
+        p.shade(x, 2, PLANK, 7 if x < 3 else 5)
+    for x in range(4, 14):                                        # the arm: two boards' depth, lit on top
+        p.shade(x, 3, PLANK, 7 - (x > 10)); p.shade(x, 4, PLANK, 3)
+    for (x, y) in ((4, 7), (5, 6), (6, 5)):                       # the brace
+        p.shade(x, y, PLANK, 5)
+    hx, hy = 11, 5
+    p.shade(hx, hy, IRON, 4)                                      # the hook
+    for r, (x0, tones) in enumerate(BELL_ROWS):
+        shift = lean * (0, 0, 1, 1, 2)[r]
+        for i, t in enumerate(tones):
+            p.shade(hx + x0 + i + shift, hy + 1 + r, ch.HAY, BELL_K[t])
+    p.shade(hx, hy + 6, IRON, 1)                                  # the clapper, hanging straight below the hook
+    p.outline()
+    p.ground_shadow(1, 5, 26, rows=2)
+    return p
+
+
+def bell_post():
+    """bell_post_1..3: still, swung left, swung right (18 x 28 each)."""
+    for k, lean in enumerate((0, -1, 1)):
+        bell_post_frame(lean).write(f"bell_post_{k + 1}")
+
+
 if __name__ == "__main__":
     for job in sys.argv[1:] or ["gull"]:
         globals()[job]()
