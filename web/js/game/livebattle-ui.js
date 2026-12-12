@@ -1714,10 +1714,26 @@ export function runLiveBattle(setup, vocab) {
             line.append(tag);
           }
         }
+        // what it does: its first sentence (the ground's + and − already say which creatures it suits), the rest a tap
+        // away, so nothing is cut on a small phone (the main chat, 2026-12-12) and the arena above never moves
+        // (a sentence ends at . ! ? 。 ؟, or a clause at ; ؛ which is then left off)
+        const full = tr.text || "", first = full.match(/^(.+?)([.!?\u3002\u061f;\u061b])(?:\s|$)/u);
+        const short = first && first[0].trim().length < full.trim().length ? first[1] + (/[;\u061b]/u.test(first[2]) ? "" : first[2]) : full;
         const what = h(`<span class="muted"></span>`);
-        what.textContent = tr.text;
+        what.textContent = short;
         line.append(what);
         box.append(line);
+        const more = short !== full;
+        box.classList.toggle("more", more);
+        box.classList.remove("open");
+        if (more) {
+          line.append(h(`<span class="lb-more">${lineIcon("more", 16)}</span>`));
+          const tip = h(`<span class="lb-ground-full" role="status"></span>`);
+          tip.textContent = `${tr.name}: ${full}`;
+          box.append(tip);
+        }
+        box.setAttribute("role", more ? "button" : "status");
+        box.tabIndex = more ? 0 : -1;
       }
     }
     // (written only when it changes: set every frame, even to the same, it made the browser lay the page out anew
@@ -1759,13 +1775,12 @@ export function runLiveBattle(setup, vocab) {
       // the pill: the element's name (a move of no element: its style, "Guard", "Strike"...)
       btn.querySelector(".lb-pill").textContent = element ? TYPES[element].name : MOVE_STYLES[m.style].name;
       btn.title = `${moveLine(m)}. ${moveHelp(m)}`;
-      if (feature("move_labels")) { // what it is for, its shape and its range (prototype "move_labels"): "ATK · Beam · Long"
-        const tag = h(`<span class="lb-tagline" translate="no"></span>`);
-        tag.textContent = moveTagText(m, true);
-        btn.querySelector(".lb-mt").append(tag);
-      }
-      if (HOLDING && hasHeavy(m)) { // the fill as it is held, under the words
-        btn.prepend(h(`<span class="lb-charge" aria-hidden="true"></span>`));
+      // what it is for, its shape and its range ("ATK · Beam · Long", prototype "move_labels"): in its title only, not a
+      // third line on the button (the owner, 2026-12-12: the text didn't fit; two lines, nothing cut)
+      if (feature("move_labels")) btn.title = `${moveTagText(m, true)}. ${btn.title}`;
+      if (HOLDING && hasHeavy(m)) { // an empty charge track along its bottom: it can be held, and it fills as it is (the owner's pick B, 2026-12-12)
+        btn.append(h(`<span class="lb-charge" aria-hidden="true"><i></i></span>`));
+        btn.classList.add("can-hold");
         btn.title += ` ${t("Hold it to make it stronger.")}`;
         btn.addEventListener("pointerdown", (e) => {
           if (e.button !== 0 || !press(place.slot, { pointer: e.pointerId })) return;
@@ -1804,6 +1819,8 @@ export function runLiveBattle(setup, vocab) {
       return { btn, id, place, last: "" };
     });
     paintKeys();
+    if (nameRoom) for (const m of moveEls) { const mt = m.btn.querySelector(".lb-mt"); if (mt) nameRoom.observe(mt); } // (its room changes as the keys and the pill come in)
+    fitAll();
   }
   // Why a move can't be used, said on its button.
   const WHY = { stunned: "Stunned", "used up": "Used up", fainted: "", busy: "", over: "" };
@@ -1824,9 +1841,9 @@ export function runLiveBattle(setup, vocab) {
       const cd = m.btn.querySelector(".lb-cd");
       const mv = moveById(m.id);
       if (s.why === "cooldown") cd.innerHTML = `${icon("clock")} ${Math.ceil(s.left)}`;
-      else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && mv.kind === "attack") numbered(cd, "Power {0}", s.power ?? mv.power);
+      else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && mv.kind === "attack") cd.textContent = String(s.power ?? mv.power); // (its power: the number alone)
       else cd.textContent = WHY[s.why] !== undefined ? t(WHY[s.why]) || ""
-        : s.inRange === false ? t("Out of range") : s.uses !== null && s.uses !== undefined ? t("{0} left", s.uses) : "";
+        : s.inRange === false ? t("Out of range") : s.uses !== null && s.uses !== undefined ? `×${s.uses}` : ""; // (uses left: ×2)
     }
   }
 
@@ -1834,7 +1851,19 @@ export function runLiveBattle(setup, vocab) {
    * before it is cut with … (the main chat's pick A, 2026-12-11). Measured again once the pixel font is in: a name that
    * fitted in the stand-in font may not in the real one. */
   const fitOne = (who) => { if (!who.isConnected || !who.clientWidth) return; who.style.fontSize = ""; for (const k of ["0.85em", "0.72em"]) { if (who.scrollWidth <= who.clientWidth) break; who.style.fontSize = k; } };
-  const fitAll = () => requestAnimationFrame(() => { for (const w of el.querySelectorAll(".lb-who")) fitOne(w); }); // (next frame: never inside the observer's own pass)
+  /** A move's name: a size or two smaller, and if it still doesn't fit, on two lines; never cut (the owner, 2026-12-12). */
+  const fitMove = (s) => {
+    if (!s.isConnected || !s.clientWidth) return;
+    // (the text's own width, not scrollWidth: that rounds, and a name a pixel too wide was cut with … unnoticed)
+    const fits = () => { const r = document.createRange(); r.selectNodeContents(s); return r.getBoundingClientRect().width <= s.getBoundingClientRect().width; };
+    s.style.fontSize = ""; s.classList.remove("wrap");
+    for (const k of ["0.85em", "0.75em"]) { if (fits()) return; s.style.fontSize = k; }
+    if (!fits()) s.classList.add("wrap");
+  };
+  const fitAll = () => requestAnimationFrame(() => { // (next frame: never inside the observer's own pass)
+    for (const w of el.querySelectorAll(".lb-who")) fitOne(w);
+    for (const s of el.querySelectorAll(".lb-move strong")) fitMove(s);
+  });
   // again when the header's size changes (it settling, a phone turned) and when a font comes in (the pixel font is
   // fetched when first used, so a name measured in the stand-in font may not fit in the real one)
   const nameRoom = typeof ResizeObserver === "function" ? new ResizeObserver(fitAll) : null;
@@ -2333,6 +2362,19 @@ export function runLiveBattle(setup, vocab) {
   canvas.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") mouseAim = null; });
   if (AIMING) { canvas.style.cursor = "crosshair"; claimRightStick(true); }
   $(".lb-aimtog").onclick = (e) => { e.stopPropagation(); toggleAim(); };
+  // the ground line: a tap shows its whole text over the arena's foot for a few seconds (another tap hides it)
+  {
+    const gl = $(".lb-ground");
+    let shut = 0;
+    const flip = () => {
+      if (!gl.classList.contains("more")) return;
+      clearTimeout(shut);
+      const open = gl.classList.toggle("open");
+      if (open) shut = setTimeout(() => gl.classList.remove("open"), 5000);
+    };
+    gl.onclick = (e) => { e.stopPropagation(); flip(); };
+    gl.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } };
+  }
   applyAim();
   /** Where the player is aiming now (a point in the world), told to the battle; null = at the rival. */
   function aimNow() {

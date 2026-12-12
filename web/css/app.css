@@ -1875,11 +1875,17 @@ canvas { -webkit-tap-highlight-color: transparent; }
   line-height: 1; white-space: nowrap; background: var(--game-night-2); color: var(--game-on); cursor: pointer; }
 .lb-aimtog[aria-pressed="true"] { color: var(--gold); }
 .lb-aimtog[hidden] { display: none; }
-.lb-ground { flex: none; display: flex; align-items: center; justify-content: center; height: 2.8em; max-width: 760px; overflow: hidden;
+.lb-ground { position: relative; flex: none; display: flex; align-items: center; justify-content: center; height: 2.8em; max-width: 760px;
   font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; }
 .lb-ground-in { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .lb-ground-in > :not(:last-child) { margin-inline-end: var(--s-8); }
 .lb-ground .muted { color: color-mix(in srgb, var(--game-on) 70%, transparent); }
+/* more to read: the line's first sentence, a ... at its end; a tap shows the whole text over the arena's foot */
+.lb-ground.more { cursor: pointer; }
+.lb-more { display: inline-flex; vertical-align: -3px; color: color-mix(in srgb, var(--game-on) 70%, transparent); }
+.lb-ground-full { display: none; position: absolute; z-index: 5; inset-inline: 0; bottom: calc(100% + var(--s-4)); padding: var(--s-8) var(--s-12);
+  border-radius: var(--r-s); background: var(--game-night-2); color: var(--game-on); text-align: start; }
+.lb-ground.open .lb-ground-full { display: block; }
 .lb-swatch { display: inline-block; vertical-align: -3px; flex: none; width: 16px; height: 16px; border-radius: var(--r-s); background-size: 64px 16px; background-repeat: no-repeat; image-rendering: pixelated; }
 .lb-tag { display: inline-flex; align-items: center; gap: 1px; vertical-align: -3px; font-weight: 700; }
 .lb-tag.up { color: var(--game-heal); }
@@ -1901,17 +1907,26 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-move:hover:not(:disabled)::before { filter: brightness(1.1); }
 .lb-move:active:not(:disabled) { transform: translateY(1px); }
 .lb-move.empty { visibility: hidden; }
-/* while a move recharges, a dark cover over its banner shrinks away (--cd: 1 just used, 0 ready) */
-.lb-move::after { content: ""; position: absolute; inset: 3px; z-index: -1; border-radius: var(--r-pill) 0 0 var(--r-pill); background: color-mix(in srgb, var(--game-black) 55%, transparent);
-  clip-path: polygon(0 0, calc(100% - 1px) 0, calc(100% - var(--cut) + 1px) 100%, 0 100%);
-  transform-origin: right; transform: scaleX(var(--cd, 0)); pointer-events: none; }
+/* while a move can't be used (recharging, stunned...), its whole banner dims a little: nothing slides over the words (the
+   owner, 2026-12-12); the clock and the seconds say how long */
+.lb-move::after { content: ""; position: absolute; inset: 3px; z-index: -1; border-radius: var(--r-pill) 0 0 var(--r-pill); background: color-mix(in srgb, var(--game-black) 30%, transparent);
+  clip-path: polygon(0 0, calc(100% - 1px) 0, calc(100% - var(--cut) + 1px) 100%, 0 100%); opacity: 0; pointer-events: none; }
+.lb-move.waiting::after { opacity: 1; }
 .lb-move.waiting::before { filter: saturate(.55) brightness(.82); }
-/* (the rebalanced moves, prototype battle_moves_v2) an attack held for its heavy version: a light fill sweeps across as it
-   charges (--hold 0..1, set as it is held); full, the move goes */
-.lb-charge { position: absolute; inset: 3px; z-index: -1; border-radius: var(--r-pill) 0 0 var(--r-pill); pointer-events: none;
-  clip-path: polygon(0 0, calc(100% - 1px) 0, calc(100% - var(--cut) + 1px) 100%, 0 100%);
-  background: color-mix(in srgb, var(--game-on) 40%, transparent); transform-origin: left; transform: scaleX(var(--hold, 0)); }
+/* (the rebalanced moves, prototype battle_moves_v2) an attack that can be held for its heavy version: an empty charge
+   track along its bottom (the owner's pick B, 2026-12-12), which fills as it is held (--hold 0..1); full, the move goes */
+.lb-move.can-hold { padding-bottom: var(--s-16); }
+.lb-charge { position: absolute; inset-inline: var(--s-12) calc(var(--cut) + var(--s-8)); bottom: var(--s-8); height: var(--s-4); overflow: hidden;
+  border-radius: var(--r-pill); background: color-mix(in srgb, var(--game-night) 80%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--game-on) 45%, transparent); pointer-events: none; } /* (its light edge: seen as empty on any colour) */
+.lb-charge > i { display: block; height: 100%; background: var(--game-on); transform-origin: left; transform: scaleX(var(--hold, 0)); }
 .lb-move.holding::before { filter: brightness(1.15); }
+/* right to left (Arabic, Persian): the banner mirrored, its round end on the right and its slant on the left */
+html[dir="rtl"] .lb-move { border-radius: 0 var(--r-pill) var(--r-pill) 0; clip-path: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%);
+  padding-left: calc(var(--cut) + var(--s-8)); padding-right: var(--s-8); }
+html[dir="rtl"] .lb-move::before, html[dir="rtl"] .lb-move::after { border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  clip-path: polygon(1px 0, 100% 0, 100% 100%, calc(var(--cut) - 1px) 100%); }
+html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 .lb-move.nope { animation: lb-nope .25s; }
 @keyframes lb-nope { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 /* our six elements */
@@ -1926,17 +1941,18 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-pn { flex: none; } /* a move's power: never cut */
 .lb-cd .lb-pw { overflow: hidden; text-overflow: ellipsis; }
 @container lb-mt (max-width: 150px) { .lb-cd .lb-pw { display: none; } } /* (a 360 px phone: the pill and the number, the word "Power" gives way) */
-.lb-move strong, .lb-pill, .lb-cd, .lb-tagline { text-shadow: -1px 0 var(--game-night), 1px 0 var(--game-night), 0 -1px var(--game-night), 0 1px var(--game-night), 1px 1px var(--game-night), 0 2px var(--game-night); }
+.lb-move strong, .lb-pill, .lb-cd { text-shadow: -1px 0 var(--game-night), 1px 0 var(--game-night), 0 -1px var(--game-night), 0 1px var(--game-night), 1px 1px var(--game-night), 0 2px var(--game-night); }
 .lb-move strong { font-size: var(--fs-20); font-weight: 700; line-height: var(--lh-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-move strong.wrap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow-wrap: anywhere; } /* (a long name, a size smaller and still too long: two lines) */
 .lb-sub { display: flex; align-items: center; gap: var(--s-8); min-width: 0; margin-top: var(--s-4); }
 .lb-pill { flex: none; padding: 0 var(--s-8); border: 2px solid var(--game-night); border-radius: var(--r-pill); corner-shape: round; background: var(--c3); font-size: var(--fs-12); font-weight: 700;
   line-height: var(--lh-text); letter-spacing: .06em; text-transform: uppercase; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--game-on) 30%, transparent); }
 .lb-cd { display: inline-flex; align-items: center; gap: var(--s-4); min-width: 0; overflow: hidden; font-size: var(--fs-14); font-weight: 700;
   font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; }
 .lb-cd:empty { display: none; }
-.lb-tagline { margin-top: var(--s-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-12); font-weight: 400; line-height: var(--lh-head); } /* the move's label (prototype move_labels) */
 .lb-cd img { width: 14px; height: 14px; filter: drop-shadow(0 1px 0 var(--game-night)); }
 .lb-move.far .lb-cd { color: var(--game-hurt-soft); }
+.lb-move.far .lb-pill { display: none; } /* (out of range: the words get the line, nothing cut) */
 .lb-key { flex: none; display: inline-flex; }
 .lb-key:empty { display: none; }
 .lb-key .pl-key { min-width: 26px; height: 26px; border-radius: var(--r-s); font-size: var(--fs-12); }
@@ -2113,7 +2129,6 @@ canvas { -webkit-tap-highlight-color: transparent; }
   .lbq-text[data-fit="1"] { font-size: var(--fs-14); line-height: 17px; }
   .lbq-text[data-fit="2"] { font-size: var(--fs-12); line-height: 14px; }
   @container (max-height: 340px) {
-    .lb-tagline { display: none; }
     .lb-move { min-height: 0; }
   }
 }

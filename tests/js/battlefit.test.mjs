@@ -23,7 +23,25 @@ test("a phone held sideways: the arena's row never grows past the screen, and th
     "both tracks may shrink: the moves can't push the arena off the bottom, the canvas can't push it off the side");
   assert.match(side, /\.lb-stage \{ min-width: 0; min-height: 0; \}/);
   assert.match(side, /\.lb-side \{[^}]*min-height: 0;[^}]*container-type: size;/, "the moves' column is measured by its own height");
-  assert.match(side, /@container \(max-height: 340px\) \{\s*\.lb-tagline \{ display: none; \}/, "a short column: the moves' labels give way first");
+  assert.match(side, /@container \(max-height: 340px\) \{\s*\.lb-move \{ min-height: 0; \}/, "a short column: the moves shrink to their two lines");
+});
+
+test("move buttons (the owner's pick B, 2026-12-12): two lines, a charge track on moves that can be held, mirrored right to left", () => {
+  const ui = readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
+  assert.doesNotMatch(css + ui, /lb-tagline/, "no third line (ATK · Beam · Long) on the buttons");
+  assert.doesNotMatch(ui, /"Power \{0\}"/, "the power is the number alone");
+  assert.match(ui, /<span class="lb-charge" aria-hidden="true"><i><\/i><\/span>/, "the empty track, on moves that can be held");
+  assert.match(css, /\.lb-charge > i \{[^}]*transform: scaleX\(var\(--hold, 0\)\)/, "it fills as the move is held");
+  assert.match(css, /html\[dir="rtl"\] \.lb-move \{[^}]*clip-path: polygon\(0 0, 100% 0, 100% 100%, var\(--cut\) 100%\)/, "Arabic: the slant on the left");
+  assert.doesNotMatch(css, /\.lb-move::after \{[^}]*scaleX/, "nothing slides over the words while a move waits");
+  assert.match(css, /\.lb-move strong\.wrap \{[^}]*line-clamp: 2/, "a long name: two lines, not cut");
+});
+
+test("the ground line: its first sentence, the whole text a tap away (nothing cut on a small phone)", () => {
+  const ui = readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
+  assert.match(ui, /lb-ground-full/);
+  assert.match(css, /\.lb-ground\.open \.lb-ground-full \{ display: block; \}/);
+  assert.match(css, /\.lb-ground \{[^}]*height: 2\.8em/, "still two lines high: the arena above never moves");
 });
 
 test("no help paragraph under the moves, on any screen (the owner, 2026-12-12: \"unnecessary and feels cluttered\")", () => {
