@@ -6600,11 +6600,6 @@
   "f": "web/js/components/creatorbar.js"
  },
  {
-  "id": "64fc2e52",
-  "k": "{0} signed in · {1} not signed in",
-  "f": "web/js/components/creatorbar.js"
- },
- {
   "id": "817b79b0",
   "k": "Creator",
   "f": "web/js/components/creatorbar.js"
@@ -6622,31 +6617,6 @@
  {
   "id": "a85a678b",
   "k": "Seen in the last day",
-  "f": "web/js/components/creatorbar.js"
- },
- {
-  "id": "8dee70bf",
-  "k": "Signed in, today",
-  "f": "web/js/components/creatorbar.js"
- },
- {
-  "id": "a5c73a77",
-  "k": "Not signed in, today",
-  "f": "web/js/components/creatorbar.js"
- },
- {
-  "id": "554e55db",
-  "k": "Not signed in, by day",
-  "f": "web/js/components/creatorbar.js"
- },
- {
-  "id": "1ee17a4b",
-  "k": "Devices that used Tamkeen without signing in to Friends, counted with a random code that changes every day: no names, no accounts. \"Sync only\" means signed in to Google for syncing but not to Friends. Days are UTC.",
-  "f": "web/js/components/creatorbar.js"
- },
- {
-  "id": "49d1c5f5",
-  "k": "{0} ({1} sync only)",
   "f": "web/js/components/creatorbar.js"
  },
  {
@@ -6732,11 +6702,6 @@
  {
   "id": "80cbed25",
   "k": "{0} online",
-  "f": "web/js/components/creatorbar.js"
- },
- {
-  "id": "53bad2a9",
-  "k": "{0} not signed in",
   "f": "web/js/components/creatorbar.js"
  },
  {
@@ -18710,28 +18675,8 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "1e48242e",
-  "k": "The run is won: the fog lifts here.",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "44fcc344",
-  "k": "The Waystone remembers two roads. The run is saved here: you can stop and carry on later.",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "ea393e90",
-  "k": "On to the doors",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
   "id": "95686558",
   "k": "New run",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "e1faa7c9",
-  "k": "{0} is clear.",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -18820,16 +18765,6 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "a87b0456",
-  "k": "{0} has come!",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "41f464fb",
-  "k": "The guardian has come!",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
   "id": "c5f0ba6f",
   "k": "It hit a tree: dizzy!",
   "f": "web/js/game/adventure-ui.js"
@@ -18837,36 +18772,6 @@
  {
   "id": "2567d5e9",
   "k": "Dodged!",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "70e544ff",
-  "k": "Shrugged off!",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "c3e16480",
-  "k": "Back on its feet!",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "670faefb",
-  "k": "Time slows…",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "1237ccb0",
-  "k": "Unseen!",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "bcd5bdad",
-  "k": "The fog clears: the map shows.",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "7064e353",
-  "k": "They scatter!",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -18887,16 +18792,6 @@
  {
   "id": "026a1b0e",
   "k": "{0} items",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "8ccff128",
-  "k": "{0}: ready in {1} s",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "88c1fba4",
-  "k": "Use {0}: {1}",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -21002,11 +20897,6 @@
  {
   "id": "89a58a1b",
   "k": "Carry on",
-  "f": "web/js/game/battle-ui.js"
- },
- {
-  "id": "16861b80",
-  "k": "From the last Waystone",
   "f": "web/js/game/battle-ui.js"
  },
  {
@@ -33640,11 +33530,6 @@
   "f": "web/js/onlineage.js"
  },
  {
-  "id": "3c06265b",
-  "k": "Signing in also opens Friends, chat and guilds, so your friends see when you're online. Please enter your month and year of birth.",
-  "f": "web/js/onlineage.js"
- },
- {
   "id": "e279ce05",
   "k": "Your date of birth",
   "f": "web/js/onlineage.js"
@@ -37175,11 +37060,6 @@
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "d75554f4",
-  "k": "Choose a collection",
-  "f": "web/js/pages/reels.js"
- },
- {
   "id": "eb4acac6",
   "k": "Pick one of your Instagram collections, or everything you saved.",
   "f": "web/js/pages/reels.js"
@@ -37192,16 +37072,6 @@
  {
   "id": "a721f2c5",
   "k": "Tick the reels to add. One that didn't work last time can be ticked again.",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "25a22e91",
-  "k": "Or paste a link",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "8281b252",
-  "k": "Paste an Instagram reel's link to add just that reel.",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -37247,11 +37117,6 @@
  {
   "id": "342d076c",
   "k": "No reels yet. Save reels you like on Instagram, then choose that collection above and tick the reels you want.",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "30fd4f11",
-  "k": "No reels yet. Reels you add in Tamkeen on your computer arrive here the next time both sync.",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -40093,11 +39958,6 @@
   "id": "9e63da7d",
   "k": "That match has ended.",
   "f": "web/js/rankedsync.js"
- },
- {
-  "id": "fc065e97",
-  "k": "not a picture",
-  "f": "web/js/reelcover.js"
  },
  {
   "id": "b5072f7e",
@@ -45370,16 +45230,6 @@
   "f": "mobile/src/js/backend.js"
  },
  {
-  "id": "cd82d805",
-  "k": "That isn't a small JPEG picture.",
-  "f": "mobile/src/js/backend.js"
- },
- {
-  "id": "fd721cb1",
-  "k": "There's no such reel.",
-  "f": "mobile/src/js/backend.js"
- },
- {
   "id": "1bd35f3f",
   "k": "That doesn't look like a reel.",
   "f": "mobile/src/js/backend.js"
@@ -46585,11 +46435,6 @@
   "f": "mobile/src/js/web-reels.js"
  },
  {
-  "id": "1104f50b",
-  "k": "Instagram answered with an error ({0}).",
-  "f": "mobile/src/js/web-reels.js"
- },
- {
   "id": "f38905d0",
   "k": "Couldn't reach Instagram",
   "f": "mobile/src/js/web-reels.js"
@@ -46832,11 +46677,6 @@
  {
   "id": "f0cbe469",
   "k": "No picture.",
-  "f": "app/api/reels.py"
- },
- {
-  "id": "5bacf3a2",
-  "k": "Couldn't reach Instagram.",
   "f": "app/api/reels.py"
  },
  {
