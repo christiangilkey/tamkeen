@@ -204,27 +204,6 @@ def _horn():
 item("heralds_horn", _horn(), dict(t=(BRASS, 2, 1.4, NOFLECK), e=(BRASS, 1, 0.6, NOFLECK), m="#9e4539",
                                    r=(RIBBON, 2, 0.8, NOFLECK)), "rmte")
 
-# ---------------------------------------------------------------- steady_hands: carving gloves, one finger pointing
-item("steady_hands", [
-    "................",
-    "..........pp....",
-    "..b.b.b...pp....",
-    "..b.b.b...pp....",
-    ".bbbbbbb..pp....",
-    ".bbbbbbbpppppp..",
-    ".bbbbbbpppppppp.",
-    "..bbbbbpppppkpp.",
-    "..bbbbbpppppppp.",
-    "..bbbbbbpppppkp.",
-    "..bbbbbbppppppp.",
-    "..ddddd.cccccc..",
-    "..ddddd.cccccc..",
-    "................",
-    "................",
-    "................",
-], dict(p=(PARCH, 2, 1.2, NOFLECK), b=(PARCH, 1, 1.0, NOFLECK), k="#966c6c", c=(LEATHER, 2, 0.6, NOFLECK),
-        d=(LEATHER, 1, 0.6, NOFLECK)), "kpcbd")
-
 # ---------------------------------------------------------------- spring_water: a gourd of water, a teal drop
 item("spring_water", [
     "................",

@@ -53,10 +53,11 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 |---|---|---|
 | Waystone beam, big chest, sealed vault, Muffle cart, cloaked chest (areas brief, shared pieces; 49d8d2b4c) | adv-areas | done (11a6f439d) |
 | Shrines and places: word shrine, brazier, Muffle forge, scrap pile, cauldron, fog altar, camp fire, portal (areas brief, shared pieces) | adv-areas | done (8fd3721a1) |
+| Doors: door_arch (8 frames), door_fog (6), door_sealed (6), door_plate (helper chat) | adv-areas | done (e84c41910) |
 | Puzzle props: word stone, meaning tile, glyph door, glyph tile, echo statue, letter tile, plate, crate, chain lantern, sluice wheel, tide gate, side exit | adv-areas | drawing next |
 | Brief: game/adventure-items-art-brief.md (7ecb74397), 93 pictures, in the items team's order: | | |
 | Tier frames, 8 × (20 px + 40 px) | adv-items | done (eeb963d81) |
-| 12 Uncommon items, 16 px + 32 px | adv-items | done (4906f47de) |
+| 11 Uncommon items, 16 px + 32 px (Steady hands removed by the owner, c6a147c51) | adv-items | done (4906f47de) |
 | 8 Legendary items, 16 px + 32 px | adv-items | done (907895b14) |
 | 6 Guardian items, 16 px + 32 px | adv-items | done (637ffb4ab) |
 | 6 relics, 16 px + 32 px | adv-items | done (de5609ac6) |
@@ -82,7 +83,7 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 
 | Area | Foes (adv-foes) | Ground, props, landmark, hazard, effects (adv-areas) |
 |---|---|---|
-| Ember springs | done (see git log): cinder_newt, ember_tick, vent_toad (brief 2) | waiting (areas brief 2) |
+| Ember springs | done (f81decae4, helper chat): cinder_newt, ember_tick, vent_toad (brief 2) | waiting (areas brief 2) |
 | Stormwatch tarn | waiting: static_sprite, storm_ram, tower_rook (brief 3) | waiting (areas brief 3) |
 | Crystal grotto | waiting: geode_beetle, glow_bat, crystal_lurker, quill_knight, Geode warden 96 px (briefs 4, 9) | waiting (areas brief 4) |
 | Mistmere | waiting: lure_wisp, bog_maw, moon_moth (brief 5) | waiting (areas brief 5) |
@@ -93,6 +94,8 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 Engine lead's briefs (2026-12-12, notes folder art-brief-breaks-and-village-gate.md):
 - Break strips, battle/terrain/break_stone|wood|plant|crystal.png, 48 px × 6: done (804c4d53f, helper chat).
 - Village wall, gate (closed + 4 opening), posts and sign: done (19c1cdc56: web/game-art/village/village_wall|gate|post|sign.png). A wooden-fence gate for the trail is still "maybe later".
+
+Crystal break strip: may be brightened (hard to see on the dark grotto floor); waiting for the owner (Decision 7).
 
 Elite crowns (6 × 24 px × 4 frames, foes brief section 8): waiting, drawn when the fog first reaches "Fog".
 
@@ -117,3 +120,5 @@ Story art from lore-words only if a story moment needs a picture.
 | 2026-12-12 | Village wall tiles (8), gate (5 frames), gate posts (plain, lantern), signpost | 19c1cdc56 |
 | 2026-12-12 | Shared chests: big chest, sealed vault, Muffle cart, cloaked chest; waystone beam effect | 11a6f439d |
 | 2026-12-12 | Shared shrines and places (8): word shrine, brazier, Muffle forge, scrap pile, cauldron, fog altar, camp fire, portal | 8fd3721a1 |
+| 2026-12-12 | Ember springs foes: cinder_newt, ember_tick, vent_toad (helper chat) | f81decae4 |
+| 2026-12-12 | Doors: arch, fog, sealed, plate (helper chat) | e84c41910 |
