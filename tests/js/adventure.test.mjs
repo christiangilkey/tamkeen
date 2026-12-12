@@ -243,6 +243,7 @@ test("the foes' marks: an ink trail to a satchel, paper nests that shake down le
     const m = a.inst.mine[a.inst.me];
     const n = a.nests[0];
     Object.assign(m, { x: n.x, y: n.y + 6 });
+    AB.step(a, 0); // (where its feet fit, as a creature that walked there would stand: advbattle.js freeMe)
     const letters = a.run.letters, ev = [];
     for (let i = 0; i < 60 * 1.6; i++) ev.push(...AB.step(a, 1 / 60));
     assert.equal(n.state, "fallen", "the nest fell");
@@ -453,4 +454,22 @@ test("an ended run leaves a mark that beats an older saved run; cleanRun reads i
   assert.equal(A.cleanRun(ended), null);
   assert.equal(A.joinRuns(old, ended), null, "the run stays ended");
   assert.equal(A.joinRuns(A.endedRun(500), old).at, 1, "a newer run beats an older end");
+});
+
+test("a push never leaves the creature's feet in a rock, and a creature found wedged is freed", () => {
+  const a = area(5);
+  const m = a.inst.mine[a.inst.me];
+  const w = { type: m.type, species: null };
+  const fits = (x, y) => [[-6, -4], [5.99, -4], [-6, 3.99], [5.99, 3.99]].every(([dx, dy]) => a.ground.canStand(a.map, x + dx, y + dy, w));
+  let spot = null; // a spot whose feet fit, with something solid 14 px to its right
+  for (let y = 60; y < a.height - 60 && !spot; y += 2) for (let x = 60; x < a.width - 60; x += 2) if (fits(x, y) && !a.ground.canStand(a.map, x + 14, y, w)) { spot = { x, y }; break; }
+  assert.ok(spot, "a spot beside something solid");
+  m.x = spot.x; m.y = spot.y;
+  AB.pushMe(a, { x: 1, y: 0 }, 40);
+  assert.ok(fits(m.x, m.y), "pushed toward it, the feet still fit");
+  assert.ok(m.x < spot.x + 14, "and it stopped short of it");
+  m.x = spot.x + 14; m.y = spot.y; // wedged by hand
+  assert.ok(!fits(m.x, m.y));
+  AB.step(a, 0.05);
+  assert.ok(fits(m.x, m.y), "a step frees it");
 });

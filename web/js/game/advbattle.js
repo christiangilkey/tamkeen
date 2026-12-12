@@ -303,7 +303,7 @@ function marksTick(a, h, events) {
   if (!want) return;
   const m = me(a), time = a.inst.time;
   for (const n of a.nests) {
-    const under = m && !m.fainted && Math.hypot(m.x - n.x, m.y - (n.y + 6)) < 24;
+    const under = m && !m.fainted && Math.hypot(m.x - n.x, m.y - (n.y + 6)) < 32; // (32: a creature's whole feet must fit, and beside some trunks the nearest spot they do is 26 px off)
     if (n.state === "still" && m && !a.nestTold && Math.hypot(m.x - n.x, m.y - n.y) < 70) { a.nestTold = true; events.push({ kind: "nest-near", nest: n.id }); }
     if (n.state === "still" && under && a.stillFor >= NEST_STILL) { n.state = "shaking"; n.until = time + NEST_SHAKE; }
     else if (n.state === "shaking" && time >= n.until) {
@@ -396,7 +396,10 @@ function hazardTick(a, h, events) {
     if (e.what !== "hurt") { events.push(e); continue; }
     const target = e.target === "me" ? m : a.foes.find((f) => f.id === e.target);
     if (!target) continue;
-    if (e.push) { const x = target.x + e.push[0], y = target.y + e.push[1]; if (target === m || a.ground.canStand(a.map, x, y, walker(target.type))) { target.x = x; target.y = y; } }
+    if (e.push) {
+      if (target === m) slideMe(a, m, e.push[0], e.push[1]); // (the player: its whole feet, never into a rock)
+      else { const x = target.x + e.push[0], y = target.y + e.push[1]; if (a.ground.canStand(a.map, x, y, walker(target.type))) { target.x = x; target.y = y; } }
+    }
     if (!(e.hurt > 0)) continue;
     if (target === m) { if (!shielded(a) && !(m.grace > 0)) events.push(...LB.hurtFrom(a.inst, "me", m.max * e.hurt, { move: "hazard", dir: unit(e.push ? e.push[0] : 0, e.push ? e.push[1] : 1) }).map((x) => ({ ...x, hazard: true }))); }
     else if (!target.guardian) hurtFoe(a, target, target.max * e.hurt, events);
@@ -747,12 +750,35 @@ function hitMe(a, f, z) {
   return out2;
 }
 /** The player's creature thrown `px` along `dir`, as far as it can stand. */
-function pushMe(a, dir, px) {
+/** Whether the player's creature's whole foot box fits at x, y (as its own steps check it, livebattle.js fits): a push
+ * checked at the centre alone could leave its feet half inside a rock, and from there no step fits, so it never moved
+ * again (the items team's run sim, 2026-12-11: most runs that "ran out of time"). */
+function feetFit(a, m, x, y) {
+  const c = walker(m.type), cs = a.ground.canStand, F = LB.FEET;
+  return cs(a.map, x - F.rx, y - F.ry, c) && cs(a.map, x + F.rx - 0.01, y - F.ry, c) && cs(a.map, x - F.rx, y + F.ry - 0.01, c) && cs(a.map, x + F.rx - 0.01, y + F.ry - 0.01, c);
+}
+/** Push the player's creature `px` along `dir`, a few pixels at a time, stopping where its feet would no longer fit
+ * (so never into a rock, nor through a thin wall). */
+export function pushMe(a, dir, px) {
   const m = me(a);
   if (!m) return;
-  for (let k = 1; k >= 0.25; k -= 0.25) {
-    const x = clamp(m.x + dir.x * px * k, 8, a.width - 8), y = clamp(m.y + dir.y * px * k, 8, a.height - 8);
-    if (a.ground.canStand(a.map, x, y, walker(m.type))) { m.x = x; m.y = y; return; }
+  slideMe(a, m, dir.x * px, dir.y * px);
+}
+/** If the player's creature's feet don't fit where it stands (wedged by anything the checks above missed), move it to
+ * the nearest spot within 32 px where they do. */
+function freeMe(a, m) {
+  if (feetFit(a, m, m.x, m.y)) return;
+  for (let r = 2; r <= 32; r += 2) for (let k = 0; k < 16; k++) {
+    const x = clamp(m.x + Math.cos((k * Math.PI) / 8) * r, 8, a.width - 8), y = clamp(m.y + Math.sin((k * Math.PI) / 8) * r, 8, a.height - 8);
+    if (feetFit(a, m, x, y)) { m.x = x; m.y = y; return; }
+  }
+}
+function slideMe(a, m, dx, dy) {
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 3));
+  for (let i = 1; i <= n; i++) {
+    const x = clamp(m.x + dx / n, 8, a.width - 8), y = clamp(m.y + dy / n, 8, a.height - 8);
+    if (!feetFit(a, m, x, y)) return;
+    m.x = x; m.y = y;
   }
 }
 /** Damage straight to the player's creature (a foe's hook: Stone crown's reflect, fire on the ground, burning), never
@@ -1164,6 +1190,7 @@ export function step(a, dt) {
   const m0 = me(a);
   const cdBefore = m0 ? { ...m0.cd } : null;
   if (m0) m0.steady = steadyAt(a, m0.x, m0.y); // (on a footbridge the current doesn't carry it: livebattle.js)
+  if (m0 && !m0.fainted) freeMe(a, m0); // (a creature with its feet in a rock can't take a step: out to the nearest spot that fits)
   const ev = LB.step(inst, h);
   const taken = BIG - s.hp;
   s.hp = BIG;
