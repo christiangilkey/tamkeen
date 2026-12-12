@@ -60,6 +60,9 @@ UPSTREAM_BUILD = '''        "--enable-zlib",
         ffmpeg_package.build_arguments.append("--enable-libx264")
 
     if use_cuda:
+
+        for name in dll_names:
+            shutil.copy(os.path.join(mingw_bindir, name), os.path.join(dest_dir, "bin"))
 '''
 
 
@@ -105,6 +108,28 @@ def test_patch_lets_grab_py_load():
     assert "Package" in imported
     with pytest.raises(SystemExit):
         patch.patch_grab(fixed)  # applies once only
+
+
+def test_patch_fixes_windows_on_current_msys2(tmp_path):
+    """The third GitHub run: libvpl vs newer mingw-w64 headers; MSYS2's zlib DLL renamed libz-1.dll."""
+    build = patch.patch_build(UPSTREAM_BUILD)
+    assert 'dll_names + ("libz-1.dll",)' in build
+    loop = build[build.index("        # Tamkeen: MSYS2"):]
+    compile(__import__("textwrap").dedent(loop), "build-ffmpeg.py", "exec")
+    assert "+#if defined(_MSC_VER) && _MSC_VER < 1400" in patch.LIBVPL_PATCH
+    assert "\t2026-10-19 10:14:14\n" in patch.LIBVPL_PATCH  # upstream's file, byte for byte
+    root = tmp_path / "pyav-ffmpeg"
+    (root / "scripts").mkdir(parents=True)
+    (root / "patches").mkdir()
+    (root / "scripts" / "pkg.py").write_text(UPSTREAM_PKG)
+    (root / "scripts" / "build-ffmpeg.py").write_text(UPSTREAM_BUILD)
+    (root / "scripts" / "grab.py").write_text(UPSTREAM_GRAB)
+    patch.main(root)
+    assert (root / "patches" / "libvpl.patch").read_bytes() == patch.LIBVPL_PATCH.encode()
+    with pytest.raises(SystemExit):  # stops if upstream ever ships its own
+        for name, text in (("pkg.py", UPSTREAM_PKG), ("build-ffmpeg.py", UPSTREAM_BUILD), ("grab.py", UPSTREAM_GRAB)):
+            (root / "scripts" / name).write_text(text)
+        patch.main(root)
 
 
 def test_patch_stops_when_upstream_changes():

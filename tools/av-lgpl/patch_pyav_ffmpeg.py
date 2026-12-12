@@ -55,6 +55,41 @@ LAME_NEW = """        source_url="https://github.com/basswood-io/bwlame/archive/
         sha256="506d8a6e855f59151a5407d848557f9ac10acad6ff61718c7b0b3441221bfe72",
 """
 
+# Windows, current MSYS2 (the third GitHub run, 48977375754, failed here). Both fixes are upstream's own.
+# 1. libvpl 2.16.0 defines wcscpy_s as a statement macro whenever _MSC_VER < 1400, which MinGW (no
+#    _MSC_VER) matches; newer mingw-w64 stralign.h calls wcscpy_s inside an expression, so the build
+#    stops in mfx_dispatcher.cpp. pyav-ffmpeg e5604a61b ("Patch libvpl for newer mingw-w64 headers")
+#    added this patches/libvpl.patch, byte for byte; cibuildpkg.py applies patches/<name>.patch itself.
+LIBVPL_PATCH = (
+    "Backport of https://github.com/intel/libvpl/pull/198 (unmerged as of v2.17.0).\n"
+    "\n"
+    "diff -ruN a/libvpl/src/windows/mfx_dispatcher_defs.h b/libvpl/src/windows/mfx_dispatcher_defs.h\n"
+    "--- a/libvpl/src/windows/mfx_dispatcher_defs.h\t2026-10-19 10:14:14\n"
+    "+++ b/libvpl/src/windows/mfx_dispatcher_defs.h\t2026-10-19 10:14:14\n"
+    "@@ -17,7 +17,7 @@\n"
+    " #define MAX_PLUGIN_PATH 4096\n"
+    " #define MAX_PLUGIN_NAME 4096\n"
+    " \n"
+    "-#if _MSC_VER < 1400\n"
+    "+#if defined(_MSC_VER) && _MSC_VER < 1400\n"
+    "     #define wcscpy_s(to, to_size, from) \\\n"
+    "         (void)(to_size);                \\\n"
+    "         wcscpy(to, from)\n"
+)
+# 2. MSYS2's zlib 1.4 (2026-11-07) names its DLL libz-1.dll, which the FFmpeg DLLs then import, but this
+#    build-ffmpeg.py copies only a fixed list with the old zlib1.dll. Upstream fixed it in a1718a8d6
+#    ("Ship the MinGW DLLs that the Windows DLLs import"); this is the small form of it. A DLL still
+#    missing makes delvewheel stop the PyAV build, so nothing can be left out silently.
+DLLS_OLD = """        for name in dll_names:
+            shutil.copy(os.path.join(mingw_bindir, name), os.path.join(dest_dir, "bin"))
+"""
+DLLS_NEW = """        # Tamkeen: MSYS2's zlib is libz-1.dll since zlib 1.4 (upstream a1718a8d6); copy whichever exists
+        for name in dll_names + ("libz-1.dll",):
+            if name in ("zlib1.dll", "libz-1.dll") and not os.path.exists(os.path.join(mingw_bindir, name)):
+                continue
+            shutil.copy(os.path.join(mingw_bindir, name), os.path.join(dest_dir, "bin"))
+"""
+
 
 def patch_pkg(text: str) -> str:
     if (
@@ -70,7 +105,9 @@ def patch_pkg(text: str) -> str:
 def patch_build(text: str) -> str:
     if text.count(BUILD_OLD) != 1:
         raise SystemExit("scripts/build-ffmpeg.py is not as expected: check the new pyav-ffmpeg version by hand")
-    text = text.replace(BUILD_OLD, BUILD_NEW)
+    if text.count(DLLS_OLD) != 1:
+        raise SystemExit("scripts/build-ffmpeg.py's MinGW DLL list is not as expected: check by hand")
+    text = text.replace(BUILD_OLD, BUILD_NEW).replace(DLLS_OLD, DLLS_NEW)
     if "--enable-libx26" in text or "--enable-gpl" in text:
         raise SystemExit("scripts/build-ffmpeg.py still turns on a GPL part")
     return text
@@ -87,6 +124,11 @@ def main(root: Path) -> None:
         path = root / "scripts" / name
         path.write_text(fix(path.read_text(encoding="utf-8")), encoding="utf-8", newline="")  # keep LF
         print(f"patched {path}")
+    vpl = root / "patches" / "libvpl.patch"
+    if vpl.exists():
+        raise SystemExit("pyav-ffmpeg already has patches/libvpl.patch: check the new version by hand")
+    vpl.write_text(LIBVPL_PATCH, encoding="utf-8", newline="")
+    print(f"added {vpl}")
 
 
 if __name__ == "__main__":
