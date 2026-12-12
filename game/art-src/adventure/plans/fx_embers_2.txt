@@ -1,0 +1,9 @@
+# A rising spark, frame 2 of 4
+SIZE 4 4
+A=#b33831
+B=#f9c22b
+C=#fb6b1d
+....
+.BC.
+.CA.
+....

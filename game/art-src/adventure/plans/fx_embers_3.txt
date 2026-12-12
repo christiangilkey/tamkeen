@@ -1,0 +1,10 @@
+# A rising spark, frame 3 of 4
+SIZE 4 4
+A=#f9c22b
+B=#fb6b1d
+C=#fb6b1d80
+D=#fbff86
+.CC.
+CDAC
+CABC
+.CC.
