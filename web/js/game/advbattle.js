@@ -143,7 +143,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   placeMarks(a);
   placeSecrets(a);
   a.hazard = HZ.newHazard ? HZ.newHazard(area, shared, rand) : null;
-  for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
+  a.calm = !!(info.hidden || info.clockStops || (info.guardian === null && area !== "willow")); // (a hidden place: no foes, the clock stopped, no guardian)
+  if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
 
   if (a.run.relic) IT.takeRelic(a.ist, a.run.relic, 0);
   applyItems(a);
@@ -1109,6 +1110,7 @@ export function closeSeal(a) {
   return [{ kind: "shield-pop" }];
 }
 function wakeGuardian(a, t) {
+  if (a.calm) { const ev = []; a.phase = "cleared"; end(a, true, ev); return ev; } // (a hidden place: its Waystone opens the road on)
   const gid = guardianKey(a.area);
   const g = GUARDIANS[gid];
   const k = A.foeScale(fog(a));
@@ -1132,7 +1134,7 @@ export function step(a, dt) {
   a.time += h;
   a.h = h;
   if (a.inst.time >= a.until.clock) a.clockK = 1;
-  if (!shielded(a)) a.run.minutes += (h / 60) * IT.clockMult(a.run.items) * a.clockK; // (the clock stops for real cards, as the plan says)
+  if (!shielded(a) && !a.calm) a.run.minutes += (h / 60) * IT.clockMult(a.run.items) * a.clockK; // (the clock stops for real cards, as the plan says, and in a hidden place)
   const fh = inst.time < a.until.slow ? h / 2 : h; // (the Moon halo: foes at half speed)
   a.h = fh;
   for (const f of a.foes) foeThink(a, f, fh, events);
@@ -1240,7 +1242,7 @@ function pickUp(a, h, events) {
 
 /** The foe director (RoR2's): points every second, more as the fog thickens, spent on new foes while there is room. */
 function director(a, h) {
-  if (shielded(a) || a.phase !== "explore") return;
+  if (shielded(a) || a.phase !== "explore" || a.calm) return;
   const awake = a.foes.filter((f) => !f.leave).length;
   a.points += h * 0.9 * (1 + 0.4 * fog(a)) * (awake < 4 ? 2 : 1); // (a quiet map fills up sooner)
   if (awake >= MAX_FOES) { a.points = Math.min(a.points, 40); return; }

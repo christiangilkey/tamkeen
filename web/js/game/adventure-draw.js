@@ -12,6 +12,8 @@
 
 import { FOES } from "./advfoes.js";
 import { POP_S } from "./advbattle.js";
+import { hazardDrawer } from "./advhazards-draw.js";
+import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
@@ -34,11 +36,15 @@ export function advDrawer({ ctx, want, bossFrame }) {
   for (const p of ["ink_trail", "pinned_page"]) want(`battle/terrain/decal_${p}.png`);
   for (const p of ["ink_puddle", "bramble", "bramble_wither", "moss_tuft", "moss_tuft_mine", "paper_dart", "spray", "rainbow", "firefly"]) want(`adventure/fx/${p}.png`);
   const FRAME = 120; // ms: the fx strips' pace
+  const hz = hazardDrawer({ ctx, want }); // (the areas team's: each area's hazard, its warnings first)
+  const secretDraw = (t) => (t && !t.hidden && SECRET_DRAW[t.kind]) || null; // (the areas team's: secrets after Willow falls)
 
   /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
   function ground(v, now) {
     const adv = v.adv;
     if (!adv) return;
+    if (adv.hazard) hz.ground(adv.hazard, now);
+    for (const t of adv.things) { const d = secretDraw(t); if (d && d.layer === "under") d.draw(ctx, t, now, want); }
     const trail = want("battle/terrain/decal_ink_trail.png"); // an Inkling's drips, ending in a blot under a satchel
     for (const p of adv.trails || []) {
       if (trail) ctx.drawImage(trail, p.v * 16, 0, 16, 16, p.x - 8, p.y - 8, 16, 16);
@@ -178,7 +184,12 @@ export function advDrawer({ ctx, want, bossFrame }) {
   function things(v, put, seen) {
     const adv = v.adv;
     if (!adv) return;
-    for (const t of adv.things) if (t.kind !== "fairy" && t.kind !== "falls" && !t.hidden && seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t);
+    for (const t of adv.things) {
+      if (t.kind === "fairy" || t.kind === "falls" || t.hidden) continue;
+      const d = secretDraw(t);
+      if (d && d.layer !== "things") continue; // (drawn with the ground)
+      if (d || seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t); // (a chain's markers spread wide: always sorted in)
+    }
     for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
     for (const n of adv.nests || []) if (seen(n.x - 24, n.y - 64, n.x + 24, n.y + 8)) put(n.y + 0.5, 13, n); // (just after its tree)
     for (const f of adv.foes) { const s = (f.size || 32) / 2 + 8; if (seen(f.x - s, f.y - s * 2, f.x + s, f.y + 8)) put(f.y, 10, f); }
@@ -333,6 +344,8 @@ export function advDrawer({ ctx, want, bossFrame }) {
 
   /** A satchel (closed, open) or the Waystone (dormant; its runes lighting card by card; awake). */
   function thing(t, now, v) {
+    const sd = secretDraw(t);
+    if (sd) { sd.draw(ctx, t, now, want); return; }
     const x = Math.round(t.x), y = Math.round(t.y);
     const near = v.adv.near && v.adv.near.thing === t.id;
     if (t.kind === "waystone") {
@@ -398,6 +411,7 @@ export function advDrawer({ ctx, want, bossFrame }) {
    * slowly circling its rim, popping as the cards close. */
   function over(v, now, calm = false) {
     const adv = v.adv;
+    if (adv && adv.hazard) hz.over(adv.hazard, now, { me: v.me }); // (the dark, fog banks, a bolt: over the world)
     if (!adv || !v.me || v.me.fainted) return;
     const on = adv.shield, pop = adv.pop, shell = adv.shell;
     if (!on && !pop && !shell) return;

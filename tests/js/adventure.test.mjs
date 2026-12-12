@@ -437,3 +437,13 @@ test("hooks for the foes team: row, orb, sides and safe zones; repeat, push, sel
     delete FM.TICK.inkling; delete FM.HURT.inkling; delete FM.CHOOSE.inkling;
   }
 });
+
+test("a hidden place (the Quiet Market, the Lost Steps) is calm: no foes, the clock stopped, its Waystone opens the road on", () => {
+  for (const id of ["market", "steps"]) {
+    const a = AB.newArea({ area: id, team: fighters(null, wildTeam(rng(1), 3)), cards: 400, ask, rand: rng(6), seed: 31, auto: true, run: { minutes: 7 } });
+    assert.equal(a.foes.length, 0, id);
+    for (let i = 0; i < 300; i++) AB.step(a, 1 / 10);
+    assert.equal(a.foes.length, 0, `${id}: none come`);
+    assert.equal(a.run.minutes, 7, `${id}: the clock stands still`);
+  }
+});

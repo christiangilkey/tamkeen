@@ -9,14 +9,14 @@
 // (reviewplay.js dockReview, as the pond and the farm do), with the energy shield up until the cards close.
 
 import { h, toast } from "../app.js";
-import { t } from "../i18n.js";
+import { t, uiLanguage } from "../i18n.js";
+import { studyLanguage } from "../languages.js";
 import { feature } from "../prototype.js";
 import * as AB from "./advbattle.js";
 import * as A from "./adventure.js";
 import { advDrawer } from "./adventure-draw.js";
 import * as AR from "./advareas.js";
 import { recordRun as bookRun } from "./advbook.js";
-import { openModal } from "../components/modal.js";
 import { pondOpen } from "./fishing.js";
 import * as L from "./advlore.js";
 import { relicById } from "./advitems.js";
@@ -121,13 +121,17 @@ function endRun(run) {
   saveGame();
 }
 
-/** After a Waystone: "Switch your words?", then the doors (for now a plain choice; the areas team's door screen
- * replaces it). No door left: the run is won. */
-async function chooseDoor(vocab, run) {
+/** After a Waystone: the doors (advdoors-ui.js, the areas team's screen), with "Switch your words?" and a way to stop
+ * there. No door left: the run is won. */
+export async function chooseDoor(vocab, run) { // (exported for the phone checks)
   const game = getGame();
   const opts = openOpts(game);
   const { doors, sealed } = AR.doorsFor({ ...run, tier: A.runTier(run) }, Math.random, opts);
-  if (!doors.length && !sealed) { run.stage = "over"; run.won = true; endRun(run); toast(t("The run is won: the fog lifts here.")); return; }
+  if (!doors.length && !sealed) { // (no road on: the Archive is behind us, or every road on is still locked by its fishing spot)
+    run.stage = "over"; run.won = true; endRun(run);
+    toast(run.area === "archive" ? t("The run is won: the fog lifts here.") : t("The roads on are still deep in fog: open more fishing spots to walk them."));
+    return;
+  }
   const go = async (door) => {
     if (!door) return;
     A.enterArea(run, door.area, { sealed: !!door.sealed });
@@ -139,24 +143,9 @@ async function chooseDoor(vocab, run) {
     const { openWordChoice } = await import("./battle-ui.js");
     openWordChoice({ changed: async () => { const m = await import("./battle-ui.js"); if (m.loadWords) vocab = await m.loadWords(getGame()); } });
   };
-  // (the areas team's door screen, advdoors-ui.js showDoors(host, {doors, sealed}, {lookup, onPick, words}), goes here
-  // once it is in; until then this plain one)
-  const m = openModal({ title: t("Two roads on") });
-  const say = document.createElement("p");
-  say.textContent = t("The Waystone remembers two roads. The run is saved here: you can stop and carry on later.");
-  m.body.append(say);
-  const row = h(`<div class="gs-grid bt-two"></div>`);
-  for (const d of doors) {
-    const b = h(`<button type="button" class="primary"></button>`);
-    b.textContent = d.fogged ? t("A road under fog") : t((AR.AREAS[d.area] || {}).name || d.area);
-    b.onclick = () => { m.close(); go(d); };
-    row.append(b);
-  }
-  m.body.append(row);
-  const sw = h(`<button type="button"></button>`);
-  sw.textContent = t("Switch your words?");
-  sw.onclick = words;
-  m.body.append(sw);
+  const rest = () => { game.advRun = A.cleanRun(run); saveGame(); toast(t(L.SAVED_LINE)); }; // (stop here: carry on later)
+  const { showDoors } = await import("./advdoors-ui.js");
+  showDoors(document.body, { doors, sealed }, { lookup: () => null, lang: studyLanguage(), appLang: uiLanguage(), onPick: go, words, rest });
 }
 
 /**
