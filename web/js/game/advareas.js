@@ -74,14 +74,14 @@ export const GROUND_IDS = Object.keys(GROUND);
 const P = (name, w, h, foot, stand, o = {}) => ({ name, size: [w, h], foot, stand, frames: 1, variants: 1, ...o });
 export const AREA_PROPS = {
   // Lantern bay shore: "salt, lamps, dusk"
-  mooring_post: P("Mooring post", 16, 32, 1, "pillar", { story: "fog_gull", breaks: "wood" }),
-  net_pole: P("Net pole", 16, 48, 1, "lamp_post", { story: "fog_gull", breaks: "wood" }),
-  lobster_pot: P("Lobster pot", 16, 16, 1, "crate", { variants: 2, breaks: "wood" }),
-  rowboat: P("Beached rowboat", 48, 32, 3, "log_fallen", { variants: 2, breaks: "wood" }),
-  driftwood_arch: P("Driftwood arch", 32, 32, 2, "pillar_fallen"),
-  gull_nest: P("Gull nest", 16, 16, 1, "bush_dry", { story: "fog_gull", breaks: "plant" }),
-  wreck_rock: P("Black wreck-rock", 32, 32, 2, "rock_big", { variants: 2, breaks: "stone" }),
-  harbour_stump: P("Harbour stump", 16, 32, 1, "pillar", { story: "fog_gull", breaks: "wood" }),
+  mooring_post: P("Mooring post", 16, 32, 1, "pillar", { story: "fog_gull", breaks: "wood" , drawn: true }),
+  net_pole: P("Net pole", 16, 48, 1, "lamp_post", { story: "fog_gull", breaks: "wood" , drawn: true }),
+  lobster_pot: P("Lobster pot", 16, 16, 1, "crate", { variants: 2, breaks: "wood" , drawn: true }),
+  rowboat: P("Beached rowboat", 48, 32, 3, "log_fallen", { variants: 2, breaks: "wood" , drawn: true }),
+  driftwood_arch: P("Driftwood arch", 32, 32, 2, "pillar_fallen", { drawn: true }),
+  gull_nest: P("Gull nest", 16, 16, 1, "bush_dry", { story: "fog_gull", breaks: "plant" , drawn: true }),
+  wreck_rock: P("Black wreck-rock", 32, 32, 2, "rock_big", { variants: 2, breaks: "stone" , drawn: true }),
+  harbour_stump: P("Harbour stump", 16, 32, 1, "pillar", { story: "fog_gull", breaks: "wood" , drawn: true }),
   // the drowned Old Harbour (the World Bible 4.1: the tower itself stands across the water, in the cove)
   old_harbour: P("The drowned Old Harbour", 64, 80, 4, "statue", { landmark: true, drawn: true }),
   // placed by their secrets, not scattered: the beacon chain's four cairns (alt: lit) and Lou's wreck, the Little Gull
