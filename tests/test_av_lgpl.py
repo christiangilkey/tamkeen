@@ -73,6 +73,28 @@ def test_patch_takes_out_x264_and_x265():
         assert flag in build
 
 
+UPSTREAM_GRAB = '''import hashlib
+
+from pkg import all_packages
+from cibuildpkg import fetch
+
+
+def download_and_verify_package(package: Package) -> None:
+    pass
+'''
+
+
+def test_patch_lets_grab_py_load():
+    """Upstream's grab.py uses Package without importing it (the first GitHub run stopped on it)."""
+    fixed = patch.patch_grab(UPSTREAM_GRAB)
+    assert "from pkg import Package, all_packages" in fixed
+    tree = __import__("ast").parse(fixed)
+    imported = {a.name for n in tree.body if isinstance(n, __import__("ast").ImportFrom) for a in n.names}
+    assert "Package" in imported
+    with pytest.raises(SystemExit):
+        patch.patch_grab(fixed)  # applies once only
+
+
 def test_patch_stops_when_upstream_changes():
     with pytest.raises(SystemExit):
         patch.patch_build(UPSTREAM_BUILD.replace("# x264 is skipped", "# x264 is now skipped"))

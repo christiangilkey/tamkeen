@@ -35,6 +35,12 @@ BUILD_NEW = """    # Tamkeen: LGPL only, no GPL encoders (tools/av-lgpl/patch_py
     )
 """
 
+# grab.py (fetches the sources) uses Package in a type hint but never imports it. Upstream runs it on
+# Python 3.14, which no longer evaluates type hints when a file loads; on our 3.12 it stops with
+# "NameError: name 'Package' is not defined" before fetching anything (first GitHub run, 2026-12-12).
+GRAB_OLD = "from pkg import all_packages\n"
+GRAB_NEW = "from pkg import Package, all_packages  # Tamkeen: Package was missing upstream\n"
+
 
 def patch_pkg(text: str) -> str:
     if text.count(PKG_ANCHOR) != 1 or 'name="x264"' not in text or 'name="x265"' not in text:
@@ -51,10 +57,16 @@ def patch_build(text: str) -> str:
     return text
 
 
+def patch_grab(text: str) -> str:
+    if text.count(GRAB_OLD) != 1 or "package: Package" not in text:
+        raise SystemExit("scripts/grab.py is not as expected: check the new pyav-ffmpeg version by hand")
+    return text.replace(GRAB_OLD, GRAB_NEW)
+
+
 def main(root: Path) -> None:
-    for name, fix in (("pkg.py", patch_pkg), ("build-ffmpeg.py", patch_build)):
+    for name, fix in (("pkg.py", patch_pkg), ("build-ffmpeg.py", patch_build), ("grab.py", patch_grab)):
         path = root / "scripts" / name
-        path.write_text(fix(path.read_text(encoding="utf-8")), encoding="utf-8")
+        path.write_text(fix(path.read_text(encoding="utf-8")), encoding="utf-8", newline="")  # keep LF
         print(f"patched {path}")
 
 
