@@ -30,6 +30,9 @@ export const HENS = { w: 10, foot: 8, ms: 250, peck: 3000, walk: 3000, at: [{ x:
 export const CAT = { x: 112, y: 142, w: 14, h: 9, foot: 7, breath: 900, every: 21000, stretch: 1800 };
 /** The fireflies after dark (idea K): spots on the square and by its hedges (cove px), how far each wanders, how slowly. */
 export const FIREFLIES = { at: [[150, 74], [170, 90], [196, 78], [222, 92], [246, 76], [268, 88], [132, 96], [288, 70]], r: 7, ms: 2400, core: "#fbff86", halo: "#d5e04b" };
+/** The bell post beside the bell-ringer (idea L; cove/bell_post.png: 3 frames of 18 x 28, still, swung left, swung right;
+ * its post at picture x 2-3, its foot on row 25): `x` the post, `foot` where it stands; rung 0, 1, 0, 2, 0 (`ms` each). */
+export const BELL = { x: 316, foot: 80, w: 18, h: 28, post: 2, base: 25, swing: [0, 1, 0, 2, 0], ms: 150, every: 4000 };
 export const SWAY = { order: [0, 1, 2, 1], ms: 300 };
 export const WHEEL = { on: "long_house", dx: 52, dy: 26, size: 27, frames: 4, ms: 180 };
 
@@ -73,6 +76,8 @@ export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0
     const hen = img("cove/hen.png"), cat = img("cove/cat.png");
     if (hen && dark < 0.35) for (const h of HENS.at) out.push({ y: h.y, draw: () => drawHen(ctx, hen, h, now, still) }); // (gone to roost after dark)
     if (cat) out.push({ y: CAT.y, draw: () => drawCat(ctx, cat, now, still) });
+    const bell = img("cove/bell_post.png");
+    if (bell) out.push({ y: BELL.foot, draw: () => drawBell(ctx, bell, bellFrame(now, new Date(), still)) });
     if (dark >= 0.35 && !still) out.push({ y: 1000, draw: () => fireflies(ctx, now, dark) }); // (over the square at night)
   }
   const tower = img("cove/lighthouse.png");
@@ -138,6 +143,17 @@ function fireflies(ctx, now, dark) {
     ctx.fillRect(x, y, 1, 1);
   });
   ctx.restore();
+}
+
+/** Which frame of the bell post shows (BELL): it rings in the first minute of every hour, a swing every `every` ms;
+ * otherwise, and with reduce motion, it hangs still. */
+export function bellFrame(now, date, still) {
+  if (still || date.getMinutes() !== 0) return 0;
+  return BELL.swing[Math.floor((now % BELL.every) / BELL.ms)] ?? 0;
+}
+function drawBell(ctx, pic, frame) {
+  const { x, foot, w, h, post, base } = BELL;
+  ctx.drawImage(pic, frame * w, 0, w, h, Math.round(x - post), foot - base, w, h);
 }
 
 /** One gull, its picture's top-left at x, y; flipped to face left. */

@@ -217,3 +217,22 @@ test("K: the lantern string spans the square's two lamp posts, lit after dark, w
   assert.deepEqual([pic.width, pic.height], [s.w * 2, s.h]);
   assert.match(UI, /if \(dark >= 0\.35 && !still\) out\.push\(\{ y: 1000, draw: \(\) => fireflies\(ctx, now, dark\) \}\)/);
 });
+
+test("L: the bell post beside the bell-ringer rings in the first minute of every hour, never with reduce motion", async () => {
+  const { bellFrame, BELL } = await import("../../web/js/game/glyphcove-ui.js").catch(() => ({}));
+  const pic = PNG(new URL("../../web/game-art/cove/bell_post.png", import.meta.url));
+  assert.deepEqual([pic.width, pic.height], [54, 28]);
+  assert.match(UI, /export const BELL = \{ x: \d+, foot: 80, w: 18, h: 28, post: 2, base: 25, swing: \[0, 1, 0, 2, 0\], ms: 150, every: 4000 \};/);
+  assert.match(UI, /if \(still \|\| date\.getMinutes\(\) !== 0\) return 0;/);
+  if (bellFrame) {
+    const onHour = new Date(2026, 11, 12, 9, 0, 30), later = new Date(2026, 11, 12, 9, 1, 0);
+    assert.equal(bellFrame(150, onHour, false), 1);
+    assert.equal(bellFrame(450, onHour, false), 2);
+    assert.equal(bellFrame(2000, onHour, false), 0, "rests between swings");
+    assert.equal(bellFrame(150, later, false), 0, "only in the hour's first minute");
+    assert.equal(bellFrame(150, onHour, true), 0, "still with reduce motion");
+    assert.ok(BELL.x - BELL.post >= 300 + 8, "right of the bell-ringer (cove x 300)");
+  }
+  const DATA = readFileSync(new URL("../../web/js/game/data.js", import.meta.url), "utf8");
+  assert.match(DATA, /extra\("cove\/bell_post\.png", \[54, 28\]\)/);
+});

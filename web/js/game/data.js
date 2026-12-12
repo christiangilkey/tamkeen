@@ -861,6 +861,7 @@ export function artFiles() {
     ["balcony_house", [104, 70]], ["boat", [40, 18]], ["stilt_house", [92, 62]], ["lighthouse", [144, 120]]]) extra(`cove/${id}.png`, size);
   extra("cove/waterwheel.png", [108, 27]); // (the long house's wheel, 4 frames: glyphcove-ui.js WHEEL; prototype "cove_life" turns it)
   extra("cove/hen.png", [40, 10]); extra("cove/cat.png", [56, 9]); // (prototype "cove_life": glyphcove-ui.js HENS, CAT)
+  extra("cove/bell_post.png", [54, 28]); // (prototype "cove_life": glyphcove-ui.js BELL)
   extra("cove/gull.png", [48, 8]); // (prototype "cove_life": the bay's gulls, 4 frames: glyphcove-ui.js GULLS)
   extra("glyph/fog_wisps.png", [144, 48]); // (prototype "fog_wisps", glyphfog-ui.js: the Forgetting's last wisps, 3 shapes x 3 frames)
   // The seasonal festival (prototype "seasons_festival", festival-ui.js; hand-drawn: game/art-src/festival/)
