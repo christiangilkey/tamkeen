@@ -441,17 +441,18 @@ for _id, _parts in M.items():
 
 # Riptide redrawn as a whirlpool (the owner's pick C, 2026-12-11): the curling wave bent into a ring with a foam lip,
 # so it reads as water and as a ring, apart from Focus and Resonance. Planned pixel by pixel, replacing the wave above.
+# 2026-12-11: the owner approved a small inner curl: the tail winds round a dark eye, so it can't read as a letter C.
 PIECES["move/riptide"] = (dict(A="#120c18", B="#1f7290", C="#2a8ca2", D="#44a8b4", E="#72c6c6", F="#b4e6de", G="#f0fff8"), [
     "......AAAAAA....",
     "....AAFEEEEFAA..",
     "...AGEEDFEEEEDA.",
     "..AEEEGGAAEDDDDA",
     ".AEEFEAA..AAADDC",
-    ".AEEDA.......ACC",
-    "AEDEA.........AA",
-    "AEEEA...........",
-    "AECDA....AAA....",
-    ".ACDDA..ACCBA...",
+    ".AEEDA..AAA..ACC",
+    "AEDEA..AEFEA..AA",
+    "AEEEA.AEAAADA...",
+    "AECDA.AGABADA...",
+    ".ACDDAAAACCDA...",
     ".ADCCCAACCCA....",
     "..ADCCCCCCCA....",
     "...ACCCCCAA.....",
