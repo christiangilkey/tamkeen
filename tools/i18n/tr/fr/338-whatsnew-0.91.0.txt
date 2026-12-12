@@ -1,0 +1,3 @@
+# What is new in v0.91.0 (web/js/whatsnew.js).
+4abb17e4	Les boss de raid sont environ 30 % plus faciles, et les boutons d'attaque en combat sont plus clairs et tiennent sur les téléphones étroits
+702f8bdd	Le sens d'une carte ne trahit plus le mot, et les mots longs sur les cartes rétrécissent pour tenir

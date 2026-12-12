@@ -11,6 +11,9 @@
 export const WAYSTONE_CARDS = 5;        // real cards that wake a Waystone (the owner's pick)
 export const SATCHEL_CARDS = 1;         // and a satchel (the owner, 2026-12-10: chests ask for cards too)
 export const SATCHEL_LETTERS = 25;      // a satchel's letters at the start of a run; times fog^1.25 later
+/** Numbers a simulation may change for a test (A.TUNE.foeLetters = 1: the old letters). foeLetters: a beaten foe's
+ * letters, times this (the owner's pick 9 A, 2026-12-12: half; runs ended with too many letters to spare). */
+export const TUNE = { foeLetters: 0.5 };
 export const FAST_MS = 1000;            // an answer quicker than this doesn't count (loot.js FAST_MS_BY.cards)
 export const LEVELS = { breeze: 1, rain: 2, storm: 3 }; // RoR2's Drizzle, Rainstorm, Monsoon
 export const FOG_LABELS = ["Mist", "Haze", "Fog", "Thick fog", "Murk", "Deep fog", "The Forgetting"];
@@ -30,48 +33,11 @@ export const satchelCost = (fog) => Math.round(SATCHEL_LETTERS * Math.max(1, fog
 export const lettersFor = (base, fog) => Math.max(1, Math.round(base * Math.max(1, fog) ** 1.15));
 
 // ---------- items ----------
-// Phase 1: the 16 Commons (the plan, 5.3). `stack`: "add" (each copy adds the same), "less" (each copy adds less and
-// never reaches 100%: 1 − 1 / (1 + k × copies)) or "mult" (each copy multiplies). `n` is the number per copy (or k).
-// Every number is a starting point for the simulation (tools/game_sim/adventure-sim.mjs).
-export const TIERS = { common: { name: "Common", colour: "#c7dcd0" } };
-export const ITEMS = [
-  { id: "pebble_charm", tier: "common", name: "Pebble charm", stack: "add", n: 0.06, text: "+6% attack", per: "+6% attack a copy" },
-  { id: "thick_hide", tier: "common", name: "Thick hide", stack: "add", n: 0.08, text: "+8% health", per: "+8% health a copy" },
-  { id: "quick_sandals", tier: "common", name: "Quick sandals", stack: "add", n: 0.07, text: "+7% walking speed", per: "+7% a copy" },
-  { id: "lucky_feather", tier: "common", name: "Lucky feather", stack: "less", n: 0.11, text: "A chance to dodge a foe's attack", per: "less each copy, never every time" },
-  { id: "whetstone", tier: "common", name: "Whetstone", stack: "less", n: 0.11, text: "Held (heavy) moves fill faster", per: "less each copy" },
-  { id: "cooling_leaf", tier: "common", name: "Cooling leaf", stack: "mult", n: 0.94, text: "Moves are ready again sooner", per: "cooldowns × 0.94 a copy" },
-  { id: "tinder_pouch", tier: "common", name: "Tinder pouch", stack: "add", n: 0.08, text: "8% chance a hit sets the foe burning", per: "+8% a copy" },
-  { id: "tide_shell", tier: "common", name: "Tide shell", stack: "add", n: 0.1, text: "A creature stepping in gets a shield", per: "+10% of its health a copy" },
-  { id: "moth_jar", tier: "common", name: "Moth jar", stack: "add", n: 0.01, text: "Picking up letters heals 1%", per: "+1% a copy" },
-  { id: "muffle_scarf", tier: "common", name: "Muffle scarf", stack: "less", n: 0.18, text: "The first hit after 6 s untouched does less", per: "less each copy" },
-  { id: "root_boots", tier: "common", name: "Root boots", stack: "add", n: 0.1, text: "Standing still for 1 s: +10% defence", per: "+10% a copy" },
-  { id: "hint_pouch", tier: "common", name: "Hint pouch", stack: "add", n: 0.25, text: "Hint cards turn up more often", per: "+25% a copy" },
-  { id: "ink_drop", tier: "common", name: "Ink drop", stack: "add", n: 0.05, text: "Foes you hit take +5% from you", per: "+5% a copy" },
-  { id: "trail_map", tier: "common", name: "Trail map", stack: "add", n: 1, text: "The map shows satchels and the Waystone", per: "and the foes, from 2 copies" },
-  { id: "kettle", tier: "common", name: "Kettle", stack: "add", n: 0.08, text: "Heal 8% after each foe you beat", per: "+8% a copy" },
-  { id: "bright_button", tier: "common", name: "Bright button", stack: "less", n: 0.05, text: "Beaten foes sometimes drop an item", per: "less each copy" },
-];
-export const itemById = (id) => ITEMS.find((i) => i.id === id) || null;
-export const ITEM_IDS = ITEMS.map((i) => i.id);
-
-/** What `copies` of an item add up to, by its stacking rule (0 for none). */
-export function stacked(item, copies) {
-  const k = Math.max(0, Math.floor(Number(copies) || 0));
-  if (!item || !k) return item && item.stack === "mult" ? 1 : 0;
-  if (item.stack === "add") return item.n * k;
-  if (item.stack === "less") return 1 - 1 / (1 + item.n * k);
-  if (item.stack === "mult") return item.n ** k;
-  return 0;
-}
-/** The value of item `id` in `items` ({id: copies}). */
-export const amount = (items, id) => stacked(itemById(id), items && items[id]);
-
-/** A satchel's item (phase 1: the Commons only, all equally likely; Uncommons come with phase 2's big chests). */
-export function rollItem(rand = Math.random) {
-  const pool = ITEMS.filter((i) => i.tier === "common");
-  return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))].id;
-}
+// The items live in advitems.js (the items team's file, with the hooks the engine calls); kept here by name so nothing
+// that used them from adventure.js breaks.
+export { TIERS, ITEMS, itemById, ITEM_IDS, stacked, amount, rollItem } from "./advitems.js";
+import { ITEM_IDS, RELIC_IDS } from "./advitems.js";
+import { AREAS, AREA_IDS } from "./advareas.js";
 
 // ---------- real flashcards ----------
 /**
@@ -96,40 +62,75 @@ export function sealAnswer(seal, answer, now = Date.now()) {
 }
 
 // ---------- the save: the Item book ----------
-/** The Item book and the records (the game save's `adventure`): what has been found and met, never a ranking of
- * creatures (the owner's rule: no pet rankings). A run in the middle of an area is not saved (the plan, 10). */
-export function newBook() {
-  return { items: {}, foes: {}, runs: 0, wins: 0, best: 0, at: 0 };
-}
+// The Item book lives in advbook.js (the items team's file, game save `adventure`); kept here by name.
+export { newBook, cleanBook as cleanAdventure, recordRun, joinBooks } from "./advbook.js";
 const count = (v) => Math.max(0, Math.min(1e6, Math.floor(Number(v) || 0)));
-export function cleanAdventure(v) {
-  const o = v && typeof v === "object" && !Array.isArray(v) ? v : {};
-  const book = newBook();
-  const list = (src, ok) => { const out = {}; if (src && typeof src === "object") for (const [k, n] of Object.entries(src)) if (ok(k)) out[k] = count(n); return out; };
-  book.items = list(o.items, (k) => ITEM_IDS.includes(k));
-  book.foes = list(o.foes, (k) => /^[a-z_]{2,24}$/.test(k));
-  book.runs = count(o.runs);
-  book.wins = count(o.wins);
-  book.best = count(o.best);
-  book.at = Number.isFinite(Number(o.at)) ? Math.max(0, Number(o.at)) : 0;
-  return book;
+
+// ---------- the run across areas (phase 2) ----------
+// A run: camp -> area -> Waystone and its guardian -> "Switch your words?" -> two doors -> the next area ... -> the
+// Archive (the plan, 3). The run is saved at every Waystone (game save `advRun`, a few hundred bytes; the plan, 10): an
+// area left in the middle goes back to the last Waystone. The fog clock (`minutes`) and the areas cleared carry on, so
+// the fog keeps thickening across the run, as in Risk of Rain 2.
+export const RUN_TIERS = 3;              // the short run (decision 4): tiers 1, 2 and 3, then the Archive
+export const HEAL_BETWEEN = 0.25;        // at a Waystone each creature gets back this share of its health (fainted ones stand at it)
+
+/** A new run, its first area `first` (advareas.js firstArea). */
+export function newRun({ seed = (Math.random() * 2 ** 32) >>> 0, level = 1, first = "willow", now = Date.now() } = {}) {
+  return { v: 1, seed: seed >>> 0, level: Math.max(1, Math.min(3, Math.floor(level) || 1)), area: first, seen: [first], cleared: 0, minutes: 0,
+           letters: 0, items: {}, relic: null, cards: 0, beaten: {}, hp: [], loop: 0, sealedShown: false, stage: "area", won: false, at: now / 1000 };
 }
-/** A finished run into the Item book: items seen, foes met, the run counted (and won). Returns the book. */
-export function recordRun(state, run, now = Date.now()) {
-  const book = cleanAdventure(state.adventure);
-  for (const [id, n] of Object.entries(run.items || {})) if (ITEM_IDS.includes(id)) book.items[id] = (book.items[id] || 0) + count(n);
-  for (const [id, n] of Object.entries(run.beaten || {})) book.foes[id] = (book.foes[id] || 0) + count(n);
-  book.runs++;
-  if (run.won) book.wins++;
-  book.best = Math.max(book.best, count(run.areas));
-  book.at = now / 1000;
-  state.adventure = book;
-  return book;
+/** This area's seed: the run's, moved on by the areas done (the same run plays the same maps on any device). */
+export const areaSeed = (run) => (Math.imul((run.seed >>> 0) ^ 0x9e3779b9, run.cleared + 1 + 7 * run.seen.length) >>> 0);
+/** What the area just played gave the run (advbattle result): letters, items, relic, cards, foes, the clock, health. */
+export function areaDone(run, r, now = Date.now()) {
+  Object.assign(run, { letters: count(r.letters), items: { ...(r.items || {}) }, relic: r.relic || null, cards: count(r.cards), beaten: { ...(r.beaten || {}) },
+                       minutes: Math.max(0, Number(r.minutes) || 0), at: now / 1000, portal: r.portal || null }); // (portal: a fog portal woken in it, advsecrets)
+  if (!r.won) { run.stage = "over"; run.won = false; return run; }
+  run.cleared++;
+  run.hp = (r.hp || []).map((x) => Math.min(1, Math.max(HEAL_BETWEEN, (Number(x) || 0) + HEAL_BETWEEN)));
+  const tier = (AREAS[run.area] || {}).tier;
+  if (run.area === "archive" || tier === 5) { run.stage = "over"; run.won = true; return run; }
+  run.stage = "doors";
+  return run;
 }
-/** Two devices' books joined (merge.js): the most of each count, so nothing found on either is lost. */
-export function joinBooks(a, b) {
-  const x = cleanAdventure(a), y = cleanAdventure(b);
-  const most = (p, q) => { const out = { ...p }; for (const [k, n] of Object.entries(q)) out[k] = Math.max(out[k] || 0, n); return out; };
-  return { items: most(x.items, y.items), foes: most(x.foes, y.foes), runs: Math.max(x.runs, y.runs), wins: Math.max(x.wins, y.wins),
-           best: Math.max(x.best, y.best), at: Math.max(x.at, y.at) };
+/** Through a door into `area` (a hidden place keeps the tier: it isn't counted as an area). */
+export function enterArea(run, area, { sealed = false } = {}) {
+  if (!AREAS[area]) return run;
+  run.area = area;
+  if (!run.seen.includes(area)) run.seen.push(area);
+  if (sealed) run.sealedShown = true;
+  run.stage = "area";
+  return run;
+}
+/** The run's current tier (advareas doorsFor reads `tier` for a hidden place). */
+export const runTier = (run) => { const a = AREAS[run.area]; return a && a.tier ? a.tier : run.tier || 1; };
+/** No door left after this one: the short run is done when tier 3 is cleared and the Archive isn't open. */
+export const runOver = (run) => run.stage === "over";
+
+/** A saved run, checked (from the save, or another device): anything unknown is dropped; null if it isn't one. */
+export function cleanRun(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v) || v.v !== 1 || !AREAS[v.area]) return null;
+  const items = {};
+  if (v.items && typeof v.items === "object") for (const [k, n] of Object.entries(v.items)) if (ITEM_IDS.includes(k) && count(n) > 0) items[k] = Math.min(99, count(n));
+  const beaten = {};
+  if (v.beaten && typeof v.beaten === "object") for (const [k, n] of Object.entries(v.beaten)) if (/^[a-z_]{2,24}$/.test(k)) beaten[k] = count(n);
+  const seen = Array.isArray(v.seen) ? v.seen.filter((x) => AREA_IDS.includes(x)).slice(0, 20) : [];
+  return {
+    v: 1, seed: (Number(v.seed) >>> 0) || 1, level: Math.max(1, Math.min(3, Math.floor(Number(v.level)) || 1)), area: v.area, seen: seen.length ? seen : [v.area],
+    cleared: Math.min(20, count(v.cleared)), minutes: Math.max(0, Math.min(600, Number(v.minutes) || 0)), letters: Math.min(1e6, count(v.letters)), items,
+    relic: RELIC_IDS.includes(v.relic) ? v.relic : null, cards: count(v.cards), beaten,
+    hp: Array.isArray(v.hp) ? v.hp.slice(0, 6).map((x) => Math.max(0, Math.min(1, Number(x) || 0))) : [],
+    loop: Math.min(9, count(v.loop)), sealedShown: !!v.sealedShown, stage: ["area", "doors", "over"].includes(v.stage) ? v.stage : "doors",
+    won: !!v.won, at: Number.isFinite(Number(v.at)) ? Math.max(0, Number(v.at)) : 0,
+    portal: AREAS[v.portal] && AREAS[v.portal].hidden ? v.portal : null, // (a fog portal woken in the last area: a hidden place's id)
+  };
+}
+/** What's left in the save when a run ends: a mark with the time, so an older copy's saved run loses to it (merge.js). */
+export const endedRun = (now = Date.now()) => ({ v: 1, over: true, at: now / 1000 });
+/** Two devices' saved runs: the newer one (a run isn't merged; the plan, 10). */
+export function joinRuns(a, b) { // (as merge.js: the newer of the two, an ended run's mark included; null when that is an ended run)
+  const ok = (v) => v && typeof v === "object" && !Array.isArray(v) && v.v === 1;
+  const at = (v) => (Number.isFinite(Number(v.at)) ? Number(v.at) : 0);
+  const w = !ok(a) ? (ok(b) ? b : null) : !ok(b) ? a : at(b) > at(a) ? b : a;
+  return w ? cleanRun(w) : null;
 }

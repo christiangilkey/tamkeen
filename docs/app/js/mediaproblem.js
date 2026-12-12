@@ -65,9 +65,9 @@ export function explainMediaProblem(probe, { codec = "", offline = false } = {})
       return t("This computer's network sent a page of its own in place of the file from Google Drive: it blocks video downloads. Try it on your phone or on another network, or ask your IT team to allow {0}.", DRIVE_HOST);
     }
     // The file comes down fine: this browser can't play what's in it.
-    if (codec === "hevc") return t("The file downloads fine, but it's in HEVC (H.265), which this browser can't play. Chrome and Edge on many computers can't. Play it on your phone, or save it again as an MP4 with H.264 video and add that.");
-    if (codec === "av1" || codec === "vp9") return t("The file downloads fine, but this browser can't play its kind of video ({0}). Play it on your phone, or save it again as an MP4 with H.264 video and add that.", codec.toUpperCase());
-    return t("The file downloads fine from Google Drive, but this browser can't play its format. Play it on your phone, or save it again as an MP4 with H.264 video and AAC sound and add that.");
+    if (codec === "hevc") return t("This video is in HEVC (H.265), which this browser can't play: Chrome and Edge on many computers can't. It plays on your phone. To fix it here, set your phone to film in the usual format (iPhone: Settings > Camera > Formats > Most Compatible) and add the video again.");
+    if (codec === "av1" || codec === "vp9") return t("This browser can't play this kind of video ({0}). It may play on your phone. To fix it here, set your phone to film in the usual format (iPhone: Settings > Camera > Formats > Most Compatible) and add the video again.", codec.toUpperCase());
+    return t("The file downloads fine from Google Drive, but this browser can't play its format. Try it on your phone. If it's a video you filmed, set your phone to film in the usual format (iPhone: Settings > Camera > Formats > Most Compatible) and add the video again.");
   }
   if (status >= 500) return t("Google Drive isn't answering properly just now ({0}). Press Try again in a minute.", String(status));
   if (!googleSaid && status) {

@@ -39,32 +39,180 @@ function answerPattern(word) {
   return exact ? { script: false, re: new RegExp(`(?<![\\p{L}\\p{N}])${exact}(?![\\p{L}\\p{N}])`, "giu") } : null;
 }
 
-/**
- * `text` (a meaning) without anything that gives `word` away:
- *   - an aside in brackets that mentions it is dropped whole: "(Egyptian dialect: 'تعلّي' = ...)";
- *   - the word in quote marks is dropped;
- *   - for a word in its own script, any of that script left over is dropped too.
- * A word in Latin letters is only removed inside brackets or quotes, never bare: "animal" really
- * does mean "animal". What is left is tidied of the punctuation that hung on the removed part.
- */
-export function hideAnswer(text, word) {
-  const original = clean(text);
-  const found = answerPattern(String(word || ""));
-  const has = (s) => { found.re.lastIndex = 0; return found.re.test(s); };
-  if (!found || !has(original)) return original;
+// The word's other forms give it away as well (the owner, 2026-12-12: "despedir" shown as "(despedirse) to say
+// goodbye"). For a word in Latin letters, a form is told by its spelling with accents and capitals set aside
+// (formOf): despedirse, despidió and despedía are despedir; nossa is nosso; dela is dele. Only where the meaning
+// names the language's own words: in brackets, in quote marks, before a ":" or "=" that explains it ("dihang: when"),
+// and after "form of", "plural of", "see" and the like. A word in its own script also loses a romanization in
+// brackets at the start of the meaning ("(zhōng) middle", "[kā] of") or one with accents at its end.
+// app/exporters.py hide_answer and mobile/src/js/shared-logic.js hideAnswer are the same rule (the Anki fronts):
+// tests/test_anki_sync.py writes the cases all three must agree on.
+
+const fold = (s) => String(s).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const tokensOf = (s) => fold(s).match(/[\p{L}\p{N}]+/gu) || [];
+/** Whether `t` is a form of `w` (both folded, one word each). */
+function formOf(t, w) {
+  if (t === w) return true;
+  if (w.length < 3) return false;
+  if (t.startsWith(w) && t.length <= w.length + 5) return true;
+  if (w.length < 4 || t.length < w.length - 1 || t.length > w.length + 4) return false;
+  let p = 0;
+  while (p < w.length && t[p] === w[p]) p++;
+  return p >= 3 && p >= w.length - 2;
+}
+/** Whether `s` has the word `word` (Latin letters) or one of its forms in it. */
+function mentionsForm(s, word) {
+  const ws = tokensOf(word), ts = tokensOf(s);
+  if (!ws.length || !ts.length) return false;
+  if (ws.length === 1) return ts.some((t) => formOf(t, ws[0]));
+  if (` ${ts.join(" ")} `.includes(` ${ws.join(" ")} `)) return true;
+  return ts.some((t) => ws.some((w) => w.length >= 4 && formOf(t, w)));
+}
+// English words that a bracket at the start of a meaning holds when it is a label, not a romanization.
+const LABELS = new Set(("a an the of to in on at by for from with as or and not no one ones someone something somebody "
+  + "person people thing things place time formal informal polite plain colloquial casual familiar literary written "
+  + "spoken slang dated rare archaic old vulgar rude humble honorific respectful figurative literal lit fig plural pl "
+  + "singular sg masculine masc feminine fem neuter noun verb adj adjective adv adverb prep preposition pronoun "
+  + "particle conj conjunction interjection intransitive transitive reflexive auxiliary modal measure counter "
+  + "classifier suffix prefix abbr abbreviation emphatic negative question approx esp especially also usually often "
+  + "mostly etc eg ie general generic regional dialect dialectal egyptian levantine gulf iraqi moroccan msa standard "
+  + "classical modern british american us uk math law medicine biology religion islam islamic quran computing sports "
+  + "music grammar it its my your his her our their this that these those he she we they you me him us them please "
+  + "very much more less so too").split(" "));
+const ROMAN_PART = /^[\p{Script=Latin}\p{M}'’ʼʻʿʾ·-]+$/u;
+/** Whether a bracket's inside is a romanization: one to three words in Latin letters, none of them a label (an
+ * accented word is never one: "(hé)" is Chinese, "(he)" may be English). */
+function romanization(inner) {
+  const parts = inner.trim().split(/\s+/u);
+  return !!parts[0] && parts.length <= 3 && parts.every((p) => ROMAN_PART.test(p) && /\p{L}/u.test(p)
+    && (/[^\x00-\x7f]/u.test(p) || !LABELS.has(p.toLowerCase().replace(/[^a-z]/g, ""))));
+}
+// The Latin letters a romanization may start with, by the word's first letter (Arabic and Persian, Thai, Hindi):
+// a romanization in plain letters ("(budan) to be", "(bpai) to go") is told from an English label ("(political)
+// party") by starting as the word does. A Chinese word's may be one syllable of toneless pinyin ("(de) of").
+const VOWELS = "aeiouâāīūêôʉɛɔ'’ʼʻʿʾ";
+const INITIALS = [
+  ["اأإآٱعئؤء", VOWELS], ["ب", "b"], ["پ", "p"], ["ت", "t"], ["ث", "st"], ["ج", "jg"], ["چ", "c"], ["ح", "h"], ["خ", "kx"],
+  ["د", "d"], ["ذ", "zdt"], ["ر", "r"], ["ز", "z"], ["ژ", "zj"], ["سشص", "s"], ["ض", "zd"], ["ط", "t"], ["ظ", "zd"], ["غ", "g"],
+  ["ف", "f"], ["ق", "gqk"], ["کك", "k"], ["گ", "g"], ["ل", "l"], ["م", "m"], ["ن", "n"], ["و", "vwuo"], ["هة", "hea"], ["یيى", "yie"],
+  ["ก", "gk"], ["ขฃคฅฆ", "k"], ["ง", "n"], ["จ", "jc"], ["ฉชฌ", "c"], ["ซศษส", "s"], ["ญย", "y"], ["ฎด", "d"], ["ฏต", "dt"],
+  ["ฐฑฒถทธ", "t"], ["ณน", "n"], ["บ", "b"], ["ป", "bp"], ["ผพภ", "p"], ["ฝฟ", "f"], ["ม", "m"], ["ร", "r"], ["ลฬ", "l"], ["ว", "w"],
+  ["หฮ", "h"], ["อ", VOWELS], ["अआइईउऊएऐओऔऋ", VOWELS], ["क", "kq"], ["ख", "k"], ["गघ", "g"], ["ङञणन", "n"], ["चछ", "c"],
+  ["ज", "jz"], ["झ", "j"], ["टठतथ", "t"], ["डढ", "dr"], ["दध", "d"], ["प", "p"], ["फ", "pf"], ["बभ", "b"], ["म", "m"], ["य", "y"],
+  ["र", "r"], ["ल", "l"], ["व", "vw"], ["शषस", "s"], ["ह", "h"],
+];
+const PINYIN = /^(?:[bpmfdtnlgkhjqxrzcsyw]|zh|ch|sh)?(?:a|o|e|i|u|v|ai|ei|ao|ou|an|en|ang|eng|ong|er|ia|ie|iao|iu|ian|in|iang|ing|iong|ua|uo|uai|ui|uan|un|uang|ue|ve)$/;
+/** Whether a romanization in plain letters (`inner`) starts as `word` does. */
+function startsAsWord(word, inner) {
+  const first = [...String(word)].find((c) => /\p{L}/u.test(c) && !"เแโใไ".includes(c));
+  const latin = fold(inner).trim();
+  if (!first || !latin) return false;
+  const row = INITIALS.find(([letters]) => letters.includes(first));
+  if (row) return row[1].includes(latin[0]);
+  return /\p{Script=Han}/u.test(first) && PINYIN.test(latin);
+}
+const FRAGMENT = /(^|[;,]\s*)((?:see(?:\s+also)?|cf\.?|compare|short\s+for|same\s+as|[^,;:()]{0,50}?\b(?:form|plural|singular|feminine|masculine|neuter|diminutive|augmentative|participle|gerund|infinitive|abbreviation|contraction|variant|spelling|tense|reflexive|imperative|subjunctive|indicative|conditional|inflection|conjugation|comparative|superlative)s?\s+of)\s+)([^;,()]+)/giu;
+/** `text` cut at its semicolons outside brackets. */
+function segments(text) {
+  const out = [];
+  let depth = 0, start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if ("([（".includes(c)) depth++;
+    else if (")]）".includes(c)) depth = Math.max(0, depth - 1);
+    else if (c === ";" && depth === 0) { out.push(text.slice(start, i)); start = i + 1; }
+  }
+  out.push(text.slice(start));
+  return out;
+}
+const tidy = (out) => out
+  .replace(/[(\[（]\s*[)\]）]/gu, "")                      // brackets left empty
+  .replace(/([,;/(（]|^)\s*[=:→]\s*/gu, "$1 ")              // "= ..." with nothing before the sign
+  .replace(/\s*[=:→]\s*(?=[,;/)）]|$)/gu, "")               // "... =" with nothing after it
+  .replace(/\s*([,;/])(?:\s*[,;/])+/gu, "$1")               // separators left side by side
+  .replace(/\s+([,;.)）])/gu, "$1").replace(/\s{2,}/gu, " ")
+  .replace(/^[\s,;/=:–-]+|[\s,;/=:–-]+$/gu, "");
+
+/** The rule before forms and romanizations were looked for: what is shown when the new one leaves nothing. */
+function exactHide(original, found, has) {
+  if (!has(original)) return original;
   let out = original;
   for (let i = 0; i < 2; i++) out = out.replace(/\s*[(\[（][^()\[\]（）]*[)\]）]/gu, (aside) => (has(aside) ? "" : aside));
   const quoted = new RegExp(`\\s*[${QUOTES}]([^${QUOTES}]{1,60})[${QUOTES}]`, "gu");
   out = out.replace(quoted, (all, inner) => (has(inner) && !/[\p{L}\p{N}]/u.test(inner.replace(found.re, "")) ? "" : all));
   if (found.script) out = out.replace(found.re, "");
-  return out
-    .replace(/[(\[（]\s*[)\]）]/gu, "")                      // brackets left empty
-    .replace(/([,;/(（]|^)\s*[=:→]\s*/gu, "$1 ")              // "= ..." with nothing before the sign
-    .replace(/\s*[=:→]\s*(?=[,;/)）]|$)/gu, "")               // "... =" with nothing after it
-    .replace(/\s*([,;/])(?:\s*[,;/])+/gu, "$1")               // separators left side by side
-    .replace(/\s+([,;.)）])/gu, "$1").replace(/\s{2,}/gu, " ")
-    .replace(/^[\s,;/=:–-]+|[\s,;/=:–-]+$/gu, "");
+  return tidy(out);
 }
+
+/**
+ * `text` (a meaning) without anything that gives `word` away, and what was taken out of it: {meaning, removed}
+ * (`removed`: the asides, quotes and notes taken out whole, as they were written, for a card's notes).
+ *   - an aside in brackets that mentions it (or a form of it) is dropped whole: "(Egyptian dialect: 'تعلّي' = ...)",
+ *     "(despedirse)"; so is a romanization in brackets at its start ("(zhōng) middle");
+ *   - the word in quote marks is dropped;
+ *   - a part between semicolons that explains another phrase with the word ("sake; مِنْ أَجْلِ: for",
+ *     "there; dihang: when") is dropped; "despedir: to say goodbye" keeps only "to say goodbye";
+ *   - "form of …", "plural of …", "see …" naming it are dropped;
+ *   - for a word in its own script, any of that script left over is dropped too.
+ * A word in Latin letters is never removed bare: "animal" really does mean "animal". What is left is tidied of the
+ * punctuation that hung on the removed part. If nothing would be left, the older rule (the word itself only) decides.
+ */
+export function splitAnswer(text, word) {
+  const original = clean(text);
+  const w = String(word || "");
+  const found = answerPattern(w);
+  if (!found) return { meaning: original, removed: [] };
+  const exact = (s) => { found.re.lastIndex = 0; return found.re.test(s); };
+  const has = found.script ? exact : (s) => exact(s) || mentionsForm(s, w);
+  const removed = [];
+  let out = original;
+  for (let i = 0; i < 2; i++) {
+    out = out.replace(/\s*[(\[（]([^()\[\]（）]*)[)\]）]/gu, (aside, inner, at, all) => {
+      const edge = !all.slice(0, at).trim() ? "start" : !all.slice(at + aside.length).trim() ? "end" : "";
+      const accented = /[^\x00-\x7f]/u.test(inner);
+      const roman = found.script && edge && romanization(inner) && (accented || (edge === "start" && startsAsWord(w, inner)));
+      if (!has(aside) && !roman) return aside;
+      removed.push(aside.trim());
+      return "";
+    });
+  }
+  const quoted = new RegExp(`\\s*[${QUOTES}]([^${QUOTES}]{1,60})[${QUOTES}]`, "gu");
+  out = out.replace(quoted, (all, inner) => {
+    const only = found.script ? has(inner) && !/[\p{L}\p{N}]/u.test(inner.replace(found.re, ""))
+      : tokensOf(inner).length > 0 && tokensOf(inner).every((t) => tokensOf(w).some((x) => formOf(t, x)));
+    if (!only) return all;
+    removed.push(all.trim());
+    return "";
+  });
+  const key = tokensOf(w).join(" ");
+  out = segments(out).map((seg) => {
+    const m = /^\s*([^:=()（）[\]]{1,40}?)\s*[:=]\s*(?=\S)/u.exec(seg);
+    if (!m || !has(m[1])) return seg;
+    const head = m[1];
+    if (found.script) {
+      if (/[\p{L}\p{N}]/u.test(head.replace(found.re, ""))) return seg;     // English round it: only the word goes
+      if (tokensOf(head).join(" ") === key) return seg;                       // "привет: hello": the word as a label
+    } else {
+      if (tokensOf(head).length > 4) return seg;
+      if (tokensOf(head).join(" ") === key) return /^\s*/u.exec(seg)[0] + seg.slice(m[0].length); // "casa: house"
+    }
+    removed.push(seg.trim());
+    return "";
+  }).join(";");
+  out = out.replace(FRAGMENT, (all, before, lead, named) => {
+    if (!has(named)) return all;
+    removed.push(`${lead}${named}`.trim());
+    return before;
+  });
+  if (found.script) out = out.replace(found.re, "");
+  if (out === original) return { meaning: original, removed: [] };
+  const meaning = tidy(out);
+  if (/[\p{L}\p{N}]/u.test(meaning)) return { meaning, removed };
+  return { meaning: exactHide(original, found, exact), removed: [] };
+}
+
+/** `text` (a meaning) without anything that gives `word` away (splitAnswer). */
+export const hideAnswer = (text, word) => splitAnswer(text, word).meaning;
 
 /** `text` (a translated sentence) with anything in the word's own script replaced by "…". */
 function maskAnswer(text, word) {

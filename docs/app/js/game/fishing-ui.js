@@ -28,6 +28,7 @@ import { describe } from "./genome.js";
 import { dayNumber, markDue, pickQuestion } from "./rules.js";
 import { FRAME, actionPose, artReady, beastHeight, beastOrigin, composeCreature, drawLiving, drawingOf, dressEgg, icon, loadImage, sceneGate } from "./render.js";
 import { getGame, saveGame, sfx, trackStudy } from "./game.js";
+import { answerPart } from "./answersay.js";
 import { battleDictionary } from "./battle-ui.js";
 import { DUE_LUCK, EPIC, GOLDEN_LUCK, TIERS, golden, isBoss } from "./loot.js";
 import { reveal } from "./reveal.js";
@@ -281,7 +282,7 @@ export function openPond(opts = {}) {
     const s = appState.status && appState.status.settings;
     if (s && s.game_sound === false) return;
     const v = vocab.find((w) => uidOf(w) === q.uid);
-    if (v) sayCard(v, "word").catch(() => {});
+    if (v) sayCard(v, answerPart(v, getGame())).catch(() => {}); // (the word, or its sentence: answersay.js)
   };
   const stopStudy = trackStudy("read", () => !closed && Date.now() - lastAnswer < 60000, null, null);
 

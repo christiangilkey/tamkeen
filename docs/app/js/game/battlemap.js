@@ -9,6 +9,8 @@
 // under that point is the one whose effects it gets. Movement is free (not on the grid); only effects and
 // blocking go by tile.
 
+import { joinCell } from "./groundjoin.js";
+
 export const TILE = 16;
 const ELEMENTS = ["ember", "tide", "grove", "spark", "stone", "dusk"]; // data.TYPE_IDS (kept here so this file stands alone)
 
@@ -28,8 +30,11 @@ const ELEMENTS = ["ember", "tide", "grove", "spark", "stone", "dusk"]; // data.T
 //   joinLand its edges join to walkable land (a bridge joins the banks at its ends)
 //   spikes   share of max HP a creature standing here loses each time the spikes shoot up (every 2 s, livebattle.js)
 //   opens    a weak wall the player can break open (clicking it from close by): the terrain it becomes
+//   flow     [dx, dy]: the water carries whoever stands in it this way, in px a second (livebattle.js; Tide
+//            creatures half as much, floaters not at all)
 //   likes / hinders   elements it helps / hurts (worked out from the above, for icons)
 const NO_EFFECT = "No effect.";
+const CURRENT = 30; // px a second: how hard a river current pushes (a creature walks about 100)
 // How many textures each ground's middle tiles come in: `<id>_fill.png` holds them in groups of 4 tiles (group 0 =
 // tiles 0-3, the usual look; group 1 = tiles 4-7...), all sharing the base colour at their edges. Big plain areas
 // then show patches of each texture (fillIndex). Animated terrains keep one group.
@@ -37,7 +42,7 @@ const FILL_GROUPS = { grass: 4, sand: 3, snow: 3, ash: 3, cave_floor: 3, high: 3
 function terrain(id, name, text, o = {}) {
   const t = {
     id, name, text, walk: true, cross: [], shots: true, speed: 1, grip: 1, atk: 1, def: 1, heal: 0, burn: 0,
-    favours: {}, bonus: {}, status: null, fixed: false, under: null, anim: false, joinLand: false, spikes: 0, opens: null,
+    favours: {}, bonus: {}, status: null, fixed: false, under: null, anim: false, joinLand: false, spikes: 0, opens: null, flow: null,
     fills: FILL_GROUPS[id] || 1, ...o,
     art: { edges: `battle/terrain/${id}.png`, fill: `battle/terrain/${id}_fill.png` },
   };
@@ -88,6 +93,19 @@ export const TERRAIN = Object.fromEntries([
   // dark
   terrain("shadow", "Shadow", "Dusk creatures hit 20% harder and defend better; Spark creatures hit softer.",
     { favours: { dusk: 1.2, spark: 0.9 }, bonus: { dusk: { def: 1.1 } }, status: "dark" }),
+  // Willow falls (Adventure mode's first area; its own theme, `pick: false`): damp moss, willow roots, stones in the river
+  terrain("moss_grass", "Moss", NO_EFFECT),
+  terrain("roots", "Willow roots", "Defence +10%, a little slower. Grove creatures move freely.",
+    { def: 1.1, speed: 0.85, bonus: { grove: { speed: 1 } }, status: "leaf" }),
+  terrain("river_stones", "River stones", "A little slower. Tide creatures move freely and hit a little harder.",
+    { speed: 0.85, favours: { tide: 1.1 }, bonus: { tide: { speed: 1 } }, status: "wet" }),
+  terrain("falls_pool", "Falls pool", "Slower. Tide creatures are faster and hit harder; Ember creatures hit softer.",
+    { speed: 0.7, favours: { tide: 1.15, ember: 0.85 }, bonus: { tide: { speed: 1.1 } }, status: "wet", under: "shallows", anim: true }),
+  // the river's current: the same water drawn flowing two ways (pixel art can't be turned), pushing downstream
+  terrain("current_s", "River current", "Carries you downstream, Tide creatures less; a little slower.",
+    { speed: 0.85, favours: { tide: 1.1 }, status: "wet", under: "shallows", anim: true, flow: [0, CURRENT] }),
+  terrain("current_e", "River current", "Carries you downstream, Tide creatures less; a little slower.",
+    { speed: 0.85, favours: { tide: 1.1 }, status: "wet", under: "shallows", anim: true, flow: [CURRENT, 0] }),
   // built
   terrain("bridge", "Bridge", NO_EFFECT, { fixed: true, under: "deep_water", joinLand: true }),
   terrain("wall", "Wall", "Blocks movement and attacks.", { walk: false, shots: false, fixed: true }),
@@ -120,9 +138,10 @@ export const TERRAIN_IDS = Object.keys(TERRAIN);
 // tiles behind (draw order by y). `size` is the picture in px (the art's own size wins if it differs). `kind`:
 // the obstacle it is a variety of (a birch is a kind of tree); the themes say which varieties grow where, and the
 // map picks them by region, so a stretch of woods is birches and another oaks. `frames` > 1: the picture is a strip of
-// that many frames side by side, played in a loop (propFrame), as the brazier's fire.
-const prop = (id, name, w, h, foot, kind = id, frames = 1) =>
-  ({ id, name, kind, size: [w, h], foot, frames, walk: false, shots: false, art: `battle/terrain/prop_${id}.png` });
+// that many frames side by side, played in a loop (propFrame), as the brazier's fire. `variants` > 1: the strip holds
+// that many looks first (each with its frames), one picked by where the prop stands (propVariant), as the hedges.
+const prop = (id, name, w, h, foot, kind = id, frames = 1, variants = 1) =>
+  ({ id, name, kind, size: [w, h], foot, frames, variants, walk: false, shots: false, art: `battle/terrain/prop_${id}.png` });
 const BASE_PROPS = [
   prop("boulder", "Boulder", 16, 16, 1),
   prop("rock_big", "Big rock", 32, 32, 2),
@@ -169,12 +188,33 @@ const BASE_PROPS = [
   prop("log_fallen", "Fallen tree", 48, 32, 3, "log"), prop("log_mossy", "Fallen tree", 48, 16, 3, "log"),
   prop("stump", "Stump", 16, 16, 1), prop("stump_big", "Stump", 32, 24, 2, "stump"),
   prop("stump_axe", "Stump", 16, 16, 1, "stump"), prop("stump_mossy", "Stump", 16, 16, 1, "stump"),
+  // Willow falls (Adventure): the Thornhogs' old trails grown into hedges; reeds by the water
+  prop("bramble_hedge", "Bramble hedge", 32, 16, 2, "bramble_hedge", 1, 3),
+  prop("reeds", "Reeds", 16, 32, 1, "reeds", 1, 2),
+  prop("water_wheel", "Water wheel", 48, 48, 3, "water_wheel", 4), // (turning: 4 frames; stands in the mill race)
+  // the great falls (Willow falls' landmark): a cliff over the map's top edge, the falls pouring into the pool at its
+  // foot. `shape`: the tiles it blocks, its picture's rows top to bottom (8 rows of 6, the foot row last): the gap is
+  // the curtain and the foam under it, which you can walk into (behind the falls). `alt`: its second picture (the
+  // same frames, kept in step), the curtain parted on the cave, shown once Adventure finds it. `fixed`: never taken
+  // away to open a path
+  { ...prop("great_falls", "Great falls", 96, 128, 6, "great_falls", 4), alt: "battle/terrain/prop_great_falls_open.png", fixed: true,
+    shape: ["######", "######", "######", "######", "######", "######", "##..##", "##..##"] },
 ];
 const named = Object.fromEntries(BASE_PROPS.map((p) => [p.id, p.name]));
 /** A variety of a prop: it shares its kind's name. */
 const variety = (id, kind, w, h, foot) => prop(id, named[kind], w, h, foot, kind);
 export const PROPS = Object.fromEntries([...BASE_PROPS, ...VARIETIES()].map((p) => [p.id, p]));
 export const PROP_IDS = Object.keys(PROPS);
+/** A prop from outside (the Adventure areas' own props, advareas registerProps): made like the built-in ones (its art
+ * battle/terrain/prop_<id>.png, `w` x `h` px, `foot` tiles wide; o: frames, variants, alt, fixed) and added to PROPS, so
+ * it blocks its foot like any prop and the arena and artahead find its art. Its kind is its own id, so it breaks only
+ * when the map's prop says so (`breaks`, propBreaks). Called again with the same id, the first stays. (PROP_IDS, the
+ * built-in list, is unchanged.) */
+export function addProp(id, name, w, h, foot, o = {}) {
+  if (PROPS[id]) return PROPS[id];
+  PROPS[id] = { ...prop(id, name, w, h, foot, id, o.frames || 1, o.variants || 1), ...(o.alt ? { alt: o.alt } : {}), ...(o.fixed ? { fixed: true } : {}) };
+  return PROPS[id];
+}
 /** How long one frame of a moving prop shows (the wall torches' pace). */
 export const PROP_FRAME_MS = 140;
 /** Which frame of prop `p` ({id, x, y}) shows `ms` into the scene: a loop, each prop a step or two out of time with its
@@ -184,6 +224,13 @@ export function propFrame(p, ms, still = false) {
   const n = (PROPS[p.id] && PROPS[p.id].frames) || 1;
   return n > 1 && !still ? (Math.floor(ms / PROP_FRAME_MS) + (p.x | 0) + (p.y | 0)) % n : 0;
 }
+/** Which look of a prop with `variants` shows: the same for a spot every time. */
+export function propVariant(p) {
+  const n = (PROPS[p.id] && PROPS[p.id].variants) || 1;
+  return n > 1 ? hashN(p.x | 0, p.y | 0, 0x5eed) % n : 0;
+}
+/** The cell of prop `p`'s strip to draw `ms` into the scene (its look, then its frame). */
+export const propCell = (p, ms, still = false) => propVariant(p) * ((PROPS[p.id] && PROPS[p.id].frames) || 1) + propFrame(p, ms, still);
 function VARIETIES() {
   return [
     variety("tree_birch", "tree", 32, 64, 1), variety("tree_autumn", "tree", 48, 64, 2), variety("tree_fruit", "tree", 48, 64, 2),
@@ -210,23 +257,35 @@ function VARIETIES() {
 // Small things on the ground that don't block anything (pebbles, leaves, shells, cracks...), drawn on the ground
 // after its layers and before props and creatures. `decal_<id>.png` is a strip of `variants` cells of `size`;
 // `on`: the grounds it may lie on; `near`: it only lies within 2 tiles of one of these (shells by the water), or
-// {ground: [ids]} for a rule on one ground only (tufts on sand only next to grass).
-const decal = (id, on, { variants = 4, size = [16, 16], near = null } = {}) =>
-  ({ id, on, near, variants, size, art: `battle/terrain/decal_${id}.png` });
+// {ground: [ids]} for a rule on one ground only (tufts on sand only next to grass). `water`: it floats, so it may lie
+// on the water grounds in its `on` (other decals never do).
+const decal = (id, on, { variants = 4, size = [16, 16], near = null, water = false } = {}) =>
+  ({ id, on, near, variants, size, water, art: `battle/terrain/decal_${id}.png` });
 export const DECALS = Object.fromEntries(DECAL_LIST().map((d) => [d.id, d]));
+/** A decal from outside (the Adventure areas' own, advareas registerDecals): made like the built-in ones (its art
+ * battle/terrain/decal_<id>.png, `on` the grounds it lies on; o: variants, size, near, water) and added to DECALS, flat,
+ * blocking nothing. Called again with the same id, the first stays. */
+export function addDecal(id, on, o = {}) {
+  if (DECALS[id]) return DECALS[id];
+  DECALS[id] = decal(id, on, o);
+  return DECALS[id];
+}
 function DECAL_LIST() {
   return [
-    decal("pebbles", ["grass", "dirt", "sand", "cave_floor", "ash", "high", "snow", "cobbles", "stone_floor"]),
-    decal("twigs", ["grass", "forest_floor", "dirt"]),
-    decal("leaves", ["forest_floor", "grass"]),
-    decal("tuft", ["grass", "dirt", "sand"], { near: { sand: ["grass", "tall_grass"] } }),
-    decal("flowers", ["grass"], { variants: 6 }),
+    decal("pebbles", ["grass", "moss_grass", "dirt", "sand", "cave_floor", "ash", "high", "snow", "cobbles", "stone_floor"]),
+    decal("twigs", ["grass", "moss_grass", "forest_floor", "dirt"]),
+    decal("leaves", ["forest_floor", "grass", "moss_grass"]),
+    decal("tuft", ["grass", "moss_grass", "dirt", "sand"], { near: { sand: ["grass", "tall_grass"] } }),
+    decal("flowers", ["grass", "moss_grass"], { variants: 6 }),
     decal("bones", ["sand", "ash", "dirt", "stone_floor"]),
     decal("shells", ["sand"], { near: ["shallows", "deep_water"] }),
     decal("seaweed", ["sand"], { near: ["shallows", "deep_water"] }),
-    decal("puddle", ["grass", "dirt", "mud", "cave_floor", "cobbles", "stone_floor"]),
+    decal("puddle", ["grass", "moss_grass", "dirt", "mud", "cave_floor", "cobbles", "stone_floor"]),
     decal("crack", ["sand", "dirt", "ash", "high", "cave_floor", "cobbles", "stone_floor"]),
-    decal("mushrooms", ["forest_floor", "grass", "shadow", "cave_floor"]),
+    decal("mushrooms", ["forest_floor", "grass", "moss_grass", "shadow", "cave_floor"]),
+    // Willow falls: little mushrooms where the falls' spray lands (the Puffcaps' doing)
+    decal("lily_pads", ["falls_pool", "shallows"], { water: true }), // (Willow falls: the Lily leapers' pads)
+    decal("mushroom_cluster", ["moss_grass", "forest_floor"], { near: ["falls_pool", "current_s", "current_e", "shallows", "river_stones"] }),
     decal("snowdrift", ["snow"]),
     decal("cinders", ["ash"]),
     // the built places
@@ -280,7 +339,7 @@ export const HAZARDS = {
 
 /** Every art file the arenas use (paths under web/game-art/), for data.artFiles(). */
 export function terrainArtFiles() {
-  return [...Object.values(SHEETS).flatMap((t) => [t.edges, t.fill]), ...Object.values(PROPS).map((p) => p.art),
+  return [...Object.values(SHEETS).flatMap((t) => [t.edges, t.fill]), ...Object.values(PROPS).flatMap((p) => (p.alt ? [p.art, p.alt] : [p.art])),
     ...Object.values(DECALS).map((d) => d.art), ...Object.values(ORNAMENTS).map((o) => o.art),
     ...Object.values(ROOFS).map((r) => r.sheet || r.image), ...Object.values(ROOF_EXTRAS).map((e) => e.art),
     ...Object.values(HAZARDS).map((h) => h.art)];
@@ -358,6 +417,67 @@ export function blocksShot(map, x, y) {
   if (!inside(map, tx, ty)) return true;
   return !!propAt(map, tx, ty) || !TERRAIN[tileAt(map, tx, ty)].shots;
 }
+// ---------- breakable props (prototype "breakable_props", the owner 2026-12-12) ----------
+// "Rocks, trees and many other obstacles shouldn't block attacks: they should break instead." A shot or a beam that
+// meets one of these breaks it and flies on; the rest (walls, the built places' furniture and landmarks, the great
+// falls, a prop a secret stands by: `solid` on the map's prop) still stop it, so a map keeps its edges and rooms.
+// The family says how it breaks: its sound, its puff and the bits it leaves (battle/terrain/break_<family>.png when drawn).
+const BREAK_FAMILY = {
+  boulder: "stone", rock_big: "stone", stalagmite: "stone", obsidian: "stone",
+  crystal: "crystal",
+  tree: "wood", pine: "wood", palm: "wood", log: "wood", stump: "wood", crate: "wood", barrel: "wood", cart: "wood", scarecrow: "wood",
+  bush: "plant", cactus: "plant", mushroom: "plant", reeds: "plant", bramble_hedge: "plant", haystack: "plant", sacks: "plant",
+};
+/** The family a prop breaks as ("stone", "crystal", "wood", "plant"), or null for one that never breaks. */
+export function breakFamily(id) {
+  const info = PROPS[id];
+  return info && !info.fixed && !info.shape ? BREAK_FAMILY[info.kind] || BREAK_FAMILY[id] || null : null;
+}
+/** The props with a break strip of their own (battle/terrain/break_<id>.png), drawn apart from their family's: they
+ * still break as it does (its sound, its bits), only their burst is their own colour (the grotto's pink crystal). */
+export const BREAK_STRIPS = new Set(["crystal_pink"]);
+/** The break strip a prop bursts with, "break_<id>" or "break_<family>" (null: it never breaks). */
+export function breakStrip(id) {
+  const fam = breakFamily(id);
+  return fam ? `break_${BREAK_STRIPS.has(id) ? id : fam}` : null;
+}
+/** The map's prop standing on a tile (its foot), or null. */
+export function propOn(map, tx, ty) {
+  const id = propAt(map, tx, ty);
+  if (!id) return null;
+  return (map.props || []).find((p) => p.id === id && p.y === ty && tx >= p.x && tx < p.x + (p.w || 1)) || null;
+}
+/** How the map's prop `p` breaks, or null when it stays: never a landmark, a prop a secret stands by (`taken`) or one
+ * marked `solid`; an Adventure area's own prop (`adv`, drawn with another's picture) only when the area says so
+ * (`breaks`: its family). */
+export function propBreaks(p) {
+  if (!p || p.solid || p.taken || p.landmark) return null;
+  if (p.breaks) return typeof p.breaks === "string" ? p.breaks : breakFamily(p.id);
+  if (p.adv && !PROPS[p.adv]) return null;
+  return breakFamily(p.id);
+}
+/** Whether a breakable prop stands at a point (world px): one a shot breaks rather than stops at. */
+export function breakableAt(map, x, y) {
+  const { tx, ty } = tileOf(x, y);
+  if (!propAt(map, tx, ty)) return false;
+  return !!propBreaks(propOn(map, tx, ty));
+}
+/**
+ * Break the breakable prop at a point (world px): it leaves the map (its tiles free to walk and shoot across).
+ * New arrays for `props` and `propTiles`, never a change in place: the map a battle copied from is left whole, and a
+ * new `propTiles` is a new key for the ways-through cache (findPath). Returns what broke ({id, family, x, y, w, flip},
+ * its foot in tiles), or null when nothing breakable stands there.
+ */
+export function breakProp(map, x, y) {
+  if (!breakableAt(map, x, y)) return null;
+  const { tx, ty } = tileOf(x, y);
+  const p = propOn(map, tx, ty);
+  map.props = map.props.filter((q) => q !== p);
+  map.propTiles = map.propTiles.slice();
+  for (let k = 0; k < (p.w || 1); k++) if (inside(map, p.x + k, p.y)) map.propTiles[p.y * map.cols + p.x + k] = null;
+  return { id: p.id, family: propBreaks(p), x: p.x, y: p.y, w: p.w || 1, flip: !!p.flip };
+}
+
 /** Whether a terrain move may repaint a tile (not water, lava, walls, bridges, nor under a prop). */
 export function canRepaint(map, tx, ty) {
   const id = tileAt(map, tx, ty);
@@ -368,7 +488,7 @@ export function canRepaint(map, tx, ty) {
 
 // ---------- drawing a map ----------
 
-const WATERY = new Set(["shallows", "deep_water", "spring", "lava"]);
+export const WATERY = new Set(["shallows", "deep_water", "spring", "lava", "river_stones", "falls_pool", "current_s", "current_e"]);
 /** Dry ground a bridge can end on. */
 const dryLand = (id) => TERRAIN[id].walk && !WATERY.has(id);
 /**
@@ -460,19 +580,23 @@ export const SHEETS = {
   bridge_v: { edges: "battle/terrain/bridge_v.png", fill: "battle/terrain/bridge_v_fill.png", anim: false },
 };
 const RANK = Object.fromEntries(DRAW_ORDER.map((id, k) => [id, k]));
+/** A terrain from outside (the Adventure areas' own grounds, advareas registerGround): made like the built-in ones and
+ * added to TERRAIN and SHEETS, drawn in a cell just above `rankAs` (its stand-in, so a rock pool draws where shallows
+ * would), else just under the walls (never over a wall or a bridge). Its art: battle/terrain/<id>.png and <id>_fill.png
+ * (and _anim with `anim`). Called again with the same id, the first stays. (TERRAIN_IDS, the built-in list, is unchanged.) */
+export function addGround(id, name, text, o = {}, rankAs = null) {
+  if (TERRAIN[id]) return TERRAIN[id];
+  const t = terrain(id, name, text, o);
+  TERRAIN[id] = t;
+  SHEETS[id] = { edges: t.art.edges, fill: t.art.fill, anim: t.anim };
+  RANK[id] = rankAs != null && RANK[rankAs] != null ? RANK[rankAs] + 0.5 : RANK.wall - 0.5;
+  return t;
+}
 
 /** What to draw in dual-grid cell (cx, cy), bottom to top: [{ terrain, mask (NW 1 NE 2 SW 4 SE 8), fill }]; `terrain`
  * is a terrain id or `bridge_v` (SHEETS has the art for each). */
 export function drawCorners(map, cx, cy) {
-  const clampX = (x) => Math.max(0, Math.min(map.cols - 1, x)), clampY = (y) => Math.max(0, Math.min(map.rows - 1, y));
-  const corners = [[cx - 1, cy - 1, 1], [cx, cy - 1, 2], [cx - 1, cy, 4], [cx, cy, 8]];
-  const stacks = corners.map(([x, y, bit]) => {
-    const tx = clampX(x), ty = clampY(y);
-    const chain = chainAt(map, tx, ty);
-    // a bridge is drawn by the way its deck runs
-    if (chain[chain.length - 1] === "bridge" && bridgeAxis(map, tx, ty) === "v") chain[chain.length - 1] = "bridge_v";
-    return { bit, chain };
-  });
+  const stacks = cornerChains(map, cx, cy).map((chain, k) => ({ bit: 1 << k, chain }));
   const mask = {};
   for (const { bit, chain } of stacks) for (const t of chain) mask[t] = (mask[t] || 0) | bit;
   // order: each corner's own stack first (what lies on what), then the global order
@@ -488,7 +612,21 @@ export function drawCorners(map, cx, cy) {
     todo.splice(todo.indexOf(t), 1);
     out.push({ terrain: t, mask: t === map.base ? 15 : mask[t], fill: fillIndex(map, cx, cy, t) });
   }
-  return out;
+  // where two grounds meet, the background one runs under the other: no line of base ground between them (groundjoin.js,
+  // the areas team's; drawing only, the tiles themselves never change)
+  return joinCell(map, out, stacks.map((s) => s.chain));
+}
+
+/** The four corner stacks of dual-grid cell (cx, cy), NW NE SW SE, each bottom to top: what drawCorners reads. */
+export function cornerChains(map, cx, cy) {
+  const clampX = (x) => Math.max(0, Math.min(map.cols - 1, x)), clampY = (y) => Math.max(0, Math.min(map.rows - 1, y));
+  return [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]].map(([x, y]) => {
+    const tx = clampX(x), ty = clampY(y);
+    const chain = chainAt(map, tx, ty);
+    // a bridge is drawn by the way its deck runs
+    if (chain[chain.length - 1] === "bridge" && bridgeAxis(map, tx, ty) === "v") chain[chain.length - 1] = "bridge_v";
+    return chain;
+  });
 }
 
 // ---------- finding a way ----------
@@ -1143,8 +1281,12 @@ function propRing(ctx, id, radius, pairs) {
 // ---- props ----
 
 function footprint(ctx, id, anchor) {
-  const x = X(ctx, anchor), y = Y(ctx, anchor);
+  const x = X(ctx, anchor), y = Y(ctx, anchor), shape = PROPS[id].shape;
   const cells = [];
+  if (shape) { // (rows up from the foot row, which is the last)
+    shape.forEach((row, r) => { for (let k = 0; k < row.length; k++) if (row[k] === "#") { const j = at(ctx, x + k, y - (shape.length - 1) + r); if (j >= 0) cells.push(j); } });
+    return cells;
+  }
   for (let k = 0; k < PROPS[id].foot; k++) cells.push(at(ctx, x + k, y));
   return cells;
 }
@@ -1290,8 +1432,8 @@ function clearStarts(ctx) {
   }
 }
 function removeProp(ctx, i) {
-  const k = ctx.props.findIndex((p) => p.y === Y(ctx, i) && X(ctx, i) >= p.x && X(ctx, i) < p.x + p.w);
-  if (k < 0) return;
+  const k = ctx.props.findIndex((p) => (PROPS[p.id].shape ? footprint(ctx, p.id, at(ctx, p.x, p.y)).includes(i) : p.y === Y(ctx, i) && X(ctx, i) >= p.x && X(ctx, i) < p.x + p.w));
+  if (k < 0 || PROPS[ctx.props[k].id].fixed) return;
   const p = ctx.props[k];
   for (const j of footprint(ctx, p.id, at(ctx, p.x, p.y))) ctx.propTiles[j] = null;
   ctx.props.splice(k, 1);
@@ -1397,7 +1539,8 @@ function decorate(ctx) {
   const key = ctx.k++;
   // plain noise is enough here (decals needn't be fair): where they gather, and which kind gathers where
   const noise = (k, i, scale) => (fbm((ctx.salt ^ Math.imul(k, 0x9e3779b1)) | 0, X(ctx, i), Y(ctx, i), scale, 2) - 0.5) / 0.12;
-  const free = (j) => j >= 0 && !ctx.propTiles[j] && paintable(ctx.tiles[j]);
+  const floats = new Set(list.flatMap(([id]) => (DECALS[id].water ? DECALS[id].on : []))); // (water a floating decal may lie on)
+  const free = (j) => j >= 0 && !ctx.propTiles[j] && (paintable(ctx.tiles[j]) || floats.has(ctx.tiles[j]));
   const nearAny = (i, ids) => {
     const x = X(ctx, i), y = Y(ctx, i);
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
@@ -2126,6 +2269,60 @@ function fortress(ctx, r) {
   }
 }
 
+/** Willow falls: the white pool where the falls land, at the river's top end (it stays at the top: after the build
+ * only the ground round the starts is made to match). */
+export const FALLS_ROWS = 7; // the great falls' cliff covers the map's top rows (its foam lands on this row)
+function fallsPool(ctx, r) {
+  const top = [];
+  for (let x = 0; x < ctx.cols; x++) if (ctx.tiles[at(ctx, x, 0)] === "current_s") top.push(x);
+  if (!top.length) return;
+  // centred on the river's top (never far from the map's middle), so the river leaves the falls' own pool (Willow falls
+  // is Adventure's alone, never a two-sided arena, so its halves needn't match); round the cliff's foot, so its top
+  // half lies under the cliff
+  const cx = Math.max(3, Math.min(ctx.cols - 4, top.reduce((s, x) => s + x, 0) / top.length)), rad = Math.max(3, Math.min(4.5, ctx.rows / 8)) + r.range(0, 0.6), cy = FALLS_ROWS;
+  for (let y = 0; y <= cy + Math.ceil(rad); y++) for (let x = Math.floor(cx - rad * 1.5); x <= Math.ceil(cx + rad * 1.5); x++) {
+    const i = at(ctx, x, y);
+    if (i < 0 || ctx.clear[i] || ctx.keep[i]) continue;
+    if (((x - cx) / 1.5) ** 2 + (y - cy) ** 2 <= rad * rad) setTile(ctx, i, "falls_pool");
+  }
+  // the cliff (its shape's blocked tiles), with pool under the curtain and its foam, where you can walk in
+  const L = Math.round(cx - 2.5), anchor = at(ctx, L, FALLS_ROWS);
+  if (anchor < 0 || L + 6 > ctx.cols) return;
+  for (let y = 0; y <= FALLS_ROWS; y++) for (let x = L; x < L + 6; x++) if (ctx.keep[at(ctx, x, y)]) return; // (never on the ground kept round a start)
+  const blocked = new Set(footprint(ctx, "great_falls", anchor));
+  for (let y = 0; y <= FALLS_ROWS; y++) for (let x = L; x < L + 6; x++) {
+    const i = at(ctx, x, y);
+    if (ctx.propTiles[i]) removeProp(ctx, i);
+    setTile(ctx, i, "falls_pool"); // (under the rock too, where nothing shows: the falls' own water)
+    if (blocked.has(i)) ctx.propTiles[i] = "great_falls";
+    else ctx.clear[i] = 1; // (the way in behind the curtain stays open: nothing grows there)
+  }
+  // the river comes over the falls: where its top runs beside the cliff instead, the pool reaches up to take it
+  for (let y = 0; y <= FALLS_ROWS; y++) for (let x = 0; x < ctx.cols; x++) {
+    const i = at(ctx, x, y);
+    if (ctx.tiles[i] === "current_s" && !ctx.propTiles[i]) setTile(ctx, i, "falls_pool");
+  }
+  ctx.props.push({ id: "great_falls", x: L, y: FALLS_ROWS, w: 6, flip: false });
+}
+/** Willow falls: the Muffles' old mill race, a straight channel flowing east across the map above the middle (it meets
+ * the river and runs on to the east edge, so both halves hold as much of it). */
+function millRace(ctx, r) {
+  const startRow = Math.min(...ctx.starts.map((i) => Y(ctx, i)));
+  const y = Math.min(Math.round(ctx.rows * r.range(0.2, 0.3)), startRow - ctx.zone - 2); // (above the ground round the starts, which is kept alike)
+  if (y < 1) return;
+  for (let x = 0; x < ctx.cols; x++) {
+    const i = at(ctx, x, y);
+    const t = ctx.tiles[i];
+    if (ctx.clear[i] || ctx.keep[i] || WATERY.has(t) || !TERRAIN[t].walk) continue;
+    setTile(ctx, i, "current_e");
+  }
+  // the mill's water wheel, standing in the race (its current runs east, the way the wheel turns), clear of the river
+  const river = (x) => { for (let dy = -2; dy <= 2; dy++) for (let dx = -4; dx <= 6; dx++) { const j = at(ctx, x + dx, y + dy); if (j >= 0 && WATERY.has(ctx.tiles[j]) && ctx.tiles[j] !== "current_e") return true; } return false; };
+  const spots = [];
+  for (let x = 1; x + 3 < ctx.cols; x++) if (!river(x) && fits(ctx, "water_wheel", at(ctx, x, y), ["current_e"])) spots.push(x);
+  if (spots.length) put(ctx, "water_wheel", at(ctx, spots[r.int(0, spots.length - 1)], y), false);
+}
+
 // ---------- themes ----------
 // Each theme: its base ground, a light hint for the screen (day / night / dim / warm), how it is symmetric
 // ("rotate" = turned 180 degrees, "mirror" = left-right, "either" = picked by the seed), what replaces blocked
@@ -2198,6 +2395,47 @@ export const THEMES = {
       ridges(ctx, [["pine", 2], ["tree", 1], ["bush", 1]], ridgeCount(ctx, 1.3));
       scatter(ctx, [["tree", 3], ["pine", 3], ["bush", 1.5], ["mushroom", 0.8], ["boulder", 0.8], ["log", 0.5], ["stump", 0.6]], r.range(0.09, 0.14),
         { on: ["grass", "forest_floor", "tall_grass"], scale: 5, clump: 1.6 });
+    },
+  },
+  // Adventure mode's Willow falls (game/ADVENTURE-PLAN.md, game/adventure-art-brief.md part 2: "green, wet, loud"):
+  // never picked for a battle (`pick: false`); a river you can wade runs through it from the pool under the falls,
+  // carrying you south, crossed by the Muffles' old mill race flowing east; stones at the water's edge, willows on
+  // knotted roots, damp moss for ground
+  willow: {
+    name: "Willow falls", base: "moss_grass", light: "day", sym: "rotate", carve: { deep_water: "shallows" }, pick: false,
+    uses: ["moss_grass", "roots", "river_stones", "forest_floor", "tall_grass", "flowers", "mud", "dirt", "shallows", "deep_water", "spring",
+      "falls_pool", "current_s", "current_e"],
+    props: ["tree", "pine", "bush", "mushroom", "boulder", "log", "stump", "bramble_hedge", "reeds", "water_wheel", "great_falls"],
+    varieties: {
+      tree: [["tree_willow", 4], ["tree", 1.5], ["tree_round", 1], ["tree_birch", 1], ["tree_twisted", 0.8]],
+      mushroom: [["mushroom", 2], ["mushroom_giant", 1]], pine: [["pine", 2], ["pine_tall", 1]],
+      log: [["log_mossy", 2], ["log_fallen", 1]], stump: [["stump_mossy", 2], ["stump", 1]],
+      boulder: [["boulder_mossy", 3], ["boulder", 1]], bush: [["bush", 3], ["bush_flower", 1]],
+    },
+    decals: [["puddle", 2], ["leaves", 2], ["mushrooms", 2], ["mushroom_cluster", 3], ["tuft", 2], ["pebbles", 1.5], ["flowers", 1], ["lily_pads", 3]],
+    build(ctx, r) {
+      const G = ctx.grow;
+      // the river: a current you can wade, carried south, from the pool where the falls land at the top edge
+      river(ctx, { core: "current_s", bank: "shallows", width: r.int(1, 2) });
+      fallsPool(ctx, r);
+      millRace(ctx, r);
+      ring(ctx, ["shallows"], "river_stones", { chance: r.range(0.35, 0.55), on: ["moss_grass"] }); // stones at the water's edge
+      patch(ctx, "forest_floor", r.range(0.12, 0.2), 5);
+      patch(ctx, "roots", r.range(0.06, 0.1), 3, { on: ["moss_grass", "forest_floor"] });
+      patch(ctx, "tall_grass", r.range(0.06, 0.1), 3.5);
+      patch(ctx, "flowers", r.range(0.02, 0.04), 2.5, { on: ["moss_grass"] });
+      patch(ctx, "mud", r.range(0.03, 0.06), 3, { on: ["moss_grass", "forest_floor"] });
+      if (ctx.big > 1.5) lake(ctx, r.range(0.01, 0.02), 4 * G, { on: ["moss_grass", "forest_floor", "tall_grass"] });
+      roads(ctx, "dirt", ["moss_grass", "forest_floor", "tall_grass", "flowers", "mud", "roots"]);
+      if (ctx.big > 1.5) springs(ctx, r.int(1, Math.round(ctx.big))); else if (r.chance(0.5)) spring(ctx);
+      ridges(ctx, [["bramble_hedge", 3], ["tree", 1.5], ["bush", 1]], ridgeCount(ctx, 1.2)); // (the Thornhogs' overgrown trails)
+      const wet = (x, y) => { // reeds grow within a tile of the water
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const j = at(ctx, x + dx, y + dy); if (j >= 0 && WATERY.has(ctx.tiles[j])) return true; }
+        return false;
+      };
+      scatter(ctx, [["reeds", 1]], r.range(0.25, 0.4), { on: ["moss_grass", "forest_floor", "mud"], near: wet, clump: 1.4 });
+      scatter(ctx, [["tree", 4], ["pine", 1.5], ["bush", 1.5], ["mushroom", 1], ["boulder", 0.8], ["log", 0.5], ["stump", 0.6]], r.range(0.08, 0.12),
+        { on: ["moss_grass", "forest_floor", "tall_grass", "roots"], scale: 5, clump: 1.6 });
     },
   },
   shore: {
@@ -2490,6 +2728,8 @@ for (const [id, t] of Object.entries(THEMES)) {
   t.props = [...new Set(kinds.flatMap((k) => (t.varieties[k] ? t.varieties[k].map(([v]) => v) : [k])))];
 }
 export const THEME_IDS = Object.keys(THEMES);
+/** The themes a battle can be given at random (Adventure's areas have `pick: false`: only their own runs use them). */
+const PICK_IDS = THEME_IDS.filter((id) => THEMES[id].pick !== false);
 
 /**
  * A random arena. Same seed (and options) = same map. `theme` is picked from the seed when not given.
@@ -2499,7 +2739,7 @@ export const THEME_IDS = Object.keys(THEMES);
  */
 export function generateMap(seed, { theme = null, cols = 90, rows = 54 } = {}) {
   const seedNum = seedNumber(seed);
-  const themeId = theme || THEME_IDS[hashN(seedNum, 0x7e3a) % THEME_IDS.length];
+  const themeId = theme || PICK_IDS[hashN(seedNum, 0x7e3a) % PICK_IDS.length];
   if (!THEMES[themeId]) throw new Error("battlemap:unknown-theme:" + themeId);
   let map = null;
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {

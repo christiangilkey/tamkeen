@@ -1,0 +1,3 @@
+# What is new in v0.91.0 (web/js/whatsnew.js).
+4abb17e4	Mga 30% na mas sayon na ang mga raid boss, ug mas klaro na ang mga buton sa move sa gubat ug mohaum sa pig-ot nga mga telepono
+702f8bdd	Dili na ibutyag sa kahulogan sa card ang pulong, ug mogamay ang tag-as nga mga pulong sa card aron mohaum

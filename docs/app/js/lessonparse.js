@@ -11,6 +11,8 @@
 // kind: "choice" (one answer), "multi" (tick every right one), "tf" (true or false), "text" (written answer; `lines`
 // says how much room: 1 = a short answer, 3 or more = a paragraph).
 
+import COMMON_EN from "./wordlists/en.js";
+
 // ---------- reading the marks at the start of a line ----------
 const DIGITS = { "٠": 0, "١": 1, "٢": 2, "٣": 3, "٤": 4, "٥": 5, "٦": 6, "٧": 7, "٨": 8, "٩": 9,
   "۰": 0, "۱": 1, "۲": 2, "۳": 3, "۴": 4, "۵": 5, "۶": 6, "۷": 7, "۸": 8, "۹": 9 };
@@ -43,6 +45,26 @@ const OPTION_RE = /^[(\[]?([a-hA-H]|[أاإآبجدهوزح]|هـ|[а-зА-З])\
 // Tick boxes and the like drawn in front of an option.
 const BOX_EMPTY = /^(?:[☐□○◯⬜❍◻▢⚪◦]|\[\s?\]|\(\s?\))\s*(.+)$/u;
 const BOX_TICKED = /^(?:[☒☑✓✔✅●◉■▣⬛]|\[[xX✓✔]\]|\([xX✓✔]\))\s*(.+)$/u;
+// ---------- a scanned page (prototype better_scans: lessonfiles.js marks its lines `scan`) ----------
+// Tesseract misreads the letters in front of the options of a smudged test: "(B)" comes out "iB)", "8." or "®)", "(C)"
+// "©" or "0", "(D)" "(0D)", "(DP)", "00)" or "»)", "(A)" "(4)", and a label at the end of an English line in a right-to-
+// left run turns round (")4("). On a scanned line one of these is taken as an option, but only as the letter due next
+// under a question (a lone "A" or "a" is a word, never a label).
+const LOOKALIKE = {
+  a: ["a", "4", "á", "à", "ta", "al", "λ", "@"],
+  b: ["b", "8", "3", "ib", "lb", "13", "6", "by", "®", "é", "r"],
+  c: ["c", "©", "0", "o", "g", "e", "€", "¢", "cc", "oc", "(c"],
+  d: ["d", "0d", "od", "®", "00", "0", "o", "dp", "p", "8", "q", "dd", "ob", "»", ">", "©", "@", "d»"],
+};
+const LABEL_JUNK = /[()[\]{}.,:;|\-–_'"‘’“”`!*]/gu;
+const scanCore = (token) => token.replace(LABEL_JUNK, "").toLowerCase();
+// A line that is only a question's number ("7.", "No. 38:", "16 :"), with at most a speck beside it ("33. ١"): a scan
+// puts the number of a question set at the side on a line of its own.
+const LONE_NUMBER = new RegExp(String.raw`^(?:\S\s+)?(?:no\.?\s*)?[(\[]?(${NUM})\s*[.):]?[)\]]?\s*[:\-–]?(?:\s+\S)?$`, "iu");
+const RTL_TEXT = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
+// A speck or stroke at the start or end of a scanned option ("(D) © Continue…", "…sanctions. -", "…a check. |").
+const EDGE_SPECK = /^(?:[^\p{L}\p{N}(\[]{1,2}\s+)+|(?:\s+[^\p{L}\p{N})\].!?]{1,2})+$/gu;
+
 // "Answer: b", "Ans. b", "Key: b", "الجواب: ب", "الإجابة: ب", "پاسخ: ب", "Réponse : b", "Respuesta: b", "Ответ: б", "答案：B"
 const ANSWER_RE = /^(?:answer|ans|key|correct answer|الجواب|الإجابة|الاجابة|الإجابة الصحيحة|جواب|پاسخ|réponse|respuesta|resposta|antwort|risposta|ответ|答案|정답|答え)\s*[.:：\-–]\s*(.*)$/iu;
 // An "Answer key" heading: what follows it is the key, not the lesson.
@@ -182,6 +204,9 @@ function finishQuestion(q) {
     q.options = [{ label: "", text: q.tf[0] }, { label: "", text: q.tf[1] }];
   } else {
     q.kind = "text";
+    // (one option alone, the others' letters misread on a scan ("iB) A tree", "(0D)"): its words stay with the question
+    // rather than being lost)
+    if (q.options.length === 1) q.prompt = tidy(`${q.prompt} ${q.options[0].label.replace(/^[(\[]+|[)\].:\-–]+$/gu, "")}) ${q.options[0].text}`);
     q.options = [];
   }
   // a short answer line ("The capital is ____.") or room for a paragraph
@@ -203,6 +228,30 @@ export function keyEntries(text) {
 }
 
 /** The lesson's passage and questions from the document's lines (see the top of the file). */
+// A scanned line that could be a choice whose letter was lost: a short phrase or sentence of English.
+const choicePhrase = (l) => !!l && l.scan && !l.audioLink && !l.heading && l.text.length <= 90 && /^[\p{Lu}\p{N}"“‘']/u.test(l.text)
+  && !RTL_TEXT.test(l.text) && !/[?:：]$/u.test(l.text) && !questionStart(l) && !optionStart(l, true) && !LONE_NUMBER.test(l.text);
+// A scanned line of a mark or two and no word ("00)", "~", "|"): a speck or a ring round a letter, read as text.
+const SCAN_JUNK = /^[^\p{L}]{1,4}$/u;
+
+// A scanned English word with a digit or a mark inside it ("Sund2¥s"): the letters those are often misread for.
+const INNER_MARK = { 2: "az", 4: "a", 5: "s", 0: "o", 1: "li", 8: "b", 3: "e", 6: "bg", 9: "g", "¥": "y", $: "s", "€": "e", "©": "c", "@": "a", "|": "li", "£": "e" };
+const MARKED_WORD = /[A-Za-z][A-Za-z0-9¥$€©@|£]*[A-Za-z]/g;
+const COMMON_EN_SET = new Set(COMMON_EN);
+/** `text` with each such word put right when exactly one way of reading its marks as letters is a known word
+ *  (`known`: words read cleanly elsewhere in the same scan, and English's 1000 commonest). */
+function fixMarkedWords(text, known) {
+  return text.replace(MARKED_WORD, (word) => {
+    const odd = [...word].filter((c) => !/[A-Za-z]/.test(c));
+    if (!odd.length || odd.length > 2 || word.length - odd.length < 3 || odd.some((c) => !INNER_MARK[c])) return word;
+    let ways = [""];
+    for (const c of word) ways = ways.flatMap((w) => (/[A-Za-z]/.test(c) ? [w + c] : [...INNER_MARK[c]].map((l) => w + l)));
+    const isKnown = (w) => known.has(w.toLowerCase()) || COMMON_EN_SET.has(w.toLowerCase());
+    const hits = [...new Set(ways.filter(isKnown))];
+    return hits.length === 1 ? hits[0] : word;
+  });
+}
+
 export function findQuestions(lines) {
   const items = [];
   const key = {};
@@ -211,6 +260,7 @@ export function findQuestions(lines) {
   const keyLines = [];
   let para = null; // the passage paragraph being put together {kind, text}
   let qCount = 0;
+  let lastNumber = 0; // the last question's number, for a scanned one that lost its own
   // links to sound files (lessonfiles.js audioLink lines, prototype lesson_links): waiting to see what follows them
   let pending = [];
   let carry = [];
@@ -224,6 +274,9 @@ export function findQuestions(lines) {
     if (!q) return;
     finishQuestion(q);
     q.id = `q${++qCount}`;
+    // (a scanned question whose number the scan lost is the one after the question before it, when that had one)
+    if (q._scan && !q.number && lastNumber) q.number = lastNumber + 1;
+    lastNumber = q.number || 0;
     if (q._keyRaw != null) {
       const a = answerFor(q, q._keyRaw);
       if (a != null) key[q.id] = a;
@@ -231,13 +284,43 @@ export function findQuestions(lines) {
     const ticked = q.options.filter((o) => o.ticked).map((o) => o.id);
     if (ticked.length && key[q.id] == null) key[q.id] = q.kind === "multi" ? ticked : ticked[0];
     for (const o of q.options) delete o.ticked;
-    const { tf, _keyRaw, _ticked, _room, _audio, ...clean } = q;
+    if (q._scan) {
+      q.prompt = fixMarkedWords(q.prompt, knownWords);
+      for (const o of q.options) o.text = fixMarkedWords(o.text, knownWords);
+    }
+    const { tf, _keyRaw, _ticked, _room, _audio, _scan, ...clean } = q;
     items.push({ type: "q", q: clean });
     for (const a of _audio || []) items.push(audioItem(a, clean.id));
     q = null;
   };
 
   const list = (lines || []).map((l) => ({ ...l, text: tidy(l.text) })).filter((l) => l.text || l.box || l.audioLink);
+  // the English words a scan read cleanly (all letters), to put right the ones it read with a digit or mark inside
+  const knownWords = new Set(list.filter((l) => l.scan).flatMap((l) => l.text.match(/\b[A-Za-z]{3,}\b/g) || []).map((w) => w.toLowerCase()));
+  // a scanned page that gives the choices before their question ("Shortage of housing." … "What happened in Lebanon?"
+  // "00)" "27.", his ICPT test's question 27): the question with its number is put first, its choices after it
+  for (let i = 3; i < list.length; i++) {
+    const line = list[i];
+    if (!line.scan || !ENDS_QUESTION.test(line.text) || questionStart(line) || RTL_TEXT.test(line.text)) continue;
+    let j = i + 1;
+    if (list[j] && list[j].scan && SCAN_JUNK.test(list[j].text)) j++;
+    const m = list[j] && list[j].scan && LONE_NUMBER.exec(list[j].text);
+    if (!m || (list[j + 1] && optionStart(list[j + 1], true))) continue;
+    let k = 0;
+    while (k < 6 && i - k - 1 >= 0 && choicePhrase(list[i - k - 1])) k++;
+    if (k < 3 || (i - k - 1 >= 0 && choicePhrase(list[i - k - 1]))) continue;
+    const choices = list.slice(i - k, i);
+    list.splice(i - k, j - (i - k) + 1, { ...line, text: `${westernDigits(m[1])}. ${line.text.replace(/^[‘'"“*]+\s*/u, "")}` }, ...choices);
+    i = i - k + choices.length;
+  }
+  // a scanned page: a question's number on a line of its own goes with the question after it ("7." / "What did…?")
+  for (let i = 0; i + 1 < list.length; i++) {
+    const m = list[i].scan && LONE_NUMBER.exec(list[i].text);
+    if (!m || list[i + 1].audioLink || questionStart(list[i + 1]) || optionStart(list[i + 1], true)) continue;
+    const next = list[i + 1];
+    if (!ENDS_QUESTION.test(next.text) && !(list[i + 2] && optionStart(list[i + 2], true))) continue;
+    list.splice(i, 2, { ...next, text: `${westernDigits(m[1])}. ${next.text.replace(/^[‘'"“*]+\s*/u, "")}`, para: list[i].para || next.para });
+  }
   // A question without a number: it ends with "?" and options come straight after it; or it ends with ":" ("Two men were
   // executed for:", the owner's "100 Passages" file from its 33rd text on) and at least two options follow, starting at a
   // or أ (a list in the passage that runs a, b, c after a colon is taken as a question too: in a lesson it nearly always is)
@@ -259,6 +342,38 @@ export function findQuestions(lines) {
     if (!line || !next || line.heading || line.audioLink || questionStart(line) || questionStart(next)) return false;
     const a = optionStart(line, true), b = optionStart(next, true);
     return !!(a && b && a.label !== undefined && optionKey(line, a) === "a" && optionKey(next, b) === "b");
+  };
+  // A scanned line as the option due next under `q`, its letter misread (LOOKALIKE): {label, text}, or null. A line
+  // after which a fresh run of options starts is the next question, whatever its number looks like ("8. Airfare…"
+  // after a, b and c is option d; "8. Complete the sentence:" before a, b, c is question 8).
+  const dueLetter = (q) => (q ? String.fromCharCode(97 + q.options.length) : "");
+  const looksLike = (token, letter) => !!LOOKALIKE[letter] && LOOKALIKE[letter].includes(scanCore(token));
+  const scanOption = (i, q) => {
+    const line = list[i];
+    const due = dueLetter(q);
+    if (!line || !line.scan || !LOOKALIKE[due] || ENDS_QUESTION.test(line.text) || RTL_TEXT.test(line.text.slice(0, 3))) return null;
+    let label = "", text = "";
+    const m = /^(\S{1,5})\s+(.+)$/u.exec(line.text);
+    // (a label is a mark or a digit, or a letter with a bracket or dot by it: "(B)", "iB)", "0", "©"; never "A" alone)
+    if (m && looksLike(m[1], due) && (/[^\p{L}]/u.test(m[1]) || scanCore(m[1]).length > 1) && /^[\p{L}\p{N}"“‘'$£€]/u.test(m[2].replace(EDGE_SPECK, ""))) {
+      label = due; text = m[2];
+    } else {
+      // turned round at the end of the line: "Military cooperation between the two countries. )4("
+      const r = /^(.+?)\s+\)(\S{1,2})\($/u.exec(line.text);
+      if (r && looksLike(r[2], due)) { label = due; text = r[1]; }
+    }
+    if (!label) return null;
+    const after = list[i + 1] && (optionStart(list[i + 1], true) || null);
+    if (/\d/.test(line.text.split(/\s/)[0]) && after && labelKey(after.label) === "a") return null;
+    return { label: label.toUpperCase(), text: text.replace(EDGE_SPECK, "").trim(), ticked: false };
+  };
+  // Options a scan lost the letters of: three to six short lines of English after a question ending "?", each a
+  // phrase or a sentence, up to a line that isn't one (a passage, the next question, "Passage No. 24:"). How many.
+  const unlabelledRun = (i, q) => {
+    if (!q || q.options.length || !ENDS_QUESTION.test(q.prompt)) return 0;
+    let k = 0;
+    for (; i + k < list.length && k <= 6; k++) if (!choicePhrase(list[i + k])) break;
+    return k >= 3 && k <= 6 ? k : 0;
   };
   for (let i = 0; i < list.length; i++) {
     const line = list[i];
@@ -301,7 +416,17 @@ export function findQuestions(lines) {
       continue;
     }
     if (q && BLANK_LINE.test(text)) { q._room = (q._room || 0) + 1; q.lines = Math.max(1, q._room); continue; }
-    const opt = q ? optionStart(line, expect) : null;
+    let opt = q ? optionStart(line, expect) : null;
+    if (q && line.scan && (!opt || (q.options.length && labelKey(opt.label) !== dueLetter(q)))) {
+      const run = !opt && unlabelledRun(i, q);
+      if (run) {
+        for (let k = 0; k < run; k++) q.options.push({ label: String.fromCharCode(65 + k), text: list[i + k].text.replace(EDGE_SPECK, ""), ticked: false });
+        i += run - 1;
+        continue;
+      }
+      opt = scanOption(i, q) || opt;
+    }
+    if (q && opt && opt.text && line.scan) opt.text = opt.text.replace(EDGE_SPECK, "").trim() || opt.text;
     if (q && opt && opt.text) {
       // "a) …  b) …" several on one line
       const inl = inlineOptions(`${opt.label ? `${opt.label}) ` : ""}${opt.text}`);
@@ -316,6 +441,7 @@ export function findQuestions(lines) {
       flushPara();
       closeQuestion();
       q = newQuestion(start ? start.number : 0, start ? start.prompt : text);
+      if (line.scan) { q._scan = true; q.prompt = q.prompt.replace(/^[‘'"“”*•·]+\s*/u, ""); } // (a speck before a scanned question)
       if (carry.length) { q._audio = carry; carry = []; }
       if (HAS_BLANK.test(q.prompt)) q.lines = 1;
       continue;

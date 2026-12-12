@@ -1,0 +1,191 @@
+// Adventure mode: drawing the secrets of the places after Willow falls (advsecrets.js) on the battle screen's canvas.
+// The areas team's file; adventure-draw.js calls DRAW[t.kind] for each secret thing it has no code of its own for:
+//   DRAW[kind].layer   "under" (with the ground) or "things" (sorted by y with the creatures)
+//   DRAW[kind].draw(g, t, now, want)   g the canvas in world pixels, t the thing (from view.adv.things), want(file)
+// A chain's markers are the area's own props (advareas.js AREA_PROPS: beacon_cairn, tower_bell, singing_crystal,
+// standing_stone), drawn from their picture (the lit look is the prop's second picture) once it exists
+// (web/game-art/battle/terrain/prop_<id>.png); the others (wheel, flag, arrow) and every found place are a small
+// stand-in until the asset chat draws them (game/adventure-areas-art-brief.md). Nothing is drawn once a secret is open
+// except its lit markers; what it held (a satchel) is the engine's own.
+import { AREA_PROPS } from "./advareas.js";
+import { CHEST_DRAW } from "./advchests-draw.js";
+
+// Resurrect 64
+const C = { ink: "#2e222f", stone: "#9babb2", dark: "#625565", gold: "#f9c22b", teal: "#30e1b9", violet: "#a884f3", wood: "#9e4539", white: "#ffffff", chalk: "#c7dcd0" };
+const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
+
+/** A marker of a chain at (x, y) (its feet): the prop's picture, or a stand-in shape for its kind. */
+function marker(g, mark, m, now, want) {
+  const info = AREA_PROPS[mark];
+  const img = info ? want(`battle/terrain/prop_${mark}.png`) : null;
+  if (img && info) {
+    const [w, h] = info.size, frames = info.frames || 1;
+    const look = m.lit && (info.alt || (info.variants || 1) > 1) ? 1 : 0;
+    const cell = look * frames + (frames > 1 ? Math.floor(now / 200) % frames : 0);
+    g.drawImage(img, cell * w, 0, w, h, Math.round(m.x - w / 2), Math.round(m.y - h), w, h);
+  } else {
+    const x = Math.round(m.x), y = Math.round(m.y);
+    g.fillStyle = mark === "wheel" ? C.wood : mark === "arrow" ? C.chalk : mark === "flag" ? C.dark : C.stone;
+    if (mark === "wheel") { g.beginPath(); g.arc(x, y - 7, 6, 0, Math.PI * 2); g.fill(); g.fillStyle = C.ink; g.fillRect(x - 1, y - 13, 2, 12); g.fillRect(x - 6, y - 8, 12, 2); }
+    else if (mark === "arrow") { g.fillRect(x - 6, y - 4, 9, 3); g.beginPath(); g.moveTo(x + 3, y - 7); g.lineTo(x + 7, y - 2.5); g.lineTo(x + 3, y + 2); g.fill(); }
+    else if (mark === "flag") { g.fillRect(x - 1, y - 18, 2, 18); g.fillStyle = m.lit ? C.gold : C.wood; g.fillRect(x + 1, y - 18, 8, 6); }
+    else { g.fillRect(x - 4, y - 16, 8, 16); g.fillStyle = C.dark; g.fillRect(x - 4, y - 2, 8, 2); }
+    if (m.lit) { g.fillStyle = rgba(C.gold, 0.5 + 0.3 * Math.sin(now / 240)); g.beginPath(); g.arc(x, y - 18, 3, 0, Math.PI * 2); g.fill(); }
+  }
+}
+/** The order a marker shows (the slate's carved marks, the flags' numbers, the arrows' chalk): one pip per step. */
+function pips(g, m, lit) {
+  const n = m.n, w = n * 4 - 1, x0 = Math.round(m.x - w / 2), y = Math.round(m.y) + 3;
+  for (let k = 0; k < n; k++) { g.fillStyle = C.ink; g.fillRect(x0 + k * 4 - 1, y - 1, 5, 5); g.fillStyle = lit ? C.gold : C.chalk; g.fillRect(x0 + k * 4, y, 3, 3); }
+}
+
+const chain = {
+  layer: "things",
+  draw(g, t, now, want) {
+    for (const m of t.marks || []) {
+      marker(g, t.mark, m, now, want);
+      if (t.ordered) pips(g, m, m.lit);
+    }
+  },
+};
+/** A place found by walking or kept by guards: a faint glint where it is, until it opens. */
+const glint = {
+  layer: "under",
+  draw(g, t, now) {
+    if (t.open) return;
+    const k = 0.35 + 0.35 * Math.abs(Math.sin(now / 520 + t.id));
+    g.fillStyle = rgba(t.mark === "tube" ? "#fb6b1d" : t.mark === "shaft" || t.mark === "grate" ? C.violet : C.teal, k);
+    const x = Math.round(t.x), y = Math.round(t.y);
+    g.fillRect(x - 1, y - 4, 2, 8); g.fillRect(x - 4, y - 1, 8, 2);
+  },
+};
+
+/** A picture from adventure/things/ in square cells side by side, its feet at (x, y); or null if it hasn't loaded. */
+function cell(g, want, file, size, i, x, y) {
+  const img = want(`adventure/things/${file}.png`);
+  if (!img) return false;
+  const n = Math.max(1, Math.round(img.width / size));
+  g.drawImage(img, Math.min(n - 1, i) * size, 0, size, size, Math.round(x - size / 2), Math.round(y - size / 2), size, size);
+  return true;
+}
+/** Ember springs' secret entrances (things/, the helper art chat's 672ef8321), drawn upright with their feet at the
+ * thing: the jar kiln (shut, its door glowing once you've come near, open) and the bathhouse door (shut, the carving
+ * glowing, open); and the lava tube, a hole in the crust: hot, cooling as its guards fall, open. */
+const upright = (file, size, frame) => ({
+  layer: "things",
+  draw(g, t, now, want) {
+    if (!cell(g, want, file, size, frame(t), t.x, t.y - size / 2 + 4)) glint.draw(g, t, now);
+  },
+});
+const lavaTube = {
+  layer: "under",
+  draw(g, t, now, want) {
+    const fallen = t.guards ? (t.guards - (t.left ?? t.guards)) / t.guards : 0;
+    if (!cell(g, want, "lava_tube", 32, t.open ? 3 : fallen >= 1 ? 2 : fallen > 0 ? 1 : 0, t.x, t.y)) glint.draw(g, t, now);
+  },
+};
+/** The sunken stair: under the water (1), wet steps while the tide's ebb shows them (2), open on the cellar's lamp (3). */
+const stair = {
+  layer: "under",
+  draw(g, t, now, want) {
+    if (cell(g, want, "sunken_stair", 32, t.open ? 2 : t.dry ? 1 : 0, t.x, t.y)) return;
+    const x = Math.round(t.x), y = Math.round(t.y);
+    g.fillStyle = t.open ? C.gold : t.dry ? C.dark : rgba(C.ink, 0.45);
+    for (let k = 0; k < 3; k++) g.fillRect(x - 10 + k * 2, y - 8 + k * 5, 20 - k * 4, 4);
+  },
+};
+/** A picture's shape in one colour (its pixels' own transparency kept), made once per picture: an outline is it
+ * drawn a pixel out each way under the picture. null where there is no canvas to make it on. */
+const silhouettes = new WeakMap();
+function silhouette(img, color) {
+  if (silhouettes.has(img)) return silhouettes.get(img);
+  let c = null;
+  try {
+    c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+    const x = c.getContext("2d");
+    x.drawImage(img, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+  } catch { c = null; }
+  silhouettes.set(img, c);
+  return c;
+}
+/** A Lampshell's sand mound: whole (1), dug open with a glint (2). A dark outline and a soft shadow set it off from the
+ * sand (the owner's 8 A: it was hard to see). */
+const mound = {
+  layer: "under",
+  draw(g, t, now, want) {
+    const img = want("adventure/things/dug_mound.png");
+    if (img) {
+      const x = Math.round(t.x), y = Math.round(t.y), i = t.open ? 1 : 0, sx = Math.min(Math.max(1, Math.round(img.width / 16)) - 1, i) * 16;
+      g.fillStyle = rgba(C.ink, 0.35);
+      g.beginPath(); g.ellipse(x, y + 5, 8, 3, 0, 0, Math.PI * 2); g.fill();
+      const sil = silhouette(img, C.ink);
+      if (sil) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(sil, sx, 0, 16, 16, x - 8 + dx, y - 8 + dy, 16, 16);
+      g.drawImage(img, sx, 0, 16, 16, x - 8, y - 8, 16, 16);
+      return;
+    }
+    g.fillStyle = t.open ? C.dark : C.chalk;
+    g.beginPath(); g.ellipse(Math.round(t.x), Math.round(t.y), 6, 3, 0, 0, Math.PI * 2); g.fill();
+  },
+};
+/** A strip from adventure/things/ (frames of w x h side by side), frame i drawn with its bottom edge's middle at (x, y). */
+function strip(g, want, file, w, h, i, x, y) {
+  const img = want(`adventure/things/${file}.png`);
+  if (!img) return false;
+  const n = Math.max(1, Math.round(img.width / w));
+  g.drawImage(img, Math.min(n - 1, i) * w, 0, w, h, Math.round(x - w / 2), Math.round(y - h), w, h);
+  return true;
+}
+/** Lantern bay's tide gates: the cellar's gate (tide_gate.png 16x32: shut, a trickle once a wheel turns, open) and its
+ * sluice wheels (sluice_wheel.png 32x32, 4 frames: still until turned, then turning). */
+const tideGates = {
+  layer: "things",
+  draw(g, t, now, want) {
+    for (const m of t.marks || []) {
+      if (!strip(g, want, "sluice_wheel", 32, 32, m.lit ? Math.floor(now / 150) % 4 : 0, m.x, m.y + 4)) marker(g, "wheel", m, now, want);
+    }
+    const i = t.open || t.done ? 2 : (t.marks || []).some((m) => m.lit) ? 1 : 0;
+    if (!strip(g, want, "tide_gate", 16, 32, i, t.x, t.y + 2)) { g.fillStyle = i === 2 ? C.dark : C.wood; g.fillRect(Math.round(t.x) - 7, Math.round(t.y) - 28, 14, 28); }
+  },
+};
+/** Plates and crates: the stone plate (plate.png 16x16: up, pressed) and the crate on it or on its way (crate.png). */
+const plates = {
+  layer: "things",
+  draw(g, t, now, want) {
+    if (!strip(g, want, "plate", 16, 16, t.done || t.open ? 1 : 0, t.x, t.y + 8)) { g.fillStyle = C.stone; g.fillRect(Math.round(t.x) - 6, Math.round(t.y) - 3, 12, 6); }
+    const c = t.crate;
+    if (c && !strip(g, want, "crate", 16, 16, 0, c.x, c.y + 6)) { g.fillStyle = C.wood; g.fillRect(Math.round(c.x) - 7, Math.round(c.y) - 9, 14, 14); }
+  },
+};
+/** A fog portal: portal.png, 32x48, a loop of 6, standing on its feet; dim and slow until walked into, then bright. */
+function portal(g, t, now, want) {
+  const img = want("adventure/things/portal.png");
+  const x = Math.round(t.x), y = Math.round(t.y);
+  const fi = Math.floor(now / (t.open ? 110 : 220)) % 6;
+  g.save();
+  g.globalAlpha = t.open ? 1 : 0.6;
+  if (img) g.drawImage(img, fi * 32, 0, 32, 48, x - 16, y - 46, 32, 48);
+  else { g.fillStyle = C.dark; g.beginPath(); g.ellipse(x, y - 20, 13, 20, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = rgba(C.chalk, 0.5); g.beginPath(); g.ellipse(x, y - 20, 8, 14, 0, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+}
+
+/** The word stones' hollow, where their satchel shows once all four shine (the stones themselves: advchests-draw.js). */
+const hollow = { layer: "under", draw(g, t) {
+  g.fillStyle = rgba(C.dark, t.done ? 0.25 : 0.4);
+  g.beginPath(); g.ellipse(Math.round(t.x), Math.round(t.y) + 4, 14, 6, 0, 0, Math.PI * 2); g.fill();
+} };
+/** A puzzle's middle that shows nothing of its own (the lantern chain: its lanterns are the chain). */
+const none = { layer: "under", draw() {} };
+
+export const DRAW = {
+  ...CHEST_DRAW,
+  word_stones: hollow, lantern_chain: none, // (the chests beside the satchel, the word shrine, the brazier, the Fog altar; advchests-draw.js)
+  portal: { layer: "things", draw: portal },
+  tide_gates: tideGates, plates, // (a fog portal: dim until walked into, then turning bright)
+  stair, mound,
+  beacon: chain, bells: chain, echo: chain, ring: chain, sluice: chain, map_room: chain, chalk: chain,
+  kiln: upright("jar_kiln", 48, (t) => (t.open ? 2 : t.told ? 1 : 0)),
+  bathhouse: upright("bathhouse_door", 32, (t) => (t.open ? 2 : t.told ? 1 : 0)),
+  lava_tube: lavaTube,
+  wreck: glint, ink_shaft: glint, half_jar: glint, grate: glint, desk: glint, wash: glint,
+  cairn: glint, postern: glint, shaft: glint,
+};

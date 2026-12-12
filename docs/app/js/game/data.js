@@ -856,9 +856,13 @@ export function artFiles() {
     ["cave_mouth", [64, 56]], ["hill_rocks", [32, 24]], ["pool", [96, 24]], ["mini_glyph", [28, 20]], ["waterfall", [384, 48]], ["stream", [352, 96]]]) extra(`cave/${id}.png`, size); // (waterfall, stream: prototype "trail_waterfall")
   // Lantern Cove (prototype "lantern_cove", glyphcove-ui.js; hand-drawn: game/art-src/cove/): the houses with windows in
   // two frames (by day; lit from inside), the lighthouse dark and lit (glyphcove.js COVE_PIECES, LIGHTHOUSE)
-  for (const [id, size] of [["tall_house", [96, 61]], ["laundry", [46, 26]], ["cottage", [112, 44]], ["long_house", [156, 56]],
+  for (const [id, size] of [["tall_house", [96, 61]], ["laundry", [138, 26]], ["fish_stall", [80, 34]], ["lantern_string", [216, 15]], ["cottage", [112, 44]], ["long_house", [156, 56]],
     ["hill_house", [50, 44]], ["fish_rack", [40, 30]], ["boathouse", [88, 56]], ["tiny_hut", [60, 36]], ["round_house", [88, 46]],
     ["balcony_house", [104, 70]], ["boat", [40, 18]], ["stilt_house", [92, 62]], ["lighthouse", [144, 120]]]) extra(`cove/${id}.png`, size);
+  extra("cove/waterwheel.png", [108, 27]); // (the long house's wheel, 4 frames: glyphcove-ui.js WHEEL; prototype "cove_life" turns it)
+  extra("cove/hen.png", [40, 10]); extra("cove/cat.png", [56, 9]); // (prototype "cove_life": glyphcove-ui.js HENS, CAT)
+  extra("cove/bell_post.png", [54, 28]); // (prototype "cove_life": glyphcove-ui.js BELL)
+  extra("cove/gull.png", [48, 8]); // (prototype "cove_life": the bay's gulls, 4 frames: glyphcove-ui.js GULLS)
   extra("glyph/fog_wisps.png", [144, 48]); // (prototype "fog_wisps", glyphfog-ui.js: the Forgetting's last wisps, 3 shapes x 3 frames)
   // The seasonal festival (prototype "seasons_festival", festival-ui.js; hand-drawn: game/art-src/festival/)
   for (const s of ["spring", "summer", "autumn", "winter"]) { extra(`festival/bunting_${s}.png`, [48, 12]); extra(`festival/${s}_table.png`, [36, 26]); }

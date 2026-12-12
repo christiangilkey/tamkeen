@@ -34,7 +34,7 @@ import { feedBest, hungryButton, wantedFood } from "./hunger-ui.js";
 import { actionsFor, dressFeedOn, openDressUp, openFeed } from "./dressfeed-ui.js";
 import { describe, formOf, isGrown, stageOf } from "./genome.js";
 import { t, uiLanguage } from "../i18n.js";
-import { badgeToast, openBattleMenu, openWordChoice } from "./battle-ui.js";
+import { badgeToast, loadWords, openBattleMenu, openWordChoice } from "./battle-ui.js";
 import { publishNow } from "./friends-game.js";
 import { FULLY_GROWN_COINS, GOALS, checkBadges, dayKey, levelOf, receiveGift } from "./rules.js";
 import { FRAME, animAt, artCache, artState, beastHeight, composeCreature, drawLiving, drawSheet, drawingOf, dressEgg, icon, loadImage, sceneGate, warmArt } from "./render.js";
@@ -51,6 +51,7 @@ import { aquariumView, drawTinyFish } from "./aquarium.js";
 import { TANK_SIZE } from "./fishdata.js";
 import { TIERS } from "./loot.js";
 import { feature, waiting } from "../prototype.js";
+import { flagsOf } from "./advlore.js";
 import { fireHtml, setFire } from "../review/fire.js";
 import { lastStreak } from "../review/flame.js";
 import { BEATS, KNOCK, KNOCK_SOUNDS, introSpots, knockDue, markScene } from "./intro.js";
@@ -75,7 +76,8 @@ import { hasChapter } from "./glyph.js";
 import { FIRE, FIRE_FRONT, LISTENERS, LOGS, OVERLOOK_IN, OVERLOOK_UP, OVERLOOK_WALK, SONG_FOLK, STEPS_FOOT, TELESCOPE_FRONT, evening,
   onCircle, onSteps, overlookBlocked, overlookMap, storyFor, tapOverlook } from "./glyphrewards.js";
 import { awakenLight, circleScene, fireLight, momentOf, overlookLights, overlookScene, ringScene, songScene, stepsScene } from "./glyphrewards-ui.js";
-import { COVE_DOWN, COVE_IN, COVE_WALK, SOUTH_BOTTOM, coveBlocked, coveCamera, coveMap, onSouthPath, tapCove } from "./glyphcove.js";
+import { COVE_DOWN, COVE_IN, COVE_WALK, GATE, SOUTH_BOTTOM, STALL_FRONT, atGate, coveBlocked, coveCamera, coveMap, onSouthPath, tapCove } from "./glyphcove.js";
+import { gateScene } from "./covegate-ui.js";
 import { coveLights, coveScene } from "./glyphcove-ui.js";
 import { fogPlace, fogStrength } from "./glyphfog.js";
 import { fogScene } from "./glyphfog-ui.js";
@@ -545,6 +547,9 @@ export function habitat() {
   const coveOn = () => trailOn() && rewardsOn() && feature("lantern_cove");
   const inCove = () => coveOn() && view === "cove";
   const lighthouseOn = () => coveOn() && hasChapter(game, "lighthouse");
+  // (prototype "adventure": the village gate on the cove's south side, by its low wall: the way out to a run; Bix by it)
+  const gateOn = () => coveOn() && feature("adventure");
+  let gateOpened = null; // (when its leaves began to swing open: the creature going out)
   if (view === "overlook" && !northOn()) view = trailOn() ? "trail" : "yard";
   if (view === "cove" && !coveOn()) view = "yard";
   // (prototype "fog_wisps", glyphfog.js: the Forgetting's last wisps over what isn't open yet, thinning as words are learnt)
@@ -618,7 +623,7 @@ export function habitat() {
   const YARD_WALK_NOW = () => yardWalk(boatOn());
   const walkArea = () => (inRoom() ? ROOM.walk : inHall() ? HALL_WALK : inFarm() ? FARM_WALK : inTrail() ? TRAIL_WALK : inCave() ? CAVE_WALK : inOverlook() ? OVERLOOK_WALK : inCove() ? COVE_WALK : YARD_WALK_NOW());
   /** The map of the place outside it is in: the yard and village, the hall's inside, or the farm. */
-  const sceneMap = () => (inHall() ? hallMap(championOn()) : inFarm() ? farmMap(...fieldSize(game)) : inTrail() ? trailMap() : inCave() ? caveMap() : inOverlook() ? overlookMap() : inCove() ? coveMap() : yardMap(trophyOn(), boatOn(), trailOn(), coveOn()));
+  const sceneMap = () => (inHall() ? hallMap(championOn()) : inFarm() ? farmMap(...fieldSize(game)) : inTrail() ? trailMap() : inCave() ? caveMap() : inOverlook() ? overlookMap() : inCove() ? coveMap(gateOn()) : yardMap(trophyOn(), boatOn(), trailOn(), coveOn()));
   /** The yard's gate to the farm (at its left edge, on the path): where it stands. */
   const FARM_DOOR = { x: 18, y: 94 };
   /** How near the yard's left edge (and the farm's right edge) a tap carries on into the other (the owner: "if the
@@ -663,7 +668,7 @@ export function habitat() {
     : inHall() ? hallBlocked((p) => cellKey(p, HALL_WALK), undefined, championOn())
     : inFarm() ? farmBlocked(...fieldSize(game), (p) => cellKey(p, FARM_WALK), blockedCells([...buildingsOn(game).map((b) => ({ id: b.id, x: b.x, y: b.y })), ...farmStanding().map(([id, at]) => ({ id, x: at.x, y: at.y }))], () => 26, FARM_WALK))
     : inTrail() ? trailBlocked((p) => cellKey(p, TRAIL_WALK)) : inCave() ? caveBlocked((p) => cellKey(p, CAVE_WALK), shownMinis())
-    : inOverlook() ? overlookBlocked((p) => cellKey(p, OVERLOOK_WALK)) : inCove() ? coveBlocked((p) => cellKey(p, COVE_WALK))
+    : inOverlook() ? overlookBlocked((p) => cellKey(p, OVERLOOK_WALK)) : inCove() ? coveBlocked((p) => cellKey(p, COVE_WALK), undefined, gateOn(), feature("cove_life"))
     : yardBlocked((p) => cellKey(p, YARD_WALK_NOW()), blockedCells([...yardStanding(), ...circlePieces()], standWidth, YARD_WALK_NOW()), trophyOn(), boatOn(), trailOn(), coveOn()));
   // Decorating the cottage (prototype "cottage_decor", cottage-ui.js): its Decorate button and mode; what else stands in
   // the room is what a piece must keep clear of (the old decorations, the trophy cabinet, the dresser, the aquarium).
@@ -690,6 +695,8 @@ export function habitat() {
     if (pet.path.length === 1 && Math.hypot(pet.path[0].x - pet.x, pet.path[0].y - pet.y) < 1.5) { pet.path[0] = { x: pet.x, y: pet.y }; } // (there already: no shuffle)
     pet.after = after;
     pet.moodT = Math.max(pet.moodT, 4); // (a tap wakes it: it was asked to come)
+    if (pet.path.length) pet.wait = 0; // (its rest is over: a creature lying down while it rested got up and lay back down
+    // in the same frame, every frame, and never set off: roomWalk's getting up against tick's lying back down)
   }
   function goThrough(to) {
     closeActs();
@@ -913,6 +920,7 @@ export function habitat() {
     if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
     if (inYard() && festOn()) for (const [x, y, r, a] of festivalLights()) glow(x, y, r, a); // (the festival's paper lanterns)
     if (inYard() && storiesOn() && evening(hourOf())) glow(...fireLight()); // (the Story Circle's fire)
+    if (inCove() && gateOn()) glow(GATE.post.x, GATE.post.foot - 24, 24, 0.55, GATE.post.foot - 1); // (the village gate's lantern post, and its pool of light)
     glows(ctx, lights, dark); // (daylight-ui.js: the same glow as the farm page's and the pond's)
     if (inTrail() || (inYard() && trailOn())) glows(ctx, trailLights({ village: inYard(), lit: glyphHere().waystones || 0 }), dark, [110, 230, 255]); // (the waystones' blue, the cave mouth's)
     if (inOverlook()) overlookLights(ctx, dark); // (the elder's hut's windows, the waystone)
@@ -1026,7 +1034,8 @@ export function habitat() {
     if (inYard() && storiesOn()) circleScene(out, { ctx, img: yimg, now, lit: evening(hourOf()) });
     if (inTrail() && northOn()) stepsScene(out, { ctx, img: yimg, now });
     if (inOverlook()) overlookScene(out, { ctx, img: yimg });
-    if (inCove()) coveScene(out, { ctx, img: yimg, dark: darkAt(hourOf()), lit: lighthouseOn(), k: lighthouseOn() ? momentOf("lighthouse", now) : 1, now }); // (the houses, the lighthouse)
+    if (inCove()) coveScene(out, { ctx, img: yimg, dark: darkAt(hourOf()), lit: lighthouseOn(), k: lighthouseOn() ? momentOf("lighthouse", now) : 1, now, sound: sfx }); // (the houses, the lighthouse; prototype "cove_life": its sounds)
+    if (inCove() && gateOn()) gateScene(out, { ctx, img: yimg, opened: gateOpened, now: performance.now(), calm: calm() }); // (the village gate, its wall, post and sign; its lantern lit with the lamps, nightLights)
     if (inCave() && awakeOn()) ringScene(out, { ctx, img: yimg, now });
     if (inYard() && shrineTier(game)) { // the Star Shrine (slice 3), once there is stardust
       const pic = yimg(`farm/shrine_${shrineTier(game)}.png`);
@@ -1121,7 +1130,8 @@ export function habitat() {
   }
   // ----- the Muffles (muffles.js): where each is, and what it says -----
   const MUFFLE_NAMES = { grocer: "The grocer", baker: "The baker", barkeep: "The barkeep", florist: "The florist", tailor: "The tailor", fisher: "The fisher" };
-  const folk = FOLK.map((f, i) => ({ ...f, home: { x: f.x, y: f.y }, dir: 1, phase: f.phase ?? i * 0.37, said: 0, spoke: 0, to: null, mv: null, rest: 2 + i }));
+  // (`life`: Lantern Cove's new folk, only with the prototype "cove_life")
+  const folk = FOLK.filter((f) => !f.life || feature("cove_life")).map((f, i) => ({ ...f, home: { x: f.x, y: f.y }, dir: 1, phase: f.phase ?? i * 0.37, said: 0, spoke: 0, to: null, mv: null, rest: 2 + i }));
   // (prototype "boat": the fisher keeps to the pier's far planks, clear of the boat moored along its end)
   if (boatOn()) { const fisher = folk.find((f) => f.id === "fisher"); if (fisher) { fisher.x = 862; fisher.y = 86; } }
   for (const f of folk) f.home = { x: f.x, y: f.y }; // (where each stands on other days: the festival's guests go back there)
@@ -1129,7 +1139,7 @@ export function habitat() {
   // (the glyph's chapters: the musician and the dancers only once Songs Return is reached, the elder once the Story Circle is)
   // (Lantern Cove's four, scene "cove": the lighthouse keeper only once The Lantern Tower is reached)
   const folkHere = () => (inTrail() || inCave() || inOverlook() ? [] : folk.filter((f) => (f.scene || "yard") === (inCove() ? "cove" : inHall() ? "hall" : inFarm() ? "farm" : "yard")
-    && (!SONG_FOLK.has(f.id) || !rewardsOn() || songsOn()) && (!f.glyph || (rewardsOn() && hasChapter(game, f.glyph)))));
+    && (!SONG_FOLK.has(f.id) || !rewardsOn() || songsOn()) && (!f.glyph || (rewardsOn() && hasChapter(game, f.glyph))) && (!f.adventure || gateOn())));
   let learned = null, learnedReady = null; // the uids of the words remembered in the flashcards (for which of a Muffle's words show)
   const loadLearned = () => {
     if (!learnedReady) learnedReady = api("/reviews").then((r) => { learned = new Set([...reviewStates((r && r.reviews) || {})].filter(([, c]) => c && c.known).map(([uid]) => uid)); })
@@ -1172,7 +1182,8 @@ export function habitat() {
     // (known: the words known as the Glyph counts them, so the Frequency words ticked Known count too: the owner, 2026-12-01)
     const ticked = glyphNow() && glyphNow().lang === lang ? Number(glyphNow().marked) || 0 : 0;
     const ctx = { hour: hourOf(), season: seasonOf(), festival: festivalDay(), known: learned ? knownKeys(vocab || [], learned, game.review, lang).size + ticked : undefined,
-      arcs: feature("muffle_quests") ? arcsDone(game) : undefined }; // (arcs: the quests' stories told, for their "after" lines)
+      arcs: feature("muffle_quests") ? arcsDone(game) : undefined, // (arcs: the quests' stories told, for their "after" lines)
+      voices: feature("muffle_voices"), adv: feature("adventure") ? flagsOf(game) : undefined }; // (each Muffle its own voice; what Adventure runs did)
     const line = given || lineFor(f, lang, f.said++, ctx);
     f.spoke = performance.now();
     // which of its words you know: saved and remembered, well known from battles, woken by orders, or SEEN in a text
@@ -1267,7 +1278,7 @@ export function habitat() {
       const dx = f.to.x - f.x, dy = f.to.y - f.y, d = Math.hypot(dx, dy);
       if (d < 1) { f.to = null; f.mv = null; f.rest = 3 + Math.random() * 6; continue; }
       f.mv = { dx, dy }; // (which way it walks: which frames, muffles.js poseOf)
-      const step = Math.min(d, 9 * dt);
+      const step = Math.min(d, (f.speed || 9) * dt); // (a child runs: muffles.js `speed`)
       f.x += (dx / d) * step; f.y += (dy / d) * step;
       if (Math.abs(dx) > 0.5) f.dir = dx > 0 ? 1 : -1;
     }
@@ -1871,6 +1882,8 @@ export function habitat() {
     if (what === "overlookstone") { sfx("tick"); toast(t("This stone lit when you knew 2,000 of the 3,000 words: The North Road.")); return; }
     if (what === "cove") { sfx("tick"); goThrough("cove"); return; } // (down the path south)
     if (what === "coveout") { sfx("tick"); goThrough("yard"); return; } // (back up to the village)
+    if (what === "covegate") { leaveByGate(); return; } // (out through the village gate: an Adventure run)
+    if (what === "covestall") { sfx("tick"); go("fishdex"); return; } // (the cove's fish stall: your own Fishdex, never a shop)
     if (what === "lighthouse") { sfx("tick"); toast(lighthouseOn() ? t("The lighthouse lit when you knew 1,000 of the 3,000 words: The Lantern Tower.") : t("The lighthouse lights when you know 1,000 of the 3,000 words.")); return; }
     if (what === "glyph") { openGlyph(); return; }
     if (what.startsWith("tablet")) { openWall(Number(what.slice(6)) || 0); return; }
@@ -1950,6 +1963,31 @@ export function habitat() {
     toast(t("Tap where it should stand on your farm."));
   };
   window.addEventListener("tamkeen-farm-move", onMove);
+  /** Out through the village gate (prototype "adventure"): its leaves swing open, "Leaving the cove", and the run
+   * starts (adventure-ui.js startAdventure: a new run, or the saved one carried on). An egg can't go: it says so. */
+  function leaveByGate() {
+    if (isEgg()) { toast(t("Hatch a creature first: it walks the run.")); return; }
+    if (gateOpened != null) return; // (already going)
+    sfx("tick");
+    gateOpened = performance.now();
+    pet.path = []; pet.after = null;
+    toast(t("Leaving the cove"));
+    const back = () => { gateOpened = null; };
+    Promise.all([loadWords(game), import("./adventure-ui.js"), new Promise((r) => setTimeout(r, calm() ? 200 : 900))])
+      .then(([vocab, adv]) => adv.startAdventure(vocab, { resume: !!adv.savedRun(game) }))
+      .catch(() => {})
+      .finally(() => setTimeout(back, 1500)); // (the gate shuts behind it once the run's screen is up)
+  }
+  /** "Walk to the gate" on the Battle sheet (battle-ui.js): to the cove's gate, and out. An egg can't walk a run: it
+   * stays where it is, told so (as "New run" tells it). */
+  const onGoGate = (e) => {
+    if (!gateOn() || !e.detail) return;
+    e.detail.handled = true;
+    if (isEgg()) { toast(t("Hatch a creature first: it walks the run.")); return; }
+    if (!inCove()) goThrough("cove");
+    walkTo(GATE.spot, "use:covegate");
+  };
+  window.addEventListener("tamkeen-go-gate", onGoGate);
   /** The farm's field: each spot tilled (dark once watered today), its plant at its stage (wilted when a day was
    * missed), a drop over a thirsty one, a twinkle over a ripe one; the seed stand and the gate back. */
   function farmScene(out, now, sparkle) {
@@ -2164,6 +2202,7 @@ export function habitat() {
     else if (inOverlook() && sy > 0 && pet.y > H - 24 && Math.abs(pet.x - OVERLOOK_IN.x) < 22) walkTo(OVERLOOK_IN, "use:overlookout"); // (back down to the trail)
     else if (inYard() && coveOn() && sy > 0 && pet.y > H - 24 && Math.abs(pet.x - SOUTH_BOTTOM.x) < 14) walkTo(SOUTH_BOTTOM, "use:cove"); // (on down the path south: the cove)
     else if (inCove() && sy < 0 && pet.y < COVE_WALK.y0 + 12 && Math.abs(pet.x - COVE_IN.x) < 18) walkTo({ x: COVE_IN.x, y: COVE_WALK.y0 }, "use:coveout"); // (back up: the village)
+    else if (inCove() && gateOn() && sy > 0 && atGate(pet.x, pet.y + 8)) walkTo(GATE.spot, "use:covegate"); // (on down through the gate: out to a run)
     else return false;
     return true;
   }
@@ -2407,9 +2446,11 @@ export function habitat() {
     }
     // Lantern Cove (glyphcove.js): back up to the village, the lighthouse (its chapter), the ground.
     if (inCove() && !pressed) {
-      const w = tapCove(x, y);
+      const w = tapCove(x, y, gateOn(), feature("cove_life"));
       if (w.kind === "up") { if (isEgg()) useThing("coveout"); else walkTo({ x: COVE_IN.x, y: COVE_WALK.y0 }, "use:coveout"); return; }
+      if (w.kind === "gate") { if (isEgg()) leaveByGate(); else walkTo(GATE.spot, "use:covegate"); return; }
       if (w.kind === "lighthouse") { useThing("lighthouse"); return; }
+      if (w.kind === "stall") { if (isEgg()) useThing("covestall"); else walkTo(STALL_FRONT, "use:covestall"); return; } // (prototype "cove_life": your catches)
       if (!isEgg()) walkTo(clampToFloor({ x, y }, COVE_WALK));
       return;
     }
@@ -2521,6 +2562,7 @@ export function habitat() {
     document.removeEventListener("keyup", onKeyUp);
     window.removeEventListener("blur", keysLetGo);
     window.removeEventListener("tamkeen-farm-move", onMove);
+    window.removeEventListener("tamkeen-go-gate", onGoGate);
     window.removeEventListener("tamkeen:flame", onFlame);
     decor.dispose();
     stamps.dispose();

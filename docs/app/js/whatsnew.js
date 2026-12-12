@@ -9,6 +9,10 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.91.0",
+  "Raid bosses are about 30% easier, and the battle move buttons are clearer and fit narrow phones");
+notes("0.91.0",
+  "A card's meaning no longer gives the word away, and long words on cards shrink to fit");
 notes("0.90.4",
   "Card pictures are also checked on your device, and four new raid bosses take turns each day");
 notes("0.90.4",

@@ -8,7 +8,7 @@
 // transcription is on: then it writes transcripts itself (transcribe-service.js) and uploads them here.
 
 import { drive, gunzipJson, gzipJson } from "./drive.js";
-import { audio, kv, lib, saveLibrary, settings, transcripts } from "./store.js";
+import { audio, kv, lib, now, saveLibrary, settings, transcripts } from "./store.js";
 import { parked } from "./reset.js";
 import { cleanFollows, mergeFollows } from "./ytfollow.js";
 import { cleanSites, mergeSites } from "./browser-sites.js";
@@ -61,8 +61,12 @@ export function merge(remote) {
     if (newer(r, l)) {
       // A pending request from this phone survives a newer remote record (desktop does the same).
       const req = Math.max(l.transcribe_requested_at || 0, r.transcribe_requested_at || 0) || null;
-      // An older desktop doesn't send a language; keep the one already known.
-      eps.set(r.uid, { ...r, transcribe_requested_at: req, language: r.language || l.language || null });
+      // An older desktop doesn't send a language; keep the one already known. A picture this device has (a saved
+      // reel's cover, reelcover.js) is kept when the newer record has none.
+      // (then it is newer than both, so the picture reaches the device that sent the record too)
+      const kept = !r.image && !!l.image;
+      eps.set(r.uid, { ...r, transcribe_requested_at: req, language: r.language || l.language || null, image: r.image || l.image || null,
+                       ...(kept ? { updated_at: Math.max(r.updated_at || 0, now()) } : {}) });
       changed++;
     }
   }

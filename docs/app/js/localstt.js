@@ -108,6 +108,23 @@ export function stitch(results) {
   return { text: words.map((w) => w.text).join(" ").replace(/\s+([,.!?،؟])/g, "$1").trim(), words };
 }
 
+// Word times come from where the model "looks" in the sound (its attention), matched to the words. Only the stretch
+// that holds the piece's real sound should be looked at: Transformers.js 3.7.2 cuts it at `num_frames` (sound frames,
+// 100 a second), but the attention has one place per two frames (1500 for 30 s), so it keeps twice the sound, the
+// silence the piece is padded with included (Hugging Face's Python version halves it: num_frames // 2). On a piece
+// shorter than about 17 s the silence wins and every word is timed at the piece's start + 30 s, after the audio ends
+// (seen 2026-12-11 on DLI files: the last piece of each). Halved here, as the Python version does.
+/** (Used by localstt-worker.js on the model it loads.) */
+export function halveFrames(model) {
+  const own = model && model._extract_token_timestamps;
+  if (typeof own !== "function" || own.halved) return;
+  const halved = function (out, heads, frames = null, precision = 0.02) {
+    return own.call(this, out, heads, frames == null ? null : Math.max(1, Math.floor(frames / 2)), precision);
+  };
+  halved.halved = true;
+  model._extract_token_timestamps = halved;
+}
+
 // ------------------------------------------------------------------ the worker
 
 let worker = null, ready = "", readying = null, next = 1;

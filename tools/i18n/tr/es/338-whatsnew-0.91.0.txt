@@ -1,0 +1,3 @@
+# What is new in v0.91.0 (web/js/whatsnew.js).
+4abb17e4	Los jefes de incursión son un 30 % más fáciles, y los botones de movimiento en las batallas son más claros y caben en móviles estrechos
+702f8bdd	El significado de una tarjeta ya no delata la palabra, y las palabras largas de las tarjetas se encogen para caber

@@ -34,6 +34,7 @@ export const TILE = battlemap.TILE;
 export const QUIZ_S = 5;            // seconds to answer a question
 export const FAST_S = 2;            // answered within this: a fast answer, and the combo chain grows
 export const AIM_S = 1.5;           // with player aiming: how long the world waits after a right answer while the move is aimed
+export const AIM_WAIT_MAX = 6;      // the longest aim moment ("Manual aim", input's `aimWait`): only where the world keeps moving
 export const DODGE = 0.5;           // the answer race: what's left of an attack the other side out-answered (half damage)
 export const RIVAL = "rival";       // answer(b, RIVAL): the rival answered first
 export const COMBO = [1, 1.15, 1.3, 1.5]; // the chain's multiplier on the next move; the last step is a "surge"
@@ -112,7 +113,25 @@ function groundAt(b, f, x = f.x, y = f.y) {
   const hp = num(e.hp, 0);
   return { id: t ? t.id : null, status: t ? t.status || null : null, speed: num(e.speed, 1), grip: num(e.grip, Number.isFinite(e.slip) ? 1 - e.slip : 1),
            atk: num(e.atk, 1), def: num(e.def, 1), heal: num(e.heal, Math.max(0, hp)), burn: num(e.burn, Math.max(0, -hp)),
-           spikes: t ? num(t.spikes, 0) : 0 };
+           spikes: t ? num(t.spikes, 0) : 0, flow: t && t.flow ? flowFor(f, t.flow) : null };
+}
+/** How a river current carries this creature (battlemap.js TERRAIN `flow`): Tide creatures half as much, floaters not at all. */
+function flowFor(f, flow) {
+  if (f.species === "floater" || f.plan === "floater") return null;
+  const k = f.type === "tide" ? 0.5 : 1;
+  return { x: flow[0] * k, y: flow[1] * k };
+}
+/** Walking a way (a tap, or a foe's way) through a current: it leans into the water, so that with the push it still
+ * goes where it heads, as fast as it can (never faster than it walks). The stick and the keys aren't helped: the player
+ * steers. (Without it, the push held a creature against a corner on its way out of the river, for good.) */
+function intoCurrent(want, flow, top) {
+  const sp = Math.hypot(want.x, want.y);
+  if (!sp) return want; // (standing: the current carries it, as ever)
+  const ux = want.x / sp, uy = want.y / sp, along = ux * flow.x + uy * flow.y;
+  const room = top * top - (flow.x * flow.x + flow.y * flow.y) + along * along;
+  const s = room >= 0 ? Math.min(sp, along + Math.sqrt(room)) : 0; // (how fast it can go its way, with the push)
+  const x = ux * Math.max(0, s) - flow.x, y = uy * Math.max(0, s) - flow.y, n = Math.hypot(x, y);
+  return n > top ? { x: (x / n) * top, y: (y / n) * top } : { x, y }; // (a current stronger than its walk: it does its best)
 }
 /** Whether the creature's feet fit at (x, y). */
 function fits(b, f, x, y) {
@@ -125,10 +144,28 @@ function walkable(b, f, x0, y0, x1, y1) {
   for (let i = 1; i <= n; i++) if (!fits(b, f, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n)) return false;
   return true;
 }
+/** Whether a breakable prop (a rock, a tree, a crate...) stands at a point and the battle breaks them (b.breakProps,
+ * prototype "breakable_props"): a shot breaks it and flies on, so it doesn't count as in the way. */
+const breakable = (b, x, y) => b.breakProps && (b.ground.breakableAt || battlemap.breakableAt)(b.map, x, y);
+/** Whether a shot stops at a point: a wall, a prop that doesn't break, the map's edge. */
+const stopsShot = (b, x, y) => b.ground.blocksShot(b.map, x, y) && !breakable(b, x, y);
+/** Break the prop at a point (when it breaks): it leaves the map, and the screen shows it break (a "prop-break"). */
+function smash(b, x, y, p, events) {
+  if (!breakable(b, x, y)) return null;
+  const gone = (b.ground.breakProp || battlemap.breakProp)(b.map, x, y);
+  if (gone) events.push({ kind: "prop-break", side: p.side, move: p.move, element: p.element, prop: gone.id, family: gone.family,
+    c: gone.x, r: gone.y, w: gone.w, flip: gone.flip, x: (gone.x + gone.w / 2) * TILE, y: (gone.y + 1) * TILE });
+  return gone;
+}
+/** Break every breakable prop along a line from (x, y): a beam as it lands. */
+export function smashLine(b, x, y, dx, dy, len, p, events) {
+  if (!b.breakProps) return;
+  for (let s = 6; s <= len; s += 4) smash(b, x + dx * s, y + dy * s, p, events);
+}
 /** Whether a shot could fly straight from one point to another. */
 function clearShot(b, x0, y0, x1, y1) {
   const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6);
-  for (let i = 1; i < n; i++) if (b.ground.blocksShot(b.map, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n)) return false;
+  for (let i = 1; i < n; i++) if (stopsShot(b, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n)) return false;
   return true;
 }
 const inHurt = (f, x, y, pad) => ((x - f.x) / (HURT.rx + pad)) ** 2 + ((y - (f.y - HURT.lift)) / (HURT.ry + pad)) ** 2 <= 1;
@@ -204,7 +241,10 @@ export function brainOf(skill = 0.7, over = null) {
  *   quizSeconds   how long the player has to answer each question (QUIZ_S unless given; 2..10)
  *   remote        the rival is a person on another device (rankedlive.js): no computer plays it; its controls come
  *                 through input(b, cmd, "foe") and its answers through remoteAnswer
- *   aimMoment     false: no aim moment after a right answer (aiming still points the moves)
+ *   aimMoment     false: no aim moment after a right answer (aiming still points the moves). The player's own switch
+ *                 (prototype "adventure", the owner: "a button to toggle auto aim and manual aim") turns it off and on
+ *                 again through input's `aimMoment`, and lengthens it through `aimWait` (seconds, up to AIM_WAIT_MAX: in a
+ *                 battle on one device, or where the world keeps moving; never past AIM_S in a frozen battle with a person)
  *   walkQuiz      the world doesn't wait for the player's question: the creatures go on moving while it is answered
  *                 (a raid, crowdbattle.js; the owner, 2026-12-09: "still allow the player to move around")
  *   v2            the rebalanced moves (prototype "battle_moves_v2"): own cooldowns, held moves go heavy (HOLD_S), at most
@@ -212,17 +252,18 @@ export function brainOf(skill = 0.7, over = null) {
  */
 export function newLiveBattle({ mine, theirs, map = null, mode = "wild", wordMode = "last100", cards = {}, ask = null, words = null, game = null,
   foeForm = 0.7, rival = null, rule = null, rand = Math.random, ground = DEFAULT_GROUND, auto = false, autoSkill = 0.7, sight = SIGHT,
-  brain = null, quizSeconds = QUIZ_S, aim = false, race = false, autoDodge = false, remote = false, aimMoment = true, v2 = false, walkQuiz = false } = {}) {
+  brain = null, quizSeconds = QUIZ_S, aim = false, race = false, autoDodge = false, remote = false, aimMoment = true, v2 = false, walkQuiz = false,
+  breakProps = false } = {}) {
   const wm = wordModeOf(wordMode);
   const scale = (side) => (wm === "alltime" && cards && cards[side] != null ? cardScale(cards[side]) : 1);
   const arena = map || ground.generateMap((rand() * 2 ** 32) >>> 0);
   const b = {
-    v2: !!v2, mode, rule, rival, wordMode: wm, rand, ground, sight: sightOf(sight), foeForm: Math.max(0.35, Math.min(0.95, Number(foeForm) || 0.7)), autoSkill,
+    v2: !!v2, breakProps: !!breakProps, mode, rule, rival, wordMode: wm, rand, ground, sight: sightOf(sight), foeForm: Math.max(0.35, Math.min(0.95, Number(foeForm) || 0.7)), autoSkill,
     quizS: Math.max(2, Math.min(10, Number(quizSeconds) || QUIZ_S)),
     map: { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under }, // terrain moves repaint the copy
     mine: mine.map((f, i) => liveFighter(f, "me", i, scale("me"), !!v2)), theirs: theirs.map((f, i) => liveFighter(f, "foe", i, scale("foe"), !!v2)),
     me: 0, foe: 0, time: 0, over: false, won: null, brink: false, combo: 0, foeCombo: 0, answers: { right: 0, wrong: 0, fast: 0 },
-    quiz: null, walkQuiz: !!walkQuiz, aimMode: !!aim, aimMoment: aimMoment !== false, aiming: null, race: !!race, autoDodge: !!autoDodge, remote: !!remote, fx: [], nextId: 1, swap: { me: null, foe: null }, potionUsed: false, asked: [], spikesUp: true,
+    quiz: null, walkQuiz: !!walkQuiz, aimMode: !!aim, aimMoment: aimMoment !== false, aimCan: aimMoment !== false, aimS: AIM_S, aiming: null, race: !!race, autoDodge: !!autoDodge, remote: !!remote, fx: [], nextId: 1, swap: { me: null, foe: null }, potionUsed: false, asked: [], spikesUp: true,
     hints: 0, pickups: [], nextHint: 0, // hint cards held (this battle only) and lying on the ground
     traps: (arena.hazards || []).filter((h) => h && h.kind === "axe").map((h) => ({ ...h, hit: { me: -9, foe: -9 } })),
     ctl: { me: newControl(), foe: newControl() }, ai: { me: auto ? newAi() : null, foe: remote ? null : newAi() }, ask: null,
@@ -320,12 +361,20 @@ export function input(b, cmd = {}, side = "me") {
     c.aim = p && Number.isFinite(p.x) && Number.isFinite(p.y) ? { x: p.x, y: p.y } : null;
   }
   if (cmd.sight && side === "me") b.sight = sightOf(cmd.sight);
+  // the player's Auto aim / Manual aim switch: no aim moment, or one (only where the battle was made with one), and how long
+  if ("aimMoment" in cmd && side === "me") b.aimMoment = !!cmd.aimMoment && b.aimCan;
+  if ("aimWait" in cmd && side === "me" && Number.isFinite(cmd.aimWait)) {
+    b.aimS = Math.max(AIM_S * 0.5, Math.min(!b.remote || b.walkQuiz ? AIM_WAIT_MAX : AIM_S, cmd.aimWait));
+  }
 }
 
 function setDest(b, side, to, retry = false) {
   const f = current(b, side);
   const c = b.ctl[side];
   const goal = nearestFit(b, f, Math.max(0, Math.min(b.width, to.x)), Math.max(0, Math.min(b.height, to.y)));
+  // the same place again (a finger held on the arena sends it as the camera follows): the same way on, and its stuck
+  // count goes on (a new way each time, its count reset, kept a creature pinned in a current: the items team's sim)
+  if (!retry && c.dest && c.path && Math.hypot(goal.x - c.dest.x, goal.y - c.dest.y) < 6) return;
   const path = b.ground.findPath(b.map, { x: f.x, y: f.y }, goal, who(f));
   c.dest = goal;
   c.path = path && path.length ? path : [goal];
@@ -479,7 +528,7 @@ export function answer(b, choice) {
     b.combo = 0;
     const events = [{ kind: "answer", side: "me", move: m.id, uid: qz.q.uid, correct: false, rival: true, fast: false, choice: null, right: qz.q.answer, x: f.x, y: f.y }];
     if (b.aimMode && b.aimMoment && m.kind === "attack") {
-      b.aiming = { move: m.id, power, surged: false, half: true, timeLeft: AIM_S, total: AIM_S, version: qz.version || null };
+      b.aiming = { move: m.id, power, surged: false, half: true, timeLeft: b.aimS, total: b.aimS, version: qz.version || null };
       events.push({ kind: "aim", side: "me", move: m.id, x: f.x, y: f.y });
     } else use(b, "me", m.id, power, events, { half: true, version: qz.version || null });
     return events;
@@ -494,7 +543,7 @@ export function answer(b, choice) {
   const surged = correct && b.combo >= COMBO.length - 1;
   b.combo = fast ? Math.min(COMBO.length - 1, b.combo + 1) : 0;
   if (correct && b.aimMode && b.aimMoment && m.kind === "attack") { // the player aims it now: the world keeps waiting
-    b.aiming = { move: m.id, power, surged, timeLeft: AIM_S, total: AIM_S, version: qz.version || null };
+    b.aiming = { move: m.id, power, surged, timeLeft: b.aimS, total: b.aimS, version: qz.version || null };
     events.push({ kind: "aim", side: "me", move: m.id, x: f.x, y: f.y });
   } else if (correct) use(b, "me", m.id, power, events, { surged, version: qz.version || null });
   else fail(b, f, m, picked === null ? "time" : "wrong", events, qz.version);
@@ -676,7 +725,7 @@ function ahead(b, f, o, lm) {
 }
 
 function beamLength(b, x, y, d, range) {
-  for (let s = 6; s <= range; s += 4) if (b.ground.blocksShot(b.map, x + d.x * s, y + d.y * s)) return s;
+  for (let s = 6; s <= range; s += 4) if (stopsShot(b, x + d.x * s, y + d.y * s)) return s;
   return range;
 }
 
@@ -807,6 +856,7 @@ function hit(b, shot, d, dir, events) {
   const g = groundAt(b, d);
   let dmg = shot.mpower * DAMAGE * (b.v2 ? V2_DAMAGE : 1) * (shot.atk / (d.def * g.def)) * mult * same * shot.power * (0.92 + b.rand() * 0.16);
   const ev = { kind: "hit", side: shot.side, target: d.side, move: m.id, element: shot.element || "plain", mult, x: d.x, y: d.y };
+  if (shot.heavy) ev.heavy = true; // (a held move: Adventure's items read it)
   if (shot.half) ev.half = true; // the answer race: the target out-answered it
   if (d.guard > 0) { dmg *= 1 - d.guard; ev.guarded = true; d.guard = 0; d.guardLeft = 0; }
   dmg = Math.max(1, Math.round(dmg));
@@ -1032,11 +1082,13 @@ function run(b, f, h, events) {
   if (f.dash) dashOn(b, f, o, h, events);
   else {
     const top = speedOf(f.spd) * g.speed * (f.haste > 0 ? HASTE : 1) * (f.slow > 0 ? SLOW : 1);
-    const want = f.stun > 0 || f.charging ? { x: 0, y: 0 } : wanted(b, f, top);
+    let want = f.stun > 0 || f.charging ? { x: 0, y: 0 } : wanted(b, f, top);
+    if (g.flow && !f.steady && b.ctl[f.side].dest && !b.ctl[f.side].move) want = intoCurrent(want, g.flow, top); // (on its way through a current: it leans into it)
     const ax = want.x - f.vx, ay = want.y - f.vy;
     const dv = Math.hypot(ax, ay), most = ACCEL * Math.max(0.05, g.grip) * h;
     if (dv > most) { f.vx += (ax / dv) * most; f.vy += (ay / dv) * most; } else { f.vx = want.x; f.vy = want.y; }
     slide(b, f, f.vx * h, f.vy * h);
+    if (g.flow && !f.steady) slide(b, f, g.flow.x * h, g.flow.y * h); // (the current carries it downstream; not on a footbridge: `steady`, Adventure)
     // Stuck against something on the way somewhere: find the way again (twice), then give up.
     const c = b.ctl[f.side];
     const pace = Math.hypot(want.x, want.y);
@@ -1201,7 +1253,9 @@ function flight(b, h, events) {
           hit(b, p.shot, target, { x: p.dx, y: p.dy }, events);
           p.done = true;
           if (p.blast) events.push({ kind: "blast", side: p.side, move: p.move, element: p.element, x: p.x, y: p.y, r: p.blast });
-        } else if (b.ground.blocksShot(b.map, p.x, p.y) || p.left <= 0) {
+        } else {
+          smash(b, p.x, p.y, p, events); // (a rock or a tree in its way breaks, when the battle breaks them: it flies on)
+          if (!b.ground.blocksShot(b.map, p.x, p.y) && p.left > 0) continue;
           p.done = true;
           if (p.blast) { // an orb bursts where it stops: what is close enough is still hit
             events.push({ kind: "blast", side: p.side, move: p.move, element: p.element, x: p.x, y: p.y, r: p.blast });
@@ -1232,6 +1286,7 @@ function flight(b, h, events) {
           const struck = !target.fainted && Math.hypot(target.x - p.x, target.y - p.y) <= p.r + 6;
           if (!(struck && hit(b, p.shot, target, unit(target.x - p.x, target.y - p.y), events))) miss(b, p, "dodged", events);
         } else {
+          smashLine(b, p.x, p.y, p.dx, p.dy, p.len, p, events); // (the rocks and trees along it break)
           // The point of the beam nearest the target's middle.
           const tx = target.x, ty = target.y - HURT.lift;
           const along = Math.max(0, Math.min(p.len, (tx - p.x) * p.dx + (ty - p.y) * p.dy));
@@ -1249,6 +1304,7 @@ function flight(b, h, events) {
 /** A full beam (v2), held for p.last seconds after its warning: the first moment the target is in it, it is hit. */
 function beamHeld(b, p, target, events) {
   if (p.t < p.warn) return;
+  if (!p.landed) smashLine(b, p.x, p.y, p.dx, p.dy, p.len, p, events);
   p.landed = true;
   if (!p.struck && !target.fainted) {
     const tx = target.x, ty = target.y - HURT.lift;

@@ -43,6 +43,7 @@ import { addToNotes } from "../review/mnemonic.js";
 import { repairFormMeaning } from "../review/formrepair.js";
 import { CARD_ICONS, EDIT_LABELS, HOLD_MS, drawLitLine, learnFromNote, memoPlaceholder, partSeconds, pastedInto,
          textBox } from "../review/cardtools.js";
+import { fitWidth } from "../review/fitword.js";
 import { wordTools } from "../components/wordtools.js";
 import { t, uiLanguage } from "../i18n.js";
 import { holdFigures } from "../components/steady.js";
@@ -655,6 +656,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       ${boss ? `<div class="rv-boss-note">Remember it and it pays at least ${TIERS[BOSS_TIER].name}</div>` : ""}
       ${tip ? `<p class="rv-tip">${esc(t(tip))}</p>` : ""}
     </div>`;
+    fitBig();
     actions.innerHTML = `<button type="button" class="rv-show"><span>Show the word <kbd>Space</kbd></span></button>`;
     actions.querySelector(".rv-show").onclick = flip;
     // An old card whose meaning is the dictionary's "active participle of …": the translation now (review/formrepair.js).
@@ -662,7 +664,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       if (closed || todo[0] !== v) return;
       saveCard(v, change);
       const shown = face.querySelector(".rv-front .rv-meaning");
-      if (shown) shown.textContent = prompt(v).meaning;
+      if (shown) { shown.textContent = prompt(v).meaning; fitWidth(shown); }
       drawMeaning(v);
     });
   }
@@ -711,8 +713,13 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     face.style.setProperty("--clear-to", m ? `${Math.max(0, Math.round(m.getBoundingClientRect().bottom - face.getBoundingClientRect().top + 6))}px` : "0px");
   };
   // A window resized, or a phone turned: the boxes wrap their text differently.
-  const onResize = () => { if (!flipped) return; for (const box of face.querySelectorAll("textarea")) fit(box); more(); };
+  /** The card's big texts (the back's word, the front's meaning) fitted to the card's width again. */
+  const fitBig = () => { for (const big of face.querySelectorAll(".rv-back .rv-word, .rv-front .rv-meaning")) fitWidth(big); };
+  const onResize = () => { fitBig(); if (!flipped) return; for (const box of face.querySelectorAll("textarea")) fit(box); more(); };
   window.addEventListener("resize", onResize);
+  // (measured in the card's own font: one that arrives after the card was drawn makes the words wider)
+  const onFonts = () => { if (!closed) fitBig(); };
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", onFonts);
 
   // ----- Memorization notes: Paste, and the Mnemonic maker -----
   /** Put what is on the clipboard into Memorization notes (after what is there already), saved like typing. */
@@ -746,6 +753,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     word.textContent = v.text;
     word.classList.toggle("long", v.text.length > 14);
     addReadings(word, studyOf(v));  // Japanese and Chinese: furigana / pinyin over it (when switched on)
+    fitWidth(word);  // (made smaller until it fits on one line: never "desped / ir", review/fitword.js)
   }
   function drawMeaning(v) {
     const line = face.querySelector(".rv-ans-meaning");
@@ -774,7 +782,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     drawLit(v, "sentence");
     drawLit(v, "translation");
     // Arabic with "Show vowels" on: the word and its sentence vowelled, once the vowels are known.
-    vowelCard(face, v, (shown) => { if (todo[0] !== v) return; vowelled = shown; drawLit(v, "sentence"); });
+    vowelCard(face, v, (shown) => { if (todo[0] !== v) return; vowelled = shown; drawLit(v, "sentence"); fitBig(); });
     more();
   }
 
@@ -1958,6 +1966,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     window.removeEventListener("popstate", onPop);
     window.removeEventListener("hashchange", onPop);
     window.removeEventListener("resize", onResize);
+    if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener("loadingdone", onFonts);
     document.body.classList.remove("rv-open");
     el.remove();
     if (inHistory && !byHistory) history.back();

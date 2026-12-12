@@ -356,6 +356,45 @@ function tone(freq, start, length, type = "sine", volume = 0.08) {
     osc.stop(t + length);
   } catch { /* no sound available */ }
 }
+/** A tone sliding from one pitch to another (a gull's cry, a creak). */
+function slide(from, to, start, length, type = "triangle", volume = 0.03) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime + start;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, t);
+    osc.frequency.exponentialRampToValueAtTime(to, t + length);
+    gain.gain.setValueAtTime(volume, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+    osc.connect(gain).connect(appOut(audioCtx));
+    osc.start(t);
+    osc.stop(t + length);
+  } catch { /* no sound available */ }
+}
+/** A soft hush of noise swelling and falling (a wave on the sand), made here like the tones. */
+function hush(length, volume = 0.03, cutoff = 900) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime;
+    const buf = audioCtx.createBuffer(1, Math.ceil(audioCtx.sampleRate * length), audioCtx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(cutoff, t);
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(volume, t + length * 0.4);
+    gain.gain.linearRampToValueAtTime(0.0001, t + length);
+    src.connect(lp).connect(gain).connect(appOut(audioCtx));
+    src.start(t);
+    src.stop(t + length);
+  } catch { /* no sound available */ }
+}
 export function sfx(kind) {
   const s = app.status && app.status.settings;
   if ((s && s.game_sound === false) || !gameOn()) return;
@@ -371,6 +410,16 @@ export function sfx(kind) {
   else if (kind === "huh") { tone(392, 0, 0.09, "triangle", 0.045); tone(587, 0.1, 0.14, "triangle", 0.045); } // (the creature puzzled: its "?" box)
   else if (kind === "babble") [523, 466, 587, 440, 554, 494].forEach((f, i) => tone(f, i * 0.13, 0.08, "sine", 0.03)); // (a Muffle talking in its lost words)
   else if (kind === "lute") [392, 440, 523, 587, 523, 440, 392, 330, 392, 523].forEach((f, i) => { tone(f, i * 0.22, 0.34, "triangle", 0.05); tone(f / 2, i * 0.22, 0.2, "sine", 0.025); }); // (the Muffles' musician's tune when tapped: Songs Return, glyphrewards.js)
+  // (prototype "breakable_props": something an attack broke, by what it was made of; short, quiet, made of tones like the rest)
+  else if (kind === "break_stone") { [140, 98, 120, 74].forEach((f, i) => tone(f, i * 0.035, 0.09, "square", 0.035)); tone(60, 0, 0.18, "triangle", 0.07); } // (a crunch, a thud)
+  else if (kind === "break_wood") { tone(1760, 0, 0.025, "square", 0.03); tone(233, 0.02, 0.12, "triangle", 0.07); tone(156, 0.09, 0.16, "triangle", 0.05); } // (a crack, a hollow knock, it falls)
+  else if (kind === "break_plant") { [2349, 1976, 2637, 2093].forEach((f, i) => tone(f, i * 0.03, 0.04, "sawtooth", 0.012)); tone(196, 0, 0.08, "triangle", 0.045); } // (a rustle)
+  else if (kind === "break_crystal") { [2093, 2637, 3136, 2349].forEach((f, i) => tone(f, i * 0.05, 0.22, "sine", 0.04)); tone(1047, 0, 0.06, "square", 0.02); } // (a chime, shattering)
+  // (prototype "cove_life": Lantern Cove's sounds, glyphcove-ui.js coveSounds; quiet, and only with game sound on)
+  else if (kind === "cove_wave") hush(2.6, 0.022, 700); // (a wave washing in)
+  else if (kind === "cove_gull") { slide(1900, 1250, 0, 0.16, "triangle", 0.018); slide(2050, 1350, 0.2, 0.22, "triangle", 0.015); } // (the gull on the rack)
+  else if (kind === "cove_creak") slide(190, 150, 0, 0.28, "sawtooth", 0.008); // (the waterwheel)
+  else if (kind === "cove_bell") { tone(988, 0, 1.4, "sine", 0.035); tone(1976, 0, 0.7, "sine", 0.012); tone(2637, 0, 0.35, "sine", 0.006); } // (the harbour bell)
   else if (/^chain[1-9]$/.test(kind)) { // (the farm page's watering chain: the can poured, a note higher for each plot in a row; a sound, never pay)
     const n = Number(kind.slice(5));
     [1175, 988, 880].forEach((f, i) => tone(f, i * 0.06, 0.08, "sine", 0.03));
