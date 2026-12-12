@@ -1,0 +1,33 @@
+# Camp fire, frame 1 of 4
+SIZE 16 16
+A=#2e222f
+B=#625565
+C=#694f62
+D=#6e2727
+E=#7f708a
+F=#966c6c
+G=#9babb2
+H=#9e4539
+I=#ab947a
+J=#cd683d
+K=#e6904e
+L=#f79617
+M=#f9c22b
+N=#fb6b1d
+O=#fbff86
+................
+...........M....
+.....M..........
+.......M........
+.......LL.......
+.......LMN......
+.....M.LOLN.....
+.....ALMOMM.....
+....AKLOOML.....
+..AAAJMOOMHA....
+.AGEAAMOOMHA..AA
+.AEBAAJHJHKJAAIF
+AGEAJJDDAAJHAAFC
+AEBJDDAAAAAAGEAA
+.AAHFFAAGEAAEBA.
+...AAA.AEBA.AA..
