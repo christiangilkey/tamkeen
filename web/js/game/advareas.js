@@ -87,7 +87,8 @@ export const AREA_PROPS = {
   // placed by their secrets, not scattered: the beacon chain's four cairns (alt: lit), drawn by the chain itself; and
   // Lou's wreck, the Little Gull (`once`: dressMap puts one on the map, well away from the start, for its secret)
   beacon_cairn: P("Beacon cairn", 16, 32, 1, "stalagmite", { alt: true, area: "shore", secret: "beacon", drawn: true }),
-  little_gull: P("The Little Gull, Lou's wreck", 64, 32, 4, "log_fallen", { area: "shore", secret: "wreck", once: true, drawn: true }),
+  // (`on`: the ground it is placed on, its whole footing: washed up on the beach, never on the grass; the owner's 8 A)
+  little_gull: P("The Little Gull, Lou's wreck", 64, 32, 4, "log_fallen", { area: "shore", secret: "wreck", once: true, drawn: true, on: ["sand", "wet_sand", "shingle"] }),
   // Ember springs: "ash and steam"
   crag: P("Crag", 32, 32, 2, "rock_big_cracked", { variants: 2, breaks: "stone" }),
   basin_rim: P("Basin rim", 32, 16, 2, "rock_big_flat"),
@@ -621,8 +622,13 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
   // a secret's own prop (`once`: the Little Gull), one on the map when the area has that secret, away from the start
   for (const [pid, p] of Object.entries(AREA_PROPS)) {
     if (!p.once || p.area !== id || !(a.secrets || []).some((s) => s.kind === p.secret)) continue;
-    const cand = [];
-    for (let i = 0; i < adv.length; i++) if (a.propOn.includes(adv[i]) && !kept(i)) cand.push(i);
+    const cand = [], on = p.on || a.propOn;
+    const footing = (i) => { // (the tiles it stands on, and the row behind them: all of its own ground)
+      const x = i % cols;
+      for (let k = 0; k < p.foot; k++) for (const j of [i + k, i + k - cols]) if (x + k >= cols || j < 0 || !on.includes(adv[j])) return false;
+      return true;
+    };
+    for (let i = 0; i < adv.length; i++) if (on.includes(adv[i]) && !kept(i) && (!p.on || footing(i))) cand.push(i);
     const near = (i) => Math.min(...st.map((s) => Math.hypot(s.x - ((i % cols) * 16 + 8), s.y - (Math.floor(i / cols) * 16 + 8))), 9999);
     const far = cand.filter((i) => near(i) > 14 * 16);
     const pool = far.length ? far : cand;

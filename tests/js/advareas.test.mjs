@@ -547,3 +547,14 @@ test("Lantern bay has its Little Gull wreck on the map, and the wreck's secret s
   }
   assert.ok(by >= 2, `the wreck's hold is the Little Gull's on most maps (${by}/3)`);
 });
+
+test("the Little Gull is washed up on the beach: its whole footing on sand, wet sand or shingle, never the grass", () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const map = dressed("shore", seed);
+    const g = map.advProps.find((p) => p.adv === "little_gull");
+    assert.ok(g, `seed ${seed}: the wreck is placed`);
+    for (let k = 0; k < g.w; k++) for (const j of [g.y * map.cols + g.x + k, (g.y - 1) * map.cols + g.x + k]) {
+      assert.ok(AR.AREA_PROPS.little_gull.on.includes(map.advTiles[j]), `seed ${seed}: ${map.advTiles[j]} under the wreck`);
+    }
+  }
+});

@@ -78,11 +78,35 @@ const stair = {
     for (let k = 0; k < 3; k++) g.fillRect(x - 10 + k * 2, y - 8 + k * 5, 20 - k * 4, 4);
   },
 };
-/** A Lampshell's sand mound: whole (1), dug open with a glint (2). */
+/** A picture's shape in one colour (its pixels' own transparency kept), made once per picture: an outline is it
+ * drawn a pixel out each way under the picture. null where there is no canvas to make it on. */
+const silhouettes = new WeakMap();
+function silhouette(img, color) {
+  if (silhouettes.has(img)) return silhouettes.get(img);
+  let c = null;
+  try {
+    c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+    const x = c.getContext("2d");
+    x.drawImage(img, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+  } catch { c = null; }
+  silhouettes.set(img, c);
+  return c;
+}
+/** A Lampshell's sand mound: whole (1), dug open with a glint (2). A dark outline and a soft shadow set it off from the
+ * sand (the owner's 8 A: it was hard to see). */
 const mound = {
   layer: "under",
   draw(g, t, now, want) {
-    if (cell(g, want, "dug_mound", 16, t.open ? 1 : 0, t.x, t.y)) return;
+    const img = want("adventure/things/dug_mound.png");
+    if (img) {
+      const x = Math.round(t.x), y = Math.round(t.y), i = t.open ? 1 : 0, sx = Math.min(Math.max(1, Math.round(img.width / 16)) - 1, i) * 16;
+      g.fillStyle = rgba(C.ink, 0.35);
+      g.beginPath(); g.ellipse(x, y + 5, 8, 3, 0, 0, Math.PI * 2); g.fill();
+      const sil = silhouette(img, C.ink);
+      if (sil) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(sil, sx, 0, 16, 16, x - 8 + dx, y - 8 + dy, 16, 16);
+      g.drawImage(img, sx, 0, 16, 16, x - 8, y - 8, 16, 16);
+      return;
+    }
     g.fillStyle = t.open ? C.dark : C.chalk;
     g.beginPath(); g.ellipse(Math.round(t.x), Math.round(t.y), 6, 3, 0, 0, Math.PI * 2); g.fill();
   },
