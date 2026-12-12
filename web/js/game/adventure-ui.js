@@ -14,6 +14,7 @@ import { studyLanguage } from "../languages.js";
 import { feature } from "../prototype.js";
 import * as AB from "./advbattle.js";
 import * as A from "./adventure.js";
+import { ART } from "./render.js";
 import { advDrawer } from "./adventure-draw.js";
 import * as AR from "./advareas.js";
 import { recordRun as bookRun } from "./advbook.js";
@@ -33,6 +34,9 @@ const STYLE = `
 .adv-hud { position: absolute; left: 6px; top: 0; max-width: calc(100% - 12px); padding: 2px 8px; border-radius: 10px; background: rgba(46, 34, 47, .8);
   pointer-events: none; font-size: var(--fs-12, 12px); color: #c7dcd0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
 .adv-hud .adv-letters { color: #eaaded; }
+.adv-hud .adv-i { display: inline-block; width: 12px; height: 12px; margin-inline-end: 4px; vertical-align: -2px; background-repeat: no-repeat; image-rendering: pixelated; }
+.adv-hud .adv-fogi { background-image: url("${ART}adventure/ui/fog_clock.png"); } /* (7 frames of 12 px, one per fog step: --k) */
+.adv-hud .adv-lettersi { background-image: url("${ART}adventure/ui/letter.png"); }
 .adv-act { position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 24px);
   padding: 8px 16px; border-radius: 14px; border: 0; background: #0eaf9b; color: #2e222f; font-weight: 700; font-size: var(--fs-14, 14px); }
 .adv-act.cant { background: #625565; color: #c7dcd0; }
@@ -250,7 +254,7 @@ function makeHud(a) {
   if (!arena) return null;
   addStyle();
   arena.classList.add("adv-on");
-  const line = h(`<div class="adv-hud" aria-live="polite"><span class="adv-fog"></span> · <span class="adv-letters"></span><span class="adv-items"></span></div>`);
+  const line = h(`<div class="adv-hud" dir="auto" aria-live="polite"><span class="adv-i adv-fogi" aria-hidden="true"></span><span class="adv-fog"></span> · <span class="adv-i adv-lettersi" aria-hidden="true"></span><span class="adv-letters"></span><span class="adv-items"></span></div>`);
   const btn = h(`<button type="button" class="adv-act" hidden></button>`);
   const say = h(`<div class="adv-say" dir="auto" hidden></div>`);
   const relic = h(`<button type="button" class="adv-relic" hidden><span class="adv-relic-ico"></span><span class="adv-relic-txt"></span></button>`); // (the run's relic: use it, then it waits)
@@ -350,6 +354,7 @@ function makeHud(a) {
     if (key === shown) return;
     shown = key;
     line.querySelector(".adv-fog").textContent = t("{0} · foe level {1}", t(adv.label), adv.level);
+    line.querySelector(".adv-fogi").style.backgroundPosition = `${-12 * Math.max(0, A.FOG_LABELS.indexOf(adv.label))}px 0`; // (the fog clock's face for this step)
     line.querySelector(".adv-letters").textContent = t("{0} loose letters", adv.letters);
     const bagEl = line.querySelector(".adv-items"); // the run's items as their icons (a count by each one held twice or more)
     bagEl.replaceChildren();
