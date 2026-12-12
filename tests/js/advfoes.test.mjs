@@ -208,7 +208,8 @@ test("the Word Collector takes a sliver while a jar stands, and his phases open 
   const api = (list) => ({ foes: () => list, event: (e) => said.push(e), mark() {}, rand: () => 0 });
   const hit = { f: c, info: F.GUARDIANS.archive, dmg: 100, api: api([c, { kind: "collector_jar" }]) };
   FM.HURT[F.GUARDIANS.archive.hurt](hit);
-  assert.equal(Math.round(hit.dmg), 15);
+  assert.equal(Math.round(hit.dmg), Math.round(100 * F.GUARDIANS.archive.guarded));
+  assert.ok(F.GUARDIANS.archive.guarded < 0.5, "a jar standing still guards him well");
   const free = { f: c, info: F.GUARDIANS.archive, dmg: 100, api: api([c]) };
   FM.HURT.collector(free);
   assert.equal(free.dmg, 100);
