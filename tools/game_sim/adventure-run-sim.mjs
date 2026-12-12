@@ -44,6 +44,7 @@ const dist = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
 const me = (a) => a.inst.mine[a.inst.me];
 /** Whether a creature stands half inside a prop or a wall (its foot box doesn't fit, so none of its steps can): a sign
  * of a push that didn't check the whole foot box. Counted as "wedged" in the results. */
+const picking = (near) => !!near && (near.kind === "cart-pick" || near.kind === "pick"); // (a cart showing its three; "pick" in the areas team's next advbattle)
 const wanted = (kind) => (SATCHELS_ONLY ? kind === "satchel" : CH.isChest({ kind }) && !SKIP_CHESTS.includes(kind));
 const wedged = (a, c) => { const G = a.inst.ground, M = a.inst.map, W = { type: c.type, species: c.species };
   return [[-6, -4], [5.99, -4], [-6, 3.99], [5.99, 3.99]].some(([dx, dy]) => !G.canStand(M, c.x + dx, c.y + dy, W)); };
@@ -64,7 +65,7 @@ function playArea(team, run, clock, stats) {
   const explore = run.area === "archive" ? 60 : EXPLORE;
   const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), breakProps: BREAK });
   const r = rng(seed * 7 + 1);
-  let goal = null, t = 0, ownAi = null;
+  let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9;
   const steps = Math.round(MAX_AREA_S / DT);
   for (let i = 0; i < steps && !a.over; i++) {
     t += DT;
@@ -74,7 +75,7 @@ function playArea(team, run, clock, stats) {
       // what to walk to: an affordable chest (any kind the player can see), the Waystone once it is time, else the
       // nearest foe; a cart opened shows three and the player takes the first (they're of one tier)
       const near = AB.nearThing(a);
-      if (near && near.kind === "cart-pick") for (const e of AB.pickCart(a, near.thing, near.choices[0])) note(e, stats);
+      if (picking(near)) for (const e of AB.pickCart(a, near.thing, near.choices[0])) note(e, stats);
       else if (near && near.can && !a.seal && (wanted(near.kind) || (near.kind === "waystone" && t >= explore))) {
         if (AB.openSeal(a, near.thing).ok) {
           const ev = []; answerSeal(a, clock, ev); for (const e of ev) note(e, stats);
@@ -89,11 +90,17 @@ function playArea(team, run, clock, stats) {
         const open = (x) => CH.choosing(x) || (!x.open && wanted(x.kind) && CH.seen(x) && a.run.letters >= CH.priceOf(x, fog, mult).letters);
         const chest = things.filter(open).sort((p, q) => dist(p, m) - dist(q, m))[0];
         if (t >= explore) goal = things.find((x) => x.kind === "waystone" && !x.awake) || null;
-        else if (chest && (AB.nearThing(a) ? AB.nearThing(a).can || AB.nearThing(a).kind === "cart-pick" : true)) goal = chest;
+        else if (chest && (AB.nearThing(a) ? AB.nearThing(a).can || picking(AB.nearThing(a)) : true)) goal = chest;
       }
-      const foe = a.foes.filter((x) => !x.leave).sort((p, q) => dist(p, m) - dist(q, m))[0];
+      // the nearest foe, but not one hovering where the creature can't stand (a flier over a wall: nothing reaches it) while
+      // another can be fought
+      const foes = a.foes.filter((x) => !x.leave).sort((p, q) => dist(p, m) - dist(q, m));
+      const foe = foes.find((x) => a.inst.ground.canStand(a.inst.map, x.x, x.y, { type: m.type, species: m.species })) || foes[0];
       if (!goal && foe) goal = foe;
-      if (goal) AB.input(a, { goTo: { x: goal.x, y: goal.y } });
+      // a new goal goes at once; the same one again once a second (sent every 0.25 s, each new route reset the game's own
+      // stuck count, and in a river current the creature turned back and forth on the spot)
+      if (goal && (goal !== lastGoal || !a.inst.ctl.me.dest || t - sentAt >= 1)) { AB.input(a, { goTo: { x: goal.x, y: goal.y } }); sentAt = t; }
+      lastGoal = goal;
     }
     // Heading for the Waystone, the player walks there: the computer's own play for the player's creature (auto, livebattle
     // ai.me) chases its foe, and one it can't reach (across lava or water) held it short of the Waystone for good. Back on
@@ -132,14 +139,15 @@ function playRun(k) {
     if (NO_ITEMS) { run.items = {}; run.relic = null; }
     stats.hpIn.push(run.hp.length ? run.hp.reduce((x, y) => x + y, 0) / run.hp.length : 1);
     const { won, timedOut, a: last } = playArea(team, run, clock, stats);
-    if (!won) { stats.endedAt = n; stats.timedOut += timedOut ? 1 : 0; if (timedOut) stats.stuckIn = `${run.area} (${last.phase}${last.things.some((x) => x.kind === "waystone" && x.awake) ? ", stone awake" : ""}, ${Math.round(dist(me(last), last.things.find((x) => x.kind === "waystone")))} px off)`; break; }
+    if (!won) { stats.endedAt = n; stats.timedOut += timedOut ? 1 : 0; if (timedOut) stats.stuckIn = `run ${k}: ${run.area} (${last.phase}${last.things.some((x) => x.kind === "waystone" && x.awake) ? ", stone awake" : ""}, ${Math.round(dist(me(last), last.things.find((x) => x.kind === "waystone")))} px off)`; break; }
   }
   const s0 = base[0], s1 = IT.applyItems(s0, run.items, run);
   return { ...stats, reached: stats.endedAt >= TIERS, won: stats.endedAt > TIERS, items: IT.itemCount(run.items), minutes: run.minutes,
            letters: run.letters, atkX: s1.atk / s0.atk, hpX: s1.max / s0.max, held: run.items };
 }
 
-const runs = Array.from({ length: RUNS }, (_, k) => playRun(k));
+const ONLY = flag("--only", ""); // (one run by its number, as "ran out of time in" names it)
+const runs = ONLY !== "" ? [playRun(Number(ONLY))] : Array.from({ length: RUNS }, (_, k) => playRun(k));
 const avg = (f) => runs.reduce((s, r) => s + f(r), 0) / runs.length;
 const pct = (x) => `${Math.round(x * 100)}%`;
 const ends = Array.from({ length: TIERS + 2 }, (_, n) => runs.filter((r) => r.endedAt === n).length);
