@@ -723,6 +723,239 @@ F.FOES["jar_keeper"] = {
                            "Jar keeper leave 5: shards and loose parchment"),
 }
 
+# ================================================================ Hush moth (32 px, a making, a flier): a moth of grey
+# dust bred on the dust of forgotten things; where it settles, writing fades. Soft grey wings with faded letter-marks
+# smudged out on them, feathery antennae, and dust always sifting off it (motes, no outline). No fog wisp and no violet
+# eyes: it is the Collector's. Facing left, drawn centred, no shadow. Leaving, it comes apart into dust and letters.
+DUSTW = "3e3546 625565 7f708a 9babb2 c7dcd0"
+DUSTB = "2e222f 3e3546 625565 7f708a 9babb2"
+HM = dict(W=(DUSTW, 3, 1.0, 0.15), V=(DUSTW, 2, 0.8, 0.15), a=(DUSTB, 2, 0.6, 0.15), A=(DUSTB, 1, 0.6, 0.15),
+          f=(DUSTW, 1, 0.6, 0.2), c="#c7dcd0", b=(DUSTB, 3, 1.0, 0.7), t=(DUSTB, 2, 1.0, 0.2), T="#3e3546",
+          h=(DUSTB, 3, 0.8, 0.2), e="#2e222f",
+          g="#7f708a", m="#7f708a", M="#625565", n="#2e222f", o=("625565 7f708a 9babb2 c7dcd0", 2, 1.2, 0.4), **FX,
+          **{":": "#9babb2", ";": "#7f708a", "'": "#c7dcd0", "|": "#2e222f", "i": "#625565", "y": "#6b3e75", "j": "#905ea9"})
+_HMO = "ehcfWVbtaA"
+F.SOFT += ":;'|i"                                                 # its sifting dust and its thin antennae: no outline
+# The forewing's spine (from the shoulder, degrees: 0 straight back, -90 straight up, positive down) through a beat.
+HWING = {"up": -100, "hi": -80, "mid": -55, "lo": -20, "down": 40}
+
+
+def hash3(x, y, k=0):
+    n = (x * 374761393 + y * 668265263 + k * 2246822519) & 0xFFFFFFFF
+    return (((n ^ (n >> 13)) * 1274126177) & 0xFFFF) % 100
+
+
+def moth_wing(g, sx, sy, ang, length, width, ch, tornus=0.62):
+    """A moth's wing hinged at (sx, sy): a straight leading edge out to a rounded tip, an outer edge sweeping back to
+    the tornus, and the inner edge home to the body; the broad side is towards the tail. Returns its cells."""
+    import math
+    ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    px, py = -sa, ca                                             # across the wing ...
+    if px < 0:                                                   # ... towards the tail
+        px, py = -px, -py
+    poly = [(0, -0.6), (length * 0.92, -0.4), (length, 0.6), (length * 0.9, width * 0.55), (length * tornus, width),
+            (length * 0.25, width * 0.75), (0, 1.2)]
+    pts = [(sx + u * ca + v * px, sy + u * sa + v * py) for u, v in poly]
+
+    def inside(x, y):
+        c = False
+        for i in range(len(pts)):
+            (x0, y0), (x1, y1) = pts[i], pts[i - 1]
+            if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+                c = not c
+        return c
+    got = []
+    for y in range(W):
+        for x in range(W):
+            if sum(inside(x + fx, y + fy) for fx in (0.25, 0.75) for fy in (0.25, 0.75)) >= 2:
+                g[y][x] = ch
+                dx_, dy_ = x + 0.5 - sx, y + 0.5 - sy
+                got.append((x, y, (dx_ * ca + dy_ * sa) / length, (dx_ * px + dy_ * py) / width))
+    return got
+
+
+def smudge(g, cells_, cx, cy, n, ch, keep=55, k=0):
+    """A faded letter-mark smudged out on a wing: part of a glyph, only where the wing is."""
+    on = {(c[0], c[1]) for c in cells_}
+    for x, y, _c in F.glyph(round(cx) - 2, round(cy) - 2, n):
+        if (x, y) in on and hash3(x, y, k + n) < keep:
+            g[y][x] = ch
+
+
+def moth(wing="mid", dy=0, dx=0, ph=0, motes=True, marks=True):
+    import math
+    g = blank()
+    sy = 16 + dy                                                 # the shoulder row
+    ang = HWING[wing]
+    moth_wing(g, 13, sy - 1, ang - 12, 10, 5.0, "A")              # the far forewing, set forward and up
+    for x in range(14, 25):                                      # the abdomen: tapering back, banded underneath
+        t = (x - 14) / 10
+        cy = sy + 2.0 + t * 1.5
+        hw = 2.2 * math.sqrt(max(0.0, 1 - t ** 2)) + 0.5
+        for y in range(W):
+            if abs(y + 0.5 - cy) <= hw:
+                g[y][x] = "T" if x in (17, 20) and y + 0.5 > cy else "t"
+    for y in range(W):                                           # the thorax, furred
+        for x in range(W):
+            if ((x + 0.5 - 12.5) / 3.0) ** 2 + ((y + 0.5 - sy - 1.5) / 2.8) ** 2 <= 1:
+                g[y][x] = "b"
+    for y in range(W):                                           # the head, low at the front
+        for x in range(W):
+            if math.hypot(x + 0.5 - 8.5, y + 0.5 - sy - 2.5) <= 1.9:
+                g[y][x] = "h"
+    cells(g, [(7, sy + 2)], "e")                                 # a small dull eye
+    cells(g, [(10, sy + 5), (9, sy + 6), (13, sy + 5), (13, sy + 6)], "T")   # legs, tucked up
+    far_ant = [(8, sy), (7, sy - 1), (6, sy - 2), (5, sy - 3), (4, sy - 3), (3, sy - 4)]
+    near_ant = [(9, sy), (9, sy - 1), (8, sy - 2), (8, sy - 3), (7, sy - 4), (6, sy - 5), (5, sy - 6), (4, sy - 6)]
+    cells(g, far_ant, "i")                                       # the feathery antennae: fine lines, a few barbs
+    cells(g, near_ant, "|")
+    cells(g, [(7, sy - 2), (6, sy - 3), (5, sy - 4)], "|")      # the near one's feathering, forward
+    hw_ = moth_wing(g, 15, sy + 1, ang + 24, 7, 4.4, "V", tornus=0.5)     # the near hindwing
+    fw = moth_wing(g, 13, sy, ang, 12, 6.2, "W")                 # the near forewing, in front of all
+    for x, y, u, v in fw:                                        # its markings: a pale leading edge, a dark fringe
+        if u > 0.86 or (v > 0.78 and u > 0.45):
+            g[y][x] = "f"
+        elif v < 0.14 and 0.15 < u < 0.85:
+            g[y][x] = "c"
+    for x, y, u, v in hw_:
+        if u > 0.8 or v > 0.85:
+            g[y][x] = "f"
+    if marks:
+        ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        px, py = (-sa, ca) if -sa >= 0 else (sa, -ca)
+        smudge(g, fw, 13 + 6.0 * ca + 3.0 * px, sy + 6.0 * sa + 3.0 * py, 3, "m")
+    if motes:                                                    # dust always sifting off it, falling
+        for i, (x, y) in enumerate(((12, 24), (17, 23), (20, 26), (14, 27), (18, 29), (10, 27))):
+            yy = y + dy + (ph + i) % 3
+            if 0 <= yy < W - 1 and g[yy][x] == ".":
+                g[yy][x] = ":;'"[(i + ph) % 3]
+    if dx:
+        g = moved(g, dx, 0, floor=30)
+    return g
+
+
+def dust_ball(g, cx, cy, r, ph=0, ring=True):
+    """The ball of hush dust: a ragged grey ball, motes round it."""
+    import math
+    for y in range(W):
+        for x in range(W):
+            d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+            a = math.atan2(y + 0.5 - cy, x + 0.5 - cx)
+            if d <= r + 0.45 * math.sin(5 * a + ph):
+                g[y][x] = "o"
+    if ring:
+        for i in range(7):
+            a = i * 0.9 + ph
+            x, y = round(cx + (r + 1.8) * math.cos(a)), round(cy + (r + 1.8) * math.sin(a))
+            if 0 < x < W - 1 and 0 < y < W - 1 and g[y][x] == ".":
+                g[y][x] = ":;'"[i % 3]
+
+
+def puff(g, cx, cy, r, n=12, k=0):
+    """Motes thrown out in a ring."""
+    import math
+    for i in range(n):
+        a = i * 2 * math.pi / n + k * 0.4
+        rr = r + (hash3(i, k) % 3) - 1
+        x, y = round(cx + rr * math.cos(a)), round(cy + rr * math.sin(a))
+        if 0 < x < W - 1 and 0 < y < W - 1 and g[y][x] == ".":
+            g[y][x] = ":;'"[(i + k) % 3]
+
+
+def crumble(g, r, k=0, fall=1, keep=35):
+    """Coming apart from the wing tips in: everything further than about r from the thorax turns to dust (a few
+    motes, falling a little); what is nearer stays whole, so the edge stays clean."""
+    import math
+    out = blank()
+    for y in range(W):
+        for x in range(W):
+            c = g[y][x]
+            if c == ".":
+                continue
+            d = math.hypot(x + 0.5 - 13, y + 0.5 - 18) + (hash3(x, y, k) % 30) / 10 - 1.5
+            if c in ":;'" or d > r:
+                if hash3(x, y, k + 7) < keep:
+                    ny = y + fall + hash3(x, y, k + 3) % 2
+                    if 0 < ny < W - 1 and out[ny][x] == ".":
+                        out[ny][x] = ":;'"[hash3(x, y, k + 5) % 3]
+            else:
+                out[y][x] = c
+    return out
+
+
+def letters(g, pts):
+    """Loose letters lifting off it: (x, y, glyph, dim)."""
+    for x, y, n, dim in pts:
+        for px, py, c in F.glyph(x, y, n):
+            if 0 < px < W - 1 and 0 < py < W - 1:
+                g[py][px] = ("y" if c == "Y" else "j") if dim else c
+    return g
+
+
+def puffed(g, cx, cy, r, n, k, clouds=()):
+    for c in clouds:                                             # small clouds of dust knocked off it
+        dust_ball(g, *c, ph=k, ring=False)
+    puff(g, cx, cy, r, n, k)
+    return g
+
+
+def with_ball(wing, cx, cy, r, ph=0, dy=0, **kw):
+    g = moth(wing, dy=dy, ph=ph, **kw)
+    dust_ball(g, cx, cy, r, ph)
+    return g
+
+
+def thrown(wing, dy, ph, ball, trail):
+    g = moth(wing, dy=dy, ph=ph)
+    if ball:
+        dust_ball(g, *ball, ph=ph)
+    for x, y, c in trail:
+        if g[y][x] == ".":
+            g[y][x] = c
+    return g
+
+
+TRAIL1 = [(9, 6, ":"), (10, 4, ";"), (8, 4, "'"), (11, 6, ";")]
+TRAIL2 = [(5, 13, ":"), (7, 11, "'"), (9, 9, ";"), (6, 15, ";"), (4, 11, ":"), (8, 13, ":")]
+TRAIL3 = [(1, 17, ";"), (2, 15, ":"), (3, 19, "'"), (4, 16, ";"), (2, 21, ":"), (5, 18, ":"), (1, 13, "'"),
+          (3, 13, ";"), (6, 14, "'"), (4, 20, ";"), (7, 16, ":"), (2, 18, "'"), (5, 11, ":")]
+
+F.FOES["hush_moth"] = {
+    "hush_moth_idle_1": (rows_of(moth("mid", 0, ph=0)), HM, _HMO, "Hush moth idle 1 (32x32, faces left; a flier, centred, no shadow)"),
+    "hush_moth_idle_2": (rows_of(moth("hi", 0, ph=1)), HM, _HMO, "Hush moth idle 2: a slow, wobbly beat up"),
+    "hush_moth_idle_3": (rows_of(moth("mid", 1, ph=2)), HM, _HMO, "Hush moth idle 3: it sags a little"),
+    "hush_moth_idle_4": (rows_of(moth("lo", 1, ph=3)), HM, _HMO, "Hush moth idle 4: the wings come down, dust sifting off"),
+    "hush_moth_move_1": (rows_of(moth("up", 0, ph=0)), HM, _HMO, "Hush moth fly 1: wings up"),
+    "hush_moth_move_2": (rows_of(moth("mid", 1, ph=1)), HM, _HMO, "Hush moth fly 2"),
+    "hush_moth_move_3": (rows_of(moth("down", 0, ph=2)), HM, _HMO, "Hush moth fly 3: the downstroke"),
+    "hush_moth_move_4": (rows_of(moth("lo", -1, ph=3)), HM, _HMO, "Hush moth fly 4: it bobs up, wobbling"),
+    "hush_moth_warn_1": (rows_of(with_ball("mid", 10.5, 6.5, 1.4, 0, 1)), HM, _HMO,
+                         "Hush moth warn 1: Hush Dust; a ball of dust forms over its head"),
+    "hush_moth_warn_2": (rows_of(with_ball("lo", 10.5, 6.0, 2.4, 1, 1)), HM, _HMO, "Hush moth warn 2: it grows"),
+    "hush_moth_warn_3": (rows_of(with_ball("down", 10.5, 5.5, 3.3, 2, 1)), HM, _HMO,
+                         "Hush moth warn 3: the ball at its biggest, ready to throw"),
+    "hush_moth_attack_1": (rows_of(thrown("up", 0, 0, (4.5, 8.5, 3.0), TRAIL1)), HM, _HMO,
+                           "Hush moth attack 1: it rears, wings up, and flings it"),
+    "hush_moth_attack_2": (rows_of(thrown("down", 1, 1, (4.5, 11.5, 2.6), TRAIL2)), HM, _HMO,
+                           "Hush moth attack 2: the ball flies forward and down"),
+    "hush_moth_attack_3": (rows_of(thrown("lo", 1, 2, None, TRAIL3)), HM, _HMO, "Hush moth attack 3: thrown; a trail of dust"),
+    "hush_moth_attack_4": (rows_of(moth("mid", 0, ph=3)), HM, _HMO, "Hush moth attack 4: settling"),
+    "hush_moth_hurt_1": (rows_of(puffed(puffed(moth("hi", 1, 1, ph=1, motes=False), 14, 17, 9, 16, 1, [(24.5, 8.5, 1.6), (8.5, 23.5, 1.3)]), 14, 17, 12, 12, 4)),
+                         HM, _HMO, "Hush moth hurt 1: a puff of dust; it is knocked back"),
+    "hush_moth_hurt_2": (rows_of(puffed(moth("mid", 0, ph=2), 13, 18, 12, 12, 2, [(26.5, 6.5, 1.0)])), HM, _HMO,
+                         "Hush moth hurt 2: the dust drifts off"),
+    "hush_moth_leave_1": (rows_of(letters(crumble(moth("mid", 0, ph=0), 11, 1), [(4, 6, 1, False)])), HM, _HMO,
+                          "Hush moth leave 1: the wing tips come apart into dust; a letter lifts off"),
+    "hush_moth_leave_2": (rows_of(letters(crumble(moth("lo", 1, ph=1), 8, 2), [(2, 3, 1, True), (19, 4, 3, False)])),
+                          HM, _HMO, "Hush moth leave 2: the wings go to dust; more letters"),
+    "hush_moth_leave_3": (rows_of(letters(crumble(moth("lo", 2, ph=2), 5, 3, 2), [(21, 1, 3, True), (6, 7, 4, False)])),
+                          HM, _HMO, "Hush moth leave 3: only the body left"),
+    "hush_moth_leave_4": (rows_of(letters(crumble(moth("lo", 3, ph=3), 2.2, 4, 3), [(5, 3, 4, True), (17, 9, 0, False)])),
+                          HM, _HMO, "Hush moth leave 4: grey dust and loose letters"),
+    "hush_moth_leave_5": (rows_of(letters(crumble(moth("lo", 4, ph=0, marks=False), -2, 5, 4, keep=25), [(16, 5, 0, True)])),
+                          HM, _HMO, "Hush moth leave 5: a last sifting of dust, a fading letter"),
+}
+
 ANIMS = ("idle", "move", "warn", "attack", "hurt", "leave")
 
 if __name__ == "__main__":
