@@ -458,18 +458,22 @@ These follow the raid bosses' layout, so the battle screen draws them as it draw
 - **Strips:** `idle.png` (4, loops 180 ms), `attack.png` (6, its attacks), `hit.png` (2, hurt), `faint.png` (6, down:
   the last frame is held).
 
+Both are **wild guardians, not the Collector's** (WORLD-BIBLE.md, section 3): the fog muddled them, so they guard against
+everyone. Violet eyes and fog, as the locals have, and no jars or makings' marks.
+
 ### `tide_leviathan`: the Lantern bay shore's guardian, walking form
-A sea serpent that hauled itself up onto the shore to guard the dark lighthouse's rock, as the Collector's jar-keeper.
-It walks on four heavy flipper-legs. A long neck and a ridged head like a lantern-fish, teal and deep blue scales,
-barnacles on its back, and a dead, dark lantern-lure hanging from its brow (the lighthouse's lost light). Sea water
-streams off it, and fog clings to its spine.
+The bay's old guardian, a great fish that once guided boats home. The fog made it forget the harbour, so at low tide it
+hauls itself onto the flats, looking for boats to guide (WORLD-BIBLE.md 4.1). **It is the same creature as the Lantern
+bay pond's guardian fish** (`web/game-art/fish/leviathan.png`): fishing shows its sea form, Adventure its walking
+form. Keep its head, colours and markings so the two read as one animal, now hauling itself along on strong
+fin-limbs. Sea water streams off it, there are barnacles on its back, and fog clings to its spine.
 - **attack:** it rears and slams, or a surge from its mouth.
-- **faint:** it slumps, the fog streams off, and the lure flickers back on for a moment.
+- **faint:** it slumps, the fog streams off its back, and it turns its head toward the sea.
 
 ### `geode_warden`: the Crystal grotto's guardian
 A beetle grown so old its geode became a hill: a great domed back split open by a cavern of pink, cyan and violet
 crystals, stumpy pillar legs, and small, deep-set violet eyes under a heavy brow. Glow-worm threads hang from its
-crystal back.
+crystal back. Muddled, it guards the deep pool against everyone.
 - **attack:** it rears up and crashes down, crystals flashing.
 - **faint:** it settles low and its crystals dim to a soft glow.
 
@@ -482,11 +486,15 @@ for good: at the end he flees ("Words always find their way home ... but I colle
 
 - **Path:** `web/game-art/boss/word_collector/<anim>.png`, 128 px frames, the same layout as the guardians.
 
-**His look (a proposal; the asset chat and the owner decide):** a tall, thin figure in a long ink-black coat whose
-lining is pinned all over with labels; arms too long and fingers like quill nibs. Where his face should be there is a
-glass jar-lid or a mask with a single violet glint. Jars hang from his belt and coat, each with a soft violet glow,
-and loose letters drift off him like dust. He must look strange and clever, not monstrous: this is a story world for
-learners.
+**Who he is (WORLD-BIBLE.md 2.3, decision W1):** a tall, quiet stranger, the last speaker of a dead language, the Old
+Hand of a grey city of scribes. He spent his life on ink that holds a word and glass that keeps it from changing. He
+is **not evil**: he is grieving, proud and wrong. He means to save the words, and he is the reason they are lost.
+
+**His look (a proposal; the asset chat and the owner decide):** a tall, thin scribe in a long ink-black coat whose
+lining is pinned all over with labels in his careful hand, and ink-stained fingers holding a quill. His face is half
+hidden: a high collar, a scribe's hood or spectacles catching the jar-light, with no monster mouth. Jars hang from his
+belt and coat, each glowing softly in a different faint colour (the jars' many colours, WORLD-BIBLE 4.10), and loose
+letters drift off him like dust. He should look sad and clever, not monstrous: this is a story world for learners.
 
 | strip | frames | what it shows |
 |---|---|---|
