@@ -171,5 +171,10 @@
   "name": "multilingual-e5-small (understanding model, downloaded on request)",
   "license": "MIT",
   "file": "multilingual-e5-small.txt"
+ },
+ {
+  "name": "Mediabunny: phone videos converted so computers play them",
+  "license": "MPL 2.0",
+  "file": "mediabunny.txt"
  }
 ]

@@ -17,6 +17,13 @@ import { dirOf, lineText, runsOf } from "./pagelayout.js";
 import { unzipFile, unzipIndex } from "./bookfiles.js";
 import { feature } from "./prototype.js";
 
+/** A scanned page's text (Tesseract's) as lines; with prototype better_scans each marked `scan`, for lessonparse.js to
+ *  allow for what a scan misreads (a choice's letter, a question's number on a line of its own). */
+const scanLines = (text) => {
+  const lines = linesOfText(text);
+  return feature("better_scans") ? lines.map((l) => ({ ...l, scan: true })) : lines;
+};
+
 export const LESSON_DOC_ACCEPT = ".pdf,.docx,.txt,.md";
 export const LESSON_AUDIO_EXT = ["mp3", "m4a", "m4b", "aac", "ogg", "oga", "opus", "wav", "flac", "webm", "wma", "amr"];
 const MAX_BYTES = 200 * 1024 * 1024;
@@ -52,7 +59,7 @@ export async function readLessonFiles(files, { onStep = () => {}, ocr = null, oc
     let kind = "text";
     try {
       if (!isLessonDoc(f)) { // (a photo of a page)
-        got = { title: "", lines: linesOfText(await ocrPhoto(f)), audio: [], scanned: 1 };
+        got = { title: "", lines: scanLines(await ocrPhoto(f)), audio: [], scanned: 1 };
         kind = "photo";
         if (!got.lines.length) throw new Error("no text");
         if (!out.title) out.title = f.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim();
@@ -264,7 +271,7 @@ async function readPdfLesson(bytes, { onStep, ocr, links: withLinks = false }) {
           await page.render({ canvasContext: ctx, viewport }).promise;
           onStep({ page: n, pages: pdf.numPages, reading: true });
           const text = await ocr(canvas, n);
-          const got = linesOfText(text);
+          const got = scanLines(text);
           if (got.length) got[0] = { ...got[0], para: true };
           lines.push(...placeLinks([], links), ...got); // (a scan's lines have no places: its links go first)
           scanned++;

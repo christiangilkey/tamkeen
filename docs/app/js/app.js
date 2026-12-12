@@ -21,6 +21,7 @@ import { chosenCountry, handmadeOnly, youtubeHome } from "./youtube-home.js";
 import { startTranslating, translateHtml } from "./i18n.js";
 import { applyTabNames } from "./tabnames.js";
 import { startListenSync } from "./listensync.js";
+import { startReelCovers } from "./reelcover.js";
 import { isSaved, savedSites, setSite } from "./browser-sites.js";
 import { addUploadedVideo, checkFeeds, fillLanguages, handle, wordLang } from "./backend.js";
 import { keepDeviceChoice, onJob, resumeLocal } from "./transcribe-service.js";
@@ -265,6 +266,9 @@ export async function audioUrl(uid, { quiet = false } = {}) {
 
 // ---------- online features (friends, sharing) ----------
 
+/** Signed in to Google for sync (the anonymous count, social.js anonBeat). */
+export function syncedToGoogle() { return !!settings.signed_in; }
+
 /** Google ID token for the online features. Google gets a hash of a one-time code (nonce) and
  * Supabase the code itself, so a token can't be replayed by anyone else. */
 export async function googleIdToken({ host = null } = {}) {
@@ -425,6 +429,23 @@ async function passInFrame() {
   return true;
 }
 const PASS_EVENT = "tamkeen:drive-pass"; // a new pass came without leaving the page
+
+/** The web app: sign in to Friends with nothing on screen (prototype one_signin: the one-time age question, social.js
+ *  friendsAfterSignIn). A hidden frame asks Google for an ID token along with a new Drive pass. Resolves true when
+ *  signed in, false when Google wants a tap (the next quiet trip to Google does it then), null away from the web app. */
+export async function friendsInFrame() {
+  if (!isWeb) return null;
+  if (!settings.signed_in || !settings.google_email || !navigator.onLine) return false;
+  const nonce = randomHex(16);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce));
+  const hashed = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  const pass = await renewInFrame({ clientId: GOOGLE_WEB_CLIENT_ID, email: settings.google_email, scope: `openid email ${DRIVE_SCOPE}`, nonce: hashed });
+  if (!pass || !pass.idToken) return false;
+  if (String(pass.scope).split(" ").includes(DRIVE_SCOPE)) { useWebToken(pass.token, pass.expiresIn, pass.scope); window.dispatchEvent(new Event(PASS_EVENT)); }
+  const social = await import("./social.js");
+  await social.connectWithIdToken({ token: pass.idToken, nonce });
+  return true;
+}
 // The trip to Google's page reloads the app, so never in the first half minute after it opened or came back to the
 // front (the main chat, 2026-12-05: the owner's slow first open was partly this trip, the app loading twice).
 const HOP_AFTER_MS = 30 * 1000;
@@ -433,18 +454,18 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 let hopping = null;
 /** The web app, once the Drive pass has run out (or nearly): a new one from a hidden frame first (nothing leaves the
- *  page). If that can't be had, the trip to Google's page and straight back, with nothing to tap or see, only when
- *  a change made here waits to be sent (changeWaiting), the app has been open half a minute (HOP_AFTER_MS), it is a
- *  quiet moment (busyNow) and Google hasn't lately said it needs a tap; else the "Reconnect Google" button waits.
- *  The trip is never made twice in ten minutes (a pass lasts an hour, so a second one that soon means something is
- *  wrong), so it can't go round in circles. Resolves "renewed" (the frame brought one), "went" (the page is leaving
- *  for Google's) or "". */
-function renewQuietly() {
+ *  page). If that can't be had, the trip to Google's page and straight back, with nothing to tap or see, when a
+ *  change made here waits to be sent (changeWaiting) or at a natural moment (`moment`: the learner changed page or
+ *  closed the reviewer, so the page is being redrawn anyway), once the app has been open half a minute
+ *  (HOP_AFTER_MS), at a quiet moment (busyNow) and when Google hasn't lately said it needs a tap. The trip is never
+ *  made twice in ten minutes (a pass lasts an hour, so a second one that soon means something is wrong), so it can't
+ *  go round in circles. Resolves "renewed" (the frame brought one), "went" (the page is leaving for Google's) or "". */
+function renewQuietly({ moment = false } = {}) {
   if (!hopping) hopping = (async () => {
     if (!isWeb || !settings.signed_in || !settings.google_email || webPassLeft() > 2 * 60 * 1000) return "";
     if (!navigator.onLine || document.visibilityState !== "visible") return "";
     if (await passInFrame()) { syncNow({ changed: changeWaiting() }).catch(() => {}); return "renewed"; }
-    if (Date.now() - frontSince < HOP_AFTER_MS || !changeWaiting()) return "";
+    if (Date.now() - frontSince < HOP_AFTER_MS || !(moment || changeWaiting())) return "";
     if (busyNow() || quietFailedLately()) return "";
     try { if (Date.now() - (Number(localStorage.getItem(QUIET_TRY_KEY)) || 0) < 10 * 60 * 1000) return ""; } catch { return ""; }
     // Google reachable? (On a poor connection the trip would end on the browser's "no internet" page.)
@@ -517,6 +538,19 @@ async function finishWebSignIn() {
     // The refresh button found the pass run out and came here first: now say how the sync went.
     if (kept.then && kept.then.refresh) synced.then((s) => toast(s.state === "error" ? s.error : refreshMessage(s.received), { error: s.state === "error" }));
   } else if (quiet) quietFailed();
+  if (renewing && driveOk && answer.get("id_token")) {
+    // One sign-in for everything (prototype one_signin): a renewal brings an ID token too, so Friends is signed back in
+    // when its own sign-in was lost (16 or older only: connectWithIdToken refuses otherwise). Quiet either way.
+    const token = answer.get("id_token");
+    import("./prototype.js").then(async ({ feature }) => {
+      if (!feature("one_signin")) return;
+      const social = await import("./social.js");
+      if (!(await social.currentUser())) {
+        await social.connectWithIdToken({ token, nonce: kept.nonce });
+        toast("You're signed in to Friends.");
+      }
+    }).catch(() => {});
+  }
   if (!renewing) {
     // Friends keeps its own sign-in, which renews itself: so only "Sign in" signs in to it.
     let friendsOk = false;
@@ -1241,8 +1275,11 @@ export function ownFilesBlocked() {
 /** Upload a video or audio file to Drive; the computer transcribes it on its next sync (or this phone, with
  *  cloud transcription). `book` ({key, title}): a chapter of an audiobook of the user's own (audiobooks.js);
  *  `transcribe: false` leaves it for later. `title`: the item's name instead of the file's; `recording`: made
- *  with Library → My audio → Listen (web/js/listenrec.js), always audio, `duration` its length in seconds. */
-export async function uploadVideo(file, onProgress, { book = null, transcribe = true, title = "", recording = false, duration = null, lesson = false } = {}) {
+ *  with Library → My audio → Listen (web/js/listenrec.js), always audio, `duration` its length in seconds.
+ *  Prototype video_convert: a phone's HEVC video is first made into H.264 here (videoconvert.js), with
+ * `onProgress(fraction, "convert")` as it goes and `signal` (an AbortSignal) to stop it; the result's `kept` says
+ *  why one couldn't be (added as it was). */
+export async function uploadVideo(file, onProgress, { book = null, transcribe = true, title = "", recording = false, duration = null, lesson = false, signal = null } = {}) {
   if (isAudibleFile(file.name)) throw new Error(AUDIBLE_MESSAGE); // copy-protected: never opened
   if (ownFilesBlocked()) throw new Error(ownFilesBlocked());
   // Video or audio: the file's type decides (the same button path serves both).
@@ -1251,10 +1288,12 @@ export async function uploadVideo(file, onProgress, { book = null, transcribe = 
   if (recording && !audioExt) throw new Error("That recording couldn't be read. Try again.");
   const audio = !!audioExt || (file.type || "").startsWith("audio/");
   if ((book || lesson) && !audio) throw new Error("Choose audio files (MP3, M4B, M4A, AAC, OGG, Opus, FLAC, WAV…).");
-  const ext = audio ? audioExt : (file.name.match(VIDEO_EXT) || [])[1];
-  if (!audio && !ext && !(file.type || "").startsWith("video/")) {
+  if (!audio && !(file.name.match(VIDEO_EXT) || [])[1] && !(file.type || "").startsWith("video/")) {
     throw new Error("Choose a video file (MP4, MOV, WebM, MKV, AVI, 3GP) or an audio file (MP3, M4A, M4B, WAV, OGG, Opus, FLAC, AAC).");
   }
+  let kept = "";
+  if (!audio) ({ file, kept } = await convertHevc(file, onProgress, signal));
+  const ext = audio ? audioExt : (file.name.match(VIDEO_EXT) || [])[1];
   const suffix = `.${(ext || (audio ? "mp3" : "mp4")).toLowerCase()}`;
   // (An audio file's type from its name, as the computer gives it: an .m4b audiobook is AAC in an MP4 box,
   // whatever type the device says, if any.)
@@ -1269,7 +1308,26 @@ export async function uploadVideo(file, onProgress, { book = null, transcribe = 
   await kv.set("drive_files", files);
   const name = String(title || "").replace(/\s+/g, " ").trim().slice(0, 300) || file.name.replace(/\.[^.]+$/, "") || (audio ? "Audio" : "Video");
   const ep = await addUploadedVideo({ uid, title: name, driveName, mime, duration: length, audio, file, book, transcribe, lesson: !!lesson });
-  return { ...ep, note: ep.here ? "It's being transcribed now." : "Your computer transcribes it the next time it syncs." };
+  return { ...ep, kept, note: ep.here ? "It's being transcribed now." : "Your computer transcribes it the next time it syncs." };
+}
+
+/** Prototype video_convert (the owner's pick A, 2026-12-10): a video filmed in HEVC (H.265), which many computers
+ * can't play, made into an H.264 MP4 on this device before it goes to Drive; only the copy is kept. Gives
+ * { file, kept }: the file to add, and why it is the original after all ("" when converted or not HEVC). Stopping
+ * it stops the adding. */
+async function convertHevc(file, onProgress, signal) {
+  const { feature } = await import("./prototype.js");
+  if (!feature("video_convert")) return { file, kept: "" };
+  const conv = await import("./videoconvert.js");
+  if ((await conv.fileVideoCodec(file)) !== "hevc") return { file, kept: "" };
+  try {
+    const copy = await conv.convertForComputers(file, { signal, onProgress: (f) => onProgress && onProgress(f, "convert") });
+    if (onProgress) onProgress(0);
+    return { file: copy, kept: "" };
+  } catch (err) {
+    if (err && err.code === "cancel") throw Object.assign(new Error("Stopped. The video wasn't added."), { cancelled: true });
+    return { file, kept: conv.keptMessage(err && err.code) };
+  }
 }
 
 // ---------- exports (share sheet) ----------
@@ -1810,16 +1868,25 @@ async function boot() {
     chip.onclick = () => { chip.disabled = true; goToGoogleSignIn({ renew: true }); };
     let told = false;
     window.addEventListener(PASS_EVENT, () => { chip.hidden = true; chip.disabled = false; });
+    // The owner, 2026-12-11: "I also keep getting a reconnect button everytime i use the app". The pass lasts an hour,
+    // so on almost every opening it had run out; the hidden frame can't renew it in browsers that keep Google's
+    // sign-in out of frames (and a failed frame wasn't tried again for a day), and the trip to Google's page waited
+    // for a change to send, so syncing found no pass and the button showed, though Google had refused nothing. Now
+    // the button shows only when Google has said a tap is needed (quietFailedLately); otherwise the app renews by
+    // itself at the next natural moment (a page change, the reviewer closed), and syncing waits till then.
     window.addEventListener(RECONNECT_EVENT, () => {
       renewQuietly().then((how) => {
-        if (how) return;
+        if (how || !quietFailedLately()) return; // renewed, or will be at the next natural moment: nothing to show
         chip.hidden = false;
-        if (told || !quietFailedLately()) return; // the app will hop by itself soon: nothing to say
+        if (told) return;
         told = true; // Google wants a tap: say so once per visit, in the fix popup
         offerFix("reconnect", { run: () => chip.click() });
       });
     });
-    window.addEventListener("hashchange", () => { if (!chip.hidden) setTimeout(renewQuietly, 400); });
+    // A page change is a natural moment for the trip (the page is redrawn anyway) when the pass has run out.
+    window.addEventListener("hashchange", () => {
+      if (settings.signed_in && (!chip.hidden || webPassLeft() < 2 * 60 * 1000)) setTimeout(() => renewQuietly({ moment: true }), 400);
+    });
     let hiddenAt = 0;
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { hiddenAt = Date.now(); return; }
@@ -1829,7 +1896,7 @@ async function boot() {
     if (!cameBack && settings.signed_in && webPassLeft() < 2 * 60 * 1000) setTimeout(renewQuietly, 1500);
     // Closing the reviewer is a quiet moment: renew then, if the pass ran out during the session (the
     // answers wait here and go with the sync that follows the renewal).
-    window.addEventListener("tamkeen:review-closed", () => { if (!chip.hidden || webPassLeft() < 2 * 60 * 1000) setTimeout(renewQuietly, 400); });
+    window.addEventListener("tamkeen:review-closed", () => { if (!chip.hidden || webPassLeft() < 2 * 60 * 1000) setTimeout(() => renewQuietly({ moment: true }), 400); });
   }
   // The refresh button (components/refreshbutton.js), just before Search. In the web app it hides
   // while "Reconnect Google" shows (that button does the same, and the bar is narrow).
@@ -1892,6 +1959,7 @@ async function boot() {
   window.addEventListener("tamkeen:review-closed", () => { flushSync(); }); // a review session ended: send it now
   startNudges(() => check());
   startListenSync(api, on); // what was listened to, watched and read reaches the user's other devices (listensync.js)
+  startReelCovers(api); // saved reels without a picture get a small copy of Instagram's, a few at a time (reelcover.js)
   let lastDone = new Set(lib.episodes.filter((e) => e.transcript_rev).map((e) => e.uid));
   onSync((s) => {
     emit("sync", s);

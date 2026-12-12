@@ -87,6 +87,10 @@ export function cleanInput(m, b, moves) {
   if (typeof m.attack === "string" && Array.isArray(moves) && moves.includes(m.attack)) { cmd.attack = m.attack; if (m.heavy === true) cmd.heavy = true; }
   if (m.fire === true) cmd.fire = true; // (the aim moment: fire now)
   if ("hold" in m) cmd.hold = typeof m.hold === "string" && Array.isArray(moves) && moves.includes(m.hold) ? m.hold : null;
+  // the guest's own Auto / Manual aim switch (the owner: "on all adventure, battles, raids"): the aim moment off or on,
+  // and how long it lasts (the engine caps these again: livebattle.js input, AIM_WAIT_MAX)
+  if (typeof m.aimMoment === "boolean") cmd.aimMoment = m.aimMoment;
+  if (finite(m.aimWait)) cmd.aimWait = clamp(m.aimWait, 0.75, 6);
   return cmd;
 }
 
@@ -315,6 +319,8 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     hostId = m.id;
     lastSnap = now();
     guest$.lastSeq = 0;
+    // the new host never heard my Auto / Manual aim switch (it is sent only when it changes): send it once more
+    for (const k of ["aimMoment", "aimWait"]) if (k in guest$.sentIn && !(k in guest$.pendingIn)) guest$.pendingIn[k] = guest$.sentIn[k];
     hooks.host(m.id);
   }
   /** Who runs the battle if the host is gone: the first member in joining order still heard (me included). */
@@ -368,7 +374,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     const p = guest$.pendingIn;
     const r = (v) => (v && typeof v === "object" ? { x: Math.round(v.x * 20) / 20, y: Math.round(v.y * 20) / 20 } : v == null ? null : v);
     const same = (a, c) => JSON.stringify(a) === JSON.stringify(c);
-    for (const k of ["move", "goTo", "aim", "hold"]) {
+    for (const k of ["move", "goTo", "aim", "hold", "aimMoment", "aimWait"]) {
       if (!(k in cmd)) continue;
       const v = r(cmd[k]);
       if (same(v, k in p ? p[k] : guest$.sentIn[k] === undefined ? null : guest$.sentIn[k])) continue; // (only what changed is sent)
@@ -383,7 +389,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     if (!force && now() - guest$.inAt < 1 / INPUT_HZ) return;
     guest$.inAt = now();
     guest$.pendingIn = {};
-    for (const k of ["move", "goTo", "aim", "hold"]) if (k in p) guest$.sentIn[k] = p[k];
+    for (const k of ["move", "goTo", "aim", "hold", "aimMoment", "aimWait"]) if (k in p) guest$.sentIn[k] = p[k];
     send({ t: "in", ...p });
   }
 

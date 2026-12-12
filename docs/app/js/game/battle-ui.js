@@ -32,8 +32,9 @@ import { FRAME, animatePortrait, composeCreature, icon } from "./render.js";
 import { feature } from "../prototype.js";
 import { icon as lineIcon } from "../icons.js";
 import { getGame, saveGame } from "./game.js";
+import { answerSwitch } from "./answersay.js";
 import { runLiveBattle } from "./livebattle-ui.js";
-import { startAdventure } from "./adventure-ui.js";
+import { startAdventure, savedRun } from "./adventure-ui.js";
 import { sheet as helpSheet } from "./info.js";
 import { feedFirst, hungryButton, hungrySignHtml } from "./hunger-ui.js";
 import { isHungry } from "./idle.js";
@@ -85,7 +86,7 @@ let folderList = []; // the Vocab page's folders ({uid, name}, in its order), fo
 /** The saved words, and how many of them the owner knows (remembered in the flashcards, or well
  * known from battles). The count is kept in the game, so friends' all-time battles can use it. The list
  * also notes which words the flashcards have due for review now (rules.js markDue), for "due" battles. */
-async function loadWords(game) {
+export async function loadWords(game) {
   let vocab = [];
   let log = {};
   try { vocab = await api("/vocab"); } catch { /* shown as zero words */ }
@@ -216,10 +217,12 @@ export function openWordChoice({ changed = () => {}, play = null } = {}) {
     if (rows) {
       const go = (uids) => { m.close(); if (play) play(uids); };
       wait.replaceWith(wordModePicker(game, changed, { vocab, folders: folderList, play: go }));
+      m.body.append(answerSwitch(game, saveGame)); // (Hear answers in a sentence: prototype answer_sentence, answersay.js)
       return;
     }
     wait.replaceWith(wordModePicker(game, changed, { vocab, folders: folderList }),
       h(`<p class="bt-words-note muted">Battles and fishing both ask these words.</p>`));
+    m.body.append(answerSwitch(game, saveGame));
   }).catch(() => { wait.textContent = t("Your words couldn't be loaded. Try again."); });
   return m;
 }
@@ -582,9 +585,28 @@ function adventureBlock(vocab, close) {
   if (!feature("adventure")) return null;
   const b = block("Adventure");
   const g = h(`<div class="gs-grid bt-two"></div>`);
-  const run = tile({ pic: "", name: "Willow falls", sub: "A run through the fog", open: () => startAdventure(vocab, { close }) });
+  const run = tile({ pic: "", name: "New run", sub: "A run through the fog", open: () => startAdventure(vocab, { close }) });
   run.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48);
   g.append(run);
+  const saved = savedRun();
+  if (saved) { // (stopped at a Waystone: carry on from there)
+    const on = tile({ pic: "", name: "Carry on", sub: "From the last Waystone", open: () => startAdventure(vocab, { close, resume: true }) });
+    on.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48);
+    g.prepend(on);
+  }
+  // the village gate on Lantern Cove's south side (the owner's pick, 2026-12-12): walk there and out; where the cove
+  // isn't open yet (habitat.js doesn't take it), the run starts straight away
+  const gate = tile({ pic: "", name: "Walk to the gate", sub: "Out through Lantern Cove", open: () => {
+    close();
+    const ask = { handled: false };
+    window.dispatchEvent(new CustomEvent("tamkeen-go-gate", { detail: ask }));
+    if (!ask.handled) startAdventure(vocab, { resume: !!savedRun() });
+  } });
+  gate.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48); // (as the run's own tiles; the Battle sheet redesign chat fits it to the new layout)
+  g.prepend(gate);
+  const book = tile({ pic: "", name: "Item book", sub: "Everything your runs have found", open: async () => { const { openItemBook } = await import("./advbook-ui.js"); openItemBook(getGame()); } });
+  book.querySelector(".gs-tile-pic").innerHTML = icon("adventure/ui/book", 48); // (the items art brief's book, 16 px drawn 3x)
+  g.append(book);
   b.append(g);
   return b;
 }

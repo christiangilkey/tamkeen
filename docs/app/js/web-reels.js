@@ -4,7 +4,7 @@
 // file, which plays in an ordinary <video>. Reels that only play to someone signed in to Instagram
 // (most with a song from Instagram's music library) can't be played or added here.
 
-import { webFetch } from "./native.js";
+import { NativeHttp, isNative, webFetch } from "./native.js";
 
 /** A JavaScript string literal starting at `at` (the opening quote), as its text. */
 function stringAt(text, at) {
@@ -59,6 +59,27 @@ export async function reelInfo(code) {
   return reelFromEmbed(await res.text(), code);
 }
 
+/** The reel's picture from its public embed page, whole, as a data: address ("" when the page has none), to be
+ *  shrunk into its cover (web/js/reelcover.js). The web app reads both through the go-between server; the phone app
+ *  with its own web requests (a page inside the app can't read Instagram's). Throws when Instagram can't be reached. */
+export async function reelCoverSource(code) {
+  let info;
+  if (isNative) {
+    const res = await NativeHttp.request({ url: `https://www.instagram.com/reel/${encodeURIComponent(code)}/embed/captioned/`, method: "GET",
+      responseType: "text", connectTimeout: 15000, readTimeout: 30000, headers: { "User-Agent": "Mozilla/5.0" } });
+    if (res.status === 404) return "";
+    if (res.status >= 400) throw new Error(`Instagram answered with an error (${res.status}).`);
+    info = reelFromEmbed(typeof res.data === "string" ? res.data : "", code);
+  } else {
+    info = await reelInfo(code);
+  }
+  const thumb = info ? info.thumb : "";
+  if (!/^https:\/\/[^/]+\.(cdninstagram\.com|fbcdn\.net)\//.test(thumb)) return "";
+  const { fetchWholeB64 } = await import("./transcribe-service.js");
+  // (Labelled a JPEG, which Instagram's stills are; the picture is read by its contents when it is shrunk.)
+  return `data:image/jpeg;base64,${await fetchWholeB64(thumb)}`;
+}
+
 /** Whether the server holding a video file answers at all (whatever it says): a request that can't connect fails. */
 async function fileAnswers(src) {
   if (navigator.onLine === false) return false;
@@ -87,6 +108,7 @@ export function webReelSurface() {
   let turn = 0;
   let address = "";
   let mended = false; // the video's download broke once on this reel and it was loaded again (see open)
+  let cover = "";     // the reel's own small picture, kept with it (reelcover.js): shown while Instagram is asked
   // "stopAt": pause by itself at the end of a tapped word, watched closely here (the screen hears the time only on
   // the video's own time updates, a few a second). `armed`: the video has been seen before that time since.
   let stopAt = 0;
@@ -110,7 +132,7 @@ export function webReelSurface() {
     for (const fn of hearers) fn(s);
   };
   /** Load the reel at `url`; `at` (seconds) carries on from there (a reel whose download broke: see open). */
-  async function start(url, at = 0) {
+  async function start(url, at = 0, picture = "") {
     const mine = ++turn;
     if (url !== address) mended = false;
     address = url;
@@ -118,7 +140,11 @@ export function webReelSurface() {
     error = "";
     why = "";
     ends = at ? ends : 0;
-    if (!at) video.removeAttribute("poster"); // (the last reel's picture would stay behind a reel that can't load)
+    if (!at) {
+      cover = picture || "";
+      if (cover) video.poster = cover;
+      else video.removeAttribute("poster"); // (the last reel's picture would stay behind a reel that can't load)
+    }
     stopWatching();
     video.removeAttribute("src");
     video.load();
@@ -139,13 +165,13 @@ export function webReelSurface() {
     }
     if (mine !== turn) return; // another reel was asked for meanwhile
     if (!info || !info.src) { error = "novideo"; tell(); return; }
-    video.poster = info.thumb || "";
+    video.poster = cover || info.thumb || ""; // (Instagram's own still may be refused inside another page)
     video.src = info.src;
     if (at) video.addEventListener("loadedmetadata", () => { if (mine === turn) video.currentTime = Math.min(at, video.duration || at); }, { once: true });
     video.play().catch(() => tell()); // a browser may want a tap first: the play button is there
   }
   return {
-    async open({ url, el }) {
+    async open({ url, el, poster = "" }) {
       video = document.createElement("video");
       video.playsInline = true;
       video.preload = "auto";
@@ -171,9 +197,9 @@ export function webReelSurface() {
       });
       video.onclick = () => (video.paused ? video.play().catch(() => {}) : video.pause());
       el.append(video);
-      await start(url);
+      await start(url, 0, poster);
     },
-    load: (url) => start(url),
+    load: (url, poster = "") => start(url, 0, poster),
     do(what, time = 0) {
       if (!video) return;
       if (what === "pause") video.pause();

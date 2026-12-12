@@ -6,6 +6,8 @@
 //   {type: "run", id, audio, language}        -> {type: "done", id, text, words: [{text, start, end}]} or {type: "error", id}
 // `audio` is 16 kHz mono (a Float32Array, at most 30 s: localstt.js cuts longer audio first).
 
+import { halveFrames } from "./localstt.js";
+
 const LIB = new URL("../vendor/transformers/transformers.min.js", import.meta.url).href;
 const MJS = new URL("../vendor/transformers/ort-wasm-simd-threaded.jsep.mjs", import.meta.url).href;
 const WASM = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/dist/ort-wasm-simd-threaded.jsep.wasm";
@@ -33,6 +35,7 @@ async function load(tier) {
       }
     },
   });
+  halveFrames(pipe.model);
   loaded = key;
 }
 

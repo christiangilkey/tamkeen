@@ -27,6 +27,7 @@ import { answerQuestion, markDue, pickQuestion } from "./rules.js";
 import { pondWords } from "./fishing.js";
 import { TIERS } from "./loot.js";
 import { getGame, saveGame, sfx } from "./game.js";
+import { answerPart } from "./answersay.js";
 import { amount, block, details, fact, fmt, row, switcher } from "./screenparts.js";
 import { openOrderCard } from "./ordercard.js";
 import { loopOf, planOf, setLoop, setPlan } from "./farmloop.js";
@@ -366,7 +367,7 @@ export function sayAnswer(q, vocab) {
   const v = (vocab || []).find((w) => String(w.uid || w.id) === String(q.uid));
   if (!v) return;
   if (!farmPlayer.said) farmPlayer.said = cardSayer(snippetPlayer().playSnippet, { popup: false }); // (never a popup over the play)
-  farmPlayer.said(v, "word").catch(() => {});
+  farmPlayer.said(v, answerPart(v, getGame())).catch(() => {}); // (the word, or its sentence: answersay.js)
 }
 
 // ---------- the farm's question card: a little scene, one word, then the action's own moment ----------

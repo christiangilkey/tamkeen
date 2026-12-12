@@ -46,16 +46,42 @@ export const FOLK = [
   { id: "boatbuilder", x: 464, y: 118, place: "cove", scene: "cove" },
   { id: "gardener", x: 270, y: 128, place: "cove", scene: "cove" },
   { id: "bellringer", x: 300, y: 80, place: "cove", scene: "cove" },
+  // Bix at the village gate on the cove's south side (prototype "adventure"; the owner's pick, 2026-12-12: "Bix
+  // guards"), behind the low wall beside the gate (glyphcove.js GATE.bix); the lines are the script's place
+  // "gate". Only while the gate is there (habitat.js folkHere, `adventure`).
+  { id: "diner1", x: 34, y: 122, place: "gate", scene: "cove", adventure: true },
+  // Lantern Cove alive (prototype "cove_life", the owner's Decision 5, 2026-12-12; `life`: only with it, habitat.js
+  // folk): Gus fishing from the sand at the beach's edge, his float in the shallows.
+  { id: "shorefisher", x: 522, y: 86, place: "cove", scene: "cove", act: "fish", life: true },
+  // Hettie with her basket, up and down the lane from the beach path to the square; Moss running round the well
+  // (`speed`: px a second, habitat.js folkTick) while Pebble hops beside it (the strip's two hop frames, as "dance").
+  { id: "basket", x: 120, y: 88, place: "cove", scene: "cove", walk: [60, 84, 290, 92], life: true },
+  { id: "child1", x: 168, y: 92, place: "cove", scene: "cove", walk: [160, 84, 232, 100], speed: 20, life: true },
+  { id: "child2", x: 216, y: 90, place: "cove", scene: "cove", act: "dance", phase: 0.3, life: true },
+];
+
+/** The Muffles met in Adventure (prototype "adventure"; WORLD-BIBLE 12.7, 12.8): Bix keeps the camp fire at the fog's
+ * edge and Kip sneaks out to it; the Quiet Market's Wayfarers are Hollin, Lark (Tuck's daughter) and Wick (his son).
+ * The Adventure screen speaks for them with lineFor and readLine, as the village does. `art`: the strip to draw. */
+export const ADV_FOLK = [
+  { id: "diner1", place: "camp", art: "diner1" },
+  { id: "villager1", place: "camp", art: "villager1" },
+  { id: "wayfarer", place: "caravan", art: "wayfarer" },
+  { id: "singer", place: "caravan", art: "singer" },
+  { id: "trader", place: "caravan", art: "trader" },
 ];
 
 /** Which frame of a Muffle's strip (tools/game_art/muffles.py POSES, 40 x 40 each) shows what. */
 export const POSE = {
   front: 0, frontWalk: [1, 2], side: 3, sideWalk: [4, 5], back: 6, backWalk: [7, 8],
   eat: [9, 10], cook: [11, 12], lute: [13, 14], dance: [15, 16],
+  fish: [9, 10], catch: [11, 12], // (Gus's own strip, muffle/shorefisher.png: the line out, the float bobbing; a fish pulled up)
   tell: [1, 2], // (the elder's own strip, muffle/elder.png: 0 standing, 1-2 telling a story with his staff and mitten)
 };
 /** How long each frame of a busy Muffle lasts (ms). */
-export const ACT_MS = { eat: 900, cook: 380, lute: 320, dance: 420, tell: 650 };
+export const ACT_MS = { eat: 900, cook: 380, lute: 320, dance: 420, tell: 650, fish: 600, catch: 250 };
+/** How often a fisher pulls up a fish (ms), and for how long it wriggles on the line. */
+export const FISH_CYCLE = 11000, FISH_PULL = 1500;
 /** The frame a Muffle shows at time `now` (ms) and which way it faces (1 right, -1 left): busy with its `act`; walking
  * (`move`: {dx, dy}, the way it is going) side on, away or towards you, a step every 180 ms; else standing, facing you. */
 export function poseOf(f, now, move = null) {
@@ -63,6 +89,7 @@ export function poseOf(f, now, move = null) {
   if (f.act && POSE[f.act]) {
     const k = Math.floor(t / ACT_MS[f.act]);
     if (f.act === "dance") return { frame: POSE.dance[k % 2], dir: k % 4 === 3 ? -1 : 1 }; // (it turns as it dances)
+    if (f.act === "fish" && t % FISH_CYCLE >= FISH_CYCLE - FISH_PULL) return { frame: POSE.catch[Math.floor(t / ACT_MS.catch) % 2], dir: 1 }; // (now and then a fish)
     return { frame: POSE[f.act][k % 2], dir: 1 };
   }
   if (move && (move.dx || move.dy)) {
@@ -151,11 +178,13 @@ export function readLine(line, known, lang, seen = null) {
 export const lineWords = (line, lang) => wordRanges(String(line), lang).map(([from, to]) => String(line).slice(from, to));
 
 /** The script's lines a Muffle may say now in this language: its place's (anyone's) and its own, that fit the moment
- * (`ctx`: muffle-script.js fits), in the script's order. */
+ * (`ctx`: muffle-script.js fits), in the script's order. With `ctx.voices` (prototype muffle_voices, WORLD-BIBLE 7.5)
+ * only its own: every Muffle has its own character, and each shared line went to the one whose voice fits it. */
 export function linesFor(folk, lang, ctx = {}) {
   const out = [];
   for (const e of SCRIPT) {
     if (e.place !== folk.place || (e.who !== "anyone" && e.who !== folk.id)) continue;
+    if (ctx.voices && e.who === "anyone") continue; // (prototype muffle_voices: every line is one Muffle's own, in its voice)
     if (typeof e[lang] !== "string" || (e.langs && !e.langs.includes(lang)) || !fits(e.when, ctx)) continue;
     out.push(e[lang]);
   }

@@ -1,0 +1,129 @@
+// How two grounds meet on a battle map: the rule table and the blend, for every map that draws its ground through
+// battlemap.drawCorners (battles, Adventure, the habitat, the pond, the farm). The areas team's file.
+//
+// The dual grid draws each ground in a cell with the corners it holds, its outline rounded off; under them all lies
+// the map's base ground. Where two grounds each lying straight on the base meet (wet sand by a rock pool, mud by grass,
+// dirt by mud), neither covers the gap between their rounded edges, so the base showed through as a thin line of sand
+// (or grass) that belongs to neither: the owner, 2026-12-12, "a helper system which makes things blend normally via
+// their proximity". The rule: in each cell, the lowest natural ground there (the first drawn after the base) runs under
+// the other natural grounds in the cell: it is drawn with every corner any of them holds, its own rounded edge tile
+// where the base really is at a corner (so the base shows only at its own tiles: a real beach stays) and its fill where
+// none is. The others keep their own outlines over it. Drawing only: where creatures walk and what each tile is never
+// change. The lowest is the background ground (land before water, sand before grass before mud), so water never
+// spreads and no ground swells into another's shape; the fill follows the grounds' outline, not the cell's square.
+//
+// A pair rule (PAIRS) can name another ground to run under its partner (a spring in a pool lies in the pool's water,
+// not on the grass), with what lies under that ground in its own stack. Built grounds (walls, floors, fences, bridges:
+// they meet square, no gap), see-through overlays (tall grass, flowers, shadow) and the high ground (its cliff face)
+// never run under anything and don't count.
+//
+// battlemap.drawCorners calls joinCell(map, out, chains) last; `chains` its four corners' stacks, bottom to top.
+// tests/js/groundjoin.test.mjs: every ground has a KIND (a new ground without one fails), every PAIRS entry names
+// real grounds, and no map shows its base between two grounds.
+
+/** Every ground's kind. ground: natural, rounded, may run under others. built: square-edged, meets square. overlay:
+ * see-through, drawn over what is under it (filling a cell with it would veil or tuft the whole cell). raised: a
+ * ground with a face (the high ground's cliff), which must keep its own outline. */
+export const KIND = {
+  // natural grounds
+  grass: "ground", dirt: "ground", sand: "ground", snow: "ground", ash: "ground", cave_floor: "ground", forest_floor: "ground",
+  mud: "ground", ice: "ground", moss_grass: "ground", roots: "ground", cobbles: "ground", coals: "ground", lava: "ground",
+  shallows: "ground", deep_water: "ground", spring: "ground", river_stones: "ground", falls_pool: "ground",
+  current_s: "ground", current_e: "ground",
+  // the Adventure areas' own grounds (advareas GROUND, added through battlemap.addGround once drawn)
+  wet_sand: "ground", shingle: "ground", rock_pool: "ground", kelp_bed: "ground", cooled_crust: "ground", mineral_pool: "ground",
+  peat: "ground", tarn_shallows: "ground", still_pool: "ground", marsh: "ground", black_water: "ground", flooded_floor: "ground",
+  broken_flags: "ground", rubble: "ground", scorched_floor: "ground", parchment_floor: "ground", ink_pool: "ground",
+  packed_earth: "ground", worn_steps: "ground", drain_grate: "ground", rails: "ground",
+  heather: "overlay", crystal_floor: "overlay", glow_moss: "overlay", reed_bed: "overlay",
+  boardwalk: "built", timber_floor: "built", ink_boards: "built", shelf_wall: "built",
+  slate_shelf: "raised", ore_rock: "raised",
+  // built
+  wall: "built", fort_wall: "built", dungeon_wall: "built", house_wall: "built", hall_wall: "built", cracked_wall: "built",
+  fence: "built", bridge: "built", bridge_v: "built", wood_floor: "built", stone_floor: "built", carpet: "built",
+  farmland: "built", wheat: "built", fountain: "built", spikes: "built",
+  // see-through, over what lies under
+  tall_grass: "overlay", flowers: "overlay", shadow: "overlay", crystals: "overlay",
+  // with a face
+  high: "raised",
+};
+
+/** Which natural ground is the background, first to last: where two meet, the earlier runs under the later (the
+ * later is the patch lying on it: a pool in the sand, a rock in the pool, mud in the grass). Every natural ground has
+ * a place here (the test fails on one without). */
+export const BACK = [
+  "cave_floor", "ash", "scorched_floor", "snow", "sand", "wet_sand", "parchment_floor", "dirt", "packed_earth", "cooled_crust", "rubble",
+  "grass", "moss_grass", "forest_floor", "roots", "mud", "peat", "marsh", "ink_pool",
+  "shallows", "tarn_shallows", "still_pool", "flooded_floor", "rock_pool", "kelp_bed", "falls_pool", "current_s", "current_e",
+  "deep_water", "black_water", "spring", "mineral_pool", "ice", "river_stones", "shingle",
+  "cobbles", "broken_flags", "worn_steps", "drain_grate", "rails", "coals", "lava",
+];
+const BACK_AT = Object.fromEntries(BACK.map((id, k) => [id, k]));
+
+/** Pairs that meet in a special way, keyed "a|b" (sorted). `under`: which of the two runs under the other when both
+ * are in a cell (in place of "most corners"). */
+export const PAIRS = {
+  "deep_water|spring": { under: "deep_water" }, // (a spring in a pool: the pool's water round it, not the grass)
+  "shallows|spring": { under: "shallows" },
+  "ash|cobbles": { under: "cobbles" }, // (the Old fort's scorched patches lie on its cobbled yard, rounded; not the yard on ash)
+};
+const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+const kindOf = (id, map) => KIND[id] || (map && map.groundKinds && map.groundKinds[id]) || null;
+
+/**
+ * The blend for one cell: `layers` what drawCorners would draw there (bottom to top, { terrain, mask, fill }),
+ * `chains` the four corners' stacks (bottom to top, the base first). Returns the layers to draw (a new list, the same
+ * order; the same list where nothing changes).
+ */
+export function joinCell(map, layers, chains) {
+  if (!layers || layers.length < 3) return layers;
+  const base = map.base;
+  const natural = (l) => l.terrain !== base && kindOf(l.terrain, map) === "ground" && BACK_AT[l.terrain] != null;
+  if (layers.filter(natural).length < 2) return layers;
+  let out = layers.map((l) => ({ ...l }));
+  const of = (id) => out.find((l) => l.terrain === id);
+  // which of two runs under the other: a pair rule's, else the earlier in BACK
+  const under = (a, b) => { const p = PAIRS[pairKey(a, b)]; return p && (p.under === a || p.under === b) ? p.under : BACK_AT[a] <= BACK_AT[b] ? a : b; };
+  // the natural grounds drawn background first, each run of them between other layers sorted on its own (never past a
+  // wall, a floor, a fountain or an overlay); not where a corner's own stack says otherwise (deep water on shallows
+  // agrees; a painted patch that doesn't keeps its order)
+  for (let s0 = 0; s0 < out.length; s0++) {
+    if (!natural(out[s0])) continue;
+    let s1 = s0;
+    while (s1 + 1 < out.length && natural(out[s1 + 1])) s1++;
+    if (s1 > s0) {
+      const want = out.slice(s0, s1 + 1).sort((x, y) => (under(x.terrain, y.terrain) === x.terrain ? -1 : 1));
+      const at = (id) => want.findIndex((l) => l.terrain === id);
+      const agrees = (chains || []).every((c) => { const ids = c.filter((id) => at(id) >= 0); return ids.every((id, k) => k === 0 || at(ids[k - 1]) < at(id)); });
+      if (agrees) out.splice(s0, want.length, ...want);
+    }
+    s0 = s1;
+  }
+  // along each side of the cell, two different grounds at its two corners: the one that runs under (above) takes both
+  // corners. Decided by those two alone, so the cell across that side makes the same choice: one colour all along the
+  // gap, no step where two cells meet. (Where a corner's stack keeps the other drawn first, that one takes them: a
+  // ground drawn later would cover the other.)
+  const pos = (id) => out.findIndex((l) => l.terrain === id);
+  const tops = (chains || []).map((c) => { for (let k = c.length - 1; k >= 0; k--) if (natural({ terrain: c[k] })) return c[k]; return null; });
+  if (tops.length === 4) for (const [i, j] of [[0, 1], [2, 3], [0, 2], [1, 3]]) {
+    const a = tops[i], b = tops[j];
+    if (!a || !b || a === b) continue;
+    let low = under(a, b);
+    const high = low === a ? b : a;
+    if (pos(low) < 0 || pos(high) < 0) continue;
+    if (pos(low) > pos(high)) low = high;
+    of(low).mask |= (1 << i) | (1 << j);
+  }
+  // inside a cell where no corner is the base, the first natural ground drawn runs under all the others (only the
+  // middle is left to show). Where the base is at a corner, its middle is the base's: left as it is.
+  if (!chains || chains.length !== 4 || chains.some((c) => !c.length || c[c.length - 1] === base)) return out;
+  const first = out.find((l) => l.terrain !== base);
+  if (!first || !natural(first)) return out;
+  for (const l of out) if (natural(l)) first.mask |= l.mask;
+  return out;
+}
+
+/** The grounds a map holds that have no kind (the test fails on any: a new ground must say how it meets others). */
+export function unkinded(ids, map = null) {
+  return [...new Set(ids)].filter((id) => !kindOf(id, map));
+}

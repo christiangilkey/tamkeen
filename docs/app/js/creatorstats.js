@@ -60,6 +60,32 @@ export function cleanStats(raw) {
     storage_bytes: buckets.reduce((sum, b) => sum + b.bytes, 0), buckets, tables };
 }
 
+/** What creator_visitors answered (supabase/v25-anonymous-count.sql), made safe to show, or null when there is none
+ *  (a database without v25). Whole numbers only; `days` newest first, at most 14. */
+export function cleanVisitors(raw) {
+  if (!raw || typeof raw !== "object" || !("online_not_signed_in" in raw)) return null;
+  const n = (v) => whole(v, 100000000);
+  const days = (Array.isArray(raw.days) ? raw.days : [])
+    .filter((d) => d && /^\d{4}-\d{2}-\d{2}$/.test(String(d.day)))
+    .map((d) => ({ day: String(d.day), not_signed_in: n(d.not_signed_in), sync_only: n(d.sync_only) }))
+    .sort((a, b) => (a.day < b.day ? 1 : -1)).slice(0, 14);
+  return { online_signed_in: n(raw.online_signed_in), online_not_signed_in: n(raw.online_not_signed_in), online_sync_only: n(raw.online_sync_only),
+    today_signed_in: n(raw.today_signed_in), today_not_signed_in: n(raw.today_not_signed_in), today_sync_only: n(raw.today_sync_only), days };
+}
+
+/** People online now: everyone, signed in to Friends and not. `visitors` null (no v25): only the signed-in. */
+export function onlineNow(stats, visitors) {
+  const signedIn = stats ? stats.online : 0;
+  const without = visitors ? visitors.online_not_signed_in + visitors.online_sync_only : 0;
+  return { all: signedIn + without, signedIn, without, known: !!visitors };
+}
+
+/** "3 Dec": a day of the daily figures, as it is shown. */
+export function dayText(day) {
+  const d = new Date(`${day}T12:00:00Z`);
+  return Number.isFinite(d.getTime()) ? d.toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" }) : day;
+}
+
 /** The lines the app can fill in: [{ id, label, used, limit, unit, note }]. `note` says what a figure is when it is
  *  an estimate. The order is the order on screen. */
 export function meters(stats, plan = "free") {

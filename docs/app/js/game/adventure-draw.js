@@ -6,62 +6,218 @@
 // Art (game-art/adventure/, hand-drawn in Aseprite on Resurrect 64, game/art-src/adventure/):
 //   foes/<kind>/<anim>.png   square frames side by side: idle, move, warn, attack, hurt, leave
 //   things/waystone.png      dormant, then lit (frames side by side); things/satchel.png closed, open
+//   fx/waystone_beam.png     the lit Waystone's beam: 4 frames of 16x96, a loop, rising from the stone's top
 //   letters.png              the six loose letters, one frame each; shield.png the shield's loop
+//   fx/*.png                 the foes' marks on the ground (ink puddles, brambles, moss tufts), the Page wisp's paper
+//                            dart, and the great falls' spray and rainbow: square cells side by side, 120 ms a frame
 
 import { FOES } from "./advfoes.js";
+import { POP_S } from "./advbattle.js";
+import { hazardDrawer } from "./advhazards-draw.js";
+import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
+import { seen as chestSeen } from "./advchests.js";
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
-  moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b" };
+  moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
+  orange: "#fb6b1d", grey: "#9babb2", greyDark: "#625565" };
+/** An element's colour (an orb's, a mark's). */
+const ELEMENT = { grove: "#91db69", ember: "#fb6b1d", tide: "#4d9be6", spark: "#f9c22b", stone: "#ab947a", dusk: "#a884f3", plain: "#c7dcd0" };
 const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
 
 /** The drawing helpers, made once per battle screen: `ctx` its canvas, `want(file)` its picture loader (null until in),
  * `bossFrame(view, now)` its raid boss picture (for the guardian). */
-export function advDrawer({ ctx, want, bossFrame }) {
+export function advDrawer({ ctx, want, bossFrame, foes = null }) {
+  let shieldSince = null; // when this screen first drew the shield up (its rise plays from then)
+  const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
   const strip = (file) => { const img = want(file); return img ? { img, n: Math.max(1, Math.round(img.width / img.height)), size: img.height } : null; };
-  for (const kind of Object.keys(FOES)) for (const anim of ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); // (asked for early)
-  want("adventure/things/waystone.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
+  // The foes' pictures: asked for at the first frame drawn, not here. The screen shows once every picture asked for here
+  // has come or is known to be missing, and a missing one is known only after 8.6 s of retries (render.js RETRY_MS), so
+  // a foe without its art yet (most of the 35, and any without a move strip, like the Page wisp) held the arena black
+  // for the whole 6 s wait (render.js HOLD_MS). Only the foes this area sends (`foes`); any other is asked for when drawn.
+  let foesAsked = false;
+  const askFoes = () => { foesAsked = true; for (const kind of foes || Object.keys(FOES)) for (const anim of ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); };
+  want("adventure/things/waystone.png"); want("adventure/fx/waystone_beam.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
+  for (const k of ["rise", "pop", "ripple"]) want(`adventure/shield_${k}.png`);
+  want("battle/terrain/decal_fairy_ring.png"); want("battle/terrain/prop_bramble_tunnel.png"); // (the secrets)
+  for (const p of ["footbridge", "footbridge_v", "lily_pad_big", "log_bridge", "floating_log", "paper_nest"]) want(`battle/terrain/prop_${p}.png`); // (crossings, marks)
+  for (const p of ["ink_trail", "pinned_page"]) want(`battle/terrain/decal_${p}.png`);
+  for (const p of ["ink_puddle", "bramble", "bramble_wither", "moss_tuft", "moss_tuft_mine", "paper_dart", "spray", "rainbow", "firefly"]) want(`adventure/fx/${p}.png`);
+  const FRAME = 120; // ms: the fx strips' pace
+  let hazards = null; // (the areas team's: each area's hazard, its warnings first. Made at its first use, so its pictures
+  const hz = () => hazards || (hazards = hazardDrawer({ ctx, want })); // load while the run goes on and never hold the arena back)
+  const secretDraw = (t) => (t && !t.hidden && SECRET_DRAW[t.kind]) || null; // (the areas team's: secrets after Willow falls)
 
   /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
   function ground(v, now) {
+    if (!foesAsked) askFoes();
     const adv = v.adv;
     if (!adv) return;
-    for (const r of adv.rings) {
+    if (adv.hazard) hz().ground(adv.hazard, now);
+    for (const t of adv.things) { const d = secretDraw(t); if (d && d.layer === "under") d.draw(ctx, t, now, want); }
+    const trail = want("battle/terrain/decal_ink_trail.png"); // an Inkling's drips, ending in a blot under a satchel
+    for (const p of adv.trails || []) {
+      if (trail) ctx.drawImage(trail, p.v * 16, 0, 16, 16, p.x - 8, p.y - 8, 16, 16);
+      else { ctx.fillStyle = rgba(R64.inkPool, 0.7); ctx.fillRect(p.x - 2, p.y - 1, 4, 3); }
+    }
+    const log = want("battle/terrain/prop_floating_log.png"); // logs floating down the river (under the bridges), bobbing
+    for (const g of adv.logs || []) {
+      const fi = Math.floor((now + g.id * 170) / 450) % 2;
+      if (log) ctx.drawImage(log, fi * 32, 0, 32, 16, Math.round(g.x - 16), Math.round(g.y - 8), 32, 16);
+      else { ctx.fillStyle = "#6e4c30"; ctx.fillRect(Math.round(g.x - 14), Math.round(g.y - 4), 28, 8); }
+    }
+    for (const c of adv.crossings || []) { // footbridges (a rocking frame), the log bridge, big lily pads (tipping left or right)
+      const [file, w, h, fi] = c.kind === "pad" ? ["lily_pad_big", 24, 16, c.tip < 0 ? 1 : c.tip > 0 ? 2 : 0]
+        : c.kind === "bridge_v" ? ["footbridge_v", 16, 48, c.rock ? 1 : 0] : c.kind === "log" ? ["log_bridge", 64, 16, 0] : ["footbridge", 48, 16, c.rock ? 1 : 0];
+      const img = want(`battle/terrain/prop_${file}.png`);
+      if (img) ctx.drawImage(img, fi * w, 0, w, h, Math.round(c.x - w / 2), Math.round(c.y - (c.kind === "log" ? 7 : h / 2)), w, h); // (the log's walkable top: rows 3-11)
+      else { ctx.fillStyle = c.kind === "pad" ? R64.moss : "#966c6c"; ctx.fillRect(Math.round(c.x - w / 2), Math.round(c.y - h / 2), w, h); }
+    }
+    for (const t of adv.things) { // a fairy ring: plain moss while its Puffcap keeps it, glowing teal once it heals (48x32 cells)
+      if (t.kind !== "fairy") continue;
+      const img = want("battle/terrain/decal_fairy_ring.png");
+      if (img) ctx.drawImage(img, t.open ? 48 : 0, 0, 48, 32, Math.round(t.x) - 24, Math.round(t.y) - 16, 48, 32);
+      else { ctx.strokeStyle = rgba(t.open ? R64.tealHi : R64.mossHi, 0.8); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(t.x, t.y, t.r, t.r * 0.6, 0, 0, Math.PI * 2); ctx.stroke(); }
+      if (t.open) { ctx.fillStyle = rgba(R64.tealPale, 0.08 + 0.05 * Math.sin(now / 400)); ctx.beginPath(); ctx.ellipse(t.x, t.y, t.r, t.r * 0.6, 0, 0, Math.PI * 2); ctx.fill(); }
+    }
+    const time = adv.time || 0;
+    for (const r of adv.rings) { // a Puffcap's moss ring: a soft wash ringed with tufts (teal: the one that heals you)
+      const tuft = want(`adventure/fx/${r.mine ? "moss_tuft_mine" : "moss_tuft"}.png`);
       ctx.save();
-      ctx.fillStyle = rgba(r.mine ? R64.tealHi : R64.moss, 0.22 + 0.05 * Math.sin(now / 300));
+      ctx.fillStyle = rgba(r.mine ? R64.tealHi : R64.moss, (tuft ? 0.14 : 0.22) + 0.05 * Math.sin(now / 300));
       ctx.strokeStyle = rgba(r.mine ? R64.tealPale : R64.mossHi, 0.7);
       ctx.lineWidth = 2;
       ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.fill(); if (!tuft) ctx.stroke();
       ctx.restore();
+      if (tuft) {
+        const n = Math.max(6, Math.round((Math.PI * 2 * r.r) / 13));
+        for (let i = 0; i < n; i++) { const ang = (i / n) * Math.PI * 2; ctx.drawImage(tuft, ((i + r.id) % 4) * 16, 0, 16, 16, Math.round(r.x + Math.cos(ang) * r.r) - 8, Math.round(r.y + Math.sin(ang) * r.r) - 12, 16, 16); }
+      }
     }
-    for (const p of adv.puddles) {
+    const pool = want("adventure/fx/ink_puddle.png");
+    for (const p of adv.puddles) { // an Inkling's puddle: the splash, wet (a violet glint now and then), drying at the end
+      if (pool) {
+        const age = time - (p.at ?? time), left = p.until - time;
+        const fi = left < 0.6 ? 3 : age < FRAME / 1000 ? 0 : Math.floor((now + p.id * 300) / 700) % 3 === 2 ? 2 : 1;
+        ctx.drawImage(pool, fi * 32, 0, 32, 32, Math.round(p.x) - 16, Math.round(p.y) - 12, 32, 32);
+        continue;
+      }
       ctx.fillStyle = rgba(R64.inkPool, 0.75);
       ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, p.r, p.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = rgba(R64.violet, 0.35);
       ctx.fillRect(Math.round(p.x - p.r / 3), Math.round(p.y + 1), 3, 1);
     }
-    for (const b of adv.brambles) {
+    const piece = want("adventure/fx/bramble.png"), wither = want("adventure/fx/bramble_wither.png");
+    for (const b of adv.brambles) { // a Thornhog's roll: a bramble every 7 px, crumbling in its last moments
       const len = Math.hypot(b.x1 - b.x0, b.y1 - b.y0), n = Math.max(1, Math.floor(len / 7));
+      const going = b.until - time < 0.36 ? Math.min(2, Math.floor((0.36 - (b.until - time)) / 0.12)) : -1;
       for (let i = 0; i <= n; i++) {
         const k = i / n, x = Math.round(b.x0 + (b.x1 - b.x0) * k), y = Math.round(b.y0 + (b.y1 - b.y0) * k);
+        if (going >= 0 && wither) { ctx.drawImage(wither, going * 16, 0, 16, 16, x - 8, y - 12, 16, 16); continue; }
+        if (piece) { ctx.drawImage(piece, ((i + b.id) % 4) * 16, 0, 16, 16, x - 8, y - 12, 16, 16); continue; }
         ctx.fillStyle = R64.bramble; ctx.fillRect(x - 2, y - 2, 4, 3);
         ctx.fillStyle = (i % 2) ? R64.brambleHi : "#676633"; ctx.fillRect(x - 1 + (i % 3) - 1, y - 3, 2, 1);
       }
     }
+    for (const c of adv.clouds || []) { // a foe's cloud (slows the moves): a grey wash with drifting puffs, thinning as it ends
+      const fade = Math.min(1, (c.until - time) / 0.6);
+      ctx.fillStyle = rgba(R64.grey, 0.22 * fade);
+      ctx.beginPath(); ctx.ellipse(c.x, c.y, c.r, c.r * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < 5; i++) {
+        const ang = (i / 5) * Math.PI * 2 + now / 2400 + c.id, rr = c.r * 0.55;
+        ctx.fillStyle = rgba(i % 2 ? R64.grey : R64.sand, 0.3 * fade);
+        ctx.beginPath(); ctx.arc(Math.round(c.x + Math.cos(ang) * rr), Math.round(c.y + Math.sin(ang) * rr * 0.7), c.r * 0.3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    for (const fi of [...(adv.fires || []), ...(adv.patches || []).map((q) => ({ ...q, mine: true }))]) { // fire on the ground (a foe's; an item's, teal-edged: it burns foes): a scorched patch with flickering tongues
+      const fade = Math.min(1, (fi.until - time) / 0.5);
+      ctx.fillStyle = rgba(R64.inkPool, 0.45 * fade);
+      ctx.beginPath(); ctx.ellipse(fi.x, fi.y, fi.r, fi.r * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+      if (fi.mine) { ctx.strokeStyle = rgba(R64.tealHi, 0.6 * fade); ctx.lineWidth = 1; ctx.stroke(); }
+      const n = Math.max(3, Math.round(fi.r / 5));
+      for (let i = 0; i < n; i++) {
+        const ang = (i / n) * Math.PI * 2 + fi.id, rr = fi.r * (0.3 + ((i * 37) % 10) / 16);
+        const fx0 = Math.round(fi.x + Math.cos(ang) * rr), fy0 = Math.round(fi.y + Math.sin(ang) * rr * 0.6);
+        const tall = 3 + ((Math.floor(now / 110) + i) % 3);
+        ctx.fillStyle = rgba((Math.floor(now / 110) + i) % 2 ? R64.gold : R64.orange, fade);
+        ctx.fillRect(fx0 - 1, fy0 - tall, 2, tall);
+      }
+    }
+  }
+
+  /** Over the props and creatures: fireflies, the Page wisps' paper darts in flight, the great falls' spray and its
+   * rainbow. */
+  function fx(v, now, calm = false) {
+    const adv = v.adv;
+    if (!adv) return;
+    const fly = want("adventure/fx/firefly.png");
+    if (fly) adv.glow.forEach((g, i) => { // (a few at a time: each drifts in a slow loop and rests unlit for a while; still, lit, with reduce motion)
+      const ph = i * 2.39, cyc = (now / 1000 + ph * 3) % 14;
+      if (!calm && cyc > 9) return;
+      const x = calm ? g.x : g.x + Math.cos(now / 2300 + ph) * 14 + Math.sin(now / 900 + ph) * 3;
+      const y = calm ? g.y - 8 : g.y - 8 + Math.sin(now / 1700 + ph) * 8;
+      ctx.drawImage(fly, (calm ? 2 : Math.floor(now / FRAME + i) % 4) * 4, 0, 4, 4, Math.round(x) - 2, Math.round(y) - 2, 4, 4);
+    });
+    const dart = want("adventure/fx/paper_dart.png");
+    for (const z of v.zones || []) { // (a fan of darts flies the length of each line once it lands)
+      if (z.move !== "paper_cuts" || z.kind !== "line" || !z.landed) continue;
+      const k = (z.t - z.warn) / 0.3;
+      if (k > 1) continue;
+      const x = z.x + z.dx * z.len * k, y = z.y + z.dy * z.len * k;
+      ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(Math.atan2(z.dy, z.dx));
+      if (dart) ctx.drawImage(dart, (calm ? 0 : Math.floor(now / FRAME) % 2) * 8, 0, 8, 8, -4, -4, 8, 8);
+      else { ctx.fillStyle = R64.sand; ctx.fillRect(-4, -1, 8, 2); }
+      ctx.restore();
+    }
+    for (const z of v.zones || []) { // a foe's orb: a glowing ball in its element's colour, drifting after the creature
+      if (z.kind !== "orb" || z.waiting) continue;
+      const col = ELEMENT[z.element] || R64.violet, pulse = 0.5 + 0.5 * Math.sin(now / 90);
+      const x = Math.round(z.x), y = Math.round(z.y);
+      ctx.fillStyle = rgba(col, 0.25 + 0.15 * pulse);
+      ctx.beginPath(); ctx.arc(x, y, z.r + 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = R64.ink;
+      ctx.beginPath(); ctx.arc(x, y, z.r * 0.7 + 1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(x, y, z.r * 0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(x - 2, y - 2, 2, 2);
+      if (!z.landed) { ctx.strokeStyle = rgba(R64.red, 0.8); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); ctx.stroke(); } // (still arming)
+    }
+    const f = adv.falls;
+    if (!f) return;
+    const bow = want("adventure/fx/rainbow.png"), spray = want("adventure/fx/spray.png");
+    if (bow) ctx.drawImage(bow, Math.round(f.x) + 44 - 32, Math.round(f.y) + 34 - 32); // (by day, in the spray over the pool, beside the falls, not over the cave)
+    if (spray) for (const [dx, off] of [[-14, 0], [0, 2], [14, 4]]) ctx.drawImage(spray, (calm ? off : (Math.floor(now / FRAME) + off) % 6) * 32, 0, 32, 32, Math.round(f.x + dx) - 16, Math.round(f.y) - 18, 32, 32);
   }
 
   /** Each standing thing, in its place among the props and creatures (livebattle-ui sorts them by y). */
   function things(v, put, seen) {
     const adv = v.adv;
     if (!adv) return;
-    for (const t of adv.things) if (seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t);
+    for (const t of adv.things) {
+      if (t.kind === "fairy" || t.kind === "falls" || t.hidden) continue;
+      const d = secretDraw(t);
+      if (d && d.layer !== "things") continue; // (drawn with the ground)
+      if (d || seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t); // (a chain's markers spread wide: always sorted in)
+    }
     for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
+    for (const n of adv.nests || []) if (seen(n.x - 24, n.y - 64, n.x + 24, n.y + 8)) put(n.y + 0.5, 13, n); // (just after its tree)
     for (const f of adv.foes) { const s = (f.size || 32) / 2 + 8; if (seen(f.x - s, f.y - s * 2, f.x + s, f.y + 8)) put(f.y, 10, f); }
   }
   function drawThing(k, o, now, v) {
     if (k === 10) foe(o, now, v);
     else if (k === 11) thing(o, now, v);
     else if (k === 12) drop(o, now);
+    else if (k === 13) nest(o);
+  }
+  /** A paper nest in its willow (still, shaking) with the pages pinned to the trunk; fallen, at the tree's foot. */
+  function nest(n) {
+    const x = Math.round(n.x), y = Math.round(n.y);
+    const pin = want("battle/terrain/decal_pinned_page.png");
+    if (pin) for (const p of n.pages || []) ctx.drawImage(pin, p.v * 8, 0, 8, 8, x - 4 + p.dx, y - 18 + p.dy, 8, 8); // (on the trunk)
+    const img = want("battle/terrain/prop_paper_nest.png");
+    if (!img) return;
+    if (n.state === "fallen") ctx.drawImage(img, 48, 0, 24, 24, x + 2, y - 18, 24, 24);
+    else ctx.drawImage(img, n.state === "shaking" ? 24 : 0, 0, 24, 24, x - 12, y - 64 + 8, 24, 24); // (in the canopy: the willow's top-left + 12, 8)
   }
 
   function shadow(x, y, rx, ry = rx * 0.3) {
@@ -73,28 +229,83 @@ export function advDrawer({ ctx, want, bossFrame }) {
    * crouch, its level and health once it is the one being fought. Beaten: a local fades running home, a making bursts. */
   function foe(f, now, v) {
     const x = Math.round(f.x), y = Math.round(f.y);
+    if (f.hidden) { mound(f, now); return; } // (burrowed or still: only a hint of it shows)
     if (f.boss) { guardian(f, now); return; }
     const info = FOES[f.kind] || {};
     const size = f.size || 32;
-    const lift = f.fly ? 10 + Math.round(Math.sin(now / 260 + f.id) * 2) : 0;
-    if (f.leaving && f.making) { burst(f, now); return; }
+    const lift = (f.fly ? 10 + Math.round(Math.sin(now / 260 + f.id) * 2) : 0) + (f.hop || 0);
+    // Beaten: a leave strip plays across the foe's last moment when it is drawn; without one, a making bursts into
+    // letters and a local fades as it runs home.
+    const leaveArt = f.leaving ? strip(`adventure/foes/${f.kind}/leave.png`) : null;
+    if (f.leaving && f.making && !leaveArt) { burst(f, now); return; }
     ctx.save();
-    if (f.leaving) ctx.globalAlpha = 1 - f.leaveT;
+    if (f.leaving) ctx.globalAlpha = leaveArt ? Math.min(1, (1 - f.leaveT) / 0.3) : 1 - f.leaveT;
+    else if (f.mark === "faded") ctx.globalAlpha = 0.35 + 0.1 * Math.sin(now / 160); // (a Dusk crown between its attacks)
+    if (f.mark === "statue" && !f.leaving) ctx.filter = "grayscale(1) brightness(0.8)"; // (a gargoyle keeping still)
     shadow(x, y, size * 0.32);
-    const anim = f.hurt ? "hurt" : f.act ? (f.act.t < 0.8 ? "warn" : "attack") : f.moving ? "move" : "idle";
-    const art = strip(`adventure/foes/${f.kind}/${anim}.png`) || (anim !== "idle" ? strip(`adventure/foes/${f.kind}/idle.png`) : null);
-    const crouch = f.act && f.act.t < 0.8 ? Math.round(Math.sin(now / 45) * 1) : 0;
+    const warnEnd = f.act ? f.act.warnEnd || 0.8 : 0;
+    const warning = !!f.act && f.act.t < warnEnd;
+    const anim = f.leaving ? "leave" : f.hurt ? "hurt" : f.act ? (warning ? "warn" : "attack") : f.moving ? "move" : "idle";
+    const own = leaveArt || strip(`adventure/foes/${f.kind}/${anim}.png`); // its own strip, or idle in its place
+    const art = own || (anim !== "idle" ? strip(`adventure/foes/${f.kind}/idle.png`) : null);
+    const crouch = warning ? Math.round(Math.sin(now / 45) * 1) : 0;
     ctx.translate(x + crouch, y - lift);
     if (f.face > 0) ctx.scale(-1, 1);
     if (art) {
-      const i = anim === "idle" || anim === "move" ? Math.floor(now / 150) % art.n : Math.min(art.n - 1, Math.floor((f.act ? f.act.t : 0.5) * art.n));
+      // idle and move loop; the others play once across their own moment: the warning, the strike after it, the
+      // flinch, the leaving.
+      const once = anim === "leave" ? f.leaveT : anim === "hurt" ? f.hurtT || 0 : anim === "warn" ? f.act.t / warnEnd
+        : anim === "attack" ? (f.act.t - warnEnd) / Math.max(0.01, 1 - warnEnd) : null;
+      const i = once === null || !own ? Math.floor(now / 150) % art.n : Math.min(art.n - 1, Math.max(0, Math.floor(once * art.n)));
       ctx.drawImage(art.img, i * art.size, 0, art.size, art.size, -Math.round(art.size / 2), -art.size + 2, art.size, art.size);
     } else placeholder(f, info, size, now);
     ctx.restore();
     if (f.hurt && !f.leaving) { ctx.fillStyle = "rgba(255, 255, 255, .35)"; ctx.beginPath(); ctx.arc(x, y - size / 2 - lift, size * 0.3, 0, Math.PI * 2); ctx.fill(); }
     if (f.dizzy) stars(x, y - size - lift + 4, now);
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - size - lift + 6, 3, 4); }
+    if (f.elite && !f.leaving) crown(x, y - size - lift - (f.engaged ? 8 : 2), now, f.tint);
+    if (f.mark && !f.leaving) mark(f, x, y - lift, size, now);
     if (f.engaged && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
+  }
+  /** A hidden foe (burrowed, a statue asleep): a low mound that breathes now and then. */
+  function mound(f, now) {
+    const x = Math.round(f.x), y = Math.round(f.y), b = Math.floor(now / 600 + f.id) % 5 === 0 ? 1 : 0;
+    ctx.fillStyle = R64.ink; ctx.beginPath(); ctx.ellipse(x, y - 2, 9, 4 + b, 0, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = R64.greyDark; ctx.beginPath(); ctx.ellipse(x, y - 2, 8, 3 + b, 0, Math.PI, 0); ctx.fill();
+  }
+  /** A Fog-crowned (elite) foe: three violet points over its head, glowing. */
+  function crown(x, y, now, tint = null) {
+    const art = want("adventure/fx/elite_crown.png"); // (16x8 frames side by side, when drawn)
+    if (art) { const nf = Math.max(1, Math.round(art.width / 16)); ctx.drawImage(art, (Math.floor(now / FRAME) % nf) * 16, 0, 16, 8, x - 8, y - 8, 16, 8); return; }
+    const g = 0.6 + 0.4 * Math.sin(now / 200);
+    ctx.fillStyle = R64.ink; ctx.fillRect(x - 6, y - 3, 13, 3);
+    ctx.fillStyle = rgba(tint || R64.violet, g); // (the crown's element: ember gold, tide pale teal...)
+    ctx.fillRect(x - 5, y - 2, 11, 1);
+    for (const dx of [-5, 0, 5]) ctx.fillRect(x + dx, y - (dx ? 4 : 6), 1, dx ? 2 : 4);
+  }
+  /** What a foe shows of its state (advfoemoves.js api.mark): asleep, its shield, its banner. */
+  function mark(f, x, y, size, now) {
+    if (f.mark === "sleeping") {
+      for (let k = 0; k < 2; k++) {
+        const t = ((now / 900 + k * 0.5) % 1), zx = x + 6 + Math.round(t * 6), zy = Math.round(y - size + 4 - t * 12);
+        ctx.fillStyle = rgba(R64.sand, 1 - t);
+        ctx.fillRect(zx, zy, 4, 1); ctx.fillRect(zx + 2, zy + 1, 1, 1); ctx.fillRect(zx + 1, zy + 2, 1, 1); ctx.fillRect(zx, zy + 3, 4, 1);
+      }
+    } else if (f.mark === "shield") {
+      const sx = x + (f.face > 0 ? 1 : -1) * Math.round(size * 0.42);
+      ctx.fillStyle = R64.ink; ctx.fillRect(sx - 2, y - Math.round(size * 0.7), 4, Math.round(size * 0.55));
+      ctx.fillStyle = R64.grey; ctx.fillRect(sx - 1, y - Math.round(size * 0.7) + 1, 2, Math.round(size * 0.55) - 2);
+    } else if (f.mark === "guarded") { // (the Collector while a jar stands: a ring of ink round him)
+      ctx.strokeStyle = rgba(R64.violet, 0.5 + 0.3 * Math.sin(now / 180)); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(x, y - size * 0.45, size * 0.55, size * 0.6, 0, 0, Math.PI * 2); ctx.stroke();
+    } else if (f.mark === "burrowed") {
+      ctx.fillStyle = R64.inkPool; ctx.beginPath(); ctx.ellipse(x, y - 1, 8, 3, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (f.mark === "banner") {
+      const bx = x - Math.round(size * 0.3), top = y - size - 6, wave = Math.round(Math.sin(now / 200));
+      ctx.fillStyle = R64.ink; ctx.fillRect(bx, top, 1, size);
+      ctx.fillStyle = R64.red; ctx.fillRect(bx + 1, top + wave, 7, 5);
+      ctx.fillStyle = R64.gold; ctx.fillRect(bx + 3, top + 2 + wave, 2, 1);
+    }
   }
   /** Until a foe's picture is drawn: a body in its zone colours with the fog's violet glaze in its eyes. */
   function placeholder(f, info, size, now) {
@@ -149,6 +360,8 @@ export function advDrawer({ ctx, want, bossFrame }) {
 
   /** A satchel (closed, open) or the Waystone (dormant; its runes lighting card by card; awake). */
   function thing(t, now, v) {
+    const sd = secretDraw(t);
+    if (sd) { sd.draw(ctx, t, now, want); return; }
     const x = Math.round(t.x), y = Math.round(t.y);
     const near = v.adv.near && v.adv.near.thing === t.id;
     if (t.kind === "waystone") {
@@ -163,11 +376,22 @@ export function advDrawer({ ctx, want, bossFrame }) {
         ctx.fillStyle = "#9babb2"; ctx.fillRect(x - 7, y - 35, 3, 35);
         for (let i = 0; i < t.need; i++) { ctx.fillStyle = i < t.got || t.awake ? R64.tealHi : "#3e3546"; ctx.fillRect(x - 2, y - 31 + i * 6, 4, 3); }
       }
-      if (t.awake) { ctx.fillStyle = rgba(R64.tealPale, 0.18 + 0.08 * Math.sin(now / 200)); ctx.fillRect(x - 3, y - 140, 6, 104); }
+      if (t.awake) { // its beam of light, rising from the stone's top (fx/waystone_beam.png: 4 frames of 16x96, a loop)
+        const beam = want("adventure/fx/waystone_beam.png");
+        if (beam) ctx.drawImage(beam, (Math.floor(now / 140) % 4) * 16, 0, 16, 96, x - 8, y - 38 - 96, 16, 96);
+        else { ctx.fillStyle = rgba(R64.tealPale, 0.18 + 0.08 * Math.sin(now / 200)); ctx.fillRect(x - 3, y - 140, 6, 104); }
+      }
+    } else if (t.kind === "tunnel") { // the bramble arch; withered heaps with the path open once its Thornhogs are beaten
+      const img = want("battle/terrain/prop_bramble_tunnel.png");
+      if (img) ctx.drawImage(img, t.open ? 48 : 0, 0, 48, 32, x - 24, y - 29, 48, 32); // (its foot: row 29)
+      else { ctx.fillStyle = t.open ? "#676633" : R64.bramble; ctx.fillRect(x - 20, y - (t.open ? 6 : 24), 40, t.open ? 6 : 24); }
     } else {
       shadow(x, y, 9, 3);
       const art = strip("adventure/things/satchel.png");
-      if (art) ctx.drawImage(art.img, (t.open ? art.n - 1 : 0) * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size + 2, art.size, art.size);
+      if (t.open && !openedAt.has(t.id)) openedAt.set(t.id, now);
+      // closed, then the opening frames 120 ms each, then open (the last frame)
+      const fi = !art || !t.open ? 0 : Math.min(art.n - 1, 1 + Math.floor((now - openedAt.get(t.id)) / 120));
+      if (art) ctx.drawImage(art.img, fi * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size + 2, art.size, art.size);
       else {
         ctx.fillStyle = R64.ink; ctx.fillRect(x - 8, y - 12, 16, 12);
         ctx.fillStyle = t.open ? "#694f62" : "#966c6c"; ctx.fillRect(x - 7, y - 11, 14, 10);
@@ -184,7 +408,15 @@ export function advDrawer({ ctx, want, bossFrame }) {
   /** Loose letters on the ground, bobbing and glinting; an item dropped by a foe. */
   function drop(d, now) {
     const x = Math.round(d.x), y = Math.round(d.y) - 4 - Math.round(Math.abs(Math.sin(now / 240 + d.id)) * 2);
-    if (d.kind === "item") { ctx.fillStyle = R64.ink; ctx.fillRect(x - 5, y - 5, 10, 10); ctx.fillStyle = R64.sand; ctx.fillRect(x - 4, y - 4, 8, 8); return; }
+    if (d.kind === "item") {
+      const icon = want(`adventure/items/${d.item}.png`); // its own 16 x 16 icon, a soft glint under it
+      if (icon) {
+        ctx.fillStyle = rgba(R64.gold, 0.25 + 0.15 * Math.sin(now / 200 + d.id));
+        ctx.beginPath(); ctx.ellipse(x, y + 7, 7, 2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.drawImage(icon, x - 8, y - 8, 16, 16);
+      } else { ctx.fillStyle = R64.ink; ctx.fillRect(x - 5, y - 5, 10, 10); ctx.fillStyle = R64.sand; ctx.fillRect(x - 4, y - 4, 8, 8); }
+      return;
+    }
     const art = strip("adventure/letters.png");
     if (art) ctx.drawImage(art.img, (d.shape % art.n) * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size / 2, art.size, art.size);
     else {
@@ -199,6 +431,7 @@ export function advDrawer({ ctx, want, bossFrame }) {
    * slowly circling its rim, popping as the cards close. */
   function over(v, now, calm = false) {
     const adv = v.adv;
+    if (adv && adv.hazard) hz().over(adv.hazard, now, { me: v.me }); // (the dark, fog banks, a bolt: over the world)
     if (!adv || !v.me || v.me.fainted) return;
     const on = adv.shield, pop = adv.pop, shell = adv.shell;
     if (!on && !pop && !shell) return;
@@ -208,9 +441,26 @@ export function advDrawer({ ctx, want, bossFrame }) {
     ctx.save();
     ctx.globalAlpha = a;
     const art = strip("adventure/shield.png");
-    if (art && on) {
+    if (on) { if (shieldSince === null) shieldSince = now; } else shieldSince = null;
+    const cell = (s, i, flip = false) => { // one 48 x 48 frame of a shield strip, centred on the creature
+      ctx.save();
+      if (flip) { ctx.translate(x * 2, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(s.img, i * s.size, 0, s.size, s.size, x - s.size / 2, y - s.size / 2, s.size, s.size);
+      ctx.restore();
+    };
+    const rise = on && !calm ? strip("adventure/shield_rise.png") : null;
+    const riseI = rise ? Math.floor((now - shieldSince) / 80) : -1; // (the ring grows, 80 ms a frame, then the loop)
+    const popArt = !on && pop && !shell ? strip("adventure/shield_pop.png") : null;
+    const popI = popArt ? Math.floor(((1 - pop) * POP_S) / 0.12) : -1; // (flash, pieces, sparks: 120 ms a frame)
+    if (rise && riseI < rise.n) cell(rise, riseI);
+    else if (art && on) {
       const i = calm ? 0 : Math.floor(now / 120) % art.n;
-      ctx.drawImage(art.img, i * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size / 2, art.size, art.size);
+      cell(art, i);
+      const rip = adv.ripple && strip("adventure/shield_ripple.png");
+      if (rip) cell(rip, Math.min(rip.n - 1, Math.floor(adv.ripple.t * rip.n)), adv.ripple.right); // (drawn on the left: mirrored for a hit from the right)
+    } else if (popArt) {
+      ctx.globalAlpha = 1;
+      if (popI < popArt.n - (calm ? 1 : 0)) cell(popArt, popI); // (calm: no flying sparks)
     } else {
       ctx.fillStyle = rgba(R64.teal, 0.16);
       ctx.strokeStyle = rgba(R64.tealHi, 0.9);
@@ -235,11 +485,11 @@ export function advDrawer({ ctx, want, bossFrame }) {
     const out = [];
     for (const t of adv.things) {
       if (t.kind === "waystone") out.push({ x: t.x, y: t.y, c: t.awake ? R64.tealPale : R64.tealHi });
-      else if (adv.map >= 1 && !t.open) out.push({ x: t.x, y: t.y, c: R64.gold });
+      else if (adv.map >= 1 && chestSeen(t) && !t.open && !t.hidden) out.push({ x: t.x, y: t.y, c: R64.gold }); // (a satchel or any chest; a cloaked one once found)
     }
     for (const f of adv.foes) if (!f.leaving && (f.boss || f.engaged || adv.map >= 2)) out.push({ x: f.x, y: f.y, c: f.boss ? R64.red : "#ff5a5a" });
     return out;
   }
 
-  return { ground, things, drawThing, over, mapDots };
+  return { ground, things, drawThing, fx, over, mapDots };
 }

@@ -11,6 +11,8 @@
 // But a card written WITH vowel marks (the course's own cards are) is compared with them, so the noun
 // عَمَل "work" and the verb عَمِلَ "to work", spelled alike without vowels, stay two words.
 
+import { splitAnswer } from "./review/deck.js";
+
 export const COURSE_BASE = "https://christiangilkey.github.io/tamkeen/course/";
 const SITE_HOST = "christiangilkey.github.io";
 
@@ -113,15 +115,20 @@ export function courseTitles(course) {
   return / words$/.test(now) ? [now, now.replace(/ words$/, " basics")] : [now];
 }
 
-/** The card a course word becomes (POST /vocab/batch). Its audio is added after it (saveVoice). */
+/** The card a course word becomes (POST /vocab/batch). Its audio is added after it (saveVoice). Its meaning is the
+ * course's without what names the word or its forms ("(despedirse) to say goodbye" is "to say goodbye": the owner,
+ * 2026-12-12; review/deck.js splitAnswer); what was taken out goes to its notes ("despedirse"), so nothing is lost. */
 export function cardOf(word, course, folder = "") {
   const clean = (s, n) => String(s ?? "").trim().slice(0, n);
+  const { meaning, removed } = splitAnswer(clean(word.meaning, 500), word.word);
+  const taken = removed.map((r) => r.replace(/^[(\[（]\s*|\s*[)\]）]$/gu, "").trim()).filter(Boolean).join(" · ");
   return {
     text: clean(word.word, 200),
-    meaning: clean(word.meaning, 500),
+    meaning,
     sentence: clean(word.sentence, 1000),
     translation: clean(word.translation, 1000),
-    notes: clean(word.note, 2000), // (a dialect word's note on the Standard word that looks the same)
+    // (a dialect word's note on the Standard word that looks the same; then what came out of the meaning)
+    notes: clean([clean(word.note, 2000), taken].filter(Boolean).join("\n"), 2000),
     folders: folder ? [folder] : [],
     source: clean(`${course.title} · word ${word.n}`, 200),
   };

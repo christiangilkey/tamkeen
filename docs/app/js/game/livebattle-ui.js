@@ -13,7 +13,7 @@ import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
 import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
 import { BOSS_FX, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, bossMove, isBossMove, lookOf, raidBossName } from "./raid.js";
-import { WELL_KNOWN_XP, answerQuestion, battleWordsFor, finishBattle, pickQuestion } from "./rules.js";
+import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
 import { announce, getGame, saveGame, sfx } from "./game.js";
@@ -21,13 +21,15 @@ import { HUNGRY_PERCENT, wantedFood } from "./hunger-ui.js";
 import * as social from "../social.js";
 import { badgeToast, battleDictionary, moveHelp, moveLine, moveTagText, openBattleMenu } from "./battle-ui.js";
 import * as arena from "./battlemap.js";
-import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, propFrame, roofRows } from "./battlemap.js";
+import { HAZARDS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, TERRAIN, drawLayers, generateMap, propCell, roofRows } from "./battlemap.js";
 import { calm, rainDrops, rainShade } from "./daylight-ui.js";
 import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
-import { AIM_S, COMBO, HOLD_S, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
+import { airDrawer } from "./advair-draw.js";
+import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
+import { answerPart } from "./answersay.js";
 import { isChallengeWord } from "./challenge.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer, stopDevice } from "../voiceplay.js";
@@ -184,7 +186,7 @@ export function runLiveBattle(setup, vocab) {
     const s = appState.status && appState.status.settings;
     if (s && s.game_sound === false) return;
     const v = words.find((w) => String(w.uid || w.id) === q.uid);
-    if (v) sayCard(v, "word").catch(() => {});
+    if (v) sayCard(v, answerPart(v, game)).catch(() => {}); // (the word, or its sentence: answersay.js)
   };
   const ask = () => {
     const q = pickQuestion(game, words, Math.random, new Date(), asked, dict);
@@ -194,6 +196,9 @@ export function runLiveBattle(setup, vocab) {
   // Prototype "battle_aim" (the owner: aim and fire after the right answer; aim with a second finger, the mouse or the
   // right stick, and walk with W A S D or the left stick): the player points their own attacks.
   const AIMING = feature("battle_aim");
+  // (the Auto aim / Manual aim switch: applyAim, below)
+  const AIM_SWITCH = AIMING && feature("adventure");
+  let manualAim = AIM_SWITCH ? aimStyle(game) === "manual" : true;
   // Smaller creatures (prototype "small_battlers"; the owner: "our creatures should be a bit smaller compared to the over
   // world ... this might be good to reflect in battles as well"). The canvas is then as sharp as the screen (`zoom`
   // device pixels per game pixel) and a creature is drawn at a whole number of them per pixel, about two thirds of the
@@ -207,7 +212,7 @@ export function runLiveBattle(setup, vocab) {
   const NET = setup.net || null; // (a ranked battle against a person on another device)
   const b = NET ? NET.start({ ask, aim: AIMING })
     : newLiveBattle({ ...setup, map: setup.map || generateMap((Math.random() * 2 ** 32) >>> 0), wordMode: game.battleMode, rand: Math.random, ask, aim: AIMING, race: RACING,
-      v2: feature("battle_moves_v2") });
+      v2: feature("battle_moves_v2"), breakProps: feature("breakable_props") }); // (a battle against a person online keeps its rocks: both devices play the same)
   const E = NET ? NET.engine : { step, answer, input, fire };
   // A live raid (prototype "raid_live", raidlive.js): up to 8 players against a raid boss. The same screen: the rival
   // is the boss (drawn from its own pictures, game-art/boss/), and the other players' creatures and the boss's danger
@@ -267,10 +272,9 @@ export function runLiveBattle(setup, vocab) {
       <canvas class="lb-mini" hidden aria-hidden="true"></canvas>
       <div class="lb-banner" hidden></div><span class="lb-combo" hidden></span><span class="lb-hints" hidden></span></div></div>
     <div class="lb-side">
-      <div class="lb-ground"></div>
+      <div class="lb-groundrow"><div class="lb-ground"></div><button type="button" class="lb-aimtog" hidden></button></div>
       <div class="lb-moves"></div>
       <div class="lb-extra${b.mode === "wild" ? " reserve" : ""}"></div>
-      <div class="lb-help small"></div>
     </div>
     <div class="lb-quiz" hidden></div>
     <div class="lb-end" hidden></div>
@@ -312,7 +316,7 @@ export function runLiveBattle(setup, vocab) {
     want(tr.art.fill);
     if (tr.anim) { want(tr.art.edges.replace(".png", "_anim.png")); want(tr.art.fill.replace(".png", "_anim.png")); }
   }
-  for (const p of map.props) if (PROPS[p.id]) want(PROPS[p.id].art);
+  for (const p of map.props) if (PROPS[p.id]) { want(PROPS[p.id].art); if (PROPS[p.id].alt) want(PROPS[p.id].alt); } // (a second picture: the great falls parted)
   for (const id of new Set((map.decals || []).map((d) => d.id))) if (arena.DECALS && arena.DECALS[id]) want(arena.DECALS[id].art);
   if (arena.DECALS && arena.DECALS.rubble && (map.secrets || []).length) want(arena.DECALS.rubble.art);
   for (const o of map.ornaments || []) if (ORNAMENTS[o.id]) want(ORNAMENTS[o.id].art);
@@ -325,6 +329,7 @@ export function runLiveBattle(setup, vocab) {
   want("fx/shadow_m.png");
   want("ui/digits.png");
   const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want, bossFrame }) : null; // (Adventure's own pictures)
+  const AIR = ADV ? airDrawer({ ctx, want, map }) : null; // (each area's air: spray, embers, rain, mist ...; advair-draw.js)
   // The arena shows, and the battle starts, only once its ground, props and roofs are all in (render.js sceneGate; the
   // owner, 2026-11-30: scenes "sometimes load in very slowly"), or after HOLD_MS on a network that has gone. A battle
   // against a person on another device runs on regardless (the two must stay in step); only its picture waits.
@@ -717,7 +722,8 @@ export function runLiveBattle(setup, vocab) {
 
     // Props and creatures, back to front.
     drawThings(now, ox, oy, seen);
-    if (ADVDRAW) ADVDRAW.over(v, now, calm()); // (the energy shield, over the creature)
+    if (AIR) AIR.draw(now, calm());
+    if (ADVDRAW) { ADVDRAW.fx(v, now, calm()); ADVDRAW.over(v, now, calm()); } // (darts, the falls' spray; the energy shield, over the creature)
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LIGHT[map.light]) { ctx.fillStyle = LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (litNow) drawMarks(now);
@@ -778,6 +784,48 @@ export function runLiveBattle(setup, vocab) {
     lightFinish(ctx, { hour: sky.hour, share, cam: ox, camY: oy, now, calm: calm(), rain: sky.rain, lv, px: RES(), lens: false, worldH: H, particles: !sky.indoor, glow: false });
   }
 
+  // Prototype "breakable_props": a rock, a tree, a crate an attack broke. It shakes, bursts into its bits and is gone,
+  // leaving a few on the ground. Its own break strip (battle/terrain/break_<family>.png, frames of BREAK_PX, the foot at
+  // the bottom) once the asset chat has drawn it; until then the prop's own picture shakes, squashes and fades.
+  const breaking = [];
+  const BREAK_S = 0.45, BREAK_PX = 48;
+  const BREAK_BITS = { stone: "rubble", crystal: "pebbles", wood: "twigs", plant: "leaves" };
+  const BREAK_EL = { stone: "stone", crystal: "dusk", wood: "grove", plant: "grove" };
+  const BREAK_RGB = { stone: ["#7f708a", "#4b3d44"], crystal: ["#a884f3", "#fbb954"], wood: ["#a2442a", "#c7dcd0"], plant: ["#5daf8d", "#3e8948"] };
+  function drawBreaking(k, now) {
+    const s = (now - k.at) / 1000, u = Math.min(1, s / BREAK_S);
+    const strip = want(`battle/terrain/${k.strip || `break_${k.family}`}.png`); // (its own, the pink crystal's, or its family's)
+    if (strip && strip.height >= BREAK_PX) {
+      const n = Math.max(1, Math.floor(strip.width / BREAK_PX)), i = Math.min(n - 1, Math.floor(u * n));
+      ctx.drawImage(strip, i * BREAK_PX, 0, BREAK_PX, BREAK_PX, Math.round(k.x - BREAK_PX / 2), k.y - BREAK_PX, BREAK_PX, BREAK_PX);
+      return;
+    }
+    const info = PROPS[k.id], img = info && want(info.art);
+    if (img) { // shake (a fifth of the time), then squash down into the ground and fade
+      const fw = img.width / ((info.frames || 1) * (info.variants || 1));
+      const jig = calm() || u > 0.25 ? 0 : (Math.floor(s * 33) % 2 ? 1 : -1);
+      const sq = u <= 0.25 ? 1 : 1 - (u - 0.25) / 0.75;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, sq * 1.4));
+      ctx.translate(Math.round(k.x) + jig, k.y);
+      if (k.flip) ctx.scale(-1, 1);
+      ctx.scale(1 + (1 - sq) * 0.25, Math.max(0.05, sq));
+      ctx.drawImage(img, k.cell * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
+      ctx.restore();
+    }
+    if (calm() || u <= 0.2) return; // the bits fly out (a few pixels in the family's colours, the same way each time)
+    const [c1, c2] = BREAK_RGB[k.family] || BREAK_RGB.stone;
+    const b = (u - 0.2) / 0.8;
+    for (let i = 0; i < 8; i++) {
+      const ang = Math.PI * (1.05 + (i / 7) * 0.9) + ((k.seed >> i) & 1) * 0.15, sp = 14 + ((k.seed >> (i + 3)) & 7) * 2;
+      const px = k.x + Math.cos(ang) * sp * b, py = k.y - Math.min(18, k.h * 0.4) + Math.sin(ang) * sp * b + 26 * b * b;
+      ctx.globalAlpha = 1 - b * 0.7;
+      ctx.fillStyle = i % 3 ? c1 : c2;
+      ctx.fillRect(Math.round(px), Math.round(py), i % 2 ? 2 : 1, 2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   /** Props and creatures, back to front. (Each thing a kept slot, {y, k: what it is, o: it}, not a new function a
    * frame: the same things in the same order, a stable sort by y as before.) */
   const things = [], slots = [];
@@ -787,7 +835,7 @@ export function runLiveBattle(setup, vocab) {
     const put = (y, k, o) => { const t = slots[n] || (slots[n] = { y: 0, k: 0, o: null }); t.y = y; t.k = k; t.o = o; things[n++] = t; };
     for (const p of map.props) {
       const px = p.x * TILE, py = (p.y + 1) * TILE;
-      if (px > ox + viewport.w + 32 || px + p.w * TILE < ox - 32 || py < oy || py - 80 > oy + viewport.h) continue; // out of the window
+      if (px > ox + viewport.w + 32 || px + p.w * TILE < ox - 32 || py < oy || py - Math.max(80, (PROPS[p.id] && PROPS[p.id].size[1]) || 0) > oy + viewport.h) continue; // out of the window
       if (secrets.some((sc) => !secretOpen(sc) && p.x >= sc.x0 && p.x < sc.x0 + sc.w && p.y >= sc.y0 && p.y < sc.y0 + sc.h)) continue; // (a tall one would peek over the rock)
       put(py, 0, p);
     }
@@ -805,6 +853,7 @@ export function runLiveBattle(setup, vocab) {
     for (const sc of secrets) if (sc.alpha >= 0.02 && seen(sc.x0 * TILE, sc.y0 * TILE, (sc.x0 + sc.w) * TILE, (sc.y0 + sc.h) * TILE)) put((sc.y0 + sc.h) * TILE + 1, 5, sc);
     for (const hz of v.traps || []) if (seen(hz.x - 64, hz.y - 64, hz.x + 64, hz.y + 8)) put(hz.y + 1, 6, hz);
     for (const p of v.fx) if (!p.warn) put(p.y + (p.kind === "area" ? 0 : 2), 7, p);
+    for (let i = breaking.length - 1; i >= 0; i--) if (now - breaking[i].at > BREAK_S * 1000 + 100) breaking.splice(i, 1); else put(breaking[i].y, 14, breaking[i]);
     things.length = n;
     things.sort(byY);
     for (const th of things) {
@@ -819,7 +868,8 @@ export function runLiveBattle(setup, vocab) {
         case 6: drawAxe(o); break;
         case 8: drawAlly(o, now); break;
         case 9: drawStone(o, now); break;
-        case 10: case 11: case 12: ADVDRAW.drawThing(th.k, o, now, v); break;
+        case 10: case 11: case 12: case 13: ADVDRAW.drawThing(th.k, o, now, v); break; // (Adventure: foes, things, drops, paper nests)
+        case 14: drawBreaking(o, now); break;
         default: drawFlying(o, now);
       }
     }
@@ -1029,16 +1079,16 @@ export function runLiveBattle(setup, vocab) {
 
   function drawProp(p, now) {
     const info = PROPS[p.id];
-    const img = info && want(info.art);
+    const img = info && want(p.alt && info.alt ? info.alt : info.art);
     const footW = p.w * TILE;
     const cx = p.x * TILE + footW / 2;
     const bottom = (p.y + 1) * TILE;
     if (img) {
-      const fw = img.width / (info.frames || 1); // (a moving prop's picture is a strip of frames: the brazier's fire; still with "reduce motion")
+      const fw = img.width / ((info.frames || 1) * (info.variants || 1)); // (a strip of looks and frames: the hedges, the brazier's fire; still with "reduce motion")
       ctx.save();
       ctx.translate(Math.round(cx), bottom);
       if (p.flip) ctx.scale(-1, 1);
-      ctx.drawImage(img, propFrame(p, now, calm()) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
+      ctx.drawImage(img, propCell(p, now, calm()) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);
       ctx.restore();
       return;
     }
@@ -1608,6 +1658,8 @@ export function runLiveBattle(setup, vocab) {
         const own = f.name || (side === "foe" && (setup.mode === "friend" || setup.mode === "gym") && setup.rival ? setup.rival.name : "");
         who.textContent = own || (side === "me" ? t("Your creature") : setup.mode === "wild" ? t("Wild creature") : t("Rival"));
         if (own) who.setAttribute("translate", "no"); else who.removeAttribute("translate"); // a name is never translated
+        // a long name on a small phone (84 px at 360 px wide): one size smaller before it is cut with … (the main chat's pick A)
+        fitName(who);
         // The element's picture, made as an element: a friend's creature came from their device, so its
         // type is never put into HTML (and one the game doesn't have shows no picture).
         const elBox = card.querySelector(".lb-el");
@@ -1645,14 +1697,15 @@ export function runLiveBattle(setup, vocab) {
       hud.ground = gk;
       const box = $(".lb-ground");
       box.innerHTML = "";
-      box.title = tr ? `${tr.name}: ${tr.text}` : "";
+      const trName = tr ? t(tr.name) : "", trText = tr && tr.text ? t(tr.text) : ""; // (translated whole, before its first sentence is taken: the catalogs hold whole texts)
+      box.title = tr ? `${trName}: ${trText}` : "";
       if (tr) {
         const line = h(`<span class="lb-ground-in"></span>`);
         const sw = h(`<span class="lb-swatch"></span>`);
         const img = art.get(tr.art.fill);
         if (img) sw.style.backgroundImage = `url("${ART}${tr.art.fill}")`; else sw.style.background = PLACEHOLDER[tr.id] || "#777";
         const name = h(`<strong></strong>`);
-        name.textContent = tr.name;
+        name.textContent = trName;
         line.append(sw, name);
         for (const [list, cls] of [[tr.likes || [], "up"], [tr.hinders || [], "down"]]) {
           for (const e of list) {
@@ -1662,10 +1715,27 @@ export function runLiveBattle(setup, vocab) {
             line.append(tag);
           }
         }
+        // what it does: its first sentence (the ground's + and − already say which creatures it suits), the rest a tap
+        // away, so nothing is cut on a small phone (the main chat, 2026-12-12) and the arena above never moves
+        // (a sentence ends at . ! ? 。 ؟, or a clause at ; ؛ which is then left off)
+        const full = trText, first = full.match(/^(.+?)(?:([.!?\u061f;\u061b])(?:\s|$)|([\u3002\uff01\uff1f\uff1b]))/u); // (。！？； need no space after)
+        const stop = first ? first[2] || first[3] : "";
+        const short = first && first[0].trim().length < full.trim().length ? first[1] + (/[;\u061b\uff1b]/u.test(stop) ? "" : stop) : full;
         const what = h(`<span class="muted"></span>`);
-        what.textContent = tr.text;
+        what.textContent = short;
         line.append(what);
         box.append(line);
+        const more = short !== full;
+        box.classList.toggle("more", more);
+        box.classList.remove("open");
+        if (more) {
+          line.append(h(`<span class="lb-more">${lineIcon("more", 16)}</span>`));
+          const tip = h(`<span class="lb-ground-full" role="status"></span>`);
+          tip.textContent = `${trName}: ${full}`;
+          box.append(tip);
+        }
+        box.setAttribute("role", more ? "button" : "status");
+        box.tabIndex = more ? 0 : -1;
       }
     }
     // (written only when it changes: set every frame, even to the same, it made the browser lay the page out anew
@@ -1707,13 +1777,12 @@ export function runLiveBattle(setup, vocab) {
       // the pill: the element's name (a move of no element: its style, "Guard", "Strike"...)
       btn.querySelector(".lb-pill").textContent = element ? TYPES[element].name : MOVE_STYLES[m.style].name;
       btn.title = `${moveLine(m)}. ${moveHelp(m)}`;
-      if (feature("move_labels")) { // what it is for, its shape and its range (prototype "move_labels"): "ATK · Beam · Long"
-        const tag = h(`<span class="lb-tagline" translate="no"></span>`);
-        tag.textContent = moveTagText(m, true);
-        btn.querySelector(".lb-mt").append(tag);
-      }
-      if (HOLDING && hasHeavy(m)) { // the fill as it is held, under the words
-        btn.prepend(h(`<span class="lb-charge" aria-hidden="true"></span>`));
+      // what it is for, its shape and its range ("ATK · Beam · Long", prototype "move_labels"): in its title only, not a
+      // third line on the button (the owner, 2026-12-12: the text didn't fit; two lines, nothing cut)
+      if (feature("move_labels")) btn.title = `${moveTagText(m, true)}. ${btn.title}`;
+      if (HOLDING && hasHeavy(m)) { // an empty charge track along its bottom: it can be held, and it fills as it is (the owner's pick B, 2026-12-12)
+        btn.append(h(`<span class="lb-charge" aria-hidden="true"><i></i></span>`));
+        btn.classList.add("can-hold");
         btn.title += ` ${t("Hold it to make it stronger.")}`;
         btn.addEventListener("pointerdown", (e) => {
           if (e.button !== 0 || !press(place.slot, { pointer: e.pointerId })) return;
@@ -1723,12 +1792,37 @@ export function runLiveBattle(setup, vocab) {
         btn.addEventListener("pointerup", up);
         btn.addEventListener("pointercancel", up);
       }
+      // Manual aim: in the aim moment, press a move's button and drag the way the move should go; letting go fires it
+      btn.addEventListener("pointerdown", (e) => {
+        if (!AIM_SWITCH || !manualAim || !b.aiming || paused() || (e.pointerType === "mouse" && e.button !== 0)) return;
+        btnAim = { id: e.pointerId, x0: e.clientX, y0: e.clientY, cx: e.clientX, cy: e.clientY, moved: false };
+        try { btn.setPointerCapture(e.pointerId); } catch { /* it still ends on pointerup */ }
+      });
+      btn.addEventListener("pointermove", (e) => {
+        if (!btnAim || btnAim.id !== e.pointerId) return;
+        btnAim.cx = e.clientX; btnAim.cy = e.clientY;
+        if (Math.hypot(btnAim.cx - btnAim.x0, btnAim.cy - btnAim.y0) > 10) btnAim.moved = true;
+        if (btnAim.moved) aimNow();
+      });
+      const btnAimUp = (e) => {
+        if (!btnAim || btnAim.id !== e.pointerId) return;
+        if (e.type === "pointerup" && b.aiming) { btnAim.cx = e.clientX; btnAim.cy = e.clientY; aimNow(); shoot(); btnAimEnded = performance.now(); }
+        btnAim = null;
+      };
+      btn.addEventListener("pointerup", btnAimUp);
+      btn.addEventListener("pointercancel", btnAimUp);
       // (a press already went off from pointerdown/up: the click that follows it is not another press)
-      btn.addEventListener("click", (e) => { if (HOLDING && e.detail > 0 && performance.now() - pressEnded < 500) return; use(place.slot); });
+      btn.addEventListener("click", (e) => {
+        if (HOLDING && e.detail > 0 && performance.now() - pressEnded < 500) return;
+        if (performance.now() - btnAimEnded < 500) return; // (it fired as the drag let go)
+        use(place.slot);
+      });
       box.append(btn);
       return { btn, id, place, last: "" };
     });
     paintKeys();
+    if (nameRoom) for (const m of moveEls) { const mt = m.btn.querySelector(".lb-mt"); if (mt) nameRoom.observe(mt); } // (its room changes as the keys and the pill come in)
+    fitAll();
   }
   // Why a move can't be used, said on its button.
   const WHY = { stunned: "Stunned", "used up": "Used up", fainted: "", busy: "", over: "" };
@@ -1749,10 +1843,46 @@ export function runLiveBattle(setup, vocab) {
       const cd = m.btn.querySelector(".lb-cd");
       const mv = moveById(m.id);
       if (s.why === "cooldown") cd.innerHTML = `${icon("clock")} ${Math.ceil(s.left)}`;
+      else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && mv.kind === "attack") cd.textContent = String(s.power ?? mv.power); // (its power: the number alone)
       else cd.textContent = WHY[s.why] !== undefined ? t(WHY[s.why]) || ""
-        : s.inRange === false ? t("Out of range") : s.uses !== null && s.uses !== undefined ? t("{0} left", s.uses)
-          : mv.kind === "attack" ? t("Power {0}", s.power ?? mv.power) : "";
+        : s.inRange === false ? t("Out of range") : s.uses !== null && s.uses !== undefined ? `×${s.uses}` : ""; // (uses left: ×2)
     }
+  }
+
+  /** A creature's name in the header: on a small phone (84 px for it at 360 px wide) a long one steps down a size or two
+   * before it is cut with … (the main chat's pick A, 2026-12-11). Measured again once the pixel font is in: a name that
+   * fitted in the stand-in font may not in the real one. */
+  const fitOne = (who) => { if (!who.isConnected || !who.clientWidth) return; who.style.fontSize = ""; for (const k of ["0.85em", "0.72em"]) { if (who.scrollWidth <= who.clientWidth) break; who.style.fontSize = k; } };
+  /** A move's name: a size or two smaller, and if it still doesn't fit, on two lines; never cut (the owner, 2026-12-12). */
+  const fitMove = (s) => {
+    if (!s.isConnected || !s.clientWidth) return;
+    // (the text's own width, not scrollWidth: that rounds, and a name a pixel too wide was cut with … unnoticed)
+    const fits = () => { const r = document.createRange(); r.selectNodeContents(s); return r.getBoundingClientRect().width <= s.getBoundingClientRect().width; };
+    s.style.fontSize = ""; s.classList.remove("wrap");
+    for (const k of ["0.85em", "0.75em"]) { if (fits()) return; s.style.fontSize = k; }
+    if (!fits()) s.classList.add("wrap");
+  };
+  const fitAll = () => requestAnimationFrame(() => { // (next frame: never inside the observer's own pass)
+    for (const w of el.querySelectorAll(".lb-who")) fitOne(w);
+    for (const s of el.querySelectorAll(".lb-move strong")) fitMove(s);
+  });
+  // again when the header's size changes (it settling, a phone turned) and when a font comes in (the pixel font is
+  // fetched when first used, so a name measured in the stand-in font may not fit in the real one)
+  const nameRoom = typeof ResizeObserver === "function" ? new ResizeObserver(fitAll) : null;
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", fitAll);
+  function fitName(who) {
+    const card = who.closest(".lb-card");
+    if (nameRoom && card && !card.dataset.fits) { card.dataset.fits = "1"; nameRoom.observe(card); }
+    requestAnimationFrame(() => fitOne(who));
+  }
+  /** "Power 45" (or "Heavy 80") beside a move's pill, its words and its number apart: on a narrow button (a 360 px
+   * phone, app.css @container lb-mt) the words give way and the number always shows whole. */
+  function numbered(el, line, n) {
+    const text = t(line, n), num = String(n), at = num ? text.indexOf(num) : -1;
+    if (at < 0) { el.textContent = text; return; }
+    const word = (s) => { const w = document.createElement("span"); w.className = "lb-pw"; w.textContent = s; return w; };
+    const b = document.createElement("span"); b.className = "lb-pn"; b.textContent = num;
+    el.replaceChildren(...[text.slice(0, at), null, text.slice(at + num.length)].map((s) => (s === null ? b : s.trim() ? word(s) : null)).filter(Boolean));
   }
 
   // What each place's button is called on this device: the controller's button, the key, or nothing (a finger).
@@ -1772,17 +1902,8 @@ export function runLiveBattle(setup, vocab) {
   function paintKeys() {
     for (const m of moveEls) m.btn.querySelector(".lb-key").innerHTML = keyLabel(m.place);
     for (const [i, btn] of quizButtons.entries()) btn.querySelector(".lb-key").innerHTML = keyLabel(PLACES[i]);
-    const help = ADV ? t("Walk the area with your team. Near a foe, your moves aim at it: step out of its coloured warnings before they land. At a satchel or the Waystone, press the button: real cards open it, under a shield.")
-      : RAID ? t("Walk, aim and use your moves together. Every right answer hits the boss. Keep moving while you answer: step out of the red zones before they land. When the fog rolls in, stand on the right meaning. When the fog shields the boss, follow the gold arrow and light the word stones.")
-      : NET ? t("Walk, aim and use your moves as in any battle. When either of you attacks, you both get a question: the first right answer wins.")
-      : AIMING ? (device === "touch" ? t("Drag on the arena to move; a second finger aims. Tap a move to use it, answer, then tap where to fire.")
-      : device === "pad" ? t("Left stick: walk. Right stick: aim. The buttons use your moves; after a right answer, any of them fires.")
-        : t("Walk with W A S D or the arrow keys; the mouse aims. Moves: U I J K (or 1 2 3 4). After a right answer, click where to fire (or press Space)."))
-      : device === "touch" ? t("Drag on the arena to move. Tap a move to use it.")
-      : device === "pad" ? t("Left stick or D-pad: walk. The buttons use your moves.")
-        : t("Walk with W A S D or the arrow keys, or click where to go. Moves: U I J K (or 1 2 3 4).");
-    // (the rebalanced moves) how to make a move stronger, after the rest
-    $(".lb-help").textContent = HOLDING ? `${help} ${t("Hold a move's button to make it stronger: a bigger hit, then a longer wait.")}` : help;
+    // (no help paragraph under the moves: the owner, 2026-12-12, "All this text at the bottom is unnecessary and feels
+    // cluttered"; each move button shows its key, and the satchel's and the Waystone's button says what it does)
   }
   function setDevice(d) { if (d !== device) { device = d; paintKeys(); } }
 
@@ -2085,6 +2206,24 @@ export function runLiveBattle(setup, vocab) {
           banner(t("A hidden room!"), 1400);
           sfx("lucky");
           break;
+        case "prop-break": { // (prototype "breakable_props") an attack broke a rock, a tree, a crate: it bursts, its bits stay
+          const info = PROPS[ev.prop], hgt = info ? info.size[1] : 16, fam = ev.family || "stone";
+          const p = { id: ev.prop, x: (ev.c + ev.w / 2) * TILE, y: (ev.r + 1) * TILE, w: ev.w, flip: !!ev.flip, family: fam, strip: arena.breakStrip(ev.prop) || `break_${fam}`, h: hgt, at: performance.now(),
+            cell: propCell({ id: ev.prop, x: ev.c, y: ev.r }, 0, true), seed: (ev.c * 7919 + ev.r * 104729) >>> 0 };
+          breaking.push(p);
+          play("dust", null, p.x - 5, p.y);
+          play("dust", null, p.x + 5, p.y, { flip: true });
+          play("impact", BREAK_EL[fam], p.x, p.y - Math.min(20, hgt / 2));
+          const bits = BREAK_BITS[fam];
+          if (bits && arena.DECALS && arena.DECALS[bits]) {
+            map.decals = [...(map.decals || []), ...Array.from({ length: ev.w }, (_, k) => ({ id: bits, v: (ev.c + k + ev.r) % 4, x: (ev.c + k) * TILE, y: ev.r * TILE, flip: (ev.c + k) % 2 === 1 }))];
+            groundDirty = true;
+          }
+          miniBase = null;
+          shake = Math.max(shake, ev.w > 1 ? 0.1 : 0.05);
+          sfx(`break_${fam}`);
+          break;
+        }
         case "faint": play("faint", null, x, y); banner(t("{0} is out!", whose(ev.side))); sfx("surprise"); break;
         case "swap": {
           const f = team(ev.side)[ev.index];
@@ -2129,6 +2268,40 @@ export function runLiveBattle(setup, vocab) {
   let aimPointer = null;   // {id, cx, cy}
   let mouseAim = null;     // {cx, cy}
   let stickAim = null;     // {x, y, tilt}
+  let btnAim = null;       // {id, x0, y0, cx, cy, moved}: a move's button pressed in the aim moment and dragged (Manual aim)
+  let btnAimEnded = 0;     // when the last one let go (its click is not another press)
+  // The player's Auto aim / Manual aim switch (prototype "adventure"; the owner, 2026-12-12: "a button to toggle auto aim
+  // and manual aim", in Adventure, battles and raids alike; rules.js aimStyle, synced). Auto: no aim moment, the moves go
+  // at the foe at once, nothing steers them. Manual: the aim moment (up to AIM_WAIT_MAX where the world keeps moving),
+  // a finger, the mouse or the right stick points them, and a move's button dragged in the aim moment aims it. Without
+  // the prototype the battle aims as before (the battle_aim way) and no switch shows.
+  const aimsByHand = () => AIMING && manualAim;
+  /** Tell the battle what the switch says: an aim moment or none, and how long (not a ranked battle's: both devices
+   * keep theirs as made; in a raid it reaches the host's own battle, and the others' once partylive passes it on). */
+  function applyAim() {
+    const tog = $(".lb-aimtog");
+    if (tog) {
+      tog.hidden = !AIM_SWITCH;
+      tog.innerHTML = `${lineIcon(manualAim ? "target" : "bolt", 16)}<span></span>`;
+      tog.querySelector("span").textContent = manualAim ? t("Manual aim") : t("Auto aim");
+      tog.setAttribute("aria-pressed", manualAim ? "true" : "false");
+      tog.title = manualAim ? t("You aim each attack. Tap to let the game aim for you.") : t("Your attacks go at the foe by themselves. Tap to aim them yourself.");
+    }
+    if (!AIM_SWITCH) return;
+    paintKeys();
+    canvas.style.cursor = manualAim ? "crosshair" : "";
+    if (!manualAim) { stickAim = null; mouseAim = null; aimPointer = null; btnAim = null; }
+    if (NET && !ADV && !RAID) { if (!manualAim) E.input(b, { aim: null }); return; }
+    E.input(b, { aimMoment: manualAim, aimWait: manualAim ? AIM_WAIT_MAX : AIM_S });
+    if (!manualAim) E.input(b, { aim: null });
+  }
+  function toggleAim() {
+    manualAim = !manualAim;
+    setAimStyle(game, manualAim ? "manual" : "auto");
+    saveGame();
+    applyAim();
+    sfx("tick");
+  }
   function shoot() {
     if (!b.aiming) return;
     const events = E.fire(b);
@@ -2147,13 +2320,13 @@ export function runLiveBattle(setup, vocab) {
     if (b.over || (b.quiz && !WALK) || paused() || performance.now() - openedAt < 500) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     setDevice(e.pointerType === "touch" || e.pointerType === "pen" ? "touch" : device === "pad" ? "keys" : device);
-    if (AIMING && e.pointerType === "mouse") { // the mouse aims, the keys walk: a click only breaks open a cracked wall
+    if (aimsByHand() && e.pointerType === "mouse") { // the mouse aims, the keys walk: a click only breaks open a cracked wall
       const p = clampWorld(toWorld(e));
       if (crackAt(b, p.x, p.y)) { target = p; E.input(b, { open: p }); }
       e.preventDefault();
       return;
     }
-    if (AIMING && pointer && pointer.id !== e.pointerId) { // a second finger: it aims while the first walks
+    if (aimsByHand() && pointer && pointer.id !== e.pointerId) { // a second finger: it aims while the first walks
       aimPointer = { id: e.pointerId, cx: e.clientX, cy: e.clientY };
       try { canvas.setPointerCapture(e.pointerId); } catch { /* the aim still ends on pointerup */ }
       e.preventDefault();
@@ -2168,7 +2341,7 @@ export function runLiveBattle(setup, vocab) {
   });
   canvas.addEventListener("pointermove", (e) => {
     if (aimPointer && aimPointer.id === e.pointerId) { aimPointer.cx = e.clientX; aimPointer.cy = e.clientY; return; }
-    if (AIMING && e.pointerType === "mouse") { mouseAim = { cx: e.clientX, cy: e.clientY }; if (device === "touch") setDevice("keys"); }
+    if (aimsByHand() && e.pointerType === "mouse") { mouseAim = { cx: e.clientX, cy: e.clientY }; if (device === "touch") setDevice("keys"); }
     if (!pointer && e.pointerType === "mouse" && secrets.length) { const p0 = toWorld(e); canvas.style.cursor = crackAt(b, p0.x, p0.y) ? "pointer" : ""; }
     if (!pointer || pointer.id !== e.pointerId || (b.quiz && !WALK) || pointer.crack) return;
     pointer.cx = e.clientX;
@@ -2190,15 +2363,35 @@ export function runLiveBattle(setup, vocab) {
   canvas.addEventListener("pointercancel", lift);
   canvas.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") mouseAim = null; });
   if (AIMING) { canvas.style.cursor = "crosshair"; claimRightStick(true); }
+  $(".lb-aimtog").onclick = (e) => { e.stopPropagation(); toggleAim(); };
+  // the ground line: a tap shows its whole text over the arena's foot for a few seconds (another tap hides it)
+  {
+    const gl = $(".lb-ground");
+    let shut = 0;
+    const flip = () => {
+      if (!gl.classList.contains("more")) return;
+      clearTimeout(shut);
+      const open = gl.classList.toggle("open");
+      if (open) shut = setTimeout(() => gl.classList.remove("open"), 5000);
+    };
+    gl.onclick = (e) => { e.stopPropagation(); flip(); };
+    gl.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } };
+  }
+  applyAim();
   /** Where the player is aiming now (a point in the world), told to the battle; null = at the rival. */
   function aimNow() {
     if (!AIMING) return null;
     let p = null;
     const me = v.me;
+    if (!manualAim) { E.input(b, { aim: null }); return null; } // (Auto aim: at the foe)
     const stick = padAim();
     const tilt = Math.hypot(stick.x, stick.y);
     if (tilt > 0.35) { stickAim = { x: stick.x / tilt, y: stick.y / tilt, tilt: Math.min(1, tilt) }; setDevice("pad"); }
-    if (aimPointer) p = clampWorld(toWorld({ clientX: aimPointer.cx, clientY: aimPointer.cy }));
+    if (btnAim && btnAim.moved) { // a move's button dragged: that way from the creature, further the further it is dragged
+      const dx = btnAim.cx - btnAim.x0, dy = btnAim.cy - btnAim.y0, len = Math.hypot(dx, dy) || 1;
+      const reach = 40 + 190 * Math.min(1, len / 90);
+      p = clampWorld({ x: me.x + (dx / len) * reach, y: me.y + (dy / len) * reach });
+    } else if (aimPointer) p = clampWorld(toWorld({ clientX: aimPointer.cx, clientY: aimPointer.cy }));
     else if (stickAim && device === "pad") { const reach = 40 + 190 * stickAim.tilt; p = { x: me.x + stickAim.x * reach, y: me.y + stickAim.y * reach }; }
     else if (mouseAim && device !== "touch") p = clampWorld(toWorld({ clientX: mouseAim.cx, clientY: mouseAim.cy }));
     E.input(b, { aim: p });
@@ -2246,7 +2439,7 @@ export function runLiveBattle(setup, vocab) {
     if (!m.btn.classList.contains("holding")) {
       m.btn.classList.add("holding");
       const s = v.moves.find((x) => x.id === pressing.id);
-      m.btn.querySelector(".lb-cd").textContent = t("Heavy {0}", s && s.heavy ? s.heavy : "");
+      numbered(m.btn.querySelector(".lb-cd"), "Heavy {0}", s && s.heavy ? s.heavy : "");
       m.last = "holding";
     }
   }
@@ -2453,10 +2646,10 @@ export function runLiveBattle(setup, vocab) {
     box.hidden = false;
     card.querySelector("#lb-done").onclick = close;
     card.querySelector("#lb-again").onclick = () => { close(); (setup.again || openBattleMenu)(); };
-    if (ADV) card.querySelector("#lb-again").textContent = t("New run");
     if (RAID && !ADV) card.querySelector("#lb-again").hidden = true; // (another raid is gathered from the raid's own panel)
     (RAID && !ADV ? card.querySelector("#lb-done") : card.querySelector("#lb-again")).focus({ preventScroll: true });
     if (NET) NET.finish(result.won, card.querySelector(".lb-end-lines"));
+    if (ADV) card.querySelector("#lb-again").textContent = NET.againLabel ? NET.againLabel(result.won) : t("New run"); // (after finish: the run knows if it goes on)
   }
 
   /** A won raid: every player's creature side by side, with their username (from their device: text only) and their
@@ -2600,6 +2793,8 @@ export function runLiveBattle(setup, vocab) {
     stopDevice();
     releasePad();
     ro.disconnect();
+    if (nameRoom) nameRoom.disconnect();
+    if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener("loadingdone", fitAll);
     window.removeEventListener("resize", fit);
     window.removeEventListener("keydown", onKey);
     window.removeEventListener("keyup", onKeyUp);

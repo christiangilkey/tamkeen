@@ -74,13 +74,15 @@
    the owner's pick (2026-11-27), a pixel font to match the game's pixel art; weights 400-700. Its 2 is our own (the owner,
    2026-11-28: "it needs a sharper corner on the bottom left to make it more distinct from other numbers"): Pixelify's 2 on
    its own grid with that corner squared, one file a weight (tools/fonts/build-pixel-two.mjs), and Pixelify's faces leave
-   U+0032 out. Every face is given in the same four weight bands, because a browser picks a band of faces by weight before
-   it looks at which characters each has: with Pixelify as one 400-700 face, our 2s were never asked. (Each Pixelify file
-   is still downloaded once: the bands share its address, and it is variable, so each band keeps its own weights.) */
+   U+0032 out. The same files hold our 5 (2026-12-11: Pixelify's, rounded at the top with a tail, read as an S, "12 of S9"),
+   its top bar made flat and square, so Pixelify's faces leave U+0035 out too. And our C and c (2026-12-11: Pixelify's are
+   its O and o less one pixel on the right, read as O, "Oharge"), open on the right, so U+0043 and U+0063 too. Every face
+   is given in the same four weight bands, because a browser picks a band of faces by weight before it looks at which
+   characters each has: with Pixelify as one 400-700 face, our 2s were never asked. (Each Pixelify file is still downloaded once: the bands share its address, and it is variable, so each band keeps its own weights.) */
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-400.woff") format("woff"); font-weight: 400 449; font-display: swap;
-  unicode-range: U+0032; }
+  unicode-range: U+0032, U+0035, U+0043, U+0063; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 400 449; font-display: swap;
-  unicode-range: U+0000-0031, U+0033-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  unicode-range: U+0000-0031, U+0033-0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 400 449; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
@@ -88,9 +90,9 @@
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 400 449; font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-500.woff") format("woff"); font-weight: 450 549; font-display: swap;
-  unicode-range: U+0032; }
+  unicode-range: U+0032, U+0035, U+0043, U+0063; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 450 549; font-display: swap;
-  unicode-range: U+0000-0031, U+0033-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  unicode-range: U+0000-0031, U+0033-0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 450 549; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
@@ -98,9 +100,9 @@
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 450 549; font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-600.woff") format("woff"); font-weight: 550 649; font-display: swap;
-  unicode-range: U+0032; }
+  unicode-range: U+0032, U+0035, U+0043, U+0063; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 550 649; font-display: swap;
-  unicode-range: U+0000-0031, U+0033-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  unicode-range: U+0000-0031, U+0033-0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 550 649; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
@@ -108,9 +110,9 @@
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-cyrillic.woff2") format("woff2"); font-weight: 550 649; font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/TamkeenPixelTwo-700.woff") format("woff"); font-weight: 650 700; font-display: swap;
-  unicode-range: U+0032; }
+  unicode-range: U+0032, U+0035, U+0043, U+0063; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin.woff2") format("woff2"); font-weight: 650 700; font-display: swap;
-  unicode-range: U+0000-0031, U+0033-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  unicode-range: U+0000-0031, U+0033-0034, U+0036-0042, U+0044-0062, U+0064-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Pixelify Sans"; src: url("../fonts/PixelifySans-latin-ext.woff2") format("woff2"); font-weight: 650 700; font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF,
@@ -1864,11 +1866,26 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-hints[hidden] { display: none; }
 /* the ground note is always two lines high (cut with "..." past that; the whole text is its title), so the arena
    above it never changes size, nor the camera's view, as the creature walks from one ground to another */
-.lb-ground { flex: none; display: flex; align-items: center; justify-content: center; height: 2.8em; max-width: 760px; overflow: hidden;
+/* the ground's line, and at its end the Auto aim / Manual aim switch (livebattle-ui.js applyAim): just over the moves, for
+   the thumb, and nothing on the arena covered */
+.lb-groundrow { flex: none; display: flex; align-items: center; gap: var(--s-8); max-width: 760px; }
+.lb-groundrow > .lb-ground { flex: 1 1 auto; min-width: 0; }
+.lb-aimtog { flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-4); min-width: 64px; min-height: 40px;
+  padding: var(--s-4) var(--s-8); border: 0; border-radius: var(--r-s); font: inherit; font-size: var(--fs-12); font-weight: 700;
+  line-height: 1; white-space: nowrap; background: var(--game-night-2); color: var(--game-on); cursor: pointer; }
+.lb-aimtog[aria-pressed="true"] { color: var(--gold); }
+.lb-aimtog[hidden] { display: none; }
+.lb-ground { position: relative; flex: none; display: flex; align-items: center; justify-content: center; height: 2.8em; max-width: 760px;
   font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; }
 .lb-ground-in { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .lb-ground-in > :not(:last-child) { margin-inline-end: var(--s-8); }
 .lb-ground .muted { color: color-mix(in srgb, var(--game-on) 70%, transparent); }
+/* more to read: the line's first sentence, a ... at its end; a tap shows the whole text over the arena's foot */
+.lb-ground.more { cursor: pointer; }
+.lb-more { display: inline-flex; vertical-align: -3px; color: color-mix(in srgb, var(--game-on) 70%, transparent); }
+.lb-ground-full { display: none; position: absolute; z-index: 5; inset-inline: 0; bottom: calc(100% + var(--s-4)); padding: var(--s-8) var(--s-12);
+  border-radius: var(--r-s); background: var(--game-night-2); color: var(--game-on); text-align: start; }
+.lb-ground.open .lb-ground-full { display: block; }
 .lb-swatch { display: inline-block; vertical-align: -3px; flex: none; width: 16px; height: 16px; border-radius: var(--r-s); background-size: 64px 16px; background-repeat: no-repeat; image-rendering: pixelated; }
 .lb-tag { display: inline-flex; align-items: center; gap: 1px; vertical-align: -3px; font-weight: 700; }
 .lb-tag.up { color: var(--game-heal); }
@@ -1877,9 +1894,9 @@ canvas { -webkit-tap-highlight-color: transparent; }
    style): each in its element's colour (--c1 the shine at the top, --c2 the body, --c3 the deep shade), a round left end
    holding the controller's button or the key, a slanted right end, a thick dark outline with a light inner edge; the name
    big and outlined, under it the element in a pill and the move's power, or its wait, or why it can't be used now. */
-.lb-moves { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-8); max-width: 640px; }
+.lb-moves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8); max-width: 640px; } /* (minmax 0: a long move name or "Out of range" shortens with … instead of pushing the right-hand buttons off a 360 px screen) */
 .lb-move { --c1: color-mix(in srgb, var(--el-plain) 45%, var(--game-on)); --c2: var(--el-plain); --c3: color-mix(in srgb, var(--el-plain) 50%, var(--game-black)); --cut: 16px;
-  position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--s-8); min-height: 60px; box-sizing: border-box;
+  position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--s-8); min-height: 60px; min-width: 0; box-sizing: border-box;
   padding: var(--s-8) calc(var(--cut) + var(--s-8)) var(--s-8) var(--s-8); border: 0; border-radius: var(--r-pill) 0 0 var(--r-pill); background: var(--game-night); color: var(--game-on);
   text-align: start; white-space: normal; clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); }
 /* the fill, 3 px inside the outline: the element's colour, lighter at the top, with a thin light edge */
@@ -1890,17 +1907,26 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-move:hover:not(:disabled)::before { filter: brightness(1.1); }
 .lb-move:active:not(:disabled) { transform: translateY(1px); }
 .lb-move.empty { visibility: hidden; }
-/* while a move recharges, a dark cover over its banner shrinks away (--cd: 1 just used, 0 ready) */
-.lb-move::after { content: ""; position: absolute; inset: 3px; z-index: -1; border-radius: var(--r-pill) 0 0 var(--r-pill); background: color-mix(in srgb, var(--game-black) 55%, transparent);
-  clip-path: polygon(0 0, calc(100% - 1px) 0, calc(100% - var(--cut) + 1px) 100%, 0 100%);
-  transform-origin: right; transform: scaleX(var(--cd, 0)); pointer-events: none; }
+/* while a move can't be used (recharging, stunned...), its whole banner dims a little: nothing slides over the words (the
+   owner, 2026-12-12); the clock and the seconds say how long */
+.lb-move::after { content: ""; position: absolute; inset: 3px; z-index: -1; border-radius: var(--r-pill) 0 0 var(--r-pill); background: color-mix(in srgb, var(--game-black) 30%, transparent);
+  clip-path: polygon(0 0, calc(100% - 1px) 0, calc(100% - var(--cut) + 1px) 100%, 0 100%); opacity: 0; pointer-events: none; }
+.lb-move.waiting::after { opacity: 1; }
 .lb-move.waiting::before { filter: saturate(.55) brightness(.82); }
-/* (the rebalanced moves, prototype battle_moves_v2) an attack held for its heavy version: a light fill sweeps across as it
-   charges (--hold 0..1, set as it is held); full, the move goes */
-.lb-charge { position: absolute; inset: 3px; z-index: -1; border-radius: var(--r-pill) 0 0 var(--r-pill); pointer-events: none;
-  clip-path: polygon(0 0, calc(100% - 1px) 0, calc(100% - var(--cut) + 1px) 100%, 0 100%);
-  background: color-mix(in srgb, var(--game-on) 40%, transparent); transform-origin: left; transform: scaleX(var(--hold, 0)); }
+/* (the rebalanced moves, prototype battle_moves_v2) an attack that can be held for its heavy version: an empty charge
+   track along its bottom (the owner's pick B, 2026-12-12), which fills as it is held (--hold 0..1); full, the move goes */
+.lb-move.can-hold { padding-bottom: var(--s-16); }
+.lb-charge { position: absolute; inset-inline: var(--s-12) calc(var(--cut) + var(--s-8)); bottom: var(--s-8); height: var(--s-4); overflow: hidden;
+  border-radius: var(--r-pill); background: color-mix(in srgb, var(--game-night) 80%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--game-on) 45%, transparent); pointer-events: none; } /* (its light edge: seen as empty on any colour) */
+.lb-charge > i { display: block; height: 100%; background: var(--game-on); transform-origin: left; transform: scaleX(var(--hold, 0)); }
 .lb-move.holding::before { filter: brightness(1.15); }
+/* right to left (Arabic, Persian): the banner mirrored, its round end on the right and its slant on the left */
+html[dir="rtl"] .lb-move { border-radius: 0 var(--r-pill) var(--r-pill) 0; clip-path: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%);
+  padding-left: calc(var(--cut) + var(--s-8)); padding-right: var(--s-8); }
+html[dir="rtl"] .lb-move::before, html[dir="rtl"] .lb-move::after { border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  clip-path: polygon(1px 0, 100% 0, 100% 100%, calc(var(--cut) - 1px) 100%); }
+html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 .lb-move.nope { animation: lb-nope .25s; }
 @keyframes lb-nope { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 /* our six elements */
@@ -1911,18 +1937,22 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-move.el-stone { --c1: color-mix(in srgb, var(--el-stone) 45%, var(--game-on)); --c2: var(--el-stone); --c3: color-mix(in srgb, var(--el-stone) 50%, var(--game-black)); }
 .lb-move.el-dusk { --c1: color-mix(in srgb, var(--el-dusk) 45%, var(--game-on)); --c2: var(--el-dusk); --c3: color-mix(in srgb, var(--el-dusk) 50%, var(--game-black)); }
 .lb-mi { flex: none; width: 32px; height: 32px; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--game-black) 55%, transparent)); }
-.lb-mt { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.lb-move strong, .lb-pill, .lb-cd, .lb-tagline { text-shadow: -1px 0 var(--game-night), 1px 0 var(--game-night), 0 -1px var(--game-night), 0 1px var(--game-night), 1px 1px var(--game-night), 0 2px var(--game-night); }
+.lb-mt { display: flex; flex-direction: column; flex: 1; min-width: 0; container: lb-mt / inline-size; }
+.lb-pn { flex: none; } /* a move's power: never cut */
+.lb-cd .lb-pw { overflow: hidden; text-overflow: ellipsis; }
+@container lb-mt (max-width: 150px) { .lb-cd .lb-pw { display: none; } } /* (a 360 px phone: the pill and the number, the word "Power" gives way) */
+.lb-move strong, .lb-pill, .lb-cd { text-shadow: -1px 0 var(--game-night), 1px 0 var(--game-night), 0 -1px var(--game-night), 0 1px var(--game-night), 1px 1px var(--game-night), 0 2px var(--game-night); }
 .lb-move strong { font-size: var(--fs-20); font-weight: 700; line-height: var(--lh-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-move strong.wrap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow-wrap: anywhere; } /* (a long name, a size smaller and still too long: two lines) */
 .lb-sub { display: flex; align-items: center; gap: var(--s-8); min-width: 0; margin-top: var(--s-4); }
 .lb-pill { flex: none; padding: 0 var(--s-8); border: 2px solid var(--game-night); border-radius: var(--r-pill); corner-shape: round; background: var(--c3); font-size: var(--fs-12); font-weight: 700;
   line-height: var(--lh-text); letter-spacing: .06em; text-transform: uppercase; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--game-on) 30%, transparent); }
 .lb-cd { display: inline-flex; align-items: center; gap: var(--s-4); min-width: 0; overflow: hidden; font-size: var(--fs-14); font-weight: 700;
   font-variant-numeric: tabular-nums; white-space: nowrap; text-overflow: ellipsis; }
 .lb-cd:empty { display: none; }
-.lb-tagline { margin-top: var(--s-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-12); font-weight: 400; line-height: var(--lh-head); } /* the move's label (prototype move_labels) */
 .lb-cd img { width: 14px; height: 14px; filter: drop-shadow(0 1px 0 var(--game-night)); }
 .lb-move.far .lb-cd { color: var(--game-hurt-soft); }
+.lb-move.far .lb-pill { display: none; } /* (out of range: the words get the line, nothing cut) */
 .lb-key { flex: none; display: inline-flex; }
 .lb-key:empty { display: none; }
 .lb-key .pl-key { min-width: 26px; height: 26px; border-radius: var(--r-s); font-size: var(--fs-12); }
@@ -1933,7 +1963,6 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-extra.reserve { display: flex; flex: none; height: 32px; } /* wild battles: the potion's row keeps its room all fight */
 .lb-potion { display: inline-flex; align-items: center; gap: var(--s-8); max-width: 100%; padding: var(--s-8) var(--s-16); border-radius: var(--r-s); font-size: var(--fs-14); white-space: nowrap; }
 .lb-potion span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.lb-help { max-width: 640px; text-align: center; color: color-mix(in srgb, var(--game-on) 55%, transparent); }
 /* The question: the battle waits behind it. */
 .lb-quiz, .lb-end { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: var(--s-16); background: color-mix(in srgb, var(--game-black) 60%, transparent); }
 .lb-quiz[hidden], .lb-end[hidden] { display: none; }
@@ -1961,7 +1990,7 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-quiz.dock .lbq-verdict { font-size: var(--fs-16); }
 .lb-quiz.dock .lbq-hint { min-height: 0; padding-block: 0; }
 /* (what the box covers stays in place, so the arena keeps its size, but out of sight) */
-.lb-dockside:has(> .lb-quiz.dock:not([hidden])) > :is(.lb-moves, .lb-extra, .lb-help) { visibility: hidden; }
+.lb-dockside:has(> .lb-quiz.dock:not([hidden])) > :is(.lb-moves, .lb-extra) { visibility: hidden; }
 .lbq, .lb-end-card { width: min(640px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--s-12); padding: var(--s-16); border-radius: var(--r-l);
   background: var(--game-night); color: var(--game-on); text-align: center; }
 .lbq-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-12); font-weight: 700; }
@@ -2085,7 +2114,6 @@ canvas { -webkit-tap-highlight-color: transparent; }
   .lb-move strong { font-size: var(--fs-16); }
   .lb-mi { width: 24px; height: 24px; }
   .lb-mi img { width: 24px; height: 24px; }
-  .lb-help { display: none; }
   .lb-quiz, .lb-end { place-items: center; }
   .lbq { gap: var(--s-8); padding: var(--s-12); }
   .lbq-turn { padding: var(--s-4) var(--s-12); }
@@ -2101,14 +2129,8 @@ canvas { -webkit-tap-highlight-color: transparent; }
   .lbq-text[data-fit="1"] { font-size: var(--fs-14); line-height: 17px; }
   .lbq-text[data-fit="2"] { font-size: var(--fs-12); line-height: 14px; }
   @container (max-height: 340px) {
-    .lb-tagline { display: none; }
     .lb-move { min-height: 0; }
   }
-}
-/* a short phone held upright (360 x 640, 320 x 568): the lines of help under the moves give their room to the arena,
-   as they do on a phone held sideways, so the arena stays big enough to walk in */
-@media (orientation: portrait) and (max-height: 700px) {
-  .lb-help { display: none; }
 }
 @media (max-width: 600px) {
   .lb { gap: var(--s-8); }
@@ -4212,6 +4234,18 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .gs-block .bt-folder-pick, .gs-block .bt-folder-pick:hover:not(:disabled) { background: var(--surface-2); }
 .bt-folder-pick span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .bt-words-note { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; }
+/* "Hear answers in a sentence" under the choice of words (game/answersay.js; prototype answer_sentence): a row with its switch */
+.ans-say { margin-top: var(--s-16); padding-bottom: var(--s-16); }
+.ans-say-row { position: relative; display: flex; align-items: center; gap: var(--s-16); cursor: pointer; }
+.ans-say-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); }
+.ans-say-on { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+/* (the switch as the word popup draws it, media.css .wb-mode: a grey pill, teal when on, its knob sliding across) */
+.ans-say-track { flex: none; position: relative; width: 44px; height: 24px; border-radius: var(--r-pill); corner-shape: round; background: var(--ink-2); transition: background .16s ease; }
+.ans-say-track::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 20px; height: 20px; border-radius: 50%; corner-shape: round; background: var(--surface); transition: inset-inline-start .16s ease; }
+.ans-say-on:checked + .ans-say-track { background: var(--teal); }
+.ans-say-on:checked + .ans-say-track::after { inset-inline-start: 22px; }
+.ans-say-on:focus-visible + .ans-say-track { outline: 2px solid var(--teal); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ans-say-track, .ans-say-track::after { transition: none; } }
 /* (The folder's row keeps its place while another choice is made, and the tick has its place in every row of the rows'
    picker: nothing comes in or goes when a choice is tapped; battle-ui.js wordModePicker.) */
 .bt-folder-pick.bt-away { visibility: hidden; }
