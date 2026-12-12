@@ -32,6 +32,7 @@ import * as FM from "./advfoemoves.js";
 import * as IT from "./advitems.js";
 import { AREAS, dressMap, pickVariant } from "./advareas.js";
 import * as SX from "./advsecrets.js";
+import * as CH from "./advchests.js";
 import * as HZ from "./advhazards.js";
 import * as A from "./adventure.js";
 
@@ -141,6 +142,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   };
   a.park = parkSpot(a);
   placeThings(a);
+  placeChests(a, seed);
   placeCrossings(a);
   placeMarks(a);
   placeSecrets(a);
@@ -162,7 +164,7 @@ function standIn() {
 const me = (a) => LB.current(a.inst, "me");
 const fog = (a) => A.fogOf(a.run.minutes, a.level, a.run.cleared);
 const walker = (type) => ({ type, species: null });
-const shielded = (a) => !!a.seal || a.inst.time < a.popUntil;
+const shielded = (a) => !!a.seal || !!a.picking || a.inst.time < a.popUntil; // (picking: a Muffle cart's three on screen)
 
 /** Where the stand-in waits when no foe is near: the corner of the map furthest from the player's start. */
 function parkSpot(a) {
@@ -199,6 +201,23 @@ function placeThings(a) {
     }
     if (s) a.things.push({ id: ++a.seq, kind: "satchel", x: s.x, y: s.y, open: false });
   }
+}
+/** The areas team's chests (advchests.js): a big chest, a vault, a Muffle cart, a cloaked chest. Placed with their own
+ * random numbers from the area's seed, so the area's own (its foes, its spawns) run as they always did. */
+function placeChests(a, seed) {
+  const own = a.rand;
+  a.rand = rng32(Math.imul((seed ^ 0xc4e57) >>> 0, 2654435761) >>> 0);
+  for (let k = 0; k < 4; k++) a.rand(); // (mixed, and the first draws thrown away: close seeds start alike)
+  try {
+    for (const c of CH.chestsFor(a)) {
+      let s = null;
+      for (let k = 0; k < 12 && !s; k++) {
+        const p = spotAt(a, null, { min: 180 });
+        if (p && a.things.every((t) => dist(t, p) > 160)) s = p;
+      }
+      if (s) a.things.push({ id: ++a.seq, ...c, x: s.x, y: s.y, open: false });
+    }
+  } finally { a.rand = own; }
 }
 
 /** The footbridges and lily pads (CROSSINGS): bridges across the river's current where it runs in one band, away from
@@ -738,7 +757,7 @@ function landed(a, f, z, events) {
 function hitMe(a, f, z) {
   const m = me(a);
   if (shielded(a) || m.grace > 0) {
-    if (a.seal) a.ripple = { at: a.inst.time, right: z.x > m.x }; // (the shield shows where it was struck)
+    if (a.seal || a.picking) a.ripple = { at: a.inst.time, right: z.x > m.x }; // (the shield shows where it was struck)
     return [{ kind: "shielded", x: m.x, y: m.y }];
   }
   const mv = moveOf(z.move);
@@ -1101,16 +1120,17 @@ export function nearThing(a) {
   let best = null;
   for (const t of a.things) {
     if (t.secret || t.hidden) continue; // (a secret is opened by beating its guards or finding it; what it hides waits)
-    if (t.kind === "satchel" && t.open) continue;
+    if (CH.isChest(t) && (!CH.seen(t) || (t.open && !CH.choosing(t)))) continue; // (a cloaked chest once found; a cart until chosen from)
     if (t.kind === "waystone" && t.awake) continue;
     const d = dist(t, m);
     if (d < TOUCH_R && (!best || d < dist(best, m))) best = t;
   }
   if (!best) return null;
-  if (best.kind === "satchel") {
-    const letters = best.free ? 0 : Math.round(A.satchelCost(fog(a)) * IT.costMult(a.run.items)); // (a secret's prize: a real card, no letters)
-    if (IT.seesInside(a.run.items) && !best.holds) best.holds = IT.rollChest("satchel", a.rand, a.run.items); // (the Fog lantern sees inside)
-    return { thing: best.id, kind: "satchel", letters, cards: A.SATCHEL_CARDS, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null };
+  if (CH.choosing(best)) return { thing: best.id, kind: "cart-pick", letters: 0, cards: 0, can: true, why: null, choices: best.choices };
+  if (CH.isChest(best)) { // (advchests.js: a secret's prize costs a real card and no letters)
+    const { letters, cards } = CH.priceOf(best, fog(a), IT.costMult(a.run.items));
+    if (IT.seesInside(a.run.items) && !best.holds && best.kind !== "cart") best.holds = CH.roll(best, a.rand, a.run.items); // (the Fog lantern sees inside)
+    return { thing: best.id, kind: best.kind, letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null };
   }
   return { thing: best.id, kind: "waystone", letters: 0, cards: best.need - best.got, can: true, why: null };
 }
@@ -1119,6 +1139,7 @@ export function openSeal(a, thingId) {
   const near = nearThing(a);
   if (!near || near.thing !== thingId) return { ok: false, why: "far" };
   if (!near.can) return { ok: false, why: near.why };
+  if (near.kind === "cart-pick") return { ok: false, why: "pick" }; // (no cards: the screen shows the cart's three, pickCart)
   const t = a.things.find((x) => x.id === thingId);
   a.seal = { thing: t.id, kind: t.kind, letters: near.letters, ...A.newSeal(near.cards) };
   return { ok: true };
@@ -1134,12 +1155,13 @@ export function sealAnswer(a, ans, now = Date.now()) {
   if (s.got > before) { a.run.cards++; if (t && t.kind === "waystone") t.got = Math.min(t.need, t.got + 1); events.push({ kind: "card", got: s.got, need: s.need }); }
   else if (!ans || !ans.redo) events.push({ kind: "card-fast" });
   if (!full || !t) return events;
-  if (t.kind === "satchel") {
+  if (CH.isChest(t)) {
     if (a.run.letters < s.letters) { events.push({ kind: "card-short" }); return events; }
     a.run.letters -= s.letters;
     t.open = true;
-    const ids = t.holds || IT.rollChest("satchel", a.rand, a.run.items);
-    events.push({ kind: "satchel", thing: t.id, item: ids[0], items: ids, x: t.x, y: t.y });
+    const ids = t.holds || CH.roll(t, a.rand, a.run.items);
+    if (t.kind === "cart") { t.choices = ids; events.push({ kind: "cart", thing: t.id, choices: ids, x: t.x, y: t.y }); return events; } // (pickCart)
+    events.push({ kind: "satchel", chest: t.kind, thing: t.id, item: ids[0], items: ids, x: t.x, y: t.y });
     for (const id of ids) addItem(a, id, events);
   } else {
     t.awake = true;
@@ -1149,10 +1171,36 @@ export function sealAnswer(a, ans, now = Date.now()) {
   }
   return events;
 }
+/** The item taken from an opened Muffle cart: one of its three (advchests.js); the other two are gone. */
+export function pickCart(a, thingId, itemId) {
+  const t = a.things.find((x) => x.id === thingId);
+  if (!CH.choosing(t) || !t.choices.includes(itemId) || a.over) return [];
+  t.picked = itemId;
+  const events = [{ kind: "satchel", chest: "cart", thing: t.id, item: itemId, items: [itemId], x: t.x, y: t.y }];
+  addItem(a, itemId, events);
+  events.push(...closeCart(a));
+  return events;
+}
 /** The cards closed (done, or the player closed them early): the shield pops; a Waystone keeps the cards answered. */
 export function closeSeal(a) {
   if (!a.seal) return [];
+  const t = a.things.find((x) => x.id === a.seal.thing);
   a.seal = null;
+  if (CH.choosing(t) && !a.over) { a.picking = t.id; return []; } // (the shield stays up while the cart's three are chosen from)
+  a.popUntil = a.inst.time + POP_S;
+  return [{ kind: "shield-pop" }];
+}
+/** Back at a cart still to be chosen from: the shield goes up again while its three are on screen (closeCart drops it). */
+export function holdCart(a, thingId) {
+  const near = nearThing(a);
+  if (!near || near.kind !== "cart-pick" || near.thing !== thingId || a.seal) return false;
+  a.picking = thingId;
+  return true;
+}
+/** The cart's sheet gone (an item taken, or closed to choose later): the shield pops as after the cards. */
+export function closeCart(a) {
+  if (!a.picking) return [];
+  a.picking = null;
   a.popUntil = a.inst.time + POP_S;
   return [{ kind: "shield-pop" }];
 }
@@ -1243,6 +1291,7 @@ export function step(a, dt) {
     for (const r of a.rings) if (r.mine && Math.hypot(m.x - r.x, m.y - HIT_UP - r.y) < r.r) m.hp = Math.min(m.max, m.hp + m.max * 0.03 * h * IT.healMult(a.run.items, "ground"));
   }
   secretsTick(a, h, events);
+  events.push(...CH.reveal(a.things, me(a))); // (a cloaked chest shows itself up close)
   itemsTick(a, h, foe, events);
   // hint cards: the Hint pouch brings the next one sooner
   if (inst.nextHint !== a.hintAt) {
@@ -1306,6 +1355,7 @@ function end(a, won, events) {
   a.over = true;
   a.won = won;
   a.seal = null;
+  a.picking = null;
   const inst = a.inst;
   inst.quiz = null;
   inst.aiming = null;
@@ -1359,9 +1409,9 @@ export function view(a) {
   const sealT = a.seal && a.things.find((t) => t.id === a.seal.thing);
   v.adv = {
     area: a.area, name: a.name, phase: a.phase, letters: a.run.letters, items: { ...a.run.items }, fog: f0, label: A.fogLabel(f0), level: A.foeLevel(f0),
-    minutes: a.run.minutes, shield: !!a.seal, time: a.inst.time, falls: fallsFoot(a), glow: glowSpots(a),
-    ripple: a.seal && a.ripple && a.inst.time - a.ripple.at < RIPPLE_S ? { t: clamp((a.inst.time - a.ripple.at) / RIPPLE_S, 0, 1), right: a.ripple.right } : null,
-    pop: !a.seal && a.inst.time < a.popUntil ? clamp((a.popUntil - a.inst.time) / POP_S, 0, 1) : 0,
+    minutes: a.run.minutes, shield: !!a.seal || !!a.picking, time: a.inst.time, falls: fallsFoot(a), glow: glowSpots(a),
+    ripple: (a.seal || a.picking) && a.ripple && a.inst.time - a.ripple.at < RIPPLE_S ? { t: clamp((a.inst.time - a.ripple.at) / RIPPLE_S, 0, 1), right: a.ripple.right } : null,
+    pop: !a.seal && !a.picking && a.inst.time < a.popUntil ? clamp((a.popUntil - a.inst.time) / POP_S, 0, 1) : 0,
     shell: a.shell && a.inst.time < a.shell.until && a.shell.hp > 0,
     foes: a.foes.map((f) => foeView(a, f)), engaged: foe ? foe.id : null,
     things: a.things.map((t) => ({ ...t })), drops: a.drops.map((d) => ({ ...d })), rings: a.rings.map((r) => ({ ...r })), puddles: a.puddles.map((p) => ({ ...p })),

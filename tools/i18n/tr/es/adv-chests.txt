@@ -1,0 +1,21 @@
+ccd28f43	Abrir el cofre grande · {0} letras + {1} tarjetas
+2d52676b	Romper el sello de palabra de la cámara · {0} tarjetas
+02eab95b	Destapar el carro de los Muffle · {0} letras + 1 tarjeta
+71b411b7	Elegir del carro de los Muffle
+2506dc17	Abrir el cofre oculto · {0} letras + 1 tarjeta
+c899fda6	El escudo está activo: responde {0} tarjetas para abrir el cofre grande.
+d230fd7f	El escudo está activo: responde {0} tarjetas para romper el sello de palabra de la cámara.
+56d042e7	El escudo está activo: responde una tarjeta para destapar el carro.
+f8a4eb06	El escudo está activo: responde una tarjeta para abrir el cofre oculto.
+bf81470c	Cofre grande: responde {0} tarjetas
+e78350ef	Cámara: responde {0} tarjetas
+e6f9df69	Carro de los Muffle: responde una tarjeta
+6a0149a8	Cofre oculto: responde una tarjeta
+3f784682	Cofre grande: {0} de {1}
+f516bab2	Cámara: {0} de {1}
+75f29ab3	Carro de los Muffle: {0} de {1}
+8528effb	Cofre oculto: {0} de {1}
+bea06b98	¡Un cofre oculto! La niebla lo escondía.
+4975265f	Caen las telas del carro: toma uno de los tres.
+b41e9493	El carro de los Muffle: toma uno
+178b8c8d	Toca el que quieras: solo puedes tomar uno.

@@ -1,0 +1,78 @@
+// Adventure mode's chests beside the satchel (ADVENTURE-PLAN 6.4; prototype "adventure"). Owned by the areas team;
+// the engine (advbattle.js) places them with the satchels (chestsFor), prices them when the creature stands at one
+// (priceOf), opens them when the real cards are answered (roll), and a cart's pick goes through pickCart there.
+//
+//   satchel   25 letters × fog^1.25 + 1 real card      79% Common, 20% Uncommon, 1% Legendary (the engine's own)
+//   big       50 letters × fog^1.25 + 2 real cards     80% Uncommon, 20% Legendary
+//   vault     8 real cards, no letters                 1 Legendary; only in areas of tier 2 and later
+//   cart      25 letters (a satchel's odds) or 50 (a big chest's) × fog^1.25 + 1 real card: three of one tier shown,
+//             you take one (advitems rollOffer "cart" / "cart_big"); the shield stays up while you choose
+//   cloaked   a satchel nearly invisible in the fog until the creature comes close; then it opens like a satchel
+//   any chest a secret or puzzle hid (`free`): 1 real card and no letters, the puzzle was the price
+//
+// The owner's reward rules hold: every price is the run's own letters and real cards, every reward is a run item;
+// nothing gives coins, gems or strength outside the run; every chest always gives something (no Shrine of Chance).
+import * as IT from "./advitems.js";
+import { AREAS } from "./advareas.js";
+import { SATCHEL_LETTERS, SATCHEL_CARDS } from "./adventure.js";
+
+/** Each kind: its letters as a multiple of a satchel's, its real cards, the items team's odds (advitems CHESTS). */
+export const CHEST_KINDS = {
+  satchel: { letters: 1, cards: SATCHEL_CARDS, odds: "satchel" },
+  cloaked: { letters: 1, cards: SATCHEL_CARDS, odds: "satchel" },
+  big: { letters: 2, cards: 2, odds: "big" },
+  vault: { letters: 0, cards: 8, odds: "vault", tier: 2 },
+  cart: { letters: 1, cards: 1, choices: 3 }, // (letters × 2 for a big cart)
+};
+/** How likely each new chest is in an area (one at most of each): the satchels stay the engine's SATCHELS. */
+export const CHEST_CHANCE = { big: 0.6, cart: 0.5, vault: 0.4, cloaked: 0.35 };
+/** A big cart (50 letters, a big chest's odds) rather than a small one (25, a satchel's), this share of the time. */
+export const CART_BIG = 0.3;
+/** How close (px) the creature must come for a cloaked chest to show itself. */
+export const FIND_R = 56;
+
+export const isChest = (t) => !!t && !!CHEST_KINDS[t.kind];
+/** A chest the player can see: a cloaked one only once found. */
+export const seen = (t) => isChest(t) && (t.kind !== "cloaked" || !!t.found);
+/** A cart opened but not yet chosen from: the player may still pick (walk back to it any time). */
+export const choosing = (t) => !!t && t.kind === "cart" && !!t.open && !t.picked && Array.isArray(t.choices);
+
+/** The new chests an area places (besides its satchels): [{kind, cart?}]. None in a hidden place (`calm`). */
+export function chestsFor(a) {
+  const row = AREAS[a.area] || {};
+  if (a.calm) return [];
+  const out = [];
+  for (const kind of ["big", "cart", "vault", "cloaked"]) {
+    const k = CHEST_KINDS[kind];
+    if (k.tier && !((row.tier || 1) >= k.tier)) continue;
+    if (a.rand() >= CHEST_CHANCE[kind]) continue;
+    out.push(kind === "cart" ? { kind, cart: a.rand() < CART_BIG ? "big" : "small" } : kind === "cloaked" ? { kind, found: false } : { kind });
+  }
+  return out;
+}
+
+/** What chest `t` costs at fog `fog` with the run's price multiplier `mult` (advitems costMult): {letters, cards}. */
+export function priceOf(t, fog, mult = 1) {
+  const k = CHEST_KINDS[t.kind] || CHEST_KINDS.satchel;
+  if (t.free) return { letters: 0, cards: 1 };
+  const times = k.letters * (t.kind === "cart" && t.cart === "big" ? 2 : 1);
+  const base = times ? Math.round(SATCHEL_LETTERS * times * Math.max(1, fog) ** 1.25) : 0;
+  return { letters: Math.round(base * mult), cards: k.cards };
+}
+
+/** What chest `t` holds: item ids (a cart: three different ones of one tier, one to take; the items team's rollOffer). */
+export function roll(t, rand = Math.random, items = {}) {
+  if (t.kind === "cart") return IT.rollOffer(t.cart === "big" ? "cart_big" : "cart", rand, CHEST_KINDS.cart.choices);
+  return IT.rollChest((CHEST_KINDS[t.kind] || CHEST_KINDS.satchel).odds, rand, items);
+}
+
+/** Every step: a cloaked chest shows itself once the creature `m` comes within FIND_R. Returns the events. */
+export function reveal(things, m) {
+  const out = [];
+  if (!m || m.fainted) return out;
+  for (const t of things) {
+    if (t.kind !== "cloaked" || t.found || t.hidden) continue;
+    if (Math.hypot(t.x - m.x, t.y - m.y) < FIND_R) { t.found = true; out.push({ kind: "chest-found", thing: t.id, x: t.x, y: t.y }); }
+  }
+  return out;
+}

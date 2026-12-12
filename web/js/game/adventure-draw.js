@@ -15,6 +15,7 @@ import { FOES } from "./advfoes.js";
 import { POP_S } from "./advbattle.js";
 import { hazardDrawer } from "./advhazards-draw.js";
 import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
+import { seen as chestSeen } from "./advchests.js";
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
@@ -484,7 +485,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     const out = [];
     for (const t of adv.things) {
       if (t.kind === "waystone") out.push({ x: t.x, y: t.y, c: t.awake ? R64.tealPale : R64.tealHi });
-      else if (adv.map >= 1 && t.kind === "satchel" && !t.open && !t.hidden) out.push({ x: t.x, y: t.y, c: R64.gold });
+      else if (adv.map >= 1 && chestSeen(t) && !t.open && !t.hidden) out.push({ x: t.x, y: t.y, c: R64.gold }); // (a satchel or any chest; a cloaked one once found)
     }
     for (const f of adv.foes) if (!f.leaving && (f.boss || f.engaged || adv.map >= 2)) out.push({ x: f.x, y: f.y, c: f.boss ? R64.red : "#ff5a5a" });
     return out;

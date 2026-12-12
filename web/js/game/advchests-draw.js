@@ -1,0 +1,51 @@
+// Adventure mode: drawing the chests beside the satchel (advchests.js) on the battle screen's canvas. The areas team's
+// file; advsecrets-draw.js hands these to adventure-draw.js in its DRAW table (drawn for any thing of these kinds).
+// The art (web/game-art/adventure/things/, horizontal strips, frames left to right, each on its frame's bottom edge):
+//   big_chest.png      5 frames of 32x24: closed, lid lifting, half open, up with glow, open
+//   sealed_vault.png   6 frames of 32x32: closed, crack, cracks with light, seal split, open and glowing, empty
+//   muffle_cart.png    5 frames of 48x32: covered, three cloths coming off, glints (room above for the three items)
+//   cloaked_chest.png  5 frames of 24x16: fog only, found, lid lifting, lid up, open
+// Until a picture loads, a small stand-in shape.
+const ART = {
+  big: { file: "big_chest", w: 32, h: 24, n: 5 },
+  vault: { file: "sealed_vault", w: 32, h: 32, n: 6 },
+  cart: { file: "muffle_cart", w: 48, h: 32, n: 5 },
+  cloaked: { file: "cloaked_chest", w: 24, h: 16, n: 5 },
+};
+const STEP = 120; // ms a frame while opening
+const openedAt = new Map(); // thing id -> when this screen first drew it open
+
+/** Which frame of `kind` to draw for thing `t` now. */
+export function frameOf(t, now) {
+  const art = ART[t.kind];
+  if (!t.open) { openedAt.delete(t.id); return t.kind === "cloaked" ? (t.found ? 1 : 0) : 0; }
+  if (!openedAt.has(t.id)) openedAt.set(t.id, now);
+  const k = Math.floor((now - openedAt.get(t.id)) / STEP);
+  if (t.kind === "vault") return k < 4 ? 1 + k : k < 14 ? 4 : 5; // (open and glowing a moment, then empty)
+  if (t.kind === "cloaked") return Math.min(4, 2 + k);
+  return Math.min(art.n - 1, 1 + k);
+}
+
+function chest(g, t, now, want) {
+  const a = ART[t.kind], x = Math.round(t.x), y = Math.round(t.y);
+  const img = want(`adventure/things/${a.file}.png`);
+  const fi = frameOf(t, now);
+  if (img) g.drawImage(img, fi * a.w, 0, a.w, a.h, x - a.w / 2, y - a.h + 2, a.w, a.h);
+  else if (t.kind !== "cloaked" || t.found) {
+    g.fillStyle = "#2e222f"; g.fillRect(x - a.w / 2 + 2, y - a.h + 4, a.w - 4, a.h - 4);
+    g.fillStyle = t.open ? "#694f62" : t.kind === "vault" ? "#9babb2" : t.kind === "cart" ? "#9e4539" : "#966c6c";
+    g.fillRect(x - a.w / 2 + 3, y - a.h + 5, a.w - 6, a.h - 6);
+    if (!t.open) { g.fillStyle = "#f9c22b"; g.fillRect(x - 1, y - a.h / 2, 2, 3); }
+  }
+  // the cart's three items, above its baskets, until one is taken
+  if (t.kind === "cart" && t.open && !t.picked && Array.isArray(t.choices)) {
+    t.choices.forEach((id, i) => {
+      const icon = want(`adventure/items/${id}.png`);
+      const ix = x - 24 + i * 16, iy = y - a.h - 6 - Math.round(Math.abs(Math.sin(now / 260 + i)) * 2);
+      if (icon) g.drawImage(icon, ix, iy, 16, 16);
+      else { g.fillStyle = "#2e222f"; g.fillRect(ix + 3, iy + 3, 10, 10); g.fillStyle = "#e4d2aa"; g.fillRect(ix + 4, iy + 4, 8, 8); }
+    });
+  }
+}
+
+export const CHEST_DRAW = Object.fromEntries(Object.keys(ART).map((k) => [k, { layer: "things", draw: chest }]));

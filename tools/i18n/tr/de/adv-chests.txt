@@ -1,0 +1,21 @@
+ccd28f43	Große Truhe öffnen · {0} Buchstaben + {1} Karten
+2d52676b	Das Wortsiegel des Gewölbes brechen · {0} Karten
+02eab95b	Den Muffle-Karren aufdecken · {0} Buchstaben + 1 Karte
+71b411b7	Aus dem Muffle-Karren wählen
+2506dc17	Verhüllte Truhe öffnen · {0} Buchstaben + 1 Karte
+c899fda6	Der Schild ist aktiv: Beantworte {0} Karten, um die große Truhe zu öffnen.
+d230fd7f	Der Schild ist aktiv: Beantworte {0} Karten, um das Wortsiegel des Gewölbes zu brechen.
+56d042e7	Der Schild ist aktiv: Beantworte eine Karte, um den Karren aufzudecken.
+f8a4eb06	Der Schild ist aktiv: Beantworte eine Karte, um die verhüllte Truhe zu öffnen.
+bf81470c	Große Truhe: Beantworte {0} Karten
+e78350ef	Gewölbe: Beantworte {0} Karten
+e6f9df69	Muffle-Karren: Beantworte eine Karte
+6a0149a8	Verhüllte Truhe: Beantworte eine Karte
+3f784682	Große Truhe: {0} von {1}
+f516bab2	Gewölbe: {0} von {1}
+75f29ab3	Muffle-Karren: {0} von {1}
+8528effb	Verhüllte Truhe: {0} von {1}
+bea06b98	Eine verhüllte Truhe! Der Nebel hat sie versteckt.
+4975265f	Die Tücher des Karrens fallen: Nimm eines der drei.
+b41e9493	Der Muffle-Karren: Nimm eines
+178b8c8d	Tippe auf das, was du willst: Du kannst nur eines nehmen.

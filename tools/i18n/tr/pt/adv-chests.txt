@@ -1,0 +1,21 @@
+ccd28f43	Abrir o baú grande · {0} letras + {1} cartões
+2d52676b	Quebrar o selo de palavra do cofre · {0} cartões
+02eab95b	Descobrir a carroça dos Muffle · {0} letras + 1 cartão
+71b411b7	Escolher na carroça dos Muffle
+2506dc17	Abrir o baú encoberto · {0} letras + 1 cartão
+c899fda6	O escudo está ativo: responda {0} cartões para abrir o baú grande.
+d230fd7f	O escudo está ativo: responda {0} cartões para quebrar o selo de palavra do cofre.
+56d042e7	O escudo está ativo: responda um cartão para descobrir a carroça.
+f8a4eb06	O escudo está ativo: responda um cartão para abrir o baú encoberto.
+bf81470c	Baú grande: responda {0} cartões
+e78350ef	Cofre: responda {0} cartões
+e6f9df69	Carroça dos Muffle: responda um cartão
+6a0149a8	Baú encoberto: responda um cartão
+3f784682	Baú grande: {0} de {1}
+f516bab2	Cofre: {0} de {1}
+75f29ab3	Carroça dos Muffle: {0} de {1}
+8528effb	Baú encoberto: {0} de {1}
+bea06b98	Um baú encoberto! A névoa o escondia.
+4975265f	Os panos da carroça caem: pegue um dos três.
+b41e9493	A carroça dos Muffle: pegue um
+178b8c8d	Toque no que você quiser: só dá para pegar um.

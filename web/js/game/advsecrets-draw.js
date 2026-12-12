@@ -8,6 +8,7 @@
 // stand-in until the asset chat draws them (game/adventure-areas-art-brief.md). Nothing is drawn once a secret is open
 // except its lit markers; what it held (a satchel) is the engine's own.
 import { AREA_PROPS } from "./advareas.js";
+import { CHEST_DRAW } from "./advchests-draw.js";
 
 // Resurrect 64
 const C = { ink: "#2e222f", stone: "#9babb2", dark: "#625565", gold: "#f9c22b", teal: "#30e1b9", violet: "#a884f3", wood: "#9e4539", white: "#ffffff", chalk: "#c7dcd0" };
@@ -88,6 +89,7 @@ const mound = {
 };
 
 export const DRAW = {
+  ...CHEST_DRAW, // (the chests beside the satchel: big, vault, cart, cloaked; advchests-draw.js)
   stair, mound,
   beacon: chain, bells: chain, echo: chain, ring: chain, sluice: chain, map_room: chain, chalk: chain,
   wreck: glint, kiln: glint, ink_shaft: glint, half_jar: glint, grate: glint, desk: glint, wash: glint,

@@ -1,0 +1,21 @@
+ccd28f43	Ouvrir le grand coffre · {0} lettres + {1} cartes
+2d52676b	Briser le sceau de mot de la chambre forte · {0} cartes
+02eab95b	Découvrir la charrette des Muffle · {0} lettres + 1 carte
+71b411b7	Choisir dans la charrette des Muffle
+2506dc17	Ouvrir le coffre voilé · {0} lettres + 1 carte
+c899fda6	Le bouclier est levé : réponds à {0} cartes pour ouvrir le grand coffre.
+d230fd7f	Le bouclier est levé : réponds à {0} cartes pour briser le sceau de mot de la chambre forte.
+56d042e7	Le bouclier est levé : réponds à une carte pour découvrir la charrette.
+f8a4eb06	Le bouclier est levé : réponds à une carte pour ouvrir le coffre voilé.
+bf81470c	Grand coffre : réponds à {0} cartes
+e78350ef	Chambre forte : réponds à {0} cartes
+e6f9df69	Charrette des Muffle : réponds à une carte
+6a0149a8	Coffre voilé : réponds à une carte
+3f784682	Grand coffre : {0} sur {1}
+f516bab2	Chambre forte : {0} sur {1}
+75f29ab3	Charrette des Muffle : {0} sur {1}
+8528effb	Coffre voilé : {0} sur {1}
+bea06b98	Un coffre voilé ! Le brouillard le cachait.
+4975265f	Les toiles de la charrette tombent : prends-en un des trois.
+b41e9493	La charrette des Muffle : prends-en un
+178b8c8d	Touche celui que tu veux : tu ne peux en prendre qu'un.

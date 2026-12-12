@@ -1,0 +1,21 @@
+ccd28f43	Ablihi ang dakong kaban · {0} ka letra + {1} ka card
+2d52676b	Bungkaga ang selyo sa pulong sa bodega · {0} ka card
+02eab95b	Abri-hi ang kariton sa Muffle · {0} ka letra + 1 ka card
+71b411b7	Pagpili gikan sa kariton sa Muffle
+2506dc17	Ablihi ang tinagong kaban · {0} ka letra + 1 ka card
+c899fda6	Nakaalsa ang taming: tubaga ang {0} ka card aron maablihan ang dakong kaban.
+d230fd7f	Nakaalsa ang taming: tubaga ang {0} ka card aron mabungkag ang selyo sa pulong sa bodega.
+56d042e7	Nakaalsa ang taming: tubaga ang usa ka card aron maabri-han ang kariton.
+f8a4eb06	Nakaalsa ang taming: tubaga ang usa ka card aron maablihan ang tinagong kaban.
+bf81470c	Dakong kaban: tubaga ang {0} ka card
+e78350ef	Bodega: tubaga ang {0} ka card
+e6f9df69	Kariton sa Muffle: tubaga ang usa ka card
+6a0149a8	Tinagong kaban: tubaga ang usa ka card
+3f784682	Dakong kaban: {0} sa {1}
+f516bab2	Bodega: {0} sa {1}
+75f29ab3	Kariton sa Muffle: {0} sa {1}
+8528effb	Tinagong kaban: {0} sa {1}
+bea06b98	Usa ka tinagong kaban! Gitagoan kini sa gabon.
+4975265f	Natangtang ang mga tabon sa kariton: pagkuha og usa sa tulo.
+b41e9493	Ang kariton sa Muffle: pagkuha og usa
+178b8c8d	I-tap ang gusto nimo: usa ra ang imong makuha.

@@ -23,6 +23,7 @@ import * as L from "./advlore.js";
 import { relicById } from "./advitems.js";
 import { itemCard, itemPic } from "./advbook-ui.js";
 import { SECRET_LINES } from "./advsecrets.js";
+import * as CHUI from "./advchests-ui.js";
 import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
@@ -284,18 +285,19 @@ function makeHud(a) {
   btn.onclick = () => use();
   async function use() {
     if (!near || dock || a.over) return;
+    if (near.kind === "cart-pick") { const id = near.thing; AB.holdCart(a, id); CHUI.cartSheet(near.choices, (it) => events(AB.pickCart(a, id, it)), () => events(AB.closeCart(a))); return; } // (advchests-ui.js; the shield is up while it's open)
     if (!near.can) { speak(t("{0} loose letters needed: beat foes to find more.", near.letters)); sfx("surprise"); return; }
     const opened = AB.openSeal(a, near.thing);
     if (!opened.ok) return;
     const kind = near.kind;
-    speak(kind === "waystone" ? t("The shield is up: answer {0} cards to wake the Waystone.", near.cards) : t("The shield is up: answer a card to open the satchel."), 2600);
+    speak(kind === "waystone" ? t("The shield is up: answer {0} cards to wake the Waystone.", near.cards) : CHUI.shieldLine(near), 2600);
     const { dockReview } = await import("./reviewplay.js");
     const tell = (ans) => {
       const ev = AB.sealAnswer(a, ans);
       events(ev);
       const s = a.seal;
       if (!s) return { text: "" };
-      const text = s.got >= s.need ? "" : kind === "waystone" ? t("Waystone: {0} of {1} cards", s.got, s.need) : t("Satchel: {0} of {1}", s.got, s.need);
+      const text = s.got >= s.need ? "" : kind === "waystone" ? t("Waystone: {0} of {1} cards", s.got, s.need) : CHUI.progress(kind, s.got, s.need);
       if (s.got >= s.need) setTimeout(() => { if (dock) dock.close(); }, 700);
       return { text };
     };
@@ -311,7 +313,7 @@ function makeHud(a) {
     const calls = wrap.querySelector(".rp-calls");
     if (calls) calls.hidden = true; // (the spot checks' luck is the pond's and the farm's: nothing in a run)
     const doing = wrap.querySelector(".rp-doing");
-    if (doing) doing.textContent = kind === "waystone" ? t("Waystone: {0} of {1} cards", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) : t("Satchel: answer a card");
+    if (doing) doing.textContent = kind === "waystone" ? t("Waystone: {0} of {1} cards", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) : CHUI.progress(kind, null, a.seal ? a.seal.need : 1);
   }
 
   function events(list) {
@@ -320,6 +322,8 @@ function makeHud(a) {
         case "letters": sfx("tick"); break;
         case "item": { const it = A.itemById(e.item); if (it) showCard(e.item); sfx("lucky"); break; }
         case "satchel": sfx("surprise"); break;
+        case "chest-found": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break;
+        case "cart": speak(CHUI.eventLine(e), 2600); sfx("surprise"); setTimeout(() => { if (!a.over) CHUI.cartSheet(e.choices, (it) => events(AB.pickCart(a, e.thing, it)), () => events(AB.closeCart(a))); }, 900); break; // (the shield stays up from the cards to the pick) // (after the cards close)
         case "waystone": speak(t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;
         case "nest": sfx("surprise"); break;
@@ -382,7 +386,7 @@ function makeHud(a) {
     btn.hidden = !near || !!dock;
     if (near) {
       btn.classList.toggle("cant", !near.can);
-      btn.textContent = near.kind === "waystone" ? t("Wake the Waystone · {0} cards", near.cards) : t("Open the satchel · {0} letters + 1 card", near.letters);
+      btn.textContent = near.kind === "waystone" ? t("Wake the Waystone · {0} cards", near.cards) : CHUI.buttonText(near);
     }
   }
 

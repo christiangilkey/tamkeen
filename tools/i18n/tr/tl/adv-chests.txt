@@ -1,0 +1,21 @@
+ccd28f43	Buksan ang malaking baul · {0} titik + {1} card
+2d52676b	Basagin ang selyo ng salita ng silid-yaman · {0} card
+02eab95b	Alisin ang takip ng kariton ng Muffle · {0} titik + 1 card
+71b411b7	Pumili mula sa kariton ng Muffle
+2506dc17	Buksan ang nakatagong baul · {0} titik + 1 card
+c899fda6	Nakataas ang kalasag: sumagot ng {0} card para buksan ang malaking baul.
+d230fd7f	Nakataas ang kalasag: sumagot ng {0} card para basagin ang selyo ng salita ng silid-yaman.
+56d042e7	Nakataas ang kalasag: sumagot ng isang card para alisin ang takip ng kariton.
+f8a4eb06	Nakataas ang kalasag: sumagot ng isang card para buksan ang nakatagong baul.
+bf81470c	Malaking baul: sumagot ng {0} card
+e78350ef	Silid-yaman: sumagot ng {0} card
+e6f9df69	Kariton ng Muffle: sumagot ng isang card
+6a0149a8	Nakatagong baul: sumagot ng isang card
+3f784682	Malaking baul: {0} sa {1}
+f516bab2	Silid-yaman: {0} sa {1}
+75f29ab3	Kariton ng Muffle: {0} sa {1}
+8528effb	Nakatagong baul: {0} sa {1}
+bea06b98	Isang nakatagong baul! Itinago ito ng ulap.
+4975265f	Natanggal ang mga takip ng kariton: kumuha ng isa sa tatlo.
+b41e9493	Ang kariton ng Muffle: kumuha ng isa
+178b8c8d	I-tap ang gusto mo: isa lang ang puwede mong kunin.
