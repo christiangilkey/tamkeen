@@ -41,11 +41,30 @@ BUILD_NEW = """    # Tamkeen: LGPL only, no GPL encoders (tools/av-lgpl/patch_py
 GRAB_OLD = "from pkg import all_packages\n"
 GRAB_NEW = "from pkg import Package, all_packages  # Tamkeen: Package was missing upstream\n"
 
+# pkg.py's LAME (the MP3 encoder the desktop uses for Anki clips): basswood-io renamed the repo
+# lamer -> bwlame (2026-10). GitHub's archive of the same tag v3.101.0 (tag commit 3ffd14f5,
+# "Release 3.101.0") now unpacks into bwlame-3.101.0/, so its sha256 changed. Upstream made exactly
+# this change in pyav-ffmpeg 2ed174b1c ("Use renamed bwlame repo"); the second GitHub run
+# (48976899653) downloaded the same new hash. The name stays "lamer": cibuildpkg.py builds by name.
+LAME_OLD = """        source_url="https://github.com/basswood-io/lamer/archive/refs/tags/v3.101.0.tar.gz",
+        source_filename="lamer-3.101.0.tar.gz",
+        sha256="81839b16fdc401e20b73389d05f32a7656008f43bcb960feff290d6f08fc109e",
+"""
+LAME_NEW = """        source_url="https://github.com/basswood-io/bwlame/archive/refs/tags/v3.101.0.tar.gz",
+        source_filename="bwlame-3.101.0.tar.gz",
+        sha256="506d8a6e855f59151a5407d848557f9ac10acad6ff61718c7b0b3441221bfe72",
+"""
+
 
 def patch_pkg(text: str) -> str:
-    if text.count(PKG_ANCHOR) != 1 or 'name="x264"' not in text or 'name="x265"' not in text:
+    if (
+        text.count(PKG_ANCHOR) != 1
+        or text.count(LAME_OLD) != 1
+        or 'name="x264"' not in text
+        or 'name="x265"' not in text
+    ):
         raise SystemExit("scripts/pkg.py is not as expected: check the new pyav-ffmpeg version by hand")
-    return text.replace(PKG_ANCHOR, PKG_INSERT + PKG_ANCHOR)
+    return text.replace(LAME_OLD, LAME_NEW).replace(PKG_ANCHOR, PKG_INSERT + PKG_ANCHOR)
 
 
 def patch_build(text: str) -> str:

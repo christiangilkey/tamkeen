@@ -30,6 +30,13 @@ check = _load("check")
 # The parts of pyav-ffmpeg 9.0.2-1 (commit bac88941) that the patch changes, as upstream has them.
 UPSTREAM_PKG = '''codec_group = [
     Package(
+        name="lamer",
+        source_url="https://github.com/basswood-io/lamer/archive/refs/tags/v3.101.0.tar.gz",
+        source_filename="lamer-3.101.0.tar.gz",
+        sha256="81839b16fdc401e20b73389d05f32a7656008f43bcb960feff290d6f08fc109e",
+        build_system="make",
+    ),
+    Package(
         name="opus",
     ),
     Package(
@@ -61,12 +68,17 @@ def test_patch_takes_out_x264_and_x265():
     namespace: dict = {}
 
     class Package:  # stands in for pyav-ffmpeg's
-        def __init__(self, name):
+        def __init__(self, name, **kw):
             self.name = name
+            self.__dict__.update(kw)
 
     namespace["Package"] = Package
     exec(pkg, namespace)
-    assert [p.name for p in namespace["codec_group"]] == ["opus"]
+    assert [p.name for p in namespace["codec_group"]] == ["lamer", "opus"]
+    # The second GitHub run: the lamer repo was renamed bwlame, which changed its archive's hash.
+    lame = namespace["codec_group"][0]
+    assert lame.source_url == "https://github.com/basswood-io/bwlame/archive/refs/tags/v3.101.0.tar.gz"
+    assert lame.sha256 == "506d8a6e855f59151a5407d848557f9ac10acad6ff61718c7b0b3441221bfe72"
     build = patch.patch_build(UPSTREAM_BUILD)
     assert "--enable-libx26" not in build
     for flag in ("--disable-gpl", "--disable-nonfree", "--disable-libx264", "--disable-libx265"):
@@ -100,6 +112,8 @@ def test_patch_stops_when_upstream_changes():
         patch.patch_build(UPSTREAM_BUILD.replace("# x264 is skipped", "# x264 is now skipped"))
     with pytest.raises(SystemExit):
         patch.patch_pkg(UPSTREAM_PKG.replace("alsa_package", "sound_package"))
+    with pytest.raises(SystemExit):
+        patch.patch_pkg(UPSTREAM_PKG.replace("81839b16", "00000000"))
 
 
 def test_check_finds_every_gpl_part():
