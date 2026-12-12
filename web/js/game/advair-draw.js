@@ -16,6 +16,8 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 /** A steady number in [0, 1) for mote `i` (the same every frame). */
 const hash = (i) => { const s = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
 const FRAME = 120; // ms a frame, as the other fx strips
+/** How fast a gull's shadow glides north up the screen, px a second (about 8 s across a phone's view). */
+export const GULL_SPEED = 65;
 
 /** Where each kind of air gathers on this map: lamps, crystals, jars, hot ground, the water's edge, wall tops. */
 function anchors(map) {
@@ -99,13 +101,23 @@ export function airDrawer({ ctx, want, map }) {
         else for (let k = 0; k < 3; k++) dot(p.x - 4 + k * 4, p.y - 6 - ((t * 20 + i * 7 + k * 5) % 10), C.foam, 0.6);
       });
     },
-    gull_shadow(v, t) { // three gulls' shadows gliding over the ground, now and then
+    gull_shadow(v, t) { // gulls' shadows flying north: each glides up the screen from below the view to above it at
+      // GULL_SPEED (the owner 2026-12-12: "visibly fly forward"), with a slight sway, wings tilting into it; then a
+      // while with none before the next comes in from the bottom. Three, out of step. (calm: t = 0, all still)
       const img = fx("gull_shadow");
+      const span = v.h + 60, fly = span / GULL_SPEED;
       for (let i = 0; i < 3; i++) {
-        const k = ((t + i * 7.3) % 22) / 22; // (each crosses the view in about 22 s, from a corner)
-        const x = v.x - 40 + k * (v.w + 80), y = v.y + v.h * (0.2 + 0.3 * hash(i + 5)) + k * 60;
-        if (img) cell(img, 0, 32, 16, x - 16, y - 8, 0.3);
-        else { ctx.fillStyle = rgba(C.ink, 0.3); ctx.beginPath(); ctx.ellipse(x, y, 10, 3, -0.2, 0, Math.PI * 2); ctx.fill(); }
+        const every = fly + 4 + i * 3.1; // (each gull's round: its flight, then a gap)
+        const u = t + i * 5.3, c = Math.floor(u / every), s = u - c * every;
+        if (s > fly) continue;
+        const sway = Math.sin(s * 1.1 + i) * 8;
+        const x = v.x + v.w * (0.15 + 0.7 * hash(c * 7 + i * 31 + 3)) + sway, y = v.y + v.h + 30 - s * GULL_SPEED;
+        ctx.save();
+        ctx.translate(Math.round(x), Math.round(y));
+        ctx.rotate(Math.cos(s * 1.1 + i) * 0.12); // (banking with the sway)
+        if (img) cell(img, 0, 32, 16, -16, -8, 0.3);
+        else { ctx.fillStyle = rgba(C.ink, 0.3); ctx.beginPath(); ctx.ellipse(0, 0, 10, 3, 0, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
       }
     },
     lamp_glow(v, t, f) {
