@@ -68,16 +68,22 @@ export async function signIn() {
     // One sign-in for everything (the owner: "My users should only need to sign in one time"): Google's
     // page gives Drive and Friends together, and the app finishes both when it comes back
     // (app.js finishWebSignIn). The page leaves for Google, so this never resolves.
+    // The age question first, when it hasn't been answered (prototype one_signin: onlineage.js askAgeAtSignIn), so
+    // the trip signs in to Friends too.
+    await (await import("./onlineage.js")).askAgeAtSignIn();
     const { goToGoogleSignIn } = await import("./app.js");
     await goToGoogleSignIn();
     return new Promise(() => {});
   }
   if (!isNative) throw new AuthError("Google sign-in works in the installed app.");
+  const age = await (await import("./onlineage.js")).askAgeAtSignIn(); // (prototype one_signin; "ask" when it's off)
   const r = await GoogleDriveAuth.authorize({ interactive: true });
   token = r.accessToken;
   tokenExpires = Date.now() + 50 * 60 * 1000;
   const email = await fetchEmail();
   await saveSettingsPatch({ signed_in: true, google_email: email });
+  // Friends too, in the same sign-in (16 or older): quietly, a failure just leaves Friends to its own Connect button.
+  if (age === "ok") import("./social.js").then((s) => s.friendsAfterSignIn()).catch(() => {});
   return email;
 }
 

@@ -3137,6 +3137,14 @@ docs/app at every release** so the web app matches.
   old page whose worker is already gone asks for one of those when it opens a screen it hadn't loaded, and lands on
   /app/ at the same screen. A page that neither has its old worker nor loads another screen stays until reloaded
   (Cmd+R fixes it). Pages of /app/ builds 0.83–0.85 (before webupdate.js) update on their next load.
+  **Staying signed in and "people online" (2026-12-11):** "Reconnect Google" only when Google asks for a tap
+  (c1bf81635). The owner's picks: E, one sign-in for everything (prototype `one_signin`: `onlineage.js askAgeAtSignIn`
+  asks the age before "Sign in with Google" on every version, so Friends signs in too; `social.js friendsAfterSignIn`
+  on the computer and phones; a quiet web renewal signs a lost Friends sign-in back in), and A, the anonymous count
+  (`social.js anonBeat` + `supabase/v25-anonymous-count.sql`, run folder file 31): a device not signed in to Friends
+  sends a random daily code; the creator bar shows "N online · M not signed in" and a by-day list. Not built: D (a
+  long-lasting Drive key through the Cloudflare worker; the owner hasn't answered). Privacy policy: "Counting how many
+  people use Tamkeen" (docs/privacy.html#count).
   Subscriptions: a plan only, on hold (owner: "hold off… just wanted a structure and some ideas"): Paddle as merchant
   of record, sold on the site, tied to the Google sign-in, cancel from Settings, in-app renewal notices. The old github.io address is kept on purpose (owner's choice): moving the
   tamkeen repo's Pages to the domain would redirect github.io, and GitHub's redirects carry no CORS header, so installed

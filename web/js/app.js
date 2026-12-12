@@ -201,6 +201,16 @@ export async function audioUrl(episodeId) {
   return `/api/episodes/${episodeId}/audio`;
 }
 
+/** Signed in to Google for sync (the anonymous count, social.js anonBeat). Asked of the app's server at most every ten
+ *  minutes. */
+let syncedKept = { at: 0, yes: false };
+export async function syncedToGoogle() {
+  if (Date.now() - syncedKept.at < 10 * 60 * 1000) return syncedKept.yes;
+  const st = await api("/sync/status").catch(() => null);
+  syncedKept = { at: Date.now(), yes: !!(st && st.signed_in) };
+  return syncedKept.yes;
+}
+
 /** Google ID token for the online features (the desktop gets it from its Drive sign-in). */
 export async function googleIdToken() {
   const r = await api("/sync/id-token", { method: "POST" });
@@ -881,7 +891,10 @@ async function refreshNow() {
   const st = await api("/sync/status");
   if (!st.configured) throw new Error("Sync isn't available in this build (no Google sign-in configured).");
   if (!st.signed_in) {
-    offerFix("signin", { run: () => api("/sync/login", { method: "POST" }).catch((e) => toast(e.message, { error: true })) });
+    offerFix("signin", { run: async () => {
+      await (await import("./onlineage.js")).askAgeAtSignIn().catch(() => ""); // (prototype one_signin)
+      await api("/sync/login", { method: "POST" }).catch((e) => toast(e.message, { error: true }));
+    } });
     return null;
   }
   const r = await api("/sync/now?wait=true", { method: "POST" });
@@ -911,9 +924,16 @@ function startSyncPace() {
   tell();
   startNudges(() => { api("/sync/check", { method: "POST" }).catch(() => {}); });
   let last = null;
+  let friendsTried = 0;
   const after = (st) => {
     if (!st) return;
     setNudgeKey(st.nudge_key);
+    // One sign-in for everything (prototype one_signin): signed in to Google, so Friends too when the age allows and its
+    // sign-in is missing (signed in from the refresh button, or lost). Quiet; at most every ten minutes.
+    if (st.signed_in && Date.now() - friendsTried > 10 * 60 * 1000) {
+      friendsTried = Date.now();
+      import("./social.js").then((s) => s.friendsAfterSignIn()).catch(() => {});
+    }
     if (st.state !== "idle" || !st.last_result || st.last_sync === last) return;
     last = st.last_sync;
     if (st.last_result.uploaded) sendNudge();

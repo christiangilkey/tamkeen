@@ -11,7 +11,7 @@
 <main>
   <header>
     <img src="icon.png" alt="">
-    <div><h1>Privacy Policy</h1><div class="muted">Tamkeen · Last updated December 1, 2026</div></div>
+    <div><h1>Privacy Policy</h1><div class="muted">Tamkeen · Last updated December 11, 2026</div></div>
   </header>
 
   <p>Tamkeen is provided by <strong>Caliber Products LLC</strong>, a Florida limited liability company ("we", "us"),
@@ -23,8 +23,9 @@
   you: the online database behind Friends, chat and guilds, only if you turn those on (see
   <a href="#social">Friends</a>), which also keeps weekly study numbers for students of the Defense
   Language Institute who agree to it (see <a href="#dli">DLI students and teachers</a>); and, in the web app only, a go-between server that fetches podcasts, web pages,
-  YouTube captions and Instagram reels for your browser (see <a href="#webapp">The web app</a>). This page explains
-  where your data goes for each feature.</p>
+  YouTube captions and Instagram reels for your browser (see <a href="#webapp">The web app</a>). The online database
+  also counts, anonymously, how many people are using the app (see <a href="#count">Counting how many people use
+  Tamkeen</a>). This page explains where your data goes for each feature.</p>
 
   <h2>Data stored on your device</h2>
   <p>Your podcast subscriptions, episode lists, downloaded audio, transcripts, saved vocabulary, settings and any API
@@ -383,7 +384,16 @@
   use sync, and never in a data export.</p>
 
   <h2>Analytics and advertising</h2>
-  <p>The app contains no analytics, tracking, advertising or crash-reporting services.</p>
+  <p>The app contains no analytics, tracking, advertising or crash-reporting services from other companies.</p>
+  <p id="count"><strong>Counting how many people use Tamkeen.</strong> So that we know how many people are using the
+  app, a device that isn't signed in to Friends tells our online database (Supabase) "I'm here" about once a minute
+  while Tamkeen is on screen. It sends a random code made on your device, which changes every day, and whether the
+  app is signed in to Google for syncing: nothing else. No name, email, account, device details or location is sent
+  or kept with it, and because the code is new each day, one day can't be linked to the next. The database keeps each
+  code for at most a day after it was last seen, and keeps only the daily totals (how many devices) for 90 days.
+  People signed in to Friends are counted from their online status instead (see <a href="#social">Friends</a>).
+  Nothing is sent if the app's age check says you are under 16. Like any request on the internet, the request itself
+  reaches Supabase from your internet address, which Supabase keeps only in its short technical logs.</p>
 
   <h2>Updates and downloads</h2>
   <p>When you click "Check for updates", the app asks GitHub for the latest version. When you ask for them, the app
@@ -399,7 +409,8 @@
   within 30 days. If you are in the EU or UK, you can also object to or restrict how we use it, and complain to your
   local data protection authority. Data on your own devices and in your own Google Drive is already in your hands.</p>
   <p><strong>Why we use it (legal bases, EU/UK).</strong> We use the data on our service to provide the online
-  features you turn on (performance of our agreement with you; for a DLI student's record and weekly numbers,
+  features you turn on (performance of our agreement with you; for the anonymous count of how many people use the
+  app, our legitimate interest in knowing how much the service is used; for a DLI student's record and weekly numbers,
   your consent, which you can take back at any time by stopping sharing), short technical logs to keep the service secure (our
   legitimate interest in security), and anything the law requires us to keep (legal obligation). We don't sell or share
   personal data, we don't use it for advertising, and we don't build profiles of you or make automated decisions about
@@ -414,6 +425,8 @@
     <li>Text messages: until seen and the chat is closed, at most 30 days. Voice notes: until played, at most 30 days.
       Shared words and sent items: until accepted or dismissed, at most 30 days.</li>
     <li>Online status: only the last time you were seen, replaced about every minute.</li>
+    <li>The anonymous count: a device's code for the day, until a day after it was last seen; the daily totals, 90
+      days.</li>
     <li>Gifts from the Tamkeen team: until you collect them, then a year as our record of what was given.</li>
     <li>Battle results: 60 days. Opened gifts: 30 days. Live quiz questions and answers: not stored.</li>
     <li>Blocks: until you unblock the person or delete your account. Reports: until we have handled them, then 90

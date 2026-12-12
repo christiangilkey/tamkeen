@@ -326,6 +326,8 @@ async function account(body) {
       box.querySelector("#sync-login").onclick = async (e) => {
         const b = e.target;
         b.disabled = true;
+        // The age question first, when it hasn't been answered (prototype one_signin), so this sign-in opens Friends too.
+        await (await import("../onlineage.js")).askAgeAtSignIn().catch(() => "");
         b.textContent = "Waiting for Google…";
         let r;
         try { r = await api("/sync/login", { method: "POST" }); }
@@ -381,7 +383,12 @@ async function account(body) {
       if (!box.isConnected || !button.isConnected) return stop(); // (repainted: signed in, or the page was left)
       let st = null;
       try { st = await api("/sync/status"); } catch { /* the next try */ }
-      if (st && st.signed_in) { stop(); paintSync(st); return; }
+      if (st && st.signed_in) {
+        stop();
+        paintSync(st);
+        import("../social.js").then((s) => s.friendsAfterSignIn()).catch(() => {}); // (prototype one_signin)
+        return;
+      }
       if (Date.now() - started > 5 * 60000) {
         stop();
         note.remove();

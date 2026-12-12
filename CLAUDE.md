@@ -85,6 +85,8 @@ raise `WORDING` in `dliclass.js` if what is shared changes). Applied to the live
 | Am I a creator? (`am_creator`) | yes | told no | no |
 | People online now, accounts, active users, database and file sizes, biggest tables (`creator_stats`: counts and sizes only, nothing about any one person) | see | no | no |
 | Who the creators are | SQL editor only | no | no |
+| People who don't sign in to Friends (`supabase/v25-anonymous-count.sql`, `creator_visitors`): online now, today and the last 14 days, counts only | see | no | no |
+| A device's daily random code (`here`, `private.anon_here`; kept a day after last seen, nothing else with it but "synced with Google"; daily totals 90 days) | sends its own when not signed in to Friends | sends its own when not signed in to Friends; never when signed in (counted by the heartbeat) | sends its own (under 16: nothing); reads nothing |
 | A gift to a user's game (`supabase/v16-owner-gifts.sql`, prototype `owner_gifts`): coins, gems, XP, glow (added or taken away), items, moves, unlocks, creatures | give to anyone by username, see the record of all gifts, take back one not yet collected | see and collect only their own (never who gave it); the app adds it to their game once | no |
 | Anyone's game itself (kept on their devices and in their own Google Drive) | cannot see or change it | their own only | no |
 

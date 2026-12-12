@@ -12,8 +12,8 @@ import { h } from "../app.js";
 import { t } from "../i18n.js";
 import * as social from "../social.js";
 import { feature } from "../prototype.js";
-import { LIMITS_READ, OTHER_SERVICES, PLANS, USAGE_LINK, amountText, bytesText, cleanStats, level, meters, percentText, planOf, share, tightest,
-  unseen } from "../creatorstats.js";
+import { LIMITS_READ, OTHER_SERVICES, PLANS, USAGE_LINK, amountText, bytesText, cleanStats, cleanVisitors, dayText, level, meters, onlineNow,
+  percentText, planOf, share, tightest, unseen } from "../creatorstats.js";
 import { openModal } from "./modal.js";
 
 const ROLE_KEY = "tamkeenCreator";     // "<user id>:yes" / "<user id>:no": the answer for this sign-in, so Home doesn't ask each time
@@ -40,9 +40,17 @@ export async function isCreator() {
 }
 
 async function fetchStats() {
-  const { data, error } = await (await social.sb()).rpc("creator_stats");
+  const c = await social.sb();
+  // The people who don't sign in to Friends (supabase/v25-anonymous-count.sql): null on a database without v25.
+  const [{ data, error }, seen] = await Promise.all([c.rpc("creator_stats"),
+    c.rpc("creator_visitors").then((r) => (r.error ? null : r.data), () => null)]);
   if (error) throw new Error(/fetch|network|Failed to/i.test(error.message || "") ? "Couldn't reach the online service." : "The figures couldn't be read.");
-  return cleanStats(data);
+  return { ...cleanStats(data), visitors: cleanVisitors(seen) };
+}
+
+/** "4 signed in · 8 not signed in" (nothing on a database without the anonymous count). */
+function splitText(now) {
+  return now.known ? t("{0} signed in · {1} not signed in", now.signedIn.toLocaleString(), now.without.toLocaleString()) : "";
 }
 
 /** One "used / limit" line with its bar. */
@@ -69,10 +77,12 @@ export function openCreatorPanel(first = null) {
 
   function paint() {
     view.innerHTML = "";
-    const top = h(`<div class="crb-top"><div class="crb-online"><span class="crb-dot"></span><strong translate="no"></strong><span></span></div>
+    const now = onlineNow(stats, stats.visitors);
+    const top = h(`<div class="crb-top"><div class="crb-online"><span class="crb-dot"></span><strong translate="no"></strong><span class="crb-online-what"><span></span><span class="small muted crb-split"></span></span></div>
       <label class="crb-plan"><span class="small muted">Compare with</span> <select></select></label></div>`);
-    top.querySelector("strong").textContent = stats.online.toLocaleString();
-    top.querySelector(".crb-online span:last-child").textContent = stats.online === 1 ? t("person online now") : t("people online now");
+    top.querySelector("strong").textContent = now.all.toLocaleString();
+    top.querySelector(".crb-online-what span:first-child").textContent = now.all === 1 ? t("person online now") : t("people online now");
+    top.querySelector(".crb-split").textContent = splitText(now);
     const pick = top.querySelector("select");
     for (const [id, label] of PLANS) { const o = h(`<option></option>`); o.value = id; o.textContent = t(label); pick.append(o); }
     pick.value = plan();
@@ -80,13 +90,32 @@ export function openCreatorPanel(first = null) {
     view.append(top);
 
     const facts = h(`<div class="crb-facts"></div>`);
-    for (const [label, n] of [["Accounts", stats.users], ["Seen in the last day", stats.seen_today]]) {
+    const v = stats.visitors;
+    const tiles = [["Accounts", stats.users], ["Seen in the last day", stats.seen_today]];
+    // Today (UTC), signed in to Friends and not, side by side first (supabase/v25-anonymous-count.sql).
+    if (v) tiles.unshift(["Signed in, today", v.today_signed_in], ["Not signed in, today", v.today_not_signed_in + v.today_sync_only]);
+    for (const [label, n] of tiles) {
       const tile = h(`<div><span class="small muted"></span><strong translate="no"></strong></div>`);
       tile.firstElementChild.textContent = t(label);
       tile.querySelector("strong").textContent = n.toLocaleString();
       facts.append(tile);
     }
     view.append(facts);
+
+    // The people who use Tamkeen without signing in to Friends, day by day (counted anonymously: social.js anonBeat).
+    if (v && v.days.length) {
+      view.append(h(`<h3>Not signed in, by day</h3>`),
+        h(`<p class="small muted">Devices that used Tamkeen without signing in to Friends, counted with a random code that changes every day: no names, no accounts. "Sync only" means signed in to Google for syncing but not to Friends. Days are UTC.</p>`));
+      const days = h(`<div class="crb-list"></div>`);
+      for (const d of v.days) {
+        const row = h(`<div class="crb-row"><span></span><strong translate="no"></strong></div>`);
+        row.firstElementChild.textContent = dayText(d.day);
+        const all = d.not_signed_in + d.sync_only;
+        row.querySelector("strong").textContent = d.sync_only ? t("{0} ({1} sync only)", all.toLocaleString(), d.sync_only.toLocaleString()) : all.toLocaleString();
+        days.append(row);
+      }
+      view.append(days);
+    }
 
     view.append(h(`<h3>Supabase: what the app can measure</h3>`));
     for (const m of meters(stats, plan())) view.append(meterRow(m));
@@ -171,7 +200,17 @@ export function creatorBar(host) {
     const tight = tightest(stats, plan());
     const bar = h(`<button type="button" class="crb-bar"><span class="crb-dot"></span><span class="crb-bar-online"></span>
       <span class="crb-bar-tight"><span class="crb-bar-label"></span><span class="crb-track"><span class="crb-fill"></span></span><span class="crb-bar-n" translate="no"></span></span></button>`);
-    bar.querySelector(".crb-bar-online").textContent = stats.online === 1 ? t("1 online") : t("{0} online", stats.online.toLocaleString());
+    const now = onlineNow(stats, stats.visitors);
+    bar.querySelector(".crb-bar-online").textContent = now.all === 1 ? t("1 online") : t("{0} online", now.all.toLocaleString());
+    if (now.known) {
+      // Under the number, so the limit's name beside it keeps its room on a phone.
+      const online = bar.querySelector(".crb-bar-online");
+      const pair = h(`<span class="crb-bar-pair"></span>`);
+      const out = h(`<span class="crb-bar-out small muted"></span>`);
+      out.textContent = t("{0} not signed in", now.without.toLocaleString());
+      online.replaceWith(pair);
+      pair.append(online, out);
+    }
     if (tight) {
       bar.classList.add(`crb-${level(tight.used, tight.limit)}`);
       bar.querySelector(".crb-bar-label").textContent = t(tight.label);
@@ -214,6 +253,9 @@ if (typeof document !== "undefined" && !document.getElementById("crb-css")) {
     .crb-bar:hover:not(:disabled) { background: var(--surface-2); }
     .crb-dot { width: 10px; height: 10px; border-radius: 50%; corner-shape: round; background: var(--teal); flex: none; }
     .crb-bar-online { font-weight: 600; white-space: nowrap; }
+    .crb-bar-pair { display: flex; flex-direction: column; gap: var(--s-4); }
+    .crb-bar-out { white-space: nowrap; }
+    .crb-online-what { display: flex; flex-direction: column; gap: var(--s-4); }
     .crb-bar-tight { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s-8); justify-content: flex-end; }
     .crb-bar-label { color: var(--ink-2); font-size: var(--fs-14); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .crb-bar .crb-track { width: 90px; flex: none; }

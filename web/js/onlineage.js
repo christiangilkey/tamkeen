@@ -119,9 +119,28 @@ export async function changeBirthDate() {
   return status;
 }
 
+/**
+ * One sign-in for everything (the owner, 2026-12-11, option E; prototype `one_signin`): just before "Sign in with
+ * Google" goes to Google, the age question, when it hasn't been answered on any device yet. 16 or older, the sign-in
+ * signs in to Friends too, so the learner shows as online; under 16 (or Skip), it signs in to Google for syncing only,
+ * as before. Never stops the sign-in. Resolves the status afterwards ("ok", "young" or "ask").
+ */
+export async function askAgeAtSignIn() {
+  const { feature } = await import("./prototype.js");
+  const status = await onlineStatus();
+  if (status !== "ask" || !feature("one_signin")) return status;
+  const value = await askBirthMonth("Signing in also opens Friends, chat and guilds, so your friends see when you're online. Please enter your month and year of birth.",
+    { cancel: "Skip" });
+  if (!value) return "ask";
+  const { saveSettings } = await import("./app.js");
+  try { await saveSettings({ online_from: value }); } catch { return "ask"; /* not saved: asked again next time */ }
+  return onlineAge(value);
+}
+
 /** The month-and-year form: neutral, nothing filled in, no hint of the "right" answer. Resolves the `online_from`
- *  value for the answer (onlineFrom), or "" when closed without one. Saves nothing itself. */
-async function askBirthMonth(intro) {
+ *  value for the answer (onlineFrom), or "" when closed without one. Saves nothing itself. `cancel`: the words on the
+ *  button that closes it. */
+async function askBirthMonth(intro, { cancel = "Cancel" } = {}) {
   const { openModal } = await import("./components/modal.js");
   const { h } = await import("./app.js");
   const year = new Date().getFullYear();
@@ -141,6 +160,7 @@ async function askBirthMonth(intro) {
     </form>`));
     const $ = (q) => box.body.querySelector(q);
     $("#age-form > p").textContent = intro;
+    if (cancel !== "Cancel") $("#age-cancel").textContent = cancel;
     $("#age-month").querySelectorAll("option[value]:not([value=''])").forEach((o, i) => { o.textContent = months[i]; });
     const ready = () => { $("#age-ok").disabled = !onlineFrom($("#age-year").value, $("#age-month").value); };
     $("#age-month").onchange = ready;

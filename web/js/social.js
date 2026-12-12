@@ -152,6 +152,21 @@ export async function connectWithIdToken({ token, nonce }) {
   return data.user;
 }
 
+/**
+ * One sign-in for everything (prototype `one_signin`, the owner 2026-12-11): just after signing in to Google on the
+ * computer or a phone, sign in to Friends too when the age allows and it isn't signed in already, so the learner shows
+ * as online. Quiet: true when it signed in, false otherwise (never throws). The web app does this on its way back from
+ * Google's page instead (app.js finishWebSignIn), so it is never called there.
+ */
+export async function friendsAfterSignIn() {
+  try {
+    const { feature } = await import("./prototype.js");
+    if (!feature("one_signin") || (await onlineStatus()) !== "ok" || (await currentUser())) return false;
+    await connectWithIdToken(await googleIdToken());
+    return true;
+  } catch { return false; }
+}
+
 export async function disconnect() {
   const c = await sb();
   await c.auth.signOut().catch(() => {});
@@ -361,7 +376,67 @@ export function startBadge() {
   setTimeout(beat, 1500);
   document.addEventListener("visibilitychange", () => heartbeat(document.visibilityState !== "hidden"));
   window.addEventListener("pagehide", () => heartbeat(false));
+  // The anonymous count (anonBeat, below): the same rhythm, for a device not signed in to Friends.
+  const here = () => { if (document.visibilityState !== "hidden") anonBeat(true); };
+  setInterval(here, 60000);
+  setTimeout(here, 2500);
+  document.addEventListener("visibilitychange", () => anonBeat(document.visibilityState !== "hidden"));
+  window.addEventListener("pagehide", () => anonBeat(false));
 }
+
+// ---------------------------------------------------------------- the anonymous count
+// How many people use Tamkeen without signing in to Friends (the owner, 2026-12-11, option A; supabase/v25-anonymous-
+// count.sql). A device that isn't signed in to Friends says "I'm here" about once a minute while it is on screen, with a
+// random code made on the device that changes every day (UTC) and nothing else: whether it is signed in to Google
+// (sync) is the only other thing sent. No account, no email, no device name. A new code each day: nobody can be
+// followed from one day to the next. Signed-in people are counted by the heartbeat above. Under 16: nothing is sent.
+// The creator reads the totals (components/creatorbar.js, creator_visitors).
+
+const HERE_KEY = "tamkeenHereCode"; // {day: "YYYY-MM-DD" (UTC), code}
+export const CODE_RE = /^[0-9a-f]{32}$/;
+
+/** This device's code for today (UTC): the one kept, or a new random one when the day has changed. */
+export function dayCode(store = globalThis.localStorage, now = new Date(), random = () => crypto.getRandomValues(new Uint8Array(16))) {
+  const day = now.toISOString().slice(0, 10);
+  try {
+    const kept = JSON.parse(store.getItem(HERE_KEY) || "null");
+    if (kept && kept.day === day && CODE_RE.test(String(kept.code))) return kept.code;
+  } catch { /* storage off, or something else in it: a new code */ }
+  const code = Array.from(random(), (b) => b.toString(16).padStart(2, "0")).join("");
+  try { store.setItem(HERE_KEY, JSON.stringify({ day, code })); } catch { /* storage off: a new code each time, counted once a minute at most */ }
+  return code;
+}
+
+let hereOff = false; // the database has no v25 yet (or refused): not asked again until the app is opened again
+let lastHere = 0;
+
+/** "I'm here" (or, with false, "gone") for the anonymous count. True when it was sent. Never throws. */
+export async function anonBeat(inUse = true, { client = null, now = Date.now() } = {}) {
+  try {
+    if (hereOff || (typeof navigator !== "undefined" && navigator.onLine === false)) return false;
+    if (inUse && now - lastHere < 50000) return false; // (the timer and a coming-back together: once is enough)
+    const age = await onlineStatus().catch(() => "ask");
+    if (age === "young") return false;
+    if (age === "ok" && (await currentUser())) return false; // counted by the heartbeat
+    let synced = false;
+    try {
+      const app = await import("./app.js");
+      synced = typeof app.syncedToGoogle === "function" ? !!(await app.syncedToGoogle()) : false;
+    } catch { /* not known: counted as not signed in */ }
+    if (inUse) lastHere = now;
+    const c = client || (await guestSb());
+    const { error } = await c.rpc("here", { device_code: dayCode(), in_use: !!inUse, synced_drive: synced });
+    if (error) {
+      // No such function (v25 not run yet) or not allowed: stop for this opening rather than ask every minute.
+      if (/PGRST202|42883|42501/.test(String(error.code || "")) || /Could not find the function|permission denied/i.test(String(error.message || ""))) hereOff = true;
+      return false;
+    }
+    return true;
+  } catch { return false; }
+}
+
+/** For the tests: forget what anonBeat remembers. */
+export function resetAnonBeat() { hereOff = false; lastHere = 0; }
 
 // ---------------------------------------------------------------- "What I'm studying" cards
 

@@ -266,6 +266,9 @@ export async function audioUrl(uid, { quiet = false } = {}) {
 
 // ---------- online features (friends, sharing) ----------
 
+/** Signed in to Google for sync (the anonymous count, social.js anonBeat). */
+export function syncedToGoogle() { return !!settings.signed_in; }
+
 /** Google ID token for the online features. Google gets a hash of a one-time code (nonce) and
  * Supabase the code itself, so a token can't be replayed by anyone else. */
 export async function googleIdToken({ host = null } = {}) {
@@ -518,6 +521,16 @@ async function finishWebSignIn() {
     // The refresh button found the pass run out and came here first: now say how the sync went.
     if (kept.then && kept.then.refresh) synced.then((s) => toast(s.state === "error" ? s.error : refreshMessage(s.received), { error: s.state === "error" }));
   } else if (quiet) quietFailed();
+  if (renewing && driveOk && answer.get("id_token")) {
+    // One sign-in for everything (prototype one_signin): a renewal brings an ID token too, so Friends is signed back in
+    // when its own sign-in was lost (16 or older only: connectWithIdToken refuses otherwise). Quiet either way.
+    const token = answer.get("id_token");
+    import("./prototype.js").then(async ({ feature }) => {
+      if (!feature("one_signin")) return;
+      const social = await import("./social.js");
+      if (!(await social.currentUser())) await social.connectWithIdToken({ token, nonce: kept.nonce });
+    }).catch(() => {});
+  }
   if (!renewing) {
     // Friends keeps its own sign-in, which renews itself: so only "Sign in" signs in to it.
     let friendsOk = false;
