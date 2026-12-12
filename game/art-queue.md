@@ -69,8 +69,9 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 | Foes brief: game/adventure-foes-art-brief.md (55c8cd22f), section 1; 22 frames each (idle 4, move 4, warn 3, attack 4, hurt 2, leave 5) | | |
 | lampshell (32) | adv-foes | done (see git log) |
 | tide_jelly (32) | adv-foes | done (see git log) |
-| fog_gull (32) | adv-foes | drawing |
-| Makings: jar_keeper (48), hush_moth (32), wax_seal (48) + wax_seal_small + wax_drip | adv-foes | waiting |
+| fog_gull (32) | adv-foes | done (see git log) |
+| jar_keeper (48) | adv-foes | drawing |
+| Makings: hush_moth (32), wax_seal (48) + wax_seal_small + wax_drip | adv-foes | waiting |
 | Tide leviathan (96 px): idle, attack, hit, faint (brief section 9) | adv-foes | waiting |
 | Ground tiles, props, landmark, hazard (the tide line), effects (areas brief section 1) | adv-areas | waiting |
 

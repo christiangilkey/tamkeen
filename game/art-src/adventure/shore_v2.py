@@ -335,6 +335,161 @@ F.FOES["tide_jelly"] = {
                            {"puts": [(10, 26, "%"), (11, 26, "%"), (20, 26, "%"), (21, 26, "%"), (15, 25, "D")]}),
 }
 
+# ================================================================ Fog gull: a gull that called the harbour's names from
+# the mooring posts so the boats knew where to land; its calls are gone. Grey-white, a grey mantle and long narrow wings
+# with dark tips (a white mirror spot in each), a yellow bill with the red gonys spot, violet eyes under a low brow, a
+# ragged wisp of fog trailing off its back. Sharp and lean. A flier, facing left: drawn centred, no shadow.
+GULLW = "3e3546 625565 9babb2 c7dcd0 ffffff"
+MANTLE = "3e3546 625565 7f708a 9babb2 c7dcd0"
+TIPS = "313638 3e3546 625565"
+BILL = "cd683d e6904e f9c22b fbff86"
+FG = dict(B=(GULLW, 3, 1.4, 0.3), M=(MANTLE, 3, 1.0, 0.3), N=(MANTLE, 3, 1.6, 0.5), F=(MANTLE, 1, 1.0, 0.3),
+          K=(TIPS, 2, 0.6, 0), k=(TIPS, 1, 0.4, 0), T=(GULLW, 3, 0.8, 0.3), b=(BILL, 2, 0.6, 0), y="#e6904e",
+          r="#ea4f36", e="#a884f3", E="#6b3e75", w="#ffffff", L="#f68181", **FX)
+FG_CLEAR = dict(FG, e="#ffffff", E="#2e222f")
+FG_SHUT = dict(FG, e="#625565", E="#3e3546")
+_FGO = "eEbyrwNKBTMLFk"
+
+GULL_BODY = {                                                    # row: (letter, x0, x1), several spans a row
+    12: [("B", 9, 11)],
+    13: [("B", 8, 12)],
+    14: [("b", 4, 6), ("B", 7, 12)],
+    15: [("y", 3, 3), ("r", 4, 4), ("b", 5, 6), ("B", 7, 12), ("M", 13, 17)],
+    16: [("B", 7, 11), ("M", 12, 19), ("T", 20, 23)],
+    17: [("B", 8, 20), ("T", 21, 25)],
+    18: [("B", 9, 19), ("T", 20, 23)],
+    19: [("B", 11, 17)],
+}
+# The near wing's spine (leading edge, shoulder to tip) and its width at the shoulder; the far wing is the same pose
+# set a little forward and up, darker, and shows only where the body and the near wing leave room. Seen a little from
+# above, so a spread wing stands clear of the back as a crescent.
+WINGS = {"up": [(14, 16), (16, 10), (21, 3)], "hi": [(13, 15), (17, 9), (24, 4)], "half": [(13, 15), (18, 10), (26, 6)],
+         "lo": [(13, 15), (19, 12), (27, 10)], "down": [(14, 16), (17, 21), (21, 27)],
+         "swept": [(13, 15), (20, 13), (27, 13)], "tight": [(13, 15), (19, 15), (25, 16)],
+         "fling": [(14, 15), (14, 8), (18, 2)]}
+FAR = {"up": (-3, 0), "hi": (-3, 0), "half": (-3, 0), "lo": (-3, -1), "down": (-3, -1), "swept": (-1, -2),
+       "tight": (-1, -1), "fling": (-4, 1)}
+
+
+def blade(g, pts, w0, ch, tip_ch, tip=0.38, behind=False, mirror=True):
+    """A wing along its spine: each step filled back (to the right where the spine climbs, down where it runs flat),
+    tapering to the tip; the last part of it in the dark tip colour, with one white mirror spot."""
+    s = []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        n = max(abs(x1 - x0), abs(y1 - y0))
+        vert = abs(y1 - y0) >= abs(x1 - x0)
+        s += [(round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n), vert) for i in range(n)]
+    s.append(pts[-1] + (s[-1][2],))
+    n = len(s)
+    for i, (x, y, vert) in enumerate(s):
+        w = max(1, round(w0 * (1 - i / n) ** 0.85 + 0.2))
+        c = tip_ch if i >= n * (1 - tip) else ch
+        for k in range(w):
+            px, py = (x + k, y) if vert else (x, y + k)
+            if 0 <= px < W and 0 <= py < W and (not behind or g[py][px] == "."):
+                g[py][px] = c
+    if mirror:
+        x, y, vert = s[round(n * 0.8)]
+        cells(g, [(x + 1, y) if vert else (x, y + 1)], "w")
+
+
+def tilt_down(g, deg, cx=16, cy=16):
+    """Turned nose down by deg (each pixel taken from where it sat before the turn): the dive."""
+    import math
+    c, sn = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    out = blank()
+    for y in range(W):
+        for x in range(W):
+            dx, dy = x - cx, y - cy
+            xs, ys = round(cx + dx * c - dy * sn), round(cy + dx * sn + dy * c)
+            if 0 <= xs < W and 0 <= ys < W:
+                out[y][x] = g[ys][xs]
+    return out
+
+
+def gull(wing="half", dy=0, dx=0, tilt=0.0, fog=True, phase=0, far=True, ruffle=False, call=False, w0=5):
+    g = blank()
+    for y, spans in GULL_BODY.items():
+        for ch, a, b in spans:
+            span(g, y, a, b, ch)
+    if call:                                                     # the bill opened in one clear call
+        cells(g, [(3, 15), (4, 15), (5, 15)], ".")
+        cells(g, [(5, 16), (6, 16)], "b")
+        cells(g, [(4, 16)], "y")
+    cells(g, [(9, 14)], "e")                                    # the violet eye, under a low brow
+    cells(g, [(10, 14), (10, 13)], "E")
+    pts = WINGS[wing]
+    if far:
+        fx, fy = FAR[wing]
+        blade(g, [(x + fx, y + fy) for x, y in pts], w0 - 1, "F", "k", behind=True, mirror=False)
+    blade(g, pts, w0, "N", "K")
+    if fog:                                                      # the ragged fog trailing off its back
+        path = [(19, 15), (20, 15), (21, 14), (22, 14), (23, 13), (24, 13), (25, 12), (26, 12), (27, 11), (28, 11)]
+        for t, (x, y) in enumerate(path):
+            y += WAVE[(t + phase) % 8] if t >= 4 else 0
+            if g[y][x] == ".":
+                g[y][x] = "^" if t in (5, 8, 9) else "~"
+    if ruffle:                                                   # feathers knocked up off the back and the head
+        cells(g, [(10, 11), (12, 12), (16, 14), (19, 15), (21, 15)], "B")
+    if tilt:
+        g = tilt_down(g, tilt)
+    if dx or dy:
+        g = moved(g, dx, dy, floor=30)
+    return rows_of(g)
+
+
+NOTE = [(0, 4, "&"), (1, 4, "&"), (0, 3, "&"), (1, 3, "%"), (1, 2, "%"), (1, 1, "%"), (1, 0, "%"), (2, 0, "%"), (3, 1, "%")]
+
+
+def note(x, y, n=9):
+    """The small note of its one clear call, teal (a remembered thing)."""
+    return [(x + i, y + j, c) for i, j, c in NOTE[:n]]
+
+
+FAR_4 = [".....KK", "....NK.", "...NN..", "bBBBMTT", ".BBBB.."]     # a small side view, far off
+FAR_5 = ["K...K", ".NBN."]                                      # a speck
+
+
+def far_off(pattern, ox, oy):
+    g = blank()
+    stamp(g, ox, oy, pattern)
+    return rows_of(g)
+
+
+F.FOES["fog_gull"] = {
+    "fog_gull_idle_1": (gull("half"), FG, _FGO, "Fog gull idle 1 (32x32, faces left; a flier, centred, no shadow)"),
+    "fog_gull_idle_2": (gull("hi", 0, 0, phase=2), FG, _FGO, "Fog gull idle 2: a slow beat up"),
+    "fog_gull_idle_3": (gull("half", 1, 0, phase=4), FG, _FGO, "Fog gull idle 3: gliding"),
+    "fog_gull_idle_4": (gull("lo", 1, 0, phase=6), FG, _FGO, "Fog gull idle 4: the wing comes down a little"),
+    "fog_gull_move_1": (gull("up", 0, 0), FG, _FGO, "Fog gull fly 1: wings up"),
+    "fog_gull_move_2": (gull("half", 0, 0, phase=2), FG, _FGO, "Fog gull fly 2"),
+    "fog_gull_move_3": (gull("down", -1, 0, phase=4), FG, _FGO, "Fog gull fly 3: the downstroke lifts it"),
+    "fog_gull_move_4": (gull("lo", 0, 0, phase=6), FG, _FGO, "Fog gull fly 4"),
+    "fog_gull_warn_1": (gull("up", 0, 0), FG, _FGO, "Fog gull warn 1: Gull Dive; it rises, wings high"),
+    "fog_gull_warn_2": (gull("swept", 0, 0, tilt=10, phase=2), FG, _FGO, "Fog gull warn 2: the wings fold back"),
+    "fog_gull_warn_3": (gull("tight", -1, 0, tilt=20, phase=4, w0=3), FG, _FGO,
+                        "Fog gull warn 3: folded, tilted down (its shadow line is drawn by the game)"),
+    "fog_gull_attack_1": (gull("tight", 0, 0, tilt=32, phase=0, w0=3), FG, _FGO,
+                          "Fog gull attack 1: a steep dive, wings swept, bill first"),
+    "fog_gull_attack_2": (gull("tight", 1, -1, tilt=42, phase=2, w0=3), FG, _FGO, "Fog gull attack 2: the strike"),
+    "fog_gull_attack_3": (gull("swept", 1, -1, tilt=16, phase=4), FG, _FGO, "Fog gull attack 3: pulling out of it"),
+    "fog_gull_attack_4": (gull("half", 0, 0, phase=6), FG, _FGO, "Fog gull attack 4"),
+    "fog_gull_hurt_1": (gull("fling", 0, 1, phase=1, ruffle=True), FG_SHUT, _FGO, "Fog gull hurt 1: feathers ruffle",
+                        {"puts": [(24, 6, "D"), (25, 7, "D"), (27, 10, "D"), (12, 8, "D"), (11, 9, "D")]}),
+    "fog_gull_hurt_2": (gull("hi", 0, 0, phase=3), FG, _FGO, "Fog gull hurt 2: settling its feathers",
+                        {"puts": [(26, 3, "D"), (27, 4, "D"), (10, 5, "D")]}),
+    "fog_gull_leave_1": (gull("half", 0, 0, fog=False, call=True), FG_CLEAR, _FGO,
+                         "Fog gull leave 1: the fog lifts off; it opens its bill in one clear call",
+                         {"puts": F.wisp_off(21, 13, 1) + note(1, 7)}),
+    "fog_gull_leave_2": (gull("up", 0, 0, fog=False, call=True), FG_CLEAR, _FGO, "Fog gull leave 2: the call rings out",
+                         {"puts": F.wisp_off(22, 13, 2) + note(1, 5)}),
+    "fog_gull_leave_3": (gull("down", -2, -1, fog=False), FG_CLEAR, _FGO, "Fog gull leave 3: it flaps away",
+                         {"puts": F.wisp_off(22, 13, 3) + note(2, 3)}),
+    "fog_gull_leave_4": (far_off(FAR_4, 7, 6), FG_CLEAR, _FGO, "Fog gull leave 4: off over the harbour, small with distance",
+                         {"puts": note(3, 1, 5)}),
+    "fog_gull_leave_5": (far_off(FAR_5, 4, 3), FG_CLEAR, _FGO, "Fog gull leave 5: a speck going"),
+}
+
 ANIMS = ("idle", "move", "warn", "attack", "hurt", "leave")
 
 if __name__ == "__main__":
