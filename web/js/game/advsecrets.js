@@ -16,6 +16,16 @@
 //        terrainAt(x, y) canStand(x, y) nearMe(r) me rand() time fog tile event(e)
 // A thing with `art: {file, w, h, frames, fps}` is drawn by the engine; anything else: advsecrets-draw.js (DRAW[kind]).
 // No screen code here, and nothing imported from advbattle.js.
+//
+// The places after Willow falls (the areas team, ADVENTURE-PLAN.md 7.1 and WORLD-BIBLE 4.x) are built from three
+// honest shapes, each opening onto a satchel that costs 1 real card and no letters (`free: true`):
+//   find     walk onto the place (a wreck's hold, a loose grate, the half jar): it opens
+//   chain    light every marker (cairns, singing crystals, sluice wheels); with `ordered`, in the order they show.
+//            A wrong step only chimes: nothing is lost, nothing hurts, and there is no clock (game-word puzzles
+//            never punish speed or a wrong step)
+//   guarded  beat the guards round it (the area's own locals); with none to spawn, walking onto it opens it
+// SECRET_LINES[kind] = {near, open, step?, wrong?}: the screen's hint lines, in English for t().
+import { AREA_FOES, FOES } from "./advfoes.js";
 
 export const SECRET_KINDS = {
   /** A bramble tunnel hiding a satchel: its Thornhogs beaten, the brambles wither and the satchel is there to open. */
@@ -60,4 +70,152 @@ export const SECRET_KINDS = {
     touch(ctx) { const m = ctx.api.me; return !!m && Math.abs(m.x - ctx.t.x) <= ctx.api.tile && m.y < ctx.t.y + 6; },
     open(ctx) { const p = ctx.api.props("great_falls").find((q) => q.x === ctx.t.at[0] && q.y === ctx.t.at[1]); if (p) ctx.api.setProp(p, { alt: true }); },
   },
+  ...AREA_SECRETS(),
+};
+
+// ---------- the places after Willow falls ----------
+const NEAR = 16; // px: how close the creature's feet must come to a marker or a found place
+const feet = (api) => { const m = api.me; return m && !m.fainted ? { x: m.x, y: m.y - (api.hitUp || 0) } : null; };
+const close = (api, p, r = NEAR) => { const f = feet(api); return !!f && Math.hypot(f.x - p.x, f.y - p.y) < r; };
+/** The satchel a secret hides: shown when it opens; 1 real card, no letters. */
+const prize = (api, t, dy = 10) => api.addThing({ kind: "satchel", x: t.x, y: t.y + dy, open: false, hidden: true, in: t.id, secret: false, free: true });
+/** Where a secret stands: by its prop if the map has one (dressMap's landmark or scattered props), else a quiet spot. */
+function siteOf(ctx, prop) {
+  const api = ctx.api;
+  for (const id of [].concat(prop || [])) {
+    const p = api.props(id).find((q) => !q.taken);
+    if (p) { api.setProp(p, { taken: true }); return { x: (p.x + (p.w || 1) / 2) * api.tile, y: (p.y + 1) * api.tile + 6, prop: [p.x, p.y] }; }
+  }
+  return quietSpot(api);
+}
+/** A quiet spot well away from the start (nearer in the small hidden places). */
+const quietSpot = (api) => api.spotAt({ min: 320, quiet: true, apart: 200 }) || api.spotAt({ min: 160, quiet: true, apart: 120 }) || api.spotAt({ quiet: true });
+function find(kind, { prop = null, mark = null } = {}) {
+  return {
+    place(ctx) {
+      const at = siteOf(ctx, prop);
+      if (!at) return null;
+      const t = ctx.api.addThing({ kind, x: at.x, y: at.y, r: NEAR, mark, prop: at.prop || null });
+      prize(ctx.api, t);
+      return t;
+    },
+    near: () => true,
+    touch: (ctx) => close(ctx.api, ctx.t, ctx.t.r),
+    open(ctx) { const p = ctx.t.prop && ctx.api.props(prop ? [].concat(prop)[0] : "").find((q) => q.x === ctx.t.prop[0] && q.y === ctx.t.prop[1]); if (p) ctx.api.setProp(p, { alt: true }); },
+  };
+}
+function chain(kind, { n = 3, ordered = false, mark = "cairn", spread = [70, 150] } = {}) {
+  return {
+    place(ctx) {
+      const api = ctx.api;
+      const at = quietSpot(api);
+      if (!at) return null;
+      const marks = [];
+      const want = ctx.s.n || n;
+      for (let k = 0, tries = 0; k < want && tries < 60; tries++) {
+        const ang = (k / want) * Math.PI * 2 + api.rand() * (tries > 20 ? 6.3 : 0.8), d = spread[0] + api.rand() * (spread[1] - spread[0]);
+        // (the nearest ground a creature can stand on: corridors and shores bend the ring)
+        const p = api.spotAt({ near: { x: at.x + Math.cos(ang) * d, y: at.y + Math.sin(ang) * d } });
+        if (!p || Math.hypot(p.x - at.x, p.y - at.y) > spread[1] * 1.8 || marks.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 40)) continue;
+        marks.push({ x: Math.round(p.x), y: Math.round(p.y), n: k + 1, lit: false, chimed: -9 });
+        k++;
+      }
+      if (marks.length < 2) return null;
+      // (an ordered chain shows its order on the markers themselves; shuffled so walking round isn't the answer)
+      if (ordered) for (let i = marks.length - 1; i > 0; i--) { const j = Math.floor(api.rand() * (i + 1)); [marks[i].n, marks[j].n] = [marks[j].n, marks[i].n]; }
+      const t = api.addThing({ kind, x: at.x, y: at.y, marks, next: 1, ordered: !!ordered, mark, done: false });
+      prize(api, t, 0);
+      return t;
+    },
+    near: () => true,
+    tick(ctx) {
+      const t = ctx.t, api = ctx.api;
+      if (!t || t.open || t.done) return;
+      for (const m of t.marks) {
+        if (m.lit || !close(api, m)) continue;
+        if (!t.ordered || m.n === t.next) {
+          m.lit = true; t.next++;
+          if (t.marks.every((q) => q.lit)) t.done = true;
+          else api.event({ kind: "secret-step", what: t.kind, thing: t.id, got: t.next - 1, need: t.marks.length, x: m.x, y: m.y });
+        } else if (api.time - m.chimed > 3) { // (only a chime and a word: nothing lost)
+          m.chimed = api.time;
+          api.event({ kind: "secret-wrong", what: t.kind, thing: t.id, x: m.x, y: m.y });
+        }
+      }
+    },
+    touch: (ctx) => !!ctx.t.done,
+  };
+}
+function guarded(kind, { n = 2, mark = "cave" } = {}) {
+  return {
+    place(ctx) {
+      const api = ctx.api;
+      const at = quietSpot(api);
+      if (!at) return null;
+      const t = api.addThing({ kind, x: at.x, y: at.y, r: NEAR, mark, walk: false });
+      prize(api, t);
+      const pool = (AREA_FOES[ctx.a && ctx.a.area] || {}).locals || [];
+      const guard = [ctx.s.guard, ...pool].find((g) => g && FOES[g]);
+      const got = guard ? api.guards(t, guard, ctx.s.guards || n) : [];
+      if (!got.length) t.walk = true; // (no guards for this place yet: found by walking instead)
+      return t;
+    },
+    near: () => true,
+    touch: (ctx) => !!ctx.t.walk && close(ctx.api, ctx.t, ctx.t.r),
+  };
+}
+/** Every secret of the places after Willow falls, by kind (advareas.js AREAS[id].secrets names them). */
+function AREA_SECRETS() {
+  return {
+    // Lantern bay shore: light the old beacon chain; Lou's boat, the Little Gull, wrecked on the rocks
+    beacon: chain("beacon", { n: 4, mark: "beacon_cairn" }),
+    wreck: find("wreck", { prop: ["little_gull", "wreck_rock", "rowboat"], mark: "hold" }),
+    // Ember springs: a lava tube kept by its toads; the potters' kiln still warm
+    lava_tube: guarded("lava_tube", { n: 2, mark: "tube" }),
+    kiln: find("kiln", { prop: ["kiln", "jar_stack"], mark: "kiln" }),
+    // Stormwatch tarn: the watch bells, rung in the order the carved slate shows; a cairn's guards
+    bells: chain("bells", { n: 4, ordered: true, mark: "tower_bell" }),
+    cairn: guarded("cairn", { n: 2, mark: "cairn" }),
+    // Crystal grotto: the singing crystals, each a note in turn; the ink shaft
+    echo: chain("echo", { n: 3, ordered: true, mark: "singing_crystal" }),
+    ink_shaft: find("ink_shaft", { prop: ["geode", "stalactite"], mark: "shaft" }),
+    // Mistmere: the humming ring of stones; the half jar, the Collector's dropped one
+    ring: chain("ring", { n: 5, mark: "standing_stone", spread: [50, 80] }),
+    half_jar: find("half_jar", { prop: ["half_jar"], mark: "jar" }),
+    // Sunken dungeon: the loose grate; the sluice wheels that drain a cell
+    grate: find("grate", { mark: "grate" }),
+    sluice: chain("sluice", { n: 3, mark: "wheel" }),
+    // Old fort: the postern gate's guards; the map room's three marks, in order
+    postern: guarded("postern", { n: 3, mark: "postern" }),
+    map_room: chain("map_room", { n: 3, ordered: true, mark: "flag" }),
+    // Echo mines: the collapsed shaft's guards; the chalk arrows, followed in order, to the vault
+    shaft: guarded("shaft", { n: 2, mark: "shaft" }),
+    chalk: chain("chalk", { n: 4, ordered: true, mark: "arrow", spread: [80, 180] }),
+    // The Archive: the Collector's desk
+    desk: find("desk", { prop: ["collector_desk"], mark: "desk" }),
+    // The Lost Steps: the washing shrine
+    wash: find("wash", { prop: ["washing_shrine"], mark: "shrine" }),
+  };
+}
+
+/** The hint lines (in English, for t() on the screen): near, open, and for chains a step and a wrong step. */
+export const SECRET_LINES = {
+  beacon: { near: "Old beacon cairns stand cold along this shore.", step: "A cairn catches light.", open: "The beacon chain burns again! Something washed up where it points." },
+  wreck: { near: "The wreck creaks. Something rattles in its hold.", open: "The Little Gull's hold opens: Lou left a satchel here." },
+  lava_tube: { near: "Warm air breathes from a crack in the rock. Something guards it.", open: "The way into the lava tube is clear: a satchel waits inside." },
+  kiln: { near: "The potters' kiln is still warm.", open: "Behind the kiln's door: a satchel, kept dry." },
+  bells: { near: "Watch bells, and a slate carved with marks. Ring them in its order.", step: "The bell rings true.", wrong: "That bell isn't next. Look at the marks and try another.", open: "The bells ring together: the watch remembers, and leaves you a satchel." },
+  cairn: { near: "Something keeps watch by this cairn.", open: "The cairn is yours: a satchel was tucked inside." },
+  echo: { near: "The crystals hum, each its own note. Touch them in order.", step: "The crystal sings back.", wrong: "A sour note: that one comes later. Nothing lost.", open: "The crystals sing together, and the wall opens on a satchel." },
+  ink_shaft: { near: "Ink drips down a narrow shaft here.", open: "At the foot of the ink shaft: a satchel." },
+  ring: { near: "A ring of stones hums very low. Touch every stone.", step: "The stone hums louder.", open: "The ring hums as one: in its middle, a satchel." },
+  half_jar: { near: "Half a jar sits in the mud, as if dropped in a hurry.", open: "Inside the half jar: a satchel." },
+  grate: { near: "One grate in the floor sits loose.", open: "Under the loose grate: a satchel, still dry." },
+  sluice: { near: "Old sluice wheels. Turn them all to drain the cell.", step: "A wheel turns, and water drains away.", open: "The cell drains: a satchel was left behind the bars." },
+  postern: { near: "A small gate in the wall, guarded.", open: "The postern opens: a satchel inside the wall." },
+  map_room: { near: "The map room's flags are numbered. Touch them in order.", step: "The flag stands up.", wrong: "Not that flag yet. Check the numbers.", open: "The map is whole again, and a drawer slides open: a satchel." },
+  shaft: { near: "Something lives in the collapsed shaft.", open: "The shaft is clear: a satchel lies in the dust." },
+  chalk: { near: "Chalk arrows, numbered, on the walls. Follow them in order.", step: "The next arrow points on.", wrong: "That arrow isn't next. Follow the numbers.", open: "The last arrow points at a hidden vault: a satchel inside." },
+  desk: { near: "The Collector's desk. A drawer is open a crack.", open: "In the Collector's desk: a satchel of taken things." },
+  wash: { near: "Clear water runs over the washing shrine.", open: "The shrine washes the fog away, and leaves a satchel." },
 };

@@ -198,6 +198,7 @@ export const AREAS = {
       { id: "night", light: "night", weather: "rain", loop: true },
     ],
     guardian: "shore", boss: "tide_leviathan",
+    secrets: [{ kind: "beacon" }, { kind: "wreck" }],
   },
   willow: { // (built by the engine lead: battlemap.js theme "willow", advbattle.js; listed here so doors and the run can name it)
     name: "Willow falls", tier: 1, flag: "adventure", theme: "willow", cols: 84, rows: 50, pond: "grove", element: "grove",
@@ -233,6 +234,7 @@ export const AREAS = {
       { id: "night", light: "night", weather: "steam", loop: true },
     ],
     guardian: "ember", boss: "ifrit",
+    secrets: [{ kind: "lava_tube", guards: 2 }, { kind: "kiln" }],
   },
   storm: {
     name: "Stormwatch tarn", tier: 2, flag: "adventure_spots", theme: "meadow", cols: 84, rows: 50, pond: "spark", element: "spark",
@@ -254,6 +256,7 @@ export const AREAS = {
       { id: "mist", light: "day", weather: "fog", tune: { lightning: { every: [6, 9] } } },
     ],
     guardian: "storm", boss: "marid",
+    secrets: [{ kind: "bells" }, { kind: "cairn", guards: 2 }],
   },
   grotto: {
     name: "Crystal grotto", tier: 3, flag: "adventure_spots", theme: "cave", cols: 84, rows: 50, pond: "stone", element: "stone",
@@ -273,6 +276,7 @@ export const AREAS = {
       { id: "deep", light: "dark", weather: "none", loop: true, tune: { dark: { see: 64 } } },
     ],
     guardian: "grotto", boss: "geode_warden",
+    secrets: [{ kind: "echo" }, { kind: "ink_shaft" }],
   },
   mistmere: {
     name: "Mistmere", tier: 3, flag: "adventure_spots", theme: "night", cols: 84, rows: 50, pond: "dusk", element: "dusk",
@@ -293,6 +297,7 @@ export const AREAS = {
       { id: "drowned", light: "night", weather: "rain", look: "flooded" },
     ],
     guardian: "mistmere", boss: "nasnas",
+    secrets: [{ kind: "ring" }, { kind: "half_jar" }],
   },
   dungeon: {
     name: "Sunken dungeon", tier: 4, flag: "adventure_deep", theme: "dungeon", cols: 84, rows: 50, pond: null, element: "mixed",
@@ -312,6 +317,7 @@ export const AREAS = {
       { id: "dark", light: "dark", weather: "none", loop: true },
     ],
     guardian: "dungeon", boss: "mumbler",
+    secrets: [{ kind: "grate" }, { kind: "sluice" }],
   },
   fort: {
     name: "Old fort", tier: 4, flag: "adventure_deep", theme: "fortress", cols: 84, rows: 50, pond: null, element: "mixed",
@@ -331,6 +337,7 @@ export const AREAS = {
       { id: "night", light: "night", weather: "wind", loop: true },
     ],
     guardian: "fort", boss: "static",
+    secrets: [{ kind: "postern", guards: 3 }, { kind: "map_room" }],
   },
   mines: {
     name: "Echo mines", tier: 4, flag: "adventure_deep", theme: "cave", cols: 84, rows: 50, pond: null, element: "stone",
@@ -351,6 +358,7 @@ export const AREAS = {
       { id: "flooded", light: "dark", weather: "drips", look: "flooded" },
     ],
     guardian: "mines", boss: "blank_page",
+    secrets: [{ kind: "shaft", guards: 2 }, { kind: "chalk" }],
   },
   archive: {
     name: "The Archive", tier: 5, flag: "adventure_archive", theme: "dungeon", cols: 84, rows: 50, pond: null, element: "all",
@@ -368,6 +376,7 @@ export const AREAS = {
     air: ["floating_letters", "jar_dust"], sound: "silence, a clock ticking, a pen scratching somewhere", hazard: "ink",
     variants: [{ id: "jars", light: "purple", weather: "none" }, { id: "ink_flood", light: "purple", weather: "none", tune: { ink: { every: [12, 18] } } }],
     guardian: "archive", boss: "word_collector",
+    secrets: [{ kind: "desk" }],
   },
   market: {
     name: "The Quiet Market", tier: 0, flag: "adventure_deep", theme: "village", cols: 44, rows: 28, pond: null, element: null, hidden: true,
@@ -385,6 +394,7 @@ export const AREAS = {
     props: [["broken_railing", 2], ["milestone", 1.5]], propOn: ["snow", "worn_steps"], density: 0.01, decals: [], landmark: "fog_view",
     air: ["snowfall", "wisps"], sound: "wind over snow, small wisp chimes", hazard: null, clockStops: true, variants: [{ id: "snowfall", light: "dusk", weather: "snow" }, { id: "clear", light: "night", weather: "none" }],
     guardian: null,
+    secrets: [{ kind: "wash" }],
   },
 };
 for (const [id, a] of Object.entries(AREAS)) a.id = id;

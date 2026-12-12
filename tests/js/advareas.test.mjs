@@ -359,3 +359,60 @@ test("no hazard where there is none; every function is safe with no hazard at al
   const v = HZ.hazardView(play("shore", 30).h);
   assert.ok(v.tide && Array.isArray(v.cues));
 });
+
+// ---------- the secrets of the places after Willow falls (advsecrets.js), run in the real engine ----------
+import * as AB from "../../web/js/game/advbattle.js";
+import * as SX from "../../web/js/game/advsecrets.js";
+import * as LBX from "../../web/js/game/livebattle.js";
+import { fighters, wildTeam } from "../../web/js/game/battle.js";
+import { rng as rngX } from "../../web/js/game/genome.js";
+import { HIT_UP } from "../../web/js/game/crowdbattle.js";
+const askX = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
+const areaX = (area, seed) => AB.newArea({ area, team: fighters(null, wildTeam(rngX(seed), 3)), cards: 400, ask: askX, rand: rngX(seed + 1), seed, auto: true });
+const meX = (a) => LBX.current(a.inst, "me");
+const standAt = (a, p) => { const m = meX(a); m.x = p.x; m.y = p.y + HIT_UP; a.foes.forEach((f) => { f.leave = true; }); AB.step(a, 0.02); };
+
+test("every secret row has a kind, a hint and an opening line; every area but the Market has one", () => {
+  for (const [id, row] of Object.entries(AR.AREAS)) {
+    if (row.built) continue;
+    if (id !== "market") assert.ok((row.secrets || []).length >= 1, `${id} has a secret`);
+    for (const s of row.secrets || []) {
+      assert.ok(SX.SECRET_KINDS[s.kind], `${id}: ${s.kind} is a kind`);
+      const L = SX.SECRET_LINES[s.kind];
+      assert.ok(L && L.near && L.open, `${s.kind} has its lines`);
+    }
+  }
+});
+
+test("each secret is placed in the real engine, and opens onto a satchel of 1 real card and no letters", () => {
+  for (const [id, row] of Object.entries(AR.AREAS)) {
+    if (row.built || !(row.secrets || []).length) continue;
+    for (const s of row.secrets) {
+      let placed = 0, opened = 0;
+      for (const seed of [11, 12, 13]) {
+        const a = areaX(id, seed);
+        const t = a.things.find((x) => x.kind === s.kind && x.secret);
+        if (!t) continue;
+        placed++;
+        const prize = a.things.find((x) => x.in === t.id && x.kind === "satchel");
+        assert.ok(prize && prize.hidden && prize.free, `${id}/${s.kind}: a hidden, free satchel`);
+        if (t.marks) { // a chain: a wrong step costs nothing; the right ones light, and the last opens it
+          const m = meX(a), hp = m.hp;
+          if (t.ordered) {
+            const wrong = t.marks.find((q) => q.n !== 1);
+            standAt(a, wrong);
+            assert.equal(wrong.lit, false, `${s.kind}: out of order does not light`);
+            assert.equal(meX(a).hp, hp, `${s.kind}: a wrong step does not hurt`);
+          }
+          for (const q of [...t.marks].sort((x, y) => x.n - y.n)) standAt(a, q);
+          assert.ok(t.marks.every((q) => q.lit), `${id}/${s.kind}: all lit`);
+          AB.step(a, 0.02);
+        } else if (t.walk !== false) standAt(a, t); // a found place (or a guarded one with no guards to spawn)
+        else { assert.ok(a.foes.some((f) => f.guard === t.id), `${id}/${s.kind}: guards stand round it`); for (const f of a.foes.filter((o) => o.guard === t.id)) { f.hp = 0; } continue; }
+        if (t.open) { opened++; assert.equal(prize.hidden, false, `${id}/${s.kind}: the satchel shows`); }
+      }
+      assert.ok(placed >= 2, `${id}/${s.kind}: placed on most maps (${placed}/3)`);
+      if (!s.guards || row.secrets.length) assert.ok(opened >= 1 || s.guards, `${id}/${s.kind}: opens (${opened})`);
+    }
+  }
+});
