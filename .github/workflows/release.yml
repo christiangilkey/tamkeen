@@ -31,8 +31,12 @@ jobs:
           node-version: "22"
       - run: node --test tests/js/*.test.mjs
 
+  # PyAV without the GPL encoders x264 and x265, for the desktop builds (av-lgpl.yml; cached).
+  av:
+    uses: ./.github/workflows/av-lgpl.yml
+
   build:
-    needs: test
+    needs: [test, av]
     strategy:
       fail-fast: false
       matrix:
@@ -105,6 +109,18 @@ jobs:
 
       - name: Install Python dependencies
         run: pip install -r requirements-dev.txt
+
+      # PyPI's PyAV bundles the GPL encoders x264 and x265; the installers carry our LGPL-only build of
+      # the same version instead (the owner's pick A, 2026-12-11; licenses/ffmpeg.txt).
+      - uses: actions/download-artifact@v4
+        with:
+          name: av-lgpl-${{ matrix.target }}
+          path: av-lgpl
+      - name: LGPL-only PyAV (no x264/x265)
+        shell: bash
+        run: |
+          pip install --force-reinstall --no-deps av-lgpl/*.whl
+          python tools/av-lgpl/check.py
 
       - name: Build with PyInstaller
         run: pyinstaller packaging/app.spec --noconfirm --distpath dist --workpath build

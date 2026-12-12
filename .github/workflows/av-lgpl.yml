@@ -1,0 +1,174 @@
+# The desktop's PyAV, built without the GPL encoders x264 and x265 (the owner's pick A, 2026-12-11).
+#
+# PyAV's wheels on PyPI bundle x264 and x265 (GPL v2 or later). The desktop never encodes video: it
+# takes the sound out of audio and video files and writes Opus and MP3. So we build the same FFmpeg
+# the PyAV 19.0.1 wheels use (pyav-ffmpeg 9.0.2-1: FFmpeg 9.0.2, LGPL v3) with every other library as
+# upstream has it, minus those two (tools/av-lgpl/patch_pyav_ffmpeg.py), then PyAV 19.0.1 against it,
+# the way both projects build their own releases (cibuildwheel; their workflows build-ffmpeg.yml and
+# tests.yml). The wheels are cached: they are rebuilt only when this file or the patch changes
+# (first build about 30-40 minutes per system). tools/av-lgpl/check.py checks each wheel: no GPL
+# part, and every audio job of app/audio.py works.
+#
+# Release (release.yml) calls this, installs the wheel over PyPI's before PyInstaller and checks it
+# again. It also runs on its own when these files change on main, and from the Actions tab.
+# Sources fetched: github.com/PyAV-Org/pyav-ffmpeg and github.com/PyAV-Org/PyAV at the commits below,
+# and the source tarballs pyav-ffmpeg's scripts/pkg.py lists (each checked against its sha256).
+
+name: LGPL PyAV (desktop)
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/av-lgpl.yml
+      - tools/av-lgpl/**
+
+env:
+  PYAV_FFMPEG_REF: bac889417e26be29615cb6a3f38318151fed55cd  # pyav-ffmpeg tag 9.0.2-1
+  PYAV_REF: 52e6691c8221a53ac1f1bf111f282cefa7d568e1          # PyAV tag v19.0.1 (requirements.txt: av==19.0.1)
+  BUILD_TOOLS: cibuildwheel==4.4.0 delvewheel==1.13.4
+
+jobs:
+  wheel:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:  # the same systems as release.yml's desktop builds
+          - os: windows-latest
+            target: windows
+            arch: AMD64
+            build: cp312-win_amd64
+          - os: macos-15
+            target: macos
+            arch: arm64
+            build: cp312-macosx_arm64
+          - os: ubuntu-22.04
+            target: linux
+            arch: x86_64
+            build: cp312-manylinux_x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cached wheel
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: wheelhouse
+          key: av-lgpl-${{ matrix.target }}-${{ hashFiles('.github/workflows/av-lgpl.yml', 'tools/av-lgpl/patch_pyav_ffmpeg.py') }}
+
+      - name: macOS deployment target (as PyAV's own arm64 wheels)
+        if: runner.os == 'macOS'
+        run: echo "MACOSX_DEPLOYMENT_TARGET=14.0" >> "$GITHUB_ENV"
+
+      # ---- 1. FFmpeg without x264/x265 (pyav-ffmpeg's build-ffmpeg.yml, patched) ----
+      - name: Get pyav-ffmpeg
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: PyAV-Org/pyav-ffmpeg
+          ref: ${{ env.PYAV_FFMPEG_REF }}
+          path: pyav-ffmpeg
+
+      - name: Take out x264 and x265, fetch the sources (sha256-checked)
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          python tools/av-lgpl/patch_pyav_ffmpeg.py pyav-ffmpeg
+          cd pyav-ffmpeg
+          python scripts/grab.py
+          ls source
+
+      - name: macOS packages (as pyav-ffmpeg)
+        if: steps.cache.outputs.cache-hit != 'true' && runner.os == 'macOS'
+        run: brew unlink gettext libidn2 libpng libtiff libunistring libx11 libxcb libxdmcp || true
+
+      - uses: msys2/setup-msys2@v2
+        if: steps.cache.outputs.cache-hit != 'true' && runner.os == 'Windows'
+        with:
+          install: >-
+            base-devel
+            openssl-devel
+            mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-nasm
+          msystem: MINGW64
+          path-type: inherit
+
+      - name: Build FFmpeg (Windows, in MSYS2 like pyav-ffmpeg)
+        if: steps.cache.outputs.cache-hit != 'true' && runner.os == 'Windows'
+        shell: msys2 {0}
+        working-directory: pyav-ffmpeg
+        env: &ffmpeg_env
+          CIBW_ARCHS: ${{ matrix.arch }}
+          CIBW_BUILD: ${{ matrix.build }}
+          CIBW_BEFORE_BUILD: python scripts/build-ffmpeg.py /tmp/vendor
+          CIBW_BEFORE_BUILD_WINDOWS: python scripts\build-ffmpeg.py C:\cibw\vendor
+          CIBW_REPAIR_WHEEL_COMMAND_LINUX: LD_LIBRARY_PATH=/tmp/vendor/lib:$LD_LIBRARY_PATH auditwheel repair --exclude libmvec.so.1 --exclude libmvec-2.so --exclude libmvec.so --exclude libmvec -w {dest_dir} {wheel}
+          CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: delvewheel repair --add-path C:\cibw\vendor\bin -w {dest_dir} {wheel}
+          CIBW_TEST_COMMAND: python -c "import dummy"
+        run: &ffmpeg_run |
+          pip install $BUILD_TOOLS
+          cibuildwheel --output-dir output
+          rm -f output/*.whl
+          ls -l output
+
+      - name: Build FFmpeg
+        if: steps.cache.outputs.cache-hit != 'true' && runner.os != 'Windows'
+        shell: bash
+        working-directory: pyav-ffmpeg
+        env: *ffmpeg_env
+        run: *ffmpeg_run
+
+      # ---- 2. PyAV 19.0.1 against it (PyAV's tests.yml) ----
+      - name: Get PyAV
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: PyAV-Org/PyAV
+          ref: ${{ env.PYAV_REF }}
+          path: pyav
+
+      - name: Build PyAV
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: bash
+        working-directory: pyav
+        env:
+          CIBW_ARCHS: ${{ matrix.arch }}
+          CIBW_BUILD: ${{ matrix.build }}
+          # fetch-vendor.py takes the tarball from its cache folder ("tarballs"), where we put ours; the
+          # address is never used (if the tarball were missing, the build would stop there).
+          CIBW_BEFORE_BUILD: python scripts/fetch-vendor.py --config-file scripts/ffmpeg-lgpl.json /tmp/vendor
+          CIBW_BEFORE_BUILD_WINDOWS: python scripts\fetch-vendor.py --config-file scripts\ffmpeg-lgpl.json C:\cibw\vendor
+          CIBW_ENVIRONMENT_LINUX: LD_LIBRARY_PATH=/tmp/vendor/lib:$LD_LIBRARY_PATH PKG_CONFIG_PATH=/tmp/vendor/lib/pkgconfig
+          CIBW_ENVIRONMENT_MACOS: PKG_CONFIG_PATH=/tmp/vendor/lib/pkgconfig LDFLAGS=-headerpad_max_install_names
+          CIBW_ENVIRONMENT_WINDOWS: INCLUDE=C:\\cibw\\vendor\\include LIB=C:\\cibw\\vendor\\lib
+          CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: delvewheel repair --add-path C:\cibw\vendor\bin -w {dest_dir} {wheel}
+          CIBW_TEST_SKIP: "*"  # checked below with tools/av-lgpl/check.py instead
+        run: |
+          mkdir -p tarballs
+          cp ../pyav-ffmpeg/output/ffmpeg-*.tar.gz tarballs/
+          echo '{"url": "https://tamkeen.invalid/ffmpeg-{platform}.tar.gz"}' > scripts/ffmpeg-lgpl.json
+          pip install $BUILD_TOOLS
+          cibuildwheel --output-dir ../wheelhouse
+          ls -l ../wheelhouse
+
+      # ---- 3. Check it: no GPL part, and the desktop's audio jobs all work ----
+      - name: Check the wheel
+        shell: bash
+        run: |
+          pip install numpy
+          pip install --force-reinstall --no-deps wheelhouse/*.whl
+          python tools/av-lgpl/check.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: av-lgpl-${{ matrix.target }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error

@@ -1,4 +1,4 @@
-"""Audio probing and decoding via PyAV (bundled FFmpeg: LGPL v3 with GPL x264 and x265, see licenses/ffmpeg.txt).
+"""Audio probing and decoding via PyAV (bundled FFmpeg, LGPL v3 only: see licenses/ffmpeg.txt).
 
 PyAV replaces the ffmpeg/ffprobe command-line tools: it ships with faster-whisper on
 every platform, so there is no separate binary to bundle or find on PATH.

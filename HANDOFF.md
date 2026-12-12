@@ -49,6 +49,10 @@ search ignoring diacritics; **Google Drive sync** (private `drive.appdata` folde
 - `packaging/` PyInstaller spec, Inno Setup, dmg/AppImage scripts, icons, `android/make_keystore.py`.
 - `.github/workflows/release.yml` (on `v*` tags: tests, Win/Mac/Linux installers + smoke tests, calls
   `android.yml`, publishes release), `android.yml` (signed APK; also runs on pushes to mobile/** or web/**).
+- `av-lgpl.yml` (2026-12-11, the owner's pick A): the desktop installers carry PyAV 19.0.1 built without the GPL
+  encoders x264/x265 (pyav-ffmpeg 9.0.2-1 patched by `tools/av-lgpl/patch_pyav_ffmpeg.py`); release.yml installs it
+  over PyPI's wheel and `tools/av-lgpl/check.py` checks it. Cached; rebuilt (30-40 min) only when it or the patch
+  changes. Upgrading `av` in requirements.txt means new commits there too. Dev machines keep PyPI's wheel.
 - Tests: `.venv/Scripts/python -m pytest -q` (66 pass); JS: `node --test tests/js/*.test.mjs` (24 pass, incl.
   parity tests proving phone logic == Python). Node is at
   `C:\Users\chris\AppData\Local\Microsoft\WinGet\Packages\OpenJS.NodeJS.LTS_Microsoft.Winget.Source_8wekyb3d8bbwe\node-v24.19.0-win-x64`.
