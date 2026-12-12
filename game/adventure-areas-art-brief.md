@@ -665,3 +665,20 @@ never punish speed or a wrong step)
 
 Order: Lantern bay first (the queue's step 3), then the areas in the order above, with the shared pieces the first
 area to need them asks for (the chests and the doors before the Ember springs).
+
+## Added 2026-12-11: the secrets' markers (advsecrets.js, drawn by advsecrets-draw.js)
+
+The chain puzzles light markers one by one; the lit look is the prop's second picture (looks first, then frames, as
+every battle prop). Already in this brief as props, each needs that **lit** look too: `beacon_cairn` (a fire on top),
+`tower_bell` (swinging, a ring of sound), `singing_crystal` (glowing, its 3 frames as a hum), `standing_stone` (a
+faint teal glow in its carved lines). New, in web/game-art/battle/terrain/:
+
+| File | Size | Looks | Ground point | What it is |
+|---|---|---|---|---|
+| `prop_wheel.png` | 16x32 | 2 (still, turned) | bottom centre | Sunken dungeon: a small sluice wheel on a post; turned, water runs out under it |
+| `prop_flag.png` | 16x32 | 2 (lying, standing) | bottom centre | Old fort map room: a numbered pennant on a pin; touched in order it stands up |
+| `prop_arrow.png` | 16x16 | 2 (chalk, glowing chalk) | bottom centre | Echo mines: a miner's chalk arrow on the floor; followed in order it glows |
+
+The order of an ordered chain is shown under each marker as small pips (drawn in code), so the art needs no numbers.
+Found places and guarded places need no new art: a faint glint shows where they are until they open (in code), and
+what they hold is the engine's satchel.
