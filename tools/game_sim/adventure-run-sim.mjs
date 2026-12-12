@@ -1,22 +1,24 @@
 // Adventure run sim: whole runs played by the computer, to tune the items (the owner's rule: battle numbers are tuned by
 // simulation, and every change is simulated again). The plan's target (ADVENTURE-PLAN.md section 12): about half of
-// first runs reach the Archive (3 areas cleared), and items at most roughly double a creature's damage by then.
+// first runs reach the Archive, and items at most roughly double a creature's damage by then.
 //
-// A run, as a careful first-time player plays it: in each area, fight the nearest foe; whenever the letters cover a
-// satchel, walk to the nearest and open it (1 real card); after EXPLORE seconds of play, walk to the Waystone, answer
-// its 5 cards and beat the guardian. Between areas the run carries its items, relic, letters, fog clock and the team's
-// health; at camp the player takes the optional camp fire (5 real cards: the team healed) unless --no-camp. Until the
-// other areas exist every area is Willow falls, one tier deeper each time (the fog clock's areasCleared).
+// A run, as the game plays it (adventure.js newRun, areaDone, enterArea): an area of tier 1, 2 and 3 (RUN_TIERS; a door
+// picks between two, here one at random), then the Archive and the Word Collector. In each area, as a careful first-time
+// player: fight the nearest foe; whenever the letters cover a satchel (its real price), walk to it and open it (1 real
+// card); after EXPLORE seconds (60 in the Archive), walk to the Waystone, answer its cards and beat the guardian. Between
+// areas the run carries its items, relic, letters, fog clock and health exactly as the game does (each creature gets
+// back a quarter of its health, adventure.js HEAL_BETWEEN).
 //
-//   node tools/game_sim/adventure-run-sim.mjs [runs = 40] [--explore 240] [--no-items] [--no-camp] [--level 1]
-//        [--right 0.9] [--areas 3] [--set id=n,id=n]   (--set: change items' numbers for this run only, e.g. kettle=0.1)
+//   node tools/game_sim/adventure-run-sim.mjs [runs = 40] [--explore 240] [--no-items] [--level 1] [--right 0.9]
+//        [--set id=n,id=n]   (--set: change items' numbers for this run only, e.g. kettle=0.1)
 //
-// Prints: share of runs that reach the Archive (all areas cleared), where runs end, items by the end, how much the
-// items multiply damage and health by then, letters and real cards per run, and minutes of play.
+// Prints: share of runs that reach the Archive and that beat the Word Collector, where runs end, items by the end, how
+// much the items multiply damage and health by then, real cards per run, and minutes of play.
 
 import * as AB from "../../web/js/game/advbattle.js";
 import * as IT from "../../web/js/game/advitems.js";
 import * as A from "../../web/js/game/adventure.js";
+import { AREAS as AREA_ROWS, AREA_IDS } from "../../web/js/game/advareas.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 
@@ -24,8 +26,11 @@ const args = process.argv.slice(2);
 const flag = (name, dflt = null) => { const i = args.indexOf(name); if (i < 0) return dflt; const v = args[i + 1]; args.splice(i, 2); return v; };
 const bool = (name) => { const i = args.indexOf(name); if (i < 0) return false; args.splice(i, 1); return true; };
 const EXPLORE = Number(flag("--explore", 240)), LEVEL = Number(flag("--level", 1)), RIGHT = Number(flag("--right", 0.9));
-const AREAS = Number(flag("--areas", 3)), SETS = flag("--set", "");
-const NO_ITEMS = bool("--no-items"), NO_CAMP = bool("--no-camp"), QUIET = bool("--quiet");
+const SETS = flag("--set", "");
+const NO_ITEMS = bool("--no-items"), QUIET = bool("--quiet");
+bool("--no-camp"); // (gone: health between areas is now the game's own rule, adventure.js areaDone)
+const TIERS = A.RUN_TIERS; // the short run: tiers 1, 2 and 3, then the Archive (stop TIERS + 1)
+const inTier = (t) => AREA_IDS.filter((id) => AREA_ROWS[id].tier === t);
 const RUNS = Number(args[0]) || 40, DT = 1 / 30, MAX_AREA_S = EXPLORE + 300;
 for (const kv of SETS.split(",").filter(Boolean)) { const [id, n] = kv.split("="); const it = IT.itemById(id); if (it) it.n = Number(n); }
 
@@ -43,10 +48,11 @@ function answerSeal(a, clock, events) {
   AB.closeSeal(a);
 }
 
-/** One area played; returns {won, out} and leaves the run's state in `run`. */
-function playArea(seed, team, run, clock, stats) {
-  const rand = rng(seed);
-  const a = AB.newArea({ team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run });
+/** One area played (the run's own area, its own seed); the run moves on as the game's does (adventure.js areaDone). */
+function playArea(team, run, clock, stats) {
+  const seed = A.areaSeed(run), rand = rng(seed);
+  const explore = run.area === "archive" ? 60 : EXPLORE;
+  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)) });
   const r = rng(seed * 7 + 1);
   let goal = null, t = 0;
   const steps = Math.round(MAX_AREA_S / DT);
@@ -57,7 +63,7 @@ function playArea(seed, team, run, clock, stats) {
     if (i % 15 === 0) {
       // what to walk to: an affordable satchel, the Waystone once it is time, else the nearest foe
       const near = AB.nearThing(a);
-      if (near && near.can && !a.seal && (near.kind === "satchel" || (near.kind === "waystone" && t >= EXPLORE))) {
+      if (near && near.can && !a.seal && (near.kind === "satchel" || (near.kind === "waystone" && t >= explore))) {
         if (AB.openSeal(a, near.thing).ok) { const ev = []; answerSeal(a, clock, ev); for (const e of ev) note(e, stats); }
       }
       goal = null;
@@ -65,7 +71,7 @@ function playArea(seed, team, run, clock, stats) {
       if (a.phase === "explore") {
         const cost = Math.round(A.satchelCost(A.fogOf(a.run.minutes, a.level, a.run.cleared)) * IT.costMult(a.run.items)); // the real price
         const sat = things.filter((x) => x.kind === "satchel" && !x.open).sort((p, q) => dist(p, m) - dist(q, m))[0];
-        if (t >= EXPLORE) goal = things.find((x) => x.kind === "waystone" && !x.awake) || null;
+        if (t >= explore) goal = things.find((x) => x.kind === "waystone" && !x.awake) || null;
         else if (sat && a.run.letters >= cost && (AB.nearThing(a) ? AB.nearThing(a).can : true)) goal = sat;
       }
       const foe = a.foes.filter((x) => !x.leave).sort((p, q) => dist(p, m) - dist(q, m))[0];
@@ -78,11 +84,7 @@ function playArea(seed, team, run, clock, stats) {
     if (a.ist && a.ist.relic && IT.relicWait(a.ist, a.inst.time) === 0 && m.hp < m.max * 0.4 && AB.useRelic) AB.useRelic(a);
     for (const e of AB.step(a, DT)) note(e, stats);
   }
-  const res = AB.result(a);
-  Object.assign(run, { items: res.items, letters: res.letters, minutes: res.minutes, beaten: res.beaten, cards: res.cards,
-                       cleared: (run.cleared || 0) + (a.won ? 1 : 0), relic: a.ist ? a.ist.relic : run.relic });
-  // the team's health into the next area (a fainted creature comes back at a quarter; the camp fire heals all)
-  a.inst.mine.forEach((f, k) => { if (team[k]) team[k].hp = f.fainted ? Math.round(f.max * 0.25) : f.hp; });
+  A.areaDone(run, AB.result(a)); // (items, letters, relic, cards, foes, the clock; health: each gets back a quarter)
   return { won: !!a.won, timedOut: !a.over, a };
 }
 
@@ -91,33 +93,37 @@ function note(e, stats) {
   if (e.kind === "card") stats.cards++;
 }
 
-/** One whole run. */
+/** One whole run, as the game plays it: an area of each tier (a door picks between two; here one at random), then the
+ *  Archive and the Word Collector. endedAt: the stop the run ended at (0-2 the tiers, 3 the Archive, 4 = won). */
 function playRun(k) {
   const rand = rng(5000 + k);
   const team = fighters(null, wildTeam(rand, 3));
   const base = team.map((f) => ({ max: f.max, atk: f.atk, def: f.def, spd: f.spd }));
-  const run = { items: {}, letters: 0, minutes: 0, cleared: 0, beaten: {}, cards: 0 };
+  const pick = (t) => { const ids = inTier(t); return ids[Math.floor(rand() * ids.length)]; };
+  const run = A.newRun({ seed: 5000 + k, level: LEVEL, first: pick(1) });
   const clock = { ms: 1e12 };
-  const stats = { pickups: 0, cards: 0, endedAt: AREAS, timedOut: 0 };
-  for (let n = 0; n < AREAS; n++) {
-    if (NO_ITEMS) run.items = {};
-    if (n > 0 && !NO_CAMP) { team.forEach((f, i) => { f.hp = base[i].max; }); stats.cards += 5; }
-    const { won, timedOut } = playArea(9000 + k * 31 + n, team, run, clock, stats);
+  const stats = { pickups: 0, cards: 0, endedAt: TIERS + 1, timedOut: 0, hpIn: [] };
+  for (let n = 0; n <= TIERS; n++) {
+    if (n > 0) A.enterArea(run, n < TIERS ? pick(n + 1) : "archive");
+    if (NO_ITEMS) { run.items = {}; run.relic = null; }
+    stats.hpIn.push(run.hp.length ? run.hp.reduce((x, y) => x + y, 0) / run.hp.length : 1);
+    const { won, timedOut } = playArea(team, run, clock, stats);
     if (!won) { stats.endedAt = n; stats.timedOut += timedOut ? 1 : 0; break; }
   }
   const s0 = base[0], s1 = IT.applyItems(s0, run.items, run);
-  return { ...stats, reached: stats.endedAt >= AREAS, items: IT.itemCount(run.items), minutes: run.minutes, letters: run.letters,
-           atkX: s1.atk / s0.atk, hpX: s1.max / s0.max, held: run.items };
+  return { ...stats, reached: stats.endedAt >= TIERS, won: stats.endedAt > TIERS, items: IT.itemCount(run.items), minutes: run.minutes,
+           letters: run.letters, atkX: s1.atk / s0.atk, hpX: s1.max / s0.max, held: run.items };
 }
 
 const runs = Array.from({ length: RUNS }, (_, k) => playRun(k));
 const avg = (f) => runs.reduce((s, r) => s + f(r), 0) / runs.length;
 const pct = (x) => `${Math.round(x * 100)}%`;
-const ends = Array.from({ length: AREAS + 1 }, (_, n) => runs.filter((r) => r.endedAt === n).length);
-console.log(`Adventure run sim: ${RUNS} runs, ${AREAS} areas, level ${LEVEL}, explore ${EXPLORE} s, right ${RIGHT}${NO_ITEMS ? ", NO ITEMS" : ""}${NO_CAMP ? ", no camp fire" : ""}${SETS ? `, set ${SETS}` : ""}`);
+const ends = Array.from({ length: TIERS + 2 }, (_, n) => runs.filter((r) => r.endedAt === n).length);
+console.log(`Adventure run sim: ${RUNS} runs, tiers 1-${TIERS} then the Archive, level ${LEVEL}, explore ${EXPLORE} s, right ${RIGHT}${NO_ITEMS ? ", NO ITEMS" : ""}${SETS ? `, set ${SETS}` : ""}`);
 console.log(JSON.stringify({
   "reach the Archive": pct(avg((r) => (r.reached ? 1 : 0))),
-  "runs ending in area 1, 2, 3 (or reaching)": ends.join(" / "),
+  "beat the Word Collector": pct(avg((r) => (r.won ? 1 : 0))),
+  "runs ending in tier 1, 2, 3, the Archive (or won)": ends.join(" / "),
   "ran out of time": runs.reduce((s, r) => s + r.timedOut, 0),
   "items by the end": avg((r) => r.items).toFixed(1),
   "attack x": avg((r) => r.atkX).toFixed(2),
