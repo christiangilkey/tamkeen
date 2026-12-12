@@ -1,0 +1,25 @@
+# Item ember_heart (16 px)
+SIZE 16 16
+A=#2e222f
+B=#3e3546
+C=#45293f
+D=#6e2727
+E=#9e4539
+F=#f79617
+G=#f9c22b
+................
+...AAA....AAAF..
+..AEEDA..AEECA..
+.AEDDDDAAECCCCA.
+AEDDDDDFDCCCCCCA
+AEDDDDCFCCCCCCBA
+AEDDCCFCFCCCCCBA
+ADCCFFCCGCCCCCBA
+.ACCCCCGCFCFCBA.
+..ACCCCFCCFCBA..
+...ACCCFCCBBA...
+....ACCCBBBA....
+.....ABBBBA.....
+......ABBA......
+.......AA.......
+................

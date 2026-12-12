@@ -29,12 +29,12 @@ RIBBON = "6e2727 ae2334 e83b3b f68181"
 GLYPH = "6b3e75 905ea9 a884f3 eaaded"
 
 
-def item(iid, rows, parts, order="", extra=None, extra_big=None):
+def item(iid, rows, parts, order="", extra=None, extra_big=None, rows_big=None):
     """16 x 16 icon, then the 32 x 32 card drawing from the same parts. extra / extra_big: {(x, y): '#rrggbb' or None}
     touches on top of each size."""
     assert len(rows) == 16 and all(len(r) == 16 for r in rows), (iid, [len(r) for r in rows])
     s = frame(rows, parts, order)
-    g = frame(big(rows), parts, order)
+    g = frame(rows_big or big(rows), parts, order)
     for grid, ex in ((s, extra), (g, extra_big)):
         for (x, y), c in (ex or {}).items():
             grid[y][x] = c
@@ -311,6 +311,223 @@ def _coil():
 
 item("static_coil", _coil(), dict(c=(COPPER, 3, 1.0, NOFLECK), k=(COPPER, 0, 0.4, NOFLECK), y="#f9c22b",
                                 Y="#fbff86"), "Yyck")
+
+
+# ================================================================ 2. Legendary (8)
+EMBER = "6e2727 b33831 ea4f36 f57d4a"
+GOLDFIRE = "f79617 f9c22b fbff86"
+TEAL = "0b5e65 0b8a8f 0eaf9b 30e1b9 8ff8e2"
+SHADE = "323353 3e3546 625565 7f708a"
+PALE = "625565 7f708a 9babb2 c7dcd0"
+COAL = "3e3546 45293f 6e2727 9e4539"
+MOON = "7f708a 9babb2 c7dcd0 ffffff"
+
+def _line(*pts):
+    """1 px lines through the points (Bresenham), as a set of (x, y)."""
+    out = set()
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        dx, dy = abs(x1 - x0), -abs(y1 - y0)
+        sx, sy = (1 if x1 > x0 else -1), (1 if y1 > y0 else -1)
+        err = dx + dy
+        while True:
+            out.add((x0, y0))
+            if (x0, y0) == (x1, y1):
+                break
+            e2 = 2 * err
+            if e2 >= dy:
+                err += dy
+                x0 += sx
+            if e2 <= dx:
+                err += dx
+                y0 += sy
+    return out
+
+
+def _mirror(pts, w=32):
+    return pts + [(w - 1 - x, y) for x, y in reversed(pts)]
+
+
+# ---------------------------------------------------------------- phoenix_plume: one long fiery feather, red to gold
+item("phoenix_plume", [
+    "............g...",
+    "..........gggg..",
+    ".........ggggg..",
+    "........gggggg..",
+    ".......ffggggg..",
+    "......fffffgg...",
+    ".....ffffffg....",
+    "....ffffff......",
+    "...fffffff......",
+    "...ffffff.......",
+    "..fffff.........",
+    "..ffff..........",
+    "..fff...........",
+    ".s..............",
+    "s...............",
+    "................",
+], dict(f=(EMBER, 2, 1.2, NOFLECK), g=(GOLDFIRE, 1, 1.0, NOFLECK), s=(CREAM, 1, 0.5, NOFLECK),
+        **{"^": "#fbff86"}), "sgf",
+    extra={(x, 14 - x): "#fdcbb0" for x in range(2, 12)},
+    extra_big={(x, 29 - x): "#fdcbb0" for x in range(4, 24)})
+
+# ---------------------------------------------------------------- storm_crown: an iron crown, a lightning rod, a bolt
+item("storm_crown", [
+    "........yy......",
+    ".......yy.......",
+    "......yyyy......",
+    ".......yy.......",
+    ".......y........",
+    ".......p........",
+    ".......p........",
+    "..c....c....c...",
+    "..cc..ccc..cc...",
+    "..ccc.ccc.ccc...",
+    "..ccccccccccc...",
+    "..ccccccccccc...",
+    "..bbbbbbbbbbb...",
+    "..bbbbbbbbbbb...",
+    "................",
+    "................",
+], dict(y=(GOLDFIRE, 1, 0.8, NOFLECK), p=(IRON, 3, 0.5, NOFLECK), c=(IRON, 2, 1.4, NOFLECK),
+        b=(IRON, 1, 0.8, NOFLECK)), "ypbc", extra={(7, 12): "#4d9be6"},
+    extra_big={(14, 24): "#4d9be6", (15, 24): "#8fd3ff", (14, 25): "#4d65b4", (15, 25): "#4d9be6"})
+
+# ---------------------------------------------------------------- leviathan_scale: one big teal-blue scale, warm shine
+_ring = [(3, 6), (3, 7), (4, 8), (4, 9), (5, 10), (6, 11), (7, 11), (8, 11), (9, 11), (10, 10), (11, 9), (11, 8),
+         (12, 7), (12, 6)]
+item("leviathan_scale", [
+    "................",
+    ".....ssssss.....",
+    "...ssssssssss...",
+    "..ssssssssssss..",
+    "..ssssssssssss..",
+    ".ssssssssssssss.",
+    ".ssssssssssssss.",
+    ".ssssssssssssss.",
+    ".ssssssssssssss.",
+    "..ssssssssssss..",
+    "..ssssssssssss..",
+    "...ssssssssss...",
+    "....ssssssss....",
+    ".....ssssss.....",
+    "......ssss......",
+    "................",
+], dict(s=(TEAL, 2, 1.4, NOFLECK)), "s",
+    extra={xy: "#0b5e65" for xy in _ring} | {(4, 3): "#fdcbb0", (5, 3): "#fbb954", (3, 4): "#fbb954",
+                                                (4, 4): "#fbb954"},
+    extra_big={xy: "#0b5e65" for xy in _line(*_mirror([(7, 12), (7, 14), (8, 16), (9, 18), (10, 20), (12, 22),
+                                                        (14, 23), (15, 23)]))
+               | _line(*_mirror([(11, 12), (11, 14), (12, 16), (13, 18), (15, 19)]))}
+    | {xy: "#fbb954" for xy in ((10, 6), (11, 6), (12, 6), (9, 7), (10, 7), (7, 8), (8, 8), (6, 9), (7, 9), (6, 10))}
+    | {xy: "#fdcbb0" for xy in ((8, 6), (9, 6), (7, 7), (8, 7))})
+
+# ---------------------------------------------------------------- scholars_quill: a long quill, ink nib, teal glow
+item("scholars_quill", [
+    "..............v.",
+    "............vvv.",
+    "...........vvvv.",
+    "..........vqvvv.",
+    ".........vqvvv..",
+    "........vqvvv...",
+    ".......vqvvv....",
+    "......vqvv......",
+    ".....vqv........",
+    ".....q..........",
+    "....q...........",
+    "...n............",
+    "..n.............",
+    ".n..............",
+    "^...............",
+    "................",
+], dict(v=(PAPER, 1, 1.2, NOFLECK), q="#9babb2", n=("323353 484a77", 0, 0.6, NOFLECK), **{"^": "#30e1b9"}), "nqv")
+
+
+# ---------------------------------------------------------------- twin_shadow: a dark wisp, a paler copy behind it
+def _twin():
+    shape = [(2, 4), (1, 5), (0, 6), (0, 6), (0, 6), (0, 5), (1, 5), (2, 5), (3, 5), (5, 6), (6, 7)]
+    p = {}
+    for ox, oy, ch in ((6, 0, "p"), (1, 4, "d")):
+        for dy, (a, b) in enumerate(shape):
+            for dx in range(a, b + 1):
+                p[(ox + dx, oy + dy)] = ch
+    p[(3, 7)] = p[(5, 7)] = "e"
+    return grid_from(p)
+
+
+item("twin_shadow", _twin(), dict(d=(SHADE, 1, 1.2, NOFLECK), p=(PALE, 2, 1.0, NOFLECK), e="#c7dcd0"), "edp")
+
+
+# ---------------------------------------------------------------- ember_heart: a glowing coal heart, orange cracks
+item("ember_heart", [
+    "................",
+    ".............^..",
+    "...hhh....hhh...",
+    "..hhhhh..hhhhh..",
+    ".hhhhhhhhhhhhhh.",
+    ".hhhhhhhhhhhhhh.",
+    ".hhhhhhhhhhhhhh.",
+    ".hhhhhhhhhhhhhh.",
+    "..hhhhhhhhhhhh..",
+    "...hhhhhhhhhh...",
+    "....hhhhhhhh....",
+    ".....hhhhhh.....",
+    "......hhhh......",
+    ".......hh.......",
+    "................",
+    "................",
+], dict(h=(COAL, 1, 1.0, NOFLECK), **{"^": "#f79617"}), "h",
+    extra={xy: "#f79617" for xy in ((7, 4), (7, 5), (6, 6), (5, 7), (4, 7), (8, 6), (9, 8), (10, 9), (11, 8),
+                                       (7, 9), (7, 10))} | {(8, 7): "#f9c22b", (7, 8): "#f9c22b"},
+    extra_big={xy: "#f79617" for xy in _line((15, 8), (14, 12), (16, 15), (15, 19), (15, 22))
+               | _line((14, 12), (11, 14), (8, 15)) | _line((16, 15), (20, 17), (23, 16))
+               | _line((15, 19), (12, 20))}
+    | {xy: "#f9c22b" for xy in ((16, 15), (15, 16), (16, 16), (15, 17))})
+
+# ---------------------------------------------------------------- seed_of_ages: a willow seed, one tiny green sprout
+item("seed_of_ages", [
+    "................",
+    "..........LLL...",
+    ".........LLLLL..",
+    "...ll...gLLL....",
+    "..llll..g.......",
+    "...llllg........",
+    ".......g........",
+    "......sss.......",
+    ".....sssss......",
+    "....sssssss.....",
+    "....sssssss.....",
+    "....sssssss.....",
+    ".....sssss......",
+    "......sss.......",
+    "................",
+    "................",
+], dict(s=(WOOD, 2, 1.4, NOFLECK), g=(LEAF, 1, 0.3, NOFLECK), l=(LEAF, 2, 1.2, NOFLECK), L=(LEAF, 2, 1.2, NOFLECK)),
+    "glLs")
+
+
+# ---------------------------------------------------------------- moon_halo: a thin ring of moon-white lily petals
+def _halo(n, r, a, b, tilt=20, petals=6):
+    """Pointed petals laid round a ring, each tipped along the ring and overlapping the next (a swirl).
+    Petals alternate p / q so each one gets its own lit rim."""
+    import math
+    c = (n - 1) / 2
+    p = {}
+    for k in range(petals):
+        th = math.radians(k * 360 / petals)
+        px, py = c + r * math.cos(th), c + r * math.sin(th)
+        ang = th + math.pi / 2 + math.radians(tilt)          # the petal's long axis: along the ring, tipped out
+        ca, sa = math.cos(ang), math.sin(ang)
+        for y in range(n):
+            for x in range(n):
+                u = (x - px) * ca + (y - py) * sa
+                v = -(x - px) * sa + (y - py) * ca
+                if abs(u) / a + (v / b) ** 2 <= 1:
+                    p[(x, y)] = "pq"[k % 2]
+    return grid_from(p, n, n)
+
+
+item("moon_halo", _halo(16, 4.9, 2.9, 1.2), dict(p=(MOON, 2, 1.2, NOFLECK), q=(PALE, 2, 1.2, NOFLECK)), "pq",
+     rows_big=_halo(32, 10.3, 6.0, 2.5))
 
 
 def preview(path, scale=4, ids=None):
