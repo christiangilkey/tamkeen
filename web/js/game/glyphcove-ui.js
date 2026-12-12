@@ -10,7 +10,7 @@
 //
 // The cove alive (prototype "cove_life"; the owner's Decision 5, 2026-12-12): smoke from the chimneys (thicker in the
 // evening and in autumn and winter), the boat bobbing at its mooring with ripples round it, the waves washing up the
-// beach and drawing back, and the long house's waterwheel turning (its own picture since 2026-12-12, drawn still
+// beach and drawing back, gulls over the bay and on the fish rack, and the long house's waterwheel turning (its own picture since 2026-12-12, drawn still
 // without the prototype). With "reduce motion" all of it holds still.
 
 import { feature } from "../prototype.js";
@@ -22,6 +22,12 @@ import { COVE_PIECES, LIGHTHOUSE, SHORE, chimneyTops } from "./glyphcove.js";
  * spokes make the 4 a loop), drawn over the house at picture px (52, 26). It stands still unless the cove is alive
  * (prototype "cove_life") and reduce motion is off. */
 export const WHEEL = { on: "long_house", dx: 52, dy: 26, size: 27, frames: 4, ms: 180 };
+
+/** The gulls (prototype "cove_life", idea E; game-art/cove/gull.png: 4 frames of 12 x 8, wings up, wings down,
+ * sitting, calling; facing right): two circle the bay by day, a third flies in now and then to sit on the fish rack's
+ * top bar (cove px 30; `perch` its picture's top-left) and call, then flies off. At night they all rest on the rack;
+ * with reduce motion one sits there still. */
+export const GULLS = { w: 12, h: 8, flap: 160, circle: { x: 596, y: 36, rx: 36, ry: 12, ms: 16000 }, perch: { x: 500, y: 22 }, visit: 26000, call: 5200 };
 
 /** Windows lit from this much dark on (the evening; daylight.js darkAt). */
 const LIT_FROM = 0.2;
@@ -51,6 +57,8 @@ export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0
     const thick = night || ["autumn", "winter"].includes(seasonOf());
     for (const c of chimneyTops()) out.push({ y: c.foot - 0.5, draw: () => smoke(ctx, c, now, thick, still) });
     out.push({ y: -1, draw: () => waves(ctx, now, still) }); // (on the sand, under everything standing)
+    const gpic = img("cove/gull.png");
+    if (gpic) gulls(out, ctx, gpic, now, still || dark >= 0.35);
   }
   const tower = img("cove/lighthouse.png");
   if (tower) {
@@ -64,6 +72,44 @@ export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0
         ctx.fillRect(L.lamp.x - 1, y, 2, 2);
       }
     } });
+  }
+}
+
+/** One gull, its picture's top-left at x, y; flipped to face left. */
+function gull(ctx, pic, frame, x, y, left) {
+  const { w, h } = GULLS;
+  x = Math.round(x); y = Math.round(y);
+  if (!left) { ctx.drawImage(pic, frame * w, 0, w, h, x, y, w, h); return; }
+  ctx.save();
+  ctx.translate(x + w, y);
+  ctx.scale(-1, 1);
+  ctx.drawImage(pic, frame * w, 0, w, h, 0, 0, w, h);
+  ctx.restore();
+}
+
+/** The gulls of the bay (GULLS): circling and visiting the rack, or (`resting`: night, or reduce motion) one sitting
+ * still on it. Fliers are drawn over everything; the one on the rack just in front of it. */
+function gulls(out, ctx, pic, now, resting) {
+  const P = GULLS.perch, sitY = 51.5; // (the fish rack's foot is cove y 52)
+  if (resting) { out.push({ y: sitY, draw: () => gull(ctx, pic, 2, P.x, P.y, false) }); return; }
+  const flap = Math.floor(now / GULLS.flap) % 2;
+  const C = GULLS.circle;
+  for (const [phase, grow] of [[0, 0], [0.45, 6]]) {
+    const a = (now / C.ms + phase) * Math.PI * 2;
+    const x = C.x + Math.cos(a) * (C.rx + grow) - GULLS.w / 2, y = C.y + Math.sin(a) * (C.ry + grow / 3) - GULLS.h / 2;
+    out.push({ y: 1000, draw: () => gull(ctx, pic, (flap + (grow ? 1 : 0)) % 2, x, y, Math.sin(a) > 0) }); // (moving left when sin > 0)
+  }
+  const t = (now % GULLS.visit) / 1000; // (in, 0-3 s; sitting, 3-20 s; off, 20-23 s; away till 26 s)
+  const ease = (k) => k * k * (3 - 2 * k);
+  if (t < 3) {
+    const k = ease(t / 3);
+    out.push({ y: 1000, draw: () => gull(ctx, pic, flap, 640 + (P.x - 640) * k, 2 + (P.y - 2) * k - Math.sin(k * Math.PI) * 10, true) });
+  } else if (t < 20) {
+    const calling = (now % GULLS.call) < 400;
+    out.push({ y: sitY, draw: () => gull(ctx, pic, calling ? 3 : 2, P.x, P.y, false) });
+  } else if (t < 23) {
+    const k = ease((t - 20) / 3);
+    out.push({ y: 1000, draw: () => gull(ctx, pic, flap, P.x + (440 - P.x) * k, P.y + (-14 - P.y) * k, true) });
   }
 }
 

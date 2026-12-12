@@ -90,3 +90,25 @@ test("A: the waterwheel is its own picture over the long house, drawn for everyo
   const house = COVE_PIECES.find((p) => p.id === "long_house");
   assert.ok(52 + 27 <= house.w + 1 && 26 + 27 <= house.h, "the wheel sits on the house's picture");
 });
+
+test("E: the gulls circle the bay and one sits on the fish rack's top bar; at night and with reduce motion they rest there", () => {
+  const pic = PNG(new URL("../../web/game-art/cove/gull.png", import.meta.url));
+  assert.equal(pic.width, 12 * 4);
+  assert.equal(pic.height, 8);
+  const m = UI.match(/export const GULLS = \{ w: 12, h: 8, flap: \d+, circle: \{ x: (\d+), y: (\d+), rx: (\d+), ry: (\d+), ms: \d+ \}, perch: \{ x: (\d+), y: (\d+) \}/);
+  assert.ok(m, "GULLS");
+  const [cx, cy, rx, ry, px, py] = m.slice(1).map(Number);
+  const rack = COVE_PIECES.find((p) => p.id === "fish_rack");
+  const left = rack.x - rack.w / 2, top = rack.y - rack.h;
+  const RACK = PNG(new URL("../../web/game-art/cove/fish_rack.png", import.meta.url));
+  let bar = 0;
+  while (bar < rack.h && !RACK.alpha(Math.floor(rack.w / 2), bar)) bar++;
+  assert.equal(py + 8, top + bar, "its feet (its bottom row) on the rack's top bar");
+  assert.ok(px >= left && px + 12 <= left + rack.w, "over the rack");
+  for (const p of [[cx - rx - 6, cy], [cx + rx + 6, cy]]) assert.ok(p[0] >= 500 && p[0] <= 640, "circling over the bay");
+  assert.ok(cy - ry - 2 >= 0, "inside the picture");
+  assert.match(UI, /if \(gpic\) gulls\(out, ctx, gpic, now, still \|\| dark >= 0\.35\)/);
+  assert.match(UI, /if \(resting\) \{ out\.push\(\{ y: sitY, draw: \(\) => gull\(ctx, pic, 2, P\.x, P\.y, false\) \}\); return; \}/);
+  const DATA = readFileSync(new URL("../../web/js/game/data.js", import.meta.url), "utf8");
+  assert.match(DATA, /extra\("cove\/gull\.png", \[48, 8\]\)/);
+});
