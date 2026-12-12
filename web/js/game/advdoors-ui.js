@@ -5,9 +5,16 @@
 // harder. Once a run a third arch stands sealed: three real cards open it, onto a hidden place (the Quiet Market or the
 // Lost Steps). The cards count right or wrong, and one answered too fast doesn't count (adventure.js newSeal).
 //
-//   showDoors(container, { doors, sealed }, { lookup, onPick, words, rest })   (advareas.js doorsFor gives the doors)
-//     lookup(meaning, {hard}) -> a word of the learner's for that meaning, or null (then the place's name shows)
-//     onPick(door)            -> walk through it (a sealed door comes back with `sealed: true`, once its cards are done)
+//   showDoors(container, { doors, sealed }, { lookup, lang, appLang, onPick, words, rest, sealHere })
+//     (advareas.js doorsFor gives the doors)
+//     lookup(meaning, {hard}) -> a word of the learner's for that meaning, or null
+//     lang, appLang           -> without a word of the learner's, the road's old name in the language being learned
+//                                (advwords.js doorWord, the lore team's), its meaning in the app's language; without
+//                                either, the place's name shows
+//     onPick(door)            -> walk through it (a sealed door comes back with `sealed: true`)
+//     sealHere                -> true (the default): the sealed door's three cards are answered on this screen, and
+//                                onPick comes once they are done; false: onPick({...sealed, sealed: true}) at once, for
+//                                the engine to open the seal itself
 //     words()                 -> "Switch your words?"
 //     rest()                  -> stop here: the run is saved at the Waystone
 // Pictures: game-art/adventure/things/door_arch.png, door_fog.png, door_sealed.png (the art brief,
@@ -16,6 +23,8 @@ import { h, toast } from "../app.js";
 import { t } from "../i18n.js";
 import * as AR from "./advareas.js";
 import * as A from "./adventure.js";
+import { doorWord } from "./advwords.js";
+import { DOOR_LINES } from "./advlore.js";
 
 const ART = "game-art/adventure/things/";
 const W = 48, H = 64; // one arch frame (the brief)
@@ -24,12 +33,13 @@ const LIGHT = { tide: "#4d9be6", grove: "#1ebc73", ember: "#fb6b1d", spark: "#f9
 const WEATHER = { rain: "Rain", steam: "Steam", storm: "Storm", drips: "Drips", fog: "Fog", wind: "Wind", dust: "Dust", snow: "Snow" };
 
 /** What each arch shows (pure, for the tests): the doors and the sealed one, in order. */
-export function doorCards({ doors = [], sealed = null } = {}, lookup = () => null) {
+export function doorCards({ doors = [], sealed = null } = {}, lookup = () => null, { lang = null, appLang = "en" } = {}) {
   const out = doors.map((d) => {
-    const f = AR.doorFace(d, lookup);
+    const f = AR.doorFace(d, lookup || (() => null));
+    if (!f.fogged && !f.word && lang) { const dw = doorWord(d.area, lang, appLang); if (dw) { f.word = dw.word; f.meaning = dw.meaning; f.known = true; } }
     if (f.fogged) return { kind: "fog", door: d, title: t("A road under fog"), sub: t("More chests, a harder guardian"), chests: d.chests, element: null, weather: null };
     const name = t(AR.AREAS[d.area].name);
-    return { kind: "arch", door: d, word: f.word, meaning: f.word ? t(f.meaning) : null, title: f.word || name,
+    return { kind: "arch", door: d, word: f.word, meaning: f.word ? (f.known ? f.meaning : t(f.meaning)) : null, title: f.word || name,
       name, chests: d.chests, element: f.element, weather: WEATHER[f.weather] ? t(WEATHER[f.weather]) : null };
   });
   if (sealed) out.push({ kind: "sealed", door: { ...sealed, sealed: true }, title: t("A sealed door"), sub: t("{0} real cards break its seals", sealed.cards), cards: sealed.cards, chests: null, element: null, weather: null });
@@ -102,15 +112,15 @@ function archPicture(kind, element) {
 }
 
 /** Show the doors over `container`; returns {close}. */
-export function showDoors(container, choice, { lookup = () => null, onPick = () => {}, words = null, rest = null } = {}) {
+export function showDoors(container, choice, { lookup = () => null, lang = null, appLang = "en", onPick = () => {}, words = null, rest = null, sealHere = true } = {}) {
   addStyle();
-  const cards = doorCards(choice, lookup);
+  const cards = doorCards(choice, lookup, { lang, appLang });
   const root = h(`<div class="advd live-wrap" role="dialog" aria-modal="true"></div>`);
   const stage = h(`<div class="advd-stage"></div>`);
   const title = h(`<h2 class="advd-title"></h2>`);
   title.textContent = cards.some((c) => c.kind === "sealed") ? t("Three roads on") : cards.length === 1 ? t("One road on") : t("Two roads on");
   const say = h(`<p class="advd-say"></p>`);
-  say.textContent = t("The Waystone remembers two roads. The run is saved here: you can stop and carry on later.");
+  say.textContent = t(cards.some((c) => c.kind === "sealed") ? DOOR_LINES.sealed : cards.some((c) => c.kind === "fog") ? DOOR_LINES.fogged : DOOR_LINES.two);
   const row = h(`<div class="advd-doors"></div>`);
   const foot = h(`<div class="advd-foot"></div>`);
   let dock = null, done = false;
@@ -132,7 +142,7 @@ export function showDoors(container, choice, { lookup = () => null, onPick = () 
     const bits = [c.sub, c.weather, c.chests ? t("{0} chests remembered", c.chests) : null].filter(Boolean);
     if (bits.length) facts.append(bits.join(" · "));
     if (facts.childNodes.length) b.append(facts);
-    b.onclick = () => (c.kind === "sealed" ? openSeal(c) : pick(c.door));
+    b.onclick = () => (c.kind === "sealed" && sealHere ? openSeal(c) : pick(c.door));
     row.append(b);
   }
   const acts = h(`<div class="advd-row"></div>`);
