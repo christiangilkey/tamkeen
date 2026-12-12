@@ -1,0 +1,24 @@
+# Letter tile: plain
+SIZE 16 16
+A=#2e222f
+B=#45293f
+C=#694f62
+D=#966c6c
+E=#ab947a
+F=#c7dcd0
+................
+................
+................
+...AAAAAAAAAA...
+..AFFFFFFFFFEA..
+..AFEEEEEEEEDA..
+..AFEEEEEEEEDA..
+..AFEEEEEEEEDA..
+..AFEEEEEDEEDA..
+..AFFEEEEEEEDA..
+..AFEEDEEEEEDA..
+..AFEEEDDEEEDA..
+..AEDDDDDDDDDA..
+..ADDDDCDDDDCA..
+..ACBBBBBBBBBA..
+...AAAAAAAAAA...

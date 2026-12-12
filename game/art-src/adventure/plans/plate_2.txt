@@ -1,0 +1,25 @@
+# Pressure plate: down
+SIZE 16 16
+A=#2e222f
+B=#30e1b9
+C=#3e3546
+D=#625565
+E=#7f708a
+F=#8ff8e2
+G=#9babb2
+................
+................
+................
+................
+................
+................
+................
+.AAAAAAAAAAAAAA.
+AEEDDDDDDDEEDEDA
+AECGGGGGGGGGEECA
+AECGEEEFBEEEDECA
+AECGEEEBBDEEDECA
+AECGEEEEEEEEDECA
+AECEDDDDDDDDCECA
+ADDDDCDDDDDDDCCA
+.AAAAAAAAAAAAAA.
