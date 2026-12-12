@@ -192,3 +192,4 @@ c4289a5f	Die Nebeluhr läuft 20 s lang langsamer
 c3aa1ab8	Jeder Fahrende bindet sich eins um. Man weiß nie, wo es nach Hause geht.
 6867e600	Relikt
 253938ab	Alles, was deine Läufe gefunden haben
+9cb9c18c	{0} % mit 1 Exemplar, {1} % mit 2, {2} % mit 3

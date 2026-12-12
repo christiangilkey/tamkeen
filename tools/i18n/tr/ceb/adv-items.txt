@@ -192,3 +192,4 @@ c4289a5f	Mohinay ang orasan sa gabon sulod sa 20 s
 c3aa1ab8	Ang matag magpapanaw adunay gihigot nga usa. Dili nimo mahibal-an kon asa ang dalan pauli.
 6867e600	Relikya
 253938ab	Tanan nga nakit-an sa imong mga biyahe
+9cb9c18c	{0}% kon 1 ka kopya, {1}% kon 2, {2}% kon 3

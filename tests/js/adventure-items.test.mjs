@@ -223,6 +223,20 @@ test("item cards carry a name, the effect in plain words, and one lore line", ()
   assert.equal(I.cardOf("nope"), null);
 });
 
+test("a \"less\" item's card says what 1, 2 and 3 copies give, from its own numbers (never just \"less each copy\")", () => {
+  const less = I.ITEMS.filter((i) => i.stack === "less");
+  assert.ok(less.length >= 7);
+  for (const i of less) {
+    const c = I.cardOf(i.id);
+    assert.ok(/\{0\}.*\{1\}.*\{2\}/.test(c.per), `${i.id}: ${c.per}`);
+    assert.deepEqual(c.perArgs, [1, 2, 3].map((k) => String(Math.round(100 * I.amount({ [i.id]: k }, i.id)))), i.id);
+    const [a, b, d] = c.perArgs.map(Number);
+    assert.ok(a > 0 && a < b && b < d && d < 100 && b - a <= a && d - b <= b - a, `${i.id}: each copy adds a little less (${c.perArgs})`);
+  }
+  assert.deepEqual(I.cardOf("whetstone").perArgs, ["10", "18", "25"]);
+  assert.deepEqual(I.cardOf("pebble_charm").perArgs, []); // ("add" items say "+6% attack a copy" as before)
+});
+
 test("the owner's rules: no item touches coins, real flashcards, or anything outside a run", () => {
   const code = src("game/advitems.js") + src("game/advbook.js");
   for (const bad of [/coins?\s*[+:=]/i, /gems?\s*[+:=]/i, /\bglow\s*[+:=]/i, /\bxp\s*[+:=]/i, /dockReview|grade\(|\/reviews/, /rating/, /talent/]) assert.ok(!bad.test(code), `${bad} in the items' code`);

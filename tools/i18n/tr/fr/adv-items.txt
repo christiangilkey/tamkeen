@@ -192,3 +192,4 @@ c4289a5f	L'horloge du brouillard ralentit pendant 20 s
 c3aa1ab8	Chaque Voyageur en noue une à sa ceinture. On ne sait jamais de quel côté est la maison.
 6867e600	Relique
 253938ab	Tout ce que tes expéditions ont trouvé
+9cb9c18c	{0} % avec 1 exemplaire, {1} % avec 2, {2} % avec 3

@@ -102,7 +102,7 @@ export function itemCard(id, { fresh = false, state = "found" } = {}) {
   box.append(text);
   const rel = relicById(id);
   const per = h(`<div class="ab-per"></div>`);
-  per.textContent = rel ? t("Ready again {0} s after use", rel.cd) : c.partner ? t("Replaces every {0} you carry", t(c.partner)) + (c.per ? ` · ${t(c.per)}` : "") : c.per ? t(c.per) : "";
+  per.textContent = rel ? t("Ready again {0} s after use", rel.cd) : c.partner ? t("Replaces every {0} you carry", t(c.partner)) + (c.per ? ` · ${t(c.per, ...c.perArgs)}` : "") : c.per ? t(c.per, ...c.perArgs) : "";
   if (per.textContent) box.append(per);
   if (c.price) { const p = h(`<div class="ab-price"></div>`); p.textContent = t(c.price); box.append(p); }
   if (state === "seen") { const s = h(`<div class="ab-per"></div>`); s.textContent = t("Seen, not taken yet"); box.append(s); }

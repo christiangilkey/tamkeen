@@ -192,3 +192,4 @@ c4289a5f	Bumabagal ang orasan ng hamog nang 20 s
 c3aa1ab8	Bawat manlalakbay ay may nakataling isa. Hindi mo alam kung saan ang daan pauwi.
 6867e600	Relikya
 253938ab	Lahat ng nahanap ng iyong mga lakbay
+9cb9c18c	{0}% kapag may 1 kopya, {1}% kapag 2, {2}% kapag 3

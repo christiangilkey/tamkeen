@@ -192,3 +192,4 @@ c4289a5f	El rellotge de la boira s'alenteix durant 20 s
 c3aa1ab8	Tots els caminants en porten una de lligada. Mai no saps cap on és casa.
 6867e600	Relíquia
 253938ab	Tot el que han trobat les teves partides
+9cb9c18c	{0}% amb 1 còpia, {1}% amb 2, {2}% amb 3

@@ -192,3 +192,4 @@ c4289a5f	L'orologio della nebbia rallenta per 20 s
 c3aa1ab8	Ogni Viandante ne lega una alla cintura. Non si sa mai da che parte sia casa.
 6867e600	Reliquia
 253938ab	Tutto ciò che hanno trovato le tue spedizioni
+9cb9c18c	{0}% con 1 copia, {1}% con 2, {2}% con 3

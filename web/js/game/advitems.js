@@ -52,6 +52,8 @@ export const TIER_IDS = Object.keys(TIERS);
 // copies stack; `price` a Fog-touched item's drawback; `partner` the item an Echo replaces; `guardian` the guardian
 // (boss id) that drops it; `lore` its one line for the Item book (WORLD-BIBLE.md section 5).
 const it = (id, tier, name, stack, n, text, per, lore, extra = {}) => ({ id, tier, name, stack, n, text, per, lore, ...extra });
+// How copies of a "less" item add up, with its own numbers filled in (cardOf perArgs): each copy adds a little less.
+const LESS = "{0}% with 1 copy, {1}% with 2, {2}% with 3";
 
 export const ITEMS = [
   // Common (16)
@@ -61,9 +63,9 @@ export const ITEMS = [
     "Tanned by Suri's mother. \"Thick hide, warm heart.\""),
   it("quick_sandals", "common", "Quick sandals", "add", 0.07, "+7% walking speed", "+7% a copy",
     "Woven of willow grass. They remember every road they walked."),
-  it("lucky_feather", "common", "Lucky feather", "less", 0.11, "A chance to dodge a foe's attack", "less each copy, never every time",
+  it("lucky_feather", "common", "Lucky feather", "less", 0.11, "A chance to dodge a foe's attack", LESS,
     "A fog gull's feather, from before it forgot its call."),
-  it("whetstone", "common", "Whetstone", "less", 0.11, "Held (heavy) moves fill faster", "less each copy",
+  it("whetstone", "common", "Whetstone", "less", 0.11, "Held (heavy) moves fill faster", LESS,
     "From the Ember springs kilns. It sharpens a move the way you sharpen a word: by use."),
   it("cooling_leaf", "common", "Cooling leaf", "mult", 0.94, "Moves are ready again sooner", "cooldowns × 0.94 a copy",
     "A willow leaf that is always wet with spray."),
@@ -73,7 +75,7 @@ export const ITEMS = [
     "Hold it to your ear: the sea says your name."),
   it("moth_jar", "common", "Moth jar", "add", 0.01, "Picking up letters heals 1%", "+1% a copy",
     "The moths in it eat dust, not words. Clem says they're friends."),
-  it("muffle_scarf", "common", "Muffle scarf", "less", 0.18, "The first hit after 6 s untouched does less", "less each copy",
+  it("muffle_scarf", "common", "Muffle scarf", "less", 0.18, "The first hit after 6 s untouched does less", LESS,
     "Mae knitted it. \"Wear a scarf!\""),
   it("root_boots", "common", "Root boots", "add", 0.1, "Standing still for 1 s: +10% defence", "+10% a copy",
     "Clem's garden boots. Stand still long enough and they sprout."),
@@ -85,7 +87,7 @@ export const ITEMS = [
     "Drawn by Lou, long ago, before he stopped walking."),
   it("kettle", "common", "Kettle", "add", 0.08, "Heal 8% after each foe you beat", "+8% a copy",
     "Tuck's old travel kettle. It still whistles the first notes of a song."),
-  it("bright_button", "common", "Bright button", "less", 0.05, "Beaten foes sometimes drop an item", "less each copy",
+  it("bright_button", "common", "Bright button", "less", 0.05, "Beaten foes sometimes drop an item", LESS,
     "Off Bo's herald coat. Magpies follow it anywhere."),
 
   // Uncommon (12)
@@ -107,9 +109,9 @@ export const ITEMS = [
     "Dory's carving gloves. Measure twice."),
   it("spring_water", "uncommon", "Spring water", "mult", 2, "Healing ground heals double; burning ground hurts half", "× 2 again a copy",
     "Wellspring water, carried in a gourd."),
-  it("wayfarers_pack", "uncommon", "Wayfarer's pack", "less", 0.11, "A satchel sometimes holds two items", "less each copy",
+  it("wayfarers_pack", "uncommon", "Wayfarer's pack", "less", 0.11, "A satchel sometimes holds two items", LESS,
     "Wick's old pack, patched many times. There is always room."),
-  it("bargain_ribbon", "uncommon", "Bargain ribbon", "less", 0.18, "Everything costs 15% fewer letters", "less each copy",
+  it("bargain_ribbon", "uncommon", "Bargain ribbon", "less", 0.18, "Everything costs 15% fewer letters", LESS,
     "Tied on by Hollin. \"For a friend of the road.\""),
   it("static_coil", "uncommon", "Static coil", "add", 0.35, "Your hits jump to a second foe close by for 35%", "+35% a copy",
     "A spring from the fort's signal horn. It still crackles."),
@@ -164,7 +166,7 @@ export const ITEMS = [
   // Echo (5): from the Collector's broken jars (tier 3 and later). Taking one turns every copy of its partner into it.
   it("echo_pebble", "echo", "Echo of the pebble", "add", 0.6, "Every 5th hit does +60%", "+60% a copy",
     "The pebble, remembered wrongly, and better.", { partner: "pebble_charm" }),
-  it("echo_feather", "echo", "Echo of the feather", "less", 0.11, "A chance to dodge, and a dodge sends the hit back", "less each copy",
+  it("echo_feather", "echo", "Echo of the feather", "less", 0.11, "A chance to dodge, and a dodge sends the hit back", LESS,
     "The gull remembered its call, and now it shouts.", { partner: "lucky_feather" }),
   it("echo_kettle", "echo", "Echo of the kettle", "add", 0.02, "After each foe you beat, heal 2% for each foe still in the area", "+2% a copy",
     "The kettle whistles for everyone still out there.", { partner: "kettle" }),
@@ -474,11 +476,13 @@ export function useRelic(st, time = 0, { atk = 10 } = {}) {
 }
 
 // ---------- the card ----------
-/** What an item's card says (English: the screen passes each line through t()). */
+/** What an item's card says (English: the screen passes each line through t(); `per` with `perArgs`). */
 export function cardOf(id) {
   const item = itemById(id) || relicById(id);
   if (!item) return null;
   const tier = item.tier ? TIERS[item.tier] : null;
-  return { id, name: item.name, text: item.text, per: item.per || "", price: item.price || "", lore: item.lore, tier: item.tier || "relic",
+  // (a "less" item's line shows what 1, 2 and 3 copies give, worked out from its own number, so tuning keeps it true)
+  const perArgs = item.stack === "less" ? [1, 2, 3].map((k) => String(Math.round(100 * (1 - 1 / (1 + item.n * k))))) : [];
+  return { id, name: item.name, text: item.text, per: item.per || "", perArgs, price: item.price || "", lore: item.lore, tier: item.tier || "relic",
            tierName: tier ? tier.name : "Relic", colour: tier ? tier.colour : "#30e1b9", partner: item.partner ? itemById(item.partner).name : "" };
 }
