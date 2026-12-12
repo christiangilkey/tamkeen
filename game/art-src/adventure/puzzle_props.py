@@ -25,9 +25,13 @@ WATER = ("#4d65b4", "#4d9be6", "#8fd3ff", "#ffffff")
 
 # ================================================================ word_stone: 16 x 32, 3 frames
 # A standing stone, rounded at the top, on a footing of field stones, with a smooth raised panel carved with three
-# lines of Muffle writing. Dark (unanswered: the lines grey); lit (answered: the lines and a rim round the panel glow
-# teal, two motes over the top); spent (the lines a dim teal, the glow gone).
-LINES = [(x, 13) for x in (6, 7, 9)] + [(x, 15) for x in (6, 8, 9)] + [(x, 17) for x in (6, 7, 8)]
+# Muffle glyph. Dark (unanswered: the glyph cut deep, a dark groove with a pale lip under each stroke, so it reads as
+# carved; the owner's Decision 11 B, 2026-12-12, after the first three faint grey lines left the stone looking blank);
+# lit (answered: the glyph and a rim round the panel glow teal, two motes over the top); spent (the glyph a dim teal
+# in its groove, the glow gone). The glyph is the "word" mark, arms raised over a crossed stem: unlike the door's
+# four glyphs, and unlike any Latin letter or digit (an S of script was tried and read as "2").
+WORD_GLYPH = ["#.#", "###", ".#.", "#.#", ".#."]
+LINES = [(7 + i, 13 + r) for r, row in enumerate(WORD_GLYPH) for i, c in enumerate(row) if c == "#"]
 
 
 def word_stone(f):
@@ -38,11 +42,15 @@ def word_stone(f):
     cv.rect(2, 27, 13, 27, "B")
     cv.rect(5, 11, 10, 19, "p")                                         # the smooth panel
     fixed = {}
+    if f != 1:                                                          # the groove's lit lower lip
+        for x, y in LINES:
+            if (x, y + 1) not in LINES:
+                fixed[(x, y + 1)] = "#c7dcd0"
     for xy in LINES:
-        fixed[xy] = ("#3e3546", TEAL[4], TEAL[1])[f]
+        fixed[xy] = ("#2e222f", TEAL[4], TEAL[1])[f]
     if f == 1:
-        for x, y in LINES[::3]:
-            fixed[(x, y)] = "#ffffff"
+        for xy in (LINES[0], LINES[-1]):
+            fixed[xy] = "#ffffff"
     for x in (5, 9):                                                    # the footing's joints
         fixed[(x, 29)] = "#45293f"
         fixed[(x, 30)] = "#45293f"
