@@ -104,7 +104,7 @@ Other shared pieces that come with the area that first needs them: shrines and p
 doors, secrets and puzzle props, the Collector's skins, the effects strips (ADVENTURE-PLAN.md section 9).
 Story art from lore-words only if a story moment needs a picture.
 
-Lantern Cove livelier ideas A to M (owner Decision 5, 2026-12-12): brief received (notes folder cove-life-art-brief.md), drawing in this chat in the order A, E, F, H, then C, G, I, K, L: waterwheel, laundry, gull, fisher pose, Muffle with a basket, child Muffle, fish stall, hen, cat, lantern string, bell post. Done: A waterwheel (94ddc1c10), E gull (d16741d9f), F shore fisher (acc754397), H basket Muffle + child1 + child2 (395b3dd1c), C laundry 3 frames (e3e7af91f; cove chat wires the sway). Next: G, I, K, L.
+Lantern Cove livelier ideas A to M (owner Decision 5, 2026-12-12): brief received (notes folder cove-life-art-brief.md), drawing in this chat in the order A, E, F, H, then C, G, I, K, L: waterwheel, laundry, gull, fisher pose, Muffle with a basket, child Muffle, fish stall, hen, cat, lantern string, bell post. Done: A waterwheel (94ddc1c10), E gull (d16741d9f), F shore fisher (acc754397), H basket Muffle + child1 + child2 (395b3dd1c), C laundry 3 frames (e3e7af91f; cove chat wires the sway), G fish stall (504913591), I hen + cat (d7462f169), K lantern string (f45914007), L bell post (bc779950a). All drawn; the cove chat wires them in.
 
 ## Done log
 
@@ -129,3 +129,9 @@ Lantern Cove livelier ideas A to M (owner Decision 5, 2026-12-12): brief receive
 | 2026-12-12 | Lantern Cove A: waterwheel (4 frames), long house without its wheel | 94ddc1c10 |
 | 2026-12-12 | Lantern Cove E: gull (fly up, fly down, sit, call) | d16741d9f |
 | 2026-12-12 | Lantern Cove F: shore fisher (17 frames, fisher.png layout; fishing in frames 9-12) | acc754397 |
+| 2026-12-12 | Lantern Cove H: Muffle with a basket, two child Muffles (17 frames each) | 395b3dd1c |
+| 2026-12-12 | Lantern Cove C: laundry, 3 frames (still, a breath, a gust) | e3e7af91f |
+| 2026-12-12 | Lantern Cove G: fish stall (day, lit) | 504913591 |
+| 2026-12-12 | Lantern Cove I: hen (peck, walk) and cat (sleep, stretch) | d7462f169 |
+| 2026-12-12 | Lantern Cove K: lantern string between the lamp posts (day, lit) | f45914007 |
+| 2026-12-12 | Lantern Cove L: bell post (still, swung left, swung right) | bc779950a |
