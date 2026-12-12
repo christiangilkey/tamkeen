@@ -107,6 +107,26 @@ test("each new area dresses a real map: its own ground shows, the landmark stand
   }
 });
 
+test("breakable props (prototype breakable_props): a family the battle knows, never a landmark, a secret's or a hazard's", () => {
+  const FAMILIES = ["stone", "wood", "plant", "crystal"];
+  let some = 0;
+  for (const [id, p] of Object.entries(AR.AREA_PROPS)) {
+    if (!("breaks" in p)) continue;
+    some++;
+    assert.ok(FAMILIES.includes(p.breaks), `${id}: breaks as ${p.breaks}`);
+    assert.ok(!p.landmark && !p.secret && !p.hazard && !p.water, `${id}: a landmark, secret, hazard or water prop never breaks`);
+  }
+  assert.ok(some >= 10, `breakable props: ${some}`);
+  // a dressed map carries the family on the prop, and the landmark never has one
+  for (const id of NEW) {
+    const map = dressed(id, 5);
+    for (const q of map.advProps) {
+      if (q.landmark) assert.ok(!q.breaks, `${id}: the landmark ${q.adv} breaks`);
+      else assert.equal(q.breaks, AR.AREA_PROPS[q.adv].breaks, `${id}: ${q.adv}`);
+    }
+  }
+});
+
 test("dressing is the same for the same seed, and a variant's look changes the ground", () => {
   const a = dressed("shore", 5), b = dressed("shore", 5);
   assert.deepEqual(a.advTiles, b.advTiles);

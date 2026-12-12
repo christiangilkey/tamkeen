@@ -68,48 +68,50 @@ export const GROUND_IDS = Object.keys(GROUND);
 // ---------- the new props ----------
 // `size` [w, h] px and `foot` tiles as battlemap.js prop(); `stand`: the existing prop drawn until its art exists;
 // `frames`/`variants` as battlemap; `water`: it stands in shallow water; `story`: the foe it is there because of.
+// `breaks` (prototype breakable_props): the family a shot, beam or rolling foe breaks it as (stone, wood, plant,
+// crystal); none: it never breaks (landmarks, a secret's props, hazard parts, buildings and anything old and carved).
 const P = (name, w, h, foot, stand, o = {}) => ({ name, size: [w, h], foot, stand, frames: 1, variants: 1, ...o });
 export const AREA_PROPS = {
   // Lantern bay shore: "salt, lamps, dusk"
-  mooring_post: P("Mooring post", 16, 32, 1, "pillar", { story: "fog_gull" }),
-  net_pole: P("Net pole", 16, 48, 1, "lamp_post", { story: "fog_gull" }),
-  lobster_pot: P("Lobster pot", 16, 16, 1, "crate", { variants: 2 }),
-  rowboat: P("Beached rowboat", 48, 32, 3, "log_fallen", { variants: 2 }),
+  mooring_post: P("Mooring post", 16, 32, 1, "pillar", { story: "fog_gull", breaks: "wood" }),
+  net_pole: P("Net pole", 16, 48, 1, "lamp_post", { story: "fog_gull", breaks: "wood" }),
+  lobster_pot: P("Lobster pot", 16, 16, 1, "crate", { variants: 2, breaks: "wood" }),
+  rowboat: P("Beached rowboat", 48, 32, 3, "log_fallen", { variants: 2, breaks: "wood" }),
   driftwood_arch: P("Driftwood arch", 32, 32, 2, "pillar_fallen"),
-  gull_nest: P("Gull nest", 16, 16, 1, "bush_dry", { story: "fog_gull" }),
-  wreck_rock: P("Black wreck-rock", 32, 32, 2, "rock_big", { variants: 2 }),
-  harbour_stump: P("Harbour stump", 16, 32, 1, "pillar", { story: "fog_gull" }),
+  gull_nest: P("Gull nest", 16, 16, 1, "bush_dry", { story: "fog_gull", breaks: "plant" }),
+  wreck_rock: P("Black wreck-rock", 32, 32, 2, "rock_big", { variants: 2, breaks: "stone" }),
+  harbour_stump: P("Harbour stump", 16, 32, 1, "pillar", { story: "fog_gull", breaks: "wood" }),
   // the drowned Old Harbour (the World Bible 4.1: the tower itself stands across the water, in the cove)
   old_harbour: P("The drowned Old Harbour", 64, 80, 4, "statue", { landmark: true }),
   // placed by their secrets, not scattered: the beacon chain's four cairns (alt: lit) and Lou's wreck, the Little Gull
   beacon_cairn: P("Beacon cairn", 16, 32, 1, "stalagmite", { alt: true, area: "shore", secret: "beacon" }),
   little_gull: P("The Little Gull, Lou's wreck", 64, 32, 4, "log_fallen", { area: "shore", secret: "wreck" }),
   // Ember springs: "ash and steam"
-  crag: P("Crag", 32, 32, 2, "rock_big_cracked", { variants: 2 }),
+  crag: P("Crag", 32, 32, 2, "rock_big_cracked", { variants: 2, breaks: "stone" }),
   basin_rim: P("Basin rim", 32, 16, 2, "rock_big_flat"),
-  charred_shrub: P("Charred shrub", 16, 16, 1, "bush_dry", { story: "cinder_newt" }),
+  charred_shrub: P("Charred shrub", 16, 16, 1, "bush_dry", { story: "cinder_newt", breaks: "plant" }),
   kiln: P("Potters' kiln", 32, 32, 2, "well", { variants: 2 }),
-  jar_stack: P("Stack of unfinished jars", 16, 32, 1, "barrel", { story: "jar_keeper", variants: 2 }),
+  jar_stack: P("Stack of unfinished jars", 16, 32, 1, "barrel", { story: "jar_keeper", variants: 2, breaks: "stone" }),
   lava_fall: P("Lava fall", 96, 96, 6, "obsidian_big", { landmark: true, frames: 4 }),
   // Stormwatch tarn: "wind and lightning"
   watchtower_ruin: P("Ruined watchtower", 32, 64, 2, "pillar", { story: "tower_rook", variants: 2 }),
-  bent_pine: P("Wind-bent pine", 32, 64, 2, "pine_dead"),
-  cairn: P("Cairn", 16, 32, 1, "stalagmite"),
+  bent_pine: P("Wind-bent pine", 32, 64, 2, "pine_dead", { breaks: "wood" }),
+  cairn: P("Cairn", 16, 32, 1, "stalagmite", { breaks: "stone" }),
   iron_rod: P("Iron rod", 16, 48, 1, "lamp_post", { story: "static_sprite", hazard: "rod" }), // (placed by the hazard)
   great_watchtower: P("Great watchtower with the great bell", 48, 112, 3, "statue_knight", { landmark: true }),
   // the bell puzzle: three towers' bells, rung in the order carved on a slate (alt: ringing)
   tower_bell: P("Watch bell", 16, 32, 1, "lamp_post", { alt: true, area: "storm", secret: "bells" }),
   carved_slate: P("Carved slate", 16, 16, 1, "boulder", { area: "storm", secret: "bells" }),
   // Crystal grotto: "dark, glittering, cold"
-  stalactite: P("Stalactite", 16, 32, 1, "stalagmite"),
-  geode: P("Geode", 32, 32, 2, "rock_big_cluster", { story: "geode_beetle", variants: 2 }),
-  glow_thread: P("Glow-worm threads", 16, 32, 1, "crystal", { story: "glow_bat" }),
+  stalactite: P("Stalactite", 16, 32, 1, "stalagmite", { breaks: "stone" }),
+  geode: P("Geode", 32, 32, 2, "rock_big_cluster", { story: "geode_beetle", variants: 2, breaks: "crystal" }),
+  glow_thread: P("Glow-worm threads", 16, 32, 1, "crystal", { story: "glow_bat", breaks: "plant" }),
   geode_chamber: P("Geode chamber", 96, 80, 6, "rock_big_cracked", { landmark: true }),
   singing_crystal: P("Singing crystal", 16, 32, 1, "crystal", { frames: 3, area: "grotto", secret: "echo" }),
   // Mistmere: "fog, moon, marsh"
   standing_stone: P("Standing stone", 16, 48, 1, "pillar", { variants: 2 }),
   broken_arch: P("Broken arch", 48, 48, 3, "pillar_fallen"),
-  blue_caps: P("Blue caps", 16, 16, 1, "mushroom"),
+  blue_caps: P("Blue caps", 16, 16, 1, "mushroom", { breaks: "plant" }),
   sunken_statue: P("Sunken statue", 16, 32, 1, "statue_gargoyle", { water: true }),
   stone_ring: P("Ring of standing stones", 96, 64, 6, "pillar", { landmark: true }),
   half_jar: P("The half jar", 16, 32, 1, "barrel", { area: "mistmere", secret: "half_jar" }),
@@ -121,20 +123,20 @@ export const AREA_PROPS = {
   // Old fort: "banners, walls, wind"
   collector_banner: P("The Collector's banner", 16, 48, 1, "banner", { story: "banner_bearer" }),
   broken_gate: P("Broken gate", 48, 32, 3, "pillar_fallen"),
-  jar_cart: P("Cart of jars", 32, 32, 2, "cart", { story: "jar_keeper" }),
+  jar_cart: P("Cart of jars", 32, 32, 2, "cart", { story: "jar_keeper", breaks: "wood" }),
   signal_horn: P("Signal horn", 32, 32, 2, "statue"),
-  straw_target: P("Straw target", 16, 32, 1, "scarecrow", { story: "crossbow_scarecrow" }),
+  straw_target: P("Straw target", 16, 32, 1, "scarecrow", { story: "crossbow_scarecrow", breaks: "plant" }),
   keep_banner: P("The Collector's keep", 64, 112, 4, "throne", { landmark: true }),
   // Echo mines: "rails and echoes"
-  mine_cart: P("Mine cart", 32, 24, 2, "cart"),
+  mine_cart: P("Mine cart", 32, 24, 2, "cart", { breaks: "wood" }),
   timber_prop: P("Timber prop", 16, 48, 1, "pillar", { story: "echo_bat" }),
-  ore_heap: P("Ore heap", 32, 16, 2, "rock_big_flat", { story: "ore_slinger" }),
+  ore_heap: P("Ore heap", 32, 16, 2, "rock_big_flat", { story: "ore_slinger", breaks: "stone" }),
   hook_lantern: P("Lantern on a hook", 16, 32, 1, "lamp_post"),
   winch: P("Winch", 32, 32, 2, "well"),
   great_shaft: P("The great shaft", 80, 80, 5, "well", { landmark: true }),
   // The Archive: "ink and jars"
-  ladder: P("Ladder", 16, 48, 1, "pillar"),
-  book_stack: P("Book stack", 16, 16, 1, "crate", { variants: 3 }),
+  ladder: P("Ladder", 16, 48, 1, "pillar", { breaks: "wood" }),
+  book_stack: P("Book stack", 16, 16, 1, "crate", { variants: 3, breaks: "wood" }),
   word_jar: P("Word jar", 16, 32, 1, "barrel", { story: "jar_keeper", frames: 4 }),
   wax_door: P("Wax-sealed door", 32, 48, 2, "statue", { story: "wax_seal" }),
   giant_quill: P("Giant quill", 16, 64, 1, "banner", { story: "quill_knight" }),
@@ -541,7 +543,7 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
     const foot = real ? ground.PROPS[pid].foot : ground && ground.PROPS && ground.PROPS[p.stand] ? ground.PROPS[p.stand].foot : p.foot;
     if (!free(i, foot)) return null;
     for (let k = 0; k < foot; k++) map.propTiles[i + k] = shown;
-    const prop = { id: shown, x: i % cols, y: Math.floor(i / cols), w: foot, flip: rand() < 0.5, adv: pid, ...extra };
+    const prop = { id: shown, x: i % cols, y: Math.floor(i / cols), w: foot, flip: rand() < 0.5, adv: pid, ...(p.breaks && !extra.landmark ? { breaks: p.breaks } : {}), ...extra };
     map.props.push(prop);
     return prop;
   };
