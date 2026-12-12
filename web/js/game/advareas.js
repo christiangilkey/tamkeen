@@ -84,9 +84,10 @@ export const AREA_PROPS = {
   harbour_stump: P("Harbour stump", 16, 32, 1, "pillar", { story: "fog_gull", breaks: "wood" , drawn: true }),
   // the drowned Old Harbour (the World Bible 4.1: the tower itself stands across the water, in the cove)
   old_harbour: P("The drowned Old Harbour", 64, 80, 4, "statue", { landmark: true, drawn: true }),
-  // placed by their secrets, not scattered: the beacon chain's four cairns (alt: lit) and Lou's wreck, the Little Gull
+  // placed by their secrets, not scattered: the beacon chain's four cairns (alt: lit), drawn by the chain itself; and
+  // Lou's wreck, the Little Gull (`once`: dressMap puts one on the map, well away from the start, for its secret)
   beacon_cairn: P("Beacon cairn", 16, 32, 1, "stalagmite", { alt: true, area: "shore", secret: "beacon", drawn: true }),
-  little_gull: P("The Little Gull, Lou's wreck", 64, 32, 4, "log_fallen", { area: "shore", secret: "wreck", drawn: true }),
+  little_gull: P("The Little Gull, Lou's wreck", 64, 32, 4, "log_fallen", { area: "shore", secret: "wreck", once: true, drawn: true }),
   // Ember springs: "ash and steam"
   crag: P("Crag", 32, 32, 2, "rock_big_cracked", { variants: 2, breaks: "stone" }),
   basin_rim: P("Basin rim", 32, 16, 2, "rock_big_flat"),
@@ -616,6 +617,16 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
     const far = (i) => Math.min(...st.map((s) => Math.hypot(s.x - ((i % cols) * 16 + 8), s.y - (Math.floor(i / cols) * 16 + 8))), 9999);
     cand.sort((p, q) => far(q) - far(p));
     for (const i of cand.slice(0, 400)) { const pr = placeOne(a.landmark, i, { landmark: true }); if (pr) { map.advProps.push(pr); break; } }
+  }
+  // a secret's own prop (`once`: the Little Gull), one on the map when the area has that secret, away from the start
+  for (const [pid, p] of Object.entries(AREA_PROPS)) {
+    if (!p.once || p.area !== id || !(a.secrets || []).some((s) => s.kind === p.secret)) continue;
+    const cand = [];
+    for (let i = 0; i < adv.length; i++) if (a.propOn.includes(adv[i]) && !kept(i)) cand.push(i);
+    const near = (i) => Math.min(...st.map((s) => Math.hypot(s.x - ((i % cols) * 16 + 8), s.y - (Math.floor(i / cols) * 16 + 8))), 9999);
+    const far = cand.filter((i) => near(i) > 14 * 16);
+    const pool = far.length ? far : cand;
+    for (let t = 0; t < 80 && pool.length; t++) { const pr = placeOne(pid, pool[Math.floor(rand() * pool.length)], { taken: false }); if (pr) { map.advProps.push(pr); break; } }
   }
   if (a.props.length) {
     const total = a.props.reduce((s, [, w]) => s + w, 0);

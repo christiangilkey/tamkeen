@@ -535,3 +535,15 @@ test("Lantern bay's sand mounds: walking onto one digs it open on a few of this 
   }
   assert.equal(dug, 3);
 });
+
+test("Lantern bay has its Little Gull wreck on the map, and the wreck's secret stands by it", () => {
+  let by = 0;
+  for (const seed of [11, 12, 13]) {
+    const a = areaX("shore", seed);
+    const gull = (a.map.props || []).filter((p) => p.adv === "little_gull");
+    assert.equal(gull.length, 1, `seed ${seed}: one Little Gull`);
+    const t = a.things.find((x) => x.kind === "wreck" && x.secret);
+    if (t && t.prop && t.prop[0] === gull[0].x && t.prop[1] === gull[0].y) by++;
+  }
+  assert.ok(by >= 2, `the wreck's hold is the Little Gull's on most maps (${by}/3)`);
+});
