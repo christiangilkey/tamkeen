@@ -93,6 +93,6 @@ test("flagsFor names only known flags, and setFlag keeps them once", () => {
 test("the gate sign: one line in every study language", () => {
   assert.equal(GATE_SIGN.length, DOOR_LANGS.length);
   for (const s of GATE_SIGN) assert.ok(typeof s === "string" && s.trim() && s.length <= 80, s);
-  assert.equal(gateSign("en"), "Village gate. Past here: the fog. Come home safe.");
+  assert.equal(gateSign("en"), "Past here: the fog. Come home safe.");
   assert.equal(gateSign("xx"), GATE_SIGN[0]);
 });

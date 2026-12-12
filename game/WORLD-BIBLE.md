@@ -1185,7 +1185,7 @@ in muffle-script.js, place `camp`:
 gate. Bix keeps the gate as well as the camp fire beyond it, so the same watchman sees you out and home (muffle-script.js,
 place `gate`, picked by id): "Going out? The fog is out there. I'll watch the road." (gate-1, walking up) / "Go on.
 I'll keep the lantern lit until you're back." (gate-2, going out) / "You're back! Good. Now I can yawn." (gate-3, home
-after any run). The sign by the gate (advwords.js `gateSign`, in the language being learned): "Village gate. Past
+after any run). The sign by the gate (advwords.js `gateSign`, in the language being learned; it names no place, so it fits wherever the gate stands): "Past
 here: the fog. Come home safe."
 
 **The run's own lines** (the app's language):
