@@ -30,48 +30,10 @@ export const satchelCost = (fog) => Math.round(SATCHEL_LETTERS * Math.max(1, fog
 export const lettersFor = (base, fog) => Math.max(1, Math.round(base * Math.max(1, fog) ** 1.15));
 
 // ---------- items ----------
-// Phase 1: the 16 Commons (the plan, 5.3). `stack`: "add" (each copy adds the same), "less" (each copy adds less and
-// never reaches 100%: 1 − 1 / (1 + k × copies)) or "mult" (each copy multiplies). `n` is the number per copy (or k).
-// Every number is a starting point for the simulation (tools/game_sim/adventure-sim.mjs).
-export const TIERS = { common: { name: "Common", colour: "#c7dcd0" } };
-export const ITEMS = [
-  { id: "pebble_charm", tier: "common", name: "Pebble charm", stack: "add", n: 0.06, text: "+6% attack", per: "+6% attack a copy" },
-  { id: "thick_hide", tier: "common", name: "Thick hide", stack: "add", n: 0.08, text: "+8% health", per: "+8% health a copy" },
-  { id: "quick_sandals", tier: "common", name: "Quick sandals", stack: "add", n: 0.07, text: "+7% walking speed", per: "+7% a copy" },
-  { id: "lucky_feather", tier: "common", name: "Lucky feather", stack: "less", n: 0.11, text: "A chance to dodge a foe's attack", per: "less each copy, never every time" },
-  { id: "whetstone", tier: "common", name: "Whetstone", stack: "less", n: 0.11, text: "Held (heavy) moves fill faster", per: "less each copy" },
-  { id: "cooling_leaf", tier: "common", name: "Cooling leaf", stack: "mult", n: 0.94, text: "Moves are ready again sooner", per: "cooldowns × 0.94 a copy" },
-  { id: "tinder_pouch", tier: "common", name: "Tinder pouch", stack: "add", n: 0.08, text: "8% chance a hit sets the foe burning", per: "+8% a copy" },
-  { id: "tide_shell", tier: "common", name: "Tide shell", stack: "add", n: 0.1, text: "A creature stepping in gets a shield", per: "+10% of its health a copy" },
-  { id: "moth_jar", tier: "common", name: "Moth jar", stack: "add", n: 0.01, text: "Picking up letters heals 1%", per: "+1% a copy" },
-  { id: "muffle_scarf", tier: "common", name: "Muffle scarf", stack: "less", n: 0.18, text: "The first hit after 6 s untouched does less", per: "less each copy" },
-  { id: "root_boots", tier: "common", name: "Root boots", stack: "add", n: 0.1, text: "Standing still for 1 s: +10% defence", per: "+10% a copy" },
-  { id: "hint_pouch", tier: "common", name: "Hint pouch", stack: "add", n: 0.25, text: "Hint cards turn up more often", per: "+25% a copy" },
-  { id: "ink_drop", tier: "common", name: "Ink drop", stack: "add", n: 0.05, text: "Foes you hit take +5% from you", per: "+5% a copy" },
-  { id: "trail_map", tier: "common", name: "Trail map", stack: "add", n: 1, text: "The map shows satchels and the Waystone", per: "and the foes, from 2 copies" },
-  { id: "kettle", tier: "common", name: "Kettle", stack: "add", n: 0.08, text: "Heal 8% after each foe you beat", per: "+8% a copy" },
-  { id: "bright_button", tier: "common", name: "Bright button", stack: "less", n: 0.05, text: "Beaten foes sometimes drop an item", per: "less each copy" },
-];
-export const itemById = (id) => ITEMS.find((i) => i.id === id) || null;
-export const ITEM_IDS = ITEMS.map((i) => i.id);
-
-/** What `copies` of an item add up to, by its stacking rule (0 for none). */
-export function stacked(item, copies) {
-  const k = Math.max(0, Math.floor(Number(copies) || 0));
-  if (!item || !k) return item && item.stack === "mult" ? 1 : 0;
-  if (item.stack === "add") return item.n * k;
-  if (item.stack === "less") return 1 - 1 / (1 + item.n * k);
-  if (item.stack === "mult") return item.n ** k;
-  return 0;
-}
-/** The value of item `id` in `items` ({id: copies}). */
-export const amount = (items, id) => stacked(itemById(id), items && items[id]);
-
-/** A satchel's item (phase 1: the Commons only, all equally likely; Uncommons come with phase 2's big chests). */
-export function rollItem(rand = Math.random) {
-  const pool = ITEMS.filter((i) => i.tier === "common");
-  return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))].id;
-}
+// The items live in advitems.js (the items team's file, with the hooks the engine calls); kept here by name so nothing
+// that used them from adventure.js breaks.
+export { TIERS, ITEMS, itemById, ITEM_IDS, stacked, amount, rollItem } from "./advitems.js";
+import { ITEM_IDS } from "./advitems.js";
 
 // ---------- real flashcards ----------
 /**

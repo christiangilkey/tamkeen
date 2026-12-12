@@ -25,11 +25,10 @@ test("the fog thickens with time and with each area cleared; costs and letters g
   assert.ok(A.lettersFor(8, 2) > A.lettersFor(8, 1));
 });
 
-test("there are 16 Common items, each stacking its own way, and rolls only give Commons", () => {
-  assert.equal(A.ITEM_IDS.length, 16);
-  for (const id of A.ITEM_IDS) assert.equal(A.itemById(id).tier, "common");
+test("adventure.js still gives the items by name (advitems.js has them: tests/js/adventure-items.test.mjs)", () => {
+  assert.equal(A.ITEM_IDS.filter((id) => A.itemById(id).tier === "common").length, 16);
   const r = rng(3);
-  for (let i = 0; i < 200; i++) assert.ok(A.ITEM_IDS.includes(A.rollItem(r)));
+  for (let i = 0; i < 200; i++) assert.equal(A.itemById(A.rollItem(r)).tier, "common");
   assert.ok(A.amount({ lucky_feather: 9 }, "lucky_feather") < 1, "a 'less' item never reaches 100%");
   assert.ok(A.amount({ pebble_charm: 2 }, "pebble_charm") > A.amount({ pebble_charm: 1 }, "pebble_charm"));
 });
@@ -301,4 +300,66 @@ test("the Battle screen shows Adventure only to prototype devices", () => {
   const ui = src("game/battle-ui.js");
   assert.match(ui, /function adventureBlock\(vocab, close\) \{\n  if \(!feature\("adventure"\)\) return null;/);
   assert.match(src("game/adventure-ui.js"), /if \(!feature\("adventure"\)\) return;/);
+});
+
+// ---------- the hooks the other teams plug in through (adventure-engine-hooks.md) ----------
+import * as FM from "../../web/js/game/advfoemoves.js";
+import * as IT from "../../web/js/game/advitems.js";
+import { AREAS } from "../../web/js/game/advareas.js";
+import * as SX from "../../web/js/game/advsecrets.js";
+
+test("hooks: a foe's ROLES, CHOOSE and BEATEN entries are what the engine uses", () => {
+  const a = area(11);
+  const f = a.foes.find((o) => o.kind === "inkling") || a.foes[0];
+  const row = FOES[f.kind], before = { role: row.role, choose: row.choose, beaten: row.beaten };
+  let thought = 0, chosen = 0, left = 0;
+  FM.ROLES.test_role = { think(ctx) { thought++; assert.ok(ctx.api && typeof ctx.api.walkTo === "function" && ctx.d >= 0); } };
+  FM.CHOOSE.test_pick = (ctx) => { chosen++; return ctx.plain; };
+  FM.BEATEN.test_left = (ctx) => { left++; assert.equal(ctx.f, f); };
+  try {
+    Object.assign(row, { role: "test_role", choose: "test_pick", beaten: "test_left" });
+    const m = a.inst.mine[a.inst.me];
+    f.state = "chase"; f.x = m.x + 60; f.y = m.y; f.nextAt = 0;
+    for (let i = 0; i < 10; i++) AB.step(a, 1 / 30);
+    assert.ok(thought > 0, "its role thinks for it");
+    row.role = before.role; // (its own way of moving again, so it attacks)
+    for (let i = 0; i < 120 && !chosen; i++) { f.x = m.x + 30; f.y = m.y; AB.step(a, 1 / 30); }
+    assert.ok(chosen > 0, "its CHOOSE picks the move");
+    AB.hurtFoe(a, f, 1e6, []);
+    assert.equal(left, 1, "its BEATEN runs once");
+  } finally {
+    Object.assign(row, before);
+    delete FM.ROLES.test_role; delete FM.CHOOSE.test_pick; delete FM.BEATEN.test_left;
+  }
+});
+
+test("hooks: secrets are placed by advsecrets.js SECRET_KINDS; every secret kind named exists", () => {
+  for (const [id, list] of Object.entries({ ...Object.fromEntries(Object.entries(AREAS).map(([k, r]) => [k, r.secrets || []])), ...AB.SECRETS })) {
+    for (const s of list) assert.ok(SX.SECRET_KINDS[s.kind], `${id}: ${s.kind}`);
+  }
+  assert.equal(AB.guardianKey("willow"), "willow");
+  const a = area(5);
+  const kinds = new Set(a.things.filter((t) => t.secret).map((t) => t.kind));
+  assert.ok(kinds.has("tunnel") && kinds.has("fairy"), [...kinds].join());
+  assert.ok(a.things.filter((t) => t.secret).every((t) => !AB.nearThing(a) || AB.nearThing(a).thing !== t.id));
+});
+
+test("hooks: items work through advitems.js: a relic heals when used, then waits; an Echo takes its partner's copies", () => {
+  const a = area(9);
+  const m = a.inst.mine[a.inst.me];
+  AB.addItem(a, "brazier_flask");
+  m.hp = Math.round(m.max * 0.3);
+  const ev = AB.useRelic(a);
+  assert.ok(ev.some((e) => e.kind === "relic-used"));
+  assert.ok(m.hp >= Math.round(m.max * 0.59), `healed 30%: ${m.hp}/${m.max}`);
+  assert.equal(AB.useRelic(a).length, 0, "then it cools down");
+  const echo = IT.ITEMS.find((i) => i.partner && IT.itemById(i.partner));
+  if (echo) {
+    AB.addItem(a, echo.partner); AB.addItem(a, echo.partner); AB.addItem(a, echo.id);
+    assert.equal(a.run.items[echo.partner] || 0, 0);
+    assert.equal(a.run.items[echo.id], 3);
+  }
+  const hp = m.max;
+  AB.addItem(a, "thick_hide");
+  assert.ok(m.max > hp, "stat items apply at once");
 });

@@ -813,6 +813,7 @@ function hit(b, shot, d, dir, events) {
   const g = groundAt(b, d);
   let dmg = shot.mpower * DAMAGE * (b.v2 ? V2_DAMAGE : 1) * (shot.atk / (d.def * g.def)) * mult * same * shot.power * (0.92 + b.rand() * 0.16);
   const ev = { kind: "hit", side: shot.side, target: d.side, move: m.id, element: shot.element || "plain", mult, x: d.x, y: d.y };
+  if (shot.heavy) ev.heavy = true; // (a held move: Adventure's items read it)
   if (shot.half) ev.half = true; // the answer race: the target out-answered it
   if (d.guard > 0) { dmg *= 1 - d.guard; ev.guarded = true; d.guard = 0; d.guardLeft = 0; }
   dmg = Math.max(1, Math.round(dmg));
