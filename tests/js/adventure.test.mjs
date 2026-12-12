@@ -390,3 +390,50 @@ test("the run: an area won goes to the doors with the fog clock, letters, items 
   const x = A.newRun({ now: 1000 }), y = A.newRun({ now: 2000 });
   assert.equal(A.joinRuns(x, y).at, 2, "two devices: the newer run");
 });
+
+test("hooks for the foes team: row, orb, sides and safe zones; repeat, push, selfHurt; TICK, HURT, hide, foe pool", () => {
+  const moves = [
+    { id: "t_row", name: "Row", element: "plain", power: 30, warn: 0.5, zone: { kind: "row", n: 4, r: 12, step: 0.2, wave: 10 }, repeat: { n: 3, gap: 0.4 }, push: 30 },
+    { id: "t_orb", name: "Orb", element: "plain", power: 30, warn: 0.3, zone: { kind: "orb", r: 8, speed: 80, life: 3 } },
+    { id: "t_side", name: "Sides", element: "plain", power: 30, warn: 0.4, zone: { kind: "circle", at: "sides", r: 14 }, selfHurt: 0.1 },
+    { id: "t_safe", name: "Safe", element: "plain", power: 30, warn: 0.4, zone: { kind: "safe", r: 40 } },
+  ];
+  FOE_MOVES.push(...moves);
+  const a = AB.newArea({ area: "willow", team: fighters(null, wildTeam(rng(1), 3)), cards: 400, ask, rand: rng(4), seed: 77, auto: true, foes: ["inkling"] });
+  assert.ok(a.foes.filter((f) => !f.guard).every((f) => f.kind === "inkling"), "the foe pool can be given (a secret's guards stay its own)");
+  let ticks = 0, hurts = 0;
+  FM.TICK.inkling = (ctx) => { ticks++; return ctx.f.sleepy ? true : undefined; };
+  FM.HURT.inkling = (ctx) => { hurts++; assert.ok(ctx.from && typeof ctx.from.x === "number"); ctx.dmg = ctx.dmg / 2; };
+  try {
+    const f = a.foes.find((o) => o.kind === "inkling"), m = a.inst.mine[a.inst.me];
+    f.x = m.x + 80; f.y = m.y; f.state = "chase";
+    const fire = (id) => { f.act = null; f.nextAt = 0; a.zones = []; FM.CHOOSE.inkling = () => id; for (let i = 0; i < 40 && !a.zones.some((z) => z.move === id); i++) { f.x = m.x + 40; f.y = m.y; f.act = null; AB.step(a, 1 / 30); } };
+    fire("t_row");
+    const row = a.zones.filter((z) => z.move === "t_row");
+    assert.equal(row.length, 4, "a row of 4 circles");
+    assert.ok(row[3].warn > row[0].warn, "each lands a little after the one before");
+    for (let i = 0; i < 40; i++) AB.step(a, 1 / 30);
+    assert.ok(a.zones.filter((z) => z.move === "t_row").length > 4, "repeat lays it again");
+    fire("t_orb");
+    assert.ok(a.zones.some((z) => z.kind === "orb"), "an orb");
+    fire("t_side");
+    assert.equal(a.zones.filter((z) => z.move === "t_side").length, 2, "two circles, either side");
+    assert.ok(f.hp < f.max, "selfHurt");
+    fire("t_safe");
+    assert.ok(a.zones.some((z) => z.kind === "safe"), "a safe spot");
+    assert.ok(ticks > 0, "TICK runs");
+    const hp = f.hp;
+    AB.hurtFoe(a, f, 10, []);
+    assert.equal(hurts, 1);
+    assert.equal(Math.round(hp - f.hp), 5, "HURT can change the damage");
+    const ctx = { api: null };
+    f.hidden = true;
+    AB.hurtFoe(a, f, 10, []);
+    assert.equal(hurts, 1, "a hidden foe can't be hurt");
+    assert.ok(AB.view(a).adv.foes.find((o) => o.id === f.id).hidden);
+    void ctx;
+  } finally {
+    for (const mv of moves) FOE_MOVES.splice(FOE_MOVES.indexOf(mv), 1);
+    delete FM.TICK.inkling; delete FM.HURT.inkling; delete FM.CHOOSE.inkling;
+  }
+});

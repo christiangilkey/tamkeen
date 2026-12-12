@@ -111,7 +111,7 @@ const unit = (dx, dy) => { const d = Math.hypot(dx, dy); return d > 1e-9 ? { x: 
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
@@ -131,7 +131,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   const a = {
     area, name: info.name, map: shared, width: inst.width, height: inst.height, rand, ground, inst, time: 0, level: clamp(Math.floor(level) || 1, 1, 3),
     run: { items: {}, letters: 0, minutes: 0, cleared: 0, beaten: {}, cards: 0, ...(run || {}) },
-    foes: [], zones: [], drops: [], rings: [], puddles: [], brambles: [], things: [], seq: 0, points: 0, fired: [], events: [],
+    foes: [], zones: [], drops: [], rings: [], puddles: [], brambles: [], clouds: [], fires: [], things: [], seq: 0, lastMove: null, meBurn: null,
+    foePool: Array.isArray(foes) && foes.filter((k) => FOES[k]).length ? foes.filter((k) => FOES[k]) : null, points: 0, fired: [], events: [], // (foePool: tests and the sim, any foes on any map)
     engaged: null, seal: null, popUntil: 0, over: false, won: null, phase: "explore", guardian: null, lastHurt: -99, stillFor: 0,
     shell: null, hazard: null, ist: IT.newItemState(), later: [], patches: [], until: { slow: 0, unseen: 0, reveal: 0, clock: 0 }, clockK: 1,
     freeHeavy: false, stats: [], h: 0, hintAt: inst.nextHint, base: inst.mine.map((f) => ({ atk: f.atk, def: f.def, max: f.max, spd: f.spd })), auto,
@@ -404,6 +405,7 @@ function hazardTick(a, h, events) {
 // ---------- foes ----------
 /** The foe director's next pick: the area's locals, and the Collector's makings more often as the fog thickens. */
 function pickFoe(a, first = false) {
+  if (a.foePool) return a.foePool[Math.floor(a.rand() * a.foePool.length)];
   const pool = AREA_FOES[a.area] || AREA_FOES.willow;
   const list = a.rand() < (first ? 0.2 : makingShare(fog(a))) ? pool.makings : pool.locals;
   return list[Math.floor(a.rand() * list.length)];
@@ -477,9 +479,24 @@ function carry(a, f, h) {
   if (a.ground.canStand(a.map, x, y, walker(f.type))) { f.x = x; f.y = y; }
 }
 
+/** The foe's own hooks in advfoemoves.js, by its row's field or else its id (a guardian's by its guardian id), and
+ * its elite's (ELITES[name][hook]). */
+function hookOf(f, table, field) {
+  const row = statsOf(f) || {};
+  const own = FM[table] && FM[table][row[field] || f.guardian || f.kind];
+  const el = f.elite && FM.ELITES[f.elite] && FM.ELITES[f.elite][field];
+  return own && el ? (ctx, h) => { const r = own(ctx, h); el(ctx, h); return r; } : own || el || null;
+}
 function foeThink(a, f, h, events) {
   const info = statsOf(f);
   if (f.hurt > 0) f.hurt = Math.max(0, f.hurt - h);
+  if (f.repeat && !f.leave && a.inst.time >= f.repeat.at) { // a move made again, aimed again (`repeat` {n, gap})
+    const r = f.repeat;
+    r.left--;
+    r.at = r.left > 0 ? a.inst.time + r.gap : Infinity;
+    if (r.left <= 0) f.repeat = null;
+    if (!shielded(a)) events.push(...attack(a, f, r.move, { again: true }));
+  }
   if (f.slide && (f.slide.t += h) >= SLIDE_S) f.slide = null;
   if (f.burn) { // the Tinder pouch's fire
     if (a.inst.time >= f.burn.until) f.burn = null;
@@ -491,6 +508,9 @@ function foeThink(a, f, h, events) {
     if (!FOES[f.kind] || FOES[f.kind].family !== "making") walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, h, 1.2);
     return;
   }
+  const tick = hookOf(f, "TICK", "tick"); // (every moment, chasing or not: sleep, auras; true = it does nothing else now)
+  if (tick && tick(foeCtx(a, f), h) === true) return;
+  if (f.hidden) return; // (hidden: burrowed, asleep as a statue; its own tick brings it back)
   carry(a, f, h); // (whatever it is doing: lure one into the river and it drifts off while it aims)
   if (f.act) { // an attack being made: it stands still until it lands
     f.act.t += h;
@@ -519,7 +539,7 @@ function foeThink(a, f, h, events) {
     f.nextAt = Math.max(f.nextAt, a.inst.time + 0.8);
     return;
   }
-  const role = !f.guardian && FM.ROLES[info.role];
+  const role = FM.ROLES[info.role]; // (a guardian's row may have a role too)
   if (role && role.think) { role.think(foeCtx(a, f, { d }), h); return; }
   const reach = info.reach || 60, keep = info.keep || 0;
   if (keep && d < keep * 0.8) walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, h, 0.7); // (it backs off to its range)
@@ -535,6 +555,8 @@ function foeThink(a, f, h, events) {
 function chooseMove(a, f, d) {
   if (f.guardian) {
     const g = GUARDIANS[f.guardian];
+    const own = FM.CHOOSE[g.choose || f.guardian];
+    if (own) { const id = own(foeCtx(a, f, { d, rage: f.hp <= f.max * 0.5, moves: g.moves })); if (id) return id; }
     const rage = f.hp <= f.max * 0.5;
     const list = rage ? g.moves : g.moves.slice(0, 3);
     return list[Math.floor(a.rand() * list.length)];
@@ -559,15 +581,16 @@ function chooseMove(a, f, d) {
 
 // ---------- the danger zones ----------
 /** A foe's move: its zones go down now and land after their warning. */
-function attack(a, f, moveId) {
+function attack(a, f, moveId, { again = false } = {}) {
   const mv = moveOf(moveId);
   const m = me(a);
   if (!mv || !m) return [];
   const info = statsOf(f);
-  f.nextAt = a.inst.time + (info.every || 3) * (0.85 + a.rand() * 0.3) + (mv.warn || 1);
+  if (!again) f.nextAt = a.inst.time + (info.every || 3) * (0.85 + a.rand() * 0.3) + (mv.warn || 1) + (mv.repeat ? (mv.repeat.n - 1) * (mv.repeat.gap || 0.6) : 0);
   const z = mv.zone;
   const look = FOES[f.kind] ? FOES[f.kind].look : null;
-  const base = { move: mv.id, element: mv.element, foe: f.id, t: 0, warn: mv.warn || 1, landed: false, hit: false, look, after: mv.after || null };
+  const base = { move: mv.id, element: mv.element, foe: f.id, t: 0, warn: mv.warn || 1, landed: false, hit: false, look, after: mv.after || null,
+                 ...(mv.track ? { track: true } : {}) };
   const out = [];
   const put = (o) => { const zz = { ...base, id: ++a.seq, ...o }; out.push(zz); return zz; };
   const dir = unit(m.x - f.x, m.y - f.y);
@@ -578,8 +601,29 @@ function attack(a, f, moveId) {
   };
   switch (z.kind) {
     case "circle": {
+      if (z.at === "sides") { // two circles either side of the creature, across the foe's line to it
+        const off = z.off || z.r * 1.4;
+        for (const k of [-1, 1]) put({ kind: "circle", x: m.x - dir.y * off * k, y: m.y - HIT_UP + dir.x * off * k, r: z.r });
+        break;
+      }
       const at = z.at === "self" ? { x: f.x, y: f.y - HIT_UP } : z.at === "front" ? { x: f.x + dir.x * 20, y: f.y - HIT_UP + dir.y * 20 } : { x: m.x, y: m.y - HIT_UP };
       put({ kind: "circle", x: at.x, y: at.y, r: z.r });
+      break;
+    }
+    case "row": { // circles laid from the foe toward the creature, each landing `step` s after the one before (a wave snakes sideways)
+      const n = z.n || 4, d = Math.max(z.r * 2, dist(f, m)), gap = d / n;
+      for (let i = 1; i <= n; i++) {
+        const side = z.wave ? Math.sin(i * 1.3) * z.wave : 0;
+        put({ kind: "circle", x: clamp(f.x + dir.x * gap * i - dir.y * side, 8, a.width - 8), y: clamp(f.y - HIT_UP + dir.y * gap * i + dir.x * side, 8, a.height - 8), r: z.r, warn: base.warn + (i - 1) * (z.step || 0.2) });
+      }
+      break;
+    }
+    case "orb": // a slow ball that follows the creature after its warning, until it touches or its life runs out
+      put({ kind: "orb", x: f.x + dir.x * 12, y: f.y - HIT_UP + dir.y * 12, r: z.r || 8, speed: z.speed || 60, life: z.life || 4 });
+      break;
+    case "safe": { // everywhere is struck but one clear spot (crowdbattle.js `safe`): near the creature, never on it
+      const ang = a.rand() * Math.PI * 2, rr = (z.r || 40) * (1 + a.rand());
+      put({ kind: "safe", x: clamp(m.x + Math.cos(ang) * rr, z.r, a.width - z.r), y: clamp(m.y - HIT_UP + Math.sin(ang) * rr, z.r, a.height - z.r), r: z.r || 40 });
       break;
     }
     case "circles": {
@@ -604,7 +648,10 @@ function attack(a, f, moveId) {
   a.zones.push(...out);
   if (a.zones.length > MAX_ZONES) a.zones.splice(0, a.zones.length - MAX_ZONES);
   const longest = Math.max(...out.map((zz) => zz.warn));
-  f.act = { kind: "attack", t: 0, dur: longest + 0.25, warn: longest, move: mv.id };
+  if (again && f.act) f.act.dur = Math.max(f.act.dur, f.act.t + longest + 0.25);
+  else f.act = { kind: "attack", t: 0, dur: longest + 0.25, warn: longest, move: mv.id };
+  if (!again && mv.repeat && (mv.repeat.n || 1) > 1) f.repeat = { move: mv.id, left: mv.repeat.n - 1, gap: mv.repeat.gap || 0.6, at: a.inst.time + (mv.repeat.gap || 0.6) };
+  if (mv.selfHurt && !again) hurtFoe(a, f, f.max * mv.selfHurt, a.fired, { self: true }); // (the Ember tick burns itself)
   f.path = null;
   return [{ kind: "foe-move", foe: f.id, move: mv.id, x: f.x, y: f.y }];
 }
@@ -613,8 +660,17 @@ function zonesTick(a, h, events) {
   const m = me(a);
   for (const z of a.zones) {
     z.t += h;
+    if (z.track && m && z.t < z.warn * 0.75 && z.kind === "line") { const u = unit(m.x - z.x, m.y - HIT_UP - z.y); z.dx = u.x; z.dy = u.y; } // (it follows the creature, then sets)
     if (z.t < z.warn) continue;
     const f = a.foes.find((o) => o.id === z.foe);
+    if (z.kind === "orb") { // the ball drifts after the creature; it strikes on touch
+      if (!z.landed) { z.landed = true; events.push({ kind: "zone", id: z.id, move: z.move, x: z.x, y: z.y }); }
+      if (z.hit || !m || m.fainted) continue;
+      const u = unit(m.x - z.x, m.y - HIT_UP - z.y);
+      z.x += u.x * z.speed * h; z.y += u.y * z.speed * h;
+      if (Math.hypot(m.x - z.x, m.y - HIT_UP - z.y) < z.r + 8 && !m.air && !m.under) { z.hit = true; if (f) events.push(...hitMe(a, f, z)); }
+      continue;
+    }
     if (!z.landed) {
       z.landed = true;
       events.push({ kind: "zone", id: z.id, move: z.move, x: z.x, y: z.y });
@@ -627,7 +683,7 @@ function zonesTick(a, h, events) {
     z.hit = true;
     if (f) events.push(...hitMe(a, f, z));
   }
-  a.zones = a.zones.filter((z) => z.t < z.warn + (z.kind === "ring" || z.kind === "sweep" ? WAVE_S : 0) + SHOW_S);
+  a.zones = a.zones.filter((z) => (z.kind === "orb" ? !z.hit && z.t < z.warn + z.life : z.t < z.warn + (z.kind === "ring" || z.kind === "sweep" ? WAVE_S : 0) + SHOW_S));
 }
 /** What follows a move as it lands: the foe hops onto the spot, rolls along its line, grows its ring, blinks. */
 function landed(a, f, z, events) {
@@ -678,14 +734,46 @@ function hitMe(a, f, z) {
     dmg -= took;
     if (dmg <= 0) return [{ kind: "shielded", x: m.x, y: m.y, shell: true }];
   }
-  return LB.hurtFrom(a.inst, "me", dmg, { then: mv.then || null, move: mv.id, element: mv.element, dir: unit(m.x - z.x, m.y - z.y) })
-    .map((e) => ({ ...e, foe: f.id }));
+  const dir = unit(m.x - z.x, m.y - z.y); // (as tuned: the knock-back's direction)
+  const then = mv.then === "burn" ? null : mv.then || null;
+  const out2 = LB.hurtFrom(a.inst, "me", dmg, { then, move: mv.id, element: mv.element, dir }).map((e) => ({ ...e, foe: f.id }));
+  if (mv.push) pushMe(a, dir, mv.push); // (`push` px: thrown back along the blow)
+  if (mv.then === "burn" || mv.burn) a.meBurn = { until: a.inst.time + (mv.burn && mv.burn.s || 3), dps: (mv.burn && mv.burn.dps) || Math.max(1, dmg * 0.15) };
+  return out2;
+}
+/** The player's creature thrown `px` along `dir`, as far as it can stand. */
+function pushMe(a, dir, px) {
+  const m = me(a);
+  if (!m) return;
+  for (let k = 1; k >= 0.25; k -= 0.25) {
+    const x = clamp(m.x + dir.x * px * k, 8, a.width - 8), y = clamp(m.y + dir.y * px * k, 8, a.height - 8);
+    if (a.ground.canStand(a.map, x, y, walker(m.type))) { m.x = x; m.y = y; return; }
+  }
+}
+/** Damage straight to the player's creature (a foe's hook: Stone crown's reflect, fire on the ground, burning), never
+ * through the shield or a fresh step-in. */
+function hurtMe(a, dmg, { element = "plain", foe = null, move = "foe" } = {}) {
+  const m = me(a);
+  if (!m || m.fainted || shielded(a) || m.grace > 0 || !(dmg > 0)) return [];
+  a.meAcc = (a.meAcc || 0) + dmg; // (small amounts each moment add up to whole points)
+  if (a.meAcc < 1) return [];
+  const n = Math.floor(a.meAcc);
+  a.meAcc -= n;
+  return LB.hurtFrom(a.inst, "me", n, { move, element }).map((e) => ({ ...e, foe }));
 }
 
 // ---------- the foes being hit ----------
 /** A foe takes `dmg` (beaten at 0 health: letters, what it leaves, a secret it guards opened). Exported for the tests. */
 export function hurtFoe(a, f, dmg, events, extra = {}) {
-  if (f.leave || dmg <= 0) return;
+  if (f.leave || dmg <= 0 || (f.hidden && !extra.self)) return;
+  const hook = !extra.self && hookOf(f, "HURT", "hurt"); // (advfoemoves.js HURT: a front shield, a banner's cut; ctx.dmg may be changed)
+  if (hook) {
+    const m = me(a);
+    const ctx = foeCtx(a, f, { dmg, from: extra.from || (m ? { x: m.x, y: m.y } : null), burn: !!extra.burn });
+    hook(ctx);
+    dmg = Math.max(0, Number(ctx.dmg) || 0);
+    if (dmg <= 0) { if (!extra.burn) events.push({ kind: "foe-block", foe: f.id, x: f.x, y: f.y }); return; }
+  }
   f.hp = Math.max(0, f.hp - dmg);
   f.hurt = HURT_S;
   if (f.hp <= 0) beaten(a, f, events);
@@ -719,7 +807,7 @@ function beaten(a, f, events) {
 /** The foe the player's moves aim at: the one already engaged while it stays near, else the nearest within ENGAGE. */
 function engage(a) {
   const m = me(a);
-  const alive = a.foes.filter((f) => !f.leave);
+  const alive = a.foes.filter((f) => !f.leave && !f.hidden);
   const cur = alive.find((f) => f.id === a.engaged);
   if (cur && m && dist(cur, m) < ENGAGE * 1.3) return cur;
   let best = null, bd = ENGAGE;
@@ -870,6 +958,16 @@ function foeCtx(a, f, extra = {}) {
     rand: () => a.rand(),
     get time() { return a.inst.time; },
     event: (e) => { if (e && typeof e === "object") a.fired.push({ ...e, foe: f.id }); },
+    hide: (on = true) => { f.hidden = !!on; if (on) { if (a.engaged === f.id) a.engaged = null; f.act = null; } },
+    teleport: (x, y) => { f.slide = null; f.x = clamp(x, 8, a.width - 8); f.y = clamp(y, 8, a.height - 8); f.path = null; },
+    cloud: (x, y, r, s, { cdSlow = 0.5 } = {}) => { a.clouds.push({ id: ++a.seq, foe: f.id, x, y, r, until: a.inst.time + s, cdSlow }); if (a.clouds.length > 12) a.clouds.shift(); },
+    fire: (x, y, r, s, dps) => { a.fires.push({ id: ++a.seq, foe: f.id, x, y, r, until: a.inst.time + s, dps }); if (a.fires.length > 16) a.fires.shift(); },
+    hurtMe: (dmg, opts = {}) => a.fired.push(...hurtMe(a, dmg, { ...opts, foe: f.id })),
+    heal: (n) => { f.hp = Math.min(f.max, f.hp + Math.max(0, n)); },
+    mark: (tag) => { f.mark = typeof tag === "string" ? tag.slice(0, 16) : null; }, // (drawn: "sleeping", "shield", "banner"...)
+    get lastMove() { return a.lastMove ? { ...a.lastMove } : null; },
+    get hazard() { return a.hazard; },
+    hz: HZ,
   };
   return { a, f, info: statsOf(f), me: m, d: m ? dist(f, m) : 1e9, api, ...extra };
 }
@@ -1070,6 +1168,7 @@ export function step(a, dt) {
       events.push(...doFx(a, r.fx, foe));
       continue;
     }
+    if (e.kind === "attack" && e.side === "me") a.lastMove = { id: e.move, power: e.power, element: e.element, at: { x: e.x, y: e.y }, time: inst.time }; // (the Echo bat's)
     if (e.kind === "swap" && e.side === "me") { const m1 = me(a); events.push(...doFx(a, IT.onSwap(a.ist, a.run.items, { max: m1 ? m1.max : 1 }), null)); }
     if (e.kind === "faint" && e.side === "me") IT.onFaint(a.ist, a.run.items);
     if (e.kind === "pickup" && e.item === "hint") events.push(...doFx(a, IT.onHint(a.run.items), null));
@@ -1086,6 +1185,11 @@ export function step(a, dt) {
     const leaf = IT.cdMult(a.run.items);
     if (leaf < 1 && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0 && m.cd[id] < (cdBefore[id] ?? Infinity)) m.cd[id] = Math.max(0, m.cd[id] - h * (1 / leaf - 1));
     for (const p of a.puddles) if (inst.time < p.until && Math.hypot(m.x - p.x, m.y - HIT_UP - p.y) < p.r + 4) m.slow = Math.max(m.slow || 0, 0.3);
+    // a foe's cloud slows the moves' cooldowns; its fire on the ground, and a burn from a hit, hurt a little each moment
+    const cloud = a.clouds.find((c) => inst.time < c.until && Math.hypot(m.x - c.x, m.y - HIT_UP - c.y) < c.r);
+    if (cloud && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0) m.cd[id] = Math.min(cdBefore[id] ?? m.cd[id], m.cd[id] + h * (1 - cloud.cdSlow));
+    for (const fi of a.fires) if (inst.time < fi.until && Math.hypot(m.x - fi.x, m.y - HIT_UP - fi.y) < fi.r) events.push(...hurtMe(a, fi.dps * h, { element: "ember", foe: fi.foe, move: "fire" }));
+    if (a.meBurn) { if (inst.time >= a.meBurn.until) a.meBurn = null; else events.push(...hurtMe(a, a.meBurn.dps * h, { element: "ember", move: "burn" })); }
     for (const r of a.rings) if (r.mine && Math.hypot(m.x - r.x, m.y - HIT_UP - r.y) < r.r) m.hp = Math.min(m.max, m.hp + m.max * 0.03 * h * IT.healMult(a.run.items, "ground"));
   }
   secretsTick(a, h, events);
@@ -1104,6 +1208,8 @@ export function step(a, dt) {
   a.rings = a.rings.filter((r) => inst.time < r.until);
   a.puddles = a.puddles.filter((p) => inst.time < p.until);
   a.brambles = a.brambles.filter((b) => inst.time < b.until);
+  a.clouds = a.clouds.filter((c) => inst.time < c.until);
+  a.fires = a.fires.filter((c) => inst.time < c.until);
   pickUp(a, h, events);
   a.foes = a.foes.filter((f) => !(f.leave && f.leave > LEAVE_S));
   director(a, h);
@@ -1184,7 +1290,7 @@ function foeView(a, f) {
   const k = f.slide ? clamp(f.slide.t / SLIDE_S, 0, 1) : 1, e = k * (2 - k); // eased: fast, then settling
   const x = f.slide ? f.slide.x0 + (f.x - f.slide.x0) * e : f.x, y = f.slide ? f.slide.y0 + (f.y - f.slide.y0) * e : f.y;
   return { id: f.id, kind: f.kind, boss: g ? g.boss : null, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
-           level: f.level, elite: f.elite || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
+           level: f.level, elite: f.elite || null, hidden: !!f.hidden, mark: f.mark || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / LEAVE_S, 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
            moving: !f.act && !f.leave && f.state === "chase", act: f.act ? { kind: f.act.kind, t: clamp(f.act.t / f.act.dur, 0, 1), warnEnd: f.act.warn ? f.act.warn / f.act.dur : 0.8, move: f.act.move } : null };
 }
@@ -1215,6 +1321,7 @@ export function view(a) {
     relic: a.ist.relic || null, relicWait: IT.relicWait(a.ist, a.inst.time), glyphs: IT.glyphs(a.ist, a.run.items), shellHp: a.shell && a.inst.time < a.shell.until ? a.shell.hp : 0,
     patches: a.patches.map((p) => ({ ...p })), slowTime: a.inst.time < a.until.slow, unseen: a.inst.time < a.until.unseen,
     hazard: a.hazard && HZ.hazardView ? HZ.hazardView(a.hazard) : null,
+    clouds: a.clouds.map((c) => ({ ...c })), fires: a.fires.map((c) => ({ ...c })), burning: !!a.meBurn,
   };
   v.over = a.over;
   v.won = a.won;

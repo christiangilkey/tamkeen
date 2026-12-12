@@ -18,6 +18,8 @@ import * as AR from "./advareas.js";
 import { recordRun as bookRun } from "./advbook.js";
 import { openModal } from "../components/modal.js";
 import { pondOpen } from "./fishing.js";
+import * as L from "./advlore.js";
+import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { teamOf } from "./battlescreen.js";
@@ -161,13 +163,23 @@ async function chooseDoor(vocab, run) {
 export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0, run = null }) {
   let a = null;
   let hud = null, recorded = false;
-  const onEvents = (events) => { if (hud) hud.events(events); return events; };
+  // what the run did, for the village's Muffles to talk about (advlore.js flags, game save `advFlags`)
+  const flag = (event, id) => { const fl = L.flagsFor(event, id); if (!fl.length) return; const game = getGame(); for (const f of fl) L.setFlag(game, f); saveGame(); };
+  const onEvents = (events) => {
+    for (const e of events || []) {
+      if (e.kind === "waystone") flag("waystone", area);
+      if (e.kind === "foe-down" && e.guardian) flag("guardian", (GUARDIANS[e.what] || {}).boss);
+    }
+    if (hud) hud.events(events);
+    return events;
+  };
   const net = {
     raid: true, adventure: true, practice: true, guest: false,
     connect: async () => ({ players: [] }),
     get battle() { return a; },
     start({ ask = null } = {}) {
       a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null }); // (a copy: the saved run changes only at a Waystone)
+      flag("enter", area);
       const inst = a.inst;
       setTimeout(() => { hud = makeHud(a); }, 0); // (once the screen is in the page)
       return {
@@ -294,12 +306,12 @@ function makeHud(a) {
         case "letters": sfx("tick"); break;
         case "item": { const it = A.itemById(e.item); if (it) speak(t("{0}: {1}", t(it.name), t(it.text)), 2600, itemIcon(e.item, true)); sfx("lucky"); break; }
         case "satchel": sfx("surprise"); break;
-        case "waystone": speak(t("The Waystone is awake."), 2000); sfx("surprise"); break;
+        case "waystone": speak(t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;
         case "nest": sfx("surprise"); break;
         case "secret-near": speak(e.what === "tunnel" ? t("Thornhogs guard these brambles. Beat them to clear the way.") : e.what === "falls" ? t("The water sounds hollow behind the falls.") : t("A Puffcap keeps this fairy ring. Beat it and the ring is yours."), 2600); break;
         case "secret": speak(e.what === "tunnel" ? t("The brambles wither: a satchel was hidden inside!") : e.what === "falls" ? t("A cave behind the falls! A satchel waits at its mouth.") : t("The fairy ring glows: stand in it to heal."), 2600); sfx("surprise"); break;
-        case "guardian": speak(t("The Si'lat has come!"), 2200); break;
+        case "guardian": { const g = GUARDIANS[AB.guardianKey(a.area)]; speak(g ? t("{0} has come!", t(g.name)) : t("The guardian has come!"), 2200); break; }
         case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
         case "card-fast": speak(t("Too quick to count: take a moment with each card."), 2000); break;
         case "dodged": speak(t("Dodged!"), 800); break;
@@ -334,6 +346,7 @@ function makeHud(a) {
     }
   }
 
+  if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
     stop() { stopped = true; clearTimeout(sayTimer); if (dock) dock.close(); line.remove(); btn.remove(); say.remove(); foot.remove(); },
