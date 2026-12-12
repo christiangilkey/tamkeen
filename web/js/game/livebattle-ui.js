@@ -794,7 +794,7 @@ export function runLiveBattle(setup, vocab) {
   const BREAK_RGB = { stone: ["#7f708a", "#4b3d44"], crystal: ["#a884f3", "#fbb954"], wood: ["#a2442a", "#c7dcd0"], plant: ["#5daf8d", "#3e8948"] };
   function drawBreaking(k, now) {
     const s = (now - k.at) / 1000, u = Math.min(1, s / BREAK_S);
-    const strip = want(`battle/terrain/break_${k.family}.png`);
+    const strip = want(`battle/terrain/${k.strip || `break_${k.family}`}.png`); // (its own, the pink crystal's, or its family's)
     if (strip && strip.height >= BREAK_PX) {
       const n = Math.max(1, Math.floor(strip.width / BREAK_PX)), i = Math.min(n - 1, Math.floor(u * n));
       ctx.drawImage(strip, i * BREAK_PX, 0, BREAK_PX, BREAK_PX, Math.round(k.x - BREAK_PX / 2), k.y - BREAK_PX, BREAK_PX, BREAK_PX);
@@ -2208,7 +2208,7 @@ export function runLiveBattle(setup, vocab) {
           break;
         case "prop-break": { // (prototype "breakable_props") an attack broke a rock, a tree, a crate: it bursts, its bits stay
           const info = PROPS[ev.prop], hgt = info ? info.size[1] : 16, fam = ev.family || "stone";
-          const p = { id: ev.prop, x: (ev.c + ev.w / 2) * TILE, y: (ev.r + 1) * TILE, w: ev.w, flip: !!ev.flip, family: fam, h: hgt, at: performance.now(),
+          const p = { id: ev.prop, x: (ev.c + ev.w / 2) * TILE, y: (ev.r + 1) * TILE, w: ev.w, flip: !!ev.flip, family: fam, strip: arena.breakStrip(ev.prop) || `break_${fam}`, h: hgt, at: performance.now(),
             cell: propCell({ id: ev.prop, x: ev.c, y: ev.r }, 0, true), seed: (ev.c * 7919 + ev.r * 104729) >>> 0 };
           breaking.push(p);
           play("dust", null, p.x - 5, p.y);

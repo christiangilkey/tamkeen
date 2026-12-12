@@ -433,6 +433,14 @@ export function breakFamily(id) {
   const info = PROPS[id];
   return info && !info.fixed && !info.shape ? BREAK_FAMILY[info.kind] || BREAK_FAMILY[id] || null : null;
 }
+/** The props with a break strip of their own (battle/terrain/break_<id>.png), drawn apart from their family's: they
+ * still break as it does (its sound, its bits), only their burst is their own colour (the grotto's pink crystal). */
+export const BREAK_STRIPS = new Set(["crystal_pink"]);
+/** The break strip a prop bursts with, "break_<id>" or "break_<family>" (null: it never breaks). */
+export function breakStrip(id) {
+  const fam = breakFamily(id);
+  return fam ? `break_${BREAK_STRIPS.has(id) ? id : fam}` : null;
+}
 /** The map's prop standing on a tile (its foot), or null. */
 export function propOn(map, tx, ty) {
   const id = propAt(map, tx, ty);

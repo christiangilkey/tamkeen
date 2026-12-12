@@ -110,3 +110,23 @@ test("Adventure: the switch reaches the area's battle; a tree with a paper nest 
   }
   assert.equal(AB.newArea({ team: [mk("ember")], rand: rng(1), seed: 1 }).inst.breakProps, false, "off unless asked");
 });
+
+test("a prop with its own break strip bursts with it, and still breaks as its family (the grotto's pink crystal)", async () => {
+  const { BREAK_STRIPS, breakStrip } = await import("../../web/js/game/battlemap.js");
+  const { readFileSync, existsSync } = await import("node:fs");
+  assert.equal(breakStrip("crystal_pink"), "break_crystal_pink");
+  assert.equal(breakFamily("crystal_pink"), "crystal");
+  assert.equal(breakStrip("crystal_cluster"), "break_crystal");
+  assert.equal(breakStrip("boulder"), "break_stone");
+  assert.equal(breakStrip("well"), null);
+  for (const id of BREAK_STRIPS) {
+    const f = new URL(`../../web/game-art/battle/terrain/break_${id}.png`, import.meta.url);
+    assert.ok(existsSync(f), `break_${id}.png`);
+    const png = readFileSync(f);
+    assert.equal(png.readUInt32BE(20), 48, `break_${id}.png is 48 high`);
+    assert.equal(png.readUInt32BE(16) % 48, 0, `break_${id}.png: whole 48 px frames`);
+  }
+  const UI = readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
+  assert.match(UI, /strip: arena\.breakStrip\(ev\.prop\) \|\| `break_\$\{fam\}`/);
+  assert.match(UI, /want\(`battle\/terrain\/\$\{k\.strip \|\| `break_\$\{k\.family\}`\}\.png`\)/);
+});
