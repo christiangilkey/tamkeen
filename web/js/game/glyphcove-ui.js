@@ -49,7 +49,7 @@ const CATCH = 0.55;
 
 /** Everything standing in the cove: each hand-drawn house by its foot (its windows lit after dark),
  * and the lighthouse (`lit`: the chapter reached; `k`: how far through its moment, 1 when done). */
-export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0 }) {
+export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0, sound = null }) {
   const night = dark >= LIT_FROM;
   const life = feature("cove_life"), still = calm();
   for (const p of COVE_PIECES) {
@@ -78,6 +78,7 @@ export function coveScene(out, { ctx, img, dark = 0, lit = false, k = 1, now = 0
     if (cat) out.push({ y: CAT.y, draw: () => drawCat(ctx, cat, now, still) });
     const bell = img("cove/bell_post.png");
     if (bell) out.push({ y: BELL.foot, draw: () => drawBell(ctx, bell, bellFrame(now, new Date(), still)) });
+    if (sound) coveSounds(now, new Date(), sound, { still, night: still || dark >= 0.35 });
     if (dark >= 0.35 && !still) out.push({ y: 1000, draw: () => fireflies(ctx, now, dark) }); // (over the square at night)
   }
   const tower = img("cove/lighthouse.png");
@@ -144,6 +145,28 @@ function fireflies(ctx, now, dark) {
   });
   ctx.restore();
 }
+
+/** The cove's sounds (idea J; game.js sfx, so only with game sound on: its own setting): each wave washing in, the rack
+ * gull's call, a creak of the waterwheel now and then, the bell as it swings. Each is heard once as its moment comes
+ * round (`heard`: the last of each), none on arriving; with reduce motion only the waves, as nothing else moves. */
+const heard = {};
+export function coveSounds(now, date, sound, { still = false, night = false } = {}) {
+  const at = {
+    cove_wave: Math.floor((now / 1500 + Math.PI / 2) / (2 * Math.PI)), // (the water drawn right back: it starts in)
+    cove_gull: !night && (now % GULLS.visit) / 1000 >= 3 && (now % GULLS.visit) / 1000 < 20 ? Math.floor(now / GULLS.call) : null,
+    cove_creak: still ? null : Math.floor(now / 6100),
+    cove_bell: bellFrame(now, date, still) ? Math.floor(now / BELL.every) : null,
+  };
+  const back = heard.at === undefined || now - heard.at > 1000; // (just arrived, or back after a while away: no burst)
+  heard.at = now;
+  for (const [kind, n] of Object.entries(at)) {
+    const was = back ? undefined : heard[kind];
+    heard[kind] = n;
+    if (n !== null && was !== undefined && was !== null && n !== was) sound(kind);
+    else if (n !== null && was === null && kind !== "cove_wave") sound(kind); // (the gull begins its calls, the bell its ringing)
+  }
+}
+export const forgetCoveSounds = () => { for (const k of Object.keys(heard)) delete heard[k]; };
 
 /** Which frame of the bell post shows (BELL): it rings in the first minute of every hour, a swing every `every` ms;
  * otherwise, and with reduce motion, it hangs still. */

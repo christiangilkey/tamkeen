@@ -1034,7 +1034,7 @@ export function habitat() {
     if (inYard() && storiesOn()) circleScene(out, { ctx, img: yimg, now, lit: evening(hourOf()) });
     if (inTrail() && northOn()) stepsScene(out, { ctx, img: yimg, now });
     if (inOverlook()) overlookScene(out, { ctx, img: yimg });
-    if (inCove()) coveScene(out, { ctx, img: yimg, dark: darkAt(hourOf()), lit: lighthouseOn(), k: lighthouseOn() ? momentOf("lighthouse", now) : 1, now }); // (the houses, the lighthouse)
+    if (inCove()) coveScene(out, { ctx, img: yimg, dark: darkAt(hourOf()), lit: lighthouseOn(), k: lighthouseOn() ? momentOf("lighthouse", now) : 1, now, sound: sfx }); // (the houses, the lighthouse; prototype "cove_life": its sounds)
     if (inCove() && gateOn()) gateScene(out, { ctx, img: yimg, opened: gateOpened, now: performance.now(), calm: calm() }); // (the village gate, its wall, post and sign; its lantern lit with the lamps, nightLights)
     if (inCave() && awakeOn()) ringScene(out, { ctx, img: yimg, now });
     if (inYard() && shrineTier(game)) { // the Star Shrine (slice 3), once there is stardust

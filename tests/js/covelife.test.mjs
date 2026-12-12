@@ -236,3 +236,33 @@ test("L: the bell post beside the bell-ringer rings in the first minute of every
   const DATA = readFileSync(new URL("../../web/js/game/data.js", import.meta.url), "utf8");
   assert.match(DATA, /extra\("cove\/bell_post\.png", \[54, 28\]\)/);
 });
+
+test("J: the cove's sounds go through sfx (only with game sound on), each once as its moment comes, none on arriving", async () => {
+  const { coveSounds, forgetCoveSounds } = await import("../../web/js/game/glyphcove-ui.js");
+  const heardNow = [], hear = (k) => heardNow.push(k);
+  const day = new Date(2026, 11, 12, 9, 30), onHour = new Date(2026, 11, 12, 9, 0, 10);
+  forgetCoveSounds();
+  coveSounds(1000, day, hear);
+  assert.deepEqual(heardNow, [], "nothing on arriving");
+  for (let t = 1000; t < 61000; t += 50) coveSounds(t, day, hear);
+  const n = (k) => heardNow.filter((x) => x === k).length;
+  assert.ok(n("cove_wave") >= 5 && n("cove_wave") <= 7, `a wave every ~9.4 s (${n("cove_wave")})`);
+  assert.ok(n("cove_gull") >= 3 && n("cove_gull") <= 10, `the gull calls now and then (${n("cove_gull")})`);
+  assert.ok(n("cove_creak") >= 8 && n("cove_creak") <= 11, `the wheel creaks every ~6 s (${n("cove_creak")})`);
+  assert.equal(n("cove_bell"), 0, "no bell off the hour");
+  heardNow.length = 0;
+  coveSounds(200000, day, hear);
+  assert.deepEqual(heardNow, [], "nothing on coming back after a while away");
+  heardNow.length = 0; forgetCoveSounds();
+  for (let t = 0; t < 20000; t += 50) coveSounds(t, onHour, hear);
+  assert.ok(n("cove_bell") >= 4, "the bell rings on the hour");
+  heardNow.length = 0; forgetCoveSounds();
+  for (let t = 0; t < 60000; t += 50) coveSounds(t, onHour, hear, { still: true, night: true });
+  assert.deepEqual([...new Set(heardNow)], ["cove_wave"], "with reduce motion only the waves");
+  const GAME = readFileSync(new URL("../../web/js/game/game.js", import.meta.url), "utf8");
+  for (const k of ["cove_wave", "cove_gull", "cove_creak", "cove_bell"]) assert.ok(GAME.includes(`kind === "${k}"`), k);
+  assert.match(GAME, /export function sfx\(kind\) \{\n  const s = app\.status && app\.status\.settings;\n  if \(\(s && s\.game_sound === false\) \|\| !gameOn\(\)\) return;/);
+  const HAB = readFileSync(new URL("../../web/js/game/habitat.js", import.meta.url), "utf8");
+  assert.match(HAB, /now, sound: sfx \}\); \/\/ \(the houses, the lighthouse; prototype "cove_life": its sounds\)/);
+  assert.match(UI, /if \(sound\) coveSounds\(now, new Date\(\), sound,/);
+});
