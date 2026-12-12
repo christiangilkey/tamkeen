@@ -191,3 +191,4 @@ c4289a5f	El reloj de la niebla va más lento durante 20 s
 6dc9ea80	Sal de un combate que va mal
 c3aa1ab8	Todo Caminante lleva una atada. Nunca se sabe hacia dónde queda casa.
 6867e600	Reliquia
+253938ab	Todo lo que han encontrado tus expediciones

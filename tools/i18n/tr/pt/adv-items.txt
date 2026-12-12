@@ -191,3 +191,4 @@ c4289a5f	O relógio da névoa desacelera por 20 s
 6dc9ea80	Saia de uma luta que está indo mal
 c3aa1ab8	Todo Andarilho leva uma amarrada. Nunca se sabe para que lado fica a casa.
 6867e600	Relíquia
+253938ab	Tudo o que as tuas expedições encontraram

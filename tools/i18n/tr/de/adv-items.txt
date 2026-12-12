@@ -191,3 +191,4 @@ c4289a5f	Die Nebeluhr läuft 20 s lang langsamer
 6dc9ea80	Verlass einen Kampf, der schlecht läuft
 c3aa1ab8	Jeder Fahrende bindet sich eins um. Man weiß nie, wo es nach Hause geht.
 6867e600	Relikt
+253938ab	Alles, was deine Läufe gefunden haben
