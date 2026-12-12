@@ -442,6 +442,7 @@ export const TICK = {
     api.hide(false);
     api.mark(null);
     api.event({ kind: "foe-burrow", x: f.x, y: f.y });
+    f.nextAt = Math.max(f.nextAt || 0, api.time + 1); // (up, it takes a moment before its next lob: never a throw the instant it shows)
     return false;
   },
   /** The Shield guard turns to face the creature slowly (90° a second): circle round it to hit it from behind. */
