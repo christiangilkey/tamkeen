@@ -183,11 +183,11 @@ const near = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 const mem = (f) => f.adv || (f.adv = {});
 /** A spot near `p` the foe can stand on (or float over), or null. */
 function spotNear(ctx, p, rMin, rMax) {
-  const { api, f } = ctx;
+  const { api } = ctx;
   for (let k = 0; k < 10; k++) {
     const ang = api.rand() * Math.PI * 2, r = rMin + api.rand() * (rMax - rMin);
     const x = p.x + Math.cos(ang) * r, y = p.y + Math.sin(ang) * r;
-    if (f.fly || api.canStand(x, y)) return { x, y };
+    if (api.canStand(x, y)) return { x, y }; // (a flier too stops only where a walker could stand: never over a wall, out of reach)
   }
   return null;
 }
