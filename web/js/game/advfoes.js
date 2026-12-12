@@ -1,67 +1,250 @@
-// Adventure mode's foes (prototype "adventure"; game/ADVENTURE-PLAN.md sections 6.5 and 6.6). No screen code.
+// Adventure mode's foes (prototype "adventure"; game/ADVENTURE-PLAN.md sections 6.3, 6.5 and 6.6). No screen code.
 //
 // Two families (the owner's pick 14 A): the Collector's makings (made of stolen letters: beaten, they come apart into
-// loose letters) and each area's fog-muddled locals (beaten, the fog leaves them and they run home). Nobody is killed.
-// Every foe has one plain hit and one signature attack, and every attack warns first with a shape on the ground (the
-// raids' danger zones), then lands, and there is always a way out (the plan's rule, after Risk of Rain 2).
+// loose letters) and each area's fog-muddled locals (beaten, the fog leaves them and they run home). In places the
+// Muffles built, a few locals are "nameless things" (decision 16: an object whose name the fog took; beaten, it falls
+// still). Nobody is killed. 6 makings + 29 locals = 35 kinds (decision 15 A).
 //
-// The moves here are foe-only: they live in this table, never in data.js MOVES, so no creature can learn, buy, be
-// gifted or arrive holding one (tests/js/adventure.test.mjs checks it), as raid.js keeps BOSS_MOVES.
+// Every foe has one plain hit and one signature attack, and every attack warns first with a shape on the ground (the
+// raids' danger zones), then lands, and there is always a way out (the plan's rule, after Risk of Rain 2). The moves
+// are foe-only and live in advfoemoves.js, never in data.js MOVES (tests/js/advfoes.test.mjs checks it).
+//
+// The foes' behaviours (section 10's new ones among them) are `traits`, written out for people; wireTraits() at the
+// bottom turns each into the names advbattle.js looks up in advfoemoves.js (`role` ROLES, `choose` CHOOSE, `beaten`
+// BEATEN, `tick` TICK, `hurt` HURT) and the numbers those read (wake, back, sleepPose, burrow, blinkR, pack, hitrun,
+// splitInto, frontCut, frontDeg, ring, guard).
+//   split    {into, n}   beaten, it splits into n smaller foes of `into` (the Wax seal: 2 small seals, then 4 drips)
+//   sleep    {wake, r}   asleep (untouchable, unseen but for its sign: bubbles, a statue) until the creature comes within
+//                        `wake` px or something hits it; `back`: it sleeps again once left alone that long (s)
+//   turret              it never walks (a wall turret: the Crystal lurker, the Crossbow scarecrow)
+//   wall                it is set down against a wall
+//   front    {cut, deg} hits from the front (within `deg` of where it faces) take `cut` less (the Shield guard); with
+//                        `curl`, only while it is curled for its signature (the Geode beetle)
+//   echo                it repeats the creature's last move back at it (the Echo bat)
+//   blink    {r, every} hit, it blinks `r` px away (no more often than `every` s; the Static sprite)
+//   burrow   {s}        after its signature it hides underground `s` s and comes up elsewhere (the Lampshell)
+//   pack     [lo, hi]   it comes in a group of lo-hi (Grate rats, Index mites)
+//   flit                it flits about at random as it goes (the Glow bat)
+//   hitrun   {s}        after each bite it runs off for `s` s (Index mites)
+//   last     move        beaten, it does this move once where it fell (the Cave grub's roof fall)
+//   banner   {r, cut}   (the banner itself) foes in its ring take `cut` less damage
+//   ring                its signature grows a healing ring (the Puffcap)
+// `left`: what its leaving changes in the area (6.6 "When beaten"), done by the foe battle code; `ground`: the area
+// hazard it plays with (advhazards.js, the areas team's).
 
-/** One foe move: what it hits for (`power`, as a raid boss move's), its shape on the ground, its warning in seconds,
- * and what follows it: "hop" (the foe lands where it hit), "roll" (it rolls along its line, dizzy if it meets a
- * wall), "puddle" (an ink puddle stays and slows), "fan" (three narrow lines), "heal" (a ring that heals foes). */
-const fm = (id, name, element, power, zone, opts = {}) => ({ id, name, element, power, zone, warn: 1, then: null, after: null, ...opts });
+/** The foe-only moves: re-exported, so old importers keep working. */
+import { ELITE_IDS, ELITE_RULES, ELITES } from "./advfoemoves.js";
+export { FOE_MOVES, foeMove, isFoeMove, FOE_MOVE_IDS } from "./advfoemoves.js";
 
-export const FOE_MOVES = [
-  // the Collector's makings
-  fm("blot_hop", "Blot Hop", "dusk", 26, { kind: "circle", r: 18 }, { warn: 0.6, after: "hop", puddle: 2, text: "It crouches, hops onto you and leaves an ink puddle that slows. Step aside." }),
-  fm("ink_nip", "Ink Nip", "dusk", 18, { kind: "circle", r: 14, at: "front" }, { warn: 0.6, text: "A quick bite in front of it." }),
-  fm("paper_cuts", "Paper Cuts", "dusk", 20, { kind: "line", w: 8, len: 170 }, { warn: 1.2, after: "fan", text: "Its edges glow while it aims, then three paper darts fly in a narrow fan. Trees and walls block them." }),
-  // Willow falls: the garden nobody tends
-  fm("thorn_roll", "Thorn Roll", "grove", 34, { kind: "line", w: 22, len: 190 }, { warn: 1.2, after: "roll", text: "It scrapes and lowers its head, then rolls as a thorn ball in a straight line. Sidestep: it is dizzy if it hits a tree." }),
-  fm("bramble_jab", "Bramble Jab", "grove", 20, { kind: "circle", r: 15, at: "front" }, { warn: 0.6, text: "A jab of thorns in front of it." }),
-  fm("moss_ring", "Moss Ring", "grove", 0, { kind: "circle", r: 46, at: "self" }, { warn: 1.4, after: "heal", heal: 8, text: "It plants itself and grows a ring of moss that heals the foes in it. Beat it first." }),
-  fm("spore_puff", "Spore Puff", "grove", 18, { kind: "circle", r: 22, at: "target" }, { warn: 1, then: "slow", text: "A puff of spores lands where you stand." }),
-  fm("lily_leap", "Lily Leap", "tide", 30, { kind: "circle", r: 24, at: "target" }, { warn: 0.8, after: "hop", text: "It croaks, a splash mark shows where it will land, then it leaps. Leave the mark." }),
-  fm("tongue_flick", "Tongue Flick", "tide", 16, { kind: "line", w: 10, len: 70 }, { warn: 0.6, text: "Its tongue flicks out in a short line." }),
-];
-export const foeMove = (id) => FOE_MOVES.find((m) => m.id === id) || null;
-export const isFoeMove = (id) => FOE_MOVES.some((m) => m.id === id);
+const R64 = { // a few Resurrect 64 colours for the stand-in shapes and the zones
+  ink: "#45293f", violet: "#a884f3", grey: "#625565", pale: "#c7dcd0", bramble: "#4c3e24", olive: "#a2a947", moss: "#165a4c",
+  mossHi: "#91db69", teal: "#0b5e65", tealHi: "#8ff8e2", red: "#b33831", gold: "#f9c22b", orange: "#fb6b1d", ash: "#3e3546",
+  slate: "#4d65b4", sky: "#8fd3ff", yellow: "#fbff86", stone: "#7f708a", blue: "#323353", cyan: "#4ffaeb", pink: "#f04f78",
+  plum: "#6b3e75", brown: "#6e4c30", rust: "#a24b6f", copper: "#cd683d", parchment: "#f9e6cf", wax: "#e83b3b",
+};
 
 /**
- * The foes. `size`: the drawn frame in px (32 small, 48 medium); stats as a creature's (a wild creature has about
+ * The foes. `size`: the drawn frame in px (32 small, 48 medium, 64 big); stats as a creature's (a wild creature has about
  * 90-105 health, 20 attack and defence); `speed` a share of a creature's walking speed; `reach` how close it comes
  * before it attacks; `keep` a distance it likes to hold (a ranged foe backs off); `moves` [plain hit, signature];
- * `every` seconds between its attacks; `letters` what it drops (before the fog scales it); `look` its zones' colours
- * (Resurrect 64). `role` is how it moves: chase, kite, plant or leap.
+ * `every` seconds between its attacks; `letters` what it drops (before the fog scales it); `look` its stand-in's and
+ * zones' colours; `role` how it moves (chase, kite, plant, leap); `tier` the first area tier it walks in (makings).
+ * `part`: not one of the 35, only made by another (split halves, a planted banner); the director never picks it.
  */
+const foe = (name, family, area, element, size, stats, opts) => ({ name, family, area, element, size, ...stats, role: "chase", reach: 50, keep: 0, every: 3,
+  letters: family === "making" ? 12 : 8, traits: {}, left: null, ground: null, tier: 1, ...opts });
+
 export const FOES = {
-  inkling: { name: "Inkling", family: "making", area: null, element: "dusk", size: 32, hp: 48, atk: 14, def: 12, spd: 22, speed: 0.95,
-    role: "chase", reach: 46, keep: 0, moves: ["ink_nip", "blot_hop"], every: 2.2, letters: 12, look: { fill: "#45293f", hi: "#a884f3" } },
-  page_wisp: { name: "Page wisp", family: "making", area: null, element: "dusk", size: 32, hp: 38, atk: 15, def: 10, spd: 20, speed: 0.8, fly: true,
-    role: "kite", reach: 170, keep: 110, moves: ["paper_cuts", "paper_cuts"], every: 3, letters: 12, look: { fill: "#625565", hi: "#c7dcd0" } },
-  thornhog: { name: "Thornhog", family: "local", area: "willow", element: "grove", size: 32, hp: 70, atk: 16, def: 16, spd: 18, speed: 0.75,
-    role: "chase", reach: 170, keep: 0, moves: ["bramble_jab", "thorn_roll"], every: 3.2, letters: 8, look: { fill: "#4c3e24", hi: "#a2a947" } },
-  puffcap: { name: "Puffcap", family: "local", area: "willow", element: "grove", size: 32, hp: 60, atk: 13, def: 14, spd: 14, speed: 0.55,
-    role: "plant", reach: 120, keep: 70, moves: ["spore_puff", "moss_ring"], every: 3.4, letters: 8, look: { fill: "#165a4c", hi: "#91db69" } },
-  lily_leaper: { name: "Lily leaper", family: "local", area: "willow", element: "tide", size: 32, hp: 56, atk: 16, def: 13, spd: 22, speed: 0.85,
-    role: "leap", reach: 150, keep: 50, moves: ["tongue_flick", "lily_leap"], every: 2.8, letters: 8, look: { fill: "#0b5e65", hi: "#8ff8e2" } },
+  // ---- the Collector's makings (every area) ----
+  inkling: foe("Inkling", "making", null, "dusk", 32, { hp: 48, atk: 14, def: 12, spd: 22, speed: 0.95 },
+    { reach: 46, moves: ["ink_nip", "blot_hop"], every: 2.2, look: { fill: R64.ink, hi: R64.violet }, left: "dry_puddles" }),
+  page_wisp: foe("Page wisp", "making", null, "dusk", 32, { hp: 38, atk: 15, def: 10, spd: 20, speed: 0.8 },
+    { fly: true, role: "kite", reach: 170, keep: 110, moves: ["paper_cuts", "paper_cuts"], every: 3, look: { fill: R64.grey, hi: R64.pale }, left: "blank_page" }),
+  jar_keeper: foe("Jar-keeper", "making", null, "dusk", 48, { hp: 120, atk: 17, def: 20, spd: 12, speed: 0.5 },
+    { reach: 220, keep: 90, moves: ["jar_bump", "jar_light"], every: 4, letters: 22, tier: 1, look: { fill: R64.slate, hi: R64.sky }, left: "glow_fades" }),
+  hush_moth: foe("Hush moth", "making", null, "dusk", 32, { hp: 40, atk: 12, def: 10, spd: 20, speed: 0.8 },
+    { fly: true, role: "kite", reach: 160, keep: 100, moves: ["dust_flick", "hush_dust"], every: 3.6, look: { fill: R64.stone, hi: R64.pale }, left: "signs_return" }),
+  wax_seal: foe("Wax seal", "making", null, "ember", 48, { hp: 70, atk: 15, def: 14, spd: 16, speed: 0.65 },
+    { reach: 120, moves: ["seal_bump", "stamp"], every: 3, letters: 8, look: { fill: R64.wax, hi: R64.gold }, traits: { split: { into: "wax_seal_small", n: 2 } }, left: "opens_seal" }),
+  wax_seal_small: foe("Small wax seal", "making", null, "ember", 32, { hp: 32, atk: 12, def: 12, spd: 18, speed: 0.8 },
+    { part: true, reach: 100, moves: ["seal_bump", "stamp"], every: 2.8, letters: 4, look: { fill: R64.wax, hi: R64.gold }, traits: { split: { into: "wax_drip", n: 2 } } }),
+  wax_drip: foe("Wax drip", "making", null, "ember", 32, { hp: 14, atk: 9, def: 8, spd: 20, speed: 1 },
+    { part: true, reach: 80, moves: ["drip_splat", "drip_splat"], every: 2.4, letters: 3, look: { fill: R64.wax, hi: R64.orange } }),
+  quill_knight: foe("Quill knight", "making", null, "dusk", 64, { hp: 150, atk: 21, def: 22, spd: 16, speed: 0.7 },
+    { reach: 160, moves: ["nib_jab", "inkline"], every: 3.2, letters: 26, tier: 3, look: { fill: R64.ash, hi: R64.violet }, left: "lines_fade" }),
+  collector_jar: foe("Collector's jar", "making", null, "dusk", 32, { hp: 70, atk: 0, def: 10, spd: 0, speed: 0.01 },
+    { part: true, role: "still", beaten: "jar", reach: 0, moves: [], every: 99, letters: 6, look: { fill: R64.slate, hi: R64.gold } }),
+
+  // ---- Lantern bay shore ----
+  lampshell: foe("Lampshell", "local", "shore", "tide", 32, { hp: 58, atk: 15, def: 18, spd: 14, speed: 0.6 },
+    { role: "kite", reach: 180, keep: 110, moves: ["claw_pinch", "barnacle_lob"], every: 3.4, look: { fill: R64.copper, hi: R64.gold }, traits: { burrow: { s: 1.6 } }, left: "glass_glows" }),
+  tide_jelly: foe("Tide jelly", "local", "shore", "tide", 32, { hp: 46, atk: 16, def: 10, spd: 16, speed: 0.55 },
+    { fly: true, reach: 56, moves: ["jelly_sting", "tide_pulse"], every: 3.4, look: { fill: R64.pink, hi: R64.tealHi }, ground: "flood", left: "pool_lights" }),
+  fog_gull: foe("Fog gull", "local", "shore", "spark", 32, { hp: 44, atk: 15, def: 11, spd: 24, speed: 1.1 },
+    { fly: true, role: "kite", reach: 190, keep: 120, moves: ["gull_peck", "gull_dive"], every: 3.2, look: { fill: R64.pale, hi: R64.grey }, left: "buoy_lights" }),
+
+  // ---- Willow falls ----
+  thornhog: foe("Thornhog", "local", "willow", "grove", 32, { hp: 70, atk: 16, def: 16, spd: 18, speed: 0.75 },
+    { reach: 170, moves: ["bramble_jab", "thorn_roll"], every: 3.2, look: { fill: R64.bramble, hi: R64.olive }, left: "brambles_wither" }),
+  puffcap: foe("Puffcap", "local", "willow", "grove", 32, { hp: 60, atk: 13, def: 14, spd: 14, speed: 0.55 },
+    { role: "plant", reach: 120, keep: 70, moves: ["spore_puff", "moss_ring"], every: 3.4, look: { fill: R64.moss, hi: R64.mossHi }, traits: { ring: true }, left: "ring_heals_you" }),
+  lily_leaper: foe("Lily leaper", "local", "willow", "tide", 32, { hp: 56, atk: 16, def: 13, spd: 22, speed: 0.85 },
+    { role: "leap", reach: 150, keep: 50, moves: ["tongue_flick", "lily_leap"], every: 2.8, look: { fill: R64.teal, hi: R64.tealHi }, left: "pads_stay" }),
+
+  // ---- Ember springs ----
+  cinder_newt: foe("Cinder newt", "local", "ember", "ember", 32, { hp: 54, atk: 17, def: 12, spd: 18, speed: 0.75 },
+    { role: "kite", reach: 180, keep: 110, moves: ["tail_whip", "cinder_spit"], every: 3, look: { fill: R64.red, hi: R64.orange }, left: "lava_cools" }),
+  ember_tick: foe("Ember tick", "local", "ember", "ember", 32, { hp: 34, atk: 16, def: 9, spd: 24, speed: 1.05 },
+    { role: "leap", reach: 130, moves: ["tick_nip", "tick_pop"], every: 2.6, letters: 6, look: { fill: R64.ash, hi: R64.orange }, left: "coals_cool" }),
+  vent_toad: foe("Vent toad", "local", "ember", "ember", 48, { hp: 96, atk: 18, def: 18, spd: 12, speed: 0.45 },
+    { role: "kite", reach: 200, keep: 120, moves: ["lava_lob", "vent_burst"], every: 3.6, letters: 12, look: { fill: R64.brown, hi: R64.gold }, ground: "vents", left: "vent_quiet" }),
+
+  // ---- Stormwatch tarn ----
+  static_sprite: foe("Static sprite", "local", "storm", "spark", 32, { hp: 40, atk: 16, def: 10, spd: 24, speed: 0.9 },
+    { fly: true, role: "kite", reach: 200, keep: 130, moves: ["static_zap", "spark_ball"], every: 3.4, look: { fill: R64.yellow, hi: R64.sky }, traits: { blink: { r: 110, every: 3 } }, ground: "rods", left: "rod_draws" }),
+  storm_ram: foe("Storm ram", "local", "storm", "spark", 48, { hp: 100, atk: 18, def: 18, spd: 18, speed: 0.7 },
+    { reach: 120, moves: ["headbutt", "thunder_ring"], every: 3.4, letters: 12, look: { fill: R64.pale, hi: R64.yellow }, left: "heather_stands" }),
+  tower_rook: foe("Tower rook", "local", "storm", "spark", 32, { hp: 46, atk: 15, def: 11, spd: 22, speed: 0.9 },
+    { fly: true, role: "kite", reach: 220, keep: 140, moves: ["rook_peck", "bell_strike"], every: 4, look: { fill: R64.ash, hi: R64.yellow }, ground: "lightning", left: "storm_calms" }),
+
+  // ---- Crystal grotto ----
+  geode_beetle: foe("Geode beetle", "local", "grotto", "stone", 48, { hp: 92, atk: 17, def: 24, spd: 16, speed: 0.6 },
+    { reach: 170, moves: ["mandible", "geode_roll"], every: 3.4, letters: 12, look: { fill: R64.blue, hi: R64.pink }, traits: { front: { cut: 0.85, deg: 70, curl: true } }, left: "shell_letters" }),
+  glow_bat: foe("Glow bat", "local", "grotto", "dusk", 32, { hp: 36, atk: 14, def: 9, spd: 26, speed: 1.1 },
+    { fly: true, reach: 90, moves: ["bat_bite", "shriek"], every: 2.4, letters: 6, look: { fill: R64.plum, hi: R64.cyan }, traits: { flit: true }, ground: "dark", left: "lantern_hangs" }),
+  crystal_lurker: foe("Crystal lurker", "local", "grotto", "stone", 48, { hp: 80, atk: 17, def: 22, spd: 10, speed: 0.01 },
+    { role: "plant", reach: 240, moves: ["crystal_spike", "crystal_shard"], every: 3.4, letters: 10, look: { fill: R64.cyan, hi: R64.pale }, traits: { turret: true, wall: true }, left: "cluster_still" }),
+
+  // ---- Mistmere ----
+  lure_wisp: foe("Lure wisp", "local", "mistmere", "dusk", 32, { hp: 42, atk: 16, def: 10, spd: 24, speed: 0.95 },
+    { fly: true, reach: 150, moves: ["wisp_touch", "double_slash"], every: 3, look: { fill: R64.sky, hi: R64.pale }, ground: "fog", left: "secret_shows" }),
+  bog_maw: foe("Bog maw", "local", "mistmere", "tide", 64, { hp: 130, atk: 19, def: 20, spd: 10, speed: 0.01 },
+    { role: "plant", reach: 230, moves: ["maw_chomp", "maw_spit"], every: 3.4, letters: 16, look: { fill: R64.blue, hi: R64.tealHi }, traits: { turret: true, sleep: { wake: 110, r: 26, back: 6, sign: "bubbles" } }, left: "bubbles_stop" }),
+  moon_moth: foe("Moon moth", "local", "mistmere", "dusk", 48, { hp: 84, atk: 18, def: 14, spd: 14, speed: 0.45 },
+    { fly: true, role: "kite", reach: 170, keep: 90, moves: ["wing_buffet", "twin_orbs"], every: 4.2, letters: 12, look: { fill: R64.pale, hi: R64.violet }, ground: "fog", left: "fog_thins" }),
+
+  // ---- the Sunken dungeon ----
+  empty_helm: foe("Empty helm", "local", "dungeon", "stone", 48, { hp: 110, atk: 19, def: 22, spd: 14, speed: 0.55 },
+    { nameless: true, reach: 70, moves: ["helm_bash", "chain_sweep"], every: 3.4, letters: 14, look: { fill: R64.stone, hi: R64.violet }, left: "round_quiet" }),
+  grate_rats: foe("Grate rats", "local", "dungeon", "dusk", 32, { hp: 26, atk: 13, def: 8, spd: 26, speed: 1.15 },
+    { reach: 80, moves: ["rat_nip", "rat_lunge"], every: 1.8, letters: 4, look: { fill: R64.grey, hi: R64.pink }, traits: { pack: [2, 3] }, ground: "gates", left: "gate_holds" }),
+  gargoyle: foe("Gargoyle", "local", "dungeon", "stone", 48, { hp: 100, atk: 19, def: 24, spd: 16, speed: 0.6 },
+    { nameless: true, role: "leap", reach: 170, moves: ["stone_claw", "gargoyle_slam"], every: 3.6, letters: 14, look: { fill: R64.stone, hi: R64.pale }, traits: { sleep: { wake: 130, back: 0, sign: "statue" } }, left: "water_drains" }),
+
+  // ---- the Old fort ----
+  banner_bearer: foe("Banner bearer", "local", "fort", "spark", 32, { hp: 50, atk: 14, def: 12, spd: 22, speed: 0.9 },
+    { role: "kite", reach: 150, keep: 110, moves: ["magpie_peck", "plant_banner"], every: 4.5, letters: 10, look: { fill: R64.ash, hi: R64.pale }, left: "hoard_scatters" }),
+  banner: foe("The Collector's banner", "making", null, "dusk", 32, { hp: 40, atk: 0, def: 12, spd: 0, speed: 0.01 },
+    { part: true, role: "plant", reach: 0, moves: [], every: 99, letters: 6, look: { fill: R64.plum, hi: R64.violet }, traits: { turret: true, banner: { r: 70, cut: 0.4 } } }),
+  crossbow_scarecrow: foe("Crossbow scarecrow", "local", "fort", "grove", 48, { hp: 70, atk: 18, def: 14, spd: 10, speed: 0.01 },
+    { nameless: true, role: "plant", reach: 260, moves: ["straw_swat", "bolt"], every: 3, letters: 10, look: { fill: R64.olive, hi: R64.brown }, traits: { turret: true }, ground: "slits", left: "slit_quiet" }),
+  shield_guard: foe("Shield guard", "local", "fort", "stone", 48, { hp: 110, atk: 17, def: 22, spd: 12, speed: 0.5 },
+    { reach: 64, moves: ["tortoise_bite", "shield_bash"], every: 3, letters: 12, look: { fill: R64.moss, hi: R64.stone }, traits: { front: { cut: 0.8, deg: 75 } }, left: "pushable" }),
+
+  // ---- the Echo mines ----
+  echo_bat: foe("Echo bat", "local", "mines", "dusk", 32, { hp: 44, atk: 15, def: 11, spd: 22, speed: 0.8 },
+    { fly: true, role: "kite", reach: 200, keep: 120, moves: ["wing_clip", "echo"], every: 2.6, look: { fill: R64.plum, hi: R64.pale }, traits: { echo: true }, left: "chalk_glows" }),
+  cave_grub: foe("Cave grub", "local", "mines", "stone", 48, { hp: 104, atk: 17, def: 18, spd: 10, speed: 0.45 },
+    { reach: 160, moves: ["grub_bump", "rock_bombs", "roof_fall"], every: 3.6, letters: 14, look: { fill: R64.parchment, hi: R64.brown }, traits: { last: "roof_fall" }, ground: "roof", left: "roof_settles" }),
+  ore_slinger: foe("Ore slinger", "local", "mines", "stone", 48, { hp: 80, atk: 17, def: 16, spd: 14, speed: 0.55 },
+    { role: "kite", reach: 210, keep: 130, moves: ["shovel_swipe", "ore_drop"], every: 3.2, letters: 12, look: { fill: R64.brown, hi: R64.copper }, left: "heap_yours" }),
+
+  // ---- the Archive ----
+  index_mites: foe("Index mites", "local", "archive", "dusk", 32, { hp: 20, atk: 12, def: 8, spd: 28, speed: 1.2 },
+    { reach: 40, moves: ["mite_nibble", "mite_nibble"], every: 1.6, letters: 4, look: { fill: R64.parchment, hi: R64.ink }, traits: { pack: [3, 4], hitrun: { s: 1.2 } }, left: "letters_left" }),
+  shelf_golem: foe("Shelf golem", "local", "archive", "stone", 64, { hp: 160, atk: 20, def: 24, spd: 12, speed: 0.45 },
+    { reach: 220, moves: ["shelf_slam", "ink_wave"], every: 4.4, letters: 22, look: { fill: R64.brown, hi: R64.violet }, left: "shelf_sits" }),
 };
 export const FOE_IDS = Object.keys(FOES);
+/** The 35 kinds the plan lists (not the split halves nor the banner). */
+export const COMMON_FOES = FOE_IDS.filter((k) => !FOES[k].part);
+export const MAKINGS = COMMON_FOES.filter((k) => FOES[k].family === "making");
 
-/** The guardian at each area's Waystone: a raid boss's art and moves (raid.js), at a guardian's strength. */
+// ---------- the areas ----------
+/** Each area's tier (the plan, section 4): makings with a later `tier` only walk from that tier on. */
+export const AREA_TIER = { shore: 1, willow: 1, ember: 2, storm: 2, grotto: 3, mistmere: 3, dungeon: 4, fort: 4, mines: 4, archive: 5 };
+const locals = (area) => COMMON_FOES.filter((k) => FOES[k].area === area);
+const makingsAt = (area) => MAKINGS.filter((k) => FOES[k].tier <= (AREA_TIER[area] || 1));
+/** Each area's own foe pool: its 3 locals (the Archive's 2) and the makings for its tier. Willow falls keeps phase 1's two
+ * makings until the run reaches past it (its satchels and sims are tuned to them). */
+export const AREA_FOES = Object.fromEntries(Object.keys(AREA_TIER).map((area) => [area, {
+  locals: locals(area), makings: area === "willow" ? ["inkling", "page_wisp"] : makingsAt(area),
+}]));
+/** The share of makings in the foe director's picks at fog `fog` (1 at the start): a quarter, rising to about half. In
+ * the Archive the makings are at home: always half or more. */
+export const makingShare = (fog, area = null) => Math.min(area === "archive" ? 0.75 : 0.55, (area === "archive" ? 0.5 : 0.25) + 0.12 * Math.max(0, fog - 1));
+/** What a foe costs the foe director (RoR2's credit costs): bigger and tougher costs more; a pack costs for each. */
+export const foeCost = (id, elite = false) => {
+  const f = FOES[id];
+  if (!f) return 99;
+  const pack = f.traits.pack ? (f.traits.pack[0] + f.traits.pack[1]) / 2 : 1;
+  return Math.round((6 + f.hp / 6) * pack * (elite ? ELITE_RULES.cost : 1));
+};
+
+// ---------- elites: "Fog-crowned" (the plan, 6.3; their crowns are advfoemoves.js ELITES) ----------
+/** Elites appear once the fog reaches "Fog" (the third label, fog 1.66), cost x6 (RoR2), and wear a crown aura of one
+ * element: ember leaves fire, tide slows, spark chains, grove heals its friends, stone reflects, dusk fades between hits.
+ * They are tougher, hit harder, drop more letters, and sometimes an item. */
+export const ELITE = ELITE_RULES;
+export { ELITES, ELITE_IDS };
+/** Whether the next foe is crowned, and with what: null below "Fog", else a crown at ELITE.chance. Parts never are. */
+export function rollElite(rand, fog, kind) {
+  if (fog < ELITE.from || !FOES[kind] || FOES[kind].part) return null;
+  if (rand() >= ELITE.chance) return null;
+  return ELITE_IDS[Math.floor(rand() * ELITE_IDS.length)];
+}
+
+// ---------- the guardians (the Waystones' bosses, the plan section 4) ----------
+/** The guardian at each area's Waystone, in today's shape (advbattle.js chooseMove: the first three moves, and the fourth
+ * as well below half health). `boss` is its art (game-art/boss/<id>: the raids' art, or the new Tide leviathan, Geode
+ * warden and Word Collector), its moves raid boss moves (raid.js BOSS_MOVES) or its own foe-only ones (advfoemoves.js).
+ * `phases` [{at, moves, open?, say?}]: from the health share `at` down it uses these moves; `open` a move it makes once
+ * as the phase begins, `say` a line it says then (advfoemoves.js CHOOSE.guardian). */
+const guard = (boss, name, element, hp, atk, def, three, rage, opts = {}) => ({ boss, name, element, hp, atk, def, spd: 16, speed: 0.6, size: 96, reach: 140,
+  moves: [...three, rage], every: 2.6, letters: 60,
+  choose: "guardian", phases: [{ at: 1, moves: three }, { at: 0.5, moves: [...three, rage], open: rage }], ...opts });
 export const GUARDIANS = {
-  willow: { boss: "silat", name: "The Si'lat", element: "grove", hp: 950, atk: 19, def: 18, spd: 16, speed: 0.6, size: 96, reach: 140,
-    moves: ["thorn_lash", "bramble_snare", "borrowed_voice", "thicket_ring"], every: 2.6, letters: 60 },
+  shore: guard("tide_leviathan", "The Tide leviathan", "tide", 900, 18, 17, ["tidal_slam", "undertow", "spray_volley"], "whirlpool", { art: "new" }),
+  willow: guard("silat", "The Si'lat", "grove", 950, 19, 18, ["thorn_lash", "bramble_snare", "borrowed_voice"], "thicket_ring"),
+  ember: guard("ifrit", "The Ifrit", "ember", 1150, 23, 19, ["smoke_breath", "ember_spit", "ash_fall"], "flare"),
+  storm: guard("marid", "The Marid", "spark", 1150, 22, 21, ["crackle", "spilled_words", "stopper_slam"], "bottled_storm", { speed: 0.5 }),
+  grotto: guard("geode_warden", "The Geode warden", "stone", 1400, 25, 24, ["crystal_rain", "geode_slam", "shard_spray"], "crystal_ring", { art: "new", speed: 0.45 }),
+  mistmere: guard("nasnas", "The Nasnas", "dusk", 1300, 26, 20, ["hop_crash", "half_shadow", "wisp_chase"], "split_fog"),
+  dungeon: guard("mumbler", "The Mumbler", "dusk", 1600, 29, 22, ["mumble_wave", "dripping_words", "chain_of_words"], "drown_out"),
+  fort: guard("static", "Static", "spark", 1600, 30, 21, ["static_burst", "feedback_line", "alarm_cone"], "white_noise"),
+  mines: guard("blank_page", "Blank Page", "dusk", 1600, 30, 22, ["erase", "margin_lines", "page_fold"], "blank_out"),
+  // The Word Collector (decision 8; the plan, section 8): three acts, each begun by setting out his jars. While any jar
+  // stands he takes only COLLECTOR.guarded of each hit, so the player breaks the jars first. In act 2 he calls his
+  // makings too; in act 3 he adds The Collection. At no health he doesn't fall: he flees, and the run is won.
+  archive: guard("word_collector", "The Word Collector", "dusk", 1450, 20, 22, ["jar_toss", "quill_storm", "ink_tide"], "the_collection", {
+    size: 128, reach: 170, every: 2.4, letters: 120, art: "new", collector: true, hurt: "collector", guarded: 0.15,
+    flee: "Words always find their way home... but I collect faster.",
+    phases: [
+      { at: 1, moves: ["jar_toss", "quill_storm", "ink_tide"], open: "set_jars", say: "Every word that's lost comes to me in the end." },
+      { at: 0.66, moves: ["jar_toss", "quill_storm", "ink_tide", "call_makings"], open: "set_jars", say: "You'd scatter them again? Then I'll gather faster." },
+      { at: 0.33, moves: ["quill_storm", "ink_tide", "call_makings", "the_collection"], open: "set_jars", say: "Stay, then. Be one more word on my shelves." },
+    ],
+  }),
 };
+/** The Word Collector's numbers: while a jar stands he takes only `guarded` of each hit (advfoemoves.js HURT.collector);
+ * at the last blow he flees, saying `flee`, and the run is won. */
+export const COLLECTOR = { guarded: GUARDIANS.archive.guarded, jar: { r: 90 }, makings: 6, flee: GUARDIANS.archive.flee };
+export const isGuardianArt = (id) => Object.values(GUARDIANS).some((g) => g.boss === id);
 
-/** Each area's own foe pool (its 3 locals and the makings), with how often each is picked; makings come more often as
- * the fog thickens (the plan, 6.5 "Mixing"). */
-export const AREA_FOES = {
-  willow: { locals: ["thornhog", "puffcap", "lily_leaper"], makings: ["inkling", "page_wisp"] },
-};
-/** The share of makings in the foe director's picks at fog `fog` (1 at the start): a quarter, rising to about half. */
-export const makingShare = (fog) => Math.min(0.55, 0.25 + 0.12 * Math.max(0, fog - 1));
-/** What a foe costs the foe director (RoR2's credit costs): bigger and tougher costs more. */
-export const foeCost = (id) => { const f = FOES[id]; return f ? Math.round(6 + f.hp / 6) : 99; };
+// ---------- the traits, turned into the names advbattle.js reads (advfoemoves.js ROLES, CHOOSE, BEATEN) ----------
+function wireTraits() {
+  for (const [id, f] of Object.entries(FOES)) {
+    const t = f.traits || {};
+    if (t.turret) { f.role = "turret"; f.rooted = true; }
+    if (t.sleep) { f.tick = "sleeper"; f.hurt = "sleeper"; f.wake = t.sleep.wake; f.back = t.sleep.back || 0; f.sleepPose = t.sleep.sign === "statue" ? "statue" : "sleeping"; }
+    if (t.burrow) { f.tick = "burrower"; f.burrow = t.burrow.s; }
+    if (t.blink) { f.role = "blink"; f.blinkR = t.blink.r; f.blinkEvery = t.blink.every; }
+    if (t.flit) f.role = "flit";
+    if (t.pack) { f.role = "pack"; f.pack = t.pack; }
+    if (t.hitrun) f.hitrun = t.hitrun.s;
+    if (t.split) { f.beaten = "split"; f.splitInto = t.split.into; }
+    if (t.banner) { f.role = "banner"; f.tick = "banner"; f.beaten = "banner"; f.rooted = true; f.ring = t.banner.r; f.guard = 1 / (1 - t.banner.cut); }
+    if (t.front) { f.frontCut = t.front.cut; f.frontDeg = t.front.deg; }
+  }
+}
+wireTraits();
