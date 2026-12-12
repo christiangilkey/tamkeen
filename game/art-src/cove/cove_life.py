@@ -1,0 +1,141 @@
+"""Lantern Cove made livelier (the owner's Decision 5, 2026-12-12, ideas A-M; the cove chat's brief
+cove-life-art-brief.md; code behind the prototype flag cove_life). Each piece is planned here pixel by pixel and then
+drawn into its .aseprite through the Aseprite MCP, as the cove's houses were (glyph/plans/cove_houses.py).
+
+A  the waterwheel, taken out of long_house so the code can turn it: long_house without it (day and lit), and
+   waterwheel_1..4, one turn of 1/8 (the wheel has eight spokes, so frame 5 would be frame 1 again), in the house's own
+   wood (cove_houses PLANK, IRON, SHALLOW) so it matches the house it hangs on.
+
+    .venv/Scripts/python game/art-src/cove/cove_life.py      writes game/art-src/cove/plans/*.txt
+"""
+import inspect
+import math
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).parent
+PLANS = HERE / "plans"
+sys.path.insert(0, str(HERE.parent / "glyph" / "plans"))
+import cove_houses as ch  # noqa: E402
+
+ch.HERE = PLANS                     # (its plans are written here, named cove2_<name>.txt; the originals stay put)
+Plan, PLANK, IRON, SHALLOW, OUTLINE, SHADOW, h, fleck = ch.Plan, ch.PLANK, ch.IRON, ch.SHALLOW, ch.OUTLINE, ch.SHADOW, ch.h, ch.fleck
+
+
+def write(name, grid, w, hh):
+    """A plan file in the cove's format (SIZE, key=colour lines, then one row of keys per line)."""
+    cols = []
+    for row in grid:
+        for col in row:
+            if col and col not in cols:
+                cols.append(col)
+    keys = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!$%&*+?<>^~"
+    key = {col: keys[i] for i, col in enumerate(cols)}
+    out = [f"# {name} (game/art-src/cove/cove_life.py)", f"SIZE {w} {hh}"] + [f"{key[c]}={c}" for c in cols]
+    out += ["".join(key[c] if c else "." for c in row) for row in grid]
+    (PLANS / f"{name}.txt").write_bytes(("\n".join(out) + "\n").encode("utf-8"))
+
+
+# ==================================================================================================== A. the waterwheel
+def long_house_parts():
+    """The long house as cove_houses drew it, and the same house without its wheel (and axle, and foam)."""
+    src = inspect.getsource(ch.long_house)
+    a = src.index("    # the waterwheel at the east end")
+    b = src.index("    p.outline()")
+    plain = src[:a] + src[b:]
+    plain = plain.replace("def long_house():", "def long_house_plain():").replace('p.write("long_house")', 'p.write("long_house_nowheel")')
+    ns = dict(vars(ch))
+    exec(plain, ns)
+    ch.long_house()                      # cove2_long_house(.txt, _lit.txt): should match the art in the game now
+    ns["long_house_plain"]()             # cove2_long_house_nowheel(.txt, _lit.txt)
+
+
+CX, CY, R, WATER = 65, 39, 10, 49        # as cove_houses.long_house
+
+
+def wheel(theta, frame):
+    """The wheel turned by `theta` (clockwise, the stream runs under it to the right), on the house's grid (2 px wider)."""
+    p = Plan(80, 56)                     # (2 px wider than the house, so the paddles keep their outline)
+    for x in range(52, CX):                                      # the axle out of the wall (it doesn't turn)
+        p.shade(x, CY - 1, PLANK, 6 if x < 55 else 5); p.shade(x, CY, PLANK, 3)
+    joints = [theta + k * math.pi / 4 for k in range(8)]         # where the rim's boards meet: they go round
+
+    def near_joint(a, width):
+        return any(abs((a - j + math.pi) % (2 * math.pi) - math.pi) < width for j in joints)
+    for y in range(CY - R - 2, CY + R + 3):
+        for x in range(CX - R - 2, CX + R + 3):
+            d = math.hypot(x - CX, y - CY)
+            a = math.atan2(y - CY, x - CX)
+            lit = -math.cos(a + math.pi / 4)                     # the top left catches the light
+            # the boards' grain turns with the wheel: the fleck is read at the pixel's place on the unturned wheel
+            ux, uy = round(CX + d * math.cos(a - theta)), round(CY + d * math.sin(a - theta))
+            if R - 1.5 <= d < R + 0.5:
+                k = 5 + round(lit * 1.6) + max(-1, min(1, fleck(ux, uy, 39))) * (h(ux, uy, 5) % 2)
+                if near_joint(a, 0.07):
+                    k -= 2                                       # a dark gap where two rim boards meet
+                p.shade(x, y, PLANK, k)
+            elif R - 4.6 <= d < R - 3.6:
+                p.shade(x, y, PLANK, 3 + round(lit) - (1 if near_joint(a, 0.12) else 0))
+    for k in range(8):                                           # the paddles, standing out at each spoke
+        a = theta + k * math.pi / 4 + math.pi / 8
+        lit = -math.cos(a + math.pi / 4)
+        for r in (R + 1, R + 2):
+            for da in (-0.09, 0.09):
+                x, y = round(CX + r * math.cos(a + da)), round(CY + r * math.sin(a + da))
+                p.shade(x, y, PLANK, 4 + round(lit * 1.5) + (da < 0))
+    for k in range(8):                                           # the spokes
+        a = theta + k * math.pi / 4 + math.pi / 8
+        for r in range(2, R - 1):
+            x, y = round(CX + r * math.cos(a)), round(CY + r * math.sin(a))
+            p.shade(x, y, PLANK, 4 + round(-math.cos(a + math.pi / 4) * 1.5))
+    for (x, y, k) in ((CX - 1, CY - 1, 7), (CX, CY - 1, 6), (CX + 1, CY - 1, 4), (CX - 1, CY, 6), (CX, CY, 4), (CX + 1, CY, 3),
+                      (CX - 1, CY + 1, 4), (CX, CY + 1, 3), (CX + 1, CY + 1, 2)):
+        p.shade(x, y, IRON, k)
+    bolt = theta + math.pi / 8                                   # a bolt on the hub, so the hub turns too
+    p.shade(CX + round(math.cos(bolt) * 1.4), CY + round(math.sin(bolt) * 1.4), IRON, 8)
+    for y in range(WATER, p.h):                                  # under the surface: gone
+        for x in range(52, p.w):
+            if p.get(x, y) in PLANK:
+                p.put(x, y, None)
+    for x in range(CX - 8, CX + 9):                              # foam where the paddles come up out of the stream
+        if p.get(x, WATER - 1) in PLANK or h(x, 1 + frame) % 3 == 0:
+            p.shade(x, WATER - 1, SHALLOW, 7 if h(x, 2 + frame) % 3 else 8)
+        if p.get(x, WATER - 2) in PLANK and h(x, 3 + frame) % 3 == 0:
+            p.shade(x, WATER - 2, SHALLOW, 8)
+    p.outline()
+    return p
+
+
+def load(name):
+    lines = (PLANS / f"{name}.txt").read_text(encoding="utf-8").splitlines()
+    pal, rows = {}, []
+    for l in lines[2:]:
+        if len(l) > 2 and l[1] == "=" and l[2] == "#":
+            pal[l[0]] = l[2:]
+        else:
+            rows.append(l)
+    return [[pal.get(c) for c in r] for r in rows]
+
+
+def waterwheel():
+    house = load("cove2_long_house_nowheel")
+    frames = []
+    for f in range(4):
+        p = wheel(f * (math.pi / 4) / 4, f)
+        for y in range(p.h):                                     # no outline against the house: outside only
+            for x in range(p.w):
+                if p.c[y][x] == OUTLINE and x < 78 and house[y][x] and house[y][x] != SHADOW:
+                    p.c[y][x] = None
+        frames.append(p.c)
+    xs = [x for c in frames for y, row in enumerate(c) for x, v in enumerate(row) if v]
+    ys = [y for c in frames for y, row in enumerate(c) for x, v in enumerate(row) if v]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    for f, c in enumerate(frames):
+        write(f"waterwheel_{f + 1}", [row[x0:x1 + 1] for row in c[y0:y1 + 1]], x1 - x0 + 1, y1 - y0 + 1)
+    return x0, y0, x1 - x0 + 1, y1 - y0 + 1
+
+
+if __name__ == "__main__":
+    PLANS.mkdir(exist_ok=True)
+    long_house_parts()
+    print("waterwheel at house px x, y, w, h:", waterwheel())
