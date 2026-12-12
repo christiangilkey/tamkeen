@@ -181,7 +181,6 @@ test("the multipliers, and the Fog-touched prices", () => {
   near(I.cdMult({ cooling_leaf: 1 }), 0.94);
   near(I.holdMult({}), 1);
   assert.ok(I.holdMult({ whetstone: 2 }) < 1);
-  assert.equal(I.aimBonus({ steady_hands: 9 }), 0, "Steady hands is gone: no item adds aim time");
   assert.equal(I.quizSeconds({}), 5);
   assert.equal(I.quizSeconds({ collectors_jar: 1 }), 3);
   near(I.hintRate({ hint_pouch: 2 }), 1.5);
@@ -290,6 +289,7 @@ test("the Item book: found and seen, best depth, joined across devices, never a 
 test("Steady hands is gone: never in a satchel, and old saves holding it still load without it", async () => {
   const A = await import("../../web/js/game/adventure.js");
   assert.equal(I.itemById("steady_hands"), null, "no such item");
+  assert.equal(I.aimBonus, undefined, "no item adds aim time (it was Steady hands' only effect)");
   assert.ok(!I.ITEM_IDS.includes("steady_hands"));
   const r = rng(7);
   for (let k = 0; k < 4000; k++) assert.notEqual(I.rollItem(r, "uncommon"), "steady_hands");

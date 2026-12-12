@@ -20515,26 +20515,6 @@
   "f": "web/js/game/advitems.js"
  },
  {
-  "id": "b898f222",
-  "k": "Steady hands",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "ee798f06",
-  "k": "Aim moments last 0.3 s longer",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "ae17fefe",
-  "k": "+0.3 s a copy, up to +1.2 s",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "10a7bd8c",
-  "k": "Dory's carving gloves. Measure twice.",
-  "f": "web/js/game/advitems.js"
- },
- {
   "id": "9bb72e4e",
   "k": "Spring water",
   "f": "web/js/game/advitems.js"
