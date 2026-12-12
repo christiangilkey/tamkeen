@@ -428,10 +428,10 @@ The gym arenas already have themes with no story yet. Each could become a tier-4
 
 ---
 
-## 5. Items: 86 in six tiers
+## 5. Items: 85 in six tiers
 
-This grows the plan's starter list (5.3: 47 items plus Echo examples) to **86**, the "about 80" the plan aims for:
-25 Common, 25 Uncommon, 15 Legendary, 9 Guardian, 6 Fog-touched, 6 Echo. Items 1-16 are the 16 already in the game
+This grows the plan's starter list (5.3: 46 items plus Echo examples) to **85**, the "about 80" the plan aims for:
+25 Common, 24 Uncommon, 15 Legendary, 9 Guardian, 6 Fog-touched, 6 Echo. Items 1-16 are the 16 already in the game
 (adventure.js); the rest are new or from the plan. Stacking words are the plan's (5.2): **adds up**, **less each
 time** (never reaches 100%), **multiplies**. Every number is a placeholder for the plan's simulation (section 12).
 
@@ -486,7 +486,7 @@ turns up, as in Risk of Rain 2:
 | 24 | Miner's chalk | a creature swapping in starts with its held move 25% full | adds up | Muffle miners chalked arrows home. This stub still points somewhere. |
 | 25 | Seed of thorns | beaten foes leave a bramble patch that slows other foes | adds up (bigger patch) | Thornhog seeds. They grow wherever something stops. |
 
-### 5.3 Uncommon (25), green
+### 5.3 Uncommon (24), green
 | # | Item | What it does | Stacks | Lore note |
 |---|---|---|---|---|
 | 26 | Echo bell | held moves ring again 0.5 s later for 20% | adds up | The Echo mines' bell. It answers a moment late. |
@@ -496,78 +496,77 @@ turns up, as in Risk of Rain 2:
 | 30 | Wanderer's lantern | +1 hint card at the start of each fight; picking one up heals 5% | adds up | Every Wayfarer carries one. The light is for the next traveller. |
 | 31 | Fog lantern | clears the fog wider round you; seals show what they hold | adds up | Its glass was ground at the Crystal grotto. Fog doesn't like crystal. |
 | 32 | Herald's horn | after a won fight: +25% speed and attack for 6 s | longer each copy | Bo's second-best horn. "Listen! Listen!" |
-| 33 | Steady hands | aim moments last 0.3 s longer | adds up, to +1.2 s | Dory's carving gloves. Measure twice. |
-| 34 | Spring water | healing ground heals double; burning ground hurts half | multiplies | Wellspring water, carried in a gourd. |
-| 35 | Wayfarer's pack | 10% chance a small chest holds two items | less each time | Wick's old pack, patched many times. There is always room. |
-| 36 | Bargain ribbon | forges and carts cost 15% fewer letters | less each time | Tied on by Hollin. "For a friend of the road." |
-| 37 | Static coil | hits arc to a second foe in reach | adds up | A spring from the fort's signal horn. It still crackles. |
-| 38 | Moss seed | beaten foes leave a small moss ring that heals you 3% a second for 5 s | adds up | A puffcap gave it, once the fog had left it. |
-| 39 | Lily pad | water doesn't slow you; standing in water gives +15% defence | adds up | A lily leaper's gift. Step lightly. |
-| 40 | Kiln brick | burning foes take +25% from held moves | adds up | Still warm. It has been warm for a hundred years. |
-| 41 | Watchman's whistle | every 10 s, your next hit calls a small bolt of lightning for 60% | adds up | Storms came when the watchmen called. Some still do. |
-| 42 | Relay ribbon | a creature swapping in gets +30% attack for 3 s | adds up | Lune and Sol race with it on festival days. Lune always wins. Almost. |
-| 43 | Geode shard | +1% defence for every 10 letters you carry, up to +20% | adds up (higher limit) | Geode beetles grow their shells from what they eat. So do you. |
-| 44 | Gull's cry | foes in their warning moment take +30% | adds up | Gulls cried to warn the boats. Now it warns you. |
-| 45 | Toad's breath | every 4 s you breathe out: foes next to you are pushed back and take 30% | adds up | Ember springs keeps time this way. In, out. |
-| 46 | Storybook page | each hit with a different element from your last: +5% attack, up to 6 | adds up | Every story needs more than one kind of hero. |
-| 47 | Wax boots | ink, brambles and burning ground slow and hurt you half as much | less each time | Dory's boatyard boots, waxed against everything. |
-| 48 | Lamp oil | when a burning foe is beaten, the burn jumps to the nearest foe | adds up (one more jump) | The lighthouse's oil. It loves to share. |
-| 49 | Tolly's hand bell | when the guardian comes, it takes +15% for 10 s | adds up | "News! News!" Even a guardian stops to listen. |
-| 50 | Muffle mittens | all healing you get is 20% stronger | adds up | Warm hands mend faster. |
+| 33 | Spring water | healing ground heals double; burning ground hurts half | multiplies | Wellspring water, carried in a gourd. |
+| 34 | Wayfarer's pack | 10% chance a small chest holds two items | less each time | Wick's old pack, patched many times. There is always room. |
+| 35 | Bargain ribbon | forges and carts cost 15% fewer letters | less each time | Tied on by Hollin. "For a friend of the road." |
+| 36 | Static coil | hits arc to a second foe in reach | adds up | A spring from the fort's signal horn. It still crackles. |
+| 37 | Moss seed | beaten foes leave a small moss ring that heals you 3% a second for 5 s | adds up | A puffcap gave it, once the fog had left it. |
+| 38 | Lily pad | water doesn't slow you; standing in water gives +15% defence | adds up | A lily leaper's gift. Step lightly. |
+| 39 | Kiln brick | burning foes take +25% from held moves | adds up | Still warm. It has been warm for a hundred years. |
+| 40 | Watchman's whistle | every 10 s, your next hit calls a small bolt of lightning for 60% | adds up | Storms came when the watchmen called. Some still do. |
+| 41 | Relay ribbon | a creature swapping in gets +30% attack for 3 s | adds up | Lune and Sol race with it on festival days. Lune always wins. Almost. |
+| 42 | Geode shard | +1% defence for every 10 letters you carry, up to +20% | adds up (higher limit) | Geode beetles grow their shells from what they eat. So do you. |
+| 43 | Gull's cry | foes in their warning moment take +30% | adds up | Gulls cried to warn the boats. Now it warns you. |
+| 44 | Toad's breath | every 4 s you breathe out: foes next to you are pushed back and take 30% | adds up | Ember springs keeps time this way. In, out. |
+| 45 | Storybook page | each hit with a different element from your last: +5% attack, up to 6 | adds up | Every story needs more than one kind of hero. |
+| 46 | Wax boots | ink, brambles and burning ground slow and hurt you half as much | less each time | Dory's boatyard boots, waxed against everything. |
+| 47 | Lamp oil | when a burning foe is beaten, the burn jumps to the nearest foe | adds up (one more jump) | The lighthouse's oil. It loves to share. |
+| 48 | Tolly's hand bell | when the guardian comes, it takes +15% for 10 s | adds up | "News! News!" Even a guardian stops to listen. |
+| 49 | Muffle mittens | all healing you get is 20% stronger | adds up | Warm hands mend faster. |
 
 ### 5.4 Legendary (15), red (shown in Legendary gold)
 | # | Item | What it does | Stacks | Lore note |
 |---|---|---|---|---|
-| 51 | Phoenix plume | once an area, a fainted creature gets up with 40% health | +1 use a copy | Shed by the Phoenix fish of the hot spring, once a century. |
-| 52 | Storm crown | every 4th hit calls lightning for 150% | +100% a copy | The watchmen's captain wore it on the tallest tower. |
-| 53 | Leviathan scale | +40% health; hits smaller than 5% of your health do nothing | adds up | One scale of the bay's old guardian. It is warm, like a hand. |
-| 54 | Scholar's quill | every real card you answer this run gives +2% to all stats (up to 30 cards a run) | +2% a copy | The pen the Collector wrote his first list with. It prefers you. |
-| 55 | Twin shadow | each move also fires a copy at 60% | +30% a copy | A Nasnas's missing half is out there. Is this it? |
-| 56 | Ember heart | burns tick twice as fast | multiplies | What's left of an ember tick's coal bed, and still beating. |
-| 57 | Seed of ages | heal 1.5% a second in fights | +1% a copy | From the oldest willow at the falls. It has seen everything. |
-| 58 | Moon halo | once a fight, under 25% health, time slows for 2 s | longer each copy | Moon lilies close round you like a hand. |
-| 59 | The lantern girl's lantern | a ring of light round you: foes in it take +20% and can't hide in fog; the fog clock runs 15% slower | adds up | She held it all night on the rocks. Every boat came home. |
-| 60 | Choir stone | each right battle answer heals your whole team 3%, waiting creatures too | adds up | A stone from the singing hall's floor. It still hums along. |
-| 61 | Thornwreath | brambles you make also root foes for 1 s, and you grow brambles as you walk | longer root each copy | The Si'lat wore it to call the thickets. She will want it back. |
-| 62 | Tower bell | every 10 s it rings: all foes in sight are stunned 0.5 s and take 50% | adds up | The great bell of Stormwatch. Tolly dreams about it. |
-| 63 | Wellspring drop | each right battle answer makes every move ready 1 s sooner | adds up | A drop of the water the first words rose from. |
-| 64 | Name tag | the first foe you meet in each area is named: it takes double damage and drops an extra item | +1 named foe a copy | A blank Muffle name tag. Write a name on it, and it remembers. |
-| 65 | Map of every road | the Waystone shows on the map from the start; each area's first chest costs no letters (it still takes its real card) | adds up (one more free chest) | Lou's great map. Kip has been looking for it for years. |
+| 50 | Phoenix plume | once an area, a fainted creature gets up with 40% health | +1 use a copy | Shed by the Phoenix fish of the hot spring, once a century. |
+| 51 | Storm crown | every 4th hit calls lightning for 150% | +100% a copy | The watchmen's captain wore it on the tallest tower. |
+| 52 | Leviathan scale | +40% health; hits smaller than 5% of your health do nothing | adds up | One scale of the bay's old guardian. It is warm, like a hand. |
+| 53 | Scholar's quill | every real card you answer this run gives +2% to all stats (up to 30 cards a run) | +2% a copy | The pen the Collector wrote his first list with. It prefers you. |
+| 54 | Twin shadow | each move also fires a copy at 60% | +30% a copy | A Nasnas's missing half is out there. Is this it? |
+| 55 | Ember heart | burns tick twice as fast | multiplies | What's left of an ember tick's coal bed, and still beating. |
+| 56 | Seed of ages | heal 1.5% a second in fights | +1% a copy | From the oldest willow at the falls. It has seen everything. |
+| 57 | Moon halo | once a fight, under 25% health, time slows for 2 s | longer each copy | Moon lilies close round you like a hand. |
+| 58 | The lantern girl's lantern | a ring of light round you: foes in it take +20% and can't hide in fog; the fog clock runs 15% slower | adds up | She held it all night on the rocks. Every boat came home. |
+| 59 | Choir stone | each right battle answer heals your whole team 3%, waiting creatures too | adds up | A stone from the singing hall's floor. It still hums along. |
+| 60 | Thornwreath | brambles you make also root foes for 1 s, and you grow brambles as you walk | longer root each copy | The Si'lat wore it to call the thickets. She will want it back. |
+| 61 | Tower bell | every 10 s it rings: all foes in sight are stunned 0.5 s and take 50% | adds up | The great bell of Stormwatch. Tolly dreams about it. |
+| 62 | Wellspring drop | each right battle answer makes every move ready 1 s sooner | adds up | A drop of the water the first words rose from. |
+| 63 | Name tag | the first foe you meet in each area is named: it takes double damage and drops an extra item | +1 named foe a copy | A blank Muffle name tag. Write a name on it, and it remembers. |
+| 64 | Map of every road | the Waystone shows on the map from the start; each area's first chest costs no letters (it still takes its real card) | adds up (one more free chest) | Lou's great map. Kip has been looking for it for years. |
 
 ### 5.5 Guardian (9), yellow: one for each guardian
 | # | Item | Guardian | What it does | Lore note |
 |---|---|---|---|---|
-| 66 | Si'lat thorn | the Si'lat | every 8 s, a hit roots the foe for 1 s | It calls your name in her voice. Don't answer. |
-| 67 | Ifrit cinder | the Ifrit | held moves leave a patch of fire | A crumb of the first flame. It wants to go home to the tower. |
-| 68 | Marid stopper | the Marid | held hits stun briefly | The bottle's stopper. The storm inside is listening. |
-| 69 | Half shadow | the Nasnas | after a dodge, unseen for 1.5 s | Half of something, looking for its other half. |
-| 70 | Leviathan wake | the Tide leviathan | swapping in sends a wave that pushes foes away and slows them | The bay remembers which way is home. |
-| 71 | Geode core | the Geode warden | +20% defence; crystals throw shots back | The warden's oldest crystal. A word has gone hard inside it. |
-| 72 | Mumbler's tongue | the Mumbler | foes near you sometimes lose their move in the middle of the warning (10%) | Garbled on purpose. |
-| 73 | Static's horn | Static | 15% chance a hit muddles a foe: it fights another foe for 2 s | Noise, pointed the other way. |
-| 74 | Blank margin | the Blank Page | once a fight, the first hit you take is unwritten (it never happened) | A page with nothing on it can't be hurt. |
+| 65 | Si'lat thorn | the Si'lat | every 8 s, a hit roots the foe for 1 s | It calls your name in her voice. Don't answer. |
+| 66 | Ifrit cinder | the Ifrit | held moves leave a patch of fire | A crumb of the first flame. It wants to go home to the tower. |
+| 67 | Marid stopper | the Marid | held hits stun briefly | The bottle's stopper. The storm inside is listening. |
+| 68 | Half shadow | the Nasnas | after a dodge, unseen for 1.5 s | Half of something, looking for its other half. |
+| 69 | Leviathan wake | the Tide leviathan | swapping in sends a wave that pushes foes away and slows them | The bay remembers which way is home. |
+| 70 | Geode core | the Geode warden | +20% defence; crystals throw shots back | The warden's oldest crystal. A word has gone hard inside it. |
+| 71 | Mumbler's tongue | the Mumbler | foes near you sometimes lose their move in the middle of the warning (10%) | Garbled on purpose. |
+| 72 | Static's horn | Static | 15% chance a hit muddles a foe: it fights another foe for 2 s | Noise, pointed the other way. |
+| 73 | Blank margin | the Blank Page | once a fight, the first hit you take is unwritten (it never happened) | A page with nothing on it can't be hurt. |
 
 ### 5.6 Fog-touched (6), violet: strong, with a price
 From a Fog altar (plan 5.3: you study one of your own hardest words as a real card; right or wrong, you take it).
 | # | Item | Gift | Price | Lore note |
 |---|---|---|---|---|
-| 75 | Collector's jar | +50% attack | battle questions give 3 s, not 5 | Empty. It wants to be full. |
-| 76 | Hollow bell | all healing × 2 | ground never heals you | It rings with no sound. |
-| 77 | Glass lantern | double damage | half health | Bright, and very easy to break. |
-| 78 | Whispering map | the whole area is shown | chests cost 50% more letters | It tells you everything, and asks a little too much. |
-| 79 | Hush stone | foes can't use their other move | nor can you | A hush moth's egg, cold as a coin. |
-| 80 | Unwritten page | +2% attack for every foe beaten this run, with no limit | the fog clock runs 30% faster | Pages fill. So does the fog. |
+| 74 | Collector's jar | +50% attack | battle questions give 3 s, not 5 | Empty. It wants to be full. |
+| 75 | Hollow bell | all healing × 2 | ground never heals you | It rings with no sound. |
+| 76 | Glass lantern | double damage | half health | Bright, and very easy to break. |
+| 77 | Whispering map | the whole area is shown | chests cost 50% more letters | It tells you everything, and asks a little too much. |
+| 78 | Hush stone | foes can't use their other move | nor can you | A hush moth's egg, cold as a coin. |
+| 79 | Unwritten page | +2% attack for every foe beaten this run, with no limit | the fog clock runs 30% faster | Pages fill. So does the fog. |
 
 ### 5.7 Echo (6), purple: a later phase
 From the Collector's broken jars in tier 3 and later. Taking one **turns every copy of its partner into it**.
 | # | Item | Replaces | What it does | Lore note |
 |---|---|---|---|---|
-| 81 | Echo of the pebble | Pebble charm | every 5th hit does +60% | The pebble, remembered wrongly, and better. |
-| 82 | Echo of the feather | Lucky feather | a dodge sends the hit back | The gull remembered its call, and now it shouts. |
-| 83 | Echo of the kettle | Kettle | heal 2% for each foe still left in the area | The kettle whistles for everyone still out there. |
-| 84 | Echo of the scarf | Muffle scarf | after 6 s untouched, your next hit does +100% | Mae's scarf, knitted in a jar. Tighter. |
-| 85 | Echo of the firefly | Firefly jar | fireflies stop biting: each heals 1% every 2 s, and from 3, they light secrets near you | Let it go, and it comes back brighter. |
-| 86 | Echo of the tinder | Tinder pouch | hits no longer set burning by chance, but held moves always do, and burns last 3 × longer | One spark, kept a long time. |
+| 80 | Echo of the pebble | Pebble charm | every 5th hit does +60% | The pebble, remembered wrongly, and better. |
+| 81 | Echo of the feather | Lucky feather | a dodge sends the hit back | The gull remembered its call, and now it shouts. |
+| 82 | Echo of the kettle | Kettle | heal 2% for each foe still left in the area | The kettle whistles for everyone still out there. |
+| 83 | Echo of the scarf | Muffle scarf | after 6 s untouched, your next hit does +100% | Mae's scarf, knitted in a jar. Tighter. |
+| 84 | Echo of the firefly | Firefly jar | fireflies stop biting: each heals 1% every 2 s, and from 3, they light secrets near you | Let it go, and it comes back brighter. |
+| 85 | Echo of the tinder | Tinder pouch | hits no longer set burning by chance, but held moves always do, and burns last 3 × longer | One spark, kept a long time. |
 
 ### 5.8 Relics (the one-button equipment, decision 10)
 The plan's six (Brazier flask, Storm bottle, Fog bell, Muffle whistle, Hourglass, Rope), plus two:
@@ -932,7 +931,7 @@ Waystone**.
 **Shared, across areas:**
 - **The guardians**: the Tide leviathan's walking form and the Geode warden are new; the others reuse raid art.
 - **Characters**: Hollin, Lark and Wick (Muffles, in the Muffle style); the Word Collector himself (plan 8).
-- **Item icons**: 86 at 16 × 16, plus 32 × 32 card pictures; relic icons.
+- **Item icons**: 85 at 16 × 16, plus 32 × 32 card pictures; relic icons.
 - **Story pages** (if W6): one small page picture per page, and the Item book tab.
 - **Village**: Kip's map board, the jar lanterns, the area souvenirs (7.4), the bigger cove bell, Lark in the tavern.
 - **Fishing**: the lost-thing catches (message bottle, seed packet, potter's stamp, watchman's whistle, miner's lamp,
