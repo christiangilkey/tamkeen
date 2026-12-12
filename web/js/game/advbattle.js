@@ -27,7 +27,7 @@ import * as battlemap from "./battlemap.js";
 import { matchup } from "./data.js";
 import { inside, HIT_UP, WAVE_S, SHOW_S } from "./crowdbattle.js";
 import { bossMove } from "./raid.js";
-import { AREA_FOES, FOES, GUARDIANS, foeCost, foeMove, makingShare } from "./advfoes.js";
+import { AREA_FOES, FOES, GUARDIANS, foeCost, foeMove, makingShare, rollElite } from "./advfoes.js";
 import * as FM from "./advfoemoves.js";
 import * as IT from "./advitems.js";
 import { AREAS, dressMap, pickVariant } from "./advareas.js";
@@ -446,7 +446,7 @@ function walkTo(a, f, to, h, share = 1) {
   const info = statsOf(f);
   if (f.rootUntil > a.inst.time) return false; // (rooted by an item: it can't move)
   const ground = a.hazard && HZ.hazardAt ? HZ.hazardAt(a.hazard, f.x, f.y) : null;
-  const top = LB.speedOf(info.spd) * (info.speed || 0.7) * share * h * (f.slowUntil > a.inst.time ? f.slowK : 1) * (ground && ground.speed ? ground.speed : 1);
+  const top = LB.speedOf(info.spd) * (info.speed ?? 0.7) * share * h * (f.slowUntil > a.inst.time ? f.slowK : 1) * (ground && ground.speed ? ground.speed : 1);
   const d = dist(f, to);
   if (d < 1) return true;
   const u = unit(to.x - f.x, to.y - f.y), s = Math.min(top, d);
@@ -525,6 +525,9 @@ function foeThink(a, f, h, events) {
   if (f.state === "wander") {
     if (d < (f.guardian ? 600 : AGGRO) && a.inst.time >= a.until.unseen) { f.state = "chase"; f.path = null; return; }
     if (d > 900) return; // (far off: it waits, and costs nothing)
+    const idle = FM.ROLES[info.role] && FM.ROLES[info.role].idle; // (a role's own way of waiting: asleep, a statue)
+    if (idle && idle(foeCtx(a, f, { d }), h) === true) return;
+    if (info.rooted) return; // (it never walks: a turret, a maw)
     if (!f.wanderTo || a.inst.time >= f.wanderAt) {
       f.wanderAt = a.inst.time + 3 + a.rand() * 3;
       const r = 20 + a.rand() * 60, ang = a.rand() * Math.PI * 2;
@@ -682,7 +685,8 @@ function zonesTick(a, h, events) {
     if (!m || m.fainted || m.air || m.under) continue;
     if (!inside(z, m, a)) continue;
     z.hit = true;
-    if (f) events.push(...hitMe(a, f, z));
+    const zm = moveOf(z.move);
+    if (f && !(zm && zm.power === 0)) events.push(...hitMe(a, f, z)); // (a move of no power: a ring, a banner planted, a call; it never taps)
   }
   a.zones = a.zones.filter((z) => (z.kind === "orb" ? !z.hit && z.t < z.warn + z.life : z.t < z.warn + (z.kind === "ring" || z.kind === "sweep" ? WAVE_S : 0) + SHOW_S));
 }
@@ -1061,7 +1065,7 @@ export function nearThing(a) {
   }
   if (!best) return null;
   if (best.kind === "satchel") {
-    const letters = Math.round(A.satchelCost(fog(a)) * IT.costMult(a.run.items));
+    const letters = best.free ? 0 : Math.round(A.satchelCost(fog(a)) * IT.costMult(a.run.items)); // (a secret's prize: a real card, no letters)
     if (IT.seesInside(a.run.items) && !best.holds) best.holds = IT.rollChest("satchel", a.rand, a.run.items); // (the Fog lantern sees inside)
     return { thing: best.id, kind: "satchel", letters, cards: A.SATCHEL_CARDS, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null };
   }
@@ -1246,10 +1250,11 @@ function director(a, h) {
   const awake = a.foes.filter((f) => !f.leave).length;
   a.points += h * 0.9 * (1 + 0.4 * fog(a)) * (awake < 4 ? 2 : 1); // (a quiet map fills up sooner)
   if (awake >= MAX_FOES) { a.points = Math.min(a.points, 40); return; }
-  const kind = a.nextKind || (a.nextKind = pickFoe(a));
-  const cost = foeCost(kind);
+  if (!a.nextKind) { a.nextKind = pickFoe(a); a.nextElite = rollElite ? rollElite(a.rand, fog(a), a.nextKind) : null; } // (a Fog crown now and then, once the fog is thick)
+  const kind = a.nextKind, elite = a.nextElite || null;
+  const cost = foeCost(kind, !!elite);
   if (a.points < cost) return;
-  if (spawn(a, kind)) { a.points -= cost; a.nextKind = null; }
+  if (spawn(a, kind, false, null, elite)) { a.points -= cost; a.nextKind = null; a.nextElite = null; }
 }
 
 function end(a, won, events) {
@@ -1292,7 +1297,8 @@ function foeView(a, f) {
   const k = f.slide ? clamp(f.slide.t / SLIDE_S, 0, 1) : 1, e = k * (2 - k); // eased: fast, then settling
   const x = f.slide ? f.slide.x0 + (f.x - f.slide.x0) * e : f.x, y = f.slide ? f.slide.y0 + (f.y - f.slide.y0) * e : f.y;
   return { id: f.id, kind: f.kind, boss: g ? g.boss : null, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
-           level: f.level, elite: f.elite || null, hidden: !!f.hidden, mark: f.mark || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
+           level: f.level, elite: f.elite || null, tint: f.elite && FM.ELITES[f.elite] && FM.ELITES[f.elite].look ? FM.ELITES[f.elite].look.tint || null : null,
+           hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / LEAVE_S, 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
            moving: !f.act && !f.leave && f.state === "chase", act: f.act ? { kind: f.act.kind, t: clamp(f.act.t / f.act.dur, 0, 1), warnEnd: f.act.warn ? f.act.warn / f.act.dur : 0.8, move: f.act.move } : null };
 }

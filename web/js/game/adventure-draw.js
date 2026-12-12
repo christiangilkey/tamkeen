@@ -231,6 +231,8 @@ export function advDrawer({ ctx, want, bossFrame }) {
     if (f.leaving && f.making && !leaveArt) { burst(f, now); return; }
     ctx.save();
     if (f.leaving) ctx.globalAlpha = leaveArt ? Math.min(1, (1 - f.leaveT) / 0.3) : 1 - f.leaveT;
+    else if (f.mark === "faded") ctx.globalAlpha = 0.35 + 0.1 * Math.sin(now / 160); // (a Dusk crown between its attacks)
+    if (f.mark === "statue" && !f.leaving) ctx.filter = "grayscale(1) brightness(0.8)"; // (a gargoyle keeping still)
     shadow(x, y, size * 0.32);
     const warnEnd = f.act ? f.act.warnEnd || 0.8 : 0;
     const warning = !!f.act && f.act.t < warnEnd;
@@ -252,7 +254,7 @@ export function advDrawer({ ctx, want, bossFrame }) {
     if (f.hurt && !f.leaving) { ctx.fillStyle = "rgba(255, 255, 255, .35)"; ctx.beginPath(); ctx.arc(x, y - size / 2 - lift, size * 0.3, 0, Math.PI * 2); ctx.fill(); }
     if (f.dizzy) stars(x, y - size - lift + 4, now);
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - size - lift + 6, 3, 4); }
-    if (f.elite && !f.leaving) crown(x, y - size - lift - (f.engaged ? 8 : 2), now);
+    if (f.elite && !f.leaving) crown(x, y - size - lift - (f.engaged ? 8 : 2), now, f.tint);
     if (f.mark && !f.leaving) mark(f, x, y - lift, size, now);
     if (f.engaged && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
   }
@@ -263,12 +265,12 @@ export function advDrawer({ ctx, want, bossFrame }) {
     ctx.fillStyle = R64.greyDark; ctx.beginPath(); ctx.ellipse(x, y - 2, 8, 3 + b, 0, Math.PI, 0); ctx.fill();
   }
   /** A Fog-crowned (elite) foe: three violet points over its head, glowing. */
-  function crown(x, y, now) {
+  function crown(x, y, now, tint = null) {
     const art = want("adventure/fx/elite_crown.png"); // (16x8 frames side by side, when drawn)
     if (art) { const nf = Math.max(1, Math.round(art.width / 16)); ctx.drawImage(art, (Math.floor(now / FRAME) % nf) * 16, 0, 16, 8, x - 8, y - 8, 16, 8); return; }
     const g = 0.6 + 0.4 * Math.sin(now / 200);
     ctx.fillStyle = R64.ink; ctx.fillRect(x - 6, y - 3, 13, 3);
-    ctx.fillStyle = rgba(R64.violet, g);
+    ctx.fillStyle = rgba(tint || R64.violet, g); // (the crown's element: ember gold, tide pale teal...)
     ctx.fillRect(x - 5, y - 2, 11, 1);
     for (const dx of [-5, 0, 5]) ctx.fillRect(x + dx, y - (dx ? 4 : 6), 1, dx ? 2 : 4);
   }
@@ -284,6 +286,11 @@ export function advDrawer({ ctx, want, bossFrame }) {
       const sx = x + (f.face > 0 ? 1 : -1) * Math.round(size * 0.42);
       ctx.fillStyle = R64.ink; ctx.fillRect(sx - 2, y - Math.round(size * 0.7), 4, Math.round(size * 0.55));
       ctx.fillStyle = R64.grey; ctx.fillRect(sx - 1, y - Math.round(size * 0.7) + 1, 2, Math.round(size * 0.55) - 2);
+    } else if (f.mark === "guarded") { // (the Collector while a jar stands: a ring of ink round him)
+      ctx.strokeStyle = rgba(R64.violet, 0.5 + 0.3 * Math.sin(now / 180)); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(x, y - size * 0.45, size * 0.55, size * 0.6, 0, 0, Math.PI * 2); ctx.stroke();
+    } else if (f.mark === "burrowed") {
+      ctx.fillStyle = R64.inkPool; ctx.beginPath(); ctx.ellipse(x, y - 1, 8, 3, 0, 0, Math.PI * 2); ctx.fill();
     } else if (f.mark === "banner") {
       const bx = x - Math.round(size * 0.3), top = y - size - 6, wave = Math.round(Math.sin(now / 200));
       ctx.fillStyle = R64.ink; ctx.fillRect(bx, top, 1, size);

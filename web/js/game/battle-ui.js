@@ -591,6 +591,9 @@ function adventureBlock(vocab, close) {
     on.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48);
     g.prepend(on);
   }
+  const book = tile({ pic: "", name: "Item book", sub: "Everything your runs have found", open: async () => { const { openItemBook } = await import("./advbook-ui.js"); openItemBook(getGame()); } });
+  book.querySelector(".gs-tile-pic").innerHTML = lineIcon("book", 40); // (no pixel book icon yet: the line one)
+  g.append(book);
   b.append(g);
   return b;
 }

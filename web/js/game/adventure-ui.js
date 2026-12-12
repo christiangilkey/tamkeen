@@ -20,6 +20,8 @@ import { recordRun as bookRun } from "./advbook.js";
 import { pondOpen } from "./fishing.js";
 import * as L from "./advlore.js";
 import { relicById } from "./advitems.js";
+import { itemCard, itemPic } from "./advbook-ui.js";
+import { SECRET_LINES } from "./advsecrets.js";
 import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
@@ -52,6 +54,8 @@ const STYLE = `
 .adv-ico { width: 16px; height: 16px; image-rendering: pixelated; vertical-align: -3px; }
 .adv-end-list .adv-ico { margin-right: 4px; }
 .adv-ico.big { width: 32px; height: 32px; flex: none; }
+.adv-say.has-card { white-space: normal; width: min(320px, calc(100% - 24px)); padding: 10px 14px; border-radius: 16px; background: #2e222f; text-align: start; }
+.adv-say.has-card .adv-card { border: 0; margin: 0; padding: 0; background: none; }
 .adv-say.has-ico:not([hidden]) { display: flex; align-items: center; gap: 8px; text-align: start; }
 .adv-bag { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 1px 3px; vertical-align: -3px; }
 .adv-bag small { font-size: .75em; margin-left: -1px; }
@@ -127,6 +131,7 @@ export async function chooseDoor(vocab, run) { // (exported for the phone checks
   const game = getGame();
   const opts = openOpts(game);
   const { doors, sealed } = AR.doorsFor({ ...run, tier: A.runTier(run) }, Math.random, opts);
+  if (sealed) { run.sealedShown = true; game.advRun = A.cleanRun(run); saveGame(); } // (the sealed door: once a run, taken or not)
   if (!doors.length && !sealed) { // (no road on: the Archive is behind us, or every road on is still locked by its fishing spot)
     run.stage = "over"; run.won = true; endRun(run);
     toast(run.area === "archive" ? t("The run is won: the fog lifts here.") : t("The roads on are still deep in fog: open more fishing spots to walk them."));
@@ -261,7 +266,14 @@ function makeHud(a) {
     relic.style.top = `${Math.max(0, bottom - line.offsetHeight - relic.offsetHeight - 14)}px`;
   }
   let shown = "", near = null, dock = null, sayTimer = 0, stopped = false;
-  const speak = (text, ms = 1800, icon = null) => { say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  /** A found item's card for a moment (advbook-ui.js: its name, tier, what it does, its lore line). */
+  const showCard = (id) => {
+    const c = itemCard(id, { fresh: true });
+    c.classList.add("adv-card");
+    say.replaceChildren(c); say.classList.add("has-card"); say.hidden = false;
+    clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; say.classList.remove("has-card"); }, 3200);
+  };
+  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
   btn.onclick = () => use();
   async function use() {
@@ -300,15 +312,18 @@ function makeHud(a) {
     for (const e of list || []) {
       switch (e.kind) {
         case "letters": sfx("tick"); break;
-        case "item": { const it = A.itemById(e.item); if (it) speak(t("{0}: {1}", t(it.name), t(it.text)), 2600, itemIcon(e.item, true)); sfx("lucky"); break; }
+        case "item": { const it = A.itemById(e.item); if (it) showCard(e.item); sfx("lucky"); break; }
         case "satchel": sfx("surprise"); break;
         case "waystone": speak(t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;
         case "nest": sfx("surprise"); break;
-        case "secret-near": speak(e.what === "tunnel" ? t("Thornhogs guard these brambles. Beat them to clear the way.") : e.what === "falls" ? t("The water sounds hollow behind the falls.") : t("A Puffcap keeps this fairy ring. Beat it and the ring is yours."), 2600); break;
-        case "secret": speak(e.what === "tunnel" ? t("The brambles wither: a satchel was hidden inside!") : e.what === "falls" ? t("A cave behind the falls! A satchel waits at its mouth.") : t("The fairy ring glows: stand in it to heal."), 2600); sfx("surprise"); break;
+        case "secret-near": if (SECRET_LINES[e.what]) { speak(t(SECRET_LINES[e.what].near), 2600); break; } speak(e.what === "tunnel" ? t("Thornhogs guard these brambles. Beat them to clear the way.") : e.what === "falls" ? t("The water sounds hollow behind the falls.") : t("A Puffcap keeps this fairy ring. Beat it and the ring is yours."), 2600); break;
+        case "secret": if (SECRET_LINES[e.what]) { speak(t(SECRET_LINES[e.what].open), 2600); sfx("surprise"); break; } speak(e.what === "tunnel" ? t("The brambles wither: a satchel was hidden inside!") : e.what === "falls" ? t("A cave behind the falls! A satchel waits at its mouth.") : t("The fairy ring glows: stand in it to heal."), 2600); sfx("surprise"); break;
         case "guardian": { const g = GUARDIANS[AB.guardianKey(a.area)]; speak(g ? t("{0} has come!", t(g.name)) : t("The guardian has come!"), 2200); break; }
         case "dizzy": speak(t("It hit a tree: dizzy!"), 1200); break;
+        case "secret-step": if (SECRET_LINES[e.what] && SECRET_LINES[e.what].step) speak(t(SECRET_LINES[e.what].step), 1600); sfx("tick"); break;
+        case "secret-wrong": if (SECRET_LINES[e.what] && SECRET_LINES[e.what].wrong) speak(t(SECRET_LINES[e.what].wrong), 1600); sfx("surprise"); break;
+        case "say": if (e.text) speak(t(e.text), e.flee ? 3200 : 2400); break; // (a guardian's line: a new phase, the Collector fleeing)
         case "card-fast": speak(t("Too quick to count: take a moment with each card."), 2000); break;
         case "dodged": speak(t("Dodged!"), 800); break;
         case "shrugged": speak(t("Shrugged off!"), 800); break;
@@ -351,10 +366,7 @@ function makeHud(a) {
       const ico = relic.querySelector(".adv-relic-ico");
       if (ico.dataset.id !== rl.id) { // (its icon, or nothing until it is drawn: the name is beside it)
         ico.dataset.id = rl.id;
-        const img = h(`<img class="adv-ico" alt="" width="16" height="16">`);
-        img.addEventListener("error", () => img.remove(), { once: true });
-        img.src = `game-art/adventure/items/${rl.id}.png`;
-        ico.replaceChildren(img);
+        ico.replaceChildren(itemPic(rl.id, false));
       }
       relic.querySelector(".adv-relic-txt").textContent = wait > 0 ? t("{0} s", wait) : t(rl.name);
       relic.setAttribute("aria-label", wait > 0 ? t("{0}: ready in {1} s", t(rl.name), wait) : t("Use {0}: {1}", t(rl.name), t(rl.text)));
