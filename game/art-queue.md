@@ -60,14 +60,14 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 | 6 relics, 16 px + 32 px | adv-items | done (de5609ac6) |
 | 6 Fog-touched items | adv-items | done (dd397db68) |
 | 5 Echo items | adv-items | done (2e68d41c2) |
-| HUD: letter counter, fog clock (7 frames), Item book button | adv-items | drawing |
+| HUD: letter counter, fog clock (7 frames), Item book button | adv-items | done (3a127646a) |
 
 ## 3. Lantern bay shore
 
 | Piece | Team | Status |
 |---|---|---|
 | Foes brief: game/adventure-foes-art-brief.md (55c8cd22f), section 1; 22 frames each (idle 4, move 4, warn 3, attack 4, hurt 2, leave 5) | | |
-| lampshell (32), tide_jelly (32), fog_gull (32) | adv-foes | waiting |
+| lampshell (32), tide_jelly (32), fog_gull (32) | adv-foes | drawing |
 | Makings: jar_keeper (48), hush_moth (32), wax_seal (48) + wax_seal_small + wax_drip | adv-foes | waiting |
 | Tide leviathan (96 px): idle, attack, hit, faint (brief section 9) | adv-foes | waiting |
 | Ground tiles, props, landmark, hazard (the tide line), effects (areas brief section 1) | adv-areas | waiting |
