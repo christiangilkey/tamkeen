@@ -10,7 +10,9 @@
 //   foes       an area of one kind only (all 35): health lost for each one beaten, and seconds to beat each
 //   elites     the same areas with every foe crowned (each crown in turn): health lost a minute
 //   guardians  the team woken at the Waystone at full health: share of guardians beaten, the time it took, team health
-//              left; the Word Collector last
+//              left and lost a minute (all fights); the Word Collector last. --only archive,shore plays only those.
+//
+// --break plays with the prototype breakable_props on. --right 0.8 sets the share of cards answered right (95% unless given).
 //
 // The player is the same "fighter" as adventure-sim.mjs: walks to the nearest foe and fights, 95% of cards right.
 
@@ -26,7 +28,10 @@ const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number
 const PER_AREA = flag("--items", 3.5); // items carried in for each area cleared before (the plan, 12: 12-18 by the Archive)
 const EXPLORE = flag("--explore", 200); // s of exploring an area before the Waystone (about 5 minutes with cards and walking)
 const CAMP = flag("--camp", 0.5);       // the share of players who pay the camp fire's 5 cards (a full heal) between areas
-const MODE = args[0] || "all", RUNS = Number(args[1]) || 20, SECONDS = Number(args[2]) || 150, DT = 1 / 30, RIGHT = 0.95;
+const BREAK = (() => { const i = args.indexOf("--break"); if (i < 0) return false; args.splice(i, 1); return true; })(); // (prototype "breakable_props")
+const RIGHT = flag("--right", 0.95);       // the share of cards answered right
+const ONLY = (() => { const i = args.indexOf("--only"); return i >= 0 ? args.splice(i, 2)[1].split(",") : null; })(); // (guardians: only these areas)
+const MODE = args[0] || "all", RUNS = Number(args[1]) || 20, SECONDS = Number(args[2]) || 150, DT = 1 / 30;
 const ORDER = ["shore", "willow", "ember", "storm", "grotto", "mistmere", "dungeon", "fort", "mines", "archive"];
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 const me = (a) => a.inst.mine[a.inst.me];
@@ -38,7 +43,7 @@ const TIER = { shore: 0, willow: 0, ember: 1, storm: 1, grotto: 2, mistmere: 2, 
 const fogAt = (t) => A.fogOf(5 * t, 1, t);
 function newRun(seed, area, cleared) {
   const rand = rng(seed);
-  const a = AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: true, run: { cleared, minutes: 5 * cleared } });
+  const a = AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: true, run: { cleared, minutes: 5 * cleared }, breakProps: BREAK });
   const ir = rng(seed ^ 0x17e5);
   for (let i = 0; i < Math.round(PER_AREA * cleared); i++) AB.addItem(a, IT.rollChest("satchel", ir, a.run.items)[0]);
   return a;
@@ -68,7 +73,7 @@ function fight(a, seed, secs, until = () => false) {
 const sum = (runs, k) => runs.reduce((s, r) => s + r[k], 0);
 
 function areas({ elite = null } = {}) {
-  for (const area of ORDER) {
+  for (const area of ORDER.filter((x) => !ONLY || ONLY.includes(x))) {
     const cleared = TIER[area];
     const runs = [];
     for (let k = 0; k < RUNS; k++) {
@@ -125,7 +130,8 @@ function guardians() {
     }
     const won = runs.filter((r) => r.won);
     console.log(JSON.stringify({ area, guardian: GUARDIANS[area] ? GUARDIANS[area].name : "?", fog: fogAt(cleared).toFixed(2), beaten: pct(won.length / RUNS),
-      "time (s)": won.length ? (sum(won, "time") / won.length).toFixed(0) : "-", "health left": won.length ? pct(sum(won, "left") / won.length) : "-" }));
+      "time (s)": won.length ? (sum(won, "time") / won.length).toFixed(0) : "-", "health left": won.length ? pct(sum(won, "left") / won.length) : "-",
+      "health lost a minute": pct(sum(runs, "dmg") / Math.max(1e-9, sum(runs, "time") / 60)), "fight (s), all": (sum(runs, "time") / RUNS).toFixed(0) }));
   }
 }
 
