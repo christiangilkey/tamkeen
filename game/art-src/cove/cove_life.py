@@ -374,6 +374,50 @@ def lane_muffles():
             plan_of(f"{name}_{f + 1}", h_frame(name, view, step, act))
 
 
+# ==================================================================================================== C. washing that flaps
+# cove_houses.laundry() again, with the cloths blown sideways: each row of a cloth moves by how far it hangs below the
+# rope (the pegged top stays put, the hem moves most). Frame 1 is the old laundry.png unchanged; frame 2 a breath of
+# wind, frame 3 a gust. Played 1, 2, 3, 2 it sways. The posts, rope, pegs and shadow never move.
+def laundry_frame(sway):
+    p = Plan(46, 26)
+    for x in (2, 42):
+        for y in range(2, 24):
+            p.shade(x, y, PLANK, 6 - (h(x, y) % 6 == 0)); p.shade(x + 1, y, PLANK, 3)
+        p.shade(x, 1, PLANK, 7); p.shade(x + 1, 1, PLANK, 5)
+
+    def sag(x):
+        return 4 + round(3 * math.sin(math.pi * (x - 4) / 38))
+    for x in range(4, 42):
+        p.shade(x, sag(x), ch.ROPE, 3 if x % 3 else 2)
+
+    def cloth(x0, x1, depth, pal, top, s, room):
+        yc = sag((x0 + x1) // 2) + 1
+        for x in range(x0, x1 + 1):
+            y0 = sag(x) + 1
+            fold = (x - x0) % 3
+            for y in range(y0, y0 + depth - (h(x, 0, s) % 2)):
+                rel = (x - x0) / max(1, x1 - x0)
+                k = top + (1 if rel < 0.25 else -1 if rel > 0.8 else 0) - (1 if fold == 2 else 0) - (1 if y > y0 + depth - 3 else 0)
+                dx = math.floor(sway * min(1, max(0, y - yc) / 9) + 0.5)    # the hem blows furthest (by row, so no holes)
+                p.shade(min(x + dx, x1 + room), y, pal, k + max(-1, min(1, fleck(x, y, s))) * (h(x, y, s) % 2))
+        for x in range(x0, x1 + 1, 4):
+            p.shade(x, sag(x), ch.CANVAS, 6)                     # a peg
+    cloth(7, 13, 8, ch.CANVAS, 4, 101, 1)                      # (room: how far past its edge it may blow and still
+    cloth(16, 27, 11, ch.TEAL, 4, 102, 1)                      #  keep an outline between it and the next)
+    cloth(30, 34, 6, ch.CLOTH, 4, 103, 0)
+    cloth(36, 39, 5, ch.HAY, 5, 104, 1)
+    p.outline()
+    p.ground_shadow(2, 44, 24, rows=2)
+    return p
+
+
+def laundry():
+    """laundry_1..3: still, a breath of wind, a gust (46 x 26 each; the sheet is 138 x 26)."""
+    for k, sway in enumerate((0, 1, 2)):
+        p = laundry_frame(sway)
+        p.write(f"laundry_{k + 1}")
+
+
 
 if __name__ == "__main__":
     for job in sys.argv[1:] or ["gull"]:
