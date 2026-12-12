@@ -250,3 +250,16 @@ test("an area of every foe kind plays a minute without error, never more than 8 
     assert.ok(alive(a).length <= AB.MAX_FOES, `${kind}: at most ${AB.MAX_FOES} awake`);
   }
 });
+
+test("elites: a Grove crown never heals a guardian (no ring beside one; the commons by it still mend)", () => {
+  const rings = [], time = { t: 0 };
+  const guard = { id: 1, guardian: "grotto", x: 100, y: 100, hp: 500, max: 1000 }, ink = { id: 2, x: 130, y: 100, hp: 10, max: 40 };
+  const f = { id: 3, elite: "grove", x: 110, y: 100, hp: 50, max: 50 }, foes = [guard, ink, f];
+  const api = { get time() { return time.t; }, foes: () => foes, ring: (...r) => rings.push(r) };
+  FM.ELITES.grove.tick({ f, api });
+  assert.equal(rings.length, 0, "no ring beside a guardian");
+  assert.equal(guard.hp, 500, "the guardian is not healed");
+  assert.ok(ink.hp > 10, "the inkling beside it mends");
+  foes.shift(); time.t = 5; FM.ELITES.grove.tick({ f, api });
+  assert.equal(rings.length, 1, "with no guardian near, the ring is laid as before");
+});

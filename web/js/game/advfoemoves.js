@@ -520,9 +520,15 @@ export const ELITES = {
       if (f.act && f.act.move !== "spark_chain" && !s.chainDue) s.chainDue = api.time + (f.act.dur - f.act.t) + 0.1;
       if (s.chainDue && !f.act && api.time >= s.chainDue) { s.chainDue = 0; const keep = f.nextAt; f.nextAt = 0; api.attack("spark_chain"); f.nextAt = Math.max(keep, f.nextAt); }
     } },
-  /** Heals the foes near it. */
+  /** Heals the foes near it: a moss ring at its feet. Never a guardian: 3% of a guardian's health a second outheals the
+   *  player (the items team's run sim: a Geode warden held at full for 5 minutes), so near an awake guardian it lays no ring
+   *  and mends only the common foes beside it. */
   grove: { ...BASE, name: "Grove-crowned", look: { tint: "#9cdb43" },
-    tick(ctx) { every(ctx, "ringAt", 4, () => ctx.api.ring(ctx.f.x, ctx.f.y - HIT_UP, 90, 4, 3)); } },
+    tick(ctx) {
+      const { f, api } = ctx, R = 90, near = (o) => Math.hypot(o.x - f.x, o.y - f.y) < R;
+      if (!api.foes().some((o) => o.guardian && Math.hypot(o.x - f.x, o.y - f.y) < R + 80)) { every(ctx, "ringAt", 4, () => api.ring(f.x, f.y - HIT_UP, R, 4, 3)); return; }
+      every(ctx, "mendAt", 1, () => { for (const o of api.foes()) if (!o.guardian && o.hp < o.max && near(o)) o.hp = Math.min(o.max, o.hp + o.max * 0.03); });
+    } },
   /** Throws a fifth of each hit back at the creature (never through the shield). */
   stone: { ...BASE, name: "Stone-crowned", look: { tint: "#c7cfcc" },
     hurt(ctx) { if (ctx.dmg > 0 && !ctx.burn) ctx.api.hurtMe(ctx.dmg * 0.2, { element: "stone" }); } },
