@@ -412,6 +412,38 @@
 [Tolly | cove, by the long house | adventure, before adv seen-storm | ringing the hand bell] "On the moor there is a big bell. A BIG bell! Ding!"  #cove-50
 [Tolly | cove, by the long house | adv seen-storm | polishing the hand bell] "You saw the big bell? Is it bigger than me? DING!"  #cove-51
 
+## Cove: Gus
+[Gus | cove, the inlet sand | morning | casting from the sand] "Morning! The fish wake up early. So do I."  #cove-52
+[Gus | cove, the inlet sand | day | watching his line] "Shh. The fish can hear you. Maybe."  #cove-53
+[Gus | cove, the inlet sand | afternoon | counting his catch] "Three small fish. One big gull. The gull wins."  #cove-54
+[Gus | cove, the inlet sand | evening | packing up his line] "The tide is coming in. Time to go home."  #cove-55
+[Gus | cove, the inlet sand | any | looking at Dory's boathouse] "Dory makes the boats. I like the sand."  #cove-56
+[Gus | cove, the inlet sand | any | shooing a gull] "The sea is calm. The gulls are not."  #cove-57
+[Gus | cove, the inlet sand | under 1000 | looking at the dark lighthouse] "No light on the rocks at night. I fish by day only."  #cove-58
+[Gus | cove, the inlet sand | words 1000 | looking at the lit lighthouse] "The light is back! Now I can fish at night too."  #cove-59
+
+## Cove: Hettie
+[Hettie | cove, the lanes | morning | setting off with her basket] "To the well, then the mill. Busy, busy!"  #cove-60
+[Hettie | cove, the lanes | any | carrying her basket] "Bread from the mill, water from the well."  #cove-61
+[Hettie | cove, the lanes | any | showing a shell] "A shell from the beach. For the soup? No, for the window."  #cove-62
+[Hettie | cove, the lanes | afternoon | resting her basket] "My basket is heavy today. A good heavy."  #cove-63
+[Hettie | cove, the lanes | evening | going home] "Home now. The basket is empty. My feet are tired."  #cove-64
+[Hettie | cove, the lanes | any | calling to the children] "Children! Not so close to the well!"  #cove-65
+
+## Cove: Moss
+[Moss | cove, by the well | any | playing hide and seek] "Pebble! Your turn! Hide!"  #cove-66
+[Moss | cove, by the well | any | holding up a shell] "I found a shell! It is a boat for a crab."  #cove-67
+[Moss | cove, by the well | day | counting with eyes shut] "One, two... ten! Ready or not, here I come!"  #cove-68
+[Moss | cove, by the well | any | pretending to ring a bell] "When I am big, I will ring Tolly's bell. DING!"  #cove-69
+[Moss | cove, by the well | evening | not wanting to go home] "One more game? Please? Just one!"  #cove-70
+
+## Cove: Pebble
+[Pebble | cove, by the well | any | hiding behind the well] "Moss can't find me. I'm behind the well! Oops."  #cove-71
+[Pebble | cove, by the well | any | peering into the well] "Shh! Is that a frog in the well?"  #cove-72
+[Pebble | cove, by the well | any | waving at a gull] "Moss, look! A gull! It took my bread!"  #cove-73
+[Pebble | cove, by the well | day | playing boats] "I'm the boat, you're the sea! Splash!"  #cove-74
+[Pebble | cove, by the well | evening | waving goodbye] "Mum is calling. Bye, well! Bye, Moss!"  #cove-75
+
 ## Village gate (Adventure): Bix
 [Bix | gate, by the village gate | any | watching the road] "Going out? The fog is out there. I'll watch the road."  #gate-1
 [Bix | gate, by the village gate | any | lighting a lantern] "Go on. I'll keep the lantern lit until you're back."  #gate-2

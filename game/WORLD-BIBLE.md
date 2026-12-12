@@ -878,6 +878,10 @@ Collector**, **places** (the Adventure areas it talks about).
   plant had a name; the fog took the names and Clem moved to the cove with the seeds. *Wants:* every flower's name
   back (the name garden arc). *Voice:* talks to the flowers, starts names and can't finish them ("Its name is...").
   *The fog:* sad, patient: "Slowly, slowly." *Places:* Willow falls.
+- **The livelier cove** (the owner's Decision 5, 2026-12-12; prototype `cove_life`): **Gus** (shorefisher), an easy-going
+  old fisher on the inlet sand by Dory's boathouse, who loses more fish to the gulls than to the sea; **Hettie** (basket), who walks
+  the lanes to the well, the mill and the beach and keeps an eye on the children; **Moss** and **Pebble** (child1, child2), two
+  small Muffles born after the fog, who play hide and seek by the well and want to ring Tolly's bell one day. Lines cove-52 to 75.
 - **Tolly** (bell-ringer). *Who:* the cove's town crier, excited by everything. *Past:* inherited a small hand bell
   from the moor's watchmen, who rang the big bell on Stormwatch tarn to name the storms. *Wants:* a BIG bell (the big
   bell arc). *Voice:* "Ding!", news, CAPITALS. *The fog:* rings the bell at it. *Places:* Stormwatch tarn.

@@ -5,6 +5,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { ADV_FOLK, FOLK, GLYPH_COUNT, LINES, glyphsFor, knownKeys, lineFor, lineWords, readLine } from "../../web/js/game/muffles.js";
+// (the livelier cove's new Muffles, prototype cove_life: their lines are written before muffles.js places them)
+const COVE_LIFE = ["shorefisher", "basket", "child1", "child2"];
 import { STATIONS } from "../../web/js/game/yard.js";
 import { LANGUAGE_CODES } from "../../web/js/languages.js";
 
@@ -97,7 +99,7 @@ test("the Muffle script: one entry a line, each with an id, a place, who and whe
   const { ARCS } = await import("../../web/js/game/quests.js");
   const arcs = new Set(ARCS.map((a) => a.id)); // ("after <arc>": a story arc of the Muffles' quests)
   const ids = new Set();
-  const folk = new Set([...FOLK.map((f) => f.id), ...ADV_FOLK.map((f) => f.id), "elder"]);
+  const folk = new Set([...FOLK.map((f) => f.id), ...ADV_FOLK.map((f) => f.id), "elder", ...COVE_LIFE]);
   for (const e of SCRIPT) {
     assert.ok(/^[a-z0-9]+(-[a-z0-9]+)*-\d+$/.test(e.id) && !ids.has(e.id), `${e.id}: a new id`);
     ids.add(e.id);
@@ -146,7 +148,7 @@ test("the owner's file game/muffle-lines.txt and the game's muffle-script.js say
   assert.deepEqual(m.news.map((n) => `line ${n.row}: ${n.why}`), [], "rows waiting for their translations");
   assert.deepEqual(m.gone, [], "lines deleted from the file are still in the game: sync");
   assert.deepEqual(m.script, SCRIPT, "who, where, when and what they're doing as the file says, in its order: sync");
-  for (const id of Object.keys(NAMES)) assert.ok(FOLK.some((f) => f.id === id) || ADV_FOLK.some((f) => f.id === id), `${id}: a Muffle`);
+  for (const id of Object.keys(NAMES)) assert.ok(FOLK.some((f) => f.id === id) || ADV_FOLK.some((f) => f.id === id) || COVE_LIFE.includes(id), `${id}: a Muffle`);
   const day = SCRIPT.filter((e) => /\bday\b/.test(e.when));
   assert.ok(day.length > 0);
   const { fits } = await import("../../web/js/game/muffle-script.js");
@@ -172,7 +174,8 @@ test("with Muffle voices on, each Muffle says only its own lines, about ten of t
   const { linesFor } = await import("../../web/js/game/muffles.js");
   const own = (id) => SCRIPT.filter((e) => e.who === id && !["quest", "story", "camp", "caravan", "gate"].includes(e.place) && !/\badv\b|adventure|\bafter\b|no voices/.test(e.when));
   for (const id of FOLK.map((f) => f.id)) {
-    assert.ok(own(id).length >= 9 && own(id).length <= 14, `${NAMES[id]} has about ten lines of its own (${own(id).length})`);
+    const least = ["shorefisher", "basket", "child1", "child2"].includes(id) ? 5 : 9; // (the livelier cove's new folk, prototype cove_life)
+    assert.ok(own(id).length >= least && own(id).length <= 14, `${NAMES[id]} has about ten lines of its own (${own(id).length})`);
   }
   const voiceIds = new Set(SCRIPT.filter((e) => /\bvoices\b/.test(e.when) && !/no voices/.test(e.when)).map((e) => e.en));
   for (const f of FOLK) for (const lang of SCRIPT_LANGS) for (const hour of [3, 8, 14, 19, 23]) {
@@ -227,4 +230,15 @@ test("Adventure's village gate: Bix's three lines, in every language, said only 
   const bix = FOLK.find((f) => f.id === "diner1");
   const gate = new Set(SCRIPT.filter((e) => e.place === "gate").map((e) => e.en));
   for (const hour of [3, 12, 20]) assert.ok(!linesFor(bix, "en", { hour, voices: true }).some((l) => gate.has(l)), "the gate's lines stay at the gate");
+});
+
+test("the livelier cove's new Muffles (Gus, Hettie, Moss, Pebble): named, 5 or more lines each, in every language, any hour", async () => {
+  const { SCRIPT, SCRIPT_LANGS, NAMES, fits } = await import("../../web/js/game/muffle-script.js");
+  for (const [id, name] of [["shorefisher", "Gus"], ["basket", "Hettie"], ["child1", "Moss"], ["child2", "Pebble"]]) {
+    assert.equal(NAMES[id], name);
+    const mine = SCRIPT.filter((e) => e.who === id);
+    assert.ok(mine.length >= 5 && mine.every((e) => e.place === "cove"), id);
+    for (const e of mine) for (const l of SCRIPT_LANGS) assert.ok(e[l] && e[l].length <= 80, `${e.id} ${l}`);
+    for (const hour of [3, 8, 14, 19, 23]) assert.ok(mine.filter((e) => fits(e.when, { hour, known: 1500 })).length >= 2, `${name} at ${hour}h`);
+  }
 });
