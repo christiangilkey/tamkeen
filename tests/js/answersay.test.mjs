@@ -98,3 +98,15 @@ test("the switch is in the Game words box, in both of its layouts", () => {
   const src = read("web/js/game/battle-ui.js");
   assert.equal((src.match(/m\.body\.append\(answerSwitch\(game, saveGame\)\)/g) || []).length, 2);
 });
+
+test("the switch is the app's own (the word popup's pill with its sliding knob), not the browser's checkbox; the whole row is its label", () => {
+  const src = read("web/js/game/answersay.js");
+  assert.match(src, /<label class="ans-say-row">/);
+  assert.match(src, /<input type="checkbox" role="switch" class="ans-say-on"><span class="ans-say-track" aria-hidden="true"><\/span><\/label>/);
+  const css = read("web/css/app.css");
+  assert.match(css, /\.ans-say-on \{ position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0;/, "the checkbox itself unseen");
+  assert.match(css, /\.ans-say-track \{[^}]*border-radius: var\(--r-pill\);[^}]*background: var\(--ink-2\);/, "grey pill when off");
+  assert.match(css, /\.ans-say-on:checked \+ \.ans-say-track \{ background: var\(--teal\); \}/, "teal when on");
+  assert.match(css, /\.ans-say-on:checked \+ \.ans-say-track::after \{ inset-inline-start: 22px; \}/, "the knob slides across (the other way right to left)");
+  assert.match(css, /\.ans-say-on:focus-visible \+ \.ans-say-track \{ outline:/, "a controller or keyboard sees where it is");
+});

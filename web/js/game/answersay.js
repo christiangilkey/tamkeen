@@ -52,11 +52,12 @@ export function answerSwitch(state, save = () => {}) {
   if (!feature("answer_sentence")) return document.createDocumentFragment();
   const box = document.createElement("div");
   box.className = "ans-say";
-  box.innerHTML = `<label class="check"><input type="checkbox" role="switch" class="ans-say-on"><span></span></label>
-    <div class="small muted"></div>`;
+  // (the app's own switch, the word popup's: a pill whose knob slides across, teal when on; the whole row is its label)
+  box.innerHTML = `<label class="ans-say-row"><span class="ans-say-text"><span class="ans-say-title"></span><span class="small muted"></span></span>
+    <input type="checkbox" role="switch" class="ans-say-on"><span class="ans-say-track" aria-hidden="true"></span></label>`;
   const input = box.querySelector("input");
   input.checked = sentencesOn(state);
-  box.querySelector("label span").textContent = t("Hear answers in a sentence");
+  box.querySelector(".ans-say-title").textContent = t("Hear answers in a sentence");
   box.querySelector(".muted").textContent = t("After you answer, the word is said in its example sentence, in battles and every mini-game. Words without one are said on their own.");
   input.onchange = () => { setSentences(state, input.checked); save(); };
   return box;

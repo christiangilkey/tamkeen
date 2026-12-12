@@ -4220,7 +4220,17 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .bt-folder-pick span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .bt-words-note { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; }
 /* "Hear answers in a sentence" under the choice of words (game/answersay.js; prototype answer_sentence): a row with its switch */
-.ans-say { display: flex; flex-direction: column; gap: var(--s-4); margin-top: var(--s-16); padding-bottom: var(--s-16); }
+.ans-say { margin-top: var(--s-16); padding-bottom: var(--s-16); }
+.ans-say-row { position: relative; display: flex; align-items: center; gap: var(--s-16); cursor: pointer; }
+.ans-say-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); }
+.ans-say-on { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+/* (the switch as the word popup draws it, media.css .wb-mode: a grey pill, teal when on, its knob sliding across) */
+.ans-say-track { flex: none; position: relative; width: 44px; height: 24px; border-radius: var(--r-pill); corner-shape: round; background: var(--ink-2); transition: background .16s ease; }
+.ans-say-track::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 20px; height: 20px; border-radius: 50%; corner-shape: round; background: var(--surface); transition: inset-inline-start .16s ease; }
+.ans-say-on:checked + .ans-say-track { background: var(--teal); }
+.ans-say-on:checked + .ans-say-track::after { inset-inline-start: 22px; }
+.ans-say-on:focus-visible + .ans-say-track { outline: 2px solid var(--teal); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ans-say-track, .ans-say-track::after { transition: none; } }
 /* (The folder's row keeps its place while another choice is made, and the tick has its place in every row of the rows'
    picker: nothing comes in or goes when a choice is tapped; battle-ui.js wordModePicker.) */
 .bt-folder-pick.bt-away { visibility: hidden; }
