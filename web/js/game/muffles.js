@@ -53,6 +53,11 @@ export const FOLK = [
   // Lantern Cove alive (prototype "cove_life", the owner's Decision 5, 2026-12-12; `life`: only with it, habitat.js
   // folk): Gus fishing from the sand at the beach's edge, his float in the shallows.
   { id: "shorefisher", x: 522, y: 86, place: "cove", scene: "cove", act: "fish", life: true },
+  // Hettie with her basket, up and down the lane from the beach path to the square; Moss running round the well
+  // (`speed`: px a second, habitat.js folkTick) while Pebble hops beside it (the strip's two hop frames, as "dance").
+  { id: "basket", x: 120, y: 88, place: "cove", scene: "cove", walk: [60, 84, 290, 92], life: true },
+  { id: "child1", x: 168, y: 92, place: "cove", scene: "cove", walk: [160, 84, 232, 100], speed: 20, life: true },
+  { id: "child2", x: 216, y: 90, place: "cove", scene: "cove", act: "dance", phase: 0.3, life: true },
 ];
 
 /** The Muffles met in Adventure (prototype "adventure"; WORLD-BIBLE 12.7, 12.8): Bix keeps the camp fire at the fog's

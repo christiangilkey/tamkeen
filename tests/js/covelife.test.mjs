@@ -129,3 +129,26 @@ test("F: Gus fishes from the sand at the beach's edge, only with cove_life; now 
   assert.deepEqual([...frames].sort(), [...POSE.fish, ...POSE.catch].sort(), "the line out, and the catch");
   assert.equal(poseOf({ ...gus, phase: 0 }, FISH_CYCLE - FISH_PULL + 10).frame, POSE.catch[Math.floor((FISH_CYCLE - FISH_PULL + 10) / ACT_MS.catch) % 2]);
 });
+
+test("H: Hettie walks the lane with her basket, Moss runs round the well and Pebble hops by it, only with cove_life", async () => {
+  const { FOLK } = await import("../../web/js/game/muffles.js");
+  const by = (id) => FOLK.find((f) => f.id === id);
+  for (const id of ["basket", "child1", "child2"]) {
+    const f = by(id);
+    assert.ok(f && f.life && f.scene === "cove" && f.place === "cove", id);
+    const pic = PNG(new URL(`../../web/game-art/muffle/${id}.png`, import.meta.url));
+    assert.equal(pic.width, 17 * 40, id);
+  }
+  assert.ok(by("basket").walk && by("child1").walk && by("child1").speed > 9);
+  assert.equal(by("child2").act, "dance");
+  // they keep to the lanes and the square, clear of the village gate's corner (x 0-96, y 96-144) and off the water
+  const m = coveMap();
+  const ground = (x, y) => m.tiles[Math.floor(y / 16) * m.cols + Math.floor(x / 16)];
+  for (const f of [by("basket"), by("child1")]) {
+    const [x0, y0, x1, y1] = f.walk;
+    assert.ok(y1 < 96 || x0 > 96, `${f.id}: not in the gate's corner`);
+    for (let x = x0; x <= x1; x += 8) for (const y of [y0, y1]) assert.ok(!["shallows", "deep_water"].includes(ground(x, y)), `${f.id}: dry at ${x},${y}`);
+  }
+  const HAB = readFileSync(new URL("../../web/js/game/habitat.js", import.meta.url), "utf8");
+  assert.match(HAB, /const step = Math\.min\(d, \(f\.speed \|\| 9\) \* dt\)/);
+});

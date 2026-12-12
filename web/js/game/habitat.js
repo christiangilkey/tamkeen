@@ -1278,7 +1278,7 @@ export function habitat() {
       const dx = f.to.x - f.x, dy = f.to.y - f.y, d = Math.hypot(dx, dy);
       if (d < 1) { f.to = null; f.mv = null; f.rest = 3 + Math.random() * 6; continue; }
       f.mv = { dx, dy }; // (which way it walks: which frames, muffles.js poseOf)
-      const step = Math.min(d, 9 * dt);
+      const step = Math.min(d, (f.speed || 9) * dt); // (a child runs: muffles.js `speed`)
       f.x += (dx / d) * step; f.y += (dy / d) * step;
       if (Math.abs(dx) > 0.5) f.dir = dx > 0 ? 1 : -1;
     }
