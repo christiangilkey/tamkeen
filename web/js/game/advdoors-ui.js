@@ -121,7 +121,9 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
   const title = h(`<h2 class="advd-title" dir="auto"></h2>`);
   title.textContent = cards.some((c) => c.kind === "sealed") ? t("Three roads on") : cards.length === 1 ? t("One road on") : t("Two roads on");
   const say = h(`<p class="advd-say" dir="auto"></p>`);
-  say.textContent = t(cards.some((c) => c.kind === "sealed") ? DOOR_LINES.sealed : cards.some((c) => c.kind === "fog") ? DOOR_LINES.fogged : DOOR_LINES.two);
+  const sealedCard = cards.find((c) => c.kind === "sealed");
+  // (the sealed door's own line, in cards like its card: DOOR_LINES.sealed said "words")
+  say.textContent = sealedCard ? t("A sealed road. {0} real cards will open it.", sealedCard.cards) : t(cards.some((c) => c.kind === "fog") ? DOOR_LINES.fogged : DOOR_LINES.two);
   const row = h(`<div class="advd-doors"></div>`);
   const foot = h(`<div class="advd-foot"></div>`);
   let dock = null, done = false;

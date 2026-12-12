@@ -142,3 +142,4 @@ ddc2ec18	Beantworte {0} Karten, um die Siegel zu brechen.
 35b5fdbe	Siegel: {0} von {1}
 735b3a00	Die Siegel halten. Wähle einen Weg oder versuch es noch einmal mit den Siegeln.
 d82c2fc4	{0} Truhen
+8e21dcfa	Ein versiegelter Weg. {0} echte Karten öffnen ihn.

@@ -142,3 +142,4 @@ ddc2ec18	Responde {0} tarjetas para romper los sellos.
 35b5fdbe	Sellos: {0} de {1}
 735b3a00	Los sellos resisten. Elige un camino, o vuelve a intentarlo con los sellos.
 d82c2fc4	{0} cofres
+8e21dcfa	Un camino sellado. {0} tarjetas de verdad lo abrirán.

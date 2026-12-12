@@ -142,3 +142,4 @@ ddc2ec18	Tubaga ang {0} ka card aron gubaon ang mga silyo.
 35b5fdbe	Mga silyo: {0} sa {1}
 735b3a00	Lig-on pa ang mga silyo. Pilia ang usa ka dalan, o sulayi pag-usab ang mga silyo.
 d82c2fc4	{0} ka baul
+8e21dcfa	Usa ka sirado nga dalan. {0} ka tinuod nga card ang moabli niini.
