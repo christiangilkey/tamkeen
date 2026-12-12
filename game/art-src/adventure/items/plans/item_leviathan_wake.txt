@@ -1,0 +1,26 @@
+# Item leviathan_wake (16 px)
+SIZE 16 16
+A=#0b5e65
+B=#0b8a8f
+C=#0eaf9b
+D=#2e222f
+E=#30e1b9
+F=#9babb2
+G=#c7dcd0
+H=#ffffff
+......DDDD......
+....DDHHHGD.....
+...DHHEEECGD....
+..DGECBCEECGD...
+.DGEBDDDECCBGD..
+.DGCDDD.DCCCBD..
+DHFDDECD.DECCCD.
+DGDDECBCDDECCAD.
+.D.DCBDCDDEBBBBD
+...DDECDDCBBBBAD
+..DEECCCCBBBBBAD
+.DECCBBBBBBBBBAD
+DCBAAAAAAAAAAAAD
+.DDDDDDDDDDDDDD.
+................
+................

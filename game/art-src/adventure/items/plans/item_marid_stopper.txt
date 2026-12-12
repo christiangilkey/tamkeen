@@ -1,0 +1,31 @@
+# Item marid_stopper (16 px)
+SIZE 16 16
+A=#2e222f
+B=#323353
+C=#484a77
+D=#4d65b4
+E=#4d9be6
+F=#625565
+G=#7f708a
+H=#8fd3ff
+I=#9babb2
+J=#c7dcd0
+K=#f9c22b
+L=#fbff86
+M=#ffffff
+.....AAAAAA.....
+...AAMMMMMHAA...
+..AMHEEEEEEEEA..
+.AMEDDDDDDCBEEA.
+.AHDCDDDDDBBBEA.
+.AHCBBBKLBDBBEA.
+.AEBDDDBKBDBBEA.
+.AEEBBBBBDBBEEA.
+..AEEEEEEEEEEA..
+...AAEEEEEEAA...
+.....ADDDDA.....
+....AEEEEEEA....
+.....AIJJGA.....
+......AJGA......
+......AGFA......
+.......AA.......

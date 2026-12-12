@@ -530,6 +530,138 @@ item("moon_halo", _halo(16, 4.9, 2.9, 1.2), dict(p=(MOON, 2, 1.2, NOFLECK), q=(P
      rows_big=_halo(32, 10.3, 6.0, 2.5))
 
 
+# ================================================================ 3. Guardian (6)
+THORN = "3e3546 45293f 7a3045 9e4539 cd683d"
+STORM = "323353 484a77 4d65b4"
+GEODE = "6b3e75 905ea9 a884f3 eaaded"
+SKY = "4d9be6 8fd3ff ffffff"
+
+# ---------------------------------------------------------------- silat_thorn: a long dark thorn, a curl of bramble
+# The thorn hooks up to its point at the top right; a bramble stem crosses in front of it and curls up at the left.
+item("silat_thorn", [
+    "................",
+    "..............t.",
+    ".............tt.",
+    "............ttt.",
+    "..bbb......ttt..",
+    ".b...b....tttt..",
+    ".b.b.b...tttt...",
+    ".b..bb..ttttt...",
+    "..b....ttttt....",
+    "...bbbbbbbtt....",
+    ".....tttttbbb...",
+    "....tttttt...l..",
+    "...tttttt...ll..",
+    "..ttttt.........",
+    "..ttt...........",
+    "................",
+], dict(t=(THORN, 2, 1.3, NOFLECK), b=(LEAF, 1, 0.6, NOFLECK), l=(LEAF, 2, 0.5, NOFLECK)), "lbt")
+
+# ---------------------------------------------------------------- ifrit_cinder: a crumb of flame on a dark stone
+item("ifrit_cinder", [
+    "................",
+    ".........f......",
+    "........ff......",
+    "......f.fff.....",
+    "......ffffF.....",
+    ".....ffFFFff....",
+    ".....fFFYFFf....",
+    "......FYYYF.....",
+    "....ssgFYFgss...",
+    "...sssssggssss..",
+    "..ssssssssssss..",
+    "..sssssssssssss.",
+    "..sssssssssssss.",
+    "...ssssssssssss.",
+    "....ssssssssss..",
+    "................",
+], dict(f=(EMBER, 2, 1.2, NOFLECK), F=(GOLDFIRE, 1, 0.8, NOFLECK), Y="#fbff86", g="#f79617",
+        s=(SHADE, 1, 1.4, NOFLECK)), "YFfgs",
+    extra={(7, 11): "#9e4539", (6, 12): "#9e4539", (6, 13): "#6e2727", (11, 10): "#9e4539", (12, 11): "#6e2727"},
+    extra_big={xy: "#9e4539" for xy in _line((15, 19), (13, 22), (13, 25), (11, 27)) | _line((22, 20), (25, 23))}
+    | {xy: "#f79617" for xy in ((14, 20), (15, 20), (13, 21))})
+
+# ---------------------------------------------------------------- marid_stopper: a glass stopper, a storm swirled inside
+item("marid_stopper", [
+    "................",
+    ".....gggggg.....",
+    "...gggggggggg...",
+    "..ggwwwwwwwwgg..",
+    "..gwwwwwwwwwwg..",
+    "..gwwwwwwwwwwg..",
+    "..gwwwwwwwwwwg..",
+    "..ggwwwwwwwwgg..",
+    "...gggggggggg...",
+    ".....gggggg.....",
+    "......nnnn......",
+    ".....rrrrrr.....",
+    "......pppp......",
+    ".......pp.......",
+    ".......pp.......",
+    "................",
+], dict(g=(SKY, 0, 1.2, NOFLECK), w=(STORM, 0, 0.8, NOFLECK), n="#4d65b4", r=(SKY, 0, 0.8, NOFLECK),
+        p=(PALE, 2, 1.0, NOFLECK)), "wgnrp",
+    extra={xy: "#4d65b4" for xy in ((5, 4), (6, 4), (7, 4), (8, 4), (9, 4), (10, 5), (10, 6), (9, 7))}
+    | {xy: "#4d65b4" for xy in ((4, 6), (5, 6), (6, 6))} | {(7, 5): "#f9c22b", (8, 6): "#f9c22b", (8, 5): "#fbff86"},
+    extra_big={xy: "#4d65b4" for xy in _line((10, 8), (19, 8), (21, 10), (21, 13), (19, 15))
+               | _line((8, 12), (9, 13), (14, 13)) | _line((12, 10), (16, 10))}
+    | {xy: "#f9c22b" for xy in _line((16, 9), (14, 12), (17, 12), (15, 15))} | {(16, 11): "#fbff86"})
+
+# ---------------------------------------------------------------- half_shadow: half a shadowy shape, cut straight down
+# The left half of a hooded figure, the cut on x 11 (lit), so the half sits in the middle of the icon.
+_HALF = ["...", "s", "sss", "ssss", "sssss", "ssEss", "sssss", "ssss", "ssssss", "sssssss", "sssssss",
+         "ssssssss", "ssssssss", "s.sssss", "s.ss", "..."]
+_HALF = ["." * (12 - len(r)) + r + "...." if r[0] != "." else "." * 16 for r in _HALF]
+item("half_shadow", _HALF, dict(s=(SHADE, 1, 1.3, NOFLECK), E="#c7dcd0"), "Es",
+     extra={(11, y): "#7f708a" for y in range(1, 15)})
+
+# ---------------------------------------------------------------- leviathan_wake: a curling wave crest
+item("leviathan_wake", [
+    "................",
+    "......ffff......",
+    "....ffwwwwf.....",
+    "...fwwwwwwwf....",
+    "..fww...wwwwf...",
+    "..fw.....wwww...",
+    ".ff..ww...wwww..",
+    ".f..wwww..wwww..",
+    "....ww.w..wwwww.",
+    ".....ww..wwwwww.",
+    "...wwwwwwwwwwww.",
+    "..wwwwwwwwwwwww.",
+    ".wwwwwwwwwwwwww.",
+    "................",
+    "................",
+    "................",
+], dict(w=(TEAL, 2, 1.3, NOFLECK), f=(PAPER, 1, 0.8, NOFLECK)), "fw")
+
+# ---------------------------------------------------------------- geode_core: a cracked geode, a violet-pink heart
+# A rough stone broken open: a white quartz rim, violet crystal points round a deep middle, pink glints.
+item("geode_core", [
+    "................",
+    "......rrr.......",
+    "...rrrrrrrr.....",
+    "..rrrrrqqqrrr...",
+    ".rrrqqqcccqqrr..",
+    ".rrqcccccccqrrr.",
+    ".rqcccchhcccqrr.",
+    ".rqccchhhhccqrr.",
+    ".rqcccchhcccqrr.",
+    ".rrqcccccccqrrr.",
+    "..rrqqcccqqrrrr.",
+    "..rrrrqqqrrrr...",
+    "....rrrrrrrr....",
+    "................",
+    "................",
+    "................",
+], dict(r=(PEBBLE, 1, 1.3, NOFLECK), q="#c7dcd0", c=(GEODE, 1, 1.2, NOFLECK), h="#6b3e75"), "hcqr",
+    extra={(6, 5): "#eaaded", (9, 6): "#eaaded", (5, 8): "#eaaded", (10, 9): "#eaaded",
+           (3, 2): "#3e3546", (2, 3): "#3e3546", (12, 10): "#3e3546", (13, 9): "#3e3546", (11, 11): "#3e3546"},
+    extra_big={xy: "#eaaded" for xy in ((12, 10), (13, 10), (19, 12), (19, 13), (10, 17), (11, 17), (21, 18),
+                                        (20, 19))}
+    | {xy: "#3e3546" for xy in _line((6, 4), (4, 6), (4, 8)) | _line((26, 17), (24, 20), (22, 22))})
+
+
 def preview(path, scale=4, ids=None):
     from PIL import Image
     ids = ids or list(MORE)

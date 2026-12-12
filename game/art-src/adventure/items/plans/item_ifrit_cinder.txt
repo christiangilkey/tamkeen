@@ -1,0 +1,31 @@
+# Item ifrit_cinder (16 px)
+SIZE 16 16
+A=#2e222f
+B=#323353
+C=#3e3546
+D=#625565
+E=#6e2727
+F=#7f708a
+G=#9e4539
+H=#b33831
+I=#ea4f36
+J=#f57d4a
+K=#f79617
+L=#f9c22b
+M=#fbff86
+.........A......
+........AJA.....
+......AAJHA.....
+.....AJAJIIA....
+.....AJIHHLA....
+....AJHMLLEEA...
+....AIMKMKLEA...
+....AALMMMKAA...
+...AFDKKMKKDDA..
+..AFDDDCKKDBCCA.
+.AFDDDDCCCBGCBA.
+.AFDCCCGCCCCEBBA
+.ACCCCGCCCBBBBBA
+..ACCCEBBBBBBBBA
+...ABBBBBBBBBBA.
+....AAAAAAAAAA..
