@@ -1,0 +1,25 @@
+# Item echo_tinder (16 px)
+SIZE 16 16
+A=#2e222f
+B=#45293f
+C=#753c54
+D=#831c5d
+E=#c32454
+F=#f04f78
+G=#f68181
+......A.D.......
+.....AFA..A.D...
+....AFGFAAFA.D..
+.....AFGGFA.D...
+.....AEDDCA.D...
+....ADCCCBCA.D..
+....AAEEEDAA.D..
+...AFFEEEEEDA.D.
+..AFEEEDDDDDDA.D
+.AFEEDDDDDDDDDA.
+.AEDDDDDDDDBBBA.
+.ADDDDDDDBBBBBA.
+..ADDDBBBBBBBA.D
+...ABBBBBBBBA.D.
+....AAAAAAAA.D..
+................

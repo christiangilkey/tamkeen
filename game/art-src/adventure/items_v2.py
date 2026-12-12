@@ -39,6 +39,7 @@ BRASS = "9e4539 f79617 f9c22b fbff86"
 NOFLECK = 0          # a part's 4th number: fleck strength (0: none; small icons stay clean)
 
 ITEMS = {}
+ROWS = {}             # iid -> (rows, parts, order): the part maps, so Echo items can redraw them
 
 
 def big(rows):
@@ -59,6 +60,7 @@ def big(rows):
 
 def item(iid, rows, parts, order="", extra=None):
     """16 x 16 icon, then the 32 x 32 card drawing from the same parts (extra: {(x, y): '#rrggbb'} touches on top)."""
+    ROWS[iid] = (rows, parts, order)
     g = frame(big(rows), parts, order)
     for (x, y), c in (extra or {}).items():
         g[y][x] = c

@@ -15,6 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import foes_v2  # noqa: E402
+import items_v2  # noqa: E402
 from foes_v2 import frame, write_plan  # noqa: E402
 from items_v2 import (big, NOFLECK, PEBBLE, CORD, LEATHER, STRAW, LEAF, CREAM, CLOTH, PARCH, IRON,  # noqa: E402,F401
                       BRASS, CORK, PAPER, INK)
@@ -801,6 +802,44 @@ item("unwritten_page", [
     "...~%~~%~~.~....",
     ".....~..%.......",
 ], dict(p=(PAPER, 1, 1.0, NOFLECK), e=(PAPER, 0, 0.5, NOFLECK), **FOG), "ep")
+
+
+# ================================================================ 5. Echo (5): a Common remembered wrongly
+# Each is its partner Common's own part map (same object, same pose) shaded in the Echo magentas, with a faint second
+# edge in #831c5d a little off its right side, as if the object echoes. So a player sees at once which item it replaced.
+ECHO = "45293f 831c5d c32454 f04f78 f68181"
+ECHO_DIM = "45293f 753c54 831c5d c32454"
+
+
+def _echo_edge(grid, off):
+    """The silhouette shifted right by off px; its rim, where it lands on empty space with a gap from the shape,
+    becomes the faint echo line."""
+    H, W = len(grid), len(grid[0])
+    full = {(x, y) for y in range(H) for x in range(W) if grid[y][x]}
+    moved = {(x + off, y) for x, y in full}
+    near = lambda x, y: any((x + dx, y + dy) in full for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
+    for x, y in moved:
+        rim = any((x + dx, y + dy) not in moved for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        if rim and 0 <= x < W and not near(x, y):
+            grid[y][x] = "#831c5d"
+    return grid
+
+
+def echo(iid, partner, parts):
+    rows, _, order = items_v2.ROWS[partner]
+    item(iid, rows, parts, order)
+    _echo_edge(MORE[iid][0], 2)
+    _echo_edge(MORE[iid][1], 3)
+
+
+echo("echo_pebble", "pebble_charm", dict(p=(ECHO, 2, 1.6, NOFLECK), c=(ECHO_DIM, 2, 0.5, NOFLECK)))
+echo("echo_feather", "lucky_feather", dict(f=(ECHO, 2, 1.2, NOFLECK), q="#fca790"))
+echo("echo_kettle", "kettle", dict(k=(ECHO, 2, 1.4, NOFLECK), s=(ECHO, 2, 0.5, NOFLECK), h=(ECHO, 1, 0.5, NOFLECK),
+                                    b="#45293f", **{"~": "#f68181"}))
+echo("echo_scarf", "muffle_scarf", dict(w=(ECHO, 2, 1.0, NOFLECK), c=("831c5d f68181 fca790", 1, 0.8, NOFLECK),
+                                         f="#fca790"))
+echo("echo_tinder", "tinder_pouch", dict(p=(ECHO, 1, 1.2, NOFLECK), t=(ECHO_DIM, 2, 0.5, NOFLECK), e="#f04f78",
+                                          E="#f68181"))
 
 
 # ================================================================ 6. Relics (6): objects you use, a touch chunkier

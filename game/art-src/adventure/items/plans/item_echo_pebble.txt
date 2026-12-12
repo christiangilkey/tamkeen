@@ -1,0 +1,25 @@
+# Item echo_pebble (16 px)
+SIZE 16 16
+A=#2e222f
+B=#45293f
+C=#753c54
+D=#831c5d
+E=#c32454
+F=#f04f78
+G=#f68181
+.......AA.D.....
+......ADDA.D....
+.....ADAADA.D...
+.....ADAADA.D...
+......AEDA.D....
+.....AADCAA.....
+...AAGGFFFFAA.D.
+..AGGFFFFFFFEA.D
+.AGFFFFFEEEEEEA.
+.AGFFFEEEEEEEBA.
+.AGEEEEEEEDDDBA.
+.AEEEEEEDDDDBA.D
+..AEDDDDDDDDBA.D
+...AADBBBBBBA.D.
+.....AAAAAAA.D..
+................

@@ -1,0 +1,24 @@
+# Item echo_kettle (16 px)
+SIZE 16 16
+A=#2e222f
+B=#45293f
+C=#831c5d
+D=#c32454
+E=#f04f78
+F=#f68181
+................
+....AAAA..F.C...
+...ADCCCA..F.C..
+..ACAAAACAF.C...
+..ACAFEACA.C.F.C
+..ACEEEEBA..F.C.
+..AEDEEDDCA..F.C
+.AFEEEDDDDDAAA.C
+.AFEDDDDDDCCFDA.
+.AEDDDDDCCCBDA.C
+.AEDDDDCCCCBDA.C
+.ADDDCCCCCCBA.C.
+..ACBBBBBBBA.C..
+...ABBBBBBA.C...
+....AAAAAA.C....
+................
