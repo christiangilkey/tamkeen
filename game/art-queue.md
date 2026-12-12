@@ -51,7 +51,7 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 
 | Piece | Team | Status |
 |---|---|---|
-| Waystone beam, big chest, sealed vault, Muffle cart, cloaked chest (areas brief, shared pieces; 49d8d2b4c) | adv-areas | waiting (after the item icons) |
+| Waystone beam, big chest, sealed vault, Muffle cart, cloaked chest (areas brief, shared pieces; 49d8d2b4c) | adv-areas | done (11a6f439d) |
 | Brief: game/adventure-items-art-brief.md (7ecb74397), 93 pictures, in the items team's order: | | |
 | Tier frames, 8 × (20 px + 40 px) | adv-items | done (eeb963d81) |
 | 12 Uncommon items, 16 px + 32 px | adv-items | done (4906f47de) |
@@ -113,3 +113,4 @@ Story art from lore-words only if a story moment needs a picture.
 | 2026-12-12 | Lantern bay shore secret pieces (beacon cairn, Little Gull wreck, sunken stair, dug mound) | d6ebb2a5b |
 | 2026-12-12 | Battle break strips: stone, wood, plant, crystal (helper chat) | 804c4d53f |
 | 2026-12-12 | Village wall tiles (8), gate (5 frames), gate posts (plain, lantern), signpost | 19c1cdc56 |
+| 2026-12-12 | Shared chests: big chest, sealed vault, Muffle cart, cloaked chest; waystone beam effect | 11a6f439d |
