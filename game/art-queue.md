@@ -89,7 +89,7 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 | Quiet Market, Lost Steps | n/a | waiting (areas brief 10-11) |
 
 Engine lead's briefs (2026-12-12, notes folder art-brief-breaks-and-village-gate.md):
-- Break strips, battle/terrain/break_stone|wood|plant|crystal.png, 48 px × 6: drawing (helper chat).
+- Break strips, battle/terrain/break_stone|wood|plant|crystal.png, 48 px × 6: done (804c4d53f, helper chat).
 - Village wall, gate (closed + 4 opening), posts and sign: done (19c1cdc56: web/game-art/village/village_wall|gate|post|sign.png). A wooden-fence gate for the trail is still "maybe later".
 
 Elite crowns (6 × 24 px × 4 frames, foes brief section 8): waiting, drawn when the fog first reaches "Fog".
@@ -111,4 +111,5 @@ Story art from lore-words only if a story moment needs a picture.
 | 2026-12-12 | Lantern bay shore decals (sea glass, broken lantern, sand mound) | 3004f21bb |
 | 2026-12-12 | Lantern bay shore effects (gull shadow, lamp glow, tide foam) | b480c6fc7 |
 | 2026-12-12 | Lantern bay shore secret pieces (beacon cairn, Little Gull wreck, sunken stair, dug mound) | d6ebb2a5b |
+| 2026-12-12 | Battle break strips: stone, wood, plant, crystal (helper chat) | 804c4d53f |
 | 2026-12-12 | Village wall tiles (8), gate (5 frames), gate posts (plain, lantern), signpost | 19c1cdc56 |
