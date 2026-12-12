@@ -89,7 +89,7 @@ test("Reading explains meanings in context with a Gemini key, in the app's own w
   const setup = read("web/js/components/aisetup.js"), definer = read("web/js/definer.js"), help = read("web/js/components/keyhelp.js");
   assert.match(reading, /Settings → Word definitions\. Pick AI explanations and Gemini \(Google\)\. Press Get your Gemini API key/);
   // the owner (2026-12-10): say what Google's free plan does with what you send
-  assert.match(reading, /On Google's free plan, Google may use what you send to improve its products, so don't send anything private\./);
+  assert.match(reading, /On Google's free plan, Google may use what you send to improve its products, and people at Google may read it, so don't send anything private\./);
   assert.match(read("web/js/components/settingsui.js"), /title: "Word definitions"/);
   assert.match(setup, /<strong>AI explanations<\/strong>/);
   assert.match(definer, /label: "Gemini \(Google\)"/);
