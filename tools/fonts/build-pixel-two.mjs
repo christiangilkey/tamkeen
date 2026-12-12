@@ -10,11 +10,17 @@
 // And our own 5 (2026-12-11, the Item book's "12 of 59" read as "12 of S9"): Pixelify's 5 has its top rounded at both
 // ends and a tail hanging from the top right, so at game sizes it is an S. Traced the same way (tools/fonts/pixel-five.json),
 // its top bar is made flat and square across the whole width and the tail is taken away; the rest is Pixelify's own.
-// Both are in one small font a weight; web/css/app.css loads it as the same family, for U+0032 and U+0035 only, and
-// Pixelify's own faces leave those two out.
+//
+// And our own C and c (2026-12-11, the battle screen's "Oharge", "Oone wave", "Oave floor"): Pixelify's are its O and o
+// with one pixel missing from the middle of the right side, so at game sizes they close up. Traced the same way
+// (tools/fonts/pixel-c.json); the C is opened three pixels on the right (its rounded ends stay), the c its whole right
+// side between its bars, which run flat to the right edge (as the 5's top), so no gap opens after it ("c harm").
+//
+// All four are in one small font a weight; web/css/app.css loads it as the same family, for U+0032, U+0035, U+0043 and
+// U+0063 only, and Pixelify's own faces leave those out.
 //
 // No packages: TrueType tables written by hand, packed as WOFF with Node's zlib.
-//   node tools/fonts/build-pixel-two.mjs     -> web/fonts/TamkeenPixelTwo-{400,500,600,700}.woff (the 2 and the 5)
+//   node tools/fonts/build-pixel-two.mjs     -> web/fonts/TamkeenPixelTwo-{400,500,600,700}.woff (the 2, 5, C and c)
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
@@ -22,6 +28,7 @@ import { deflateSync } from "node:zlib";
 const here = new URL(".", import.meta.url);
 const data = JSON.parse(readFileSync(new URL("pixel-two.json", here), "utf8"));
 const five = JSON.parse(readFileSync(new URL("pixel-five.json", here), "utf8"));
+const letters = JSON.parse(readFileSync(new URL("pixel-c.json", here), "utf8"));
 const UPM = 1000;
 
 const u16 = (n) => { const b = Buffer.alloc(2); b.writeUInt16BE(n & 0xffff); return b; };
@@ -45,10 +52,12 @@ function glyph(rects) {
   return { buf: pad4(cat(head, ...ends.map(u16), u16(0), flags, ...dx, ...dy)), xMin: Math.min(...xs), yMin: Math.min(...ys), xMax: Math.max(...xs), yMax: Math.max(...ys), pts: pts.length, contours: rects.length };
 }
 
-/** Rectangles with the box fill added and the box drop taken away, as rectangles again (cut on every edge, then rows
+/** Rectangles with the box (or boxes) fill added and the box (or boxes) drop taken away, as rectangles again (cut on every edge, then rows
  *  of cells joined left to right and runs joined top to bottom). */
 function reshape(rects, fill, drop) {
-  const all = [...rects, fill, drop];
+  const list = (b) => (!b ? [] : Array.isArray(b[0]) ? b : [b]); // (no box, one box, or a list of them)
+  const fills = list(fill), drops = list(drop);
+  const all = [...rects, ...fills, ...drops];
   const xs = [...new Set(all.flatMap((r) => [r[0], r[2]]))].sort((a, b) => a - b);
   const ys = [...new Set(all.flatMap((r) => [r[1], r[3]]))].sort((a, b) => a - b);
   const inside = (r, x, y) => x > r[0] && x < r[2] && y > r[1] && y < r[3];
@@ -57,7 +66,7 @@ function reshape(rects, fill, drop) {
     const y = (ys[j] + ys[j + 1]) / 2, row = [];
     for (let i = 0; i < xs.length - 1; i++) {
       const x = (xs[i] + xs[i + 1]) / 2;
-      if ((rects.some((r) => inside(r, x, y)) || inside(fill, x, y)) && !inside(drop, x, y)) {
+      if ((rects.some((r) => inside(r, x, y)) || fills.some((f) => inside(f, x, y))) && !drops.some((d) => inside(d, x, y))) {
         if (row.length && row[row.length - 1][1] === xs[i]) row[row.length - 1][1] = xs[i + 1]; else row.push([xs[i], xs[i + 1]]);
       }
     }
@@ -76,7 +85,7 @@ function reshape(rects, fill, drop) {
 
 function nameTable(weight) {
   const recs = [[1, "Tamkeen Pixel Two"], [2, "Regular"], [3, `Tamkeen Pixel Two ${weight}`], [4, `Tamkeen Pixel Two ${weight}`], [5, "Version 1.0"], [6, `TamkeenPixelTwo-${weight}`],
-    [0, "The 2 and the 5 of Pixelify Sans (Copyright 2021 The Pixelify Sans Project Authors): the 2 with its lower-left corner squared, the 5 with a flat, square top, for Tamkeen."],
+    [0, "The 2, 5, C and c of Pixelify Sans (Copyright 2021 The Pixelify Sans Project Authors): the 2 with its lower-left corner squared, the 5 with a flat, square top, the C and c open on the right, for Tamkeen."],
     [13, "This Font Software is licensed under the SIL Open Font License, Version 1.1."]];
   const strs = recs.map(([, s]) => Buffer.from(s, "utf16le").swap16());
   let off = 0;
@@ -84,26 +93,33 @@ function nameTable(weight) {
   return cat(u16(0), u16(recs.length), u16(6 + recs.length * 12), ...rows, ...strs);
 }
 
-function font(weight, w, f) {
-  const g = glyph(w.rects);
-  const g5 = glyph(reshape(f.rects, f.fill, f.drop));
-  const glyf = cat(g.buf, g5.buf); // glyph 0 (.notdef) is empty; glyph 1 is the 2, glyph 2 the 5
-  const loca = cat(u16(0), u16(0), u16(g.buf.length / 2), u16(glyf.length / 2)); // short offsets
-  const box = [Math.min(g.xMin, g5.xMin), Math.min(g.yMin, g5.yMin), Math.max(g.xMax, g5.xMax), Math.max(g.yMax, g5.yMax)];
+/** The font of one weight: `w` Pixelify's 2 (its metrics too), `f` the 5, `lt` the letters' rows for this weight. */
+function font(weight, w, f, lt) {
+  const gs = [ // [code point, glyph, advance], in code point order
+    [0x32, glyph(w.rects), w.adv],
+    [0x35, glyph(reshape(f.rects, f.fill, f.drop)), f.adv],
+    ...lt.map(([code, l]) => [code, glyph(reshape(l.rects, l.fill, l.drop)), l.adv]),
+  ].sort((p, q) => p[0] - q[0]);
+  const G = gs.map((x) => x[1]), n = gs.length + 1; // (glyph 0, .notdef, is empty)
+  const glyf = cat(...G.map((g) => g.buf));
+  const offs = [0, 0]; for (const g of G) offs.push(offs[offs.length - 1] + g.buf.length);
+  const loca = cat(...offs.map((o) => u16(o / 2))); // short offsets
+  const box = [Math.min(...G.map((g) => g.xMin)), Math.min(...G.map((g) => g.yMin)), Math.max(...G.map((g) => g.xMax)), Math.max(...G.map((g) => g.yMax))];
   const head = cat(u32(0x00010000), u32(0x00010000), u32(0), u32(0x5f0f3cf5), u16(0b1011), u16(UPM), u32(0), u32(0), u32(0), u32(0),
     ...box.map(i16), u16(weight >= 700 ? 1 : 0), u16(8), i16(2), i16(0), i16(0));
-  const hhea = cat(u32(0x00010000), i16(w.asc), i16(-w.desc), i16(0), u16(Math.max(w.adv, f.adv)), i16(Math.min(g.xMin, g5.xMin)),
-    i16(Math.min(w.adv - g.xMax, f.adv - g5.xMax)), i16(Math.max(g.xMax, g5.xMax)),
-    i16(1), i16(0), i16(0), i16(0), i16(0), i16(0), i16(0), i16(0), u16(3));
-  const hmtx = cat(u16(w.adv), i16(0), u16(w.adv), i16(g.xMin), u16(f.adv), i16(g5.xMin));
-  const maxp = cat(u32(0x00010000), u16(3), u16(Math.max(g.pts, g5.pts)), u16(Math.max(g.contours, g5.contours)), u16(0), u16(0), u16(2), u16(0), u16(0), u16(0), u16(0), u16(0), u16(0), u16(0), u16(0)); // (version 1: 32 bytes)
-  // cmap: format 4, U+0032 -> glyph 1, U+0035 -> glyph 2
-  const seg = [[0x32, 0x32, 1 - 0x32], [0x35, 0x35, 2 - 0x35], [0xffff, 0xffff, 1]];
-  const f4 = cat(u16(4), u16(16 + seg.length * 8), u16(0), u16(seg.length * 2), u16(4), u16(1), u16(2), // (searchRange, entrySelector, rangeShift for 3 segments)
-    ...seg.map((s) => u16(s[1])), u16(0), ...seg.map((s) => u16(s[0])), ...seg.map((s) => i16(s[2])), ...seg.map(() => u16(0)));
+  const hhea = cat(u32(0x00010000), i16(w.asc), i16(-w.desc), i16(0), u16(Math.max(...gs.map((x) => x[2]))), i16(box[0]),
+    i16(Math.min(...gs.map(([, g, adv]) => adv - g.xMax))), i16(box[2]),
+    i16(1), i16(0), i16(0), i16(0), i16(0), i16(0), i16(0), i16(0), u16(n));
+  const hmtx = cat(u16(w.adv), i16(0), ...gs.flatMap(([, g, adv]) => [u16(adv), i16(g.xMin)]));
+  const maxp = cat(u32(0x00010000), u16(n), u16(Math.max(...G.map((g) => g.pts))), u16(Math.max(...G.map((g) => g.contours))), u16(0), u16(0), u16(2), u16(0), u16(0), u16(0), u16(0), u16(0), u16(0), u16(0), u16(0)); // (version 1: 32 bytes)
+  // cmap: format 4, one segment a character (glyph k + 1 for the k-th), then the closing 0xFFFF
+  const seg = [...gs.map(([code], k) => [code, code, k + 1 - code]), [0xffff, 0xffff, 1]];
+  let pow = 1, lg = 0; while (pow * 2 <= seg.length) { pow *= 2; lg++; }
+  const f4 = cat(u16(4), u16(16 + seg.length * 8), u16(0), u16(seg.length * 2), u16(pow * 2), u16(lg), u16(seg.length * 2 - pow * 2),
+    ...seg.map((x) => u16(x[1])), u16(0), ...seg.map((x) => u16(x[0])), ...seg.map((x) => i16(x[2])), ...seg.map(() => u16(0)));
   const cmap = cat(u16(0), u16(1), u16(3), u16(1), u32(12), f4);
   const os2 = cat(u16(4), i16(w.adv), u16(weight), u16(5), u16(0), i16(650), i16(700), i16(0), i16(140), i16(650), i16(700), i16(0), i16(480), i16(50), i16(250),
-    i16(0), Buffer.alloc(10), u32(1), u32(0), u32(0), u32(0), Buffer.from("TMKN"), u16(weight >= 700 ? 0x20 : 0x40), u16(0x32), u16(0x35),
+    i16(0), Buffer.alloc(10), u32(1), u32(0), u32(0), u32(0), Buffer.from("TMKN"), u16(weight >= 700 ? 0x20 : 0x40), u16(gs[0][0]), u16(gs[gs.length - 1][0]),
     i16(w.asc), i16(-w.desc), i16(0), u16(w.asc), u16(w.desc), u32(1), u32(0), i16(Math.round(UPM * 0.5)), i16(Math.round(UPM * 0.7)), u16(0), u16(0x20), u16(0));
   const post = cat(u32(0x00030000), u32(0), i16(-100), i16(50), u32(0), u32(0), u32(0), u32(0), u32(0));
   const tables = { OS2: os2, cmap, glyf, head, hhea, hmtx, loca, maxp, name: nameTable(weight), post };
@@ -141,7 +157,8 @@ function pack(tables) {
 
 for (const [weight, w] of Object.entries(data.weights)) {
   const out = new URL(`../../web/fonts/TamkeenPixelTwo-${weight}.woff`, here);
-  const buf = pack(font(Number(weight), w, five.weights[weight]));
+  const lt = Object.values(letters.glyphs).map((l) => [l.code, l.weights[weight]]);
+  const buf = pack(font(Number(weight), w, five.weights[weight], lt));
   writeFileSync(out, buf);
   console.log(`web/fonts/TamkeenPixelTwo-${weight}.woff`, buf.length, "bytes");
 }
