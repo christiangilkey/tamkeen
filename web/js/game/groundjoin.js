@@ -84,15 +84,21 @@ export function joinCell(map, layers, chains) {
   const of = (id) => out.find((l) => l.terrain === id);
   // which of two runs under the other: a pair rule's, else the earlier in BACK
   const under = (a, b) => { const p = PAIRS[pairKey(a, b)]; return p && (p.under === a || p.under === b) ? p.under : BACK_AT[a] <= BACK_AT[b] ? a : b; };
-  // the natural grounds drawn background first, in the places they already take among the other layers; not where a
-  // corner's own stack says otherwise (deep water on shallows agrees; a painted patch that doesn't keeps its order)
-  const slots = out.map((l, k) => (natural(l) ? k : -1)).filter((k) => k >= 0);
-  const want = slots.map((k) => out[k]).sort((x, y) => (under(x.terrain, y.terrain) === x.terrain ? -1 : 1));
-  const agrees = (chains || []).every((c) => {
-    const ids = c.filter((id) => want.some((l) => l.terrain === id));
-    return ids.every((id, k) => k === 0 || want.findIndex((l) => l.terrain === ids[k - 1]) < want.findIndex((l) => l.terrain === id));
-  });
-  if (agrees) slots.forEach((k, n) => { out[k] = want[n]; });
+  // the natural grounds drawn background first, each run of them between other layers sorted on its own (never past a
+  // wall, a floor, a fountain or an overlay); not where a corner's own stack says otherwise (deep water on shallows
+  // agrees; a painted patch that doesn't keeps its order)
+  for (let s0 = 0; s0 < out.length; s0++) {
+    if (!natural(out[s0])) continue;
+    let s1 = s0;
+    while (s1 + 1 < out.length && natural(out[s1 + 1])) s1++;
+    if (s1 > s0) {
+      const want = out.slice(s0, s1 + 1).sort((x, y) => (under(x.terrain, y.terrain) === x.terrain ? -1 : 1));
+      const at = (id) => want.findIndex((l) => l.terrain === id);
+      const agrees = (chains || []).every((c) => { const ids = c.filter((id) => at(id) >= 0); return ids.every((id, k) => k === 0 || at(ids[k - 1]) < at(id)); });
+      if (agrees) out.splice(s0, want.length, ...want);
+    }
+    s0 = s1;
+  }
   // along each side of the cell, two different grounds at its two corners: the one that runs under (above) takes both
   // corners. Decided by those two alone, so the cell across that side makes the same choice: one colour all along the
   // gap, no step where two cells meet. (Where a corner's stack keeps the other drawn first, that one takes them: a

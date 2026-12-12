@@ -10,7 +10,7 @@ import { KIND, BACK, PAIRS, joinCell, unkinded } from "../../web/js/game/groundj
 const MAPS = [];
 const maps = () => {
   if (MAPS.length) return MAPS;
-  for (const theme of Object.keys(B.THEMES)) for (const seed of [1, 2, 3]) MAPS.push([theme, B.generateMap(seed, { theme })]);
+  for (const theme of Object.keys(B.THEMES)) for (const seed of [1, 2, 3, 13]) MAPS.push([theme, B.generateMap(seed, { theme })]);
   for (const id of AR.AREA_IDS) {
     const a = AR.AREAS[id];
     for (const seed of [1, 2, 3]) MAPS.push([id, AR.dressMap(B.generateMap(seed, { theme: a.theme, cols: a.cols, rows: a.rows }), id, AR.seeded(seed), B)]);
@@ -37,7 +37,7 @@ test("every ground has a kind, every natural ground a place in BACK, and the rul
 });
 
 test("the blend only redraws: the same grounds, and walls, floors and overlays keep their own corners", () => {
-  for (const [where, map] of maps().slice(0, 40)) {
+  for (const [where, map] of maps()) {
     for (let cy = 0; cy <= map.rows; cy += 3) for (let cx = 0; cx <= map.cols; cx += 3) {
       const now = B.drawCorners(map, cx, cy);
       const chains = HOOKED ? B.cornerChains(map, cx, cy) : null;
@@ -47,6 +47,9 @@ test("the blend only redraws: the same grounds, and walls, floors and overlays k
         const was = now.find((n) => n.terrain === l.terrain);
         assert.equal(l.mask, was.mask, `${where} ${cx},${cy}: ${l.terrain} keeps its corners`);
       }
+      // walls, floors, fountains, fields and overlays keep their places in the stack: no ground moves past one
+      const fixed = (L) => L.map((l, k) => (KIND[l.terrain] !== "ground" || l.terrain === map.base ? `${k}:${l.terrain}` : null)).filter(Boolean);
+      assert.deepEqual(fixed(out), fixed(now), `${where} ${cx},${cy}: the built and see-through layers stay put`);
     }
   }
 });
