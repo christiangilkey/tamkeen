@@ -17,6 +17,8 @@ const ART = {
   shrine: { file: "word_shrine", w: 32, h: 32, n: 4 },
   brazier: { file: "brazier", w: 16, h: 32, n: 4 },
   fog_altar: { file: "fog_altar", w: 32, h: 32, n: 4 },
+  stone: { file: "word_stone", w: 16, h: 32, n: 3 }, // (dark, lit, spent: the word stones, advsecrets.js)
+  lantern: { file: "chain_lantern", w: 16, h: 32, n: 3 }, // (dark, flicker, lit: the lantern chain)
 };
 const doneAt = new Map(); // thing id -> when this screen first drew a shrine chosen from
 const STEP = 120; // ms a frame while opening
@@ -28,6 +30,12 @@ export function frameOf(t, now) {
   const loop = (n, ms = 200) => Math.floor(now / ms) % n;
   if (t.kind === "brazier") return t.used ? 1 + loop(3, 140) : 0;
   if (t.kind === "fog_altar") return t.used ? 3 : [0, 1, 2, 1][loop(4, 320)];
+  if (t.kind === "stone") return !t.lit ? 0 : t.spent ? 2 : 1;
+  if (t.kind === "lantern") {
+    if (!t.lit) { openedAt.delete(t.id); return 0; }
+    if (!openedAt.has(t.id)) openedAt.set(t.id, now);
+    return now - openedAt.get(t.id) < 400 || loop(23, 180) === 0 ? 1 : 2; // (it catches with a flicker, and now and then flickers again)
+  }
   if (t.kind === "shrine") {
     if (!t.open) return 0;
     if (!t.picked) return 1;

@@ -26,3 +26,13 @@ c74efc9f	Sanctuaire des mots : réponds à {0} cartes
 c7ac0810	Sanctuaire des mots : {0} sur {1}
 e3d9ba43	Le sanctuaire fait briller trois cadeaux : prends-en un.
 cc1756e2	Le sanctuaire des mots : prends-en un
+0786c7f4	Allumer la pierre à mots · 1 carte
+1bde38ac	Allumer la lanterne · 1 carte
+8410dc06	Le bouclier est levé : réponds à une carte pour allumer la pierre à mots.
+939e870b	Le bouclier est levé : réponds à une carte pour allumer la lanterne.
+1c92f5c0	Pierre à mots : réponds à une carte
+9b18f8ad	Lanterne : réponds à une carte
+79c8547f	Pierre à mots : {0} sur {1}
+6d152e62	Lanterne : {0} sur {1}
+16546cf5	La lanterne est allumée : {0} sur {1}.
+c878f584	La pierre à mots s'illumine : {0} sur {1}.

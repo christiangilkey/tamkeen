@@ -324,6 +324,7 @@ function makeHud(a) {
         case "item": { const it = A.itemById(e.item); if (it) showCard(e.item); sfx("lucky"); break; }
         case "satchel": sfx("surprise"); break;
         case "chest-found": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break;
+        case "lit": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break; // (a puzzle's stone or lantern, advsecrets.js)
         case "offer": speak(CHUI.eventLine(e), 2600); sfx("surprise"); setTimeout(() => { if (!a.over) CHUI.offerSheet(e.chest, e.choices, (it) => events(AB.pickOffer(a, e.thing, it)), () => events(AB.closeOffer(a))); }, 900); break; // (the shield stays up from the cards to the pick) // (after the cards close)
         case "waystone": speak(t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;

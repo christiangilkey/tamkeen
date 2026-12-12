@@ -470,7 +470,7 @@ test("each secret is placed in the real engine, and opens onto a satchel of 1 re
   for (const [id, row] of Object.entries(AR.AREAS)) {
     if (row.built || !(row.secrets || []).length) continue;
     for (const s of row.secrets) {
-      if (s.kind === "mound" || s.kind === "portal" || s.kind === "plates") continue; // (letters; a road; a crate to push: their own tests)
+      if (["mound", "portal", "plates", "word_stones", "lantern_chain"].includes(s.kind)) continue; // (letters; a road; a crate to push; real cards: their own tests)
       let placed = 0, opened = 0;
       const chance = s.chance; s.chance = undefined; // (one placed by its chance: always, for this)
       for (const seed of [11, 12, 13]) {
@@ -617,6 +617,49 @@ test("plates and crates: push the crate along its lane onto the plate and the sa
         for (let k = -20; k <= 3 * T + 4 && !t.open; k += 3) standAt(a, { x: c.x0 + ux * (k - 12), y: c.y0 + uy * (k - 12) });
         assert.ok(t.done && t.open, `${id}/${seed}: the plate is pressed`);
         assert.equal(prize.hidden, false, `${id}: the satchel shows`);
+        solved++;
+      }
+      assert.ok(solved >= 2, `${id}: placed and solved on most maps (${solved}/3)`);
+    } finally { row.chance = was; }
+  }
+});
+
+import * as CHX from "../../web/js/game/advchests.js";
+test("word stones and the lantern chain: each lit by 1 real card with no letters and no item; the prize shows only once all are lit", () => {
+  for (const [id, kind, mark, prizeKind] of [["storm", "word_stones", "stone", "satchel"], ["mistmere", "word_stones", "stone", "satchel"], ["mines", "lantern_chain", "lantern", "big"]]) {
+    const row = AR.AREAS[id].secrets.find((x) => x.kind === kind), was = row.chance;
+    row.chance = 1;
+    try {
+      let solved = 0;
+      for (const seed of [11, 12, 13]) {
+        const a = areaX(id, seed);
+        const t = a.things.find((x) => x.kind === kind && x.secret);
+        if (!t) continue;
+        const marks = a.things.filter((x) => x.group === t.id), prize = a.things.find((x) => x.in === t.id);
+        assert.ok(marks.length >= 3 && marks.every((x) => x.kind === mark && !x.secret && !x.open), `${id}/${seed}: ${marks.length} ${mark}s`);
+        assert.ok(prize && prize.kind === prizeKind && prize.hidden && prize.free, `${id}: a hidden, free ${prizeKind}`);
+        assert.deepEqual(CHX.roll(marks[0], () => 0.5, {}), [], "a stone or lantern holds nothing");
+        a.run.letters = 0; // (they cost no letters)
+        marks.forEach((m, i) => {
+          const items = JSON.stringify(a.run.items);
+          standAt(a, m);
+          const near = AB.nearThing(a);
+          assert.ok(near && near.thing === m.id && near.kind === mark && near.cards === 1 && near.letters === 0 && near.can, `${id}: the ${mark}'s button`);
+          assert.ok(AB.openSeal(a, m.id).ok, "its seal opens");
+          assert.ok(AB.view(a).adv.shield, "the shield is up while its card is open");
+          const ev = AB.sealAnswer(a, { redo: false, correct: true }, Date.now() + 9000);
+          AB.closeSeal(a);
+          const lit = ev.find((e) => e.kind === "lit");
+          assert.ok(m.lit && lit && lit.got === i + 1 && lit.need === marks.length, `${id}: lit ${i + 1} of ${marks.length}`);
+          assert.ok(!ev.some((e) => e.kind === "satchel" || e.kind === "item"), "no item from a stone");
+          assert.equal(JSON.stringify(a.run.items), items, "the satchel is unchanged");
+          assert.equal(AB.nearThing(a), null, "a lit one is done with");
+          AB.step(a, 0.02);
+          if (i < marks.length - 1) assert.ok(!t.open && prize.hidden, `${id}: the prize waits (${i + 1} of ${marks.length})`);
+        });
+        AB.step(a, 0.02);
+        assert.ok(t.open && !prize.hidden, `${id}/${seed}: every one lit, the prize shows`);
+        assert.ok(marks.every((x) => x.spent), "they go quiet");
         solved++;
       }
       assert.ok(solved >= 2, `${id}: placed and solved on most maps (${solved}/3)`);

@@ -26,3 +26,13 @@ c74efc9f	Santuario delle parole: rispondi a {0} carte
 c7ac0810	Santuario delle parole: {0} su {1}
 e3d9ba43	Il santuario illumina tre doni: prendine uno.
 cc1756e2	Il santuario delle parole: prendine uno
+0786c7f4	Accendi la pietra delle parole · 1 carta
+1bde38ac	Accendi la lanterna · 1 carta
+8410dc06	Lo scudo è alzato: rispondi a una carta per accendere la pietra delle parole.
+939e870b	Lo scudo è alzato: rispondi a una carta per accendere la lanterna.
+1c92f5c0	Pietra delle parole: rispondi a una carta
+9b18f8ad	Lanterna: rispondi a una carta
+79c8547f	Pietra delle parole: {0} di {1}
+6d152e62	Lanterna: {0} di {1}
+16546cf5	La lanterna è accesa: {0} di {1}.
+c878f584	La pietra delle parole si illumina: {0} di {1}.

@@ -26,3 +26,13 @@ c74efc9f	Santuario de palabras: responde {0} tarjetas
 c7ac0810	Santuario de palabras: {0} de {1}
 e3d9ba43	El santuario ilumina tres regalos: toma uno.
 cc1756e2	El santuario de palabras: toma uno
+0786c7f4	Encender la piedra de palabras · 1 tarjeta
+1bde38ac	Encender el farol · 1 tarjeta
+8410dc06	El escudo está activo: responde una tarjeta para encender la piedra de palabras.
+939e870b	El escudo está activo: responde una tarjeta para encender el farol.
+1c92f5c0	Piedra de palabras: responde una tarjeta
+9b18f8ad	Farol: responde una tarjeta
+79c8547f	Piedra de palabras: {0} de {1}
+6d152e62	Farol: {0} de {1}
+16546cf5	El farol se enciende: {0} de {1}.
+c878f584	La piedra de palabras se ilumina: {0} de {1}.

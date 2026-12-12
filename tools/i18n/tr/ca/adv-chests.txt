@@ -26,3 +26,13 @@ c74efc9f	Santuari de paraules: respon {0} targetes
 c7ac0810	Santuari de paraules: {0} de {1}
 e3d9ba43	El santuari il·lumina tres regals: agafa'n un.
 cc1756e2	El santuari de paraules: agafa'n un
+0786c7f4	Encén la pedra de paraules · 1 targeta
+1bde38ac	Encén el fanal · 1 targeta
+8410dc06	L'escut és actiu: respon una targeta per encendre la pedra de paraules.
+939e870b	L'escut és actiu: respon una targeta per encendre el fanal.
+1c92f5c0	Pedra de paraules: respon una targeta
+9b18f8ad	Fanal: respon una targeta
+79c8547f	Pedra de paraules: {0} de {1}
+6d152e62	Fanal: {0} de {1}
+16546cf5	El fanal s'encén: {0} de {1}.
+c878f584	La pedra de paraules s'il·lumina: {0} de {1}.

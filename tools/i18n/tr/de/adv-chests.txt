@@ -26,3 +26,13 @@ c74efc9f	Wortschrein: Beantworte {0} Karten
 c7ac0810	Wortschrein: {0} von {1}
 e3d9ba43	Der Schrein lässt drei Gaben leuchten: Nimm eine.
 cc1756e2	Der Wortschrein: Nimm eine
+0786c7f4	Wortstein entzünden · 1 Karte
+1bde38ac	Laterne entzünden · 1 Karte
+8410dc06	Der Schild ist aktiv: Beantworte eine Karte, um den Wortstein zu entzünden.
+939e870b	Der Schild ist aktiv: Beantworte eine Karte, um die Laterne zu entzünden.
+1c92f5c0	Wortstein: Beantworte eine Karte
+9b18f8ad	Laterne: Beantworte eine Karte
+79c8547f	Wortstein: {0} von {1}
+6d152e62	Laterne: {0} von {1}
+16546cf5	Die Laterne brennt: {0} von {1}.
+c878f584	Der Wortstein leuchtet auf: {0} von {1}.

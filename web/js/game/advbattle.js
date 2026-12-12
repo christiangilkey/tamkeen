@@ -1091,6 +1091,7 @@ function areaApi(a) {
     get time() { return a.inst.time; },
     get fog() { return fog(a); },
     event(e) { if (e && typeof e === "object") a.fired.push({ ...e }); },
+    word: () => (a.inst.ask ? a.inst.ask("adv_puzzle", a.inst) : null), // (a game word for a puzzle: q.prompt, q.options, q.answer)
   };
   return a.areaApi;
 }
@@ -1140,7 +1141,7 @@ export function nearThing(a) {
   if (CH.isPlace(best)) return { thing: best.id, kind: "use", place: best.kind, letters: 0, cards: 0, can: true, why: null }; // (usePlace)
   if (CH.isChest(best)) { // (advchests.js: a secret's prize costs a real card and no letters)
     const { letters, cards } = CH.priceOf(best, fog(a), IT.costMult(a.run.items));
-    if (IT.seesInside(a.run.items) && !best.holds && !CH.isOffer(best)) best.holds = CH.roll(best, a.rand, a.run.items); // (the Fog lantern sees inside)
+    if (IT.seesInside(a.run.items) && !best.holds && !CH.isOffer(best) && !CH.lights(best)) best.holds = CH.roll(best, a.rand, a.run.items); // (the Fog lantern sees inside)
     return { thing: best.id, kind: best.kind, letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null };
   }
   return { thing: best.id, kind: "waystone", letters: 0, cards: best.need - best.got, can: true, why: null };
@@ -1170,6 +1171,12 @@ export function sealAnswer(a, ans, now = Date.now()) {
     if (a.run.letters < s.letters) { events.push({ kind: "card-short" }); return events; }
     a.run.letters -= s.letters;
     t.open = true;
+    if (CH.lights(t)) { // (a puzzle's stone or lantern: lit, nothing rolled; advsecrets.js opens the puzzle once all are)
+      t.lit = true;
+      const g = t.group ? a.things.filter((x) => x.group === t.group) : [t];
+      events.push({ kind: "lit", chest: t.kind, thing: t.id, got: g.filter((x) => x.lit).length, need: g.length, x: t.x, y: t.y });
+      return events;
+    }
     const ids = t.holds || CH.roll(t, a.rand, a.run.items);
     if (CH.isOffer(t)) { t.choices = ids; events.push({ kind: "offer", chest: t.kind, thing: t.id, choices: ids, x: t.x, y: t.y }); return events; } // (pickOffer)
     events.push({ kind: "satchel", chest: t.kind, thing: t.id, item: ids[0], items: ids, x: t.x, y: t.y });

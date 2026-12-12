@@ -26,3 +26,13 @@ c74efc9f	Altar sa pulong: tubaga ang {0} ka card
 c7ac0810	Altar sa pulong: {0} sa {1}
 e3d9ba43	Ang altar nagpasiga og tulo ka gasa: pagkuha og usa.
 cc1756e2	Ang altar sa pulong: pagkuha og usa
+0786c7f4	Pasigaa ang bato sa pulong · 1 ka card
+1bde38ac	Pasigaa ang parol · 1 ka card
+8410dc06	Nakaalsa ang taming: tubaga ang usa ka card aron pasigaon ang bato sa pulong.
+939e870b	Nakaalsa ang taming: tubaga ang usa ka card aron pasigaon ang parol.
+1c92f5c0	Bato sa pulong: tubaga ang usa ka card
+9b18f8ad	Parol: tubaga ang usa ka card
+79c8547f	Bato sa pulong: {0} sa {1}
+6d152e62	Parol: {0} sa {1}
+16546cf5	Nasiga ang parol: {0} sa {1}.
+c878f584	Misiga ang bato sa pulong: {0} sa {1}.

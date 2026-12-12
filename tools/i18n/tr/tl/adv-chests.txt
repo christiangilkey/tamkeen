@@ -26,3 +26,13 @@ c74efc9f	Dambana ng salita: sumagot ng {0} card
 c7ac0810	Dambana ng salita: {0} sa {1}
 e3d9ba43	Nagpapailaw ang dambana ng tatlong regalo: kumuha ng isa.
 cc1756e2	Ang dambana ng salita: kumuha ng isa
+0786c7f4	Sindihan ang bato ng salita · 1 card
+1bde38ac	Sindihan ang parol · 1 card
+8410dc06	Nakataas ang kalasag: sagutin ang isang card para sindihan ang bato ng salita.
+939e870b	Nakataas ang kalasag: sagutin ang isang card para sindihan ang parol.
+1c92f5c0	Bato ng salita: sagutin ang isang card
+9b18f8ad	Parol: sagutin ang isang card
+79c8547f	Bato ng salita: {0} sa {1}
+6d152e62	Parol: {0} sa {1}
+16546cf5	Nakasindi ang parol: {0} sa {1}.
+c878f584	Nagliwanag ang bato ng salita: {0} sa {1}.

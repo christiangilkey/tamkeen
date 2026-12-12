@@ -151,6 +151,44 @@ function chain(kind, { n = 3, ordered = false, mark = "cairn", spread = [70, 150
     touch: (ctx) => !!ctx.t.done,
   };
 }
+/** The real-card puzzles (ADVENTURE-PLAN.md 7.1): markers of a `loot: false` chest kind (advchests.js "stone",
+ * "lantern"), each lit by one real card at its own seal (advbattle sealAnswer: no letters, nothing rolled). Every one
+ * lit, the prize shows: a satchel for the word stones, a big chest for the lantern chain (1 card, no letters, as any
+ * secret's prize). `ring`: the markers stand round the middle (the word stones); else spread over the area (lanterns). */
+function lights(kind, mark, { n = 4, ring = true, spread = [60, 110], prizeKind = "satchel" } = {}) {
+  return {
+    place(ctx) {
+      const api = ctx.api;
+      if (!placed(ctx)) return null;
+      const at = quietSpot(api);
+      if (!at) return null;
+      const want = ctx.s.n || n, pts = [];
+      for (let k = 0, tries = 0; k < want && tries < 80; tries++) {
+        let p;
+        if (ring) {
+          const ang = (k / want) * Math.PI * 2 + api.rand() * (tries > 20 ? 6.3 : 0.6), d = spread[0] + api.rand() * (spread[1] - spread[0]);
+          p = api.spotAt({ near: { x: at.x + Math.cos(ang) * d, y: at.y + Math.sin(ang) * d } });
+          if (p && Math.hypot(p.x - at.x, p.y - at.y) > spread[1] * 1.8) p = null;
+        } else p = api.spotAt({ min: 200, quiet: true, apart: tries < 40 ? 240 : 140 });
+        if (!p || pts.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < (ring ? 40 : 140)) || Math.hypot(p.x - at.x, p.y - at.y) < 24) continue;
+        pts.push(p);
+        k++;
+      }
+      if (pts.length < 2) return null;
+      const t = api.addThing({ kind, x: at.x, y: at.y, mark, done: false });
+      for (const p of pts) api.addThing({ kind: mark, x: Math.round(p.x), y: Math.round(p.y), open: false, secret: false, group: t.id });
+      api.addThing({ kind: prizeKind, x: at.x, y: at.y + 10, open: false, hidden: true, in: t.id, secret: false, free: true });
+      return t;
+    },
+    near: () => true,
+    touch(ctx) {
+      const all = ctx.a.things.filter((x) => x.group === ctx.t.id);
+      if (!all.length || !all.every((x) => x.lit)) return false;
+      for (const x of all) x.spent = true; // (the stones go quiet once the way is open)
+      return (ctx.t.done = true);
+    },
+  };
+}
 /** A tile at the sea's edge for the sunken stair: shallow water with dry ground beside it, away from the start and the
  * other secrets, where a creature can stand. Found from the map itself: the tide is made after the secrets. */
 function edgeSpot(ctx) {
@@ -335,6 +373,9 @@ function AREA_SECRETS() {
       touch: (ctx) => close(ctx.api, ctx.t, ctx.t.r),
       open(ctx) { if (ctx.a && ctx.a.run) ctx.a.run.portal = "steps"; },
     },
+    // the real-card puzzles: four word stones round a satchel; four lanterns spread over the deep places
+    word_stones: lights("word_stones", "stone", { n: 4 }),
+    lantern_chain: lights("lantern_chain", "lantern", { n: 4, ring: false, prizeKind: "big" }),
   };
 }
 
@@ -362,5 +403,7 @@ export const SECRET_LINES = {
   wash: { near: "Clear water runs over the washing shrine.", open: "The shrine washes the fog away, and leaves a satchel." },
   tide_gates: { near: "Sluice wheels, and a flooded cellar behind a gate. Turn every wheel.", step: "The wheel turns, and the water drops.", open: "The cellar drains: a satchel was waiting behind the gate." },
   plates: { near: "A loose crate, and a stone plate in the floor. Push the crate onto the plate.", wrong: "The crate slides back to where it started.", open: "The plate sinks with a clunk, and a satchel slides out." },
+  word_stones: { near: "Four word stones stand dark round a hollow. Answer a card at each to light it.", open: "All four stones shine: the hollow opens, and a satchel lies in it." },
+  lantern_chain: { near: "A dark lantern on an old chain. Its brothers hang dark across this place: light every one.", open: "The last lantern catches: the chain glows from end to end, and a big chest shows at its heart." },
   portal: { near: "A ring of old stone, with fog turning in its middle. Walk into it.", open: "The portal wakes. After the Waystone, a road to the Lost Steps opens." },
 };

@@ -26,3 +26,13 @@ c74efc9f	Santuário das palavras: responda {0} cartões
 c7ac0810	Santuário das palavras: {0} de {1}
 e3d9ba43	O santuário ilumina três presentes: pegue um.
 cc1756e2	O santuário das palavras: pegue um
+0786c7f4	Acender a pedra das palavras · 1 cartão
+1bde38ac	Acender a lanterna · 1 cartão
+8410dc06	O escudo está erguido: responda a um cartão para acender a pedra das palavras.
+939e870b	O escudo está erguido: responda a um cartão para acender a lanterna.
+1c92f5c0	Pedra das palavras: responda a um cartão
+9b18f8ad	Lanterna: responda a um cartão
+79c8547f	Pedra das palavras: {0} de {1}
+6d152e62	Lanterna: {0} de {1}
+16546cf5	A lanterna acendeu: {0} de {1}.
+c878f584	A pedra das palavras se ilumina: {0} de {1}.

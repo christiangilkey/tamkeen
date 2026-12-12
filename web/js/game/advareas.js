@@ -264,7 +264,7 @@ export const AREAS = {
       { id: "mist", light: "day", weather: "fog", tune: { lightning: { every: [6, 9] } } },
     ],
     guardian: "storm", boss: "marid",
-    secrets: [{ kind: "bells" }, { kind: "cairn", guards: 2, guard: "storm_ram" }, { kind: "portal", chance: PORTAL_CHANCE }],
+    secrets: [{ kind: "bells" }, { kind: "cairn", guards: 2, guard: "storm_ram" }, { kind: "word_stones", chance: 0.5 }, { kind: "portal", chance: PORTAL_CHANCE }],
   },
   grotto: {
     name: "Crystal grotto", tier: 3, flag: "adventure_spots", theme: "cave", cols: 84, rows: 50, pond: "stone", element: "stone",
@@ -305,7 +305,7 @@ export const AREAS = {
       { id: "drowned", light: "night", weather: "rain", look: "flooded" },
     ],
     guardian: "mistmere", boss: "nasnas",
-    secrets: [{ kind: "ring" }, { kind: "half_jar" }, { kind: "portal", chance: PORTAL_CHANCE }],
+    secrets: [{ kind: "ring" }, { kind: "half_jar" }, { kind: "word_stones", chance: 0.5 }, { kind: "portal", chance: PORTAL_CHANCE }],
   },
   dungeon: {
     name: "Sunken dungeon", tier: 4, flag: "adventure_deep", theme: "dungeon", cols: 84, rows: 50, pond: null, element: "mixed",
@@ -366,7 +366,7 @@ export const AREAS = {
       { id: "flooded", light: "dark", weather: "drips", look: "flooded" },
     ],
     guardian: "mines", boss: "blank_page",
-    secrets: [{ kind: "shaft", guards: 2, guard: "ore_slinger" }, { kind: "chalk" }, { kind: "portal", chance: PORTAL_CHANCE }],
+    secrets: [{ kind: "shaft", guards: 2, guard: "ore_slinger" }, { kind: "chalk" }, { kind: "lantern_chain", chance: 0.6 }, { kind: "portal", chance: PORTAL_CHANCE }],
   },
   archive: {
     name: "The Archive", tier: 5, flag: "adventure_archive", theme: "dungeon", cols: 84, rows: 50, pond: null, element: "all",

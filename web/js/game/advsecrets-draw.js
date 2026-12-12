@@ -152,8 +152,17 @@ function portal(g, t, now, want) {
   g.restore();
 }
 
+/** The word stones' hollow, where their satchel shows once all four shine (the stones themselves: advchests-draw.js). */
+const hollow = { layer: "under", draw(g, t) {
+  g.fillStyle = rgba(C.dark, t.done ? 0.25 : 0.4);
+  g.beginPath(); g.ellipse(Math.round(t.x), Math.round(t.y) + 4, 14, 6, 0, 0, Math.PI * 2); g.fill();
+} };
+/** A puzzle's middle that shows nothing of its own (the lantern chain: its lanterns are the chain). */
+const none = { layer: "under", draw() {} };
+
 export const DRAW = {
-  ...CHEST_DRAW, // (the chests beside the satchel, the word shrine, the brazier, the Fog altar; advchests-draw.js)
+  ...CHEST_DRAW,
+  word_stones: hollow, lantern_chain: none, // (the chests beside the satchel, the word shrine, the brazier, the Fog altar; advchests-draw.js)
   portal: { layer: "things", draw: portal },
   tide_gates: tideGates, plates, // (a fog portal: dim until walked into, then turning bright)
   stair, mound,

@@ -16,6 +16,8 @@ export function buttonText(near) {
     case "pick": return near.chest === "shrine" ? t("Choose at the word shrine") : t("Choose from the Muffle cart");
     case "shrine": return t("Answer at the word shrine · {0} cards", near.cards);
     case "cloaked": return t("Open the cloaked chest · {0} letters + 1 card", n);
+    case "stone": return t("Light the word stone · 1 card");
+    case "lantern": return t("Light the lantern · 1 card");
     default: return t("Open the satchel · {0} letters + 1 card", n);
   }
 }
@@ -27,6 +29,8 @@ export function shieldLine(near) {
     case "cart": return t("The shield is up: answer a card to uncover the cart.");
     case "cloaked": return t("The shield is up: answer a card to open the cloaked chest.");
     case "shrine": return t("The shield is up: answer {0} cards at the word shrine.", near.cards);
+    case "stone": return t("The shield is up: answer a card to light the word stone.");
+    case "lantern": return t("The shield is up: answer a card to light the lantern.");
     default: return t("The shield is up: answer a card to open the satchel.");
   }
 }
@@ -39,6 +43,8 @@ export function progress(kind, got, need) {
       case "cart": return t("Muffle cart: answer a card");
       case "cloaked": return t("Cloaked chest: answer a card");
       case "shrine": return t("Word shrine: answer {0} cards", need);
+      case "stone": return t("Word stone: answer a card");
+      case "lantern": return t("Lantern: answer a card");
       default: return t("Satchel: answer a card");
     }
   }
@@ -48,12 +54,15 @@ export function progress(kind, got, need) {
     case "cart": return t("Muffle cart: {0} of {1}", got, need);
     case "cloaked": return t("Cloaked chest: {0} of {1}", got, need);
     case "shrine": return t("Word shrine: {0} of {1}", got, need);
+    case "stone": return t("Word stone: {0} of {1}", got, need);
+    case "lantern": return t("Lantern: {0} of {1}", got, need);
     default: return t("Satchel: {0} of {1}", got, need);
   }
 }
 /** A line for the chest events the screen speaks (null: none). */
 export function eventLine(e) {
   if (e.kind === "chest-found") return t("A cloaked chest! The fog was hiding it.");
+  if (e.kind === "lit") return e.chest === "lantern" ? t("The lantern is lit: {0} of {1}.", e.got, e.need) : t("The word stone lights up: {0} of {1}.", e.got, e.need);
   if (e.kind === "offer") return e.chest === "shrine" ? t("The shrine lights up three gifts: take one.") : t("The cart's cloths come off: take one of the three.");
   return null;
 }

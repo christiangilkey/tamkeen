@@ -30,6 +30,10 @@ export const CHEST_KINDS = {
   vault: { letters: 0, cards: 8, odds: "vault", tier: 2 },
   cart: { letters: 1, cards: 1, choices: 3, offer: (t) => (t.cart === "big" ? "cart_big" : "cart") }, // (letters × 2 for a big cart)
   shrine: { letters: 0, cards: 3, choices: 3, offer: () => "shrine" },
+  // (`loot: false`: a puzzle's stone or lantern, lit by 1 real card: no letters, no item; its puzzle (advsecrets.js,
+  // word_stones and lantern_chain) opens once every one in its `group` is lit)
+  stone: { letters: 0, cards: 1, loot: false },
+  lantern: { letters: 0, cards: 1, loot: false },
 };
 /** Places used rather than opened. use(a, t) -> events: the engine's to fill in; `ready` false keeps them inert. */
 export const PLACES = {
@@ -47,6 +51,8 @@ export const isChest = (t) => !!t && !!CHEST_KINDS[t.kind];
 /** A place (brazier, Fog altar) and whether the engine has made it usable yet. */
 export const isPlace = (t) => !!t && !!PLACES[t.kind];
 export const placeReady = (t) => isPlace(t) && !!PLACES[t.kind].ready && !t.used;
+/** A puzzle's stone or lantern: sealed like a chest, but it lights instead of giving anything (`loot: false`). */
+export const lights = (t) => isChest(t) && CHEST_KINDS[t.kind].loot === false;
 /** A kind that shows three and waits for a pick (the cart, the word shrine). */
 export const isOffer = (t) => !!t && !!(CHEST_KINDS[t.kind] || {}).offer;
 /** A chest the player can see: a cloaked one only once found. */
@@ -80,6 +86,7 @@ export function priceOf(t, fog, mult = 1) {
 /** What chest `t` holds: item ids (a cart: three different ones of one tier, one to take; the items team's rollOffer). */
 export function roll(t, rand = Math.random, items = {}) {
   const k = CHEST_KINDS[t.kind];
+  if (k && k.loot === false) return []; // (a stone or lantern holds nothing)
   if (k && k.offer) return IT.rollOffer(k.offer(t), rand, k.choices);
   return IT.rollChest((CHEST_KINDS[t.kind] || CHEST_KINDS.satchel).odds, rand, items);
 }
