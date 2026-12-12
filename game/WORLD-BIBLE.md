@@ -642,8 +642,8 @@ Simple English, like every Muffle line.
 [Ebb | cove | adv guardian-ifrit | polishing her lantern] "The fire spirit has our old flame? It is cold without it. Poor thing."
 
 ## Adventure: Stormwatch tarn
-[Tolly | cove | before adv seen-tarn | ringing the hand bell] "On the moor there is a big bell. A BIG bell!"
-[Tolly | cove | adv seen-tarn | polishing the hand bell] "You saw the big bell? Is it bigger than me? Ding!"
+[Tolly | cove | before adv seen-storm | ringing the hand bell] "On the moor there is a big bell. A BIG bell!"
+[Tolly | cove | adv seen-storm | polishing the hand bell] "You saw the big bell? Is it bigger than me? Ding!"
 [Bo | hall, door | adv guardian-marid | at the door] "A storm in a bottle! Listen! Listen! That is a story."
 
 ## Adventure: Crystal grotto

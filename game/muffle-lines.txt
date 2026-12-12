@@ -409,8 +409,8 @@
 [Tolly | cove, by the long house | voices | holding up the bell] "This bell is from the moor's watchmen! They rang it at storms!"  #cove-32
 [Tolly | cove, by the long house | voices, afternoon | ringing at the mist] "Fog! Fog! Ding, ding! ...It didn't go. Ding."  #cove-33
 [Tolly | cove, by the long house | voices | calling everyone] "NEWS! Dory has a new board! That is the news!"  #cove-34
-[Tolly | cove, by the long house | adventure, before adv seen-tarn | ringing the hand bell] "On the moor there is a big bell. A BIG bell! Ding!"  #cove-50
-[Tolly | cove, by the long house | adv seen-tarn | polishing the hand bell] "You saw the big bell? Is it bigger than me? DING!"  #cove-51
+[Tolly | cove, by the long house | adventure, before adv seen-storm | ringing the hand bell] "On the moor there is a big bell. A BIG bell! Ding!"  #cove-50
+[Tolly | cove, by the long house | adv seen-storm | polishing the hand bell] "You saw the big bell? Is it bigger than me? DING!"  #cove-51
 
 ## Camp (Adventure): Bix
 [Bix | camp, by the camp fire | any | keeping the camp fire] "I keep the fire. I don't sleep. Not here."  #camp-1

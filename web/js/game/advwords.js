@@ -15,7 +15,7 @@ export const DOOR_WORDS = {
   shore:    ["sea", "بحر", "mar", "mer", "mare", "mar", "mar", "Meer", "море", "dagat", "dagat", "دریا", "समुद्र", "바다", "海", "海", "ทะเล", "mare"],
   willow:   ["flower", "زهرة", "flor", "fleur", "fiore", "flor", "flor", "Blume", "цветок", "bulaklak", "bulak", "گل", "फूल", "꽃", "花", "花", "ดอกไม้", "flos"],
   ember:    ["fire", "نار", "fuego", "feu", "fuoco", "fogo", "foc", "Feuer", "огонь", "apoy", "kalayo", "آتش", "आग", "불", "火", "火", "ไฟ", "ignis"],
-  tarn:     ["rain", "مطر", "lluvia", "pluie", "pioggia", "chuva", "pluja", "Regen", "дождь", "ulan", "ulan", "باران", "बारिश", "비", "雨", "雨", "ฝน", "pluvia"],
+  storm:    ["rain", "مطر", "lluvia", "pluie", "pioggia", "chuva", "pluja", "Regen", "дождь", "ulan", "ulan", "باران", "बारिश", "비", "雨", "雨", "ฝน", "pluvia"],
   grotto:   ["stone", "حجر", "piedra", "pierre", "pietra", "pedra", "pedra", "Stein", "камень", "bato", "bato", "سنگ", "पत्थर", "돌", "石", "石头", "หิน", "lapis"],
   mistmere: ["moon", "قمر", "luna", "lune", "luna", "lua", "lluna", "Mond", "луна", "buwan", "bulan", "ماه", "चाँद", "달", "月", "月亮", "พระจันทร์", "luna"],
   dungeon:  ["name", "اسم", "nombre", "nom", "nome", "nome", "nom", "Name", "имя", "pangalan", "ngalan", "نام", "नाम", "이름", "名前", "名字", "ชื่อ", "nomen"],

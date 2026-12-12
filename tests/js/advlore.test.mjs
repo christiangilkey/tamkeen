@@ -7,9 +7,6 @@ import {
 } from "../../web/js/game/advlore.js";
 import { DOOR_WORDS, DOOR_LANGS, doorWord } from "../../web/js/game/advwords.js";
 import { SCRIPT_LANGS } from "../../web/js/game/muffle-script.js";
-import { readFileSync } from "node:fs";
-
-const fromRoot = (p) => new URL("../../" + p, import.meta.url);
 
 test("door words: every road has one word in every study language", () => {
   assert.deepEqual([...DOOR_LANGS].sort(), [...SCRIPT_LANGS].sort());
@@ -33,9 +30,11 @@ test("doorWord: the study language's word, the app language's meaning", () => {
   assert.equal(doorWord("nowhere", "ar"), null);
 });
 
-test("advlore's areas are the engine's areas", () => {
-  const src = readFileSync(fromRoot("web/js/game/advareas.js"), "utf8");
-  for (const a of AREA_IDS.filter((a) => a !== "archive")) assert.match(src, new RegExp(`\\b${a}\\b`), a);
+test("advlore's areas are the engine's areas, id for id (advareas.js AREAS)", async () => {
+  const { AREAS } = await import("../../web/js/game/advareas.js");
+  const ids = Object.keys(AREAS).filter((a) => a !== "market" && a !== "steps");
+  assert.deepEqual([...AREA_IDS].sort(), [...ids].sort());
+  for (const a of Object.keys(AREAS)) assert.ok(DOOR_WORDS[a], `no door word for ${a}`);
 });
 
 test("area, start, Waystone, door and end lines are all there", () => {
@@ -68,7 +67,7 @@ test("the Word Collector's lines follow the player's words and wins", () => {
 test("flagsFor names only known flags, and setFlag keeps them once", () => {
   assert.deepEqual(flagsFor("enter", "ember"), ["seen-ember"]);
   assert.deepEqual(flagsFor("enter", "market"), ["market"]);
-  assert.deepEqual(flagsFor("waystone", "tarn"), ["clear-tarn"]);
+  assert.deepEqual(flagsFor("waystone", "storm"), ["clear-storm"]);
   assert.deepEqual(flagsFor("guardian", "ifrit"), ["guardian-ifrit"]);
   assert.deepEqual(flagsFor("collector", 3), ["collector-1", "collector-3"]);
   assert.deepEqual(flagsFor("collector", 0), []);
