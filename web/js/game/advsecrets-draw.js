@@ -68,6 +68,22 @@ function cell(g, want, file, size, i, x, y) {
   g.drawImage(img, Math.min(n - 1, i) * size, 0, size, size, Math.round(x - size / 2), Math.round(y - size / 2), size, size);
   return true;
 }
+/** Ember springs' secret entrances (things/, the helper art chat's 672ef8321), drawn upright with their feet at the
+ * thing: the jar kiln (shut, its door glowing once you've come near, open) and the bathhouse door (shut, the carving
+ * glowing, open); and the lava tube, a hole in the crust: hot, cooling as its guards fall, open. */
+const upright = (file, size, frame) => ({
+  layer: "things",
+  draw(g, t, now, want) {
+    if (!cell(g, want, file, size, frame(t), t.x, t.y - size / 2 + 4)) glint.draw(g, t, now);
+  },
+});
+const lavaTube = {
+  layer: "under",
+  draw(g, t, now, want) {
+    const fallen = t.guards ? (t.guards - (t.left ?? t.guards)) / t.guards : 0;
+    if (!cell(g, want, "lava_tube", 32, t.open ? 3 : fallen >= 1 ? 2 : fallen > 0 ? 1 : 0, t.x, t.y)) glint.draw(g, t, now);
+  },
+};
 /** The sunken stair: under the water (1), wet steps while the tide's ebb shows them (2), open on the cellar's lamp (3). */
 const stair = {
   layer: "under",
@@ -167,6 +183,9 @@ export const DRAW = {
   tide_gates: tideGates, plates, // (a fog portal: dim until walked into, then turning bright)
   stair, mound,
   beacon: chain, bells: chain, echo: chain, ring: chain, sluice: chain, map_room: chain, chalk: chain,
-  wreck: glint, kiln: glint, ink_shaft: glint, half_jar: glint, grate: glint, desk: glint, wash: glint,
-  lava_tube: glint, cairn: glint, postern: glint, shaft: glint,
+  kiln: upright("jar_kiln", 48, (t) => (t.open ? 2 : t.told ? 1 : 0)),
+  bathhouse: upright("bathhouse_door", 32, (t) => (t.open ? 2 : t.told ? 1 : 0)),
+  lava_tube: lavaTube,
+  wreck: glint, ink_shaft: glint, half_jar: glint, grate: glint, desk: glint, wash: glint,
+  cairn: glint, postern: glint, shaft: glint,
 };

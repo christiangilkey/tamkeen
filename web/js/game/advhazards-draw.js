@@ -112,7 +112,8 @@ export function hazardDrawer({ ctx, want }) {
     for (const v of hv.vents || []) {
       const telling = hv.cues.some((c) => c.part === "vents" && !c.acted && Math.hypot(c.shape.x - v.x, c.shape.y - v.y) < 1);
       const img = thing("steam_vent");
-      if (img) frame(img, v.quiet ? 3 : telling ? 1 : 0, 16, 16, v.x - 8, v.y - 8);
+      const bursting = !telling && hv.cues.some((c) => c.part === "vents" && c.acted && Math.hypot(c.shape.x - v.x, c.shape.y - v.y) < 1);
+      if (img) frame(img, v.quiet ? 3 : telling ? 1 : bursting ? 2 : 0, 16, 16, v.x - 8, v.y - 8);
       else {
         ctx.fillStyle = v.quiet ? C.iron : C.ink; ctx.beginPath(); ctx.ellipse(v.x, v.y, 6, 3, 0, 0, Math.PI * 2); ctx.fill();
         if (telling) { ctx.fillStyle = rgba(C.orange, 0.5 + 0.5 * Math.abs(Math.sin(now / 120))); ctx.beginPath(); ctx.ellipse(v.x, v.y, 4, 2, 0, 0, Math.PI * 2); ctx.fill(); }

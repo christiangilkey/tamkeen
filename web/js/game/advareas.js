@@ -27,8 +27,8 @@ export const GROUND = {
   rock_pool: { name: "Rock pool", drawn: true, anim: true, like: "shallows", stand: "shallows", area: "shore", story: "tide_jelly", watery: true },
   kelp_bed: { name: "Kelp bed", drawn: true, anim: true, like: "mud", stand: "mud", area: "shore", watery: true, text: "Much slower. Tide creatures wade through it more easily." },
   // Ember springs
-  cooled_crust: { name: "Cooled crust", stand: "dirt", area: "ember", story: "cinder_newt", text: "A path of cooled lava, safe to walk.", opts: { status: "rock" } },
-  mineral_pool: { name: "Mineral spring", like: "spring", stand: "spring", area: "ember", watery: true },
+  cooled_crust: { name: "Cooled crust", drawn: true, stand: "dirt", area: "ember", story: "cinder_newt", text: "A path of cooled lava, safe to walk.", opts: { status: "rock" } },
+  mineral_pool: { name: "Mineral spring", drawn: true, anim: true, like: "spring", stand: "spring", area: "ember", watery: true },
   // Stormwatch tarn
   heather: { name: "Heather", like: "tall_grass", stand: "tall_grass", area: "storm", story: "storm_ram" },
   peat: { name: "Peat", like: "mud", stand: "mud", area: "storm" },
@@ -90,12 +90,12 @@ export const AREA_PROPS = {
   // (`on`: the ground it is placed on, its whole footing: washed up on the beach, never on the grass; the owner's 8 A)
   little_gull: P("The Little Gull, Lou's wreck", 64, 32, 4, "log_fallen", { area: "shore", secret: "wreck", once: true, drawn: true, on: ["sand", "wet_sand", "shingle"] }),
   // Ember springs: "ash and steam"
-  crag: P("Crag", 32, 32, 2, "rock_big_cracked", { variants: 2, breaks: "stone" }),
-  basin_rim: P("Basin rim", 32, 16, 2, "rock_big_flat"),
-  charred_shrub: P("Charred shrub", 16, 16, 1, "bush_dry", { story: "cinder_newt", breaks: "plant" }),
-  kiln: P("Potters' kiln", 32, 32, 2, "well", { variants: 2 }),
-  jar_stack: P("Stack of unfinished jars", 16, 32, 1, "barrel", { story: "jar_keeper", variants: 2, breaks: "stone" }),
-  lava_fall: P("Lava fall", 96, 96, 6, "obsidian_big", { landmark: true, frames: 4 }),
+  crag: P("Crag", 32, 32, 2, "rock_big_cracked", { variants: 2, breaks: "stone", drawn: true }),
+  basin_rim: P("Basin rim", 32, 16, 2, "rock_big_flat", { drawn: true }),
+  charred_shrub: P("Charred shrub", 16, 16, 1, "bush_dry", { story: "cinder_newt", breaks: "plant", drawn: true }),
+  kiln: P("Potters' kiln", 32, 32, 2, "well", { variants: 2, drawn: true }),
+  jar_stack: P("Stack of unfinished jars", 16, 32, 1, "barrel", { story: "jar_keeper", variants: 2, breaks: "stone", drawn: true }),
+  lava_fall: P("Lava fall", 96, 96, 6, "obsidian_big", { landmark: true, frames: 4, drawn: true }),
   // Stormwatch tarn: "wind and lightning"
   watchtower_ruin: P("Ruined watchtower", 32, 64, 2, "pillar", { story: "tower_rook", variants: 2 }),
   bent_pine: P("Wind-bent pine", 32, 64, 2, "pine_dead", { breaks: "wood" }),
@@ -163,7 +163,7 @@ export const AREA_DECALS = {
   broken_lantern: { on: ["wet_sand", "sand", "shingle"], stand: "pebbles", drawn: true, story: "lampshell" },
   sand_mound: { on: ["wet_sand", "sand"], stand: "pebbles", drawn: true, story: "lampshell" }, // (dig one: advsecrets "mound")
   heather_ring: { on: ["heather"], stand: "tuft", story: "storm_ram" },
-  coal_bed: { on: ["ash"], stand: "cinders", story: "ember_tick" },
+  coal_bed: { on: ["ash"], stand: "cinders", drawn: true, story: "ember_tick" },
   moon_lily: { on: ["marsh", "black_water", "still_pool"], stand: "lily_pads", water: true, story: "moon_moth" },
   dropped_shield: { on: ["broken_flags", "rubble", "dirt", "grass"], stand: "rubble", story: "shield_guard" },
   chalk_arrow: { on: ["timber_floor", "cave_floor", "rubble"], stand: "crack", story: "echo_bat" },
@@ -242,7 +242,7 @@ export const AREAS = {
       { id: "night", light: "night", weather: "steam", loop: true },
     ],
     guardian: "ember", boss: "ifrit",
-    secrets: [{ kind: "lava_tube", guards: 2, guard: "vent_toad" }, { kind: "kiln" }, { kind: "portal", chance: PORTAL_CHANCE }],
+    secrets: [{ kind: "lava_tube", guards: 2, guard: "vent_toad" }, { kind: "kiln" }, { kind: "bathhouse", chance: 0.5 }, { kind: "portal", chance: PORTAL_CHANCE }],
   },
   storm: {
     name: "Stormwatch tarn", tier: 2, flag: "adventure_spots", theme: "meadow", cols: 84, rows: 50, pond: "spark", element: "spark",

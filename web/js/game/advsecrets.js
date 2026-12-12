@@ -92,10 +92,15 @@ function siteOf(ctx, prop) {
 }
 /** A quiet spot well away from the start (nearer in the small hidden places). */
 const quietSpot = (api) => api.spotAt({ min: 320, quiet: true, apart: 200 }) || api.spotAt({ min: 160, quiet: true, apart: 120 }) || api.spotAt({ quiet: true });
-function find(kind, { prop = null, mark = null } = {}) {
+function find(kind, { prop = null, mark = null, room = 0 } = {}) {
   return {
     place(ctx) {
-      const at = siteOf(ctx, prop);
+      // (`room`: px an upright entrance needs above its feet, and half of it to each side, so no map edge cuts it)
+      const W = ctx.a && ctx.a.map ? ctx.a.map.cols * ctx.api.tile : 1e9;
+      const cut = (p) => !!room && (p.y < room + 8 || p.x < room / 2 + 8 || p.x > W - room / 2 - 8);
+      let at = siteOf(ctx, prop);
+      for (let k = 0; at && cut(at) && k < 16; k++) at = quietSpot(ctx.api);
+      if (at && cut(at)) at = null;
       if (!at) return null;
       const t = ctx.api.addThing({ kind, x: at.x, y: at.y, r: NEAR, mark, prop: at.prop || null });
       prize(ctx.api, t);
@@ -246,9 +251,14 @@ function guarded(kind, { n = 2, mark = "cave" } = {}) {
       const guard = [ctx.s.guard, ...pool].find((g) => g && FOES[g]);
       const got = guard ? api.guards(t, guard, ctx.s.guards || n) : [];
       if (!got.length) t.walk = true; // (no guards for this place yet: found by walking instead)
+      t.guards = t.left = got.length;
       return t;
     },
     near: () => true,
+    tick(ctx) { // (how many guards still stand: the lava tube cools as they fall, advsecrets-draw.js)
+      const t = ctx.t;
+      if (t && !t.open && t.guards && ctx.a) t.left = ctx.a.foes.filter((f) => f.guard === t.id && !f.leave && f.hp > 0).length;
+    },
     touch: (ctx) => !!ctx.t.walk && close(ctx.api, ctx.t, ctx.t.r),
   };
 }
@@ -292,7 +302,10 @@ function AREA_SECRETS() {
     },
     // Ember springs: a lava tube kept by its toads; the potters' kiln still warm
     lava_tube: guarded("lava_tube", { n: 2, mark: "tube" }),
-    kiln: find("kiln", { prop: ["kiln", "jar_stack"], mark: "kiln" }),
+    // the Collector's jar kiln (his vault of new empty jars) and the old bathhouse door in the crag: both found by
+    // walking up to them; each stands on its own (its own art, things/jar_kiln.png and bathhouse_door.png)
+    kiln: find("kiln", { mark: "kiln", room: 56 }),
+    bathhouse: find("bathhouse", { mark: "door", room: 40 }),
     // Stormwatch tarn: the watch bells, rung in the order the carved slate shows; a cairn's guards
     bells: chain("bells", { n: 4, ordered: true, mark: "tower_bell" }),
     cairn: guarded("cairn", { n: 2, mark: "cairn" }),
@@ -386,6 +399,7 @@ export const SECRET_LINES = {
   stair: { near: "Stone steps go down under the water here. Wait for the tide to pull back.", open: "The tide pulls back: down the wet steps, a satchel in the old customs cellar." },
   mound: { near: "A sand mound: a Lampshell buried something here. Walk over the mounds to dig.", open: "You dig out the mound: loose letters!" },
   lava_tube: { near: "Warm air breathes from a crack in the rock. Something guards it.", open: "The way into the lava tube is clear: a satchel waits inside." },
+  bathhouse: { near: "An old bathhouse door in the crag. The counting song carved over it is half worn away.", open: "The carving glows and the door swings in: the bathhouse kept a satchel warm." },
   kiln: { near: "The potters' kiln is still warm.", open: "Behind the kiln's door: a satchel, kept dry." },
   bells: { near: "Watch bells, and a slate carved with marks. Ring them in its order.", step: "The bell rings true.", wrong: "That bell isn't next. Look at the marks and try another.", open: "The bells ring together: the watch remembers, and leaves you a satchel." },
   cairn: { near: "Something keeps watch by this cairn.", open: "The cairn is yours: a satchel was tucked inside." },
