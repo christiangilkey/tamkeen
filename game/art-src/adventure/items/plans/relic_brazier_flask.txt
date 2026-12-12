@@ -1,0 +1,35 @@
+# Relic brazier_flask (16 px)
+SIZE 16 16
+A=#2e222f
+B=#625565
+C=#6e2727
+D=#7a3045
+E=#7f708a
+F=#9babb2
+G=#9e4539
+H=#b33831
+I=#c7dcd0
+J=#cd683d
+K=#e6904e
+L=#ea4f36
+M=#f57d4a
+N=#f79617
+O=#f9c22b
+P=#fbff86
+Q=#ffffff
+.....AAAAAA.....
+....AJJJJJGA....
+....AGDDDDDA....
+.....AIIIFA.....
+.....AIIIFA.....
+...AAIFFEEFAA...
+..AIIMMMMMLEFA..
+.AIMQMLHHHLMLEA.
+.AFQLHOONNHHHEA.
+AFMHOOKPPKONLLBA
+AFLHOKPPPPNKLHBA
+.AELNKPPPPNKCBA.
+.AFLHNKNNKKCCBA.
+..AEEHCNKCCBBA..
+...AABBBBBBAA...
+.....AAAAAA.....

@@ -17,7 +17,7 @@ sys.path.insert(0, str(HERE.parent))
 import foes_v2  # noqa: E402
 from foes_v2 import frame, write_plan  # noqa: E402
 from items_v2 import (big, NOFLECK, PEBBLE, CORD, LEATHER, STRAW, LEAF, CREAM, CLOTH, PARCH, IRON,  # noqa: E402,F401
-                      BRASS, CORK, PAPER)
+                      BRASS, CORK, PAPER, INK)
 
 MORE = {}
 WOOD = "45293f 7a3045 9e4539 cd683d e6904e"
@@ -662,6 +662,154 @@ item("geode_core", [
     | {xy: "#3e3546" for xy in _line((6, 4), (4, 6), (4, 8)) | _line((26, 17), (24, 20), (22, 22))})
 
 
+# ================================================================ 6. Relics (6): objects you use, a touch chunkier
+# Plans go to plans/relic_<id>[_big].txt; the pictures to web/game-art/adventure/relics/<id>[_big].png.
+RELICS = set()
+FOG = {"~": "#a884f3", "%": "#905ea9"}       # the Forgetting's violet fog: soft, no outline
+
+
+def relic(iid, *a, **k):
+    item(iid, *a, **k)
+    RELICS.add(iid)
+
+
+# ---------------------------------------------------------------- brazier_flask: a round flask, a warm glow inside
+def _flask():
+    p = {}
+    body = {(x, y) for y in range(16) for x in range(16) if ((x - 7.5) / 6.6) ** 2 + ((y - 9.5) / 5.0) ** 2 <= 1}
+    for x, y in body:
+        if any((x + dx, y + dy) not in body for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            p[(x, y)] = "g"
+        else:
+            e = ((x - 7.5) / 4.2) ** 2 + ((y - 10.3) / 3.0) ** 2
+            p[(x, y)] = "Y" if e < 0.3 else "O" if e < 0.9 else "o"
+    for y in (3, 4):
+        for x in range(6, 10):
+            p[(x, y)] = "g"
+    for y in (1, 2):
+        for x in range(5, 11):
+            p[(x, y)] = "c"
+    return grid_from(p)
+
+
+relic("brazier_flask", _flask(), dict(g=(PALE, 2, 1.0, NOFLECK), o=(EMBER, 2, 0.8, NOFLECK),
+                                      O=(FLAMEGLASS, 1, 0.6, NOFLECK), Y="#fbff86", c=(CORK, 1, 1.0, NOFLECK)),
+      "cYOog", extra={(4, 7): "#ffffff", (3, 8): "#ffffff"})
+
+# ---------------------------------------------------------------- storm_bottle: a corked bottle, a thundercloud inside
+relic("storm_bottle", [
+    "................",
+    ".....cccccc.....",
+    ".....cccccc.....",
+    "......gggg......",
+    ".....gggggg.....",
+    "...gggggggggg...",
+    "..gwwwwwwwwwwg..",
+    "..gwwwkkwkkwwg..",
+    "..gwwkkkkkkkwg..",
+    "..gwwwwwwbwwwg..",
+    "..gwwwwwbwwwwg..",
+    "..gwwwwbbbwwwg..",
+    "..gwwwwwbwwwwg..",
+    "..gwwwwbwwwwwg..",
+    "...gggggggggg...",
+    "................",
+], dict(c=(CORK, 1, 1.0, NOFLECK), g=(PALE, 2, 1.0, NOFLECK), w=(STORM, 1, 0.6, NOFLECK),
+        k=(PALE, 1, 1.0, NOFLECK), b="#f9c22b"), "bkwgc", extra={(9, 9): "#fbff86", (3, 6): "#ffffff"})
+
+# ---------------------------------------------------------------- fog_bell: a handbell, the fog parting round it
+relic("fog_bell", [
+    "................",
+    ".......hh.......",
+    ".......hh.......",
+    "......bbbb......",
+    ".....bbbbbb.....",
+    ".....bbbbbb.....",
+    ".....bbbbbb.....",
+    ".....bbbbbb.....",
+    "....bbbbbbbb....",
+    "...bbbbbbbbbb...",
+    "..bbbbbbbbbbbb..",
+    "~.rrrrrrrrrrrr.~",
+    "%~.....kk.....~%",
+    ".%~~........~~%.",
+    "..%~~~....~~~%..",
+    "....%~....~%....",
+], dict(h=(WOOD, 2, 1.0, NOFLECK), b=(BRASS, 1, 1.2, NOFLECK), r=(BRASS, 1, 0.6, NOFLECK),
+        k=(IRON, 1, 1.0, NOFLECK), **FOG), "krbh")
+
+# ---------------------------------------------------------------- muffle_whistle: a reed whistle, a Muffle-hood tassel
+# The tassel is the tip of a Muffle's hood: purple, with its yellow pom.
+relic("muffle_whistle", [
+    "................",
+    "...........eee..",
+    "..........eeee..",
+    ".........rrrre..",
+    "........rrrrr...",
+    ".......rrrrr....",
+    "......rrrrr.....",
+    ".....rrrrr......",
+    "....rrrrr.......",
+    "...rrrrr........",
+    "...rrrr.........",
+    "...c............",
+    "..hhhh..........",
+    "..hhhhhh........",
+    "....hhhYY.......",
+    "................",
+], dict(r=(STRAW, 2, 1.0, NOFLECK), e=(CORK, 1, 1.0, NOFLECK), c="#694f62", h=(INK, 3, 1.0, NOFLECK),
+        Y=(BRASS, 2, 1.0, NOFLECK)), "Yhcer",
+    extra={(9, 5): "#4c3e24", (7, 7): "#4c3e24", (5, 9): "#4c3e24"},
+    extra_big={xy: "#4c3e24" for xy in ((18, 10), (19, 10), (14, 14), (15, 14), (10, 18), (11, 18))})
+
+# ---------------------------------------------------------------- hourglass: a wooden hourglass, violet fog for sand
+relic("hourglass", [
+    "................",
+    ".wwwwwwwwwwwwww.",
+    ".wwwwwwwwwwwwww.",
+    "..p.gggggggg.p..",
+    "..p.gffffffg.p..",
+    "..p..gffffg..p..",
+    "..p...gffg...p..",
+    "..p....gg....p..",
+    "..p....fg....p..",
+    "..p...gfgg...p..",
+    "..p..gggfgg..p..",
+    "..p.ggggffgg.p..",
+    "..p.gffffffg.p..",
+    ".wwwwwwwwwwwwww.",
+    ".wwwwwwwwwwwwww.",
+    "................",
+], dict(w=(WOOD, 2, 1.0, NOFLECK), p=(WOOD, 2, 0.6, NOFLECK), g=(PALE, 2, 0.8, NOFLECK),
+        f=(GLYPH, 1, 1.0, NOFLECK)), "fgpw")
+
+# ---------------------------------------------------------------- rope: a coil of rope, the end knotted
+relic("rope", [
+    "................",
+    ".....rrrrrr.....",
+    "...rrrrrrrrrr...",
+    "..rrr......rrr..",
+    ".rrr.rrrrrr.rrr.",
+    ".rr.rrr..rrr.rr.",
+    ".rr.rr.rr.rr.rr.",
+    ".rr.rr.rr.rr.rr.",
+    ".rr.rrr..rrr.rr.",
+    ".rrr.rrrrrrrrrr.",
+    "..rrr......rrr..",
+    "...rrrrrrrrrr...",
+    ".....rrrrrrtt...",
+    "...........kkk..",
+    "............kee.",
+    "................",
+], dict(r=(PARCH, 2, 1.0, NOFLECK), t=(PARCH, 2, 0.5, NOFLECK), k=(PARCH, 1, 0.8, NOFLECK),
+        e="#fdcbb0"), "ektr")
+for _g, _m in zip(MORE["rope"], (3, 4)):          # the twist: a darker stripe slanting across the strands
+    for _y, _row in enumerate(_g):
+        for _x, _c in enumerate(_row):
+            if _c in ("#ab947a", "#fdcbb0") and (_x + _y) % _m == 0:
+                _row[_x] = "#966c6c" if _c == "#ab947a" else "#ab947a"
+
+
 def preview(path, scale=4, ids=None):
     from PIL import Image
     ids = ids or list(MORE)
@@ -690,7 +838,8 @@ if __name__ == "__main__":
     foes_v2.HERE = HERE  # write_plan writes to HERE / "plans": this folder's plans
     for iid in ids:
         for g in MORE[iid]:
-            name = f"item_{iid}" + ("_big" if len(g) == 32 else "")
-            write_plan(name, g, f"Item {iid} ({len(g)} px)")
+            kind = "relic" if iid in RELICS else "item"
+            name = f"{kind}_{iid}" + ("_big" if len(g) == 32 else "")
+            write_plan(name, g, f"{kind.title()} {iid} ({len(g)} px)")
     if out:
         preview(out, ids=ids)
