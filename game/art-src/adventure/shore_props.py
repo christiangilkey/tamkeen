@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from props_v2 import render, write_plan, preview  # noqa: E402
+from props_v2 import render, write_plan, preview, typed, DECAL_SHADOW  # noqa: E402
 
 # Ramps, darkest first, all Resurrect 64
 STONE = "3e3546 625565 7f708a 9babb2 c7dcd0"                        # the harbour's grey stone, dry above the tide
@@ -533,6 +533,72 @@ def gull_nest():
     return render((g, fixed, (8.5, 14.4, 7.0, 1.4)), parts, "EN")
 
 
+# ================================================================ Decals: 16 x 16 cells, 4 variants each, flat on the
+# sand, never blocking. Like the Willow decals: tiny, no outline, a 1 px shadow (#2e222f at alpha 100) to the lower
+# right, light from the top left. Typed pixel for pixel.
+GLASS_KEY = dict(W="#ffffff", G="#165a4c", g="#239063", h="#91db69", T="#0b5e65", t="#0b8a8f", u="#30e1b9",
+                 B="#484a77", b="#4d65b4", c="#4d9be6", R="#9e4539", r="#cd683d", o="#e6904e",
+                 F="#9babb2", f="#c7dcd0", w="#ffffff", S=DECAL_SHADOW)
+SEA_GLASS = [                                       # tumbled glass: green, teal, blue, brown and frosted white
+    ["................", "................", "................", "..........Wu....", ".........uttT...",
+     "..........TTS...", "................", "...Wh...........", "..hggG..........", "...GGS..........",
+     "...........wf...", "...........fFS..", "................", "................", "................",
+     "................"],
+    ["................", "................", "................", "................", "....Wc..........",
+     "...cbbB.........", "....BBS.........", "................", "................", "................",
+     "..........or....", "..........rRS...", "........fS......", "................", "................",
+     "................"],
+    ["................", "................", "......hG........", ".......S........", "................",
+     "............uT..", ".............S..", "................", "................", "..oR............",
+     "...S............", "........cB......", ".........S......", ".............w..", ".............S..",
+     "................"],
+    ["................", "................", "................", "................", "................",
+     ".....Wuut.......", "....uttTTS......", "....tTS.........", ".....S..........", "................",
+     "................", "..........hG....", "...........S....", "................", "................",
+     "................"],
+]
+LANTERN_KEY = dict(y="#fbb954", o="#e6904e", r="#cd683d", R="#9e4539", D="#6e2727", k="#3e3546", K="#2e222f",
+                   a="#f9c22b", L="#fbff86", S=DECAL_SHADOW)
+BROKEN_LANTERN = [                                  # the lanterns the fog put out, smashed on the sand
+    ["................", "................", "................", "................", "................",
+     "....yo..........", "...yorrrrrrR....", "...or.aRa..RD...", "...rR..R.a.RD...", "....RRRRRRRDS...",
+     "....SSSSSSSS....", "................", "..........La....", "...........S....", "................",
+     "................"],                         # a lantern on its side, the cage bent, glass bits inside
+    ["................", "................", "................", "................", ".....ryyo.......",
+     "....r....R......", "....R....D......", "....S....S......", "................", "................",
+     "..........La....", "..........aS....", "...La...........", "....S...........", "................",
+     "................"],                         # its brass handle and two shards of amber glass
+    ["................", "................", "................", "................", "................",
+     ".......y........", "......yoR.......", ".....yorrR......", "....yorrrRD.....", "....kkkkkkkS....",
+     "....SSSSSSSS....", "................", ".........rR.....", "..........SRR...", "............SS..",
+     "................"],                         # the cap, knob up, and a bent cage bar
+    ["................", "................", "................", "...La...........", "....aS..........",
+     "................", "................", ".........kkK....", "..........SSS...", "................",
+     "..La............", "...S............", "...........L....", "...........aS...", ".......r........",
+     "................"],                         # scattered shards, a piece of the iron frame, a rivet
+]
+MOUND_KEY = dict(l="#fdcbb0", m="#ab947a", d="#966c6c", e="#694f62", h="#625565", H="#3e3546", c="#c7dcd0", w="#ffffff",
+                 F="#9babb2", S=DECAL_SHADOW)
+SAND_MOUND = [                                      # where a Lampshell has dug in
+    ["................", "................", "................", "................", "................",
+     "................", "......llm.......", ".....llhHm......", "....llllmmd.....", "....lmmmmddS....",
+     ".....eeeeeSS....", "......SSSS......", "................", "................", "................",
+     "................"],                         # a round mound with its breathing hole
+    ["................", "................", "................", "................", "................",
+     "................", "................", "................", ".......lll......", ".....lllhmmd....",
+     ".e..lmmmmmddS...", ".....eeeeeSS....", "................", "................", "................",
+     "................"],                         # a long low one, a dent where it dragged in
+    ["................", "................", "................", "...lm...........", "..llmd..........",
+     "...eeS..........", "................", "................", "................", ".........lm.....",
+     "........lhHd....", "........ddeeS...", ".........SSS....", "................", "................",
+     "................"],                         # a small one and a bigger one
+    ["................", "................", "................", "................", "................",
+     "................", ".......wc.......", "......lcFm......", ".....lllmmd.....", "....llmmmmddS...",
+     ".....eeeeeeSS...", "......SSSSS.....", "................", "................", "................",
+     "................"],                         # the tip of a pale shell peeking out
+]
+
+
 PROPS = {
     "prop_old_harbour": [("prop_old_harbour_1", old_harbour(), "The drowned Old Harbour: a broken arch, an empty lantern")],
     "prop_mooring_post": [("prop_mooring_post_1", mooring_post(), "Mooring post: a gull perch")],
@@ -545,6 +611,12 @@ PROPS = {
     "prop_rowboat": [(f"prop_rowboat_{k + 1}", rowboat(k), f"Beached rowboat, look {k + 1} of 2") for k in (0, 1)],
     "prop_driftwood_arch": [("prop_driftwood_arch_1", driftwood_arch(), "Driftwood arch")],
     "prop_gull_nest": [("prop_gull_nest_1", gull_nest(), "A Fog-gull's nest with two eggs and sea glass")],
+    "decal_sea_glass": [(f"decal_sea_glass_{k + 1}", typed(r, GLASS_KEY), f"Sea glass, cell {k + 1} of 4")
+                        for k, r in enumerate(SEA_GLASS)],
+    "decal_broken_lantern": [(f"decal_broken_lantern_{k + 1}", typed(r, LANTERN_KEY),
+                              f"Broken lantern, cell {k + 1} of 4") for k, r in enumerate(BROKEN_LANTERN)],
+    "decal_sand_mound": [(f"decal_sand_mound_{k + 1}", typed(r, MOUND_KEY), f"Lampshell sand mound, cell {k + 1} of 4")
+                         for k, r in enumerate(SAND_MOUND)],
 }
 
 if __name__ == "__main__":
