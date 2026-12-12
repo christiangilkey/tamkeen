@@ -1,0 +1,18 @@
+# Adventure UI letter (12 px)
+SIZE 12 12
+A=#2e222f
+B=#905ea9
+C=#a884f3
+D=#eaaded
+...AAAAA....
+..ACCCCCA...
+.ACDAAACCA..
+ACDAAAAACCA.
+ACAAADAAABA.
+ACAACABAABA.
+ACAAABAAABA.
+ACCAAAAABBA.
+.ACCAAABBA..
+..ACBBBBA...
+...AAAAA....
+............

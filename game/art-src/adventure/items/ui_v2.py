@@ -181,6 +181,110 @@ for t in TIERS:
     PICS[f"tier_{t}_big"] = tier_frame(t, 40)
 
 
+# ================================================================ 8. The HUD icons
+def outlined(g):
+    """The one #2e222f outline round the outside of whatever is drawn."""
+    H, W = len(g), len(g[0])
+    ring = [(x, y) for y in range(H) for x in range(W) if not g[y][x] and any(
+        0 <= x + dx < W and 0 <= y + dy < H and g[y + dy][x + dx] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for x, y in ring:
+        g[y][x] = OUT
+    return g
+
+
+def from_rows(rows, key):
+    return [[key[ch] if ch != "." else None for ch in r] for r in rows]
+
+
+def hud_letter():
+    """The loose-letter counter, 12 x 12: the Muffle eye glyph of letters.png drawn a size up (a ring and a pupil, one
+    stroke a pixel wide, dark between), violet with a pale glint at the top left and its shade at the bottom right."""
+    g = [[None] * 12 for _ in range(12)]
+    for y in range(11):
+        for x in range(11):
+            d = ((x - 5) ** 2 + (y - 5) ** 2) ** 0.5
+            lit = (x - 5) + (y - 5)                # < 0 toward the light, > 0 away from it
+            if 3.6 <= d < 4.6:
+                g[y][x] = "#905ea9" if lit >= 3 else "#a884f3"
+            elif abs(x - 5) + abs(y - 5) == 1:         # the pupil: a small diamond, dark in the middle
+                g[y][x] = "#905ea9" if lit > 0 else "#a884f3"
+            elif d < 4.6:
+                g[y][x] = OUT                     # the dark between the strokes, as in letters.png
+    g[2][3] = g[3][2] = "#eaaded"                  # glint on the ring
+    g[4][5] = "#eaaded"                            # and on the pupil
+    return outlined(g)
+
+
+FOG_LEVEL = [9, 8, 7, 6, 5, 3, 0]                  # the top fog row in each of the 7 fog steps (Mist ... The Forgetting)
+
+
+def hud_fog_clock(step):
+    """The fog clock, 12 x 12, one frame per fog step: a brass-rimmed round face filling with violet fog from the
+    bottom. Mist is a thin wisp along the bottom; the fog darkens as it rises; at The Forgetting it is full, dark and
+    the hands are gone."""
+    g = [[None] * 12 for _ in range(12)]
+    top = FOG_LEVEL[step]
+    body, surf = (("#905ea9", "#a884f3") if step < 4 else ("#6b3e75", "#905ea9") if step < 6
+                  else ("#45293f", "#6b3e75"))
+    for y in range(12):
+        for x in range(12):
+            d = ((x + 0.5 - 6) ** 2 + (y + 0.5 - 6) ** 2) ** 0.5
+            lit = (x - 5.5) + (y - 5.5)
+            if 3.9 <= d < 5.0:                     # the brass rim
+                g[y][x] = "#fbb954" if lit < -3 else "#e6904e" if lit > 3 else "#f9c22b"
+            elif d < 3.9:                          # the face
+                g[y][x] = "#9babb2" if lit > 3 else "#c7dcd0"
+    face = [(x, y) for y in range(12) for x in range(12) if g[y][x] in ("#c7dcd0", "#9babb2")]
+    for x, y in face:
+        wave = (x + step) % 3 == 0                 # the fog's top edge laps up a pixel here and there
+        if step == 0:
+            if y == 9 and x % 4 != 1 or y == 8 and x in (4, 5):
+                g[y][x] = surf if y == 8 or x % 4 == 0 else body
+        elif y > top or y == top and not wave:
+            g[y][x] = surf if y == top or (y == top + 1 and wave) else body
+        elif y == top - 1 and wave and step < 6:
+            g[y][x] = surf
+    if step == 6:                                  # The Forgetting: a few slow swirls in the dark
+        for x, y in ((4, 4), (5, 4), (7, 6), (8, 6), (3, 7), (6, 8)):
+            if (x, y) in face:
+                g[y][x] = "#905ea9"
+    if step < 6:                                   # the hands, over the fog: a long one to the top right, a short one left
+        for x, y in ((5, 6), (6, 5), (7, 4), (8, 3), (4, 6), (3, 6)):
+            g[y][x] = OUT
+    return outlined(g)
+
+
+BOOK = ["................",
+        "...SLLLLLLLLL...",
+        "..SSLWWCCCCCCD..",
+        "..YYLWCCCCCCCD..",
+        "..SSLCCCYYCCCD..",
+        "..SSLCCYEVyCCD..",
+        "..SSLCCCyyCCCD..",
+        "..SSLCCCCCCCCD..",
+        "..SSLCCCCCCCCD..",
+        "..YYDDDDDDDDDD..",
+        "..SSPPPPPPPPPP..",
+        "..SSppppppRRpp..",
+        "...SDDDDDDRrDD..",
+        "..........Rr....",
+        "..........R.....",
+        "................"]
+BOOK_KEY = dict(S="#7a3045", L="#cd683d", W="#fdcbb0", C="#9e4539", D="#6e2727", Y="#f9c22b", y="#e6904e",
+                E="#eaaded", V="#a884f3", P="#c7dcd0", p="#9babb2", R="#e83b3b", r="#ae2334")
+
+
+def hud_book():
+    """The Item book button, 16 x 16: a small bound book, leather cover with a gold-set violet gem, gold bands on the
+    spine, the page edges below and a red ribbon marker hanging out, a glint on the cover's top left."""
+    return outlined(from_rows(BOOK, BOOK_KEY))
+
+
+HUD = {"letter": hud_letter(), "book": hud_book()}
+HUD["fog_clock"] = [sum((hud_fog_clock(s)[y] for s in range(7)), []) for y in range(12)]   # a strip of 7 frames
+PICS.update(HUD)
+
+
 def preview(path, names, scale=6):
     from PIL import Image
     cols = 4
