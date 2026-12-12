@@ -137,7 +137,8 @@ test("a drawn ground has its art, and once battlemap takes it (addGround) the ma
   }
   // a battlemap stand-in with addGround (the real one may not have it yet): the shore then shows its own ground
   const added = [];
-  const bm = { ...battlemap, TERRAIN: { ...battlemap.TERRAIN }, addGround(id, name, text, o, rankAs) { added.push([id, rankAs]); this.TERRAIN[id] = { id, name, text, ...o }; } };
+  // (TERRAIN without the drawn ids: an earlier test's dressMap may already have added them to the real battlemap)
+  const bm = { ...battlemap, TERRAIN: Object.fromEntries(Object.entries(battlemap.TERRAIN).filter(([id]) => !drawn.some((d) => d.id === id))), addGround(id, name, text, o, rankAs) { added.push([id, rankAs]); this.TERRAIN[id] = { id, name, text, ...o }; } };
   assert.deepEqual(AR.registerGround({ TERRAIN: {} }), [], "no addGround: nothing");
   const a = AR.AREAS.shore;
   const map = AR.dressMap(battlemap.generateMap(7, { theme: a.theme, cols: a.cols, rows: a.rows }), "shore", AR.seeded(7), bm);
