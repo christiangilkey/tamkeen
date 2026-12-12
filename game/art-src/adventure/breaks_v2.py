@@ -29,6 +29,7 @@ STONE = "3e3546 625565 7f708a 9babb2"          # darkest rim, lower third, body,
 WOOD = "4c3e24 694f62 966c6c ab947a"
 LEAF = "165a4c 547e64 1ebc73 91db69"
 GEM = "4d65b4 4d9be6 8fd3ff ffffff"
+GEM_LIT = "4d9be6 8fd3ff 8fd3ff ffffff"         # the shards on the ground: pale bodies, white edges (owner, decision 7)
 DUST = ("c7dcd0", "9babb2")                    # inner, outer
 WDUST = ("c7dcd0", "ab947a")
 
@@ -324,25 +325,28 @@ def crystal():
     f = F()                                                        # 3 shards burst, the big glint
     for c in ((10, 28, 3, "ul"), (38, 26, 3, "ur"), (16, 17, 2, "u"), (32, 15, 2, "u"), (6, 40, 3, "l"),
               (42, 39, 3, "r"), (24, 9, 2, "u")):
-        f.chunk(shard(*c), GEM, facet=True)
+        f.chunk(shard(*c), GEM_LIT, facet=True)
     f.glint(24, 36, 5)
     fs.append(f)
     f = F()                                                        # 4 they fall, the glint shrinks
     for c in ((7, 36, 3, "l"), (41, 35, 3, "r"), (14, 28, 2, "d"), (34, 26, 2, "d"), (5, 43, 2, "u"),
               (43, 43, 2, "u"), (24, 22, 2, "d")):
-        f.chunk(shard(*c), GEM, facet=True)
+        f.chunk(shard(*c), GEM_LIT, facet=True)
     f.glint(24, 40, 2)
     fs.append(f)
     f = F()                                                        # 5 small shards on the ground, sparkles
     for c in ((9, 44, 1, "u"), (39, 44, 1, "u"), (18, 44, 1, "u"), (30, 44, 1, "u")):
-        f.chunk(shard(*c), GEM, facet=True)
+        f.chunk(shard(*c), GEM_LIT, facet=True)
     for p in ((15, 37), (33, 35), (24, 31), (24, 43)):
         f.sparkle(*p)
+    f.glint(9, 39, 1)                                              # a shard catches the light
+    f.glint(39, 39, 1)
     fs.append(f)
     f = F()                                                        # 6 almost nothing
     f.sparkle(13, 40)
     f.sparkle(35, 38)
-    f.chunk(shard(24, 44, 1, "u"), GEM, facet=True)
+    f.chunk(shard(24, 44, 1, "u"), GEM_LIT, facet=True)
+    f.glint(24, 40, 1)                                             # the last shard's glint
     fs.append(f)
     return fs
 
