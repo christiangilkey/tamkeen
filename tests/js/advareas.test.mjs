@@ -168,6 +168,27 @@ test("a drawn prop has its picture, and once battlemap takes it (addProp) the ma
   assert.deepEqual(AR.registerProps(bm), [], "a second call adds nothing");
 });
 
+test("a drawn decal is handed to battlemap (addDecal), and the map lays it as itself", () => {
+  const fake = { sea_glass: true };
+  const added = [];
+  const DECALS = Object.fromEntries(Object.entries(battlemap.DECALS).filter(([id]) => !AR.AREA_DECALS[id]));
+  const bm = { ...battlemap, DECALS, addDecal(id, on, o) { added.push(id); this.DECALS[id] = { id, on, variants: 4, size: [16, 16], ...o, art: `battle/terrain/decal_${id}.png` }; } };
+  assert.deepEqual(AR.registerDecals({ DECALS: {} }), [], "no addDecal: nothing");
+  const was = AR.AREA_DECALS.sea_glass.drawn;
+  AR.AREA_DECALS.sea_glass.drawn = fake.sea_glass; // (as if its art had landed)
+  try {
+    const a = AR.AREAS.shore;
+    let laid = false;
+    for (let seed = 1; seed < 8 && !laid; seed++) {
+      const map = AR.dressMap(battlemap.generateMap(seed, { theme: a.theme, cols: a.cols, rows: a.rows }), "shore", AR.seeded(seed), bm);
+      laid = map.decals.some((d) => d.id === "sea_glass" && d.adv === "sea_glass");
+    }
+    assert.ok(added.includes("sea_glass"));
+    assert.ok(laid, "sea glass lies on the shore as itself");
+    assert.deepEqual(AR.registerDecals(bm), [], "a second call adds nothing");
+  } finally { AR.AREA_DECALS.sea_glass.drawn = was; }
+});
+
 test("dressing is the same for the same seed, and a variant's look changes the ground", () => {
   const a = dressed("shore", 5), b = dressed("shore", 5);
   assert.deepEqual(a.advTiles, b.advTiles);

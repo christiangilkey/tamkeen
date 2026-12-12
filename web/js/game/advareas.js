@@ -170,6 +170,7 @@ export const AREA_DECALS = {
   footprints: { on: ["stone_floor", "flooded_floor"], stand: "crack", story: "empty_helm" },
   rug: { on: ["packed_earth"], stand: "rug" },
 };
+for (const [id, d] of Object.entries(AREA_DECALS)) { d.id = id; d.drawn = !!d.drawn; }
 
 // ---------- the areas ----------
 // tier: 1-3 the short run (the owner's decision 4), 4 the deep places (a longer run or a loop), 5 the Archive (final),
@@ -501,6 +502,21 @@ export function registerProps(ground) {
 }
 
 /**
+ * Hand every drawn new decal (64x16, 4 looks) to battlemap.js, as registerGround does the grounds. Needs battlemap's
+ * addDecal(id, on, {water}); without it the stand-in shows. Safe to call again. Returns the ids it added.
+ */
+export function registerDecals(ground) {
+  const added = [];
+  if (!ground || typeof ground.addDecal !== "function" || !ground.DECALS) return added;
+  for (const d of Object.values(AREA_DECALS)) {
+    if (!d.drawn || ground.DECALS[d.id]) continue;
+    ground.addDecal(d.id, d.on.slice(), { water: !!d.water });
+    added.push(d.id);
+  }
+  return added;
+}
+
+/**
  * Dress a generated map as area `id`: its ground recipe, signature props, decals and landmark, and the variant's look.
  * The map's own tiles get each new ground's id when battlemap.js knows it (`ground.TERRAIN[id]`, once registered), else
  * its stand-in; `map.advTiles` always keeps the real ids. Props too: the real prop once `ground.PROPS` has it, else the
@@ -512,7 +528,8 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
   if (!map || !a || a.built) return map;
   const { cols, rows } = map;
   registerGround(ground); // (the grounds whose art has landed: drawn as themselves)
-  registerProps(ground); // (and the props)
+  registerProps(ground); // (and the props, and the decals)
+  registerDecals(ground);
   const known = (g) => !!(ground && ground.TERRAIN && ground.TERRAIN[g]);
   const show = (g) => (GROUND[g] ? (known(g) ? g : GROUND[g].stand) : g);
   const adv = map.tiles.slice();
