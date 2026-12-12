@@ -54,31 +54,41 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 | Waystone beam (`waystone_beam.png`, 16 px wide, 4 frames; optional) | engine lead | needs brief |
 | Big chest (closed, opening ×3, open) | adv-areas | needs brief |
 | Sealed vault, Muffle cart | adv-areas | needs brief |
-| Item icons 17-47 (Uncommon, Legendary, Guardian, Fog-touched), 16 px + 32 px | adv-items | needs brief |
-| Relic icons (6, + 6 big) | adv-items | needs brief |
-| Tier frames, loose-letter counter icon, fog-clock icon | adv-items | needs brief |
+| Brief: game/adventure-items-art-brief.md (7ecb74397), 93 pictures, in the items team's order: | | |
+| Tier frames, 8 × (20 px + 40 px) | adv-items | waiting (next) |
+| 12 Uncommon items, 16 px + 32 px | adv-items | waiting (next) |
+| 8 Legendary items | adv-items | waiting |
+| 6 Guardian items | adv-items | waiting |
+| 6 relics | adv-items | waiting |
+| 6 Fog-touched items | adv-items | waiting |
+| 5 Echo items | adv-items | waiting |
+| HUD: letter counter, fog clock (7 frames), Item book button | adv-items | waiting |
 
 ## 3. Lantern bay shore
 
 | Piece | Team | Status |
 |---|---|---|
-| Its common foes (section 6.5), about 22 frames each | adv-foes | needs brief |
+| Foes brief: game/adventure-foes-art-brief.md (55c8cd22f), section 1; 22 frames each (idle 4, move 4, warn 3, attack 4, hurt 2, leave 5) | | |
+| lampshell (32), tide_jelly (32), fog_gull (32) | adv-foes | waiting |
+| Makings: jar_keeper (48), hush_moth (32), wax_seal (48) + wax_seal_small + wax_drip | adv-foes | waiting |
+| Tide leviathan (96 px): idle, attack, hit, faint (brief section 9) | adv-foes | waiting |
 | Ground tiles, props, landmark, hazard (the tide line), effects | adv-areas | needs brief |
-| Tide leviathan, walking form: idle, attack, hurt, down at 96 px | adv-foes | needs brief |
 
 ## 4. The other areas, in run order
 
 | Area | Foes (adv-foes) | Ground, props, landmark, hazard, effects (adv-areas) |
 |---|---|---|
-| Ember springs | needs brief | needs brief |
-| Stormwatch tarn | needs brief | needs brief |
-| Crystal grotto (+ the Geode warden) | needs brief | needs brief |
-| Mistmere | needs brief | needs brief |
-| The Archive (+ the Word Collector, 128 px) | needs brief | needs brief |
-| Sunken dungeon, Old fort, Echo mines | needs brief | needs brief |
+| Ember springs | waiting: cinder_newt, ember_tick, vent_toad (brief 2) | needs brief |
+| Stormwatch tarn | waiting: static_sprite, storm_ram, tower_rook (brief 3) | needs brief |
+| Crystal grotto | waiting: geode_beetle, glow_bat, crystal_lurker, quill_knight, Geode warden 96 px (briefs 4, 9) | needs brief |
+| Mistmere | waiting: lure_wisp, bog_maw, moon_moth (brief 5) | needs brief |
+| The Archive | waiting: index_mites, shelf_golem, collector_jar, fx/jar_smash; the Word Collector 128 px, owner to see his look first (briefs 7, 10) | needs brief |
+| Sunken dungeon, Old fort, Echo mines | waiting: empty_helm, grate_rats, gargoyle; banner_bearer, banner, crossbow_scarecrow, shield_guard; echo_bat, cave_grub, ore_slinger (brief 6) | needs brief |
 | Quiet Market, Lost Steps | n/a | needs brief |
 
-Shared pieces that come with the area that first needs them: elite crowns (6 × 4 frames), shrines and places,
+Elite crowns (6 × 24 px × 4 frames, foes brief section 8): waiting, drawn when the fog first reaches "Fog".
+
+Shared pieces that come with the area that first needs them: shrines and places,
 doors, secrets and puzzle props, the Collector's skins, the effects strips (ADVENTURE-PLAN.md section 9).
 Story art from lore-words only if a story moment needs a picture.
 
