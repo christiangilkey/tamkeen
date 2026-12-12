@@ -157,9 +157,9 @@ for (const [id, p] of Object.entries(AREA_PROPS)) { p.id = id; p.drawn = !!p.dra
 /** Decals (lying flat, blocking nothing): `on` the grounds they may lie on; `stand` the existing decal drawn till then. */
 export const AREA_DECALS = {
   ink_marks: { on: ["cave_floor", "crystal_floor"], stand: "pebbles", story: "quill_knight" },
-  sea_glass: { on: ["wet_sand", "sand", "shingle"], stand: "shells", story: "lampshell" },
-  broken_lantern: { on: ["wet_sand", "sand", "shingle"], stand: "pebbles", story: "lampshell" },
-  sand_mound: { on: ["wet_sand", "sand"], stand: "pebbles", story: "lampshell" }, // (dig one: advsecrets "mound")
+  sea_glass: { on: ["wet_sand", "sand", "shingle"], stand: "shells", drawn: true, story: "lampshell" },
+  broken_lantern: { on: ["wet_sand", "sand", "shingle"], stand: "pebbles", drawn: true, story: "lampshell" },
+  sand_mound: { on: ["wet_sand", "sand"], stand: "pebbles", drawn: true, story: "lampshell" }, // (dig one: advsecrets "mound")
   heather_ring: { on: ["heather"], stand: "tuft", story: "storm_ram" },
   coal_bed: { on: ["ash"], stand: "cinders", story: "ember_tick" },
   moon_lily: { on: ["marsh", "black_water", "still_pool"], stand: "lily_pads", water: true, story: "moon_moth" },
