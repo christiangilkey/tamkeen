@@ -37,6 +37,10 @@ for (const kv of SETS.split(",").filter(Boolean)) { const [id, n] = kv.split("="
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 const dist = (p, q) => Math.hypot(q.x - p.x, q.y - p.y);
 const me = (a) => a.inst.mine[a.inst.me];
+/** Whether a creature stands half inside a prop or a wall (its foot box doesn't fit, so none of its steps can): a sign
+ * of a push that didn't check the whole foot box. Counted as "wedged" in the results. */
+const wedged = (a, c) => { const G = a.inst.ground, M = a.inst.map, W = { type: c.type, species: c.species };
+  return [[-6, -4], [5.99, -4], [-6, 3.99], [5.99, 3.99]].some(([dx, dy]) => !G.canStand(M, c.x + dx, c.y + dy, W)); };
 
 /** Answer a seal of real cards as a player does: one every ~7 s (never under the 1 s rule), right or wrong. */
 function answerSeal(a, clock, events) {
@@ -54,7 +58,7 @@ function playArea(team, run, clock, stats) {
   const explore = run.area === "archive" ? 60 : EXPLORE;
   const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)) });
   const r = rng(seed * 7 + 1);
-  let goal = null, t = 0;
+  let goal = null, t = 0, ownAi = null;
   const steps = Math.round(MAX_AREA_S / DT);
   for (let i = 0; i < steps && !a.over; i++) {
     t += DT;
@@ -78,11 +82,18 @@ function playArea(team, run, clock, stats) {
       if (!goal && foe) goal = foe;
       if (goal) AB.input(a, { goTo: { x: goal.x, y: goal.y } });
     }
+    // Heading for the Waystone, the player walks there: the computer's own play for the player's creature (auto, livebattle
+    // ai.me) chases its foe, and one it can't reach (across lava or water) held it short of the Waystone for good. Back on
+    // for the guardian.
+    const toStone = a.phase === "explore" && t >= explore;
+    if (toStone && a.inst.ai.me) { ownAi = a.inst.ai.me; a.inst.ai.me = null; } else if (!toStone && ownAi && !a.inst.ai.me) a.inst.ai.me = ownAi;
     if (i % 20 === 0 && a.engaged) AB.input(a, { attack: m.moves[0] });
     if (a.inst.quiz) AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4);
     if (a.inst.aiming) AB.fire(a);
     if (a.ist && a.ist.relic && IT.relicWait(a.ist, a.inst.time) === 0 && m.hp < m.max * 0.4 && AB.useRelic) AB.useRelic(a);
+    const was = !m.fainted && wedged(a, m);
     for (const e of AB.step(a, DT)) note(e, stats);
+    if (!was && !m.fainted && wedged(a, m)) stats.wedged = (stats.wedged || 0) + 1;
   }
   A.areaDone(run, AB.result(a)); // (items, letters, relic, cards, foes, the clock; health: each gets back a quarter)
   return { won: !!a.won, timedOut: !a.over, a };
@@ -102,13 +113,13 @@ function playRun(k) {
   const pick = (t) => { const ids = inTier(t); return ids[Math.floor(rand() * ids.length)]; };
   const run = A.newRun({ seed: 5000 + k, level: LEVEL, first: pick(1) });
   const clock = { ms: 1e12 };
-  const stats = { pickups: 0, cards: 0, endedAt: TIERS + 1, timedOut: 0, hpIn: [] };
+  const stats = { pickups: 0, cards: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
   for (let n = 0; n <= TIERS; n++) {
     if (n > 0) A.enterArea(run, n < TIERS ? pick(n + 1) : "archive");
     if (NO_ITEMS) { run.items = {}; run.relic = null; }
     stats.hpIn.push(run.hp.length ? run.hp.reduce((x, y) => x + y, 0) / run.hp.length : 1);
-    const { won, timedOut } = playArea(team, run, clock, stats);
-    if (!won) { stats.endedAt = n; stats.timedOut += timedOut ? 1 : 0; break; }
+    const { won, timedOut, a: last } = playArea(team, run, clock, stats);
+    if (!won) { stats.endedAt = n; stats.timedOut += timedOut ? 1 : 0; if (timedOut) stats.stuckIn = `${run.area} (${last.phase}${last.things.some((x) => x.kind === "waystone" && x.awake) ? ", stone awake" : ""}, ${Math.round(dist(me(last), last.things.find((x) => x.kind === "waystone")))} px off)`; break; }
   }
   const s0 = base[0], s1 = IT.applyItems(s0, run.items, run);
   return { ...stats, reached: stats.endedAt >= TIERS, won: stats.endedAt > TIERS, items: IT.itemCount(run.items), minutes: run.minutes,
@@ -125,12 +136,14 @@ console.log(JSON.stringify({
   "beat the Word Collector": pct(avg((r) => (r.won ? 1 : 0))),
   "runs ending in tier 1, 2, 3, the Archive (or won)": ends.join(" / "),
   "ran out of time": runs.reduce((s, r) => s + r.timedOut, 0),
+  "wedged (pushed half into a prop)": runs.reduce((s, r) => s + r.wedged, 0),
   "items by the end": avg((r) => r.items).toFixed(1),
   "attack x": avg((r) => r.atkX).toFixed(2),
   "health x": avg((r) => r.hpX).toFixed(2),
   "real cards a run": avg((r) => r.cards).toFixed(0),
   "minutes played": avg((r) => r.minutes).toFixed(1),
 }));
+if (runs.some((r) => r.stuckIn)) console.log("ran out of time in:", runs.filter((r) => r.stuckIn).map((r) => r.stuckIn).join(", "));
 if (!QUIET) {
   const tally = {};
   for (const r of runs) for (const [id, n] of Object.entries(r.held)) tally[id] = (tally[id] || 0) + n;
