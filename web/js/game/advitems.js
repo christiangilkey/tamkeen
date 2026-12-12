@@ -240,6 +240,8 @@ export const CHESTS = {
   big: { uncommon: 0.8, legendary: 0.2 },
   vault: { legendary: 1 },
   shrine: { uncommon: 1 },
+  cart: { common: 0.79, uncommon: 0.2, legendary: 0.01 },   // the Muffle cart, 25 letters (a satchel's odds)
+  cart_big: { uncommon: 0.8, legendary: 0.2 },               // the Muffle cart, 50 letters (a big chest's odds)
   drop: { common: 1 }, // a foe's drop (the Bright button)
 };
 /** One item of `tier` (or, with `rand` and no tier, a Common), all equally likely; `skip` ids are left out when it can. */
@@ -260,6 +262,14 @@ export function rollTier(kind = "satchel", rand = Math.random) {
 export function rollChest(kind = "satchel", rand = Math.random, items = {}) {
   const out = [rollItem(rand, rollTier(kind, rand))];
   if (kind === "satchel" && rand() < amount(items, "wayfarers_pack")) out.push(rollItem(rand, rollTier(kind, rand)));
+  return out;
+}
+/** What a chest that lets you pick shows (the plan's 6.4): `n` different items, all of one tier rolled once by the
+ * kind's odds, so the pick is between equals (RoR2's multishop). "cart" / "cart_big" for the Muffle cart, "shrine" for
+ * the Word shrine (3 Uncommons). The player takes one; the rest are gone. */
+export function rollOffer(kind = "cart", rand = Math.random, n = 3) {
+  const tier = rollTier(kind, rand), out = [];
+  for (let k = 0; k < n; k++) out.push(rollItem(rand, tier, out));
   return out;
 }
 /** The guardian's item: its own Guardian item 15% of the time, else an Uncommon (RoR2's teleporter boss). */

@@ -305,3 +305,22 @@ test("Steady hands is gone: never in a satchel, and old saves holding it still l
   assert.deepEqual(book.seen, {});
   assert.equal(book.runs, 3);
 });
+
+test("the chests beside the satchel: big chest, vault, the Muffle cart's pick of 3, the Word shrine", () => {
+  const r = rng(11), tally = { uncommon: 0, legendary: 0 };
+  for (let k = 0; k < 20000; k++) { const [id] = I.rollChest("big", r); tally[I.itemById(id).tier]++; }
+  near(tally.legendary / 20000, 0.2, 0.015);
+  assert.equal(tally.uncommon + tally.legendary, 20000, "a big chest gives only Uncommon or Legendary");
+  for (let k = 0; k < 200; k++) { const got = I.rollChest("vault", r); assert.equal(got.length, 1); assert.equal(I.itemById(got[0]).tier, "legendary"); }
+  for (const kind of ["cart", "cart_big", "shrine"]) for (let k = 0; k < 2000; k++) {
+    const offer = I.rollOffer(kind, r);
+    assert.equal(offer.length, 3);
+    assert.equal(new Set(offer).size, 3, `${kind}: three different items`);
+    assert.equal(new Set(offer.map((id) => I.itemById(id).tier)).size, 1, `${kind}: all one tier`);
+    if (kind === "shrine") assert.equal(I.itemById(offer[0]).tier, "uncommon");
+    if (kind === "cart_big") assert.notEqual(I.itemById(offer[0]).tier, "common");
+  }
+  const tiers = { common: 0, uncommon: 0, legendary: 0 };
+  for (let k = 0; k < 20000; k++) tiers[I.itemById(I.rollOffer("cart", r)[0]).tier]++;
+  near(tiers.common / 20000, 0.79, 0.015);
+});
