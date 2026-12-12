@@ -61,6 +61,14 @@ function chest(g, t, now, want) {
     g.fillRect(x - a.w / 2 + 3, y - a.h + 5, a.w - 6, a.h - 6);
     if (!t.open) { g.fillStyle = "#f9c22b"; g.fillRect(x - 1, y - a.h / 2, 2, 3); }
   }
+  // a lit word stone or lantern glows, so it reads in a dusk or a dark mine (a word stone goes quiet once all are lit)
+  if (t.lit && (t.kind === "lantern" || (t.kind === "stone" && !t.spent))) {
+    const cy = y - (t.kind === "lantern" ? 22 : 15), r = t.kind === "lantern" ? 24 : 20, k = 0.75 + 0.25 * Math.sin(now / 300 + t.id);
+    const halo = g.createRadialGradient(x, cy, 1, x, cy, r);
+    halo.addColorStop(0, t.kind === "lantern" ? `rgba(249, 194, 43, ${0.55 * k})` : `rgba(48, 225, 185, ${0.55 * k})`);
+    halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+    g.save(); g.globalCompositeOperation = "lighter"; g.fillStyle = halo; g.fillRect(x - r, cy - r, r * 2, r * 2); g.restore();
+  }
   // a cart's or shrine's three items, above it, until one is taken
   if ((t.kind === "cart" || t.kind === "shrine") && t.open && !t.picked && Array.isArray(t.choices)) {
     t.choices.forEach((id, i) => {
