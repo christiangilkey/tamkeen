@@ -1,0 +1,321 @@
+{
+  "about": "Adventure's saved run (adventure.js cleanRun, game save `advRun`, saved at each Waystone) when two copies of the game meet: the newer run is kept, and a run that ended (left as {v: 1, over: true, at}) stays ended. Run through web/js/game/merge.js (tests/js/gamemerge.test.mjs) and app/sync/gamemerge.py (tests/test_gamemerge.py), like game_merge.json.",
+  "cases": [
+    {
+      "name": "adventure: two devices played apart keep the newer saved run (from the copy that was behind)",
+      "mine": {
+        "v": 2,
+        "xp": 500,
+        "coins": 0,
+        "gems": 0,
+        "active": 0,
+        "updated_at": 3000,
+        "roster": [
+          {
+            "seed": 11,
+            "growth": 0.1
+          }
+        ],
+        "owned": [],
+        "clock": {
+          "pc": 5,
+          "phone": 2
+        },
+        "advRun": {
+          "v": 1,
+          "seed": 5,
+          "level": 1,
+          "area": "willow",
+          "seen": [
+            "willow"
+          ],
+          "cleared": 1,
+          "minutes": 3,
+          "letters": 20,
+          "items": {},
+          "relic": null,
+          "cards": 4,
+          "beaten": {},
+          "hp": [
+            1
+          ],
+          "loop": 0,
+          "sealedShown": false,
+          "stage": "doors",
+          "won": false,
+          "at": 1000
+        }
+      },
+      "theirs": {
+        "v": 2,
+        "xp": 300,
+        "coins": 0,
+        "gems": 0,
+        "active": 0,
+        "updated_at": 2500,
+        "roster": [
+          {
+            "seed": 11,
+            "growth": 0.1
+          }
+        ],
+        "owned": [],
+        "clock": {
+          "pc": 3,
+          "phone": 6
+        },
+        "advRun": {
+          "v": 1,
+          "seed": 5,
+          "level": 1,
+          "area": "ember",
+          "seen": [
+            "willow",
+            "ember"
+          ],
+          "cleared": 1,
+          "minutes": 3,
+          "letters": 20,
+          "items": {},
+          "relic": null,
+          "cards": 4,
+          "beaten": {},
+          "hp": [
+            1
+          ],
+          "loop": 0,
+          "sealedShown": false,
+          "stage": "doors",
+          "won": false,
+          "at": 2000
+        }
+      },
+      "keep": "merged",
+      "expect": {
+        "advRun.area": "ember",
+        "advRun.at": 2000
+      }
+    },
+    {
+      "name": "adventure: a run ended on one device doesn't come back from the other's older save",
+      "mine": {
+        "v": 2,
+        "xp": 500,
+        "coins": 0,
+        "gems": 0,
+        "active": 0,
+        "updated_at": 3000,
+        "roster": [
+          {
+            "seed": 11,
+            "growth": 0.1
+          }
+        ],
+        "owned": [],
+        "clock": {
+          "pc": 5,
+          "phone": 2
+        },
+        "advRun": {
+          "v": 1,
+          "over": true,
+          "at": 3000
+        }
+      },
+      "theirs": {
+        "v": 2,
+        "xp": 300,
+        "coins": 0,
+        "gems": 0,
+        "active": 0,
+        "updated_at": 2500,
+        "roster": [
+          {
+            "seed": 11,
+            "growth": 0.1
+          }
+        ],
+        "owned": [],
+        "clock": {
+          "pc": 3,
+          "phone": 6
+        },
+        "advRun": {
+          "v": 1,
+          "seed": 5,
+          "level": 1,
+          "area": "ember",
+          "seen": [
+            "willow",
+            "ember"
+          ],
+          "cleared": 1,
+          "minutes": 3,
+          "letters": 20,
+          "items": {},
+          "relic": null,
+          "cards": 4,
+          "beaten": {},
+          "hp": [
+            1
+          ],
+          "loop": 0,
+          "sealedShown": false,
+          "stage": "doors",
+          "won": false,
+          "at": 2000
+        }
+      },
+      "keep": "merged",
+      "expect": {
+        "advRun.over": true,
+        "advRun.at": 3000
+      }
+    },
+    {
+      "name": "adventure: a copy without a saved run keeps the other's",
+      "mine": {
+        "v": 2,
+        "xp": 500,
+        "coins": 0,
+        "gems": 0,
+        "active": 0,
+        "updated_at": 3000,
+        "roster": [
+          {
+            "seed": 11,
+            "growth": 0.1
+          }
+        ],
+        "owned": [],
+        "clock": {
+          "pc": 5,
+          "phone": 2
+        }
+      },
+      "theirs": {
+        "v": 2,
+        "xp": 300,
+        "coins": 0,
+        "gems": 0,
+        "active": 0,
+        "updated_at": 2500,
+        "roster": [
+          {
+            "seed": 11,
+            "growth": 0.1
+          }
+        ],
+        "owned": [],
+        "clock": {
+          "pc": 3,
+          "phone": 6
+        },
+        "advRun": {
+          "v": 1,
+          "seed": 5,
+          "level": 1,
+          "area": "shore",
+          "seen": [
+            "willow",
+            "shore"
+          ],
+          "cleared": 1,
+          "minutes": 3,
+          "letters": 20,
+          "items": {},
+          "relic": null,
+          "cards": 4,
+          "beaten": {},
+          "hp": [
+            1
+          ],
+          "loop": 0,
+          "sealedShown": false,
+          "stage": "doors",
+          "won": false,
+          "at": 2000
+        }
+      },
+      "keep": "merged",
+      "expect": {
+        "advRun.area": "shore",
+        "advRun.at": 2000
+      }
+    },
+    {
+      "name": "adventure: a saved run that isn't one (another version) loses to a real one",
+      "mine": {
+        "v": 2,
+        "xp": 500,
+        "coins": 0,
+        "gems": 0,
+        "active": 0,
+        "updated_at": 3000,
+        "roster": [
+          {
+            "seed": 11,
+            "growth": 0.1
+          }
+        ],
+        "owned": [],
+        "clock": {
+          "pc": 5,
+          "phone": 2
+        },
+        "advRun": {
+          "v": 7,
+          "at": 99999
+        }
+      },
+      "theirs": {
+        "v": 2,
+        "xp": 300,
+        "coins": 0,
+        "gems": 0,
+        "active": 0,
+        "updated_at": 2500,
+        "roster": [
+          {
+            "seed": 11,
+            "growth": 0.1
+          }
+        ],
+        "owned": [],
+        "clock": {
+          "pc": 3,
+          "phone": 6
+        },
+        "advRun": {
+          "v": 1,
+          "seed": 5,
+          "level": 1,
+          "area": "willow",
+          "seen": [
+            "willow"
+          ],
+          "cleared": 1,
+          "minutes": 3,
+          "letters": 20,
+          "items": {},
+          "relic": null,
+          "cards": 4,
+          "beaten": {},
+          "hp": [
+            1
+          ],
+          "loop": 0,
+          "sealedShown": false,
+          "stage": "doors",
+          "won": false,
+          "at": 2000
+        }
+      },
+      "keep": "merged",
+      "expect": {
+        "advRun.area": "willow",
+        "advRun.v": 1
+      }
+    }
+  ]
+}

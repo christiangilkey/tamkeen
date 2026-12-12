@@ -121,5 +121,12 @@ export function cleanRun(v) {
     won: !!v.won, at: Number.isFinite(Number(v.at)) ? Math.max(0, Number(v.at)) : 0,
   };
 }
+/** What's left in the save when a run ends: a mark with the time, so an older copy's saved run loses to it (merge.js). */
+export const endedRun = (now = Date.now()) => ({ v: 1, over: true, at: now / 1000 });
 /** Two devices' saved runs: the newer one (a run isn't merged; the plan, 10). */
-export const joinRuns = (a, b) => { const x = cleanRun(a), y = cleanRun(b); return !x ? y : !y ? x : y.at > x.at ? y : x; };
+export function joinRuns(a, b) { // (as merge.js: the newer of the two, an ended run's mark included; null when that is an ended run)
+  const ok = (v) => v && typeof v === "object" && !Array.isArray(v) && v.v === 1;
+  const at = (v) => (Number.isFinite(Number(v.at)) ? Number(v.at) : 0);
+  const w = !ok(a) ? (ok(b) ? b : null) : !ok(b) ? a : at(b) > at(a) ? b : a;
+  return w ? cleanRun(w) : null;
+}

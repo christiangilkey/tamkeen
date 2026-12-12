@@ -94,7 +94,7 @@ export async function startAdventure(vocab, { close = () => {}, resume = false }
   let run = resume ? savedRun(game) : null;
   if (!run) {
     run = A.newRun({ first: AR.firstArea(Math.random, openOpts(game)), level: 1 });
-    game.advRun = null;
+    game.advRun = A.endedRun(); // (a new run: the old one is over, on every device)
   }
   if (run.stage === "doors") { chooseDoor(vocab, run); return; }
   playArea(vocab, run);
@@ -117,7 +117,7 @@ async function playArea(vocab, run) {
 function endRun(run) {
   const game = getGame();
   bookRun(game, { items: run.items, relics: run.relic ? [run.relic] : [], won: run.won, final: run.won && run.area === "archive", areas: run.cleared });
-  game.advRun = null;
+  game.advRun = A.endedRun(); // (ended: kept as a mark, so an older copy's save of this run can't bring it back, merge.js)
   saveGame();
 }
 

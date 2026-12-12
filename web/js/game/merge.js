@@ -330,6 +330,12 @@ export function combine(mine, theirs) {
   const partyB = obj(b.party);
   if (partyB && (!partyA || num(partyB.at) > num(partyA.at))) out.party = partyB;
 
+  // Adventure's saved run (adventure.js cleanRun, saved at a Waystone; an ended run leaves {v: 1, over: true, at}): a run
+  // isn't joined, the newer one is kept, so a run ended on one device doesn't come back from an older copy.
+  const runOf = (v) => (obj(v) && v.v === 1 ? v : null);
+  const runA = runOf(a.advRun), runB = runOf(b.advRun);
+  if (runA || runB) out.advRun = !runA ? runB : !runB ? runA : num(runB.at) > num(runA.at) ? runB : runA;
+
   // Things owned or earned once: kept from both.
   for (const k of ["owned", "attacks", "badges", "tags", "glyphSeen", "scenes", "trophySeen", "advFlags"]) out[k] = union(a[k], b[k]); // (scenes: intro.js, each plays once; trophySeen: the badge case, trophyshelf.js; advFlags: what Adventure runs did, for the Muffles' lines, advlore.js)
   out.stats = maxNumbers(a.stats, b.stats);

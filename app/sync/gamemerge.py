@@ -364,6 +364,13 @@ def combine(mine: dict[str, Any], theirs: dict[str, Any]) -> dict[str, Any]:
     if party_b is not None and (party_a is None or _num(party_b.get("at")) > _num(party_a.get("at"))):
         out["party"] = party_b
 
+    # Adventure's saved run (adventure.js cleanRun; an ended run leaves {v: 1, over: true, at}): the newer one is kept.
+    def run_of(v: Any) -> dict[str, Any] | None:
+        return v if isinstance(v, dict) and v.get("v") == 1 else None
+    run_a, run_b = run_of(a.get("advRun")), run_of(b.get("advRun"))
+    if run_a is not None or run_b is not None:
+        out["advRun"] = run_b if run_a is None else run_a if run_b is None else run_b if _num(run_b.get("at")) > _num(run_a.get("at")) else run_a
+
     for k in ("owned", "attacks", "badges", "tags", "glyphSeen", "scenes", "advFlags"):  # (scenes: intro.js, each plays once; advFlags: advlore.js)
         out[k] = _union(a.get(k), b.get(k))
     out["stats"] = _max_numbers(a.get("stats"), b.get("stats"))

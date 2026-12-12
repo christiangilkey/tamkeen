@@ -447,3 +447,10 @@ test("a hidden place (the Quiet Market, the Lost Steps) is calm: no foes, the cl
     assert.equal(a.run.minutes, 7, `${id}: the clock stands still`);
   }
 });
+
+test("an ended run leaves a mark that beats an older saved run; cleanRun reads it as no run", () => {
+  const old = A.newRun({ now: 1000 }), ended = A.endedRun(2000);
+  assert.equal(A.cleanRun(ended), null);
+  assert.equal(A.joinRuns(old, ended), null, "the run stays ended");
+  assert.equal(A.joinRuns(A.endedRun(500), old).at, 1, "a newer run beats an older end");
+});
