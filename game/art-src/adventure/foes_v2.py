@@ -221,7 +221,7 @@ def build(kind):
         grid = frame(rows, parts, order)
         if opt.get("glow"):
             glow_ring(grid, opt["glow"])
-        edge = [(x, y) for y, r in enumerate(grid) for x, c in enumerate(r) if c and c != OUT and (x in (0, 31) or y in (0, 31))]
+        edge = [(x, y) for y, r in enumerate(grid) for x, c in enumerate(r) if c and c != OUT and (x in (0, len(r) - 1) or y in (0, len(grid) - 1))]
         assert not edge, (name, edge[:4])
         out.append((name, grid, write_plan(name, grid, title)))
     return out
@@ -230,14 +230,15 @@ def build(kind):
 def preview(kind, frames, scale=8):
     from PIL import Image
     pad = 8
-    im = Image.new("RGBA", (len(frames) * (32 * scale + pad) + pad, 32 * scale + 2 * pad), (84, 126, 100, 255))
+    n = len(frames[0][1])                                           # 32, or 48 for a medium foe
+    im = Image.new("RGBA", (len(frames) * (n * scale + pad) + pad, n * scale + 2 * pad), (84, 126, 100, 255))
     for i, (_name, grid, _n) in enumerate(frames):
-        f = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+        f = Image.new("RGBA", (n, n), (0, 0, 0, 0))
         for y, r in enumerate(grid):
             for x, c in enumerate(r):
                 if c:
                     f.putpixel((x, y), tuple(int(c[j:j + 2], 16) for j in (1, 3, 5)) + (255,))
-        im.alpha_composite(f.resize((32 * scale, 32 * scale), Image.NEAREST), (pad + i * (32 * scale + pad), pad))
+        im.alpha_composite(f.resize((n * scale, n * scale), Image.NEAREST), (pad + i * (n * scale + pad), pad))
     (HERE / "preview").mkdir(exist_ok=True)
     im.save(HERE / "preview" / f"{kind}.png")
 

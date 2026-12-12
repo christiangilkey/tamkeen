@@ -490,6 +490,239 @@ F.FOES["fog_gull"] = {
     "fog_gull_leave_5": (far_off(FAR_5, 4, 3), FG_CLEAR, _FGO, "Fog gull leave 5: a speck going"),
 }
 
+# ================================================================ Jar keeper (48 px, a making): a walking glass jar
+# carrying a stolen word back to the Archive, slowly. The word is a trapped glow, pale blue-white light swirling inside
+# the glass (its only "eye"; no face). A cork-and-wax lid, a label half torn, stubby legs of rolled parchment. Leaving,
+# the glass cracks and the glow fades out of it as loose letters: dim ones, never a word set free.
+S = 48
+JCX = 25                                                         # the jar's middle: columns JCX - hw .. JCX + hw - 1
+JPROF = dict([(9, 7), (10, 7), (11, 6), (12, 6), (13, 8), (14, 9), (15, 10)] + [(r, 11) for r in range(16, 36)]
+             + [(36, 10), (37, 10), (38, 9)])
+GLW = "484a77 4d65b4 4d9be6 8fd3ff"
+CORK = "694f62 966c6c ab947a fdcbb0"
+WAX = "6e2727 b33831 ea4f36 f57d4a"
+PARCH = "694f62 966c6c ab947a fdcbb0"
+JLEVEL = ["#323353", "#484a77", "#4d65b4", "#4d9be6", "#8fd3ff", "#ffffff"]
+JK = dict(w=(GLW, 1, 1.2, 0), r=(GLW, 2, 1.0, 0), b=(GLW, 1, 1.0, 0), s=(GLW, 2, 1.2, 0), c=(CORK, 2, 1.0, 0.6),
+          C=("45293f 694f62 966c6c", 1, 0.6, 0.6), x=(WAX, 1, 1.2, 0.3), l=("966c6c ab947a fdcbb0", 1, 0.8, 0.4),
+          m="#966c6c", h="#ffffff", H="#c7dcd0", K="#ffffff", k="#313638", p=(PARCH, 2, 1.0, 0.15), P="#694f62",
+          q=(PARCH, 1, 1.0, 0.15), Q="#45293f", y="#6b3e75", j="#905ea9", **FX,
+          **{str(i): c for i, c in enumerate(JLEVEL)}, **{"*": "#ffffff", "+": "#8fd3ff", "!": "#4d9be6"})
+_JKO = "lmxcrwbspq"
+F.SOFT += "*+!"                                                  # the jar's light outside the glass: no outline
+
+
+def blank48():
+    return [["."] * S for _ in range(S)]
+
+
+def put48(g, pts):
+    for x, y, ch in pts:
+        if 0 <= x < S and 0 <= y < S:
+            g[y][x] = ch
+
+
+def jar(ph=0.0, glow=0.0, slosh=0.0, gather=None, lid=(0, 0), cracks=(), dark=False):
+    """The jar standing upright (no legs), base on row 38. ph turns the swirl; glow brightens (+) or dims (-) the
+    light; slosh moves it sideways in the glass; gather=(x, y, tight) draws it into a point; lid rattles the lid."""
+    import math
+    g = blank48()
+    body = {(x, r) for r, hw in JPROF.items() for x in range(JCX - hw, JCX + hw)}
+    for (x, r) in body:
+        if r in (9, 10):
+            g[r][x] = "r"
+        elif r >= 36:
+            g[r][x] = "b"
+        elif any((x + dx, r + dy) not in body for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            g[r][x] = "w"
+        elif r in (11, 12):
+            g[r][x] = "C"                                        # the cork's plug, seen through the neck
+        else:
+            if dark:
+                g[r][x] = "0"
+                continue
+            gx, gy, tight = (JCX - 0.5 + slosh, 22.5, 0.5) if gather is None else gather
+            dx, dy = x + 0.5 - gx, (r + 0.5 - gy) / 1.15
+            d = math.hypot(dx, dy)
+            a = math.atan2(dy, dx)
+            lv = 5.0 - d * tight + 1.2 * math.cos(2 * (a - ph) + 0.5 * d) * min(1.0, d / 4) + glow
+            g[r][x] = str(max(0, min(5, round(lv))))
+    if not dark:                                                 # the gleam down the glass, lit from the top left
+        put48(g, [(16, y, "h") for y in range(17, 27)] + [(17, y, "H") for y in range(18, 22)]
+              + [(33, 15, "H"), (34, 16, "H"), (34, 17, "H")])
+    # the label, half torn away up its right side, with lines of the Archive's writing (no real letters)
+    for r, (x0, x1) in {27: (16, 22), 28: (16, 23), 29: (16, 25), 30: (16, 27), 31: (16, 27), 32: (16, 27),
+                        33: (16, 27), 34: (17, 27)}.items():
+        for x in range(x0, x1 + 1):
+            g[r][x] = "l"
+    put48(g, [(x, 29, "m") for x in (18, 19, 20, 21)] + [(x, 31, "m") for x in (18, 19, 20, 22, 23, 24, 25)]
+          + [(x, 33, "m") for x in (18, 19, 21, 22, 23)])
+    # the lid: a cork in the neck, sealed over with red wax that has run down it
+    ldx, ldy = lid
+    lidp = [(x, r, "c") for r in (6, 7, 8) for x in range(20, 30)]
+    lidp += [(x, 2, "x") for x in range(22, 28)] + [(x, 3, "x") for x in range(20, 30)]
+    lidp += [(x, r, "x") for r in (4, 5) for x in range(19, 31)]
+    lidp += [(x, 6, "x") for x in (19, 20, 21, 25, 26, 27, 28, 29, 30)]
+    lidp += [(20, 7, "x"), (20, 8, "x"), (21, 7, "x"), (27, 7, "x"), (28, 7, "x"), (28, 8, "x")]
+    put48(g, [(x + ldx, r + ldy, ch) for x, r, ch in lidp])
+    if not ldx and not ldy:
+        put48(g, [(20, 9, "x"), (19, 9, "x")])                   # the drip has run onto the rim
+    for pts in cracks:                                           # a crack: a bright line with a dark edge
+        for i, (x, r) in enumerate(pts):
+            if g[r][x] not in ".lmc":
+                g[r][x] = "K" if i % 3 != 2 else "k"
+    return g
+
+
+def turned(g, deg, cx=JCX, cy=38.5):
+    """The jar leaning by deg (each pixel taken from where it sat before the turn); positive leans it to the left."""
+    import math
+    c, sn = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    out = blank48()
+    for y in range(S):
+        for x in range(S):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            xs, ys = math.floor(cx + dx * c - dy * sn), math.floor(cy + dx * sn + dy * c)
+            if 0 <= xs < S and 0 <= ys < S:
+                out[y][x] = g[ys][xs]
+    return out
+
+
+# A leg: a roll of parchment standing on end, its loose edge winding round it, the foot flaring where it unrolls.
+LEG = ["ppppp", "Ppppp", "pPPpp", "pppPP", "ppppp"]
+FOOT = [".ppppp", "Pppppp"]
+
+
+def keeper(ph=0.0, lean=0.0, dy=0, dx=0, lift=(0, 0), **kw):
+    """The whole jar keeper: legs on the ground (feet on row 45), the jar set on them."""
+    g = blank48()
+    for (x0, lf, part, wrap) in ((27, lift[1], "q", "Q"), (17, lift[0], "p", "P")):   # far leg first, then near
+        rows = LEG + FOOT
+        top = 39 - lf + 0                                        # a lifted leg's foot is off the ground
+        for j, r in enumerate(rows):
+            y = top + j
+            if y > 45:
+                continue
+            ox = x0 - 1 if j >= len(LEG) else x0
+            for i, ch in enumerate(r):
+                if ch != ".":
+                    g[y][ox + i] = part if ch == "p" else wrap
+    j = jar(ph, **kw)
+    if lean:
+        j = turned(j, lean)
+    for y in range(S):
+        for x in range(S):
+            if j[y][x] != "." and 0 <= x + dx < S and 0 <= y + dy < S:
+                g[y + dy][x + dx] = j[y][x]
+    return g
+
+
+def rays(ox, oy, angles, reach, flare=0.0, r0=1, k=0):
+    """The burst of light out of the glass, leftwards from (ox, oy): straight rays (white near the glass, pale blue
+    out along them, blue at their ends) round a bright flare where the light leaves the jar."""
+    import math
+    pts = {}
+    for i, deg in enumerate(angles):
+        n = reach + (0, -2, 1, -1, 2, -3, 0, 1, -2)[(i + k) % 9]
+        for r in range(r0, n + 1):
+            x = round(ox - r * math.cos(math.radians(deg)))
+            y = round(oy + r * math.sin(math.radians(deg)))
+            t = r / n
+            pts[(x, y)] = "*" if t < 0.4 else "+" if t < 0.8 else "!"
+    for y in range(oy - 4, oy + 5):
+        for x in range(ox - 5, ox + 1):
+            d = math.hypot((x - ox) * 0.9, y - oy)
+            if d < flare:
+                pts[(x, y)] = "*"
+            elif d < flare + 1.2 and pts.get((x, y)) != "*":
+                pts[(x, y)] = "+"
+    return [(x, y, c) for (x, y), c in pts.items()]
+
+
+def ring(cx, cy, r, ch="+"):
+    """A ringing arc either side of the glass."""
+    import math
+    return sorted({(round(cx + r * math.cos(a) * s), round(cy + r * math.sin(a)), ch)
+                   for s in (-1, 1) for a in [i * 0.03 - 0.36 for i in range(25)]})
+
+
+def glyph48(x, y, n, dim=False):
+    return [(px, py, ("y" if c == "Y" else "j") if dim else c) for px, py, c in F.glyph(x, y, n)]
+
+
+CRACK1 = [(17, 14), (18, 15), (18, 16), (19, 17), (20, 17), (20, 18), (21, 19), (22, 20), (22, 21)]
+CRACK2 = [(31, 17), (30, 18), (30, 19), (29, 20), (29, 21), (30, 22), (31, 23), (31, 24), (32, 25)]
+CRACK3 = [(22, 21), (23, 22), (24, 23), (24, 24), (25, 25), (26, 26), (27, 26)]
+
+# The broken jar on the ground: shards of glass, the cork and its wax, the label, and the legs come unrolled.
+HEAP = ["..............xx......................",
+        ".........s...xccx.....................",
+        "......s.sss..xccc....ss...............",
+        "....rrr.ssss..cc...lll.sss....s.......",
+        "...wrr.ssbbs.....llll..sss...sss......",
+        "..pppppppp.bbb.......pppppPpppppp.....",
+        ".ppPppppppp.........pPpppppppppp......"]
+
+
+def heap(ox, oy, part=1.0):
+    g = blank48()
+    for j, r in enumerate(HEAP):
+        for i, ch in enumerate(r):
+            if ch != "." and (part >= 1 or ch in "pPlb" or (i * 13 + j * 7) % 10 < part * 10):
+                g[oy + j][ox + i] = ch
+    return g
+
+
+def with_puts(g, pts):
+    g = [list(r) for r in g]
+    put48(g, [(x, y, c) for x, y, c in pts if c not in "*+!" or (0 <= x < S and 0 <= y < S and g[y][x] == ".")])
+    return rows_of(g)
+
+
+F.FOES["jar_keeper"] = {
+    "jar_keeper_idle_1": (rows_of(keeper(0.0)), JK, _JKO, "Jar keeper idle 1 (48x48, faces left; feet on row 45)"),
+    "jar_keeper_idle_2": (rows_of(keeper(0.8)), JK, _JKO, "Jar keeper idle 2: the glow swirls"),
+    "jar_keeper_idle_3": (rows_of(keeper(1.6, glow=0.3)), JK, _JKO, "Jar keeper idle 3"),
+    "jar_keeper_idle_4": (rows_of(keeper(2.4)), JK, _JKO, "Jar keeper idle 4"),
+    "jar_keeper_move_1": (rows_of(keeper(0.0, lean=3, lift=(2, 0), slosh=2.0)), JK, _JKO,
+                          "Jar keeper walk 1: the near leg lifts, the jar leans, the light sloshes"),
+    "jar_keeper_move_2": (rows_of(keeper(0.5, dy=1, slosh=0.5)), JK, _JKO, "Jar keeper walk 2: down heavily"),
+    "jar_keeper_move_3": (rows_of(keeper(1.0, lean=-3, lift=(0, 2), slosh=-2.0)), JK, _JKO,
+                          "Jar keeper walk 3: the far leg lifts, the jar leans back"),
+    "jar_keeper_move_4": (rows_of(keeper(1.5, dy=1, slosh=-0.5)), JK, _JKO, "Jar keeper walk 4"),
+    "jar_keeper_warn_1": (rows_of(keeper(0.4, lid=(0, -1), glow=0.4, gather=(21.5, 22.0, 0.55))), JK, _JKO,
+                          "Jar keeper warn 1: Jar-light; the lid rattles, the glow gathers"),
+    "jar_keeper_warn_2": (rows_of(keeper(0.8, lid=(1, 0), glow=0.8, gather=(19.5, 21.5, 0.7))), JK, _JKO,
+                          "Jar keeper warn 2: the glow draws into a point at the front of the glass"),
+    "jar_keeper_warn_3": (with_puts(keeper(1.2, lid=(-1, -1), glow=1.2, gather=(17.5, 21.5, 0.8)), [(13, 21, "*"), (12, 21, "+"), (11, 21, "!"),
+                          (13, 20, "+"), (13, 22, "+"), (12, 19, "!"), (12, 23, "!")]), JK, _JKO,
+                          "Jar keeper warn 3: a bright point aimed out of the glass (the red line is the game's)"),
+    "jar_keeper_attack_1": (with_puts(keeper(1.6, glow=1.4, gather=(16.5, 21.5, 0.45)), rays(14, 21, range(-28, 29, 8), 11, 2.2)),
+                            JK, _JKO, "Jar keeper attack 1: a burst of light out of the jar"),
+    "jar_keeper_attack_2": (with_puts(keeper(2.0, glow=0.9, lean=-3, dx=1), rays(15, 21, range(-40, 41, 8), 13, 3.0, k=3)), JK, _JKO,
+                            "Jar keeper attack 2: the burst at its widest; the jar rocks back"),
+    "jar_keeper_attack_3": (with_puts(keeper(2.4, glow=-0.6, lean=-1), [p for p in rays(15, 21, range(-36, 37, 12), 13, 0, r0=7, k=5)
+                            if (p[0] + p[1]) % 2 == 0]), JK, _JKO, "Jar keeper attack 3: the light breaks up"),
+    "jar_keeper_attack_4": (rows_of(keeper(2.8, glow=-0.3)), JK, _JKO, "Jar keeper attack 4: settling"),
+    "jar_keeper_hurt_1": (with_puts(keeper(0.6, glow=-1.0, lean=-2, dx=1), ring(26, 24, 15) + ring(26, 24, 17, "!")),
+                          JK, _JKO, "Jar keeper hurt 1: the glass rings"),
+    "jar_keeper_hurt_2": (with_puts(keeper(1.0, glow=-0.5, lean=1), ring(25, 24, 16, "!")), JK, _JKO,
+                          "Jar keeper hurt 2: the ringing dies away"),
+    "jar_keeper_leave_1": (with_puts(keeper(0.4, glow=-0.8, cracks=(CRACK1,)), glyph48(9, 9, 1)), JK, _JKO,
+                           "Jar keeper leave 1: the glass cracks; the glow begins to go out of it as letters"),
+    "jar_keeper_leave_2": (with_puts(keeper(0.8, glow=-1.8, cracks=(CRACK1, CRACK2)), glyph48(6, 4, 1) + glyph48(35, 6, 3)),
+                           JK, _JKO, "Jar keeper leave 2: more cracks; the light fades as letters drift off"),
+    "jar_keeper_leave_3": (with_puts(keeper(1.2, dark=True, cracks=(CRACK1, CRACK2, CRACK3), lean=2, dy=2),
+                                     glyph48(4, 1, 1, True) + glyph48(37, 2, 3) + glyph48(10, 12, 0, True)
+                                     + [(12, 36, "s"), (13, 36, "s"), (11, 42, "s"), (38, 34, "s"), (39, 41, "s"),
+                                        (40, 41, "s")]), JK, _JKO,
+                           "Jar keeper leave 3: dark and empty, the glass gives"),
+    "jar_keeper_leave_4": (with_puts(heap(5, 39), glyph48(38, 1, 3, True) + glyph48(9, 8, 0, True)), JK, _JKO,
+                           "Jar keeper leave 4: it comes apart; the last letters fade"),
+    "jar_keeper_leave_5": (with_puts(heap(5, 39, 0.5), glyph48(10, 5, 0, True)), JK, _JKO,
+                           "Jar keeper leave 5: shards and loose parchment"),
+}
+
 ANIMS = ("idle", "move", "warn", "attack", "hurt", "leave")
 
 if __name__ == "__main__":

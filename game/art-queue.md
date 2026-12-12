@@ -70,8 +70,9 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 | lampshell (32) | adv-foes | done (see git log) |
 | tide_jelly (32) | adv-foes | done (see git log) |
 | fog_gull (32) | adv-foes | done (see git log) |
-| jar_keeper (48) | adv-foes | drawing |
-| Makings: hush_moth (32), wax_seal (48) + wax_seal_small + wax_drip | adv-foes | waiting |
+| jar_keeper (48) | adv-foes | done (see git log) |
+| hush_moth (32) | adv-foes | drawing |
+| Makings: wax_seal (48) + wax_seal_small + wax_drip | adv-foes | waiting |
 | Tide leviathan (96 px): idle, attack, hit, faint (brief section 9) | adv-foes | waiting |
 | Ground tiles, props, landmark, hazard (the tide line), effects (areas brief section 1) | adv-areas | waiting |
 
