@@ -226,6 +226,12 @@ export function keyEntries(text) {
 }
 
 /** The lesson's passage and questions from the document's lines (see the top of the file). */
+// A scanned line that could be a choice whose letter was lost: a short phrase or sentence of English.
+const choicePhrase = (l) => !!l && l.scan && !l.audioLink && !l.heading && l.text.length <= 90 && /^[\p{Lu}\p{N}"“‘']/u.test(l.text)
+  && !RTL_TEXT.test(l.text) && !/[?:：]$/u.test(l.text) && !questionStart(l) && !optionStart(l, true) && !LONE_NUMBER.test(l.text);
+// A scanned line of a mark or two and no word ("00)", "~", "|"): a speck or a ring round a letter, read as text.
+const SCAN_JUNK = /^[^\p{L}]{1,4}$/u;
+
 export function findQuestions(lines) {
   const items = [];
   const key = {};
@@ -265,6 +271,22 @@ export function findQuestions(lines) {
   };
 
   const list = (lines || []).map((l) => ({ ...l, text: tidy(l.text) })).filter((l) => l.text || l.box || l.audioLink);
+  // a scanned page that gives the choices before their question ("Shortage of housing." … "What happened in Lebanon?"
+  // "00)" "27.", his ICPT test's question 27): the question with its number is put first, its choices after it
+  for (let i = 3; i < list.length; i++) {
+    const line = list[i];
+    if (!line.scan || !ENDS_QUESTION.test(line.text) || questionStart(line) || RTL_TEXT.test(line.text)) continue;
+    let j = i + 1;
+    if (list[j] && list[j].scan && SCAN_JUNK.test(list[j].text)) j++;
+    const m = list[j] && list[j].scan && LONE_NUMBER.exec(list[j].text);
+    if (!m || (list[j + 1] && optionStart(list[j + 1], true))) continue;
+    let k = 0;
+    while (k < 6 && i - k - 1 >= 0 && choicePhrase(list[i - k - 1])) k++;
+    if (k < 3 || (i - k - 1 >= 0 && choicePhrase(list[i - k - 1]))) continue;
+    const choices = list.slice(i - k, i);
+    list.splice(i - k, j - (i - k) + 1, { ...line, text: `${westernDigits(m[1])}. ${line.text.replace(/^[‘'"“*]+\s*/u, "")}` }, ...choices);
+    i = i - k + choices.length;
+  }
   // a scanned page: a question's number on a line of its own goes with the question after it ("7." / "What did…?")
   for (let i = 0; i + 1 < list.length; i++) {
     const m = list[i].scan && LONE_NUMBER.exec(list[i].text);
@@ -324,12 +346,7 @@ export function findQuestions(lines) {
   const unlabelledRun = (i, q) => {
     if (!q || q.options.length || !ENDS_QUESTION.test(q.prompt)) return 0;
     let k = 0;
-    for (; i + k < list.length && k <= 6; k++) {
-      const l = list[i + k];
-      const phrase = l.scan && !l.audioLink && !l.heading && l.text.length <= 90 && /^[\p{Lu}\p{N}"“‘']/u.test(l.text) && !RTL_TEXT.test(l.text)
-        && !/[?:：]$/u.test(l.text) && !questionStart(l) && !optionStart(l, true) && !LONE_NUMBER.test(l.text);
-      if (!phrase) break;
-    }
+    for (; i + k < list.length && k <= 6; k++) if (!choicePhrase(list[i + k])) break;
     return k >= 3 && k <= 6 ? k : 0;
   };
   for (let i = 0; i < list.length; i++) {

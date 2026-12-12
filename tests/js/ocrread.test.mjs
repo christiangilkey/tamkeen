@@ -228,6 +228,19 @@ test("his page 11: choices whose letters the scan lost entirely", () => {
   assert.deepEqual(summary(qs), ["23 ABCD"]);
 });
 
+test("his question 27: the choices printed before the question, its number after it", () => {
+  const qs = questionsOf(scanned([
+    "Passage No. 27:", "في السنوات الماضية أخذت الأسعار في لبنان ترتفع", "",
+    "Shortage of housing.", "Shortage of food.", "Devaluation of currency.", "Rising unemployment.", "",
+    "What happened in Lebanon?", "", "00)", "", "27.", "", "Passage No. 28: شعر سالم بألم في عينه",
+  ].join("\n")));
+  assert.deepEqual(summary(qs), ["27 ABCD"]);
+  assert.equal(qs[0].options[2].text, "Devaluation of currency.");
+  // (a passage's short sentences before a question whose own choices follow it stay in the passage)
+  const kept = questionsOf(scanned("He came.\nHe saw.\nHe left.\nWhat did he do?\n12.\n(A) Ran.\n(B) Sat."));
+  assert.ok(!kept.some((q) => q.options.some((o) => o.text === "He came.")));
+});
+
 test("only a scan is read this way: a file's own \"8.\" stays a question, and so does one before a fresh run of choices", () => {
   const text = "7. What is it?\n(A) One.\n(B) Two.\n(C) Three.\n8. Complete the sentence:\n(A) Yes.\n(B) No.";
   assert.deepEqual(summary(questionsOf(scanned(text))), ["7 ABC", "8 AB"]);

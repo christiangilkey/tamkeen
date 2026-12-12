@@ -12928,8 +12928,11 @@ runs the last two words of each Arabic line together ("صديقتهاسلمى", 
   end of a right-to-left line); a lone "A" or a line ending "?" is never taken for one. 3-6 short English lines right
   after a question with no choices yet become A, B, C... (`unlabelledRun`). Specks at a line's edges go. A question
   whose number was lost gets the one after the question before (fixes "25." for 24). His file: 41 questions with 25
-  lacking A-D → 39, all with A-D, numbered as on paper. **Still missed**: question 27, whose four choices come
-  before the question in the scan's reading order.
+  lacking A-D → 40, all with A-D, numbered 1-40. Question 27 prints its choices before the question and its number
+  after it ("Shortage of housing." ×4, "What happened in Lebanon?", "00)", "27."): when 3-6 short English lines come
+  right before a question that has a lone number after it (a junk line between allowed), the question goes first with
+  that number and the lines after it, to be read as its choices (job 3, 2026-12-12). (The choice letters were always
+  on the same line as their answers in the app; only the raw text of the page splits them.)
 - **B, misread Arabic words** (`web/js/ocrwords.js`, `ocrread.js fixWords`): an unsure word (Tesseract < 75) of 3+
   letters is matched by its *rasm* (the letters without their dots, joined and final shapes kept apart) against a
   word list, cost = letters changed (ة/ه, ى/ي cheap; hamza on alef never changed), scored with the word's
@@ -12939,14 +12942,16 @@ runs the last two words of each Arabic line together ("صديقتهاسلمى", 
   `lessonocr.scanWordList`, ~0.5 s, 72k words). **Never the CAMeL tables** (GPL; a test fails if ocrwords.js
   names them). His file: 1,683 words checked, 25 changed, 23 right (wrong: إيني→إنني for ابني, لحثلة→لحيلة for لحظة).
 - **C, a block turned on its own** (`ocrprep.js looseInk`, `ocrread.js readLoose`): after the page is read, ink not
-  under a well-read word (conf ≥ 50, more than 2 characters, not a tall thin box: that is Tesseract reading a turned
-  line across) is grouped into places; up to 3 big enough, with a text-like fill, are cut out, and `layoutOf` says
+  under a well-read word (conf ≥ 50, more than 2 characters, not a tall thin box of 2+ letters or digits: that is
+  Tesseract reading a turned line across, "uonssnb", "1201"; digits added in job 3, the ends of turned lines were cut
+  off by them) is grouped into places; up to 3 big enough, with a text-like fill, are cut out, and `layoutOf` says
   which way their lines run. Lines up and down: turned 90 and 270 and read with psm 6; lines across: read again
   only when nothing was read there at all (faint print). The reading replaces what was read inside the place only
   when its mean confidence is ≥ 60 and it's worth 1.5× more; its words are capped at conf 39 (`readConf` keeps the
   real one) so the Page view keeps the print there. A synthetic test (his page 12 with page 2's instructions turned
-  90° in the margin): junk → the three lines read (the last letters of each line cut off). 270° Tesseract already
-  read by itself. On his 20 real pages it changes only page 1's faint title. Costs ~0.25 s a page (77 s for 20).
-- Tests: `tests/js/ocrread.test.mjs` (26), pictures in Main Chat notes `scans-abc-*.png`.
+  90° in the margin): junk → the three lines read. 270° Tesseract already
+  read by itself; since job 3 the lines are whole. On his 20 real pages it changes only page 1's faint title. Costs
+  ~0.25 s a page (the whole import 88 s for 20).
+- Tests: `tests/js/ocrread.test.mjs` (27), pictures in Main Chat notes `scans-abc-*.png`, `scans-v2-*.png`.
 - Tests: `tests/js/ocrread.test.mjs` with `tests/js/fixtures/ocr-p12.json` (a 60% grey crop of his page 12, passage
   24, and Tesseract's old answer for that page, cut down to words; not the PDF).

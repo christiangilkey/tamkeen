@@ -184,12 +184,11 @@ async function rereadLatin(best, read) {
 }
 
 /** Words this sure count as read: the ink under them isn't looked at again. Not a word in a box much taller than wide:
- *  that is Tesseract reading a turned line across ("uonssnb" for "question" written up the page), however sure; nor
- *  one of a character or two ("1", "q"), which it finds in anything. */
+ *  that is Tesseract reading a turned line across ("uonssnb" for "question" written up the page, "1201", "13915"),
+ *  however sure; nor one of a character or two ("1", "q"), which it finds in anything. */
 const COVERED = 50;
-const lettersIn = (w) => (String(w.text || "").match(LETTER) || []).length;
 const charsIn = (w) => (String(w.text || "").match(/[\p{L}\p{N}]/gu) || []).length;
-const turnedWord = (w) => lettersIn(w) >= 2 && w.bbox.y1 - w.bbox.y0 > (w.bbox.x1 - w.bbox.x0) * 1.3;
+const turnedWord = (w) => charsIn(w) >= 2 && w.bbox.y1 - w.bbox.y0 > (w.bbox.x1 - w.bbox.x0) * 1.3;
 const readWell = (w) => (w.confidence || 0) >= COVERED && charsIn(w) > 2 && !turnedWord(w);
 /** A place read by itself is kept when its words are this sure on average and worth more than what was read there. */
 const LOOSE_SURE = 60;
