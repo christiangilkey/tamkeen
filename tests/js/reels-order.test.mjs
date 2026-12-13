@@ -1,6 +1,6 @@
 // Run with: node --test tests/js/
 // Watched reels go to the bottom of the reel lists (the owner: "In Reels, after watching a reel, it should be sent to
-// the bottom of the list"): the Library's Reels tab and the Reels page both use libsort.js's order, and the reel
+// the bottom of the list"): the Library's Reels tab (the one list of reels) uses libsort.js's order, and the reel
 // player counts a reel as watched once it plays into its last moments, not only when its video ends.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -24,10 +24,10 @@ test("the Filter's choices still apply: finished hidden, or only finished", () =
   assert.deepEqual(ids(arrange(REELS, { show: ["done"], sort: "suggested" }, new Map(), watched)), [4, 2]);
 });
 
-test("the Reels page lists reels in that order, and the player marks a reel watched near its end", () => {
+test("the player marks a reel watched near its end", () => {
   const page = read("web/js/pages/reels.js");
-  assert.match(page, /for \(const ep of arrange\(reels, DEFAULT_CHOICE, progress, seen\)\)/);
-  assert.doesNotMatch(page, /\[\.\.\.reels\]\.reverse\(\)/); // no longer newest first whatever was watched
+  // (The Add reels page has no list of its own since 2026-12-13: Content's Reels tab is the one list.)
+  assert.doesNotMatch(page, /arrange\(/);
   assert.match(page, /atEnd\(Number\(s\.t\) \|\| 0, Number\(s\.d\) \|\| 0\)[^\n]*\n\s*watchedNow\.add\(String\(ep\.id\)\);\n\s*markWatched\(ep\.id\)/);
   assert.match(page, /if \(s\.ends > seenEnds\) \{\n\s*seenEnds = s\.ends;\n\s*watchedNow\.add\(String\(ep\.id\)\);\n\s*markWatched\(ep\.id\)/);
   // The Library's Reels tab is a card list put in libsort.js's order too.

@@ -950,7 +950,7 @@ export function buttonsMenu(buttons, at = null, label = "") {
 }
 
 // The rows of the app's lists: Menu on one of them offers its buttons.
-const ROWS = ".ep, .vocab-item, .item-row, .reel-row, .site-tile, .book-card, li.cw, .msg, .disc-card, .continue-row";
+const ROWS = ".ep, .vocab-item, .item-row, .site-tile, .book-card, li.cw, .msg, .disc-card, .continue-row";
 const rowOf = () => { const el = highlightedEl(); return el ? el.closest(ROWS) : null; };
 const rowButtons = (row) => Array.from(row.querySelectorAll("button, a[href], [role=\"button\"]"));
 

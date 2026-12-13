@@ -134,7 +134,7 @@ test("the hold menu: a prototype; held or right-clicked on Library rows and card
   // (held, a file in My files waits for the finger: slid, it is carried onto a folder; let go, the menu opens)
   assert.match(menu, /if \(lift && lift\(p, \(\) => open\(true\)\)\) \{ liftedAt = Date\.now\(\); return; \}/);
   assert.match(lib, /<h3 class="lib-done-head"><\/h3>/);
-  assert.match(read("web/js/pages/reels.js"), /holdMenu\(row, \(\) => ep, \{ onChange: drawList, onDelete: /);
+  assert.doesNotMatch(read("web/js/pages/reels.js"), /holdMenu\(/); // (no list there now: Content's Reels tab has the menu)
   // Delete is in the menu, red and last, where the list allows it; it still asks first (deleteItem's confirmBox).
   assert.match(menu, /if \(onDelete\) out\.push\(\{ label: t\("Delete"\), icon: "trash", danger: true/);
   assert.match(lib, /async function deleteItem\(row\) \{[\s\S]{0,1200}if \(!\(await confirmBox\(ask\[0\], ask\[1\], \{ ok: ask\[2\], danger: true \}\)\)\) return;/);

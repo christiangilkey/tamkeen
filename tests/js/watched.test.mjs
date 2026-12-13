@@ -73,7 +73,7 @@ test("the label, and the pages that mark and show it", () => {
   assert.match(player, /atEnd\(audio\.currentTime \|\| 0, duration\)\) markWatched\(id\)/);
   const reels = read("web/js/pages/reels.js");
   assert.match(reels, /from "\.\.\/watched\.js"/);
-  assert.match(reels, /watchedPill\(\)/);
+  assert.match(read("web/js/pages/library.js"), /watchedPill\(\)/); // the label is on Content's list (the Reels page has none)
   assert.doesNotMatch(reels, /"reels:watched"|· watched/);   // one list, and the label instead of the words
   assert.match(read("web/css/app.css"), /\.watched-pill \{[^}]*background: var\(--ink\); color: var\(--paper\);/, "a badge in the text colours turned round (DESIGN.md)");
   assert.match(read("mobile/scripts/build-www.mjs"), /"js\/watched\.js"/);  // the phone has it too
