@@ -36,3 +36,13 @@ cc1756e2	O santuário das palavras: pegue um
 6d152e62	Lanterna: {0} de {1}
 16546cf5	A lanterna acendeu: {0} de {1}.
 c878f584	A pedra das palavras se ilumina: {0} de {1}.
+cf978c56	Quebre os selos · {0} cartões
+18b1ef7f	Siga para as portas
+1faad2eb	O escudo está erguido: responda {0} cartões para quebrar os selos.
+860a44a6	Uma porta selada se ergue onde o guardião caiu. Quebre os selos dela, ou siga em frente.
+2867d632	Os selos se quebram e a porta se abre.
+fd1c4c25	Pela porta selada
+22c1509d	Abrir o baú grande · mais {0} letras + {1} cartões
+85c07c07	Descobrir a carroça dos Muffle · mais {0} letras
+d518de94	Abrir o baú encoberto · mais {0} letras
+94dccf19	Abrir a bolsinha · mais {0} letras

@@ -36,3 +36,13 @@ cc1756e2	Il santuario delle parole: prendine uno
 6d152e62	Lanterna: {0} di {1}
 16546cf5	La lanterna è accesa: {0} di {1}.
 c878f584	La pietra delle parole si illumina: {0} di {1}.
+cf978c56	Spezza i sigilli · {0} carte
+18b1ef7f	Prosegui verso le porte
+1faad2eb	Lo scudo è alzato: rispondi a {0} carte per spezzare i sigilli.
+860a44a6	Una porta sigillata sorge dove è caduto il guardiano. Spezzane i sigilli, o prosegui.
+2867d632	I sigilli si spezzano e la porta si apre.
+fd1c4c25	Attraverso la porta sigillata
+22c1509d	Apri il forziere grande · altre {0} lettere + {1} carte
+85c07c07	Scopri il carretto dei Muffle · altre {0} lettere
+d518de94	Apri il forziere velato · altre {0} lettere
+94dccf19	Apri la bisaccia · altre {0} lettere

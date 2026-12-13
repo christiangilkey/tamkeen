@@ -36,3 +36,13 @@ cc1756e2	Ang dambana ng salita: kumuha ng isa
 6d152e62	Parol: {0} sa {1}
 16546cf5	Nakasindi ang parol: {0} sa {1}.
 c878f584	Nagliwanag ang bato ng salita: {0} sa {1}.
+cf978c56	Basagin ang mga selyo · {0} kard
+18b1ef7f	Tumuloy sa mga pinto
+1faad2eb	Nakataas ang kalasag: sagutin ang {0} kard para basagin ang mga selyo.
+860a44a6	May selyadong pintong umaangat kung saan bumagsak ang tagabantay. Basagin ang mga selyo nito, o tumuloy.
+2867d632	Nabasag ang mga selyo, at bumukas ang pinto.
+fd1c4c25	Sa selyadong pinto
+22c1509d	Buksan ang malaking baul · {0} pang titik + {1} card
+85c07c07	Alisin ang takip ng kariton ng Muffle · {0} pang titik
+d518de94	Buksan ang nakatagong baul · {0} pang titik
+94dccf19	Buksan ang bayong · {0} pang titik

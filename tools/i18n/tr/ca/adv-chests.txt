@@ -36,3 +36,13 @@ cc1756e2	El santuari de paraules: agafa'n un
 6d152e62	Fanal: {0} de {1}
 16546cf5	El fanal s'encén: {0} de {1}.
 c878f584	La pedra de paraules s'il·lumina: {0} de {1}.
+cf978c56	Trenca els segells · {0} cartes
+18b1ef7f	Continua cap a les portes
+1faad2eb	L'escut s'alça: respon {0} cartes per trencar els segells.
+860a44a6	Una porta segellada s'alça on ha caigut el guardià. Trenca'n els segells, o continua.
+2867d632	Els segells es trenquen i la porta s'obre.
+fd1c4c25	Per la porta segellada
+22c1509d	Obre el cofre gran · {0} lletres més + {1} targetes
+85c07c07	Destapa el carro dels Muffle · {0} lletres més
+d518de94	Obre el cofre amagat · {0} lletres més
+94dccf19	Obre el sarró · {0} lletres més

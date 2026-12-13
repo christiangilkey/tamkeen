@@ -53,7 +53,8 @@ const STYLE = `
   border: 0; background: #f9c22b; color: #2e222f; font-weight: 700; font-size: var(--fs-14, 14px); }
 .adv-relic.wait { background: #625565; color: #c7dcd0; }
 .adv-say { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); z-index: 3; padding: 4px 12px; border-radius: 12px;
-  background: rgba(46, 34, 47, .88); color: #fff; font-size: var(--fs-14, 14px); white-space: nowrap; pointer-events: none; }
+  background: rgba(46, 34, 47, .88); color: #fff; font-size: var(--fs-14, 14px); pointer-events: none;
+  width: max-content; max-width: calc(100% - 24px); text-align: center; } /* (a long line wraps inside the arena, never off its sides) */
 /* the cards open (a satchel, the Waystone): the arena keeps its half with the shield in view; the moves step aside, as
    nothing fights while the shield is up */
 .live-wrap.rp-on > .lb { position: relative; flex: 1 1 0; min-height: 0; height: auto; width: 100%; }
@@ -117,18 +118,23 @@ export async function startAdventure(vocab, { close = () => {}, resume = false }
   if (run.stage === "doors") { chooseDoor(vocab, run); return; }
   playArea(vocab, run);
 }
+/** The sealed door left over from the area just played, when no reachable ground had room for it there: the door
+ * screen shows it instead (advbattle.js sealedDoor). */
+let sealedLeft = null;
 
 /** One area of the run on the battle screen. */
 async function playArea(vocab, run) {
   const game = getGame();
   const order = teamOf(game);
   const team = fighters(game, order.map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
-  const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, area: run.area, seed: A.areaSeed(run), run });
+  // the run's sealed door, once a run: it stands in the world where this area's guardian falls (advsealed.js)
+  const sealed = run.sealedShown ? null : AR.doorsFor({ ...run, tier: A.runTier(run) }, Math.random, openOpts(game)).sealed;
+  const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, area: run.area, seed: A.areaSeed(run), run, sealed });
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");
   const name = (AR.AREAS[run.area] || AR.AREAS.willow).name;
   runLiveBattle({ mode: "adventure", rival: { id: null, name: t(name) }, net,
-    again: () => (run.stage === "doors" ? chooseDoor(vocab, run) : startAdventure(vocab)) }, vocab);
+    again: () => (run.stage === "doors" ? chooseDoor(vocab, run) : run.stage === "area" ? playArea(vocab, run) : startAdventure(vocab)) }, vocab); // ("area": through the sealed door)
 }
 
 /** The run's end: the Item book keeps what was found (advbook.js), and the saved run goes. */
@@ -144,7 +150,9 @@ function endRun(run) {
 export async function chooseDoor(vocab, run) { // (exported for the phone checks)
   const game = getGame();
   const opts = openOpts(game);
-  const { doors, sealed } = AR.doorsFor({ ...run, tier: A.runTier(run) }, Math.random, opts);
+  const { doors } = AR.doorsFor({ ...run, tier: A.runTier(run) }, Math.random, opts);
+  const sealed = sealedLeft; // (the sealed door stands in the world now; here only when it found no room there)
+  sealedLeft = null;
   if (sealed) { run.sealedShown = true; game.advRun = A.cleanRun(run); saveGame(); } // (the sealed door: once a run, taken or not)
   if (!doors.length && !sealed) { // (no road on: the Archive is behind us, or every road on is still locked by its fishing spot)
     run.stage = "over"; run.won = true; endRun(run);
@@ -172,7 +180,7 @@ export async function chooseDoor(vocab, run) { // (exported for the phone checks
  * `adventure: true` tells the screen to draw Adventure's parts with `drawer`; `raid: true` keeps the raids' way of
  * answering while walking on, and their danger zones.
  */
-export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0, run = null }) {
+export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0, run = null, sealed = null }) {
   let a = null;
   let hud = null, recorded = false;
   // what the run did, for the village's Muffles to talk about (advlore.js flags, game save `advFlags`)
@@ -190,7 +198,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     connect: async () => ({ players: [] }),
     get battle() { return a; },
     start({ ask = null } = {}) {
-      a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, // (a copy: the saved run changes only at a Waystone)
+      a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props") });
       flag("enter", area);
       const inst = a.inst;
@@ -221,7 +229,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     },
     stop: () => { if (hud) hud.stop(); },
     /** The end card's first button: on to the doors while the run goes on, else a new run. */
-    againLabel: () => (run && run.stage === "doors" ? t("On to the doors") : t("New run")),
+    againLabel: () => (run && run.stage === "doors" ? t("On to the doors") : run && run.stage === "area" ? t("Through the sealed door") : t("New run")),
     drawer: (opts) => advDrawer({ ...opts, foes: a ? AB.foeKinds(a) : null }),
   };
   function record() {
@@ -231,6 +239,9 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     const r = AB.result(a);
     if (!run) { bookRun(game, { items: r.items, relics: r.relic ? [r.relic] : [], won: r.won, areas: r.areas }); saveGame(); return; }
     A.areaDone(run, r);
+    if (r.sealedShown) run.sealedShown = true; // (the sealed door stood here: once a run, taken or not)
+    if (r.sealed && run.stage === "doors") A.enterArea(run, r.sealed, { sealed: true }); // (through it: that place is next)
+    sealedLeft = r.sealedLeft && run.stage === "doors" ? { area: r.sealedLeft.area, cards: r.sealedLeft.cards, word: null } : null;
     if (A.runOver(run)) endRun(run);
     else { game.advRun = A.cleanRun(run); saveGame(); } // (saved at the Waystone)
   }
@@ -299,6 +310,7 @@ function makeHud(a) {
     if (!near || dock || a.over) return;
     if (near.kind === "pick") { const id = near.thing; AB.holdOffer(a, id); CHUI.offerSheet(near.chest, near.choices, (it) => events(AB.pickOffer(a, id, it)), () => events(AB.closeOffer(a))); return; } // (advchests-ui.js; the shield is up while it's open)
     if (near.kind === "use") { events(AB.usePlace(a, near.thing)); return; } // (a brazier, a Fog altar: the engine's effects)
+    if (near.kind === "walkon") { events(AB.walkOn(a)); return; } // (past the sealed door, on to the doors)
     if (!near.can) { speak(t("{0} loose letters needed: beat foes to find more.", near.letters)); sfx("surprise"); return; }
     const opened = AB.openSeal(a, near.thing);
     if (!opened.ok) return;
@@ -337,6 +349,8 @@ function makeHud(a) {
         case "satchel": sfx("surprise"); break;
         case "chest-found": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break;
         case "lit": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break; // (a puzzle's stone or lantern, advsecrets.js)
+        case "sealed-door": speak(CHUI.eventLine(e), 3200); sfx("surprise"); break; // (advsealed.js)
+        case "sealed-open": speak(CHUI.eventLine(e), 2000); sfx("lucky"); break;
         case "offer": speak(CHUI.eventLine(e), 2600); sfx("surprise"); setTimeout(() => { if (!a.over) CHUI.offerSheet(e.chest, e.choices, (it) => events(AB.pickOffer(a, e.thing, it)), () => events(AB.closeOffer(a))); }, 900); break; // (the shield stays up from the cards to the pick) // (after the cards close)
         case "waystone": speak(t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;

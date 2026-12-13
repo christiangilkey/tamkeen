@@ -36,3 +36,13 @@ cc1756e2	Der Wortschrein: Nimm eine
 6d152e62	Laterne: {0} von {1}
 16546cf5	Die Laterne brennt: {0} von {1}.
 c878f584	Der Wortstein leuchtet auf: {0} von {1}.
+cf978c56	Siegel brechen · {0} Karten
+18b1ef7f	Weiter zu den Toren
+1faad2eb	Der Schild ist oben: Beantworte {0} Karten, um die Siegel zu brechen.
+860a44a6	Wo der Wächter fiel, erhebt sich eine versiegelte Tür. Brich ihre Siegel oder geh weiter.
+2867d632	Die Siegel brechen, und die Tür schwingt auf.
+fd1c4c25	Durch die versiegelte Tür
+22c1509d	Große Truhe öffnen · noch {0} Buchstaben + {1} Karten
+85c07c07	Den Muffle-Karren aufdecken · noch {0} Buchstaben
+d518de94	Verhüllte Truhe öffnen · noch {0} Buchstaben
+94dccf19	Tasche öffnen · noch {0} Buchstaben

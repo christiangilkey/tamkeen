@@ -176,7 +176,30 @@ const hollow = { layer: "under", draw(g, t) {
 /** A puzzle's middle that shows nothing of its own (the lantern chain: its lanterns are the chain). */
 const none = { layer: "under", draw() {} };
 
+/** The sealed door in the world (advsealed.js; the door screen's art, things/door_sealed.png, 48 x 64): its seals
+ * break one by one as the cards are answered (frames 0-3), then it swings open (4, then 5). Drawn upright, its feet
+ * at the door's tile, a soft violet glow behind it while it stands shut. */
+const opened = new Map(); // (when each door was first seen open, for its opening frames: drawing only)
+const sealedDoor = {
+  layer: "things",
+  draw(g, t, now, want) {
+    const key = `${t.id}:${t.x}:${t.y}`;
+    if (t.open && !opened.has(key)) opened.set(key, now);
+    const since = t.open ? now - opened.get(key) : 0;
+    const fr = t.open ? (since < 500 ? 4 : 5) : Math.min(3, Math.round(((t.got || 0) / Math.max(1, t.need || 3)) * 3));
+    if (!t.open) {
+      const k = 0.75 + 0.25 * Math.sin(now / 420), halo = g.createRadialGradient(t.x, t.y - 26, 2, t.x, t.y - 26, 34);
+      halo.addColorStop(0, `rgba(168, 132, 243, ${0.35 * k})`); halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+      g.fillStyle = halo; g.fillRect(t.x - 34, t.y - 60, 68, 68);
+    }
+    const img = want("adventure/things/door_sealed.png");
+    if (img) { g.drawImage(img, fr * 48, 0, 48, 64, Math.round(t.x - 24), Math.round(t.y + 8 - 64), 48, 64); return; }
+    g.fillStyle = "#625565"; g.fillRect(Math.round(t.x - 16), Math.round(t.y - 40), 32, 48); // (stand-in: a stone door, its seals)
+    for (let i = 0; i < 3; i++) if (i >= fr) { g.fillStyle = "#e83b3b"; g.fillRect(Math.round(t.x - 10 + i * 8), Math.round(t.y - 20), 4, 4); }
+  },
+};
 export const DRAW = {
+  sealed_door: sealedDoor,
   ...CHEST_DRAW,
   word_stones: hollow, lantern_chain: none, // (the chests beside the satchel, the word shrine, the brazier, the Fog altar; advchests-draw.js)
   portal: { layer: "things", draw: portal },

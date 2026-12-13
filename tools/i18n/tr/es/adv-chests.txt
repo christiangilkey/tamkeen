@@ -36,3 +36,13 @@ cc1756e2	El santuario de palabras: toma uno
 6d152e62	Farol: {0} de {1}
 16546cf5	El farol se enciende: {0} de {1}.
 c878f584	La piedra de palabras se ilumina: {0} de {1}.
+cf978c56	Rompe los sellos · {0} tarjetas
+18b1ef7f	Sigue hacia las puertas
+1faad2eb	El escudo está arriba: responde {0} tarjetas para romper los sellos.
+860a44a6	Una puerta sellada se alza donde cayó el guardián. Rompe sus sellos o sigue adelante.
+2867d632	Los sellos se rompen y la puerta se abre.
+fd1c4c25	Por la puerta sellada
+22c1509d	Abrir el cofre grande · {0} letras más + {1} tarjetas
+85c07c07	Destapar el carro de los Muffle · {0} letras más
+d518de94	Abrir el cofre oculto · {0} letras más
+94dccf19	Abrir el morral · {0} letras más
