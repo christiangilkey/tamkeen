@@ -33,8 +33,16 @@ const STYLE = `
 .lb-arena.adv-on { position: relative; }
 .adv-hud, .adv-act, .adv-say { line-height: 1.35; } /* (the arena box has none, for its picture) */
 .adv-hud { position: absolute; left: 6px; top: 0; max-width: calc(100% - 12px); padding: 2px 8px; border-radius: 10px; background: rgba(46, 34, 47, .8);
-  pointer-events: none; font-size: var(--fs-12, 12px); color: #c7dcd0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
+  pointer-events: none; font-size: var(--fs-12, 12px); color: #c7dcd0; z-index: 2; }
+/* (it breaks only between its parts, onto a second line, so a long language keeps the letters' count; place() lifts the
+   buttons over it) */
+.adv-hud > span { white-space: nowrap; }
 .adv-hud .adv-letters { color: #eaaded; }
+/* (the hint cards found this battle, livebattle-ui.js .lb-hints: carried at the line's start, so the line never covers
+   them at any width or in any language; the owner, 2026-12-12) */
+.adv-hud .lb-hints { position: static; display: inline-flex; vertical-align: -3px; margin-inline-end: 6px; padding: 0; background: none; font-size: inherit; }
+.adv-hud .lb-hints[hidden] { display: none; }
+.adv-hud .lb-hints svg { width: 14px; height: 14px; }
 .adv-hud .adv-i { display: inline-block; width: 12px; height: 12px; margin-inline-end: 4px; vertical-align: -2px; background-repeat: no-repeat; image-rendering: pixelated; }
 .adv-hud .adv-fogi { background-image: url("${ART}adventure/ui/fog_clock.png"); } /* (7 frames of 12 px, one per fog step: --k) */
 .adv-hud .adv-lettersi { background-image: url("${ART}adventure/ui/letter.png"); }
@@ -256,21 +264,25 @@ function makeHud(a) {
   if (!arena) return null;
   addStyle();
   arena.classList.add("adv-on");
-  const line = h(`<div class="adv-hud" dir="auto" aria-live="polite"><span class="adv-i adv-fogi" aria-hidden="true"></span><span class="adv-fog"></span> · <span class="adv-i adv-lettersi" aria-hidden="true"></span><span class="adv-letters"></span><span class="adv-items"></span></div>`);
+  const line = h(`<div class="adv-hud" dir="auto" aria-live="polite"><span class="adv-pair"><span class="adv-i adv-fogi" aria-hidden="true"></span><span class="adv-fog"></span></span> · <span class="adv-pair"><span class="adv-i adv-lettersi" aria-hidden="true"></span><span class="adv-letters"></span></span><span class="adv-items"></span></div>`);
   const btn = h(`<button type="button" class="adv-act" hidden></button>`);
   const say = h(`<div class="adv-say" dir="auto" hidden></div>`);
   const relic = h(`<button type="button" class="adv-relic" hidden><span class="adv-relic-ico"></span><span class="adv-relic-txt"></span></button>`); // (the run's relic: use it, then it waits)
   relic.onclick = () => { if (!a.over && !dock) events(AB.useRelic(a)); };
   arena.append(line, btn, say, relic);
+  const hints = arena.querySelector(".lb-hints"); // (the hint cards' chip rides in the line, at its start: see STYLE)
+  if (hints) line.prepend(hints);
   const foot = h(`<div class="adv-foot"></div>`); // (the cards' line, under the arena while they're open)
   arena.closest(".lb").append(foot);
   const canvas = arena.querySelector("canvas");
   /** The line and the button sit at the foot of the arena's picture (the arena box can be taller than the picture). */
   function place() {
     const bottom = canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
-    line.style.top = `${Math.max(0, bottom - line.offsetHeight - 6)}px`;
-    btn.style.top = `${Math.max(0, bottom - line.offsetHeight - btn.offsetHeight - 14)}px`;
-    relic.style.top = `${Math.max(0, bottom - line.offsetHeight - relic.offsetHeight - 14)}px`;
+    const top = Math.max(0, bottom - line.offsetHeight - 6);
+    line.style.top = `${top}px`;
+    relic.style.top = `${Math.max(0, top - relic.offsetHeight - 8)}px`;
+    const over = relic.hidden ? top : top - relic.offsetHeight - 8; // (with the relic up, the button goes over it: neither covers the other)
+    btn.style.top = `${Math.max(0, over - btn.offsetHeight - 8)}px`;
   }
   let shown = "", near = null, dock = null, sayTimer = 0, stopped = false;
   /** A found item's card for a moment (advbook-ui.js: its name, tier, what it does, its lore line). */
@@ -390,11 +402,12 @@ function makeHud(a) {
       btn.classList.toggle("cant", !near.can);
       btn.textContent = near.kind === "waystone" ? t("Wake the Waystone · {0} cards", near.cards) : CHUI.buttonText(near);
     }
+    place(); // (again, with the line's new words and the buttons shown or hidden)
   }
 
   if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; clearTimeout(sayTimer); if (dock) dock.close(); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; clearTimeout(sayTimer); if (dock) dock.close(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }

@@ -492,3 +492,20 @@ test("a floater standing on shallows is left there (its feet are checked with it
   }
   assert.fail("no water a floater can stand on");
 });
+
+test("the run's line at the arena's foot never covers the hint cards, nor the buttons each other (the owner's Lantern bay picture, 2026-12-12)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const UI = readFileSync(new URL("../../web/js/game/adventure-ui.js", import.meta.url), "utf8");
+  // the hint cards' chip rides at the line's start (and goes back to the arena when the run's line is taken down)
+  assert.match(UI, /const hints = arena\.querySelector\("\.lb-hints"\);[^\n]*\n\s*if \(hints\) line\.prepend\(hints\);/);
+  assert.match(UI, /stop\(\) \{[^}]*if \(hints\) arena\.append\(hints\);[^}]*line\.remove\(\)/);
+  assert.match(UI, /\.adv-hud \.lb-hints \{ position: static;/);
+  // the line breaks between its parts (each icon with its words), never cut with "...", so the letters' count shows
+  assert.doesNotMatch(UI.match(/\.adv-hud \{[^}]*\}/)[0], /nowrap|ellipsis/);
+  assert.match(UI, /\.adv-hud > span \{ white-space: nowrap; \}/);
+  assert.match(UI, /<span class="adv-pair"><span class="adv-i adv-lettersi"[^>]*><\/span><span class="adv-letters"><\/span><\/span>/);
+  // the button goes over the relic when both are up; placed again once the line's words and the buttons have changed
+  assert.match(UI, /const over = relic\.hidden \? top : top - relic\.offsetHeight - 8;/);
+  assert.match(UI, /btn\.style\.top = `\$\{Math\.max\(0, over - btn\.offsetHeight - 8\)\}px`/);
+  assert.match(UI, /CHUI\.buttonText\(near\);\n    \}\n    place\(\);/);
+});
