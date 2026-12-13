@@ -1,0 +1,3 @@
+# v0.93.0 release: the What's new lines.
+1d2d6f48	Aventura: lluites més curtes contra els guardians, toca la franja de sobre el mapa per veure els teus objectes i toca un enemic per apuntar-hi
+b8e2d073	Els caps de ràtzia tenen la meitat de vida, i l'aplicació web ja no et treu d'una partida

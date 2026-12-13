@@ -1,0 +1,3 @@
+# v0.93.0 release: the What's new lines.
+1d2d6f48	Adventure: mas maiikling laban sa mga tagapagbantay, i-tap ang guhit sa itaas ng mapa para makita ang mga item mo, at i-tap ang isang kaaway para tutukan ito
+b8e2d073	Kalahati na lang ang buhay ng mga raid boss, at hindi ka na inilalabas ng web app sa gitna ng laro

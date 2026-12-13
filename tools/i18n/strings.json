@@ -18520,18 +18520,33 @@
   "f": "web/js/game/advareas.js"
  },
  {
-  "id": "b9881ac7",
-  "k": "Not found yet",
-  "f": "web/js/game/advbook-ui.js"
- },
- {
   "id": "3d83a94d",
   "k": "Ready again {0} s after use",
-  "f": "web/js/game/advbook-ui.js"
+  "f": "web/js/game/advbag-ui.js"
  },
  {
   "id": "91748f9e",
   "k": "Replaces every {0} you carry",
+  "f": "web/js/game/advbag-ui.js"
+ },
+ {
+  "id": "d5f1dbd7",
+  "k": "Your 1 item",
+  "f": "web/js/game/advbag-ui.js"
+ },
+ {
+  "id": "216b5819",
+  "k": "Your {0} items",
+  "f": "web/js/game/advbag-ui.js"
+ },
+ {
+  "id": "dfe979dd",
+  "k": "No items yet: open satchels and chests to find some.",
+  "f": "web/js/game/advbag-ui.js"
+ },
+ {
+  "id": "b9881ac7",
+  "k": "Not found yet",
   "f": "web/js/game/advbook-ui.js"
  },
  {
@@ -18588,26 +18603,6 @@
   "id": "bfe09c62",
   "k": "Items you find on an Adventure run are kept here, with a line of their story.",
   "f": "web/js/game/advbook-ui.js"
- },
- {
-  "id": "d5f1dbd7",
-  "k": "Your 1 item",
-  "f": "web/js/game/advbag-ui.js"
- },
- {
-  "id": "216b5819",
-  "k": "Your {0} items",
-  "f": "web/js/game/advbag-ui.js"
- },
- {
-  "id": "dfe979dd",
-  "k": "No items yet: open satchels and chests to find some.",
-  "f": "web/js/game/advbag-ui.js"
- },
- {
-  "id": "2abcb6db",
-  "k": "Show your items",
-  "f": "web/js/game/adventure-ui.js"
  },
  {
   "id": "22c1509d",
@@ -19097,6 +19092,11 @@
  {
   "id": "69def761",
   "k": "Items this run (they stay in the run; the Item book remembers them):",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "2abcb6db",
+  "k": "Show your items",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -44398,6 +44398,16 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "1d2d6f48",
+  "k": "Adventure: shorter guardian fights, tap the strip over the map to see your items, and tap a foe to aim at it",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "b8e2d073",
+  "k": "Raid bosses have half the health, and the web app no longer throws you out of a game",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "9dd4369b",

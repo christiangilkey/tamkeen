@@ -88,7 +88,7 @@ test("the UI sends a tapped foe in auto aim only, and draws the ring under the o
   const draw = src("game/adventure-draw.js");
   assert.ok(/if \(f\.engaged && !f\.leaving && v && v\.adv && v\.adv\.target\) aimRing\(x, y, 36\);/.test(draw), "under a guardian too");
   assert.ok(/target: feature\("adventure_target"\)/.test(src("game/adventure-ui.js")));
-  assert.equal(PROTOTYPES.adventure_target.released, false);
+  assert.equal(PROTOTYPES.adventure_target.released, true);
 });
 
 test("the Battle sheet's Adventure block: New run only, no Walk to the gate, with adventure_one_start", () => {
@@ -96,5 +96,5 @@ test("the Battle sheet's Adventure block: New run only, no Walk to the gate, wit
   const block = ui.slice(ui.indexOf("function adventureBlock"), ui.indexOf("function wildBattle"));
   assert.ok(/if \(!feature\("adventure_one_start"\)\) \{\n    const gate = tile\(\{ pic: "", name: "Walk to the gate"/.test(block));
   assert.ok(/name: "New run"/.test(block) && /name: "Item book"/.test(block) && /name: "Carry on"/.test(block));
-  assert.equal(PROTOTYPES.adventure_one_start.released, false);
+  assert.equal(PROTOTYPES.adventure_one_start.released, true);
 });

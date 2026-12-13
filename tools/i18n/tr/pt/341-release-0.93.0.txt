@@ -1,0 +1,3 @@
+# v0.93.0 release: the What's new lines.
+1d2d6f48	Aventura: lutas mais curtas contra os guardiões, toque na faixa acima do mapa para ver seus itens e toque em um inimigo para mirar nele
+b8e2d073	Os chefes de raide têm metade da vida, e o aplicativo web não tira mais você de uma partida

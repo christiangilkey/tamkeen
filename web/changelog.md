@@ -14,7 +14,15 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.93.0 — 2026-12-12
+
+- **New:** **See every item you carry in Adventure.** Tap the line over the map (fog, foe level, loose letters and item icons) and a box opens with every item you have this run: its picture, how many you hold and what it does. The battle waits while the box is open.
+- **New:** **See whom you are aiming at in Adventure.** In Auto aim, a gold ring under a foe and an arrow over its health bar show which one your creature is attacking. Tap another foe to switch: your creature walks over and sticks with it until it falls or you move away.
+- **Changed:** **Adventure guardians go down faster.** The guardian of each area now takes about 15 right answers in the first areas, then about 18, 22 and 25 further on, and the Word Collector about 30 instead of 95.
+- **Changed:** **Adventure starts one way.** The Adventure part of the Battle screen now shows only New run (plus Carry on and the Item book). The gate is still in the cove if you want to walk to it.
 - **Changed:** **Raid bosses have half the health.** Every raid boss (The Forgetting, the Marid, the Ifrit, the Si'lat and the Nasnas) goes down in about half the right answers, so a raid takes about a minute and a half instead of nearly three. Their attacks hit as hard as before.
+- **Fixed:** In the web app, a long Adventure run or battle no longer gets thrown out to another tab. The app used to slip away to Google to renew your sign-in in the middle of a game; it now waits until the game is closed.
+- **Fixed:** In the web app on Android, the back gesture during a battle, an Adventure run, fishing or the farm now closes the game (an Adventure run asks "Leave the run?" first) instead of switching the tab underneath or closing the app.
 
 ## v0.92.0 — 2026-12-12
 

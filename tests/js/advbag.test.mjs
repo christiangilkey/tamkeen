@@ -40,7 +40,7 @@ test("the bag is the game's gold-rimmed popup, holds the battle while open and l
 
 test("the bag is a prototype until the owner releases it", () => {
   const P = read("js/prototype.js");
-  assert.match(P, /\n {2}adv_bag: \{ name: "[^"]+", released: false, since: "2026-12-12" \},/);
+  assert.match(P, /\n {2}adv_bag: \{ name: "[^"]+", released: true, since: "2026-12-12" \},/);
 });
 
 test("the strip opens the bag (prototype adv_bag): not from the hint chip, not with the cards up; the battle holds", () => {
