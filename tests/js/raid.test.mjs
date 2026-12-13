@@ -211,6 +211,37 @@ test("raidNet: the screen gets an ordinary-looking battle; a guest's question co
   nets[U1].stop(); nets[U2].stop();
 });
 
+import { practiceNet } from "../../web/js/game/raidlive.js";
+import { current } from "../../web/js/game/livebattle.js";
+test("the word stones light from the screen too: a right answer through the screen's question lights the stone (the owner, 2026-12-13)", () => {
+  // (the screen reads the question through the net's quiz getter, which marks it stone: true; that used to overwrite
+  // which stone it was, so the player's own right answers said "The stone lights up!" and lit nothing)
+  const cols = 60, rows = 40;
+  const field = () => ({ seed: 1, theme: "meadow", cols, rows, width: cols * TILE, height: rows * TILE, base: "grass", tiles: Array(cols * rows).fill("grass"),
+    props: [], propTiles: Array(cols * rows).fill(null), starts: { me: { x: 10 * TILE + 8, y: 20 * TILE + 8 }, foe: { x: 30 * TILE + 8, y: 20 * TILE + 8 } } });
+  const g = (s) => ({ ...newGenome(s, "ember"), growth: 0.9, loadout: ["tackle"] });
+  const net = practiceNet({ boss: "forgetting", team: [g(3)], makeMap: field, seed: 7 });
+  const face = net.start({ ask: () => ({ uid: "w", prompt: "w", sentence: "", options: ["right", "b", "c", "d"], answer: 0 }) });
+  const b = net.battle;
+  b.nextBossAt = 1e9; b.nextMeaningAt = 1e9;
+  b.boss.hp = Math.floor(b.boss.max * R.SHIELD_AT) - 1;
+  net.engine.step(face, 0.05);
+  assert.ok(b.shield, "the fog shields the boss at half its health");
+  const f = current(b.byId.get("me").inst, "me");
+  let broke = false;
+  for (let k = 0; k < R.STONES; k++) {
+    Object.assign(f, { x: b.shield.stones[k].x, y: b.shield.stones[k].y });
+    net.engine.step(face, 0.05);
+    const q = face.quiz;
+    assert.ok(q && q.stone, `standing at stone ${k} asks a word`);
+    const ev = net.engine.answer(face, q.q.answer);
+    if (k < R.STONES - 1) assert.equal(b.shield.stones[k].lit, true, `stone ${k} is lit`);
+    broke = ev.some((e) => e.kind === "shield-break");
+  }
+  assert.ok(broke, "all four lit: the shield breaks");
+  assert.equal(b.shield, null);
+});
+
 test("a raid asks this week's words first; with fewer than 20, the newest older ones fill in (the owner's picks 10 + 40 A)", () => {
   const now = new Date(2027, 0, 6, 12); // a Wednesday
   const monday = new Date(2027, 0, 4).getTime() / 1000;

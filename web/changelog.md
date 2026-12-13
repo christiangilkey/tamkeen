@@ -14,6 +14,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Fixed:** **Raid word stones light when you answer right.** When the fog shields a raid boss, your own right answers at a word stone said "The stone lights up!" but lit nothing, so only helpers or friends could break the shield. Now your answers light the stones, and a gold ring on the ground marks each dark stone, glowing while you stand in it.
 - **Changed:** **Raid bosses are a little tougher again.** After last release's halving, every raid boss now has about 30% more health, so a raid takes about two minutes with friends. Their attacks hit as hard as before.
 
 ## v0.93.0 — 2026-12-12
