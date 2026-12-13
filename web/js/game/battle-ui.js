@@ -208,10 +208,10 @@ export async function wordChoiceLine(game = getGame()) {
  * and the box closes, then `play(uids)` runs with the words the games will ask (under the pond and the farm the
  * practice round starts on them: reviewplay.js); without a `play` (the Words tile on Home) Play only closes the box,
  * back on the game's Home. */
-export function openWordChoice({ changed = () => {}, play = null } = {}) {
+export function openWordChoice({ changed = () => {}, play = null, closed = null } = {}) { // (closed: once it's gone, Adventure's words between areas)
   const game = getGame();
   const rows = feature("word_play");
-  const m = openModal({ title: t("Game words"), cls: rows ? "wp-back" : "bt-words-back" });
+  const m = openModal({ title: t("Game words"), cls: rows ? "wp-back" : "bt-words-back", onClose: closed || undefined });
   const wait = h(`<p class="gs-state muted">Loading your words…</p>`);
   m.body.append(wait);
   loadWords(game).then((vocab) => {

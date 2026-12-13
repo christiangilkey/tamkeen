@@ -51,6 +51,9 @@ d7d6b52b	Portail de brume
 eb28fcca	Prendre cette route · {0}
 1057eb3b	Entrer dans le brouillard
 6e35fed0	Passer le portail de brume
-15091f8e	Les routes suivantes se dressent là où le gardien est tombé, une porte scellée parmi elles. Entre dans celle que tu veux.
-99b03425	Les routes suivantes se dressent là où le gardien est tombé. Entre dans celle que tu veux.
 ddb2d519	Par la porte
+d81d053a	Les routes suivantes se dressent, une porte scellée parmi elles. Entre dans l'une d'elles.
+63b8945d	Les routes suivantes se dressent. Entre dans l'une d'elles.
+3f4059f4	En route vers {0}
+0b2abc27	Garder ces mots
+2df5b85e	Garde tes mots pour la zone suivante, ou change-les pour en rencontrer d'autres.

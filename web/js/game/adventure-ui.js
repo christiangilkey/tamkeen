@@ -156,7 +156,22 @@ async function playArea(vocab, run) {
   const { runLiveBattle } = await import("./livebattle-ui.js");
   const name = (AR.AREAS[run.area] || AR.AREAS.willow).name;
   runLiveBattle({ mode: "adventure", rival: { id: null, name: t(name) }, net,
-    again: () => (run.stage === "doors" ? chooseDoor(vocab, run) : run.stage === "area" ? playArea(vocab, run) : startAdventure(vocab)) }, vocab); // ("area": through a door in the world)
+    again: () => (run.stage === "doors" ? chooseDoor(vocab, run) : run.stage === "area" ? (wentBy ? wordsNext(vocab, run) : playArea(vocab, run)) : startAdventure(vocab)) }, vocab); // ("area": through a door in the world)
+}
+
+/** Through a door in the world, before the next area (the owner's decision 18): keep the words with one tap, or switch
+ * them (Game words), and the next area asks the words picked; stopping leaves the run saved at that area. */
+export async function wordsNext(vocab, run) { // (exported for the phone checks)
+  wentBy = null;
+  const { wordsBetween } = await import("./advdoors-ui.js");
+  wordsBetween(run.area, {
+    keep: () => playArea(vocab, run),
+    change: async () => {
+      const B = await import("./battle-ui.js");
+      B.openWordChoice({ closed: async () => { let v = vocab; try { v = await B.loadWords(getGame()); } catch { /* the words as they were */ } playArea(v, run); } });
+    },
+    rest: () => toast(t(L.SAVED_LINE)), // (saved already, at the next area: record)
+  });
 }
 
 /** The run's end: the Item book keeps what was found (advbook.js), and the saved run goes. */
@@ -385,7 +400,7 @@ function makeHud(a) {
         case "lit": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break; // (a puzzle's stone or lantern, advsecrets.js)
         case "sealed-door": speak(CHUI.eventLine(e), 3200); sfx("surprise"); break; // (advsealed.js)
         case "sealed-open": speak(CHUI.eventLine(e), 2000); sfx("lucky"); break;
-        case "roads": speak(CHUI.eventLine(e), 3600); sfx("surprise"); break; // (every road on stands in the world)
+        case "roads": speak(CHUI.eventLine(e), 2400); sfx("surprise"); break; // (every road on stands in the world; short, so it doesn't sit over their labels)
         case "road-taken": sfx("lucky"); break;
         case "offer": speak(CHUI.eventLine(e), 2600); sfx("surprise"); setTimeout(() => { if (!a.over) CHUI.offerSheet(e.chest, e.choices, (it) => events(AB.pickOffer(a, e.thing, it)), () => events(AB.closeOffer(a))); }, 900); break; // (the shield stays up from the cards to the pick) // (after the cards close)
         case "waystone": speak(t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;

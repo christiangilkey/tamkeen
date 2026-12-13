@@ -51,6 +51,9 @@ d7d6b52b	Portal de névoa
 eb28fcca	Seguir este caminho · {0}
 1057eb3b	Entrar na névoa
 6e35fed0	Atravessar o portal de névoa
-15091f8e	Os próximos caminhos se erguem onde o guardião caiu, com uma porta selada entre eles. Entre no que quiser.
-99b03425	Os próximos caminhos se erguem onde o guardião caiu. Entre no que quiser.
 ddb2d519	Pela porta
+d81d053a	Os próximos caminhos se erguem, com uma porta selada entre eles. Entre em um.
+63b8945d	Os próximos caminhos se erguem. Entre em um.
+3f4059f4	Rumo a {0}
+0b2abc27	Manter estas palavras
+2df5b85e	Mantenha suas palavras para a próxima área, ou troque-as para conhecer mais.

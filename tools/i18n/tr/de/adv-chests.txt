@@ -51,6 +51,9 @@ d7d6b52b	Nebeltor
 eb28fcca	Diesen Weg nehmen · {0}
 1057eb3b	In den Nebel gehen
 6e35fed0	Durch das Nebeltor gehen
-15091f8e	Wo der Wächter fiel, erheben sich die nächsten Wege, eine versiegelte Tür darunter. Geh in den, den du willst.
-99b03425	Wo der Wächter fiel, erheben sich die nächsten Wege. Geh in den, den du willst.
 ddb2d519	Durch die Tür
+d81d053a	Die nächsten Wege erheben sich, eine versiegelte Tür darunter. Geh in einen hinein.
+63b8945d	Die nächsten Wege erheben sich. Geh in einen hinein.
+3f4059f4	Weiter nach {0}
+0b2abc27	Diese Wörter behalten
+2df5b85e	Behalte deine Wörter für das nächste Gebiet, oder wechsle sie, um mehr kennenzulernen.

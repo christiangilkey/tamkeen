@@ -51,6 +51,9 @@ d7d6b52b	Portale di nebbia
 eb28fcca	Prendi questa strada · {0}
 1057eb3b	Entra nella nebbia
 6e35fed0	Attraversa il portale di nebbia
-15091f8e	Le strade successive sorgono dove è caduto il guardiano, con una porta sigillata tra loro. Entra in quella che vuoi.
-99b03425	Le strade successive sorgono dove è caduto il guardiano. Entra in quella che vuoi.
 ddb2d519	Attraverso la porta
+d81d053a	Sorgono le strade successive, con una porta sigillata tra loro. Entra in una.
+63b8945d	Sorgono le strade successive. Entra in una.
+3f4059f4	Verso {0}
+0b2abc27	Tieni queste parole
+2df5b85e	Tieni le tue parole per la prossima zona, o cambiale per incontrarne altre.

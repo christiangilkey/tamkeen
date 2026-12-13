@@ -30,6 +30,7 @@ import * as AR from "./advareas.js";
 import * as A from "./adventure.js";
 import { doorWord } from "./advwords.js";
 import { DOOR_LINES } from "./advlore.js";
+import { openModal } from "../components/modal.js";
 
 const ART = "game-art/adventure/things/";
 const W = 48, H = 64, PLATE_H = 12; // one arch frame (the brief), the plate under it
@@ -243,4 +244,31 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
     if (doing) doing.textContent = t("Seals: {0} of {1}", 0, c.cards);
   }
   return { close };
+}
+
+/** After a door in the world, before the next area (the owner's decision 18, 2026-12-12: set the words for the next
+ * area, to go through more of them in a run): one quick sheet. "Keep these words" is the main button, so a tap goes
+ * straight on; "Switch your words?" opens the Game words choice (battle-ui openWordChoice), and the next area asks
+ * the words picked there; "Stop for now" leaves the run saved, the next area first when it carries on. Closing the
+ * sheet keeps the words. One of keep, change or rest runs, once. */
+export function wordsBetween(area, { keep = () => {}, change = () => {}, rest = () => {} } = {}) {
+  let done = false;
+  const once = (fn) => () => { if (done) return; done = true; m.close(); fn(); };
+  const m = openModal({ title: t("On to {0}", t((AR.AREAS[area] || AR.AREAS.willow).name)), onClose: () => { if (!done) { done = true; keep(); } } });
+  const line = h(`<p class="muted" dir="auto"></p>`);
+  line.textContent = t("Keep your words for the next area, or switch them to meet more.");
+  const go = h(`<button type="button" class="primary gs-wide" dir="auto"></button>`);
+  go.textContent = t("Keep these words");
+  go.onclick = once(keep);
+  const sw = h(`<button type="button" class="gs-wide" dir="auto"></button>`);
+  sw.textContent = t("Switch your words?");
+  sw.onclick = once(change);
+  const st = h(`<button type="button" class="link" dir="auto"></button>`);
+  st.textContent = t("Stop for now");
+  st.onclick = once(rest);
+  const col = h(`<div style="display: flex; flex-direction: column; align-items: stretch; gap: var(--s-12);"></div>`);
+  col.append(line, go, sw, st);
+  m.body.append(col);
+  go.focus();
+  return m;
 }

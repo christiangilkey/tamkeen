@@ -249,7 +249,8 @@ const road = {
 let arFont = null;
 const LABEL_W = 128; // (px of world: within advsealed.js DOOR_GAP, so two labels side by side never touch)
 function doorLabel(g, t, want) {
-  const L = t.label, x = Math.round(t.x), top = Math.round(t.y) + 8 - 66;
+  const L = t.label, top = Math.round(t.y) + 8 - 66;
+  let x = Math.round(t.x);
   if (arFont === null) {
     try { arFont = getComputedStyle(document.documentElement).getPropertyValue("--ar-font").trim() || "serif"; } catch { arFont = "serif"; }
   }
@@ -266,6 +267,13 @@ function doorLabel(g, t, want) {
   for (const l of lines) { g.font = l.font; l.w = Math.min(LABEL_W, g.measureText(l.text).width + (l.icon ? 14 : 0)); w = Math.max(w, l.w); }
   const H = lines.reduce((n, l) => n + l.h, 0) + 6, W = Math.ceil(w) + 10;
   let y = top - H;
+  // kept inside the part of the world on screen, so a door near the view's edge still shows its whole label
+  const view = g.getTransform && g.canvas ? g.getTransform() : null;
+  if (view && view.a > 0 && view.d > 0) {
+    const left = -view.e / view.a, right = (g.canvas.width - view.e) / view.a, upper = -view.f / view.d;
+    x = Math.round(Math.max(left + W / 2 + 4, Math.min(right - W / 2 - 4, x)));
+    y = Math.max(upper + 4, y);
+  }
   g.fillStyle = rgba(C.ink, 0.82);
   g.beginPath(); if (g.roundRect) g.roundRect(x - W / 2, y, W, H, 3); else g.rect(x - W / 2, y, W, H); g.fill();
   y += 3;
