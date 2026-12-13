@@ -492,3 +492,16 @@ export function cardOf(id) {
   return { id, name: item.name, text: item.text, per: item.per || "", perArgs, price: item.price || "", lore: item.lore, tier: item.tier || "relic",
            tierName: tier ? tier.name : "Relic", colour: tier ? tier.colour : "#30e1b9", partner: item.partner ? itemById(item.partner).name : "" };
 }
+
+/** What a run carries, as rows for the bag popup (advbag-ui.js, prototype "adv_bag"): the relic first, then the items
+ *  in the order the run found them, each with its count and its card. Unknown ids and empty counts are left out. */
+export function bagRows(items = {}, relic = null) {
+  const rows = [];
+  const rl = relic ? relicById(relic) : null;
+  if (rl) rows.push({ id: rl.id, n: 1, relic: true, card: cardOf(rl.id) });
+  for (const [id, n] of Object.entries(items || {})) {
+    if (!itemById(id) || !(n > 0)) continue;
+    rows.push({ id, n, relic: false, card: cardOf(id) });
+  }
+  return rows;
+}

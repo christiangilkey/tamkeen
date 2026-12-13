@@ -24,6 +24,7 @@ import { relicById } from "./advitems.js";
 import { itemCard, itemPic } from "./advbook-ui.js";
 import { SECRET_LINES } from "./advsecrets.js";
 import * as CHUI from "./advchests-ui.js";
+import { openBag } from "./advbag-ui.js";
 import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
@@ -38,6 +39,9 @@ const STYLE = `
 /* (it breaks only between its parts, onto a second line, so a long language keeps the letters' count; place() lifts the
    buttons over it) */
 .adv-hud > span { white-space: nowrap; }
+/* (prototype adv_bag: a tap on the line opens what the run carries, advbag-ui.js; a thin gold rim says it can be tapped) */
+.adv-hud.tappable { pointer-events: auto; cursor: pointer; border: 1px solid rgba(241, 207, 123, .55); }
+.adv-hud.tappable:focus-visible { outline: 2px solid #f1cf7b; outline-offset: 1px; }
 .adv-hud .adv-letters { color: #eaaded; }
 /* (the hint cards found this battle, livebattle-ui.js .lb-hints: carried at the line's start, so the line never covers
    them at any width or in any language; the owner, 2026-12-12) */
@@ -237,7 +241,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     get battle() { return a; },
     start({ ask = null } = {}) {
       a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
-        breakProps: feature("breakable_props") });
+        breakProps: feature("breakable_props"), target: feature("adventure_target") });
       flag("enter", area);
       const inst = a.inst;
       setTimeout(() => { hud = makeHud(a); }, 0); // (once the screen is in the page)
@@ -327,6 +331,25 @@ function makeHud(a) {
   arena.append(line, btn, say, relic);
   const hints = arena.querySelector(".lb-hints"); // (the hint cards' chip rides in the line, at its start: see STYLE)
   if (hints) line.prepend(hints);
+  // (prototype adv_bag: a tap on the line, not on the hint chip, opens every item carried; the battle holds still)
+  let bag = null, carried = { items: {}, relic: null };
+  if (feature("adv_bag")) {
+    line.classList.add("tappable");
+    line.setAttribute("role", "button");
+    line.tabIndex = 0;
+    line.setAttribute("aria-expanded", "false");
+    line.setAttribute("aria-label", t("Show your items"));
+    const openIt = () => {
+      if (stopped || dock || a.over) return;
+      if (bag) { bag.close(); return; }
+      line.setAttribute("aria-expanded", "true");
+      const m = openBag({ items: carried.items, relic: carried.relic, hold: wrap.lbHold,
+        onClose: () => { bag = null; line.setAttribute("aria-expanded", "false"); } });
+      bag = m;
+    };
+    line.addEventListener("click", (e) => { if (!e.target.closest(".lb-hints")) openIt(); });
+    line.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !e.target.closest(".lb-hints")) { e.preventDefault(); openIt(); } });
+  }
   const foot = h(`<div class="adv-foot"></div>`); // (the cards' line, under the arena while they're open)
   arena.closest(".lb").append(foot);
   const canvas = arena.querySelector("canvas");
@@ -434,6 +457,7 @@ function makeHud(a) {
     if (stopped || !v.adv) return;
     place();
     const adv = v.adv;
+    carried = { items: adv.items, relic: adv.relic || null }; // (what the bag shows when the line is tapped)
     const items = Object.values(adv.items).reduce((s, n) => s + n, 0);
     const wait = Math.ceil(adv.relicWait || 0);
     const key = `${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${adv.near ? adv.near.thing + ":" + adv.near.can + ":" + adv.near.cards + ":" + adv.near.letters : ""}|${!!dock}|${adv.relic}|${wait}`;
@@ -475,6 +499,6 @@ function makeHud(a) {
   if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; clearTimeout(sayTimer); if (dock) dock.close(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; clearTimeout(sayTimer); if (dock) dock.close(); if (bag) bag.close(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }

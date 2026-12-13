@@ -27,7 +27,9 @@ export const RAID_TIME_S = 300;     // the boss must go down within this, or the
 // the boss's health per player, the same for everyone (picture 11 B). 30% lower since 2026-12-12 (was 1360; the owner:
 // "the raid bosses should be lowered in difficulty by maybe like 30%"): measured with tools/raid-sim.mjs at 80% right,
 // a raid is won about 28% sooner with about 29% less of the party's health gone; the boss hits as hard as before.
-export const SHARE_HP = 952;
+// Halved later the same day (was 952; the owner: "half the health they have now", every boss, every raid): about
+// half the right answers and half the time (tools/raid-sim.mjs, 80% right: 1.5 to 1.6 minutes instead of 2.5 to 3).
+export const SHARE_HP = 476;
 export const RAGE_AT = 0.5;         // under this share of its health, the boss gets its fourth move
 export const BOSS_HIT = 0.3;         // a boss move's power times this, times its attack over the creature's defence (tuned by tools/raid-sim.mjs)
 // A boss move that catches a creature hits in full now (no dodge question, 2026-12-09), so its hit is this much of

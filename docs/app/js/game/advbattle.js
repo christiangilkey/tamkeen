@@ -43,6 +43,8 @@ export const START_FOES = 7;
 export const AGGRO = 170;          // px: a foe notices the player's creature this close
 export const LEASH = 430;          // ...and gives up past this
 export const ENGAGE = 230;         // px: the nearest foe this close is the one the player's moves aim at
+export const PICK_KEEP = 600;      // px: a foe the player tapped stays the one aimed at while it is this near (adventure_target)
+const FOLLOW_S = 0.4;              // s: how often the creature's path to a tapped foe is drawn again, as it moves
 export const KEEP_OFF = 64;        // px: while the shield is up, foes keep this far away
 export const RIPPLE_S = 0.3;       // a hit landing on the shield: its ripple is drawn this long
 export const POP_S = 1;            // after the cards close: this long more with nothing able to hurt
@@ -117,7 +119,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
@@ -139,7 +141,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     run: { items: {}, letters: 0, minutes: 0, cleared: 0, beaten: {}, cards: 0, ...(run || {}), portal: null }, // (portal: woken in this area only)
     foes: [], zones: [], drops: [], rings: [], puddles: [], brambles: [], clouds: [], fires: [], things: [], seq: 0, lastMove: null, meBurn: null,
     foePool: Array.isArray(foes) && foes.filter((k) => FOES[k]).length ? foes.filter((k) => FOES[k]) : null, points: 0, fired: [], events: [], // (foePool: tests and the sim, any foes on any map)
-    engaged: null, seal: null, popUntil: 0, over: false, won: null, phase: "explore", guardian: null, lastHurt: -99, stillFor: 0,
+    engaged: null, picked: null, target: !!target, seal: null, popUntil: 0, over: false, won: null, phase: "explore", guardian: null, lastHurt: -99, stillFor: 0,
     shell: null, hazard: null, ist: IT.newItemState(), later: [], patches: [], until: { slow: 0, unseen: 0, reveal: 0, clock: 0 }, clockK: 1,
     freeHeavy: false, stats: [], h: 0, hintAt: inst.nextHint, base: inst.mine.map((f) => ({ atk: f.atk, def: f.def, max: f.max, spd: f.spd })), auto,
   };
@@ -944,10 +946,14 @@ export function walkOn(a) {
   return ev;
 }
 
-/** The foe the player's moves aim at: the one already engaged while it stays near, else the nearest within ENGAGE. */
+/** The foe the player's moves aim at: the one the player tapped (prototype adventure_target) while it stands and the
+ * player hasn't walked off; else the one already engaged while it stays near, else the nearest within ENGAGE. */
 function engage(a) {
   const m = me(a);
   const alive = a.foes.filter((f) => !f.leave && !f.hidden);
+  const mine = a.picked != null ? alive.find((f) => f.id === a.picked) : null;
+  if (mine && m && dist(mine, m) < PICK_KEEP) { a.engaged = mine.id; return mine; }
+  a.picked = null;
   const cur = alive.find((f) => f.id === a.engaged);
   if (cur && m && dist(cur, m) < ENGAGE * 1.3) return cur;
   let best = null, bd = ENGAGE;
@@ -1169,6 +1175,11 @@ const secretCtx = (a, s, t) => ({ a, s, t, api: areaApi(a) });
 export function input(a, cmd = {}) {
   if (a.over) return;
   const m = me(a);
+  // a tap on a foe (prototype adventure_target): it is the one aimed at, and the creature walks over to it; any other
+  // walking (a tap or drag elsewhere, the keys, the stick) lets it go again
+  if (cmd.goTo || (cmd.move && (cmd.move.x || cmd.move.y))) a.picked = null;
+  const tapped = cmd.focus != null && a.target ? a.foes.find((f) => f.id === cmd.focus && !f.leave && !f.hidden) : null;
+  if (tapped) { a.picked = tapped.id; a.engaged = tapped.id; a.followAt = -1; cmd = { ...cmd, goTo: { x: tapped.x, y: tapped.y } }; }
   if (cmd.attack && (!a.engaged || !m || m.fainted)) cmd = { ...cmd, attack: null }; // (nothing near to aim at)
   if (cmd.attack && a.freeHeavy) { cmd = { ...cmd, heavy: true }; a.freeHeavy = false; } // (Glyph chalk: this one goes off held)
   LB.input(a.inst, cmd, "me");
@@ -1350,6 +1361,11 @@ export function step(a, dt) {
   const was = a.engaged;
   const foe = engage(a);
   if (foe && foe.id !== was) events.push(...doFx(a, IT.newFight(a.ist, a.run.items), foe));
+  if (foe && foe.id === a.picked && a.inst.time - (a.followAt ?? -1) >= FOLLOW_S) { // (the tapped foe moves: keep walking to it, till near)
+    a.followAt = a.inst.time;
+    const m1 = me(a);
+    if (m1 && !m1.fainted && dist(foe, m1) > ENGAGE * 0.5) LB.input(inst, { goTo: { x: foe.x, y: foe.y } }, "me");
+  }
   const at = foe || a.park;
   Object.assign(s, { x: at.x, y: at.y, vx: 0, vy: 0, hp: BIG, max: BIG, fainted: false, face: foe ? foe.face : -1 });
   if (foe) { s.def = foe.def * (foe.dizzy > 0 ? 0.8 : 1); s.type = foe.type; s.name = foe.guardian ? GUARDIANS[foe.guardian].name : FOES[foe.kind].name; }
@@ -1530,7 +1546,7 @@ export function view(a) {
     ripple: (a.seal || a.picking) && a.ripple && a.inst.time - a.ripple.at < RIPPLE_S ? { t: clamp((a.inst.time - a.ripple.at) / RIPPLE_S, 0, 1), right: a.ripple.right } : null,
     pop: !a.seal && !a.picking && a.inst.time < a.popUntil ? clamp((a.popUntil - a.inst.time) / POP_S, 0, 1) : 0,
     shell: a.shell && a.inst.time < a.shell.until && a.shell.hp > 0,
-    foes: a.foes.map((f) => foeView(a, f)), engaged: foe ? foe.id : null,
+    foes: a.foes.map((f) => foeView(a, f)), engaged: foe ? foe.id : null, target: a.target, picked: a.picked,
     things: a.things.map((t) => ({ ...t })), drops: a.drops.map((d) => ({ ...d })), rings: a.rings.map((r) => ({ ...r })), puddles: a.puddles.map((p) => ({ ...p })),
     brambles: a.brambles.map((b) => ({ ...b })), near,
     trails: a.trails || [], nests: (a.nests || []).map((n) => ({ id: n.id, x: n.x, y: n.y, state: n.state, pages: n.pages })),

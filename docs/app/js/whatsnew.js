@@ -9,6 +9,10 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.93.0",
+  "Adventure: shorter guardian fights, tap the strip over the map to see your items, and tap a foe to aim at it");
+notes("0.93.0",
+  "Raid bosses have half the health, and the web app no longer throws you out of a game");
 notes("0.92.0",
   "Adventure mode: a run through Willow falls and beyond, with foes of the fog, chests, items and a guardian in every area");
 notes("0.92.0",

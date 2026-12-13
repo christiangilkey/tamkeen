@@ -220,6 +220,27 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     else ctx.drawImage(img, n.state === "shaking" ? 24 : 0, 0, 24, 24, x - 12, y - 64 + 8, 24, 24); // (in the canopy: the willow's top-left + 12, 8)
   }
 
+  /** The ring on the ground under the foe the player's attacks go at (prototype adventure_target): gold, with a dark
+   * edge so it reads on sand and snow alike, and four short ticks at its sides; it stays still (reduce motion too). */
+  function aimRing(x, y, rx) {
+    const ry = Math.max(4, Math.round(rx * 0.38));
+    ctx.save();
+    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(46, 34, 47, .75)";
+    ctx.beginPath(); ctx.ellipse(x, y + 1, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 2; ctx.strokeStyle = R64.gold;
+    ctx.beginPath(); ctx.ellipse(x, y + 1, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = R64.gold;
+    for (const [dx, dy, w, h] of [[-rx - 5, -1, 5, 3], [rx, -1, 5, 3], [-1, -ry - 4, 3, 4], [-1, ry + 2, 3, 4]]) ctx.fillRect(x + dx, y + 1 + dy, w, h);
+    ctx.restore();
+  }
+  /** With the ring: a gold arrow pointing down at the foe, its tip at `y` (over its health bar, so nothing hides it). */
+  function aimArrow(x, y) {
+    x = Math.round(x); y = Math.round(y);
+    ctx.fillStyle = "rgba(46, 34, 47, .85)";
+    for (let r = 0; r < 6; r++) ctx.fillRect(x - 6 + r, y - 7 + r, 13 - 2 * r, 2);
+    ctx.fillStyle = R64.gold;
+    for (let r = 0; r < 5; r++) ctx.fillRect(x - 4 + r, y - 6 + r, 9 - 2 * r, 1);
+  }
   function shadow(x, y, rx, ry = rx * 0.3) {
     ctx.fillStyle = "rgba(20, 10, 38, .4)";
     ctx.beginPath(); ctx.ellipse(Math.round(x) + 1, Math.round(y) + 1, rx, Math.max(2, ry), 0, 0, Math.PI * 2); ctx.fill();
@@ -230,7 +251,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
   function foe(f, now, v) {
     const x = Math.round(f.x), y = Math.round(f.y);
     if (f.hidden) { mound(f, now); return; } // (burrowed or still: only a hint of it shows)
-    if (f.boss) { guardian(f, now); return; }
+    if (f.boss) { guardian(f, now, v); return; }
     const info = FOES[f.kind] || {};
     const size = f.size || 32;
     const lift = (f.fly ? 10 + Math.round(Math.sin(now / 260 + f.id) * 2) : 0) + (f.hop || 0);
@@ -238,6 +259,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     // letters and a local fades as it runs home.
     const leaveArt = f.leaving ? strip(`adventure/foes/${f.kind}/leave.png`) : null;
     if (f.leaving && f.making && !leaveArt) { burst(f, now); return; }
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, Math.max(16, Math.round(size * 0.55)));
     ctx.save();
     if (f.leaving) ctx.globalAlpha = leaveArt ? Math.min(1, (1 - f.leaveT) / 0.3) : 1 - f.leaveT;
     else if (f.mark === "faded") ctx.globalAlpha = 0.35 + 0.1 * Math.sin(now / 160); // (a Dusk crown between its attacks)
@@ -266,6 +288,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     if (f.elite && !f.leaving) crown(x, y - size - lift - (f.engaged ? 8 : 2), now, f.tint);
     if (f.mark && !f.leaving) mark(f, x, y - lift, size, now);
     if (f.engaged && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - size - lift - (f.elite ? 20 : 10));
   }
   /** A hidden foe (burrowed, a statue asleep): a low mound that breathes now and then. */
   function mound(f, now) {
@@ -321,9 +344,10 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     ctx.fillRect(-Math.round(w * 0.55), -h - 2, 2, 2);
     ctx.fillRect(-Math.round(w * 0.15), -h - 2, 2, 2);
   }
-  function guardian(f, now) {
+  function guardian(f, now, v) {
     const fr = bossFrame({ id: f.boss, fainted: f.leaving, act: f.act, hurt: f.hurt }, now);
     const x = Math.round(f.x), y = Math.round(f.y);
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
     shadow(x, y, 30, 8);
     if (fr) {
       ctx.save();
@@ -334,6 +358,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
       ctx.restore();
     }
     if (!f.leaving) bar(x, y - (fr ? fr.size : 80) + 2, f, R64.red, 40);
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - (fr ? fr.size : 80) - 6);
   }
   /** A making comes apart: its letters fly off, a scatter of violet glyph flecks. */
   function burst(f, now) {

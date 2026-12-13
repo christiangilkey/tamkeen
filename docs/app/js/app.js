@@ -45,6 +45,7 @@ import { fitTopBar } from "./game/xpbadge.js";
 import { offerFix } from "./components/fixit.js";
 import { placeToast, toastMs } from "./toaster.js";
 import { closeTopBox, startGamepad } from "./gamepad.js";
+import { startGameBack } from "./gameback.js";
 import { newUid, toSrt, toTxt, toVtt, vocabAnki, vocabCsv } from "./shared-logic.js";
 import { voiceTimes } from "./cardvoice.js";
 import { vocabDeck } from "./anki-export.js";
@@ -397,14 +398,18 @@ async function refreshNow() {
   }
 }
 
+const GAME_ON_SCREEN = ".live-wrap, .battle-wrap, .game-sheet-wrap, .rv-wrap, .lex-offer-back, .lore-cover"; // (busyNow)
 /** Something the learner would lose if the page reloaded now: a player, a chat or the first-run
- *  questions, sound or video playing, a box open (a review, the game, a question), or typing. */
+ *  questions, sound or video playing, a box open (a review, the game, a question), or typing. A game on screen counts
+ *  (battles, fishing, an Adventure run and the cover between its areas: webupdate.js BUSY's list): without it the
+ *  quiet trip to Google for a new Drive pass reloaded the page mid-run (the owner, v0.92.0: "keeps kicking me from
+ *  adventure mode and sending me to another tab"). */
 function busyNow() {
   if (/^#\/(episode|chat|welcome|reels\/play)/.test(location.hash) || document.body.classList.contains("in-player")) return true;
   if ([...document.querySelectorAll("audio, video")].some((m) => !m.paused && !m.ended)) return true;
   const f = document.activeElement;
   if (f && f !== document.body && f.matches("input, textarea, select, [contenteditable]")) return true;
-  return [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], .modal-back, .tour')].some((el) => el.getClientRects().length > 0);
+  return [...document.querySelectorAll(`[role="dialog"], [role="alertdialog"], .modal-back, .tour, ${GAME_ON_SCREEN}`)].some((el) => el.getClientRects().length > 0);
 }
 
 /** Google said lately that the quiet hop needs a tap (signed out of Google in this browser, say). */
@@ -1839,6 +1844,7 @@ async function boot() {
   initSwipe();
   initScrollHints(); // rows that scroll sideways show that they do
   startGamepad(); // a game controller, once one is connected (gamepad.js; Settings → Controller)
+  if (isWeb) startGameBack(closeTopBox); // the browser's back (Android's back gesture) closes a game view, as the app's back button does
   route();
   // Episodes being written down on this device when the app was closed carry on (prototype local_stt).
   setTimeout(() => keepDeviceChoice().then(resumeLocal).catch(() => {}), 4000);

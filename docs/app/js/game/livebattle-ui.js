@@ -2305,6 +2305,20 @@ export function runLiveBattle(setup, vocab) {
     aimPointer = null;
     show(events);
   }
+  /** The foe under a tap (prototype adventure_target, the engine's `target`: the Adventure view says): the nearest whose
+   * body the tap is on, with a finger's slack. Its id, or null. */
+  function foeAt(p) {
+    const adv = ADV && v && v.adv;
+    if (!adv || !adv.target || aimsByHand()) return null; // (auto aim only: by hand, the aim is the player's own)
+    let best = null, bd = Infinity;
+    for (const f of adv.foes || []) {
+      if (f.leaving || f.hidden) continue;
+      const size = f.size || 32, r = Math.max(26, size * 0.55);
+      const d = Math.hypot(p.x - f.x, p.y - (f.y - size * 0.45));
+      if (d < r && d < bd) { bd = d; best = f.id; }
+    }
+    return best;
+  }
   canvas.addEventListener("pointerdown", (e) => {
     if (AIMING && b.aiming && !paused()) { // the aim moment: point it; letting go fires
       if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -2328,10 +2342,12 @@ export function runLiveBattle(setup, vocab) {
       e.preventDefault();
       return;
     }
-    pointer = { id: e.pointerId, cx: e.clientX, cy: e.clientY };
+    pointer = { id: e.pointerId, cx: e.clientX, cy: e.clientY, sx: e.clientX, sy: e.clientY };
     try { canvas.setPointerCapture(e.pointerId); } catch { /* the drag still ends on pointerup */ }
     target = clampWorld(toWorld(e));
+    const tapped = crackAt(b, target.x, target.y) ? null : foeAt(target);
     if (crackAt(b, target.x, target.y)) { pointer.crack = true; E.input(b, { open: target }); } // a cracked wall: go and break it open
+    else if (tapped != null) { pointer.focus = true; target = null; E.input(b, { goTo: clampWorld(toWorld(e)), focus: tapped }); } // a foe: aim at it (the engine walks over)
     else E.input(b, { goTo: target });
     e.preventDefault();
   });
@@ -2340,6 +2356,7 @@ export function runLiveBattle(setup, vocab) {
     if (aimsByHand() && e.pointerType === "mouse") { mouseAim = { cx: e.clientX, cy: e.clientY }; if (device === "touch") setDevice("keys"); }
     if (!pointer && e.pointerType === "mouse" && secrets.length) { const p0 = toWorld(e); canvas.style.cursor = crackAt(b, p0.x, p0.y) ? "pointer" : ""; }
     if (!pointer || pointer.id !== e.pointerId || (b.quiz && !WALK) || pointer.crack) return;
+    if (pointer.focus) { if (Math.hypot(e.clientX - pointer.sx, e.clientY - pointer.sy) < 24) return; pointer.focus = false; } // (a tapped foe: only a real drag walks off)
     pointer.cx = e.clientX;
     pointer.cy = e.clientY;
     const to = clampWorld(toWorld(e));
@@ -2539,6 +2556,14 @@ export function runLiveBattle(setup, vocab) {
   // "shown" again kept the battle frozen with the app in front, game/away.js)
   let pausedBy = 0; // how many things hold the battle still (the pause box, the leave box)
   const paused = () => pausedBy > 0;
+  // (another box may hold the battle still too: the Adventure bag, advbag-ui.js; returns its let-go, or null when the
+  // battle can't hold: over, a question up, or against a person)
+  el.lbHold = () => {
+    if (b.over || closed || b.quiz || (NET && !ADV)) return null;
+    pausedBy++;
+    let on = true;
+    return () => { if (on) { on = false; pausedBy--; } };
+  };
   async function pause(help = false) {
     if (b.over || closed || pausedBy || b.quiz) return; // (a question can't be paused: its seconds are the point)
     if (NET) { if (!help) leave(); return; } // (a battle against a person can't be paused: Escape asks about leaving)
@@ -2762,7 +2787,7 @@ export function runLiveBattle(setup, vocab) {
     if (target && Math.hypot(v.me.x - target.x, v.me.y - target.y) < 5 && !pointer) target = null;
     if ((!b.quiz || WALK) && !b.aiming && !paused()) moveCamera(dt);
     // a mouse button or finger held on the arena: what is under it changes as the camera follows, so it keeps steering
-    if (pointer && (!b.quiz || WALK) && !paused()) {
+    if (pointer && !pointer.focus && (!b.quiz || WALK) && !paused()) {
       const to = clampWorld(toWorld({ clientX: pointer.cx, clientY: pointer.cy }));
       if (!target || Math.hypot(to.x - target.x, to.y - target.y) >= 4) { target = to; E.input(b, { goTo: target }); }
     }
