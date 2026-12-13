@@ -14,6 +14,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Changed:** **Raid bosses have half the health.** Every raid boss (The Forgetting, the Marid, the Ifrit, the Si'lat and the Nasnas) goes down in about half the right answers, so a raid takes about a minute and a half instead of nearly three. Their attacks hit as hard as before.
+
 ## v0.92.0 — 2026-12-12
 
 - **New:** **Adventure mode.** A new kind of battle on the Battle screen: a roguelike run where your team walks a big map instead of a small arena. It starts in Willow falls, where foes of the purple fog roam (Inklings, Page wisps, Thornhogs, Puffcaps, Lily leapers). Every foe marks its attack on the ground before it strikes, so you can step out of the way, and your moves aim at the nearest foe. Beaten foes drop loose letters; spend them on satchels and chests, which ask a real flashcard and hold an item that helps for this run only (the Item book remembers every item you have found). Answer 5 real cards and the Waystone wakes and calls the area's guardian. While a card is open an energy shield keeps your creatures safe, and the fog thickens the longer a run goes on. Beat the guardian and roads rise: walk into one to go on to Lantern bay shore, Ember springs, Stormwatch tarn, Crystal grotto and Mistmere (each opens once its fishing spot is open), with their own ground, foes, guardian and hazard (the tide, steam vents, lightning, the dark, fog banks), each shown at least a second before it acts. Longer runs reach the Sunken dungeon, the Old fort and the Echo mines, and the last door opens on the Word Collector's Archive. A run pays the usual battle XP and daily battle coins, never extra coins or battle strength.
