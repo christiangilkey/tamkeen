@@ -562,16 +562,21 @@ export function seenWords({ tokens, lang, els, wait = null, start = 0 }) {
     /** Word i's card step (lexicon/cardshade.js), or undefined when it is not one of your cards (or card_shade is off). */
     shadeOf: (i) => (view.shades && view.lexemes && view.lexemes[i] ? view.shades.get(view.lexemes[i].key) : undefined),
     canMark: (i) => !!(view.lexemes && view.lexemes[i]),
+    /** Element `el` coloured as word i is: new (purple), one of your cards (its step), or plain. Only the colour, the
+     *  text is left as it is: also for the words shown somewhere else ("Type what you hear" shows what was said). */
+    mark(el, i) {
+      // A card word shows its card's step instead of new or seen (prototype card_shade; app.css .w[data-cs]).
+      const step = view.shadeOf(i);
+      el.classList.toggle("new", step === undefined && view.isNew(i));
+      if (step === undefined) { if (el.dataset.cs !== undefined) delete el.dataset.cs; }
+      else if (el.dataset.cs !== String(step)) el.dataset.cs = String(step);
+    },
     paint(list = els, first = 0) {
       // Russian with its table: the words show their stress (ла́дно), unless switched off in Settings.
       const stress = lang === "ru" && view.table && settings().ru_stress !== false;
       for (let k = 0; k < list.length; k++) {
         const el = list[k];
-        // A card word shows its card's step instead of new or seen (prototype card_shade; app.css .w[data-cs]).
-        const step = view.shadeOf(first + k);
-        el.classList.toggle("new", step === undefined && view.isNew(first + k));
-        if (step === undefined) { if (el.dataset.cs !== undefined) delete el.dataset.cs; }
-        else if (el.dataset.cs !== String(step)) el.dataset.cs = String(step);
+        view.mark(el, first + k);
         if (stress || el.dataset.stressed) {
           const text = stress ? stressed(tokens[first + k], view.table) : tokens[first + k];
           if (el.textContent !== text) el.textContent = text;

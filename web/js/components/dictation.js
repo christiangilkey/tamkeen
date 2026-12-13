@@ -20,8 +20,9 @@ import { esc, h } from "../app.js";
 import { t } from "../i18n.js";
 import { icon } from "../icons.js";
 import { langAttrs } from "../languages.js";
-import { GIST_SIZES, passages, piecesOf, stepChoice } from "../dictation.js";
+import { GIST_SIZES, passages, pieceWords, piecesOf, stepChoice, wordNear } from "../dictation.js";
 import { feature } from "../prototype.js";
+import { phrasePicker } from "./phrasepick.js";
 import { selectAt } from "./selectsheet.js";
 
 // Not released yet: the owner tests it first (2026-11-17, v0.61.0 went out without it). Hidden everywhere (the
@@ -66,6 +67,50 @@ const wordsHtml = (text, lang, numbered = false) => {
   return piecesOf(text, lang).map((p) => (!p.key ? esc(p.text)
     : `<span class="dw"${numbered ? ` data-p="${n++}"` : ""}>${esc(p.text)}</span>`)).join("");
 };
+
+/**
+ * What was said, once checked, made the player's own words (the owner, 2026-12-13): each numbered word of `realEl`
+ * (wordsHtml) becomes word i of the player's `texts` (`.w` with `data-i`: dictation.js pieceWords, or wordNear by its
+ * letters), coloured as the transcript colours it (`seen`, lexicon/seen.js: new in purple, a card by its step, again
+ * whenever the colours change), and picked as there (phrasePicker, the transcript's own): a tap is the word, a drag
+ * across several (a hold then a slide, on a phone) is the phrase, a hold marks it known. `onPick(i, j, el)` opens the
+ * popup for words i..j. Returns the way to undo it (before the next piece is shown).
+ */
+export function realWords(realEl, unit, { texts, lang, seen = null, onPick }) {
+  const map = pieceWords(unit, texts, lang);
+  const parts = unit.parts || [unit];
+  const lo = Number.isInteger(unit.i) ? unit.i : parts[0].first ?? 0;
+  const hi = Number.isInteger(unit.i) ? unit.i : parts[parts.length - 1].last ?? texts.length - 1;
+  const words = [];
+  for (const w of realEl.querySelectorAll("[data-p]")) {
+    let i = map ? map[Number(w.dataset.p)] : -1;
+    if (!Number.isInteger(i) || i < 0) i = wordNear(w.textContent, texts, lo, hi, lang);
+    if (i < 0) continue;
+    w.classList.add("w");
+    w.dataset.i = String(i);
+    words.push([w, i]);
+  }
+  const paint = () => { if (seen && seen.mark) for (const [w, i] of words) seen.mark(w, i); };
+  paint();
+  const before = seen ? seen.onPaint : null;
+  const mine = () => { if (before) before(); paint(); };
+  if (seen) seen.onPaint = mine;
+  const picker = phrasePicker(realEl, {
+    elOf: (i) => realEl.querySelector(`.w[data-i="${i}"]`),
+    onPick: (i, j, el) => onPick(i, j, el),
+    onHold: (i, x, y, el) => { if (!(seen && seen.toggleKnown(i))) onPick(i, i, el); },
+  });
+  realEl.onclick = (e) => {
+    const w = e.target.closest(".w[data-i]");
+    if (w && !picker.busy) onPick(Number(w.dataset.i), Number(w.dataset.i), w);
+  };
+  return () => {
+    picker.destroy();
+    realEl.onclick = null;
+    realEl.classList.remove("phrase-root");
+    if (seen && seen.onPaint === mine) seen.onPaint = before;
+  };
+}
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch { /* storage off */ } };
 const MODE_NAMES = { word: "Word", sentence: "Sentence", gist: "Gist" };
@@ -81,7 +126,10 @@ const MODE_NAMES = { word: "Word", sentence: "Sentence", gist: "Gist" };
  * the first piece waits for "Hear it again" (a reel still loading). `onMove(mode, k)` each time a piece plays.
  * `onClose()` once it is put away. `onReal(el, unit, mode)`, if given, each time a piece has been checked and what
  * was really said is shown in `el`: its words, each a span numbered `data-p` (0, 1, … the words of the piece's text
- * that have letters, dictation.js pieceWords), open the word popup when tapped (the owner, 2026-11-20). Returns
+ * that have letters, dictation.js pieceWords), open the word popup when tapped (the owner, 2026-11-20); realWords
+ * does that for a player. What onReal returns, if a function, is called before the next piece is shown. The typing
+ * box never takes the focus by itself (the owner, 2026-12-13: on a phone that opens the keyboard, which squashes
+ * the video): the keyboard comes up when they tap the box. Returns
  * {el, close(), active(), again()}; `active()` is true while it is being used (for the study minutes).
  */
 export function dictationPanel({ words = null, sentences = null, gist = false, lang, from = null, startIndex = {}, play,
@@ -145,6 +193,8 @@ export function dictationPanel({ words = null, sentences = null, gist = false, l
   let used = Date.now();
   let slowed = false;
   let closed = false;
+  let undoReal = null; // what onReal returned for the piece shown (undone before the next)
+  const unReal = () => { const f = undoReal; undoReal = null; if (typeof f === "function") f(); };
   let playedAt = 0; // when the piece showing last started playing (Back: it again, or the one before)
   const heard = { word: new Set(), sentence: new Set(), gist: new Set() }; // the pieces shown, for "Finished: …"
   const touch = () => { used = Date.now(); };
@@ -248,7 +298,10 @@ export function dictationPanel({ words = null, sentences = null, gist = false, l
     if (units[k]) text.append(copy(units[k], "now"));
   }
 
-  function show(i, autoplayNow = true) {
+  /** Piece i. `focusBox`: put the focus in the typing box, only after Next was pressed with a computer's keys (a tap
+   *  never does it: on a phone that opens the keyboard, which squashes the video; the owner, 2026-12-13). */
+  function show(i, autoplayNow = true, focusBox = false) {
+    unReal();
     k = i;
     checked = false;
     keepRoom();
@@ -262,7 +315,7 @@ export function dictationPanel({ words = null, sentences = null, gist = false, l
     go.hidden = false;
     paintGo("check");
     paintCount();
-    input.focus({ preventScroll: true });
+    if (focusBox) input.focus({ preventScroll: true });
     reveal(input);
     touch();
     if (autoplayNow) playNow();
@@ -280,10 +333,11 @@ export function dictationPanel({ words = null, sentences = null, gist = false, l
     checked = true;
     touch();
     const real = $(".dict-real");
+    unReal();
     real.innerHTML = wordsHtml(u.text, lang, !!onReal);
     real.classList.toggle("dict-tap", !!onReal);
     real.hidden = false;
-    if (onReal) onReal(real, u, mode);
+    if (onReal) undoReal = onReal(real, u, mode);
     const yours = $(".dict-yours");
     yours.innerHTML = !typed ? `<span class="muted" translate="yes">${esc(t("(nothing typed)"))}</span>` : esc(typed);
     yours.hidden = false;
@@ -309,9 +363,16 @@ export function dictationPanel({ words = null, sentences = null, gist = false, l
     (end ? e : $(".dict-restart")).focus({ preventScroll: true });
   }
 
+  // Enter (or Space) on the round button itself is a computer's keys: the box may take the focus for the next piece
+  // then (Enter, Enter, type on). A tap or a click never puts it there.
+  let goByKeys = false;
+  go.addEventListener("keydown", (e) => { goByKeys = e.key === "Enter" || e.key === " "; });
+  go.addEventListener("keyup", () => setTimeout(() => { goByKeys = false; }, 0));
   go.onclick = () => {
+    const byKeys = goByKeys;
+    goByKeys = false;
     if (!checked) check();
-    else if (k + 1 < units.length) show(k + 1);
+    else if (k + 1 < units.length) show(k + 1, true, byKeys);
     else finish();
   };
   // Hide (the owner, 2026-11-21: "once the user shows the transcripts, there should be a button at the bottom right to
@@ -325,10 +386,10 @@ export function dictationPanel({ words = null, sentences = null, gist = false, l
     $(".dict-hide").hidden = true;
     input.hidden = false;
     paintGo("check");
-    input.focus({ preventScroll: true });
-    reveal(input);
+    unReal();
+    reveal(input); // (without the focus: a tap on the box brings the keyboard)
   };
-  $(".dict-again").onclick = () => { touch(); playNow(); if (!checked) input.focus({ preventScroll: true }); };
+  $(".dict-again").onclick = () => { touch(); playNow(); };
   for (const b of el.querySelectorAll(".dict-seg [data-mode]")) b.onclick = () => { if (b.dataset.mode !== mode) setMode(b.dataset.mode); };
   for (const b of el.querySelectorAll(".dict-sizes [data-size]")) {
     b.onclick = () => {
@@ -424,6 +485,7 @@ export function dictationPanel({ words = null, sentences = null, gist = false, l
   const close = () => {
     if (closed) return;
     closed = true;
+    unReal();
     for (const off of offs.splice(0)) off();
     stop();
     if (slowed && slow) slow(false);

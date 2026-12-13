@@ -231,11 +231,11 @@ test("Type what you hear: showing what was said moves nothing", () => {
   const js = read("web/js/components/dictation.js"), css = read("web/css/media.css");
   assert.match(js, /<div class="dict-text steady">\n\s*<div class="dict-said"><div class="dict-real ar" \$\{attrs\} translate="no" hidden><\/div><div class="dict-yours ar" \$\{attrs\} translate="no" hidden><\/div><\/div>\n\s*<textarea class="dict-input ar"/,
     "what was said, what they typed and the box: one place");
-  const keep = js.slice(js.indexOf("function keepRoom()"), js.indexOf("function show(i, autoplayNow = true)"));
+  const keep = js.slice(js.indexOf("function keepRoom()"), js.indexOf("function show(i, autoplayNow = true, focusBox = false)"));
   assert.match(keep, /class="dict-said dict-room \$\{cls\} steady-ghost" aria-hidden="true"/, "unseen copies keep the place as tall as it will be");
   assert.match(keep, /for \(const u of \[\.\.\.units\]\.sort\(\(a, b\) => b\.text\.length - a\.text\.length\)\.slice\(0, 3\)\) text\.append\(copy\(u, "far"\)\);/, "the longest pieces: one place for every piece in a course");
   assert.match(keep, /if \(units\[k\]\) text\.append\(copy\(units\[k\], "now"\)\);/);
-  assert.match(js, /function show\(i, autoplayNow = true\) \{\n\s*k = i;\n\s*checked = false;\n\s*keepRoom\(\);/);
+  assert.match(js, /function show\(i, autoplayNow = true, focusBox = false\) \{\n\s*unReal\(\);\n\s*k = i;\n\s*checked = false;\n\s*keepRoom\(\);/);
   assert.match(css, /\n\.dict-text \{ align-items: stretch; \}\n\.dict-said \{ display: flex; flex-direction: column; gap: var\(--s-12\); min-width: 0; \}/, "the box fills the place");
   // the player and a reel: the panel is one height, so the buttons sit on its bottom edge
   assert.match(css, /\n\.player \.dict-foot, \.reelplay \.dict-foot \{ margin-top: auto; position: sticky; bottom: 0;/);

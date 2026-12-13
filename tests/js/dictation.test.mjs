@@ -251,18 +251,47 @@ test("Type what you hear: the round button stays in sight with a phone's keyboar
   assert.match(panel, /const offs = \[\(\) => window\.removeEventListener\("resize", onResize\)\];/);
   // The words, numbered, and handed to the player.
   assert.match(panel, /real\.innerHTML = wordsHtml\(u\.text, lang, !!onReal\);/);
-  assert.match(panel, /if \(onReal\) onReal\(real, u, mode\);/);
+  assert.match(panel, /if \(onReal\) undoReal = onReal\(real, u, mode\);/);
   assert.match(panel, /\$\{numbered \? ` data-p="\$\{n\+\+\}"` : ""\}/);
+  assert.match(panel, /const map = pieceWords\(unit, texts, lang\);/, "realWords: each word is the player's own word i");
   const player = src("../../web/js/pages/player.js");
-  assert.match(player, /const map = pieceWords\(u, texts, lang\);/);
-  assert.match(player, /defineAt\(i, i, w, \{ host: playerEl, docked: false \}\);/);
+  assert.match(player, /onReal: \(realEl, u\) => realWords\(realEl, u, \{/);
+  assert.match(player, /defineAt\(i, j, w, \{ host: playerEl, docked: false \}\);/);
   assert.match(player, /if \(!opts\.host\) opts\.host = bubbleHome;/, "a tap in the transcript afterwards: back where it was");
   const reels = src("../../web/js/pages/reels.js");
-  assert.match(reels, /const map = pieceWords\(u, reel\.texts, reel\.lang\);/);
-  assert.match(reels, /define\(i, i, \{ host, anchor: w \}\);/);
+  assert.match(reels, /onReal: \(realEl, u\) => realWords\(realEl, u, \{/);
+  assert.match(reels, /define\(i, j, \{ host, anchor: w \}\);/);
   assert.match(reels, /host: where \? where\.host : \$\("#reel-pop"\) \}\);/);
   const course = src("../../web/js/components/coursepanel.js");
   assert.match(course, /onReal: \(realEl, u\) => \{\s*realEl\.classList\.remove\("tw-root"\);\s*tappable\(realEl, lang,/);
+});
+
+test("Type what you hear: the checked sentence's words are coloured like the transcript and a drag picks a phrase (the owner, 2026-12-13)", () => {
+  const src = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
+  const panel = src("../../web/js/components/dictation.js");
+  assert.match(panel, /import \{ phrasePicker \} from "\.\/phrasepick\.js";/, "the transcript's own drag, not a copy");
+  assert.match(panel, /const picker = phrasePicker\(realEl, \{/);
+  assert.match(panel, /seen\.mark\(w, i\)/, "the transcript's own colouring");
+  assert.match(panel, /if \(seen\) seen\.onPaint = mine;/, "coloured again when the colours change");
+  assert.match(panel, /if \(seen && seen\.onPaint === mine\) seen\.onPaint = before;/, "and given back afterwards");
+  const seen = src("../../web/js/lexicon/seen.js");
+  assert.match(seen, /mark\(el, i\) \{/);
+  assert.match(seen, /view\.mark\(el, first \+ k\)/, "the transcript paints through the same mark");
+  const css = src("../../web/css/media.css");
+  assert.match(css, /\.dict-real \.w\.new \{ color: var\(--plum-600\); \}/);
+  assert.match(css, /\.dict-real \.w\[data-cs\] \{ color: color-mix\(/);
+  assert.match(css, /\.reelplay \.dict-real \.w\[data-cs\] \{ --cs-from: var\(--media-teal\); --cs-to: var\(--media-ink\); \}/);
+});
+
+test("Type what you hear never focuses the typing box by itself, so a phone's keyboard doesn't pop up (the owner, 2026-12-13)", () => {
+  const panel = readFileSync(new URL("../../web/js/components/dictation.js", import.meta.url), "utf8");
+  const focuses = panel.match(/input\.focus\([^)]*\)/g) || [];
+  // Only two: after Next pressed with a computer's Enter or Space (no phone keyboard), and keepTyping keeping a focus already there.
+  assert.equal(focuses.length, 2, focuses.join(" | "));
+  assert.match(panel, /if \(focusBox\) input\.focus\(\{ preventScroll: true \}\);/);
+  assert.match(panel, /function show\(i, autoplayNow = true, focusBox = false\) \{/, "not focused unless asked");
+  assert.match(panel, /goByKeys = e\.key === "Enter" \|\| e\.key === " ";/, "only the keys on the button itself ask");
+  assert.match(panel, /\$\("\.dict-again"\)\.onclick = \(\) => \{ touch\(\); playNow\(\); \};/, "Hear it again leaves the focus alone");
 });
 
 test("a podcast stops at the end of each piece, also when the next one starts while one is playing (the owner, 2026-11-20: 'isn't pausing the podcast at the right intervals like the YouTube one')", async () => {

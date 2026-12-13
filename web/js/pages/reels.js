@@ -37,8 +37,8 @@ import { playerSteps } from "../components/guideart.js";
 import { atEnd, markWatched, watchedIds, watchedPill } from "../watched.js";
 import { DEFAULT_CHOICE, arrange } from "../libsort.js";
 import { allProgress } from "../progress.js";
-import { arrowButtons, dictationButton, dictationOn, dictationPanel } from "../components/dictation.js";
-import { pieceWords, sentencesFromWords, wordNear, wordUnits } from "../dictation.js";
+import { arrowButtons, dictationButton, dictationOn, dictationPanel, realWords } from "../components/dictation.js";
+import { sentencesFromWords, wordUnits } from "../dictation.js";
 import { favButton } from "../components/favbutton.js";
 import { holdMenu } from "../components/itemmenu.js";
 
@@ -604,20 +604,16 @@ async function renderPlayer(view, { query }) {
       end: reels.length > 1 ? { label: "Next reel", run: () => show(index + 1) } : null,
       // What was said, once checked: a tap on one of its words opens the popup (the owner, 2026-11-20), on the reel's
       // page, since the words bar it lives in is put away while typing.
-      onReal: (realEl, u) => {
-        realEl.onclick = (e) => {
-          const w = e.target.closest("[data-p]");
-          if (!w || cur !== reel) return;
-          const parts = u.parts || [u];
-          const map = pieceWords(u, reel.texts, reel.lang);
-          let i = map ? map[Number(w.dataset.p)] : -1;
-          if (!Number.isInteger(i) || i < 0) i = wordNear(w.textContent, reel.texts, parts[0].first ?? 0, parts[parts.length - 1].last ?? reel.texts.length - 1, reel.lang);
-          if (i < 0) return;
+      // Coloured as the reel's own words, and a drag across several looks the phrase up (the owner, 2026-12-13).
+      onReal: (realEl, u) => realWords(realEl, u, {
+        texts: reel.texts, lang: reel.lang, seen: cur === reel ? seen : null,
+        onPick: (i, j, w) => {
+          if (cur !== reel) return;
           const host = view.querySelector(".reelplay");
           if (getComputedStyle(host).position === "static") host.style.position = "relative"; // (it is placed in it)
-          define(i, i, { host, anchor: w });
-        };
-      },
+          define(i, j, { host, anchor: w });
+        },
+      }),
       onClose: () => {
         bubble.hide();
         dict = null;

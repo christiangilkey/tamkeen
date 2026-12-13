@@ -56,8 +56,8 @@ import { NO_AUDIO_KINDS } from "../cardvoice.js";
 import { voiceNewCard } from "../voiceplay.js";
 import { pageGuide } from "../components/tour.js";
 import { playerSteps } from "../components/guideart.js";
-import { arrowButtons, dictationButton, dictationOn, dictationPanel } from "../components/dictation.js";
-import { pieceWords, sentencesFromWords, wordNear, wordUnits } from "../dictation.js";
+import { arrowButtons, dictationButton, dictationOn, dictationPanel, realWords } from "../components/dictation.js";
+import { sentencesFromWords, wordUnits } from "../dictation.js";
 import { mediaSound } from "../appvolume.js";
 import { mediaWait } from "../components/mediawait.js";
 import { dubTipOff, showDubTip } from "../components/dubtip.js";
@@ -1394,19 +1394,15 @@ export async function render(view, { id, query }) {
       },
       // What was said, once checked: a tap on one of its words opens the popup, as in the transcript (the owner,
       // 2026-11-20: "those should be one-click with the popup dictionary"), over the panel.
-      onReal: (realEl, u) => {
-        realEl.onclick = (e) => {
-          const w = e.target.closest("[data-p]");
-          if (!w) return;
-          const parts = u.parts || [u];
-          const map = pieceWords(u, texts, lang);
-          let i = map ? map[Number(w.dataset.p)] : -1;
-          if (!Number.isInteger(i) || i < 0) i = wordNear(w.textContent, texts, parts[0].first ?? 0, parts[parts.length - 1].last ?? n - 1, lang);
-          if (i < 0) return;
+      // Its words are coloured as the transcript's, and a drag across several looks the phrase up (the owner,
+      // 2026-12-13): realWords.
+      onReal: (realEl, u) => realWords(realEl, u, {
+        texts, lang, seen,
+        onPick: (i, j, w) => {
           if (getComputedStyle(playerEl).position === "static") playerEl.style.position = "relative"; // (it is placed in it)
-          defineAt(i, i, w, { host: playerEl, docked: false });
-        };
-      },
+          defineAt(i, j, w, { host: playerEl, docked: false });
+        },
+      }),
       onClose: () => {
         dict = null;
         if (disposed) return;
