@@ -84,7 +84,7 @@ test("the boss's health is the same share per player, and a drop takes that shar
   const many = (n) => Array.from({ length: n }, () => ({ cards: 0 }));
   const two = R.raidHealth(many(2)), four = R.raidHealth(many(4)), eight = R.raidHealth(many(8));
   assert.equal(four, 4 * R.SHARE_HP);
-  assert.equal(R.SHARE_HP, Math.round(1360 * 0.7) / 2, "30% less health than before 2026-12-12, then half of that (the owner: \"half the health they have now\")");
+  assert.equal(R.SHARE_HP, Math.round(Math.round(1360 * 0.7) / 2 * 1.3), "30% less health than before 2026-12-12, then half of that, then 30% back up (the owner, 2026-12-13)");
   assert.equal(eight, 2 * four, "4 players and up: the same share each");
   assert.equal(two, Math.round(2 * R.SHARE_HP * R.SMALL_SHARE[2]), "a pair's shares are a little smaller (picture 45 A)");
   assert.ok(two < 2 * R.SHARE_HP && R.raidHealth(many(3)) < 3 * R.SHARE_HP, "small raids are softened (45 A)");

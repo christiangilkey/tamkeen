@@ -14,6 +14,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Changed:** **Raid bosses are a little tougher again.** After last release's halving, every raid boss now has about 30% more health, so a raid takes about two minutes with friends. Their attacks hit as hard as before.
+
 ## v0.93.0 — 2026-12-12
 
 - **New:** **See every item you carry in Adventure.** Tap the line over the map (fog, foe level, loose letters and item icons) and a box opens with every item you have this run: its picture, how many you hold and what it does. The battle waits while the box is open.
