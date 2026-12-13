@@ -65,20 +65,23 @@ export function hazardDrawer({ ctx, want }) {
       if (s.axis === "x") { ctx.fillRect(s.at - s.w / 2, 0, s.w, W); ctx.strokeRect(s.at - s.w / 2, 0, s.w, W); }
       else { ctx.fillRect(0, s.at - s.w / 2, W, s.w); ctx.strokeRect(0, s.at - s.w / 2, W, s.w); }
     } else if (s.kind === "tiles" && s.set) {
-      if (c.part === "tide") foamEdge(s.set, s.cols, now, 0.4 + 0.6 * blink, k < 0.5 ? 0 : 1);
+      if (c.part === "tide") foamEdge(s.set, s.cols, now, 0.4 + 0.6 * blink, k < 0.5 ? 0 : 1, s.foam);
       else for (const i of s.set) { const x = (i % s.cols) * TILE, y = Math.floor(i / s.cols) * TILE; ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1); ctx.fillRect(x, y, TILE, TILE * k); }
     }
     ctx.restore();
   }
 
-  /** The tide's edge: foam along the low ground's border with the high. */
-  function foamEdge(set, cols, now, alpha, f0 = 1) {
+  /** The tide's edge: foam along the low ground's border with the dry land only (`sides`: [tile, dx, dy] from the
+   * tide, advhazards.js; the owner 2026-12-12: never on the side facing the water). Without `sides`, every border. */
+  function foamEdge(set, cols, now, alpha, f0 = 1, sides = null) {
     const foam = fx("tide_foam");
     ctx.save();
     ctx.globalAlpha = alpha;
-    for (const i of set) {
+    const by = new Map();
+    if (sides) for (const [i, dx, dy] of sides) { if (!by.has(i)) by.set(i, []); by.get(i).push([null, dx, dy]); }
+    for (const i of sides ? by.keys() : set) {
       const x = (i % cols) * TILE, y = Math.floor(i / cols) * TILE;
-      const edge = [[i - cols, 0, -1], [i + cols, 0, 1], [i - 1, -1, 0], [i + 1, 1, 0]].filter(([j]) => !set.has(j));
+      const edge = sides ? by.get(i) : [[i - cols, 0, -1], [i + cols, 0, 1], [i - 1, -1, 0], [i + 1, 1, 0]].filter(([j]) => !set.has(j));
       if (!edge.length) continue;
       if (foam) { // (drawn with the land along its top edge: turned so its crest faces the land on each dry side)
         const n = Math.max(1, Math.round(foam.width / 16)), fi = (f0 ? 1 + (Math.floor(now / 160) + i) % 3 : 0) % n;
@@ -105,7 +108,7 @@ export function hazardDrawer({ ctx, want }) {
       if (cw) {
         ctx.fillStyle = rgba(C.sea, 0.55);
         for (const i of set) ctx.fillRect((i % cw) * TILE, Math.floor(i / cw) * TILE, TILE, TILE);
-        foamEdge(set, cw, now, 1);
+        foamEdge(set, cw, now, 1, 1, hv.tide.foam);
       }
     }
     // Ember springs: the vents (quiet for good once their toad is beaten)

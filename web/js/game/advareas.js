@@ -191,7 +191,7 @@ export const AREAS = {
     word: ["sea", "beach", "light"], feel: "the coast the light can't reach", light: "dusk", weather: "rain",
     ramps: ["0b5e65", "0b8a8f", "30e1b9", "ab947a", "e6904e", "f9c22b"],
     recipe: [
-      ["near", ["sand"], "wet_sand", ["deep_water", "shallows"], 3, 0.9],
+      ["coast", ["sand"], "wet_sand", ["deep_water", "shallows"], 3, 0.9], // (wet sand along the open sea only: openSea)
       ["blob", ["shallows"], "kelp_bed", 4, 2],
       ["blob", ["sand", "wet_sand"], "rock_pool", 5, 1.2],
       ["noise", ["sand"], "shingle", 0.18, 6],
@@ -546,13 +546,14 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
     const isOn = (i) => on.includes(adv[i]);
     if (op === "swap") { const [chance] = args; const f = noise(rand, cols, rows, 5); for (let i = 0; i < adv.length; i++) if (isOn(i) && f(i % cols, Math.floor(i / cols)) < chance) set(i, to); }
     else if (op === "noise") { const [cover, scale] = args; const f = noise(rand, cols, rows, scale); for (let i = 0; i < adv.length; i++) if (isOn(i) && f(i % cols, Math.floor(i / cols)) > 1 - cover * 1.6) set(i, to); }
-    else if (op === "near") {
+    else if (op === "near" || op === "coast") { // ("coast": near the open sea only, never round an inland pool)
       const [nearSet, d, chance] = args;
+      const sea = op === "coast" ? openSea(map.tiles, cols, rows, (g) => nearSet.includes(g)) : null;
       for (let i = 0; i < adv.length; i++) {
         if (!isOn(i) || rand() > chance) continue;
         const x = i % cols, y = Math.floor(i / cols);
         let close = false;
-        for (let dy = -d; dy <= d && !close; dy++) for (let dx = -d; dx <= d && !close; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < cols && yy < rows && nearSet.includes(map.tiles[yy * cols + xx])) close = true; }
+        for (let dy = -d; dy <= d && !close; dy++) for (let dx = -d; dx <= d && !close; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < cols && yy < rows && nearSet.includes(map.tiles[yy * cols + xx]) && (!sea || sea[yy * cols + xx])) close = true; }
         if (close) set(i, to);
       }
     } else if (op === "blob") {
@@ -673,10 +674,39 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
   map.weather = v.weather || a.weather;
   return map;
 }
+/** The smallest body of water reaching the map's edge that counts as open sea (tiles). */
+export const SEA_MIN = 40;
+/** The open sea on a map (the owner, 2026-12-12: a coast "only where the land actually faces the open ocean, never
+ * around small inland pockets"): the water tiles (`isWater(id)`, joined side to side) in the biggest body of water,
+ * or in any body of at least SEA_MIN tiles that reaches the map's edge. Small pools and puddles, inland or at the
+ * edge, are not the sea. A Uint8Array, 1 per sea tile. */
+export function openSea(tiles, cols, rows, isWater) {
+  const comp = new Int32Array(cols * rows).fill(-1), size = [], edge = [];
+  for (let s = 0; s < cols * rows; s++) {
+    if (comp[s] >= 0 || !isWater(tiles[s])) continue;
+    const id = size.length, q = [s];
+    let atEdge = false;
+    comp[s] = id;
+    for (let k = 0; k < q.length; k++) {
+      const c = q[k], x = c % cols, y = (c - x) / cols;
+      if (x === 0 || y === 0 || x === cols - 1 || y === rows - 1) atEdge = true;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const xx = x + dx, yy = y + dy, j = yy * cols + xx;
+        if (xx < 0 || yy < 0 || xx >= cols || yy >= rows || comp[j] >= 0 || !isWater(tiles[j])) continue;
+        comp[j] = id; q.push(j);
+      }
+    }
+    size.push(q.length); edge.push(atEdge);
+  }
+  const big = size.length ? size.indexOf(Math.max(...size)) : -1;
+  const out = new Uint8Array(cols * rows);
+  for (let i = 0; i < out.length; i++) { const c = comp[i]; if (c >= 0 && (c === big || (edge[c] && size[c] >= SEA_MIN))) out[i] = 1; }
+  return out;
+}
 /** A variant's look, as more recipe steps: "flooded" (more water), "burnt" (scorched ground), "collapsed" (rubble). */
 const LOOKS = {
   flooded: (id) => ({
-    shore: [["near", ["wet_sand", "sand"], "rock_pool", ["deep_water", "shallows"], 1, 0.45]],
+    shore: [["coast", ["wet_sand", "sand"], "rock_pool", ["deep_water", "shallows"], 1, 0.45]],
     grotto: [["blob", ["cave_floor", "shadow"], "still_pool", 5, 2]],
     mistmere: [["swap", ["marsh", "grass"], "black_water", 0.12]],
     dungeon: [["blob", ["stone_floor"], "flooded_floor", 8, 3]],

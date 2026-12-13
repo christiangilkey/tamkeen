@@ -666,3 +666,37 @@ test("word stones and the lantern chain: each lit by 1 real card with no letters
     } finally { row.chance = was; }
   }
 });
+
+test("openSea: the biggest water and big bodies at the map's edge are the sea; small pools and puddles, inland or at the edge, are not", () => {
+  const cols = 30, rows = 20, g = Array(cols * rows).fill("sand");
+  for (let y = 12; y < rows; y++) for (let x = 0; x < cols; x++) g[y * cols + x] = "deep_water"; // (the sea along the bottom)
+  for (let y = 4; y < 7; y++) for (let x = 5; x < 9; x++) g[y * cols + x] = "shallows"; // (an inland pool, 12 tiles)
+  g[0 * cols + 20] = g[0 * cols + 21] = "shallows"; // (a puddle at the top edge)
+  const sea = AR.openSea(g, cols, rows, (t) => t === "deep_water" || t === "shallows");
+  assert.equal(sea[15 * cols + 10], 1, "the sea");
+  assert.equal(sea[5 * cols + 6], 0, "not the inland pool");
+  assert.equal(sea[0 * cols + 20], 0, "not a puddle at the edge");
+});
+
+test("Lantern bay: wet sand and the tide only along the open sea (an inland pool keeps a plain bank), the tide's foam only where it meets dry land", () => {
+  const W = (t) => t === "deep_water" || t === "shallows" || t === "kelp_bed"; // (kelp lies on the shallows, laid after the coast)
+  let pools = 0;
+  for (const seed of [11, 12, 13, 14, 15, 16]) {
+    const map = dressed("shore", seed), { cols, rows } = map, tiles = map.advTiles || map.tiles;
+    const sea = AR.openSea(map.tiles, cols, rows, W);
+    const nearSea = (i, d) => { const x = i % cols, y = Math.floor(i / cols); for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < cols && yy < rows && sea[yy * cols + xx]) return true; } return false; };
+    for (let i = 0; i < tiles.length; i++) if (tiles[i] === "wet_sand") assert.ok(nearSea(i, 3), `${seed}: wet sand at ${i % cols},${Math.floor(i / cols)} is by the open sea`);
+    for (let i = 0; i < map.tiles.length; i++) if (W(map.tiles[i]) && !sea[i]) pools++;
+    const h = HZ.newHazard("shore", map, AR.seeded(seed));
+    const tide = h.parts.tide;
+    for (const i of tide.low) assert.ok(nearSea(i, 9), `${seed}: the tide rises from the open sea only`);
+    for (const [i, dx, dy] of tide.foam) {
+      const x = i % cols + dx, y = Math.floor(i / cols) + dy, j = y * cols + x;
+      assert.ok(x >= 0 && y >= 0 && x < cols && y < rows, `${seed}: no foam along the map's edge`);
+      assert.ok(!tide.low.has(j), "foam on the tide's border");
+      assert.ok(!/deep_water|shallows|kelp_bed|rock_pool|pool/.test(tiles[j]), `${seed}: no foam facing the water (${tiles[j]})`);
+    }
+    assert.ok(tide.foam.length > 10, `${seed}: foam along the dry side`);
+  }
+  assert.ok(pools > 0, "the maps tried have inland pools to keep plain");
+});

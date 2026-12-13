@@ -7,7 +7,7 @@
 // Nothing is kept from frame to frame: each mote's place comes from its number and the time, so nothing piles up.
 // Art (game/adventure-areas-art-brief.md, "Air"): adventure/fx/<id>.png; until a picture exists, a plain shape in the
 // game's palette in the same place.
-import { AREAS } from "./advareas.js";
+import { AREAS, openSea } from "./advareas.js";
 
 const TILE = 16;
 const C = { ink: "#2e222f", gold: "#f9c22b", orange: "#fb6b1d", amber: "#e6904e", pale: "#c7dcd0", grey: "#9babb2", stone: "#625565",
@@ -31,11 +31,12 @@ function anchors(map) {
     else if (p.adv === "word_jar" || p.adv === "jar_stack") out.jars.push({ x, y: y - 24 });
   }
   const water = (id) => /deep_water|shallows|rock_pool|tarn_shallows|black_water/.test(id || "");
+  const sea = openSea(tiles, cols, rows, (g) => g === "deep_water" || g === "shallows"); // (spray on the open sea's shore only)
   for (let i = 0; i < tiles.length; i++) {
     const id = tiles[i], x = (i % cols) * TILE + TILE / 2, y = Math.floor(i / cols) * TILE + TILE / 2;
     if (/lava|coals/.test(id) || id === "cooled_crust") out.hot.push({ x, y });
     if (id === "mineral_pool") out.steam.push({ x, y });
-    if (id === "deep_water" || id === "shallows") { // (spray where the sea meets land)
+    if (sea[i]) { // (spray where the open sea meets land: never round an inland pool)
       const ny = Math.floor(i / cols), nx = i % cols;
       const land = [[0, -1], [0, 1], [-1, 0], [1, 0]].some(([dx, dy]) => {
         const xx = nx + dx, yy = ny + dy;
