@@ -13,6 +13,7 @@ import { chosenCountry, handmadeOnly, youtubeHome } from "./youtube-home.js";
 import { startTranslating } from "./i18n.js";
 import { applyTabNames } from "./tabnames.js";
 import { feature } from "./prototype.js";
+import { loreHolder } from "./game/loreload.js";
 import { startListenSync } from "./listensync.js";
 import { startReelCovers } from "./reelcover.js";
 import { applyPageSize, applyPixelNumberSize, isAbsurdPageSize, PAGE_SIZE_DEFAULT } from "./textsize.js";
@@ -691,6 +692,9 @@ async function route() {
     view.innerHTML = "";
     view.scrollTop = 0;
   }
+  // (the Games tab while its code arrives: a line from the story, not a blank page; prototype lore_loading)
+  const lore = key === "home" && !inPlace ? loreHolder() : null;
+  if (lore) view.append(lore.el);
   const navKey = NAV[key] || "";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === navKey));
   applyTabNames(); // (Home → Games, Library → Content with the prototype "games_content": tabnames.js)
@@ -698,6 +702,7 @@ async function route() {
   try {
     const mod = await importAgain(PAGES[key]); // (files that didn't arrive asked for once more: pageretry.js)
     if (turn !== routeTurn) return; // left while its files were arriving
+    if (lore) lore.done();
     const undo = (await mod.render(target, params)) || null;
     if (turn !== routeTurn) { if (undo) undo(); return; } // left while it was loading: tidy it away
     warmPages();

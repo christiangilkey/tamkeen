@@ -20,6 +20,7 @@ import { getGame, saveGame } from "./game.js";
 import { brainOf, wordPool } from "./livebattle.js";
 import { rankedLink, realtimeLink } from "./rankedlive.js";
 import { showTeamOn } from "./champion.js";
+import { loreCover } from "./loreload.js";
 
 /** Why this player can't battle ranked yet (a sentence), or "" when they can: enough words with meanings, a team. */
 export function notReady(game, vocab) {
@@ -321,6 +322,7 @@ export async function startRankedBattle(match, vocab, refresh = () => {}) {
     return;
   }
   if (cancelled) { give(""); return; }
+  loreCover(); // (so the page doesn't flash between the dialog and the battle screen: prototype lore_loading)
   d.close();
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");

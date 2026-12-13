@@ -49088,5 +49088,45 @@
   "id": "c4277de7",
   "k": "Privacy policy of the extension",
   "f": "extension/install.html"
+ },
+ {
+  "id": "7fd45e8d",
+  "k": "Waking up Muffles",
+  "f": "web/js/game/loreload.js"
+ },
+ {
+  "id": "1063267a",
+  "k": "Conjuring lost words",
+  "f": "web/js/game/loreload.js"
+ },
+ {
+  "id": "37186a58",
+  "k": "Shooing the gulls",
+  "f": "web/js/game/loreload.js"
+ },
+ {
+  "id": "47133419",
+  "k": "Blowing purple fog away",
+  "f": "web/js/game/loreload.js"
+ },
+ {
+  "id": "965aab02",
+  "k": "Lighting Waystones",
+  "f": "web/js/game/loreload.js"
+ },
+ {
+  "id": "6e706432",
+  "k": "Listening to Echoes",
+  "f": "web/js/game/loreload.js"
+ },
+ {
+  "id": "0bdd2d26",
+  "k": "Rubbing Lamps",
+  "f": "web/js/game/loreload.js"
+ },
+ {
+  "id": "e399c180",
+  "k": "Summoning Ifrit",
+  "f": "web/js/game/loreload.js"
  }
 ]

@@ -6,6 +6,7 @@
 import { SLOTS, TYPES, beastById, canWear, eggCanWear, itemById } from "./data.js";
 import { FORM_KINDS, formFinish, formParticles, formPixels, formRows, formSweep, seedOf } from "./forms.js";
 import { appAway } from "./away.js";
+import { loreDone, loreWait } from "./loreload.js";
 
 export const ART = new URL("../../game-art/", import.meta.url).href;
 const images = new Map();   // file -> Promise<HTMLImageElement | null>
@@ -227,9 +228,11 @@ export function sceneGate(canvas) {
           waited = true;
           c.clearRect(0, 0, canvas.width, canvas.height);
           if (have && shown !== null) c.drawImage(kept, 0, 0);
+          else loreWait(canvas); // (nothing to show yet: a line from the story over it, prototype lore_loading)
           return false;
         }
         if (shown !== scene) { // the first whole frame of this scene
+          loreDone(canvas);
           if (waited) {
             const from = have ? document.createElement("canvas") : null;
             if (from) { from.width = kept.width; from.height = kept.height; raw(from).drawImage(kept, 0, 0); }

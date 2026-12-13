@@ -5688,3 +5688,23 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .pv-ruled { --pv-row: calc(var(--pv-k, 1px) * var(--pv-pitch, 20));
   background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--pv-row) - 1.5px), var(--pv-ink, var(--ink)) calc(var(--pv-row) - 1.5px) var(--pv-row)); }
 .pv-tick { padding: 0; min-height: 0; display: flex; align-items: center; justify-content: center; font-size: calc(var(--pv-k) * 16); line-height: 1; }
+
+/* The lore loading screen (prototype lore_loading; game/loreload.js): a line from the story where the game would be
+   dark and empty while its pictures arrive, its three dots jumping one at a time (still with reduce motion). Over a
+   held-back canvas (.lore-over), a full-screen panel over a gap (.lore-cover, above the battle screen and below
+   dialogs), or in a page still arriving (.lore-page). Plain solid surface, the game's dark panel, the game's font. */
+.lore-load { display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: var(--s-16);
+  pointer-events: none; text-align: center; }
+.lore-over { position: absolute; z-index: 1; background: var(--game-night-2); color: var(--game-on); transition: opacity .2s; }
+.lore-over.lore-out { opacity: 0; }
+.lore-cover { position: fixed; inset: 0; z-index: 75; background: var(--game-night-2); color: var(--game-on); pointer-events: auto; }
+.lore-page { min-height: 50vh; color: var(--muted); }
+.lore-cover .lore-line, .lore-page .lore-line { opacity: 0; transition: opacity .2s; }
+.lore-cover.lore-shown .lore-line, .lore-page.lore-shown .lore-line { opacity: 1; }
+.lore-line { margin: 0; max-width: 100%; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); line-height: 1.4; letter-spacing: .02em; }
+.lore-dots { display: inline-flex; gap: .3em; margin-inline-start: .3em; }
+.lore-dots i { font-style: normal; display: inline-block; animation: lore-dot 1.2s steps(2, jump-none) infinite; }
+.lore-dots i:nth-child(2) { animation-delay: .2s; }
+.lore-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes lore-dot { 0%, 30%, 100% { transform: translateY(0); } 15% { transform: translateY(-.35em); } }
+@media (prefers-reduced-motion: reduce) { .lore-dots i { animation: none; } .lore-over, .lore-line { transition: none; } }

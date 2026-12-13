@@ -28,6 +28,7 @@ import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { teamOf } from "./battlescreen.js";
+import { loreCover } from "./loreload.js";
 
 const STYLE = `
 .lb-arena.adv-on { position: relative; }
@@ -133,6 +134,7 @@ let doorsLeft = null, wentBy = null;
 
 /** One area of the run on the battle screen. */
 async function playArea(vocab, run) {
+  loreCover(); // (dark at once while the area is made, a line from the story if it takes a while; the battle screen takes it over: prototype lore_loading)
   const game = getGame();
   const order = teamOf(game);
   const team = fighters(game, order.map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
