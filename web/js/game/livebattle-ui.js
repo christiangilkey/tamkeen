@@ -1913,10 +1913,6 @@ export function runLiveBattle(setup, vocab) {
   let holdUntil = 0;        // after an answer the world waits a moment, so the right answer can be seen
   // A raid's question sits where the moves are; on a short screen whose moves start low it moves up just enough to stay
   // whole (over the bottom of the arena rather than off the screen).
-  function fitDock(box) {
-    const over = box.getBoundingClientRect().bottom - (innerHeight - 4);
-    if (over > 0) box.style.top = `${Math.max(0, box.offsetTop - over)}px`;
-  }
   function showQuiz(quiz) {
     quizShown = quiz;
     const q = quiz.q;
@@ -1924,7 +1920,7 @@ export function runLiveBattle(setup, vocab) {
     const m = quiz.stone ? { ...moveById("tackle"), name: t("Word stone") } : boss ? { ...boss, name: t(boss.name), icon: "move_attack" } : moveById(quiz.move);
     const box = $(".lb-quiz");
     box.innerHTML = "";
-    if (WALK) { const moves = $(".lb-moves"); box.style.top = `${moves.offsetTop}px`; box.style.minHeight = `${moves.offsetHeight}px`; requestAnimationFrame(() => fitDock(box)); }
+    if (WALK) { const side = $(".lb-side"), moves = $(".lb-moves"); box.style.minHeight = `${side.clientHeight - moves.offsetTop}px`; } // (at least the moves' place, to the foot: CSS .lb-quiz.dock)
     // Who is attacking, at the top (the owner: "when answering it should show who is attacking, the player or the
     // opponent"): your creature and "You attack", or theirs and "… attacks: defend!", so a right answer is clearly a
     // hit or a block.
