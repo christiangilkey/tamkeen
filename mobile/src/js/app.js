@@ -45,6 +45,7 @@ import { fitTopBar } from "./game/xpbadge.js";
 import { offerFix } from "./components/fixit.js";
 import { placeToast, toastMs } from "./toaster.js";
 import { closeTopBox, startGamepad } from "./gamepad.js";
+import { startGameBack } from "./gameback.js";
 import { newUid, toSrt, toTxt, toVtt, vocabAnki, vocabCsv } from "./shared-logic.js";
 import { voiceTimes } from "./cardvoice.js";
 import { vocabDeck } from "./anki-export.js";
@@ -1843,6 +1844,7 @@ async function boot() {
   initSwipe();
   initScrollHints(); // rows that scroll sideways show that they do
   startGamepad(); // a game controller, once one is connected (gamepad.js; Settings → Controller)
+  if (isWeb) startGameBack(closeTopBox); // the browser's back (Android's back gesture) closes a game view, as the app's back button does
   route();
   // Episodes being written down on this device when the app was closed carry on (prototype local_stt).
   setTimeout(() => keepDeviceChoice().then(resumeLocal).catch(() => {}), 4000);

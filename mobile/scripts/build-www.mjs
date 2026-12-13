@@ -178,6 +178,7 @@ const SHARED = [
   "js/pageretry.js",   // (a page whose files didn't arrive: asked again, the app loaded again once, then a Reload card)
   "js/padmap.js",
   "js/gamepad.js",
+  "js/gameback.js",
   "js/padcursor.js",
   "js/padscreens.js",
   "js/components/controllerpanel.js",
