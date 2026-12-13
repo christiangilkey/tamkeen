@@ -38810,48 +38810,18 @@
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "681a18f6",
-  "k": "The reels you have. Watch plays one with its words underneath; tap any word to see what it means.",
+  "id": "b0231d68",
+  "k": "The reels you have are in Content's Reels tab, with what you've watched and what you haven't. Watch them from there.",
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "1b055380",
-  "k": "Watch them all",
+  "id": "e70c1d63",
+  "k": "Your reels ({0}) →",
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "f28cc244",
-  "k": "Play your reels one after another.",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "219d2911",
-  "k": "▶ Watch again from the start",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "65ec8d5b",
-  "k": "▶ Carry on watching",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "f98f3020",
-  "k": "No reels yet. Paste a reel's link above, or add reels in the Tamkeen app: they arrive here after a sync.",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "342d076c",
-  "k": "No reels yet. Save reels you like on Instagram, then choose that collection above and tick the reels you want.",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "30fd4f11",
-  "k": "No reels yet. Reels you add in Tamkeen on your computer arrive here the next time both sync.",
-  "f": "web/js/pages/reels.js"
- },
- {
-  "id": "76a74c58",
-  "k": "· plays when signed in to Instagram",
+  "id": "52360f3d",
+  "k": "Your reels →",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -39040,8 +39010,8 @@
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "b70ce367",
-  "k": "Back to the list",
+  "id": "567cc32a",
+  "k": "Back to your reels",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -44398,6 +44368,16 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "5775a1cf",
+  "k": "Type what you hear: coloured words after checking, drag across words to look up a phrase, and no keyboard popping up",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "8c505561",
+  "k": "Your reels live in Content › Reels, raid bosses are tougher, and your own right answers light the word stones",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "1d2d6f48",

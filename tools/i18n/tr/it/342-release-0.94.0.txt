@@ -1,0 +1,7 @@
+# v0.94.0 release: the What's new lines, and the reels page's new lines (Your reels, Back to your reels).
+b0231d68	I tuoi reel sono nella scheda Reel di Contenuti, con quelli che hai visto e quelli no. Guardali da lì.
+e70c1d63	I tuoi reel ({0}) →
+52360f3d	I tuoi reel →
+567cc32a	Torna ai tuoi reel
+5775a1cf	Scrivi quello che senti: parole colorate dopo il controllo, trascina sulle parole per cercare un'espressione, e la tastiera non si apre più da sola
+8c505561	I tuoi reel sono in Contenuti › Reel, i boss d'incursione sono più resistenti e le tue risposte giuste accendono le pietre delle parole

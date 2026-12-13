@@ -1,0 +1,7 @@
+# v0.94.0 release: the What's new lines, and the reels page's new lines (Your reels, Back to your reels).
+b0231d68	Els reels que tens són a la pestanya Reels de Contingut, amb el que has vist i el que no. Mira'ls des d'allà.
+e70c1d63	Els teus reels ({0}) →
+52360f3d	Els teus reels →
+567cc32a	Torna als teus reels
+5775a1cf	Escriu el que sents: paraules de colors després de comprovar, arrossega per les paraules per buscar una frase, i el teclat ja no apareix sol
+8c505561	Els teus reels són a Contingut › Reels, els caps d'incursió són més durs i les teves respostes correctes encenen les pedres de paraules

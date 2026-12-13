@@ -9,6 +9,10 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.94.0",
+  "Type what you hear: coloured words after checking, drag across words to look up a phrase, and no keyboard popping up");
+notes("0.94.0",
+  "Your reels live in Content › Reels, raid bosses are tougher, and your own right answers light the word stones");
 notes("0.93.0",
   "Adventure: shorter guardian fights, tap the strip over the map to see your items, and tap a foe to aim at it");
 notes("0.93.0",

@@ -1,0 +1,7 @@
+# v0.94.0 release: the What's new lines, and the reels page's new lines (Your reels, Back to your reels).
+b0231d68	Vos reels sont dans l'onglet Reels de Contenu, avec ce que vous avez vu et ce que vous n'avez pas vu. Regardez-les depuis là.
+e70c1d63	Vos reels ({0}) →
+52360f3d	Vos reels →
+567cc32a	Retour à vos reels
+5775a1cf	Écrivez ce que vous entendez : mots en couleur après la vérification, glissez sur les mots pour chercher une expression, et le clavier ne s'ouvre plus tout seul
+8c505561	Vos reels sont dans Contenu › Reels, les boss de raid sont plus résistants et vos propres bonnes réponses allument les pierres à mots

@@ -1,0 +1,7 @@
+# v0.94.0 release: the What's new lines, and the reels page's new lines (Your reels, Back to your reels).
+b0231d68	Deine Reels findest du unter Inhalte im Tab Reels, mit dem, was du schon gesehen hast und was nicht. Schau sie dort an.
+e70c1d63	Deine Reels ({0}) →
+52360f3d	Deine Reels →
+567cc32a	Zurück zu deinen Reels
+5775a1cf	Schreib, was du hörst: farbige Wörter nach dem Prüfen, über Wörter ziehen, um eine Wendung nachzuschlagen, und die Tastatur springt nicht mehr von selbst auf
+8c505561	Deine Reels sind unter Inhalte › Reels, Raid-Bosse halten mehr aus, und deine eigenen richtigen Antworten lassen die Wortsteine leuchten

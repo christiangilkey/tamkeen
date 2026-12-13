@@ -1,0 +1,7 @@
+# v0.94.0 release: the What's new lines, and the reels page's new lines (Your reels, Back to your reels).
+b0231d68	Tus reels están en la pestaña Reels de Contenido, con lo que has visto y lo que no. Míralos desde allí.
+e70c1d63	Tus reels ({0}) →
+52360f3d	Tus reels →
+567cc32a	Volver a tus reels
+5775a1cf	Escribe lo que oyes: palabras de colores al comprobar, arrastra sobre las palabras para buscar una frase, y el teclado ya no aparece solo
+8c505561	Tus reels están en Contenido › Reels, los jefes de incursión aguantan más y tus propias respuestas correctas encienden las piedras de palabras

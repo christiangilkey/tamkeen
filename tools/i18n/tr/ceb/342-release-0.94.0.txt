@@ -1,0 +1,7 @@
+# v0.94.0 release: the What's new lines, and the reels page's new lines (Your reels, Back to your reels).
+b0231d68	Ang mga reel nimo anaa sa Reels nga tab sa Sulod, uban sa imong natan-aw ug wala pa. Tan-awa sila didto.
+e70c1d63	Imong mga reel ({0}) →
+52360f3d	Imong mga reel →
+567cc32a	Balik sa imong mga reel
+5775a1cf	Isulat ang imong madungog: kolor nga mga pulong human sa pagsusi, i-drag sa mga pulong aron pangitaon ang usa ka hugpong, ug dili na motungha ang keyboard nga kusog
+8c505561	Ang imong mga reel anaa na sa Sulod › Reels, mas lig-on ang mga raid boss, ug ang imong sakto nga tubag mosiga sa mga bato sa pulong

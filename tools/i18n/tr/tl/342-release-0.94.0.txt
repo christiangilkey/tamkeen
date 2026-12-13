@@ -1,0 +1,7 @@
+# v0.94.0 release: the What's new lines, and the reels page's new lines (Your reels, Back to your reels).
+b0231d68	Ang mga reel mo ay nasa tab na Reels ng Nilalaman, kasama ang napanood mo na at hindi pa. Panoorin mo sila roon.
+e70c1d63	Ang mga reel mo ({0}) →
+52360f3d	Ang mga reel mo →
+567cc32a	Bumalik sa mga reel mo
+5775a1cf	Isulat ang naririnig mo: may kulay ang mga salita pagkatapos tingnan, i-drag sa mga salita para hanapin ang isang parirala, at hindi na kusang lumalabas ang keyboard
+8c505561	Nasa Nilalaman › Reels na ang mga reel mo, mas matibay ang mga raid boss, at ang sarili mong tamang sagot ay nagpapailaw sa mga bato ng salita
