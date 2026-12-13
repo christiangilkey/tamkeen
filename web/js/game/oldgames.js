@@ -63,7 +63,7 @@ export function clearlyMore(old, now) {
 /** What came back, for the box after bringing a copy back: the lines whose number went up. */
 export function cameBack(before, after) {
   const rows = [
-    ["gyms", "Gym leaders beaten"],
+    ["gyms", "Champions beaten"],
     ["buildings", "Garden buildings"],
     ["creatures", "Creatures"],
     ["level", "Level"],

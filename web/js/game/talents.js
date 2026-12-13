@@ -167,7 +167,7 @@ export const GRADE_TEXT = {
 /** The short explanation shown when talents are tapped. */
 export const TALENT_TEXT = [
   "Every creature is born with a talent for health, attack, defence and speed.",
-  "Talents count only in battles against the game: wild battles and gyms, up to 15% more.",
+  "Talents count only in battles against the game: wild battles and champions, up to 15% more.",
   "In battles with friends and in ranked battles everyone is evened out, so talents add nothing there.",
 ];
 

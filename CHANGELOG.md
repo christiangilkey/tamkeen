@@ -14,6 +14,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Changed:** **The gym leaders are now called Champions.** The ten rivals you beat one after another on the Battle screen are Champions everywhere you see them: the Battle screen, each one's card, the end of a battle, the ponds that open as you beat them, the Champion's meal and Find an older game, in every language. Only the name has changed: they fight, pay and open things as before.
+
 ## v0.91.0 — 2026-12-12
 
 - **Removed:** **No more paragraph of help under the battle moves.** The lines of instructions under the move buttons (how to walk, aim and use moves, and in Adventure and raids what to do there) are gone from every battle: Adventure, quick, wild, gym, ranked and raid battles. Each move button still shows its key, and the satchel's and the Waystone's button still says what it does.

@@ -8330,8 +8330,8 @@
   "f": "web/js/components/gameswitch.js"
  },
  {
-  "id": "5465e5a4",
-  "k": "Garden or gym leaders gone? Google Drive keeps older copies of your game for about 30 days: bring one back without losing anything you've earned since.",
+  "id": "7e540aa8",
+  "k": "Garden or champions gone? Google Drive keeps older copies of your game for about 30 days: bring one back without losing anything you've earned since.",
   "f": "web/js/components/gameswitch.js"
  },
  {
@@ -22060,18 +22060,18 @@
   "f": "web/js/game/battle-ui.js"
  },
  {
-  "id": "514a5381",
-  "k": "Gym leaders",
+  "id": "c1f8abfc",
+  "k": "Champions",
   "f": "web/js/game/battle-ui.js"
  },
  {
-  "id": "0e6e70f6",
-  "k": "Ten gym leaders, each harder than the last: they react faster, dodge more, aim where you are going and give you less time for each question. Beat one to open the next.",
+  "id": "98e2266e",
+  "k": "Ten champions, each harder than the last: they react faster, dodge more, aim where you are going and give you less time for each question. Beat one to open the next.",
   "f": "web/js/game/battle-ui.js"
  },
  {
-  "id": "0a33d702",
-  "k": "The first win against each one pays coins and XP on top. Gyms don't change your skill rating.",
+  "id": "845ac0a4",
+  "k": "The first win against each one pays coins and XP on top. Champions don't change your skill rating.",
   "f": "web/js/game/battle-ui.js"
  },
  {
@@ -27245,8 +27245,8 @@
   "f": "web/js/game/farmuses.js"
  },
  {
-  "id": "6961470c",
-  "k": "A boost for your next gym fight: 10% more attack and defence. Only against the game.",
+  "id": "128b14fa",
+  "k": "A boost for your next champion fight: 10% more attack and defence. Only against the game.",
   "f": "web/js/game/farmuses.js"
  },
  {
@@ -27945,8 +27945,8 @@
   "f": "web/js/game/fishing-ui.js"
  },
  {
-  "id": "f1da55b6",
-  "k": "Beat {0} gym leaders or catch {1} fish to open it.",
+  "id": "0382d4fe",
+  "k": "Beat {0} champions or catch {1} fish to open it.",
   "f": "web/js/game/fishing-ui.js"
  },
  {
@@ -28130,13 +28130,13 @@
   "f": "web/js/game/fishscreen.js"
  },
  {
-  "id": "08d321a8",
-  "k": "Gym leaders beaten",
+  "id": "a70a7ea7",
+  "k": "Champions beaten",
   "f": "web/js/game/fishscreen.js"
  },
  {
-  "id": "1a655287",
-  "k": "Either one opens this pond: beat {0} gym leaders, or catch {1} fish. It has {2} water and nine fish of its own.",
+  "id": "24cc7dff",
+  "k": "Either one opens this pond: beat {0} champions, or catch {1} fish. It has {2} water and nine fish of its own.",
   "f": "web/js/game/fishscreen.js"
  },
  {
@@ -28365,8 +28365,8 @@
   "f": "web/js/game/fishscreen.js"
  },
  {
-  "id": "f4fc6e7d",
-  "k": "Each pond has nine fish of its own: some turn up now and then, a few seldom, and one, the pond's guardian, hardly ever. More ponds open as you beat gym leaders or catch more fish.",
+  "id": "de4a62d7",
+  "k": "Each pond has nine fish of its own: some turn up now and then, a few seldom, and one, the pond's guardian, hardly ever. More ponds open as you beat champions or catch more fish.",
   "f": "web/js/game/fishscreen.js"
  },
  {
@@ -29495,8 +29495,8 @@
   "f": "web/js/game/gyms-ui.js"
  },
  {
-  "id": "fb0227a3",
-  "k": "All ten gym leaders beaten. Fight any of them again.",
+  "id": "d5f27b8d",
+  "k": "All ten champions beaten. Fight any of them again.",
   "f": "web/js/game/gyms-ui.js"
  },
  {
@@ -29525,8 +29525,8 @@
   "f": "web/js/game/gyms-ui.js"
  },
  {
-  "id": "08b2a7a4",
-  "k": "Beat {0} to open this gym.",
+  "id": "82d795fa",
+  "k": "Beat {0} to face this champion.",
   "f": "web/js/game/gyms-ui.js"
  },
  {
@@ -29540,8 +29540,8 @@
   "f": "web/js/game/gyms.js"
  },
  {
-  "id": "c57c0af1",
-  "k": "A gentle first gym. Pip's one creature is slow to react and almost never dodges.",
+  "id": "10e98a23",
+  "k": "A gentle first champion. Pip's one creature is slow to react and almost never dodges.",
   "f": "web/js/game/gyms.js"
  },
  {
@@ -31860,8 +31860,8 @@
   "f": "web/js/game/oldgames-ui.js"
  },
  {
-  "id": "a5a9ca38",
-  "k": "{0} of {1} gym leaders beaten",
+  "id": "0e9d474c",
+  "k": "{0} of {1} champions beaten",
   "f": "web/js/game/oldgames-ui.js"
  },
  {
@@ -31885,8 +31885,8 @@
   "f": "web/js/game/oldgames-ui.js"
  },
  {
-  "id": "a0f8635e",
-  "k": "Google Drive keeps older copies of what Tamkeen syncs, for about 30 days. If your garden, gym leaders or creatures went missing, bring back a copy that still has them: it is added to your game as it is now, so nothing you've earned since is lost. Your words and library stay as they are.",
+  "id": "a49aba10",
+  "k": "Google Drive keeps older copies of what Tamkeen syncs, for about 30 days. If your garden, champions beaten or creatures went missing, bring back a copy that still has them: it is added to your game as it is now, so nothing you've earned since is lost. Your words and library stay as they are.",
   "f": "web/js/game/oldgames-ui.js"
  },
  {
@@ -31935,8 +31935,8 @@
   "f": "web/js/game/oldgames-ui.js"
  },
  {
-  "id": "8c6c31e7",
-  "k": "Its gym leaders beaten, garden, creatures and items are added to your game as it is now. Nothing you've earned since is lost, and your words aren't changed.",
+  "id": "cbd51649",
+  "k": "Its champions beaten, garden, creatures and items are added to your game as it is now. Nothing you've earned since is lost, and your words aren't changed.",
   "f": "web/js/game/oldgames-ui.js"
  },
  {
@@ -33650,8 +33650,8 @@
   "f": "web/js/game/talents.js"
  },
  {
-  "id": "35247d6a",
-  "k": "Talents count only in battles against the game: wild battles and gyms, up to 15% more.",
+  "id": "ef255249",
+  "k": "Talents count only in battles against the game: wild battles and champions, up to 15% more.",
   "f": "web/js/game/talents.js"
  },
  {
@@ -45020,8 +45020,8 @@
   "f": "web/js/whatsnew.js"
  },
  {
-  "id": "690c6c18",
-  "k": "Gyms: beat ten gym leaders in live battles, one after another, each quicker and sharper than the last",
+  "id": "66d3cd7d",
+  "k": "Champions: beat ten champions in live battles, one after another, each quicker and sharper than the last",
   "f": "web/js/whatsnew.js"
  },
  {

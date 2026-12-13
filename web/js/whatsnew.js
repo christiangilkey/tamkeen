@@ -554,7 +554,7 @@ notes("0.45.0",
 notes("0.45.0",
   "Latin: learn it from podcasts, audiobooks, books and videos, with each word's dictionary form and meaning a tap away");
 notes("0.45.0",
-  "Gyms: beat ten gym leaders in live battles, one after another, each quicker and sharper than the last");
+  "Champions: beat ten champions in live battles, one after another, each quicker and sharper than the last");
 notes("0.45.0",
   "No AI key needed for mnemonics and example sentences: English sound-alike keywords with a picture, and real sentences from Tatoeba and Wiktionary");
 notes("0.45.0",

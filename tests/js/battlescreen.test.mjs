@@ -170,7 +170,7 @@ test("the Battle screen and its Friends side are blocks, with the long explanati
   assert.doesNotMatch(friends, /league-row|creature-card/, "the old league table is gone");
   // What used to be paragraphs on the screen is now in the "?".
   const help = ui.slice(ui.indexOf("export function battleHelp"));
-  for (const words of ["Battles are live", "Your own creatures against wild ones", "Ten gym leaders, each harder", "Questions come from the"]) {
+  for (const words of ["Battles are live", "Your own creatures against wild ones", "Ten champions, each harder", "Questions come from the"]) {
     assert.ok(help.includes(words), words);
   }
   assert.ok(friends.slice(friends.indexOf("export function friendsHelp")).includes("Ranked by the share of days"));
@@ -178,4 +178,46 @@ test("the Battle screen and its Friends side are blocks, with the long explanati
   assert.match(gyms, /details\(/);
   assert.match(ui, /function rentalBox[\s\S]*?details\(/);
   assert.doesNotMatch(gyms, /\bsheet\(/);
+});
+
+test("the Battle screen laid out anew (prototype battle_sheet_v2): the team, then a row for each kind in the owner's order", async () => {
+  const { PROTOTYPES } = await import("../../web/js/prototype.js");
+  assert.ok(PROTOTYPES.battle_sheet_v2, "a prototype of its own");
+  const ui = src("battle-ui.js");
+  const kinds = ui.slice(ui.indexOf("function kindsBlock"), ui.indexOf("function raidPage"));
+  const order = [...kinds.matchAll(/add\("(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(order, ["adventure", "quick", "champions", "raid", "ranked"], "Adventure, Quick battles, Champions, Raid boss, Ranked");
+  assert.match(kinds, /if \(feature\("adventure"\)\)[\s\S]*?add\("adventure"/, "Adventure only while its own prototype is on");
+  // every row opens a page of its own, and each page has a way back
+  const pages = ui.slice(ui.indexOf("function kindPage"), ui.indexOf("function kindsBlock"));
+  for (const k of order) assert.match(pages, new RegExp(`\\b${k}: \\(\\) =>`), `${k} has a page`);
+  assert.match(pages, /bt-back[\s\S]*?show\(null\)/, "back to the list");
+  // the team shown simply: no element badges or arrows; a tap still swaps or reorders (partyPicker)
+  assert.match(ui, /teamBlock\(game, ctx\.go, true\)/);
+  assert.match(ui, /if \(!simple\) m\.append\(elementBadge/);
+  assert.match(ui, /team\.length > 1 && !simple/);
+  // "Battle again" after a champion's battle opens the Champions page
+  assert.match(ui, /focus === "gyms" \? "champions" : null/);
+  // the raid isn't on the Friends side as well
+  assert.match(src("friends-game.js"), /if \(!feature\("battle_sheet_v2"\)\) blocks\.push\(raidLiveBlock/);
+});
+
+test("the gym leaders are Champions on every screen and in every language (the owner, 2026-12-12)", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const web = join(import.meta.dirname, "..", "..", "web");
+  const strings = (text) => [...text.matchAll(/"([^"\\]*(?:\\.[^"\\]*)*)"|`([^`]*)`/g)].map((m) => m[1] ?? m[2]);
+  // (livebattle-ui.js's four end-of-battle lines are the engine lead's to change: their new words are translated already)
+  for (const f of ["battle-ui.js", "gyms-ui.js", "gyms.js", "fishscreen.js", "fishing-ui.js", "farmuses.js", "oldgames.js", "oldgames-ui.js", "talents.js"]) {
+    const text = src(f).split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*\*)/.test(l)).join("\n");
+    // (words on screen: a string with a space in it; ids such as "gyms" and mode "gym" aren't shown)
+    for (const s of strings(text).filter((x) => / [a-z]/i.test(x) && !/[<>{}=]|\$\{|import|\.js/.test(x))) assert.doesNotMatch(s, /\bgyms?\b/i, `${f}: "${s}"`);
+  }
+  const es = JSON.parse(readFileSync(join(web, "i18n", "es.json"), "utf8"));
+  for (const k of ["Champions", "Champions beaten", "Beat {0} to face this champion.", "All ten champions beaten. Fight any of them again."]) assert.ok(es[k], k);
+  for (const f of readdirSync(join(web, "i18n"))) {
+    const d = JSON.parse(readFileSync(join(web, "i18n", f), "utf8"));
+    assert.ok(!("Gym leaders" in d) && "Champions" in d, f);
+    assert.ok("You can face {0} now." in d && "Champion reward: {0} coins and {1} XP" in d, `${f}: the battle's end lines are ready in their new words`);
+  }
 });

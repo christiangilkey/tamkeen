@@ -49,7 +49,7 @@ function facts(s) {
   if (!s) return [t("No game in this copy")];
   return [
     t("Level {0}", s.level),
-    t("{0} of {1} gym leaders beaten", s.gyms, LEADERS.length),
+    t("{0} of {1} champions beaten", s.gyms, LEADERS.length),
     s.buildings === 1 ? t("1 garden building") : t("{0} garden buildings", s.buildings),
     s.creatures === 1 ? t("1 creature") : t("{0} creatures", s.creatures),
   ];
@@ -70,7 +70,7 @@ export async function openOldGames() {
     <div class="og-row og-now"><div class="og-when"></div><div class="og-facts small"></div></div>
     <div class="og-list stack"><p class="muted og-wait"></p></div>
   </div>`);
-  body.querySelector("p").textContent = t("Google Drive keeps older copies of what Tamkeen syncs, for about 30 days. If your garden, gym leaders or creatures went missing, bring back a copy that still has them: it is added to your game as it is now, so nothing you've earned since is lost. Your words and library stay as they are.");
+  body.querySelector("p").textContent = t("Google Drive keeps older copies of what Tamkeen syncs, for about 30 days. If your garden, champions beaten or creatures went missing, bring back a copy that still has them: it is added to your game as it is now, so nothing you've earned since is lost. Your words and library stay as they are.");
   body.querySelector(".og-now .og-when").textContent = t("Your game now");
   factLine(body.querySelector(".og-now .og-facts"), summary(getGame()));
   const list = body.querySelector(".og-list");
@@ -114,7 +114,7 @@ export async function openOldGames() {
 async function bringBack(v, list) {
   const when = dateText(v.at);
   const ok = await confirmBox(t("Bring back the game from {0}?", when),
-    t("Its gym leaders beaten, garden, creatures and items are added to your game as it is now. Nothing you've earned since is lost, and your words aren't changed."),
+    t("Its champions beaten, garden, creatures and items are added to your game as it is now. Nothing you've earned since is lost, and your words aren't changed."),
     { ok: t("Bring it back") });
   if (!ok) return;
   const before = summary(getGame());

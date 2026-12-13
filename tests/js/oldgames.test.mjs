@@ -75,7 +75,7 @@ test("bringing back the lost game: its gyms, garden and creatures come back, and
   assert.equal(state.xp, 52000 + 140, "the XP earned since is kept on top");
   const lines = cameBack(before, after);
   assert.deepEqual(lines.map((l) => l.key), ["gyms", "buildings", "creatures", "level", "xp"]);
-  assert.deepEqual(lines[0], { key: "gyms", label: "Gym leaders beaten", from: 0, to: 6 });
+  assert.deepEqual(lines[0], { key: "gyms", label: "Champions beaten", from: 0, to: 6 });
   // A copy the game has already seen everything of brings nothing back.
   const again = resolve(normalize(JSON.parse(JSON.stringify(state))), state);
   assert.equal(again.keep, "mine");

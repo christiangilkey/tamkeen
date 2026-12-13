@@ -39,7 +39,7 @@ export function gameSwitch(box) {
   if (feature("old_games")) {
     const older = h(`<div class="stack">
       <div><button type="button" class="og-open">Find an older game</button></div>
-      <div class="small muted">Garden or gym leaders gone? Google Drive keeps older copies of your game for about 30 days: bring one back without losing anything you've earned since.</div>
+      <div class="small muted">Garden or champions gone? Google Drive keeps older copies of your game for about 30 days: bring one back without losing anything you've earned since.</div>
     </div>`);
     older.querySelector(".og-open").onclick = () => import("../game/oldgames-ui.js").then((m) => m.openOldGames());
     box.firstElementChild.append(older);

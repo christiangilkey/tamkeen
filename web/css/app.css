@@ -4207,6 +4207,20 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .bt-move { display: flex; justify-content: center; gap: var(--s-4); }
 .bt-move button { width: 36px; height: 32px; }
 [dir="rtl"] .bt-move svg { transform: scaleX(-1); }
+/* The Battle screen laid out anew (prototype battle_sheet_v2): the team shown simply, then a row for each kind of battle
+   (a tap opens its page, which has a way back at its top). Pictures in the rows: a creature, the Waystone's first frame,
+   the raid boss's first frame, both drawn at half size. */
+.bt-team-simple .bt-team .cr-tile-pic { width: 56px; height: 56px; }
+.bt-team-simple .bt-member { padding-block: var(--s-8); }
+.bt-kinds { gap: var(--s-8); }
+.bt-kind { min-height: 72px; }
+.bt-kind .gs-row-name { font-size: var(--fs-20); }
+.bt-kind-art { display: block; width: 48px; height: 48px; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
+.bt-kind-waystone { background-image: url(../game-art/adventure/things/waystone.png); background-size: 336px 48px; }
+.bt-kind-boss { background-size: 96px 48px; }
+.bt-back { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--s-4); min-height: 40px; padding: 0 var(--s-12) 0 var(--s-4); font-weight: 600; }
+.bt-in .bt-back + .gs-block { margin-top: var(--s-8); padding-top: 0; border-top: 0; }
+[dir="rtl"] .bt-back svg, [dir="rtl"] .bt-kind .gs-chev svg { transform: scaleX(-1); }
 /* Two big tiles side by side (quick battles). */
 .gs-grid.bt-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .bt-two .gs-tile { padding-top: var(--s-12); }
