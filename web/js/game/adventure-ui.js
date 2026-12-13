@@ -55,6 +55,12 @@ const STYLE = `
 .adv-say { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); z-index: 3; padding: 4px 12px; border-radius: 12px;
   background: rgba(46, 34, 47, .88); color: #fff; font-size: var(--fs-14, 14px); pointer-events: none;
   width: max-content; max-width: calc(100% - 24px); text-align: center; } /* (a long line wraps inside the arena, never off its sides) */
+/* a chest the player can't afford yet: the line sits just above the button (place()), where the thumb is, and the
+   button gives a small shake (only a fade with reduce motion) */
+@keyframes adv-short { 0%, 100% { transform: translateX(-50%); } 20%, 60% { transform: translateX(calc(-50% - 5px)); } 40%, 80% { transform: translateX(calc(-50% + 5px)); } }
+@keyframes adv-short-fade { 50% { opacity: .5; } }
+.adv-act.short { animation: adv-short .36s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .adv-act.short { animation: adv-short-fade .6s ease-in-out; } }
 /* the cards open (a satchel, the Waystone): the arena keeps its half with the shield in view; the moves step aside, as
    nothing fights while the shield is up */
 .live-wrap.rp-on > .lb { position: relative; flex: 1 1 0; min-height: 0; height: auto; width: 100%; }
@@ -294,16 +300,17 @@ function makeHud(a) {
     relic.style.top = `${Math.max(0, top - relic.offsetHeight - 8)}px`;
     const over = relic.hidden ? top : top - relic.offsetHeight - 8; // (with the relic up, the button goes over it: neither covers the other)
     btn.style.top = `${Math.max(0, over - btn.offsetHeight - 8)}px`;
+    say.style.top = say.classList.contains("near") && !say.hidden && !btn.hidden ? `${Math.max(0, btn.offsetTop - say.offsetHeight - 8)}px` : ""; // (a "more letters" line: just above the button)
   }
   let shown = "", near = null, dock = null, sayTimer = 0, stopped = false;
   /** A found item's card for a moment (advbook-ui.js: its name, tier, what it does, its lore line). */
   const showCard = (id) => {
     const c = itemCard(id, { fresh: true });
     c.classList.add("adv-card");
-    say.replaceChildren(c); say.classList.add("has-card"); say.hidden = false;
+    say.replaceChildren(c); say.classList.remove("near"); say.classList.add("has-card"); say.hidden = false;
     clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; say.classList.remove("has-card"); }, 3200);
   };
-  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
   btn.onclick = () => use();
   async function use() {
@@ -311,7 +318,12 @@ function makeHud(a) {
     if (near.kind === "pick") { const id = near.thing; AB.holdOffer(a, id); CHUI.offerSheet(near.chest, near.choices, (it) => events(AB.pickOffer(a, id, it)), () => events(AB.closeOffer(a))); return; } // (advchests-ui.js; the shield is up while it's open)
     if (near.kind === "use") { events(AB.usePlace(a, near.thing)); return; } // (a brazier, a Fog altar: the engine's effects)
     if (near.kind === "walkon") { events(AB.walkOn(a)); return; } // (past the sealed door, on to the doors)
-    if (!near.can) { speak(t("{0} loose letters needed: beat foes to find more.", near.letters)); sfx("surprise"); return; }
+    if (!near.can) { // (short of letters: how many more, beside the button and the thumb, and the button shakes; it read as "nothing happens" at the arena's top for 1.8 s, owner 2026-12-12)
+      speak(t("{0} more loose letters needed: beat foes to find more.", Math.max(1, near.letters - a.run.letters)), 3000);
+      say.classList.add("near"); place();
+      btn.classList.remove("short"); void btn.offsetWidth; btn.classList.add("short");
+      sfx("surprise"); return;
+    }
     const opened = AB.openSeal(a, near.thing);
     if (!opened.ok) return;
     const kind = near.kind;
@@ -414,7 +426,7 @@ function makeHud(a) {
     btn.hidden = !near || !!dock;
     if (near) {
       btn.classList.toggle("cant", !near.can);
-      btn.textContent = near.kind === "waystone" ? t("Wake the Waystone · {0} cards", near.cards) : CHUI.buttonText(near);
+      btn.textContent = near.kind === "waystone" ? t("Wake the Waystone · {0} cards", near.cards) : CHUI.buttonText(near, adv.letters);
     }
     place(); // (again, with the line's new words and the buttons shown or hidden)
   }

@@ -189,3 +189,4 @@ c3aa1ab8	Bawat manlalakbay ay may nakataling isa. Hindi mo alam kung saan ang da
 6867e600	Relikya
 253938ab	Lahat ng nahanap ng iyong mga lakbay
 9cb9c18c	{0}% kapag may 1 kopya, {1}% kapag 2, {2}% kapag 3
+48490d75	Kailangan pa ng {0} nakalas na titik: talunin ang mga kalaban para makahanap pa.

@@ -3738,7 +3738,7 @@
 "The run ends here.":"La spedizione finisce qui.",
 "{0} real cards answered · {1} foes beaten · {2} loose letters left":"{0} risposte alle tue carte vere · {1} nemici sconfitti · restano {2} lettere sparse",
 "Items this run (they stay in the run; the Item book remembers them):":"Oggetti di questa spedizione (restano nella spedizione; il Libro degli oggetti li ricorda):",
-"{0} loose letters needed: beat foes to find more.":"Servono {0} lettere sparse: sconfiggi nemici per trovarne altre.",
+"{0} more loose letters needed: beat foes to find more.":"Servono altre {0} lettere sparse: sconfiggi nemici per trovarne altre.",
 "The shield is up: answer {0} cards to wake the Waystone.":"Lo scudo è attivo: rispondi a {0} carte per risvegliare la Pietra del Cammino.",
 "The shield is up: answer a card to open the satchel.":"Lo scudo è attivo: rispondi a una carta per aprire la bisaccia.",
 "Waystone: {0} of {1} cards":"Pietra del Cammino: {0} carte su {1}",

@@ -3738,7 +3738,7 @@
 "The run ends here.":"La expedición termina aquí.",
 "{0} real cards answered · {1} foes beaten · {2} loose letters left":"{0} tarjetas de verdad respondidas · {1} enemigos vencidos · quedan {2} letras sueltas",
 "Items this run (they stay in the run; the Item book remembers them):":"Objetos de esta expedición (se quedan en la expedición; el Libro de objetos los recuerda):",
-"{0} loose letters needed: beat foes to find more.":"Hacen falta {0} letras sueltas: vence enemigos para encontrar más.",
+"{0} more loose letters needed: beat foes to find more.":"Hacen falta {0} letras sueltas más: vence enemigos para encontrar más.",
 "The shield is up: answer {0} cards to wake the Waystone.":"El escudo está activo: responde {0} tarjetas para despertar la Piedra del Camino.",
 "The shield is up: answer a card to open the satchel.":"El escudo está activo: responde una tarjeta para abrir el morral.",
 "Waystone: {0} of {1} cards":"Piedra del Camino: {0} de {1} tarjetas",

@@ -3738,7 +3738,7 @@
 "The run ends here.":"모험은 여기서 끝나요.",
 "{0} real cards answered · {1} foes beaten · {2} loose letters left":"카드 {0}장 답함 · 적 {1}마리 쓰러뜨림 · 흩어진 글자 {2}개 남음",
 "Items this run (they stay in the run; the Item book remembers them):":"이번 모험의 아이템(모험 안에서만 유지되고, 아이템 도감이 기억해요):",
-"{0} loose letters needed: beat foes to find more.":"흩어진 글자가 {0}개 필요해요. 적을 쓰러뜨려 더 모으세요.",
+"{0} more loose letters needed: beat foes to find more.":"흩어진 글자가 {0}개 더 필요해요. 적을 쓰러뜨려 더 모으세요.",
 "The shield is up: answer {0} cards to wake the Waystone.":"보호막이 켜졌어요. 카드 {0}장에 답해 길잡이 돌을 깨우세요.",
 "The shield is up: answer a card to open the satchel.":"보호막이 켜졌어요. 카드 한 장에 답해 보따리를 여세요.",
 "Waystone: {0} of {1} cards":"길잡이 돌: 카드 {0}/{1}장",

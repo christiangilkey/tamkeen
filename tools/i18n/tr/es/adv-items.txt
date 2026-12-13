@@ -189,3 +189,4 @@ c3aa1ab8	Todo Caminante lleva una atada. Nunca se sabe hacia dónde queda casa.
 6867e600	Reliquia
 253938ab	Todo lo que han encontrado tus expediciones
 9cb9c18c	{0}% con 1 copia, {1}% con 2, {2}% con 3
+48490d75	Hacen falta {0} letras sueltas más: vence enemigos para encontrar más.

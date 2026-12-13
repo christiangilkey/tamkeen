@@ -3738,7 +3738,7 @@
 "The run ends here.":"这趟冒险到此结束。",
 "{0} real cards answered · {1} foes beaten · {2} loose letters left":"答了 {0} 张卡片 · 打败 {1} 个敌人 · 剩下 {2} 个散落字母",
 "Items this run (they stay in the run; the Item book remembers them):":"本次冒险的物品（只在本次冒险中有效；物品图鉴会记住它们）：",
-"{0} loose letters needed: beat foes to find more.":"需要 {0} 个散落字母：打败敌人来收集更多。",
+"{0} more loose letters needed: beat foes to find more.":"还需要 {0} 个散落字母：打败敌人来收集更多。",
 "The shield is up: answer {0} cards to wake the Waystone.":"护盾已开启：回答 {0} 张卡片来唤醒路石。",
 "The shield is up: answer a card to open the satchel.":"护盾已开启：回答一张卡片来打开挎包。",
 "Waystone: {0} of {1} cards":"路石：{0} / {1} 张卡片",

@@ -507,5 +507,5 @@ test("the run's line at the arena's foot never covers the hint cards, nor the bu
   // the button goes over the relic when both are up; placed again once the line's words and the buttons have changed
   assert.match(UI, /const over = relic\.hidden \? top : top - relic\.offsetHeight - 8;/);
   assert.match(UI, /btn\.style\.top = `\$\{Math\.max\(0, over - btn\.offsetHeight - 8\)\}px`/);
-  assert.match(UI, /CHUI\.buttonText\(near\);\n    \}\n    place\(\);/);
+  assert.match(UI, /CHUI\.buttonText\(near, adv\.letters\);\n    \}\n    place\(\);/);
 });

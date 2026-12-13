@@ -3738,7 +3738,7 @@
 "The run ends here.":"La partida s'acaba aquí.",
 "{0} real cards answered · {1} foes beaten · {2} loose letters left":"{0} targetes de veritat respostes · {1} enemics vençuts · queden {2} lletres soltes",
 "Items this run (they stay in the run; the Item book remembers them):":"Objectes d'aquesta partida (es queden a la partida; el Llibre d'objectes els recorda):",
-"{0} loose letters needed: beat foes to find more.":"Calen {0} lletres soltes: venç enemics per trobar-ne més.",
+"{0} more loose letters needed: beat foes to find more.":"Calen {0} lletres soltes més: venç enemics per trobar-ne més.",
 "The shield is up: answer {0} cards to wake the Waystone.":"L'escut és actiu: respon {0} targetes per despertar la Pedra del camí.",
 "The shield is up: answer a card to open the satchel.":"L'escut és actiu: respon una targeta per obrir el sarró.",
 "Waystone: {0} of {1} cards":"Pedra del camí: {0} de {1} targetes",

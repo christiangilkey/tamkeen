@@ -3738,7 +3738,7 @@
 "The run ends here.":"การผจญภัยจบลงตรงนี้",
 "{0} real cards answered · {1} foes beaten · {2} loose letters left":"ตอบบัตรคำ {0} ใบ · ชนะศัตรู {1} ตัว · เหลือตัวอักษรหลุด {2} ตัว",
 "Items this run (they stay in the run; the Item book remembers them):":"ไอเทมในการผจญภัยนี้ (อยู่แค่ในรอบนี้ แต่สมุดไอเทมจะจำไว้ให้):",
-"{0} loose letters needed: beat foes to find more.":"ต้องใช้ตัวอักษรหลุด {0} ตัว: ชนะศัตรูเพื่อหาเพิ่ม",
+"{0} more loose letters needed: beat foes to find more.":"ต้องใช้ตัวอักษรหลุดอีก {0} ตัว: ชนะศัตรูเพื่อหาเพิ่ม",
 "The shield is up: answer {0} cards to wake the Waystone.":"โล่ทำงานแล้ว: ตอบบัตรคำ {0} ใบเพื่อปลุกศิลานำทาง",
 "The shield is up: answer a card to open the satchel.":"โล่ทำงานแล้ว: ตอบบัตรคำหนึ่งใบเพื่อเปิดย่าม",
 "Waystone: {0} of {1} cards":"ศิลานำทาง: {0} จาก {1} ใบ",

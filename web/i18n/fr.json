@@ -3738,7 +3738,7 @@
 "The run ends here.":"L'expédition s'arrête ici.",
 "{0} real cards answered · {1} foes beaten · {2} loose letters left":"{0} réponses à tes vraies cartes · {1} ennemis vaincus · il reste {2} lettres égarées",
 "Items this run (they stay in the run; the Item book remembers them):":"Objets de cette expédition (ils restent dans l'expédition ; le Livre des objets s'en souvient) :",
-"{0} loose letters needed: beat foes to find more.":"Il faut {0} lettres égarées : bats des ennemis pour en trouver d'autres.",
+"{0} more loose letters needed: beat foes to find more.":"Il faut encore {0} lettres égarées : bats des ennemis pour en trouver d'autres.",
 "The shield is up: answer {0} cards to wake the Waystone.":"Le bouclier est levé : réponds à {0} cartes pour réveiller la Pierre du Chemin.",
 "The shield is up: answer a card to open the satchel.":"Le bouclier est levé : réponds à une carte pour ouvrir la besace.",
 "Waystone: {0} of {1} cards":"Pierre du Chemin : {0} cartes sur {1}",

@@ -189,3 +189,4 @@ c3aa1ab8	Tots els caminants en porten una de lligada. Mai no saps cap on és cas
 6867e600	Relíquia
 253938ab	Tot el que han trobat les teves partides
 9cb9c18c	{0}% amb 1 còpia, {1}% amb 2, {2}% amb 3
+48490d75	Calen {0} lletres soltes més: venç enemics per trobar-ne més.

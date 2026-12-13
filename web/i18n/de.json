@@ -3738,7 +3738,7 @@
 "The run ends here.":"Der Lauf endet hier.",
 "{0} real cards answered · {1} foes beaten · {2} loose letters left":"{0} echte Karten beantwortet · {1} Gegner besiegt · {2} lose Buchstaben übrig",
 "Items this run (they stay in the run; the Item book remembers them):":"Gegenstände in diesem Lauf (sie bleiben im Lauf; das Gegenstandsbuch merkt sie sich):",
-"{0} loose letters needed: beat foes to find more.":"{0} lose Buchstaben nötig: Besiege Gegner, um mehr zu finden.",
+"{0} more loose letters needed: beat foes to find more.":"Noch {0} lose Buchstaben nötig: Besiege Gegner, um mehr zu finden.",
 "The shield is up: answer {0} cards to wake the Waystone.":"Der Schild ist aktiv: Beantworte {0} Karten, um den Wegstein zu wecken.",
 "The shield is up: answer a card to open the satchel.":"Der Schild ist aktiv: Beantworte eine Karte, um die Tasche zu öffnen.",
 "Waystone: {0} of {1} cards":"Wegstein: {0} von {1} Karten",

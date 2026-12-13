@@ -3738,7 +3738,7 @@
 "The run ends here.":"冒険はここで終わりです。",
 "{0} real cards answered · {1} foes beaten · {2} loose letters left":"答えたカード {0}枚 · 倒した敵 {1}体 · 残りのこぼれ文字 {2}個",
 "Items this run (they stay in the run; the Item book remembers them):":"この冒険のアイテム（冒険の中だけで使えます。アイテム図鑑には記録されます）：",
-"{0} loose letters needed: beat foes to find more.":"こぼれ文字が{0}個必要です。敵を倒して集めましょう。",
+"{0} more loose letters needed: beat foes to find more.":"こぼれ文字があと{0}個必要です。敵を倒して集めましょう。",
 "The shield is up: answer {0} cards to wake the Waystone.":"シールド展開中：カードに{0}枚答えると道しるべ石が目覚めます。",
 "The shield is up: answer a card to open the satchel.":"シールド展開中：カードに1枚答えると小袋が開きます。",
 "Waystone: {0} of {1} cards":"道しるべ石：{0} / {1}枚",
