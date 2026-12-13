@@ -30635,18 +30635,18 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "33c4f2e1",
-  "k": "Gym reward: {0} coins and {1} XP",
+  "id": "3bf24fa4",
+  "k": "Champion reward: {0} coins and {1} XP",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "392ab177",
-  "k": "{0}'s gym is open now.",
+  "id": "01fff273",
+  "k": "You can face {0} now.",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "d33ad395",
-  "k": "You have beaten every gym leader.",
+  "id": "0ef39e0c",
+  "k": "You have beaten every champion.",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -30940,8 +30940,8 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "c131e1d6",
-  "k": "The leader's creature",
+  "id": "bd9efeb8",
+  "k": "The champion's creature",
   "f": "web/js/game/livebattle-ui.js"
  },
  {

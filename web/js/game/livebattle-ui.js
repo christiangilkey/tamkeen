@@ -157,8 +157,8 @@ function gymLines(gym) {
   const name = (l) => l.name; // a name, the same in every language
   return [
     `${icon("trophy")} ${t("You beat {0}, the {1}!", name(leader), t(leader.title))}`,
-    `${icon("coin")} ${t("Gym reward: {0} coins and {1} XP", String(gym.coins), String(gym.xp))}`,
-    next ? `${icon("arrow")} ${t("{0}'s gym is open now.", name(next))}` : `${icon("star")} ${t("You have beaten every gym leader.")}`,
+    `${icon("coin")} ${t("Champion reward: {0} coins and {1} XP", String(gym.coins), String(gym.xp))}`,
+    next ? `${icon("arrow")} ${t("You can face {0} now.", name(next))}` : `${icon("star")} ${t("You have beaten every champion.")}`,
   ];
 }
 
@@ -2111,7 +2111,7 @@ export function runLiveBattle(setup, vocab) {
     clearTimeout(bannerTimer);
     bannerTimer = setTimeout(() => { el2.hidden = true; }, ms);
   }
-  const whose = (side) => (side === "me" ? t("Your creature") : setup.mode === "wild" ? t("The wild creature") : setup.mode === "gym" ? t("The leader's creature") : t("Your rival's creature"));
+  const whose = (side) => (side === "me" ? t("Your creature") : setup.mode === "wild" ? t("The wild creature") : setup.mode === "gym" ? t("The champion's creature") : t("Your rival's creature"));
   function show(events) {
     for (const ev of events || []) {
       const x = ev.x ?? 0, y = ev.y ?? 0;
