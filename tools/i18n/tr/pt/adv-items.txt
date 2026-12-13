@@ -190,3 +190,7 @@ c3aa1ab8	Todo Andarilho leva uma amarrada. Nunca se sabe para que lado fica a ca
 253938ab	Tudo o que as tuas expedições encontraram
 9cb9c18c	{0}% com 1 cópia, {1}% com 2, {2}% com 3
 48490d75	Você precisa de mais {0} letras soltas: vença inimigos para achar mais.
+d5f1dbd7	Seu 1 item
+216b5819	Seus {0} itens
+dfe979dd	Ainda sem itens: abra bolsas e baús para achar alguns.
+2abcb6db	Ver seus itens

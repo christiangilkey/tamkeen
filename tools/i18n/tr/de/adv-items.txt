@@ -190,3 +190,7 @@ c3aa1ab8	Jeder Fahrende bindet sich eins um. Man weiß nie, wo es nach Hause geh
 253938ab	Alles, was deine Läufe gefunden haben
 9cb9c18c	{0} % mit 1 Exemplar, {1} % mit 2, {2} % mit 3
 48490d75	Noch {0} lose Buchstaben nötig: Besiege Gegner, um mehr zu finden.
+d5f1dbd7	Dein 1 Gegenstand
+216b5819	Deine {0} Gegenstände
+dfe979dd	Noch keine Gegenstände: Öffne Beutel und Truhen, um welche zu finden.
+2abcb6db	Deine Gegenstände zeigen

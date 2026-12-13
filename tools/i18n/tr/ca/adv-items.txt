@@ -190,3 +190,7 @@ c3aa1ab8	Tots els caminants en porten una de lligada. Mai no saps cap on és cas
 253938ab	Tot el que han trobat les teves partides
 9cb9c18c	{0}% amb 1 còpia, {1}% amb 2, {2}% amb 3
 48490d75	Calen {0} lletres soltes més: venç enemics per trobar-ne més.
+d5f1dbd7	El teu 1 objecte
+216b5819	Els teus {0} objectes
+dfe979dd	Encara no tens objectes: obre sarrons i cofres per trobar-ne.
+2abcb6db	Mostra els teus objectes

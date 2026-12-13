@@ -190,3 +190,7 @@ c3aa1ab8	Ang matag magpapanaw adunay gihigot nga usa. Dili nimo mahibal-an kon a
 253938ab	Tanan nga nakit-an sa imong mga biyahe
 9cb9c18c	{0}% kon 1 ka kopya, {1}% kon 2, {2}% kon 3
 48490d75	Kinahanglan pa og {0} ka nagkatag nga letra: pildiha ang mga kaaway aron makakita og dugang.
+d5f1dbd7	Imong 1 ka butang
+216b5819	Imong {0} ka butang
+dfe979dd	Wala pay butang: ablihi ang mga bag ug baul aron makakita.
+2abcb6db	Ipakita ang imong mga butang

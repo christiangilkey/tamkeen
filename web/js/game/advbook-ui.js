@@ -62,6 +62,7 @@ const RELIC_COLOUR = "var(--teal)";
  * round stand-in with the name's first letter.
  */
 export function itemPic(id, big = false, state = "found") {
+  addStyle(); // (its frame and stand-in need the book's styles, also when only the picture is used: the run's bag)
   const tier = state === "unknown" ? "unknown" : tierOf(id);
   const px = big ? 32 : 16, fr = big ? 40 : 20;
   const box = h(`<span class="ab-pic${big ? " big" : ""} ${state}" style="width:${fr}px;height:${fr}px"></span>`);

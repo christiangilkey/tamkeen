@@ -2556,6 +2556,14 @@ export function runLiveBattle(setup, vocab) {
   // "shown" again kept the battle frozen with the app in front, game/away.js)
   let pausedBy = 0; // how many things hold the battle still (the pause box, the leave box)
   const paused = () => pausedBy > 0;
+  // (another box may hold the battle still too: the Adventure bag, advbag-ui.js; returns its let-go, or null when the
+  // battle can't hold: over, a question up, or against a person)
+  el.lbHold = () => {
+    if (b.over || closed || b.quiz || (NET && !ADV)) return null;
+    pausedBy++;
+    let on = true;
+    return () => { if (on) { on = false; pausedBy--; } };
+  };
   async function pause(help = false) {
     if (b.over || closed || pausedBy || b.quiz) return; // (a question can't be paused: its seconds are the point)
     if (NET) { if (!help) leave(); return; } // (a battle against a person can't be paused: Escape asks about leaving)
