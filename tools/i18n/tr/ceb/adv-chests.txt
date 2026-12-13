@@ -54,6 +54,4 @@ eb28fcca	Agi niining dalana · {0}
 ddb2d519	Agi sa pultahan
 d81d053a	Mitungha ang sunod nga mga dalan, uban ang usa ka selyadong pultahan. Sulod sa usa.
 63b8945d	Mitungha ang sunod nga mga dalan. Sulod sa usa.
-3f4059f4	Padulong sa {0}
 0b2abc27	Ipabilin kining mga pulong
-2df5b85e	Ipabilin ang imong mga pulong para sa sunod nga dapit, o ilisan aron makaila og daghan pa.

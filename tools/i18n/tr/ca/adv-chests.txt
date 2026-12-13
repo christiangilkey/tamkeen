@@ -54,6 +54,4 @@ eb28fcca	Agafa aquest camí · {0}
 ddb2d519	Per la porta
 d81d053a	S'alcen els camins següents, amb una porta segellada entre ells. Entra'n en un.
 63b8945d	S'alcen els camins següents. Entra'n en un.
-3f4059f4	Cap a {0}
 0b2abc27	Mantén aquestes paraules
-2df5b85e	Mantén les paraules per a la zona següent, o canvia-les per trobar-ne més.

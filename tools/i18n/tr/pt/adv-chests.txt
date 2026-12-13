@@ -54,6 +54,4 @@ eb28fcca	Seguir este caminho · {0}
 ddb2d519	Pela porta
 d81d053a	Os próximos caminhos se erguem, com uma porta selada entre eles. Entre em um.
 63b8945d	Os próximos caminhos se erguem. Entre em um.
-3f4059f4	Rumo a {0}
 0b2abc27	Manter estas palavras
-2df5b85e	Mantenha suas palavras para a próxima área, ou troque-as para conhecer mais.

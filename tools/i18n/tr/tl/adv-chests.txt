@@ -54,6 +54,4 @@ eb28fcca	Dumaan sa daang ito · {0}
 ddb2d519	Sa pinto
 d81d053a	Umaangat ang mga susunod na daan, may selyadong pinto sa gitna nila. Pumasok sa isa.
 63b8945d	Umaangat ang mga susunod na daan. Pumasok sa isa.
-3f4059f4	Patungo sa {0}
 0b2abc27	Panatilihin ang mga salitang ito
-2df5b85e	Panatilihin ang mga salita mo para sa susunod na lugar, o palitan para makakilala ng mas marami.

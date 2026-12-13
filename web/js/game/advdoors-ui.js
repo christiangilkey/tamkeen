@@ -246,29 +246,40 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
   return { close };
 }
 
-/** After a door in the world, before the next area (the owner's decision 18, 2026-12-12: set the words for the next
- * area, to go through more of them in a run): one quick sheet. "Keep these words" is the main button, so a tap goes
- * straight on; "Switch your words?" opens the Game words choice (battle-ui openWordChoice), and the next area asks
- * the words picked there; "Stop for now" leaves the run saved, the next area first when it carries on. Closing the
- * sheet keeps the words. One of keep, change or rest runs, once. */
-export function wordsBetween(area, { keep = () => {}, change = () => {}, rest = () => {} } = {}) {
+/** As the player steps through a door in the world (or the sealed door, its cards answered), before the next area
+ * loads: the game's own word choice for that area (the owner's decision 18, 2026-12-12, and his correction: "the
+ * in-game Game words picker … game-coded like our current game screens"). The gold-rimmed game popup in the pixel font
+ * (`.gs-game`), titled "Words for <area>": the four sources of Game words as rows, the one in use ticked (battle-ui
+ * wordModePicker; a tap picks another, at once), what the pick means (Questions from · Strength · Words due), then
+ * "Keep these words", the big button, that starts the area ("Use these words" once another is picked), and a small
+ * "Stop for now" (the run is saved at that area already). `go(vocab)` gets the words loaded here, with the ones due
+ * marked, so the area asks the pick; `rest()` stops. Returns the popup. */
+export function wordsBetween(area, { go = () => {}, rest = () => {} } = {}) {
   let done = false;
+  let vocab = null;
+  const m = openModal({ title: t("Words for {0}", t((AR.AREAS[area] || AR.AREAS.willow).name)), cls: "gs-game adv-words-back", canClose: false });
+  const wait = h(`<p class="gs-state muted" dir="auto"></p>`);
+  wait.textContent = t("Loading your words…");
+  const start = h(`<button type="button" class="primary gs-wide adv-words-go" dir="auto"></button>`);
+  start.textContent = t("Keep these words");
+  const stop = h(`<button type="button" class="adv-words-stop" dir="auto"></button>`);
+  stop.textContent = t("Stop for now");
   const once = (fn) => () => { if (done) return; done = true; m.close(); fn(); };
-  const m = openModal({ title: t("On to {0}", t((AR.AREAS[area] || AR.AREAS.willow).name)), onClose: () => { if (!done) { done = true; keep(); } } });
-  const line = h(`<p class="muted" dir="auto"></p>`);
-  line.textContent = t("Keep your words for the next area, or switch them to meet more.");
-  const go = h(`<button type="button" class="primary gs-wide" dir="auto"></button>`);
-  go.textContent = t("Keep these words");
-  go.onclick = once(keep);
-  const sw = h(`<button type="button" class="gs-wide" dir="auto"></button>`);
-  sw.textContent = t("Switch your words?");
-  sw.onclick = once(change);
-  const st = h(`<button type="button" class="link" dir="auto"></button>`);
-  st.textContent = t("Stop for now");
-  st.onclick = once(rest);
-  const col = h(`<div style="display: flex; flex-direction: column; align-items: stretch; gap: var(--s-12);"></div>`);
-  col.append(line, go, sw, st);
-  m.body.append(col);
-  go.focus();
+  start.onclick = once(() => go(vocab));
+  stop.onclick = once(rest);
+  m.body.append(wait, start, stop);
+  start.focus({ preventScroll: true });
+  (async () => {
+    const [B, { getGame }, { api }, { sortFolders }] = await Promise.all([import("./battle-ui.js"), import("./game.js"), import("../app.js"), import("../review/vocabedit.js")]);
+    const game = getGame();
+    const words = await B.loadWords(game);
+    let folders = [];
+    try { folders = sortFolders(await api("/vocab/folders")); } catch { /* no folders to show */ }
+    if (done || !wait.isConnected) return;
+    vocab = words;
+    const changed = () => { start.textContent = t("Use these words"); };
+    // (each row's own Play is left out here: the big button starts the area; picker rows: prototype word_play's look)
+    wait.replaceWith(B.wordModePicker(game, changed, { vocab, folders, play: () => {} }));
+  })().catch(() => { if (wait.isConnected) wait.textContent = t("Your words couldn't be loaded. Try again."); });
   return m;
 }

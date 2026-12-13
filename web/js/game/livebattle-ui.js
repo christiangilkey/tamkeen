@@ -2616,6 +2616,9 @@ export function runLiveBattle(setup, vocab) {
     import("./friends-game.js").then((m) => m.publishNow(true));
     sfx(result.won ? "jackpot" : "surprise");
     for (const id of pay.badges) badgeToast(id);
+    // (Adventure: walked through a door in the world, no end card: on at once, the next area's words first; the owner's
+    // decision 18, adventure-ui.js `through`)
+    if (ADV && NET.through && NET.through()) { NET.finish(result.won, null); close(); (setup.again || openBattleMenu)(); return; }
     const answers = b.answers || { right: 0, wrong: 0 };
     const lines = [
       `+${pay.xp} XP${pay.coins ? ` · ${icon("coin")} ${pay.coins} coins` : ""}`,

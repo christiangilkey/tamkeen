@@ -159,17 +159,14 @@ async function playArea(vocab, run) {
     again: () => (run.stage === "doors" ? chooseDoor(vocab, run) : run.stage === "area" ? (wentBy ? wordsNext(vocab, run) : playArea(vocab, run)) : startAdventure(vocab)) }, vocab); // ("area": through a door in the world)
 }
 
-/** Through a door in the world, before the next area (the owner's decision 18): keep the words with one tap, or switch
- * them (Game words), and the next area asks the words picked; stopping leaves the run saved at that area. */
+/** Stepping through a door in the world, before the next area loads (no end card: `through` below): the words for
+ * that area (the owner's decision 18 and his correction, advdoors-ui wordsBetween), kept with one tap or picked anew;
+ * the area asks the words loaded there. Stopping leaves the run saved at that area. */
 export async function wordsNext(vocab, run) { // (exported for the phone checks)
   wentBy = null;
   const { wordsBetween } = await import("./advdoors-ui.js");
   wordsBetween(run.area, {
-    keep: () => playArea(vocab, run),
-    change: async () => {
-      const B = await import("./battle-ui.js");
-      B.openWordChoice({ closed: async () => { let v = vocab; try { v = await B.loadWords(getGame()); } catch { /* the words as they were */ } playArea(v, run); } });
-    },
+    go: (v) => playArea(v || vocab, run),
     rest: () => toast(t(L.SAVED_LINE)), // (saved already, at the next area: record)
   });
 }
@@ -267,6 +264,9 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       if (lines) summary(a, lines);
     },
     stop: () => { if (hud) hud.stop(); },
+    /** Walked through a door in the world (or the sealed door, its cards answered): no end card, on to the words for
+     * the next area at once (the owner's correction to decision 18). The area is recorded here. */
+    through: () => { record(); return !!(run && run.stage === "area" && wentBy); },
     /** The end card's first button: on to the doors while the run goes on, else a new run. */
     againLabel: () => (run && run.stage === "doors" ? t("On to the doors") : run && run.stage === "area" ? (wentBy === "road" ? t("Through the door") : t("Through the sealed door")) : t("New run")),
     drawer: (opts) => advDrawer({ ...opts, foes: a ? AB.foeKinds(a) : null }),

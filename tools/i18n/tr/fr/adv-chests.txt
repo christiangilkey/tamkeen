@@ -54,6 +54,4 @@ eb28fcca	Prendre cette route · {0}
 ddb2d519	Par la porte
 d81d053a	Les routes suivantes se dressent, une porte scellée parmi elles. Entre dans l'une d'elles.
 63b8945d	Les routes suivantes se dressent. Entre dans l'une d'elles.
-3f4059f4	En route vers {0}
 0b2abc27	Garder ces mots
-2df5b85e	Garde tes mots pour la zone suivante, ou change-les pour en rencontrer d'autres.

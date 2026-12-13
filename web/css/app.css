@@ -4288,6 +4288,12 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .wp-play { flex: none; display: inline-flex; align-items: center; gap: var(--s-8); min-height: 40px; padding: 0 var(--s-16); border: 0;
   border-radius: var(--r-s); background: var(--teal); color: var(--teal-ink); font-size: var(--fs-14); font-weight: 700; }
 .wp-play:hover:not(:disabled) { background: var(--teal); filter: brightness(1.08); }
+/* Adventure: the words for the next area as a door in the world is walked through (advdoors-ui.js wordsBetween; the
+   owner's decision 18 and his correction): these rows in the game's gold-rimmed popup (.gs-game), without each row's
+   Play (the big "Keep these words" starts the area) or the line about battles and fishing; "Stop for now" small, under it. */
+.adv-words-back .wp-play, .adv-words-back .wp > .wp-note:last-child { display: none; }
+.adv-words-back .modal-body { display: flex; flex-direction: column; gap: var(--s-12); }
+.adv-words-stop, .adv-words-stop:hover:not(:disabled) { align-self: center; min-height: 44px; padding: 0 var(--s-16); border: 0; background: none; color: var(--ink-2); font-weight: 600; }
 .wp-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8) var(--s-32); margin: 0; text-align: center; }
 .wp-facts > div { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
 .wp-facts dt { font-size: var(--fs-12); color: var(--ink-2); }

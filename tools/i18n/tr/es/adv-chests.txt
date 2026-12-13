@@ -54,6 +54,4 @@ eb28fcca	Tomar este camino · {0}
 ddb2d519	Por la puerta
 d81d053a	Se alzan los siguientes caminos, con una puerta sellada entre ellos. Entra en uno.
 63b8945d	Se alzan los siguientes caminos. Entra en uno.
-3f4059f4	Hacia {0}
 0b2abc27	Mantener estas palabras
-2df5b85e	Mantén tus palabras para la siguiente zona, o cámbialas para conocer más.
