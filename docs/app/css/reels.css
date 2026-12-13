@@ -61,19 +61,8 @@
 .reel-logline .who { flex: none; font-weight: 600; }
 .reel-logline .what { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .reel-logline .why { flex: none; }
-.reel-listhead { display: flex; align-items: center; gap: var(--s-12); margin: var(--s-8) 0 var(--s-8); }
-.reel-listhead h2 { margin: 0; flex: 1; font-size: var(--fs-20); }
-.reel-listhead .n { font-size: var(--fs-14); font-weight: 600; color: var(--ink-2); }
-.reel-row { grid-template-columns: 54px minmax(0, 1fr) auto; }
-.reel-row img, .reel-row .ph { width: 54px; height: 72px; border-radius: var(--r-s); object-fit: cover; }
-.reel-row .ph { display: grid; place-items: center; color: var(--ink-2); }
-@media (max-width: 860px) {
-  /* Phone: picture and title side by side, Watch and Delete on a line under them. (The Library's own
-     rows have a tick box first; these don't, so they need their own columns.) */
-  .reel-row { grid-template-columns: 54px minmax(0, 1fr); row-gap: var(--s-8); }
-  .reel-row .status { grid-column: 1 / -1; min-width: 0; align-items: stretch; }
-  .reel-row .status .row { justify-content: flex-end; }
-}
+/* The way to the reels you have (listed in Content's Reels tab, not here). */
+.reel-yours { display: flex; justify-content: center; margin: var(--s-12) 0; }
 
 /* ---------- the reel player ---------- */
 .reelplay { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--media-black); color: var(--media-ink); }

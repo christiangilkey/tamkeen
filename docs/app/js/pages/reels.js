@@ -34,13 +34,10 @@ import { actionHeld, buttonsMenu, controllerArea } from "../gamepad.js";
 import { wordCursor } from "../padcursor.js";
 import { pageGuide } from "../components/tour.js";
 import { playerSteps } from "../components/guideart.js";
-import { atEnd, markWatched, watchedIds, watchedPill } from "../watched.js";
-import { DEFAULT_CHOICE, arrange } from "../libsort.js";
-import { allProgress } from "../progress.js";
-import { arrowButtons, dictationButton, dictationOn, dictationPanel } from "../components/dictation.js";
-import { pieceWords, sentencesFromWords, wordNear, wordUnits } from "../dictation.js";
+import { atEnd, markWatched, watchedIds } from "../watched.js";
+import { arrowButtons, dictationButton, dictationOn, dictationPanel, realWords } from "../components/dictation.js";
+import { sentencesFromWords, wordUnits } from "../dictation.js";
 import { favButton } from "../components/favbutton.js";
-import { holdMenu } from "../components/itemmenu.js";
 
 export const REEL_TYPE = "video/instagram";
 export const REELS_FEED = "local:reels";
@@ -102,8 +99,21 @@ async function loadReels() {
   return data.items.filter((ep) => ep.status === "done").reverse();
 }
 
+/** The one list of the user's reels: Content's Reels tab (library.js), with watched and not watched. Every way out of
+ * the reel player goes there (the owner, 2026-12-13), not to the Add reels page. */
+export const YOUR_REELS = "#/library?show=reels";
+let leftPlayerAt = 0; // when the reel player last closed
+
+/** True when the Add reels page is being opened straight out of the reel player (back from an old history entry, or
+ * a link that still says #/reels): that is a way out of the player, so it goes to Content's Reels tab instead. */
+export function cameFromPlayer(closedAt, now = Date.now()) {
+  return closedAt > 0 && now - closedAt < 1500;
+}
+
 export async function render(view, params) {
-  return params.play ? renderPlayer(view, params) : renderList(view);
+  if (params.play) return renderPlayer(view, params);
+  if (cameFromPlayer(leftPlayerAt)) { leftPlayerAt = 0; location.replace(YOUR_REELS); return undefined; }
+  return renderList(view);
 }
 
 // ------------------------------------------------------------------------------------- the list
@@ -127,11 +137,7 @@ async function renderList(view) {
         </div>
       </div>
       <div id="reel-get"></div>
-      <div class="reel-listhead">
-        <h2>Your reels <span class="n" id="reel-count"></span></h2>
-        <a class="btn primary" id="reel-watch" hidden>▶ Watch</a>
-      </div>
-      <div class="episodes" id="reel-list"></div>
+      <div class="reel-yours"><a class="btn ghost" id="reel-yours" href="${YOUR_REELS}">Your reels</a></div>
     </div>`));
   const $ = (sel) => view.querySelector(sel);
   pageGuide("reels", view.querySelector(".reels"), [
@@ -139,8 +145,7 @@ async function renderList(view) {
     { target: ".reel-picks", title: "Tick the reels you want", text: "Tick the reels to add. One that didn't work last time can be ticked again." },
     { target: "#reel-link", title: "Or paste a link", text: "Paste an Instagram reel's link to add just that reel." },
     { target: "#reel-find-tip", title: "Finding reels", text: "Find reels on Instagram: search for something in the language you're learning and save the reels you like to a collection. Then choose it here." },
-    { target: "#reel-list", title: "Your reels", text: "The reels you have. Watch plays one with its words underneath; tap any word to see what it means." },
-    { target: "#reel-watch", title: "Watch them all", text: "Play your reels one after another." },
+    { target: "#reel-yours", title: "Your reels", text: "The reels you have are in Content's Reels tab, with what you've watched and what you haven't. Watch them from there." },
   ]); // the "?" in the top bar
   let info = null;
   let poll = 0;
@@ -152,50 +157,13 @@ async function renderList(view) {
   let askedForCollections = false;
   const loadSaved = async () => { try { saved = await api("/reels/saved"); } catch { /* keep what we had */ } };
 
-  async function drawList() {
-    const reels = await loadReels();
-    const seen = watchedIds(); // the reels watched to the end on this device (watched.js)
-    const list = $("#reel-list");
-    list.innerHTML = "";
-    $("#reel-count").textContent = reels.length || "";
-    const first = reels.find((ep) => !seen.has(String(ep.id))) || reels[0];
-    const watch = $("#reel-watch");
-    watch.hidden = !reels.length;
-    if (first) {
-      watch.href = `#/reels/play?at=${first.id}`;
-      watch.textContent = seen.has(String(first.id)) ? "▶ Watch again from the start" : reels.some((ep) => seen.has(String(ep.id))) ? "▶ Carry on watching" : "▶ Watch";
-    }
-    if (!reels.length) {
-      list.append(h(`<div class="empty">${info && info.web
-        ? "No reels yet. Paste a reel's link above, or add reels in the Tamkeen app: they arrive here after a sync."
-        : phone && info && info.available
-        ? "No reels yet. Save reels you like on Instagram, then choose that collection above and tick the reels you want."
-        : phone
-        ? "No reels yet. Reels you add in Tamkeen on your computer arrive here the next time both sync."
-        : "No reels yet. Save reels you like on Instagram, then choose that collection above and tick the reels you want."}</div>`));
-      return;
-    }
-    // In the Library's order (libsort.js): reels not watched yet first, newest first, and the watched ones at the bottom
-    // (the owner: "after watching a reel, it should be sent to the bottom of the list").
-    const progress = new Map(allProgress().map((p) => [String(p.id), p]));
-    for (const ep of arrange(reels, DEFAULT_CHOICE, progress, seen)) {
-      const pic = ep.image ? `<img src="${esc(ep.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<div class="ph">${icon("video", 22)}</div>`;
-      // Watched to the end: "Watched" in the brand's purple at the top right of its picture.
-      const row = h(`<div class="ep reel-row">
-        ${seen.has(String(ep.id)) ? `<span class="thumb">${pic}${watchedPill()}</span>` : pic}
-        <div class="info"><div class="title" dir="auto"><a href="#/reels/play?at=${ep.id}"></a></div>
-          <div class="sub">@${esc(ep.description || "")}${ep.duration ? ` · ${ep.duration < 60 ? `${Math.round(ep.duration)} s` : fmtDuration(ep.duration)}` : ""}${needsSignIn(ep) ? " · plays when signed in to Instagram" : ""}</div></div>
-        <div class="status"><div class="row"><a class="btn primary" href="#/reels/play?at=${ep.id}">Watch</a>
-          <button type="button" class="ghost danger">Delete</button></div></div>
-      </div>`);
-      row.querySelector(".title a").textContent = ep.title;
-      row.querySelector("img")?.addEventListener("error", (e) => { e.target.replaceWith(h(`<div class="ph">${icon("video", 22)}</div>`)); });
-      row.querySelector("button").onclick = async () => {
-        try { await api(`/episodes/${ep.id}`, { method: "DELETE" }); row.remove(); } catch (e) { toast(e.message, { error: true }); }
-      };
-      holdMenu(row, () => ep, { onChange: drawList, onDelete: () => row.querySelector("button.danger").click() }); // press and hold (or right-click): Mark as watched… (prototype mark_watched)
-      list.append(row);
-    }
+  // No list of reels here (the owner, 2026-12-13: one list, Content's Reels tab, with its watched and not watched):
+  // only how many there are, on the way to that list.
+  async function drawCount() {
+    let n = 0;
+    try { n = (await loadReels()).length; } catch { /* the plain label */ }
+    const link = $("#reel-yours");
+    if (link) link.textContent = n ? `Your reels (${n}) →` : "Your reels →";
   }
 
   // ----- getting reels: from the user's Instagram saves, or a pasted link (the app on the computer and the phone) -----
@@ -412,7 +380,7 @@ async function renderList(view) {
     const scrolled = view.querySelector(".reel-picks")?.scrollTop || 0;
     drawGet();
     if (scrolled && view.querySelector(".reel-picks")) view.querySelector(".reel-picks").scrollTop = scrolled;
-    if (st.kept !== lastKept || (was && !st.running)) { lastKept = st.kept; drawList(); }
+    if (st.kept !== lastKept || (was && !st.running)) { lastKept = st.kept; drawCount(); }
     if (was && !st.running) {
       choosing = "";
       picked.clear(); // what was ticked has been dealt with
@@ -428,7 +396,7 @@ async function renderList(view) {
     }, 3000);
   }
   const offReels = on("reels", onStatus);
-  const offFeeds = on("feeds", () => drawList());
+  const offFeeds = on("feeds", () => drawCount());
   // The other device's collections arrived with the library sync: show its list (and its choice).
   const offCollections = on("reels_collections", () => {
     if (!info || !info.available || (info.status && info.status.running)) return;
@@ -445,7 +413,7 @@ async function renderList(view) {
   try { info = await api("/reels"); } catch { info = { available: false }; }
   if (info.available) await loadSaved();
   drawGet();
-  await drawList();
+  await drawCount();
   if (info.status && info.status.running) watchBatch();
   return () => { offReels(); offFeeds(); offCollections(); offSignedIn(); clearInterval(poll); };
 }
@@ -459,13 +427,16 @@ async function renderPlayer(view, { query }) {
   const chosen = only.map((id) => everyReel.find((ep) => String(ep.id) === id)).filter(Boolean);
   const reels = chosen.length ? chosen : everyReel;
   const onlyParam = chosen.length ? `&only=${chosen.map((ep) => ep.id).join(",")}` : "";
-  if (!reels.length) { location.hash = "#/reels"; return undefined; }
-  let index = Math.max(0, reels.findIndex((ep) => String(ep.id) === String(query.get("at"))));
+  if (!reels.length) { location.replace("#/reels"); return undefined; } // (no reels yet: the page to add some)
+  // A reel asked for by its id; with none ("▶ Watch all" in Content), the first not watched yet, so it carries on.
+  const seenBefore = watchedIds();
+  const asked = reels.findIndex((ep) => String(ep.id) === String(query.get("at")));
+  let index = asked >= 0 ? asked : Math.max(0, reels.findIndex((ep) => !seenBefore.has(String(ep.id))));
 
   view.append(h(`
     <div class="reelplay">
       <div class="reel-top">
-        <a class="btn ghost" href="${chosen.length && chosen[0].feed_id ? `#/feed/${chosen[0].feed_id}` : "#/reels"}" title="Back to the list">←</a>
+        <a class="btn ghost" href="${YOUR_REELS}" title="Back to your reels">←</a>
         <div class="reel-title"><span id="reel-n"></span> <span class="muted" id="reel-who"></span></div>
         <button type="button" class="ghost" id="reel-prev" title="Previous reel">‹</button>
         <button type="button" class="ghost" id="reel-next" title="Next reel">›</button>
@@ -604,20 +575,16 @@ async function renderPlayer(view, { query }) {
       end: reels.length > 1 ? { label: "Next reel", run: () => show(index + 1) } : null,
       // What was said, once checked: a tap on one of its words opens the popup (the owner, 2026-11-20), on the reel's
       // page, since the words bar it lives in is put away while typing.
-      onReal: (realEl, u) => {
-        realEl.onclick = (e) => {
-          const w = e.target.closest("[data-p]");
-          if (!w || cur !== reel) return;
-          const parts = u.parts || [u];
-          const map = pieceWords(u, reel.texts, reel.lang);
-          let i = map ? map[Number(w.dataset.p)] : -1;
-          if (!Number.isInteger(i) || i < 0) i = wordNear(w.textContent, reel.texts, parts[0].first ?? 0, parts[parts.length - 1].last ?? reel.texts.length - 1, reel.lang);
-          if (i < 0) return;
+      // Coloured as the reel's own words, and a drag across several looks the phrase up (the owner, 2026-12-13).
+      onReal: (realEl, u) => realWords(realEl, u, {
+        texts: reel.texts, lang: reel.lang, seen: cur === reel ? seen : null,
+        onPick: (i, j, w) => {
+          if (cur !== reel) return;
           const host = view.querySelector(".reelplay");
           if (getComputedStyle(host).position === "static") host.style.position = "relative"; // (it is placed in it)
-          define(i, i, { host, anchor: w });
-        };
-      },
+          define(i, j, { host, anchor: w });
+        },
+      }),
       onClose: () => {
         bubble.hide();
         dict = null;
@@ -1062,6 +1029,7 @@ async function renderPlayer(view, { query }) {
   await show(index);
   return () => {
     disposed = true;
+    leftPlayerAt = Date.now(); // (see cameFromPlayer)
     if (dict) dict.close();
     offPad();
     offVowels();

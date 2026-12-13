@@ -14,6 +14,14 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.94.0 — 2026-12-13
+
+- **Changed:** **Type what you hear reads like the transcript.** After you check a sentence, its words take the same colours as in the transcript, and you can drag across words to look up a whole phrase. The keyboard no longer pops up by itself: tap the box when you are ready to type.
+- **Changed:** **Your reels live in Content › Reels.** The Add reels page is now just for adding reels. The reels you have are in Content › Reels, and leaving a reel takes you back there. Watch all starts at the first reel you haven't watched.
+- **Changed:** **Raid bosses are a little tougher again.** After last release's halving, every raid boss now has about 30% more health, so a raid takes about two minutes with friends. Their attacks hit as hard as before.
+- **Fixed:** **Raid word stones light when you answer right.** When the fog shields a raid boss, your own right answers at a word stone said "The stone lights up!" but lit nothing, so only helpers or friends could break the shield. Now your answers light the stones, and a gold ring on the ground marks each dark stone, glowing while you stand in it.
+- **Fixed:** In fishing, the creature no longer flickers: the rod is drawn steadily.
+
 ## v0.93.0 — 2026-12-12
 
 - **New:** **See every item you carry in Adventure.** Tap the line over the map (fog, foe level, loose letters and item icons) and a box opens with every item you have this run: its picture, how many you hold and what it does. The battle waits while the box is open.

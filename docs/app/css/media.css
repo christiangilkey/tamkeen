@@ -764,6 +764,14 @@ button.ghost.dict-slow.on, button.ghost.dict-slow.on:hover { background: var(--t
 /* A word of what was said, once checked: one tap opens the word popup, as in the transcript. */
 .dict-real.dict-tap [data-p] { cursor: pointer; }
 .dict-real.dict-tap [data-p]:hover { text-decoration: underline; text-underline-offset: .25em; }
+/* Its words in the transcript's colours (components/dictation.js realWords, the owner 2026-12-13): new in plum, a word
+   in your cards by its step (app.css .w[data-cs]); a reel's panel is dark, so there the media's pair, as on its words
+   bar. A drag across several lights them with the transcript's phrase band. */
+.dict-real .w.new { color: var(--plum-600); }
+.dict-real .w[data-cs] { color: color-mix(in oklab, var(--cs-from) var(--cs-p), var(--cs-to)); }
+.reelplay .dict-real { --phrase: color-mix(in srgb, var(--teal) 45%, var(--media-black)); }
+.reelplay .dict-real .w.new, .reelplay .dict-real .w.phr.new { color: var(--media-new); }
+.reelplay .dict-real .w[data-cs] { --cs-from: var(--media-teal); --cs-to: var(--media-ink); }
 /* A reel: the popup for such a word sits on the reel's page (its words bar is put away), dark like the bar, and on
    a phone just above the controls (reels.js sets --dock-bottom). */
 .reelplay > .word-bubble { --surface: var(--media-2); --surface-2: var(--media-3); --ink: var(--media-ink); --ink-2: var(--media-ink-2); --line: var(--media-line);

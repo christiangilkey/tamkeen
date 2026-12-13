@@ -547,7 +547,9 @@ function shieldTick(b, events) {
     const q = own ? (b.ask ? b.ask("word_stone", p.inst) : null) : farQuestion();
     if (!q || !Array.isArray(q.options) || !q.options.length) { p.stoneWait = b.time + STONE_RETRY_S; continue; }
     const total = own ? LB.QUIZ_S : LB.QUIZ_S + LAG_S;
-    p.stone = { id: ++b.seq, stone: k, q, timeLeft: total, total };
+    // (`at`: which stone. Not "stone": raidlive.js marks a stone question with stone: true for the screen, which
+    // overwrote it, so a player's own right answers said "The stone lights up!" and lit nothing; seen 2026-12-13)
+    p.stone = { id: ++b.seq, at: k, q, timeLeft: total, total };
     b.quizzes[p.id] = { id: p.stone.id, move: "word_stone", role: "stone" };
     events.push({ kind: "quiz", player: p.id, role: "stone", stone: k, x: f.x, y: f.y });
   }
@@ -558,12 +560,12 @@ function settleStone(b, p, correct, choice) {
   delete b.quizzes[p.id];
   if (correct) p.dodged.right++; else p.dodged.wrong++;
   const f = LB.current(p.inst, "me");
-  const st = b.shield && b.shield.stones[s.stone];
+  const st = b.shield && b.shield.stones[s.at];
   const ev = [{ kind: "answer", player: p.id, role: "stone", move: "word_stone", uid: s.q.uid, correct, fast: false, choice, right: s.q.answer, x: f.x, y: f.y }];
-  if (!correct) { p.stoneWait = b.time + STONE_RETRY_S; ev.push({ kind: "stone-flicker", player: p.id, stone: s.stone, x: st ? st.x : f.x, y: st ? st.y : f.y }); return ev; }
+  if (!correct) { p.stoneWait = b.time + STONE_RETRY_S; ev.push({ kind: "stone-flicker", player: p.id, stone: s.at, x: st ? st.x : f.x, y: st ? st.y : f.y }); return ev; }
   if (!st || st.lit) return ev;
   st.lit = true;
-  ev.push({ kind: "stone-lit", player: p.id, stone: s.stone, x: st.x, y: st.y });
+  ev.push({ kind: "stone-lit", player: p.id, stone: s.at, x: st.x, y: st.y });
   if (b.shield.stones.every((x) => x.lit)) {
     b.shield = null;
     b.shieldDone = true;

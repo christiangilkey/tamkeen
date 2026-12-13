@@ -12,7 +12,7 @@ import { fullMap, inputName } from "../padmap.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
 import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
-import { BOSS_FX, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, bossMove, isBossMove, lookOf, raidBossName } from "./raid.js";
+import { BOSS_FX, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, STONE_R, bossMove, isBossMove, lookOf, raidBossName } from "./raid.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
@@ -736,7 +736,7 @@ export function runLiveBattle(setup, vocab) {
    * theirs), the aim, the target ring. */
   function drawMarks(now) {
     const pulse = 0.22 + 0.16 * Math.sin(now / 110);
-    if (RAID) { if (ADVDRAW) ADVDRAW.ground(v, now); drawFog(now); drawZones(now); }
+    if (RAID) { if (ADVDRAW) ADVDRAW.ground(v, now); drawFog(now); drawZones(now); drawStoneRings(now); }
     const moveEl = (side, id) => { const m = moveById(id); return m.own ? v[side].type : m.element || null; };
     for (const side of ["me", "foe"]) {
       const c = v[side].charging;
@@ -1218,6 +1218,26 @@ export function runLiveBattle(setup, vocab) {
         ctx.fillStyle = k === 0 ? "#fff6c8" : "#f6d860";
         ctx.fillRect(Math.round(x + Math.cos(a) * 16) - 1, Math.round(top + Math.sin(a) * 4) - 1, 3, 3);
       }
+    }
+  }
+  /** Where to stand to light a word stone: a gold ring on the ground round each dark one, the size of the spot that
+   * asks the word (STONE_R + 8, crowdbattle.js shieldTick), brighter and filled while my creature stands in it (the
+   * owner, 2026-12-13: "Fog shields show nothing when you stand by them"; the stone alone hid under the creature). */
+  function drawStoneRings(now) {
+    const me = v.me, r = STONE_R + 8;
+    for (const st of v.stones || []) {
+      if (st.lit) continue;
+      const inside = !!(me && !me.fainted && Math.hypot(me.x - st.x, me.y - st.y) <= r);
+      const pulse = 0.5 + 0.5 * Math.sin(now / 180);
+      ctx.save();
+      ctx.fillStyle = `rgba(249, 194, 43, ${inside ? 0.3 + 0.1 * pulse : 0.1 + 0.06 * pulse})`;
+      ctx.strokeStyle = `rgba(249, 194, 43, ${inside ? 0.95 : 0.55 + 0.3 * pulse})`;
+      ctx.lineWidth = inside ? 2 : 1.5;
+      ctx.beginPath();
+      ctx.arc(Math.round(st.x), Math.round(st.y), r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
   }
   /** A word stone: dark until a right answer lights it (game-art/boss/stone.png: unlit, lit). */
