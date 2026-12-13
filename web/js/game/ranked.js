@@ -28,6 +28,14 @@ export const NEW_GAMES = 10;
 export const SPREAD = 400;        // rating points that make a win ten times as likely
 export const WINDOW_STEPS = [[0, 100], [15, 200], [30, 400], [45, Infinity]]; // [seconds waited, +- points]
 export const GIVE_UP_S = 60;      // seconds in the queue before "No one found"
+export const PRACTICE_S = 20;     // seconds in the queue before a practice rival is offered (prototype ranked_guests, R3 A)
+
+/** How a practice rival plays (the game's own rival, never rated): like a player of `rating`, from a gentle one at 0
+ *  to a sharp one from 1000 (Champion tier). {skill, foeForm} for livebattle.js brainOf and foeForm. */
+export function practiceRival(rating = 0) {
+  const k = Math.max(0, Math.min(1, (Number(rating) || 0) / 1000));
+  return { skill: Math.round((0.45 + 0.4 * k) * 100) / 100, foeForm: Math.round((0.55 + 0.3 * k) * 100) / 100 };
+}
 
 export const TIERS = [
   { id: "bronze", name: "Bronze", from: 0 },

@@ -27,7 +27,7 @@ begin
 
   -- ---------------------------------------------------------------- 1. closed tables; nothing runs signed out
   select string_agg(p.proname, ',') into t from pg_proc p join pg_namespace s on s.oid = p.pronamespace
-  where s.nspname = 'public' and p.proname like 'ranked\_%' and has_function_privilege('anon', p.oid, 'execute');
+  where s.nspname = 'public' and p.proname like 'ranked\_%' and p.proname not like 'ranked\_guest\_%' and has_function_privilege('anon', p.oid, 'execute');
   if t is null then ok := ok + 1; else bad := bad || ' signed-out-can-run:' || t; end if;
   select count(*) into n from pg_policies p where p.schemaname = 'public' and p.tablename like 'ranked\_%';
   if n = 0 then ok := ok + 1; else bad := bad || ' tables-have-rules=' || n; end if;

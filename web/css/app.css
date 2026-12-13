@@ -5036,6 +5036,9 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .rk-tier { font-size: var(--fs-16); font-weight: 700; color: var(--ink-2); }
 .rk-buttons { display: flex; flex-wrap: wrap; gap: var(--s-8); justify-content: center; }
 .rk-buttons button { display: inline-flex; align-items: center; gap: var(--s-8); }
+/* A guest's note under the way in, and a signed-in player's Block button for a guest (prototype ranked_guests). */
+.rk-guest-note { text-align: center; margin: var(--s-8) 0 0; }
+.rk-block-guest { margin-top: var(--s-8); }
 .rk-search { display: flex; justify-content: center; padding: var(--s-8); animation: rk-pulse 1.4s ease-in-out infinite; }
 @keyframes rk-pulse { 50% { transform: scale(1.12); } }
 .rk-vs { display: flex; align-items: center; justify-content: center; gap: var(--s-16); padding: var(--s-8) 0; }

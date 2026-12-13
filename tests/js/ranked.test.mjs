@@ -130,11 +130,11 @@ test("rankedsync: answers are checked", async () => {
   assert.equal(m.status, "matched");
   assert.equal(m.rival.username, "rival_1");
   assert.equal(m.host, true);
-  assert.deepEqual(await S.report("m1", "won"), { status: "settled", outcome: "won", change: 18, rating: 230 });
+  assert.deepEqual(await S.report("m1", "won"), { status: "settled", outcome: "won", change: 18, rating: 230, rated: true });
   assert.deepEqual(calls.at(-1), ["ranked_report", { match: "m1", said: "won" }]);
   assert.equal((await S.top()).length, 1);
   assert.deepEqual(S.readQueue({ status: "waiting", waited: 50, window: null }), { status: "waiting", waited: 50, window: Infinity });
   assert.deepEqual(S.readQueue({ status: "weird" }), { status: "out" });
-  assert.deepEqual(S.readResult({ status: "settled", outcome: "hacked", change: 9999 }), { status: "settled", outcome: "void", change: 200, rating: 0 });
+  assert.deepEqual(S.readResult({ status: "settled", outcome: "hacked", change: 9999 }), { status: "settled", outcome: "void", change: 200, rating: 0, rated: true });
   S.useClient(null);
 });
