@@ -512,10 +512,11 @@ export function openPond(opts = {}) {
     return -52 + sway;
   }
   const rodColours = () => ({ twig: ["#3a2418", "#8a5a34", "#c9a070"], bamboo: ["#2d3a14", "#8fa83c", "#dfe88a"], neon: ["#0c2a44", "#22a6d8", "#9af4ff"], star: ["#4a2c08", "#e0a020", "#fff0a0"] })[RODS[F.rod].id];
-  /** Pixels on the straight line between two points. */
+  /** Pixels on the straight line between two whole-pixel points: one a step along its longer side, so the same two
+   * ends always give the same pixels. */
   function linePixels(x0, y0, x1, y1) {
     const out = [];
-    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+    const n = Math.max(1, Math.abs(x1 - x0), Math.abs(y1 - y0));
     let lx = null, ly = null;
     for (let i = 0; i <= n; i++) {
       const x = Math.round(lerp(x0, x1, i / n)), y = Math.round(lerp(y0, y1, i / n));
@@ -526,8 +527,12 @@ export function openPond(opts = {}) {
   }
   function drawRod(hand, deg) {
     const a = (deg * Math.PI) / 180;
-    const tip = [hand[0] + Math.cos(a) * rodLen, hand[1] + Math.sin(a) * rodLen];
-    const butt = [hand[0] - Math.cos(a) * 4, hand[1] - Math.sin(a) * 4];
+    // Both ends on whole pixels (the owner, 2026-12-13: the creature "flickers a lot" at the pond). The rod sways all
+    // the time, and drawn from ends between pixels its steps were worked out afresh every frame, jumping back and forth
+    // (two pixels more, then two fewer, 60 times a second) over the creature it is held in front of. Now it changes
+    // only when its tip has moved a whole pixel.
+    const tip = [Math.round(hand[0] + Math.cos(a) * rodLen), Math.round(hand[1] + Math.sin(a) * rodLen)];
+    const butt = [Math.round(hand[0] - Math.cos(a) * 4), Math.round(hand[1] - Math.sin(a) * 4)];
     const [dark, wood, light] = rodColours();
     const px = linePixels(butt[0], butt[1], tip[0], tip[1]);
     // a dark edge all along it first (so it shows against sky, water and creature alike), then the wood on top

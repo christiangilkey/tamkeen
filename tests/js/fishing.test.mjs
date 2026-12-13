@@ -968,3 +968,26 @@ test("beside the cards some fish are harder to land: reels by the fish's size, o
   const go = src.slice(src.indexOf("function letGo("), src.indexOf("function letGo(") + 500);
   assert.doesNotMatch(go, /escape\(|saveGame|land\(/);
 });
+
+test("the rod is drawn steadily: as it sways its pixels change only when its tip moves a whole pixel, never back and forth", () => {
+  // (the owner, 2026-12-13: the creature "flickers a lot" at the pond; the rod held in front of it was worked out
+  // afresh from ends between pixels every frame, and its steps jumped back and forth 60 times a second)
+  const src = readFileSync(new URL("../../web/js/game/fishing-ui.js", import.meta.url), "utf8");
+  const body = src.slice(src.indexOf("  function linePixels("), src.indexOf("  function drawLine("));
+  const drawn = [];
+  const ctx = { fillStyle: "", fillRect: (x, y, w, h) => drawn.push(`${x},${y},${w},${h}`) };
+  const make = new Function("ctx", "rodLen", "rodColours", "RODS", "F", "lerp", `${body}; return drawRod;`);
+  const drawRod = make(ctx, 36, () => ["#000", "#111", "#222"], [{ line: "#fff" }], { rod: 0 }, (a, b, p) => a + (b - a) * p);
+  const hand = [61, 94];
+  const looks = [];
+  for (let deg = -54; deg <= -50; deg += 0.01) {   // a slow sway, a hundredth of a degree a frame
+    drawn.length = 0;
+    const tip = drawRod(hand, deg);
+    assert.ok(tip.every(Number.isInteger));
+    looks.push(drawn.join(" "));
+  }
+  // the same rod twice is drawn the same; and a look it has left never comes back on the way
+  const runs = looks.filter((l, i) => i === 0 || l !== looks[i - 1]);
+  assert.equal(new Set(runs).size, runs.length, "the rod's look went back to one it had left");
+  assert.ok(runs.length > 1 && runs.length < 6, `a four-degree sway moves the tip a pixel or two (${runs.length} looks)`);
+});
