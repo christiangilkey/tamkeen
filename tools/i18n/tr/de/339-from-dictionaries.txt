@@ -1,0 +1,24 @@
+# Lines that were put straight into web/i18n/de.json (the Champions rename, Legend, Former Champion, lore lines...), kept here so a build keeps them.
+7e540aa8	Garten oder Champions weg? Google Drive behält ältere Kopien deines Spiels etwa 30 Tage lang: Hol eine zurück, ohne etwas zu verlieren, das du seitdem verdient hast.
+98e2266e	Zehn Champions, jeder stärker als der vorige: Sie reagieren schneller, weichen öfter aus, zielen dorthin, wo du hinläufst, und geben dir weniger Zeit für jede Frage. Besiege einen, um den nächsten freizuschalten.
+845ac0a4	Der erste Sieg gegen jeden bringt zusätzlich Münzen und XP. Champions ändern deine Könnenswertung nicht.
+128b14fa	Ein Schub für deinen nächsten Champion-Kampf: 10 % mehr Angriff und Verteidigung. Nur gegen das Spiel.
+0382d4fe	Besiege {0} Champions oder fange {1} Fische, um ihn zu öffnen.
+a70a7ea7	Besiegte Champions
+24cc7dff	Eins von beiden öffnet diesen Teich: Besiege {0} Champions oder fange {1} Fische. Er hat {2}-Wasser und neun eigene Fische.
+de4a62d7	Jeder Teich hat neun eigene Fische: Manche tauchen ab und zu auf, ein paar selten, und einer, der Teichwächter, so gut wie nie. Weitere Teiche öffnen sich, wenn du Champions besiegst oder mehr Fische fängst.
+d5f27b8d	Alle zehn Champions besiegt. Fordere jeden von ihnen erneut heraus.
+82d795fa	Besiege {0}, um diesen Champion herauszufordern.
+10e98a23	Ein sanfter erster Champion. Pips einziges Wesen reagiert langsam und weicht fast nie aus.
+c914c21f	Ehemaliger Champion
+3bf24fa4	Champion-Belohnung: {0} Münzen und {1} EP
+01fff273	Du kannst jetzt gegen {0} antreten.
+0ef39e0c	Du hast alle Champions besiegt.
+bd9efeb8	Das Wesen des Champions
+0e9d474c	{0} von {1} Champions besiegt
+a49aba10	Google Drive behält ältere Kopien von dem, was Tamkeen synchronisiert, etwa 30 Tage lang. Wenn dein Garten, deine besiegten Champions oder deine Wesen verschwunden sind, hol eine Kopie zurück, die sie noch hat: Sie wird zu deinem Spiel, wie es jetzt ist, hinzugefügt, du verlierst also nichts, was du seitdem verdient hast. Deine Wörter und deine Bibliothek bleiben, wie sie sind.
+cbd51649	Seine besiegten Champions, sein Garten, seine Wesen und Gegenstände werden zu deinem Spiel, wie es jetzt ist, hinzugefügt. Du verlierst nichts, was du seitdem verdient hast, und deine Wörter ändern sich nicht.
+6eb02233	Stufen: Bronze ab 0, Silber 200, Gold 400, Platin 600, Diamant 800, Legende 1000.
+5846955d	Legende
+ef255249	Talente zählen nur in Kämpfen gegen das Spiel: wilde Kämpfe und Champions, bis zu 15 % mehr.
+66d3cd7d	Champions: Besiege zehn Champions in Live-Kämpfen, einen nach dem anderen, jeder schneller und schärfer als der vorige

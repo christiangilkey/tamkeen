@@ -33,7 +33,7 @@ export function pickLine(rand = Math.random) {
 let onAt = -1e9, onWas = false;
 const on = () => {
   const now = Date.now();
-  if (now - onAt > 1000) { onAt = now; try { onWas = feature("lore_loading"); } catch { onWas = false; } }
+  if (now - onAt > 1000) { onAt = now; try { onWas = typeof document !== "undefined" && feature("lore_loading"); } catch { onWas = false; } }
   return onWas;
 };
 

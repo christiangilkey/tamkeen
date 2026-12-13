@@ -1,0 +1,25 @@
+# Lines that were put straight into web/i18n/it.json (the Champions rename, Legend, Former Champion, lore lines...), kept here so a build keeps them.
+7e540aa8	Il giardino o i campioni sono spariti? Google Drive conserva copie precedenti della tua partita per circa 30 giorni: recuperane una senza perdere nulla di ciò che hai guadagnato da allora.
+c1f8abfc	Campioni
+98e2266e	Dieci campioni, ognuno più forte del precedente: reagiscono più in fretta, schivano di più, mirano dove stai andando e ti danno meno tempo per ogni domanda. Battine uno per aprire il successivo.
+845ac0a4	La prima vittoria contro ciascuno dà in più monete e XP. I campioni non cambiano il tuo punteggio di abilità.
+128b14fa	Una spinta per la tua prossima sfida contro un campione: 10% in più di attacco e difesa. Solo contro il gioco.
+0382d4fe	Batti {0} dei campioni o pesca {1} pesci per aprirlo.
+a70a7ea7	Campioni battuti
+24cc7dff	Basta una delle due cose per aprire questo laghetto: batti {0} dei campioni, oppure pesca {1} pesci. La sua acqua è dell'elemento {2}, e ha nove pesci tutti suoi.
+de4a62d7	Ogni laghetto ha nove pesci tutti suoi: alcuni si fanno vedere ogni tanto, pochi di rado, e uno, il guardiano del laghetto, quasi mai. Altri laghetti si aprono man mano che batti i campioni o peschi altri pesci.
+d5f27b8d	Hai battuto tutti e dieci i campioni. Sfida di nuovo chi vuoi.
+82d795fa	Batti {0} per sfidare questo campione.
+10e98a23	Un primo campione tranquillo. L'unica creatura di Pip reagisce lentamente e non schiva quasi mai.
+c914c21f	Ex campione
+3bf24fa4	Premio del campione: {0} monete e {1} XP
+01fff273	Ora puoi sfidare {0}.
+0ef39e0c	Hai battuto tutti i campioni.
+bd9efeb8	La creatura del campione
+0e9d474c	{0} campioni battuti su {1}
+a49aba10	Google Drive conserva copie precedenti di ciò che Tamkeen sincronizza, per circa 30 giorni. Se il tuo giardino, i campioni che hai battuto o le tue creature sono spariti, recupera una copia che li ha ancora: si aggiunge alla tua partita così com'è ora, quindi non perdi nulla di ciò che hai guadagnato da allora. Le tue parole e la tua libreria restano come sono.
+cbd51649	I suoi campioni battuti, il giardino, le creature e gli oggetti si aggiungono alla tua partita così com'è ora. Non perdi nulla di ciò che hai guadagnato da allora e le tue parole non cambiano.
+6eb02233	Livelli: Bronzo da 0, Argento 200, Oro 400, Platino 600, Diamante 800, Leggenda 1000.
+5846955d	Leggenda
+ef255249	I talenti contano solo nelle battaglie contro il gioco: battaglie selvatiche e campioni, fino al 15% in più.
+66d3cd7d	Campioni: batti dieci campioni in battaglie dal vivo, uno dopo l'altro, ognuno più rapido e preciso del precedente

@@ -6600,6 +6600,11 @@
   "f": "web/js/components/creatorbar.js"
  },
  {
+  "id": "64fc2e52",
+  "k": "{0} signed in · {1} not signed in",
+  "f": "web/js/components/creatorbar.js"
+ },
+ {
   "id": "817b79b0",
   "k": "Creator",
   "f": "web/js/components/creatorbar.js"
@@ -6617,6 +6622,31 @@
  {
   "id": "a85a678b",
   "k": "Seen in the last day",
+  "f": "web/js/components/creatorbar.js"
+ },
+ {
+  "id": "8dee70bf",
+  "k": "Signed in, today",
+  "f": "web/js/components/creatorbar.js"
+ },
+ {
+  "id": "a5c73a77",
+  "k": "Not signed in, today",
+  "f": "web/js/components/creatorbar.js"
+ },
+ {
+  "id": "554e55db",
+  "k": "Not signed in, by day",
+  "f": "web/js/components/creatorbar.js"
+ },
+ {
+  "id": "1ee17a4b",
+  "k": "Devices that used Tamkeen without signing in to Friends, counted with a random code that changes every day: no names, no accounts. \"Sync only\" means signed in to Google for syncing but not to Friends. Days are UTC.",
+  "f": "web/js/components/creatorbar.js"
+ },
+ {
+  "id": "49d1c5f5",
+  "k": "{0} ({1} sync only)",
   "f": "web/js/components/creatorbar.js"
  },
  {
@@ -6702,6 +6732,11 @@
  {
   "id": "80cbed25",
   "k": "{0} online",
+  "f": "web/js/components/creatorbar.js"
+ },
+ {
+  "id": "53bad2a9",
+  "k": "{0} not signed in",
   "f": "web/js/components/creatorbar.js"
  },
  {
@@ -18555,6 +18590,301 @@
   "f": "web/js/game/advbook-ui.js"
  },
  {
+  "id": "22c1509d",
+  "k": "Open the big chest · {0} more letters + {1} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "85c07c07",
+  "k": "Uncover the Muffle cart · {0} more letters",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "d518de94",
+  "k": "Open the cloaked chest · {0} more letters",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "94dccf19",
+  "k": "Open the satchel · {0} more letters",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "ccd28f43",
+  "k": "Open the big chest · {0} letters + {1} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "2d52676b",
+  "k": "Break the vault's word seal · {0} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "02eab95b",
+  "k": "Uncover the Muffle cart · {0} letters + 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "6165deb1",
+  "k": "Choose at the word shrine",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "71b411b7",
+  "k": "Choose from the Muffle cart",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "ff08b7ae",
+  "k": "Answer at the word shrine · {0} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "2506dc17",
+  "k": "Open the cloaked chest · {0} letters + 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "0786c7f4",
+  "k": "Light the word stone · 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "1bde38ac",
+  "k": "Light the lantern · 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "cf978c56",
+  "k": "Break the seals · {0} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "18b1ef7f",
+  "k": "Walk on to the doors",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "1057eb3b",
+  "k": "Walk into the fog",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "6e35fed0",
+  "k": "Step through the fog portal",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "eb28fcca",
+  "k": "Take this road · {0}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "ddb2d519",
+  "k": "Through the door",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "d4d9d75f",
+  "k": "Open the satchel · {0} letters + 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "c899fda6",
+  "k": "The shield is up: answer {0} cards to open the big chest.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "d230fd7f",
+  "k": "The shield is up: answer {0} cards to break the vault's word seal.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "56d042e7",
+  "k": "The shield is up: answer a card to uncover the cart.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "f8a4eb06",
+  "k": "The shield is up: answer a card to open the cloaked chest.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "1468e576",
+  "k": "The shield is up: answer {0} cards at the word shrine.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "8410dc06",
+  "k": "The shield is up: answer a card to light the word stone.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "939e870b",
+  "k": "The shield is up: answer a card to light the lantern.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "1faad2eb",
+  "k": "The shield is up: answer {0} cards to break the seals.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "8eeb2be3",
+  "k": "The shield is up: answer a card to open the satchel.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "bf81470c",
+  "k": "Big chest: answer {0} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "e78350ef",
+  "k": "Vault: answer {0} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "e6f9df69",
+  "k": "Muffle cart: answer a card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "6a0149a8",
+  "k": "Cloaked chest: answer a card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "c74efc9f",
+  "k": "Word shrine: answer {0} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "1c92f5c0",
+  "k": "Word stone: answer a card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "9b18f8ad",
+  "k": "Lantern: answer a card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "ddc2ec18",
+  "k": "Answer {0} cards to break the seals.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "ea6abcce",
+  "k": "Satchel: answer a card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "3f784682",
+  "k": "Big chest: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "f516bab2",
+  "k": "Vault: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "75f29ab3",
+  "k": "Muffle cart: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "8528effb",
+  "k": "Cloaked chest: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "c7ac0810",
+  "k": "Word shrine: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "79c8547f",
+  "k": "Word stone: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "6d152e62",
+  "k": "Lantern: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "35b5fdbe",
+  "k": "Seals: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "3236feec",
+  "k": "Satchel: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "bea06b98",
+  "k": "A cloaked chest! The fog was hiding it.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "860a44a6",
+  "k": "A sealed door rises where the guardian fell. Break its seals, or walk on.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "2867d632",
+  "k": "The seals break, and the door swings open.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "d81d053a",
+  "k": "The next roads rise, a sealed door among them. Walk into one.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "63b8945d",
+  "k": "The next roads rise. Walk into one.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "16546cf5",
+  "k": "The lantern is lit: {0} of {1}.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "c878f584",
+  "k": "The word stone lights up: {0} of {1}.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "e3d9ba43",
+  "k": "The shrine lights up three gifts: take one.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "4975265f",
+  "k": "The cart's cloths come off: take one of the three.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "cc1756e2",
+  "k": "The word shrine: take one",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "b41e9493",
+  "k": "The Muffle cart: take one",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "178b8c8d",
+  "k": "Tap the one you want: you can take only one.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "0a858c95",
   "k": "Rain",
   "f": "web/js/game/advdoors-ui.js"
@@ -18595,6 +18925,11 @@
   "f": "web/js/game/advdoors-ui.js"
  },
  {
+  "id": "031ecbaf",
+  "k": "Through the fog portal you found. The clock stops there.",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
   "id": "01ba255e",
   "k": "A road under fog",
   "f": "web/js/game/advdoors-ui.js"
@@ -18612,6 +18947,21 @@
  {
   "id": "779308a2",
   "k": "{0} real cards break its seals",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "d7d6b52b",
+  "k": "Fog portal",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "6191e4ea",
+  "k": "{0} real cards",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "1739f48e",
+  "k": "Four roads on",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
@@ -18650,18 +19000,8 @@
   "f": "web/js/game/advdoors-ui.js"
  },
  {
-  "id": "ddc2ec18",
-  "k": "Answer {0} cards to break the seals.",
-  "f": "web/js/game/advdoors-ui.js"
- },
- {
   "id": "2906e650",
   "k": "Too quick to count: take a moment with each card.",
-  "f": "web/js/game/advdoors-ui.js"
- },
- {
-  "id": "35b5fdbe",
-  "k": "Seals: {0} of {1}",
   "f": "web/js/game/advdoors-ui.js"
  },
  {
@@ -18675,13 +19015,53 @@
   "f": "web/js/game/advdoors-ui.js"
  },
  {
+  "id": "0dca7b14",
+  "k": "Loading your words…",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "0b2abc27",
+  "k": "Keep these words",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
+  "id": "f2d6c8f0",
+  "k": "Your words couldn't be loaded. Try again.",
+  "f": "web/js/game/advdoors-ui.js"
+ },
+ {
   "id": "695bad88",
   "k": "Hatch a creature first: it walks the run.",
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "1e48242e",
+  "k": "The run is won: the fog lifts here.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "5214aff1",
+  "k": "The roads on are still deep in fog: open more fishing spots to walk them.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "ea393e90",
+  "k": "On to the doors",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "fd1c4c25",
+  "k": "Through the sealed door",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "95686558",
   "k": "New run",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "e1faa7c9",
+  "k": "{0} is clear.",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -18710,23 +19090,8 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "8eeb2be3",
-  "k": "The shield is up: answer a card to open the satchel.",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
   "id": "af70edea",
   "k": "Waystone: {0} of {1} cards",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "3236feec",
-  "k": "Satchel: {0} of {1}",
-  "f": "web/js/game/adventure-ui.js"
- },
- {
-  "id": "ea6abcce",
-  "k": "Satchel: answer a card",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -18770,6 +19135,16 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "a87b0456",
+  "k": "{0} has come!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "41f464fb",
+  "k": "The guardian has come!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "c5f0ba6f",
   "k": "It hit a tree: dizzy!",
   "f": "web/js/game/adventure-ui.js"
@@ -18777,6 +19152,36 @@
  {
   "id": "2567d5e9",
   "k": "Dodged!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "70e544ff",
+  "k": "Shrugged off!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "c3e16480",
+  "k": "Back on its feet!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "670faefb",
+  "k": "Time slows…",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "1237ccb0",
+  "k": "Unseen!",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "bcd5bdad",
+  "k": "The fog clears: the map shows.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "7064e353",
+  "k": "They scatter!",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -18800,13 +19205,18 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "ff05cb8f",
-  "k": "Wake the Waystone · {0} cards",
+  "id": "8ccff128",
+  "k": "{0}: ready in {1} s",
   "f": "web/js/game/adventure-ui.js"
  },
  {
-  "id": "d4d9d75f",
-  "k": "Open the satchel · {0} letters + 1 card",
+  "id": "88c1fba4",
+  "k": "Use {0}: {1}",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "ff05cb8f",
+  "k": "Wake the Waystone · {0} cards",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -20080,6 +20490,11 @@
   "f": "web/js/game/advitems.js"
  },
  {
+  "id": "9cb9c18c",
+  "k": "{0}% with 1 copy, {1}% with 2, {2}% with 3",
+  "f": "web/js/game/advitems.js"
+ },
+ {
   "id": "471e133c",
   "k": "Pebble charm",
   "f": "web/js/game/advitems.js"
@@ -20147,11 +20562,6 @@
  {
   "id": "b72d7932",
   "k": "A chance to dodge a foe's attack",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "6c74c76a",
-  "k": "less each copy, never every time",
   "f": "web/js/game/advitems.js"
  },
  {
@@ -21260,11 +21670,6 @@
   "f": "web/js/game/advlore.js"
  },
  {
-  "id": "66b04b7d",
-  "k": "A sealed road. Three real words will open it.",
-  "f": "web/js/game/advlore.js"
- },
- {
   "id": "a7354a15",
   "k": "The fog draws back. The road goes on.",
   "f": "web/js/game/advlore.js"
@@ -21425,6 +21830,26 @@
   "f": "web/js/game/advsecrets.js"
  },
  {
+  "id": "bbf095c8",
+  "k": "Stone steps go down under the water here. Wait for the tide to pull back.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "8020fbc6",
+  "k": "The tide pulls back: down the wet steps, a satchel in the old customs cellar.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "2d57195e",
+  "k": "A sand mound: a Lampshell buried something here. Walk over the mounds to dig.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "3179f78b",
+  "k": "You dig out the mound: loose letters!",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
   "id": "bb3ca6ce",
   "k": "Warm air breathes from a crack in the rock. Something guards it.",
   "f": "web/js/game/advsecrets.js"
@@ -21432,6 +21857,16 @@
  {
   "id": "969127b0",
   "k": "The way into the lava tube is clear: a satchel waits inside.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "b86f60c4",
+  "k": "An old bathhouse door in the crag. The counting song carved over it is half worn away.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "37817791",
+  "k": "The carving glows and the door swings in: the bathhouse kept a satchel warm.",
   "f": "web/js/game/advsecrets.js"
  },
  {
@@ -21635,6 +22070,66 @@
   "f": "web/js/game/advsecrets.js"
  },
  {
+  "id": "082882de",
+  "k": "Sluice wheels, and a flooded cellar behind a gate. Turn every wheel.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "13061473",
+  "k": "The wheel turns, and the water drops.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "857dbc54",
+  "k": "The cellar drains: a satchel was waiting behind the gate.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "0f57078c",
+  "k": "A loose crate, and a stone plate in the floor. Push the crate onto the plate.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "00a6f4e6",
+  "k": "The crate slides back to where it started.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "f9788a16",
+  "k": "The plate sinks with a clunk, and a satchel slides out.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "ea030055",
+  "k": "Four word stones stand dark round a hollow. Answer a card at each to light it.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "62f03107",
+  "k": "All four stones shine: the hollow opens, and a satchel lies in it.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "56a06a43",
+  "k": "A dark lantern on an old chain. Its brothers hang dark across this place: light every one.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "81b078ed",
+  "k": "The last lantern catches: the chain glows from end to end, and a big chest shows at its heart.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "bd20e8b1",
+  "k": "A ring of old stone, with fog turning in its middle. Walk into it.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
+  "id": "d36eb6e9",
+  "k": "The portal wakes. After the Waystone, a road to the Lost Steps opens.",
+  "f": "web/js/game/advsecrets.js"
+ },
+ {
   "id": "cce79970",
   "k": "Hear answers in a sentence",
   "f": "web/js/game/answersay.js"
@@ -21750,18 +22245,8 @@
   "f": "web/js/game/battle-ui.js"
  },
  {
-  "id": "0dca7b14",
-  "k": "Loading your words…",
-  "f": "web/js/game/battle-ui.js"
- },
- {
   "id": "65d2defc",
   "k": "Battles and fishing both ask these words.",
-  "f": "web/js/game/battle-ui.js"
- },
- {
-  "id": "f2d6c8f0",
-  "k": "Your words couldn't be loaded. Try again.",
   "f": "web/js/game/battle-ui.js"
  },
  {
@@ -21847,6 +22332,66 @@
  {
   "id": "38132f5d",
   "k": "Choose other folders",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "db56e2e1",
+  "k": "Adventure",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "afcd570d",
+  "k": "Carry on from the last Waystone",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "50c1d3f2",
+  "k": "A run through the fog",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "3cda3a1b",
+  "k": "Quick battles",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "a0fde801",
+  "k": "A wild encounter or a rental duel",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "c1f8abfc",
+  "k": "Champions",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "5a5d65e8",
+  "k": "All ten beaten",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "f3621f7c",
+  "k": "{0} of {1} beaten · next, {2}",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "f18ae1ad",
+  "k": "Ten to beat, one after another",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "486a199d",
+  "k": "Raid boss",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "09257947",
+  "k": "Ranked",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "47040952",
+  "k": "Live against another player",
   "f": "web/js/game/battle-ui.js"
  },
  {
@@ -21945,11 +22490,6 @@
   "f": "web/js/game/battle-ui.js"
  },
  {
-  "id": "3cda3a1b",
-  "k": "Quick battles",
-  "f": "web/js/game/battle-ui.js"
- },
- {
   "id": "b03b44a5",
   "k": "Wild encounter",
   "f": "web/js/game/battle-ui.js"
@@ -21965,18 +22505,28 @@
   "f": "web/js/game/battle-ui.js"
  },
  {
-  "id": "db56e2e1",
-  "k": "Adventure",
-  "f": "web/js/game/battle-ui.js"
- },
- {
-  "id": "50c1d3f2",
-  "k": "A run through the fog",
-  "f": "web/js/game/battle-ui.js"
- },
- {
   "id": "89a58a1b",
   "k": "Carry on",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "16861b80",
+  "k": "From the last Waystone",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "a18fa0ee",
+  "k": "Walk to the gate",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "2ccf255c",
+  "k": "Out through Lantern Cove",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "253938ab",
+  "k": "Everything your runs have found",
   "f": "web/js/game/battle-ui.js"
  },
  {
@@ -22057,11 +22607,6 @@
  {
   "id": "30049b5a",
   "k": "Pick three of this week's six shared creatures; your rival gets the rest. Always an even fight. Counts for your skill rating.",
-  "f": "web/js/game/battle-ui.js"
- },
- {
-  "id": "c1f8abfc",
-  "k": "Champions",
   "f": "web/js/game/battle-ui.js"
  },
  {
@@ -22795,18 +23340,13 @@
   "f": "web/js/game/beasts.js"
  },
  {
-  "id": "7881bf71",
-  "k": "Champion",
+  "id": "4c8f2396",
+  "k": "World Champion",
   "f": "web/js/game/champion-ui.js"
  },
  {
   "id": "67255071",
   "k": "No champion yet",
-  "f": "web/js/game/champion-ui.js"
- },
- {
-  "id": "5bcee1b8",
-  "k": "Ranked champion",
   "f": "web/js/game/champion-ui.js"
  },
  {
@@ -24447,6 +24987,11 @@
  {
   "id": "40e4dece",
   "k": "a night form with a moonlit glow",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "7881bf71",
+  "k": "Champion",
   "f": "web/js/game/data.js"
  },
  {
@@ -29500,11 +30045,6 @@
   "f": "web/js/game/gyms-ui.js"
  },
  {
-  "id": "bc435923",
-  "k": "Gym",
-  "f": "web/js/game/gyms-ui.js"
- },
- {
   "id": "a563972e",
   "k": "Elements",
   "f": "web/js/game/gyms-ui.js"
@@ -29627,6 +30167,11 @@
  {
   "id": "995542a6",
   "k": "The champion: three elements that cover each other, on any arena. Quick, sharp, and 3.5 seconds a question.",
+  "f": "web/js/game/gyms.js"
+ },
+ {
+  "id": "c914c21f",
+  "k": "Former Champion",
   "f": "web/js/game/gyms.js"
  },
  {
@@ -29832,6 +30377,11 @@
  {
   "id": "f7a15a2c",
   "k": "Tap where it should stand on your farm.",
+  "f": "web/js/game/habitat.js"
+ },
+ {
+  "id": "d12f5fa0",
+  "k": "Leaving the cove",
   "f": "web/js/game/habitat.js"
  },
  {
@@ -30690,6 +31240,11 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "bc9d7400",
+  "k": "Practice rival",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "3a0e2f39",
   "k": "Hungry: −{0}%",
   "f": "web/js/game/livebattle-ui.js"
@@ -30732,61 +31287,6 @@
  {
   "id": "a85ccda3",
   "k": "Out of range",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "001884b8",
-  "k": "{0} left",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "614bd586",
-  "k": "Walk the area with your team. Near a foe, your moves aim at it: step out of its coloured warnings before they land. At a satchel or the Waystone, press the button: real cards open it, under a shield.",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "0433e2a8",
-  "k": "Walk, aim and use your moves together. Every right answer hits the boss. Keep moving while you answer: step out of the red zones before they land. When the fog rolls in, stand on the right meaning. When the fog shields the boss, follow the gold arrow and light the word stones.",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "265ba99f",
-  "k": "Walk, aim and use your moves as in any battle. When either of you attacks, you both get a question: the first right answer wins.",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "414c5fa6",
-  "k": "Drag on the arena to move; a second finger aims. Tap a move to use it, answer, then tap where to fire.",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "0ed0185b",
-  "k": "Left stick: walk. Right stick: aim. The buttons use your moves; after a right answer, any of them fires.",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "1d7963ac",
-  "k": "Walk with W A S D or the arrow keys; the mouse aims. Moves: U I J K (or 1 2 3 4). After a right answer, click where to fire (or press Space).",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "075b6f42",
-  "k": "Drag on the arena to move. Tap a move to use it.",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "f7c7a88e",
-  "k": "Left stick or D-pad: walk. The buttons use your moves.",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "909b7767",
-  "k": "Walk with W A S D or the arrow keys, or click where to go. Moves: U I J K (or 1 2 3 4).",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "6484803a",
-  "k": "Hold a move's button to make it stronger: a bigger hit, then a longer wait.",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -31067,6 +31567,26 @@
  {
   "id": "cc3dd7d0",
   "k": "{0} is back",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "ed67d684",
+  "k": "Manual aim",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "9e5e5a6c",
+  "k": "Auto aim",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "44ce4175",
+  "k": "You aim each attack. Tap to let the game aim for you.",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "04aec24d",
+  "k": "Your attacks go at the foe by themselves. Tap to aim them yourself.",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -31378,6 +31898,46 @@
   "id": "4d963cfa",
   "k": "Bonus",
   "f": "web/js/game/lootview.js"
+ },
+ {
+  "id": "7fd45e8d",
+  "k": "Waking up Muffles",
+  "f": "web/js/game/loreload.js"
+ },
+ {
+  "id": "1063267a",
+  "k": "Conjuring lost words",
+  "f": "web/js/game/loreload.js"
+ },
+ {
+  "id": "37186a58",
+  "k": "Shooing the gulls",
+  "f": "web/js/game/loreload.js"
+ },
+ {
+  "id": "47133419",
+  "k": "Blowing purple fog away",
+  "f": "web/js/game/loreload.js"
+ },
+ {
+  "id": "965aab02",
+  "k": "Lighting Waystones",
+  "f": "web/js/game/loreload.js"
+ },
+ {
+  "id": "6e706432",
+  "k": "Listening to Echoes",
+  "f": "web/js/game/loreload.js"
+ },
+ {
+  "id": "0bdd2d26",
+  "k": "Rubbing Lamps",
+  "f": "web/js/game/loreload.js"
+ },
+ {
+  "id": "e399c180",
+  "k": "Summoning Ifrit",
+  "f": "web/js/game/loreload.js"
  },
  {
   "id": "733610f9",
@@ -32795,11 +33355,6 @@
   "f": "web/js/game/ranked-ui.js"
  },
  {
-  "id": "09257947",
-  "k": "Ranked",
-  "f": "web/js/game/ranked-ui.js"
- },
- {
   "id": "33209d3d",
   "k": "Loading your rating…",
   "f": "web/js/game/ranked-ui.js"
@@ -32807,6 +33362,11 @@
  {
   "id": "05eb7b24",
   "k": "Sign in to Friends first to play ranked battles.",
+  "f": "web/js/game/ranked-ui.js"
+ },
+ {
+  "id": "5b88fdf4",
+  "k": "Your guest rating came with you: {0}",
   "f": "web/js/game/ranked-ui.js"
  },
  {
@@ -32825,6 +33385,26 @@
   "f": "web/js/game/ranked-ui.js"
  },
  {
+  "id": "645034c9",
+  "k": "{0}: {1} wins in {2} ranked battles",
+  "f": "web/js/game/ranked-ui.js"
+ },
+ {
+  "id": "4b756792",
+  "k": "Play live against someone online now, without an account. You get a random guest name.",
+  "f": "web/js/game/ranked-ui.js"
+ },
+ {
+  "id": "837f47ef",
+  "k": "Play as a guest",
+  "f": "web/js/game/ranked-ui.js"
+ },
+ {
+  "id": "10a4344e",
+  "k": "A guest rating is kept on this device and isn't on the leaderboard. Sign in to Friends to keep it in your account.",
+  "f": "web/js/game/ranked-ui.js"
+ },
+ {
   "id": "b5be8604",
   "k": "No one found",
   "f": "web/js/game/ranked-ui.js"
@@ -32832,6 +33412,11 @@
  {
   "id": "9e5531b4",
   "k": "No one near your rating is looking for a ranked match right now. Try again in a little while.",
+  "f": "web/js/game/ranked-ui.js"
+ },
+ {
+  "id": "8647c389",
+  "k": "Battle a practice rival",
   "f": "web/js/game/ranked-ui.js"
  },
  {
@@ -32850,6 +33435,11 @@
   "f": "web/js/game/ranked-ui.js"
  },
  {
+  "id": "ec875783",
+  "k": "Nobody yet. The practice rival is the game, not a person, and never changes your rating.",
+  "f": "web/js/game/ranked-ui.js"
+ },
+ {
   "id": "6acaefd2",
   "k": "{0} of {1} seconds",
   "f": "web/js/game/ranked-ui.js"
@@ -32857,6 +33447,11 @@
  {
   "id": "691a77cd",
   "k": "vs",
+  "f": "web/js/game/ranked-ui.js"
+ },
+ {
+  "id": "aed2d4dc",
+  "k": "Unrated for you: {0} is a guest.",
   "f": "web/js/game/ranked-ui.js"
  },
  {
@@ -32877,6 +33472,11 @@
  {
   "id": "ba82b7de",
   "k": "Ranked: no change (the battle didn't finish properly)",
+  "f": "web/js/game/ranked-ui.js"
+ },
+ {
+  "id": "95ccc03d",
+  "k": "Ranked: unrated, as your rival was a guest",
   "f": "web/js/game/ranked-ui.js"
  },
  {
@@ -32950,8 +33550,23 @@
   "f": "web/js/game/ranked-ui.js"
  },
  {
+  "id": "cd58a9ad",
+  "k": "Block {0}",
+  "f": "web/js/game/ranked-ui.js"
+ },
+ {
+  "id": "6add92a3",
+  "k": "Blocked. You won't be matched again.",
+  "f": "web/js/game/ranked-ui.js"
+ },
+ {
   "id": "c93fa0a5",
   "k": "Platinum",
+  "f": "web/js/game/ranked.js"
+ },
+ {
+  "id": "5846955d",
+  "k": "Legend",
   "f": "web/js/game/ranked.js"
  },
  {
@@ -34582,6 +35197,26 @@
  {
   "id": "1cda7ff8",
   "k": "Saved. Friends, chat and guilds are open.",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "3c06265b",
+  "k": "Signing in also opens Friends, chat and guilds, so your friends see when you're online. Please enter your month and year of birth.",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "ba592f6d",
+  "k": "Show when you're online",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "97a9bc98",
+  "k": "Your Google sign-in can now sign you in to Friends too, so friends can see when you're online, and you can chat, battle and join guilds. Because Friends lets you talk with other people, privacy laws only allow it for people 16 and older. Tamkeen keeps only whether you can use the online features, on your own devices and Drive, not your date of birth.",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "84208956",
+  "k": "You're signed in to Friends.",
   "f": "web/js/onlineage.js"
  },
  {
@@ -38115,18 +38750,33 @@
   "f": "web/js/pages/reels.js"
  },
  {
+  "id": "d75554f4",
+  "k": "Choose a collection",
+  "f": "web/js/pages/reels.js"
+ },
+ {
   "id": "eb4acac6",
   "k": "Pick one of your Instagram collections, or everything you saved.",
   "f": "web/js/pages/reels.js"
  },
  {
-  "id": "4be1d403",
-  "k": "2. Tick the reels you want",
+  "id": "f007baba",
+  "k": "Tick the reels you want",
   "f": "web/js/pages/reels.js"
  },
  {
   "id": "a721f2c5",
   "k": "Tick the reels to add. One that didn't work last time can be ticked again.",
+  "f": "web/js/pages/reels.js"
+ },
+ {
+  "id": "25a22e91",
+  "k": "Or paste a link",
+  "f": "web/js/pages/reels.js"
+ },
+ {
+  "id": "8281b252",
+  "k": "Paste an Instagram reel's link to add just that reel.",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -38172,6 +38822,11 @@
  {
   "id": "342d076c",
   "k": "No reels yet. Save reels you like on Instagram, then choose that collection above and tick the reels you want.",
+  "f": "web/js/pages/reels.js"
+ },
+ {
+  "id": "30fd4f11",
+  "k": "No reels yet. Reels you add in Tamkeen on your computer arrive here the next time both sync.",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -38297,6 +38952,11 @@
  {
   "id": "71af94b7",
   "k": "Send the ticked reels to my phone",
+  "f": "web/js/pages/reels.js"
+ },
+ {
+  "id": "4be1d403",
+  "k": "2. Tick the reels you want",
   "f": "web/js/pages/reels.js"
  },
  {
@@ -38527,6 +39187,11 @@
  {
   "id": "fcd76105",
   "k": "Again",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "001884b8",
+  "k": "{0} left",
   "f": "web/js/pages/review.js"
  },
  {
@@ -41010,9 +41675,34 @@
   "f": "web/js/rankedsync.js"
  },
  {
+  "id": "c62cdcb6",
+  "k": "Guest ranked battles are full for today. Sign in to Friends to keep playing, or try again tomorrow.",
+  "f": "web/js/rankedsync.js"
+ },
+ {
+  "id": "2eea0af4",
+  "k": "Too many new guests from here today. Try again tomorrow, or sign in to Friends.",
+  "f": "web/js/rankedsync.js"
+ },
+ {
+  "id": "8b7f6d84",
+  "k": "Your guest pass has expired. Start again as a new guest.",
+  "f": "web/js/rankedsync.js"
+ },
+ {
   "id": "9e63da7d",
   "k": "That match has ended.",
   "f": "web/js/rankedsync.js"
+ },
+ {
+  "id": "face83ee",
+  "k": "Guest",
+  "f": "web/js/rankedsync.js"
+ },
+ {
+  "id": "fc065e97",
+  "k": "not a picture",
+  "f": "web/js/reelcover.js"
  },
  {
   "id": "b5072f7e",
@@ -43690,6 +44380,16 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "9dd4369b",
+  "k": "Adventure mode: a run through Willow falls and beyond, with foes of the fog, chests, items and a guardian in every area",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "2b1fd84f",
+  "k": "A new Battle screen, Ranked without signing in (with a practice rival), and Lantern Cove comes alive",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "4abb17e4",
   "k": "Raid bosses are about 30% easier, and the battle move buttons are clearer and fit narrow phones",
   "f": "web/js/whatsnew.js"
@@ -46295,6 +46995,16 @@
   "f": "mobile/src/js/backend.js"
  },
  {
+  "id": "cd82d805",
+  "k": "That isn't a small JPEG picture.",
+  "f": "mobile/src/js/backend.js"
+ },
+ {
+  "id": "fd721cb1",
+  "k": "There's no such reel.",
+  "f": "mobile/src/js/backend.js"
+ },
+ {
   "id": "1bd35f3f",
   "k": "That doesn't look like a reel.",
   "f": "mobile/src/js/backend.js"
@@ -46532,11 +47242,6 @@
  {
   "id": "597ef56a",
   "k": "What you save and add here stays in this browser. To keep it on your other devices, open Tamkeen in this browser and sign in.",
-  "f": "mobile/src/js/guestpage.js"
- },
- {
-  "id": "face83ee",
-  "k": "Guest",
   "f": "mobile/src/js/guestpage.js"
  },
  {
@@ -47500,6 +48205,11 @@
   "f": "mobile/src/js/web-reels.js"
  },
  {
+  "id": "1104f50b",
+  "k": "Instagram answered with an error ({0}).",
+  "f": "mobile/src/js/web-reels.js"
+ },
+ {
   "id": "f38905d0",
   "k": "Couldn't reach Instagram",
   "f": "mobile/src/js/web-reels.js"
@@ -47742,6 +48452,11 @@
  {
   "id": "f0cbe469",
   "k": "No picture.",
+  "f": "app/api/reels.py"
+ },
+ {
+  "id": "5bacf3a2",
+  "k": "Couldn't reach Instagram.",
   "f": "app/api/reels.py"
  },
  {
@@ -49088,55 +49803,5 @@
   "id": "c4277de7",
   "k": "Privacy policy of the extension",
   "f": "extension/install.html"
- },
- {
-  "id": "7fd45e8d",
-  "k": "Waking up Muffles",
-  "f": "web/js/game/loreload.js"
- },
- {
-  "id": "1063267a",
-  "k": "Conjuring lost words",
-  "f": "web/js/game/loreload.js"
- },
- {
-  "id": "37186a58",
-  "k": "Shooing the gulls",
-  "f": "web/js/game/loreload.js"
- },
- {
-  "id": "47133419",
-  "k": "Blowing purple fog away",
-  "f": "web/js/game/loreload.js"
- },
- {
-  "id": "965aab02",
-  "k": "Lighting Waystones",
-  "f": "web/js/game/loreload.js"
- },
- {
-  "id": "6e706432",
-  "k": "Listening to Echoes",
-  "f": "web/js/game/loreload.js"
- },
- {
-  "id": "0bdd2d26",
-  "k": "Rubbing Lamps",
-  "f": "web/js/game/loreload.js"
- },
- {
-  "id": "e399c180",
-  "k": "Summoning Ifrit",
-  "f": "web/js/game/loreload.js"
- },
- {
-  "id": "5846955d",
-  "k": "Legend",
-  "f": "web/js/game/ranked.js"
- },
- {
-  "id": "c914c21f",
-  "k": "Former Champion",
-  "f": "web/js/game/gyms.js"
  }
 ]

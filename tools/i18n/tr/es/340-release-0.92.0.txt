@@ -1,0 +1,40 @@
+# v0.92.0 release: Ranked guests, World Champion, the not-signed-in counts, reels, and the What's new lines.
+64fc2e52	{0} con sesión · {1} sin sesión
+8dee70bf	Con sesión, hoy
+a5c73a77	Sin sesión, hoy
+554e55db	Sin sesión, por día
+1ee17a4b	Dispositivos que usaron Tamkeen sin iniciar sesión en Amigos, contados con un código aleatorio que cambia cada día: sin nombres ni cuentas. "Solo sincronización" significa con sesión en Google para sincronizar, pero no en Amigos. Los días son en UTC.
+49d1c5f5	{0} ({1} solo sincronización)
+53bad2a9	{0} sin sesión
+4c8f2396	Campeón mundial
+bc9d7400	Rival de práctica
+5b88fdf4	Tu puntuación de invitado vino contigo: {0}
+645034c9	{0}: {1} victorias en {2} batallas clasificatorias
+4b756792	Juega en directo contra alguien conectado ahora, sin cuenta. Recibes un nombre de invitado al azar.
+837f47ef	Jugar como invitado
+10a4344e	La puntuación de invitado se guarda en este dispositivo y no aparece en la clasificación. Inicia sesión en Amigos para guardarla en tu cuenta.
+8647c389	Lucha contra un rival de práctica
+ec875783	Nadie todavía. El rival de práctica es el juego, no una persona, y nunca cambia tu puntuación.
+aed2d4dc	Sin puntuación para ti: {0} es invitado.
+95ccc03d	Clasificatoria: sin puntuación, porque tu rival era invitado
+cd58a9ad	Bloquear a {0}
+6add92a3	Bloqueado. No volveréis a emparejaros.
+3c06265b	Iniciar sesión también abre Amigos, el chat y los gremios, para que tus amigos vean cuándo estás conectado. Escribe tu mes y año de nacimiento.
+ba592f6d	Mostrar cuándo estoy conectado
+97a9bc98	Tu inicio de sesión con Google ahora también puede iniciar tu sesión en Amigos, para que tus amigos vean cuándo estás conectado y puedas chatear, luchar y unirte a gremios. Como Amigos te permite hablar con otras personas, las leyes de privacidad solo lo permiten a partir de los 16 años. Tamkeen solo guarda si puedes usar las funciones en línea, en tus propios dispositivos y Drive, no tu fecha de nacimiento.
+84208956	Has iniciado sesión en Amigos.
+d75554f4	Elige una colección
+f007baba	Marca los reels que quieras
+25a22e91	O pega un enlace
+8281b252	Pega el enlace de un reel de Instagram para añadir solo ese reel.
+30fd4f11	Aún no hay reels. Los reels que añadas en Tamkeen en tu ordenador llegarán aquí la próxima vez que ambos se sincronicen.
+c62cdcb6	Las batallas clasificatorias de invitados están llenas por hoy. Inicia sesión en Amigos para seguir jugando, o vuelve a intentarlo mañana.
+2eea0af4	Demasiados invitados nuevos desde aquí hoy. Vuelve a intentarlo mañana, o inicia sesión en Amigos.
+8b7f6d84	Tu pase de invitado ha caducado. Empieza de nuevo como invitado nuevo.
+fc065e97	no es una imagen
+9dd4369b	Modo Aventura: una partida por la Cascada del sauce y más allá, con enemigos de la niebla, cofres, objetos y un guardián en cada zona
+2b1fd84f	Una nueva pantalla de Batalla, clasificatorias sin iniciar sesión (con un rival de práctica), y la Cala de los Faroles cobra vida
+cd82d805	No es una imagen JPEG pequeña.
+fd721cb1	No existe ese reel.
+1104f50b	Instagram respondió con un error ({0}).
+5bacf3a2	No se pudo conectar con Instagram.

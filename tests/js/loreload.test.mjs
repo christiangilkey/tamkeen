@@ -40,8 +40,8 @@ test("a line at random from the eight, never the same one twice running", () => 
   assert.equal(seen.size, LORE_LINES.length);
 });
 
-test("a prototype, not released; switched off it touches nothing (no page here: any touch would throw)", () => {
-  assert.equal(PROTOTYPES.lore_loading.released, false);
+test("released in v0.92.0; with no page it touches nothing (no page here: any touch would throw)", () => {
+  assert.equal(PROTOTYPES.lore_loading.released, true);
   const canvas = {}; // (not a real canvas: loreWait must not look at it while off)
   loreWait(canvas);
   loreDone(canvas);

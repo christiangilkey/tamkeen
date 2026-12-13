@@ -1,0 +1,40 @@
+# v0.92.0 release: Ranked guests, World Champion, the not-signed-in counts, reels, and the What's new lines.
+64fc2e52	{0} naka-sign in · {1} hindi naka-sign in
+8dee70bf	Naka-sign in, ngayon
+a5c73a77	Hindi naka-sign in, ngayon
+554e55db	Hindi naka-sign in, bawat araw
+1ee17a4b	Mga device na gumamit ng Tamkeen nang hindi nagsa-sign in sa Mga Kaibigan, binibilang gamit ang random na code na nagbabago araw-araw: walang pangalan, walang account. Ang "Sync lang" ay naka-sign in sa Google para mag-sync pero hindi sa Mga Kaibigan. Ang mga araw ay nasa UTC.
+49d1c5f5	{0} ({1} sync lang)
+53bad2a9	{0} hindi naka-sign in
+4c8f2396	Kampeon ng Mundo
+bc9d7400	Kalaban sa pagsasanay
+5b88fdf4	Sumama sa iyo ang guest rating mo: {0}
+645034c9	{0}: {1} panalo sa {2} ranked na laban
+4b756792	Makipaglaro nang live sa isang online ngayon, kahit walang account. Bibigyan ka ng random na pangalan ng bisita.
+837f47ef	Maglaro bilang bisita
+10a4344e	Ang guest rating ay nasa device na ito lang at wala sa leaderboard. Mag-sign in sa Mga Kaibigan para itago ito sa account mo.
+8647c389	Labanan ang isang kalaban sa pagsasanay
+ec875783	Wala pa. Ang kalaban sa pagsasanay ay ang laro mismo, hindi tao, at hindi nito binabago ang rating mo.
+aed2d4dc	Walang rating para sa iyo: bisita si {0}.
+95ccc03d	Ranked: walang rating, dahil bisita ang kalaban mo
+cd58a9ad	I-block si {0}
+6add92a3	Na-block. Hindi na kayo pagtatapatin ulit.
+3c06265b	Binubuksan din ng pag-sign in ang Mga Kaibigan, chat at mga guild, para makita ng mga kaibigan mo kung kailan ka online. Pakilagay ang buwan at taon ng kapanganakan mo.
+ba592f6d	Ipakita kung kailan ako online
+97a9bc98	Ang pag-sign in mo sa Google ay puwede na ring mag-sign in sa iyo sa Mga Kaibigan, para makita ng mga kaibigan mo kung kailan ka online, at makapag-chat, makalaban at makasali ka sa mga guild. Dahil sa Mga Kaibigan ay nakakausap mo ang ibang tao, pinapayagan lang ito ng mga batas sa privacy para sa edad 16 pataas. Ang itinatago lang ng Tamkeen ay kung puwede mong gamitin ang mga online na feature, sa sarili mong mga device at Drive, hindi ang petsa ng kapanganakan mo.
+84208956	Naka-sign in ka sa Mga Kaibigan.
+d75554f4	Pumili ng koleksyon
+f007baba	Lagyan ng tsek ang mga reel na gusto mo
+25a22e91	O mag-paste ng link
+8281b252	Mag-paste ng link ng Instagram reel para idagdag lang ang reel na iyon.
+30fd4f11	Wala pang reel. Ang mga reel na idinagdag mo sa Tamkeen sa computer mo ay darating dito sa susunod na mag-sync ang dalawa.
+c62cdcb6	Puno na ang mga ranked na laban ng bisita para ngayong araw. Mag-sign in sa Mga Kaibigan para magpatuloy, o subukan ulit bukas.
+2eea0af4	Sobrang daming bagong bisita mula rito ngayong araw. Subukan ulit bukas, o mag-sign in sa Mga Kaibigan.
+8b7f6d84	Nag-expire na ang guest pass mo. Magsimula ulit bilang bagong bisita.
+fc065e97	hindi larawan
+9dd4369b	Adventure mode: isang run sa Talon ng willow at higit pa, may mga kaaway ng hamog, mga kaban, mga item at isang tagapagbantay sa bawat lugar
+2b1fd84f	Bagong Battle screen, Ranked nang hindi nagsa-sign in (may kalaban sa pagsasanay), at nabubuhay ang Lantern Cove
+cd82d805	Hindi iyan maliit na JPEG na larawan.
+fd721cb1	Walang ganoong reel.
+1104f50b	Sumagot ang Instagram ng error ({0}).
+5bacf3a2	Hindi maabot ang Instagram.

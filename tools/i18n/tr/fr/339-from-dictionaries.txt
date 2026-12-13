@@ -1,0 +1,24 @@
+# Lines that were put straight into web/i18n/fr.json (the Champions rename, Legend, Former Champion, lore lines...), kept here so a build keeps them.
+7e540aa8	Le jardin ou les champions ont disparu ? Google Drive garde des copies plus anciennes de votre partie pendant environ 30 jours : récupérez-en une sans rien perdre de ce que vous avez gagné depuis.
+98e2266e	Dix champions, chacun plus fort que le précédent : ils réagissent plus vite, esquivent davantage, visent là où vous allez et vous laissent moins de temps pour chaque question. Battez-en un pour ouvrir le suivant.
+845ac0a4	La première victoire contre chacun rapporte des pièces et des XP en plus. Les champions ne changent pas votre classement.
+128b14fa	Un coup de pouce pour votre prochain combat contre un champion : 10 % d'attaque et de défense en plus. Seulement contre le jeu.
+0382d4fe	Battez {0} des champions ou attrapez {1} poissons pour l'ouvrir.
+a70a7ea7	Champions battus
+24cc7dff	L'un ou l'autre ouvre cette mare : battez {0} des champions, ou attrapez {1} poissons. Son eau est de l'élément {2}, et elle a neuf poissons bien à elle.
+de4a62d7	Chaque mare a neuf poissons bien à elle : certains se montrent de temps en temps, quelques-uns rarement, et un seul, le gardien de la mare, presque jamais. D'autres mares s'ouvrent à mesure que vous battez des champions ou attrapez plus de poissons.
+d5f27b8d	Vous avez battu les dix champions. Affrontez-les à nouveau quand vous voulez.
+82d795fa	Battez {0} pour affronter ce champion.
+10e98a23	Un premier champion tout en douceur. L'unique créature de Pip réagit lentement et n'esquive presque jamais.
+c914c21f	Ancien champion
+3bf24fa4	Récompense du champion : {0} pièces et {1} XP
+01fff273	Vous pouvez maintenant affronter {0}.
+0ef39e0c	Vous avez battu tous les champions.
+bd9efeb8	La créature du champion
+0e9d474c	{0} champions battus sur {1}
+a49aba10	Google Drive garde des copies plus anciennes de ce que Tamkeen synchronise, pendant environ 30 jours. Si votre jardin, vos champions battus ou vos créatures ont disparu, récupérez une copie qui les a encore : elle s'ajoute à votre partie telle qu'elle est maintenant, vous ne perdez donc rien de ce que vous avez gagné depuis. Vos mots et votre bibliothèque restent comme ils sont.
+cbd51649	Ses champions battus, son jardin, ses créatures et ses objets s'ajoutent à votre partie telle qu'elle est maintenant. Vous ne perdez rien de ce que vous avez gagné depuis, et vos mots ne changent pas.
+6eb02233	Rangs : Bronze dès 0, Argent 200, Or 400, Platine 600, Diamant 800, Légende 1000.
+5846955d	Légende
+ef255249	Les talents ne comptent que dans les combats contre le jeu : combats sauvages et champions, jusqu'à 15 % de plus.
+66d3cd7d	Champions : battez dix champions en combat en direct, l'un après l'autre, chacun plus rapide et plus précis que le précédent

@@ -1,0 +1,41 @@
+# v0.92.0 release: Ranked guests, World Champion, the not-signed-in counts, reels, and the What's new lines.
+64fc2e52	{0} connectés · {1} non connectés
+8dee70bf	Connectés, aujourd'hui
+a5c73a77	Non connectés, aujourd'hui
+554e55db	Non connectés, par jour
+1ee17a4b	Appareils qui ont utilisé Tamkeen sans se connecter à Amis, comptés avec un code aléatoire qui change chaque jour : ni noms, ni comptes. « Synchro seule » veut dire connecté à Google pour la synchronisation, mais pas à Amis. Les jours sont en UTC.
+49d1c5f5	{0} ({1} synchro seule)
+53bad2a9	{0} non connectés
+4c8f2396	Champion du monde
+bc9d7400	Adversaire d'entraînement
+5b88fdf4	Ton classement d'invité t'a suivi : {0}
+645034c9	{0} : {1} victoires en {2} combats classés
+4b756792	Joue en direct contre quelqu'un en ligne maintenant, sans compte. Tu reçois un nom d'invité au hasard.
+837f47ef	Jouer en invité
+10a4344e	Un classement d'invité est gardé sur cet appareil et n'apparaît pas au classement général. Connecte-toi à Amis pour le garder dans ton compte.
+8647c389	Affronter un adversaire d'entraînement
+ec875783	Personne pour l'instant. L'adversaire d'entraînement, c'est le jeu, pas une personne, et il ne change jamais ton classement.
+aed2d4dc	Non classé pour toi : {0} est un invité.
+95ccc03d	Classé : sans effet sur le classement, car ton adversaire était un invité
+cd58a9ad	Bloquer {0}
+6add92a3	Bloqué. Vous ne serez plus jamais associés.
+3c06265b	Se connecter ouvre aussi Amis, le chat et les guildes, pour que tes amis voient quand tu es en ligne. Indique ton mois et ton année de naissance.
+ba592f6d	Montrer quand je suis en ligne
+97a9bc98	Ta connexion Google peut maintenant aussi te connecter à Amis, pour que tes amis voient quand tu es en ligne et que tu puisses discuter, combattre et rejoindre des guildes. Comme Amis te permet de parler avec d'autres personnes, les lois sur la vie privée ne l'autorisent qu'à partir de 16 ans. Tamkeen garde seulement si tu peux utiliser les fonctions en ligne, sur tes propres appareils et ton Drive, pas ta date de naissance.
+84208956	Tu es connecté à Amis.
+d75554f4	Choisis une collection
+f007baba	Coche les reels que tu veux
+25a22e91	Ou colle un lien
+8281b252	Colle le lien d'un reel Instagram pour ajouter seulement ce reel.
+30fd4f11	Pas encore de reels. Les reels que tu ajoutes dans Tamkeen sur ton ordinateur arrivent ici à la prochaine synchronisation des deux.
+c62cdcb6	Les combats classés pour invités sont complets pour aujourd'hui. Connecte-toi à Amis pour continuer à jouer, ou réessaie demain.
+2eea0af4	Trop de nouveaux invités depuis ici aujourd'hui. Réessaie demain, ou connecte-toi à Amis.
+8b7f6d84	Ton pass d'invité a expiré. Recommence en tant que nouvel invité.
+fc065e97	pas une image
+9dd4369b	Mode Aventure : une partie à travers la Chute du saule et au-delà, avec des ennemis du brouillard, des coffres, des objets et un gardien dans chaque zone
+2b1fd84f	Un nouvel écran de Combat, les combats classés sans connexion (avec un adversaire d'entraînement), et l'Anse aux Lanternes prend vie
+cd82d805	Ce n'est pas une petite image JPEG.
+fd721cb1	Ce reel n'existe pas.
+1104f50b	Instagram a répondu par une erreur ({0}).
+5bacf3a2	Impossible de joindre Instagram.
+c1f8abfc	Champions

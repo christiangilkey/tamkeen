@@ -114,7 +114,7 @@ export function placeChampion(canvas, W, H) {
     name.textContent = state.champ.username;
     line.textContent = `${fmt(state.champ.rating)} · ${tierName(state.champ.tier)}`;
   } else {
-    name.textContent = t("Champion");
+    name.textContent = t("World Champion");
     line.textContent = state.kind === "loading" ? "…" : t("No champion yet");
   }
   const r = canvas.getBoundingClientRect(), b = box.getBoundingClientRect();
@@ -148,7 +148,7 @@ export function openChampion() {
     const s = championNow();
     if (s.kind !== "champion") {
       return {
-        title: "Ranked champion",
+        title: "World Champion",
         text: s.kind === "loading" ? t("Loading…")
           : s.why === "young" ? t("Ranked battles are online: they open with Friends.")
           : s.why === "out" ? t("Sign in to Friends to see who the champion is.")
@@ -184,7 +184,7 @@ export function openChampion() {
       team.append(shadow);
     }
     return {
-      title: "Ranked champion",
+      title: "World Champion",
       more,
       buttons: [
         { word: "Leaderboard", run: () => { d.close(); leaderboard(); } },

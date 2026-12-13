@@ -1,0 +1,41 @@
+# v0.92.0 release: Ranked guests, World Champion, the not-signed-in counts, reels, and the What's new lines.
+64fc2e52	{0} angemeldet · {1} nicht angemeldet
+8dee70bf	Angemeldet, heute
+a5c73a77	Nicht angemeldet, heute
+554e55db	Nicht angemeldet, nach Tag
+1ee17a4b	Geräte, die Tamkeen ohne Anmeldung bei Freunde benutzt haben, gezählt mit einem Zufallscode, der sich jeden Tag ändert: keine Namen, keine Konten. „Nur Sync“ heißt bei Google zum Synchronisieren angemeldet, aber nicht bei Freunde. Die Tage sind in UTC.
+49d1c5f5	{0} ({1} nur Sync)
+53bad2a9	{0} nicht angemeldet
+4c8f2396	Weltmeister
+bc9d7400	Übungsgegner
+5b88fdf4	Deine Gast-Wertung ist mitgekommen: {0}
+645034c9	{0}: {1} Siege in {2} Ranglistenkämpfen
+4b756792	Spiel live gegen jemanden, der gerade online ist, ohne Konto. Du bekommst einen zufälligen Gastnamen.
+837f47ef	Als Gast spielen
+10a4344e	Eine Gast-Wertung bleibt auf diesem Gerät und steht nicht in der Bestenliste. Melde dich bei Freunde an, um sie in deinem Konto zu behalten.
+8647c389	Gegen einen Übungsgegner kämpfen
+ec875783	Noch niemand. Der Übungsgegner ist das Spiel, kein Mensch, und ändert deine Wertung nie.
+aed2d4dc	Für dich ohne Wertung: {0} ist ein Gast.
+95ccc03d	Rangliste: ohne Wertung, da dein Gegner ein Gast war
+cd58a9ad	{0} blockieren
+6add92a3	Blockiert. Ihr werdet nicht mehr zusammengebracht.
+3c06265b	Die Anmeldung öffnet auch Freunde, den Chat und die Gilden, damit deine Freunde sehen, wann du online bist. Bitte gib Monat und Jahr deiner Geburt ein.
+ba592f6d	Zeigen, wann ich online bin
+97a9bc98	Deine Google-Anmeldung kann dich jetzt auch bei Freunde anmelden, damit deine Freunde sehen, wann du online bist, und du chatten, kämpfen und Gilden beitreten kannst. Weil du bei Freunde mit anderen Menschen sprechen kannst, erlauben Datenschutzgesetze es nur ab 16 Jahren. Tamkeen speichert nur, ob du die Online-Funktionen nutzen darfst, auf deinen eigenen Geräten und in deinem Drive, nicht dein Geburtsdatum.
+84208956	Du bist bei Freunde angemeldet.
+d75554f4	Wähle eine Sammlung
+f007baba	Hake die Reels an, die du willst
+25a22e91	Oder füge einen Link ein
+8281b252	Füge den Link eines Instagram-Reels ein, um nur dieses Reel hinzuzufügen.
+30fd4f11	Noch keine Reels. Reels, die du in Tamkeen auf deinem Computer hinzufügst, kommen hier an, sobald beide das nächste Mal synchronisieren.
+c62cdcb6	Die Ranglistenkämpfe für Gäste sind für heute voll. Melde dich bei Freunde an, um weiterzuspielen, oder versuch es morgen wieder.
+2eea0af4	Heute zu viele neue Gäste von hier. Versuch es morgen wieder, oder melde dich bei Freunde an.
+8b7f6d84	Dein Gastpass ist abgelaufen. Fang als neuer Gast neu an.
+fc065e97	kein Bild
+9dd4369b	Abenteuermodus: ein Lauf durch den Weidenfall und weiter, mit Feinden aus dem Nebel, Truhen, Gegenständen und einem Wächter in jedem Gebiet
+2b1fd84f	Ein neuer Kampf-Bildschirm, Ranglistenkämpfe ohne Anmeldung (mit einem Übungsgegner), und die Laternenbucht erwacht zum Leben
+cd82d805	Das ist kein kleines JPEG-Bild.
+fd721cb1	Dieses Reel gibt es nicht.
+1104f50b	Instagram hat mit einem Fehler geantwortet ({0}).
+5bacf3a2	Instagram war nicht erreichbar.
+c1f8abfc	Champions

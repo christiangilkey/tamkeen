@@ -1,0 +1,25 @@
+# Lines that were put straight into web/i18n/tl.json (the Champions rename, Legend, Former Champion, lore lines...), kept here so a build keeps them.
+7e540aa8	Nawala ang hardin o ang mga kampeon? Itinatago ng Google Drive ang mga dating kopya ng laro mo nang mga 30 araw: ibalik ang isa nang walang nawawala sa mga nakuha mo mula noon.
+c1f8abfc	Mga kampeon
+98e2266e	Sampung kampeon, bawat isa mas mahirap kaysa sa nauna: mas mabilis silang tumugon, mas madalas umiwas, tumututok kung saan ka papunta at binibigyan ka ng mas kaunting oras sa bawat tanong. Talunin ang isa para mabuksan ang susunod.
+845ac0a4	Ang unang panalo laban sa bawat isa ay may dagdag na barya at XP. Hindi binabago ng mga kampeon ang skill rating mo.
+128b14fa	Dagdag-lakas para sa susunod mong laban sa kampeon: 10% dagdag na atake at depensa. Kontra sa laro lang.
+0382d4fe	Talunin ang {0} kampeon o humuli ng {1} isda para mabuksan ito.
+a70a7ea7	Mga kampeong natalo
+24cc7dff	Alinman sa dalawa ang magbubukas sa lawang ito: talunin ang {0} kampeon, o humuli ng {1} isda. Tubig ng {2} ito at may siyam na sariling isda.
+de4a62d7	May siyam na sariling isda ang bawat lawa: ang ilan ay lumilitaw paminsan-minsan, ang iilan ay bihira, at ang isa, ang bantay ng lawa, ay halos hindi kailanman. Mas maraming lawa ang bubukas habang tumatalo ka ng mga kampeon o nakakahuli ng mas maraming isda.
+d5f27b8d	Natalo mo na ang lahat ng sampung kampeon. Labanan muli ang sinuman sa kanila.
+82d795fa	Talunin si {0} para maharap ang kampeong ito.
+10e98a23	Isang banayad na unang kampeon. Mabagal tumugon ang nag-iisang nilalang ni Pip at halos hindi umiiwas.
+c914c21f	Dating Kampeon
+3bf24fa4	Gantimpala ng kampeon: {0} barya at {1} XP
+01fff273	Puwede mo nang harapin si {0}.
+0ef39e0c	Natalo mo na ang bawat kampeon.
+bd9efeb8	Ang nilalang ng kampeon
+0e9d474c	{0} sa {1} kampeon ang natalo
+a49aba10	Itinatago ng Google Drive ang mga dating kopya ng sini-sync ng Tamkeen nang mga 30 araw. Kung nawala ang hardin mo, ang mga natalong kampeon o ang mga nilalang mo, ibalik ang kopyang mayroon pa ng mga iyon: idinadagdag ito sa laro mo kung ano ito ngayon, kaya walang nawawala sa mga nakuha mo mula noon. Hindi nagbabago ang mga salita at library mo.
+cbd51649	Idinadagdag sa laro mo kung ano ito ngayon ang mga natalong kampeon, hardin, nilalang at item nito. Walang nawawala sa mga nakuha mo mula noon, at hindi nagbabago ang mga salita mo.
+6eb02233	Mga antas: Tanso mula 0, Pilak 200, Ginto 400, Platinum 600, Diyamante 800, Alamat 1000.
+5846955d	Alamat
+ef255249	Bilang lang ang mga talento sa mga laban kontra sa laro: mga ligaw na laban at kampeon, hanggang 15% pa.
+66d3cd7d	Mga Kampeon: talunin ang sampung kampeon sa mga live na laban, isa-isa, bawat isa mas mabilis at mas matalas kaysa sa nauna

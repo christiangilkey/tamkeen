@@ -1,0 +1,40 @@
+# v0.92.0 release: Ranked guests, World Champion, the not-signed-in counts, reels, and the What's new lines.
+64fc2e52	{0} con accesso · {1} senza accesso
+8dee70bf	Con accesso, oggi
+a5c73a77	Senza accesso, oggi
+554e55db	Senza accesso, per giorno
+1ee17a4b	Dispositivi che hanno usato Tamkeen senza accedere ad Amici, contati con un codice casuale che cambia ogni giorno: niente nomi, niente account. "Solo sincronizzazione" vuol dire con accesso a Google per sincronizzare, ma non ad Amici. I giorni sono in UTC.
+49d1c5f5	{0} ({1} solo sincronizzazione)
+53bad2a9	{0} senza accesso
+4c8f2396	Campione del mondo
+bc9d7400	Rivale d'allenamento
+5b88fdf4	Il tuo punteggio da ospite è venuto con te: {0}
+645034c9	{0}: {1} vittorie in {2} battaglie classificate
+4b756792	Gioca dal vivo contro qualcuno online adesso, senza account. Ricevi un nome da ospite a caso.
+837f47ef	Gioca come ospite
+10a4344e	Il punteggio da ospite resta su questo dispositivo e non compare in classifica. Accedi ad Amici per tenerlo nel tuo account.
+8647c389	Sfida un rivale d'allenamento
+ec875783	Ancora nessuno. Il rivale d'allenamento è il gioco, non una persona, e non cambia mai il tuo punteggio.
+aed2d4dc	Senza punteggio per te: {0} è un ospite.
+95ccc03d	Classificata: senza punteggio, perché il tuo rivale era un ospite
+cd58a9ad	Blocca {0}
+6add92a3	Bloccato. Non sarete più abbinati.
+3c06265b	Accedere apre anche Amici, la chat e le gilde, così i tuoi amici vedono quando sei online. Inserisci il mese e l'anno di nascita.
+ba592f6d	Mostra quando sono online
+97a9bc98	Il tuo accesso con Google ora può farti accedere anche ad Amici, così i tuoi amici vedono quando sei online e puoi chattare, combattere ed entrare nelle gilde. Poiché Amici ti fa parlare con altre persone, le leggi sulla privacy lo consentono solo dai 16 anni in su. Tamkeen tiene solo se puoi usare le funzioni online, sui tuoi dispositivi e sul tuo Drive, non la tua data di nascita.
+84208956	Hai effettuato l'accesso ad Amici.
+d75554f4	Scegli una raccolta
+f007baba	Spunta i reel che vuoi
+25a22e91	Oppure incolla un link
+8281b252	Incolla il link di un reel di Instagram per aggiungere solo quel reel.
+30fd4f11	Ancora nessun reel. I reel che aggiungi in Tamkeen sul computer arrivano qui alla prossima sincronizzazione di entrambi.
+c62cdcb6	Le battaglie classificate per ospiti sono al completo per oggi. Accedi ad Amici per continuare a giocare, o riprova domani.
+2eea0af4	Troppi nuovi ospiti da qui oggi. Riprova domani, o accedi ad Amici.
+8b7f6d84	Il tuo pass da ospite è scaduto. Ricomincia come nuovo ospite.
+fc065e97	non è un'immagine
+9dd4369b	Modalità Avventura: una partita attraverso la Cascata del salice e oltre, con nemici della nebbia, forzieri, oggetti e un guardiano in ogni zona
+2b1fd84f	Una nuova schermata Battaglia, le classificate senza accesso (con un rivale d'allenamento), e la Cala delle Lanterne prende vita
+cd82d805	Non è una piccola immagine JPEG.
+fd721cb1	Questo reel non esiste.
+1104f50b	Instagram ha risposto con un errore ({0}).
+5bacf3a2	Impossibile raggiungere Instagram.

@@ -1,0 +1,25 @@
+# Lines that were put straight into web/i18n/ca.json (the Champions rename, Legend, Former Champion, lore lines...), kept here so a build keeps them.
+7e540aa8	Han desaparegut el jardí o els campions? Google Drive guarda còpies anteriors de la teva partida durant uns 30 dies: recupera'n una sense perdre res del que has guanyat des de llavors.
+c1f8abfc	Campions
+98e2266e	Deu campions, cadascun més difícil que l'anterior: reaccionen més ràpid, esquiven més, apunten cap on vas i et donen menys temps per a cada pregunta. Derrota'n un per obrir el següent.
+845ac0a4	La primera victòria contra cadascun dona monedes i XP de més. Els campions no canvien la teva puntuació d'habilitat.
+128b14fa	Un impuls per al teu proper combat contra un campió: un 10% més d'atac i de defensa. Només contra el joc.
+0382d4fe	Derrota {0} dels campions o pesca {1} peixos per obrir-lo.
+a70a7ea7	Campions derrotats
+24cc7dff	Qualsevol de les dues coses obre aquest estany: derrotar {0} dels campions o pescar {1} peixos. Té aigua {2} i nou peixos propis.
+de4a62d7	Cada estany té nou peixos propis: alguns apareixen de tant en tant, uns quants rarament, i un, el guardià de l'estany, gairebé mai. S'obren més estanys a mesura que derrotes campions o pesques més peixos.
+d5f27b8d	Has derrotat els deu campions. Torna a lluitar contra qualsevol d'ells.
+82d795fa	Derrota {0} per enfrontar-te a aquest campió.
+10e98a23	Un primer campió tranquil. L'única criatura de Pip reacciona a poc a poc i gairebé mai no esquiva.
+c914c21f	Excampió
+3bf24fa4	Recompensa del campió: {0} monedes i {1} XP
+01fff273	Ja pots enfrontar-te a {0}.
+0ef39e0c	Has derrotat tots els campions.
+bd9efeb8	La criatura del campió
+0e9d474c	{0} de {1} campions derrotats
+a49aba10	Google Drive guarda còpies anteriors del que Tamkeen sincronitza, durant uns 30 dies. Si el teu jardí, els campions que has derrotat o les teves criatures han desaparegut, recupera una còpia que encara els tingui: s'afegeix a la teva partida tal com és ara, així que no perds res del que has guanyat des de llavors. Les teves paraules i la teva biblioteca no canvien.
+cbd51649	Els seus campions derrotats, el jardí, les criatures i els objectes s'afegeixen a la teva partida tal com és ara. No perds res del que has guanyat des de llavors i les teves paraules no canvien.
+6eb02233	Nivells: Bronze des de 0, Plata 200, Or 400, Platí 600, Diamant 800, Llegenda 1000.
+5846955d	Llegenda
+ef255249	Els talents només compten en les batalles contra el joc: batalles salvatges i campions, fins a un 15% més.
+66d3cd7d	Campions: derrota deu campions en batalles en directe, un darrere l'altre, cadascun més ràpid i precís que l'anterior

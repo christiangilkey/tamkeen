@@ -144,5 +144,5 @@ test("ranked-ui: guests and the practice rival are behind the switch; the practi
   assert.ok(/setup\.practice \? t\("Practice rival"\) : t\("Rival"\)/.test(lb));
   assert.ok(/match\.asGuest \? social\.guestSb\(\) : social\.sb\(\)/.test(ui), "a guest plays on the never-signed-in client");
   const proto = readFileSync(new URL("../../web/js/prototype.js", import.meta.url), "utf8");
-  assert.ok(/ranked_guests: \{[^\n]*released: false/.test(proto));
+  assert.ok(/ranked_guests: \{[^\n]*released: true/.test(proto));
 });

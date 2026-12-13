@@ -1,0 +1,40 @@
+# v0.92.0 release: Ranked guests, World Champion, the not-signed-in counts, reels, and the What's new lines.
+64fc2e52	{0} amb sessió · {1} sense sessió
+8dee70bf	Amb sessió, avui
+a5c73a77	Sense sessió, avui
+554e55db	Sense sessió, per dia
+1ee17a4b	Dispositius que han fet servir Tamkeen sense iniciar sessió a Amics, comptats amb un codi aleatori que canvia cada dia: sense noms ni comptes. "Només sincronització" vol dir amb sessió a Google per sincronitzar, però no a Amics. Els dies són en UTC.
+49d1c5f5	{0} ({1} només sincronització)
+53bad2a9	{0} sense sessió
+4c8f2396	Campió mundial
+bc9d7400	Rival de pràctica
+5b88fdf4	La teva puntuació de convidat ha vingut amb tu: {0}
+645034c9	{0}: {1} victòries en {2} batalles classificatòries
+4b756792	Juga en directe contra algú connectat ara, sense compte. Rebràs un nom de convidat a l'atzar.
+837f47ef	Juga com a convidat
+10a4344e	La puntuació de convidat es desa en aquest dispositiu i no surt a la classificació. Inicia sessió a Amics per guardar-la al teu compte.
+8647c389	Lluita contra un rival de pràctica
+ec875783	Encara ningú. El rival de pràctica és el joc, no una persona, i mai no canvia la teva puntuació.
+aed2d4dc	Sense puntuació per a tu: {0} és convidat.
+95ccc03d	Classificatòria: sense puntuació, perquè el teu rival era convidat
+cd58a9ad	Bloqueja {0}
+6add92a3	Bloquejat. No us tornareu a emparellar.
+3c06265b	Iniciar sessió també obre Amics, el xat i els gremis, perquè els teus amics vegin quan estàs connectat. Escriu el mes i l'any del teu naixement.
+ba592f6d	Mostra quan estic connectat
+97a9bc98	El teu inici de sessió amb Google ara també pot iniciar la teva sessió a Amics, perquè els teus amics vegin quan estàs connectat i puguis xatejar, lluitar i unir-te a gremis. Com que Amics et deixa parlar amb altres persones, les lleis de privadesa només ho permeten a partir dels 16 anys. Tamkeen només guarda si pots fer servir les funcions en línia, als teus dispositius i al teu Drive, no la teva data de naixement.
+84208956	Has iniciat sessió a Amics.
+d75554f4	Tria una col·lecció
+f007baba	Marca els reels que vulguis
+25a22e91	O enganxa un enllaç
+8281b252	Enganxa l'enllaç d'un reel d'Instagram per afegir només aquest reel.
+30fd4f11	Encara no hi ha reels. Els reels que afegeixis a Tamkeen a l'ordinador arribaran aquí la propera vegada que tots dos se sincronitzin.
+c62cdcb6	Les batalles classificatòries de convidats estan plenes per avui. Inicia sessió a Amics per continuar jugant, o torna-ho a provar demà.
+2eea0af4	Massa convidats nous des d'aquí avui. Torna-ho a provar demà, o inicia sessió a Amics.
+8b7f6d84	El teu passi de convidat ha caducat. Torna a començar com a convidat nou.
+fc065e97	no és una imatge
+9dd4369b	Mode Aventura: una partida pel Salt del salze i més enllà, amb enemics de la boira, cofres, objectes i un guardià a cada zona
+2b1fd84f	Una nova pantalla de Batalla, classificatòries sense iniciar sessió (amb un rival de pràctica), i la Cala dels Fanals cobra vida
+cd82d805	No és una imatge JPEG petita.
+fd721cb1	No existeix aquest reel.
+1104f50b	Instagram ha respost amb un error ({0}).
+5bacf3a2	No s'ha pogut connectar amb Instagram.

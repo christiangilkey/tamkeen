@@ -1,0 +1,25 @@
+# Lines that were put straight into web/i18n/es.json (the Champions rename, Legend, Former Champion, lore lines...), kept here so a build keeps them.
+7e540aa8	¿Han desaparecido el jardín o los campeones? Google Drive guarda copias anteriores de tu partida durante unos 30 días: recupera una sin perder nada de lo que has ganado desde entonces.
+c1f8abfc	Campeones
+98e2266e	Diez campeones, cada uno más difícil que el anterior: reaccionan más rápido, esquivan más, apuntan hacia donde vas y te dan menos tiempo para cada pregunta. Vence a uno para abrir el siguiente.
+845ac0a4	La primera victoria contra cada uno da monedas y XP extra. Los campeones no cambian tu puntuación de habilidad.
+128b14fa	Un impulso para tu próximo combate contra un campeón: 10 % más de ataque y defensa. Solo contra el juego.
+0382d4fe	Vence a {0} de los campeones o pesca {1} peces para abrirlo.
+a70a7ea7	Campeones vencidos
+24cc7dff	Cualquiera de las dos cosas abre este estanque: vencer a {0} de los campeones o pescar {1} peces. Tiene agua de {2} y nueve peces propios.
+de4a62d7	Cada estanque tiene nueve peces propios: algunos aparecen de vez en cuando, unos pocos rara vez, y uno, el guardián del estanque, casi nunca. Se abren más estanques a medida que vences a campeones o pescas más peces.
+d5f27b8d	Has vencido a los diez campeones. Lucha otra vez contra el que quieras.
+82d795fa	Vence a {0} para enfrentarte a este campeón.
+10e98a23	Un primer campeón tranquilo. La única criatura de Pip reacciona despacio y casi nunca esquiva.
+c914c21f	Excampeón
+3bf24fa4	Recompensa del campeón: {0} monedas y {1} XP
+01fff273	Ya puedes enfrentarte a {0}.
+0ef39e0c	Has vencido a todos los campeones.
+bd9efeb8	La criatura del campeón
+0e9d474c	{0} de {1} campeones vencidos
+a49aba10	Google Drive guarda copias anteriores de lo que Tamkeen sincroniza, durante unos 30 días. Si tu jardín, los campeones que has vencido o tus criaturas han desaparecido, recupera una copia que aún los tenga: se añade a tu partida tal como está ahora, así que no pierdes nada de lo que has ganado desde entonces. Tus palabras y tu biblioteca no cambian.
+cbd51649	Sus campeones vencidos, su jardín, sus criaturas y sus objetos se añaden a tu partida tal como está ahora. No pierdes nada de lo que has ganado desde entonces y tus palabras no cambian.
+6eb02233	Niveles: Bronce desde 0, Plata 200, Oro 400, Platino 600, Diamante 800, Leyenda 1000.
+5846955d	Leyenda
+ef255249	Los talentos solo cuentan en las batallas contra el juego: batallas salvajes y campeones, hasta un 15% más.
+66d3cd7d	Campeones: vence a diez campeones en batallas en directo, uno tras otro, cada uno más rápido y certero que el anterior

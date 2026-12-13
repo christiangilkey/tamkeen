@@ -296,8 +296,8 @@ test("the result: mode adventure, no rating, items never leave the run; the Item
   assert.match(src("game/rules.js"), /result\.mode !== "class" && result\.mode !== "adventure"\)/, "no rating change from a run");
 });
 
-test("the Battle screen shows Adventure only to prototype devices", () => {
-  assert.match(src("prototype.js"), /\n  adventure: \{ name: "Adventure mode[^\n]*released: false/);
+test("the Battle screen shows Adventure (released v0.92.0, still behind its switch)", () => {
+  assert.match(src("prototype.js"), /\n  adventure: \{ name: "Adventure mode[^\n]*released: true/);
   const ui = src("game/battle-ui.js");
   assert.match(ui, /function adventureBlock\(vocab, close\) \{\n  if \(!feature\("adventure"\)\) return null;/);
   assert.match(src("game/adventure-ui.js"), /if \(!feature\("adventure"\)\) return;/);

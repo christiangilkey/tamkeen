@@ -36,9 +36,9 @@ function PNG(url) {
 }
 const UI = readFileSync(new URL("../../web/js/game/glyphcove-ui.js", import.meta.url), "utf8");
 
-test("a prototype of its own, not released", () => {
+test("a prototype of its own, released in v0.92.0", () => {
   assert.ok(PROTOTYPES.cove_life);
-  assert.equal(PROTOTYPES.cove_life.released, false);
+  assert.equal(PROTOTYPES.cove_life.released, true);
   assert.match(UI, /const life = feature\("cove_life"\)/);
   assert.match(UI, /if \(life\) \{/);
 });

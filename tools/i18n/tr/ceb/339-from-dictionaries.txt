@@ -1,0 +1,25 @@
+# Lines that were put straight into web/i18n/ceb.json (the Champions rename, Legend, Former Champion, lore lines...), kept here so a build keeps them.
+7e540aa8	Nawala ang tanaman o ang mga kampeon? Gitipigan sa Google Drive ang mga kanhing kopya sa imong dula sulod sa mga 30 ka adlaw: ibalik ang usa nga walay mawala sa imong nakuha sukad niadto.
+c1f8abfc	Mga kampeon
+98e2266e	Napulo ka kampeon, matag usa mas lisod kaysa sa nauna: mas paspas sila motubag, mas kanunay molikay, motumong kung asa ka padulong ug mohatag kanimo og mas mubong oras sa matag pangutana. Pildiha ang usa aron maablihan ang sunod.
+845ac0a4	Ang unang daog batok sa matag usa mohatag og dugang coin ug XP. Ang mga kampeon dili mousab sa imong skill rating.
+128b14fa	Dugang kusog para sa imong sunod nga away batok sa kampeon: 10% dugang atake ug depensa. Batok lang sa dula.
+0382d4fe	Pildiha ang {0} ka kampeon o pagdakop og {1} ka isda aron maablihan kini.
+a70a7ea7	Mga kampeon nga napildi
+24cc7dff	Bisan asa sa duha ang moabli niining linaw: pildiha ang {0} ka kampeon, o pagdakop og {1} ka isda. Tubig nga {2} kini ug naay siyam ka kaugalingong isda.
+de4a62d7	Matag linaw naay siyam ka kaugalingong isda: ang uban panagsa mogawas, pipila talagsa ra, ug usa, ang tigbantay sa linaw, halos dili gyud. Mas daghang linaw ang maablihan samtang mopildi ka og mga kampeon o makadakop og dugang isda.
+d5f27b8d	Napildi na ang tanang napulo ka kampeon. Away-a pag-usab bisan kinsa kanila.
+82d795fa	Pildiha si {0} aron maatubang kini nga kampeon.
+10e98a23	Usa ka malumo nga unang kampeon. Ang usa ra ka linalang ni Pip hinay motubag ug halos dili gyud molikay.
+c914c21f	Kanhing Kampiyon
+3bf24fa4	Ganti sa kampeon: {0} ka coin ug {1} XP
+01fff273	Maatubang na nimo si {0} karon.
+0ef39e0c	Napildi na nimo ang tanang kampeon.
+bd9efeb8	Ang linalang sa kampeon
+0e9d474c	{0} sa {1} ka kampeon ang napildi
+a49aba10	Gitipigan sa Google Drive ang mga kanhing kopya sa gi-sync sa Tamkeen sulod sa mga 30 ka adlaw. Kung nawala ang imong tanaman, mga napildi nga kampeon o mga linalang, ibalik ang kopya nga aduna pa niini: idugang kini sa imong dula sama sa karon, busa walay mawala sa imong nakuha sukad niadto. Dili mausab ang imong mga pulong ug library.
+cbd51649	Idugang sa imong dula sama sa karon ang mga napildi niini nga kampeon, tanaman, linalang ug butang. Walay mawala sa imong nakuha sukad niadto, ug dili mausab ang imong mga pulong.
+6eb02233	Mga ang-ang: Bronse gikan sa 0, Pilak 200, Bulawan 400, Platinum 600, Diamante 800, Leyenda 1000.
+5846955d	Leyenda
+ef255249	Moihap lang ang mga talento sa mga away batok sa dula: ihalas nga away ug kampeon, hangtod 15% pa.
+66d3cd7d	Mga kampeon: pildiha ang napulo ka kampeon sa live nga mga sangka, sunod-sunod, matag usa mas paspas ug mas hait kaysa sa nauna

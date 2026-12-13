@@ -1,0 +1,40 @@
+# v0.92.0 release: Ranked guests, World Champion, the not-signed-in counts, reels, and the What's new lines.
+64fc2e52	{0} com sessão · {1} sem sessão
+8dee70bf	Com sessão, hoje
+a5c73a77	Sem sessão, hoje
+554e55db	Sem sessão, por dia
+1ee17a4b	Dispositivos que usaram o Tamkeen sem entrar em Amigos, contados com um código aleatório que muda todos os dias: sem nomes nem contas. "Só sincronização" quer dizer com sessão no Google para sincronizar, mas não em Amigos. Os dias estão em UTC.
+49d1c5f5	{0} ({1} só sincronização)
+53bad2a9	{0} sem sessão
+4c8f2396	Campeão mundial
+bc9d7400	Rival de treino
+5b88fdf4	A tua pontuação de convidado veio contigo: {0}
+645034c9	{0}: {1} vitórias em {2} batalhas ranqueadas
+4b756792	Joga ao vivo contra alguém online agora, sem conta. Recebes um nome de convidado ao acaso.
+837f47ef	Jogar como convidado
+10a4344e	A pontuação de convidado fica neste dispositivo e não aparece no ranking. Entra em Amigos para a guardar na tua conta.
+8647c389	Lutar contra um rival de treino
+ec875783	Ainda ninguém. O rival de treino é o jogo, não uma pessoa, e nunca muda a tua pontuação.
+aed2d4dc	Sem pontuação para ti: {0} é convidado.
+95ccc03d	Ranqueada: sem pontuação, porque o teu rival era convidado
+cd58a9ad	Bloquear {0}
+6add92a3	Bloqueado. Não voltarão a ser emparelhados.
+3c06265b	Entrar também abre Amigos, o chat e as guildas, para que os teus amigos vejam quando estás online. Escreve o mês e o ano em que nasceste.
+ba592f6d	Mostrar quando estou online
+97a9bc98	O teu início de sessão com o Google agora também te pode pôr em Amigos, para que os teus amigos vejam quando estás online e possas conversar, lutar e entrar em guildas. Como Amigos te deixa falar com outras pessoas, as leis de privacidade só o permitem a partir dos 16 anos. O Tamkeen guarda apenas se podes usar as funções online, nos teus próprios dispositivos e no teu Drive, não a tua data de nascimento.
+84208956	Tens sessão iniciada em Amigos.
+d75554f4	Escolhe uma coleção
+f007baba	Marca os reels que queres
+25a22e91	Ou cola um link
+8281b252	Cola o link de um reel do Instagram para adicionar só esse reel.
+30fd4f11	Ainda não há reels. Os reels que adicionas no Tamkeen no computador chegam aqui na próxima vez que ambos sincronizarem.
+c62cdcb6	As batalhas ranqueadas de convidados estão cheias por hoje. Entra em Amigos para continuar a jogar, ou tenta outra vez amanhã.
+2eea0af4	Demasiados convidados novos daqui hoje. Tenta outra vez amanhã, ou entra em Amigos.
+8b7f6d84	O teu passe de convidado expirou. Começa de novo como um novo convidado.
+fc065e97	não é uma imagem
+9dd4369b	Modo Aventura: uma partida pela Cascata do salgueiro e mais além, com inimigos do nevoeiro, baús, itens e um guardião em cada zona
+2b1fd84f	Um novo ecrã de Batalha, ranqueadas sem iniciar sessão (com um rival de treino), e a Enseada das Lanternas ganha vida
+cd82d805	Não é uma imagem JPEG pequena.
+fd721cb1	Esse reel não existe.
+1104f50b	O Instagram respondeu com um erro ({0}).
+5bacf3a2	Não foi possível contactar o Instagram.

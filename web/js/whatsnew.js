@@ -9,6 +9,10 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.92.0",
+  "Adventure mode: a run through Willow falls and beyond, with foes of the fog, chests, items and a guardian in every area");
+notes("0.92.0",
+  "A new Battle screen, Ranked without signing in (with a practice rival), and Lantern Cove comes alive");
 notes("0.91.0",
   "Raid bosses are about 30% easier, and the battle move buttons are clearer and fit narrow phones");
 notes("0.91.0",

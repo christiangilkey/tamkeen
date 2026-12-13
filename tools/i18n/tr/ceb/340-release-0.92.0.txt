@@ -1,0 +1,40 @@
+# v0.92.0 release: Ranked guests, World Champion, the not-signed-in counts, reels, and the What's new lines.
+64fc2e52	{0} naka-sign in · {1} wala naka-sign in
+8dee70bf	Naka-sign in, karon
+a5c73a77	Wala naka-sign in, karon
+554e55db	Wala naka-sign in, matag adlaw
+1ee17a4b	Mga device nga migamit sa Tamkeen nga wala nag-sign in sa Mga higala, giihap gamit ang random nga code nga mausab matag adlaw: walay ngalan, walay account. Ang "Sync ra" nagpasabot nga naka-sign in sa Google aron mag-sync apan dili sa Mga higala. Ang mga adlaw anaa sa UTC.
+49d1c5f5	{0} ({1} sync ra)
+53bad2a9	{0} wala naka-sign in
+4c8f2396	Kampeon sa Kalibutan
+bc9d7400	Kaatbang sa pagpraktis
+5b88fdf4	Nidala nimo ang imong guest rating: {0}
+645034c9	{0}: {1} ka daog sa {2} ka ranked nga sangka
+4b756792	Pagdula og live batok sa usa nga online karon, bisan walay account. Hatagan ka og random nga ngalan sa bisita.
+837f47ef	Pagdula isip bisita
+10a4344e	Ang guest rating gitipigan niining device ug wala sa leaderboard. Pag-sign in sa Mga higala aron itipig kini sa imong account.
+8647c389	Sangka batok sa kaatbang sa pagpraktis
+ec875783	Wala pa. Ang kaatbang sa pagpraktis mao ang dula mismo, dili tawo, ug dili gyud niini usbon ang imong rating.
+aed2d4dc	Walay rating para nimo: bisita si {0}.
+95ccc03d	Ranked: walay rating, kay bisita ang imong kaatbang
+cd58a9ad	I-block si {0}
+6add92a3	Na-block. Dili na mo ipares pag-usab.
+3c06265b	Ang pag-sign in moabli usab sa Mga higala, chat ug mga guild, aron makita sa imong mga higala kung kanus-a ka online. Palihug isulod ang bulan ug tuig sa imong pagkatawo.
+ba592f6d	Ipakita kung kanus-a ko online
+97a9bc98	Ang imong pag-sign in sa Google makapa-sign in na usab nimo sa Mga higala, aron makita sa imong mga higala kung kanus-a ka online, ug makig-chat, makig-sangka ug moapil ka sa mga guild. Tungod kay sa Mga higala makigsulti ka sa ubang tawo, gitugotan lang kini sa mga balaod sa privacy para sa 16 anyos pataas. Ang gitipigan lang sa Tamkeen mao kung magamit nimo ang mga online nga feature, sa imong kaugalingong mga device ug Drive, dili ang imong adlaw nga natawhan.
+84208956	Naka-sign in ka sa Mga higala.
+d75554f4	Pagpili og koleksyon
+f007baba	Tsekan ang mga reel nga gusto nimo
+25a22e91	O i-paste ang link
+8281b252	I-paste ang link sa Instagram reel aron idugang lang kana nga reel.
+30fd4f11	Wala pay reel. Ang mga reel nga imong idugang sa Tamkeen sa imong computer moabot dinhi sa sunod nga mag-sync silang duha.
+c62cdcb6	Puno na ang mga ranked nga sangka sa bisita karong adlawa. Pag-sign in sa Mga higala aron magpadayon, o sulayi pag-usab ugma.
+2eea0af4	Daghan kaayong bag-ong bisita gikan dinhi karong adlawa. Sulayi pag-usab ugma, o pag-sign in sa Mga higala.
+8b7f6d84	Nag-expire na ang imong guest pass. Pagsugod pag-usab isip bag-ong bisita.
+fc065e97	dili hulagway
+9dd4369b	Adventure mode: usa ka run agi sa Busay sa willow ug lapas pa, uban sa mga kaaway sa gabon, mga baul, mga butang ug usa ka magbalantay sa matag dapit
+2b1fd84f	Bag-ong Battle screen, Ranked nga dili kinahanglan mag-sign in (uban ang kaatbang sa pagpraktis), ug nabuhi ang Lantern Cove
+cd82d805	Dili kana gamay nga JPEG nga hulagway.
+fd721cb1	Walay ingon ana nga reel.
+1104f50b	Mitubag ang Instagram og error ({0}).
+5bacf3a2	Dili maabot ang Instagram.

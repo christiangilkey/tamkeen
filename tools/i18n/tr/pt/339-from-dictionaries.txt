@@ -1,0 +1,25 @@
+# Lines that were put straight into web/i18n/pt.json (the Champions rename, Legend, Former Champion, lore lines...), kept here so a build keeps them.
+7e540aa8	O jardim ou os campeões sumiram? O Google Drive guarda cópias anteriores do seu jogo por cerca de 30 dias: recupere uma sem perder nada do que você ganhou desde então.
+c1f8abfc	Campeões
+98e2266e	Dez campeões, cada um mais difícil que o anterior: reagem mais rápido, desviam mais, miram para onde você está indo e dão menos tempo para cada pergunta. Vença um para abrir o próximo.
+845ac0a4	A primeira vitória contra cada um dá moedas e XP a mais. Os campeões não mudam sua pontuação de habilidade.
+128b14fa	Um reforço para sua próxima luta contra um campeão: 10% mais ataque e defesa. Só contra o jogo.
+0382d4fe	Vença {0} dos campeões ou pesque {1} peixes para abrir.
+a70a7ea7	Campeões vencidos
+24cc7dff	Qualquer um dos dois abre este lago: vencer {0} dos campeões ou pescar {1} peixes. Ele tem água de {2} e nove peixes só dele.
+de4a62d7	Cada lago tem nove peixes só dele: alguns aparecem de vez em quando, uns poucos raramente, e um, o guardião do lago, quase nunca. Mais lagos abrem conforme você vence campeões ou pesca mais peixes.
+d5f27b8d	Você venceu os dez campeões. Enfrente qualquer um deles de novo.
+82d795fa	Vença {0} para enfrentar este campeão.
+10e98a23	Um primeiro campeão tranquilo. A única criatura de Pip reage devagar e quase nunca desvia.
+c914c21f	Ex-campeão
+3bf24fa4	Recompensa do campeão: {0} moedas e {1} XP
+01fff273	Agora você pode enfrentar {0}.
+0ef39e0c	Você venceu todos os campeões.
+bd9efeb8	A criatura do campeão
+0e9d474c	{0} de {1} campeões vencidos
+a49aba10	O Google Drive guarda cópias anteriores do que o Tamkeen sincroniza, por cerca de 30 dias. Se o seu jardim, os campeões que você venceu ou as suas criaturas sumiram, recupere uma cópia que ainda os tenha: ela é somada ao seu jogo como está agora, então você não perde nada do que ganhou desde então. Suas palavras e sua biblioteca continuam como estão.
+cbd51649	Os campeões vencidos, o jardim, as criaturas e os itens dela são somados ao seu jogo como está agora. Você não perde nada do que ganhou desde então, e suas palavras não mudam.
+6eb02233	Níveis: Bronze a partir de 0, Prata 200, Ouro 400, Platina 600, Diamante 800, Lenda 1000.
+5846955d	Lenda
+ef255249	Os talentos só contam nas batalhas contra o jogo: batalhas selvagens e campeões, até 15% a mais.
+66d3cd7d	Campeões: vença dez campeões em batalhas ao vivo, um após o outro, cada um mais rápido e certeiro que o anterior
