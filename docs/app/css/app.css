@@ -1969,7 +1969,9 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 /* A raid's question (WALK in livebattle-ui.js): in the moves' place, over them, with the arena still in play above */
 .lb-dockside { position: relative; }
 .lb-quiz.dock[hidden] { display: none; }
-.lb-quiz.dock { position: absolute; inset-inline: 0; bottom: auto; display: flex; justify-content: center; padding: 0; background: none; }
+/* (held by its foot at the screen's foot, over the safe area's edge: it grows only upward, over the ground's line, so
+   it never runs off the bottom of a phone, nor moves while it is open; the owner, 2026-12-12) */
+.lb-quiz.dock { position: absolute; inset-inline: 0; top: auto; bottom: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0; background: none; }
 .lb-quiz.dock .lbq { position: relative; width: min(640px, 100%); min-height: inherit; gap: var(--s-4); padding: var(--s-8) var(--s-12); }
 .lb-quiz.dock .lbq-turn { display: none; }
 .lb-quiz.dock .lbq-head { font-size: var(--fs-16); }
@@ -4205,6 +4207,20 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .bt-move { display: flex; justify-content: center; gap: var(--s-4); }
 .bt-move button { width: 36px; height: 32px; }
 [dir="rtl"] .bt-move svg { transform: scaleX(-1); }
+/* The Battle screen laid out anew (prototype battle_sheet_v2): the team shown simply, then a row for each kind of battle
+   (a tap opens its page, which has a way back at its top). Pictures in the rows: a creature, the Waystone's first frame,
+   the raid boss's first frame, both drawn at half size. */
+.bt-team-simple .bt-team .cr-tile-pic { width: 56px; height: 56px; }
+.bt-team-simple .bt-member { padding-block: var(--s-8); }
+.bt-kinds { gap: var(--s-8); }
+.bt-kind { min-height: 72px; }
+.bt-kind .gs-row-name { font-size: var(--fs-20); }
+.bt-kind-art { display: block; width: 48px; height: 48px; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
+.bt-kind-waystone { background-image: url(../game-art/adventure/things/waystone.png); background-size: 336px 48px; }
+.bt-kind-boss { background-size: 96px 48px; }
+.bt-back { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--s-4); min-height: 40px; padding: 0 var(--s-12) 0 var(--s-4); font-weight: 600; }
+.bt-in .bt-back + .gs-block { margin-top: var(--s-8); padding-top: 0; border-top: 0; }
+[dir="rtl"] .bt-back svg, [dir="rtl"] .bt-kind .gs-chev svg { transform: scaleX(-1); }
 /* Two big tiles side by side (quick battles). */
 .gs-grid.bt-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .bt-two .gs-tile { padding-top: var(--s-12); }
@@ -4272,6 +4288,12 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .wp-play { flex: none; display: inline-flex; align-items: center; gap: var(--s-8); min-height: 40px; padding: 0 var(--s-16); border: 0;
   border-radius: var(--r-s); background: var(--teal); color: var(--teal-ink); font-size: var(--fs-14); font-weight: 700; }
 .wp-play:hover:not(:disabled) { background: var(--teal); filter: brightness(1.08); }
+/* Adventure: the words for the next area as a door in the world is walked through (advdoors-ui.js wordsBetween; the
+   owner's decision 18 and his correction): these rows in the game's gold-rimmed popup (.gs-game), without each row's
+   Play (the big "Keep these words" starts the area) or the line about battles and fishing; "Stop for now" small, under it. */
+.adv-words-back .wp-play, .adv-words-back .wp > .wp-note:last-child { display: none; }
+.adv-words-back .modal-body { display: flex; flex-direction: column; gap: var(--s-12); }
+.adv-words-stop, .adv-words-stop:hover:not(:disabled) { align-self: center; min-height: 44px; padding: 0 var(--s-16); border: 0; background: none; color: var(--ink-2); font-weight: 600; }
 .wp-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8) var(--s-32); margin: 0; text-align: center; }
 .wp-facts > div { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
 .wp-facts dt { font-size: var(--fs-12); color: var(--ink-2); }
@@ -5014,6 +5036,9 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .rk-tier { font-size: var(--fs-16); font-weight: 700; color: var(--ink-2); }
 .rk-buttons { display: flex; flex-wrap: wrap; gap: var(--s-8); justify-content: center; }
 .rk-buttons button { display: inline-flex; align-items: center; gap: var(--s-8); }
+/* A guest's note under the way in, and a signed-in player's Block button for a guest (prototype ranked_guests). */
+.rk-guest-note { text-align: center; margin: var(--s-8) 0 0; }
+.rk-block-guest { margin-top: var(--s-8); }
 .rk-search { display: flex; justify-content: center; padding: var(--s-8); animation: rk-pulse 1.4s ease-in-out infinite; }
 @keyframes rk-pulse { 50% { transform: scale(1.12); } }
 .rk-vs { display: flex; align-items: center; justify-content: center; gap: var(--s-16); padding: var(--s-8) 0; }
@@ -5663,3 +5688,23 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .pv-ruled { --pv-row: calc(var(--pv-k, 1px) * var(--pv-pitch, 20));
   background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--pv-row) - 1.5px), var(--pv-ink, var(--ink)) calc(var(--pv-row) - 1.5px) var(--pv-row)); }
 .pv-tick { padding: 0; min-height: 0; display: flex; align-items: center; justify-content: center; font-size: calc(var(--pv-k) * 16); line-height: 1; }
+
+/* The lore loading screen (prototype lore_loading; game/loreload.js): a line from the story where the game would be
+   dark and empty while its pictures arrive, its three dots jumping one at a time (still with reduce motion). Over a
+   held-back canvas (.lore-over), a full-screen panel over a gap (.lore-cover, above the battle screen and below
+   dialogs), or in a page still arriving (.lore-page). Plain solid surface, the game's dark panel, the game's font. */
+.lore-load { display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: var(--s-16);
+  pointer-events: none; text-align: center; }
+.lore-over { position: absolute; z-index: 1; background: var(--game-night-2); color: var(--game-on); transition: opacity .2s; }
+.lore-over.lore-out { opacity: 0; }
+.lore-cover { position: fixed; inset: 0; z-index: 75; background: var(--game-night-2); color: var(--game-on); pointer-events: auto; }
+.lore-page { min-height: 50vh; color: var(--muted); }
+.lore-cover .lore-line, .lore-page .lore-line { opacity: 0; transition: opacity .2s; }
+.lore-cover.lore-shown .lore-line, .lore-page.lore-shown .lore-line { opacity: 1; }
+.lore-line { margin: 0; max-width: 100%; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); line-height: 1.4; letter-spacing: .02em; }
+.lore-dots { display: inline-flex; gap: .3em; margin-inline-start: .3em; }
+.lore-dots i { font-style: normal; display: inline-block; animation: lore-dot 1.2s steps(2, jump-none) infinite; }
+.lore-dots i:nth-child(2) { animation-delay: .2s; }
+.lore-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes lore-dot { 0%, 30%, 100% { transform: translateY(0); } 15% { transform: translateY(-.35em); } }
+@media (prefers-reduced-motion: reduce) { .lore-dots i { animation: none; } .lore-over, .lore-line { transition: none; } }

@@ -15,7 +15,7 @@
 //     Against an equal rating that is +20 / -20 while new, then +12 / -12. Beating someone 200 higher: +18;
 //     losing to someone 200 lower: -18. A win always gives at least 1 point, a loss always costs at least 1.
 //   - Tiers by rating: Bronze 0-199, Silver 200-399, Gold 400-599, Platinum 600-799, Diamond 800-999,
-//     Champion 1000 and up.
+//     Legend 1000 and up (the owner, 2026-12-12: "Legend", so the Champions stay the battle leaders).
 //   - Matching: someone within 100 points at first, 200 after 15 seconds, 400 after 30, anyone after 45;
 //     after 60 seconds with nobody, "No one found".
 //
@@ -28,6 +28,14 @@ export const NEW_GAMES = 10;
 export const SPREAD = 400;        // rating points that make a win ten times as likely
 export const WINDOW_STEPS = [[0, 100], [15, 200], [30, 400], [45, Infinity]]; // [seconds waited, +- points]
 export const GIVE_UP_S = 60;      // seconds in the queue before "No one found"
+export const PRACTICE_S = 20;     // seconds in the queue before a practice rival is offered (prototype ranked_guests, R3 A)
+
+/** How a practice rival plays (the game's own rival, never rated): like a player of `rating`, from a gentle one at 0
+ *  to a sharp one from 1000 (Legend tier). {skill, foeForm} for livebattle.js brainOf and foeForm. */
+export function practiceRival(rating = 0) {
+  const k = Math.max(0, Math.min(1, (Number(rating) || 0) / 1000));
+  return { skill: Math.round((0.45 + 0.4 * k) * 100) / 100, foeForm: Math.round((0.55 + 0.3 * k) * 100) / 100 };
+}
 
 export const TIERS = [
   { id: "bronze", name: "Bronze", from: 0 },
@@ -35,7 +43,7 @@ export const TIERS = [
   { id: "gold", name: "Gold", from: 400 },
   { id: "platinum", name: "Platinum", from: 600 },
   { id: "diamond", name: "Diamond", from: 800 },
-  { id: "champion", name: "Champion", from: 1000 },
+  { id: "legend", name: "Legend", from: 1000 },
 ];
 
 const num = (x, d = 0) => (Number.isFinite(Number(x)) ? Number(x) : d);

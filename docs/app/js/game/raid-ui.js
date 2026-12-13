@@ -18,6 +18,7 @@ import { fighters, publicProfile, rentalPool } from "./battle.js";
 import { announce, getGame, saveGame, sfx, tellColouring } from "./game.js";
 import { icon } from "./render.js";
 import { block, details } from "./screenparts.js";
+import { loreCover } from "./loreload.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const bossOf = (id) => BOSSES.find((b) => b.id === id) || { id, name: raidBossName(id), text: "" };
@@ -250,6 +251,7 @@ async function battle(raid, vocab) {
     return;
   }
   if (cancelled) return;
+  loreCover(); // (so the page doesn't flash between the dialog and the battle screen: prototype lore_loading)
   d.close();
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");

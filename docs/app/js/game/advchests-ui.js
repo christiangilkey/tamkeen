@@ -6,9 +6,19 @@ import { t } from "../i18n.js";
 import { sheet } from "./info.js";
 import { itemCard } from "./advbook-ui.js";
 
-/** The button at chest `near` (advbattle nearThing). */
-export function buttonText(near) {
+/** The button at chest `near` (advbattle nearThing). `have`: the run's loose letters; when short of the price, the
+ * button says how many more are needed rather than the price (the owner's "tapping does nothing", 2026-12-12). */
+export function buttonText(near, have = null) {
   const n = near.letters;
+  const short = !near.can && near.why === "letters" && have !== null && n > have ? n - have : 0;
+  if (short) {
+    switch (near.kind) {
+      case "big": return t("Open the big chest · {0} more letters + {1} cards", short, near.cards);
+      case "cart": return t("Uncover the Muffle cart · {0} more letters", short);
+      case "cloaked": return t("Open the cloaked chest · {0} more letters", short);
+      default: return t("Open the satchel · {0} more letters", short);
+    }
+  }
   switch (near.kind) {
     case "big": return t("Open the big chest · {0} letters + {1} cards", n, near.cards);
     case "vault": return t("Break the vault's word seal · {0} cards", near.cards);
@@ -18,6 +28,10 @@ export function buttonText(near) {
     case "cloaked": return t("Open the cloaked chest · {0} letters + 1 card", n);
     case "stone": return t("Light the word stone · 1 card");
     case "lantern": return t("Light the lantern · 1 card");
+    case "sealed": return t("Break the seals · {0} cards", near.cards); // (the sealed door, advsealed.js)
+    case "walkon": return t("Walk on to the doors");
+    case "road": return near.road === "fog" ? t("Walk into the fog") : near.road === "portal" ? t("Step through the fog portal")
+      : near.title ? t("Take this road · {0}", near.title) : t("Through the door"); // (a road on, standing in the world: advbattle takeRoad)
     default: return t("Open the satchel · {0} letters + 1 card", n);
   }
 }
@@ -31,6 +45,7 @@ export function shieldLine(near) {
     case "shrine": return t("The shield is up: answer {0} cards at the word shrine.", near.cards);
     case "stone": return t("The shield is up: answer a card to light the word stone.");
     case "lantern": return t("The shield is up: answer a card to light the lantern.");
+    case "sealed": return t("The shield is up: answer {0} cards to break the seals.", near.cards);
     default: return t("The shield is up: answer a card to open the satchel.");
   }
 }
@@ -45,6 +60,7 @@ export function progress(kind, got, need) {
       case "shrine": return t("Word shrine: answer {0} cards", need);
       case "stone": return t("Word stone: answer a card");
       case "lantern": return t("Lantern: answer a card");
+      case "sealed": return t("Answer {0} cards to break the seals.", need);
       default: return t("Satchel: answer a card");
     }
   }
@@ -56,12 +72,16 @@ export function progress(kind, got, need) {
     case "shrine": return t("Word shrine: {0} of {1}", got, need);
     case "stone": return t("Word stone: {0} of {1}", got, need);
     case "lantern": return t("Lantern: {0} of {1}", got, need);
+    case "sealed": return t("Seals: {0} of {1}", got, need); // (as on the door screen)
     default: return t("Satchel: {0} of {1}", got, need);
   }
 }
 /** A line for the chest events the screen speaks (null: none). */
 export function eventLine(e) {
   if (e.kind === "chest-found") return t("A cloaked chest! The fog was hiding it.");
+  if (e.kind === "sealed-door") return t("A sealed door rises where the guardian fell. Break its seals, or walk on.");
+  if (e.kind === "sealed-open") return t("The seals break, and the door swings open.");
+  if (e.kind === "roads") return e.sealed ? t("The next roads rise, a sealed door among them. Walk into one.") : t("The next roads rise. Walk into one.");
   if (e.kind === "lit") return e.chest === "lantern" ? t("The lantern is lit: {0} of {1}.", e.got, e.need) : t("The word stone lights up: {0} of {1}.", e.got, e.need);
   if (e.kind === "offer") return e.chest === "shrine" ? t("The shrine lights up three gifts: take one.") : t("The cart's cloths come off: take one of the three.");
   return null;

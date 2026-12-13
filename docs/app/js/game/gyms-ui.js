@@ -8,7 +8,7 @@ import { t } from "../i18n.js";
 import { TYPES } from "./data.js";
 import { fighters } from "./battle.js";
 import { generateMap } from "./battlemap.js";
-import { GYM_COUNT, LEADERS, gymProgress, gymSetup, leaderElement, leaderTeam, leaderScale } from "./gyms.js";
+import { GYM_COUNT, LEADERS, gymProgress, gymSetup, leaderElement, leaderTitle, leaderTeam, leaderScale } from "./gyms.js";
 import { feature } from "../prototype.js";
 import { getGame, saveGame } from "./game.js";
 import { feedFirst } from "./hunger-ui.js";
@@ -24,10 +24,13 @@ const STATUS = { beaten: "Beaten", open: "Next", locked: "Locked" };
 const teams = new Map();
 const teamOfLeader = (leader) => { if (!teams.has(leader.id)) teams.set(leader.id, leaderTeam(leader)); return teams.get(leader.id); };
 
-/** The gym leaders' block for the Battle screen. `close` closes the game sheet (before a battle starts). */
+/** A leader's first creature, for a picture of it (the new Battle screen's Champions row). */
+export const leaderPortrait = (leader, size = 48) => portrait(teamOfLeader(leader)[0], size);
+
+/** The champions' block for the Battle screen (the gym leaders, renamed by the owner on 2026-12-12). `close` closes the game sheet (before a battle starts). */
 export function gymsBlock(game, vocab, close) {
   const { beaten } = gymProgress(game);
-  const b = block("Gym leaders", `${beaten} / ${GYM_COUNT}`);
+  const b = block("Champions", `${beaten} / ${GYM_COUNT}`);
   b.classList.add("bt-gyms");
   b.querySelector(".gs-block-end").title = t("{0} of {1} beaten", String(beaten), String(GYM_COUNT));
   const path = h(`<div class="badge-case bt-path"></div>`);
@@ -42,7 +45,7 @@ export function gymsBlock(game, vocab, close) {
     fight.onclick = () => fightLeader(leader, vocab, close);
     b.append(fight);
   } else {
-    b.append(h(`<p class="gs-state">${icon("trophy")}<span>All ten gym leaders beaten. Fight any of them again.</span></p>`));
+    b.append(h(`<p class="gs-state">${icon("trophy")}<span>All ten champions beaten. Fight any of them again.</span></p>`));
   }
   return b;
 }
@@ -71,7 +74,7 @@ function leaderBox(game, index, vocab, close) {
   const d = details(() => {
     const e = gymEntry(game, index);
     const stage = h(`<div class="bt-stage tint-${el || "plain"}${e.canFight ? "" : " locked"}"><span class="bt-plate"></span><span class="bt-stage-team"></span></div>`);
-    stage.querySelector(".bt-plate").textContent = t(leader.title);
+    stage.querySelector(".bt-plate").textContent = t(leaderTitle(game, leader)); // (Zenith: "Former Champion" once beaten)
     for (const g of team) stage.querySelector(".bt-stage-team").append(portrait(g, team.length > 2 ? 96 : team.length === 2 ? 120 : 136));
     const elements = types.length === 1
       ? `<span class="el-badge tint-${types[0]}">${icon(`type_${types[0]}`)}<span>${TYPES[types[0]].name}</span></span>`
@@ -79,7 +82,7 @@ function leaderBox(game, index, vocab, close) {
     return {
       title: leader.name, pic: stage,
       facts: [
-        fact("Gym", t("{0} of {1}", String(e.number), String(e.of))),
+        fact("Champion", t("{0} of {1}", String(e.number), String(e.of))),
         fact("Elements", elements),
         fact("Creatures", fmt(e.creatures)),
         fact("Each question", t("{0} seconds", String(e.seconds))),
@@ -87,7 +90,7 @@ function leaderBox(game, index, vocab, close) {
           : fact("Wins", fmt(e.wins)),
       ],
       text: t(leader.blurb),
-      note: e.canFight ? "" : t("Beat {0} to open this gym.", e.after),
+      note: e.canFight ? "" : t("Beat {0} to face this champion.", e.after),
       buttons: [
         { word: "Close", run: () => d.close() },
         { word: e.status === "beaten" ? "Rematch" : "Fight", primary: true, disabled: !e.canFight,

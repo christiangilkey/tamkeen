@@ -10,7 +10,7 @@
 // ---------- the numbers ----------
 export const WAYSTONE_CARDS = 5;        // real cards that wake a Waystone (the owner's pick)
 export const SATCHEL_CARDS = 1;         // and a satchel (the owner, 2026-12-10: chests ask for cards too)
-export const SATCHEL_LETTERS = 25;      // a satchel's letters at the start of a run; times fog^1.25 later
+export const SATCHEL_LETTERS = 5;       // a satchel's letters at the start of a run; times fog^1.25 later (owner, decision 14 C, 2026-12-12: was 25)
 /** Numbers a simulation may change for a test (A.TUNE.foeLetters = 1: the old letters). foeLetters: a beaten foe's
  * letters, times this (the owner's pick 9 A, 2026-12-12: half; runs ended with too many letters to spare). */
 export const TUNE = { foeLetters: 0.5 };

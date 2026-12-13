@@ -157,8 +157,8 @@ function gymLines(gym) {
   const name = (l) => l.name; // a name, the same in every language
   return [
     `${icon("trophy")} ${t("You beat {0}, the {1}!", name(leader), t(leader.title))}`,
-    `${icon("coin")} ${t("Gym reward: {0} coins and {1} XP", String(gym.coins), String(gym.xp))}`,
-    next ? `${icon("arrow")} ${t("{0}'s gym is open now.", name(next))}` : `${icon("star")} ${t("You have beaten every gym leader.")}`,
+    `${icon("coin")} ${t("Champion reward: {0} coins and {1} XP", String(gym.coins), String(gym.xp))}`,
+    next ? `${icon("arrow")} ${t("You can face {0} now.", name(next))}` : `${icon("star")} ${t("You have beaten every champion.")}`,
   ];
 }
 
@@ -1656,7 +1656,7 @@ export function runLiveBattle(setup, vocab) {
         card.dataset.key = key;
         const who = card.querySelector(".lb-who");
         const own = f.name || (side === "foe" && (setup.mode === "friend" || setup.mode === "gym") && setup.rival ? setup.rival.name : "");
-        who.textContent = own || (side === "me" ? t("Your creature") : setup.mode === "wild" ? t("Wild creature") : t("Rival"));
+        who.textContent = own || (side === "me" ? t("Your creature") : setup.mode === "wild" ? t("Wild creature") : setup.practice ? t("Practice rival") : t("Rival"));
         if (own) who.setAttribute("translate", "no"); else who.removeAttribute("translate"); // a name is never translated
         // a long name on a small phone (84 px at 360 px wide): one size smaller before it is cut with … (the main chat's pick A)
         fitName(who);
@@ -1913,10 +1913,6 @@ export function runLiveBattle(setup, vocab) {
   let holdUntil = 0;        // after an answer the world waits a moment, so the right answer can be seen
   // A raid's question sits where the moves are; on a short screen whose moves start low it moves up just enough to stay
   // whole (over the bottom of the arena rather than off the screen).
-  function fitDock(box) {
-    const over = box.getBoundingClientRect().bottom - (innerHeight - 4);
-    if (over > 0) box.style.top = `${Math.max(0, box.offsetTop - over)}px`;
-  }
   function showQuiz(quiz) {
     quizShown = quiz;
     const q = quiz.q;
@@ -1924,7 +1920,7 @@ export function runLiveBattle(setup, vocab) {
     const m = quiz.stone ? { ...moveById("tackle"), name: t("Word stone") } : boss ? { ...boss, name: t(boss.name), icon: "move_attack" } : moveById(quiz.move);
     const box = $(".lb-quiz");
     box.innerHTML = "";
-    if (WALK) { const moves = $(".lb-moves"); box.style.top = `${moves.offsetTop}px`; box.style.minHeight = `${moves.offsetHeight}px`; requestAnimationFrame(() => fitDock(box)); }
+    if (WALK) { const side = $(".lb-side"), moves = $(".lb-moves"); box.style.minHeight = `${side.clientHeight - moves.offsetTop}px`; } // (at least the moves' place, to the foot: CSS .lb-quiz.dock)
     // Who is attacking, at the top (the owner: "when answering it should show who is attacking, the player or the
     // opponent"): your creature and "You attack", or theirs and "… attacks: defend!", so a right answer is clearly a
     // hit or a block.
@@ -2115,7 +2111,7 @@ export function runLiveBattle(setup, vocab) {
     clearTimeout(bannerTimer);
     bannerTimer = setTimeout(() => { el2.hidden = true; }, ms);
   }
-  const whose = (side) => (side === "me" ? t("Your creature") : setup.mode === "wild" ? t("The wild creature") : setup.mode === "gym" ? t("The leader's creature") : t("Your rival's creature"));
+  const whose = (side) => (side === "me" ? t("Your creature") : setup.mode === "wild" ? t("The wild creature") : setup.mode === "gym" ? t("The champion's creature") : t("Your rival's creature"));
   function show(events) {
     for (const ev of events || []) {
       const x = ev.x ?? 0, y = ev.y ?? 0;
@@ -2620,6 +2616,9 @@ export function runLiveBattle(setup, vocab) {
     import("./friends-game.js").then((m) => m.publishNow(true));
     sfx(result.won ? "jackpot" : "surprise");
     for (const id of pay.badges) badgeToast(id);
+    // (Adventure: walked through a door in the world, no end card: on at once, the next area's words first; the owner's
+    // decision 18, adventure-ui.js `through`)
+    if (ADV && NET.through && NET.through()) { NET.finish(result.won, null); close(); (setup.again || openBattleMenu)(); return; }
     const answers = b.answers || { right: 0, wrong: 0 };
     const lines = [
       `+${pay.xp} XP${pay.coins ? ` · ${icon("coin")} ${pay.coins} coins` : ""}`,

@@ -30,6 +30,7 @@ import * as AR from "./advareas.js";
 import * as A from "./adventure.js";
 import { doorWord } from "./advwords.js";
 import { DOOR_LINES } from "./advlore.js";
+import { openModal } from "../components/modal.js";
 
 const ART = "game-art/adventure/things/";
 const W = 48, H = 64, PLATE_H = 12; // one arch frame (the brief), the plate under it
@@ -51,6 +52,18 @@ export function doorCards({ doors = [], sealed = null } = {}, lookup = () => nul
   });
   if (sealed) out.push({ kind: "sealed", door: { ...sealed, sealed: true }, title: t("A sealed door"), sub: t("{0} real cards break its seals", sealed.cards), cards: sealed.cards, chests: null, element: null, weather: null });
   return out;
+}
+
+const SCRIPT_AR = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/; // (Arabic and Persian script: its own font)
+/** Each road's label over its door in the world (the owner's decision 15 B: every road stands where the guardian
+ * fell, advsealed.js), in the order of doorCards: the word (else the place's name), a short line under it (the word's
+ * meaning, "Fog portal", the sealed door's cards), the road's sign and its chests. Drawn by advsecrets-draw.js. */
+export function doorLabels(choice, lookup = () => null, opts = {}) {
+  return doorCards(choice, lookup, opts).map((c) => ({
+    kind: c.kind, title: c.title, word: !!c.word, ar: !!(c.title && SCRIPT_AR.test(c.title)),
+    sub: c.kind === "arch" ? (c.word ? c.meaning : null) : c.kind === "portal" ? t("Fog portal") : c.kind === "sealed" ? t("{0} real cards", c.cards) : null,
+    element: c.element || null, chests: c.chests || null,
+  }));
 }
 
 const STYLE = `
@@ -181,7 +194,7 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
     w.textContent = c.title;
     if (c.kind !== "arch" || !c.word) w.classList.add("advd-name");
     if (c.word) w.setAttribute("translate", "no"); // (a studied word: never run through the interface's translation)
-    if (c.word && /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/.test(c.word)) w.classList.add("advd-ar"); // (Arabic and Persian script: its own font)
+    if (c.word && SCRIPT_AR.test(c.word)) w.classList.add("advd-ar");
     b.append(w);
     if (c.meaning) { const m = h(`<span class="advd-mean" dir="auto"></span>`); m.textContent = c.meaning; b.append(m); }
     if (c.kind === "arch" && c.word) { const n = h(`<span class="advd-mean" dir="auto"></span>`); n.textContent = c.name; b.append(n); }
@@ -231,4 +244,42 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
     if (doing) doing.textContent = t("Seals: {0} of {1}", 0, c.cards);
   }
   return { close };
+}
+
+/** As the player steps through a door in the world (or the sealed door, its cards answered), before the next area
+ * loads: the game's own word choice for that area (the owner's decision 18, 2026-12-12, and his correction: "the
+ * in-game Game words picker … game-coded like our current game screens"). The gold-rimmed game popup in the pixel font
+ * (`.gs-game`), titled "Words for <area>": the four sources of Game words as rows, the one in use ticked (battle-ui
+ * wordModePicker; a tap picks another, at once), what the pick means (Questions from · Strength · Words due), then
+ * "Keep these words", the big button, that starts the area ("Use these words" once another is picked), and a small
+ * "Stop for now" (the run is saved at that area already). `go(vocab)` gets the words loaded here, with the ones due
+ * marked, so the area asks the pick; `rest()` stops. Returns the popup. */
+export function wordsBetween(area, { go = () => {}, rest = () => {} } = {}) {
+  let done = false;
+  let vocab = null;
+  const m = openModal({ title: t("Words for {0}", t((AR.AREAS[area] || AR.AREAS.willow).name)), cls: "gs-game adv-words-back", canClose: false });
+  const wait = h(`<p class="gs-state muted" dir="auto"></p>`);
+  wait.textContent = t("Loading your words…");
+  const start = h(`<button type="button" class="primary gs-wide adv-words-go" dir="auto"></button>`);
+  start.textContent = t("Keep these words");
+  const stop = h(`<button type="button" class="adv-words-stop" dir="auto"></button>`);
+  stop.textContent = t("Stop for now");
+  const once = (fn) => () => { if (done) return; done = true; m.close(); fn(); };
+  start.onclick = once(() => go(vocab));
+  stop.onclick = once(rest);
+  m.body.append(wait, start, stop);
+  start.focus({ preventScroll: true });
+  (async () => {
+    const [B, { getGame }, { api }, { sortFolders }] = await Promise.all([import("./battle-ui.js"), import("./game.js"), import("../app.js"), import("../review/vocabedit.js")]);
+    const game = getGame();
+    const words = await B.loadWords(game);
+    let folders = [];
+    try { folders = sortFolders(await api("/vocab/folders")); } catch { /* no folders to show */ }
+    if (done || !wait.isConnected) return;
+    vocab = words;
+    const changed = () => { start.textContent = t("Use these words"); };
+    // (each row's own Play is left out here: the big button starts the area; picker rows: prototype word_play's look)
+    wait.replaceWith(B.wordModePicker(game, changed, { vocab, folders, play: () => {} }));
+  })().catch(() => { if (wait.isConnected) wait.textContent = t("Your words couldn't be loaded. Try again."); });
+  return m;
 }

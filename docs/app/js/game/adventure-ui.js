@@ -28,13 +28,22 @@ import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { teamOf } from "./battlescreen.js";
+import { loreCover } from "./loreload.js";
 
 const STYLE = `
 .lb-arena.adv-on { position: relative; }
 .adv-hud, .adv-act, .adv-say { line-height: 1.35; } /* (the arena box has none, for its picture) */
 .adv-hud { position: absolute; left: 6px; top: 0; max-width: calc(100% - 12px); padding: 2px 8px; border-radius: 10px; background: rgba(46, 34, 47, .8);
-  pointer-events: none; font-size: var(--fs-12, 12px); color: #c7dcd0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
+  pointer-events: none; font-size: var(--fs-12, 12px); color: #c7dcd0; z-index: 2; }
+/* (it breaks only between its parts, onto a second line, so a long language keeps the letters' count; place() lifts the
+   buttons over it) */
+.adv-hud > span { white-space: nowrap; }
 .adv-hud .adv-letters { color: #eaaded; }
+/* (the hint cards found this battle, livebattle-ui.js .lb-hints: carried at the line's start, so the line never covers
+   them at any width or in any language; the owner, 2026-12-12) */
+.adv-hud .lb-hints { position: static; display: inline-flex; vertical-align: -3px; margin-inline-end: 6px; padding: 0; background: none; font-size: inherit; }
+.adv-hud .lb-hints[hidden] { display: none; }
+.adv-hud .lb-hints svg { width: 14px; height: 14px; }
 .adv-hud .adv-i { display: inline-block; width: 12px; height: 12px; margin-inline-end: 4px; vertical-align: -2px; background-repeat: no-repeat; image-rendering: pixelated; }
 .adv-hud .adv-fogi { background-image: url("${ART}adventure/ui/fog_clock.png"); } /* (7 frames of 12 px, one per fog step: --k) */
 .adv-hud .adv-lettersi { background-image: url("${ART}adventure/ui/letter.png"); }
@@ -45,7 +54,14 @@ const STYLE = `
   border: 0; background: #f9c22b; color: #2e222f; font-weight: 700; font-size: var(--fs-14, 14px); }
 .adv-relic.wait { background: #625565; color: #c7dcd0; }
 .adv-say { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); z-index: 3; padding: 4px 12px; border-radius: 12px;
-  background: rgba(46, 34, 47, .88); color: #fff; font-size: var(--fs-14, 14px); white-space: nowrap; pointer-events: none; }
+  background: rgba(46, 34, 47, .88); color: #fff; font-size: var(--fs-14, 14px); pointer-events: none;
+  width: max-content; max-width: calc(100% - 24px); text-align: center; } /* (a long line wraps inside the arena, never off its sides) */
+/* a chest the player can't afford yet: the line sits just above the button (place()), where the thumb is, and the
+   button gives a small shake (only a fade with reduce motion) */
+@keyframes adv-short { 0%, 100% { transform: translateX(-50%); } 20%, 60% { transform: translateX(calc(-50% - 5px)); } 40%, 80% { transform: translateX(calc(-50% + 5px)); } }
+@keyframes adv-short-fade { 50% { opacity: .5; } }
+.adv-act.short { animation: adv-short .36s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .adv-act.short { animation: adv-short-fade .6s ease-in-out; } }
 /* the cards open (a satchel, the Waystone): the arena keeps its half with the shield in view; the moves step aside, as
    nothing fights while the shield is up */
 .live-wrap.rp-on > .lb { position: relative; flex: 1 1 0; min-height: 0; height: auto; width: 100%; }
@@ -109,18 +125,52 @@ export async function startAdventure(vocab, { close = () => {}, resume = false }
   if (run.stage === "doors") { chooseDoor(vocab, run); return; }
   playArea(vocab, run);
 }
+/** The sealed door left over from the area just played, when no reachable ground had room for it there: the door
+ * screen shows it instead (advbattle.js sealedDoor). */
+let sealedLeft = null;
+/** The roads on that rose where the guardian fell and were left standing (no room for them all, or the player left
+ * before picking): the door screen shows the same ones (advbattle.js roadsRise). And how the last area was left. */
+let doorsLeft = null, wentBy = null;
 
 /** One area of the run on the battle screen. */
 async function playArea(vocab, run) {
+  loreCover(); // (dark at once while the area is made, a line from the story if it takes a while; the battle screen takes it over: prototype lore_loading)
   const game = getGame();
   const order = teamOf(game);
   const team = fighters(game, order.map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
-  const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, area: run.area, seed: A.areaSeed(run), run });
+  // the roads on stand in the world where this area's guardian falls (the owner's decision 15 B, 2026-12-12;
+  // advsealed.js), each with its label: the run's sealed door (once a run, rolled now) and the doors the Waystone
+  // would show after this area, asked when the guardian falls (a fog portal may have woken by then)
+  const D = await import("./advdoors-ui.js");
+  const lab = { lang: studyLanguage(), appLang: uiLanguage() };
+  let sealed = run.sealedShown ? null : AR.doorsFor({ ...run, tier: A.runTier(run) }, Math.random, openOpts(game)).sealed;
+  if (sealed) sealed = { ...sealed, label: D.doorLabels({ doors: [], sealed }, () => null, lab)[0] };
+  const roads = ({ portal = null } = {}) => {
+    const next = { ...JSON.parse(JSON.stringify(run)), portal };
+    next.cleared = (next.cleared || 0) + 1; // (as A.areaDone leaves it)
+    if (next.area === "archive" || (AR.AREAS[next.area] || {}).tier === 5) return []; // (the run's last area)
+    const { doors } = AR.doorsFor({ ...next, tier: A.runTier(next) }, Math.random, openOpts(game));
+    const labels = D.doorLabels({ doors, sealed: null }, () => null, lab);
+    return doors.map((d, i) => ({ ...d, label: labels[i] }));
+  };
+  const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, area: run.area, seed: A.areaSeed(run), run, sealed, roads });
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");
   const name = (AR.AREAS[run.area] || AR.AREAS.willow).name;
   runLiveBattle({ mode: "adventure", rival: { id: null, name: t(name) }, net,
-    again: () => (run.stage === "doors" ? chooseDoor(vocab, run) : startAdventure(vocab)) }, vocab);
+    again: () => (run.stage === "doors" ? chooseDoor(vocab, run) : run.stage === "area" ? (wentBy ? wordsNext(vocab, run) : playArea(vocab, run)) : startAdventure(vocab)) }, vocab); // ("area": through a door in the world)
+}
+
+/** Stepping through a door in the world, before the next area loads (no end card: `through` below): the words for
+ * that area (the owner's decision 18 and his correction, advdoors-ui wordsBetween), kept with one tap or picked anew;
+ * the area asks the words loaded there. Stopping leaves the run saved at that area. */
+export async function wordsNext(vocab, run) { // (exported for the phone checks)
+  wentBy = null;
+  const { wordsBetween } = await import("./advdoors-ui.js");
+  wordsBetween(run.area, {
+    go: (v) => playArea(v || vocab, run),
+    rest: () => toast(t(L.SAVED_LINE)), // (saved already, at the next area: record)
+  });
 }
 
 /** The run's end: the Item book keeps what was found (advbook.js), and the saved run goes. */
@@ -136,7 +186,11 @@ function endRun(run) {
 export async function chooseDoor(vocab, run) { // (exported for the phone checks)
   const game = getGame();
   const opts = openOpts(game);
-  const { doors, sealed } = AR.doorsFor({ ...run, tier: A.runTier(run) }, Math.random, opts);
+  const left = doorsLeft; // (the roads that stood in the world and were not taken: the same ones here)
+  doorsLeft = null;
+  const { doors } = left || AR.doorsFor({ ...run, tier: A.runTier(run) }, Math.random, opts);
+  const sealed = left ? left.sealed : sealedLeft; // (the sealed door stands in the world now; here only when it found no room there)
+  sealedLeft = null;
   if (sealed) { run.sealedShown = true; game.advRun = A.cleanRun(run); saveGame(); } // (the sealed door: once a run, taken or not)
   if (!doors.length && !sealed) { // (no road on: the Archive is behind us, or every road on is still locked by its fishing spot)
     run.stage = "over"; run.won = true; endRun(run);
@@ -164,7 +218,7 @@ export async function chooseDoor(vocab, run) { // (exported for the phone checks
  * `adventure: true` tells the screen to draw Adventure's parts with `drawer`; `raid: true` keeps the raids' way of
  * answering while walking on, and their danger zones.
  */
-export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0, run = null }) {
+export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0, run = null, sealed = null, roads = null }) {
   let a = null;
   let hud = null, recorded = false;
   // what the run did, for the village's Muffles to talk about (advlore.js flags, game save `advFlags`)
@@ -182,7 +236,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     connect: async () => ({ players: [] }),
     get battle() { return a; },
     start({ ask = null } = {}) {
-      a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, // (a copy: the saved run changes only at a Waystone)
+      a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props") });
       flag("enter", area);
       const inst = a.inst;
@@ -212,8 +266,11 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       if (lines) summary(a, lines);
     },
     stop: () => { if (hud) hud.stop(); },
+    /** Walked through a door in the world (or the sealed door, its cards answered): no end card, on to the words for
+     * the next area at once (the owner's correction to decision 18). The area is recorded here. */
+    through: () => { record(); return !!(run && run.stage === "area" && wentBy); },
     /** The end card's first button: on to the doors while the run goes on, else a new run. */
-    againLabel: () => (run && run.stage === "doors" ? t("On to the doors") : t("New run")),
+    againLabel: () => (run && run.stage === "doors" ? t("On to the doors") : run && run.stage === "area" ? (wentBy === "road" ? t("Through the door") : t("Through the sealed door")) : t("New run")),
     drawer: (opts) => advDrawer({ ...opts, foes: a ? AB.foeKinds(a) : null }),
   };
   function record() {
@@ -223,6 +280,12 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     const r = AB.result(a);
     if (!run) { bookRun(game, { items: r.items, relics: r.relic ? [r.relic] : [], won: r.won, areas: r.areas }); saveGame(); return; }
     A.areaDone(run, r);
+    if (r.sealedShown) run.sealedShown = true; // (the sealed door stood here: once a run, taken or not)
+    wentBy = null;
+    if (r.road && run.stage === "doors") { A.enterArea(run, r.road.area); wentBy = "road"; } // (walked into a road on: that area is next)
+    if (r.sealed && run.stage === "doors") { A.enterArea(run, r.sealed, { sealed: true }); wentBy = "sealed"; } // (through it: that place is next)
+    sealedLeft = r.sealedLeft && run.stage === "doors" ? { area: r.sealedLeft.area, cards: r.sealedLeft.cards, word: null } : null;
+    doorsLeft = r.roadsLeft && run.stage === "doors" ? r.roadsLeft : null;
     if (A.runOver(run)) endRun(run);
     else { game.advRun = A.cleanRun(run); saveGame(); } // (saved at the Waystone)
   }
@@ -256,38 +319,50 @@ function makeHud(a) {
   if (!arena) return null;
   addStyle();
   arena.classList.add("adv-on");
-  const line = h(`<div class="adv-hud" dir="auto" aria-live="polite"><span class="adv-i adv-fogi" aria-hidden="true"></span><span class="adv-fog"></span> · <span class="adv-i adv-lettersi" aria-hidden="true"></span><span class="adv-letters"></span><span class="adv-items"></span></div>`);
+  const line = h(`<div class="adv-hud" dir="auto" aria-live="polite"><span class="adv-pair"><span class="adv-i adv-fogi" aria-hidden="true"></span><span class="adv-fog"></span></span> · <span class="adv-pair"><span class="adv-i adv-lettersi" aria-hidden="true"></span><span class="adv-letters"></span></span><span class="adv-items"></span></div>`);
   const btn = h(`<button type="button" class="adv-act" hidden></button>`);
   const say = h(`<div class="adv-say" dir="auto" hidden></div>`);
   const relic = h(`<button type="button" class="adv-relic" hidden><span class="adv-relic-ico"></span><span class="adv-relic-txt"></span></button>`); // (the run's relic: use it, then it waits)
   relic.onclick = () => { if (!a.over && !dock) events(AB.useRelic(a)); };
   arena.append(line, btn, say, relic);
+  const hints = arena.querySelector(".lb-hints"); // (the hint cards' chip rides in the line, at its start: see STYLE)
+  if (hints) line.prepend(hints);
   const foot = h(`<div class="adv-foot"></div>`); // (the cards' line, under the arena while they're open)
   arena.closest(".lb").append(foot);
   const canvas = arena.querySelector("canvas");
   /** The line and the button sit at the foot of the arena's picture (the arena box can be taller than the picture). */
   function place() {
     const bottom = canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
-    line.style.top = `${Math.max(0, bottom - line.offsetHeight - 6)}px`;
-    btn.style.top = `${Math.max(0, bottom - line.offsetHeight - btn.offsetHeight - 14)}px`;
-    relic.style.top = `${Math.max(0, bottom - line.offsetHeight - relic.offsetHeight - 14)}px`;
+    const top = Math.max(0, bottom - line.offsetHeight - 6);
+    line.style.top = `${top}px`;
+    relic.style.top = `${Math.max(0, top - relic.offsetHeight - 8)}px`;
+    const over = relic.hidden ? top : top - relic.offsetHeight - 8; // (with the relic up, the button goes over it: neither covers the other)
+    btn.style.top = `${Math.max(0, over - btn.offsetHeight - 8)}px`;
+    say.style.top = say.classList.contains("near") && !say.hidden && !btn.hidden ? `${Math.max(0, btn.offsetTop - say.offsetHeight - 8)}px` : ""; // (a "more letters" line: just above the button)
   }
   let shown = "", near = null, dock = null, sayTimer = 0, stopped = false;
   /** A found item's card for a moment (advbook-ui.js: its name, tier, what it does, its lore line). */
   const showCard = (id) => {
     const c = itemCard(id, { fresh: true });
     c.classList.add("adv-card");
-    say.replaceChildren(c); say.classList.add("has-card"); say.hidden = false;
+    say.replaceChildren(c); say.classList.remove("near"); say.classList.add("has-card"); say.hidden = false;
     clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; say.classList.remove("has-card"); }, 3200);
   };
-  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
+  const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
   btn.onclick = () => use();
   async function use() {
     if (!near || dock || a.over) return;
     if (near.kind === "pick") { const id = near.thing; AB.holdOffer(a, id); CHUI.offerSheet(near.chest, near.choices, (it) => events(AB.pickOffer(a, id, it)), () => events(AB.closeOffer(a))); return; } // (advchests-ui.js; the shield is up while it's open)
     if (near.kind === "use") { events(AB.usePlace(a, near.thing)); return; } // (a brazier, a Fog altar: the engine's effects)
-    if (!near.can) { speak(t("{0} loose letters needed: beat foes to find more.", near.letters)); sfx("surprise"); return; }
+    if (near.kind === "walkon") { events(AB.walkOn(a)); return; } // (past the sealed door, on to the doors)
+    if (near.kind === "road") { events(AB.takeRoad(a, near.thing)); return; } // (into a road on, standing in the world)
+    if (!near.can) { // (short of letters: how many more, beside the button and the thumb, and the button shakes; it read as "nothing happens" at the arena's top for 1.8 s, owner 2026-12-12)
+      speak(t("{0} more loose letters needed: beat foes to find more.", Math.max(1, near.letters - a.run.letters)), 3000);
+      say.classList.add("near"); place();
+      btn.classList.remove("short"); void btn.offsetWidth; btn.classList.add("short");
+      sfx("surprise"); return;
+    }
     const opened = AB.openSeal(a, near.thing);
     if (!opened.ok) return;
     const kind = near.kind;
@@ -325,6 +400,10 @@ function makeHud(a) {
         case "satchel": sfx("surprise"); break;
         case "chest-found": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break;
         case "lit": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break; // (a puzzle's stone or lantern, advsecrets.js)
+        case "sealed-door": speak(CHUI.eventLine(e), 3200); sfx("surprise"); break; // (advsealed.js)
+        case "sealed-open": speak(CHUI.eventLine(e), 2000); sfx("lucky"); break;
+        case "roads": speak(CHUI.eventLine(e), 2400); sfx("surprise"); break; // (every road on stands in the world; short, so it doesn't sit over their labels)
+        case "road-taken": sfx("lucky"); break;
         case "offer": speak(CHUI.eventLine(e), 2600); sfx("surprise"); setTimeout(() => { if (!a.over) CHUI.offerSheet(e.chest, e.choices, (it) => events(AB.pickOffer(a, e.thing, it)), () => events(AB.closeOffer(a))); }, 900); break; // (the shield stays up from the cards to the pick) // (after the cards close)
         case "waystone": speak(t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;
@@ -388,13 +467,14 @@ function makeHud(a) {
     btn.hidden = !near || !!dock;
     if (near) {
       btn.classList.toggle("cant", !near.can);
-      btn.textContent = near.kind === "waystone" ? t("Wake the Waystone · {0} cards", near.cards) : CHUI.buttonText(near);
+      btn.textContent = near.kind === "waystone" ? t("Wake the Waystone · {0} cards", near.cards) : CHUI.buttonText(near, adv.letters);
     }
+    place(); // (again, with the line's new words and the buttons shown or hidden)
   }
 
   if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; clearTimeout(sayTimer); if (dock) dock.close(); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; clearTimeout(sayTimer); if (dock) dock.close(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }

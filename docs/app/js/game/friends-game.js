@@ -156,7 +156,8 @@ export async function friendsPanel(body, game, changed, challenge) {
   blocks.push(leagueBlock(game, me, people, profiles, now, challenge, friendIds));
   blocks.push(ruleBlock(now));
   // (prototype "raid_live": one live raid block in place of each guild's raid bar, raid-ui.js; friends can join too)
-  if (feature("raid_live")) blocks.push(raidLiveBlock(me, changed));
+  // (the new Battle screen, prototype "battle_sheet_v2", has the raid as a row of its own: not here as well)
+  if (feature("raid_live")) { if (!feature("battle_sheet_v2")) blocks.push(raidLiveBlock(me, changed)); }
   else {
     for (const g of (guilds && guilds.guilds) || []) blocks.push(raidBlock(game, me, g, profiles, now, week, changed));
     if (guilds && !guilds.guilds.length) blocks.push(noGuildBlock(now));

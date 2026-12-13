@@ -40,10 +40,12 @@ import { feedFirst, hungryButton, hungrySignHtml } from "./hunger-ui.js";
 import { isHungry } from "./idle.js";
 import { elementBadge } from "./movesui.js";
 import { ROLES, moveTag } from "./movepick.js";
-import { gymsBlock } from "./gyms-ui.js";
+import { gymsBlock, leaderPortrait } from "./gyms-ui.js";
 import { rankedBlock, startRankedBattle } from "./ranked-ui.js";
-import { block, details, fact, fmt, switcher, tile } from "./screenparts.js";
-import { battleGate, rentalLeft, teamOf, teamSlots, toggleRental, wildSetup, wordChoice } from "./battlescreen.js";
+import { block, details, fact, fmt, row, switcher, tile } from "./screenparts.js";
+import { battleGate, nextGym, rentalLeft, teamOf, teamSlots, toggleRental, wildSetup, wordChoice } from "./battlescreen.js";
+import { GYM_COUNT, LEADERS, gymProgress } from "./gyms.js";
+import { raidBossName, raidBossOfDay } from "./raid.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const MODE_NAME = { last100: `Last ${LAST_WORDS} words`, unlimited: "All-time", due: "Flashcards due", folder: "A folder" };
@@ -206,10 +208,10 @@ export async function wordChoiceLine(game = getGame()) {
  * and the box closes, then `play(uids)` runs with the words the games will ask (under the pond and the farm the
  * practice round starts on them: reviewplay.js); without a `play` (the Words tile on Home) Play only closes the box,
  * back on the game's Home. */
-export function openWordChoice({ changed = () => {}, play = null } = {}) {
+export function openWordChoice({ changed = () => {}, play = null, closed = null } = {}) { // (closed: once it's gone, Adventure's words between areas)
   const game = getGame();
   const rows = feature("word_play");
-  const m = openModal({ title: t("Game words"), cls: rows ? "wp-back" : "bt-words-back" });
+  const m = openModal({ title: t("Game words"), cls: rows ? "wp-back" : "bt-words-back", onClose: closed || undefined });
   const wait = h(`<p class="gs-state muted">Loading your words…</p>`);
   m.body.append(wait);
   loadWords(game).then((vocab) => {
@@ -428,6 +430,7 @@ export function battlePanel(body, game, changed, go, close, focus = null) {
     if (!page.isConnected) return; // closed, or turned to Friends meanwhile
     for (const id of checkBadges(game, { words: vocab.length })) badgeToast(id);
     saveGame();
+    if (feature("battle_sheet_v2")) { sheetV2(page, body, game, vocab, { changed, go, close }, focus === "gyms" ? "champions" : null); return; }
     page.replaceChildren(...battleBlocks(game, vocab, { changed, go, close }));
     const gyms = focus === "gyms" && page.querySelector(".bt-gyms");
     if (gyms) {
@@ -435,6 +438,88 @@ export function battlePanel(body, game, changed, go, close, focus = null) {
       (gyms.querySelector(".bt-gym.open") || gyms.querySelector(".bt-gym"))?.focus({ preventScroll: true }); // (for the controller)
     }
   });
+}
+
+// ---------- the Battle screen laid out anew (prototype "battle_sheet_v2") ----------
+// The owner (2026-12-12): cleaner, less clutter, in a clear order. Your team at the top, shown simply; then one row for
+// each kind of battle, in his order: Adventure, Quick battles, Champions (the gym leaders' new name), Raid boss,
+// Ranked. A row opens that kind's own page (its tiles, as before) with a way back; your record at the foot.
+
+/** Draw the new Battle screen in `page` (inside the sheet's scrolling `body`): the list, or kind `view`'s page
+ * ("adventure", "quick", "champions", "raid" or "ranked"). */
+function sheetV2(page, body, game, vocab, ctx, view = null) {
+  const gate = battleGate({ words: vocab.length, meanings: quizzable(vocab).length, canAsk: !!pickQuestion(game, vocab), hatched: teamOf(game).length });
+  if (gate) { page.replaceChildren(gateBlock(game, gate)); return; }
+  const show = (v) => {
+    const from = view;
+    view = v;
+    paint();
+    body.scrollTop = 0;
+    const back = v ? page.querySelector(".bt-back") : from && page.querySelector(`.bt-kind[data-kind="${from}"]`);
+    back?.focus({ preventScroll: true }); // (for the controller and the keyboard: where they were)
+  };
+  const paint = () => {
+    page.classList.toggle("bt-in", !!view);
+    page.replaceChildren(...(view ? kindPage(view) : [teamBlock(game, ctx.go, true), kindsBlock(game, show), recordBlock(game)]));
+  };
+  function kindPage(v) {
+    const back = h(`<button type="button" class="ghost bt-back">${lineIcon("chevronLeft", 18)}<span>Battle</span></button>`);
+    back.onclick = () => show(null);
+    const blocks = {
+      adventure: () => adventureBlock(vocab, ctx.close),
+      quick: () => quickBlock(game, vocab, ctx.close),
+      champions: () => gymsBlock(game, vocab, ctx.close),
+      raid: () => raidPage(() => paint()),
+      ranked: () => rankedBlock(game, vocab, ctx.close, (match, refresh) => startRankedBattle(match, vocab, refresh)),
+    };
+    return [back, (blocks[v] || blocks.quick)() || block()];
+  }
+  paint();
+  if (view === "champions") (page.querySelector(".bt-gym.open") || page.querySelector(".bt-gym"))?.focus({ preventScroll: true }); // ("Battle again")
+}
+
+/** The kinds of battle, a row each (only those that are on), in the owner's order. `show(kind)` opens one. */
+function kindsBlock(game, show) {
+  const b = block();
+  b.classList.add("bt-kinds");
+  const add = (kind, pic, name, sub) => {
+    const r = row({ pic: "", name: t(name), sub: "", end: `<span class="gs-chev">${lineIcon("chevron", 18)}</span>`, open: () => show(kind) });
+    r.classList.add("bt-kind");
+    r.dataset.kind = kind;
+    const p = r.querySelector(".gs-row-pic");
+    if (typeof pic === "string") p.innerHTML = pic; else p.append(pic);
+    r.querySelector(".gs-row-sub").textContent = sub;
+    b.append(r);
+  };
+  if (feature("adventure")) {
+    add("adventure", `<span class="bt-kind-art bt-kind-waystone"></span>`, "Adventure",
+      savedRun() ? t("Carry on from the last Waystone") : t("A run through the fog"));
+  }
+  add("quick", portrait(wildTeam(Math.random, 1)[0], 48), "Quick battles", t("A wild encounter or a rental duel"));
+  const { beaten } = gymProgress(game);
+  const next = nextGym(game);
+  add("champions", leaderPortrait(LEADERS[next >= 0 ? next : LEADERS.length - 1], 48), "Champions",
+    next < 0 ? t("All ten beaten") : beaten ? t("{0} of {1} beaten · next, {2}", fmt(beaten), fmt(GYM_COUNT), LEADERS[next].name) : t("Ten to beat, one after another"));
+  if (feature("raid_live")) {
+    const boss = raidBossOfDay(new Date());
+    const pic = h(`<span class="bt-kind-art bt-kind-boss"></span>`);
+    pic.style.backgroundImage = `url(${ART}boss/${boss}_idle.png)`;
+    add("raid", pic, "Raid boss", t("Today: {0}", t(raidBossName(boss))));
+  }
+  if (feature("ranked")) add("ranked", icon("trophy", 40), "Ranked", t("Live against another player"));
+  return b;
+}
+
+/** The raid's page: the live raid block (raid-ui.js), once it is known who is signed in (it says what is missing). */
+function raidPage(again) {
+  const holder = block();
+  holder.append(h(`<p class="gs-state muted">${t("Loading…")}</p>`));
+  social.currentUser().catch(() => null).then(async (me) => {
+    if (!holder.isConnected) return;
+    const { raidLiveBlock } = await import("./raid-ui.js");
+    holder.replaceWith(raidLiveBlock(me || null, again) || block());
+  });
+  return holder;
 }
 
 /** The screen's blocks, or the one block saying what keeps battles closed. */
@@ -488,13 +573,14 @@ const nameOf = (g) => g.name || beastById(describe(g).beast).name;
  * them was "really cumbersome and doesn't allow you to choose which order they come out"). Tap one to swap another
  * creature into its place (or to add one to an empty place); the arrows under it move it earlier or later. The choice
  * is saved (battle.js setParty) and every battle uses it: wild, gyms, friends' challenges (and what friends see). */
-function teamBlock(game, go) {
+function teamBlock(game, go, simple = false) {
   const b = block("Your team");
+  if (simple) b.classList.add("bt-team-simple"); // (the new Battle screen: picture, name and number only; a tap swaps or reorders)
   const row = h(`<div class="bt-team"></div>`);
   const slots = teamSlots(game);
   const team = slots.filter((i) => i !== null).map((i) => game.roster[i].seed);
   const hatched = game.roster.filter((g) => stageOf(g.growth || 0).id !== "egg");
-  const save = (seeds) => { setParty(game, seeds); saveGame(); b.replaceWith(teamBlock(game, go)); };
+  const save = (seeds) => { setParty(game, seeds); saveGame(); b.replaceWith(teamBlock(game, go, simple)); };
   slots.forEach((i, k) => {
     const cell = h(`<div class="bt-slot"></div>`);
     if (i === null) {
@@ -508,16 +594,16 @@ function teamBlock(game, go) {
     }
     const g = game.roster[i];
     const m = h(`<button type="button" class="cr-tile bt-member"><span class="bt-order">${k + 1}</span><span class="cr-tile-pic"></span><strong></strong></button>`);
-    m.querySelector(".cr-tile-pic").append(portrait(g, 72));
+    m.querySelector(".cr-tile-pic").append(portrait(g, simple ? 56 : 72));
     const name = m.querySelector("strong");
     name.textContent = nameOf(g);
     if (g.name) name.setAttribute("translate", "no"); // a name its owner gave it
-    m.append(elementBadge(g.type));
+    if (!simple) m.append(elementBadge(g.type));
     m.title = t("Swap");
     m.onclick = () => partyPicker(game, team, k, save, go);
     cell.append(m);
-    if (isHungry(g)) cell.append(hungryButton(game, g, () => b.replaceWith(teamBlock(game, go)), { word: false })); // (prototype "hunger")
-    if (team.length > 1) {
+    if (isHungry(g)) cell.append(hungryButton(game, g, () => b.replaceWith(teamBlock(game, go, simple)), { word: false })); // (prototype "hunger")
+    if (team.length > 1 && !simple) {
       const arrows = h(`<div class="bt-move">
         <button type="button" class="ghost icon" data-dir="-1" title="Move earlier" aria-label="Move earlier">${lineIcon("chevronLeft", 18)}</button>
         <button type="button" class="ghost icon" data-dir="1" title="Move later" aria-label="Move later">${lineIcon("chevron", 18)}</button></div>`);
@@ -700,9 +786,9 @@ export function battleHelp(game, go, opts = {}) {
       "Your own creatures against wild ones. Their age gives yours a small edge here only.",
       "A win may leave you an egg, while you have fewer than six creatures."),
     helpPart("Rental duel", "Pick three of this week's six shared creatures; your rival gets the rest. Always an even fight. Counts for your skill rating."),
-    helpPart("Gym leaders",
-      "Ten gym leaders, each harder than the last: they react faster, dodge more, aim where you are going and give you less time for each question. Beat one to open the next.",
-      "The first win against each one pays coins and XP on top. Gyms don't change your skill rating."),
+    helpPart("Champions",
+      "Ten champions, each harder than the last: they react faster, dodge more, aim where you are going and give you less time for each question. Beat one to open the next.",
+      "The first win against each one pays coins and XP on top. Champions don't change your skill rating."),
     helpPart("Which words?",
       `Questions come from the ${LAST_WORDS} words you saved most recently, and every creature fights at the same level: the fairest fight for everyone.`,
       `Questions can be any word you have saved in this language, so they are harder. Your creatures grow stronger with every card you have: you have ${game.cards || 0}, so they fight at ×${cardScale(game.cards || 0).toFixed(2)} (×2 at most).`),

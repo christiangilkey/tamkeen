@@ -49,7 +49,7 @@ const mon = (beast, growth, moves, look = {}) => ({ beast, growth, moves, look }
 
 export const LEADERS = [
   { id: "pip", name: "Pip", title: "Meadow Keeper", element: "grove", theme: "meadow",
-    blurb: "A gentle first gym. Pip's one creature is slow to react and almost never dodges.",
+    blurb: "A gentle first champion. Pip's one creature is slow to react and almost never dodges.",
     form: 0.45, quiz: 6, scale: 0.8,
     brain: { react: 0.6, dodge: 0.05, eager: 0.45, pick: 0.3, types: 0, ground: 0, lead: 0, interrupt: 0.1, heal: 0.2, extras: 0.04, fast: 0.15 },
     team: [
@@ -161,6 +161,12 @@ export const gymProgress = (state) => {
   const beaten = Math.max(0, Math.min(GYM_COUNT, Math.floor(Number(g.beaten) || 0)));
   return { beaten, wins: g.wins && typeof g.wins === "object" ? g.wins : {} };
 };
+
+/** A leader's title for this player: Zenith is the "Champion" until they beat him, then the "Former Champion" (the
+ *  owner, 2026-12-12), from their own win record. Not translated here (t() it where shown). */
+export const leaderTitle = (state, leader) =>
+  leader && leader.id === "zenith" && (Number(gymProgress(state).wins.zenith) > 0 || gymProgress(state).beaten >= GYM_COUNT)
+    ? "Former Champion" : leader ? leader.title : "";
 
 /** "beaten", "open" (the next to beat) or "locked". */
 export function gymStatus(state, index) {

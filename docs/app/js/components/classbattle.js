@@ -12,6 +12,7 @@
 import { h, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { feature } from "../prototype.js";
+import { loreCover } from "../game/loreload.js";
 import { GUEST_PICKS, PICKS_KEY, STARTERS, cleanCall, cleanPicks, roomPlayers, seedOf, teamGrowth } from "../classwords.js";
 
 const ASK_S = 30; // a challenge nobody answers is called off
@@ -204,6 +205,7 @@ export function classBattles(el, { classId, words = [], client, me, teacher = fa
       return;
     }
     if (cancelled) return;
+    loreCover(); // (so the page doesn't flash between the dialog and the battle screen: prototype lore_loading)
     done();
     busy = true;
     const { runLiveBattle } = await import("../game/livebattle-ui.js");

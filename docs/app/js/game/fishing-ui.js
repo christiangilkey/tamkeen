@@ -1342,7 +1342,7 @@ export function openPond(opts = {}) {
       b.querySelector(".fish-swatch").style.background = p.water[2];
       b.querySelector("strong").textContent = p.name;
       const sub = b.querySelector(".fish-pond-sub");
-      sub.textContent = !need.open ? t("Beat {0} gym leaders or catch {1} fish to open it.", need.gyms, need.caught)
+      sub.textContent = !need.open ? t("Beat {0} champions or catch {1} fish to open it.", need.gyms, need.caught)
         : home ? t("{0} water. Your creature's home: luck ×{1}", t(TYPES[p.id].name), luckOf(game, p.id)) : t("{0} water", t(TYPES[p.id].name));
       b.querySelector(".fish-pond-end").innerHTML = need.open ? (p.id === pondId ? icon("check") : "") : icon("lock");
       b.disabled = !need.open;

@@ -33,6 +33,7 @@ import * as IT from "./advitems.js";
 import { AREAS, dressMap, pickVariant } from "./advareas.js";
 import * as SX from "./advsecrets.js";
 import * as CH from "./advchests.js";
+import * as SD from "./advsealed.js";
 import * as HZ from "./advhazards.js";
 import * as A from "./adventure.js";
 
@@ -82,6 +83,8 @@ export const MARKS = { willow: { trails: 1, nests: 3, nestLetters: 8, logEvery: 
 export const NEST_STILL = 0.6;     // s standing under a nest before it shakes...
 export const NEST_SHAKE = 0.6;     // ...and this long shaking before it falls
 export const MAGNET_R = 56;        // ...and letters this close drift toward the creature
+export const SEALED_OPEN_S = 1.2;
+export const ROAD_ENTER_S = 0.7;     // s a road's door takes to swallow the player before the area ends through it   // s the sealed door takes to swing open before the area ends through it
 export const TOUCH_R = 30;         // px: a satchel or the Waystone this close can be used
 export const SATCHELS = 4;
 export const DIZZY_S = 2;
@@ -114,7 +117,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
@@ -148,6 +151,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   placeSecrets(a);
   a.hazard = HZ.newHazard ? HZ.newHazard(area, shared, rand) : null;
   a.calm = !!(info.hidden || info.clockStops || (info.guardian === null && area !== "willow")); // (a hidden place: no foes, the clock stopped, no guardian)
+  a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || 3)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
+  a.roadsFn = typeof roads === "function" ? roads : null; // (the roads on, asked when the guardian falls: they stand in the world, roadsRise)
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
 
   if (a.run.relic) IT.takeRelic(a.ist, a.run.relic, 0);
@@ -409,7 +414,7 @@ function secretsTick(a, h, events) {
 }
 /** The area's hazard (advhazards.js): it warns, then acts; what it does to the team's creature and the foes. */
 function hazardTick(a, h, events) {
-  if (!a.hazard) return;
+  if (!a.hazard || a.phase === "cleared") return; // (the guardian down: nothing hurts on the way to the doors)
   const m = me(a);
   const who = [];
   if (m && !m.fainted) who.push({ id: "me", x: m.x, y: m.y, safe: shielded(a) || m.grace > 0 || !!m.steady });
@@ -873,7 +878,70 @@ function beaten(a, f, events) {
   if (f.guard) guardDown(a, f, events);
   if (a.engaged === f.id) a.engaged = null;
   events.push({ kind: "foe-down", foe: f.id, what: f.guardian || f.kind, making, x: f.x, y: f.y, letters: n, guardian: !!f.guardian });
-  if (f.guardian) { a.phase = "cleared"; end(a, true, events); }
+  if (f.guardian) { a.phase = "cleared"; if (!roadsRise(a, f, events)) end(a, true, events); }
+}
+/** The guardian down with the run's sealed door due: the door rises near it, on ground the player can walk to
+ * (advsealed.js), the other foes go, and the area stays open: break the seals, or walk on (walkOn). False: no room
+ * for it anywhere reachable, and the area ends as before (the door screen shows it instead, adventure-ui.js). */
+function sealedDoor(a, f, events) {
+  if (!a.sealedRoad || a.calm) return false;
+  const m = me(a), way = a.things.find((t) => t.kind === "waystone");
+  const stand = (x, y) => a.ground.canStand(a.map, x, y, walker("grove")) && !(a.hazard && HZ.blocks && HZ.blocks(a.hazard, x, y));
+  const at = SD.doorSpot({ cols: a.map.cols, rows: a.map.rows, tile: battlemap.TILE, stand, starts: [m, f, way], near: f, things: a.things, avoid: m });
+  if (!at) { a.sealedLeft = a.sealedRoad; return false; }
+  for (const o of a.foes) if (!o.leave) { o.leave = 1e-6; o.act = null; } // (the guardian's fall sends the rest away)
+  a.zones = a.zones.filter((z) => z.landed);
+  a.things.push({ id: ++a.seq, kind: "sealed_door", x: at.x, y: at.y, need: a.sealedRoad.cards, got: 0, open: false, road: a.sealedRoad.area });
+  a.sealedShown = true;
+  events.push({ kind: "sealed-door", area: a.sealedRoad.area, x: at.x, y: at.y });
+  return true;
+}
+/** The guardian down: every road on rises near it as a door in the world (the owner's decision 15 B, 2026-12-12), the
+ * arches of the next areas, a road under fog, a fog portal's road, and the run's sealed door when due, each on ground
+ * the player can walk to and DOOR_GAP apart (advsealed.js doorSpots); the other foes go, and the player walks into
+ * the one they want (takeRoad). False: no road on (the run's last area), or no room for them all, and the area ends
+ * as before, the door screen showing the same roads (roadsLeft). Without `roads` only the sealed door stands. */
+function roadsRise(a, f, events) {
+  if (!a.roadsFn) return sealedDoor(a, f, events);
+  if (a.calm) return false;
+  let doors = [];
+  try { doors = (a.roadsFn({ portal: a.run.portal || null }) || []).filter((d) => d && AREAS[d.area]); } catch { doors = []; }
+  const sealed = a.sealedRoad;
+  if (!doors.length && !sealed) return false;
+  const m = me(a), way = a.things.find((t) => t.kind === "waystone");
+  const stand = (x, y) => a.ground.canStand(a.map, x, y, walker("grove")) && !(a.hazard && HZ.blocks && HZ.blocks(a.hazard, x, y));
+  const count = doors.length + (sealed ? 1 : 0);
+  const at = SD.doorSpots({ count, cols: a.map.cols, rows: a.map.rows, tile: battlemap.TILE, stand, starts: [m, f, way], near: f, things: a.things, avoid: m });
+  a.roadsStanding = { doors, sealed: sealed ? { area: sealed.area, cards: sealed.cards, word: null } : null };
+  if (!at) { a.roadsLeft = a.roadsStanding; return false; }
+  for (const o of a.foes) if (!o.leave) { o.leave = 1e-6; o.act = null; } // (the guardian's fall sends the rest away)
+  a.zones = a.zones.filter((z) => z.landed);
+  doors.forEach((d, i) => a.things.push({ id: ++a.seq, kind: "road", x: at[i].x, y: at[i].y, door: { ...d }, label: d.label || null, open: false }));
+  if (sealed) {
+    const p = at[doors.length];
+    a.things.push({ id: ++a.seq, kind: "sealed_door", x: p.x, y: p.y, need: sealed.cards, got: 0, open: false, road: sealed.area, label: sealed.label });
+    a.sealedShown = true;
+  }
+  a.roadsUp = true;
+  events.push({ kind: "roads", count, sealed: !!sealed, x: f.x, y: f.y });
+  return true;
+}
+/** Into the road at thing `thingId` (a door standing in the world): it opens, and the area ends through it. */
+export function takeRoad(a, thingId) {
+  const near = nearThing(a);
+  if (!near || near.thing !== thingId || near.kind !== "road") return [];
+  const t = a.things.find((x) => x.id === thingId);
+  t.open = true;
+  a.roadTaken = { area: t.door.area, portal: !!t.door.portal, fogged: !!t.door.fogged };
+  a.endAt = a.inst.time + ROAD_ENTER_S;
+  return [{ kind: "road-taken", area: t.door.area, thing: t.id, x: t.x, y: t.y }];
+}
+/** Past the sealed door: on to the doors, as when a guardian falls with no door due. */
+export function walkOn(a) {
+  if (a.over || a.phase !== "cleared" || !a.sealedShown || a.endAt) return [];
+  const ev = [];
+  end(a, true, ev);
+  return ev;
 }
 
 /** The foe the player's moves aim at: the one already engaged while it stays near, else the nearest within ENGAGE. */
@@ -1133,10 +1201,15 @@ export function nearThing(a) {
     if (CH.isChest(t) && (!CH.seen(t) || (t.open && !CH.choosing(t)))) continue; // (a cloaked chest once found; a cart or shrine until chosen from)
     if (CH.isPlace(t) && !CH.placeReady(t)) continue; // (a brazier, a Fog altar: inert until their effects are built)
     if (t.kind === "waystone" && t.awake) continue;
+    if ((t.kind === "sealed_door" || t.kind === "road") && t.open) continue;
     const d = dist(t, m);
-    if (d < TOUCH_R && (!best || d < dist(best, m))) best = t;
+    if (d < (t.kind === "sealed_door" || t.kind === "road" ? TOUCH_R + 14 : TOUCH_R) && (!best || d < dist(best, m))) best = t; // (a door is wide)
   }
-  if (!best) return null;
+  const cleared = a.phase === "cleared" && a.sealedShown && !a.roadsUp && !a.endAt; // (only the sealed door stands: walk on from anywhere else)
+  if (!best) return cleared ? { thing: 0, kind: "walkon", letters: 0, cards: 0, can: true, why: null } : null;
+  if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: best.need - best.got, can: true, why: null };
+  if (best.kind === "road") return a.endAt ? null : { thing: best.id, kind: "road", road: best.door.portal ? "portal" : best.door.fogged ? "fog" : "arch",
+    title: (best.label && best.label.title) || null, letters: 0, cards: 0, can: true, why: null }; // (takeRoad)
   if (CH.choosing(best)) return { thing: best.id, kind: "pick", chest: best.kind, letters: 0, cards: 0, can: true, why: null, choices: best.choices };
   if (CH.isPlace(best)) return { thing: best.id, kind: "use", place: best.kind, letters: 0, cards: 0, can: true, why: null }; // (usePlace)
   if (CH.isChest(best)) { // (advchests.js: a secret's prize costs a real card and no letters)
@@ -1151,7 +1224,7 @@ export function openSeal(a, thingId) {
   const near = nearThing(a);
   if (!near || near.thing !== thingId) return { ok: false, why: "far" };
   if (!near.can) return { ok: false, why: near.why };
-  if (near.kind === "pick" || near.kind === "use") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace)
+  if (near.kind === "pick" || near.kind === "use" || near.kind === "walkon" || near.kind === "road") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
   const t = a.things.find((x) => x.id === thingId);
   a.seal = { thing: t.id, kind: t.kind, letters: near.letters, ...A.newSeal(near.cards) };
   return { ok: true };
@@ -1164,9 +1237,16 @@ export function sealAnswer(a, ans, now = Date.now()) {
   const before = s.got;
   const full = A.sealAnswer(s, ans, now);
   const events = [];
-  if (s.got > before) { a.run.cards++; if (t && t.kind === "waystone") t.got = Math.min(t.need, t.got + 1); events.push({ kind: "card", got: s.got, need: s.need }); }
+  if (s.got > before) { a.run.cards++; if (t && (t.kind === "waystone" || t.kind === "sealed_door")) t.got = Math.min(t.need, t.got + 1); events.push({ kind: "card", got: s.got, need: s.need }); }
   else if (!ans || !ans.redo) events.push({ kind: "card-fast" });
   if (!full || !t) return events;
+  if (t.kind === "sealed_door") { // (the seals broken: the door swings open, and the area ends through it)
+    t.open = true;
+    a.sealedTaken = t.road;
+    a.endAt = a.inst.time + SEALED_OPEN_S;
+    events.push({ kind: "sealed-open", area: t.road, thing: t.id, x: t.x, y: t.y });
+    return events;
+  }
   if (CH.isChest(t)) {
     if (a.run.letters < s.letters) { events.push({ kind: "card-short" }); return events; }
     a.run.letters -= s.letters;
@@ -1253,6 +1333,7 @@ export function step(a, dt) {
   const events = a.fired.splice(0);
   const inst = a.inst;
   if (a.over) { LB.step(inst, h); return events; }
+  if (a.endAt && inst.time >= a.endAt) { a.seal = null; end(a, true, events); LB.step(inst, h); return events; } // (through the sealed door)
   a.time += h;
   a.h = h;
   if (a.inst.time >= a.until.clock) a.clockK = 1;
@@ -1393,7 +1474,16 @@ function end(a, won, events) {
   events.push({ kind: "end", won });
 }
 /** The player gives up the run (the X, and "Leave the run"). */
-export function quit(a) { const ev = []; end(a, false, ev); return ev; }
+export function quit(a) {
+  const ev = [];
+  if (a.phase === "cleared" && !a.over) { // (the guardian is down: leaving keeps the area won, the roads still to pick on the door screen)
+    if (!a.endAt && a.roadsStanding) a.roadsLeft = a.roadsStanding;
+    end(a, true, ev);
+    return ev;
+  }
+  end(a, false, ev);
+  return ev;
+}
 
 // ---------- what the screen draws ----------
 /** Where the great falls pour into their pool (the middle of the foam, world px), for its spray; null without one. */
@@ -1461,5 +1551,8 @@ export function result(a) {
   const ans = a.inst.answers || { right: 0, wrong: 0 };
   return { mode: "adventure", won: !!a.won, flawless: false, comeback: false, rival: null, right: ans.right || 0, wrong: ans.wrong || 0,
            letters: a.run.letters, items: { ...a.run.items }, beaten: { ...a.run.beaten }, cards: a.run.cards, minutes: a.run.minutes, areas: a.won ? 1 : 0,
-           area: a.area, relic: a.ist.relic || null, portal: a.run.portal || null, hp: a.inst.mine.map((f) => (f.fainted ? 0 : Math.max(0, Math.min(1, f.hp / Math.max(1, f.max))))) };
+           area: a.area, relic: a.ist.relic || null, portal: a.run.portal || null,
+           sealed: a.won && a.sealedTaken ? a.sealedTaken : null, sealedShown: !!a.sealedShown, sealedLeft: a.sealedLeft || null, // (the sealed door: taken, seen, or no room for it)
+           road: a.won && a.roadTaken ? a.roadTaken : null, roadsLeft: a.won && !a.roadTaken && !a.sealedTaken ? a.roadsLeft || null : null, // (the road walked into; or the roads for the door screen)
+           hp: a.inst.mine.map((f) => (f.fainted ? 0 : Math.max(0, Math.min(1, f.hp / Math.max(1, f.max))))) };
 }

@@ -157,10 +157,10 @@ function lockedPond(game, pond) {
     return {
       title: pond.name, pic: pondPic(pond, false),
       facts: [
-        fact("Gym leaders beaten", `<span translate="no">${Math.min(need.haveGyms, need.gyms)} / ${need.gyms}</span>`),
+        fact("Champions beaten", `<span translate="no">${Math.min(need.haveGyms, need.gyms)} / ${need.gyms}</span>`),
         fact("Fish caught", `<span translate="no">${fmt(Math.min(need.haveCaught, need.caught))} / ${fmt(need.caught)}</span>`),
       ],
-      text: t("Either one opens this pond: beat {0} gym leaders, or catch {1} fish. It has {2} water and nine fish of its own.", need.gyms, fmt(need.caught), t(TYPES[pond.id].name)),
+      text: t("Either one opens this pond: beat {0} champions, or catch {1} fish. It has {2} water and nine fish of its own.", need.gyms, fmt(need.caught), t(TYPES[pond.id].name)),
       buttons: [{ word: "Close", run: () => d.close() }],
     };
   });
@@ -538,7 +538,7 @@ export function fishingHelp(game, go, opts = {}) {
       t("Rarer fish hold pearls. Pearls buy better rods, which make every cast luckier, and bigger aquariums, which hold more fish."),
       t("The Fishdex keeps every fish at every tier you have caught.")),
     helpPart(t("Ponds"),
-      t("Each pond has nine fish of its own: some turn up now and then, a few seldom, and one, the pond's guardian, hardly ever. More ponds open as you beat gym leaders or catch more fish.")),
+      t("Each pond has nine fish of its own: some turn up now and then, a few seldom, and one, the pond's guardian, hardly ever. More ponds open as you beat champions or catch more fish.")),
     helpPart(t("Fair play"),
       t("Nothing here is bought with money, and nothing here makes a creature stronger in battles.")),
   );
