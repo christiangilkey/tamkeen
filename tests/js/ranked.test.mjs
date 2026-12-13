@@ -30,7 +30,8 @@ test("stakes, tiers, signed numbers", () => {
   assert.equal(R.tierOf(199).id, "bronze");
   assert.equal(R.tierOf(200).id, "silver");
   assert.equal(R.tierOf(999).id, "diamond");
-  assert.equal(R.tierOf(5000).id, "champion");
+  assert.equal(R.tierOf(5000).id, "legend");
+  assert.equal(R.tierOf(1000).name, "Legend", "the top tier is Legend (the owner, 2026-12-12): the Champions are the battle leaders");
   assert.equal(R.signed(18), "+18");
   assert.equal(R.signed(-12), "−12");
   assert.equal(R.signed(0), "0");

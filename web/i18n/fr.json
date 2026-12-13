@@ -6584,7 +6584,7 @@
 "Ranked battles always use all your saved words (All-time).":"Les combats classés utilisent toujours tous tes mots enregistrés (Tous les mots).",
 "The search starts with players within 100 points of you and widens the longer you wait.":"La recherche commence avec les joueurs à moins de 100 points de toi et s'élargit plus tu attends.",
 "Leaving a ranked battle counts as a loss. If the connection drops, nothing changes.":"Quitter un combat classé compte comme une défaite. Si la connexion coupe, rien ne change.",
-"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Champion 1000.":"Rangs : Bronze dès 0, Argent 200, Or 400, Platine 600, Diamant 800, Champion 1000.",
+"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Legend 1000.":"Rangs : Bronze dès 0, Argent 200, Or 400, Platine 600, Diamant 800, Légende 1000.",
 "Ranked: sending the result…":"Classé : envoi du résultat…",
 "{0} has a different version of Tamkeen. Both of you need the newest one for ranked battles.":"{0} a une autre version de Tamkeen. Vous avez besoin tous les deux de la plus récente pour les combats classés.",
 "Couldn't connect to {0}. No points changed.":"Impossible de se connecter à {0}. Aucun point n'a changé.",
@@ -9823,4 +9823,6 @@
 "Lighting Waystones":"Allumer les Pierres du Chemin",
 "Listening to Echoes":"Écouter les échos",
 "Rubbing Lamps":"Frotter des lampes",
-"Summoning Ifrit":"Invoquer l'Ifrit"}
+"Summoning Ifrit":"Invoquer l'Ifrit",
+"Legend":"Légende",
+"Former Champion":"Ancien champion"}

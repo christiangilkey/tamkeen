@@ -6584,7 +6584,7 @@
 "Ranked battles always use all your saved words (All-time).":"В рейтинговых боях всегда используются все ваши сохранённые слова (Все слова).",
 "The search starts with players within 100 points of you and widens the longer you wait.":"Поиск начинается с игроков в пределах 100 очков от вас и расширяется, чем дольше вы ждёте.",
 "Leaving a ranked battle counts as a loss. If the connection drops, nothing changes.":"Выход из рейтингового боя засчитывается как поражение. Если связь оборвётся, ничего не изменится.",
-"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Champion 1000.":"Уровни: Бронза от 0, Серебро 200, Золото 400, Платина 600, Алмаз 800, Чемпион 1000.",
+"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Legend 1000.":"Уровни: Бронза от 0, Серебро 200, Золото 400, Платина 600, Алмаз 800, Легенда 1000.",
 "Ranked: sending the result…":"Рейтинг: отправляем результат…",
 "{0} has a different version of Tamkeen. Both of you need the newest one for ranked battles.":"У {0} другая версия Tamkeen. Для рейтинговых боёв вам обоим нужна самая новая.",
 "Couldn't connect to {0}. No points changed.":"Не удалось подключиться к {0}. Очки не изменились.",
@@ -9823,4 +9823,6 @@
 "Lighting Waystones":"Зажигаем Путевые камни",
 "Listening to Echoes":"Слушаем эхо",
 "Rubbing Lamps":"Трём лампы",
-"Summoning Ifrit":"Вызываем Ифрита"}
+"Summoning Ifrit":"Вызываем Ифрита",
+"Legend":"Легенда",
+"Former Champion":"Бывший чемпион"}

@@ -8,7 +8,7 @@ import { t } from "../i18n.js";
 import { TYPES } from "./data.js";
 import { fighters } from "./battle.js";
 import { generateMap } from "./battlemap.js";
-import { GYM_COUNT, LEADERS, gymProgress, gymSetup, leaderElement, leaderTeam, leaderScale } from "./gyms.js";
+import { GYM_COUNT, LEADERS, gymProgress, gymSetup, leaderElement, leaderTitle, leaderTeam, leaderScale } from "./gyms.js";
 import { feature } from "../prototype.js";
 import { getGame, saveGame } from "./game.js";
 import { feedFirst } from "./hunger-ui.js";
@@ -74,7 +74,7 @@ function leaderBox(game, index, vocab, close) {
   const d = details(() => {
     const e = gymEntry(game, index);
     const stage = h(`<div class="bt-stage tint-${el || "plain"}${e.canFight ? "" : " locked"}"><span class="bt-plate"></span><span class="bt-stage-team"></span></div>`);
-    stage.querySelector(".bt-plate").textContent = t(leader.title);
+    stage.querySelector(".bt-plate").textContent = t(leaderTitle(game, leader)); // (Zenith: "Former Champion" once beaten)
     for (const g of team) stage.querySelector(".bt-stage-team").append(portrait(g, team.length > 2 ? 96 : team.length === 2 ? 120 : 136));
     const elements = types.length === 1
       ? `<span class="el-badge tint-${types[0]}">${icon(`type_${types[0]}`)}<span>${TYPES[types[0]].name}</span></span>`

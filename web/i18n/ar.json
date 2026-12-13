@@ -6584,7 +6584,7 @@
 "Ranked battles always use all your saved words (All-time).":"المعارك المصنّفة تستخدم دائمًا كل كلماتك المحفوظة (كل الكلمات).",
 "The search starts with players within 100 points of you and widens the longer you wait.":"يبدأ البحث باللاعبين في حدود 100 نقطة منك ويتّسع كلما انتظرت أكثر.",
 "Leaving a ranked battle counts as a loss. If the connection drops, nothing changes.":"مغادرة معركة مصنّفة تُحسب خسارة. إذا انقطع الاتصال، لا يتغيّر شيء.",
-"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Champion 1000.":"المستويات: برونزي من 0، فضي 200، ذهبي 400، بلاتيني 600، ماسي 800، بطل 1000.",
+"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Legend 1000.":"المستويات: برونزي من 0، فضي 200، ذهبي 400، بلاتيني 600، ماسي 800، أسطورة 1000.",
 "Ranked: sending the result…":"مصنّفة: جارٍ إرسال النتيجة…",
 "{0} has a different version of Tamkeen. Both of you need the newest one for ranked battles.":"لدى {0} إصدار مختلف من تمكين. تحتاجان كلاكما إلى أحدث إصدار للمعارك المصنّفة.",
 "Couldn't connect to {0}. No points changed.":"تعذّر الاتصال بـ{0}. لم تتغيّر أي نقاط.",
@@ -9823,4 +9823,6 @@
 "Lighting Waystones":"إشعال أحجار الطريق",
 "Listening to Echoes":"الإصغاء إلى الأصداء",
 "Rubbing Lamps":"فرك المصابيح",
-"Summoning Ifrit":"استدعاء العفريت"}
+"Summoning Ifrit":"استدعاء العفريت",
+"Legend":"أسطورة",
+"Former Champion":"البطل السابق"}

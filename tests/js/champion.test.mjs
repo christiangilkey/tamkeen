@@ -18,7 +18,7 @@ test("readChampion: a username or nothing; numbers in range; the team checked as
   const c = C.readChampion({ username: "layla_reads", rating: 1240.7, games: 58, wins: 99, me: "yes", team, hidden: false });
   assert.equal(c.username, "layla_reads");
   assert.equal(c.rating, 1240);
-  assert.equal(c.tier, "champion");
+  assert.equal(c.tier, "legend");
   assert.equal(c.wins, 58, "never more wins than battles");
   assert.equal(c.me, false, "only a real true");
   assert.ok(c.team.length <= 3 && c.team.length >= 2, "at most three, junk dropped");

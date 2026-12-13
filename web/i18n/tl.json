@@ -6584,7 +6584,7 @@
 "Ranked battles always use all your saved words (All-time).":"Laging ginagamit ng mga ranked na laban ang lahat ng na-save mong salita (Lahat ng salita).",
 "The search starts with players within 100 points of you and widens the longer you wait.":"Nagsisimula ang paghahanap sa mga manlalarong hanggang 100 puntos mula sa iyo at lumalawak habang naghihintay ka.",
 "Leaving a ranked battle counts as a loss. If the connection drops, nothing changes.":"Ang pag-alis sa ranked na laban ay bilang na talo. Kapag naputol ang koneksyon, walang nagbabago.",
-"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Champion 1000.":"Mga antas: Tanso mula 0, Pilak 200, Ginto 400, Platinum 600, Diyamante 800, Kampeon 1000.",
+"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Legend 1000.":"Mga antas: Tanso mula 0, Pilak 200, Ginto 400, Platinum 600, Diyamante 800, Alamat 1000.",
 "Ranked: sending the result…":"Ranked: ipinapadala ang resulta…",
 "{0} has a different version of Tamkeen. Both of you need the newest one for ranked battles.":"Iba ang bersyon ng Tamkeen ni {0}. Kailangan ninyong dalawa ang pinakabago para sa mga ranked na laban.",
 "Couldn't connect to {0}. No points changed.":"Hindi makakonekta kay {0}. Walang nagbagong puntos.",
@@ -9823,4 +9823,6 @@
 "Lighting Waystones":"Sinisindihan ang mga Batong Daan",
 "Listening to Echoes":"Nakikinig sa mga alingawngaw",
 "Rubbing Lamps":"Kinukuskos ang mga lampara",
-"Summoning Ifrit":"Pinatatawag ang Ifrit"}
+"Summoning Ifrit":"Pinatatawag ang Ifrit",
+"Legend":"Alamat",
+"Former Champion":"Dating Kampeon"}

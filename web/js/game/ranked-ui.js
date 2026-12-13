@@ -269,7 +269,7 @@ export function rankedHelp() {
   add(t("Ranked battles always use all your saved words (All-time)."));
   add(t("The search starts with players within 100 points of you and widens the longer you wait."));
   add(t("Leaving a ranked battle counts as a loss. If the connection drops, nothing changes."));
-  add(t("Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Champion 1000."));
+  add(t("Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Legend 1000."));
   const d = details(() => ({ title: "How ranked works", more: ul, buttons: [{ word: "OK", primary: true, run: () => d.close() }] }));
   return d;
 }

@@ -6584,7 +6584,7 @@
 "Ranked battles always use all your saved words (All-time).":"نبردهای رتبه‌ای همیشه از همهٔ کلمه‌های ذخیره‌شده‌ات استفاده می‌کنند (همهٔ کلمه‌ها).",
 "The search starts with players within 100 points of you and widens the longer you wait.":"جستجو با بازیکنانی تا 100 امتیاز فاصله از تو شروع می‌شود و هرچه بیشتر صبر کنی گسترده‌تر می‌شود.",
 "Leaving a ranked battle counts as a loss. If the connection drops, nothing changes.":"ترک یک نبرد رتبه‌ای باخت حساب می‌شود. اگر ارتباط قطع شود، چیزی تغییر نمی‌کند.",
-"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Champion 1000.":"سطح‌ها: برنز از 0، نقره 200، طلا 400، پلاتین 600، الماس 800، قهرمان 1000.",
+"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Legend 1000.":"سطح‌ها: برنز از 0، نقره 200، طلا 400، پلاتین 600، الماس 800، افسانه 1000.",
 "Ranked: sending the result…":"رتبه‌ای: در حال فرستادن نتیجه…",
 "{0} has a different version of Tamkeen. Both of you need the newest one for ranked battles.":"{0} نسخهٔ دیگری از تمکین دارد. برای نبرد رتبه‌ای هر دو به جدیدترین نسخه نیاز دارید.",
 "Couldn't connect to {0}. No points changed.":"اتصال به {0} ممکن نشد. امتیازی تغییر نکرد.",
@@ -9823,4 +9823,6 @@
 "Lighting Waystones":"روشن کردن سنگ‌های راه",
 "Listening to Echoes":"گوش دادن به پژواک‌ها",
 "Rubbing Lamps":"مالیدن چراغ‌ها",
-"Summoning Ifrit":"فراخواندن عفریت"}
+"Summoning Ifrit":"فراخواندن عفریت",
+"Legend":"افسانه",
+"Former Champion":"قهرمان سابق"}

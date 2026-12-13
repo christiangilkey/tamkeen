@@ -6584,7 +6584,7 @@
 "Ranked battles always use all your saved words (All-time).":"Ang ranked nga mga away kanunay mogamit sa tanan nimong natipig nga pulong (Tanang pulong).",
 "The search starts with players within 100 points of you and widens the longer you wait.":"Ang pagpangita magsugod sa mga magdudula nga sulod sa 100 ka puntos gikan nimo ug molapad samtang maghulat ka.",
 "Leaving a ranked battle counts as a loss. If the connection drops, nothing changes.":"Ang pagbiya sa ranked nga away maihap nga kapildihan. Kon maputol ang koneksyon, walay mausab.",
-"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Champion 1000.":"Mga ang-ang: Bronse gikan sa 0, Pilak 200, Bulawan 400, Platinum 600, Diamante 800, Kampiyon 1000.",
+"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Legend 1000.":"Mga ang-ang: Bronse gikan sa 0, Pilak 200, Bulawan 400, Platinum 600, Diamante 800, Leyenda 1000.",
 "Ranked: sending the result…":"Ranked: gipadala ang resulta…",
 "{0} has a different version of Tamkeen. Both of you need the newest one for ranked battles.":"Lahi ang bersyon sa Tamkeen ni {0}. Kinahanglan ninyong duha ang pinakabag-o para sa ranked nga mga away.",
 "Couldn't connect to {0}. No points changed.":"Dili makakonektar kang {0}. Walay puntos nga nausab.",
@@ -9823,4 +9823,6 @@
 "Lighting Waystones":"Nagdagkot sa mga Bato sa Dalan",
 "Listening to Echoes":"Naminaw sa mga alingawngaw",
 "Rubbing Lamps":"Naghaplas sa mga lampara",
-"Summoning Ifrit":"Nagtawag sa Ifrit"}
+"Summoning Ifrit":"Nagtawag sa Ifrit",
+"Legend":"Leyenda",
+"Former Champion":"Kanhing Kampiyon"}

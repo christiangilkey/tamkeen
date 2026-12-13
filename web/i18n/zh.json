@@ -6584,7 +6584,7 @@
 "Ranked battles always use all your saved words (All-time).":"排位对战总是使用你保存的全部单词（全部单词）。",
 "The search starts with players within 100 points of you and widens the longer you wait.":"搜索从与你相差 100 分以内的玩家开始，等得越久范围越大。",
 "Leaving a ranked battle counts as a loss. If the connection drops, nothing changes.":"离开排位对战算作失败。如果连接断开，什么都不会改变。",
-"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Champion 1000.":"段位：青铜 0 起，白银 200，黄金 400，铂金 600，钻石 800，冠军 1000。",
+"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Legend 1000.":"段位：青铜 0 起，白银 200，黄金 400，铂金 600，钻石 800，传奇 1000。",
 "Ranked: sending the result…":"排位：正在发送结果…",
 "{0} has a different version of Tamkeen. Both of you need the newest one for ranked battles.":"{0} 使用的是不同版本的 Tamkeen。排位对战需要你们俩都使用最新版本。",
 "Couldn't connect to {0}. No points changed.":"无法连接到 {0}。积分没有变化。",
@@ -9823,4 +9823,6 @@
 "Lighting Waystones":"正在点亮路石",
 "Listening to Echoes":"正在聆听回声",
 "Rubbing Lamps":"正在擦拭神灯",
-"Summoning Ifrit":"正在召唤伊夫利特"}
+"Summoning Ifrit":"正在召唤伊夫利特",
+"Legend":"传奇",
+"Former Champion":"前冠军"}

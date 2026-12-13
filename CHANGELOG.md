@@ -15,6 +15,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 ## Unreleased
 
 - **Changed:** **The gym leaders are now called Champions.** The ten rivals you beat one after another on the Battle screen are Champions everywhere you see them: the Battle screen, each one's card, the end of a battle, the ponds that open as you beat them, the Champion's meal and Find an older game, in every language. Only the name has changed: they fight, pay and open things as before.
+- **Changed:** **The top ranked tier is now called Legend**, so Champions only ever means the ten battle leaders. Ranked tiers go Bronze, Silver, Gold, Platinum, Diamond and Legend (from 1000). And once you have beaten Zenith, the last Champion, his title shows as *Former Champion* for you.
 
 ## v0.91.0 — 2026-12-12
 

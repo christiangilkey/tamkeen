@@ -185,3 +185,19 @@ test("an ordinary player usually wins wild encounters and the first gyms (the ow
     assert.ok(wins >= 11, `${leader.name} beaten ${wins} times out of 12`);
   }
 });
+
+test("Zenith is the Champion until this player beats him, then the Former Champion (the owner, 2026-12-12)", async () => {
+  const { LEADERS, leaderTitle } = await import("../../web/js/game/gyms.js");
+  const zenith = LEADERS.find((l) => l.id === "zenith");
+  assert.equal(leaderTitle({ gyms: { beaten: 9, wins: {} } }, zenith), "Champion");
+  assert.equal(leaderTitle({ gyms: { beaten: 10, wins: { zenith: 1 } } }, zenith), "Former Champion");
+  assert.equal(leaderTitle({ gyms: { beaten: 10, wins: {} } }, zenith), "Former Champion", "all ten beaten counts too");
+  const other = LEADERS.find((l) => l.id !== "zenith");
+  assert.equal(leaderTitle({ gyms: { beaten: 10, wins: { [other.id]: 3 } } }, other), other.title, "the others keep their titles");
+  const ui = (await import("node:fs")).readFileSync(new URL("../../web/js/game/gyms-ui.js", import.meta.url), "utf8");
+  assert.ok(ui.includes("t(leaderTitle(game, leader))"), "the Champions list shows it");
+  for (const lang of ["ar", "de", "ja", "zh"]) {
+    const d = JSON.parse((await import("node:fs")).readFileSync(new URL(`../../web/i18n/${lang}.json`, import.meta.url), "utf8"));
+    assert.ok(d["Former Champion"] && d["Legend"], lang);
+  }
+});

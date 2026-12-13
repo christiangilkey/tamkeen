@@ -6584,7 +6584,7 @@
 "Ranked battles always use all your saved words (All-time).":"As batalhas ranqueadas sempre usam todas as suas palavras salvas (Todas as palavras).",
 "The search starts with players within 100 points of you and widens the longer you wait.":"A busca começa com jogadores até 100 pontos de você e se amplia quanto mais você espera.",
 "Leaving a ranked battle counts as a loss. If the connection drops, nothing changes.":"Sair de uma batalha ranqueada conta como derrota. Se a conexão cair, nada muda.",
-"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Champion 1000.":"Níveis: Bronze a partir de 0, Prata 200, Ouro 400, Platina 600, Diamante 800, Campeão 1000.",
+"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Legend 1000.":"Níveis: Bronze a partir de 0, Prata 200, Ouro 400, Platina 600, Diamante 800, Lenda 1000.",
 "Ranked: sending the result…":"Ranqueada: enviando o resultado…",
 "{0} has a different version of Tamkeen. Both of you need the newest one for ranked battles.":"{0} tem outra versão do Tamkeen. Vocês dois precisam da mais nova para batalhas ranqueadas.",
 "Couldn't connect to {0}. No points changed.":"Não foi possível conectar com {0}. Nenhum ponto mudou.",
@@ -9823,4 +9823,6 @@
 "Lighting Waystones":"Acendendo as Pedras do Caminho",
 "Listening to Echoes":"Ouvindo os ecos",
 "Rubbing Lamps":"Esfregando lâmpadas",
-"Summoning Ifrit":"Invocando o Ifrit"}
+"Summoning Ifrit":"Invocando o Ifrit",
+"Legend":"Lenda",
+"Former Champion":"Ex-campeão"}

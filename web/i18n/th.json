@@ -6584,7 +6584,7 @@
 "Ranked battles always use all your saved words (All-time).":"การต่อสู้จัดอันดับใช้คำที่บันทึกไว้ทั้งหมดเสมอ (คำทั้งหมด)",
 "The search starts with players within 100 points of you and widens the longer you wait.":"การค้นหาเริ่มจากผู้เล่นที่ห่างจากคุณไม่เกิน 100 คะแนน และกว้างขึ้นเมื่อรอนานขึ้น",
 "Leaving a ranked battle counts as a loss. If the connection drops, nothing changes.":"การออกจากการต่อสู้จัดอันดับนับเป็นการแพ้ ถ้าการเชื่อมต่อขาด จะไม่มีอะไรเปลี่ยน",
-"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Champion 1000.":"ระดับ: ทองแดงตั้งแต่ 0, เงิน 200, ทอง 400, แพลทินัม 600, เพชร 800, แชมป์ 1000",
+"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Legend 1000.":"ระดับ: ทองแดงตั้งแต่ 0, เงิน 200, ทอง 400, แพลทินัม 600, เพชร 800, ตำนาน 1000",
 "Ranked: sending the result…":"จัดอันดับ: กำลังส่งผล…",
 "{0} has a different version of Tamkeen. Both of you need the newest one for ranked battles.":"{0} ใช้ Tamkeen คนละเวอร์ชัน ทั้งสองคนต้องใช้เวอร์ชันล่าสุดสำหรับการต่อสู้จัดอันดับ",
 "Couldn't connect to {0}. No points changed.":"เชื่อมต่อกับ {0} ไม่ได้ คะแนนไม่เปลี่ยน",
@@ -9823,4 +9823,6 @@
 "Lighting Waystones":"กำลังจุดศิลานำทาง",
 "Listening to Echoes":"กำลังฟังเสียงสะท้อน",
 "Rubbing Lamps":"กำลังถูตะเกียง",
-"Summoning Ifrit":"กำลังอัญเชิญอิฟริต"}
+"Summoning Ifrit":"กำลังอัญเชิญอิฟริต",
+"Legend":"ตำนาน",
+"Former Champion":"อดีตแชมป์"}

@@ -6584,7 +6584,7 @@
 "Ranked battles always use all your saved words (All-time).":"랭크 배틀은 항상 저장한 모든 단어를 써요(전체 단어).",
 "The search starts with players within 100 points of you and widens the longer you wait.":"내 점수에서 100점 이내의 플레이어부터 찾고, 오래 기다릴수록 범위가 넓어져요.",
 "Leaving a ranked battle counts as a loss. If the connection drops, nothing changes.":"랭크 배틀에서 나가면 패배로 처리돼요. 연결이 끊기면 아무것도 바뀌지 않아요.",
-"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Champion 1000.":"티어: 브론즈 0부터, 실버 200, 골드 400, 플래티넘 600, 다이아몬드 800, 챔피언 1000.",
+"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Legend 1000.":"티어: 브론즈 0부터, 실버 200, 골드 400, 플래티넘 600, 다이아몬드 800, 레전드 1000.",
 "Ranked: sending the result…":"랭크: 결과를 보내는 중…",
 "{0} has a different version of Tamkeen. Both of you need the newest one for ranked battles.":"{0}은(는) 다른 버전의 Tamkeen을 쓰고 있어요. 랭크 배틀은 둘 다 최신 버전이어야 해요.",
 "Couldn't connect to {0}. No points changed.":"{0}에게 연결할 수 없었어요. 점수는 바뀌지 않았어요.",
@@ -9823,4 +9823,6 @@
 "Lighting Waystones":"길잡이 돌을 밝히는 중",
 "Listening to Echoes":"메아리에 귀 기울이는 중",
 "Rubbing Lamps":"램프를 문지르는 중",
-"Summoning Ifrit":"이프리트를 소환하는 중"}
+"Summoning Ifrit":"이프리트를 소환하는 중",
+"Legend":"레전드",
+"Former Champion":"전 챔피언"}

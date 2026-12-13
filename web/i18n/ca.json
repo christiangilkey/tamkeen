@@ -6584,7 +6584,7 @@
 "Ranked battles always use all your saved words (All-time).":"Les batalles classificatòries sempre fan servir totes les teves paraules desades (Totes les paraules).",
 "The search starts with players within 100 points of you and widens the longer you wait.":"La cerca comença amb jugadors a menys de 100 punts de tu i s'amplia com més esperes.",
 "Leaving a ranked battle counts as a loss. If the connection drops, nothing changes.":"Sortir d'una batalla classificatòria compta com a derrota. Si cau la connexió, no canvia res.",
-"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Champion 1000.":"Nivells: Bronze des de 0, Plata 200, Or 400, Platí 600, Diamant 800, Campió 1000.",
+"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Legend 1000.":"Nivells: Bronze des de 0, Plata 200, Or 400, Platí 600, Diamant 800, Llegenda 1000.",
 "Ranked: sending the result…":"Classificatòria: enviant el resultat…",
 "{0} has a different version of Tamkeen. Both of you need the newest one for ranked battles.":"{0} té una altra versió de Tamkeen. Tots dos necessiteu la més recent per a les batalles classificatòries.",
 "Couldn't connect to {0}. No points changed.":"No s'ha pogut connectar amb {0}. No ha canviat cap punt.",
@@ -9823,4 +9823,6 @@
 "Lighting Waystones":"Encenent les Pedres del camí",
 "Listening to Echoes":"Escoltant els ecos",
 "Rubbing Lamps":"Fregant làmpades",
-"Summoning Ifrit":"Invocant l'Ifrit"}
+"Summoning Ifrit":"Invocant l'Ifrit",
+"Legend":"Llegenda",
+"Former Champion":"Excampió"}

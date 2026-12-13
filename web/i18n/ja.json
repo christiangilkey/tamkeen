@@ -6584,7 +6584,7 @@
 "Ranked battles always use all your saved words (All-time).":"ランクバトルでは常に保存したすべての単語を使います（すべての単語）。",
 "The search starts with players within 100 points of you and widens the longer you wait.":"探すのは最初はあなたから100ポイント以内のプレイヤーで、待つほど範囲が広がります。",
 "Leaving a ranked battle counts as a loss. If the connection drops, nothing changes.":"ランクバトルを抜けると負けになります。接続が切れた場合は何も変わりません。",
-"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Champion 1000.":"ランク帯：ブロンズ 0〜、シルバー 200、ゴールド 400、プラチナ 600、ダイヤモンド 800、チャンピオン 1000。",
+"Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Legend 1000.":"ランク帯：ブロンズ 0〜、シルバー 200、ゴールド 400、プラチナ 600、ダイヤモンド 800、レジェンド 1000。",
 "Ranked: sending the result…":"ランク：結果を送信中…",
 "{0} has a different version of Tamkeen. Both of you need the newest one for ranked battles.":"{0}は別のバージョンのTamkeenを使っています。ランクバトルには二人とも最新版が必要です。",
 "Couldn't connect to {0}. No points changed.":"{0}に接続できませんでした。ポイントは変わっていません。",
@@ -9823,4 +9823,6 @@
 "Lighting Waystones":"道しるべ石に火を灯しています",
 "Listening to Echoes":"こだまに耳をすましています",
 "Rubbing Lamps":"ランプをこすっています",
-"Summoning Ifrit":"イフリートを召喚しています"}
+"Summoning Ifrit":"イフリートを召喚しています",
+"Legend":"レジェンド",
+"Former Champion":"元チャンピオン"}

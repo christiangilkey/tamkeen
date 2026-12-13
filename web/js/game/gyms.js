@@ -162,6 +162,12 @@ export const gymProgress = (state) => {
   return { beaten, wins: g.wins && typeof g.wins === "object" ? g.wins : {} };
 };
 
+/** A leader's title for this player: Zenith is the "Champion" until they beat him, then the "Former Champion" (the
+ *  owner, 2026-12-12), from their own win record. Not translated here (t() it where shown). */
+export const leaderTitle = (state, leader) =>
+  leader && leader.id === "zenith" && (Number(gymProgress(state).wins.zenith) > 0 || gymProgress(state).beaten >= GYM_COUNT)
+    ? "Former Champion" : leader ? leader.title : "";
+
 /** "beaten", "open" (the next to beat) or "locked". */
 export function gymStatus(state, index) {
   const { beaten } = gymProgress(state);

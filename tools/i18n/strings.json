@@ -32930,8 +32930,8 @@
   "f": "web/js/game/ranked-ui.js"
  },
  {
-  "id": "0d527f77",
-  "k": "Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Champion 1000.",
+  "id": "6eb02233",
+  "k": "Tiers: Bronze from 0, Silver 200, Gold 400, Platinum 600, Diamond 800, Legend 1000.",
   "f": "web/js/game/ranked-ui.js"
  },
  {
@@ -49128,5 +49128,15 @@
   "id": "e399c180",
   "k": "Summoning Ifrit",
   "f": "web/js/game/loreload.js"
+ },
+ {
+  "id": "5846955d",
+  "k": "Legend",
+  "f": "web/js/game/ranked.js"
+ },
+ {
+  "id": "c914c21f",
+  "k": "Former Champion",
+  "f": "web/js/game/gyms.js"
  }
 ]
