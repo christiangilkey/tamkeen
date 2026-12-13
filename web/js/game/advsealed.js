@@ -10,13 +10,20 @@
 // wide and 3 tall, all reachable ground: nothing under it to hide it or block it) and the tile in front of it
 // reachable too, near the guardian's spot but not on top of the player.
 //   doorSpot({ cols, rows, tile, stand, starts, near, things, avoid })  -> {x, y} (world px, the door's feet) or null
+//   doorSpots({ count, ...as doorSpot })                              -> [{x, y}] for `count` doors, DOOR_GAP apart, or null
 //   reachable(cols, rows, tile, stand, from)                         -> Uint8Array, 1 per tile reachable from `from`
+// Since the owner's decision 15 B (2026-12-12) every road on stands this way, not only the sealed one: the arches of
+// the next areas (and a road under fog, a fog portal's road) rise with it, each with its label, and the player walks
+// into the one they want.
 
 /** The door's picture: things/door_sealed.png (the door screen's art), 6 frames of 48 x 64: three seals, one
  * breaking per share of the cards answered (1-3), then opening (4-5). */
 export const SEALED_DOOR = { file: "door_sealed", w: 48, h: 64, frames: 6 };
 /** How near the guardian's spot the door stands, px: as near to `want` as the ground allows, never past `max`. */
 export const DOOR_NEAR = { want: 88, min: 40, max: 320 };
+/** Every road on standing (the owner, 2026-12-12, decision 15 B): the doors stand at least this far apart, px, so
+ * each one's label (its word, sign and chests, over it) reads on a 390 px phone; and the farthest one may stand. */
+export const DOOR_GAP = 144, DOORS_MAX = 420;
 
 /** Every tile a walker can reach from `from` (world px) over tiles where `stand(x, y)` holds (4 ways round). */
 export function reachable(cols, rows, tile, stand, from) {
@@ -40,7 +47,7 @@ export function reachable(cols, rows, tile, stand, from) {
 }
 
 /** Where the sealed door stands (see the top), or null when no reachable tile has room for it. */
-export function doorSpot({ cols, rows, tile = 16, stand, starts = [], near, things = [], avoid = null }) {
+export function doorSpot({ cols, rows, tile = 16, stand, starts = [], near, things = [], avoid = null, apart = [], max = DOOR_NEAR.max }) {
   const from = starts.find((p) => p && stand(p.x, p.y));
   if (!from || !near) return null;
   const R = reachable(cols, rows, tile, stand, from);
@@ -54,7 +61,8 @@ export function doorSpot({ cols, rows, tile = 16, stand, starts = [], near, thin
       if (!room) continue;
       const x = tx * tile + tile / 2, y = ty * tile + tile / 2;
       const d = Math.hypot(x - near.x, y - near.y);
-      if (d < DOOR_NEAR.min || d > DOOR_NEAR.max) continue;
+      if (d < DOOR_NEAR.min || d > max) continue;
+      if (apart.some((o) => Math.hypot(o.x - x, o.y - y) < DOOR_GAP)) continue; // (another door's place, and its label)
       if (things.some((t) => Math.hypot(t.x - x, t.y - y) < 48)) continue; // (not on the Waystone or a satchel)
       if (avoid && Math.hypot(avoid.x - x, avoid.y - y) < 40) continue; // (not on top of the player)
       const score = Math.abs(d - DOOR_NEAR.want);
@@ -62,4 +70,15 @@ export function doorSpot({ cols, rows, tile = 16, stand, starts = [], near, thin
     }
   }
   return best;
+}
+
+/** Places for `count` doors (see the top), each DOOR_GAP from the others; null when the ground has no room for all. */
+export function doorSpots({ count = 1, ...o }) {
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const at = doorSpot({ ...o, apart: out, max: count > 1 ? DOORS_MAX : DOOR_NEAR.max });
+    if (!at) return null;
+    out.push(at);
+  }
+  return out;
 }

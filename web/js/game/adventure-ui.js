@@ -127,20 +127,36 @@ export async function startAdventure(vocab, { close = () => {}, resume = false }
 /** The sealed door left over from the area just played, when no reachable ground had room for it there: the door
  * screen shows it instead (advbattle.js sealedDoor). */
 let sealedLeft = null;
+/** The roads on that rose where the guardian fell and were left standing (no room for them all, or the player left
+ * before picking): the door screen shows the same ones (advbattle.js roadsRise). And how the last area was left. */
+let doorsLeft = null, wentBy = null;
 
 /** One area of the run on the battle screen. */
 async function playArea(vocab, run) {
   const game = getGame();
   const order = teamOf(game);
   const team = fighters(game, order.map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
-  // the run's sealed door, once a run: it stands in the world where this area's guardian falls (advsealed.js)
-  const sealed = run.sealedShown ? null : AR.doorsFor({ ...run, tier: A.runTier(run) }, Math.random, openOpts(game)).sealed;
-  const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, area: run.area, seed: A.areaSeed(run), run, sealed });
+  // the roads on stand in the world where this area's guardian falls (the owner's decision 15 B, 2026-12-12;
+  // advsealed.js), each with its label: the run's sealed door (once a run, rolled now) and the doors the Waystone
+  // would show after this area, asked when the guardian falls (a fog portal may have woken by then)
+  const D = await import("./advdoors-ui.js");
+  const lab = { lang: studyLanguage(), appLang: uiLanguage() };
+  let sealed = run.sealedShown ? null : AR.doorsFor({ ...run, tier: A.runTier(run) }, Math.random, openOpts(game)).sealed;
+  if (sealed) sealed = { ...sealed, label: D.doorLabels({ doors: [], sealed }, () => null, lab)[0] };
+  const roads = ({ portal = null } = {}) => {
+    const next = { ...JSON.parse(JSON.stringify(run)), portal };
+    next.cleared = (next.cleared || 0) + 1; // (as A.areaDone leaves it)
+    if (next.area === "archive" || (AR.AREAS[next.area] || {}).tier === 5) return []; // (the run's last area)
+    const { doors } = AR.doorsFor({ ...next, tier: A.runTier(next) }, Math.random, openOpts(game));
+    const labels = D.doorLabels({ doors, sealed: null }, () => null, lab);
+    return doors.map((d, i) => ({ ...d, label: labels[i] }));
+  };
+  const net = adventureNet({ team, cards: vocab.length, v2: feature("battle_moves_v2"), level: run.level, area: run.area, seed: A.areaSeed(run), run, sealed, roads });
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");
   const name = (AR.AREAS[run.area] || AR.AREAS.willow).name;
   runLiveBattle({ mode: "adventure", rival: { id: null, name: t(name) }, net,
-    again: () => (run.stage === "doors" ? chooseDoor(vocab, run) : run.stage === "area" ? playArea(vocab, run) : startAdventure(vocab)) }, vocab); // ("area": through the sealed door)
+    again: () => (run.stage === "doors" ? chooseDoor(vocab, run) : run.stage === "area" ? playArea(vocab, run) : startAdventure(vocab)) }, vocab); // ("area": through a door in the world)
 }
 
 /** The run's end: the Item book keeps what was found (advbook.js), and the saved run goes. */
@@ -156,8 +172,10 @@ function endRun(run) {
 export async function chooseDoor(vocab, run) { // (exported for the phone checks)
   const game = getGame();
   const opts = openOpts(game);
-  const { doors } = AR.doorsFor({ ...run, tier: A.runTier(run) }, Math.random, opts);
-  const sealed = sealedLeft; // (the sealed door stands in the world now; here only when it found no room there)
+  const left = doorsLeft; // (the roads that stood in the world and were not taken: the same ones here)
+  doorsLeft = null;
+  const { doors } = left || AR.doorsFor({ ...run, tier: A.runTier(run) }, Math.random, opts);
+  const sealed = left ? left.sealed : sealedLeft; // (the sealed door stands in the world now; here only when it found no room there)
   sealedLeft = null;
   if (sealed) { run.sealedShown = true; game.advRun = A.cleanRun(run); saveGame(); } // (the sealed door: once a run, taken or not)
   if (!doors.length && !sealed) { // (no road on: the Archive is behind us, or every road on is still locked by its fishing spot)
@@ -186,7 +204,7 @@ export async function chooseDoor(vocab, run) { // (exported for the phone checks
  * `adventure: true` tells the screen to draw Adventure's parts with `drawer`; `raid: true` keeps the raids' way of
  * answering while walking on, and their danger zones.
  */
-export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0, run = null, sealed = null }) {
+export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0, run = null, sealed = null, roads = null }) {
   let a = null;
   let hud = null, recorded = false;
   // what the run did, for the village's Muffles to talk about (advlore.js flags, game save `advFlags`)
@@ -204,7 +222,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     connect: async () => ({ players: [] }),
     get battle() { return a; },
     start({ ask = null } = {}) {
-      a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, // (a copy: the saved run changes only at a Waystone)
+      a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props") });
       flag("enter", area);
       const inst = a.inst;
@@ -235,7 +253,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     },
     stop: () => { if (hud) hud.stop(); },
     /** The end card's first button: on to the doors while the run goes on, else a new run. */
-    againLabel: () => (run && run.stage === "doors" ? t("On to the doors") : run && run.stage === "area" ? t("Through the sealed door") : t("New run")),
+    againLabel: () => (run && run.stage === "doors" ? t("On to the doors") : run && run.stage === "area" ? (wentBy === "road" ? t("Through the door") : t("Through the sealed door")) : t("New run")),
     drawer: (opts) => advDrawer({ ...opts, foes: a ? AB.foeKinds(a) : null }),
   };
   function record() {
@@ -246,8 +264,11 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     if (!run) { bookRun(game, { items: r.items, relics: r.relic ? [r.relic] : [], won: r.won, areas: r.areas }); saveGame(); return; }
     A.areaDone(run, r);
     if (r.sealedShown) run.sealedShown = true; // (the sealed door stood here: once a run, taken or not)
-    if (r.sealed && run.stage === "doors") A.enterArea(run, r.sealed, { sealed: true }); // (through it: that place is next)
+    wentBy = null;
+    if (r.road && run.stage === "doors") { A.enterArea(run, r.road.area); wentBy = "road"; } // (walked into a road on: that area is next)
+    if (r.sealed && run.stage === "doors") { A.enterArea(run, r.sealed, { sealed: true }); wentBy = "sealed"; } // (through it: that place is next)
     sealedLeft = r.sealedLeft && run.stage === "doors" ? { area: r.sealedLeft.area, cards: r.sealedLeft.cards, word: null } : null;
+    doorsLeft = r.roadsLeft && run.stage === "doors" ? r.roadsLeft : null;
     if (A.runOver(run)) endRun(run);
     else { game.advRun = A.cleanRun(run); saveGame(); } // (saved at the Waystone)
   }
@@ -318,6 +339,7 @@ function makeHud(a) {
     if (near.kind === "pick") { const id = near.thing; AB.holdOffer(a, id); CHUI.offerSheet(near.chest, near.choices, (it) => events(AB.pickOffer(a, id, it)), () => events(AB.closeOffer(a))); return; } // (advchests-ui.js; the shield is up while it's open)
     if (near.kind === "use") { events(AB.usePlace(a, near.thing)); return; } // (a brazier, a Fog altar: the engine's effects)
     if (near.kind === "walkon") { events(AB.walkOn(a)); return; } // (past the sealed door, on to the doors)
+    if (near.kind === "road") { events(AB.takeRoad(a, near.thing)); return; } // (into a road on, standing in the world)
     if (!near.can) { // (short of letters: how many more, beside the button and the thumb, and the button shakes; it read as "nothing happens" at the arena's top for 1.8 s, owner 2026-12-12)
       speak(t("{0} more loose letters needed: beat foes to find more.", Math.max(1, near.letters - a.run.letters)), 3000);
       say.classList.add("near"); place();
@@ -363,6 +385,8 @@ function makeHud(a) {
         case "lit": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break; // (a puzzle's stone or lantern, advsecrets.js)
         case "sealed-door": speak(CHUI.eventLine(e), 3200); sfx("surprise"); break; // (advsealed.js)
         case "sealed-open": speak(CHUI.eventLine(e), 2000); sfx("lucky"); break;
+        case "roads": speak(CHUI.eventLine(e), 3600); sfx("surprise"); break; // (every road on stands in the world)
+        case "road-taken": sfx("lucky"); break;
         case "offer": speak(CHUI.eventLine(e), 2600); sfx("surprise"); setTimeout(() => { if (!a.over) CHUI.offerSheet(e.chest, e.choices, (it) => events(AB.pickOffer(a, e.thing, it)), () => events(AB.closeOffer(a))); }, 900); break; // (the shield stays up from the cards to the pick) // (after the cards close)
         case "waystone": speak(t(L.wayLine(a.run.cleared)) || t("The Waystone is awake."), 2200); sfx("surprise"); break;
         case "nest-near": speak(t("A paper nest! Stand still under it to shake it down."), 2600); break;

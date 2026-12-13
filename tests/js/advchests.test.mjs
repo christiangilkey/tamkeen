@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as CH from "../../web/js/game/advchests.js";
+import * as A from "../../web/js/game/adventure.js";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as IT from "../../web/js/game/advitems.js";
 import * as LBX from "../../web/js/game/livebattle.js";
@@ -37,15 +38,16 @@ function answerAll(a, thing) {
 
 test("prices: letters × fog^1.25 and real cards as the plan's 6.4; a chest a secret hid costs 1 card and no letters", () => {
   const p = (t, fog = 1, mult = 1) => CH.priceOf(t, fog, mult);
-  assert.deepEqual(p({ kind: "satchel" }), { letters: 25, cards: 1 });
-  assert.deepEqual(p({ kind: "cloaked" }), { letters: 25, cards: 1 });
-  assert.deepEqual(p({ kind: "big" }), { letters: 50, cards: 2 });
+  const S = A.SATCHEL_LETTERS; // (a satchel's price: the owner sets it, decision 14)
+  assert.deepEqual(p({ kind: "satchel" }), { letters: S, cards: 1 });
+  assert.deepEqual(p({ kind: "cloaked" }), { letters: S, cards: 1 });
+  assert.deepEqual(p({ kind: "big" }), { letters: 2 * S, cards: 2 });
   assert.deepEqual(p({ kind: "vault" }), { letters: 0, cards: 8 });
-  assert.deepEqual(p({ kind: "cart", cart: "small" }), { letters: 25, cards: 1 });
-  assert.deepEqual(p({ kind: "cart", cart: "big" }), { letters: 50, cards: 1 });
-  assert.equal(p({ kind: "big" }, 2).letters, Math.round(50 * 2 ** 1.25));
+  assert.deepEqual(p({ kind: "cart", cart: "small" }), { letters: S, cards: 1 });
+  assert.deepEqual(p({ kind: "cart", cart: "big" }), { letters: 2 * S, cards: 1 });
+  assert.equal(p({ kind: "big" }, 2).letters, Math.round(2 * S * 2 ** 1.25));
   assert.equal(p({ kind: "vault" }, 3).letters, 0, "a vault never takes letters");
-  assert.equal(p({ kind: "big" }, 1, 0.5).letters, 25, "the Bargain ribbon's price cut counts");
+  assert.equal(p({ kind: "big" }, 1, 0.5).letters, S, "the Bargain ribbon's price cut counts");
   assert.deepEqual(p({ kind: "big", free: true }, 3), { letters: 0, cards: 1 });
 });
 
@@ -97,7 +99,7 @@ test("in the real engine: a big chest takes its letters and 2 cards and gives an
       standAt(a, t);
       const near = AB.nearThing(a);
       assert.equal(near.kind, kind);
-      const price = CH.priceOf(t, near.letters ? near.letters / 50 : 1);
+      const price = CH.priceOf(t, near.letters ? near.letters / (2 * A.SATCHEL_LETTERS) : 1);
       assert.equal(near.cards, kind === "big" ? 2 : 8);
       if (kind === "vault") assert.equal(near.letters, 0);
       const before = a.run.letters, items = Object.values(a.run.items).reduce((s, n) => s + n, 0);
@@ -165,7 +167,7 @@ test("in the real engine: a cloaked chest stays hidden until the creature comes 
     assert.equal(t.found, true, "found up close");
     const near = AB.nearThing(a);
     assert.equal(near.kind, "cloaked");
-    assert.deepEqual({ letters: near.letters, cards: near.cards }, CH.priceOf({ kind: "satchel" }, near.letters / 25 || 1));
+    assert.deepEqual({ letters: near.letters, cards: near.cards }, CH.priceOf({ kind: "satchel" }, near.letters / A.SATCHEL_LETTERS || 1));
     const { ev } = answerAll(a, t.id);
     assert.ok(ev.some((e) => e.kind === "satchel" && e.chest === "cloaked"));
   });

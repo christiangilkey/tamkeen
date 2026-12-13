@@ -46,3 +46,11 @@ fd1c4c25	Sa selyadong pinto
 85c07c07	Alisin ang takip ng kariton ng Muffle · {0} pang titik
 d518de94	Buksan ang nakatagong baul · {0} pang titik
 94dccf19	Buksan ang bayong · {0} pang titik
+d7d6b52b	Pintuan ng ulap
+6191e4ea	{0} totoong card
+eb28fcca	Dumaan sa daang ito · {0}
+1057eb3b	Pumasok sa hamog
+6e35fed0	Dumaan sa pintuan ng ulap
+15091f8e	Umaangat ang mga susunod na daan kung saan bumagsak ang tagabantay, may selyadong pinto sa gitna nila. Pumasok sa gusto mo.
+99b03425	Umaangat ang mga susunod na daan kung saan bumagsak ang tagabantay. Pumasok sa gusto mo.
+ddb2d519	Sa pinto

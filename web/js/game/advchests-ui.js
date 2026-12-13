@@ -30,6 +30,8 @@ export function buttonText(near, have = null) {
     case "lantern": return t("Light the lantern · 1 card");
     case "sealed": return t("Break the seals · {0} cards", near.cards); // (the sealed door, advsealed.js)
     case "walkon": return t("Walk on to the doors");
+    case "road": return near.road === "fog" ? t("Walk into the fog") : near.road === "portal" ? t("Step through the fog portal")
+      : near.title ? t("Take this road · {0}", near.title) : t("Through the door"); // (a road on, standing in the world: advbattle takeRoad)
     default: return t("Open the satchel · {0} letters + 1 card", n);
   }
 }
@@ -79,6 +81,8 @@ export function eventLine(e) {
   if (e.kind === "chest-found") return t("A cloaked chest! The fog was hiding it.");
   if (e.kind === "sealed-door") return t("A sealed door rises where the guardian fell. Break its seals, or walk on.");
   if (e.kind === "sealed-open") return t("The seals break, and the door swings open.");
+  if (e.kind === "roads") return e.sealed ? t("The roads on rise where the guardian fell, a sealed door among them. Walk into the one you want.")
+    : t("The roads on rise where the guardian fell. Walk into the one you want.");
   if (e.kind === "lit") return e.chest === "lantern" ? t("The lantern is lit: {0} of {1}.", e.got, e.need) : t("The word stone lights up: {0} of {1}.", e.got, e.need);
   if (e.kind === "offer") return e.chest === "shrine" ? t("The shrine lights up three gifts: take one.") : t("The cart's cloths come off: take one of the three.");
   return null;

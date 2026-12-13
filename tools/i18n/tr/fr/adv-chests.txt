@@ -46,3 +46,11 @@ fd1c4c25	Par la porte scellée
 85c07c07	Découvrir la charrette des Muffle · encore {0} lettres
 d518de94	Ouvrir le coffre voilé · encore {0} lettres
 94dccf19	Ouvrir la besace · encore {0} lettres
+d7d6b52b	Portail de brume
+6191e4ea	{0} vraies cartes
+eb28fcca	Prendre cette route · {0}
+1057eb3b	Entrer dans le brouillard
+6e35fed0	Passer le portail de brume
+15091f8e	Les routes suivantes se dressent là où le gardien est tombé, une porte scellée parmi elles. Entre dans celle que tu veux.
+99b03425	Les routes suivantes se dressent là où le gardien est tombé. Entre dans celle que tu veux.
+ddb2d519	Par la porte

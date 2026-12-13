@@ -46,3 +46,11 @@ fd1c4c25	Agi sa selyadong pultahan
 85c07c07	Abri-hi ang kariton sa Muffle · {0} pa ka letra
 d518de94	Ablihi ang tinagong kaban · {0} pa ka letra
 94dccf19	Ablihi ang bag · {0} pa ka letra
+d7d6b52b	Ganghaan sa gabon
+6191e4ea	{0} ka tinuod nga card
+eb28fcca	Agi niining dalana · {0}
+1057eb3b	Sulod sa gabon
+6e35fed0	Agi sa ganghaan sa gabon
+15091f8e	Ang sunod nga mga dalan mitungha diin napukan ang guwardiya, uban ang usa ka selyadong pultahan. Sulod sa gusto nimo.
+99b03425	Ang sunod nga mga dalan mitungha diin napukan ang guwardiya. Sulod sa gusto nimo.
+ddb2d519	Agi sa pultahan

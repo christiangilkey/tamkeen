@@ -53,6 +53,18 @@ export function doorCards({ doors = [], sealed = null } = {}, lookup = () => nul
   return out;
 }
 
+const SCRIPT_AR = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/; // (Arabic and Persian script: its own font)
+/** Each road's label over its door in the world (the owner's decision 15 B: every road stands where the guardian
+ * fell, advsealed.js), in the order of doorCards: the word (else the place's name), a short line under it (the word's
+ * meaning, "Fog portal", the sealed door's cards), the road's sign and its chests. Drawn by advsecrets-draw.js. */
+export function doorLabels(choice, lookup = () => null, opts = {}) {
+  return doorCards(choice, lookup, opts).map((c) => ({
+    kind: c.kind, title: c.title, word: !!c.word, ar: !!(c.title && SCRIPT_AR.test(c.title)),
+    sub: c.kind === "arch" ? (c.word ? c.meaning : null) : c.kind === "portal" ? t("Fog portal") : c.kind === "sealed" ? t("{0} real cards", c.cards) : null,
+    element: c.element || null, chests: c.chests || null,
+  }));
+}
+
 const STYLE = `
 .advd { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: var(--game-night-2); color: var(--game-on); }
 .advd-stage { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: var(--s-16); padding: var(--s-24) var(--s-16); box-sizing: border-box; }
@@ -181,7 +193,7 @@ export function showDoors(container, choice, { lookup = () => null, lang = null,
     w.textContent = c.title;
     if (c.kind !== "arch" || !c.word) w.classList.add("advd-name");
     if (c.word) w.setAttribute("translate", "no"); // (a studied word: never run through the interface's translation)
-    if (c.word && /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/.test(c.word)) w.classList.add("advd-ar"); // (Arabic and Persian script: its own font)
+    if (c.word && SCRIPT_AR.test(c.word)) w.classList.add("advd-ar");
     b.append(w);
     if (c.meaning) { const m = h(`<span class="advd-mean" dir="auto"></span>`); m.textContent = c.meaning; b.append(m); }
     if (c.kind === "arch" && c.word) { const n = h(`<span class="advd-mean" dir="auto"></span>`); n.textContent = c.name; b.append(n); }

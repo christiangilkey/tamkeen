@@ -46,3 +46,11 @@ fd1c4c25	Per la porta segellada
 85c07c07	Destapa el carro dels Muffle · {0} lletres més
 d518de94	Obre el cofre amagat · {0} lletres més
 94dccf19	Obre el sarró · {0} lletres més
+d7d6b52b	Portal de boira
+6191e4ea	{0} targetes de veritat
+eb28fcca	Agafa aquest camí · {0}
+1057eb3b	Entra a la boira
+6e35fed0	Travessa el portal de boira
+15091f8e	Els camins que segueixen s'alcen on ha caigut el guardià, amb una porta segellada entre ells. Entra pel que vulguis.
+99b03425	Els camins que segueixen s'alcen on ha caigut el guardià. Entra pel que vulguis.
+ddb2d519	Per la porta

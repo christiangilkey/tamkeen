@@ -46,3 +46,11 @@ fd1c4c25	Attraverso la porta sigillata
 85c07c07	Scopri il carretto dei Muffle · altre {0} lettere
 d518de94	Apri il forziere velato · altre {0} lettere
 94dccf19	Apri la bisaccia · altre {0} lettere
+d7d6b52b	Portale di nebbia
+6191e4ea	{0} carte vere
+eb28fcca	Prendi questa strada · {0}
+1057eb3b	Entra nella nebbia
+6e35fed0	Attraversa il portale di nebbia
+15091f8e	Le strade successive sorgono dove è caduto il guardiano, con una porta sigillata tra loro. Entra in quella che vuoi.
+99b03425	Le strade successive sorgono dove è caduto il guardiano. Entra in quella che vuoi.
+ddb2d519	Attraverso la porta

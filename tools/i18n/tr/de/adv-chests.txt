@@ -46,3 +46,11 @@ fd1c4c25	Durch die versiegelte Tür
 85c07c07	Den Muffle-Karren aufdecken · noch {0} Buchstaben
 d518de94	Verhüllte Truhe öffnen · noch {0} Buchstaben
 94dccf19	Tasche öffnen · noch {0} Buchstaben
+d7d6b52b	Nebeltor
+6191e4ea	{0} echte Karten
+eb28fcca	Diesen Weg nehmen · {0}
+1057eb3b	In den Nebel gehen
+6e35fed0	Durch das Nebeltor gehen
+15091f8e	Wo der Wächter fiel, erheben sich die nächsten Wege, eine versiegelte Tür darunter. Geh in den, den du willst.
+99b03425	Wo der Wächter fiel, erheben sich die nächsten Wege. Geh in den, den du willst.
+ddb2d519	Durch die Tür

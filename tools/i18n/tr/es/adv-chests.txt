@@ -46,3 +46,11 @@ fd1c4c25	Por la puerta sellada
 85c07c07	Destapar el carro de los Muffle · {0} letras más
 d518de94	Abrir el cofre oculto · {0} letras más
 94dccf19	Abrir el morral · {0} letras más
+d7d6b52b	Portal de niebla
+6191e4ea	{0} tarjetas de verdad
+eb28fcca	Tomar este camino · {0}
+1057eb3b	Entrar en la niebla
+6e35fed0	Cruzar el portal de niebla
+15091f8e	Los caminos que siguen se alzan donde cayó el guardián, con una puerta sellada entre ellos. Entra por el que quieras.
+99b03425	Los caminos que siguen se alzan donde cayó el guardián. Entra por el que quieras.
+ddb2d519	Por la puerta

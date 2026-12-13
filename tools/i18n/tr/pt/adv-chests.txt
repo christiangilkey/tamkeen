@@ -46,3 +46,11 @@ fd1c4c25	Pela porta selada
 85c07c07	Descobrir a carroça dos Muffle · mais {0} letras
 d518de94	Abrir o baú encoberto · mais {0} letras
 94dccf19	Abrir a bolsinha · mais {0} letras
+d7d6b52b	Portal de névoa
+6191e4ea	{0} cartões de verdade
+eb28fcca	Seguir este caminho · {0}
+1057eb3b	Entrar na névoa
+6e35fed0	Atravessar o portal de névoa
+15091f8e	Os próximos caminhos se erguem onde o guardião caiu, com uma porta selada entre eles. Entre no que quiser.
+99b03425	Os próximos caminhos se erguem onde o guardião caiu. Entre no que quiser.
+ddb2d519	Pela porta
