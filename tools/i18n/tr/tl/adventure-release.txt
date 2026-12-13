@@ -1,0 +1,31 @@
+1e48242e	Panalo ang lakbay: dito lumilinaw ang hamog.
+5214aff1	Ang mga susunod na daan ay nasa makapal na hamog pa: magbukas ng mas maraming pangisdaan para malakaran ang mga ito.
+ea393e90	Papunta sa mga pinto
+fd1c4c25	Sa selyadong pinto
+e1faa7c9	Malinis na ang {0}.
+a87b0456	Dumating na si {0}!
+41f464fb	Dumating na ang bantay!
+70e544ff	Hindi man lang tinablan!
+c3e16480	Nakatayo ulit!
+670faefb	Bumabagal ang oras…
+1237ccb0	Hindi makita!
+bcd5bdad	Lumilinaw ang hamog: makikita ang mapa.
+7064e353	Nagkawatak-watak sila!
+8ccff128	{0}: handa sa loob ng {1} s
+88c1fba4	Gamitin ang {0}: {1}
+afcd570d	Ituloy mula sa huling Batong Daan
+a0fde801	Isang ligaw na engkwentro o paupahang duelo
+5a5d65e8	Natalo ang lahat ng sampu
+f3621f7c	{0} sa {1} ang natalo · susunod, si {2}
+f18ae1ad	Sampung tatalunin, isa-isa
+486a199d	Raid boss
+47040952	Live laban sa ibang manlalaro
+16861b80	Mula sa huling Batong Daan
+a18fa0ee	Maglakad papunta sa tarangkahan
+2ccf255c	Palabas sa Lantern Cove
+253938ab	Lahat ng nahanap ng iyong mga lakbay
+d12f5fa0	Umaalis sa cove
+ed67d684	Mano-manong pagpuntirya
+9e5e5a6c	Awtomatikong pagpuntirya
+44ce4175	Ikaw ang pumupuntirya sa bawat atake. I-tap para ang laro ang pumuntirya para sa iyo.
+04aec24d	Kusang tumatama sa kalaban ang mga atake mo. I-tap para ikaw ang pumuntirya.

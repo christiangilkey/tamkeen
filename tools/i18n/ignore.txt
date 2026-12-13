@@ -840,3 +840,5 @@ bb5f3746  # Settings → About, Best practices: the Supporting studies topic a s
 ec37f266  # Settings → About, Best practices: the Supporting studies topic a source opens (never shown) (Speaking with feedback)
 a3293095  # Settings → About, Best practices: the Supporting studies topic a source opens (never shown) (Telling the same story again)
 14d84f39  # Settings → About, Best practices: the Supporting studies topic a source opens (never shown) (Learning whole phrases)
+150cbd1d  # Adventure map: a CSS filter for locked areas (never shown)
+f2b48650  # Review deck: the English stop-word list (never shown)

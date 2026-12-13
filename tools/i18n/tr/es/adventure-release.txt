@@ -1,0 +1,31 @@
+1e48242e	La expedición está ganada: aquí la niebla se levanta.
+5214aff1	Los caminos siguientes siguen bajo la niebla: abre más puntos de pesca para recorrerlos.
+ea393e90	A las puertas
+fd1c4c25	Por la puerta sellada
+e1faa7c9	{0} está despejado.
+a87b0456	¡Ha llegado {0}!
+41f464fb	¡Ha llegado el guardián!
+70e544ff	¡Ni lo notó!
+c3e16480	¡De nuevo en pie!
+670faefb	El tiempo se ralentiza…
+1237ccb0	¡Invisible!
+bcd5bdad	La niebla se despeja: el mapa se ve.
+7064e353	¡Se dispersan!
+8ccff128	{0}: lista en {1} s
+88c1fba4	Usar {0}: {1}
+afcd570d	Continuar desde la última Piedra del Camino
+a0fde801	Un encuentro salvaje o un duelo de alquiler
+5a5d65e8	Los diez vencidos
+f3621f7c	{0} de {1} vencidos · el siguiente, {2}
+f18ae1ad	Diez por vencer, uno tras otro
+486a199d	Jefe de incursión
+47040952	En directo contra otro jugador
+16861b80	Desde la última Piedra del Camino
+a18fa0ee	Ir a la puerta
+2ccf255c	Saliendo por la Cala de los Faroles
+253938ab	Todo lo que han encontrado tus expediciones
+d12f5fa0	Saliendo de la cala
+ed67d684	Apuntado manual
+9e5e5a6c	Apuntado automático
+44ce4175	Tú apuntas cada ataque. Toca para que el juego apunte por ti.
+04aec24d	Tus ataques van solos hacia el enemigo. Toca para apuntarlos tú.

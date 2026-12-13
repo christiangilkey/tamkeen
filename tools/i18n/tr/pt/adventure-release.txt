@@ -1,0 +1,31 @@
+1e48242e	A expedição está ganha: aqui a névoa se dissipa.
+5214aff1	Os próximos caminhos ainda estão na névoa: abra mais pontos de pesca para percorrê-los.
+ea393e90	Rumo às portas
+fd1c4c25	Pela porta selada
+e1faa7c9	{0} está livre.
+a87b0456	{0} chegou!
+41f464fb	O guardião chegou!
+70e544ff	Nem sentiu!
+c3e16480	De pé outra vez!
+670faefb	O tempo fica mais lento…
+1237ccb0	Invisível!
+bcd5bdad	A névoa se dissipa: o mapa aparece.
+7064e353	Eles se espalham!
+8ccff128	{0}: pronto em {1} s
+88c1fba4	Usar {0}: {1}
+afcd570d	Continuar da última Pedra do Caminho
+a0fde801	Um encontro selvagem ou um duelo de aluguel
+5a5d65e8	Os dez vencidos
+f3621f7c	{0} de {1} vencidos · o próximo, {2}
+f18ae1ad	Dez para vencer, um após o outro
+486a199d	Chefe de raide
+47040952	Ao vivo contra outro jogador
+16861b80	Da última Pedra do Caminho
+a18fa0ee	Ir até o portão
+2ccf255c	Saindo pela Enseada das Lanternas
+253938ab	Tudo o que as suas expedições encontraram
+d12f5fa0	Saindo da enseada
+ed67d684	Mira manual
+9e5e5a6c	Mira automática
+44ce4175	Você mira cada ataque. Toque para o jogo mirar por você.
+04aec24d	Seus ataques vão sozinhos até o inimigo. Toque para mirar você mesmo.

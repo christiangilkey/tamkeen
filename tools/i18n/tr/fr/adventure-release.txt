@@ -1,0 +1,31 @@
+1e48242e	L'expédition est gagnée : ici, le brouillard se lève.
+5214aff1	Les chemins suivants sont encore dans un épais brouillard : ouvrez plus de coins de pêche pour les parcourir.
+ea393e90	Vers les portes
+fd1c4c25	Par la porte scellée
+e1faa7c9	{0} est dégagé.
+a87b0456	{0} est arrivé !
+41f464fb	Le gardien est arrivé !
+70e544ff	Même pas mal !
+c3e16480	De nouveau debout !
+670faefb	Le temps ralentit…
+1237ccb0	Invisible !
+bcd5bdad	Le brouillard se lève : le plan s'affiche.
+7064e353	Ils se dispersent !
+8ccff128	{0} : prêt dans {1} s
+88c1fba4	Utiliser {0} : {1}
+afcd570d	Reprendre à la dernière Pierre du Chemin
+a0fde801	Une rencontre sauvage ou un duel de location
+5a5d65e8	Les dix battus
+f3621f7c	{0} sur {1} battus · ensuite, {2}
+f18ae1ad	Dix à battre, l'un après l'autre
+486a199d	Boss de raid
+47040952	En direct contre un autre joueur
+16861b80	Depuis la dernière Pierre du Chemin
+a18fa0ee	Aller au portail
+2ccf255c	Sortie par l'Anse aux Lanternes
+253938ab	Tout ce que vos expéditions ont trouvé
+d12f5fa0	On quitte l'anse
+ed67d684	Visée manuelle
+9e5e5a6c	Visée automatique
+44ce4175	Vous visez chaque attaque. Touchez pour laisser le jeu viser pour vous.
+04aec24d	Vos attaques vont seules vers l'ennemi. Touchez pour les viser vous-même.

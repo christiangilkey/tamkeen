@@ -1,0 +1,31 @@
+1e48242e	Partida guanyada: aquí la boira s'aixeca.
+5214aff1	Els camins següents encara són sota la boira: obre més punts de pesca per recórrer-los.
+ea393e90	Cap a les portes
+fd1c4c25	Per la porta segellada
+e1faa7c9	{0} està net.
+a87b0456	Ha arribat {0}!
+41f464fb	Ha arribat el guardià!
+70e544ff	Ni se n'ha adonat!
+c3e16480	Torna a estar dempeus!
+670faefb	El temps s'alenteix…
+1237ccb0	Invisible!
+bcd5bdad	La boira s'esvaeix: el mapa es veu.
+7064e353	Es dispersen!
+8ccff128	{0}: a punt d'aquí a {1} s
+88c1fba4	Fes servir {0}: {1}
+afcd570d	Continua des de l'última Pedra del camí
+a0fde801	Una trobada salvatge o un duel de lloguer
+5a5d65e8	Tots deu derrotats
+f3621f7c	{0} de {1} derrotats · el següent, {2}
+f18ae1ad	Deu per derrotar, l'un rere l'altre
+486a199d	Cap d'incursió
+47040952	En directe contra un altre jugador
+16861b80	Des de l'última Pedra del camí
+a18fa0ee	Ves a la porta
+2ccf255c	Sortint per la Cala dels Fanals
+253938ab	Tot el que han trobat les teves partides
+d12f5fa0	Sortint de la cala
+ed67d684	Punteria manual
+9e5e5a6c	Punteria automàtica
+44ce4175	Tu apuntes cada atac. Toca perquè el joc apunti per tu.
+04aec24d	Els teus atacs van sols cap a l'enemic. Toca per apuntar-los tu.

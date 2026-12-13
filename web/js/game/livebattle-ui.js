@@ -1656,7 +1656,7 @@ export function runLiveBattle(setup, vocab) {
         card.dataset.key = key;
         const who = card.querySelector(".lb-who");
         const own = f.name || (side === "foe" && (setup.mode === "friend" || setup.mode === "gym") && setup.rival ? setup.rival.name : "");
-        who.textContent = own || (side === "me" ? t("Your creature") : setup.mode === "wild" ? t("Wild creature") : t("Rival"));
+        who.textContent = own || (side === "me" ? t("Your creature") : setup.mode === "wild" ? t("Wild creature") : setup.practice ? t("Practice rival") : t("Rival"));
         if (own) who.setAttribute("translate", "no"); else who.removeAttribute("translate"); // a name is never translated
         // a long name on a small phone (84 px at 360 px wide): one size smaller before it is cut with … (the main chat's pick A)
         fitName(who);

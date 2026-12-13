@@ -1,0 +1,31 @@
+1e48242e	La spedizione è vinta: qui la nebbia si alza.
+5214aff1	Le strade successive sono ancora nella nebbia fitta: apri altri punti di pesca per percorrerle.
+ea393e90	Verso le porte
+fd1c4c25	Dalla porta sigillata
+e1faa7c9	{0} è libero.
+a87b0456	È arrivato {0}!
+41f464fb	È arrivato il guardiano!
+70e544ff	Neanche un graffio!
+c3e16480	Di nuovo in piedi!
+670faefb	Il tempo rallenta…
+1237ccb0	Invisibile!
+bcd5bdad	La nebbia si dirada: la mappa si vede.
+7064e353	Si disperdono!
+8ccff128	{0}: pronto tra {1} s
+88c1fba4	Usa {0}: {1}
+afcd570d	Continua dall'ultima Pietra del Cammino
+a0fde801	Un incontro selvatico o un duello a noleggio
+5a5d65e8	Tutti e dieci battuti
+f3621f7c	{0} di {1} battuti · il prossimo, {2}
+f18ae1ad	Dieci da battere, uno dopo l'altro
+486a199d	Boss d'incursione
+47040952	Dal vivo contro un altro giocatore
+16861b80	Dall'ultima Pietra del Cammino
+a18fa0ee	Vai al cancello
+2ccf255c	Uscita dalla Cala delle Lanterne
+253938ab	Tutto ciò che hanno trovato le tue spedizioni
+d12f5fa0	Si lascia la cala
+ed67d684	Mira manuale
+9e5e5a6c	Mira automatica
+44ce4175	Miri tu ogni attacco. Tocca per far mirare il gioco al posto tuo.
+04aec24d	I tuoi attacchi vanno da soli verso il nemico. Tocca per mirarli tu.

@@ -138,6 +138,10 @@ test("ranked-ui: guests and the practice rival are behind the switch; the practi
   assert.ok(/feature\("ranked_guests"\) \? \(\) =>/.test(ui), "the practice rival only with the switch");
   const practice = ui.slice(ui.indexOf("export function practiceBattle"));
   assert.ok(/mode: "rental"/.test(practice) && !/ranked\.|report/.test(practice), "no ranked call in a practice battle");
+  // the rival's creatures are labelled "Practice rival" on the battle screen, not "Rival"
+  assert.ok(/mode: "rental", practice: true,/.test(practice));
+  const lb = readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
+  assert.ok(/setup\.practice \? t\("Practice rival"\) : t\("Rival"\)/.test(lb));
   assert.ok(/match\.asGuest \? social\.guestSb\(\) : social\.sb\(\)/.test(ui), "a guest plays on the never-signed-in client");
   const proto = readFileSync(new URL("../../web/js/prototype.js", import.meta.url), "utf8");
   assert.ok(/ranked_guests: \{[^\n]*released: false/.test(proto));

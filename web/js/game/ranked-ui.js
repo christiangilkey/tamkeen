@@ -357,7 +357,7 @@ export function practiceBattle(game, vocab, rating = 0) {
   const theirs = fighters(null, pool.slice(0, Math.max(1, mine.length)));
   const how = practiceRival(rating);
   import("./livebattle-ui.js").then(({ runLiveBattle }) => runLiveBattle({
-    mine, theirs, mode: "rental", foeForm: how.foeForm, brain: brainOf(how.skill),
+    mine, theirs, mode: "rental", practice: true, foeForm: how.foeForm, brain: brainOf(how.skill),
     cards: { me: vocab.length, foe: vocab.length }, words: wordPool(vocab, "alltime"),
     rival: { id: null, name: t("Practice rival"), rating: game.rating },
   }, vocab));

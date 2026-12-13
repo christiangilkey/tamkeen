@@ -1,0 +1,31 @@
+1e48242e	Nadaog ang biyahe: dinhi mawala ang gabon.
+5214aff1	Ang sunod nga mga dalan anaa pa sa baga nga gabon: ablihi ang dugang fishing spot aron malakaw sila.
+ea393e90	Padulong sa mga pultahan
+fd1c4c25	Agi sa giselyohan nga pultahan
+e1faa7c9	Limpyo na ang {0}.
+a87b0456	Ania na si {0}!
+41f464fb	Ania na ang tigbantay!
+70e544ff	Wala ra niya pagtagda!
+c3e16480	Nakabangon na usab!
+670faefb	Mohinay ang panahon…
+1237ccb0	Dili makita!
+bcd5bdad	Mawala ang gabon: makita ang mapa.
+7064e353	Nagkatibulaag sila!
+8ccff128	{0}: andam sa {1} s
+88c1fba4	Gamita ang {0}: {1}
+afcd570d	Padayon gikan sa katapusang Bato sa Dalan
+a0fde801	Usa ka ihalas nga engkwentro o duelo sa hinulaman
+5a5d65e8	Napildi ang tanang napulo
+f3621f7c	{0} sa {1} ang napildi · sunod, si {2}
+f18ae1ad	Napulo ang pildihon, usa-usa
+486a199d	Raid boss
+47040952	Live batok sa laing magdudula
+16861b80	Gikan sa katapusang Bato sa Dalan
+a18fa0ee	Lakaw ngadto sa ganghaan
+2ccf255c	Gawas agi sa Lantern Cove
+253938ab	Ang tanan nga nakit-an sa imong mga biyahe
+d12f5fa0	Mibiya sa cove
+ed67d684	Mano-manong pagtumong
+9e5e5a6c	Awtomatikong pagtumong
+44ce4175	Ikaw ang motumong sa matag atake. I-tap aron ang dula ang motumong para nimo.
+04aec24d	Ang imong mga atake moadto ra sa kaaway. I-tap aron ikaw ang motumong.

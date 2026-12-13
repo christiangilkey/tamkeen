@@ -1,0 +1,31 @@
+1e48242e	Der Lauf ist gewonnen: Hier lichtet sich der Nebel.
+5214aff1	Die nächsten Wege liegen noch tief im Nebel: Öffne mehr Angelplätze, um sie zu gehen.
+ea393e90	Weiter zu den Toren
+fd1c4c25	Durch die versiegelte Tür
+e1faa7c9	{0} ist frei.
+a87b0456	{0} ist da!
+41f464fb	Der Wächter ist da!
+70e544ff	Abgeschüttelt!
+c3e16480	Wieder auf den Beinen!
+670faefb	Die Zeit wird langsamer…
+1237ccb0	Unsichtbar!
+bcd5bdad	Der Nebel lichtet sich: Die Karte ist zu sehen.
+7064e353	Sie zerstreuen sich!
+8ccff128	{0}: bereit in {1} s
+88c1fba4	{0} nutzen: {1}
+afcd570d	Weiter ab dem letzten Wegstein
+a0fde801	Eine wilde Begegnung oder ein Leih-Duell
+5a5d65e8	Alle zehn besiegt
+f3621f7c	{0} von {1} besiegt · als Nächstes {2}
+f18ae1ad	Zehn zu besiegen, einer nach dem anderen
+486a199d	Raid-Boss
+47040952	Live gegen einen anderen Spieler
+16861b80	Ab dem letzten Wegstein
+a18fa0ee	Zum Tor gehen
+2ccf255c	Hinaus durch die Laternenbucht
+253938ab	Alles, was deine Läufe gefunden haben
+d12f5fa0	Die Bucht verlassen
+ed67d684	Manuelles Zielen
+9e5e5a6c	Automatisches Zielen
+44ce4175	Du zielst jeden Angriff selbst. Tippe, damit das Spiel für dich zielt.
+04aec24d	Deine Angriffe gehen von selbst auf den Gegner. Tippe, um selbst zu zielen.
