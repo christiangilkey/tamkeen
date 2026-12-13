@@ -1,6 +1,7 @@
 // Adventure chests on a phone (owner, 2026-12-12, v0.91.0: "chests don't work, tapping the button does nothing").
-// The tap did work: with too few loose letters, use() said "25 loose letters needed" at the arena's top, ~440 px above
-// the thumb, for 1.8 s, and the grey button gave the full price, so a short tap read as "nothing happens".
+// The tap did work: with too few loose letters, use() said the full price ("25 loose letters needed": 5 since
+// decision 14) at the arena's top, ~440 px above the thumb, for 1.8 s, and the grey button gave the full price too,
+// so a short tap read as "nothing happens".
 // Now the grey button says what's still missing, the line sits just above the button for 3 s, and the button shakes
 // (a fade with reduce motion). Every card prompt in a run sits behind the one shield (a.seal / a.picking).
 // The UI files need the page (app.js), so this reads their source, as adventure.test.mjs does.
@@ -50,4 +51,18 @@ test("every card prompt in a run is behind the same shield", () => {
   const guarded = AB.match(/if \(!shielded\(a\) && !\(m\.grace > 0\)\) events\.push\(\.\.\.LB\.hurtFrom\(a\.inst, "me"/g) || [];
   assert.ok(guarded.length >= 2, "logs and hazards check the shield");
   assert.ok(hurts.length >= guarded.length);
+});
+
+test("decision 14 (owner, 2026-12-12, C): chests start at 5 letters, rise with the fog, big ones double", async () => {
+  const A = await import("../../web/js/game/adventure.js");
+  const CH = await import("../../web/js/game/advchests.js");
+  assert.equal(A.SATCHEL_LETTERS, 5);
+  for (const kind of ["satchel", "cloaked"]) assert.deepEqual(CH.priceOf({ kind }, 1), { letters: 5, cards: 1 }, kind);
+  assert.deepEqual(CH.priceOf({ kind: "cart", cart: "small" }, 1), { letters: 5, cards: 1 });
+  assert.deepEqual(CH.priceOf({ kind: "big" }, 1), { letters: 10, cards: 2 });
+  assert.deepEqual(CH.priceOf({ kind: "cart", cart: "big" }, 1), { letters: 10, cards: 1 });
+  // later in a run they still cost more (×fog^1.25): about 12 by the third area's fog, about 17 at the Archive's
+  assert.equal(CH.priceOf({ kind: "satchel" }, 2).letters, Math.round(5 * 2 ** 1.25));
+  assert.ok(CH.priceOf({ kind: "satchel" }, 3).letters > CH.priceOf({ kind: "satchel" }, 2).letters);
+  assert.equal(CH.priceOf({ kind: "vault" }, 3).letters, 0, "card-only chests stay card-only");
 });
