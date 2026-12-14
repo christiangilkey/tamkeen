@@ -1,5 +1,5 @@
-// Lantern Cove, the Muffles' village to the south, and its lighthouse (prototype "lantern_cove"; the glyph's chapter 2,
-// The Lantern Tower, lights the lighthouse at 1,000 known words: glyph.js CHAPTERS). Pure: no screen code (habitat.js
+// Lantern Cove, the Muffles' village to the south, and its lighthouse (prototype "lantern_cove"; the glyph's chapter 4,
+// The Lantern Tower, lights the lighthouse at 2,000 known words: glyph.js CHAPTERS). Pure: no screen code (habitat.js
 // draws its ground with the battle terrain's own tiles and props, as the trail's; glyphcove-ui.js adds the hand-drawn
 // houses: game-art/cove/, from game/art-src/cove/*.aseprite, planned in game/art-src/glyph/plans/cove_houses.py).
 //
@@ -15,7 +15,7 @@
 //     house; a stream with a waterwheel turning a long house's mill, a bridge, a hill house dug into a bank; then a sandy
 //     beach (the fish rack, the boathouse with its slip down to the boat), a stilt house over the shallows, and the
 //     lighthouse on its rocks out in the bay.
-//   - Open from the start (nothing in it waits for words), except the lighthouse: dark until 1,000 known words.
+//   - Open from the start (nothing in it waits for words), except the lighthouse: dark until 2,000 known words.
 
 import { TILE } from "./battlemap.js";
 import { HABITAT } from "./data.js";
