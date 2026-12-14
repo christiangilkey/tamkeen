@@ -18,8 +18,7 @@ const ART = {
   brazier: { file: "brazier", w: 16, h: 32, n: 4 },
   fog_altar: { file: "fog_altar", w: 32, h: 32, n: 4 },
   altar: { file: "fog_altar", w: 32, h: 32, n: 4 }, // (the usable Fog altar, prototype adv_finds: the same art)
-  // (the Collector's cracked jar, prototype adv_finds: the stack of unfinished jars stands in until its own art is drawn)
-  cracked_jar: { path: "battle/terrain/prop_jar_stack.png", w: 16, h: 32, n: 2 },
+  cracked_jar: { file: "cracked_jar", w: 16, h: 32, n: 2 }, // (the Collector's cracked jar, prototype adv_finds: whole, then burst)
   stone: { file: "word_stone", w: 16, h: 32, n: 3 }, // (dark, lit, spent: the word stones, advsecrets.js)
   lantern: { file: "chain_lantern", w: 16, h: 32, n: 3 }, // (dark, flicker, lit: the lantern chain)
 };
@@ -34,7 +33,7 @@ export function frameOf(t, now) {
   if (t.kind === "brazier") return t.used ? 1 + loop(3, 140) : 0;
   if (t.kind === "fog_altar") return t.used ? 3 : [0, 1, 2, 1][loop(4, 320)];
   if (t.kind === "altar") return t.open ? 3 : [0, 1, 2, 1][loop(4, 320)];
-  if (t.kind === "cracked_jar") return 0; // (one picture until its art: opened, it is drawn faded)
+  if (t.kind === "cracked_jar") return t.open ? 1 : 0;
   if (t.kind === "stone") return !t.lit ? 0 : t.spent ? 2 : 1;
   if (t.kind === "lantern") {
     if (!t.lit) { openedAt.delete(t.id); return 0; }
@@ -57,10 +56,8 @@ export function frameOf(t, now) {
 
 function chest(g, t, now, want) {
   const a = ART[t.kind], x = Math.round(t.x), y = Math.round(t.y);
-  const img = want(a.path || `adventure/things/${a.file}.png`);
+  const img = want(`adventure/things/${a.file}.png`);
   const fi = frameOf(t, now);
-  const faded = t.kind === "cracked_jar" && t.open;
-  if (faded) { g.save(); g.globalAlpha = 0.45; }
   if (img) g.drawImage(img, fi * a.w, 0, a.w, a.h, x - a.w / 2, y - a.h + 2, a.w, a.h);
   else if (t.kind !== "cloaked" || t.found) {
     g.fillStyle = "#2e222f"; g.fillRect(x - a.w / 2 + 2, y - a.h + 4, a.w - 4, a.h - 4);
@@ -68,7 +65,6 @@ function chest(g, t, now, want) {
     g.fillRect(x - a.w / 2 + 3, y - a.h + 5, a.w - 6, a.h - 6);
     if (!t.open) { g.fillStyle = "#f9c22b"; g.fillRect(x - 1, y - a.h / 2, 2, 3); }
   }
-  if (faded) g.restore();
   // a lit word stone or lantern glows, so it reads in a dusk or a dark mine (a word stone goes quiet once all are lit)
   if (t.lit && (t.kind === "lantern" || (t.kind === "stone" && !t.spent))) {
     const cy = y - (t.kind === "lantern" ? 22 : 15), r = t.kind === "lantern" ? 24 : 20, k = 0.75 + 0.25 * Math.sin(now / 300 + t.id);

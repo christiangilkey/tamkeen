@@ -1172,7 +1172,7 @@ function areaApi(a) {
     addThing(t) {
       const o = { open: false, told: false, secret: true, ...t, id: ++a.seq };
       // (prototype adv_finds: a secret's prize satchel holds a relic now and then, the plan's "inside: a relic")
-      if (a.finds && o.free && o.kind === "satchel" && !o.holds && a.rand() < IT.SECRET_RELIC) o.holds = [IT.rollRelic(a.rand, a.run.relic)];
+      if (a.finds && o.free && o.kind === "satchel" && !o.holds && a.rand() < IT.SECRET_RELIC) o.holds = [IT.rollRelic(a.rand, a.run && a.run.relic)];
       a.things.push(o);
       return o;
     },
