@@ -152,11 +152,11 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   placeChests(a, seed);
   placeCrossings(a);
   placeMarks(a);
+  a.roadsFn = typeof roads === "function" ? roads : null; // (the roads on, asked when the guardian falls: they stand in the world, roadsRise; set before the secrets: a fog portal stands only where its road can be, advsecrets.js)
   placeSecrets(a);
   a.hazard = HZ.newHazard ? HZ.newHazard(area, shared, rand) : null;
   a.calm = !!(info.hidden || info.clockStops || (info.guardian === null && area !== "willow")); // (a hidden place: no foes, the clock stopped, no guardian)
   a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || 3)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
-  a.roadsFn = typeof roads === "function" ? roads : null; // (the roads on, asked when the guardian falls: they stand in the world, roadsRise)
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
 
   if (a.run.relic) IT.takeRelic(a.ist, a.run.relic, 0);

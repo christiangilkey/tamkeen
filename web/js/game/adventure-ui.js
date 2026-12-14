@@ -29,6 +29,7 @@ import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
 import { teamOf } from "./battlescreen.js";
+import { CHAPTERS, keptChapters } from "./glyph.js";
 import { loreCover } from "./loreload.js";
 
 const STYLE = `
@@ -109,7 +110,10 @@ function itemIcon(id, big = false) {
 
 /** Which areas can be played on this device (advareas.js areaOpen): the prototype rows, and the ponds open in fishing. */
 function openOpts(game) {
-  return { feature, pondOpen: (id) => { try { return pondOpen(game, id); } catch { return true; } } };
+  // (`known`: the words of the last glyph chapter kept in the save, which never goes back down: the Lost Steps' door
+  // waits for 1,000 of them, advareas.js AREAS.steps.words)
+  const known = () => { const k = keptChapters(game); return k ? CHAPTERS[k - 1].at : 0; };
+  return { feature, known, pondOpen: (id) => { try { return pondOpen(game, id); } catch { return true; } } };
 }
 /** The saved run, if there is one to carry on (stopped at a Waystone). */
 export const savedRun = (game = getGame()) => (feature("adventure") ? A.cleanRun(game && game.advRun) : null);

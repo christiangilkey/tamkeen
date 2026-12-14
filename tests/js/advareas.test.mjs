@@ -585,6 +585,41 @@ test("a fog portal: placed by its chance in tier 2-4 areas; walked into, it adds
   } finally { row.chance = was; }
 });
 
+test("the Lost Steps wait for 1,000 known words: no sealed door, no fog portal or its road before that (the owner, 2026-12-13)", () => {
+  const knowing = (n) => ({ feature: () => true, pondOpen: () => true, known: () => n });
+  assert.deepEqual(AR.lockOf("steps", knowing(999)), { words: 1000 });
+  assert.equal(AR.areaOpen("steps", knowing(1000)), true);
+  assert.equal(AR.areaOpen("market", knowing(0)), true, "the Quiet Market waits on no words");
+  assert.equal(AR.areaOpen("steps", { feature: () => true }), true, "no count given (tests, tools): nothing waits on words");
+  let r = 7;
+  const rand = () => ((r = (r * 16807) % 2147483647) / 2147483647);
+  const count = (n) => {
+    let steps = 0, market = 0, portal = 0;
+    for (let k = 0; k < 1500; k++) {
+      const d = AR.doorsFor({ area: "ember", cleared: 2, seen: ["willow", "ember"], portal: "steps" }, rand, knowing(n));
+      if (d.sealed && d.sealed.area === "steps") steps++;
+      if (d.sealed && d.sealed.area === "market") market++;
+      if (d.doors.some((x) => x.portal)) portal++;
+    }
+    return { steps, market, portal };
+  };
+  const before = count(500), after = count(1000);
+  assert.equal(before.steps, 0, "no sealed door to the Lost Steps before 1,000 words");
+  assert.equal(before.portal, 0, "no portal road before 1,000 words");
+  assert.ok(before.market > 100, "the sealed door still leads to the Quiet Market");
+  assert.ok(after.portal === 1500, "a woken portal's road once 1,000 words are known");
+  // the portal itself stands only where its road can be (asked of the run's roads as the area is made)
+  const row = AR.AREAS.ember.secrets.find((s) => s.kind === "portal"), was = row.chance;
+  row.chance = 1;
+  try {
+    const run = AX.newRun({ seed: 3, level: 1, first: "ember" });
+    const make = (n) => AB.newArea({ area: "ember", team: fighters(null, wildTeam(rngX(4), 3)), cards: 400, ask: askX, rand: rngX(22), seed: 21, auto: true, run,
+      roads: ({ portal = null } = {}) => AR.doorsFor({ ...run, cleared: 1, portal, tier: AX.runTier(run) }, () => 0.5, knowing(n)).doors });
+    assert.ok(!make(999).things.some((x) => x.kind === "portal"), "no portal before 1,000 words");
+    assert.ok(make(1000).things.some((x) => x.kind === "portal"), "a portal once they are known");
+  } finally { row.chance = was; }
+});
+
 test("the Little Gull is washed up on the beach: its whole footing on sand, wet sand or shingle, never the grass", () => {
   for (let seed = 1; seed <= 40; seed++) {
     const map = dressed("shore", seed);
