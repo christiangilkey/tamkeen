@@ -472,9 +472,9 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
       return;
     }
     const colours = muddled ? ["#a884f3", "#e4d2aa"] : ["#fbff86", "#f9c22b"];
-    for (let k = 0; k < 3; k++) {
-      const a = (muddled ? -now : now) / 260 + (k * Math.PI * 2) / 3;
-      ctx.fillStyle = k ? colours[1] : colours[0];
+    for (let j = 0; j < 3; j++) { // (j: k is the scale)
+      const a = (muddled ? -now : now) / 260 + (j * Math.PI * 2) / 3;
+      ctx.fillStyle = j ? colours[1] : colours[0];
       ctx.fillRect(Math.round(x + Math.cos(a) * 9 * k) - k, Math.round(y + Math.sin(a) * 3 * k) - k, 2 * k, 2 * k);
     }
   }
