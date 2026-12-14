@@ -693,7 +693,7 @@ function adventureBlock(vocab, close) {
     gate.querySelector(".gs-tile-pic").innerHTML = icon("battle", 48); // (as the run's own tiles; the Battle sheet redesign chat fits it to the new layout)
     g.prepend(gate);
   }
-  const book = tile({ pic: "", name: "Item book", sub: "Everything your runs have found", open: async () => { const { openItemBook } = await import("./advbook-ui.js"); openItemBook(getGame()); } });
+  const book = tile({ pic: "", name: "Item book", sub: "Everything your runs have found", open: async () => { const { openItemBook } = await import("./advbook-ui.js"); openItemBook(getGame(), { back: "Battle" }); } });
   book.querySelector(".gs-tile-pic").innerHTML = icon("adventure/ui/book", 48); // (the items art brief's book, 16 px drawn 3x)
   g.append(book);
   b.append(g);

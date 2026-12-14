@@ -170,7 +170,10 @@
     if (wantsSignIn(v)) { error = "signin"; return; }
     if (error === "signin") error = "";
     if (v) { wire(v); hold(v); pin(v); }
-    else if (!error && Date.now() - started > 15000) error = "novideo";
+    // No reel after a long wait, signed in. The app reads this together with what the reel's embed page said
+    // (reels.js): after Instagram's "may be broken" page it is a reel that won't play; after a music reel it was only
+    // slow, and is offered again. (15 seconds until 2026-12-14, too short for a slow phone.)
+    else if (!error && Date.now() - started > 25000) error = "novideo";
   }, 300);
 
   function stopWatching() {

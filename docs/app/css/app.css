@@ -3646,6 +3646,12 @@ html.sel-sheets select { pointer-events: none; }
 .habitat .hud-tile:hover:not(:disabled) { background: var(--surface-2); }
 .tile-dot { position: absolute; top: var(--s-16); inset-inline-end: calc(50% - 26px); width: 8px; height: 8px; border-radius: 50%; corner-shape: round; background: var(--alert); }
 .tile-dot[hidden], .tile-plus[hidden] { display: none; }
+/* "New" on a tile (newbadge.js): a small pill above the picture's end corner, the bright brand purple. A red dot
+   (something waiting) matters more and takes the spot. */
+.new-badge { position: absolute; top: var(--s-4); inset-inline-start: calc(50% + var(--s-12)); padding: 0 var(--s-4);
+  border-radius: var(--r-pill); background: var(--plum-400); color: var(--plum-ink); font-size: var(--fs-12); font-weight: 700;
+  line-height: var(--lh-head); white-space: nowrap; pointer-events: none; }
+.tile-dot:not([hidden]) ~ .new-badge { display: none; }
 /* (beside the tile's picture, not over it) */
 .tile-plus { position: absolute; top: var(--s-12); inset-inline-start: calc(50% + 22px); font-size: var(--fs-14); font-weight: 700; color: var(--glow); pointer-events: none; }
 .tile-plus.show { animation: tile-plus 1.3s ease-out both; }

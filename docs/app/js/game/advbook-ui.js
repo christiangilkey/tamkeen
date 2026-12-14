@@ -4,13 +4,15 @@
 // found yet are a dark "?" frame; seen ones show their picture dimmed. Nothing about foes or creatures is shown here
 // (decision 17 C, and no pet rankings): only the items, the relics, and how deep the player has gone.
 //
-//   openItemBook(game)            the sheet (from the Battle screen's Adventure block and the run's end card)
+//   openItemBook(game, {back})    the sheet (from the Battle screen's Adventure block); with `back` (a label, "Battle")
+//                                 it opens on top of that screen, with a "‹ Battle" button back to it
 //   itemCard(id, {fresh})         an item's card as an element (also the pickup card in a run)
 //   itemPic(id, big)              an item or relic picture in its tier frame, with a plain stand-in until the art exists
 
 import { h } from "../app.js";
 import { t } from "../i18n.js";
 import { feature } from "../prototype.js";
+import { icon as lineIcon } from "../icons.js";
 import { sheet } from "./info.js";
 import { cardOf, itemById, relicById, TIERS } from "./advitems.js";
 import { bookPages, cleanBook } from "./advbook.js";
@@ -115,13 +117,22 @@ export function itemCard(id, { fresh = false, state = "found" } = {}) {
 
 const TIER_HEAD = { relic: "Relics" };
 
-/** The Item book sheet. `game` is the game save (its `adventure` holds the book). Returns the sheet's close. */
-export function openItemBook(game) {
+/** The Item book sheet. `game` is the game save (its `adventure` holds the book). `back`: the name of the screen it
+ * was opened from ("Battle"); then the book opens on top of that screen instead of in its place, and a back button
+ * like the Battle screen's own (owner's bug, 2026-12-14: "no back button in the item book menu") closes the book and
+ * leaves the player where they were. Returns the sheet's close. */
+export function openItemBook(game, { back = null } = {}) {
   if (!feature("adventure")) return () => {};
   addStyle();
   const book = cleanBook(game && game.adventure);
   const view = bookPages(book);
-  const { body, close } = sheet(t("Item book"), `<img class="ab-book" alt="" width="32" height="32">`);
+  const { body, close } = sheet(t("Item book"), `<img class="ab-book" alt="" width="32" height="32">`, { over: !!back });
+  if (back) {
+    const b = h(`<button type="button" class="ghost bt-back ab-back">${lineIcon("chevronLeft", 18)}<span></span></button>`);
+    b.querySelector("span").textContent = t(back);
+    b.onclick = close;
+    body.append(b);
+  }
   const bookImg = body.parentElement.querySelector(".ab-book");
   if (bookImg) { bookImg.style.imageRendering = "pixelated"; bookImg.addEventListener("error", () => bookImg.remove(), { once: true }); bookImg.src = "game-art/adventure/ui/book.png"; }
   const top = h(`<div><div class="ab-top" dir="auto"></div><div class="ab-sub" dir="auto"></div></div>`);

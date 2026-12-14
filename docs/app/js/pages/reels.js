@@ -35,6 +35,9 @@ import { wordCursor } from "../padcursor.js";
 import { pageGuide } from "../components/tour.js";
 import { playerSteps } from "../components/guideart.js";
 import { atEnd, markWatched, watchedIds } from "../watched.js";
+import { playOrder } from "../libsort.js";
+import { reelErrorStep } from "../reelerror.js";
+import { allProgress } from "../progress.js";
 import { arrowButtons, dictationButton, dictationOn, dictationPanel, realWords } from "../components/dictation.js";
 import { sentencesFromWords, wordUnits } from "../dictation.js";
 import { favButton } from "../components/favbutton.js";
@@ -49,6 +52,11 @@ const embedUrl = (ep) => `https://www.instagram.com/reel/${encodeURIComponent(ep
 const pageUrl = (ep) => `https://www.instagram.com/reel/${encodeURIComponent(ep.guid)}/`;
 export const needsSignIn = (ep) => String(ep.audio_url || "").endsWith("#signin");
 const viaPage = new Set();
+// Reels whose embed page was Instagram's "may be broken" page (reel-embed.js "novideo"): if their ordinary page shows no
+// video either, they truly won't play. A reel sent to its ordinary page for any other reason (a music reel) that shows
+// nothing there is not called broken (the owner, 2026-12-14, saw "won't play any more" on many reels that were fine).
+const brokenOnEmbed = new Set();
+
 /** The page the reel window opens for a reel: its embed page, or its ordinary one. */
 const reelAddress = (ep) => (needsSignIn(ep) || viaPage.has(String(ep.id)) ? pageUrl(ep) : embedUrl(ep));
 
@@ -74,17 +82,42 @@ function askSignIn(host, counter, { retry, skip }) {
   gone.observe(counter, { childList: true, characterData: true, subtree: true });
 }
 
-/** Shown in the same place when the web app couldn't reach Instagram (or the go-between server) for this reel just then:
- * the reel itself is fine, so it is neither skipped nor called broken (web-reels.js "unreachable"). Goes away as above. */
-function askAgain(host, counter, { why, retry, skip }) {
+/** Shown in the same place when a reel couldn't be loaded just then (web-reels.js or reel-embed.js "unreachable", or a
+ * reel's ordinary page that showed nothing in time): it is neither skipped nor called broken. `sure`: the reel is known
+ * to be fine (Instagram offered its video). Goes away as above. */
+function askAgain(host, counter, { why, retry, skip, sure = true }) {
   host.querySelector("#reel-signin")?.remove();
   const box = h(`<div class="reel-signin" id="reel-signin" role="status">
     <p><strong>Couldn't load this reel just now.</strong></p>
     <p class="small muted"></p>
     <div class="row"><button type="button" class="primary" data-a="retry">Try again</button>${skip ? `<button type="button" class="ghost" data-a="skip">Next reel</button>` : ""}</div>
   </div>`);
-  box.querySelector(".muted").textContent = `${why ? `${why[0].toUpperCase()}${why.slice(1)}. ` : "Check your connection. "}The reel itself is fine.`;
+  box.querySelector(".muted").textContent = sure
+    ? `${why ? `${why[0].toUpperCase()}${why.slice(1)}. ` : "Check your connection. "}The reel itself is fine.`
+    : "Instagram didn't show it in time. It may still be loading, or it may have been removed.";
   box.querySelector('[data-a="retry"]').onclick = retry;
+  if (skip) box.querySelector('[data-a="skip"]').onclick = skip;
+  host.prepend(box);
+  const gone = new MutationObserver(() => { box.remove(); gone.disconnect(); });
+  gone.observe(counter, { childList: true, characterData: true, subtree: true });
+}
+
+/** Shown in the same place, in the web app, for a reel Instagram plays only on its own site or app: most reels with a
+ * song from its music library (web-reels.js "music"), and reels whose embed page is Instagram's "may be broken" page
+ * (reelerror.js "app"): age-restricted ones, which Instagram shows only to signed-in adults, look the same there as
+ * removed ones. Neither is skipped or called broken: it can be opened on Instagram. Goes away as above. */
+function askOnInstagram(host, counter, { link, skip, music }) {
+  host.querySelector("#reel-signin")?.remove();
+  const box = h(`<div class="reel-signin" id="reel-signin" role="status">
+    <p><strong></strong></p>
+    <p class="small muted"></p>
+    <div class="row"><a class="btn primary" data-a="open" target="_blank" rel="noopener">Open on Instagram</a>${skip ? `<button type="button" class="ghost" data-a="skip">Next reel</button>` : ""}</div>
+  </div>`);
+  box.querySelector("strong").textContent = music ? t("This reel plays only on Instagram.") : t("Instagram only shows this reel in its own app.");
+  box.querySelector(".muted").textContent = music
+    ? t("It uses a song from Instagram's music library, so Instagram doesn't let other sites play it.")
+    : t("It may be age-restricted (Instagram shows those only to signed-in adults), or it may have been removed.");
+  box.querySelector('[data-a="open"]').href = link;
   if (skip) box.querySelector('[data-a="skip"]').onclick = skip;
   host.prepend(box);
   const gone = new MutationObserver(() => { box.remove(); gone.disconnect(); });
@@ -420,8 +453,15 @@ async function renderList(view) {
 
 // ------------------------------------------------------------------------------------ the player
 
+/** The Filter choice kept for Content's Reels tab (library.js readChoice), for the player's order. */
+function reelsChoice() {
+  try { return JSON.parse(localStorage.getItem("libChoice:reels") || "null"); } catch { return null; }
+}
+
 async function renderPlayer(view, { query }) {
-  const everyReel = await loadReels();
+  // In the order Content's Reels tab shows them: not watched first, watched last (libsort.js playOrder). Read once, so a
+  // reel watched now stays where it is until the player is opened again.
+  const everyReel = playOrder(await loadReels(), reelsChoice(), new Map(allProgress().map((x) => [String(x.id), x])), watchedIds());
   // "Watch these reels" in the Library: only the ticked ones, in the order they were listed there.
   const only = (query.get("only") || "").split(",").filter(Boolean);
   const chosen = only.map((id) => everyReel.find((ep) => String(ep.id) === id)).filter(Boolean);
@@ -897,26 +937,35 @@ async function renderPlayer(view, { query }) {
       show(index + (s.nav.startsWith("prev") ? -1 : 1));
       return;
     }
-    if (s.error === "signin" && !skipping) { // Instagram wants a sign-in before it plays this one
+    const step = skipping ? "" : reelErrorStep(s, reelAddress(ep) === embedUrl(ep) ? "embed" : "page", brokenOnEmbed.has(String(ep.id)) ? "novideo" : "");
+    const next = reels.length > 1 ? () => show(index + 1) : null;
+    if (step === "signin") { // Instagram wants a sign-in before it plays this one
       skipping = true;
-      askSignIn($("#reel-pop"), $("#reel-n"), { retry: () => show(index), skip: reels.length > 1 ? () => show(index + 1) : null });
+      askSignIn($("#reel-pop"), $("#reel-n"), { retry: () => show(index), skip: next });
       return;
     }
-    if (s.error === "unreachable" && !skipping) { // Instagram couldn't be reached just then: not the reel's fault
+    if (step === "again") { // couldn't be loaded just then: not called broken, not skipped
       skipping = true;
-      askAgain($("#reel-pop"), $("#reel-n"), { why: s.why, retry: () => show(index), skip: reels.length > 1 ? () => show(index + 1) : null });
+      askAgain($("#reel-pop"), $("#reel-n"), { why: s.why, retry: () => show(index), skip: next, sure: s.error === "unreachable" && !!s.web });
       return;
     }
-    if (s.error === "novideo" && !skipping) {
+    if (step === "music" || step === "app") { // the web app: Instagram shows it only on its own site or app (music, age limit)
       skipping = true;
-      if (reelAddress(ep) === embedUrl(ep)) { // no video on its embed page: its ordinary page may still play it
-        viaPage.add(String(ep.id));
-        show(index);
-        return;
-      }
-      // Its ordinary page has no video either, signed in: Instagram won't play it to this account
-      // (removed, made private, or age-restricted for it). On to the next reel, if there is one
-      // that hasn't failed too.
+      askOnInstagram($("#reel-pop"), $("#reel-n"), { link: pageUrl(ep), skip: next, music: step === "music" });
+      return;
+    }
+    if (step === "page") { // no video on its embed page (music, or Instagram's "may be broken" page): its ordinary page may play it
+      skipping = true;
+      if (s.error === "novideo") brokenOnEmbed.add(String(ep.id));
+      viaPage.add(String(ep.id));
+      show(index);
+      return;
+    }
+    if (step === "gone") {
+      skipping = true;
+      // Instagram's "may be broken" page, and its ordinary page has no video either, signed in (or the web app, which
+      // has only the embed page): Instagram won't play it to this account (removed, made private, or age-restricted for
+      // it). On to the next reel, if there is one that hasn't failed too.
       failsInRow++;
       if (reels.length > 1 && failsInRow < reels.length) {
         // (Said once for a run of them: the same message again for each reel skipped kept it on screen.)

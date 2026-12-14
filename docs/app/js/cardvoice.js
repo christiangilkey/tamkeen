@@ -23,7 +23,8 @@
 // The key is only ever sent to Azure (https://<region>.tts.speech.microsoft.com), straight from the
 // device: Azure answers web pages itself (it allows every origin), so nothing goes through Tamkeen.
 
-import { cardSentence } from "./cardtext.js";
+import { cardSentence, cardSentencePart } from "./cardtext.js";
+import { feature } from "./prototype.js";
 import { dialectVoice, voiceSsmlText } from "./dialectvoice.js";
 import { joinOggOpus } from "./oggjoin.js";
 
@@ -192,6 +193,24 @@ export function voiceText(v) {
   const word = clean(v && v.text);
   const sentence = clean(String(cardSentence((v && v.sentence) || "", word) || "").replace(/…/g, " "));
   return { word, sentence: sentence && sentence !== word ? sentence : "" };
+}
+
+/**
+ * The stretch of a card's own recording to play for its sentence, from..to seconds being the whole saved sentence.
+ * With prototype context_trim on, a long sentence's card shows only its clause (cardtext.js), so the recording plays
+ * about that part: the seconds are shared out by letters (spaces left out), with a little air either side so no word
+ * is clipped. Its kept voice needs none of this: it is made from the part shown (voiceText).
+ */
+export function shownSentenceTimes(v, from, to) {
+  if (!feature("context_trim") || from == null || !(to > from)) return [from, to];
+  const { text, lo, hi } = cardSentencePart((v && v.sentence) || "", clean(v && v.text));
+  const letters = (s) => s.replace(/\s+/gu, "").length;
+  const all = letters(text);
+  if (!all || (lo <= 0 && hi >= text.length)) return [from, to];
+  const AIR = 0.25, span = to - from;
+  const a = from + (span * letters(text.slice(0, lo))) / all - AIR;
+  const b = from + (span * letters(text.slice(0, hi))) / all + AIR;
+  return [Math.max(from, Math.round(a * 1000) / 1000), Math.min(to, Math.round(b * 1000) / 1000)];
 }
 
 /** How many characters making a card's voice sends (what Azure counts). */
@@ -451,7 +470,8 @@ export async function sayCard(v, part, deps) {
   // A recording that can't be loaded here is noted (audioFailed), so the next press goes straight to the voice.
   const noted = (key) => (e) => { if (e && e.unplayable) audioFailed(key); };
   if (hasOwnAudio(v)) {
-    const at = stretch(v);
+    let at = stretch(v);
+    if (at && !word) at = shownSentenceTimes(v, at[0], at[1]);  // (the part of the sentence the card shows)
     if (at) { try { return await playSnippet(v, at[0], at[1], { voice: false }); } catch (e) { noted(audioKey(v))(e); /* the voice instead */ } }
   }
   if (!voiceTimes(v) && makeVoice) {

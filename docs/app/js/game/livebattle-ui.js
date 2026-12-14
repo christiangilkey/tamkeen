@@ -38,6 +38,7 @@ import { cardSayer, stopDevice } from "../voiceplay.js";
 import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.js";
 import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
+import { freshPress } from "./freshpress.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const TILE = 16;
@@ -2137,7 +2138,9 @@ export function runLiveBattle(setup, vocab) {
       text.textContent = q.options[i] ?? "";
       if (q.options[i]) setLang(text, detectLanguage(q.options[i]));
       if (q.options[i] === undefined) btn.disabled = true;
-      btn.addEventListener("click", () => choose(i));
+      // (only a tap that began on this answer: the tap that chose the move must not answer too, freshpress.js)
+      const fresh = freshPress(btn);
+      btn.addEventListener("click", (e) => { if (fresh(e)) choose(i); });
       panel.querySelector(".lbq-options").append(btn);
       return btn;
     });

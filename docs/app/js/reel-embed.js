@@ -6,6 +6,32 @@
 //
 // Plain script (not a module), no innerHTML, like the other scripts that run in others' pages.
 (function () {
+  /**
+   * Why a reel's embed page shows no video yet (tests/js/reel-errors.test.mjs runs this as it is). `page`: what is in it,
+   * {video, broken, ctx (the text of its script holding "contextJSON", "" if none yet), loaded (the page has finished
+   * loading), waited (milliseconds since it opened)}. Answers:
+   *   "ok"          a video is there;
+   *   "novideo"     Instagram's own "may be broken" page (removed, private, age-restricted or not embeddable), or a
+   *                 finished page with nothing about a video in it: the reel truly won't play here;
+   *   "music"       a video Instagram plays only on its own site or app (copyright_blocked, no video file: most reels
+   *                 with a song from its music library). The app tries the reel's ordinary page next;
+   *   "unreachable" a video that should be there, but still isn't after a long wait (a slow phone or connection):
+   *                 the reel is fine, it is tried again, not skipped;
+   *   ""            still loading: wait.
+   * Until 2026-12-14 any reel without a video 12 seconds in was "won't play any more", which was wrong for every music
+   * reel and for normal reels on a slow phone (the owner saw it on many reels).
+   */
+  function reelKind(page) {
+    if (page.video) return "ok";
+    if (page.broken) return "novideo";
+    var ctx = page.ctx || "";
+    var file = /video_url/.test(ctx);
+    if (ctx && !file && /copyright_blocked\\*"\s*:\s*true/.test(ctx)) return "music";
+    if (page.loaded && !ctx && page.waited > 15000) return "novideo";
+    if (page.waited > 40000) return "unreachable";
+    return "";
+  }
+  window.__tkReelKind = reelKind;
   if (window.top !== window || window.__tkReelState) return;
   var ends = 0;      // times the reel has played to its end
   var nav = "";      // the last button pressed, numbered so a repeat press is a new value
@@ -67,12 +93,22 @@
     addButtons();
     var v = video();
     if (v) wire(v);
-    else if (!error && broken()) {
-      error = "novideo";
-      if (document.body) document.body.style.visibility = "hidden"; // not Instagram's confusing message (the buttons stay)
+    else if (!error) {
+      var kind = reelKind({ video: false, broken: broken(), ctx: contextText(), loaded: document.readyState === "complete", waited: Date.now() - started });
+      if (kind === "novideo" && document.body) document.body.style.visibility = "hidden"; // not Instagram's confusing message (the buttons stay)
+      if (kind && kind !== "ok") error = kind;
     }
-    else if (!error && Date.now() - started > 12000) error = "novideo"; // this reel can't be shown outside Instagram
   }, 300);
+
+  /** The text of the page's script that carries the reel's details ("contextJSON"), "" while there is none. */
+  function contextText() {
+    var all = document.scripts || [];
+    for (var i = 0; i < all.length; i++) {
+      var t = all[i].textContent || "";
+      if (t.indexOf("contextJSON") >= 0) return t;
+    }
+    return "";
+  }
 
   function stopWatching() {
     stopAt = 0;

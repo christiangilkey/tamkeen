@@ -11,7 +11,7 @@
 import { buzz, esc, h, readClipboard, saveSettings, state as app, toast } from "../app.js";
 import { langInfo, setLang, wordRanges } from "../languages.js";
 import { CARD_SENTENCE_MAX, litParts, litTextHtml, trimSpan, vowelPlaces } from "../cardtext.js";
-import { hasOwnAudio, speakingSeconds, voiceText, voiceTimes } from "../cardvoice.js";
+import { hasOwnAudio, shownSentenceTimes, speakingSeconds, voiceText, voiceTimes } from "../cardvoice.js";
 import { wordReading } from "../lexicon/readings.js";
 import { dictionaries, downloadDictionaries } from "../lexicon/seen.js";
 import { pickedCountry } from "../youtube-home.js";
@@ -53,8 +53,10 @@ export const CARD_ICONS = {
 export function partSeconds(v, part) {
   const times = hasOwnAudio(v) ? v : voiceTimes(v);
   if (part === "word") return times ? (times.end ?? times.start + 1) - times.start + 0.6 : speakingSeconds(voiceText(v).word);
-  return times && times.sent_start != null ? Math.max(0.5, (times.sent_end ?? times.sent_start + 3) - times.sent_start) + 0.6
-    : speakingSeconds(voiceText(v).sentence);
+  if (!times || times.sent_start == null) return speakingSeconds(voiceText(v).sentence);
+  let at = [times.sent_start, times.sent_end ?? times.sent_start + 3];
+  if (times === v) at = shownSentenceTimes(v, at[0], at[1]);  // (its own recording: the part the card shows)
+  return Math.max(0.5, at[1] - at[0]) + 0.6;
 }
 
 // ---------------------------------------------------------------- copying

@@ -49,6 +49,16 @@ export function reelCode(link) {
   return /^[A-Za-z0-9_-]{5,40}$/.test(String(link || "").trim()) ? String(link).trim() : "";
 }
 
+/** Why a reel read from its embed page (reelFromEmbed) can't play in the web app, or "" when it can:
+ *  "music"   a video Instagram plays only on its own site or app (no video file offered: most reels with a song from
+ *            its music library). Not broken: the player says so and offers it on Instagram, and doesn't skip it;
+ *  "novideo" no details at all (removed, private, age-restricted) or not a video: it truly won't play. */
+export function reelTrouble(info) {
+  if (!info || !info.video) return "novideo";
+  if (!info.src) return "music";
+  return "";
+}
+
 /** Read a reel's embed page through the go-between server. */
 export async function reelInfo(code) {
   let res;
@@ -94,8 +104,9 @@ async function fileAnswers(src) {
 export const PLAYER_INFO_SECONDS = 20;
 
 /** The reel player for the shared Reels screen (the same calls as the phone's reel window), with
- *  states {ready, t, d, paused, ends, nav, error, page, why}. `error` is "novideo" only when Instagram's page
- *  for the reel has no video (or its video file is refused); "unreachable" when Instagram, or the go-between
+ *  states {ready, t, d, paused, ends, nav, error, page, why, web}. `error` is "novideo" only when Instagram's page
+ *  for the reel has no video (or its video file is refused twice); "music" when Instagram plays it only on its own
+ *  site or app (reelTrouble); "unreachable" when Instagram, or the go-between
  *  server, couldn't be reached just then (`why` says what happened): that reel is fine, and is tried again, not
  *  skipped (the owner, 2026-12-04, saw "Instagram won't play that reel any more" while his reels played). */
 export function webReelSurface() {
@@ -128,7 +139,7 @@ export function webReelSurface() {
   }
   const tell = () => {
     const s = { ready: !!video && video.readyState >= 1 && !error, t: video ? video.currentTime : 0, d: video && Number.isFinite(video.duration) ? video.duration : 0,
-                paused: !video || video.paused, ends, nav: "", error, page, why };
+                paused: !video || video.paused, ends, nav: "", error, page, why, web: true };
     for (const fn of hearers) fn(s);
   };
   /** Load the reel at `url`; `at` (seconds) carries on from there (a reel whose download broke: see open). */
@@ -164,7 +175,9 @@ export function webReelSurface() {
       clearTimeout(limit);
     }
     if (mine !== turn) return; // another reel was asked for meanwhile
-    if (!info || !info.src) { error = "novideo"; tell(); return; }
+    // (Until 2026-12-14 a music reel was "novideo" here, and the player said "won't play any more" and skipped it.)
+    const trouble = reelTrouble(info);
+    if (trouble) { error = trouble; tell(); return; }
     video.poster = cover || info.thumb || ""; // (Instagram's own still may be refused inside another page)
     video.src = info.src;
     if (at) video.addEventListener("loadedmetadata", () => { if (mine === turn) video.currentTime = Math.min(at, video.duration || at); }, { once: true });
@@ -188,10 +201,12 @@ export function webReelSurface() {
         const mine = checking = turn;
         const code = video.error ? video.error.code : 0;
         const at = video.currentTime || 0;
+        // The first stop of any kind loads the reel again (with a fresh address for its file): a refusal once is
+        // not yet "won't play" (a file address can run out while a reel waits paused).
+        if (!mended) { mended = true; start(address, at); return; }
         const answered = code !== 2 && code !== 3 && await fileAnswers(video.currentSrc || video.getAttribute("src"));
         if (mine !== turn) return;
         if (answered) error = "novideo";
-        else if (!mended) { mended = true; start(address, at); return; }
         else { error = "unreachable"; why = "the video couldn't be downloaded"; }
         tell();
       });

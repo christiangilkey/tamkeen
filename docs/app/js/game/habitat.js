@@ -87,6 +87,7 @@ import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel as lightUpLe
 import { appAway, drew } from "./away.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
 import { floorLight, indoorLight } from "./indoor-ui.js";
+import { markNewSeen, newBadgeHtml } from "../newbadge.js";
 import { DECALS, ORNAMENTS, PROPS, ROOFS, ROOF_EXTRAS, SHEETS, TILE, drawCorners, propFrame, roofRows } from "./battlemap.js";
 import { marketStall } from "./market.js";
 import { VIEW_FILES, drawView, viewLights } from "./roomview.js";
@@ -123,8 +124,10 @@ function holdable(btn, onTap, onHold) {
   btn.addEventListener("click", (e) => { if (held) { held = false; e.preventDefault(); return; } onTap(); });
 }
 
-const tile = (id, pic, word) => `<button type="button" class="hud-tile" id="g-${id}">${icon(pic, 32)}<span class="tile-word">${word}</span>`
-  + `<span class="tile-dot" hidden></span><span class="tile-plus" hidden></span></button>`;
+const tile = (id, pic, word, extra = "") => `<button type="button" class="hud-tile" id="g-${id}">${icon(pic, 32)}<span class="tile-word">${word}</span>`
+  + `<span class="tile-dot" hidden></span><span class="tile-plus" hidden></span>${extra}</button>`;
+/** The Battle tile's "New" badge (prototype "battle_new_badge", newbadge.js): gone once Battle is opened on this device. */
+const BATTLE_NEW = "battle-2026-12";
 
 
 /** How much faster than at first the creature walks, and its walk plays with it so its feet don't skate (the owner:
@@ -165,7 +168,7 @@ export function habitat() {
           <span class="streak-pic">${icon("streak")}</span><b></b></button>`}
       </div>
       <div class="hud-actions hud-tiles">
-        ${tile("battle", "battle", "Battle")}${tile("creatures", "nav_roster", "Creatures")}
+        ${tile("battle", "battle", "Battle", feature("battle_new_badge") ? newBadgeHtml(BATTLE_NEW) : "")}${tile("creatures", "nav_roster", "Creatures")}
         ${feature("market") ? tile("shop", "market", "Market") : tile("shop", "nav_shop", "Shop")}${feature("farm_page") ? tile("garden", "farm/seedstand", "Farming") : tile("garden", "structure/word_sprout_2", "Garden")}
         ${tile("fishing", "fishing", "Fishing")}${tile("words", "words", "Words")}
         <button type="button" class="hud-aq" id="g-aquarium" hidden>
@@ -378,6 +381,7 @@ export function habitat() {
     if (feature("farm_page")) openFarm({ changed: () => paintHud() }); else go("garden");
   };
   $("#g-battle").onclick = () => teleportTo("hall") || openBattleMenu({ changed: () => paintHud(), waiting: online.gifts.length + online.battles });
+  if (feature("battle_new_badge")) $("#g-battle").addEventListener("click", () => markNewSeen(BATTLE_NEW, $("#g-battle"))); // (opened once: the badge goes for good)
   // The aquarium, under the Fishing tile once a fish has been caught: the fish kept in it, swimming. A tap opens the
   // Basket, where fish go in and out. It is drawn again only when what is in the tank has changed.
   let tankShown = null;

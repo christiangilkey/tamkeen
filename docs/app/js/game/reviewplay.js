@@ -501,6 +501,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   let handle = null;
   handle = openReview({
     dock, words: vocab, allWords: vocab, log, playSnippet: player.playSnippet, say,
+    stopAudio: () => { try { player.stop(); } catch { /* nothing playing */ } stopDevice(); },
     onDelete: (v) => { const i = vocab.indexOf(v); if (i >= 0) vocab.splice(i, 1); },
     folders: () => folders,
     setFolder: async (w, uid, on) => { // (as the Vocab page's Folders tool: vocab.js applyFolder)

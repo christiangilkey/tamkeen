@@ -56,6 +56,7 @@ import { icon } from "../icons.js";
 import { appOut } from "../appvolume.js";
 import { cardPicture, pictureTip } from "../components/cardpic.js";
 import { feature } from "../prototype.js";
+import { flipAudioSequence } from "../review/flipaudio.js";
 import { cardTip } from "../components/firsttips.js";
 import { CONTENT_WORDS, moreWordsShown, openMoreWords } from "../review/morewords.js";
 import { practiceAgain, practiceChoices, practiceDeck } from "../review/practice.js";
@@ -213,7 +214,7 @@ async function play(el, frames, options) {
  */
 export function openReview({ words, allWords = words, log, scope = "", playSnippet, say = null, onDelete = () => {},
   folders = () => [], setFolder = async () => false, newFolder = async () => null, onClose = () => {}, extraNew = 0,
-  practice = null, practiceFirst = null,
+  practice = null, practiceFirst = null, stopAudio = () => {},
   dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null, chooseFolder = null }) {
   if (document.querySelector(".rv")) return null;
   // A practice round on now ({title, words}): see review/practice.js. Nothing below sends an answer, moves a memory
@@ -226,6 +227,10 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   let bonus = Math.max(0, Math.floor(Number(extraNew) || 0));
   const goalExtra = bonus;             // (a goal's words are today's own work: they don't roll as extras)
   let autoplay = pref("reviewAutoplay", true);
+  // Then the sentence too, and the time bar waits for both (prototype flip_audio_sequence: review/flipaudio.js).
+  let autoplayBoth = pref("reviewAutoplayBoth", false) === true;
+  const bothOn = () => feature("flip_audio_sequence") && autoplay && autoplayBoth;
+  let listen = null;                  // the word and sentence playing as the card turned: the clocks wait for it
   let timers = timerSettings();        // the time bar on each card, the session clock, a card's time goal
   let speed = speedSettings();         // the bar as a countdown (speed streak) or calm, seconds on the back, boosts
   let record = loadRecord();           // the speed streak, the best ones and the boosts banked (this device)
@@ -249,6 +254,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
         <div class="rv-chips">${NEW_CHOICES.map((n) => `<button type="button" data-n="${n}">${n}</button>`).join("")}</div>
       </div>
       <label class="rv-check"><input type="checkbox" class="rv-auto"> Say the word when the card turns</label>
+      <label class="rv-check rv-auto-both" hidden><input type="checkbox"> Then say the sentence, and start the time bar once both have played</label>
       <div class="rv-timers">
         <h3>Timers</h3>
         <label class="rv-check"><input type="checkbox" class="rv-bar-on"> A time bar on each card</label>
@@ -538,6 +544,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       editing: Boolean(editing),
       typing: Boolean(f && f !== el && el.contains(f) && f.matches(TYPED)),
       flipped,
+      listening: Boolean(listen),
       toolOpen: Boolean(toolPanel && !toolPanel.hidden),
       scrollTop: face.scrollTop,
       lineTop: line ? line.getBoundingClientRect().top - face.getBoundingClientRect().top : Infinity,
@@ -691,10 +698,35 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   // (A page that hands in no `say` plays only cards with a recording of their own.)
   const sayPart = say || ((v, part) => (part === "word" ? playSnippet(v, v.start, v.end ?? v.start + 1)
     : playSnippet(v, v.sent_start, v.sent_end ?? v.sent_start + 3)));
-  const sayWord = (v, quiet) => track(wordSeconds(v), sayPart(v, "word"))
-    .catch((e) => { if (!quiet) toast(e.message, { error: true }); });
-  const saySentence = (v, quiet) => track(sentenceSeconds(v), sayPart(v, "sentence"))
-    .catch((e) => { if (!quiet) toast(e.message, { error: true }); });
+  // (a speaker button, a key or "Say it" ends the word and sentence playing by themselves: the one asked for plays)
+  const sayWord = (v, quiet) => { cutListen(); return track(wordSeconds(v), sayPart(v, "word"))
+    .catch((e) => { if (!quiet) toast(e.message, { error: true }); }); };
+  const saySentence = (v, quiet) => { cutListen(); return track(sentenceSeconds(v), sayPart(v, "sentence"))
+    .catch((e) => { if (!quiet) toast(e.message, { error: true }); }); };
+  /** Play the word, then the sentence, as the card turns (bothOn): started in the tap itself, so Safari on an iPhone
+   * lets it play. The time bar and the card's clock hold until the last one ends (holdFacts listening). */
+  function listenBoth(v) {
+    const parts = [];
+    if (hasWordAudio(v)) parts.push({ part: "word", seconds: wordSeconds(v) });
+    if (hasSentenceAudio(v)) parts.push({ part: "sentence", seconds: sentenceSeconds(v) });
+    if (!parts.length) return false;  // nothing to hear: the time bar runs at once
+    const run = flipAudioSequence({
+      parts,
+      say: (part) => track(part === "word" ? wordSeconds(v) : sentenceSeconds(v), sayPart(v, part)),
+      stop: () => { try { stopAudio(); } catch { /* the page's player is gone */ } },
+      onDone: () => { if (listen === run) { listen = null; if (!closed) watchSide(); } },
+    });
+    listen = run;
+    return true;
+  }
+  /** Stop waiting for the word and sentence (`stop`: and silence them: the card answered, gone or closed). */
+  function cutListen(stop = false) {
+    if (!listen) return;
+    const run = listen;
+    listen = null;
+    run.cancel(stop);
+    if (!closed) watchSide();
+  }
 
   // A notes box is as tall as what is written in it (up to a limit), so nothing hides in a
   // two-line window. (A hidden window measures nothing: the box then keeps its plain height.)
@@ -1003,6 +1035,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   /** Put todo[0] on the table (its back, when an answer has just been taken back). */
   function show(showBack = false) {
+    cutListen(true);  // (the next card never plays over the last one's sentence)
     panel.hidden = true;
     $(".rv-wrap").hidden = false;
     actions.hidden = false;
@@ -1033,16 +1066,18 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     try {
       const v = todo[0];
       SOUND.flip();
+      const listening = bothOn() && listenBoth(v);  // (first, inside the tap: an iPhone plays only what a tap starts)
       if (onTurn) { try { onTurn(v); } catch { /* the game beside the cards must never stop them */ } }
       tilt(0, 0);
       await play(card, [{ transform: "rotateY(0deg)" }, { transform: "rotateY(90deg)" }], { duration: 140, easing: "ease-in" });
       back(v);
       flipped = true;
       flippedAt = Date.now();
+      if (listening) watchSide();  // (held before the back's countdown starts: it waits for the word and sentence)
       startSide();  // (the back has its own time)
       // With a game controller, the highlight starts on the main answer, as on Xbox: A answers Remembered.
       if (padInUse()) highlightOn(actions.querySelector(".rv-yes"));
-      if (autoplay && hasWordAudio(v)) sayWord(v, true);
+      if (!listening && autoplay && hasWordAudio(v)) sayWord(v, true);
       await play(card, [{ transform: "rotateY(-90deg)" }, { transform: "rotateY(0deg)" }], { duration: 260, easing: "cubic-bezier(.2, 1.4, .4, 1)" });
     } finally {
       busy = false;
@@ -1077,6 +1112,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   async function grade(rating, from = "") {
     if (!flipped || busy || !todo.length || hold()) return;
+    cutListen(true);  // (answered: the sentence still to come is not played)
     if (practising) return practiseAnswer(rating, from);
     here();
     if (editing) closeEditor(true);  // (an answer button pressed while a text box was open: the text is kept first)
@@ -1764,6 +1800,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   const drawSettings = () => {
     for (const b of settings.querySelectorAll("[data-n]")) b.classList.toggle("on", Number(b.dataset.n) === perDay);
     $(".rv-auto").checked = autoplay;
+    $(".rv-auto-both").hidden = !feature("flip_audio_sequence") || !autoplay;
+    $(".rv-auto-both input").checked = autoplayBoth;
     $(".rv-bar-on").checked = timers.bar;
     $(".rv-clock-on").checked = timers.clock;
     $(".rv-goal").hidden = !timers.bar;
@@ -1786,7 +1824,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   $(".rv-gear").onclick = () => { settings.hidden = !settings.hidden; drawSettings(); };
   const pickPerDay = (n) => { perDay = n; setNewPerDay(perDay); bonus = goalExtra; drawSettings(); replan(); };
   for (const b of settings.querySelectorAll("[data-n]")) b.onclick = () => pickPerDay(Number(b.dataset.n));
-  $(".rv-auto").onchange = (e) => { autoplay = e.target.checked; setPref("reviewAutoplay", autoplay); };
+  $(".rv-auto").onchange = (e) => { autoplay = e.target.checked; setPref("reviewAutoplay", autoplay); drawSettings(); };
+  $(".rv-auto-both input").onchange = (e) => { autoplayBoth = e.target.checked; setPref("reviewAutoplayBoth", autoplayBoth); };
   // The timers' settings take effect on the card on the table at once.
   const changeTimer = (name, value) => { setTimer(name, value); timers = timerSettings(); drawSettings(); startBar(); tick(); };
   $(".rv-bar-on").onchange = (e) => changeTimer("bar", e.target.checked);
@@ -1948,6 +1987,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   let closed = false;
   function close(byHistory = false) {
     if (closed) return;
+    cutListen(true);
     if (editing) closeEditor(true);  // (the phone's back button with a text box open: what was typed is kept)
     closed = true;
     clearChips();
