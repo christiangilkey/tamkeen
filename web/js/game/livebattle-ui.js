@@ -182,11 +182,11 @@ export function runLiveBattle(setup, vocab) {
   // It plays on by itself: the question closes as quickly as it always did. Game sound off: not said.
   const player = snippetPlayer();
   const sayCard = cardSayer(player.playSnippet, { popup: false }); // (never a popup over the play: voiceplay.js)
-  const sayAnswer = (q) => {
+  const sayAnswer = (q, wrong = false) => {
     const s = appState.status && appState.status.settings;
     if (s && s.game_sound === false) return;
     const v = words.find((w) => String(w.uid || w.id) === q.uid);
-    if (v) sayCard(v, answerPart(v, game)).catch(() => {}); // (the word, or its sentence: answersay.js)
+    if (v) sayCard(v, answerPart(v, game, { wrong })).catch(() => {}); // (the word, or its sentence: answersay.js; a wrong pick, the sentence with miss_sentence)
   };
   const ask = () => {
     const q = pickQuestion(game, words, Math.random, new Date(), asked, dict);
@@ -2073,7 +2073,7 @@ export function runLiveBattle(setup, vocab) {
     const rival = !!(ans && ans.rival) || missed; // the rival answered first: the right answer is shown and said, nothing is marked
     const plain = !!(ans && (ans.plain || ans.waiting)); // (ranked) only how my own answer went: the race is settled elsewhere
     const correct = choice !== null && choice === q.answer;
-    if (choice !== null || rival) sayAnswer(q);
+    if (choice !== null || rival) sayAnswer(q, choice !== null && !correct); // (my own pick was wrong: prototype miss_sentence says the right word's sentence)
     for (const btn of quizButtons) btn.disabled = true;
     quizButtons[q.answer]?.classList.add("right");
     if (choice !== null && !correct) quizButtons[choice]?.classList.add("wrong");

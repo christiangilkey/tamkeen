@@ -40,10 +40,18 @@ export function hasSentence(v) {
   return !!voiceText(v).sentence;
 }
 
-/** The part of card `v` to say after its question is answered: "sentence" when the switch is on and the card has
- * one to say, else "word". */
-export function answerPart(v, state) {
-  return sentencesOn(state) && hasSentence(v) ? "sentence" : "word";
+/** The sentence after a wrong answer only (prototype "miss_sentence"; the owner, 2026-12-13, from an Adventure battle:
+ * "after you get the wrong answer, it should play the correct one, but as a full sentence. If you get the right answer,
+ * it just plays the word"). No switch: the prototype alone. The battles ask with `{ wrong }` (livebattle-ui.js). */
+export function missSentencesOn() {
+  return feature("miss_sentence");
+}
+
+/** The part of card `v` to say after its question is answered: "sentence" when the switch is on, or (prototype
+ * miss_sentence) when the learner's own choice was wrong (`opts.wrong`), and the card has one to say; else "word". */
+export function answerPart(v, state, opts = {}) {
+  const want = sentencesOn(state) || (!!(opts && opts.wrong) && missSentencesOn());
+  return want && hasSentence(v) ? "sentence" : "word";
 }
 
 /** The switch, for the Game words box (battle-ui.js openWordChoice). `save()` keeps the game. Nothing (an empty

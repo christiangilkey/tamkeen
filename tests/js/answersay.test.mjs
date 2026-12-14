@@ -110,3 +110,30 @@ test("the switch is the app's own (the word popup's pill with its sliding knob),
   assert.match(css, /\.ans-say-on:checked \+ \.ans-say-track::after \{ inset-inline-start: 22px; \}/, "the knob slides across (the other way right to left)");
   assert.match(css, /\.ans-say-on:focus-visible \+ \.ans-say-track \{ outline:/, "a controller or keyboard sees where it is");
 });
+
+// "The right word in its sentence after a wrong answer" (prototype miss_sentence; the owner, 2026-12-13, from an
+// Adventure battle): a wrong pick says the right word's sentence, a right one the word alone.
+test("miss_sentence: a wrong pick says the sentence, a right one the word; nothing new without the prototype", () => {
+  const game = {}; // (the switch never touched)
+  proto.setPrototype(false);
+  assert.equal(answerPart(courseCard, game, { wrong: true }), "word", "the prototype off: as before");
+  proto.setPrototype(true);
+  assert.equal(answerPart(courseCard, game, { wrong: true }), "sentence");
+  assert.equal(answerPart(episodeCard, game, { wrong: true }), "sentence");
+  assert.equal(answerPart(textOnly, game, { wrong: true }), "sentence", "no audio yet: the sentence is read");
+  assert.equal(answerPart(courseCard, game, { wrong: false }), "word", "right: the word alone");
+  assert.equal(answerPart(courseCard, game), "word", "no verdict given (the pond, the farm): the word");
+  assert.equal(answerPart(bare, game, { wrong: true }), "word", "no sentence: the word alone");
+  assert.equal(answerPart(episodeNoPlace, game, { wrong: true }), "word", "a recording without the sentence's place: the word");
+  assert.equal(answerPart(courseCard, null, { wrong: true }), "sentence");
+  assert.equal(answerPart(courseCard, { say: { part: "sentence" } }, { wrong: false }), "sentence", "the Game words switch still says every answer in a sentence");
+  proto.setPrototype(false);
+  assert.equal(proto.PROTOTYPES.miss_sentence.released, false);
+});
+
+test("miss_sentence: every battle (livebattle-ui.js) says a wrong pick's answer with { wrong }, without waiting", () => {
+  const src = read("web/js/game/livebattle-ui.js");
+  assert.match(src, /sayCard\(v, answerPart\(v, game, \{ wrong \}\)\)\.catch\(\(\) => \{\}\)/, "fire and forget, as the word");
+  assert.match(src, /if \(choice !== null \|\| rival\) sayAnswer\(q, choice !== null && !correct\);/);
+  assert.match(src, /s\.game_sound === false\) return;/, "game sound off: nothing said");
+});
