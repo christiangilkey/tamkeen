@@ -83,7 +83,7 @@ Rules every brief must keep (the asset chat says so if one doesn't):
 
 | Area | Foes (adv-foes) | Ground, props, landmark, hazard, effects (adv-areas) |
 |---|---|---|
-| Ember springs | done (f81decae4, helper chat): cinder_newt, ember_tick, vent_toad (brief 2) | drawing (helper chat, areas brief 2: ground, props, effects, decal, then the 3 secret entrances) |
+| Ember springs | done (f81decae4, helper chat): cinder_newt, ember_tick, vent_toad (brief 2) | done (helper chat: 3e2ca685e, 9e08accdf, 672ef8321; wired in by the areas chat, b71e6f33c) |
 | Stormwatch tarn | waiting: static_sprite, storm_ram, tower_rook (brief 3) | waiting (areas brief 3) |
 | Crystal grotto | waiting: geode_beetle, glow_bat, crystal_lurker, quill_knight, Geode warden 96 px (briefs 4, 9) | waiting (areas brief 4) |
 | Mistmere | waiting: lure_wisp, bog_maw, moon_moth (brief 5) | waiting (areas brief 5) |
@@ -103,6 +103,10 @@ Shared pieces (areas brief, last section): shrines and places, the doors and the
 Other shared pieces that come with the area that first needs them: shrines and places,
 doors, secrets and puzzle props, the Collector's skins, the effects strips (ADVENTURE-PLAN.md section 9).
 Story art from lore-words only if a story moment needs a picture.
+
+Waystone platform (the owner, 2026-12-13): options A/B/C drawn as plans (waystone_base.py), waiting on his pick
+(decision-pictures/waystone-platform.png). Letter capsule (items team): done (a0ae8cb80).
+The Word Collector's look: waiting on the owner (decision-pictures/adv-word-collector-look.png).
 
 Lantern Cove livelier ideas A to M (owner Decision 5, 2026-12-12): brief received (notes folder cove-life-art-brief.md), drawing in this chat in the order A, E, F, H, then C, G, I, K, L: waterwheel, laundry, gull, fisher pose, Muffle with a basket, child Muffle, fish stall, hen, cat, lantern string, bell post. Done: A waterwheel (94ddc1c10), E gull (d16741d9f), F shore fisher (acc754397), H basket Muffle + child1 + child2 (395b3dd1c), C laundry 3 frames (e3e7af91f; cove chat wires the sway), G fish stall (504913591), I hen + cat (d7462f169), K lantern string (f45914007), L bell post (bc779950a). All drawn and wired in behind cove_life by the cove chat (95fec05af, 61f47d2c6, 5067ef19f).
 
