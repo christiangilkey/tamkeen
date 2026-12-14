@@ -803,7 +803,7 @@ dungeon theme) with 1-3 chests, sometimes an elite guarding them. The clock keep
 - Art for secrets is in section 9.
 
 ### 7.2 Playing together (owner, 2026-12-10: "your friends and or guild can join")
-(The owner chose to build it next, 2026-12-13: the full plan is game/ADVENTURE-COOP-PLAN.md, which wins where they differ.)
+(Shelved by the owner, 2026-12-13: "raids will be the multiplayer thing"; Adventure stays solo. The plan written that day, game/ADVENTURE-COOP-PLAN.md, is kept as a record.)
 - **Who.** Friends and guild-mates join a run as they join raids: one opens, the others join while it gathers. Size:
   **up to 4 players**, like Risk of Rain 2 (the owner chose it, decision 13).
 - **How it's built.** The raid's own link (`partylive.js`): the opener's device runs the run, the others send their
@@ -1096,4 +1096,4 @@ The owner first asked (2026-12-13): "chest should take 10 cards to open … a wa
 | `adv-run-length.png` | A run now asks about 240 cards, about 43 real minutes (was about 52 and 21): A keep / B fewer chests / C a short-run option | **A**: keep 10 cards everywhere. Chests stay optional, so a player can still run shorter |
 | `adv-boss-crowd.png` (the foes team's) | Foes during a boss fight | **B**: no new foes once a boss wakes; the ones already there stay. Already so since phase 1 (the director spends only while exploring); `tests/js/advbosscrowd.test.mjs` keeps it |
 | `adv-run-difficulty.png` (the foes team's) | Difficulty after the boss fix (71739bc6a) | **A**: keep it as it is |
-| `adv-next-build.png` | What to build next: A the Collector's skins / B the camp / C "Go deeper" / D play together | open (2026-12-13) |
+| `adv-next-build.png` | What to build next: A the Collector's skins / B the camp / C "Go deeper" / D play together | **D**, then shelved the same day: "raids will be the multiplayer thing" |

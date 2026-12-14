@@ -1,5 +1,9 @@
 # Adventure co-op: the plan (2026-12-13, planning only, no code yet)
 
+> **SHELVED (the owner, 2026-12-13): "raids will be the multiplayer thing."** Adventure stays a solo mode. Nothing
+> here was built: no `adv_coop` flag, no code, and `supabase/v32-adventure-coop.sql` was never written (number 32 is
+> free again). Kept only as a record of the idea.
+
 The owner chose it on 2026-12-13 (`adv-next-build.png`, **D**): "play together", friends and guild-mates join your run,
 **up to 4** (decision 13 A). This builds on the plan's section 7.2 (game/ADVENTURE-PLAN.md) and on the live raids
 (`partylive.js`, `raidsync.js`, `supabase/v23-raid-live.sql`), which already do "several devices, one battle".
