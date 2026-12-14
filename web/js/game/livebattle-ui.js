@@ -787,7 +787,11 @@ export function runLiveBattle(setup, vocab) {
     const kk = sky.indoor ? 0.45 : k, rr = sky.indoor ? 0.8 : 1;
     const lamps = kk > 0 ? ARENA_LIGHTS.map(([x, y, r, a, gy, rgb]) => [x, y, r * rr, a * kk, gy, rgb]) : [];
     const own = share > 0.05 ? ["me", "foe"].filter((sd) => !v[sd].fainted).map((sd) => [v[sd].x, v[sd].y - 12, 34, 0.5 * share, undefined, [255, 240, 220]]) : [];
-    lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own], share, rain: sky.rain, now, calm: calm(), lv,
+    // a raid trick's lit lanterns, and the Marid's bottle as it seals, light the ground round them like the torches (raid_variants)
+    const glow = Math.max(kk, share), bt = v.raid && v.raid.bottle;
+    const props = RAID && glow > 0.05 ? (v.stones || []).flatMap((st) => st.kind === "lanterns" && st.lit ? [[st.x, st.y - 22, 46, 0.9 * glow, undefined, [255, 214, 140]]]
+      : st.kind === "bottle" && bt && bt.n ? [[st.x, st.y - 14, 26 + 20 * Math.min(1, bt.n / Math.max(1, bt.need)), 0.8 * glow, undefined, [120, 240, 210]]] : []) : [];
+    lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own, ...props], share, rain: sky.rain, now, calm: calm(), lv,
       ambient: sky.ambient || null, leafMode: LEAFY.has(map.theme) ? "all" : "none", pop: false }); // (no "pop" or glow pass in a battle: its canvas can be the screen's own pixels, four times the village's)
     if (map.light === "warm") { ctx.fillStyle = LIGHT.warm; ctx.fillRect(ox, oy, viewport.w, viewport.h); } // (the volcano's glow)
     if (sky.rain) rainShade(ctx, ox, oy, viewport.w, viewport.h);
