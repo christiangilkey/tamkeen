@@ -1,0 +1,72 @@
+# v0.95.0 release: the What's new lines, and the raid bosses' moods, attacks, colours and half-health tricks (prototype raid_variants).
+8e2609a9	Em cada raide o chefe chega com um humor, mostrado ao lado do nome: Fúria, Gelo, Enxame, Eco, Sombra ou Inquietude. De vez em quando ele está calmo. Alguns chefes também chegam em cores novas.
+64b2a212	Perseguidor
+af414ec4	Um pequeno perseguidor do chefe vai atrás de cada jogador. Não pare de se mover.
+57048b33	Névoa Eco
+b670536a	A névoa cai sobre todos, e depois de novo onde cada um de vocês pisou. Não pare de se mover.
+a02c93dd	Névoa Envolvente
+b5c6fe3b	A névoa se fecha de todos os lados e fica por um momento. Vá para o meio livre e fique lá.
+b1f1770d	Raio em Cadeia
+e45f2dc5	O raio salta entre jogadores que estão perto uns dos outros. Espalhem-se.
+55c9af34	Refluxo da Garrafa
+ba63d1a1	A tempestade volta para a garrafa num anel que se fecha. Passe pela abertura.
+ae4fc158	Muralha da Lanterna
+7b3c5827	Uma muralha de fogo atravessa a arena e queima por um tempo. Saia dela e não passe por ela.
+f17596c0	Pilares de Chamas
+ff36fd87	Pilares de fogo irrompem por toda parte e queimam por um momento. Encontre uma brecha e fique longe.
+661ec89c	Rede de Raízes
+794e2712	Raízes irrompem em volta de todos e ficam por um momento. Não entre nelas.
+9d88b55b	Chamado Sussurrado
+e9e2c61b	Ele sussurra e chama todos para perto: só bem ao lado dele é seguro. Corra até ele.
+432638f5	Troca de Metade
+d6c176e5	Ele salta para o seu outro lado, e a metade de névoa dele explode onde ele estava. Saia dos dois círculos.
+959faf7e	Passo Sombrio
+ef2b6934	A sombra de cada jogador cai onde ele estava um momento antes, três vezes. Não pare de se mover.
+89e08251	Fúria
+44f64980	Fúria: {0} ataca mais cedo, mas tem menos saúde.
+aa8d8d97	Gelo
+b5188179	Gelo: {0} se move devagar, mas os ataques batem mais forte.
+dadf5420	Enxame
+85e1b8fc	Enxame: de vez em quando {0} solta pequenos perseguidores atrás de todos.
+6c5da2cc	Eco
+602472e1	Eco: {0} faz alguns ataques caírem uma segunda vez no mesmo lugar.
+dad3a228	Sombra
+6912b4df	Sombra: {0} deixa a arena escura, e você só enxerga à sua volta.
+9be80c7a	Inquietude
+c60851f3	Inquietude: de vez em quando {0} salta para um lugar novo.
+980bcb5f	Garrafa da noite
+fc5cae82	Chama azul
+09914a0f	Chama fantasma
+3568c749	Luar
+22e18c2f	Espinho de rosa
+b1ce4cc3	Cinzas
+c5ade54a	Afogado
+563c40f8	Na metade da saúde, a névoa protege o chefe: nada o fere. Siga a seta dourada até as pedras das palavras em volta dele e responda uma palavra em cada uma. Quando as quatro estiverem acesas, o escudo se quebra e o chefe fica atordoado.
+b484cbb1	O fogo protege {0}: acendam as três lanternas ao mesmo tempo!
+862c630f	Acender a lanterna
+0ea74ab6	A lanterna se acende!
+241d4f5c	Lanterna acesa!
+b3d62e7f	O fogo o protege
+c7783585	Uma lanterna se apaga
+ce1ff736	Na metade da saúde, o Ifrit se esconde atrás do fogo. Há três lanternas em volta dele: uma resposta certa perto de uma a acende, mas só por um tempo. Acendam as três ao mesmo tempo e o fogo se rompe.
+552bc0ed	{0} se esconde na garrafa: respondam juntos para lacrá-la!
+54b0ffe7	Lacrar a garrafa
+69db2d34	A rolha afunda!
+2f8288a3	A garrafa o protege
+c0572172	Devagar demais: a garrafa explode!
+5a621397	Na metade da saúde, o Marid se esconde na garrafa. Fiquem perto da garrafa e respondam palavras, todos juntos: respostas certas suficientes a tempo a lacram, e o Marid fica atordoado. Devagar demais, e uma tempestade escapa.
+701cbf8a	{0} esconde a voz numa de três sombras: encontre a verdadeira!
+3a5f7672	É esta a verdadeira?
+55987953	Resposta certa!
+26581f7d	Não é esta!
+a25afce1	As sombras a protegem
+5eede536	Na metade da saúde, a Si'lat esconde a voz numa de três sombras. Responda uma palavra perto de uma sombra para ver se é a verdadeira. Encontre-a e a Si'lat fica atordoada.
+09e11885	{0} se divide em dois: acendam as duas metades ao mesmo tempo!
+c5c09991	Acender esta metade
+b515ff8a	Esta metade se acende!
+b77b7e4d	Metade acesa!
+d32868e4	As metades o protegem
+2a90c73c	Uma metade se apaga
+c336aa11	Na metade da saúde, o Nasnas se divide em duas metades, bem longe uma da outra. Uma resposta certa perto de uma metade a acende por um tempo: acendam as duas ao mesmo tempo e o Nasnas fica atordoado. Separem-se, se puderem!
+8ba2d4d5	Aventura: guardiões em cerca de um minuto, baús e a Pedra do Caminho pedem 10 cartões, e cápsulas de letras no lugar das cartas de dica
+59412a27	Um toque abre o X da batalha e os botões do mapa, a estrada do norte abre com 1.000 palavras, e um início travado se resolve sozinho

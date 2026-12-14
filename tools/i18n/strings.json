@@ -18640,8 +18640,18 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "ceb17d33",
+  "k": "Uncover the Muffle cart · {0} letters + {1} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "6165deb1",
   "k": "Choose at the word shrine",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "8db47a13",
+  "k": "Choose your relic",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -18660,6 +18670,11 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "d2890c7b",
+  "k": "Open the cloaked chest · {0} letters + {1} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "0786c7f4",
   "k": "Light the word stone · 1 card",
   "f": "web/js/game/advchests-ui.js"
@@ -18667,6 +18682,21 @@
  {
   "id": "1bde38ac",
   "k": "Light the lantern · 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "2e5152de",
+  "k": "Open the letter capsule · 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "96f9d48c",
+  "k": "Answer at the Fog altar · 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "d93d21a3",
+  "k": "Open the cracked jar · 1 card",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -18705,6 +18735,11 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "31134f14",
+  "k": "Open the satchel · {0} letters + {1} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "c899fda6",
   "k": "The shield is up: answer {0} cards to open the big chest.",
   "f": "web/js/game/advchests-ui.js"
@@ -18720,8 +18755,18 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "458b73e2",
+  "k": "The shield is up: answer {0} cards to uncover the cart.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "f8a4eb06",
   "k": "The shield is up: answer a card to open the cloaked chest.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "7795a618",
+  "k": "The shield is up: answer {0} cards to open the cloaked chest.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -18740,6 +18785,21 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "c78efc54",
+  "k": "The shield is up: answer a card to open the capsule.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "e38f78b9",
+  "k": "The shield is up: answer a card at the Fog altar.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "4856514e",
+  "k": "The shield is up: answer a card to open the cracked jar.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "1faad2eb",
   "k": "The shield is up: answer {0} cards to break the seals.",
   "f": "web/js/game/advchests-ui.js"
@@ -18747,6 +18807,11 @@
  {
   "id": "8eeb2be3",
   "k": "The shield is up: answer a card to open the satchel.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "044d82d0",
+  "k": "The shield is up: answer {0} cards to open the satchel.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -18765,8 +18830,18 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "c9c7ff1c",
+  "k": "Muffle cart: answer {0} cards",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "6a0149a8",
   "k": "Cloaked chest: answer a card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "9a4630cc",
+  "k": "Cloaked chest: answer {0} cards",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -18785,6 +18860,21 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "fb2a6e06",
+  "k": "Letter capsule: answer a card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "855c952b",
+  "k": "Fog altar: answer a card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "2e6651e6",
+  "k": "Cracked jar: answer a card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "ddc2ec18",
   "k": "Answer {0} cards to break the seals.",
   "f": "web/js/game/advchests-ui.js"
@@ -18792,6 +18882,11 @@
  {
   "id": "ea6abcce",
   "k": "Satchel: answer a card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "5e7978af",
+  "k": "Satchel: answer {0} cards",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -18827,6 +18922,21 @@
  {
   "id": "6d152e62",
   "k": "Lantern: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "17f2458f",
+  "k": "Letter capsule: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "9a8602ca",
+  "k": "Fog altar: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "f0737de5",
+  "k": "Cracked jar: {0} of {1}",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -18875,8 +18985,23 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "b22f34b0",
+  "k": "The capsule pops open: +{0} loose letters.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "9b68032b",
+  "k": "The guardian leaves something behind.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "e3d9ba43",
   "k": "The shrine lights up three gifts: take one.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "1dc23fc2",
+  "k": "A relic! You can carry only one: keep one.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -18890,6 +19015,11 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "2a60f6aa",
+  "k": "Keep one relic",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "b41e9493",
   "k": "The Muffle cart: take one",
   "f": "web/js/game/advchests-ui.js"
@@ -18897,91 +19027,6 @@
  {
   "id": "178b8c8d",
   "k": "Tap the one you want: you can take only one.",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "2e5152de",
-  "k": "Open the letter capsule · 1 card",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "96f9d48c",
-  "k": "Answer at the Fog altar · 1 card",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "d93d21a3",
-  "k": "Open the cracked jar · 1 card",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "e38f78b9",
-  "k": "The shield is up: answer a card at the Fog altar.",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "4856514e",
-  "k": "The shield is up: answer a card to open the cracked jar.",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "855c952b",
-  "k": "Fog altar: answer a card",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "2e6651e6",
-  "k": "Cracked jar: answer a card",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "9a8602ca",
-  "k": "Fog altar: {0} of {1}",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "f0737de5",
-  "k": "Cracked jar: {0} of {1}",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "9b68032b",
-  "k": "The guardian leaves something behind.",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "8db47a13",
-  "k": "Choose your relic",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "1dc23fc2",
-  "k": "A relic! You can carry only one: keep one.",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "2a60f6aa",
-  "k": "Keep one relic",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "c78efc54",
-  "k": "The shield is up: answer a card to open the capsule.",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "fb2a6e06",
-  "k": "Letter capsule: answer a card",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "17f2458f",
-  "k": "Letter capsule: {0} of {1}",
-  "f": "web/js/game/advchests-ui.js"
- },
- {
-  "id": "b22f34b0",
-  "k": "The capsule pops open: +{0} loose letters.",
   "f": "web/js/game/advchests-ui.js"
  },
  {
@@ -19157,6 +19202,16 @@
  {
   "id": "95686558",
   "k": "New run",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "625330d9",
+  "k": "You beat the Word Collector: choose a skin for your creatures in their colourings.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "230595f7",
+  "k": "A new skin for your creatures: {0}. Put it on in their colourings.",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -20845,21 +20900,6 @@
   "f": "web/js/game/advitems.js"
  },
  {
-  "id": "822a54fc",
-  "k": "Bright button",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "8983e64a",
-  "k": "Beaten foes sometimes drop an item",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "f0abe2b7",
-  "k": "Off Bo's herald coat. Magpies follow it anywhere.",
-  "f": "web/js/game/advitems.js"
- },
- {
   "id": "6315bbc6",
   "k": "Echo bell",
   "f": "web/js/game/advitems.js"
@@ -21045,6 +21085,21 @@
   "f": "web/js/game/advitems.js"
  },
  {
+  "id": "822a54fc",
+  "k": "Bright button",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "8983e64a",
+  "k": "Beaten foes sometimes drop an item",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "f0abe2b7",
+  "k": "Off Bo's herald coat. Magpies follow it anywhere.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
   "id": "f264ab48",
   "k": "Static coil",
   "f": "web/js/game/advitems.js"
@@ -21062,6 +21117,41 @@
  {
   "id": "edbe60ad",
   "k": "A spring from the fort's signal horn. It still crackles.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "7c7c1555",
+  "k": "Full stop",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "70505cdf",
+  "k": "A chance on hit to stun the foe for 1.2 s; guardians half as long",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "9dd2f996",
+  "k": "The last mark in Tuck's ledger. Whatever it lands on, stops.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "f869881f",
+  "k": "Jumbled letters",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "e1abcf99",
+  "k": "8% chance on hit to muddle the foe for 2.5 s: it wanders, or attacks another foe",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "e876bc48",
+  "k": "+1 s a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "e73b79be",
+  "k": "Letters shaken loose from a word. Read them and you forget where you were going.",
   "f": "web/js/game/advitems.js"
  },
  {
@@ -21622,41 +21712,6 @@
  {
   "id": "6867e600",
   "k": "Relic",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "7c7c1555",
-  "k": "Full stop",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "70505cdf",
-  "k": "A chance on hit to stun the foe for 1.2 s; guardians half as long",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "9dd2f996",
-  "k": "The last mark in Tuck's ledger. Whatever it lands on, stops.",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "f869881f",
-  "k": "Jumbled letters",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "e1abcf99",
-  "k": "8% chance on hit to muddle the foe for 2.5 s: it wanders, or attacks another foe",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "e876bc48",
-  "k": "+1 s a copy",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "e73b79be",
-  "k": "Letters shaken loose from a word. Read them and you forget where you were going.",
   "f": "web/js/game/advitems.js"
  },
  {
@@ -25197,6 +25252,61 @@
  {
   "id": "e4ea37eb",
   "k": "trailed by echoes of every voice it heard",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "af4dc7a7",
+  "k": "Inkbound",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "b094aeed",
+  "k": "Beat the Word Collector in Adventure",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "ba5941b2",
+  "k": "ink-black, with the letters of your language drifting off it like sparks",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "6a35be01",
+  "k": "Jarlight",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "5fcaaf57",
+  "k": "glassy, with a freed word's glow pulsing slowly inside",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "47002c64",
+  "k": "Unwritten",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "157a35b6",
+  "k": "page-white, with gold letters writing themselves across it",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "5d3d8042",
+  "k": "Fogwalker",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "97e45eba",
+  "k": "violet mist trailing every step, its eyes glowing teal",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "2fc5557f",
+  "k": "Collector's seal",
+  "f": "web/js/game/data.js"
+ },
+ {
+  "id": "2af2e89d",
+  "k": "marked with the Archive's wax seal: a run won",
   "f": "web/js/game/data.js"
  },
  {
@@ -31375,11 +31485,6 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "7f63e8d1",
-  "k": "Word stone",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
   "id": "c969f4dc",
   "k": "Dodge {0}: answer right for half the hit",
   "f": "web/js/game/livebattle-ui.js"
@@ -31392,11 +31497,6 @@
  {
   "id": "3df57032",
   "k": "Your rival",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "535b7f87",
-  "k": "Light the stone",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -31490,11 +31590,6 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "872b8533",
-  "k": "The stone lights up!",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
   "id": "7b6c5e37",
   "k": "Too slow: try again in a moment",
   "f": "web/js/game/livebattle-ui.js"
@@ -31550,28 +31645,13 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "624b223c",
-  "k": "The fog shields {0}: light the word stones!",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
   "id": "a8066022",
   "k": "the boss",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "5c3765f0",
-  "k": "Stone lit!",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
   "id": "5e09bcf7",
   "k": "The shield breaks: {0} is stunned!",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
-  "id": "b5873c5c",
-  "k": "The fog shields it",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -33060,6 +33140,11 @@
   "f": "web/js/game/raid-ui.js"
  },
  {
+  "id": "8e2609a9",
+  "k": "Each raid the boss comes in a mood, shown beside its name: Enraged, Frostbound, Swarming, Echoing, Shrouded or Restless. Now and then it is calm. Some bosses also come in new colours.",
+  "f": "web/js/game/raid-ui.js"
+ },
+ {
   "id": "c077c448",
   "k": "If someone's connection drops, the boss loses their share of its health; back within 30 seconds, they rejoin.",
   "f": "web/js/game/raid-ui.js"
@@ -33430,9 +33515,374 @@
   "f": "web/js/game/raid.js"
  },
  {
+  "id": "64b2a212",
+  "k": "Chaser",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "af414ec4",
+  "k": "A little chaser of the boss's comes after each player. Keep moving.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "57048b33",
+  "k": "Echo Fog",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "b670536a",
+  "k": "Fog lands on everyone, then again where each of you stepped. Keep moving.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "a02c93dd",
+  "k": "Closing Fog",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "b5c6fe3b",
+  "k": "The fog closes in from every side and stays a moment. Get into the clear middle and stay there.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "b1f1770d",
+  "k": "Chain Lightning",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "e45f2dc5",
+  "k": "Lightning jumps between players who stand close together. Spread out.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "55c9af34",
+  "k": "Bottle Undertow",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "ba63d1a1",
+  "k": "The storm draws back into the bottle in a closing ring. Step through its gap.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "ae4fc158",
+  "k": "Lantern Wall",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "7b3c5827",
+  "k": "A wall of fire across the arena that burns for a while. Step off it and don't walk through.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "f17596c0",
+  "k": "Flame Pillars",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "ff36fd87",
+  "k": "Pillars of fire burst up all over and keep burning a moment. Find a gap and keep clear.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "661ec89c",
+  "k": "Root Net",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "794e2712",
+  "k": "Roots burst up round everyone and stay a moment. Don't step into them.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "9d88b55b",
+  "k": "Whisper Lure",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "e9e2c61b",
+  "k": "It whispers everyone close: only right beside it is safe. Run to it.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "432638f5",
+  "k": "Half Swap",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "d6c176e5",
+  "k": "It leaps to your far side, and its fog half bursts where it stood. Move off both circles.",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "959faf7e",
+  "k": "Shadow Step",
+  "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "ef2b6934",
+  "k": "Each player's shadow lands where they were a moment ago, three times. Keep moving.",
+  "f": "web/js/game/raid.js"
+ },
+ {
   "id": "2b14c119",
   "k": "word, speech",
   "f": "web/js/game/raid.js"
+ },
+ {
+  "id": "89e08251",
+  "k": "Enraged",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "44f64980",
+  "k": "{0} is Enraged: it attacks sooner, but has less health.",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "aa8d8d97",
+  "k": "Frostbound",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "b5188179",
+  "k": "{0} is Frostbound: it is slow, but its attacks hit harder.",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "dadf5420",
+  "k": "Swarming",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "85e1b8fc",
+  "k": "{0} is Swarming: little chasers come after everyone now and then.",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "6c5da2cc",
+  "k": "Echoing",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "602472e1",
+  "k": "{0} is Echoing: some attacks land a second time on the same spot.",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "dad3a228",
+  "k": "Shrouded",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "6912b4df",
+  "k": "{0} is Shrouded: the arena is dark, and you see only round you.",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "9be80c7a",
+  "k": "Restless",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "c60851f3",
+  "k": "{0} is Restless: it jumps to a new spot now and then.",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "980bcb5f",
+  "k": "Night bottle",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "fc5cae82",
+  "k": "Blue flame",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "09914a0f",
+  "k": "Ghost flame",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "3568c749",
+  "k": "Moonlit",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "22e18c2f",
+  "k": "Rose thorn",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "b1ce4cc3",
+  "k": "Ashen",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "c5ade54a",
+  "k": "Drowned",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "624b223c",
+  "k": "The fog shields {0}: light the word stones!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "535b7f87",
+  "k": "Light the stone",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "872b8533",
+  "k": "The stone lights up!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "5c3765f0",
+  "k": "Stone lit!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "b5873c5c",
+  "k": "The fog shields it",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "563c40f8",
+  "k": "At half its health the fog shields the boss: nothing hurts it. Follow the gold arrow to the word stones round it and answer a word at each. When all four are lit, the shield breaks and the boss is stunned.",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "b484cbb1",
+  "k": "Fire shields {0}: light all three lanterns at once!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "862c630f",
+  "k": "Light the lantern",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "0ea74ab6",
+  "k": "The lantern lights up!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "241d4f5c",
+  "k": "Lantern lit!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "b3d62e7f",
+  "k": "The fire shields it",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "c7783585",
+  "k": "A lantern goes out",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "ce1ff736",
+  "k": "At half its health the Ifrit hides behind fire. Three lanterns stand round it: a right answer by one lights it, but only for a while. Light all three at once and the fire breaks.",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "552bc0ed",
+  "k": "{0} hides in its bottle: answer together to seal it!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "54b0ffe7",
+  "k": "Seal the bottle",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "69db2d34",
+  "k": "The cork sinks in!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "2f8288a3",
+  "k": "The bottle shields it",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "c0572172",
+  "k": "Too slow: the bottle bursts!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "5a621397",
+  "k": "At half its health the Marid hides in its bottle. Stand by the bottle and answer words, everyone together: enough right answers in time seal it, and the Marid is stunned. Too slow, and a storm bursts out.",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "701cbf8a",
+  "k": "{0} hides its voice in one of three shadows: find the real one!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "3a5f7672",
+  "k": "Is this the real one?",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "55987953",
+  "k": "Right answer!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "26581f7d",
+  "k": "Not this one!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "a25afce1",
+  "k": "Its shadows shield it",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "5eede536",
+  "k": "At half its health the Si'lat hides its voice in one of three shadows. Answer a word by a shadow to see whether it is the real one. Find it and the Si'lat is stunned.",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "09e11885",
+  "k": "{0} splits in two: light both halves at once!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "c5c09991",
+  "k": "Light this half",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "b515ff8a",
+  "k": "This half lights up!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "b77b7e4d",
+  "k": "Half lit!",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "d32868e4",
+  "k": "Its halves shield it",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "2a90c73c",
+  "k": "A half goes dark",
+  "f": "web/js/game/raidvariants.js"
+ },
+ {
+  "id": "c336aa11",
+  "k": "At half its health the Nasnas splits in two, far apart. A right answer by a half lights it for a while: light both at once and the Nasnas is stunned. Split up if you can!",
+  "f": "web/js/game/raidvariants.js"
  },
  {
   "id": "c21ef301",
@@ -33753,6 +34203,11 @@
   "id": "b8ba9414",
   "k": "Practice round: nothing is due, so these are your chosen words. Nothing is caught.",
   "f": "web/js/game/reviewplay.js"
+ },
+ {
+  "id": "d43b3e43",
+  "k": "Yours to choose: you beat the Word Collector",
+  "f": "web/js/game/rules.js"
  },
  {
   "id": "5eb43479",
@@ -44433,6 +44888,16 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "8ba2d4d5",
+  "k": "Adventure: guardians in about a minute, chests and the Waystone take 10 cards, and letter capsules instead of hint cards",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "59412a27",
+  "k": "One tap opens the battle X and the map buttons, the North Road opens at 1,000 words, and a stuck start fixes itself",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "5775a1cf",

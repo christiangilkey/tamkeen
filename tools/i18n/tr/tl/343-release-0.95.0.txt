@@ -1,0 +1,72 @@
+# v0.95.0 release: the What's new lines, and the raid bosses' moods, attacks, colours and half-health tricks (prototype raid_variants).
+8e2609a9	Sa bawat raid, may dalang mood ang boss, na makikita sa tabi ng pangalan nito: Nagngangalit, Nagyeyelo, Dagsa, Umaalingawngaw, Nababalot o Hindi Mapakali. Paminsan-minsan, kalmado ito. May ilang boss din na may bagong kulay.
+64b2a212	Humahabol
+af414ec4	Hinahabol ng isang maliit na humahabol ng boss ang bawat manlalaro. Huwag tumigil sa paggalaw.
+57048b33	Alingawngaw na Ulap
+b670536a	Bumabagsak ang ulap sa lahat, at muli kung saan tumapak ang bawat isa sa inyo. Huwag tumigil sa paggalaw.
+a02c93dd	Sumasarang Ulap
+b5c6fe3b	Sumasara ang ulap mula sa bawat panig at nananatili sandali. Pumunta sa malinis na gitna at manatili roon.
+b1f1770d	Kadenang Kidlat
+e45f2dc5	Tumatalon ang kidlat sa pagitan ng mga manlalarong magkakalapit. Maghiwa-hiwalay kayo.
+55c9af34	Hila ng Bote
+ba63d1a1	Bumabalik ang bagyo sa loob ng bote sa sumisikip na singsing. Dumaan sa puwang nito.
+ae4fc158	Pader ng mga Parol
+7b3c5827	Isang pader ng apoy sa kabila ng arena na nagliliyab nang ilang sandali. Umalis dito at huwag dumaan dito.
+f17596c0	Mga Haligi ng Apoy
+ff36fd87	Sumisibol ang mga haligi ng apoy sa lahat ng dako at nagliliyab sandali. Humanap ng puwang at lumayo.
+661ec89c	Lambat ng Ugat
+794e2712	Sumisibol ang mga ugat sa paligid ng lahat at nananatili sandali. Huwag tumapak sa mga ito.
+9d88b55b	Bulong na Pang-akit
+e9e2c61b	Ibinubulong nito na lumapit ang lahat: sa tabi lang nito ligtas. Tumakbo papunta rito.
+432638f5	Palit ng Kalahati
+d6c176e5	Tumatalon ito sa kabilang panig mo, at sumasabog ang kalahati nitong ulap kung saan ito nakatayo. Umalis sa dalawang bilog.
+959faf7e	Hakbang ng Anino
+ef2b6934	Bumabagsak ang anino ng bawat manlalaro kung saan siya naroon kanina lang, nang tatlong beses. Huwag tumigil sa paggalaw.
+89e08251	Nagngangalit
+44f64980	Nagngangalit ang {0}: mas maaga itong umaatake, pero mas kaunti ang buhay nito.
+aa8d8d97	Nagyeyelo
+b5188179	Nagyeyelo ang {0}: mabagal ito, pero mas malakas ang tama ng mga atake nito.
+dadf5420	Dagsa
+85e1b8fc	Dagsa ang {0}: paminsan-minsan, hinahabol ng maliliit na humahabol ang lahat.
+6c5da2cc	Umaalingawngaw
+602472e1	Umaalingawngaw ang {0}: may ilang atake na tumatama ulit sa parehong puwesto.
+dad3a228	Nababalot
+6912b4df	Nababalot ang {0}: madilim ang arena, at ang paligid mo lang ang nakikita mo.
+9be80c7a	Hindi Mapakali
+c60851f3	Hindi mapakali ang {0}: paminsan-minsan, tumatalon ito sa bagong puwesto.
+980bcb5f	Bote ng gabi
+fc5cae82	Asul na apoy
+09914a0f	Apoy ng multo
+3568c749	Naliliwanagan ng buwan
+22e18c2f	Tinik ng rosas
+b1ce4cc3	Kulay-abo
+c5ade54a	Nalunod
+563c40f8	Sa kalahati ng buhay nito, kinakalasag ng ulap ang boss: walang nakakasakit dito. Sundan ang gintong palaso papunta sa mga bato ng salita sa paligid nito at sumagot ng isang salita sa bawat isa. Kapag nakasindi na ang apat, mababasag ang kalasag at matutulala ang boss.
+b484cbb1	Kinakalasag ng apoy ang {0}: sindihan nang sabay ang tatlong parol!
+862c630f	Sindihan ang parol
+0ea74ab6	Nagliliwanag ang parol!
+241d4f5c	Nakasindi ang parol!
+b3d62e7f	Kinakalasag ito ng apoy
+c7783585	May parol na namatay
+ce1ff736	Sa kalahati ng buhay nito, nagtatago ang Ifrit sa likod ng apoy. May tatlong parol sa paligid nito: sinisindihan ng tamang sagot sa tabi ng isa ang parol na iyon, pero sandali lang. Sindihan nang sabay ang tatlo at mababasag ang apoy.
+552bc0ed	Nagtatago ang {0} sa bote nito: sumagot nang sabay-sabay para selyuhan ito!
+54b0ffe7	Selyuhan ang bote
+69db2d34	Bumabaon ang tapon!
+2f8288a3	Kinakalasag ito ng bote
+c0572172	Masyadong mabagal: sumabog ang bote!
+5a621397	Sa kalahati ng buhay nito, nagtatago ang Marid sa bote nito. Tumayo sa tabi ng bote at sumagot ng mga salita, lahat nang sabay-sabay: kapag sapat ang tamang sagot sa tamang oras, naseselyuhan ito at matutulala ang Marid. Kapag masyadong mabagal, may bagyong sasabog palabas.
+701cbf8a	Itinatago ng {0} ang boses nito sa isa sa tatlong anino: hanapin ang totoo!
+3a5f7672	Ito ba ang totoo?
+55987953	Tamang sagot!
+26581f7d	Hindi ito!
+a25afce1	Kinakalasag ito ng mga anino nito
+5eede536	Sa kalahati ng buhay nito, itinatago ng Si'lat ang boses nito sa isa sa tatlong anino. Sumagot ng isang salita sa tabi ng anino para makita kung ito ang totoo. Hanapin ito at matutulala ang Si'lat.
+09e11885	Nahahati sa dalawa ang {0}: sindihan nang sabay ang dalawang kalahati!
+c5c09991	Sindihan ang kalahating ito
+b515ff8a	Nagliliwanag ang kalahating ito!
+b77b7e4d	Nakasindi ang kalahati!
+d32868e4	Kinakalasag ito ng mga kalahati nito
+2a90c73c	May kalahating dumilim
+c336aa11	Sa kalahati ng buhay nito, nahahati sa dalawa ang Nasnas, magkalayo. Sinisindihan ng tamang sagot sa tabi ng isang kalahati ang kalahating iyon nang sandali: sindihan nang sabay ang dalawa at matutulala ang Nasnas. Maghiwalay kayo kung kaya!
+8ba2d4d5	Pakikipagsapalaran: mga tagapagbantay sa loob ng mga isang minuto, 10 card ang kailangan ng mga baul at ng Batong Daan, at mga kapsula ng titik sa halip na mga card ng pahiwatig
+59412a27	Isang tap lang para buksan ang X ng laban at ang mga button ng mapa, bumubukas ang Daan sa Hilaga sa 1,000 salita, at kusang naaayos ang naipit na simula

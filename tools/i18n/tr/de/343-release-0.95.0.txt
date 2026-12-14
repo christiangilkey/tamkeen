@@ -1,0 +1,72 @@
+# v0.95.0 release: the What's new lines, and the raid bosses' moods, attacks, colours and half-health tricks (prototype raid_variants).
+8e2609a9	In jedem Raid kommt der Boss mit einer Laune, die neben seinem Namen steht: Wütend, Eisgebunden, Schwärmend, Hallend, Verhüllt oder Rastlos. Ab und zu ist er ruhig. Manche Bosse kommen auch in neuen Farben.
+64b2a212	Verfolger
+af414ec4	Ein kleiner Verfolger des Bosses jagt jeden Spieler. Bleib in Bewegung.
+57048b33	Echonebel
+b670536a	Nebel fällt auf alle, dann noch einmal dort, wo jeder von euch stand. Bleib in Bewegung.
+a02c93dd	Schließender Nebel
+b5c6fe3b	Der Nebel zieht sich von allen Seiten zusammen und bleibt einen Moment. Geh in die freie Mitte und bleib dort.
+b1f1770d	Kettenblitz
+e45f2dc5	Der Blitz springt zwischen Spielern, die dicht beieinander stehen. Verteilt euch.
+55c9af34	Flaschensog
+ba63d1a1	Der Sturm zieht sich in einem enger werdenden Ring in die Flasche zurück. Geh durch seine Lücke.
+ae4fc158	Laternenwand
+7b3c5827	Eine Feuerwand quer durch die Arena, die eine Weile brennt. Geh von ihr runter und lauf nicht hindurch.
+f17596c0	Flammensäulen
+ff36fd87	Überall schießen Feuersäulen hoch und brennen einen Moment weiter. Such eine Lücke und halt Abstand.
+661ec89c	Wurzelnetz
+794e2712	Wurzeln brechen um alle herum hervor und bleiben einen Moment. Tritt nicht hinein.
+9d88b55b	Flüsterköder
+e9e2c61b	Ein Flüstern lockt alle heran: Sicher ist es nur direkt neben dem Boss. Lauf hin.
+432638f5	Hälftentausch
+d6c176e5	Es springt auf deine andere Seite, und seine Nebelhälfte platzt dort, wo es stand. Geh aus beiden Kreisen.
+959faf7e	Schattenschritt
+ef2b6934	Der Schatten jedes Spielers landet dreimal dort, wo er gerade eben war. Bleib in Bewegung.
+89e08251	Wütend
+44f64980	{0} ist wütend: greift früher an, hat aber weniger Gesundheit.
+aa8d8d97	Eisgebunden
+b5188179	{0} ist eisgebunden: langsam, aber die Angriffe treffen härter.
+dadf5420	Schwärmend
+85e1b8fc	{0} schwärmt: Ab und zu jagen kleine Verfolger alle.
+6c5da2cc	Hallend
+602472e1	{0} hallt: Manche Angriffe schlagen ein zweites Mal an derselben Stelle ein.
+dad3a228	Verhüllt
+6912b4df	{0} ist verhüllt: Die Arena ist dunkel, und du siehst nur, was um dich herum ist.
+9be80c7a	Rastlos
+c60851f3	{0} ist rastlos: Ab und zu springt der Boss an eine neue Stelle.
+980bcb5f	Nachtflasche
+fc5cae82	Blaue Flamme
+09914a0f	Geisterflamme
+3568c749	Mondlicht
+22e18c2f	Rosendorn
+b1ce4cc3	Aschfahl
+c5ade54a	Ertrunken
+563c40f8	Bei halber Gesundheit schützt der Nebel den Boss: Nichts verletzt ihn. Folge dem goldenen Pfeil zu den Wortsteinen um ihn herum und beantworte an jedem ein Wort. Leuchten alle vier, bricht der Schild, und der Boss ist betäubt.
+b484cbb1	Feuer schützt {0}: Entzünde alle drei Laternen auf einmal!
+862c630f	Laterne entzünden
+0ea74ab6	Die Laterne leuchtet auf!
+241d4f5c	Laterne entzündet!
+b3d62e7f	Das Feuer schützt ihn
+c7783585	Eine Laterne erlischt
+ce1ff736	Bei halber Gesundheit versteckt sich der Ifrit hinter Feuer. Um ihn stehen drei Laternen: Eine richtige Antwort an einer entzündet sie, aber nur eine Weile. Entzünde alle drei auf einmal, dann bricht das Feuer.
+552bc0ed	{0} versteckt sich in seiner Flasche: Antwortet gemeinsam, um sie zu versiegeln!
+54b0ffe7	Flasche versiegeln
+69db2d34	Der Korken sinkt ein!
+2f8288a3	Die Flasche schützt ihn
+c0572172	Zu langsam: Die Flasche platzt!
+5a621397	Bei halber Gesundheit versteckt sich der Marid in seiner Flasche. Stellt euch an die Flasche und beantwortet Wörter, alle zusammen: Genug richtige Antworten rechtzeitig versiegeln sie, und der Marid ist betäubt. Zu langsam, und ein Sturm bricht heraus.
+701cbf8a	{0} versteckt ihre Stimme in einem von drei Schatten: Finde den echten!
+3a5f7672	Ist das der echte?
+55987953	Richtige Antwort!
+26581f7d	Der nicht!
+a25afce1	Ihre Schatten schützen sie
+5eede536	Bei halber Gesundheit versteckt die Si'lat ihre Stimme in einem von drei Schatten. Beantworte an einem Schatten ein Wort, um zu sehen, ob er der echte ist. Finde ihn, und die Si'lat ist betäubt.
+09e11885	{0} teilt sich in zwei: Entzünde beide Hälften auf einmal!
+c5c09991	Diese Hälfte entzünden
+b515ff8a	Diese Hälfte leuchtet auf!
+b77b7e4d	Hälfte entzündet!
+d32868e4	Seine Hälften schützen ihn
+2a90c73c	Eine Hälfte erlischt
+c336aa11	Bei halber Gesundheit teilt sich der Nasnas in zwei Hälften, weit auseinander. Eine richtige Antwort an einer Hälfte entzündet sie eine Weile: Entzünde beide auf einmal, und der Nasnas ist betäubt. Teilt euch auf, wenn ihr könnt!
+8ba2d4d5	Abenteuer: Wächter nach etwa einer Minute, Truhen und der Wegstein brauchen 10 Karten, und Buchstabenkapseln statt Tippkarten
+59412a27	Das X im Kampf und die Kartenknöpfe reagieren auf einen Tipp, die Nordstraße öffnet sich bei 1.000 Wörtern, und ein hängender Start behebt sich selbst

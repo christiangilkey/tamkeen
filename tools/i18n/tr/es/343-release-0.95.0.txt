@@ -1,0 +1,72 @@
+# v0.95.0 release: the What's new lines, and the raid bosses' moods, attacks, colours and half-health tricks (prototype raid_variants).
+8e2609a9	En cada incursión el jefe llega con un estado de ánimo, que se ve junto a su nombre: Furia, Escarcha, Enjambre, Eco, Tinieblas o Inquietud. De vez en cuando llega tranquilo. Algunos jefes también tienen colores nuevos.
+64b2a212	Perseguidor
+af414ec4	Un pequeño perseguidor del jefe va a por cada jugador. No dejes de moverte.
+57048b33	Niebla de eco
+b670536a	La niebla cae sobre todos y luego otra vez donde pisó cada uno. No dejes de moverte.
+a02c93dd	Niebla envolvente
+b5c6fe3b	La niebla se cierra desde todos los lados y se queda un momento. Métete en el centro despejado y quédate ahí.
+b1f1770d	Rayo en cadena
+e45f2dc5	El rayo salta entre los jugadores que están muy juntos. Aléjate de los demás.
+55c9af34	Resaca de la botella
+ba63d1a1	La tormenta vuelve a la botella en un anillo que se cierra. Pasa por su hueco.
+ae4fc158	Muro de farol
+7b3c5827	Un muro de fuego cruza la arena y arde un rato. Sal de él y no lo atravieses.
+f17596c0	Pilares de llamas
+ff36fd87	Pilares de fuego brotan por todas partes y siguen ardiendo un momento. Busca un hueco y mantente lejos.
+661ec89c	Red de raíces
+794e2712	Brotan raíces alrededor de todos y se quedan un momento. No las pises.
+9d88b55b	Señuelo de susurros
+e9e2c61b	Sus susurros atraen a todos: solo es seguro justo a su lado. Corre allí.
+432638f5	Cambio de mitad
+d6c176e5	Salta al otro lado de ti, y su mitad de niebla estalla donde estaba. Sal de los dos círculos.
+959faf7e	Paso de sombra
+ef2b6934	La sombra de cada jugador cae donde estaba hace un momento, tres veces. No dejes de moverte.
+89e08251	Furia
+44f64980	Furia: {0} ataca antes, pero tiene menos salud.
+aa8d8d97	Escarcha
+b5188179	Escarcha: {0} va más despacio, pero sus ataques golpean más fuerte.
+dadf5420	Enjambre
+85e1b8fc	Enjambre: de vez en cuando, pequeños perseguidores de {0} van a por todos.
+6c5da2cc	Eco
+602472e1	Eco: algunos ataques de {0} caen una segunda vez en el mismo sitio.
+dad3a228	Tinieblas
+6912b4df	Tinieblas: contra {0} la arena está a oscuras y solo ves lo que te rodea.
+9be80c7a	Inquietud
+c60851f3	Inquietud: de vez en cuando, {0} salta a otro sitio.
+980bcb5f	Botella nocturna
+fc5cae82	Llama azul
+09914a0f	Llama fantasma
+3568c749	Lunar
+22e18c2f	Espina de rosa
+b1ce4cc3	Ceniciento
+c5ade54a	Ahogado
+563c40f8	A la mitad de su salud, la niebla escuda al jefe: nada le hace daño. Sigue la flecha dorada hasta las piedras de palabras que lo rodean y responde una palabra en cada una. Cuando las cuatro estén encendidas, el escudo se rompe y el jefe queda aturdido.
+b484cbb1	Escudo de fuego sobre {0}: ¡enciende los tres faroles a la vez!
+862c630f	Enciende el farol
+0ea74ab6	¡El farol se enciende!
+241d4f5c	¡Farol encendido!
+b3d62e7f	El fuego lo protege
+c7783585	Un farol se apaga
+ce1ff736	A la mitad de su salud, el Ifrit se esconde tras el fuego. A su alrededor hay tres faroles: una respuesta correcta junto a uno lo enciende, pero solo un rato. Enciende los tres a la vez y el fuego se rompe.
+552bc0ed	{0} se esconde en su botella: ¡responde con los demás para sellarla!
+54b0ffe7	Sella la botella
+69db2d34	¡El corcho entra!
+2f8288a3	La botella lo protege
+c0572172	Demasiado tarde: ¡la botella estalla!
+5a621397	A la mitad de su salud, el Marid se esconde en su botella. Quédate junto a la botella y responde palabras, todos a la vez: con suficientes respuestas correctas a tiempo se sella, y el Marid queda aturdido. Si no da tiempo, estalla una tormenta.
+701cbf8a	{0} esconde su voz en una de tres sombras: ¡encuentra la verdadera!
+3a5f7672	¿Es esta la verdadera?
+55987953	¡Respuesta correcta!
+26581f7d	¡Esta no!
+a25afce1	Sus sombras la protegen
+5eede536	A la mitad de su salud, la Si'lat esconde su voz en una de tres sombras. Responde una palabra junto a una sombra para ver si es la verdadera. Encuéntrala y la Si'lat queda aturdida.
+09e11885	{0} se parte en dos: ¡enciende las dos mitades a la vez!
+c5c09991	Enciende esta mitad
+b515ff8a	¡Esta mitad se enciende!
+b77b7e4d	¡Mitad encendida!
+d32868e4	Sus mitades lo protegen
+2a90c73c	Una mitad se apaga
+c336aa11	A la mitad de su salud, el Nasnas se parte en dos mitades muy separadas. Una respuesta correcta junto a una mitad la enciende un rato: enciende las dos a la vez y el Nasnas queda aturdido. ¡Si puedes, ve a una mitad y que otro vaya a la otra!
+8ba2d4d5	Aventura: guardianes en un minuto más o menos, los cofres y la Piedra del Camino piden 10 tarjetas, y cápsulas de letras en vez de cartas de pista
+59412a27	La X de la batalla y los botones del mapa funcionan con un solo toque, el camino del norte se abre con 1000 palabras, y un inicio atascado se arregla solo

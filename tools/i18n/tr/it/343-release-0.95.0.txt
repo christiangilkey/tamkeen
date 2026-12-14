@@ -1,0 +1,72 @@
+# v0.95.0 release: the What's new lines, and the raid bosses' moods, attacks, colours and half-health tricks (prototype raid_variants).
+8e2609a9	A ogni raid il boss arriva con un umore, mostrato accanto al nome: Furia, Gelo, Sciame, Eco, Ombra o Inquietudine. Ogni tanto è calmo. Alcuni boss arrivano anche in nuovi colori.
+64b2a212	Inseguitore
+af414ec4	Un piccolo inseguitore del boss va dietro a ogni giocatore. Continua a muoverti.
+57048b33	Nebbia Eco
+b670536a	La nebbia cade su tutti, poi di nuovo dove ognuno di voi è passato. Continua a muoverti.
+a02c93dd	Nebbia Avvolgente
+b5c6fe3b	La nebbia si chiude da ogni lato e resta per un attimo. Entra nel centro libero e restaci.
+b1f1770d	Fulmine a Catena
+e45f2dc5	Il fulmine salta tra i giocatori che stanno vicini. Allontanatevi l'uno dall'altro.
+55c9af34	Risucchio della Bottiglia
+ba63d1a1	La tempesta torna nella bottiglia in un anello che si stringe. Passa per il varco.
+ae4fc158	Muro della Lanterna
+7b3c5827	Un muro di fuoco attraversa l'arena e brucia per un po'. Esci da lì e non attraversarlo.
+f17596c0	Colonne di Fiamme
+ff36fd87	Colonne di fuoco spuntano ovunque e bruciano per un attimo. Trova un varco e stai alla larga.
+661ec89c	Rete di Radici
+794e2712	Le radici spuntano intorno a tutti e restano per un attimo. Non entrarci.
+9d88b55b	Richiamo Sussurrato
+e9e2c61b	Sussurra e chiama tutti vicino: solo accanto a lui si è al sicuro. Corri da lui.
+432638f5	Scambio di Metà
+d6c176e5	Salta dalla tua parte opposta, e la sua metà di nebbia esplode dove si trovava. Esci da entrambi i cerchi.
+959faf7e	Passo d'Ombra
+ef2b6934	L'ombra di ogni giocatore cade dove si trovava un attimo prima, tre volte. Continua a muoverti.
+89e08251	Furia
+44f64980	Furia: {0} attacca prima, ma ha meno salute.
+aa8d8d97	Gelo
+b5188179	Gelo: {0} si muove piano, ma i suoi attacchi colpiscono più forte.
+dadf5420	Sciame
+85e1b8fc	Sciame: ogni tanto {0} manda piccoli inseguitori dietro a tutti.
+6c5da2cc	Eco
+602472e1	Eco: {0} fa cadere alcuni attacchi una seconda volta nello stesso punto.
+dad3a228	Ombra
+6912b4df	Ombra: {0} rende buia l'arena, e vedi solo intorno a te.
+9be80c7a	Inquietudine
+c60851f3	Inquietudine: ogni tanto {0} salta in un nuovo punto.
+980bcb5f	Bottiglia notturna
+fc5cae82	Fiamma blu
+09914a0f	Fiamma fantasma
+3568c749	Chiaro di luna
+22e18c2f	Spina di rosa
+b1ce4cc3	Cenere
+c5ade54a	Sommerso
+563c40f8	A metà salute la nebbia protegge il boss: niente lo ferisce. Segui la freccia dorata fino alle pietre delle parole intorno a lui e rispondi a una parola per ciascuna. Quando tutte e quattro sono accese, lo scudo si rompe e il boss resta stordito.
+b484cbb1	Il fuoco protegge {0}: accendete tutte e tre le lanterne insieme!
+862c630f	Accendi la lanterna
+0ea74ab6	La lanterna si accende!
+241d4f5c	Lanterna accesa!
+b3d62e7f	Il fuoco lo protegge
+c7783585	Una lanterna si spegne
+ce1ff736	A metà salute l'Ifrit si nasconde dietro il fuoco. Intorno a lui ci sono tre lanterne: una risposta giusta accanto a una la accende, ma solo per un po'. Accendetele tutte e tre insieme e il fuoco si spezza.
+552bc0ed	{0} si nasconde nella bottiglia: rispondete insieme per sigillarla!
+54b0ffe7	Sigilla la bottiglia
+69db2d34	Il tappo affonda!
+2f8288a3	La bottiglia lo protegge
+c0572172	Troppo lenti: la bottiglia esplode!
+5a621397	A metà salute il Marid si nasconde nella sua bottiglia. State vicino alla bottiglia e rispondete alle parole, tutti insieme: abbastanza risposte giuste in tempo la sigillano, e il Marid resta stordito. Troppo lenti, e ne esce una tempesta.
+701cbf8a	{0} nasconde la sua voce in una di tre ombre: trova quella vera!
+3a5f7672	È questa quella vera?
+55987953	Risposta giusta!
+26581f7d	Non è questa!
+a25afce1	Le sue ombre la proteggono
+5eede536	A metà salute la Si'lat nasconde la sua voce in una di tre ombre. Rispondi a una parola accanto a un'ombra per vedere se è quella vera. Trovala e la Si'lat resta stordita.
+09e11885	{0} si divide in due: accendete entrambe le metà insieme!
+c5c09991	Accendi questa metà
+b515ff8a	Questa metà si accende!
+b77b7e4d	Metà accesa!
+d32868e4	Le sue metà lo proteggono
+2a90c73c	Una metà si spegne
+c336aa11	A metà salute il Nasnas si divide in due metà, lontane l'una dall'altra. Una risposta giusta accanto a una metà la accende per un po': accendetele entrambe insieme e il Nasnas resta stordito. Se potete, dividetevi!
+8ba2d4d5	Avventura: i guardiani arrivano in circa un minuto, forzieri e Pietra del Cammino chiedono 10 carte, e capsule di lettere al posto delle carte suggerimento
+59412a27	Un solo tocco apre la X della battaglia e i pulsanti della mappa, la strada del nord si apre a 1.000 parole, e un avvio bloccato si sistema da solo

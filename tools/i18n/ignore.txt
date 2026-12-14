@@ -842,3 +842,50 @@ a3293095  # Settings → About, Best practices: the Supporting studies topic a s
 14d84f39  # Settings → About, Best practices: the Supporting studies topic a source opens (never shown) (Learning whole phrases)
 150cbd1d  # Adventure map: a CSS filter for locked areas (never shown)
 f2b48650  # Review deck: the English stop-word list (never shown)
+# Adventure foes' attack effects (advfoefx.js FAMILIES look/where): notes for the art brief (never shown)
+baedbd08  # snapping jaws: two white tooth crescents closing, a fleck of spit
+561d79bd  # just in front of the foe
+f8aa1eec  # three quick slash streaks, pale, fading fast
+04f83152  # just in front of the foe, or on you (a blink-slash)
+b1cbb1af  # a heavy landing: a ring of dust and a few pebbles kicked up
+c2626448  # in front of the foe, or where it lands on you
+d70543ed  # metal on metal: a white-gold star and sparks flying off
+ec322ffa  # in front of the foe, and along a crossbow bolt's line
+a904236c  # a splash of black-blue ink with drops and a glossy rim
+cf13c4ba  # where it lands on you, and all along ink lines and waves
+bfb57dd9  # torn paper scraps and paper darts fluttering out
+67563c4d  # along the darts' fan and over a folded-page cone
+d40b22ec  # a white flash that wipes the colour out, eraser crumbs drifting
+ba49de17  # where you stand (Blank Page's erasing)
+61e63429  # a puff of pale grey moth dust with a few glints
+df7fbead  # where you stand
+adf2851c  # a splat of hot red wax, a seal's ring pressed in it
+4b239adf  # a jar shattering: glass shards and a burst of trapped light
+b57adc90  # where a jar lands, and along a jar's light beam
+2abe2750  # a splash of sea water: a crown of drops and foam
+4aaadd4d  # where it lands, along water jets, round water rings
+77a85c52  # a soft green puff of spores, little motes floating up
+883d747b  # where you stand, and round a Puffcap's moss ring
+c4da224d  # thorny brambles stabbing up out of the ground, a few leaves
+b988a619  # along a thorn roll and the Si'lat's lashes
+bee119ff  # a burst of orange flame and embers
+6559992c  # where a fireball or lava lands, round a ring of fire
+7dc3d0cf  # rolling dark smoke with falling ash flakes
+1820f5a7  # over the Ifrit's smoke cone and ash circles
+87f8da2e  # yellow electric zigzags crackling over the ground
+b020dd8e  # on the ground where it strikes, along feedback lines
+20557793  # a bolt striking down from the sky, a bright flash at its foot
+9296f3f4  # white wind streaks and a couple of feathers
+5410bef4  # along a dive's line and in front of beating wings
+8cbc57dd  # curved sound waves rippling out, a little shake to them
+6ed1e7ed  # over a shriek's or an alarm's cone, and where an echo lands
+24bfc613  # violet-blue crystal shards bursting, a sparkle on each
+9b367f30  # where crystals fall or burst, round crystal rings
+1f025ba6  # rocks crashing down and breaking into rubble and dust
+1c0dbc1b  # where each rock or bomb lands, round a falling roof
+c7d2df22  # a pale silver-lilac glow bursting, moth-wing scales drifting
+91310019  # at each of the moth's orbs, and the wisp's touch
+0cd3115f  # grey-violet fog curling open, a wisp's two eyes in it
+3ab229a8  # over the Nasnas's fans and rings, and its chasing wisp
+abb025b9  # loose letters scattering and spinning out, a little ink
+c3fde8c1  # where words drip and round word rings and chains

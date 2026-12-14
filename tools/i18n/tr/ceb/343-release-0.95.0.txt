@@ -1,0 +1,72 @@
+# v0.95.0 release: the What's new lines, and the raid bosses' moods, attacks, colours and half-health tricks (prototype raid_variants).
+8e2609a9	Sa matag raid moabot ang boss nga may mood, gipakita tupad sa ngalan niini: Nasuko, Nayelo, Nagpanon, Nag-alingawngaw, Natabonan o Dili Mapakali. Usahay kalmado kini. Ang ubang boss moabot usab sa bag-ong mga kolor.
+64b2a212	Tiggukod
+af414ec4	Usa ka gamay nga tiggukod sa boss ang mogukod sa matag magdudula. Padayon sa paglihok.
+57048b33	Gabon sa Alingawngaw
+b670536a	Motugpa ang gabon sa tanan, dayon usab kon asa mitunob ang matag usa ninyo. Padayon sa paglihok.
+a02c93dd	Nagsirado nga Gabon
+b5c6fe3b	Moduol ang gabon gikan sa tanang kilid ug magpabilin kadiyot. Sulod sa klaro nga tunga ug pabilin didto.
+b1f1770d	Kilat nga Kadena
+e45f2dc5	Molukso ang kilat taliwala sa mga magdudula nga nagduol-duol. Pagkatag mo.
+55c9af34	Bira sa Botelya
+ba63d1a1	Mobalik ang bagyo sa botelya sa usa ka lingin nga nagkagamay. Agi sa gintang niini.
+ae4fc158	Paril sa Parol
+7b3c5827	Usa ka paril sa kalayo tabok sa arena nga magsiga og kadiyot. Gawas niini ug ayaw agi.
+f17596c0	Mga Haligi sa Siga
+ff36fd87	Mobuto ang mga haligi sa kalayo bisan asa ug magsiga pa kadiyot. Pangita og gintang ug pagpalayo.
+661ec89c	Pukot sa Gamut
+794e2712	Mogitaw ang mga gamut libot sa tanan ug magpabilin kadiyot. Ayaw tunobi.
+9d88b55b	Paon sa Hunghong
+e9e2c61b	Usa ka hunghong ang modani sa tanan: luwas lang gyud tupad sa boss. Dagan ngadto niini.
+432638f5	Baylo sa Tunga
+d6c176e5	Molukso kini sa pikas nimo, ug mobuto ang tunga niini nga gabon diin kini nagbarog. Gawas sa duha ka lingin.
+959faf7e	Lakang sa Anino
+ef2b6934	Motugpa ang anino sa matag magdudula kon asa sila kaniadto pa lang, makatulo. Padayon sa paglihok.
+89e08251	Nasuko
+44f64980	Nasuko {0}: mas sayo kini moatake, pero mas gamay ang kinabuhi.
+aa8d8d97	Nayelo
+b5188179	Nayelo {0}: hinay kini, pero mas kusog ang mga atake niini.
+dadf5420	Nagpanon
+85e1b8fc	Nagpanon {0}: usahay may gagmay nga tiggukod nga mogukod sa tanan.
+6c5da2cc	Nag-alingawngaw
+602472e1	Nag-alingawngaw {0}: ang ubang atake motugpa pag-usab sa samang dapit.
+dad3a228	Natabonan
+6912b4df	Natabonan {0}: ngitngit ang arena, ug ang palibot ra nimo ang imong makita.
+9be80c7a	Dili Mapakali
+c60851f3	Dili mapakali {0}: usahay molukso kini sa bag-ong dapit.
+980bcb5f	Botelya sa gabii
+fc5cae82	Asul nga siga
+09914a0f	Siga sa multo
+3568c749	Silaw sa bulan
+22e18c2f	Tunok sa rosas
+b1ce4cc3	Abuhon
+c5ade54a	Nalumos
+563c40f8	Sa katunga sa kinabuhi niini, panalipdan sa gabon ang boss: walay makasamad niini. Sunda ang bulawan nga pana ngadto sa mga bato sa pulong libot niini ug tubaga ang usa ka pulong sa matag usa. Kon masiga na ang tanang upat, mabuak ang taming ug malipong ang boss.
+b484cbb1	Gipanalipdan sa kalayo {0}: sindihi ang tulo ka parol dungan!
+862c630f	Sindihi ang parol
+0ea74ab6	Misiga ang parol!
+241d4f5c	Nasiga na ang parol!
+b3d62e7f	Gipanalipdan kini sa kalayo
+c7783585	Napalong ang usa ka parol
+ce1ff736	Sa katunga sa kinabuhi niini, motago ang Ifrit luyo sa kalayo. Adunay tulo ka parol libot niini: ang sakto nga tubag duol sa usa mosiga niini, pero kadiyot ra. Sindihi ang tulo dungan ug mabuak ang kalayo.
+552bc0ed	Mitago {0} sa iyang botelya: tubag dungan aron selyohan kini!
+54b0ffe7	Selyohi ang botelya
+69db2d34	Misulod ang tapon!
+2f8288a3	Gipanalipdan kini sa botelya
+c0572172	Hinay kaayo: mobuto ang botelya!
+5a621397	Sa katunga sa kinabuhi niini, motago ang Marid sa iyang botelya. Barog duol sa botelya ug tubaga ang mga pulong, tanan dungan: igo nga sakto nga tubag sa husto nga oras ang moselyo niini, ug malipong ang Marid. Kon hinay kaayo, mobuto ang usa ka bagyo.
+701cbf8a	Gitago {0} ang iyang tingog sa usa sa tulo ka anino: pangitaa ang tinuod!
+3a5f7672	Kini ba ang tinuod?
+55987953	Sakto nga tubag!
+26581f7d	Dili kini!
+a25afce1	Gipanalipdan kini sa iyang mga anino
+5eede536	Sa katunga sa kinabuhi niini, itago sa Si'lat ang iyang tingog sa usa sa tulo ka anino. Tubaga ang usa ka pulong duol sa usa ka anino aron makita kon kini ba ang tinuod. Pangitaa kini ug malipong ang Si'lat.
+09e11885	Nabahin {0} sa duha: sindihi ang duha ka tunga dungan!
+c5c09991	Sindihi kining tunga
+b515ff8a	Misiga kining tunga!
+b77b7e4d	Nasiga ang tunga!
+d32868e4	Gipanalipdan kini sa iyang mga tunga
+2a90c73c	Mingitngit ang usa ka tunga
+c336aa11	Sa katunga sa kinabuhi niini, mabahin ang Nasnas sa duha, layo sa usag usa. Ang sakto nga tubag duol sa usa ka tunga mosiga niini og kadiyot: sindihi ang duha dungan ug malipong ang Nasnas. Pagbulag mo kon mahimo!
+8ba2d4d5	Panimpalad: mga tigbantay sulod sa mga usa ka minuto, ang mga kaban ug ang Bato sa Dalan nagkinahanglan og 10 ka card, ug mga kapsula sa letra imbes nga mga card sa timaan
+59412a27	Usa ra ka tap sa X sa away ug sa mga button sa mapa, maablihan ang Dalan sa Amihanan sa 1,000 ka pulong, ug ang na-stuck nga pagsugod motarong ra sa kaugalingon

@@ -1,0 +1,72 @@
+# v0.95.0 release: the What's new lines, and the raid bosses' moods, attacks, colours and half-health tricks (prototype raid_variants).
+8e2609a9	À chaque raid, le boss arrive avec une humeur, affichée à côté de son nom : Rage, Givre, Essaim, Écho, Ténèbres ou Agitation. De temps en temps, il est calme. Certains boss ont aussi de nouvelles couleurs.
+64b2a212	Poursuivant
+af414ec4	Un petit poursuivant du boss pourchasse chaque joueur. Continuez de bouger.
+57048b33	Brouillard d'écho
+b670536a	Le brouillard tombe sur tout le monde, puis à nouveau là où chacun est passé. Continuez de bouger.
+a02c93dd	Étau de brouillard
+b5c6fe3b	Le brouillard se referme de tous côtés et reste un moment. Allez au centre dégagé et restez-y.
+b1f1770d	Éclair en chaîne
+e45f2dc5	L'éclair saute entre les joueurs qui se tiennent proches les uns des autres. Dispersez-vous.
+55c9af34	Ressac de la bouteille
+ba63d1a1	La tempête rentre dans la bouteille en un anneau qui se resserre. Passez par sa brèche.
+ae4fc158	Mur de lanterne
+7b3c5827	Un mur de feu traverse l'arène et brûle un moment. Sortez-en et ne le traversez pas.
+f17596c0	Piliers de flammes
+ff36fd87	Des piliers de feu jaillissent partout et brûlent encore un moment. Trouvez une ouverture et restez à l'écart.
+661ec89c	Filet de racines
+794e2712	Des racines surgissent autour de chacun et restent un moment. N'y mettez pas les pieds.
+9d88b55b	Leurre de murmures
+e9e2c61b	Ses murmures attirent tout le monde tout près : seul l'endroit juste à côté du boss est sûr. Courez-y.
+432638f5	Échange de moitié
+d6c176e5	Il bondit de l'autre côté de vous, et sa moitié de brume éclate là où il se tenait. Sortez des deux cercles.
+959faf7e	Pas d'ombre
+ef2b6934	L'ombre de chaque joueur tombe là où il était un instant plus tôt, trois fois. Continuez de bouger.
+89e08251	Rage
+44f64980	Rage : {0} attaque plus tôt, mais a moins de santé.
+aa8d8d97	Givre
+b5188179	Givre : {0} se déplace lentement, mais ses attaques frappent plus fort.
+dadf5420	Essaim
+85e1b8fc	Essaim : de temps en temps, de petits poursuivants de {0} pourchassent tout le monde.
+6c5da2cc	Écho
+602472e1	Écho : certaines attaques de {0} retombent une seconde fois au même endroit.
+dad3a228	Ténèbres
+6912b4df	Ténèbres : face à {0}, l'arène est plongée dans le noir et vous ne voyez qu'autour de vous.
+9be80c7a	Agitation
+c60851f3	Agitation : de temps en temps, {0} saute à un nouvel endroit.
+980bcb5f	Bouteille de nuit
+fc5cae82	Flamme bleue
+09914a0f	Flamme fantôme
+3568c749	Clair de lune
+22e18c2f	Épine de rose
+b1ce4cc3	Cendré
+c5ade54a	Noyé
+563c40f8	À la moitié de sa santé, le brouillard protège le boss : rien ne le blesse. Suivez la flèche dorée jusqu'aux pierres à mots qui l'entourent et répondez à un mot à chacune. Quand les quatre sont allumées, le bouclier se brise et le boss est étourdi.
+b484cbb1	Le feu protège {0} : allumez les trois lanternes en même temps !
+862c630f	Allumer la lanterne
+0ea74ab6	La lanterne s'allume !
+241d4f5c	Lanterne allumée !
+b3d62e7f	Le feu le protège
+c7783585	Une lanterne s'éteint
+ce1ff736	À la moitié de sa santé, l'Ifrit se cache derrière le feu. Trois lanternes l'entourent : une bonne réponse près de l'une d'elles l'allume, mais seulement un moment. Allumez les trois en même temps et le feu se brise.
+552bc0ed	{0} se cache dans sa bouteille : répondez ensemble pour la sceller !
+54b0ffe7	Sceller la bouteille
+69db2d34	Le bouchon s'enfonce !
+2f8288a3	La bouteille le protège
+c0572172	Trop tard : la bouteille éclate !
+5a621397	À la moitié de sa santé, le Marid se cache dans sa bouteille. Placez-vous près de la bouteille et répondez à des mots, tous ensemble : assez de bonnes réponses à temps la scellent, et le Marid est étourdi. Trop tard, et une tempête en jaillit.
+701cbf8a	{0} cache sa voix dans l'une de trois ombres : trouvez la vraie !
+3a5f7672	Est-ce la vraie ?
+55987953	Bonne réponse !
+26581f7d	Pas celle-ci !
+a25afce1	Ses ombres la protègent
+5eede536	À la moitié de sa santé, la Si'lat cache sa voix dans l'une de trois ombres. Répondez à un mot près d'une ombre pour voir si c'est la vraie. Trouvez-la et la Si'lat est étourdie.
+09e11885	{0} se scinde en deux : allumez les deux moitiés en même temps !
+c5c09991	Allumer cette moitié
+b515ff8a	Cette moitié s'allume !
+b77b7e4d	Moitié allumée !
+d32868e4	Ses moitiés le protègent
+2a90c73c	Une moitié s'éteint
+c336aa11	À la moitié de sa santé, le Nasnas se scinde en deux moitiés, loin l'une de l'autre. Une bonne réponse près d'une moitié l'allume un moment : allumez les deux en même temps et le Nasnas est étourdi. Séparez-vous si vous le pouvez !
+8ba2d4d5	Aventure : des gardiens en une minute environ, les coffres et la Pierre du Chemin demandent 10 cartes, et des capsules de lettres au lieu des cartes indice
+59412a27	La croix du combat et les boutons de la carte réagissent en un seul toucher, la route du nord s'ouvre à 1 000 mots, et un démarrage bloqué se répare tout seul

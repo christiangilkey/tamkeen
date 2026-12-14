@@ -1,0 +1,72 @@
+# v0.95.0 release: the What's new lines, and the raid bosses' moods, attacks, colours and half-health tricks (prototype raid_variants).
+8e2609a9	A cada incursió el cap arriba amb un estat d'ànim, que es mostra al costat del seu nom: Enfurismat, Glaçat, En eixam, Ressonant, Velat o Inquiet. De tant en tant està tranquil. Alguns caps també arriben amb colors nous.
+64b2a212	Perseguidor
+af414ec4	Un petit perseguidor del cap va darrere de cada jugador. No paris de moure't.
+57048b33	Boira d'Eco
+b670536a	La boira cau sobre tothom i després, un altre cop, on ha trepitjat cadascú. No paris de moure't.
+a02c93dd	Boira que s'Estreny
+b5c6fe3b	La boira s'estreny per tots els costats i s'hi queda un moment. Fica't al centre lliure i queda-t'hi.
+b1f1770d	Llamp en Cadena
+e45f2dc5	El llamp salta entre els jugadors que estan junts. Separeu-vos.
+55c9af34	Ressaca de l'Ampolla
+ba63d1a1	La tempesta torna a entrar a l'ampolla en un anell que s'estreny. Passa pel forat.
+ae4fc158	Mur del Fanal
+7b3c5827	Un mur de foc travessa l'arena i crema una estona. Surt-ne i no el travessis.
+f17596c0	Pilars de Flama
+ff36fd87	Columnes de foc esclaten per tot arreu i cremen un moment. Busca un forat i aparta't.
+661ec89c	Xarxa d'Arrels
+794e2712	Les arrels surten al voltant de tothom i s'hi queden un moment. No les trepitgis.
+9d88b55b	Esquer de Murmuris
+e9e2c61b	Un xiuxiueig atrau tothom: només és segur just al costat del cap. Corre-hi.
+432638f5	Canvi de Meitat
+d6c176e5	Salta a l'altre costat de tu, i la seva meitat de boira esclata on era. Surt dels dos cercles.
+959faf7e	Pas d'Ombra
+ef2b6934	L'ombra de cada jugador cau on era fa un moment, tres vegades. No paris de moure't.
+89e08251	Enfurismat
+44f64980	{0} està Enfurismat: ataca abans, però té menys salut.
+aa8d8d97	Glaçat
+b5188179	{0} està Glaçat: és lent, però els seus atacs fan més mal.
+dadf5420	En eixam
+85e1b8fc	{0} està En eixam: de tant en tant, petits perseguidors van darrere de tothom.
+6c5da2cc	Ressonant
+602472e1	{0} està Ressonant: alguns atacs cauen una segona vegada al mateix lloc.
+dad3a228	Velat
+6912b4df	{0} està Velat: l'arena és fosca i només hi veus al teu voltant.
+9be80c7a	Inquiet
+c60851f3	{0} està Inquiet: de tant en tant salta a un lloc nou.
+980bcb5f	Ampolla de nit
+fc5cae82	Flama blava
+09914a0f	Flama fantasma
+3568c749	Llum de lluna
+22e18c2f	Espina de rosa
+b1ce4cc3	Cendrós
+c5ade54a	Ofegat
+563c40f8	A la meitat de la salut, la boira protegeix el cap: res no li fa mal. Segueix la fletxa daurada fins a les pedres de paraules que l'envolten i respon una paraula a cadascuna. Quan totes quatre estiguin enceses, l'escut es trenca i el cap queda atordit.
+b484cbb1	El foc protegeix {0}: encén els tres fanals alhora!
+862c630f	Encén el fanal
+0ea74ab6	El fanal s'encén!
+241d4f5c	Fanal encès!
+b3d62e7f	El foc el protegeix
+c7783585	S'apaga un fanal
+ce1ff736	A la meitat de la salut, l'Ifrit s'amaga darrere del foc. Al seu voltant hi ha tres fanals: una resposta correcta al costat d'un l'encén, però només una estona. Encén-los tots tres alhora i el foc es trenca.
+552bc0ed	{0} s'amaga a la seva ampolla: responeu junts per segellar-la!
+54b0ffe7	Segella l'ampolla
+69db2d34	El tap s'enfonsa!
+2f8288a3	L'ampolla el protegeix
+c0572172	Massa lent: l'ampolla esclata!
+5a621397	A la meitat de la salut, el Marid s'amaga a la seva ampolla. Poseu-vos al costat de l'ampolla i responeu paraules, tots junts: prou respostes correctes a temps la segellen i el Marid queda atordit. Si aneu massa lents, en surt una tempesta.
+701cbf8a	{0} amaga la seva veu en una de tres ombres: troba la de veritat!
+3a5f7672	És aquesta la de veritat?
+55987953	Resposta correcta!
+26581f7d	Aquesta no!
+a25afce1	Les seves ombres la protegeixen
+5eede536	A la meitat de la salut, la Si'lat amaga la seva veu en una de tres ombres. Respon una paraula al costat d'una ombra per veure si és la de veritat. Troba-la i la Si'lat queda atordida.
+09e11885	{0} es parteix en dos: encén les dues meitats alhora!
+c5c09991	Encén aquesta meitat
+b515ff8a	Aquesta meitat s'encén!
+b77b7e4d	Meitat encesa!
+d32868e4	Les seves meitats el protegeixen
+2a90c73c	Una meitat s'apaga
+c336aa11	A la meitat de la salut, el Nasnas es parteix en dos, ben lluny l'un de l'altre. Una resposta correcta al costat d'una meitat l'encén una estona: encén-les totes dues alhora i el Nasnas queda atordit. Separeu-vos si podeu!
+8ba2d4d5	Aventura: guardians en un minut més o menys, els cofres i la Pedra del camí demanen 10 targetes, i càpsules de lletres en lloc de cartes de pista
+59412a27	La X del combat i els botons del mapa funcionen amb un sol toc, el camí del nord s'obre a les 1.000 paraules, i un inici encallat s'arregla sol
