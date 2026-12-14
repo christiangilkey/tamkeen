@@ -727,6 +727,9 @@ export function runLiveBattle(setup, vocab) {
 
     const lv = lightLevel(now);
     litNow = lv !== "off";
+    // the Adventure's ground layer (bridges, trails, fairy rings, the tide, the secrets' floors): under everything that
+    // stands, lit area or not (in drawMarks it came after the creatures wherever the light was on)
+    if (RAID && ADVDRAW) ADVDRAW.ground(v, now);
     if (!litNow) drawMarks(now);
 
     // Props and creatures, back to front.
@@ -746,7 +749,7 @@ export function runLiveBattle(setup, vocab) {
    * theirs), the aim, the target ring. */
   function drawMarks(now) {
     const pulse = 0.22 + 0.16 * Math.sin(now / 110);
-    if (RAID) { if (ADVDRAW) ADVDRAW.ground(v, now); drawFog(now); drawZones(now); drawStoneRings(now); }
+    if (RAID) { drawFog(now); drawZones(now); drawStoneRings(now); }
     const moveEl = (side, id) => { const m = moveById(id); return m.own ? v[side].type : m.element || null; };
     for (const side of ["me", "foe"]) {
       const c = v[side].charging;
