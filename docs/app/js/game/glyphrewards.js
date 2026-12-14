@@ -5,12 +5,14 @@
 //   500   Songs Return: songbirds come back to the village (on the roofs, the stalls, the well; now and then a pair flies
 //         over), and the Muffles' musician and dancers, who aren't in the square before this chapter (the owner: "the bard
 //         and the people dancing shouldn't be there until that chapter happens"), are back. Tap the musician: a tune.
+//   1,000 The North Road: old stone steps between the trail's ruined pillars, up the hill to the Overlook: one window,
+//         a grassy hilltop above the sea, with a telescope, a bench, the elder's hut and a waystone at the top of the path.
+//         (At 2,000 until 2026-12-13, when it swapped places with the Lantern Tower: glyph.js CHAPTERS.)
 //   1,500 The Story Circle: a campfire with log seats by the cottage, under the path. The village elder sits by it; in the
 //         evening the fire is lit and the grocer and the tailor leave their stalls to listen. Tap the fire or the elder:
 //         a story, a line at a time in his speech bubble, every word you know written out, the rest in the Muffles' script
 //         (muffle-stories.js, in every language Tamkeen teaches).
-//   2,000 The North Road: old stone steps between the trail's ruined pillars, up the hill to the Overlook: one window,
-//         a grassy hilltop above the sea, with a telescope, a bench, the elder's hut and a waystone at the top of the path.
+//   2,000 The Lantern Tower: the lighthouse in Lantern Cove is lit (glyphcove.js).
 //   3,000 The Glyph Awakens: the glyph's ring rises from the stone and turns in the air above it; the cave shines.
 // Each reward is only to see and enjoy: never coins, never battle strength.
 
@@ -76,7 +78,7 @@ export function storyFor(lang, n = 0) {
   return list[((n % list.length) + list.length) % list.length];
 }
 
-// ---------- 2,000: The North Road ----------
+// ---------- 1,000: The North Road ----------
 /** The steps up the hill between the trail's two ruined pillars (game-art/glyph/steps.png, 32 x 32: its foot's middle,
  * on the grass under the hill's face), where the creature stands to climb them, and what a tap finds them by. */
 export const STEPS = { x: 456, y: 34 };

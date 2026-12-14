@@ -6,16 +6,20 @@
 // Art (game-art/adventure/, hand-drawn in Aseprite on Resurrect 64, game/art-src/adventure/):
 //   foes/<kind>/<anim>.png   square frames side by side: idle, move, warn, attack, hurt, leave
 //   things/waystone.png      dormant, then lit (frames side by side); things/satchel.png closed, open
+//   things/waystone_base.png the Waystone's walkable slab: 2 frames of 144x49 (dormant; awake, a teal glyph ring), the
+//                            stone's foot at its 72,24; drawn first of the things standing, nothing blocks on it
 //   fx/waystone_beam.png     the lit Waystone's beam: 4 frames of 16x96, a loop, rising from the stone's top
 //   letters.png              the six loose letters, one frame each; shield.png the shield's loop
 //   fx/*.png                 the foes' marks on the ground (ink puddles, brambles, moss tufts), the Page wisp's paper
 //                            dart, and the great falls' spray and rainbow: square cells side by side, 120 ms a frame
 
-import { FOES } from "./advfoes.js";
+import { FOES, GUARDIANS } from "./advfoes.js";
 import { POP_S } from "./advbattle.js";
 import { hazardDrawer } from "./advhazards-draw.js";
 import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
 import { seen as chestSeen } from "./advchests.js";
+import { FLY, familyOf, fxFile } from "./advfoefx.js";
+import { feature } from "../prototype.js";
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
@@ -27,6 +31,9 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 /** The drawing helpers, made once per battle screen: `ctx` its canvas, `want(file)` its picture loader (null until in),
  * `bossFrame(view, now)` its raid boss picture (for the guardian). */
 export function advDrawer({ ctx, want, bossFrame, foes = null }) {
+  const FOE_FX = feature("adv_foe_fx"); // each foe attack's own effect (advfoefx.js)
+  const LOOK = feature("adv_collector_look"); // a guardian's look changes with its act (the Word Collector's, first)
+  const actSeen = new Map(); // guardian id -> {n: the act last drawn, at: when it began on this screen}
   let shieldSince = null; // when this screen first drew the shield up (its rise plays from then)
   const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
   const strip = (file) => { const img = want(file); return img ? { img, n: Math.max(1, Math.round(img.width / img.height)), size: img.height } : null; };
@@ -36,7 +43,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
   // for the whole 6 s wait (render.js HOLD_MS). Only the foes this area sends (`foes`); any other is asked for when drawn.
   let foesAsked = false;
   const askFoes = () => { foesAsked = true; for (const kind of foes || Object.keys(FOES)) for (const anim of ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); };
-  want("adventure/things/waystone.png"); want("adventure/fx/waystone_beam.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
+  want("adventure/things/waystone.png"); want("adventure/things/waystone_base.png"); want("adventure/fx/waystone_beam.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
   for (const k of ["rise", "pop", "ripple"]) want(`adventure/shield_${k}.png`);
   want("battle/terrain/decal_fairy_ring.png"); want("battle/terrain/prop_bramble_tunnel.png"); // (the secrets)
   for (const p of ["footbridge", "footbridge_v", "lily_pad_big", "log_bridge", "floating_log", "paper_nest"]) want(`battle/terrain/prop_${p}.png`); // (crossings, marks)
@@ -108,11 +115,26 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
       ctx.fillRect(Math.round(p.x - p.r / 3), Math.round(p.y + 1), 3, 1);
     }
     const piece = want("adventure/fx/bramble.png"), wither = want("adventure/fx/bramble_wither.png");
-    for (const b of adv.brambles) { // a Thornhog's roll: a bramble every 7 px, crumbling in its last moments
+    for (const b of adv.brambles) { // a Thornhog's roll: a bramble every 7 px on soil, crumbling in its last moments
       const len = Math.hypot(b.x1 - b.x0, b.y1 - b.y0), n = Math.max(1, Math.floor(len / 7));
       const going = b.until - time < 0.36 ? Math.min(2, Math.floor((0.36 - (b.until - time)) / 0.12)) : -1;
+      const age = time - (b.at ?? -9);
       for (let i = 0; i <= n; i++) {
         const k = i / n, x = Math.round(b.x0 + (b.x1 - b.x0) * k), y = Math.round(b.y0 + (b.y1 - b.y0) * k);
+        const mark = b.marks ? b.marks[i] || "b" : "b"; // (the ground under it, advbattle.js brambleMarks: no bramble on water or stone)
+        if (mark === "-") continue;
+        if (mark === "w") { // water: a ring of ripples where it rolled through, gone in a moment
+          if (age > 1.2) continue;
+          ctx.strokeStyle = rgba(R64.tealPale, 0.6 * (1 - age / 1.2)); ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.ellipse(x, y, 3 + age * 5, (3 + age * 5) * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+          continue;
+        }
+        if (mark === "s") { // stone, floors, sand: a scuff of its spines, fading at the end
+          if (i % 2) continue;
+          ctx.fillStyle = rgba(R64.ink, 0.45 * (going >= 0 ? 0.5 : 1));
+          ctx.fillRect(x - 2, y, 2, 1); ctx.fillRect(x + 1, y - 1, 2, 1);
+          continue;
+        }
         if (going >= 0 && wither) { ctx.drawImage(wither, going * 16, 0, 16, 16, x - 8, y - 12, 16, 16); continue; }
         if (piece) { ctx.drawImage(piece, ((i + b.id) % 4) * 16, 0, 16, 16, x - 8, y - 12, 16, 16); continue; }
         ctx.fillStyle = R64.bramble; ctx.fillRect(x - 2, y - 2, 4, 3);
@@ -171,6 +193,13 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     }
     for (const z of v.zones || []) { // a foe's orb: a glowing ball in its element's colour, drifting after the creature
       if (z.kind !== "orb" || z.waiting) continue;
+      const fam = FOE_FX ? familyOf(z.move) : null, fly = fam && FLY.has(fam) ? strip(fxFile(fam, "fly")) : null; // its own flying shot, once drawn (advfoefx.js)
+      if (fly) {
+        const k = Math.floor(now / 90) % fly.n;
+        ctx.drawImage(fly.img, k * fly.size, 0, fly.size, fly.size, Math.round(z.x - fly.size / 2), Math.round(z.y - fly.size / 2), fly.size, fly.size);
+        if (!z.landed) { ctx.strokeStyle = rgba(R64.red, 0.8); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); ctx.stroke(); } // (still arming)
+        continue;
+      }
       const col = ELEMENT[z.element] || R64.violet, pulse = 0.5 + 0.5 * Math.sin(now / 90);
       const x = Math.round(z.x), y = Math.round(z.y);
       ctx.fillStyle = rgba(col, 0.25 + 0.15 * pulse);
@@ -190,11 +219,16 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
   }
 
   /** Each standing thing, in its place among the props and creatures (livebattle-ui sorts them by y). */
+  const slabs = new WeakMap(); // (a Waystone's slab, sorted in as its own thing: never kept on the game's own things)
   function things(v, put, seen) {
     const adv = v.adv;
     if (!adv) return;
     for (const t of adv.things) {
       if (t.kind === "fairy" || t.kind === "falls" || t.hidden) continue;
+      if (t.kind === "waystone" && seen(t.x - 72, t.y - 24, t.x + 72, t.y + 25)) { // its slab first of all that stands, so it
+        if (!slabs.has(t)) slabs.set(t, { kind: "waystone_slab", of: t }); // lies under the stone and anyone walking over it,
+        put(-1e9, 11, slabs.get(t)); // lit area or not (the ground layer comes after the creatures where the light is on)
+      }
       const d = secretDraw(t);
       if (d && d.layer !== "things") continue; // (drawn with the ground)
       if (d || seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t); // (a chain's markers spread wide: always sorted in)
@@ -284,6 +318,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     ctx.restore();
     if (f.hurt && !f.leaving) { ctx.fillStyle = "rgba(255, 255, 255, .35)"; ctx.beginPath(); ctx.arc(x, y - size / 2 - lift, size * 0.3, 0, Math.PI * 2); ctx.fill(); }
     if (f.dizzy) stars(x, y - size - lift + 4, now);
+    else if (f.confused) stars(x, y - size - lift + 4, now, "confused"); // (muddled, prototype adv_status: the letter ring)
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - size - lift + 6, 3, 4); }
     if (f.elite && !f.leaving) crown(x, y - size - lift - (f.engaged ? 8 : 2), now, f.tint);
     if (f.mark && !f.leaving) mark(f, x, y - lift, size, now);
@@ -345,7 +380,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     ctx.fillRect(-Math.round(w * 0.15), -h - 2, 2, 2);
   }
   function guardian(f, now, v) {
-    const fr = bossFrame({ id: f.boss, fainted: f.leaving, act: f.act, hurt: f.hurt }, now);
+    const fr = actFrame(f, now) || bossFrame({ id: f.boss, fainted: f.leaving, act: f.act, hurt: f.hurt }, now);
     const x = Math.round(f.x), y = Math.round(f.y);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
     shadow(x, y, 30, 8);
@@ -357,8 +392,57 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
       ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
       ctx.restore();
     }
-    if (!f.leaving) bar(x, y - (fr ? fr.size : 80) + 2, f, R64.red, 40);
-    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - (fr ? fr.size : 80) - 6);
+    const tall = fr ? fr.size : standInGuardian(f, now);
+    if (!f.leaving) bar(x, y - tall + 2, f, R64.red, 40);
+    if (!f.leaving && (f.dizzy || f.confused)) stars(x, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - tall - 6);
+  }
+  /** A guardian's own look for the act it is in (prototype adv_collector_look; game/ADVENTURE-COLLECTOR-LOOK.md; the
+   * owner, 2026-12-13: "he must transform and look evil and magical" once the fight begins). Before its first move
+   * (`stage` -1) its usual, calm picture; as the fight begins `boss/<id>/change1.png` plays once (the transform) and
+   * then `act1/<anim>.png`; each later act the same with change<n> and act<n>/. Fleeing: `act<n>/faint.png` when drawn.
+   * Null (the usual picture) with the flag off, before the fight, or until that act is drawn. */
+  function actFrame(f, now) {
+    if (!LOOK || !f.boss) return null;
+    const n = Number.isInteger(f.stage) && f.stage >= 0 ? f.stage + 1 : 0; // (0: not fighting yet)
+    const seen = actSeen.get(f.id);
+    if (!seen || seen.n !== n) actSeen.set(f.id, { n, at: seen ? now : -1e9 }); // (no change strip for the act it was first seen in)
+    if (n < 1) return null;
+    if (f.leaving) return bossFrame({ id: `${f.boss}/act${n}`, fainted: true, act: null, hurt: false }, now);
+    const at = actSeen.get(f.id).at;
+    const change = now - at < 2000 ? strip(`boss/${f.boss}/change${n}.png`) : null; // (each strip's frames, 120 ms each)
+    if (change && now - at < change.n * FRAME) {
+      return { img: change.img, sx: Math.min(change.n - 1, Math.floor((now - at) / FRAME)) * change.size, size: change.size };
+    }
+    return bossFrame({ id: `${f.boss}/act${n}`, fainted: false, act: f.act, hurt: f.hurt }, now);
+  }
+  /** A guardian with no picture yet (the Word Collector, the Geode warden; any while its picture loads): a tall robed
+   * shape in its element's colours with the fog's violet eyes, so the boss is never only a shadow and a health bar.
+   * Returns how tall it is drawn. */
+  function standInGuardian(f, now) {
+    const g = Object.values(GUARDIANS).find((r) => r.boss === f.boss) || {};
+    const size = f.size || g.size || 96, x = Math.round(f.x), y = Math.round(f.y);
+    const fill = ELEMENT[g.element] || R64.greyDark, h = Math.round(size * 0.72), w = Math.round(size * 0.24);
+    const bob = f.leaving ? 0 : Math.round(Math.sin(now / 420) * 1.5);
+    ctx.save();
+    ctx.translate(x, y + bob);
+    if (f.leaving) ctx.globalAlpha = 1 - f.leaveT;
+    const robe = (grow, colour) => {
+      ctx.fillStyle = colour;
+      ctx.beginPath();
+      ctx.moveTo(-w - grow, 0); ctx.lineTo(-Math.round(w * 0.55) - grow, -h - grow); ctx.lineTo(Math.round(w * 0.55) + grow, -h - grow);
+      ctx.lineTo(w + grow, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -h - grow, Math.round(w * 0.55) + grow, Math.PI, 0); ctx.fill();
+    };
+    robe(1, R64.ink);
+    robe(0, R64.plum);
+    ctx.fillStyle = fill; // (its element, down the front)
+    ctx.fillRect(-Math.round(w * 0.2), -h + 4, Math.max(2, Math.round(w * 0.4)), h - 6);
+    ctx.fillStyle = R64.violet; // (the fog's glaze in its eyes)
+    ctx.fillRect(-Math.round(w * 0.3), -h - 2, 3, 2);
+    ctx.fillRect(Math.round(w * 0.3) - 3, -h - 2, 3, 2);
+    ctx.restore();
+    return h + Math.round(w * 0.55) + 4;
   }
   /** A making comes apart: its letters fly off, a scatter of violet glyph flecks. */
   function burst(f, now) {
@@ -375,11 +459,23 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     ctx.fillStyle = "rgba(27, 20, 32, .85)"; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 4);
     ctx.fillStyle = colour; ctx.fillRect(x - w / 2, y, Math.round(w * pct), 2);
   }
-  function stars(x, y, now) {
-    for (let k = 0; k < 3; k++) {
-      const a = now / 260 + (k * Math.PI * 2) / 3;
-      ctx.fillStyle = k ? "#f9c22b" : "#fbff86";
-      ctx.fillRect(Math.round(x + Math.cos(a) * 9) - 1, Math.round(y + Math.sin(a) * 3) - 1, 2, 2);
+  /** Over a head at x, y: a stunned foe's gold stars, or a muddled foe's letter ring (`kind` "confused", prototype
+   * adv_status), from the asset chat's strips (fx/stun.png 4 frames of 14 × 7, fx/confused.png 4 of 12 × 8, each
+   * centred 3 px down; the ring already turns the other way); dots while they load. `k` scales it by whole pixels (2
+   * over a guardian, so it isn't lost over a big head). */
+  function stars(x, y, now, kind = "stun", k = 1) {
+    const muddled = kind === "confused";
+    const img = want(`adventure/fx/${muddled ? "confused" : "stun"}.png`);
+    if (img) {
+      const w = muddled ? 12 : 14, hh = muddled ? 8 : 7, i = Math.floor(now / (muddled ? 150 : 120)) % 4;
+      ctx.drawImage(img, i * w, 0, w, hh, Math.round(x) - (w * k) / 2, Math.round(y) - 3 * k, w * k, hh * k);
+      return;
+    }
+    const colours = muddled ? ["#a884f3", "#e4d2aa"] : ["#fbff86", "#f9c22b"];
+    for (let j = 0; j < 3; j++) { // (j: k is the scale)
+      const a = (muddled ? -now : now) / 260 + (j * Math.PI * 2) / 3;
+      ctx.fillStyle = j ? colours[1] : colours[0];
+      ctx.fillRect(Math.round(x + Math.cos(a) * 9 * k) - k, Math.round(y + Math.sin(a) * 3 * k) - k, 2 * k, 2 * k);
     }
   }
 
@@ -389,8 +485,16 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     if (sd) { sd.draw(ctx, t, now, want); return; }
     const x = Math.round(t.x), y = Math.round(t.y);
     const near = v.adv.near && v.adv.near.thing === t.id;
+    if (t.kind === "waystone_slab") {
+      const slab = want("adventure/things/waystone_base.png");
+      if (slab) ctx.drawImage(slab, t.of.awake ? 144 : 0, 0, 144, 49, Math.round(t.of.x) - 72, Math.round(t.of.y) - 24, 144, 49);
+      return;
+    }
     if (t.kind === "waystone") {
-      shadow(x, y, 12, 4);
+      if (want("adventure/things/waystone_base.png")) { // a soft shadow across its slab
+        ctx.fillStyle = "rgba(20, 10, 38, .22)";
+        ctx.beginPath(); ctx.ellipse(x + 3, y + 2, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+      } else shadow(x, y, 12, 4);
       const art = strip("adventure/things/waystone.png");
       if (art) {
         const i = t.awake ? art.n - 1 : Math.min(art.n - 2, Math.floor((t.got / Math.max(1, t.need)) * (art.n - 1)));

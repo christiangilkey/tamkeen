@@ -180,7 +180,7 @@ export function openGlyph() {
     line(t("Only the 3,000 most common words count: the ones that carry a conversation. A word counts once you've marked it Known in Words, remembered it in your flashcards, or know it well from battles. Tap a tablet on the wall to see its words."));
     if (v.total < GOAL) line(t("Basics has {0} of them for {1} so far.", fmt(v.total), langName(v.lang)));
     const list = h(`<ol class="glyph-chapters"></ol>`);
-    for (const c of chapterList(v.known, keptChapters(getGame()))) {
+    for (const c of chapterList(v.known, keptChapters(getGame()), getGame())) {
       // each chapter's reward under its name: unlocked once reached, "coming soon" while it is still being built
       const row = h(`<li class="${c.reached ? "reached" : c.next ? "next" : "later"}"><span class="glyph-ch-name"></span><span class="glyph-ch-state"></span><span class="glyph-ch-reward"></span></li>`);
       const [name, state, reward] = row.children;

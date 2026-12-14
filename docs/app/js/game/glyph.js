@@ -32,9 +32,11 @@ export const GOAL = 3000;
  * redesigned with him); the lighthouse in Lantern Cove only where the cove is on (prototype "lantern_cove"). */
 export const CHAPTERS = [
   { at: 500, id: "songs", name: "Songs Return", reward: "Songbirds come back to the village, and the Muffles' musician and dancers return to the square" },
-  { at: 1000, id: "lighthouse", name: "The Lantern Tower", reward: "The lighthouse in the Muffles' village is lit", get soon() { return !feature("lantern_cove"); } },
+  // (the North Road and the Lantern Tower swapped places, the owner, 2026-12-13: Adventure's Lost Steps, past the
+  // Overlook, open at 1,000 words, so the village's own North Road steps come first and the story reads in order)
+  { at: 1000, id: "north", name: "The North Road", reward: "Old steps behind the trail's ruins lead up to the Overlook, a new place above the sea" },
   { at: 1500, id: "stories", name: "The Story Circle", reward: "A campfire by your cottage, where the village elder tells stories" },
-  { at: 2000, id: "north", name: "The North Road", reward: "Old steps behind the trail's ruins lead up to the Overlook, a new place above the sea" },
+  { at: 2000, id: "lighthouse", name: "The Lantern Tower", reward: "The lighthouse in the Muffles' village is lit", get soon() { return !feature("lantern_cove"); } },
   { at: 2500, id: "elders", name: "The Elders' Words", reward: "", soon: true },
   { at: 3000, id: "awaken", name: "The Glyph Awakens", reward: "The glyph's ring rises from the stone and the whole cave shines" },
 ];
@@ -43,10 +45,13 @@ export const chapterById = (id) => CHAPTERS.find((c) => c.id === id) || null;
 /** How many chapters are kept as reached in the game save (`game.glyphReached`, 0-6): a chapter once reached stays
  * reached, even if a word is later forgotten (its reward never goes away). */
 export const keptChapters = (game) => Math.max(0, Math.min(CHAPTERS.length, Math.floor(Number(game && game.glyphReached) || 0)));
-/** Whether the game has chapter `id`'s reward (kept as reached; a reward still being built is never "had"). */
+/** Whether the game has chapter `id`'s reward (kept as reached; a reward still being built is never "had"). Also had:
+ * a chapter whose celebration has played (`glyphSeen`). When the North Road and the Lantern Tower swapped places
+ * (2026-12-13), a save that had passed 1,000 kept its count, which now means the North Road; one that had seen the
+ * lighthouse lit keeps it (the owner: nothing is taken away). */
 export function hasChapter(game, id) {
   const k = CHAPTERS.findIndex((c) => c.id === id);
-  return k >= 0 && !CHAPTERS[k].soon && keptChapters(game) > k;
+  return k >= 0 && !CHAPTERS[k].soon && (keptChapters(game) > k || seenOf(game).includes(id));
 }
 /** The chapters whose celebration has played (`game.glyphSeen`: their ids, kept in the save, so each plays once
  * whichever device sees it first; a reward built later still gets its own). */
@@ -118,11 +123,12 @@ export function glyphCount(course, cards, isKnown, ticked = null) {
 }
 
 /** The chapters with where the learner is: [{at, name, reached, next, toGo}] (`next` on the first not reached; `kept`:
- * how many the game keeps as reached, which count as reached whatever the count now). */
-export function chapterList(known, kept = 0) {
+ * how many the game keeps as reached, which count as reached whatever the count now; `game`: a chapter it has
+ * otherwise, hasChapter, counts too). */
+export function chapterList(known, kept = 0, game = null) {
   let nextSet = false;
   return CHAPTERS.map((c, k) => {
-    const reached = known >= c.at || k < kept;
+    const reached = known >= c.at || k < kept || (!!game && hasChapter(game, c.id));
     const next = !reached && !nextSet;
     if (next) nextSet = true;
     return { ...c, reached, next, toGo: reached ? 0 : c.at - known };

@@ -3,7 +3,7 @@
 // light. Every house is hand-drawn (game-art/cove/, from game/art-src/cove/*.aseprite, each export matching its plan in
 // game/art-src/glyph/plans/cove_houses.py): two frames for the houses with windows (by day; lit from inside at night).
 //
-// The lighthouse is dark until the glyph's chapter 2, The Lantern Tower (1,000 known words). Lit, its lamp glows by day
+// The lighthouse is dark until the glyph's chapter 4, The Lantern Tower (2,000 known words). Lit, its lamp glows by day
 // and after dark its beam sweeps slowly over the bay. On the first visit after the chapter, the moment: a spark climbs
 // the tower, the lamp catches, the beam sweeps once round. With "reduce motion" the beam holds still and the moment is
 // skipped.

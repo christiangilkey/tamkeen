@@ -15,7 +15,9 @@
 //   bolt {dmg}            lightning strikes the foe (Storm crown, Watch... the relic Storm bottle: the nearest foe)
 //   copy {after, dmg}     a shadow copy of the move hits the foe (Twin shadow)
 //   arc {dmg, r}          the hit jumps to one other foe within r px (Static coil)
-//   root {s} / stun {s}   the foe can't move / can't act for s seconds
+//   root {s} / stun {s}   the foe can't move / can't act for s seconds (Full stop's stun too: the gold stars)
+//   confuse {s}           the foe is muddled for s seconds: it wanders, or attacks the nearest other foe (Jumbled
+//                         letters; advstatus.js; a guardian 1 s at most)
 //   patch {s, r, dps}     a patch of fire on the ground where the foe stands (Ifrit cinder); it hurts foes only
 //   reflect {dmg}         the foe that hit is hurt back (Thorn vest, Geode core, Echo of the feather)
 //   revive {hp}           the creature that would have fainted stays up at hp × its health (Phoenix plume)
@@ -30,7 +32,11 @@
 //   reveal {s}            the whole map shows for s seconds (the relic Fog bell)
 //   clock {mult, s}       the fog clock runs at mult for s seconds (the relic Hourglass)
 //   flee {}               the creature walks out of the fight: the foes near lose interest (the relic Rope)
+// An item with `proto` (a prototype's id) is in the pools and the Item book only while that prototype is on (inPlay);
+// a save keeps it either way, so turning prototype mode off and on loses nothing.
 // Every number is a starting point, tuned by simulation (tools/game_sim/adventure-sim.mjs --run).
+
+import { feature } from "../prototype.js"; // (items behind a prototype: inPlay)
 
 // ---------- tiers ----------
 // The plan's six (RoR2's white / green / red / yellow / lunar / void), in Resurrect 64 colours (ART-STYLE.md): the
@@ -56,7 +62,7 @@ const it = (id, tier, name, stack, n, text, per, lore, extra = {}) => ({ id, tie
 const LESS = "{0}% with 1 copy, {1}% with 2, {2}% with 3";
 
 export const ITEMS = [
-  // Common (16)
+  // Common (13: the Capsule pouch, the Muffle scarf and the Bright button went, the owner 2026-12-13)
   it("pebble_charm", "common", "Pebble charm", "add", 0.06, "+6% attack", "+6% attack a copy",
     "A river pebble on a cord, smooth from a hundred years of thumbs."),
   it("thick_hide", "common", "Thick hide", "add", 0.08, "+8% health", "+8% health a copy",
@@ -75,22 +81,18 @@ export const ITEMS = [
     "Hold it to your ear: the sea says your name."),
   it("moth_jar", "common", "Moth jar", "add", 0.01, "Picking up letters heals 1%", "+1% a copy",
     "The moths in it eat dust, not words. Clem says they're friends."),
-  it("muffle_scarf", "common", "Muffle scarf", "less", 0.18, "The first hit after 6 s untouched does less", LESS,
-    "Mae knitted it. \"Wear a scarf!\""),
+  // (muffle_scarf, the Muffle scarf, removed with its Echo: the owner, 2026-12-13; old saves drop them, cleanRun)
   it("root_boots", "common", "Root boots", "add", 0.1, "Standing still for 1 s: +10% defence", "+10% a copy",
     "Clem's garden boots. Stand still long enough and they sprout."),
-  it("hint_pouch", "common", "Hint pouch", "add", 0.25, "Hint cards turn up more often", "+25% a copy",
-    "Tuck's secrets, sewn shut. Only a hint gets out."),
+  // (hint_pouch, the Hint pouch and then the Capsule pouch, removed: the owner, 2026-12-13; old saves drop it, cleanRun)
   it("ink_drop", "common", "Ink drop", "add", 0.05, "Foes you hit take +5% from you", "+5% a copy",
     "The Collector's own ink. It marks whatever it touches as owned."),
   it("trail_map", "common", "Trail map", "add", 1, "The map shows satchels and the Waystone", "and the foes, from 2 copies",
     "Drawn by Lou, long ago, before he stopped walking."),
   it("kettle", "common", "Kettle", "add", 0.08, "Heal 8% after each foe you beat", "+8% a copy",
     "Tuck's old travel kettle. It still whistles the first notes of a song."),
-  it("bright_button", "common", "Bright button", "less", 0.05, "Beaten foes sometimes drop an item", LESS,
-    "Off Bo's herald coat. Magpies follow it anywhere."),
 
-  // Uncommon (12)
+  // Uncommon (12, the Bright button among them at half weight)
   it("echo_bell", "uncommon", "Echo bell", "add", 0.2, "Held moves ring again 0.5 s later for 20%", "+20% a copy",
     "The Echo mines' bell. It answers a moment late."),
   it("thorn_vest", "uncommon", "Thorn vest", "add", 0.15, "15% of the damage you take goes back to the foe", "+15% a copy",
@@ -99,7 +101,7 @@ export const ITEMS = [
     "A Wayfarer's whistle: one blow and someone comes running."),
   it("glyph_chalk", "uncommon", "Glyph chalk", "fewer", 5, "Right battle answers draw glyphs; 5 make your next move a free held one", "one glyph fewer a copy (5, 4, 3...)",
     "Muffle letters drawn on a paw. They light when you're right."),
-  it("wanderers_lantern", "uncommon", "Wanderer's lantern", "add", 0.05, "A hint card at the start of each fight; picking one up heals 5%", "+5% healing a copy",
+  it("wanderers_lantern", "uncommon", "Wanderer's lantern", "add", 0.05, "A letter capsule at the start of each fight; opening one heals 5%", "+5% healing a copy",
     "Every Wayfarer carries one. The light is for the next traveller."),
   it("fog_lantern", "uncommon", "Fog lantern", "add", 1, "Satchels show the item inside before you open them", "and the map shows them, from 2 copies",
     "Its glass was ground at the Crystal grotto. Fog doesn't like crystal."),
@@ -111,8 +113,18 @@ export const ITEMS = [
     "Wick's old pack, patched many times. There is always room."),
   it("bargain_ribbon", "uncommon", "Bargain ribbon", "less", 0.18, "Everything costs 15% fewer letters", LESS,
     "Tied on by Hollin. \"For a friend of the road.\""),
+  // (the Bright button: a Common until the owner, 2026-12-13: "a little bit higher than uncommon because it's a really
+  // powerful item"; no tier between, so an Uncommon rolled half as often as the others, `weight` 0.5, rollItem)
+  it("bright_button", "uncommon", "Bright button", "less", 0.05, "Beaten foes sometimes drop an item", LESS,
+    "Off Bo's herald coat. Magpies follow it anywhere.", { weight: 0.5 }),
   it("static_coil", "uncommon", "Static coil", "add", 0.35, "Your hits jump to a second foe close by for 35%", "+35% a copy",
     "A spring from the fort's signal horn. It still crackles."),
+  // (prototype adv_status, the owner 2026-12-13: "also add stun effect", and Confused "Both". The stun is the engine's
+  // own, guardians half as long; not the Marid stopper, whose held hits always stun, nor a sleep that breaks on a hit)
+  it("full_stop", "uncommon", "Full stop", "less", 0.087, "A chance on hit to stun the foe for 1.2 s; guardians half as long", LESS,
+    "The last mark in Tuck's ledger. Whatever it lands on, stops.", { proto: "adv_status" }),
+  it("jumbled_letters", "uncommon", "Jumbled letters", "add", 2.5, "8% chance on hit to muddle the foe for 2.5 s: it wanders, or attacks another foe", "+1 s a copy",
+    "Letters shaken loose from a word. Read them and you forget where you were going.", { proto: "adv_status", more: 1 }),
 
   // Legendary (8)
   it("phoenix_plume", "legendary", "Phoenix plume", "uses", 1, "Once an area, a creature that would faint stays up with 40% health", "one more time an area a copy",
@@ -142,7 +154,7 @@ export const ITEMS = [
   it("half_shadow", "guardian", "Half shadow", "add", 1.5, "After a dodge, foes lose sight of you for 1.5 s", "+0.75 s a copy",
     "Half of something, looking for its other half.", { guardian: "nasnas" }),
   it("leviathan_wake", "guardian", "Leviathan wake", "add", 1, "A creature stepping in sends a wave that pushes foes away", "a wider wave a copy",
-    "The bay remembers which way is home.", { guardian: "leviathan" }),
+    "The bay remembers which way is home.", { guardian: "tide_leviathan" }),
   it("geode_core", "guardian", "Geode core", "add", 0.2, "+20% defence; crystal shards throw a share of each hit back", "+20% a copy",
     "The warden's oldest crystal. A word has gone hard inside it.", { guardian: "geode_warden" }),
 
@@ -161,21 +173,25 @@ export const ITEMS = [
   it("unwritten_page", "fog", "Unwritten page", "add", 0.02, "+2% attack for every foe beaten this run", "+2% a foe a copy",
     "Pages fill. So does the fog.", { price: "The fog clock runs 30% faster" }),
 
-  // Echo (5): from the Collector's broken jars (tier 3 and later). Taking one turns every copy of its partner into it.
+  // Echo (4; the Echo of the scarf went with the scarf, 2026-12-13): from the Collector's broken jars (tier 3 and later). Taking one turns every copy of its partner into it.
   it("echo_pebble", "echo", "Echo of the pebble", "add", 0.6, "Every 5th hit does +60%", "+60% a copy",
     "The pebble, remembered wrongly, and better.", { partner: "pebble_charm" }),
   it("echo_feather", "echo", "Echo of the feather", "less", 0.11, "A chance to dodge, and a dodge sends the hit back", LESS,
     "The gull remembered its call, and now it shouts.", { partner: "lucky_feather" }),
   it("echo_kettle", "echo", "Echo of the kettle", "add", 0.02, "After each foe you beat, heal 2% for each foe still in the area", "+2% a copy",
     "The kettle whistles for everyone still out there.", { partner: "kettle" }),
-  it("echo_scarf", "echo", "Echo of the scarf", "add", 1, "After 6 s untouched, your next hit does +100%", "+100% a copy",
-    "Mae's scarf, knitted in a jar. Tighter.", { partner: "muffle_scarf" }),
   it("echo_tinder", "echo", "Echo of the tinder", "add", 1, "Held moves always set the foe burning, and burns last 3 × longer", "a hotter burn a copy",
     "One spark, kept a long time.", { partner: "tinder_pouch" }),
 ];
 export const itemById = (id) => ITEMS.find((i) => i.id === id) || null;
 export const ITEM_IDS = ITEMS.map((i) => i.id);
-export const itemsOfTier = (tier) => ITEMS.filter((i) => i.tier === tier);
+/** Prototypes switched on or off by hand (the sims, the tests), over feature(). */
+const FORCED = new Map();
+export const forceProto = (id, on) => { if (on == null) FORCED.delete(id); else FORCED.set(id, !!on); };
+/** Whether item `i` is in play: an item behind a prototype (`proto`) only while it is on. */
+export const inPlay = (i) => !!i && (!i.proto || (FORCED.has(i.proto) ? FORCED.get(i.proto) : feature(i.proto)));
+/** The items of a tier now in play (the pools, the Item book's pages). */
+export const itemsOfTier = (tier) => ITEMS.filter((i) => i.tier === tier && inPlay(i));
 /** The Echo that replaces `id`, if any. */
 export const echoOf = (id) => ITEMS.find((i) => i.partner === id) || null;
 
@@ -184,7 +200,7 @@ export const RELICS = [
   { id: "brazier_flask", name: "Brazier flask", cd: 45, text: "Heal 30%", lore: "Hazel fills it with soup, but it works with anything warm." },
   { id: "storm_bottle", name: "Storm bottle", cd: 30, text: "Lightning strikes the nearest foe", lore: "A thunderstorm, corked on the tallest tower." },
   { id: "fog_bell", name: "Fog bell", cd: 90, text: "The fog clears: the whole map shows for 20 s", lore: "Rung from the lighthouse when the fog came in. Nobody heard it." },
-  { id: "muffle_whistle", name: "Muffle whistle", cd: 40, text: "A Muffle drops you a hint card", lore: "Blow it, and somebody small comes running with a clue." },
+  { id: "muffle_whistle", name: "Muffle whistle", cd: 40, text: "A Muffle drops you a letter capsule", lore: "Blow it, and somebody small comes running with a few letters." },
   { id: "hourglass", name: "Hourglass", cd: 120, text: "The fog clock slows for 20 s", lore: "Lou's sand-glass. He says the sand runs slower when you're not looking." },
   { id: "rope", name: "Rope", cd: 60, text: "Walk out of a fight that is going badly", lore: "Every Wayfarer ties one on. You never know which way home is." },
 ];
@@ -244,11 +260,16 @@ export const CHESTS = {
   cart_big: { uncommon: 0.8, legendary: 0.2 },               // the Muffle cart, 50 letters (a big chest's odds)
   drop: { common: 1 }, // a foe's drop (the Bright button)
 };
-/** One item of `tier` (or, with `rand` and no tier, a Common), all equally likely; `skip` ids are left out when it can. */
+/** One item of `tier` (or, with `rand` and no tier, a Common), each as likely as its `weight` (1 unless set: the Bright
+ * button 0.5); `skip` ids are left out when it can. With every weight 1 it picks as it always has (the same item for the
+ * same draw). */
 export function rollItem(rand = Math.random, tier = "common", skip = []) {
   let pool = itemsOfTier(tier).filter((i) => !skip.includes(i.id));
   if (!pool.length) pool = itemsOfTier(tier);
-  return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))].id;
+  const w = (i) => (i.weight == null ? 1 : i.weight);
+  let r = rand() * pool.reduce((s, i) => s + w(i), 0);
+  for (const i of pool) { r -= w(i); if (r < 0) return i.id; }
+  return pool[pool.length - 1].id;
 }
 /** The tier a chest of `kind` gives, by its odds. */
 export function rollTier(kind = "satchel", rand = Math.random) {
@@ -279,6 +300,8 @@ export function guardianDrop(boss, rand = Math.random) {
   if (own && rand() < GUARDIAN_ITEM_CHANCE) return own.id;
   return rollItem(rand, "uncommon");
 }
+/** A secret's prize satchel holds a relic this share of the time (prototype adv_finds; the plan 6.4 "inside: a relic"). */
+export const SECRET_RELIC = 1 / 3;
 /** A Fog altar's item (the plan's 6.4: one of your own hardest words studied as a real card pays for it). */
 export const rollFogTouched = (rand = Math.random) => rollItem(rand, "fog");
 /** A broken jar's Echo (tier 3 and later): one whose partner is held if there is one, so it has something to turn. */
@@ -298,15 +321,15 @@ export const dropChance = (items) => amount(items, "bright_button");
 // ---------- the per-area state the hooks keep ----------
 /** A fresh state for one area (Phoenix plume's uses are counted per area; the others per fight or by the clock). */
 export function newItemState() {
-  return { hits: 0, glyphs: 0, phoenix: 0, halo: false, lastHurt: -99, scarfReady: true, thornAt: -99, buffUntil: 0, buffAtk: 0, buffSpd: 0,
+  return { hits: 0, glyphs: 0, phoenix: 0, halo: false, lastHurt: -99, thornAt: -99, buffUntil: 0, buffAtk: 0, buffSpd: 0,
            secondWind: false, relic: null, relicAt: -999, fights: 0 };
 }
-/** A new foe engaged: the once-a-fight items are ready again; Wanderer's lantern brings a hint card. */
+/** A new foe engaged: the once-a-fight items are ready again; Wanderer's lantern brings a letter capsule. */
 export function newFight(st, items) {
   st.halo = false;
   st.fights++;
   const fx = [];
-  if (has(items, "wanderers_lantern")) fx.push({ do: "hint" });
+  if (has(items, "wanderers_lantern")) fx.push({ do: "capsule" });
   return fx;
 }
 
@@ -342,8 +365,6 @@ export const cdMult = (items) => amount(items, "cooling_leaf");
 export const holdMult = (items) => 1 - amount(items, "whetstone");
 /** Seconds to answer a battle question (5, or 3 with the Collector's jar). */
 export const quizSeconds = (items, base = 5) => (has(items, "collectors_jar") ? 3 : base);
-/** Hint cards turn up this many times as often (Hint pouch). */
-export const hintRate = (items) => 1 + amount(items, "hint_pouch");
 /** A chest's price in letters × this (Bargain ribbon less, Whispering map more). */
 export const costMult = (items) => (1 - amount(items, "bargain_ribbon")) * 1.5 ** copiesOf(items, "whispering_map");
 /** How much the map shows: 0 nothing more, 1 satchels and the Waystone, 2 the foes too, 3 the whole area. */
@@ -365,6 +386,10 @@ export const hushed = (items) => has(items, "hush_stone");
 export const burnMult = (items) => amount(items, "ember_heart");
 export const burnSeconds = (items) => (has(items, "echo_tinder") ? 9 : 3);
 
+/** Full stop's stun, seconds (the engine halves it on a guardian), and Jumbled letters' chance a hit (prototype adv_status). */
+export const FULL_STOP_S = 1.2;
+export const JUMBLE_CHANCE = 0.08;
+
 // ---------- the hooks ----------
 /**
  * A hit of the player's lands on a foe. `dmg` the hit's damage, `heavy` a held move, `atk` the creature's attack now,
@@ -375,7 +400,6 @@ export function onHit(st, items, { dmg = 0, heavy = false, atk = 10, time = 0, r
   let d = dmg * (1 + amount(items, "ink_drop"));
   st.hits++;
   if (has(items, "echo_pebble") && st.hits % 5 === 0) d *= 1 + amount(items, "echo_pebble");
-  if (has(items, "echo_scarf") && st.scarfReady && time - st.lastHurt > 6) { d *= 1 + amount(items, "echo_scarf"); st.scarfReady = false; }
   // burning: by chance (the Tinder pouch), or every held move (its Echo)
   const burnDps = Math.max(1, atk * 0.2) * burnMult(items) * (has(items, "echo_tinder") ? copiesOf(items, "echo_tinder") : 1);
   if ((has(items, "echo_tinder") && heavy) || (!has(items, "echo_tinder") && rand() < amount(items, "tinder_pouch"))) fx.push({ do: "burn", s: burnSeconds(items), dps: burnDps });
@@ -385,6 +409,8 @@ export function onHit(st, items, { dmg = 0, heavy = false, atk = 10, time = 0, r
   if (has(items, "static_coil")) fx.push({ do: "arc", dmg: d * amount(items, "static_coil"), r: 110 });
   if (has(items, "silat_thorn") && time - st.thornAt >= 8) { st.thornAt = time; fx.push({ do: "root", s: 1 + 0.5 * (copiesOf(items, "silat_thorn") - 1) }); }
   if (heavy && has(items, "marid_stopper")) fx.push({ do: "stun", s: amount(items, "marid_stopper") });
+  if (has(items, "full_stop") && rand() < amount(items, "full_stop")) fx.push({ do: "stun", s: FULL_STOP_S }); // (prototype adv_status)
+  if (has(items, "jumbled_letters") && rand() < JUMBLE_CHANCE) fx.push({ do: "confuse", s: amount(items, "jumbled_letters") });
   if (heavy && has(items, "ifrit_cinder")) fx.push({ do: "patch", s: 4, r: 22, dps: atk * 0.25 * copiesOf(items, "ifrit_cinder") });
   return { dmg: d, fx };
 }
@@ -395,9 +421,7 @@ export function onHit(st, items, { dmg = 0, heavy = false, atk = 10, time = 0, r
  */
 export function onHurt(st, items, { dmg = 0, hp = 1, max = 1, time = 0, rand = Math.random } = {}) {
   const fx = [];
-  const quiet = time - st.lastHurt > 6;
   st.lastHurt = time;
-  st.scarfReady = true;
   const dodge = amount(items, "lucky_feather") + amount(items, "echo_feather") * (1 - amount(items, "lucky_feather"));
   if (dodge > 0 && rand() < dodge) {
     if (has(items, "echo_feather")) fx.push({ do: "reflect", dmg });
@@ -405,7 +429,6 @@ export function onHurt(st, items, { dmg = 0, hp = 1, max = 1, time = 0, rand = M
     return { dmg: 0, dodged: true, fx };
   }
   let d = dmg;
-  if (quiet) d *= 1 - amount(items, "muffle_scarf");
   if (has(items, "leviathan_scale") && d < max * 0.05) return { dmg: 0, dodged: false, shrugged: true, fx };
   const back = amount(items, "thorn_vest") + (has(items, "geode_core") ? 0.1 * copiesOf(items, "geode_core") : 0);
   if (back > 0) fx.push({ do: "reflect", dmg: d * back });
@@ -439,8 +462,8 @@ export function onSwap(st, items, { max = 1 } = {}) {
 export function onFaint(st, items) { if (has(items, "second_wind")) st.secondWind = true; return []; }
 /** Loose letters picked up: the Moth jar heals. */
 export const onLetters = (items) => (has(items, "moth_jar") ? [{ do: "heal", frac: amount(items, "moth_jar") * healMult(items) }] : []);
-/** A hint card picked up: Wanderer's lantern heals. */
-export const onHint = (items) => (has(items, "wanderers_lantern") ? [{ do: "heal", frac: amount(items, "wanderers_lantern") * healMult(items) }] : []);
+/** A letter capsule opened: Wanderer's lantern heals. */
+export const onCapsule = (items) => (has(items, "wanderers_lantern") ? [{ do: "heal", frac: amount(items, "wanderers_lantern") * healMult(items) }] : []);
 /** A battle question answered (the game's own words, not real cards): Glyph chalk draws a glyph for each right one. */
 export function onAnswer(st, items, { right = false } = {}) {
   if (!has(items, "glyph_chalk") || !right) return [];
@@ -474,7 +497,7 @@ export function useRelic(st, time = 0, { atk = 10 } = {}) {
     case "brazier_flask": return [{ do: "heal", frac: 0.3 }];
     case "storm_bottle": return [{ do: "bolt", dmg: atk * 2.5, nearest: true }];
     case "fog_bell": return [{ do: "reveal", s: 20 }];
-    case "muffle_whistle": return [{ do: "hint" }];
+    case "muffle_whistle": return [{ do: "capsule" }];
     case "hourglass": return [{ do: "clock", mult: 0.25, s: 20 }];
     case "rope": return [{ do: "flee" }, { do: "unseen", s: 4 }];
     default: return [];

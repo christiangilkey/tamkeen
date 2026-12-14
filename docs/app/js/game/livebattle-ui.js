@@ -12,7 +12,8 @@ import { fullMap, inputName } from "../padmap.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
 import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
-import { BOSS_FX, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, STONE_R, bossMove, isBossMove, lookOf, raidBossName } from "./raid.js";
+import { BOSS_FX, BOSS_LOOK, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, STONE_R, bossMove, isBossMove, lookOf, moveBoss, raidBossName } from "./raid.js";
+import { MOODS, TRICK_TEXT, lookColours } from "./raidvariants.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
@@ -27,6 +28,7 @@ import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
+import { FX_PLAY as FOE_FX_PLAY, familyOf, fxFile, fxSpots } from "./advfoefx.js";
 import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
 import { answerPart } from "./answersay.js";
@@ -103,6 +105,7 @@ const FX_INFO = {
   burrow: { ms: [70, 80, 90, 110], at: [0.5, 0.75] },
   bosshit: { ms: [60, 70, 80, 90, 100, 110, 120, 130], at: [0.5, 0.6] }, // a raid boss move's own hit (raid.js BOSS_FX)
   bossland: { ms: [70, 70, 80, 90, 100, 110, 120, 130], at: [0.5, 0.75] }, // ...and where it lands
+  ...FOE_FX_PLAY, // an Adventure foe move's own landing, hit and flying shot (advfoefx.js, prototype "adv_foe_fx")
 };
 const STRIKE_FALL = 0.13; // seconds a strike from above takes to fall: it starts this long before its area lands
 const SKY = 70;           // px a sky dive rises
@@ -136,6 +139,10 @@ const wordLoops = (() => {
     return loops;
   };
 })();
+/** A shielded raid boss's colour, by its half-health trick (raid_variants): rgb of the fill, its edge. */
+const SHIELD_RGB = { stones: ["122, 90, 166", "rgba(216, 200, 240, .75)"], lanterns: ["234, 79, 54", "rgba(249, 194, 43, .8)"],
+  bottle: ["11, 138, 143", "rgba(143, 248, 226, .8)"], copies: ["35, 144, 99", "rgba(205, 223, 108, .75)"], halves: ["98, 85, 101", "rgba(199, 220, 208, .75)"] };
+const FOE_FX = feature("adv_foe_fx"); // each Adventure foe attack's own effect, not the dusk burst (advfoefx.js)
 const VARIETY = feature("move_variety"); // the more kinds of attack, and areas shown by their art (a prototype)
 /** Which frame of an effect shows `ms` after it started (frames from..to of its strip), or -1 once a "once" effect is over. */
 function frameAt(info, frames, ms, from = 0, to = frames - 1) {
@@ -182,11 +189,11 @@ export function runLiveBattle(setup, vocab) {
   // It plays on by itself: the question closes as quickly as it always did. Game sound off: not said.
   const player = snippetPlayer();
   const sayCard = cardSayer(player.playSnippet, { popup: false }); // (never a popup over the play: voiceplay.js)
-  const sayAnswer = (q) => {
+  const sayAnswer = (q, wrong = false) => {
     const s = appState.status && appState.status.settings;
     if (s && s.game_sound === false) return;
     const v = words.find((w) => String(w.uid || w.id) === q.uid);
-    if (v) sayCard(v, answerPart(v, game)).catch(() => {}); // (the word, or its sentence: answersay.js)
+    if (v) sayCard(v, answerPart(v, game, { wrong })).catch(() => {}); // (the word, or its sentence: answersay.js; a wrong pick, the sentence with miss_sentence)
   };
   const ask = () => {
     const q = pickQuestion(game, words, Math.random, new Date(), asked, dict);
@@ -225,6 +232,8 @@ export function runLiveBattle(setup, vocab) {
   // section and still allow the player to move around"): the answers sit where the moves are, and the player walks on.
   const WALK = RAID;
   const viewNow = () => (NET && NET.view ? NET.view() : view(b));
+  /** The words of this raid's half-health trick (raid_variants; the word stones otherwise). */
+  const trickText = (kind) => TRICK_TEXT[kind || (v && v.raid && v.raid.trick)] || TRICK_TEXT.stones;
   const bossName = () => { const id = RAID && v && v.boss && v.boss.id; const n = id ? raidBossName(id) : ""; return n ? t(n) : ""; };
   // The rebalanced moves (prototype "battle_moves_v2"; in a ranked battle only when both players' apps have them): hold a
   // move's button to make it stronger (the owner, 2026-12-01: "hold to make it stronger"). A tap is the normal version;
@@ -718,6 +727,9 @@ export function runLiveBattle(setup, vocab) {
 
     const lv = lightLevel(now);
     litNow = lv !== "off";
+    // the Adventure's ground layer (bridges, trails, fairy rings, the tide, the secrets' floors): under everything that
+    // stands, lit area or not (in drawMarks it came after the creatures wherever the light was on)
+    if (RAID && ADVDRAW) ADVDRAW.ground(v, now);
     if (!litNow) drawMarks(now);
 
     // Props and creatures, back to front.
@@ -726,6 +738,7 @@ export function runLiveBattle(setup, vocab) {
     if (ADVDRAW) { ADVDRAW.fx(v, now, calm()); ADVDRAW.over(v, now, calm()); } // (darts, the falls' spray; the energy shield, over the creature)
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LIGHT[map.light]) { ctx.fillStyle = LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
+    if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
     if (litNow) drawMarks(now);
     if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
     drawEffects(now, dt);
@@ -736,7 +749,7 @@ export function runLiveBattle(setup, vocab) {
    * theirs), the aim, the target ring. */
   function drawMarks(now) {
     const pulse = 0.22 + 0.16 * Math.sin(now / 110);
-    if (RAID) { if (ADVDRAW) ADVDRAW.ground(v, now); drawFog(now); drawZones(now); drawStoneRings(now); }
+    if (RAID) { drawFog(now); drawZones(now); drawStoneRings(now); }
     const moveEl = (side, id) => { const m = moveById(id); return m.own ? v[side].type : m.element || null; };
     for (const side of ["me", "foe"]) {
       const c = v[side].charging;
@@ -774,7 +787,11 @@ export function runLiveBattle(setup, vocab) {
     const kk = sky.indoor ? 0.45 : k, rr = sky.indoor ? 0.8 : 1;
     const lamps = kk > 0 ? ARENA_LIGHTS.map(([x, y, r, a, gy, rgb]) => [x, y, r * rr, a * kk, gy, rgb]) : [];
     const own = share > 0.05 ? ["me", "foe"].filter((sd) => !v[sd].fainted).map((sd) => [v[sd].x, v[sd].y - 12, 34, 0.5 * share, undefined, [255, 240, 220]]) : [];
-    lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own], share, rain: sky.rain, now, calm: calm(), lv,
+    // a raid trick's lit lanterns, and the Marid's bottle as it seals, light the ground round them like the torches (raid_variants)
+    const glow = Math.max(kk, share), bt = v.raid && v.raid.bottle;
+    const props = RAID && glow > 0.05 ? (v.stones || []).flatMap((st) => st.kind === "lanterns" && st.lit ? [[st.x, st.y - 22, 46, 0.9 * glow, undefined, [255, 214, 140]]]
+      : st.kind === "bottle" && bt && bt.n ? [[st.x, st.y - 14, 26 + 20 * Math.min(1, bt.n / Math.max(1, bt.need)), 0.8 * glow, undefined, [120, 240, 210]]] : []) : [];
+    lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own, ...props], share, rain: sky.rain, now, calm: calm(), lv,
       ambient: sky.ambient || null, leafMode: LEAFY.has(map.theme) ? "all" : "none", pop: false }); // (no "pop" or glow pass in a battle: its canvas can be the screen's own pixels, four times the village's)
     if (map.light === "warm") { ctx.fillStyle = LIGHT.warm; ctx.fillRect(ox, oy, viewport.w, viewport.h); } // (the volcano's glow)
     if (sky.rain) rainShade(ctx, ox, oy, viewport.w, viewport.h);
@@ -843,7 +860,7 @@ export function runLiveBattle(setup, vocab) {
     put(v.me.y, 2, "me");
     put(v.foe.y, 2, "foe");
     if (RAID) for (const a of v.allies || []) if (!a.out && seen(a.x - 24, a.y - 64, a.x + 24, a.y + 8)) put(a.y, 8, a);
-    if (RAID) for (const st of v.stones || []) if (seen(st.x - 12, st.y - 30, st.x + 12, st.y + 4)) put(st.y, 9, st);
+    if (RAID) for (const st of v.stones || []) if (seen(st.x - 40, st.y - 80, st.x + 40, st.y + 4)) put(st.y, 9, st); // (a shadow or a half: the boss's size)
     if (ADVDRAW) ADVDRAW.things(v, put, seen);
     for (const o of map.ornaments || []) {
       const info = ORNAMENTS[o.id];
@@ -888,6 +905,7 @@ export function runLiveBattle(setup, vocab) {
     for (let i = effects.length - 1; i >= 0; i--) {
       const e = effects[i];
       e.t += dt;
+      if (e.t < 0) continue; // (waiting its turn: a foe effect's burst racing along a line)
       const info = FX_INFO[e.kind] || FX_INFO.impact;
       const [from, to] = e.range || [0, e.frames - 1];
       const k = frameAt({ ...info, loop: false }, e.frames, e.t * 1000, Math.min(from, e.frames - 1), Math.min(to, e.frames - 1));
@@ -1170,7 +1188,8 @@ export function runLiveBattle(setup, vocab) {
   function bossFrame(bv, now) {
     const id = bv.id;
     const anim = bv.fainted || (bv.act && bv.act.kind === "faint") ? "faint" : bv.hurt ? "hit" : bv.act && bv.act.kind === "attack" ? "attack" : "idle";
-    const own = want(`boss/${id}/${anim}.png`);
+    const look = RAID && v.raid && v.raid.look && v.raid.look !== "base" ? v.raid.look : null; // (raid_variants: this raid's colour version)
+    const own = (look && want(`boss/${id}/${look}/${anim}.png`)) || want(`boss/${id}/${anim}.png`);
     if (own) {
       const n = Math.max(1, Math.round(own.width / own.height));
       const i = anim === "idle" ? Math.floor(now / 180) % n : Math.min(n - 1, Math.floor((bv.act ? bv.act.t : anim === "faint" ? 1 : 0.5) * n)); // (down: its last faint frame)
@@ -1190,6 +1209,17 @@ export function runLiveBattle(setup, vocab) {
     ctx.beginPath();
     ctx.ellipse(x + 2, y + 1, 30, 8, 0, 0, Math.PI * 2);
     ctx.fill();
+    const mood = RAID && v.raid && v.raid.mood && MOODS[v.raid.mood];
+    if (mood && !bv.fainted) { // its mood's colour round its feet (raid_variants), so the mood shows on the boss too
+      ctx.save();
+      ctx.globalAlpha = 0.55 + 0.25 * Math.sin(now / 200);
+      ctx.strokeStyle = mood.colour;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(x + 2, y + 1, 36, 11, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     if (!fr) return;
     const lunge = bv.act && bv.act.kind === "attack" && !want(`boss/${bv.id}/attack.png`) ? Math.sin(Math.min(1, bv.act.t) * Math.PI) * 6 : 0; // (until its attack is drawn)
     const bob = bv.fainted ? 0 : Math.round(Math.sin(now / 420) * 1.5);
@@ -1199,11 +1229,12 @@ export function runLiveBattle(setup, vocab) {
     if (bv.fainted && !(bv.act && bv.act.kind === "faint")) ctx.globalAlpha = 0.6;
     ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
     ctx.restore();
-    if (bv.shield) { // the fog wrapped round it: it can't be hurt until the stones are lit
+    if (bv.shield) { // the fog wrapped round it: it can't be hurt until the stones are lit (or its own trick's colour: raid_variants)
       const r = Math.round(fr.size / 2) + 4, cy = y - Math.round(fr.size / 2) + 6;
+      const [rgb, edge] = SHIELD_RGB[(v.raid && v.raid.trick) || "stones"] || SHIELD_RGB.stones;
       ctx.save();
-      ctx.fillStyle = `rgba(122, 90, 166, ${0.28 + 0.06 * Math.sin(now / 260)})`;
-      ctx.strokeStyle = "rgba(216, 200, 240, .75)";
+      ctx.fillStyle = `rgba(${rgb}, ${0.28 + 0.06 * Math.sin(now / 260)})`;
+      ctx.strokeStyle = edge;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(x, cy, r, 0, Math.PI * 2);
@@ -1240,8 +1271,30 @@ export function runLiveBattle(setup, vocab) {
       ctx.restore();
     }
   }
-  /** A word stone: dark until a right answer lights it (game-art/boss/stone.png: unlit, lit). */
+  /** This raid's colour version's warning colours for its boss's moves and its mood's chasers (raid_variants), or null. */
+  function raidLook(move) {
+    const r = RAID && v.raid;
+    if (!r || !r.boss) return null;
+    const own = moveBoss(move) === r.boss, chaser = move === "swarm_chaser";
+    if (!own && !chaser) return null;
+    return lookColours(r.boss, r.look) || (chaser ? BOSS_LOOK[r.boss] || null : null);
+  }
+  /** A Shrouded boss's dark (raid_variants): everything past a circle round my creature fades to near black. */
+  function shroud() {
+    const me = v.me, r = MOODS.shrouded.sight;
+    if (!me) return;
+    const g = ctx.createRadialGradient(me.x, me.y - 10, r * 0.55, me.x, me.y - 10, r);
+    g.addColorStop(0, "rgba(10, 6, 18, 0)");
+    g.addColorStop(1, "rgba(10, 6, 18, .84)");
+    ctx.fillStyle = g;
+    ctx.fillRect(drawn.x, drawn.y, viewport.w, viewport.h);
+  }
+  /** A word stone: dark until a right answer lights it (game-art/boss/stone.png: unlit, lit). With raid_variants, the
+   * other bosses' own spots: a lantern, the bottle, a shadow of the boss, or one of its halves. */
   function drawStone(st, now) {
+    if (st.kind === "copies" || st.kind === "halves") return drawShadow(st, now);
+    if (st.kind === "lanterns") return drawLantern(st, now);
+    if (st.kind === "bottle") return drawBottle(st, now);
     const img = want("boss/stone.png");
     const x = Math.round(st.x), y = Math.round(st.y);
     ctx.fillStyle = "rgba(20, 10, 38, .43)";
@@ -1261,6 +1314,74 @@ export function runLiveBattle(setup, vocab) {
       ctx.arc(x, y - 10, 14, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+  /** A shadow of the Si'lat (one is its real voice) or a half of the Nasnas: its own picture, faint; a half lit by a
+   * right answer shows bright with its time running out round it; a shadow found false is gone (raid_variants). */
+  function drawShadow(st, now) {
+    if (st.kind === "copies" && st.lit) return;
+    const fr = bossFrame({ id: v.foe.id, act: null, hurt: false, fainted: false }, now);
+    const x = Math.round(st.x), y = Math.round(st.y);
+    ctx.fillStyle = "rgba(20, 10, 38, .3)";
+    ctx.beginPath();
+    ctx.ellipse(x + 2, y + 1, 22, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (fr) {
+      const half = st.kind === "halves" ? (v.stones.indexOf(st) % 2) : -1;
+      ctx.save();
+      ctx.globalAlpha = st.lit ? 0.95 : 0.45 + 0.1 * Math.sin(now / 300 + x);
+      ctx.beginPath();
+      if (half >= 0) ctx.rect(x - (half ? 0 : fr.size / 2), y - fr.size, fr.size / 2, fr.size + 8); else ctx.rect(x - fr.size, y - fr.size, fr.size * 2, fr.size + 8);
+      ctx.clip();
+      ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, x - Math.round(fr.size / 2), y - fr.size + 6, fr.size, fr.size);
+      ctx.restore();
+    }
+    if (st.lit && st.left) timeRing(x, y - 34, st.left / 30);
+  }
+  /** The Ifrit's lantern (drawn here until the asset chat's picture): dark, or alight with its time running out. */
+  function drawLantern(st, now) {
+    const x = Math.round(st.x), y = Math.round(st.y);
+    ctx.fillStyle = "rgba(20, 10, 38, .43)";
+    ctx.beginPath(); ctx.ellipse(x + 1, y + 1, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
+    const img = want("boss/lantern.png"); // (the asset chat's: unlit, lit)
+    if (img) { const w = img.width / 2; ctx.drawImage(img, st.lit ? w : 0, 0, w, img.height, x - Math.round(w / 2), y - img.height + 2, w, img.height); }
+    else {
+      ctx.fillStyle = "#3e3546"; ctx.fillRect(x - 1, y - 22, 2, 22); // its post
+      ctx.fillStyle = "#625565"; ctx.fillRect(x - 5, y - 30, 10, 10); // its cage
+      ctx.fillStyle = st.lit ? "#f9c22b" : "#2e222f"; ctx.fillRect(x - 3, y - 28, 6, 6); // its flame, or none
+    }
+    if (st.lit) {
+      ctx.fillStyle = `rgba(249, 194, 43, ${0.2 + 0.08 * Math.sin(now / 150)})`;
+      ctx.beginPath(); ctx.arc(x, y - 25, 16, 0, Math.PI * 2); ctx.fill();
+      if (st.left) timeRing(x, y - 40, st.left / 30);
+    }
+  }
+  /** The Marid's bottle (drawn here until the asset chat's picture): how many right answers it has had of those needed,
+   * and the time left once the first is in. */
+  function drawBottle(st, now) {
+    const x = Math.round(st.x), y = Math.round(st.y), bt = (v.raid && v.raid.bottle) || { n: 0, need: 1, left: 0 };
+    ctx.fillStyle = "rgba(20, 10, 38, .43)";
+    ctx.beginPath(); ctx.ellipse(x + 1, y + 1, 10, 3, 0, 0, Math.PI * 2); ctx.fill();
+    const k = Math.min(1, bt.n / Math.max(1, bt.need));
+    const img = want("boss/bottle.png"); // (the asset chat's: open, cork half in, sealed)
+    if (img) { const w = img.width / 3, f = k >= 1 ? 2 : bt.n ? 1 : 0; ctx.drawImage(img, f * w, 0, w, img.height, x - Math.round(w / 2), y - img.height + 2, w, img.height); }
+    else {
+      ctx.fillStyle = "#0b5e65"; ctx.fillRect(x - 8, y - 18, 16, 18); ctx.fillRect(x - 3, y - 26, 6, 8); // body, neck
+      ctx.fillStyle = "#30e1b9"; ctx.fillRect(x - 6, y - 2 - Math.round(14 * k), 12, Math.round(14 * k)); // filled as it seals
+      ctx.fillStyle = "#8a6a45"; ctx.fillRect(x - 3, y - 29 + Math.round(3 * k), 6, 4); // the cork, sinking in
+    }
+    const need = Math.min(12, bt.need || 1); // a dot for each right answer it needs, filled as they come
+    for (let i = 0; i < need; i++) { ctx.fillStyle = i < bt.n ? "#30e1b9" : "rgba(20, 10, 38, .6)"; ctx.fillRect(x - need * 2 + i * 4, y - 36, 3, 3); }
+    if (bt.n) timeRing(x, y - 46, bt.left / 40);
+    void now;
+  }
+  /** A small ring that empties as a lit spot's time runs out (`k`: the share left). */
+  function timeRing(x, y, k) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(20, 10, 38, .6)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "#f9c22b"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(1, k))); ctx.stroke();
+    ctx.restore();
   }
   /** The gold arrow circling my creature, pointing at the nearest stone not yet lit (game-art/boss/arrow.png: two
    * frames, pointing right and down-right; the other directions are those turned a quarter at a time, so no pixel blurs). */
@@ -1382,11 +1503,13 @@ export function runLiveBattle(setup, vocab) {
     for (const z of v.zones || []) {
       if (z.waiting) continue;
       const warn = !z.landed;
-      const look = z.look || lookOf(z.move); // (an Adventure foe's zones come in its own colours)
+      const look = z.look || raidLook(z.move) || lookOf(z.move); // (an Adventure foe's zones come in its own colours)
       const since = z.t - z.warn;
       // (stronger since the owner's phone shots, 2026-12-07: the old 0.3 tint was lost on the busy forest floor)
-      const a = warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : Math.max(0, 0.7 - since * 1.2);
+      const stay = z.stay || 0; // (one that stays burns on bright, then fades: raid_variants)
+      const a = warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : since < stay ? 0.55 + 0.1 * Math.sin(now / 90) : Math.max(0, 0.7 - (since - stay) * 1.2);
       if (a <= 0.01) continue;
+      if (z.kind === "chain") { drawChain(z, warn, a, look, now); continue; }
       const k = warn ? 0 : Math.max(0, Math.min(1, since / 0.8)); // a ring's or sweep's wave, as it runs
       ctx.save();
       if (z.kind === "ring" && !warn) { // the wave itself: a band of its colour rolling out, red-edged
@@ -1404,7 +1527,7 @@ export function runLiveBattle(setup, vocab) {
       ctx.fillStyle = rgba(warn ? look.fill : look.hi, a);
       ctx.fill("nonzero"); // (crossing parts join: every part is drawn the same way round, holes the other way)
       const marks = warn ? bossArt(z.move, "mark") : null;
-      if (warn) { bossArt(z.move, "land"); bossArt(z.move, "hit"); } // fetched while it warns, so the first strike isn't missed
+      if (warn) { bossArt(z.move, "land"); bossArt(z.move, "hit"); foeArt(z.move, "land"); foeArt(z.move, "hit"); } // fetched while it warns, so the first strike isn't missed
       if (marks) { // the move's own marks, on a grid fixed to the ground so they don't swim, inside the shape only
         ctx.save();
         ctx.clip("nonzero");
@@ -1432,8 +1555,32 @@ export function runLiveBattle(setup, vocab) {
       ctx.restore();
     }
   }
+  /** Chain Lightning (raid_variants): a ring round every creature, half its reach wide, so two rings touching means
+   * the bolt will jump between them; the bolts themselves as it lands. */
+  function drawChain(z, warn, a, look, now) {
+    const who = [v.me, ...(v.allies || []).filter((x) => !x.out)].filter((f) => f && !f.fainted);
+    ctx.save();
+    for (const f of who) {
+      const near = who.some((g) => g !== f && Math.hypot(g.x - f.x, g.y - f.y) <= z.r);
+      ctx.beginPath(); ctx.arc(f.x, f.y, z.r / 2, 0, Math.PI * 2);
+      ctx.fillStyle = rgba(near ? "#e5484d" : look.fill, a * (near ? 0.35 : 0.18)); ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = rgba(near ? "#e5484d" : look.hi, Math.min(1, a * 1.4)); ctx.stroke();
+    }
+    for (let i = 0; i < who.length; i++) for (let j = i + 1; j < who.length; j++) {
+      const p = who[i], q = who[j];
+      if (Math.hypot(q.x - p.x, q.y - p.y) > z.r) continue;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y - 8); // a jagged bolt between them, flickering
+      for (let k = 1; k < 6; k++) { const t = k / 6, jx = ((Math.floor(now / 60) * 7 + k * 13) % 9) - 4; ctx.lineTo(p.x + (q.x - p.x) * t + jx, p.y - 8 + (q.y - p.y) * t + jx * 0.6); }
+      ctx.lineTo(q.x, q.y - 8);
+      ctx.lineWidth = warn ? 1.5 : 3; ctx.strokeStyle = rgba(warn ? look.hi : "#ffffff", warn ? a * 0.8 : Math.min(1, a * 1.6)); ctx.stroke();
+    }
+    ctx.restore();
+  }
   const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
   /** A move's own art (raid.js BOSS_FX lists what is drawn; nothing else is asked for): its strip and frame count. */
+  /** An Adventure foe move's family strip (advfoefx.js), once drawn; asked for only when first needed (a strip not drawn
+   * yet must not hold the arena's first picture back). */
+  const foeArt = (move, part) => { const fam = ADV && FOE_FX ? familyOf(move) : null; const img = fam && want(fxFile(fam, part)); return img ? { img, frames: Math.max(1, Math.round(img.width / img.height)) } : null; };
   const bossArt = (move, part) => { const n = BOSS_FX[move] && BOSS_FX[move][part]; if (!n) return null; const img = want(`boss/fx/${move}_${part}.png`); return img ? { img, frames: n } : null; };
   /** The part of the ground a zone can cover, cut to what is on screen. */
   function zoneBox(z, view) {
@@ -1463,7 +1610,7 @@ export function runLiveBattle(setup, vocab) {
     };
     switch (z.kind) {
       case "circle": ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); break;
-      case "safe": ctx.rect(view.x0 - 32, view.y0 - 32, view.x1 - view.x0 + 64, view.y1 - view.y0 + 64); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2, true); break;
+      case "safe": ctx.rect(view.x0 - 32, view.y0 - 32, view.x1 - view.x0 + 64, view.y1 - view.y0 + 64); ctx.moveTo(z.x + z.r, z.y); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2, true); break; // (moveTo: no stray edge from the box's corner to the clear spot)
       case "cone": { const ang = Math.atan2(z.dy, z.dx); ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, z.r, ang - z.half, ang + z.half); ctx.closePath(); break; }
       case "line": { const f = { c: z.dx, s: z.dy }; poly([at(f, 0, -z.w / 2), at(f, z.len, -z.w / 2), at(f, z.len, z.w / 2), at(f, 0, z.w / 2)]); break; }
       case "ring": { // while it warns: the band it will roll through, with its gap
@@ -1937,7 +2084,7 @@ export function runLiveBattle(setup, vocab) {
     quizShown = quiz;
     const q = quiz.q;
     const boss = RAID && bossMove(quiz.move);
-    const m = quiz.stone ? { ...moveById("tackle"), name: t("Word stone") } : boss ? { ...boss, name: t(boss.name), icon: "move_attack" } : moveById(quiz.move);
+    const m = quiz.stone ? { ...moveById("tackle"), name: t(trickText().who) } : boss ? { ...boss, name: t(boss.name), icon: "move_attack" } : moveById(quiz.move);
     const box = $(".lb-quiz");
     box.innerHTML = "";
     if (WALK) { const side = $(".lb-side"), moves = $(".lb-moves"); box.style.minHeight = `${side.clientHeight - moves.offsetTop}px`; } // (at least the moves' place, to the foot: CSS .lb-quiz.dock)
@@ -1963,7 +2110,7 @@ export function runLiveBattle(setup, vocab) {
     panel.querySelector(".lbq-move").append(moveText);
     const fighterNow = viewNow()[attacker];
     const whoName = ($(`.lb-card.${attacker} .lb-who`)?.textContent || "").trim() || t("Your rival");
-    panel.querySelector(".lbq-who").textContent = quiz.stone ? t("Light the stone") : attacker === "me" ? (quiz.version === "heavy" ? t("You attack: heavy") : t("You attack")) : t("{0} attacks: defend!", whoName);
+    panel.querySelector(".lbq-who").textContent = quiz.stone ? t(trickText().who) : attacker === "me" ? (quiz.version === "heavy" ? t("You attack: heavy") : t("You attack")) : t("{0} attacks: defend!", whoName);
     panel.querySelector(".lbq-why").textContent = quiz.stone ? t("Answer right to light it.") : attacker === "me" ? t("Answer right to hit.") : RAID ? t("Answer right to take half the damage.") : t("Answer right first to take half the damage.");
     const pic = panel.querySelector(".lbq-pic");
     if (RAID && attacker === "foe") { // the boss, from its own picture
@@ -2005,7 +2152,7 @@ export function runLiveBattle(setup, vocab) {
           ["no", t("{0} answered quicker: half damage", rivalName()), "long"]]),
       ...(NET ? [["ok", t("Right!")], ["no", t("Too slow")], ["no", t("Wrong answer")],
         ["no", t("{0} got it wrong: no damage", rivalName()), "long"]] : []),
-      ...(quiz.stone ? [["ok", t("The stone lights up!")], ["no", t("Too slow: try again in a moment")], ["no", t("Wrong answer: try again in a moment")]] : [])]);
+      ...(quiz.stone ? [["ok", t(trickText().ok)], ["no", t("Too slow: try again in a moment")], ["no", t("Wrong answer: try again in a moment")]] : [])]);
     const hint = panel.querySelector(".lbq-hint");
     if (b.hints > 0) { // the hint cards picked up on the arena this battle
       hint.hidden = false;
@@ -2051,7 +2198,7 @@ export function runLiveBattle(setup, vocab) {
     for (const i of wrong) { quizButtons[i].disabled = true; quizButtons[i].classList.add("out"); }
   }
   function choose(i) {
-    if (!b.quiz || !quizShown || quizButtons[i]?.disabled) return;
+    if (!b.quiz || !quizShown || quizButtons[i]?.disabled || paused()) return; // (not under the pause or leave box: the question is hidden there)
     settle(E.answer(b, i), i);
   }
   /** The question is over (answered, or out of time): show how it went, then carry on. */
@@ -2073,14 +2220,14 @@ export function runLiveBattle(setup, vocab) {
     const rival = !!(ans && ans.rival) || missed; // the rival answered first: the right answer is shown and said, nothing is marked
     const plain = !!(ans && (ans.plain || ans.waiting)); // (ranked) only how my own answer went: the race is settled elsewhere
     const correct = choice !== null && choice === q.answer;
-    if (choice !== null || rival) sayAnswer(q);
+    if (choice !== null || rival) sayAnswer(q, choice !== null && !correct); // (my own pick was wrong: prototype miss_sentence says the right word's sentence)
     for (const btn of quizButtons) btn.disabled = true;
     quizButtons[q.answer]?.classList.add("right");
     if (choice !== null && !correct) quizButtons[choice]?.classList.add("wrong");
     const verdict = $(".lbq-verdict");
     verdict.hidden = false;
     verdict.className = `lbq-verdict ${correct ? "ok" : "no"}${rival ? " long" : ""}`; // (the lines about the rival: a size smaller)
-    verdict.textContent = stone ? (correct ? t("The stone lights up!") : choice === null ? t("Too slow: try again in a moment") : t("Wrong answer: try again in a moment"))
+    verdict.textContent = stone ? (correct ? t(trickText().ok) : choice === null ? t("Too slow: try again in a moment") : t("Wrong answer: try again in a moment"))
       : missed ? t("{0} got it wrong: no damage", rivalName())
       : plain && !rival ? (correct ? t("Right!") : choice === null ? t("Too slow") : t("Wrong answer"))
       : rival ? (dodging ? t("{0} answered quicker: full damage", rivalName()) : t("{0} answered quicker: half damage", rivalName()))
@@ -2120,11 +2267,27 @@ export function runLiveBattle(setup, vocab) {
   }
   let bannerTimer = 0;
   let bannerHeld = null; // a banner that came while the fog was up: shown when it has gone (paintFog), so it never covers a patch
-  function banner(text, ms = 1400) {
+  /** This raid's mood (raid_variants): a tag in its colour beside the boss's name, and its line once, as it starts. */
+  let moodShown = null;
+  function showMood(id) {
+    moodShown = id;
+    el.querySelector(".rd-mood")?.remove();
+    const m = id && MOODS[id];
+    if (!m) return;
+    const tag = h(`<span class="pill rd-mood"></span>`);
+    tag.textContent = t(m.name);
+    tag.title = t(m.line, bossName() || t("The boss"));
+    tag.style.borderColor = m.colour;
+    tag.style.color = m.colour;
+    $(".lb-card.foe .lb-name").append(tag);
+    setTimeout(() => { if (!closed) banner(t(m.line, bossName() || t("The boss")), 3600, { stay: true }); }, 1000); // (after "Go!")
+  }
+  function banner(text, ms = 1400, { stay = false } = {}) {
     if (RAID && v.meaning) { bannerHeld = [text, ms]; return; }
     const el2 = $(".lb-banner");
     el2.textContent = text;
     el2.hidden = false;
+    el2.style.animationDuration = stay ? `${ms}ms` : ""; // (`stay`: shown the whole time, a line long enough to need reading)
     el2.classList.remove("go");
     void el2.offsetWidth;
     el2.classList.add("go");
@@ -2146,14 +2309,19 @@ export function runLiveBattle(setup, vocab) {
           float(ev.correct ? t("Right meaning: the fog passes you by") : t("Wrong patch"), x, y - 60, ev.correct ? "strong" : "weak");
           sfx(ev.correct ? "common" : "surprise");
         } break;
-        case "shield": banner(t("The fog shields {0}: light the word stones!", bossName() || t("the boss")), 2200); sfx("surprise"); break;
-        case "stone-lit": play("power", null, x, y - 10); float(t("Stone lit!"), x, y - 30, "strong"); sfx("lucky"); break;
+        case "shield": banner(t(trickText(ev.trick).start, bossName() || t("the boss")), 2200); sfx("surprise"); break;
+        case "stone-lit": play("power", null, x, y - 10); float(t(trickText(ev.trick).lit, ev.n, ev.need), x, y - 30, "strong"); sfx("lucky"); break;
+        case "copy-fake": play("power", null, x, y - 30); float(t(trickText(ev.trick).lit), x, y - 60, "weak"); break; // (raid_variants: a shadow, not the Si'lat)
+        case "stone-out": float(t(trickText(ev.trick).out || ""), x, y - 30, "weak"); break; // (a lantern or a half runs out)
+        case "bottle-fail": banner(t(trickText(ev.trick).fail || ""), 1800); shake = 0.2; break; // (the Marid's bottle: too slow)
         case "stone-flicker": break;
         case "shield-break": banner(t("The shield breaks: {0} is stunned!", bossName() || t("the boss")), 2200); play("power", null, x, y - 40); sfx("lucky"); shake = 0.2; break;
         case "hit": {
-          if (ev.shielded) { play("guard", null, x, y - BODY_UP, { range: [4, 5] }); float(t("The fog shields it"), x, y - 60, "weak"); break; }
+          if (ev.shielded) { play("guard", null, x, y - BODY_UP, { range: [4, 5] }); float(t(trickText().guard), x, y - 60, "weak"); break; }
           const own = isBossMove(ev.move) ? bossArt(ev.move, "hit") : null; // a boss move's own hit (decision 84 A)
+          const foeHit = !own && ev.target === "me" ? foeArt(ev.move, "hit") : null; // an Adventure foe's own hit (advfoefx.js)
           if (own) effects.push({ ...own, kind: "bosshit", x, y: y - BODY_UP, t: 0 });
+          else if (foeHit) effects.push({ ...foeHit, kind: "foehit", x, y: y - BODY_UP, t: 0 });
           else play("impact", ev.element, x, y - BODY_UP);
           numbers.push({ text: `-${ev.dmg}`, x, y: y - 44, t: 0, color: ev.mult > 1 ? "#ffd54a" : ev.mult < 1 ? "#a9b8d6" : "#ffffff" });
           if (ev.guarded) play("guard", null, x, y - BODY_UP, { range: [4, 5] }); // the bubble breaks
@@ -2250,10 +2418,13 @@ export function runLiveBattle(setup, vocab) {
         }
         case "end": setTimeout(end, 900); break;
         // a raid (raidlive.js): the boss's own moves, its zones landing, players leaving, out, or back
+        case "boss-hop": play("power", null, ev.x0, ev.y0 - 30); play("power", null, x, y - 30); sfx("surprise"); break; // (a Restless boss: raid_variants)
         case "boss-move": sfx("surprise"); break; // (no banner: the boss's moves go unnamed; its red marks are the warning)
         case "zone": { // where a boss move lands: its own art once drawn; a pattern's flash is its landing (drawZones)
           const m = bossMove(ev.move) || {}, land = bossArt(ev.move, "land");
+          const foeLand = land ? null : foeArt(ev.move, "land"); // an Adventure foe's own burst, spread over its shape (advfoefx.js)
           if (land) effects.push({ ...land, kind: "bossland", x, y, t: 0 });
+          else if (foeLand) { const z = (v.zones || []).find((o) => o.id === ev.id) || { kind: "circle", x, y, r: 0 }; for (const sp of fxSpots(z)) effects.push({ ...foeLand, kind: "foeland", x: sp.x, y: sp.y, t: -sp.delay }); }
           else if (!m.pattern) play("burst", m.element || "dusk", x, y);
           shake = Math.max(shake, m.pattern ? 0.16 : 0.12);
           break;
@@ -2584,11 +2755,22 @@ export function runLiveBattle(setup, vocab) {
     let on = true;
     return () => { if (on) { on = false; pausedBy--; } };
   };
+  /** A question on screen goes out of sight while a box holds the battle (its seconds stop with the battle: the
+   *  owner, v0.94.0, "Sometimes the X button doesn't bring up the menu to leave. It can take like 4 to 5 times"; it
+   *  used to do nothing while a question was up, and in a busy Adventure fight one nearly always is). Out of sight, so
+   *  the box is no time to study it; Carry on brings it back with the seconds it had. Returns: put it back. */
+  function hideQuiz() {
+    const box = quizShown ? $(".lb-quiz") : null;
+    if (!box) return () => {};
+    box.style.visibility = "hidden";
+    return () => { box.style.visibility = ""; };
+  }
   async function pause(help = false) {
-    if (b.over || closed || pausedBy || b.quiz) return; // (a question can't be paused: its seconds are the point)
-    if (NET) { if (!help) leave(); return; } // (a battle against a person can't be paused: Escape asks about leaving)
+    if (b.over || closed || pausedBy) return;
+    if (NET && !ADV) { if (!help) leave(); return; } // (a battle against a person can't be paused: Escape asks about leaving; an Adventure run is one person's and can)
     pausedBy++;
     held.clear();
+    const unhide = hideQuiz();
     const within = b.quizS === 5 ? t("Use a move with its button: a question about one of your words comes up and the battle waits. Answer within 5 seconds or the move fails.")
       : t("Use a move with its button: a question about one of your words comes up and the battle waits. Answer within {0} seconds or the move fails.", String(b.quizS));
     const race = RACING ? ` ${t("Your rival answers too: if it is right first, your attack does half damage. When it attacks, a question comes up for you: answer right before it to take half damage.")}` : "";
@@ -2596,9 +2778,10 @@ export function runLiveBattle(setup, vocab) {
       : AIMING
       ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or drag on the arena with one finger.")} ${within} ${t("After a right answer the battle waits a moment more while you aim: click or tap where the move should go (or point the right stick and press a button). Before that, the mouse, a second finger or the right stick aims; with no aim it goes at the rival.")} ${t("The ground matters: look under your creature to see what it does.")}`
       : `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within} ${t("The ground matters: look under your creature to see what it does.")}`;
-    const leave = await pauseBox(help ? t("How to play") : t("Paused"), text);
+    const go = await pauseBox(help ? t("How to play") : t("Paused"), text); // (not named leave: that is the X's function, called above)
     pausedBy--;
-    if (!leave || closed) return;
+    unhide();
+    if (!go || closed) return;
     saveGame(); // (the answers so far still count)
     close();
   }
@@ -2622,19 +2805,22 @@ export function runLiveBattle(setup, vocab) {
   // ----- leaving (the X in the corner; the phone's back gesture presses it, gamepad.js closeTopBox) -----
   // It asks first, with Carry on highlighted, and leaving ends the fight as "Leave the battle" in the pause box always
   // has: no reward and nothing lost (the answers given so far still count for their words). On the end card it is
-  // Done (the result was paid as the card came up). Not while a question is on screen: it covers the X, can't be
-  // paused, and leaving mustn't mark its word wrong; nor in the moment between the last hit and the end card.
+  // Done (the result was paid as the card came up). With a question on screen too (one tap, always: the owner, v0.94.0):
+  // the battle and the question's seconds stop, the question goes out of sight (hideQuiz), and leaving leaves its word
+  // unmarked; not in the moment between the last hit and the end card.
   async function leave() {
     if (closed || pausedBy) return;
     if (b.over) { if ($(".lb-end").innerHTML) close(); return; }
-    if (quizShown) return; // (a question waiting to come up never does if the player leaves: nothing is marked)
-    if (!NET || ADV) pausedBy++; // (against a person the battle carries on while the box is up)
+    const holds = !NET || ADV; // (against a person the battle carries on while the box is up, the question in sight)
+    if (holds) pausedBy++;
     held.clear();
+    const unhide = holds ? hideQuiz() : () => {};
     const go = ADV ? await pauseBox(t("Leave the run?"), t("The run ends here. The Item book keeps what you found, and the cards you answered still count for your words."))
       : RAID ? await pauseBox(t("Leave the raid?"), t("The others fight on without you. The answers you gave still count for your words."))
       : NET ? await pauseBox(t("Leave the battle?"), t("Leaving a ranked battle counts as a loss. The answers you gave still count for your words."))
       : await pauseBox(t("Leave the battle?"), t("The battle ends here, with no reward and nothing lost. The answers you gave still count for your words."));
-    if (!NET || ADV) pausedBy--;
+    if (holds) pausedBy--;
+    unhide();
     if (NET && go && !closed && !b.over) NET.quit(); // (ranked: leaving is a loss, told to the other player and the server)
     if (!go || closed) return;
     saveGame();
@@ -2804,6 +2990,7 @@ export function runLiveBattle(setup, vocab) {
       else show(events);
     }
     v = viewNow();
+    if (RAID && v.raid && v.raid.mood !== moodShown) showMood(v.raid.mood);
     if (target && Math.hypot(v.me.x - target.x, v.me.y - target.y) < 5 && !pointer) target = null;
     if ((!b.quiz || WALK) && !b.aiming && !paused()) moveCamera(dt);
     // a mouse button or finger held on the arena: what is under it changes as the camera follows, so it keeps steering

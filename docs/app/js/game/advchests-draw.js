@@ -17,6 +17,8 @@ const ART = {
   shrine: { file: "word_shrine", w: 32, h: 32, n: 4 },
   brazier: { file: "brazier", w: 16, h: 32, n: 4 },
   fog_altar: { file: "fog_altar", w: 32, h: 32, n: 4 },
+  altar: { file: "fog_altar", w: 32, h: 32, n: 4 }, // (the usable Fog altar, prototype adv_finds: the same art)
+  cracked_jar: { file: "cracked_jar", w: 16, h: 32, n: 2 }, // (the Collector's cracked jar, prototype adv_finds: whole, then burst)
   stone: { file: "word_stone", w: 16, h: 32, n: 3 }, // (dark, lit, spent: the word stones, advsecrets.js)
   lantern: { file: "chain_lantern", w: 16, h: 32, n: 3 }, // (dark, flicker, lit: the lantern chain)
 };
@@ -30,6 +32,8 @@ export function frameOf(t, now) {
   const loop = (n, ms = 200) => Math.floor(now / ms) % n;
   if (t.kind === "brazier") return t.used ? 1 + loop(3, 140) : 0;
   if (t.kind === "fog_altar") return t.used ? 3 : [0, 1, 2, 1][loop(4, 320)];
+  if (t.kind === "altar") return t.open ? 3 : [0, 1, 2, 1][loop(4, 320)];
+  if (t.kind === "cracked_jar") return t.open ? 1 : 0;
   if (t.kind === "stone") return !t.lit ? 0 : t.spent ? 2 : 1;
   if (t.kind === "lantern") {
     if (!t.lit) { openedAt.delete(t.id); return 0; }
@@ -80,4 +84,25 @@ function chest(g, t, now, want) {
   }
 }
 
-export const CHEST_DRAW = Object.fromEntries(Object.keys(ART).map((k) => [k, { layer: "things", draw: chest }]));
+/** A letter capsule (advcapsule.js, the items team), adventure/things/capsule.png: 7 frames of 16x20, foot on row 18.
+ *  Frames 0-3 idle (a loop, 200 ms each); 4-6 opening (the cap pops, letters leap out, sparks fade; 105 ms each, once),
+ *  then nothing: the engine clears it away. Until the picture loads, a small violet stand-in. */
+const capOpenAt = new Map(); // thing id -> when this screen first drew it open
+function capsule(g, t, now, want) {
+  if (t.gone) { capOpenAt.delete(t.id); return; }
+  const x = Math.round(t.x), y = Math.round(t.y);
+  let fi;
+  if (t.open) {
+    if (!capOpenAt.has(t.id)) capOpenAt.set(t.id, now);
+    fi = 4 + Math.floor((now - capOpenAt.get(t.id)) / 105);
+    if (fi > 6) return;
+  } else fi = Math.floor((now + t.id * 170) / 200) % 4;
+  g.fillStyle = "rgba(0, 0, 0, .28)";
+  g.beginPath(); g.ellipse(x, y, 6, 2.5, 0, 0, Math.PI * 2); g.fill();
+  const img = want("adventure/things/capsule.png");
+  if (img) g.drawImage(img, fi * 16, 0, 16, 20, x - 8, y - 18, 16, 20);
+  else if (!t.open) { g.fillStyle = "#2e222f"; g.fillRect(x - 5, y - 14, 10, 13); g.fillStyle = "#a884f3"; g.fillRect(x - 4, y - 13, 8, 11); }
+}
+
+export const CHEST_DRAW = { ...Object.fromEntries(Object.keys(ART).map((k) => [k, { layer: "things", draw: chest }])),
+  capsule: { layer: "things", draw: capsule } };

@@ -72,7 +72,7 @@ import { caveLight, caveScene, caveWall, northScene, trailLights, trailScene, tr
 import { festivalNow, festivalOrder } from "./festival.js";
 import { FEST_HOST, festivalExtras, festivalLights, festivalOverlay, festivalScene, festivalSpot, festivalTap, openFestival } from "./festival-ui.js";
 import { celebrate, celebrateChapters, chaptersDue, glyphNow, newlyDone, openGlyph, openMini, openWall, refreshGlyph, waystoneNote } from "./glyph-ui.js";
-import { hasChapter } from "./glyph.js";
+import { chapterById, hasChapter } from "./glyph.js";
 import { FIRE, FIRE_FRONT, LISTENERS, LOGS, OVERLOOK_IN, OVERLOOK_UP, OVERLOOK_WALK, SONG_FOLK, STEPS_FOOT, TELESCOPE_FRONT, evening,
   onCircle, onSteps, overlookBlocked, overlookMap, storyFor, tapOverlook } from "./glyphrewards.js";
 import { awakenLight, circleScene, fireLight, momentOf, overlookLights, overlookScene, ringScene, songScene, stepsScene } from "./glyphrewards-ui.js";
@@ -1879,12 +1879,12 @@ export function habitat() {
     if (what === "story") { sfx("tick"); tellStory(); return; }
     if (what === "telescope") { sfx("tick"); toast(t("Through the telescope: the sea, a boat far out, and the village's roofs below.")); return; }
     if (what === "hut") { sfx("tick"); toast(t("The elder's hut. In the evenings he's down at the Story Circle by your cottage.")); return; }
-    if (what === "overlookstone") { sfx("tick"); toast(t("This stone lit when you knew 2,000 of the 3,000 words: The North Road.")); return; }
+    if (what === "overlookstone") { sfx("tick"); const c = chapterById("north"); toast(t("This stone lit when you knew {0} of the 3,000 words: {1}.", c.at.toLocaleString(), t(c.name))); return; } // (its chapter's own count: glyph.js)
     if (what === "cove") { sfx("tick"); goThrough("cove"); return; } // (down the path south)
     if (what === "coveout") { sfx("tick"); goThrough("yard"); return; } // (back up to the village)
     if (what === "covegate") { leaveByGate(); return; } // (out through the village gate: an Adventure run)
     if (what === "covestall") { sfx("tick"); go("fishdex"); return; } // (the cove's fish stall: your own Fishdex, never a shop)
-    if (what === "lighthouse") { sfx("tick"); toast(lighthouseOn() ? t("The lighthouse lit when you knew 1,000 of the 3,000 words: The Lantern Tower.") : t("The lighthouse lights when you know 1,000 of the 3,000 words.")); return; }
+    if (what === "lighthouse") { sfx("tick"); const at = chapterById("lighthouse").at.toLocaleString(); toast(lighthouseOn() ? t("The lighthouse lit when you knew {0} of the 3,000 words: The Lantern Tower.", at) : t("The lighthouse lights when you know {0} of the 3,000 words.", at)); return; }
     if (what === "glyph") { openGlyph(); return; }
     if (what.startsWith("tablet")) { openWall(Number(what.slice(6)) || 0); return; }
     if (what === "register") { // at the hall's counter: the custodian says something, and the gym register opens

@@ -30,11 +30,13 @@ import { bossMove } from "./raid.js";
 import { AREA_FOES, FOES, GUARDIANS, foeCost, foeMove, makingShare, rollElite } from "./advfoes.js";
 import * as FM from "./advfoemoves.js";
 import * as IT from "./advitems.js";
-import { AREAS, dressMap, pickVariant } from "./advareas.js";
+import { AREAS, GROUND, dressMap, pickVariant } from "./advareas.js";
 import * as SX from "./advsecrets.js";
 import * as CH from "./advchests.js";
 import * as SD from "./advsealed.js";
 import * as HZ from "./advhazards.js";
+import * as CAP from "./advcapsule.js";
+import * as ST from "./advstatus.js";
 import * as A from "./adventure.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
@@ -88,6 +90,7 @@ export const MAGNET_R = 56;        // ...and letters this close drift toward the
 export const SEALED_OPEN_S = 1.2;
 export const ROAD_ENTER_S = 0.7;     // s a road's door takes to swallow the player before the area ends through it   // s the sealed door takes to swing open before the area ends through it
 export const TOUCH_R = 30;         // px: a satchel or the Waystone this close can be used
+export const KEEP_REACH = 2;       // once offered, it stays offered till the creature is this many times as far (nearThing)
 export const SATCHELS = 4;
 export const DIZZY_S = 2;
 export const BIG = 1e6;            // the stand-in's health: it never faints; the foes' own health is kept here
@@ -119,7 +122,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
@@ -132,8 +135,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     remote: true, race: false, walkQuiz: true, aim: true, aimMoment: !auto, v2: !!v2, auto, breakProps,
   });
   inst.map = shared;
-  // hint cards on the ground, as in a wild battle (a remote rival turns them off; Adventure has none)
-  inst.nextHint = LB.HINT_FIRST[0] + inst.hintRand() * (LB.HINT_FIRST[1] - LB.HINT_FIRST[0]);
+  // no hint cards in Adventure (the owner, 2026-12-13): letter capsules instead (advcapsule.js)
+  inst.nextHint = Infinity;
   const proxy = inst.theirs[0];
   proxy.noGround = true;
   const a = {
@@ -147,14 +150,15 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   };
   a.park = parkSpot(a);
   placeThings(a);
-  placeChests(a, seed);
   placeCrossings(a);
   placeMarks(a);
+  a.finds = !!finds; // (prototype adv_finds: guardian items, relics in secrets, the Fog altar and the cracked jar)
+  a.roadsFn = typeof roads === "function" ? roads : null; // (the roads on, asked when the guardian falls: they stand in the world, roadsRise; set before the secrets: a fog portal stands only where its road can be, advsecrets.js)
   placeSecrets(a);
+  placeChests(a, seed); // (after the secrets: they pick their spots first, so more chests never crowd one out; the chests have their own random draws, so nothing else moves)
   a.hazard = HZ.newHazard ? HZ.newHazard(area, shared, rand) : null;
   a.calm = !!(info.hidden || info.clockStops || (info.guardian === null && area !== "willow")); // (a hidden place: no foes, the clock stopped, no guardian)
   a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || 3)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
-  a.roadsFn = typeof roads === "function" ? roads : null; // (the roads on, asked when the guardian falls: they stand in the world, roadsRise)
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
 
   if (a.run.relic) IT.takeRelic(a.ist, a.run.relic, 0);
@@ -196,9 +200,32 @@ function spotAt(a, near = null, { min = 0, max = 1e9, type = "grove", tries = 30
   return null;
 }
 
-/** The Waystone (far from the start) and the satchels, spread out. */
+/** Whether the Waystone's walkable slab (things/waystone_base.png, 144x49, the stone's foot at its 72,24) lies all on
+ * ground a creature can stand on, so it never hangs over water or a wall. */
+function slabFits(a, p) {
+  if (!p || !a.ground.canStand) return true;
+  for (let dx = -64; dx <= 64; dx += 8) for (let dy = -18; dy <= 20; dy += 6) if (!a.ground.canStand(a.map, p.x + dx, p.y + dy, walker("grove"))) return false;
+  return true;
+}
+/** The nearest spot to `p` where the slab fits, searched ring by ring out to 480 px (no random draws: nothing else moves). */
+function slabNear(a, p) {
+  if (!p || slabFits(a, p)) return p;
+  const from = a.inst.starts.me;
+  for (let r = 24; r <= 480; r += 24) {
+    const n = Math.max(8, Math.round((Math.PI * 2 * r) / 24));
+    for (let k = 0; k < n; k++) {
+      const q = { x: p.x + Math.cos((k / n) * Math.PI * 2) * r, y: p.y + Math.sin((k / n) * Math.PI * 2) * r };
+      if (q.x < 72 || q.y < 30 || q.x > a.width - 72 || q.y > a.height - 30) continue;
+      const s = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, q.x, q.y, walker("grove"), { from }) : q;
+      if (s && dist(s, from) >= 300 && slabFits(a, s)) return s;
+    }
+  }
+  return p;
+}
+
+/** The Waystone (far from the start, on its slab) and the satchels, spread out. */
 function placeThings(a) {
-  const way = spotAt(a, a.inst.starts.foe) || spotAt(a, null, { min: 600 }) || { x: a.width - 40, y: a.height / 2 };
+  const way = slabNear(a, spotAt(a, a.inst.starts.foe) || spotAt(a, null, { min: 600 }) || { x: a.width - 40, y: a.height / 2 });
   a.things.push({ id: ++a.seq, kind: "waystone", x: way.x, y: way.y, need: A.WAYSTONE_CARDS, got: 0, awake: false });
   for (let i = 0; i < SATCHELS; i++) {
     let s = null;
@@ -218,9 +245,11 @@ function placeChests(a, seed) {
   try {
     for (const c of CH.chestsFor(a)) {
       let s = null;
-      for (let k = 0; k < 12 && !s; k++) {
+      // (placed last, after the secrets: up to 60 spots tried, 160 px from everything else for the first 12, then 110,
+      // so even the Sunken dungeon's narrow cells hold every chest rolled)
+      for (let k = 0; k < 60 && !s; k++) {
         const p = spotAt(a, null, { min: 180 });
-        if (p && a.things.every((t) => dist(t, p) > 160)) s = p;
+        if (p && a.things.every((t) => dist(t, p) > (k < 12 ? 160 : 110))) s = p;
       }
       if (s) a.things.push({ id: ++a.seq, ...c, x: s.x, y: s.y, open: false });
     }
@@ -556,6 +585,7 @@ function foeThink(a, f, h, events) {
     return;
   }
   if (f.dizzy > 0) { f.dizzy = Math.max(0, f.dizzy - h); return; }
+  if (f.confused) { if (ST.confusedNow(f, a.inst.time)) { confusedThink(a, f, h, events); return; } f.confused = null; } // (prototype adv_status)
   const m = me(a);
   const d = m && !m.fainted ? dist(f, m) : 1e9;
   if (a.inst.time < a.until.unseen && !f.guardian && f.state === "chase") { f.state = "wander"; f.path = null; } // (an item hid the creature)
@@ -594,6 +624,32 @@ function foeThink(a, f, h, events) {
     const id = chooseMove(a, f, d);
     if (id) events.push(...attack(a, f, id));
   }
+}
+
+/** A muddled foe (Jumbled letters, prototype adv_status; advstatus.js): it stumbles about, or goes for the nearest
+ * other foe with its plain hit, a circle on that foe that lands on foes only, never on the player. */
+function confusedThink(a, f, h, events) {
+  const c = f.confused;
+  const rooted = !!(f.rooted || statsOf(f).rooted); // (a turret, a maw: it never walks, muddled or not; it only hits a foe already in reach)
+  const o = c.mode === "attack" ? ST.confusedTarget(f, a.foes) : null;
+  if (!o) {
+    if (rooted) return;
+    if (!c.to || a.inst.time >= c.at) { c.at = a.inst.time + 0.8; c.to = ST.wanderPoint(f, a.rand, a.width, a.height); }
+    walkTo(a, f, c.to, h, 0.5, true);
+    return;
+  }
+  if (Math.abs(o.x - f.x) > 2) f.face = o.x < f.x ? -1 : 1;
+  if (dist(f, o) > ST.CONFUSE_HIT) { if (!rooted) walkTo(a, f, { x: o.x, y: o.y }, h, 0.8); return; }
+  if (a.inst.time < f.nextAt || a.zones.some((z) => z.foe === f.id && !z.landed)) return;
+  const id = f.guardian ? GUARDIANS[f.guardian].moves[0] : FOES[f.kind].moves[0];
+  const mv = moveOf(id);
+  if (!mv) return;
+  f.nextAt = a.inst.time + (statsOf(f).every || 3) * 0.8;
+  const look = FOES[f.kind] ? FOES[f.kind].look : null;
+  a.zones.push({ id: ++a.seq, kind: "circle", x: o.x, y: o.y - HIT_UP, r: 18, move: mv.id, element: mv.element, foe: f.id, t: 0, warn: 0.6,
+    landed: false, hit: false, look, after: null, vs: true });
+  f.act = { kind: "attack", t: 0, dur: 0.85, warn: 0.6, move: mv.id };
+  events.push({ kind: "foe-move", foe: f.id, move: mv.id, x: f.x, y: f.y, confused: true });
 }
 
 /** Which of its moves a foe uses now: its signature where it fits, else its plain hit. */
@@ -713,6 +769,18 @@ function zonesTick(a, h, events) {
     if (z.track && m && z.t < z.warn * 0.75 && z.kind === "line") { const u = unit(m.x - z.x, m.y - HIT_UP - z.y); z.dx = u.x; z.dy = u.y; } // (it follows the creature, then sets)
     if (z.t < z.warn) continue;
     const f = a.foes.find((o) => o.id === z.foe);
+    if (z.vs) { // (a muddled foe's hit, prototype adv_status: it lands on the other foes in it, never on the player)
+      if (!z.landed) {
+        z.landed = true;
+        events.push({ kind: "zone", id: z.id, move: z.move, x: z.x, y: z.y });
+        const mv = moveOf(z.move);
+        if (f && mv) for (const o of a.foes) {
+          if (o === f || o.leave || o.hidden || Math.hypot(o.x - z.x, o.y - HIT_UP - z.y) > z.r + 10) continue;
+          hurtFoe(a, o, Math.max(1, (mv.power || 10) * FOE_HIT * (f.atk / Math.max(1, o.def)) * matchup(mv.element, o.type)), events, { from: { x: f.x, y: f.y } });
+        }
+      }
+      continue;
+    }
     if (z.kind === "orb") { // the ball drifts after the creature; it strikes on touch
       if (!z.landed) { z.landed = true; events.push({ kind: "zone", id: z.id, move: z.move, x: z.x, y: z.y }); }
       if (z.hit || !m || m.fainted) continue;
@@ -757,7 +825,7 @@ function landed(a, f, z, events) {
   }
   if (mv.after === "roll" && z.kind === "line") {
     const x1 = z.x + z.dx * z.len, y1 = z.y + z.dy * z.len + HIT_UP;
-    a.brambles.push({ id: ++a.seq, foe: f.id, x0: f.x, y0: f.y, x1, y1, until: a.inst.time + 25 });
+    a.brambles.push({ id: ++a.seq, foe: f.id, x0: f.x, y0: f.y, x1, y1, at: a.inst.time, until: a.inst.time + 25, marks: brambleMarks(a, f.x, f.y, x1, y1) });
     if (a.brambles.length > 24) a.brambles.shift();
     f.x = x1; f.y = y1;
     if (!f.fly && !a.ground.canStand(a.map, f.x, f.y, walker(f.type))) { const s = a.ground.safeSpotNear(a.map, f.x, f.y, walker(f.type)); if (s) { f.x = s.x; f.y = s.y; } }
@@ -880,6 +948,14 @@ function beaten(a, f, events) {
   if (f.guard) guardDown(a, f, events);
   if (a.engaged === f.id) a.engaged = null;
   events.push({ kind: "foe-down", foe: f.id, what: f.guardian || f.kind, making, x: f.x, y: f.y, letters: n, guardian: !!f.guardian });
+  if (f.guardian && a.finds) { // (prototype adv_finds: its own Guardian item now and then, else an Uncommon, straight into the bag)
+    const g = GUARDIANS[f.guardian];
+    if (g && !g.collector) {
+      const id = IT.guardianDrop(g.boss, a.rand);
+      events.push({ kind: "guardian-item", item: id, boss: g.boss, x: f.x, y: f.y });
+      addItem(a, id, events);
+    }
+  }
   if (f.guardian) { a.phase = "cleared"; if (!roadsRise(a, f, events)) end(a, true, events); }
 }
 /** The guardian down with the run's sealed door due: the door rises near it, on ground the player can walk to
@@ -1029,6 +1105,7 @@ function doFx(a, list, foe) {
       case "arc": { const t = foe && nearestFoe(a, foe, x.r || 110, foe); if (t) { hurtFoe(a, t, x.dmg || 0, events); ev.x = t.x; ev.y = t.y; ev.from = { x: foe.x, y: foe.y }; } break; }
       case "root": if (foe && !foe.leave) foe.rootUntil = Math.max(foe.rootUntil || 0, now + (x.s || 1) * (foe.guardian ? 0.5 : 1)); break;
       case "stun": if (foe && !foe.leave) foe.dizzy = Math.max(foe.dizzy || 0, (x.s || 1) * (foe.guardian ? 0.5 : 1)); break;
+      case "confuse": if (foe && !foe.leave) foe.confused = ST.confuse(foe, x.s || 2.5, a.rand, now); break; // (prototype adv_status)
       case "patch": if (foe) { a.patches.push({ id: ++a.seq, x: foe.x, y: foe.y, r: x.r || 22, dps: x.dps || 1, until: now + (x.s || 4) }); if (a.patches.length > 12) a.patches.shift(); } break;
       case "reflect": if (foe && !foe.leave) hurtFoe(a, foe, x.dmg || 0, events); break;
       case "revive": if (m) { m.hp = Math.max(1, Math.round(m.max * (x.hp || 0.4))); ev.x = m.x; ev.y = m.y; } break;
@@ -1044,7 +1121,7 @@ function doFx(a, list, foe) {
       } break;
       case "heal": if (m && !m.fainted) m.hp = Math.min(m.max, m.hp + m.max * Math.max(0, x.frac || 0)); break;
       case "buff": break; // (liveStats reads the buff from the items' state)
-      case "hint": a.inst.nextHint = now; break; // (a hint card turns up now)
+      case "capsule": CAP.drop(a, events); break; // (a letter capsule turns up now: Wanderer's lantern, the Muffle whistle)
       case "heavy": a.freeHeavy = true; break;
       case "reveal": a.until.reveal = Math.max(a.until.reveal, now + (x.s || 20)); break;
       case "clock": a.until.clock = now + (x.s || 20); a.clockK = Math.max(0, x.mult == null ? 1 : x.mult); break;
@@ -1083,7 +1160,7 @@ function foeCtx(a, f, extra = {}) {
     attack: (id) => { if (api.canAttack() && moveOf(id)) a.fired.push(...attack(a, f, id)); },
     puddle: (x, y, r, s) => a.puddles.push({ id: ++a.seq, foe: f.id, x, y, r, at: a.inst.time, until: a.inst.time + s }),
     ring: (x, y, r, s, heal) => a.rings.push({ id: ++a.seq, foe: f.id, x, y, r, until: a.inst.time + s, heal, mine: false }),
-    bramble: (x0, y0, x1, y1, s) => { a.brambles.push({ id: ++a.seq, foe: f.id, x0, y0, x1, y1, until: a.inst.time + s }); if (a.brambles.length > 24) a.brambles.shift(); },
+    bramble: (x0, y0, x1, y1, s) => { a.brambles.push({ id: ++a.seq, foe: f.id, x0, y0, x1, y1, at: a.inst.time, until: a.inst.time + s, marks: brambleMarks(a, x0, y0, x1, y1) }); if (a.brambles.length > 24) a.brambles.shift(); },
     moveTo: (x, y, { slide = true } = {}) => { if (slide) f.slide = { x0: f.x, y0: f.y, t: 0 }; f.x = clamp(x, 8, a.width - 8); f.y = clamp(y, 8, a.height - 8); },
     dizzy: (s) => { f.dizzy = Math.max(f.dizzy || 0, s); },
     spawn: (kind, at, { n = 1, elite = null } = {}) => {
@@ -1127,12 +1204,19 @@ function areaApi(a) {
       const calm = (p) => { const t = a.ground.terrainAt ? a.ground.terrainAt(a.map, p.x, p.y) : null; return !t || !battlemap.WATERY.has(t.id); };
       for (let k = 0; k < 16; k++) {
         const p = spotAt(a, near, { min, max, type });
-        if (p && (!quiet || calm(p)) && (!apart || a.things.every((t) => dist(t, p) > apart))) return p;
+        const slab = p && a.things.some((t) => t.kind === "waystone" && Math.abs(t.x - p.x) < 88 && Math.abs(t.y - p.y) < 40); // (never on the Waystone's slab)
+        if (p && !slab && (!quiet || calm(p)) && (!apart || a.things.every((t) => dist(t, p) > apart))) return p;
         if (near) return p;
       }
       return null;
     },
-    addThing(t) { const o = { open: false, told: false, secret: true, ...t, id: ++a.seq }; a.things.push(o); return o; },
+    addThing(t) {
+      const o = { open: false, told: false, secret: true, ...t, id: ++a.seq };
+      // (prototype adv_finds: a secret's prize satchel holds a relic now and then, the plan's "inside: a relic")
+      if (a.finds && o.free && o.kind === "satchel" && !o.holds && a.rand() < IT.SECRET_RELIC) o.holds = [IT.rollRelic(a.rand, a.run && a.run.relic)];
+      a.things.push(o);
+      return o;
+    },
     hideThing(t) { t.hidden = true; },
     showThing(t) { t.hidden = false; },
     guards(t, kind, n = 1) {
@@ -1205,17 +1289,25 @@ export function foeKinds(a) {
 }
 export function nearThing(a) {
   const m = me(a);
-  if (!m || m.fainted || a.over) return null;
+  if (!m || m.fainted || a.over) { if (a) a.nearKeep = null; return null; }
+  const usable = (t) => !(t.secret || t.hidden) // (a secret is opened by beating its guards or finding it; what it hides waits)
+    && !(CH.isChest(t) && (!CH.seen(t) || (t.open && !CH.choosing(t)))) // (a cloaked chest once found; a cart or shrine until chosen from)
+    && !(CH.isPlace(t) && !CH.placeReady(t)) // (a brazier, a Fog altar: inert until their effects are built)
+    && !(t.kind === "waystone" && t.awake)
+    && !((t.kind === "sealed_door" || t.kind === "road") && t.open);
+  const reach = (t) => (t.kind === "sealed_door" || t.kind === "road" ? TOUCH_R + 14 : TOUCH_R); // (a door is wide)
   let best = null;
   for (const t of a.things) {
-    if (t.secret || t.hidden) continue; // (a secret is opened by beating its guards or finding it; what it hides waits)
-    if (CH.isChest(t) && (!CH.seen(t) || (t.open && !CH.choosing(t)))) continue; // (a cloaked chest once found; a cart or shrine until chosen from)
-    if (CH.isPlace(t) && !CH.placeReady(t)) continue; // (a brazier, a Fog altar: inert until their effects are built)
-    if (t.kind === "waystone" && t.awake) continue;
-    if ((t.kind === "sealed_door" || t.kind === "road") && t.open) continue;
+    if (!usable(t)) continue;
     const d = dist(t, m);
-    if (d < (t.kind === "sealed_door" || t.kind === "road" ? TOUCH_R + 14 : TOUCH_R) && (!best || d < dist(best, m))) best = t; // (a door is wide)
+    if (d < reach(t) && (!best || d < dist(best, m))) best = t;
   }
+  // Once offered, a thing stays offered till the creature is clearly away (KEEP_REACH times its reach): in a busy fight
+  // it is nudged about, and the button blinked out from under the thumb, the tap walking the creature off instead (the
+  // owner, v0.94.0: "3 out of 5 times it just won't work at all ... it'll just move the character or do nothing").
+  const kept = !best && a.nearKeep != null ? a.things.find((t) => t.id === a.nearKeep) : null;
+  if (kept && usable(kept) && dist(kept, m) < reach(kept) * KEEP_REACH) best = kept;
+  a.nearKeep = best ? best.id : null;
   const cleared = a.phase === "cleared" && a.sealedShown && !a.roadsUp && !a.endAt; // (only the sealed door stands: walk on from anywhere else)
   if (!best) return cleared ? { thing: 0, kind: "walkon", letters: 0, cards: 0, can: true, why: null } : null;
   if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: best.need - best.got, can: true, why: null };
@@ -1225,7 +1317,7 @@ export function nearThing(a) {
   if (CH.isPlace(best)) return { thing: best.id, kind: "use", place: best.kind, letters: 0, cards: 0, can: true, why: null }; // (usePlace)
   if (CH.isChest(best)) { // (advchests.js: a secret's prize costs a real card and no letters)
     const { letters, cards } = CH.priceOf(best, fog(a), IT.costMult(a.run.items));
-    if (IT.seesInside(a.run.items) && !best.holds && !CH.isOffer(best) && !CH.lights(best)) best.holds = CH.roll(best, a.rand, a.run.items); // (the Fog lantern sees inside)
+    if (IT.seesInside(a.run.items) && !best.holds && !CH.isOffer(best) && !CH.lights(best) && !CH.givesLetters(best)) best.holds = CH.roll(best, a.rand, a.run.items); // (the Fog lantern sees inside)
     return { thing: best.id, kind: best.kind, letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null };
   }
   return { thing: best.id, kind: "waystone", letters: 0, cards: best.need - best.got, can: true, why: null };
@@ -1262,13 +1354,25 @@ export function sealAnswer(a, ans, now = Date.now()) {
     if (a.run.letters < s.letters) { events.push({ kind: "card-short" }); return events; }
     a.run.letters -= s.letters;
     t.open = true;
+    if (CH.givesLetters(t)) { // (a letter capsule: its letters, then it's gone; Wanderer's lantern heals)
+      const n = CAP.lettersFor(a);
+      a.run.letters += n;
+      t.openAt = a.inst.time;
+      events.push({ kind: "capsule", thing: t.id, n, total: a.run.letters, x: t.x, y: t.y });
+      events.push(...doFx(a, IT.onCapsule(a.run.items), null));
+      return events;
+    }
     if (CH.lights(t)) { // (a puzzle's stone or lantern: lit, nothing rolled; advsecrets.js opens the puzzle once all are)
       t.lit = true;
       const g = t.group ? a.things.filter((x) => x.group === t.group) : [t];
       events.push({ kind: "lit", chest: t.kind, thing: t.id, got: g.filter((x) => x.lit).length, need: g.length, x: t.x, y: t.y });
       return events;
     }
-    const ids = t.holds || CH.roll(t, a.rand, a.run.items);
+    let ids = t.holds || CH.roll(t, a.rand, a.run.items);
+    if (a.finds && ids.length === 1 && IT.relicById(ids[0]) && a.run.relic) { // (a relic while one is held: never a silent swap)
+      if (ids[0] === a.run.relic) ids = CH.roll({ kind: "satchel" }, a.rand, a.run.items); // (the same one again: an item instead)
+      else { t.swap = true; ids = [ids[0], a.run.relic]; } // (both shown: keep one, pickOffer)
+    }
     if (CH.isOffer(t)) { t.choices = ids; events.push({ kind: "offer", chest: t.kind, thing: t.id, choices: ids, x: t.x, y: t.y }); return events; } // (pickOffer)
     events.push({ kind: "satchel", chest: t.kind, thing: t.id, item: ids[0], items: ids, x: t.x, y: t.y });
     for (const id of ids) addItem(a, id, events);
@@ -1286,7 +1390,7 @@ export function pickOffer(a, thingId, itemId) {
   if (!CH.choosing(t) || !t.choices.includes(itemId) || a.over) return [];
   t.picked = itemId;
   const events = [{ kind: "satchel", chest: t.kind, thing: t.id, item: itemId, items: [itemId], x: t.x, y: t.y }];
-  addItem(a, itemId, events);
+  if (!(t.swap && itemId === a.run.relic)) addItem(a, itemId, events); // (the relic kept: nothing changes, its wait neither)
   events.push(...closeOffer(a));
   return events;
 }
@@ -1322,14 +1426,16 @@ export function closeOffer(a) {
   a.popUntil = a.inst.time + POP_S;
   return [{ kind: "shield-pop" }];
 }
+/** How much of the Haze's extra foe health a guardian takes (1: all, as other foes). */
+export const GUARD_HP_FOG = 0.5;
 function wakeGuardian(a, t) {
   if (a.calm) { const ev = []; a.phase = "cleared"; end(a, true, ev); return ev; } // (a hidden place: its Waystone opens the road on)
   const gid = guardianKey(a.area);
   const g = GUARDIANS[gid];
-  const k = A.foeScale(fog(a));
+  const k = A.foeScale(fog(a)), kHp = 1 + (k - 1) * GUARD_HP_FOG; // (its health grows with the Haze more slowly than its hits: a solo fight stays 1-2 minutes)
   const at = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, t.x + 60, t.y - 30, walker(g.element), { from: { x: t.x, y: t.y } }) : null;
   const f = {
-    id: ++a.seq, kind: g.boss, guardian: gid, boss: g.boss, x: at ? at.x : t.x, y: at ? at.y : t.y - 40, home: { x: t.x, y: t.y }, max: Math.round(g.hp * k), hp: Math.round(g.hp * k),
+    id: ++a.seq, kind: g.boss, guardian: gid, boss: g.boss, x: at ? at.x : t.x, y: at ? at.y : t.y - 40, home: { x: t.x, y: t.y }, max: Math.round(g.hp * kHp), hp: Math.round(g.hp * kHp),
     atk: g.atk * k, def: g.def, type: g.element, state: "chase", path: null, replan: 0, nextAt: a.inst.time + 2.5, act: null, face: -1, hurt: 0, dizzy: 0, leave: 0, burn: null,
     level: A.foeLevel(fog(a)), fly: false,
   };
@@ -1393,7 +1499,6 @@ export function step(a, dt) {
     if (e.kind === "attack" && e.side === "me") a.lastMove = { id: e.move, power: e.power, element: e.element, at: { x: e.x, y: e.y }, time: inst.time }; // (the Echo bat's)
     if (e.kind === "swap" && e.side === "me") { const m1 = me(a); events.push(...doFx(a, IT.onSwap(a.ist, a.run.items, { max: m1 ? m1.max : 1 }), null)); }
     if (e.kind === "faint" && e.side === "me") IT.onFaint(a.ist, a.run.items);
-    if (e.kind === "pickup" && e.item === "hint") events.push(...doFx(a, IT.onHint(a.run.items), null));
     events.push(e);
   }
   if (foe && taken + extra > 0) hurtFoe(a, foe, Math.max(0, taken + extra), events);
@@ -1417,16 +1522,13 @@ export function step(a, dt) {
   secretsTick(a, h, events);
   events.push(...CH.reveal(a.things, me(a))); // (a cloaked chest shows itself up close)
   itemsTick(a, h, foe, events);
-  // hint cards: the Hint pouch brings the next one sooner
-  if (inst.nextHint !== a.hintAt) {
-    const rate = IT.hintRate(a.run.items);
-    if (rate > 1 && inst.nextHint > inst.time) inst.nextHint = inst.time + (inst.nextHint - inst.time) / rate;
-    a.hintAt = inst.nextHint;
-  }
+  CAP.tick(a, h, events); // letter capsules now and then (advcapsule.js)
   // moss rings heal the foes in them
   for (const r of a.rings) {
     if (r.mine || inst.time >= r.until) continue;
-    for (const f of a.foes) if (!f.leave && f.hp < f.max && Math.hypot(f.x - r.x, f.y - HIT_UP - r.y) < r.r) f.hp = Math.min(f.max, f.hp + f.max * (r.heal / 100) * h);
+    // (never a guardian: a Puffcap's ring beside the Si'lat put back 8% of its health a second, the owner, 2026-12-13:
+    // "the boss's health was barely moving at all")
+    for (const f of a.foes) if (!f.leave && !f.guardian && f.hp < f.max && Math.hypot(f.x - r.x, f.y - HIT_UP - r.y) < r.r) f.hp = Math.min(f.max, f.hp + f.max * (r.heal / 100) * h);
   }
   a.rings = a.rings.filter((r) => inst.time < r.until);
   a.puddles = a.puddles.filter((p) => inst.time < p.until);
@@ -1440,6 +1542,24 @@ export function step(a, dt) {
   return events;
 }
 
+/** What a bramble line leaves on the ground it crosses, one mark every 7 px as adventure-draw.js lays its pieces (the
+ *  owner, 2026-12-13: "streaks of like grass coming out of the water"): "b" a bramble on soil, "w" a ripple on water,
+ *  "s" a scuff on stone, floors, sand and snow, "-" nothing (lava, coals, walls, props). */
+const BRAMBLE_SOIL = new Set(["grass", "dirt", "tall_grass", "flowers", "forest_floor", "mud", "moss_grass", "roots", "farmland", "wheat"]);
+export function brambleMarks(a, x0, y0, x1, y1) {
+  const n = Math.max(1, Math.floor(Math.hypot(x1 - x0, y1 - y0) / 7));
+  let out = "";
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + (x1 - x0) * (i / n), y = y0 + (y1 - y0) * (i / n);
+    const t = a.map && a.ground.terrainAt ? a.ground.terrainAt(a.map, x, y) : null;
+    const { tx, ty } = battlemap.tileOf(x, y);
+    const prop = a.map && a.map.propTiles ? battlemap.propAt(a.map, tx, ty) : null;
+    const g = t && GROUND[t.id], base = g ? g.like || g.stand : t && t.id; // (an area's own ground: as the ground it is like)
+    const wet = t && (battlemap.WATERY.has(base) || (g && g.watery) || t.status === "wet");
+    out += !t ? "b" : prop || t.burn || base === "lava" || (t.walk === false && !wet) ? "-" : BRAMBLE_SOIL.has(base) ? "b" : wet ? "w" : "s";
+  }
+  return out;
+}
 /** Letters and items on the ground: drawn toward the creature when close, picked up on touch. */
 function pickUp(a, h, events) {
   const m = me(a);
@@ -1523,9 +1643,9 @@ function foeView(a, f) {
   const info = g || FOES[f.kind];
   const k = f.slide ? clamp(f.slide.t / SLIDE_S, 0, 1) : 1, e = k * (2 - k); // eased: fast, then settling
   const x = f.slide ? f.slide.x0 + (f.x - f.slide.x0) * e : f.x, y = f.slide ? f.slide.y0 + (f.y - f.slide.y0) * e : f.y;
-  return { id: f.id, kind: f.kind, boss: g ? g.boss : null, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
+  return { id: f.id, kind: f.kind, boss: g ? g.boss : null, stage: Number.isInteger(f.stage) ? f.stage : -1, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
            level: f.level, elite: f.elite || null, tint: f.elite && FM.ELITES[f.elite] && FM.ELITES[f.elite].look ? FM.ELITES[f.elite].look.tint || null : null,
-           hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
+           hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / LEAVE_S, 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
            moving: !f.act && !f.leave && f.state === "chase", act: f.act ? { kind: f.act.kind, t: clamp(f.act.t / f.act.dur, 0, 1), warnEnd: f.act.warn ? f.act.warn / f.act.dur : 0.8, move: f.act.move } : null };
 }

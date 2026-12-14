@@ -128,7 +128,8 @@ export function openDressUp(game, { changed = () => {}, go = null } = {}) {
       body.append(look);
       const row = h(`<div class="df-colours"></div>`);
       const index = game.roster.indexOf(c);
-      for (const o of [{ id: null, name: "Usual", open: true }, ...variantOptions(game, c)]) {
+      // (a Collector's skin won and not chosen yet: open to a tap, which takes it, rules.reshape)
+      for (const o of [{ id: null, name: "Usual", open: true }, ...variantOptions(game, c).map((x) => (x.choose ? { ...x, open: true } : x))]) {
         const now = (c.variant || null) === o.id;
         const b = h(`<button type="button" class="df-colour${now ? " picked" : ""}${o.open ? "" : " locked"}"><span class="df-colour-pic"></span><span class="df-colour-word"></span></button>`);
         b.querySelector(".df-colour-pic").append(portrait({ ...c, show: null, variant: o.id }, 56));

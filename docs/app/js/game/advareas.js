@@ -14,7 +14,7 @@
 // The game always keeps the real ground's id in `map.advTiles`, so the hazards and secrets work either way.
 //
 //   const map = dressMap(battlemap.generateMap(seed, {theme: AREAS[id].theme, cols, rows}), id, rand, battlemap, variant)
-//   areaOpen(id, {feature, pondOpen})    doorsFor(run, rand, {open, ...})    pickVariant(id, seed, loop)
+//   areaOpen(id, {feature, pondOpen, known})    doorsFor(run, rand, {open, ...})    pickVariant(id, seed, loop)
 
 // ---------- the new ground ----------
 // Each: its name, what it does (the effect options are battlemap.js terrain()'s, and the text reuses an existing
@@ -395,7 +395,10 @@ export const AREAS = {
     air: ["slow_wisps"], sound: "Lark's song, soft, from the middle of the ring", hazard: null, clockStops: true, variants: [{ id: "lanterns", light: "dusk", weather: "fog" }], guardian: null,
   },
   steps: {
-    name: "The Lost Steps", tier: 0, flag: "adventure_archive", theme: "snow", cols: 44, rows: 28, pond: null, element: "dusk", hidden: true,
+    // (`words`: the door to it turns up only once this many words are known, glyph chapters kept: the owner's answer on
+    // the Lost Steps, 2026-12-13, "A" at 1,000 words; the village's own North Road steps open at the same 1,000, glyph.js
+    // CHAPTERS, swapped with the Lantern Tower the same day)
+    name: "The Lost Steps", tier: 0, flag: "adventure_archive", words: 1000, theme: "snow", cols: 44, rows: 28, pond: null, element: "dusk", hidden: true,
     word: ["stairs", "road", "snow"], feel: "the road beyond the Overlook", light: "dusk", weather: "snow",
     ramps: ["ffffff", "c7dcd0", "8fd3ff", "4d9be6", "a884f3"],
     recipe: [["swap", ["high", "ice"], "worn_steps", 0.8]],
@@ -423,19 +426,17 @@ export const MAKINGS = ["inkling", "page_wisp", "jar_keeper", "hush_moth", "wax_
  * Whether area `id` can be played: its prototype row is on, and its fishing spot's pond is open (a spot stays locked in
  * Adventure until its pond is open in fishing, the plan 4). `feature(id)` and `pondOpen(pondId)` come from the game.
  */
-export function areaOpen(id, { feature = () => false, pondOpen = () => true } = {}) {
-  const a = AREAS[id];
-  if (!a) return false;
-  if (a.flag !== "adventure" && !feature(a.flag)) return false;
-  if (!feature("adventure")) return false;
-  return !a.pond || !!pondOpen(a.pond);
+export function areaOpen(id, opts = {}) {
+  return !lockOf(id, opts);
 }
-/** Why an area is locked, for the door's glimpse: {flag} or {pond} or null. */
-export function lockOf(id, { feature = () => false, pondOpen = () => true } = {}) {
+/** Why an area is locked, for the door's glimpse: {flag}, {pond} or {words} (known words still needed: `known()`
+ * gives how many the player knows, as the glyph chapters kept count them; not given, no area waits on words), or null. */
+export function lockOf(id, { feature = () => false, pondOpen = () => true, known = () => Infinity } = {}) {
   const a = AREAS[id];
   if (!a) return { missing: true };
   if (!feature("adventure") || (a.flag !== "adventure" && !feature(a.flag))) return { flag: a.flag };
   if (a.pond && !pondOpen(a.pond)) return { pond: a.pond };
+  if (a.words && !(Number(known()) >= a.words)) return { words: a.words };
   return null;
 }
 

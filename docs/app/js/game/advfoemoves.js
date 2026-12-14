@@ -156,7 +156,7 @@ export const FOE_MOVES = [
   fm("white_noise", "White Noise", "spark", 70, { kind: "ring", r0: 60, r1: 220, gap: 0 }, { warn: 1.6, dark: true, text: "The torches gutter and a ring of noise rolls out. Stay close, inside the ring." }),
   // Blank Page (the Echo mines): a page the Collector wiped clean, which wipes what it touches
   fm("erase", "Erase", "dusk", 46, { kind: "circle", r: 40, at: "target" }, { warn: 1.2, then: "slow", text: "A blank patch spreads where you stand. Get out of it." }),
-  fm("margin_lines", "Margin Lines", "dusk", 36, { kind: "row", n: 8, r: 16, step: 0.08 }, { warn: 1, text: "Ruled lines race along the ground toward you. Step sideways." }),
+  fm("margin_lines", "Margin Lines", "dusk", 24, { kind: "row", n: 8, r: 16, step: 0.08 }, { warn: 1, text: "Ruled lines race along the ground toward you. Step sideways." }),
   fm("page_fold", "Page Fold", "dusk", 40, { kind: "cone", deg: 60, r: 160 }, { warn: 1.1, text: "It folds over the ground in front of it. Step out of the cone." }),
   fm("blank_out", "Blank Out", "dusk", 68, { kind: "safe", r: 44 }, { warn: 2.4, text: "Everything goes white but one spot. Get into the spot." }),
 
@@ -370,6 +370,7 @@ export const CHOOSE = {
     const s = mem(f);
     if (s.phase !== k) {
       s.phase = k;
+      f.stage = k; // (on the foe itself, for the drawing: the Word Collector's look changes with his act, adv_collector_look)
       if (p.say) api.event({ kind: "say", text: p.say, x: f.x, y: f.y });
       if (p.open) return p.open;
     }

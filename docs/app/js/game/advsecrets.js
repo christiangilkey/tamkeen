@@ -113,6 +113,12 @@ function find(kind, { prop = null, mark = null, room = 0 } = {}) {
 }
 /** A row's `chance` (0-1): how often an area places this secret at all (none: always). */
 const placed = (ctx) => ctx.s.chance === undefined || ctx.api.rand() < ctx.s.chance;
+/** Whether a woken fog portal would give a road after this area (`a.roadsFn`, the run's roads; without it, as in the
+ * tests' bare areas, yes). */
+function portalRoad(a) {
+  if (!a || typeof a.roadsFn !== "function") return true;
+  try { return (a.roadsFn({ portal: "steps" }) || []).some((d) => d && d.portal); } catch { return false; }
+}
 function chain(kind, { n = 3, ordered = false, mark = "cairn", spread = [70, 150], site = null } = {}) {
   return {
     place(ctx) {
@@ -374,10 +380,13 @@ function AREA_SECRETS() {
     },
     // A fog portal (any area that lists it, by its `chance`): a ring of old stone, far from the start. Walked into, it
     // wakes, and after this area's Waystone the doors show one more road: to the Lost Steps (advareas doorsFor, by the
-    // run's `portal`). Nothing to pay: finding it was the price.
+    // run's `portal`). Nothing to pay: finding it was the price. It stands only where that road can be (the run's
+    // roads, `a.roadsFn`, asked with the portal woken): not before the Lost Steps open (1,000 known words, the owner
+    // 2026-12-13), not once they were walked this run, not in the run's last area.
     portal: {
       place(ctx) {
         if (!placed(ctx)) return null;
+        if (!portalRoad(ctx.a)) return null;
         const at = ctx.api.spotAt({ min: 320, quiet: true });
         if (!at) return null;
         return ctx.api.addThing({ kind: "portal", x: at.x, y: at.y, r: NEAR });

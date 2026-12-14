@@ -270,6 +270,15 @@ export const VARIANTS = {
   broadcast: { name: "Broadcast", feat: "netflix", how: "Watch 10 Netflix episodes to the end with it as your main creature", blurb: "flickering in from a late-night TV" },
   molten: { name: "Raidforged", feat: "raid", how: "Beat a raid boss with your guild with it as your main creature", blurb: "obsidian and magma, forged in a raid" },
   chorus: { name: "Chorus", feat: "podcast", how: "Listen to 10 podcast episodes to the end with it as your main creature", blurb: "trailed by echoes of every voice it heard" },
+  // The Collector's skins (prototype adv_collector_skins; game/ADVENTURE-COLLECTOR-LOOK.md): won by beating the Word
+  // Collector in Adventure, the first chosen, later ones given; any creature may wear a won one, like Nocturne (the
+  // owner, 2026-12-13, S1 A). Held as the tag `needs`; as many may be held as wins, up to all five (rules.skinsOwed).
+  // `drawn` once forms.js draws its look (until then the creature keeps its usual colours) and its icon exists.
+  inkbound: { name: "Inkbound", collector: true, needs: "skin_inkbound", how: "Beat the Word Collector in Adventure", blurb: "ink-black, with the letters of your language drifting off it like sparks" },
+  jarlight: { name: "Jarlight", collector: true, needs: "skin_jarlight", how: "Beat the Word Collector in Adventure", blurb: "glassy, with a freed word's glow pulsing slowly inside" },
+  unwritten: { name: "Unwritten", collector: true, needs: "skin_unwritten", how: "Beat the Word Collector in Adventure", blurb: "page-white, with gold letters writing themselves across it" },
+  fogwalker: { name: "Fogwalker", collector: true, needs: "skin_fogwalker", how: "Beat the Word Collector in Adventure", blurb: "violet mist trailing every step, its eyes glowing teal" },
+  sealed: { name: "Collector's seal", collector: true, needs: "skin_sealed", how: "Beat the Word Collector in Adventure", blurb: "marked with the Archive's wax seal: a run won" },
 };
 // The feats, each counted per creature while it is the main one: `goal` is how many it takes (listening is counted
 // in seconds, shown in hours: `per`), `unit` names them on the locked colouring ("143 / 200 words").
@@ -830,7 +839,7 @@ export function artFiles() {
   const extra = (file, size) => add(file, size, "extra");
   for (const m of MOVES) if (!m.icon) extra(`icon/move/${m.id}.png`, [16, 16]);
   for (const id of ["night_owl", "early_bird", "streak_7", "flawless", "comeback"]) extra(`icon/tag_${id}.png`, [16, 16]);
-  for (const id of Object.keys(VARIANTS)) extra(`icon/form_${id}.png`, [16, 16]);
+  for (const id of Object.keys(VARIANTS)) if (!VARIANTS[id].collector || VARIANTS[id].drawn) extra(`icon/form_${id}.png`, [16, 16]);
   for (const id of TRAITS) extra(`icon/trait_${id}.png`, [16, 16]);
   for (const r of WEEKLY_RULES) extra(`icon/rule_${r.icon || r.id}.png`, [16, 16]);
   for (const id of ["shop", "wardrobe", "roster", "badges", "habitat"]) extra(`icon/nav_${id}.png`, [16, 16]);

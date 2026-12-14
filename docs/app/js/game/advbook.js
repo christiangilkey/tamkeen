@@ -7,7 +7,7 @@
 // What it never holds (the owner's rules): no creature ranks or grades (no pet rankings), no foe journal and no foe
 // stories (decision 17 C: the places tell them), no coins, nothing that gives strength outside a run.
 
-import { ITEM_IDS, RELIC_IDS, ITEMS, RELICS, TIER_IDS, itemById } from "./advitems.js";
+import { ITEM_IDS, RELIC_IDS, ITEMS, RELICS, TIER_IDS, itemById, itemsOfTier } from "./advitems.js";
 
 const count = (v) => Math.max(0, Math.min(1e6, Math.floor(Number(v) || 0)));
 const plain = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
@@ -83,7 +83,7 @@ export function joinBooks(a, b) {
 export function bookPages(v) {
   const book = cleanBook(v);
   const entry = (i, found) => ({ id: i.id, found: found[i.id] || 0, seen: !!book.seen[i.id] });
-  const pages = TIER_IDS.map((tier) => ({ tier, entries: ITEMS.filter((i) => i.tier === tier).map((i) => entry(i, book.items)) }));
+  const pages = TIER_IDS.map((tier) => ({ tier, entries: itemsOfTier(tier).map((i) => entry(i, book.items)) })); // (an item behind a prototype only while it is on)
   pages.push({ tier: "relic", entries: RELICS.map((r) => entry(r, book.relics)) });
   const all = pages.flatMap((p) => p.entries);
   return { pages, found: all.filter((e) => e.found).length, total: all.length, runs: book.runs, wins: book.wins, best: book.best };

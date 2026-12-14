@@ -9,6 +9,10 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.95.0",
+  "Adventure: guardians in about a minute, chests and the Waystone take 10 cards, and letter capsules instead of hint cards");
+notes("0.95.0",
+  "One tap opens the battle X and the map buttons, the North Road opens at 1,000 words, and a stuck start fixes itself");
 notes("0.94.0",
   "Type what you hear: coloured words after checking, drag across words to look up a phrase, and no keyboard popping up");
 notes("0.94.0",

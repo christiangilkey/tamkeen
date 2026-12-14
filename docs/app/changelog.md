@@ -14,6 +14,23 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **Changed:** **Raid tricks on dark maps** *(prototype, raid_variants)*. On a dark map or at night, the Ifrit's lit lanterns and the Marid's bottle now light the ground round them, like the torches. The bottle glows brighter as it seals.
+- **New:** **Raid bosses' own attacks** *(prototype, raid_variants)*. Each raid boss has two attacks of its own that it uses only in raids. The Forgetting: Echo Fog lands twice, the second time where you stepped, and Closing Fog fogs in everything but the middle. The Marid: Chain Lightning jumps between players standing close, and Bottle Undertow is a closing ring. The Ifrit: Lantern Wall is a wall of fire that keeps burning, and Flame Pillars burst up all over. The Si'lat: Root Net leaves roots that stay a moment, and Whisper Lure makes the spot beside it the only safe place. The Nasnas: Half Swap leaps to your far side, and Shadow Step lands three times where you just were.
+- **New:** **Each raid boss's own trick at half health** *(prototype, raid_variants)*. The Forgetting keeps its word stones. The Ifrit hides behind fire until three lanterns are lit at once. The Marid hides in its bottle until everyone's right answers seal it in time. The Si'lat hides its voice in one of three shadows. The Nasnas splits into two halves that must be lit together. The help sheet explains each one.
+- **New:** **Raid bosses in moods and colours** *(prototype, raid_variants)*. Each raid the boss comes in a random mood: Enraged, Frostbound, Swarming, Echoing, Shrouded or Restless, or calm about one raid in six. Its mood shows as a coloured tag beside its name, a line as the raid starts and a ring round its feet. The Marid, the Ifrit, the Si'lat and the Nasnas also come in one of four colour sets at random, today's among them (the new colours show once they are drawn). Everyone in a raid sees the same mood and colours. Solo raids stay about as winnable as before.
+
+## v0.95.0 — 2026-12-14
+
+- **Changed:** **Adventure guardians go down in about a minute.** A guardian now takes about 12 right answers, foes' moss rings no longer heal it, and the Mumbler and Blank Page hit a little softer. Once a guardian wakes, no new foes come; the ones already there stay.
+- **Changed:** **Adventure chests and the Waystone take 10 cards.** A satchel, chest or Muffle cart now takes 10 cards to open, the vault 15 and the Waystone 10. Extra chests turn up 1.5 times as often, about 3 an area.
+- **Changed:** **Letter capsules instead of hint cards in Adventure.** Small capsules turn up on the map now and then: open one with a card for a few loose letters. Hint cards are gone from Adventure (other battles keep theirs).
+- **Changed:** **Fewer Adventure items.** The Capsule pouch, the Muffle scarf and the Echo of the scarf are gone (old saves drop them quietly), and the Bright button turns up half as often.
+- **Changed:** **The North Road opens at 1,000 known words and the Lantern Tower at 2,000.** The two chapters swapped places so the story reads in order; nothing you have already reached is taken away. In Adventure, the Lost Steps' door turns up from 1,000 known words, and Oro by the fire hints at them until you find them.
+- **Fixed:** **One tap on the X or pause in a battle opens its box,** even with a question on screen (it could take 4 or 5 taps). The question waits out of sight until you carry on. Pause in an Adventure run works again.
+- **Fixed:** **One tap on a map button in Adventure opens it** (a chest, the Waystone, a door), even in a busy fight. It used to blink out under your thumb.
+- **Fixed:** In the web app, a start stuck on "Opening Tamkeen…" now rescues itself: after 20 seconds it clears its saved copy of the app's code (your data, pictures and course audio stay) and loads again. If it sticks a second time, a Try again button shows.
+- **Fixed:** In Adventure, a stunned foe shows drawn gold stars (twice as big over a guardian); the Waystone stands on its own stone slab on dry ground; footbridges, lily pads and the like lie under the creatures in lit areas too; a Thornhog's bramble trail follows the ground instead of streaking across water; and a guardian with no picture yet, like the Word Collector, shows as a robed stand-in instead of only a shadow.
+
 ## v0.94.0 — 2026-12-13
 
 - **Changed:** **Type what you hear reads like the transcript.** After you check a sentence, its words take the same colours as in the transcript, and you can drag across words to look up a whole phrase. The keyboard no longer pops up by itself: tap the box when you are ready to type.

@@ -19,6 +19,7 @@ import { announce, getGame, saveGame, sfx, tellColouring } from "./game.js";
 import { icon } from "./render.js";
 import { block, details } from "./screenparts.js";
 import { loreCover } from "./loreload.js";
+import { TRICK_TEXT } from "./raidvariants.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const bossOf = (id) => BOSSES.find((b) => b.id === id) || { id, name: raidBossName(id), text: "" };
@@ -137,7 +138,7 @@ async function practice(bossId) {
   const { teamFrom } = await import("./partylive.js"); // (the team as a real raid takes it: as friends see it)
   const pool = rentalPool(weekNumber(new Date()));
   const allies = [0, 1, 2].map((i) => ({ username: t("Helper {0}", i + 1), team: fighters(null, pool.slice(i * 2, i * 2 + 2)), cards: vocab.length }));
-  const net = practiceNet({ boss: bossId, team: teamFrom(publicProfile(game, null).team), cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), allies });
+  const net = practiceNet({ boss: bossId, team: teamFrom(publicProfile(game, null).team), cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), allies, variants: feature("raid_variants") });
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");
   runLiveBattle({ mode: "raid", rival: { id: null, name: bossName(bossId) }, net, words: raidWords(vocab) }, vocab);
@@ -240,7 +241,7 @@ async function battle(raid, vocab) {
   try {
     const transport = await realtimeLink(await social.sb(), raid.raid);
     if (cancelled) { transport.close(); return; }
-    link = raidNet({ raid, me: me.id, team: publicProfile(game, null).team, cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), transport,
+    link = raidNet({ raid, me: me.id, team: publicProfile(game, null).team, cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), transport, variants: feature("raid_variants"),
       report: (said) => raids.report(raid.raid, said).then((r) => { if (said === "won") afterWin(raid); return r; }, () => null) });
     await link.connect();
   } catch (e) {
@@ -286,6 +287,10 @@ export function raidLiveHelp() {
   add(t("The questions are the words you learned this week. With fewer than {0} this week, your newest other words fill in.", RAID_WORDS_MIN));
   add(t("Now and then the fog rolls in: four patches appear round your creature with meanings on them. Stand on the right meaning of your word before the fog lands, or it hits you."));
   add(t("At half its health the fog shields the boss: nothing hurts it. Follow the gold arrow to the word stones round it and answer a word at each. When all four are lit, the shield breaks and the boss is stunned for {0} seconds, taking extra damage.", STUN_S));
+  if (feature("raid_variants")) { // each boss's own trick at half health, and its mood (the owner's raid decisions, 2026-12-13)
+    for (const k of ["lanterns", "bottle", "copies", "halves"]) add(t(TRICK_TEXT[k].help));
+    add(t("Each raid the boss comes in a mood, shown beside its name: Enraged, Frostbound, Swarming, Echoing, Shrouded or Restless. Now and then it is calm. Some bosses also come in new colours."));
+  }
   add(t("If someone's connection drops, the boss loses their share of its health; back within 30 seconds, they rejoin."));
   if (feature("raid_daily")) add(t("A new boss comes each day. Beat any of them to earn the week's raid reward, once a week. Every raid gives battle XP for your right answers, as any battle does."));
   else add(t("Beat the boss to earn the week's raid reward, once a week. Every raid gives battle XP for your right answers, as any battle does."));
