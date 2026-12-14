@@ -1,0 +1,9 @@
+31134f14	Abrir a bolsinha · {0} letras + {1} cartões
+d2890c7b	Abrir o baú encoberto · {0} letras + {1} cartões
+ceb17d33	Descobrir a carroça dos Muffle · {0} letras + {1} cartões
+044d82d0	O escudo está ativo: responda {0} cartões para abrir a bolsinha.
+7795a618	O escudo está ativo: responda {0} cartões para abrir o baú encoberto.
+458b73e2	O escudo está ativo: responda {0} cartões para descobrir a carroça.
+5e7978af	Bolsinha: responda {0} cartões
+9a4630cc	Baú encoberto: responda {0} cartões
+c9c7ff1c	Carroça dos Muffle: responda {0} cartões

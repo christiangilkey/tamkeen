@@ -1,0 +1,9 @@
+31134f14	Abrir el morral · {0} letras + {1} tarjetas
+d2890c7b	Abrir el cofre oculto · {0} letras + {1} tarjetas
+ceb17d33	Destapar el carro de los Muffle · {0} letras + {1} tarjetas
+044d82d0	El escudo está activo: responde {0} tarjetas para abrir el morral.
+7795a618	El escudo está activo: responde {0} tarjetas para abrir el cofre oculto.
+458b73e2	El escudo está activo: responde {0} tarjetas para destapar el carro.
+5e7978af	Morral: responde {0} tarjetas
+9a4630cc	Cofre oculto: responde {0} tarjetas
+c9c7ff1c	Carro de los Muffle: responde {0} tarjetas

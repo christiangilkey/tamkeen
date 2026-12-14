@@ -1,0 +1,9 @@
+31134f14	Ablihi ang bag · {0} ka letra + {1} ka card
+d2890c7b	Ablihi ang tinagong kaban · {0} ka letra + {1} ka card
+ceb17d33	Abri-hi ang kariton sa Muffle · {0} ka letra + {1} ka card
+044d82d0	Nakaalsa ang taming: tubaga ang {0} ka card aron maablihan ang bag.
+7795a618	Nakaalsa ang taming: tubaga ang {0} ka card aron maablihan ang tinagong kaban.
+458b73e2	Nakaalsa ang taming: tubaga ang {0} ka card aron maabri-han ang kariton.
+5e7978af	Bag: tubaga ang {0} ka card
+9a4630cc	Tinagong kaban: tubaga ang {0} ka card
+c9c7ff1c	Kariton sa Muffle: tubaga ang {0} ka card

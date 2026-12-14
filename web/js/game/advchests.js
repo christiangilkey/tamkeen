@@ -26,9 +26,9 @@ import { SATCHEL_LETTERS, SATCHEL_CARDS } from "./adventure.js";
 export const CHEST_KINDS = {
   satchel: { letters: 1, cards: SATCHEL_CARDS, odds: "satchel" },
   cloaked: { letters: 1, cards: SATCHEL_CARDS, odds: "satchel" },
-  big: { letters: 2, cards: 2, odds: "big" },
-  vault: { letters: 0, cards: 8, odds: "vault", tier: 2 },
-  cart: { letters: 1, cards: 1, choices: 3, offer: (t) => (t.cart === "big" ? "cart_big" : "cart") }, // (letters × 2 for a big cart)
+  big: { letters: 2, cards: SATCHEL_CARDS, odds: "big" }, // (10 cards, as every lettered chest: the owner, 2026-12-13; was 2)
+  vault: { letters: 0, cards: 15, odds: "vault", tier: 2 }, // (still the dearest, over a chest's 10; was 8)
+  cart: { letters: 1, cards: SATCHEL_CARDS, choices: 3, offer: (t) => (t.cart === "big" ? "cart_big" : "cart") }, // (letters × 2 for a big cart)
   shrine: { letters: 0, cards: 3, choices: 3, offer: () => "shrine" },
   // (`loot: false`: a puzzle's stone or lantern, lit by 1 real card: no letters, no item; its puzzle (advsecrets.js,
   // word_stones and lantern_chain) opens once every one in its `group` is lit)

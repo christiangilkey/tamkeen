@@ -1,0 +1,9 @@
+31134f14	Obre el sarró · {0} lletres + {1} targetes
+d2890c7b	Obre el cofre amagat · {0} lletres + {1} targetes
+ceb17d33	Destapa el carro dels Muffle · {0} lletres + {1} targetes
+044d82d0	L'escut és actiu: respon {0} targetes per obrir el sarró.
+7795a618	L'escut és actiu: respon {0} targetes per obrir el cofre amagat.
+458b73e2	L'escut és actiu: respon {0} targetes per destapar el carro.
+5e7978af	Sarró: respon {0} targetes
+9a4630cc	Cofre amagat: respon {0} targetes
+c9c7ff1c	Carro dels Muffle: respon {0} targetes

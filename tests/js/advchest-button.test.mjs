@@ -57,10 +57,11 @@ test("decision 14 (owner, 2026-12-12, C): chests start at 5 letters, rise with t
   const A = await import("../../web/js/game/adventure.js");
   const CH = await import("../../web/js/game/advchests.js");
   assert.equal(A.SATCHEL_LETTERS, 5);
-  for (const kind of ["satchel", "cloaked"]) assert.deepEqual(CH.priceOf({ kind }, 1), { letters: 5, cards: 1 }, kind);
-  assert.deepEqual(CH.priceOf({ kind: "cart", cart: "small" }, 1), { letters: 5, cards: 1 });
-  assert.deepEqual(CH.priceOf({ kind: "big" }, 1), { letters: 10, cards: 2 });
-  assert.deepEqual(CH.priceOf({ kind: "cart", cart: "big" }, 1), { letters: 10, cards: 1 });
+  // (10 cards each since the owner's 2026-12-13 "chest should take 10 cards to open"; the letters as decision 14)
+  for (const kind of ["satchel", "cloaked"]) assert.deepEqual(CH.priceOf({ kind }, 1), { letters: 5, cards: 10 }, kind);
+  assert.deepEqual(CH.priceOf({ kind: "cart", cart: "small" }, 1), { letters: 5, cards: 10 });
+  assert.deepEqual(CH.priceOf({ kind: "big" }, 1), { letters: 10, cards: 10 });
+  assert.deepEqual(CH.priceOf({ kind: "cart", cart: "big" }, 1), { letters: 10, cards: 10 });
   // later in a run they still cost more (×fog^1.25): about 12 by the third area's fog, about 17 at the Archive's
   assert.equal(CH.priceOf({ kind: "satchel" }, 2).letters, Math.round(5 * 2 ** 1.25));
   assert.ok(CH.priceOf({ kind: "satchel" }, 3).letters > CH.priceOf({ kind: "satchel" }, 2).letters);

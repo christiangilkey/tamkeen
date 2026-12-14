@@ -36,15 +36,15 @@ function answerAll(a, thing) {
   return { ok, ev };
 }
 
-test("prices: letters × fog^1.25 and real cards as the plan's 6.4; a chest a secret hid costs 1 card and no letters", () => {
+test("prices: letters × fog^1.25; 10 real cards a chest, 15 a vault (the owner, 2026-12-13); a chest a secret hid costs 1 card and no letters", () => {
   const p = (t, fog = 1, mult = 1) => CH.priceOf(t, fog, mult);
   const S = A.SATCHEL_LETTERS; // (a satchel's price: the owner sets it, decision 14)
-  assert.deepEqual(p({ kind: "satchel" }), { letters: S, cards: 1 });
-  assert.deepEqual(p({ kind: "cloaked" }), { letters: S, cards: 1 });
-  assert.deepEqual(p({ kind: "big" }), { letters: 2 * S, cards: 2 });
-  assert.deepEqual(p({ kind: "vault" }), { letters: 0, cards: 8 });
-  assert.deepEqual(p({ kind: "cart", cart: "small" }), { letters: S, cards: 1 });
-  assert.deepEqual(p({ kind: "cart", cart: "big" }), { letters: 2 * S, cards: 1 });
+  assert.deepEqual(p({ kind: "satchel" }), { letters: S, cards: 10 });
+  assert.deepEqual(p({ kind: "cloaked" }), { letters: S, cards: 10 });
+  assert.deepEqual(p({ kind: "big" }), { letters: 2 * S, cards: 10 });
+  assert.deepEqual(p({ kind: "vault" }), { letters: 0, cards: 15 });
+  assert.deepEqual(p({ kind: "cart", cart: "small" }), { letters: S, cards: 10 });
+  assert.deepEqual(p({ kind: "cart", cart: "big" }), { letters: 2 * S, cards: 10 });
   assert.equal(p({ kind: "big" }, 2).letters, Math.round(2 * S * 2 ** 1.25));
   assert.equal(p({ kind: "vault" }, 3).letters, 0, "a vault never takes letters");
   assert.equal(p({ kind: "big" }, 1, 0.5).letters, S, "the Bargain ribbon's price cut counts");
@@ -89,7 +89,7 @@ test("the word-sealed vault stands only in areas of tier 2 and later; none of th
   assert.ok(Math.abs(n / 400 - CH.CHEST_CHANCE.vault) < 0.08, `vaults ${n}/400`);
 });
 
-test("in the real engine: a big chest takes its letters and 2 cards and gives an item; a vault 8 cards and a Legendary", () => {
+test("in the real engine: a big chest takes its letters and 10 cards and gives an item; a vault 15 cards and a Legendary", () => {
   allChests(() => {
     const a = areaX("ember", 21);
     a.run.letters = 5000;
@@ -100,7 +100,7 @@ test("in the real engine: a big chest takes its letters and 2 cards and gives an
       const near = AB.nearThing(a);
       assert.equal(near.kind, kind);
       const price = CH.priceOf(t, near.letters ? near.letters / (2 * A.SATCHEL_LETTERS) : 1);
-      assert.equal(near.cards, kind === "big" ? 2 : 8);
+      assert.equal(near.cards, kind === "big" ? 10 : 15);
       if (kind === "vault") assert.equal(near.letters, 0);
       const before = a.run.letters, items = Object.values(a.run.items).reduce((s, n) => s + n, 0);
       const { ok, ev } = answerAll(a, t.id);

@@ -1,0 +1,9 @@
+31134f14	Apri la bisaccia · {0} lettere + {1} carte
+d2890c7b	Apri il forziere velato · {0} lettere + {1} carte
+ceb17d33	Scopri il carretto dei Muffle · {0} lettere + {1} carte
+044d82d0	Lo scudo è attivo: rispondi a {0} carte per aprire la bisaccia.
+7795a618	Lo scudo è attivo: rispondi a {0} carte per aprire il forziere velato.
+458b73e2	Lo scudo è attivo: rispondi a {0} carte per scoprire il carretto.
+5e7978af	Bisaccia: rispondi a {0} carte
+9a4630cc	Forziere velato: rispondi a {0} carte
+c9c7ff1c	Carretto dei Muffle: rispondi a {0} carte

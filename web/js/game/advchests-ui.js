@@ -22,17 +22,17 @@ export function buttonText(near, have = null) {
   switch (near.kind) {
     case "big": return t("Open the big chest · {0} letters + {1} cards", n, near.cards);
     case "vault": return t("Break the vault's word seal · {0} cards", near.cards);
-    case "cart": return t("Uncover the Muffle cart · {0} letters + 1 card", n);
+    case "cart": return near.cards === 1 ? t("Uncover the Muffle cart · {0} letters + 1 card", n) : t("Uncover the Muffle cart · {0} letters + {1} cards", n, near.cards);
     case "pick": return near.chest === "shrine" ? t("Choose at the word shrine") : t("Choose from the Muffle cart");
     case "shrine": return t("Answer at the word shrine · {0} cards", near.cards);
-    case "cloaked": return t("Open the cloaked chest · {0} letters + 1 card", n);
+    case "cloaked": return near.cards === 1 ? t("Open the cloaked chest · {0} letters + 1 card", n) : t("Open the cloaked chest · {0} letters + {1} cards", n, near.cards);
     case "stone": return t("Light the word stone · 1 card");
     case "lantern": return t("Light the lantern · 1 card");
     case "sealed": return t("Break the seals · {0} cards", near.cards); // (the sealed door, advsealed.js)
     case "walkon": return t("Walk on to the doors");
     case "road": return near.road === "fog" ? t("Walk into the fog") : near.road === "portal" ? t("Step through the fog portal")
       : near.title ? t("Take this road · {0}", near.title) : t("Through the door"); // (a road on, standing in the world: advbattle takeRoad)
-    default: return t("Open the satchel · {0} letters + 1 card", n);
+    default: return near.cards === 1 ? t("Open the satchel · {0} letters + 1 card", n) : t("Open the satchel · {0} letters + {1} cards", n, near.cards); // (a secret's prize: 1 card)
   }
 }
 /** What the creature says as the shield goes up. */
@@ -40,13 +40,13 @@ export function shieldLine(near) {
   switch (near.kind) {
     case "big": return t("The shield is up: answer {0} cards to open the big chest.", near.cards);
     case "vault": return t("The shield is up: answer {0} cards to break the vault's word seal.", near.cards);
-    case "cart": return t("The shield is up: answer a card to uncover the cart.");
-    case "cloaked": return t("The shield is up: answer a card to open the cloaked chest.");
+    case "cart": return near.cards === 1 ? t("The shield is up: answer a card to uncover the cart.") : t("The shield is up: answer {0} cards to uncover the cart.", near.cards);
+    case "cloaked": return near.cards === 1 ? t("The shield is up: answer a card to open the cloaked chest.") : t("The shield is up: answer {0} cards to open the cloaked chest.", near.cards);
     case "shrine": return t("The shield is up: answer {0} cards at the word shrine.", near.cards);
     case "stone": return t("The shield is up: answer a card to light the word stone.");
     case "lantern": return t("The shield is up: answer a card to light the lantern.");
     case "sealed": return t("The shield is up: answer {0} cards to break the seals.", near.cards);
-    default: return t("The shield is up: answer a card to open the satchel.");
+    default: return near.cards === 1 ? t("The shield is up: answer a card to open the satchel.") : t("The shield is up: answer {0} cards to open the satchel.", near.cards);
   }
 }
 /** The cards' count line while they are open (`got` of `need`); before the first: got null. */
@@ -55,13 +55,13 @@ export function progress(kind, got, need) {
     switch (kind) {
       case "big": return t("Big chest: answer {0} cards", need);
       case "vault": return t("Vault: answer {0} cards", need);
-      case "cart": return t("Muffle cart: answer a card");
-      case "cloaked": return t("Cloaked chest: answer a card");
+      case "cart": return need === 1 ? t("Muffle cart: answer a card") : t("Muffle cart: answer {0} cards", need);
+      case "cloaked": return need === 1 ? t("Cloaked chest: answer a card") : t("Cloaked chest: answer {0} cards", need);
       case "shrine": return t("Word shrine: answer {0} cards", need);
       case "stone": return t("Word stone: answer a card");
       case "lantern": return t("Lantern: answer a card");
       case "sealed": return t("Answer {0} cards to break the seals.", need);
-      default: return t("Satchel: answer a card");
+      default: return need === 1 ? t("Satchel: answer a card") : t("Satchel: answer {0} cards", need);
     }
   }
   switch (kind) {

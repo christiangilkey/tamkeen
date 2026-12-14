@@ -1,0 +1,9 @@
+31134f14	Tasche öffnen · {0} Buchstaben + {1} Karten
+d2890c7b	Verhüllte Truhe öffnen · {0} Buchstaben + {1} Karten
+ceb17d33	Den Muffle-Karren aufdecken · {0} Buchstaben + {1} Karten
+044d82d0	Der Schild ist aktiv: Beantworte {0} Karten, um die Tasche zu öffnen.
+7795a618	Der Schild ist aktiv: Beantworte {0} Karten, um die verhüllte Truhe zu öffnen.
+458b73e2	Der Schild ist aktiv: Beantworte {0} Karten, um den Karren aufzudecken.
+5e7978af	Tasche: Beantworte {0} Karten
+9a4630cc	Verhüllte Truhe: Beantworte {0} Karten
+c9c7ff1c	Muffle-Karren: Beantworte {0} Karten

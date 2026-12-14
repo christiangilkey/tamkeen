@@ -1,0 +1,9 @@
+31134f14	Ouvrir la besace · {0} lettres + {1} cartes
+d2890c7b	Ouvrir le coffre voilé · {0} lettres + {1} cartes
+ceb17d33	Découvrir la charrette des Muffle · {0} lettres + {1} cartes
+044d82d0	Le bouclier est levé : réponds à {0} cartes pour ouvrir la besace.
+7795a618	Le bouclier est levé : réponds à {0} cartes pour ouvrir le coffre voilé.
+458b73e2	Le bouclier est levé : réponds à {0} cartes pour découvrir la charrette.
+5e7978af	Besace : réponds à {0} cartes
+9a4630cc	Coffre voilé : réponds à {0} cartes
+c9c7ff1c	Charrette des Muffle : réponds à {0} cartes

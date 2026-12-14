@@ -1,0 +1,9 @@
+31134f14	Buksan ang bayong · {0} titik + {1} card
+d2890c7b	Buksan ang nakatagong baul · {0} titik + {1} card
+ceb17d33	Alisin ang takip ng kariton ng Muffle · {0} titik + {1} card
+044d82d0	Nakataas ang kalasag: sumagot ng {0} card para buksan ang bayong.
+7795a618	Nakataas ang kalasag: sumagot ng {0} card para buksan ang nakatagong baul.
+458b73e2	Nakataas ang kalasag: sumagot ng {0} card para alisin ang takip ng kariton.
+5e7978af	Bayong: sumagot ng {0} card
+9a4630cc	Nakatagong baul: sumagot ng {0} card
+c9c7ff1c	Kariton ng Muffle: sumagot ng {0} card
