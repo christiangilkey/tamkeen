@@ -23,6 +23,7 @@ import { joinWords, vocabFromDefinition } from "../languages.js";
 import { lessonTokens, wordsHtml } from "../lessonwordlist.js";
 import { createWordBubble } from "./wordbubble.js";
 import { getDefinition } from "../define-service.js";
+import { savedContext } from "../contexttrim.js";
 import { PLAIN_CLASS, TAP_EVENT, tapWordsOn } from "./tapswitch.js";
 import { markWord } from "../definer.js";
 import { reward } from "../game/game.js";
@@ -93,7 +94,7 @@ export function lessonWords(host, root, opts) {
     if (savedHere.has(key)) return savedRows.get(key) || null;
     const id = opts.episodeId();
     const row = await api("/vocab", { method: "POST", body: {
-      ...vocabFromDefinition(def, tg.text, lang()), sentence: sentenceText(tg.si, tg.sj),
+      ...vocabFromDefinition(def, tg.text, lang()), sentence: savedContext(texts, tg.si, tg.sj, tg.i, tg.j, lang()).text,
       ...(id ? { episode_id: id } : {}), source: opts.title() } });
     voiceNewCard(row, "text/html"); // (nothing to listen to here: its voice, now)
     savedHere.add(key);

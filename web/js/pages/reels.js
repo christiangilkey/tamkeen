@@ -17,6 +17,7 @@ import { activeWordIndex, isPunctuated, spokenSentence, formatTime, EDGE_PUNCT }
 import { episodeLanguage, gap, joinWords, langInfo, regroupWords, vocabFromDefinition } from "../languages.js";
 import { createWordBubble } from "../components/wordbubble.js";
 import { getDefinition } from "../define-service.js";
+import { savedContext } from "../contexttrim.js";
 import { wordFixer } from "../fixword.js";
 import { lookupToggle } from "../components/lookupmode.js";
 import { mediaFromEpisode, sendButton } from "../components/sendmedia.js";
@@ -524,10 +525,11 @@ async function renderPlayer(view, { query }) {
     onSettings: () => (location.hash = "#/settings?s=words"),
     onSave: async (def) => {
       const t = target;
+      const c = savedContext(cur.texts, t.si, t.sj, t.i, t.j, cur.lang);  // one sentence, cut to its clause when long
       try {
         const row = await api("/vocab", { method: "POST", body: {
-          ...vocabFromDefinition(def, t.text, cur.lang), sentence: sentence(t.si, t.sj), episode_id: cur.ep.id,
-          start: cur.starts[t.i], end: cur.ends[t.j], sent_start: cur.starts[t.si], sent_end: cur.ends[t.sj] } });
+          ...vocabFromDefinition(def, t.text, cur.lang), sentence: c.text, episode_id: cur.ep.id,
+          start: cur.starts[t.i], end: cur.ends[t.j], sent_start: cur.starts[c.si], sent_end: cur.ends[c.sj] } });
         voiceNewCard(row, "video/instagram");  // a reel's sound stays Instagram's: its voice, now (Settings → Card voices)
         savedHere.add(savedKey(t.i, t.j)); // no message: the popup's Save button says "Saved"
         reward({ type: "save" }, cur.els[t.i]);

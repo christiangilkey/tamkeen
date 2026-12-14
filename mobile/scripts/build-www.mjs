@@ -122,6 +122,7 @@ const SHARED = [
   "js/components/addonlink.js",
   "js/youtube-browser.js",
   "js/cardtext.js",
+  "js/contexttrim.js",  // the example sentence a saved word keeps (prototype context_trim)
   "js/cardvoice.js",
   "js/dialectvoice.js",
   "js/devicevoice.js",
