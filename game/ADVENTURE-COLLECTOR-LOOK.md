@@ -119,6 +119,6 @@ The owner wants each skin drawn in Aseprite and shown to him before it's built (
 3. Code: VARIANTS rows with `collector: true` hidden unless `feature("adv_collector_skins")`; variantOptions; the
    the tags and win count (rules.js); the line at the run's end and the choice in the colourings list
    (adventure-ui.js, areas team's go); tests (won, joined across devices, worn, hidden with the flag off).
-   Database: `supabase/v32-collector-skins.sql` adds the five to the colourings the server accepts on shared
+   Database: `supabase/v34-collector-skins.sql` adds the five to the colourings the server accepts on shared
    creatures (the owner runs it). Then forms.js looks, setting `drawn: true` per skin as each is done.
 4. Films for the owner; release on his say-so.

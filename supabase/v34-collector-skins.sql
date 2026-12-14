@@ -1,4 +1,4 @@
--- Schema v32: the Word Collector's skins (prototype "adv_collector_skins"; game/ADVENTURE-COLLECTOR-LOOK.md part 2).
+-- Schema v34: the Word Collector's skins (prototype "adv_collector_skins"; game/ADVENTURE-COLLECTOR-LOOK.md part 2).
 -- Run once in the Supabase SQL editor (safe to re-run), AFTER v8-safety.sql.
 --
 -- Five new colourings a creature may wear (web/js/game/data.js VARIANTS): inkbound, jarlight, unwritten, fogwalker,
