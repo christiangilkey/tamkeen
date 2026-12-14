@@ -198,9 +198,32 @@ function spotAt(a, near = null, { min = 0, max = 1e9, type = "grove", tries = 30
   return null;
 }
 
-/** The Waystone (far from the start) and the satchels, spread out. */
+/** Whether the Waystone's walkable slab (things/waystone_base.png, 144x49, the stone's foot at its 72,24) lies all on
+ * ground a creature can stand on, so it never hangs over water or a wall. */
+function slabFits(a, p) {
+  if (!p || !a.ground.canStand) return true;
+  for (let dx = -64; dx <= 64; dx += 8) for (let dy = -18; dy <= 20; dy += 6) if (!a.ground.canStand(a.map, p.x + dx, p.y + dy, walker("grove"))) return false;
+  return true;
+}
+/** The nearest spot to `p` where the slab fits, searched ring by ring out to 480 px (no random draws: nothing else moves). */
+function slabNear(a, p) {
+  if (!p || slabFits(a, p)) return p;
+  const from = a.inst.starts.me;
+  for (let r = 24; r <= 480; r += 24) {
+    const n = Math.max(8, Math.round((Math.PI * 2 * r) / 24));
+    for (let k = 0; k < n; k++) {
+      const q = { x: p.x + Math.cos((k / n) * Math.PI * 2) * r, y: p.y + Math.sin((k / n) * Math.PI * 2) * r };
+      if (q.x < 72 || q.y < 30 || q.x > a.width - 72 || q.y > a.height - 30) continue;
+      const s = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, q.x, q.y, walker("grove"), { from }) : q;
+      if (s && dist(s, from) >= 300 && slabFits(a, s)) return s;
+    }
+  }
+  return p;
+}
+
+/** The Waystone (far from the start, on its slab) and the satchels, spread out. */
 function placeThings(a) {
-  const way = spotAt(a, a.inst.starts.foe) || spotAt(a, null, { min: 600 }) || { x: a.width - 40, y: a.height / 2 };
+  const way = slabNear(a, spotAt(a, a.inst.starts.foe) || spotAt(a, null, { min: 600 }) || { x: a.width - 40, y: a.height / 2 });
   a.things.push({ id: ++a.seq, kind: "waystone", x: way.x, y: way.y, need: A.WAYSTONE_CARDS, got: 0, awake: false });
   for (let i = 0; i < SATCHELS; i++) {
     let s = null;
@@ -1131,7 +1154,8 @@ function areaApi(a) {
       const calm = (p) => { const t = a.ground.terrainAt ? a.ground.terrainAt(a.map, p.x, p.y) : null; return !t || !battlemap.WATERY.has(t.id); };
       for (let k = 0; k < 16; k++) {
         const p = spotAt(a, near, { min, max, type });
-        if (p && (!quiet || calm(p)) && (!apart || a.things.every((t) => dist(t, p) > apart))) return p;
+        const slab = p && a.things.some((t) => t.kind === "waystone" && Math.abs(t.x - p.x) < 88 && Math.abs(t.y - p.y) < 40); // (never on the Waystone's slab)
+        if (p && !slab && (!quiet || calm(p)) && (!apart || a.things.every((t) => dist(t, p) > apart))) return p;
         if (near) return p;
       }
       return null;

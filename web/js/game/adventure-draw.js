@@ -6,6 +6,8 @@
 // Art (game-art/adventure/, hand-drawn in Aseprite on Resurrect 64, game/art-src/adventure/):
 //   foes/<kind>/<anim>.png   square frames side by side: idle, move, warn, attack, hurt, leave
 //   things/waystone.png      dormant, then lit (frames side by side); things/satchel.png closed, open
+//   things/waystone_base.png the Waystone's walkable slab: 2 frames of 144x49 (dormant; awake, a teal glyph ring), the
+//                            stone's foot at its 72,24; drawn first of the things standing, nothing blocks on it
 //   fx/waystone_beam.png     the lit Waystone's beam: 4 frames of 16x96, a loop, rising from the stone's top
 //   letters.png              the six loose letters, one frame each; shield.png the shield's loop
 //   fx/*.png                 the foes' marks on the ground (ink puddles, brambles, moss tufts), the Page wisp's paper
@@ -39,7 +41,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
   // for the whole 6 s wait (render.js HOLD_MS). Only the foes this area sends (`foes`); any other is asked for when drawn.
   let foesAsked = false;
   const askFoes = () => { foesAsked = true; for (const kind of foes || Object.keys(FOES)) for (const anim of ["idle", "move"]) want(`adventure/foes/${kind}/${anim}.png`); };
-  want("adventure/things/waystone.png"); want("adventure/fx/waystone_beam.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
+  want("adventure/things/waystone.png"); want("adventure/things/waystone_base.png"); want("adventure/fx/waystone_beam.png"); want("adventure/things/satchel.png"); want("adventure/letters.png"); want("adventure/shield.png");
   for (const k of ["rise", "pop", "ripple"]) want(`adventure/shield_${k}.png`);
   want("battle/terrain/decal_fairy_ring.png"); want("battle/terrain/prop_bramble_tunnel.png"); // (the secrets)
   for (const p of ["footbridge", "footbridge_v", "lily_pad_big", "log_bridge", "floating_log", "paper_nest"]) want(`battle/terrain/prop_${p}.png`); // (crossings, marks)
@@ -215,11 +217,16 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
   }
 
   /** Each standing thing, in its place among the props and creatures (livebattle-ui sorts them by y). */
+  const slabs = new WeakMap(); // (a Waystone's slab, sorted in as its own thing: never kept on the game's own things)
   function things(v, put, seen) {
     const adv = v.adv;
     if (!adv) return;
     for (const t of adv.things) {
       if (t.kind === "fairy" || t.kind === "falls" || t.hidden) continue;
+      if (t.kind === "waystone" && seen(t.x - 72, t.y - 24, t.x + 72, t.y + 25)) { // its slab first of all that stands, so it
+        if (!slabs.has(t)) slabs.set(t, { kind: "waystone_slab", of: t }); // lies under the stone and anyone walking over it,
+        put(-1e9, 11, slabs.get(t)); // lit area or not (the ground layer comes after the creatures where the light is on)
+      }
       const d = secretDraw(t);
       if (d && d.layer !== "things") continue; // (drawn with the ground)
       if (d || seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t); // (a chain's markers spread wide: always sorted in)
@@ -443,8 +450,16 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     if (sd) { sd.draw(ctx, t, now, want); return; }
     const x = Math.round(t.x), y = Math.round(t.y);
     const near = v.adv.near && v.adv.near.thing === t.id;
+    if (t.kind === "waystone_slab") {
+      const slab = want("adventure/things/waystone_base.png");
+      if (slab) ctx.drawImage(slab, t.of.awake ? 144 : 0, 0, 144, 49, Math.round(t.of.x) - 72, Math.round(t.of.y) - 24, 144, 49);
+      return;
+    }
     if (t.kind === "waystone") {
-      shadow(x, y, 12, 4);
+      if (want("adventure/things/waystone_base.png")) { // a soft shadow across its slab
+        ctx.fillStyle = "rgba(20, 10, 38, .22)";
+        ctx.beginPath(); ctx.ellipse(x + 3, y + 2, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+      } else shadow(x, y, 12, 4);
       const art = strip("adventure/things/waystone.png");
       if (art) {
         const i = t.awake ? art.n - 1 : Math.min(art.n - 2, Math.floor((t.got / Math.max(1, t.need)) * (art.n - 1)));
