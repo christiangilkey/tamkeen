@@ -396,7 +396,8 @@ export const AREAS = {
   },
   steps: {
     // (`words`: the door to it turns up only once this many words are known, glyph chapters kept: the owner's answer on
-    // the Lost Steps, 2026-12-13, "A" at 1,000 words; the village's own North Road steps stay at 2,000)
+    // the Lost Steps, 2026-12-13, "A" at 1,000 words; the village's own North Road steps open at the same 1,000, glyph.js
+    // CHAPTERS, swapped with the Lantern Tower the same day)
     name: "The Lost Steps", tier: 0, flag: "adventure_archive", words: 1000, theme: "snow", cols: 44, rows: 28, pond: null, element: "dusk", hidden: true,
     word: ["stairs", "road", "snow"], feel: "the road beyond the Overlook", light: "dusk", weather: "snow",
     ramps: ["ffffff", "c7dcd0", "8fd3ff", "4d9be6", "a884f3"],
