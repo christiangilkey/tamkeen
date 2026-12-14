@@ -198,3 +198,10 @@ c78efc54	L'escut és alçat: respon una carta per obrir la càpsula.
 fb2a6e06	Càpsula de lletres: respon una carta
 17f2458f	Càpsula de lletres: {0} de {1}
 b22f34b0	La càpsula s'obre: +{0} lletres soltes.
+7c7c1555	Punt final
+70505cdf	Una probabilitat en cada cop d'atordir l'enemic 1,2 s; els guardians, la meitat
+9dd2f996	L'última marca del llibre de comptes d'en Tuck. On cau, tot s'atura.
+f869881f	Lletres remenades
+e1abcf99	8% en cada cop de confondre l'enemic 2,5 s: vaga sense rumb o ataca un altre enemic
+e876bc48	+1 s per còpia
+e73b79be	Lletres que s'han desprès d'una paraula. Llegeix-les i oblidaràs on anaves.

@@ -198,3 +198,10 @@ c78efc54	Le bouclier est levé : réponds à une carte pour ouvrir la capsule.
 fb2a6e06	Capsule de lettres : réponds à une carte
 17f2458f	Capsule de lettres : {0} sur {1}
 b22f34b0	La capsule s'ouvre : +{0} lettres égarées.
+7c7c1555	Point final
+70505cdf	Une chance à chaque coup d'étourdir l'ennemi 1,2 s ; les gardiens, moitié moins
+9dd2f996	La dernière marque du registre de Tuck. Ce sur quoi elle tombe s'arrête.
+f869881f	Lettres mélangées
+e1abcf99	8 % de chances à chaque coup d'embrouiller l'ennemi 2,5 s : il erre ou attaque un autre ennemi
+e876bc48	1 s de plus par exemplaire
+e73b79be	Des lettres tombées d'un mot. Lis-les et tu oublies où tu allais.

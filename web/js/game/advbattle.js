@@ -36,6 +36,7 @@ import * as CH from "./advchests.js";
 import * as SD from "./advsealed.js";
 import * as HZ from "./advhazards.js";
 import * as CAP from "./advcapsule.js";
+import * as ST from "./advstatus.js";
 import * as A from "./adventure.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
@@ -584,6 +585,7 @@ function foeThink(a, f, h, events) {
     return;
   }
   if (f.dizzy > 0) { f.dizzy = Math.max(0, f.dizzy - h); return; }
+  if (f.confused) { if (ST.confusedNow(f, a.inst.time)) { confusedThink(a, f, h, events); return; } f.confused = null; } // (prototype adv_status)
   const m = me(a);
   const d = m && !m.fainted ? dist(f, m) : 1e9;
   if (a.inst.time < a.until.unseen && !f.guardian && f.state === "chase") { f.state = "wander"; f.path = null; } // (an item hid the creature)
@@ -622,6 +624,32 @@ function foeThink(a, f, h, events) {
     const id = chooseMove(a, f, d);
     if (id) events.push(...attack(a, f, id));
   }
+}
+
+/** A muddled foe (Jumbled letters, prototype adv_status; advstatus.js): it stumbles about, or goes for the nearest
+ * other foe with its plain hit, a circle on that foe that lands on foes only, never on the player. */
+function confusedThink(a, f, h, events) {
+  const c = f.confused;
+  const rooted = !!(f.rooted || statsOf(f).rooted); // (a turret, a maw: it never walks, muddled or not; it only hits a foe already in reach)
+  const o = c.mode === "attack" ? ST.confusedTarget(f, a.foes) : null;
+  if (!o) {
+    if (rooted) return;
+    if (!c.to || a.inst.time >= c.at) { c.at = a.inst.time + 0.8; c.to = ST.wanderPoint(f, a.rand, a.width, a.height); }
+    walkTo(a, f, c.to, h, 0.5, true);
+    return;
+  }
+  if (Math.abs(o.x - f.x) > 2) f.face = o.x < f.x ? -1 : 1;
+  if (dist(f, o) > ST.CONFUSE_HIT) { if (!rooted) walkTo(a, f, { x: o.x, y: o.y }, h, 0.8); return; }
+  if (a.inst.time < f.nextAt || a.zones.some((z) => z.foe === f.id && !z.landed)) return;
+  const id = f.guardian ? GUARDIANS[f.guardian].moves[0] : FOES[f.kind].moves[0];
+  const mv = moveOf(id);
+  if (!mv) return;
+  f.nextAt = a.inst.time + (statsOf(f).every || 3) * 0.8;
+  const look = FOES[f.kind] ? FOES[f.kind].look : null;
+  a.zones.push({ id: ++a.seq, kind: "circle", x: o.x, y: o.y - HIT_UP, r: 18, move: mv.id, element: mv.element, foe: f.id, t: 0, warn: 0.6,
+    landed: false, hit: false, look, after: null, vs: true });
+  f.act = { kind: "attack", t: 0, dur: 0.85, warn: 0.6, move: mv.id };
+  events.push({ kind: "foe-move", foe: f.id, move: mv.id, x: f.x, y: f.y, confused: true });
 }
 
 /** Which of its moves a foe uses now: its signature where it fits, else its plain hit. */
@@ -741,6 +769,18 @@ function zonesTick(a, h, events) {
     if (z.track && m && z.t < z.warn * 0.75 && z.kind === "line") { const u = unit(m.x - z.x, m.y - HIT_UP - z.y); z.dx = u.x; z.dy = u.y; } // (it follows the creature, then sets)
     if (z.t < z.warn) continue;
     const f = a.foes.find((o) => o.id === z.foe);
+    if (z.vs) { // (a muddled foe's hit, prototype adv_status: it lands on the other foes in it, never on the player)
+      if (!z.landed) {
+        z.landed = true;
+        events.push({ kind: "zone", id: z.id, move: z.move, x: z.x, y: z.y });
+        const mv = moveOf(z.move);
+        if (f && mv) for (const o of a.foes) {
+          if (o === f || o.leave || o.hidden || Math.hypot(o.x - z.x, o.y - HIT_UP - z.y) > z.r + 10) continue;
+          hurtFoe(a, o, Math.max(1, (mv.power || 10) * FOE_HIT * (f.atk / Math.max(1, o.def)) * matchup(mv.element, o.type)), events, { from: { x: f.x, y: f.y } });
+        }
+      }
+      continue;
+    }
     if (z.kind === "orb") { // the ball drifts after the creature; it strikes on touch
       if (!z.landed) { z.landed = true; events.push({ kind: "zone", id: z.id, move: z.move, x: z.x, y: z.y }); }
       if (z.hit || !m || m.fainted) continue;
@@ -1065,6 +1105,7 @@ function doFx(a, list, foe) {
       case "arc": { const t = foe && nearestFoe(a, foe, x.r || 110, foe); if (t) { hurtFoe(a, t, x.dmg || 0, events); ev.x = t.x; ev.y = t.y; ev.from = { x: foe.x, y: foe.y }; } break; }
       case "root": if (foe && !foe.leave) foe.rootUntil = Math.max(foe.rootUntil || 0, now + (x.s || 1) * (foe.guardian ? 0.5 : 1)); break;
       case "stun": if (foe && !foe.leave) foe.dizzy = Math.max(foe.dizzy || 0, (x.s || 1) * (foe.guardian ? 0.5 : 1)); break;
+      case "confuse": if (foe && !foe.leave) foe.confused = ST.confuse(foe, x.s || 2.5, a.rand, now); break; // (prototype adv_status)
       case "patch": if (foe) { a.patches.push({ id: ++a.seq, x: foe.x, y: foe.y, r: x.r || 22, dps: x.dps || 1, until: now + (x.s || 4) }); if (a.patches.length > 12) a.patches.shift(); } break;
       case "reflect": if (foe && !foe.leave) hurtFoe(a, foe, x.dmg || 0, events); break;
       case "revive": if (m) { m.hp = Math.max(1, Math.round(m.max * (x.hp || 0.4))); ev.x = m.x; ev.y = m.y; } break;
@@ -1604,7 +1645,7 @@ function foeView(a, f) {
   const x = f.slide ? f.slide.x0 + (f.x - f.slide.x0) * e : f.x, y = f.slide ? f.slide.y0 + (f.y - f.slide.y0) * e : f.y;
   return { id: f.id, kind: f.kind, boss: g ? g.boss : null, stage: Number.isInteger(f.stage) ? f.stage : -1, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
            level: f.level, elite: f.elite || null, tint: f.elite && FM.ELITES[f.elite] && FM.ELITES[f.elite].look ? FM.ELITES[f.elite].look.tint || null : null,
-           hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
+           hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / LEAVE_S, 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
            moving: !f.act && !f.leave && f.state === "chase", act: f.act ? { kind: f.act.kind, t: clamp(f.act.t / f.act.dur, 0, 1), warnEnd: f.act.warn ? f.act.warn / f.act.dur : 0.8, move: f.act.move } : null };
 }

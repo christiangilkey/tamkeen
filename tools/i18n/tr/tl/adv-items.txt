@@ -198,3 +198,10 @@ c78efc54	Nakataas ang kalasag: sagutin ang isang kard para mabuksan ang kapsula.
 fb2a6e06	Kapsula ng titik: sagutin ang isang kard
 17f2458f	Kapsula ng titik: {0} sa {1}
 b22f34b0	Bumukas ang kapsula: +{0} nakalas na titik.
+7c7c1555	Tuldok
+70505cdf	May tsansa sa bawat tama na matulala ang kaaway nang 1.2 s; kalahati sa mga tagapagbantay
+9dd2f996	Ang huling marka sa talaan ni Tuck. Anumang matamaan nito, humihinto.
+f869881f	Gulong mga titik
+e1abcf99	8% tsansa sa bawat tama na malito ang kaaway nang 2.5 s: gumagala ito, o umaatake ng ibang kaaway
+e876bc48	+1 s bawat kopya
+e73b79be	Mga titik na natanggal mula sa isang salita. Basahin mo at makakalimutan mo kung saan ka papunta.

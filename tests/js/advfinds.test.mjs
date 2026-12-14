@@ -42,7 +42,7 @@ test("every item and relic has a place it comes from", () => {
   for (const kind of Object.keys(IT.CHESTS)) for (const tier of Object.keys(IT.CHESTS[kind])) for (const i of IT.itemsOfTier(tier)) from.add(i.id);
   for (const g of Object.values(GUARDIANS)) for (let r = 0; r < 1; r += 0.01) from.add(IT.guardianDrop(g.boss, () => r));
   for (let r = 0; r < 1; r += 0.01) { from.add(IT.rollFogTouched(() => r)); from.add(IT.rollEcho(() => r)); from.add(IT.rollRelic(() => r)); }
-  for (const i of IT.ITEMS) assert.ok(from.has(i.id), `${i.id} can be found`);
+  for (const i of IT.ITEMS.filter(IT.inPlay)) assert.ok(from.has(i.id), `${i.id} can be found`);
   for (const r of IT.RELICS) assert.ok(from.has(r.id), `${r.id} can be found`);
   for (const i of IT.itemsOfTier("guardian")) assert.ok(Object.values(GUARDIANS).some((g) => g.boss === i.guardian), `${i.id}'s guardian exists`);
 });

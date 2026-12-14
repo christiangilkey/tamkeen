@@ -198,3 +198,10 @@ c78efc54	Lo scudo è alzato: rispondi a una carta per aprire la capsula.
 fb2a6e06	Capsula di lettere: rispondi a una carta
 17f2458f	Capsula di lettere: {0} su {1}
 b22f34b0	La capsula si apre: +{0} lettere sparse.
+7c7c1555	Punto fermo
+70505cdf	Una probabilità a ogni colpo di stordire il nemico per 1,2 s; i guardiani la metà
+9dd2f996	L'ultimo segno nel registro di Tuck. Qualunque cosa colpisca, si ferma.
+f869881f	Lettere rimescolate
+e1abcf99	8% di probabilità a ogni colpo di confondere il nemico per 2,5 s: vaga o attacca un altro nemico
+e876bc48	+1 s per copia
+e73b79be	Lettere scosse via da una parola. Leggile e dimentichi dove stavi andando.

@@ -12,6 +12,7 @@
 //   node tools/game_sim/adventure-run-sim.mjs [runs = 40] [--explore 240] [--no-items] [--level 1] [--right 0.9]
 //        [--set id=n,id=n]   (--set: change items' numbers for this run only, e.g. kettle=0.1)
 //        [--finds]   (prototype adv_finds: guardian items, relics in secrets, the Fog altar, the cracked jar)
+//        [--status]  (prototype adv_status: Full stop and Jumbled letters)
 //
 // Prints: share of runs that reach the Archive and that beat the Word Collector, where runs end, items by the end, how
 // much the items multiply damage and health by then, real cards per run, and minutes of play.
@@ -33,6 +34,8 @@ const NO_ITEMS = bool("--no-items"), QUIET = bool("--quiet");
 const SKIP_CHESTS = String(flag("--skip-chest", "")).split(",").filter(Boolean); // (chest kinds the player leaves shut: big, vault, cart, cloaked)
 const SATCHELS_ONLY = bool("--satchels-only"); // (the old player: walks to satchels only, never the big chest, vault, cart or a found cloaked chest)
 const FINDS = bool("--finds"); // (prototype "adv_finds": every item can be found)
+const STATUS = bool("--status"); // (prototype "adv_status": Full stop and Jumbled letters in the pools)
+IT.forceProto("adv_status", STATUS);
 const BREAK = bool("--break"); // (prototype "breakable_props": attacks break rocks and trees and fly on)
 bool("--no-camp"); // (gone: health between areas is now the game's own rule, adventure.js areaDone)
 const TIERS = A.RUN_TIERS; // the short run: tiers 1, 2 and 3, then the Archive (stop TIERS + 1)

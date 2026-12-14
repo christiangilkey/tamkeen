@@ -198,3 +198,10 @@ c78efc54	Der Schild ist oben: Beantworte eine Karte, um die Kapsel zu öffnen.
 fb2a6e06	Buchstabenkapsel: Beantworte eine Karte
 17f2458f	Buchstabenkapsel: {0} von {1}
 b22f34b0	Die Kapsel springt auf: +{0} lose Buchstaben.
+7c7c1555	Schlusspunkt
+70505cdf	Eine Chance pro Treffer, den Gegner 1,2 s zu betäuben; Wächter halb so lang
+9dd2f996	Das letzte Zeichen in Tucks Kontobuch. Worauf es fällt, das hält an.
+f869881f	Wirre Buchstaben
+e1abcf99	8 % Chance pro Treffer, den Gegner 2,5 s zu verwirren: Er irrt umher oder greift einen anderen Gegner an
+e876bc48	+1 s pro Exemplar
+e73b79be	Buchstaben, aus einem Wort geschüttelt. Wer sie liest, vergisst, wohin er wollte.

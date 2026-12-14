@@ -198,3 +198,10 @@ c78efc54	Nakataas ang taming: tubaga ang usa ka kard aron maabli ang kapsula.
 fb2a6e06	Kapsula sa letra: tubaga ang usa ka kard
 17f2458f	Kapsula sa letra: {0} sa {1}
 b22f34b0	Naabli ang kapsula: +{0} ka nagkatag nga letra.
+7c7c1555	Tuldok
+70505cdf	Higayon sa matag igo nga matulala ang kaaway sulod sa 1.2 s; ang mga tigbantay katunga ra
+9dd2f996	Ang katapusang marka sa libro ni Tuck. Bisan unsa ang matugpahan niini, mohunong.
+f869881f	Gisagol nga mga letra
+e1abcf99	8% nga higayon sa matag igo nga malibog ang kaaway sulod sa 2.5 s: maglatagaw kini, o moatake og laing kaaway
+e876bc48	+1 s matag kopya
+e73b79be	Mga letra nga natangtang gikan sa usa ka pulong. Basaha kini ug malimtan nimo kung asa ka padulong.

@@ -21625,6 +21625,41 @@
   "f": "web/js/game/advitems.js"
  },
  {
+  "id": "7c7c1555",
+  "k": "Full stop",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "70505cdf",
+  "k": "A chance on hit to stun the foe for 1.2 s; guardians half as long",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "9dd2f996",
+  "k": "The last mark in Tuck's ledger. Whatever it lands on, stops.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "f869881f",
+  "k": "Jumbled letters",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "e1abcf99",
+  "k": "8% chance on hit to muddle the foe for 2.5 s: it wanders, or attacks another foe",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "e876bc48",
+  "k": "+1 s a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "e73b79be",
+  "k": "Letters shaken loose from a word. Read them and you forget where you were going.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
   "id": "54b91daf",
   "k": "The coast the light can't reach.",
   "f": "web/js/game/advlore.js"

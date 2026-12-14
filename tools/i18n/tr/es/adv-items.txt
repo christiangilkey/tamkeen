@@ -198,3 +198,10 @@ c78efc54	El escudo está arriba: responde una carta para abrir la cápsula.
 fb2a6e06	Cápsula de letras: responde una carta
 17f2458f	Cápsula de letras: {0} de {1}
 b22f34b0	La cápsula se abre: +{0} letras sueltas.
+7c7c1555	Punto final
+70505cdf	Una probabilidad al golpear de aturdir al enemigo 1,2 s; los guardianes, la mitad
+9dd2f996	La última marca del libro de cuentas de Tuck. Donde cae, todo se detiene.
+f869881f	Letras revueltas
+e1abcf99	8 % de probabilidad al golpear de confundir al enemigo 2,5 s: deambula o ataca a otro enemigo
+e876bc48	+1 s por copia
+e73b79be	Letras que se soltaron de una palabra. Léelas y olvidarás adónde ibas.

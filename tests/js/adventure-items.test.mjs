@@ -16,7 +16,7 @@ test("the starter items are all there, in their tiers (13 / 12 / 8 / 6 / 6 / 4),
   assert.deepEqual([n("common"), n("uncommon"), n("legendary"), n("guardian")], [13, 12, 8, 6]); // (Steady hands went 2026-12-12; the Capsule pouch and the Muffle scarf went and the Bright button became an Uncommon, 2026-12-13)
   assert.equal(n("fog"), 6);
   assert.equal(n("echo"), 4);
-  assert.equal(I.ITEMS.length - n("echo") - 1, 44, "the plan's 46, plus the Unwritten page, less the Capsule pouch and the Muffle scarf");
+  assert.equal(I.ITEMS.filter(I.inPlay).length - n("echo") - 1, 44, "the plan's 46, plus the Unwritten page, less the Capsule pouch and the Muffle scarf");
   assert.equal(new Set(I.ITEM_IDS).size, I.ITEMS.length, "ids are unique");
   assert.equal(I.RELICS.length, 6);
   for (const i of I.ITEMS) {
@@ -272,7 +272,7 @@ test("the Item book: found and seen, best depth, joined across devices, never a 
   assert.equal(clean.best, 1e6);
   assert.equal(clean.creatures, undefined);
   const pages = B.bookPages(joined);
-  assert.equal(pages.total, I.ITEMS.length + I.RELICS.length);
+  assert.equal(pages.total, I.ITEMS.filter(I.inPlay).length + I.RELICS.length); // (an item behind a prototype shows only while it is on)
   assert.equal(pages.found, 5);
   assert.deepEqual(pages.pages.map((p) => p.tier), [...I.TIER_IDS, "relic"]);
   assert.ok(B.isNew(joined, "thorn_vest") && !B.isNew(joined, "kettle"));

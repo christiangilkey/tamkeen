@@ -198,3 +198,10 @@ c78efc54	O escudo está erguido: responda a uma carta para abrir a cápsula.
 fb2a6e06	Cápsula de letras: responda a uma carta
 17f2458f	Cápsula de letras: {0} de {1}
 b22f34b0	A cápsula se abre: +{0} letras soltas.
+7c7c1555	Ponto final
+70505cdf	Uma chance a cada golpe de atordoar o inimigo por 1,2 s; guardiões, metade
+9dd2f996	A última marca no livro de contas de Tuck. Onde cai, tudo para.
+f869881f	Letras embaralhadas
+e1abcf99	8% de chance a cada golpe de confundir o inimigo por 2,5 s: ele vagueia ou ataca outro inimigo
+e876bc48	+1 s por cópia
+e73b79be	Letras que se soltaram de uma palavra. Leia-as e você esquece para onde ia.

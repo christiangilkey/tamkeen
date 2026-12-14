@@ -15,7 +15,9 @@
 //   bolt {dmg}            lightning strikes the foe (Storm crown, Watch... the relic Storm bottle: the nearest foe)
 //   copy {after, dmg}     a shadow copy of the move hits the foe (Twin shadow)
 //   arc {dmg, r}          the hit jumps to one other foe within r px (Static coil)
-//   root {s} / stun {s}   the foe can't move / can't act for s seconds
+//   root {s} / stun {s}   the foe can't move / can't act for s seconds (Full stop's stun too: the gold stars)
+//   confuse {s}           the foe is muddled for s seconds: it wanders, or attacks the nearest other foe (Jumbled
+//                         letters; advstatus.js; a guardian 1 s at most)
 //   patch {s, r, dps}     a patch of fire on the ground where the foe stands (Ifrit cinder); it hurts foes only
 //   reflect {dmg}         the foe that hit is hurt back (Thorn vest, Geode core, Echo of the feather)
 //   revive {hp}           the creature that would have fainted stays up at hp × its health (Phoenix plume)
@@ -30,7 +32,11 @@
 //   reveal {s}            the whole map shows for s seconds (the relic Fog bell)
 //   clock {mult, s}       the fog clock runs at mult for s seconds (the relic Hourglass)
 //   flee {}               the creature walks out of the fight: the foes near lose interest (the relic Rope)
+// An item with `proto` (a prototype's id) is in the pools and the Item book only while that prototype is on (inPlay);
+// a save keeps it either way, so turning prototype mode off and on loses nothing.
 // Every number is a starting point, tuned by simulation (tools/game_sim/adventure-sim.mjs --run).
+
+import { feature } from "../prototype.js"; // (items behind a prototype: inPlay)
 
 // ---------- tiers ----------
 // The plan's six (RoR2's white / green / red / yellow / lunar / void), in Resurrect 64 colours (ART-STYLE.md): the
@@ -113,6 +119,12 @@ export const ITEMS = [
     "Off Bo's herald coat. Magpies follow it anywhere.", { weight: 0.5 }),
   it("static_coil", "uncommon", "Static coil", "add", 0.35, "Your hits jump to a second foe close by for 35%", "+35% a copy",
     "A spring from the fort's signal horn. It still crackles."),
+  // (prototype adv_status, the owner 2026-12-13: "also add stun effect", and Confused "Both". The stun is the engine's
+  // own, guardians half as long; not the Marid stopper, whose held hits always stun, nor a sleep that breaks on a hit)
+  it("full_stop", "uncommon", "Full stop", "less", 0.087, "A chance on hit to stun the foe for 1.2 s; guardians half as long", LESS,
+    "The last mark in Tuck's ledger. Whatever it lands on, stops.", { proto: "adv_status" }),
+  it("jumbled_letters", "uncommon", "Jumbled letters", "add", 2.5, "8% chance on hit to muddle the foe for 2.5 s: it wanders, or attacks another foe", "+1 s a copy",
+    "Letters shaken loose from a word. Read them and you forget where you were going.", { proto: "adv_status", more: 1 }),
 
   // Legendary (8)
   it("phoenix_plume", "legendary", "Phoenix plume", "uses", 1, "Once an area, a creature that would faint stays up with 40% health", "one more time an area a copy",
@@ -173,7 +185,13 @@ export const ITEMS = [
 ];
 export const itemById = (id) => ITEMS.find((i) => i.id === id) || null;
 export const ITEM_IDS = ITEMS.map((i) => i.id);
-export const itemsOfTier = (tier) => ITEMS.filter((i) => i.tier === tier);
+/** Prototypes switched on or off by hand (the sims, the tests), over feature(). */
+const FORCED = new Map();
+export const forceProto = (id, on) => { if (on == null) FORCED.delete(id); else FORCED.set(id, !!on); };
+/** Whether item `i` is in play: an item behind a prototype (`proto`) only while it is on. */
+export const inPlay = (i) => !!i && (!i.proto || (FORCED.has(i.proto) ? FORCED.get(i.proto) : feature(i.proto)));
+/** The items of a tier now in play (the pools, the Item book's pages). */
+export const itemsOfTier = (tier) => ITEMS.filter((i) => i.tier === tier && inPlay(i));
 /** The Echo that replaces `id`, if any. */
 export const echoOf = (id) => ITEMS.find((i) => i.partner === id) || null;
 
@@ -368,6 +386,10 @@ export const hushed = (items) => has(items, "hush_stone");
 export const burnMult = (items) => amount(items, "ember_heart");
 export const burnSeconds = (items) => (has(items, "echo_tinder") ? 9 : 3);
 
+/** Full stop's stun, seconds (the engine halves it on a guardian), and Jumbled letters' chance a hit (prototype adv_status). */
+export const FULL_STOP_S = 1.2;
+export const JUMBLE_CHANCE = 0.08;
+
 // ---------- the hooks ----------
 /**
  * A hit of the player's lands on a foe. `dmg` the hit's damage, `heavy` a held move, `atk` the creature's attack now,
@@ -387,6 +409,8 @@ export function onHit(st, items, { dmg = 0, heavy = false, atk = 10, time = 0, r
   if (has(items, "static_coil")) fx.push({ do: "arc", dmg: d * amount(items, "static_coil"), r: 110 });
   if (has(items, "silat_thorn") && time - st.thornAt >= 8) { st.thornAt = time; fx.push({ do: "root", s: 1 + 0.5 * (copiesOf(items, "silat_thorn") - 1) }); }
   if (heavy && has(items, "marid_stopper")) fx.push({ do: "stun", s: amount(items, "marid_stopper") });
+  if (has(items, "full_stop") && rand() < amount(items, "full_stop")) fx.push({ do: "stun", s: FULL_STOP_S }); // (prototype adv_status)
+  if (has(items, "jumbled_letters") && rand() < JUMBLE_CHANCE) fx.push({ do: "confuse", s: amount(items, "jumbled_letters") });
   if (heavy && has(items, "ifrit_cinder")) fx.push({ do: "patch", s: 4, r: 22, dps: atk * 0.25 * copiesOf(items, "ifrit_cinder") });
   return { dmg: d, fx };
 }

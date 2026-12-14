@@ -127,13 +127,14 @@ Common tier (its colours: `web/js/game/loot.js` TIERS). The 16 items, with what 
 | `tinder_pouch` | Tinder pouch | hits may set foes burning | a small pouch with an ember peeking out |
 | `tide_shell` | Tide shell | a creature stepping in gets a shield | a spiral shell with a teal shimmer |
 | `moth_jar` | Moth jar | picking up letters heals | a little jar with a pale moth inside |
-| `muffle_scarf` | Muffle scarf | the first hit after quiet does less | a knitted Muffle scarf |
 | `root_boots` | Root boots | standing still: +defence | boots with roots growing from the soles |
-| `hint_pouch` | Hint pouch | hint cards more often | a pouch with a card corner sticking out |
 | `ink_drop` | Ink drop | foes you hit take more | a single drop of the Collector's ink |
 | `trail_map` | Trail map | the map shows satchels and the Waystone | a rolled map with a dotted trail |
 | `kettle` | Kettle | heal after each foe beaten | a small travel kettle, steaming |
 | `bright_button` | Bright button | beaten foes sometimes drop an item | a shiny brass button |
+
+(The Muffle scarf, its Echo and the Hint pouch, later the Capsule pouch, were taken out of the game by the owner on
+2026-12-13; their pictures went with them. The Bright button is an Uncommon now.)
 
 ---
 
