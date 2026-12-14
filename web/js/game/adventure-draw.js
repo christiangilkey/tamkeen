@@ -394,7 +394,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     }
     const tall = fr ? fr.size : standInGuardian(f, now);
     if (!f.leaving) bar(x, y - tall + 2, f, R64.red, 40);
-    if (!f.leaving && (f.dizzy || f.confused)) stars(x, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun"); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
+    if (!f.leaving && (f.dizzy || f.confused)) stars(x, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - tall - 6);
   }
   /** A guardian's own look for the act it is in (prototype adv_collector_look; game/ADVENTURE-COLLECTOR-LOOK.md; the
@@ -461,20 +461,21 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
   }
   /** Over a head at x, y: a stunned foe's gold stars, or a muddled foe's letter ring (`kind` "confused", prototype
    * adv_status), from the asset chat's strips (fx/stun.png 4 frames of 14 × 7, fx/confused.png 4 of 12 × 8, each
-   * centred 3 px down; the ring already turns the other way); dots while they load. */
-  function stars(x, y, now, kind = "stun") {
+   * centred 3 px down; the ring already turns the other way); dots while they load. `k` scales it by whole pixels (2
+   * over a guardian, so it isn't lost over a big head). */
+  function stars(x, y, now, kind = "stun", k = 1) {
     const muddled = kind === "confused";
     const img = want(`adventure/fx/${muddled ? "confused" : "stun"}.png`);
     if (img) {
       const w = muddled ? 12 : 14, hh = muddled ? 8 : 7, i = Math.floor(now / (muddled ? 150 : 120)) % 4;
-      ctx.drawImage(img, i * w, 0, w, hh, Math.round(x - w / 2), Math.round(y) - 3, w, hh);
+      ctx.drawImage(img, i * w, 0, w, hh, Math.round(x) - (w * k) / 2, Math.round(y) - 3 * k, w * k, hh * k);
       return;
     }
     const colours = muddled ? ["#a884f3", "#e4d2aa"] : ["#fbff86", "#f9c22b"];
     for (let k = 0; k < 3; k++) {
       const a = (muddled ? -now : now) / 260 + (k * Math.PI * 2) / 3;
       ctx.fillStyle = k ? colours[1] : colours[0];
-      ctx.fillRect(Math.round(x + Math.cos(a) * 9) - 1, Math.round(y + Math.sin(a) * 3) - 1, 2, 2);
+      ctx.fillRect(Math.round(x + Math.cos(a) * 9 * k) - k, Math.round(y + Math.sin(a) * 3 * k) - k, 2 * k, 2 * k);
     }
   }
 
