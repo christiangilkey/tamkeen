@@ -1,0 +1,4 @@
+# Reels: a reel that plays only on Instagram (music), and one not shown in time (web/js/pages/reels.js)
+612b5ad6	Instagram 没有及时显示它。可能还在加载，也可能已被删除。
+6c366354	这个短视频只能在 Instagram 上播放。
+2a47467e	它用了 Instagram 音乐库里的歌曲，所以 Instagram 不允许其他网站播放。

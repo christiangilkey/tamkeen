@@ -163,8 +163,9 @@ test("it says when Instagram wants a sign-in, and when a signed-in page simply h
   assert.equal(wall.state().error, "signin");
   const gone = page({ withVideo: false }); // signed in, but the reel was removed
   gone.tick(9000);
-  assert.equal(gone.state().error, "");
   gone.tick(8000);
+  assert.equal(gone.state().error, "", "a slow phone is given 25 seconds (2026-12-14)");
+  gone.tick(9000);
   assert.equal(gone.state().error, "novideo");
 });
 

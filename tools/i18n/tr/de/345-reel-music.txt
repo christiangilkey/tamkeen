@@ -1,0 +1,4 @@
+# Reels: a reel that plays only on Instagram (music), and one not shown in time (web/js/pages/reels.js)
+612b5ad6	Instagram hat es nicht rechtzeitig angezeigt. Vielleicht lädt es noch, oder es wurde entfernt.
+6c366354	Dieses Reel läuft nur auf Instagram.
+2a47467e	Es verwendet einen Song aus der Musikbibliothek von Instagram, deshalb lässt Instagram es auf anderen Seiten nicht abspielen.

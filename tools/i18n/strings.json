@@ -39280,6 +39280,21 @@
   "f": "web/js/pages/reels.js"
  },
  {
+  "id": "612b5ad6",
+  "k": "Instagram didn't show it in time. It may still be loading, or it may have been removed.",
+  "f": "web/js/pages/reels.js"
+ },
+ {
+  "id": "6c366354",
+  "k": "This reel plays only on Instagram.",
+  "f": "web/js/pages/reels.js"
+ },
+ {
+  "id": "2a47467e",
+  "k": "It uses a song from Instagram's music library, so Instagram doesn't let other sites play it.",
+  "f": "web/js/pages/reels.js"
+ },
+ {
   "id": "7bf0d19e",
   "k": "Adding the reel",
   "f": "web/js/pages/reels.js"

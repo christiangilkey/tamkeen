@@ -1,0 +1,4 @@
+# Reels: a reel that plays only on Instagram (music), and one not shown in time (web/js/pages/reels.js)
+612b5ad6	Wala kini gipakita sa Instagram sa husto nga oras. Basin nag-load pa kini, o basin gitangtang na.
+6c366354	Kini nga reel sa Instagram ra mo-play.
+2a47467e	Naggamit kini og kanta gikan sa music library sa Instagram, mao nga dili tugotan sa Instagram nga i-play kini sa ubang site.

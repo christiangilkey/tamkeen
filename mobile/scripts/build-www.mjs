@@ -110,6 +110,7 @@ const SHARED = [
   "js/ytmedia.js",
   "js/ytpreview.js",
   "js/libsort.js",
+  "js/reelerror.js",
   "js/netflix.js",
   "js/nfmedia.js",
   "js/netflix-ttml.js",

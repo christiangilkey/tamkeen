@@ -135,7 +135,7 @@ test("Instagram's broken-link embed page is reported at once and hidden", () => 
   // What the embed page shows for an age-restricted, private or removed reel.
   const p = embedPage({ withVideo: false, broken: true });
   p.tick();
-  assert.equal(p.state().error, "novideo", "known on the first check, not after the 12-second wait");
+  assert.equal(p.state().error, "novideo", "known on the first check, not after a wait");
   assert.equal(p.win.document.body.style.visibility, "hidden");
   const plain = embedPage({ withVideo: false });
   plain.tick();
@@ -182,10 +182,12 @@ test("the app can pause, play and jump, and tapping the picture pauses", () => {
   assert.equal(p.v.paused, true);
 });
 
-test("a reel that never shows a video is reported, so the app can skip it", () => {
+test("a reel that never shows a video is given time, then offered again, never called broken for being slow", () => {
+  // A slow phone took longer than the old 12 seconds and was told the reel was gone (the owner, 2026-12-14).
   const p = embedPage({ withVideo: false });
   p.tick(5000);
-  assert.equal(p.state().error, "");
   p.tick(8000);
-  assert.deepEqual([p.state().error, p.state().ready], ["novideo", false]);
+  assert.equal(p.state().error, "", "13 seconds is not enough to give up");
+  p.tick(28000);
+  assert.deepEqual([p.state().error, p.state().ready], ["unreachable", false]);
 });

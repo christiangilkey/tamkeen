@@ -1,0 +1,4 @@
+# Reels: a reel that plays only on Instagram (music), and one not shown in time (web/js/pages/reels.js)
+612b5ad6	Instagram이 제때 보여 주지 않았어요. 아직 불러오는 중이거나 삭제되었을 수 있어요.
+6c366354	이 릴스는 Instagram에서만 재생돼요.
+2a47467e	Instagram 음악 라이브러리의 노래를 사용해서, Instagram이 다른 사이트에서 재생하지 못하게 해요.

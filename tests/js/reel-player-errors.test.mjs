@@ -19,29 +19,32 @@ test("a reel page that couldn't be read (no connection, an error, no answer in t
   assert.match(SURFACE, /info = await Promise\.race\(\[reelInfo\(reelCode\(url\)\), late\]\);/);
   assert.match(SURFACE, /\} catch \(e\) \{\s+if \(mine !== turn\) return;\s+error = "unreachable";/);
   assert.ok(!/try \{ info = await reelInfo\(reelCode\(url\)\); \} catch \{ info = null; \}/.test(SURFACE), "a failed fetch no longer reads as no video");
-  // Only a page without a video, or a video file Instagram refuses, is "novideo".
-  assert.match(SURFACE, /if \(!info \|\| !info\.src\) \{ error = "novideo"; tell\(\); return; \}/);
-  assert.match(SURFACE, /paused: !video \|\| video\.paused, ends, nav: "", error, page, why \};/);
+  // Only a page without a video, or a video file Instagram refuses twice, is "novideo"; a music reel is "music"
+  // (reelTrouble, tests/js/reel-errors.test.mjs).
+  assert.match(SURFACE, /const trouble = reelTrouble\(info\);\s+if \(trouble\) \{ error = trouble; tell\(\); return; \}/);
+  assert.match(SURFACE, /paused: !video \|\| video\.paused, ends, nav: "", error, page, why, web: true \};/);
 });
 
-test("a video that stops is called broken only when its file's server answers; otherwise it is loaded again once", () => {
+test("a video that stops is loaded again once; then it is called broken only when its file's server answers", () => {
   // A download that never connects is a "format error" to the browser too (seen in Edge, 2026-12-04), so the code alone can't tell.
   const has = (text, why) => assert.ok(SURFACE.includes(text), why || text);
   has(`await fetch(src, { method: "HEAD", mode: "no-cors", cache: "no-store", signal: stop.signal }); return true;`);
-  has(`const answered = code !== 2 && code !== 3 && await fileAnswers(video.currentSrc || video.getAttribute("src"));`);
+  // (Its file's address can run out while a reel waits paused, and Instagram then refuses it: loaded again first, with a
+  // fresh address, since 2026-12-14.)
+  has(`if (!mended) { mended = true; start(address, at); return; }
+        const answered = code !== 2 && code !== 3 && await fileAnswers(`);
   has(`if (answered) error = "novideo";
-        else if (!mended) { mended = true; start(address, at); return; }
         else { error = "unreachable";`);
   has(`if (url !== address) mended = false;`, "each reel gets its own second try");
   has(`if (at) video.addEventListener("loadedmetadata", () => { if (mine === turn) video.currentTime = `);
 });
 
 test("the player offers Try again for an unreachable reel, and neither skips it nor calls it broken", () => {
-  const branch = /if \(s\.error === "unreachable" && !skipping\) \{[\s\S]*?\n {4}\}/.exec(PAGE);
-  assert.ok(branch, "the unreachable branch");
-  assert.match(branch[0], /askAgain\(\$\("#reel-pop"\), \$\("#reel-n"\), \{ why: s\.why, retry: \(\) => show\(index\), skip:/);
+  const branch = /if \(step === "again"\) \{[\s\S]*?\n {4}\}/.exec(PAGE);
+  assert.ok(branch, "the try-again branch");
+  assert.match(branch[0], /askAgain\(\$\("#reel-pop"\), \$\("#reel-n"\), \{ why: s\.why, retry: \(\) => show\(index\), skip: next/);
   assert.ok(!/toast\(|failsInRow|viaPage/.test(branch[0]), "no toast, not counted as a failure, no other address");
-  assert.ok(PAGE.indexOf('s.error === "unreachable"') < PAGE.indexOf('s.error === "novideo"'), "checked before the broken-reel branch");
+  assert.ok(PAGE.indexOf('step === "again"') < PAGE.indexOf('step === "gone"'), "checked before the broken-reel branch");
   assert.match(PAGE, /<p><strong>Couldn't load this reel just now\.<\/strong><\/p>/);
 });
 

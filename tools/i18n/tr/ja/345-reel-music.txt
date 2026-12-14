@@ -1,0 +1,4 @@
+# Reels: a reel that plays only on Instagram (music), and one not shown in time (web/js/pages/reels.js)
+612b5ad6	Instagramが時間内に表示しませんでした。まだ読み込み中か、削除された可能性があります。
+6c366354	このリールはInstagramでのみ再生できます。
+2a47467e	Instagramの音楽ライブラリの曲を使っているため、Instagramは他のサイトでの再生を許可していません。

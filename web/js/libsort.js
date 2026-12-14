@@ -85,3 +85,13 @@ export function changedCount(choice, status = "") {
   const c = cleanChoice(choice);
   return (c.show.length < STATES.length ? 1 : 0) + (c.sort !== "suggested" ? 1 : 0) + (status ? 1 : 0);
 }
+
+/**
+ * The reel player's order (the owner, 2026-12-14: watched reels weren't "sent to the bottom"): the same as Content's
+ * Reels tab, by its Filter's sort (`choice`, as kept there), with every reel in it whatever the Filter shows, so Next
+ * goes on down the list as it reads there: not watched first, the watched ones last. The player used to go round the
+ * reels in the order they were added, watched or not, so a watched reel came up again and again.
+ */
+export function playOrder(items, choice, progress, watched) {
+  return arrange(items, { show: [...STATES], sort: cleanChoice(choice).sort }, progress, watched);
+}
