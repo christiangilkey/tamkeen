@@ -2076,6 +2076,8 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 .rd-exp { flex: none; margin-inline-end: auto; }
 .lb-name .rd-exp { margin-inline-end: 0; }
 .lb-name:has(.rd-exp) { flex-wrap: wrap; row-gap: var(--s-4); } /* (no room beside the boss's name: under it) */
+.lb-name .rd-mood { flex: none; background: transparent; border: 1px solid currentColor; } /* (raid_variants: the boss's mood, in its colour, set by the screen) */
+.lb-name:has(.rd-mood) { flex-wrap: wrap; row-gap: var(--s-4); }
 .rd-problem .problem-link { color: var(--teal); font-weight: 600; text-decoration: underline; cursor: pointer; }
 .lb-end-card .rd-problem { margin: 0; text-align: center; }
 .lb-end-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-12); margin-top: var(--s-8); }

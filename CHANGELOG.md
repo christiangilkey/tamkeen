@@ -14,6 +14,8 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **New:** **Raid bosses in moods and colours** *(prototype, raid_variants)*. Each raid the boss comes in a random mood: Enraged, Frostbound, Swarming, Echoing, Shrouded or Restless, or calm about one raid in six. Its mood shows as a coloured tag beside its name, a line as the raid starts and a ring round its feet. The Marid, the Ifrit, the Si'lat and the Nasnas also come in one of four colour sets at random, today's among them (the new colours show once they are drawn). Everyone in a raid sees the same mood and colours. Solo raids stay about as winnable as before.
+
 ## v0.94.0 — 2026-12-13
 
 - **Changed:** **Type what you hear reads like the transcript.** After you check a sentence, its words take the same colours as in the transcript, and you can drag across words to look up a whole phrase. The keyboard no longer pops up by itself: tap the box when you are ready to type.

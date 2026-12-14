@@ -176,6 +176,9 @@ export const BOSS_MOVES = [
   bm("missing_half", "Missing Half", "dusk", 42, { kind: "half" }, { pattern: true, text: "The shadow of its missing half falls over one side of the arena, then the other. Cross the line in time." }),
   bm("hop_trail", "Hop Trail", "dusk", 38, { kind: "trail", n: 4, r: 24 }, { pattern: true, text: "It hops toward one player; each landing spot is numbered and lands in turn. Get off the row." }),
   bm("split_stripes", "Split Stripes", "dusk", 45, { kind: "stripes", w: 28, period: 76, angle: 90 }, { pattern: true, text: "Upright stripes of fog, then the stripes in between. Step across." }),
+  // A mood's own move (prototype "raid_variants", raidvariants.js): a Swarming boss's chasers, one after each player,
+  // in the boss's own element (crowdbattle.js openZones gives the zones the boss's type). No boss has it in its moves.
+  bm("swarm_chaser", "Chaser", "dusk", 26, { kind: "circle", r: 14, at: "each" }, { homing: true, mood: true, text: "A little chaser of the boss's comes after each player. Keep moving." }),
 ];
 // The Lost Word (decision 90 B, the owner 2026-12-07: "the forgotten word. I think that's cool"): the fog writes the
 // word for "word" in the language the host is learning (scriptOf their raid words), each stroke one `cell` (32 px,

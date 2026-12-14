@@ -12,7 +12,8 @@ import { fullMap, inputName } from "../padmap.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
 import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
-import { BOSS_FX, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, STONE_R, bossMove, isBossMove, lookOf, raidBossName } from "./raid.js";
+import { BOSS_FX, BOSS_LOOK, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, STONE_R, bossMove, isBossMove, lookOf, moveBoss, raidBossName } from "./raid.js";
+import { MOODS, lookColours } from "./raidvariants.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
@@ -729,6 +730,7 @@ export function runLiveBattle(setup, vocab) {
     if (ADVDRAW) { ADVDRAW.fx(v, now, calm()); ADVDRAW.over(v, now, calm()); } // (darts, the falls' spray; the energy shield, over the creature)
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LIGHT[map.light]) { ctx.fillStyle = LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
+    if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
     if (litNow) drawMarks(now);
     if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
     drawEffects(now, dt);
@@ -1174,7 +1176,8 @@ export function runLiveBattle(setup, vocab) {
   function bossFrame(bv, now) {
     const id = bv.id;
     const anim = bv.fainted || (bv.act && bv.act.kind === "faint") ? "faint" : bv.hurt ? "hit" : bv.act && bv.act.kind === "attack" ? "attack" : "idle";
-    const own = want(`boss/${id}/${anim}.png`);
+    const look = RAID && v.raid && v.raid.look && v.raid.look !== "base" ? v.raid.look : null; // (raid_variants: this raid's colour version)
+    const own = (look && want(`boss/${id}/${look}/${anim}.png`)) || want(`boss/${id}/${anim}.png`);
     if (own) {
       const n = Math.max(1, Math.round(own.width / own.height));
       const i = anim === "idle" ? Math.floor(now / 180) % n : Math.min(n - 1, Math.floor((bv.act ? bv.act.t : anim === "faint" ? 1 : 0.5) * n)); // (down: its last faint frame)
@@ -1194,6 +1197,17 @@ export function runLiveBattle(setup, vocab) {
     ctx.beginPath();
     ctx.ellipse(x + 2, y + 1, 30, 8, 0, 0, Math.PI * 2);
     ctx.fill();
+    const mood = RAID && v.raid && v.raid.mood && MOODS[v.raid.mood];
+    if (mood && !bv.fainted) { // its mood's colour round its feet (raid_variants), so the mood shows on the boss too
+      ctx.save();
+      ctx.globalAlpha = 0.55 + 0.25 * Math.sin(now / 200);
+      ctx.strokeStyle = mood.colour;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(x + 2, y + 1, 36, 11, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     if (!fr) return;
     const lunge = bv.act && bv.act.kind === "attack" && !want(`boss/${bv.id}/attack.png`) ? Math.sin(Math.min(1, bv.act.t) * Math.PI) * 6 : 0; // (until its attack is drawn)
     const bob = bv.fainted ? 0 : Math.round(Math.sin(now / 420) * 1.5);
@@ -1243,6 +1257,24 @@ export function runLiveBattle(setup, vocab) {
       ctx.stroke();
       ctx.restore();
     }
+  }
+  /** This raid's colour version's warning colours for its boss's moves and its mood's chasers (raid_variants), or null. */
+  function raidLook(move) {
+    const r = RAID && v.raid;
+    if (!r || !r.boss) return null;
+    const own = moveBoss(move) === r.boss, chaser = move === "swarm_chaser";
+    if (!own && !chaser) return null;
+    return lookColours(r.boss, r.look) || (chaser ? BOSS_LOOK[r.boss] || null : null);
+  }
+  /** A Shrouded boss's dark (raid_variants): everything past a circle round my creature fades to near black. */
+  function shroud() {
+    const me = v.me, r = MOODS.shrouded.sight;
+    if (!me) return;
+    const g = ctx.createRadialGradient(me.x, me.y - 10, r * 0.55, me.x, me.y - 10, r);
+    g.addColorStop(0, "rgba(10, 6, 18, 0)");
+    g.addColorStop(1, "rgba(10, 6, 18, .84)");
+    ctx.fillStyle = g;
+    ctx.fillRect(drawn.x, drawn.y, viewport.w, viewport.h);
   }
   /** A word stone: dark until a right answer lights it (game-art/boss/stone.png: unlit, lit). */
   function drawStone(st, now) {
@@ -1386,7 +1418,7 @@ export function runLiveBattle(setup, vocab) {
     for (const z of v.zones || []) {
       if (z.waiting) continue;
       const warn = !z.landed;
-      const look = z.look || lookOf(z.move); // (an Adventure foe's zones come in its own colours)
+      const look = z.look || raidLook(z.move) || lookOf(z.move); // (an Adventure foe's zones come in its own colours)
       const since = z.t - z.warn;
       // (stronger since the owner's phone shots, 2026-12-07: the old 0.3 tint was lost on the busy forest floor)
       const a = warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : Math.max(0, 0.7 - since * 1.2);
@@ -2127,11 +2159,27 @@ export function runLiveBattle(setup, vocab) {
   }
   let bannerTimer = 0;
   let bannerHeld = null; // a banner that came while the fog was up: shown when it has gone (paintFog), so it never covers a patch
-  function banner(text, ms = 1400) {
+  /** This raid's mood (raid_variants): a tag in its colour beside the boss's name, and its line once, as it starts. */
+  let moodShown = null;
+  function showMood(id) {
+    moodShown = id;
+    el.querySelector(".rd-mood")?.remove();
+    const m = id && MOODS[id];
+    if (!m) return;
+    const tag = h(`<span class="pill rd-mood"></span>`);
+    tag.textContent = t(m.name);
+    tag.title = t(m.line, bossName() || t("The boss"));
+    tag.style.borderColor = m.colour;
+    tag.style.color = m.colour;
+    $(".lb-card.foe .lb-name").append(tag);
+    setTimeout(() => { if (!closed) banner(t(m.line, bossName() || t("The boss")), 3600, { stay: true }); }, 1000); // (after "Go!")
+  }
+  function banner(text, ms = 1400, { stay = false } = {}) {
     if (RAID && v.meaning) { bannerHeld = [text, ms]; return; }
     const el2 = $(".lb-banner");
     el2.textContent = text;
     el2.hidden = false;
+    el2.style.animationDuration = stay ? `${ms}ms` : ""; // (`stay`: shown the whole time, a line long enough to need reading)
     el2.classList.remove("go");
     void el2.offsetWidth;
     el2.classList.add("go");
@@ -2259,6 +2307,7 @@ export function runLiveBattle(setup, vocab) {
         }
         case "end": setTimeout(end, 900); break;
         // a raid (raidlive.js): the boss's own moves, its zones landing, players leaving, out, or back
+        case "boss-hop": play("power", null, ev.x0, ev.y0 - 30); play("power", null, x, y - 30); sfx("surprise"); break; // (a Restless boss: raid_variants)
         case "boss-move": sfx("surprise"); break; // (no banner: the boss's moves go unnamed; its red marks are the warning)
         case "zone": { // where a boss move lands: its own art once drawn; a pattern's flash is its landing (drawZones)
           const m = bossMove(ev.move) || {}, land = bossArt(ev.move, "land");
@@ -2830,6 +2879,7 @@ export function runLiveBattle(setup, vocab) {
       else show(events);
     }
     v = viewNow();
+    if (RAID && v.raid && v.raid.mood !== moodShown) showMood(v.raid.mood);
     if (target && Math.hypot(v.me.x - target.x, v.me.y - target.y) < 5 && !pointer) target = null;
     if ((!b.quiz || WALK) && !b.aiming && !paused()) moveCamera(dt);
     // a mouse button or finger held on the arena: what is under it changes as the camera follows, so it keeps steering

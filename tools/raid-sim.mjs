@@ -1,14 +1,16 @@
 // Raid simulation (prototype "raid_live"): computer-played players against each raid boss on a larger map, to see how
-// long a raid lasts and how often it is won. Run: node tools/raid-sim.mjs [runs]
+// long a raid lasts and how often it is won. Run: node tools/raid-sim.mjs [runs] [mood] (a raid_variants mood: enraged, ...)
 import { newGenome } from "../web/js/game/genome.js";
 import { teamFrom } from "../web/js/game/partylive.js";
 import { newCrowdBattle, step } from "../web/js/game/crowdbattle.js";
 import { generateMap } from "../web/js/game/battlemap.js";
 import { rng } from "../web/js/game/genome.js";
 import { RAID_BOSSES } from "../web/js/game/raid.js";
+import { MOODS } from "../web/js/game/raidvariants.js";
 
 let b0 = 0;
 const runs = Number(process.argv[2]) || 3;
+const MOOD = process.argv[3] || null; // a raid_variants mood (raidvariants.js MOODS) for every run, or none
 const DT = 1 / 20;
 const genome = (seed, type) => ({ ...newGenome(seed, type), growth: 0.9, loadout: undefined });
 const TYPES = ["ember", "tide", "grove", "spark", "stone", "dusk"];
@@ -21,6 +23,7 @@ for (const boss of Object.keys(RAID_BOSSES)) for (const n of [2, 4, 8]) {
       team: teamFrom([0, 1, 2].map((k) => genome(r * 100 + i * 7 + k, TYPES[(i + k) % 6]))) }));
     b0 = 0;
     const b = newCrowdBattle({ players, map: generateMap(77 + r), boss, me: null, ask, rand, autoAnswer: { right: 0.75, delay: 2.2 } });
+    if (MOOD) { const m = MOODS[MOOD]; b.mood = MOOD; if (m.hp) { b.boss.max = Math.round(b.boss.max * m.hp); b.boss.hp = b.boss.max; } b.nextMoodAt = m.every || Infinity; }
     b0 = b.boss.max;
     while (!b.over && b.time < 900) step(b, DT);
     if (b.won) won++;

@@ -26,6 +26,7 @@ import * as battlemap from "./battlemap.js";
 import { BOSSES, matchup } from "./data.js";
 import { RAID_TIME_S, RAID_BOSSES, WARN_S, PATTERN_WARN_S, PATTERN_STEP_S, TRAIL_STEP_S, HALF_REACH, SPIRAL_R0, SPIRAL_MAX, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined,
   raidBossName, ZONE_HIT, MEANING_EVERY_S, MEANING_S, PATCH_AWAY, PATCH_R, SHIELD_AT, STONES, STONE_AWAY, STONE_R, STONE_RETRY_S, STUN_S, STUN_EXTRA, FOG_HIT, patchLabels, LOST_WORDS } from "./raid.js";
+import { MOODS, isLook, isMood, lookFor, moodFor } from "./raidvariants.js";
 
 export const LAG_S = 0.5;           // a player on another device: a little longer to answer (their verdict travels)
 export const SHOW_S = 0.5;          // a landed zone stays on screen this long
@@ -52,18 +53,22 @@ const farQuestion = () => ({ uid: null, prompt: "", sentence: "", options: ["", 
  *   me       the player on this device (their own words: `ask`); the others' questions wait for a verdict
  */
 export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "forgetting", me = null, ask = null, rand = Math.random, v2 = false,
-  ground = battlemap, timeLimit = RAID_TIME_S, dodges = false, zoneHit = ZONE_HIT, autoAnswer = null, mode = "raid", lang = null } = {}) {
+  ground = battlemap, timeLimit = RAID_TIME_S, dodges = false, zoneHit = ZONE_HIT, autoAnswer = null, mode = "raid", lang = null, variants = false } = {}) {
   const arena = map || ground.generateMap(seed >>> 0);
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
   const master = raidBoss(RAID_BOSSES[boss] ? boss : "forgetting", players.map((p) => ({ cards: p.cards })));
   const width = arena.width || arena.cols * LB.TILE, height = arena.height || arena.rows * LB.TILE;
   const mid = ground.safeSpotNear ? ground.safeSpotNear(shared, width / 2, height / 2, { type: master.type, species: null }) : null;
   Object.assign(master, { x: mid ? mid.x : width / 2, y: mid ? mid.y : height / 2, face: -1, act: null, path: null, replan: 0, target: null });
+  // (prototype "raid_variants": this raid's mood and colour version, from the seed, so every device has the same)
+  const mood = variants ? moodFor(seed) : null, look = variants ? lookFor(master.id, seed) : "base";
+  if (mood && MOODS[mood].hp) { master.max = Math.max(1, Math.round(master.max * MOODS[mood].hp)); master.hp = master.max; }
   const b = {
     mode, map: shared, width, height, rand, ground, time: 0, timeLimit, over: false, won: null, me, dodges, zoneHit, autoAnswer, fired: [],
     boss: master, zones: [], nextBossAt: 3, lastMove: null, sincePattern: 0, seq: 0, quizzes: {}, players: [], byId: new Map(), ask,
     v2: !!v2, rage: false, events: [], nextMeaningAt: MEANING_EVERY_S, shield: null, shieldDone: false, stunUntil: 0,
     lang: typeof lang === "string" ? lang : null, // (the script the host is learning: The Lost Word writes "word" in it)
+    mood, look, nextMoodAt: mood && MOODS[mood].every ? MOODS[mood].every : Infinity,
   };
   players.slice(0, 8).forEach((p, i) => addFighter(b, p, i));
   return b;
@@ -111,6 +116,8 @@ const live = (b) => b.players.filter((p) => !p.out && !p.down);
 const busy = (p) => !!(p.dodge || p.stone || p.inst.quiz);
 const stunned = (b) => b.time < (b.stunUntil || 0);
 const tag = (events, player) => events.map((e) => ({ ...e, player }));
+/** This raid's mood's numbers (raidvariants.js MOODS), or none. */
+const moodOf = (b) => (b.mood && MOODS[b.mood]) || {};
 
 // ---------- the players' controls and answers ----------
 export function input(b, cmd = {}, id = b.me) {
@@ -159,12 +166,19 @@ function bossThink(b, h, events) {
   }
   if (boss.path && boss.path.length && !boss.act) {
     const to = boss.path[0];
-    const top = LB.speedOf(boss.spd) * BOSS_SPEED * h;
+    const top = LB.speedOf(boss.spd) * BOSS_SPEED * h * (moodOf(b).walk || 1);
     const d = dist(boss, to);
     if (d <= top) { boss.x = to.x; boss.y = to.y; boss.path.shift(); } else { const u = unit(to.x - boss.x, to.y - boss.y); boss.x += u.x * top; boss.y += u.y * top; }
     if (Math.abs(to.x - boss.x) > 1) boss.face = to.x < boss.x ? -1 : 1;
     const target = b.byId.get(boss.target);
     if (target && dist(boss, LB.current(target.inst, "me")) <= BOSS_REACH) boss.path = null;
+  }
+  // A mood's own doings (raid_variants): a Swarming boss's chasers, a Restless one's jump
+  const md = moodOf(b);
+  if (md.every && b.time >= b.nextMoodAt && !boss.act && !b.zones.some((z) => !z.landed) && !b.players.some((p) => p.meaning)) {
+    b.nextMoodAt = b.time + md.every;
+    if (b.mood === "swarming") events.push(...openZones(b, "swarm_chaser"));
+    else if (b.mood === "restless") events.push(...hop(b, alive));
   }
   // Its next attack
   if (b.time >= b.nextBossAt && !b.zones.some((z) => !z.landed) && !b.players.some((p) => p.meaning)) { // (it holds its fire while the fog rolls in)
@@ -172,9 +186,20 @@ function bossThink(b, h, events) {
     const mv = bossMove(move) || {};
     b.sincePattern = mv.pattern ? 0 : b.sincePattern + 1;
     b.lastMove = move;
-    b.nextBossAt = b.time + moveSpan(mv) + bossGap(boss, b.rand, live(b).length);
+    b.nextBossAt = b.time + moveSpan(mv) + bossGap(boss, b.rand, live(b).length) * (md.gap || 1);
     events.push(...openZones(b, move));
   }
+}
+
+/** A Restless boss jumps to a new spot near the players (raid_variants), not on anyone. */
+function hop(b, alive) {
+  const boss = b.boss, from = { x: boss.x, y: boss.y };
+  const mid = { x: alive.reduce((t, x) => t + x.f.x, 0) / alive.length, y: alive.reduce((t, x) => t + x.f.y, 0) / alive.length };
+  const a = b.rand() * Math.PI * 2, r = 90 + b.rand() * 60;
+  const x = clamp(mid.x + Math.cos(a) * r, 24, b.width - 24), y = clamp(mid.y + Math.sin(a) * r, 24, b.height - 24);
+  const at = b.ground.safeSpotNear ? b.ground.safeSpotNear(b.map, x, y, { type: boss.type, species: null }) : null;
+  boss.x = at ? at.x : x; boss.y = at ? at.y : y; boss.path = null; boss.replan = 0;
+  return [{ kind: "boss-hop", player: "boss", x0: from.x, y0: from.y, x: boss.x, y: boss.y }];
 }
 
 /** How long a move takes from its first warning to its last landing (a pattern's second step lands later). */
@@ -192,7 +217,7 @@ export function openZones(b, moveId) {
   const targets = live(b).map((p) => ({ id: p.id, f: LB.current(p.inst, "me") })).filter((x) => x.f && !x.f.fainted);
   if (!targets.length) return [];
   const main = targets.find((t) => t.id === boss.target) || targets[0];
-  const base = { move: m.id, element: m.element, kind: z.kind, t: 0, warn: m.warn || WARN_S, landed: false, hit: [] };
+  const base = { move: m.id, element: m.mood ? boss.type : m.element, kind: z.kind, t: 0, warn: (m.warn || WARN_S) + (moodOf(b).warn || 0), landed: false, hit: [] };
   const zones = [];
   const put = (o) => zones.push({ ...base, id: ++b.seq, ...o });
   const dirTo = (f) => unit(f.x - boss.x, f.y - boss.y);
@@ -245,6 +270,10 @@ export function openZones(b, moveId) {
       put({ kind: "safe", x: at ? at.x : c.x, y: at ? at.y - 4 : c.y, r: z.r }); break; }
     default: break;
   }
+  // an Echoing boss: now and then the same attack lands again on the same spot (raid_variants; half as often for 1 or 2
+  // players, as bossGap gives them more time: a solo raid stays about as winnable as before, re-simulated 2026-12-13)
+  const echo = moodOf(b).after;
+  if (echo && !m.pattern && !m.mood && b.rand() < moodOf(b).share * (targets.length <= 2 ? 0.5 : 1)) zones.push(...zones.map((x) => ({ ...x, id: ++b.seq, t: x.t - echo, hit: [], follow: null, echo: true })));
   b.zones.push(...zones);
   if (b.zones.length > MAX_ZONES) b.zones.splice(0, b.zones.length - MAX_ZONES);
   boss.act = { kind: "attack", t: 0, dur: (m.pattern ? PATTERN_WARN_S : m.warn || WARN_S) + 0.3, move: m.id };
@@ -422,7 +451,8 @@ function zonesTick(b, h, events) {
 function caught(b, p, z) {
   const m = bossMove(z.move);
   const f = LB.current(p.inst, "me");
-  const dmg = bossDamage(m, b.boss, f, matchup(m.element, f.type)) * (b.dodges ? 1 : b.zoneHit); // (in full: ZONE_HIT)
+  const el = z.element || m.element; // (a mood's chasers come in the boss's own element)
+  const dmg = bossDamage(m, b.boss, f, matchup(el, f.type)) * (b.dodges ? 1 : b.zoneHit) * (live(b).length > 2 ? moodOf(b).hit || 1 : 1); // (in full: ZONE_HIT; a Frostbound boss's harder hits only for 3 or more)
   const own = p.id === b.me;
   const busy = p.dodge || p.inst.quiz;
   const q = !busy && b.dodges ? (own ? (b.ask ? b.ask(m.id, p.inst) : null) : farQuestion()) : null;
@@ -431,7 +461,7 @@ function caught(b, p, z) {
     b.quizzes[p.id] = { id: p.dodge.id, move: m.id, role: "dodge" };
     return [{ kind: "quiz", player: p.id, role: "dodge", move: m.id, x: f.x, y: f.y }];
   }
-  return tag(LB.hurtFrom(p.inst, "me", dmg, { then: m.then || null, move: m.id, element: m.element, dir: unit(f.x - z.x, f.y - z.y) }), p.id);
+  return tag(LB.hurtFrom(p.inst, "me", dmg, { then: m.then || null, move: m.id, element: el, dir: unit(f.x - z.x, f.y - z.y) }), p.id);
 }
 function settleDodge(b, p, correct, choice) {
   const d = p.dodge;
@@ -715,7 +745,7 @@ export function view(b, id = b.me) {
     prompt: p.meaning.q ? p.meaning.q.prompt : "", sentence: p.meaning.q ? p.meaning.q.sentence : "", reverse: p.meaning.q ? p.meaning.q.reverse : false,
     uid: p.meaning.q ? p.meaning.q.uid : null, timeLeft: Math.max(0, p.meaning.warn - p.meaning.t), total: p.meaning.warn } : null;
   v.raid = { boss: b.boss.id, hp: b.boss.hp, max: b.boss.max, rage: !!b.rage, timeLeft: Math.max(0, b.timeLimit - b.time), dark: (b.dark || 0) > b.time,
-             shield: !!b.shield, stunned: stunned(b),
+             shield: !!b.shield, stunned: stunned(b), mood: b.mood || null, look: b.look || "base",
              players: b.players.map((x) => ({ id: x.id, username: x.username, down: x.down, out: x.out, me: x === p, look: LB.current(x.inst, "me").look,
                right: Math.max(Number.isInteger(x.rightSeen) ? x.rightSeen : 0, result(b, x.id).right || 0) })) };
   v.over = b.over;
@@ -760,7 +790,7 @@ export function snapshot(b) {
                       meaning: p.meaning ? { id: p.meaning.id, spots: p.meaning.spots.map((x) => ({ x: round(x.x), y: round(x.y) })), right: p.meaning.right, t: round(p.meaning.t), warn: p.meaning.warn } : null };
   }
   return { time: round(b.time), over: b.over, won: b.won, rage: b.rage, dark: b.dark || 0, nextBossAt: b.nextBossAt, lastMove: b.lastMove, sincePattern: b.sincePattern,
-           nextMeaningAt: round(b.nextMeaningAt), shieldDone: !!b.shieldDone, stunUntil: round(b.stunUntil || 0),
+           nextMeaningAt: round(b.nextMeaningAt), shieldDone: !!b.shieldDone, stunUntil: round(b.stunUntil || 0), mood: b.mood || null, look: b.look || "base",
            shield: b.shield ? { stones: b.shield.stones.map((x) => ({ x: round(x.x), y: round(x.y), lit: !!x.lit })) } : null,
            boss: { ...pick(b.boss, BOSS_KEYS), act: b.boss.act ? { kind: b.boss.act.kind, t: round(b.boss.act.t), dur: b.boss.act.dur, move: b.boss.act.move || null } : null, hurt: !!b.boss.hurt },
            zones: b.zones.map((z) => pick(z, ZONE_KEYS)), players, tiles: b.mapChanged ? b.map.tiles.slice() : null };
@@ -780,6 +810,8 @@ export function applySnapshot(b, s, myId = b.me) {
   if (finite(s.nextMeaningAt)) b.nextMeaningAt = s.nextMeaningAt;
   if (finite(s.stunUntil)) b.stunUntil = s.stunUntil;
   b.shieldDone = s.shieldDone === true;
+  if ("mood" in s) b.mood = isMood(s.mood) ? s.mood : null; // (the host's: raid_variants)
+  if (isLook(b.boss.id, s.look)) b.look = s.look;
   if (isObj(s.shield) && Array.isArray(s.shield.stones)) {
     const stones = s.shield.stones.slice(0, STONES).filter((x) => isObj(x) && finite(x.x) && finite(x.y))
       .map((x) => ({ x: clamp(x.x, 0, b.width), y: clamp(x.y, 0, b.height), lit: x.lit === true }));
