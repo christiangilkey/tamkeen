@@ -310,6 +310,7 @@
 [Oro | square, by the fire | adv seen-grotto, night | by the fire] "Someone digs under the hill. Toward the spring. Why?"  #square-79
 [Oro | square, by the fire | adv collector-1, night | by the fire] "So you met him. He was our guest once. A quiet guest."  #square-86
 [Oro | square, by the fire | adv seen-archive, evening | by the fire] "He is in his house of jars. Far, far away."  #square-88
+[Oro | square, by the fire | adventure, words 1000, before adv steps | pointing north into the dark] "Out past the fog, old steps climb into the snow. Look for them."  #square-96
 [Oro | square, by the fire | adv steps, night | by the fire] "The steps past the Overlook! I climbed them once. Cold!"  #square-90
 
 ## Story circle: Oro
