@@ -7133,6 +7133,7 @@
 "Netflix has {0} subtitles for this title only as pictures, so Tamkeen can't read their words.":"Netflix només té els subtítols en {0:lower} d'aquest títol com a imatges, així que Tamkeen no en pot llegir les paraules.",
 "Netflix didn't switch its subtitles to {0}. Try opening the title again.":"Netflix no ha canviat els subtítols a {0:lower}. Prova d'obrir el títol una altra vegada.",
 "Getting Netflix's {0} subtitles…":"S'estan obtenint els subtítols en {0:lower} de Netflix…",
+"New (a badge)":"Nou",
 "Netflix is still loading":"Netflix encara s'està carregant",
 "Couldn't open Netflix's player.":"No s'ha pogut obrir el reproductor de Netflix.",
 "Text reading isn't downloaded on this device yet.":"La lectura de text encara no s'ha baixat en aquest dispositiu.",
@@ -7922,6 +7923,7 @@
 "How to review":"Com repassar",
 "New words a day":"Paraules noves al dia",
 "Say the word when the card turns":"Pronuncia la paraula quan es gira la targeta",
+"Then say the sentence, and start the time bar once both have played":"Després diu la frase, i comença la barra de temps quan s'hagin sentit totes dues",
 "Timers":"Temporitzadors",
 "A time bar on each card":"Una barra de temps a cada targeta",
 "A clock for the whole session":"Un rellotge per a tota la sessió",
@@ -10066,5 +10068,4 @@
 "Your accounts stay yours":"Els teus comptes continuen sent teus",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Inicies la sessió a Netflix al mateix lloc web de Netflix: l'extensió no veu mai la teva contrasenya. Els subtítols de Netflix i les paraules que deses es queden a la teva pròpia biblioteca de Tamkeen i no es comparteixen mai.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"El mateix passa amb Prime Video: inicies la sessió al lloc d'Amazon, i l'extensió només llegeix la línia de subtítols de la teva pantalla. Mai no controla el reproductor de Prime Video ni en baixa res.",
-"Privacy policy of the extension":"Política de privadesa de l'extensió",
-"New (a badge)":"Nou"}
+"Privacy policy of the extension":"Política de privadesa de l'extensió"}

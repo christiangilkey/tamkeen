@@ -7133,6 +7133,7 @@
 "Netflix has {0} subtitles for this title only as pictures, so Tamkeen can't read their words.":"Mga hulagway lang ang mga subtitle sa {0} sa Netflix para niini nga salida, mao nga dili mabasa sa Tamkeen ang mga pulong niini.",
 "Netflix didn't switch its subtitles to {0}. Try opening the title again.":"Wala gibalhin sa Netflix ang mga subtitle niini ngadto sa {0}. Sulayi pag-abli pag-usab ang salida.",
 "Getting Netflix's {0} subtitles…":"Gikuha ang mga subtitle sa {0} sa Netflix…",
+"New (a badge)":"Bag-o",
 "Netflix is still loading":"Nag-load pa ang Netflix",
 "Couldn't open Netflix's player.":"Dili maablihan ang player sa Netflix.",
 "Text reading isn't downloaded on this device yet.":"Wala pa ma-download niini nga device ang pagbasa sa text.",
@@ -7922,6 +7923,7 @@
 "How to review":"Unsaon pag-review",
 "New words a day":"Bag-ong mga pulong matag adlaw",
 "Say the word when the card turns":"Isulti ang pulong kung moliko ang card",
+"Then say the sentence, and start the time bar once both have played":"Dayon isulti ang sentence, ug sugdi ang time bar human madungog ang duha",
 "Timers":"Mga timer",
 "A time bar on each card":"Usa ka time bar sa matag card",
 "A clock for the whole session":"Usa ka orasan para sa tibuok session",
@@ -10066,5 +10068,4 @@
 "Your accounts stay yours":"Imo gihapon ang imong mga account",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Sa mismong site sa Netflix ka mag-sign in sa Netflix: dili gyud makita sa extension ang imong password. Ang mga subtitle sa Netflix ug ang mga pulong nga imong i-save magpabilin sa imong kaugalingong Tamkeen library, ug dili gyud ipaambit.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Pareho usab sa Prime Video: mag-sign in ka sa kaugalingong site sa Amazon, ug ang extension mobasa ra sa linya sa subtitle sa imong screen. Dili gyud kini mokontrolar sa player sa Prime Video o mag-download og bisan unsa gikan niini.",
-"Privacy policy of the extension":"Palisiya sa privacy sa extension",
-"New (a badge)":"Bag-o"}
+"Privacy policy of the extension":"Palisiya sa privacy sa extension"}

@@ -7133,6 +7133,7 @@
 "Netflix has {0} subtitles for this title only as pictures, so Tamkeen can't read their words.":"この作品の Netflix の{0}字幕は画像しかないため、Tamkeen は単語を読み取れません。",
 "Netflix didn't switch its subtitles to {0}. Try opening the title again.":"Netflix の字幕が{0}に切り替わりませんでした。作品をもう一度開いてみてください。",
 "Getting Netflix's {0} subtitles…":"Netflix の{0}字幕を取得しています…",
+"New (a badge)":"新着",
 "Netflix is still loading":"Netflix はまだ読み込み中です",
 "Couldn't open Netflix's player.":"Netflix のプレーヤーを開けませんでした。",
 "Text reading isn't downloaded on this device yet.":"文字の読み取りはまだこの端末にダウンロードされていません。",
@@ -7922,6 +7923,7 @@
 "How to review":"復習のしかた",
 "New words a day":"1日の新しい単語の数",
 "Say the word when the card turns":"カードをめくったら単語を読み上げる",
+"Then say the sentence, and start the time bar once both have played":"続けて例文も読み上げ、両方が終わってからタイムバーを始める",
 "Timers":"タイマー",
 "A time bar on each card":"各カードに時間バーを表示",
 "A clock for the whole session":"セッション全体の時計を表示",
@@ -10066,5 +10068,4 @@
 "Your accounts stay yours":"アカウントはあなたのもののまま",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Netflix へのサインインは Netflix のサイトで行います。拡張機能がパスワードを見ることはありません。Netflix の字幕と保存した単語は、あなた自身の Tamkeen のライブラリに残り、共有されることはありません。",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Prime Video でも同じです。サインインは Amazon 自身のサイトで行い、拡張機能は画面の字幕の行を読むだけです。Prime Video のプレーヤーを操作したり、そこから何かをダウンロードしたりすることはありません。",
-"Privacy policy of the extension":"拡張機能のプライバシーポリシー",
-"New (a badge)":"新着"}
+"Privacy policy of the extension":"拡張機能のプライバシーポリシー"}

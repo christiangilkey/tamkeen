@@ -7133,6 +7133,7 @@
 "Netflix has {0} subtitles for this title only as pictures, so Tamkeen can't read their words.":"Netflix solo tiene los subtítulos en {0:lower} de este título como imágenes, así que Tamkeen no puede leer sus palabras.",
 "Netflix didn't switch its subtitles to {0}. Try opening the title again.":"Netflix no cambió sus subtítulos a {0:lower}. Prueba a abrir el título otra vez.",
 "Getting Netflix's {0} subtitles…":"Obteniendo los subtítulos en {0:lower} de Netflix…",
+"New (a badge)":"Nuevo",
 "Netflix is still loading":"Netflix todavía se está cargando",
 "Couldn't open Netflix's player.":"No se pudo abrir el reproductor de Netflix.",
 "Text reading isn't downloaded on this device yet.":"La lectura de texto aún no está descargada en este dispositivo.",
@@ -7922,6 +7923,7 @@
 "How to review":"Cómo repasar",
 "New words a day":"Palabras nuevas al día",
 "Say the word when the card turns":"Decir la palabra cuando se gira la tarjeta",
+"Then say the sentence, and start the time bar once both have played":"Después decir la frase, y empezar la barra de tiempo cuando hayan sonado las dos",
 "Timers":"Temporizadores",
 "A time bar on each card":"Una barra de tiempo en cada tarjeta",
 "A clock for the whole session":"Un reloj para toda la sesión",
@@ -10066,5 +10068,4 @@
 "Your accounts stay yours":"Tus cuentas siguen siendo tuyas",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Inicias sesión en Netflix en el propio sitio de Netflix: la extensión nunca ve tu contraseña. Los subtítulos de Netflix y las palabras que guardas se quedan en tu propia biblioteca de Tamkeen y nunca se comparten.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Lo mismo con Prime Video: inicias sesión en el sitio de Amazon, y la extensión solo lee la línea de subtítulos de tu pantalla. Nunca controla el reproductor de Prime Video ni descarga nada de él.",
-"Privacy policy of the extension":"Política de privacidad de la extensión",
-"New (a badge)":"Nuevo"}
+"Privacy policy of the extension":"Política de privacidad de la extensión"}

@@ -7133,6 +7133,7 @@
 "Netflix has {0} subtitles for this title only as pictures, so Tamkeen can't read their words.":"A Netflix só tem as legendas em {0:lower} deste título como imagens, então o Tamkeen não consegue ler as palavras.",
 "Netflix didn't switch its subtitles to {0}. Try opening the title again.":"A Netflix não trocou as legendas para {0:lower}. Tente abrir o título de novo.",
 "Getting Netflix's {0} subtitles…":"Buscando as legendas em {0:lower} da Netflix…",
+"New (a badge)":"Novo",
 "Netflix is still loading":"A Netflix ainda está carregando",
 "Couldn't open Netflix's player.":"Não foi possível abrir o player da Netflix.",
 "Text reading isn't downloaded on this device yet.":"A leitura de texto ainda não foi baixada neste aparelho.",
@@ -7922,6 +7923,7 @@
 "How to review":"Como revisar",
 "New words a day":"Palavras novas por dia",
 "Say the word when the card turns":"Falar a palavra quando o cartão virar",
+"Then say the sentence, and start the time bar once both have played":"Depois dizer a frase, e começar a barra de tempo quando as duas tiverem tocado",
 "Timers":"Cronômetros",
 "A time bar on each card":"Uma barra de tempo em cada cartão",
 "A clock for the whole session":"Um relógio para a sessão inteira",
@@ -10066,5 +10068,4 @@
 "Your accounts stay yours":"Suas contas continuam suas",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Você entra na Netflix no próprio site da Netflix: a extensão nunca vê a sua senha. As legendas da Netflix e as palavras que você salva ficam na sua própria biblioteca do Tamkeen e nunca são compartilhadas.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"O mesmo vale para o Prime Video: você entra no próprio site da Amazon, e a extensão só lê a linha de legenda da sua tela. Ela nunca controla o player do Prime Video nem baixa nada dele.",
-"Privacy policy of the extension":"Política de privacidade da extensão",
-"New (a badge)":"Novo"}
+"Privacy policy of the extension":"Política de privacidade da extensão"}

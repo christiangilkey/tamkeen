@@ -102,6 +102,8 @@ export const saveRecord = (rec) => setPref(KEYS.record, cleanRecord(rec));
  *   typing     the keyboard's focus in any text box in the reviewer (meaning, notes, memo, a tool's box): on a
  *              phone that is when its keyboard is up
  *   flipped    the back is showing
+ *   listening  the word and then the sentence still playing as the card turned (prototype flip_audio_sequence):
+ *              the owner, 2026-12-14: the time bar "should only start once the audio has finished"
  *   toolOpen   a tool open under the back: the Mnemonic maker (from asking for mnemonics until one is chosen
  *              or it is closed), a sentence, a recording, the folders
  *   scrollTop  how far the back is scrolled down; lineTop: where the line over its notes and tools is, from the
@@ -111,7 +113,7 @@ export const saveRecord = (rec) => setPref(KEYS.record, cleanRecord(rec));
  * load or scrolling below that line to choose a mnemonic, the streak timer should freeze."
  */
 export function shouldHold(s) {
-  if (s.overlay || s.editing || s.typing) return true;
+  if (s.overlay || s.editing || s.typing || s.listening) return true;
   if (!s.flipped) return false;
   if (s.toolOpen) return true;
   if (!(s.scrollTop > 8)) return false;

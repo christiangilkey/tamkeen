@@ -7133,6 +7133,7 @@
 "Netflix has {0} subtitles for this title only as pictures, so Tamkeen can't read their words.":"这部作品在 Netflix 上的{0}字幕只有图片形式，所以 Tamkeen 无法读取其中的词。",
 "Netflix didn't switch its subtitles to {0}. Try opening the title again.":"Netflix 没有把字幕切换到{0}。请重新打开这部作品试试。",
 "Getting Netflix's {0} subtitles…":"正在获取 Netflix 的{0}字幕…",
+"New (a badge)":"新",
 "Netflix is still loading":"Netflix 仍在加载",
 "Couldn't open Netflix's player.":"无法打开 Netflix 的播放器。",
 "Text reading isn't downloaded on this device yet.":"本设备尚未下载文字识别。",
@@ -7922,6 +7923,7 @@
 "How to review":"如何复习",
 "New words a day":"每天新词数",
 "Say the word when the card turns":"翻卡时朗读单词",
+"Then say the sentence, and start the time bar once both have played":"接着朗读例句，两者都播放完后再开始计时条",
 "Timers":"计时器",
 "A time bar on each card":"每张卡片上显示时间条",
 "A clock for the whole session":"显示整次学习的时钟",
@@ -10066,5 +10068,4 @@
 "Your accounts stay yours":"你的账号仍然属于你",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"你在 Netflix 自己的网站上登录 Netflix：扩展永远看不到你的密码。Netflix 的字幕和你保存的词都留在你自己的 Tamkeen 资料库里，永远不会被分享。",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Prime Video 也一样：你在亚马逊自己的网站上登录，扩展只读取你屏幕上的那行字幕。它从不控制 Prime Video 的播放器，也不从中下载任何东西。",
-"Privacy policy of the extension":"扩展的隐私政策",
-"New (a badge)":"新"}
+"Privacy policy of the extension":"扩展的隐私政策"}

@@ -7133,6 +7133,7 @@
 "Netflix has {0} subtitles for this title only as pictures, so Tamkeen can't read their words.":"زیرنویس {0} نتفلیکس برای این عنوان فقط به‌صورت تصویر است، برای همین تمکین نمی‌تواند واژه‌هایش را بخواند.",
 "Netflix didn't switch its subtitles to {0}. Try opening the title again.":"نتفلیکس زیرنویسش را به {0} تغییر نداد. عنوان را دوباره باز کنید.",
 "Getting Netflix's {0} subtitles…":"در حال گرفتن زیرنویس {0} نتفلیکس…",
+"New (a badge)":"جدید",
 "Netflix is still loading":"نتفلیکس هنوز در حال بارگیری است",
 "Couldn't open Netflix's player.":"پخش‌کنندهٔ نتفلیکس باز نشد.",
 "Text reading isn't downloaded on this device yet.":"خواندن متن هنوز روی این دستگاه دانلود نشده.",
@@ -7922,6 +7923,7 @@
 "How to review":"چطور مرور کنیم",
 "New words a day":"کلمه‌های تازه در روز",
 "Say the word when the card turns":"هنگام برگشتن کارت، کلمه را بگو",
+"Then say the sentence, and start the time bar once both have played":"سپس جمله را بگو و نوار زمان را پس از پخش هر دو شروع کن",
 "Timers":"زمان‌سنج‌ها",
 "A time bar on each card":"یک نوار زمان روی هر کارت",
 "A clock for the whole session":"یک ساعت برای کل جلسه",
@@ -10066,5 +10068,4 @@
 "Your accounts stay yours":"حساب‌هایتان مال خودتان می‌ماند",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"شما در خود سایت نتفلیکس وارد نتفلیکس می‌شوید: افزونه هرگز رمز عبور شما را نمی‌بیند. زیرنویس‌های نتفلیکس و واژه‌هایی که ذخیره می‌کنید در کتابخانهٔ تمکین خودتان می‌مانند و هرگز با کسی به اشتراک گذاشته نمی‌شوند.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"در Prime Video هم همین‌طور است: در سایت خود آمازون وارد می‌شوید و افزونه فقط سطر زیرنویس روی صفحهٔ شما را می‌خواند. هرگز پخش‌کنندهٔ Prime Video را کنترل نمی‌کند و چیزی از آن بارگیری نمی‌کند.",
-"Privacy policy of the extension":"سیاست حریم خصوصی افزونه",
-"New (a badge)":"جدید"}
+"Privacy policy of the extension":"سیاست حریم خصوصی افزونه"}

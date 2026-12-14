@@ -7133,6 +7133,7 @@
 "Netflix has {0} subtitles for this title only as pictures, so Tamkeen can't read their words.":"У Netflix субтитры к этому фильму или сериалу (язык: {0:lower}) есть только в виде картинок, поэтому Tamkeen не может прочитать их слова.",
 "Netflix didn't switch its subtitles to {0}. Try opening the title again.":"Netflix не переключил субтитры (язык: {0:lower}). Попробуйте открыть фильм или сериал ещё раз.",
 "Getting Netflix's {0} subtitles…":"Загружаются субтитры Netflix (язык: {0:lower})…",
+"New (a badge)":"Новое",
 "Netflix is still loading":"Netflix ещё загружается",
 "Couldn't open Netflix's player.":"Не удалось открыть плеер Netflix.",
 "Text reading isn't downloaded on this device yet.":"Распознавание текста ещё не загружено на это устройство.",
@@ -7922,6 +7923,7 @@
 "How to review":"Как повторять",
 "New words a day":"Новых слов в день",
 "Say the word when the card turns":"Произносить слово, когда карточка переворачивается",
+"Then say the sentence, and start the time bar once both have played":"Затем произнести предложение и запускать полоску времени, когда прозвучат оба",
 "Timers":"Таймеры",
 "A time bar on each card":"Полоска времени на каждой карточке",
 "A clock for the whole session":"Часы для всего занятия",
@@ -10066,5 +10068,4 @@
 "Your accounts stay yours":"Ваши аккаунты остаются вашими",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Вы входите в Netflix на сайте самого Netflix: расширение никогда не видит ваш пароль. Субтитры Netflix и сохранённые слова остаются в вашей собственной библиотеке Tamkeen и никому не передаются.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"С Prime Video так же: вы входите на сайте самой Amazon, а расширение только читает строку субтитров на вашем экране. Оно никогда не управляет плеером Prime Video и ничего из него не скачивает.",
-"Privacy policy of the extension":"Политика конфиденциальности расширения",
-"New (a badge)":"Новое"}
+"Privacy policy of the extension":"Политика конфиденциальности расширения"}

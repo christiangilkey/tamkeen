@@ -1,0 +1,2 @@
+# The reviewer: the word, then the sentence, as a card turns (prototype flip_audio_sequence), 2026-12-14
+4136d424	이어서 문장도 읽어 주고, 둘 다 끝난 뒤에 시간 막대를 시작하기

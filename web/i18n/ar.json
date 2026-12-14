@@ -7133,6 +7133,7 @@
 "Netflix has {0} subtitles for this title only as pictures, so Tamkeen can't read their words.":"لدى نتفليكس ترجمة باللغة {0} لهذا العمل على شكل صور فقط، لذلك لا يستطيع تمكين قراءة كلماتها.",
 "Netflix didn't switch its subtitles to {0}. Try opening the title again.":"لم يغيّر نتفليكس ترجمته إلى {0}. جرّب فتح العمل مرة أخرى.",
 "Getting Netflix's {0} subtitles…":"جارٍ جلب ترجمة نتفليكس باللغة {0}…",
+"New (a badge)":"جديد",
 "Netflix is still loading":"ما زال نتفليكس قيد التحميل",
 "Couldn't open Netflix's player.":"تعذّر فتح مشغّل نتفليكس.",
 "Text reading isn't downloaded on this device yet.":"قراءة النصوص غير منزّلة على هذا الجهاز بعد.",
@@ -7922,6 +7923,7 @@
 "How to review":"كيف تراجع",
 "New words a day":"الكلمات الجديدة يوميًا",
 "Say the word when the card turns":"انطق الكلمة عند قلب البطاقة",
+"Then say the sentence, and start the time bar once both have played":"ثم انطق الجملة، وابدأ شريط الوقت بعد انتهاء الاثنين",
 "Timers":"المؤقتات",
 "A time bar on each card":"شريط وقت على كل بطاقة",
 "A clock for the whole session":"ساعة للجلسة كلها",
@@ -10066,5 +10068,4 @@
 "Your accounts stay yours":"حساباتك تبقى لك",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"تسجّل الدخول إلى نتفليكس في موقع نتفليكس نفسه: لا ترى الإضافة كلمة مرورك أبدًا. وتبقى ترجمة نتفليكس والكلمات التي تحفظها في مكتبتك الخاصة في تمكين، ولا تُشارَك أبدًا.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"والأمر نفسه مع Prime Video: تسجّل الدخول على موقع أمازون نفسه، ولا تقرأ الإضافة إلا سطر الترجمة على شاشتك. ولا تتحكم أبدًا في مشغّل Prime Video ولا تنزّل منه شيئًا.",
-"Privacy policy of the extension":"سياسة الخصوصية للإضافة",
-"New (a badge)":"جديد"}
+"Privacy policy of the extension":"سياسة الخصوصية للإضافة"}

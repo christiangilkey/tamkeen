@@ -7133,6 +7133,7 @@
 "Netflix has {0} subtitles for this title only as pictures, so Tamkeen can't read their words.":"Netflix n'a les sous-titres en {0:lower} de ce titre que sous forme d'images, donc Tamkeen ne peut pas lire leurs mots.",
 "Netflix didn't switch its subtitles to {0}. Try opening the title again.":"Netflix n'a pas passé ses sous-titres en {0:lower}. Essayez de rouvrir le titre.",
 "Getting Netflix's {0} subtitles…":"Récupération des sous-titres en {0:lower} de Netflix…",
+"New (a badge)":"Nouveau",
 "Netflix is still loading":"Netflix est encore en cours de chargement",
 "Couldn't open Netflix's player.":"Impossible d'ouvrir le lecteur de Netflix.",
 "Text reading isn't downloaded on this device yet.":"La lecture de texte n'est pas encore téléchargée sur cet appareil.",
@@ -7922,6 +7923,7 @@
 "How to review":"Comment réviser",
 "New words a day":"Nouveaux mots par jour",
 "Say the word when the card turns":"Prononcer le mot quand la carte se retourne",
+"Then say the sentence, and start the time bar once both have played":"Puis dire la phrase, et lancer la barre de temps une fois les deux entendus",
 "Timers":"Minuteurs",
 "A time bar on each card":"Une barre de temps sur chaque carte",
 "A clock for the whole session":"Une horloge pour toute la séance",
@@ -10066,5 +10068,4 @@
 "Your accounts stay yours":"Vos comptes restent les vôtres",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Vous vous connectez à Netflix sur le site de Netflix lui-même : l'extension ne voit jamais votre mot de passe. Les sous-titres de Netflix et les mots que vous enregistrez restent dans votre propre bibliothèque Tamkeen et ne sont jamais partagés.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Même chose pour Prime Video : vous vous connectez sur le site d'Amazon, et l'extension ne lit que la ligne de sous-titres affichée à l'écran. Elle ne contrôle jamais le lecteur de Prime Video et n'en télécharge rien.",
-"Privacy policy of the extension":"Politique de confidentialité de l'extension",
-"New (a badge)":"Nouveau"}
+"Privacy policy of the extension":"Politique de confidentialité de l'extension"}

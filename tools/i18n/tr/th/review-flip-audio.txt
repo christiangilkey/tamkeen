@@ -1,0 +1,2 @@
+# The reviewer: the word, then the sentence, as a card turns (prototype flip_audio_sequence), 2026-12-14
+4136d424	จากนั้นพูดประโยค และเริ่มแถบเวลาเมื่อเล่นครบทั้งสองแล้ว

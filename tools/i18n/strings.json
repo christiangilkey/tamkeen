@@ -35675,6 +35675,11 @@
   "f": "web/js/netflix.js"
  },
  {
+  "id": "882865dc",
+  "k": "New (a badge)",
+  "f": "web/js/newbadge.js"
+ },
+ {
   "id": "9742fdb1",
   "k": "Netflix is still loading",
   "f": "web/js/nfmedia.js"
@@ -39617,6 +39622,11 @@
  {
   "id": "d12c5186",
   "k": "Say the word when the card turns",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "4136d424",
+  "k": "Then say the sentence, and start the time bar once both have played",
   "f": "web/js/pages/review.js"
  },
  {
@@ -50343,10 +50353,5 @@
   "id": "c4277de7",
   "k": "Privacy policy of the extension",
   "f": "extension/install.html"
- },
- {
-  "id": "882865dc",
-  "k": "New (a badge)",
-  "f": "web/js/newbadge.js"
  }
 ]

@@ -7133,6 +7133,7 @@
 "Netflix has {0} subtitles for this title only as pictures, so Tamkeen can't read their words.":"इस टाइटल के {0} सबटाइटल Netflix के पास सिर्फ़ तस्वीरों के रूप में हैं, इसलिए Tamkeen उनके शब्द नहीं पढ़ सकता।",
 "Netflix didn't switch its subtitles to {0}. Try opening the title again.":"Netflix ने अपने सबटाइटल {0} में नहीं बदले। टाइटल को दोबारा खोलकर देखें।",
 "Getting Netflix's {0} subtitles…":"Netflix के {0} सबटाइटल लाए जा रहे हैं…",
+"New (a badge)":"नया",
 "Netflix is still loading":"Netflix अभी लोड हो रहा है",
 "Couldn't open Netflix's player.":"Netflix का प्लेयर नहीं खुल सका।",
 "Text reading isn't downloaded on this device yet.":"टेक्स्ट पढ़ने की सुविधा अभी इस डिवाइस पर डाउनलोड नहीं हुई है।",
@@ -7922,6 +7923,7 @@
 "How to review":"रिव्यू कैसे करें",
 "New words a day":"रोज़ नए शब्द",
 "Say the word when the card turns":"कार्ड पलटने पर शब्द बोलें",
+"Then say the sentence, and start the time bar once both have played":"फिर वाक्य बोलें, और दोनों चलने के बाद ही समय की पट्टी शुरू करें",
 "Timers":"टाइमर",
 "A time bar on each card":"हर कार्ड पर समय की पट्टी",
 "A clock for the whole session":"पूरे सत्र के लिए घड़ी",
@@ -10066,5 +10068,4 @@
 "Your accounts stay yours":"आपके खाते आपके ही रहते हैं",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"आप Netflix में Netflix की अपनी साइट पर साइन इन करते हैं: एक्सटेंशन आपका पासवर्ड कभी नहीं देखता। Netflix के सबटाइटल और आपके सेव किए शब्द आपकी अपनी Tamkeen लाइब्रेरी में रहते हैं, और कभी शेयर नहीं किए जाते।",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Prime Video के साथ भी ऐसा ही है: आप Amazon की अपनी साइट पर साइन इन करते हैं, और एक्सटेंशन सिर्फ़ आपकी स्क्रीन पर दिख रही सबटाइटल पंक्ति पढ़ता है। यह कभी Prime Video के प्लेयर को नियंत्रित नहीं करता और न ही उससे कुछ डाउनलोड करता है।",
-"Privacy policy of the extension":"एक्सटेंशन की गोपनीयता नीति",
-"New (a badge)":"नया"}
+"Privacy policy of the extension":"एक्सटेंशन की गोपनीयता नीति"}

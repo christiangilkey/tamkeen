@@ -7133,6 +7133,7 @@
 "Netflix has {0} subtitles for this title only as pictures, so Tamkeen can't read their words.":"Netflix ha i sottotitoli in {0:lower} di questo titolo solo come immagini, quindi Tamkeen non può leggerne le parole.",
 "Netflix didn't switch its subtitles to {0}. Try opening the title again.":"Netflix non ha impostato i sottotitoli in {0:lower}. Prova a riaprire il titolo.",
 "Getting Netflix's {0} subtitles…":"Recupero dei sottotitoli in {0:lower} di Netflix…",
+"New (a badge)":"Nuovo",
 "Netflix is still loading":"Netflix sta ancora caricando",
 "Couldn't open Netflix's player.":"Impossibile aprire il lettore di Netflix.",
 "Text reading isn't downloaded on this device yet.":"La lettura del testo non è ancora scaricata su questo dispositivo.",
@@ -7922,6 +7923,7 @@
 "How to review":"Come ripassare",
 "New words a day":"Parole nuove al giorno",
 "Say the word when the card turns":"Pronuncia la parola quando la carta si gira",
+"Then say the sentence, and start the time bar once both have played":"Poi dire la frase, e far partire la barra del tempo quando sono state riprodotte entrambe",
 "Timers":"Timer",
 "A time bar on each card":"Una barra del tempo su ogni carta",
 "A clock for the whole session":"Un orologio per tutta la sessione",
@@ -10066,5 +10068,4 @@
 "Your accounts stay yours":"I tuoi account restano tuoi",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"Accedi a Netflix sul sito di Netflix stesso: l'estensione non vede mai la tua password. I sottotitoli di Netflix e le parole che salvi restano nella tua libreria di Tamkeen e non vengono mai condivisi.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Lo stesso vale per Prime Video: accedi sul sito di Amazon, e l'estensione legge solo la riga dei sottotitoli sul tuo schermo. Non controlla mai il lettore di Prime Video e non ne scarica nulla.",
-"Privacy policy of the extension":"Informativa sulla privacy dell'estensione",
-"New (a badge)":"Nuovo"}
+"Privacy policy of the extension":"Informativa sulla privacy dell'estensione"}

@@ -7133,6 +7133,7 @@
 "Netflix has {0} subtitles for this title only as pictures, so Tamkeen can't read their words.":"넷플릭스에는 이 작품의 {0} 자막이 그림으로만 있어서 Tamkeen이 단어를 읽을 수 없어요.",
 "Netflix didn't switch its subtitles to {0}. Try opening the title again.":"넷플릭스가 자막을 {0}(으)로 바꾸지 않았어요. 작품을 다시 열어 보세요.",
 "Getting Netflix's {0} subtitles…":"넷플릭스의 {0} 자막을 가져오는 중…",
+"New (a badge)":"신규",
 "Netflix is still loading":"넷플릭스가 아직 불러오는 중이에요",
 "Couldn't open Netflix's player.":"넷플릭스 플레이어를 열 수 없어요.",
 "Text reading isn't downloaded on this device yet.":"이 기기에 아직 글자 읽기가 내려받아지지 않았어요.",
@@ -7922,6 +7923,7 @@
 "How to review":"복습하는 법",
 "New words a day":"하루 새 단어 수",
 "Say the word when the card turns":"카드를 뒤집을 때 단어 읽어 주기",
+"Then say the sentence, and start the time bar once both have played":"이어서 문장도 읽어 주고, 둘 다 끝난 뒤에 시간 막대를 시작하기",
 "Timers":"타이머",
 "A time bar on each card":"카드마다 시간 막대",
 "A clock for the whole session":"세션 전체 시계",
@@ -10066,5 +10068,4 @@
 "Your accounts stay yours":"계정은 계속 내 것",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"넷플릭스 로그인은 넷플릭스 사이트에서 직접 해요. 확장 프로그램은 비밀번호를 절대 보지 않아요. 넷플릭스 자막과 저장한 단어는 내 Tamkeen 라이브러리에만 남고, 절대 공유되지 않아요.",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Prime Video도 마찬가지예요. 로그인은 Amazon 자체 사이트에서 하고, 확장 프로그램은 화면의 자막 줄만 읽어요. Prime Video 플레이어를 조작하거나 거기서 무엇을 내려받는 일은 절대 없어요.",
-"Privacy policy of the extension":"확장 프로그램의 개인정보 처리방침",
-"New (a badge)":"신규"}
+"Privacy policy of the extension":"확장 프로그램의 개인정보 처리방침"}

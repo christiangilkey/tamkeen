@@ -7133,6 +7133,7 @@
 "Netflix has {0} subtitles for this title only as pictures, so Tamkeen can't read their words.":"Netflix มีคำบรรยายภาษา{0:lower}ของรายการนี้เป็นภาพเท่านั้น Tamkeen จึงอ่านคำไม่ได้",
 "Netflix didn't switch its subtitles to {0}. Try opening the title again.":"Netflix ไม่ได้เปลี่ยนคำบรรยายเป็นภาษา{0:lower} ลองเปิดรายการอีกครั้ง",
 "Getting Netflix's {0} subtitles…":"กำลังดึงคำบรรยายภาษา{0:lower}ของ Netflix…",
+"New (a badge)":"ใหม่",
 "Netflix is still loading":"Netflix ยังโหลดอยู่",
 "Couldn't open Netflix's player.":"เปิดเครื่องเล่นของ Netflix ไม่ได้",
 "Text reading isn't downloaded on this device yet.":"ยังไม่ได้ดาวน์โหลดการอ่านข้อความลงในอุปกรณ์นี้",
@@ -7922,6 +7923,7 @@
 "How to review":"วิธีทบทวน",
 "New words a day":"คำใหม่ต่อวัน",
 "Say the word when the card turns":"พูดคำนั้นเมื่อพลิกบัตร",
+"Then say the sentence, and start the time bar once both have played":"จากนั้นพูดประโยค และเริ่มแถบเวลาเมื่อเล่นครบทั้งสองแล้ว",
 "Timers":"ตัวจับเวลา",
 "A time bar on each card":"แถบเวลาบนบัตรแต่ละใบ",
 "A clock for the whole session":"นาฬิกาสำหรับทั้งรอบ",
@@ -10066,5 +10068,4 @@
 "Your accounts stay yours":"บัญชีของคุณยังเป็นของคุณ",
 "You sign in to Netflix on Netflix's own site: the extension never sees your password. Netflix's subtitles and the words you save stay in your own Tamkeen library, and are never shared.":"คุณลงชื่อเข้าใช้ Netflix บนเว็บไซต์ของ Netflix เอง ส่วนขยายไม่เคยเห็นรหัสผ่านของคุณ คำบรรยายของ Netflix และคำที่คุณบันทึกจะอยู่ในคลัง Tamkeen ของคุณเอง และไม่ถูกแชร์ให้ใคร",
 "The same goes for Prime Video: you sign in on Amazon's own site, and the extension only reads the subtitle line on your screen. It never controls Prime Video's player or downloads anything from it.":"Prime Video ก็เช่นกัน: คุณลงชื่อเข้าใช้ในเว็บไซต์ของ Amazon เอง และส่วนขยายจะอ่านแค่บรรทัดคำบรรยายบนหน้าจอของคุณ ไม่ควบคุมเครื่องเล่นของ Prime Video และไม่ดาวน์โหลดอะไรจากที่นั่นเลย",
-"Privacy policy of the extension":"นโยบายความเป็นส่วนตัวของส่วนขยาย",
-"New (a badge)":"ใหม่"}
+"Privacy policy of the extension":"นโยบายความเป็นส่วนตัวของส่วนขยาย"}

@@ -928,6 +928,7 @@ export async function render(view) {
       // ("Get more words" on "All caught up", prototype "more_words": the reviewer goes, and this page's folders open)
       chooseFolder: ({ close }) => { close(); if (view.isConnected) folderSheet(); },
       practiceFirst,
+      stopAudio: () => { stopSnippet(); stopDevice(); },  // (the word and sentence that play as a card turns: review/flipaudio.js)
     });
   }
   /** A practice round (prototype practice_again): the reviewer over `choice`'s cards ({title, words}), shuffled; nothing
@@ -939,6 +940,7 @@ export async function render(view) {
       practice: choice, practiceFirst,
       words: choice.words, allWords: all, log, playSnippet, say, highlight,
       scope: choice.title || "",
+      stopAudio: () => { stopSnippet(); stopDevice(); },
       onDelete: (v) => { all = all.filter((x) => x !== v); selected.delete(v.id); },
       folders: () => folders,
       setFolder: (w, uid, on) => applyFolder([w], uid, on, { redraw: false }),
