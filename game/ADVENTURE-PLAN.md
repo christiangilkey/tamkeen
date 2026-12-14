@@ -1083,3 +1083,16 @@ The pictures are in the main chat's notes folder:
 |---|---|---|
 | 16 | In Muffle-built places, may some foes be "nameless things"? | **A**: yes, 3 of the 35 (Empty helm, Crossbow scarecrow, Gargoyle), only in places the Muffles built; the rest are animals |
 | 17 | Where do players read each foe's story? | **C**: no text at all. No Field journal, no line on first meeting. Each foe's story is told only by its place: nests, burrows, spouts, and what changes when it is beaten. Plain foe names and the Item book stay. So the area art carries the lore: section 6.6's "Built around it" and "When beaten" columns are what must be drawn |
+
+### Answered by the owner, 2026-12-13 (pictures in `decision-pictures`, after v0.94.0)
+The owner first asked (2026-12-13): "chest should take 10 cards to open … a waystone should probably be like another
+10 cards" (26338b318: satchels, cloaked and big chests, carts and the Waystone take 10 real cards; was 1, 1, 2, 1 and 5).
+
+| Picture | Question | The owner's answer |
+|---|---|---|
+| `adv-vault-price.png` | The vault now that chests take 10 cards: A 15 / B 10 / C the old 8 | **A**: 15 cards, still the dearest chest |
+| `adv-chest-letters.png` | Chests cost loose letters as well as cards: A keep / B cards only / C half the letters | **A**: keep the letters (a satchel 5 letters + 10 cards, rising with the fog) |
+| `adv-run-length.png` | A run now asks about 240 cards, about 43 real minutes (was about 52 and 21): A keep / B fewer chests / C a short-run option | **A**: keep 10 cards everywhere. Chests stay optional, so a player can still run shorter |
+| `adv-boss-crowd.png` (the foes team's) | Foes during a boss fight | **B**: no new foes once a boss wakes; the ones already there stay. Already so since phase 1 (the director spends only while exploring); `tests/js/advbosscrowd.test.mjs` keeps it |
+| `adv-run-difficulty.png` (the foes team's) | Difficulty after the boss fix (71739bc6a) | **A**: keep it as it is |
+| `adv-next-build.png` | What to build next: A the Collector's skins / B the camp / C "Go deeper" / D play together | open (2026-12-13) |
