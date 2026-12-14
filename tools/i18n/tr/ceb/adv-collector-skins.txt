@@ -1,0 +1,15 @@
+# Adventure: the Word Collector's skins (prototype adv_collector_skins; web/js/game/data.js VARIANTS, rules.js, adventure-ui.js).
+af4dc7a7	Tinta-gigapos
+6a35be01	Suga sa Banga
+47002c64	Wala Masulat
+5d3d8042	Maglalakaw sa Gabon
+2fc5557f	Selyo sa Tigkolekta
+b094aeed	Pildiha ang Tigkolekta sa mga Pulong sa Panimpalad
+ba5941b2	itom sama sa tinta, nga ang mga letra sa imong pinulongan molupad gikan niini sama sa aligato
+5fcaaf57	sama sa bildo, nga ang suga sa usa ka gawasnong pulong hinay nga mopitik sa sulod
+157a35b6	puti sama sa papel, nga ang bulawang mga letra mosulat sa ilang kaugalingon niini
+97e45eba	ang biyoleta nga gabon nagsunod sa matag lakang, ang mga mata nagsiga nga berde-asul
+2af2e89d	may selyo nga talo sa Archive: usa ka daog nga panaw
+d43b3e43	Ikaw ang mopili: napildi nimo ang Tigkolekta sa mga Pulong
+625330d9	Napildi nimo ang Tigkolekta sa mga Pulong: pili og hitsura alang sa imong mga binuhat sa ilang mga kolor.
+230595f7	Bag-ong hitsura alang sa imong mga binuhat: {0}. Isul-ob kini sa ilang mga kolor.

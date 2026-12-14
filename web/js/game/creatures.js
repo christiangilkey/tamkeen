@@ -213,7 +213,8 @@ function lookBlock(game, g, i, repaint) {
     const show = s.id === latest ? null : s.id;
     looks.append(lookTile({ ...g, show }, STAGE_NAME[s.id], formOf(g).id === s.id, () => { reshape(game, i, { show }); repaint(); }));
   }
-  for (const o of [{ id: null, name: "None", open: true }, ...variantOptions(game, g)]) {
+  // (a Collector's skin won and not chosen yet: open to a tap, which takes it, rules.reshape)
+  for (const o of [{ id: null, name: "None", open: true }, ...variantOptions(game, g).map((x) => (x.choose ? { ...x, open: true } : x))]) {
     const tile = lookTile({ ...g, show: null, variant: o.id }, o.name, (g.variant || null) === o.id,
       o.open ? () => { reshape(game, i, { variant: o.id }); repaint(); } : () => lockedColouring(g, o));
     if (!o.open) {

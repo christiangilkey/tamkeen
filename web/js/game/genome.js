@@ -99,7 +99,7 @@ export function describe(genome) {
   else if (variant === "twin") tint = { kind: "twin", hue: Math.round(Number.isFinite(genome.partnerHue) ? genome.partnerHue : beast.hue + 150) % 360 };
   else if (variant === "champion") tint = { kind: "champion" };
   // (the colourings earned by feats: each its own look, drawn by forms.js)
-  else if (variant && VARIANTS[variant] && VARIANTS[variant].feat) tint = { kind: variant };
+  else if (variant && VARIANTS[variant] && (VARIANTS[variant].feat || (VARIANTS[variant].collector && VARIANTS[variant].drawn))) tint = { kind: variant };
   return {
     beast: beast.id, species: beast.plan, stage: stage.id, size: stage.size || "s",
     type: genome.type, variant, tint,

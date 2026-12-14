@@ -1,0 +1,15 @@
+# Adventure: the Word Collector's skins (prototype adv_collector_skins; web/js/game/data.js VARIANTS, rules.js, adventure-ui.js).
+af4dc7a7	Nakatali sa Tinta
+6a35be01	Liwanag ng Garapon
+47002c64	Hindi Naisulat
+5d3d8042	Manlalakad sa Ulap
+2fc5557f	Selyo ng Tagapangolekta
+b094aeed	Talunin ang Tagapangolekta ng Salita sa Pakikipagsapalaran
+ba5941b2	kasing-itim ng tinta, at lumilipad mula rito ang mga titik ng iyong wika na parang kislap
+5fcaaf57	parang salamin, at dahan-dahang tumitibok sa loob ang liwanag ng isang malayang salita
+157a35b6	kasing-puti ng papel, at kusang sumusulat sa ibabaw nito ang mga gintong titik
+97e45eba	sumusunod ang lilang ulap sa bawat hakbang, at kumikinang na berdeng-asul ang mga mata
+2af2e89d	may selyong pagkit ng Archive: isang panalong lakbay
+d43b3e43	Ikaw ang pipili: natalo mo ang Tagapangolekta ng Salita
+625330d9	Natalo mo ang Tagapangolekta ng Salita: pumili ng anyo para sa iyong mga nilalang sa kanilang mga kulay.
+230595f7	Bagong anyo para sa iyong mga nilalang: {0}. Isuot ito sa kanilang mga kulay.

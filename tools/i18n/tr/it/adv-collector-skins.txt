@@ -1,0 +1,15 @@
+# Adventure: the Word Collector's skins (prototype adv_collector_skins; web/js/game/data.js VARIANTS, rules.js, adventure-ui.js).
+af4dc7a7	Legato all'inchiostro
+6a35be01	Luce di barattolo
+47002c64	Non scritto
+5d3d8042	Viandante della nebbia
+2fc5557f	Sigillo del Collezionista
+b094aeed	Sconfiggi il Collezionista di Parole in Avventura
+ba5941b2	nero come l'inchiostro, con le lettere della tua lingua che volano via come scintille
+5fcaaf57	di vetro, con la luce di una parola liberata che pulsa piano all'interno
+157a35b6	bianco come la carta, con lettere d'oro che vi si scrivono da sole
+97e45eba	una nebbia viola segue ogni passo, gli occhi di un turchese luminoso
+2af2e89d	segnato dal sigillo di cera dell'Archivio: una partita vinta
+d43b3e43	Scegli tu: hai sconfitto il Collezionista di Parole
+625330d9	Hai sconfitto il Collezionista di Parole: scegli un aspetto per le tue creature nelle loro colorazioni.
+230595f7	Un nuovo aspetto per le tue creature: {0}. Mettilo nelle loro colorazioni.

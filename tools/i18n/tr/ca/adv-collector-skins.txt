@@ -1,0 +1,15 @@
+# Adventure: the Word Collector's skins (prototype adv_collector_skins; web/js/game/data.js VARIANTS, rules.js, adventure-ui.js).
+af4dc7a7	Lligat a la tinta
+6a35be01	Llum de pot
+47002c64	No escrit
+5d3d8042	Caminant de la boira
+2fc5557f	Segell del Col·leccionista
+b094aeed	Venç el Col·leccionista de Paraules a l'Aventura
+ba5941b2	negre com la tinta, amb les lletres de la teva llengua que se'n desprenen com espurnes
+5fcaaf57	de vidre, amb la llum d'una paraula alliberada bategant lentament a dins
+157a35b6	blanc com el paper, amb lletres daurades que s'hi escriuen soles
+97e45eba	una boira violeta segueix cada pas, amb els ulls d'un verd blavós brillant
+2af2e89d	marcat amb el segell de cera de l'Arxiu: una partida guanyada
+d43b3e43	Tria la que vulguis: has vençut el Col·leccionista de Paraules
+625330d9	Has vençut el Col·leccionista de Paraules: tria una aparença per a les teves criatures a les seves coloracions.
+230595f7	Una aparença nova per a les teves criatures: {0}. Posa-la-hi a les seves coloracions.

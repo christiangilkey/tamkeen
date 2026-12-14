@@ -1,0 +1,15 @@
+# Adventure: the Word Collector's skins (prototype adv_collector_skins; web/js/game/data.js VARIANTS, rules.js, adventure-ui.js).
+af4dc7a7	Lié d'encre
+6a35be01	Lueur de bocal
+47002c64	Non écrit
+5d3d8042	Marche-brume
+2fc5557f	Sceau du Collectionneur
+b094aeed	Bats le Collectionneur de mots en Aventure
+ba5941b2	noir d'encre, les lettres de ta langue s'en échappant comme des étincelles
+5fcaaf57	de verre, la lueur d'un mot libéré battant lentement à l'intérieur
+157a35b6	blanc comme une page, des lettres d'or s'y écrivant d'elles-mêmes
+97e45eba	une brume violette suit chaque pas, les yeux d'un turquoise lumineux
+2af2e89d	marqué du sceau de cire des Archives : une partie gagnée
+d43b3e43	À toi de choisir : tu as battu le Collectionneur de mots
+625330d9	Tu as battu le Collectionneur de mots : choisis une apparence pour tes créatures dans leurs colorations.
+230595f7	Une nouvelle apparence pour tes créatures : {0}. Mets-la-leur dans leurs colorations.

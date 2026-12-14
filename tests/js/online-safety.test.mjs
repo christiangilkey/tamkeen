@@ -3,7 +3,7 @@
 // its self-test, the screens and the build all agree.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import * as safety from "../../web/js/safety.js";
 import { TYPE_IDS, VARIANTS } from "../../web/js/game/data.js";
 
@@ -175,7 +175,11 @@ test("the database's creature types and looks are the game's own", () => {
   assert.ok(types, "private.game_types is defined");
   assert.deepEqual(types[1].match(/'([a-z]+)'/g).map((s) => s.slice(1, -1)), TYPE_IDS,
     "web/js/game/data.js TYPES changed: update private.game_types() in a new migration");
-  const variants = /'variant'\), array\[([^\]]*)\]/.exec(SQL) || /\(c->>'variant'\) = any \(array\[([^\]]*)\]/.exec(SQL);
+  // (the colourings: as the newest migration that redefines private.valid_creature has them, v32-collector-skins.sql on)
+  const version = (f) => Number(/^v(\d+)-/.exec(f)[1]);
+  const latest = readdirSync(new URL("supabase/", root)).filter((f) => /^v\d+-.*\.sql$/.test(f)).sort((a, b) => version(a) - version(b))
+    .map((f) => read(`supabase/${f}`)).filter((t) => t.includes("function private.valid_creature(")).pop();
+  const variants = /'variant'\), array\[([^\]]*)\]/.exec(latest) || /\(c->>'variant'\) = any \(array\[([^\]]*)\]/.exec(latest);
   assert.ok(variants);
   assert.deepEqual(variants[1].match(/'([a-z]+)'/g).map((s) => s.slice(1, -1)), Object.keys(VARIANTS));
 });

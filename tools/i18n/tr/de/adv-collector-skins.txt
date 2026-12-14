@@ -1,0 +1,15 @@
+# Adventure: the Word Collector's skins (prototype adv_collector_skins; web/js/game/data.js VARIANTS, rules.js, adventure-ui.js).
+af4dc7a7	Tintengebunden
+6a35be01	Glaslicht
+47002c64	Ungeschrieben
+5d3d8042	Nebelwanderer
+2fc5557f	Siegel des Sammlers
+b094aeed	Besiege den Wortsammler im Abenteuer
+ba5941b2	tintenschwarz, und die Buchstaben deiner Sprache stieben wie Funken davon
+5fcaaf57	gläsern, und das Leuchten eines befreiten Worts pulsiert langsam darin
+157a35b6	papierweiß, und goldene Buchstaben schreiben sich von selbst darüber
+97e45eba	violetter Nebel folgt jedem Schritt, die Augen leuchten türkis
+2af2e89d	mit dem Wachssiegel des Archivs: ein gewonnener Lauf
+d43b3e43	Du hast die Wahl: Du hast den Wortsammler besiegt
+625330d9	Du hast den Wortsammler besiegt: Wähle bei den Färbungen eine Haut für deine Kreaturen.
+230595f7	Eine neue Haut für deine Kreaturen: {0}. Leg sie bei ihren Färbungen an.

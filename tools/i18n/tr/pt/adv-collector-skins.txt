@@ -1,0 +1,15 @@
+# Adventure: the Word Collector's skins (prototype adv_collector_skins; web/js/game/data.js VARIANTS, rules.js, adventure-ui.js).
+af4dc7a7	Preso à tinta
+6a35be01	Luz de pote
+47002c64	Não escrito
+5d3d8042	Andarilho da névoa
+2fc5557f	Selo do Colecionador
+b094aeed	Vença o Colecionador de Palavras na Aventura
+ba5941b2	negro como tinta, com as letras do seu idioma se soltando como faíscas
+5fcaaf57	de vidro, com o brilho de uma palavra libertada pulsando devagar lá dentro
+157a35b6	branco como papel, com letras douradas se escrevendo sozinhas nele
+97e45eba	uma névoa violeta segue cada passo, os olhos brilhando em verde-azulado
+2af2e89d	marcado com o selo de cera do Arquivo: uma partida vencida
+d43b3e43	Você escolhe: venceu o Colecionador de Palavras
+625330d9	Você venceu o Colecionador de Palavras: escolha uma aparência para suas criaturas nas colorações delas.
+230595f7	Uma nova aparência para suas criaturas: {0}. Coloque-a nas colorações delas.

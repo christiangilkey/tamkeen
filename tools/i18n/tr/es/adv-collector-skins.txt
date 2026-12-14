@@ -1,0 +1,15 @@
+# Adventure: the Word Collector's skins (prototype adv_collector_skins; web/js/game/data.js VARIANTS, rules.js, adventure-ui.js).
+af4dc7a7	Atado en tinta
+6a35be01	Luz de tarro
+47002c64	No escrito
+5d3d8042	Caminante de la niebla
+2fc5557f	Sello del Coleccionista
+b094aeed	Vence al Coleccionista de Palabras en Aventura
+ba5941b2	negro como la tinta, con las letras de tu idioma desprendiéndose como chispas
+5fcaaf57	de cristal, con el brillo de una palabra liberada latiendo despacio dentro
+157a35b6	blanco como el papel, con letras doradas que se escriben solas sobre él
+97e45eba	una niebla violeta sigue cada paso, con los ojos brillando en verde azulado
+2af2e89d	marcado con el sello de cera del Archivo: una partida ganada
+d43b3e43	Elige tú: has vencido al Coleccionista de Palabras
+625330d9	Has vencido al Coleccionista de Palabras: elige una apariencia para tus criaturas en sus coloraciones.
+230595f7	Una apariencia nueva para tus criaturas: {0}. Pónsela en sus coloraciones.

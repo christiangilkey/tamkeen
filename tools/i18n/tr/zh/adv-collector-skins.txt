@@ -1,0 +1,15 @@
+# Adventure: the Word Collector's skins (prototype adv_collector_skins; web/js/game/data.js VARIANTS, rules.js, adventure-ui.js).
+af4dc7a7	墨缚
+6a35be01	瓶光
+47002c64	未书
+5d3d8042	雾行者
+2fc5557f	收集者之印
+b094aeed	在冒险中击败收集词语之人
+ba5941b2	墨一般黑,你所学语言的字母像火星一样从身上飘散
+5fcaaf57	如玻璃般透明,一个被释放的词语的光在体内缓缓跳动
+157a35b6	纸一般白,金色的字母自己在身上书写
+97e45eba	每一步都拖着紫色的雾,双眼发出青绿色的光
+2af2e89d	印着档案馆的蜡封:一次胜利的冒险
+d43b3e43	由你挑选:你击败了收集词语之人
+625330d9	你击败了收集词语之人:在配色中为你的生物选一款皮肤。
+230595f7	你的生物获得新皮肤:{0}。在它们的配色中换上吧。

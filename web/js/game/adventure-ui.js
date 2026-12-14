@@ -28,6 +28,8 @@ import { openBag } from "./advbag-ui.js";
 import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
+import { VARIANTS } from "./data.js";
+import { giveSkins, skinsHeld, skinsOwed } from "./rules.js";
 import { teamOf } from "./battlescreen.js";
 import { CHAPTERS, keptChapters } from "./glyph.js";
 import { loreCover } from "./loreload.js";
@@ -184,7 +186,10 @@ export async function wordsNext(vocab, run) { // (exported for the phone checks)
 /** The run's end: the Item book keeps what was found (advbook.js), and the saved run goes. */
 function endRun(run) {
   const game = getGame();
-  bookRun(game, { items: run.items, relics: run.relic ? [run.relic] : [], won: run.won, final: run.won && run.area === "archive", areas: run.cleared });
+  const final = run.won && run.area === "archive";
+  bookRun(game, { items: run.items, relics: run.relic ? [run.relic] : [], won: run.won, final, areas: run.cleared });
+  // (the Collector beaten: his skins, prototype adv_collector_skins; the first is chosen in the colourings list)
+  skinNews = final && feature("adv_collector_skins") ? { given: giveSkins(game), choose: !skinsHeld(game).length && skinsOwed(game) > 0 } : null;
   game.advRun = A.endedRun(); // (ended: kept as a mark, so an older copy's save of this run can't bring it back, merge.js)
   saveGame();
 }
@@ -203,6 +208,8 @@ export async function chooseDoor(vocab, run) { // (exported for the phone checks
   if (!doors.length && !sealed) { // (no road on: the Archive is behind us, or every road on is still locked by its fishing spot)
     run.stage = "over"; run.won = true; endRun(run);
     toast(run.area === "archive" ? t("The run is won: the fog lifts here.") : t("The roads on are still deep in fog: open more fishing spots to walk them."));
+    const news = skinLine(); // (no end card here: the skins' news as a second toast)
+    if (news) setTimeout(() => toast(news), 2500);
     return;
   }
   const go = async (door) => {
@@ -300,12 +307,30 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
   return net;
 }
 
+/** What the end card says of the Collector's skins after he is beaten (endRun), once. */
+let skinNews = null;
+/** The line about the skins just won, or "" (and it is said only once). */
+function skinLine() {
+  const n = skinNews;
+  skinNews = null;
+  if (!n) return "";
+  return n.choose ? t("You beat the Word Collector: choose a skin for your creatures in their colourings.")
+    : n.given.length ? t("A new skin for your creatures: {0}. Put it on in their colourings.", n.given.map((id) => t(VARIANTS[id].name)).join(", ")) : "";
+}
+
 /** The end card's Adventure lines: letters, items found, foes met, real cards answered. */
 function summary(a, lines) {
   const r = AB.result(a);
   const p = document.createElement("div");
   p.textContent = r.won ? t("{0} is clear.", t(a.name)) : t("The run ends here.");
   lines.prepend(p);
+  const news = skinLine();
+  if (news) {
+    const s = document.createElement("div");
+    s.className = "adv-end-skin";
+    s.textContent = news;
+    p.after(s);
+  }
   const facts = document.createElement("div");
   facts.textContent = t("{0} real cards answered · {1} foes beaten · {2} loose letters left", r.cards,
     Object.entries(r.beaten).reduce((s, [, n]) => s + n, 0), r.letters);
