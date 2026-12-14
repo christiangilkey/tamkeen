@@ -318,7 +318,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     ctx.restore();
     if (f.hurt && !f.leaving) { ctx.fillStyle = "rgba(255, 255, 255, .35)"; ctx.beginPath(); ctx.arc(x, y - size / 2 - lift, size * 0.3, 0, Math.PI * 2); ctx.fill(); }
     if (f.dizzy) stars(x, y - size - lift + 4, now);
-    else if (f.confused) stars(x, y - size - lift + 4, -now, ["#a884f3", "#e4d2aa"]); // (muddled, prototype adv_status: a violet ring the other way, until its letters are drawn)
+    else if (f.confused) stars(x, y - size - lift + 4, now, "confused"); // (muddled, prototype adv_status: the letter ring)
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - size - lift + 6, 3, 4); }
     if (f.elite && !f.leaving) crown(x, y - size - lift - (f.engaged ? 8 : 2), now, f.tint);
     if (f.mark && !f.leaving) mark(f, x, y - lift, size, now);
@@ -394,7 +394,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     }
     const tall = fr ? fr.size : standInGuardian(f, now);
     if (!f.leaving) bar(x, y - tall + 2, f, R64.red, 40);
-    if (!f.leaving && (f.dizzy || f.confused)) stars(x, y - tall - 4, f.confused && !f.dizzy ? -now : now, f.confused && !f.dizzy ? ["#a884f3", "#e4d2aa"] : undefined); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
+    if (!f.leaving && (f.dizzy || f.confused)) stars(x, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun"); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - tall - 6);
   }
   /** A guardian's own look for the act it is in (prototype adv_collector_look; game/ADVENTURE-COLLECTOR-LOOK.md; the
@@ -459,9 +459,20 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     ctx.fillStyle = "rgba(27, 20, 32, .85)"; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 4);
     ctx.fillStyle = colour; ctx.fillRect(x - w / 2, y, Math.round(w * pct), 2);
   }
-  function stars(x, y, now, colours = ["#fbff86", "#f9c22b"]) {
+  /** Over a head at x, y: a stunned foe's gold stars, or a muddled foe's letter ring (`kind` "confused", prototype
+   * adv_status), from the asset chat's strips (fx/stun.png 4 frames of 14 × 7, fx/confused.png 4 of 12 × 8, each
+   * centred 3 px down; the ring already turns the other way); dots while they load. */
+  function stars(x, y, now, kind = "stun") {
+    const muddled = kind === "confused";
+    const img = want(`adventure/fx/${muddled ? "confused" : "stun"}.png`);
+    if (img) {
+      const w = muddled ? 12 : 14, hh = muddled ? 8 : 7, i = Math.floor(now / (muddled ? 150 : 120)) % 4;
+      ctx.drawImage(img, i * w, 0, w, hh, Math.round(x - w / 2), Math.round(y) - 3, w, hh);
+      return;
+    }
+    const colours = muddled ? ["#a884f3", "#e4d2aa"] : ["#fbff86", "#f9c22b"];
     for (let k = 0; k < 3; k++) {
-      const a = now / 260 + (k * Math.PI * 2) / 3;
+      const a = (muddled ? -now : now) / 260 + (k * Math.PI * 2) / 3;
       ctx.fillStyle = k ? colours[1] : colours[0];
       ctx.fillRect(Math.round(x + Math.cos(a) * 9) - 1, Math.round(y + Math.sin(a) * 3) - 1, 2, 2);
     }
