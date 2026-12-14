@@ -149,11 +149,11 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   };
   a.park = parkSpot(a);
   placeThings(a);
-  placeChests(a, seed);
   placeCrossings(a);
   placeMarks(a);
   a.roadsFn = typeof roads === "function" ? roads : null; // (the roads on, asked when the guardian falls: they stand in the world, roadsRise; set before the secrets: a fog portal stands only where its road can be, advsecrets.js)
   placeSecrets(a);
+  placeChests(a, seed); // (after the secrets: they pick their spots first, so more chests never crowd one out; the chests have their own random draws, so nothing else moves)
   a.hazard = HZ.newHazard ? HZ.newHazard(area, shared, rand) : null;
   a.calm = !!(info.hidden || info.clockStops || (info.guardian === null && area !== "willow")); // (a hidden place: no foes, the clock stopped, no guardian)
   a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || 3)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
@@ -220,9 +220,11 @@ function placeChests(a, seed) {
   try {
     for (const c of CH.chestsFor(a)) {
       let s = null;
-      for (let k = 0; k < 12 && !s; k++) {
+      // (placed last, after the secrets: up to 60 spots tried, 160 px from everything else for the first 12, then 110,
+      // so even the Sunken dungeon's narrow cells hold every chest rolled)
+      for (let k = 0; k < 60 && !s; k++) {
         const p = spotAt(a, null, { min: 180 });
-        if (p && a.things.every((t) => dist(t, p) > 160)) s = p;
+        if (p && a.things.every((t) => dist(t, p) > (k < 12 ? 160 : 110))) s = p;
       }
       if (s) a.things.push({ id: ++a.seq, ...c, x: s.x, y: s.y, open: false });
     }

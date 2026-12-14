@@ -44,7 +44,9 @@ export const PLACES = {
   fog_altar: { tier: 3, ready: false, use: () => [] }, // one of your hardest words, answered for real: a Fog-touched item
 };
 /** How likely each new chest is in an area (one at most of each): the satchels stay the engine's SATCHELS. */
-export const CHEST_CHANCE = { big: 0.6, cart: 0.5, vault: 0.4, cloaked: 0.35, shrine: 0.4, brazier: 0.4, fog_altar: 0.3 };
+// (the chests 1.5 times as often as first set: the owner's decision 10 C, 2026-12-13, about 3 extra chests an area besides
+// the satchels; the brazier and the Fog altar as they were)
+export const CHEST_CHANCE = { big: 0.9, cart: 0.75, vault: 0.6, cloaked: 0.53, shrine: 0.6, brazier: 0.4, fog_altar: 0.3 };
 /** A big cart (50 letters, a big chest's odds) rather than a small one (25, a satchel's), this share of the time. */
 export const CART_BIG = 0.3;
 /** How close (px) the creature must come for a cloaked chest to show itself. */

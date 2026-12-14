@@ -6,6 +6,7 @@ import * as CH from "../../web/js/game/advchests.js";
 import * as A from "../../web/js/game/adventure.js";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as IT from "../../web/js/game/advitems.js";
+import * as AR from "../../web/js/game/advareas.js";
 import * as LBX from "../../web/js/game/livebattle.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
@@ -224,4 +225,15 @@ test("the brazier and the Fog altar stand in their areas but do nothing until th
       assert.equal(AB.nearThing(a), null, "used once");
     } finally { CH.PLACES.brazier.ready = was; CH.PLACES.brazier.use = use; }
   });
+});
+
+test("about 3 extra chests an area besides the satchels (the owner's decision 10 C, 2026-12-13: 1.5 times as often)", () => {
+  const areas = Object.keys(AR.AREAS).filter((k) => AR.AREAS[k].tier >= 1 && AR.AREAS[k].tier <= 3);
+  let n = 0, extra = 0;
+  for (const area of areas) for (let seed = 1; seed <= 6; seed++) {
+    n++;
+    extra += areaX(area, seed).things.filter((t) => CH.isChest(t) && !CH.lights(t) && t.kind !== "satchel").length;
+  }
+  const mean = extra / n;
+  assert.ok(mean > 2.7 && mean < 3.7, `extra chests an area: ${mean.toFixed(2)}`);
 });
