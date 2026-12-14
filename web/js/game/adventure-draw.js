@@ -11,7 +11,7 @@
 //   fx/*.png                 the foes' marks on the ground (ink puddles, brambles, moss tufts), the Page wisp's paper
 //                            dart, and the great falls' spray and rainbow: square cells side by side, 120 ms a frame
 
-import { FOES } from "./advfoes.js";
+import { FOES, GUARDIANS } from "./advfoes.js";
 import { POP_S } from "./advbattle.js";
 import { hazardDrawer } from "./advhazards-draw.js";
 import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
@@ -382,8 +382,37 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
       ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
       ctx.restore();
     }
-    if (!f.leaving) bar(x, y - (fr ? fr.size : 80) + 2, f, R64.red, 40);
-    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - (fr ? fr.size : 80) - 6);
+    const tall = fr ? fr.size : standInGuardian(f, now);
+    if (!f.leaving) bar(x, y - tall + 2, f, R64.red, 40);
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - tall - 6);
+  }
+  /** A guardian with no picture yet (the Word Collector, the Geode warden; any while its picture loads): a tall robed
+   * shape in its element's colours with the fog's violet eyes, so the boss is never only a shadow and a health bar.
+   * Returns how tall it is drawn. */
+  function standInGuardian(f, now) {
+    const g = Object.values(GUARDIANS).find((r) => r.boss === f.boss) || {};
+    const size = f.size || g.size || 96, x = Math.round(f.x), y = Math.round(f.y);
+    const fill = ELEMENT[g.element] || R64.greyDark, h = Math.round(size * 0.72), w = Math.round(size * 0.24);
+    const bob = f.leaving ? 0 : Math.round(Math.sin(now / 420) * 1.5);
+    ctx.save();
+    ctx.translate(x, y + bob);
+    if (f.leaving) ctx.globalAlpha = 1 - f.leaveT;
+    const robe = (grow, colour) => {
+      ctx.fillStyle = colour;
+      ctx.beginPath();
+      ctx.moveTo(-w - grow, 0); ctx.lineTo(-Math.round(w * 0.55) - grow, -h - grow); ctx.lineTo(Math.round(w * 0.55) + grow, -h - grow);
+      ctx.lineTo(w + grow, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -h - grow, Math.round(w * 0.55) + grow, Math.PI, 0); ctx.fill();
+    };
+    robe(1, R64.ink);
+    robe(0, R64.plum);
+    ctx.fillStyle = fill; // (its element, down the front)
+    ctx.fillRect(-Math.round(w * 0.2), -h + 4, Math.max(2, Math.round(w * 0.4)), h - 6);
+    ctx.fillStyle = R64.violet; // (the fog's glaze in its eyes)
+    ctx.fillRect(-Math.round(w * 0.3), -h - 2, 3, 2);
+    ctx.fillRect(Math.round(w * 0.3) - 3, -h - 2, 3, 2);
+    ctx.restore();
+    return h + Math.round(w * 0.55) + 4;
   }
   /** A making comes apart: its letters fly off, a scatter of violet glyph flecks. */
   function burst(f, now) {
