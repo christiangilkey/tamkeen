@@ -317,6 +317,20 @@ function summary(a, lines) {
 }
 
 /** The line over the arena and the use button; the cards docked when it's pressed. */
+/** `fn` runs as a finger or the mouse presses `el` (pointerdown), and that press goes no further (never to the arena
+ *  under it, which would walk the creature); a click with no press before it (Enter, Space, a screen reader) still runs it. */
+export function pressNow(el, fn) {
+  let pressedAt = -1e9;
+  el.addEventListener("pointerdown", (e) => {
+    if (e.button > 0 || el.hidden || el.disabled) return;
+    e.preventDefault(); // (no focus ring jump, no text picked)
+    e.stopPropagation();
+    pressedAt = performance.now();
+    fn();
+  });
+  el.addEventListener("click", () => { if (performance.now() - pressedAt > 700) fn(); });
+}
+
 function makeHud(a) {
   const wrap = document.querySelector(".live-wrap");
   const arena = wrap && wrap.querySelector(".lb-arena");
@@ -327,7 +341,9 @@ function makeHud(a) {
   const btn = h(`<button type="button" class="adv-act" hidden></button>`);
   const say = h(`<div class="adv-say" dir="auto" hidden></div>`);
   const relic = h(`<button type="button" class="adv-relic" hidden><span class="adv-relic-ico"></span><span class="adv-relic-txt"></span></button>`); // (the run's relic: use it, then it waits)
-  relic.onclick = () => { if (!a.over && !dock) events(AB.useRelic(a)); };
+  // (both act as the finger touches them, not as it lifts: in a busy fight a button can move or blink between the two,
+  // and the tap was lost or walked the creature off, the owner, v0.94.0; a key or a click without a touch still works)
+  pressNow(relic, () => { if (!a.over && !dock) events(AB.useRelic(a)); });
   arena.append(line, btn, say, relic);
   const hints = arena.querySelector(".lb-hints"); // (the hint cards' chip rides in the line, at its start: see STYLE)
   if (hints) line.prepend(hints);
@@ -373,7 +389,7 @@ function makeHud(a) {
   };
   const speak = (text, ms = 1800, icon = null) => { say.classList.remove("has-card", "near"); say.replaceChildren(...(icon ? [icon] : []), text); say.classList.toggle("has-ico", !!icon); say.hidden = false; clearTimeout(sayTimer); sayTimer = setTimeout(() => { say.hidden = true; }, ms); };
 
-  btn.onclick = () => use();
+  pressNow(btn, () => use());
   async function use() {
     if (!near || dock || a.over) return;
     if (near.kind === "pick") { const id = near.thing; AB.holdOffer(a, id); CHUI.offerSheet(near.chest, near.choices, (it) => events(AB.pickOffer(a, id, it)), () => events(AB.closeOffer(a))); return; } // (advchests-ui.js; the shield is up while it's open)
