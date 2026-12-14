@@ -1502,8 +1502,10 @@ export function runLiveBattle(setup, vocab) {
       const look = z.look || raidLook(z.move) || lookOf(z.move); // (an Adventure foe's zones come in its own colours)
       const since = z.t - z.warn;
       // (stronger since the owner's phone shots, 2026-12-07: the old 0.3 tint was lost on the busy forest floor)
-      const a = warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : Math.max(0, 0.7 - since * 1.2);
+      const stay = z.stay || 0; // (one that stays burns on bright, then fades: raid_variants)
+      const a = warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : since < stay ? 0.55 + 0.1 * Math.sin(now / 90) : Math.max(0, 0.7 - (since - stay) * 1.2);
       if (a <= 0.01) continue;
+      if (z.kind === "chain") { drawChain(z, warn, a, look, now); continue; }
       const k = warn ? 0 : Math.max(0, Math.min(1, since / 0.8)); // a ring's or sweep's wave, as it runs
       ctx.save();
       if (z.kind === "ring" && !warn) { // the wave itself: a band of its colour rolling out, red-edged
@@ -1549,6 +1551,27 @@ export function runLiveBattle(setup, vocab) {
       ctx.restore();
     }
   }
+  /** Chain Lightning (raid_variants): a ring round every creature, half its reach wide, so two rings touching means
+   * the bolt will jump between them; the bolts themselves as it lands. */
+  function drawChain(z, warn, a, look, now) {
+    const who = [v.me, ...(v.allies || []).filter((x) => !x.out)].filter((f) => f && !f.fainted);
+    ctx.save();
+    for (const f of who) {
+      const near = who.some((g) => g !== f && Math.hypot(g.x - f.x, g.y - f.y) <= z.r);
+      ctx.beginPath(); ctx.arc(f.x, f.y, z.r / 2, 0, Math.PI * 2);
+      ctx.fillStyle = rgba(near ? "#e5484d" : look.fill, a * (near ? 0.35 : 0.18)); ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = rgba(near ? "#e5484d" : look.hi, Math.min(1, a * 1.4)); ctx.stroke();
+    }
+    for (let i = 0; i < who.length; i++) for (let j = i + 1; j < who.length; j++) {
+      const p = who[i], q = who[j];
+      if (Math.hypot(q.x - p.x, q.y - p.y) > z.r) continue;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y - 8); // a jagged bolt between them, flickering
+      for (let k = 1; k < 6; k++) { const t = k / 6, jx = ((Math.floor(now / 60) * 7 + k * 13) % 9) - 4; ctx.lineTo(p.x + (q.x - p.x) * t + jx, p.y - 8 + (q.y - p.y) * t + jx * 0.6); }
+      ctx.lineTo(q.x, q.y - 8);
+      ctx.lineWidth = warn ? 1.5 : 3; ctx.strokeStyle = rgba(warn ? look.hi : "#ffffff", warn ? a * 0.8 : Math.min(1, a * 1.6)); ctx.stroke();
+    }
+    ctx.restore();
+  }
   const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
   /** A move's own art (raid.js BOSS_FX lists what is drawn; nothing else is asked for): its strip and frame count. */
   /** An Adventure foe move's family strip (advfoefx.js), once drawn; asked for only when first needed (a strip not drawn
@@ -1583,7 +1606,7 @@ export function runLiveBattle(setup, vocab) {
     };
     switch (z.kind) {
       case "circle": ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); break;
-      case "safe": ctx.rect(view.x0 - 32, view.y0 - 32, view.x1 - view.x0 + 64, view.y1 - view.y0 + 64); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2, true); break;
+      case "safe": ctx.rect(view.x0 - 32, view.y0 - 32, view.x1 - view.x0 + 64, view.y1 - view.y0 + 64); ctx.moveTo(z.x + z.r, z.y); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2, true); break; // (moveTo: no stray edge from the box's corner to the clear spot)
       case "cone": { const ang = Math.atan2(z.dy, z.dx); ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, z.r, ang - z.half, ang + z.half); ctx.closePath(); break; }
       case "line": { const f = { c: z.dx, s: z.dy }; poly([at(f, 0, -z.w / 2), at(f, z.len, -z.w / 2), at(f, z.len, z.w / 2), at(f, 0, z.w / 2)]); break; }
       case "ring": { // while it warns: the band it will roll through, with its gap

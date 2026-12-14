@@ -117,3 +117,9 @@ export const TRICK_TEXT = {
   halves: { start: "{0} splits in two: light both halves at once!", who: "Light this half", ok: "This half lights up!", lit: "Half lit!", guard: "Its halves shield it", out: "A half goes dark",
     help: "At half its health the Nasnas splits in two, far apart. A right answer by a half lights it for a while: light both at once and the Nasnas is stunned. Split up if you can!" },
 };
+
+/** Each boss's raid-only attacks (raid.js, `raid`), added to its own in raids with the prototype on. */
+export const RAID_EXTRA = {
+  forgetting: ["echo_fog", "closing_fog"], marid: ["chain_lightning", "bottle_undertow"], ifrit: ["lantern_wall", "flame_pillars"],
+  silat: ["root_net", "whisper_lure"], nasnas: ["half_swap", "shadow_step"],
+};

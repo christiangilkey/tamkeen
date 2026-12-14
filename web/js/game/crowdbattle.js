@@ -26,7 +26,7 @@ import * as battlemap from "./battlemap.js";
 import { BOSSES, matchup } from "./data.js";
 import { RAID_TIME_S, RAID_BOSSES, WARN_S, PATTERN_WARN_S, PATTERN_STEP_S, TRAIL_STEP_S, HALF_REACH, SPIRAL_R0, SPIRAL_MAX, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined,
   raidBossName, ZONE_HIT, MEANING_EVERY_S, MEANING_S, PATCH_AWAY, PATCH_R, SHIELD_AT, STONES, STONE_AWAY, STONE_R, STONE_RETRY_S, STUN_S, STUN_EXTRA, FOG_HIT, patchLabels, LOST_WORDS } from "./raid.js";
-import { MOODS, TRICK, TRICKS, isLook, isMood, isTrick, lookFor, moodFor } from "./raidvariants.js";
+import { MOODS, RAID_EXTRA, TRICK, TRICKS, isLook, isMood, isTrick, lookFor, moodFor } from "./raidvariants.js";
 
 export const LAG_S = 0.5;           // a player on another device: a little longer to answer (their verdict travels)
 export const SHOW_S = 0.5;          // a landed zone stays on screen this long
@@ -70,6 +70,7 @@ export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "for
     lang: typeof lang === "string" ? lang : null, // (the script the host is learning: The Lost Word writes "word" in it)
     mood, look, nextMoodAt: mood && MOODS[mood].every ? MOODS[mood].every : Infinity,
     trick: variants ? TRICKS[master.id] || "stones" : "stones", // its half-health trick (raid_variants: each boss its own)
+    extra: variants ? RAID_EXTRA[master.id] || [] : [], // its raid-only attacks (raid_variants)
   };
   players.slice(0, 8).forEach((p, i) => addFighter(b, p, i));
   return b;
@@ -183,7 +184,7 @@ function bossThink(b, h, events) {
   }
   // Its next attack
   if (b.time >= b.nextBossAt && !b.zones.some((z) => !z.landed) && !b.players.some((p) => p.meaning)) { // (it holds its fire while the fog rolls in)
-    const move = nextBossMove(boss, b.rand, b.lastMove, b.sincePattern);
+    const move = nextBossMove(boss, b.rand, b.lastMove, b.sincePattern, b.extra || []);
     const mv = bossMove(move) || {};
     b.sincePattern = mv.pattern ? 0 : b.sincePattern + 1;
     b.lastMove = move;
@@ -207,7 +208,7 @@ function hop(b, alive) {
 export const moveSpan = (m) => !m || !m.zone ? WARN_S : !m.pattern ? m.warn || WARN_S
   : m.zone.kind === "trail" ? PATTERN_WARN_S + (m.zone.n - 1) * TRAIL_STEP_S : PATTERN_WARN_S + PATTERN_STEP_S;
 const PATTERN_KINDS = new Set(["half", "stripes", "grid", "checker", "petals", "spiral", "cross", "bands", "word"]);
-export const ZONE_KINDS = ["circle", "ring", "line", "cone", "sweep", "safe", ...PATTERN_KINDS];
+export const ZONE_KINDS = ["circle", "ring", "line", "cone", "sweep", "safe", "chain", ...PATTERN_KINDS];
 
 /** The danger zones of a boss move, shown WARN_S before they land (exported for the tests). */
 export function openZones(b, moveId) {
@@ -218,7 +219,10 @@ export function openZones(b, moveId) {
   const targets = live(b).map((p) => ({ id: p.id, f: LB.current(p.inst, "me") })).filter((x) => x.f && !x.f.fainted);
   if (!targets.length) return [];
   const main = targets.find((t) => t.id === boss.target) || targets[0];
-  const base = { move: m.id, element: m.mood ? boss.type : m.element, kind: z.kind, t: 0, warn: (m.warn || WARN_S) + (moodOf(b).warn || 0), landed: false, hit: [] };
+  const base = { move: m.id, element: m.mood ? boss.type : m.element, kind: z.kind, t: 0, warn: (m.warn || WARN_S) + (moodOf(b).warn || 0), landed: false, hit: [],
+    // (stay: it keeps hurting whoever steps in for that long, raid_variants; half as long for 1 or 2 players, who have
+    // no one else to keep hitting the boss while they wait it out: re-simulated 2026-12-13)
+    ...(z.stay ? { stay: z.stay * (live(b).length <= 2 ? 0.5 : 1) } : {}) };
   const zones = [];
   const put = (o) => zones.push({ ...base, id: ++b.seq, ...o });
   const dirTo = (f) => unit(f.x - boss.x, f.y - boss.y);
@@ -247,8 +251,12 @@ export function openZones(b, moveId) {
       for (let i = 0; i < z.n; i++) { const k = (i + 1) / z.n; put({ kind: "circle", x: boss.x + (main.f.x - boss.x) * k, y: boss.y + (main.f.y - boss.y) * k, r: z.r, warn: PATTERN_WARN_S + i * TRAIL_STEP_S, n: i + 1 }); }
       break;
     case "circle":
-      if (z.at === "each") for (const t of targets) put({ kind: "circle", x: t.f.x, y: t.f.y, r: z.r, follow: m.homing ? t.id : null });
-      else put({ kind: "circle", x: z.at === "boss" ? boss.x : main.f.x, y: z.at === "boss" ? boss.y : main.f.y, r: z.r });
+      if (z.at === "each") for (const t of targets) put({ kind: "circle", x: t.f.x, y: t.f.y, r: z.r, follow: m.homing ? t.id : null, who: t.id });
+      else if (z.at === "swap") { // (Half Swap: its far side through the players' middle first, where it lands; then where it stood)
+        const fx = clamp(2 * mid.x - boss.x, 24, b.width - 24), fy = clamp(2 * mid.y - boss.y, 24, b.height - 24);
+        put({ kind: "circle", x: fx, y: fy, r: z.r });
+        put({ kind: "circle", x: boss.x, y: boss.y, r: z.r });
+      } else put({ kind: "circle", x: z.at === "boss" ? boss.x : main.f.x, y: z.at === "boss" ? boss.y : main.f.y, r: z.r });
       break;
     case "circles": {
       const spots = [];
@@ -262,14 +270,24 @@ export function openZones(b, moveId) {
       break;
     }
     case "ring": put({ kind: "ring", x: boss.x, y: boss.y, r0: z.r0, r1: z.r1, gap: z.gap, gapAt: Math.atan2(main.f.y - boss.y, main.f.x - boss.x) + Math.PI * (0.5 + b.rand()) }); break;
-    case "line": { const d = dirTo(main.f); put({ kind: "line", x: boss.x, y: boss.y, dx: d.x, dy: d.y, w: z.w, len: z.len }); break; }
+    case "line": {
+      if (z.across) { // a wall across the players' middle, square to the boss (Lantern Wall)
+        const d = unit(mid.x - boss.x, mid.y - boss.y), u = { x: -d.y, y: d.x };
+        put({ kind: "line", x: mid.x - u.x * z.len / 2, y: mid.y - u.y * z.len / 2, dx: u.x, dy: u.y, w: z.w, len: z.len }); break;
+      }
+      const d = dirTo(main.f); put({ kind: "line", x: boss.x, y: boss.y, dx: d.x, dy: d.y, w: z.w, len: z.len }); break; }
     case "cone": { const d = dirTo(main.f); put({ kind: "cone", x: boss.x, y: boss.y, dx: d.x, dy: d.y, half: (z.deg * Math.PI) / 180, r: z.r }); break; }
     case "sweep": { const d = dirTo(main.f); put({ kind: "sweep", x: boss.x, y: boss.y, a0: Math.atan2(d.y, d.x), turn: ((z.turn * Math.PI) / 180) * (b.rand() < 0.5 ? 1 : -1), w: z.w, len: z.len }); break; }
-    case "safe": { // the one clear spot: near the middle of the players, so everyone can reach it in the warning's time
-      const c = { x: targets.reduce((t, x) => t + x.f.x, 0) / targets.length, y: targets.reduce((t, x) => t + x.f.y, 0) / targets.length };
+    case "safe": { // the one clear spot: near the middle of the players, so everyone can reach it in the warning's time (or round the boss: Whisper Lure)
+      const c = z.at === "boss" ? { x: boss.x, y: boss.y } : { x: targets.reduce((t, x) => t + x.f.x, 0) / targets.length, y: targets.reduce((t, x) => t + x.f.y, 0) / targets.length };
       const at = b.ground.safeSpotNear ? b.ground.safeSpotNear(b.map, c.x, c.y, { type: main.f.type, species: main.f.species }) : null;
       put({ kind: "safe", x: at ? at.x : c.x, y: at ? at.y - 4 : c.y, r: z.r }); break; }
+    case "chain": put({ kind: "chain", x: mid.x, y: mid.y, r: z.r }); break; // (whoever stands within r of another player: Chain Lightning)
     default: break;
+  }
+  if (z.steps > 1) { // it lands again where each player has moved (Echo Fog, Shadow Step): the later ones follow them until near landing
+    const first = zones.slice();
+    for (let k = 1; k < z.steps; k++) for (const x of first) zones.push({ ...x, id: ++b.seq, t: x.t - k * z.every, hit: [], follow: x.who || null, step: k + 1 });
   }
   // an Echoing boss: now and then the same attack lands again on the same spot (raid_variants; half as often for 1 or 2
   // players, as bossGap gives them more time: a solo raid stays about as winnable as before, re-simulated 2026-12-13)
@@ -391,6 +409,7 @@ export function inside(z, f, b) {
       const ux = Math.cos(a), uy = Math.sin(a), along = dx * ux + dy * uy, across = Math.abs(dx * uy - dy * ux);
       return along >= -HIT_R && along <= z.len + HIT_R && across <= z.w / 2 + HIT_R;
     }
+    case "chain": return !!b && live(b).some((p) => { const g = LB.current(p.inst, "me"); return g && g !== f && !g.fainted && Math.hypot(g.x - f.x, g.y - f.y) <= z.r; });
     default: return false;
   }
   // (b is for zones that may later depend on the arena)
@@ -415,6 +434,11 @@ function autoDodge(b) {
     p.dodgingFrom = z.id;
     let to;
     if (z.kind === "safe") to = { x: z.x, y: z.y };
+    else if (z.kind === "chain") { // away from the nearest friend
+      const near = live(b).map((o) => LB.current(o.inst, "me")).filter((g) => g && g !== f && !g.fainted).sort((a, c) => dist(a, f) - dist(c, f))[0];
+      const u = near ? unit(f.x - near.x, f.y - near.y) : { x: 1, y: 0 };
+      to = { x: f.x + u.x * (z.r + 20), y: f.y + u.y * (z.r + 20) };
+    }
     else if (z.kind === "line" || z.kind === "cone") to = { x: f.x - z.dy * 60, y: f.y + z.dx * 60 };
     else if (PATTERN_KINDS.has(z.kind)) to = escapeFrom(z, f) || { x: f.x, y: f.y };
     else { const u = unit(f.x - z.x, f.y - z.y); to = { x: z.x + u.x * (z.r + 30), y: z.y + u.y * (z.r + 30) }; }
@@ -434,7 +458,7 @@ function zonesTick(b, h, events) {
       if (m && m.blink && z === b.zones.find((x) => x.move === z.move && x.landed)) { b.boss.x = z.x; b.boss.y = z.y + 4; b.boss.path = null; }
       events.push({ kind: "zone", player: "boss", id: z.id, move: z.move, x: z.x, y: z.y });
     }
-    if (z.t > z.warn + (waves ? WAVE_S : 0.05)) continue; // (an area lands once; a wave keeps catching whoever it meets while it runs)
+    if (z.t > z.warn + (waves ? WAVE_S : 0.05) + (z.stay || 0)) continue; // (an area lands once; a wave keeps catching whoever it meets while it runs; one that stays, while it stays)
     for (const p of live(b)) {
       if (z.hit.includes(p.id)) continue;
       const f = LB.current(p.inst, "me");
@@ -444,7 +468,7 @@ function zonesTick(b, h, events) {
       events.push(...caught(b, p, z));
     }
   }
-  b.zones = b.zones.filter((z) => z.t < z.warn + (z.kind === "ring" || z.kind === "sweep" ? WAVE_S : 0) + SHOW_S);
+  b.zones = b.zones.filter((z) => z.t < z.warn + (z.kind === "ring" || z.kind === "sweep" ? WAVE_S : 0) + (z.stay || 0) + SHOW_S);
 }
 
 /** A player's creature is caught by a boss move: the hit at once, ZONE_HIT of it (with the old `dodges` option: a dodge
@@ -808,10 +832,10 @@ export function result(b, id = b.me) {
 const FIXED = new Set(["side", "index", "name", "look", "type", "species", "moves", "atk", "def", "spd", "hungry"]);
 const FX_KEYS = ["id", "kind", "form", "side", "move", "element", "x", "y", "dx", "dy", "r", "blast", "len", "half", "width", "warn", "t", "landed", "done", "speed", "turn"];
 const ZONE_KEYS = ["id", "move", "element", "kind", "t", "warn", "landed", "x", "y", "r", "r0", "r1", "gap", "gapAt", "dx", "dy", "w", "len", "half", "a0", "turn",
-  "angle", "period", "off", "cell", "par", "n", "pr", "heart", "rot", "arms", "pitch", "apart", "glyph", "neg", "step"];
+  "angle", "period", "off", "cell", "par", "n", "pr", "heart", "rot", "arms", "pitch", "apart", "glyph", "neg", "step", "stay"];
 // a shape's sizes as they arrive, kept within what any boss move uses (a huge count or a tiny period would make the
 // drawing loop for ever)
-const ZONE_LIMITS = { n: [0, 12], arms: [0, 6], pr: [0, 80], heart: [0, 80], pitch: [8, 120], period: [16, 400], cell: [16, 200], apart: [16, 200], w: [0, 160], len: [0, 600], r: [0, 400], r0: [0, 400], r1: [0, 600], glyph: [0, LOST_WORDS.length - 1] };
+const ZONE_LIMITS = { n: [0, 12], arms: [0, 6], pr: [0, 80], heart: [0, 80], pitch: [8, 120], period: [16, 400], cell: [16, 200], apart: [16, 200], w: [0, 160], len: [0, 600], r: [0, 400], r0: [0, 400], r1: [0, 600], glyph: [0, LOST_WORDS.length - 1], stay: [0, 10] };
 const BOSS_KEYS = ["x", "y", "face", "hp", "max"];
 const round = (v) => (finite(v) ? Math.round(v * 100) / 100 : v);
 

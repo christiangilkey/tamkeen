@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import * as V from "../../web/js/game/raidvariants.js";
 import * as CB from "../../web/js/game/crowdbattle.js";
-import { BOSS_LOOK, BOSS_MOVES, RAID_BOSSES, bossMove, moveBoss } from "../../web/js/game/raid.js";
+import { BOSS_LOOK, BOSS_MOVES, RAID_BOSSES, bossMove, moveBoss, nextBossMove } from "../../web/js/game/raid.js";
 import { GUARDIANS } from "../../web/js/game/advfoes.js";
 import { newGenome } from "../../web/js/game/genome.js";
 import { TILE, current } from "../../web/js/game/livebattle.js";
@@ -197,4 +197,84 @@ test("the two halves: both lit at once; the guests get the trick, its count and 
   assert.equal(guest.shield.kind, "bottle");
   CB.applySnapshot(guest, { ...JSON.parse(JSON.stringify(CB.snapshot(b))), shield: { kind: "lava", stones: [{ x: 1, y: 1 }] } }, "p1");
   assert.equal(guest.shield.kind, "stones", "an unknown trick: the stones");
+});
+
+// Stage 3: each boss's raid-only attacks (raid_variants).
+const calmFight = (boss, n = 2, variants = true) => {
+  const b = CB.newCrowdBattle({ players: Array.from({ length: n }, (_, i) => ({ id: "p" + i, team: [g(3 + i)], cards: 50 })), map: field(), boss, me: "p0", seed: 5, variants });
+  b.nextBossAt = 1e9; b.nextMeaningAt = 1e9; b.mood = null;
+  for (const p of b.players) p.auto = false;
+  return b;
+};
+const at = (b, id) => current(b.byId.get(id).inst, "me");
+
+test("each boss's raid-only attacks: new ids of its own, never a guardian's, only in raids with the prototype on", () => {
+  const guardianMoves = new Set(Object.values(GUARDIANS).flatMap((x) => x.moves));
+  for (const [boss, ids] of Object.entries(V.RAID_EXTRA)) {
+    assert.equal(ids.length, 2, boss);
+    for (const id of ids) {
+      const m = bossMove(id);
+      assert.ok(m, id);
+      assert.equal(m.raid, boss, `${id} is the ${boss}'s`);
+      assert.equal(moveBoss(id), boss);
+      assert.ok(!guardianMoves.has(id), `${id} is no guardian's`);
+      assert.ok(!RAID_BOSSES[boss].moves.includes(id) && RAID_BOSSES[boss].rage !== id, `${id} stays out of the moves Adventure shares`);
+    }
+    assert.deepEqual(calmFight(boss).extra, ids);
+    assert.deepEqual(calmFight(boss, 2, false).extra, []);
+  }
+  // they turn up among its attacks, and never without the prototype
+  const pick = (extra) => { const seen = new Set(); let r = 1; const rand = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 600; i++) seen.add(nextBossMove({ id: "nasnas", hp: 100, max: 100 }, rand, null, 0, extra)); return seen; };
+  assert.ok(V.RAID_EXTRA.nasnas.every((id) => pick(V.RAID_EXTRA.nasnas).has(id)));
+  assert.ok(V.RAID_EXTRA.nasnas.every((id) => !pick([]).has(id)));
+});
+
+test("Chain Lightning strikes only players who stand close together", () => {
+  const b = calmFight("marid", 3);
+  Object.assign(at(b, "p0"), { x: 300, y: 300 }); Object.assign(at(b, "p1"), { x: 340, y: 300 }); Object.assign(at(b, "p2"), { x: 600, y: 300 });
+  const hp = ["p0", "p1", "p2"].map((id) => at(b, id).hp);
+  CB.openZones(b, "chain_lightning");
+  for (let i = 0; i < 60; i++) { for (const id of ["p0", "p1", "p2"]) Object.assign(at(b, id), { x: { p0: 300, p1: 340, p2: 600 }[id], y: 300 }); CB.step(b, 0.05); }
+  const now = ["p0", "p1", "p2"].map((id) => at(b, id).hp);
+  assert.ok(now[0] < hp[0] && now[1] < hp[1], "the two side by side are struck");
+  assert.equal(now[2], hp[2], "the one standing apart is not");
+});
+
+test("a burning zone (stay) catches whoever walks into it after it lands; a repeating one lands again where each player went", () => {
+  const b = calmFight("ifrit", 3);
+  Object.assign(at(b, "p0"), { x: 200, y: 200 }); Object.assign(at(b, "p1"), { x: 260, y: 200 }); Object.assign(at(b, "p2"), { x: 230, y: 240 });
+  CB.openZones(b, "lantern_wall");
+  const wall = b.zones.find((z) => z.move === "lantern_wall");
+  assert.equal(wall.stay, 4);
+  const pair = calmFight("ifrit", 2);
+  CB.openZones(pair, "lantern_wall");
+  assert.equal(pair.zones.find((z) => z.move === "lantern_wall").stay, 2, "half as long for 1 or 2 players");
+  const away = { x: wall.x + wall.dy * 120, y: wall.y - wall.dx * 120 + 8 };
+  for (const id of ["p0", "p1", "p2"]) Object.assign(at(b, id), away);
+  const hp = at(b, "p0").hp;
+  for (let t = 0; t < wall.warn + 1; t += 0.05) { for (const id of ["p0", "p1", "p2"]) Object.assign(at(b, id), away); CB.step(b, 0.05); }
+  assert.equal(at(b, "p0").hp, hp, "clear of it as it lands");
+  const mid = { x: wall.x + wall.dx * wall.len / 2, y: wall.y + wall.dy * wall.len / 2 + 8 };
+  for (let t = 0; t < 0.5; t += 0.05) { Object.assign(at(b, "p0"), mid); Object.assign(at(b, "p1"), away); Object.assign(at(b, "p2"), away); CB.step(b, 0.05); }
+  assert.ok(at(b, "p0").hp < hp, "walking into it while it burns hurts");
+
+  const n = calmFight("nasnas", 2);
+  CB.openZones(n, "shadow_step");
+  assert.equal(n.zones.filter((z) => z.move === "shadow_step").length, 6, "three landings for each of two players");
+  assert.ok(n.zones.some((z) => z.t < 0), "the later ones wait");
+});
+
+test("snapshots carry a zone's stay and the chain shape", () => {
+  const b = calmFight("ifrit", 3);
+  CB.openZones(b, "flame_pillars");
+  CB.openZones(b, "lantern_wall");
+  const guest = calmFight("ifrit", 3);
+  CB.applySnapshot(guest, JSON.parse(JSON.stringify(CB.snapshot(b))));
+  assert.ok(guest.zones.length && guest.zones.every((z) => z.stay === 2.5 || z.stay === 4));
+  const m = calmFight("marid", 2);
+  CB.openZones(m, "chain_lightning");
+  const g2 = calmFight("marid", 2);
+  CB.applySnapshot(g2, JSON.parse(JSON.stringify(CB.snapshot(m))));
+  assert.equal(g2.zones[0].kind, "chain");
 });
