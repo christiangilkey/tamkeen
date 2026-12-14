@@ -1,0 +1,64 @@
+# jumbled_letters (Uncommon item, 32 px), typed by hand 2026-12-13: the same tiles drawn again at 32 (not scaled).
+# Front tile A upright, tile e to the right, a backwards R tile tipping over at the top, a tiny tile spun on its corner,
+# pale motion arcs where they bounced. Tiles: cream face lit top left, a warm thick edge below.
+SIZE 32 32
+KEY O=#2e222f X=#ffffff P=#fdcbb0 F=#fca790 Q=#ab947a R=#966c6c v=#6b3e75 c=#c7dcd0 d=#9babb2
+# tile C, tipping (counter-clockwise), backwards R
+2  13 OOO
+3  9  OOOOXXXO
+4  6  OOOXXPPPPPPO
+5  6  OXPPPPPPPPO
+6  6  OXPPPvvvvPO
+7  6  OPPPvPPPvPFO
+8  6  OPPPPPvvvvFO
+9  7  OPPPPPvPvFO
+10 7  OPPPPvPPvFO
+11 7  OPPPFFFFRRO
+12 7  OPPFRRRROO
+13 7  ORRROOOO
+14 8  OOO
+# tile D, tiny, spun on its corner
+2  25 O
+3  24 OXO
+4  23 OXPQO
+5  22 OPPvFQO
+6  23 OPFQO
+7  24 ORO
+8  25 O
+# tile B, upright, letter e
+13 20 OOOOOOO
+14 19 OXXPPPPPO
+15 18 OXPPvvvPPO
+16 18 OXPvPPPvFO
+17 18 OPPvvvvvFO
+18 18 OPPvPPPPFO
+19 18 OPPPvvvvFO
+20 18 OPPFFFFFFO
+21 18 OQQQQQQQRO
+22 19 ORRRRRRRO
+23 20 OOOOOOO
+# tile A, front, upright, letter A
+18 3  OOOOOOOO
+19 2  OXXPPPPPPO
+20 1  OXPPPPPPPPPO
+21 1  OXPPPvPPPPFO
+22 1  OPPPvPvPPPFO
+23 1  OPPPvPvPPPFO
+24 1  OPPvPPPvPPFO
+25 1  OPPvvvvvPPFO
+26 1  OPPvPPPvPPFO
+27 1  OPPPFFFFFFFO
+28 1  OQQQQQQQQQRO
+29 2  ORRRRRRRRO
+30 3  OOOOOOOO
+# motion arcs
+2  20 c
+3  21 c
+4  21 d
+6  19 c
+7  20 c
+8  20 d
+15 2  dcc
+14 5  c
+26 15 cc
+27 17 d

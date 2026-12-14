@@ -1,0 +1,37 @@
+# fx_stun (Full stop's stun mark), typed by hand 2026-12-13: 4 frames of 14x7, three gold stars circling a head.
+# Each frame turns them 30 degrees, so frame 4 loops into frame 1. Near stars are big 4-point stars with a white
+# heart; side stars are 2x2; far stars are single dim pixels. No outline (an effect), light from the top left.
+SIZE 56 7
+KEY X=#ffffff Y=#fbff86 g=#f9c22b o=#f79617 r=#9e4539
+# frame 1: near (5,5), side (12,3), far (5,1)
+OFFSET 0 0
+1 5  o
+2 12 Yg
+3 12 go
+4 5  Y
+5 4  YXg
+6 5  gr
+# frame 2: near (3,4) and (11,4), far (7,1)
+OFFSET 14 0
+1 7  o
+3 3  Y
+3 11 Y
+4 2  YXg
+4 10 YXg
+5 3  gr
+5 11 gr
+# frame 3: near (9,5), side (2,3), far (9,1)
+OFFSET 28 0
+1 9  o
+2 1  Yg
+3 1  go
+4 9  Y
+5 8  YXg
+6 9  gr
+# frame 4: near (7,5), far (3,2) and (11,2)
+OFFSET 42 0
+2 3  g
+2 11 g
+4 7  Y
+5 6  YXg
+6 7  gr

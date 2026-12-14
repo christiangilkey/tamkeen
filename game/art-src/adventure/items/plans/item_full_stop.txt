@@ -1,0 +1,27 @@
+# item_full_stop: expanded from plans/item_full_stop.hp (typed by hand)
+SIZE 16 16
+B=#323353
+C=#484a77
+D=#4d65b4
+O=#2e222f
+P=#fdcbb0
+Q=#ab947a
+S=#8fd3ff
+X=#ffffff
+m=#cf657f
+................
+................
+...OOOOOO.OOO...
+..OmPPPPPOPPPO..
+..OmPPOOOOOPBPO.
+.OPmPOCDDCBOPPO.
+.OPmOCSXDCBBOPO.
+.OQmODSDCCBBOQO.
+.OPmOCDCCBBBOPO.
+.OPmOCCBBBCBOPO.
+.OQmQOBBBCBOQQO.
+.OPmPPOOOOOPPQO.
+..OmPPPPPPPBPQO.
+..OOOPPOOPQQQO..
+.....OO..OOOO...
+................

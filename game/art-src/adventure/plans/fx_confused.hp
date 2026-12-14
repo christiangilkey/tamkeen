@@ -1,0 +1,49 @@
+# fx_confused (Jumbled letters' muddled mark), typed by hand 2026-12-13: 4 frames of 12x8, tiny letters on a ring,
+# turning the other way to the stun stars. Violet and pale pink only, never gold. The near letter is a 3x4 glyph
+# (A, S, b, and A with S) with a dark violet drop shadow so it reads on sand; side letters are 2x3; far ones one pixel.
+SIZE 48 8
+KEY E=#eaaded A=#a884f3 M=#905ea9 v=#6b3e75
+# frame 1: A near left, a side letter right, one far
+OFFSET 0 0
+1 4  M
+2 9  AA
+3 4  E
+3 9  A
+4 3  E.A
+4 10 M
+5 3  EAAv
+6 3  AvAv
+7 4  v.v
+# frame 2: S near the middle, two far
+OFFSET 12 0
+2 2  M
+2 9  M
+3 6  EA
+4 5  E.vv
+5 6  vA
+6 5  AA.v
+7 6  vv
+# frame 3: b near right, a side letter left, one far
+OFFSET 24 0
+1 8  M
+2 1  AA
+3 2  M
+3 7  E
+4 1  MM
+4 7  EAA
+5 7  AvAv
+6 7  AA.v
+7 8  vv
+# frame 4: A and S both near the front, one far
+OFFSET 36 0
+1 6  M
+3 2  E
+3 9  EA
+4 1  E.A
+4 8  E.vv
+5 1  EAAv
+5 9  vA
+6 1  AvAv
+6 8  AA.v
+7 2  v.v
+7 9  vv

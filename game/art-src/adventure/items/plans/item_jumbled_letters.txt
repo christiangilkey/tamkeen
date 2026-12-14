@@ -1,0 +1,26 @@
+# item_jumbled_letters: expanded from plans/item_jumbled_letters.hp (typed by hand)
+SIZE 16 16
+F=#fca790
+O=#2e222f
+P=#fdcbb0
+Q=#ab947a
+R=#966c6c
+X=#ffffff
+c=#c7dcd0
+v=#6b3e75
+................
+...O.c..........
+..OXO.c.........
+.OPvQO...OOOOO..
+..ORO...OXXPPPO.
+...O....OXPvPPO.
+........OPvvvFO.
+........OPvPPFO.
+.OOOOO..OPPvvFO.
+OXXPPPO.OQQQQRO.
+OXPvPPO..OOOOO..
+OPvPvFO.........
+OPvvvFO..c......
+OPvPvFO...cc....
+OQQQQRO.........
+.OOOOO..........
