@@ -1,0 +1,33 @@
+# Letter capsule 6 of 7: open: three letters leap out
+SIZE 16 20
+A=#2e222f
+B=#45293f
+C=#6b3e75
+D=#905ea9
+E=#9e4539
+F=#a884f3
+G=#eaaded
+H=#f79617
+I=#f9c22b
+J=#fbff86
+K=#ffffff
+.......GG.......
+......G..F......
+......F..F......
+..GG...FF.......
+.G..F........GG.
+.F..F.......G..F
+..FF........F..F
+.............FF.
+...AAAAAAAAAA...
+..AIFFFFFFFFGA..
+.AJIFGKGGGGDGA..
+AIIHDCGGFDCGGA..
+AIIHDGCCCFCCKA..
+AHHEDGCKCFCCKA..
+AHHECFCCCBBBKA..
+AEEEGBFFBCBBGA..
+.AEEBCDBCCBBGA..
+..AEDCBCCBBBGA..
+...AAAAAAAAAA...
+................

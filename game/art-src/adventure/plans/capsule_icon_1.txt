@@ -1,0 +1,24 @@
+# Letter capsule icon (Item book, Capsule pouch)
+SIZE 12 12
+A=#2e222f
+B=#45293f
+C=#6b3e75
+D=#905ea9
+E=#9e4539
+F=#a884f3
+G=#eaaded
+H=#f79617
+I=#f9c22b
+J=#ffffff
+............
+............
+............
+..AAAAAAAA..
+.AIGJGGFFHA.
+AIHFFGFCDEHA
+AIHDGJFCCEHA
+AHECDFDCCEEA
+AEECBCCBBEEA
+.AEBCCBBBEA.
+..AAAAAAAA..
+............
