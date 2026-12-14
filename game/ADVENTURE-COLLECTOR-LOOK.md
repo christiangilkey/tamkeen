@@ -1,4 +1,4 @@
-# The Word Collector's look, in stages (plan, 2026-12-13)
+# The Word Collector: his look in stages, and the skins won from him (plan, 2026-12-13)
 
 The owner chose it on 2026-12-13 ("A: the Word Collector's looks. The final boss gets a proper look that changes as you
 get further in"). Behind the prototype flag **`adv_collector_look`** (`released: false`) until he says to release it.
@@ -66,3 +66,47 @@ glimpses. About 15 strips in all: a large art job.
 3. **The glimpses** (engine + draw) with tests and a picture at 390 px. Medium.
 4. **Art arrives** from the asset chat in the order above; each strip checked in game at 390 px.
 5. **Decision pictures and films for the owner**, then release on his say-so (CHANGELOG, whatis-special, flag).
+
+---
+
+# Part 2: the Collector's skins (the owner, 2026-12-13: "Both")
+
+The prizes for beating him (plan section 8): looks for the player's own creatures, cosmetic only, never sold, never
+a rank. Behind the prototype flag **`adv_collector_skins`** (`released: false`), separate from `adv_collector_look`.
+
+## 6. How they work
+- **They are colourings**, like the feat colourings (data.js VARIANTS, drawn by forms.js), so they already show
+  everywhere a creature is drawn: habitat, battles, portraits, friends' screens. A friend on an older app version
+  sees the usual colours (remote.js keeps only colourings it knows), which is safe.
+- **Five:** `inkbound` Inkbound, `jarlight` Jarlight, `unwritten` Unwritten, `fogwalker` Fogwalker, `sealed` Collector's
+  seal (plan section 8 has each look).
+- **Won:** the first win over the Collector lets the player choose one of the five; each later win gives one not yet
+  won, picked at random. Once all five are won, wins give nothing new for now (colour variants of the five come later,
+  if the owner wants them).
+- **Kept:** in the Item book's saved state (advbook.js `state.adventure`, which already counts `wins` and syncs by
+  taking the most of each count): a new `skins` list, joined across devices as the union. The items team owns
+  advbook.js, so that piece is theirs or done with their go.
+- **Worn:** in the creature's colourings list, as today (variantOptions: a skin is open once won). **Decision for the
+  owner (S1):** A, a won skin can be worn by any of the player's creatures (my pick: the prize is the player's, and
+  it's simple); B, only by the creature that led the run that won it (like the feat colourings, which belong to one
+  creature).
+- **No rank:** the gym looks score (gymlooks.js COLOURING_RANK) gives an unknown colouring the top mark, 3. The skins
+  get an explicit entry so they don't silently count as "rarest" in anything compared between players.
+
+## 7. Art for the skins (asset chat)
+The owner wants each skin drawn in Aseprite and shown to him before it's built (plan section 8). So:
+1. **Reference sheets**, one per skin: one existing creature (the same one for all five, e.g. a Juvenile) in that
+   skin, 4-6 frames of its movement, on Resurrect 64. These go to the owner as a decision picture.
+2. **Icons**: `icon/form_<id>.png`, 16 x 16, one per skin, like the other colourings' icons (data.js loads them).
+3. Then the looks are written as forms.js code (pixels in, pixels out, tested), matching the sheets: the body look,
+   the outline or pattern drawn once per pose, and the movement drawn each frame (drifting letters, a pulsing glow,
+   lines writing themselves, mist trailing, the seal). The asset chat decides whether it writes that code itself or
+   gives exact colours and timings for the engine lead to write.
+
+## 8. Steps (skins)
+1. Brief to the asset chat (sections 6-7); decision picture S1 to the owner.
+2. Reference sheets drawn → the owner picks or changes them.
+3. Code: VARIANTS rows with `collector: true` hidden unless `feature("adv_collector_skins")`; variantOptions; the
+   `skins` list in the book (items team); the choose-one screen after the first win (adventure-ui.js, areas team's
+   go); forms.js looks; tests (won, joined across devices, worn, hidden with the flag off).
+4. Films for the owner; release on his say-so.
