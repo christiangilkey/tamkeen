@@ -48,7 +48,10 @@ test("the X asks first (Carry on highlighted), and leaving pays nothing and cost
   // no reward, no result told to a friend, no skill lost: none of what the end of a battle does
   for (const paid of ["finishBattle", "reportBattle", "announce", "battleResult", "answer("]) assert.ok(!leave.includes(paid), `leaving never calls ${paid}`);
   assert.match(leave, /if \(b\.over\) \{ if \(\$\("\.lb-end"\)\.innerHTML\) close\(\); return; \}/, "after the end card is paid, the X is Done; never before it");
-  assert.match(leave, /if \(quizShown\) return;/, "a question on screen isn't cut short (its word isn't marked wrong)");
+  // with a question on screen too (the owner, v0.94.0: the X took "4 to 5" taps in a busy fight): the question is hidden
+  // and its seconds stop while the box is up, and leaving never answers it (its word isn't marked wrong): exitquiz.test.mjs
+  assert.doesNotMatch(leave, /if \(quizShown\) return;/);
+  assert.match(leave, /hideQuiz\(\)/);
   // the box: Leave as a plain button, Carry on the highlighted one that has the focus
   const box = body("pauseBox");
   assert.match(box, /<button type="button" class="ghost">Leave the battle<\/button><button type="button" class="primary">Carry on<\/button>/);

@@ -2051,7 +2051,7 @@ export function runLiveBattle(setup, vocab) {
     for (const i of wrong) { quizButtons[i].disabled = true; quizButtons[i].classList.add("out"); }
   }
   function choose(i) {
-    if (!b.quiz || !quizShown || quizButtons[i]?.disabled) return;
+    if (!b.quiz || !quizShown || quizButtons[i]?.disabled || paused()) return; // (not under the pause or leave box: the question is hidden there)
     settle(E.answer(b, i), i);
   }
   /** The question is over (answered, or out of time): show how it went, then carry on. */
@@ -2584,11 +2584,22 @@ export function runLiveBattle(setup, vocab) {
     let on = true;
     return () => { if (on) { on = false; pausedBy--; } };
   };
+  /** A question on screen goes out of sight while a box holds the battle (its seconds stop with the battle: the
+   *  owner, v0.94.0, "Sometimes the X button doesn't bring up the menu to leave. It can take like 4 to 5 times"; it
+   *  used to do nothing while a question was up, and in a busy Adventure fight one nearly always is). Out of sight, so
+   *  the box is no time to study it; Carry on brings it back with the seconds it had. Returns: put it back. */
+  function hideQuiz() {
+    const box = quizShown ? $(".lb-quiz") : null;
+    if (!box) return () => {};
+    box.style.visibility = "hidden";
+    return () => { box.style.visibility = ""; };
+  }
   async function pause(help = false) {
-    if (b.over || closed || pausedBy || b.quiz) return; // (a question can't be paused: its seconds are the point)
-    if (NET) { if (!help) leave(); return; } // (a battle against a person can't be paused: Escape asks about leaving)
+    if (b.over || closed || pausedBy) return;
+    if (NET && !ADV) { if (!help) leave(); return; } // (a battle against a person can't be paused: Escape asks about leaving; an Adventure run is one person's and can)
     pausedBy++;
     held.clear();
+    const unhide = hideQuiz();
     const within = b.quizS === 5 ? t("Use a move with its button: a question about one of your words comes up and the battle waits. Answer within 5 seconds or the move fails.")
       : t("Use a move with its button: a question about one of your words comes up and the battle waits. Answer within {0} seconds or the move fails.", String(b.quizS));
     const race = RACING ? ` ${t("Your rival answers too: if it is right first, your attack does half damage. When it attacks, a question comes up for you: answer right before it to take half damage.")}` : "";
@@ -2596,9 +2607,10 @@ export function runLiveBattle(setup, vocab) {
       : AIMING
       ? `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or drag on the arena with one finger.")} ${within} ${t("After a right answer the battle waits a moment more while you aim: click or tap where the move should go (or point the right stick and press a button). Before that, the mouse, a second finger or the right stick aims; with no aim it goes at the rival.")} ${t("The ground matters: look under your creature to see what it does.")}`
       : `${t("Walk with the left stick, the D-pad, W A S D or the arrow keys, or click or drag on the arena.")} ${within} ${t("The ground matters: look under your creature to see what it does.")}`;
-    const leave = await pauseBox(help ? t("How to play") : t("Paused"), text);
+    const go = await pauseBox(help ? t("How to play") : t("Paused"), text); // (not named leave: that is the X's function, called above)
     pausedBy--;
-    if (!leave || closed) return;
+    unhide();
+    if (!go || closed) return;
     saveGame(); // (the answers so far still count)
     close();
   }
@@ -2622,19 +2634,22 @@ export function runLiveBattle(setup, vocab) {
   // ----- leaving (the X in the corner; the phone's back gesture presses it, gamepad.js closeTopBox) -----
   // It asks first, with Carry on highlighted, and leaving ends the fight as "Leave the battle" in the pause box always
   // has: no reward and nothing lost (the answers given so far still count for their words). On the end card it is
-  // Done (the result was paid as the card came up). Not while a question is on screen: it covers the X, can't be
-  // paused, and leaving mustn't mark its word wrong; nor in the moment between the last hit and the end card.
+  // Done (the result was paid as the card came up). With a question on screen too (one tap, always: the owner, v0.94.0):
+  // the battle and the question's seconds stop, the question goes out of sight (hideQuiz), and leaving leaves its word
+  // unmarked; not in the moment between the last hit and the end card.
   async function leave() {
     if (closed || pausedBy) return;
     if (b.over) { if ($(".lb-end").innerHTML) close(); return; }
-    if (quizShown) return; // (a question waiting to come up never does if the player leaves: nothing is marked)
-    if (!NET || ADV) pausedBy++; // (against a person the battle carries on while the box is up)
+    const holds = !NET || ADV; // (against a person the battle carries on while the box is up, the question in sight)
+    if (holds) pausedBy++;
     held.clear();
+    const unhide = holds ? hideQuiz() : () => {};
     const go = ADV ? await pauseBox(t("Leave the run?"), t("The run ends here. The Item book keeps what you found, and the cards you answered still count for your words."))
       : RAID ? await pauseBox(t("Leave the raid?"), t("The others fight on without you. The answers you gave still count for your words."))
       : NET ? await pauseBox(t("Leave the battle?"), t("Leaving a ranked battle counts as a loss. The answers you gave still count for your words."))
       : await pauseBox(t("Leave the battle?"), t("The battle ends here, with no reward and nothing lost. The answers you gave still count for your words."));
-    if (!NET || ADV) pausedBy--;
+    if (holds) pausedBy--;
+    unhide();
     if (NET && go && !closed && !b.over) NET.quit(); // (ranked: leaving is a loss, told to the other player and the server)
     if (!go || closed) return;
     saveGame();
