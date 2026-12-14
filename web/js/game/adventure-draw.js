@@ -16,6 +16,8 @@ import { POP_S } from "./advbattle.js";
 import { hazardDrawer } from "./advhazards-draw.js";
 import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
 import { seen as chestSeen } from "./advchests.js";
+import { FLY, familyOf, fxFile } from "./advfoefx.js";
+import { feature } from "../prototype.js";
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
@@ -27,6 +29,7 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 /** The drawing helpers, made once per battle screen: `ctx` its canvas, `want(file)` its picture loader (null until in),
  * `bossFrame(view, now)` its raid boss picture (for the guardian). */
 export function advDrawer({ ctx, want, bossFrame, foes = null }) {
+  const FOE_FX = feature("adv_foe_fx"); // each foe attack's own effect (advfoefx.js)
   let shieldSince = null; // when this screen first drew the shield up (its rise plays from then)
   const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
   const strip = (file) => { const img = want(file); return img ? { img, n: Math.max(1, Math.round(img.width / img.height)), size: img.height } : null; };
@@ -186,6 +189,13 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     }
     for (const z of v.zones || []) { // a foe's orb: a glowing ball in its element's colour, drifting after the creature
       if (z.kind !== "orb" || z.waiting) continue;
+      const fam = FOE_FX ? familyOf(z.move) : null, fly = fam && FLY.has(fam) ? strip(fxFile(fam, "fly")) : null; // its own flying shot, once drawn (advfoefx.js)
+      if (fly) {
+        const k = Math.floor(now / 90) % fly.n;
+        ctx.drawImage(fly.img, k * fly.size, 0, fly.size, fly.size, Math.round(z.x - fly.size / 2), Math.round(z.y - fly.size / 2), fly.size, fly.size);
+        if (!z.landed) { ctx.strokeStyle = rgba(R64.red, 0.8); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); ctx.stroke(); } // (still arming)
+        continue;
+      }
       const col = ELEMENT[z.element] || R64.violet, pulse = 0.5 + 0.5 * Math.sin(now / 90);
       const x = Math.round(z.x), y = Math.round(z.y);
       ctx.fillStyle = rgba(col, 0.25 + 0.15 * pulse);

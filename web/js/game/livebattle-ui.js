@@ -27,6 +27,7 @@ import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
+import { FX_PLAY as FOE_FX_PLAY, familyOf, fxFile, fxSpots } from "./advfoefx.js";
 import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
 import { answerPart } from "./answersay.js";
@@ -103,6 +104,7 @@ const FX_INFO = {
   burrow: { ms: [70, 80, 90, 110], at: [0.5, 0.75] },
   bosshit: { ms: [60, 70, 80, 90, 100, 110, 120, 130], at: [0.5, 0.6] }, // a raid boss move's own hit (raid.js BOSS_FX)
   bossland: { ms: [70, 70, 80, 90, 100, 110, 120, 130], at: [0.5, 0.75] }, // ...and where it lands
+  ...FOE_FX_PLAY, // an Adventure foe move's own landing, hit and flying shot (advfoefx.js, prototype "adv_foe_fx")
 };
 const STRIKE_FALL = 0.13; // seconds a strike from above takes to fall: it starts this long before its area lands
 const SKY = 70;           // px a sky dive rises
@@ -136,6 +138,7 @@ const wordLoops = (() => {
     return loops;
   };
 })();
+const FOE_FX = feature("adv_foe_fx"); // each Adventure foe attack's own effect, not the dusk burst (advfoefx.js)
 const VARIETY = feature("move_variety"); // the more kinds of attack, and areas shown by their art (a prototype)
 /** Which frame of an effect shows `ms` after it started (frames from..to of its strip), or -1 once a "once" effect is over. */
 function frameAt(info, frames, ms, from = 0, to = frames - 1) {
@@ -888,6 +891,7 @@ export function runLiveBattle(setup, vocab) {
     for (let i = effects.length - 1; i >= 0; i--) {
       const e = effects[i];
       e.t += dt;
+      if (e.t < 0) continue; // (waiting its turn: a foe effect's burst racing along a line)
       const info = FX_INFO[e.kind] || FX_INFO.impact;
       const [from, to] = e.range || [0, e.frames - 1];
       const k = frameAt({ ...info, loop: false }, e.frames, e.t * 1000, Math.min(from, e.frames - 1), Math.min(to, e.frames - 1));
@@ -1404,7 +1408,7 @@ export function runLiveBattle(setup, vocab) {
       ctx.fillStyle = rgba(warn ? look.fill : look.hi, a);
       ctx.fill("nonzero"); // (crossing parts join: every part is drawn the same way round, holes the other way)
       const marks = warn ? bossArt(z.move, "mark") : null;
-      if (warn) { bossArt(z.move, "land"); bossArt(z.move, "hit"); } // fetched while it warns, so the first strike isn't missed
+      if (warn) { bossArt(z.move, "land"); bossArt(z.move, "hit"); foeArt(z.move, "land"); foeArt(z.move, "hit"); } // fetched while it warns, so the first strike isn't missed
       if (marks) { // the move's own marks, on a grid fixed to the ground so they don't swim, inside the shape only
         ctx.save();
         ctx.clip("nonzero");
@@ -1434,6 +1438,9 @@ export function runLiveBattle(setup, vocab) {
   }
   const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
   /** A move's own art (raid.js BOSS_FX lists what is drawn; nothing else is asked for): its strip and frame count. */
+  /** An Adventure foe move's family strip (advfoefx.js), once drawn; asked for only when first needed (a strip not drawn
+   * yet must not hold the arena's first picture back). */
+  const foeArt = (move, part) => { const fam = ADV && FOE_FX ? familyOf(move) : null; const img = fam && want(fxFile(fam, part)); return img ? { img, frames: Math.max(1, Math.round(img.width / img.height)) } : null; };
   const bossArt = (move, part) => { const n = BOSS_FX[move] && BOSS_FX[move][part]; if (!n) return null; const img = want(`boss/fx/${move}_${part}.png`); return img ? { img, frames: n } : null; };
   /** The part of the ground a zone can cover, cut to what is on screen. */
   function zoneBox(z, view) {
@@ -2153,7 +2160,9 @@ export function runLiveBattle(setup, vocab) {
         case "hit": {
           if (ev.shielded) { play("guard", null, x, y - BODY_UP, { range: [4, 5] }); float(t("The fog shields it"), x, y - 60, "weak"); break; }
           const own = isBossMove(ev.move) ? bossArt(ev.move, "hit") : null; // a boss move's own hit (decision 84 A)
+          const foeHit = !own && ev.target === "me" ? foeArt(ev.move, "hit") : null; // an Adventure foe's own hit (advfoefx.js)
           if (own) effects.push({ ...own, kind: "bosshit", x, y: y - BODY_UP, t: 0 });
+          else if (foeHit) effects.push({ ...foeHit, kind: "foehit", x, y: y - BODY_UP, t: 0 });
           else play("impact", ev.element, x, y - BODY_UP);
           numbers.push({ text: `-${ev.dmg}`, x, y: y - 44, t: 0, color: ev.mult > 1 ? "#ffd54a" : ev.mult < 1 ? "#a9b8d6" : "#ffffff" });
           if (ev.guarded) play("guard", null, x, y - BODY_UP, { range: [4, 5] }); // the bubble breaks
@@ -2253,7 +2262,9 @@ export function runLiveBattle(setup, vocab) {
         case "boss-move": sfx("surprise"); break; // (no banner: the boss's moves go unnamed; its red marks are the warning)
         case "zone": { // where a boss move lands: its own art once drawn; a pattern's flash is its landing (drawZones)
           const m = bossMove(ev.move) || {}, land = bossArt(ev.move, "land");
+          const foeLand = land ? null : foeArt(ev.move, "land"); // an Adventure foe's own burst, spread over its shape (advfoefx.js)
           if (land) effects.push({ ...land, kind: "bossland", x, y, t: 0 });
+          else if (foeLand) { const z = (v.zones || []).find((o) => o.id === ev.id) || { kind: "circle", x, y, r: 0 }; for (const sp of fxSpots(z)) effects.push({ ...foeLand, kind: "foeland", x: sp.x, y: sp.y, t: -sp.delay }); }
           else if (!m.pattern) play("burst", m.element || "dusk", x, y);
           shake = Math.max(shake, m.pattern ? 0.16 : 0.12);
           break;
