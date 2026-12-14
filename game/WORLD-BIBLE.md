@@ -191,7 +191,7 @@ closed from the sound alone.
     harbour-master's house opens.
   - **The *Little Gull***: the wreck on the flats. Inside, a story page (if W6 is picked): Lou's log, last entry
     the night of the fog.
-- **Ties.** The cove's tower stands across the water. **Once the player has lit it in the village (1,000 words),
+- **Ties.** The cove's tower stands across the water. **Once the player has lit it in the village (2,000 words, the Lantern Tower chapter),
   its beam sweeps across this area's sky every 12 s**, a picture only, no strength (section 8). The Wayfarers'
   caravan first left from the Old Harbour.
 - **Fishing change (Lantern bay).** Its lighthouse is drawn **lit every night today, whatever the chapter**
@@ -408,7 +408,7 @@ closed from the sound alone.
 - **Ties.** Tuck's arc (7.3); Fen used to travel with them.
 
 ### 4.12 The Lost Steps (hidden): "the road beyond the Overlook"
-- **What it is.** Not the North Road steps (those are found in the village at 2,000 words). These are the **old
+- **What it is.** Not the North Road steps (those are found in the village at 1,000 words). These are the **old
   pilgrim steps that go on past the Overlook**, up into snow, toward the hills the fog came over. Their sealed door
   turns up in runs once the player knows 1,000 words (the owner, 2026-12-13; 12.9).
 - **History.** Muffles climbed them to a **washing shrine** where travellers rinsed words that had gone muddled.
@@ -711,7 +711,7 @@ Simple English, like every Muffle line.
 - Lune: "Race you to the well! I win!" → "Race you to the fountain! I win!"
 - Oro: "The Word Collector... where is he now? Who knows?" → add `before adv seen-archive`, so the new line above
   takes over once the player has been to the Archive.
-- Nell: "Look. The tower. Still dark." → add `under 1000`, so she stops saying it once the tower is lit.
+- Nell: "Look. The tower. Still dark." → add `under 2000` (the Lantern Tower chapter, at 2,000 since 2026-12-13), so she stops saying it once the tower is lit.
 - HANDOFF: the canon's "the Word Collector does not appear in the game" → "appears only in Adventure's Archive".
 - Who Lou is: Kip says "Grandpa says the fog still hides the old steps". This file makes **Lou Kip's grandpa** (and Mae
   Lou's daughter), which needs no line changed, only the arc in 7.3.
@@ -901,11 +901,14 @@ with it off the village speaks as today.
 The Glyph chapters already change the village. They should change Adventure too, so known words make the whole
 world brighter:
 - **500 words, Songs Return:** songbirds in the tier-1 areas; at the Quiet Market, Fen's lute joins Lark's song.
-- **1,000, The Lantern Tower:** the tower's beam sweeps Lantern bay shore's sky; tide jellies glow brighter.
+- **1,000, The North Road** (moved from 2,000 by the owner, 2026-12-13, so the village's steps come before the Lost
+  Steps, which open at the same count): the Overlook's telescope gains views: after finding the Lost Steps, it shows
+  them winding into the snow; after first beating the Collector, a faint purple glow on the far horizon: the Archive.
+  (Today the telescope shows only the sea, a boat and roofs, though the lore outline promised "where the fog came
+  from".)
 - **1,500, The Story Circle:** Oro's Adventure stories (7.2) can be told.
-- **2,000, The North Road:** the Overlook's telescope gains views: after finding the Lost Steps, it shows them winding
-  into the snow; after first beating the Collector, a faint purple glow on the far horizon: the Archive. (Today the
-  telescope shows only the sea, a boat and roofs, though the lore outline promised "where the fog came from".)
+- **2,000, The Lantern Tower** (moved from 1,000 the same day): the tower's beam sweeps Lantern bay shore's sky; tide
+  jellies glow brighter.
 - **3,000, The Glyph Awakens:** the Collector's line changes (section 6); every Waystone the player wakes shines a
   moment longer.
 
@@ -964,7 +967,7 @@ Each has options and a pick; one decision picture each, in the main chat's notes
   other half). **Pick C**: four different motives, and it settles the raid text's "sealed in a bottle" against the
   plan's "jar-keepers".
 - **W4. How far to change the fishing spots.** **The owner (2026-12-11): A.**
-  A: keep names and fish; add the lore pieces (dark lighthouse until 1,000 words, lost-thing catches, changes after
+  A: keep names and fish; add the lore pieces (dark lighthouse until the Lantern Tower chapter (1,000 words then, 2,000 since 2026-12-13), lost-thing catches, changes after
   Adventure wins). B: rebuild each spot as the edge of its Adventure area, renaming ponds and fish to fit. C: leave
   fishing as it is. **Pick A**: the spots get story and change with the player, and nothing fishing players know
   is taken away.
@@ -990,7 +993,7 @@ Each has options and a pick; one decision picture each, in the main chat's notes
 ## 11. Build order (when the owner says go; all prototypes behind `feature()`)
 1. The `adv <flag>` conditions in the Muffle line code, Adventure setting the flags, the lines of 7.2 through the
    usual Muffle line sync (18 languages), the line fixes in 7.2, and the HANDOFF canon line.
-2. The fishing fixes of W4 A: Lantern bay's lighthouse dark until 1,000 words; then the lost-thing catches.
+2. The fishing fixes of W4 A: Lantern bay's lighthouse dark until the Lantern Tower chapter (2,000 words); then the lost-thing catches.
 3. Items in waves with each area: each new area brings its 3 locals and about 12 new items (with their Item book
    notes, translated).
 4. Story pages (W6), with the secrets they sit in.
@@ -1223,7 +1226,7 @@ Talking to Lark sets the flag `lark` (Tuck's arc, 7.3). Art: Hollin, Lark and Wi
 to the asset chat.
 
 ### 12.9 The Lost Steps
-**What they are.** Not the North Road steps (the village opens those at 2,000 words). These are the old **pilgrim
+**What they are.** Not the North Road steps (the village opens those at 1,000 words). These are the old **pilgrim
 steps** that go on past the Overlook, up into the snow, toward the hills the fog came over. At the top is the
 **washing shrine**: a stone basin fed by a thread of Wellspring water that has run all the way up inside the hill.
 Long ago Muffles climbed here with words gone muddled (a name said wrong for years, a song half forgotten) and said
@@ -1240,9 +1243,10 @@ far hills toward Frostbell pass, the way the Collector came. The Overlook's tele
 **Their lines** (the app's language): arriving, "The road beyond the Overlook. Wisps sit on every step." At the
 shrine: "The shrine's water still runs clear. Wash one fog-touched thing." After washing: "The fog lets go of it."
 The clock stops here, as at the Quiet Market. **The Lost Steps' sealed door only turns up in a run once the player
-knows 1,000 words** (the owner, 2026-12-13: A, "but at 1,000 words instead of 2,000"). So a player can find the old
-road before the village opens its own North Road steps at 2,000. That's no contradiction: the pilgrim steps were always
-there past the Overlook; the village's steps are just the easy way up, and from 2,000 the telescope shows them.
+knows 1,000 words** (the owner, 2026-12-13: A, "but at 1,000 words instead of 2,000"). The same day he moved the
+village's North Road chapter to 1,000 too (and the Lantern Tower to 2,000), so the story reads in order: the village
+opens its own steps up to the Overlook, the telescope there shows the old road going on into the snow, and from the
+next run its sealed door can turn up. Oro hints at them from 1,000 words until they're found (square-96).
 
 ### 12.10 Lines the items team should check with us
 The items team writes its own Item book notes (5.2-5.7) and checks them with the lore team. Rules for a note: one line;

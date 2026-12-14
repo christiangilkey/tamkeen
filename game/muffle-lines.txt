@@ -190,8 +190,8 @@
 [Nell | pier | morning | fishing off the pier] "Calm. Good fish today."  #pier-9
 [Nell | pier | day | waiting for a bite] "Hm. Wait. Big fish."  #pier-10
 [Nell | pier | evening | fishing at sunset] "The sun is low. The fish come up."  #pier-11
-[Nell | pier | night, under 1000 | watching the dark tower] "Look. The tower. Still dark."  #pier-12
-[Nell | pier | under 1000 | looking at the dark tower] "Purple wisps by the tower. The fog is still there."  #pier-13
+[Nell | pier | night, under 2000 | watching the dark tower] "Look. The tower. Still dark."  #pier-12
+[Nell | pier | under 2000 | looking at the dark tower] "Purple wisps by the tower. The fog is still there."  #pier-13
 [Nell | pier | voices | on the pier] "Hm. The sea is calm today."  #pier-14
 [Nell | pier | voices, morning | casting her line] "Many fish in the morning. Few at noon."  #pier-15
 [Nell | pier | voices | pointing at the water] "Hm. A big fish. There."  #pier-16
@@ -214,7 +214,7 @@
 [Kip | square | day | walking about the square] "What is this? Can I see? Why?"  #square-8
 [Kip | square | evening | drawing a map] "Where does the North Road go? Do you know?"  #square-9
 [Kip | square | night | out late] "I can't sleep. The stars are too big!"  #square-10
-[Kip | square | under 2000 | drawing a map] "Grandpa says the fog still hides the old steps. I'll find them!"  #square-32
+[Kip | square | under 1000 | drawing a map] "Grandpa says the fog still hides the old steps. I'll find them!"  #square-32
 [Kip | square | voices | running about] "Where do you live? I live here! With Mum and Grandpa!"  #square-35
 [Kip | square | voices | drawing a map] "I'm making a map of everywhere! Even the fog!"  #square-36
 [Kip | square | voices, afternoon | swinging a stick] "When I'm big, I will beat the Word Collector! Pow!"  #square-37
@@ -230,7 +230,7 @@
 [Mae | square | day | knitting as she walks] "Wear a scarf! It is cold. Is it cold?"  #square-12
 [Mae | square | evening | calling her family home] "Kip! Time to come home!"  #square-13
 [Mae | square | festival | running the festival] "The table here, the lanterns there. Go, go!"  #square-14
-[Mae | square | under 2000 | keeping an eye on everyone] "Don't go near the purple wisps! Well... not alone."  #square-33
+[Mae | square | under 1000 | keeping an eye on everyone] "Don't go near the purple wisps! Well... not alone."  #square-33
 [Mae | square | voices, morning | bustling about the square] "Good morning, my friend! Did you sleep? Did you eat?"  #square-40
 [Mae | square | voices | knitting] "The night of the fog, I walked home saying Kip's name. Kip. Kip."  #square-41
 [Mae | square | voices | keeping an eye on everyone] "Nobody else gets lost. Not one. Do you hear me?"  #square-42
@@ -356,8 +356,8 @@
 [any cove Muffle | cove | any | about the cove] "Welcome to the cove! Mind the sand."  #cove-1
 [any cove Muffle | cove | any | about the cove] "The sea is blue and the boats are red."  #cove-2
 [any cove Muffle | cove | morning | about the cove] "The sea smells good in the morning."  #cove-3
-[any cove Muffle | cove | under 1000 | looking at the dark lighthouse] "The light went out the night of the fog."  #cove-4
-[any cove Muffle | cove | words 1000 | looking at the lighthouse] "The light is back! The fog stays far away now."  #cove-5
+[any cove Muffle | cove | under 2000 | looking at the dark lighthouse] "The light went out the night of the fog."  #cove-4
+[any cove Muffle | cove | words 2000 | looking at the lighthouse] "The light is back! The fog stays far away now."  #cove-5
 
 ## Cove: Ebb
 [Ebb | cove, lighthouse rock | any | by the lighthouse door] "Hm. You lit my tower. Thank you."  #cove-6
@@ -377,10 +377,10 @@
 [Dory | cove, by the boathouse | day | hammering] "Tap, tap, tap! One more board."  #cove-14
 [Dory | cove, by the boathouse | afternoon | measuring a board] "This board is long. That board is short."  #cove-15
 [Dory | cove, by the boathouse | evening | putting the tools away] "Tools in the box. Boat on the sand. Good night!"  #cove-16
-[Dory | cove, by the boathouse | under 1000 | building] "My boat will go to the tower. One day!"  #cove-17
-[Dory | cove, by the boathouse | words 1000 | building] "Now the light is on, I can sail at night!"  #cove-18
+[Dory | cove, by the boathouse | under 2000 | building] "My boat will go to the tower. One day!"  #cove-17
+[Dory | cove, by the boathouse | words 2000 | building] "Now the light is on, I can sail at night!"  #cove-18
 [Dory | cove, by the boathouse | voices | painting a boat] "The sea is blue and my boats are red. One, two, three red boats!"  #cove-35
-[Dory | cove, by the boathouse | voices, under 1000 | looking at the dark lighthouse] "The light went out the night of the fog. No boats at night since."  #cove-36
+[Dory | cove, by the boathouse | voices, under 2000 | looking at the dark lighthouse] "The light went out the night of the fog. No boats at night since."  #cove-36
 [Dory | cove, by the boathouse | voices | planing a board] "I learned on the old harbour's boats. Big boats! Now, small ones."  #cove-37
 [Dory | cove, by the boathouse | voices | checking a boat for leaks] "Fog? I'm not scared of fog. A leaky boat, yes!"  #cove-38
 [Dory | cove, by the boathouse | adv seen-shore | at the boatyard] "The old harbour! One day my boat goes there. Tap, tap!"  #cove-46
@@ -420,8 +420,8 @@
 [Gus | cove, the inlet sand | evening | packing up his line] "The tide is coming in. Time to go home."  #cove-55
 [Gus | cove, the inlet sand | any | looking at Dory's boathouse] "Dory makes the boats. I like the sand."  #cove-56
 [Gus | cove, the inlet sand | any | shooing a gull] "The sea is calm. The gulls are not."  #cove-57
-[Gus | cove, the inlet sand | under 1000 | looking at the dark lighthouse] "No light on the rocks at night. I fish by day only."  #cove-58
-[Gus | cove, the inlet sand | words 1000 | looking at the lit lighthouse] "The light is back! Now I can fish at night too."  #cove-59
+[Gus | cove, the inlet sand | under 2000 | looking at the dark lighthouse] "No light on the rocks at night. I fish by day only."  #cove-58
+[Gus | cove, the inlet sand | words 2000 | looking at the lit lighthouse] "The light is back! Now I can fish at night too."  #cove-59
 
 ## Cove: Hettie
 [Hettie | cove, the lanes | morning | setting off with her basket] "To the well, then the mill. Busy, busy!"  #cove-60
