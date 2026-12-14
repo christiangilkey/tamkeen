@@ -32,6 +32,9 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
  * `bossFrame(view, now)` its raid boss picture (for the guardian). */
 export function advDrawer({ ctx, want, bossFrame, foes = null }) {
   const FOE_FX = feature("adv_foe_fx"); // each foe attack's own effect (advfoefx.js)
+  const LOOK = feature("adv_collector_look"); // a guardian's look changes with its act (the Word Collector's, first)
+  const actSeen = new Map(); // guardian id -> {n: the act last drawn, at: when it began on this screen}
+  const CHANGE_MS = 720; // (a change strip: 6 frames of 120 ms)
   let shieldSince = null; // when this screen first drew the shield up (its rise plays from then)
   const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
   const strip = (file) => { const img = want(file); return img ? { img, n: Math.max(1, Math.round(img.width / img.height)), size: img.height } : null; };
@@ -377,7 +380,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     ctx.fillRect(-Math.round(w * 0.15), -h - 2, 2, 2);
   }
   function guardian(f, now, v) {
-    const fr = bossFrame({ id: f.boss, fainted: f.leaving, act: f.act, hurt: f.hurt }, now);
+    const fr = actFrame(f, now) || bossFrame({ id: f.boss, fainted: f.leaving, act: f.act, hurt: f.hurt }, now);
     const x = Math.round(f.x), y = Math.round(f.y);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
     shadow(x, y, 30, 8);
@@ -392,6 +395,21 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     const tall = fr ? fr.size : standInGuardian(f, now);
     if (!f.leaving) bar(x, y - tall + 2, f, R64.red, 40);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - tall - 6);
+  }
+  /** A guardian's own look for the act it is in (prototype adv_collector_look; game/ADVENTURE-COLLECTOR-LOOK.md): from
+   * its second act on, `boss/<id>/act<n>/<anim>.png`, and as the act begins its `change<n>.png` plays once. Null (the
+   * usual picture is drawn) with the flag off, in its first act, while leaving (the flee is the usual faint strip), or
+   * until that act is drawn. */
+  function actFrame(f, now) {
+    if (!LOOK || !f.boss || f.leaving) return null;
+    const n = (f.stage || 0) + 1;
+    const seen = actSeen.get(f.id);
+    if (!seen || seen.n !== n) actSeen.set(f.id, { n, at: seen ? now : -1e9 }); // (no change strip for the act it was first seen in)
+    if (n < 2) return null;
+    const at = actSeen.get(f.id).at;
+    const change = now - at < CHANGE_MS ? strip(`boss/${f.boss}/change${n}.png`) : null;
+    if (change) return { img: change.img, sx: Math.min(change.n - 1, Math.floor(((now - at) / CHANGE_MS) * change.n)) * change.size, size: change.size };
+    return bossFrame({ id: `${f.boss}/act${n}`, fainted: false, act: f.act, hurt: f.hurt }, now);
   }
   /** A guardian with no picture yet (the Word Collector, the Geode warden; any while its picture loads): a tall robed
    * shape in its element's colours with the fog's violet eyes, so the boss is never only a shadow and a health bar.
