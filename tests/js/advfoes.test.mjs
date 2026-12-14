@@ -263,3 +263,17 @@ test("elites: a Grove crown never heals a guardian (no ring beside one; the comm
   foes.shift(); time.t = 5; FM.ELITES.grove.tick({ f, api });
   assert.equal(rings.length, 1, "with no guardian near, the ring is laid as before");
 });
+
+test("a Thornhog's bramble line follows the ground: brambles on soil, a ripple on water, a scuff on stone, nothing on lava", () => {
+  const T = (id) => ({ id, walk: !["lava", "deep_water", "wall"].includes(id), status: id === "shallows" ? "wet" : undefined, burn: id === "lava" ? 0.06 : 0 });
+  const row = ["grass", "shallows", "cobbles", "lava", "wall", "forest_floor"]; // 16 px tiles along x
+  const a = { map: { cols: 6, rows: 1, propTiles: [] }, ground: { terrainAt: (m, x) => T(row[Math.min(5, Math.floor(x / 16))]) } };
+  const marks = AB.brambleMarks(a, 4, 4, 92, 4);
+  const at = (x) => marks[Math.round((x - 4) / 88 * (marks.length - 1))];
+  assert.equal(at(8), "b"); assert.equal(at(24), "w"); assert.equal(at(40), "s"); assert.equal(at(56), "-"); assert.equal(at(72), "-"); assert.equal(at(88), "b");
+  assert.equal(AB.brambleMarks({ map: null, ground: {} }, 0, 0, 30, 0), "bbbbb", "no map: brambles as before");
+  const area = (id) => ({ map: { cols: 6, rows: 1, propTiles: [] }, ground: { terrainAt: () => ({ id, walk: true }) } });
+  assert.equal(AB.brambleMarks(area("peat"), 0, 0, 7, 0)[0], "b", "an area's mud (peat) is soil");
+  assert.equal(AB.brambleMarks(area("tarn_shallows"), 0, 0, 7, 0)[0], "w", "an area's shallows ripple");
+  assert.equal(AB.brambleMarks(area("slate_shelf"), 0, 0, 7, 0)[0], "s", "an area's rock is scuffed");
+});

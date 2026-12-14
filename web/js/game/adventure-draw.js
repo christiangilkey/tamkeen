@@ -108,11 +108,26 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
       ctx.fillRect(Math.round(p.x - p.r / 3), Math.round(p.y + 1), 3, 1);
     }
     const piece = want("adventure/fx/bramble.png"), wither = want("adventure/fx/bramble_wither.png");
-    for (const b of adv.brambles) { // a Thornhog's roll: a bramble every 7 px, crumbling in its last moments
+    for (const b of adv.brambles) { // a Thornhog's roll: a bramble every 7 px on soil, crumbling in its last moments
       const len = Math.hypot(b.x1 - b.x0, b.y1 - b.y0), n = Math.max(1, Math.floor(len / 7));
       const going = b.until - time < 0.36 ? Math.min(2, Math.floor((0.36 - (b.until - time)) / 0.12)) : -1;
+      const age = time - (b.at ?? -9);
       for (let i = 0; i <= n; i++) {
         const k = i / n, x = Math.round(b.x0 + (b.x1 - b.x0) * k), y = Math.round(b.y0 + (b.y1 - b.y0) * k);
+        const mark = b.marks ? b.marks[i] || "b" : "b"; // (the ground under it, advbattle.js brambleMarks: no bramble on water or stone)
+        if (mark === "-") continue;
+        if (mark === "w") { // water: a ring of ripples where it rolled through, gone in a moment
+          if (age > 1.2) continue;
+          ctx.strokeStyle = rgba(R64.tealPale, 0.6 * (1 - age / 1.2)); ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.ellipse(x, y, 3 + age * 5, (3 + age * 5) * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+          continue;
+        }
+        if (mark === "s") { // stone, floors, sand: a scuff of its spines, fading at the end
+          if (i % 2) continue;
+          ctx.fillStyle = rgba(R64.ink, 0.45 * (going >= 0 ? 0.5 : 1));
+          ctx.fillRect(x - 2, y, 2, 1); ctx.fillRect(x + 1, y - 1, 2, 1);
+          continue;
+        }
         if (going >= 0 && wither) { ctx.drawImage(wither, going * 16, 0, 16, 16, x - 8, y - 12, 16, 16); continue; }
         if (piece) { ctx.drawImage(piece, ((i + b.id) % 4) * 16, 0, 16, 16, x - 8, y - 12, 16, 16); continue; }
         ctx.fillStyle = R64.bramble; ctx.fillRect(x - 2, y - 2, 4, 3);

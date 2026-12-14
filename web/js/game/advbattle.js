@@ -30,7 +30,7 @@ import { bossMove } from "./raid.js";
 import { AREA_FOES, FOES, GUARDIANS, foeCost, foeMove, makingShare, rollElite } from "./advfoes.js";
 import * as FM from "./advfoemoves.js";
 import * as IT from "./advitems.js";
-import { AREAS, dressMap, pickVariant } from "./advareas.js";
+import { AREAS, GROUND, dressMap, pickVariant } from "./advareas.js";
 import * as SX from "./advsecrets.js";
 import * as CH from "./advchests.js";
 import * as SD from "./advsealed.js";
@@ -88,6 +88,7 @@ export const MAGNET_R = 56;        // ...and letters this close drift toward the
 export const SEALED_OPEN_S = 1.2;
 export const ROAD_ENTER_S = 0.7;     // s a road's door takes to swallow the player before the area ends through it   // s the sealed door takes to swing open before the area ends through it
 export const TOUCH_R = 30;         // px: a satchel or the Waystone this close can be used
+export const KEEP_REACH = 2;       // once offered, it stays offered till the creature is this many times as far (nearThing)
 export const SATCHELS = 4;
 export const DIZZY_S = 2;
 export const BIG = 1e6;            // the stand-in's health: it never faints; the foes' own health is kept here
@@ -757,7 +758,7 @@ function landed(a, f, z, events) {
   }
   if (mv.after === "roll" && z.kind === "line") {
     const x1 = z.x + z.dx * z.len, y1 = z.y + z.dy * z.len + HIT_UP;
-    a.brambles.push({ id: ++a.seq, foe: f.id, x0: f.x, y0: f.y, x1, y1, until: a.inst.time + 25 });
+    a.brambles.push({ id: ++a.seq, foe: f.id, x0: f.x, y0: f.y, x1, y1, at: a.inst.time, until: a.inst.time + 25, marks: brambleMarks(a, f.x, f.y, x1, y1) });
     if (a.brambles.length > 24) a.brambles.shift();
     f.x = x1; f.y = y1;
     if (!f.fly && !a.ground.canStand(a.map, f.x, f.y, walker(f.type))) { const s = a.ground.safeSpotNear(a.map, f.x, f.y, walker(f.type)); if (s) { f.x = s.x; f.y = s.y; } }
@@ -1083,7 +1084,7 @@ function foeCtx(a, f, extra = {}) {
     attack: (id) => { if (api.canAttack() && moveOf(id)) a.fired.push(...attack(a, f, id)); },
     puddle: (x, y, r, s) => a.puddles.push({ id: ++a.seq, foe: f.id, x, y, r, at: a.inst.time, until: a.inst.time + s }),
     ring: (x, y, r, s, heal) => a.rings.push({ id: ++a.seq, foe: f.id, x, y, r, until: a.inst.time + s, heal, mine: false }),
-    bramble: (x0, y0, x1, y1, s) => { a.brambles.push({ id: ++a.seq, foe: f.id, x0, y0, x1, y1, until: a.inst.time + s }); if (a.brambles.length > 24) a.brambles.shift(); },
+    bramble: (x0, y0, x1, y1, s) => { a.brambles.push({ id: ++a.seq, foe: f.id, x0, y0, x1, y1, at: a.inst.time, until: a.inst.time + s, marks: brambleMarks(a, x0, y0, x1, y1) }); if (a.brambles.length > 24) a.brambles.shift(); },
     moveTo: (x, y, { slide = true } = {}) => { if (slide) f.slide = { x0: f.x, y0: f.y, t: 0 }; f.x = clamp(x, 8, a.width - 8); f.y = clamp(y, 8, a.height - 8); },
     dizzy: (s) => { f.dizzy = Math.max(f.dizzy || 0, s); },
     spawn: (kind, at, { n = 1, elite = null } = {}) => {
@@ -1205,17 +1206,25 @@ export function foeKinds(a) {
 }
 export function nearThing(a) {
   const m = me(a);
-  if (!m || m.fainted || a.over) return null;
+  if (!m || m.fainted || a.over) { if (a) a.nearKeep = null; return null; }
+  const usable = (t) => !(t.secret || t.hidden) // (a secret is opened by beating its guards or finding it; what it hides waits)
+    && !(CH.isChest(t) && (!CH.seen(t) || (t.open && !CH.choosing(t)))) // (a cloaked chest once found; a cart or shrine until chosen from)
+    && !(CH.isPlace(t) && !CH.placeReady(t)) // (a brazier, a Fog altar: inert until their effects are built)
+    && !(t.kind === "waystone" && t.awake)
+    && !((t.kind === "sealed_door" || t.kind === "road") && t.open);
+  const reach = (t) => (t.kind === "sealed_door" || t.kind === "road" ? TOUCH_R + 14 : TOUCH_R); // (a door is wide)
   let best = null;
   for (const t of a.things) {
-    if (t.secret || t.hidden) continue; // (a secret is opened by beating its guards or finding it; what it hides waits)
-    if (CH.isChest(t) && (!CH.seen(t) || (t.open && !CH.choosing(t)))) continue; // (a cloaked chest once found; a cart or shrine until chosen from)
-    if (CH.isPlace(t) && !CH.placeReady(t)) continue; // (a brazier, a Fog altar: inert until their effects are built)
-    if (t.kind === "waystone" && t.awake) continue;
-    if ((t.kind === "sealed_door" || t.kind === "road") && t.open) continue;
+    if (!usable(t)) continue;
     const d = dist(t, m);
-    if (d < (t.kind === "sealed_door" || t.kind === "road" ? TOUCH_R + 14 : TOUCH_R) && (!best || d < dist(best, m))) best = t; // (a door is wide)
+    if (d < reach(t) && (!best || d < dist(best, m))) best = t;
   }
+  // Once offered, a thing stays offered till the creature is clearly away (KEEP_REACH times its reach): in a busy fight
+  // it is nudged about, and the button blinked out from under the thumb, the tap walking the creature off instead (the
+  // owner, v0.94.0: "3 out of 5 times it just won't work at all ... it'll just move the character or do nothing").
+  const kept = !best && a.nearKeep != null ? a.things.find((t) => t.id === a.nearKeep) : null;
+  if (kept && usable(kept) && dist(kept, m) < reach(kept) * KEEP_REACH) best = kept;
+  a.nearKeep = best ? best.id : null;
   const cleared = a.phase === "cleared" && a.sealedShown && !a.roadsUp && !a.endAt; // (only the sealed door stands: walk on from anywhere else)
   if (!best) return cleared ? { thing: 0, kind: "walkon", letters: 0, cards: 0, can: true, why: null } : null;
   if (best.kind === "sealed_door") return a.endAt ? null : { thing: best.id, kind: "sealed", letters: 0, cards: best.need - best.got, can: true, why: null };
@@ -1440,6 +1449,24 @@ export function step(a, dt) {
   return events;
 }
 
+/** What a bramble line leaves on the ground it crosses, one mark every 7 px as adventure-draw.js lays its pieces (the
+ *  owner, 2026-12-13: "streaks of like grass coming out of the water"): "b" a bramble on soil, "w" a ripple on water,
+ *  "s" a scuff on stone, floors, sand and snow, "-" nothing (lava, coals, walls, props). */
+const BRAMBLE_SOIL = new Set(["grass", "dirt", "tall_grass", "flowers", "forest_floor", "mud", "moss_grass", "roots", "farmland", "wheat"]);
+export function brambleMarks(a, x0, y0, x1, y1) {
+  const n = Math.max(1, Math.floor(Math.hypot(x1 - x0, y1 - y0) / 7));
+  let out = "";
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + (x1 - x0) * (i / n), y = y0 + (y1 - y0) * (i / n);
+    const t = a.map && a.ground.terrainAt ? a.ground.terrainAt(a.map, x, y) : null;
+    const { tx, ty } = battlemap.tileOf(x, y);
+    const prop = a.map && a.map.propTiles ? battlemap.propAt(a.map, tx, ty) : null;
+    const g = t && GROUND[t.id], base = g ? g.like || g.stand : t && t.id; // (an area's own ground: as the ground it is like)
+    const wet = t && (battlemap.WATERY.has(base) || (g && g.watery) || t.status === "wet");
+    out += !t ? "b" : prop || t.burn || base === "lava" || (t.walk === false && !wet) ? "-" : BRAMBLE_SOIL.has(base) ? "b" : wet ? "w" : "s";
+  }
+  return out;
+}
 /** Letters and items on the ground: drawn toward the creature when close, picked up on touch. */
 function pickUp(a, h, events) {
   const m = me(a);
