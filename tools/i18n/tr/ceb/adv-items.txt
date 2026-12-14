@@ -23,7 +23,6 @@ ce7c094e	Usa ka dahon sa willow nga kanunay basa sa pisik.
 25c004c2	Adunay usa si Ebb para sa lampara. Kini ang iyang reserba.
 4104cfd4	Idapat kini sa imong dalunggan: gisulti sa dagat ang imong ngalan.
 97e68d02	Abog ang gikaon sa mga anunugba niini, dili mga pulong. Matod ni Clem, managhigala sila.
-b4e31e48	Gilala kini ni Mae. "Pagsul-ob og bandana!"
 9de5b6dc	Ang botas ni Clem sa tanaman. Pagbarog nga dili molihok og dugay, ug moturok sila.
 7e3416f3	Mga sekreto ni Tuck, gitahi nga sirado. Timaan ra ang makagawas.
 046e0c8a	Ang kaugalingong tinta sa Tigkolekta. Bisan unsa nga matandog niini, markahan niini nga iya.
@@ -161,9 +160,6 @@ cbe98a40	+60% matag kopya
 3584ad73	Human sa matag kaaway nga imong mapildi, mamaayo og 2% para sa matag kaaway nga anaa pa sa lugar
 c634bc5b	+2% matag kopya
 bd721cee	Mopito ang kitil para sa tanan nga anaa pa didto sa gawas.
-0d7b1f87	Lanog sa Bandana
-a521c82f	Human sa 6 s nga walay nakaigo, ang imong sunod nga igo adunay +100%
-3c072861	Ang bandana ni Mae, gilala sulod sa garapon. Mas hugot.
 d8b797af	Lanog sa Pangsilaob
 bd06dedf	Ang mga gipugngan nga lihok kanunay mosunog sa kaaway, ug ang paso molungtad og 3 × mas dugay
 e05603be	mas init nga paso matag kopya
@@ -194,9 +190,6 @@ d5f1dbd7	Imong 1 ka butang
 216b5819	Imong {0} ka butang
 dfe979dd	Wala pay butang: ablihi ang mga bag ug baul aron makakita.
 2abcb6db	Ipakita ang imong mga butang
-758f5f49	Puyo sa kapsula
-4764bd50	Mas daghang letra sa mga kapsula sa letra
-e6ae06f6	Ang mga letra ni Tuck, gitahi og sirado. Pipila ra ang makaikyas matag higayon.
 b1346416	Usa ka kapsula sa letra sa sugod sa matag away; ang pag-abli niini moayo og 5%
 2e0942db	Usa ka Muffle ang mohulog og kapsula sa letra para nimo
 4ac6fc44	Huypa kini, ug adunay gamay nga modagan paingon nimo nga may pipila ka letra.

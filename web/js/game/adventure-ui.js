@@ -252,7 +252,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     get battle() { return a; },
     start({ ask = null } = {}) {
       a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
-        breakProps: feature("breakable_props"), target: feature("adventure_target") });
+        breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds") });
       flag("enter", area);
       const inst = a.inst;
       setTimeout(() => { hud = makeHud(a); }, 0); // (once the screen is in the page)
@@ -465,6 +465,7 @@ function makeHud(a) {
       switch (e.kind) {
         case "letters": sfx("tick"); break;
         case "item": { const it = A.itemById(e.item); if (it) showCard(e.item); sfx("lucky"); break; }
+        case "relic": showCard(e.item); sfx("lucky"); break; // (a relic taken: its card, as an item's)
         case "satchel": sfx("surprise"); break;
         case "chest-found": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break;
         case "lit": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break; // (a puzzle's stone or lantern, advsecrets.js)

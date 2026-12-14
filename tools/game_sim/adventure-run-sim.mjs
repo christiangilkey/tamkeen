@@ -11,6 +11,7 @@
 //
 //   node tools/game_sim/adventure-run-sim.mjs [runs = 40] [--explore 240] [--no-items] [--level 1] [--right 0.9]
 //        [--set id=n,id=n]   (--set: change items' numbers for this run only, e.g. kettle=0.1)
+//        [--finds]   (prototype adv_finds: guardian items, relics in secrets, the Fog altar, the cracked jar)
 //
 // Prints: share of runs that reach the Archive and that beat the Word Collector, where runs end, items by the end, how
 // much the items multiply damage and health by then, real cards per run, and minutes of play.
@@ -31,6 +32,7 @@ const SETS = flag("--set", "");
 const NO_ITEMS = bool("--no-items"), QUIET = bool("--quiet");
 const SKIP_CHESTS = String(flag("--skip-chest", "")).split(",").filter(Boolean); // (chest kinds the player leaves shut: big, vault, cart, cloaked)
 const SATCHELS_ONLY = bool("--satchels-only"); // (the old player: walks to satchels only, never the big chest, vault, cart or a found cloaked chest)
+const FINDS = bool("--finds"); // (prototype "adv_finds": every item can be found)
 const BREAK = bool("--break"); // (prototype "breakable_props": attacks break rocks and trees and fly on)
 bool("--no-camp"); // (gone: health between areas is now the game's own rule, adventure.js areaDone)
 const TIERS = A.RUN_TIERS; // the short run: tiers 1, 2 and 3, then the Archive (stop TIERS + 1)
@@ -64,7 +66,7 @@ function answerSeal(a, clock, events) {
 function playArea(team, run, clock, stats) {
   const seed = A.areaSeed(run), rand = rng(seed);
   const explore = run.area === "archive" ? 60 : EXPLORE;
-  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), breakProps: BREAK });
+  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), breakProps: BREAK, finds: FINDS });
   const r = rng(seed * 7 + 1);
   let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9;
   const steps = Math.round(MAX_AREA_S / DT);
@@ -121,7 +123,9 @@ function playArea(team, run, clock, stats) {
 }
 
 function note(e, stats) {
-  if (e.kind === "item") stats.pickups++;
+  if (e.kind === "item") { stats.pickups++; const it = IT.itemById(e.item); if (it && stats.tiers) stats.tiers[it.tier] = (stats.tiers[it.tier] || 0) + 1; }
+  if (e.kind === "guardian-item") stats.guardianItems++;
+  if (e.kind === "relic") stats.relics++;
   if (e.kind === "card") stats.cards++;
   if (e.kind === "capsule") { stats.capsules++; stats.capLetters += e.n || 0; } // (letter capsules, advcapsule.js)
 }
@@ -135,7 +139,7 @@ function playRun(k) {
   const pick = (t) => { const ids = inTier(t); return ids[Math.floor(rand() * ids.length)]; };
   const run = A.newRun({ seed: 5000 + k, level: LEVEL, first: pick(1) });
   const clock = { ms: 1e12 };
-  const stats = { pickups: 0, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
+  const stats = { pickups: 0, guardianItems: 0, relics: 0, tiers: {}, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
   for (let n = 0; n <= TIERS; n++) {
     if (n > 0) A.enterArea(run, n < TIERS ? pick(n + 1) : "archive");
     if (NO_ITEMS) { run.items = {}; run.relic = null; }
@@ -167,6 +171,8 @@ console.log(JSON.stringify({
   "letter capsules opened a run": avg((r) => r.capsules).toFixed(1),
   "letters from capsules a run": avg((r) => r.capLetters).toFixed(0),
   "minutes played": avg((r) => r.minutes).toFixed(1),
+  ...(FINDS ? { "guardian items a run": avg((r) => r.guardianItems).toFixed(2), "relics found a run": avg((r) => r.relics).toFixed(2),
+    "Guardian / Fog-touched / Echo items a run": ["guardian", "fog", "echo"].map((t) => avg((r) => r.tiers[t] || 0).toFixed(2)).join(" / ") } : {}),
 }));
 if (runs.some((r) => r.stuckIn)) console.log("ran out of time in:", runs.filter((r) => r.stuckIn).map((r) => r.stuckIn).join(", "));
 if (!QUIET) {

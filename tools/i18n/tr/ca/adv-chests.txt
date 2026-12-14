@@ -55,3 +55,15 @@ ddb2d519	Per la porta
 d81d053a	S'alcen els camins següents, amb una porta segellada entre ells. Entra'n en un.
 63b8945d	S'alcen els camins següents. Entra'n en un.
 0b2abc27	Mantén aquestes paraules
+96f9d48c	Respon a l'altar de la boira · 1 carta
+d93d21a3	Obre la gerra esquerdada · 1 carta
+e38f78b9	L'escut és alçat: respon una carta a l'altar de la boira.
+4856514e	L'escut és alçat: respon una carta per obrir la gerra esquerdada.
+855c952b	Altar de la boira: respon una carta
+2e6651e6	Gerra esquerdada: respon una carta
+9a8602ca	Altar de la boira: {0} de {1}
+f0737de5	Gerra esquerdada: {0} de {1}
+9b68032b	El guardià deixa alguna cosa enrere.
+8db47a13	Tria la teva relíquia
+1dc23fc2	Una relíquia! Només en pots portar una: queda't-ne una.
+2a60f6aa	Queda't una relíquia

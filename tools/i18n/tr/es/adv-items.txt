@@ -23,7 +23,6 @@ ce7c094e	Una hoja de sauce siempre mojada por las salpicaduras.
 25c004c2	Ebb guarda una para la lámpara. Esta es la de repuesto.
 4104cfd4	Acércatela al oído: el mar dice tu nombre.
 97e68d02	Las polillas de dentro comen polvo, no palabras. Clem dice que son amigas.
-b4e31e48	La tejió Mae. «¡Ponte una bufanda!»
 9de5b6dc	Las botas de jardín de Clem. Quédate quieto el tiempo suficiente y echarán brotes.
 7e3416f3	Los secretos de Tuck, bien cosidos. Solo se escapa una pista.
 046e0c8a	La tinta del propio Coleccionista. Marca como suyo todo lo que toca.
@@ -161,9 +160,6 @@ cbe98a40	+60 % por copia
 3584ad73	Tras cada enemigo que vences, curas un 2 % por cada enemigo que quede en la zona
 c634bc5b	+2 % por copia
 bd721cee	La tetera silba por todos los que aún siguen ahí fuera.
-0d7b1f87	Eco de la bufanda
-a521c82f	Tras 6 s sin que te toquen, tu siguiente golpe hace un +100 %
-3c072861	La bufanda de Mae, tejida dentro de un tarro. Más apretada.
 d8b797af	Eco de la yesca
 bd06dedf	Los movimientos que se mantienen siempre prenden fuego al enemigo, y las quemaduras duran 3 × más
 e05603be	una quemadura más intensa por copia
@@ -194,9 +190,6 @@ d5f1dbd7	Tu 1 objeto
 216b5819	Tus {0} objetos
 dfe979dd	Aún no tienes objetos: abre zurrones y cofres para encontrar alguno.
 2abcb6db	Ver tus objetos
-758f5f49	Bolsa de cápsulas
-4764bd50	Las cápsulas de letras traen más letras
-e6ae06f6	Las letras de Tuck, bien cosidas. Se escapan unas pocas cada vez.
 b1346416	Una cápsula de letras al empezar cada combate; abrir una cura un 5 %
 2e0942db	Un Muffle te deja una cápsula de letras
 4ac6fc44	Sóplalo y alguien pequeñito llega corriendo con unas cuantas letras.

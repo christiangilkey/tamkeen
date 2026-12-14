@@ -55,3 +55,15 @@ ddb2d519	Durch die Tür
 d81d053a	Die nächsten Wege erheben sich, eine versiegelte Tür darunter. Geh in einen hinein.
 63b8945d	Die nächsten Wege erheben sich. Geh in einen hinein.
 0b2abc27	Diese Wörter behalten
+96f9d48c	Am Nebelaltar antworten · 1 Karte
+d93d21a3	Gesprungenes Glas öffnen · 1 Karte
+e38f78b9	Der Schild ist oben: Beantworte eine Karte am Nebelaltar.
+4856514e	Der Schild ist oben: Beantworte eine Karte, um das gesprungene Glas zu öffnen.
+855c952b	Nebelaltar: Beantworte eine Karte
+2e6651e6	Gesprungenes Glas: Beantworte eine Karte
+9a8602ca	Nebelaltar: {0} von {1}
+f0737de5	Gesprungenes Glas: {0} von {1}
+9b68032b	Der Wächter lässt etwas zurück.
+8db47a13	Wähle dein Relikt
+1dc23fc2	Ein Relikt! Du kannst nur eins tragen: Behalte eins.
+2a60f6aa	Behalte ein Relikt

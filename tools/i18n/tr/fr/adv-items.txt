@@ -23,7 +23,6 @@ ce7c094e	Une feuille de saule toujours mouillée d'embruns.
 25c004c2	Ebb en garde une pour la lampe. Celle-ci, c'est sa réserve.
 4104cfd4	Porte-le à ton oreille : la mer dit ton nom.
 97e68d02	Les phalènes à l'intérieur mangent la poussière, pas les mots. Clem dit que ce sont ses amies.
-b4e31e48	C'est Mae qui l'a tricotée. « Mets une écharpe ! »
 9de5b6dc	Les bottes de jardin de Clem. Reste immobile assez longtemps et elles bourgeonnent.
 7e3416f3	Les secrets de Tuck, cousus serré. Seul un indice s'en échappe.
 046e0c8a	L'encre du Collectionneur lui-même. Elle marque comme sien tout ce qu'elle touche.
@@ -161,9 +160,6 @@ cbe98a40	+60 % par exemplaire
 3584ad73	Après chaque ennemi vaincu, récupère 2 % de santé par ennemi encore présent dans la zone
 c634bc5b	+2 % par exemplaire
 bd721cee	La bouilloire siffle pour tous ceux qui sont encore dehors.
-0d7b1f87	Écho de l'écharpe
-a521c82f	Après 6 s sans être touché, ton prochain coup fait +100 %
-3c072861	L'écharpe de Mae, tricotée dans un bocal. Plus serrée.
 d8b797af	Écho de l'amadou
 bd06dedf	Les attaques maintenues enflamment toujours l'ennemi, et les brûlures durent 3 × plus longtemps
 e05603be	une brûlure plus forte par exemplaire
@@ -194,9 +190,6 @@ d5f1dbd7	Ton objet (1)
 216b5819	Tes {0} objets
 dfe979dd	Pas encore d'objets : ouvre des besaces et des coffres pour en trouver.
 2abcb6db	Voir tes objets
-758f5f49	Bourse à capsules
-4764bd50	Les capsules de lettres contiennent plus de lettres
-e6ae06f6	Les lettres de Tuck, cousues serré. Quelques-unes s'échappent à chaque fois.
 b1346416	Une capsule de lettres au début de chaque combat ; en ouvrir une soigne de 5 %
 2e0942db	Un Muffle te dépose une capsule de lettres
 4ac6fc44	Souffle dedans, et quelqu'un de tout petit accourt avec quelques lettres.

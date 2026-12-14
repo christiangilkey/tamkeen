@@ -7,10 +7,9 @@
 //   tick(a, h, events)       every step: a capsule now and then (FIRST, EVERY, at most MAX lying about, AREA_MAX an area);
 //                            opened ones are cleared away
 //   drop(a, events)          one now, near the creature (Wanderer's lantern, the Muffle whistle)
-//   lettersFor(a)            what this capsule gives here: BASE × fog^1.15 (as a foe's letters), × the Capsule pouch
+//   lettersFor(a)            what this capsule gives here: BASE × fog^1.15 (as a foe's letters)
 //   spotNear(a, m, rand)     open, walkable, harmless ground 40-150 px from the creature, clear of other things
 
-import { capsuleMult } from "./advitems.js";
 import { fogOf as runFog, lettersFor as foeLetters } from "./adventure.js";
 import * as HZ from "./advhazards.js";
 import { rng } from "./genome.js";
@@ -26,9 +25,9 @@ const NEAR = [40, 150], CLEAR = 28;
 
 const fogOf = (a) => (a.run ? runFog(a.run.minutes, a.level, a.run.cleared) : 1); // (as advbattle.js fog)
 
-/** The capsule's letters: as many as a small foe gives at this fog (adventure.js lettersFor), × the Capsule pouch. */
+/** The capsule's letters: as many as a small foe gives at this fog (adventure.js lettersFor). */
 export function lettersFor(a, fog = fogOf(a)) {
-  return Math.max(1, Math.round(foeLetters(BASE, fog) * capsuleMult(a.run ? a.run.items : {})));
+  return Math.max(1, Math.round(foeLetters(BASE, fog)));
 }
 
 const lying = (a) => (a.things || []).filter((t) => t.kind === "capsule" && !t.open && !t.gone).length;

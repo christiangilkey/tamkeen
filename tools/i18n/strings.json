@@ -18905,6 +18905,66 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "96f9d48c",
+  "k": "Answer at the Fog altar · 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "d93d21a3",
+  "k": "Open the cracked jar · 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "e38f78b9",
+  "k": "The shield is up: answer a card at the Fog altar.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "4856514e",
+  "k": "The shield is up: answer a card to open the cracked jar.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "855c952b",
+  "k": "Fog altar: answer a card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "2e6651e6",
+  "k": "Cracked jar: answer a card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "9a8602ca",
+  "k": "Fog altar: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "f0737de5",
+  "k": "Cracked jar: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "9b68032b",
+  "k": "The guardian leaves something behind.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "8db47a13",
+  "k": "Choose your relic",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "1dc23fc2",
+  "k": "A relic! You can carry only one: keep one.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "2a60f6aa",
+  "k": "Keep one relic",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "c78efc54",
   "k": "The shield is up: answer a card to open the capsule.",
   "f": "web/js/game/advchests-ui.js"
@@ -20710,21 +20770,6 @@
   "f": "web/js/game/advitems.js"
  },
  {
-  "id": "1d3e7431",
-  "k": "Muffle scarf",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "ec45147e",
-  "k": "The first hit after 6 s untouched does less",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "b4e31e48",
-  "k": "Mae knitted it. \"Wear a scarf!\"",
-  "f": "web/js/game/advitems.js"
- },
- {
   "id": "0bb5cb6d",
   "k": "Root boots",
   "f": "web/js/game/advitems.js"
@@ -20742,26 +20787,6 @@
  {
   "id": "9de5b6dc",
   "k": "Clem's garden boots. Stand still long enough and they sprout.",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "758f5f49",
-  "k": "Capsule pouch",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "4764bd50",
-  "k": "Letter capsules hold more letters",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "c8197155",
-  "k": "+25% a copy",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "e6ae06f6",
-  "k": "Tuck's letters, sewn shut. A few slip out at a time.",
   "f": "web/js/game/advitems.js"
  },
  {
@@ -21482,21 +21507,6 @@
  {
   "id": "bd721cee",
   "k": "The kettle whistles for everyone still out there.",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "0d7b1f87",
-  "k": "Echo of the scarf",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "a521c82f",
-  "k": "After 6 s untouched, your next hit does +100%",
-  "f": "web/js/game/advitems.js"
- },
- {
-  "id": "3c072861",
-  "k": "Mae's scarf, knitted in a jar. Tighter.",
   "f": "web/js/game/advitems.js"
  },
  {

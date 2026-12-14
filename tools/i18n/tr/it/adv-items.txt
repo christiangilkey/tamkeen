@@ -23,7 +23,6 @@ ce7c094e	Una foglia di salice sempre bagnata di spruzzi.
 25c004c2	Ebb ne tiene uno per la lampada. Questo è quello di scorta.
 4104cfd4	Avvicinala all'orecchio: il mare dice il tuo nome.
 97e68d02	Le falene dentro mangiano polvere, non parole. Clem dice che sono amiche.
-b4e31e48	L'ha fatta a maglia Mae. «Mettiti la sciarpa!»
 9de5b6dc	Gli stivali da giardino di Clem. Resta fermo abbastanza a lungo e germogliano.
 7e3416f3	I segreti di Tuck, cuciti stretti. Ne esce solo un suggerimento.
 046e0c8a	L'inchiostro del Collezionista in persona. Segna come suo tutto ciò che tocca.
@@ -161,9 +160,6 @@ cbe98a40	+60% per copia
 3584ad73	Dopo ogni nemico sconfitto, cura del 2% per ogni nemico ancora nella zona
 c634bc5b	+2% per copia
 bd721cee	Il bollitore fischia per tutti quelli che sono ancora là fuori.
-0d7b1f87	Eco della sciarpa
-a521c82f	Dopo 6 s senza essere colpito, il tuo prossimo colpo fa +100%
-3c072861	La sciarpa di Mae, lavorata a maglia dentro un barattolo. Più stretta.
 d8b797af	Eco dell'acciarino
 bd06dedf	Le mosse tenute premute danno sempre fuoco al nemico, e le bruciature durano 3 × di più
 e05603be	una bruciatura più forte per copia
@@ -194,9 +190,6 @@ d5f1dbd7	Il tuo oggetto (1)
 216b5819	I tuoi {0} oggetti
 dfe979dd	Ancora nessun oggetto: apri bisacce e forzieri per trovarne.
 2abcb6db	Mostra i tuoi oggetti
-758f5f49	Borsa delle capsule
-4764bd50	Le capsule di lettere contengono più lettere
-e6ae06f6	Le lettere di Tuck, cucite strette. Ne scappa qualcuna ogni volta.
 b1346416	Una capsula di lettere all'inizio di ogni scontro; aprirne una cura del 5%
 2e0942db	Un Muffle ti lascia una capsula di lettere
 4ac6fc44	Soffiaci dentro e qualcuno di piccolo arriva di corsa con qualche lettera.

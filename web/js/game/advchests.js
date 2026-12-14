@@ -37,6 +37,10 @@ export const CHEST_KINDS = {
   // 1 real card, and it gives loose letters, not an item (the owner, 2026-12-13: capsules instead of hint cards))
   capsule: { letters: 0, cards: 1, loot: "letters" },
   lantern: { letters: 0, cards: 1, loot: false },
+  // (prototype adv_finds, the items team's, 2026-12-13: the Fog altar made usable, 1 real card for a Fog-touched item,
+  // from tier 2; and the Collector's cracked jar, tier 3 and later, 1 real card for an Echo; placed only with a.finds)
+  altar: { letters: 0, cards: 1, loot: "fog", tier: 2 },
+  cracked_jar: { letters: 0, cards: 1, loot: "echo", tier: 3 },
 };
 /** Places used rather than opened. use(a, t) -> events: the engine's to fill in; `ready` false keeps them inert. */
 export const PLACES = {
@@ -46,7 +50,12 @@ export const PLACES = {
 /** How likely each new chest is in an area (one at most of each): the satchels stay the engine's SATCHELS. */
 // (the chests 1.5 times as often as first set: the owner's decision 10 C, 2026-12-13, about 3 extra chests an area besides
 // the satchels; the brazier and the Fog altar as they were)
-export const CHEST_CHANCE = { big: 0.9, cart: 0.75, vault: 0.6, cloaked: 0.53, shrine: 0.6, brazier: 0.4, fog_altar: 0.3 };
+export const CHEST_CHANCE = { big: 0.9, cart: 0.75, vault: 0.6, cloaked: 0.53, shrine: 0.6, brazier: 0.4, fog_altar: 0.3,
+  altar: 0.3, cracked_jar: 0.4 }; // (altar, cracked_jar: prototype adv_finds)
+/** The kinds an area may place, in order: with prototype adv_finds the usable Fog altar takes the inert one's place,
+ * and the cracked jar joins. */
+const PLACED = ["big", "cart", "vault", "cloaked", "shrine", "brazier", "fog_altar"];
+const PLACED_FINDS = ["big", "cart", "vault", "cloaked", "shrine", "brazier", "altar", "cracked_jar"];
 /** A big cart (50 letters, a big chest's odds) rather than a small one (25, a satchel's), this share of the time. */
 export const CART_BIG = 0.3;
 /** How close (px) the creature must come for a cloaked chest to show itself. */
@@ -59,9 +68,10 @@ export const placeReady = (t) => isPlace(t) && !!PLACES[t.kind].ready && !t.used
 /** A puzzle's stone or lantern: sealed like a chest, but it lights instead of giving anything (`loot: false`). */
 export const lights = (t) => isChest(t) && CHEST_KINDS[t.kind].loot === false;
 /** A letter capsule: opened, it gives loose letters (advcapsule.js lettersFor), never an item. */
-export const givesLetters = (t) => isChest(t) && CHEST_KINDS[t.kind].loot === "letters";
+export const givesLetters = (t) => isChest(t) && (CHEST_KINDS[t.kind].loot === "letters"
+  || (CHEST_KINDS[t.kind].loot === "fog" && !IT.rollFogTouched) || (CHEST_KINDS[t.kind].loot === "echo" && !IT.rollEcho)); // (the altar and the jar give letters if their roll is ever missing)
 /** A kind that shows three and waits for a pick (the cart, the word shrine). */
-export const isOffer = (t) => !!t && !!(CHEST_KINDS[t.kind] || {}).offer;
+export const isOffer = (t) => !!t && (!!(CHEST_KINDS[t.kind] || {}).offer || !!t.swap); // (t.swap: a relic found while one is held, prototype adv_finds: keep one)
 /** A chest the player can see: a cloaked one only once found. */
 export const seen = (t) => isChest(t) && (t.kind !== "cloaked" || !!t.found);
 /** A cart or shrine opened but not yet chosen from: the player may still pick (walk back to it any time). */
@@ -72,7 +82,7 @@ export function chestsFor(a) {
   const row = AREAS[a.area] || {};
   if (a.calm) return [];
   const out = [];
-  for (const kind of ["big", "cart", "vault", "cloaked", "shrine", "brazier", "fog_altar"]) {
+  for (const kind of a.finds ? PLACED_FINDS : PLACED) {
     const k = CHEST_KINDS[kind] || PLACES[kind];
     if (k.tier && !((row.tier || 1) >= k.tier)) continue;
     if (a.rand() >= CHEST_CHANCE[kind]) continue;
@@ -95,6 +105,8 @@ export function roll(t, rand = Math.random, items = {}) {
   const k = CHEST_KINDS[t.kind];
   if (k && k.loot === false) return []; // (a stone or lantern holds nothing)
   if (k && k.loot === "letters") return []; // (a letter capsule holds letters, no item)
+  if (k && k.loot === "fog" && IT.rollFogTouched) return [IT.rollFogTouched(rand)]; // (the Fog altar: a Fog-touched item, prototype adv_finds)
+  if (k && k.loot === "echo" && IT.rollEcho) return [IT.rollEcho(rand, items)]; // (a cracked jar: an Echo, one whose partner is held first)
   if (k && k.offer) return IT.rollOffer(k.offer(t), rand, k.choices);
   return IT.rollChest((CHEST_KINDS[t.kind] || CHEST_KINDS.satchel).odds, rand, items);
 }

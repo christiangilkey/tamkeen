@@ -23,7 +23,6 @@ ce7c094e	Isang dahon ng willow na laging basa ng wisik.
 25c004c2	May isa si Ebb para sa lampara. Ito ang reserba niya.
 4104cfd4	Ilapit mo sa tainga: sinasabi ng dagat ang pangalan mo.
 97e68d02	Alikabok ang kinakain ng mga gamugamo rito, hindi salita. Sabi ni Clem, magkakaibigan daw sila.
-b4e31e48	Niniting ito ni Mae. "Magsuot ka ng alampay!"
 9de5b6dc	Ang mga botang panghardin ni Clem. Tumayo ka lang nang matagal, at uusbong sila.
 7e3416f3	Mga lihim ni Tuck, tinahing sarado. Pahiwatig lang ang nakakalabas.
 046e0c8a	Ang mismong tinta ng Tagapangolekta. Anumang madampian nito, minamarkahan nitong pag-aari niya.
@@ -161,9 +160,6 @@ cbe98a40	+60% bawat kopya
 3584ad73	Pagkatapos ng bawat kalabang natalo mo, gumaling nang 2% para sa bawat kalabang nasa lugar pa
 c634bc5b	+2% bawat kopya
 bd721cee	Sumisipol ang takure para sa lahat ng nasa labas pa.
-0d7b1f87	Alingawngaw ng alampay
-a521c82f	Pagkatapos ng 6 s na walang tama, may +100% ang susunod mong tama
-3c072861	Alampay ni Mae, niniting sa loob ng garapon. Mas masikip.
 d8b797af	Alingawngaw ng pansindi
 bd06dedf	Laging sinusunog ng mga galaw na pinipindot nang matagal ang kalaban, at 3 × mas matagal ang paso
 e05603be	mas mainit na paso bawat kopya
@@ -194,9 +190,6 @@ d5f1dbd7	Ang iyong 1 gamit
 216b5819	Ang iyong {0} gamit
 dfe979dd	Wala pang gamit: buksan ang mga supot at baul para makahanap.
 2abcb6db	Ipakita ang iyong mga gamit
-758f5f49	Supot ng kapsula
-4764bd50	Mas maraming titik sa mga kapsula ng titik
-e6ae06f6	Ang mga titik ni Tuck, tinahing sarado. Ilan ang nakakalusot sa bawat pagkakataon.
 b1346416	Isang kapsula ng titik sa simula ng bawat laban; ang pagbukas nito ay nagpapagaling ng 5%
 2e0942db	May Muffle na maghuhulog sa iyo ng kapsula ng titik
 4ac6fc44	Hipan mo ito, at may maliit na tatakbo papunta sa iyo dala ang ilang titik.

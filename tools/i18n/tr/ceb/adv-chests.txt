@@ -55,3 +55,15 @@ ddb2d519	Agi sa pultahan
 d81d053a	Mitungha ang sunod nga mga dalan, uban ang usa ka selyadong pultahan. Sulod sa usa.
 63b8945d	Mitungha ang sunod nga mga dalan. Sulod sa usa.
 0b2abc27	Ipabilin kining mga pulong
+96f9d48c	Tubag sa altar sa gabon · 1 ka kard
+d93d21a3	Ablihi ang liki nga banga · 1 ka kard
+e38f78b9	Nakataas ang taming: tubaga ang usa ka kard sa altar sa gabon.
+4856514e	Nakataas ang taming: tubaga ang usa ka kard aron maabli ang liki nga banga.
+855c952b	Altar sa gabon: tubaga ang usa ka kard
+2e6651e6	Liki nga banga: tubaga ang usa ka kard
+9a8602ca	Altar sa gabon: {0} sa {1}
+f0737de5	Liki nga banga: {0} sa {1}
+9b68032b	Ang magbalantay adunay gibilin.
+8db47a13	Pilia ang imong relikya
+1dc23fc2	Usa ka relikya! Usa ra ang imong madala: pagpabilin ug usa.
+2a60f6aa	Pagpabilin ug usa ka relikya

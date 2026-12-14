@@ -55,3 +55,15 @@ ddb2d519	Sa pinto
 d81d053a	Umaangat ang mga susunod na daan, may selyadong pinto sa gitna nila. Pumasok sa isa.
 63b8945d	Umaangat ang mga susunod na daan. Pumasok sa isa.
 0b2abc27	Panatilihin ang mga salitang ito
+96f9d48c	Sumagot sa altar ng ulap · 1 kard
+d93d21a3	Buksan ang basag na banga · 1 kard
+e38f78b9	Nakataas ang kalasag: sagutin ang isang kard sa altar ng ulap.
+4856514e	Nakataas ang kalasag: sagutin ang isang kard para mabuksan ang basag na banga.
+855c952b	Altar ng ulap: sagutin ang isang kard
+2e6651e6	Basag na banga: sagutin ang isang kard
+9a8602ca	Altar ng ulap: {0} sa {1}
+f0737de5	Basag na banga: {0} sa {1}
+9b68032b	May iniwan ang tagapagbantay.
+8db47a13	Piliin ang iyong relikya
+1dc23fc2	Isang relikya! Isa lang ang madadala mo: magtabi ng isa.
+2a60f6aa	Magtabi ng isang relikya

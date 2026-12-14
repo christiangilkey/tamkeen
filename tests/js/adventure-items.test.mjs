@@ -11,12 +11,12 @@ const src = (p) => readFileSync(new URL(`../../web/js/${p}`, import.meta.url), "
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} is not ${b}`);
 const fixed = (...xs) => { let i = 0; return () => xs[Math.min(i++, xs.length - 1)]; };
 
-test("the plan's 46 starter items are all there, in their tiers (16 / 11 / 8 / 6 / 5), with the 6th Fog-touched and the Echoes", () => {
+test("the starter items are all there, in their tiers (13 / 12 / 8 / 6 / 6 / 4), after the owner's removals (2026-12-13)", () => {
   const n = (t) => I.itemsOfTier(t).length;
-  assert.deepEqual([n("common"), n("uncommon"), n("legendary"), n("guardian")], [16, 11, 8, 6]); // (12 Uncommons until Steady hands went, 2026-12-12)
+  assert.deepEqual([n("common"), n("uncommon"), n("legendary"), n("guardian")], [13, 12, 8, 6]); // (Steady hands went 2026-12-12; the Capsule pouch and the Muffle scarf went and the Bright button became an Uncommon, 2026-12-13)
   assert.equal(n("fog"), 6);
-  assert.equal(n("echo"), 5);
-  assert.equal(I.ITEMS.length - n("echo") - 1, 46, "the plan's 46, plus the Unwritten page");
+  assert.equal(n("echo"), 4);
+  assert.equal(I.ITEMS.length - n("echo") - 1, 44, "the plan's 46, plus the Unwritten page, less the Capsule pouch and the Muffle scarf");
   assert.equal(new Set(I.ITEM_IDS).size, I.ITEMS.length, "ids are unique");
   assert.equal(I.RELICS.length, 6);
   for (const i of I.ITEMS) {
@@ -129,15 +129,12 @@ test("on hit: ink, burning, Storm crown every 4th, Echo bell on held moves, Twin
   near(fifth[0], 10);
 });
 
-test("on hurt: dodging, the scarf after quiet, thorns back, Leviathan's small hits, Phoenix plume once an area, Moon halo once a fight", () => {
+test("on hurt: dodging, thorns back, Leviathan's small hits, Phoenix plume once an area, Moon halo once a fight", () => {
   const st = I.newItemState();
   const d = I.onHurt(st, { lucky_feather: 1, half_shadow: 1 }, { dmg: 10, hp: 50, max: 100, time: 1, rand: () => 0 });
   assert.ok(d.dodged && d.dmg === 0 && d.fx.some((f) => f.do === "unseen"));
   const ef = I.onHurt(I.newItemState(), { echo_feather: 1 }, { dmg: 10, hp: 50, max: 100, rand: () => 0 });
   assert.ok(ef.dodged && ef.fx.some((f) => f.do === "reflect" && f.dmg === 10), "the Echo of the feather sends the hit back");
-  const sc = I.newItemState();
-  near(I.onHurt(sc, { muffle_scarf: 1 }, { dmg: 10, hp: 50, max: 100, time: 10, rand: () => 1 }).dmg, 10 / 1.18);
-  near(I.onHurt(sc, { muffle_scarf: 1 }, { dmg: 10, hp: 50, max: 100, time: 12, rand: () => 1 }).dmg, 10, 1e-9);
   assert.ok(I.onHurt(I.newItemState(), { thorn_vest: 1 }, { dmg: 10, hp: 50, max: 100, rand: () => 1 }).fx.some((f) => f.do === "reflect" && Math.abs(f.dmg - 1.5) < 1e-9));
   assert.equal(I.onHurt(I.newItemState(), { leviathan_scale: 1 }, { dmg: 4, hp: 50, max: 100, rand: () => 1 }).dmg, 0);
   assert.equal(I.onHurt(I.newItemState(), { leviathan_scale: 1 }, { dmg: 6, hp: 50, max: 100, rand: () => 1 }).dmg, 6);
@@ -183,7 +180,6 @@ test("the multipliers, and the Fog-touched prices", () => {
   assert.ok(I.holdMult({ whetstone: 2 }) < 1);
   assert.equal(I.quizSeconds({}), 5);
   assert.equal(I.quizSeconds({ collectors_jar: 1 }), 3);
-  near(I.capsuleMult({ hint_pouch: 2 }), 1.5);
   near(I.costMult({ whispering_map: 1 }), 1.5);
   assert.ok(I.costMult({ bargain_ribbon: 1 }) < 1);
   assert.equal(I.mapLevel({}), 0);
@@ -224,7 +220,7 @@ test("item cards carry a name, the effect in plain words, and one lore line", ()
 
 test("a \"less\" item's card says what 1, 2 and 3 copies give, from its own numbers (never just \"less each copy\")", () => {
   const less = I.ITEMS.filter((i) => i.stack === "less");
-  assert.ok(less.length >= 7);
+  assert.ok(less.length >= 6); // (7 until the Muffle scarf went, 2026-12-13)
   for (const i of less) {
     const c = I.cardOf(i.id);
     assert.ok(/\{0\}.*\{1\}.*\{2\}/.test(c.per), `${i.id}: ${c.per}`);
@@ -323,4 +319,23 @@ test("the chests beside the satchel: big chest, vault, the Muffle cart's pick of
   const tiers = { common: 0, uncommon: 0, legendary: 0 };
   for (let k = 0; k < 20000; k++) tiers[I.itemById(I.rollOffer("cart", r)[0]).tier]++;
   near(tiers.common / 20000, 0.79, 0.015);
+});
+
+test("the owner's picks (2026-12-13): the scarf and its Echo gone, the Bright button an Uncommon half as likely; old saves still load", async () => {
+  for (const id of ["muffle_scarf", "echo_scarf", "hint_pouch"]) assert.equal(I.itemById(id), null, id);
+  const bb = I.itemById("bright_button");
+  assert.equal(bb.tier, "uncommon");
+  const r = rng(11), n = 60000, got = {};
+  for (let k = 0; k < n; k++) { const id = I.rollItem(r, "uncommon"); got[id] = (got[id] || 0) + 1; }
+  const others = I.itemsOfTier("uncommon").filter((i) => i.id !== "bright_button");
+  const each = others.reduce((s, i) => s + got[i.id], 0) / others.length;
+  const share = got.bright_button / each;
+  assert.ok(share > 0.4 && share < 0.6, `the Bright button comes ${share.toFixed(2)} times as often as another Uncommon`);
+  assert.ok(!I.itemsOfTier("common").some((i) => i.id === "bright_button"));
+  const A = await import("../../web/js/game/adventure.js");
+  const run = A.cleanRun({ v: 1, area: "willow", seed: 5, items: { muffle_scarf: 2, echo_scarf: 1, hint_pouch: 3, kettle: 1, bright_button: 1 } });
+  assert.deepEqual(run.items, { kettle: 1, bright_button: 1 }, "a saved run keeps what still exists and drops the rest quietly");
+  const book = B.cleanBook({ items: { muffle_scarf: 4, kettle: 2 }, seen: { echo_scarf: 1, hint_pouch: 1 }, runs: 3, wins: 1 });
+  assert.deepEqual(book.items, { kettle: 2 });
+  assert.deepEqual(book.seen, {});
 });

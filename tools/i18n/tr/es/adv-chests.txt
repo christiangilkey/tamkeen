@@ -55,3 +55,15 @@ ddb2d519	Por la puerta
 d81d053a	Se alzan los siguientes caminos, con una puerta sellada entre ellos. Entra en uno.
 63b8945d	Se alzan los siguientes caminos. Entra en uno.
 0b2abc27	Mantener estas palabras
+96f9d48c	Responder en el altar de la niebla · 1 carta
+d93d21a3	Abrir la jarra agrietada · 1 carta
+e38f78b9	El escudo está arriba: responde una carta en el altar de la niebla.
+4856514e	El escudo está arriba: responde una carta para abrir la jarra agrietada.
+855c952b	Altar de la niebla: responde una carta
+2e6651e6	Jarra agrietada: responde una carta
+9a8602ca	Altar de la niebla: {0} de {1}
+f0737de5	Jarra agrietada: {0} de {1}
+9b68032b	El guardián deja algo atrás.
+8db47a13	Elige tu reliquia
+1dc23fc2	¡Una reliquia! Solo puedes llevar una: quédate con una.
+2a60f6aa	Quédate con una reliquia

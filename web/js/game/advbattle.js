@@ -121,7 +121,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
@@ -151,6 +151,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   placeThings(a);
   placeCrossings(a);
   placeMarks(a);
+  a.finds = !!finds; // (prototype adv_finds: guardian items, relics in secrets, the Fog altar and the cracked jar)
   a.roadsFn = typeof roads === "function" ? roads : null; // (the roads on, asked when the guardian falls: they stand in the world, roadsRise; set before the secrets: a fog portal stands only where its road can be, advsecrets.js)
   placeSecrets(a);
   placeChests(a, seed); // (after the secrets: they pick their spots first, so more chests never crowd one out; the chests have their own random draws, so nothing else moves)
@@ -907,6 +908,14 @@ function beaten(a, f, events) {
   if (f.guard) guardDown(a, f, events);
   if (a.engaged === f.id) a.engaged = null;
   events.push({ kind: "foe-down", foe: f.id, what: f.guardian || f.kind, making, x: f.x, y: f.y, letters: n, guardian: !!f.guardian });
+  if (f.guardian && a.finds) { // (prototype adv_finds: its own Guardian item now and then, else an Uncommon, straight into the bag)
+    const g = GUARDIANS[f.guardian];
+    if (g && !g.collector) {
+      const id = IT.guardianDrop(g.boss, a.rand);
+      events.push({ kind: "guardian-item", item: id, boss: g.boss, x: f.x, y: f.y });
+      addItem(a, id, events);
+    }
+  }
   if (f.guardian) { a.phase = "cleared"; if (!roadsRise(a, f, events)) end(a, true, events); }
 }
 /** The guardian down with the run's sealed door due: the door rises near it, on ground the player can walk to
@@ -1160,7 +1169,13 @@ function areaApi(a) {
       }
       return null;
     },
-    addThing(t) { const o = { open: false, told: false, secret: true, ...t, id: ++a.seq }; a.things.push(o); return o; },
+    addThing(t) {
+      const o = { open: false, told: false, secret: true, ...t, id: ++a.seq };
+      // (prototype adv_finds: a secret's prize satchel holds a relic now and then, the plan's "inside: a relic")
+      if (a.finds && o.free && o.kind === "satchel" && !o.holds && a.rand() < IT.SECRET_RELIC) o.holds = [IT.rollRelic(a.rand, a.run.relic)];
+      a.things.push(o);
+      return o;
+    },
     hideThing(t) { t.hidden = true; },
     showThing(t) { t.hidden = false; },
     guards(t, kind, n = 1) {
@@ -1312,7 +1327,11 @@ export function sealAnswer(a, ans, now = Date.now()) {
       events.push({ kind: "lit", chest: t.kind, thing: t.id, got: g.filter((x) => x.lit).length, need: g.length, x: t.x, y: t.y });
       return events;
     }
-    const ids = t.holds || CH.roll(t, a.rand, a.run.items);
+    let ids = t.holds || CH.roll(t, a.rand, a.run.items);
+    if (a.finds && ids.length === 1 && IT.relicById(ids[0]) && a.run.relic) { // (a relic while one is held: never a silent swap)
+      if (ids[0] === a.run.relic) ids = CH.roll({ kind: "satchel" }, a.rand, a.run.items); // (the same one again: an item instead)
+      else { t.swap = true; ids = [ids[0], a.run.relic]; } // (both shown: keep one, pickOffer)
+    }
     if (CH.isOffer(t)) { t.choices = ids; events.push({ kind: "offer", chest: t.kind, thing: t.id, choices: ids, x: t.x, y: t.y }); return events; } // (pickOffer)
     events.push({ kind: "satchel", chest: t.kind, thing: t.id, item: ids[0], items: ids, x: t.x, y: t.y });
     for (const id of ids) addItem(a, id, events);
@@ -1330,7 +1349,7 @@ export function pickOffer(a, thingId, itemId) {
   if (!CH.choosing(t) || !t.choices.includes(itemId) || a.over) return [];
   t.picked = itemId;
   const events = [{ kind: "satchel", chest: t.kind, thing: t.id, item: itemId, items: [itemId], x: t.x, y: t.y }];
-  addItem(a, itemId, events);
+  if (!(t.swap && itemId === a.run.relic)) addItem(a, itemId, events); // (the relic kept: nothing changes, its wait neither)
   events.push(...closeOffer(a));
   return events;
 }

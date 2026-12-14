@@ -23,7 +23,6 @@ ce7c094e	Una fulla de salze sempre molla d'esquitxos.
 25c004c2	L'Ebb en té una per al fanal. Aquesta és la de recanvi.
 4104cfd4	Acosta-te-la a l'orella: el mar diu el teu nom.
 97e68d02	Les arnes de dins mengen pols, no paraules. Clem diu que són amigues.
-b4e31e48	La Mae l'ha feta de mitja. «Posa't una bufanda!»
 9de5b6dc	Les botes de jardí de Clem. Si et quedes quiet prou estona, treuen brots.
 7e3416f3	Els secrets d'en Tuck, cosits ben tancats. Només se n'escapa una pista.
 046e0c8a	La tinta del mateix Col·leccionista. Tot el que toca, ho marca com a seu.
@@ -161,9 +160,6 @@ cbe98a40	+60 % per còpia
 3584ad73	Després de cada enemic vençut, cura un 2 % per cada enemic que encara quedi a la zona
 c634bc5b	+2 % per còpia
 bd721cee	El bullidor xiula per a tothom que encara és allà fora.
-0d7b1f87	Eco de la bufanda
-a521c82f	Després de 6 s sense rebre cap cop, el teu pròxim cop fa un +100 %
-3c072861	La bufanda de la Mae, feta de mitja dins un pot. Més estreta.
 d8b797af	Eco de l'esca
 bd06dedf	Els moviments mantinguts sempre fan cremar l'enemic, i les cremades duren 3 × més
 e05603be	una cremada més calenta per còpia
@@ -194,9 +190,6 @@ d5f1dbd7	El teu 1 objecte
 216b5819	Els teus {0} objectes
 dfe979dd	Encara no tens objectes: obre sarrons i cofres per trobar-ne.
 2abcb6db	Mostra els teus objectes
-758f5f49	Bossa de càpsules
-4764bd50	Les càpsules de lletres porten més lletres
-e6ae06f6	Les lletres d'en Tuck, cosides ben tancades. Se n'escapen unes quantes cada vegada.
 b1346416	Una càpsula de lletres a l'inici de cada combat; obrir-ne una cura un 5 %
 2e0942db	Un Muffle et deixa una càpsula de lletres
 4ac6fc44	Bufa-hi, i algú petitó arriba corrent amb unes quantes lletres.

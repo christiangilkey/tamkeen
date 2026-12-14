@@ -55,3 +55,15 @@ ddb2d519	Par la porte
 d81d053a	Les routes suivantes se dressent, une porte scellée parmi elles. Entre dans l'une d'elles.
 63b8945d	Les routes suivantes se dressent. Entre dans l'une d'elles.
 0b2abc27	Garder ces mots
+96f9d48c	Répondre à l'autel de brume · 1 carte
+d93d21a3	Ouvrir la jarre fêlée · 1 carte
+e38f78b9	Le bouclier est levé : réponds à une carte à l'autel de brume.
+4856514e	Le bouclier est levé : réponds à une carte pour ouvrir la jarre fêlée.
+855c952b	Autel de brume : réponds à une carte
+2e6651e6	Jarre fêlée : réponds à une carte
+9a8602ca	Autel de brume : {0} sur {1}
+f0737de5	Jarre fêlée : {0} sur {1}
+9b68032b	Le gardien laisse quelque chose derrière lui.
+8db47a13	Choisis ta relique
+1dc23fc2	Une relique ! Tu ne peux en porter qu'une : garde-en une.
+2a60f6aa	Garde une relique

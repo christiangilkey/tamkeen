@@ -55,3 +55,15 @@ ddb2d519	Pela porta
 d81d053a	Os próximos caminhos se erguem, com uma porta selada entre eles. Entre em um.
 63b8945d	Os próximos caminhos se erguem. Entre em um.
 0b2abc27	Manter estas palavras
+96f9d48c	Responder no altar da névoa · 1 carta
+d93d21a3	Abrir o jarro rachado · 1 carta
+e38f78b9	O escudo está erguido: responda a uma carta no altar da névoa.
+4856514e	O escudo está erguido: responda a uma carta para abrir o jarro rachado.
+855c952b	Altar da névoa: responda a uma carta
+2e6651e6	Jarro rachado: responda a uma carta
+9a8602ca	Altar da névoa: {0} de {1}
+f0737de5	Jarro rachado: {0} de {1}
+9b68032b	O guardião deixa algo para trás.
+8db47a13	Escolha sua relíquia
+1dc23fc2	Uma relíquia! Você só pode levar uma: fique com uma.
+2a60f6aa	Fique com uma relíquia

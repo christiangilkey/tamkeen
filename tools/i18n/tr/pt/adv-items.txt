@@ -23,7 +23,6 @@ ce7c094e	Uma folha de salgueiro sempre molhada de respingos.
 25c004c2	Ebb guarda um para a lamparina. Este é o reserva dela.
 4104cfd4	Encoste no ouvido: o mar diz o seu nome.
 97e68d02	As mariposas lá dentro comem poeira, não palavras. Clem diz que elas são amigas.
-b4e31e48	Foi Mae que tricotou. “Use um cachecol!”
 9de5b6dc	As botas de jardim de Clem. Fique parado por tempo suficiente e elas brotam.
 7e3416f3	Os segredos de Tuck, costurados bem fechados. Só escapa uma dica.
 046e0c8a	A tinta do próprio Colecionador. Marca como dele tudo o que toca.
@@ -161,9 +160,6 @@ cbe98a40	+60% por cópia
 3584ad73	Após cada inimigo vencido, cura 2% para cada inimigo que ainda está na área
 c634bc5b	+2% por cópia
 bd721cee	A chaleira assobia por todos que ainda estão lá fora.
-0d7b1f87	Eco do cachecol
-a521c82f	Após 6 s sem ser tocado, seu próximo acerto causa +100%
-3c072861	O cachecol de Mae, tricotado dentro de um pote. Mais apertado.
 d8b797af	Eco da pederneira
 bd06dedf	Golpes segurados sempre deixam o inimigo pegando fogo, e as queimaduras duram 3 × mais
 e05603be	uma queimadura mais forte por cópia
@@ -194,9 +190,6 @@ d5f1dbd7	Seu 1 item
 216b5819	Seus {0} itens
 dfe979dd	Ainda sem itens: abra bolsas e baús para achar alguns.
 2abcb6db	Ver seus itens
-758f5f49	Bolsa de cápsulas
-4764bd50	Cápsulas de letras trazem mais letras
-e6ae06f6	As letras do Tuck, costuradas bem fechadas. Algumas escapam de cada vez.
 b1346416	Uma cápsula de letras no início de cada luta; abrir uma cura 5%
 2e0942db	Um Muffle deixa uma cápsula de letras para você
 4ac6fc44	Sopre, e alguém pequenininho vem correndo com algumas letras.

@@ -55,3 +55,15 @@ ddb2d519	Attraverso la porta
 d81d053a	Sorgono le strade successive, con una porta sigillata tra loro. Entra in una.
 63b8945d	Sorgono le strade successive. Entra in una.
 0b2abc27	Tieni queste parole
+96f9d48c	Rispondi all'altare della nebbia · 1 carta
+d93d21a3	Apri il vaso incrinato · 1 carta
+e38f78b9	Lo scudo è alzato: rispondi a una carta all'altare della nebbia.
+4856514e	Lo scudo è alzato: rispondi a una carta per aprire il vaso incrinato.
+855c952b	Altare della nebbia: rispondi a una carta
+2e6651e6	Vaso incrinato: rispondi a una carta
+9a8602ca	Altare della nebbia: {0} su {1}
+f0737de5	Vaso incrinato: {0} su {1}
+9b68032b	Il guardiano lascia qualcosa dietro di sé.
+8db47a13	Scegli la tua reliquia
+1dc23fc2	Una reliquia! Puoi portarne solo una: tienine una.
+2a60f6aa	Tieni una reliquia

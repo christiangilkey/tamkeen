@@ -23,7 +23,6 @@ ce7c094e	Ein Weidenblatt, das immer nass von Gischt ist.
 25c004c2	Ebb hat einen für die Lampe. Das hier ist ihr Ersatz.
 4104cfd4	Halt sie ans Ohr: Das Meer sagt deinen Namen.
 97e68d02	Die Motten darin fressen Staub, keine Wörter. Clem sagt, sie sind Freunde.
-b4e31e48	Mae hat ihn gestrickt. „Zieh einen Schal an!“
 9de5b6dc	Clems Gartenstiefel. Steh lange genug still, und sie treiben aus.
 7e3416f3	Tucks Geheimnisse, zugenäht. Nur ein Hinweis kommt heraus.
 046e0c8a	Die Tinte des Sammlers selbst. Was sie berührt, zeichnet sie als sein Eigentum.
@@ -161,9 +160,6 @@ cbe98a40	+60 % pro Exemplar
 3584ad73	Nach jedem besiegten Gegner 2 % Heilung für jeden Gegner, der noch im Gebiet ist
 c634bc5b	+2 % pro Exemplar
 bd721cee	Der Kessel pfeift für alle, die noch da draußen sind.
-0d7b1f87	Echo des Schals
-a521c82f	Nach 6 s ohne Treffer richtet dein nächster Treffer +100 % an
-3c072861	Maes Schal, in einem Glas gestrickt. Enger.
 d8b797af	Echo des Zunders
 bd06dedf	Gehaltene Züge setzen den Gegner immer in Brand, und Brände halten 3-mal so lange
 e05603be	pro Exemplar ein heißerer Brand
@@ -194,9 +190,6 @@ d5f1dbd7	Dein 1 Gegenstand
 216b5819	Deine {0} Gegenstände
 dfe979dd	Noch keine Gegenstände: Öffne Beutel und Truhen, um welche zu finden.
 2abcb6db	Deine Gegenstände zeigen
-758f5f49	Kapselbeutel
-4764bd50	Buchstabenkapseln enthalten mehr Buchstaben
-e6ae06f6	Tucks Buchstaben, fest zugenäht. Ein paar schlüpfen immer heraus.
 b1346416	Eine Buchstabenkapsel zu Beginn jedes Kampfes; eine zu öffnen heilt 5 %
 2e0942db	Ein Muffle bringt dir eine Buchstabenkapsel
 4ac6fc44	Blas hinein, und jemand Kleines kommt mit ein paar Buchstaben angelaufen.

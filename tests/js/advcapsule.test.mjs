@@ -21,14 +21,12 @@ test("a capsule is a chest of 1 real card and no letters, holding no item", () =
   assert.ok(!CH.givesLetters({ kind: "satchel" }));
 });
 
-test("its letters: BASE (2) at the start of a run, rising with the fog as a foe's do, and the Capsule pouch adds 25% a copy", () => {
+test("its letters: BASE (2) at the start of a run, rising with the fog as a foe's do", () => {
   assert.equal(CAP.BASE, 2);
   const a = area();
   assert.equal(CAP.lettersFor(a), 2);
   assert.equal(CAP.lettersFor(a, 3), A.lettersFor(2, 3));
   assert.ok(CAP.lettersFor(a, 3) > CAP.lettersFor(a, 2));
-  const b = area({ run: { items: { hint_pouch: 2 }, minutes: 0, cleared: 0 } });
-  assert.equal(CAP.lettersFor(b), Math.round(2 * 1.5));
 });
 
 test("they turn up now and then: not before FIRST, at most MAX lying about, at most AREA_MAX an area, near the creature", () => {
@@ -56,7 +54,8 @@ test("they turn up now and then: not before FIRST, at most MAX lying about, at m
 });
 
 test("no hint cards in Adventure: the items that used them now bring or fill capsules (same ids, so saves keep them)", () => {
-  assert.equal(I.itemById("hint_pouch").name, "Capsule pouch");
+  assert.equal(I.itemById("hint_pouch"), null, "the Capsule pouch was removed (the owner, 2026-12-13)");
+  assert.equal(I.capsuleMult, undefined);
   assert.ok(I.newFight(I.newItemState(), { wanderers_lantern: 1 }).some((f) => f.do === "capsule"));
   assert.ok(/letter capsule/.test(I.relicById("muffle_whistle").text));
   assert.equal(I.hintRate, undefined);
