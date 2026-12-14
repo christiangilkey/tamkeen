@@ -1,0 +1,2 @@
+# The small "New" badge on a Games-tab tile (newbadge.js)
+882865dc 新

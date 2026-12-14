@@ -50343,5 +50343,10 @@
   "id": "c4277de7",
   "k": "Privacy policy of the extension",
   "f": "extension/install.html"
+ },
+ {
+  "id": "882865dc",
+  "k": "New (a badge)",
+  "f": "web/js/newbadge.js"
  }
 ]

@@ -203,6 +203,7 @@ const SHARED = [
   "js/components/dualline.js",
   // Prototype mode: new features the owner tries first (five taps on the version)
   "js/prototype.js",
+  "js/newbadge.js",  // a New badge on a tile until it is opened once (prototype battle_new_badge)
   // Type what you hear (dictation), in every player with sound
   "js/dictation.js",
   "js/components/dictation.js",
