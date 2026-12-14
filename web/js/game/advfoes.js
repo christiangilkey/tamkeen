@@ -200,25 +200,28 @@ export function rollElite(rand, fog, kind) {
  * warden and Word Collector), its moves raid boss moves (raid.js BOSS_MOVES) or its own foe-only ones (advfoemoves.js).
  * `phases` [{at, moves, open?, say?}]: from the health share `at` down it uses these moves; `open` a move it makes once
  * as the phase begins, `say` a line it says then (advfoemoves.js CHOOSE.guardian).
- * Health (the owner, 2026-12-12: guardians dragged on): about 15 cards to beat at tier 1, then 18, 21, 24, and the
- * Word Collector about 30 with his jars (tools/game_sim/adventure-foes-sim.mjs guardians: "cards"). */
+ * Health (the owner, 2026-12-13: "the boss's health was barely moving at all ... impossible for one player"): about 12
+ * hits to beat each one, alone, in 1-1.5 minutes for a player who answers 80% right taking 2.5 s a card (the battle runs
+ * on while a card is open); the Word Collector about 1.5 minutes with his jars. Its health grows with the Haze half as
+ * fast as other foes' (advbattle.js GUARD_HP_FOG), and foes' moss rings never heal it.
+ * (tools/game_sim/adventure-foes-sim.mjs guardians --right 0.8 --think 2.5: "hits to beat", "time (s)".) */
 const guard = (boss, name, element, hp, atk, def, three, rage, opts = {}) => ({ boss, name, element, hp, atk, def, spd: 16, speed: 0.6, size: 96, reach: 140,
   moves: [...three, rage], every: 2.6, letters: 60,
   choose: "guardian", phases: [{ at: 1, moves: three }, { at: 0.5, moves: [...three, rage], open: rage }], ...opts });
 export const GUARDIANS = {
-  shore: guard("tide_leviathan", "The Tide leviathan", "tide", 1050, 18, 17, ["tidal_slam", "undertow", "spray_volley"], "whirlpool", { art: "new" }),
-  willow: guard("silat", "The Si'lat", "grove", 890, 19, 18, ["thorn_lash", "bramble_snare", "borrowed_voice"], "thicket_ring"),
-  ember: guard("ifrit", "The Ifrit", "ember", 1070, 23, 19, ["smoke_breath", "ember_spit", "ash_fall"], "flare"),
-  storm: guard("marid", "The Marid", "spark", 880, 22, 21, ["crackle", "spilled_words", "stopper_slam"], "bottled_storm", { speed: 0.5 }),
-  grotto: guard("geode_warden", "The Geode warden", "stone", 890, 25, 24, ["crystal_rain", "geode_slam", "shard_spray"], "crystal_ring", { art: "new", speed: 0.45 }),
-  mistmere: guard("nasnas", "The Nasnas", "dusk", 1015, 26, 20, ["hop_crash", "half_shadow", "wisp_chase"], "split_fog"),
-  dungeon: guard("mumbler", "The Mumbler", "dusk", 980, 29, 22, ["mumble_wave", "dripping_words", "chain_of_words"], "drown_out"),
-  fort: guard("static", "Static", "spark", 1070, 30, 21, ["static_burst", "feedback_line", "alarm_cone"], "white_noise"),
-  mines: guard("blank_page", "Blank Page", "dusk", 1100, 30, 22, ["erase", "margin_lines", "page_fold"], "blank_out"),
+  shore: guard("tide_leviathan", "The Tide leviathan", "tide", 650, 18, 17, ["tidal_slam", "undertow", "spray_volley"], "whirlpool", { art: "new" }),
+  willow: guard("silat", "The Si'lat", "grove", 590, 19, 18, ["thorn_lash", "bramble_snare", "borrowed_voice"], "thicket_ring"),
+  ember: guard("ifrit", "The Ifrit", "ember", 560, 23, 19, ["smoke_breath", "ember_spit", "ash_fall"], "flare"),
+  storm: guard("marid", "The Marid", "spark", 490, 22, 21, ["crackle", "spilled_words", "stopper_slam"], "bottled_storm", { speed: 0.5 }),
+  grotto: guard("geode_warden", "The Geode warden", "stone", 460, 25, 24, ["crystal_rain", "geode_slam", "shard_spray"], "crystal_ring", { art: "new", speed: 0.45 }),
+  mistmere: guard("nasnas", "The Nasnas", "dusk", 520, 26, 20, ["hop_crash", "half_shadow", "wisp_chase"], "split_fog"),
+  dungeon: guard("mumbler", "The Mumbler", "dusk", 415, 24, 22, ["mumble_wave", "dripping_words", "chain_of_words"], "drown_out"),
+  fort: guard("static", "Static", "spark", 505, 30, 21, ["static_burst", "feedback_line", "alarm_cone"], "white_noise"),
+  mines: guard("blank_page", "Blank Page", "dusk", 430, 24, 22, ["erase", "margin_lines", "page_fold"], "blank_out"),
   // The Word Collector (decision 8; the plan, section 8): three acts, each begun by setting out his jars. While any jar
   // stands he takes only COLLECTOR.guarded of each hit, so the player breaks the jars first. In act 2 he calls his
   // makings too; in act 3 he adds The Collection. At no health he doesn't fall: he flees, and the run is won.
-  archive: guard("word_collector", "The Word Collector", "dusk", 560, 4, 22, ["jar_toss", "quill_storm", "ink_tide"], "the_collection", {
+  archive: guard("word_collector", "The Word Collector", "dusk", 250, 4, 22, ["jar_toss", "quill_storm", "ink_tide"], "the_collection", {
     size: 128, reach: 170, every: 5, letters: 120, art: "new", collector: true, hurt: "collector", guarded: 0.5,
     flee: "Words always find their way home... but I collect faster.",
     phases: [

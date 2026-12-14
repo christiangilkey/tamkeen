@@ -1331,14 +1331,16 @@ export function closeOffer(a) {
   a.popUntil = a.inst.time + POP_S;
   return [{ kind: "shield-pop" }];
 }
+/** How much of the Haze's extra foe health a guardian takes (1: all, as other foes). */
+export const GUARD_HP_FOG = 0.5;
 function wakeGuardian(a, t) {
   if (a.calm) { const ev = []; a.phase = "cleared"; end(a, true, ev); return ev; } // (a hidden place: its Waystone opens the road on)
   const gid = guardianKey(a.area);
   const g = GUARDIANS[gid];
-  const k = A.foeScale(fog(a));
+  const k = A.foeScale(fog(a)), kHp = 1 + (k - 1) * GUARD_HP_FOG; // (its health grows with the Haze more slowly than its hits: a solo fight stays 1-2 minutes)
   const at = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, t.x + 60, t.y - 30, walker(g.element), { from: { x: t.x, y: t.y } }) : null;
   const f = {
-    id: ++a.seq, kind: g.boss, guardian: gid, boss: g.boss, x: at ? at.x : t.x, y: at ? at.y : t.y - 40, home: { x: t.x, y: t.y }, max: Math.round(g.hp * k), hp: Math.round(g.hp * k),
+    id: ++a.seq, kind: g.boss, guardian: gid, boss: g.boss, x: at ? at.x : t.x, y: at ? at.y : t.y - 40, home: { x: t.x, y: t.y }, max: Math.round(g.hp * kHp), hp: Math.round(g.hp * kHp),
     atk: g.atk * k, def: g.def, type: g.element, state: "chase", path: null, replan: 0, nextAt: a.inst.time + 2.5, act: null, face: -1, hurt: 0, dizzy: 0, leave: 0, burn: null,
     level: A.foeLevel(fog(a)), fly: false,
   };
@@ -1435,7 +1437,9 @@ export function step(a, dt) {
   // moss rings heal the foes in them
   for (const r of a.rings) {
     if (r.mine || inst.time >= r.until) continue;
-    for (const f of a.foes) if (!f.leave && f.hp < f.max && Math.hypot(f.x - r.x, f.y - HIT_UP - r.y) < r.r) f.hp = Math.min(f.max, f.hp + f.max * (r.heal / 100) * h);
+    // (never a guardian: a Puffcap's ring beside the Si'lat put back 8% of its health a second, the owner, 2026-12-13:
+    // "the boss's health was barely moving at all")
+    for (const f of a.foes) if (!f.leave && !f.guardian && f.hp < f.max && Math.hypot(f.x - r.x, f.y - HIT_UP - r.y) < r.r) f.hp = Math.min(f.max, f.hp + f.max * (r.heal / 100) * h);
   }
   a.rings = a.rings.filter((r) => inst.time < r.until);
   a.puddles = a.puddles.filter((p) => inst.time < p.until);

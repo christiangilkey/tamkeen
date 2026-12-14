@@ -277,3 +277,32 @@ test("a Thornhog's bramble line follows the ground: brambles on soil, a ripple o
   assert.equal(AB.brambleMarks(area("tarn_shallows"), 0, 0, 7, 0)[0], "w", "an area's shallows ripple");
   assert.equal(AB.brambleMarks(area("slate_shelf"), 0, 0, 7, 0)[0], "s", "an area's rock is scuffed");
 });
+
+test("guardians: a foe's moss ring never heals one, and its health grows with the Haze half as fast as its hits", () => {
+  const rand = rng(77);
+  const a = AB.newArea({ area: "willow", team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed: 77, auto: true });
+  a.foes = []; a.points = -1e12;
+  const m = a.inst.mine[a.inst.me], way = a.things.find((t) => t.kind === "waystone");
+  Object.assign(m, { x: way.x, y: way.y });
+  AB.openSeal(a, way.id);
+  for (let c = 1; c <= 30 && a.seal; c++) AB.sealAnswer(a, { remembered: true }, Date.now() + 10000 + 3000 * c);
+  AB.closeSeal(a);
+  const g = a.foes.find((f) => f.guardian);
+  assert.ok(g, "the guardian woke");
+  assert.ok(g.max <= Math.round(F.GUARDIANS.willow.hp * (1 + (g.atk / F.GUARDIANS.willow.atk - 1) * AB.GUARD_HP_FOG)) + 1, "health takes half the Haze's growth");
+  const puff = { id: 9999, kind: "puffcap", x: g.x + 10, y: g.y, home: { x: g.x + 10, y: g.y }, hp: 10, max: 40, atk: 1, def: 1, type: "grove", state: "wander", path: null, replan: 0,
+    wanderTo: null, wanderAt: 0, nextAt: 99, act: null, face: -1, hurt: 0, dizzy: 0, leave: 0, burn: null, level: 1, fly: false, elite: null };
+  a.foes.push(puff);
+  g.hp = Math.round(g.max / 2);
+  const before = g.hp;
+  a.rings.push({ id: 9998, foe: puff.id, x: g.x, y: g.y - 4, r: 200, until: a.inst.time + 8, heal: 8, mine: false });
+  Object.assign(m, { x: g.x + 400, y: g.y }); // (the creature far off: nothing hurts the guardian meanwhile)
+  for (let i = 0; i < 10; i++) AB.step(a, 0.1);
+  assert.ok(g.hp <= before, `the guardian is not healed by the ring (${before} -> ${g.hp})`);
+  assert.ok(puff.hp > 10, "the Puffcap in its own ring still mends");
+});
+
+test("guardians: each takes about 12 hits, not dozens (the owner, 2026-12-13: health barely moving)", () => {
+  for (const [id, g] of Object.entries(F.GUARDIANS)) assert.ok(g.hp <= 650, `${id}: ${g.hp} health`);
+  assert.ok(AB.GUARD_HP_FOG <= 0.5);
+});

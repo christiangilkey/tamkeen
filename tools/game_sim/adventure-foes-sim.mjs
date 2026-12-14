@@ -32,6 +32,9 @@ const CAMP = flag("--camp", 0.5);       // the share of players who pay the camp
 const BREAK = (() => { const i = args.indexOf("--break"); if (i < 0) return false; args.splice(i, 1); return true; })(); // (prototype "breakable_props")
 const RIGHT = flag("--right", 0.95);       // the share of cards answered right
 const GROWTH = flag("--growth", null);     // the team's creatures all this grown (0-1), instead of mixed ages
+const THINK = flag("--think", 0);         // s a player takes to answer each card (the game runs on meanwhile); 0: at once
+const LATE = flag("--late", 0);           // guardians: minutes more spent in the area before the Waystone (later Haze stages, higher foe levels)
+const CROWD = flag("--crowd", 0);         // guardians: this many of the area's own foes left awake beside it (the owner, 2026-12-13: Puffcaps' rings beside the Si'lat)
 const ONLY = (() => { const i = args.indexOf("--only"); return i >= 0 ? args.splice(i, 2)[1].split(",") : null; })(); // (areas and guardians: only these areas)
 const MODE = args[0] || "all", RUNS = Number(args[1]) || 20, SECONDS = Number(args[2]) || 150, DT = 1 / 30;
 const ORDER = ["shore", "willow", "ember", "storm", "grotto", "mistmere", "dungeon", "fort", "mines", "archive"];
@@ -58,11 +61,11 @@ function fight(a, seed, secs, until = () => false) {
   const steps = Math.round(secs / DT);
   for (let i = 0; i < steps && !a.over && !until(a); i++) {
     const m = me(a);
-    const f = a.foes.filter((x) => !x.leave).sort((p, q) => Math.hypot(p.x - m.x, p.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y))[0];
+    const f = a.foes.filter((x) => !x.leave).sort((p, q) => (CROWD ? (q.guardian ? 1 : 0) - (p.guardian ? 1 : 0) : 0) || Math.hypot(p.x - m.x, p.y - m.y) - Math.hypot(q.x - m.x, q.y - m.y))[0]; // (--crowd: the player goes for the guardian)
     if (f && i % 30 === 0) AB.input(a, { goTo: { x: f.x, y: f.y } });
     if (i % 20 === 0) AB.input(a, { attack: m.moves[0] });
-    if (a.inst.quiz) out.cards++;
-    if (a.inst.quiz) AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4);
+    if (a.inst.quiz && a.inst.quiz !== out.q) { out.q = a.inst.quiz; out.qAt = i * DT; } // (a new card: the player starts reading)
+    if (a.inst.quiz && i * DT - out.qAt >= THINK) { out.cards++; AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4); }
     if (a.inst.aiming) AB.fire(a);
     for (const e of AB.step(a, DT)) {
       if (e.kind === "foe-hit" && a.foes.some((x) => x.id === e.foe && x.guardian)) out.ghits++; // (hits on the guardian)
@@ -122,20 +125,23 @@ function guardians() {
     const cleared = TIER[area];
     const runs = [];
     for (let k = 0; k < RUNS; k++) {
-      const a = newRun(4000 + k, area, cleared, 5); // (woken after the area's 5 minutes)
-      a.foes = []; a.points = -1e12; // (no other foes: the guardian alone)
+      const a = newRun(4000 + k, area, cleared, 5 + LATE); // (woken after the area's 5 minutes, or later)
+      const crowd = a.foes.filter((x) => !x.leave && !x.fly).sort((p, q) => ((FOES[q.kind].traits || {}).ring ? 1 : 0) - ((FOES[p.kind].traits || {}).ring ? 1 : 0)).slice(0, CROWD); // (a ring-grower first: the worst case) // (--crowd: some of the area's foes stay, by the guardian)
+      a.foes = crowd; a.points = -1e12; // (no other foes: the guardian alone, or with its crowd)
       const m = me(a), way = a.things.find((t) => t.kind === "waystone");
       Object.assign(m, { x: way.x, y: way.y });
       AB.openSeal(a, way.id);
       for (let c = 1; c <= A.WAYSTONE_CARDS; c++) AB.sealAnswer(a, { remembered: true }, Date.now() + 10000 + 3000 * c);
       AB.closeSeal(a);
+      const g = a.foes.find((x) => x.guardian);
+      if (g) crowd.forEach((x, i) => { const ang = (i / Math.max(1, crowd.length)) * Math.PI * 2; x.x = g.x + Math.cos(ang) * 40; x.y = g.y + Math.sin(ang) * 30; x.home = { x: x.x, y: x.y }; x.state = "chase"; });
       const r = fight(a, 4000 + k, 300);
       r.won = a.won === true;
       if (r.won) r.ghits++; // (the last blow)
       runs.push(r);
     }
     const won = runs.filter((r) => r.won);
-    console.log(JSON.stringify({ area, guardian: GUARDIANS[area] ? GUARDIANS[area].name : "?", fog: A.fogOf(5 * cleared + 5, 1, cleared).toFixed(2), beaten: pct(won.length / RUNS),
+    console.log(JSON.stringify({ area, guardian: GUARDIANS[area] ? GUARDIANS[area].name : "?", fog: A.fogOf(5 * cleared + 5 + LATE, 1, cleared).toFixed(2), level: A.foeLevel(A.fogOf(5 * cleared + 5 + LATE, 1, cleared)), beaten: pct(won.length / RUNS),
       "hits to beat": won.length ? (sum(won, "ghits") / won.length).toFixed(1) : "-", "cards": won.length ? (sum(won, "cards") / won.length).toFixed(1) : "-", "time (s)": won.length ? (sum(won, "time") / won.length).toFixed(0) : "-", "health left": won.length ? pct(sum(won, "left") / won.length) : "-",
       "health lost a minute": pct(sum(runs, "dmg") / Math.max(1e-9, sum(runs, "time") / 60)), "fight (s), all": (sum(runs, "time") / RUNS).toFixed(0) }));
   }
