@@ -46,8 +46,10 @@ cpSync(www, out, { recursive: true, filter: (src) => !/dev-reel-\d+\.mp4$|dev-se
 const BOOT_RESCUE = `(function () {
   var KEY = "tk-boot-rescue";
   setTimeout(function () {
-    var mark = document.querySelector("#view .boot-mark");
-    if (!mark) { try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
+    // (no #view yet: the page itself is still held up, by a style file that never arrives, which is stuck too)
+    var view = document.getElementById("view");
+    var mark = view ? view.querySelector(".boot-mark") : document.body;
+    if (view && !mark) { try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
     var tried = false;
     try { tried = sessionStorage.getItem(KEY) === "1"; sessionStorage.setItem(KEY, "1"); } catch (e) {}
     if (tried) {
@@ -56,7 +58,7 @@ const BOOT_RESCUE = `(function () {
       var b = document.createElement("button");
       b.type = "button"; b.textContent = "Try again";
       b.onclick = function () { try { sessionStorage.removeItem(KEY); } catch (e) {} location.reload(); };
-      p.appendChild(b); mark.appendChild(p);
+      p.appendChild(b); if (mark) mark.appendChild(p);
       return;
     }
     var jobs = [];
@@ -89,10 +91,12 @@ const head = `
   <link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-icon-152.png">
   <link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-icon-167.png">
   <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
-  <script>${BOOT_RESCUE}</script>
 `;
 if (!html.includes("</head>")) throw new Error("index.html has no </head>");
 html = html.replace("</head>", `${head}</head>`);
+// The rescue goes first in <head>: a script after a style link waits for that file, and a stuck one is what it rescues.
+if (!/<head>/.test(html)) throw new Error("index.html has no <head>");
+html = html.replace("<head>", `<head>\n  <script>${BOOT_RESCUE}</script>`);
 // The web app is always dark (the owner's choice; app.js applySettings): the browser's own parts too.
 html = html.replace('<meta name="color-scheme" content="light dark">', '<meta name="color-scheme" content="dark">');
 writeFileSync(index, html);
