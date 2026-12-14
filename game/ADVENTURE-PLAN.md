@@ -803,6 +803,7 @@ dungeon theme) with 1-3 chests, sometimes an elite guarding them. The clock keep
 - Art for secrets is in section 9.
 
 ### 7.2 Playing together (owner, 2026-12-10: "your friends and or guild can join")
+(The owner chose to build it next, 2026-12-13: the full plan is game/ADVENTURE-COOP-PLAN.md, which wins where they differ.)
 - **Who.** Friends and guild-mates join a run as they join raids: one opens, the others join while it gathers. Size:
   **up to 4 players**, like Risk of Rain 2 (the owner chose it, decision 13).
 - **How it's built.** The raid's own link (`partylive.js`): the opener's device runs the run, the others send their
