@@ -26,7 +26,7 @@ import * as battlemap from "./battlemap.js";
 import { BOSSES, matchup } from "./data.js";
 import { RAID_TIME_S, RAID_BOSSES, WARN_S, PATTERN_WARN_S, PATTERN_STEP_S, TRAIL_STEP_S, HALF_REACH, SPIRAL_R0, SPIRAL_MAX, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined,
   raidBossName, ZONE_HIT, MEANING_EVERY_S, MEANING_S, PATCH_AWAY, PATCH_R, SHIELD_AT, STONES, STONE_AWAY, STONE_R, STONE_RETRY_S, STUN_S, STUN_EXTRA, FOG_HIT, patchLabels, LOST_WORDS } from "./raid.js";
-import { MOODS, isLook, isMood, lookFor, moodFor } from "./raidvariants.js";
+import { MOODS, TRICK, TRICKS, isLook, isMood, isTrick, lookFor, moodFor } from "./raidvariants.js";
 
 export const LAG_S = 0.5;           // a player on another device: a little longer to answer (their verdict travels)
 export const SHOW_S = 0.5;          // a landed zone stays on screen this long
@@ -69,6 +69,7 @@ export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "for
     v2: !!v2, rage: false, events: [], nextMeaningAt: MEANING_EVERY_S, shield: null, shieldDone: false, stunUntil: 0,
     lang: typeof lang === "string" ? lang : null, // (the script the host is learning: The Lost Word writes "word" in it)
     mood, look, nextMoodAt: mood && MOODS[mood].every ? MOODS[mood].every : Infinity,
+    trick: variants ? TRICKS[master.id] || "stones" : "stones", // its half-health trick (raid_variants: each boss its own)
   };
   players.slice(0, 8).forEach((p, i) => addFighter(b, p, i));
   return b;
@@ -546,22 +547,50 @@ function meaningTick(b, h, events) {
   if (had && !b.players.some((p) => p.meaning)) b.nextBossAt = Math.max(b.nextBossAt, b.time + 1.2);
 }
 
-/** At SHIELD_AT of its health the fog shields the boss, and the word stones stand in a ring round it. */
+/** At SHIELD_AT of its health the boss is shielded, and the spots that break it stand round it: the word stones, or
+ * with raid_variants its own trick's (raidvariants.js TRICK: lanterns, a bottle, shadows, two halves). */
 function raiseShield(b, events) {
   const boss = b.boss;
+  const kind = isTrick(b.trick) ? b.trick : "stones", tr = TRICK[kind];
+  const n = kind === "stones" ? STONES : tr.spots;
   const stones = [];
-  for (let k = 0; k < STONES; k++) {
-    const a = -Math.PI / 2 + k * ((Math.PI * 2) / STONES); // north, east, south, west
-    const x = clamp(boss.x + Math.cos(a) * STONE_AWAY, 16, b.width - 16), y = clamp(boss.y + Math.sin(a) * STONE_AWAY, 16, b.height - 16);
+  const targets = live(b).map((p) => LB.current(p.inst, "me")).filter((f) => f && !f.fainted);
+  const toward = targets.length ? Math.atan2(targets.reduce((t, f) => t + f.y, 0) / targets.length - boss.y, targets.reduce((t, f) => t + f.x, 0) / targets.length - boss.x) : 0;
+  const a0 = kind === "bottle" ? toward + Math.PI : kind === "halves" ? b.rand() * Math.PI * 2 : -Math.PI / 2; // (the bottle beyond the boss: past it)
+  const away = STONE_AWAY * (kind === "bottle" ? 0.8 : tr.away || 1);
+  for (let k = 0; k < n; k++) {
+    const a = a0 + k * ((Math.PI * 2) / n); // the stones: north, east, south, west
+    const x = clamp(boss.x + Math.cos(a) * away, 16, b.width - 16), y = clamp(boss.y + Math.sin(a) * away, 16, b.height - 16);
     const at = b.ground.safeSpotNear ? b.ground.safeSpotNear(b.map, x, y, { type: "stone", species: null }) : null;
-    stones.push({ x: at ? at.x : x, y: at ? at.y : y, lit: false });
+    stones.push({ x: at ? at.x : x, y: at ? at.y : y, lit: false, until: 0 });
   }
-  b.shield = { stones };
-  events.push({ kind: "shield", player: "boss", x: boss.x, y: boss.y });
+  b.shield = { kind, stones, n: 0, need: kind === "bottle" ? tr.need(live(b).length) : 0, until: 0 };
+  if (kind === "copies") b.shieldReal = Math.floor(b.rand() * n); // (the host's alone: never in its picture)
+  events.push({ kind: "shield", player: "boss", trick: kind, x: boss.x, y: boss.y });
+}
+/** How long a lantern or a half stays lit, or the bottle waits (longer for 1 or 2 players). */
+const trickTime = (b, key) => { const tr = TRICK[b.shield.kind] || {}; return (tr[key] || 0) * (live(b).length <= 2 ? tr.few || 1 : 1); };
+function breakShield(b, ev) {
+  b.shield = null;
+  b.shieldDone = true;
+  b.stunUntil = b.time + STUN_S;
+  b.boss.path = null;
+  b.zones = b.zones.filter((z) => z.landed);
+  ev.push({ kind: "shield-break", player: "boss", x: b.boss.x, y: b.boss.y });
 }
 function shieldTick(b, events) {
   if (!b.shield && !b.shieldDone && b.boss.hp > 0 && b.boss.hp <= b.boss.max * SHIELD_AT) raiseShield(b, events);
   if (!b.shield) return;
+  const sh = b.shield;
+  for (const st of sh.stones) if (st.lit && st.until && b.time >= st.until) { // a lantern or a half goes out
+    st.lit = false; st.until = 0;
+    events.push({ kind: "stone-out", player: "boss", trick: sh.kind, x: st.x, y: st.y });
+  }
+  if (sh.kind === "bottle" && sh.n > 0 && b.time >= sh.until) { // too slow: it bursts, and the count starts over
+    sh.n = 0; sh.until = 0;
+    events.push({ kind: "bottle-fail", player: "boss", trick: sh.kind, x: sh.stones[0].x, y: sh.stones[0].y });
+    if (!b.zones.some((z) => !z.landed)) events.push(...openZones(b, "bottled_storm"));
+  }
   for (const p of live(b)) {
     const f = LB.current(p.inst, "me");
     if (!f || f.fainted) continue;
@@ -594,16 +623,24 @@ function settleStone(b, p, correct, choice) {
   const ev = [{ kind: "answer", player: p.id, role: "stone", move: "word_stone", uid: s.q.uid, correct, fast: false, choice, right: s.q.answer, x: f.x, y: f.y }];
   if (!correct) { p.stoneWait = b.time + STONE_RETRY_S; ev.push({ kind: "stone-flicker", player: p.id, stone: s.at, x: st ? st.x : f.x, y: st ? st.y : f.y }); return ev; }
   if (!st || st.lit) return ev;
-  st.lit = true;
-  ev.push({ kind: "stone-lit", player: p.id, stone: s.at, x: st.x, y: st.y });
-  if (b.shield.stones.every((x) => x.lit)) {
-    b.shield = null;
-    b.shieldDone = true;
-    b.stunUntil = b.time + STUN_S;
-    b.boss.path = null;
-    b.zones = b.zones.filter((z) => z.landed);
-    ev.push({ kind: "shield-break", player: "boss", x: b.boss.x, y: b.boss.y });
+  const sh = b.shield, trick = sh.kind || "stones";
+  if (trick === "bottle") { // everyone's right answers count, within the time from the first
+    if (!sh.n) sh.until = b.time + trickTime(b, "window");
+    sh.n++;
+    ev.push({ kind: "stone-lit", player: p.id, trick, stone: s.at, n: sh.n, need: sh.need, x: st.x, y: st.y });
+    if (sh.n >= sh.need) breakShield(b, ev);
+    return ev;
   }
+  if (trick === "copies") { // a shadow: the real one, or not
+    if (s.at === b.shieldReal) { breakShield(b, ev); return ev; }
+    st.lit = true;
+    ev.push({ kind: "copy-fake", player: p.id, trick, stone: s.at, x: st.x, y: st.y });
+    return ev;
+  }
+  st.lit = true;
+  if (TRICK[trick] && TRICK[trick].lasts) st.until = b.time + trickTime(b, "lasts");
+  ev.push({ kind: "stone-lit", player: p.id, trick, stone: s.at, x: st.x, y: st.y });
+  if (sh.stones.every((x) => x.lit)) breakShield(b, ev);
   return ev;
 }
 
@@ -739,13 +776,15 @@ export function view(b, id = b.me) {
   v.boss = bossView(b);
   v.allies = b.players.filter((x) => x !== p).map(allyView);
   v.zones = b.zones.map(zoneView);
-  v.stones = b.shield ? b.shield.stones.map((x) => ({ x: x.x, y: x.y, lit: x.lit })) : [];
+  v.stones = b.shield ? b.shield.stones.map((x) => ({ x: x.x, y: x.y, lit: x.lit, kind: b.shield.kind || "stones", left: x.until ? Math.max(0, x.until - b.time) : 0 })) : [];
   // My own fog patches (the right patch isn't told: the screen shows the meanings, the player finds the right one)
   v.meaning = p.meaning ? { id: p.meaning.id, spots: p.meaning.spots.map((x) => ({ ...x })), labels: p.meaning.q ? p.meaning.q.labels.slice() : null,
     prompt: p.meaning.q ? p.meaning.q.prompt : "", sentence: p.meaning.q ? p.meaning.q.sentence : "", reverse: p.meaning.q ? p.meaning.q.reverse : false,
     uid: p.meaning.q ? p.meaning.q.uid : null, timeLeft: Math.max(0, p.meaning.warn - p.meaning.t), total: p.meaning.warn } : null;
   v.raid = { boss: b.boss.id, hp: b.boss.hp, max: b.boss.max, rage: !!b.rage, timeLeft: Math.max(0, b.timeLimit - b.time), dark: (b.dark || 0) > b.time,
              shield: !!b.shield, stunned: stunned(b), mood: b.mood || null, look: b.look || "base",
+             trick: b.shield ? b.shield.kind || "stones" : b.trick || "stones", // (raid_variants: the half-health trick)
+             bottle: b.shield && b.shield.kind === "bottle" ? { n: b.shield.n, need: b.shield.need, left: b.shield.n ? Math.max(0, b.shield.until - b.time) : 0 } : null,
              players: b.players.map((x) => ({ id: x.id, username: x.username, down: x.down, out: x.out, me: x === p, look: LB.current(x.inst, "me").look,
                right: Math.max(Number.isInteger(x.rightSeen) ? x.rightSeen : 0, result(b, x.id).right || 0) })) };
   v.over = b.over;
@@ -791,7 +830,8 @@ export function snapshot(b) {
   }
   return { time: round(b.time), over: b.over, won: b.won, rage: b.rage, dark: b.dark || 0, nextBossAt: b.nextBossAt, lastMove: b.lastMove, sincePattern: b.sincePattern,
            nextMeaningAt: round(b.nextMeaningAt), shieldDone: !!b.shieldDone, stunUntil: round(b.stunUntil || 0), mood: b.mood || null, look: b.look || "base",
-           shield: b.shield ? { stones: b.shield.stones.map((x) => ({ x: round(x.x), y: round(x.y), lit: !!x.lit })) } : null,
+           shield: b.shield ? { kind: b.shield.kind || "stones", n: b.shield.n || 0, need: b.shield.need || 0, until: round(b.shield.until || 0),
+             stones: b.shield.stones.map((x) => ({ x: round(x.x), y: round(x.y), lit: !!x.lit, until: round(x.until || 0) })) } : null, // (never which shadow is real)
            boss: { ...pick(b.boss, BOSS_KEYS), act: b.boss.act ? { kind: b.boss.act.kind, t: round(b.boss.act.t), dur: b.boss.act.dur, move: b.boss.act.move || null } : null, hurt: !!b.boss.hurt },
            zones: b.zones.map((z) => pick(z, ZONE_KEYS)), players, tiles: b.mapChanged ? b.map.tiles.slice() : null };
 }
@@ -813,9 +853,11 @@ export function applySnapshot(b, s, myId = b.me) {
   if ("mood" in s) b.mood = isMood(s.mood) ? s.mood : null; // (the host's: raid_variants)
   if (isLook(b.boss.id, s.look)) b.look = s.look;
   if (isObj(s.shield) && Array.isArray(s.shield.stones)) {
+    const kind = isTrick(s.shield.kind) ? s.shield.kind : "stones";
     const stones = s.shield.stones.slice(0, STONES).filter((x) => isObj(x) && finite(x.x) && finite(x.y))
-      .map((x) => ({ x: clamp(x.x, 0, b.width), y: clamp(x.y, 0, b.height), lit: x.lit === true }));
-    b.shield = stones.length ? { stones } : null;
+      .map((x) => ({ x: clamp(x.x, 0, b.width), y: clamp(x.y, 0, b.height), lit: x.lit === true, until: finite(x.until) ? x.until : 0 }));
+    const num = (v, hi) => (finite(v) ? clamp(Math.floor(v), 0, hi) : 0);
+    b.shield = stones.length ? { kind, stones, n: num(s.shield.n, 99), need: num(s.shield.need, 99), until: finite(s.shield.until) ? s.shield.until : 0 } : null;
   } else b.shield = null;
   if (isObj(s.boss)) {
     for (const k of BOSS_KEYS) if (finite(s.boss[k])) b.boss[k] = k === "x" ? clamp(s.boss[k], 0, b.width) : k === "y" ? clamp(s.boss[k], 0, b.height) : s.boss[k];

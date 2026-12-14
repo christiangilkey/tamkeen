@@ -19,6 +19,7 @@ import { announce, getGame, saveGame, sfx, tellColouring } from "./game.js";
 import { icon } from "./render.js";
 import { block, details } from "./screenparts.js";
 import { loreCover } from "./loreload.js";
+import { TRICK_TEXT } from "./raidvariants.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const bossOf = (id) => BOSSES.find((b) => b.id === id) || { id, name: raidBossName(id), text: "" };
@@ -286,6 +287,10 @@ export function raidLiveHelp() {
   add(t("The questions are the words you learned this week. With fewer than {0} this week, your newest other words fill in.", RAID_WORDS_MIN));
   add(t("Now and then the fog rolls in: four patches appear round your creature with meanings on them. Stand on the right meaning of your word before the fog lands, or it hits you."));
   add(t("At half its health the fog shields the boss: nothing hurts it. Follow the gold arrow to the word stones round it and answer a word at each. When all four are lit, the shield breaks and the boss is stunned for {0} seconds, taking extra damage.", STUN_S));
+  if (feature("raid_variants")) { // each boss's own trick at half health, and its mood (the owner's raid decisions, 2026-12-13)
+    for (const k of ["lanterns", "bottle", "copies", "halves"]) add(t(TRICK_TEXT[k].help));
+    add(t("Each raid the boss comes in a mood, shown beside its name: Enraged, Frostbound, Swarming, Echoing, Shrouded or Restless. Now and then it is calm. Some bosses also come in new colours."));
+  }
   add(t("If someone's connection drops, the boss loses their share of its health; back within 30 seconds, they rejoin."));
   if (feature("raid_daily")) add(t("A new boss comes each day. Beat any of them to earn the week's raid reward, once a week. Every raid gives battle XP for your right answers, as any battle does."));
   else add(t("Beat the boss to earn the week's raid reward, once a week. Every raid gives battle XP for your right answers, as any battle does."));

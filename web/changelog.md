@@ -14,6 +14,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+- **New:** **Each raid boss's own trick at half health** *(prototype, raid_variants)*. The Forgetting keeps its word stones. The Ifrit hides behind fire until three lanterns are lit at once. The Marid hides in its bottle until everyone's right answers seal it in time. The Si'lat hides its voice in one of three shadows. The Nasnas splits into two halves that must be lit together. The help sheet explains each one.
 - **New:** **Raid bosses in moods and colours** *(prototype, raid_variants)*. Each raid the boss comes in a random mood: Enraged, Frostbound, Swarming, Echoing, Shrouded or Restless, or calm about one raid in six. Its mood shows as a coloured tag beside its name, a line as the raid starts and a ring round its feet. The Marid, the Ifrit, the Si'lat and the Nasnas also come in one of four colour sets at random, today's among them (the new colours show once they are drawn). Everyone in a raid sees the same mood and colours. Solo raids stay about as winnable as before.
 
 ## v0.94.0 — 2026-12-13

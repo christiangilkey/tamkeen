@@ -28,7 +28,7 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
   let crowd = null, face = null;
   const mine = () => crowd && (crowd.byId.get(me) || crowd.players[0]);
   /** Only what this screen should show: my own battle's events, the boss's, and the end. */
-  const forMe = (events) => (events || []).filter((e) => !e.player || e.player === me || e.player === "boss" || ["left", "back", "down", "stone-lit"].includes(e.kind))
+  const forMe = (events) => (events || []).filter((e) => !e.player || e.player === me || e.player === "boss" || ["left", "back", "down", "stone-lit", "copy-fake"].includes(e.kind))
     .map((e) => (e.player === "boss" && e.kind === "end" ? { ...e, side: undefined } : e));
 
   function facade() {
@@ -95,7 +95,7 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
 export function practiceNet({ boss, team, cards = 0, v2 = false, lang = null, allies = [], makeMap = raidMap, seed = (Math.random() * 2 ** 32) >>> 0, variants = false }) {
   const me = "me";
   let crowd = null;
-  const forMe = (events) => (events || []).filter((e) => !e.player || e.player === me || e.player === "boss" || ["left", "back", "down", "stone-lit"].includes(e.kind));
+  const forMe = (events) => (events || []).filter((e) => !e.player || e.player === me || e.player === "boss" || ["left", "back", "down", "stone-lit", "copy-fake"].includes(e.kind));
   return {
     raid: true, practice: true, guest: false,
     connect: async () => ({ players: [] }),

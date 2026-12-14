@@ -116,3 +116,85 @@ test("Echoing: an attack can land again on the same spot a moment later; Frostbo
   assert.ok(a > c, `harder: ${a} > ${c}`);
   assert.equal(hit(battle({ seed: seedFor("frostbound"), variants: true })), hit(battle({})), "not for 1 or 2 players (a solo raid stays about as winnable)");
 });
+
+// ---------- each boss's own trick at half health (decision 5 A) ----------
+const tricky = (boss, n = 2, variants = true) => {
+  const b = CB.newCrowdBattle({ players: Array.from({ length: n }, (_, i) => ({ id: "p" + i, team: [g(3 + i)], cards: 50 })), map: field(), boss, me: "p0", seed: 5, variants, ask: () => ({ uid: "x", prompt: "", sentence: "", options: ["a", "b", "c", "d"], answer: 1 }) });
+  b.nextBossAt = 1e9; b.nextMeaningAt = 1e9;
+  b.boss.hp = Math.floor(b.boss.max * 0.49);
+  CB.step(b, 0.05);
+  return b;
+};
+/** Stand player `id` by spot k and answer its question (right or wrong). */
+const answerAt = (b, id, k, right = true) => {
+  const p = b.byId.get(id), f = current(p.inst, "me"), st = b.shield.stones[k];
+  Object.assign(f, { x: st.x, y: st.y }); p.stoneWait = 0;
+  CB.step(b, 0.05);
+  assert.ok(p.stone, `${id} is asked at spot ${k}`);
+  return CB.answer(b, id, right ? p.stone.q.answer : (p.stone.q.answer + 1) % p.stone.q.options.length);
+};
+
+test("each boss its own trick with the prototype on; the word stones for all without it, and for The Forgetting", () => {
+  assert.deepEqual(Object.fromEntries(Object.keys(V.TRICKS).map((k) => [k, tricky(k).shield.kind])), V.TRICKS);
+  for (const k of Object.keys(V.TRICKS)) assert.equal(tricky(k, 2, false).shield.kind, "stones", k);
+  assert.equal(tricky("ifrit").shield.stones.length, 3);
+  assert.equal(tricky("marid").shield.stones.length, 1);
+  assert.equal(tricky("nasnas").shield.stones.length, 2);
+  for (const k of Object.keys(V.TRICK_TEXT)) for (const w of ["start", "who", "ok", "lit", "guard", "help"]) assert.ok(V.TRICK_TEXT[k][w], `${k}.${w}`);
+});
+
+test("lanterns: all three lit at once break the fire; a lantern goes out after its time", () => {
+  const b = tricky("ifrit", 3);
+  answerAt(b, "p0", 0); answerAt(b, "p1", 1);
+  assert.deepEqual(b.shield.stones.map((s) => s.lit), [true, true, false]);
+  let ev = [];
+  for (let t = 0; t < V.TRICK.lanterns.lasts + 0.2; t += 0.05) ev.push(...CB.step(b, 0.05));
+  assert.ok(ev.some((e) => e.kind === "stone-out"), "they go out");
+  assert.ok(b.shield.stones.every((s) => !s.lit));
+  answerAt(b, "p0", 0); answerAt(b, "p1", 1); ev = answerAt(b, "p2", 2);
+  assert.ok(ev.some((e) => e.kind === "shield-break") && !b.shield && b.stunUntil > b.time);
+});
+
+test("the bottle: enough right answers in time seal it; too slow and it bursts, starting over", () => {
+  const b = tricky("marid", 2);
+  const need = b.shield.need;
+  assert.equal(need, V.TRICK.bottle.need(2));
+  answerAt(b, "p0", 0); answerAt(b, "p1", 0);
+  assert.equal(b.shield.n, 2);
+  let ev = [];
+  for (let t = 0; t < V.TRICK.bottle.window * V.TRICK.bottle.few + 0.5; t += 0.05) ev.push(...CB.step(b, 0.05));
+  assert.ok(ev.some((e) => e.kind === "bottle-fail") && ev.some((e) => e.kind === "boss-move" && e.move === "bottled_storm"), "it bursts");
+  assert.equal(b.shield.n, 0);
+  answerAt(b, "p1", 0, false);
+  assert.equal(b.shield.n, 0, "a wrong answer doesn't count");
+  for (let i = 0; i < need; i++) ev = answerAt(b, i % 2 ? "p1" : "p0", 0);
+  assert.ok(ev.some((e) => e.kind === "shield-break") && !b.shield);
+});
+
+test("the shadows: one is real, known to the host alone; a right answer by a false one clears it, by the real one breaks it", () => {
+  const b = tricky("silat", 2);
+  const real = b.shieldReal, fake = (real + 1) % 3;
+  assert.ok(!JSON.stringify(CB.snapshot(b)).includes("Real"), "not in the picture the guests get");
+  let ev = answerAt(b, "p0", fake);
+  assert.ok(ev.some((e) => e.kind === "copy-fake") && b.shield.stones[fake].lit);
+  ev = answerAt(b, "p1", real);
+  assert.ok(ev.some((e) => e.kind === "shield-break") && !b.shield);
+});
+
+test("the two halves: both lit at once; the guests get the trick, its count and its times", () => {
+  const b = tricky("nasnas", 2);
+  const [a, c] = b.shield.stones;
+  assert.ok(Math.hypot(a.x - c.x, a.y - c.y) > 200, "far apart");
+  answerAt(b, "p0", 0);
+  const guest = tricky("nasnas", 2, false);
+  CB.applySnapshot(guest, JSON.parse(JSON.stringify(CB.snapshot(b))), "p1");
+  assert.equal(guest.shield.kind, "halves");
+  assert.ok(guest.shield.stones[0].lit && guest.shield.stones[0].until > guest.time);
+  assert.equal(CB.view(guest, "p1").raid.trick, "halves");
+  const ev = answerAt(b, "p1", 1);
+  assert.ok(ev.some((e) => e.kind === "shield-break"));
+  CB.applySnapshot(guest, { ...JSON.parse(JSON.stringify(CB.snapshot(tricky("marid", 2)))) }, "p1");
+  assert.equal(guest.shield.kind, "bottle");
+  CB.applySnapshot(guest, { ...JSON.parse(JSON.stringify(CB.snapshot(b))), shield: { kind: "lava", stones: [{ x: 1, y: 1 }] } }, "p1");
+  assert.equal(guest.shield.kind, "stones", "an unknown trick: the stones");
+});

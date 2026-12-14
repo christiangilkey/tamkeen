@@ -84,3 +84,36 @@ export function lookFor(boss, seed) {
 }
 export const isMood = (id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(MOODS, id);
 export const isLook = (boss, look) => look === "base" || !!(LOOKS[boss] && typeof look === "string" && Object.prototype.hasOwnProperty.call(LOOKS[boss], look));
+
+/** Each boss's own trick at half health (decision 5 A): The Forgetting keeps the word stones; for the other four, the
+ * players answer word cards together, each in its own way. With the prototype off, every boss has the word stones.
+ *   stones    4 stones round it; each right answer lights one for good; all lit breaks the shield
+ *   lanterns  3 lanterns; a right answer lights one, but each burns only `lasts` s; all 3 lit at once breaks it
+ *   bottle    1 bottle; `need` right answers from anyone within `window` s of the first, or Bottled Storm and start over
+ *   copies    3 shadows of the boss, one its real voice (the host alone knows which); a right answer by a shadow shows
+ *             whether it is the one; the real one breaks the shield
+ *   halves    2 halves far apart; a right answer lights one for `lasts` s; both lit at once breaks it
+ * 1 or 2 players get longer (`few`), as bossGap gives them more time between attacks; a solo raid stays about as
+ * winnable as with the stones (raid-sim, re-simulated 2026-12-13). */
+export const TRICKS = { forgetting: "stones", marid: "bottle", ifrit: "lanterns", silat: "copies", nasnas: "halves" };
+export const TRICK = {
+  stones: { spots: 4 },
+  lanterns: { spots: 3, lasts: 15, few: 2, away: 0.8 },
+  bottle: { spots: 1, window: 25, few: 1.2, need: (n) => (n <= 1 ? 6 : n === 2 ? 7 : 9) },
+  copies: { spots: 3 },
+  halves: { spots: 2, lasts: 15, few: 2.5, away: 1.1 },
+};
+export const isTrick = (k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(TRICK, k);
+/** The words of each trick on the screen ({0}: the boss's name). */
+export const TRICK_TEXT = {
+  stones: { start: "The fog shields {0}: light the word stones!", who: "Light the stone", ok: "The stone lights up!", lit: "Stone lit!", guard: "The fog shields it",
+    help: "At half its health the fog shields the boss: nothing hurts it. Follow the gold arrow to the word stones round it and answer a word at each. When all four are lit, the shield breaks and the boss is stunned." },
+  lanterns: { start: "Fire shields {0}: light all three lanterns at once!", who: "Light the lantern", ok: "The lantern lights up!", lit: "Lantern lit!", guard: "The fire shields it", out: "A lantern goes out",
+    help: "At half its health the Ifrit hides behind fire. Three lanterns stand round it: a right answer by one lights it, but only for a while. Light all three at once and the fire breaks." },
+  bottle: { start: "{0} hides in its bottle: answer together to seal it!", who: "Seal the bottle", ok: "The cork sinks in!", lit: "{0} of {1}", guard: "The bottle shields it", fail: "Too slow: the bottle bursts!",
+    help: "At half its health the Marid hides in its bottle. Stand by the bottle and answer words, everyone together: enough right answers in time seal it, and the Marid is stunned. Too slow, and a storm bursts out." },
+  copies: { start: "{0} hides its voice in one of three shadows: find the real one!", who: "Is this the real one?", ok: "Right answer!", lit: "Not this one!", guard: "Its shadows shield it",
+    help: "At half its health the Si'lat hides its voice in one of three shadows. Answer a word by a shadow to see whether it is the real one. Find it and the Si'lat is stunned." },
+  halves: { start: "{0} splits in two: light both halves at once!", who: "Light this half", ok: "This half lights up!", lit: "Half lit!", guard: "Its halves shield it", out: "A half goes dark",
+    help: "At half its health the Nasnas splits in two, far apart. A right answer by a half lights it for a while: light both at once and the Nasnas is stunned. Split up if you can!" },
+};

@@ -13,7 +13,7 @@ import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
 import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
 import { BOSS_FX, BOSS_LOOK, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, STONE_R, bossMove, isBossMove, lookOf, moveBoss, raidBossName } from "./raid.js";
-import { MOODS, lookColours } from "./raidvariants.js";
+import { MOODS, TRICK_TEXT, lookColours } from "./raidvariants.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
@@ -139,6 +139,9 @@ const wordLoops = (() => {
     return loops;
   };
 })();
+/** A shielded raid boss's colour, by its half-health trick (raid_variants): rgb of the fill, its edge. */
+const SHIELD_RGB = { stones: ["122, 90, 166", "rgba(216, 200, 240, .75)"], lanterns: ["234, 79, 54", "rgba(249, 194, 43, .8)"],
+  bottle: ["11, 138, 143", "rgba(143, 248, 226, .8)"], copies: ["35, 144, 99", "rgba(205, 223, 108, .75)"], halves: ["98, 85, 101", "rgba(199, 220, 208, .75)"] };
 const FOE_FX = feature("adv_foe_fx"); // each Adventure foe attack's own effect, not the dusk burst (advfoefx.js)
 const VARIETY = feature("move_variety"); // the more kinds of attack, and areas shown by their art (a prototype)
 /** Which frame of an effect shows `ms` after it started (frames from..to of its strip), or -1 once a "once" effect is over. */
@@ -229,6 +232,8 @@ export function runLiveBattle(setup, vocab) {
   // section and still allow the player to move around"): the answers sit where the moves are, and the player walks on.
   const WALK = RAID;
   const viewNow = () => (NET && NET.view ? NET.view() : view(b));
+  /** The words of this raid's half-health trick (raid_variants; the word stones otherwise). */
+  const trickText = (kind) => TRICK_TEXT[kind || (v && v.raid && v.raid.trick)] || TRICK_TEXT.stones;
   const bossName = () => { const id = RAID && v && v.boss && v.boss.id; const n = id ? raidBossName(id) : ""; return n ? t(n) : ""; };
   // The rebalanced moves (prototype "battle_moves_v2"; in a ranked battle only when both players' apps have them): hold a
   // move's button to make it stronger (the owner, 2026-12-01: "hold to make it stronger"). A tap is the normal version;
@@ -848,7 +853,7 @@ export function runLiveBattle(setup, vocab) {
     put(v.me.y, 2, "me");
     put(v.foe.y, 2, "foe");
     if (RAID) for (const a of v.allies || []) if (!a.out && seen(a.x - 24, a.y - 64, a.x + 24, a.y + 8)) put(a.y, 8, a);
-    if (RAID) for (const st of v.stones || []) if (seen(st.x - 12, st.y - 30, st.x + 12, st.y + 4)) put(st.y, 9, st);
+    if (RAID) for (const st of v.stones || []) if (seen(st.x - 40, st.y - 80, st.x + 40, st.y + 4)) put(st.y, 9, st); // (a shadow or a half: the boss's size)
     if (ADVDRAW) ADVDRAW.things(v, put, seen);
     for (const o of map.ornaments || []) {
       const info = ORNAMENTS[o.id];
@@ -1217,11 +1222,12 @@ export function runLiveBattle(setup, vocab) {
     if (bv.fainted && !(bv.act && bv.act.kind === "faint")) ctx.globalAlpha = 0.6;
     ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
     ctx.restore();
-    if (bv.shield) { // the fog wrapped round it: it can't be hurt until the stones are lit
+    if (bv.shield) { // the fog wrapped round it: it can't be hurt until the stones are lit (or its own trick's colour: raid_variants)
       const r = Math.round(fr.size / 2) + 4, cy = y - Math.round(fr.size / 2) + 6;
+      const [rgb, edge] = SHIELD_RGB[(v.raid && v.raid.trick) || "stones"] || SHIELD_RGB.stones;
       ctx.save();
-      ctx.fillStyle = `rgba(122, 90, 166, ${0.28 + 0.06 * Math.sin(now / 260)})`;
-      ctx.strokeStyle = "rgba(216, 200, 240, .75)";
+      ctx.fillStyle = `rgba(${rgb}, ${0.28 + 0.06 * Math.sin(now / 260)})`;
+      ctx.strokeStyle = edge;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(x, cy, r, 0, Math.PI * 2);
@@ -1276,8 +1282,12 @@ export function runLiveBattle(setup, vocab) {
     ctx.fillStyle = g;
     ctx.fillRect(drawn.x, drawn.y, viewport.w, viewport.h);
   }
-  /** A word stone: dark until a right answer lights it (game-art/boss/stone.png: unlit, lit). */
+  /** A word stone: dark until a right answer lights it (game-art/boss/stone.png: unlit, lit). With raid_variants, the
+   * other bosses' own spots: a lantern, the bottle, a shadow of the boss, or one of its halves. */
   function drawStone(st, now) {
+    if (st.kind === "copies" || st.kind === "halves") return drawShadow(st, now);
+    if (st.kind === "lanterns") return drawLantern(st, now);
+    if (st.kind === "bottle") return drawBottle(st, now);
     const img = want("boss/stone.png");
     const x = Math.round(st.x), y = Math.round(st.y);
     ctx.fillStyle = "rgba(20, 10, 38, .43)";
@@ -1297,6 +1307,74 @@ export function runLiveBattle(setup, vocab) {
       ctx.arc(x, y - 10, 14, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+  /** A shadow of the Si'lat (one is its real voice) or a half of the Nasnas: its own picture, faint; a half lit by a
+   * right answer shows bright with its time running out round it; a shadow found false is gone (raid_variants). */
+  function drawShadow(st, now) {
+    if (st.kind === "copies" && st.lit) return;
+    const fr = bossFrame({ id: v.foe.id, act: null, hurt: false, fainted: false }, now);
+    const x = Math.round(st.x), y = Math.round(st.y);
+    ctx.fillStyle = "rgba(20, 10, 38, .3)";
+    ctx.beginPath();
+    ctx.ellipse(x + 2, y + 1, 22, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (fr) {
+      const half = st.kind === "halves" ? (v.stones.indexOf(st) % 2) : -1;
+      ctx.save();
+      ctx.globalAlpha = st.lit ? 0.95 : 0.45 + 0.1 * Math.sin(now / 300 + x);
+      ctx.beginPath();
+      if (half >= 0) ctx.rect(x - (half ? 0 : fr.size / 2), y - fr.size, fr.size / 2, fr.size + 8); else ctx.rect(x - fr.size, y - fr.size, fr.size * 2, fr.size + 8);
+      ctx.clip();
+      ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, x - Math.round(fr.size / 2), y - fr.size + 6, fr.size, fr.size);
+      ctx.restore();
+    }
+    if (st.lit && st.left) timeRing(x, y - 34, st.left / 30);
+  }
+  /** The Ifrit's lantern (drawn here until the asset chat's picture): dark, or alight with its time running out. */
+  function drawLantern(st, now) {
+    const x = Math.round(st.x), y = Math.round(st.y);
+    ctx.fillStyle = "rgba(20, 10, 38, .43)";
+    ctx.beginPath(); ctx.ellipse(x + 1, y + 1, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
+    const img = want("boss/lantern.png"); // (the asset chat's: unlit, lit)
+    if (img) { const w = img.width / 2; ctx.drawImage(img, st.lit ? w : 0, 0, w, img.height, x - Math.round(w / 2), y - img.height + 2, w, img.height); }
+    else {
+      ctx.fillStyle = "#3e3546"; ctx.fillRect(x - 1, y - 22, 2, 22); // its post
+      ctx.fillStyle = "#625565"; ctx.fillRect(x - 5, y - 30, 10, 10); // its cage
+      ctx.fillStyle = st.lit ? "#f9c22b" : "#2e222f"; ctx.fillRect(x - 3, y - 28, 6, 6); // its flame, or none
+    }
+    if (st.lit) {
+      ctx.fillStyle = `rgba(249, 194, 43, ${0.2 + 0.08 * Math.sin(now / 150)})`;
+      ctx.beginPath(); ctx.arc(x, y - 25, 16, 0, Math.PI * 2); ctx.fill();
+      if (st.left) timeRing(x, y - 40, st.left / 30);
+    }
+  }
+  /** The Marid's bottle (drawn here until the asset chat's picture): how many right answers it has had of those needed,
+   * and the time left once the first is in. */
+  function drawBottle(st, now) {
+    const x = Math.round(st.x), y = Math.round(st.y), bt = (v.raid && v.raid.bottle) || { n: 0, need: 1, left: 0 };
+    ctx.fillStyle = "rgba(20, 10, 38, .43)";
+    ctx.beginPath(); ctx.ellipse(x + 1, y + 1, 10, 3, 0, 0, Math.PI * 2); ctx.fill();
+    const k = Math.min(1, bt.n / Math.max(1, bt.need));
+    const img = want("boss/bottle.png"); // (the asset chat's: open, cork half in, sealed)
+    if (img) { const w = img.width / 3, f = k >= 1 ? 2 : bt.n ? 1 : 0; ctx.drawImage(img, f * w, 0, w, img.height, x - Math.round(w / 2), y - img.height + 2, w, img.height); }
+    else {
+      ctx.fillStyle = "#0b5e65"; ctx.fillRect(x - 8, y - 18, 16, 18); ctx.fillRect(x - 3, y - 26, 6, 8); // body, neck
+      ctx.fillStyle = "#30e1b9"; ctx.fillRect(x - 6, y - 2 - Math.round(14 * k), 12, Math.round(14 * k)); // filled as it seals
+      ctx.fillStyle = "#8a6a45"; ctx.fillRect(x - 3, y - 29 + Math.round(3 * k), 6, 4); // the cork, sinking in
+    }
+    const need = Math.min(12, bt.need || 1); // a dot for each right answer it needs, filled as they come
+    for (let i = 0; i < need; i++) { ctx.fillStyle = i < bt.n ? "#30e1b9" : "rgba(20, 10, 38, .6)"; ctx.fillRect(x - need * 2 + i * 4, y - 36, 3, 3); }
+    if (bt.n) timeRing(x, y - 46, bt.left / 40);
+    void now;
+  }
+  /** A small ring that empties as a lit spot's time runs out (`k`: the share left). */
+  function timeRing(x, y, k) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(20, 10, 38, .6)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "#f9c22b"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, Math.min(1, k))); ctx.stroke();
+    ctx.restore();
   }
   /** The gold arrow circling my creature, pointing at the nearest stone not yet lit (game-art/boss/arrow.png: two
    * frames, pointing right and down-right; the other directions are those turned a quarter at a time, so no pixel blurs). */
@@ -1976,7 +2054,7 @@ export function runLiveBattle(setup, vocab) {
     quizShown = quiz;
     const q = quiz.q;
     const boss = RAID && bossMove(quiz.move);
-    const m = quiz.stone ? { ...moveById("tackle"), name: t("Word stone") } : boss ? { ...boss, name: t(boss.name), icon: "move_attack" } : moveById(quiz.move);
+    const m = quiz.stone ? { ...moveById("tackle"), name: t(trickText().who) } : boss ? { ...boss, name: t(boss.name), icon: "move_attack" } : moveById(quiz.move);
     const box = $(".lb-quiz");
     box.innerHTML = "";
     if (WALK) { const side = $(".lb-side"), moves = $(".lb-moves"); box.style.minHeight = `${side.clientHeight - moves.offsetTop}px`; } // (at least the moves' place, to the foot: CSS .lb-quiz.dock)
@@ -2002,7 +2080,7 @@ export function runLiveBattle(setup, vocab) {
     panel.querySelector(".lbq-move").append(moveText);
     const fighterNow = viewNow()[attacker];
     const whoName = ($(`.lb-card.${attacker} .lb-who`)?.textContent || "").trim() || t("Your rival");
-    panel.querySelector(".lbq-who").textContent = quiz.stone ? t("Light the stone") : attacker === "me" ? (quiz.version === "heavy" ? t("You attack: heavy") : t("You attack")) : t("{0} attacks: defend!", whoName);
+    panel.querySelector(".lbq-who").textContent = quiz.stone ? t(trickText().who) : attacker === "me" ? (quiz.version === "heavy" ? t("You attack: heavy") : t("You attack")) : t("{0} attacks: defend!", whoName);
     panel.querySelector(".lbq-why").textContent = quiz.stone ? t("Answer right to light it.") : attacker === "me" ? t("Answer right to hit.") : RAID ? t("Answer right to take half the damage.") : t("Answer right first to take half the damage.");
     const pic = panel.querySelector(".lbq-pic");
     if (RAID && attacker === "foe") { // the boss, from its own picture
@@ -2044,7 +2122,7 @@ export function runLiveBattle(setup, vocab) {
           ["no", t("{0} answered quicker: half damage", rivalName()), "long"]]),
       ...(NET ? [["ok", t("Right!")], ["no", t("Too slow")], ["no", t("Wrong answer")],
         ["no", t("{0} got it wrong: no damage", rivalName()), "long"]] : []),
-      ...(quiz.stone ? [["ok", t("The stone lights up!")], ["no", t("Too slow: try again in a moment")], ["no", t("Wrong answer: try again in a moment")]] : [])]);
+      ...(quiz.stone ? [["ok", t(trickText().ok)], ["no", t("Too slow: try again in a moment")], ["no", t("Wrong answer: try again in a moment")]] : [])]);
     const hint = panel.querySelector(".lbq-hint");
     if (b.hints > 0) { // the hint cards picked up on the arena this battle
       hint.hidden = false;
@@ -2119,7 +2197,7 @@ export function runLiveBattle(setup, vocab) {
     const verdict = $(".lbq-verdict");
     verdict.hidden = false;
     verdict.className = `lbq-verdict ${correct ? "ok" : "no"}${rival ? " long" : ""}`; // (the lines about the rival: a size smaller)
-    verdict.textContent = stone ? (correct ? t("The stone lights up!") : choice === null ? t("Too slow: try again in a moment") : t("Wrong answer: try again in a moment"))
+    verdict.textContent = stone ? (correct ? t(trickText().ok) : choice === null ? t("Too slow: try again in a moment") : t("Wrong answer: try again in a moment"))
       : missed ? t("{0} got it wrong: no damage", rivalName())
       : plain && !rival ? (correct ? t("Right!") : choice === null ? t("Too slow") : t("Wrong answer"))
       : rival ? (dodging ? t("{0} answered quicker: full damage", rivalName()) : t("{0} answered quicker: half damage", rivalName()))
@@ -2201,12 +2279,15 @@ export function runLiveBattle(setup, vocab) {
           float(ev.correct ? t("Right meaning: the fog passes you by") : t("Wrong patch"), x, y - 60, ev.correct ? "strong" : "weak");
           sfx(ev.correct ? "common" : "surprise");
         } break;
-        case "shield": banner(t("The fog shields {0}: light the word stones!", bossName() || t("the boss")), 2200); sfx("surprise"); break;
-        case "stone-lit": play("power", null, x, y - 10); float(t("Stone lit!"), x, y - 30, "strong"); sfx("lucky"); break;
+        case "shield": banner(t(trickText(ev.trick).start, bossName() || t("the boss")), 2200); sfx("surprise"); break;
+        case "stone-lit": play("power", null, x, y - 10); float(t(trickText(ev.trick).lit, ev.n, ev.need), x, y - 30, "strong"); sfx("lucky"); break;
+        case "copy-fake": play("power", null, x, y - 30); float(t(trickText(ev.trick).lit), x, y - 60, "weak"); break; // (raid_variants: a shadow, not the Si'lat)
+        case "stone-out": float(t(trickText(ev.trick).out || ""), x, y - 30, "weak"); break; // (a lantern or a half runs out)
+        case "bottle-fail": banner(t(trickText(ev.trick).fail || ""), 1800); shake = 0.2; break; // (the Marid's bottle: too slow)
         case "stone-flicker": break;
         case "shield-break": banner(t("The shield breaks: {0} is stunned!", bossName() || t("the boss")), 2200); play("power", null, x, y - 40); sfx("lucky"); shake = 0.2; break;
         case "hit": {
-          if (ev.shielded) { play("guard", null, x, y - BODY_UP, { range: [4, 5] }); float(t("The fog shields it"), x, y - 60, "weak"); break; }
+          if (ev.shielded) { play("guard", null, x, y - BODY_UP, { range: [4, 5] }); float(t(trickText().guard), x, y - 60, "weak"); break; }
           const own = isBossMove(ev.move) ? bossArt(ev.move, "hit") : null; // a boss move's own hit (decision 84 A)
           const foeHit = !own && ev.target === "me" ? foeArt(ev.move, "hit") : null; // an Adventure foe's own hit (advfoefx.js)
           if (own) effects.push({ ...own, kind: "bosshit", x, y: y - BODY_UP, t: 0 });
