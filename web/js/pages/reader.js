@@ -9,7 +9,6 @@ import { sentenceBounds, EDGE_PUNCT } from "../wordlookup.js";
 import { episodeLanguage, gap, joinWords, langAttrs, regroupWords, vocabFromDefinition } from "../languages.js";
 import { createWordBubble } from "../components/wordbubble.js";
 import { getDefinition } from "../define-service.js";
-import { savedContext } from "../contexttrim.js";
 import { wordFixer } from "../fixword.js";
 import { lookupToggle } from "../components/lookupmode.js";
 import { plainWhenOff, tapSwitch } from "../components/tapswitch.js";
@@ -190,7 +189,7 @@ export async function render(view, { id, data, query }) {
   async function saveWord(t, def) {
     if (savedHere.has(savedKey(t.i, t.j))) return savedRows.get(savedKey(t.i, t.j)) || null;
     const row = await api("/vocab", { method: "POST", body: {
-      ...vocabFromDefinition(def, t.text, lang), sentence: savedContext(texts, t.si, t.sj, t.i, t.j, lang).text, episode_id: id } });
+      ...vocabFromDefinition(def, t.text, lang), sentence: sentenceText(t.si, t.sj), episode_id: id } });
     voiceNewCard(row, "text/html");  // nothing to listen to here: its voice, now (Settings → Card voices)
     savedHere.add(savedKey(t.i, t.j));
     savedRows.set(savedKey(t.i, t.j), row);

@@ -17,7 +17,6 @@ import { icon } from "../icons.js";
 import { UI_LANGUAGES, t, uiLanguage } from "../i18n.js";
 import { langAttrs, langInfo, setLang, vocabFromDefinition, wordRanges } from "../languages.js";
 import { feature } from "../prototype.js";
-import { savedSentence } from "../contexttrim.js";
 import { copyText } from "../review/cardtools.js";
 import { wordHtml } from "../wordface.js";
 import { DefinerError, markWord } from "../definer.js";
@@ -125,7 +124,7 @@ export function conversePanel2(box, lang, { classic } = {}) {
       const w = target;
       if (!w || saved.has(`${w.word}\u0000${w.sentence}`)) return;
       try {
-        const row = await api("/vocab", { method: "POST", body: { ...vocabFromDefinition(def, w.word, lang), sentence: savedSentence(w.sentence, w.word), source: "Conversation", language: lang } });
+        const row = await api("/vocab", { method: "POST", body: { ...vocabFromDefinition(def, w.word, lang), sentence: w.sentence, source: "Conversation", language: lang } });
         voiceNewCard(row, "missing");
         saved.add(`${w.word}\u0000${w.sentence}`);
         reward({ type: "save" }, w.el);

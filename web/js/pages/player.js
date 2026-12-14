@@ -19,7 +19,6 @@ import { episodeLanguage, gap, joinWords, langAttrs, langInfo, regroupWords, stu
 import { computerOnlyNotice, progressBars, statusInfo, isVideo } from "./library.js";
 import { createWordBubble, pauseAfterWord } from "../components/wordbubble.js";
 import { getDefinition } from "../define-service.js";
-import { savedContext } from "../contexttrim.js";
 import { wordFixer } from "../fixword.js";
 import { lookupToggle } from "../components/lookupmode.js";
 import { markWord } from "../definer.js";
@@ -1110,8 +1109,8 @@ export async function render(view, { id, query }) {
     if (!target) return;
     const { i, j } = target;
     const clean = target.text.replace(EDGE_PUNCT, "") || target.text;
-    const [hi, hj] = heardSentence(i, j);
-    const { si, sj, text: sentence } = savedContext(texts, hi, hj, i, j, lang);  // one sentence, cut to its clause when long
+    const [si, sj] = heardSentence(i, j);
+    const sentence = sentenceText(si, sj);
     showMenu(x, y, clean, [
       {
         label: savedHere.has(savedKey(i, j)) ? "✓ Saved to vocab" : "★ Save to vocab",
@@ -1134,7 +1133,7 @@ export async function render(view, { id, query }) {
       ...seen.menuItems(i, j),
       { label: "⧉ Copy", run: () => copyText(target.text) },
       { label: "▶ Play from here", run: () => seekTo(starts[i]) },
-      { label: "⟲ Loop this sentence", run: () => setLoop(hi, hj) },
+      { label: "⟲ Loop this sentence", run: () => setLoop(si, sj) },
     ]);
   }
 
@@ -1224,12 +1223,11 @@ export async function render(view, { id, query }) {
     onSettings: () => (location.hash = "#/settings?s=words"),
     onSave: async (def) => {
       const t = bubbleTarget;
-      const c = savedContext(texts, t.si, t.sj, t.i, t.j, lang);  // one sentence, cut to its clause when long
       try {
         const row = await api("/vocab", {
           method: "POST",
-          body: { ...vocabFromDefinition(def, t.text, lang), sentence: c.text,
-                  episode_id: id, start: starts[t.i], end: ends[t.j], sent_start: starts[c.si], sent_end: ends[c.sj] },
+          body: { ...vocabFromDefinition(def, t.text, lang), sentence: sentenceText(t.si, t.sj),
+                  episode_id: id, start: starts[t.i], end: ends[t.j], sent_start: starts[t.si], sent_end: ends[t.sj] },
         });
         if (voiceless) voiceNewCard(row, ep.audio_type);  // its voice, now (Settings → Card voices)
         savedHere.add(savedKey(t.i, t.j));

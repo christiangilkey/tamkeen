@@ -14,10 +14,9 @@
 //   4. Only when even that is too long: whole words either side of the word, up to the cap.
 // The cap: CONTEXT_MAX_WORDS words or CONTEXT_MAX_CHARS characters, whichever comes first; Chinese, Japanese and
 // Thai, written without spaces, CONTEXT_MAX_CHARS_UNSPACED characters (about the same number of words).
-// Pure text work, no screen code: the tests run it (tests/js/contexttrim.test.mjs).
-
-import { gap, joinWords } from "./languages.js";
-import { feature } from "./prototype.js";
+// Only for showing: a word is saved with its whole sentence, as before, and its card shows the part kept
+// (cardtext.js trimSpan, with the prototype on), so the saved text stays whole and switching the prototype off brings
+// the whole sentence back. Pure text work, no screen code: the tests run it (tests/js/contexttrim.test.mjs).
 
 /** A sentence longer than this many words (or CONTEXT_MAX_CHARS characters) is cut down to its clause. */
 export const CONTEXT_MAX_WORDS = 22;
@@ -237,44 +236,4 @@ export function contextSpan(text, from, to = from) {
 export function trimContext(text, from, to = from) {
   const { lo, hi } = contextSpan(text, from, to);
   return String(text ?? "").slice(lo, hi);
-}
-
-/**
- * The same for a sentence made of words (a transcript, a page): words si..sj are the sentence found for the saved
- * words i..j. Returns {si, sj, text}: the words kept (so a clip's times can follow them) and the text they make.
- */
-export function trimWordRange(texts, si, sj, i, j, lang) {
-  let text = "";
-  const at = [];
-  for (let k = si; k <= sj; k++) {
-    if (k > si) text += gap(texts[k - 1], texts[k], lang);
-    const a = text.length;
-    text += texts[k];
-    at.push([a, text.length]);
-  }
-  if (!(i >= si && j <= sj && i <= j)) return { si, sj, text };
-  const { lo, hi, cut } = contextSpan(text, at[i - si][0], at[j - si][1]);
-  if (!cut) return { si, sj, text };
-  let a = si, b = sj;
-  while (a < i && at[a - si][1] <= lo) a++;
-  while (b > j && at[b - si][0] >= hi) b--;
-  return { si: a, sj: b, text: text.slice(Math.max(lo, at[a - si][0]), Math.min(hi, at[b - si][1])) };
-}
-
-// ---------- where words are saved ----------
-/**
- * The sentence to save with words i..j, found as words si..sj: {si, sj, text}. With prototype context_trim on, cut
- * down as above (si and sj follow, so the sentence's clip plays only the part kept); off, the whole sentence.
- */
-export function savedContext(texts, si, sj, i, j, lang) {
-  if (!feature("context_trim")) return { si, sj, text: joinWords(texts.slice(si, sj + 1), lang) };
-  return trimWordRange(texts, si, sj, i, j, lang);
-}
-
-/** The same for a sentence that is only text (a line of a conversation): the part kept around `word`. */
-export function savedSentence(sentence, word) {
-  sentence = String(sentence ?? "");
-  if (!feature("context_trim") || !word) return sentence;
-  const at = sentence.indexOf(word);
-  return at < 0 ? sentence : trimContext(sentence, at, at + word.length);
 }

@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  CONTEXT_MAX_WORDS, contextSpan, sentenceSpans, trimContext, trimWordRange, savedContext, savedSentence,
+  CONTEXT_MAX_WORDS, contextSpan, sentenceSpans, trimContext,
 } from "../../web/js/contexttrim.js";
 import { cardSentence, trimSpan } from "../../web/js/cardtext.js";
 
@@ -74,34 +74,14 @@ test("Chinese: a short sentence is untouched", () => {
   assert.equal(keep("我喜欢喝茶。", "茶"), "我喜欢喝茶。");
 });
 
-// ----- words of a transcript: the clip follows the words kept -----
-test("transcript words: the kept words' range, for the sentence's clip times", () => {
-  const words = "I went to the market and bought bread, but I forgot the milk, so I went back in the heavy rain later that evening with my old umbrella and boots on.".split(" ");
-  const k = words.indexOf("forgot");
-  const r = trimWordRange(words, 0, words.length - 1, k, k, "en");
-  assert.equal(r.text, "I went to the market and bought bread, but I forgot the milk");
-  assert.equal(words[r.si], "I");
-  assert.equal(words[r.sj], "milk,");
-  assert.ok(r.text.split(" ").length <= CONTEXT_MAX_WORDS);
-});
+// ----- a transcript's words, joined as the player saves them -----
 test("transcript words: Chinese, joined without spaces", () => {
-  const words = ["我", "今天", "早上", "去了", "市场", "，", "买了", "苹果", "和", "一个", "很大的", "面包", "，", "但是", "回到", "家", "的", "时候", "我", "发现", "我", "忘了", "买", "牛奶", "，", "所以", "我", "不得不", "冒着", "大雨", "再", "走", "回去", "一趟", "。"];
-  const k = words.indexOf("牛奶");
-  const r = trimWordRange(words, 0, words.length - 1, k, k, "zh");
-  assert.equal(r.text, "但是回到家的时候我发现我忘了买牛奶");
-  assert.equal(words[r.si], "但是");
-  assert.equal(words[r.sj], "牛奶");
-});
-test("transcript words: a short sentence keeps its range", () => {
-  const words = ["She", "smiled", "at", "me."];
-  assert.deepEqual(trimWordRange(words, 0, 3, 1, 1, "en"), { si: 0, sj: 3, text: "She smiled at me." });
+  const text = "我今天早上去了市场，买了苹果和一个很大的面包，但是回到家的时候我发现我忘了买牛奶，所以我不得不冒着大雨再走回去一趟。";
+  assert.equal(keep(text, "牛奶"), "但是回到家的时候我发现我忘了买牛奶");
 });
 
 // ----- with the prototype off (as here), saving and the cards are as before -----
-test("prototype off: saving keeps the whole sentence, cards as before", () => {
-  const words = "one two three. four five six seven, eight".split(" ");
-  assert.deepEqual(savedContext(words, 0, 7, 4, 4, "en"), { si: 0, sj: 7, text: words.join(" ") });
-  assert.equal(savedSentence("The meeting ran late. We left.", "left"), "The meeting ran late. We left.");
+test("prototype off: cards as before", () => {
   assert.equal(cardSentence("The meeting ran late. We left.", "left"), "The meeting ran late. We left.");
   assert.deepEqual(trimSpan("The meeting ran late. We left.", 25, 29), { lo: 0, hi: 30, before: false, after: false });
 });

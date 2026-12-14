@@ -161,8 +161,8 @@ export function trimAround(text, from, to, limit = CARD_SENTENCE_MAX, context = 
 /**
  * Where trimAround cuts `text`: the part shown is text.slice(lo, hi), with "…" before it when
  * `before` and after it when `after`. The whole text when it fits.
- * With prototype context_trim on (and `context`), a sentence saved before it first comes down to the part a word
- * saved now would keep (contexttrim.js: one sentence, its clause when long), the saved text staying as it was.
+ * With prototype context_trim on (and `context`), a sentence first comes down to the part worth showing
+ * (contexttrim.js: one sentence, its clause when long), the saved text staying whole.
  */
 export function trimSpan(text, from, to, limit = CARD_SENTENCE_MAX, context = true) {
   text = String(text || "");
@@ -224,20 +224,35 @@ function lengthSpan(text, from, to, limit) {
   return { lo, hi, before, after: cutAfter && !ends };
 }
 
+/** Where a word's sentence is cut for its card: {text, spans, cut}, `text` the sentence without its ⟦ ⟧ marks,
+ * `spans` its lit parts (null when it has no marks) and `cut` trimSpan's {lo, hi, before, after} in `text`. */
+function sentenceCut(sentence, word, limit) {
+  const { text, spans } = sentenceMarks(sentence);
+  if (!spans) {  // no marks: the card lights the word wherever it is
+    if (text.length <= limit && !feature("context_trim")) return { text, spans, cut: { lo: 0, hi: text.length, before: false, after: false } };
+    const at = findWord(text, word) || [0, 0];
+    return { text, spans, cut: trimSpan(text, at[0], at[1], limit) };
+  }
+  // Cut round the first lit part.
+  const focus = spans[0] || findWord(text, word) || [0, 0];
+  return { text, spans, cut: trimSpan(text, focus[0], focus[1], limit) };
+}
+
 /** The part of a word's sentence its card shows (see the top of this file), with the parts lit up
  * that the learner chose (⟦ ⟧, see below) still marked in it. */
 export function cardSentence(sentence, word, limit = CARD_SENTENCE_MAX) {
-  const { text, spans } = sentenceMarks(sentence);
-  if (!spans) {  // no marks: the card lights the word wherever it is
-    if (text.length <= limit && !feature("context_trim")) return text;
-    const at = findWord(text, word) || [0, 0];
-    return trimAround(text, at[0], at[1], limit);
-  }
-  // Cut round the first lit part, and the marks put back into what is left.
-  const focus = spans[0] || findWord(text, word) || [0, 0];
-  const cut = trimSpan(text, focus[0], focus[1], limit);
+  const { text, spans, cut } = sentenceCut(sentence, word, limit);
+  const dots = (s) => (cut.before ? "…" : "") + s + (cut.after ? "…" : "");
+  if (!spans) return cut.lo === 0 && cut.hi === text.length ? text : dots(text.slice(cut.lo, cut.hi));
+  // The marks put back into what is left.
   const inside = spans.map(([a, b]) => [Math.max(a, cut.lo) - cut.lo, Math.min(b, cut.hi) - cut.lo]).filter(([a, b]) => b > a);
-  return (spans.length ? "" : NO_MARKS) + (cut.before ? "…" : "") + writeMarks(text.slice(cut.lo, cut.hi), inside) + (cut.after ? "…" : "");
+  return (spans.length ? "" : NO_MARKS) + dots(writeMarks(text.slice(cut.lo, cut.hi), inside));
+}
+
+/** Where the part a card shows lies in its whole sentence: {text, lo, hi}, `text` the sentence without marks. */
+export function cardSentencePart(sentence, word, limit = CARD_SENTENCE_MAX) {
+  const { text, cut } = sentenceCut(sentence, word, limit);
+  return { text, lo: cut.lo, hi: cut.hi };
 }
 
 // ----- holding a word on the review card: lighting it up, or putting it out -----
