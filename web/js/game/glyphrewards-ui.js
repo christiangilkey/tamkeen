@@ -86,7 +86,7 @@ export function circleScene(out, { ctx, img, now, lit }) {
 /** The fire's warm light after dark (and in the evening): [x, y, radius, strength]. */
 export const fireLight = () => [FIRE.x, FIRE.y - 8, 34, 0.7];
 
-// ---------- 2,000: The North Road ----------
+// ---------- 1,000: The North Road ----------
 /** The steps up the hill between the trail's pillars (on the first showing: uncovered, the grass and stones fading
  * off them, dust rising). */
 export function stepsScene(out, { ctx, img, now }) {

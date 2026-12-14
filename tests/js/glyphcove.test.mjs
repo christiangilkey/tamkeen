@@ -24,7 +24,7 @@ test("a prototype row (released by the owner's flip), and the lighthouse chapter
   assert.match(HAB, /const coveOn = \(\) => trailOn\(\) && rewardsOn\(\) && feature\("lantern_cove"\);/);
   assert.match(HAB, /if \(view === "cove" && !coveOn\(\)\) view = "yard";/, "never left in the cove when it is off");
   const ch = CHAPTERS.find((c) => c.id === "lighthouse");
-  assert.equal(ch.at, 1000);
+  assert.equal(ch.at, 2000); // (at 1,000 until 2026-12-13: swapped with the North Road)
   assert.equal(typeof Object.getOwnPropertyDescriptor(ch, "soon").get, "function", "read each time, so prototype mode switches it");
   assert.ok(MOMENT_MS.lighthouse > 0);
 });

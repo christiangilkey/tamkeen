@@ -1,3 +1,3 @@
 # Lantern Cove (prototype lantern_cove), 2026-11-29
-4e2f9ad3	Der Leuchtturm leuchtete auf, als du 1.000 der 3.000 Wörter kanntest: Der Laternenturm.
-9dc5aa93	Der Leuchtturm leuchtet auf, wenn du 1.000 der 3.000 Wörter kennst.
+fdcd1631	Der Leuchtturm leuchtete auf, als du {0} der 3.000 Wörter kanntest: Der Laternenturm.
+5f5fd8f9	Der Leuchtturm leuchtet auf, wenn du {0} der 3.000 Wörter kennst.

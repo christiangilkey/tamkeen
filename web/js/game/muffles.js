@@ -39,7 +39,7 @@ export const FOLK = [
   // FIRE): only there once that chapter is reached (`glyph`); tap him for a story (muffle-stories.js).
   { id: "elder", x: 248, y: 111, place: "square", glyph: "stories", frames: 3 }, // (his own strip: standing, telling x 2)
   // Lantern Cove's folk (the owner, 2026-11-29: "new muffles look good"; spots from the cove's plan, glyphcove.js world
-  // px): Ebb the lighthouse keeper on its rock by the door, only once the lighthouse is lit (The Lantern Tower, 1,000
+  // px): Ebb the lighthouse keeper on its rock by the door, only once the lighthouse is lit (The Lantern Tower, 2,000
   // known words); Dory by the boathouse, Clem in the flowers by the balcony house, Tolly by the long house with her
   // hand bell. Shown only in the cove (habitat.js folkHere, scene "cove").
   { id: "lampkeeper", x: 578, y: 134, place: "cove", scene: "cove", glyph: "lighthouse" }, // (on the rock left of the steps, in front: glyphcove-ui.js sorts the lighthouse by its plinth)

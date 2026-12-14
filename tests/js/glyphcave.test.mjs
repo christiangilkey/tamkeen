@@ -64,7 +64,7 @@ test("the glyph counts word by word exactly as Basics does (coursedata.js course
 test("six chapters, his choice: they show only; the notches and the four waystones light with them", () => {
   assert.equal(GOAL, 3000);
   assert.deepEqual(CHAPTERS.map((c) => c.at), [500, 1000, 1500, 2000, 2500, 3000]);
-  assert.equal(CHAPTERS[1].name, "The Lantern Tower");
+  assert.equal(CHAPTERS[1].name, "The North Road"); // (swapped with the Lantern Tower, 2026-12-13)
   const list = chapterList(1240);
   assert.deepEqual(list.map((c) => c.reached), [true, true, false, false, false, false]);
   assert.equal(list[2].next, true);

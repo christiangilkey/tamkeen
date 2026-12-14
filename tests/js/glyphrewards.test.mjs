@@ -18,6 +18,7 @@ import { cellKey, findPath, saveView, savedView } from "../../web/js/game/room.j
 import { PROPS, SHEETS, TILE } from "../../web/js/game/battlemap.js";
 import { normalize } from "../../web/js/game/rules.js";
 import { combine } from "../../web/js/game/merge.js";
+import { FOG_PLACES } from "../../web/js/game/glyphfog.js";
 
 const root = (f) => new URL(`../../${f}`, import.meta.url);
 const read = (f) => readFileSync(root(f), "utf8");
@@ -33,26 +34,30 @@ test("its prototype row, released for everyone (the owner: \"Released to everyon
 });
 
 test("each chapter says what it brings; those not built yet say so, and a reward is never coins or battle strength", () => {
-  assert.deepEqual(CHAPTERS.map((c) => c.id), ["songs", "lighthouse", "stories", "north", "elders", "awaken"]);
+  assert.deepEqual(CHAPTERS.map((c) => c.id), ["songs", "north", "stories", "lighthouse", "elders", "awaken"]);
   assert.deepEqual(CHAPTERS.filter((c) => c.soon).map((c) => c.id), COVE ? ["elders"] : ["lighthouse", "elders"]);
   for (const c of CHAPTERS.filter((x) => !x.soon)) {
     assert.ok(c.reward.length > 20, c.id);
     assert.doesNotMatch(c.reward, /coin|gem|stronger|attack|battle|XP/i, c.id);
   }
-  assert.equal(chapterById("north").at, 2000);
+  assert.equal(chapterById("north").at, 1000);
+  assert.equal(chapterById("lighthouse").at, 2000);
 });
 
 test("a chapter once reached is kept in the save, even if a word is forgotten later; one being built is never 'had'", () => {
   const g = normalize(null);
   assert.equal(keptChapters(g), 0);
   assert.deepEqual(takeChapters(g, 499), []);
-  assert.deepEqual(takeChapters(g, 1600).map((c) => c.id), COVE ? ["songs", "lighthouse", "stories"] : ["songs", "stories"], "a lighthouse still being built: no card for it");
+  assert.deepEqual(takeChapters(g, 1600).map((c) => c.id), ["songs", "north", "stories"]);
   assert.equal(g.glyphReached, 3);
   assert.equal(hasChapter(g, "songs"), true);
-  assert.equal(hasChapter(g, "lighthouse"), COVE, "reached; while it is being built its reward is coming soon");
+  assert.equal(hasChapter(g, "north"), true);
   assert.equal(hasChapter(g, "elders"), false);
   assert.equal(hasChapter(g, "stories"), true);
-  assert.equal(hasChapter(g, "north"), false);
+  assert.equal(hasChapter(g, "lighthouse"), false);
+  assert.deepEqual(takeChapters(g, 2100).map((c) => c.id), COVE ? ["songs", "north", "stories", "lighthouse"] : ["songs", "north", "stories"], "a lighthouse still being built: no card for it");
+  assert.equal(hasChapter(g, "lighthouse"), COVE, "reached; while it is being built its reward is coming soon");
+  g.glyphReached = 3;
   takeChapters(g, 10); // (words forgotten: the count falls)
   assert.equal(keptChapters(g), 3, "reached chapters stay reached");
   assert.equal(chapterList(10, keptChapters(g))[2].reached, true);
@@ -62,7 +67,7 @@ test("a chapter once reached is kept in the save, even if a word is forgotten la
 test("each celebration plays once per game, whichever device sees it first, and the save keeps both copies' chapters", () => {
   const g = normalize(null);
   for (const c of takeChapters(g, 2100)) markSeen(g, c.id);
-  assert.deepEqual(g.glyphSeen, COVE ? ["songs", "lighthouse", "stories", "north"] : ["songs", "stories", "north"]);
+  assert.deepEqual(g.glyphSeen, COVE ? ["songs", "north", "stories", "lighthouse"] : ["songs", "north", "stories"]);
   assert.deepEqual(takeChapters(g, 2100), [], "nothing left to celebrate");
   // another device that had seen the 500 one only, with a bigger count: it keeps the most reached and every one seen
   const a = { ...normalize(null), xp: 50, glyphReached: 4, glyphSeen: ["songs", "stories", "north"], clock: { a: 3 } };
@@ -177,4 +182,28 @@ test("every new picture is hand-drawn, its source and plan beside it", () => {
   }
   assert.deepEqual(pngSize("web/game-art/glyph/songbird.png"), [32, 8]);
   assert.deepEqual(pngSize("web/game-art/glyph/campfire.png"), [64, 16]);
+});
+
+test("the North Road and the Lantern Tower swapped (2026-12-13): a save past 1,000 gets the North Road and keeps a lighthouse it had seen lit", () => {
+  // a save from before the swap that had passed 1,000 (and 1,500): its count kept, its lighthouse celebration played
+  const before = { ...normalize(null), glyphReached: 2, glyphSeen: ["songs", "lighthouse"] };
+  assert.equal(hasChapter(before, "north"), true, "the North Road right away");
+  assert.equal(hasChapter(before, "lighthouse"), COVE, "the lighthouse stays lit: nothing is taken away");
+  assert.deepEqual(takeChapters(before, 1200).map((c) => c.id), ["north"], "and the North Road's card, once");
+  const list = chapterList(1200, keptChapters(before), before);
+  assert.deepEqual(list.map((c) => c.reached), [true, true, false, COVE, false, false], "the card lists the lighthouse as reached too");
+  const past1500 = { ...normalize(null), glyphReached: 3, glyphSeen: ["songs", "lighthouse", "stories"] };
+  for (const id of ["songs", "north", "stories"]) assert.equal(hasChapter(past1500, id), true, id);
+  assert.equal(hasChapter(past1500, "lighthouse"), COVE);
+  // a new learner at 1,200: the North Road, not the lighthouse
+  const fresh = normalize(null);
+  takeChapters(fresh, 1200);
+  assert.equal(hasChapter(fresh, "north"), true);
+  assert.equal(hasChapter(fresh, "lighthouse"), false);
+  // the wisps follow the chapters' own counts
+  for (const p of FOG_PLACES) assert.equal(p.at, chapterById(p.chapter).at, p.view);
+  // the stone's and the lighthouse's lines say each chapter's own count
+  const HAB = read("web/js/game/habitat.js");
+  assert.match(HAB, /const c = chapterById\("north"\); toast\(t\("This stone lit when you knew \{0\} of the 3,000 words: \{1\}\.", c\.at\.toLocaleString\(\), t\(c\.name\)\)\)/);
+  assert.match(HAB, /const at = chapterById\("lighthouse"\)\.at\.toLocaleString\(\); toast\(lighthouseOn\(\) \? t\("The lighthouse lit when you knew \{0\} of the 3,000 words: The Lantern Tower\.", at\) : t\("The lighthouse lights when you know \{0\} of the 3,000 words\.", at\)\)/);
 });

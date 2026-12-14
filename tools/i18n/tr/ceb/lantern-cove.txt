@@ -1,3 +1,3 @@
 # Lantern Cove (prototype lantern_cove), 2026-11-29
-4e2f9ad3	Nagsiga ang parola dihang nakahibalo ka og 1,000 sa 3,000 ka pulong: Ang Torre sa Parol.
-9dc5aa93	Mosiga ang parola kon makahibalo ka na og 1,000 sa 3,000 ka pulong.
+fdcd1631	Nagsiga ang parola dihang nakahibalo ka og {0} sa 3,000 ka pulong: Ang Torre sa Parol.
+5f5fd8f9	Mosiga ang parola kon makahibalo ka na og {0} sa 3,000 ka pulong.

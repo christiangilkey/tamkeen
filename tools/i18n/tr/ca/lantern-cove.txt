@@ -1,3 +1,3 @@
 # Lantern Cove (prototype lantern_cove), 2026-11-29
-4e2f9ad3	El far es va encendre quan vas saber 1.000 de les 3.000 paraules: La torre del fanal.
-9dc5aa93	El far s'encén quan saps 1.000 de les 3.000 paraules.
+fdcd1631	El far es va encendre quan vas saber {0} de les 3.000 paraules: La torre del fanal.
+5f5fd8f9	El far s'encén quan saps {0} de les 3.000 paraules.
