@@ -370,6 +370,7 @@ export const CHOOSE = {
     const s = mem(f);
     if (s.phase !== k) {
       s.phase = k;
+      f.stage = k; // (on the foe itself, for the drawing: the Word Collector's look changes with his act, adv_collector_look)
       if (p.say) api.event({ kind: "say", text: p.say, x: f.x, y: f.y });
       if (p.open) return p.open;
     }

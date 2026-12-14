@@ -215,9 +215,12 @@ test("the Word Collector takes a sliver while a jar stands, and his phases open 
   assert.equal(free.dmg, 100);
   const pick = (hp) => { c.hp = hp; return FM.CHOOSE.guardian({ f: c, info: F.GUARDIANS.archive, api: api([c]) }); };
   assert.equal(pick(1000), "set_jars");
+  assert.equal(c.stage, 0, "his act is kept on him, for the drawing");
   assert.notEqual(pick(1000), "set_jars");
   assert.equal(pick(600), "set_jars", "act 2 opens with jars");
+  assert.equal(c.stage, 1);
   assert.equal(pick(300), "set_jars", "act 3 too");
+  assert.equal(c.stage, 2);
   assert.ok(said.filter((e) => e.kind === "say").length === 3);
   const last = { f: { ...c, hp: 10 }, info: F.GUARDIANS.archive, dmg: 50, api: api([c]) };
   FM.HURT.collector(last);
