@@ -56,7 +56,7 @@ test("the player: on the ordinary page, only a reel the embed page called broken
 test("the player: in the web app a music reel is offered on Instagram, not skipped or called broken", () => {
   assert.equal(reelErrorStep({ error: "music", web: true }, "embed"), "music");
   assert.equal(reelErrorStep({ error: "unreachable", web: true }, "embed"), "again");
-  assert.equal(reelErrorStep({ error: "novideo", web: true }, "embed"), "gone");
+  assert.equal(reelErrorStep({ error: "novideo", web: true }, "embed"), "app"); // (age-restricted or removed: offered on Instagram, not skipped)
 });
 
 test("the player: no error, or one the reel gets over, does nothing", () => {
@@ -77,4 +77,24 @@ test("the web app: reelTrouble tells a music reel from a broken one", () => {
 test("the ordinary page waits longer before giving up (a slow phone)", () => {
   assert.match(read("web/js/reel-page.js"), /Date\.now\(\) - started > 25000\) error = "novideo";/);
   assert.doesNotMatch(read("web/js/reel-embed.js"), /> 12000\) error = "novideo"/);
+});
+
+// The owner, 2026-12-14: "make sure age restriction isn't blocking me from being able to see Instagram reels". Tamkeen's
+// own 16+ question (onlineage.js) is for Friends and other online parts only: nothing that finds, lists or plays reels
+// may read it.
+test("Tamkeen's own age question never touches reels", () => {
+  const files = ["web/js/pages/reels.js", "web/js/reel-page.js", "web/js/reel-embed.js", "web/js/reelerror.js",
+    "mobile/src/js/web-reels.js", "web/js/libsort.js", "web/js/watched.js"];
+  for (const f of files) {
+    assert.doesNotMatch(read(f), /onlineage|online_from|onlineStatus|requireOnlineAge|agegate/, f);
+  }
+});
+
+// Instagram's own age limit: in the web app (embed page only, signed out) an age-restricted reel looks just like a
+// removed one. It is offered on Instagram, with Next, never skipped by itself or called broken.
+test("web app: Instagram's \"may be broken\" page offers the reel on Instagram", () => {
+  const page = read("web/js/pages/reels.js");
+  assert.match(page, /step === "music" \|\| step === "app"/);
+  assert.match(page, /Instagram only shows this reel in its own app\./);
+  assert.match(page, /Open on Instagram/);
 });

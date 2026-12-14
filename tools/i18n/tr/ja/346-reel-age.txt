@@ -1,0 +1,3 @@
+# Reels: a reel Instagram shows only in its own app (age-restricted or removed; web/js/pages/reels.js)
+9bec7f16	このリールはInstagramのアプリでしか表示されません。
+d6d8c32c	年齢制限があるのかもしれません（Instagramはログインした成人にのみ表示します）。または削除された可能性があります。

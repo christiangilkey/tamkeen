@@ -1,0 +1,3 @@
+# Reels: a reel Instagram shows only in its own app (age-restricted or removed; web/js/pages/reels.js)
+9bec7f16	O Instagram só mostra este reel no próprio aplicativo.
+d6d8c32c	Pode ter restrição de idade (o Instagram só os mostra a adultos com sessão iniciada) ou pode ter sido removido.

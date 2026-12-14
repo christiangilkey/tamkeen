@@ -9,6 +9,9 @@
  * be broken" page, "" otherwise). Answers:
  *   "signin"  ask for an Instagram sign-in;              "again"  couldn't load just now: Try again / Next, no skip;
  *   "page"    try the reel's ordinary page (phones);      "music"  plays only on Instagram: say so, offer it there;
+ *   "app"     the web app, Instagram's "may be broken" embed page: Instagram shows it only on its own site or app,
+ *             if at all (age-restricted reels, shown only to signed-in adults, look the same there as removed ones):
+ *             say so, offer it there, Next; never skipped by itself;
  *   "gone"    truly won't play: say so once and go on;    ""       not an error. */
 export function reelErrorStep(s, where, embedSaid = "") {
   const error = (s && s.error) || "";
@@ -17,7 +20,9 @@ export function reelErrorStep(s, where, embedSaid = "") {
   if (error === "unreachable") return "again";
   if (error === "music") return s.web ? "music" : "page";
   if (error !== "novideo") return "";
-  if (s.web) return "gone"; // the web app reads only the embed page: no ordinary page to try
+  // The web app reads only the embed page, signed out (a browser keeps Instagram's sign-in from reaching another site), so
+  // it can't tell an age-restricted reel from a removed one: both get Instagram's "may be broken" page there.
+  if (s.web) return "app";
   if (where === "embed") return "page";
   return embedSaid === "novideo" ? "gone" : "again";
 }

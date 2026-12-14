@@ -102,16 +102,21 @@ function askAgain(host, counter, { why, retry, skip, sure = true }) {
   gone.observe(counter, { childList: true, characterData: true, subtree: true });
 }
 
-/** Shown in the same place, in the web app, for a reel Instagram plays only on its own site or app (most reels with a
- * song from its music library: web-reels.js "music"). It isn't broken, so it isn't skipped or called broken: it can be
- * opened on Instagram. Goes away as above. */
-function askMusic(host, counter, { link, skip }) {
+/** Shown in the same place, in the web app, for a reel Instagram plays only on its own site or app: most reels with a
+ * song from its music library (web-reels.js "music"), and reels whose embed page is Instagram's "may be broken" page
+ * (reelerror.js "app"): age-restricted ones, which Instagram shows only to signed-in adults, look the same there as
+ * removed ones. Neither is skipped or called broken: it can be opened on Instagram. Goes away as above. */
+function askOnInstagram(host, counter, { link, skip, music }) {
   host.querySelector("#reel-signin")?.remove();
   const box = h(`<div class="reel-signin" id="reel-signin" role="status">
-    <p><strong>This reel plays only on Instagram.</strong></p>
-    <p class="small muted">It uses a song from Instagram's music library, so Instagram doesn't let other sites play it.</p>
+    <p><strong></strong></p>
+    <p class="small muted"></p>
     <div class="row"><a class="btn primary" data-a="open" target="_blank" rel="noopener">Open on Instagram</a>${skip ? `<button type="button" class="ghost" data-a="skip">Next reel</button>` : ""}</div>
   </div>`);
+  box.querySelector("strong").textContent = music ? t("This reel plays only on Instagram.") : t("Instagram only shows this reel in its own app.");
+  box.querySelector(".muted").textContent = music
+    ? t("It uses a song from Instagram's music library, so Instagram doesn't let other sites play it.")
+    : t("It may be age-restricted (Instagram shows those only to signed-in adults), or it may have been removed.");
   box.querySelector('[data-a="open"]').href = link;
   if (skip) box.querySelector('[data-a="skip"]').onclick = skip;
   host.prepend(box);
@@ -944,9 +949,9 @@ async function renderPlayer(view, { query }) {
       askAgain($("#reel-pop"), $("#reel-n"), { why: s.why, retry: () => show(index), skip: next, sure: s.error === "unreachable" && !!s.web });
       return;
     }
-    if (step === "music") { // the web app: Instagram plays it only on its own site or app
+    if (step === "music" || step === "app") { // the web app: Instagram shows it only on its own site or app (music, age limit)
       skipping = true;
-      askMusic($("#reel-pop"), $("#reel-n"), { link: pageUrl(ep), skip: next });
+      askOnInstagram($("#reel-pop"), $("#reel-n"), { link: pageUrl(ep), skip: next, music: step === "music" });
       return;
     }
     if (step === "page") { // no video on its embed page (music, or Instagram's "may be broken" page): its ordinary page may play it

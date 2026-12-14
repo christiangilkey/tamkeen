@@ -39290,8 +39290,18 @@
   "f": "web/js/pages/reels.js"
  },
  {
+  "id": "9bec7f16",
+  "k": "Instagram only shows this reel in its own app.",
+  "f": "web/js/pages/reels.js"
+ },
+ {
   "id": "2a47467e",
   "k": "It uses a song from Instagram's music library, so Instagram doesn't let other sites play it.",
+  "f": "web/js/pages/reels.js"
+ },
+ {
+  "id": "d6d8c32c",
+  "k": "It may be age-restricted (Instagram shows those only to signed-in adults), or it may have been removed.",
   "f": "web/js/pages/reels.js"
  },
  {

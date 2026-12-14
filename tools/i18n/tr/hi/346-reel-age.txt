@@ -1,0 +1,3 @@
+# Reels: a reel Instagram shows only in its own app (age-restricted or removed; web/js/pages/reels.js)
+9bec7f16	Instagram यह रील केवल अपने ऐप में दिखाता है।
+d6d8c32c	शायद इस पर उम्र की पाबंदी है (Instagram ऐसी रील केवल साइन-इन किए वयस्कों को दिखाता है), या शायद इसे हटा दिया गया है।
