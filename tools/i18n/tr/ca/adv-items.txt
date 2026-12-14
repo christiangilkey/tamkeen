@@ -194,3 +194,14 @@ d5f1dbd7	El teu 1 objecte
 216b5819	Els teus {0} objectes
 dfe979dd	Encara no tens objectes: obre sarrons i cofres per trobar-ne.
 2abcb6db	Mostra els teus objectes
+758f5f49	Bossa de càpsules
+4764bd50	Les càpsules de lletres porten més lletres
+e6ae06f6	Les lletres d'en Tuck, cosides ben tancades. Se n'escapen unes quantes cada vegada.
+b1346416	Una càpsula de lletres a l'inici de cada combat; obrir-ne una cura un 5 %
+2e0942db	Un Muffle et deixa una càpsula de lletres
+4ac6fc44	Bufa-hi, i algú petitó arriba corrent amb unes quantes lletres.
+2e5152de	Obre la càpsula de lletres · 1 carta
+c78efc54	L'escut és alçat: respon una carta per obrir la càpsula.
+fb2a6e06	Càpsula de lletres: respon una carta
+17f2458f	Càpsula de lletres: {0} de {1}
+b22f34b0	La càpsula s'obre: +{0} lletres soltes.

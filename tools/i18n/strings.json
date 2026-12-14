@@ -18900,6 +18900,31 @@
   "f": "web/js/game/advchests-ui.js"
  },
  {
+  "id": "2e5152de",
+  "k": "Open the letter capsule · 1 card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "c78efc54",
+  "k": "The shield is up: answer a card to open the capsule.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "fb2a6e06",
+  "k": "Letter capsule: answer a card",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "17f2458f",
+  "k": "Letter capsule: {0} of {1}",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
+  "id": "b22f34b0",
+  "k": "The capsule pops open: +{0} loose letters.",
+  "f": "web/js/game/advchests-ui.js"
+ },
+ {
   "id": "0a858c95",
   "k": "Rain",
   "f": "web/js/game/advdoors-ui.js"
@@ -20720,13 +20745,13 @@
   "f": "web/js/game/advitems.js"
  },
  {
-  "id": "7f7ab6d7",
-  "k": "Hint pouch",
+  "id": "758f5f49",
+  "k": "Capsule pouch",
   "f": "web/js/game/advitems.js"
  },
  {
-  "id": "be19848f",
-  "k": "Hint cards turn up more often",
+  "id": "4764bd50",
+  "k": "Letter capsules hold more letters",
   "f": "web/js/game/advitems.js"
  },
  {
@@ -20735,8 +20760,8 @@
   "f": "web/js/game/advitems.js"
  },
  {
-  "id": "7e3416f3",
-  "k": "Tuck's secrets, sewn shut. Only a hint gets out.",
+  "id": "e6ae06f6",
+  "k": "Tuck's letters, sewn shut. A few slip out at a time.",
   "f": "web/js/game/advitems.js"
  },
  {
@@ -20890,8 +20915,8 @@
   "f": "web/js/game/advitems.js"
  },
  {
-  "id": "f4d6c8f6",
-  "k": "A hint card at the start of each fight; picking one up heals 5%",
+  "id": "b1346416",
+  "k": "A letter capsule at the start of each fight; opening one heals 5%",
   "f": "web/js/game/advitems.js"
  },
  {
@@ -21545,13 +21570,13 @@
   "f": "web/js/game/advitems.js"
  },
  {
-  "id": "4e8f7d7a",
-  "k": "A Muffle drops you a hint card",
+  "id": "2e0942db",
+  "k": "A Muffle drops you a letter capsule",
   "f": "web/js/game/advitems.js"
  },
  {
-  "id": "965c221c",
-  "k": "Blow it, and somebody small comes running with a clue.",
+  "id": "4ac6fc44",
+  "k": "Blow it, and somebody small comes running with a few letters.",
   "f": "web/js/game/advitems.js"
  },
  {

@@ -28,6 +28,7 @@ export function buttonText(near, have = null) {
     case "cloaked": return near.cards === 1 ? t("Open the cloaked chest · {0} letters + 1 card", n) : t("Open the cloaked chest · {0} letters + {1} cards", n, near.cards);
     case "stone": return t("Light the word stone · 1 card");
     case "lantern": return t("Light the lantern · 1 card");
+    case "capsule": return t("Open the letter capsule · 1 card"); // (advcapsule.js: letters, no item)
     case "sealed": return t("Break the seals · {0} cards", near.cards); // (the sealed door, advsealed.js)
     case "walkon": return t("Walk on to the doors");
     case "road": return near.road === "fog" ? t("Walk into the fog") : near.road === "portal" ? t("Step through the fog portal")
@@ -45,6 +46,7 @@ export function shieldLine(near) {
     case "shrine": return t("The shield is up: answer {0} cards at the word shrine.", near.cards);
     case "stone": return t("The shield is up: answer a card to light the word stone.");
     case "lantern": return t("The shield is up: answer a card to light the lantern.");
+    case "capsule": return t("The shield is up: answer a card to open the capsule.");
     case "sealed": return t("The shield is up: answer {0} cards to break the seals.", near.cards);
     default: return near.cards === 1 ? t("The shield is up: answer a card to open the satchel.") : t("The shield is up: answer {0} cards to open the satchel.", near.cards);
   }
@@ -60,6 +62,7 @@ export function progress(kind, got, need) {
       case "shrine": return t("Word shrine: answer {0} cards", need);
       case "stone": return t("Word stone: answer a card");
       case "lantern": return t("Lantern: answer a card");
+      case "capsule": return t("Letter capsule: answer a card");
       case "sealed": return t("Answer {0} cards to break the seals.", need);
       default: return need === 1 ? t("Satchel: answer a card") : t("Satchel: answer {0} cards", need);
     }
@@ -72,6 +75,7 @@ export function progress(kind, got, need) {
     case "shrine": return t("Word shrine: {0} of {1}", got, need);
     case "stone": return t("Word stone: {0} of {1}", got, need);
     case "lantern": return t("Lantern: {0} of {1}", got, need);
+    case "capsule": return t("Letter capsule: {0} of {1}", got, need);
     case "sealed": return t("Seals: {0} of {1}", got, need); // (as on the door screen)
     default: return t("Satchel: {0} of {1}", got, need);
   }
@@ -83,6 +87,7 @@ export function eventLine(e) {
   if (e.kind === "sealed-open") return t("The seals break, and the door swings open.");
   if (e.kind === "roads") return e.sealed ? t("The next roads rise, a sealed door among them. Walk into one.") : t("The next roads rise. Walk into one.");
   if (e.kind === "lit") return e.chest === "lantern" ? t("The lantern is lit: {0} of {1}.", e.got, e.need) : t("The word stone lights up: {0} of {1}.", e.got, e.need);
+  if (e.kind === "capsule") return t("The capsule pops open: +{0} loose letters.", e.n);
   if (e.kind === "offer") return e.chest === "shrine" ? t("The shrine lights up three gifts: take one.") : t("The cart's cloths come off: take one of the three.");
   return null;
 }

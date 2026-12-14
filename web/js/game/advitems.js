@@ -79,8 +79,10 @@ export const ITEMS = [
     "Mae knitted it. \"Wear a scarf!\""),
   it("root_boots", "common", "Root boots", "add", 0.1, "Standing still for 1 s: +10% defence", "+10% a copy",
     "Clem's garden boots. Stand still long enough and they sprout."),
-  it("hint_pouch", "common", "Hint pouch", "add", 0.25, "Hint cards turn up more often", "+25% a copy",
-    "Tuck's secrets, sewn shut. Only a hint gets out."),
+  // (hint_pouch: was the Hint pouch; Adventure has letter capsules instead of hint cards since 2026-12-13, so the id stays
+  // for old saves and the Item book, and the pouch now fills the capsules)
+  it("hint_pouch", "common", "Capsule pouch", "add", 0.25, "Letter capsules hold more letters", "+25% a copy",
+    "Tuck's letters, sewn shut. A few slip out at a time."),
   it("ink_drop", "common", "Ink drop", "add", 0.05, "Foes you hit take +5% from you", "+5% a copy",
     "The Collector's own ink. It marks whatever it touches as owned."),
   it("trail_map", "common", "Trail map", "add", 1, "The map shows satchels and the Waystone", "and the foes, from 2 copies",
@@ -99,7 +101,7 @@ export const ITEMS = [
     "A Wayfarer's whistle: one blow and someone comes running."),
   it("glyph_chalk", "uncommon", "Glyph chalk", "fewer", 5, "Right battle answers draw glyphs; 5 make your next move a free held one", "one glyph fewer a copy (5, 4, 3...)",
     "Muffle letters drawn on a paw. They light when you're right."),
-  it("wanderers_lantern", "uncommon", "Wanderer's lantern", "add", 0.05, "A hint card at the start of each fight; picking one up heals 5%", "+5% healing a copy",
+  it("wanderers_lantern", "uncommon", "Wanderer's lantern", "add", 0.05, "A letter capsule at the start of each fight; opening one heals 5%", "+5% healing a copy",
     "Every Wayfarer carries one. The light is for the next traveller."),
   it("fog_lantern", "uncommon", "Fog lantern", "add", 1, "Satchels show the item inside before you open them", "and the map shows them, from 2 copies",
     "Its glass was ground at the Crystal grotto. Fog doesn't like crystal."),
@@ -184,7 +186,7 @@ export const RELICS = [
   { id: "brazier_flask", name: "Brazier flask", cd: 45, text: "Heal 30%", lore: "Hazel fills it with soup, but it works with anything warm." },
   { id: "storm_bottle", name: "Storm bottle", cd: 30, text: "Lightning strikes the nearest foe", lore: "A thunderstorm, corked on the tallest tower." },
   { id: "fog_bell", name: "Fog bell", cd: 90, text: "The fog clears: the whole map shows for 20 s", lore: "Rung from the lighthouse when the fog came in. Nobody heard it." },
-  { id: "muffle_whistle", name: "Muffle whistle", cd: 40, text: "A Muffle drops you a hint card", lore: "Blow it, and somebody small comes running with a clue." },
+  { id: "muffle_whistle", name: "Muffle whistle", cd: 40, text: "A Muffle drops you a letter capsule", lore: "Blow it, and somebody small comes running with a few letters." },
   { id: "hourglass", name: "Hourglass", cd: 120, text: "The fog clock slows for 20 s", lore: "Lou's sand-glass. He says the sand runs slower when you're not looking." },
   { id: "rope", name: "Rope", cd: 60, text: "Walk out of a fight that is going badly", lore: "Every Wayfarer ties one on. You never know which way home is." },
 ];
@@ -301,12 +303,12 @@ export function newItemState() {
   return { hits: 0, glyphs: 0, phoenix: 0, halo: false, lastHurt: -99, scarfReady: true, thornAt: -99, buffUntil: 0, buffAtk: 0, buffSpd: 0,
            secondWind: false, relic: null, relicAt: -999, fights: 0 };
 }
-/** A new foe engaged: the once-a-fight items are ready again; Wanderer's lantern brings a hint card. */
+/** A new foe engaged: the once-a-fight items are ready again; Wanderer's lantern brings a letter capsule. */
 export function newFight(st, items) {
   st.halo = false;
   st.fights++;
   const fx = [];
-  if (has(items, "wanderers_lantern")) fx.push({ do: "hint" });
+  if (has(items, "wanderers_lantern")) fx.push({ do: "capsule" });
   return fx;
 }
 
@@ -342,8 +344,8 @@ export const cdMult = (items) => amount(items, "cooling_leaf");
 export const holdMult = (items) => 1 - amount(items, "whetstone");
 /** Seconds to answer a battle question (5, or 3 with the Collector's jar). */
 export const quizSeconds = (items, base = 5) => (has(items, "collectors_jar") ? 3 : base);
-/** Hint cards turn up this many times as often (Hint pouch). */
-export const hintRate = (items) => 1 + amount(items, "hint_pouch");
+/** A letter capsule's letters × this (the Capsule pouch, id hint_pouch). */
+export const capsuleMult = (items) => 1 + amount(items, "hint_pouch");
 /** A chest's price in letters × this (Bargain ribbon less, Whispering map more). */
 export const costMult = (items) => (1 - amount(items, "bargain_ribbon")) * 1.5 ** copiesOf(items, "whispering_map");
 /** How much the map shows: 0 nothing more, 1 satchels and the Waystone, 2 the foes too, 3 the whole area. */
@@ -439,8 +441,8 @@ export function onSwap(st, items, { max = 1 } = {}) {
 export function onFaint(st, items) { if (has(items, "second_wind")) st.secondWind = true; return []; }
 /** Loose letters picked up: the Moth jar heals. */
 export const onLetters = (items) => (has(items, "moth_jar") ? [{ do: "heal", frac: amount(items, "moth_jar") * healMult(items) }] : []);
-/** A hint card picked up: Wanderer's lantern heals. */
-export const onHint = (items) => (has(items, "wanderers_lantern") ? [{ do: "heal", frac: amount(items, "wanderers_lantern") * healMult(items) }] : []);
+/** A letter capsule opened: Wanderer's lantern heals. */
+export const onCapsule = (items) => (has(items, "wanderers_lantern") ? [{ do: "heal", frac: amount(items, "wanderers_lantern") * healMult(items) }] : []);
 /** A battle question answered (the game's own words, not real cards): Glyph chalk draws a glyph for each right one. */
 export function onAnswer(st, items, { right = false } = {}) {
   if (!has(items, "glyph_chalk") || !right) return [];
@@ -474,7 +476,7 @@ export function useRelic(st, time = 0, { atk = 10 } = {}) {
     case "brazier_flask": return [{ do: "heal", frac: 0.3 }];
     case "storm_bottle": return [{ do: "bolt", dmg: atk * 2.5, nearest: true }];
     case "fog_bell": return [{ do: "reveal", s: 20 }];
-    case "muffle_whistle": return [{ do: "hint" }];
+    case "muffle_whistle": return [{ do: "capsule" }];
     case "hourglass": return [{ do: "clock", mult: 0.25, s: 20 }];
     case "rope": return [{ do: "flee" }, { do: "unseen", s: 4 }];
     default: return [];

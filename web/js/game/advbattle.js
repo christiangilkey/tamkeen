@@ -35,6 +35,7 @@ import * as SX from "./advsecrets.js";
 import * as CH from "./advchests.js";
 import * as SD from "./advsealed.js";
 import * as HZ from "./advhazards.js";
+import * as CAP from "./advcapsule.js";
 import * as A from "./adventure.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
@@ -133,8 +134,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     remote: true, race: false, walkQuiz: true, aim: true, aimMoment: !auto, v2: !!v2, auto, breakProps,
   });
   inst.map = shared;
-  // hint cards on the ground, as in a wild battle (a remote rival turns them off; Adventure has none)
-  inst.nextHint = LB.HINT_FIRST[0] + inst.hintRand() * (LB.HINT_FIRST[1] - LB.HINT_FIRST[0]);
+  // no hint cards in Adventure (the owner, 2026-12-13): letter capsules instead (advcapsule.js)
+  inst.nextHint = Infinity;
   const proxy = inst.theirs[0];
   proxy.noGround = true;
   const a = {
@@ -1045,7 +1046,7 @@ function doFx(a, list, foe) {
       } break;
       case "heal": if (m && !m.fainted) m.hp = Math.min(m.max, m.hp + m.max * Math.max(0, x.frac || 0)); break;
       case "buff": break; // (liveStats reads the buff from the items' state)
-      case "hint": a.inst.nextHint = now; break; // (a hint card turns up now)
+      case "capsule": CAP.drop(a, events); break; // (a letter capsule turns up now: Wanderer's lantern, the Muffle whistle)
       case "heavy": a.freeHeavy = true; break;
       case "reveal": a.until.reveal = Math.max(a.until.reveal, now + (x.s || 20)); break;
       case "clock": a.until.clock = now + (x.s || 20); a.clockK = Math.max(0, x.mult == null ? 1 : x.mult); break;
@@ -1234,7 +1235,7 @@ export function nearThing(a) {
   if (CH.isPlace(best)) return { thing: best.id, kind: "use", place: best.kind, letters: 0, cards: 0, can: true, why: null }; // (usePlace)
   if (CH.isChest(best)) { // (advchests.js: a secret's prize costs a real card and no letters)
     const { letters, cards } = CH.priceOf(best, fog(a), IT.costMult(a.run.items));
-    if (IT.seesInside(a.run.items) && !best.holds && !CH.isOffer(best) && !CH.lights(best)) best.holds = CH.roll(best, a.rand, a.run.items); // (the Fog lantern sees inside)
+    if (IT.seesInside(a.run.items) && !best.holds && !CH.isOffer(best) && !CH.lights(best) && !CH.givesLetters(best)) best.holds = CH.roll(best, a.rand, a.run.items); // (the Fog lantern sees inside)
     return { thing: best.id, kind: best.kind, letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null };
   }
   return { thing: best.id, kind: "waystone", letters: 0, cards: best.need - best.got, can: true, why: null };
@@ -1271,6 +1272,14 @@ export function sealAnswer(a, ans, now = Date.now()) {
     if (a.run.letters < s.letters) { events.push({ kind: "card-short" }); return events; }
     a.run.letters -= s.letters;
     t.open = true;
+    if (CH.givesLetters(t)) { // (a letter capsule: its letters, then it's gone; Wanderer's lantern heals)
+      const n = CAP.lettersFor(a);
+      a.run.letters += n;
+      t.openAt = a.inst.time;
+      events.push({ kind: "capsule", thing: t.id, n, total: a.run.letters, x: t.x, y: t.y });
+      events.push(...doFx(a, IT.onCapsule(a.run.items), null));
+      return events;
+    }
     if (CH.lights(t)) { // (a puzzle's stone or lantern: lit, nothing rolled; advsecrets.js opens the puzzle once all are)
       t.lit = true;
       const g = t.group ? a.things.filter((x) => x.group === t.group) : [t];
@@ -1404,7 +1413,6 @@ export function step(a, dt) {
     if (e.kind === "attack" && e.side === "me") a.lastMove = { id: e.move, power: e.power, element: e.element, at: { x: e.x, y: e.y }, time: inst.time }; // (the Echo bat's)
     if (e.kind === "swap" && e.side === "me") { const m1 = me(a); events.push(...doFx(a, IT.onSwap(a.ist, a.run.items, { max: m1 ? m1.max : 1 }), null)); }
     if (e.kind === "faint" && e.side === "me") IT.onFaint(a.ist, a.run.items);
-    if (e.kind === "pickup" && e.item === "hint") events.push(...doFx(a, IT.onHint(a.run.items), null));
     events.push(e);
   }
   if (foe && taken + extra > 0) hurtFoe(a, foe, Math.max(0, taken + extra), events);
@@ -1428,12 +1436,7 @@ export function step(a, dt) {
   secretsTick(a, h, events);
   events.push(...CH.reveal(a.things, me(a))); // (a cloaked chest shows itself up close)
   itemsTick(a, h, foe, events);
-  // hint cards: the Hint pouch brings the next one sooner
-  if (inst.nextHint !== a.hintAt) {
-    const rate = IT.hintRate(a.run.items);
-    if (rate > 1 && inst.nextHint > inst.time) inst.nextHint = inst.time + (inst.nextHint - inst.time) / rate;
-    a.hintAt = inst.nextHint;
-  }
+  CAP.tick(a, h, events); // letter capsules now and then (advcapsule.js)
   // moss rings heal the foes in them
   for (const r of a.rings) {
     if (r.mine || inst.time >= r.until) continue;

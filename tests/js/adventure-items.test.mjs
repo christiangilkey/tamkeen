@@ -167,8 +167,8 @@ test("wins, swaps, faints, letters, answers and the moment-to-moment items", () 
   assert.equal(I.onSwap(sw, { second_wind: 1 }, { max: 100 }).length, 0, "only the next one in");
   assert.ok(I.onSwap(I.newItemState(), { leviathan_wake: 1 }, { max: 100 }).some((f) => f.do === "wave"));
   near(I.onLetters({ moth_jar: 3 })[0].frac, 0.03);
-  near(I.onHint({ wanderers_lantern: 1 })[0].frac, 0.05);
-  assert.ok(I.newFight(I.newItemState(), { wanderers_lantern: 1 }).some((f) => f.do === "hint"));
+  near(I.onCapsule({ wanderers_lantern: 1 })[0].frac, 0.05);
+  assert.ok(I.newFight(I.newItemState(), { wanderers_lantern: 1 }).some((f) => f.do === "capsule"));
   const g = I.newItemState();
   const glyphs = [1, 2, 3, 4, 5].map(() => I.onAnswer(g, { glyph_chalk: 1 }, { right: true }).length);
   assert.deepEqual(glyphs, [0, 0, 0, 0, 1]);
@@ -183,7 +183,7 @@ test("the multipliers, and the Fog-touched prices", () => {
   assert.ok(I.holdMult({ whetstone: 2 }) < 1);
   assert.equal(I.quizSeconds({}), 5);
   assert.equal(I.quizSeconds({ collectors_jar: 1 }), 3);
-  near(I.hintRate({ hint_pouch: 2 }), 1.5);
+  near(I.capsuleMult({ hint_pouch: 2 }), 1.5);
   near(I.costMult({ whispering_map: 1 }), 1.5);
   assert.ok(I.costMult({ bargain_ribbon: 1 }) < 1);
   assert.equal(I.mapLevel({}), 0);

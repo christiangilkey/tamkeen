@@ -194,3 +194,14 @@ d5f1dbd7	Imong 1 ka butang
 216b5819	Imong {0} ka butang
 dfe979dd	Wala pay butang: ablihi ang mga bag ug baul aron makakita.
 2abcb6db	Ipakita ang imong mga butang
+758f5f49	Puyo sa kapsula
+4764bd50	Mas daghang letra sa mga kapsula sa letra
+e6ae06f6	Ang mga letra ni Tuck, gitahi og sirado. Pipila ra ang makaikyas matag higayon.
+b1346416	Usa ka kapsula sa letra sa sugod sa matag away; ang pag-abli niini moayo og 5%
+2e0942db	Usa ka Muffle ang mohulog og kapsula sa letra para nimo
+4ac6fc44	Huypa kini, ug adunay gamay nga modagan paingon nimo nga may pipila ka letra.
+2e5152de	Ablihi ang kapsula sa letra · 1 ka kard
+c78efc54	Nakataas ang taming: tubaga ang usa ka kard aron maabli ang kapsula.
+fb2a6e06	Kapsula sa letra: tubaga ang usa ka kard
+17f2458f	Kapsula sa letra: {0} sa {1}
+b22f34b0	Naabli ang kapsula: +{0} ka nagkatag nga letra.

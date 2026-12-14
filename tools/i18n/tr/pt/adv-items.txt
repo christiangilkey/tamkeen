@@ -194,3 +194,14 @@ d5f1dbd7	Seu 1 item
 216b5819	Seus {0} itens
 dfe979dd	Ainda sem itens: abra bolsas e baús para achar alguns.
 2abcb6db	Ver seus itens
+758f5f49	Bolsa de cápsulas
+4764bd50	Cápsulas de letras trazem mais letras
+e6ae06f6	As letras do Tuck, costuradas bem fechadas. Algumas escapam de cada vez.
+b1346416	Uma cápsula de letras no início de cada luta; abrir uma cura 5%
+2e0942db	Um Muffle deixa uma cápsula de letras para você
+4ac6fc44	Sopre, e alguém pequenininho vem correndo com algumas letras.
+2e5152de	Abrir a cápsula de letras · 1 carta
+c78efc54	O escudo está erguido: responda a uma carta para abrir a cápsula.
+fb2a6e06	Cápsula de letras: responda a uma carta
+17f2458f	Cápsula de letras: {0} de {1}
+b22f34b0	A cápsula se abre: +{0} letras soltas.

@@ -194,3 +194,14 @@ d5f1dbd7	Il tuo oggetto (1)
 216b5819	I tuoi {0} oggetti
 dfe979dd	Ancora nessun oggetto: apri bisacce e forzieri per trovarne.
 2abcb6db	Mostra i tuoi oggetti
+758f5f49	Borsa delle capsule
+4764bd50	Le capsule di lettere contengono più lettere
+e6ae06f6	Le lettere di Tuck, cucite strette. Ne scappa qualcuna ogni volta.
+b1346416	Una capsula di lettere all'inizio di ogni scontro; aprirne una cura del 5%
+2e0942db	Un Muffle ti lascia una capsula di lettere
+4ac6fc44	Soffiaci dentro e qualcuno di piccolo arriva di corsa con qualche lettera.
+2e5152de	Apri la capsula di lettere · 1 carta
+c78efc54	Lo scudo è alzato: rispondi a una carta per aprire la capsula.
+fb2a6e06	Capsula di lettere: rispondi a una carta
+17f2458f	Capsula di lettere: {0} su {1}
+b22f34b0	La capsula si apre: +{0} lettere sparse.

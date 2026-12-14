@@ -123,6 +123,7 @@ function playArea(team, run, clock, stats) {
 function note(e, stats) {
   if (e.kind === "item") stats.pickups++;
   if (e.kind === "card") stats.cards++;
+  if (e.kind === "capsule") { stats.capsules++; stats.capLetters += e.n || 0; } // (letter capsules, advcapsule.js)
 }
 
 /** One whole run, as the game plays it: an area of each tier (a door picks between two; here one at random), then the
@@ -134,7 +135,7 @@ function playRun(k) {
   const pick = (t) => { const ids = inTier(t); return ids[Math.floor(rand() * ids.length)]; };
   const run = A.newRun({ seed: 5000 + k, level: LEVEL, first: pick(1) });
   const clock = { ms: 1e12 };
-  const stats = { pickups: 0, cards: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
+  const stats = { pickups: 0, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
   for (let n = 0; n <= TIERS; n++) {
     if (n > 0) A.enterArea(run, n < TIERS ? pick(n + 1) : "archive");
     if (NO_ITEMS) { run.items = {}; run.relic = null; }
@@ -163,6 +164,8 @@ console.log(JSON.stringify({
   "attack x": avg((r) => r.atkX).toFixed(2),
   "health x": avg((r) => r.hpX).toFixed(2),
   "real cards a run": avg((r) => r.cards).toFixed(0),
+  "letter capsules opened a run": avg((r) => r.capsules).toFixed(1),
+  "letters from capsules a run": avg((r) => r.capLetters).toFixed(0),
   "minutes played": avg((r) => r.minutes).toFixed(1),
 }));
 if (runs.some((r) => r.stuckIn)) console.log("ran out of time in:", runs.filter((r) => r.stuckIn).map((r) => r.stuckIn).join(", "));

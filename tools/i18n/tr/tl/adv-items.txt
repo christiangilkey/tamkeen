@@ -194,3 +194,14 @@ d5f1dbd7	Ang iyong 1 gamit
 216b5819	Ang iyong {0} gamit
 dfe979dd	Wala pang gamit: buksan ang mga supot at baul para makahanap.
 2abcb6db	Ipakita ang iyong mga gamit
+758f5f49	Supot ng kapsula
+4764bd50	Mas maraming titik sa mga kapsula ng titik
+e6ae06f6	Ang mga titik ni Tuck, tinahing sarado. Ilan ang nakakalusot sa bawat pagkakataon.
+b1346416	Isang kapsula ng titik sa simula ng bawat laban; ang pagbukas nito ay nagpapagaling ng 5%
+2e0942db	May Muffle na maghuhulog sa iyo ng kapsula ng titik
+4ac6fc44	Hipan mo ito, at may maliit na tatakbo papunta sa iyo dala ang ilang titik.
+2e5152de	Buksan ang kapsula ng titik · 1 kard
+c78efc54	Nakataas ang kalasag: sagutin ang isang kard para mabuksan ang kapsula.
+fb2a6e06	Kapsula ng titik: sagutin ang isang kard
+17f2458f	Kapsula ng titik: {0} sa {1}
+b22f34b0	Bumukas ang kapsula: +{0} nakalas na titik.

@@ -194,3 +194,14 @@ d5f1dbd7	Ton objet (1)
 216b5819	Tes {0} objets
 dfe979dd	Pas encore d'objets : ouvre des besaces et des coffres pour en trouver.
 2abcb6db	Voir tes objets
+758f5f49	Bourse à capsules
+4764bd50	Les capsules de lettres contiennent plus de lettres
+e6ae06f6	Les lettres de Tuck, cousues serré. Quelques-unes s'échappent à chaque fois.
+b1346416	Une capsule de lettres au début de chaque combat ; en ouvrir une soigne de 5 %
+2e0942db	Un Muffle te dépose une capsule de lettres
+4ac6fc44	Souffle dedans, et quelqu'un de tout petit accourt avec quelques lettres.
+2e5152de	Ouvrir la capsule de lettres · 1 carte
+c78efc54	Le bouclier est levé : réponds à une carte pour ouvrir la capsule.
+fb2a6e06	Capsule de lettres : réponds à une carte
+17f2458f	Capsule de lettres : {0} sur {1}
+b22f34b0	La capsule s'ouvre : +{0} lettres égarées.

@@ -33,6 +33,9 @@ export const CHEST_KINDS = {
   // (`loot: false`: a puzzle's stone or lantern, lit by 1 real card: no letters, no item; its puzzle (advsecrets.js,
   // word_stones and lantern_chain) opens once every one in its `group` is lit)
   stone: { letters: 0, cards: 1, loot: false },
+  // (`loot: "letters"`: a letter capsule, dropped during an area by advcapsule.js (the items team; none placed here):
+  // 1 real card, and it gives loose letters, not an item (the owner, 2026-12-13: capsules instead of hint cards))
+  capsule: { letters: 0, cards: 1, loot: "letters" },
   lantern: { letters: 0, cards: 1, loot: false },
 };
 /** Places used rather than opened. use(a, t) -> events: the engine's to fill in; `ready` false keeps them inert. */
@@ -53,6 +56,8 @@ export const isPlace = (t) => !!t && !!PLACES[t.kind];
 export const placeReady = (t) => isPlace(t) && !!PLACES[t.kind].ready && !t.used;
 /** A puzzle's stone or lantern: sealed like a chest, but it lights instead of giving anything (`loot: false`). */
 export const lights = (t) => isChest(t) && CHEST_KINDS[t.kind].loot === false;
+/** A letter capsule: opened, it gives loose letters (advcapsule.js lettersFor), never an item. */
+export const givesLetters = (t) => isChest(t) && CHEST_KINDS[t.kind].loot === "letters";
 /** A kind that shows three and waits for a pick (the cart, the word shrine). */
 export const isOffer = (t) => !!t && !!(CHEST_KINDS[t.kind] || {}).offer;
 /** A chest the player can see: a cloaked one only once found. */
@@ -87,6 +92,7 @@ export function priceOf(t, fog, mult = 1) {
 export function roll(t, rand = Math.random, items = {}) {
   const k = CHEST_KINDS[t.kind];
   if (k && k.loot === false) return []; // (a stone or lantern holds nothing)
+  if (k && k.loot === "letters") return []; // (a letter capsule holds letters, no item)
   if (k && k.offer) return IT.rollOffer(k.offer(t), rand, k.choices);
   return IT.rollChest((CHEST_KINDS[t.kind] || CHEST_KINDS.satchel).odds, rand, items);
 }

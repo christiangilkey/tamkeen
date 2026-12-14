@@ -80,4 +80,25 @@ function chest(g, t, now, want) {
   }
 }
 
-export const CHEST_DRAW = Object.fromEntries(Object.keys(ART).map((k) => [k, { layer: "things", draw: chest }]));
+/** A letter capsule (advcapsule.js, the items team), adventure/things/capsule.png: 7 frames of 16x20, foot on row 18.
+ *  Frames 0-3 idle (a loop, 200 ms each); 4-6 opening (the cap pops, letters leap out, sparks fade; 105 ms each, once),
+ *  then nothing: the engine clears it away. Until the picture loads, a small violet stand-in. */
+const capOpenAt = new Map(); // thing id -> when this screen first drew it open
+function capsule(g, t, now, want) {
+  if (t.gone) { capOpenAt.delete(t.id); return; }
+  const x = Math.round(t.x), y = Math.round(t.y);
+  let fi;
+  if (t.open) {
+    if (!capOpenAt.has(t.id)) capOpenAt.set(t.id, now);
+    fi = 4 + Math.floor((now - capOpenAt.get(t.id)) / 105);
+    if (fi > 6) return;
+  } else fi = Math.floor((now + t.id * 170) / 200) % 4;
+  g.fillStyle = "rgba(0, 0, 0, .28)";
+  g.beginPath(); g.ellipse(x, y, 6, 2.5, 0, 0, Math.PI * 2); g.fill();
+  const img = want("adventure/things/capsule.png");
+  if (img) g.drawImage(img, fi * 16, 0, 16, 20, x - 8, y - 18, 16, 20);
+  else if (!t.open) { g.fillStyle = "#2e222f"; g.fillRect(x - 5, y - 14, 10, 13); g.fillStyle = "#a884f3"; g.fillRect(x - 4, y - 13, 8, 11); }
+}
+
+export const CHEST_DRAW = { ...Object.fromEntries(Object.keys(ART).map((k) => [k, { layer: "things", draw: chest }])),
+  capsule: { layer: "things", draw: capsule } };
