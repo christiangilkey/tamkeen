@@ -1,0 +1,3 @@
+# v0.96.0 release: the two What's new lines.
+4ee0cd60	Mga raid boss na may mga mood, kulay, sariling mga atake at isang daya sa kalahating buhay, at bawat Muffle ay may sariling boses
+4091fc41	Pakinggan ang mga salita sa kanilang mga pangungusap sa mga laban at sa mga card, mas matibay na pagbasa ng mga na-scan na pahina, mas maiikling naka-save na pangungusap at mga item sa Adventure na nakakatulala

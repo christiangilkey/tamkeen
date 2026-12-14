@@ -29,12 +29,6 @@ const draw = (d, f, now) => d.D.drawThing(10, f, now, { adv: { target: false } }
 const ALL = { [`boss/${C}/idle.png`]: 4, [`boss/${C}/change1.png`]: 8, [`boss/${C}/act1/idle.png`]: 4,
   [`boss/${C}/change2.png`]: 6, [`boss/${C}/act2/idle.png`]: 4, [`boss/${C}/act3/idle.png`]: 4, [`boss/${C}/act3/faint.png`]: 6 };
 
-test("flag off: his usual picture, whatever the act", () => {
-  const d = drawer(false, ALL);
-  draw(d, boss(1), 1000);
-  assert.deepEqual(d.asked, [C]);
-});
-
 test("flag on, before his first move: his calm, usual picture", () => {
   const d = drawer(true, ALL);
   draw(d, boss(-1), 1000);

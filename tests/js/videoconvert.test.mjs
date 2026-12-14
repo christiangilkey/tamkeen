@@ -63,8 +63,8 @@ test("the converted file's name and what's said when the original is kept", () =
   assert.equal(canTryConvert(), typeof VideoEncoder !== "undefined" && typeof VideoDecoder !== "undefined");
 });
 
-test("a prototype: hidden until the owner releases it", () => {
-  assert.equal(PROTOTYPES.video_convert.released, false);
+test("out for everyone (released by the owner, 2026-12-14)", () => {
+  assert.equal(PROTOTYPES.video_convert.released, true);
   assert.match(PROTOTYPES.video_convert.name, /HEVC/);
 });
 

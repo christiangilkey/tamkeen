@@ -11,12 +11,12 @@ const src = (p) => readFileSync(new URL(`../../web/js/${p}`, import.meta.url), "
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} is not ${b}`);
 const fixed = (...xs) => { let i = 0; return () => xs[Math.min(i++, xs.length - 1)]; };
 
-test("the starter items are all there, in their tiers (13 / 12 / 8 / 6 / 6 / 4), after the owner's removals (2026-12-13)", () => {
+test("the starter items are all there, in their tiers (13 / 14 / 8 / 6 / 6 / 4), after the owner's removals (2026-12-13)", () => {
   const n = (t) => I.itemsOfTier(t).length;
-  assert.deepEqual([n("common"), n("uncommon"), n("legendary"), n("guardian")], [13, 12, 8, 6]); // (Steady hands went 2026-12-12; the Capsule pouch and the Muffle scarf went and the Bright button became an Uncommon, 2026-12-13)
+  assert.deepEqual([n("common"), n("uncommon"), n("legendary"), n("guardian")], [13, 14, 8, 6]); // (Full stop and Jumbled letters joined the Uncommons when adv_status was released, 2026-12-14) (Steady hands went 2026-12-12; the Capsule pouch and the Muffle scarf went and the Bright button became an Uncommon, 2026-12-13)
   assert.equal(n("fog"), 6);
   assert.equal(n("echo"), 4);
-  assert.equal(I.ITEMS.filter(I.inPlay).length - n("echo") - 1, 44, "the plan's 46, plus the Unwritten page, less the Capsule pouch and the Muffle scarf");
+  assert.equal(I.ITEMS.filter(I.inPlay).length - n("echo") - 1, 46, "the plan's 46, plus the Unwritten page, less the Capsule pouch and the Muffle scarf, plus Full stop and Jumbled letters");
   assert.equal(new Set(I.ITEM_IDS).size, I.ITEMS.length, "ids are unique");
   assert.equal(I.RELICS.length, 6);
   for (const i of I.ITEMS) {

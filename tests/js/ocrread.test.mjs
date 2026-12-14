@@ -166,8 +166,8 @@ test("a reading is worth its letters, weighted by how sure Tesseract was", () =>
   assert.equal(readingWorth(null), 0);
 });
 
-test("it is a prototype the owner sees first", () => {
-  assert.equal(PROTOTYPES.better_scans.released, false);
+test("it is out for everyone (released by the owner, 2026-12-14), still behind its feature check", () => {
+  assert.equal(PROTOTYPES.better_scans.released, true);
   for (const f of ["lessonocr.js", "scanread.js", "lessonfiles.js"]) {
     assert.match(readFileSync(new URL(`../../web/js/${f}`, import.meta.url), "utf8"), /feature\("better_scans"\)/, f);
   }

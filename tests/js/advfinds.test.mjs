@@ -33,8 +33,8 @@ function open(a, t) {
 const tierOf = (id) => IT.itemById(id).tier;
 const withTier = (n) => Object.keys(AREAS).find((k) => AREAS[k].tier === n && GUARDIANS[k]);
 
-test("it is a prototype, off for everyone until the owner releases it", () => {
-  assert.equal(PROTOTYPES.adv_finds.released, false);
+test("it is out for everyone (released by the owner, 2026-12-14)", () => {
+  assert.equal(PROTOTYPES.adv_finds.released, true);
 });
 
 test("every item and relic has a place it comes from", () => {

@@ -54,8 +54,8 @@ test("every app language has the badge's word", () => {
   }
 });
 
-test("the Battle tile shows it only with the prototype, and marks it seen when tapped", () => {
-  assert.equal(PROTOTYPES.battle_new_badge?.released, false);
+test("the Battle tile shows it (released by the owner, 2026-12-14), and marks it seen when tapped", () => {
+  assert.equal(PROTOTYPES.battle_new_badge?.released, true);
   const src = read("web/js/game/habitat.js");
   assert.match(src, /tile\("battle", "battle", "Battle", feature\("battle_new_badge"\) \? newBadgeHtml\(BATTLE_NEW\) : ""\)/);
   // (its own listener, so the tile's onclick stays as sections.test reads it)

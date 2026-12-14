@@ -8983,6 +8983,8 @@
 "Downloading the vowel model… {0}%":"กำลังดาวน์โหลดโมเดลสระ… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"เครื่องหมายสระภาษาอาหรับต้องใช้โมเดลสระ ({0} MB ภาษาอาหรับมาตรฐาน){1}",
 "Version {0} is ready":"เวอร์ชัน {0} พร้อมแล้ว",
+"Raid bosses with moods, colours, their own attacks and a trick at half health, and every Muffle with its own voice":"บอสเรดมีอารมณ์ สี ท่าโจมตีของตัวเอง และกลอุบายเมื่อเลือดเหลือครึ่ง และมัฟเฟิลทุกตัวมีเสียงของตัวเอง",
+"Hear words in their sentences in battles and on cards, sturdier scans, shorter saved sentences and Adventure items that stun":"ฟังคำในประโยคของมันในการต่อสู้และบนการ์ด อ่านหน้าที่สแกนได้แม่นขึ้น ประโยคที่บันทึกสั้นลง และไอเทมผจญภัยที่ทำให้ศัตรูมึนงง",
 "Adventure: guardians in about a minute, chests and the Waystone take 10 cards, and letter capsules instead of hint cards":"ผจญภัย: ผู้พิทักษ์มาในราวหนึ่งนาที หีบและศิลานำทางใช้บัตรคำ 10 ใบ และมีแคปซูลตัวอักษรแทนการ์ดคำใบ้",
 "One tap opens the battle X and the map buttons, the North Road opens at 1,000 words, and a stuck start fixes itself":"แตะครั้งเดียวก็เปิดปุ่ม X ในการต่อสู้และปุ่มแผนที่ได้ เส้นทางเหนือเปิดที่ 1,000 คำ และการเริ่มที่ค้างจะแก้ตัวเอง",
 "Type what you hear: coloured words after checking, drag across words to look up a phrase, and no keyboard popping up":"พิมพ์สิ่งที่ได้ยิน: คำมีสีหลังตรวจ ลากผ่านคำเพื่อค้นวลี และแป้นพิมพ์ไม่เด้งขึ้นมาเองอีกแล้ว",

@@ -80,8 +80,3 @@ test("transcript words: Chinese, joined without spaces", () => {
   assert.equal(keep(text, "牛奶"), "但是回到家的时候我发现我忘了买牛奶");
 });
 
-// ----- with the prototype off (as here), saving and the cards are as before -----
-test("prototype off: cards as before", () => {
-  assert.equal(cardSentence("The meeting ran late. We left.", "left"), "The meeting ran late. We left.");
-  assert.deepEqual(trimSpan("The meeting ran late. We left.", 25, 29), { lo: 0, hi: 30, before: false, after: false });
-});

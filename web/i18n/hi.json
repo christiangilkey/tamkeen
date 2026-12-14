@@ -8983,6 +8983,8 @@
 "Downloading the vowel model… {0}%":"मात्रा मॉडल डाउनलोड हो रहा है… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"अरबी मात्रा-चिह्नों के लिए मात्रा मॉडल चाहिए ({0} MB, मानक अरबी)।{1}",
 "Version {0} is ready":"संस्करण {0} तैयार है",
+"Raid bosses with moods, colours, their own attacks and a trick at half health, and every Muffle with its own voice":"रेड बॉस अब मूड, रंगों, अपने हमलों और आधी सेहत पर एक चाल के साथ, और हर मफ़ल की अपनी आवाज़",
+"Hear words in their sentences in battles and on cards, sturdier scans, shorter saved sentences and Adventure items that stun":"लड़ाइयों और कार्डों पर शब्दों को उनके वाक्यों में सुनें, स्कैन किए पन्नों की बेहतर पढ़ाई, छोटे सहेजे वाक्य और एडवेंचर की चीज़ें जो दुश्मनों को सुन्न करती हैं",
 "Adventure: guardians in about a minute, chests and the Waystone take 10 cards, and letter capsules instead of hint cards":"रोमांच: लगभग एक मिनट में संरक्षक, संदूक और राह-पत्थर 10 कार्ड लेते हैं, और संकेत कार्ड की जगह अक्षर कैप्सूल",
 "One tap opens the battle X and the map buttons, the North Road opens at 1,000 words, and a stuck start fixes itself":"लड़ाई का X और नक्शे के बटन एक टैप में खुलते हैं, उत्तर का रास्ता 1,000 शब्दों पर खुलता है, और अटकी हुई शुरुआत अपने-आप ठीक हो जाती है",
 "Type what you hear: coloured words after checking, drag across words to look up a phrase, and no keyboard popping up":"जो सुनें वह लिखें: जाँचने के बाद रंगीन शब्द, कोई वाक्यांश देखने के लिए शब्दों पर खींचें, और कीबोर्ड अब अपने आप नहीं खुलता",

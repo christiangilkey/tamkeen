@@ -17,25 +17,24 @@ const area = (id, seed, items = {}) => AB.newArea({ area: id, team: fighters(nul
 const NEW = ["full_stop", "jumbled_letters"];
 function withProto(on, fn) { IT.forceProto("adv_status", on); try { return fn(); } finally { IT.forceProto("adv_status", null); } }
 
-test("it is a prototype, off for everyone until the owner releases it", () => {
-  assert.equal(PROTOTYPES.adv_status.released, false);
+test("it is out for everyone (released by the owner, 2026-12-14)", () => {
+  assert.equal(PROTOTYPES.adv_status.released, true);
 });
 
-test("off: neither item is in any pool nor the Item book, and rolls are as before; a save keeps them either way", () => {
+test("forced off (the sims): neither item is in any pool, and rolls are as before; a save keeps them either way", () => withProto(false, () => {
   const ids = IT.itemsOfTier("uncommon").map((i) => i.id);
   for (const id of NEW) { assert.ok(!ids.includes(id), id); assert.ok(IT.itemById(id), `${id} still known, for saves`); assert.ok(IT.ITEM_IDS.includes(id)); }
-  const pages = B.bookPages({});
-  assert.ok(!pages.pages.flatMap((p) => p.entries).some((e) => NEW.includes(e.id)));
-  withProto(true, () => {
-    const on = IT.itemsOfTier("uncommon").map((i) => i.id);
-    for (const id of NEW) assert.ok(on.includes(id), `${id} in the Uncommons with the prototype on`);
-    assert.ok(B.bookPages({}).pages.flatMap((p) => p.entries).some((e) => e.id === "full_stop"));
-  });
   const r1 = rng(5), r2 = rng(5);
   const a = Array.from({ length: 50 }, () => IT.rollItem(r1, "uncommon"));
   const b = Array.from({ length: 50 }, () => IT.rollItem(r2, "uncommon"));
   assert.deepEqual(a, b);
   assert.ok(!a.some((id) => NEW.includes(id)));
+}));
+
+test("released: both in the Uncommons and the Item book", () => {
+  const on = IT.itemsOfTier("uncommon").map((i) => i.id);
+  for (const id of NEW) assert.ok(on.includes(id), `${id} in the Uncommons`);
+  assert.ok(B.bookPages({}).pages.flatMap((p) => p.entries).some((e) => e.id === "full_stop"));
 });
 
 test("on hit: Full stop stuns 8% of the time (15% with 2), Jumbled letters muddles 8%; nothing drawn without them", () => {

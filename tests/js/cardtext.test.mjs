@@ -10,15 +10,15 @@ const LONG = "والخبر السار هو أن الحرب بدأت تتجه ن�
 
 test("a sentence that already fits a card is shown as it is", () => {
   assert.equal(cardSentence("عمو؟!", "عمو"), "عمو؟!");
-  const caption = "أنا بقيت عمو؟! يا جماعة أنا لسه صغير";
-  assert.equal(cardSentence(caption, "عمو"), caption);
+  // (shorter sentences, released 2026-12-14: a caption of two sentences shows the word's own)
+  assert.equal(cardSentence("أنا بقيت عمو؟! يا جماعة أنا لسه صغير", "عمو"), "أنا بقيت عمو؟!");
 });
 
 test("a long web-page sentence is cut to the clauses around the word", () => {
   const first = cardSentence(LONG, "السَّارُّ");
-  assert.equal(first, "والخبر السار هو أن الحرب بدأت تتجه نحو مسار إيجابي لصالح الحكومة اليمنية…");
+  assert.equal(first, "والخبر السار هو أن الحرب بدأت تتجه نحو مسار إيجابي لصالح الحكومة اليمنية");
   const middle = cardSentence(LONG, "السعودية");
-  assert.equal(middle, "…فقد نجحت القوات الحكومية، مدعومةً بالقوة الجوية السعودية…");
+  assert.equal(middle, "مدعومةً بالقوة الجوية السعودية…");
   const last = cardSentence(LONG, "بفعالية");
   assert.ok(last.startsWith("…") && last.endsWith("بفعالية."), "the real end of the sentence keeps its full stop");
   for (const word of ["السار", "معركة", "الحوثيين", "مضيق", "بفعالية"]) {

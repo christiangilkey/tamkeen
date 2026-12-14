@@ -33,14 +33,11 @@ test("which cards have a sentence to say, without making anything new", () => {
   assert.equal(hasSentence(null), false);
 });
 
-test("the word, unless the prototype and the switch are both on; then the sentence where there is one", () => {
+test("the word, unless the switch is on (released by the owner, 2026-12-14); then the sentence where there is one", () => {
   const game = {};
-  proto.setPrototype(false);
+  assert.equal(answerPart(courseCard, game), "word", "the switch never touched: the word");
   setSentences(game, true, 5);
   assert.deepEqual(game.say, { part: "sentence", at: 5 });
-  assert.equal(sentencesOn(game), false, "the prototype off: as before");
-  assert.equal(answerPart(courseCard, game), "word");
-  proto.setPrototype(true);
   assert.equal(sentencesOn(game), true);
   assert.equal(answerPart(courseCard, game), "sentence");
   assert.equal(answerPart(episodeCard, game), "sentence");
@@ -70,7 +67,7 @@ test("every game says its answer through answerPart; the switch is in the Game w
 test("the switch is synced like the aim switch: the one chosen later", () => {
   assert.match(read("web/js/game/merge.js"), /if \(sayB && \(!sayA \|\| num\(sayB\.at\) > num\(sayA\.at\)\)\) out\.say = sayB;/);
   assert.match(read("app/sync/gamemerge.py"), /out\["say"\] = say_b/);
-  assert.equal(proto.PROTOTYPES.answer_sentence.released, false);
+  assert.equal(proto.PROTOTYPES.answer_sentence.released, true);
 });
 
 test("what the voice is given: the sentence's place in a recording or a course clip, or the sentence's text", async () => {
@@ -113,11 +110,9 @@ test("the switch is the app's own (the word popup's pill with its sliding knob),
 
 // "The right word in its sentence after a wrong answer" (prototype miss_sentence; the owner, 2026-12-13, from an
 // Adventure battle): a wrong pick says the right word's sentence, a right one the word alone.
-test("miss_sentence: a wrong pick says the sentence, a right one the word; nothing new without the prototype", () => {
+test("miss_sentence: a wrong pick says the sentence, a right one the word (released by the owner, 2026-12-14)", () => {
   const game = {}; // (the switch never touched)
-  proto.setPrototype(false);
-  assert.equal(answerPart(courseCard, game, { wrong: true }), "word", "the prototype off: as before");
-  proto.setPrototype(true);
+  assert.equal(proto.PROTOTYPES.miss_sentence.released, true);
   assert.equal(answerPart(courseCard, game, { wrong: true }), "sentence");
   assert.equal(answerPart(episodeCard, game, { wrong: true }), "sentence");
   assert.equal(answerPart(textOnly, game, { wrong: true }), "sentence", "no audio yet: the sentence is read");
@@ -127,8 +122,6 @@ test("miss_sentence: a wrong pick says the sentence, a right one the word; nothi
   assert.equal(answerPart(episodeNoPlace, game, { wrong: true }), "word", "a recording without the sentence's place: the word");
   assert.equal(answerPart(courseCard, null, { wrong: true }), "sentence");
   assert.equal(answerPart(courseCard, { say: { part: "sentence" } }, { wrong: false }), "sentence", "the Game words switch still says every answer in a sentence");
-  proto.setPrototype(false);
-  assert.equal(proto.PROTOTYPES.miss_sentence.released, false);
 });
 
 test("miss_sentence: every battle (livebattle-ui.js) says a wrong pick's answer with { wrong }, without waiting", () => {

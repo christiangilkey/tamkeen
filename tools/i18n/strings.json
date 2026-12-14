@@ -44925,6 +44925,16 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "4ee0cd60",
+  "k": "Raid bosses with moods, colours, their own attacks and a trick at half health, and every Muffle with its own voice",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "4091fc41",
+  "k": "Hear words in their sentences in battles and on cards, sturdier scans, shorter saved sentences and Adventure items that stun",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "8ba2d4d5",
   "k": "Adventure: guardians in about a minute, chests and the Waystone take 10 cards, and letter capsules instead of hint cards",
   "f": "web/js/whatsnew.js"

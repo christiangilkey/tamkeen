@@ -30,15 +30,6 @@ test("five skins, each a colouring with its tag, none drawn yet", () => {
   }
 });
 
-test("flag off: no skins are listed and none are owed, whatever the wins", () => {
-  proto(false);
-  const s = game(3);
-  assert.equal(skinsOwed(s), 0);
-  assert.ok(!variantOptions(s, s.roster[0]).some((o) => COLLECTOR_SKINS.includes(o.id)));
-  assert.equal(takeSkin(s, "inkbound"), false);
-  assert.deepEqual(giveSkins(s, () => 0), []);
-});
-
 test("flag on, no win: listed, locked, not choosable", () => {
   proto(true);
   const s = game(0);

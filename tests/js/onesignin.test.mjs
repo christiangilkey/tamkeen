@@ -11,8 +11,8 @@ import { frameUrl, readAnswer } from "../../mobile/src/js/webpass.js";
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 
-test("it is a prototype, off for everyone else", () => {
-  assert.match(read("web/js/prototype.js"), /one_signin: \{ name: "One sign-in for everything[^\n]*released: false/);
+test("it is out for everyone (released by the owner, 2026-12-14)", () => {
+  assert.match(read("web/js/prototype.js"), /one_signin: \{ name: "One sign-in for everything[^\n]*released: true/);
   const age = read("web/js/onlineage.js");
   const fn = age.slice(age.indexOf("export async function askAgeAtSignIn"), age.indexOf("/** The month-and-year form"));
   assert.match(fn, /if \(status !== "ask" \|\| !feature\("one_signin"\)\) return status;/, "answered already, or the prototype off: nothing asked");

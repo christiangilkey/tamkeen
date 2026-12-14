@@ -116,11 +116,11 @@ test("typing over a text keeps its lit parts on the same letters", () => {
 test("a long sentence shows the part round its lit word, marks and all", () => {
   const long = `${"palabra ".repeat(20)}y al final ⟦llegó⟧ el tren.`;
   const shown = cardSentence(long, "tren");
-  assert.ok(shown.startsWith("…") && shown.includes("⟦llegó⟧"), shown);
+  assert.ok(shown.length < long.length && shown.includes("⟦llegó⟧"), shown);
   assert.equal(markedSentenceHtml(shown, "tren", esc).match(/<b>(.*?)<\/b>/)[1], "llegó", "the chosen word lit, not the card's own");
   assert.equal(cardSentence(`${NO_MARKS}Perdí mi cartera.`, "cartera"), `${NO_MARKS}Perdí mi cartera.`);
   const cut = cardSentence(`${NO_MARKS}${"palabra ".repeat(20)}y al final llegó el tren.`, "tren");
-  assert.ok(cut.startsWith(`${NO_MARKS}…`), "a long sentence with nothing lit: still nothing lit once cut");
+  assert.ok(cut.startsWith(NO_MARKS) && cut.length < 60, "a long sentence with nothing lit: still nothing lit once cut");
   assert.equal(markedSentenceHtml(cut, "tren", esc).includes("<b>"), false);
   assert.equal(markedSentenceHtml(`${NO_MARKS}Perdí mi <cartera>.`, "cartera", esc), "Perdí mi &lt;cartera&gt;.");
   assert.equal(markedSentenceHtml("Perdí mi cartera.", "cartera", esc), "Perdí mi <b>cartera</b>.", "the Vocab list as before");

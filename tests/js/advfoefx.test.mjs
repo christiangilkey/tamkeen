@@ -54,7 +54,7 @@ test("bursts spread over the shape: one for a small circle, a run along a line, 
   assert.ok(cone.length === 6 && cone.every((p) => p.x > 0));
 });
 
-test("it stays a prototype until the owner has seen it", () => {
+test("it is out for everyone (released by the owner, 2026-12-14)", () => {
   assert.ok(PROTOTYPES.adv_foe_fx);
-  assert.equal(PROTOTYPES.adv_foe_fx.released, false);
+  assert.equal(PROTOTYPES.adv_foe_fx.released, true);
 });
