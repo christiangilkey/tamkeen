@@ -38,6 +38,42 @@ cpSync(www, out, { recursive: true, filter: (src) => !/dev-reel-\d+\.mp4$|dev-se
 
 // 3. The page: say it is the web app (and where the go-between server is) before anything loads,
 //    and make it installable (a home-screen icon that opens like an app, also offline).
+// A start that never finishes (the owner and several students on iPhones, 2026-12-14: "Opening Tamkeen…" for good,
+// the bottom bar unstyled, so the page itself arrived but none of its files did). Whatever stuck the files (most
+// likely the service worker or its copies on that phone), the page lets go of them after 20 s: the worker is taken
+// off and this build's copies of the code thrown away (the pictures, course audio and the learner's own data stay),
+// then the page loads again from the network. Once per tab; a second stuck start shows a "Try again" button.
+const BOOT_RESCUE = `(function () {
+  var KEY = "tk-boot-rescue";
+  setTimeout(function () {
+    var mark = document.querySelector("#view .boot-mark");
+    if (!mark) { try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
+    var tried = false;
+    try { tried = sessionStorage.getItem(KEY) === "1"; sessionStorage.setItem(KEY, "1"); } catch (e) {}
+    if (tried) {
+      var p = document.createElement("p");
+      p.textContent = "Tamkeen is taking a long time to open. Check your connection, then ";
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = "Try again";
+      b.onclick = function () { try { sessionStorage.removeItem(KEY); } catch (e) {} location.reload(); };
+      p.appendChild(b); mark.appendChild(p);
+      return;
+    }
+    var jobs = [];
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations()
+        .then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+      if (window.caches) jobs.push(caches.keys().then(function (ks) {
+        return Promise.all(ks.filter(function (k) { return /^tamkeen-/.test(k) && !/^tamkeen-keep-(art|course-packs)/.test(k); })
+          .map(function (k) { return caches.delete(k); }));
+      }));
+    } catch (e) {}
+    var gone = false;
+    var go = function () { if (!gone) { gone = true; location.reload(); } };
+    Promise.all(jobs).then(go, go);
+    setTimeout(go, 4000);
+  }, 20000);
+})();`;
 const index = join(out, "index.html");
 let html = readFileSync(index, "utf8");
 // A screen's files asked for all at once (modgraph.mjs), not one import level at a time: app.js's own files as
@@ -53,6 +89,7 @@ const head = `
   <link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-icon-152.png">
   <link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-icon-167.png">
   <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+  <script>${BOOT_RESCUE}</script>
 `;
 if (!html.includes("</head>")) throw new Error("index.html has no </head>");
 html = html.replace("</head>", `${head}</head>`);
