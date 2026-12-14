@@ -3143,6 +3143,20 @@ docs/app at every release** so the web app matches.
   holding a copy of docs/app plus privacy/terms/cookies, a `CNAME` and `.nojekyll`.
   **At every release, after build-web.mjs and its commit, run `node webapp/publish-site.mjs ../learntamkeen-site`**
   (lays out, commits "Web app x.y.z", pushes; `--no-push` only lays out, for a look or a test).
+  **Then, once both GitHub Pages deploys have finished** (Actions "pages build and deployment" in the tamkeen and
+  learntamkeen repos), **run `.venv/Scripts/python tools/verify-live.py --expect-version x.y.z`** (2026-12-14,
+  5-6 minutes). It checks both live addresses: every code file of docs/app against the live copy, fetched with and
+  without gzip so a 0-byte answer like the 2026-12-14 CDN fault is caught, plus a random sample of the images and
+  data files, and that the app really opens to the welcome screen in WebKit (iPhone) and Chromium (Android) within
+  30 s. The test browsers block Supabase and every other outside address, so it never counts as a visitor. Any
+  FAIL line (exit code 1): don't announce the release; republish and run it again. **Run it once, not in a loop:**
+  GitHub Pages locks out an internet connection that asks too much ("429", "Rate limit exceeded", for everyone on
+  it, the owner's phone too; it happened on 2026-12-14 after two full runs within an hour of an older, faster
+  version). The script goes slowly and stops at the first 429; a "RATE LIMITED" line means wait 15+ minutes, not
+  that the site is broken. `--site github` or `--site learntamkeen` checks one address, `--files-only` skips
+  the browsers. Needs Playwright 1.66 in `.venv`
+  (installed with `uv pip install --python .venv/Scripts/python.exe playwright==1.66.0 brotli`, then
+  `.venv/Scripts/python -m playwright install chromium webkit`).
   **Front page and /app (2026-11-27, owner's yes; not yet published: waits for him to add the redirect address below
   and say publish):** the site's top is now a front page (`webapp/site/index.html`, `site.css`), the app is in
   **/app/**, and **learntamkeen.com/signin** (`webapp/site/signin/`) is the link the owner sends his DLI students:
