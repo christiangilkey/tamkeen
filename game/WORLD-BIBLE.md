@@ -409,7 +409,8 @@ closed from the sound alone.
 
 ### 4.12 The Lost Steps (hidden): "the road beyond the Overlook"
 - **What it is.** Not the North Road steps (those are found in the village at 2,000 words). These are the **old
-  pilgrim steps that go on past the Overlook**, up into snow, toward the hills the fog came over.
+  pilgrim steps that go on past the Overlook**, up into snow, toward the hills the fog came over. Their sealed door
+  turns up in runs once the player knows 1,000 words (the owner, 2026-12-13; 12.9).
 - **History.** Muffles climbed them to a **washing shrine** where travellers rinsed words that had gone muddled.
   Oro climbed them when he was young.
 - **In the Forgetting.** Wisps sit on every step. The shrine still works: here you can wash a Fog-touched item clean
@@ -982,7 +983,7 @@ Each has options and a pick; one decision picture each, in the main chat's notes
   talked round in the end, and the jars returned. **Pick A for now, B later**: the first build keeps decision 8
   exactly; this file already lays the clues for B so the story can grow.
 - (Smaller: the lantern girl's name, the owner 2026-12-11 "sure, give her a name": **Lumi**, 2.2. Still for later:
-  whether the Lost Steps should need the North Road chapter; 12.9 assumes they do.)
+  the Lost Steps' sealed door, answered 2026-12-13: **A, at 1,000 words** (12.9).)
 
 ---
 
@@ -1238,8 +1239,10 @@ far hills toward Frostbell pass, the way the Collector came. The Overlook's tele
 
 **Their lines** (the app's language): arriving, "The road beyond the Overlook. Wisps sit on every step." At the
 shrine: "The shrine's water still runs clear. Wash one fog-touched thing." After washing: "The fog lets go of it."
-The clock stops here, as at the Quiet Market. Assumed: the Lost Steps' sealed door only appears once the player has
-the North Road chapter (2,000 words), so the village's steps come first (an open point in section 10).
+The clock stops here, as at the Quiet Market. **The Lost Steps' sealed door only turns up in a run once the player
+knows 1,000 words** (the owner, 2026-12-13: A, "but at 1,000 words instead of 2,000"). So a player can find the old
+road before the village opens its own North Road steps at 2,000. That's no contradiction: the pilgrim steps were always
+there past the Overlook; the village's steps are just the easy way up, and from 2,000 the telescope shows them.
 
 ### 12.10 Lines the items team should check with us
 The items team writes its own Item book notes (5.2-5.7) and checks them with the lore team. Rules for a note: one line;
