@@ -1,0 +1,36 @@
+# Overlay on plans/wc_calm.hp. Key 4 also takes, from wc_act1.hp: the hood sections, then wc_calm head + shirt collar again, the jars blaze, the close-hood glow; this file last.
+# ---- key 4 (drawn over his calm head again): the sparks carry the hood up over his crown; it hangs behind his head, about to drop
+KEY M=#905ea9 N=#a884f3 a=#c7dcd0 b=#9babb2 f=#7f708a o=#625565 y=#ffffff z=#c7dcd0 Q=#9babb2 S=#7f708a
+6 31 L
+5 30 N R N
+4 31 M
+3 33 L
+2 34 N
+1 36 R
+0 38 L
+0 41 N
+-1 44 R
+0 44 L
+0 47 N
+1 50 R
+1 52 L
+2 54 N
+3 56 R
+4 57 L
+5 59 N
+6 60 R
+7 61 L
+# ---- a wide grin (no fangs yet), eyes blazing, his hair starting to rise
+25 60 m
+25 68 m
+26 61 m W5 m
+27 62 m5
+21 60 Y g
+21 65 Y g
+11 63 O
+12 62 O k O
+10 66 O
+11 65 O k O
+12 65 O k j
+12 59 O
+13 59 k

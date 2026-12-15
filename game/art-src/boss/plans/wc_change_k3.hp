@@ -1,0 +1,76 @@
+# Overlay on plans/wc_calm.hp (typed by hand).
+# ---- key 3: the stream of sparks hauls the hood up behind his head, to his ears
+KEY M=#905ea9 N=#a884f3
+6 31 L
+5 30 N R N
+4 31 M
+3 34 L
+2 36 N
+3 36 R
+2 39 L
+3 42 N
+4 44 R
+5 45 L
+6 47 N
+7 47 R
+9 49 L
+10 50 N
+12 51 R
+13 51 L
+15 52 N
+17 53 R
+19 55 O2
+19 72 O2
+20 54 O D A
+20 72 A C O
+21 54 O H A
+21 72 A C O
+22 53 O D2 A
+22 72 A B C O
+23 53 O H D A
+23 72 A B C O
+24 53 O D C A
+24 72 A B2 O
+25 53 O D C A
+25 72 A B2 O
+26 53 O D C A2
+26 71 A2 B2 O
+27 52 O D H C A2
+27 71 A2 B2 A O
+28 51 O D H D C B
+28 72 B2 A B A O
+29 50 O D H D C B
+29 73 B C B A2 O
+30 49 O D H D C
+30 75 C B A O
+31 48 O D H C
+31 77 B A O
+32 48 O C
+32 79 A O
+18 55 M N
+20 53 M
+22 52 N
+24 52 M
+26 52 N
+28 50 M
+30 48 N
+18 72 N M
+20 75 M
+22 76 N
+24 75 M
+26 75 N
+28 78 M
+30 79 N
+# ---- the eyes burn gold; the smile spreads at both corners; a tuft of hair lifts; the jars begin to glow
+21 60 Y g
+21 65 Y g
+25 61 m
+25 67 m
+26 62 m5
+11 63 O
+12 62 O k O
+68 47 u
+70 47 x
+69 61 p
+70 66 g
+72 78 L
