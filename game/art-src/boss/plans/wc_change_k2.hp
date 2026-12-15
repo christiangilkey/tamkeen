@@ -1,0 +1,57 @@
+# ---- key 2 of the change (rough): the hood lifts off his back, its dark lining rising behind his head
+KEY M=#905ea9 N=#a884f3
+14 57 O
+14 71 O
+15 56 O
+15 72 O
+16 55 O D
+16 72 C O
+17 55 O H
+17 72 C O
+18 54 O D A
+18 72 A C O
+19 54 O H A
+19 72 A C O
+20 54 O D A
+20 72 A C O
+21 54 O H A
+21 72 A C O
+22 53 O D2 A
+22 72 A B C O
+23 53 O H D A
+23 72 A B C O
+24 53 O D C A
+24 72 A B2 O
+25 53 O D C A
+25 72 A B2 O
+26 53 O D C A2
+26 71 A2 B2 O
+27 52 O D H C A2
+27 71 A2 B2 A O
+28 51 O D H D C B
+28 72 B2 A B A O
+29 50 O D H D C B
+29 73 B C B A2 O
+30 49 O D H D C
+30 75 C B A O
+31 48 O D H C
+31 77 B A O
+32 48 O C
+32 79 A O
+# ---- a smirk pulls up one corner of his mouth; the eyes catch a gold light
+26 61 e m3 e
+25 66 m
+21 61 g
+21 66 g
+# ---- the first violet sparks
+OFFSET 0 0
+22 52 M
+30 50 N
+26 79 M
+36 46 N
+40 86 M
+14 58 N
+# ---- a first tuft of his hair lifts
+OFFSET 0 4
+11 63 O
+12 62 O k O

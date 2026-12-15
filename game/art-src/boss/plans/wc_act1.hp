@@ -420,12 +420,15 @@ KEY y=#ffffff z=#c7dcd0 Q=#9babb2 S=#7f708a
 30 50 O D H D C B D D D B A A A o o o A A A B C C B A C B A A O
 31 49 O D H D C B D H D C B D B A A o A A B C B C C B A C B A A A O
 32 48 O D H D C B D H D C B D C B A b f o A B C B C B A C B A C B A A O
-33 47 O D H D B D H D C B D C B
-33 69 C B C C B A C B A C B A O
-34 47 O D H D O D D C O D C B O
-34 69 O C B O C B A O C B A O
-35 48 O O O . O O O . O O O
-35 70 O O . O O O . O O O
+# ---- no hem on the hood: its folds run on into the cape's folds, its front edge into the lapel shadow (one cloth)
+33 48 O D H C D H D C B B D A
+33 70 D C B C C B A C B A O
+34 51 C
+35 51 C
+34 72 B
+35 72 B
+34 76 A
+35 76 A
 # ---- his hair stands up in tufts out from under the brim, white in his anger (keys y z Q S)
 11 59 O
 12 59 O y O
@@ -868,8 +871,8 @@ OFFSET 0 0
 35 80 M
 36 47 N
 36 81 N
-37 46 M
-37 82 M
+37 47 M
+37 81 M
 16 53 M
 16 75 M
 24 52 M
