@@ -391,64 +391,59 @@ KEY c=#966c6c d=#ab947a P=#b33831 H=#4d9be6
 72 55 H
 # ================= ACT 1 CHANGES =================
 KEY a=#c7dcd0 b=#9babb2 f=#7f708a o=#625565 M=#905ea9 N=#a884f3
-# ---- the hood comes up over his head: lit top-left, a rolled rim round the face, draping onto the shoulders
-5 61 O6
-6 59 O2 D3 C2 B O2
-7 57 O2 D H D3 C2 B2 A O2
-8 56 O D H D4 C3 B2 A3 O
-9 55 O D H D4 C4 B3 A3 O
-10 54 O D H D5 C4 B4 A3 O
-11 54 O D H D C6 B7 A3 O
-12 53 O D4 D H D4 C3 B4 A3 O
-13 53 O H D2 C D D A9 B C B2 A2 O
-14 53 O H D C D2 A11 B C B A2 O
-# ---- inside the hood: ashen face in shadow, brows dropped into a scowl, eyes glowing gold, a wide evil grin
-15 53 O H D C D A j k j i A j k i h i h A B C A2 O
-16 53 O H D C D A2 o9 A2 B C A2 O
-17 53 O H D C D A o11 A B C A2 O
-18 53 O H D C D A o O o7 O o A B C A2 O
-19 53 O D2 C D A o2 O2 o f o O2 o2 A B C A2 O
-20 53 O D2 C D A o g Y X o f o X Y g o A B C A2 O
-21 53 O D2 C D A o2 G g o f o g G o2 A B B A2 O
-22 53 O D2 C D A f b2 f o b o f3 o A B B A2 O
-23 53 O D2 B D A f a b4 o b f2 o A B B A2 O
-24 53 O D2 B D A O a b6 f2 O A B B A2 O
-25 53 O D2 B D A f O X2 W X W X2 O o A B B A2 O
-26 53 O D2 B D A f b O X A3 X O f o A B B A2 O
-27 53 O D2 C D2 o f b O5 f2 o B3 A2 O
-28 53 O D2 C D C D f b2 f3 o2 A B C B2 A2 O
-29 53 O D2 C D2 C D A f2 o3 A B C B2 A3 O
-30 53 O D2 C D2 C2 D A o3 A B C B2 A4 O
-31 53 B D2 C D2 C2 B D A o A B C B2 A6
-32 53 B D C2 D C2 B3 D A B2 A9
-# ---- his grey hair stands up in uneven tufts, bursting out from under the hood's front and at the temples
-8 58 O
-9 57 O k O
-10 57 O k2 O
-11 58 O k j O
-12 58 O k2 j O
-13 59 k2 j i
-14 60 k j i
-7 66 O
-8 65 O k O
-9 64 O k j O
-10 64 O k j O
-11 63 O k j i O
-12 63 O k j i O
-13 63 k j2 i
-14 63 j k j i
-10 70 O
-11 69 O i O
-12 68 O j i O
-13 68 j i
-14 67 j i h
-16 60 i
-16 65 i
-16 56 O k j
-17 57 O
-16 70 i j O
-17 71 O
-# ---- the shirt collar under the chin stays white, the skin above it ashen
+# ---- the hood sits close on the skull: a seam down the crown, a rolled brim over the brow; lit from the top left
+KEY y=#f57d4a z=#ea4f36 Q=#b33831 S=#6e2727
+8 52 ..........OOOOO...........
+9 52 ........OODHDCBOO.........
+10 52 ......OODHDDDCCBAOO.......
+11 52 .....ODHDDDDCBCCBBAO......
+12 52 ....ODHDDDCCCBCCBBAAO.....
+13 52 ...ODHDHDDDDCCCCCBBAAO....
+14 52 ...OHDCAAAAAAAAAAABBAO....
+# ---- inside the hood: ashen face in shadow, brows in a scowl, eyes glowing gold, the evil grin (hood sides 2 px each)
+15 52 ...OHDAzyzQAzyQSQSACAO....
+16 52 ...OHDAAoooooooooAACAO....
+17 52 ...OHDAoooooooooooACAO....
+18 52 ...ODDAoOoooooooOoACAO....
+19 52 ...ODDAooOOofoOOooACAO....
+20 52 ...ODDAogYXofoXYgoABAO....
+21 52 ...ODDAooGgofogGooABAO....
+22 52 ...ODCAfbbfobofffoABAO....
+23 52 ...ODCAfabbbbobffoABAO....
+24 52 ...ODCAOabbbbbbffOABAO....
+25 52 ..OHDCAfOXXWXWXXOoACBAO...
+26 52 ..ODDCAfbOXAAAXOfoABBAO...
+# ---- below the jaw the hood falls in folds onto the shoulders: lit ridges left, shaded ridges right
+27 52 .ODHDCAofbOOOOOffoABCBAO..
+28 52 ODHDBDCAfbbfffooAABCBACAO.
+29 51 O D H D B D D C B A A f f o o o A A B C B A C B A A O
+30 50 O D H D C B D D D B A A A o o o A A A B C C B A C B A A O
+31 49 O D H D C B D H D C B D B A A o A A B C B C C B A C B A A A O
+32 48 O D H D C B D H D C B D C B A b f o A B C B C B A C B A C B A A O
+33 47 O D H D B D H D C B D C B
+33 69 C B C C B A C B A C B A O
+34 47 O D H D O D D C O D C B O
+34 69 O C B O C B A O C B A O
+35 48 O O O . O O O . O O O
+35 70 O O . O O O . O O O
+# ---- his hair stands up in tufts out from under the brim, ember red in his anger (keys y z Q S)
+11 59 O
+12 59 O y O
+13 59 O y z O
+14 59 O y z Q
+10 64 O
+11 63 O y O
+12 63 O y z O
+13 63 O y z Q O
+14 63 y y z Q
+12 68 O
+13 67 O z O
+14 67 z Q S
+16 58 y z
+17 58 z
+16 69 Q z
+17 70 Q
+# ---- the shirt collar under the chin stays white
 33 60 W X b f2 o W w
 # ---- ashen hands
 30 38 O a l b O
@@ -652,7 +647,6 @@ OFFSET 0 0
 35 36 M
 36 36 N
 37 36 M
-37 81 M
 38 36 N
 38 82 N
 39 37 M
@@ -822,69 +816,65 @@ OFFSET 0 0
 104 94 M
 108 34 M
 108 91 M
-# ---- the glow round the raised hood (typed by hand, picture rows)
-8 60 N M N M N M N M
-9 59 N M
-9 67 M N
-10 57 N M
-10 69 M N
-11 56 N
-11 71 N
-12 55 M
-12 72 M
-13 54 N
-13 73 N
-14 53 M
-14 74 M
-15 53 N
-15 75 N
-16 52 M
-16 76 M
-17 52 N
-17 76 N
-18 52 M
-18 76 M
-19 52 N
-19 76 N
-20 52 M
-20 76 M
-21 52 N
-21 76 N
-22 52 M
-22 76 M
-23 52 N
-23 76 N
+# ---- the glow round the close hood and its draped folds (typed by hand, picture rows)
+11 62 N M N M N
+12 60 N M
+12 67 M N
+13 58 N M
+13 69 M N
+14 57 N
+14 71 N
+15 56 M
+15 72 M
+16 55 N
+16 73 N
+17 54 M
+17 74 M
+18 54 N
+18 74 N
+19 54 M
+19 74 M
+20 54 N
+20 74 N
+21 54 M
+21 74 M
+22 54 N
+22 74 N
+23 54 M
+23 74 M
+24 54 N
+24 74 N
+25 54 M
+25 74 M
+26 54 N
+26 74 N
+27 54 M
+27 74 M
+28 54 N
+28 74 N
+29 53 M
+29 75 M
+30 53 N
+30 75 N
+31 52 M
+31 76 M
+32 51 N
+32 77 N
+33 50 M
+33 78 M
+34 49 N
+34 79 N
+35 48 M
+35 80 M
+36 47 N
+36 81 N
+37 46 M
+37 82 M
+16 53 M
+16 75 M
 24 52 M
 24 76 M
-25 52 N
-25 76 N
-26 52 M
-26 76 M
-27 52 N
-27 76 N
-28 52 M
-28 76 M
-29 52 N
-29 76 N
-30 52 M
-30 76 M
-31 52 N
-31 76 N
-32 52 M
-32 76 M
-33 52 N
-33 76 N
-34 52 M
-34 76 M
-35 51 N
-35 77 N
-36 49 M
-36 79 M
-12 54 M
-12 73 M
-20 51 M
-20 77 M
-28 51 M
-28 77 M
+32 49 M
+32 79 M
 25 32 M
 26 33 N
