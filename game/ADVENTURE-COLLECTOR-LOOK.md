@@ -11,8 +11,10 @@ Archive). Art brief so far: game/adventure-foes-art-brief.md section 10.
   without a flag (step 1).
 - His fight already has three acts (advfoes.js GUARDIANS.archive `phases`, at full, 2/3 and 1/3 health), each opened
   by setting out his jars, and at the end he flees. The acts change his moves, not his look.
-- His base look is still waiting on the owner: `decision-pictures/adv-word-collector-look.png` (A scribe in a long
-  coat, the asset chat's pick; B hooded archivist; C old hand with a yoke). The stages below work with any of the three.
+- His base look is not chosen yet (the owner, 2026-12-14). Look A (`word-collector-a.png`, 578b1c1bb) is **not** him.
+  The one to follow is the facing-camera redraw (`decision-pictures/word-collector-redraw.png`, the asset chat's
+  wc_calm and wc_act1 plans), which the asset chat is redrawing with two fixes: the head joined properly to the body,
+  and a cleaner robe. It shows the owner before any strips are made. The stages below work with whatever look he picks.
 
 ## 2. The stages ("changes as you get further in")
 Within one run, he goes from a rumour to the man himself; then, as his fight begins, he transforms into something
@@ -24,7 +26,7 @@ look evil and magical, not a normal guy").
 | **1. A figure in the fog** | tier 1 areas | When an area's guardian falls, a tall dark shape stands far off at the fog's edge for about 4 seconds, then is gone. Only a silhouette. No words, no fight (decision 17: stories told by the place, not by text) |
 | **2. Jars catch the light** | tier 2 areas | The same moment, a little nearer: the jars at his belt glint in their colours; he turns away carrying the guardian's jar |
 | **3. The guest, seen clearly** | tier 3 and the deep places | Nearer still, in full colour: his face half hidden, the coat patched where the fog is eating his work (WORLD-BIBLE 4.10) |
-| **4. Before the fight** | the Archive, as he wakes | The calm scribe in the long coat (look A), for a moment: the same man as the glimpses |
+| **4. Before the fight** | the Archive, as he wakes | The calm Collector (his chosen base look), for a moment: the same man as the glimpses |
 | **5. The transform** | his first move | `change1`: the coat billows, ink floods his sleeves, his eyes go violet, the jars round him blaze; the scribe is gone |
 | **6. Act 1: the Curator** | full health | Already evil and magical: hovering, ink-dark, glowing eyes, jars orbiting, letters pouring off him |
 | **7. Act 2: Unbound** | at 2/3 health | More extreme: the coat torn to flapping ink, jars cracking and leaking glowing letters, his writing hand a quill of light |
