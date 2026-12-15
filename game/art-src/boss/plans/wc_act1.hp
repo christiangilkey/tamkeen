@@ -392,7 +392,7 @@ KEY c=#966c6c d=#ab947a P=#b33831 H=#4d9be6
 # ================= ACT 1 CHANGES =================
 KEY a=#c7dcd0 b=#9babb2 f=#7f708a o=#625565 M=#905ea9 N=#a884f3
 # ---- the hood sits close on the skull: a seam down the crown, a rolled brim over the brow; lit from the top left
-KEY y=#f57d4a z=#ea4f36 Q=#b33831 S=#6e2727
+KEY y=#ffffff z=#c7dcd0 Q=#9babb2 S=#7f708a
 8 52 ..........OOOOO...........
 9 52 ........OODHDCBOO.........
 10 52 ......OODHDDDCCBAOO.......
@@ -426,7 +426,7 @@ KEY y=#f57d4a z=#ea4f36 Q=#b33831 S=#6e2727
 34 69 O C B O C B A O C B A O
 35 48 O O O . O O O . O O O
 35 70 O O . O O O . O O O
-# ---- his hair stands up in tufts out from under the brim, ember red in his anger (keys y z Q S)
+# ---- his hair stands up in tufts out from under the brim, white in his anger (keys y z Q S)
 11 59 O
 12 59 O y O
 13 59 O y z O
