@@ -8,6 +8,8 @@ KEY M=#905ea9 N=#a884f3 a=#c7dcd0 b=#9babb2 f=#7f708a o=#625565 y=#ffffff z=#c7d
 4 64 R
 5 68 M
 6 70 N
+# the hood glow keeps its left end (the beam used to meet it here)
+7 61 N
 # ---- a wide grin (no fangs yet), eyes blazing, his hair starting to rise
 25 60 m
 25 68 m
