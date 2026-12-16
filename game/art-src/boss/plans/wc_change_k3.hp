@@ -1,24 +1,9 @@
 # Overlay on plans/wc_calm.hp (typed by hand).
-# ---- key 3: the stream of sparks hauls the hood up behind his head, to his ears
+# ---- key 3: sparks swarm round the hood (no beam from the quill) and haul it up behind his head, to his ears
 KEY M=#905ea9 N=#a884f3
 6 31 L
 5 30 N R N
 4 31 M
-3 34 L
-2 36 N
-3 36 R
-2 39 L
-3 42 N
-4 44 R
-5 45 L
-6 47 N
-7 47 R
-9 49 L
-10 50 N
-12 51 R
-13 51 L
-15 52 N
-17 53 R
 19 55 O2
 19 72 O2
 20 54 O D A

@@ -1,0 +1,24 @@
+# Overlay on plans/wc_act1.hp (typed by hand). The change, frame 7: the hood has dropped; a burst of power.
+# ---- frame 7: stars flash out all round him as the power bursts, then fade (frame 8 is act 1 itself)
+OFFSET 0 4
+KEY M=#905ea9 N=#a884f3 X=#ffffff R=#eaaded
+0 60 R
+1 59 R X R
+2 60 R
+-2 74 N
+3 86 R
+9 95 N
+18 103 R
+30 110 N
+31 109 R X R
+32 110 N
+46 114 R
+62 112 N
+10 20 R
+22 12 N
+36 9 R
+37 8 R X R
+38 9 R
+54 6 N
+70 12 R
+4 44 N

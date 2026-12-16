@@ -1,0 +1,41 @@
+# Overlay on plans/wc_calm.hp (typed by hand). The change, frame 3: between key 2 and key 3.
+# ---- frame 3: the quill's tip flickers; sparks round the hood lift it off his shoulders to the back of his neck
+KEY M=#905ea9 N=#a884f3
+6 31 L
+5 30 R N R
+4 31 N
+23 54 O3
+24 53 O D C A
+25 53 O D C A
+26 53 O D C A2
+27 52 O D H C A2
+28 51 O D H D C B
+29 50 O D H D C B
+30 49 O D H D C
+31 48 O D H C
+32 48 O C
+23 72 O3
+24 72 A B2 O
+25 72 A B2 O
+26 71 A2 B2 O
+27 71 A2 B2 A O
+28 72 B2 A B A O
+29 73 B C B A2 O
+30 75 C B A O
+31 77 B A O
+32 79 A O
+22 54 N
+24 52 M
+26 52 N
+28 50 M
+30 48 N
+22 74 M
+24 76 N
+26 76 M
+28 78 N
+30 79 M
+# ---- the eyes catch gold; one corner of the mouth pulls up
+21 61 g
+21 66 g
+26 65 e
+25 66 m

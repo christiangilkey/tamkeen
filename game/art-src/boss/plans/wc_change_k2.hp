@@ -1,20 +1,9 @@
 # Overlay on plans/wc_calm.hp (typed by hand).
-# ---- key 2: the quill's tip lights violet and a stream of sparks reaches for the hood, which lifts off his back
+# ---- key 2: the quill's tip lights violet; with no beam between them, sparks gather at the hood, which lifts off his back
 KEY M=#905ea9 N=#a884f3
 6 31 L
 5 30 N R N
 4 31 M
-4 34 N
-4 37 R
-5 40 L
-6 43 N
-8 45 R
-10 46 L
-13 47 N
-16 48 R
-19 49 L
-22 50 N
-25 51 R
 27 54 O D
 27 72 C O
 28 54 O D C
