@@ -33,6 +33,10 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 export function advDrawer({ ctx, want, bossFrame, foes = null }) {
   const FOE_FX = feature("adv_foe_fx"); // each foe attack's own effect (advfoefx.js)
   const LOOK = feature("adv_collector_look"); // a guardian's look changes with its act (the Word Collector's, first)
+  // The Word Collector's drawn pictures (boss/word_collector/: calm, change strips, acts) wait for the owner's yes:
+  // prototype adv_collector_art. Until then players keep his stand-in, even when some of his files are in.
+  const ART_WAITS = !feature("adv_collector_art");
+  const artWaits = (boss) => ART_WAITS && boss === "word_collector";
   const actSeen = new Map(); // guardian id -> {n: the act last drawn, at: when it began on this screen}
   let shieldSince = null; // when this screen first drew the shield up (its rise plays from then)
   const openedAt = new Map(); // satchel id -> when this screen first drew it open (its opening frames play from then)
@@ -380,7 +384,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     ctx.fillRect(-Math.round(w * 0.15), -h - 2, 2, 2);
   }
   function guardian(f, now, v) {
-    const fr = actFrame(f, now) || bossFrame({ id: f.boss, fainted: f.leaving, act: f.act, hurt: f.hurt }, now);
+    const fr = actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: f.act, hurt: f.hurt }, now));
     const x = Math.round(f.x), y = Math.round(f.y);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
     shadow(x, y, 30, 8);
@@ -403,7 +407,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
    * then `act1/<anim>.png`; each later act the same with change<n> and act<n>/. Fleeing: `act<n>/faint.png` when drawn.
    * Null (the usual picture) with the flag off, before the fight, or until that act is drawn. */
   function actFrame(f, now) {
-    if (!LOOK || !f.boss) return null;
+    if (!LOOK || !f.boss || artWaits(f.boss)) return null;
     const n = Number.isInteger(f.stage) && f.stage >= 0 ? f.stage + 1 : 0; // (0: not fighting yet)
     const seen = actSeen.get(f.id);
     if (!seen || seen.n !== n) actSeen.set(f.id, { n, at: seen ? now : -1e9 }); // (no change strip for the act it was first seen in)

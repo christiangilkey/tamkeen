@@ -79,3 +79,13 @@ test("flag on: fleeing, his act's own flee when drawn, else the usual one", () =
   draw(e, { ...boss(1), leaving: true, leaveT: 0.2 }, 1000);
   assert.deepEqual(e.asked, [`${C}/act2 (flee)`, `${C} (flee)`]);
 });
+
+test("prototype mode off: his drawn pictures wait for the owner's yes (adv_collector_art), so players keep the stand-in", () => {
+  const d = drawer(false, ALL);
+  draw(d, boss(-1), 1000);
+  draw(d, boss(0), 2000);
+  draw(d, boss(0), 2500);
+  draw(d, { ...boss(2), leaving: true, leaveT: 0.2 }, 3000);
+  assert.deepEqual(d.asked, [], "no boss frame for him");
+  assert.ok(!d.wanted.some((f) => f.startsWith(`boss/${C}/`)), "none of his files even asked for");
+});
