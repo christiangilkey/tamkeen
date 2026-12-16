@@ -1,0 +1,435 @@
+# Word Collector, act 1 (the Curator): the calm plan, then the changes below, all typed by hand.
+SIZE 128 128
+KEY O=#2e222f A=#45293f B=#323353 C=#484a77 D=#4d65b4 E=#7f708a
+KEY e=#a24b6f r=#ed8099 s=#fca790 t=#fdcbb0 h=#625565 i=#7f708a j=#9babb2 k=#c7dcd0
+KEY m=#7a3045 n=#9e4539 q=#cd683d W=#c7dcd0 w=#9babb2 X=#ffffff g=#f9c22b G=#f79617 Y=#fbff86
+KEY u=#0eaf9b v=#30e1b9 x=#8ff8e2 U=#0b8a8f p=#cf657f R=#eaaded L=#a884f3 l=#905ea9 V=#6b3e75
+KEY c=#966c6c d=#ab947a P=#b33831 H=#4d9be6
+# ---- coat skirt: three broad folds a side, fanning out to the hem; lit half left, shaded half right; front edge at x64
+# the hem: its underside a step darker, then the fold ridges come forward and the troughs fall back
+# the hem swings out a little on the lit side and a pixel on the shaded side, so the shape is not a clean triangle
+# ---- torso under the cape: lapels, dark wine waistcoat, coat fronts
+# ---- raised sleeve (his right arm, viewer's left): a bell sleeve, narrow at the wrist, swinging wide below
+# ---- the standing collar wraps a real neck, and the shoulders slope down from the neck to the cape
+# ---- the shoulder cape, left (lit) and right (shade): two broad folds each side
+# ---- belt with a brass buckle
+# ---- jars of collected words hanging from the belt: teal, rose, sun, lilac
+# ---- his left arm hanging (viewer's right), cuff and hand
+# ---- head: grey hair swept back off a high forehead, wire spectacles, small nose; the neck below
+# ---- shirt collar and cravat; shadow under the chin round it
+# ---- the white quill, held up in his right hand
+# ---- paper labels pinned to the coat (each with its pin and a small cast shade)
+# ---- glints of light blue where the top-left light catches the coat: the shoulder slope, the cape, the sleeve top, the hip folds
+# ================= ACT 1 CHANGES =================
+KEY a=#c7dcd0 b=#9babb2 f=#7f708a o=#625565 M=#905ea9 N=#a884f3
+# ---- the hood sits close on the skull: a seam down the crown, a rolled brim over the brow; lit from the top left
+KEY y=#ffffff z=#c7dcd0 Q=#9babb2 S=#7f708a
+# ---- inside the hood: ashen face in shadow, brows in a scowl, eyes glowing gold, the evil grin (hood sides 2 px each)
+# ---- below the jaw the hood falls in folds onto the shoulders: lit ridges left, shaded ridges right
+# ---- no hem on the hood: its folds run on into the cape's folds, its front edge into the lapel shadow (one cloth)
+# ---- his hair stands up in tufts out from under the brim, white in his anger (keys y z Q S)
+# ---- the shirt collar under the chin stays white
+# ---- ashen hands
+# ---- the quill turns ink-black; its tip glows
+# ---- ink pours from both sleeves
+# ---- the jars blaze, light spilling on the coat
+# ---- letters torn loose, swirling round him (each with a faint trail)
+# ---- fog rolls off his hem: uneven billows drawn as a picture, x16..111 in groups of 8 ('|' is only a divider)
+OFFSET 0 4
+110 16 ........|........|........|........|.N.N....|........|........|........|........|........|........|........
+111 16 ........|........|........|......N.|NRNNMN..|........|........|..N.N.N.|........|........|........|........
+112 16 ........|........|........|....N.NR|NNMMMMN.|N.......|........|.N.NRNN.|N.......|........|........|........
+113 16 ........|........|........|...NNRNN|MMMMMMMV|MN......|.......N|NRNNMMMN|MN.N....|........|........|........
+114 16 ........|......N.|N.N.....|..NNNMMM|MMMMMVVM|VMM.....|......NR|NNMMMMMM|MMMN.N..|........|........|........
+115 16 ........|...N.NRN|NNM.N...|.NNMMMMM|MMMVMMVV|VVMMN...|.....NNM|MMMMMVMM|MMMMVN..|........|........|........
+116 16 ........|..NRNNMM|MMMMNM.N|NNMMMMMM|MMVMMVVV|VVMNNRNM|MNNMMMMM|MMMVMMMM|MMMVVMN.|........|........|........
+117 16 ........|.NNNMMMM|MMMMMMMV|MMMMVMMM|MVVMVVVV|VMMMMMMM|MMMVMMMM|MMVVMMMV|VMMVVMNN|RNN.N...|........|........
+118 16 ........|NNMMMMMV|MMMMMVMV|VMMMVVMM|VVVMVVAV|VVMMVMMM|MMVVMMMV|MVVVMMVV|VVMVVMMM|NNNMN.N.|........|........
+119 16 .N.NNRNN|NMMMMVVV|MMMVVVVV|VMMVVVVM|VVVVVAVV|VVVMVVMM|MVVVMMVV|VVAVVMVV|VVVVVVMM|MMMMMNNN|.N.N....|........
+120 16 NNNMMMMM|MMVMVVVA|VVMVVVAV|VVVVVAVV|AVVVAAVA|VVVVVVVM|VVVAVVVV|VAAVVVVV|AVVVVVVM|MMMMVMMM|NNRNNMN.|N.N.....
+121 16 MMMMMMVV|VVVVAVVA|AVVVAVAA|VAVVAAAV|AAVAAAVA|AVVAVVVV|VAVAAVVA|AAAVVAVV|VAAVVVVV|VMMVVVMM|MMMMMMMN|NMN.N...
+122 16 MVVVVVAA|VAVAAAAA|AAVAAAAA|AAAAVAAA|AAAAAAAA|AAAAAVAA|AAAAAAVA|AAAAAAAA|AAAVAAAA|VVVAVVVV|VVMVVMMM|MMMNM.N.
+123 16 VAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAVAAAAA|AAVVAVVV|VVMVM.M.
+106 41 M
+105 42 N
+104 41 . N
+108 86 M
+107 85 N
+106 86 N
+# ---- a violet glow rims his whole shape (placed by hand 1 px outside the outline, rows given in final picture rows)
+# ---- the glow round the close hood and its draped folds (typed by hand, picture rows)
+OFFSET 60 10
+# Fog billow, small (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ..NRN
+1 0 .NMMMN
+2 0 NMVVVMN
+3 0 VVAVVVM
+4 0 AAAAAAA
+OFFSET 54 13
+# Fog billow, middle (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ...N.NRN
+1 0 .NNMNMMMNN.N
+2 0 NMMMVVMMMMNM
+3 0 MVVVVVVVVVMM
+4 0 VVAAVVVAAVVV
+5 0 AAAAAAAAAAAA
+OFFSET 64 14
+# Fog billow, middle (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ...N.NRN
+1 0 .NNMNMMMNN.N
+2 0 NMMMVVMMMMNM
+3 0 MVVVVVVVVVMM
+4 0 VVAAVVVAAVVV
+5 0 AAAAAAAAAAAA
+OFFSET 50 17
+# Fog billow, wide (typed by hand; placed with @x,y): bumpy lit top like the fog at his feet, flat dark underside
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 .....N.NRN..N
+1 0 ...NNMNMMMNNMN.N
+2 0 .NNMMMVMMVMMMMNMN
+3 0 NMMVVVVVVVVVVVMMMN
+4 0 VVVAVVAAVVVAVVVVVM
+5 0 AAAAAAAAAAAAAAAAAA
+OFFSET 62 18
+# Fog billow, middle (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ...N.NRN
+1 0 .NNMNMMMNN.N
+2 0 NMMMVVMMMMNM
+3 0 MVVVVVVVVVMM
+4 0 VVAAVVVAAVVV
+5 0 AAAAAAAAAAAA
+OFFSET 48 21
+# Fog billow, middle (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ...N.NRN
+1 0 .NNMNMMMNN.N
+2 0 NMMMVVMMMMNM
+3 0 MVVVVVVVVVMM
+4 0 VVAAVVVAAVVV
+5 0 AAAAAAAAAAAA
+OFFSET 58 22
+# Fog billow, wide (typed by hand; placed with @x,y): bumpy lit top like the fog at his feet, flat dark underside
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 .....N.NRN..N
+1 0 ...NNMNMMMNNMN.N
+2 0 .NNMMMVMMVMMMMNMN
+3 0 NMMVVVVVVVVVVVMMMN
+4 0 VVVAVVAAVVVAVVVVVM
+5 0 AAAAAAAAAAAAAAAAAA
+OFFSET 46 26
+# Fog billow, wide (typed by hand; placed with @x,y): bumpy lit top like the fog at his feet, flat dark underside
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 .....N.NRN..N
+1 0 ...NNMNMMMNNMN.N
+2 0 .NNMMMVMMVMMMMNMN
+3 0 NMMVVVVVVVVVVVMMMN
+4 0 VVVAVVAAVVVAVVVVVM
+5 0 AAAAAAAAAAAAAAAAAA
+OFFSET 62 26
+# Fog billow, middle (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ...N.NRN
+1 0 .NNMNMMMNN.N
+2 0 NMMMVVMMMMNM
+3 0 MVVVVVVVVVMM
+4 0 VVAAVVVAAVVV
+5 0 AAAAAAAAAAAA
+OFFSET 74 27
+# Fog billow, small (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ..NRN
+1 0 .NMMMN
+2 0 NMVVVMN
+3 0 VVAVVVM
+4 0 AAAAAAA
+OFFSET 44 30
+# Fog billow, middle (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ...N.NRN
+1 0 .NNMNMMMNN.N
+2 0 NMMMVVMMMMNM
+3 0 MVVVVVVVVVMM
+4 0 VVAAVVVAAVVV
+5 0 AAAAAAAAAAAA
+OFFSET 52 31
+# Fog billow, wide (typed by hand; placed with @x,y): bumpy lit top like the fog at his feet, flat dark underside
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 .....N.NRN..N
+1 0 ...NNMNMMMNNMN.N
+2 0 .NNMMMVMMVMMMMNMN
+3 0 NMMVVVVVVVVVVVMMMN
+4 0 VVVAVVAAVVVAVVVVVM
+5 0 AAAAAAAAAAAAAAAAAA
+OFFSET 68 31
+# Fog billow, middle (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ...N.NRN
+1 0 .NNMNMMMNN.N
+2 0 NMMMVVMMMMNM
+3 0 MVVVVVVVVVMM
+4 0 VVAAVVVAAVVV
+5 0 AAAAAAAAAAAA
+OFFSET 38 35
+# Fog billow, wide (typed by hand; placed with @x,y): bumpy lit top like the fog at his feet, flat dark underside
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 .....N.NRN..N
+1 0 ...NNMNMMMNNMN.N
+2 0 .NNMMMVMMVMMMMNMN
+3 0 NMMVVVVVVVVVVVMMMN
+4 0 VVVAVVAAVVVAVVVVVM
+5 0 AAAAAAAAAAAAAAAAAA
+OFFSET 54 34
+# Fog billow, wide (typed by hand; placed with @x,y): bumpy lit top like the fog at his feet, flat dark underside
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 .....N.NRN..N
+1 0 ...NNMNMMMNNMN.N
+2 0 .NNMMMVMMVMMMMNMN
+3 0 NMMVVVVVVVVVVVMMMN
+4 0 VVVAVVAAVVVAVVVVVM
+5 0 AAAAAAAAAAAAAAAAAA
+OFFSET 70 35
+# Fog billow, middle (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ...N.NRN
+1 0 .NNMNMMMNN.N
+2 0 NMMMVVMMMMNM
+3 0 MVVVVVVVVVMM
+4 0 VVAAVVVAAVVV
+5 0 AAAAAAAAAAAA
+OFFSET 82 36
+# Fog billow, small (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ..NRN
+1 0 .NMMMN
+2 0 NMVVVMN
+3 0 VVAVVVM
+4 0 AAAAAAA
+OFFSET 34 39
+# Fog billow, middle (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ...N.NRN
+1 0 .NNMNMMMNN.N
+2 0 NMMMVVMMMMNM
+3 0 MVVVVVVVVVMM
+4 0 VVAAVVVAAVVV
+5 0 AAAAAAAAAAAA
+OFFSET 44 40
+# Fog billow, wide (typed by hand; placed with @x,y): bumpy lit top like the fog at his feet, flat dark underside
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 .....N.NRN..N
+1 0 ...NNMNMMMNNMN.N
+2 0 .NNMMMVMMVMMMMNMN
+3 0 NMMVVVVVVVVVVVMMMN
+4 0 VVVAVVAAVVVAVVVVVM
+5 0 AAAAAAAAAAAAAAAAAA
+OFFSET 60 39
+# Fog billow, wide (typed by hand; placed with @x,y): bumpy lit top like the fog at his feet, flat dark underside
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 .....N.NRN..N
+1 0 ...NNMNMMMNNMN.N
+2 0 .NNMMMVMMVMMMMNMN
+3 0 NMMVVVVVVVVVVVMMMN
+4 0 VVVAVVAAVVVAVVVVVM
+5 0 AAAAAAAAAAAAAAAAAA
+OFFSET 76 40
+# Fog billow, middle (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ...N.NRN
+1 0 .NNMNMMMNN.N
+2 0 NMMMVVMMMMNM
+3 0 MVVVVVVVVVMM
+4 0 VVAAVVVAAVVV
+5 0 AAAAAAAAAAAA
+OFFSET 88 41
+# Fog billow, small (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ..NRN
+1 0 .NMMMN
+2 0 NMVVVMN
+3 0 VVAVVVM
+4 0 AAAAAAA
+OFFSET 36 44
+# Fog billow, wide (typed by hand; placed with @x,y): bumpy lit top like the fog at his feet, flat dark underside
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 .....N.NRN..N
+1 0 ...NNMNMMMNNMN.N
+2 0 .NNMMMVMMVMMMMNMN
+3 0 NMMVVVVVVVVVVVMMMN
+4 0 VVVAVVAAVVVAVVVVVM
+5 0 AAAAAAAAAAAAAAAAAA
+OFFSET 52 45
+# Fog billow, wide (typed by hand; placed with @x,y): bumpy lit top like the fog at his feet, flat dark underside
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 .....N.NRN..N
+1 0 ...NNMNMMMNNMN.N
+2 0 .NNMMMVMMVMMMMNMN
+3 0 NMMVVVVVVVVVVVMMMN
+4 0 VVVAVVAAVVVAVVVVVM
+5 0 AAAAAAAAAAAAAAAAAA
+OFFSET 66 44
+# Fog billow, wide (typed by hand; placed with @x,y): bumpy lit top like the fog at his feet, flat dark underside
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 .....N.NRN..N
+1 0 ...NNMNMMMNNMN.N
+2 0 .NNMMMVMMVMMMMNMN
+3 0 NMMVVVVVVVVVVVMMMN
+4 0 VVVAVVAAVVVAVVVVVM
+5 0 AAAAAAAAAAAAAAAAAA
+OFFSET 84 45
+# Fog billow, small (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ..NRN
+1 0 .NMMMN
+2 0 NMVVVMN
+3 0 VVAVVVM
+4 0 AAAAAAA
+OFFSET 42 49
+# Fog billow, middle (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ...N.NRN
+1 0 .NNMNMMMNN.N
+2 0 NMMMVVMMMMNM
+3 0 MVVVVVVVVVMM
+4 0 VVAAVVVAAVVV
+5 0 AAAAAAAAAAAA
+OFFSET 54 50
+# Fog billow, wide (typed by hand; placed with @x,y): bumpy lit top like the fog at his feet, flat dark underside
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 .....N.NRN..N
+1 0 ...NNMNMMMNNMN.N
+2 0 .NNMMMVMMVMMMMNMN
+3 0 NMMVVVVVVVVVVVMMMN
+4 0 VVVAVVAAVVVAVVVVVM
+5 0 AAAAAAAAAAAAAAAAAA
+OFFSET 70 49
+# Fog billow, middle (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ...N.NRN
+1 0 .NNMNMMMNN.N
+2 0 NMMMVVMMMMNM
+3 0 MVVVVVVVVVMM
+4 0 VVAAVVVAAVVV
+5 0 AAAAAAAAAAAA
+OFFSET 46 54
+# Fog billow, small (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ..NRN
+1 0 .NMMMN
+2 0 NMVVVMN
+3 0 VVAVVVM
+4 0 AAAAAAA
+OFFSET 56 54
+# Fog billow, middle (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ...N.NRN
+1 0 .NNMNMMMNN.N
+2 0 NMMMVVMMMMNM
+3 0 MVVVVVVVVVMM
+4 0 VVAAVVVAAVVV
+5 0 AAAAAAAAAAAA
+OFFSET 70 55
+# Fog billow, small (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ..NRN
+1 0 .NMMMN
+2 0 NMVVVMN
+3 0 VVAVVVM
+4 0 AAAAAAA
+OFFSET 54 59
+# Fog billow, small (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ..NRN
+1 0 .NMMMN
+2 0 NMVVVMN
+3 0 VVAVVVM
+4 0 AAAAAAA
+OFFSET 62 60
+# Fog billow, small (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ..NRN
+1 0 .NMMMN
+2 0 NMVVVMN
+3 0 VVAVVVM
+4 0 AAAAAAA
+OFFSET 58 64
+# Fog billow, small (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ..NRN
+1 0 .NMMMN
+2 0 NMVVVMN
+3 0 VVAVVVM
+4 0 AAAAAAA
+OFFSET 0 4
+# Overlay part (typed by hand): the letters flung outward as he goes (each with its trail behind it)
+KEY M=#905ea9 N=#a884f3 X=#ffffff R=#eaaded L=#a884f3 x=#8ff8e2 Y=#fbff86
+36 12 x
+37 12 x . x
+38 12 x2
+39 12 x . x
+38 15 M . N
+74 10 R . R
+75 10 R . R
+76 10 R3
+75 14 M . M
+10 24 L
+11 24 L
+12 24 L3
+11 28 M
+20 110 x
+21 110 x . x
+22 111 x
+19 106 M
+48 114 R2
+49 114 R . R
+50 114 R . R
+47 111 N
+82 112 L
+83 111 L . L
+84 111 L . L
+85 112 L
+83 108 M
+6 100 X3
+7 101 X
+8 101 X
+7 97 M
+100 8 Y3
+101 9 Y
+102 9 Y
+101 12 M
+OFFSET 0 4
+# Overlay (typed by hand), after the puffs. Act 1 flee, frame 5: only a cloud in the shape of his hood and shoulders is
+# left, two gold glints for eyes in it.
+# DROP coat skirt
+# DROP torso under
+# DROP raised sleeve
+# DROP standing collar
+# DROP shoulder cape
+# DROP belt with
+# DROP jars of collected
+# DROP his left arm
+# DROP head: grey
+# DROP shirt collar and
+# DROP white quill
+# DROP paper labels
+# DROP glints of light
+# DROP hood sits
+# DROP inside the hood
+# DROP below the jaw
+# DROP no hem on the hood
+# DROP his hair stands
+# DROP shirt collar under
+# DROP ashen hands
+# DROP quill turns
+# DROP ink pours
+# DROP jars blaze
+# DROP violet glow rims
+# DROP glow round the close hood
+# DROP letters torn loose
+OFFSET 0 4
+KEY g=#f9c22b Y=#fbff86
+20 60 g Y
+20 67 Y g

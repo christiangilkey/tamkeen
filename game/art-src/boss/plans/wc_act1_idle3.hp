@@ -1,0 +1,96 @@
+# Overlay on plans/wc_act1.hp (typed by hand). Act 1 idle, frame 3: the coat hangs straight again, drops fall further,
+# every jar flares and his eyes burn brighter, the letters reach the top or bottom of their bob, the quill tip flares.
+# DROP letters torn loose
+OFFSET 0 4
+KEY M=#905ea9 N=#a884f3 X=#ffffff R=#eaaded L=#a884f3 l=#905ea9 x=#8ff8e2 Y=#fbff86 V=#6b3e75 A=#45293f O=#2e222f u=#0eaf9b v=#30e1b9 g=#f9c22b G=#f79617 r=#ed8099 p=#cf657f
+# ---- the letters, two pixels up or two down
+OFFSET 0 2
+40 20 x
+41 20 x . x
+42 20 x2
+43 20 x . x
+42 23 M . N
+44 25 M
+95 18 Y3
+96 19 Y
+97 19 Y
+96 16 M
+94 14 N
+50 104 R2
+51 104 R . R
+52 104 R . R
+49 108 N
+47 110 M
+78 103 L
+79 102 L . L
+80 102 L . L
+81 103 L
+82 106 M
+84 108 N
+OFFSET 0 6
+70 22 R . R
+71 22 R . R
+72 22 R3
+71 26 M . M
+69 28 N
+20 33 L
+21 33 L
+22 33 L3
+21 37 M
+19 39 N
+25 102 x
+26 102 x . x
+27 103 x
+24 98 M
+22 96 N
+12 94 X3
+13 95 X
+14 95 X
+13 90 M
+OFFSET 0 4
+# ---- the ink: the first drops near the ground, the beads hang longer
+74 37 _
+75 37 _
+73 37 V
+74 37 A
+79 37 V
+80 37 A
+69 42 _
+73 42 V
+74 42 A
+80 86 _
+81 86 _
+79 86 V
+80 86 A
+85 86 V
+86 86 A
+# ---- all four jars flare inside, and drop specks of light on the coat
+72 50 v2
+73 56 r2
+72 68 g2
+73 73 L2
+76 52 u
+77 58 p
+76 70 g
+78 76 l
+# ---- his eyes burn wider
+20 60 Y
+20 68 Y
+21 62 Y
+21 66 Y
+# ---- the quill tip flares, its sparks fly wider
+1 28 _
+2 35 _
+6 26 _
+4 30 Y
+4 32 Y
+3 31 Y
+-1 30 g
+3 27 Y
+1 34 g
+# ---- the fog: one puff sinks, others rise
+114 20 _
+114 22 _
+112 30 N
+117 17 N
+119 98 N

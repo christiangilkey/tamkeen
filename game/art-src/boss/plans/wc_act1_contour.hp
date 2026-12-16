@@ -1,0 +1,14 @@
+# Overlay part (typed by hand): the billowing top edge of the rising fog, drawn at rows 94-97 (moved up with @ for
+# higher fog). '.' leaves what is behind showing between the billows.
+OFFSET 0 4
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+94 36 N2
+94 55 N R N
+94 74 N2
+94 88 N
+95 34 N M2 N
+95 53 N M3 N
+95 72 N M2 N
+95 86 N M N
+96 31 N M V3 M N .2 N M V4 M N .3 N M V5 M N .2 N M V5 M N . N M V4 M N .2 N M V3 M N
+97 27 N M V8 A V3 M V6 A2 V7 M V9 A V6 M V8 A2 V5 M V4 N

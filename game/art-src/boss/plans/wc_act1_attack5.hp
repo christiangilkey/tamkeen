@@ -1,0 +1,53 @@
+# Overlay on plans/wc_act1.hp (typed by hand). Act 1 attack, frame 5: he brings the quill back to rest. The wave is
+# gone off the left edge; a few drops and specks of it fall, and the letters drift back toward their places.
+# DROP letters torn loose
+OFFSET 0 4
+KEY M=#905ea9 N=#a884f3 X=#ffffff R=#eaaded L=#a884f3 x=#8ff8e2 Y=#fbff86 V=#6b3e75 A=#45293f l=#905ea9
+# ---- what is left of the wave: specks on the left edge, drops falling
+20 0 N
+24 1 M
+28 0 N
+33 2 M
+16 9 V
+17 9 A
+26 5 V
+27 5 A
+38 3 l
+# ---- letters drifting back (the near four on their way, the far four home)
+36 14 x
+37 14 x . x
+38 14 x2
+39 14 x . x
+38 17 M
+62 16 R . R
+63 16 R . R
+64 16 R3
+63 20 M
+90 12 Y3
+91 13 Y
+92 13 Y
+91 10 M
+12 30 L
+13 30 L
+14 30 L3
+13 34 M
+25 102 x
+26 102 x . x
+27 103 x
+24 98 M
+22 96 N
+50 104 R2
+51 104 R . R
+52 104 R . R
+49 108 N
+47 110 M
+78 103 L
+79 102 L . L
+80 102 L . L
+81 103 L
+82 106 M
+84 108 N
+12 94 X3
+13 95 X
+14 95 X
+13 90 M

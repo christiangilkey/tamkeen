@@ -1,0 +1,30 @@
+# Overlay on plans/wc_act1.hp (typed by hand). Act 1 hit, frame 2: settling, a pixel back from where he stood; the coat
+# swings in, his eyes open again, the flung ink falls.
+# SHIFT 1 0
+# KEEP fog rolls
+OFFSET 0 4
+KEY O=#2e222f D=#4d65b4 A=#45293f M=#905ea9 N=#a884f3 V=#6b3e75
+# ---- the coat still a little flared (coordinates after the jolt)
+106 39 O D
+107 39 O D
+108 39 O D
+109 39 O D
+110 39 O D
+111 37 O D
+112 37 O D
+113 37 O D
+106 90 A O M
+107 90 A O N
+108 90 A O M
+109 90 A O N
+110 90 A O
+111 91 A O
+112 91 A O
+113 91 A O
+114 91 A O
+115 91 A O
+116 93 A O
+# ---- the flung ink falls
+64 27 V
+65 27 A
+69 29 V

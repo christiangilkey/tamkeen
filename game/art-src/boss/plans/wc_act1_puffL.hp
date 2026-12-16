@@ -1,0 +1,13 @@
+# Fog puff, large (typed by hand; placed with @x,y): a round billow, lit top-left, dark underneath
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 .....NRNN
+1 0 ...NNMMMMNN
+2 0 ..NMMVVVMMMN
+3 0 .NMVVVVVVVVMN
+4 0 NMVVVVVVVVVVMN
+5 0 MVVVVAVVVVVVVM
+6 0 VVVVAAVVVVAVVV
+7 0 VVAAAAVVVAAVVV
+8 0 .VAAAAAAAAAAV
+9 0 ..AAAAAAAAAA
+10 0 ....AAAAAA

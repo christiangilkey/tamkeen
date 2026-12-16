@@ -1,0 +1,36 @@
+# Overlay part (typed by hand): the letters flung outward as he goes (each with its trail behind it)
+KEY M=#905ea9 N=#a884f3 X=#ffffff R=#eaaded L=#a884f3 x=#8ff8e2 Y=#fbff86
+36 12 x
+37 12 x . x
+38 12 x2
+39 12 x . x
+38 15 M . N
+74 10 R . R
+75 10 R . R
+76 10 R3
+75 14 M . M
+10 24 L
+11 24 L
+12 24 L3
+11 28 M
+20 110 x
+21 110 x . x
+22 111 x
+19 106 M
+48 114 R2
+49 114 R . R
+50 114 R . R
+47 111 N
+82 112 L
+83 111 L . L
+84 111 L . L
+85 112 L
+83 108 M
+6 100 X3
+7 101 X
+8 101 X
+7 97 M
+100 8 Y3
+101 9 Y
+102 9 Y
+101 12 M

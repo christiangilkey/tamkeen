@@ -1,0 +1,93 @@
+# Overlay on plans/wc_act1.hp (typed by hand). Act 1 idle, frame 4: the coat swings a pixel left, the drops are gone and
+# the beads are about to fall, the rose and lilac jars brighten, the letters come back a pixel, new sparks at the tip.
+# DROP letters torn loose
+OFFSET 0 4
+KEY M=#905ea9 N=#a884f3 X=#ffffff R=#eaaded L=#a884f3 x=#8ff8e2 Y=#fbff86 V=#6b3e75 A=#45293f O=#2e222f D=#4d65b4 r=#ed8099 g=#f9c22b
+# ---- the letters, a pixel up or a pixel down (on their way back)
+OFFSET 0 3
+40 20 x
+41 20 x . x
+42 20 x2
+43 20 x . x
+42 23 M . N
+44 25 M
+95 18 Y3
+96 19 Y
+97 19 Y
+96 16 M
+94 14 N
+50 104 R2
+51 104 R . R
+52 104 R . R
+49 108 N
+47 110 M
+78 103 L
+79 102 L . L
+80 102 L . L
+81 103 L
+82 106 M
+84 108 N
+OFFSET 0 5
+70 22 R . R
+71 22 R . R
+72 22 R3
+71 26 M . M
+69 28 N
+20 33 L
+21 33 L
+22 33 L3
+21 37 M
+19 39 N
+25 102 x
+26 102 x . x
+27 103 x
+24 98 M
+22 96 N
+12 94 X3
+13 95 X
+14 95 X
+13 90 M
+OFFSET 0 4
+# ---- the coat's lower half swings a pixel left: left edge steps out, right edge steps in (the cape glow follows)
+106 38 O D
+107 38 O D
+108 38 O D
+109 38 O D
+110 38 O D
+111 36 O D
+112 36 O D
+113 36 O D
+114 36 O D
+115 36 O D
+106 88 O M _
+107 88 O N _
+108 88 O M _
+109 88 O N _
+110 88 O _
+111 89 O _
+112 89 O _
+113 89 O _
+114 89 O _
+115 89 O _
+116 91 O _
+# ---- the ink: the old drops have gone; at the end of each stream a long bead is about to break off
+74 37 V
+75 37 A
+73 37 V
+69 42 _
+80 86 V
+81 86 A
+79 86 V
+# ---- the rose and lilac jars brighten inside
+73 56 r2
+73 73 L2
+# ---- new sparks at the quill tip
+1 28 _
+2 35 _
+6 26 _
+1 29 g
+5 35 Y
+7 27 g
+# ---- the fog puffs on the other side
+113 31 N
+118 94 N

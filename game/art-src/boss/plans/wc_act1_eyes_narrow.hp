@@ -1,0 +1,6 @@
+# Overlay part (typed by hand): his eyes narrowed to slits as he goes
+KEY o=#625565 G=#f79617 Y=#fbff86 X=#ffffff
+20 60 o3
+20 66 o3
+21 60 G Y X
+21 66 X Y G

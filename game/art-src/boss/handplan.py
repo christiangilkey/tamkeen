@@ -1,7 +1,7 @@
 """Expand a hand-written .hp plan into a standard plans/*.txt grid. It makes no art decisions.
 A .hp file is typed by hand: 'KEY c=#rrggbb', 'SIZE w h', 'OFFSET dx dy', then lines 'y x tokens'.
 Tokens are a colour letter (or '.') with an optional repeat count: 'D3' = DDD. Later lines draw over earlier ones;
-'.' leaves what is under it. Usage: python handplan.py in.hp out.txt [preview.png scale]"""
+'.' leaves what is under it; '_' clears the cell to see-through. Usage: python handplan.py in.hp out.txt [preview.png scale]"""
 import re, sys
 
 src, out = sys.argv[1], sys.argv[2]
@@ -23,9 +23,12 @@ for raw in open(src, encoding="utf-8"):
     if grid is None:
         grid = [["."] * W for _ in range(H)]
     y, x = int(p[0]) + dy, int(p[1]) + dx
-    for ch, n in re.findall(r"([A-Za-z.])(\d*)", "".join(p[2:])):
+    for ch, n in re.findall(r"([A-Za-z._])(\d*)", "".join(p[2:])):
         for _ in range(int(n or 1)):
-            if ch != ".":
+            if ch == "_":
+                assert 0 <= x < W and 0 <= y < H, (raw, x, y)
+                grid[y][x] = "."
+            elif ch != ".":
                 assert ch in key, (raw, ch)
                 assert 0 <= x < W and 0 <= y < H, (raw, x, y)
                 grid[y][x] = ch

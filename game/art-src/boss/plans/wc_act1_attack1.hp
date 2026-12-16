@@ -1,0 +1,59 @@
+# Overlay (typed by hand) after quill_back.hp. Act 1 attack, frame 1: he draws the quill back; the tip catches fire,
+# his eyes and the jars flare, the nearest letters start to pull in toward the tip.
+# DROP letters torn loose
+OFFSET 0 4
+KEY M=#905ea9 N=#a884f3 X=#ffffff R=#eaaded L=#a884f3 l=#905ea9 x=#8ff8e2 Y=#fbff86 g=#f9c22b G=#f79617 v=#30e1b9 r=#ed8099
+# ---- the tip catches fire
+-1 42 g . g
+0 41 g Y X Y g
+1 42 Y X Y
+-2 43 Y
+# ---- eyes and jars flare
+20 60 Y
+20 68 Y
+21 62 Y
+21 66 Y
+72 50 v2
+73 56 r2
+72 68 g2
+73 73 L2
+# ---- letters: the two nearest pulled up toward the tip, the rest where they were
+34 30 x
+35 30 x . x
+36 30 x2
+37 30 x . x
+38 33 M . N
+12 29 L
+13 29 L
+14 29 L3
+15 33 M
+70 22 R . R
+71 22 R . R
+72 22 R3
+71 26 M . M
+69 28 N
+95 18 Y3
+96 19 Y
+97 19 Y
+96 16 M
+94 14 N
+25 102 x
+26 102 x . x
+27 103 x
+24 98 M
+22 96 N
+50 104 R2
+51 104 R . R
+52 104 R . R
+49 108 N
+47 110 M
+78 103 L
+79 102 L . L
+80 102 L . L
+81 103 L
+82 106 M
+84 108 N
+12 94 X3
+13 95 X
+14 95 X
+13 90 M

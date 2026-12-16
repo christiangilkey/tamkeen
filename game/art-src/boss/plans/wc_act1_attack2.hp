@@ -1,0 +1,75 @@
+# Overlay (typed by hand) after quill_back.hp. Act 1 attack, frame 2: the charge. A star blazes at the tip, a ring of
+# violet light gathers round it and the letters are drawn into the ring.
+# DROP letters torn loose
+OFFSET 0 4
+KEY M=#905ea9 N=#a884f3 X=#ffffff R=#eaaded L=#a884f3 x=#8ff8e2 Y=#fbff86 g=#f9c22b v=#30e1b9 r=#ed8099
+# ---- the star at the tip
+-3 43 Y
+-2 42 g Y g
+-1 40 g Y2 X Y2 g
+0 42 g Y g
+1 43 Y
+# ---- the ring gathering round it, closed, every pixel of it
+-4 40 M N M N M N M
+-3 38 N M
+-3 47 M N
+-2 37 M
+-2 49 M
+-1 37 N
+-1 49 N
+0 37 M
+0 49 M
+1 38 N
+1 48 N
+2 39 M
+2 47 M
+3 40 N M
+3 45 M N
+# ---- eyes and jars still flaring
+20 60 Y
+20 68 Y
+21 62 Y
+21 66 Y
+72 50 v2
+73 56 r2
+72 68 g2
+73 73 L2
+# ---- letters drawn into the ring (lilac and teal on the left of it, rose on the right), the far ones drift nearer
+3 33 L
+4 33 L
+5 33 L3
+4 37 M
+9 31 x
+10 31 x . x
+11 31 x2
+12 31 x . x
+13 34 M
+-3 50 R . R
+-2 50 R . R
+-1 50 R3
+0 53 M
+60 24 R . R
+61 24 R . R
+62 24 R3
+61 28 M
+90 20 Y3
+91 21 Y
+92 21 Y
+91 18 M
+25 100 x
+26 100 x . x
+27 101 x
+24 96 M
+50 102 R2
+51 102 R . R
+52 102 R . R
+49 106 N
+78 101 L
+79 100 L . L
+80 100 L . L
+81 101 L
+82 104 M
+12 92 X3
+13 93 X
+14 93 X
+13 88 M

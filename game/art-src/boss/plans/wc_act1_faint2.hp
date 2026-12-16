@@ -1,0 +1,8 @@
+# Overlay (typed by hand), after flap.hp and fog_low.hp and contour.hp. Act 1 flee, frame 2: the coat sweeps across
+# him and the fog rises to his knees. (This file adds only his eyes narrowing.)
+OFFSET 0 4
+KEY o=#625565 G=#f79617 Y=#fbff86 X=#ffffff
+20 60 o3
+20 66 o3
+21 60 G Y X
+21 66 X Y G

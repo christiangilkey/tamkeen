@@ -1,0 +1,75 @@
+# Overlay part (typed by hand): as he turns to go his coat swings out wide on both sides, the wine lining showing
+# along the lifted edges; the glow moves out with them.
+OFFSET 0 4
+KEY O=#2e222f D=#4d65b4 A=#45293f n=#9e4539 m=#7a3045 M=#905ea9 N=#a884f3
+86 42 O D
+87 42 O D
+88 42 O D
+89 42 O D
+90 42 O D
+91 40 O n D
+92 40 O n D
+93 40 O n D
+94 40 O n D
+95 40 O n D
+96 38 O n m D
+97 38 O n m D
+98 38 O n m D
+99 38 O n m D
+100 38 O n m D
+101 36 O n m2 D
+102 36 O n m2 D
+103 36 O n m2 D
+104 36 O n m2 D
+105 36 O n m2 D
+106 34 O n m3 D
+107 34 O n m3 D
+108 34 O n m3 D
+109 34 O n m3 D
+110 34 O n m3 D
+111 32 O n m4
+112 32 O n m4
+113 32 O n m4
+114 32 O n m4
+115 32 O n m4
+86 85 A O
+87 85 A O
+88 85 A O
+89 85 A O
+90 85 A O
+91 86 A n O
+92 86 A n O
+93 86 A n O
+94 86 A n O
+95 86 A n O
+96 87 A m n O
+97 87 A m n O
+98 87 A m n O
+99 87 A m n O
+100 87 A m n O
+101 88 A m2 n O
+102 88 A m2 n O
+103 88 A m2 n O
+104 88 A m2 n O
+105 88 A m2 n O
+106 89 A m3 n O
+107 89 A m3 n O
+108 89 A m3 n O
+109 89 A m3 n O
+110 89 A m3 n O
+111 90 A m4 n O
+112 90 A m4 n O
+113 90 A m4 n O
+114 90 A m4 n O
+115 90 A m4 n O
+116 92 A m4 n O
+93 38 M
+98 36 N
+103 34 M
+108 32 N
+113 30 M
+93 90 N
+98 92 M
+103 94 N
+108 96 M
+113 98 N

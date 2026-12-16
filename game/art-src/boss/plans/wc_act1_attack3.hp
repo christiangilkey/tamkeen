@@ -1,0 +1,68 @@
+# Overlay (typed by hand) after quill_fwd.hp. Act 1 attack, frame 3: the slash. The quill sweeps forward and leaves a
+# crescent of violet ink light along the path of its tip; letters and drops of ink fly off its outer edge.
+# DROP letters torn loose
+OFFSET 0 4
+KEY M=#905ea9 N=#a884f3 X=#ffffff R=#eaaded L=#a884f3 x=#8ff8e2 Y=#fbff86 g=#f9c22b V=#6b3e75 l=#905ea9
+# ---- the crescent: faint where the swing began (top right), bright and thick where the tip is now (bottom left)
+-3 32 N M2
+-2 28 N2 M2
+-1 26 R N3 M2
+0 24 R N3 M
+1 22 R N3 M
+2 20 R X N2 M
+3 19 R X N M
+4 18 R X N2 M
+5 17 R X N2 M
+6 16 R X N2 M
+7 15 R X N2 M
+8 14 R X N2 M
+9 13 R X N2 M
+10 12 R X N2 M
+11 11 R X N2 M
+12 11 R X N2 M
+# ---- drops of ink thrown off the outer edge
+1 17 V
+4 13 V
+5 13 A
+7 10 l
+10 7 V
+# ---- letters flung out to the left
+-2 16 Y3
+-1 17 Y
+0 17 Y
+-1 20 M
+2 9 L
+3 9 L
+4 9 L3
+3 13 N
+19 2 x
+20 2 x . x
+21 2 x2
+22 2 x . x
+21 6 M
+27 6 R . R
+28 6 R . R
+29 6 R3
+28 10 N
+# ---- eyes flaring, the far letters still where they were
+20 60 Y
+20 68 Y
+21 62 Y
+21 66 Y
+25 100 x
+26 100 x . x
+27 101 x
+24 96 M
+50 102 R2
+51 102 R . R
+52 102 R . R
+49 106 N
+78 101 L
+79 100 L . L
+80 100 L . L
+81 101 L
+82 104 M
+12 92 X3
+13 93 X
+14 93 X
+13 88 M

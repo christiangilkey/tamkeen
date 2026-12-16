@@ -1,0 +1,39 @@
+# Overlay part (typed by hand): the coat flap swept across the front, drawn at rows 63-97 (moved up with @ as it
+# sweeps higher). Its leading edge shows the wine lining; two folds run along it; outlined dark.
+OFFSET 0 4
+KEY O=#2e222f n=#9e4539 m=#7a3045 A=#45293f B=#323353 C=#484a77
+63 87 O10
+64 86 O n m3 A B2 A2 O
+65 84 O n m3 A B4 A2 O
+66 82 O n m3 A B4 C2 A2 O
+67 80 O n m3 A B4 C2 B A3 O
+68 78 O n m3 A B4 C2 B3 A3 O
+69 76 O n m3 A B4 C2 B5 A3 O
+70 74 O n m3 A B4 C2 B7 A3 O
+71 72 O n m3 A B4 C2 B9 A3 O
+72 70 O n m3 A B4 C2 B10 C A3 O
+73 68 O n m3 A B4 C2 B10 C2 B A3 O
+74 66 O n m3 A B4 C2 B10 C2 B3 A3 O
+75 64 O n m3 A B4 C2 B10 C2 B5 A3 O
+76 62 O n m3 A B4 C2 B10 C2 B7 A3 O
+77 60 O n m3 A B4 C2 B10 C2 B9 A3 O
+78 58 O n m3 A B4 C2 B10 C2 B11 A3 O
+79 56 O n m3 A B4 C2 B10 C2 B13 A3 O
+80 55 O n m3 A B4 C2 B10 C2 B14 A3 O
+81 53 O n m3 A B4 C2 B10 C2 B16 A3 O
+82 52 O n m3 A B4 C2 B10 C2 B17 A3 O
+83 50 O n m3 A B4 C2 B10 C2 B19 A3 O
+84 49 O n m3 A B4 C2 B10 C2 B20 A3 O
+85 47 O n m3 A B4 C2 B10 C2 B22 A3 O
+86 46 O n m3 A B4 C2 B10 C2 B23 A3 O
+87 45 O n m3 A B4 C2 B10 C2 B24 A3 O
+88 44 O n m3 A B4 C2 B10 C2 B25 A3 O
+89 43 O n m3 A B4 C2 B10 C2 B26 A3 O
+90 42 O n m3 A B4 C2 B10 C2 B27 A3 O
+91 41 O n m3 A B4 C2 B10 C2 B28 A3 O
+92 40 O n m3 A B4 C2 B10 C2 B29 A3 O
+93 40 O n m3 A B4 C2 B10 C2 B29 A3 O
+94 39 O n m3 A B4 C2 B10 C2 B30 A3 O
+95 39 O n m3 A B4 C2 B10 C2 B30 A3 O
+96 38 O n m3 A B4 C2 B10 C2 B31 A3 O
+97 38 O n m3 A B4 C2 B10 C2 B31 A3 O

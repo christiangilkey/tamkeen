@@ -1,0 +1,77 @@
+# Overlay part (typed by hand): the quill drawn back upright for the wind-up. Clears the old quill, its sparks and its
+# glow first (rows 1-29, x24-44 hold nothing else), then the feather leaning a little back, and its glow.
+OFFSET 0 4
+KEY O=#2e222f V=#6b3e75 l=#905ea9 A=#45293f M=#905ea9 N=#a884f3 g=#f9c22b Y=#fbff86 X=#ffffff
+# ---- clear the old quill
+1 24 _21
+2 24 _21
+3 24 _21
+4 24 _21
+5 24 _21
+6 24 _21
+7 24 _21
+8 24 _21
+9 24 _21
+10 24 _21
+11 24 _21
+12 24 _21
+13 24 _21
+14 24 _21
+15 24 _21
+16 24 _21
+17 24 _21
+18 24 _21
+19 24 _21
+20 24 _21
+21 24 _21
+22 24 _21
+23 24 _21
+24 24 _21
+25 24 _21
+26 24 _21
+27 24 _21
+28 24 _21
+29 24 _21
+# ---- the feather upright, the vane lit on the left, a split in it, the bare shaft going into the fist
+2 42 O Y O
+3 42 O Y O
+4 41 O V l A O
+5 40 O V2 l A O
+6 40 O V2 l A2 O
+7 39 O V3 l A2 O
+8 39 O V3 l A3 O
+9 39 O V3 l A3 O
+10 39 O V3 l A3 O
+11 38 O V3 l A3 O
+12 38 O V3 l A3 O
+13 38 O V3 l A3 O
+14 38 O A V2 l A3 O
+15 38 O V3 l A3 O
+16 38 O V3 l A3 O
+17 38 O V3 l A3 O
+18 38 O V3 l A2 O
+19 37 O V3 l A2 O
+20 37 O V3 l A2 O
+21 37 O V3 l A2 O
+22 38 O V2 l A2 O
+23 38 O V2 l A2 O
+24 38 O V2 l A O
+25 39 O V l A O
+26 39 O l O
+27 39 O l O
+28 39 O l O
+29 39 O l O
+# ---- its glow, dotted down the lit side
+5 39 M
+7 38 N
+9 38 M
+11 37 N
+13 37 M
+15 37 N
+17 37 M
+19 36 N
+21 36 M
+23 37 N
+25 38 M
+27 38 N
+29 38 M

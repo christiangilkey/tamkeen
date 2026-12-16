@@ -1,0 +1,62 @@
+# Overlay part (typed by hand): the quill swung forward and down to the left, the cast. Clears the old quill, its
+# sparks and glow (rows 1-29, x24-44), then the feather lying at a slant: lit vane above the shaft, shaded vane below.
+OFFSET 0 4
+KEY O=#2e222f V=#6b3e75 l=#905ea9 A=#45293f M=#905ea9 N=#a884f3 g=#f9c22b Y=#fbff86 X=#ffffff
+# ---- clear the old quill
+1 24 _21
+2 24 _21
+3 24 _21
+4 24 _21
+5 24 _21
+6 24 _21
+7 24 _21
+8 24 _21
+9 24 _21
+10 24 _21
+11 24 _21
+12 24 _21
+13 24 _21
+14 24 _21
+15 24 _21
+16 24 _21
+17 24 _21
+18 24 _21
+19 24 _21
+20 24 _21
+21 24 _21
+22 24 _21
+23 24 _21
+24 24 _21
+25 24 _21
+26 24 _21
+27 24 _21
+28 24 _21
+29 24 _21
+# ---- the feather at a slant, two pixels along for every one up; a nick in the vane
+16 9 O2 l2 O4
+17 9 O2 A2 l2 V2 O3
+18 10 O2 A3 l2 V3 O3
+19 11 O2 A4 l2 V4 O2
+20 13 O2 A4 l2 V4 O2
+21 15 O2 A4 l2 V A V2 O2
+22 17 O2 A4 l2 V4 O2
+23 19 O2 A4 l2 V4 O2
+24 21 O3 A3 l2 V3 O2
+25 24 O3 A2 l2 V2 O2
+26 29 O2 l2 O2
+27 31 O2 l2 O2
+28 33 O2 l2 O2
+29 35 O2 l2 O2
+# ---- the glowing tip
+12 8 g
+13 7 g Y g
+14 6 g Y X Y g
+15 7 g Y g
+16 8 g
+# ---- its glow, dotted under the shaded vane
+19 10 M
+21 13 N
+23 17 M
+25 22 N
+27 29 M
+29 33 N

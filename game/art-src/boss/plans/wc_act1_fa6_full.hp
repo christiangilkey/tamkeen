@@ -1,0 +1,185 @@
+# Word Collector, act 1 (the Curator): the calm plan, then the changes below, all typed by hand.
+SIZE 128 128
+KEY O=#2e222f A=#45293f B=#323353 C=#484a77 D=#4d65b4 E=#7f708a
+KEY e=#a24b6f r=#ed8099 s=#fca790 t=#fdcbb0 h=#625565 i=#7f708a j=#9babb2 k=#c7dcd0
+KEY m=#7a3045 n=#9e4539 q=#cd683d W=#c7dcd0 w=#9babb2 X=#ffffff g=#f9c22b G=#f79617 Y=#fbff86
+KEY u=#0eaf9b v=#30e1b9 x=#8ff8e2 U=#0b8a8f p=#cf657f R=#eaaded L=#a884f3 l=#905ea9 V=#6b3e75
+KEY c=#966c6c d=#ab947a P=#b33831 H=#4d9be6
+# ---- coat skirt: three broad folds a side, fanning out to the hem; lit half left, shaded half right; front edge at x64
+# the hem: its underside a step darker, then the fold ridges come forward and the troughs fall back
+# the hem swings out a little on the lit side and a pixel on the shaded side, so the shape is not a clean triangle
+# ---- torso under the cape: lapels, dark wine waistcoat, coat fronts
+# ---- raised sleeve (his right arm, viewer's left): a bell sleeve, narrow at the wrist, swinging wide below
+# ---- the standing collar wraps a real neck, and the shoulders slope down from the neck to the cape
+# ---- the shoulder cape, left (lit) and right (shade): two broad folds each side
+# ---- belt with a brass buckle
+# ---- jars of collected words hanging from the belt: teal, rose, sun, lilac
+# ---- his left arm hanging (viewer's right), cuff and hand
+# ---- head: grey hair swept back off a high forehead, wire spectacles, small nose; the neck below
+# ---- shirt collar and cravat; shadow under the chin round it
+# ---- the white quill, held up in his right hand
+# ---- paper labels pinned to the coat (each with its pin and a small cast shade)
+# ---- glints of light blue where the top-left light catches the coat: the shoulder slope, the cape, the sleeve top, the hip folds
+# ================= ACT 1 CHANGES =================
+KEY a=#c7dcd0 b=#9babb2 f=#7f708a o=#625565 M=#905ea9 N=#a884f3
+# ---- the hood sits close on the skull: a seam down the crown, a rolled brim over the brow; lit from the top left
+KEY y=#ffffff z=#c7dcd0 Q=#9babb2 S=#7f708a
+# ---- inside the hood: ashen face in shadow, brows in a scowl, eyes glowing gold, the evil grin (hood sides 2 px each)
+# ---- below the jaw the hood falls in folds onto the shoulders: lit ridges left, shaded ridges right
+# ---- no hem on the hood: its folds run on into the cape's folds, its front edge into the lapel shadow (one cloth)
+# ---- his hair stands up in tufts out from under the brim, white in his anger (keys y z Q S)
+# ---- the shirt collar under the chin stays white
+# ---- ashen hands
+# ---- the quill turns ink-black; its tip glows
+# ---- ink pours from both sleeves
+# ---- the jars blaze, light spilling on the coat
+# ---- letters torn loose, swirling round him (each with a faint trail)
+# ---- fog rolls off his hem: uneven billows drawn as a picture, x16..111 in groups of 8 ('|' is only a divider)
+OFFSET 0 4
+110 16 ........|........|........|........|.N.N....|........|........|........|........|........|........|........
+111 16 ........|........|........|......N.|NRNNMN..|........|........|..N.N.N.|........|........|........|........
+112 16 ........|........|........|....N.NR|NNMMMMN.|N.......|........|.N.NRNN.|N.......|........|........|........
+113 16 ........|........|........|...NNRNN|MMMMMMMV|MN......|.......N|NRNNMMMN|MN.N....|........|........|........
+114 16 ........|......N.|N.N.....|..NNNMMM|MMMMMVVM|VMM.....|......NR|NNMMMMMM|MMMN.N..|........|........|........
+115 16 ........|...N.NRN|NNM.N...|.NNMMMMM|MMMVMMVV|VVMMN...|.....NNM|MMMMMVMM|MMMMVN..|........|........|........
+116 16 ........|..NRNNMM|MMMMNM.N|NNMMMMMM|MMVMMVVV|VVMNNRNM|MNNMMMMM|MMMVMMMM|MMMVVMN.|........|........|........
+117 16 ........|.NNNMMMM|MMMMMMMV|MMMMVMMM|MVVMVVVV|VMMMMMMM|MMMVMMMM|MMVVMMMV|VMMVVMNN|RNN.N...|........|........
+118 16 ........|NNMMMMMV|MMMMMVMV|VMMMVVMM|VVVMVVAV|VVMMVMMM|MMVVMMMV|MVVVMMVV|VVMVVMMM|NNNMN.N.|........|........
+119 16 .N.NNRNN|NMMMMVVV|MMMVVVVV|VMMVVVVM|VVVVVAVV|VVVMVVMM|MVVVMMVV|VVAVVMVV|VVVVVVMM|MMMMMNNN|.N.N....|........
+120 16 NNNMMMMM|MMVMVVVA|VVMVVVAV|VVVVVAVV|AVVVAAVA|VVVVVVVM|VVVAVVVV|VAAVVVVV|AVVVVVVM|MMMMVMMM|NNRNNMN.|N.N.....
+121 16 MMMMMMVV|VVVVAVVA|AVVVAVAA|VAVVAAAV|AAVAAAVA|AVVAVVVV|VAVAAVVA|AAAVVAVV|VAAVVVVV|VMMVVVMM|MMMMMMMN|NMN.N...
+122 16 MVVVVVAA|VAVAAAAA|AAVAAAAA|AAAAVAAA|AAAAAAAA|AAAAAVAA|AAAAAAVA|AAAAAAAA|AAAVAAAA|VVVAVVVV|VVMVVMMM|MMMNM.N.
+123 16 VAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAVAAAAA|AAVVAVVV|VVMVM.M.
+106 41 M
+105 42 N
+104 41 . N
+108 86 M
+107 85 N
+106 86 N
+# ---- a violet glow rims his whole shape (placed by hand 1 px outside the outline, rows given in final picture rows)
+# ---- the glow round the close hood and its draped folds (typed by hand, picture rows)
+OFFSET 0 4
+# Overlay (typed by hand). Act 1 flee, frame 6: he is gone. Only the low fog and a few letters are left.
+# DROP coat skirt
+# DROP torso under
+# DROP raised sleeve
+# DROP standing collar
+# DROP shoulder cape
+# DROP belt with
+# DROP jars of collected
+# DROP his left arm
+# DROP head: grey
+# DROP shirt collar and
+# DROP white quill
+# DROP paper labels
+# DROP glints of light
+# DROP hood sits
+# DROP inside the hood
+# DROP below the jaw
+# DROP no hem on the hood
+# DROP his hair stands
+# DROP shirt collar under
+# DROP ashen hands
+# DROP quill turns
+# DROP ink pours
+# DROP jars blaze
+# DROP violet glow rims
+# DROP glow round the close hood
+# DROP letters torn loose
+OFFSET 0 4
+KEY M=#905ea9 N=#a884f3 X=#ffffff R=#eaaded x=#8ff8e2 Y=#fbff86
+4 104 X3
+5 105 X
+6 105 X
+5 101 M
+46 118 R2
+47 118 R . R
+48 118 R . R
+45 115 N
+32 6 x
+33 6 x . x
+34 6 x2
+35 6 x . x
+34 9 M
+104 4 Y3
+105 5 Y
+106 5 Y
+105 8 M
+60 30 N
+26 88 M
+80 96 N
+OFFSET 40 110
+# Fog billow, small (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ..NRN
+1 0 .NMMMN
+2 0 NMVVVMN
+3 0 VVAVVVM
+4 0 AAAAAAA
+OFFSET 56 109
+# Fog billow, middle (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ...N.NRN
+1 0 .NNMNMMMNN.N
+2 0 NMMMVVMMMMNM
+3 0 MVVVVVVVVVMM
+4 0 VVAAVVVAAVVV
+5 0 AAAAAAAAAAAA
+OFFSET 78 111
+# Fog billow, small (typed by hand; placed with @x,y)
+KEY N=#a884f3 M=#905ea9 V=#6b3e75 A=#45293f R=#eaaded
+0 0 ..NRN
+1 0 .NMMMN
+2 0 NMVVVMN
+3 0 VVAVVVM
+4 0 AAAAAAA
+OFFSET 0 4
+# Overlay (typed by hand). Act 1 flee, frame 6: he is gone. Only the low fog and a few letters are left.
+# DROP coat skirt
+# DROP torso under
+# DROP raised sleeve
+# DROP standing collar
+# DROP shoulder cape
+# DROP belt with
+# DROP jars of collected
+# DROP his left arm
+# DROP head: grey
+# DROP shirt collar and
+# DROP white quill
+# DROP paper labels
+# DROP glints of light
+# DROP hood sits
+# DROP inside the hood
+# DROP below the jaw
+# DROP no hem on the hood
+# DROP his hair stands
+# DROP shirt collar under
+# DROP ashen hands
+# DROP quill turns
+# DROP ink pours
+# DROP jars blaze
+# DROP violet glow rims
+# DROP glow round the close hood
+# DROP letters torn loose
+OFFSET 0 4
+KEY M=#905ea9 N=#a884f3 X=#ffffff R=#eaaded x=#8ff8e2 Y=#fbff86
+4 104 X3
+5 105 X
+6 105 X
+5 101 M
+46 118 R2
+47 118 R . R
+48 118 R . R
+45 115 N
+32 6 x
+33 6 x . x
+34 6 x2
+35 6 x . x
+34 9 M
+104 4 Y3
+105 5 Y
+106 5 Y
+105 8 M
+60 30 N
+26 88 M
+80 96 N

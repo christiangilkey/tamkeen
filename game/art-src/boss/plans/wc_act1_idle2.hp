@@ -1,0 +1,99 @@
+# Overlay on plans/wc_act1.hp (typed by hand). Act 1 idle, frame 2: the coat swings a pixel right, drops fall,
+# the teal and sun jars brighten, the letters bob (some up, some down), the quill's sparks move, the fog puffs.
+# DROP letters torn loose
+OFFSET 0 4
+KEY M=#905ea9 N=#a884f3 X=#ffffff R=#eaaded L=#a884f3 x=#8ff8e2 Y=#fbff86 V=#6b3e75 A=#45293f O=#2e222f u=#0eaf9b v=#30e1b9 g=#f9c22b G=#f79617
+# ---- the letters, up a pixel (teal, sun, rose right, lilac low) or down a pixel (rose left, lilac top, teal right, white)
+OFFSET 0 3
+40 20 x
+41 20 x . x
+42 20 x2
+43 20 x . x
+42 23 M . N
+44 25 M
+95 18 Y3
+96 19 Y
+97 19 Y
+96 16 M
+94 14 N
+50 104 R2
+51 104 R . R
+52 104 R . R
+49 108 N
+47 110 M
+78 103 L
+79 102 L . L
+80 102 L . L
+81 103 L
+82 106 M
+84 108 N
+OFFSET 0 5
+70 22 R . R
+71 22 R . R
+72 22 R3
+71 26 M . M
+69 28 N
+20 33 L
+21 33 L
+22 33 L3
+21 37 M
+19 39 N
+25 102 x
+26 102 x . x
+27 103 x
+24 98 M
+22 96 N
+12 94 X3
+13 95 X
+14 95 X
+13 90 M
+OFFSET 0 4
+# ---- the coat's lower half swings a pixel right: left edge steps in, right edge steps out (the cape glow moves with it)
+106 39 _ O
+107 39 _ O
+108 39 _ O
+109 39 _ O
+110 39 _ O
+111 37 _ O
+112 37 _ O
+113 37 _ O
+114 37 _ O
+115 37 _ O
+106 89 A O M
+107 89 A O N
+108 89 A O M
+109 89 A O N
+110 89 A O
+111 90 A O
+112 90 A O
+113 90 A O
+114 90 A O
+115 90 A O
+116 92 A O
+# ---- the ink: the falling drops drop further, new beads swell at the ends of the streams
+74 37 _
+75 37 _
+73 37 V
+76 37 V
+77 37 A
+69 42 _
+71 42 V
+80 86 _
+81 86 _
+79 86 V
+82 86 V
+83 86 A
+# ---- the teal and sun jars brighten inside
+72 50 v2
+72 68 g2
+# ---- the sparks round the quill tip move
+1 28 _
+2 35 _
+6 26 _
+0 31 Y
+2 26 g
+4 35 g
+# ---- the fog puffs up here and there
+113 29 N
+118 16 N
+118 95 N

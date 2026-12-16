@@ -1,0 +1,90 @@
+# Overlay (typed by hand) after quill_fwd.hp. Act 1 attack, frame 4: the flourish flies. The crescent has torn free and
+# rolls away to the left as a wave of ink light with the letters riding in its curve.
+# DROP letters torn loose
+OFFSET 0 4
+KEY M=#905ea9 N=#a884f3 X=#ffffff R=#eaaded L=#a884f3 x=#8ff8e2 Y=#fbff86 g=#f9c22b V=#6b3e75 A=#45293f l=#905ea9
+# ---- the wave, bright on its leading (left) edge
+8 7 M
+9 6 N M
+10 6 N M
+11 5 R N
+12 5 R N M
+13 4 R N M
+14 4 R N M
+15 3 R N M
+16 3 R N2 M
+17 2 R N2 M
+18 2 R N2 M
+19 1 R N2 M
+20 1 R X N M
+21 1 R X N M
+22 0 R X N M
+23 0 R X N M
+24 0 R X N M
+25 0 R X N M
+26 0 R X N M
+27 1 R X N M
+28 1 R X N M
+29 1 R N2 M
+30 2 R N2 M
+31 2 R N2 M
+32 3 R N2 M
+33 3 R N M
+34 4 R N M
+35 4 R N M
+36 5 R N
+37 5 N M
+38 6 N M
+39 6 M
+40 7 M
+# ---- letters riding in its curve, trails pointing back toward him
+12 10 Y3
+13 11 Y
+14 11 Y
+13 14 M
+18 8 x
+19 8 x . x
+20 8 x2
+21 8 x . x
+20 12 M . N
+26 7 L
+27 7 L
+28 7 L3
+27 11 N
+32 10 R . R
+33 10 R . R
+34 10 R3
+33 14 M
+# ---- ink drops still falling from the swing
+6 12 V
+7 12 A
+10 16 l
+3 20 V
+# ---- the glow at the tip dims: a smaller star
+12 8 _
+13 7 _ g _
+14 6 _ g Y g _
+15 7 _ g _
+16 8 _
+# ---- eyes flaring, the far letters where they were
+20 60 Y
+20 68 Y
+21 62 Y
+21 66 Y
+25 100 x
+26 100 x . x
+27 101 x
+24 96 M
+50 102 R2
+51 102 R . R
+52 102 R . R
+49 106 N
+78 101 L
+79 100 L . L
+80 100 L . L
+81 101 L
+82 104 M
+12 92 X3
+13 93 X
+14 93 X
+13 88 M

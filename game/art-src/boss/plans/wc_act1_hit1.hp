@@ -1,0 +1,61 @@
+# Overlay on plans/wc_act1.hp (typed by hand). Act 1 hit, frame 1: struck from the left, he jolts two pixels back
+# (all of him but the fog), his coat flares out wide, his eyes narrow to slits and ink is flung off his sleeve.
+# SHIFT 2 0
+# KEEP fog rolls
+OFFSET 0 4
+KEY O=#2e222f D=#4d65b4 A=#45293f M=#905ea9 N=#a884f3 V=#6b3e75 o=#625565 G=#f79617 Y=#fbff86 X=#ffffff
+# ---- the coat flares: each side swings out further the lower it goes (coordinates after the jolt)
+101 41 O D
+102 41 O D
+103 41 O D
+104 41 O D
+105 41 O D
+106 39 O D2
+107 39 O D2
+108 39 O D2
+109 39 O D2
+110 39 O D2
+111 36 O D3
+112 36 O D3
+113 36 O D3
+114 37 O D2
+115 37 O D2
+101 90 A O
+102 90 A O
+103 90 A O
+104 90 A O
+105 90 A O
+106 91 A2 O
+107 91 A2 O
+108 91 A2 O
+109 91 A2 O
+110 91 A2 O
+111 92 A3 O
+112 92 A3 O
+113 92 A3 O
+114 92 A3 O
+115 92 A3 O
+116 94 A3 O
+# ---- the glow follows the flared hem
+104 39 N
+106 37 M
+108 37 N
+110 37 M
+112 34 N
+104 92 N
+106 94 M
+108 94 N
+110 94 M
+112 96 N
+114 96 M
+116 98 N
+# ---- his eyes narrow to slanted slits
+20 62 o3
+20 68 o3
+21 62 G Y X
+21 68 X Y G
+# ---- ink flung off the raised sleeve
+58 30 V
+61 28 V
+62 28 A
+66 31 A

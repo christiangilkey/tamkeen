@@ -1,0 +1,936 @@
+# Word Collector, act 1 (the Curator): the calm plan, then the changes below, all typed by hand.
+SIZE 128 128
+KEY O=#2e222f A=#45293f B=#323353 C=#484a77 D=#4d65b4 E=#7f708a
+KEY e=#a24b6f r=#ed8099 s=#fca790 t=#fdcbb0 h=#625565 i=#7f708a j=#9babb2 k=#c7dcd0
+KEY m=#7a3045 n=#9e4539 q=#cd683d W=#c7dcd0 w=#9babb2 X=#ffffff g=#f9c22b G=#f79617 Y=#fbff86
+KEY u=#0eaf9b v=#30e1b9 x=#8ff8e2 U=#0b8a8f p=#cf657f R=#eaaded L=#a884f3 l=#905ea9 V=#6b3e75
+KEY c=#966c6c d=#ab947a P=#b33831 H=#4d9be6
+# ---- coat skirt: three broad folds a side, fanning out to the hem; lit half left, shaded half right; front edge at x64
+OFFSET 0 4
+66 47 O D D2 D C2 B D D D C B C D C B D A C D C B2 A C2 B2 A C B A2 O
+67 47 O D D2 D C2 B D D D C B C D C B D A C D C B2 A C2 B2 A C B A2 O
+68 47 O D D2 D C2 B D D D C B C D C B D A C D C B2 A C2 B2 A C B A2 O
+69 47 O D D2 D C2 B D D D C B C D C B D A C D C B2 A C2 B2 A C B A2 O
+70 47 O D D2 D C2 B D D D C B C D C B D A C D C B2 A C2 B2 A C B A2 O
+71 46 O D D2 D C2 B D D2 D C B C D C B D A C D C B2 A C2 B2 A C B2 A2 O
+72 46 O D D2 D C2 B D D2 D C B C D C B D A C D C B2 A C2 B2 A C B2 A2 O
+73 46 O D D2 D C2 B D D2 D C B C D C B D A C D C B2 A C2 B2 A C B2 A2 O
+74 46 O D D2 D C2 B D D2 D C B C D C B D A C D C B2 A C2 B2 A C B2 A2 O
+75 46 O D D2 D C2 B D D2 D C B C D C B D A C D C B2 A C2 B2 A C B2 A2 O
+76 45 O D D3 D C2 B D D2 D C B C D C B D A C D C2 B2 A C2 B2 A C B2 A2 O
+77 45 O D D3 D C2 B D D2 D C B C D C B D A C D C2 B2 A C2 B2 A C B2 A2 O
+78 45 O D D3 D C2 B D D2 D C B C D C B D A C D C2 B2 A C2 B2 A C B2 A2 O
+79 45 O D D3 D C2 B D D2 D C B C D C B D A C D C2 B2 A C2 B2 A C B2 A2 O
+80 45 O D D3 D C2 B D D2 D C B C D C B D A C D C2 B2 A C2 B2 A C B2 A2 O
+81 44 O D D3 D C2 B D D2 D C B C D2 C B D A C D C2 B2 A C2 B2 A2 C B2 A2 O
+82 44 O D D3 D C2 B D D2 D C B C D2 C B D A C D C2 B2 A C2 B2 A2 C B2 A2 O
+83 44 O D D3 D C2 B D D2 D C B C D2 C B D A C D C2 B2 A C2 B2 A2 C B2 A2 O
+84 44 O D D3 D C2 B D D2 D C B C D2 C B D A C D C2 B2 A C2 B2 A2 C B2 A2 O
+85 44 O D D3 D C2 B D D2 D C B C D2 C B D A C D C2 B2 A C2 B2 A2 C B2 A2 O
+86 43 O D D3 D C2 B2 D D2 D C B C D2 C B D A C D C2 B2 A C2 B2 A2 C B2 A3 O
+87 43 O D D3 D C2 B2 D D2 D C B C D2 C B D A C D C2 B2 A C2 B2 A2 C B2 A3 O
+88 43 O D D3 D C2 B2 D D2 D C B C D2 C B D A C D C2 B2 A C2 B2 A2 C B2 A3 O
+89 43 O D D3 D C2 B2 D D2 D C B C D2 C B D A C D C2 B2 A C2 B2 A2 C B2 A3 O
+90 43 O D D3 D C2 B2 D D2 D C B C D2 C B D A C D C2 B2 A C2 B2 A2 C B2 A3 O
+91 42 O D D3 D C2 B2 D D2 D C2 B C D2 C B D A C D2 C2 B2 A C2 B2 A2 C B2 A3 O
+92 42 O D D3 D C2 B2 D D2 D C2 B C D2 C B D A C D2 C2 B2 A C2 B2 A2 C B2 A3 O
+93 42 O D D3 D C2 B2 D D2 D C2 B C D2 C B D A C D2 C2 B2 A C2 B2 A2 C B2 A3 O
+94 42 O D D3 D C2 B2 D D2 D C2 B C D2 C B D A C D2 C2 B2 A C2 B2 A2 C B2 A3 O
+95 42 O D D3 D C2 B2 D D2 D C2 B C D2 C B D A C D2 C2 B2 A C2 B2 A2 C B2 A3 O
+96 41 O D D3 D2 C2 B2 D D2 D C2 B C D2 C B D A C D2 C2 B2 A C2 B3 A2 C B2 A3 O
+97 41 O D D3 D2 C2 B2 D D2 D C2 B C D2 C B D A C D2 C2 B2 A C2 B3 A2 C B2 A3 O
+98 41 O D D3 D2 C2 B2 D D2 D C2 B C D2 C B D A C D2 C2 B2 A C2 B3 A2 C B2 A3 O
+99 41 O D D3 D2 C2 B2 D D2 D C2 B C D2 C B D A C D2 C2 B2 A C2 B3 A2 C B2 A3 O
+100 41 O D D3 D2 C2 B2 D D2 D C2 B C D2 C B D A C D2 C2 B2 A C2 B3 A2 C B2 A3 O
+101 40 O D D3 D2 C2 B2 D D2 D C2 B C D2 C B2 D A C D2 C2 B2 A C2 B3 A2 C B3 A3 O
+102 40 O D D3 D2 C2 B2 D D2 D C2 B C D2 C B2 D A C D2 C2 B2 A C2 B3 A2 C B3 A3 O
+103 40 O D D3 D2 C2 B2 D D2 D C2 B C D2 C B2 D A C D2 C2 B2 A C2 B3 A2 C B3 A3 O
+104 40 O D D3 D2 C2 B2 D D2 D C2 B C D2 C B2 D A C D2 C2 B2 A C2 B3 A2 C B3 A3 O
+105 40 O D D3 D2 C2 B2 D D2 D C2 B C D2 C B2 D A C D2 C2 B2 A C2 B3 A2 C B3 A3 O
+106 39 O D D3 D2 C2 B2 D D3 D C2 B C D2 C B2 D A C D2 C2 B3 A C2 B3 A2 C B3 A3 O
+107 39 O D D3 D2 C2 B2 D D3 D C2 B C D2 C B2 D A C D2 C2 B3 A C2 B3 A2 C B3 A3 O
+108 39 O D D3 D2 C2 B2 D D3 D C2 B C D2 C B2 D A C D2 C2 B3 A C2 B3 A2 C B3 A3 O
+109 39 O D D3 D2 C2 B2 D D3 D C2 B C D2 C B2 D A C D2 C2 B3 A C2 B3 A2 C B3 A3 O
+110 39 O D D3 D2 C2 B2 D D3 D C2 B C D2 C B2 D A C D2 C2 B3 A C2 B3 A2 C B3 A3 O
+111 38 O D D4 D2 C2 B2 D D3 D C2 B C D2 C B2 D A C D2 C2 B3 A C2 B3 A2 C2 B3 A3 O
+112 38 O D D4 D2 C2 B2 D D3 D C2 B C D2 C B2 D A C D2 C2 B3 A C2 B3 A2 C2 B3 A3 O
+113 38 O D D4 D2 C2 B2 D D3 D C2 B C D2 C B2 D A C D2 C2 B3 A C2 B3 A2 C2 B3 A3 O
+114 38 O D D4 D2 C2 B2 D D3 D C2 B C D2 C B2 D A C D2 C2 B3 A C2 B3 A2 C2 B3 A3 O
+115 38 O D D4 D2 C2 B2 D D3 D C2 B C D2 C B2 D A C D2 C2 B3 A C2 B3 A2 C2 B3 A3 O
+116 37 O D D4 D2 C2 B2 D D3 D C2 B C D2 C2 B2 D A C D2 C2 B3 A C2 B3 A3 C2 B3 A3 O
+117 37 O D D4 D2 C2 B2 D D3 D C2 B C D2 C2 B2 D A C D2 C2 B3 A C2 B3 A3 C2 B3 A3 O
+118 37 O D D4 D2 C2 B2 D D3 D C2 B C D2 C2 B2 D A C D2 C2 B3 A C2 B3 A3 C2 B3 A3 O
+119 37 O D D4 D2 C2 B2 D D3 D C2 B C D2 C2 B2 D A C D2 C2 B3 A C2 B3 A3 C2 B3 A3 O
+120 37 O D D4 D2 C2 B2 D D3 D C2 B C D2 C2 B2 D A C D2 C2 B3 A C2 B3 A3 C2 B3 A3 O
+# the hem: its underside a step darker, then the fold ridges come forward and the troughs fall back
+121 37 O C D4 C2 B2 A2 C D3 C B2 A B C2 B2 A2 C A B C2 B2 A4 B2 A6 B2 A6 O
+122 37 O B C4 B2 A2 O2 B C3 B A2 O A B2 A2 O2 B O A B2 A2 O4 A2 O6 A2 O7
+123 38 O9
+123 49 O7
+123 57 O5
+123 64 O
+123 66 O5
+123 75 O2
+123 83 O2
+# the hem swings out a little on the lit side and a pixel on the shaded side, so the shape is not a clean triangle
+111 37 O D
+112 37 O D
+113 37 O D
+114 37 O D
+115 37 O D
+116 35 O D2
+117 35 O D2
+118 35 O D2
+119 35 O D2
+120 35 O D2
+121 35 O C2
+122 35 O B2
+123 35 O3
+116 91 A O
+117 91 A O
+118 91 A O
+119 91 A O
+120 91 A O
+121 91 A O
+122 92 O
+# ---- torso under the cape: lapels, dark wine waistcoat, coat fronts
+48 48 B C2 D2 C2 B C D D D C A n2 m2 A2 C B2 A B2 A3
+49 48 B C2 D2 C2 B C D D D C A n2 m2 A2 C B2 A B2 A3
+50 48 B C2 D2 C2 B C D D D C A n2 m2 A2 C B2 A B2 A3
+51 48 B C2 D2 C2 B C D D D C A n2 m2 A2 C B2 A B2 A3
+52 48 B C2 D2 C2 B C D D D C A n2 m2 A2 C B2 A B2 A3
+53 48 B C2 D2 C2 B C D D D C A n2 m2 A2 C B2 A B2 A3
+54 48 B C2 D2 C2 B C D D D C A n2 m2 A2 C B2 A B2 A3
+55 48 B C2 D2 C2 B C D D D C A n2 m2 A2 C B2 A B2 A3
+56 48 B C2 D2 C2 B C3 D D C A n m2 A C B A B3 A B A2
+57 48 B C2 D2 C2 B C3 D D C A n m2 A C B A B3 A B A2
+58 48 B C2 D2 C2 B C3 D D C A n m2 A C B A B3 A B A2
+59 48 B C2 D2 C2 B C3 D D C A n m2 A C B A B3 A B A2
+60 48 B C2 D2 C2 B C3 D D C A n m2 A C B A B3 A B A2
+61 48 B C2 D2 C2 B C3 D D C A n m2 A C B A B3 A B A2
+62 48 B C2 D2 C2 B C3 D D C A n m2 A C B A B3 A B A2
+48 48 A11
+48 70 A7
+36 59 A n2 m5 A3
+37 59 A n2 m5 A3
+38 59 A n2 m5 A3
+39 59 A n2 m5 A3
+40 59 D A n2 m4 A C B
+41 59 D A n2 m4 A C B
+42 59 D A n2 m4 A C B
+43 59 D A n2 m4 A C B
+44 59 D A n2 m4 A C B
+45 59 D D A n2 m2 A2 C B
+46 59 D D A n2 m2 A2 C B
+47 59 D D A n2 m2 A2 C B
+38 61 q
+44 61 q
+51 62 q
+57 63 q
+42 64 g
+46 64 g
+50 64 g
+54 64 g
+58 64 g
+# ---- raised sleeve (his right arm, viewer's left): a bell sleeve, narrow at the wrist, swinging wide below
+37 37 O D2 D C B A O
+38 37 O D D D C2 B A O
+39 36 O D D D C2 B2 A O
+40 36 O D D D C2 B2 A O
+41 36 O D D2 D C B2 A2 O
+42 35 O D D2 D C2 B2 A2 O
+43 35 O D D2 D C2 B C B A2
+44 34 O D D2 D2 C2 B C B A2
+45 34 O D D2 D C3 B C B A2
+46 34 O D D2 D C3 B C B2 A2
+47 33 O D D2 D2 C2 B C B2 A2 B
+48 33 O D D2 D C3 B C B2 A2 B
+49 33 O D D2 D C3 B2 C B A2 B
+50 32 O D D2 D2 C3 B C B2 A2 B
+51 32 O D D2 D2 C3 B C B2 A2 B
+52 32 O D D D3 C3 B C B2 A2 B
+53 32 O D D D2 C4 B C B2 A2 B
+54 31 O D D2 D2 C4 B C B2 A2 B
+55 31 O D D D2 C4 B2 C B A3 B
+56 31 O D3 C5 B2 C B2 A2 B
+57 31 O C D2 C4 B3 C B A3 B
+58 32 O C2 B C3 B4 A4 B
+59 32 O B C B2 C B4 A6
+60 33 O B A B2 A B2 A7
+61 34 O14
+# ---- the standing collar wraps a real neck, and the shoulders slope down from the neck to the cape
+28 57 O D
+29 56 O D D C
+30 54 O D D D C B A
+31 52 O D D2 D C2 B A
+32 50 O D D3 D2 C2 B A
+28 70 C O
+29 69 B C B O
+30 68 A B C2 B A O
+31 68 A B C2 B2 A2 O
+32 68 A B C3 B2 A3 O
+# ---- the shoulder cape, left (lit) and right (shade): two broad folds each side
+33 48 O D D3 D2 C2 B D
+34 47 O D D3 D2 C2 B2 D
+35 46 O D D3 D2 C3 B2 D
+36 45 O D D3 D3 C3 B2 D
+37 44 O D D3 D2 C D2 C2 B2 D
+38 44 O D D2 D2 C2 D2 C2 B2 D
+39 44 O D D2 D2 C2 D C3 B2 D
+40 44 O D D2 D C3 D C3 B2 D
+41 44 O D D D2 C3 D C3 B2 C
+42 44 O D D D C3 B D C2 B3 C
+43 44 O C D2 C3 B D C2 B3 C
+44 44 O C D C3 B2 D C B3 A C
+45 44 O C2 B3 A C2 B3 A2 B
+46 44 O B2 A3 B2 A3 B A2 B
+47 44 O A B A3 B A3 B A3 B
+33 70 D C4 B3 A2 O
+34 70 D C4 B3 A3 O
+35 70 D C4 B4 A3 O
+36 70 D C4 B4 A4 O
+37 70 D C3 B2 C B3 A4 O
+38 70 C3 B3 C B2 A5 O
+39 70 C3 B3 C B2 A5 O
+40 70 C2 B3 A C B3 A4 O
+41 70 C2 B3 A C B3 A4 O
+42 70 C B4 A C B3 A4 O
+43 70 C B3 A2 C B2 A5 O
+44 70 C B3 A2 B3 A5 O
+45 70 B4 A2 B2 A6 O
+46 70 B A B2 A2 B A6 O
+47 70 A B A3 B A3 B A O
+# ---- belt with a brass buckle
+63 47 O q2 n15 m15 A O
+64 47 O n17 m15 A O
+65 47 O m17 A15 A O
+62 62 q g Y g q
+63 62 g Y m g G
+64 62 g m3 G
+65 62 G g m G q
+66 62 q G3 A
+# ---- jars of collected words hanging from the belt: teal, rose, sun, lilac
+66 51 A2
+67 50 O d c O
+68 49 O W2 w2 O
+69 49 O X x v U O
+70 49 O x v2 U O
+71 49 O v2 u U O
+72 49 O u2 U2 O
+73 50 O4
+66 57 A2
+67 57 A2
+68 56 O d c O
+69 55 O W2 w2 O
+70 55 O X R r e O
+71 55 O R r2 e O
+72 55 O r2 p e O
+73 55 O p2 e2 O
+74 56 O4
+66 69 A2
+67 68 O d c O
+68 67 O W2 w2 O
+69 67 O X Y g q O
+70 67 O Y g2 q O
+71 67 O g2 G q O
+72 67 O G2 q2 O
+73 68 O4
+66 74 A2
+67 74 A2
+68 73 O d c O
+69 72 O W2 w2 O
+70 72 O X R L V O
+71 72 O R L2 V O
+72 72 O L2 l V O
+73 72 O l2 V2 O
+74 73 O4
+# ---- his left arm hanging (viewer's right), cuff and hand
+48 76 A C B2 A2 O
+49 76 A C B3 A2 O
+50 76 A C2 B3 A2 O
+51 76 A C2 B3 A2 O
+52 76 A C2 B3 A2 O
+53 76 A C2 B3 A2 O
+54 76 A C D B2 A B A O
+55 76 A C D B2 A B A O
+56 76 A C D B2 A B A O
+57 76 A C D B2 A B A O
+58 76 A C2 B3 A B A O
+59 76 A C2 B3 A B A O
+60 76 A C2 B3 A B A O
+61 76 A C2 B3 A B A O
+62 76 A C3 B3 A3 O
+63 76 A D C2 B4 A2 O
+64 76 D D2 D C2 B2 A2 O
+65 76 A B3 A5 O
+66 77 O W3 w O
+67 77 O t s2 r O
+68 77 O t s2 r e O
+69 77 O t s r2 e O
+70 77 O s r s r e O
+71 78 O5
+# ---- head: grey hair swept back off a high forehead, wire spectacles, small nose; the neck below
+13 56 .5 O6
+14 56 .3 O2 k4 j2 i O2
+15 56 .2 O k5 j4 i2 O
+16 56 . O k3 j6 i3 h O
+17 56 . O k j2 t5 s3 i h O
+18 56 . O j2 t5 s4 h2 O
+19 56 . O j t5 s5 r h O
+20 56 . O j t i3 t s h3 s r h O
+21 56 . O j w W A w3 W A w2 r h O
+22 56 . O j t4 s r s4 r h O
+23 56 . O r t4 s r s4 r e O
+24 56 . O r t4 s e s4 r e O
+25 56 . O r t3 s7 r e O
+26 56 .2 O t2 s r e2 r s2 r e O
+27 56 .2 O t s7 r2 e O
+28 56 .3 O t s6 r e O
+29 56 .4 O s3 r2 e2 O
+30 56 .5 A e5 A
+31 56 .5 A s2 r2 e A
+32 56 .5 A t s r2 e A
+# ---- shirt collar and cravat; shadow under the chin round it
+32 60 A
+33 59 A
+33 68 A2
+34 59 A
+34 68 A2
+35 59 A2
+35 67 A3
+33 60 W X s r2 e W w
+34 60 w W X W2 w2 A
+35 61 w X W2 w2
+36 62 W X W w
+37 62 w X W w
+38 63 X W w
+39 63 W2 w
+40 63 W w
+41 64 w
+# ---- the white quill, held up in his right hand
+6 31 O
+7 30 O X O
+8 29 O X k W O
+9 29 O X2 k W O
+10 29 O X2 k W w O
+11 29 O X3 k W w O
+12 29 O X3 k W w2 O
+13 29 O X3 k W w2 O
+14 30 O X3 k W2 w O
+15 30 O X3 k W2 w O
+16 30 O W X2 k W w2 O
+17 31 O X3 k W w2 O
+18 31 O X3 k W w2 O
+19 32 O X3 k W w O
+20 32 O X3 k W w O
+21 33 O X2 k W w O
+22 34 O X2 k W w O
+23 34 O X2 k W w O
+24 35 O X2 k w O
+25 36 O X k w O
+26 37 O k w O
+27 38 O k O
+28 38 O k O
+29 39 O k O
+30 38 O t k s O
+31 37 O t2 s2 r O
+32 37 O t s r s r s O
+33 37 O s2 r s r e O
+34 37 O s r4 e O
+35 38 O r2 e2 O
+36 37 O X W3 w O
+# ---- paper labels pinned to the coat (each with its pin and a small cast shade)
+49 51 P
+50 52 X W w
+51 52 W E w
+52 53 A3
+53 71 P
+54 72 W w j
+55 72 w E j
+56 73 A3
+85 49 P
+86 50 X W w
+87 50 W E w
+88 51 A3
+97 74 P
+98 75 W w j
+99 75 w E j
+100 76 A3
+109 53 P
+110 54 X W w
+111 54 W E w
+112 55 A3
+# ---- glints of light blue where the top-left light catches the coat: the shoulder slope, the cape, the sleeve top, the hip folds
+29 58 H
+30 56 H
+31 54 H
+32 52 H
+33 50 H2
+34 49 H
+35 48 H
+37 38 H2
+38 39 H
+66 49 H
+67 49 H
+68 49 H
+69 49 H
+70 49 H
+71 48 H
+72 48 H
+73 48 H
+74 48 H
+75 48 H
+76 47 H
+77 47 H
+66 56 H
+67 56 H
+68 56 H
+69 56 H
+70 56 H
+71 55 H
+72 55 H
+# ================= ACT 1 CHANGES =================
+KEY a=#c7dcd0 b=#9babb2 f=#7f708a o=#625565 M=#905ea9 N=#a884f3
+# ---- the hood sits close on the skull: a seam down the crown, a rolled brim over the brow; lit from the top left
+KEY y=#ffffff z=#c7dcd0 Q=#9babb2 S=#7f708a
+8 52 ..........OOOOO...........
+9 52 ........OODHDCBOO.........
+10 52 ......OODHDDDCCBAOO.......
+11 52 .....ODHDDDDCBCCBBAO......
+12 52 ....ODHDDDCCCBCCBBAAO.....
+13 52 ...ODHDHDDDDCCCCCBBAAO....
+14 52 ...OHDCAAAAAAAAAAABBAO....
+# ---- inside the hood: ashen face in shadow, brows in a scowl, eyes glowing gold, the evil grin (hood sides 2 px each)
+15 52 ...OHDAzyzQAzyQSQSACAO....
+16 52 ...OHDAAoooooooooAACAO....
+17 52 ...OHDAoooooooooooACAO....
+18 52 ...ODDAoOoooooooOoACAO....
+19 52 ...ODDAooOOofoOOooACAO....
+20 52 ...ODDAogYXofoXYgoABAO....
+21 52 ...ODDAooGgofogGooABAO....
+22 52 ...ODCAfbbfobofffoABAO....
+23 52 ...ODCAfabbbbobffoABAO....
+24 52 ...ODCAOabbbbbbffOABAO....
+25 52 ..OHDCAfOXXWXWXXOoACBAO...
+26 52 ..ODDCAfbOXAAAXOfoABBAO...
+# ---- below the jaw the hood falls in folds onto the shoulders: lit ridges left, shaded ridges right
+27 52 .ODHDCAofbOOOOOffoABCBAO..
+28 52 ODHDBDCAfbbfffooAABCBACAO.
+29 51 O D H D B D D C B A A f f o o o A A B C B A C B A A O
+30 50 O D H D C B D D D B A A A o o o A A A B C C B A C B A A O
+31 49 O D H D C B D H D C B D B A A o A A B C B C C B A C B A A A O
+32 48 O D H D C B D H D C B D C B A b f o A B C B C B A C B A C B A A O
+# ---- no hem on the hood: its folds run on into the cape's folds, its front edge into the lapel shadow (one cloth)
+33 48 O D H C D H D C B B D A
+33 70 D C B C C B A C B A O
+34 51 C
+35 51 C
+34 72 B
+35 72 B
+34 76 A
+35 76 A
+# ---- his hair stands up in tufts out from under the brim, white in his anger (keys y z Q S)
+11 59 O
+12 59 O y O
+13 59 O y z O
+14 59 O y z Q
+10 64 O
+11 63 O y O
+12 63 O y z O
+13 63 O y z Q O
+14 63 y y z Q
+12 68 O
+13 67 O z O
+14 67 z Q S
+16 58 y z
+17 58 z
+16 69 Q z
+17 70 Q
+# ---- the shirt collar under the chin stays white
+33 60 W X b f2 o W w
+# ---- ashen hands
+30 38 O a l b O
+31 37 O a2 b2 f O
+32 37 O a b f b f b O
+33 37 O b2 f b f o O
+34 37 O b f4 o O
+35 38 O f2 o2 O
+67 77 O a b2 f O
+68 77 O a b2 f o O
+69 77 O a b f2 o O
+70 77 O b f b f o O
+# ---- the quill turns ink-black; its tip glows
+3 31 g
+4 30 g Y g
+5 30 Y X Y
+6 30 O Y O
+7 30 O Y O
+8 29 O V l A O
+9 29 O V2 l A O
+10 29 O V2 l A2 O
+11 29 O V3 l A2 O
+12 29 O V3 l A3 O
+13 29 O V3 l A3 O
+14 30 O V3 l A3 O
+15 30 O V3 l A3 O
+16 30 O A V2 l A3 O
+17 31 O V3 l A3 O
+18 31 O V3 l A3 O
+19 32 O V3 l A2 O
+20 32 O V3 l A2 O
+21 33 O V2 l A2 O
+22 34 O V2 l A2 O
+23 34 O V2 l A2 O
+24 35 O V2 l A O
+25 36 O V l A O
+26 37 O l A O
+27 38 O l O
+28 38 O l O
+29 39 O l O
+1 28 g
+2 35 Y
+6 26 g
+# ---- ink pours from both sleeves
+62 35 A V2 A
+63 35 A V l A
+64 36 A V A
+65 36 A V A
+66 36 A l A
+67 36 A V A
+68 37 V A
+69 37 V A
+70 37 A V
+71 37 V
+72 37 A
+74 37 V
+75 37 A
+62 41 A V A
+63 41 A V A
+64 42 V A
+65 42 l A
+66 42 V
+67 42 A
+69 42 V
+62 44 A V2 A
+63 44 A V l A
+64 44 A V2 A
+65 45 V A
+66 45 V A
+67 45 l A
+68 45 V
+69 45 A
+71 44 V
+66 83 A V A
+67 83 A V A
+68 84 V A
+69 84 V A
+70 84 l A
+71 84 V A
+72 84 V A
+73 85 V A
+74 85 V
+75 85 V A
+76 85 A V
+77 86 V
+78 86 A
+80 86 V
+81 86 A
+# ---- the jars blaze, light spilling on the coat
+69 49 O X2 x U O
+70 49 O X x v U O
+71 49 O x2 v U O
+70 55 O X2 R e O
+71 55 O X R r e O
+69 67 O X2 Y q O
+70 67 O X Y g q O
+71 67 O Y2 g q O
+70 72 O X2 R V O
+71 72 O X R L V O
+68 47 u
+70 47 x
+72 48 U
+74 50 U x U
+75 51 U
+69 61 p
+71 61 R
+73 61 p
+75 57 r p
+70 66 g
+72 66 G
+74 68 g Y g
+75 69 G
+72 78 L
+74 78 l
+75 74 R L
+65 48 x
+64 52 R
+64 70 Y
+66 76 R
+# ---- letters torn loose, swirling round him (each with a faint trail)
+# ---- fog rolls off his hem: uneven billows drawn as a picture, x16..111 in groups of 8 ('|' is only a divider)
+110 16 ........|........|........|........|.N.N....|........|........|........|........|........|........|........
+111 16 ........|........|........|......N.|NRNNMN..|........|........|..N.N.N.|........|........|........|........
+112 16 ........|........|........|....N.NR|NNMMMMN.|N.......|........|.N.NRNN.|N.......|........|........|........
+113 16 ........|........|........|...NNRNN|MMMMMMMV|MN......|.......N|NRNNMMMN|MN.N....|........|........|........
+114 16 ........|......N.|N.N.....|..NNNMMM|MMMMMVVM|VMM.....|......NR|NNMMMMMM|MMMN.N..|........|........|........
+115 16 ........|...N.NRN|NNM.N...|.NNMMMMM|MMMVMMVV|VVMMN...|.....NNM|MMMMMVMM|MMMMVN..|........|........|........
+116 16 ........|..NRNNMM|MMMMNM.N|NNMMMMMM|MMVMMVVV|VVMNNRNM|MNNMMMMM|MMMVMMMM|MMMVVMN.|........|........|........
+117 16 ........|.NNNMMMM|MMMMMMMV|MMMMVMMM|MVVMVVVV|VMMMMMMM|MMMVMMMM|MMVVMMMV|VMMVVMNN|RNN.N...|........|........
+118 16 ........|NNMMMMMV|MMMMMVMV|VMMMVVMM|VVVMVVAV|VVMMVMMM|MMVVMMMV|MVVVMMVV|VVMVVMMM|NNNMN.N.|........|........
+119 16 .N.NNRNN|NMMMMVVV|MMMVVVVV|VMMVVVVM|VVVVVAVV|VVVMVVMM|MVVVMMVV|VVAVVMVV|VVVVVVMM|MMMMMNNN|.N.N....|........
+120 16 NNNMMMMM|MMVMVVVA|VVMVVVAV|VVVVVAVV|AVVVAAVA|VVVVVVVM|VVVAVVVV|VAAVVVVV|AVVVVVVM|MMMMVMMM|NNRNNMN.|N.N.....
+121 16 MMMMMMVV|VVVVAVVA|AVVVAVAA|VAVVAAAV|AAVAAAVA|AVVAVVVV|VAVAAVVA|AAAVVAVV|VAAVVVVV|VMMVVVMM|MMMMMMMN|NMN.N...
+122 16 MVVVVVAA|VAVAAAAA|AAVAAAAA|AAAAVAAA|AAAAAAAA|AAAAAVAA|AAAAAAVA|AAAAAAAA|AAAVAAAA|VVVAVVVV|VVMVVMMM|MMMNM.N.
+123 16 VAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAAAAAAA|AAVAAAAA|AAVVAVVV|VVMVM.M.
+106 41 M
+105 42 N
+104 41 . N
+108 86 M
+107 85 N
+106 86 N
+# ---- a violet glow rims his whole shape (placed by hand 1 px outside the outline, rows given in final picture rows)
+OFFSET 0 0
+17 28 M
+18 29 N
+19 29 M
+20 29 N
+21 30 M
+22 30 N
+23 31 M
+24 31 N
+27 33 M
+28 34 N
+29 35 M
+30 36 N
+31 37 M
+32 37 N
+33 38 M
+34 37 N
+35 36 M
+36 36 N
+37 36 M
+38 36 N
+38 82 N
+39 37 M
+39 83 M
+40 36 N
+40 84 N
+41 36 M
+41 85 M
+42 36 N
+42 85 N
+43 35 M
+43 85 M
+44 35 N
+44 85 N
+45 35 M
+45 85 M
+46 34 N
+46 85 N
+47 34 M
+47 85 M
+48 33 N
+48 85 N
+49 33 M
+49 85 M
+50 33 N
+50 84 N
+51 32 M
+51 82 M
+52 32 N
+52 83 N
+53 32 M
+53 84 M
+54 31 N
+54 85 N
+55 31 M
+55 85 M
+56 31 N
+56 85 N
+57 31 M
+57 85 M
+58 30 N
+58 85 N
+59 30 M
+59 85 M
+60 30 N
+60 85 N
+61 30 M
+61 85 M
+62 31 N
+62 86 N
+63 31 M
+63 86 M
+64 32 N
+64 86 N
+65 33 M
+65 86 M
+66 87 N
+67 87 M
+68 87 N
+73 46 M
+75 45 N
+75 83 N
+76 45 M
+76 83 M
+77 45 N
+77 83 N
+78 45 M
+78 83 M
+79 45 N
+79 83 N
+80 44 M
+80 84 M
+81 44 N
+81 84 N
+82 44 M
+82 84 M
+83 43 N
+83 84 N
+84 43 M
+85 43 N
+85 85 N
+86 43 M
+86 85 M
+87 43 N
+87 85 N
+88 43 M
+88 87 M
+89 43 N
+89 87 N
+90 42 M
+90 87 M
+91 42 N
+91 86 N
+92 42 M
+92 86 M
+93 42 N
+93 86 N
+94 42 M
+94 86 M
+95 41 N
+95 87 N
+96 41 M
+96 89 M
+97 41 N
+97 89 N
+98 41 M
+98 90 M
+99 41 N
+99 90 N
+100 40 M
+100 91 M
+101 40 N
+101 91 N
+102 40 M
+102 92 M
+103 40 N
+103 92 N
+104 40 M
+104 92 M
+105 38 N
+105 92 N
+106 37 M
+106 92 M
+107 37 N
+107 89 N
+108 36 M
+108 89 M
+109 36 N
+109 89 N
+110 35 M
+110 90 M
+111 35 N
+111 90 N
+112 34 M
+112 90 M
+113 34 N
+113 90 N
+28 32 M
+32 35 M
+36 34 M
+40 34 M
+40 86 M
+44 33 M
+44 87 M
+48 31 M
+48 87 M
+52 30 M
+52 85 M
+56 29 M
+56 87 M
+60 28 M
+60 87 M
+64 30 M
+64 88 M
+76 43 M
+80 42 M
+84 41 M
+88 41 M
+88 89 M
+92 40 M
+92 88 M
+96 39 M
+96 91 M
+100 38 M
+100 93 M
+104 38 M
+104 94 M
+108 34 M
+108 91 M
+# ---- the glow round the close hood and its draped folds (typed by hand, picture rows)
+11 62 N M N M N
+12 60 N M
+12 67 M N
+13 58 N M
+13 69 M N
+14 57 N
+14 71 N
+15 56 M
+15 72 M
+16 55 N
+16 73 N
+17 54 M
+17 74 M
+18 54 N
+18 74 N
+19 54 M
+19 74 M
+20 54 N
+20 74 N
+21 54 M
+21 74 M
+22 54 N
+22 74 N
+23 54 M
+23 74 M
+24 54 N
+24 74 N
+25 54 M
+25 74 M
+26 54 N
+26 74 N
+27 54 M
+27 74 M
+28 54 N
+28 74 N
+29 53 M
+29 75 M
+30 53 N
+30 75 N
+31 52 M
+31 76 M
+32 51 N
+32 77 N
+33 50 M
+33 78 M
+34 49 N
+34 79 N
+35 48 M
+35 80 M
+36 47 N
+36 81 N
+37 47 M
+37 81 M
+16 53 M
+16 75 M
+24 52 M
+24 76 M
+32 49 M
+32 79 M
+25 32 M
+26 33 N
+OFFSET 0 4
+# Overlay on plans/wc_act1.hp (typed by hand). Act 1 idle, frame 4: the coat swings a pixel left, the drops are gone and
+# the beads are about to fall, the rose and lilac jars brighten, the letters come back a pixel, new sparks at the tip.
+# DROP letters torn loose
+OFFSET 0 4
+KEY M=#905ea9 N=#a884f3 X=#ffffff R=#eaaded L=#a884f3 x=#8ff8e2 Y=#fbff86 V=#6b3e75 A=#45293f O=#2e222f D=#4d65b4 r=#ed8099 g=#f9c22b
+# ---- the letters, a pixel up or a pixel down (on their way back)
+OFFSET 0 3
+40 20 x
+41 20 x . x
+42 20 x2
+43 20 x . x
+42 23 M . N
+44 25 M
+95 18 Y3
+96 19 Y
+97 19 Y
+96 16 M
+94 14 N
+50 104 R2
+51 104 R . R
+52 104 R . R
+49 108 N
+47 110 M
+78 103 L
+79 102 L . L
+80 102 L . L
+81 103 L
+82 106 M
+84 108 N
+OFFSET 0 5
+70 22 R . R
+71 22 R . R
+72 22 R3
+71 26 M . M
+69 28 N
+20 33 L
+21 33 L
+22 33 L3
+21 37 M
+19 39 N
+25 102 x
+26 102 x . x
+27 103 x
+24 98 M
+22 96 N
+12 94 X3
+13 95 X
+14 95 X
+13 90 M
+OFFSET 0 4
+# ---- the coat's lower half swings a pixel left: left edge steps out, right edge steps in (the cape glow follows)
+106 38 O D
+107 38 O D
+108 38 O D
+109 38 O D
+110 38 O D
+111 36 O D
+112 36 O D
+113 36 O D
+114 36 O D
+115 36 O D
+106 88 O M _
+107 88 O N _
+108 88 O M _
+109 88 O N _
+110 88 O _
+111 89 O _
+112 89 O _
+113 89 O _
+114 89 O _
+115 89 O _
+116 91 O _
+# ---- the ink: the old drops have gone; at the end of each stream a long bead is about to break off
+74 37 V
+75 37 A
+73 37 V
+69 42 _
+80 86 V
+81 86 A
+79 86 V
+# ---- the rose and lilac jars brighten inside
+73 56 r2
+73 73 L2
+# ---- new sparks at the quill tip
+1 28 _
+2 35 _
+6 26 _
+1 29 g
+5 35 Y
+7 27 g
+# ---- the fog puffs on the other side
+113 31 N
+118 94 N

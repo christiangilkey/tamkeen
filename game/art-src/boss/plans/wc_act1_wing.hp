@@ -1,0 +1,45 @@
+# Overlay part (typed by hand): the right side of his coat flung out like a wing, its wine lining showing at the hem.
+OFFSET 0 4
+KEY O=#2e222f n=#9e4539 m=#7a3045 q=#cd683d A=#45293f B=#323353 C=#484a77 N=#a884f3 M=#905ea9 V=#6b3e75 R=#eaaded
+72 86 O A O
+73 86 O A O
+74 86 O B A O
+75 86 O B A O
+76 86 O B2 A O
+77 86 O B2 A O
+78 86 O C B2 A O
+79 86 O C B2 A O
+80 86 O C B3 A2 O
+81 86 O C B3 A2 O
+82 86 O C2 B3 A2 O
+83 86 O C2 B3 A2 O
+84 86 O C2 B4 A2 O
+85 86 O C2 B4 A2 O
+86 86 O C2 B4 A3 O
+87 86 O C2 B4 A3 O
+88 86 O C3 B4 A3 O
+89 86 O C3 B4 A3 O
+90 86 O C3 B5 A3 O
+91 86 O C3 B5 A3 O
+92 86 O C3 B5 A4 O
+93 86 O C3 B5 A4 O
+94 87 O C3 B6 A4 O
+95 87 O C3 B6 A4 O
+96 87 O C3 B6 A4 m O
+97 87 O C3 B6 A4 m O
+98 88 O C3 B6 A3 m2 O
+99 88 O C3 B6 A3 m2 O
+100 88 O C3 B6 A3 m2 n O
+101 88 O C3 B6 A3 m2 n O
+102 89 O C2 B6 A3 m2 n2 O
+103 89 O C2 B6 A3 m2 n2 O
+104 90 O C2 B5 A3 m3 n2 O
+105 90 O C2 B5 A3 m3 n2 O
+106 91 O C B5 A2 m3 n2 q O
+107 92 O B5 A2 m3 n2 q O
+108 93 O B4 A2 m3 n3 q O
+109 95 O B A2 m3 n3 q O
+110 96 O A2 m3 n3 q O
+111 98 O m2 n3 q O
+112 100 O m n2 q O
+113 102 O3
