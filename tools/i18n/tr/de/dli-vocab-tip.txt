@@ -1,0 +1,9 @@
+# Tips for DLI students on taking words from their units (prototype dli_vocab_tip; web/js/components/dlitips.js).
+d8589fee	Vokabeln aus den DLI-Einheiten holen
+c33581b0	Dein DLI Basic Course ist unter Wörter, Einheit für Einheit. Öffne die Einheit, bei der du bist, und nimm dir dort ihre Wörter.
+83e955ef	DLI Basic Course unter Wörter öffnen
+d4ec962d	Wörter aus einer Einheit nehmen
+6d3bbd06	Wähle die Einheit, bei der du bist.
+3aa1bbc8	Kennst du ein Wort schon? Tippe auf „Kann ich nicht“, um es auf „Kann ich“ umzustellen. Tamkeen behandelt es dann überall als bekannt.
+c10269de	Oder tippe auf „Hinzufügen“, um nur dieses Wort in einen Ordner mit dem Namen der Einheit zu legen. Diesen Ordner kannst du unter Vokabeln auswählen.
+a10a9814	(So verbringst du keine Zeit mit Wörtern, die du schon kennst, und bekommst dasselbe Wort nicht doppelt aus anderen Listen.)

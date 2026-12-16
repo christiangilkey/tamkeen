@@ -1,0 +1,9 @@
+# Tips for DLI students on taking words from their units (prototype dli_vocab_tip; web/js/components/dlitips.js).
+d8589fee	DLI ユニットの単語を取る
+c33581b0	DLI Basic Course は「単語」にユニットごとにあります。今のユニットを開いて、そこから単語を取りましょう。
+83e955ef	「単語」で DLI Basic Course を開く
+d4ec962d	ユニットから単語を取る
+6d3bbd06	今のユニットを選びます。
+3aa1bbc8	もう知っている単語は、「知らない」をタップして「知っている」に切り替えます。Tamkeen はその単語をどこでも知っている単語として扱います。
+c10269de	または「追加」をタップすると、その単語だけがユニット名のフォルダーに入ります。そのフォルダーは「単語帳」で選べます。
+a10a9814	（すでに知っている単語に時間を使わず、ほかのリストから同じ単語が二度来ないようにするためです。）

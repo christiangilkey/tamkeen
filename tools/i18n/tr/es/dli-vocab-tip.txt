@@ -1,0 +1,9 @@
+# Tips for DLI students on taking words from their units (prototype dli_vocab_tip; web/js/components/dlitips.js).
+d8589fee	Saca el vocabulario de las unidades DLI
+c33581b0	Tu DLI Basic Course está en Palabras, unidad por unidad. Abre la unidad en la que vas y toma sus palabras de ahí.
+83e955ef	Abrir el DLI Basic Course en Palabras
+d4ec962d	Tomar palabras de una unidad
+6d3bbd06	Elige la unidad en la que vas.
+3aa1bbc8	¿Ya sabes una palabra? Toca «No la sé» para cambiarla a «La sé». Tamkeen la tratará como sabida en todas partes.
+c10269de	O toca «Añadir» para poner solo esa palabra en una carpeta con el nombre de la unidad. Puedes elegir esa carpeta en Vocabulario.
+a10a9814	(Así no pierdes tiempo con palabras que ya sabes, ni te llega la misma palabra dos veces desde otras listas.)

@@ -8000,6 +8000,46 @@
   "f": "web/js/components/dubtip.js"
  },
  {
+  "id": "d8589fee",
+  "k": "Get DLI Units Vocab",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
+  "id": "c33581b0",
+  "k": "Your DLI Basic Course is in Words, unit by unit. Open the unit you're on and take its words from there.",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
+  "id": "83e955ef",
+  "k": "Open the DLI Basic Course in Words",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
+  "id": "d4ec962d",
+  "k": "Taking words from a unit",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
+  "id": "6d3bbd06",
+  "k": "Pick the unit you're on.",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
+  "id": "3aa1bbc8",
+  "k": "Already know a word? Tap Not known to switch it to Known. Tamkeen then treats it as known everywhere.",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
+  "id": "c10269de",
+  "k": "Or tap Add to put just that word in a folder named after the unit. You can pick that folder in Vocab.",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
+  "id": "a10a9814",
+  "k": "(This keeps you from spending time on words you already know, and from getting the same word twice from other lists.)",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
   "id": "3aa8bce4",
   "k": "Hear it in {0}",
   "f": "web/js/components/dubtip.js"

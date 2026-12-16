@@ -1,0 +1,9 @@
+# Tips for DLI students on taking words from their units (prototype dli_vocab_tip; web/js/components/dlitips.js).
+d8589fee	Treu el vocabulari de les unitats DLI
+c33581b0	El teu DLI Basic Course és a Paraules, unitat per unitat. Obre la unitat on ets i agafa'n les paraules d'allà.
+83e955ef	Obre el DLI Basic Course a Paraules
+d4ec962d	Agafar paraules d'una unitat
+6d3bbd06	Tria la unitat on ets.
+3aa1bbc8	Ja saps una paraula? Toca «No la sé» per canviar-la a «La sé». Tamkeen la tractarà com a sabuda a tot arreu.
+c10269de	O toca «Afegeix» per posar només aquesta paraula en una carpeta amb el nom de la unitat. Pots triar aquesta carpeta a Vocabulari.
+a10a9814	(Així no perds temps amb paraules que ja saps, ni t'arriba la mateixa paraula dues vegades d'altres llistes.)

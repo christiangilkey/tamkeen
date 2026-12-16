@@ -1,0 +1,9 @@
+# Tips for DLI students on taking words from their units (prototype dli_vocab_tip; web/js/components/dlitips.js).
+d8589fee	Obtenir le vocabulaire des unités DLI
+c33581b0	Votre DLI Basic Course est dans Mots, unité par unité. Ouvrez l'unité où vous en êtes et prenez-y ses mots.
+83e955ef	Ouvrir le DLI Basic Course dans Mots
+d4ec962d	Prendre les mots d'une unité
+6d3bbd06	Choisissez l'unité où vous en êtes.
+3aa1bbc8	Vous connaissez déjà un mot ? Touchez « Je ne connais pas » pour le passer à « Je connais ». Tamkeen le considère alors comme connu partout.
+c10269de	Ou touchez « Ajouter » pour mettre ce mot seul dans un dossier au nom de l'unité. Vous pouvez choisir ce dossier dans Vocabulaire.
+a10a9814	(Ainsi, vous ne passez pas de temps sur des mots que vous connaissez déjà, et vous ne recevez pas deux fois le même mot depuis d'autres listes.)

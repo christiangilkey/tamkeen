@@ -1,0 +1,9 @@
+# Tips for DLI students on taking words from their units (prototype dli_vocab_tip; web/js/components/dlitips.js).
+d8589fee	获取 DLI 单元词汇
+c33581b0	你的 DLI Basic Course 在“单词”里，按单元排列。打开你正在学的单元，从那里获取单词。
+83e955ef	在“单词”中打开 DLI Basic Course
+d4ec962d	从单元中获取单词
+6d3bbd06	选择你正在学的单元。
+3aa1bbc8	已经认识某个词？点“未掌握”把它切换为“已掌握”。之后 Tamkeen 在所有地方都会把它当作已掌握的词。
+c10269de	或者点“添加”，只把这个词放进以该单元命名的文件夹。你可以在“词汇”中选择这个文件夹。
+a10a9814	（这样你就不会在已经认识的词上花时间，也不会从其他列表重复收到同一个词。）

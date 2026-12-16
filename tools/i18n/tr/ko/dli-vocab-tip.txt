@@ -1,0 +1,9 @@
+# Tips for DLI students on taking words from their units (prototype dli_vocab_tip; web/js/components/dlitips.js).
+d8589fee	DLI 유닛 단어 가져오기
+c33581b0	DLI Basic Course는 '단어'에 유닛별로 있어요. 지금 하고 있는 유닛을 열고 거기서 단어를 가져오세요.
+83e955ef	'단어'에서 DLI Basic Course 열기
+d4ec962d	유닛에서 단어 가져오기
+6d3bbd06	지금 하고 있는 유닛을 고르세요.
+3aa1bbc8	이미 아는 단어인가요? '몰라요'를 눌러 '알아요'로 바꾸세요. 그러면 Tamkeen이 어디서나 아는 단어로 다뤄요.
+c10269de	또는 '추가'를 누르면 그 단어만 유닛 이름의 폴더에 들어가요. 그 폴더는 '단어장'에서 고를 수 있어요.
+a10a9814	(이미 아는 단어에 시간을 쓰지 않고, 다른 목록에서 같은 단어가 두 번 오지 않게 하려는 거예요.)

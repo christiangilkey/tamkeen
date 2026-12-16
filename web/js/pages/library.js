@@ -27,6 +27,7 @@ import { grammarFor, grammarIndex, grammarPanel } from "../components/grammarpan
 import { VARIETY_KEY, basicsId, dialectsOnly, dliCourseId, varietiesOffered, varietyChoice } from "../coursedata.js";
 import { dliPanel, dliShown } from "../components/dlipanel.js";
 import { deckSource, dliWordsFor } from "../dliwords.js";
+import { wordsTip } from "../components/dlitips.js";
 import { conversePanel } from "../components/conversepanel.js";
 import { importFiles as importLessonFiles, lessonPanel } from "../components/lessonpanel.js";
 import { FOLDERS_EVENT, fileDrag, filesHead, moveTo, openMoveSheet, readFolders } from "../components/myfiles.js";
@@ -368,6 +369,7 @@ export async function render(view, { feedId: routeFeed, query }) {
             <span>Dialect</span>
             <select id="variety-pick" aria-label="Which Arabic to learn"></select>
           </label>
+          <div id="dli-words-tip"></div>
           <div class="vocab-tabs" role="tablist" id="course-tabs" hidden>
             <button type="button" role="tab" data-tab="basics" hidden>${icon("learn", 18)} <span class="words-label">Frequency words</span></button>
             <button type="button" role="tab" data-tab="grammar" hidden>${icon("book", 18)} <span>Grammar</span></button>
@@ -1899,6 +1901,12 @@ export async function render(view, { feedId: routeFeed, query }) {
     $("#course-variety").hidden = false;
     let kept = null; // (nothing chosen yet in this visit: the first deck)
     try { kept = sessionStorage.getItem(DLI_PICK); } catch { /* storage off */ }
+    // (a list asked for by the address, ?list=dli:ar-basic: Vocab's DLI tip, components/dlitips.js)
+    const asked = query.get("list");
+    if (asked && [...pick.options].some((o) => o.value === asked)) {
+      kept = asked;
+      try { sessionStorage.setItem(DLI_PICK, asked); } catch { /* storage off */ }
+    }
     const valid = kept !== null && [...pick.options].some((o) => o.value === kept);
     const choose = (value) => {
       const id = value.startsWith("dli:") ? value.slice(4) : null;
@@ -1909,6 +1917,7 @@ export async function render(view, { feedId: routeFeed, query }) {
         variety = varietyChoice(offered, offered.some((v) => v.id === value) ? value : was);
       }
       pick.value = dliPick ? `dli:${dliPick.id}` : (offered.length ? variety : "");
+      wordsTip($("#dli-words-tip"), dliPick); // (prototype dli_vocab_tip: how a unit's words are taken, on the Basic Course)
     };
     choose(valid ? kept : `dli:${dliWords.decks[0].id}`);
     pick.onchange = () => {

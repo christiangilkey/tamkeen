@@ -5716,3 +5716,26 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .lore-dots i:nth-child(3) { animation-delay: .4s; }
 @keyframes lore-dot { 0%, 30%, 100% { transform: translateY(0); } 15% { transform: translateY(-.35em); } }
 @media (prefers-reduced-motion: reduce) { .lore-dots i { animation: none; } .lore-over, .lore-line { transition: none; } }
+
+/* Tips for DLI students on taking words from their units (prototype dli_vocab_tip: web/js/components/dlitips.js). One
+   quiet object with its own × on the page itself (never inside another box): Vocab's above the reviewer, Words' under
+   the list picker. */
+.dli-tip { border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); padding: var(--s-4) var(--s-4) var(--s-12) var(--s-12); margin-block: 0 var(--s-16); }
+.dli-tip.folded { padding-block-end: var(--s-4); }
+.dli-tip-words { max-width: 640px; margin-inline: auto; margin-block: var(--s-8) var(--s-16); }
+.dli-tip .dt-head { display: flex; align-items: center; gap: var(--s-8); min-height: 44px; }
+.dli-tip .dt-title { margin: 0; font-size: var(--fs-16); font-weight: 600; line-height: var(--lh-head); color: var(--ink); white-space: normal; text-align: start; }
+.dli-tip .dt-toggle { flex: 1; min-width: 0; justify-content: flex-start; padding: var(--s-8) 0; border: 0; background: transparent; min-height: 44px; }
+.dli-tip .dt-toggle:hover:not(:disabled) { background: transparent; }
+.dli-tip .dt-caret { display: inline-flex; color: var(--ink-2); transform: rotate(90deg); transition: transform var(--t-quick) var(--ease-out); }
+.dli-tip.folded .dt-caret { transform: none; }
+[dir="rtl"] .dli-tip.folded .dt-caret { transform: scaleX(-1); }
+.dli-tip-words .dt-title { flex: 1; min-width: 0; }
+.dli-tip .dt-x { flex: none; width: 44px; height: 44px; min-width: 0; padding: 0; border: 0; color: var(--ink-2); }
+.dli-tip .dt-body, .dli-tip .dt-steps, .dli-tip .dt-why { padding-inline-end: var(--s-12); }
+.dli-tip p, .dli-tip ul { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
+.dli-tip .dt-body p { margin-block-end: var(--s-8); }
+.dli-tip .dt-steps { padding-inline-start: var(--s-16); display: grid; gap: var(--s-4); margin-block-end: var(--s-8); }
+.dli-tip .dt-link { display: inline-flex; align-items: center; gap: var(--s-4); font-size: var(--fs-14); font-weight: 600; min-height: 44px; }
+[dir="rtl"] .dli-tip .dt-link svg { transform: scaleX(-1); }
+@media (prefers-reduced-motion: reduce) { .dli-tip .dt-caret { transition: none; } }

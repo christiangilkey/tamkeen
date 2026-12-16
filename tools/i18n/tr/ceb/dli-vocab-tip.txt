@@ -1,0 +1,9 @@
+# Tips for DLI students on taking words from their units (prototype dli_vocab_tip; web/js/components/dlitips.js).
+d8589fee	Kuhaa ang vocab sa mga DLI unit
+c33581b0	Ang imong DLI Basic Course anaa sa Mga pulong, matag unit. Ablihi ang unit nga imong gitun-an ug didto kuhaa ang mga pulong niini.
+83e955ef	Ablihi ang DLI Basic Course sa Mga pulong
+d4ec962d	Pagkuha og mga pulong gikan sa usa ka unit
+6d3bbd06	Pilia ang unit nga imong gitun-an.
+3aa1bbc8	Kahibalo na ka sa usa ka pulong? I-tap ang "Wala pa kahibalo" aron himoon kini nga "Kahibalo". Unya isipon kini sa Tamkeen nga nahibal-an na bisan asa.
+c10269de	O i-tap ang "Idugang" aron ibutang lang kana nga pulong sa folder nga ginganlan sumala sa unit. Mapili nimo kana nga folder sa Vocab.
+a10a9814	(Aron dili ka mogugol og panahon sa mga pulong nga nahibal-an na nimo, ug dili moabot ang samang pulong kaduha gikan sa ubang lista.)

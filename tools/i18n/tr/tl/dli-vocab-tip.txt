@@ -1,0 +1,9 @@
+# Tips for DLI students on taking words from their units (prototype dli_vocab_tip; web/js/components/dlitips.js).
+d8589fee	Kunin ang vocab ng mga DLI unit
+c33581b0	Nasa Mga salita ang DLI Basic Course mo, nakahati sa bawat unit. Buksan ang unit na inaaral mo at doon kunin ang mga salita nito.
+83e955ef	Buksan ang DLI Basic Course sa Mga salita
+d4ec962d	Pagkuha ng mga salita mula sa isang unit
+6d3bbd06	Piliin ang unit na inaaral mo.
+3aa1bbc8	Alam mo na ang isang salita? I-tap ang "Hindi ko alam" para gawin itong "Alam ko". Ituturing na ito ng Tamkeen na alam mo na saanman.
+c10269de	O i-tap ang "Idagdag" para ilagay lang ang salitang iyon sa folder na may pangalan ng unit. Mapipili mo ang folder na iyon sa Vocab.
+a10a9814	(Para hindi ka gumugol ng oras sa mga salitang alam mo na, at hindi dumating nang dalawang beses ang parehong salita mula sa ibang listahan.)
