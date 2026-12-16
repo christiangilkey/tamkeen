@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 
 import { LEVELS, SCENARIOS, scenario, scenariosOf } from "../../web/js/conversedata.js";
 import { languageName } from "../../web/js/converse.js";
-import { AI_SITES, ARABIC_VARIETIES, INTERVIEW, MAX_WORDS, OPINIONS, SPANISH_VARIETIES, TOPICS, buildPrompt, isOpinion, opiForm, opiItems, pickWords, settle, summaryOf } from "../../web/js/convprompt.js";
+import { AI_SITES, ARABIC_VARIETIES, INTERVIEW, MAX_WORDS, OPINIONS, SPANISH_VARIETIES, TOPICS, buildPrompt, drillPoint, isOpinion, opiForm, opiItems, pickWords, settle, summaryOf } from "../../web/js/convprompt.js";
 import { readChatWords } from "../../web/js/chatwords.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 
@@ -90,8 +90,8 @@ test("Arabic: the dialect is named; every Arabic and Spanish choice the page off
 });
 
 test("the choices fall back to defaults a student can copy straight away", () => {
-  assert.deepEqual(settle({}, "es"), { mode: "free", level: "2", variety: "es-419", topic: "", item: INTERVIEW });
-  assert.deepEqual(settle({ mode: "x", level: "9", variety: "zz", item: "nope", topic: 3 }, "ar"), { mode: "free", level: "2", variety: "", topic: "", item: INTERVIEW });
+  assert.deepEqual(settle({}, "es"), { mode: "free", level: "2", variety: "es-419", topic: "", item: INTERVIEW, point: "", focus: [] });
+  assert.deepEqual(settle({ mode: "x", level: "9", variety: "zz", item: "nope", topic: 3 }, "ar"), { mode: "free", level: "2", variety: "", topic: "", item: INTERVIEW, point: "", focus: [] });
   assert.equal(settle({ level: "3", item: "flight" }).item, INTERVIEW, "a task from another level is not kept");
   assert.equal(settle({ level: "2", item: "flight" }).item, "flight");
   assert.equal(settle({ variety: "lev" }, "fr").variety, "", "a dialect only for its language");
@@ -170,4 +170,34 @@ test("it waits in prototype mode, and every version gets it", () => {
   for (const f of ["js/convprompt.js", "js/components/convpromptpanel.js", "css/convprompt.css"]) assert.ok(build.includes(`"${f}"`), `the phones get ${f}`);
   assert.match(read("web/index.html"), /href="\/css\/convprompt\.css"/);
   assert.match(read("mobile/src/index.html"), /href="css\/convprompt\.css"/);
+});
+
+// ----- the grammar ladder in the prompts (prototype grammar_ladder, the owner, 2026-12-16) -----
+test("a grammar drill: the picked point, else the next one at the level not ticked off; a whole prompt on its own", () => {
+  const p = buildPrompt({ mode: "grammar", level: "2", point: "es.ser-estar" }, { lang: "es" });
+  assert.ok(p.includes("SHORT SPEAKING DRILL"), "a drill");
+  assert.ok(/ser.*estar|estar.*ser/i.test(p), "on the picked point");
+  assert.ok(p.includes("Spanish"), "names the language");
+  assert.deepEqual(summaryOf({ mode: "grammar", level: "2", point: "es.ser-estar" }, "es").slice(0, 1), ["Grammar practice"]);
+  const ch = settle({ mode: "grammar", level: "2" }, "es");
+  assert.equal(ch.point, "", "nothing picked is kept as nothing");
+  const first = drillPoint(ch, "es");
+  assert.equal(first.level, "2", "the first offered is at the learner's level");
+  assert.equal(summaryOf(ch, "es")[1], first.title);
+  const next = drillPoint(ch, "es", { [first.id]: "2026-12-16" });
+  assert.notEqual(next.id, first.id, "a point ticked off is not offered again");
+  assert.ok(buildPrompt(ch, { lang: "es", done: { [first.id]: "2026-12-16" } }).includes(next.title), "the prompt drills the next one");
+});
+
+test("points ticked to focus on go into free chat, OPI tasks and the interview; unknown ones are dropped; three at most", () => {
+  const focus = ["es.ser-estar", "es.skill.story", "nope.x", "es.skill.opinion", "es.skill.register"];
+  assert.deepEqual(settle({ focus }, "es").focus, ["es.ser-estar", "es.skill.story", "es.skill.opinion"]);
+  const free = buildPrompt({ mode: "free", focus }, { lang: "es" });
+  assert.ok(free.includes("MY FOCUS THIS TIME"));
+  assert.ok(free.includes("Tell a story"));
+  const opi = buildPrompt({ mode: "opi", level: "2", item: INTERVIEW, focus }, { lang: "es" });
+  assert.ok(opi.includes("MY FOCUS THIS TIME, quietly"));
+  assert.ok(opi.indexOf("MY FOCUS THIS TIME") < opi.lastIndexOf("Begin"), "before the interview starts");
+  assert.ok(!buildPrompt({ mode: "free" }, { lang: "es" }).includes("MY FOCUS"), "none ticked, none asked for");
+  assert.deepEqual(settle({ focus: ["es.ser-estar"] }, "fr").focus, [], "another language's points are dropped");
 });
