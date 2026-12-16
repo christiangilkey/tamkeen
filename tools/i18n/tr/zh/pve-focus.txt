@@ -1,0 +1,3 @@
+# The focus shield against the game (prototype pve_focus; web/js/game/livebattle-ui.js: the honest "I don't know").
+c02a68f5	我不知道
+a255640e	这是答案：不扣分

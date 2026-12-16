@@ -122,7 +122,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
@@ -132,7 +132,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
   const inst = LB.newLiveBattle({
     mine: team, theirs: [standIn()], map: shared, mode: "adventure", wordMode: "alltime", cards: { me: cards || 0 }, ask, rand, ground,
-    remote: true, race: false, walkQuiz: true, aim: true, aimMoment: !auto, v2: !!v2, auto, breakProps,
+    remote: true, race: false, walkQuiz: true, aim: true, aimMoment: !auto, v2: !!v2, auto, breakProps, focus: !!focus,
   });
   inst.map = shared;
   // no hint cards in Adventure (the owner, 2026-12-13): letter capsules instead (advcapsule.js)
@@ -176,6 +176,10 @@ const me = (a) => LB.current(a.inst, "me");
 const fog = (a) => A.fogOf(a.run.minutes, a.level, a.run.cleared);
 const walker = (type) => ({ type, species: null });
 const shielded = (a) => !!a.seal || !!a.picking || a.inst.time < a.popUntil; // (picking: a Muffle cart's three on screen)
+// The focus shield (prototype "pve_focus", livebattle.js `focus`): while a move's card is open (its first FOCUS_S) no foe
+// starts an attack, so the player can read it; what was already on its way (a danger zone down, a repeat of a move
+// begun before) still lands. The foes go on placing themselves, and strike once it drops.
+const focused = (a) => LB.focusOn(a.inst);
 
 /** Where the stand-in waits when no foe is near: the corner of the map furthest from the player's start. */
 function parkSpot(a) {
@@ -620,7 +624,7 @@ function foeThink(a, f, h, events) {
     if (s) walkTo(a, f, s, h, 0.5);
   }
   if (Math.abs(m.x - f.x) > 2) f.face = m.x < f.x ? -1 : 1;
-  if (d <= reach && a.inst.time >= f.nextAt && !a.zones.some((z) => z.foe === f.id && !z.landed)) {
+  if (d <= reach && a.inst.time >= f.nextAt && !focused(a) && !a.zones.some((z) => z.foe === f.id && !z.landed)) {
     const id = chooseMove(a, f, d);
     if (id) events.push(...attack(a, f, id));
   }
@@ -1156,7 +1160,7 @@ function foeCtx(a, f, extra = {}) {
     follow: (pt, share = 1) => followPath(a, f, pt, a.h, share),
     backOff: (share = 0.7) => (m ? walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, a.h, share) : false),
     hold() {},
-    canAttack: () => !shielded(a) && !f.act && a.inst.time >= f.nextAt && !a.zones.some((z) => z.foe === f.id && !z.landed),
+    canAttack: () => !shielded(a) && !focused(a) && !f.act && a.inst.time >= f.nextAt && !a.zones.some((z) => z.foe === f.id && !z.landed),
     attack: (id) => { if (api.canAttack() && moveOf(id)) a.fired.push(...attack(a, f, id)); },
     puddle: (x, y, r, s) => a.puddles.push({ id: ++a.seq, foe: f.id, x, y, r, at: a.inst.time, until: a.inst.time + s }),
     ring: (x, y, r, s, heal) => a.rings.push({ id: ++a.seq, foe: f.id, x, y, r, until: a.inst.time + s, heal, mine: false }),
@@ -1662,7 +1666,7 @@ export function view(a) {
   const sealT = a.seal && a.things.find((t) => t.id === a.seal.thing);
   v.adv = {
     area: a.area, name: a.name, phase: a.phase, letters: a.run.letters, items: { ...a.run.items }, fog: f0, label: A.fogLabel(f0), level: A.foeLevel(f0),
-    minutes: a.run.minutes, shield: !!a.seal || !!a.picking, time: a.inst.time, falls: fallsFoot(a), glow: glowSpots(a),
+    minutes: a.run.minutes, shield: !!a.seal || !!a.picking, focus: focused(a) ? v.focus : 0, time: a.inst.time, falls: fallsFoot(a), glow: glowSpots(a),
     ripple: (a.seal || a.picking) && a.ripple && a.inst.time - a.ripple.at < RIPPLE_S ? { t: clamp((a.inst.time - a.ripple.at) / RIPPLE_S, 0, 1), right: a.ripple.right } : null,
     pop: !a.seal && !a.picking && a.inst.time < a.popUntil ? clamp((a.popUntil - a.inst.time) / POP_S, 0, 1) : 0,
     shell: a.shell && a.inst.time < a.shell.until && a.shell.hp > 0,

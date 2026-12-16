@@ -252,7 +252,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     get battle() { return a; },
     start({ ask = null } = {}) {
       a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
-        breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds") });
+        breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus") });
       flag("enter", area);
       const inst = a.inst;
       setTimeout(() => { hud = makeHud(a); }, 0); // (once the screen is in the page)
@@ -260,7 +260,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         raid: true, adventure: true, mode: "adventure", get hints() { return inst.hints; }, get aiming() { return inst.aiming; }, get quiz() { return inst.quiz; },
         get over() { return a.over; }, get won() { return a.won; }, get mine() { return inst.mine; }, get theirs() { return inst.theirs; },
         get sight() { return inst.sight; }, get quizS() { return inst.quizS; }, get width() { return a.width; }, get height() { return a.height; },
-        get map() { return a.map; }, get v2() { return inst.v2; }, get answers() { return inst.answers; },
+        get map() { return a.map; }, get v2() { return inst.v2; }, get answers() { return inst.answers; }, get focus() { return inst.focus; },
       };
     },
     engine: {

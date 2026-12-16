@@ -38,6 +38,13 @@ export const AIM_WAIT_MAX = 6;      // the longest aim moment ("Manual aim", inp
 export const DODGE = 0.5;           // the answer race: what's left of an attack the other side out-answered (half damage)
 export const RIVAL = "rival";       // answer(b, RIVAL): the rival answered first
 export const COMBO = [1, 1.15, 1.3, 1.5]; // the chain's multiplier on the next move; the last step is a "surge"
+// Against the game (prototype "pve_focus", option `focus`; the owner, 2026-12-16: "against PVE it should be focused on
+// just the flash cards ... in a way that rewards honesty"): the creature stands still while its card is open, the focus
+// shield is up for the card's first FOCUS_S (the battle round it, advbattle.js and crowdbattle.js, keeps foes from
+// starting attacks on it), right answers grow the chain however long they took (no bonus for speed), and
+// answer(b, IDK) is an honest "I don't know": the right answer is shown, the move doesn't go off, the chain is kept.
+export const FOCUS_S = 3;
+export const IDK = "idk";
 export const SIDES = ["me", "foe"];
 // A creature's shapes: FEET touches walls and the ground (small, so it fits through a one-tile gap),
 // BODY keeps the two creatures apart, HURT is where attacks hit it (a little above the feet).
@@ -247,13 +254,16 @@ export function brainOf(skill = 0.7, over = null) {
  *                 battle on one device, or where the world keeps moving; never past AIM_S in a frozen battle with a person)
  *   walkQuiz      the world doesn't wait for the player's question: the creatures go on moving while it is answered
  *                 (a raid, crowdbattle.js; the owner, 2026-12-09: "still allow the player to move around")
+ *   focus         against the game (prototype "pve_focus"; never in a battle with a person, nor with `race`): the
+ *                 creature stands still while its card is open, focusOn(b) says when the focus shield is up (the card's
+ *                 first FOCUS_S), right answers grow the chain at any speed, and answer(b, IDK) is "I don't know"
  *   v2            the rebalanced moves (prototype "battle_moves_v2"): own cooldowns, held moves go heavy (HOLD_S), at most
  *                 three attacks and one other move (fitMoves), the new shapes (data.js LIVE_V2)
  */
 export function newLiveBattle({ mine, theirs, map = null, mode = "wild", wordMode = "last100", cards = {}, ask = null, words = null, game = null,
   foeForm = 0.7, rival = null, rule = null, rand = Math.random, ground = DEFAULT_GROUND, auto = false, autoSkill = 0.7, sight = SIGHT,
   brain = null, quizSeconds = QUIZ_S, aim = false, race = false, autoDodge = false, remote = false, aimMoment = true, v2 = false, walkQuiz = false,
-  breakProps = false } = {}) {
+  breakProps = false, focus = false } = {}) {
   const wm = wordModeOf(wordMode);
   const scale = (side) => (wm === "alltime" && cards && cards[side] != null ? cardScale(cards[side]) : 1);
   const arena = map || ground.generateMap((rand() * 2 ** 32) >>> 0);
@@ -263,7 +273,7 @@ export function newLiveBattle({ mine, theirs, map = null, mode = "wild", wordMod
     map: { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under }, // terrain moves repaint the copy
     mine: mine.map((f, i) => liveFighter(f, "me", i, scale("me"), !!v2)), theirs: theirs.map((f, i) => liveFighter(f, "foe", i, scale("foe"), !!v2)),
     me: 0, foe: 0, time: 0, over: false, won: null, brink: false, combo: 0, foeCombo: 0, answers: { right: 0, wrong: 0, fast: 0 },
-    quiz: null, walkQuiz: !!walkQuiz, aimMode: !!aim, aimMoment: aimMoment !== false, aimCan: aimMoment !== false, aimS: AIM_S, aiming: null, race: !!race, autoDodge: !!autoDodge, remote: !!remote, fx: [], nextId: 1, swap: { me: null, foe: null }, potionUsed: false, asked: [], spikesUp: true,
+    quiz: null, focus: !!focus && !race, walkQuiz: !!walkQuiz, aimMode: !!aim, aimMoment: aimMoment !== false, aimCan: aimMoment !== false, aimS: AIM_S, aiming: null, race: !!race, autoDodge: !!autoDodge, remote: !!remote, fx: [], nextId: 1, swap: { me: null, foe: null }, potionUsed: false, asked: [], spikesUp: true,
     hints: 0, pickups: [], nextHint: 0, // hint cards held (this battle only) and lying on the ground
     traps: (arena.hazards || []).filter((h) => h && h.kind === "axe").map((h) => ({ ...h, hit: { me: -9, foe: -9 } })),
     ctl: { me: newControl(), foe: newControl() }, ai: { me: auto ? newAi() : null, foe: remote ? null : newAi() }, ask: null,
@@ -533,21 +543,28 @@ export function answer(b, choice) {
     } else use(b, "me", m.id, power, events, { half: true, version: qz.version || null });
     return events;
   }
+  const idk = b.focus && choice === IDK; // (honest "I don't know": shown the answer, the chain kept)
   const picked = Number.isInteger(choice) && choice >= 0 ? choice : null;
   const correct = picked !== null && picked === qz.q.answer;
-  const fast = correct && qz.total - qz.timeLeft <= FAST_S;
-  const events = [{ kind: "answer", side: "me", move: m.id, uid: qz.q.uid, correct, fast, choice: picked, right: qz.q.answer, x: f.x, y: f.y }];
-  if (correct) b.answers.right++; else b.answers.wrong++;
+  const fast = correct && qz.total - qz.timeLeft <= FAST_S && !b.focus; // (focus: no bonus for speed)
+  const events = [{ kind: "answer", side: "me", move: m.id, uid: qz.q.uid, correct, fast, choice: picked, right: qz.q.answer, x: f.x, y: f.y, ...(idk ? { idk: true } : {}) }];
+  if (correct) b.answers.right++; else if (idk) b.answers.idk = (b.answers.idk || 0) + 1; else b.answers.wrong++;
   if (fast) b.answers.fast++;
   const power = correct ? (fast ? 1.1 : 1) * COMBO[Math.min(b.combo, COMBO.length - 1)] : 0;
   const surged = correct && b.combo >= COMBO.length - 1;
-  b.combo = fast ? Math.min(COMBO.length - 1, b.combo + 1) : 0;
+  b.combo = fast || (b.focus && correct) ? Math.min(COMBO.length - 1, b.combo + 1) : idk ? b.combo : 0;
   if (correct && b.aimMode && b.aimMoment && m.kind === "attack") { // the player aims it now: the world keeps waiting
     b.aiming = { move: m.id, power, surged, timeLeft: b.aimS, total: b.aimS, version: qz.version || null };
     events.push({ kind: "aim", side: "me", move: m.id, x: f.x, y: f.y });
   } else if (correct) use(b, "me", m.id, power, events, { surged, version: qz.version || null });
-  else fail(b, f, m, picked === null ? "time" : "wrong", events, qz.version);
+  else fail(b, f, m, idk ? "idk" : picked === null ? "time" : "wrong", events, qz.version);
   return events;
+}
+
+/** The focus shield (option `focus`): up while the player's own card is open, for its first FOCUS_S at most. */
+export function focusOn(b) {
+  const qz = b && b.focus ? b.quiz : null;
+  return !!(qz && qz.side === "me" && !qz.done && qz.total - qz.timeLeft < FOCUS_S);
 }
 
 /** The aimed move goes off, at the player's aim (or at the rival when there is none). Returns the events. */
@@ -1082,7 +1099,8 @@ function run(b, f, h, events) {
   if (f.dash) dashOn(b, f, o, h, events);
   else {
     const top = speedOf(f.spd) * g.speed * (f.haste > 0 ? HASTE : 1) * (f.slow > 0 ? SLOW : 1);
-    let want = f.stun > 0 || f.charging ? { x: 0, y: 0 } : wanted(b, f, top);
+    const still = b.focus && f.side === "me" && b.quiz && b.quiz.side === "me"; // (focus: it stands still while its card is open)
+    let want = f.stun > 0 || f.charging || still ? { x: 0, y: 0 } : wanted(b, f, top);
     if (g.flow && !f.steady && b.ctl[f.side].dest && !b.ctl[f.side].move) want = intoCurrent(want, g.flow, top); // (on its way through a current: it leans into it)
     const ax = want.x - f.vx, ay = want.y - f.vy;
     const dv = Math.hypot(ax, ay), most = ACCEL * Math.max(0.05, g.grip) * h;
@@ -1662,6 +1680,7 @@ function fxView(p) {
 export function view(b) {
   return {
     time: b.time, over: b.over, won: b.won, combo: b.combo, mode: b.mode, wordMode: b.wordMode,
+    focus: focusOn(b) ? Math.max(0, FOCUS_S - (b.quiz.total - b.quiz.timeLeft)) : 0, // (the focus shield's seconds left)
     quiz: b.quiz ? { side: b.quiz.side, move: b.quiz.move, q: b.quiz.q, timeLeft: b.quiz.timeLeft, total: b.quiz.total } : null,
     aiming: b.aiming ? aimingView(b) : null, aim: b.aimMode ? b.ctl.me.aim : null,
     map: b.map, width: b.width, height: b.height, traps: b.traps, opening: !!b.ctl.me.open,

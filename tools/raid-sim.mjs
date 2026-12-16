@@ -1,6 +1,7 @@
 // Raid simulation (prototype "raid_live"): computer-played players against each raid boss on a larger map, to see how
 // long a raid lasts and how often it is won. Run: node tools/raid-sim.mjs [runs] [mood] (a raid_variants mood: enraged, ...)
-// Set TRICKS=1 for each boss's own half-health trick (raid_variants), EXTRA=1 for its raid-only attacks, SIZES=1,2 for other group sizes.
+// Set TRICKS=1 for each boss's own half-health trick (raid_variants), EXTRA=1 for its raid-only attacks, SIZES=1,2 for other group sizes,
+// FOCUS=1 for the focus shield (prototype pve_focus) while each player's card is open.
 import { newGenome } from "../web/js/game/genome.js";
 import { teamFrom } from "../web/js/game/partylive.js";
 import { newCrowdBattle, step } from "../web/js/game/crowdbattle.js";
@@ -24,7 +25,7 @@ for (const boss of Object.keys(RAID_BOSSES)) for (const n of SIZES) {
     const players = Array.from({ length: n }, (_, i) => ({ id: `p${i}`, username: `p${i}`, cards: 800, auto: true,
       team: teamFrom([0, 1, 2].map((k) => genome(r * 100 + i * 7 + k, TYPES[(i + k) % 6]))) }));
     b0 = 0;
-    const b = newCrowdBattle({ players, map: generateMap(77 + r), boss, me: null, ask, rand, autoAnswer: { right: 0.75, delay: 2.2 } });
+    const b = newCrowdBattle({ players, map: generateMap(77 + r), boss, me: null, ask, rand, autoAnswer: { right: 0.75, delay: 2.2 }, focus: process.env.FOCUS === "1" });
     if (MOOD) { const m = MOODS[MOOD]; b.mood = MOOD; if (m.hp) { b.boss.max = Math.round(b.boss.max * m.hp); b.boss.hp = b.boss.max; } b.nextMoodAt = m.every || Infinity; }
     if (process.env.TRICKS === "1") b.trick = TRICKS[boss];
     if (process.env.EXTRA === "1") b.extra = RAID_EXTRA[boss];

@@ -8,6 +8,7 @@ import * as CB from "./crowdbattle.js";
 import { partyLink } from "./partylive.js";
 import { REJOIN_S } from "./raid.js";
 import { generateMap } from "./battlemap.js";
+import { FOCUS_S } from "./livebattle.js";
 
 /** The arena for a raid: a larger map (battlemap's default size), the same on every device from the server's seed. */
 export const raidMap = (seed) => generateMap(seed >>> 0);
@@ -18,10 +19,11 @@ export const raidMap = (seed) => generateMap(seed >>> 0);
  *   transport partylive.realtimeLink(client, raid.raid), or a stand-in
  *   report(said)  raidsync.report(raid, said); won(result): called once if the raid was won (the week's reward)
  */
-export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, transport, report = async () => null, now, rand, makeMap = raidMap, online, variants = false }) {
+export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, transport, report = async () => null, now, rand, makeMap = raidMap, online, variants = false, focus = false }) {
   const link = partyLink({
     me, host: raid.opener, members: raid.members.map((m) => ({ id: m.id, username: m.username })), kind: "raid", seed: raid.seed,
-    team, cards, v2, transport, engine: CB, makeMap, battleOpts: { boss: raid.boss, lang, variants }, // (variants: the host's raid_variants decides; the guests take its mood and colours from its picture)
+    team, cards, v2, transport, engine: CB, makeMap, battleOpts: { boss: raid.boss, lang, variants, focus }, // (focus: prototype pve_focus, the host's decides who the boss turns to)
+    // (variants: the host's raid_variants decides; the guests take its mood and colours from its picture)
     rejoinS: REJOIN_S, report, // (lang: whoever hosts writes The Lost Word in their own script)
     ...(now ? { now } : {}), ...(rand ? { rand } : {}), ...(online ? { online } : {}),
   });
@@ -55,6 +57,7 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
       get map() { return crowd.map; },
       get v2() { return inst.v2; },
       get answers() { const r = CB.result(crowd, me); return { right: r.right || 0, wrong: r.wrong || 0, fast: 0 }; },
+      get focus() { return !!crowd.focus; },
     };
   }
 
@@ -77,7 +80,12 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
       },
       fire: () => { link.engine.input(crowd, { fire: true }); return []; }, // (it goes off on the host, at my aim)
     },
-    view: () => CB.view(crowd, me),
+    view: () => {
+      const v = CB.view(crowd, me);
+      const q = crowd.focus && !link.isHost() && crowd.quizzes && crowd.quizzes[me]; // (a guest: its card is in the host's list; the shield drawn from its clock)
+      if (q && q.q && q.role === "attack") v.focus = Math.max(0, FOCUS_S - (q.total - q.timeLeft));
+      return v;
+    },
     result: () => CB.result(crowd, me),
     players: () => link.players,
     attach: (h) => link.attach(h),
@@ -92,7 +100,7 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
  * owner can try a raid without gathering anyone). No server and no network; the same screen, the same rules. Nothing
  * is reported, and it never gives the week's reward (only battle XP for right answers, as any battle).
  */
-export function practiceNet({ boss, team, cards = 0, v2 = false, lang = null, allies = [], makeMap = raidMap, seed = (Math.random() * 2 ** 32) >>> 0, variants = false }) {
+export function practiceNet({ boss, team, cards = 0, v2 = false, lang = null, allies = [], makeMap = raidMap, seed = (Math.random() * 2 ** 32) >>> 0, variants = false, focus = false }) {
   const me = "me";
   let crowd = null;
   const forMe = (events) => (events || []).filter((e) => !e.player || e.player === me || e.player === "boss" || ["left", "back", "down", "stone-lit", "copy-fake"].includes(e.kind));
@@ -102,14 +110,14 @@ export function practiceNet({ boss, team, cards = 0, v2 = false, lang = null, al
     get battle() { return crowd; },
     start({ ask = null } = {}) {
       crowd = CB.newCrowdBattle({ players: [{ id: me, username: "", team, cards, v2 }, ...allies.map((a, i) => ({ id: `ally${i}`, username: a.username, team: a.team, cards: a.cards || cards, auto: true }))],
-        map: makeMap(seed), seed, boss, me, ask, v2, lang, variants, autoAnswer: { right: 0.75, delay: 2.2 } });
+        map: makeMap(seed), seed, boss, me, ask, v2, lang, variants, focus, autoAnswer: { right: 0.75, delay: 2.2 } });
       const p = crowd.byId.get(me), inst = p.inst;
       return {
         raid: true, mode: "raid", hints: 0, get aiming() { return inst.aiming; },
         get quiz() { if (p.dodge) return Object.assign(p.dodge, { side: "foe", dodge: true }); if (p.stone) return Object.assign(p.stone, { side: "me", stone: true, move: "word_stone" }); return inst.quiz; },
         get over() { return crowd.over; }, get won() { return crowd.won; }, get mine() { return inst.mine; }, get theirs() { return inst.theirs; },
         get sight() { return inst.sight; }, get quizS() { return inst.quizS; }, get width() { return crowd.width; }, get height() { return crowd.height; },
-        get map() { return crowd.map; }, get v2() { return inst.v2; },
+        get map() { return crowd.map; }, get v2() { return inst.v2; }, get focus() { return !!crowd.focus; },
         get answers() { const r = CB.result(crowd, me); return { right: r.right || 0, wrong: r.wrong || 0, fast: 0 }; },
       };
     },

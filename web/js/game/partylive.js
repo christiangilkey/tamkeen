@@ -236,7 +236,7 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
         if (Object.keys(cmd).length) { stalled.delete(id); engine.input(b, cmd, id); }
       } else if (m.t === "ans") {
         const q = b.quizzes && b.quizzes[id];
-        if (q && q.id === m.id && !b.over) out.push(...(engine.remoteAnswer(b, id, m.correct === true, m.fast === true) || []));
+        if (q && q.id === m.id && !b.over) out.push(...(engine.remoteAnswer(b, id, m.correct === true, m.fast === true, m.idk === true) || []));
       } else if (m.t === "quit" || m.t === "bye") {
         if (!removed.has(id)) { removed.set(id, now()); out.push(...(engine.removePlayer(b, id, m.t) || [])); }
       }
@@ -367,8 +367,9 @@ export function partyLink({ me, host, members = [], kind = "raid", seed = 1, tea
     const picked = Number.isInteger(choice) && choice >= 0 ? choice : null;
     const correct = picked !== null && picked === qz.q.answer;
     const fast = correct && qz.total - qz.timeLeft <= FAST_S;
-    send({ t: "ans", id: qz.id, correct, fast });
-    return [{ kind: "answer", player: me, move: qz.move, role: qz.role, uid: qz.q.uid, correct, fast, choice: picked, right: qz.q.answer, plain: true }];
+    const idk = choice === "idk" && qz.role === "attack"; // (prototype pve_focus: "I don't know"; the host keeps the chain)
+    send({ t: "ans", id: qz.id, correct, fast, ...(idk ? { idk: true } : {}) });
+    return [{ kind: "answer", player: me, move: qz.move, role: qz.role, uid: qz.q.uid, correct, fast, choice: picked, right: qz.q.answer, plain: true, ...(idk ? { idk: true } : {}) }];
   }
   function guestInput(cmd = {}) {
     const p = guest$.pendingIn;

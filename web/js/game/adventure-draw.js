@@ -566,11 +566,13 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     const adv = v.adv;
     if (adv && adv.hazard) hz().over(adv.hazard, now, { me: v.me }); // (the dark, fog banks, a bolt: over the world)
     if (!adv || !v.me || v.me.fainted) return;
-    const on = adv.shield, pop = adv.pop, shell = adv.shell;
+    // (the focus shield, prototype pve_focus: the same bubble while a move's card is open, fading in its last moments)
+    const focusOnly = !adv.shield && adv.focus > 0;
+    const on = adv.shield || focusOnly, pop = adv.pop, shell = adv.shell;
     if (!on && !pop && !shell) return;
     const x = Math.round(v.me.x), y = Math.round(v.me.y) - 14;
     const r = on ? 22 + (calm ? 0 : Math.sin(now / 300)) : shell ? 20 : 22 + (1 - pop) * 10;
-    const a = on ? 1 : shell ? 0.5 : pop;
+    const a = focusOnly ? Math.min(1, adv.focus / 0.6) : on ? 1 : shell ? 0.5 : pop;
     ctx.save();
     ctx.globalAlpha = a;
     const art = strip("adventure/shield.png");

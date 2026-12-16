@@ -13,6 +13,8 @@
 //        [--set id=n,id=n]   (--set: change items' numbers for this run only, e.g. kettle=0.1)
 //        [--finds]   (prototype adv_finds: guardian items, relics in secrets, the Fog altar, the cracked jar)
 //        [--status]  (prototype adv_status: Full stop and Jumbled letters)
+//        [--focus]   (prototype pve_focus: the focus shield while a move's card is open)
+//        [--think 2] (seconds the player takes over each move's card; 0, the default: answered at once)
 //
 // Prints: share of runs that reach the Archive and that beat the Word Collector, where runs end, items by the end, how
 // much the items multiply damage and health by then, real cards per run, and minutes of play.
@@ -35,6 +37,8 @@ const SKIP_CHESTS = String(flag("--skip-chest", "")).split(",").filter(Boolean);
 const SATCHELS_ONLY = bool("--satchels-only"); // (the old player: walks to satchels only, never the big chest, vault, cart or a found cloaked chest)
 const FINDS = bool("--finds"); // (prototype "adv_finds": every item can be found)
 const STATUS = bool("--status"); // (prototype "adv_status": Full stop and Jumbled letters in the pools)
+const FOCUS = bool("--focus"); // (prototype "pve_focus")
+const THINK = Number(flag("--think", "0")) || 0;
 IT.forceProto("adv_status", STATUS);
 const BREAK = bool("--break"); // (prototype "breakable_props": attacks break rocks and trees and fly on)
 bool("--no-camp"); // (gone: health between areas is now the game's own rule, adventure.js areaDone)
@@ -69,7 +73,7 @@ function answerSeal(a, clock, events) {
 function playArea(team, run, clock, stats) {
   const seed = A.areaSeed(run), rand = rng(seed);
   const explore = run.area === "archive" ? 60 : EXPLORE;
-  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), breakProps: BREAK, finds: FINDS });
+  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), breakProps: BREAK, finds: FINDS, focus: FOCUS });
   const r = rng(seed * 7 + 1);
   let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9;
   const steps = Math.round(MAX_AREA_S / DT);
@@ -114,7 +118,7 @@ function playArea(team, run, clock, stats) {
     const toStone = a.phase === "explore" && t >= explore;
     if (toStone && a.inst.ai.me) { ownAi = a.inst.ai.me; a.inst.ai.me = null; } else if (!toStone && ownAi && !a.inst.ai.me) a.inst.ai.me = ownAi;
     if (i % 20 === 0 && a.engaged) AB.input(a, { attack: m.moves[0] });
-    if (a.inst.quiz) AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4);
+    if (a.inst.quiz && a.inst.quiz.total - a.inst.quiz.timeLeft >= THINK - 1e-9) AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4);
     if (a.inst.aiming) AB.fire(a);
     if (a.ist && a.ist.relic && IT.relicWait(a.ist, a.inst.time) === 0 && m.hp < m.max * 0.4 && AB.useRelic) AB.useRelic(a);
     const was = !m.fainted && wedged(a, m);

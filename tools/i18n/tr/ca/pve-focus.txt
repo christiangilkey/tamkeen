@@ -1,0 +1,3 @@
+# The focus shield against the game (prototype pve_focus; web/js/game/livebattle-ui.js: the honest "I don't know").
+c02a68f5	No ho sé
+a255640e	Aquesta és la resposta: sense penalització

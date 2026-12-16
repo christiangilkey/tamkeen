@@ -321,3 +321,116 @@ test("each boss attack's own art (decision 84 A): every file BOSS_FX lists is th
   }
   for (const id of Object.keys(R.RAID_BOSSES)) assert.ok(/^#[0-9a-f]{6}$/.test(R.lookOf(R.RAID_BOSSES[id].moves[0]).fill), `${id} has its own warning colour`);
 });
+
+// ---------- the focus shield in raids (prototype pve_focus; the owner, 2026-12-16) ----------
+import * as LBF from "../../web/js/game/livebattle.js";
+import * as CBF from "../../web/js/game/crowdbattle.js";
+import { rng } from "../../web/js/game/genome.js";
+const focusField = () => { const cols = 60, rows = 40; return { seed: 1, theme: "meadow", cols, rows, width: cols * TILE, height: rows * TILE, base: "grass", tiles: Array(cols * rows).fill("grass"),
+  props: [], propTiles: Array(cols * rows).fill(null), starts: { me: { x: 10 * TILE + 8, y: 20 * TILE + 8 }, foe: { x: 30 * TILE + 8, y: 20 * TILE + 8 } } }; };
+const focusAsk = () => ({ uid: "w", prompt: "w", sentence: "", options: ["right", "b", "c", "d"], answer: 0 });
+const fg = (s) => ({ ...newGenome(s, "ember"), growth: 0.9, loadout: ["tackle"] });
+/** A practice raid (no allies unless given), its card opened by the player's first move. */
+function focusRaid({ focus = true, allies = [], seed = 7 } = {}) {
+  const net = practiceNet({ boss: "forgetting", team: [fg(3)], makeMap: focusField, seed, focus, allies });
+  const face = net.start({ ask: focusAsk });
+  const b = net.battle;
+  b.nextMeaningAt = 1e9;
+  return { net, face, b, me: b.byId.get("me") };
+}
+function openRaidCard(r) {
+  const f = current(r.me.inst, "me");
+  Object.assign(r.b.boss, { x: f.x + 40, y: f.y });
+  r.net.engine.input(r.face, { attack: "tackle" });
+  for (let k = 0; k < 5 && !r.me.inst.quiz; k++) r.net.engine.step(r.face, 0.02);
+  assert.ok(r.me.inst.quiz, "the card is open");
+}
+
+test("focus, solo: the boss holds its next attack while the card's shield is up, and strikes once it drops (no stalling)", () => {
+  const r = focusRaid();
+  r.b.nextBossAt = 1e9;
+  openRaidCard(r);
+  r.b.nextBossAt = 0;
+  for (let k = 0; k < 40; k++) r.net.engine.step(r.face, 0.05); // 2 s
+  assert.equal(r.b.zones.length, 0, "held");
+  let at = null;
+  for (let k = 0; k < 40 && at === null; k++) { r.net.engine.step(r.face, 0.05); if (r.b.zones.length) at = k; }
+  assert.ok(at !== null, "it struck after the 3 s, with no answer");
+  assert.ok(r.me.inst.quiz, "the card still open");
+  assert.equal(LBF.focusOn(r.me.inst), false);
+});
+
+test("focus, solo: answered, the shield drops and the held attack comes at once", () => {
+  const r = focusRaid();
+  r.b.nextBossAt = 1e9;
+  openRaidCard(r);
+  r.b.nextBossAt = 0;
+  for (let k = 0; k < 10; k++) r.net.engine.step(r.face, 0.05);
+  assert.equal(r.b.zones.length, 0);
+  r.net.engine.answer(r.face, 0);
+  r.me.inst.aiming = null;
+  r.net.engine.step(r.face, 0.05);
+  assert.ok(r.b.zones.length > 0);
+});
+
+test("focus: a zone the boss starts after the card opened doesn't hurt the focused player; one already on its way does", () => {
+  for (const before of [true, false]) {
+    const r = focusRaid();
+    r.b.nextBossAt = 1e9;
+    const f = current(r.me.inst, "me");
+    const zone = () => ({ id: 9000, move: R.RAID_BOSSES.forgetting.moves[0], born: r.b.time, element: "dusk", kind: "circle", x: f.x, y: f.y - CBF.HIT_UP, r: 40, t: 0, warn: 0.4, landed: false, hit: [] });
+    if (before) r.b.zones.push(zone());
+    openRaidCard(r);
+    if (!before) r.b.zones.push(zone());
+    const hp = f.hp;
+    for (let k = 0; k < 20; k++) r.net.engine.step(r.face, 0.05);
+    if (before) assert.ok(f.hp < hp, "already on its way: it lands");
+    else assert.equal(f.hp, hp, "started under the shield: blocked");
+  }
+});
+
+test("focus off, or on with no card open: a seeded raid plays exactly as before (no random numbers drawn)", () => {
+  const run = (focus) => {
+    const b = CBF.newCrowdBattle({ players: [{ id: "me", team: [fg(3)], cards: 50 }, { id: "two", team: [fg(5)], cards: 50 }], map: focusField(), seed: 11,
+      boss: "forgetting", me: "me", ask: focusAsk, rand: rng(11), focus, autoAnswer: { right: 0.75, delay: 2.2 } });
+    b.nextMeaningAt = 1e9;
+    const log = [];
+    for (let k = 0; k < 600; k++) { CBF.step(b, 0.05); log.push(`${b.lastMove}|${b.zones.length}|${Math.round(b.boss.x)}|${Math.round(b.boss.hp)}`); }
+    return [log.join(","), b.rand()];
+  };
+  assert.deepEqual(run(true), run(false));
+});
+
+test("focus, two players over raidNet: the guest opens a card (on the host) and the host's boss turns to the other player", async () => {
+  const cols = 40, rows = 20;
+  const field = () => ({ seed: 1, theme: "meadow", cols, rows, width: cols * TILE, height: rows * TILE, base: "grass", tiles: Array(cols * rows).fill("grass"),
+    props: [], propTiles: Array(cols * rows).fill(null), starts: { me: { x: 6 * TILE + 8, y: 10 * TILE + 8 }, foe: { x: 34 * TILE + 8, y: 10 * TILE + 8 } } });
+  const raid = { raid: U1, boss: "forgetting", seed: 5, opener: U1, members: [{ id: U1, username: "host" }, { id: U2, username: "guest" }] };
+  const clock = { t: 10 }, ears = {}, q = { [U1]: [], [U2]: [] };
+  const tp = (me, them) => ({ send: (m) => q[them].push(JSON.parse(JSON.stringify(m))), onMessage: (f) => { ears[me] = f; }, joined: () => true, close: () => {} });
+  const nets = { [U1]: raidNet({ raid, me: U1, team: [fg(3)], transport: tp(U1, U2), now: () => clock.t, makeMap: field, rand: () => 0.5, focus: true }),
+                 [U2]: raidNet({ raid, me: U2, team: [fg(9)], transport: tp(U2, U1), now: () => clock.t, makeMap: field, rand: () => 0.5, focus: true }) };
+  const deliver = () => { for (const id of [U1, U2]) for (const m of q[id].splice(0)) ears[id](m); };
+  const both = Promise.all([nets[U1].connect(), nets[U2].connect()]);
+  for (let i = 0; i < 6; i++) { deliver(); await Promise.resolve(); }
+  await both;
+  const faces = { [U1]: nets[U1].start({ ask: focusAsk }), [U2]: nets[U2].start({ ask: focusAsk }) };
+  const host = nets[U1].battle;
+  host.nextBossAt = 1e9; host.nextMeaningAt = 1e9;
+  const tick = (s) => { for (let t = 0; t < s; t += 1 / 30) { clock.t += 1 / 30; for (const id of [U1, U2]) { deliver(); nets[id].engine.step(faces[id], 1 / 30); } } };
+  tick(0.3);
+  host.boss.target = U2;
+  host.boss.replan = 99;
+  nets[U2].engine.input(faces[U2], { attack: "tackle" });
+  tick(0.4);
+  const guestOnHost = host.byId.get(U2);
+  assert.ok(guestOnHost.inst.quiz, "the guest's card is open on the host");
+  assert.equal(LBF.focusOn(guestOnHost.inst), true, "its shield is up on the host");
+  assert.equal(host.boss.target, U1, "the boss turned to the other player");
+  assert.ok(faces[U2].focus, "the guest's screen offers I don't know");
+  nets[U2].engine.answer(faces[U2], LBF.IDK);
+  tick(0.3);
+  assert.equal(guestOnHost.inst.answers.idk, 1, "the guest's honest I don't know reached the host");
+  assert.equal(guestOnHost.inst.answers.wrong, 0);
+  nets[U1].stop(); nets[U2].stop();
+});
