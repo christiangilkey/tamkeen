@@ -384,7 +384,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     ctx.fillRect(-Math.round(w * 0.15), -h - 2, 2, 2);
   }
   function guardian(f, now, v) {
-    const fr = actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: f.act, hurt: f.hurt }, now));
+    const fr = actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: fleeAct(f) || f.act, hurt: f.hurt }, now));
     const x = Math.round(f.x), y = Math.round(f.y);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
     shadow(x, y, 30, 8);
@@ -405,21 +405,33 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
    * owner, 2026-12-13: "he must transform and look evil and magical" once the fight begins). Before its first move
    * (`stage` -1) its usual, calm picture; as the fight begins `boss/<id>/change1.png` plays once (the transform) and
    * then `act1/<anim>.png`; each later act the same with change<n> and act<n>/. Fleeing: `act<n>/faint.png` when drawn.
-   * Null (the usual picture) with the flag off, before the fight, or until that act is drawn. */
+   * An act not drawn yet keeps the last drawn act's look (the Word Collector's act 1 strips, 2026-12-16, until acts 2
+   * and 3 are drawn); before the fight, with no calm picture of his own, the change strip's first frame (his calm look).
+   * Null (the usual picture) with the flag off, or until an act is drawn. */
   function actFrame(f, now) {
     if (!LOOK || !f.boss || artWaits(f.boss)) return null;
     const n = Number.isInteger(f.stage) && f.stage >= 0 ? f.stage + 1 : 0; // (0: not fighting yet)
     const seen = actSeen.get(f.id);
     if (!seen || seen.n !== n) actSeen.set(f.id, { n, at: seen ? now : -1e9 }); // (no change strip for the act it was first seen in)
-    if (n < 1) return null;
-    if (f.leaving) return bossFrame({ id: `${f.boss}/act${n}`, fainted: true, act: null, hurt: false }, now);
+    if (n < 1) {
+      const calm = bossFrame({ id: f.boss, fainted: false, act: null, hurt: false }, now), first = calm ? null : strip(`boss/${f.boss}/change1.png`);
+      return calm || (first && { img: first.img, sx: 0, size: first.size });
+    }
+    const flee = fleeAct(f); // (its flee strip plays through the leaving moment, not only its last frame)
+    if (f.leaving) return bossFrame({ id: `${f.boss}/act${n}`, fainted: true, act: flee, hurt: false }, now) || bossFrame({ id: f.boss, fainted: true, act: flee, hurt: false }, now);
     const at = actSeen.get(f.id).at;
     const change = now - at < 2000 ? strip(`boss/${f.boss}/change${n}.png`) : null; // (each strip's frames, 120 ms each)
     if (change && now - at < change.n * FRAME) {
       return { img: change.img, sx: Math.min(change.n - 1, Math.floor((now - at) / FRAME)) * change.size, size: change.size };
     }
-    return bossFrame({ id: `${f.boss}/act${n}`, fainted: false, act: f.act, hurt: f.hurt }, now);
+    for (let k = n; k >= 1; k--) { // (this act's look, else the last one drawn before it)
+      const fr = bossFrame({ id: `${f.boss}/act${k}`, fainted: false, act: f.act, hurt: f.hurt }, now);
+      if (fr) return fr;
+    }
+    return null;
   }
+  /** A leaving guardian's flee, as an act its picture plays through (`leaveT` 0 to 1 over its last moment). */
+  const fleeAct = (f) => (f.leaving ? { kind: "faint", t: Math.min(1, Math.max(0, f.leaveT || 0)) } : null);
   /** A guardian with no picture yet (the Word Collector, the Geode warden; any while its picture loads): a tall robed
    * shape in its element's colours with the fog's violet eyes, so the boss is never only a shadow and a health bar.
    * Returns how tall it is drawn. */

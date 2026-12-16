@@ -89,3 +89,47 @@ test("prototype mode off: his drawn pictures wait for the owner's yes (adv_colle
   assert.deepEqual(d.asked, [], "no boss frame for him");
   assert.ok(!d.wanted.some((f) => f.startsWith(`boss/${C}/`)), "none of his files even asked for");
 });
+
+// The files as drawn (0411d3fe3, the owner's yes 2026-12-16): act1/idle, attack, hit; change1; faint (every act's flee).
+const DRAWN = { [`boss/${C}/change1.png`]: 8, [`boss/${C}/act1/idle.png`]: 4, [`boss/${C}/act1/attack.png`]: 6, [`boss/${C}/act1/hit.png`]: 2, [`boss/${C}/faint.png`]: 6 };
+function drawnDrawer() {
+  globalThis.localStorage = { getItem: (k) => (k === "tamkeenPrototype" ? "1" : null) };
+  const asked = [], got = [];
+  const want = (file) => (DRAWN[file] ? img(DRAWN[file]) : null);
+  const bossFrame = (bv) => {
+    asked.push({ id: bv.id, act: bv.act });
+    const anim = bv.fainted ? "faint" : bv.hurt ? "hit" : bv.act && bv.act.kind === "attack" ? "attack" : "idle";
+    const n = DRAWN[`boss/${bv.id}/${anim}.png`];
+    if (!n) return null;
+    const fr = { img: img(n), sx: (bv.act ? Math.min(n - 1, Math.floor(bv.act.t * n)) : 0) * 128, size: 128, file: `${bv.id}/${anim}` };
+    got.push(fr);
+    return fr;
+  };
+  const D = advDrawer({ ctx, want, bossFrame });
+  delete globalThis.localStorage;
+  return { D, asked, got };
+}
+
+test("the drawn files: before the fight, with no calm picture of his own, the change strip's first frame", () => {
+  const d = drawnDrawer();
+  draw(d, boss(-1), 1000);
+  assert.deepEqual(d.got, [], "no boss frame of his own");
+  assert.deepEqual(d.asked.map((a) => a.id), [C]);
+});
+
+test("the drawn files: acts 2 and 3 keep act 1's strips until they are drawn (idle, attack, hit)", () => {
+  const d = drawnDrawer();
+  draw(d, boss(2), 1000);
+  assert.deepEqual(d.got.map((g) => g.file), [`${C}/act1/idle`]);
+  draw(d, { ...boss(1), hurt: 0.3 }, 1100);
+  draw(d, { ...boss(1), act: { kind: "attack", t: 0.5 } }, 1200);
+  assert.deepEqual(d.got.map((g) => g.file), [`${C}/act1/idle`, `${C}/act1/hit`, `${C}/act1/attack`]);
+  assert.equal(d.got[2].sx, 3 * 128, "the attack strip's frame follows the attack");
+});
+
+test("the drawn files: fleeing in any act, faint.png plays through the leaving moment, frame by frame", () => {
+  const d = drawnDrawer();
+  for (const t of [0, 0.2, 0.5, 0.99]) draw(d, { ...boss(1), leaving: true, leaveT: t }, 1000);
+  assert.deepEqual(d.got.map((g) => g.file), Array(4).fill(`${C}/faint`));
+  assert.deepEqual(d.got.map((g) => g.sx / 128), [0, 1, 3, 5]);
+});
