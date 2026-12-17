@@ -248,6 +248,7 @@ const SHARED = [
   "js/convprompt.js",                // (Conversation as a prompt builder: prototype converse_prompts)
   "js/grammarladder.js",             // (speaking and grammar points per language: prototype grammar_ladder)
   "js/livehelp.js",                  // (the live conversation helper's words: prototype live_helper)
+  "js/liveideas.js",                 // (its ideas with no AI: prototype live_helper)
   "js/chatwords.js",                 // (its words saved in an AI chat, read back into Add words)
   "js/converse2.js",                 // (Conversations v2: prototype conversations_v2)
   "js/rails.js",                     // (its offline scripts on rails, and the understanding model)
