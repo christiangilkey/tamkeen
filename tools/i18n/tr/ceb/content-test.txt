@@ -1,0 +1,45 @@
+# Test yourself on any content (web/js/components/contenttest.js, prototype content_test)
+b1dc1c5a	Usa ka pulong, numero ug ngalan
+2eb1e834	Yanong mga kamatuoran sa mugbo, adlaw-adlaw nga mga sentence
+3a799cde	Ang panguna nga ideya ug klarong mga kamatuoran sa mugbong mga teksto
+15610590	Mga panguna nga ideya ug kadaghanan sa mga kamatuoran sa balita, istorya ug paghulagway
+28894f48	Mga kamatuoran, lakip ang opinyon, hinungdan ug yanong paghinuktok
+4f4ffb1f	Argumento, gipasabot nga kahulogan, tono ug kinaiya
+f81d27c4	Mga pinong kalainan: irony, kultural nga paghisgot ug hinay nga tono
+54deb5a6	Sulayi ang imong kaugalingon niini
+640ab2ba	Test
+4dbdd6b4	Sulayi ang imong kaugalingon
+f09ea2f2	AI ang mosulat sa mga test, ug gipalong ang AI sa Settings (Kahulogan sa pulong → Walay AI).
+19702602	Pagpili didto og AI service ug idugang ang key niini aron makahimo og mga test.
+bc2303b3	AI ang mosulat sa mga test gamit ang imong kaugalingong key, ug wala pay key sa Settings.
+844919ae	Libre ang Gemini key sa Google para sa adlaw-adlaw nga gamit ug pipila ra ka minuto aron makuha. Dayon i-paste kini sa Settings → Kahulogan sa pulong.
+cadb1501	Unsaon pagkuha og libreng key
+13972114	mosulat og mga pangutana sa test bahin sa imong mga video, podcast ug libro
+7f957aa6	Wala pay transcript kini, busa walay makuhaan og pangutana.
+a58e0968	Ablihi kini ug i-tap ang I-transcribe (o hulata nga mahuman), dayon balik sa Test.
+e9ed4153	Wala pay text kini nga makuhaan og pangutana.
+a0ebd3c8	Gikan {0} hangtod {1}
+e2d96838	Parapo {0}
+ed103653	Mga parapo {0} hangtod {1}
+3c639039	Bahin {0} · mga parapo {1} hangtod {2}
+46a3c4ac	Asang bahina kuhaon ang mga pangutana?
+270f270f	I-tap ang unang linya nga gusto nimo, dayon ang katapusan.
+ddf6671e	ang unang {0} ra ang gamiton
+5c671845	Lebel sa ILR
+9a1fc173	Mga pangutana
+f6f94170	Gidaghanon sa pangutana
+ff783727	Isulat ang mga pangutana sa
+38beeedf	Pinulongan sa mga pangutana
+3e18f6c0	Himoa ang test
+fe904834	Gisulat ang imong mga pangutana…
+0caca494	Kasagaran 10 ngadto 30 ka segundo kini.
+cd56f13f	Wala masulat sa AI ang test: {0}
+a8b4dd9f	Walay gipadala ang AI nga pangutana nga magamit sa Tamkeen. Sulayi pag-usab, o pagpili og mas taas nga bahin.
+732d86be	Pangutana {0} sa {1}
+8b60dec7	Tan-awa ang akong score
+9cabffdc	ILR {0} · {1}
+564615f0	Imong tubag:
+70c2d784	Saktong tubag:
+68dacfd1	I-play gikan {0}
+a295ed9d	Ipakita sa panid
+56735f5c	Bag-ong test

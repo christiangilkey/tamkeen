@@ -1,0 +1,45 @@
+# Test yourself on any content (web/js/components/contenttest.js, prototype content_test)
+b1dc1c5a	Mots isolés, nombres et noms
+2eb1e834	Faits simples dans des phrases courtes et quotidiennes
+3a799cde	L'idée principale et les faits clairs de textes courts
+15610590	Les idées principales et la plupart des faits d'actualités, de récits et de descriptions
+28894f48	Des faits, mais aussi des opinions, des causes et des déductions simples
+4f4ffb1f	Argumentation, sens implicite, ton et attitude
+f81d27c4	Nuances : ironie, références culturelles et ton subtil
+54deb5a6	Testez-vous sur ce contenu
+640ab2ba	Test
+4dbdd6b4	Testez-vous
+f09ea2f2	Les tests sont rédigés par une IA, et l'IA est désactivée dans les Réglages (Définitions des mots → Sans IA).
+19702602	Choisissez-y un service d'IA et ajoutez sa clé pour faire des tests.
+bc2303b3	Les tests sont rédigés par une IA avec votre propre clé, et il n'y a encore aucune clé dans les Réglages.
+844919ae	La clé Gemini de Google est gratuite pour un usage courant et s'obtient en quelques minutes. Collez-la ensuite dans Réglages → Définitions des mots.
+cadb1501	Comment obtenir une clé gratuite
+13972114	rédiger des questions de test sur vos vidéos, podcasts et livres
+7f957aa6	Ce contenu n'a pas encore de transcription, il n'y a donc rien pour faire des questions.
+a58e0968	Ouvrez-le et touchez Transcrire (ou attendez la fin), puis revenez à Test.
+e9ed4153	Ce contenu n'a pas encore de texte pour faire des questions.
+a0ebd3c8	De {0} à {1}
+e2d96838	Paragraphe {0}
+ed103653	Paragraphes {0} à {1}
+3c639039	Partie {0} · paragraphes {1} à {2}
+46a3c4ac	De quelle partie doivent venir les questions ?
+270f270f	Touchez la première ligne voulue, puis la dernière.
+ddf6671e	seuls les {0} premiers sont utilisés
+5c671845	Niveau ILR
+9a1fc173	Questions
+f6f94170	Nombre de questions
+ff783727	Écrire les questions en
+38beeedf	Langue des questions
+3e18f6c0	Créer le test
+fe904834	Rédaction de vos questions…
+0caca494	Cela prend en général 10 à 30 secondes.
+cd56f13f	L'IA n'a pas pu rédiger le test : {0}
+a8b4dd9f	L'IA n'a renvoyé aucune question utilisable par Tamkeen. Réessayez ou choisissez une partie plus longue.
+732d86be	Question {0} sur {1}
+8b60dec7	Voir mon score
+9cabffdc	ILR {0} · {1}
+564615f0	Votre réponse :
+70c2d784	Bonne réponse :
+68dacfd1	Lire à partir de {0}
+a295ed9d	Le montrer dans la page
+56735f5c	Nouveau test

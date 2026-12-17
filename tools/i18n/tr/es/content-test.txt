@@ -1,0 +1,45 @@
+# Test yourself on any content (web/js/components/contenttest.js, prototype content_test)
+b1dc1c5a	Palabras sueltas, números y nombres
+2eb1e834	Datos sencillos en frases cortas y cotidianas
+3a799cde	La idea principal y los datos claros de textos cortos
+15610590	Las ideas principales y la mayoría de los datos de noticias, relatos y descripciones
+28894f48	Datos, además de opiniones, causas e inferencias sencillas
+4f4ffb1f	Argumentos, sentido implícito, tono y actitud
+f81d27c4	Matices: ironía, referencias culturales y tono sutil
+54deb5a6	Ponte a prueba con esto
+640ab2ba	Prueba
+4dbdd6b4	Ponte a prueba
+f09ea2f2	Las pruebas las escribe una IA, y la IA está desactivada en Ajustes (Definiciones de palabras → Sin IA).
+19702602	Elige allí un servicio de IA y añade su clave para hacer pruebas.
+bc2303b3	Las pruebas las escribe una IA con tu propia clave, y todavía no hay ninguna clave en Ajustes.
+844919ae	La clave Gemini de Google es gratuita para el uso diario y se consigue en unos minutos. Luego pégala en Ajustes → Definiciones de palabras.
+cadb1501	Cómo conseguir una clave gratuita
+13972114	escriba preguntas de prueba sobre tus vídeos, pódcasts y libros
+7f957aa6	Esto aún no tiene transcripción, así que no hay de dónde sacar preguntas.
+a58e0968	Ábrelo y toca Transcribir (o espera a que termine), y luego vuelve a Prueba.
+e9ed4153	Esto aún no tiene texto del que sacar preguntas.
+a0ebd3c8	De {0} a {1}
+e2d96838	Párrafo {0}
+ed103653	Párrafos {0} a {1}
+3c639039	Parte {0} · párrafos {1} a {2}
+46a3c4ac	¿De qué parte deben salir las preguntas?
+270f270f	Toca la primera línea que quieras y luego la última.
+ddf6671e	solo se usan las primeras {0}
+5c671845	Nivel ILR
+9a1fc173	Preguntas
+f6f94170	Número de preguntas
+ff783727	Escribir las preguntas en
+38beeedf	Idioma de las preguntas
+3e18f6c0	Hacer la prueba
+fe904834	Escribiendo tus preguntas…
+0caca494	Suele tardar entre 10 y 30 segundos.
+cd56f13f	La IA no pudo escribir la prueba: {0}
+a8b4dd9f	La IA no devolvió ninguna pregunta que Tamkeen pudiera usar. Inténtalo de nuevo o elige una parte más larga.
+732d86be	Pregunta {0} de {1}
+8b60dec7	Ver mi puntuación
+9cabffdc	ILR {0} · {1}
+564615f0	Tu respuesta:
+70c2d784	Respuesta correcta:
+68dacfd1	Reproducir desde {0}
+a295ed9d	Mostrarlo en la página
+56735f5c	Nueva prueba

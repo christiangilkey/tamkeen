@@ -20,6 +20,7 @@ import { WAY_FOR_KIND, openAddSheet } from "../components/addsheet.js";
 import { confirmBox, openModal } from "../components/modal.js";
 import { t, uiLanguage } from "../i18n.js";
 import { mediaFromEpisode, sendButton } from "../components/sendmedia.js";
+import { testButton } from "../components/contenttest.js";
 import { troubleshootButton } from "../components/troubleshoot.js";
 import { firstVisitTour } from "../components/tour.js";
 import { courseIndex, coursePanel } from "../components/coursepanel.js";
@@ -1265,6 +1266,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     // Send to a friend: every kind. The user's own files go as their words only, so once transcribed.
     const media = mediaFromEpisode(ep);
     if (media && (media.kind !== "text" || media.ready)) line.append(sendButton(() => mediaFromEpisode(row._ep)));
+    if (feature("content_test")) line.append(testButton(() => row._ep)); // (prototype content_test: questions from the learner's own AI)
     if (row._file) btn(`${icon("folder", 16)} <span>${esc(t("Move"))}</span>`, "ghost mf-move", () => moveFile(row._file)); // (My files' folders)
     removeButton(row, btn);
     box.append(line);

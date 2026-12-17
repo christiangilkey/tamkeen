@@ -1,0 +1,45 @@
+# Test yourself on any content (web/js/components/contenttest.js, prototype content_test)
+b1dc1c5a	Parole singole, numeri e nomi
+2eb1e834	Fatti semplici in frasi brevi e quotidiane
+3a799cde	L'idea principale e i fatti chiari di testi brevi
+15610590	Le idee principali e la maggior parte dei fatti di notizie, racconti e descrizioni
+28894f48	Fatti, più opinioni, cause e semplici deduzioni
+4f4ffb1f	Argomentazione, significato implicito, tono e atteggiamento
+f81d27c4	Sfumature: ironia, riferimenti culturali e tono sottile
+54deb5a6	Mettiti alla prova su questo
+640ab2ba	Test
+4dbdd6b4	Mettiti alla prova
+f09ea2f2	I test li scrive un'IA, e l'IA è disattivata nelle Impostazioni (Definizioni delle parole → Senza IA).
+19702602	Scegli lì un servizio di IA e aggiungi la sua chiave per fare i test.
+bc2303b3	I test li scrive un'IA con la tua chiave, e nelle Impostazioni non c'è ancora nessuna chiave.
+844919ae	La chiave Gemini di Google è gratuita per l'uso quotidiano e si ottiene in pochi minuti. Poi incollala in Impostazioni → Definizioni delle parole.
+cadb1501	Come ottenere una chiave gratuita
+13972114	scrivere domande di test sui tuoi video, podcast e libri
+7f957aa6	Questo non ha ancora una trascrizione, quindi non c'è niente da cui fare domande.
+a58e0968	Aprilo e tocca Trascrivi (o aspetta che finisca), poi torna a Test.
+e9ed4153	Questo non ha ancora un testo da cui fare domande.
+a0ebd3c8	Da {0} a {1}
+e2d96838	Paragrafo {0}
+ed103653	Paragrafi da {0} a {1}
+3c639039	Parte {0} · paragrafi da {1} a {2}
+46a3c4ac	Da quale parte devono venire le domande?
+270f270f	Tocca la prima riga che vuoi, poi l'ultima.
+ddf6671e	si usano solo le prime {0}
+5c671845	Livello ILR
+9a1fc173	Domande
+f6f94170	Numero di domande
+ff783727	Scrivi le domande in
+38beeedf	Lingua delle domande
+3e18f6c0	Crea il test
+fe904834	Sto scrivendo le tue domande…
+0caca494	Di solito ci vogliono da 10 a 30 secondi.
+cd56f13f	L'IA non è riuscita a scrivere il test: {0}
+a8b4dd9f	L'IA non ha restituito domande che Tamkeen possa usare. Riprova o scegli una parte più lunga.
+732d86be	Domanda {0} di {1}
+8b60dec7	Vedi il mio punteggio
+9cabffdc	ILR {0} · {1}
+564615f0	La tua risposta:
+70c2d784	Risposta giusta:
+68dacfd1	Riproduci da {0}
+a295ed9d	Mostralo nella pagina
+56735f5c	Nuovo test

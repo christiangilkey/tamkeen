@@ -32,6 +32,8 @@ const EXCLUDE = [/\/vendor\//, /\/wordlists\//, /lexicon\/arabic\.js$/, /web\/js
   /web\/js\/dualsubs\.js$/,
   // (lesson bundles: what the AI is told when it finds a lesson's questions, and the words the question finder looks for)
   /web\/js\/lessonai\.js$/, /web\/js\/lessonparse\.js$/,
+  // (Test yourself: what the AI is told when it writes a test's questions)
+  /web\/js\/quizai\.js$/,
   // (Ask by voice: the patterns a spoken question is read with, and what the AI is told)
   /web\/js\/voiceask\.js$/,
   // (and the same in each app language: already in that language, never translated)

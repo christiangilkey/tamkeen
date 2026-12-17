@@ -1,0 +1,45 @@
+# Test yourself on any content (web/js/components/contenttest.js, prototype content_test)
+b1dc1c5a	Palavras soltas, números e nomes
+2eb1e834	Fatos simples em frases curtas do dia a dia
+3a799cde	A ideia principal e os fatos claros de textos curtos
+15610590	As ideias principais e a maioria dos fatos de notícias, histórias e descrições
+28894f48	Fatos, além de opiniões, causas e inferências simples
+4f4ffb1f	Argumentação, sentido implícito, tom e atitude
+f81d27c4	Nuances: ironia, referências culturais e tom sutil
+54deb5a6	Teste-se com isto
+640ab2ba	Teste
+4dbdd6b4	Teste-se
+f09ea2f2	Os testes são escritos por uma IA, e a IA está desligada em Configurações (Definições de palavras → Sem IA).
+19702602	Escolha lá um serviço de IA e adicione a chave dele para fazer testes.
+bc2303b3	Os testes são escritos por uma IA com a sua própria chave, e ainda não há nenhuma chave em Configurações.
+844919ae	A chave Gemini do Google é gratuita para o uso diário e leva poucos minutos para obter. Depois cole-a em Configurações → Definições de palavras.
+cadb1501	Como obter uma chave gratuita
+13972114	escrever perguntas de teste sobre seus vídeos, podcasts e livros
+7f957aa6	Isto ainda não tem transcrição, então não há de onde tirar perguntas.
+a58e0968	Abra e toque em Transcrever (ou espere terminar), depois volte a Teste.
+e9ed4153	Isto ainda não tem texto de onde tirar perguntas.
+a0ebd3c8	De {0} a {1}
+e2d96838	Parágrafo {0}
+ed103653	Parágrafos {0} a {1}
+3c639039	Parte {0} · parágrafos {1} a {2}
+46a3c4ac	De qual parte devem vir as perguntas?
+270f270f	Toque na primeira linha que quiser e depois na última.
+ddf6671e	só as primeiras {0} são usadas
+5c671845	Nível ILR
+9a1fc173	Perguntas
+f6f94170	Número de perguntas
+ff783727	Escrever as perguntas em
+38beeedf	Idioma das perguntas
+3e18f6c0	Fazer o teste
+fe904834	Escrevendo suas perguntas…
+0caca494	Isso costuma levar de 10 a 30 segundos.
+cd56f13f	A IA não conseguiu escrever o teste: {0}
+a8b4dd9f	A IA não devolveu nenhuma pergunta que o Tamkeen pudesse usar. Tente de novo ou escolha uma parte maior.
+732d86be	Pergunta {0} de {1}
+8b60dec7	Ver minha pontuação
+9cabffdc	ILR {0} · {1}
+564615f0	Sua resposta:
+70c2d784	Resposta certa:
+68dacfd1	Tocar a partir de {0}
+a295ed9d	Mostrar na página
+56735f5c	Novo teste

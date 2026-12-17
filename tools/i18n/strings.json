@@ -4835,6 +4835,131 @@
   "f": "web/js/components/contact.js"
  },
  {
+  "id": "b1dc1c5a",
+  "k": "Single words, numbers and names",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "2eb1e834",
+  "k": "Simple facts in short, everyday sentences",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "3a799cde",
+  "k": "The main idea and plain facts of short passages",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "15610590",
+  "k": "Main ideas and most facts of news, stories and descriptions",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "28894f48",
+  "k": "Facts, plus opinions, causes and simple inferences",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "4f4ffb1f",
+  "k": "Argument, implied meaning, tone and attitude",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "f81d27c4",
+  "k": "Nuance: irony, cultural references and subtle tone",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "54deb5a6",
+  "k": "Test yourself on this",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "640ab2ba",
+  "k": "Test",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "4dbdd6b4",
+  "k": "Test yourself",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "f09ea2f2",
+  "k": "Tests are written by an AI, and AI is turned off in Settings (Word definitions → No AI).",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "19702602",
+  "k": "Pick an AI service there and add its key to make tests.",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "bc2303b3",
+  "k": "Tests are written by an AI using your own key, and there's no key in Settings yet.",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "844919ae",
+  "k": "Google's Gemini key is free for everyday use and takes a few minutes to get. Then paste it in Settings → Word definitions.",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "cadb1501",
+  "k": "How to get a free key",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "13972114",
+  "k": "write test questions about your videos, podcasts and books",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "7f957aa6",
+  "k": "This has no transcript yet, so there's nothing to make questions from.",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "a58e0968",
+  "k": "Open it and tap Transcribe (or wait for it to finish), then come back to Test.",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "e9ed4153",
+  "k": "There's no text in this yet to make questions from.",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "a0ebd3c8",
+  "k": "From {0} to {1}",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "e2d96838",
+  "k": "Paragraph {0}",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "ed103653",
+  "k": "Paragraphs {0} to {1}",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "3c639039",
+  "k": "Part {0} · paragraphs {1} to {2}",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "46a3c4ac",
+  "k": "Which part should the questions come from?",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "270f270f",
+  "k": "Tap the first line you want, then the last.",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
   "id": "bb72b60d",
   "k": "Continue listening",
   "f": "web/js/components/continuecard.js"
@@ -5780,6 +5905,66 @@
   "f": "web/js/components/conversepanel2.js"
  },
  {
+  "id": "5c671845",
+  "k": "ILR level",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "9a1fc173",
+  "k": "Questions",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "f6f94170",
+  "k": "Number of questions",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "ff783727",
+  "k": "Write the questions in",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "38beeedf",
+  "k": "Language of the questions",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "3e18f6c0",
+  "k": "Make the test",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "fe904834",
+  "k": "Writing your questions…",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "0caca494",
+  "k": "This usually takes 10 to 30 seconds.",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "cd56f13f",
+  "k": "The AI couldn't write the test: {0}",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "a8b4dd9f",
+  "k": "The AI didn't send back any questions Tamkeen could use. Try again, or pick a longer part.",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "732d86be",
+  "k": "Question {0} of {1}",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "8b60dec7",
+  "k": "See my score",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
   "id": "98792b69",
   "k": "Tap and speak",
   "f": "web/js/components/conversepanel2.js"
@@ -6328,6 +6513,36 @@
   "id": "0f30f57e",
   "k": "{0} of {1} right",
   "f": "web/js/components/courseknown.js"
+ },
+ {
+  "id": "9cabffdc",
+  "k": "ILR {0} · {1}",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "564615f0",
+  "k": "Your answer:",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "70c2d784",
+  "k": "Right answer:",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "68dacfd1",
+  "k": "Play from {0}",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "a295ed9d",
+  "k": "Show it in the page",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "56735f5c",
+  "k": "New test",
+  "f": "web/js/components/contenttest.js"
  },
  {
   "id": "34d5b093",
@@ -36503,6 +36718,11 @@
   "id": "f2c6b564",
   "k": "Section",
   "f": "web/js/padmap.js"
+ },
+ {
+  "id": "ddf6671e",
+  "k": "only the first {0} are used",
+  "f": "web/js/components/contenttest.js"
  },
  {
   "id": "8488f780",

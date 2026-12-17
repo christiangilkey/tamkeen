@@ -1,0 +1,45 @@
+# Test yourself on any content (web/js/components/contenttest.js, prototype content_test)
+b1dc1c5a	Paraules soltes, nombres i noms
+2eb1e834	Fets senzills en frases curtes i quotidianes
+3a799cde	La idea principal i els fets clars de textos curts
+15610590	Les idees principals i la majoria dels fets de notícies, relats i descripcions
+28894f48	Fets, a més d'opinions, causes i inferències senzilles
+4f4ffb1f	Arguments, sentit implícit, to i actitud
+f81d27c4	Matisos: ironia, referències culturals i to subtil
+54deb5a6	Posa't a prova amb això
+640ab2ba	Prova
+4dbdd6b4	Posa't a prova
+f09ea2f2	Les proves les escriu una IA, i la IA està desactivada a Configuració (Definicions de paraules → Sense IA).
+19702602	Tria-hi un servei d'IA i afegeix-ne la clau per fer proves.
+bc2303b3	Les proves les escriu una IA amb la teva pròpia clau, i encara no hi ha cap clau a Configuració.
+844919ae	La clau Gemini de Google és gratuïta per a l'ús diari i s'obté en uns minuts. Després enganxa-la a Configuració → Definicions de paraules.
+cadb1501	Com aconseguir una clau gratuïta
+13972114	escrigui preguntes de prova sobre els teus vídeos, pòdcasts i llibres
+7f957aa6	Això encara no té transcripció, així que no hi ha d'on treure preguntes.
+a58e0968	Obre-ho i toca Transcriu (o espera que acabi), i després torna a Prova.
+e9ed4153	Això encara no té text d'on treure preguntes.
+a0ebd3c8	De {0} a {1}
+e2d96838	Paràgraf {0}
+ed103653	Paràgrafs {0} a {1}
+3c639039	Part {0} · paràgrafs {1} a {2}
+46a3c4ac	De quina part han de sortir les preguntes?
+270f270f	Toca la primera línia que vulguis i després l'última.
+ddf6671e	només s'usen les primeres {0}
+5c671845	Nivell ILR
+9a1fc173	Preguntes
+f6f94170	Nombre de preguntes
+ff783727	Escriure les preguntes en
+38beeedf	Idioma de les preguntes
+3e18f6c0	Fes la prova
+fe904834	Escrivint les teves preguntes…
+0caca494	Sol trigar entre 10 i 30 segons.
+cd56f13f	La IA no ha pogut escriure la prova: {0}
+a8b4dd9f	La IA no ha retornat cap pregunta que Tamkeen pogués fer servir. Torna-ho a provar o tria una part més llarga.
+732d86be	Pregunta {0} de {1}
+8b60dec7	Veure la meva puntuació
+9cabffdc	ILR {0} · {1}
+564615f0	La teva resposta:
+70c2d784	Resposta correcta:
+68dacfd1	Reprodueix des de {0}
+a295ed9d	Mostra-ho a la pàgina
+56735f5c	Nova prova

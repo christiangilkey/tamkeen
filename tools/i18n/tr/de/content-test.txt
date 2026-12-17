@@ -1,0 +1,45 @@
+# Test yourself on any content (web/js/components/contenttest.js, prototype content_test)
+b1dc1c5a	Einzelne Wörter, Zahlen und Namen
+2eb1e834	Einfache Fakten in kurzen, alltäglichen Sätzen
+3a799cde	Die Hauptidee und klare Fakten kurzer Texte
+15610590	Hauptideen und die meisten Fakten aus Nachrichten, Geschichten und Beschreibungen
+28894f48	Fakten, dazu Meinungen, Ursachen und einfache Schlussfolgerungen
+4f4ffb1f	Argumentation, unausgesprochene Bedeutung, Ton und Haltung
+f81d27c4	Feinheiten: Ironie, kulturelle Anspielungen und feiner Ton
+54deb5a6	Teste dich damit
+640ab2ba	Test
+4dbdd6b4	Teste dich
+f09ea2f2	Tests schreibt eine KI, und die KI ist in den Einstellungen ausgeschaltet (Worterklärungen → Ohne KI).
+19702602	Wähle dort einen KI-Dienst und füge seinen Schlüssel hinzu, um Tests zu machen.
+bc2303b3	Tests schreibt eine KI mit deinem eigenen Schlüssel, und in den Einstellungen ist noch kein Schlüssel.
+844919ae	Der Gemini-Schlüssel von Google ist für den Alltag kostenlos und in ein paar Minuten erstellt. Füge ihn dann unter Einstellungen → Worterklärungen ein.
+cadb1501	So bekommst du einen kostenlosen Schlüssel
+13972114	Testfragen zu deinen Videos, Podcasts und Büchern schreiben kann
+7f957aa6	Das hat noch kein Transkript, also gibt es nichts, woraus sich Fragen machen lassen.
+a58e0968	Öffne es und tippe auf Transkribieren (oder warte, bis es fertig ist), dann komm zurück zu Test.
+e9ed4153	Das hat noch keinen Text, aus dem sich Fragen machen lassen.
+a0ebd3c8	Von {0} bis {1}
+e2d96838	Absatz {0}
+ed103653	Absätze {0} bis {1}
+3c639039	Teil {0} · Absätze {1} bis {2}
+46a3c4ac	Aus welchem Teil sollen die Fragen kommen?
+270f270f	Tippe auf die erste Zeile, die du willst, dann auf die letzte.
+ddf6671e	nur die ersten {0} werden verwendet
+5c671845	ILR-Stufe
+9a1fc173	Fragen
+f6f94170	Anzahl der Fragen
+ff783727	Fragen schreiben auf
+38beeedf	Sprache der Fragen
+3e18f6c0	Test erstellen
+fe904834	Deine Fragen werden geschrieben…
+0caca494	Das dauert meist 10 bis 30 Sekunden.
+cd56f13f	Die KI konnte den Test nicht schreiben: {0}
+a8b4dd9f	Die KI hat keine Fragen geschickt, die Tamkeen verwenden kann. Versuch es noch einmal oder wähle einen längeren Teil.
+732d86be	Frage {0} von {1}
+8b60dec7	Mein Ergebnis ansehen
+9cabffdc	ILR {0} · {1}
+564615f0	Deine Antwort:
+70c2d784	Richtige Antwort:
+68dacfd1	Ab {0} abspielen
+a295ed9d	Auf der Seite zeigen
+56735f5c	Neuer Test

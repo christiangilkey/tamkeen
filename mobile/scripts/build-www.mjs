@@ -219,6 +219,8 @@ const SHARED = [
   "js/lessonfiles.js",
   "js/lessonocr.js",
   "js/lessonai.js",
+  "js/quizai.js",
+  "js/components/contenttest.js",
   "js/lessonstore.js",
   "js/dlilessons.js",
   "js/transcriptedit.js",

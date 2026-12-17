@@ -1,0 +1,45 @@
+# Test yourself on any content (web/js/components/contenttest.js, prototype content_test)
+b1dc1c5a	Iisang salita, numero at pangalan
+2eb1e834	Simpleng impormasyon sa maiikli at pang-araw-araw na pangungusap
+3a799cde	Ang pangunahing ideya at malinaw na impormasyon ng maiikling teksto
+15610590	Mga pangunahing ideya at karamihan ng impormasyon sa balita, kuwento at paglalarawan
+28894f48	Impormasyon, pati opinyon, sanhi at simpleng hinuha
+4f4ffb1f	Argumento, ipinahihiwatig na kahulugan, tono at saloobin
+f81d27c4	Mga pinong detalye: irony, kultural na sanggunian at banayad na tono
+54deb5a6	Subukin ang sarili dito
+640ab2ba	Test
+4dbdd6b4	Subukin ang sarili
+f09ea2f2	AI ang gumagawa ng mga test, at naka-off ang AI sa Settings (Kahulugan ng mga salita → Walang AI).
+19702602	Pumili roon ng AI service at idagdag ang key nito para makagawa ng mga test.
+bc2303b3	AI ang gumagawa ng mga test gamit ang sarili mong key, at wala pang key sa Settings.
+844919ae	Libre ang Gemini key ng Google para sa araw-araw na gamit at ilang minuto lang makuha. Pagkatapos, i-paste ito sa Settings → Kahulugan ng mga salita.
+cadb1501	Paano kumuha ng libreng key
+13972114	gumawa ng mga tanong sa test tungkol sa mga video, podcast at libro mo
+7f957aa6	Wala pa itong transcript, kaya wala pang mapagkukunan ng mga tanong.
+a58e0968	Buksan ito at i-tap ang I-transcribe (o hintaying matapos), saka bumalik sa Test.
+e9ed4153	Wala pa itong text na mapagkukunan ng mga tanong.
+a0ebd3c8	Mula {0} hanggang {1}
+e2d96838	Talata {0}
+ed103653	Mga talata {0} hanggang {1}
+3c639039	Bahagi {0} · mga talata {1} hanggang {2}
+46a3c4ac	Saang bahagi manggagaling ang mga tanong?
+270f270f	I-tap ang unang linyang gusto mo, saka ang huli.
+ddf6671e	ang unang {0} lang ang ginagamit
+5c671845	Antas ng ILR
+9a1fc173	Mga tanong
+f6f94170	Bilang ng tanong
+ff783727	Isulat ang mga tanong sa
+38beeedf	Wika ng mga tanong
+3e18f6c0	Gawin ang test
+fe904834	Isinusulat ang mga tanong mo…
+0caca494	Karaniwang 10 hanggang 30 segundo ito.
+cd56f13f	Hindi naisulat ng AI ang test: {0}
+a8b4dd9f	Walang naibalik ang AI na tanong na magagamit ng Tamkeen. Subukan ulit, o pumili ng mas mahabang bahagi.
+732d86be	Tanong {0} sa {1}
+8b60dec7	Tingnan ang score ko
+9cabffdc	ILR {0} · {1}
+564615f0	Sagot mo:
+70c2d784	Tamang sagot:
+68dacfd1	I-play mula {0}
+a295ed9d	Ipakita sa pahina
+56735f5c	Bagong test
