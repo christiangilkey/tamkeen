@@ -8,7 +8,11 @@
 //   - "free": a free conversation about a topic, a question to debate ("Should …?", the owner, 2026-12-02: "freedom to
 //     study an opinion topic"), or anything, that works in the words of a folder: all of them, or the ones ticked;
 //   - "opi": OPI practice: the whole practice interview (the DLI mock OPI's structure, converse.js mockPastePrompt),
-//     or one of the interview's tasks at the chosen level (conversedata.js SCENARIOS).
+//     or one of the interview's tasks at the chosen level (conversedata.js SCENARIOS);
+//   - "grammar" (prototype "grammar_ladder", the owner, 2026-12-16): a 5 to 10 minute drill of one point of the
+//     language's grammar ladder (grammarladder.js), or of one of the fluent speaking skills.
+// In free conversation and OPI practice the student may also tick up to three ladder points to focus on that time
+// (`focus`): the AI steers so that they need them and corrects them first.
 // Written for VOICE MODE (the owner, 2026-12-02: "these conversations will happen in the speaking mode of the ai
 // providers"): ChatGPT, Claude and Gemini read every reply aloud and show it as the chat's transcript, and none can
 // write text it does not also speak. So the prompts ask for plain spoken sentences (no lists, symbols or ✎ lines),
@@ -21,8 +25,9 @@ import { CHAT_TOPICS, DEBATE_TOPICS, LEVELS, levelInfo, scenario, scenariosOf } 
 import { languageName, mockPastePrompt } from "./converse.js";
 import { promptV3 } from "./converse2.js";
 import { exportRules } from "./chatwords.js";
+import { MAX_FOCUS, drillLines, focusLines, nextPoint, pointOf, pointsOf } from "./grammarladder.js";
 
-export const MODES = ["free", "opi"];
+export const MODES = ["free", "opi", "grammar"];
 /** Free conversation's everyday topics and questions to debate (conversedata.js, translated for the page; the prompt
  * names them in English). */
 export const TOPICS = CHAT_TOPICS;
@@ -64,7 +69,22 @@ export function settle(c = {}, lang = "") {
     variety: variety || "",
     topic: typeof c.topic === "string" ? c.topic.trim().slice(0, 120) : "",
     item: items.includes(c.item) ? c.item : INTERVIEW,
+    // The grammar ladder (prototype grammar_ladder): the point to drill ("" = the first one at this level) and the
+    // points ticked to focus on in any conversation; ids the ladder doesn't have are dropped.
+    ...ladderChoices(c, lang, variety || ""),
   };
+}
+
+function ladderChoices(c, lang, variety) {
+  const ids = new Set(pointsOf(lang, variety).map((p) => p.id));
+  const focus = [...new Set(Array.isArray(c.focus) ? c.focus : [])].filter((id) => ids.has(id)).slice(0, MAX_FOCUS);
+  return { point: ids.has(c.point) ? c.point : "", focus };
+}
+
+/** The ladder point a grammar drill is on: the one picked, else the first at the learner's level not yet ticked off
+ * (`done`: {point id: the day it was ticked off}, kept on the device by the page). */
+export function drillPoint(ch, lang, done = {}) {
+  return pointOf(lang, ch.variety, ch.point) || nextPoint(lang, ch.variety, ch.level, done || {});
 }
 
 /** A folder's words tidied: [{text, meaning}], each once, the meaning's first sense only. */
@@ -122,23 +142,54 @@ export function voiceRules(L, explain, notes = {}) {
  * folder); `lang`: the language being learned; `explain`: the learner's own language, for help and the summary;
  * `words`: the folder's words (free conversation only). "" if nothing fits.
  */
-export function buildPrompt(c, { lang, explain = "English", words = [], rand = Math.random } = {}) {
+export function buildPrompt(c, { lang, explain = "English", words = [], done = {}, rand = Math.random } = {}) {
   const ch = settle(c, lang);
   if (!lang) return "";
   const topic = ch.topic === "Just chat" ? "" : ch.topic;
+  const focus = ch.focus.map((id) => pointOf(lang, ch.variety, id));
+  if (ch.mode === "grammar") return drillPrompt(ch, { lang, explain, done });
   if (ch.mode === "opi") {
-    if (ch.item === INTERVIEW) return mockPastePrompt(opiForm(ch.level), { lang, variety: ch.variety, explain, rand, spoken: voiceRules });
-    return promptV3({ id: ch.item, lang, variety: ch.variety, explain, level: ch.level, spoken: voiceRules });
+    if (ch.item === INTERVIEW) {
+      return beforeBegin(mockPastePrompt(opiForm(ch.level), { lang, variety: ch.variety, explain, rand, spoken: voiceRules }),
+        focusLines(focus, { interview: true }));
+    }
+    return promptV3({ id: ch.item, lang, variety: ch.variety, explain, level: ch.level, extra: focusLines(focus), spoken: voiceRules });
   }
   const picked = Array.isArray(c && c.picked) ? c.picked : null;
   return promptV3({ lang, variety: ch.variety, explain, topic, words: pickWords(words, rand, picked), level: ch.level,
-    extra: topic && isOpinion(topic) ? DEBATE() : [], spoken: voiceRules });
+    extra: [...(topic && isOpinion(topic) ? DEBATE() : []), ...focusLines(focus)], spoken: voiceRules });
+}
+
+/** Lines put in just before a prompt's last paragraph ("Begin now ..."). */
+function beforeBegin(text, lines) {
+  if (!text || !lines.length) return text;
+  const at = text.lastIndexOf("\n\nBegin now");
+  return at < 0 ? `${text}\n\n${lines.join("\n")}` : `${text.slice(0, at)}\n\n${lines.join("\n")}${text.slice(at)}`;
+}
+
+/**
+ * A grammar drill (prototype grammar_ladder): the free conversation's prompt (level, voice-mode rules, saving words,
+ * the summary, export) turned into a 5-10 minute drill of one ladder point: its opening line and topic replaced, the
+ * drill's steps added, and a first turn that explains the point before the first question.
+ */
+function drillPrompt(ch, { lang, explain, done }) {
+  const point = drillPoint(ch, lang, done);
+  if (!point) return "";
+  const L = languageName(lang, ch.variety);
+  const text = promptV3({ lang, variety: ch.variety, explain, topic: `my own life and everyday situations, chosen so that I must use ${point.title}`,
+    level: ch.level, extra: drillLines(point, L, explain), spoken: voiceRules });
+  if (!text) return "";
+  const at = text.lastIndexOf("\n\nBegin now");
+  const open = `Begin now: in ${explain}, tell me in one or two sentences what we will practise, with one short example in ${L}; then ask me your first easy question, in ${L}, and nothing else.`;
+  return (at < 0 ? text : text.slice(0, at)).replace(/^Let's have a relaxed conversation in /, "Let's do a short speaking drill in ")
+    .replace(/You are a friendly native speaker\./, "You are a friendly native speaker and a patient teacher.") + `\n\n${open}`;
 }
 
 /** What a prompt is for, in English pieces the page translates: [mode, the topic or task, the level]. */
-export function summaryOf(c, lang = "") {
+export function summaryOf(c, lang = "", done = {}) {
   const ch = settle(c, lang);
   const level = levelInfo(ch.level).name;
   if (ch.mode === "opi") return ["OPI practice", ch.item === INTERVIEW ? "The whole interview" : scenario(ch.item).title, level];
+  if (ch.mode === "grammar") { const p = drillPoint(ch, lang, done); return ["Grammar practice", p ? p.title : "", level]; }
   return ["Free conversation", ch.topic || "Just chat", level];
 }

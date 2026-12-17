@@ -20,6 +20,7 @@ import { WAY_FOR_KIND, openAddSheet } from "../components/addsheet.js";
 import { confirmBox, openModal } from "../components/modal.js";
 import { t, uiLanguage } from "../i18n.js";
 import { mediaFromEpisode, sendButton } from "../components/sendmedia.js";
+import { testButton } from "../components/contenttest.js";
 import { troubleshootButton } from "../components/troubleshoot.js";
 import { firstVisitTour } from "../components/tour.js";
 import { courseIndex, coursePanel } from "../components/coursepanel.js";
@@ -27,6 +28,7 @@ import { grammarFor, grammarIndex, grammarPanel } from "../components/grammarpan
 import { VARIETY_KEY, basicsId, dialectsOnly, dliCourseId, varietiesOffered, varietyChoice } from "../coursedata.js";
 import { dliPanel, dliShown } from "../components/dlipanel.js";
 import { deckSource, dliWordsFor } from "../dliwords.js";
+import { wordsTip } from "../components/dlitips.js";
 import { conversePanel } from "../components/conversepanel.js";
 import { importFiles as importLessonFiles, lessonPanel } from "../components/lessonpanel.js";
 import { FOLDERS_EVENT, fileDrag, filesHead, moveTo, openMoveSheet, readFolders } from "../components/myfiles.js";
@@ -157,7 +159,8 @@ const KINDS = [
     empty: "Add YouTube videos with the + button below." },
   // Movies/TV (the owner, 2026-11-28: "change the Netflix tab to movies/TV"): Netflix and Prime Video, its two services.
   // Its key stays "netflix", so links (#/library?show=netflix) and saved choices still work; ?show=movies does too.
-  { key: "netflix", label: "Movies/TV", icon: "film", feed: NETFLIX_FEED,
+  // Hidden from everyone but prototype mode while it is unfinished (prototype "movies_tv", the owner, 2026-12-16).
+  { key: "netflix", label: "Movies/TV", icon: "film", feed: NETFLIX_FEED, when: () => feature("movies_tv"),
     empty: "Add Netflix shows and films with the + button below." },
   { key: "pages", label: "My webpages", icon: "page", feed: PAGES_FEED,
     empty: "Add webpages with the + button below." },
@@ -368,6 +371,7 @@ export async function render(view, { feedId: routeFeed, query }) {
             <span>Dialect</span>
             <select id="variety-pick" aria-label="Which Arabic to learn"></select>
           </label>
+          <div id="dli-words-tip"></div>
           <div class="vocab-tabs" role="tablist" id="course-tabs" hidden>
             <button type="button" role="tab" data-tab="basics" hidden>${icon("learn", 18)} <span class="words-label">Frequency words</span></button>
             <button type="button" role="tab" data-tab="grammar" hidden>${icon("book", 18)} <span>Grammar</span></button>
@@ -1262,6 +1266,7 @@ export async function render(view, { feedId: routeFeed, query }) {
     // Send to a friend: every kind. The user's own files go as their words only, so once transcribed.
     const media = mediaFromEpisode(ep);
     if (media && (media.kind !== "text" || media.ready)) line.append(sendButton(() => mediaFromEpisode(row._ep)));
+    if (feature("content_test")) line.append(testButton(() => row._ep)); // (prototype content_test: questions from the learner's own AI)
     if (row._file) btn(`${icon("folder", 16)} <span>${esc(t("Move"))}</span>`, "ghost mf-move", () => moveFile(row._file)); // (My files' folders)
     removeButton(row, btn);
     box.append(line);
@@ -1899,6 +1904,12 @@ export async function render(view, { feedId: routeFeed, query }) {
     $("#course-variety").hidden = false;
     let kept = null; // (nothing chosen yet in this visit: the first deck)
     try { kept = sessionStorage.getItem(DLI_PICK); } catch { /* storage off */ }
+    // (a list asked for by the address, ?list=dli:ar-basic: Vocab's DLI tip, components/dlitips.js)
+    const asked = query.get("list");
+    if (asked && [...pick.options].some((o) => o.value === asked)) {
+      kept = asked;
+      try { sessionStorage.setItem(DLI_PICK, asked); } catch { /* storage off */ }
+    }
     const valid = kept !== null && [...pick.options].some((o) => o.value === kept);
     const choose = (value) => {
       const id = value.startsWith("dli:") ? value.slice(4) : null;
@@ -1909,6 +1920,7 @@ export async function render(view, { feedId: routeFeed, query }) {
         variety = varietyChoice(offered, offered.some((v) => v.id === value) ? value : was);
       }
       pick.value = dliPick ? `dli:${dliPick.id}` : (offered.length ? variety : "");
+      wordsTip($("#dli-words-tip"), dliPick); // (prototype dli_vocab_tip: how a unit's words are taken, on the Basic Course)
     };
     choose(valid ? kept : `dli:${dliWords.decks[0].id}`);
     pick.onchange = () => {

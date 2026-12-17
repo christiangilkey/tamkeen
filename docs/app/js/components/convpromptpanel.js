@@ -18,18 +18,35 @@ import { openWordBuilder } from "./wordbuilder.js";
 import { chatClipboard } from "../chatwords.js";
 import { LEVELS, TASKS, levelInfo, scenario } from "../conversedata.js";
 import { VARIETY_KEY } from "../coursedata.js";
-import { AI_SITES, ARABIC_VARIETIES, INTERVIEW, MAX_WORDS, OPINIONS, SPANISH_VARIETIES, TOPICS, buildPrompt, opiForm, opiItems, settle, summaryOf } from "../convprompt.js";
+import { AI_SITES, ARABIC_VARIETIES, INTERVIEW, MAX_WORDS, OPINIONS, SPANISH_VARIETIES, TOPICS, buildPrompt, drillPoint, opiForm, opiItems, settle, summaryOf } from "../convprompt.js";
+import { MAX_FOCUS, ladderOf, pointOf } from "../grammarladder.js";
+import { feature } from "../prototype.js";
+import { openLiveHelper } from "./livehelper.js";
 
 const KEY = "convPrompt"; // {mode, level, variety, topic, item, folder, picked}: the choices, kept on this device
 const SHOWN = 60;         // a folder's words shown as chips before "Show all"
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { return {}; } };
 const keep = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storage off */ } };
 const firstArabic = () => { try { return localStorage.getItem(VARIETY_KEY) || ""; } catch { return ""; } };
+// The grammar ladder's points ticked off (prototype grammar_ladder): {point id: the day, "2026-12-16"}, on this device.
+const DONE_KEY = "grammarDone";
+const readDone = () => { try { const v = JSON.parse(localStorage.getItem(DONE_KEY) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+const keepDone = (v) => { try { localStorage.setItem(DONE_KEY, JSON.stringify(v)); } catch { /* storage off */ } };
+const today = () => new Date().toISOString().slice(0, 10);
 
 /** Fill `box` with the prompt builder for the language being learned. Returns a function that tidies up. */
 export function convPromptPanel(box, lang) {
+  // Prototypes (the owner, 2026-12-16): "grammar_ladder" adds a third choice, a drill of one grammar point, and the
+  // points to focus on in any conversation; "live_helper" adds the helper that listens to the AI and suggests replies.
+  // Without them the page is as before (a saved drill or focus is left out).
+  const ladderOn = feature("grammar_ladder"), helperOn = feature("live_helper");
+  const settled = (c) => {
+    const s = settle(c, lang);
+    return ladderOn ? s : { ...s, mode: s.mode === "grammar" ? "free" : s.mode, point: "", focus: [] };
+  };
   const saved = read();
-  let choice = settle({ variety: lang === "ar" ? firstArabic() : "", ...saved }, lang);
+  let choice = settled({ variety: lang === "ar" ? firstArabic() : "", ...saved });
+  let done = readDone();
   let folder = typeof saved.folder === "string" ? saved.folder : ""; // a Vocab folder's uid, "" = none
   let picked = Array.isArray(saved.picked) ? saved.picked.filter((x) => typeof x === "string") : null; // ticked words' texts; null = all
   let allShown = false;
@@ -53,6 +70,10 @@ export function convPromptPanel(box, lang) {
       <button type="button" class="primary cp-copy"><span class="cp-copy-ico" aria-hidden="true">${icon("copy", 20)}</span><span class="cp-copy-label">Copy prompt</span></button>
       <div class="cp-open"><span class="cp-open-label">Copy and open</span><div class="cp-sites"></div></div>
     </section>
+    ${helperOn ? `<section class="cp-live" aria-label="Live helper">
+      <button type="button" class="cp-paste cp-helper">${icon("sparkle", 20)}<span>Live helper: what to say next</span></button>
+      <p class="cp-note">While you talk, Tamkeen listens to your AI, writes down what it says and suggests replies.</p>
+    </section>` : ""}
     <section class="cp-back" aria-label="Words from your chat">
       <button type="button" class="cp-paste">${icon("import", 20)}<span>Paste words from your chat</span></button>
       <p class="cp-note">Say “save” and a word to keep it, and “finish” when you're done. Then type “export” in the chat, copy the list, and tap here.</p>
@@ -60,15 +81,21 @@ export function convPromptPanel(box, lang) {
     <section class="cp-choices">
       <div class="cp-field">
         <h3>What to practise</h3>
-        <div class="cp-modes" role="radiogroup" aria-label="What to practise">
+        <div class="cp-modes${ladderOn ? " cp-modes-3" : ""}" role="radiogroup" aria-label="What to practise">
           <button type="button" class="cp-mode" role="radio" data-mode="free"><strong>Free conversation</strong><span>Talk about anything, using words from one of your folders.</span></button>
           <button type="button" class="cp-mode" role="radio" data-mode="opi"><strong>OPI practice</strong><span>Interview questions and tasks, like the real test.</span></button>
+          ${ladderOn ? `<button type="button" class="cp-mode" role="radio" data-mode="grammar"><strong>Practise a grammar point</strong><span>A short drill of one point, 5 to 10 minutes.</span></button>` : ""}
         </div>
       </div>
       <div class="cp-field">
         <h3>Level</h3>
         <div class="cp-chips cp-levels" role="radiogroup" aria-label="Level"></div>
         <p class="cp-note cp-level-about"></p>
+      </div>
+      <div class="cp-field cp-grammar" hidden>
+        <h3>Grammar point</h3>
+        <button type="button" class="cp-row cp-point">${icon("grammar", 20)}<span class="cp-row-text"><span class="cp-point-name"></span><small class="cp-point-level"></small></span><span class="cp-change">Change</span></button>
+        <div class="cp-donebar"><p class="cp-note cp-done-note" aria-live="polite"></p><button type="button" class="linkish cp-done"></button></div>
       </div>
       <div class="cp-field cp-free">
         <h3>Words from</h3>
@@ -90,6 +117,10 @@ export function convPromptPanel(box, lang) {
       <div class="cp-field cp-opi">
         <h3>Interview or task</h3>
         <ul class="cp-items" role="radiogroup" aria-label="Interview or task"></ul>
+      </div>
+      <div class="cp-field cp-focus" hidden>
+        <h3>Focus on this time</h3>
+        <button type="button" class="cp-row cp-focusrow">${icon("target", 20)}<span class="cp-row-text"><span class="cp-focus-name"></span><small>Up to ${MAX_FOCUS} grammar points or speaking skills. The AI steers the talk so you need them.</small></span><span class="cp-change">Change</span></button>
       </div>
       <div class="cp-field cp-variety" hidden>
         <h3></h3>
@@ -124,15 +155,17 @@ export function convPromptPanel(box, lang) {
     $(".cp-sites").append(a);
   }
   $(".cp-how").onclick = howItWorks;
-  $(".cp-paste").onclick = pasteWords;
+  $(".cp-back .cp-paste").onclick = pasteWords;
+  if (helperOn) $(".cp-helper").onclick = () => openLiveHelper({ lang, variety: choice.variety, level: choice.level, explain: explain(),
+    topic: choice.mode === "free" ? choice.topic : "", focus: focusPoints().concat(choice.mode === "grammar" ? [drillPoint(choice, lang, done)] : []).filter(Boolean) });
 
   // ----- the choices -----
-  for (const b of page.querySelectorAll(".cp-mode")) b.onclick = () => { choice = settle({ ...choice, mode: b.dataset.mode }, lang); changed(); };
+  for (const b of page.querySelectorAll(".cp-mode")) b.onclick = () => { choice = settled({ ...choice, mode: b.dataset.mode }); changed(); };
   for (const l of LEVELS) {
     const b = h(`<button type="button" class="cp-chip" role="radio"></button>`);
     b.dataset.level = l.id;
     b.textContent = t(l.name);
-    b.onclick = () => { choice = settle({ ...choice, level: l.id }, lang); changed(); };
+    b.onclick = () => { choice = settled({ ...choice, level: l.id }); changed(); };
     $(".cp-levels").append(b);
   }
   const own = $(".cp-own");
@@ -142,7 +175,7 @@ export function convPromptPanel(box, lang) {
       const b = h(`<button type="button" class="cp-chip" role="radio"></button>`);
       b.dataset.topic = name;
       b.textContent = t(name);
-      b.onclick = () => { own.value = ""; choice = settle({ ...choice, topic: name === "Just chat" ? "" : name }, lang); changed(); };
+      b.onclick = () => { own.value = ""; choice = settled({ ...choice, topic: name === "Just chat" ? "" : name }); changed(); };
       $(where).append(b);
     }
   }
@@ -150,9 +183,14 @@ export function convPromptPanel(box, lang) {
   let typing = 0;
   own.oninput = () => {
     clearTimeout(typing);
-    typing = setTimeout(() => { choice = settle({ ...choice, topic: own.value }, lang); changed(); }, 350);
+    typing = setTimeout(() => { choice = settled({ ...choice, topic: own.value }); changed(); }, 350);
   };
   $(".cp-folder").onclick = folderSheet;
+  if (ladderOn) {
+    $(".cp-point").onclick = pointSheet;
+    $(".cp-focusrow").onclick = focusSheet;
+    $(".cp-done").onclick = tickOff;
+  }
   $(".cp-all").onclick = () => { picked = null; changed(); };
   $(".cp-none").onclick = () => { picked = []; changed(); };
   $(".cp-morewords").onclick = () => { allShown = true; paintWords(); };
@@ -166,7 +204,7 @@ export function convPromptPanel(box, lang) {
       const b = h(`<button type="button" class="cp-chip" role="radio"></button>`);
       b.dataset.variety = v.id;
       b.textContent = t(v.name);
-      b.onclick = () => { choice = settle({ ...choice, variety: v.id }, lang); changed(); };
+      b.onclick = () => { choice = settled({ ...choice, variety: v.id }); changed(); };
       field.querySelector(".cp-varieties").append(b);
     }
   }
@@ -182,6 +220,9 @@ export function convPromptPanel(box, lang) {
     $(".cp-level-about").textContent = `${info.scale}: ${t(info.about)}`;
     for (const el of page.querySelectorAll(".cp-free")) el.hidden = choice.mode !== "free";
     for (const el of page.querySelectorAll(".cp-opi")) el.hidden = choice.mode !== "opi";
+    $(".cp-grammar").hidden = choice.mode !== "grammar";
+    $(".cp-focus").hidden = !ladderOn || choice.mode === "grammar";
+    if (ladderOn) paintLadder();
     const f = folders && folders.find((x) => x.uid === folder);
     $(".cp-folder-name").textContent = f ? f.name : t("No folder: everyday words");
     $(".cp-folder-count").textContent = f ? t("{0} words", words.length) : "";
@@ -236,14 +277,14 @@ export function convPromptPanel(box, lang) {
       btn.classList.toggle("on", yes);
       btn.setAttribute("aria-checked", String(yes));
       li.querySelector(".cp-tick").innerHTML = yes ? icon("check", 20) : "";
-      btn.onclick = () => { choice = settle({ ...choice, item: id }, lang); changed(); };
+      btn.onclick = () => { choice = settled({ ...choice, item: id }); changed(); };
       list.append(li);
     }
   }
   /** The prompt for the choices now, on screen; Copy copies exactly this. */
   function write() {
-    text = buildPrompt({ ...choice, picked }, { lang, explain: explain(), words: choice.mode === "free" ? words : [] });
-    const [mode, what, level] = summaryOf(choice, lang);
+    text = buildPrompt({ ...choice, picked }, { lang, explain: explain(), words: choice.mode === "free" ? words : [], done });
+    const [mode, what, level] = summaryOf(choice, lang, done);
     const typed = choice.mode === "free" && choice.topic && !TOPICS.includes(choice.topic) && !OPINIONS.includes(choice.topic);
     const topicShown = typed ? choice.topic : t(what);
     // (the language, or which kind of it where there is a choice: "Levantine", "Spain")
@@ -289,6 +330,97 @@ export function convPromptPanel(box, lang) {
     m.body.append(body);
   }
 
+  // ----- the grammar ladder (prototype grammar_ladder): the point to drill, ticking it off, the points to focus on -----
+  const focusPoints = () => choice.focus.map((id) => pointOf(lang, choice.variety, id)).filter(Boolean);
+  const groupName = (id) => (id === "skills" ? t("Fluent speaking") : t(levelInfo(id).name));
+  function paintLadder() {
+    const p = drillPoint(choice, lang, done);
+    $(".cp-point-name").textContent = p ? p.title : t("No grammar points for this language yet");
+    $(".cp-point-level").textContent = p ? groupName(p.level) : "";
+    const isDone = !!(p && done[p.id]);
+    $(".cp-done-note").textContent = isDone ? t("You ticked this off.") : t("Practised it? Tick it off and the next one comes up.");
+    $(".cp-done").textContent = isDone ? t("Untick") : t("Tick it off");
+    $(".cp-done").hidden = !p;
+    const f = focusPoints();
+    $(".cp-focus-name").textContent = f.length ? f.map((x) => x.title).join(" · ") : t("Nothing in particular");
+  }
+  function tickOff() {
+    const p = drillPoint(choice, lang, done);
+    if (!p) return;
+    done = { ...done };
+    if (done[p.id]) delete done[p.id];
+    else {
+      done[p.id] = today();
+      buzz("tick");
+      // (the next point comes up: the first not ticked off at this level, unless they picked one by hand)
+      choice = settled({ ...choice, point: "" });
+      const next = drillPoint(choice, lang, done);
+      if (next && next.id !== p.id) toast(t("Ticked off. Next: {0}", next.title), { timeout: 3500 });
+    }
+    keepDone(done);
+    changed();
+  }
+  /** The ladder in a sheet, grouped by level: `pick(point)` for one, or ticks for several (`many`). */
+  function ladderSheet({ title, note, isOn, pick, many = false }) {
+    const m = openModal({ title });
+    const body = h(`<div class="cp-sheet"><p class="cp-note"></p></div>`);
+    body.querySelector(".cp-note").textContent = note;
+    const rows = [];
+    for (const group of ladderOf(lang, choice.variety)) {
+      const head = h(`<p class="cp-sub"></p>`);
+      head.textContent = groupName(group.id);
+      const ul = h(`<ul class="cp-items"></ul>`);
+      for (const p of group.points) {
+        const li = h(`<li><button type="button" class="cp-row cp-item"><span class="cp-row-text"><span></span><small></small></span><span class="cp-tick" aria-hidden="true"></span></button></li>`);
+        const btn = li.querySelector("button");
+        btn.setAttribute("role", many ? "checkbox" : "radio");
+        li.querySelector(".cp-row-text span").textContent = p.title;
+        li.querySelector("small").textContent = done[p.id] ? t("Ticked off") : "";
+        const show = () => {
+          const yes = isOn(p);
+          btn.classList.toggle("on", yes);
+          btn.setAttribute("aria-checked", String(yes));
+          li.querySelector(".cp-tick").innerHTML = yes ? icon("check", 20) : "";
+        };
+        btn.onclick = () => { if (pick(p, m) !== false) for (const r of rows) r(); };
+        rows.push(show);
+        show();
+        ul.append(li);
+      }
+      body.append(head, ul);
+    }
+    m.body.append(body);
+    return m;
+  }
+  function pointSheet() {
+    const now = drillPoint(choice, lang, done);
+    ladderSheet({
+      title: t("Grammar point"),
+      note: t("The AI explains the point in a sentence, then asks you questions that need it."),
+      isOn: (p) => !!now && p.id === now.id,
+      pick: (p, m) => { m.close(); choice = settled({ ...choice, point: p.id }); changed(); return false; },
+    });
+  }
+  function focusSheet() {
+    const m = ladderSheet({
+      title: t("Focus on this time"),
+      note: t("Tick up to {0}. The AI steers the talk so that you need them, and corrects them first.", MAX_FOCUS),
+      many: true,
+      isOn: (p) => choice.focus.includes(p.id),
+      pick: (p) => {
+        const had = choice.focus.includes(p.id);
+        if (!had && choice.focus.length >= MAX_FOCUS) { toast(t("Up to {0}. Untick one first.", MAX_FOCUS)); return false; }
+        choice = settled({ ...choice, focus: had ? choice.focus.filter((x) => x !== p.id) : [...choice.focus, p.id] });
+        changed();
+        return true;
+      },
+    });
+    const bar = h(`<div class="cp-sheetbar"><button type="button" class="linkish cp-clear">Clear</button><button type="button" class="primary cp-ok">Done</button></div>`);
+    bar.querySelector(".cp-ok").onclick = () => m.close();
+    bar.querySelector(".cp-clear").onclick = () => { choice = settled({ ...choice, focus: [] }); changed(); m.close(); };
+    m.body.append(bar);
+  }
+
   // ----- the words saved in the chat, back into Tamkeen: Add words' "Paste a list", looked over there -----
   /** The folder they go in: the one chosen for Free conversation, else "Conversation" (made the first time). */
   async function wordsFolder() {
@@ -304,7 +436,7 @@ export function convPromptPanel(box, lang) {
     } catch { return ""; }
   }
   async function pasteWords() {
-    const btn = $(".cp-paste");
+    const btn = $(".cp-back .cp-paste");
     if (btn.disabled) return;
     btn.disabled = true;
     try {

@@ -5716,3 +5716,83 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .lore-dots i:nth-child(3) { animation-delay: .4s; }
 @keyframes lore-dot { 0%, 30%, 100% { transform: translateY(0); } 15% { transform: translateY(-.35em); } }
 @media (prefers-reduced-motion: reduce) { .lore-dots i { animation: none; } .lore-over, .lore-line { transition: none; } }
+
+/* Tips for DLI students on taking words from their units (prototype dli_vocab_tip: web/js/components/dlitips.js). One
+   quiet object with its own × on the page itself (never inside another box): Vocab's above the reviewer, Words' under
+   the list picker. */
+.dli-tip { border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); padding: var(--s-4) var(--s-4) var(--s-12) var(--s-12); margin-block: 0 var(--s-16); }
+.dli-tip.folded { padding-block-end: var(--s-4); }
+.dli-tip-words { max-width: 640px; margin-inline: auto; margin-block: var(--s-8) var(--s-16); }
+.dli-tip .dt-head { display: flex; align-items: center; gap: var(--s-8); min-height: 44px; }
+.dli-tip .dt-title { margin: 0; font-size: var(--fs-16); font-weight: 600; line-height: var(--lh-head); color: var(--ink); white-space: normal; text-align: start; }
+.dli-tip .dt-toggle { flex: 1; min-width: 0; justify-content: flex-start; padding: var(--s-8) 0; border: 0; background: transparent; min-height: 44px; }
+.dli-tip .dt-toggle:hover:not(:disabled) { background: transparent; }
+.dli-tip .dt-caret { display: inline-flex; color: var(--ink-2); transform: rotate(90deg); transition: transform var(--t-quick) var(--ease-out); }
+.dli-tip.folded .dt-caret { transform: none; }
+[dir="rtl"] .dli-tip.folded .dt-caret { transform: scaleX(-1); }
+.dli-tip-words .dt-title { flex: 1; min-width: 0; }
+.dli-tip .dt-x { flex: none; width: 44px; height: 44px; min-width: 0; padding: 0; border: 0; color: var(--ink-2); }
+.dli-tip .dt-body, .dli-tip .dt-steps, .dli-tip .dt-why { padding-inline-end: var(--s-12); }
+.dli-tip p, .dli-tip ul { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
+.dli-tip .dt-body p { margin-block-end: var(--s-8); }
+.dli-tip .dt-steps { padding-inline-start: var(--s-16); display: grid; gap: var(--s-4); margin-block-end: var(--s-8); }
+.dli-tip .dt-link { display: inline-flex; align-items: center; gap: var(--s-4); font-size: var(--fs-14); font-weight: 600; min-height: 44px; }
+[dir="rtl"] .dli-tip .dt-link svg { transform: scaleX(-1); }
+@media (prefers-reduced-motion: reduce) { .dli-tip .dt-caret { transition: none; } }
+
+/* ---------- Test yourself on any content (components/contenttest.js, prototype content_test) ----------
+   One sheet: which part (rows of the transcript, tap the first and last), the ILR level, the questions, the score.
+   Rows and dividers, no boxes inside the sheet. Answers have one height and step long text down a size
+   (steady.js fitQuestion), so nothing moves when one is picked. */
+.ct { gap: var(--s-16); }
+.ct-h { font-size: var(--fs-16); font-weight: 600; margin: 0; }
+.ct-hint { margin: 0; }
+.ct-sec-row { display: flex; align-items: center; gap: var(--s-8); }
+.ct-sec { flex: 1; min-width: 0; }
+.ct-lines { max-height: min(44vh, 420px); overflow-y: auto; margin-inline: calc(-1 * var(--s-16)); border-block: 1px solid var(--line); }
+.ct-line { display: flex; align-items: baseline; gap: var(--s-12); width: 100%; min-height: 44px; padding: var(--s-8) var(--s-16); border: none; border-block-end: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); text-align: start; font-weight: 400; white-space: normal; height: auto; }
+.ct-line:last-child { border-block-end: none; }
+.ct-line:hover:not(.in) { background: var(--surface-2); }
+.ct-line.in { background: var(--teal-tint); }
+.ct-line.edge .ct-at { color: var(--teal-ink); font-weight: 600; }
+.ct-at { flex: none; min-width: 3.5em; font-variant-numeric: tabular-nums; }
+.ct-text { flex: 1; min-width: 0; font-size: var(--fs-20); line-height: var(--lh-text); }
+.ct-sum { margin: 0; min-height: 3em; color: var(--ink-2); }
+.ct-seg { margin: 0; max-width: none; }
+.ct-levels { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.ct-levels .seg-btn { min-width: 0; padding-inline: var(--s-4); }
+.ct-about { margin: 0; min-height: 3em; }
+.ct-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--s-8); padding-block-start: var(--s-8); }
+.ct-foot .btn, .ct-foot button { min-height: 44px; }
+.ct-wait { font-size: var(--fs-20); margin: var(--s-24) 0 0; }
+.ct-error { margin: 0; color: var(--danger); }
+/* A question: its place holds three lines; each answer's row holds two lines of Arabic (three of small Latin text). */
+.ct-q { margin: 0; font-size: var(--fs-20); font-weight: 600; line-height: var(--lh-head); height: calc(3 * 1.2em); overflow: hidden; }
+.ct-q[data-fit="1"] { font-size: var(--fs-16); }
+.ct-q[data-fit="2"], .ct-q[data-fit="3"] { font-size: var(--fs-14); }
+.ct-q[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.ct-q:lang(ar), .ct-q:lang(fa), .ct-q:lang(ur) { font-family: var(--ar-font); line-height: var(--lh-text); height: calc(3 * 1.5em); }
+.ct-opts { display: grid; gap: var(--s-8); }
+.ct-opt { display: flex; align-items: center; width: 100%; height: calc(2 * 1.5 * var(--fs-20) + 2 * var(--s-12) + var(--s-4)); padding: var(--s-12) var(--s-16); border-radius: var(--r-s); border: 2px solid var(--line); background: var(--surface); color: var(--ink); text-align: start; font-weight: 400; white-space: normal; }
+.ct-opt[aria-checked="true"] { border-color: var(--teal); background: var(--teal-tint); }
+.ct-opt-text { display: block; width: 100%; font-size: var(--fs-16); line-height: var(--lh-text); overflow: hidden; }
+.ct-opt.ar .ct-opt-text { font-size: var(--fs-20); }
+.ct-opt.ar .ct-opt-text[data-fit="1"] { font-size: var(--fs-16); }
+.ct-opt.ar .ct-opt-text[data-fit="2"], .ct-opt.ar .ct-opt-text[data-fit="3"] { font-size: var(--fs-14); }
+.ct-opt-text[data-fit="1"] { font-size: var(--fs-14); }
+.ct-opt-text[data-fit="2"], .ct-opt-text[data-fit="3"] { font-size: var(--fs-12); }
+.ct-opt-text[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+/* The score: the number is the main thing; then each question as a row. */
+.ct-score { display: grid; gap: var(--s-4); }
+.ct-score strong { font-size: var(--fs-34); line-height: var(--lh-head); font-variation-settings: "FLAR" var(--flair-num); }
+.ct-review { display: grid; border-block-start: 1px solid var(--line); }
+.ct-rev { display: grid; gap: var(--s-4); padding-block: var(--s-16); border-block-end: 1px solid var(--line); }
+.ct-rev p { margin: 0; }
+.ct-rev-q { display: flex; gap: var(--s-8); font-weight: 600; }
+.ct-mark { flex: none; display: inline-flex; padding-block-start: var(--s-4); }
+.ct-rev.ok .ct-mark { color: var(--teal); }
+.ct-rev.no .ct-mark { color: var(--danger); }
+.ct-right .ct-good { font-weight: 600; }
+.ct-src { margin: var(--s-4) 0 0; padding-inline-start: var(--s-24); display: grid; gap: var(--s-4); }
+.ct-src .ar { margin: 0; font-size: var(--fs-20); line-height: var(--lh-text); color: var(--ink-2); }
+.ct-go { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }

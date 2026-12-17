@@ -29,7 +29,7 @@ import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDo
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
 import { FX_PLAY as FOE_FX_PLAY, familyOf, fxFile, fxSpots } from "./advfoefx.js";
-import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
+import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, IDK, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
 import { answerPart } from "./answersay.js";
 import { isChallengeWord } from "./challenge.js";
@@ -220,7 +220,8 @@ export function runLiveBattle(setup, vocab) {
   const NET = setup.net || null; // (a ranked battle against a person on another device)
   const b = NET ? NET.start({ ask, aim: AIMING })
     : newLiveBattle({ ...setup, map: setup.map || generateMap((Math.random() * 2 ** 32) >>> 0), wordMode: game.battleMode, rand: Math.random, ask, aim: AIMING, race: RACING,
-      v2: feature("battle_moves_v2"), breakProps: feature("breakable_props") }); // (a battle against a person online keeps its rocks: both devices play the same)
+      v2: feature("battle_moves_v2"), breakProps: feature("breakable_props"), // (a battle against a person online keeps its rocks: both devices play the same)
+      focus: feature("pve_focus") && (setup.mode === "wild" || setup.mode === "gym") }); // (against the game: no bonus for speed, "I don't know")
   const E = NET ? NET.engine : { step, answer, input, fire };
   // A live raid (prototype "raid_live", raidlive.js): up to 8 players against a raid boss. The same screen: the rival
   // is the boss (drawn from its own pictures, game-art/boss/), and the other players' creatures and the boss's danger
@@ -737,6 +738,7 @@ export function runLiveBattle(setup, vocab) {
     drawThings(now, ox, oy, seen);
     if (AIR) AIR.draw(now, calm());
     if (ADVDRAW) { ADVDRAW.fx(v, now, calm()); ADVDRAW.over(v, now, calm()); } // (darts, the falls' spray; the energy shield, over the creature)
+    else if (RAID) focusBubbles(v, now); // (prototype pve_focus: the focus shield round a creature whose card is open)
     if (litNow) lightArena(now, lv, ox, oy);
     else if (LIGHT[map.light]) { ctx.fillStyle = LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
@@ -1466,6 +1468,22 @@ export function runLiveBattle(setup, vocab) {
     });
   }
   /** Another player's creature, with their name over it (from their own device: drawn as text, never as markup). */
+  /** The focus shield in a raid (prototype pve_focus): a teal bubble round each creature whose card's shield is up (mine,
+   * and the others'), fading in its last moments. Adventure draws its own (adventure-draw.js, its shield's pictures). */
+  function focusBubbles(v, now) {
+    const who = [v.me && { f: v.me, left: v.focus }, ...(v.allies || []).map((a) => ({ f: a, left: a.focus }))];
+    for (const w of who) {
+      if (!w || !(w.left > 0) || w.f.fainted || w.f.out) continue;
+      const x = Math.round(w.f.x), y = Math.round(w.f.y) - 14, r = 22 + (calm() ? 0 : Math.sin(now / 300));
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, w.left / 0.6);
+      ctx.fillStyle = "rgba(48, 225, 185, 0.16)";
+      ctx.strokeStyle = "rgba(143, 248, 226, 0.9)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  }
   function drawAlly(a, now) {
     if (a.fainted && (!a.act || a.act.t > 0.5)) return;
     const f = { look: a.look };
@@ -2101,7 +2119,7 @@ export function runLiveBattle(setup, vocab) {
       <div class="lbq-ask"></div>
       <div class="lbq-q"><div class="lbq-prompt"></div><div class="lbq-sentence" dir="auto"></div></div>
       <div class="lbq-options"></div>
-      <div class="lbq-foot"><button type="button" class="ghost small lbq-hint" hidden></button><span class="lbq-verdict" hidden></span></div>
+      <div class="lbq-foot"><button type="button" class="ghost small lbq-hint" hidden></button><button type="button" class="ghost small lbq-hint lbq-idk" hidden></button><span class="lbq-verdict" hidden></span></div>
     </div>`);
     panel.querySelector(".lbq-move").innerHTML = icon(moveIcon(m), 16);
     const moveText = h(`<span class="lbq-move-text"></span>`);
@@ -2151,7 +2169,7 @@ export function runLiveBattle(setup, vocab) {
     steady(panel.querySelector(".lbq-verdict"), [
       ...(foe ? [["ok", t("Dodged: half damage")], ["no", t("Too slow: full damage")], ["no", t("Wrong answer: full damage")],
         ["no", t("{0} answered quicker: full damage", rivalName()), "long"]]
-        : [["ok", t("Right!")], ["no", t("Too slow: failed")], ["no", t("Wrong answer: failed")],
+        : [["ok", t("Right!")], ["no", t("Too slow: failed")], ["no", t("Wrong answer: failed")], ...(b.focus ? [["ok", t("That's the answer: no penalty")]] : []),
           ["no", t("{0} answered quicker: half damage", rivalName()), "long"]]),
       ...(NET ? [["ok", t("Right!")], ["no", t("Too slow")], ["no", t("Wrong answer")],
         ["no", t("{0} got it wrong: no damage", rivalName()), "long"]] : []),
@@ -2162,6 +2180,15 @@ export function runLiveBattle(setup, vocab) {
       hint.innerHTML = `${icon("hint")} `;
       hint.append(t("Hint ({0})", b.hints));
       hint.addEventListener("click", useHint);
+    }
+    // An honest "I don't know" (prototype pve_focus, against the game): the answer is shown, the move doesn't go off, and
+    // the chain of right answers is kept, so owning up is never worse than a guess (the owner, 2026-12-16: "rewards honesty")
+    const idk = panel.querySelector(".lbq-idk");
+    if (b.focus && quiz.side === "me" && !quiz.stone) {
+      idk.hidden = false;
+      idk.textContent = t("I don't know");
+      const fresh = freshPress(idk);
+      idk.addEventListener("click", (e) => { if (fresh(e) && b.quiz && quizShown && !paused()) settle(E.answer(b, IDK), IDK); });
     }
     box.append(panel);
     box.hidden = false;
@@ -2222,22 +2249,24 @@ export function runLiveBattle(setup, vocab) {
     const missed = !!(ans && ans.missed); // (ranked) the person attacking got theirs wrong: nothing to dodge, nothing marked
     const rival = !!(ans && ans.rival) || missed; // the rival answered first: the right answer is shown and said, nothing is marked
     const plain = !!(ans && (ans.plain || ans.waiting)); // (ranked) only how my own answer went: the race is settled elsewhere
+    const idk = choice === IDK; // (prototype pve_focus: "I don't know")
     const correct = choice !== null && choice === q.answer;
     if (choice !== null || rival) sayAnswer(q, choice !== null && !correct); // (my own pick was wrong: prototype miss_sentence says the right word's sentence)
     for (const btn of quizButtons) btn.disabled = true;
     quizButtons[q.answer]?.classList.add("right");
-    if (choice !== null && !correct) quizButtons[choice]?.classList.add("wrong");
+    if (choice !== null && !correct && !idk) quizButtons[choice]?.classList.add("wrong");
+    $(".lbq-idk")?.setAttribute("hidden", "");
     const verdict = $(".lbq-verdict");
     verdict.hidden = false;
-    verdict.className = `lbq-verdict ${correct ? "ok" : "no"}${rival ? " long" : ""}`; // (the lines about the rival: a size smaller)
-    verdict.textContent = stone ? (correct ? t(trickText().ok) : choice === null ? t("Too slow: try again in a moment") : t("Wrong answer: try again in a moment"))
+    verdict.className = `lbq-verdict${idk ? "" : correct ? " ok" : " no"}${rival ? " long" : ""}`; // (the lines about the rival: a size smaller)
+    verdict.textContent = idk ? t("That's the answer: no penalty") : stone ? (correct ? t(trickText().ok) : choice === null ? t("Too slow: try again in a moment") : t("Wrong answer: try again in a moment"))
       : missed ? t("{0} got it wrong: no damage", rivalName())
       : plain && !rival ? (correct ? t("Right!") : choice === null ? t("Too slow") : t("Wrong answer"))
       : rival ? (dodging ? t("{0} answered quicker: full damage", rivalName()) : t("{0} answered quicker: half damage", rivalName()))
       : dodging ? (correct ? t("Dodged: half damage") : choice === null ? t("Too slow: full damage") : t("Wrong answer: full damage"))
         : correct ? t("Right!") : choice === null ? t("Too slow: failed") : t("Wrong answer: failed");
     if (!correct) setQuizBar($(".lbq-bar i"), 0);
-    sfx(correct ? "common" : "surprise");
+    if (!idk) sfx(correct ? "common" : "surprise");
     if (rival) { holdUntil = performance.now() + 900; pending = events; setTimeout(() => { if (!closed && !b.quiz) $(".lb-quiz").hidden = true; }, 900); return; }
     const r = answerQuestion(game, q.uid, correct);
     if (isChallengeWord(q.uid)) delete game.review[q.uid]; // a challenge's word the player doesn't have: answered, not kept

@@ -38,6 +38,7 @@ import { openVoiceAsk } from "../components/voiceask.js";
 import { openWordEditor, vocabIcon } from "../components/wordeditor.js";
 import { offerFix } from "../components/fixit.js";
 import { CONTENT_WORDS, openMoreWords } from "../review/morewords.js";
+import { vocabTip } from "../components/dlitips.js";
 import { openverseOn } from "../components/cardpic.js";
 import { practiceChoices, practiceDeck } from "../review/practice.js";
 import { openPracticePicker } from "../review/practicepick.js";
@@ -201,6 +202,7 @@ export async function render(view) {
       ${top ? `<button type="button" class="icon vocab-more" id="ask-voice" title="Ask by voice: “How do I say colorful in Spanish?”, then “add it”" aria-label="Ask by voice">${icon("mic", 24)}</button>` : ""}
       <button type="button" class="icon vocab-more" id="more" title="More: add words, export, Anki settings" aria-label="More" aria-haspopup="menu">${icon("more", 22)}</button>
     </div>
+    <div id="dli-tip"></div>
     <section class="review-block">
       ${top ? `<div id="vstrip" hidden></div>` : ""}
       ${bigAdd ? `<button type="button" class="vocab-add" id="add-words" title="Type, paste or scan new words: Tamkeen can fill in their meanings, example sentences and audio">${icon("plus", 20)}<span>Add words</span></button>` : ""}
@@ -255,6 +257,8 @@ export async function render(view) {
   // it, hidden, only works out what the strip shows)
   if (top) $(".review-banner").id = "review-box";
   const strip = top ? vocabStrip($("#vstrip"), { onChange: () => renderReview() }) : null;
+  // (prototype dli_vocab_tip: a DLI student's tip on taking words from the units, above the reviewer)
+  const closeTip = vocabTip($("#dli-tip"));
 
   let all = [];      // every word matching the search box
   let folders = [];  // [{uid, name}]
@@ -1237,5 +1241,5 @@ export async function render(view) {
       text: "Tap a word to open it: hear it, put any part of it right, make a mnemonic, or find it an example sentence." },
     { target: "#more", title: "More", text: "Add words, scan words from a photo, export your words for Anki or as a spreadsheet, and Anki's settings." },
   ]);
-  return () => { closeOpen(); stopSnippet(); stopDevice(); reviewRoom.disconnect(); goal.close(); longgoal.close(); calendar.close(); if (strip) strip.close(); };
+  return () => { closeOpen(); stopSnippet(); stopDevice(); reviewRoom.disconnect(); goal.close(); longgoal.close(); calendar.close(); if (strip) strip.close(); closeTip(); };
 }

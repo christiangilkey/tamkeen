@@ -53,7 +53,8 @@ const farQuestion = () => ({ uid: null, prompt: "", sentence: "", options: ["", 
  *   me       the player on this device (their own words: `ask`); the others' questions wait for a verdict
  */
 export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "forgetting", me = null, ask = null, rand = Math.random, v2 = false,
-  ground = battlemap, timeLimit = RAID_TIME_S, dodges = false, zoneHit = ZONE_HIT, autoAnswer = null, mode = "raid", lang = null, variants = false } = {}) {
+  ground = battlemap, timeLimit = RAID_TIME_S, dodges = false, zoneHit = ZONE_HIT, autoAnswer = null, mode = "raid", lang = null, variants = false,
+  focus = false } = {}) {
   const arena = map || ground.generateMap(seed >>> 0);
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
   const master = raidBoss(RAID_BOSSES[boss] ? boss : "forgetting", players.map((p) => ({ cards: p.cards })));
@@ -65,6 +66,7 @@ export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "for
   if (mood && MOODS[mood].hp) { master.max = Math.max(1, Math.round(master.max * MOODS[mood].hp)); master.hp = master.max; }
   const b = {
     mode, map: shared, width, height, rand, ground, time: 0, timeLimit, over: false, won: null, me, dodges, zoneHit, autoAnswer, fired: [],
+    focus: !!focus && !dodges, // (prototype pve_focus: the focus shield; never with the old dodge questions)
     boss: master, zones: [], nextBossAt: 3, lastMove: null, sincePattern: 0, seq: 0, quizzes: {}, players: [], byId: new Map(), ask,
     v2: !!v2, rage: false, events: [], nextMeaningAt: MEANING_EVERY_S, shield: null, shieldDone: false, stunUntil: 0,
     lang: typeof lang === "string" ? lang : null, // (the script the host is learning: The Lost Word writes "word" in it)
@@ -85,7 +87,7 @@ function addFighter(b, p, i) {
     // player's aim points the moves, and a right answer opens the aim moment (the creature walks on through it); the
     // computer's helpers fire at once
     aim: true, aimMoment: !b.dodges && !p.auto,
-    v2: b.v2 && p.v2 !== false, quizSeconds: own ? LB.QUIZ_S : LB.QUIZ_S + LAG_S, auto: !!p.auto,
+    v2: b.v2 && p.v2 !== false, quizSeconds: own ? LB.QUIZ_S : LB.QUIZ_S + LAG_S, auto: !!p.auto, focus: !!b.focus,
   });
   inst.map = b.map; // (one arena for everyone: a move that repaints the ground repaints it for all)
   const proxy = inst.theirs[0];
@@ -117,6 +119,13 @@ const live = (b) => b.players.filter((p) => !p.out && !p.down);
 /** In a question of any kind (an attack, a dodge, a stone): that player's world waits. */
 const busy = (p) => !!(p.dodge || p.stone || p.inst.quiz);
 const stunned = (b) => b.time < (b.stunUntil || 0);
+// The focus shield (prototype pve_focus; the owner, 2026-12-16): a player's own attack card open, its first LB.FOCUS_S.
+// The boss turns to the others while they have it; when every player has it, it holds its next attack and strikes as one
+// drops (or its 3 s run out: no stalling). A zone the boss starts after a player's card opened doesn't hurt them while
+// the shield is up; what was already on its way does. The host decides (a guest's card is opened on the host, as now).
+// No random numbers are drawn for it: a seed's raid plays as before until a card is open.
+const focused = (p) => LB.focusOn(p.inst);
+const focusFrom = (b, p) => (p.focusQ === p.inst.quiz ? p.focusAt : b.time - (p.inst.quiz.total - p.inst.quiz.timeLeft)); // (when its card opened, on b's clock: noted in step)
 const tag = (events, player) => events.map((e) => ({ ...e, player }));
 /** This raid's mood's numbers (raidvariants.js MOODS), or none. */
 const moodOf = (b) => (b.mood && MOODS[b.mood]) || {};
@@ -140,13 +149,14 @@ export function answer(b, id, choice) {
   return syncQuiz(b, p, tag(LB.answer(p.inst, choice), p.id));
 }
 /** Another device's verdict for its player's open question. */
-export function remoteAnswer(b, id, correct, fast = false) {
+export function remoteAnswer(b, id, correct, fast = false, idk = false) {
   const p = b.byId.get(id);
   if (!p || b.over) return [];
   if (p.dodge) return settleDodge(b, p, !!correct, null);
   if (p.stone) return settleStone(b, p, !!correct, null);
   const q = p.inst.quiz;
   if (!q) return [];
+  if (idk && !correct && p.inst.focus) return syncQuiz(b, p, tag(LB.answer(p.inst, LB.IDK), p.id)); // (their honest "I don't know")
   return syncQuiz(b, p, tag(LB.answer(p.inst, correct ? q.q.answer : (q.q.answer + 1) % Math.max(2, q.q.options.length)), p.id));
 }
 
@@ -159,11 +169,15 @@ function bossThink(b, h, events) {
   if (!alive.length) return;
   // Walk after the nearest player, slowly; stop when close enough to reach them.
   boss.replan -= h;
-  if (boss.replan <= 0 || !boss.target || !b.byId.get(boss.target) || b.byId.get(boss.target).out) {
+  const open = b.focus ? alive.filter((x) => !focused(x.p)) : alive; // (focus: the players without the shield up)
+  const pick = open.length ? open : alive;
+  const held = b.focus && !open.length; // (every player in a card: it waits to strike)
+  const turnAway = b.focus && open.length && boss.target && b.byId.get(boss.target) && focused(b.byId.get(boss.target));
+  if (boss.replan <= 0 || turnAway || !boss.target || !b.byId.get(boss.target) || b.byId.get(boss.target).out) {
     boss.replan = REPLAN_S;
-    alive.sort((a, c) => dist(boss, a.f) - dist(boss, c.f));
-    boss.target = alive[0].p.id;
-    const f = alive[0].f;
+    pick.sort((a, c) => dist(boss, a.f) - dist(boss, c.f));
+    boss.target = pick[0].p.id;
+    const f = pick[0].f;
     boss.path = dist(boss, f) > BOSS_REACH ? (b.ground.findPath(b.map, { x: boss.x, y: boss.y }, { x: f.x, y: f.y }, { type: boss.type, species: null }) || null) : null;
   }
   if (boss.path && boss.path.length && !boss.act) {
@@ -177,13 +191,13 @@ function bossThink(b, h, events) {
   }
   // A mood's own doings (raid_variants): a Swarming boss's chasers, a Restless one's jump
   const md = moodOf(b);
-  if (md.every && b.time >= b.nextMoodAt && !boss.act && !b.zones.some((z) => !z.landed) && !b.players.some((p) => p.meaning)) {
+  if (md.every && b.time >= b.nextMoodAt && !held && !boss.act && !b.zones.some((z) => !z.landed) && !b.players.some((p) => p.meaning)) {
     b.nextMoodAt = b.time + md.every;
     if (b.mood === "swarming") events.push(...openZones(b, "swarm_chaser"));
     else if (b.mood === "restless") events.push(...hop(b, alive));
   }
   // Its next attack
-  if (b.time >= b.nextBossAt && !b.zones.some((z) => !z.landed) && !b.players.some((p) => p.meaning)) { // (it holds its fire while the fog rolls in)
+  if (b.time >= b.nextBossAt && !held && !b.zones.some((z) => !z.landed) && !b.players.some((p) => p.meaning)) { // (it holds its fire while the fog rolls in)
     const move = nextBossMove(boss, b.rand, b.lastMove, b.sincePattern, b.extra || []);
     const mv = bossMove(move) || {};
     b.sincePattern = mv.pattern ? 0 : b.sincePattern + 1;
@@ -219,7 +233,7 @@ export function openZones(b, moveId) {
   const targets = live(b).map((p) => ({ id: p.id, f: LB.current(p.inst, "me") })).filter((x) => x.f && !x.f.fainted);
   if (!targets.length) return [];
   const main = targets.find((t) => t.id === boss.target) || targets[0];
-  const base = { move: m.id, element: m.mood ? boss.type : m.element, kind: z.kind, t: 0, warn: (m.warn || WARN_S) + (moodOf(b).warn || 0), landed: false, hit: [],
+  const base = { move: m.id, born: b.time, element: m.mood ? boss.type : m.element, kind: z.kind, t: 0, warn: (m.warn || WARN_S) + (moodOf(b).warn || 0), landed: false, hit: [],
     // (stay: it keeps hurting whoever steps in for that long, raid_variants; half as long for 1 or 2 players, who have
     // no one else to keep hitting the boss while they wait it out: re-simulated 2026-12-13)
     ...(z.stay ? { stay: z.stay * (live(b).length <= 2 ? 0.5 : 1) } : {}) };
@@ -465,6 +479,7 @@ function zonesTick(b, h, events) {
       if (!f || f.fainted || f.grace > 0 || f.air || f.under) continue;
       if (!inside(z, f, b)) continue;
       z.hit.push(p.id);
+      if (b.focus && z.born != null && focused(p) && z.born >= focusFrom(b, p) - 1e-9) { events.push({ kind: "shielded", player: p.id, x: f.x, y: f.y }); continue; }
       events.push(...caught(b, p, z));
     }
   }
@@ -698,6 +713,7 @@ export function step(b, dt) {
     Object.assign(s, { x: boss.x, y: boss.y, vx: 0, vy: 0, hp: boss.hp, max: boss.max, fainted: boss.hp <= 0, face: boss.face });
     const before = s.hp;
     let ev = tag(LB.step(p.inst, h), p.id);
+    if (b.focus && p.inst.quiz && p.focusQ !== p.inst.quiz) { p.focusQ = p.inst.quiz; p.focusAt = b.time - (p.inst.quiz.total - p.inst.quiz.timeLeft); } // (its card just opened)
     const taken = before - s.hp;
     if (taken > 0 && b.shield) { // the fog takes it
       s.hp = before;
@@ -787,7 +803,8 @@ function allyView(p) {
   const f = LB.current(p.inst, "me");
   return { id: p.id, username: p.username, x: f.x, y: f.y, face: f.face, look: f.look, type: f.type, species: f.species, hp: f.hp, max: f.max,
            moving: !f.fainted && (f.speed || 0) > 5, act: f.act ? { kind: f.act.kind, t: Math.min(1, f.act.t / f.act.dur) } : null,
-           fainted: f.fainted, down: p.down, out: p.out, asking: !!(p.dodge || p.stone || p.inst.quiz || p.asking) };
+           fainted: f.fainted, down: p.down, out: p.out, asking: !!(p.dodge || p.stone || p.inst.quiz || p.asking),
+           focus: focused(p) ? Math.max(0, LB.FOCUS_S - (p.inst.quiz.total - p.inst.quiz.timeLeft)) : 0 };
 }
 const zoneView = (z) => ({ ...z, hit: undefined, follow: undefined, warnT: Math.max(0, Math.min(1, z.t / z.warn)), waiting: z.t < 0, landed: z.t >= z.warn });
 
