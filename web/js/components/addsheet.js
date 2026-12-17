@@ -75,6 +75,7 @@ export function openAddSheet({ pickFile, addAudiobookFiles, start = "" }) {
     body.innerHTML = "";
     const box = h(`<div class="add-ways"></div>`);
     for (const w of WAYS) {
+      if (w.key === "netflix" && !feature("movies_tv")) continue; // (Movies/TV hidden but in prototype mode: "movies_tv")
       const b = h(`<button type="button" class="add-way" data-way="${w.key}">
         <span class="aw-ico">${icon(w.icon, 24)}</span>
         <span class="aw-text"><strong>${labelOf(w)}</strong><span>${esc(w.text)}</span></span>

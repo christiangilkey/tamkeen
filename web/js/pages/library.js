@@ -158,7 +158,8 @@ const KINDS = [
     empty: "Add YouTube videos with the + button below." },
   // Movies/TV (the owner, 2026-11-28: "change the Netflix tab to movies/TV"): Netflix and Prime Video, its two services.
   // Its key stays "netflix", so links (#/library?show=netflix) and saved choices still work; ?show=movies does too.
-  { key: "netflix", label: "Movies/TV", icon: "film", feed: NETFLIX_FEED,
+  // Hidden from everyone but prototype mode while it is unfinished (prototype "movies_tv", the owner, 2026-12-16).
+  { key: "netflix", label: "Movies/TV", icon: "film", feed: NETFLIX_FEED, when: () => feature("movies_tv"),
     empty: "Add Netflix shows and films with the + button below." },
   { key: "pages", label: "My webpages", icon: "page", feed: PAGES_FEED,
     empty: "Add webpages with the + button below." },
