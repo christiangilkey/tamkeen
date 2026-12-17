@@ -1,0 +1,2 @@
+# v0.97.0 release: the What's new line.
+7bffc614	A aba Filmes e séries fica oculta por enquanto, até ficar pronta

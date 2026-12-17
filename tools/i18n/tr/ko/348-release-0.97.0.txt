@@ -1,0 +1,2 @@
+# v0.97.0 release: the What's new line.
+7bffc614	영화/TV 탭은 완성될 때까지 당분간 숨겨집니다

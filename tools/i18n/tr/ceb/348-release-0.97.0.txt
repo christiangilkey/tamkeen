@@ -1,0 +1,2 @@
+# v0.97.0 release: the What's new line.
+7bffc614	Gitago una ang tab nga Mga Salida/TV hangtod mahuman kini

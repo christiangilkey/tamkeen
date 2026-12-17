@@ -14,6 +14,11 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.97.0 — 2026-12-16
+
+- **Changed:** **The Movies/TV tab is hidden for now.** Its tab in Content, its choice in the + menu and its bubble on Home are gone until it is finished. Nothing else changes for you in this version.
+- **Fixed:** **Adventure: a fleeing guardian plays its whole leaving animation** instead of stopping on its last picture.
+
 ## v0.96.0 — 2026-12-14
 
 - **New:** **Raid bosses in moods and colours.** Each raid the boss comes in a random mood: Enraged, Frostbound, Swarming, Echoing, Shrouded or Restless, or calm about one raid in six. Its mood shows as a coloured tag beside its name, a line as the raid starts and a ring round its feet. The Marid, the Ifrit, the Si'lat and the Nasnas also come in one of four colour sets at random (the new colours show once they are drawn). Everyone in a raid sees the same mood and colours. Solo raids stay about as winnable as before.

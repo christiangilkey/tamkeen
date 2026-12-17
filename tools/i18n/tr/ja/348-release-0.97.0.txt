@@ -1,0 +1,2 @@
+# v0.97.0 release: the What's new line.
+7bffc614	映画・テレビのタブは、完成するまで当面非表示です

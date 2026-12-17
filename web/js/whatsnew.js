@@ -9,6 +9,8 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.97.0",
+  "The Movies/TV tab is hidden for now, until it is finished");
 notes("0.96.0",
   "Raid bosses with moods, colours, their own attacks and a trick at half health, and every Muffle with its own voice");
 notes("0.96.0",

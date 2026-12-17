@@ -4960,6 +4960,116 @@
   "f": "web/js/components/contenttest.js"
  },
  {
+  "id": "f2c6b564",
+  "k": "Section",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "ddf6671e",
+  "k": "only the first {0} are used",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "bc981983",
+  "k": "Next",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "5c671845",
+  "k": "ILR level",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "9a1fc173",
+  "k": "Questions",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "f6f94170",
+  "k": "Number of questions",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "ff783727",
+  "k": "Write the questions in",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "38beeedf",
+  "k": "Language of the questions",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "3e18f6c0",
+  "k": "Make the test",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "fe904834",
+  "k": "Writing your questions…",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "0caca494",
+  "k": "This usually takes 10 to 30 seconds.",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "cd56f13f",
+  "k": "The AI couldn't write the test: {0}",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "a8b4dd9f",
+  "k": "The AI didn't send back any questions Tamkeen could use. Try again, or pick a longer part.",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "732d86be",
+  "k": "Question {0} of {1}",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "8b60dec7",
+  "k": "See my score",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "0f30f57e",
+  "k": "{0} of {1} right",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "9cabffdc",
+  "k": "ILR {0} · {1}",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "564615f0",
+  "k": "Your answer:",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "70c2d784",
+  "k": "Right answer:",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "68dacfd1",
+  "k": "Play from {0}",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "a295ed9d",
+  "k": "Show it in the page",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
+  "id": "56735f5c",
+  "k": "New test",
+  "f": "web/js/components/contenttest.js"
+ },
+ {
   "id": "bb72b60d",
   "k": "Continue listening",
   "f": "web/js/components/continuecard.js"
@@ -5900,71 +6010,6 @@
   "f": "web/js/components/conversepanel2.js"
  },
  {
-  "id": "bc981983",
-  "k": "Next",
-  "f": "web/js/components/conversepanel2.js"
- },
- {
-  "id": "5c671845",
-  "k": "ILR level",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "9a1fc173",
-  "k": "Questions",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "f6f94170",
-  "k": "Number of questions",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "ff783727",
-  "k": "Write the questions in",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "38beeedf",
-  "k": "Language of the questions",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "3e18f6c0",
-  "k": "Make the test",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "fe904834",
-  "k": "Writing your questions…",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "0caca494",
-  "k": "This usually takes 10 to 30 seconds.",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "cd56f13f",
-  "k": "The AI couldn't write the test: {0}",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "a8b4dd9f",
-  "k": "The AI didn't send back any questions Tamkeen could use. Try again, or pick a longer part.",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "732d86be",
-  "k": "Question {0} of {1}",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "8b60dec7",
-  "k": "See my score",
-  "f": "web/js/components/contenttest.js"
- },
- {
   "id": "98792b69",
   "k": "Tap and speak",
   "f": "web/js/components/conversepanel2.js"
@@ -6508,41 +6553,6 @@
   "id": "756c7660",
   "k": "Not quite",
   "f": "web/js/components/courseknown.js"
- },
- {
-  "id": "0f30f57e",
-  "k": "{0} of {1} right",
-  "f": "web/js/components/courseknown.js"
- },
- {
-  "id": "9cabffdc",
-  "k": "ILR {0} · {1}",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "564615f0",
-  "k": "Your answer:",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "70c2d784",
-  "k": "Right answer:",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "68dacfd1",
-  "k": "Play from {0}",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "a295ed9d",
-  "k": "Show it in the page",
-  "f": "web/js/components/contenttest.js"
- },
- {
-  "id": "56735f5c",
-  "k": "New test",
-  "f": "web/js/components/contenttest.js"
  },
  {
   "id": "34d5b093",
@@ -8165,6 +8175,51 @@
   "f": "web/js/components/dliteach.js"
  },
  {
+  "id": "da5a4863",
+  "k": "Don't show this again",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
+  "id": "d8589fee",
+  "k": "Get DLI Units Vocab",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
+  "id": "c33581b0",
+  "k": "Your DLI Basic Course is in Words, unit by unit. Open the unit you're on and take its words from there.",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
+  "id": "83e955ef",
+  "k": "Open the DLI Basic Course in Words",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
+  "id": "d4ec962d",
+  "k": "Taking words from a unit",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
+  "id": "6d3bbd06",
+  "k": "Pick the unit you're on.",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
+  "id": "3aa1bbc8",
+  "k": "Already know a word? Tap Not known to switch it to Known. Tamkeen then treats it as known everywhere.",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
+  "id": "c10269de",
+  "k": "Or tap Add to put just that word in a folder named after the unit. You can pick that folder in Vocab.",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
+  "id": "a10a9814",
+  "k": "(This keeps you from spending time on words you already know, and from getting the same word twice from other lists.)",
+  "f": "web/js/components/dlitips.js"
+ },
+ {
   "id": "3d880774",
   "k": "Translation under each line (D)",
   "f": "web/js/components/dualline.js"
@@ -8208,51 +8263,6 @@
   "id": "3cf2fad4",
   "k": "Couldn't translate the lines: {0}",
   "f": "web/js/components/dualline.js"
- },
- {
-  "id": "da5a4863",
-  "k": "Don't show this again",
-  "f": "web/js/components/dubtip.js"
- },
- {
-  "id": "d8589fee",
-  "k": "Get DLI Units Vocab",
-  "f": "web/js/components/dlitips.js"
- },
- {
-  "id": "c33581b0",
-  "k": "Your DLI Basic Course is in Words, unit by unit. Open the unit you're on and take its words from there.",
-  "f": "web/js/components/dlitips.js"
- },
- {
-  "id": "83e955ef",
-  "k": "Open the DLI Basic Course in Words",
-  "f": "web/js/components/dlitips.js"
- },
- {
-  "id": "d4ec962d",
-  "k": "Taking words from a unit",
-  "f": "web/js/components/dlitips.js"
- },
- {
-  "id": "6d3bbd06",
-  "k": "Pick the unit you're on.",
-  "f": "web/js/components/dlitips.js"
- },
- {
-  "id": "3aa1bbc8",
-  "k": "Already know a word? Tap Not known to switch it to Known. Tamkeen then treats it as known everywhere.",
-  "f": "web/js/components/dlitips.js"
- },
- {
-  "id": "c10269de",
-  "k": "Or tap Add to put just that word in a folder named after the unit. You can pick that folder in Vocab.",
-  "f": "web/js/components/dlitips.js"
- },
- {
-  "id": "a10a9814",
-  "k": "(This keeps you from spending time on words you already know, and from getting the same word twice from other lists.)",
-  "f": "web/js/components/dlitips.js"
  },
  {
   "id": "3aa8bce4",
@@ -31825,6 +31835,11 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "a255640e",
+  "k": "That's the answer: no penalty",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "02e0ad9e",
   "k": "{0} answered quicker: half damage",
   "f": "web/js/game/livebattle-ui.js"
@@ -31852,6 +31867,11 @@
  {
   "id": "82d498cc",
   "k": "Wrong answer: try again in a moment",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
+  "id": "c02a68f5",
+  "k": "I don't know",
   "f": "web/js/game/livebattle-ui.js"
  },
  {
@@ -36713,16 +36733,6 @@
   "id": "7d24f27b",
   "k": "Previous section",
   "f": "web/js/padmap.js"
- },
- {
-  "id": "f2c6b564",
-  "k": "Section",
-  "f": "web/js/padmap.js"
- },
- {
-  "id": "ddf6671e",
-  "k": "only the first {0} are used",
-  "f": "web/js/components/contenttest.js"
  },
  {
   "id": "8488f780",
@@ -45183,6 +45193,11 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "7bffc614",
+  "k": "The Movies/TV tab is hidden for now, until it is finished",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "4ee0cd60",

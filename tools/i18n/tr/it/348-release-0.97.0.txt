@@ -1,0 +1,2 @@
+# v0.97.0 release: the What's new line.
+7bffc614	La scheda Film e serie TV è nascosta per ora, finché non sarà finita
