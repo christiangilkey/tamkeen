@@ -2,7 +2,7 @@
 // conversation moves for every language, the focus point as a reminder.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FRAMES, TOPIC_IDS, framesOf, hardWord, isQuestion, matchStep, offlineIdeas } from "../../web/js/liveideas.js";
+import { FRAMES, TOPIC_IDS, framesOf, hardWord, isQuestion, matchStep, offlineIdeas, topicOf } from "../../web/js/liveideas.js";
 import { CHAT_TOPICS } from "../../web/js/conversedata.js";
 import { SUGGESTIONS } from "../../web/js/livehelp.js";
 
@@ -56,7 +56,9 @@ test("what the AI asked finds the written question, and its answer", () => {
 
 test("one short shared word is not a match", () => {
   assert.equal(matchStep("¿De qué va?", { lang: "es" }), null);
-  assert.equal(offlineIdeas({ lang: "es", heard: ["¿De qué va la película?"] }).from, "frames");
+  // (no written answer, so a move; the line is about films, so a films question comes with it)
+  assert.equal(offlineIdeas({ lang: "es", heard: ["¿De qué va la película?"] }).from, "topic");
+  assert.equal(offlineIdeas({ lang: "es", heard: ["¿De qué va?"] }).from, "frames");
 });
 
 test("a topic with nothing heard yet gives that topic's questions", () => {
@@ -88,4 +90,24 @@ test("asking again brings other lines; the focus point comes as a tip", () => {
 test("nothing heard and no topic: nothing to offer yet; an unknown language: nothing", () => {
   assert.deepEqual(offlineIdeas({ lang: "es" }), { ideas: [], tip: "", from: "" });
   assert.equal(offlineIdeas({ lang: "xx", heard: ["hi?"] }).ideas.length, 0);
+});
+
+test("a line with no written answer: the topic it is about is found from the scripts' words", () => {
+  assert.equal(topicOf("¿Has viajado alguna vez a otro país?", { lang: "es" }), "travel");
+  assert.equal(topicOf("¿Tienes hermanos?", { lang: "es" }), "family");
+  assert.equal(topicOf("هل سافرت إلى بلد آخر؟", { lang: "ar" }), "travel");
+  assert.equal(topicOf("وين بدك تسافر؟", { lang: "ar", variety: "lev" }), "travel");
+  assert.equal(topicOf("Hola", { lang: "es" }), "");
+  assert.equal(topicOf("hi", { lang: "fr" }), ""); // (no scripts: nothing to judge by)
+});
+
+test("an unscripted line keeps the talk on its topic, else on the topic picked (the 2026-12-16 screenshot)", () => {
+  const r = offlineIdeas({ lang: "es", topic: "Food", heard: ["¿Sabes cocinar?", "¿Has viajado alguna vez a otro país?"] });
+  assert.equal(r.from, "topic");
+  assert.ok(r.ideas.some((i) => i.kind === "question" && /viaje/.test(i.text)), JSON.stringify(r.ideas));
+  const lev = offlineIdeas({ lang: "ar", variety: "lev", topic: "Food", heard: ["شو بتحب تاكل؟"] });
+  assert.equal(lev.from, "topic"); // (no topic in the line: the topic picked, food)
+  assert.ok(lev.ideas.some((i) => i.kind === "question" && /أكل/.test(i.text)), JSON.stringify(lev.ideas));
+  // French has no scripts: the moves, as before
+  assert.equal(offlineIdeas({ lang: "fr", topic: "Food", heard: ["Tu as déjà voyagé à l'étranger ?"] }).from, "frames");
 });

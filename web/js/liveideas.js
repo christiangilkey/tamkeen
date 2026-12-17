@@ -103,13 +103,58 @@ export function matchStep(line, { lang, variety = "", topic = "" } = {}) {
   return best;
 }
 
+// Topic words: a word's first 4 letters (so "viajado" and "viaje" meet); in Arabic, after "و" / "ال" and without
+// its long ا, the first 3 (so "سافرت" and "السفر" meet).
+const ARABIC = /[\u0600-\u06FF]/u;
+const stem = (w) => (ARABIC.test(w)
+  ? [...w.replace(/^(?:وال|ال|و)(?=\S{3})/u, "").replace(/(?!^)ا/gu, "")].slice(0, 3).join("")
+  : [...w].slice(0, 4).join(""));
+const stems = (s) => new Set([...bag(s)].filter((w) => [...w].length >= 4).map(stem));
+const vocabs = new Map();
+function vocabOf(lang, variety) {
+  const key = `${lang}/${variety}`;
+  if (!vocabs.has(key)) {
+    const out = {};
+    for (const id of Object.values(TOPIC_IDS)) {
+      if (id === "chat") continue; // ("Just chat" is about anything)
+      const steps = (railsFor(`topic:${id}`, lang, variety) || {}).steps || [];
+      out[id] = stems(steps.flatMap((x) => [...(x.ask || []), ...(x.model || []), ...(x.own || [])].map((pair) => pair[0])).join(" "));
+    }
+    vocabs.set(key, out);
+  }
+  return vocabs.get(key);
+}
+
+/** Which topic `line` is about, judged by the words the topic scripts use (a word many topics use counts for
+ *  less): its id ("travel"), or "" when no topic stands out. `prefer`: the topic picked, which wins a tie. */
+export function topicOf(line, { lang, variety = "", prefer = "" } = {}) {
+  const vocab = vocabOf(lang, variety);
+  const ids = Object.keys(vocab);
+  const score = Object.fromEntries(ids.map((id) => [id, 0]));
+  for (const st of stems(line)) {
+    const has = ids.filter((id) => vocab[id].has(st));
+    for (const id of has) score[id] += 1 / has.length;
+  }
+  const best = Math.max(0, ...Object.values(score));
+  if (best < 1) return "";
+  const top = ids.filter((id) => score[id] === best);
+  return top.length === 1 ? top[0] : top.includes(prefer) ? prefer : "";
+}
+
+/** A question from topic `id`'s script to keep the talk going (not the one just heard), or null. */
+function topicAsk(id, lang, variety, turn, heardLine) {
+  const steps = ((id && railsFor(`topic:${id}`, lang, variety)) || {}).steps || [];
+  const asks = steps.flatMap((x) => x.ask || []).filter((pair) => fold(pair[0]) !== fold(heardLine));
+  return asks.length ? asks[turn % asks.length] : null;
+}
+
 const idea = (pair, kind, w = "") => (pair ? { text: pair[0].replace("{w}", w), meaning: pair[1].replace("{w}", w), kind } : null);
 
 /**
  * Up to three things to say next, with no AI: {ideas: [{text, meaning, kind}], tip, from}. `heard`: the AI's lines
  * so far (newest last); `topic`: the chip tapped or words typed; `focus`: ladder points [{title}]; `turn`: a count
  * that changes each time, so asking again brings other lines. `from`: "script" (a written answer matched), "topic"
- * (the topic's own questions), "frames" (conversation moves) or "" (nothing to offer yet).
+ * (the topic's own questions, or a move and a question from the topic the line is about), "frames" (conversation moves) or "" (nothing to offer yet).
  */
 export function offlineIdeas({ lang, variety = "", topic = "", heard = [], focus = [], turn = 0 } = {}) {
   const fr = framesOf(lang, variety);
@@ -126,9 +171,16 @@ export function offlineIdeas({ lang, variety = "", topic = "", heard = [], focus
       out.push(idea(pick(turn % 2 ? step.own : step.model) || pick(step.model), "answer"));
       if (fr) out.push(idea(fr.andYou, "question"));
     }
+    if (fr && !step) {
+      // (no written answer for this line: a conversation move, then a question from the topic the line is
+      // about, else the topic picked, so the talk stays on it)
+      const picked = TOPIC_IDS[topic] || "";
+      const ask = topicAsk(topicOf(last, { lang, variety, prefer: picked }) || picked, lang, variety, turn, last);
+      from = ask ? "topic" : "frames";
+      if (isQuestion(last)) out.push(idea(fr.start[turn % 2], "answer"), idea(ask || fr.andYou, "question"));
+      else out.push(idea(fr.react, "answer"), idea(ask || [fr.more, fr.why, fr.think][turn % 3], "question"));
+    }
     if (fr) {
-      if (!step && isQuestion(last)) { from = "frames"; out.push(idea(fr.start[turn % 2], "answer"), idea(fr.andYou, "question")); }
-      else if (!step) { from = "frames"; out.push(idea(fr.react, "answer"), idea([fr.more, fr.why, fr.think][turn % 3], "question")); }
       const w = fr.word ? hardWord(last) : "";
       out.push(w ? idea(fr.word, "help", w) : idea(turn % 2 ? fr.slow : fr.repeat, "help"));
     }
