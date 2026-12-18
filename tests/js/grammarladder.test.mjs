@@ -12,7 +12,7 @@ const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8")
 const LADDERED = [["es", "es-419"], ["ar", ""], ["ar", "lev"], ["fr", ""], ["de", ""], ["it", ""], ["pt", ""], ["ru", ""], ["zh", ""], ["ja", ""], ["ko", ""]];
 
 test("it is a prototype until the owner releases it", () => {
-  assert.equal(PROTOTYPES.grammar_ladder.released, false);
+  assert.equal(PROTOTYPES.grammar_ladder.released, true);
   assert.ok(read("web/js/components/convpromptpanel.js").includes('feature("grammar_ladder")'), "the page checks it");
 });
 

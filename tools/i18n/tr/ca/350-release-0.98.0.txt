@@ -1,0 +1,4 @@
+# v0.98.0 release: the What's new lines.
+071d0ab0	Posa't a prova amb qualsevol cosa de Contingut, amb preguntes de la teva pròpia IA
+46df4e13	Practica un punt de gramàtica cada vegada a Conversa, i un ajudant en directe que escolta la IA i et suggereix què dir després
+924f86e5	Un escut de concentració a les batalles contra el joc: cap atac nou mentre respons

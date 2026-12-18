@@ -1,0 +1,4 @@
+# v0.98.0 release: the What's new lines.
+071d0ab0	Teste dich mit allem in Inhalte, mit Fragen von deiner eigenen KI
+46df4e13	Übe im Gespräch jeweils einen Grammatikpunkt, und ein Live-Helfer hört der KI zu und schlägt vor, was du als Nächstes sagen kannst
+924f86e5	Ein Fokusschild in Kämpfen gegen das Spiel: keine neuen Angriffe, während du antwortest

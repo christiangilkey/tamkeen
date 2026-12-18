@@ -1,0 +1,4 @@
+# v0.98.0 release: the What's new lines.
+071d0ab0	Teste-se com qualquer coisa em Conteúdo, com perguntas da sua própria IA
+46df4e13	Pratique um ponto de gramática de cada vez em Conversa, e um ajudante ao vivo que ouve a IA e sugere o que dizer a seguir
+924f86e5	Um escudo de foco nas batalhas contra o jogo: nenhum ataque novo enquanto você responde

@@ -1,0 +1,338 @@
+# v0.98.0: the live helper, the Conversation settings and the grammar ladder.
+193a79aa	Paghulagway ug pagtandi
+817c16f0	Paghatag ug pagdepensa sa opinyon
+89847f01	Isulti kini sa laing paagi
+49d9ad56	Padayon sa pagsulti
+99984913	Paghanduraw ug pagpangagpas
+1fabd90e	Pagsabat ug pagsupak nga matinahuron
+7945136e	Pormal ug dili pormal
+3af9171d	Pagdani ug pakigsabot
+a335d08a	Pagsumada ug pagtaho
+92455d82	Pagtimbaya ug pagpaila (me llamo, soy de)
+c8d75782	Ser: kinsa ug unsa (soy, es, son)
+1213a837	Kasarian ug kadaghanon (el libro, las casas rojas)
+28306e7c	Panahong karon, regular nga berbo (hablo, comes, viven)
+308e80b8	Tener: adunay, edad, kinahanglan (tengo, tengo que)
+d608a75f	Pagpangutana (qué, dónde, cuándo, cuánto)
+30984e56	Adunay, ug asa ang mga butang (hay, está)
+d423b84c	Numero, oras ug petsa (son las tres)
+7f778c41	Gustar: mga gusto (me gusta, me gustan)
+f261d374	Ser o estar (es aburrido, está aburrido)
+715b0275	Mga berbo nga mausab ang gamot (quiero, puedo, pido)
+c3e25d36	Dili regular nga porma para sa 'ako' (hago, salgo, conozco)
+37d769ee	Adlaw-adlaw nga rutina gamit ang reflexive nga berbo (me levanto)
+0ac7fd34	Mga plano gamit ang ir a (voy a viajar)
+d0efae01	Karon mismo (estoy comiendo)
+4f5cc8ec	Kini ug sila isip objeto (lo veo, la compro)
+1d5e3c3c	Miagi: ang nahitabo (fui, hice, comí)
+cd6ec10f	Pagtandi (más alto que, tan bueno como)
+45bc347b	Pretérito o imperfecto (era, fue)
+00c8ab70	Me lo, se lo (se lo di)
+ec9a5997	Por o para
+5a6ea1f4	Nahimo na (he comido, ¿has estado?)
+c14b2ed9	Panahong umaabot (iré, será, tendremos)
+77045dc9	Kondisyonal (me gustaría, podría, haría)
+604a4194	Pagsugo sa uban (ven, no vayas)
+8891a090	Subjunctive: mga pangandoy ug hangyo (quiero que vengas)
+a306e858	Subjunctive: mga pagbati ug pagduhaduha (me alegra que, no creo que)
+d95825b1	Que, donde, lo que
+0253a7df	Kung aduna pa ako..., buhaton nako... (si tuviera, iría)
+3ab7a860	Kung nahibal-an pa lang unta nako... (si hubiera sabido)
+95b0439b	Cuando llegues, para que, antes de que
+6b17da71	Se: passive ug walay piho nga nagbuhat (se habla, se vendieron)
+c058e26c	Dili direkta nga pagsulti (dijo que vendría)
+022edb02	Pagdugtong sa argumento (sin embargo, por lo tanto)
+246fdba6	Pinong pagpili sa mood (aunque sea, aunque es)
+ed999b9e	Natural nga adlaw-adlaw nga pagsulti
+616e282c	Pagtimbaya ug pagpaila (السلام عليكم، اسمي...)
+e8ac9783	Mga sentence nga walay 'is' (أنا طالب، البيت كبير)
+aa96c4a4	Kini ug kana (هذا، هذه، ذلك)
+38dcbc33	Panlalaki ug pambabaye (طالب، طالبة)
+35ad850a	Ako, imo, iya (كتابي، كتابك، كتابه)
+ba03869b	Pagpangutana (ما، ماذا، أين، كم، هل)
+96bdd55e	Numero ug oras (الساعة الثالثة)
+83ceff32	Pagpanag-iya: ang idafa (بيت الطالب، باب البيت)
+27b53f63	Panahong karon (أكتب، تكتبين، يدرسون)
+e6ce73b5	Panahong miagi (كتبتُ، ذهبنا، قالت)
+3fb01de8	Pag-ingon og dili (لا، ما، لم، لن، ليس)
+d355dbb1	Pagpahiangay sa adjective ug sa 'ang' (البيت الكبير)
+506a97c5	Adunay ug uban (عندي، معه، لها)
+c7a24e39	Panahong umaabot (سأسافر، سوف نرى)
+74009ae6	Kaniadto ug naandan (كان، كان يعمل)
+66fc41dd	Kasagarang kadaghanon (كتب، بيوت، أصدقاء)
+d85c7c7b	Nasyonalidad ug gigikanan (مصري، لبنانية)
+204487ac	Mga sumbanan sa berbo (درّس، تعلّم، استعمل)
+6a42bf56	Mga nombre nga gikan sa berbo (القراءة، السفر)
+85954758	Gusto ug kinahanglan (أريد أن أذهب)
+39e19f43	Nga: kinsa ug asa (الذي، التي)
+1f2fa5da	Inna ug ang iyang mga igsoon (إنّ، أنّ، لكنّ، لأنّ)
+3f93a7f1	Mas dako, pinakadako (أكبر من، الأكبر)
+9335cbfa	Duha ka butang (كتابان، الطالبتان)
+7f1ca512	Kung (إذا، إن)
+a4a21cdb	Mga participle (كاتب، مكتوب)
+4253b247	Nahimo, padayon gihapon (صار، ما زال، أصبح)
+f39d85e1	Kung pa unta, kung ako pa... (لو كنتُ ... لـ)
+575713c3	Passive (كُتب، يُقال)
+491aaecb	Unsaon kini pagbuhat (جاء مسرعًا، وهو يضحك)
+5a52ba56	Dili direkta nga pagsulti (قال إنّ، سأل إذا)
+4653cdd9	Pagdugtong sa argumento (أمّا ... فـ، بالرغم من)
+9d61512d	Numero uban ang nombre (ثلاثة كتب، خمس سيارات)
+23ad1e0a	Pagpasiugda ug pinong kahulogan (قد، إنّما، لقد)
+80b38827	Pormal nga pakigpulong ug estilo sa balita
+5e5c6b58	Pagtimbaya (مرحبا، كيفك؟، أهلين)
+3b867274	Pagpaila nga walay 'is' (أنا طالب، هي من الشام)
+caa23220	Kini ug kining mga (هاد، هاي، هدول)
+34bcca6e	Pagpangutana (شو، وين، إيمتى، أدّيش، ليش)
+b328935b	Ako, imo, iya (بيتي، بيتك، تبعي)
+11bb01e6	Adunay (في، ما في)
+7ca2439d	Aduna ako (عندي، ما عندي)
+c01e4704	Numero ug presyo (أدّيش حقّو؟)
+86077eaa	Panahong karon nga adunay b- (بحكي، بتشتغل)
+be6ec2d6	Gusto, mahimo, kinahanglan (بدّي، فيني، لازم)
+1f770167	Pag-ingon og dili (ما بعرف، مش هون)
+c1fa0840	Panahong miagi (رحت، حكيت، شفناه)
+142a6ca2	Panahong umaabot gamit ang رح (رح سافر)
+18073310	Gibuhat karon mismo (عم بشتغل)
+496f932d	Siya ug sila isip objeto (شفتو، حبّيتها)
+e180afb8	Pagsugo sa uban (تعا، روح، لا تحكي)
+295267a3	Naandan ug gibuhat kaniadto (كنت روح، كنت عم)
+dc774fcf	Kung (إذا)
+a0e3754c	Kung pa unta (لو كنت بعرف...)
+b23a9b41	Nga: kinsa ug asa (اللي)
+8f9e48ee	Mas dako, mas maayo (أكبر من، أحسن)
+faff418e	Paingon, nahibalo, nakakaon na (رايح، عارف، ماكل)
+2262efb1	Miingon siya nga (قال إنّو)
+86c3221f	Pagdugtong sa mga ideya (بس، لأنّو، يعني، مشان)
+34ff0225	Kung nahibal-an pa lang unta nako (لو كنت عرفت...)
+245bd306	Pagpahumok ug naandang mga pulong (معلش، إن شاء الله، يعطيك العافية)
+41592246	Kanus-a gamiton ang mga pulong sa Standard
+7eae33d7	Natural nga adlaw-adlaw nga pagsulti
+e15a4d60	Pagtimbaya ug pagpaila (je m'appelle)
+3e527ca6	Être ug avoir (je suis, j'ai)
+6b763c27	Kasarian ug kadaghanon (le livre, les maisons blanches)
+ea588f7b	Panahong karon (je parle, tu finis)
+d4c897ac	Pagpangutana (où, quand, est-ce que)
+6d427f2e	Pag-ingon og dili (ne ... pas)
+b72265f6	Miagi: passé composé (j'ai mangé, je suis allé)
+5c9dac7f	Mga plano (je vais partir)
+eab6c632	Adlaw-adlaw nga rutina (je me lève)
+01816d84	Le, la, lui, y, en
+9e79c7ab	Pagtandi (plus ... que, le meilleur)
+bab0931b	Imparfait o passé composé
+e5ba9e9b	Panahong umaabot ug kondisyonal (je ferai, je voudrais)
+0b300d94	Subjunctive (il faut que je parte)
+30f352dc	Qui, que, où, dont
+97a78270	Mga clause nga kung (si j'avais, je ferais)
+7f77c1a6	Dili direkta nga pagsulti (il a dit qu'il viendrait)
+e062932b	Pagdugtong sa argumento (cependant, donc, bien que)
+e084a8c1	Natural nga Pranses sa pagsulti
+ec0e879c	Pagtimbaya ug pagpaila (ich heiße)
+4516e0b6	Sein ug haben (ich bin, ich habe)
+1cb66724	Panahong karon ug han-ay sa pulong (ich wohne, wohnst du?)
+31ddbba2	Der, die, das ug kadaghanon
+02685b89	Pagpangutana (wo, wann, wie viel)
+4cd8d9a1	Nicht ug kein
+2b161543	Accusative (einen Hund, den Mann)
+f0de8889	Dative (mit dem Bus, meiner Mutter)
+bdc9e359	Makahimo, gusto, kinahanglan (ich kann, ich muss)
+31cd53df	Mga berbo nga mabulag (ich stehe auf)
+4ec24be1	Miagi: Perfekt (ich habe gegessen, ich bin gefahren)
+388c4b9c	Weil, dass, wenn: berbo sa katapusan
+929a8487	Präteritum (war, hatte, ging)
+44a6d9d8	Mga tumoy sa adjective (ein großer Hund)
+9903bc81	Unta ug mahimo (ich würde, könnten Sie)
+d908ce53	Kung ako pa... (wenn ich ... wäre)
+4737e0fa	Passive (wird gebaut, wurde gesagt)
+248c54db	Mga relative clause (der Mann, der ...)
+96b53c04	Natural nga Aleman sa pagsulti
+4ba0c522	Pagtimbaya ug pagpaila (mi chiamo)
+f1cbc8eb	Essere ug avere (sono, ho)
+e5597f7d	Kasarian ug kadaghanon (il libro, le case)
+9cef5484	Panahong karon (parlo, prendi, finiscono)
+8e9b539d	Pagpangutana (dove, quando, quanto)
+2051884b	Mga gusto (mi piace, mi piacciono)
+5eb930c2	Miagi: passato prossimo (ho mangiato, sono andato)
+6989f7f0	Adlaw-adlaw nga rutina (mi alzo)
+ac909325	Lo, la, gli, ne
+4714f1a0	Mga preposisyon nga may artikulo (al, nella, dal)
+7fd4d27f	Imperfetto o passato prossimo
+843502c7	Panahong umaabot ug kondisyonal (farò, vorrei)
+9d0f014f	Subjunctive (penso che sia)
+536fa903	Mga clause nga kung (se avessi, farei)
+13fc2531	Pagdugtong sa argumento (tuttavia, quindi, nonostante)
+2c386977	Natural nga Italyano sa pagsulti
+3bed2e2e	Pagtimbaya ug pagpaila (meu nome é)
+99d76350	Ser ug estar (sou, estou)
+21dfd997	Panahong karon (falo, comes, moram)
+d061b65b	Pagpangutana (onde, quando, quanto)
+3a81c703	Mga gusto (eu gosto de)
+ed5b9c16	Miagi (fui, fiz, comi)
+b6fde817	Mga plano (vou viajar)
+0c31faf7	Karon mismo (estou comendo / a comer)
+090129cb	Pretérito perfeito o imperfeito
+829a81f0	Subjunctive (espero que venhas)
+7031bae4	Umaabot nga subjunctive (quando eu tiver)
+a73315c2	Kung aduna pa ako... (se eu tivesse)
+343722be	Personal nga infinitive (para nós irmos)
+97b7b40f	Natural nga Portuges sa pagsulti
+14ae091a	Pagtimbaya ug pagpaila (меня зовут)
+ba66ec0d	Mga sentence nga walay 'is' (я студент)
+52457778	Kasarian (мой брат, моя сестра, моё окно)
+340c5538	Panahong karon (я читаю, ты говоришь)
+ed4b58ad	Adunay (у меня есть, у меня нет)
+2a7f1a2e	Accusative (я вижу маму)
+74daf0df	Panahong miagi (я читал, она была)
+884d2bfa	Pag-adto (идти, ехать, ходить)
+77725ca7	Aspeto (читал or прочитал)
+9b452c1b	Pag-ihap ug wala (пять книг, много людей)
+86ba13a2	Dative ug instrumental (мне нравится, с другом)
+5ed0eed3	Kondisyonal (если бы я знал)
+67b495ed	Mga participle sa pagsulti (читающий, прочитанный)
+2389130d	Natural nga Ruso sa pagsulti
+c815704f	Pagtimbaya ug pagpaila (我叫...)
+1a84e4e0	是 ug mga adjective nga may 很 (我是学生，他很高)
+404ec77d	Mga pangutana (吗，什么，哪儿，几)
+9b40e08b	Mga pulong nga sukod (一个人，两本书)
+a3ea36ef	Adunay (有，没有)
+f3cc2c52	Nahuman: 了 (我吃了)
+42d1a63a	Kasinatian: 过 (我去过中国)
+a31c1fca	Karon mismo: 在 (我在吃饭)
+cce33093	Han-ay sa pulong: oras ug lugar una sa berbo
+14fb4e27	Pagtandi (比，没有...那么)
+74a2a077	Mga complement sa resulta ug ang-ang (听懂，说得很好)
+a26acaaa	Mga sentence nga may 把 (把书放在桌子上)
+2631fbd7	Passive nga 被 (我的手机被偷了)
+af92d8c7	Tungod, bisan, kung (因为...所以，虽然...但是，如果)
+88fbbcae	是...的 (我是昨天来的)
+b02b6600	Paghimo og argumento (首先，其次，总之)
+766d5ce5	Natural nga Mandarin sa pagsulti
+96051841	Pagtimbaya ug pagpaila (はじめまして)
+34137fdc	X は Y です
+1fcb462f	Matinahurong mga berbo (ます、ません、ました)
+637e0447	Mga partikulo (を、に、で、へ)
+c2b082f4	Adunay (あります、います)
+9abf6268	て-form: mga hangyo ug pagdugtong (〜てください)
+db66a663	Gibuhat karon ug mga kahimtang (〜ている)
+8e25d825	Yanong mga porma (行く、行かない、行った)
+3f52c92b	Mga adjective, karon ug miagi (高かった、静かでした)
+91f7a87c	Gustong buhaton (〜たい)
+a6920a39	Makahimo (話せる、食べられる)
+f69a3d8c	Kung (〜たら、〜ば、〜と)
+2860c88b	Paghatag ug pagdawat (あげる、くれる、もらう)
+642b5f0e	Matinahurong mga hangyo (〜ていただけますか)
+1d1e1a47	Matinahuron ug mapaubsanong pagsulti (いらっしゃる、伺う)
+ac71a834	Passive ug causative (された、させる)
+54dd6ed6	Natural nga Hapon sa pagsulti
+587196df	Pagtimbaya ug pagpaila (안녕하세요, 저는...)
+8e32e066	Kini mao (이에요/예요, 아니에요)
+96be6204	Matinahurong panahong karon (가요, 먹어요)
+94a3e8b7	Mga partikulo (은/는, 이/가, 을/를, 에, 에서)
+dfe99bb2	Adunay ug wala (있어요, 없어요)
+ff728cff	Panahong miagi (갔어요, 먹었어요)
+ad28df7b	Mga plano (갈 거예요)
+0d67d56c	Gusto ug makahimo (가고 싶어요, 할 수 있어요)
+d64aad19	Pag-ingon og dili (안 가요, 못 해요)
+aea05bb6	Pagdugtong (-고, -지만, -아서/어서, -(으)니까)
+0c2b7d59	Paghulagway sa mga nombre (어제 본 영화)
+1b74c0f3	Matinahurong mga porma (-(으)세요, 드시다)
+8bca91d8	Kung aduna pa unta ako... (-았/었으면 -았/었을 거예요)
+c612b25b	Mga ang-ang sa pagsulti (반말 and 존댓말)
+8b0064ca	Natural nga Koreano sa pagsulti
+9b164ce1	Imong mga gipili
+464af814	Mosulti ang imong AI, sa voice mode
+04ee817b	Maminaw ang Tamkeen ug mosugyot og itubag, sa phone o sa window tupad niini
+0f0a63b0	Pakigsulti sa imong AI sa voice mode, samtang motabang og live ang Tamkeen.
+a940c3da	Pilia ang imong settings
+be5d633c	I-tap ang usa aron usbon kini.
+dda95a48	Kopyaha ang prompt ngadto sa imong AI
+a9318cb8	I-paste kini sa bag-ong chat ug ipadala.
+27950f69	Ablihi ang live helper ug sugdi ang pagpaminaw
+fb99392e	Live helper
+635695b6	Isulat niini ang gisulti sa imong AI ug mosugyot kung unsay sunod nimong isulti. Gamita kini sa imong phone, o sa window tupad sa imong AI.
+a3c5a408	Ablihi ang live helper
+4e6a710d	Sulti
+7940ed66	I-on ang voice mode sa imong AI ug sulti. Ingna og “help” kung ma-stuck ka.
+34597d32	Pagpraktis og usa ka grammar point
+890092a3	Mubo nga drill sa usa ka point, 5 hangtod 10 ka minuto.
+7c38c96b	Grammar point
+bcfa7fcb	Tutokan karon
+7bd725be	Hangtod {0} ka grammar point o kahanas sa pagsulti. Gigiyahan sa AI ang istorya aron kinahanglanon nimo kini.
+0252ed93	Larino nga pagsulti
+a9fabb0f	Wala pay grammar point para niini nga pinulongan
+49220d9e	Gimarkahan na nimo kini nga nahuman.
+336e53cd	Napraktis na nimo? Markahi kini nga nahuman ug mogawas ang sunod.
+d47a1b63	Tangtangi ang marka
+d23b8c17	Markahi nga nahuman
+8cde6eb0	Walay piho
+6a715c59	Gimarkahan nga nahuman. Sunod: {0}
+8a0cd621	Gimarkahan nga nahuman
+ddd69e8e	Ipatin-aw sa AI ang point sa usa ka sentence, dayon pangutan-on ka niini og mga pangutana nga nanginahanglan niini.
+3e270b58	Pagpili og hangtod {0}. Gigiyahan sa AI ang istorya aron kinahanglanon nimo kini, ug kini ang iyang unang tul-iron.
+dd82f062	Hangtod {0} lang. Tangtangi una ang marka sa usa.
+9fa1b4a2	Unsaon niini pagpaminaw
+ec75aee6	Asa ang imong AI?
+bd141f51	Niini nga computer
+0b198e7e	Sa laing device
+ad300fd5	Ang gisulti sa imong AI
+a3eed5eb	Ang ginasulti sa imong AI
+db33ca4a	Mogawas dinhi ang ginasulti sa imong AI samtang nagsulti kini. I-tap ang bisan unsang pulong para sa kahulogan niini.
+a8c78990	Ang mahimo nimong isulti sunod
+1433b70d	Mahimo nimong isulti
+fb4e6912	Unsay inyong gihisgotan?
+70240a2c	Sugyot
+da06d7cf	Pipila ka pulong, o ang bag-o lang niining gisulti
+a9a58c37	Dili makapaminaw kini nga device
+0fe6ae63	Naminaw sa gipaambit nga tab
+8e07a661	Naminaw sa imong AI
+9cc3ee0e	Wala pa naminaw
+4336579b	Kung pindoton nimo ang Start, pilia ang tab sa imong AI sa box nga moabli ug i-tick ang "Also share tab audio".
+4c0ec29e	Pasultiha ang imong AI pinaagi sa speakers niini nga computer, dili headphones. Madungog kini sa Tamkeen pinaagi sa mikropono.
+9ded26d2	Ibutang kini nga device duol sa speaker sa device nga naa ang imong AI (dili headphones).
+a6bdb380	Gamita na lang ang kaugalingong speech model niini nga device (mogana bisan offline)
+4719598a	Gamita na lang ang akong Groq key (mas tukma, mga {0} matag oras)
+5b55d914	Gamita na lang ang akong {0} key (mas tukma, bayran matag minuto)
+1a39109a	Motabang gihapon ang Tamkeen: i-tap ang usa ka topic o i-type ang gisulti sa imong AI, sa ubos.
+82c23748	Libre. Ipadala ang tingog ngadto sa {0} aron isulat.
+a984e8e6	Libre. Walay mogawas niini nga device.
+d574a4f4	Gamiton ang imong Groq key: mga {0} matag oras. Mogawas ang matag linya {1} human kini isulti.
+d252dbeb	Gamiton ang imong {0} key, nga mosingil matag minuto.
+8baa4b41	Mogawas dinhi ang mga ideya kung mosulti ang imong AI, o i-tap ang usa ka topic.
+af3dfa03	Sulayi paggamit: {0}
+a86f20a6	Naghunahuna kung unsay mahimo nimong isulti…
+31ed1264	Walay ideya karon. Mobalik kini kung mosulti na usab ang imong AI.
+0e768ec9	Wala motubag ang imong AI ({0}), busa kini ang kaugalingong mga ideya sa Tamkeen.
+bfca15c2	walay tubag
+6bc461cf	O i-on ang imong key sa ubos ug sulayi pag-usab.
+16c29991	Kinahanglan sa Tamkeen ang pagtugot nga mogamit sa mikropono aron madungog ang imong AI.
+0b4225db	Dili kasulat kini nga device niini nga pinulongan samtang ginasulti. I-type o i-tap ang inyong gihisgotan sa ubos.
+b6598f7c	Kinahanglan og internet niini nga device aron makapaminaw. I-type o i-tap ang inyong gihisgotan sa ubos.
+ee9d99ce	Dili masugdan ang pagpaminaw.
+ac8123a5	Walay tingog nga gipaambit. Pilia ang tab sa AI, ug i-tick ang "Also share tab audio" una ang Share.
+0d4074df	Wala mapaambit ang tab (basin napindot nimo ang Cancel, o gibabagan kini niini nga computer). Sulayi pag-usab, pilia ang "Sa laing device", o pag-type sa ubos.
+522858d2	Dili masulat: {0}
+d8d3ea21	1 hangtod 2 ka segundo
+1712fdfb	Kanindot ana!
+d77989c1	Ngano man?
+8140fddb	Mahimo ba nimong isulti pa?
+c8844a6c	Ug unsay imong hunahuna?
+bc6d2a61	Ug ikaw?
+d05c730b	Sa akong hunahuna…
+6ce02f76	Para nako, …
+964c0511	Mahimo ba nimong usbon, palihug?
+ec2b99f8	Hinay-hinay, palihug.
+a8d894c5	Makaiikag kana!
+f5b14224	Hinay lang, palihug.
+540fcc85	Tinuod? Nindot kaayo!
+683b29fc	Isulti pa.
+8e99e325	Mahimo ba nimong usbon kana, palihug?
+49dfb4d2	Isulti pa!
+d7b6124c	Usba palihug.
+cd736b53	Unsay imong hunahuna?
+97d0bcc1	Sa akong hunahuna…
+ca1e38ef	Palihug usba.
+08749dbd	Palihug sulti og mas hinay gamay.
+d976d852	Palihug isulti pa.
+43905583	Palihug sulti og mas hinay-hinay gamay.
+2c286580	Makaiikag kaayo kana!
+200f054a	Palihug usba pag-usab.
+6d8c9b12	Space

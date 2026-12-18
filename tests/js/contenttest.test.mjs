@@ -99,7 +99,7 @@ test("the Test button only shows in prototype mode, and its files go to every ve
   const lib = readFileSync(new URL("../../web/js/pages/library.js", import.meta.url), "utf8");
   assert.match(lib, /if \(feature\("content_test"\)\) line\.append\(testButton/);
   const proto = readFileSync(new URL("../../web/js/prototype.js", import.meta.url), "utf8");
-  assert.match(proto, /content_test: \{[^\n]*released: false/);
+  assert.match(proto, /content_test: \{[^\n]*released: true/);
   const www = readFileSync(new URL("../../mobile/scripts/build-www.mjs", import.meta.url), "utf8");
   assert.match(www, /"js\/quizai\.js"/);
   assert.match(www, /"js\/components\/contenttest\.js"/);

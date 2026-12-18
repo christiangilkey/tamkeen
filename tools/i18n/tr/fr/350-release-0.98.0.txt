@@ -1,0 +1,4 @@
+# v0.98.0 release: the What's new lines.
+071d0ab0	Testez-vous sur n'importe quel élément de Contenu, avec des questions de votre propre IA
+46df4e13	Travaillez un point de grammaire à la fois dans Conversation, et un assistant en direct écoute l'IA et vous suggère quoi dire ensuite
+924f86e5	Un bouclier de concentration dans les combats contre le jeu : aucune nouvelle attaque pendant que vous répondez

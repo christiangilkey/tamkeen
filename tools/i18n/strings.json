@@ -6340,18 +6340,13 @@
   "f": "web/js/components/conversepanel2.js"
  },
  {
-  "id": "d407841c",
-  "k": "Copy this, paste it into your AI, then talk to it in voice mode.",
-  "f": "web/js/components/convpromptpanel.js"
- },
- {
-  "id": "1dd6a17c",
-  "k": "How it works",
-  "f": "web/js/components/convpromptpanel.js"
- },
- {
   "id": "73cf7d31",
   "k": "Your prompt",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "9b164ce1",
+  "k": "Your choices",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -6372,6 +6367,91 @@
  {
   "id": "aaa8d8a5",
   "k": "Say “save” and a word to keep it, and “finish” when you're done. Then type “export” in the chat, copy the list, and tap here.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "464af814",
+  "k": "Your AI talks, in voice mode",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "04ee817b",
+  "k": "Tamkeen listens and suggests replies, on a phone or in a window beside it",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "0f0a63b0",
+  "k": "Talk with your AI in voice mode, with Tamkeen helping live.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "1dd6a17c",
+  "k": "How it works",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "a940c3da",
+  "k": "Pick your settings",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "be5d633c",
+  "k": "Tap one to change it.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "dda95a48",
+  "k": "Copy the prompt into your AI",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "a9318cb8",
+  "k": "Paste it into a new chat and send it.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "27950f69",
+  "k": "Open the live helper and start listening",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "fb99392e",
+  "k": "Live helper",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "635695b6",
+  "k": "It writes down what your AI says and suggests what to say next. Use it on your phone, or in a window beside your AI.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "a3c5a408",
+  "k": "Open live helper",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "4e6a710d",
+  "k": "Talk",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "7940ed66",
+  "k": "Switch on your AI's voice mode and talk. Say “help” when you're stuck.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "d407841c",
+  "k": "Copy this, paste it into your AI, then talk to it in voice mode.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "34597d32",
+  "k": "Practise a grammar point",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "890092a3",
+  "k": "A short drill of one point, 5 to 10 minutes.",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -6405,6 +6485,11 @@
   "f": "web/js/components/convpromptpanel.js"
  },
  {
+  "id": "7c38c96b",
+  "k": "Grammar point",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
   "id": "304ee8c9",
   "k": "Words from",
   "f": "web/js/components/convpromptpanel.js"
@@ -6432,6 +6517,16 @@
  {
   "id": "fe463926",
   "k": "Interview or task",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "bcfa7fcb",
+  "k": "Focus on this time",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "7bd725be",
+  "k": "Up to {0} grammar points or speaking skills. The AI steers the talk so you need them.",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -6497,6 +6592,66 @@
  {
   "id": "4446b8a5",
   "k": "You have no folders yet. Make one on the Vocab page, or talk with everyday words.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "0252ed93",
+  "k": "Fluent speaking",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "a9fabb0f",
+  "k": "No grammar points for this language yet",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "49220d9e",
+  "k": "You ticked this off.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "336e53cd",
+  "k": "Practised it? Tick it off and the next one comes up.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "d47a1b63",
+  "k": "Untick",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "d23b8c17",
+  "k": "Tick it off",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "8cde6eb0",
+  "k": "Nothing in particular",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "6a715c59",
+  "k": "Ticked off. Next: {0}",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "8a0cd621",
+  "k": "Ticked off",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "ddd69e8e",
+  "k": "The AI explains the point in a sentence, then asks you questions that need it.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "3e270b58",
+  "k": "Tick up to {0}. The AI steers the talk so that you need them, and corrects them first.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "dd82f062",
+  "k": "Up to {0}. Untick one first.",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -11163,6 +11318,226 @@
   "id": "90e250a5",
   "k": "It hasn't been saved and can't be recovered.",
   "f": "web/js/components/listenbox.js"
+ },
+ {
+  "id": "9fa1b4a2",
+  "k": "How it listens",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "ec75aee6",
+  "k": "Where is your AI?",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "bd141f51",
+  "k": "On this computer",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "0b198e7e",
+  "k": "On another device",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "ad300fd5",
+  "k": "What your AI said",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "a3eed5eb",
+  "k": "What your AI says",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "db33ca4a",
+  "k": "What your AI says shows here as it talks. Tap any word for its meaning.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "a8c78990",
+  "k": "What you could say next",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "1433b70d",
+  "k": "You could say",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "fb4e6912",
+  "k": "What are you talking about?",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "70240a2c",
+  "k": "Suggest",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "da06d7cf",
+  "k": "A few words, or what it just said",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "31d30b62",
+  "k": "Listen again",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "be1c0836",
+  "k": "Start listening",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "a9a58c37",
+  "k": "This device can't listen",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "0fe6ae63",
+  "k": "Listening to the shared tab",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "8e07a661",
+  "k": "Listening to your AI",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "c7dfb6f1",
+  "k": "Paused",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "9cc3ee0e",
+  "k": "Not listening yet",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "4336579b",
+  "k": "When you press Start, pick your AI's tab in the box that opens and tick \"Also share tab audio\".",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "4c0ec29e",
+  "k": "Let your AI talk through this computer's speakers, not headphones. Tamkeen hears it through the microphone.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "9ded26d2",
+  "k": "Put this device near the speaker of the one your AI is on (not headphones).",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "a6bdb380",
+  "k": "Use this device's own speech model instead (works offline)",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "4719598a",
+  "k": "Use my Groq key instead (more accurate, about {0} an hour)",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "5b55d914",
+  "k": "Use my {0} key instead (more accurate, charged by the minute)",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "1a39109a",
+  "k": "Tamkeen still helps: tap a topic or type what your AI said, below.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "82c23748",
+  "k": "Free. The sound goes to {0} to be written down.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "a984e8e6",
+  "k": "Free. Nothing leaves this device.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "d574a4f4",
+  "k": "Uses your Groq key: about {0} an hour. Each line shows {1} after it's said.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "d252dbeb",
+  "k": "Uses your {0} key, which charges by the minute.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "8baa4b41",
+  "k": "Ideas appear here when your AI speaks, or tap a topic.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "af3dfa03",
+  "k": "Try to use: {0}",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "a86f20a6",
+  "k": "Thinking of what you could say…",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "31ed1264",
+  "k": "No ideas this time. They come again when your AI speaks.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "0e768ec9",
+  "k": "Your AI didn't answer ({0}), so these are Tamkeen's own ideas.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "bfca15c2",
+  "k": "no answer",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "6bc461cf",
+  "k": "Or switch on your key below and try again.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "16c29991",
+  "k": "Tamkeen needs permission to use the microphone to hear your AI.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "0b4225db",
+  "k": "This device can't write down this language as it's spoken. Type or tap what you're talking about below.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "b6598f7c",
+  "k": "Listening needs the internet on this device. Type or tap what you're talking about below.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "ee9d99ce",
+  "k": "Couldn't start listening.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "ac8123a5",
+  "k": "No sound was shared. Choose the AI's tab, and tick \"Also share tab audio\" before Share.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "0d4074df",
+  "k": "The tab wasn't shared (you may have pressed Cancel, or this computer blocks it). Try again, choose \"On another device\", or type below.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "522858d2",
+  "k": "Couldn't write it down: {0}",
+  "f": "web/js/components/livehelper.js"
  },
  {
   "id": "b99bc885",
@@ -32085,11 +32460,6 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
-  "id": "c7dfb6f1",
-  "k": "Paused",
-  "f": "web/js/game/livebattle-ui.js"
- },
- {
   "id": "0a4142ee",
   "k": "Leave the run?",
   "f": "web/js/game/livebattle-ui.js"
@@ -35330,6 +35700,1201 @@
   "f": "web/js/giftsync.js"
  },
  {
+  "id": "193a79aa",
+  "k": "Describe and compare",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "817c16f0",
+  "k": "Give and defend an opinion",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "89847f01",
+  "k": "Say it another way",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "49d9ad56",
+  "k": "Hold the floor",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "99984913",
+  "k": "Imagine and suppose",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "1fabd90e",
+  "k": "Interrupt and disagree politely",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "7945136e",
+  "k": "Formal and informal",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "3af9171d",
+  "k": "Persuade and negotiate",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "a335d08a",
+  "k": "Sum up and report",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "92455d82",
+  "k": "Greetings and introductions (me llamo, soy de)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "c8d75782",
+  "k": "Ser: who and what (soy, es, son)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "1213a837",
+  "k": "Gender and plural (el libro, las casas rojas)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "28306e7c",
+  "k": "Present tense, regular verbs (hablo, comes, viven)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "308e80b8",
+  "k": "Tener: have, age, have to (tengo, tengo que)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "d608a75f",
+  "k": "Asking questions (qué, dónde, cuándo, cuánto)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "30984e56",
+  "k": "There is and where things are (hay, está)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "d423b84c",
+  "k": "Numbers, time and dates (son las tres)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "7f778c41",
+  "k": "Gustar: likes (me gusta, me gustan)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "f261d374",
+  "k": "Ser or estar (es aburrido, está aburrido)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "715b0275",
+  "k": "Stem-changing verbs (quiero, puedo, pido)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "c3e25d36",
+  "k": "Irregular 'I' forms (hago, salgo, conozco)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "37d769ee",
+  "k": "Daily routine with reflexive verbs (me levanto)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "0ac7fd34",
+  "k": "Plans with ir a (voy a viajar)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "d0efae01",
+  "k": "Right now (estoy comiendo)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "4f5cc8ec",
+  "k": "It and them (lo veo, la compro)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "1d5e3c3c",
+  "k": "Past: what happened (fui, hice, comí)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "cd6ec10f",
+  "k": "Comparing (más alto que, tan bueno como)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "45bc347b",
+  "k": "Preterite or imperfect (era, fue)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "00c8ab70",
+  "k": "Me lo, se lo (se lo di)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "ec9a5997",
+  "k": "Por or para",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "5a6ea1f4",
+  "k": "Have done (he comido, ¿has estado?)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "c14b2ed9",
+  "k": "Future tense (iré, será, tendremos)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "77045dc9",
+  "k": "Would (me gustaría, podría, haría)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "604a4194",
+  "k": "Telling people what to do (ven, no vayas)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "8891a090",
+  "k": "Subjunctive: wishes and requests (quiero que vengas)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "a306e858",
+  "k": "Subjunctive: feelings and doubt (me alegra que, no creo que)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "d95825b1",
+  "k": "Que, donde, lo que",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "0253a7df",
+  "k": "If I had..., I would... (si tuviera, iría)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "3ab7a860",
+  "k": "If I had known... (si hubiera sabido)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "95b0439b",
+  "k": "Cuando llegues, para que, antes de que",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "6b17da71",
+  "k": "Se: passive and impersonal (se habla, se vendieron)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "c058e26c",
+  "k": "Reported speech (dijo que vendría)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "022edb02",
+  "k": "Linking an argument (sin embargo, por lo tanto)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "246fdba6",
+  "k": "Fine choices of mood (aunque sea, aunque es)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "ed999b9e",
+  "k": "Natural colloquial speech",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "616e282c",
+  "k": "Greetings and introductions (السلام عليكم، اسمي...)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "e8ac9783",
+  "k": "Sentences without 'is' (أنا طالب، البيت كبير)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "aa96c4a4",
+  "k": "This and that (هذا، هذه، ذلك)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "38dcbc33",
+  "k": "Masculine and feminine (طالب، طالبة)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "35ad850a",
+  "k": "My, your, his (كتابي، كتابك، كتابه)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "ba03869b",
+  "k": "Asking questions (ما، ماذا، أين، كم، هل)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "96bdd55e",
+  "k": "Numbers and time (الساعة الثالثة)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "83ceff32",
+  "k": "Of: the idafa (بيت الطالب، باب البيت)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "27b53f63",
+  "k": "Present tense (أكتب، تكتبين، يدرسون)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "e6ce73b5",
+  "k": "Past tense (كتبتُ، ذهبنا، قالت)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "3fb01de8",
+  "k": "Saying no (لا، ما، لم، لن، ليس)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "d355dbb1",
+  "k": "Adjective agreement and 'the' (البيت الكبير)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "506a97c5",
+  "k": "Have and with (عندي، معه، لها)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "c7a24e39",
+  "k": "Future (سأسافر، سوف نرى)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "74009ae6",
+  "k": "Was and used to (كان، كان يعمل)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "66fc41dd",
+  "k": "Common plurals (كتب، بيوت، أصدقاء)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "d85c7c7b",
+  "k": "Nationality and origin (مصري، لبنانية)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "204487ac",
+  "k": "Verb patterns (درّس، تعلّم، استعمل)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "6a42bf56",
+  "k": "Verbal nouns (القراءة، السفر)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "85954758",
+  "k": "Want to, must (أريد أن أذهب)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "39e19f43",
+  "k": "Who and which (الذي، التي)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "1f2fa5da",
+  "k": "Inna and its sisters (إنّ، أنّ، لكنّ، لأنّ)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "3f93a7f1",
+  "k": "Bigger, the biggest (أكبر من، الأكبر)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "9335cbfa",
+  "k": "Two of a thing (كتابان، الطالبتان)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "7f1ca512",
+  "k": "If (إذا، إن)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "a4a21cdb",
+  "k": "Participles (كاتب، مكتوب)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "4253b247",
+  "k": "Became, still (صار، ما زال، أصبح)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "f39d85e1",
+  "k": "If only, had I... (لو كنتُ ... لـ)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "575713c3",
+  "k": "Passive (كُتب، يُقال)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "491aaecb",
+  "k": "How it was done (جاء مسرعًا، وهو يضحك)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "5a52ba56",
+  "k": "Reported speech (قال إنّ، سأل إذا)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "4653cdd9",
+  "k": "Linking an argument (أمّا ... فـ، بالرغم من)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "9d61512d",
+  "k": "Numbers with nouns (ثلاثة كتب، خمس سيارات)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "23ad1e0a",
+  "k": "Emphasis and nuance (قد، إنّما، لقد)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "80b38827",
+  "k": "Formal speeches and news style",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "5e5c6b58",
+  "k": "Greetings (مرحبا، كيفك؟، أهلين)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "3b867274",
+  "k": "Who's who without 'is' (أنا طالب، هي من الشام)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "caa23220",
+  "k": "This and these (هاد، هاي، هدول)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "34bcca6e",
+  "k": "Asking (شو، وين، إيمتى، أدّيش، ليش)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "b328935b",
+  "k": "My, your, his (بيتي، بيتك، تبعي)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "11bb01e6",
+  "k": "There is (في، ما في)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "7ca2439d",
+  "k": "Have (عندي، ما عندي)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "c01e4704",
+  "k": "Numbers and prices (أدّيش حقّو؟)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "86077eaa",
+  "k": "Present with b- (بحكي، بتشتغل)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "be6ec2d6",
+  "k": "Want, can, must (بدّي، فيني، لازم)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "1f770167",
+  "k": "Saying no (ما بعرف، مش هون)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "c1fa0840",
+  "k": "Past tense (رحت، حكيت، شفناه)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "142a6ca2",
+  "k": "Future with رح (رح سافر)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "18073310",
+  "k": "Doing it right now (عم بشتغل)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "496f932d",
+  "k": "Him, her, them (شفتو، حبّيتها)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "e180afb8",
+  "k": "Telling people what to do (تعا، روح، لا تحكي)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "295267a3",
+  "k": "Used to and was doing (كنت روح، كنت عم)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "dc774fcf",
+  "k": "If (إذا)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "a0e3754c",
+  "k": "If only (لو كنت بعرف...)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "b23a9b41",
+  "k": "Who and which (اللي)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "8f9e48ee",
+  "k": "Bigger, better (أكبر من، أحسن)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "faff418e",
+  "k": "Going, knowing, having eaten (رايح، عارف، ماكل)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "2262efb1",
+  "k": "He said that (قال إنّو)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "86c3221f",
+  "k": "Linking ideas (بس، لأنّو، يعني، مشان)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "34ff0225",
+  "k": "If I had known (لو كنت عرفت...)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "245bd306",
+  "k": "Softening and set phrases (معلش، إن شاء الله، يعطيك العافية)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "41592246",
+  "k": "When to use Standard words",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "7eae33d7",
+  "k": "Natural everyday speech",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "e15a4d60",
+  "k": "Greetings and introductions (je m'appelle)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "3e527ca6",
+  "k": "Être and avoir (je suis, j'ai)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "6b763c27",
+  "k": "Gender and plural (le livre, les maisons blanches)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "ea588f7b",
+  "k": "Present tense (je parle, tu finis)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "d4c897ac",
+  "k": "Asking questions (où, quand, est-ce que)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "6d427f2e",
+  "k": "Saying no (ne ... pas)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "b72265f6",
+  "k": "Past: passé composé (j'ai mangé, je suis allé)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "5c9dac7f",
+  "k": "Plans (je vais partir)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "eab6c632",
+  "k": "Daily routine (je me lève)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "01816d84",
+  "k": "Le, la, lui, y, en",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "9e79c7ab",
+  "k": "Comparing (plus ... que, le meilleur)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "bab0931b",
+  "k": "Imparfait or passé composé",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "e5ba9e9b",
+  "k": "Future and conditional (je ferai, je voudrais)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "0b300d94",
+  "k": "Subjunctive (il faut que je parte)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "30f352dc",
+  "k": "Qui, que, où, dont",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "97a78270",
+  "k": "If clauses (si j'avais, je ferais)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "7f77c1a6",
+  "k": "Reported speech (il a dit qu'il viendrait)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "e062932b",
+  "k": "Linking an argument (cependant, donc, bien que)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "e084a8c1",
+  "k": "Natural spoken French",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "ec0e879c",
+  "k": "Greetings and introductions (ich heiße)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "4516e0b6",
+  "k": "Sein and haben (ich bin, ich habe)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "1cb66724",
+  "k": "Present tense and word order (ich wohne, wohnst du?)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "31ddbba2",
+  "k": "Der, die, das and plurals",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "02685b89",
+  "k": "Asking questions (wo, wann, wie viel)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "4cd8d9a1",
+  "k": "Nicht and kein",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "2b161543",
+  "k": "Accusative (einen Hund, den Mann)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "f0de8889",
+  "k": "Dative (mit dem Bus, meiner Mutter)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "bdc9e359",
+  "k": "Can, want, must (ich kann, ich muss)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "31cd53df",
+  "k": "Separable verbs (ich stehe auf)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "4ec24be1",
+  "k": "Past: Perfekt (ich habe gegessen, ich bin gefahren)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "388c4b9c",
+  "k": "Weil, dass, wenn: verb last",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "929a8487",
+  "k": "Präteritum (war, hatte, ging)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "44a6d9d8",
+  "k": "Adjective endings (ein großer Hund)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "9903bc81",
+  "k": "Would and could (ich würde, könnten Sie)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "d908ce53",
+  "k": "If I were... (wenn ich ... wäre)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "4737e0fa",
+  "k": "Passive (wird gebaut, wurde gesagt)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "248c54db",
+  "k": "Relative clauses (der Mann, der ...)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "96b53c04",
+  "k": "Natural spoken German",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "4ba0c522",
+  "k": "Greetings and introductions (mi chiamo)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "f1cbc8eb",
+  "k": "Essere and avere (sono, ho)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "e5597f7d",
+  "k": "Gender and plural (il libro, le case)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "9cef5484",
+  "k": "Present tense (parlo, prendi, finiscono)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "8e9b539d",
+  "k": "Asking questions (dove, quando, quanto)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "2051884b",
+  "k": "Likes (mi piace, mi piacciono)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "5eb930c2",
+  "k": "Past: passato prossimo (ho mangiato, sono andato)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "6989f7f0",
+  "k": "Daily routine (mi alzo)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "ac909325",
+  "k": "Lo, la, gli, ne",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "4714f1a0",
+  "k": "Articulated prepositions (al, nella, dal)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "7fd4d27f",
+  "k": "Imperfetto or passato prossimo",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "843502c7",
+  "k": "Future and conditional (farò, vorrei)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "9d0f014f",
+  "k": "Subjunctive (penso che sia)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "536fa903",
+  "k": "If clauses (se avessi, farei)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "13fc2531",
+  "k": "Linking an argument (tuttavia, quindi, nonostante)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "2c386977",
+  "k": "Natural spoken Italian",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "3bed2e2e",
+  "k": "Greetings and introductions (meu nome é)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "99d76350",
+  "k": "Ser and estar (sou, estou)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "21dfd997",
+  "k": "Present tense (falo, comes, moram)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "d061b65b",
+  "k": "Asking questions (onde, quando, quanto)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "3a81c703",
+  "k": "Likes (eu gosto de)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "ed5b9c16",
+  "k": "Past (fui, fiz, comi)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "b6fde817",
+  "k": "Plans (vou viajar)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "0c31faf7",
+  "k": "Right now (estou comendo / a comer)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "090129cb",
+  "k": "Pretérito perfeito or imperfeito",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "829a81f0",
+  "k": "Subjunctive (espero que venhas)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "7031bae4",
+  "k": "Future subjunctive (quando eu tiver)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "a73315c2",
+  "k": "If I had... (se eu tivesse)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "343722be",
+  "k": "Personal infinitive (para nós irmos)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "97b7b40f",
+  "k": "Natural spoken Portuguese",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "14ae091a",
+  "k": "Greetings and introductions (меня зовут)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "ba66ec0d",
+  "k": "Sentences without 'is' (я студент)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "52457778",
+  "k": "Gender (мой брат, моя сестра, моё окно)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "340c5538",
+  "k": "Present tense (я читаю, ты говоришь)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "ed4b58ad",
+  "k": "Have (у меня есть, у меня нет)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "2a7f1a2e",
+  "k": "Accusative (я вижу маму)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "74daf0df",
+  "k": "Past tense (я читал, она была)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "884d2bfa",
+  "k": "Going (идти, ехать, ходить)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "77725ca7",
+  "k": "Aspect (читал or прочитал)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "9b452c1b",
+  "k": "Counting and none (пять книг, много людей)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "86ba13a2",
+  "k": "Dative and instrumental (мне нравится, с другом)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "5ed0eed3",
+  "k": "Would (если бы я знал)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "67b495ed",
+  "k": "Participles in speech (читающий, прочитанный)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "2389130d",
+  "k": "Natural spoken Russian",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "c815704f",
+  "k": "Greetings and introductions (我叫...)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "1a84e4e0",
+  "k": "是 and adjectives with 很 (我是学生，他很高)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "404ec77d",
+  "k": "Questions (吗，什么，哪儿，几)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "9b40e08b",
+  "k": "Measure words (一个人，两本书)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "a3ea36ef",
+  "k": "Have (有，没有)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "f3cc2c52",
+  "k": "Done: 了 (我吃了)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "42d1a63a",
+  "k": "Experience: 过 (我去过中国)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "a31c1fca",
+  "k": "Right now: 在 (我在吃饭)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "cce33093",
+  "k": "Word order: time and place before the verb",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "14fb4e27",
+  "k": "Comparing (比，没有...那么)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "74a2a077",
+  "k": "Result and degree complements (听懂，说得很好)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "a26acaaa",
+  "k": "把 sentences (把书放在桌子上)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "2631fbd7",
+  "k": "Passive 被 (我的手机被偷了)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "af92d8c7",
+  "k": "Because, although, if (因为...所以，虽然...但是，如果)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "88fbbcae",
+  "k": "是...的 (我是昨天来的)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "b02b6600",
+  "k": "Building an argument (首先，其次，总之)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "766d5ce5",
+  "k": "Natural spoken Mandarin",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "96051841",
+  "k": "Greetings and introductions (はじめまして)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "34137fdc",
+  "k": "X は Y です",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "1fcb462f",
+  "k": "Polite verbs (ます、ません、ました)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "637e0447",
+  "k": "Particles (を、に、で、へ)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "c2b082f4",
+  "k": "There is (あります、います)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "9abf6268",
+  "k": "て-form: requests and linking (〜てください)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "db66a663",
+  "k": "Doing now and states (〜ている)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "8e25d825",
+  "k": "Plain forms (行く、行かない、行った)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "3f52c92b",
+  "k": "Adjectives, present and past (高かった、静かでした)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "91f7a87c",
+  "k": "Want to (〜たい)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "a6920a39",
+  "k": "Can do (話せる、食べられる)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "f69a3d8c",
+  "k": "If (〜たら、〜ば、〜と)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "2860c88b",
+  "k": "Giving and receiving (あげる、くれる、もらう)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "642b5f0e",
+  "k": "Polite requests (〜ていただけますか)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "1d1e1a47",
+  "k": "Honorific and humble speech (いらっしゃる、伺う)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "ac71a834",
+  "k": "Passive and causative (された、させる)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "54dd6ed6",
+  "k": "Natural spoken Japanese",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "587196df",
+  "k": "Greetings and introductions (안녕하세요, 저는...)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "8e32e066",
+  "k": "It is (이에요/예요, 아니에요)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "96be6204",
+  "k": "Polite present (가요, 먹어요)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "94a3e8b7",
+  "k": "Particles (은/는, 이/가, 을/를, 에, 에서)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "dfe99bb2",
+  "k": "Have and there is (있어요, 없어요)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "ff728cff",
+  "k": "Past tense (갔어요, 먹었어요)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "ad28df7b",
+  "k": "Plans (갈 거예요)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "0d67d56c",
+  "k": "Want and can (가고 싶어요, 할 수 있어요)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "d64aad19",
+  "k": "Saying no (안 가요, 못 해요)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "aea05bb6",
+  "k": "Linking (-고, -지만, -아서/어서, -(으)니까)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "0c2b7d59",
+  "k": "Describing nouns (어제 본 영화)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "1b74c0f3",
+  "k": "Honorifics (-(으)세요, 드시다)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "8bca91d8",
+  "k": "If I had... (-았/었으면 -았/었을 거예요)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "c612b25b",
+  "k": "Speech levels (반말 and 존댓말)",
+  "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "8b0064ca",
+  "k": "Natural spoken Korean",
+  "f": "web/js/grammarladder.js"
+ },
+ {
   "id": "d0673c80",
   "k": "Collection {0}",
   "f": "web/js/igcollections.js"
@@ -35663,6 +37228,131 @@
   "id": "112eab9b",
   "k": "This Thai reading table is from a different version of the app.",
   "f": "web/js/lexicon/thai.js"
+ },
+ {
+  "id": "d8d3ea21",
+  "k": "1 to 2 seconds",
+  "f": "web/js/livehelp.js"
+ },
+ {
+  "id": "1712fdfb",
+  "k": "How interesting!",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "d77989c1",
+  "k": "Why?",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "8140fddb",
+  "k": "Can you tell me more?",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "c8844a6c",
+  "k": "And what do you think?",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "bc6d2a61",
+  "k": "And you?",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "d05c730b",
+  "k": "I think that…",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "6ce02f76",
+  "k": "For me, …",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "964c0511",
+  "k": "Can you repeat, please?",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "ec2b99f8",
+  "k": "More slowly, please.",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "a8d894c5",
+  "k": "That's interesting!",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "f5b14224",
+  "k": "Slowly, please.",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "540fcc85",
+  "k": "Really? That's great!",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "683b29fc",
+  "k": "Tell me more.",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "8e99e325",
+  "k": "Can you repeat that, please?",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "49dfb4d2",
+  "k": "Tell me more!",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "d7b6124c",
+  "k": "Say it again, please.",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "cd736b53",
+  "k": "What do you think?",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "97d0bcc1",
+  "k": "I think…",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "ca1e38ef",
+  "k": "Please say it again.",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "08749dbd",
+  "k": "Please speak a bit more slowly.",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "d976d852",
+  "k": "Please tell me more.",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "43905583",
+  "k": "Please speak a little more slowly.",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "2c286580",
+  "k": "That's really interesting!",
+  "f": "web/js/liveideas.js"
+ },
+ {
+  "id": "200f054a",
+  "k": "Please say it once more.",
+  "f": "web/js/liveideas.js"
  },
  {
   "id": "77003d07",
@@ -38737,16 +40427,6 @@
  {
   "id": "fac924e4",
   "k": "Its transcripts and downloaded audio will be deleted. Saved vocab is kept.",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "31d30b62",
-  "k": "Listen again",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "be1c0836",
-  "k": "Start listening",
   "f": "web/js/pages/library.js"
  },
  {
@@ -43505,6 +45185,11 @@
   "f": "web/js/review/readcheckview.js"
  },
  {
+  "id": "6d8c9b12",
+  "k": "Space",
+  "f": "web/js/review/readcheckview.js"
+ },
+ {
   "id": "5a636758",
   "k": "Missed it",
   "f": "web/js/review/readcheckview.js"
@@ -45278,6 +46963,21 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "071d0ab0",
+  "k": "Test yourself on anything in Content, with questions from your own AI",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "46df4e13",
+  "k": "Practise one grammar point at a time in Conversation, and a live helper that listens to the AI and suggests what to say next",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "924f86e5",
+  "k": "A focus shield in battles against the game: no new attacks while you answer",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "7bffc614",

@@ -11,7 +11,7 @@ import { PROTOTYPES } from "../../web/js/prototype.js";
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 
 test("it is a prototype until the owner releases it, and the page checks it", () => {
-  assert.equal(PROTOTYPES.live_helper.released, false);
+  assert.equal(PROTOTYPES.live_helper.released, true);
   assert.ok(read("web/js/components/convpromptpanel.js").includes('feature("live_helper")'));
 });
 

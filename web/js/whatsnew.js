@@ -9,6 +9,10 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.98.0",
+  "Test yourself on anything in Content, with questions from your own AI",
+  "Practise one grammar point at a time in Conversation, and a live helper that listens to the AI and suggests what to say next",
+  "A focus shield in battles against the game: no new attacks while you answer");
 notes("0.97.0",
   "The Movies/TV tab is hidden for now, until it is finished");
 notes("0.96.0",

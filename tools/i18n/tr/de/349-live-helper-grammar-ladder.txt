@@ -1,0 +1,338 @@
+# v0.98.0: the live helper, the Conversation settings and the grammar ladder.
+193a79aa	Beschreiben und vergleichen
+817c16f0	Eine Meinung äußern und verteidigen
+89847f01	Es anders ausdrücken
+49d9ad56	Das Wort behalten
+99984913	Sich etwas vorstellen und annehmen
+1fabd90e	Höflich unterbrechen und widersprechen
+7945136e	Formell und informell
+3af9171d	Überzeugen und verhandeln
+a335d08a	Zusammenfassen und berichten
+92455d82	Begrüßung und Vorstellung (me llamo, soy de)
+c8d75782	Ser: wer und was (soy, es, son)
+1213a837	Genus und Plural (el libro, las casas rojas)
+28306e7c	Präsens, regelmäßige Verben (hablo, comes, viven)
+308e80b8	Tener: haben, Alter, müssen (tengo, tengo que)
+d608a75f	Fragen stellen (qué, dónde, cuándo, cuánto)
+30984e56	Es gibt und wo Dinge sind (hay, está)
+d423b84c	Zahlen, Uhrzeit und Datum (son las tres)
+7f778c41	Gustar: was man mag (me gusta, me gustan)
+f261d374	Ser oder estar (es aburrido, está aburrido)
+715b0275	Verben mit Stammwechsel (quiero, puedo, pido)
+c3e25d36	Unregelmäßige Ich-Formen (hago, salgo, conozco)
+37d769ee	Tagesablauf mit reflexiven Verben (me levanto)
+0ac7fd34	Pläne mit ir a (voy a viajar)
+d0efae01	Gerade jetzt (estoy comiendo)
+4f5cc8ec	Objektpronomen (lo veo, la compro)
+1d5e3c3c	Vergangenheit: was passiert ist (fui, hice, comí)
+cd6ec10f	Vergleichen (más alto que, tan bueno como)
+45bc347b	Indefinido oder Imperfecto (era, fue)
+00c8ab70	Me lo, se lo (se lo di)
+ec9a5997	Por oder para
+5a6ea1f4	Perfekt (he comido, ¿has estado?)
+c14b2ed9	Futur (iré, será, tendremos)
+77045dc9	Konditional (me gustaría, podría, haría)
+604a4194	Imperativ: sagen, was man tun soll (ven, no vayas)
+8891a090	Konjunktiv: Wünsche und Bitten (quiero que vengas)
+a306e858	Konjunktiv: Gefühle und Zweifel (me alegra que, no creo que)
+d95825b1	Que, donde, lo que
+0253a7df	Wenn ich hätte..., würde ich... (si tuviera, iría)
+3ab7a860	Wenn ich gewusst hätte... (si hubiera sabido)
+95b0439b	Cuando llegues, para que, antes de que
+6b17da71	Se: Passiv und unpersönliche Form (se habla, se vendieron)
+c058e26c	Indirekte Rede (dijo que vendría)
+022edb02	Argumente verknüpfen (sin embargo, por lo tanto)
+246fdba6	Feine Moduswahl (aunque sea, aunque es)
+ed999b9e	Natürliche Umgangssprache
+616e282c	Begrüßung und Vorstellung (السلام عليكم، اسمي...)
+e8ac9783	Sätze ohne „ist“ (أنا طالب، البيت كبير)
+aa96c4a4	Dies und das (هذا، هذه، ذلك)
+38dcbc33	Maskulin und feminin (طالب، طالبة)
+35ad850a	Mein, dein, sein (كتابي، كتابك، كتابه)
+ba03869b	Fragen stellen (ما، ماذا، أين، كم، هل)
+96bdd55e	Zahlen und Uhrzeit (الساعة الثالثة)
+83ceff32	Genitivverbindung: die Idafa (بيت الطالب، باب البيت)
+27b53f63	Präsens (أكتب، تكتبين، يدرسون)
+e6ce73b5	Vergangenheit (كتبتُ، ذهبنا، قالت)
+3fb01de8	Verneinen (لا، ما، لم، لن، ليس)
+d355dbb1	Angleichung der Adjektive und der Artikel (البيت الكبير)
+506a97c5	Haben und mit (عندي، معه، لها)
+c7a24e39	Futur (سأسافر، سوف نرى)
+74009ae6	War und pflegte zu (كان، كان يعمل)
+66fc41dd	Häufige Pluralformen (كتب، بيوت، أصدقاء)
+d85c7c7b	Nationalität und Herkunft (مصري، لبنانية)
+204487ac	Verbstämme (درّس، تعلّم، استعمل)
+6a42bf56	Verbalnomen (القراءة، السفر)
+85954758	Wollen, müssen (أريد أن أذهب)
+39e19f43	Relativpronomen (الذي، التي)
+1f2fa5da	Inna und ihre Schwestern (إنّ، أنّ، لكنّ، لأنّ)
+3f93a7f1	Größer, am größten (أكبر من، الأكبر)
+9335cbfa	Dual: zwei von etwas (كتابان، الطالبتان)
+7f1ca512	Wenn (إذا، إن)
+a4a21cdb	Partizipien (كاتب، مكتوب)
+4253b247	Werden, immer noch (صار، ما زال، أصبح)
+f39d85e1	Wenn doch, hätte ich... (لو كنتُ ... لـ)
+575713c3	Passiv (كُتب، يُقال)
+491aaecb	Die Art und Weise (جاء مسرعًا، وهو يضحك)
+5a52ba56	Indirekte Rede (قال إنّ، سأل إذا)
+4653cdd9	Argumente verknüpfen (أمّا ... فـ، بالرغم من)
+9d61512d	Zahlen mit Nomen (ثلاثة كتب، خمس سيارات)
+23ad1e0a	Betonung und Nuancen (قد، إنّما، لقد)
+80b38827	Förmliche Reden und Nachrichtenstil
+5e5c6b58	Begrüßungen (مرحبا، كيفك؟، أهلين)
+3b867274	Wer wer ist, ohne „ist“ (أنا طالب، هي من الشام)
+caa23220	Dies und diese (هاد، هاي، هدول)
+34bcca6e	Fragen (شو، وين، إيمتى، أدّيش، ليش)
+b328935b	Mein, dein, sein (بيتي، بيتك، تبعي)
+11bb01e6	Es gibt (في، ما في)
+7ca2439d	Haben (عندي، ما عندي)
+c01e4704	Zahlen und Preise (أدّيش حقّو؟)
+86077eaa	Präsens mit b- (بحكي، بتشتغل)
+be6ec2d6	Wollen, können, müssen (بدّي، فيني، لازم)
+1f770167	Verneinen (ما بعرف، مش هون)
+c1fa0840	Vergangenheit (رحت، حكيت، شفناه)
+142a6ca2	Futur mit رح (رح سافر)
+18073310	Gerade dabei sein (عم بشتغل)
+496f932d	Objektpronomen (شفتو، حبّيتها)
+e180afb8	Imperativ: sagen, was man tun soll (تعا، روح، لا تحكي)
+295267a3	Früher immer und gerade dabei (كنت روح، كنت عم)
+dc774fcf	Wenn (إذا)
+a0e3754c	Wenn doch nur (لو كنت بعرف...)
+b23a9b41	Relativpronomen (اللي)
+8f9e48ee	Größer, besser (أكبر من، أحسن)
+faff418e	Partizipien: gehend, wissend, gegessen (رايح، عارف، ماكل)
+2262efb1	Er sagte, dass (قال إنّو)
+86c3221f	Gedanken verknüpfen (بس، لأنّو، يعني، مشان)
+34ff0225	Wenn ich gewusst hätte (لو كنت عرفت...)
+245bd306	Abschwächen und feste Wendungen (معلش، إن شاء الله، يعطيك العافية)
+41592246	Wann man hochsprachliche Wörter verwendet
+7eae33d7	Natürliche Alltagssprache
+e15a4d60	Begrüßung und Vorstellung (je m'appelle)
+3e527ca6	Être und avoir (je suis, j'ai)
+6b763c27	Genus und Plural (le livre, les maisons blanches)
+ea588f7b	Präsens (je parle, tu finis)
+d4c897ac	Fragen stellen (où, quand, est-ce que)
+6d427f2e	Verneinen (ne ... pas)
+b72265f6	Vergangenheit: Passé composé (j'ai mangé, je suis allé)
+5c9dac7f	Pläne (je vais partir)
+eab6c632	Tagesablauf (je me lève)
+01816d84	Le, la, lui, y, en
+9e79c7ab	Vergleichen (plus ... que, le meilleur)
+bab0931b	Imparfait oder Passé composé
+e5ba9e9b	Futur und Konditional (je ferai, je voudrais)
+0b300d94	Subjonctif (il faut que je parte)
+30f352dc	Qui, que, où, dont
+97a78270	Bedingungssätze (si j'avais, je ferais)
+7f77c1a6	Indirekte Rede (il a dit qu'il viendrait)
+e062932b	Argumente verknüpfen (cependant, donc, bien que)
+e084a8c1	Natürlich gesprochenes Französisch
+ec0e879c	Begrüßung und Vorstellung (ich heiße)
+4516e0b6	Sein und haben (ich bin, ich habe)
+1cb66724	Präsens und Wortstellung (ich wohne, wohnst du?)
+31ddbba2	Der, die, das und Pluralformen
+02685b89	Fragen stellen (wo, wann, wie viel)
+4cd8d9a1	Nicht und kein
+2b161543	Akkusativ (einen Hund, den Mann)
+f0de8889	Dativ (mit dem Bus, meiner Mutter)
+bdc9e359	Können, wollen, müssen (ich kann, ich muss)
+31cd53df	Trennbare Verben (ich stehe auf)
+4ec24be1	Vergangenheit: Perfekt (ich habe gegessen, ich bin gefahren)
+388c4b9c	Weil, dass, wenn: Verb am Ende
+929a8487	Präteritum (war, hatte, ging)
+44a6d9d8	Adjektivendungen (ein großer Hund)
+9903bc81	Würde und könnte (ich würde, könnten Sie)
+d908ce53	Irreale Bedingungen (wenn ich ... wäre)
+4737e0fa	Passiv (wird gebaut, wurde gesagt)
+248c54db	Relativsätze (der Mann, der ...)
+96b53c04	Natürlich gesprochenes Deutsch
+4ba0c522	Begrüßung und Vorstellung (mi chiamo)
+f1cbc8eb	Essere und avere (sono, ho)
+e5597f7d	Genus und Plural (il libro, le case)
+9cef5484	Präsens (parlo, prendi, finiscono)
+8e9b539d	Fragen stellen (dove, quando, quanto)
+2051884b	Was man mag (mi piace, mi piacciono)
+5eb930c2	Vergangenheit: Passato prossimo (ho mangiato, sono andato)
+6989f7f0	Tagesablauf (mi alzo)
+ac909325	Lo, la, gli, ne
+4714f1a0	Präpositionen mit Artikel (al, nella, dal)
+7fd4d27f	Imperfetto oder Passato prossimo
+843502c7	Futur und Konditional (farò, vorrei)
+9d0f014f	Konjunktiv (penso che sia)
+536fa903	Bedingungssätze (se avessi, farei)
+13fc2531	Argumente verknüpfen (tuttavia, quindi, nonostante)
+2c386977	Natürlich gesprochenes Italienisch
+3bed2e2e	Begrüßung und Vorstellung (meu nome é)
+99d76350	Ser und estar (sou, estou)
+21dfd997	Präsens (falo, comes, moram)
+d061b65b	Fragen stellen (onde, quando, quanto)
+3a81c703	Was man mag (eu gosto de)
+ed5b9c16	Vergangenheit (fui, fiz, comi)
+b6fde817	Pläne (vou viajar)
+0c31faf7	Gerade jetzt (estou comendo / a comer)
+090129cb	Pretérito perfeito oder imperfeito
+829a81f0	Konjunktiv (espero que venhas)
+7031bae4	Konjunktiv Futur (quando eu tiver)
+a73315c2	Wenn ich hätte... (se eu tivesse)
+343722be	Persönlicher Infinitiv (para nós irmos)
+97b7b40f	Natürlich gesprochenes Portugiesisch
+14ae091a	Begrüßung und Vorstellung (меня зовут)
+ba66ec0d	Sätze ohne „ist“ (я студент)
+52457778	Genus (мой брат, моя сестра, моё окно)
+340c5538	Präsens (я читаю, ты говоришь)
+ed4b58ad	Haben (у меня есть, у меня нет)
+2a7f1a2e	Akkusativ (я вижу маму)
+74daf0df	Vergangenheit (я читал, она была)
+884d2bfa	Gehen und fahren (идти, ехать, ходить)
+77725ca7	Aspekt (читал or прочитал)
+9b452c1b	Zählen und Mengen (пять книг, много людей)
+86ba13a2	Dativ und Instrumental (мне нравится, с другом)
+5ed0eed3	Konjunktiv (если бы я знал)
+67b495ed	Partizipien beim Sprechen (читающий, прочитанный)
+2389130d	Natürlich gesprochenes Russisch
+c815704f	Begrüßung und Vorstellung (我叫...)
+1a84e4e0	是 und Adjektive mit 很 (我是学生，他很高)
+404ec77d	Fragen (吗，什么，哪儿，几)
+9b40e08b	Zählwörter (一个人，两本书)
+a3ea36ef	Haben (有，没有)
+f3cc2c52	Abgeschlossen: 了 (我吃了)
+42d1a63a	Erfahrung: 过 (我去过中国)
+a31c1fca	Gerade jetzt: 在 (我在吃饭)
+cce33093	Wortstellung: Zeit und Ort vor dem Verb
+14fb4e27	Vergleichen (比，没有...那么)
+74a2a077	Resultativ- und Gradkomplemente (听懂，说得很好)
+a26acaaa	Sätze mit 把 (把书放在桌子上)
+2631fbd7	Passiv mit 被 (我的手机被偷了)
+af92d8c7	Weil, obwohl, wenn (因为...所以，虽然...但是，如果)
+88fbbcae	是...的 (我是昨天来的)
+b02b6600	Eine Argumentation aufbauen (首先，其次，总之)
+766d5ce5	Natürlich gesprochenes Mandarin
+96051841	Begrüßung und Vorstellung (はじめまして)
+34137fdc	X は Y です
+1fcb462f	Höfliche Verben (ます、ません、ました)
+637e0447	Partikeln (を、に、で、へ)
+c2b082f4	Es gibt (あります、います)
+9abf6268	て-Form: Bitten und Verbinden (〜てください)
+db66a663	Verlaufsform und Zustände (〜ている)
+8e25d825	Einfache Formen (行く、行かない、行った)
+3f52c92b	Adjektive in Gegenwart und Vergangenheit (高かった、静かでした)
+91f7a87c	Wollen (〜たい)
+a6920a39	Können (話せる、食べられる)
+f69a3d8c	Wenn (〜たら、〜ば、〜と)
+2860c88b	Geben und bekommen (あげる、くれる、もらう)
+642b5f0e	Höfliche Bitten (〜ていただけますか)
+1d1e1a47	Ehrerbietige und bescheidene Sprache (いらっしゃる、伺う)
+ac71a834	Passiv und Kausativ (された、させる)
+54dd6ed6	Natürlich gesprochenes Japanisch
+587196df	Begrüßung und Vorstellung (안녕하세요, 저는...)
+8e32e066	Sein (이에요/예요, 아니에요)
+96be6204	Höfliches Präsens (가요, 먹어요)
+94a3e8b7	Partikeln (은/는, 이/가, 을/를, 에, 에서)
+dfe99bb2	Haben und es gibt (있어요, 없어요)
+ff728cff	Vergangenheit (갔어요, 먹었어요)
+ad28df7b	Pläne (갈 거예요)
+0d67d56c	Wollen und können (가고 싶어요, 할 수 있어요)
+d64aad19	Verneinen (안 가요, 못 해요)
+aea05bb6	Verknüpfen (-고, -지만, -아서/어서, -(으)니까)
+0c2b7d59	Nomen beschreiben (어제 본 영화)
+1b74c0f3	Höflichkeitsformen (-(으)세요, 드시다)
+8bca91d8	Wenn ich hätte... (-았/었으면 -았/었을 거예요)
+c612b25b	Sprachebenen (반말 and 존댓말)
+8b0064ca	Natürlich gesprochenes Koreanisch
+9b164ce1	Deine Auswahl
+464af814	Deine KI spricht, im Sprachmodus
+04ee817b	Tamkeen hört zu und schlägt Antworten vor, auf einem Handy oder in einem Fenster daneben
+0f0a63b0	Sprich mit deiner KI im Sprachmodus, und Tamkeen hilft live.
+a940c3da	Wähle deine Einstellungen
+be5d633c	Tippe auf eine, um sie zu ändern.
+dda95a48	Kopiere den Prompt in deine KI
+a9318cb8	Füge ihn in einen neuen Chat ein und sende ihn ab.
+27950f69	Öffne den Live-Helfer und starte das Zuhören
+fb99392e	Live-Helfer
+635695b6	Er schreibt mit, was deine KI sagt, und schlägt vor, was du als Nächstes sagen kannst. Nutze ihn auf deinem Handy oder in einem Fenster neben deiner KI.
+a3c5a408	Live-Helfer öffnen
+4e6a710d	Sprechen
+7940ed66	Schalte den Sprachmodus deiner KI ein und sprich. Sag „help“, wenn du nicht weiterweißt.
+34597d32	Einen Grammatikpunkt üben
+890092a3	Eine kurze Übung zu einem Punkt, 5 bis 10 Minuten.
+7c38c96b	Grammatikpunkt
+bcfa7fcb	Diesmal im Fokus
+7bd725be	Bis zu {0} Grammatikpunkte oder Sprechfertigkeiten. Die KI lenkt das Gespräch so, dass du sie brauchst.
+0252ed93	Flüssig sprechen
+a9fabb0f	Für diese Sprache gibt es noch keine Grammatikpunkte
+49220d9e	Du hast das abgehakt.
+336e53cd	Geübt? Hak es ab, dann kommt der nächste.
+d47a1b63	Haken entfernen
+d23b8c17	Abhaken
+8cde6eb0	Nichts Bestimmtes
+6a715c59	Abgehakt. Als Nächstes: {0}
+8a0cd621	Abgehakt
+ddd69e8e	Die KI erklärt den Punkt in einem Satz und stellt dir dann Fragen, für die du ihn brauchst.
+3e270b58	Hake bis zu {0} an. Die KI lenkt das Gespräch so, dass du sie brauchst, und korrigiert sie zuerst.
+dd82f062	Bis zu {0}. Entferne zuerst einen Haken.
+9fa1b4a2	Wie er zuhört
+ec75aee6	Wo ist deine KI?
+bd141f51	Auf diesem Computer
+0b198e7e	Auf einem anderen Gerät
+ad300fd5	Was deine KI gesagt hat
+a3eed5eb	Was deine KI sagt
+db33ca4a	Was deine KI sagt, erscheint hier, während sie spricht. Tippe auf ein Wort, um seine Bedeutung zu sehen.
+a8c78990	Was du als Nächstes sagen könntest
+1433b70d	Du könntest sagen
+fb4e6912	Worüber sprecht ihr?
+70240a2c	Vorschlagen
+da06d7cf	Ein paar Wörter oder das, was sie gerade gesagt hat
+a9a58c37	Dieses Gerät kann nicht zuhören
+0fe6ae63	Hört dem geteilten Tab zu
+8e07a661	Hört deiner KI zu
+9cc3ee0e	Hört noch nicht zu
+4336579b	Wenn du auf „Anhören“ tippst, wähle im Fenster, das sich öffnet, den Tab deiner KI und hake „Auch Tab-Audio teilen“ an.
+4c0ec29e	Lass deine KI über die Lautsprecher dieses Computers sprechen, nicht über Kopfhörer. Tamkeen hört sie über das Mikrofon.
+9ded26d2	Leg dieses Gerät in die Nähe des Lautsprechers des Geräts, auf dem deine KI läuft (keine Kopfhörer).
+a6bdb380	Stattdessen das eigene Sprachmodell dieses Geräts nutzen (funktioniert offline)
+4719598a	Stattdessen meinen Groq-Schlüssel nutzen (genauer, etwa {0} pro Stunde)
+5b55d914	Stattdessen meinen {0}-Schlüssel nutzen (genauer, Abrechnung pro Minute)
+1a39109a	Tamkeen hilft trotzdem: Tippe unten auf ein Thema oder gib ein, was deine KI gesagt hat.
+82c23748	Kostenlos. Der Ton wird zum Mitschreiben an {0} gesendet.
+a984e8e6	Kostenlos. Nichts verlässt dieses Gerät.
+d574a4f4	Nutzt deinen Groq-Schlüssel: etwa {0} pro Stunde. Jede Zeile erscheint {1}, nachdem sie gesagt wurde.
+d252dbeb	Nutzt deinen {0}-Schlüssel, der pro Minute abrechnet.
+8baa4b41	Ideen erscheinen hier, wenn deine KI spricht, oder tippe auf ein Thema.
+af3dfa03	Versuch, das einzubauen: {0}
+a86f20a6	Ich überlege, was du sagen könntest…
+31ed1264	Diesmal keine Ideen. Sie kommen wieder, wenn deine KI spricht.
+0e768ec9	Deine KI hat nicht geantwortet ({0}), deshalb sind das Tamkeens eigene Ideen.
+bfca15c2	keine Antwort
+6bc461cf	Oder schalte unten deinen Schlüssel ein und versuch es noch einmal.
+16c29991	Tamkeen braucht die Erlaubnis, das Mikrofon zu nutzen, um deine KI zu hören.
+0b4225db	Dieses Gerät kann diese Sprache nicht beim Sprechen mitschreiben. Gib unten ein oder tippe an, worüber ihr sprecht.
+b6598f7c	Zum Zuhören braucht dieses Gerät Internet. Gib unten ein oder tippe an, worüber ihr sprecht.
+ee9d99ce	Zuhören konnte nicht gestartet werden.
+ac8123a5	Es wurde kein Ton geteilt. Wähle den Tab der KI und hake „Auch Tab-Audio teilen“ an, bevor du auf „Teilen“ klickst.
+0d4074df	Der Tab wurde nicht geteilt (vielleicht hast du auf „Abbrechen“ gedrückt, oder dieser Computer blockiert es). Versuch es noch einmal, wähle „Auf einem anderen Gerät“ oder tippe unten.
+522858d2	Konnte es nicht mitschreiben: {0}
+d8d3ea21	1 bis 2 Sekunden
+1712fdfb	Wie interessant!
+d77989c1	Warum?
+8140fddb	Kannst du mir mehr erzählen?
+c8844a6c	Und was denkst du?
+bc6d2a61	Und du?
+d05c730b	Ich denke, dass…
+6ce02f76	Für mich …
+964c0511	Kannst du bitte wiederholen?
+ec2b99f8	Langsamer, bitte.
+a8d894c5	Das ist interessant!
+f5b14224	Langsam, bitte.
+540fcc85	Wirklich? Das ist toll!
+683b29fc	Erzähl mir mehr.
+8e99e325	Kannst du das bitte wiederholen?
+49dfb4d2	Erzähl mir mehr!
+d7b6124c	Sag es bitte noch einmal.
+cd736b53	Was denkst du?
+97d0bcc1	Ich denke…
+ca1e38ef	Bitte sag es noch einmal.
+08749dbd	Bitte sprich etwas langsamer.
+d976d852	Bitte erzähl mir mehr.
+43905583	Bitte sprich ein kleines bisschen langsamer.
+2c286580	Das ist wirklich interessant!
+200f054a	Bitte sag es noch ein Mal.
+6d8c9b12	Leertaste

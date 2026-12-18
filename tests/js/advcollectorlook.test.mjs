@@ -6,6 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { advDrawer } from "../../web/js/game/adventure-draw.js";
+import { PROTOTYPES } from "../../web/js/prototype.js";
 
 const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => {}), set: (o, k, v) => { o[k] = v; return true; } });
 const img = (n) => ({ width: 128 * n, height: 128 });
@@ -80,14 +81,15 @@ test("flag on: fleeing, his act's own flee when drawn, else the usual one", () =
   assert.deepEqual(e.asked, [`${C}/act2 (flee)`, `${C} (flee)`]);
 });
 
-test("prototype mode off: his drawn pictures wait for the owner's yes (adv_collector_art), so players keep the stand-in", () => {
+test("released (v0.98.0): his drawn pictures show for everyone, prototype mode or not (adv_collector_art)", () => {
+  assert.equal(PROTOTYPES.adv_collector_art.released, true);
   const d = drawer(false, ALL);
   draw(d, boss(-1), 1000);
+  d.asked.length = 0;
   draw(d, boss(0), 2000);
-  draw(d, boss(0), 2500);
-  draw(d, { ...boss(2), leaving: true, leaveT: 0.2 }, 3000);
-  assert.deepEqual(d.asked, [], "no boss frame for him");
-  assert.ok(!d.wanted.some((f) => f.startsWith(`boss/${C}/`)), "none of his files even asked for");
+  draw(d, boss(0), 2000 + 8 * 120);
+  assert.deepEqual(d.asked, [`${C}/act1`]);
+  assert.ok(d.wanted.includes(`boss/${C}/change1.png`), "his change strip is asked for");
 });
 
 // The files as drawn (0411d3fe3, the owner's yes 2026-12-16): act1/idle, attack, hit; change1; faint (every act's flee).

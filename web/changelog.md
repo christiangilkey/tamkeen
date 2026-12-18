@@ -14,6 +14,16 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.98.0 — 2026-12-18
+
+- **New:** **Test yourself on anything in Content.** Every video, podcast, web page, book, audiobook and file of your own has a Test button. Pick the part to test (tap its first and last line; long items come in chapters or 5-minute stretches), a level from ILR 0+ to 3+, 5, 10 or 15 questions, and English or the language you're learning. Your own AI key writes multiple-choice questions, and the score shows each right answer beside the line it came from. With no key it shows how to get a free Gemini key.
+- **New:** **Practise a grammar point.** Content → Conversation has a third choice: a 5 to 10 minute drill of one grammar point, taken from a beginner-to-fluent list for your language (24 to 46 points each), ticked off when you're done. In any conversation you can also tick up to 3 points or skills to focus on, and they go into the prompt.
+- **New:** **A live helper while you talk to an AI.** Beside a spoken conversation with ChatGPT, Claude or Gemini, Tamkeen listens to the AI only, free, with your phone's or browser's own listening (no key needed; a Groq key is a switch you can turn on). It writes what the AI says with words you can tap, and suggests up to 3 things you could say next, leaning towards your focus points. With no AI key the ideas come from Tamkeen's own topic scripts and conversation moves.
+- **Improved:** **The Conversation page shows your choices as chips.** The type of talk, topic, level and variety at the top are buttons now: tap one to jump to where it is changed.
+- **New:** **DLI students: tips for the unit words.** On Vocab, a small box points to the DLI Basic Course in Words; there, pick your unit, mark words you already know as Known, or add just the words you need to a folder named after the unit. Either box can be put away with its ×.
+- **New:** **A focus shield in battles against the game.** In Adventure, raids and wild and gym fights, while a move's card is open your creature stands still, and for the card's first 3 seconds no foe starts a new attack on it. Right answers grow the combo at any speed, and an "I don't know" button shows the answer and keeps your combo. Ranked, class and friend battles are unchanged.
+- **New:** **Adventure: the Word Collector in his own drawn art.** The guardian fights in his hand-drawn act 1 pictures: idle, attack, hit and fleeing.
+
 ## v0.97.0 — 2026-12-16
 
 - **Changed:** **The Movies/TV tab is hidden for now.** Its tab in Content, its choice in the + menu and its bubble on Home are gone until it is finished. Nothing else changes for you in this version.

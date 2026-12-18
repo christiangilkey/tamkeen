@@ -1,0 +1,338 @@
+# v0.98.0: the live helper, the Conversation settings and the grammar ladder.
+193a79aa	Descrivere e confrontare
+817c16f0	Dare e difendere un'opinione
+89847f01	Dirlo in un altro modo
+49d9ad56	Mantenere il turno di parola
+99984913	Immaginare e supporre
+1fabd90e	Interrompere e dissentire con garbo
+7945136e	Formale e informale
+3af9171d	Persuadere e negoziare
+a335d08a	Riassumere e riferire
+92455d82	Saluti e presentazioni (me llamo, soy de)
+c8d75782	Ser: chi e cosa (soy, es, son)
+1213a837	Genere e plurale (el libro, las casas rojas)
+28306e7c	Presente, verbi regolari (hablo, comes, viven)
+308e80b8	Tener: avere, età, dovere (tengo, tengo que)
+d608a75f	Fare domande (qué, dónde, cuándo, cuánto)
+30984e56	C'è e dove si trovano le cose (hay, está)
+d423b84c	Numeri, ore e date (son las tres)
+7f778c41	Gustar: cosa ti piace (me gusta, me gustan)
+f261d374	Ser o estar (es aburrido, está aburrido)
+715b0275	Verbi con cambio vocalico (quiero, puedo, pido)
+c3e25d36	Forme irregolari della prima persona (hago, salgo, conozco)
+37d769ee	Routine quotidiana con i verbi riflessivi (me levanto)
+0ac7fd34	Progetti con ir a (voy a viajar)
+d0efae01	Proprio adesso (estoy comiendo)
+4f5cc8ec	Pronomi diretti (lo veo, la compro)
+1d5e3c3c	Passato: cosa è successo (fui, hice, comí)
+cd6ec10f	Fare confronti (más alto que, tan bueno como)
+45bc347b	Preterito o imperfetto (era, fue)
+00c8ab70	Me lo, se lo (se lo di)
+ec9a5997	Por o para
+5a6ea1f4	Aver fatto (he comido, ¿has estado?)
+c14b2ed9	Futuro (iré, será, tendremos)
+77045dc9	Condizionale (me gustaría, podría, haría)
+604a4194	Dire alle persone cosa fare (ven, no vayas)
+8891a090	Congiuntivo: desideri e richieste (quiero que vengas)
+a306e858	Congiuntivo: sentimenti e dubbi (me alegra que, no creo que)
+d95825b1	Que, donde, lo que
+0253a7df	Se avessi..., farei... (si tuviera, iría)
+3ab7a860	Se avessi saputo... (si hubiera sabido)
+95b0439b	Cuando llegues, para que, antes de que
+6b17da71	Se: passivo e impersonale (se habla, se vendieron)
+c058e26c	Discorso indiretto (dijo que vendría)
+022edb02	Collegare un'argomentazione (sin embargo, por lo tanto)
+246fdba6	Scelte sottili del modo verbale (aunque sea, aunque es)
+ed999b9e	Parlato colloquiale naturale
+616e282c	Saluti e presentazioni (السلام عليكم، اسمي...)
+e8ac9783	Frasi senza «è» (أنا طالب، البيت كبير)
+aa96c4a4	Questo e quello (هذا، هذه، ذلك)
+38dcbc33	Maschile e femminile (طالب، طالبة)
+35ad850a	Mio, tuo, suo (كتابي، كتابك، كتابه)
+ba03869b	Fare domande (ما، ماذا، أين، كم، هل)
+96bdd55e	Numeri e ore (الساعة الثالثة)
+83ceff32	Di: l'idafa (بيت الطالب، باب البيت)
+27b53f63	Presente (أكتب، تكتبين، يدرسون)
+e6ce73b5	Passato (كتبتُ، ذهبنا، قالت)
+3fb01de8	Dire di no (لا، ما، لم، لن، ليس)
+d355dbb1	Accordo dell'aggettivo e l'articolo (البيت الكبير)
+506a97c5	Avere e con (عندي، معه، لها)
+c7a24e39	Futuro (سأسافر، سوف نرى)
+74009ae6	Era e le abitudini passate (كان، كان يعمل)
+66fc41dd	Plurali comuni (كتب، بيوت، أصدقاء)
+d85c7c7b	Nazionalità e origine (مصري، لبنانية)
+204487ac	Schemi verbali (درّس، تعلّم، استعمل)
+6a42bf56	Nomi verbali (القراءة، السفر)
+85954758	Volere, dovere (أريد أن أذهب)
+39e19f43	Pronomi relativi (الذي، التي)
+1f2fa5da	Inna e le sue sorelle (إنّ، أنّ، لكنّ، لأنّ)
+3f93a7f1	Più grande, il più grande (أكبر من، الأكبر)
+9335cbfa	Il duale (كتابان، الطالبتان)
+7f1ca512	Se (إذا، إن)
+a4a21cdb	Participi (كاتب، مكتوب)
+4253b247	Diventare, ancora (صار، ما زال، أصبح)
+f39d85e1	Se solo, se avessi... (لو كنتُ ... لـ)
+575713c3	Passivo (كُتب، يُقال)
+491aaecb	Come è stato fatto (جاء مسرعًا، وهو يضحك)
+5a52ba56	Discorso indiretto (قال إنّ، سأل إذا)
+4653cdd9	Collegare un'argomentazione (أمّا ... فـ، بالرغم من)
+9d61512d	Numeri con i nomi (ثلاثة كتب، خمس سيارات)
+23ad1e0a	Enfasi e sfumature (قد، إنّما، لقد)
+80b38827	Discorsi formali e stile giornalistico
+5e5c6b58	Saluti (مرحبا، كيفك؟، أهلين)
+3b867274	Chi è chi senza «è» (أنا طالب، هي من الشام)
+caa23220	Questo e questi (هاد، هاي، هدول)
+34bcca6e	Chiedere (شو، وين، إيمتى، أدّيش، ليش)
+b328935b	Mio, tuo, suo (بيتي، بيتك، تبعي)
+11bb01e6	C'è (في، ما في)
+7ca2439d	Avere (عندي، ما عندي)
+c01e4704	Numeri e prezzi (أدّيش حقّو؟)
+86077eaa	Presente con b- (بحكي، بتشتغل)
+be6ec2d6	Volere, potere, dovere (بدّي، فيني، لازم)
+1f770167	Dire di no (ما بعرف، مش هون)
+c1fa0840	Passato (رحت، حكيت، شفناه)
+142a6ca2	Futuro con رح (رح سافر)
+18073310	Farlo proprio adesso (عم بشتغل)
+496f932d	Pronomi oggetto (شفتو، حبّيتها)
+e180afb8	Dire alle persone cosa fare (تعا، روح، لا تحكي)
+295267a3	Abitudini e azioni in corso nel passato (كنت روح، كنت عم)
+dc774fcf	Se (إذا)
+a0e3754c	Se solo (لو كنت بعرف...)
+b23a9b41	Pronomi relativi (اللي)
+8f9e48ee	Più grande, migliore (أكبر من، أحسن)
+faff418e	Andando, sapendo, avendo mangiato (رايح، عارف، ماكل)
+2262efb1	Ha detto che (قال إنّو)
+86c3221f	Collegare le idee (بس، لأنّو، يعني، مشان)
+34ff0225	Se avessi saputo (لو كنت عرفت...)
+245bd306	Ammorbidire e frasi fatte (معلش، إن شاء الله، يعطيك العافية)
+41592246	Quando usare l'arabo standard
+7eae33d7	Parlato quotidiano naturale
+e15a4d60	Saluti e presentazioni (je m'appelle)
+3e527ca6	Être e avoir (je suis, j'ai)
+6b763c27	Genere e plurale (le livre, les maisons blanches)
+ea588f7b	Presente (je parle, tu finis)
+d4c897ac	Fare domande (où, quand, est-ce que)
+6d427f2e	Dire di no (ne ... pas)
+b72265f6	Passato: passé composé (j'ai mangé, je suis allé)
+5c9dac7f	Progetti (je vais partir)
+eab6c632	Routine quotidiana (je me lève)
+01816d84	Le, la, lui, y, en
+9e79c7ab	Fare confronti (plus ... que, le meilleur)
+bab0931b	Imparfait o passé composé
+e5ba9e9b	Futuro e condizionale (je ferai, je voudrais)
+0b300d94	Congiuntivo (il faut que je parte)
+30f352dc	Qui, que, où, dont
+97a78270	Periodo ipotetico (si j'avais, je ferais)
+7f77c1a6	Discorso indiretto (il a dit qu'il viendrait)
+e062932b	Collegare un'argomentazione (cependant, donc, bien que)
+e084a8c1	Francese parlato naturale
+ec0e879c	Saluti e presentazioni (ich heiße)
+4516e0b6	Sein e haben (ich bin, ich habe)
+1cb66724	Presente e ordine delle parole (ich wohne, wohnst du?)
+31ddbba2	Der, die, das e i plurali
+02685b89	Fare domande (wo, wann, wie viel)
+4cd8d9a1	Nicht e kein
+2b161543	Accusativo (einen Hund, den Mann)
+f0de8889	Dativo (mit dem Bus, meiner Mutter)
+bdc9e359	Potere, volere, dovere (ich kann, ich muss)
+31cd53df	Verbi separabili (ich stehe auf)
+4ec24be1	Passato: Perfekt (ich habe gegessen, ich bin gefahren)
+388c4b9c	Weil, dass, wenn: verbo in fondo
+929a8487	Präteritum (war, hatte, ging)
+44a6d9d8	Desinenze degli aggettivi (ein großer Hund)
+9903bc81	Farei e potrei (ich würde, könnten Sie)
+d908ce53	Se fossi... (wenn ich ... wäre)
+4737e0fa	Passivo (wird gebaut, wurde gesagt)
+248c54db	Frasi relative (der Mann, der ...)
+96b53c04	Tedesco parlato naturale
+4ba0c522	Saluti e presentazioni (mi chiamo)
+f1cbc8eb	Essere e avere (sono, ho)
+e5597f7d	Genere e plurale (il libro, le case)
+9cef5484	Presente (parlo, prendi, finiscono)
+8e9b539d	Fare domande (dove, quando, quanto)
+2051884b	Cosa ti piace (mi piace, mi piacciono)
+5eb930c2	Passato: passato prossimo (ho mangiato, sono andato)
+6989f7f0	Routine quotidiana (mi alzo)
+ac909325	Lo, la, gli, ne
+4714f1a0	Preposizioni articolate (al, nella, dal)
+7fd4d27f	Imperfetto o passato prossimo
+843502c7	Futuro e condizionale (farò, vorrei)
+9d0f014f	Congiuntivo (penso che sia)
+536fa903	Periodo ipotetico (se avessi, farei)
+13fc2531	Collegare un'argomentazione (tuttavia, quindi, nonostante)
+2c386977	Italiano parlato naturale
+3bed2e2e	Saluti e presentazioni (meu nome é)
+99d76350	Ser e estar (sou, estou)
+21dfd997	Presente (falo, comes, moram)
+d061b65b	Fare domande (onde, quando, quanto)
+3a81c703	Cosa ti piace (eu gosto de)
+ed5b9c16	Passato (fui, fiz, comi)
+b6fde817	Progetti (vou viajar)
+0c31faf7	Proprio adesso (estou comendo / a comer)
+090129cb	Pretérito perfeito o imperfeito
+829a81f0	Congiuntivo (espero que venhas)
+7031bae4	Congiuntivo futuro (quando eu tiver)
+a73315c2	Se avessi... (se eu tivesse)
+343722be	Infinito personale (para nós irmos)
+97b7b40f	Portoghese parlato naturale
+14ae091a	Saluti e presentazioni (меня зовут)
+ba66ec0d	Frasi senza «è» (я студент)
+52457778	Genere (мой брат, моя сестра, моё окно)
+340c5538	Presente (я читаю, ты говоришь)
+ed4b58ad	Avere (у меня есть, у меня нет)
+2a7f1a2e	Accusativo (я вижу маму)
+74daf0df	Passato (я читал, она была)
+884d2bfa	Verbi di moto (идти, ехать, ходить)
+77725ca7	Aspetto (читал or прочитал)
+9b452c1b	Contare e quantità (пять книг, много людей)
+86ba13a2	Dativo e strumentale (мне нравится, с другом)
+5ed0eed3	Condizionale (если бы я знал)
+67b495ed	Participi nel parlato (читающий, прочитанный)
+2389130d	Russo parlato naturale
+c815704f	Saluti e presentazioni (我叫...)
+1a84e4e0	是 e gli aggettivi con 很 (我是学生，他很高)
+404ec77d	Domande (吗，什么，哪儿，几)
+9b40e08b	Classificatori (一个人，两本书)
+a3ea36ef	Avere (有，没有)
+f3cc2c52	Azione compiuta: 了 (我吃了)
+42d1a63a	Esperienza: 过 (我去过中国)
+a31c1fca	Proprio adesso: 在 (我在吃饭)
+cce33093	Ordine delle parole: tempo e luogo prima del verbo
+14fb4e27	Fare confronti (比，没有...那么)
+74a2a077	Complementi di risultato e di grado (听懂，说得很好)
+a26acaaa	Frasi con 把 (把书放在桌子上)
+2631fbd7	Passivo con 被 (我的手机被偷了)
+af92d8c7	Perché, sebbene, se (因为...所以，虽然...但是，如果)
+88fbbcae	是...的 (我是昨天来的)
+b02b6600	Costruire un'argomentazione (首先，其次，总之)
+766d5ce5	Cinese mandarino parlato naturale
+96051841	Saluti e presentazioni (はじめまして)
+34137fdc	X は Y です
+1fcb462f	Verbi in forma cortese (ます、ません、ました)
+637e0447	Particelle (を、に、で、へ)
+c2b082f4	C'è (あります、います)
+9abf6268	Forma て: richieste e collegamenti (〜てください)
+db66a663	Azioni in corso e stati (〜ている)
+8e25d825	Forme piane (行く、行かない、行った)
+3f52c92b	Aggettivi, presente e passato (高かった、静かでした)
+91f7a87c	Voler fare (〜たい)
+a6920a39	Saper fare (話せる、食べられる)
+f69a3d8c	Se (〜たら、〜ば、〜と)
+2860c88b	Dare e ricevere (あげる、くれる、もらう)
+642b5f0e	Richieste cortesi (〜ていただけますか)
+1d1e1a47	Linguaggio onorifico e umile (いらっしゃる、伺う)
+ac71a834	Passivo e causativo (された、させる)
+54dd6ed6	Giapponese parlato naturale
+587196df	Saluti e presentazioni (안녕하세요, 저는...)
+8e32e066	Essere (이에요/예요, 아니에요)
+96be6204	Presente cortese (가요, 먹어요)
+94a3e8b7	Particelle (은/는, 이/가, 을/를, 에, 에서)
+dfe99bb2	Avere e c'è (있어요, 없어요)
+ff728cff	Passato (갔어요, 먹었어요)
+ad28df7b	Progetti (갈 거예요)
+0d67d56c	Volere e potere (가고 싶어요, 할 수 있어요)
+d64aad19	Dire di no (안 가요, 못 해요)
+aea05bb6	Collegare le frasi (-고, -지만, -아서/어서, -(으)니까)
+0c2b7d59	Descrivere i nomi (어제 본 영화)
+1b74c0f3	Onorifici (-(으)세요, 드시다)
+8bca91d8	Se avessi... (-았/었으면 -았/었을 거예요)
+c612b25b	Livelli di cortesia (반말 and 존댓말)
+8b0064ca	Coreano parlato naturale
+9b164ce1	Le tue scelte
+464af814	La tua IA parla, in modalità vocale
+04ee817b	Tamkeen ascolta e suggerisce risposte, su un telefono o in una finestra accanto
+0f0a63b0	Parla con la tua IA in modalità vocale, con Tamkeen che ti aiuta dal vivo.
+a940c3da	Scegli le impostazioni
+be5d633c	Toccane una per cambiarla.
+dda95a48	Copia il prompt nella tua IA
+a9318cb8	Incollalo in una nuova chat e invialo.
+27950f69	Apri l'aiuto dal vivo e inizia ad ascoltare
+fb99392e	Aiuto dal vivo
+635695b6	Scrive quello che dice la tua IA e ti suggerisce cosa dire dopo. Usalo sul telefono o in una finestra accanto alla tua IA.
+a3c5a408	Apri l'aiuto dal vivo
+4e6a710d	Parla
+7940ed66	Attiva la modalità vocale della tua IA e parla. Di' “aiuto” quando ti blocchi.
+34597d32	Esercitati su un punto di grammatica
+890092a3	Un breve esercizio su un solo punto, da 5 a 10 minuti.
+7c38c96b	Punto di grammatica
+bcfa7fcb	Su cosa concentrarti questa volta
+7bd725be	Fino a {0} punti di grammatica o abilità di conversazione. L'IA guida la conversazione in modo che ti servano.
+0252ed93	Parlare con scioltezza
+a9fabb0f	Ancora nessun punto di grammatica per questa lingua
+49220d9e	L'hai spuntato.
+336e53cd	Ti sei esercitato? Spuntalo e arriva il prossimo.
+d47a1b63	Togli la spunta
+d23b8c17	Spunta
+8cde6eb0	Niente in particolare
+6a715c59	Spuntato. Prossimo: {0}
+8a0cd621	Spuntato
+ddd69e8e	L'IA spiega il punto in una frase, poi ti fa domande in cui ti serve.
+3e270b58	Spuntane fino a {0}. L'IA guida la conversazione in modo che ti servano, e li corregge per primi.
+dd82f062	Fino a {0}. Prima togli la spunta a uno.
+9fa1b4a2	Come ascolta
+ec75aee6	Dov'è la tua IA?
+bd141f51	Su questo computer
+0b198e7e	Su un altro dispositivo
+ad300fd5	Cosa ha detto la tua IA
+a3eed5eb	Cosa dice la tua IA
+db33ca4a	Quello che dice la tua IA appare qui mentre parla. Tocca una parola per vederne il significato.
+a8c78990	Cosa potresti dire dopo
+1433b70d	Potresti dire
+fb4e6912	Di cosa state parlando?
+70240a2c	Suggerisci
+da06d7cf	Qualche parola, o quello che ha appena detto
+a9a58c37	Questo dispositivo non può ascoltare
+0fe6ae63	In ascolto della scheda condivisa
+8e07a661	In ascolto della tua IA
+9cc3ee0e	Non ancora in ascolto
+4336579b	Quando premi Inizia ad ascoltare, scegli la scheda della tua IA nella finestra che si apre e spunta "Condividi anche l'audio della scheda".
+4c0ec29e	Fai parlare la tua IA dagli altoparlanti di questo computer, non dalle cuffie. Tamkeen la sente dal microfono.
+9ded26d2	Metti questo dispositivo vicino all'altoparlante di quello su cui c'è la tua IA (non le cuffie).
+a6bdb380	Usa invece il modello vocale di questo dispositivo (funziona offline)
+4719598a	Usa invece la mia chiave Groq (più precisa, circa {0} all'ora)
+5b55d914	Usa invece la mia chiave {0} (più precisa, a pagamento al minuto)
+1a39109a	Tamkeen ti aiuta lo stesso: tocca un argomento o scrivi qui sotto cosa ha detto la tua IA.
+82c23748	Gratis. L'audio va a {0} per essere trascritto.
+a984e8e6	Gratis. Niente esce da questo dispositivo.
+d574a4f4	Usa la tua chiave Groq: circa {0} all'ora. Ogni riga appare {1} dopo essere stata detta.
+d252dbeb	Usa la tua chiave {0}, che addebita al minuto.
+8baa4b41	Le idee appaiono qui quando la tua IA parla, oppure tocca un argomento.
+af3dfa03	Prova a usare: {0}
+a86f20a6	Penso a cosa potresti dire…
+31ed1264	Nessuna idea questa volta. Torneranno quando la tua IA parla.
+0e768ec9	La tua IA non ha risposto ({0}), quindi queste sono idee di Tamkeen.
+bfca15c2	nessuna risposta
+6bc461cf	Oppure attiva la tua chiave qui sotto e riprova.
+16c29991	Tamkeen ha bisogno del permesso di usare il microfono per sentire la tua IA.
+0b4225db	Questo dispositivo non sa trascrivere questa lingua parlata. Scrivi o tocca qui sotto di cosa state parlando.
+b6598f7c	Per ascoltare, questo dispositivo ha bisogno di internet. Scrivi o tocca qui sotto di cosa state parlando.
+ee9d99ce	Impossibile iniziare l'ascolto.
+ac8123a5	Nessun audio condiviso. Scegli la scheda dell'IA e spunta "Condividi anche l'audio della scheda" prima di Condividi.
+0d4074df	La scheda non è stata condivisa (forse hai premuto Annulla, o questo computer lo blocca). Riprova, scegli "Su un altro dispositivo" o scrivi qui sotto.
+522858d2	Impossibile trascriverlo: {0}
+d8d3ea21	da 1 a 2 secondi
+1712fdfb	Che interessante!
+d77989c1	Perché?
+8140fddb	Puoi dirmi di più?
+c8844a6c	E tu cosa ne pensi?
+bc6d2a61	E tu?
+d05c730b	Penso che…
+6ce02f76	Per me, …
+964c0511	Puoi ripetere, per favore?
+ec2b99f8	Più lentamente, per favore.
+a8d894c5	È interessante!
+f5b14224	Piano, per favore.
+540fcc85	Davvero? Fantastico!
+683b29fc	Dimmi di più.
+8e99e325	Puoi ripeterlo, per favore?
+49dfb4d2	Dimmi di più!
+d7b6124c	Dillo di nuovo, per favore.
+cd736b53	Cosa ne pensi?
+97d0bcc1	Penso…
+ca1e38ef	Per favore, ripetilo.
+08749dbd	Per favore, parla un po' più lentamente.
+d976d852	Per favore, dimmi di più.
+43905583	Per favore, parla un pochino più lentamente.
+2c286580	È davvero interessante!
+200f054a	Per favore, dillo ancora una volta.
+6d8c9b12	Spazio

@@ -1,0 +1,4 @@
+# v0.98.0 release: the What's new lines.
+071d0ab0	Sulayi ang imong kaugalingon sa bisan unsa sa Sulod, uban ang mga pangutana gikan sa imong kaugalingong AI
+46df4e13	Pagbansay og usa ka punto sa grammar matag higayon sa Panag-istoryahanay, ug usa ka live nga katabang nga maminaw sa AI ug mosugyot kon unsay sunod nimong isulti
+924f86e5	Usa ka taming sa pagtutok sa mga away batok sa dula: walay bag-ong atake samtang motubag ka

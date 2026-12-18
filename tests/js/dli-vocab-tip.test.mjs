@@ -15,7 +15,7 @@ const panel = read("web/js/components/coursepanel.js");
 const words = read("web/js/dliwords.js");
 
 test("a hidden prototype, and both boxes ask for it", () => {
-  assert.equal(PROTOTYPES.dli_vocab_tip.released, false);
+  assert.equal(PROTOTYPES.dli_vocab_tip.released, true);
   assert.match(PROTOTYPES.dli_vocab_tip.since, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal((tips.match(/feature\("dli_vocab_tip"\)/g) || []).length, 2, "vocabTip and wordsTip each check it");
 });

@@ -1,0 +1,4 @@
+# v0.98.0 release: the What's new lines.
+071d0ab0	Subukin ang sarili sa kahit ano sa Nilalaman, gamit ang mga tanong mula sa sarili mong AI
+46df4e13	Magsanay ng isang punto ng grammar sa bawat pagkakataon sa Usapan, at isang live na katulong na nakikinig sa AI at nagmumungkahi kung ano ang susunod mong sasabihin
+924f86e5	Isang kalasag ng pokus sa mga laban kontra sa laro: walang bagong atake habang sumasagot ka

@@ -16,7 +16,7 @@ const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c
 
 test("it is a prototype: hidden from everyone but the owner", () => {
   assert.ok(PROTOTYPES.pve_focus, "a row in prototype.js");
-  assert.equal(PROTOTYPES.pve_focus.released, false);
+  assert.equal(PROTOTYPES.pve_focus.released, true);
 });
 
 // ---------- the engine ----------

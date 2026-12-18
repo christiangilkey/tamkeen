@@ -1,0 +1,338 @@
+# v0.98.0: the live helper, the Conversation settings and the grammar ladder.
+193a79aa	Maglarawan at maghambing
+817c16f0	Magbigay at ipagtanggol ang opinyon
+89847f01	Sabihin sa ibang paraan
+49d9ad56	Magsalita nang tuloy-tuloy
+99984913	Mag-isip at magpalagay
+1fabd90e	Sumabat at tumutol nang magalang
+7945136e	Pormal at di-pormal
+3af9171d	Manghikayat at makipagkasundo
+a335d08a	Magbuod at mag-ulat
+92455d82	Pagbati at pagpapakilala (me llamo, soy de)
+c8d75782	Ser: sino at ano (soy, es, son)
+1213a837	Kasarian at maramihan (el libro, las casas rojas)
+28306e7c	Pangkasalukuyan, regular na pandiwa (hablo, comes, viven)
+308e80b8	Tener: mayroon, edad, kailangan (tengo, tengo que)
+d608a75f	Pagtatanong (qué, dónde, cuándo, cuánto)
+30984e56	Mayroon, at kung nasaan ang mga bagay (hay, está)
+d423b84c	Numero, oras at petsa (son las tres)
+7f778c41	Gustar: mga gusto (me gusta, me gustan)
+f261d374	Ser o estar (es aburrido, está aburrido)
+715b0275	Mga pandiwang nagbabago ang ugat (quiero, puedo, pido)
+c3e25d36	Di-regular na anyo para sa 'ako' (hago, salgo, conozco)
+37d769ee	Pang-araw-araw na gawain gamit ang reflexive na pandiwa (me levanto)
+0ac7fd34	Mga plano gamit ang ir a (voy a viajar)
+d0efae01	Ngayon mismo (estoy comiendo)
+4f5cc8ec	Ito at sila bilang layon (lo veo, la compro)
+1d5e3c3c	Nakaraan: ang nangyari (fui, hice, comí)
+cd6ec10f	Paghahambing (más alto que, tan bueno como)
+45bc347b	Pretérito o imperfecto (era, fue)
+00c8ab70	Me lo, se lo (se lo di)
+ec9a5997	Por o para
+5a6ea1f4	Nagawa na (he comido, ¿has estado?)
+c14b2ed9	Panghinaharap (iré, será, tendremos)
+77045dc9	Kondisyonal (me gustaría, podría, haría)
+604a4194	Pag-uutos sa iba (ven, no vayas)
+8891a090	Subjunctive: mga hiling at pakiusap (quiero que vengas)
+a306e858	Subjunctive: damdamin at pagdududa (me alegra que, no creo que)
+d95825b1	Que, donde, lo que
+0253a7df	Kung mayroon ako..., gagawin ko... (si tuviera, iría)
+3ab7a860	Kung alam ko lang sana... (si hubiera sabido)
+95b0439b	Cuando llegues, para que, antes de que
+6b17da71	Se: balintiyak at walang tiyak na gumagawa (se habla, se vendieron)
+c058e26c	Di-tuwirang pananalita (dijo que vendría)
+022edb02	Pag-uugnay ng argumento (sin embargo, por lo tanto)
+246fdba6	Pinong pagpili ng mood (aunque sea, aunque es)
+ed999b9e	Natural na pang-araw-araw na pananalita
+616e282c	Pagbati at pagpapakilala (السلام عليكم، اسمي...)
+e8ac9783	Mga pangungusap na walang 'ay' (أنا طالب، البيت كبير)
+aa96c4a4	Ito at iyan (هذا، هذه، ذلك)
+38dcbc33	Panlalaki at pambabae (طالب، طالبة)
+35ad850a	Akin, iyo, kanya (كتابي، كتابك، كتابه)
+ba03869b	Pagtatanong (ما، ماذا، أين، كم، هل)
+96bdd55e	Numero at oras (الساعة الثالثة)
+83ceff32	Pag-aari: ang idafa (بيت الطالب، باب البيت)
+27b53f63	Pangkasalukuyan (أكتب، تكتبين، يدرسون)
+e6ce73b5	Pangnagdaan (كتبتُ، ذهبنا، قالت)
+3fb01de8	Pagsasabi ng hindi (لا، ما، لم، لن، ليس)
+d355dbb1	Pagtutugma ng pang-uri at ng 'ang' (البيت الكبير)
+506a97c5	Mayroon at kasama (عندي، معه، لها)
+c7a24e39	Panghinaharap (سأسافر، سوف نرى)
+74009ae6	Noon at dating ginagawa (كان، كان يعمل)
+66fc41dd	Karaniwang maramihan (كتب، بيوت، أصدقاء)
+d85c7c7b	Nasyonalidad at pinagmulan (مصري، لبنانية)
+204487ac	Mga padron ng pandiwa (درّس، تعلّم، استعمل)
+6a42bf56	Mga pangngalang-diwa (القراءة، السفر)
+85954758	Gusto at kailangan (أريد أن أذهب)
+39e19f43	Na: sino at alin (الذي، التي)
+1f2fa5da	Inna at ang mga kapatid nito (إنّ، أنّ، لكنّ، لأنّ)
+3f93a7f1	Mas malaki, pinakamalaki (أكبر من، الأكبر)
+9335cbfa	Dalawahan (كتابان، الطالبتان)
+7f1ca512	Kung (إذا، إن)
+a4a21cdb	Mga pandiwari (كاتب، مكتوب)
+4253b247	Naging, pa rin (صار، ما زال، أصبح)
+f39d85e1	Kung sana, kung ako ay... (لو كنتُ ... لـ)
+575713c3	Balintiyak (كُتب، يُقال)
+491aaecb	Kung paano ito ginawa (جاء مسرعًا، وهو يضحك)
+5a52ba56	Di-tuwirang pananalita (قال إنّ، سأل إذا)
+4653cdd9	Pag-uugnay ng argumento (أمّا ... فـ، بالرغم من)
+9d61512d	Numero kasama ng pangngalan (ثلاثة كتب، خمس سيارات)
+23ad1e0a	Pagbibigay-diin at pinong kahulugan (قد، إنّما، لقد)
+80b38827	Pormal na talumpati at istilo ng balita
+5e5c6b58	Pagbati (مرحبا، كيفك؟، أهلين)
+3b867274	Pagpapakilala nang walang 'ay' (أنا طالب، هي من الشام)
+caa23220	Ito at ang mga ito (هاد، هاي، هدول)
+34bcca6e	Pagtatanong (شو، وين، إيمتى، أدّيش، ليش)
+b328935b	Akin, iyo, kanya (بيتي، بيتك، تبعي)
+11bb01e6	Mayroon (في، ما في)
+7ca2439d	Mayroon ako (عندي، ما عندي)
+c01e4704	Numero at presyo (أدّيش حقّو؟)
+86077eaa	Pangkasalukuyan na may b- (بحكي، بتشتغل)
+be6ec2d6	Gusto, kaya, kailangan (بدّي، فيني، لازم)
+1f770167	Pagsasabi ng hindi (ما بعرف، مش هون)
+c1fa0840	Pangnagdaan (رحت، حكيت، شفناه)
+142a6ca2	Panghinaharap gamit ang رح (رح سافر)
+18073310	Ginagawa ngayon mismo (عم بشتغل)
+496f932d	Siya at sila bilang layon (شفتو، حبّيتها)
+e180afb8	Pag-uutos sa iba (تعا، روح، لا تحكي)
+295267a3	Dating ginagawa at ginagawa noon (كنت روح، كنت عم)
+dc774fcf	Kung (إذا)
+a0e3754c	Kung sana (لو كنت بعرف...)
+b23a9b41	Na: sino at alin (اللي)
+8f9e48ee	Mas malaki, mas mabuti (أكبر من، أحسن)
+faff418e	Papunta, alam, nakakain na (رايح، عارف، ماكل)
+2262efb1	Sinabi niya na (قال إنّو)
+86c3221f	Pag-uugnay ng mga ideya (بس، لأنّو، يعني، مشان)
+34ff0225	Kung alam ko lang sana (لو كنت عرفت...)
+245bd306	Pagpapalambot at mga nakagawiang parirala (معلش، إن شاء الله، يعطيك العافية)
+41592246	Kailan gagamit ng mga salitang Standard
+7eae33d7	Natural na pang-araw-araw na pananalita
+e15a4d60	Pagbati at pagpapakilala (je m'appelle)
+3e527ca6	Être at avoir (je suis, j'ai)
+6b763c27	Kasarian at maramihan (le livre, les maisons blanches)
+ea588f7b	Pangkasalukuyan (je parle, tu finis)
+d4c897ac	Pagtatanong (où, quand, est-ce que)
+6d427f2e	Pagsasabi ng hindi (ne ... pas)
+b72265f6	Nakaraan: passé composé (j'ai mangé, je suis allé)
+5c9dac7f	Mga plano (je vais partir)
+eab6c632	Pang-araw-araw na gawain (je me lève)
+01816d84	Le, la, lui, y, en
+9e79c7ab	Paghahambing (plus ... que, le meilleur)
+bab0931b	Imparfait o passé composé
+e5ba9e9b	Panghinaharap at kondisyonal (je ferai, je voudrais)
+0b300d94	Subjunctive (il faut que je parte)
+30f352dc	Qui, que, où, dont
+97a78270	Mga sugnay na kung (si j'avais, je ferais)
+7f77c1a6	Di-tuwirang pananalita (il a dit qu'il viendrait)
+e062932b	Pag-uugnay ng argumento (cependant, donc, bien que)
+e084a8c1	Natural na Pranses sa pagsasalita
+ec0e879c	Pagbati at pagpapakilala (ich heiße)
+4516e0b6	Sein at haben (ich bin, ich habe)
+1cb66724	Pangkasalukuyan at ayos ng salita (ich wohne, wohnst du?)
+31ddbba2	Der, die, das at maramihan
+02685b89	Pagtatanong (wo, wann, wie viel)
+4cd8d9a1	Nicht at kein
+2b161543	Akusatibo (einen Hund, den Mann)
+f0de8889	Datibo (mit dem Bus, meiner Mutter)
+bdc9e359	Kaya, gusto, kailangan (ich kann, ich muss)
+31cd53df	Mga nahihiwalay na pandiwa (ich stehe auf)
+4ec24be1	Nakaraan: Perfekt (ich habe gegessen, ich bin gefahren)
+388c4b9c	Weil, dass, wenn: pandiwa sa dulo
+929a8487	Präteritum (war, hatte, ging)
+44a6d9d8	Mga hulapi ng pang-uri (ein großer Hund)
+9903bc81	Sana at maaari (ich würde, könnten Sie)
+d908ce53	Kung ako ay... (wenn ich ... wäre)
+4737e0fa	Balintiyak (wird gebaut, wurde gesagt)
+248c54db	Mga relative clause (der Mann, der ...)
+96b53c04	Natural na Aleman sa pagsasalita
+4ba0c522	Pagbati at pagpapakilala (mi chiamo)
+f1cbc8eb	Essere at avere (sono, ho)
+e5597f7d	Kasarian at maramihan (il libro, le case)
+9cef5484	Pangkasalukuyan (parlo, prendi, finiscono)
+8e9b539d	Pagtatanong (dove, quando, quanto)
+2051884b	Mga gusto (mi piace, mi piacciono)
+5eb930c2	Nakaraan: passato prossimo (ho mangiato, sono andato)
+6989f7f0	Pang-araw-araw na gawain (mi alzo)
+ac909325	Lo, la, gli, ne
+4714f1a0	Mga pang-ukol na may pantukoy (al, nella, dal)
+7fd4d27f	Imperfetto o passato prossimo
+843502c7	Panghinaharap at kondisyonal (farò, vorrei)
+9d0f014f	Subjunctive (penso che sia)
+536fa903	Mga sugnay na kung (se avessi, farei)
+13fc2531	Pag-uugnay ng argumento (tuttavia, quindi, nonostante)
+2c386977	Natural na Italyano sa pagsasalita
+3bed2e2e	Pagbati at pagpapakilala (meu nome é)
+99d76350	Ser at estar (sou, estou)
+21dfd997	Pangkasalukuyan (falo, comes, moram)
+d061b65b	Pagtatanong (onde, quando, quanto)
+3a81c703	Mga gusto (eu gosto de)
+ed5b9c16	Nakaraan (fui, fiz, comi)
+b6fde817	Mga plano (vou viajar)
+0c31faf7	Ngayon mismo (estou comendo / a comer)
+090129cb	Pretérito perfeito o imperfeito
+829a81f0	Subjunctive (espero que venhas)
+7031bae4	Panghinaharap na subjunctive (quando eu tiver)
+a73315c2	Kung mayroon ako... (se eu tivesse)
+343722be	Personal na infinitive (para nós irmos)
+97b7b40f	Natural na Portuges sa pagsasalita
+14ae091a	Pagbati at pagpapakilala (меня зовут)
+ba66ec0d	Mga pangungusap na walang 'ay' (я студент)
+52457778	Kasarian (мой брат, моя сестра, моё окно)
+340c5538	Pangkasalukuyan (я читаю, ты говоришь)
+ed4b58ad	Mayroon (у меня есть, у меня нет)
+2a7f1a2e	Akusatibo (я вижу маму)
+74daf0df	Pangnagdaan (я читал, она была)
+884d2bfa	Pagpunta (идти, ехать, ходить)
+77725ca7	Aspekto (читал or прочитал)
+9b452c1b	Pagbilang at wala (пять книг, много людей)
+86ba13a2	Datibo at instrumental (мне нравится, с другом)
+5ed0eed3	Kondisyonal (если бы я знал)
+67b495ed	Mga pandiwari sa pagsasalita (читающий, прочитанный)
+2389130d	Natural na Ruso sa pagsasalita
+c815704f	Pagbati at pagpapakilala (我叫...)
+1a84e4e0	是 at mga pang-uri na may 很 (我是学生，他很高)
+404ec77d	Mga tanong (吗，什么，哪儿，几)
+9b40e08b	Mga panukat na salita (一个人，两本书)
+a3ea36ef	Mayroon (有，没有)
+f3cc2c52	Tapos na: 了 (我吃了)
+42d1a63a	Karanasan: 过 (我去过中国)
+a31c1fca	Ngayon mismo: 在 (我在吃饭)
+cce33093	Ayos ng salita: oras at lugar bago ang pandiwa
+14fb4e27	Paghahambing (比，没有...那么)
+74a2a077	Mga complement ng resulta at antas (听懂，说得很好)
+a26acaaa	Mga pangungusap na may 把 (把书放在桌子上)
+2631fbd7	Balintiyak na 被 (我的手机被偷了)
+af92d8c7	Dahil, kahit, kung (因为...所以，虽然...但是，如果)
+88fbbcae	是...的 (我是昨天来的)
+b02b6600	Pagbuo ng argumento (首先，其次，总之)
+766d5ce5	Natural na Mandarin sa pagsasalita
+96051841	Pagbati at pagpapakilala (はじめまして)
+34137fdc	X は Y です
+1fcb462f	Magagalang na pandiwa (ます、ません、ました)
+637e0447	Mga partikulo (を、に、で、へ)
+c2b082f4	Mayroon (あります、います)
+9abf6268	て-form: mga pakiusap at pag-uugnay (〜てください)
+db66a663	Ginagawa ngayon at mga kalagayan (〜ている)
+8e25d825	Mga payak na anyo (行く、行かない、行った)
+3f52c92b	Mga pang-uri, kasalukuyan at nakaraan (高かった、静かでした)
+91f7a87c	Gustong gawin (〜たい)
+a6920a39	Kayang gawin (話せる、食べられる)
+f69a3d8c	Kung (〜たら、〜ば、〜と)
+2860c88b	Pagbibigay at pagtanggap (あげる、くれる、もらう)
+642b5f0e	Magagalang na pakiusap (〜ていただけますか)
+1d1e1a47	Magalang at mapagpakumbabang pananalita (いらっしゃる、伺う)
+ac71a834	Balintiyak at causative (された、させる)
+54dd6ed6	Natural na Hapon sa pagsasalita
+587196df	Pagbati at pagpapakilala (안녕하세요, 저는...)
+8e32e066	Ito ay (이에요/예요, 아니에요)
+96be6204	Magalang na pangkasalukuyan (가요, 먹어요)
+94a3e8b7	Mga partikulo (은/는, 이/가, 을/를, 에, 에서)
+dfe99bb2	Mayroon at wala (있어요, 없어요)
+ff728cff	Pangnagdaan (갔어요, 먹었어요)
+ad28df7b	Mga plano (갈 거예요)
+0d67d56c	Gusto at kaya (가고 싶어요, 할 수 있어요)
+d64aad19	Pagsasabi ng hindi (안 가요, 못 해요)
+aea05bb6	Pag-uugnay (-고, -지만, -아서/어서, -(으)니까)
+0c2b7d59	Paglalarawan ng pangngalan (어제 본 영화)
+1b74c0f3	Mga magalang na anyo (-(으)세요, 드시다)
+8bca91d8	Kung mayroon sana ako... (-았/었으면 -았/었을 거예요)
+c612b25b	Mga antas ng pananalita (반말 and 존댓말)
+8b0064ca	Natural na Koreano sa pagsasalita
+9b164ce1	Mga pinili mo
+464af814	Nagsasalita ang AI mo, sa voice mode
+04ee817b	Nakikinig ang Tamkeen at nagmumungkahi ng isasagot, sa phone o sa window sa tabi nito
+0f0a63b0	Makipag-usap sa AI mo sa voice mode, habang tumutulong nang live ang Tamkeen.
+a940c3da	Piliin ang settings mo
+be5d633c	Pindutin ang isa para baguhin ito.
+dda95a48	Kopyahin ang prompt sa AI mo
+a9318cb8	I-paste ito sa bagong chat at ipadala.
+27950f69	Buksan ang live helper at simulang makinig
+fb99392e	Live helper
+635695b6	Isinusulat nito ang sinasabi ng AI mo at nagmumungkahi kung ano ang susunod mong sasabihin. Gamitin ito sa phone mo, o sa window sa tabi ng AI mo.
+a3c5a408	Buksan ang live helper
+4e6a710d	Magsalita
+7940ed66	I-on ang voice mode ng AI mo at magsalita. Sabihin ang “help” kapag na-stuck ka.
+34597d32	Magsanay ng isang grammar point
+890092a3	Maikling drill sa isang point, 5 hanggang 10 minuto.
+7c38c96b	Grammar point
+bcfa7fcb	Pagtuunan ngayon
+7bd725be	Hanggang {0} grammar point o kasanayan sa pagsasalita. Ginagabayan ng AI ang usapan para kailanganin mo ang mga ito.
+0252ed93	Matatas na pagsasalita
+a9fabb0f	Wala pang grammar point para sa wikang ito
+49220d9e	Minarkahan mo na itong tapos.
+336e53cd	Nasanay mo na? Markahan itong tapos at lalabas ang susunod.
+d47a1b63	Alisin ang marka
+d23b8c17	Markahang tapos
+8cde6eb0	Walang partikular
+6a715c59	Minarkahang tapos. Susunod: {0}
+8a0cd621	Minarkahang tapos
+ddd69e8e	Ipinapaliwanag ng AI ang point sa isang pangungusap, tapos tatanungin ka nito ng mga tanong na kailangan ito.
+3e270b58	Pumili ng hanggang {0}. Ginagabayan ng AI ang usapan para kailanganin mo ang mga ito, at itinatama muna ang mga ito.
+dd82f062	Hanggang {0} lang. Alisin muna ang marka sa isa.
+9fa1b4a2	Paano ito nakikinig
+ec75aee6	Nasaan ang AI mo?
+bd141f51	Sa computer na ito
+0b198e7e	Sa ibang device
+ad300fd5	Ang sinabi ng AI mo
+a3eed5eb	Ang sinasabi ng AI mo
+db33ca4a	Lalabas dito ang sinasabi ng AI mo habang nagsasalita ito. Pindutin ang anumang salita para sa kahulugan nito.
+a8c78990	Ang puwede mong sabihin sunod
+1433b70d	Puwede mong sabihin
+fb4e6912	Ano ang pinag-uusapan ninyo?
+70240a2c	Magmungkahi
+da06d7cf	Ilang salita, o ang kasasabi lang nito
+a9a58c37	Hindi makakapakinig ang device na ito
+0fe6ae63	Nakikinig sa ibinahaging tab
+8e07a661	Nakikinig sa AI mo
+9cc3ee0e	Hindi pa nakikinig
+4336579b	Kapag pinindot mo ang Start, piliin ang tab ng AI mo sa box na magbubukas at i-tick ang "Also share tab audio".
+4c0ec29e	Hayaang magsalita ang AI mo sa speakers ng computer na ito, hindi sa headphones. Naririnig ito ng Tamkeen sa mikropono.
+9ded26d2	Ilagay ang device na ito malapit sa speaker ng device kung nasaan ang AI mo (hindi headphones).
+a6bdb380	Gamitin na lang ang sariling speech model ng device na ito (gumagana offline)
+4719598a	Gamitin na lang ang Groq key ko (mas tumpak, mga {0} kada oras)
+5b55d914	Gamitin na lang ang {0} key ko (mas tumpak, sinisingil kada minuto)
+1a39109a	Tumutulong pa rin ang Tamkeen: pumili ng paksa o i-type ang sinabi ng AI mo, sa ibaba.
+82c23748	Libre. Ipinapadala ang tunog sa {0} para maisulat.
+a984e8e6	Libre. Walang lumalabas sa device na ito.
+d574a4f4	Ginagamit ang Groq key mo: mga {0} kada oras. Lumalabas ang bawat linya {1} matapos itong sabihin.
+d252dbeb	Ginagamit ang {0} key mo, na naniningil kada minuto.
+8baa4b41	Lalabas dito ang mga ideya kapag nagsalita ang AI mo, o pumili ng paksa.
+af3dfa03	Subukang gamitin: {0}
+a86f20a6	Nag-iisip ng puwede mong sabihin…
+31ed1264	Walang ideya ngayon. Babalik ang mga ito kapag nagsalita ulit ang AI mo.
+0e768ec9	Hindi sumagot ang AI mo ({0}), kaya mga sariling ideya ito ng Tamkeen.
+bfca15c2	walang sagot
+6bc461cf	O i-on ang key mo sa ibaba at subukan ulit.
+16c29991	Kailangan ng Tamkeen ng pahintulot na gamitin ang mikropono para marinig ang AI mo.
+0b4225db	Hindi maisulat ng device na ito ang wikang ito habang sinasalita. I-type o pumili ng pinag-uusapan ninyo sa ibaba.
+b6598f7c	Kailangan ng internet sa device na ito para makinig. I-type o pumili ng pinag-uusapan ninyo sa ibaba.
+ee9d99ce	Hindi masimulan ang pakikinig.
+ac8123a5	Walang ibinahaging tunog. Piliin ang tab ng AI, at i-tick ang "Also share tab audio" bago ang Share.
+0d4074df	Hindi naibahagi ang tab (baka napindot mo ang Cancel, o hinaharangan ito ng computer na ito). Subukan ulit, piliin ang "Sa ibang device", o mag-type sa ibaba.
+522858d2	Hindi maisulat: {0}
+d8d3ea21	1 hanggang 2 segundo
+1712fdfb	Ang interesante!
+d77989c1	Bakit?
+8140fddb	Puwede mo pa bang ikuwento?
+c8844a6c	At ano sa tingin mo?
+bc6d2a61	E ikaw?
+d05c730b	Sa tingin ko…
+6ce02f76	Para sa akin, …
+964c0511	Puwede mo bang ulitin?
+ec2b99f8	Mas mabagal, pakiusap.
+a8d894c5	Interesante iyan!
+f5b14224	Dahan-dahan, pakiusap.
+540fcc85	Talaga? Ang galing!
+683b29fc	Ikuwento mo pa.
+8e99e325	Puwede mo bang ulitin iyon?
+49dfb4d2	Ikuwento mo pa!
+d7b6124c	Pakiulit.
+cd736b53	Ano sa tingin mo?
+97d0bcc1	Sa tingin ko…
+ca1e38ef	Pakiulit nga.
+08749dbd	Pakibagalan nang kaunti ang pagsasalita.
+d976d852	Pakikuwento pa.
+43905583	Pakibagalan nang kaunti pa ang pagsasalita.
+2c286580	Talagang interesante iyan!
+200f054a	Pakiulit pa nang isang beses.
+6d8c9b12	Space
