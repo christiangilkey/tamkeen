@@ -6,15 +6,20 @@
 // It works for a learner who has set up nothing (the owner, 2026-12-16: "a version that uses an AI key and another one
 // that doesn't, because the majority of my students probably won't be able to figure that out"). The screen picks its
 // way by itself and never sends anyone to Settings:
-//   Hearing:  1. the device already writes speech down (hear-service.js: the desktop app's own model, the phone's
-//                on-device model, or a transcription key): recorded in pieces, from
+//   Hearing:  1. the device's own live recognition, free, no key (livehear.js: the browser's, or the phone's own),
+//                through the microphone ("live"). First for everyone, even with a transcription key saved (the
+//                owner, 2026-12-17, decision A: a saved key's cost line read to him like a request to pay).
+//             2. a switch, off unless the learner turns it on (or there is no free listening): the way the device
+//                writes recorded speech down (hear-service.js: a transcription key, or the desktop app's/phone's
+//                own model), in pieces, from
 //                - "tab": the AI in another tab or window on this computer: the browser's own "share a tab" box
 //                  (getDisplayMedia) with its sound. Only the AI's voice is in it. Not on phones.
 //                - "mic": the AI on another device: this device's microphone hears it from that speaker. The
 //                  learner's voice is in it too; with an AI the suggestion request sorts the lines.
-//             2. otherwise the device's own live recognition, free, no key (livehear.js: the browser's, or the
-//                phone's own), through the microphone ("live").
 //             3. neither: the learner types or taps what the talk is about.
+//   The sheet (the owner, 2026-12-17: "it just looks like a wall of text"): one main button (Start listening,
+//             Pause, Listen again) under a dot and the state; "Where is your AI?" (this computer or another device,
+//             only on a computer); the key switch; what the AI says, as bubbles; what you could say; the topic.
 //   Ideas:    the learner's own AI when they have one (livehelp.js); otherwise Tamkeen's own (liveideas.js: the
 //             written topic chats for Spanish and Arabic, conversation moves for every language). Also when the AI
 //             doesn't answer.
@@ -38,38 +43,56 @@ const SHOWN_LINES = 40;           // lines of the AI's speech kept on the screen
 const QUIET_CUT_MS = 650;         // a pause this long after speech ends a piece (so words aren't cut in half)
 const MIN_MS = PIECE_SECONDS * 500, MAX_MS = PIECE_SECONDS * 1500;
 
+/** A phone or tablet? (Then the AI is on another device: a phone can't listen to an app behind it.) */
+const onPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
 /** Can this browser share another tab's sound? (Not on phones; some school computers block it by policy.) */
-const canShareTab = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)
-  && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+const canShareTab = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !onPhone();
+const WHERE_KEY = "tamkeenLiveWhere", KEY_KEY = "tamkeenLiveUseKey"; // (this device's last answers)
+const kept = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+const keep = (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode: asked again next time */ } };
 
 /** Open the helper. `focus`: ladder points [{title, drill}]; `topic`: what the learner chose to talk about. */
 export function openLiveHelper({ lang, variety = "", level = "2", topic = "", focus = [], explain = "English" } = {}) {
-  const ear = hearInfo(lang);
-  const live = ear.can ? "" : liveWay(); // (no way to write speech down set up: the device's own, free)
+  const ear = hearInfo(lang); // (recorded sound written down: this device's own model, or a transcription key)
+  const free = liveWay();     // (the device's own live recognition: free, nothing to set up)
+  // The owner, 2026-12-17 (decision A): free listening first for everyone, even with a transcription key saved. The
+  // key (or the device's own model) is a switch, off unless the learner turns it on; with no free listening it's used.
+  const keySwitch = !!(free && ear.can);
+  let useKey = ear.can && (!free || kept(KEY_KEY) === "1");
+  const twoPlaces = !onPhone(); // (a computer: the AI may be in another window on it, or on another device)
+  let where = twoPlaces && kept(WHERE_KEY) === "computer" ? "computer" : "device";
   const aiOff = noAi() || !definerConfig().key; // ("No AI" chosen, or no AI key: Tamkeen's own ideas)
   const m = openModal({ title: t("Live helper"), wide: true, onClose: () => stopAll() });
   const page = h(`<div class="lvh">
-    <div class="lvh-start">
-      <p class="cp-note lvh-lead">${t("Talk to your AI out loud as usual. Tamkeen listens to the AI, writes down what it says, and suggests what you could say next.")}</p>
-      <div class="lvh-sources">
-        <button type="button" class="cp-row lvh-source" data-src="tab">${icon("computer", 20)}<span class="cp-row-text"><span>${t("The AI is in another tab on this computer")}</span><small>${t("Pick its tab in the box that opens and tick \"Also share tab audio\".")}</small></span></button>
-        <button type="button" class="cp-row lvh-source" data-src="mic">${icon("mic", 20)}<span class="cp-row-text"><span>${t("The AI is on another device")}</span><small>${t("Put this device near the other one's speaker. Tamkeen hears it through the microphone.")}</small></span></button>
-      </div>
+    <div class="lvh-hero">
+      <p class="lvh-status"><span class="lvh-dot" aria-hidden="true"></span><span class="lvh-state" aria-live="polite"></span></p>
+      <button type="button" class="primary lvh-go"></button>
+      <p class="lvh-problem" role="alert" hidden></p>
       <p class="cp-note lvh-cost"></p>
     </div>
-    <div class="lvh-run" hidden>
-      <div class="lvh-status"><span class="lvh-dot" aria-hidden="true"></span><span class="lvh-state" aria-live="polite"></span><button type="button" class="linkish lvh-stop"></button></div>
-    </div>
-    <section class="lvh-heard" hidden aria-label="${t("What your AI said")}">
-      <h3>${t("Your AI said")}</h3>
+    <section class="lvh-how lvh-part">
+      <h3>${t("How it listens")}</h3>
+      <div class="lvh-wherebox">
+        <p class="lvh-q">${t("Where is your AI?")}</p>
+        <div class="segmented lvh-where" role="radiogroup" aria-label="${t("Where is your AI?")}">
+          <button type="button" class="seg-btn" role="radio" data-where="computer">${icon("computer", 20)}<span>${t("On this computer")}</span></button>
+          <button type="button" class="seg-btn" role="radio" data-where="device">${icon("mic", 20)}<span>${t("On another device")}</span></button>
+        </div>
+      </div>
+      <p class="lvh-tip"></p>
+      <label class="switch lvh-key"><input type="checkbox" role="switch"><span></span></label>
+    </section>
+    <section class="lvh-heard lvh-part" aria-label="${t("What your AI said")}">
+      <h3>${t("What your AI says")}</h3>
+      <p class="lvh-empty">${t("What your AI says shows here as it talks. Tap any word for its meaning.")}</p>
       <div class="lvh-lines"></div>
     </section>
-    <section class="lvh-ideas" aria-label="${t("What you could say next")}">
-      <h3>${t("You could say")}</h3>
+    <section class="lvh-ideas lvh-part" aria-label="${t("What you could say next")}">
+      <h3>${icon("speak", 20)}<span>${t("You could say")}</span></h3>
       <ul class="cp-items lvh-idealist"></ul>
       <p class="cp-note lvh-ideanote" aria-live="polite"></p>
     </section>
-    <section class="lvh-topic">
+    <section class="lvh-topic lvh-part">
       <h3>${t("What are you talking about?")}</h3>
       <div class="cp-chips lvh-chips"></div>
       <form class="lvh-typed"><input type="text" class="cp-own lvh-own" maxlength="200" autocomplete="off"><button type="submit" class="lvh-ask">${icon("sparkle", 18)}<span>${t("Suggest")}</span></button></form>
@@ -82,25 +105,55 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
   own.placeholder = t("A few words, or what it just said");
   if (topic) own.value = topic;
 
-  // ----- how it hears, and what that costs -----
-  const tabBtn = $('[data-src="tab"]');
-  if (!canShareTab() || !ear.can) tabBtn.remove();
-  const cost = $(".lvh-cost");
-  if (live) {
-    const mic = $('[data-src="mic"]');
-    mic.dataset.src = "live";
-    mic.querySelector(".cp-row-text").innerHTML = `<span>${t("Listen to my AI")}</span><small>${t("Let its voice come out of a speaker near this device (not headphones). Tamkeen hears it through the microphone.")}</small>`;
-    cost.textContent = t("Free, with nothing to set up: this device writes down what it hears (it sends the sound to {0} to do that).", liveWhere());
-  } else if (!ear.can) {
-    for (const b of page.querySelectorAll(".lvh-source")) b.remove();
-    cost.textContent = t("This device can't listen to your AI, but Tamkeen still helps: type or tap what you're talking about below.");
-  } else if (ear.local) {
-    cost.textContent = t("What the AI says is written down on this device: nothing is sent anywhere, and it costs nothing.");
-  } else if (/groq/i.test(ear.provider)) {
-    cost.textContent = t("Written down by Groq with your key: about {0} an hour of listening (under a cent for 10 minutes). Each piece shows {1} after it's said.", `$${GROQ_TURBO.perHour.toFixed(2)}`, t(GROQ_TURBO.delay));
-  } else {
-    cost.textContent = t("Written down by {0} with your key, which charges for each minute of sound.", ear.provider);
+  // ----- how it hears, what that costs, and where things stand -----
+  const go = $(".lvh-go"), state = $(".lvh-state"), problem = $(".lvh-problem"), cost = $(".lvh-cost"), tip = $(".lvh-tip");
+  const keyBox = $(".lvh-key input");
+  let mode = "idle", src = ""; // (idle, on or paused; what it's listening with)
+  /** How it would listen now: "live" (free), "tab" (the shared tab, recorded), "mic" (recorded), "" (it can't). */
+  const way = () => (free && !useKey ? "live" : !ear.can ? "" : where === "computer" && canShareTab() ? "tab" : "mic");
+  const say = (text = "") => { problem.textContent = text; problem.hidden = !text; };
+  const groq = /groq/i.test(ear.provider || "");
+  const perHour = `$${GROQ_TURBO.perHour.toFixed(2)}`;
+  function showState() {
+    const w = way();
+    page.classList.toggle("on", mode === "on");
+    go.hidden = !w;
+    go.classList.toggle("primary", mode !== "on");
+    go.innerHTML = mode === "on" ? `${icon("pause", 20)}<span>${t("Pause")}</span>`
+      : `${icon("mic", 20)}<span>${mode === "paused" ? t("Listen again") : t("Start listening")}</span>`;
+    state.textContent = !w ? t("This device can't listen")
+      : mode === "on" ? (src === "tab" ? t("Listening to the shared tab") : t("Listening to your AI"))
+        : mode === "paused" ? t("Paused") : t("Not listening yet");
+    $(".lvh-how").hidden = mode === "on" || !w;
   }
+  function showHow() {
+    const w = way();
+    for (const b of page.querySelectorAll(".lvh-where .seg-btn")) {
+      const on = b.dataset.where === where;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", String(on));
+    }
+    $(".lvh-wherebox").hidden = !twoPlaces;
+    tip.textContent = w === "tab" ? t("When you press Start, pick your AI's tab in the box that opens and tick \"Also share tab audio\".")
+      : where === "computer" ? t("Let your AI talk through this computer's speakers, not headphones. Tamkeen hears it through the microphone.")
+        : t("Put this device near the speaker of the one your AI is on (not headphones).");
+    $(".lvh-key").hidden = !keySwitch;
+    keyBox.checked = useKey;
+    $(".lvh-key span").textContent = ear.local ? t("Use this device's own speech model instead (works offline)")
+      : groq ? t("Use my Groq key instead (more accurate, about {0} an hour)", perHour)
+        : t("Use my {0} key instead (more accurate, charged by the minute)", ear.provider);
+    cost.textContent = !w ? t("Tamkeen still helps: tap a topic or type what your AI said, below.")
+      : w === "live" ? t("Free. The sound goes to {0} to be written down.", liveWhere())
+        : ear.local ? t("Free. Nothing leaves this device.")
+          : groq ? t("Uses your Groq key: about {0} an hour. Each line shows {1} after it's said.", perHour, t(GROQ_TURBO.delay))
+            : t("Uses your {0} key, which charges by the minute.", ear.provider);
+    showState();
+  }
+  for (const b of page.querySelectorAll(".lvh-where .seg-btn")) {
+    b.onclick = () => { where = b.dataset.where; keep(WHERE_KEY, where); say(); showHow(); };
+  }
+  keyBox.onchange = () => { useKey = keyBox.checked; keep(KEY_KEY, useKey ? "1" : "0"); say(); showHow(); };
+  showHow();
 
   // ----- the talk so far, and the ideas -----
   const heard = [];      // the AI's lines, newest last
@@ -108,7 +161,7 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
   let asking = false, again = false;
   const lines = $(".lvh-lines");
   function addLine(text, { pending = false } = {}) {
-    $(".lvh-heard").hidden = false;
+    $(".lvh-empty").hidden = true;
     const p = h(`<p class="lvh-line${pending ? " pending" : ""}"></p>`);
     setLang(p, lang);
     p.textContent = text;
@@ -129,7 +182,7 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
     const ul = $(".lvh-idealist");
     ul.innerHTML = "";
     for (const i of ideas) {
-      const li = h(`<li class="lvh-idea"><span class="lvh-kind" aria-hidden="true">${icon(i.kind === "question" ? "question" : i.kind === "focus" ? "target" : i.kind === "help" ? "words" : "speak", 18)}</span><span class="cp-row-text"><span class="lvh-say"></span><small></small></span></li>`);
+      const li = h(`<li class="lvh-idea"><span class="lvh-kind" aria-hidden="true">${icon(i.kind === "question" ? "question" : i.kind === "focus" ? "target" : i.kind === "help" ? "words" : "speak", 20)}</span><span class="cp-row-text"><span class="lvh-say"></span><small></small></span></li>`);
       const say = li.querySelector(".lvh-say");
       setLang(say, lang);
       say.textContent = i.text;
@@ -188,10 +241,8 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
   };
 
   // ----- listening: pieces of about PIECE_SECONDS, cut at a pause; silent ones are never sent -----
-  let stream = null, extra = null, ctx = null, recorder = null, watch = 0, wake = null, closed = false, src = "";
+  let stream = null, extra = null, ctx = null, recorder = null, watch = 0, wake = null, closed = false;
   let queue = Promise.resolve();
-  const state = $(".lvh-state"), stopBtn = $(".lvh-stop");
-  const setState = (s) => { state.textContent = s; };
   let ear2 = null, liveRun = 0; // (live recognition now running: {stop, cancel, done}; which loop may go on)
   function stopAll() {
     closed = true;
@@ -212,22 +263,17 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
     for (const s of [stream, extra]) if (s) s.getTracks().forEach((tr) => tr.stop());
     stream = extra = recorder = null;
     if (wake) { wake.release().catch(() => {}); wake = null; }
-    page.classList.remove("on");
-    $(".lvh-start").hidden = false;
-    $(".lvh-run").hidden = true;
+    page.style.setProperty("--lvh-level", "0");
+    if (!closed) { mode = "paused"; showState(); }
   }
-  stopBtn.onclick = () => (stream || src === "live" ? pause() : null);
-  const LISTENING = { tab: "Listening to the shared tab…", mic: "Listening through the microphone…", live: "Listening through the microphone…" };
+  /** Now listening: the hero says so and its button becomes Pause. */
+  function listening() { mode = "on"; say(); showState(); }
 
   /** Hear with the device's own live recognition (no key): one stretch of speech at a time, again and again. */
   async function startLive() {
     src = "live";
     try { wake = navigator.wakeLock ? await navigator.wakeLock.request("screen") : null; } catch { wake = null; }
-    page.classList.add("on");
-    $(".lvh-start").hidden = true;
-    $(".lvh-run").hidden = false;
-    stopBtn.textContent = t("Stop listening");
-    setState(t(LISTENING.live));
+    listening();
     const tag = liveTag(lang, variety);
     let quietRuns = 0;
     const mine = ++liveRun;
@@ -246,10 +292,11 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
       if (closed || mine !== liveRun) return;
       if (problem) {
         pause();
-        cost.textContent = problem === "mic" ? t("Tamkeen needs permission to use the microphone to hear your AI.")
+        const orKey = keySwitch && problem !== "mic" ? ` ${t("Or switch on your key below and try again.")}` : "";
+        say((problem === "mic" ? t("Tamkeen needs permission to use the microphone to hear your AI.")
           : problem === "language" ? t("This device can't write down this language as it's spoken. Type or tap what you're talking about below.")
             : problem === "network" ? t("Listening needs the internet on this device. Type or tap what you're talking about below.")
-              : t("Couldn't start listening.");
+              : t("Couldn't start listening.")) + orKey);
         return;
       }
       if (text && !isNoise(text)) { quietRuns = 0; gotWords(text); }
@@ -258,10 +305,10 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
   }
 
   async function start(kind) {
+    if (!kind) return;
     if (kind === "live") return startLive();
     src = kind;
-    const sources = page.querySelectorAll(".lvh-source");
-    for (const b of sources) b.disabled = true;
+    go.disabled = true;
     try {
       if (kind === "tab") {
         extra = await navigator.mediaDevices.getDisplayMedia({
@@ -276,28 +323,24 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
           throw new Error(t("No sound was shared. Choose the AI's tab, and tick \"Also share tab audio\" before Share."));
         }
         stream = new MediaStream(sound);
-        sound[0].addEventListener("ended", () => { if (!closed) { pause(); setState(""); } });
+        sound[0].addEventListener("ended", () => { if (!closed) pause(); });
       } else {
         stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       }
     } catch (e) {
-      for (const b of sources) b.disabled = false;
+      go.disabled = false;
       const blocked = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
-      cost.textContent = blocked
+      say(blocked
         ? (kind === "tab"
-          ? t("The tab wasn't shared (you may have pressed Cancel, or this computer blocks it). Try again, use the other device, or type below.")
+          ? t("The tab wasn't shared (you may have pressed Cancel, or this computer blocks it). Try again, choose \"On another device\", or type below.")
           : t("Tamkeen needs permission to use the microphone to hear your AI."))
-        : ((e && e.message) || t("Couldn't start listening."));
+        : ((e && e.message) || t("Couldn't start listening.")));
       return;
     }
-    for (const b of sources) b.disabled = false;
+    go.disabled = false;
     if (closed) { pause(); return; }
     try { wake = navigator.wakeLock ? await navigator.wakeLock.request("screen") : null; } catch { wake = null; }
-    page.classList.add("on");
-    $(".lvh-start").hidden = true;
-    $(".lvh-run").hidden = false;
-    stopBtn.textContent = t("Stop listening");
-    setState(t(LISTENING[kind]));
+    listening();
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === "suspended") await ctx.resume().catch(() => {});
     const node = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
@@ -338,11 +381,11 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
     if (closed) return;
     let said = "";
     try { said = (await hear(blob, lang)).text; } catch (e) {
-      setState(t("Couldn't write it down: {0}", (e && e.message) || t("no answer")));
+      say(t("Couldn't write it down: {0}", (e && e.message) || t("no answer")));
       return;
     }
     if (closed || isNoise(said)) return;
-    setState(t(LISTENING[src] || LISTENING.mic));
+    say();
     gotWords(said);
   }
   /** A piece of what was heard, written down: on the screen, then ideas. */
@@ -360,6 +403,6 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
       keepLines(said);
     }
   }
-  for (const b of page.querySelectorAll(".lvh-source")) b.onclick = () => start(b.dataset.src);
+  go.onclick = () => (mode === "on" ? pause() : start(way()));
   return m;
 }
