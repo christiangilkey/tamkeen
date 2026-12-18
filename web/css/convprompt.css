@@ -13,7 +13,12 @@
 
 /* ---------- the prompt: one object (copy it, or open an AI with it) ---------- */
 .cp-prompt { margin-top: var(--s-24); padding: var(--s-24); border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); }
-.cp-kicker { margin: 0; color: var(--ink-2); font-size: var(--fs-14); font-weight: 600; }
+.cp-kicker { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8); margin: 0; }
+/* each choice a chip that looks changeable (tap: to where it is changed); the language is plain text */
+.cp-kick { display: inline-flex; align-items: center; gap: var(--s-4); min-height: 36px; padding: var(--s-4) var(--s-12); border: 1px solid var(--line); border-radius: var(--r-pill); corner-shape: round; background: transparent; color: var(--ink); font-size: var(--fs-14); font-weight: 600; white-space: normal; text-align: start; }
+.cp-kick .ic { flex: none; color: var(--ink-2); }
+.cp-kick:hover:not(:disabled) { border-color: var(--teal); }
+.cp-kick-fixed { border-color: transparent; color: var(--ink-2); }
 .cp-copy { display: flex; align-items: center; justify-content: center; gap: var(--s-8); width: 100%; min-height: 48px; margin-top: var(--s-16); font-size: var(--fs-16); font-weight: 600; }
 .cp-copy-ico { display: inline-grid; place-items: center; }
 .cp-open { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-8) var(--s-12); margin-top: var(--s-16); }
@@ -27,10 +32,32 @@
 .cp-paste { display: flex; align-items: center; justify-content: center; gap: var(--s-8); width: 100%; min-height: 48px; font-size: var(--fs-16); font-weight: 600; white-space: normal; }
 .cp-paste .ic { color: var(--ink-2); flex: none; }
 
-/* ---------- the live helper (prototype live_helper) ---------- */
-.cp-live { margin-top: var(--s-16); text-align: center; }
-.cp-live .cp-paste .ic { color: var(--teal); }
-.cp-live .cp-note { margin-top: var(--s-4); }
+/* ---------- with the live helper (prototype live_helper): the set-up picture, four numbered steps, the helper card ---------- */
+.cp-setup { max-width: 400px; margin: var(--s-24) auto 0; }
+.cp-setup svg { display: block; width: 100%; height: auto; }
+.cp-sv { fill: none; stroke: var(--ink-2); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.cp-sv-wave { stroke: var(--ink); }
+.cp-sv-teal { fill: var(--teal-tint); stroke: var(--teal); }
+.cp-sv-tealline { stroke: var(--teal); }
+.cp-setup figcaption { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-16); margin-top: var(--s-8); color: var(--ink-2); font-size: var(--fs-14); text-align: center; }
+[dir="rtl"] .cp-setup svg { transform: scaleX(-1); }
+.cp-flow { list-style: none; margin: var(--s-32) 0 0; padding: 0; display: grid; gap: var(--s-32); }
+.cp-step { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--s-16); align-items: start; }
+.cp-num { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-pill); corner-shape: round; background: var(--teal-tint); color: var(--teal); font-size: var(--fs-14); font-weight: 600; }
+.cp-stepbody { min-width: 0; }
+.cp-step h3 { margin: var(--s-4) 0 0; font-size: var(--fs-16); font-weight: 600; line-height: var(--lh-head); }
+.cp-step h3 + .cp-note { margin-top: var(--s-4); }
+.cp-step1 .cp-kicker, .cp-flow .cp-open, .cp-flow .cp-sites { justify-content: flex-start; }
+.cp-step1 .cp-kicker { margin-top: var(--s-12); }
+.cp-flow .cp-prompt { margin-top: var(--s-12); padding: 0; border: 0; background: transparent; }
+.cp-flow .cp-copy { margin-top: 0; }
+.cp-helpcard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-12) var(--s-16); align-items: start; margin-top: var(--s-12); padding: var(--s-16); border: 1px solid var(--line); border-radius: var(--r-l); background: var(--surface); }
+.cp-helpcard-ico { color: var(--teal); display: inline-grid; }
+.cp-helpcard-text strong { font-size: var(--fs-16); font-weight: 600; }
+.cp-helpcard-text p { margin: var(--s-4) 0 0; color: var(--ink-2); font-size: var(--fs-14); }
+.cp-helper { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: var(--s-8); min-height: 44px; padding-inline: var(--s-16); font-weight: 600; }
+.cp-helper .ic { color: var(--teal); }
+.cp-guided .cp-back { margin-top: var(--s-32); }
 
 /* ---------- the choices ---------- */
 .cp-choices { margin-top: var(--s-32); }
@@ -86,24 +113,59 @@
 .cp-donebar .linkish { padding: 0; font-weight: 600; }
 .cp-donebar .linkish[hidden] { display: none; }
 
-/* ---------- the live helper's sheet (prototype live_helper; components/livehelper.js) ---------- */
-.lvh { display: grid; gap: var(--s-24); }
-.lvh h3 { margin: 0; font-size: var(--fs-16); font-weight: 600; }
-.lvh-lead { margin-top: 0; }
-.lvh-sources { margin-top: var(--s-8); }
-.lvh-sources .cp-row + .cp-row { margin-top: 0; border-top: 0; }
-.lvh-run[hidden], .lvh-start[hidden], .lvh-heard[hidden] { display: none; }
-.lvh-status { display: flex; align-items: center; gap: var(--s-8); color: var(--ink-2); font-size: var(--fs-14); }
-.lvh-state { flex: 1; min-width: 0; }
-.lvh-status .linkish { padding: 0; font-weight: 600; }
-.lvh-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--teal); opacity: calc(0.3 + var(--lvh-level, 0) * 0.7); transform: scale(calc(0.8 + var(--lvh-level, 0) * 0.6)); transition: opacity 0.08s, transform 0.08s; }
-.lvh-idea { display: flex; align-items: flex-start; gap: var(--s-12); padding: var(--s-12) 0; }
-.lvh-kind { flex: none; color: var(--teal); padding-top: var(--s-4); }
+/* ---------- the live helper's sheet (prototype live_helper; components/livehelper.js) ----------
+   The owner, 2026-12-17: "it just looks like a wall of text". One main thing (the Start button under a dot and the
+   state), then sections split by a line, each with a small heading: how it listens, what the AI says (bubbles), what
+   you could say (on a soft tint: the part to look at while talking), the topic. Colour for meaning only: teal is the
+   button, the chosen place and the dot while listening. */
+.lvh { display: grid; gap: 0; }
+.lvh [hidden] { display: none !important; }
+.lvh h3 { margin: 0 0 var(--s-12); font-size: var(--fs-16); font-weight: 600; display: flex; align-items: center; gap: var(--s-8); }
+.lvh-part { padding-block: var(--s-24); border-top: 1px solid var(--line); }
+.lvh-hero { display: grid; justify-items: center; gap: var(--s-12); padding-block: var(--s-8) var(--s-24); text-align: center; }
+.lvh-status { margin: 0; display: inline-flex; align-items: center; gap: var(--s-8); font-size: var(--fs-20); font-weight: 600; }
+.lvh-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; corner-shape: round; background: var(--ink-2); opacity: 0.45; }
+.lvh.on .lvh-dot { background: var(--teal); opacity: calc(0.55 + var(--lvh-level, 0) * 0.45); transform: scale(calc(1 + var(--lvh-level, 0) * 0.5));
+  animation: lvh-breathe 1.6s ease-in-out infinite; transition: opacity 0.08s, transform 0.08s; }
+@keyframes lvh-breathe { 0%, 100% { outline: 0 solid var(--teal-tint); } 50% { outline: 6px solid var(--teal-tint); } }
+@media (prefers-reduced-motion: reduce) { .lvh.on .lvh-dot { animation: none; transition: none; } }
+.lvh-go { width: min(100%, 360px); min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-8); }
+.lvh-problem { margin: 0; color: var(--danger); font-size: var(--fs-14); max-width: 40em; }
+.lvh-cost { margin: 0; max-width: 40em; }
+.lvh-q { margin: 0; color: var(--ink-2); font-size: var(--fs-14); font-weight: 600; }
+.lvh .lvh-where { margin: var(--s-8) 0 0; max-width: none; }
+.lvh-where .seg-btn { min-height: 44px; padding-inline: var(--s-8); }
+.lvh-where .seg-btn.on { background: var(--teal-tint); color: var(--teal); }
+.lvh-where .seg-btn span { min-width: 0; }
+.lvh-tip { margin: var(--s-12) 0 0; color: var(--ink-2); font-size: var(--fs-14); }
+/* The key: a drawn on/off switch, off unless the learner turns it on (decision A). */
+.lvh-key { display: flex; align-items: center; gap: var(--s-12); margin-top: var(--s-16); font-size: var(--fs-14); color: var(--ink-2); min-height: 44px; }
+.lvh-key input { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 44px; height: 26px; margin: 0;
+  border-radius: var(--r-pill); corner-shape: round; background: var(--line); cursor: pointer; transition: background 0.15s; }
+.lvh-key input::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; corner-shape: round;
+  background: var(--surface); transition: inset-inline-start 0.15s; }
+.lvh-key input:checked { background: var(--teal); }
+.lvh-key input:checked::after { inset-inline-start: 21px; }
+.lvh-key input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .lvh-key input, .lvh-key input::after { transition: none; } }
+/* What the AI says: its lines as bubbles from the start side, newest at the bottom. */
+.lvh-empty { margin: 0; color: var(--ink-2); font-size: var(--fs-14); }
+.lvh-lines { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-8); max-height: 34vh; overflow-y: auto; overscroll-behavior: contain; }
+.lvh-lines:empty { display: none; }
+.lvh-line { margin: 0; max-width: 88%; padding: var(--s-8) var(--s-12); border-radius: var(--r-s); background: var(--surface-2); font-size: var(--fs-16); line-height: 1.6; }
+.lvh-line.pending { color: var(--ink-2); }
+/* What you could say: the band to look at while talking. */
+.lvh-ideas { background: var(--teal-tint); border-top: 0; margin-inline: calc(-1 * var(--s-24)); padding-inline: var(--s-24); }
+.lvh-ideas h3 { color: var(--teal); }
+.lvh-idealist { margin: 0; }
+.lvh-idealist li.lvh-idea { display: flex; align-items: flex-start; gap: var(--s-12); padding: var(--s-12) 0; border-bottom: 1px solid color-mix(in srgb, var(--teal) 25%, transparent); }
+.lvh-idealist li.lvh-idea:last-child { border-bottom: 0; }
+.lvh-kind { flex: none; color: var(--ink-2); padding-top: var(--s-4); }
 .lvh-say { font-size: var(--fs-20); line-height: 1.5; font-weight: 600; }
+.lvh-idea small { color: var(--ink-2); }
+.lvh-ideanote { margin: var(--s-8) 0 0; }
 .lvh-ideanote:empty { display: none; }
-.lvh-typed { display: flex; gap: var(--s-8); margin-top: var(--s-8); }
+.lvh-ideas + .lvh-part { border-top: 0; }
+.lvh-typed { display: flex; gap: var(--s-8); margin-top: var(--s-12); }
 .lvh-typed .cp-own { flex: 1; min-width: 0; margin: 0; }
 .lvh-ask { flex: none; display: inline-flex; align-items: center; gap: var(--s-8); min-height: 44px; }
-.lvh-lines { margin-top: var(--s-8); max-height: 30vh; overflow-y: auto; overscroll-behavior: contain; }
-.lvh-line { margin: 0; padding: var(--s-8) 0; border-bottom: 1px solid var(--line); font-size: var(--fs-16); line-height: 1.6; }
-.lvh-line.pending { color: var(--ink-2); }

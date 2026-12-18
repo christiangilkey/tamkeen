@@ -60,24 +60,57 @@ export function convPromptPanel(box, lang) {
 
   box.classList.add("cv", "cp");
   box.innerHTML = "";
-  const page = h(`<div class="cp-page">
+  // The prompt itself: the choices as chips (tap one to change it), Copy prompt, and Copy and open.
+  const promptPart = `<section class="cp-prompt" aria-label="Your prompt">
+      <div class="cp-kicker" role="group" aria-label="Your choices" aria-live="polite"></div>
+      <button type="button" class="primary cp-copy"><span class="cp-copy-ico" aria-hidden="true">${icon("copy", 20)}</span><span class="cp-copy-label">Copy prompt</span></button>
+      <div class="cp-open"><span class="cp-open-label">Copy and open</span><div class="cp-sites"></div></div>
+    </section>`;
+  const backPart = `<section class="cp-back" aria-label="Words from your chat">
+      <button type="button" class="cp-paste">${icon("import", 20)}<span>Paste words from your chat</span></button>
+      <p class="cp-note">Say “save” and a word to keep it, and “finish” when you're done. Then type “export” in the chat, copy the list, and tap here.</p>
+    </section>`;
+  // With the live helper (prototype live_helper; the owner, 2026-12-17): a small picture of the set-up (the AI talking on
+  // one device, Tamkeen listening on a phone or in a window beside it), then four numbered steps, the helper as a card.
+  const SETUP = `<figure class="cp-setup" aria-hidden="true">
+      <svg viewBox="0 0 320 132" focusable="false">
+        <rect class="cp-sv" x="18" y="18" width="124" height="80" rx="9"/>
+        <path class="cp-sv" d="M6 110h148M18 98 6 110M142 98l12 12"/>
+        <circle class="cp-sv" cx="80" cy="58" r="15"/>
+        <path class="cp-sv" d="M44 52v12M52 46v24M108 46v24M116 52v12"/>
+        <path class="cp-sv cp-sv-wave" d="M162 48q7 10 0 20M174 40q12 18 0 36M186 32q17 26 0 52"/>
+        <rect class="cp-sv" x="206" y="6" width="80" height="120" rx="13"/>
+        <rect class="cp-sv" x="216" y="24" width="46" height="14" rx="7"/>
+        <rect class="cp-sv" x="216" y="44" width="34" height="14" rx="7"/>
+        <rect class="cp-sv cp-sv-teal" x="226" y="70" width="50" height="40" rx="9"/>
+        <path class="cp-sv cp-sv-tealline" d="M234 83h34M234 96h22"/>
+      </svg>
+      <figcaption><span>Your AI talks, in voice mode</span><span>Tamkeen listens and suggests replies, on a phone or in a window beside it</span></figcaption>
+    </figure>`;
+  const page = h(`<div class="cp-page${helperOn ? " cp-guided" : ""}">${helperOn ? `
+    <header class="cp-head">
+      <h2 class="cp-title">Conversation</h2>
+      <p class="cp-lead"><span>Talk with your AI in voice mode, with Tamkeen helping live.</span> <button type="button" class="linkish cp-how">How it works</button></p>
+    </header>
+    ${SETUP}
+    <ol class="cp-flow">
+      <li class="cp-step"><span class="cp-num" aria-hidden="true">1</span><div class="cp-stepbody"><h3>Pick your settings</h3><p class="cp-note">Tap one to change it.</p><div class="cp-step1"></div></div></li>
+      <li class="cp-step"><span class="cp-num" aria-hidden="true">2</span><div class="cp-stepbody"><h3>Copy the prompt into your AI</h3><p class="cp-note">Paste it into a new chat and send it.</p>${promptPart}</div></li>
+      <li class="cp-step"><span class="cp-num" aria-hidden="true">3</span><div class="cp-stepbody"><h3>Open the live helper and start listening</h3>
+        <section class="cp-live cp-helpcard" aria-label="Live helper">
+          <span class="cp-helpcard-ico" aria-hidden="true">${icon("sparkle", 24)}</span>
+          <div class="cp-helpcard-text"><strong>Live helper</strong><p>It writes down what your AI says and suggests what to say next. Use it on your phone, or in a window beside your AI.</p></div>
+          <button type="button" class="cp-helper">${icon("mic", 20)}<span>Open live helper</span></button>
+        </section></div></li>
+      <li class="cp-step"><span class="cp-num" aria-hidden="true">4</span><div class="cp-stepbody"><h3>Talk</h3><p class="cp-note">Switch on your AI's voice mode and talk. Say “help” when you're stuck.</p></div></li>
+    </ol>
+    ${backPart}` : `
     <header class="cp-head">
       <h2 class="cp-title">Conversation</h2>
       <p class="cp-lead"><span>Copy this, paste it into your AI, then talk to it in voice mode.</span> <button type="button" class="linkish cp-how">How it works</button></p>
     </header>
-    <section class="cp-prompt" aria-label="Your prompt">
-      <p class="cp-kicker" aria-live="polite"></p>
-      <button type="button" class="primary cp-copy"><span class="cp-copy-ico" aria-hidden="true">${icon("copy", 20)}</span><span class="cp-copy-label">Copy prompt</span></button>
-      <div class="cp-open"><span class="cp-open-label">Copy and open</span><div class="cp-sites"></div></div>
-    </section>
-    ${helperOn ? `<section class="cp-live" aria-label="Live helper">
-      <button type="button" class="cp-paste cp-helper">${icon("sparkle", 20)}<span>Live helper: what to say next</span></button>
-      <p class="cp-note">While you talk, Tamkeen listens to your AI, writes down what it says and suggests replies.</p>
-    </section>` : ""}
-    <section class="cp-back" aria-label="Words from your chat">
-      <button type="button" class="cp-paste">${icon("import", 20)}<span>Paste words from your chat</span></button>
-      <p class="cp-note">Say “save” and a word to keep it, and “finish” when you're done. Then type “export” in the chat, copy the list, and tap here.</p>
-    </section>
+    ${promptPart}
+    ${backPart}`}
     <section class="cp-choices">
       <div class="cp-field">
         <h3>What to practise</h3>
@@ -130,6 +163,7 @@ export function convPromptPanel(box, lang) {
   </div>`);
   const $ = (s) => page.querySelector(s);
   box.append(page);
+  if (helperOn) $(".cp-step1").append($(".cp-kicker")); // (step 1 shows the choices; step 2 copies them)
 
   // ----- the prompt: what it is for, Copy, Open in (no text shown: the owner's decision 3, C) -----
   const copyBtn = $(".cp-copy"), copyIco = $(".cp-copy-ico"), copyLabel = $(".cp-copy-label");
@@ -289,10 +323,30 @@ export function convPromptPanel(box, lang) {
     const topicShown = typed ? choice.topic : t(what);
     // (the language, or which kind of it where there is a choice: "Levantine", "Spain")
     const kind = varieties.find((v) => v.id === choice.variety);
-    $(".cp-kicker").textContent = [t(mode), topicShown, t(level), kind ? t(kind.name) : t(langInfo(lang).name)].join(" · ");
+    // (each choice a chip that takes you to where it is changed; the language itself is changed elsewhere, so it is plain)
+    const goes = choice.mode === "opi" ? ".cp-opi" : choice.mode === "grammar" ? ".cp-grammar" : ".cp-topics";
+    const bits = [[t(mode), ".cp-modes"], [topicShown, goes], [t(level), ".cp-levels"], kind ? [t(kind.name), ".cp-varieties"] : [t(langInfo(lang).name), ""]];
+    const kicker = $(".cp-kicker");
+    kicker.innerHTML = "";
+    for (const [label, where] of bits) {
+      if (!label) continue;
+      const chip = where ? h(`<button type="button" class="cp-kick"><span></span>${icon("edit", 16)}</button>`) : h(`<span class="cp-kick cp-kick-fixed"><span></span></span>`);
+      chip.firstChild.textContent = label;
+      if (where) { chip.setAttribute("aria-label", t("Change: {0}", label)); chip.onclick = () => goTo(where); }
+      kicker.append(chip);
+    }
     copyBtn.disabled = !text;
   }
   function changed() { save(); paint(); write(); }
+  /** A kicker chip's tap: to the choice it names, its picked button focused. */
+  function goTo(sel) {
+    const field = $(sel) && $(sel).closest(".cp-field");
+    if (!field) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    field.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+    const target = field.querySelector(".on, button, input");
+    if (target) target.focus({ preventScroll: true });
+  }
 
   // ----- the folder -----
   async function loadFolders() {
