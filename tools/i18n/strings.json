@@ -39925,6 +39925,26 @@
   "f": "web/js/pages/review.js"
  },
  {
+  "id": "cf021599",
+  "k": "Reading checks",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "f7389167",
+  "k": "A few",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "319e82c8",
+  "k": "More often",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "dd26716d",
+  "k": "Now and then a word you know, underlined in a sentence: say what it means. It never changes when a card is due.",
+  "f": "web/js/pages/review.js"
+ },
+ {
   "id": "841cd03a",
   "k": "Timers",
   "f": "web/js/pages/review.js"
@@ -41340,6 +41360,11 @@
   "f": "web/js/pages/vocab.js"
  },
  {
+  "id": "87678e9d",
+  "k": "Needs reading practice",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
   "id": "1b8fae9a",
   "k": "No cards to study",
   "f": "web/js/pages/vocab.js"
@@ -41387,6 +41412,21 @@
  {
   "id": "abc00ae9",
   "k": "No new words left for your goal",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "880d9d51",
+  "k": "1 word needs reading practice",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "5c7cbba3",
+  "k": "{0} words need reading practice",
+  "f": "web/js/pages/vocab.js"
+ },
+ {
+  "id": "1f5a457b",
+  "k": "Reading practice",
   "f": "web/js/pages/vocab.js"
  },
  {
@@ -43448,6 +43488,51 @@
   "id": "7bea803a",
   "k": "The microphone couldn't be used just now.",
   "f": "web/js/review/pronounce.js"
+ },
+ {
+  "id": "8b4bbc65",
+  "k": "Reading check",
+  "f": "web/js/review/readcheckview.js"
+ },
+ {
+  "id": "8f0d090c",
+  "k": "What does the underlined word mean?",
+  "f": "web/js/review/readcheckview.js"
+ },
+ {
+  "id": "8e785964",
+  "k": "Show the meaning",
+  "f": "web/js/review/readcheckview.js"
+ },
+ {
+  "id": "5a636758",
+  "k": "Missed it",
+  "f": "web/js/review/readcheckview.js"
+ },
+ {
+  "id": "26fb2268",
+  "k": "Knew it",
+  "f": "web/js/review/readcheckview.js"
+ },
+ {
+  "id": "f20d444f",
+  "k": "No words need reading practice",
+  "f": "web/js/review/readcheckview.js"
+ },
+ {
+  "id": "a3738a67",
+  "k": "Reading practice done",
+  "f": "web/js/review/readcheckview.js"
+ },
+ {
+  "id": "24e60d0a",
+  "k": "{0} of {1} recognised",
+  "f": "web/js/review/readcheckview.js"
+ },
+ {
+  "id": "a1c147c9",
+  "k": "None of this changes when your cards are due.",
+  "f": "web/js/review/readcheckview.js"
  },
  {
   "id": "927f6af5",

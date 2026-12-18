@@ -1,0 +1,18 @@
+# Reading checks (prototype reading_checks, 2026-12-17)
+cf021599	Tests de lecture
+f7389167	Quelques-uns
+319e82c8	Plus souvent
+dd26716d	De temps en temps, un mot que vous connaissez, souligné dans une phrase : dites ce qu'il veut dire. Cela ne change jamais la date à laquelle une carte revient.
+87678e9d	À pratiquer en lecture
+880d9d51	1 mot à pratiquer en lecture
+5c7cbba3	{0} mots à pratiquer en lecture
+1f5a457b	Pratique de lecture
+8b4bbc65	Test de lecture
+8f0d090c	Que veut dire le mot souligné ?
+8e785964	Afficher le sens
+5a636758	Je ne savais pas
+26fb2268	Je savais
+f20d444f	Aucun mot à pratiquer en lecture
+a3738a67	Pratique de lecture terminée
+24e60d0a	{0} sur {1} reconnus
+a1c147c9	Rien de tout cela ne change la date à laquelle vos cartes reviennent.

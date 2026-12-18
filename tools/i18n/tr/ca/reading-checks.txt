@@ -1,0 +1,18 @@
+# Reading checks (prototype reading_checks, 2026-12-17)
+cf021599	Comprovacions de lectura
+f7389167	Poques
+319e82c8	Més sovint
+dd26716d	De tant en tant, una paraula que coneixes, subratllada en una frase: digues què vol dir. Mai no canvia quan toca una targeta.
+87678e9d	Necessita pràctica de lectura
+880d9d51	1 paraula necessita pràctica de lectura
+5c7cbba3	{0} paraules necessiten pràctica de lectura
+1f5a457b	Pràctica de lectura
+8b4bbc65	Comprovació de lectura
+8f0d090c	Què vol dir la paraula subratllada?
+8e785964	Mostra el significat
+5a636758	No la sabia
+26fb2268	La sabia
+f20d444f	Cap paraula no necessita pràctica de lectura
+a3738a67	Pràctica de lectura acabada
+24e60d0a	{0} de {1} reconegudes
+a1c147c9	Res d'això no canvia quan et toquen les targetes.

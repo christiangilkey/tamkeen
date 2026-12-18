@@ -29,6 +29,8 @@ import { lexemeOf, lexemesFor, markedTokens, needsDictionaries, pieceRanges, use
 import { feature } from "../prototype.js";
 import { cardShades } from "./cardshade.js";
 import { uidOf } from "../review/deck.js";
+import { fold } from "../cardtext.js";
+import { loadStore, noteTap, saveStore, tapSentence } from "../review/readcheck.js";
 
 const settings = () => (state.status && state.status.settings) || {};
 
@@ -101,6 +103,43 @@ function refreshShades() {
 }
 /** A card was saved, changed or answered: the words on screen take its shade (prototype card_shade). */
 export const cardsChanged = () => refreshShades();
+
+// ---------- a card's word looked up in a text (prototype reading_checks: review/readcheck.js) ----------
+// Tapping a word that is already one of your cards means it wasn't recognised there: it is kept, with the sentence it
+// was met in, for a reading check in the reviewer. Matched by its spelling (no vowel marks) or by its dictionary form.
+const tapMaps = new Map(); // language -> {rows, dicts, byText, byKey}
+async function tappedCard(view, tokens, i, j) {
+  const dicts = (await dictionaries(view.lang).catch(() => null)) || [];
+  let m = tapMaps.get(view.lang);
+  if (!m || m.rows !== cardRows || m.dicts !== dicts) {
+    m = { rows: cardRows, dicts, byText: new Map(), byKey: new Map() };
+    const keyed = dicts.length > 0 || !needsDictionaries(view.lang);
+    for (const c of cardRows || []) {
+      if (!c || c.deleted || !c.text) continue;
+      if ((c.language || detectLanguage(c.text, view.lang)) !== view.lang) continue;
+      const uid = uidOf(c), f = fold(c.text);
+      if (f && !m.byText.has(f)) m.byText.set(f, uid);
+      const key = keyed ? (lexemeOf(c.text, view.lang, dicts) || {}).key : "";
+      if (key && !m.byKey.has(key)) m.byKey.set(key, uid);
+    }
+    tapMaps.set(view.lang, m);
+  }
+  const text = fold(tokens.slice(i, j + 1).join(" "));
+  if (text && m.byText.has(text)) return m.byText.get(text);
+  const lex = i === j && view.lexemes ? view.lexemes[i] : null;
+  return lex && lex.key && m.byKey.has(lex.key) ? m.byKey.get(lex.key) : null;
+}
+function noteTapped(view, tokens, i, j) {
+  if (!feature("reading_checks")) return;
+  const fresh = !view.tapCards;  // (the cards read again once per text: one saved since is found too)
+  view.tapCards = true;
+  loadCards(fresh).then(() => tappedCard(view, tokens, i, j)).then((uid) => {
+    if (!uid) return;
+    const store = loadStore();
+    noteTap(store, uid, tapSentence(tokens, i, j, view.lang));
+    saveStore(store);
+  }).catch(() => { /* a reading check is never worth an error */ });
+}
 
 /** Mark lexemes (what lexemesFor / lexemeOf return) as seen. */
 /**
@@ -585,8 +624,8 @@ export function seenWords({ tokens, lang, els, wait = null, start = 0 }) {
       }
     },
     range: (i, j = i) => (view.lexemes ? view.lexemes.slice(i, j + 1).filter(Boolean) : []),
-    // (Looked up: seen.)
-    markSeen: (i, j = i) => markLexemes(view.range(i, j)),
+    // (Looked up: seen. One of your cards looked up: kept for a reading check, prototype reading_checks.)
+    markSeen: (i, j = i) => { noteTapped(view, tokens, i, j); return markLexemes(view.range(i, j)); },
     markNew: (i, j = i) => forgetLexemes(view.range(i, j)),
     /**
      * Word i was held (pressed and let go, components/phrasepick.js onHold): a new word

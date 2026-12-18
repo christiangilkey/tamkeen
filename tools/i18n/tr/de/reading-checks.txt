@@ -1,0 +1,18 @@
+# Reading checks (prototype reading_checks, 2026-12-17)
+cf021599	Lese-Checks
+f7389167	Ein paar
+319e82c8	Öfter
+dd26716d	Ab und zu ein Wort, das du kennst, unterstrichen in einem Satz: Sag, was es bedeutet. Es ändert nie, wann eine Karte fällig ist.
+87678e9d	Braucht Leseübung
+880d9d51	1 Wort braucht Leseübung
+5c7cbba3	{0} Wörter brauchen Leseübung
+1f5a457b	Leseübung
+8b4bbc65	Lese-Check
+8f0d090c	Was bedeutet das unterstrichene Wort?
+8e785964	Bedeutung zeigen
+5a636758	Nicht gewusst
+26fb2268	Gewusst
+f20d444f	Kein Wort braucht Leseübung
+a3738a67	Leseübung fertig
+24e60d0a	{0} von {1} erkannt
+a1c147c9	Nichts davon ändert, wann deine Karten fällig sind.

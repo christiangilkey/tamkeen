@@ -1,0 +1,18 @@
+# Reading checks (prototype reading_checks, 2026-12-17)
+cf021599	Comprobaciones de lectura
+f7389167	Pocas
+319e82c8	Más a menudo
+dd26716d	De vez en cuando, una palabra que conoces, subrayada en una frase: di lo que significa. Nunca cambia cuándo toca una tarjeta.
+87678e9d	Necesita práctica de lectura
+880d9d51	1 palabra necesita práctica de lectura
+5c7cbba3	{0} palabras necesitan práctica de lectura
+1f5a457b	Práctica de lectura
+8b4bbc65	Comprobación de lectura
+8f0d090c	¿Qué significa la palabra subrayada?
+8e785964	Mostrar el significado
+5a636758	No la sabía
+26fb2268	La sabía
+f20d444f	Ninguna palabra necesita práctica de lectura
+a3738a67	Práctica de lectura terminada
+24e60d0a	{0} de {1} reconocidas
+a1c147c9	Nada de esto cambia cuándo te tocan tus tarjetas.

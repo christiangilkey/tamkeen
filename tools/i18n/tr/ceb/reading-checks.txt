@@ -1,0 +1,18 @@
+# Reading checks (prototype reading_checks, 2026-12-17)
+cf021599	Mga pagsusi sa pagbasa
+f7389167	Gamay
+319e82c8	Mas kanunay
+dd26716d	Usahay, usa ka pulong nga imong nahibaloan, may linya sa ilawom sa usa ka tudling-pulong: isulti kung unsay buot ipasabot. Dili gyud kini mausab kung kanus-a mobalik ang usa ka card.
+87678e9d	Kinahanglan ug praktis sa pagbasa
+880d9d51	1 ka pulong ang kinahanglan ug praktis sa pagbasa
+5c7cbba3	{0} ka pulong ang kinahanglan ug praktis sa pagbasa
+1f5a457b	Praktis sa pagbasa
+8b4bbc65	Pagsusi sa pagbasa
+8f0d090c	Unsay buot ipasabot sa pulong nga may linya sa ilawom?
+8e785964	Ipakita ang kahulogan
+5a636758	Wala ko kahibalo
+26fb2268	Kahibalo ko
+f20d444f	Walay pulong nga kinahanglan ug praktis sa pagbasa
+a3738a67	Human na ang praktis sa pagbasa
+24e60d0a	{0} sa {1} ang nailhan
+a1c147c9	Walay bisan usa niini nga mag-usab kung kanus-a mobalik ang imong mga card.

@@ -1,0 +1,18 @@
+# Reading checks (prototype reading_checks, 2026-12-17)
+cf021599	Verificações de leitura
+f7389167	Poucas
+319e82c8	Com mais frequência
+dd26716d	De vez em quando, uma palavra que você conhece, sublinhada numa frase: diga o que ela significa. Isso nunca muda quando um cartão volta.
+87678e9d	Precisa de prática de leitura
+880d9d51	1 palavra precisa de prática de leitura
+5c7cbba3	{0} palavras precisam de prática de leitura
+1f5a457b	Prática de leitura
+8b4bbc65	Verificação de leitura
+8f0d090c	O que significa a palavra sublinhada?
+8e785964	Mostrar o significado
+5a636758	Não sabia
+26fb2268	Sabia
+f20d444f	Nenhuma palavra precisa de prática de leitura
+a3738a67	Prática de leitura concluída
+24e60d0a	{0} de {1} reconhecidas
+a1c147c9	Nada disso muda quando seus cartões voltam.

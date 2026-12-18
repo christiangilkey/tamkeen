@@ -1,0 +1,18 @@
+# Reading checks (prototype reading_checks, 2026-12-17)
+cf021599	Verifiche di lettura
+f7389167	Poche
+319e82c8	Più spesso
+dd26716d	Ogni tanto, una parola che conosci, sottolineata in una frase: di' cosa significa. Non cambia mai quando torna una scheda.
+87678e9d	Da esercitare nella lettura
+880d9d51	1 parola da esercitare nella lettura
+5c7cbba3	{0} parole da esercitare nella lettura
+1f5a457b	Esercizio di lettura
+8b4bbc65	Verifica di lettura
+8f0d090c	Cosa significa la parola sottolineata?
+8e785964	Mostra il significato
+5a636758	Non la sapevo
+26fb2268	La sapevo
+f20d444f	Nessuna parola da esercitare nella lettura
+a3738a67	Esercizio di lettura finito
+24e60d0a	{0} su {1} riconosciute
+a1c147c9	Niente di tutto questo cambia quando tornano le tue schede.

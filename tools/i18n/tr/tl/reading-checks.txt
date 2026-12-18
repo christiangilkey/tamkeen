@@ -1,0 +1,18 @@
+# Reading checks (prototype reading_checks, 2026-12-17)
+cf021599	Mga pagsusuri sa pagbasa
+f7389167	Kaunti
+319e82c8	Mas madalas
+dd26716d	Paminsan-minsan, isang salitang alam mo, may salungguhit sa isang pangungusap: sabihin kung ano ang ibig sabihin. Hindi nito kailanman binabago kung kailan babalik ang isang card.
+87678e9d	Kailangang sanayin sa pagbasa
+880d9d51	1 salita ang kailangang sanayin sa pagbasa
+5c7cbba3	{0} salita ang kailangang sanayin sa pagbasa
+1f5a457b	Pagsasanay sa pagbasa
+8b4bbc65	Pagsusuri sa pagbasa
+8f0d090c	Ano ang ibig sabihin ng salitang may salungguhit?
+8e785964	Ipakita ang kahulugan
+5a636758	Hindi ko alam
+26fb2268	Alam ko
+f20d444f	Walang salitang kailangang sanayin sa pagbasa
+a3738a67	Tapos na ang pagsasanay sa pagbasa
+24e60d0a	{0} sa {1} ang nakilala
+a1c147c9	Wala sa mga ito ang nagbabago kung kailan babalik ang iyong mga card.

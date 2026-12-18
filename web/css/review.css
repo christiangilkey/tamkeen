@@ -1158,3 +1158,29 @@ body.rv-open { overflow: hidden; }
 .rv-panel-actions :is(.rv-again-go, .rv-again-other):hover:not(:disabled) { background: rgba(255, 255, 255, .24); }
 .rv-panel .rv-again-note { max-width: 420px; margin-inline: auto; font-size: var(--fs-14); opacity: .75; }
 .pa-note { margin: 0 0 var(--s-12); font-size: var(--fs-14); line-height: var(--lh-text); }
+
+/* ---------- reading checks (prototype reading_checks; review/readcheckview.js) ---------- */
+/* A sentence with a known word underlined, between the cards: the card's colours swapped (the owner, 2026-12-17: "in
+   swapped colours so they read as different"), the ink as its fill and the card's own white as its text; in dark mode
+   the reverse. The word is always underlined. Same size and place as a card, so nothing round it moves. */
+.rc-card { position: relative; border-radius: var(--r-l); background: var(--ink); color: var(--surface); cursor: pointer; user-select: none; -webkit-user-select: none; }
+.rc-face { height: min(680px, calc(100dvh - 176px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-16); padding: var(--s-48) var(--s-24) var(--s-32); text-align: center; scrollbar-width: none; }
+.rc-kind { position: absolute; top: 18px; inset-inline-start: 20px; font-size: var(--fs-12); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; background: var(--surface); color: var(--ink); }
+.rc-sentence { margin: 0; max-width: 30em; font-family: var(--ar-font); font-size: var(--fs-26); line-height: 1.6; overflow-wrap: anywhere; }
+.rc-sentence b { font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .35em; text-decoration-skip-ink: none; }
+.rc-flipped .rc-sentence { font-size: var(--fs-20); }
+.rc-ask { margin: 0; font-size: var(--fs-14); opacity: .75; }
+.rc-ask[hidden], .rc-back[hidden], .rc-tr[hidden] { display: none; }
+.rc-back { display: flex; flex-direction: column; align-items: center; gap: var(--s-8); padding-top: var(--s-16); border-top: 1px solid currentColor; border-top-color: color-mix(in srgb, currentColor 25%, transparent); width: min(30em, 100%); }
+.rc-meaning { font-size: var(--fs-34); font-weight: 700; line-height: var(--lh-head); overflow-wrap: anywhere; }
+.rc-word { font-family: var(--ar-font); font-size: var(--fs-26); font-weight: 600; opacity: .85; }
+.rc-tr { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); opacity: .75; }
+.rc-done h2 { margin: 0 0 var(--s-8); }
+.rc-done-note { font-size: var(--fs-14); opacity: .75; }
+/* The reviewer's setting (Off / A few / More) and Vocab's quiet mark and button. */
+.rv-reading[hidden] { display: none; }
+.vi-reading { font-size: var(--fs-12); color: var(--ink-2); }
+.rc-due { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--s-8); margin-top: var(--s-12); font-size: var(--fs-14); color: var(--ink-2); }
+.rc-due[hidden] { display: none; }
+.rc-due button { background: none; border: 0; padding: var(--s-4) var(--s-8); min-height: 44px; color: var(--teal); font: inherit; font-weight: 600; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .rc-card { transition: none; } }

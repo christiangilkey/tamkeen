@@ -39,6 +39,8 @@ import { openWordEditor, vocabIcon } from "../components/wordeditor.js";
 import { offerFix } from "../components/fixit.js";
 import { CONTENT_WORDS, openMoreWords } from "../review/morewords.js";
 import { vocabTip } from "../components/dlitips.js";
+import { openReadingPractice, practiceCount } from "../review/readcheckview.js";
+import { loadStore } from "../review/readcheck.js";
 import { openverseOn } from "../components/cardpic.js";
 import { practiceChoices, practiceDeck } from "../review/practice.js";
 import { openPracticePicker } from "../review/practicepick.js";
@@ -213,6 +215,7 @@ export async function render(view) {
         <span class="rb-go"></span>
       </button>
       <div id="goal" hidden></div>
+      <div class="rc-due" id="reading-due" hidden></div>
       ${top ? "" : `<div class="vocab-actions">
         <button type="button" class="va-btn va-add" id="add-words" title="Type, paste or scan new words: Tamkeen can fill in their meanings, example sentences and audio">${icon("plus", 20)}<span>Add words</span></button>
         <button type="button" class="va-btn va-mic" id="ask-voice" title="Ask by voice: “How do I say colorful in Spanish?”, then “add it”">${icon("mic", 20)}<span>Ask by voice</span></button>
@@ -641,6 +644,7 @@ export async function render(view) {
       el.classList.toggle("vi-important", !!v.important);  // (and the word in yellow: the owner, 2026-11-21)
       main.innerHTML = `<div class="word" ${lang}></div>
         <div class="vi-meaning" translate="no"></div>
+        ${readingNeed.has(uidOf(v)) ? `<div class="vi-reading">Needs reading practice</div>` : ""}
         ${v.sentence ? `<div class="sentence" ${lang}>${highlight(cardSentence(v.sentence, v.text), v.text)}</div>` : ""}
         <div class="vi-quick" hidden>
           <button type="button" class="play-word" hidden>${icon("sound", 15)} Word</button>
@@ -789,6 +793,7 @@ export async function render(view) {
   /** The Review box, and with the prototype vocab_top the strip that shows the same in one line (review/vocabstrip.js). */
   function renderReview() {
     paintReview();
+    paintReading();
     if (!strip) return;
     const banner = $(".review-banner");
     strip.draw({ ...boxShows, hidden: banner.hidden, disabled: banner.disabled, go: banner.querySelector(".rb-go").textContent,
@@ -981,7 +986,24 @@ export async function render(view) {
     moreRows.observe(mark);
   }
 
+  // Words missed in reading checks (prototype reading_checks, review/readcheck.js): a quiet mark on each, and a line
+  // under the day's goal with "Reading practice", a short round of just those (review/readcheckview.js).
+  let readingNeed = new Set();
+  function paintReading() {
+    const box = $("#reading-due");
+    const n = st.q ? 0 : practiceCount(all);
+    box.hidden = !n;
+    if (!n) return;
+    box.innerHTML = `<span></span><button type="button" id="reading-practice"></button>`;
+    box.firstElementChild.textContent = n === 1 ? t("1 word needs reading practice") : t("{0} words need reading practice", n);
+    const go = box.querySelector("button");
+    go.textContent = t("Reading practice");
+    go.onclick = () => { closeOpen(); openReadingPractice({ words: all, onClose: () => { if (view.isConnected) renderAll(); } }); };
+  }
+
   function renderAll() {
+    readingNeed = feature("reading_checks")
+      ? new Set(Object.entries(loadStore().words).filter(([, r]) => r.need).map(([uid]) => uid)) : new Set();
     if (st.folder) st.folder = livePicks(st.folder, folders);  // (a folder since deleted drops out)
     // The open card is put away (saved) and opened again in the new list, if it is still in it.
     const reopen = openId;

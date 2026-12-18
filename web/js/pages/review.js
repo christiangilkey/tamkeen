@@ -61,6 +61,8 @@ import { cardTip } from "../components/firsttips.js";
 import { CONTENT_WORDS, moreWordsShown, openMoreWords } from "../review/morewords.js";
 import { practiceAgain, practiceChoices, practiceDeck } from "../review/practice.js";
 import { PRACTICE_NOTE, openPracticePicker } from "../review/practicepick.js";
+import { readingChecks } from "../review/readcheckview.js";
+import { readingLevel, setReadingLevel } from "../review/readcheck.js";
 
 const MORE_NEW = 10;      // "Learn 10 more new words" at the end of a session
 const KEY_GUARD_MS = 250; // a key held down while the card turns must not answer it too
@@ -235,6 +237,9 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   let speed = speedSettings();         // the bar as a countdown (speed streak) or calm, seconds on the back, boosts
   let record = loadRecord();           // the speed streak, the best ones and the boosts banked (this device)
   const pace = model(log, deviceTimes());  // how long this learner takes, for the "Auto" time goal
+  // Now and then a reading check between the cards (prototype reading_checks, review/readcheckview.js): a known word
+  // underlined in a sentence. It changes only its reading score, never a card's schedule. Not docked under a game.
+  const reading = feature("reading_checks") && !dock ? readingChecks({ words: allWords, cards }) : null;
 
   const el = h(`<div class="rv${dock ? " rv-docked" : ""}" role="dialog" aria-modal="true" aria-label="Review your vocab">
     <div class="rv-bg"></div><div class="rv-glow"></div>
@@ -255,6 +260,11 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       </div>
       <label class="rv-check"><input type="checkbox" class="rv-auto"> Say the word when the card turns</label>
       <label class="rv-check rv-auto-both" hidden><input type="checkbox"> Then say the sentence, and start the time bar once both have played</label>
+      <div class="rv-reading" hidden>
+        <h3>Reading checks</h3>
+        <div class="rv-chips"><button type="button" data-reading="off">Off</button><button type="button" data-reading="few">A few</button><button type="button" data-reading="more">More often</button></div>
+        <p class="rv-note">Now and then a word you know, underlined in a sentence: say what it means. It never changes when a card is due.</p>
+      </div>
       <div class="rv-timers">
         <h3>Timers</h3>
         <label class="rv-check"><input type="checkbox" class="rv-bar-on"> A time bar on each card</label>
@@ -1204,6 +1214,12 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       await Promise.race([last, (last.landed || Promise.resolve()).then(() => pause(900))]);
       clearChips();
     }
+    // A reading check now and then, in the card's place before the next one (prototype reading_checks). Its answer
+    // changes only the word's reading score (review/readcheck.js); the cards wait for it (busy).
+    if (reading) {
+      reading.answered();
+      if (todo.length && !closed && reading.due()) await reading.turn({ wrap: $(".rv-wrap"), card, actions });
+    }
     card.style.visibility = "";
     busy = false;
     if (closed) return;
@@ -1802,6 +1818,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     $(".rv-auto").checked = autoplay;
     $(".rv-auto-both").hidden = !feature("flip_audio_sequence") || !autoplay;
     $(".rv-auto-both input").checked = autoplayBoth;
+    $(".rv-reading").hidden = !reading;
+    for (const b of settings.querySelectorAll("[data-reading]")) b.classList.toggle("on", b.dataset.reading === readingLevel());
     $(".rv-bar-on").checked = timers.bar;
     $(".rv-clock-on").checked = timers.clock;
     $(".rv-goal").hidden = !timers.bar;
@@ -1826,6 +1844,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   for (const b of settings.querySelectorAll("[data-n]")) b.onclick = () => pickPerDay(Number(b.dataset.n));
   $(".rv-auto").onchange = (e) => { autoplay = e.target.checked; setPref("reviewAutoplay", autoplay); drawSettings(); };
   $(".rv-auto-both input").onchange = (e) => { autoplayBoth = e.target.checked; setPref("reviewAutoplayBoth", autoplayBoth); };
+  for (const b of settings.querySelectorAll("[data-reading]")) b.onclick = () => { setReadingLevel(b.dataset.reading); drawSettings(); };
   // The timers' settings take effect on the card on the table at once.
   const changeTimer = (name, value) => { setTimer(name, value); timers = timerSettings(); drawSettings(); startBar(); tick(); };
   $(".rv-bar-on").onchange = (e) => changeTimer("bar", e.target.checked);
@@ -1988,6 +2007,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   function close(byHistory = false) {
     if (closed) return;
     cutListen(true);
+    if (reading) reading.cancel();  // (a reading check on the table goes with it)
     if (editing) closeEditor(true);  // (the phone's back button with a text box open: what was typed is kept)
     closed = true;
     clearChips();
