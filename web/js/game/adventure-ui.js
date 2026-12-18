@@ -71,8 +71,11 @@ const STYLE = `
 @media (prefers-reduced-motion: reduce) { .adv-act.short { animation: adv-short-fade .6s ease-in-out; } }
 /* the cards open (a satchel, the Waystone): the arena keeps its half with the shield in view; the moves step aside, as
    nothing fights while the shield is up */
-.live-wrap.rp-on > .lb { position: relative; flex: 1 1 0; min-height: 0; height: auto; width: 100%; }
-.live-wrap.rp-on > .lb > .lb-stage { flex: 1 1 0; min-height: 0; }
+/* (one column: the strip, the arena, the cards' line. Not the wide screen's grid, whose side column stayed 28% wide with
+   the moves gone; and the arena's last size never holds it open, or the cards got what was left: a 283 px strip of a
+   1900 px screen, the word a few letters a line, owner 2026-12-18) */
+.live-wrap.rp-on > .lb { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; height: auto; width: 100%; display: flex; flex-direction: column; }
+.live-wrap.rp-on > .lb > .lb-stage { flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; }
 .live-wrap.rp-on > .lb > :not(.lb-top):not(.lb-stage):not(.adv-foot) { display: none; }
 .adv-foot { width: 100%; }
 .adv-foot:empty { display: none; }
