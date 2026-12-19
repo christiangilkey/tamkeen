@@ -12,7 +12,7 @@ import { icon as lineIcon } from "../icons.js";
 import { problemLink } from "../components/problemlink.js";
 import * as raids from "../raidsync.js";
 import { BOSSES, BATTLE_UNLOCK_WORDS } from "./data.js";
-import { GATHER_S, RAID_BOSSES, RAID_MAX, RAID_MIN, RAID_WORDS_MIN, STUN_S, bossMove, raidBossFor, raidBossName, raidBossOfDay, raidVersion, raidWords, scriptOf } from "./raid.js";
+import { GATHER_S, RAID_MAX, RAID_MIN, RAID_WORDS_MIN, STUN_S, raidBossFor, raidBossName, raidBossOfDay, raidVersion, raidWords, scriptOf } from "./raid.js";
 import { claimRaid, pickQuestion, weekNumber } from "./rules.js";
 import { fighters, publicProfile, rentalPool } from "./battle.js";
 import { announce, getGame, saveGame, sfx, tellColouring } from "./game.js";
@@ -183,12 +183,7 @@ async function gatherScene({ read, left, start, versionOf }) {
     if (!shown.has(m.id)) { shown.set(m.id, null); look(m.id); }
     return shown.get(m.id) ? portrait(shown.get(m.id), 72) : null;
   };
-  const bossNow = (id) => {
-    const version = versionOf(id);
-    const b = RAID_BOSSES[id] || {};
-    const move = bossMove((b.moves || [])[0]) || { name: "", text: "" };
-    return { name: bossName(id), version, move: t(move.name), text: t(move.text), element: move.element || b.element || "neutral" };
-  };
+  const bossNow = (id) => ({ name: bossName(id), version: versionOf(id) });
   const scene = raidGathering({ read, left, start, creature, bossOf: bossNow, gatherS: GATHER_S, max: RAID_MAX, min: RAID_MIN });
   return scene;
 }

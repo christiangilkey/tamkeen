@@ -150,8 +150,8 @@ export function startWords({ host, players, min }) {
 }
 
 /**
- * The gathering of a raid as a scene: the boss tall over the players' creatures, its first move, the time left, Leave
- * and Start. `read()` gives { raid, problem }; `bossOf(id)` its { name, move, text, element }; `creature(member)` a
+ * The gathering of a raid as a scene: the boss tall over the players' creatures, the time left, Leave and
+ * Start. `read()` gives { raid, problem }; `bossOf(id)` its { name, version } (no move: the owner, 2026-12-19); `creature(member)` a
  * portrait element, or null (a shadow) while or when it isn't known; `left()` runs when the learner closes it, `start()`
  * when they press Start. → { redraw, close } as screenparts' details gives.
  */
@@ -179,10 +179,6 @@ export function raidGathering({ read, bossOf, creature, left, start, gatherS, ma
     pic.setAttribute("aria-label", boss.name);
     const slots = Array.from({ length: max }, () => h(`<li><span class="gm-who"></span><span class="gm-name" dir="auto"></span></li>`));
     scene.querySelector(".gm-players").append(...slots);
-    const move = h(`<div class="gm-move"><img alt="" width="48" height="48"><div><strong></strong><span></span></div></div>`);
-    move.querySelector("img").src = `${ART}icon/type_${boss.element}.png`;
-    move.querySelector("strong").textContent = boss.move;
-    move.querySelector("span").textContent = boss.text;
     const time = h(`<div class="gm-clock" role="timer"><img src="${ART}icon/clock.png" alt="" width="32" height="32"><span class="gm-bar"><i></i></span><b></b></div>`);
     const buttons = h(`<div class="gm-buttons"><button type="button" class="gm-quiet"></button><button type="button" class="gm-main"></button></div>`);
     const [leave, go] = buttons.children;
@@ -191,7 +187,7 @@ export function raidGathering({ read, bossOf, creature, left, start, gatherS, ma
     go.onclick = () => start();
     const title = titleInto(m, scene);
     title.textContent = boss.name;
-    m.body.replaceChildren(scene, move, time, buttons);
+    m.body.replaceChildren(scene, time, buttons);
     parts = { slots, time, go, shown: slots.map(() => undefined) };
     if (!tick) tick = setInterval(paintTime, 1000); // (the clock runs between two looks at the server)
   };

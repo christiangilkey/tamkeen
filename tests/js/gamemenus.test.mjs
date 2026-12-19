@@ -27,6 +27,14 @@ test("the raid can't be started alone, and only its opener starts it", () => {
   assert.equal(startWords({ host: false, players: 4, min: 2 }).ready, false);
 });
 
+test("the raid's gathering names no move of the boss and describes none (the owner, 2026-12-19)", () => {
+  const scene = menus.slice(menus.indexOf("export function raidGathering("), menus.indexOf("// ---------- the Cookbook"));
+  assert.ok(scene.length > 1000);
+  assert.doesNotMatch(scene, /gm-move|boss\.(move|text|element)/);
+  assert.doesNotMatch(read("web/js/game/raid-ui.js"), /bossMove\(/);
+  assert.doesNotMatch(read("web/css/app.css"), /\.gm-move/);
+});
+
 test("a player's name is written as text, never as HTML, and never translated", () => {
   assert.match(menus, /name\.textContent = !who \? t\("Empty"\) : who\.me \? t\("You"\) : who\.username;/);
   assert.doesNotMatch(menus, /innerHTML[^;]*username/);
