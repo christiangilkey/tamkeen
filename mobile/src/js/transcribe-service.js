@@ -492,6 +492,7 @@ export function onJob(fn) { hearers.add(fn); return () => hearers.delete(fn); }
 function tell(uid, more = {}) {
   const j = jobs.get(uid) || {};
   const event = { id: uid, status: j.status || "new", progress: j.progress || 0, error: j.error || null, waiting: j.waiting || null, ...more };
+  event.for_computer = event.status === "queued" && !jobs.has(uid); // (left for the computer: the Library says so)
   for (const fn of hearers) { try { fn(event); } catch (e) { console.error(e); } }
 }
 
