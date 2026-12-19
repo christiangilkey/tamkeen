@@ -1226,3 +1226,4 @@ d79ad3cf  # 정말 재미있네요! (liveideas.js: a line in the language being 
 1781ff7d  # 제 생각에는… (liveideas.js: a line in the language being learned, never translated)
 db4c6779  # 다시 한 번 말해 주세요. (liveideas.js: a line in the language being learned, never translated)
 e1aad30e  # 조금 천천히 말해 주세요. (liveideas.js: a line in the language being learned, never translated)
+895c7b49  # input, textarea, [contenteditable] (nozoom.js: a selector, not words)

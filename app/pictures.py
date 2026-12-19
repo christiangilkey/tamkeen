@@ -52,9 +52,11 @@ def clean(meta: Any) -> dict[str, Any] | None:
         return {"v": meta["v"], "src": "own"}
     if meta.get("src") not in SOURCES or meta.get("lic") not in LICENSES or not _SAFE_ID.match(str(meta.get("id") or "")):
         return None
+    # who chose it, Tamkeen or the learner in the picker (since 2026-12-18; cardpicture.js cleanMeta)
+    pick = {"pick": meta["pick"]} if meta.get("pick") in ("auto", "me") else {}
     return {"v": meta["v"], "src": meta["src"], "id": str(meta["id"]), "title": _text(meta.get("title"), 200),
             "by": _text(meta.get("by"), 120), "by_url": _url(meta.get("by_url")), "lic": meta["lic"],
-            "lic_v": _text(meta.get("lic_v"), 10), "lic_url": _url(meta.get("lic_url")), "url": _url(meta.get("url"))}
+            "lic_v": _text(meta.get("lic_v"), 10), "lic_url": _url(meta.get("lic_url")), "url": _url(meta.get("url")), **pick}
 
 
 def dumps(meta: dict[str, Any] | None) -> str:

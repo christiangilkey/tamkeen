@@ -56,7 +56,8 @@ export function tipShown() {
 function tried() {
   try { return new Set(JSON.parse(localStorage.getItem(TRIED_KEY) || "[]")); } catch { return new Set(); }
 }
-function noteTried(uid) {
+/** Never look for a picture for this card by itself again on this device (none found, or its picture was taken off). */
+export function noteTried(uid) {
   const set = tried();
   set.add(uid);
   try { localStorage.setItem(TRIED_KEY, JSON.stringify([...set].slice(-TRIED_MAX))); } catch { /* full: forget */ }
@@ -155,7 +156,8 @@ export function run(deps = testDeps) {
   progress.stopped = "";
   tell();
   worker = (async () => {
-    const put = use || (await import("./components/cardpic.js")).useResult;
+    const useResult = use || (await import("./components/cardpic.js")).useResult;
+    const put = (v, result) => useResult(v, result, { pick: "auto" });
     let first = true;
     while (queue.length) {
       if (!room()) {  // (the day's searches used up: with Commons on, the rest wait for tomorrow, then go on)
@@ -218,8 +220,8 @@ export function run(deps = testDeps) {
 
 const mem = { data: new Map(), getItem(k) { return this.data.get(k) ?? null; }, setItem(k, v) { this.data.set(k, String(v)); } };
 
-/** A card got its picture: the screens showing it draw it (pages/vocab.js, pages/review.js listen). */
-function announce(v, card) {
+/** A card got its picture (or lost it: ""): the screens showing it draw it (pages/vocab.js, pages/review.js listen). */
+export function announce(v, card) {
   try { window.dispatchEvent(new CustomEvent("tk-card-picture", { detail: { id: v.id, uid: v.uid, picture: card.picture || "" } })); } catch { /* tests */ }
 }
 

@@ -38,6 +38,11 @@ def test_bad_details_are_dropped():
     assert pictures.clean({"v": "a1b2c3d4", "src": "somewhere"}) is None
     assert pictures.clean({**OPENVERSE, "id": "../etc"}) is None
     assert pictures.clean("not json") is None and pictures.clean("") is None and pictures.clean(None) is None
+    # who chose it ("Check my pictures" leaves the learner's own picks alone): last, as the app writes it
+    assert list(pictures.clean({"pick": "me", **OPENVERSE}))[-1] == "pick"
+    assert pictures.clean({**OPENVERSE, "pick": "auto"})["pick"] == "auto"
+    assert "pick" not in pictures.clean({**OPENVERSE, "pick": "x"})
+    assert "pick" not in pictures.clean({"v": "a1b2c3d4", "src": "own", "pick": "me"})
     meta = pictures.clean({**OPENVERSE, "url": "javascript:alert(1)", "by": "  Jane \n Doe ", "extra": "x"})
     assert meta["url"] == "" and meta["by"] == "Jane Doe" and "extra" not in meta
     assert pictures.file_stem("bad uid!", meta) == "" and pictures.drive_name("w123", meta) == "p_w123_a1b2c3d4e5f6.jpg"

@@ -94,11 +94,12 @@ export const CAUGHT = "This picture can't be used. Choose another one.";
 
 /** Put an Openverse result on a card: fetched, made small, kept. Returns the card as saved. With the on-device
  * checker on (prototype picture_check), a picture it catches is refused (an error with `unsafe`), unless the picker
- * checked this very picture already (`checked`, its fetched copy in `blob`). */
-export async function useResult(card, result, { checked = false, blob = null } = {}) {
+ * checked this very picture already (`checked`, its fetched copy in `blob`). `pick`: who chose it ("me": the learner, in
+ * the picker; "auto": Tamkeen), kept with it. */
+export async function useResult(card, result, { checked = false, blob = null, pick = "" } = {}) {
   const thumb = blob || (await fetchThumb(result));
   if (checkOn() && !checked && (await checkPicture(thumb)).unsafe) throw Object.assign(new Error(CAUGHT), { unsafe: true });
-  return savePicture(card.id, await shrinkPicture(thumb), cleanMeta(pictureMeta(result)));
+  return savePicture(card.id, await shrinkPicture(thumb), cleanMeta(pictureMeta(result, undefined, pick)));
 }
 
 /** Card `v`'s picture as it may be shown: none when the word lists catch it (safePicture), or when the on-device
@@ -273,7 +274,7 @@ export function openPicturePicker(v, { onChange = () => {} } = {}) {
       b.classList.add("busy");
       say("Adding the picture…");
       try {
-        done(await useResult(v, r, checked ? { checked: true, blob: checked } : {}));
+        done(await useResult(v, r, { pick: "me", ...(checked ? { checked: true, blob: checked } : {}) }));
       } catch (e) {
         b.classList.remove("busy");
         say(e.message, true);

@@ -311,6 +311,8 @@ function keepSense(key, sense) {
   } catch { /* no storage: asked again next time */ }
 }
 
+const senseKey = (w, own, hints) => `${w}\n${own}\n${hints.join(" ")}`;
+
 /** The card's meaning as a Wikidata item, to find its pictures by: {id, label, words (stems of words that go with that
  * meaning), avoid (stems of the word's other meanings), not (films, series, brands... named with the word: "doctor who")},
  * or null when Wikidata knows no thing of that name. `word` and `lang`: the card's own word in its language. The item
@@ -325,7 +327,7 @@ export async function cardSense(query, { word = "", lang = "", hints = [], stric
   const own = String(word || "").trim();
   const same = own.toLowerCase() === w;
   const ask = own && lang && lang !== "en" && (strict || !same);
-  const key = `${w}\n${ask ? `${lang}:${own}` : ""}\n${hints.join(" ")}`;
+  const key = senseKey(w, ask ? `${lang}:${own}` : "", hints);
   const cache = fetcher === globalThis.fetch && typeof localStorage !== "undefined";  // (tests give their own fetcher: never kept)
   if (cache) {
     const kept = sensesKept()[key];
@@ -628,6 +630,51 @@ export function picturable(meaning) {
   return !words.some((w) => NOT_PICTURED.has(w));
 }
 
+/** What `card` surely means, by Wikidata: {sense, why}; `why` is "" when it is a thing a photo can show and the card's
+ * own word names it too, "idea" when Wikidata calls it an idea, else "meaning" (not sure which thing is meant). */
+async function surelyMeant(q, card, { fetcher, timeoutMs }) {
+  const hints = meaningHints(card.meaning);
+  const sense = await cardSense(q, { word: card.text, lang: card.language, hints, strict: true, fetcher, timeoutMs });
+  if (!sense) return { sense, why: "meaning" };
+  if (ideaOf(sense.about)) return { sense, why: "idea" };
+  const english = !card.language || card.language === "en";
+  return { sense, why: (english ? sense.alone || hints.some((h) => sense.words.includes(h)) : sense.own) ? "" : "meaning" };
+}
+
+/** Of these pictures (scorePictures' entries), the ones with the word in their title and nothing saying they are art, a
+ * scan, a toy, an animal instead... best first. */
+function plainlyShows(entries, q, sense) {
+  const animal = ANIMAL.test(`${q} ${sense.about}`);
+  return scorePictures(entries, q, sense, { extra: [] }).filter((x) => {
+    const all = `${x.r.title} · ${(x.r.tags || []).join(" · ")}`;
+    return x.named && x.plain && !NOT_PLAIN.test(all) && !BY_SOMEONE.test(x.r.title || "") && (animal || !ANIMAL.test(all));
+  });
+}
+
+/** Does the web picture already on `card` surely show its word ("Check my pictures": picturereview.js)? "" when it does,
+ * else why that isn't sure: "idea" (no photo shows such a meaning), "title" (the picture's own title is about something
+ * else, or says it is art, a toy, a sign...) or "meaning" (which thing the word names isn't sure). The rules autoPictures
+ * goes by, on what the card keeps about its picture, so a picture doubted here is never put back by itself. At most two
+ * small requests, to Wikidata, whose answers are kept; none for a meaning no photo shows. Throws `down` when it doesn't
+ * answer. */
+export async function pictureDoubt(card, { fetcher = globalThis.fetch, timeoutMs = TIMEOUT_MS } = {}) {
+  const meta = pictureOf(card);
+  if (!meta || meta.src === "own") return "";
+  const q = searchQuery(card.meaning);
+  if (!q || blockedQuery(q) || !picturable(card.meaning)) return "idea";
+  const { sense, why } = await surelyMeant(q, card, { fetcher, timeoutMs });
+  if (why) return why;
+  return plainlyShows([{ r: { title: meta.title, creator: meta.by, id: meta.id }, i: 0, o: 1 }], q, sense).length ? "" : "title";
+}
+
+/** Can pictureDoubt answer for this card without asking Wikidata (its answer is kept here, or none is needed)? */
+export function doubtKnown(card) {
+  const q = searchQuery(card.meaning);
+  if (!q || blockedQuery(q) || !picturable(card.meaning)) return true;
+  const own = String(card.text || "").trim(), lang = card.language;
+  return sensesKept()[senseKey(q.trim().toLowerCase(), own && lang && lang !== "en" ? `${lang}:${own}` : "", meaningHints(card.meaning))] !== undefined;
+}
+
 /** The pictures a card may get by itself ("Add pictures by themselves": picturebatch.js), best first; often none. The
  * owner, 2026-12-18: most suggested pictures had nothing to do with the word. Better no picture than a wrong one, so,
  * unlike findPictures (the picker, where a person looks and chooses), a picture must pass every one of these:
@@ -646,19 +693,11 @@ export async function autoPictures(query, { card = null, pageSize = PAGE_SIZE, u
   if (!card || !useCommons) return none;   // nothing to check a picture against
   if (!q || !picturable(card.meaning)) return none;
   const { fetcher = globalThis.fetch, timeoutMs = TIMEOUT_MS } = opts;
-  const hints = meaningHints(card.meaning);
-  const sense = await cardSense(q, { word: card.text, lang: card.language, hints, strict: true, fetcher, timeoutMs });
-  if (!sense || ideaOf(sense.about)) return none;
-  const english = !card.language || card.language === "en";
-  if (!(english ? sense.alone || hints.some((h) => sense.words.includes(h)) : sense.own)) return none;
-  const animal = ANIMAL.test(`${q} ${sense.about}`);
+  const { sense, why } = await surelyMeant(q, card, { fetcher, timeoutMs });
+  if (why) return none;
   const { results } = await commonsSearch(q, { page: 1, pageSize: 20, fetcher, timeoutMs, depicts: sense.id });
   if (results.length < AUTO_SHOWN) return none;
-  const good = scorePictures(results.map((r, i) => ({ r, i, o: 1, depicts: true })), q, sense, { extra: [] })
-    .filter((x) => {
-      const all = `${x.r.title} · ${(x.r.tags || []).join(" · ")}`;
-      return x.named && x.plain && !NOT_PLAIN.test(all) && !BY_SOMEONE.test(x.r.title || "") && (animal || !ANIMAL.test(all));
-    });
+  const good = plainlyShows(results.map((r, i) => ({ r, i, o: 1, depicts: true })), q, sense);
   return { ...none, results: good.length < 2 ? [] : good.slice(0, pageSize).map((x) => x.r), sense: sense.id };
 }
 
@@ -669,11 +708,14 @@ export function newVersion(random = Math.random) {
   return s;
 }
 
-/** What a card keeps about its picture (the `picture` field, as JSON): from an Openverse or Commons result, or "own". */
-export function pictureMeta(result, version = newVersion()) {
+// Who chose a web picture: Tamkeen ("auto") or the learner, in the picker ("me"). Pictures from before 2026-12-18 don't say.
+const PICKS = ["auto", "me"];
+/** What a card keeps about its picture (the `picture` field, as JSON): from an Openverse or Commons result (`pick`: who
+ * chose it), or "own". */
+export function pictureMeta(result, version = newVersion(), pick = "") {
   if (!result) return { v: version, src: "own" };
   return { v: version, src: result.origin === "commons" ? "commons" : "openverse", id: result.id, title: result.title, by: result.creator, by_url: result.creator_url,
-           lic: result.license, lic_v: result.license_version, lic_url: result.license_url, url: result.source };
+           lic: result.license, lic_v: result.license_version, lic_url: result.license_url, url: result.source, ...(PICKS.includes(pick) ? { pick } : {}) };
 }
 
 /** A card's picture from its `picture` field (a JSON text, or already an object), checked; null when it has none. */
@@ -692,7 +734,7 @@ export function cleanMeta(p) {
   if (p.src === "own") return { v: p.v, src: "own" };
   if (!SOURCES.includes(p.src) || !LICENSES.includes(String(p.lic || "")) || !SAFE_ID.test(String(p.id || ""))) return null;
   return { v: p.v, src: p.src, id: String(p.id), title: text(p.title, 200), by: text(p.by, 120), by_url: httpsUrl(p.by_url),
-           lic: p.lic, lic_v: text(p.lic_v, 10), lic_url: httpsUrl(p.lic_url), url: httpsUrl(p.url) };
+           lic: p.lic, lic_v: text(p.lic_v, 10), lic_url: httpsUrl(p.lic_url), url: httpsUrl(p.url), ...(PICKS.includes(p.pick) ? { pick: p.pick } : {}) };
 }
 
 /** The picture's file name (in Drive, and on each device): p_<card uid>_<version>.jpg. */

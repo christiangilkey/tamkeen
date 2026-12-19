@@ -1,0 +1,21 @@
+# Check my pictures (components/picturereview.js, prototype picture_review) and the pictures' settings (picturesettings.js), 2026-12-18
+4d9ba506	Suriin ang mga larawan ko
+af29814d	Sinusuri ang mga larawan: {0} sa {1}.
+8f3a9688	Mga larawang baka hindi bagay sa salita: {0}. Lagyan ng tsek ang mga aalisin.
+614b5d4b	Hindi sumasagot ang Wikidata, kung saan naghahanap ng mga salita ang Tamkeen. Hindi pa nasusuri: {0}. Subukan ulit mamaya.
+6fe42483	Hindi pa nasusuri: {0}.
+56cf001b	Suriin ang iba pa
+cbfb83ff	Itago lahat
+7ff532f2	Itago ang iba pa
+f7f96ce2	Alisin ang may tsek
+3ef48521	Alisin ang may tsek ({0})
+c1a9d1d0	Alisin ang mga larawang ito? ({0})
+5249411e	Mananatili ang mga card, nang walang larawan. Sa device na ito, hindi kusang maglalagay ng iba ang Tamkeen.
+40984250	Mga inalis na larawan: {0}.
+d1b58681	Hindi mabago: {0}. Subukan ulit.
+ee6c0880	Wala nang kaduda-dudang larawan.
+9bb60893	Wala sa mga card mo ang may larawan mula sa web na pinili ng Tamkeen.
+63a197d9	Hiniling ng Wikimedia Commons na bumagal ang Tamkeen. Pindutin ulit mamaya para sa iba pa ({0} ang natitira).
+b45ba951	Hindi maabot ang Wikimedia Commons. Tingnan ang koneksyon sa internet at pindutin ulit ({0} ang natitira).
+f07453fe	Hanggang dito na lang muna ngayong araw sa device na ito (150 card bawat araw). Pindutin ulit bukas para sa iba pa ({0} ang natitira).
+fe9f09f0	Lagyan ng larawan ang mga bagong card<0/><1>Bawat card na ise-save mo mula ngayon ay magkakaroon ng larawan ng kahulugan nito, kung may larawang sigurado ang Tamkeen.</1>

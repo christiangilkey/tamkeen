@@ -20,6 +20,7 @@ const SHARED = [
   "css/libraryhome.css",
   "css/converse2.css",
   "css/convprompt.css",
+  "css/picturereview.css",
   "fonts",
   "anki-card",
   "icons",
@@ -358,6 +359,8 @@ const SHARED = [
   "js/picturecheck.js",
   "js/vendor/picturecheck",
   "js/picturebatch.js",
+  "js/picturereview.js",                // (Check my pictures: prototype picture_review)
+  "js/components/picturereview.js",
   "js/components/cardpic.js",
   "js/components/picturesettings.js",
 ];

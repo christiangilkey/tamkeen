@@ -1,0 +1,21 @@
+# Check my pictures (components/picturereview.js, prototype picture_review) and the pictures' settings (picturesettings.js), 2026-12-18
+4d9ba506	Meine Bilder prüfen
+af29814d	Bilder werden geprüft: {0} von {1}.
+8f3a9688	Bilder, die vielleicht nicht zu ihrem Wort passen: {0}. Hake die an, die entfernt werden sollen.
+614b5d4b	Wikidata, wo Tamkeen Wörter nachschlägt, antwortet nicht. Noch nicht geprüft: {0}. Versuche es später noch einmal.
+6fe42483	Noch nicht geprüft: {0}.
+56cf001b	Den Rest prüfen
+cbfb83ff	Alle behalten
+7ff532f2	Den Rest behalten
+f7f96ce2	Angehakte entfernen
+3ef48521	Angehakte entfernen ({0})
+c1a9d1d0	Diese Bilder entfernen? ({0})
+5249411e	Die Karten bleiben, ohne Bild. Auf diesem Gerät fügt Tamkeen nicht von selbst ein neues hinzu.
+40984250	Entfernte Bilder: {0}.
+d1b58681	Konnte nicht geändert werden: {0}. Versuche es noch einmal.
+ee6c0880	Keine zweifelhaften Bilder mehr.
+9bb60893	Keine deiner Karten hat ein Bild aus dem Web, das Tamkeen ausgesucht hat.
+63a197d9	Wikimedia Commons hat Tamkeen gebeten, langsamer zu machen. Drücke in einer Weile noch einmal für den Rest ({0} übrig).
+b45ba951	Wikimedia Commons ist nicht erreichbar. Prüfe die Internetverbindung und drücke noch einmal ({0} übrig).
+f07453fe	Das war's für heute auf diesem Gerät (150 Karten am Tag). Drücke morgen noch einmal für den Rest ({0} übrig).
+fe9f09f0	Neuen Karten ein Bild hinzufügen<0/><1>Jede Karte, die du ab jetzt speicherst, bekommt ein Bild zu ihrer Bedeutung, wenn Tamkeen sich bei einem sicher ist.</1>

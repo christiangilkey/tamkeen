@@ -12220,6 +12220,86 @@
   "f": "web/js/components/pagesheet.js"
  },
  {
+  "id": "4d9ba506",
+  "k": "Check my pictures",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
+  "id": "3ef48521",
+  "k": "Remove ticked ({0})",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
+  "id": "f7f96ce2",
+  "k": "Remove ticked",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
+  "id": "7ff532f2",
+  "k": "Keep the rest",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
+  "id": "cbfb83ff",
+  "k": "Keep all",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
+  "id": "8f3a9688",
+  "k": "Pictures that may not fit their word: {0}. Tick the ones to remove.",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
+  "id": "af29814d",
+  "k": "Checking pictures: {0} of {1}.",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
+  "id": "614b5d4b",
+  "k": "Wikidata, where Tamkeen looks words up, isn't answering. Not checked yet: {0}. Try again later.",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
+  "id": "6fe42483",
+  "k": "Not checked yet: {0}.",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
+  "id": "ee6c0880",
+  "k": "No doubtful pictures left.",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
+  "id": "9bb60893",
+  "k": "None of your cards has a picture from the web that Tamkeen chose.",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
+  "id": "56cf001b",
+  "k": "Check the rest",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
+  "id": "40984250",
+  "k": "Pictures removed: {0}.",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
+  "id": "d1b58681",
+  "k": "Couldn't change: {0}. Try again.",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
+  "id": "c1a9d1d0",
+  "k": "Remove these pictures? ({0})",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
+  "id": "5249411e",
+  "k": "The cards stay, without a picture. On this device, Tamkeen won't add another by itself.",
+  "f": "web/js/components/picturereview.js"
+ },
+ {
   "id": "1e8ba650",
   "k": "Pictures on cards",
   "f": "web/js/components/picturesettings.js"
@@ -12230,8 +12310,8 @@
   "f": "web/js/components/picturesettings.js"
  },
  {
-  "id": "7f52089f",
-  "k": "Add a picture to new cards<0/><1>Each card you save from now on gets the first picture found for its meaning.</1>",
+  "id": "fe9f09f0",
+  "k": "Add a picture to new cards<0/><1>Each card you save from now on gets a picture of its meaning, if Tamkeen is sure of one.</1>",
   "f": "web/js/components/picturesettings.js"
  },
  {
@@ -12260,18 +12340,18 @@
   "f": "web/js/components/picturesettings.js"
  },
  {
-  "id": "6a56d52c",
-  "k": "That's all for today on this device (Openverse's daily limit). Press again tomorrow for the rest ({0} left).",
+  "id": "f07453fe",
+  "k": "That's all for today on this device (150 cards a day). Press again tomorrow for the rest ({0} left).",
   "f": "web/js/components/picturesettings.js"
  },
  {
-  "id": "a1fa75d3",
-  "k": "Openverse asked Tamkeen to slow down. Press again in a while for the rest ({0} left).",
+  "id": "63a197d9",
+  "k": "Wikimedia Commons asked Tamkeen to slow down. Press again in a while for the rest ({0} left).",
   "f": "web/js/components/picturesettings.js"
  },
  {
-  "id": "6343fb76",
-  "k": "Couldn't reach Openverse. Check the internet connection and press again ({0} left).",
+  "id": "b45ba951",
+  "k": "Couldn't reach Wikimedia Commons. Check the internet connection and press again ({0} left).",
   "f": "web/js/components/picturesettings.js"
  },
  {

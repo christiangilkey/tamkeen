@@ -1,0 +1,21 @@
+# Check my pictures (components/picturereview.js, prototype picture_review) and the pictures' settings (picturesettings.js), 2026-12-18
+4d9ba506	检查我的图片
+af29814d	正在检查图片：{0}/{1}。
+8f3a9688	可能与单词不符的图片：{0} 张。请勾选要移除的。
+614b5d4b	Tamkeen 用来查词的 Wikidata 没有响应。尚未检查：{0} 张。请稍后再试。
+6fe42483	尚未检查：{0} 张。
+56cf001b	检查其余的
+cbfb83ff	全部保留
+7ff532f2	保留其余的
+f7f96ce2	移除已勾选的
+3ef48521	移除已勾选的（{0}）
+c1a9d1d0	移除这些图片？（{0}）
+5249411e	卡片会保留，只是没有图片。在这台设备上，Tamkeen 不会再自动添加图片。
+40984250	已移除图片：{0} 张。
+d1b58681	无法更改：{0} 张。请再试一次。
+ee6c0880	没有可疑的图片了。
+9bb60893	你的卡片中没有由 Tamkeen 选择的网络图片。
+63a197d9	Wikimedia Commons 请 Tamkeen 放慢速度。稍后再按一次来处理剩下的（还剩 {0} 张）。
+b45ba951	无法连接 Wikimedia Commons。请检查网络连接后再按一次（还剩 {0} 张）。
+f07453fe	这台设备今天就到这里了（每天 150 张卡片）。明天再按一次来处理剩下的（还剩 {0} 张）。
+fe9f09f0	为新卡片添加图片<0/><1>从现在起保存的每张卡片，只要 Tamkeen 有把握，就会配上一张符合词义的图片。</1>

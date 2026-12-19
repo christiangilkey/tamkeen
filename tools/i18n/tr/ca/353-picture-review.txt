@@ -1,0 +1,21 @@
+# Check my pictures (components/picturereview.js, prototype picture_review) and the pictures' settings (picturesettings.js), 2026-12-18
+4d9ba506	Revisa les meves imatges
+af29814d	S'estan revisant les imatges: {0} de {1}.
+8f3a9688	Imatges que potser no encaixen amb la seva paraula: {0}. Marca les que vulguis treure.
+614b5d4b	Wikidata, on Tamkeen consulta les paraules, no respon. Encara sense revisar: {0}. Torna-ho a provar més tard.
+6fe42483	Encara sense revisar: {0}.
+56cf001b	Revisa la resta
+cbfb83ff	Conserva-les totes
+7ff532f2	Conserva la resta
+f7f96ce2	Treu les marcades
+3ef48521	Treu les marcades ({0})
+c1a9d1d0	Vols treure aquestes imatges? ({0})
+5249411e	Les targetes es queden, sense imatge. En aquest dispositiu, Tamkeen no n'hi posarà cap altra pel seu compte.
+40984250	Imatges tretes: {0}.
+d1b58681	No s'han pogut canviar: {0}. Torna-ho a provar.
+ee6c0880	No queden imatges dubtoses.
+9bb60893	Cap de les teves targetes té una imatge del web triada per Tamkeen.
+63a197d9	Wikimedia Commons ha demanat a Tamkeen que vagi més a poc a poc. Torna a prémer d'aquí a una estona per a la resta (en queden {0}).
+b45ba951	No s'ha pogut connectar amb Wikimedia Commons. Comprova la connexió a internet i torna a prémer (en queden {0}).
+f07453fe	Això és tot per avui en aquest dispositiu (150 targetes al dia). Torna a prémer demà per a la resta (en queden {0}).
+fe9f09f0	Afegeix una imatge a les targetes noves<0/><1>Cada targeta que desis a partir d'ara rep una imatge del seu significat, si Tamkeen n'està segur d'alguna.</1>

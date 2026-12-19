@@ -1,0 +1,21 @@
+# Check my pictures (components/picturereview.js, prototype picture_review) and the pictures' settings (picturesettings.js), 2026-12-18
+4d9ba506	Verificar minhas imagens
+af29814d	Verificando imagens: {0} de {1}.
+8f3a9688	Imagens que talvez não combinem com a palavra: {0}. Marque as que quer remover.
+614b5d4b	O Wikidata, onde o Tamkeen consulta as palavras, não está respondendo. Ainda não verificadas: {0}. Tente de novo mais tarde.
+6fe42483	Ainda não verificadas: {0}.
+56cf001b	Verificar o resto
+cbfb83ff	Manter todas
+7ff532f2	Manter o resto
+f7f96ce2	Remover as marcadas
+3ef48521	Remover as marcadas ({0})
+c1a9d1d0	Remover estas imagens? ({0})
+5249411e	Os cartões continuam, sem imagem. Neste dispositivo, o Tamkeen não vai colocar outra sozinho.
+40984250	Imagens removidas: {0}.
+d1b58681	Não foi possível alterar: {0}. Tente de novo.
+ee6c0880	Não há mais imagens duvidosas.
+9bb60893	Nenhum dos seus cartões tem uma imagem da web escolhida pelo Tamkeen.
+63a197d9	O Wikimedia Commons pediu ao Tamkeen que fosse mais devagar. Toque de novo daqui a pouco para o resto (faltam {0}).
+b45ba951	Não foi possível acessar o Wikimedia Commons. Verifique a conexão com a internet e toque de novo (faltam {0}).
+f07453fe	Por hoje é só neste dispositivo (150 cartões por dia). Toque de novo amanhã para o resto (faltam {0}).
+fe9f09f0	Adicionar uma imagem aos cartões novos<0/><1>Cada cartão que você salvar a partir de agora recebe uma imagem do significado, se o Tamkeen tiver certeza de uma.</1>

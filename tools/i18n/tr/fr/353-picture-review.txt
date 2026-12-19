@@ -1,0 +1,21 @@
+# Check my pictures (components/picturereview.js, prototype picture_review) and the pictures' settings (picturesettings.js), 2026-12-18
+4d9ba506	Vérifier mes images
+af29814d	Vérification des images : {0} sur {1}.
+8f3a9688	Images qui ne correspondent peut-être pas à leur mot : {0}. Cochez celles à retirer.
+614b5d4b	Wikidata, où Tamkeen cherche les mots, ne répond pas. Pas encore vérifiées : {0}. Réessayez plus tard.
+6fe42483	Pas encore vérifiées : {0}.
+56cf001b	Vérifier le reste
+cbfb83ff	Tout garder
+7ff532f2	Garder le reste
+f7f96ce2	Retirer les images cochées
+3ef48521	Retirer les images cochées ({0})
+c1a9d1d0	Retirer ces images ? ({0})
+5249411e	Les cartes restent, sans image. Sur cet appareil, Tamkeen n'en ajoutera pas d'autre de lui-même.
+40984250	Images retirées : {0}.
+d1b58681	Modification impossible : {0}. Réessayez.
+ee6c0880	Il ne reste aucune image douteuse.
+9bb60893	Aucune de vos cartes n'a d'image du web choisie par Tamkeen.
+63a197d9	Wikimedia Commons a demandé à Tamkeen de ralentir. Appuyez à nouveau dans un moment pour le reste ({0} restantes).
+b45ba951	Impossible de joindre Wikimedia Commons. Vérifiez la connexion Internet et appuyez à nouveau ({0} restantes).
+f07453fe	C'est tout pour aujourd'hui sur cet appareil (150 cartes par jour). Appuyez à nouveau demain pour le reste ({0} restantes).
+fe9f09f0	Ajouter une image aux nouvelles cartes<0/><1>Chaque carte enregistrée à partir de maintenant reçoit une image de son sens, si Tamkeen en trouve une dont il est sûr.</1>

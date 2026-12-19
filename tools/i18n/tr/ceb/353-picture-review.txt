@@ -1,0 +1,21 @@
+# Check my pictures (components/picturereview.js, prototype picture_review) and the pictures' settings (picturesettings.js), 2026-12-18
+4d9ba506	Susiha ang akong mga hulagway
+af29814d	Gisusi ang mga hulagway: {0} sa {1}.
+8f3a9688	Mga hulagway nga basin dili mohaom sa ilang pulong: {0}. Tsek-i ang mga tangtangon.
+614b5d4b	Wala motubag ang Wikidata, diin nangita og mga pulong ang Tamkeen. Wala pa masusi: {0}. Sulayi pag-usab unya.
+6fe42483	Wala pa masusi: {0}.
+56cf001b	Susiha ang uban
+cbfb83ff	Ipabilin tanan
+7ff532f2	Ipabilin ang uban
+f7f96ce2	Tangtanga ang natsekan
+3ef48521	Tangtanga ang natsekan ({0})
+c1a9d1d0	Tangtangon kining mga hulagwaya? ({0})
+5249411e	Magpabilin ang mga card, nga walay hulagway. Niining device, dili magdugang og lain ang Tamkeen sa iyang kaugalingon.
+40984250	Mga hulagway nga natangtang: {0}.
+d1b58681	Dili mausab: {0}. Sulayi pag-usab.
+ee6c0880	Wala nay kadudahang hulagway.
+9bb60893	Wala sa imong mga card ang adunay hulagway gikan sa web nga gipili sa Tamkeen.
+63a197d9	Gihangyo sa Wikimedia Commons nga mohinay ang Tamkeen. Pindota pag-usab human sa makadiyot para sa uban pa ({0} ang nahibilin).
+b45ba951	Dili maabot ang Wikimedia Commons. Susiha ang koneksyon sa internet ug pindota pag-usab ({0} ang nahibilin).
+f07453fe	Hangtod na lang ani karong adlawa niini nga device (150 ka card matag adlaw). Pindota pag-usab ugma para sa uban pa ({0} ang nahibilin).
+fe9f09f0	Butangi og hulagway ang mga bag-ong card<0/><1>Matag card nga imong i-save gikan karon makakuha og hulagway sa kahulogan niini, kung adunay hulagway nga sigurado ang Tamkeen.</1>

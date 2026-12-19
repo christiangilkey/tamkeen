@@ -10852,8 +10852,22 @@ pics of the words card from openverse which the user can change at any time".
     "no such meaning" (kept). It now counts as the site being down: tried again later. Cache key now `tk_pic_senses2`.
   - Openverse without a key allowed **10 searches a day** (its own headers, 2026-12-18), not the 150 the app assumes, so
     most automatic pictures come from Commons. Openverse's own pictures were not in the measurement.
-  - Cards don't record whether a picture was automatic or picked by hand, so pictures already on cards are untouched;
-    what to do with them is the owner's choice (`decision-pictures/card-pictures-already-there.png`).
+  - Cards saved before 2026-12-18 don't record whether a picture was automatic or picked by hand; for those already on
+    cards the owner chose "Check my pictures" (next bullet).
+- **Check my pictures** (2026-12-18, prototype `picture_review`; the owner's pick B). A button in Settings, Pictures on
+  cards, opens a sheet that lists the web pictures already on cards that may not fit their word, each with its word and
+  meaning. Nothing is ticked at first; removing asks first, the sheet then offers Undo. Code: `web/js/picturereview.js`
+  (what to check, what was found, removing and putting back), `components/picturereview.js` + `css/picturereview.css`
+  (the sheet), `pictureDoubt` in `cardpicture.js` (the same Wikidata rules as the automatic pick).
+  - **Left out:** the learner's own uploads, and pictures they chose in the picker. Who chose is kept with the picture
+    from now on (`pick`: "auto" or "me" in its details); older ones have no `pick`, so a hand-picked one may be listed.
+  - **Busy or offline:** a card that couldn't be checked is counted as "not checked yet", never as doubtful. The check
+    goes on while the sheet is closed, can be stopped, and carries on where it was (`tk_pic_review`, on this device).
+    After a "too many requests" from Wikidata it asks nothing for a minute, so "Check the rest" right away stops again.
+  - **After a removal** the automatic pick leaves the card alone on this device (`tk_pic_tried`); on another device its
+    stricter rules would turn the same picture down.
+  - **It can be wrong both ways.** In a 15-card trial it listed 8; one (a slice of tiramisu for "cake") was fine, and
+    padlocks for "love" were not listed. That is why the person decides.
 
 ## Fishing: every word gets its turn (2026-11-23; the fishing chat, a bug fix)
 The owner: "the pond shows the same words on a loop even with a folder picked. It should go through all the words in

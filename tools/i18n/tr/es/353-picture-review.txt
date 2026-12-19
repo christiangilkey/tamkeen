@@ -1,0 +1,21 @@
+# Check my pictures (components/picturereview.js, prototype picture_review) and the pictures' settings (picturesettings.js), 2026-12-18
+4d9ba506	Revisar mis imágenes
+af29814d	Revisando imágenes: {0} de {1}.
+8f3a9688	Imágenes que quizá no encajan con su palabra: {0}. Marca las que quieras quitar.
+614b5d4b	Wikidata, donde Tamkeen consulta las palabras, no responde. Sin revisar todavía: {0}. Inténtalo más tarde.
+6fe42483	Sin revisar todavía: {0}.
+56cf001b	Revisar el resto
+cbfb83ff	Conservar todas
+7ff532f2	Conservar el resto
+f7f96ce2	Quitar las marcadas
+3ef48521	Quitar las marcadas ({0})
+c1a9d1d0	¿Quitar estas imágenes? ({0})
+5249411e	Las tarjetas se quedan, sin imagen. En este dispositivo, Tamkeen no les pondrá otra por su cuenta.
+40984250	Imágenes quitadas: {0}.
+d1b58681	No se pudieron cambiar: {0}. Inténtalo de nuevo.
+ee6c0880	No quedan imágenes dudosas.
+9bb60893	Ninguna de tus tarjetas tiene una imagen de la web elegida por Tamkeen.
+63a197d9	Wikimedia Commons pidió a Tamkeen que fuera más despacio. Vuelve a pulsar dentro de un rato para el resto (quedan {0}).
+b45ba951	No se pudo conectar con Wikimedia Commons. Revisa la conexión a internet y vuelve a pulsar (quedan {0}).
+f07453fe	Eso es todo por hoy en este dispositivo (150 tarjetas al día). Vuelve a pulsar mañana para el resto (quedan {0}).
+fe9f09f0	Añadir una imagen a las tarjetas nuevas<0/><1>Cada tarjeta que guardes a partir de ahora recibe una imagen de su significado, si Tamkeen está seguro de una.</1>
