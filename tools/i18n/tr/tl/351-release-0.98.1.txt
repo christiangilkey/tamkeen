@@ -1,0 +1,4 @@
+# v0.98.1 release: the What's new lines.
+a7c3be22	Inayos ang bug sa pag-save ng bokabularyo mula sa mga salita papunta sa mga folder
+87579a88	Inayos ang bug sa ayos ng mga card sa Pakikipagsapalaran
+7b397936	Inayos ang bug sa preview ng mga skin ng nilalang

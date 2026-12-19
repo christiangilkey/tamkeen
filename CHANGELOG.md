@@ -14,6 +14,12 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.98.1 — 2026-12-18
+
+- **Fixed:** Saving vocab from words into folders, bug fix.
+- **Fixed:** Card formatting in adventure mode bug fix.
+- **Fixed:** Creature skin previews bug fix.
+
 ## v0.98.0 — 2026-12-18
 
 - **New:** **Test yourself on anything in Content.** Every video, podcast, web page, book, audiobook and file of your own has a Test button. Pick the part to test (tap its first and last line; long items come in chapters or 5-minute stretches), a level from ILR 0+ to 3+, 5, 10 or 15 questions, and English or the language you're learning. Your own AI key writes multiple-choice questions, and the score shows each right answer beside the line it came from. With no key it shows how to get a free Gemini key.

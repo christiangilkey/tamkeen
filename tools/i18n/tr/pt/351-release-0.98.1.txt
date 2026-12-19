@@ -1,0 +1,4 @@
+# v0.98.1 release: the What's new lines.
+a7c3be22	Corrigido um erro ao salvar vocabulário de Palavras em pastas
+87579a88	Corrigido um erro na formatação dos cartões no modo Aventura
+7b397936	Corrigido um erro nas prévias dos visuais das criaturas

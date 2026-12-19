@@ -1,0 +1,4 @@
+# v0.98.1 release: the What's new lines.
+a7c3be22	Corretto un errore nel salvataggio del vocabolario da Parole nelle cartelle
+87579a88	Corretto un errore nel formato delle carte in modalità Avventura
+7b397936	Corretto un errore nelle anteprime degli aspetti delle creature

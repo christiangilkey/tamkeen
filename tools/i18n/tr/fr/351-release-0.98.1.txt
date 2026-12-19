@@ -1,0 +1,4 @@
+# v0.98.1 release: the What's new lines.
+a7c3be22	Correction d’un bug : enregistrement du vocabulaire de Mots dans les dossiers
+87579a88	Correction d’un bug : mise en forme des cartes en mode Aventure
+7b397936	Correction d’un bug : aperçus des apparences des créatures

@@ -46965,6 +46965,21 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "a7c3be22",
+  "k": "Saving vocab from words into folders, bug fix",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "87579a88",
+  "k": "Card formatting in adventure mode bug fix",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "7b397936",
+  "k": "Creature skin previews bug fix",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "071d0ab0",
   "k": "Test yourself on anything in Content, with questions from your own AI",
   "f": "web/js/whatsnew.js"

@@ -1,0 +1,4 @@
+# v0.98.1 release: the What's new lines.
+a7c3be22	Giayo ang sayop sa pag-save sa bokabularyo gikan sa mga pulong ngadto sa mga folder
+87579a88	Giayo ang sayop sa porma sa mga kard sa Panimpalad
+7b397936	Giayo ang sayop sa mga preview sa panagway sa mga linalang

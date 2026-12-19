@@ -1,0 +1,4 @@
+# v0.98.1 release: the What's new lines.
+a7c3be22	Fehler behoben: Vokabeln aus „Wörter“ in Ordnern speichern
+87579a88	Fehler behoben: Darstellung der Karten im Abenteuermodus
+7b397936	Fehler behoben: Vorschau der Wesen-Skins
