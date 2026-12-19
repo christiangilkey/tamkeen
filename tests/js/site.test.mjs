@@ -173,3 +173,12 @@ test("where the old app's scripts were, a never-reloaded old page is sent on to 
     rmSync(site, { recursive: true, force: true });
   }
 });
+
+test("the front page promises only what every visitor can use", () => {
+  const html = read("webapp/site/index.html");
+  assert.match(html, /<meta name="description" content="Read books, web pages and podcasts in the language you're learning\. Tap any word for its meaning, save it, and review it before you forget\.">/);
+  for (const page of ["index.html", "signin/index.html", "404.html"]) {
+    // (Movies & TV shows only to people who were given it; YouTube can't be counted on in a browser)
+    assert.doesNotMatch(read(`webapp/site/${page}`), /netflix|prime video|movies|youtube/i, page);
+  }
+});
