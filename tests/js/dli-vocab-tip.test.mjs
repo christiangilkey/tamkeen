@@ -61,7 +61,7 @@ test("Words' tip names the buttons as the unit's word rows show them", () => {
 
 test("Add on a Basic Course word really files it in a folder named after its unit", () => {
   // A word added from a DLI deck's unit goes in source.folderName(unit), one at a time and all at once...
-  assert.match(panel, /const folder = dli \? await namedFolder\(source\.folderName\(unit\)\) : await courseFolder\(\);/);
+  assert.match(panel, /const folder = dli \? await namedFolder\(source\.folderName\(unit\)\) : await courseFolder\(course\);/);
   // ...which is the chapter's own name (each chapter of the Basic Course is one of its units)...
   assert.match(words, /folderName: \(unit\) => dli\.deckFolderName\(deck, chOf\.get\(unit\.id\) \|\| \{ title: unit\.title \}\)/);
   assert.equal(deckFolderName({ short: "DLI Arabic" }, { title: "Chapter 1 (Unit 1)" }), "DLI Arabic · Chapter 1 (Unit 1)");

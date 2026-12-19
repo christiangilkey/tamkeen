@@ -198,6 +198,7 @@ const SHARED = [
   "js/components/continuecard.js",
   "js/components/homemap.js",
   "js/coursepacks.js",
+  "js/coursecards.js",
   "js/components/coursepanel.js",
   "js/components/courseknown.js",
   "js/grammardata.js",

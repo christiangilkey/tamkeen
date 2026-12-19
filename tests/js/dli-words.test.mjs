@@ -49,7 +49,7 @@ test("a saved deck word goes in the folder named after the chapter, with the dec
   assert.match(words, /folderName: \(unit\) => dli\.deckFolderName\(deck, chOf\.get\(unit\.id\)/);
   assert.match(words, /source: dli\.deckSource\(deck, chOf\.get\(w\.ch\)/);
   const panel = read("web/js/components/coursepanel.js");
-  assert.match(panel, /const folder = dli \? await namedFolder\(source\.folderName\(unit\)\) : await courseFolder\(\);/);
+  assert.match(panel, /const folder = dli \? await namedFolder\(source\.folderName\(unit\)\) : await courseFolder\(course\);/);
   assert.match(panel, /folder: dli \? source\.folderName\(unit\) : ""/, "a word saved by tapping a deck's sentence goes there too");
 });
 
@@ -64,7 +64,7 @@ test("a unit's folder that can't be made is an error, never words saved with no 
   assert.equal(await ok("DLI Arabic · Unit 1"), "f1");
   assert.equal(await ok("DLI Arabic · Unit 2"), "new");
   // The folder comes before the cards, and `add` shows the error.
-  assert.ok(panel.indexOf("await namedFolder(source.folderName(unit))") < panel.indexOf('api("/vocab/batch"'));
+  assert.ok(panel.indexOf("await namedFolder(source.folderName(unit))") < panel.indexOf("await makeCards(words"));
   assert.match(panel, /catch \(e\) \{\s+toast\(e\.message \|\| String\(e\), \{ error: true \}\);/);
 });
 

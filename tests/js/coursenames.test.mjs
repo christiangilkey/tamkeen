@@ -37,7 +37,7 @@ test("a title is never a key of its own, so a Vocab folder of that name is never
   const panel = read("web/js/components/coursepanel.js");
   assert.match(panel, /head\.querySelector\("h2"\)\.textContent = courseTitle\(course\.title\);/);
   assert.match(panel, /\$\{courseVariety\(course\.variety\)\} · /);
-  assert.match(panel, /body: \{ name: course\.title \}/, "the folder itself keeps the English title");
+  assert.match(read("web/js/coursecards.js"), /body: \{ name: course\.title \}/, "the folder itself keeps the English title");
 });
 
 test("the unit's header line and the card buttons are asked for in the app's language", () => {

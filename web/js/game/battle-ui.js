@@ -29,6 +29,7 @@ import { cardScale } from "./livebattle.js";
 import { CHALLENGE_MIN, challengeWords, folderWords } from "./challenge.js";
 import { LIMITS, cleanName, cleanProfile } from "./remote.js";
 import { FRAME, animatePortrait, composeCreature, icon } from "./render.js";
+import { startWords } from "../review/startwords.js";
 import { feature } from "../prototype.js";
 import { icon as lineIcon } from "../icons.js";
 import { getGame, saveGame } from "./game.js";
@@ -473,18 +474,25 @@ export function battlePanel(body, game, changed, go, close, focus = null) {
   wait.append(h(`<p class="gs-state muted">Loading your words…</p>`));
   page.append(wait);
   body.append(page);
-  loadWords(game).then((vocab) => {
+  // The flashcards over everything, then back here: with the first words just added, and for an egg still to hatch.
+  const cards = () => {
+    close();
+    import("../review/reviewhere.js").then((m) => m.reviewHere({ onClose: () => openBattleMenu({ changed }) })).catch(() => {});
+  };
+  const ctx = { changed, go, close, cards, again: () => draw() };
+  const draw = () => loadWords(game).then((vocab) => {
     if (!page.isConnected) return; // closed, or turned to Friends meanwhile
     for (const id of checkBadges(game, { words: vocab.length })) badgeToast(id);
     saveGame();
-    if (feature("battle_sheet_v2")) { sheetV2(page, body, game, vocab, { changed, go, close }, focus === "gyms" ? "champions" : null); return; }
-    page.replaceChildren(...battleBlocks(game, vocab, { changed, go, close }));
+    if (feature("battle_sheet_v2")) { sheetV2(page, body, game, vocab, ctx, focus === "gyms" ? "champions" : null); return; }
+    page.replaceChildren(...battleBlocks(game, vocab, ctx));
     const gyms = focus === "gyms" && page.querySelector(".bt-gyms");
     if (gyms) {
       body.scrollTop = Math.max(0, gyms.offsetTop - page.offsetTop - 4);
       (gyms.querySelector(".bt-gym.open") || gyms.querySelector(".bt-gym"))?.focus({ preventScroll: true }); // (for the controller)
     }
   });
+  draw();
 }
 
 // ---------- the Battle screen laid out anew (prototype "battle_sheet_v2") ----------
@@ -496,7 +504,7 @@ export function battlePanel(body, game, changed, go, close, focus = null) {
  * ("adventure", "quick", "champions", "raid" or "ranked"). */
 function sheetV2(page, body, game, vocab, ctx, view = null) {
   const gate = battleGate({ words: vocab.length, meanings: quizzable(vocab).length, canAsk: !!pickQuestion(game, vocab), hatched: teamOf(game).length });
-  if (gate) { page.replaceChildren(gateBlock(game, gate)); return; }
+  if (gate) { page.replaceChildren(gateBlock(game, gate, ctx)); return; }
   const show = (v) => {
     const from = view;
     view = v;
@@ -573,7 +581,7 @@ function raidPage(again) {
 function battleBlocks(game, vocab, ctx) {
   const team = teamOf(game);
   const gate = battleGate({ words: vocab.length, meanings: quizzable(vocab).length, canAsk: !!pickQuestion(game, vocab), hatched: team.length });
-  if (gate) return [gateBlock(game, gate)];
+  if (gate) return [gateBlock(game, gate, ctx)];
   return [
     teamBlock(game, ctx.go),
     quickBlock(game, vocab, ctx.close),
@@ -586,12 +594,22 @@ function battleBlocks(game, vocab, ctx) {
 
 // ---------- when battles are still closed ----------
 
-function gateBlock(game, gate) {
+/** What keeps battles closed, with the way on. `ctx`: {cards, again}: open the flashcards and come back; draw again. */
+function gateBlock(game, gate, ctx) {
   const b = block();
   const box = h(`<div class="gs-empty bt-gate"><span class="bt-gate-pic"></span><strong class="bt-gate-title"></strong></div>`);
   const title = box.querySelector(".bt-gate-title");
   const pic = box.querySelector(".bt-gate-pic");
-  if (gate.id === "words") {
+  if (gate.id === "words" && !gate.have) {
+    // (no words at all, a new learner: the ready-made list, then its cards, whose first day hatches the egg)
+    pic.innerHTML = icon("battle", 48);
+    title.textContent = t("Battles open at {0} saved words", fmt(gate.need));
+    box.append(h(`<span>${esc(t("They are made of your own words. A ready-made list is enough to open them."))}</span>`),
+      startWords({ cls: "primary", leave: (hash) => { ctx.close(); location.hash = hash; }, onStart: () => {
+        if (!b.isConnected) return;
+        if (teamOf(game).length) ctx.again(); else ctx.cards();
+      } }));
+  } else if (gate.id === "words") {
     pic.innerHTML = icon("battle", 48);
     title.textContent = t("Battles open at {0} saved words", fmt(gate.need));
     box.append(factCells([fact("Saved", fmt(gate.have)), fact("Still to save", fmt(gate.need - gate.have))]),
@@ -607,6 +625,9 @@ function gateBlock(game, gate) {
     pic.innerHTML = `<img class="cr-egg" alt="" width="64" height="64" src="${ART}egg/${TYPES[game.creature.type] ? game.creature.type : "ember"}.png">`;
     title.textContent = t("Your egg hasn't hatched yet");
     box.append(h(`<span>${feature("one_streak") ? "Finish today's flashcards to hatch it, then come back to battle." : "Reach today's goal to hatch it, then come back to battle."}</span>`));
+    const go = h(`<button type="button" class="primary">${esc(t("Review"))}</button>`);
+    go.onclick = ctx.cards;
+    box.append(go);
   }
   b.append(box);
   return b;

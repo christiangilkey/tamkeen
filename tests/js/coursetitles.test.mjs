@@ -25,12 +25,12 @@ test("every course is called \"<Language> words\", the same in the index, the co
 test("the old title still counts: its folder and its cards", () => {
   assert.deepEqual(courseTitles({ title: "Spanish words" }), ["Spanish words", "Spanish basics"]);
   const course = { title: "Arabic words", words: [{ n: 13, sentence: "هٰذِهِ ⟦الْهَدِيَّةُ⟧ لَكَ." }] };
-  const cards = [{ id: 1, episode_title: "Arabic basics · word 13", sentence: "هٰذِهِ الْهَدِيَّةُ لَكَ." },
+  const saved = [{ id: 1, episode_title: "Arabic basics · word 13", sentence: "هٰذِهِ الْهَدِيَّةُ لَكَ." },
     { id: 2, episode_title: "Arabic words · word 13", sentence: "هٰذِهِ الْهَدِيَّةُ لَكَ." },
     { id: 3, episode_title: "Spanish basics · word 13", sentence: "hola" }];
-  assert.deepEqual(markUpdates(course, cards).map((u) => u.id), [1, 2]);
+  assert.deepEqual(markUpdates(course, saved).map((u) => u.id), [1, 2]);
   assert.equal(dialectOfCard({ language: "ar", source: "Iraqi basics · word 3" }), "irq");
   assert.equal(dialectOfCard({ language: "ar", source: "Iraqi words · word 3" }), "irq");
-  const panel = read("web/js/components/coursepanel.js").toString();
-  assert.match(panel, /courseTitles\(course\)\.map\(\(name\) => folders\.find\(\(f\) => f\.name === name\)\)\.find\(Boolean\)/);
+  const cards = read("web/js/coursecards.js").toString();
+  assert.match(cards, /courseTitles\(course\)\.map\(\(name\) => folders\.find\(\(f\) => f\.name === name\)\)\.find\(Boolean\)/);
 });

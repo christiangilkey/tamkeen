@@ -157,11 +157,14 @@ test("packs a rebuilt course no longer names are dropped from the kept ones; oth
 
 test("the screens use the packs, every version has them, and the web app's service worker keeps them", () => {
   const panel = text("web/js/components/coursepanel.js");
-  assert.match(panel, /import \{ clipOf, packStore \} from "\.\.\/coursepacks\.js";/);
+  const cards = text("web/js/coursecards.js"); // (the packs are there, for every screen that adds a list's words)
+  assert.match(panel, /import \{ clipOf \} from "\.\.\/coursepacks\.js";/);
+  assert.match(panel, /coursePacks as packs,[^}]*\} from "\.\.\/coursecards\.js";/);
   // (made on first use: the panel is loaded before app.js's `platform` is set)
-  assert.match(panel, /const packs = \(\) => \(store \|\|= packStore\(\{ keep: platform !== "desktop" \}\)\);/);
-  assert.doesNotMatch(panel, /^const \w+ = packStore\(/m);
-  assert.match(panel, /await saveVoice\(card\.id, await packs\(\)\.clip\(w, audioUrl\), w\.times\);/);
+  assert.match(cards, /export const coursePacks = \(\) => \(store \|\|= packStore\(\{ keep: platform !== "desktop" \}\)\);/);
+  for (const src of [panel, cards]) assert.doesNotMatch(src, /^(export )?const \w+ = packStore\(/m);
+  assert.match(cards, /saveVoice\(card\.id, await coursePacks\(\)\.clip\(w, /);
+  assert.match(panel, /await keepCourseVoice\(card, w, course\)/);
   assert.match(panel, /URL\.createObjectURL\(clip\)/);
   assert.match(panel, /packs\(\)\.warm\(unit\.words, audioUrl\)/);
   assert.doesNotMatch(panel, /w\.audio/, "no word's own file asked for directly");

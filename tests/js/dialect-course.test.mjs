@@ -187,7 +187,7 @@ test("a basics course without audio shows no Word / Sentence buttons and saves n
   // its audio is said by the app's own voice; a course with no voice at all, Moroccan, still shows none)
   assert.match(panel, /\$\{sayable\(w, course\) \? `<button type="button" class="ghost cw-play" data-part="word">/);
   assert.match(panel, /const sayable = \(w, course\) => hasAudio\(w\) \|\| !!\(course && course\.voice\);/);
-  assert.match(panel, /const voiced = made\.filter\(\(\[, w\]\) => hasAudio\(w\)\);/);
+  assert.match(panel, /keepVoices\(made\.filter\(\(\[, w\]\) => hasAudio\(w\)\), /);
   assert.match(panel, /These words have no audio/);
 });
 

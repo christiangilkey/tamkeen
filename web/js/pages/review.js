@@ -59,6 +59,7 @@ import { feature } from "../prototype.js";
 import { flipAudioSequence } from "../review/flipaudio.js";
 import { cardTip } from "../components/firsttips.js";
 import { CONTENT_WORDS, moreWordsShown, openMoreWords } from "../review/morewords.js";
+import { startWords, voicesInto } from "../review/startwords.js";
 import { practiceAgain, practiceChoices, practiceDeck } from "../review/practice.js";
 import { PRACTICE_NOTE, openPracticePicker } from "../review/practicepick.js";
 import { readingChecks } from "../review/readcheckview.js";
@@ -1577,6 +1578,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   // ----- the end of a session -----
   function finish() {
     if (practising) { finishPractice(); return; }
+    if (!allWords.length && !session.answered) { finishEmpty(); return; }
     const today = dayNumber();
     const p = plan(words, cards, today, perDay + bonus);
     const ahead = forecast(words, cards, today, 7);
@@ -1673,6 +1675,41 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   /** The end of a practice round: how it went, and nothing about rewards or the schedule but that they didn't change.
    * "Go again" shuffles the same cards for another round; "Other cards" opens the choice of sets. */
+  /** No words at all yet (a new learner): one thing to do, the first 50 words of the language's list, and then straight
+   * on with their cards (review/startwords.js). Docked beside a game the button stays in view with Done. */
+  function finishEmpty() {
+    sessionWatch.stop();
+    cardWatch.stop();
+    tick();
+    $(".rv-wrap").hidden = true;
+    actions.hidden = true;
+    lean(0);
+    header();
+    panel.hidden = false;
+    panel.classList.add("rv-cta"); // (the start button is the one to press: Done goes quiet)
+    panel.innerHTML = `<div class="rv-panel-body">
+      <h2>${esc(t("No words yet"))}</h2>
+      <p>${esc(t("Start with a ready-made list, and add your own as you go."))}</p>
+      </div>
+      <div class="rv-panel-actions">
+        <span class="rv-break"></span>
+        <button type="button" class="rv-done">Done</button>
+      </div>`;
+    const start = startWords({
+      cls: "rv-get",
+      leave: leaveFor,
+      onStart: (cards) => {
+        if (closed) return;
+        words.push(...cards);
+        if (allWords !== words) allWords.push(...cards);
+        begin();
+      },
+    });
+    if (dock) panel.querySelector(".rv-panel-actions").prepend(start);
+    else panel.querySelector(".rv-panel-body").append(start);
+    panel.querySelector(".rv-done").onclick = () => close();
+  }
+
   function finishPractice() {
     sessionWatch.stop();
     cardWatch.stop();
@@ -2005,6 +2042,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   window.addEventListener("hashchange", onPop);
   const stopStudy = trackStudy("read", () => panel.hidden && !practising, null, null);  // time spent on cards counts as study time (not a practice round's: it earns nothing)
 
+  const stopVoices = voicesInto(words);  // (words added a moment ago: their audio may still be coming in)
   let closed = false;
   function close(byHistory = false) {
     if (closed) return;
@@ -2018,6 +2056,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     flushEdits();
     if (todo.length) memoDone(todo[0]);  // (closed with the notes still being typed: their capitals still count)
     stopStudy();
+    stopVoices();
     clearInterval(ticker);
     clearInterval(sideTicker);
     document.removeEventListener("visibilitychange", onVisible);

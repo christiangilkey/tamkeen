@@ -1217,3 +1217,21 @@ body.rv-open { overflow: hidden; }
 .rc-due[hidden] { display: none; }
 .rc-due button { background: none; border: 0; padding: var(--s-4) var(--s-8); min-height: 44px; color: var(--teal); font: inherit; font-weight: 600; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .rc-card { transition: none; } }
+
+/* ---------- a new learner's first words (review/startwords.js) ---------- */
+/* "Start with the 50 most common words", the one main button wherever there is nothing to do without words: Games, Battle,
+   the pond, Vocab and the reviewer itself. The button keeps its screen's own look; only the room round it is here. */
+.start-words { display: flex; flex-direction: column; align-items: center; gap: var(--s-8); width: 100%; }
+.start-words .start-words-go { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; min-height: 48px; padding: var(--s-8) var(--s-24);
+  font-weight: 600; line-height: var(--lh-head); text-align: center; white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
+.start-words-note { max-width: 340px; margin: 0; color: inherit; font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; }
+.start-words [hidden] { display: none; }
+.rv-panel .start-words .rv-get { margin: 0; padding: var(--s-8) var(--s-24); }
+.rv-panel-body .start-words { margin: 0 0 var(--s-16); }
+.rv-panel-actions .start-words { flex: 0 0 100%; }
+.first-words { display: flex; flex-direction: column; align-items: center; gap: var(--s-12); text-align: center; }
+.first-words[hidden] { display: none; }
+.first-words p { margin: 0; color: var(--ink-2); }
+.empty .start-words { margin: var(--s-16) 0 var(--s-24); }
+/* "Add words" steps back to an outline while it is the first words that want pressing (pages/vocab.js). */
+.vocab-add.quiet, .vocab-add.quiet:hover:not(:disabled) { background: transparent; border: 1px solid var(--line); color: var(--ink); }
