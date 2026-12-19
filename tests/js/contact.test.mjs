@@ -70,6 +70,6 @@ test("the only address in what we ship is the support address, and no person's n
   assert.deepEqual(details(files), []);
 });
 
-test("the changelog the app shows has none either", { todo: "v0.59.0's line about Contact waits for the owner, who writes the changelog" }, () => {
+test("the changelog the app shows has none either", () => {
   assert.deepEqual(details(CHANGELOGS), []);
 });
