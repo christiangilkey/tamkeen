@@ -1,0 +1,19 @@
+b9ead5c6 Gamitin ang libreng pakikinig
+562257dc Piliin ang tab
+29a82b6e Sinusuri ang key mo
+32e82925 Gumagana ang key mo
+8fe57f0a Huminto ang pakikinig
+bc70153c Hindi nakikinig
+58ad204f Gumagana ang mga paksa sa ibaba kahit walang key.
+b0f66dd8 Hindi gumana ang speech model ng device na ito.
+a4097ebb Hindi dumating ang huling bahagi.
+a665960a Walang sagot sa takdang oras
+b49a5f9d Tinanggihan ng {0} ang key mo. Baka mali o expired na ito. Mag-paste ng bago sa Settings, sa ilalim ng Pakikinig at mga transcript.
+31e57b21 Wala nang credit ang {0} account mo. Magdagdag sa website nito, saka subukan ulit.
+bb3794bc Naabot mo na ang limit mo sa {0} sa ngayon. Maghintay muna, saka subukan ulit.
+48c7267b Hindi maabot ang {0}, kaya baka hindi ang key mo ang problema. Tingnan ang internet mo, i-off ang ad blocker o VPN, saka subukan ulit.
+c83e26a0 Masyadong natagalan ang sagot ng {0}, kaya baka hindi ang key mo ang problema. Tingnan ang internet mo, saka subukan ulit.
+f0cf666e May problema ang {0} ngayon. Hindi ang key mo ang dahilan. Subukan ulit pagkalipas ng ilang minuto.
+84cf6af3 Hindi gumagana ang {0} sa bansa mo. Puwede ring VPN ang dahilan.
+29d8509a Hindi magamit ng {0} key mo ang napiling modelo. Piliin ang inirerekomenda sa Settings, sa ilalim ng Pakikinig at mga transcript.
+8f45dfbc May nangyaring mali sa {0}. Subukan ulit.

@@ -11330,6 +11330,11 @@
   "f": "web/js/components/listenbox.js"
  },
  {
+  "id": "b9ead5c6",
+  "k": "Use free listening",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
   "id": "9fa1b4a2",
   "k": "How it listens",
   "f": "web/js/components/livehelper.js"
@@ -11390,6 +11395,11 @@
   "f": "web/js/components/livehelper.js"
  },
  {
+  "id": "562257dc",
+  "k": "Choose the tab",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
   "id": "31d30b62",
   "k": "Listen again",
   "f": "web/js/components/livehelper.js"
@@ -11415,6 +11425,26 @@
   "f": "web/js/components/livehelper.js"
  },
  {
+  "id": "29a82b6e",
+  "k": "Checking your key",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "32e82925",
+  "k": "Your key works",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "8fe57f0a",
+  "k": "Listening has stopped",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "bc70153c",
+  "k": "Not listening",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
   "id": "c7dfb6f1",
   "k": "Paused",
   "f": "web/js/components/livehelper.js"
@@ -11422,6 +11452,16 @@
  {
   "id": "9cc3ee0e",
   "k": "Not listening yet",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "1a39109a",
+  "k": "Tamkeen still helps: tap a topic or type what your AI said, below.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "58ad204f",
+  "k": "The topics below still work without a key.",
   "f": "web/js/components/livehelper.js"
  },
  {
@@ -11455,11 +11495,6 @@
   "f": "web/js/components/livehelper.js"
  },
  {
-  "id": "1a39109a",
-  "k": "Tamkeen still helps: tap a topic or type what your AI said, below.",
-  "f": "web/js/components/livehelper.js"
- },
- {
   "id": "82c23748",
   "k": "Free. The sound goes to {0} to be written down.",
   "f": "web/js/components/livehelper.js"
@@ -11477,6 +11512,11 @@
  {
   "id": "d252dbeb",
   "k": "Uses your {0} key, which charges by the minute.",
+  "f": "web/js/components/livehelper.js"
+ },
+ {
+  "id": "b0f66dd8",
+  "k": "This device's speech model didn't work.",
   "f": "web/js/components/livehelper.js"
  },
  {
@@ -11545,8 +11585,8 @@
   "f": "web/js/components/livehelper.js"
  },
  {
-  "id": "522858d2",
-  "k": "Couldn't write it down: {0}",
+  "id": "a4097ebb",
+  "k": "The last bit didn't come through.",
   "f": "web/js/components/livehelper.js"
  },
  {
@@ -36983,6 +37023,56 @@
   "id": "8b0064ca",
   "k": "Natural spoken Korean",
   "f": "web/js/grammarladder.js"
+ },
+ {
+  "id": "a665960a",
+  "k": "No answer in time",
+  "f": "web/js/hearcheck.js"
+ },
+ {
+  "id": "b49a5f9d",
+  "k": "{0} refused your key. It may be wrong or expired. Paste a new one in Settings, under Listening & transcripts.",
+  "f": "web/js/hearcheck.js"
+ },
+ {
+  "id": "31e57b21",
+  "k": "Your {0} account is out of credit. Add some on its website, then try again.",
+  "f": "web/js/hearcheck.js"
+ },
+ {
+  "id": "bb3794bc",
+  "k": "You've reached your {0} limit for now. Wait a while, then try again.",
+  "f": "web/js/hearcheck.js"
+ },
+ {
+  "id": "48c7267b",
+  "k": "Couldn't reach {0}, so this may not be your key. Check your internet, turn off any ad blocker or VPN, then try again.",
+  "f": "web/js/hearcheck.js"
+ },
+ {
+  "id": "c83e26a0",
+  "k": "{0} took too long to answer, so this may not be your key. Check your internet, then try again.",
+  "f": "web/js/hearcheck.js"
+ },
+ {
+  "id": "f0cf666e",
+  "k": "{0} is having trouble right now. It isn't your key. Try again in a few minutes.",
+  "f": "web/js/hearcheck.js"
+ },
+ {
+  "id": "84cf6af3",
+  "k": "{0} doesn't work in your country. A VPN can also cause this.",
+  "f": "web/js/hearcheck.js"
+ },
+ {
+  "id": "29d8509a",
+  "k": "Your {0} key can't use the chosen model. Pick the recommended one in Settings, under Listening & transcripts.",
+  "f": "web/js/hearcheck.js"
+ },
+ {
+  "id": "8f45dfbc",
+  "k": "Something went wrong with {0}. Try again.",
+  "f": "web/js/hearcheck.js"
  },
  {
   "id": "d0673c80",

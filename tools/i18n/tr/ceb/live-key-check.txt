@@ -1,0 +1,19 @@
+b9ead5c6 Gamita ang libreng pagpaminaw
+562257dc Pilia ang tab
+29a82b6e Gisusi ang imong key
+32e82925 Mogana ang imong key
+8fe57f0a Mihunong ang pagpaminaw
+bc70153c Wala naminaw
+58ad204f Mogana ang mga topiko sa ubos bisan walay key.
+b0f66dd8 Wala mogana ang speech model niining device.
+a4097ebb Wala moabot ang kataposang bahin.
+a665960a Walay tubag sa hustong oras
+b49a5f9d Gibalibaran sa {0} ang imong key. Basin sayop o expired na kini. Pag-paste og bag-o sa Settings, ubos sa Pagpaminaw ug mga transcript.
+31e57b21 Nahutdan na og credit ang imong {0} account. Pagdugang sa website niini, unya sulayi pag-usab.
+bb3794bc Naabot na nimo ang imong limit sa {0} sa pagkakaron. Paghulat una, unya sulayi pag-usab.
+48c7267b Dili maabot ang {0}, busa basin dili ang imong key ang problema. Susiha ang imong internet, i-off ang ad blocker o VPN, unya sulayi pag-usab.
+c83e26a0 Dugay kaayo mitubag ang {0}, busa basin dili ang imong key ang problema. Susiha ang imong internet, unya sulayi pag-usab.
+f0cf666e Adunay problema ang {0} karon. Dili ang imong key ang hinungdan. Sulayi pag-usab human sa pipila ka minuto.
+84cf6af3 Dili mogana ang {0} sa imong nasod. Mahimo usab nga VPN ang hinungdan.
+29d8509a Dili magamit sa imong {0} key ang napiling modelo. Pilia ang girekomenda sa Settings, ubos sa Pagpaminaw ug mga transcript.
+8f45dfbc Adunay nasayop sa {0}. Sulayi pag-usab.

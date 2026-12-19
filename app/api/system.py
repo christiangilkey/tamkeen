@@ -200,6 +200,7 @@ class SttTestIn(BaseModel):
     provider: limits.Code
     key: limits.Secret = ""
     model: limits.Name = ""
+    quick: bool = False  # someone is waiting to start listening (web/js/hearcheck.js): one try, no waiting out a limit
 
 
 @router.post("/stt/test")
@@ -209,7 +210,7 @@ def stt_test(body: SttTestIn) -> dict[str, Any]:
     if not key and body.provider == "openai":  # the key entered for word definitions works here too
         key = str(db.get_setting("llm_key_openai") or "")
     try:
-        return {"ok": True, "seconds": round(transcriber.cloud.test(body.provider, key, body.model), 2)}
+        return {"ok": True, "seconds": round(transcriber.cloud.test(body.provider, key, body.model, quick=body.quick), 2)}
     except transcriber.cloud.CloudError as exc:
         return {"ok": False, "message": str(exc), "key_rejected": exc.key_rejected}
 

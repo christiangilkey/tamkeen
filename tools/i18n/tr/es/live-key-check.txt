@@ -1,0 +1,19 @@
+b9ead5c6 Usar la escucha gratuita
+562257dc Elegir la pestaña
+29a82b6e Comprobando tu clave
+32e82925 Tu clave funciona
+8fe57f0a La escucha se ha detenido
+bc70153c No está escuchando
+58ad204f Los temas de abajo funcionan sin clave.
+b0f66dd8 El modelo de voz de este dispositivo no funcionó.
+a4097ebb El último trozo no llegó.
+a665960a No hubo respuesta a tiempo
+b49a5f9d {0} rechazó tu clave. Puede ser incorrecta o haber caducado. Pega una nueva en Ajustes, en Escucha y transcripciones.
+31e57b21 Tu cuenta de {0} se ha quedado sin crédito. Añade más en su web y vuelve a intentarlo.
+bb3794bc Has llegado al límite de {0} por ahora. Espera un rato y vuelve a intentarlo.
+48c7267b No se pudo conectar con {0}, así que quizá no sea tu clave. Comprueba tu conexión, desactiva los bloqueadores de anuncios o la VPN y vuelve a intentarlo.
+c83e26a0 {0} tardó demasiado en responder, así que quizá no sea tu clave. Comprueba tu conexión y vuelve a intentarlo.
+f0cf666e {0} tiene problemas ahora mismo. No es tu clave. Vuelve a intentarlo en unos minutos.
+84cf6af3 {0} no funciona en tu país. Una VPN también puede causar esto.
+29d8509a Tu clave de {0} no puede usar el modelo elegido. Elige el recomendado en Ajustes, en Escucha y transcripciones.
+8f45dfbc Algo salió mal con {0}. Vuelve a intentarlo.

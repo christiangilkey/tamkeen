@@ -228,12 +228,12 @@ export async function postAudio(cfg, { bytes = null, b64 = "", url = "", name = 
   return askProvider(cfg.provider, request, { ...tryingFor(job), ...extra });
 }
 
-/** Try a key: send one second of silence. Resolves to how long the provider took, in seconds. */
-export async function testKey({ provider, key, model }) {
+/** Try a key: send one second of silence. Resolves to how long the provider took, in seconds. `extra`: as postAudio. */
+export async function testKey({ provider, key, model }, extra = {}) {
   if (!STT_PROVIDERS[provider]) throw new SttError("Unknown provider.");
   if (!key) throw new SttError("Paste an API key first.");
   const t0 = performance.now();
-  await postAudio({ provider, key, model: model || STT_PROVIDERS[provider].defaultModel }, { bytes: silentWav(1), name: "test.wav", type: "audio/wav" });
+  await postAudio({ provider, key, model: model || STT_PROVIDERS[provider].defaultModel }, { bytes: silentWav(1), name: "test.wav", type: "audio/wav" }, null, extra);
   return (performance.now() - t0) / 1000;
 }
 

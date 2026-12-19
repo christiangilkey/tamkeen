@@ -1,0 +1,19 @@
+b9ead5c6 Usar a escuta gratuita
+562257dc Escolher a aba
+29a82b6e Verificando sua chave
+32e82925 Sua chave funciona
+8fe57f0a A escuta parou
+bc70153c Sem ouvir
+58ad204f Os temas abaixo funcionam sem chave.
+b0f66dd8 O modelo de voz deste aparelho não funcionou.
+a4097ebb O último trecho não chegou.
+a665960a Sem resposta a tempo
+b49a5f9d {0} recusou sua chave. Ela pode estar errada ou vencida. Cole uma nova em Configurações, em Escuta e transcrições.
+31e57b21 Sua conta {0} está sem crédito. Adicione no site deles e tente de novo.
+bb3794bc Você atingiu o limite de {0} por enquanto. Espere um pouco e tente de novo.
+48c7267b Não foi possível conectar a {0}, então talvez não seja sua chave. Verifique sua internet, desligue bloqueadores de anúncios ou VPN e tente de novo.
+c83e26a0 {0} demorou demais para responder, então talvez não seja sua chave. Verifique sua internet e tente de novo.
+f0cf666e {0} está com problemas agora. Não é sua chave. Tente de novo em alguns minutos.
+84cf6af3 {0} não funciona no seu país. Uma VPN também pode causar isso.
+29d8509a Sua chave {0} não pode usar o modelo escolhido. Escolha o recomendado em Configurações, em Escuta e transcrições.
+8f45dfbc Algo deu errado com {0}. Tente de novo.

@@ -118,7 +118,7 @@
    state), then sections split by a line, each with a small heading: how it listens, what the AI says (bubbles), what
    you could say (on a soft tint: the part to look at while talking), the topic. Colour for meaning only: teal is the
    button, the chosen place and the dot while listening. */
-.lvh { display: grid; gap: 0; }
+.lvh { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
 .lvh [hidden] { display: none !important; }
 .lvh h3 { margin: 0 0 var(--s-12); font-size: var(--fs-16); font-weight: 600; display: flex; align-items: center; gap: var(--s-8); }
 .lvh-part { padding-block: var(--s-24); border-top: 1px solid var(--line); }
@@ -131,10 +131,13 @@
 @media (prefers-reduced-motion: reduce) { .lvh.on .lvh-dot { animation: none; transition: none; } }
 .lvh-go { width: min(100%, 360px); min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-8); }
 .lvh-problem { margin: 0; color: var(--danger); font-size: var(--fs-14); max-width: 40em; }
+.lvh-problem.calm { color: var(--ink-2); }
+.lvh-go .spinner { border-color: color-mix(in srgb, currentColor 35%, transparent); border-top-color: currentColor; }
 .lvh-cost { margin: 0; max-width: 40em; }
 .lvh-q { margin: 0; color: var(--ink-2); font-size: var(--fs-14); font-weight: 600; }
 .lvh .lvh-where { margin: var(--s-8) 0 0; max-width: none; }
-.lvh-where .seg-btn { min-height: 44px; padding-inline: var(--s-8); }
+.lvh-where .seg-btn { min-width: 0; min-height: 44px; white-space: normal; padding-inline: var(--s-8); }
+@media (max-width: 480px) { .lvh-where .seg-btn { font-size: var(--fs-14); } }
 .lvh-where .seg-btn.on { background: var(--teal-tint); color: var(--teal); }
 .lvh-where .seg-btn span { min-width: 0; }
 .lvh-tip { margin: var(--s-12) 0 0; color: var(--ink-2); font-size: var(--fs-14); }

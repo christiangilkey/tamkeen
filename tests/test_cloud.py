@@ -220,6 +220,18 @@ def test_a_limit_that_lasts_too_long_gives_up_with_the_reason(monkeypatch, no_wa
         cloud.send("groq", "k", "m", b"x")
 
 
+def test_a_quick_check_gives_the_reason_at_once(monkeypatch):
+    """Someone is waiting to start listening (web/js/hearcheck.js): one try, and no waiting out a limit."""
+    monkeypatch.setattr(cloud, "_pause", lambda *a: pytest.fail("a quick check doesn't wait"))
+    for step, words in [((429, {}, {"retry-after": "5"}), "reached its limit"), ((503, {}), "having trouble"),
+                        (httpx.ConnectError("down"), "Couldn't reach")]:
+        fake = FakeProvider([step])
+        monkeypatch.setattr(httpx, "post", fake)
+        with pytest.raises(cloud.CloudError, match=words):
+            cloud.test("groq", "k", "whisper-large-v3", quick=True)
+        assert len(fake.calls) == 1
+
+
 def test_stopping_is_noticed_between_pieces(fresh_db, monkeypatch, no_waiting):
     stop = threading.Event()
     stop.set()

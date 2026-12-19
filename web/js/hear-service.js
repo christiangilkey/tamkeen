@@ -13,6 +13,15 @@ export function hearInfo() {
   return { can: true, local: !cfg.on, provider: cfg.on ? STT_PROVIDERS[cfg.provider].label : "" };
 }
 
+/** How to find out whether the key works (hearcheck.js): {id, test}; `id` "" = nothing to check (this computer's own model). */
+export function hearCheck() {
+  const { on, provider, key, model } = sttConfig((state.status && state.status.settings) || {});
+  return { id: on ? `${provider}|${model}|${key}` : "", test: async () => {
+    const r = await api("/stt/test", { method: "POST", body: { provider, key, model, quick: true } });
+    if (!r || !r.ok) throw Object.assign(new Error((r && r.message) || ""), { keyRejected: !!(r && r.key_rejected) });
+  } };
+}
+
 /** Write down what was said in `blob` (a recording), in language `lang`: {text, local}. */
 export async function hear(blob, lang) {
   const r = await api(`/stt/say?lang=${encodeURIComponent(lang || "")}`, { method: "POST", raw: blob });

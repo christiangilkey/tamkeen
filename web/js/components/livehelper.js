@@ -16,6 +16,8 @@
 //                  (getDisplayMedia) with its sound. Only the AI's voice is in it. Not on phones.
 //                - "mic": the AI on another device: this device's microphone hears it from that speaker. The
 //                  learner's voice is in it too; with an AI the suggestion request sorts the lines.
+//                A key is tried before it listens, and when the switch goes on (hearcheck.js; the owner, 2026-12-18):
+//                "Listening" is only ever said about a key that works, and it stops, saying why, when one gives out.
 //             3. neither: the learner types or taps what the talk is about.
 //   The sheet (the owner, 2026-12-17: "it just looks like a wall of text"): one main button (Start listening,
 //             Pause, Listen again) under a dot and the state; "Where is your AI?" (this computer or another device,
@@ -31,7 +33,8 @@ import { icon } from "../icons.js";
 import { t } from "../i18n.js";
 import { setLang } from "../languages.js";
 import { askAi, definerConfig, noAi } from "../define-service.js";
-import { hear, hearInfo } from "../hear-service.js";
+import { hear, hearCheck, hearInfo } from "../hear-service.js";
+import { PIECE_MS, STOP_AFTER, checkKey, forget, hopeless, inTime, passed, problemText, remember, whyNot } from "../hearcheck.js";
 import { liveListen, liveTag, liveWay, liveWhere } from "../livehear.js";
 import { offlineIdeas } from "../liveideas.js";
 import { CHAT_TOPICS } from "../conversedata.js";
@@ -68,6 +71,7 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
       <p class="lvh-status"><span class="lvh-dot" aria-hidden="true"></span><span class="lvh-state" aria-live="polite"></span></p>
       <button type="button" class="primary lvh-go"></button>
       <p class="lvh-problem" role="alert" hidden></p>
+      <button type="button" class="lvh-free" hidden>${t("Use free listening")}</button>
       <p class="cp-note lvh-cost"></p>
     </div>
     <section class="lvh-how lvh-part">
@@ -108,10 +112,14 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
   // ----- how it hears, what that costs, and where things stand -----
   const go = $(".lvh-go"), state = $(".lvh-state"), problem = $(".lvh-problem"), cost = $(".lvh-cost"), tip = $(".lvh-tip");
   const keyBox = $(".lvh-key input");
-  let mode = "idle", src = ""; // (idle, on or paused; what it's listening with)
+  // idle, checking (the key is being tried), ready (it works: one more tap), on, paused, or failed (it didn't start, or
+  // stopped by itself; the problem line says why). `src`: what it's listening with.
+  let mode = "idle", src = "", broke = false, checkRun = 0;
+  const freeBtn = $(".lvh-free");
+  let costText = "";
   /** How it would listen now: "live" (free), "tab" (the shared tab, recorded), "mic" (recorded), "" (it can't). */
   const way = () => (free && !useKey ? "live" : !ear.can ? "" : where === "computer" && canShareTab() ? "tab" : "mic");
-  const say = (text = "") => { problem.textContent = text; problem.hidden = !text; };
+  const say = (text = "", calm = false) => { problem.textContent = text; problem.hidden = !text; problem.classList.toggle("calm", calm); };
   const groq = /groq/i.test(ear.provider || "");
   const perHour = `$${GROQ_TURBO.perHour.toFixed(2)}`;
   function showState() {
@@ -119,11 +127,22 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
     page.classList.toggle("on", mode === "on");
     go.hidden = !w;
     go.classList.toggle("primary", mode !== "on");
+    go.disabled = mode === "checking";
     go.innerHTML = mode === "on" ? `${icon("pause", 20)}<span>${t("Pause")}</span>`
-      : `${icon("mic", 20)}<span>${mode === "paused" ? t("Listen again") : t("Start listening")}</span>`;
+      : mode === "checking" ? `<span class="spinner" aria-hidden="true"></span><span>${t("Checking…")}</span>`
+        : mode === "failed" ? `${icon("refresh", 20)}<span>${t("Try again")}</span>`
+          : mode === "ready" && w === "tab" ? `${icon("computer", 20)}<span>${t("Choose the tab")}</span>`
+            : `${icon("mic", 20)}<span>${mode === "paused" ? t("Listen again") : t("Start listening")}</span>`;
     state.textContent = !w ? t("This device can't listen")
       : mode === "on" ? (src === "tab" ? t("Listening to the shared tab") : t("Listening to your AI"))
-        : mode === "paused" ? t("Paused") : t("Not listening yet");
+        : mode === "checking" ? t("Checking your key") : mode === "ready" ? t("Your key works")
+          : mode === "failed" ? (broke ? t("Listening has stopped") : t("Not listening"))
+            : mode === "paused" ? t("Paused") : t("Not listening yet");
+    // (When it failed, what still works takes the place of what it costs.)
+    freeBtn.hidden = !(mode === "failed" && free);
+    cost.hidden = mode === "failed" && !!free;
+    cost.textContent = mode !== "failed" ? costText
+      : ear.local ? t("Tamkeen still helps: tap a topic or type what your AI said, below.") : t("The topics below still work without a key.");
     $(".lvh-how").hidden = mode === "on" || !w;
   }
   function showHow() {
@@ -142,17 +161,45 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
     $(".lvh-key span").textContent = ear.local ? t("Use this device's own speech model instead (works offline)")
       : groq ? t("Use my Groq key instead (more accurate, about {0} an hour)", perHour)
         : t("Use my {0} key instead (more accurate, charged by the minute)", ear.provider);
-    cost.textContent = !w ? t("Tamkeen still helps: tap a topic or type what your AI said, below.")
+    costText = !w ? t("Tamkeen still helps: tap a topic or type what your AI said, below.")
       : w === "live" ? t("Free. The sound goes to {0} to be written down.", liveWhere())
         : ear.local ? t("Free. Nothing leaves this device.")
           : groq ? t("Uses your Groq key: about {0} an hour. Each line shows {1} after it's said.", perHour, t(GROQ_TURBO.delay))
             : t("Uses your {0} key, which charges by the minute.", ear.provider);
     showState();
   }
-  for (const b of page.querySelectorAll(".lvh-where .seg-btn")) {
-    b.onclick = () => { where = b.dataset.where; keep(WHERE_KEY, where); say(); showHow(); };
+  /** Back to not listening yet, when how it listens has changed (a check still running no longer counts). */
+  function rest() {
+    checkRun++;
+    say();
+    if (mode !== "on" && mode !== "paused") mode = "idle";
   }
-  keyBox.onchange = () => { useKey = keyBox.checked; keep(KEY_KEY, useKey ? "1" : "0"); say(); showHow(); };
+  /** It didn't start, or it stopped by itself: say which, why, and what to do. */
+  function failed(kind, stopped = false) {
+    mode = "failed";
+    broke = stopped;
+    say(ear.local ? t("This device's speech model didn't work.") : problemText(kind, ear.provider));
+    showState();
+  }
+  /** Is the key good? Tried for real, unless it worked a moment ago. False also when that no longer matters. */
+  async function tryKey() {
+    const check = hearCheck(lang), mine = ++checkRun;
+    if (passed(check.id)) return true;
+    mode = "checking";
+    say();
+    showState();
+    const why = await checkKey(check);
+    if (closed || mine !== checkRun) return false;
+    if (why) { failed(why); return false; }
+    mode = "ready";
+    showState();
+    return true;
+  }
+  for (const b of page.querySelectorAll(".lvh-where .seg-btn")) {
+    b.onclick = () => { where = b.dataset.where; keep(WHERE_KEY, where); rest(); showHow(); };
+  }
+  keyBox.onchange = () => { useKey = keyBox.checked; keep(KEY_KEY, useKey ? "1" : "0"); rest(); showHow(); if (useKey) tryKey(); };
+  freeBtn.onclick = () => { useKey = false; rest(); showHow(); start(way()); }; // (for now: the switch is remembered as it was)
   showHow();
 
   // ----- the talk so far, and the ideas -----
@@ -242,6 +289,7 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
 
   // ----- listening: pieces of about PIECE_SECONDS, cut at a pause; silent ones are never sent -----
   let stream = null, extra = null, ctx = null, recorder = null, watch = 0, wake = null, closed = false;
+  let lost = 0; // (pieces in a row that couldn't be written down)
   let queue = Promise.resolve();
   let ear2 = null, liveRun = 0; // (live recognition now running: {stop, cancel, done}; which loop may go on)
   function stopAll() {
@@ -267,7 +315,7 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
     if (!closed) { mode = "paused"; showState(); }
   }
   /** Now listening: the hero says so and its button becomes Pause. */
-  function listening() { mode = "on"; say(); showState(); }
+  function listening() { mode = "on"; lost = 0; say(); showState(); }
 
   /** Hear with the device's own live recognition (no key): one stretch of speech at a time, again and again. */
   async function startLive() {
@@ -308,6 +356,12 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
     if (!kind) return;
     if (kind === "live") return startLive();
     src = kind;
+    // (The sound meter is made while the tap is fresh: after the check some browsers would leave it asleep.)
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    if (!(await tryKey())) return;
+    // (A browser only opens its share box straight after a tap. If the check took too long, one more tap does it.)
+    if (kind === "tab" && navigator.userActivation && !navigator.userActivation.isActive) { mode = "ready"; showState(); return; }
     go.disabled = true;
     try {
       if (kind === "tab") {
@@ -329,6 +383,7 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
       }
     } catch (e) {
       go.disabled = false;
+      if (kind === "tab" && e && (e.name === "InvalidStateError" || e.name === "InvalidAccessError")) { mode = "ready"; showState(); return; } // (that tap was too old)
       const blocked = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
       say(blocked
         ? (kind === "tab"
@@ -341,7 +396,6 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
     if (closed) { pause(); return; }
     try { wake = navigator.wakeLock ? await navigator.wakeLock.request("screen") : null; } catch { wake = null; }
     listening();
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === "suspended") await ctx.resume().catch(() => {});
     const node = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
     an.fftSize = 1024;
@@ -378,14 +432,21 @@ export function openLiveHelper({ lang, variety = "", level = "2", topic = "", fo
     }, 60);
   }
   async function writeDown(blob) {
-    if (closed) return;
+    if (closed || mode === "failed") return;
     let said = "";
-    try { said = (await hear(blob, lang)).text; } catch (e) {
-      say(t("Couldn't write it down: {0}", (e && e.message) || t("no answer")));
+    try { said = (await (ear.local ? hear(blob, lang) : inTime(hear(blob, lang), PIECE_MS))).text; } catch (e) {
+      if (closed || mode === "failed") return;
+      // One lost piece is only mentioned; several in a row, or a key that is no good any more, stop the listening.
+      const why = whyNot(e);
+      if (mode === "on" && (++lost >= STOP_AFTER || (!ear.local && hopeless(why)))) { forget(); pause(); failed(why, true); }
+      else say(t("The last bit didn't come through."), true);
       return;
     }
-    if (closed || isNoise(said)) return;
+    if (closed || mode === "failed") return;
+    lost = 0;
+    if (!ear.local) remember(hearCheck(lang).id);
     say();
+    if (isNoise(said)) return;
     gotWords(said);
   }
   /** A piece of what was heard, written down: on the screen, then ideas. */

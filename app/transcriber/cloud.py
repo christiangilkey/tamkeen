@@ -298,9 +298,11 @@ def _pause(seconds: float, cancel: threading.Event | None) -> None:
 
 
 def send(provider: str, key: str, model: str, audio: bytes, language: str | None = None,
-         cancel: threading.Event | None = None, filename: str = "audio.mp3", mime: str = "audio/mpeg") -> dict[str, Any]:
+         cancel: threading.Event | None = None, filename: str = "audio.mp3", mime: str = "audio/mpeg",
+         quick: bool = False) -> dict[str, Any]:
     """Send one audio file and return the provider's answer. Waits out "slow down" answers and
-    retries a dropped connection; anything else is raised as a CloudError."""
+    retries a dropped connection; anything else is raised as a CloudError. `quick`: one try, so the
+    reason comes back while someone waits for it."""
     fields: dict[str, Any] = {"model": model, "response_format": "verbose_json",
                               "timestamp_granularities[]": ["word", "segment"], "temperature": "0"}
     if language:
@@ -310,15 +312,17 @@ def send(provider: str, key: str, model: str, audio: bytes, language: str | None
     name = PROVIDERS[provider]["label"]
     waited = 0.0
     problem = ""
-    for attempt in range(ATTEMPTS):
+    timeout = httpx.Timeout(10, connect=8) if quick else httpx.Timeout(300, connect=20)
+    for attempt in range(1 if quick else ATTEMPTS):
         if cancel is not None and cancel.is_set():
             raise TranscriptionCancelled()
         try:
             resp = httpx.post(PROVIDERS[provider]["url"], headers={"Authorization": f"Bearer {key}"}, data=fields,
-                              files={"file": (filename, audio, mime)}, timeout=httpx.Timeout(300, connect=20))
+                              files={"file": (filename, audio, mime)}, timeout=timeout)
         except httpx.HTTPError as exc:
             problem = f"Couldn't reach {name} ({exc.__class__.__name__}). Check your internet connection."
-            _pause(3 * (attempt + 1), cancel)
+            if not quick:
+                _pause(3 * (attempt + 1), cancel)
             continue
         if resp.status_code == 200:
             try:
@@ -328,7 +332,7 @@ def send(provider: str, key: str, model: str, audio: bytes, language: str | None
         if resp.status_code == 429:
             # The account's limit (free accounts: so much audio per hour). The answer says how long to wait.
             wait = _num(resp.headers.get("retry-after")) or 20.0
-            if waited + wait > LONGEST_WAIT:
+            if quick or waited + wait > LONGEST_WAIT:
                 raise CloudError(f"{name} says your account has reached its limit for now (it asks to wait about "
                                  f"{max(1, round(wait / 60))} minutes). Free accounts may only send so much audio per hour "
                                  "and per day. Press Retry later.")
@@ -339,7 +343,8 @@ def send(provider: str, key: str, model: str, audio: bytes, language: str | None
             continue
         if resp.status_code >= 500:
             problem = f"{name} is having trouble (error {resp.status_code}). Try again in a little while."
-            _pause(4 * (attempt + 1), cancel)
+            if not quick:
+                _pause(4 * (attempt + 1), cancel)
             continue
         raise _failure(provider, resp)
     raise CloudError(problem or f"{name} didn't answer.")
@@ -400,12 +405,12 @@ class CloudTranscriber:
         return self.language, segments
 
 
-def test(provider: str, key: str, model: str) -> float:
+def test(provider: str, key: str, model: str, quick: bool = False) -> float:
     """Try a key: send one second of silence. Returns how long the provider took, in seconds."""
     if provider not in PROVIDERS:
         raise CloudError("Unknown provider.")
     if not key.strip():
         raise CloudError("Paste an API key first.")
     started = time.monotonic()
-    send(provider, key.strip(), known_model(provider, model), encode_mp3(np.zeros(SAMPLE_RATE, dtype=np.float32)), None)
+    send(provider, key.strip(), known_model(provider, model), encode_mp3(np.zeros(SAMPLE_RATE, dtype=np.float32)), None, quick=quick)
     return time.monotonic() - started
