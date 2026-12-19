@@ -1817,7 +1817,8 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-card.foe { grid-column: 3; }
 .lb-exit { grid-column: 4; } /* (each card keeps its own half even when the pause button is hidden, as in every live battle: ranked, friends, raids) */
 .lb-card.foe { align-items: flex-end; }
-.lb-name { display: flex; align-items: center; gap: var(--s-8); max-width: 100%; font-weight: 700; font-size: var(--fs-16); }
+.lb-name { display: flex; align-items: center; gap: var(--s-8); max-width: 100%; min-height: calc(var(--fs-16) * var(--lh-text)); font-weight: 700; font-size: var(--fs-16); } /* (a long name, a size smaller: the same row, so its bar never sits higher than the other's) */
+.lb-card.nobody { visibility: hidden; } /* Adventure before the first foe: its card's room is kept */
 .lb-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-el { display: inline-flex; flex: none; }
 .lb-card .hud-bar { flex: none; width: 100%; height: 16px; box-sizing: border-box; border: 4px solid transparent; border-radius: 0; background: none;
@@ -1922,6 +1923,7 @@ canvas { -webkit-tap-highlight-color: transparent; }
 /* (the rebalanced moves, prototype battle_moves_v2) an attack that can be held for its heavy version: an empty charge
    track along its bottom (the owner's pick B, 2026-12-12), which fills as it is held (--hold 0..1); full, the move goes */
 .lb-move.can-hold { padding-bottom: var(--s-16); }
+@media (orientation: portrait), (min-height: 561px) { .lb-moves:has(.can-hold) .lb-move { padding-bottom: var(--s-16); } } /* (beside one, the others too: every name and line at the same height) */
 .lb-charge { position: absolute; inset-inline: var(--s-12) calc(var(--cut) + var(--s-8)); bottom: var(--s-8); height: var(--s-4); overflow: hidden;
   border-radius: var(--r-pill); background: color-mix(in srgb, var(--game-night) 80%, transparent);
   outline: 1px solid color-mix(in srgb, var(--game-on) 45%, transparent); pointer-events: none; } /* (its light edge: seen as empty on any colour) */
@@ -1950,7 +1952,9 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 .lb-move strong, .lb-pill, .lb-cd { text-shadow: -1px 0 var(--game-night), 1px 0 var(--game-night), 0 -1px var(--game-night), 0 1px var(--game-night), 1px 1px var(--game-night), 0 2px var(--game-night); }
 .lb-move strong { font-size: var(--fs-20); font-weight: 700; line-height: var(--lh-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-move strong.wrap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow-wrap: anywhere; } /* (a long name, a size smaller and still too long: two lines) */
-.lb-sub { display: flex; align-items: center; gap: var(--s-8); min-width: 0; margin-top: var(--s-4); }
+/* the line under a move's name is as high as its pill whatever is on it ("Out of range" hides the pill): it was 4 px
+   lower then, so every move that came in or out of reach resized the arena and jolted the camera */
+.lb-sub { display: flex; align-items: center; gap: var(--s-8); min-width: 0; height: calc(var(--fs-12) * var(--lh-text) + 4px); margin-top: var(--s-4); }
 .lb-pill { flex: none; padding: 0 var(--s-8); border: 2px solid var(--game-night); border-radius: var(--r-pill); corner-shape: round; background: var(--c3); font-size: var(--fs-12); font-weight: 700;
   line-height: var(--lh-text); letter-spacing: .06em; text-transform: uppercase; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--game-on) 30%, transparent); }
 .lb-cd { display: inline-flex; align-items: center; gap: var(--s-4); min-width: 0; overflow: hidden; font-size: var(--fs-14); font-weight: 700;
@@ -2096,7 +2100,7 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
   .lb-stage { grid-column: 1; grid-row: 2; }
   .lb-side { grid-column: 2; grid-row: 2; justify-content: center; }
   .lb-moves { grid-template-columns: 1fr; gap: var(--s-8); } /* the four banners stacked, one under another */
-  .lb-ground { height: auto; min-height: 2.8em; } /* beside the arena its height doesn't move the arena */
+  .lb-ground { height: calc(4em * var(--lh-text)); } /* room for its four lines at all times, so the moves under it never shift */
   .lb-ground-in { -webkit-line-clamp: 4; line-clamp: 4; }
 }
 /* a phone held sideways: one column of smaller buttons. Everything stays on the screen (the owner, 2026-12-10: "fix the
@@ -2117,7 +2121,7 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
   .lb-card .hud-bar { grid-row: 2; grid-column: 1 / -1; }
   .lb-stage { min-width: 0; min-height: 0; } /* (the canvas's last size never holds the column open: a narrower phone) */
   .lb-side { gap: var(--s-8); min-height: 0; container-type: size; }
-  .lb-ground { min-height: 0; }
+  .lb-ground { height: calc(2em * var(--lh-text)); }
   .lb-ground-in { -webkit-line-clamp: 2; line-clamp: 2; }
   .lb-moves { grid-template-columns: 1fr; gap: var(--s-4); }
   .lb-move { --cut: 12px; min-height: 46px; padding-block: var(--s-4); }

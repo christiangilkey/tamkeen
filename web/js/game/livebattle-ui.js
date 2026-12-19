@@ -699,6 +699,7 @@ export function runLiveBattle(setup, vocab) {
   function draw(now, dt) {
     if (groundDirty) paintGround(now);
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
+    if (shake > 0 && calm()) shake = 0; // (less movement asked for on this device: none)
     const sx = shake > 0 ? Math.round((Math.random() - 0.5) * 3) : 0;
     const sy = shake > 0 ? Math.round((Math.random() - 0.5) * 2) : 0;
     shake = Math.max(0, shake - dt);
@@ -1056,6 +1057,8 @@ export function runLiveBattle(setup, vocab) {
     return { x: clampTo((sp.left + sp.right) / 2 - viewport.w / 2, viewport.w, 0, W), y: clampTo((a + b) / 2, viewport.h, -TOP, H) };
   }
 
+  /** A corner of the camera's window, kept inside the arena (centred when it all fits). */
+  const inArena = (want, size, lo, hi) => (hi - lo <= size ? lo + (hi - lo - size) / 2 : Math.max(lo, Math.min(hi - size, want)));
   /** Follow the player's creature: a small lead where it is going, kept inside the arena (centred when it all fits). */
   function moveCamera(dt) {
     const me = v.me;
@@ -1070,10 +1073,9 @@ export function runLiveBattle(setup, vocab) {
     }
     cam.at = { x: me.x, y: me.y };
     const lead = { x: Math.max(-36, Math.min(36, cam.vx * LEAD)), y: Math.max(-24, Math.min(24, cam.vy * LEAD)) };
-    const clampTo = (want0, size, lo, hi) => (hi - lo <= size ? lo + (hi - lo - size) / 2 : Math.max(lo, Math.min(hi - size, want0)));
-    const fog = RAID && v.meaning ? fogFrame(v.meaning, clampTo) : null;
-    const tx = fog ? fog.x : clampTo(me.x + lead.x - viewport.w / 2, viewport.w, 0, W);
-    const ty = fog ? fog.y : clampTo(me.y - 24 + lead.y - viewport.h / 2, viewport.h, -TOP, H);
+    const fog = RAID && v.meaning ? fogFrame(v.meaning, inArena) : null;
+    const tx = fog ? fog.x : inArena(me.x + lead.x - viewport.w / 2, viewport.w, 0, W);
+    const ty = fog ? fog.y : inArena(me.y - 24 + lead.y - viewport.h / 2, viewport.h, -TOP, H);
     if (!cam.ready) { cam.x = tx; cam.y = ty; cam.ready = true; return; }
     const f = 1 - Math.exp(-dt * FOLLOW);
     cam.x += (tx - cam.x) * f;
@@ -1827,16 +1829,32 @@ export function runLiveBattle(setup, vocab) {
   }
 
   // ----- the HUD -----
-  const hud = { key: "" };
+  const hud = { key: "", foe: null };
+  /** Adventure: no foe is in the fight just now (the last one was beaten, or left behind). Its card stays as it was, with
+   * its own health (none once it is beaten), till the next foe: it never blinks to an empty bar and back while foes come
+   * and go (the owner, 2026-12-18: "screen jumping ... when it switches the health bar"). Null while one is. */
+  function lastFoe() {
+    if (!ADV || !v.adv) return null;
+    if (v.adv.engaged !== null && v.adv.engaged !== undefined) { hud.foe = v.adv.engaged; return null; }
+    const f = hud.foe === null ? null : v.adv.foes.find((x) => x.id === hud.foe && !x.leaving);
+    return f ? { hp: f.hp, max: f.max } : { hp: 0, max: 1 };
+  }
   function paintHud() {
     for (const side of ["me", "foe"]) {
       const c = v[side];
       const card = $(`.lb-card.${side}`);
       const f = team(side)[v.index[side]];
-      const pct = Math.max(0, Math.round((c.hp / c.max) * 100));
+      const last = side === "foe" ? lastFoe() : null; // (Adventure, with no foe in the fight: the last one's own health)
+      const hp = last ? last.hp : c.hp, max = last ? last.max : c.max;
+      const pct = Math.max(0, Math.round((hp / max) * 100));
       const bar = card.querySelector(".hud-bar i");
+      // another foe's health is shown at once: the bar slides only for the same foe's own gains and losses
+      const whose = ADV && side === "foe" ? hud.foe : "";
+      bar.style.transition = card.dataset.whose === String(whose) ? "" : "none";
+      card.dataset.whose = String(whose);
       bar.style.width = `${pct}%`;
       card.classList.toggle("low", pct <= 20);
+      if (ADV && side === "foe") card.classList.toggle("nobody", hud.foe === null); // (nobody met yet: no name and no empty bar)
       const key = `${v.index[side]}|${c.type}${ADV ? `|${f.name}` : ""}`; // (Adventure: the foe fought changes)
       if (card.dataset.key !== key) {
         card.dataset.key = key;
@@ -1867,7 +1885,7 @@ export function runLiveBattle(setup, vocab) {
         }
       }
       const pips = card.querySelector(".lb-pips");
-      const alive = v.teams[side].map((m) => m.hp > 0);
+      const alive = last ? [last.hp > 0] : v.teams[side].map((m) => m.hp > 0);
       const pk = alive.join();
       if (pips.dataset.k !== pk) {
         pips.dataset.k = pk;
@@ -2360,7 +2378,8 @@ export function runLiveBattle(setup, vocab) {
           if (ev.half) float(ev.target === "me" ? t("Dodged: half damage") : t("Half damage"), x, y - 72, "weak");
           if (ev.mult > 1) float(t("Strong hit!"), x, y - 58, "strong");
           else if (ev.mult < 1) float(t("Weak hit"), x, y - 58, "weak");
-          shake = ev.target === "me" ? 0.18 : 0.1;
+          if (ev.target === "me") shake = 0.18;
+          else if (!ADV) shake = 0.1; // (Adventure: a hit of mine every second or so, at foe after foe, kept the whole screen trembling)
           sfx(ev.mult > 1 ? "lucky" : "common");
           break;
         }
@@ -2948,7 +2967,10 @@ export function runLiveBattle(setup, vocab) {
     if (!sw || !sh) return;
     const dpr = window.devicePixelRatio || 1;
     const dw = sw * dpr, dh = sh * dpr;
-    if (!zoom || Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < 160) {
+    // (Adventure's cards open beside the arena: the same zoom in what is left of it. On a phone held sideways that is a thin
+    // strip, and the arena shrank to a quarter of its size for it and then stayed so for the rest of the fight)
+    const cards = ADV && zoom && !!el.closest(".rp-on");
+    if (!zoom || (!cards && (Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < 160))) {
       let best = null;
       for (let px = 1; px <= 10; px++) {
         const w = Math.floor(dw / px), h = Math.floor(dh / px);
@@ -2970,7 +2992,7 @@ export function runLiveBattle(setup, vocab) {
     const fullW = Math.floor(dw / zoom), fullH = Math.floor(dh / zoom);
     // never more than the arena (and the strip above it): then it all shows, centred
     const w = Math.min(fullW, W), h = Math.min(fullH, H + TOP);
-    const resized = w !== viewport.w || h !== viewport.h;
+    const resized = w !== viewport.w || h !== viewport.h, closer = zoom !== viewport.s;
     Object.assign(viewport, { w, h, s: zoom });
     if (resized || canvas.width !== w * RES()) {
       canvas.width = w * RES(); // (smaller creatures: as sharp as the screen; else one canvas pixel per game pixel)
@@ -2983,7 +3005,15 @@ export function runLiveBattle(setup, vocab) {
     canvas.style.width = `${(w * zoom) / dpr}px`;
     canvas.style.height = `${(h * zoom) / dpr}px`;
     mini.style.width = `${Math.round(Math.max(72, Math.min(128, sw * 0.24)))}px`;
-    if (resized) cam.ready = false; // a new window on the world: put it straight on the creature, no glide across the arena
+    if (!resized) return;
+    // The window on the world grew or shrank (the cards opening or closing, a row under the arena): the same ground stays
+    // where it was on the screen, and the camera then follows the creature as ever. (It used to be put straight on the
+    // creature, so the whole arena jumped each time: the owner, 2026-12-18.) Only a first fit, another zoom, or someone who
+    // asked for less movement has it put there at once.
+    if (closer || calm()) cam.ready = false;
+    else if (cam.ready) { cam.x = inArena(cam.x, w, 0, W); cam.y = inArena(cam.y, h, -TOP, H); }
+    // (its new size emptied the canvas, after this frame was drawn: drawn again before the browser shows it, so no blank blink)
+    if (cam.at) { try { if (!cam.ready) moveCamera(0); draw(performance.now(), 0); placeFloats(); } catch { /* the next frame draws it */ } }
   }
   const ro = new ResizeObserver(() => fit());
   ro.observe($(".lb-stage"));
