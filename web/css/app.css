@@ -2180,6 +2180,10 @@ button.small { font-size: var(--fs-12); padding: var(--s-4) var(--s-12); }
 .boss { width: 96px; height: 96px; flex: none; background-size: 192px 96px; background-repeat: no-repeat; image-rendering: pixelated; animation: boss-idle .9s steps(2) infinite; }
 .boss.down { background-size: 96px 96px; animation: none; }
 @keyframes boss-idle { from { background-position: 0 0; } to { background-position: -192px 0; } }
+/* a raid boss in the version you will fight (game/raidpic.js): four frames side by side; a plain shape until it is in */
+.boss.boss-version { background-size: 384px 96px; animation: boss-version .72s steps(4) infinite; }
+@keyframes boss-version { to { background-position-x: -384px; } }
+.boss-version.waiting::before { content: ""; display: block; width: 54%; height: 66%; margin: 28% auto 0; border-radius: 50%; corner-shape: round; background: currentColor; opacity: .16; }
 
 /* ---------- creature game: the pixel-art interface frames (game-art/ui/) ---------- */
 /* Each frame is a 24x24 picture with 8-pixel corners; the browser stretches the middle. Never smoothed. */
@@ -4246,7 +4250,7 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .bt-kind .gs-row-name { font-size: var(--fs-20); }
 .bt-kind-art { display: block; width: 48px; height: 48px; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
 .bt-kind-waystone { background-image: url(../game-art/adventure/things/waystone.png); background-size: 336px 48px; }
-.bt-kind-boss { background-size: 96px 48px; }
+.bt-kind-boss { background-size: 192px 48px; } /* (a version's four frames, the first showing) */
 .bt-back { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--s-4); min-height: 40px; padding: 0 var(--s-12) 0 var(--s-4); font-weight: 600; }
 .bt-in .bt-back + .gs-block { margin-top: var(--s-8); padding-top: 0; border-top: 0; }
 [dir="rtl"] .bt-back svg, [dir="rtl"] .bt-kind .gs-chev svg { transform: scaleX(-1); }
@@ -4396,7 +4400,7 @@ button.fr-boss { background: none; border: 0; padding: 0; margin: 0; color: inhe
 button.fr-boss:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; border-radius: var(--r-s); }
 .fr-part-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fr-part-n { font-variant-numeric: tabular-nums; text-align: end; }
-@media (prefers-reduced-motion: reduce) { .boss { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .boss, .boss.boss-version { animation: none; } }
 
 /* ---------- creature game: fishing (fishing-ui.js: the pond; fishscreen.js: the Fishing screens; 2026-11-10) ---------- */
 /* The pond is a full screen like a live battle (it shares .live-wrap): a bar on top (the pond, what is due, luck,
@@ -5877,9 +5881,9 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 /* the raid's gathering */
 .gm-raid-scene { height: 506px; }
 .gm-shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(var(--game-panel), color-mix(in srgb, var(--game-panel) 55%, transparent) 64px, transparent 130px), color-mix(in srgb, var(--game-night-3) 32%, transparent); }
-.gm-boss { position: absolute; z-index: 1; top: 46px; left: 50%; width: 288px; height: 288px; translate: -50%; background-size: 576px 288px; image-rendering: pixelated; animation: gm-boss 1.2s steps(2) infinite; }
+.gm-boss { position: absolute; z-index: 1; top: 46px; left: 50%; width: 288px; height: 288px; translate: -50%; background-size: 1152px 288px; image-rendering: pixelated; animation: gm-boss .72s steps(4) infinite; }
 .gm-boss.still { animation: none; }
-@keyframes gm-boss { to { background-position-x: -576px; } }
+@keyframes gm-boss { to { background-position-x: -1152px; } }
 .gm-boss-shadow { position: absolute; z-index: 1; top: 297px; left: 50%; width: 210px; height: 26px; translate: -50%; border-radius: 50%; corner-shape: round; background: color-mix(in srgb, var(--game-night) 42%, transparent); }
 .gm-players { position: absolute; z-index: 2; inset-inline: var(--s-8); bottom: var(--s-8); margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); }
 .gm-players li { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
@@ -5898,10 +5902,10 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 /* (a phone with its browser's bars showing: the boss at 2x, so that Start is in view without scrolling) */
 @media (max-height: 780px) {
   .gm-raid-scene { height: 400px; }
-  .gm-boss { top: 48px; width: 192px; height: 192px; background-size: 384px 192px; animation-name: gm-boss-2; }
+  .gm-boss { top: 48px; width: 192px; height: 192px; background-size: 768px 192px; animation-name: gm-boss-2; }
   .gm-boss-shadow { top: 214px; width: 140px; height: 18px; }
 }
-@keyframes gm-boss-2 { to { background-position-x: -384px; } }
+@keyframes gm-boss-2 { to { background-position-x: -768px; } }
 
 /* the Cookbook */
 .gm-bakery { height: 204px; background-position: center; background-size: 512px 204px; background-repeat: no-repeat; image-rendering: pixelated; }

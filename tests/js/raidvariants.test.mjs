@@ -1,10 +1,10 @@
 // Raid bosses unlike Adventure's (prototype "raid_variants"; the owner's raid decisions 1-7, 2026-12-13).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import * as V from "../../web/js/game/raidvariants.js";
 import * as CB from "../../web/js/game/crowdbattle.js";
-import { BOSS_LOOK, BOSS_MOVES, RAID_BOSSES, bossMove, moveBoss, nextBossMove } from "../../web/js/game/raid.js";
+import { BOSS_LOOK, BOSS_MOVES, RAID_BOSSES, RAID_TURNS, bossMove, moveBoss, nextBossMove, raidBossFor, raidBossOfDay, raidTurns, raidVersion } from "../../web/js/game/raid.js";
 import { GUARDIANS } from "../../web/js/game/advfoes.js";
 import { newGenome } from "../../web/js/game/genome.js";
 import { TILE, current } from "../../web/js/game/livebattle.js";
@@ -30,8 +30,7 @@ test("the mood and the colour version come from the raid's seed: the same on eve
   assert.deepEqual([...moods.keys()].sort(), ["calm", ...V.MOOD_IDS].sort());
   const calm = moods.get("calm") / 6000;
   assert.ok(calm > 0.13 && calm < 0.2, `about one raid in six is calm (${calm})`);
-  assert.deepEqual([...looks.keys()].sort(), ["base", ...Object.keys(V.LOOKS.ifrit)].sort(), "today's colours are one of the versions");
-  assert.equal(V.lookFor("forgetting", 7), "base", "The Forgetting has no Adventure twin: today's colours");
+  assert.deepEqual([...looks.keys()].sort(), Object.keys(V.LOOKS.ifrit).sort(), "every version, and never the normal one (the owner, 2026-12-19)");
 });
 
 test("raid-only things are new: no Adventure guardian's move, colour or picture is changed (agreed with the foes chat)", () => {
@@ -76,6 +75,77 @@ test("the host's picture carries the mood and the colours; a guest takes them, a
   const calm = battle({ seed: seedFor(null) });
   CB.applySnapshot(guest, JSON.parse(JSON.stringify(CB.snapshot(calm))), "p1");
   assert.equal(guest.mood, null, "a host without the prototype: no mood");
+});
+
+const HOUR = 3600000;
+/** The day a player `zone` hours from world time sees at `at`, as the app's own local dates count it. */
+const bossThere = (at, zone) => { const d = new Date(at + zone * HOUR); return raidBossOfDay(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 12)); };
+
+test("a raid boss is never the normal one: no boss, day, week or seed gives it (the owner, 2026-12-19)", () => {
+  for (const boss of raidTurns()) {
+    assert.ok(V.versionsOf(boss).length, boss);
+    for (let s = 0; s < 3000; s++) assert.ok(V.isVersion(boss, V.lookFor(boss, s)), `${boss}, seed ${s}`);
+    for (let k = 0; k < 800; k++) assert.ok(V.isVersion(boss, raidVersion(boss, Date.UTC(2026, 11, 1) + k * 7 * HOUR)), `${boss}, ${k}`);
+  }
+  for (let k = 0; k < 800; k++) { // whatever day or week it is, the boss is one with versions
+    const d = new Date(2026, 11, 1 + k, 12);
+    for (const boss of [raidBossOfDay(d), raidBossFor(d)]) assert.ok(V.isVersion(boss, raidVersion(boss, +d)), `${boss}, ${d}`);
+  }
+  assert.ok(!V.isVersion("marid", "base") && !V.isVersion("marid", "__proto__") && !V.isVersion("toString", "base"));
+  assert.deepEqual(RAID_TURNS.filter((id) => !V.versionsOf(id).length && raidTurns().includes(id)), [], "a boss with no versions has no turn");
+  for (const boss of raidTurns()) { // each time a boss's turn comes it is the next version, so all are seen
+    const days = [];
+    for (let k = 0; k < raidTurns().length * 6; k++) { const at = Date.UTC(2027, 0, 1 + k, 12); if (bossThere(at, 0) === boss) days.push(raidVersion(boss, at)); }
+    assert.equal(new Set(days.slice(0, 3)).size, V.versionsOf(boss).length, `${boss}: ${days}`);
+    assert.deepEqual(days.slice(3, 6), days.slice(0, 3));
+  }
+});
+
+test("everyone in a raid is shown the same version, in any time zone and across midnight", () => {
+  for (let h = 0; h < 24 * 24; h++) {
+    const at = Date.UTC(2026, 11, 19) + h * HOUR + 30 * 60000;
+    for (let zone = -12; zone <= 14; zone++) {
+      const boss = bossThere(at, zone); // the raid this player opens now
+      const version = raidVersion(boss, at);
+      for (const later of [0, 3 * 60000, HOUR]) // (others join, it gathers for three minutes, the battle starts)
+        assert.equal(raidVersion(boss, at + later), version, `${boss} opened at ${new Date(at).toISOString()} in UTC${zone}`);
+      // and it's the one their own day shows all day long, as "Tomorrow's boss" promised the day before
+      const local = new Date(at + zone * HOUR), noon = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate(), 12) - zone * HOUR;
+      assert.equal(raidVersion(boss, noon), version, `${boss} at ${new Date(at).toISOString()} in UTC${zone}: the day's own`);
+    }
+  }
+});
+
+test("the battle comes in the version the preview showed, on every device; an older app's \"base\" becomes a version", () => {
+  for (const boss of raidTurns()) for (const look of V.versionsOf(boss)) {
+    const host = battle({ boss, look, seed: 77, variants: true }), guest = battle({ boss, look, seed: 77, variants: true });
+    assert.equal(CB.view(host, "p0").raid.look, look);
+    CB.applySnapshot(guest, JSON.parse(JSON.stringify(CB.snapshot(host))), "p1");
+    assert.equal(CB.view(guest, "p1").raid.look, look);
+    for (const old of ["base", undefined, null, 7, "__proto__", "../../etc"]) { // (a host on an app from before this)
+      CB.applySnapshot(guest, { ...JSON.parse(JSON.stringify(CB.snapshot(host))), look: old }, "p1");
+      assert.equal(CB.view(guest, "p1").raid.look, look, `${old}`);
+    }
+    assert.ok(V.isVersion(boss, battle({ boss, look: "base", seed: 5, variants: true }).look), "asked for the normal one: a version all the same");
+  }
+});
+
+test("every version has its four pictures, and the raid screens use no picture of the normal boss", () => {
+  for (const boss of Object.keys(V.LOOKS)) for (const look of V.versionsOf(boss)) {
+    assert.equal(V.raidSheets(boss, look).length, 4);
+    assert.ok(V.versionName(boss, look), `${boss}/${look} has a name`);
+    for (const f of V.raidSheets(boss, look)) {
+      const png = readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url));
+      assert.equal(png.readUInt32BE(16) % png.readUInt32BE(20), 0, `${f}: square frames side by side`);
+      if (f.endsWith("idle.png")) assert.equal(png.readUInt32BE(16) / png.readUInt32BE(20), 4, `${f}: four frames, as app.css .boss-version plays them`);
+    }
+  }
+  assert.deepEqual(V.raidSheets("marid", "base"), []);
+  const src = (f) => readFileSync(new URL(`../../web/js/game/${f}`, import.meta.url), "utf8");
+  for (const f of ["raid-ui.js", "gamemenus.js", "battle-ui.js", "raidpic.js"]) assert.ok(!/boss\/[^"`']*_idle\.png/.test(src(f)), `${f} shows no normal boss`);
+  assert.match(src("raid-ui.js"), /battle\(raid, vocab, versionOf\(raid\.boss\)\)/, "the battle gets the version the gathering showed");
+  assert.match(src("raid-ui.js"), /look: raidVersion\(bossId\)/, "and the practice the Raid block's");
+  assert.match(src("livebattle-ui.js"), /if \(RAID && !ADV\) return null;/, "in a raid, its version or nothing");
 });
 
 const run = (b, s) => { const ev = []; for (let t = 0; t < s; t += 0.05) ev.push(...CB.step(b, 0.05)); return ev; };

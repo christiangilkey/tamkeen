@@ -5,8 +5,8 @@
 import { h } from "../app.js";
 import { t } from "../i18n.js";
 import { openModal } from "../components/modal.js";
-import { fitWidth } from "../review/fitword.js";
 import { loadImage } from "./render.js";
+import { bossPicture } from "./raidpic.js";
 import { drawCorners, generateMap, PROPS, SHEETS, DECALS, TILE } from "./battlemap.js";
 import { fmt } from "./screenparts.js";
 
@@ -153,7 +153,7 @@ export function raidGathering({ read, bossOf, creature, left, start, gatherS, ma
     const scene = h(`<div class="gm-scene gm-raid-scene"><span class="gm-shade"></span><span class="gm-boss-shadow"></span><span class="gm-boss${still() ? " still" : ""}" role="img"></span><ul class="gm-players"></ul></div>`);
     scene.prepend(arena(256, 256, { x: 4, y: 4 }));
     const pic = scene.querySelector(".gm-boss");
-    pic.style.backgroundImage = `url("${ART}boss/${raid.boss}_idle.png")`;
+    bossPicture(pic, raid.boss, boss.version); // (the version you will fight, never the normal boss)
     pic.setAttribute("aria-label", boss.name);
     const slots = Array.from({ length: max }, () => h(`<li><span class="gm-who"></span><span class="gm-name" dir="auto"></span></li>`));
     scene.querySelector(".gm-players").append(...slots);
@@ -170,7 +170,6 @@ export function raidGathering({ read, bossOf, creature, left, start, gatherS, ma
     const title = titleInto(m, scene);
     title.textContent = boss.name;
     m.body.replaceChildren(scene, move, time, buttons);
-    fitted(title, () => fitWidth(title));
     parts = { slots, time, go, shown: slots.map(() => undefined) };
     if (!tick) tick = setInterval(paintTime, 1000); // (the clock runs between two looks at the server)
   };
@@ -275,8 +274,7 @@ export function wordsScene(m, pic) {
   const el = h(`<div class="gm-scene gm-words-scene"><span class="gm-shade"></span><img class="gm-pad" src="${ART}battle/pad_player.png" alt="" width="192" height="48"><span class="gm-ready"></span><div class="gm-count" aria-live="polite"><b></b><span></span><em></em></div></div>`);
   el.prepend(arena(256, 128, { x: 26, y: 12 }));
   el.querySelector(".gm-ready").append(pic || h(`<img class="gm-hidden" src="${ART}hall/champion_hidden.png" alt="" width="96" height="96">`));
-  const title = titleInto(m, el);
-  if (title) fitted(title, () => fitWidth(title));
+  titleInto(m, el);
   const [n, unit, strength] = el.querySelector(".gm-count").children;
   return { el, set(count, power) {
     n.textContent = fmt(count);

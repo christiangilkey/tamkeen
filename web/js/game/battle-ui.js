@@ -45,7 +45,8 @@ import { rankedBlock, startRankedBattle } from "./ranked-ui.js";
 import { block, details, fact, fmt, row, switcher, tile } from "./screenparts.js";
 import { battleGate, nextGym, rentalLeft, teamOf, teamSlots, toggleRental, wildSetup, wordChoice } from "./battlescreen.js";
 import { GYM_COUNT, LEADERS, gymProgress } from "./gyms.js";
-import { raidBossName, raidBossOfDay } from "./raid.js";
+import { raidBossName, raidBossOfDay, raidVersion } from "./raid.js";
+import { bossPicture } from "./raidpic.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const MODE_NAME = { last100: `Last ${LAST_WORDS} words`, unlimited: "All-time", due: "Flashcards due", folder: "A folder" };
@@ -549,7 +550,7 @@ function kindsBlock(game, show) {
   if (feature("raid_live")) {
     const boss = raidBossOfDay(new Date());
     const pic = h(`<span class="bt-kind-art bt-kind-boss"></span>`);
-    pic.style.backgroundImage = `url(${ART}boss/${boss}_idle.png)`;
+    bossPicture(pic, boss, raidVersion(boss)); // (as it will be fought)
     add("raid", pic, "Raid boss", t("Today: {0}", t(raidBossName(boss))));
   }
   if (feature("ranked")) add("ranked", icon("trophy", 40), "Ranked", t("Live against another player"));

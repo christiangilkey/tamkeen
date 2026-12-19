@@ -19,11 +19,12 @@ export const raidMap = (seed) => generateMap(seed >>> 0);
  *   transport partylive.realtimeLink(client, raid.raid), or a stand-in
  *   report(said)  raidsync.report(raid, said); won(result): called once if the raid was won (the week's reward)
  */
-export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, transport, report = async () => null, now, rand, makeMap = raidMap, online, variants = false, focus = false }) {
+export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, transport, report = async () => null, now, rand, makeMap = raidMap, online, variants = false, look = null, focus = false }) {
   const link = partyLink({
     me, host: raid.opener, members: raid.members.map((m) => ({ id: m.id, username: m.username })), kind: "raid", seed: raid.seed,
-    team, cards, v2, transport, engine: CB, makeMap, battleOpts: { boss: raid.boss, lang, variants, focus }, // (focus: prototype pve_focus, the host's decides who the boss turns to)
-    // (variants: the host's raid_variants decides; the guests take its mood and colours from its picture)
+    team, cards, v2, transport, engine: CB, makeMap, battleOpts: { boss: raid.boss, lang, variants, look, focus }, // (focus: prototype pve_focus, the host's decides who the boss turns to)
+    // (variants: the host's raid_variants decides; the guests take its mood from its picture. look: the version everyone
+    // was shown before the battle, raid.js raidVersion)
     rejoinS: REJOIN_S, report, // (lang: whoever hosts writes The Lost Word in their own script)
     ...(now ? { now } : {}), ...(rand ? { rand } : {}), ...(online ? { online } : {}),
   });
@@ -100,7 +101,7 @@ export function raidNet({ raid, me, team, cards = 0, v2 = false, lang = null, tr
  * owner can try a raid without gathering anyone). No server and no network; the same screen, the same rules. Nothing
  * is reported, and it never gives the week's reward (only battle XP for right answers, as any battle).
  */
-export function practiceNet({ boss, team, cards = 0, v2 = false, lang = null, allies = [], makeMap = raidMap, seed = (Math.random() * 2 ** 32) >>> 0, variants = false, focus = false }) {
+export function practiceNet({ boss, team, cards = 0, v2 = false, lang = null, allies = [], makeMap = raidMap, seed = (Math.random() * 2 ** 32) >>> 0, variants = false, look = null, focus = false }) {
   const me = "me";
   let crowd = null;
   const forMe = (events) => (events || []).filter((e) => !e.player || e.player === me || e.player === "boss" || ["left", "back", "down", "stone-lit", "copy-fake"].includes(e.kind));
@@ -110,7 +111,7 @@ export function practiceNet({ boss, team, cards = 0, v2 = false, lang = null, al
     get battle() { return crowd; },
     start({ ask = null } = {}) {
       crowd = CB.newCrowdBattle({ players: [{ id: me, username: "", team, cards, v2 }, ...allies.map((a, i) => ({ id: `ally${i}`, username: a.username, team: a.team, cards: a.cards || cards, auto: true }))],
-        map: makeMap(seed), seed, boss, me, ask, v2, lang, variants, focus, autoAnswer: { right: 0.75, delay: 2.2 } });
+        map: makeMap(seed), seed, boss, me, ask, v2, lang, variants, look, focus, autoAnswer: { right: 0.75, delay: 2.2 } });
       const p = crowd.byId.get(me), inst = p.inst;
       return {
         raid: true, mode: "raid", hints: 0, get aiming() { return inst.aiming; },

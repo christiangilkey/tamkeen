@@ -2,13 +2,15 @@
 // multiplayer mode: "I want raid bosses to be markedly different from the bosses in Adventure mode. Not entirely
 // different, but maybe some colour swaps, some attack differences, some new mechanics, and maybe some variety in
 // effects so the same boss isn't the same every single time it pops up"). His picks, raid decisions 1-7:
-//   1-4  every colour version of the Marid, the Ifrit, the Si'lat and the Nasnas, one at random each raid, today's
-//        colours among them ("give them all the alternative colors to make it more interesting and random")
+//   1-4  every colour version of the Marid, the Ifrit, the Si'lat and the Nasnas ("give them all the alternative colors
+//        to make it more interesting and random"). Since 2026-12-19 never the normal one ("I don't want to ever see a
+//        normal boss as a raid boss now"), and the one you will fight shows before the raid: one version for each of
+//        the boss's days (raid.js raidVersion)
 //   5 A  each boss its own trick at half health (The Forgetting keeps the word stones)
 //   6 A  a new random mood every raid, about one raid in six none
 //   7 B  Adventure's attack effects in each boss's raid colours
-// Both the colour version and the mood come from the raid's seed (the server's, the same on every device), and the host
-// sends them in its picture as well (crowdbattle.js snapshot). Nothing here changes a reward.
+// The mood comes from the raid's seed (the server's, the same on every device), and the host sends both in its picture
+// as well (crowdbattle.js snapshot). Nothing here changes a reward.
 //
 // The Adventure guardians share the raid bosses' drawings, moves and colours (raid.js BOSS_MOVES, BOSS_LOOK, the
 // pictures in game-art/boss/<id>/), so everything raid-only is new: new files, new keys, new move ids (agreed with the
@@ -27,9 +29,10 @@ export const MOOD_IDS = Object.keys(MOODS);
 /** About one raid in six has no mood (decision 6 A). */
 export const CALM_SHARE = 1 / 6;
 
-/** The colour versions each boss can come in (decisions 1-4: all of them), besides today's ("base"). The drawings are
- * the asset chat's: game-art/boss/<id>/<look>/{idle,attack,hit,faint}.png, the same frames as today's. Until a version's
- * drawing is in, the boss shows in today's colours. `swap`: the colour changes shown to the owner (picture 1-4), the
+/** The versions each raid boss comes in (decisions 1-4: all of them); the normal one ("base") is Adventure's guardian
+ * only. The drawings are the asset chat's: game-art/boss/<id>/<look>/{idle,attack,hit,faint}.png, the same frames as
+ * the normal ones. A boss with none here has no turn as a raid boss (raid.js raidTurns), so add a version only once its
+ * four pictures are in. `swap`: the colour changes shown to the owner (picture 1-4), the
  * brief for the drawings. */
 export const LOOKS = {
   marid: {
@@ -77,13 +80,21 @@ export function moodFor(seed) {
   if (r < CALM_SHARE) return null;
   return MOOD_IDS[Math.min(MOOD_IDS.length - 1, Math.floor(((r - CALM_SHARE) / (1 - CALM_SHARE)) * MOOD_IDS.length))];
 }
-/** This raid's colour version of `boss` (decisions 1-4): "base" (today's) or one of LOOKS[boss], all equally likely. */
+const has = (o, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k);
+/** The versions `boss` can come in as a raid boss: never "base". */
+export const versionsOf = (boss) => (has(LOOKS, boss) ? Object.keys(LOOKS[boss]) : []);
+/** Is `look` one of them? ("base" isn't.) */
+export const isVersion = (boss, look) => versionsOf(boss).includes(look);
+/** A version's name to show ("Sea-glass"), or "". */
+export const versionName = (boss, look) => (isVersion(boss, look) ? LOOKS[boss][look].name : "");
+/** A version's four pictures (game-art), or none for a boss in no version. */
+export const raidSheets = (boss, look) => (isVersion(boss, look) ? ["idle", "attack", "hit", "faint"].map((a) => `boss/${boss}/${look}/${a}.png`) : []);
+/** A version from the raid's seed, for a raid that wasn't given one; "base" only for a boss that has none. */
 export function lookFor(boss, seed) {
-  const list = ["base", ...Object.keys(LOOKS[boss] || {})];
-  return list[Math.min(list.length - 1, Math.floor(seeded(seed, 0x6c6f6f6b) * list.length))];
+  const list = versionsOf(boss);
+  return list.length ? list[Math.min(list.length - 1, Math.floor(seeded(seed, 0x6c6f6f6b) * list.length))] : "base";
 }
 export const isMood = (id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(MOODS, id);
-export const isLook = (boss, look) => look === "base" || !!(LOOKS[boss] && typeof look === "string" && Object.prototype.hasOwnProperty.call(LOOKS[boss], look));
 
 /** Each boss's own trick at half health (decision 5 A): The Forgetting keeps the word stones; for the other four, the
  * players answer word cards together, each in its own way. With the prototype off, every boss has the word stones.

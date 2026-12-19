@@ -90,3 +90,6 @@ Sort: {0}
 # game/gamemenus.js: Game words, "54 words", the number and its word apart
 word
 words
+# game/raidvariants.js: two versions of the raid bosses
+Sea-glass
+White-hot

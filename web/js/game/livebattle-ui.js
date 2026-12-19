@@ -13,7 +13,7 @@ import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
 import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
 import { BOSS_FX, BOSS_LOOK, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, STONE_R, bossMove, isBossMove, lookOf, moveBoss, raidBossName } from "./raid.js";
-import { MOODS, TRICK_TEXT, lookColours } from "./raidvariants.js";
+import { MOODS, TRICK_TEXT, lookColours, raidSheets } from "./raidvariants.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
@@ -347,6 +347,8 @@ export function runLiveBattle(setup, vocab) {
   want("ui/digits.png");
   const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want, bossFrame }) : null; // (Adventure's own pictures)
   const AIR = ADV ? airDrawer({ ctx, want, map }) : null; // (each area's air: spray, embers, rain, mist ...; advair-draw.js)
+  // (a raid boss's version, all four pictures: waited for with the arena, so it never comes in as anything else)
+  if (RAID && !ADV) { const first = viewNow(); for (const file of raidSheets(first.foe.id, first.raid && first.raid.look)) want(file); }
   // The arena shows, and the battle starts, only once its ground, props and roofs are all in (render.js sceneGate; the
   // owner, 2026-11-30: scenes "sometimes load in very slowly"), or after HOLD_MS on a network that has gone. A battle
   // against a person on another device runs on regardless (the two must stay in step); only its picture waits.
@@ -1195,17 +1197,19 @@ export function runLiveBattle(setup, vocab) {
 
   // ----- a raid: the boss, the other players' creatures, the danger zones -----
   /** The boss's picture now: its own animations when drawn (game-art/boss/<id>/<anim>.png, frames side by side), else
-   * the older single pictures (<id>_idle.png, two frames; _hurt; _down). */
+   * the older single pictures (<id>_idle.png, two frames; _hurt; _down). A raid's comes in its version only (the owner,
+   * 2026-12-19: "I never want to see like a normal boss"): null until that is in, and a plain dark shape stands there. */
   function bossFrame(bv, now) {
     const id = bv.id;
     const anim = bv.fainted || (bv.act && bv.act.kind === "faint") ? "faint" : bv.hurt ? "hit" : bv.act && bv.act.kind === "attack" ? "attack" : "idle";
-    const look = RAID && v.raid && v.raid.look && v.raid.look !== "base" ? v.raid.look : null; // (raid_variants: this raid's colour version)
-    const own = (look && want(`boss/${id}/${look}/${anim}.png`)) || want(`boss/${id}/${anim}.png`);
+    const dir = RAID && !ADV ? `boss/${id}/${v.raid && v.raid.look}` : `boss/${id}`;
+    const own = RAID && !ADV && !raidSheets(id, v.raid && v.raid.look).length ? null : want(`${dir}/${anim}.png`) || (RAID && !ADV && want(`${dir}/idle.png`));
     if (own) {
       const n = Math.max(1, Math.round(own.width / own.height));
       const i = anim === "idle" ? Math.floor(now / 180) % n : Math.min(n - 1, Math.floor((bv.act ? bv.act.t : anim === "faint" ? 1 : 0.5) * n)); // (down: its last faint frame)
       return { img: own, sx: i * own.height, size: own.height };
     }
+    if (RAID && !ADV) return null;
     const old = anim === "faint" ? want(`boss/${id}_down.png`) : anim === "hit" ? want(`boss/${id}_hurt.png`) : want(`boss/${id}_idle.png`);
     if (!old) return null;
     const n = Math.max(1, Math.round(old.width / old.height));
@@ -1231,8 +1235,16 @@ export function runLiveBattle(setup, vocab) {
       ctx.stroke();
       ctx.restore();
     }
-    if (!fr) return;
-    const lunge = bv.act && bv.act.kind === "attack" && !want(`boss/${bv.id}/attack.png`) ? Math.sin(Math.min(1, bv.act.t) * Math.PI) * 6 : 0; // (until its attack is drawn)
+    if (!fr) {
+      if (RAID && !ADV) { // its version isn't in yet (a slow network): a shape in the dark, never another boss
+        ctx.fillStyle = "rgba(20, 10, 38, .7)";
+        ctx.beginPath();
+        ctx.ellipse(x, y - 28, 24, 30, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return;
+    }
+    const lunge = bv.act && bv.act.kind === "attack" && !(RAID && !ADV) && !want(`boss/${bv.id}/attack.png`) ? Math.sin(Math.min(1, bv.act.t) * Math.PI) * 6 : 0; // (until its attack is drawn)
     const bob = bv.fainted ? 0 : Math.round(Math.sin(now / 420) * 1.5);
     ctx.save();
     ctx.translate(x, y - lunge + bob);
@@ -2157,8 +2169,12 @@ export function runLiveBattle(setup, vocab) {
     panel.querySelector(".lbq-why").textContent = quiz.stone ? t("Answer right to light it.") : attacker === "me" ? t("Answer right to hit.") : RAID ? t("Answer right to take half the damage.") : t("Answer right first to take half the damage.");
     const pic = panel.querySelector(".lbq-pic");
     if (RAID && attacker === "foe") { // the boss, from its own picture
-      const fr = bossFrame(fighterNow, performance.now());
-      if (fr) { const g = pic.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, 0, 0, FRAME, FRAME); }
+      const drawIt = (tries) => {
+        const fr = bossFrame(fighterNow, performance.now());
+        if (fr) { const g = pic.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, 0, 0, FRAME, FRAME); }
+        else if (tries) setTimeout(() => { if (pic.isConnected) drawIt(tries - 1); }, 250); // (not in yet)
+      };
+      drawIt(20);
     } else if (fighterNow && fighterNow.look) composeCreature(fighterNow.look, { eyes: "open", mouth: attacker === "me" ? "smile" : "open" }).then((frame) => {
       if (!frame || !pic.isConnected) return;
       const ctx = pic.getContext("2d");

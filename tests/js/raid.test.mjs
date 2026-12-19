@@ -7,6 +7,7 @@ import * as R from "../../web/js/game/raid.js";
 import { BOSSES, MOVES, SHOP_MOVES } from "../../web/js/game/data.js";
 import { GIFT_MOVES } from "../../web/js/game/gifts.js";
 import { cleanTeam, isMove } from "../../web/js/game/remote.js";
+import { versionsOf } from "../../web/js/game/raidvariants.js";
 
 test("The Forgetting and the four mythology bosses kept take turns, each with four moves of its own (pictures 33 A, 47)", () => {
   assert.deepEqual(Object.keys(R.RAID_BOSSES), R.RAID_TURNS, "they take turns in this order (picture 33 A)");
@@ -16,16 +17,19 @@ test("The Forgetting and the four mythology bosses kept take turns, each with fo
   assert.deepEqual([R.RAID_BOSSES.marid.element, R.RAID_BOSSES.ifrit.element], ["spark", "ember"], "the Word Jar's and the Snuffer's elements (picture 47)");
   assert.equal(R.RAID_BOSSES.forgetting.element, "dusk", "always dusk (the owner's pick)");
   assert.deepEqual([...R.RAID_BOSSES.forgetting.moves, R.RAID_BOSSES.forgetting.rage], ["babble_wave", "garble_rain", "fog_bank", "oblivion"]);
-  { // all approved: one a week in turn
-    const n = R.RAID_TURNS.length;
+  const turns = R.raidTurns(); // (The Forgetting has no turn until it has versions of its own: the owner, 2026-12-19)
+  assert.deepEqual(turns, R.RAID_TURNS.filter((id) => versionsOf(id).length));
+  assert.ok(turns.length >= 4);
+  { // one a week in turn
+    const n = turns.length;
     const seen = Array.from({ length: n + 1 }, (_, k) => R.raidBossFor(new Date(Date.UTC(2027, 0, 4 + 7 * k))));
-    assert.deepEqual(new Set(seen.slice(0, n)).size, n, "five weeks, five bosses");
+    assert.deepEqual(new Set(seen.slice(0, n)).size, n, "as many weeks, as many bosses");
     assert.equal(seen[n], seen[0], "then round again");
   }
   const saved = Object.fromEntries(Object.entries(R.RAID_BOSSES).map(([id, b]) => [id, b.ready]));
-  try { // a boss not approved: The Forgetting takes its week
-    for (const [id, b] of Object.entries(R.RAID_BOSSES)) b.ready = id === "forgetting";
-    for (const d of ["2026-12-01", "2027-03-15", "2027-08-30"]) assert.equal(R.raidBossFor(new Date(d)), "forgetting");
+  try { // a boss not approved never comes up
+    for (const [id, b] of Object.entries(R.RAID_BOSSES)) b.ready = id === "marid";
+    for (const d of ["2026-12-01", "2027-03-15", "2027-08-30"]) assert.equal(R.raidBossFor(new Date(d)), "marid");
   } finally { for (const [id, r] of Object.entries(saved)) R.RAID_BOSSES[id].ready = r; }
   for (const [id, b] of Object.entries(R.RAID_BOSSES)) {
     assert.equal(b.moves.length, 3, id);
@@ -38,28 +42,28 @@ test("daily raid bosses (prototype raid_daily, the owner's picks 3 A and 4 A): a
   const day = (y, m, d, hour = 12) => new Date(y, m, d, hour); // (the player's own days, as raidBossOfDay counts them)
   const saved = Object.fromEntries(Object.entries(R.RAID_BOSSES).map(([id, b]) => [id, b.ready]));
   try {
-    for (const [id, b] of Object.entries(R.RAID_BOSSES)) b.ready = id === "forgetting"; // only The Forgetting approved
-    for (let k = 0; k < 10; k++) assert.equal(R.raidBossOfDay(day(2026, 11, 10 + k)), "forgetting", "only The Forgetting is approved: it every day");
+    for (const [id, b] of Object.entries(R.RAID_BOSSES)) b.ready = id === "marid"; // only the Marid approved
+    for (let k = 0; k < 10; k++) assert.equal(R.raidBossOfDay(day(2026, 11, 10 + k)), "marid", "only the Marid is approved: it every day");
     R.RAID_BOSSES.ifrit.ready = true; // one more approved: the two take turns, a day each
     const two = Array.from({ length: 6 }, (_, k) => R.raidBossOfDay(day(2027, 0, 4 + k)));
-    assert.deepEqual(new Set(two), new Set(["forgetting", "ifrit"]));
+    assert.deepEqual(new Set(two), new Set(["marid", "ifrit"]));
     for (let k = 1; k < two.length; k++) assert.notEqual(two[k], two[k - 1], "a different boss each day");
-    assert.ok(!two.includes("marid"), "a boss not approved never comes up");
+    assert.ok(!two.includes("silat"), "a boss not approved never comes up");
     for (const b of Object.values(R.RAID_BOSSES)) b.ready = true; // all approved: each the same share, in turn
-    const n = R.RAID_TURNS.length;
+    const n = R.raidTurns().length;
     const seen = Array.from({ length: 4 * n }, (_, k) => R.raidBossOfDay(day(2027, 0, 4 + k)));
-    for (const id of R.RAID_TURNS) assert.equal(seen.filter((x) => x === id).length, 4, `${id}: four days in twenty`);
-    assert.deepEqual(seen.slice(0, n).sort(), [...R.RAID_TURNS].sort(), "five days, five bosses");
+    for (const id of R.raidTurns()) assert.equal(seen.filter((x) => x === id).length, 4, `${id}: four days in ${4 * n}`);
+    assert.deepEqual(seen.slice(0, n).sort(), [...R.raidTurns()].sort(), "as many days, as many bosses");
     assert.equal(R.raidBossOfDay(day(2027, 0, 4, 0)), R.raidBossOfDay(day(2027, 0, 4, 23)), "the same boss all day");
     assert.notEqual(R.raidBossOfDay(day(2027, 0, 4, 23)), R.raidBossOfDay(day(2027, 0, 5, 0)), "a new one at midnight");
   } finally { for (const [id, r] of Object.entries(saved)) R.RAID_BOSSES[id].ready = r; }
-  { // as approved (2026-12-10: all of them): the five take daily turns, in RAID_TURNS order, round again after five days
-    const n = R.RAID_TURNS.length;
+  { // as they are: daily turns, in RAID_TURNS order, then round again
+    const turns = R.raidTurns(), n = turns.length;
     const days = Array.from({ length: 2 * n }, (_, k) => R.raidBossOfDay(day(2027, 1, 1 + k)));
-    assert.deepEqual(new Set(days.slice(0, n)).size, n, "five days, five bosses");
-    assert.deepEqual(days.slice(n), days.slice(0, n), "then the same five again");
-    const at = R.RAID_TURNS.indexOf(days[0]);
-    assert.deepEqual(days.slice(0, n), [...R.RAID_TURNS.slice(at), ...R.RAID_TURNS.slice(0, at)], "in RAID_TURNS order");
+    assert.deepEqual(new Set(days.slice(0, n)).size, n, "as many days, as many bosses");
+    assert.deepEqual(days.slice(n), days.slice(0, n), "then the same again");
+    const at = turns.indexOf(days[0]);
+    assert.deepEqual(days.slice(0, n), [...turns.slice(at), ...turns.slice(0, at)], "in RAID_TURNS order");
   }
   const ui = readFileSync(new URL("../../web/js/game/raid-ui.js", import.meta.url), "utf8");
   assert.match(ui, /const daily = \(\) => feature\("raid_daily"\);/);
