@@ -508,16 +508,37 @@ test("each secret is placed in the real engine, and opens onto a satchel of 1 re
   }
 });
 
-import { hazardDrawer as HZD } from "../../web/js/game/advhazards-draw.js";
-test("the tide's foam is turned to face the land on each dry side of a flooded tile", () => {
-  const angles = [];
+import { hazardDrawer as HZD, floodCells, foamRim } from "../../web/js/game/advhazards-draw.js";
+test("high tide is drawn as real water: whole tiles and corner pieces, never see-through squares over the beach", () => {
+  const map = dressed("shore", 11), h = HZ.newHazard("shore", map, AR.seeded(11)), t = h.parts.tide;
+  t.state = "flood";
+  let drawn = 0, filled = 0;
   const ctx = new Proxy({ canvas: { width: 480, height: 300 } }, {
-    get: (o, k) => (k in o ? o[k] : k === "rotate" ? (a) => angles.push(Math.round((a * 180) / Math.PI)) : () => ({ addColorStop() {} })),
+    get: (o, k) => (k in o ? o[k] : k === "drawImage" ? () => drawn++ : k === "fillRect" ? () => filled++ : k === "getTransform" ? () => null : () => ({ addColorStop() {} })),
     set: (o, k, v) => { o[k] = v; return true; },
   });
-  const hz = HZD({ ctx, want: (f) => (/tide_foam/.test(f) ? { width: 64, height: 16 } : null) });
-  hz.ground({ tide: { state: "flood", low: [4], up: 0 }, cols: 3, cues: [] }, 1000); // (one tile, land all round)
-  assert.deepEqual(angles.sort((a, b) => a - b), [-90, 0, 90, 180]);
+  const hz = HZD({ ctx, want: () => ({ width: 256, height: 64 }) }), before = [...map.tiles];
+  hz.ground({ ...HZ.hazardView(h), cues: [] }, 1000);
+  assert.ok(drawn >= floodCells(map, t.low).length, "every cell of the tide drawn");
+  assert.equal(filled, 0, "no plain squares");
+  assert.deepEqual(map.tiles, before, "the map itself (what you walk on) never changes");
+});
+
+test("the tide's foam follows the water's outline round its corners, and only there", () => {
+  // a made-up edge sheet: each piece's water is its corners' quarters; and a foam picture whose rows hold their number
+  const edge = { width: 64, data: new Uint8ClampedArray(64 * 64 * 4) }, foam = { width: 32, data: new Uint8ClampedArray(32 * 16 * 4) };
+  const wet = (m, x, y) => !!(m & (1 << ((y > 7 ? 2 : 0) + (x > 7 ? 1 : 0))));
+  for (let m = 0; m < 16; m++) for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (wet(m, x, y)) edge.data[((Math.floor(m / 4) * 16 + y) * 64 + (m % 4) * 16 + x) * 4 + 3] = 255;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 32; x++) { foam.data[(y * 32 + x) * 4] = y + 1; foam.data[(y * 32 + x) * 4 + 3] = 255; }
+  const r = foamRim(edge, foam), at = (f, m, x, y) => r.data[((Math.floor(m / 4) * 16 + y) * r.width + f * 64 + (m % 4) * 16 + x) * 4];
+  assert.equal(r.width, 128);
+  assert.equal(at(1, 3, 5, 7), 1, "a straight edge: the foam's first row along it");
+  assert.equal(at(1, 3, 5, 4), 4, "its fourth row four pixels in");
+  assert.equal(at(1, 1, 7, 2), 1, "an outer corner: along both its sides");
+  assert.equal(at(1, 1, 2, 7), 1);
+  assert.equal(at(1, 7, 7, 7), 1, "an inner corner: round the point too, no square end");
+  for (let m = 0; m < 16; m++) for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (!wet(m, x, y)) assert.equal(at(1, m, x, y), 0, `piece ${m}: none on the dry side`);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) assert.equal(at(1, 15, x, y), 0, "none in open water");
 });
 
 test("Lantern bay's sand mounds: walking onto one digs it open on a few of this run's letters, and nothing else", () => {
@@ -725,13 +746,13 @@ test("Lantern bay: wet sand and the tide only along the open sea (an inland pool
     const h = HZ.newHazard("shore", map, AR.seeded(seed));
     const tide = h.parts.tide;
     for (const i of tide.low) assert.ok(nearSea(i, 9), `${seed}: the tide rises from the open sea only`);
-    for (const [i, dx, dy] of tide.foam) {
-      const x = i % cols + dx, y = Math.floor(i / cols) + dy, j = y * cols + x;
-      assert.ok(x >= 0 && y >= 0 && x < cols && y < rows, `${seed}: no foam along the map's edge`);
-      assert.ok(!tide.low.has(j), "foam on the tide's border");
-      assert.ok(!/deep_water|shallows|kelp_bed|rock_pool|pool/.test(tiles[j]), `${seed}: no foam facing the water (${tiles[j]})`);
+    // its foam: on the drawn water's edge only (rim 15: none), so never where it faces the sea or at the map's border
+    const cells = floodCells(map, tide.low);
+    for (const { cx, cy, rim } of cells) {
+      const at = [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]].map(([x, y]) => Math.max(0, Math.min(rows - 1, y)) * cols + Math.max(0, Math.min(cols - 1, x)));
+      at.forEach((i, k) => { if (tide.low.has(i) || W(map.tiles[i])) assert.ok(rim & (1 << k), `${seed}: no foam facing the water (${map.tiles[i]} at ${cx},${cy})`); });
     }
-    assert.ok(tide.foam.length > 10, `${seed}: foam along the dry side`);
+    assert.ok(cells.filter((c) => c.rim !== 15).length > 10, `${seed}: foam along the dry side`);
   }
   assert.ok(pools > 0, "the maps tried have inland pools to keep plain");
 });

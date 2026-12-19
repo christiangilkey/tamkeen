@@ -5,7 +5,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as B from "../../web/js/game/battlemap.js";
 import * as AR from "../../web/js/game/advareas.js";
-import { KIND, BACK, PAIRS, joinCell, unkinded } from "../../web/js/game/groundjoin.js";
+import * as HZ from "../../web/js/game/advhazards.js";
+import { floodCells } from "../../web/js/game/advhazards-draw.js";
+import { KIND, BACK, PAIRS, SOLID, joinCell, unkinded } from "../../web/js/game/groundjoin.js";
 
 const MAPS = [];
 const maps = () => {
@@ -73,4 +75,51 @@ test("no map shows its base ground as a line between two grounds", { skip: !HOOK
     }
   }
   assert.deepEqual([...bad].map(([k, w]) => `${k} (${[...w].join(", ")})`), [], "pairs that still show the base between them");
+});
+
+test("a natural ground runs on under what is solid: no ring of sand round a rock in the sea, no gap at a wall or a cliff", { skip: !HOOKED && "waiting for battlemap.drawCorners to call joinCell" }, () => {
+  const bad = new Map();
+  let sides = 0, kept = 0;
+  for (const [where, map] of maps()) {
+    // lava that runs off a cliff, a pond up on one: on that map it keeps its own edge by every cliff, the same in each
+    // cell (over the cliff in one and under it in the next, there was a square step)
+    const lies = new Set();
+    map.tiles.forEach((id, i) => { const c = [...(map.under?.[i] || []), id]; c.forEach((s, k) => { if (SOLID.has(s)) for (const g of c.slice(k + 1)) lies.add(g + ">" + s); }); });
+    for (let cy = 0; cy <= map.rows; cy++) for (let cx = 0; cx <= map.cols; cx++) {
+      const L = B.drawCorners(map, cx, cy), chains = B.cornerChains(map, cx, cy);
+      const seen = (c) => c.filter((id) => id !== map.base && (SOLID.has(id) || KIND[id] === "ground")).pop() || null;
+      const top = chains.map(seen);
+      for (const [i, j] of [[0, 1], [2, 3], [0, 2], [1, 3]]) {
+        if (!top[i] || !top[j] || SOLID.has(top[i]) === SOLID.has(top[j])) continue;
+        const [g, w] = SOLID.has(top[i]) ? [top[j], top[i]] : [top[i], top[j]];
+        if (lies.has(g + ">" + w)) { kept++; continue; }
+        sides++;
+        const both = (1 << i) | (1 << j);
+        // (or the solid one covers both: a pond lying on a cliff)
+        if (L.some((l) => l.terrain !== map.base && (SOLID.has(l.terrain) || KIND[l.terrain] === "ground") && (l.mask & both) === both)) continue;
+        const k = [top[i], top[j]].sort().join("|");
+        bad.set(k, (bad.get(k) || new Set()).add(where));
+      }
+    }
+  }
+  assert.ok(sides > 1000 && kept > 0, "the maps tried have such sides");
+  assert.deepEqual([...bad].map(([k, w]) => `${k} (${[...w].join(", ")})`), [], "pairs that still show the base between them");
+});
+
+test("high tide joins the sea with nothing dry between: no bank or sand where every corner is under water", () => {
+  const WET = new Set(["shallows", "deep_water", "kelp_bed", "rock_pool"]);
+  let cells = 0;
+  for (const seed of [1, 2, 3, 11, 12, 13]) {
+    const a = AR.AREAS.shore, map = AR.dressMap(B.generateMap(seed, { theme: a.theme, cols: a.cols, rows: a.rows }), "shore", AR.seeded(seed), B);
+    const low = HZ.newHazard("shore", map, AR.seeded(seed)).parts.tide.low;
+    for (const { cx, cy, layers, rim } of floodCells(map, low)) {
+      const at = corner(map, cx, cy).map(([x, y]) => y * map.cols + x);
+      at.forEach((i, k) => { if (low.has(i)) assert.ok(rim & (1 << k), `${seed} ${cx},${cy}: a low tile under water`); });
+      if (!at.every((i) => low.has(i) || WET.has(map.tiles[i]))) continue;
+      cells++;
+      assert.deepEqual([layers[0].terrain, layers[0].mask, rim], ["shallows", 15, 15], `${seed} ${cx},${cy}: water all over`);
+      for (const l of layers) assert.ok(WET.has(l.terrain), `${seed} ${cx},${cy}: ${l.terrain} in the water`);
+    }
+  }
+  assert.ok(cells > 500, "the tides tried meet the sea");
 });
