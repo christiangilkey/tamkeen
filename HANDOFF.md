@@ -721,6 +721,17 @@ used**, so the new default models have never answered a real lookup: press "Test
   with Arabic picked, the offer once the third box is answered.
 - Tests: 124 JS (`tests/js/wordlists.test.mjs` is new), 141 pytest.
 
+### The dictionaries' offer waits for the first round (2026-12-19)
+- The "Arabic word dictionaries" box came as soon as the language was chosen, over a new learner's first card or battle.
+  `lexicon/offertime.js` now holds it until something has been answered in that language (a card: `/reviews`; a battle, the
+  pond, the farm: the game's `review` record) and the learner is back on an ordinary screen (`ordinaryScreen`,
+  `components/ordinary.js`: no review, game, popup, player or typing). Any new full-screen game or review belongs in its
+  `BUSY` list. A tapped word fetches the dictionaries by itself (define-service.js); if that fails, the box comes as soon as
+  the word's popup closes (`view.missing`, seen.js `noteTapped`); buttons that ask for them still show the box at once. The
+  same for every language with tables, though all but Arabic download quietly and so hardly ever show it. A "not now" is
+  still for good. The game hands its record over (`gameRecord`): seen.js must not import game.js, as the browser
+  extension's build follows every import and would take the whole game.
+
 ### Onboarding v2: three lines, a one-question start, a map that fits (prototypes `first_lines`, `quick_start`, `map_fit`, 2026-12-01; side chat "Tamkeen onboarding review for new users")
 - The owner (2026-12-01): many users leave during onboarding and "a common consensus is that it's overwhelming"; instead
   of "flooding them with boxes on sections showing them what things do", "3 lines": Vocab "Manage words here", Content
@@ -731,12 +742,12 @@ used**, so the new default models have never answered a real lookup: press "Test
 - **`first_lines`** (`web/js/components/firstlines.js`). His word on the first try: "I don't like how it blacks out the
   background and says tap here to start ... instead maybe it should be animated, automatic and temporary (like 4
   seconds)". So nothing dims and nothing takes a tap. The first time the Games screen (#/) shows on a device
-  (localStorage `tamkeenFirstLines`), once no popup is up (`POPUPS`, which includes the day's stamp `.st-join`),
-  three lines draw themselves toward the Games, Content and Vocab tabs, 150 ms apart (`STAGGER`), and their labels
-  fade in as small floating notes. After `STAY` (4 s) it all fades out. If a popup opens meanwhile, they close and
-  come back for their full time once it has gone. They step one row away from the bar each, so no line crosses a
-  label, and they mirror right to left. Styles `.first-lines` / `.fl-*` in app.css; reduced motion shows them
-  without animating.
+  (localStorage `tamkeenFirstLines`), once nothing else has the screen (`busyScreen`, components/ordinary.js), the three
+  labels show one after the other, `EACH` 1.5 s, and fade out. If a popup or a game opens meanwhile, they close and come
+  back for their full time once it has gone.
+  - 2026-12-19 (the owner: they covered the game tiles): nothing of the page is under them now. With the bottom tabs each
+    shows in the bar itself, under its tab's icon, in the place of the tabs' names (`body.fl-tabs`), with the teal line over
+    that tab. Under the computer's top bar they are small notes in the page's top margin (`.under`). Mirrored right to left.
   - With it on, Games, Content, Vocab and Friends don't open their guides by themselves (`tour.js` `QUIET_START`); the
     "?" still shows each. Settings' "Show the guides again" (`resetTours`) shows the lines and tips again.
   - Two one-line tips at the moment of need (pick 5 "C"), each once per device (`firsttips.js`, localStorage

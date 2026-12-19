@@ -294,6 +294,7 @@ const SHARED = [
   "js/components/troubleshoot.js",
   "js/components/tour.js",
   "js/components/firstlines.js", // (three lines on the first visit)
+  "js/components/ordinary.js", // (an ordinary screen, or the middle of a game or review?)
   "js/components/firsttips.js", // (one-line tips at the moment of need)
   "js/components/knowsome.js", // (Already know some, on the Words page)
   "js/components/modeloffer.js", // (the speech model on the computer, offered when first needed)
