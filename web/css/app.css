@@ -279,6 +279,7 @@
   html.sq-js *, html.sq-js ::before, html.sq-js ::after { corner-shape: round; } /* (trying the fallback in Chrome) */
 }
 html, body { height: 100%; }
+html { touch-action: pan-x pan-y; } /* fingers scroll, they don't zoom the whole app (js/nozoom.js) */
 body {
   margin: 0;
   background: var(--paper);
@@ -1559,6 +1560,7 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .loot.tight:not(.small) .loot-tile { width: 40px; height: 40px; }
 .loot.small.tight .loot-text { font-size: var(--fs-12); }
 .loot.brief .loot-also { display: none; }  /* (still too wide: the reward's own words alone, whole) */
+.loot.wrap .loot-text { white-space: normal; }  /* (and still: over two lines) */
 .loot.open .loot-words { display: block; animation: loot-words .2s ease-out both; }
 @keyframes loot-words { from { opacity: 0; transform: translateX(-6px); } }
 .loot-name { font-size: var(--fs-12); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--tier); }
@@ -1799,7 +1801,11 @@ canvas { -webkit-tap-highlight-color: transparent; }
    controller's buttons (X Y over A B), at the foot where thumbs are. A phone held sideways puts the moves beside
    the arena. The question and the end of the battle sit over it all. Plain solid surfaces. */
 .live-wrap { position: fixed; inset: 0; z-index: 70; background: var(--game-night-2); color: var(--game-on); display: flex; justify-content: center; overflow: hidden;
-  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* no flash or text selection where the finger goes */
+  -webkit-tap-highlight-color: transparent; } /* no flash where the finger goes */
+/* A finger held or dragged on a game screen marks no words and opens no phone menu (js/nozoom.js has the menu's part);
+   text boxes there are as anywhere. The owner, 2026-12-18. */
+.live-wrap, .battle-wrap, .habitat { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+:is(.live-wrap, .battle-wrap, .habitat) :is(input, textarea, [contenteditable="true"]) { -webkit-touch-callout: default; -webkit-user-select: text; user-select: text; }
 .lb { position: relative; width: min(1000px, 100%); height: 100%; box-sizing: border-box; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: var(--s-8); padding: max(var(--s-12), env(safe-area-inset-top)) var(--s-16) max(var(--s-12), env(safe-area-inset-bottom)); }
 .lb-top, .lb-side { width: 100%; }
@@ -5135,6 +5141,16 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .farmp-season { max-width: 100%; min-height: 20px; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--fs-12);
   font-weight: 600; text-align: start; cursor: pointer; }
 .farmp-season span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.farmp-season span[data-fit="1"] { font-family: var(--ui-font); }
+.farmp-season span[data-fit="2"] { font-family: var(--ui-font); letter-spacing: -.03em; }
+/* On a phone, two rows (farmpage.js fitTop): the title and the season whole, then the chips, the glow's taking what
+   room is left. On a phone on its side, one row: the season on two lines in place of the word "Farm". */
+.farmp-top.two { flex-wrap: wrap; row-gap: var(--s-4); }
+.farmp-top.two .farmp-title { flex: 1 1 0; }
+.farmp-top.two .farmp-chip { order: 1; justify-content: center; flex: 1 1 auto; }
+.farmp-top.two::after { content: ""; order: 0; flex: 0 0 100%; height: 0; margin-top: calc(-1 * var(--s-4)); }
+.farmp-top.low .farmp-title b { display: none; }
+.farmp-top.low .farmp-season span { height: 32px; line-height: 16px; white-space: normal; }
 .farmp-chip { display: inline-flex; align-items: center; gap: var(--s-4); min-height: 32px; padding: var(--s-4) var(--s-12); border: 0;
   border-radius: var(--r-pill); background: var(--surface-2); color: var(--ink); font-weight: 700; font-size: var(--fs-14); font-variant-numeric: tabular-nums; }
 .farmp-close { flex: none; color: var(--ink); }
@@ -5148,7 +5164,10 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .farmp-field { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; display: flex; align-items: center; scrollbar-width: none; }
 .farmp-field canvas { display: block; flex: none; margin: auto; /* (centred when it fits; a wider field scrolls to every column, both ways) */ image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; touch-action: pan-x; }
 .farmp-today { position: absolute; top: var(--s-8); inset-inline-start: var(--s-8); z-index: 2; display: flex; flex-wrap: wrap; gap: var(--s-4); max-width: calc(100% - var(--s-16)); pointer-events: none; }
+.farmp-field > .loot { z-index: 4; } /* (a harvest's notice over the Muffle's bubble, where a short field has them meet) */
 .farmp-today:empty { display: none; }
+.farmp-today[data-fit="1"] .farmp-tag { font-size: var(--fs-12); }
+.farmp-today[data-fit="2"] .farmp-tag { font-family: var(--ui-font); font-size: var(--fs-12); }
 .farmp-tag { display: inline-flex; align-items: center; gap: var(--s-4); min-height: 28px; padding: 0 var(--s-8); border-radius: var(--r-pill); background: var(--game-night-2); color: var(--game-on);
   font-size: var(--fs-14); font-weight: 600; }
 .farmp-foot { flex: none; display: flex; flex-direction: column; }
@@ -5170,7 +5189,7 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .farmp-stand { background: var(--game-night-2); border: 0; color: var(--teal); }
 /* (the cards' line under the field on one row: the spot checks and what was just done) */
 .farmp-foot .rp-bar { flex-wrap: nowrap; }
-.farmp-foot .rp-doing { order: 0; flex: 1 1 auto; text-align: end; }
+.farmp-foot .rp-doing { order: 0; flex: 1 1 0; text-align: end; }
 
 /* The Market (prototype "market", market.js): every stall of the village market in one game sheet. The whole Market is a
    list of rows (each stall's keeper, its name, what it sells, what it takes), today's orders first; a stall open has its
@@ -5324,6 +5343,13 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
   clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px),
     calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px)); }
 .farmp-order-give .gs-amount { font-family: var(--fun-font); font-variant-ligatures: none; color: inherit; }
+/* (too wide for the field: closer together, then without the Muffle's own script, then smaller letters; farmingame-ui.js) */
+.farmp-order-say > * { flex: none; white-space: nowrap; }
+.farmp-order-say[data-fit]:not([data-fit=""]) { gap: var(--s-4); padding-inline-start: var(--s-4); }
+.farmp-order-say[data-fit]:not([data-fit=""]) .farmp-order-give { gap: var(--s-4); padding-inline: var(--s-8); }
+.farmp-order-say:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .order-gw { display: none; }
+.farmp-order-say:is([data-fit="3"], [data-fit="4"]) :is(.farmp-order-give, .farmp-order-ask b) { font-size: var(--fs-14); }
+.farmp-order-say[data-fit="4"] .farmp-order-give { font-family: var(--ui-font); font-size: var(--fs-12); }
 .farmp-order-later { flex: none; align-self: flex-start; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r-pill);
   background: var(--game-night-2); color: var(--game-on); cursor: pointer; }
 .farm-sell-pair { display: inline-flex; flex-direction: column; align-items: stretch; gap: var(--s-4); } /* (one above the other: the crop's name keeps its room on a phone) */

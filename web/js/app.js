@@ -29,9 +29,11 @@ import { offerFix } from "./components/fixit.js";
 import { placeToast, toastMs } from "./toaster.js";
 import { startGamepad } from "./gamepad.js";
 import { startSquircles } from "./squircle.js";
+import { startNoZoom } from "./nozoom.js";
 import { importAgain, isLoadFailure, showLoadFailure } from "./pageretry.js";
 
 startSquircles(); // squircle corners where the browser can't draw them (DESIGN.md; app.css does it where it can)
+startNoZoom(); // no pinch zoom of the whole app (nozoom.js)
 
 // ---------- API ----------
 // This run's session token: the app's server writes it into its own page (app/guard.py), and it refuses

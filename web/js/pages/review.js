@@ -46,7 +46,7 @@ import { CARD_ICONS, EDIT_LABELS, HOLD_MS, drawLitLine, learnFromNote, memoPlace
 import { fitWidth } from "../review/fitword.js";
 import { wordTools } from "../components/wordtools.js";
 import { t, uiLanguage } from "../i18n.js";
-import { holdFigures } from "../components/steady.js";
+import { fitSteps, holdFigures } from "../components/steady.js";
 import { cardGoal, deviceTimes, forgetAnswer, model, noteAnswer } from "../review/goal.js";
 import { GOAL_CHOICES, GOAL_MAX, GOAL_MIN, clockText, goalSeconds, presence, setClocks, setTimer, stopwatch, timerSettings } from "../review/cardtimer.js";
 import { customChip } from "../review/customchip.js";
@@ -619,6 +619,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     // words' own place (review.css .rv-mid) instead of taking their room.
     holdFigures($(".rv-speed b"), String(record.streak), { never: "narrower", room: 2 });
     holdFigures($(".rv-best"), t("Best today {0} · Best {1}", today, record.best), { never: "narrower", room: 2 });
+    const mid = $(".rv-mid"); // (too long for one line on a narrow screen: two smaller ones, all of it shown)
+    fitSteps($(".rv-best"), () => mid.scrollWidth > mid.clientWidth + 1 || $(".rv-best").scrollWidth > $(".rv-best").clientWidth + 1, 1);
     const boost = $(".rv-boost");
     boost.hidden = !speed.boosts;
     boost.disabled = !record.boosts || sideOut;

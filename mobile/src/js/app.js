@@ -54,16 +54,16 @@ import { initScrollHints } from "./scrollhint.js";
 import { applyPageSize, isAbsurdPageSize, PAGE_SIZE_DEFAULT } from "./textsize.js";
 import { sendSettings, startExtensionBridge } from "./web-extension.js";
 import { startSquircles } from "./squircle.js";
+import { startNoZoom } from "./nozoom.js";
 
 startSquircles(); // squircle corners where the browser can't draw them (DESIGN.md; app.css does it where it can)
+startNoZoom(); // no pinch zoom of the whole app (nozoom.js)
 
 export const platform = "android";
 
 if (isIOS) {
-  // An iPhone zooms the whole page in when a small text box is tapped, and leaves it zoomed.
-  // Capping the zoom stops that (Android's app view never zooms in the first place).
-  const viewport = document.querySelector('meta[name="viewport"]');
-  if (viewport) viewport.content += ", maximum-scale=1";
+  // (An iPhone zooms the whole page in when a small text box is tapped, and leaves it zoomed: index.html's
+  // maximum-scale stops that.)
   document.documentElement.classList.add("ios");
 }
 

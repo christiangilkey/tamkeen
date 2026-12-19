@@ -31,6 +31,7 @@ const SHARED = [
   "js/lexicon",
   "js/icons.js",
   "js/squircle.js",
+  "js/nozoom.js",
   "js/scrollhint.js",
   "js/vowels.js",
   "js/wordclip.js",

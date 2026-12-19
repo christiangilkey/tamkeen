@@ -58,7 +58,7 @@ test("fitSteps(): text steps down a size only while it is too long, and never pa
 
 test("every question card keeps its verdict's place, and names every line it can say", () => {
   const cards = { // file: [the function that builds the card, the one that shows the verdict]
-    "web/js/game/reviewplay.js": ["function ask(word)", "function endPractice("],
+    // (a docked game's checks, reviewplay.js: the verdict takes the question's own place; reviewplay.test.mjs)
     "web/js/game/farm-ui.js": ["function farmCard(", null],
     "web/js/game/fishing-ui.js": ["function askCard(", null],
     "web/js/game/livebattle-ui.js": ["function showQuiz(quiz)", null],
