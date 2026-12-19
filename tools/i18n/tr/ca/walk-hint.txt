@@ -1,0 +1,2 @@
+# The "Press W A S D to move" hint in battles on a computer (web/js/game/walkhint.js)
+504fe08b	Prem W A S D per moure't

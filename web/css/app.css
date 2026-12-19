@@ -1851,6 +1851,15 @@ canvas { -webkit-tap-highlight-color: transparent; }
   font-weight: 700; pointer-events: none; text-shadow: 0 2px 0 var(--game-black), 2px 0 0 var(--game-black), -2px 0 0 var(--game-black), 0 -2px 0 var(--game-black); }
 .lb-banner.go { animation: lb-banner 1.4s ease-out forwards; }
 @keyframes lb-banner { from { opacity: 0; transform: translate(-50%, -50%) scale(.85); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } to { opacity: 0; } }
+/* "Press W A S D to move" (walkhint.js): see-through, low in the arena, clear of "Go!" and the corners; it only ever fades */
+.lb-walk { position: absolute; left: 50%; bottom: var(--s-24); transform: translateX(-50%); width: max-content; max-width: calc(100% - 2 * var(--s-8)); display: grid; justify-items: center; gap: var(--s-8);
+  line-height: var(--lh-text); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .3s ease-out, visibility 0s .3s; }
+.lb-walk.on { opacity: .85; visibility: visible; transition: opacity .3s ease-out; }
+.lb-walkkeys { display: grid; grid-template-columns: repeat(3, 36px); grid-auto-rows: 36px; gap: var(--s-4); }
+.lb-walkkeys b { display: grid; place-items: center; box-sizing: border-box; border: 2px solid var(--game-on); border-radius: var(--r-s); background: color-mix(in srgb, var(--game-black) 55%, transparent); color: var(--game-on); font-size: var(--fs-16); font-weight: 700; }
+.lb-walkkeys b:first-child { grid-column: 2; }
+.lb-walkkeys b:nth-child(2) { grid-column: 1; }
+.lb-walksay { text-align: center; word-spacing: .2em; font-size: var(--fs-16); font-weight: 700; color: var(--game-on); text-shadow: 0 2px 0 var(--game-black), 2px 0 0 var(--game-black), -2px 0 0 var(--game-black), 0 -2px 0 var(--game-black); }
 .lb-combo { position: absolute; inset-inline-start: 8px; top: 8px; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; line-height: var(--lh-text); font-weight: 700; background: var(--streak); }
 /* a raid's "Find the meaning" (prototype raid_live): my word at the top, its meanings over my four patches */
 /* (kept inside the arena: on one line it ran past both sides of a phone's screen, cutting off the word asked; a long

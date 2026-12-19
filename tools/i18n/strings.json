@@ -32170,6 +32170,11 @@
   "f": "web/js/game/livebattle-ui.js"
  },
  {
+  "id": "504fe08b",
+  "k": "Press W A S D to move",
+  "f": "web/js/game/livebattle-ui.js"
+ },
+ {
   "id": "b718f8c3",
   "k": "Experimental",
   "f": "web/js/game/livebattle-ui.js"

@@ -39,6 +39,7 @@ import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.
 import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
+import { walkHint } from "./walkhint.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const TILE = 16;
@@ -279,7 +280,9 @@ export function runLiveBattle(setup, vocab) {
         <div class="hud-bar"><i></i></div><div class="lb-pips"></div></div>
       <button type="button" class="ghost icon lb-exit" title="Leave the battle" aria-label="Leave the battle">${lineIcon("close")}</button>
     </div>
-    <div class="lb-stage"><div class="lb-arena"><canvas width="${viewport.w}" height="${viewport.h}"></canvas><div class="lb-floats" aria-hidden="true"></div>
+    <div class="lb-stage"><div class="lb-arena"><canvas width="${viewport.w}" height="${viewport.h}"></canvas>
+      <div class="lb-walk"><span class="lb-walkkeys" dir="ltr" translate="no" aria-hidden="true"><b>W</b><b>A</b><b>S</b><b>D</b></span><span class="lb-walksay"></span></div>
+      <div class="lb-floats" aria-hidden="true"></div>
       <canvas class="lb-mini" hidden aria-hidden="true"></canvas>
       <div class="lb-banner" hidden></div><span class="lb-combo" hidden></span><span class="lb-hints" hidden></span></div></div>
     <div class="lb-side">
@@ -292,6 +295,9 @@ export function runLiveBattle(setup, vocab) {
   </div></div>`);
   document.body.append(el);
   const $ = (q) => el.querySelector(q);
+  // "Press W A S D to move" (walkhint.js): behind the numbers and names that float over the arena
+  const walkTip = feature("walk_hint") ? walkHint() : null, walkEl = $(".lb-walk"), finger = matchMedia("(pointer: coarse)");
+  $(".lb-walksay").textContent = t("Press W A S D to move");
   if (WALK) { $(".lb-side").classList.add("lb-dockside"); $(".lb-side").append($(".lb-quiz")); $(".lb-quiz").classList.add("dock"); }
   if (RAID && !ADV) { // (the owner, picture 46 A: raids are new, marked "Experimental" beside the boss's name)
     const tag = h(`<span class="pill rd-exp"></span>`);
@@ -2586,6 +2592,7 @@ export function runLiveBattle(setup, vocab) {
     }
     pointer = { id: e.pointerId, cx: e.clientX, cy: e.clientY, sx: e.clientX, sy: e.clientY };
     try { canvas.setPointerCapture(e.pointerId); } catch { /* the drag still ends on pointerup */ }
+    if (walkTip) walkTip.walked(false);
     target = clampWorld(toWorld(e));
     const tapped = crackAt(b, target.x, target.y) ? null : foeAt(target);
     if (crackAt(b, target.x, target.y)) { pointer.crack = true; E.input(b, { open: target }); } // a cracked wall: go and break it open
@@ -2766,6 +2773,12 @@ export function runLiveBattle(setup, vocab) {
     if (len > 1) { x /= len; y /= len; }
     return len > 0.05 ? { x, y } : null;
   }
+
+  /** The player could walk this moment, and with a keyboard: for the W A S D hint. (A tablet with a keyboard is still a
+   *  tablet, and a controller has its own stick.) */
+  const canWalkByKeys = () => device === "keys" && !finger.matches && !padInUse()
+    && arenaIn && gate.settled && !paused() && !b.over && !b.aiming && !v.me.fainted
+    && (WALK || (!b.quiz && !quizShown && performance.now() >= holdUntil));
 
   // ----- potions (battles with wild creatures only) -----
   const canDrink = () => v.potion && game.items.potion > 0 && !b.quiz && !v.me.fainted && v.me.hp < v.me.max;
@@ -3044,6 +3057,7 @@ export function runLiveBattle(setup, vocab) {
       if (pending) { show(pending); pending = null; }
       holdTick(performance.now());
       const s = b.quiz && !WALK ? null : steer();
+      if (s && walkTip) walkTip.walked(held.size > 0);
       if (s) { target = null; E.input(b, { move: s }); } else E.input(b, { move: null });
       if (AIMING && (!b.quiz || WALK)) aimNow();
       const events = E.step(b, dt);
@@ -3060,6 +3074,7 @@ export function runLiveBattle(setup, vocab) {
       const to = clampWorld(toWorld({ clientX: pointer.cx, clientY: pointer.cy }));
       if (!target || Math.hypot(to.x - target.x, to.y - target.y) >= 4) { target = to; E.input(b, { goTo: target }); }
     }
+    if (walkTip) walkEl.classList.toggle("on", walkTip.frame(dt, canWalkByKeys()));
     paintQuizTimer();
     // (the gate: until the arena is in, and while it fades in. After that no frame can be held back, arenaIn stays true,
     // so its copy of each frame, a whole pass over the screen's pixels, would only be thrown away)
