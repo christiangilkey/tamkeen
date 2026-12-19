@@ -25,7 +25,7 @@ import { bossPicture } from "./raidpic.js";
 const bossOf = (id) => BOSSES.find((b) => b.id === id) || { id, name: raidBossName(id), text: "" };
 const bossName = (id) => t(raidBossName(id) || bossOf(id).name);
 /** "Marid · Sea-glass": the boss and the version it comes in (raid.js raidVersion), as a raid's previews name it. */
-const fullName = (id, version) => [bossName(id), t(versionName(id, version))].filter(Boolean).join(" · ");
+export const fullName = (id, version) => [bossName(id), t(versionName(id, version))].filter(Boolean).join(" · ");
 /** The boss on `date`: the day's with the prototype "raid_daily" (raid.js raidBossOfDay), else the week's. */
 const daily = () => feature("raid_daily");
 const bossOn = (date) => (daily() ? raidBossOfDay(date) : raidBossFor(date));

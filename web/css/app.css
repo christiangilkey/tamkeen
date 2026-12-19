@@ -2182,6 +2182,7 @@ button.small { font-size: var(--fs-12); padding: var(--s-4) var(--s-12); }
 @keyframes boss-idle { from { background-position: 0 0; } to { background-position: -192px 0; } }
 /* a raid boss in the version you will fight (game/raidpic.js): four frames side by side; a plain shape until it is in */
 .boss.boss-version { background-size: 384px 96px; animation: boss-version .72s steps(4) infinite; }
+.boss.boss-version.down { background-size: 576px 96px; background-position-x: -480px; animation: none; } /* (beaten: the last picture of its fall) */
 @keyframes boss-version { to { background-position-x: -384px; } }
 .boss-version.waiting::before { content: ""; display: block; width: 54%; height: 66%; margin: 28% auto 0; border-radius: 50%; corner-shape: round; background: currentColor; opacity: .16; }
 
@@ -5889,7 +5890,8 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .gm-players li { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
 .gm-who { display: grid; place-items: end center; height: 72px; filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--game-night) 45%, transparent)); }
 .free .gm-who { filter: none; }
-.gm-name { max-width: 100%; padding: 0 var(--s-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: var(--fs-14); font-weight: 600; line-height: var(--lh-text); color: var(--game-on); background: color-mix(in srgb, var(--game-night) 86%, transparent); }
+.gm-name { max-width: 100%; padding: 0 var(--s-4); white-space: nowrap; text-align: center; font-size: var(--fs-14); font-weight: 600; line-height: calc(var(--fs-14) * var(--lh-text)); height: calc(var(--fs-14) * var(--lh-text)); color: var(--game-on); background: color-mix(in srgb, var(--game-night) 86%, transparent); }
+.gm-name.two { line-height: calc(var(--fs-14) * var(--lh-text) / 2); }
 .free .gm-name { font-weight: 400; background: color-mix(in srgb, var(--game-night) 60%, transparent); }
 .gm-move { display: flex; align-items: center; gap: var(--s-12); padding: var(--s-12) var(--s-12) 0; }
 .gm-move > div { display: grid; min-width: 0; line-height: var(--lh-text); }

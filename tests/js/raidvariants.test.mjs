@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import * as V from "../../web/js/game/raidvariants.js";
 import * as CB from "../../web/js/game/crowdbattle.js";
-import { BOSS_LOOK, BOSS_MOVES, RAID_BOSSES, RAID_TURNS, bossMove, moveBoss, nextBossMove, raidBossFor, raidBossOfDay, raidTurns, raidVersion } from "../../web/js/game/raid.js";
+import { BOSS_LOOK, BOSS_MOVES, RAID_BOSSES, RAID_TURNS, bossMove, moveBoss, nextBossMove, guildRaidBoss, raidBossFor, raidBossOfDay, raidTurns, raidVersion } from "../../web/js/game/raid.js";
 import { GUARDIANS } from "../../web/js/game/advfoes.js";
 import { newGenome } from "../../web/js/game/genome.js";
 import { TILE, current } from "../../web/js/game/livebattle.js";
@@ -347,4 +347,25 @@ test("snapshots carry a zone's stay and the chain shape", () => {
   const g2 = calmFight("marid", 2);
   CB.applySnapshot(g2, JSON.parse(JSON.stringify(CB.snapshot(m))));
   assert.equal(g2.zones[0].kind, "chain");
+});
+
+test("the older weekly guild raid: never the normal boss, one version all week, and every version in turn", () => {
+  const seen = new Map(), monday = (w) => new Date(2026, 11, 21 + 7 * w, 0, 5); // (a Monday, just after midnight)
+  for (let w = 0; w < raidTurns().length * 6; w++) {
+    const first = guildRaidBoss(monday(w));
+    assert.ok(V.isVersion(first.id, first.version), `${first.id} ${first.version}`);
+    for (let h = 0; h < 7 * 24; h += 5) { // (any day, any hour: what a guild-mate sees is what I see)
+      const at = monday(w); at.setHours(at.getHours() + h);
+      assert.deepEqual(guildRaidBoss(at), first, String(at));
+    }
+    assert.notEqual(guildRaidBoss(monday(w + 1)).id, first.id, "a new boss on Monday");
+    seen.set(first.id, [...(seen.get(first.id) || []), first.version]);
+  }
+  for (const boss of raidTurns()) {
+    const list = seen.get(boss), n = V.versionsOf(boss).length;
+    assert.equal(new Set(list.slice(0, n)).size, n, `${boss}: every version before one comes again`);
+  }
+  const friends = readFileSync(new URL("../../web/js/game/friends-game.js", import.meta.url), "utf8");
+  assert.doesNotMatch(friends, /_idle\.png|_down\.png|weeklyBoss/, "no normal boss's picture");
+  assert.equal((friends.match(/guildRaidBoss\(now\)/g) || []).length, 2, "with a guild and without one");
 });

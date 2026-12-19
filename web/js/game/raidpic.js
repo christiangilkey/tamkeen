@@ -3,13 +3,15 @@
 import { loadImage } from "./render.js";
 import { raidSheets } from "./raidvariants.js";
 
-/** Put `boss` in its `version` into `el` (a .boss, .bt-kind-art or .gm-boss), standing and breathing. Until the picture
- * is in, and if it never comes, `el` shows a plain dark shape. Returns `el`. */
-export function bossPicture(el, boss, version) {
-  const idle = raidSheets(boss, version)[0];
+/** Put `boss` in its `version` into `el` (a .boss, .bt-kind-art or .gm-boss), standing and breathing, or lying beaten
+ * (`down`: the last picture of its fall). Until the picture is in, and if it never comes, `el` shows a plain dark
+ * shape. Returns `el`. */
+export function bossPicture(el, boss, version, down = false) {
+  const sheets = raidSheets(boss, version), sheet = sheets[down ? 3 : 0];
   el.classList.add("boss-version", "waiting");
+  el.classList.toggle("down", down);
   el.dataset.boss = `${boss}/${version}`;
-  if (idle) loadImage(idle).then((img) => {
+  if (sheet) loadImage(sheet).then((img) => {
     if (!img || el.dataset.boss !== `${boss}/${version}`) return;
     el.style.backgroundImage = `url("${img.src}")`;
     el.classList.remove("waiting");

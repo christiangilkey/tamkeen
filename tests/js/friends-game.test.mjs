@@ -2,11 +2,11 @@
 // The parts of the game that involve friends: what is shared, the league, the raid, gifts.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BOSSES, MOVES } from "../../web/js/game/data.js";
+import { MOVES } from "../../web/js/game/data.js";
 import { newGenome } from "../../web/js/game/genome.js";
 import {
   answerQuestion, claimRaid, earn, giveEgg, giveItem, leaguePercent, newState, raidDamage, receiveGift, recordDefence, rollLeague,
-  weekNumber, weeklyBoss,
+  weekNumber,
 } from "../../web/js/game/rules.js";
 import { fighter, fits, publicProfile } from "../../web/js/game/battle.js";
 import { keepDay, oneStreak } from "./fixtures/one-streak.mjs";
@@ -87,8 +87,6 @@ test("the raid: right answers are the damage; the reward is claimed once a week"
   for (let i = 0; i < 12; i++) answerQuestion(s, `w${i}`, i < 9, now);
   assert.equal(raidDamage(s, now), 9);
   assert.equal(raidDamage(s, at("2026-10-21T10:00:00")), 0, "last week's answers don't count this week");
-  assert.ok(BOSSES.includes(weeklyBoss(now)));
-  assert.notEqual(weeklyBoss(now), weeklyBoss(at("2026-10-21T10:00:00")));
   const xp = s.xp;
   const pay = claimRaid(s, now);
   assert.deepEqual([pay.xp, pay.coins], [150, 20]);

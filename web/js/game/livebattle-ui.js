@@ -1522,7 +1522,7 @@ export function runLiveBattle(setup, vocab) {
     ctx.font = "8px Pixelify Sans, monospace";
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(20, 12, 40, .7)";
-    const label = String(a.username || "").slice(0, 16);
+    const label = String(a.username || "").slice(0, 20); // (whole: a username is 20 at most)
     ctx.fillText(label, Math.round(a.x) + 1, Math.round(a.y) - 47);
     ctx.fillStyle = "#e8f6ff";
     ctx.fillText(label, Math.round(a.x), Math.round(a.y) - 48);
@@ -2970,7 +2970,7 @@ export function runLiveBattle(setup, vocab) {
     for (const pl of (vv.raid && vv.raid.players) || []) {
       if (pl.out) continue;
       const cell = h(`<div class="lb-raid-mate"><canvas width="${FRAME}" height="${FRAME}" aria-hidden="true"></canvas><strong></strong><span></span></div>`);
-      cell.querySelector("strong").textContent = pl.me ? t("You") : String(pl.username || "").slice(0, 16);
+      cell.querySelector("strong").textContent = pl.me ? t("You") : String(pl.username || "").slice(0, 20);
       cell.querySelector("span").textContent = t("{0} right", pl.right || 0);
       if (pl.look) composeCreature(pl.look, { eyes: "open", mouth: "smile" }).then((frame) => {
         const c = cell.querySelector("canvas");

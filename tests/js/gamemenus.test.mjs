@@ -43,3 +43,14 @@ test("players' creatures come only from the profiles their apps already share, c
 test("the pictures the scenes use are there", () => {
   for (const f of ["farm/bakery.png", "farm/honey_jar.png", "hall/champion_hidden.png", "battle/pad_player.png"]) assert.ok(existsSync(at(`web/game-art/${f}`)), f);
 });
+
+test("a long username is never cut: smaller first, then on two lines in the same plate", () => {
+  const src = menus.slice(menus.indexOf("export function halves("), menus.indexOf("/** A player's name, always whole")).replace("export ", "");
+  const halves = new Function(`${src}; return halves;`)();
+  assert.deepEqual(halves("averyveryverylongnam"), ["averyveryv", "erylongnam"]);
+  assert.deepEqual(halves("christopher_reads_a"), ["christopher_", "reads_a"], "breaks after the sign nearest the middle");
+  assert.deepEqual(halves("a_bcdefghijklmnopqrs"), ["a_bcdefghi", "jklmnopqrs"], "not at a sign near the edge");
+  for (const n of ["WWWWWWWWWWWWWWWWWWWW", "a.b", "nour_reads", "___________________."]) assert.equal(halves(n).join(""), n);
+  for (const rule of read("web/css/app.css").match(/^\.gm-name[ .{][^{]*\{?[^}]*\}/gm)) assert.doesNotMatch(rule, /ellipsis|overflow: hidden/);
+  assert.doesNotMatch(read("web/js/game/livebattle-ui.js"), /username \|\| ""\)\.slice\(0, 1\d\)/, "a username can be 20 long (schema.sql)");
+});

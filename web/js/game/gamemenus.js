@@ -15,9 +15,9 @@ const still = () => { try { return matchMedia("(prefers-reduced-motion: reduce)"
 
 // ---------- small shared parts ----------
 
-/** Make a one-line label smaller until it fits its box (never under `min`): the panel keeps its size. */
-export function shrinkLine(el, min = 8) {
-  el.style.fontSize = "";
+/** Make a label smaller until it fits its box (from `max` if given, never under `min`): the panel keeps its size. */
+export function shrinkLine(el, min = 8, max = 0) {
+  el.style.fontSize = max ? `${max}px` : "";
   if (!el.clientWidth) return;
   const css = getComputedStyle(el), text = document.createRange();
   text.selectNodeContents(el);
@@ -25,6 +25,28 @@ export function shrinkLine(el, min = 8) {
   const scale = el.getBoundingClientRect().width / el.offsetWidth || 1; // the popup may still be growing open
   const wide = () => text.getBoundingClientRect().width / scale;
   for (let size = parseFloat(css.fontSize); size > min && wide() > room + 0.5;) el.style.fontSize = `${size = Math.max(min, size - 0.5)}px`;
+}
+
+/** Where a name with no spaces goes on to a second line: after the "_" or "." nearest its middle, or at its middle. */
+export function halves(name) {
+  const mid = Math.ceil(name.length / 2);
+  let at = mid, off = Infinity;
+  for (let i = 2; i < name.length - 1; i++) if (/[_.]/.test(name[i - 1]) && Math.abs(i - mid) < off) { at = i; off = Math.abs(i - mid); }
+  if (off > name.length / 4) at = mid;
+  return [name.slice(0, at), name.slice(at)];
+}
+
+/** A player's name, always whole (the owner's rule: smaller, never cut): smaller on one line while it can still be
+ * read, then on two lines. Its plate is the same height either way. Text only, never HTML. */
+export function fitName(el, name) {
+  el.classList.remove("two");
+  el.textContent = name;
+  shrinkLine(el, 10);
+  if (!el.clientWidth || el.scrollWidth <= el.clientWidth) return;
+  const [a, b] = halves(name);
+  el.classList.add("two");
+  el.replaceChildren(a, document.createElement("br"), b);
+  shrinkLine(el, 5, 10); // (two lines of 10px fill the plate)
 }
 
 /** Do `fit` now and once the game's font has arrived (it is wider than the stand-in). */
@@ -192,7 +214,7 @@ export function raidGathering({ read, bossOf, creature, left, start, gatherS, ma
     const name = li.querySelector(".gm-name");
     name.textContent = !who ? t("Empty") : who.me ? t("You") : who.username;
     if (who && !who.me) name.setAttribute("translate", "no"); else name.removeAttribute("translate");
-    fitted(name, () => shrinkLine(name));
+    fitted(name, who && !who.me ? () => fitName(name, who.username) : () => shrinkLine(name));
   });
   const redraw = () => {
     const { raid, problem } = read();

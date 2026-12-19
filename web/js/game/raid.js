@@ -97,6 +97,13 @@ export function raidVersion(boss, at = Date.now()) {
   }
   return versions[mod(Math.floor(day / turns.length) + Math.max(0, turn), versions.length)];
 }
+/** The older weekly guild raid's boss and its version (the owner, 2026-12-19: "I don't want to ever see a normal boss as
+ * a raid boss now"): one version for the whole week, the next one each time the boss's week comes round. Worked out
+ * from the week's number alone, so every guild member finds the same one with nothing sent or stored. */
+export function guildRaidBoss(date = new Date()) {
+  const id = raidBossFor(date), versions = versionsOf(id), turns = raidTurns();
+  return { id, version: versions[mod(Math.floor(weekNumber(date) / turns.length) + turns.indexOf(id), versions.length)] };
+}
 /** The owner's pick (10 + picture 40 A): a raid asks only the words learned this week (from Monday); with fewer than
  * RAID_WORDS_MIN of them, the newest older words fill up to that many, so a raid can always start. */
 export const RAID_WORDS_MIN = 20;
