@@ -237,8 +237,8 @@ export function raidGathering({ read, bossOf, creature, left, start, gatherS, ma
 
 /**
  * The Cookbook as a scene: the dish picked lies on the bakery's table, under it what it does, what goes in it and one
- * button; every dish in a grid below. `dishes()` gives for each { name, text, icon(px), needs: [{ name, icon(px), have,
- * n }], ok, why }; `cook(i, done)` cooks dish i and calls `done` when something changed. Drawn into
+ * button; every dish in a grid below. `dishes()` gives for each { name, text, big, icon (its two pictures, 80 and 48 px),
+ * needs: [{ name, icon(px), have, n }], ok, why }; `cook(i, done)` cooks dish i and calls `done` when something changed. Drawn into
  * `box`, as a popup or inside the market.
  */
 export function cookbookScene(box, { dishes, cook }) {
@@ -251,7 +251,7 @@ export function cookbookScene(box, { dishes, cook }) {
     at = i;
     const d = list[i];
     for (const s of stacks) s.set(i);
-    dish.innerHTML = d.icon(80);
+    dish.innerHTML = d.big;
     [...grid.children].forEach((b, k) => { b.classList.toggle("on", k === i); b.setAttribute("aria-pressed", String(k === i)); });
     go.disabled = !d.ok;
   };
@@ -274,7 +274,7 @@ export function cookbookScene(box, { dishes, cook }) {
     box.querySelector(".gm-about").replaceChildren(name.el, text.el, needs.el);
     go.replaceChildren(word.el);
     grid.replaceChildren(...list.map((d, i) => {
-      const b = h(`<button type="button" class="gm-pick${d.ok ? "" : " no"}">${d.icon(48)}</button>`);
+      const b = h(`<button type="button" class="gm-pick${d.ok ? "" : " no"}">${d.icon}</button>`);
       b.setAttribute("aria-label", d.name);
       b.title = d.name;
       b.onclick = () => pick(i);

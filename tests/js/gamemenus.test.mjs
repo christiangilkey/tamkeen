@@ -54,3 +54,15 @@ test("a long username is never cut: smaller first, then on two lines in the same
   for (const rule of read("web/css/app.css").match(/^\.gm-name[ .{][^{]*\{?[^}]*\}/gm)) assert.doesNotMatch(rule, /ellipsis|overflow: hidden/);
   assert.doesNotMatch(read("web/js/game/livebattle-ui.js"), /username \|\| ""\)\.slice\(0, 1\d\)/, "a username can be 20 long (schema.sql)");
 });
+
+test("the new Cookbook shows its own dish pictures, one for every recipe; the old one keeps dishes.png", async () => {
+  const { RECIPES } = await import("../../web/js/game/farmuses.js");
+  for (const [file, cell] of [["dishes_table", 40], ["dishes_list", 24]]) {
+    const png = readFileSync(at(`web/game-art/farm/${file}.png`));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [RECIPES.length * cell, cell], file);
+  }
+  const farm = read("web/js/game/farm-ui.js");
+  assert.match(farm, /big: dishIcon\(r, 80, `\$\{ART\}dishes_table\.png`\), icon: dishIcon\(r, 48, `\$\{ART\}dishes_list\.png`\)/, "twice their own size, so the pixels stay sharp");
+  assert.match(farm, /const DISH_ART = `\$\{ART\}dishes\.png`/);
+  assert.doesNotMatch(read("web/css/app.css").match(/^\.gm-dish \{.*\}/m)[0], /drop-shadow/, "the shadow is in the picture");
+});

@@ -5921,7 +5921,7 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 
 /* the Cookbook */
 .gm-bakery { height: 204px; background-position: center; background-size: 512px 204px; background-repeat: no-repeat; image-rendering: pixelated; }
-.gm-dish { position: absolute; left: 50%; top: 64px; width: 80px; height: 80px; translate: -50%; filter: drop-shadow(0 5px 0 color-mix(in srgb, var(--game-night) 35%, transparent)); }
+.gm-dish { position: absolute; left: 50%; top: 64px; width: 80px; height: 80px; translate: -50%; }
 .gm-about { padding: var(--s-8) var(--s-12) 0; text-align: center; }
 .gm-cook { width: 100%; }
 .gm-dish-name strong { font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 400; font-size: var(--fs-26); line-height: var(--lh-head); }

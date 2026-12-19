@@ -630,10 +630,11 @@ export { cropById };
 
 // ---------- slice 4: what harvests are for (farmuses.js) ----------
 const DISH_ART = `${ART}dishes.png`;
-/** A dish's picture (game-art/farm/dishes.png), `px` square. */
-export function dishIcon(r, px = 32) {
+/** A dish's picture, `px` square, from a strip of them all in RECIPES order. `art`: which strip (the old Cookbook's
+ * dishes.png; the new one's are dishes_table.png, 40 a dish, and dishes_list.png, 24 a dish: shown at 2x). */
+export function dishIcon(r, px = 32, art = DISH_ART) {
   const i = RECIPES.indexOf(r);
-  return `<span class="farm-ico" style="width:${px}px;height:${px}px;background-image:url('${DISH_ART}');background-size:${RECIPES.length * px}px ${px}px;background-position:${-i * px}px 0"></span>`;
+  return `<span class="farm-ico" style="width:${px}px;height:${px}px;background-image:url('${art}');background-size:${RECIPES.length * px}px ${px}px;background-position:${-i * px}px 0"></span>`;
 }
 /** A dish's name and what it does, translated (an element's pie: its element's name put in). */
 const recipeName = (r) => (r.type ? t("{0} pie", t(TYPES[r.type].name)) : t(r.name));
@@ -740,7 +741,7 @@ function cookbookAsScene(game, changed) {
     const needs = r.needs.map(([w, n]) => ({ name: needName(w), n, have: have(game, w), icon: (px) => needIcon(w, px) }));
     const short = needs.filter((x) => x.have < x.n).map((x) => `${fmt(x.n - x.have)} × ${x.name}`).join(", ");
     const why = r.when === "festival" && !festivalDay() ? t("Only on a festival day (Sundays).") : short ? t("Still needs {0}", short) : "";
-    return { name: recipeName(r), text: recipeText(r), icon: (px) => dishIcon(r, px), needs, ok: canCook(game, r), why };
+    return { name: recipeName(r), text: recipeText(r), big: dishIcon(r, 80, `${ART}dishes_table.png`), icon: dishIcon(r, 48, `${ART}dishes_list.png`), needs, ok: canCook(game, r), why };
   });
   const cookIt = (i, done) => {
     const r = RECIPES[i];
