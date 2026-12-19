@@ -165,15 +165,25 @@ test("the extension's build for the Chrome Web Store: its zip, the install page 
     assert.equal(m.browser_specific_settings, undefined);
     assert.deepEqual(m.background, { service_worker: "background.js", type: "module" });
     assert.ok(m.description.length <= 132, "the store's summary is at most 132 characters");
-    // ("scripting" for Disney+, prototype disney_plus: it adds no warning, so an update switches nobody's extension off;
-    // disneyplus.com itself is only an optional permission, asked for when the viewer presses Allow)
-    assert.deepEqual(m.permissions, ["storage", "unlimitedStorage", "webRequest", "scripting"]);
-    assert.deepEqual(m.optional_host_permissions, ["https://www.disneyplus.com/*", "https://disneyplus.com/*"]);
+    // Disney+ is left out of the store's version until it is checked on the real site (build.mjs STORE_DISNEY): no
+    // "scripting", nothing about disneyplus.com, none of its pages.
+    assert.deepEqual(m.permissions, ["storage", "unlimitedStorage", "webRequest"]);
+    assert.equal(m.optional_host_permissions, undefined);
+    assert.ok(!/disney/i.test(JSON.stringify(m)), "the store's manifest says nothing of Disney+");
+    for (const f of ["disney.html", "disney-setup.html", "content/disney.js", "js/ext/disney-setup.js"]) {
+      assert.equal(fromZip(readFileSync(storeZip), f), null, f);
+      assert.ok(fromZip(readFileSync(plainZip), f), `${f} is in the install page's zip`);
+    }
+    // Every file the manifest names is in the zip.
+    for (const f of [...m.content_scripts.flatMap((c) => c.js), ...m.web_accessible_resources.flatMap((r) => r.resources), ...Object.values(m.icons)]) {
+      assert.ok(fromZip(readFileSync(storeZip), f), f);
+    }
     assert.ok(m.icons["16"] && m.icons["32"] && m.icons["48"] && m.icons["128"]);
     assert.ok(fromZip(readFileSync(storeZip), "js/ext/panel.js"), "the extension's own files are in it");
     // The zip on the install page keeps Firefox's parts.
     const plain = JSON.parse(fromZip(readFileSync(plainZip), "manifest.json").toString("utf8"));
     assert.ok(plain.browser_specific_settings.gecko.id);
+    assert.ok(plain.permissions.includes("scripting") && plain.optional_host_permissions.length, "Disney+ is in it");
     // The install page: by hand until netflix.js names the store listing; then "Add to Chrome" first.
     const html = readFileSync(join(page, "index.html"), "utf8");
     const listed = /export const CHROME_WEB_STORE_URL = "(https:[^"]+)";/.exec(readFileSync(join(root, "web/js/netflix.js"), "utf8"));

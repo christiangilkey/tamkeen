@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PORTS, TITLE, start } from "./fake-netflix.mjs";
+import { STREAMING_PAUSED } from "../../web/js/streaming.js"; // (Movies/TV switched off in the web app: its checks follow)
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const arg = (name) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : ""; };
@@ -140,6 +141,9 @@ try {
 
   // 2. The web app as a learner of Arabic (as if the first screens were done), and the bridge.
   await until("the web app", () => evaluate(app, `!!document.querySelector("#view") && document.readyState === "complete"`));
+  // (The app may be saving its own first settings at the same moment and put them over these: look after the reload, and
+  // write them again if so.)
+  for (let go = 0; go < 4; go++) {
   await evaluate(app, `new Promise((resolve, reject) => { const r = indexedDB.open("aps", 1);
     r.onupgradeneeded = () => { for (const n of ["kv", "transcripts", "audio"]) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n); };
     r.onsuccess = () => { const tx = r.result.transaction("kv", "readwrite"); const s = tx.objectStore("kv");
@@ -147,11 +151,19 @@ try {
         learning_languages: ["ar"], ui_language: "en", definer_mode: "dictionary_first", lexicon_declined: ["ar"] }, "settings"); };
       tx.oncomplete = () => resolve(true); tx.onerror = () => reject(tx.error); }; r.onerror = () => reject(r.error); })`);
   await cdp.send("Page.reload", {}, app);
+  await sleep(500);
+  const learns = await until("the web app again", () => evaluate(app, `document.readyState === "complete" && import("/app/js/backend.js").then((m) => m.handle("/settings", "GET")).then((s) => s.study_language || "none")`));
+  if (learns === "ar") break;
+  }
   const mark = await until("the page marked by the extension", () => evaluate(app, `document.documentElement.dataset.tamkeenExtension || ""`));
   check("the extension marks the web app's page", !!mark, `version ${mark}`);
+  let handed = null;
   const got = await until("the settings handed to the extension", async () => {
-    const s = await evaluate(swSession, `chrome.storage.local.get(["settings", "device"])`);
+    const s = handed = await evaluate(swSession, `chrome.storage.local.get(["settings", "device"])`);
     return s.settings && s.settings.study_language === "ar" ? s : null;
+  }).catch(async (e) => { // (say which side lacks them: the extension, or the web app itself)
+    const has = await evaluate(app, `import("/app/js/backend.js").then((m) => m.handle("/settings", "GET")).then((s) => s.study_language)`).catch((x) => x.message);
+    throw new Error(`${e.message}; the extension has ${JSON.stringify({ language: handed?.settings?.study_language, device: handed?.device })}, the web app learns ${JSON.stringify(has)}`);
   });
   check("the web app hands the extension its settings", got.settings.study_language === "ar" && !("google_email" in got.settings), JSON.stringify(got.device));
 
@@ -170,7 +182,17 @@ try {
     await evaluate(app, `document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); document.querySelectorAll(".modal-back").forEach((x) => x.remove())`);
     return text;
   }
-  try { // (a failure here is reported, and the Netflix steps still run)
+  if (STREAMING_PAUSED) { // (owner: Movies/TV hidden from learners until it is good enough)
+    await evaluate(app, `location.hash = "#/library"`);
+    await sleep(800);
+    await evaluate(app, `document.querySelectorAll(".tour, .modal-back").forEach((x) => x.remove());
+      import("/app/js/components/addsheet.js").then((m) => { m.openAddSheet({ pickFile() {}, addAudiobookFiles() {} }); return true; })`);
+    await until("the + sheet", () => evaluate(app, `document.querySelectorAll("button.add-way").length`));
+    const ways = await evaluate(app, `[...document.querySelectorAll("button.add-way")].map((b) => b.dataset.way).join(",")`);
+    check("Movies/TV is paused: the + sheet doesn't offer Netflix", !/netflix/.test(ways), ways);
+    await shot(app, "1-webapp-add-sheet-paused");
+    await evaluate(app, `document.querySelectorAll(".modal-back").forEach((x) => x.remove())`);
+  } else try { // (a failure here is reported, and the Netflix steps still run)
     const withExt = await netflixSheet("1-webapp-netflix-with-extension");
     check("with the extension: Open Netflix", /Open Netflix/.test(withExt) && /new tab/.test(withExt), withExt.replace(/\s+/g, " ").slice(0, 120));
     await evaluate(app, `delete document.documentElement.dataset.tamkeenExtension`);
@@ -266,7 +288,11 @@ try {
     return purple ? { purple, of: all.length } : null; })()`), 30000).catch(() => null);
   const looked = await until("the word looked up kept as seen", async () => {
     const all = await evaluate(swSession, `chrome.storage.local.get(null)`);
-    return Object.keys(all).filter((k) => k.startsWith("s:"))[0] || null;
+    const waiting = Object.keys(all).filter((k) => k.startsWith("s:"))[0];
+    if (waiting) return waiting;
+    // (the web app's tab is open, so it may already have taken it; the extension then forgets its copy)
+    const taken = await evaluate(app, `import("/app/js/backend.js").then((m) => m.handle("/lexemes", "GET")).then((l) => (l?.keys || [])[0] || "")`).catch(() => "");
+    return taken ? `already in the web app: ${taken}` : null;
   }, 10000).catch(() => null);
   check("new words are purple; the word looked up is kept as seen for the web app", !!colours && !!looked, `${JSON.stringify(colours)} ${looked}`);
 
@@ -299,8 +325,13 @@ try {
   await evaluate(app, `location.hash = "#/episode/${vocab[0].episode}"`);
   await sleep(1500);
   await shot(app, "7-webapp-netflix-title");
+  if (STREAMING_PAUSED) {
+    const page = await until("the paused title's page", () => evaluate(app, `document.querySelector("#view").innerText`).then((x) => /Work in progress/i.test(x) && x), 10000).catch(() => "");
+    check("Movies/TV is paused: the title's page says so", /Work in progress/i.test(page) && !/Watch on Netflix/.test(page), page.replace(/\s+/g, " ").slice(0, 120));
+  } else {
   const watchLink = await evaluate(app, `[...document.querySelectorAll("a")].find((a) => /Watch on Netflix/.test(a.innerText))?.href || ""`);
   check("the title's page in the web app: Watch on Netflix", watchLink.endsWith(`/watch/${TITLE}`), watchLink);
+  }
 
   // 9. A word in the sidebar: the popup docks in the sidebar. Then a line tapped: Netflix jumps there.
   await click(nf, 30, 30); // (on the picture: nothing of Tamkeen's)
@@ -376,7 +407,7 @@ try {
 
   // 13. The install page (docs/extension), in Spanish with the web app's translations.
   await evaluate(app, `location.assign("http://127.0.0.1:${PORTS.docs}/extension/?lang=es")`);
-  const spanish = await until("the install page in Spanish", () => evaluate(app, `document.documentElement.lang === "es" && document.querySelector("h2")?.innerText`), 10000);
+  const spanish = await until("the install page in Spanish", () => evaluate(app, `document.documentElement.lang === "es" && document.querySelector("h2")?.innerText`).then((x) => x && !/^Add it/.test(x) && x), 10000).catch(() => "Add it: never translated");
   check("the install page, in the user's language", !/^Add it/.test(spanish), spanish);
   const zip = await evaluate(app, `fetch("tamkeen-netflix.zip").then((r) => r.ok && r.headers.get("content-type"))`);
   check("the install page's download link", /zip/.test(zip || ""), zip);

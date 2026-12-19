@@ -60,7 +60,7 @@ const config = { ...PROD, version, test: testing };
 if (test.netflix) { config.netflixBase = test.netflix.replace(/\/+$/, ""); config.netflixHosts = [new URL(test.netflix).hostname]; }
 if (test.subs) { config.subtitleHosts = `^${test.subs.replace(/\./g, "\\.")}$`; config.subtitleUrls = [`http://${test.subs}/*`]; }
 if (test.webapp) config.webApp = test.webapp.endsWith("/") ? test.webapp : `${test.webapp}/`;
-if (test.disney) config.disneyOrigins = [`${new URL(test.disney).origin.replace(/:d+$/, "")}/*`];
+if (test.disney) config.disneyOrigins = [`${new URL(test.disney).origin.replace(/:\d+$/, "")}/*`];
 
 // ---------- files ----------
 function find(rel) {
@@ -133,7 +133,7 @@ if (testing) {
   }
   if (test.subs) add(manifest.host_permissions, `http://${test.subs}/*`);
   if (test.prime) { // (the Prime Video part: content_scripts[3], web_accessible_resources[2])
-    const pattern = `${new URL(test.prime).origin.replace(/:d+$/, "")}/*`;
+    const pattern = `${new URL(test.prime).origin.replace(/:\d+$/, "")}/*`;
     add(manifest.content_scripts[3].matches, pattern);
     add(manifest.web_accessible_resources[2].matches, pattern);
   }
@@ -151,13 +151,26 @@ if (testing) {
 }
 writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 
-/** The manifest for the Chrome Web Store: Firefox's own parts left out. */
+/** The manifest for the Chrome Web Store: Firefox's own parts left out, and Disney+ (below). */
 function storeManifest(m) {
   const copy = JSON.parse(JSON.stringify(m));
   delete copy.browser_specific_settings;
   if (copy.background) delete copy.background.scripts;
+  if (!STORE_DISNEY) {
+    copy.permissions = copy.permissions.filter((p) => p !== "scripting"); // (used for Disney+ alone)
+    delete copy.optional_host_permissions;
+    copy.web_accessible_resources = copy.web_accessible_resources.filter((r) => !r.resources.some((f) => DISNEY_PAGES.includes(f)));
+  }
   return copy;
 }
+// Disney+ stays out of the store's version until it has been checked on the real site: the store asks for a reason
+// for every permission, and the listing promises Netflix and Prime Video only. To put it in: true here, then the
+// listing's permission reasons and privacy.html (extension/store/listing.md, "Disney+"). The zip on the install
+// page has it. (js/disney-common.js stays: js/disneyplus.js loads it; the background part and content/webapp.js
+// see that the permission isn't there and leave Disney+ alone.)
+const STORE_DISNEY = false;
+const DISNEY_PAGES = ["disney.html", "disney-setup.html"];
+const DISNEY_FILES = [...DISNEY_PAGES, "content/disney.js", "js/ext/disney-setup.js"];
 
 /** The extension's Chrome Web Store listing, from the one line in web/js/netflix.js that names it
  * (CHROME_WEB_STORE_URL), or "" while it isn't there. */
@@ -192,14 +205,15 @@ function walk(dir) {
   return readdirSync(dir).sort().flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 }
 /** A plain zip of the folder (deflated; the same date on every file, so the same build gives the same
- * zip). `replace`: {"path/in/zip": Buffer} written instead of that file. */
-function zip(dir, replace = {}) {
+ * zip). `replace`: {"path/in/zip": Buffer} written instead of that file; `omit`: paths left out. */
+function zip(dir, replace = {}, omit = []) {
   const DOS_TIME = 0, DOS_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
   const parts = [];
   const central = [];
   let offset = 0;
   for (const file of walk(dir)) {
     const rel = relative(dir, file).split("\\").join("/");
+    if (omit.includes(rel)) continue;
     const name = Buffer.from(rel, "utf8");
     const data = replace[rel] || readFileSync(file);
     const packed = deflateRawSync(data, { level: 9 });
@@ -236,12 +250,14 @@ if (zipPath) {
 
 // ---------- the zip for the Chrome Web Store ----------
 // The same files, with a manifest for Chrome alone: without the parts only Firefox reads (its
-// background "scripts" and its add-on id), which Chrome ignores but would warn about. Upload this one
+// background "scripts" and its add-on id), which Chrome ignores but would warn about, and without
+// Disney+ (STORE_DISNEY above). Upload this one
 // to the Chrome Web Store (and Edge Add-ons); extension/store/HOW-TO-PUBLISH.md explains.
 const storeZipPath = opt("store-zip");
 if (storeZipPath) {
   if (testing) throw new Error("A test build is never zipped for a store: leave out --store-zip.");
-  const bytes = zip(out, { "manifest.json": Buffer.from(JSON.stringify(storeManifest(manifest), null, 2) + "\n") });
+  const bytes = zip(out, { "manifest.json": Buffer.from(JSON.stringify(storeManifest(manifest), null, 2) + "\n") },
+    STORE_DISNEY ? [] : DISNEY_FILES);
   mkdirSync(dirname(storeZipPath), { recursive: true });
   writeFileSync(storeZipPath, bytes);
 }

@@ -1,4 +1,4 @@
-// Tamkeen for Netflix, on the Tamkeen web app's own pages (learntamkeen.com, and the old christiangilkey.github.io/tamkeen/app/).
+// Tamkeen for Netflix, on the Tamkeen web app's own pages (learntamkeen.com/app/, and the old christiangilkey.github.io/tamkeen/app/).
 // The extension can't read the web app's library or settings itself (each website's storage is kept
 // apart), so this part of it, which runs beside the web app's page, passes them over
 // (web/js/extbridge.js explains the messages; mobile/src/js/web-extension.js is the web app's side):
@@ -14,8 +14,9 @@
   if (window.top !== window || window.__tamkeenExtWebApp) return;
   window.__tamkeenExtWebApp = true;
   document.documentElement.dataset.tamkeenExtension = chrome.runtime.getManifest().version;
-  // (prototype "disney_plus": the extension's page that allows it onto Disney+, which the web app's Movies/TV notes link to)
-  document.documentElement.dataset.tamkeenDisney = chrome.runtime.getURL("disney-setup.html");
+  // (Disney+: the extension's page that allows it onto Disney+, which the web app's Movies/TV notes link to. Not in the
+  // Chrome Web Store's version, which has no Disney+: extension/scripts/build.mjs STORE_DISNEY)
+  if (chrome.runtime.getManifest().optional_host_permissions) document.documentElement.dataset.tamkeenDisney = chrome.runtime.getURL("disney-setup.html");
 
   import(chrome.runtime.getURL("js/extbridge.js")).then(start).catch(function (e) { console.warn("Tamkeen extension:", e); });
 

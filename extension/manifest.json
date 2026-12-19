@@ -27,7 +27,7 @@
       "run_at": "document_idle"
     },
     {
-      "matches": ["https://learntamkeen.com/*", "https://christiangilkey.github.io/tamkeen/app/*"],
+      "matches": ["https://learntamkeen.com/app/*", "https://christiangilkey.github.io/tamkeen/app/*"],
       "js": ["content/webapp.js"],
       "run_at": "document_start"
     },

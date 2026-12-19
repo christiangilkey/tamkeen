@@ -52,7 +52,7 @@ HOW WORDS ARE EXPLAINED
 • Or, if you prefer, an AI explanation from Claude, Gemini, ChatGPT or Grok, using your own API key. You choose which in Tamkeen's settings.
 
 REQUIRES THE FREE TAMKEEN WEB APP
-This extension works together with Tamkeen, a free language-learning app that runs in your browser (christiangilkey.github.io/tamkeen/app). Open it once after installing: it tells the extension which language you're learning and how to explain words. The words you save and the titles you watch then appear in your Tamkeen library and vocabulary list, where you can review them as flashcards.
+This extension works together with Tamkeen, a free language-learning app that runs in your browser (learntamkeen.com/app). Open it once after installing: it tells the extension which language you're learning and how to explain words. The words you save then appear in your Tamkeen vocabulary list, with the sentence they came from, where you can review them as flashcards.
 
 LANGUAGES
 17 languages to learn, including Arabic, Spanish, French, German, Japanese, Korean and Chinese. The app itself is available in English and 16 other languages.
@@ -64,7 +64,7 @@ GOOD TO KNOW
 • To show the subtitles you're learning, Tamkeen switches the subtitle language in Netflix's player. Netflix remembers that choice for your profile, and you can change it back in Netflix's subtitle menu.
 
 PRIVACY
-No ads, no analytics, no tracking. Your settings, dictionaries and saved words stay in your browser and your own Tamkeen library. Nothing is sent to the developer. Privacy policy: https://christiangilkey.github.io/tamkeen/extension/privacy.html
+No ads, no analytics, no tracking. Your settings, dictionaries and saved words stay in your browser and your own Tamkeen library. With AI explanations, the word and its sentence go to the AI service you chose. Nothing is sent to the developer. Privacy policy: https://christiangilkey.github.io/tamkeen/extension/privacy.html
 
 Tamkeen is an independent, open-source project. It is not affiliated with, endorsed or sponsored by Netflix or Amazon. Netflix is a trademark of Netflix, Inc. Prime Video and Amazon are trademarks of Amazon.com, Inc. or its affiliates.
 ```
@@ -124,7 +124,7 @@ Tamkeen for Netflix & Prime Video has one purpose: to help people learn a langua
 **storage**
 
 ```
-Keeps, in the user's browser only: the settings the Tamkeen web app hands over (language being learned, how words are explained, the user's own AI key if they added one), the words the user saves and the titles they watch until the Tamkeen web app takes them, and the subtitle files caught in an open Netflix tab.
+Keeps, in the user's browser only: the settings the Tamkeen web app hands over (language being learned, how words are explained, the user's own AI key if they added one), the words the user saves or looks up and the titles they watch until the Tamkeen web app takes them, which words the user already knows (so new ones stand out), and the subtitle files caught in an open Netflix tab.
 ```
 
 **unlimitedStorage**
@@ -136,16 +136,16 @@ The free dictionary for the language being learned is downloaded once and kept i
 **webRequest**
 
 ```
-Used only to notice when Netflix's own player downloads a subtitle file from Netflix's video servers (*.nflxvideo.net) in a Netflix tab. The extension then fetches that same file again (without cookies) to show its lines as clickable words. Netflix's list of subtitle files inside the page is encrypted, so this is the only way to get them. It is a read-only listener (no blocking, no changes to any request), limited to *.nflxvideo.net, and nothing else about requests is read or stored.
+Used only to notice when Netflix's own player downloads a subtitle file from Netflix's video servers (*.nflxvideo.net) in a Netflix tab. The extension then fetches that same file again (without cookies) to show its lines as clickable words. Netflix changes how its page loads subtitles, and reading them inside the page does not always work, so this listener is what makes the subtitles dependable. It is a read-only listener (no blocking, no changes to any request), limited to *.nflxvideo.net, and nothing else about requests is read or stored.
 ```
 
-**Host permissions** (`https://www.netflix.com/*`, `https://*.nflxvideo.net/*`, and the content script on `https://christiangilkey.github.io/tamkeen/app/*`)
+**Host permissions** (`https://www.netflix.com/*`, `https://*.nflxvideo.net/*`, and the content scripts on `https://learntamkeen.com/app/*`, `https://christiangilkey.github.io/tamkeen/app/*` and Prime Video's pages)
 
 ```
-www.netflix.com: to show the subtitle bar and transcript on Netflix watch pages, to hide Netflix's own subtitles while Tamkeen's are shown, to control the player when the user presses Tamkeen's buttons, to choose the subtitle track in the language being learned, and to ask Netflix's site for the name of the title being watched.
+www.netflix.com: to show the subtitle bar and transcript on Netflix watch pages, to hide Netflix's own subtitles while Tamkeen's are shown, to control the player when the user presses Tamkeen's buttons, to choose the subtitle track in the language being learned, to read the subtitle files and the list of subtitles the player receives in the page, and to ask Netflix's site for the name of the title being watched.
 *.nflxvideo.net: Netflix serves subtitle files from these hosts; the extension fetches the subtitle file Netflix's player has just downloaded so it can show its lines (see webRequest).
 Prime Video (content script on www.primevideo.com and Amazon's video pages, amazon.<country>/gp/video/*, no host permission): while Prime Video's player is open, to read the subtitle line it shows on screen and the title's name, and to show Tamkeen's panel beside the player. It makes no requests to Amazon and does not control the player.
-christiangilkey.github.io/tamkeen/app/: the extension's companion, the free Tamkeen web app. A small content script there passes settings from the web app to the extension and saved words back, through messages on that page only. No other website is accessed.
+learntamkeen.com/app/ (and its older address, christiangilkey.github.io/tamkeen/app/): the extension's companion, the free Tamkeen web app. A small content script there passes settings from the web app to the extension and saved words back, through messages on that page only. When the user agrees to download a dictionary, its data files come from christiangilkey.github.io/tamkeen/lexicon/. No other website is accessed, except the AI service the user chose, if any.
 ```
 
 ### Remote code
@@ -167,8 +167,8 @@ Tick exactly these four. Leave the others unticked.
 | **Authentication information** | **Yes** | The user's own AI provider key (from the Tamkeen web app), kept in the browser and sent only to that provider. |
 | Personal communications | No | |
 | Location | No | |
-| **Web history** | **Yes** | The Netflix titles the user watches (title number, name, time) are kept until the user's Tamkeen web app takes them into the library. |
-| **User activity** | **Yes** | Network monitoring limited to noticing Netflix's subtitle downloads in Netflix tabs (webRequest); clicks on words in Tamkeen's own bar. |
+| **Web history** | **Yes** | The Netflix titles the user watches (title number, name, time) are kept until the user's Tamkeen web app takes them; on Prime Video, only the title's name, kept with a saved word. |
+| **User activity** | **Yes** | Network monitoring limited to noticing Netflix's subtitle downloads in Netflix tabs (webRequest); the words clicked or saved in Tamkeen's own bar and panel. |
 | **Website content** | **Yes** | The subtitles' text, and the sentence around a clicked word sent to the user's chosen AI provider. |
 
 (The store counts data as "collected" even when it stays on the user's computer, so this is the
@@ -202,11 +202,12 @@ https://christiangilkey.github.io/tamkeen/extension/privacy.html
 ## Test instructions for the reviewer (if the dashboard offers a box for them)
 
 ```
-The extension works only on Netflix watch pages, which need a Netflix subscription; I cannot provide a Netflix account. To see it work:
-1. After installing, a tab opens on the free Tamkeen web app (https://christiangilkey.github.io/tamkeen/app/). No account is needed: pick a language to learn (for example Spanish), then close or keep the tab. This hands the extension its settings.
+The extension works on Netflix watch pages and in Prime Video's player, which need the viewer's own subscription; I cannot provide an account. To see it work:
+1. After installing, a tab opens on the free Tamkeen web app (https://learntamkeen.com/app/). No account is needed: pick a language to learn (for example Spanish), then close or keep the tab. This hands the extension its settings.
 2. Open any Netflix title that has subtitles in that language and press play. Tamkeen's subtitle bar appears under the video and the transcript beside it. Click a word to see its meaning (the first time, it offers to download the free dictionary for that language).
 3. Click Save on a word, then open the Tamkeen web app again: the word appears in its Vocab tab.
-Without a Netflix subscription, the toolbar button and step 1 can still be checked.
+4. On Prime Video, play a title and turn on subtitles in that language in Prime Video's own menu: the line on screen appears in Tamkeen's panel beside the player, as words to click and save.
+Without a subscription, the toolbar button and step 1 can still be checked.
 ```
 
 ---
@@ -215,20 +216,36 @@ Without a Netflix subscription, the toolbar button and step 1 can still be check
 
 Should:
 
-- Say plainly that it needs a Netflix subscription and the free Tamkeen web app.
+- Say plainly that it needs the person's own Netflix or Prime Video subscription and the free Tamkeen web app.
 - Describe what it does to Netflix's page: it switches the subtitle language (Netflix remembers it)
   and shows Tamkeen's own subtitle bar instead of Netflix's subtitles.
-- Say "not affiliated with Netflix".
+- Say "not affiliated with Netflix or Amazon".
 
 Should not:
 
-- Use Netflix's logo, red "N", fonts, colours or show posters or stills from Netflix titles, in the
+- Use Netflix's or Prime Video's logos, fonts, colours or show posters or stills from their titles, in the
   icon, the promo tile or the screenshots. (Ours show an original sample video.)
-- Suggest Netflix made, endorses or partners with it ("official", "Netflix's language tool").
+- Suggest Netflix or Amazon made, endorses or partners with it ("official", "Netflix's language tool").
 - Promise downloading, saving or exporting subtitles or videos, or watching without an account, or
   getting around region limits. (The extension does none of these; subtitles are kept only in the
   user's own library.)
-- List other streaming services, or pile up keywords ("learn Spanish Netflix, learn French Netflix,
+- Name streaming services the store version doesn't work on (only Netflix and Prime Video), or pile up keywords ("learn Spanish Netflix, learn French Netflix,
   Netflix subtitles, dual subtitles, …"); one natural mention of a few languages is enough.
 - Name competitors (Language Reactor and others).
 - Claim it works on phones, tablets, TVs or in Firefox (not through this store).
+
+---
+
+## Things to know before changing this file
+
+**Titles in the library.** The web app's Movies/TV part is switched off (since 2026-12-04; `STREAMING_PAUSED`
+in `web/js/streaming.js`, prototype `movies_tv`). Saved words still arrive in Vocab, but a watched title can't be
+opened in the web app. So the description promises saved words only. If Movies/TV comes back, the description can say
+that watched titles appear in the library too.
+
+**Disney+ is left out of the store version.** The store zip has no Disney+ addresses and no `scripting` permission
+(`STORE_DISNEY = false` in `extension/scripts/build.mjs`); the by-hand zip keeps them, as optional permissions. Google
+asks for the narrowest permissions a product needs now, and Disney+ has never been tried on the real site. To add it
+later: check it on the real site, set `STORE_DISNEY = true`, then add Disney+ to the description, the single purpose,
+the permission reasons (`scripting`, the optional addresses), the privacy page and this file. Until then the privacy
+page doesn't cover Disney+, so it must not be promised anywhere.

@@ -1,4 +1,4 @@
-"""The Chrome Web Store images for "Tamkeen for Netflix", from real screenshots of the extension.
+"""The Chrome Web Store images for "Tamkeen for Netflix & Prime Video", from real screenshots of the extension.
 To make them again (after the web app is built: node webapp/build-web.mjs):
   python extension/store/tools/make_sample_video.py SCRATCH/sample.webm
   node extension/test/e2e.mjs --size 1280x800 --video SCRATCH/sample.webm --shots SCRATCH/shots
@@ -42,7 +42,7 @@ tile.paste(logo, (28, 30), logo)
 bold = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 34)
 semi = ImageFont.truetype("C:/Windows/Fonts/seguisb.ttf", 17)
 d.text((116, 30), "Tamkeen", font=bold, fill=TEXT)
-d.text((117, 76), "for Netflix", font=semi, fill=MUTED)
+d.text((117, 76), "for Netflix & Prime Video", font=semi, fill=MUTED)
 # A real piece of the subtitle bar: the line with its highlighted word.
 shot = Image.open(shots / "4-netflix-watch-bar-and-sidebar.png").convert("RGB")
 line = shot.crop((300, 630, 600, 676))  # around the caption in the bar

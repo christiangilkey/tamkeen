@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LINES, PORTS, TITLE, start } from "./fake-prime.mjs";
+import { STREAMING_PAUSED } from "../../web/js/streaming.js"; // (Movies/TV switched off in the web app: its checks follow)
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const arg = (name) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : ""; };
@@ -135,6 +136,9 @@ try {
   await cdp.send("Page.enable", {}, app);
   await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 860, deviceScaleFactor: 1, mobile: false }, app);
   await until("the web app", () => evaluate(app, `!!document.querySelector("#view") && document.readyState === "complete"`));
+  // (The app may be saving its own first settings at the same moment and put them over these: look after the reload, and
+  // write them again if so.)
+  for (let go = 0; go < 4; go++) {
   await evaluate(app, `new Promise((resolve, reject) => { const r = indexedDB.open("aps", 1);
     r.onupgradeneeded = () => { for (const n of ["kv", "transcripts", "audio"]) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n); };
     r.onsuccess = () => { const tx = r.result.transaction("kv", "readwrite"); const s = tx.objectStore("kv");
@@ -143,6 +147,10 @@ try {
       tx.oncomplete = () => resolve(true); tx.onerror = () => reject(tx.error); }; r.onerror = () => reject(r.error); })`);
   await evaluate(app, `localStorage.setItem("tamkeenPrototype", "1")`); // (prototype mode: the owner's devices)
   await cdp.send("Page.reload", {}, app);
+  await sleep(500);
+  const learns = await until("the web app again", () => evaluate(app, `document.readyState === "complete" && import("/app/js/backend.js").then((m) => m.handle("/settings", "GET")).then((s) => s.study_language || "none")`));
+  if (learns === "ar") break;
+  }
   const mark = await until("the page marked by the extension", () => evaluate(app, `document.documentElement.dataset.tamkeenExtension || ""`));
   await until("the settings handed to the extension", async () => {
     const s = await evaluate(swSession, `chrome.storage.local.get(["settings"])`);
@@ -166,7 +174,16 @@ try {
     await evaluate(app, `document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); document.querySelectorAll(".modal-back").forEach((x) => x.remove())`);
     return { label, text };
   }
-  try {
+  if (STREAMING_PAUSED) { // (owner: switched off; in prototype mode it shows greyed, for everyone else not at all)
+    await evaluate(app, `location.hash = "#/library"`);
+    await sleep(800);
+    await evaluate(app, `document.querySelectorAll(".tour, .modal-back").forEach((x) => x.remove());
+      import("/app/js/components/addsheet.js").then((m) => { m.openAddSheet({ pickFile() {}, addAudiobookFiles() {} }); return true; })`);
+    const way = await until("the Netflix way, greyed", () => evaluate(app, `(() => { const b = document.querySelector('button.add-way[data-way="netflix"]'); return b && { off: b.disabled, text: b.innerText }; })()`));
+    check("Movies/TV is paused: in prototype mode the + sheet shows it greyed", way.off && /Coming soon/.test(way.text), way.text.replace(/\s+/g, " "));
+    await shot(app, "1-webapp-add-sheet-paused");
+    await evaluate(app, `document.querySelectorAll(".modal-back").forEach((x) => x.remove())`);
+  } else try {
     const withExt = await netflixSheet("1-webapp-netflix-and-prime-with-extension");
     check("the + sheet's way is called Netflix & Prime Video (prototype)", withExt.label === "Netflix & Prime Video", withExt.label);
     check("with the extension: it says so, with Open Prime Video", /extension is in this browser/.test(withExt.text) && /Open Prime Video/.test(withExt.text),
