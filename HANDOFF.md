@@ -2395,7 +2395,8 @@ The owner: switching lists in the Library "briefly shows a misaligned version of
 
 ### AI keys follow the user between phone and computer (2026-10-13; on main, NOT committed)
 The owner: "If somebody saves their API key on their phone then it should also appear when you sign in on desktop, and vice versa".
-- The six keys (`llm_key_claude/gemini/openai/grok`, `stt_key_groq/openai`) travel in the sync file as `keys`:
+- The keys (`llm_key_claude/gemini/openai/grok`, `stt_key_groq/openai`, and since 2026-12-18 `call_key_gemini`, the
+  Gemini key for calls) travel in the sync file as `keys`:
   `{name: {value, at}}`. For each key the copy changed last wins, so clearing a key clears it everywhere; at equal
   times (keys saved before this existed are all `at: 0`) the later-sorting value wins, so a key beats no key and
   both devices settle on the same one. When each key last changed is the setting `key_times`.
@@ -5427,6 +5428,11 @@ CHANGELOG.md, copy it to web/changelog.md, and add the version's short lines to 
   limit, Escape cancels, plain click; touch simulated with pointer events in the phone viewport (hold, slide, scroll
   cancels the hold, hold+lift opens the menu). Not tried on a real phone, nor in the Netflix extension.
 ## Chrome Web Store: "Tamkeen for Netflix" ready to submit (2026-10-23; NOT submitted, NOT pushed)
+**Updated 2026-12-18 (cd9cb5b47; still NOT submitted):** the store zip now leaves out Disney+ (`STORE_DISNEY = false` in
+`extension/scripts/build.mjs`; the by-hand zip keeps it). Texts, steps and pictures in `extension/store/` are current;
+`TEST-ON-NETFLIX-AND-PRIME.md` is the owner's own test. Release first: the store needs the new privacy page online.
+With Movies/TV off (`STREAMING_PAUSED`, `movies_tv`) the web app never mentions the extension; saved words still arrive.
+
 Owner wants the extension findable in the Chrome Web Store. Everything up to the upload is done; the owner registers
 (one-time fee, US$5 when checked), uploads and submits himself: **extension/store/HOW-TO-PUBLISH.md** (plain steps).
 - **Kit** `extension/store/`: `listing.md` (every dashboard field: description, Education, English, single purpose,
@@ -13036,3 +13042,36 @@ runs the last two words of each Arabic line together ("صديقتهاسلمى", 
 - Tests: `tests/js/ocrread.test.mjs` (27), pictures in Main Chat notes `scans-abc-*.png`, `scans-v2-*.png`.
 - Tests: `tests/js/ocrread.test.mjs` with `tests/js/fixtures/ocr-p12.json` (a 60% grey crop of his page 12, passage
   24, and Tesseract's old answer for that page, cut down to words; not the PDF).
+
+## Talk in Tamkeen: a voice call with an AI inside the app (prototype `voice_call`, 2026-12-18; NOT released, NOT yet tried with real Gemini)
+
+**What the owner asked for.** On one phone, a ChatGPT voice call and the Live helper don't work together, so: "let's add
+the live conversations using the free Gemini key into the Tamkeen app built in with a voice call", keeping "the option to
+where they can do it this way if they like". Then: nothing may tell the learner to use a free key; "just have it be an
+option to where they can paste their Gemini key for calls specifically".
+
+**What it does.** With the prototype on, Content → Conversation asks "How to talk": **Talk in Tamkeen** (the call) or
+**Use my own AI app** (the prompt and the Live helper, as before). Off, the page is as before. The call: one tap starts
+it, the AI's words appear as it speaks and every word can be tapped, up to three "you could say" ideas fit its latest
+line, mute, hang up, the time. Only the AI's words are written down, never the learner's.
+
+**Where.** `web/js/voicecall.js` (messages, key check, kinds of failure, the connection and getting it back; no screen,
+no sound), `callaudio.js` + `callworklet.js` (microphone at 16 kHz out, voice at 24 kHz in, the echo gate),
+`components/voicecall.js` (the screen), `components/convpromptpanel.js` (the choice), `convprompt.js` (`{ call: true }`
+adds the call's own rules; without it the prompts are unchanged). Tests: `tests/js/voicecall.test.mjs`, with a pretend
+Gemini.
+
+**The key** is the setting `call_key_gemini`, stored, synced and protected like the other AI keys, and used only for a
+call, its key check and the ideas shown during it. The definitions' Gemini key is never used for calls. The key is in the
+connection's address, because a browser can't send it any other way: never log that address.
+
+**Worth knowing.** Google's connection lasts about 10 minutes: the call moves to a new one by itself. It ends a call
+after 120 silent seconds, so a muted call sends a little silence every 30. While the AI talks, the microphone counts only
+when clearly louder than the speaker's echo. The screen is kept awake during a call. Google's list of spoken languages
+doesn't have Dari, and says nothing on Arabic dialects. Its guide says the Live API's normal sign-in is made for
+servers; a browser is refused or not only once a real key is tried.
+
+**Before any release: the terms.** Google's terms for the Gemini API (18 and over, not for consumer use, paid use only
+for people in Europe and the UK) don't fit a release to every user as written. Options and picks are in
+`voice-call-terms.md` in the Main Chat's notes folder; the owner decides. Google's Prohibited Use Policy changes on
+2027-01-05: read it again first.
