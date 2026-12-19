@@ -4,7 +4,8 @@ For Chris. Claude can't do this part: it needs your own Netflix and Prime Video.
 
 ## Put it in Chrome (once)
 
-1. Open `chrome://extensions`. If an older Tamkeen is there, press Remove.
+1. If you already use the extension, open learntamkeen.com/app first, so words it's still holding arrive there. Then open
+   `chrome://extensions` and, if an older Tamkeen is there, press Remove.
 2. Right-click `extension/store/upload/tamkeen-chrome-web-store.zip`, choose Extract All.
 3. Turn on **Developer mode** (top right), press **Load unpacked**, and choose the folder you just extracted (the one
    with `manifest.json` in it).
