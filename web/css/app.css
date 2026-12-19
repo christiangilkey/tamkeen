@@ -5928,7 +5928,7 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .gm-words-scene .gm-pad { position: absolute; z-index: 1; inset-inline-start: 2px; bottom: 8px; }
 .gm-ready { position: absolute; z-index: 1; inset-inline-start: 34px; bottom: 26px; width: 128px; height: 128px; display: grid; place-items: end center; }
 [dir="rtl"] .gm-ready { transform: scaleX(-1); }
-.gm-count { position: absolute; z-index: 1; inset-inline-end: 14px; bottom: 26px; width: 156px; padding: var(--s-8); display: grid; justify-items: center; text-align: center; color: var(--game-on); background: color-mix(in srgb, var(--game-night) 88%, transparent); }
+.gm-count { position: absolute; z-index: 1; inset-inline-end: 14px; bottom: 26px; width: min(156px, 50% - 8px); padding: var(--s-8); display: grid; justify-items: center; text-align: center; color: var(--game-on); background: color-mix(in srgb, var(--game-night) 88%, transparent); }
 .gm-count b { font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 400; font-size: var(--fs-48); line-height: 1; }
 .gm-count span { font-size: var(--fs-14); }
 .gm-count em { margin-top: var(--s-4); font-style: normal; font-size: var(--fs-16); font-weight: 600; }
