@@ -3203,6 +3203,12 @@ docs/app at every release** so the web app matches.
   client's origins/redirect (`https://learntamkeen.com`, redirect `https://learntamkeen.com/`), and worker.js pasted
   into Cloudflare (it now allows `https://learntamkeen.com`; deployed 2026-11-18, checked: learntamkeen.com and github.io
   get 200 with their CORS header, any other origin 403). Then "Enforce HTTPS" on the learntamkeen repo's Pages.
+- **Testing note: close test browsers when you're done** (2026-12-19). About 30 of the 33 "not signed in" people in the
+  creator bar were our own forgotten headless Edges on localhost. `anonBeat` now sends nothing when
+  `social.js automatedBrowser` says so: "Headless" in the user agent (Edge and Chrome with `--headless=new` and a
+  debugging port say `navigator.webdriver` false) or `webdriver` true. A test that sets its own user agent, or opens a
+  visible window, hides that sign: start it with `--enable-automation`, or block supabase.co. Localhost itself is
+  never skipped, because the desktop app runs on a local address.
 - **Go-between server** = `webapp/worker.js`, a Cloudflare Worker on the owner's Cloudflare account (free plan),
   live at `https://tamkeen-proxy.christiangilkey.workers.dev` (address in `webapp/proxy-url.txt`). The owner
   pasted the code into Cloudflare's editor (Workers → tamkeen-proxy → Edit code → Deploy); a change to

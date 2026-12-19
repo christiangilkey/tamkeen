@@ -13,7 +13,7 @@ const block = src.slice(src.indexOf('const HERE_KEY = "tamkeenHereCode"'), src.i
 /** A fresh copy of the count's code, with its surroundings made up: the age, who is signed in to Friends. */
 function load({ age = "ask", user = null } = {}) {
   return new Function("onlineStatus", "currentUser", "guestSb",
-    `${block}; return { dayCode, anonBeat, CODE_RE };`)(async () => age, async () => user, async () => { throw new Error("no client in a test"); });
+    `${block}; return { dayCode, anonBeat, automatedBrowser, CODE_RE };`)(async () => age, async () => user, async () => { throw new Error("no client in a test"); });
 }
 const store = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), m }; };
 const fakeClient = (answer = { error: null }) => {
@@ -64,6 +64,39 @@ test("signed in to Friends, or under 16: nothing is sent", async () => {
   const { anonBeat } = load({ age: "ok", user: null }); // 16 or older but signed out of Friends: counted here
   const c = fakeClient();
   assert.equal(await anonBeat(true, { client: c, now: 1e12 }), true);
+});
+
+test("a browser run by a program is never counted; people's browsers, phones and the desktop window are", async () => {
+  globalThis.localStorage = store();
+  const win = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)";
+  // As read from the real ones, 2026-12-19: --headless=new with a debugging port says webdriver false.
+  const robots = [
+    { webdriver: false, userAgent: `${win} HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0` },
+    { webdriver: false, userAgent: `${win} HeadlessChrome/159.0.0.0 Safari/537.36` },
+    { webdriver: true, userAgent: `${win} Chrome/159.0.0.0 Safari/537.36` },
+  ];
+  for (const nav of robots) {
+    const { anonBeat } = load();
+    const c = fakeClient();
+    assert.equal(await anonBeat(true, { client: c, now: 1e12, nav }), false);
+    assert.equal(await anonBeat(false, { client: c, now: 1e12 + 61000, nav }), false, "nor \"gone\"");
+    assert.equal(c.calls.length, 0, nav.userAgent);
+  }
+  const people = [
+    { webdriver: false, userAgent: `${win} Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0` }, // Edge, and the desktop app's window
+    { webdriver: false, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36" },
+    { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148" },
+    undefined,
+  ];
+  for (const nav of people) {
+    const { anonBeat } = load();
+    const c = fakeClient();
+    assert.equal(await anonBeat(true, { client: c, now: 1e12, nav }), true);
+    assert.equal(c.calls.length, 1);
+  }
+  const { automatedBrowser } = load();
+  assert.equal(automatedBrowser(null), false);
+  assert.doesNotMatch(block, /localhost|127\.0\.0\.1|location\./, "never judged by the address: the desktop app runs on a local one");
 });
 
 test("a database without the count (v25 not run) is asked once, not every minute", async () => {
