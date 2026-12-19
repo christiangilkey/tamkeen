@@ -683,7 +683,8 @@ export function earn(state, event, ctx = {}) {
  * [done, goal] for a colouring earned by a feat (in the feat's own units: hours for listening). */
 export function variantOptions(state, genome) {
   const skins = feature("adv_collector_skins"), owed = skins ? skinsOwed(state) : 0;
-  return Object.entries(VARIANTS).filter(([, v]) => !v.collector || skins).map(([id, v]) => {
+  // (a Collector's skin with no art yet isn't listed: it would look like the creature's usual colours)
+  return Object.entries(VARIANTS).filter(([, v]) => !v.collector || (skins && v.drawn)).map(([id, v]) => {
     let open;
     let progress = null;
     if (id === "twin") open = state.roster.some((g) => g !== genome && formOf(g).id !== "egg" && g.type !== genome.type);
@@ -703,22 +704,26 @@ export function variantOptions(state, genome) {
 // Won by beating the Word Collector in Adventure: as many may be held as the Item book counts wins (advbook.js
 // `state.adventure.wins`, synced as the most of either device's), up to all five. Held as tags (`skin_<id>`), like
 // Nocturne's and Champion's, so any creature may wear one (the owner, 2026-12-13, S1 A). The first is chosen in the
-// colourings list; each later win gives one not yet held.
+// colourings list; each later win gives one not yet held. A skin is listed, chosen and given only once its art is in
+// (VARIANTS `drawn`). Wins go on being counted and skins held are kept, so what a win earned waits for the art.
 
 /** The skins (VARIANTS ids with `collector`). */
 export const COLLECTOR_SKINS = Object.keys(VARIANTS).filter((id) => VARIANTS[id].collector);
 const skinTag = (id) => VARIANTS[id].needs;
 /** The skins held. */
 export const skinsHeld = (state) => COLLECTOR_SKINS.filter((id) => state.tags.includes(skinTag(id)));
-/** How many skins are won and not yet held (0 with the prototype off). */
+/** The skins that can be had now: drawn, and not held. */
+const skinsLeft = (state) => COLLECTOR_SKINS.filter((id) => VARIANTS[id].drawn && !state.tags.includes(skinTag(id)));
+/** How many skins are won and can be had now (0 with the prototype off, or while no skin left is drawn). */
 export function skinsOwed(state) {
   if (!feature("adv_collector_skins")) return 0;
   const wins = Math.max(0, Math.floor(Number(state.adventure && state.adventure.wins) || 0));
-  return Math.max(0, Math.min(COLLECTOR_SKINS.length, wins) - skinsHeld(state).length);
+  const won = Math.max(0, Math.min(COLLECTOR_SKINS.length, wins) - skinsHeld(state).length);
+  return Math.min(won, skinsLeft(state).length);
 }
 /** Take skin `id`, won and not yet held. True when taken. */
 export function takeSkin(state, id) {
-  if (!COLLECTOR_SKINS.includes(id) || state.tags.includes(skinTag(id)) || skinsOwed(state) < 1) return false;
+  if (!skinsLeft(state).includes(id) || skinsOwed(state) < 1) return false;
   return grant(state, skinTag(id));
 }
 /** After a win: the skins owed, given at random from those not held ([] when none, or when the first is still to be
@@ -726,7 +731,7 @@ export function takeSkin(state, id) {
 export function giveSkins(state, rand = Math.random) {
   const out = [];
   while (skinsOwed(state) > 0 && skinsHeld(state).length > 0) {
-    const left = COLLECTOR_SKINS.filter((id) => !state.tags.includes(skinTag(id)));
+    const left = skinsLeft(state);
     const id = left[Math.min(left.length - 1, Math.floor(rand() * left.length))];
     grant(state, skinTag(id));
     out.push(id);
