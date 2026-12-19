@@ -4,6 +4,7 @@ raid_variants.py stack <boss> <out.png>          the 4 sheets stacked (idle, att
 raid_variants.py swaps <boss> <version>          the palette swaps for that version (from the raid chat's brief)
 raid_variants.py split <boss> <version> <export.png>   cut an Aseprite export back into web/game-art/boss/<boss>/<version>/*.png
 raid_variants.py check <boss> <version>          each output must equal the original with exactly the brief's swaps applied
+raid_variants.py make <boss> <version>           write that version's 4 sheets straight from the originals
 raid_variants.py sheet <out.png>                 contact sheet of every boss, today's colours plus the 3 versions, on grass"""
 import os, sys
 from PIL import Image
@@ -26,6 +27,45 @@ SW = {
   "ashen": "966c6c>7f708a ab947a>9babb2 694f62>625565 4c3e24>3e3546 676633>625565 6e2727>45293f",
   "desert": "966c6c>cd683d ab947a>e6904e 694f62>9e4539 4c3e24>6e2727 676633>9e4539",
   "drowned": "966c6c>0b8a8f ab947a>0eaf9b 694f62>0b5e65 4c3e24>165a4c 676633>0b5e65 6e2727>374e4a"}}
+
+# The end of the fall, where the originals change colour (the Nasnas turns purple, the Ifrit's flames go out in red):
+# each version keeps its own colours there instead (main chat, 2026-12-18). Frame of faint.png: swaps used in place of SW.
+NAS = {"ashen": "905ea9>7f708a 6b3e75>625565 45293f>3e3546 a884f3>c7dcd0",
+       "desert": "905ea9>cd683d 6b3e75>9e4539 45293f>3e3546 a884f3>fbb954",
+       "drowned": "905ea9>0b8a8f 6b3e75>0b5e65 45293f>3e3546 a884f3>30e1b9"}
+IFR = {"blueflame": ("ea4f36>484a77 fb6b1d>4d65b4", "9e4539>323353 ea4f36>4d65b4 fb6b1d>4d9be6", "6e2727>323353 9e4539>484a77 ea4f36>4d65b4"),
+       "ghostflame": ("ea4f36>165a4c fb6b1d>239063", "9e4539>374e4a ea4f36>239063 fb6b1d>1ebc73", "6e2727>374e4a 9e4539>165a4c ea4f36>239063"),
+       "whitehot": ("ea4f36>fbb954 fb6b1d>f9c22b", "9e4539>e6904e ea4f36>f9c22b fb6b1d>fbff86", "6e2727>cd683d 9e4539>fbb954 ea4f36>f9c22b")}
+END = {"nasnas": {v: {i: t for i in (2, 3, 4, 5)} for v, t in NAS.items()},
+       "ifrit": {v: {2: t[0], 3: t[0], 4: t[1], 5: t[2]} for v, t in IFR.items()}}
+# boxes inside a frame with a rule of their own, (x0, y0, x1, y1) and the swaps there: the Ifrit's trousers share the dying
+# flames' reds (SW only), and the Nasnas's hair and loincloth shadow share one purple (the cloth keeps the version's cloth colour)
+CLOTH = {"ashen": NAS["ashen"], "desert": NAS["desert"] + " 45293f>6e2727", "drowned": NAS["drowned"] + " 45293f>165a4c"}
+BOX = {"ifrit": {4: ((28, 77, 68, 95), {}), 5: ((28, 77, 68, 95), {})},
+       "nasnas": {2: ((55, 66, 65, 71), CLOTH), 3: ((55, 75, 66, 80), CLOTH), 4: ((55, 87, 66, 88), CLOTH)}}
+
+
+def table(t):
+    return {a: b for a, b in (p.split(">") for p in t.split())}
+
+
+def recolour(boss, ver, anim, sh):
+    """The original sheet with exactly the listed swaps applied, nothing else."""
+    out = sh.copy()
+    px = out.load()
+    for fr in range(sh.width // 96):
+        m = swaps(boss, ver)
+        end = dict(m, **table(END.get(boss, {}).get(ver, {}).get(fr, ""))) if anim == "faint" else m
+        box, own = BOX.get(boss, {}).get(fr, (None, {}))
+        own = dict(m, **table(own.get(ver, "")))
+        for y in range(sh.height):
+            for x in range(96):
+                q = px[fr * 96 + x, y]
+                use = own if box and box[0] <= x <= box[2] and box[1] <= y <= box[3] else end
+                if q[3] and hx(q) in use:
+                    c = use[hx(q)]
+                    px[fr * 96 + x, y] = (int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16), q[3])
+    return out
 
 
 def swaps(boss, ver):
@@ -66,32 +106,18 @@ elif cmd == "split":
     print("split", boss, ver)
 elif cmd == "make":
     boss, ver = sys.argv[2:4]
-    m = swaps(boss, ver)
     os.makedirs("%s/%s/%s" % (ROOT, boss, ver), exist_ok=True)
     for a, sh in zip(ANIMS, sheets(boss)):
-        out = sh.copy()
-        px = out.load()
-        for y in range(out.height):
-            for x in range(out.width):
-                q = px[x, y]
-                if q[3] and hx(q) in m:
-                    c = m[hx(q)]
-                    px[x, y] = (int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16), q[3])
-        out.save("%s/%s/%s/%s.png" % (ROOT, boss, ver, a), optimize=True)
+        recolour(boss, ver, a, sh).save("%s/%s/%s/%s.png" % (ROOT, boss, ver, a), optimize=True)
     print("made", boss, ver)
 elif cmd == "check":
     boss, ver = sys.argv[2:4]
-    m = swaps(boss, ver)
     bad = 0
     for a, s in zip(ANIMS, sheets(boss)):
         o = Image.open("%s/%s/%s/%s.png" % (ROOT, boss, ver, a)).convert("RGBA")
         assert o.size == s.size, (a, o.size, s.size)
-        for p, q in zip(s.getdata(), o.getdata()):
-            if p[3] == 0:
-                bad += q[3] != 0
-                continue
-            want = m.get(hx(p), hx(p))
-            bad += (hx(q) != want or q[3] != p[3])
+        for p, q in zip(recolour(boss, ver, a, s).getdata(), o.getdata()):
+            bad += (q != p) if p[3] else (q[3] != 0)
     print(boss, ver, "off", bad)
 elif cmd == "sheet":
     rows = []
