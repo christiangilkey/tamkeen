@@ -33,7 +33,7 @@ export const SECTIONS = [
   // for DLPT and OPI scores, and the guides, moved out of Data & updates onto a page of their own
   { id: "about", icon: "learn", title: "About", about: "The research behind Tamkeen, tips to raise your scores, and how to use it.", prototype: "about_page" },
   // Every device (the owner, 2026-11-16): email the developer a problem or a question (components/contact.js)
-  { id: "contact", icon: "message", title: "Contact", about: "Send a problem or a question to SGT Gilkey." },
+  { id: "contact", icon: "message", title: "Contact", about: "Send a problem, a question or an idea." },
 ];
 export const sectionInfo = (id) => SECTIONS.find((x) => x.id === id) || null;
 
@@ -112,7 +112,7 @@ export const FINDS = [
   { s: "data", id: "reset", label: "Reset Tamkeen", words: "start again sign out first" },
   { s: "data", id: "privacy", label: "Privacy policy, terms and cookies", words: "privacy data terms service conditions cookies legal" },
   { s: "data", id: "about", label: "About and open-source licenses", words: "licenses licences credits version source code" },
-  { s: "contact", id: "contact", label: "Contact", words: "email mail help support problem bug question feedback report idea developer gilkey" },
+  { s: "contact", id: "contact", label: "Contact", words: "email mail help support problem bug question feedback report idea developer" },
 ];
 
 /** The search entries for this device (`where`: { desktop, phone, android, ios, web }) and study language. */

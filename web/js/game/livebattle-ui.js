@@ -2946,7 +2946,7 @@ export function runLiveBattle(setup, vocab) {
       <div class="lb-end-buttons"><button type="button" class="primary" id="lb-again">Battle again</button><button type="button" id="lb-done">Done</button></div></div>`);
     for (const line of lines) { const p = document.createElement("div"); p.innerHTML = line; card.querySelector(".lb-end-lines").append(p); } // numbers and fixed text only
     if (RAID && !ADV && result.won) raidTeam(card); // (the owner, picture 39 A: one victory picture for everyone, before each one's own rewards)
-    if (RAID && !ADV) { // (picture 46 A) after the raid, never during it: a way to tell SGT Gilkey what went wrong
+    if (RAID && !ADV) { // (picture 46 A) after the raid, never during it: a way to tell the developer what went wrong
       const note = h(`<p class="small muted rd-problem"><span></span> </p>`);
       note.firstChild.textContent = t("Raids are new. Found a problem?");
       note.append(problemLink("raids"));

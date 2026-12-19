@@ -4840,11 +4840,6 @@
   "f": "web/js/components/contact.js"
  },
  {
-  "id": "71a8cbcf",
-  "k": "Found a problem, or have a question or an idea? Write to SGT Gilkey, MLI UAD, who makes Tamkeen.",
-  "f": "web/js/components/contact.js"
- },
- {
   "id": "24f3f52d",
   "k": "Report a problem",
   "f": "web/js/components/contact.js"
@@ -13112,11 +13107,6 @@
  {
   "id": "9731e486",
   "k": "The research behind Tamkeen, tips to raise your scores, and how to use it.",
-  "f": "web/js/components/settingsui.js"
- },
- {
-  "id": "6dcc3d74",
-  "k": "Send a problem or a question to SGT Gilkey.",
   "f": "web/js/components/settingsui.js"
  },
  {
@@ -48402,11 +48392,6 @@
  {
   "id": "0eefa09e",
   "k": "Library tabs that need a key now say what is needed and why, with a button to add it",
-  "f": "web/js/whatsnew.js"
- },
- {
-  "id": "2a93d673",
-  "k": "Contact in Settings: send a problem or a question to SGT Gilkey",
   "f": "web/js/whatsnew.js"
  },
  {

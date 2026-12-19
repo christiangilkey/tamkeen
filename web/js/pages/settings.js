@@ -106,7 +106,7 @@ function home(view, status) {
 
 const BUILD = { languages, dli: dliSection, words, listening, voices, look, controller: controllerSection, account, apps, data, about: aboutSection, contact };
 
-// Contact: email SGT Gilkey a problem or a question (components/contact.js), with this computer's version
+// Contact: email the developer a problem, a question or an idea (components/contact.js), with this computer's version
 function contact(body, status) {
   const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
   const device = /Windows/i.test(ua) ? "a Windows computer" : /Mac/i.test(ua) ? "a Mac" : /Linux/i.test(ua) ? "a Linux computer" : "a computer";

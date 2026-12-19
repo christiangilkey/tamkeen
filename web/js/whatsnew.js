@@ -424,7 +424,7 @@ notes("0.59.0",
 notes("0.59.0",
   "Library tabs that need a key now say what is needed and why, with a button to add it");
 notes("0.59.0",
-  "Contact in Settings: send a problem or a question to SGT Gilkey");
+  "Contact in Settings: send a problem, a question or an idea");
 notes("0.59.0",
   "Pasting a list into Add words no longer opens Scan: fix it in the list box, then use it");
 notes("0.59.0",
