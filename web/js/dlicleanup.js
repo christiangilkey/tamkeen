@@ -107,7 +107,7 @@ async function run() {
   const lang = st.language;
   const [cards, folders, log] = await Promise.all([api("/vocab"), api(`/vocab/folders?language=${encodeURIComponent(lang)}`),
     api("/reviews").then((r) => (r && r.reviews) || {})]);
-  const { gone, kept, drop, keptFolders, out } = dli.oldDeckPlan(decks, cards, folders, log);
+  const { gone, kept, drop, keptFolders, out } = dli.oldDeckPlan(decks, cards, folders, log, s);
   const nameOf = new Map(folders.map((f) => [f.uid, f.name]));
   const groups = decks.map((d) => ({ deckId: d.id, ns: kept.filter((k) => k.deck === d).map((k) => k.n) })).filter((g) => g.ns.length);
   const finish = (r) => saveSettings({ [SETTING]: stamp("done") }).then(() => r);
@@ -123,11 +123,13 @@ async function run() {
   if (!write(BACKUP, backup)) return null;
 
   for (const { c } of gone) await api(`/vocab/${c.id}`, { method: "DELETE" });
-  for (const f of drop) await api(`/vocab/folders/${f.uid}`, { method: "DELETE" });
+  // (words the student added meanwhile keep their folder)
+  const drops = dli.dropStill(drop, cards, await api("/vocab"));
+  for (const f of drops) await api(`/vocab/folders/${f.uid}`, { method: "DELETE" });
   if (out.length) await api("/vocab/bulk-folders", { method: "POST", body: { ids: out.map((c) => c.id), remove: keptFolders } });
 
   await markKnown(groups, decks, st.key, lang);
-  const result = { deleted: gone.length, kept: kept.length, folders: drop.length, waiting: !!read(KNOWN_LATER) };
+  const result = { deleted: gone.length, kept: kept.length, folders: drops.length, waiting: !!read(KNOWN_LATER) };
   await finish(result);
   tell(result);
   return result;

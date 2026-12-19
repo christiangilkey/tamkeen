@@ -53,6 +53,21 @@ test("a saved deck word goes in the folder named after the chapter, with the dec
   assert.match(panel, /folder: dli \? source\.folderName\(unit\) : ""/, "a word saved by tapping a deck's sentence goes there too");
 });
 
+test("a unit's folder that can't be made is an error, never words saved with no folder (a student's email, 2026-12)", async () => {
+  const panel = read("web/js/components/coursepanel.js");
+  const body = /\n  async function namedFolder\(name\) \{[\s\S]*?\n  \}\n/.exec(panel)[0];
+  const namedFolder = (api) => new Function("api", "lang", `${body}; return namedFolder;`)(api, "ar");
+  const fail = async () => { throw new Error("no connection"); };
+  await assert.rejects(namedFolder(fail)("DLI Arabic · Unit 1"), /no connection/);
+  await assert.rejects(namedFolder(async (path, o) => (o ? fail() : []))("DLI Arabic · Unit 1"), /no connection/);
+  const ok = namedFolder(async (path, o) => (o ? { uid: "new", ...o.body } : [{ uid: "f1", name: "DLI Arabic · Unit 1" }]));
+  assert.equal(await ok("DLI Arabic · Unit 1"), "f1");
+  assert.equal(await ok("DLI Arabic · Unit 2"), "new");
+  // The folder comes before the cards, and `add` shows the error.
+  assert.ok(panel.indexOf("await namedFolder(source.folderName(unit))") < panel.indexOf('api("/vocab/batch"'));
+  assert.match(panel, /catch \(e\) \{\s+toast\(e\.message \|\| String\(e\), \{ error: true \}\);/);
+});
+
 test("it is a prototype; decks are no longer added whole while it is on; DLI students keep the Frequency words", () => {
   assert.equal(PROTOTYPES.dli_words.released, true);
   const content = read("web/js/dlicontent.js");

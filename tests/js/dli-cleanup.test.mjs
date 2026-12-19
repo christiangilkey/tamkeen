@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PROTOTYPES } from "../../web/js/prototype.js";
-import { deckFolderName, deckSource, oldDeckPlan } from "../../web/js/dli.js";
+import { deckFolderName, deckSource, dropStill, oldDeckPlan } from "../../web/js/dli.js";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const basic = { id: "ar-basic", short: "DLI Arabic", chapters: [{ id: "c001", title: "Unit 1" }, { id: "c002", title: "Unit 2" }] };
@@ -43,6 +43,34 @@ test("an ICPT deck's cards are never taken for the basic deck's (\"DLI Arabic IC
   const p = oldDeckPlan([basic], [card("x", icpt, icpt.chapters[0], 1, ["f3"])], F, {});
   assert.equal(p.gone.length, 0);
   assert.deepEqual(p.drop.map((f) => f.uid), ["f1", "f2"]);
+});
+
+test("a chapter never added whole is the student's own, from Content → Words: its cards and folder stay (a student's email, 2026-12)", () => {
+  const cards = [
+    card("a", basic, basic.chapters[0], 1, ["f1"]),                    // Unit 1 was added whole, by ticking "I'm a DLI student"
+    card("b", basic, basic.chapters[1], 3, ["f2"]),                    // Unit 2 the student added in Words
+    { id: "own", text: "بحر", folders: ["f2"] },                       // and put a card of their own in
+    card("d", basic, basic.chapters[1], 4, ["f1"]),                    // a Unit 2 card moved to Unit 1's folder
+  ];
+  const p = oldDeckPlan(decks, cards, F, {}, { dli_decks: "ar-basic:1" });
+  assert.deepEqual(p.gone.map((g) => g.c.id), ["a"]);
+  assert.deepEqual(p.out, []);
+  assert.deepEqual(p.keptFolders, ["f1"], "a folder with one of their cards in it stays");
+  assert.deepEqual(p.drop.map((f) => f.uid), ["f3"], "an empty one still goes");
+  const none = oldDeckPlan(decks, cards, F, {}, {});
+  assert.deepEqual([none.gone, none.out, none.drop.map((f) => f.uid)], [[], [], ["f3"]]);
+});
+
+test("words added while the old cards are being deleted keep their folder", () => {
+  const before = [card("a", basic, basic.chapters[0], 1, ["f1"]), card("b", basic, basic.chapters[1], 3, ["f2"])];
+  const now = [card("new", basic, basic.chapters[1], 4, ["f2"])];
+  assert.deepEqual(dropStill(F.slice(0, 2), before, now).map((f) => f.uid), ["f1"]);
+  assert.deepEqual(dropStill(F.slice(0, 2), before, before).map((f) => f.uid), ["f1", "f2"], "the cards it planned with don't hold a folder");
+  const src = read("web/js/dlicleanup.js");
+  assert.match(src, /dli\.oldDeckPlan\(decks, cards, folders, log, s\)/);
+  const at = (s) => { const i = src.indexOf(s); assert.ok(i > 0, s); return i; };
+  assert.ok(at("await api(`/vocab/${c.id}`, { method: \"DELETE\" })") < at("dli.dropStill(drop, cards, await api(\"/vocab\"))"));
+  assert.ok(at("dli.dropStill(") < at("for (const f of drops) await api(`/vocab/folders/${f.uid}`, { method: \"DELETE\" });"));
 });
 
 test("released (the owner, 2026-12-10), and gated by its switch everywhere it acts", () => {
