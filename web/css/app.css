@@ -5281,7 +5281,7 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .order-wants { display: flex; flex-direction: column; gap: var(--s-8); }
 .order-want { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "pic name count" "pic bar bar"; align-items: center; gap: var(--s-4) var(--s-12); }
 .order-pic { grid-area: pic; line-height: 0; }
-.order-name { grid-area: name; font-size: var(--fs-16); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order-name { grid-area: name; font-size: var(--fs-16); line-height: var(--lh-head); overflow-wrap: anywhere; } /* (the whole task, on as many lines as it takes: the owner, 2026-12-18) */
 .order-count { grid-area: count; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); font-variant-numeric: tabular-nums; }
 .order-bar { grid-area: bar; display: block; height: 16px; box-sizing: border-box; border: 4px solid transparent; border-radius: 0; overflow: visible;
   border-image: url("../game-art/ui/bar_frame.png") 2 fill / 4px; image-rendering: pixelated; }

@@ -46,6 +46,11 @@ test("a word shows when it is known; the rest are letters of the forgotten scrip
 });
 
 test("words are found as the app finds them: Japanese, Chinese and Thai by the word breaker, Korean's particles and French l' seen through", () => {
+  // an opening mark stays with the word it opens (the owner's picture, 2026-12-18: a "¡" left at the end of a line)
+  const said = (line, lang) => readLine(line, new Set(), lang).words.map((w) => w.text);
+  assert.deepEqual(said("¿Qué es esto? ¡Enséñame algo!", "es"), ["¿Qué", "es", "esto?", "¡Enséñame", "algo!"]);
+  assert.deepEqual(said("Il dit « bonjour » ici.", "fr"), ["Il", "dit", "« bonjour »", "ici."]);
+  assert.deepEqual(said("Das „Brot“ ist gut.", "de"), ["Das", "„Brot“", "ist", "gut."]);
   const ja = readLine("今日は海が静かです。", new Set(["海"]), "ja");
   assert.ok(ja.total >= 4, "split into words, not one long one");
   assert.equal(ja.known, 1);
