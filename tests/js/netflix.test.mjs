@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { CHROME_WEB_STORE_URL, EXTENSION_PAGE, EXTENSION_STORES, extensionStore, storeButtonText, browseAddresses, browseStart, browserTexts, drmAvailable, extensionBrowserTexts, extensionHere,
+  EXTENSION_MIN, extensionOld, extensionUpdateLink,
   extensionLink, languageNames, otherLanguageSubtitles, subtitleNote, trackMenu, unavailableReason, unavailableText } from "../../web/js/netflix.js";
 import { selectedSubtitles } from "../../web/js/netflix-ttml.js";
 import { coveredBy, createNetflixMedia, watchPlacement } from "../../web/js/nfmedia.js";
@@ -938,4 +939,15 @@ test("in Netflix's page: without Netflix's player API the <video> keeps the subt
   page.api.cmd("seek", 99);
   page.api.cmd("play");
   assert.deepEqual(page.log, ["video pause", "video play"], "play and pause on the picture; no seeking around Netflix");
+});
+
+test("an extension too old for Netflix is noticed, and the update link goes to the right place", () => {
+  const page = (version) => ({ documentElement: { dataset: version === null ? {} : { tamkeenExtension: version } } });
+  for (const v of ["0.35.0", "0.50.0", "0.88.0"]) assert.equal(extensionOld(page(v)), true, v);
+  for (const v of [EXTENSION_MIN, "0.88.10", "0.98.1", "1.0.0"]) assert.equal(extensionOld(page(v)), false, v);
+  assert.equal(extensionOld(page(null)), false, "no extension isn't an old one");
+  assert.equal(extensionOld(page("dev")), false, "a version that can't be read isn't called old");
+  const link = extensionUpdateLink("Mozilla/5.0 Chrome/149.0.0.0 Safari/537.36", "es");
+  if (!CHROME_WEB_STORE_URL) assert.ok(link.startsWith(EXTENSION_PAGE) && link.endsWith("#updating"), link);
+  assert.match(readFileSync(new URL("../../extension/install.html", import.meta.url), "utf8"), /id="updating"/);
 });

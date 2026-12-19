@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { PORTS, TITLE, start } from "./fake-netflix.mjs";
+import { PORTS, TITLE, down, start } from "./fake-netflix.mjs";
 import { STREAMING_PAUSED } from "../../web/js/streaming.js"; // (Movies/TV switched off in the web app: its checks follow)
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
@@ -405,6 +405,27 @@ try {
   await sleep(400);
   await shot(nf, "10-no-subtitles-in-the-language");
 
+  // 12b. Netflix's subtitle file never comes: the bar says so and what to do, and "Copy details" holds no
+  // title or address (its prototype switched on here, as the web app would hand it over).
+  await evaluate(panel2, `chrome.storage.local.get("settings").then(({ settings }) => chrome.storage.local.set({ settings: { ...settings, copy_details: true } }))`);
+  // (the lines of a title already watched are kept, and shown without the file: forgotten here, in a new tab, as if never watched)
+  await evaluate(panel2, `import("./js/store.js").then(async ({ kv }) => { await kv.set("nf:${TITLE}:ar", null); await kv.set("nf:${TITLE}:en", null); return true; })`);
+  down.subtitles = true;
+  const { targetId: newTab } = await cdp.send("Target.createTarget", { url: `${NETFLIX}/watch/${TITLE}` });
+  const nf3 = await attach(newTab);
+  const panel3Target = await until("the bar with no subtitles coming", async () =>
+    (await targets()).find((t) => t.url.startsWith(`chrome-extension://${extId}/panel.html`) && ![panelTarget.targetId, panel2Target.targetId].includes(t.targetId)), 15000);
+  const panel3 = await attach(panel3Target.targetId);
+  await until("the film playing", () => evaluate(nf3, `(__player.play(), !__player.isPaused())`), 5000);
+  const late = await until("the note that the subtitles haven't arrived", () => evaluate(panel3, `document.querySelector("#notes").innerText`)
+    .then((s) => /haven't arrived/.test(s) && s), 45000).catch(() => "");
+  check("subtitles that never arrive: says so, what to do, and how to update", /reload this page/i.test(late) && /How to update the extension/.test(late), late.replace(/\s+/g, " "));
+  const details = await evaluate(panel3, `(async () => {
+    let got = ""; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (s) => { got = s; } } });
+    document.querySelector("[data-copy-details]").click(); await new Promise((r) => setTimeout(r, 200)); return got; })()`).catch((e) => e.message);
+  check("Copy details: the step, and no title or address", /Stuck at: subtitles/.test(details) && !details.includes(TITLE) && !/http|بيت/.test(details), details.replace(/\n/g, " | "));
+  await shot(nf3, "10b-subtitles-never-arrive");
+
   // 13. The install page (docs/extension), in Spanish with the web app's translations.
   await evaluate(app, `location.assign("http://127.0.0.1:${PORTS.docs}/extension/?lang=es")`);
   const spanish = await until("the install page in Spanish", () => evaluate(app, `document.documentElement.lang === "es" && document.querySelector("h2")?.innerText`).then((x) => x && !/^Add it/.test(x) && x), 10000).catch(() => "Add it: never translated");
@@ -412,6 +433,12 @@ try {
   const zip = await evaluate(app, `fetch("tamkeen-netflix.zip").then((r) => r.ok && r.headers.get("content-type"))`);
   check("the install page's download link", /zip/.test(zip || ""), zip);
   await shot(app, "11-install-page-es");
+
+  // 14. The extension is updated while Netflix is open: the page says to reload it.
+  await evaluate(panel3, `setTimeout(() => chrome.runtime.reload(), 50), true`);
+  const told = await until("the note to reload the page", () => evaluate(nf3, `!!document.querySelector("tamkeen-notice") && !document.querySelector("tamkeen-netflix")`), 15000).catch(() => false);
+  check("the extension updated while Netflix is open: the page says to reload it", told);
+  await shot(nf3, "12-extension-updated-notice");
 } catch (e) {
   check("the run finished", false, e.message);
 } finally {

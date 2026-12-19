@@ -35,7 +35,8 @@ import { baseLanguage, bestSubtitles, captionLines, cleanInfo, displayTitle, sel
 import { languageName, subtitleNote } from "../netflix.js";
 import { SEEN_LIST, TITLE_KEY, WORD_KEY, savedWord, watchedTitle } from "../extbridge.js";
 import { loadCover, saveCover, track } from "../playcover.js";
-import { applySettings, flash as flashIn, followSettings, pagePort, savedFoot, transcriptWords, wordsHtml as wordsOf } from "./common.js";
+import { applySettings, flash as flashIn, followSettings, pagePort, savedFoot, stuckHelp, transcriptWords, wordsHtml as wordsOf } from "./common.js";
+import { PATIENCE, netflixStep, stepClock, stuckText } from "./stuck.js";
 import { CONFIG } from "./config.js";
 
 // ---------- the private line to the page (opened by content/netflix.js with this page's token) ----------
@@ -580,15 +581,33 @@ async function tellOnce() {
 
 // ---------- what to say ----------
 let lastNotes = "";
+const stuckClock = stepClock();
+/** The step Tamkeen has waited at for too long ("" = none). */
+function stuckAt() {
+  const step = known() ? netflixStep(S.player, S.n, S.want) : "";
+  // (each title and each choice of subtitles starts its own wait)
+  const ms = stuckClock.at(step && `${step} ${S.id} ${step === "subtitles" ? S.wantSince : ""}`, Date.now());
+  return step && ms > PATIENCE[step] ? step : "";
+}
+/** What "Copy details" adds about this page: how Netflix's player was reached, and the counts. */
+function stuckAbout(step) {
+  const p = S.player || {};
+  return { site: "Netflix", step, error: p.error, facts: {
+    "Player answers": !!S.player, "Watch page": p.page === "watch", Video: !!p.video, "Way in": p.api,
+    "Subtitle choices": (p.tracks && Array.isArray(p.tracks.text)) ? p.tracks.text.length : 0,
+    "Subtitle state": p.subs && p.subs.status, "Subtitle files": S.files.filter((f) => f.watchId === S.id).length,
+    "Files in all": S.files.length, Lines: S.n } };
+}
 function paintNotes() {
   const p = S.player;
+  const stuck = stuckAt();
   const lines = [];
   let action = "";
   if (!known()) {
     lines.push(t("Open Tamkeen once, so the extension knows the language you're learning and how you look words up."));
     action = "open";
   } else if (!p || p.page !== "watch") {
-    lines.push(t("Waiting for Netflix's player…"));
+    lines.push(stuck ? stuckText(stuck) : t("Waiting for Netflix's player…"));
   } else if (p.error) {
     lines.push(t("Netflix says: {0}", p.error));
   } else if (p.prompt) {
@@ -601,20 +620,16 @@ function paintNotes() {
     const missing = ["none", "image", "failed"].includes(status); // no subtitles in the language being learned
     if (missing && note.subs) lines.push(note.subs);
     if (missing && w && !w.off && !w.image && w.base !== baseLanguage(learning)) lines.push(t("Showing Netflix's {0} subtitles instead.", subsName()));
+    if (stuck === "video") lines.unshift(stuckText(stuck));
     if (w && w.off) lines.push(t("Subtitles are off."));
     else if (w && w.image) lines.push(t("Netflix has {0} subtitles for this title only as pictures, so Tamkeen can't read their words.", subsName()));
-    else if (w && !S.n && p.video) lines.push(t("Getting Netflix's {0} subtitles…", subsName()));
-    else if (!w && !missing && note.subs) lines.push(note.subs);
+    else if (w && !S.n && p.video) lines.push(stuck ? stuckText(stuck, subsName()) : t("Getting Netflix's {0} subtitles…", subsName()));
+    else if (!w && !missing && note.subs) lines.push(stuck === "subtitles" ? stuckText(stuck, languageName(learning)) : note.subs);
     if (w && !w.off && !w.image && !w.lang) lines.push(noLookupText());
     if (note.sound) lines.push(note.sound);
-    // Still nothing after 20 seconds: what the extension can see, for whoever helps (not translated:
-    // only names and numbers). api: how Netflix's player was reached; tracks: its subtitles; files: caught.
-    if (w && !w.off && !S.n && p.video && Date.now() - S.wantSince > 20000) {
-      const text = (p.tracks && Array.isArray(p.tracks.text)) ? p.tracks.text.length : 0;
-      lines.push(`api ${p.api || "?"} · tracks ${text} · ${p.subs ? p.subs.status : "?"} · files ${S.files.filter((f) => f.watchId === S.id).length}/${S.files.length}`);
-    }
   }
-  const key = lines.join("\n") + action;
+  const help = stuck || (known() && p && (p.error ? "netflix-error" : p.subs && p.subs.status === "failed" ? "choosing-subtitles" : ""));
+  const key = [lines.join("\n"), action, help, settings.copy_details].join("|");
   if (key === lastNotes) return;
   lastNotes = key;
   const notes = $("#notes");
@@ -629,6 +644,8 @@ function paintNotes() {
     b.querySelector("a").href = CONFIG.webApp;
     notes.append(b);
   }
+  const row = help && stuckHelp(() => stuckAbout(help), flash);
+  if (row) notes.append(row);
   const barNote = $("#bar-note");
   barNote.textContent = !S.n && lines.length && !(S.want && S.want.off) ? lines[0] : ""; // (subtitles off: the bar is just the controls)
   barNote.hidden = !barNote.textContent;
@@ -639,6 +656,7 @@ savedFoot($("#foot"), CONFIG.webApp);
 // part in Netflix's page is told too, and chooses that language's soundtrack and subtitles for the
 // title playing, unless the viewer chose them by hand; the subtitles shown follow that choice.)
 followSettings(() => { paintNotes(); paintMenus(); });
+setInterval(paintNotes, 2000); // (a page that says nothing at all is found by the clock)
 
 // ---------- messages ----------
 function onPage(m) {

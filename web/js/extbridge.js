@@ -83,6 +83,8 @@ export function cleanSettings(s) {
     // Do saved words get their voice by themselves (cardvoice.js voicesOnSave)? Only that: without it the
     // popup offers "Add audio". The voice settings themselves never leave the web app.
     card_voices: s.card_voices === true,
+    // Offer "Copy details" when the subtitles don't come (prototype "extension_details")?
+    copy_details: s.copy_details === true,
   };
   for (const p of PROVIDERS) {
     out[`llm_key_${p}`] = String(s[`llm_key_${p}`] ?? "").replace(/\s+/g, "").slice(0, 400);

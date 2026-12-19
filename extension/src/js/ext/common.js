@@ -4,7 +4,10 @@
 // settings from the web app, the words of a transcript, small messages and the saved-words line.
 import { esc, h } from "../app.js";
 import { device, loadSettings, settings } from "../store.js";
-import { t } from "../i18n.js";
+import { t, uiLanguage } from "../i18n.js";
+import { extensionUpdateLink } from "../netflix.js";
+import { feature } from "../prototype.js";
+import { detailsText } from "./stuck.js";
 import { gap, isLanguage, regroupWords, setStudyLanguage } from "../languages.js";
 import { readingsReady } from "../lexicon/readings.js";
 import { WORD_KEY } from "../extbridge.js";
@@ -110,6 +113,47 @@ export function flash(pop, text, bubble) {
   pop.append(el);
   clearTimeout(flashTimer);
   flashTimer = setTimeout(() => el.remove(), 4000);
+}
+
+/** Added by hand (an unzipped folder), so nothing updates it? (The store's copies name where they update from.) */
+const byHand = () => !chrome.runtime.getManifest().update_url;
+
+/**
+ * What to do when the notes say Tamkeen is stuck, as one line of links under them (null when there is
+ * nothing to offer): "How to update" for a copy added by hand, and "Copy details" (prototype
+ * "extension_details"). `about()` gives the site, the step and what the extension sees (stuck.js detailsText).
+ */
+export function stuckHelp(about, done) {
+  const row = h(`<p class="note stuck-help"></p>`);
+  if (byHand()) {
+    const a = h(`<a class="btn" target="_blank" rel="noopener"></a>`);
+    a.textContent = t("How to update the extension");
+    a.href = extensionUpdateLink(navigator.userAgent, uiLanguage());
+    row.append(a);
+  }
+  if (feature("extension_details") || settings.copy_details) {
+    const b = h(`<button type="button" class="btn" data-copy-details></button>`);
+    b.textContent = t("Copy details");
+    b.addEventListener("click", async () => {
+      const text = detailsText({ version: chrome.runtime.getManifest().version, byHand: byHand(), ua: navigator.userAgent,
+        learning: settings.study_language, ...about() });
+      done(await copyText(text) ? t("Copied. Paste it into your message.") : t("Couldn't copy. Take a screenshot instead."));
+    });
+    row.append(b);
+  }
+  return row.childElementCount ? row : null;
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* the website's page may not allow it: the old way */ }
+  const area = h(`<textarea readonly style="position:fixed;opacity:0"></textarea>`);
+  area.value = text;
+  document.body.append(area);
+  area.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch { /* not allowed either */ }
+  area.remove();
+  return ok;
 }
 
 /** "N saved words go to your Vocab when you open Tamkeen", with Open Tamkeen, in `foot` (hidden

@@ -205,7 +205,7 @@ chrome.action.onClicked.addListener(async () => {
 // disneyplus.com is an optional permission (manifest.json optional_host_permissions): nobody is asked for it
 // unless they press Allow on disney-setup.html (linked from the web app's Movies/TV notes while the prototype is
 // on). Once it is given, the panel's scripts are added to Disney+'s pages; taken back, they are removed.
-const DISNEY_SCRIPTS = ["js/prime-common.js", "js/disney-common.js", "content/disney.js", "content/prime.js"];
+const DISNEY_SCRIPTS = ["js/prime-common.js", "js/disney-common.js", "content/disney.js", "content/notice.js", "content/prime.js"];
 let disneyBusy = Promise.resolve();
 function followDisney() {
   disneyBusy = disneyBusy.then(async () => {

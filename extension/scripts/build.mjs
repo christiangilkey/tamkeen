@@ -95,7 +95,7 @@ mkdirSync(out, { recursive: true });
 
 // The pages and scripts of the extension itself; the app's look, fonts, translations and icons.
 for (const rel of ["panel.html", "prime.html", "disney.html", "disney-setup.html", "css/ext.css", "content/netflix.js", "content/netflix-main.js",
-  "content/webapp.js", "content/prime.js", "content/disney.js"]) copy(rel);
+  "content/webapp.js", "content/prime.js", "content/disney.js", "content/notice.js"]) copy(rel);
 copy("css/app.css");
 copy("css/media.css"); // (the word popup's pause switch and the quick/detailed switch)
 copy("fonts");

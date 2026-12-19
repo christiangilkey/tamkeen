@@ -23,7 +23,7 @@
     },
     {
       "matches": ["https://www.netflix.com/*"],
-      "js": ["js/netflix-common.js", "js/netflix-browser.js", "js/netflix-pad.js", "content/netflix.js"],
+      "js": ["js/netflix-common.js", "js/netflix-browser.js", "js/netflix-pad.js", "content/notice.js", "content/netflix.js"],
       "run_at": "document_idle"
     },
     {
@@ -34,7 +34,7 @@
     {
       "matches": ["https://www.primevideo.com/*", "https://primevideo.com/*",
         "https://www.amazon.com/gp/video/*", "https://www.amazon.ca/gp/video/*", "https://www.amazon.com.mx/gp/video/*", "https://www.amazon.com.br/gp/video/*", "https://www.amazon.co.uk/gp/video/*", "https://www.amazon.de/gp/video/*", "https://www.amazon.fr/gp/video/*", "https://www.amazon.it/gp/video/*", "https://www.amazon.es/gp/video/*", "https://www.amazon.nl/gp/video/*", "https://www.amazon.se/gp/video/*", "https://www.amazon.pl/gp/video/*", "https://www.amazon.ae/gp/video/*", "https://www.amazon.sa/gp/video/*", "https://www.amazon.eg/gp/video/*", "https://www.amazon.in/gp/video/*", "https://www.amazon.co.jp/gp/video/*", "https://www.amazon.com.au/gp/video/*", "https://www.amazon.sg/gp/video/*"],
-      "js": ["js/prime-common.js", "content/prime.js"],
+      "js": ["js/prime-common.js", "content/notice.js", "content/prime.js"],
       "run_at": "document_idle"
     }
   ],

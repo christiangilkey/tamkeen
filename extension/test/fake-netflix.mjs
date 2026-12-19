@@ -15,6 +15,8 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
+/** What has stopped working: subtitles = the files never come (e2e.mjs turns it on). */
+export const down = { subtitles: false };
 export const PORTS = { netflix: 8931, subs: 8932, docs: 8933 };
 export const TITLE = "80001001";
 
@@ -227,7 +229,7 @@ export function start({ video = "", modern = "" } = {}) {
   }).listen(PORTS.netflix, "127.0.0.1"));
   servers.push(createServer((req, res) => {
     const u = new URL(req.url, `http://127.0.0.1:${PORTS.subs}`);
-    const body = { full: FULL, forced: FORCED, english: ENGLISH }[u.searchParams.get("o")];
+    const body = !down.subtitles && { full: FULL, forced: FORCED, english: ENGLISH }[u.searchParams.get("o")];
     res.writeHead(body ? 200 : 404, { "Content-Type": MODERN ? "application/octet-stream" : "text/xml; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" });
     res.end(body || "");
   }).listen(PORTS.subs, "127.0.0.1"));

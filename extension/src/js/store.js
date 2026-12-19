@@ -42,6 +42,7 @@ export const DEFAULTS = {
   definer_provider: "claude", definer_mode: "dictionary_first", definer_language: "English",
   definer_model_claude: "", definer_model_gemini: "", definer_model_openai: "", definer_model_grok: "",
   llm_key_claude: "", llm_key_gemini: "", llm_key_openai: "", llm_key_grok: "",
+  copy_details: false, // (prototype "extension_details", passed by the web app)
 };
 export const settings = { ...DEFAULTS };
 /** This device's own choices, from the web app: {lookup_mode, word_pause}. */

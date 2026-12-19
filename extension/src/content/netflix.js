@@ -19,6 +19,7 @@
   var PANEL = chrome.runtime.getURL("panel.html");
   var EXT_ORIGIN = new URL(PANEL).origin;
   var cfg = null;
+  var notice = window.__tamkeenNotice; // (content/notice.js)
 
   // ---------- the language being learned (from the background part) ----------
   function tellPage() {
@@ -90,7 +91,7 @@
     document.documentElement.appendChild(style);
     document.documentElement.appendChild(host);
     document.documentElement.classList.add("tk-ext");
-    overlay = { host: host, frame: frame, style: style, port: null, id: id };
+    overlay = { host: host, frame: frame, style: style, port: null, id: id, since: Date.now(), shown: false };
     frame.addEventListener("load", function () {
       if (!overlay || overlay.frame !== frame || overlay.port) return;
       var channel = new MessageChannel();
@@ -120,6 +121,8 @@
   function onPanel(e) {
     var m = e.data || {};
     if (m.type === "layout") {
+      if (overlay) overlay.shown = true;
+      notice.hide();
       layout = { side: Number(m.side) || 0, bar: Number(m.bar) || 0 };
       applyLayout();
     } else if (m.type === "cmd" && typeof m.name === "string") {
@@ -199,8 +202,16 @@
   document.dispatchEvent(new CustomEvent("tamkeen:nf-replay")); // (those that came before this script started)
 
   function check() {
-    tellPage();
     var id = lib.watchId(location.href, location.href);
+    if (!id) notice.hide();
+    if (notice.gone()) { // (updated, switched off or removed: the bar can't work here until the page is reloaded)
+      if (overlay) unmount();
+      if (id) notice.show(notice.STOPPED);
+      return;
+    }
+    tellPage();
+    // The bar's own page never came up: say so rather than show nothing.
+    if (id && overlay && !overlay.shown && Date.now() - overlay.since > 10000) notice.show(notice.STOPPED);
     if (id && !overlay) mount(id);
     else if (!id && overlay) unmount();
     else if (id && overlay) overlay.id = id;

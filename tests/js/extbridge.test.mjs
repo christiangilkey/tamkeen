@@ -58,6 +58,8 @@ test("settings: only those the extension needs, as plain values", () => {
   assert.equal(cleanSettings({ card_voices: "yes" }).card_voices, false, "only a real true counts");
   const odd = cleanSettings({ study_language: "<script>", definer_provider: "evil", definer_mode: "x" });
   assert.deepEqual([odd.study_language, odd.definer_provider, odd.definer_mode], ["", "claude", "dictionary_first"]);
+  assert.equal(cleanSettings({ copy_details: true }).copy_details, true); // (prototype "extension_details")
+  assert.equal(cleanSettings({ copy_details: 1 }).copy_details, false, "only a real true counts");
   assert.deepEqual(cleanSettings(null), {});
   assert.deepEqual(cleanDevice({ lookup_mode: "quick", word_pause: false }), { lookup_mode: "quick", word_pause: false });
   assert.deepEqual(cleanDevice("x"), { lookup_mode: "detailed", word_pause: true });

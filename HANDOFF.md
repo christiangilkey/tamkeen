@@ -5433,6 +5433,12 @@ CHANGELOG.md, copy it to web/changelog.md, and add the version's short lines to 
 `TEST-ON-NETFLIX-AND-PRIME.md` is the owner's own test. Release first: the store needs the new privacy page online.
 With Movies/TV off (`STREAMING_PAUSED`, `movies_tv`) the web app never mentions the extension; saved words still arrive.
 
+**Why it fails for students (2026-12-19; not released yet):** most likely copies added by hand before v0.88.1, which never
+update themselves and get no subtitles since Netflix's change. Now the web app says so (`netflix.js` EXTENSION_MIN), the
+Netflix and Prime bars say what hasn't come and what to do (`js/ext/stuck.js`), and the page itself says to reload when the
+extension stopped (`content/notice.js`). Prototype `extension_details`: "Copy details" beside those notes. Still never
+tried on real Netflix or Prime Video. Icons and store pictures carry the hooded Muffle logo.
+
 Owner wants the extension findable in the Chrome Web Store. Everything up to the upload is done; the owner registers
 (one-time fee, US$5 when checked), uploads and submits himself: **extension/store/HOW-TO-PUBLISH.md** (plain steps).
 - **Kit** `extension/store/`: `listing.md` (every dashboard field: description, Education, English, single purpose,

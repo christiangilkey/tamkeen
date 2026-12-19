@@ -23,6 +23,8 @@
   var overlay = null; // {host, frame, port}
   var width = 0;
   var last = ""; // what was last passed on (so only changes go)
+  var notice = window.__tamkeenNotice; // (content/notice.js)
+  var lost = 0, lostAt = 0; // seconds a film has played with no player box found
 
   function token() {
     var b = new Uint8Array(16);
@@ -49,7 +51,8 @@
     frame.src = PANEL + "#" + nonce;
     root.appendChild(frame);
     (document.fullscreenElement || document.documentElement).appendChild(host);
-    overlay = { host: host, frame: frame, port: null };
+    overlay = { host: host, frame: frame, port: null, since: Date.now(), shown: false };
+    notice.hide();
     last = "";
     frame.addEventListener("load", function () {
       if (!overlay || overlay.frame !== frame || overlay.port) return;
@@ -75,7 +78,7 @@
 
   function onPanel(e) {
     var m = e.data || {};
-    if (m.type === "layout") { width = Math.min(640, Math.max(0, Number(m.width) || 0)); place(); }
+    if (m.type === "layout") { if (overlay) overlay.shown = true; notice.hide(); width = Math.min(640, Math.max(0, Number(m.width) || 0)); place(); }
   }
 
   // Prime Video's own full screen puts one of its boxes on the whole screen: the panel goes with it.
@@ -86,10 +89,34 @@
   });
 
   // ---------- what the screen shows ----------
+  /** A film (not a trailer: over ten minutes) playing over nearly the whole window. */
+  function filmPlaying() {
+    var all = document.querySelectorAll("video");
+    for (var i = 0; i < all.length; i++) {
+      var v = all[i], r = v.getBoundingClientRect();
+      if (!v.paused && v.duration > 600 && r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9) return true;
+    }
+    return false;
+  }
+  /** Such a film for half a minute while the player's box isn't found: Tamkeen would otherwise show nothing at all. */
+  function watchForLost(open) {
+    if (Date.now() - lostAt < 1000) return;
+    lostAt = Date.now();
+    lost = !open && filmPlaying() ? lost + 1 : 0;
+    if (lost >= 30) notice.show(notice.NO_PLAYER);
+  }
+
   function look() {
     var open = lib.playerOpen(document);
+    if (notice.gone()) { // (updated, switched off or removed: the panel can't work here until the page is reloaded)
+      if (overlay) unmount();
+      if (open) notice.show(notice.STOPPED); else notice.hide();
+      return;
+    }
+    watchForLost(open);
     if (open && !overlay) mount();
-    else if (!open && overlay) unmount();
+    else if (!open && overlay) { unmount(); notice.hide(); }
+    if (overlay && !overlay.shown && Date.now() - overlay.since > 10000) notice.show(notice.STOPPED);
     if (!overlay || !overlay.port) return;
     var cap = lib.readCaption(document);
     var name = lib.readTitle(document);

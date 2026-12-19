@@ -83,7 +83,7 @@ test("the controller script is on Netflix's pages: the computer's Netflix window
     assert.match(read("app/desktop.py"), new RegExp(`NETFLIX_TEXTS = \\([^)]*"${key}"`), key);
     assert.match(read("web/js/netflix.js"), new RegExp(`${key}: t\\(`), key);
   }
-  assert.match(read("extension/manifest.json"), /"js\/netflix-browser\.js", "js\/netflix-pad\.js", "content\/netflix\.js"/);
+  assert.match(read("extension/manifest.json"), /"js\/netflix-browser\.js", "js\/netflix-pad\.js", "content\/notice\.js", "content\/netflix\.js"/);
   assert.match(read("extension/scripts/build.mjs"), /"js\/netflix-pad\.js"\]\) copy\(rel\)/);
   // it stays out of a title's own page in the extension's tab (Tamkeen's player and its keys are there)
   assert.match(SRC, /!\/\^\\\/watch\\\/\/\.test\(location\.pathname\)/);

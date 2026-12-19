@@ -20,6 +20,7 @@ body { font: var(--fs-14)/1.5 var(--ui-font); color: var(--ink); }
 .side-notes { flex: none; }
 .side-notes .note { margin: var(--s-12) var(--s-16) 0; color: var(--ink-2); text-align: center; }
 .side-notes .note .btn { margin-top: var(--s-4); }
+.side-notes .stuck-help { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8); }
 .once { margin: var(--s-12) var(--s-12) 0; padding: var(--s-12) var(--s-12); border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface-2); text-align: center; }
 .once p { margin: 0 0 var(--s-8); }
 .lines { flex: 1 1 auto; min-height: 60px; overflow-y: auto; padding: var(--s-12) var(--s-16) 30vh; font-family: var(--ar-font);

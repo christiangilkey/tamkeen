@@ -26,7 +26,8 @@ import { SEEN_LIST, WORD_KEY, savedDisneyWord, savedPrimeWord } from "../extbrid
 import { seenWords } from "../lexicon/seen.js";
 import { PRIME_NAME, lineWithWords, primeSource, watchedLines } from "../primevideo.js";
 import { DISNEY_NAME, disneySource } from "../disneyplus.js";
-import { applySettings, flash as flashIn, followSettings, pagePort, savedFoot, transcriptWords, wordsHtml as wordsOf } from "./common.js";
+import { applySettings, flash as flashIn, followSettings, pagePort, savedFoot, stuckHelp, transcriptWords, wordsHtml as wordsOf } from "./common.js";
+import { SCREEN_PATIENCE, playedClock } from "./stuck.js";
 import { CONFIG } from "./config.js";
 
 // What differs between the services the panel sits beside.
@@ -247,7 +248,9 @@ addEventListener("keydown", (e) => {
 
 // ---------- what to say ----------
 let lastNotes = "";
+const played = playedClock(); // (film played since the title began)
 function paintNotes() {
+  let stuck = false;
   const lines = [];
   let action = "";
   const learning = settings.study_language || "ar";
@@ -258,10 +261,12 @@ function paintNotes() {
     lines.push(SITE.pictures());
   } else if (!S.seen.lines.length) {
     lines.push(SITE.turnOn(languageName(learning)));
+    stuck = played.seconds >= SCREEN_PATIENCE;
+    if (stuck) lines.push(t("Already on? Tamkeen isn't reading them. Reload this page."));
   } else if (S.mismatch) {
     lines.push(SITE.notThese(languageName(learning)));
   }
-  const key = lines.join("\n") + action;
+  const key = [lines.join("\n"), action, settings.copy_details].join("|");
   if (key === lastNotes) return;
   lastNotes = key;
   const notes = $("#notes");
@@ -276,6 +281,9 @@ function paintNotes() {
     b.querySelector("a").href = CONFIG.webApp;
     notes.append(b);
   }
+  const row = stuck && stuckHelp(() => ({ site: SITE.name, step: "no-subtitle-line",
+    facts: { "Seconds played": played.seconds, "Title found": !!S.title, Lines: S.seen.lines.length } }), flash);
+  if (row) notes.append(row);
 }
 
 function paintName() {
@@ -295,6 +303,7 @@ function onPage(m) {
   if ((id && id !== S.id) || (title && S.title && title !== S.title) || (episode && S.episode && episode !== S.episode)) {
     // Another title or episode: its own lines (nothing of the last one is kept).
     S.seen = watchedLines();
+    played.reset();
     savedHere.clear();
     waiting.length = 0;
     if (bubble.open) bubble.hide();
@@ -303,6 +312,7 @@ function onPage(m) {
   if (title) S.title = title;
   if (episode || title) S.episode = episode;
   S.image = !!m.image && !m.text;
+  played.see(m.t, !!m.paused);
   paintName();
   const time = m.t === null || m.t === undefined ? (Date.now() / 1000) : Number(m.t);
   if (S.seen.see(String(m.text || "").slice(0, 2000), time)) {

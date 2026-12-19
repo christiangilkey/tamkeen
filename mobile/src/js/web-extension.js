@@ -16,7 +16,9 @@
 // and what arrives is cleaned to plain values first (extbridge.js).
 import { APP, EXT, checkMessage, cleanPending, cleanSeenKeys, cleanSettings, message } from "./extbridge.js";
 import { studyLanguage } from "./languages.js";
-import { NETFLIX_FEED } from "./netflix.js";
+import { NETFLIX_FEED, extensionOld, extensionUpdateLink } from "./netflix.js";
+import { t as tr, uiLanguage } from "./i18n.js";
+import { feature } from "./prototype.js";
 import { lib, settings } from "./store.js";
 import { episodeUid, feedUid } from "./shared-logic.js";
 import { lookupMode, LOOKUP_EVENT } from "./components/lookupmode.js";
@@ -42,6 +44,7 @@ export function startExtensionBridge({ api, toast, refresh = () => {} }) {
       post("hello");
       sendSettings();
       sendSeen();
+      sayOld();
       return;
     }
     if (d.type === "pending") takePending(cleanPending(d)).catch((err) => console.warn("Tamkeen extension:", err));
@@ -55,6 +58,22 @@ export function startExtensionBridge({ api, toast, refresh = () => {} }) {
   window.addEventListener("tamkeen:learning", () => { sendSettings(); sendSeen(); });
   // The seen list changed (a sync, the first-run common words, Content -> Words' ticks): the extension follows.
   window.addEventListener("tamkeen:lexemes", () => sendSeen());
+}
+
+/** An extension added by hand never updates itself, and an old one shows no subtitles on Netflix: say so, at
+ * most once a day, with the way to update it. */
+const OLD_SAID = "tk_ext_old_said";
+function sayOld() {
+  if (!extensionOld()) return;
+  const today = new Date().toDateString();
+  try {
+    if (localStorage.getItem(OLD_SAID) === today) return;
+    localStorage.setItem(OLD_SAID, today);
+  } catch { /* storage off: said every time */ }
+  deps.toast(tr("Your Tamkeen extension is an old version, so subtitles may not show on Netflix. Download the new one to fix it."), {
+    timeout: 15000,
+    action: { label: tr("How to update"), run: () => window.open(extensionUpdateLink(navigator.userAgent, uiLanguage()), "_blank", "noopener") },
+  });
 }
 
 /** Give the extension the learner's seen words in the language being learned (only their keys). */
@@ -79,7 +98,7 @@ export function sendSettings() {
   if (!nonce) return;
   // (card_voices: only whether saved words get their voice by themselves, for the popup's "Add audio";
   // the voice settings and the Azure key never go to the extension.)
-  post("settings", { settings: cleanSettings({ ...settings, card_voices: voicesOnSave(settings) }),
+  post("settings", { settings: cleanSettings({ ...settings, card_voices: voicesOnSave(settings), copy_details: feature("extension_details") }),
     device: { lookup_mode: lookupMode(), word_pause: pauseAfterWord() } });
 }
 
