@@ -4107,20 +4107,21 @@ button.vf-tick:hover:not(:disabled) { background: var(--surface-2); }
 .tl-explain p { margin: 0; }
 .tl-explain .confirm-buttons { margin-top: var(--s-8); }
 
-/* Looks and colourings as pictures; a locked colouring dimmed, with a lock. */
-.cr-looks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-8); }
-.cr-look { position: relative; flex-direction: column; gap: var(--s-4); min-height: 0; padding: var(--s-8) var(--s-4) var(--s-8); border: 2px solid transparent; border-radius: var(--r-s);
+/* Looks and colourings as pictures; a locked colouring dimmed, with a lock under its name. A tile is never narrower
+   than the creature in it (its picture is 88 px, drawn at full size): three in a row on a phone, more where there's room. */
+.cr-looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--s-8); }
+.cr-look { flex-direction: column; justify-content: flex-start; gap: var(--s-4); min-height: 0; min-width: 0; padding: var(--s-8) 0; border: 2px solid transparent; border-radius: var(--r-s);
   background: var(--surface); white-space: normal; }
 .cr-look:hover:not(:disabled) { background: var(--surface); border-color: var(--line); }
 .cr-look.on, .cr-look.on:hover:not(:disabled) { border-color: var(--teal); }
-.cr-look-pic { position: relative; width: 72px; max-width: 100%; height: 72px; overflow: hidden; }
+.cr-look-pic { position: relative; flex: none; width: 88px; max-width: 100%; height: 80px; overflow: hidden; }
 .cr-look-pic canvas { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
-.cr-look-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-12); font-weight: 600; }
+.cr-look-name { max-width: 100%; padding: 0 var(--s-4); overflow-wrap: anywhere; hyphens: auto; text-align: center; font-size: var(--fs-12); line-height: var(--lh-head); font-weight: 600; }
 .cr-look.locked .cr-look-pic { opacity: .4; }
 .cr-look.locked .cr-look-name { color: var(--ink-2); }
-.cr-lock { position: absolute; top: 6px; inset-inline-end: 6px; line-height: 0; }
-/* (a colouring earned by a feat: how far this creature has got, "143 / 200 words") */
-.cr-look-progress { max-width: 100%; color: var(--ink-2); font-size: var(--fs-12); line-height: var(--lh-head); text-align: center; font-variant-numeric: tabular-nums; }
+/* (the lock; and for a colouring earned by a feat, how far this creature has got, "143 / 200 words") */
+.cr-look-state { max-width: 100%; padding: 0 var(--s-4); color: var(--ink-2); font-size: var(--fs-12); line-height: var(--lh-head); text-align: center; font-variant-numeric: tabular-nums; }
+.cr-look-state img { vertical-align: middle; margin-inline-end: var(--s-4); }
 /* The four moves, in the places of the battle's buttons, each a tile in its element's colour; then the others it knows. */
 .mv-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8); }
 .mv-slot { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; column-gap: var(--s-8); height: 76px; min-height: 0; padding: var(--s-8) var(--s-12);

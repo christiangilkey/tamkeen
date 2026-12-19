@@ -273,7 +273,8 @@ export const VARIANTS = {
   // The Collector's skins (prototype adv_collector_skins; game/ADVENTURE-COLLECTOR-LOOK.md): won by beating the Word
   // Collector in Adventure, the first chosen, later ones given; any creature may wear a won one, like Nocturne (the
   // owner, 2026-12-13, S1 A). Held as the tag `needs`; as many may be held as wins, up to all five (rules.skinsOwed).
-  // `drawn` once forms.js draws its look (until then the creature keeps its usual colours) and its icon exists.
+  // `drawn` once forms.js draws its look and its icon exists: until then it isn't listed, chosen or given (a win waits
+  // for it), and a creature already wearing it keeps its usual colours.
   inkbound: { name: "Inkbound", collector: true, needs: "skin_inkbound", how: "Beat the Word Collector in Adventure", blurb: "ink-black, with the letters of your language drifting off it like sparks" },
   jarlight: { name: "Jarlight", collector: true, needs: "skin_jarlight", how: "Beat the Word Collector in Adventure", blurb: "glassy, with a freed word's glow pulsing slowly inside" },
   unwritten: { name: "Unwritten", collector: true, needs: "skin_unwritten", how: "Beat the Word Collector in Adventure", blurb: "page-white, with gold letters writing themselves across it" },

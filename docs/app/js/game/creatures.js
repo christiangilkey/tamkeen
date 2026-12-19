@@ -219,9 +219,11 @@ function lookBlock(game, g, i, repaint) {
       o.open ? () => { reshape(game, i, { variant: o.id }); repaint(); } : () => lockedColouring(g, o));
     if (!o.open) {
       tile.classList.add("locked");
-      tile.append(h(`<span class="cr-lock">${icon("lock")}</span>`));
-      // (a colouring earned by a feat: how far this creature has got, "143 / 200 words")
-      if (o.progress) tile.append(Object.assign(h(`<span class="cr-look-progress small" translate="no"></span>`), { textContent: progressText(o) }));
+      // The lock goes under the name, not over the picture (it covered the hat); beside it, for a colouring earned by
+      // a feat, how far this creature has got ("143 / 200 words").
+      const state = h(`<span class="cr-look-state">${icon("lock")}</span>`);
+      if (o.progress) state.append(Object.assign(h(`<span class="small" translate="no"></span>`), { textContent: progressText(o) }));
+      tile.append(state);
     }
     colours.append(tile);
   }

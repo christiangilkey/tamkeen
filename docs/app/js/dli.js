@@ -291,21 +291,40 @@ export function withDeckMarks(s, id, places) {
  * [[time, rating, ...]], a rating of 0 an answer taken back). A deck's card never reviewed goes (`gone`), one reviewed
  * stays (`kept`, with its deck and number, for its Known tick); a deck folder with no reviewed card in it goes (`drop`),
  * the others stay (`keptFolders`), and the learner's own cards never reviewed are taken out of those (`out`), never deleted.
+ * With the settings `s`, a chapter never added whole (no mark in dli_decks) is left alone: its folder and cards were made
+ * by the learner, adding words in Content → Words. (Its folder still goes when it is empty.)
  */
-export function oldDeckPlan(decks, cards, folders, log) {
+export function oldDeckPlan(decks, allCards, folders, log, s = null) {
   const reviewed = (c) => ((log && log[c.id]) || []).some((e) => Array.isArray(e) && e[1] !== 0);
-  const old = (folders || []).filter((f) => decks.some((d) => String(f.name || "").startsWith(`${d.short} · `)));
+  const chosen = !s ? [] : decks.flatMap((d) => {
+    const marks = deckMarks(s, d.id);
+    return d.chapters.filter((ch) => !marks.has(Number(String(ch.id).slice(1)))).map((ch) => deckFolderName(d, ch));
+  });
+  const names = new Set(chosen);
+  const theirs = (c) => chosen.some((name) => String(c.episode_title || c.source || "").startsWith(`${name} · word `));
+  const cards = (allCards || []).filter((c) => !theirs(c));
+  const filled = new Set((allCards || []).flatMap((c) => c.folders || []));
+  const old = (folders || []).filter((f) => decks.some((d) => String(f.name || "").startsWith(`${d.short} · `))
+    && !(names.has(f.name) && filled.has(f.uid)));
   const oldIds = new Set(old.map((f) => f.uid));
   const gone = [], kept = [], own = [];
-  for (const c of cards || []) {
+  for (const c of cards) {
     const deck = decks.find((x) => deckWordOf(x, c));
     if (deck) (reviewed(c) ? kept : gone).push({ c, deck, n: deckWordOf(deck, c) });
     else if (!reviewed(c) && (c.folders || []).some((u) => oldIds.has(u))) own.push(c);
   }
-  const stays = new Set((cards || []).filter(reviewed).flatMap((c) => c.folders || []));
+  const stays = new Set((allCards || []).filter((c) => reviewed(c) || theirs(c)).flatMap((c) => c.folders || []));
   const keptFolders = old.filter((f) => stays.has(f.uid)).map((f) => f.uid);
   return { gone, kept, drop: old.filter((f) => !stays.has(f.uid)), keptFolders,
     out: own.filter((c) => (c.folders || []).some((u) => keptFolders.includes(u))) };
+}
+
+/** The folders of `drop` still to be deleted once the cards are gone: not one that a card made since the plan
+ *  (`before`: the cards it was made from, `now`: the cards there are) was put in, whose folder it would take away. */
+export function dropStill(drop, before, now) {
+  const seen = new Set((before || []).map((c) => c.id));
+  const used = new Set((now || []).filter((c) => !seen.has(c.id)).flatMap((c) => c.folders || []));
+  return drop.filter((f) => !used.has(f.uid));
 }
 
 /** A chapter's word list, opened (made by tools/dli/encrypt.mjs): { id, words: [{ n, text, meaning, notes, sentence,

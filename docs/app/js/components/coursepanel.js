@@ -499,13 +499,12 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
     return made.length;
   }
 
-  /** The folder named `name` among the language's folders (made the first time, in the language: dlicontent.js addDeck). */
+  /** The folder named `name` among the language's folders (made the first time, in the language: dlicontent.js addDeck).
+   *  When it can't be had, the error goes to `add`, which says so and adds nothing: never words with no folder. */
   async function namedFolder(name) {
-    try {
-      const folders = await api(`/vocab/folders?language=${encodeURIComponent(lang)}`);
-      const have = folders.find((f) => f.name === name);
-      return have ? have.uid : (await api("/vocab/folders", { method: "POST", body: { name, language: lang } })).uid;
-    } catch { return ""; }
+    const folders = await api(`/vocab/folders?language=${encodeURIComponent(lang)}`);
+    const have = folders.find((f) => f.name === name);
+    return have ? have.uid : (await api("/vocab/folders", { method: "POST", body: { name, language: lang } })).uid;
   }
 
   /** A DLI chapter's name, as the deck calls it ("Unit 1", "Military & security · Level 1–1+"). */
