@@ -26,7 +26,7 @@ import { openModal } from "../components/modal.js";
 import { block, fmt, row } from "./screenparts.js";
 import { leagueRows, raidState } from "./battlescreen.js";
 import { guildRaidBoss } from "./raid.js";
-import { fullName, raidLiveBlock } from "./raid-ui.js";
+import { bossName, raidLiveBlock } from "./raid-ui.js";
 import { bossPicture } from "./raidpic.js";
 
 let lastPublish = 0;
@@ -276,7 +276,7 @@ function raidBlock(game, me, guild, profiles, now, week, changed) {
   stage.title = ask.title;
   stage.onclick = () => raidHelp();
   bossPicture(stage.querySelector(".boss"), boss.id, boss.version, r.down);
-  stage.querySelector("strong").textContent = fullName(boss.id, boss.version);
+  stage.querySelector("strong").textContent = bossName(boss.id);
   b.append(stage);
   const hp = h(`<div class="cr-grow fr-hp"><span class="gs-label">Health</span><span class="cr-bar"><i></i></span><span class="small cr-pct"></span></div>`);
   hp.querySelector("i").style.width = `${Math.round((r.left / r.hp) * 100)}%`;
@@ -369,7 +369,7 @@ function noGuildBlock(now) {
   const box = h(`<div class="gs-empty"><span class="boss"></span><span></span>
     <a class="btn" href="#/friends" data-close>${lineIcon("friends", 18)}<span>Open the Friends tab</span></a></div>`);
   bossPicture(box.querySelector(".boss"), boss.id, boss.version);
-  box.querySelector("span:not(.boss)").textContent = `Join or found a guild (Friends tab) to take on the weekly raid boss together. This week: ${fullName(boss.id, boss.version)}.`;
+  box.querySelector("span:not(.boss)").textContent = `Join or found a guild (Friends tab) to take on the weekly raid boss together. This week: ${bossName(boss.id)}.`;
   b.append(box);
   return b;
 }

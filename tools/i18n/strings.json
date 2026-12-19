@@ -34665,41 +34665,6 @@
   "f": "web/js/game/raidvariants.js"
  },
  {
-  "id": "980bcb5f",
-  "k": "Night bottle",
-  "f": "web/js/game/raidvariants.js"
- },
- {
-  "id": "fc5cae82",
-  "k": "Blue flame",
-  "f": "web/js/game/raidvariants.js"
- },
- {
-  "id": "09914a0f",
-  "k": "Ghost flame",
-  "f": "web/js/game/raidvariants.js"
- },
- {
-  "id": "3568c749",
-  "k": "Moonlit",
-  "f": "web/js/game/raidvariants.js"
- },
- {
-  "id": "22e18c2f",
-  "k": "Rose thorn",
-  "f": "web/js/game/raidvariants.js"
- },
- {
-  "id": "b1ce4cc3",
-  "k": "Ashen",
-  "f": "web/js/game/raidvariants.js"
- },
- {
-  "id": "c5ade54a",
-  "k": "Drowned",
-  "f": "web/js/game/raidvariants.js"
- },
- {
   "id": "624b223c",
   "k": "The fog shields {0}: light the word stones!",
   "f": "web/js/game/raidvariants.js"

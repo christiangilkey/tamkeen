@@ -19,13 +19,12 @@ import { announce, getGame, saveGame, sfx, tellColouring } from "./game.js";
 import { icon, warmArt } from "./render.js";
 import { block, details } from "./screenparts.js";
 import { loreCover } from "./loreload.js";
-import { TRICK_TEXT, raidSheets, versionName, versionsOf } from "./raidvariants.js";
+import { TRICK_TEXT, raidSheets, versionsOf } from "./raidvariants.js";
 import { bossPicture } from "./raidpic.js";
 
 const bossOf = (id) => BOSSES.find((b) => b.id === id) || { id, name: raidBossName(id), text: "" };
-const bossName = (id) => t(raidBossName(id) || bossOf(id).name);
-/** "Marid · Sea-glass": the boss and the version it comes in (raid.js raidVersion), as a raid's previews name it. */
-export const fullName = (id, version) => [bossName(id), t(versionName(id, version))].filter(Boolean).join(" · ");
+/** The boss's name, as every screen gives it: never with its version, which only the picture shows (the owner, 2026-12-19). */
+export const bossName = (id) => t(raidBossName(id) || bossOf(id).name);
 /** The boss on `date`: the day's with the prototype "raid_daily" (raid.js raidBossOfDay), else the week's. */
 const daily = () => feature("raid_daily");
 const bossOn = (date) => (daily() ? raidBossOfDay(date) : raidBossFor(date));
@@ -62,7 +61,7 @@ export function raidLiveBlock(me, changed = () => {}) {
   b.querySelector(".gs-label").after(experimental()); // (the owner, picture 46 A: raids are new, marked "Experimental")
   const stage = h(`<button type="button" class="fr-boss"><span class="boss"></span><span class="fr-boss-text"><strong></strong><span></span></span></button>`);
   bossPicture(stage.querySelector(".boss"), boss.id, version);
-  stage.querySelector("strong").textContent = fullName(boss.id, version);
+  stage.querySelector("strong").textContent = bossName(boss.id);
   stage.querySelector(".fr-boss-text span").textContent = t(boss.text);
   stage.onclick = () => raidLiveHelp();
   const body = h(`<div class="rd-body"><p class="gs-state muted">${t("Loading…")}</p></div>`);
@@ -90,7 +89,7 @@ export function raidLiveBlock(me, changed = () => {}) {
     for (const inv of open) {
       if (!versionsOf(inv.boss).length) continue; // (an older app's raid on a boss that has no version yet)
       const row = h(`<div class="rd-invite"><span class="rd-invite-text"></span><button type="button" class="primary small"></button></div>`);
-      row.querySelector(".rd-invite-text").textContent = t("{0} is gathering a raid on {1} ({2} of {3} in)", inv.opener, fullName(inv.boss, raidVersion(inv.boss)), inv.members.length, RAID_MAX);
+      row.querySelector(".rd-invite-text").textContent = t("{0} is gathering a raid on {1} ({2} of {3} in)", inv.opener, bossName(inv.boss), inv.members.length, RAID_MAX);
       row.querySelector(".rd-invite-text").setAttribute("translate", "no");
       row.querySelector("button").textContent = t("Join");
       row.querySelector("button").onclick = () => gather(() => raids.join(inv.raid), changed);
@@ -102,7 +101,7 @@ export function raidLiveBlock(me, changed = () => {}) {
     go.onclick = () => gather(() => raids.open(boss.id, week), changed);
     body.append(go, line(t("Your friends and guild-mates who are online now can join: {0} to {1} players.", RAID_MIN, RAID_MAX), true));
     const noon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12), next = bossOn(noon);
-    if (daily() && next !== boss.id) body.append(line(t("Tomorrow's boss: {0}", fullName(next, raidVersion(next, +noon))), true));
+    if (daily() && next !== boss.id) body.append(line(t("Tomorrow's boss: {0}", bossName(next)), true));
     body.append(practiceButton(boss.id));
   }
   function say(text) { body.replaceChildren(line(text), practiceButton(boss.id)); }
@@ -188,7 +187,7 @@ async function gatherScene({ read, left, start, versionOf }) {
     const version = versionOf(id);
     const b = RAID_BOSSES[id] || {};
     const move = bossMove((b.moves || [])[0]) || { name: "", text: "" };
-    return { name: fullName(id, version), version, move: t(move.name), text: t(move.text), element: move.element || b.element || "neutral" };
+    return { name: bossName(id), version, move: t(move.name), text: t(move.text), element: move.element || b.element || "neutral" };
   };
   const scene = raidGathering({ read, left, start, creature, bossOf: bossNow, gatherS: GATHER_S, max: RAID_MAX, min: RAID_MIN });
   return scene;
@@ -223,7 +222,7 @@ export async function gather(begin, changed = () => {}) {
     const mineToStart = raid.host;
     const enough = raid.members.length >= RAID_MIN;
     return {
-      title: t("Raid on {0}", fullName(raid.boss, versionOf(raid.boss))),
+      title: t("Raid on {0}", bossName(raid.boss)),
       pic,
       text: mineToStart ? (enough ? t("Start when everyone is in, or wait: at {0} players it starts by itself.", RAID_MAX) : t("Waiting for friends and guild-mates to join…"))
         : t("Waiting for the one who gathered it to start…"),

@@ -1,7 +1,7 @@
 // Raid bosses unlike Adventure's (prototype "raid_variants"; the owner's raid decisions 1-7, 2026-12-13).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import * as V from "../../web/js/game/raidvariants.js";
 import * as CB from "../../web/js/game/crowdbattle.js";
 import { BOSS_LOOK, BOSS_MOVES, RAID_BOSSES, RAID_TURNS, bossMove, moveBoss, nextBossMove, guildRaidBoss, raidBossFor, raidBossOfDay, raidTurns, raidVersion } from "../../web/js/game/raid.js";
@@ -130,10 +130,34 @@ test("the battle comes in the version the preview showed, on every device; an ol
   }
 });
 
+test("a raid boss goes by its main name everywhere: no version name is shown or translated (the owner, 2026-12-19)", () => {
+  const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
+  // The versions are ids with colours, and nothing turns one into words.
+  for (const [boss, looks] of Object.entries(V.LOOKS)) for (const [look, l] of Object.entries(looks)) assert.deepEqual(Object.keys(l).filter((k) => k !== "swap"), [], `${boss}/${look} has no name`);
+  assert.equal(V.versionName, undefined);
+  // The names they once had. Three are also other things' names (a move, a season, a land), so those may still be translated.
+  const gone = ["Whiteout", "Burning pages", "Stolen gold", "Sea-glass", "Night bottle", "Blue flame", "Ghost flame", "White-hot", "Moonlit", "Rose thorn", "Ashen", "Drowned"];
+  const all = [...gone, "Thunderhead", "Autumn", "Desert"];
+  assert.equal(all.length, Object.values(V.LOOKS).reduce((n, l) => n + Object.keys(l).length, 0), "a new version: no name for it either");
+  const screens = ["raid-ui.js", "friends-game.js", "gamemenus.js", "livebattle-ui.js", "crowdbattle.js", "raidlive.js", "raid.js", "raidpic.js", "raidvariants.js"];
+  for (const f of screens) {
+    const src = read(`web/js/game/${f}`);
+    for (const n of all) assert.ok(!new RegExp(`["'\`]${n}["'\`]`).test(src), `${f}: "${n}"`);
+    // Nor may a screen put the version's id into words beside the name: it is for the picture and the battle's colours (a quiz's "version" is the heavy hit's).
+    for (const line of src.split("\n")) assert.ok(!/(textContent|innerText|ariaLabel|aria-label|\.alt|\.title)\b[^;]*(?<!quiz\.)\b(version|look|raidVersion|versionOf)\b/.test(line), `${f}: ${line.trim()}`);
+    assert.ok(!/bossName\([^()]*,|fullName/.test(src), `${f}: the name takes only the boss`);
+  }
+  const listed = [...JSON.parse(read("tools/i18n/strings.json")).map((x) => x.k), ...read("tools/i18n/extra.txt").split("\n")];
+  for (const n of gone) assert.ok(!listed.includes(n), `"${n}" is not in the text to translate`);
+  for (const f of readdirSync(new URL("../../web/i18n/", import.meta.url)).filter((x) => x.endsWith(".json"))) {
+    const words = JSON.parse(read(`web/i18n/${f}`));
+    for (const n of gone) assert.ok(!Object.hasOwn(words, n), `${f}: "${n}"`);
+  }
+});
+
 test("every version has its four pictures, and the raid screens use no picture of the normal boss", () => {
   for (const boss of Object.keys(V.LOOKS)) for (const look of V.versionsOf(boss)) {
     assert.equal(V.raidSheets(boss, look).length, 4);
-    assert.ok(V.versionName(boss, look), `${boss}/${look} has a name`);
     for (const f of V.raidSheets(boss, look)) {
       const png = readFileSync(new URL(`../../web/game-art/${f}`, import.meta.url));
       assert.equal(png.readUInt32BE(16) % png.readUInt32BE(20), 0, `${f}: square frames side by side`);
