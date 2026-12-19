@@ -11,6 +11,7 @@
 // at once. The key travels in the connection's address, because a browser can't send it any other way: the address is
 // never written to a log, a message or an error here.
 
+import { callsOpenNow } from "./callage.js";
 import { problemKind } from "./trouble.js";
 
 export const CALL_KEY = "call_key_gemini";
@@ -122,9 +123,11 @@ const limitKind = (why) => (/billing|credit|spend/i.test(why) ? "credit" : "rate
 
 /**
  * Can this key make a call? Asks Google about the one model calls use, which costs nothing. `ask(req)` sends a request
- * and gives {status, text} (status 0 = no answer). "" = yes, else the kind of failure.
+ * and gives {status, text} (status 0 = no answer). "" = yes, else the kind of failure. `allowed`: the age check
+ * (callage.js); without it nothing is asked of Google at all ("age").
  */
-export async function checkCallKey(key, ask) {
+export async function checkCallKey(key, ask, allowed = callsOpenNow) {
+  if (!allowed()) return "age";
   if (!key) return "key";
   let res;
   try { res = await ask({ url: `https://${HOST}/v1beta/models/${CALL_MODEL}`, headers: { "x-goog-api-key": key } }); }
@@ -172,9 +175,10 @@ export function echoGate({ times = 2.2, floor = 0.03, keep = 4, hold = 8 } = {})
 /**
  * One call. `on`: what happens, for the screen: state(name) with "connecting", "talking", "lost" (trying again) or
  * "ended"; audio(bytes); said(text); interrupted(); turn() when the AI has finished a turn; usage(u); failed(kind).
- * `Socket`, `wait` and `stop` are the browser's own unless a test gives others.
+ * `allowed`: the age check (callage.js), asked before every connection, the reconnecting ones too: without a yes there is
+ * no connection, and the call fails with "age". It, `Socket`, `wait` and `stop` are the real ones unless a test gives others.
  */
-export function makeCall({ key, lang, prompt, on = {}, Socket = globalThis.WebSocket, wait = (fn, ms) => setTimeout(fn, ms), stop = (id) => clearTimeout(id) }) {
+export function makeCall({ key, lang, prompt, on = {}, allowed = callsOpenNow, Socket = globalThis.WebSocket, wait = (fn, ms) => setTimeout(fn, ms), stop = (id) => clearTimeout(id) }) {
   const tell = (name, ...a) => { try { on[name] && on[name](...a); } catch (e) { console.error(e); } };
   let ws = null;
   let ready = false;
@@ -201,6 +205,7 @@ export function makeCall({ key, lang, prompt, on = {}, Socket = globalThis.WebSo
 
   function open() {
     stop(timer);
+    if (!allowed()) { finish("age"); return; }
     ready = false;
     leaving = false;
     let sock;

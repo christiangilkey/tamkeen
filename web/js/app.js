@@ -214,6 +214,13 @@ export async function syncedToGoogle() {
   return syncedKept.yes;
 }
 
+/** The Google account signed in for sync ("" = none): voice calls keep the age answer per account (callage.js). Throws
+ *  when the app's server doesn't answer. */
+export async function syncAccount() {
+  const st = await api("/sync/status");
+  return st.signed_in ? st.email || "signed-in" : "";
+}
+
 /** Google ID token for the online features (the desktop gets it from its Drive sign-in). */
 export async function googleIdToken() {
   const r = await api("/sync/id-token", { method: "POST" });

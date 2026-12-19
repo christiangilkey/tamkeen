@@ -6,8 +6,12 @@
 //
 // It runs on the learner's own "Gemini key for calls", a setting of its own: no other key is used for calls, and this
 // one for nothing but calls (the owner). The key is tried before each call. The key field here is the one in Settings.
+//
+// Only for learners who answered that they are 18 or older (callage.js): asked before the key field shows, and checked
+// again before a key is saved or used, before the microphone, and before every connection.
 
 import { h, saveSettings, state } from "../app.js";
+import { callStatus, callYoungNote, callsOpenNow, requireCallAge } from "../callage.js";
 import { callAudio } from "../callaudio.js";
 import { cleanKey, askJson } from "../definer.js";
 import { transport } from "../define-service.js";
@@ -36,6 +40,7 @@ let goodKey = "";                 // the key that last worked, so the next call 
 
 /** Why this key can't make a call right now ("" = it can). */
 async function keyTrouble(key) {
+  if (!callsOpenNow()) return "age";
   if (key === goodKey) return "";
   if (navigator.onLine === false) return "network";
   let slow = false;
@@ -76,6 +81,7 @@ export function callKeyField({ onSaved = () => {} } = {}) {
     clearTimeout(timer);
     const key = cleanKey(input.value);
     if (key === savedKey()) return;
+    if (key && (await callStatus()) !== "ok") return; // (the field isn't shown then: an account changed under it)
     try {
       await saveSettings({ [CALL_KEY]: key });
       say(key ? t("Saved") : t("Key removed."));
@@ -101,18 +107,43 @@ export function callKeyField({ onSaved = () => {} } = {}) {
 export function callKeyCard(body) {
   if (!feature("voice_call")) return () => {};
   const card = h(`<section class="card stack" id="callkey"><h2>Voice calls</h2>
-    <p class="small">For talking with an AI in Content, under Conversation. This key is used only for calls.</p></section>`);
-  const field = callKeyField();
-  card.append(field.el);
+    <p class="small">For talking with an AI in Content, under Conversation. This key is used only for calls.</p>
+    <div class="vc-agepart"></div></section>`);
+  const about = card.querySelector("p"), part = card.querySelector(".vc-agepart");
+  let field = null;
+  // The key field only for 18 or older; the age question behind a button; a younger learner sees when calls open.
+  async function draw() {
+    const status = await callStatus();
+    if (status === "ok" && field) return;
+    field = status === "ok" ? callKeyField() : null;
+    about.hidden = status === "young";
+    if (field) part.replaceChildren(field.el);
+    else if (status === "young") { part.replaceChildren(h(`<p class="small vc-young"></p>`)); part.firstChild.textContent = callYoungNote(); }
+    else {
+      part.replaceChildren(h(`<button type="button" class="vc-setup">Set up voice calls</button>`));
+      part.firstChild.onclick = async () => { await requireCallAge(); draw(); };
+    }
+  }
+  const onAge = () => { if (card.isConnected) { draw(); return; } window.removeEventListener("tamkeen:online-age", onAge); window.removeEventListener("tamkeen:call-age", onAge); };
+  window.addEventListener("tamkeen:online-age", onAge);
+  window.addEventListener("tamkeen:call-age", onAge);
   body.append(card);
-  return field.flush;
+  draw();
+  return () => field && field.flush();
 }
 
 /**
  * The call, in a sheet. `prompt`: what the AI is told (convprompt.js, the version for a call). `useOwn()`: the learner
- * would rather use their own AI app. Call it from the tap itself: sound can only start from a tap on an iPhone.
+ * would rather use their own AI app. Call it from the tap itself: sound can only start from a tap on an iPhone. The age
+ * comes first: nothing of the call opens until it is settled.
  */
-export function openVoiceCall({ lang, variety = "", level = "2", topic = "", focus = [], explain = "English", prompt = "", useOwn = () => {} }) {
+export async function openVoiceCall(opts) {
+  if (callsOpenNow()) callSheet(opts, true);
+  else if (await requireCallAge(opts)) callSheet(opts, false); // (the question came between the tap and here: no sound yet)
+}
+
+function callSheet(opts, fromTap) {
+  const { lang, variety = "", level = "2", topic = "", focus = [], explain = "English", prompt = "", useOwn = () => {} } = opts;
   const gap = NO_SPACE.includes(lang) ? "" : " ";
   const el = h(`<div class="vc lvh" data-view="ready">
     <div class="vc-top"><p class="lvh-status" role="status"><span class="lvh-dot" aria-hidden="true"></span><span class="lvh-state"></span></p>
@@ -222,7 +253,7 @@ export function openVoiceCall({ lang, variety = "", level = "2", topic = "", foc
   }
   const builtIn = () => showIdeas(offlineIdeas({ lang, variety, topic, heard, focus, turn: turns }).ideas);
   async function suggest() {
-    if (!heard.length || !live()) return;
+    if (!heard.length || !live() || !callsOpenNow()) return;
     if (aiOff) { builtIn(); return; }
     if (asking) { again = true; return; }
     asking = true;
@@ -247,7 +278,9 @@ export function openVoiceCall({ lang, variety = "", level = "2", topic = "", foc
     field.quiet();
     show(lines.children.length ? "ended" : "ready");
   }
+  let aged = false; // (sent back to the age question, once)
   function failKind(kind) {
+    if (kind === "age") { if (!aged) { aged = true; m.close(); openVoiceCall(opts); } return; }
     if (kind === "key" || kind === "model") goodKey = "";
     fail(callProblem(kind));
     if (kind === "key" || kind === "model") { keyBox.hidden = false; $(".vc-need").hidden = true; }
@@ -278,10 +311,12 @@ export function openVoiceCall({ lang, variety = "", level = "2", topic = "", foc
 
   async function start() {
     if (live()) return;
+    if (!callsOpenNow()) { failKind("age"); return; }
     let mine;
     // The sound is made first, inside the tap.
     try { mine = callAudio({ onPiece: (b) => call && call.speak(b), onLevel: (n) => dot.parentNode.style.setProperty("--lvh-level", Math.min(1, n * 6).toFixed(2)), onLost: () => back() }); }
     catch { fail(t("This browser can't make voice calls. Try the newest Chrome, Edge, Safari or Firefox.")); return; }
+    if ((await callStatus()) !== "ok") { mine.close(); failKind("age"); return; } // (another account since the sheet opened)
     if (field.input.value && !keyBox.hidden) await field.flush();
     const key = savedKey();
     if (!key) {
@@ -380,6 +415,6 @@ export function openVoiceCall({ lang, variety = "", level = "2", topic = "", foc
   // A stray tap beside the sheet must not end a call.
   m.el.addEventListener("click", (e) => { if (e.target === m.el && live()) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   show("ready");
-  if (savedKey() && told()) start();
-  return m;
+  if (fromTap && savedKey() && told()) start();
+  else callStatus().then((status) => { if (status !== "ok") failKind("age"); }); // (an account changed since the last look)
 }

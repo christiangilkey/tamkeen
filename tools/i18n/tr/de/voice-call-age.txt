@@ -1,0 +1,5 @@
+f64e1251	Sprachanrufe öffnen sich, wenn du 18 wirst ({0}). Mit deiner eigenen KI-App kannst du trotzdem sprechen.
+26394aad	Gib vor deinem ersten Sprachanruf Monat und Jahr deiner Geburt ein.
+fe60345f	Tamkeen merkt sich nur auf diesem Gerät, ob Sprachanrufe für dich offen sind, nicht dein Geburtsdatum.
+7375ef47	Sprachanrufe einrichten
+98ac49f1	Gib Monat und Jahr deiner Geburt ein. Davon hängt ab, ob Freunde, Chat, Gilden und Sprachanrufe für dich offen sind.

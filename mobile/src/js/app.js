@@ -270,6 +270,9 @@ export async function audioUrl(uid, { quiet = false } = {}) {
 /** Signed in to Google for sync (the anonymous count, social.js anonBeat). */
 export function syncedToGoogle() { return !!settings.signed_in; }
 
+/** The Google account signed in for sync ("" = none): voice calls keep the age answer per account (callage.js). */
+export function syncAccount() { return settings.signed_in ? settings.google_email || "signed-in" : ""; }
+
 /** Google ID token for the online features. Google gets a hash of a one-time code (nonce) and
  * Supabase the code itself, so a token can't be replayed by anyone else. */
 export async function googleIdToken({ host = null } = {}) {

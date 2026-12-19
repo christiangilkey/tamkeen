@@ -12,11 +12,12 @@ export const ONLINE_MIN_AGE = 16;
 const ym = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 
 /** The `online_from` value for a birth month and year (month 1–12) on date `now`. During the birth month
- *  itself the birthday may not have come yet, so that month still counts as younger (the safe side). */
-export function onlineFrom(year, month, now = new Date()) {
+ *  itself the birthday may not have come yet, so that month still counts as younger (the safe side). `minAge`: the age
+ *  asked about (voice calls: 18, callage.js). */
+export function onlineFrom(year, month, now = new Date(), minAge = ONLINE_MIN_AGE) {
   const y = Number(year), m = Number(month);
   if (!Number.isInteger(y) || !Number.isInteger(m) || m < 1 || m > 12 || y < 1900 || y > now.getFullYear()) return "";
-  const turns = `${y + ONLINE_MIN_AGE}-${String(m).padStart(2, "0")}`; // the month of the 16th birthday
+  const turns = `${y + minAge}-${String(m).padStart(2, "0")}`; // the month of that birthday
   return turns < ym(now) ? "ok" : turns;
 }
 
@@ -28,12 +29,12 @@ export function onlineAge(value, now = new Date()) {
   return v < ym(now) ? "ok" : "young";
 }
 
-/** When a younger learner can use the online features, in words ("June 2028"). */
-export function opensOn(value) {
+/** When a younger learner can use the online features, in words ("June 2028"). `locale`: the device's unless given. */
+export function opensOn(value, locale) {
   const [y, m] = String(value || "").split("-").map(Number);
   if (!y || !m) return "";
   const after = new Date(y, m, 1); // the month after the birthday month (see onlineFrom)
-  return after.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  return after.toLocaleDateString(locale, { month: "long", year: "numeric" });
 }
 
 const settingsNow = async () => {
@@ -96,19 +97,25 @@ export function changeLink(before) {
  * neutral form as the first time; the answer replaces `online_from` (the birth date is still not kept). 16 or older:
  * Friends, chat and guilds open at once. Under 16: exactly as a first answer under 16: signed out of the online
  * service on this device and Friends closed, with the note on when it opens. Resolves the new status, or "" if closed.
- * Pages showing Friends listen for "tamkeen:online-age" to draw themselves again.
+ * Pages showing Friends listen for "tamkeen:online-age" to draw themselves again. The same answer also replaces the one
+ * for voice calls (18 or older, callage.js) while those are on: the one place to put a mistyped date right.
  */
 let changing = false; // (a second tap while the form opens doesn't open a second form)
 export async function changeBirthDate() {
   if (changing) return "";
   changing = true;
-  let value = "";
-  try { value = await askBirthMonth("Enter your month and year of birth. It decides whether Friends, chat and guilds are open to you."); }
-  finally { changing = false; }
+  let value = "", born = null;
+  try {
+    const calls = (await import("./prototype.js")).feature("voice_call");
+    value = await askBirthMonth(calls ? "Enter your month and year of birth. It decides whether Friends, chat, guilds and voice calls are open to you."
+      : "Enter your month and year of birth. It decides whether Friends, chat and guilds are open to you.",
+    { onAnswer: (year, month) => { if (calls) born = [year, month]; } });
+  } finally { changing = false; }
   if (!value) return "";
   const { saveSettings, toast } = await import("./app.js");
   try { await saveSettings({ online_from: value }); }
   catch { toast("Couldn't save your date of birth. Try again.", { error: true }); return ""; }
+  if (born) await (await import("./callage.js")).keepCallAge(...born);
   const status = onlineAge(value);
   if (status === "ok") toast("Saved. Friends, chat and guilds are open.");
   else {
@@ -216,8 +223,8 @@ export function startAgeAsk() {
 /** The month-and-year form: neutral, nothing filled in, no hint of the "right" answer. Resolves the `online_from`
  *  value for the answer (onlineFrom), or "" when closed without one. Saves nothing itself. `cancel`: the words on the
  *  button that closes it; `title`: the popup's title; `note`: false leaves out the line on what is kept (the intro
- *  says it). */
-async function askBirthMonth(intro, { cancel = "Cancel", title = "Your date of birth", note = true } = {}) {
+ *  says it), other words replace it; `onAnswer(year, month)`: the answer itself, for another age than 16 (callage.js). */
+export async function askBirthMonth(intro, { cancel = "Cancel", title = "Your date of birth", note = true, onAnswer = null } = {}) {
   const { openModal } = await import("./components/modal.js");
   const { h } = await import("./app.js");
   const year = new Date().getFullYear();
@@ -239,6 +246,7 @@ async function askBirthMonth(intro, { cancel = "Cancel", title = "Your date of b
     $("#age-form > p").textContent = intro;
     if (cancel !== "Cancel") $("#age-cancel").textContent = cancel;
     if (!note) $("#age-form > p.small").remove();
+    else if (note !== true) $("#age-form > p.small").textContent = note;
     $("#age-month").querySelectorAll("option[value]:not([value=''])").forEach((o, i) => { o.textContent = months[i]; });
     const ready = () => { $("#age-ok").disabled = !onlineFrom($("#age-year").value, $("#age-month").value); };
     $("#age-month").onchange = ready;
@@ -248,6 +256,7 @@ async function askBirthMonth(intro, { cancel = "Cancel", title = "Your date of b
       e.preventDefault();
       const value = onlineFrom($("#age-year").value, $("#age-month").value);
       if (!value) return;
+      if (onAnswer) onAnswer(Number($("#age-year").value), Number($("#age-month").value));
       answered = true;
       box.close();
       resolve(value);

@@ -27,7 +27,7 @@ function line(opts = {}) {
   const on = {};
   for (const k of ["state", "audio", "said", "interrupted", "turn", "usage", "failed"]) on[k] = (v) => heard.push([k, v]);
   const call = makeCall({
-    key: "made-up", lang: "es", prompt: "PROMPT", on, Socket,
+    key: "made-up", lang: "es", prompt: "PROMPT", on, Socket, allowed: () => true,
     wait: (fn, ms) => { due.set(++id, { at: now + ms, fn }); return id; }, stop: (x) => due.delete(x), ...opts,
   });
   const pass = (ms) => {
@@ -181,15 +181,16 @@ test("why a call failed", () => {
 });
 
 test("the key is tried before a call, in a header and not in the address", async () => {
+  const yes = () => true; // (18 or older: callage.js)
   let asked;
   const ask = (status, text = "") => async (req) => { asked = req; return { status, text }; };
-  assert.equal(await checkCallKey("made-up", ask(200)), "");
+  assert.equal(await checkCallKey("made-up", ask(200), yes), "");
   assert.ok(!asked.url.includes("made-up"));
   assert.equal(asked.headers["x-goog-api-key"], "made-up");
-  assert.equal(await checkCallKey("", ask(200)), "key");
-  assert.equal(await checkCallKey("made-up", ask(400, "API key not valid. Please pass a valid API key.")), "key");
-  assert.equal(await checkCallKey("made-up", ask(0)), "network");
-  assert.equal(await checkCallKey("made-up", async () => { throw new Error("offline"); }), "network");
+  assert.equal(await checkCallKey("", ask(200), yes), "key");
+  assert.equal(await checkCallKey("made-up", ask(400, "API key not valid. Please pass a valid API key."), yes), "key");
+  assert.equal(await checkCallKey("made-up", ask(0), yes), "network");
+  assert.equal(await checkCallKey("made-up", async () => { throw new Error("offline"); }, yes), "network");
 });
 
 test("the phone's own loudspeaker isn't taken for the learner, but speaking up is", () => {

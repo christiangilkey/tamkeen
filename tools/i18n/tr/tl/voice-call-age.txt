@@ -1,0 +1,5 @@
+f64e1251	Magbubukas ang mga voice call pag 18 ka na ({0}). Puwede ka pa ring makipag-usap gamit ang sarili mong AI app.
+26394aad	Bago ang una mong voice call, pakilagay ang buwan at taon ng iyong kapanganakan.
+fe60345f	Ang itinatabi lang ng Tamkeen sa device na ito ay kung bukas sa iyo ang mga voice call, hindi ang petsa ng iyong kapanganakan.
+7375ef47	I-set up ang mga voice call
+98ac49f1	Ilagay ang buwan at taon ng iyong kapanganakan. Ito ang magpapasya kung bukas sa iyo ang Friends, chat, guilds at mga voice call.

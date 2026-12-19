@@ -23,6 +23,7 @@ import { dliState } from "../dli.js";
 import { MAX_FOCUS, ladderOf, pointOf } from "../grammarladder.js";
 import { feature } from "../prototype.js";
 import { openLiveHelper } from "./livehelper.js";
+import { callStatus } from "../callage.js";
 import { openVoiceCall } from "./voicecall.js";
 
 const KEY = "convPrompt"; // {mode, level, variety, topic, item, folder, picked}: the choices, kept on this device
@@ -195,6 +196,7 @@ export function convPromptPanel(box, lang) {
       pick(other.dataset.way);
       other.focus();
     };
+    callStatus(); // (looked up now, so a tap can start the sound at once)
     part.querySelector(".cp-callgo").onclick = () => openVoiceCall({ ...helperFor(), useOwn: () => pick("own"),
       prompt: buildPrompt({ ...choice, picked }, { lang, explain: explain(), words: choice.mode === "free" ? words : [], done, call: true }) });
     $(".cp-head").after(ways, $(".cp-lead"), part);   // the switch stays put when it is tapped

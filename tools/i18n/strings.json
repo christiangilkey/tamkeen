@@ -1935,6 +1935,36 @@
   "f": "web/js/browser-toolbar.js"
  },
  {
+  "id": "f64e1251",
+  "k": "Voice calls open when you turn 18 ({0}). You can still talk with your own AI app.",
+  "f": "web/js/callage.js"
+ },
+ {
+  "id": "26394aad",
+  "k": "Before your first voice call, enter your month and year of birth.",
+  "f": "web/js/callage.js"
+ },
+ {
+  "id": "fe60345f",
+  "k": "Tamkeen keeps only whether voice calls are open to you, on this device, not your date of birth.",
+  "f": "web/js/callage.js"
+ },
+ {
+  "id": "ac0584ae",
+  "k": "Voice calls",
+  "f": "web/js/callage.js"
+ },
+ {
+  "id": "670d80b3",
+  "k": "Use my own AI app",
+  "f": "web/js/callage.js"
+ },
+ {
+  "id": "9ce3bd42",
+  "k": "OK",
+  "f": "web/js/callage.js"
+ },
+ {
   "id": "7ea6c018",
   "k": "That file couldn't be read as sound. Try an MP3, M4A, WAV or OGG file.",
   "f": "web/js/cardaudio.js"
@@ -3607,11 +3637,6 @@
  {
   "id": "e93d02ca",
   "k": "Move Anki cards to their language's deck",
-  "f": "web/js/components/ankisync.js"
- },
- {
-  "id": "9ce3bd42",
-  "k": "OK",
   "f": "web/js/components/ankisync.js"
  },
  {
@@ -5540,6 +5565,11 @@
   "f": "web/js/components/conversepanel.js"
  },
  {
+  "id": "29a82b6e",
+  "k": "Checking your key",
+  "f": "web/js/components/conversepanel.js"
+ },
+ {
   "id": "007441cb",
   "k": "Listening… press the microphone again when you have finished.",
   "f": "web/js/components/conversepanel.js"
@@ -6547,11 +6577,6 @@
  {
   "id": "512b672c",
   "k": "Talk in Tamkeen",
-  "f": "web/js/components/convpromptpanel.js"
- },
- {
-  "id": "670d80b3",
-  "k": "Use my own AI app",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -11450,11 +11475,6 @@
   "f": "web/js/components/livehelper.js"
  },
  {
-  "id": "29a82b6e",
-  "k": "Checking your key",
-  "f": "web/js/components/livehelper.js"
- },
- {
   "id": "32e82925",
   "k": "Your key works",
   "f": "web/js/components/livehelper.js"
@@ -14165,13 +14185,13 @@
   "f": "web/js/components/voicecall.js"
  },
  {
-  "id": "ac0584ae",
-  "k": "Voice calls",
+  "id": "9020f3a5",
+  "k": "For talking with an AI in Content, under Conversation. This key is used only for calls.",
   "f": "web/js/components/voicecall.js"
  },
  {
-  "id": "9020f3a5",
-  "k": "For talking with an AI in Content, under Conversation. This key is used only for calls.",
+  "id": "7375ef47",
+  "k": "Set up voice calls",
   "f": "web/js/components/voicecall.js"
  },
  {
@@ -38007,6 +38027,11 @@
  {
   "id": "0b2cad8a",
   "k": "Change it",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "98ac49f1",
+  "k": "Enter your month and year of birth. It decides whether Friends, chat, guilds and voice calls are open to you.",
   "f": "web/js/onlineage.js"
  },
  {

@@ -1,0 +1,5 @@
+f64e1251	Les appels vocaux s'ouvrent quand tu auras 18 ans ({0}). En attendant, tu peux parler avec ta propre application d'IA.
+26394aad	Avant ton premier appel vocal, indique ton mois et ton année de naissance.
+fe60345f	Tamkeen garde seulement, sur cet appareil, si les appels vocaux te sont ouverts, pas ta date de naissance.
+7375ef47	Configurer les appels vocaux
+98ac49f1	Indique ton mois et ton année de naissance. C'est ce qui décide si Amis, discussion, guildes et appels vocaux te sont ouverts.
