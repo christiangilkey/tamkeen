@@ -33,6 +33,10 @@ KEYS = ("llm_key_claude", "llm_key_gemini", "llm_key_openai", "llm_key_grok", "s
         "dli_student", "dli_language", "dli_key", "dli_added", "dli_decks")
 TIMES = "key_times"  # setting: {key name: when it last changed, on this device or another (whole seconds)}
 MAX_LENGTH = 2000
+# The keys somebody pasted in: AI, voice calls, transcription and speech. Reset Tamkeen deletes these from the
+# device (reset.py). The same list as SECRETS in web/js/aikeys.js.
+SECRETS = ("llm_key_claude", "llm_key_gemini", "llm_key_openai", "llm_key_grok", "stt_key_groq", "stt_key_openai",
+           "call_key_gemini", "tts_key_azure")
 
 
 def _record(value: Any, at: Any) -> dict[str, Any]:

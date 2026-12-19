@@ -1,12 +1,14 @@
 // Settings → Reset Tamkeen on the phone (the desktop's is app/reset.py; the card and question are
-// web/js/components/resetapp.js). The library, settings (with the Google sign-in and AI keys) and
-// sync bookkeeping are set aside in the phone's storage under "parked:<name>", checked, and the app
-// starts again empty and signed out. Transcripts and audio stay where they are (only the library
+// web/js/components/resetapp.js). The library, settings and sync bookkeeping are
+// set aside in the phone's storage under "parked:<name>", checked, and the app starts again empty and
+// signed out. The AI, speech and transcription keys are deleted: they aren't set aside and never come
+// back from this device (Google Drive keeps its own copy, for people who sync). Transcripts and audio stay where they are (only the library
 // knew about them). Everything comes back once the user signs in to Google or finishes the first
 // screens, keeping what was chosen, saved and earned meanwhile. While set aside, sync does nothing.
 
 import { DEFAULTS, RESET_KEYS as KEYS, flushLibrary, hasStartedOver, kv, kvAllOrNothing, noteReset, startOver } from "./store.js";
 import { combine, isGame } from "./game/merge.js";
+import { withoutSecrets } from "./aikeys.js";
 
 // Chosen again on the first screens: always taken from the new run, even when still unset. The Google sign-in too:
 // finishing the first screens brings the library back but never signs anybody in again.
@@ -38,7 +40,7 @@ export async function parkAll() {
         if (asked.result) { already = true; return; }
         for (const key of KEYS) {
           const was = s.get(key);
-          was.onsuccess = () => { s.put(was.result, `parked:${key}`); s.delete(key); };
+          was.onsuccess = () => { s.put(key === "settings" ? withoutSecrets(was.result) : was.result, `parked:${key}`); s.delete(key); };
         }
         s.put(marker, "parked");
       };

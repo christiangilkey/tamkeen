@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { register } from "node:module";
 import { readFileSync } from "node:fs";
+import { KEYS, SECRETS, TIMES, keysFromSettings, takeKeys, withoutSecrets } from "../../web/js/aikeys.js";
 
 // The phone's files and the shared ones sit in one folder in the built app; here the shared ones are found in web/js.
 // A page's "?page=3" is carried on to everything it loads, so each page has modules of its own.
@@ -75,6 +76,11 @@ async function openPage() {
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// A made-up key for each place one can be pasted, and the two other things saved beside them.
+const DUMMIES = Object.fromEntries(SECRETS.map((name) => [name, `DUMMY-${name}`]));
+/** Every place in the browser's storage that still holds a made-up key. */
+const placesWithKeys = () => [...disk].filter(([, value]) => /DUMMY-/.test(JSON.stringify(value) || "")).map(([place]) => place);
+
 async function usedApp() {
   disk = new Map();
   reloads = 0;
@@ -83,7 +89,8 @@ async function usedApp() {
   Object.assign(page.store.lib, { vocab: [{ uid: "w1", word: "uno" }, { uid: "w2", word: "dos" }], episodes: [{ uid: "e1", title: "Episode" }] });
   await page.store.kv.set("library", page.store.lib);
   await page.save({ welcome_seen: true, onboarded: true, study_language: "es", ui_language: "en", signed_in: true,
-    google_email: "someone@example.com", llm_key_claude: "DUMMY", stt_key_groq: "DUMMY", theme: "dark",
+    google_email: "someone@example.com", ...DUMMIES, tts_region_azure: "eastus", theme: "dark",
+    [TIMES]: Object.fromEntries([...SECRETS, "tts_region_azure"].map((name) => [name, 1000])),
     game_state: { xp: 900, roster: [{ id: "c1", seed: 7, xp: 900 }], updated_at: 5 } });
   return page;
 }
@@ -141,7 +148,8 @@ test("if it can't be set aside, nothing is changed", async () => {
   assert.equal(page.reset.parked(), false);
   const again = await openPage();
   assert.equal(again.store.lib.vocab.length, 2);
-  assert.ok(again.store.settings.signed_in && again.store.settings.llm_key_claude);
+  assert.ok(again.store.settings.signed_in);
+  for (const name of SECRETS) assert.equal(again.store.settings[name], DUMMIES[name], `${name} is still there`);
   await page.save({ theme: "light" });
   assert.equal(kept("settings").theme, "light", "and the page goes on saving");
 });
@@ -161,10 +169,69 @@ test("finishing the first screens brings everything back, with what was chosen, 
   assert.equal(store.lib.episodes.length, 1);
   assert.equal(store.settings.study_language, "fr");
   assert.equal(store.settings.theme, "dark");
-  assert.equal(store.settings.llm_key_claude, "DUMMY");
+  assert.equal(store.settings.tts_region_azure, "eastus");
   assert.ok(store.settings.game_state.xp >= 900 && store.settings.game_state.roster.some((c) => c.id === "c1"), "the old game is never replaced by the new egg");
   assert.ok(!store.settings.signed_in && !store.settings.google_email, "nobody is signed in again without asking");
   assert.ok(kept("reset-backup:library"), "a copy is kept");
+});
+
+test("the pasted keys are deleted everywhere: after the reset, after the first screens, and opened again", async () => {
+  const page = await usedApp();
+  assert.deepEqual(placesWithKeys(), ["kv/settings"], "the keys were saved to begin with");
+  await page.reset.parkAll();
+  assert.deepEqual(placesWithKeys(), [], "after the reset");
+  const fresh = await openPage();
+  assert.deepEqual(placesWithKeys(), [], "opened again");
+  await fresh.save({ welcome_seen: true, onboarded: true, study_language: "es" });
+  assert.deepEqual(placesWithKeys(), [], "after the first screens");
+  const back = await openPage();
+  assert.deepEqual(placesWithKeys(), [], "and opened once more");
+  for (const name of SECRETS) assert.ok(!back.store.settings[name], `${name} is empty`);
+  assert.ok(kept("reset-backup:settings"), "(the safety copy is there, without them)");
+  assert.deepEqual(back.store.lib.vocab.map((w) => w.word).sort(), ["dos", "uno"], "the words came back");
+  assert.equal(back.store.settings.theme, "dark", "and the settings");
+});
+
+test("a key pasted after the reset is kept when the library comes back", async () => {
+  await (await usedApp()).reset.parkAll();
+  const page = await openPage();
+  await page.save({ llm_key_gemini: "pasted-again" });
+  await page.save({ welcome_seen: true, onboarded: true, study_language: "es" });
+  const { store } = await openPage();
+  assert.equal(store.settings.llm_key_gemini, "pasted-again");
+  assert.ok(!store.settings.llm_key_claude);
+  assert.deepEqual(placesWithKeys(), []);
+});
+
+test("the deleted keys are never deleted from Google Drive or other devices", async () => {
+  await (await usedApp()).reset.parkAll();
+  await (await openPage()).save({ signed_in: true });
+  const { store } = await openPage();
+  const mine = keysFromSettings(store.settings);
+  for (const name of SECRETS) assert.ok(!(name in mine), `${name}: this device says nothing about it`);
+  assert.ok(mine.tts_region_azure.at > 0, "what isn't a key still says when it changed");
+  const drive = Object.fromEntries(SECRETS.map((name) => [name, { value: "from-drive", at: 1000 }]));
+  const taken = takeKeys(store.settings, drive);
+  for (const name of SECRETS) assert.equal(taken[name], "from-drive", `${name}: Drive's copy wins`);
+});
+
+test("what an older version set aside comes back as it was, keys too", async () => {
+  await (await usedApp()).reset.parkAll();
+  disk.set("kv/parked:settings", { ...kept("parked:settings"), ...DUMMIES });
+  await (await openPage()).save({ welcome_seen: true, onboarded: true, study_language: "es" });
+  const { store } = await openPage();
+  assert.equal(store.settings.llm_key_claude, DUMMIES.llm_key_claude);
+  assert.equal(store.lib.vocab.length, 2);
+});
+
+test("every setting that holds a pasted key is one the reset deletes, on the computer too", () => {
+  const named = (text) => [...new Set(text.match(/\b[a-z]+_key_[a-z]+\b/g))].sort();
+  const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
+  const listed = [...SECRETS].sort();
+  assert.deepEqual(KEYS.filter((k) => /_key_/.test(k)).sort(), listed);
+  assert.deepEqual(named(/export const DEFAULTS = \{[\s\S]*?\n\};/.exec(read("mobile/src/js/store.js"))[0]), listed);
+  assert.deepEqual(named(/^SECRETS = \([\s\S]*?\)/m.exec(read("app/aikeys.py"))[0]), listed);
+  assert.equal(withoutSecrets(undefined), undefined);
 });
 
 test("signing in brings everything back, and a second reset works", async () => {

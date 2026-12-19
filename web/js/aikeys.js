@@ -23,6 +23,21 @@ export const KEYS = ["llm_key_claude", "llm_key_gemini", "llm_key_openai", "llm_
 export const TIMES = "key_times"; // setting: {key name: when it last changed, here or on another device (whole seconds)}
 const MAX_LENGTH = 2000;
 
+// The keys somebody pasted in: AI, voice calls, transcription and speech. Reset Tamkeen deletes these from the device
+// (resetapp.js). The same list as SECRETS in app/aikeys.py.
+export const SECRETS = ["llm_key_claude", "llm_key_gemini", "llm_key_openai", "llm_key_grok", "stt_key_groq", "stt_key_openai",
+  "call_key_gemini", "tts_key_azure"];
+
+/** The settings without any pasted key. When each was changed goes too: an emptied key with a fresh time would count as
+ *  the newest, and delete the key in Google Drive and on the other devices. */
+export function withoutSecrets(settings) {
+  if (!settings || typeof settings !== "object") return settings;
+  const keep = (o) => Object.fromEntries(Object.entries(o).filter(([name]) => !SECRETS.includes(name)));
+  const out = keep(settings);
+  if (out[TIMES] && typeof out[TIMES] === "object") out[TIMES] = keep(out[TIMES]);
+  return out;
+}
+
 function record(value, at) {
   const n = Math.trunc(Number(at) || 0);
   return { value: String(value ?? "").trim().slice(0, MAX_LENGTH), at: n > 0 ? n : 0 };

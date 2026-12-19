@@ -1,8 +1,9 @@
 """Settings → Reset Tamkeen: start again as on first use, without losing anything.
 
-The library database (podcasts, transcripts, vocab, reviews, settings, the Google sign-in and the
-AI keys) is set aside whole in <data>/reset/, checked, and the app carries on with an empty one, so
-it shows its first-run screens and is signed out. Nothing is deleted: audio, videos and models stay
+The library database (podcasts, transcripts, vocab, reviews, settings and the Google sign-in) is set
+aside in <data>/reset/, checked, and the app carries on with an empty one, so it shows its first-run
+screens and is signed out. The AI, speech and transcription keys (aikeys.SECRETS) are deleted, from the
+copy set aside too; Google Drive keeps its own. Nothing else is deleted: audio, videos and models stay
 where they are (only the database knew about them), and the copy set aside comes back by itself as
 soon as the user signs in to Google or finishes the first-run screens. What was chosen meanwhile
 (the languages, the sign-in, finishing the welcome) is kept on top of it.
@@ -21,7 +22,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from . import db, events, paths
+from . import aikeys, db, events, paths
 
 log = logging.getLogger(__name__)
 
@@ -55,6 +56,20 @@ def _counts(conn: sqlite3.Connection) -> dict[str, int]:
     return {t: conn.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0] for t in tables}
 
 
+def _delete_keys(conn: sqlite3.Connection) -> None:
+    """Delete every pasted key from the copy set aside, leaving no trace of one in its file. When each was changed
+    goes too: an emptied key with a fresh time would delete the key in Google Drive and on the other devices."""
+    conn.execute("PRAGMA secure_delete = ON")
+    conn.executemany("DELETE FROM settings WHERE key = ?", [(name,) for name in aikeys.SECRETS])
+    row = conn.execute("SELECT value FROM settings WHERE key = ?", (aikeys.TIMES,)).fetchone()
+    times = json.loads(row[0] or "null") if row else None
+    if isinstance(times, dict):
+        kept = {name: at for name, at in times.items() if name not in aikeys.SECRETS}
+        conn.execute("UPDATE settings SET value = ? WHERE key = ?", (json.dumps(kept), aikeys.TIMES))
+    conn.commit()
+    conn.execute("VACUUM")
+
+
 def reset() -> dict[str, Any]:
     """Set the library aside and start empty. Refuses (and changes nothing) if a transcription is
     running, if a library is already set aside, or if the sync that should come first fails."""
@@ -84,6 +99,12 @@ def reset() -> dict[str, Any]:
             try:
                 live.backup(out)
                 ok = out.execute("PRAGMA integrity_check").fetchone()[0] == "ok" and _counts(out) == _counts(live)
+                if ok:
+                    _delete_keys(out)
+                    ok = out.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+            except (sqlite3.Error, ValueError):
+                log.exception("Reset: the library couldn't be set aside")
+                ok = False
             finally:
                 out.close()
             if not ok:
@@ -99,6 +120,10 @@ def reset() -> dict[str, Any]:
             finally:
                 empty.close()
                 empty_path.unlink(missing_ok=True)
+            try:  # the old settings, keys included, leave the database's own change log too
+                live.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
+            except sqlite3.Error:
+                log.debug("The change log empties at a later save", exc_info=True)
         finally:
             live.close()
         log.info("Reset: library set aside as %s", copy.name)
