@@ -220,6 +220,7 @@
   --game-on: #fff;          /* text and lines on the game's dark pixel panels */
   --game-black: #000;
   --game-night: #1b1420; --game-night-2: #120e1c; --game-night-3: #2e2748;   /* the game's dark panels */
+  --game-panel: #fff8e6;   /* the middle of the game sheets' frame (ui/panel_step.png; its dark twin is --game-night) */
   --game-grey: #aab4c3; --game-heal: #7dffb0; --game-hurt-soft: #ffb3b3;
   /* each element's colour (battles, cards, badges) */
   --el-ember: #e1552b; --el-tide: #3b80d8; --el-grove: #3e9f45; --el-spark: #e2bb1e; --el-stone: #a17b4b; --el-dusk: #6c4bb0; --el-plain: #8b8a9e;
@@ -251,7 +252,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #131116; --surface: #1c1a20; --surface-2: #27242c; --line: #37323f; --ink: #efebf3; --ink-2: #a39cae;
-    --teal: #2bb8c6; --teal-ink: #03262b; --teal-tint: #123b42; --plum-600: #dc84d4; --hl: #f1cf7b;
+    --teal: #2bb8c6; --teal-ink: #03262b; --teal-tint: #123b42; --game-panel: var(--game-night); --plum-600: #dc84d4; --hl: #f1cf7b;
     --danger: #f87171; --danger-tint: #3b1715;
     --pen: #1e3a8a; /* (a darker blue: the page stays paper) */
     --shadow-float: 0 1px 3px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .45);
@@ -262,7 +263,7 @@
 }
 :root[data-theme="dark"] {
   --paper: #131116; --surface: #1c1a20; --surface-2: #27242c; --line: #37323f; --ink: #efebf3; --ink-2: #a39cae;
-  --teal: #2bb8c6; --teal-ink: #03262b; --teal-tint: #123b42; --plum-600: #dc84d4; --hl: #f1cf7b;
+  --teal: #2bb8c6; --teal-ink: #03262b; --teal-tint: #123b42; --game-panel: var(--game-night); --plum-600: #dc84d4; --hl: #f1cf7b;
   --danger: #f87171; --danger-tint: #3b1715;
   --pen: #1e3a8a; /* (a darker blue: the page stays paper) */
   --shadow-float: 0 1px 3px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .45);
@@ -5836,3 +5837,115 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .ct-src { margin: var(--s-4) 0 0; padding-inline-start: var(--s-24); display: grid; gap: var(--s-4); }
 .ct-src .ar { margin: 0; font-size: var(--fs-20); line-height: var(--lh-text); color: var(--ink-2); }
 .ct-go { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
+
+/* ---------- The game's menus as scenes (prototype game_menus; web/js/game/gamemenus.js) ----------
+   The owner's picks of 2026-12-19: the raid's gathering under its boss, the Cookbook on the bakery's table, Game words with
+   the creature out in the arena. The scene goes from edge to edge of the sheet; what is under it is plain surface. */
+.gm-back .modal-box { position: relative; }
+.gm-back .modal-body { padding: 0; }
+.gm-back .modal-head h2, .gm-scene h2 { margin: 0; text-align: center; font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 400; line-height: var(--lh-head); color: var(--ink); }
+.gm-back .modal-head { padding: var(--s-4); }
+.gm-back .modal-head h2 { font-size: var(--fs-34); padding-inline-start: var(--s-48); }
+/* (the title moved into the scene: of the head only the cross is left, over the scene's corner) */
+.gm-back .modal-head:not(:has(h2)) { position: absolute; top: 0; inset-inline-end: 0; z-index: 3; padding: var(--s-4); }
+.gm-back [data-close] { width: 44px; height: 44px; padding: 0; color: var(--ink); background: color-mix(in srgb, var(--game-panel) 80%, transparent); }
+.gm-back [data-close], .gm-buttons button, .gm-count { border-radius: 0;
+  clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
+.gm-stack { display: grid; grid-template-columns: minmax(0, 1fr); }
+.gm-stack > * { grid-area: 1 / 1; margin: 0; visibility: hidden; }
+.gm-stack > .on { visibility: visible; }
+.gm-scene { position: relative; overflow: hidden; background: var(--surface-2); }
+.gm-scene h2 { position: absolute; z-index: 2; top: var(--s-12); inset-inline: 52px; font-size: var(--fs-34); white-space: nowrap; }
+.gm-arena { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 512px; height: auto; image-rendering: pixelated; opacity: 0; }
+.gm-arena.on { opacity: 1; }
+.gm-scene img, .gm-move img, .gm-clock img { image-rendering: pixelated; }
+.gm-hidden { opacity: .6; }
+
+/* the buttons: one main one; they stay in view when a short screen scrolls the sheet */
+.gm-buttons { display: flex; gap: var(--s-8); padding: var(--s-8); }
+:is(.gm-raid, .gm-words) .gm-buttons { position: sticky; bottom: 0; z-index: 2; background: var(--game-panel); }
+:is(.gm-raid, .gm-words) .modal-body.vs-more { -webkit-mask-image: none; mask-image: none; } /* the buttons stay at the bottom: the "more below" fade would wash them out */
+.gm-buttons button { min-height: 52px; border: 0; padding: var(--s-8) var(--s-16); font-family: inherit; font-size: var(--fs-16); font-weight: 700; }
+.gm-buttons .gm-main { flex: 1; min-width: 0; padding-inline: var(--s-8); background: var(--teal); color: var(--teal-ink); }
+.gm-buttons .gm-main:disabled { background: var(--surface-2); color: var(--ink-2); opacity: 1; cursor: default; }
+.gm-buttons .gm-quiet { flex: none; background: none; color: var(--ink-2); }
+.gm-say { padding: var(--s-24) 0 0; text-align: center; }
+.gm-say p { margin: 0 0 var(--s-16); padding-inline: var(--s-24); }
+
+/* the raid's gathering */
+.gm-raid-scene { height: 506px; }
+.gm-shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(var(--game-panel), color-mix(in srgb, var(--game-panel) 55%, transparent) 64px, transparent 130px), color-mix(in srgb, var(--game-night-3) 32%, transparent); }
+.gm-boss { position: absolute; z-index: 1; top: 46px; left: 50%; width: 288px; height: 288px; translate: -50%; background-size: 576px 288px; image-rendering: pixelated; animation: gm-boss 1.2s steps(2) infinite; }
+.gm-boss.still { animation: none; }
+@keyframes gm-boss { to { background-position-x: -576px; } }
+.gm-boss-shadow { position: absolute; z-index: 1; top: 297px; left: 50%; width: 210px; height: 26px; translate: -50%; border-radius: 50%; corner-shape: round; background: color-mix(in srgb, var(--game-night) 42%, transparent); }
+.gm-players { position: absolute; z-index: 2; inset-inline: var(--s-8); bottom: var(--s-8); margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); }
+.gm-players li { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.gm-who { display: grid; place-items: end center; height: 72px; filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--game-night) 45%, transparent)); }
+.free .gm-who { filter: none; }
+.gm-name { max-width: 100%; padding: 0 var(--s-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: var(--fs-14); font-weight: 600; line-height: var(--lh-text); color: var(--game-on); background: color-mix(in srgb, var(--game-night) 86%, transparent); }
+.free .gm-name { font-weight: 400; background: color-mix(in srgb, var(--game-night) 60%, transparent); }
+.gm-move { display: flex; align-items: center; gap: var(--s-12); padding: var(--s-12) var(--s-12) 0; }
+.gm-move > div { display: grid; min-width: 0; line-height: var(--lh-text); }
+.gm-move strong { font-size: var(--fs-16); }
+.gm-move span { font-size: var(--fs-14); color: var(--ink-2); }
+.gm-clock { display: flex; align-items: center; gap: var(--s-12); padding: var(--s-8) var(--s-12) 0; }
+.gm-bar { flex: 1; height: 12px; background: var(--surface-2); }
+.gm-bar i { display: block; height: 100%; background: var(--ink); }
+.gm-clock b { min-width: 3em; text-align: end; font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 400; font-size: var(--fs-26); line-height: var(--lh-head); font-variant-numeric: tabular-nums; }
+/* (a phone with its browser's bars showing: the boss at 2x, so that Start is in view without scrolling) */
+@media (max-height: 780px) {
+  .gm-raid-scene { height: 400px; }
+  .gm-boss { top: 48px; width: 192px; height: 192px; background-size: 384px 192px; animation-name: gm-boss-2; }
+  .gm-boss-shadow { top: 214px; width: 140px; height: 18px; }
+}
+@keyframes gm-boss-2 { to { background-position-x: -384px; } }
+
+/* the Cookbook */
+.gm-bakery { height: 204px; background-position: center; background-size: 512px 204px; background-repeat: no-repeat; image-rendering: pixelated; }
+.gm-dish { position: absolute; left: 50%; top: 64px; width: 80px; height: 80px; translate: -50%; filter: drop-shadow(0 5px 0 color-mix(in srgb, var(--game-night) 35%, transparent)); }
+.gm-about { padding: var(--s-8) var(--s-12) 0; text-align: center; }
+.gm-cook { width: 100%; }
+.gm-dish-name strong { font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 400; font-size: var(--fs-26); line-height: var(--lh-head); }
+.gm-dish-text { margin-top: var(--s-4); }
+.gm-dish-text p { font-size: var(--fs-16); line-height: var(--lh-text); text-wrap: balance; }
+.gm-need-rows { margin-top: var(--s-8); align-items: center; }
+.gm-needs { padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8) var(--s-24); }
+.gm-needs li { display: grid; justify-items: center; min-width: 64px; max-width: 132px; }
+.gm-needs b { font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 400; font-size: var(--fs-26); line-height: var(--lh-head); }
+.gm-needs .short b { color: var(--alert); }
+.gm-needs li > span:last-child { font-size: var(--fs-14); line-height: var(--lh-head); }
+.gm-cook-word { width: 100%; place-items: center; white-space: normal; text-wrap: balance; line-height: var(--lh-head); }
+.gm-dishes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-4) 0; padding: 0 var(--s-8) var(--s-8); }
+.gm-pick { display: grid; place-items: center; min-height: 56px; padding: 0; border: 0; border-radius: 0; background: none; }
+.gm-pick.on { background: var(--teal-tint); outline: 3px solid var(--teal); outline-offset: -3px; }
+.gm-pick.no > * { filter: grayscale(1); opacity: .5; }
+
+/* Game words */
+.gm-words-scene { height: 236px; }
+.gm-words-scene .gm-pad { position: absolute; z-index: 1; inset-inline-start: 2px; bottom: 8px; }
+.gm-ready { position: absolute; z-index: 1; inset-inline-start: 34px; bottom: 26px; width: 128px; height: 128px; display: grid; place-items: end center; }
+[dir="rtl"] .gm-ready { transform: scaleX(-1); }
+.gm-count { position: absolute; z-index: 1; inset-inline-end: 14px; bottom: 26px; width: 156px; padding: var(--s-8); display: grid; justify-items: center; text-align: center; color: var(--game-on); background: color-mix(in srgb, var(--game-night) 88%, transparent); }
+.gm-count b { font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 400; font-size: var(--fs-48); line-height: 1; }
+.gm-count span { font-size: var(--fs-14); }
+.gm-count em { margin-top: var(--s-4); font-style: normal; font-size: var(--fs-16); font-weight: 600; }
+.gm-words-box { display: block; }
+.gm-rows { padding: var(--s-8) var(--s-8) 0; }
+.gm-row { width: 100%; min-height: 60px; display: flex; align-items: center; gap: var(--s-12); padding: var(--s-4) var(--s-8); border: 0; border-radius: 0; background: none; color: var(--ink); text-align: start; }
+.gm-row.on { background: var(--teal-tint); }
+.gm-tick { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--ink-2); border-radius: 50%; corner-shape: round; }
+.gm-row.on .gm-tick { border-color: var(--teal); background: var(--teal); }
+.gm-row.on .gm-tick::after { content: ""; width: 6px; height: 11px; translate: 0 -2px; border: solid var(--teal-ink); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.gm-row-text { flex: 1; min-width: 0; display: grid; line-height: var(--lh-head); }
+.gm-row-text strong { font-size: var(--fs-16); }
+.gm-row-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-14); font-weight: 400; color: var(--ink-2); }
+.gm-row > b { font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 400; font-size: var(--fs-26); font-variant-numeric: tabular-nums; }
+.gm-more { flex: none; width: 9px; height: 9px; border: solid var(--ink-2); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+[dir="rtl"] .gm-more { transform: rotate(-135deg); }
+.gm-note { margin: 0; padding: var(--s-4) var(--s-8); font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; }
+.gm-note.gm-warn { color: var(--alert); }
+.gm-words-box .ans-say { margin: 0; padding: var(--s-8) var(--s-16); }
+@media (max-height: 700px) { .gm-words-scene { height: 200px; } .gm-row { min-height: 52px; } }

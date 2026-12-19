@@ -12,7 +12,7 @@ import { icon as lineIcon } from "../icons.js";
 import { problemLink } from "../components/problemlink.js";
 import * as raids from "../raidsync.js";
 import { BOSSES, BATTLE_UNLOCK_WORDS } from "./data.js";
-import { GATHER_S, RAID_MAX, RAID_MIN, RAID_WORDS_MIN, STUN_S, raidBossFor, raidBossName, raidBossOfDay, raidWords, scriptOf } from "./raid.js";
+import { GATHER_S, RAID_BOSSES, RAID_MAX, RAID_MIN, RAID_WORDS_MIN, STUN_S, bossMove, raidBossFor, raidBossName, raidBossOfDay, raidWords, scriptOf } from "./raid.js";
 import { claimRaid, pickQuestion, weekNumber } from "./rules.js";
 import { fighters, publicProfile, rentalPool } from "./battle.js";
 import { announce, getGame, saveGame, sfx, tellColouring } from "./game.js";
@@ -158,6 +158,38 @@ function payWeek() {
 }
 
 /**
+ * The gathering as a scene (prototype "game_menus", gamemenus.js raidGathering). Each player stands there with the first
+ * creature they show: mine from my own game, a friend's or guild-mate's from the game profile their app already shares
+ * with them (social.gameProfiles, checked by remote.js as everywhere). Anyone else's profile isn't given out by the
+ * server, so they stand as a shadow with their name; nothing new is asked of it or sent.
+ */
+async function gatherScene({ read, left, start }) {
+  const [{ raidGathering }, { portrait }, { showcaseGenome }] = await Promise.all([import("./gamemenus.js"), import("./battle-ui.js"), import("./battle.js")]);
+  const shown = new Map(); // member id → genome, or null while it isn't known
+  const mine = publicProfile(getGame(), null);
+  const look = async (id) => {
+    try {
+      const [social, { cleanProfiles }] = await Promise.all([import("../social.js"), import("./remote.js")]);
+      const p = cleanProfiles(await social.gameProfiles([id])).get(id);
+      const genome = p && (showcaseGenome(p) || (p.team || [])[0]);
+      if (genome) { shown.set(id, genome); scene.redraw(); }
+    } catch { /* (a shadow then) */ }
+  };
+  const creature = (m) => {
+    if (m.me) return mine.team[0] ? portrait(mine.team[0], 72) : null;
+    if (!m.id) return null;
+    if (!shown.has(m.id)) { shown.set(m.id, null); look(m.id); }
+    return shown.get(m.id) ? portrait(shown.get(m.id), 72) : null;
+  };
+  const bossNow = (id) => {
+    const b = RAID_BOSSES[id] || {};
+    const move = bossMove((b.moves || [])[0]) || { name: "", text: "" };
+    return { name: bossName(id), move: t(move.name), text: t(move.text), element: move.element || b.element || "neutral" };
+  };
+  const scene = raidGathering({ read, left, start, creature, bossOf: bossNow, gatherS: GATHER_S, max: RAID_MAX, min: RAID_MIN });
+  return scene;
+}
+/**
  * The box while a raid gathers: who is in, the time left, Start (the opener, from RAID_MIN players) and Leave. It
  * keeps the place by asking the server every few seconds; once the raid starts, the battle opens on every device.
  * `begin` opens or joins the raid (raidsync.open / join).
@@ -168,7 +200,8 @@ export async function gather(begin, changed = () => {}) {
   const why = notReady(getGame(), vocab);
   if (why) { toast(why); return; }
   let raid = null, problem = "", stop = false, timer = 0, starting = false;
-  const d = details(() => {
+  const scene = feature("game_menus") ? await gatherScene({ read: () => ({ raid, problem }), left: () => close(), start: () => startNow() }) : null;
+  const d = scene || details(() => {
     if (problem) return { title: t("Raid"), text: problem, buttons: [{ word: "Close", primary: true, run: () => close() }] };
     if (!raid) return { title: t("Raid"), text: t("Loading…"), buttons: [{ word: "Cancel", run: () => close() }] };
     const left = Math.max(0, Math.round(GATHER_S - raid.age));
@@ -199,6 +232,7 @@ export async function gather(begin, changed = () => {}) {
   const closeBox = d.close;
   d.close = () => close();
   try { raid = await begin(); } catch (e) { problem = e.message; d.redraw(); return; }
+  if (scene && stop) { if (raid && raid.raid) raids.leave(raid.raid).catch(() => {}); return; } // (closed while it was opening)
   d.redraw();
   timer = setTimeout(poll, raids.POLL_MS);
 

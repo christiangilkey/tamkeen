@@ -480,6 +480,16 @@
   "f": "tools/i18n/extra.txt"
  },
  {
+  "id": "3cbcd90a",
+  "k": "word",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
+  "id": "efb89361",
+  "k": "words",
+  "f": "tools/i18n/extra.txt"
+ },
+ {
   "id": "6f442204",
   "k": "Lost connection to the app's local server.",
   "f": "web/js/app.js"
@@ -23375,6 +23385,16 @@
   "f": "web/js/game/battle-ui.js"
  },
  {
+  "id": "ddf92a06",
+  "k": "Play with 1 word",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "522e3b3a",
+  "k": "Play with {0} words",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
   "id": "80ba492b",
   "k": "Questions from",
   "f": "web/js/game/battle-ui.js"
@@ -28110,6 +28130,11 @@
   "f": "web/js/game/farm-ui.js"
  },
  {
+  "id": "967b99fd",
+  "k": "Still needs {0}",
+  "f": "web/js/game/farm-ui.js"
+ },
+ {
   "id": "5c6f2949",
   "k": "Which egg?",
   "f": "web/js/game/farm-ui.js"
@@ -30573,6 +30598,36 @@
   "id": "e28449b2",
   "k": "{0} colouring earned! Pick it on the Creatures page.",
   "f": "web/js/game/game.js"
+ },
+ {
+  "id": "832b2f7d",
+  "k": "Needs 1 more player",
+  "f": "web/js/game/gamemenus.js"
+ },
+ {
+  "id": "1c669257",
+  "k": "Needs {0} more players",
+  "f": "web/js/game/gamemenus.js"
+ },
+ {
+  "id": "1c463b1b",
+  "k": "Start with {0} players",
+  "f": "web/js/game/gamemenus.js"
+ },
+ {
+  "id": "db7e1bb1",
+  "k": "Waiting for the start",
+  "f": "web/js/game/gamemenus.js"
+ },
+ {
+  "id": "d7aff43e",
+  "k": "{0} s left to gather",
+  "f": "web/js/game/gamemenus.js"
+ },
+ {
+  "id": "5817ef95",
+  "k": "Strength {0}",
+  "f": "web/js/game/gamemenus.js"
  },
  {
   "id": "da3d3c4e",

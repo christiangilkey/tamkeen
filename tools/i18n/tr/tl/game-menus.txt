@@ -1,0 +1,12 @@
+# The game's menus as scenes: the raid's gathering, the Cookbook, Game words (web/js/game/gamemenus.js)
+832b2f7d	Kulang ng 1 manlalaro
+1c669257	Kulang ng {0} manlalaro
+1c463b1b	Simulan sa {0} manlalaro
+db7e1bb1	Naghihintay ng simula
+d7aff43e	{0} s na lang para magtipon
+967b99fd	Kulang pa ng {0}
+5817ef95	Lakas {0}
+ddf92a06	Maglaro gamit ang 1 salita
+522e3b3a	Maglaro gamit ang {0} salita
+3cbcd90a	salita
+efb89361	salita

@@ -1,0 +1,12 @@
+# The game's menus as scenes: the raid's gathering, the Cookbook, Game words (web/js/game/gamemenus.js)
+832b2f7d	あと1人必要
+1c669257	あと{0}人必要
+1c463b1b	{0}人で始める
+db7e1bb1	開始を待っています
+d7aff43e	集合まで残り{0}秒
+967b99fd	あと{0}が必要
+5817ef95	強さ {0}
+ddf92a06	1語で遊ぶ
+522e3b3a	{0}語で遊ぶ
+3cbcd90a	語
+efb89361	語

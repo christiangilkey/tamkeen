@@ -1,0 +1,12 @@
+# The game's menus as scenes: the raid's gathering, the Cookbook, Game words (web/js/game/gamemenus.js)
+832b2f7d	1 और खिलाड़ी चाहिए
+1c669257	{0} और खिलाड़ी चाहिए
+1c463b1b	{0} खिलाड़ियों के साथ शुरू करें
+db7e1bb1	शुरू होने का इंतज़ार
+d7aff43e	जुटने के लिए {0} से. बाक़ी
+967b99fd	अभी {0} और चाहिए
+5817ef95	ताक़त {0}
+ddf92a06	1 शब्द के साथ खेलें
+522e3b3a	{0} शब्दों के साथ खेलें
+3cbcd90a	शब्द
+efb89361	शब्द

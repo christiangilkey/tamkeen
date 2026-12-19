@@ -1,0 +1,12 @@
+# The game's menus as scenes: the raid's gathering, the Cookbook, Game words (web/js/game/gamemenus.js)
+832b2f7d	还差 1 名玩家
+1c669257	还差 {0} 名玩家
+1c463b1b	{0} 名玩家开始
+db7e1bb1	等待开始
+d7aff43e	集合还剩 {0} 秒
+967b99fd	还差 {0}
+5817ef95	强度 {0}
+ddf92a06	用 1 个单词玩
+522e3b3a	用 {0} 个单词玩
+3cbcd90a	个单词
+efb89361	个单词

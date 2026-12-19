@@ -15,7 +15,7 @@ test("a prototype: only the owner's devices see it until he releases it", () => 
   const ui = read("web/js/game/battle-ui.js");
   const box = part(ui, "export function openWordChoice(", "\n}\n");
   assert.match(box, /const rows = feature\("word_play"\);/);
-  assert.match(box, /cls: rows \? "wp-back" : "bt-words-back"/, "the old box as before without it");
+  assert.match(box, /cls: scene \? "gs-game gm-back gm-words" : rows \? "wp-back" : "bt-words-back"/, "the old box as before without it");
   assert.match(box, /wordModePicker\(game, changed, \{ vocab, folders: folderList \}\),\s+h\(`<p class="bt-words-note muted">Battles and fishing both ask these words\.<\/p>`\)\);/, "the old box unchanged");
 });
 
@@ -24,7 +24,7 @@ test("each of the four choices is a row with its own Play, which picks it and go
   const box = part(ui, "export function openWordChoice(", "\n}\n");
   assert.match(box, /const go = \(uids\) => \{ m\.close\(\); if \(play\) play\(uids\); \};/, "Play closes the box, then goes");
   const picker = part(ui, "export function wordModePicker(", "\n}\n");
-  assert.match(picker, /const paint = \(\) => \(play \? paintRows\(\) : paintSwitch\(\)\);/);
+  assert.match(picker, /const paint = \(\) => \(scene \? paintScene\(\) : play \? paintRows\(\) : paintSwitch\(\)\);/);
   const rows = part(picker, "function paintRows()", "function paintSwitch()");
   assert.match(rows, /for \(const id of WORD_MODES\) \{/, "all four, in their order");
   assert.match(rows, /<button type="button" class="wp-pick" aria-pressed="\$\{on\}">/);

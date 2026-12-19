@@ -87,3 +87,6 @@ new
 due
 # components/myfiles.js: the Sort button, "Sort: Newest first" (its rules take "Sort: {0}" for CSS)
 Sort: {0}
+# game/gamemenus.js: Game words, "54 words", the number and its word apart
+word
+words

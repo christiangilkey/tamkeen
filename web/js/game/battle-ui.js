@@ -211,11 +211,17 @@ export async function wordChoiceLine(game = getGame()) {
 export function openWordChoice({ changed = () => {}, play = null, closed = null } = {}) { // (closed: once it's gone, Adventure's words between areas)
   const game = getGame();
   const rows = feature("word_play");
-  const m = openModal({ title: t("Game words"), cls: rows ? "wp-back" : "bt-words-back", onClose: closed || undefined });
+  const scene = feature("game_menus"); // (the creature out in the arena, and one Play: gamemenus.js)
+  const m = openModal({ title: t("Game words"), cls: scene ? "gs-game gm-back gm-words" : rows ? "wp-back" : "bt-words-back", onClose: closed || undefined });
   const wait = h(`<p class="gs-state muted">Loading your words…</p>`);
   m.body.append(wait);
   loadWords(game).then((vocab) => {
     if (!wait.isConnected) return;
+    if (scene) {
+      const go = (uids) => { m.close(); if (play) play(uids); };
+      import("./gamemenus.js").then((look) => wait.replaceWith(wordModePicker(game, changed, { vocab, folders: folderList, play: go, scene: { look, m, go: !!play } })));
+      return;
+    }
     if (rows) {
       const go = (uids) => { m.close(); if (play) play(uids); };
       wait.replaceWith(wordModePicker(game, changed, { vocab, folders: folderList, play: go }));
@@ -236,7 +242,7 @@ export function openWordChoice({ changed = () => {}, play = null, closed = null 
  * `vocab`: the saved words (loadWords: with the ones due marked); `folders`: the Vocab page's, in its order.
  * `play(uids)` (prototype "word_play", openWordChoice): the four as rows, each with a Play that picks it and then
  * calls it with the words the games will ask. */
-export function wordModePicker(game, onChange = () => {}, { vocab = [], folders = [], battle = true, play = null } = {}) {
+export function wordModePicker(game, onChange = () => {}, { vocab = [], folders = [], battle = true, play = null, scene = null } = {}) {
   const box = h(`<div class="bt-words"></div>`);
   const meanings = quizzable(vocab).length;
   const due = vocab.reviewDue || null;
@@ -303,7 +309,7 @@ export function wordModePicker(game, onChange = () => {}, { vocab = [], folders 
     (list.querySelector(".bt-folder.on") || list.querySelector(".bt-folder"))?.focus({ preventScroll: true }); // (for the controller)
   }
 
-  const paint = () => (play ? paintRows() : paintSwitch());
+  const paint = () => (scene ? paintScene() : play ? paintRows() : paintSwitch());
   /**
    * The line that says the choice has too few words ("Only 3 words are due for review..."), in a place of its own
    * that is there whichever choice is made: the line each short choice would bring lies in it unseen, so picking a
@@ -335,6 +341,46 @@ export function wordModePicker(game, onChange = () => {}, { vocab = [], folders 
     const name = picksName(picked(), nameOf, t("Not in a folder"));
     return name ? `${name} · ${words(sizeOf("folder"))}` : t("Choose a folder");
   };
+  /**
+   * (prototype "game_menus", the owner's pick of 2026-12-19: "Your creature is ready") The creature out in the arena
+   * with how many words the games will ask and their strength beside it; the four choices under it, a tap picks one; one
+   * button plays with what is picked (opened with nothing to play: "Done"). The scene and the switch are made once, so
+   * a pick redraws only the rows.
+   */
+  let stage = null;
+  function paintScene() {
+    const { look, m, go } = scene;
+    const set = game.battleMode === "due" || game.battleMode === "folder";
+    const w = wordChoice(game.battleMode, { meanings, scale: cardScale(game.cards || 0), setSize: set ? sizeOf(game.battleMode) : 0 });
+    if (!stage) {
+      stage = look.wordsScene(m, game.creature ? portrait(game.creature, 128) : null);
+      const rows = h(`<div class="gm-rows"></div>`);
+      const foot = h(`<div class="gm-buttons"><button type="button" class="gm-main"></button></div>`);
+      box.className = "gm-cook gm-words-box";
+      box.append(stage.el, rows, answerSwitch(game, saveGame), foot);
+      Object.assign(stage, { rows, button: foot.firstChild });
+      stage.button.onclick = () => {
+        then = play;
+        if (game.battleMode === "folder" && !folderReady()) { pickFolder(); return; }
+        choose(wordChoice(game.battleMode, { meanings }).mode);
+      };
+    }
+    const has = { last100: Math.min(LAST_WORDS, meanings), unlimited: meanings, due: sizeOf("due"), folder: picked().length ? sizeOf("folder") : 0 };
+    const focus = [...stage.rows.querySelectorAll(".gm-row")].indexOf(document.activeElement);
+    stage.rows.replaceChildren(...WORD_MODES.map((id) => look.wordsRow({
+      name: MODE_NAME[id], count: has[id], on: w.mode === id, opens: id === "folder",
+      sub: id === "folder" ? picksName(picked(), nameOf, t("Not in a folder")) || t("Choose a folder") : "", own: id === "folder" && picked().length > 0,
+      pick: () => {
+        then = null;
+        if (id === "folder" && (w.mode === id || !folderReady())) { pickFolder(); return; }
+        if (w.mode !== id) choose(id);
+      },
+    })), shortLine(w, "gm-note", "gm-warn"));
+    if (focus >= 0) stage.rows.querySelectorAll(".gm-row")[focus]?.focus({ preventScroll: true });
+    const asks = battleWordsFor(vocab, game).length;
+    stage.set(asks, battle && w.all ? `×${w.strength.toFixed(2)}` : null);
+    stage.button.textContent = !go ? t("Done") : asks === 1 ? t("Play with 1 word") : t("Play with {0} words", fmt(asks));
+  }
   function paintRows() {
     const set = game.battleMode === "due" || game.battleMode === "folder";
     const w = wordChoice(game.battleMode, { meanings, scale: cardScale(game.cards || 0), setSize: set ? sizeOf(game.battleMode) : 0 });
