@@ -1,0 +1,30 @@
+# honey jar (16x16, planned by hand; drawn in Aseprite through the MCP)
+SIZE 16 16
+o=#2e222f
+W=#ffffff
+w=#fdcbb0
+C=#ab947a
+c=#966c6c
+r=#e83b3b
+R=#ae2334
+Y=#fbff86
+y=#f9c22b
+a=#f79617
+A=#cd683d
+B=#9e4539
+................
+....oooooooo....
+...oWWwwwwwCo...
+..oWWwwwwwwCCo..
+..orrrrrrrRRRo..
+..oWwCwwCwwCco..
+...oCaawaaCAo...
+..oYyyyyyyaaAo..
+.oYYywwwwwyaaAo.
+.oYywWwawwCaaAo.
+.oYywwaAawCaaAo.
+.oyywwaAawCaAAo.
+.oyyywwawCaaAAo.
+.oyyyyCCCaaaABo.
+..oaaaaaaAAABo..
+...oooooooooo...
