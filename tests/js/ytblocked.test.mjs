@@ -1,5 +1,5 @@
 // Run with: node --test tests/js/
-// YouTube's "Sign in to confirm you're not a bot" (the web app's go-between server gets it for most videos): the
+// YouTube's "Sign in to confirm you're not a bot" (the web app's go-between server gets it at random): the
 // refusal is named plainly, never got around, and the learner is offered what works instead (ytblocked.js): in the
 // web app the video in YouTube's own player, or the Tamkeen app; Google's Gemini with the learner's own key.
 import { test } from "node:test";
@@ -58,6 +58,12 @@ test("the offer in the web app: the video here first, then the app; Gemini only 
   assert.doesNotMatch(o.title + o.text + o.more, /key|Gemini/);
   assert.match(o.text, /can't tap the words/);
   assert.match(o.title + o.text, /right now|for now/);
+  // Refusals are random, one request at a time: never "most videos", and this one may open later.
+  for (const words of [o.text, blockedOffer({ web: true, paste: true }).text, REFUSED_LINE]) {
+    assert.doesNotMatch(words, /most/i);
+    assert.match(words, /[Ss]ome videos open .*some don't/);
+    assert.match(words, /may open .*later/);
+  }
   // A length YouTube didn't give (0) is not "too long".
   assert.equal(blockedOffer({ web: true, hasKey: true, seconds: 0 }).long, false);
 });
@@ -75,7 +81,7 @@ test("after one refusal the list says so above the videos, and stops when one op
   assert.match(page, /refused = again = true/);
   assert.match(page, /refused = false/);
   assert.doesNotMatch(REFUSED_LINE, /try another/i);
-  assert.match(REFUSED_LINE, /still watch them here/);
+  assert.match(REFUSED_LINE, /still watch it here/);
 });
 
 test("watching here uses YouTube's own player, let go of when the popup closes", () => {
