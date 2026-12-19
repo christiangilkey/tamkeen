@@ -78,7 +78,7 @@ test("Wikidata not answering or asking to wait: no meaning, nothing kept, and no
   let calls = 0;
   const down = async () => { calls++; throw new Error("offline"); };
   assert.equal(await pic.cardSense("apple", { fetcher: down }), null);
-  assert.equal(localStorage.getItem("tk_pic_senses"), null, "a failure is never kept");
+  assert.equal(localStorage.getItem("tk_pic_senses2"), null, "a failure is never kept");
   const busy = async () => { calls++; return { ok: false, status: 429, headers: { get: (h) => (h === "retry-after" ? "30" : null) } }; };
   assert.equal(await pic.cardSense("apple", { fetcher: busy }), null);
   const before = calls;

@@ -3,7 +3,7 @@
 // itself ("Add picture" on its back), so the section isn't shown. The same card on every version: pages/settings.js
 // on the computer, the phone's mobile/src/js/pages/settings.js.
 //   - "Add a picture to new cards": cards saved from now on get the first picture found for their meaning
-//     (Openverse, else Wikimedia Commons: cardpicture.js findPictures).
+//     (only one that surely fits: cardpicture.js autoPictures).
 //   - "Add pictures to my cards": the same for every card of the language being learned that has none, one every
 //     few seconds, up to 150 a day on this device; it can be stopped, and pressed again another day for the rest.
 

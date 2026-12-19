@@ -10837,6 +10837,23 @@ pics of the words card from openverse which the user can change at any time".
   Commons request more. Before/after for 10 words (doctor, teacher, bank, bat, mouse, apple, spring, fire, letter,
   train): Main Chat notes `picture-search-*.png`, `picture-search-relevance.md`. Tests
   `tests/js/cardpicture-sense.test.mjs`.
+- **Automatic pictures: none rather than a wrong one (2026-12-18; the owner: "a lot of the automatic suggestion images
+  have no relation at all to the word")**: a bug fix, not a prototype. Measured on 60 course words (30 es, 30 ar, every
+  part of speech), judged by eye, Commons only: before, 58 got a picture and 22 fitted; now 10 get one and 9 fit. On 60
+  fresh words not used for tuning: before 60 and 26, now 14 and 13. Why: the first hit was used whatever its score; with
+  no meaning found a plain word search was used ("how" → the village of How); a Wikidata guess the card's own word
+  didn't confirm counted as certain; verbs, adjectives and grammar words were searched like things. Now "Add pictures"
+  and new cards (`picturebatch.js`) use `autoPictures` (cardpicture.js): `picturable(meaning)` first (no search at all
+  for verbs, grammar words, ideas), then a meaning confirmed by the card's own word (`cardSense` strict), then only
+  pictures that show that item or are named after it, and at least two such pictures. The price: some words that had a
+  fitting picture now get none ("word", "light", "brain"). **The hand search (`findPictures`, the picker) is unchanged.**
+  Tests `tests/js/cardpicture-auto.test.mjs`.
+  - Wikimedia answers HTTP 200 with `{"error": ...}` when busy. That was read as "no pictures" (the card given up on) or
+    "no such meaning" (kept). It now counts as the site being down: tried again later. Cache key now `tk_pic_senses2`.
+  - Openverse without a key allowed **10 searches a day** (its own headers, 2026-12-18), not the 150 the app assumes, so
+    most automatic pictures come from Commons. Openverse's own pictures were not in the measurement.
+  - Cards don't record whether a picture was automatic or picked by hand, so pictures already on cards are untouched;
+    what to do with them is the owner's choice (`decision-pictures/card-pictures-already-there.png`).
 
 ## Fishing: every word gets its turn (2026-11-23; the fishing chat, a bug fix)
 The owner: "the pond shows the same words on a loop even with a folder picked. It should go through all the words in

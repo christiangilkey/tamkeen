@@ -132,7 +132,7 @@ test("searches are counted per day on this device; 'Add pictures' leaves room fo
   for (let i = 0; i < pic.BATCH_DAY_CAP; i++) pic.countSearch(s, 100);
   assert.equal(pic.batchRoom(s, 100), false);
   assert.equal(pic.batchRoom(s, 101), true, "a new day starts again");
-  assert.ok(pic.BATCH_DAY_CAP < 200 && pic.BATCH_GAP_MS >= 3000, "under Openverse's 200 a day and 20 a minute");
+  assert.ok(pic.BATCH_DAY_CAP < 200 && pic.BATCH_GAP_MS >= 3000, "gentle on the picture sites");
 });
 
 test("Add pictures: one card at a time, a few seconds apart; stops for a 'slow down' or the day's limit", async () => {
