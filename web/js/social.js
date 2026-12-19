@@ -179,6 +179,19 @@ export async function disconnect() {
   forgetDliShare();
 }
 
+/** Signed out on this device only (Reset Tamkeen): the person's other devices stay signed in. Never waits long for
+ *  the internet, and works without it. */
+export async function signOutHere() {
+  const leave = async () => {
+    const c = await sb();
+    c.auth.stopAutoRefresh();
+    await c.auth.signOut({ scope: "local" });
+  };
+  if (hasSavedSession()) await Promise.race([leave().catch(() => {}), new Promise((done) => setTimeout(done, 3000))]);
+  try { localStorage.removeItem("aps-social-auth"); } catch { /* storage off */ }
+  forgetDliShare();
+}
+
 /** Signed out, or the online account deleted: this device no longer knows a DLI student who shares
  *  (dliclass.js SHARE_KEY; named here because that file loads this one). */
 function forgetDliShare() {

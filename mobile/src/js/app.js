@@ -31,7 +31,7 @@ import { CALENDAR_SCOPE, DRIVE_SCOPE, FILES_SCOPE, RECONNECT_EVENT, TASKS_SCOPE,
 import { mountLanguageSwitch, withLearningList } from "./components/langswitch.js";
 import { loadParked, maybeRestore, parked } from "./reset.js";
 import { App, AppBadge, AppUpdater, Filesystem, GoogleDriveAuth, NativeHttp, Share, ShareTarget, TamkeenClipboard, TamkeenSpeech, GOOGLE_WEB_CLIENT_ID, finalUrl, isIOS, isNative, isWeb, webFetch } from "./native.js";
-import { audio as audioStore, kv, lib, loadLibrary, loadSettings, saveLibrary, saveSettingsPatch, settings } from "./store.js";
+import { audio as audioStore, hasStartedOver, kv, lib, loadLibrary, loadSettings, saveLibrary, saveSettingsPatch, settings } from "./store.js";
 import { MAX_BYTES as PICTURE_MAX_BYTES, ankiImageField, ankiName, cleanMeta, pictureFile, pictureOf, safePicture } from "./cardpicture.js";
 import { checkOn, keyOf, verdict } from "./picturecheck.js";
 import { audioCopy, changeWaiting, driveFileId, flushSync, onSync, requestSync, syncFresh, syncNow } from "./sync.js";
@@ -1480,6 +1480,7 @@ export function applySettings(s) {
 }
 let resettingPageSize = false;
 export async function saveSettings(values) {
+  if (hasStartedOver()) return settings; // Tamkeen was just reset: this page is about to open again (reset.js)
   values = withLearningList(values); // a language switched to stays on the list of languages being learned
   const keyTimes = JSON.stringify(settings.key_times || {});
   const learningTimes = JSON.stringify(settings.learning_times || {});

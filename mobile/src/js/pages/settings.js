@@ -40,7 +40,7 @@ import { langAttrs, langInfo, studyLanguage } from "../languages.js";
 import { pageSize, pageSizeLabel, PAGE_SIZE_MAX, PAGE_SIZE_MIN } from "../textsize.js";
 import { TARGET_NAMES, taskTarget } from "../review/sendtask.js";
 import { transport } from "../define-service.js";
-import { signIn, signOut } from "../drive.js";
+import { forgetSignIn, signIn, signOut } from "../drive.js";
 import { isIOS, isNative, isWeb } from "../native.js";
 import { settings } from "../store.js";
 import { syncNow, syncState } from "../sync.js";
@@ -133,7 +133,7 @@ function home(view) {
 
 const BUILD = { getapp, languages, dli: dliSection, words, listening, voices, look, controller: controllerSection, account, apps, data, about: aboutSection, contact };
 
-// Contact: email SGT Gilkey a problem or a question (components/contact.js), with this version and device
+// Contact: email the developer a problem, a question or an idea (components/contact.js), with this version and device
 async function contact(body) {
   const { APP_VERSION } = await import("../version.js");
   body.append(contactCard({ version: APP_VERSION, device: isIOS ? "iPhone" : isWeb ? "the web app" : "Android" }));
@@ -399,7 +399,10 @@ function data(body) {
     list: () => read("licenses/index.json", "json"),
     text: (file) => read(`licenses/${encodeURIComponent(file)}`, "text"),
   }));
-  resetSection($("#reset-app"), parkAll);
+  resetSection($("#reset-app"), async () => {
+    await parkAll();
+    await forgetSignIn();
+  });
   import("../version.js").then(({ APP_VERSION }) => { $("#app-version").textContent = `Version ${APP_VERSION}`; }).catch(() => {});
   // The owner's private test switch (components/dictation.js): the version, or the About heading in the web app.
   prototypeTaps(isWeb ? body.querySelector('[data-find~="about"] h2') : $("#app-version"), toast); // (the owner's secret switch for prototype mode: prototype.js)

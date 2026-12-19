@@ -52,6 +52,30 @@ def test_finishing_the_first_run_screens_brings_everything_back_with_the_new_cho
     assert list((data / "reset").glob("library-*-restored.db")), "the set-aside copy is kept"
 
 
+def test_finishing_the_first_run_screens_signs_nobody_in_to_google_again(data, monkeypatch):
+    from app import sync
+
+    monkeypatch.setattr(sync.manager, "sync_now", lambda: {"state": "idle"})  # (a signed-in library is synced first)
+    db.set_settings({"google_refresh_token": "old-token", "google_email": "old@example.com", "google_scopes": "x"})
+    assert reset.reset()["ok"]
+    assert not db.get_settings()["google_refresh_token"]
+    db.set_settings({"welcome_seen": True, "onboarded": True, "study_language": "ar"})
+    assert reset.maybe_restore() is True
+    s = db.get_settings()
+    assert count("vocab") == 1 and s["llm_key_claude"] == "secret", "everything else is back"
+    assert not s["google_refresh_token"] and not s["google_email"] and not s["google_scopes"], "still signed out"
+
+
+def test_the_egg_shown_meanwhile_never_replaces_the_old_game(data):
+    db.set_settings({"game_state": {"xp": 900, "roster": [{"id": "c1", "seed": 7, "xp": 900}], "updated_at": 5}})
+    reset.reset()
+    db.set_settings({"game_state": {"xp": 10, "roster": [{"id": "n1", "seed": 9, "xp": 10}], "updated_at": 9},
+                     "welcome_seen": True, "onboarded": True, "study_language": "ar"})
+    assert reset.maybe_restore() is True
+    game = db.get_settings()["game_state"]
+    assert game["xp"] >= 900 and "c1" in [c["id"] for c in game["roster"]]
+
+
 def test_signing_in_brings_it_back_and_unfinished_first_run_screens_still_show(data):
     reset.reset()
     db.set_settings({"google_refresh_token": "new-token"})

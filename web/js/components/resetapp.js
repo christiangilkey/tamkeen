@@ -2,6 +2,8 @@
 // the library is set aside and comes back once the user signs in to Google or finishes the
 // first-run screens (desktop: app/reset.py; phone: mobile/src/js/reset.js). Each shell passes
 // `run`, which sets its library aside and signs it out; this file is the card and the question.
+// From the moment `run` is done the page still holds the old library in memory, so it must save nothing more:
+// `run` sees to that (mobile/src/js/store.js startOver; web/js/app.js api), and the page opens again at once.
 
 import { h } from "../app.js";
 import { openModal } from "./modal.js";
@@ -42,12 +44,11 @@ function ask(run) {
     go.textContent = "Resetting…";
     error.hidden = true;
     try {
-      try {
-        const social = await import("../social.js");
-        await social.disconnect();
-      } catch { /* not signed in to Friends, or offline: the reset still goes ahead */ }
       await run();
-      location.hash = "#/welcome";
+      try { await (await import("../social.js")).signOutHere(); } catch { /* not signed in to Friends */ }
+      // (Not `location.hash = …`: that opens the welcome page here first, with the old settings still in memory. It
+      // saved them, and the whole library came back: "Reset does nothing", 2026-12-19.)
+      history.replaceState(null, "", `${location.pathname}${location.search}#/welcome`);
       location.reload();
     } catch (e) {
       error.textContent = e.message || "Tamkeen couldn't be reset. Nothing was changed.";

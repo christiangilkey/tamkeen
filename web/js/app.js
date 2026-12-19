@@ -43,7 +43,29 @@ const SESSION = document.querySelector('meta[name="tamkeen-session"]')?.content 
 /** Headers for a request to the app's own server, with the session token. */
 export const sessionHeaders = (extra = {}) => (SESSION ? { ...extra, "X-Tamkeen-Session": SESSION } : { ...extra });
 
-export async function api(path, { method = "GET", body, raw, bytes } = {}) {
+// While Tamkeen is being reset (app/reset.py) nothing else is asked of the server: this page still holds the old
+// settings and game, and a save that arrived just after would put them into the new, empty library. Done, the page
+// opens again and what was waiting is dropped; if the reset fails, it goes ahead.
+let resetting = null;
+
+export async function api(path, options = {}) {
+  if (path !== "/reset") {
+    await resetting;
+    return ask(path, options);
+  }
+  let goOn;
+  resetting = new Promise((done) => { goOn = done; });
+  let done = false;
+  try {
+    const result = await ask(path, options);
+    done = !!result.ok;
+    return result;
+  } finally {
+    if (!done) { resetting = null; goOn(); }
+  }
+}
+
+async function ask(path, { method = "GET", body, raw, bytes } = {}) {
   const opts = { method, headers: sessionHeaders() };
   if (raw !== undefined) {
     opts.body = raw;

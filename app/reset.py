@@ -27,8 +27,10 @@ log = logging.getLogger(__name__)
 
 _lock = threading.Lock()
 # Chosen again on the first-run screens: always taken from the new run, even when still unset,
-# so screens not reached yet are still shown after the library comes back.
-ALWAYS_NEW = ("welcome_seen", "onboarded", "study_language", "ui_language")
+# so screens not reached yet are still shown after the library comes back. The Google sign-in too: finishing
+# the first screens brings the library back but never signs anybody in again.
+ALWAYS_NEW = ("welcome_seen", "onboarded", "study_language", "ui_language",
+              "google_refresh_token", "google_email", "google_scopes")
 # Never carried back: the empty run's own bookkeeping.
 NOT_CARRIED = ("device_id",)
 
@@ -118,6 +120,8 @@ def maybe_restore() -> bool:
 
 
 def restore() -> bool:
+    from .sync import gamemerge
+
     with _lock:
         if not parked():
             return False
@@ -132,6 +136,7 @@ def restore() -> bool:
             finally:
                 src.close()
             db.init_db()  # in case the set-aside copy is from before a migration
+            before = live.execute("SELECT value FROM settings WHERE key = 'game_state'").fetchone()
             defaults = {k: json.dumps(v) for k, v in db.DEFAULT_SETTINGS.items()}
             carried = {k: v for k, v in fresh.items()
                        if k not in NOT_CARRIED and (k in ALWAYS_NEW or v != defaults.get(k))}
@@ -139,6 +144,13 @@ def restore() -> bool:
                 carried.setdefault(key, defaults.get(key, json.dumps("")))
             live.executemany("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
                              list(carried.items()))
+            # The new run's egg never takes the old game's place: the two are made into one.
+            old_game = json.loads(before["value"]) if before else None
+            egg = json.loads(fresh.get("game_state") or "null")
+            if gamemerge.is_game(old_game):
+                played = gamemerge.is_game(egg) and (egg.get("xp") or 0) > 0
+                live.execute("UPDATE settings SET value = ? WHERE key = 'game_state'",
+                             (json.dumps(gamemerge.combine(egg, old_game) if played else old_game),))
             live.commit()
         finally:
             live.close()
