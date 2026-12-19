@@ -13086,13 +13086,32 @@ Gemini.
 call, its key check and the ideas shown during it. The definitions' Gemini key is never used for calls. The key is in the
 connection's address, because a browser can't send it any other way: never log that address.
 
+**Only for people who answered that they're 18 or over** (the owner, 2026-12-18: "just have the conversation feature only
+work if the user has answered that they're over 18 then"; read as the call, not "Use my own AI app"). `web/js/callage.js`.
+Before the first call, and before the key box in Settings, the app asks for the month and year of birth, with the same form
+as the 16+ question (`onlineage.js askBirthMonth`); nothing on it says which age opens calls. Under 18: "Voice calls open
+when you turn 18 (month)", with "Use my own AI app"; not asked again, and no link to change the answer there.
+- *Enforced, not just hidden:* `requireCallAge` before the screen opens, `start()` again before any sound, key or
+  microphone, `makeCall` at every connection (also the one after 10 minutes), and `checkCallKey` before the key is sent to
+  Google. Anything that goes wrong while reading the answer counts as "not asked".
+- *What is kept:* localStorage `tamkeenCallAge`, on this device only: per account (a short code, not the address) "ok" or
+  "YYYY-MM", the month calls open. Not synced, so a yes on one device never covers another. Another account signing in here
+  is asked; an answer given while signed out goes as soon as somebody signs in. Two people on one device **and** one
+  account (or both signed out) can't be told apart.
+- *The 16+ answer* (`online_from`) is read, never written: "under 16" settles it (under 18 too), a bare "ok" doesn't, so
+  they are asked. The 16+ rule and the class guests' exception are unchanged. Changing the birth date in Settings
+  (`changeBirthDate`) updates both while the prototype is on.
+- The month somebody turns 18 counts as still 17, as with 16: only the month is asked, never the day.
+- Tests: `tests/js/callage.test.mjs`.
+
 **Worth knowing.** Google's connection lasts about 10 minutes: the call moves to a new one by itself. It ends a call
 after 120 silent seconds, so a muted call sends a little silence every 30. While the AI talks, the microphone counts only
 when clearly louder than the speaker's echo. The screen is kept awake during a call. Google's list of spoken languages
 doesn't have Dari, and says nothing on Arabic dialects. Its guide says the Live API's normal sign-in is made for
 servers; a browser is refused or not only once a real key is tried.
 
-**Before any release: the terms.** Google's terms for the Gemini API (18 and over, not for consumer use, paid use only
-for people in Europe and the UK) don't fit a release to every user as written. Options and picks are in
-`voice-call-terms.md` in the Main Chat's notes folder; the owner decides. Google's Prohibited Use Policy changes on
+**Before any release: the terms.** Google's terms for the Gemini API don't fit a release to every user as written. The
+gate above meets "18 and over" for the person calling. Still open, for the owner: an app that under-18s also use, "not for
+consumer use", and paid use only for people in Europe and the UK. Options and picks are in `voice-call-terms.md` in the
+Main Chat's notes folder. Google's Prohibited Use Policy changes on
 2027-01-05: read it again first.
