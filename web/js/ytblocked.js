@@ -31,7 +31,7 @@ export function blockedOffer({ web = false, hasKey = false, seconds = 0, maxSeco
   if (web) {
     const title = "YouTube isn't sharing captions with the web app right now";
     if (paste) {
-      const text = "Most videos may say the same for now, and Tamkeen doesn't try to get around it. The same captions are on YouTube's own page: copy them there and paste them here.";
+      const text = "YouTube isn't sharing captions with the web app right now, and Tamkeen doesn't try to get around that. The same captions are on YouTube's own page: copy them there and paste them here.";
       return { title, text, more: "", long, primary: "paste", others: ["watch", ...gemini] };
     }
     return { title, long, primary: "watch", others: ["app", ...gemini],
