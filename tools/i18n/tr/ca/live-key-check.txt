@@ -11,7 +11,7 @@ a665960a No hi ha hagut resposta a temps
 b49a5f9d {0} ha rebutjat la teva clau. Potser és incorrecta o ha caducat. Enganxa'n una de nova a Configuració, a Escolta i transcripcions.
 31e57b21 El teu compte de {0} s'ha quedat sense crèdit. Afegeix-ne al seu web i torna-ho a provar.
 bb3794bc Has arribat al límit de {0} per ara. Espera una estona i torna-ho a provar.
-48c7267b No s'ha pogut connectar amb {0}, així que potser no és la clau. Comprova la connexió, desactiva els bloquejadors d'anuncis o la VPN i torna-ho a provar.
+aae26754 No s'ha pogut connectar amb {0}. Potser bloqueja aquesta xarxa, així que la teva clau pot estar bé. Canvia entre Wi-Fi i dades mòbils, o desactiva els bloquejadors d'anuncis o la VPN, i torna-ho a provar.
 c83e26a0 {0} ha trigat massa a respondre, així que potser no és la clau. Comprova la connexió i torna-ho a provar.
 f0cf666e {0} té problemes ara mateix. No és la teva clau. Torna-ho a provar d'aquí a uns minuts.
 84cf6af3 {0} no funciona al teu país. Una VPN també pot causar això.

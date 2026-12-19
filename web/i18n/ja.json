@@ -7407,7 +7407,7 @@
 "{0} refused your key. It may be wrong or expired. Paste a new one in Settings, under Listening & transcripts.":"{0} がキーを受け付けませんでした。間違っているか、期限切れかもしれません。設定の「リスニングと文字起こし」で新しいキーを貼り付けてください。",
 "Your {0} account is out of credit. Add some on its website, then try again.":"{0} アカウントの残高がありません。サイトで追加してから、もう一度試してください。",
 "You've reached your {0} limit for now. Wait a while, then try again.":"{0} の利用上限に達しました。しばらく待ってから、もう一度試してください。",
-"Couldn't reach {0}, so this may not be your key. Check your internet, turn off any ad blocker or VPN, then try again.":"{0} に接続できませんでした。キーの問題ではないかもしれません。インターネットを確認し、広告ブロッカーや VPN をオフにして、もう一度試してください。",
+"Couldn't reach {0}. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again.":"{0} に接続できませんでした。このネットワークがブロックされている可能性があり、キーには問題がないかもしれません。Wi-Fi とモバイルデータ通信を切り替えるか、広告ブロッカーや VPN をオフにして、もう一度試してください。",
 "{0} took too long to answer, so this may not be your key. Check your internet, then try again.":"{0} の返事に時間がかかりすぎました。キーの問題ではないかもしれません。インターネットを確認して、もう一度試してください。",
 "{0} is having trouble right now. It isn't your key. Try again in a few minutes.":"{0} で問題が起きています。キーの問題ではありません。数分後にもう一度試してください。",
 "{0} doesn't work in your country. A VPN can also cause this.":"{0} はお住まいの国では使えません。VPN が原因のこともあります。",

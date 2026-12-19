@@ -282,3 +282,10 @@ def test_an_own_save_is_kept_whatever_its_language(fresh_db):
     assert reels.needs_signin(row["audio_url"])
     kept, why = reels_worker._keep_heard_in_cloud(HeardBy("en", ""), None, {**cand, "code": "MuSiC12345"}, "ar", 5.0, True, False)
     assert not kept and why == "nothing is said in it"
+
+
+def test_a_blocked_network_is_not_a_bad_key():
+    answer = httpx.Response(403, json={"error": {"message": "Access denied. Please check your network settings."}})
+    err = cloud._failure("groq", answer)
+    assert not err.key_rejected and "blocking this network" in str(err)
+    assert cloud._failure("groq", httpx.Response(403, json={"error": {"message": "Forbidden"}})).key_rejected

@@ -7407,7 +7407,7 @@
 "{0} refused your key. It may be wrong or expired. Paste a new one in Settings, under Listening & transcripts.":"{0} ha rebutjat la teva clau. Potser és incorrecta o ha caducat. Enganxa'n una de nova a Configuració, a Escolta i transcripcions.",
 "Your {0} account is out of credit. Add some on its website, then try again.":"El teu compte de {0} s'ha quedat sense crèdit. Afegeix-ne al seu web i torna-ho a provar.",
 "You've reached your {0} limit for now. Wait a while, then try again.":"Has arribat al límit de {0} per ara. Espera una estona i torna-ho a provar.",
-"Couldn't reach {0}, so this may not be your key. Check your internet, turn off any ad blocker or VPN, then try again.":"No s'ha pogut connectar amb {0}, així que potser no és la clau. Comprova la connexió, desactiva els bloquejadors d'anuncis o la VPN i torna-ho a provar.",
+"Couldn't reach {0}. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again.":"No s'ha pogut connectar amb {0}. Potser bloqueja aquesta xarxa, així que la teva clau pot estar bé. Canvia entre Wi-Fi i dades mòbils, o desactiva els bloquejadors d'anuncis o la VPN, i torna-ho a provar.",
 "{0} took too long to answer, so this may not be your key. Check your internet, then try again.":"{0} ha trigat massa a respondre, així que potser no és la clau. Comprova la connexió i torna-ho a provar.",
 "{0} is having trouble right now. It isn't your key. Try again in a few minutes.":"{0} té problemes ara mateix. No és la teva clau. Torna-ho a provar d'aquí a uns minuts.",
 "{0} doesn't work in your country. A VPN can also cause this.":"{0} no funciona al teu país. Una VPN també pot causar això.",

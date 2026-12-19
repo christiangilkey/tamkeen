@@ -11,7 +11,7 @@ a665960a Walay tubag sa hustong oras
 b49a5f9d Gibalibaran sa {0} ang imong key. Basin sayop o expired na kini. Pag-paste og bag-o sa Settings, ubos sa Pagpaminaw ug mga transcript.
 31e57b21 Nahutdan na og credit ang imong {0} account. Pagdugang sa website niini, unya sulayi pag-usab.
 bb3794bc Naabot na nimo ang imong limit sa {0} sa pagkakaron. Paghulat una, unya sulayi pag-usab.
-48c7267b Dili maabot ang {0}, busa basin dili ang imong key ang problema. Susiha ang imong internet, i-off ang ad blocker o VPN, unya sulayi pag-usab.
+aae26754 Dili maabot ang {0}. Basin gibabagan niini kining network, busa basin okay ra ang imong key. Balhin tali sa Wi-Fi ug mobile data, o i-off ang ad blocker o VPN, unya sulayi pag-usab.
 c83e26a0 Dugay kaayo mitubag ang {0}, busa basin dili ang imong key ang problema. Susiha ang imong internet, unya sulayi pag-usab.
 f0cf666e Adunay problema ang {0} karon. Dili ang imong key ang hinungdan. Sulayi pag-usab human sa pipila ka minuto.
 84cf6af3 Dili mogana ang {0} sa imong nasod. Mahimo usab nga VPN ang hinungdan.

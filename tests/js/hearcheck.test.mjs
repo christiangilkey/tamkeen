@@ -31,6 +31,8 @@ test("nothing to check with this device's own model", async () => {
 test("each kind of failure is told apart", async () => {
   assert.equal(await checkKey(tried(answers(401, '{"error":{"message":"Invalid API Key"}}'))), "key");
   assert.equal(await checkKey(tried(answers(429, '{"error":{"message":"Rate limit reached"}}', 600))), "rate");
+  // (the owner's phone, 2026-12-18: the service refused the network, and the key was fine)
+  assert.equal(await checkKey(tried(answers(403, '{"error":{"message":"Access denied. Please check your network settings."}}'))), "network");
   assert.equal(await checkKey(tried(answers(503))), "server");
   assert.equal(await checkKey(tried(async () => { throw new TypeError("NetworkError when attempting to fetch resource."); })), "network");
   assert.equal(await checkKey({ id: "x", test: () => new Promise(() => {}) }, { limit: 20 }), "slow");
@@ -47,6 +49,7 @@ test("the desktop server's own sentences are understood too", () => {
   assert.equal(why("", { keyRejected: true }), "key");
   assert.equal(why("Groq says your account has reached its limit for now (it asks to wait about 5 minutes)."), "rate");
   assert.equal(why("Couldn't reach Groq (ConnectError). Check your internet connection."), "network");
+  assert.equal(why("Couldn't reach Groq. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again."), "network");
   assert.equal(why("Groq is having trouble (error 503). Try again in a little while."), "server");
   assert.equal(why("Lost connection to the app's local server."), "network");
   assert.equal(why("something odd"), "other");

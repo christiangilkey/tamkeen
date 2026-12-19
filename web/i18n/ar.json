@@ -7407,7 +7407,7 @@
 "{0} refused your key. It may be wrong or expired. Paste a new one in Settings, under Listening & transcripts.":"رفض {0} مفتاحك. ربما يكون خاطئًا أو منتهي الصلاحية. الصق مفتاحًا جديدًا في الإعدادات، ضمن «الاستماع والتفريغات النصية».",
 "Your {0} account is out of credit. Add some on its website, then try again.":"نفد رصيد حسابك في {0}. أضف رصيدًا من موقعه ثم حاول مرة أخرى.",
 "You've reached your {0} limit for now. Wait a while, then try again.":"بلغت حدّك في {0} حاليًا. انتظر قليلًا ثم حاول مرة أخرى.",
-"Couldn't reach {0}, so this may not be your key. Check your internet, turn off any ad blocker or VPN, then try again.":"تعذّر الوصول إلى {0}، لذا قد لا تكون المشكلة في مفتاحك. تحقق من الإنترنت، وأوقف مانع الإعلانات أو VPN، ثم حاول مرة أخرى.",
+"Couldn't reach {0}. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again.":"تعذّر الوصول إلى {0}. ربما تحظر الخدمة هذه الشبكة، وقد يكون مفتاحك سليمًا. بدّل بين Wi-Fi وبيانات الهاتف، أو أوقف مانع الإعلانات أو VPN، ثم حاول مرة أخرى.",
 "{0} took too long to answer, so this may not be your key. Check your internet, then try again.":"استغرق {0} وقتًا طويلًا للرد، لذا قد لا تكون المشكلة في مفتاحك. تحقق من الإنترنت ثم حاول مرة أخرى.",
 "{0} is having trouble right now. It isn't your key. Try again in a few minutes.":"يواجه {0} مشكلة الآن. ليست المشكلة في مفتاحك. حاول مرة أخرى بعد بضع دقائق.",
 "{0} doesn't work in your country. A VPN can also cause this.":"لا يعمل {0} في بلدك. قد يكون VPN هو السبب أيضًا.",

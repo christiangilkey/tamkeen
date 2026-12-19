@@ -276,6 +276,8 @@ def _failure(provider: str, resp: httpx.Response) -> CloudError:
     except Exception:
         detail = resp.text[:200]
     status = resp.status_code
+    if re.search(r"check your network|network settings", detail, re.I):  # it refuses this network, whatever the key
+        return CloudError(f"Couldn't reach {name}. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again.")
     if status in (401, 403):
         return CloudError(f"{name} rejected the API key. It has most likely expired, so you probably need a new one "
                           "(Settings → Cloud transcription).", key_rejected=True)

@@ -11,7 +11,7 @@ a665960a Pas de réponse à temps
 b49a5f9d {0} a refusé votre clé. Elle est peut-être fausse ou expirée. Collez-en une nouvelle dans les Réglages, sous Écoute et transcriptions.
 31e57b21 Votre compte {0} n'a plus de crédit. Ajoutez-en sur son site, puis réessayez.
 bb3794bc Vous avez atteint votre limite {0} pour l'instant. Attendez un moment, puis réessayez.
-48c7267b Impossible de joindre {0}, ce n'est donc peut-être pas votre clé. Vérifiez votre connexion, désactivez tout bloqueur de publicités ou VPN, puis réessayez.
+aae26754 Impossible de joindre {0}. Le service bloque peut-être ce réseau, votre clé est donc peut-être bonne. Passez du Wi-Fi aux données mobiles ou inversement, ou désactivez tout bloqueur de publicités ou VPN, puis réessayez.
 c83e26a0 {0} a mis trop de temps à répondre, ce n'est donc peut-être pas votre clé. Vérifiez votre connexion, puis réessayez.
 f0cf666e {0} a des problèmes en ce moment. Ce n'est pas votre clé. Réessayez dans quelques minutes.
 84cf6af3 {0} ne fonctionne pas dans votre pays. Un VPN peut aussi en être la cause.

@@ -11,7 +11,7 @@ a665960a Sem resposta a tempo
 b49a5f9d {0} recusou sua chave. Ela pode estar errada ou vencida. Cole uma nova em Configurações, em Escuta e transcrições.
 31e57b21 Sua conta {0} está sem crédito. Adicione no site deles e tente de novo.
 bb3794bc Você atingiu o limite de {0} por enquanto. Espere um pouco e tente de novo.
-48c7267b Não foi possível conectar a {0}, então talvez não seja sua chave. Verifique sua internet, desligue bloqueadores de anúncios ou VPN e tente de novo.
+aae26754 Não foi possível conectar a {0}. O serviço pode estar bloqueando esta rede, então sua chave pode estar certa. Alterne entre Wi-Fi e dados móveis, ou desligue bloqueadores de anúncios ou VPN, e tente de novo.
 c83e26a0 {0} demorou demais para responder, então talvez não seja sua chave. Verifique sua internet e tente de novo.
 f0cf666e {0} está com problemas agora. Não é sua chave. Tente de novo em alguns minutos.
 84cf6af3 {0} não funciona no seu país. Uma VPN também pode causar isso.

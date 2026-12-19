@@ -7407,7 +7407,7 @@
 "{0} refused your key. It may be wrong or expired. Paste a new one in Settings, under Listening & transcripts.":"{0}에서 키를 거부했어요. 키가 틀렸거나 만료됐을 수 있어요. 설정의 ‘듣기와 받아쓰기’에서 새 키를 붙여 넣으세요.",
 "Your {0} account is out of credit. Add some on its website, then try again.":"{0} 계정의 크레딧이 다 떨어졌어요. 웹사이트에서 충전한 다음 다시 시도하세요.",
 "You've reached your {0} limit for now. Wait a while, then try again.":"지금은 {0} 한도에 도달했어요. 잠시 기다린 다음 다시 시도하세요.",
-"Couldn't reach {0}, so this may not be your key. Check your internet, turn off any ad blocker or VPN, then try again.":"{0}에 연결할 수 없어요. 키 문제가 아닐 수도 있어요. 인터넷을 확인하고 광고 차단기나 VPN을 끈 다음 다시 시도하세요.",
+"Couldn't reach {0}. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again.":"{0}에 연결할 수 없어요. 서비스가 이 네트워크를 차단했을 수 있고, 키는 괜찮을 수 있어요. Wi-Fi와 모바일 데이터를 바꿔 보거나 광고 차단기나 VPN을 끈 다음 다시 시도하세요.",
 "{0} took too long to answer, so this may not be your key. Check your internet, then try again.":"{0}의 응답이 너무 오래 걸렸어요. 키 문제가 아닐 수도 있어요. 인터넷을 확인한 다음 다시 시도하세요.",
 "{0} is having trouble right now. It isn't your key. Try again in a few minutes.":"지금 {0}에 문제가 있어요. 키 문제는 아니에요. 몇 분 뒤에 다시 시도하세요.",
 "{0} doesn't work in your country. A VPN can also cause this.":"{0}은(는) 이 나라에서 작동하지 않아요. VPN 때문일 수도 있어요.",

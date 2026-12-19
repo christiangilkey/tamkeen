@@ -24,6 +24,7 @@ test("a failed request is sorted by its status and the provider's answer", () =>
   assert.equal(problemKind(404, "model not found"), "model");
   assert.equal(problemKind(529, "overloaded"), "server");
   assert.equal(problemKind(400, '{"error":{"message":"User location is not supported for the API use."}}'), "region");
+  assert.equal(problemKind(403, '{"error":{"message":"Access denied. Please check your network settings."}}'), "network");
   // OpenAI answers an unsupported country with 403: that is not the key's fault.
   assert.equal(problemKind(403, '{"error":{"code":"unsupported_country_region_territory"}}'), "region");
   assert.equal(problemKind(418, "teapot"), "other");

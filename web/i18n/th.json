@@ -7407,7 +7407,7 @@
 "{0} refused your key. It may be wrong or expired. Paste a new one in Settings, under Listening & transcripts.":"{0} ไม่รับคีย์ของคุณ คีย์อาจผิดหรือหมดอายุ วางคีย์ใหม่ในการตั้งค่า ที่หัวข้อ \"การฟังและบทถอดเสียง\"",
 "Your {0} account is out of credit. Add some on its website, then try again.":"บัญชี {0} ของคุณหมดเครดิตแล้ว เติมเครดิตที่เว็บไซต์ แล้วลองอีกครั้ง",
 "You've reached your {0} limit for now. Wait a while, then try again.":"ตอนนี้คุณใช้ {0} ครบขีดจำกัดแล้ว รอสักพัก แล้วลองอีกครั้ง",
-"Couldn't reach {0}, so this may not be your key. Check your internet, turn off any ad blocker or VPN, then try again.":"เชื่อมต่อ {0} ไม่ได้ ปัญหาจึงอาจไม่ได้อยู่ที่คีย์ ตรวจสอบอินเทอร์เน็ต ปิดตัวบล็อกโฆษณาหรือ VPN แล้วลองอีกครั้ง",
+"Couldn't reach {0}. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again.":"เชื่อมต่อ {0} ไม่ได้ บริการอาจบล็อกเครือข่ายนี้อยู่ คีย์ของคุณจึงอาจไม่มีปัญหา ลองสลับระหว่าง Wi-Fi กับเน็ตมือถือ หรือปิดตัวบล็อกโฆษณาหรือ VPN แล้วลองอีกครั้ง",
 "{0} took too long to answer, so this may not be your key. Check your internet, then try again.":"{0} ตอบช้าเกินไป ปัญหาจึงอาจไม่ได้อยู่ที่คีย์ ตรวจสอบอินเทอร์เน็ต แล้วลองอีกครั้ง",
 "{0} is having trouble right now. It isn't your key. Try again in a few minutes.":"ตอนนี้ {0} มีปัญหา ไม่ใช่ที่คีย์ของคุณ ลองอีกครั้งในอีกไม่กี่นาที",
 "{0} doesn't work in your country. A VPN can also cause this.":"{0} ใช้ไม่ได้ในประเทศของคุณ VPN ก็อาจเป็นสาเหตุได้",

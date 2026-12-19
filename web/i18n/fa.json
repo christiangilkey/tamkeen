@@ -7407,7 +7407,7 @@
 "{0} refused your key. It may be wrong or expired. Paste a new one in Settings, under Listening & transcripts.":"{0} کلید شما را نپذیرفت. شاید اشتباه یا منقضی باشد. کلید تازه‌ای را در تنظیمات، بخش «شنیدن و متن‌ها» بچسبانید.",
 "Your {0} account is out of credit. Add some on its website, then try again.":"اعتبار حساب {0} شما تمام شده است. در وب‌سایتش اعتبار اضافه کنید و دوباره امتحان کنید.",
 "You've reached your {0} limit for now. Wait a while, then try again.":"فعلاً به سقف {0} رسیده‌اید. کمی صبر کنید و دوباره امتحان کنید.",
-"Couldn't reach {0}, so this may not be your key. Check your internet, turn off any ad blocker or VPN, then try again.":"دسترسی به {0} ممکن نشد، پس شاید مشکل از کلید شما نباشد. اینترنت را بررسی کنید، مسدودکنندهٔ تبلیغات یا VPN را خاموش کنید و دوباره امتحان کنید.",
+"Couldn't reach {0}. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again.":"دسترسی به {0} ممکن نشد. شاید این سرویس این شبکه را مسدود کرده باشد و کلید شما مشکلی نداشته باشد. بین Wi-Fi و دادهٔ تلفن همراه جابه‌جا شوید، یا مسدودکنندهٔ تبلیغات یا VPN را خاموش کنید، سپس دوباره امتحان کنید.",
 "{0} took too long to answer, so this may not be your key. Check your internet, then try again.":"پاسخ {0} خیلی طول کشید، پس شاید مشکل از کلید شما نباشد. اینترنت را بررسی کنید و دوباره امتحان کنید.",
 "{0} is having trouble right now. It isn't your key. Try again in a few minutes.":"{0} الان مشکل دارد. مشکل از کلید شما نیست. چند دقیقه دیگر دوباره امتحان کنید.",
 "{0} doesn't work in your country. A VPN can also cause this.":"{0} در کشور شما کار نمی‌کند. VPN هم می‌تواند دلیلش باشد.",

@@ -7407,7 +7407,7 @@
 "{0} refused your key. It may be wrong or expired. Paste a new one in Settings, under Listening & transcripts.":"{0} 拒绝了你的密钥。它可能有误或已过期。请在“设置”的“听力与转写”中粘贴新的密钥。",
 "Your {0} account is out of credit. Add some on its website, then try again.":"你的 {0} 账户余额已用完。请在其网站充值，然后重试。",
 "You've reached your {0} limit for now. Wait a while, then try again.":"你暂时达到了 {0} 的使用上限。请稍等一会儿再试。",
-"Couldn't reach {0}, so this may not be your key. Check your internet, turn off any ad blocker or VPN, then try again.":"无法连接 {0}，所以问题可能不在你的密钥。请检查网络，关闭广告拦截器或 VPN，然后重试。",
+"Couldn't reach {0}. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again.":"无法连接 {0}。该服务可能屏蔽了当前网络，你的密钥可能没有问题。请在 Wi-Fi 和移动数据之间切换，或关闭广告拦截器或 VPN，然后重试。",
 "{0} took too long to answer, so this may not be your key. Check your internet, then try again.":"{0} 响应时间过长，所以问题可能不在你的密钥。请检查网络，然后重试。",
 "{0} is having trouble right now. It isn't your key. Try again in a few minutes.":"{0} 目前出了故障。不是你的密钥的问题。请几分钟后再试。",
 "{0} doesn't work in your country. A VPN can also cause this.":"{0} 在你所在的国家无法使用。VPN 也可能导致这种情况。",

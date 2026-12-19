@@ -11,7 +11,7 @@ a665960a Keine rechtzeitige Antwort
 b49a5f9d {0} hat deinen Schlüssel abgelehnt. Er ist vielleicht falsch oder abgelaufen. Füge in den Einstellungen unter „Hören & Transkripte“ einen neuen ein.
 31e57b21 Dein {0}-Guthaben ist aufgebraucht. Lade es auf der Website auf und versuch es dann noch einmal.
 bb3794bc Du hast dein {0}-Limit vorerst erreicht. Warte eine Weile und versuch es dann noch einmal.
-48c7267b {0} ist nicht erreichbar, es liegt also vielleicht nicht an deinem Schlüssel. Prüfe deine Internetverbindung, schalte Werbeblocker oder VPN aus und versuch es noch einmal.
+aae26754 {0} ist nicht erreichbar. Vielleicht sperrt der Dienst dieses Netzwerk, dein Schlüssel kann also in Ordnung sein. Wechsle zwischen WLAN und mobilen Daten oder schalte Werbeblocker oder VPN aus und versuch es noch einmal.
 c83e26a0 {0} hat zu lange nicht geantwortet, es liegt also vielleicht nicht an deinem Schlüssel. Prüfe deine Internetverbindung und versuch es noch einmal.
 f0cf666e {0} hat gerade Probleme. Es liegt nicht an deinem Schlüssel. Versuch es in ein paar Minuten noch einmal.
 84cf6af3 {0} funktioniert in deinem Land nicht. Auch ein VPN kann der Grund sein.

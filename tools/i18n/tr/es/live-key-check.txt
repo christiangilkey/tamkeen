@@ -11,7 +11,7 @@ a665960a No hubo respuesta a tiempo
 b49a5f9d {0} rechazó tu clave. Puede ser incorrecta o haber caducado. Pega una nueva en Ajustes, en Escucha y transcripciones.
 31e57b21 Tu cuenta de {0} se ha quedado sin crédito. Añade más en su web y vuelve a intentarlo.
 bb3794bc Has llegado al límite de {0} por ahora. Espera un rato y vuelve a intentarlo.
-48c7267b No se pudo conectar con {0}, así que quizá no sea tu clave. Comprueba tu conexión, desactiva los bloqueadores de anuncios o la VPN y vuelve a intentarlo.
+aae26754 No se pudo conectar con {0}. Puede que bloquee esta red, así que tu clave quizá esté bien. Cambia entre Wi-Fi y datos móviles, o desactiva los bloqueadores de anuncios o la VPN, y vuelve a intentarlo.
 c83e26a0 {0} tardó demasiado en responder, así que quizá no sea tu clave. Comprueba tu conexión y vuelve a intentarlo.
 f0cf666e {0} tiene problemas ahora mismo. No es tu clave. Vuelve a intentarlo en unos minutos.
 84cf6af3 {0} no funciona en tu país. Una VPN también puede causar esto.

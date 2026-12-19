@@ -61,7 +61,8 @@ export function problemText(kind, name) {
     case "key": return t("{0} refused your key. It may be wrong or expired. Paste a new one in Settings, under Listening & transcripts.", name);
     case "credit": return t("Your {0} account is out of credit. Add some on its website, then try again.", name);
     case "rate": return t("You've reached your {0} limit for now. Wait a while, then try again.", name);
-    case "network": return t("Couldn't reach {0}, so this may not be your key. Check your internet, turn off any ad blocker or VPN, then try again.", name);
+    // (a service that blocks the network answers in a way a web page may not read: it looks the same as no answer)
+    case "network": return t("Couldn't reach {0}. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again.", name);
     case "slow": return t("{0} took too long to answer, so this may not be your key. Check your internet, then try again.", name);
     case "server": return t("{0} is having trouble right now. It isn't your key. Try again in a few minutes.", name);
     case "region": return t("{0} doesn't work in your country. A VPN can also cause this.", name);

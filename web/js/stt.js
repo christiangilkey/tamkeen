@@ -223,6 +223,7 @@ export function sttFailure(provider, status, body, retryAfter = 0) {
   const kind = problemKind(status, detail);
   const failed = (message, extra = {}) => new SttError(message, { status, kind, provider, ...extra });
   if (kind === "region") return failed(`${name} isn't available in your country or region.`);
+  if (kind === "network") return failed(`Couldn't reach ${name}. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again.`); // (it refused this network, whatever the key)
   if (status === 401 || status === 403) {
     return failed(`${name} rejected the API key. It has most likely expired, so you probably need a new one.`, { keyRejected: true, kind: "key" });
   }

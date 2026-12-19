@@ -7407,7 +7407,7 @@
 "{0} refused your key. It may be wrong or expired. Paste a new one in Settings, under Listening & transcripts.":"{0} ha rifiutato la tua chiave. Potrebbe essere sbagliata o scaduta. Incollane una nuova in Impostazioni, sotto Ascolto e trascrizioni.",
 "Your {0} account is out of credit. Add some on its website, then try again.":"Il tuo account {0} ha finito il credito. Aggiungine sul suo sito, poi riprova.",
 "You've reached your {0} limit for now. Wait a while, then try again.":"Per ora hai raggiunto il limite di {0}. Aspetta un po', poi riprova.",
-"Couldn't reach {0}, so this may not be your key. Check your internet, turn off any ad blocker or VPN, then try again.":"Impossibile raggiungere {0}, quindi forse non è la tua chiave. Controlla la connessione, disattiva eventuali ad blocker o VPN, poi riprova.",
+"Couldn't reach {0}. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again.":"Impossibile raggiungere {0}. Forse blocca questa rete, quindi la tua chiave potrebbe andare bene. Passa dal Wi-Fi ai dati mobili o viceversa, oppure disattiva eventuali ad blocker o VPN, poi riprova.",
 "{0} took too long to answer, so this may not be your key. Check your internet, then try again.":"{0} ha impiegato troppo a rispondere, quindi forse non è la tua chiave. Controlla la connessione, poi riprova.",
 "{0} is having trouble right now. It isn't your key. Try again in a few minutes.":"{0} ha dei problemi in questo momento. Non è la tua chiave. Riprova tra qualche minuto.",
 "{0} doesn't work in your country. A VPN can also cause this.":"{0} non funziona nel tuo paese. Anche una VPN può causarlo.",

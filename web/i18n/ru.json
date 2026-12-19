@@ -7407,7 +7407,7 @@
 "{0} refused your key. It may be wrong or expired. Paste a new one in Settings, under Listening & transcripts.":"{0} не принял ваш ключ. Возможно, он неверный или устарел. Вставьте новый в Настройках, в разделе «Аудирование и расшифровки».",
 "Your {0} account is out of credit. Add some on its website, then try again.":"На вашем счёте {0} закончились средства. Пополните его на сайте сервиса и попробуйте снова.",
 "You've reached your {0} limit for now. Wait a while, then try again.":"Вы пока исчерпали лимит {0}. Подождите немного и попробуйте снова.",
-"Couldn't reach {0}, so this may not be your key. Check your internet, turn off any ad blocker or VPN, then try again.":"Не удалось связаться с {0}, так что дело, возможно, не в ключе. Проверьте интернет, отключите блокировщик рекламы или VPN и попробуйте снова.",
+"Couldn't reach {0}. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again.":"Не удалось связаться с {0}. Возможно, сервис блокирует эту сеть, а с ключом всё в порядке. Переключитесь между Wi-Fi и мобильным интернетом или отключите блокировщик рекламы или VPN и попробуйте снова.",
 "{0} took too long to answer, so this may not be your key. Check your internet, then try again.":"{0} слишком долго не отвечает, так что дело, возможно, не в ключе. Проверьте интернет и попробуйте снова.",
 "{0} is having trouble right now. It isn't your key. Try again in a few minutes.":"У {0} сейчас неполадки. Дело не в вашем ключе. Попробуйте снова через несколько минут.",
 "{0} doesn't work in your country. A VPN can also cause this.":"{0} не работает в вашей стране. Причиной может быть и VPN.",

@@ -11,7 +11,7 @@ a665960a Nessuna risposta in tempo
 b49a5f9d {0} ha rifiutato la tua chiave. Potrebbe essere sbagliata o scaduta. Incollane una nuova in Impostazioni, sotto Ascolto e trascrizioni.
 31e57b21 Il tuo account {0} ha finito il credito. Aggiungine sul suo sito, poi riprova.
 bb3794bc Per ora hai raggiunto il limite di {0}. Aspetta un po', poi riprova.
-48c7267b Impossibile raggiungere {0}, quindi forse non è la tua chiave. Controlla la connessione, disattiva eventuali ad blocker o VPN, poi riprova.
+aae26754 Impossibile raggiungere {0}. Forse blocca questa rete, quindi la tua chiave potrebbe andare bene. Passa dal Wi-Fi ai dati mobili o viceversa, oppure disattiva eventuali ad blocker o VPN, poi riprova.
 c83e26a0 {0} ha impiegato troppo a rispondere, quindi forse non è la tua chiave. Controlla la connessione, poi riprova.
 f0cf666e {0} ha dei problemi in questo momento. Non è la tua chiave. Riprova tra qualche minuto.
 84cf6af3 {0} non funziona nel tuo paese. Anche una VPN può causarlo.

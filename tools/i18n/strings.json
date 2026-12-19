@@ -37045,8 +37045,8 @@
   "f": "web/js/hearcheck.js"
  },
  {
-  "id": "48c7267b",
-  "k": "Couldn't reach {0}, so this may not be your key. Check your internet, turn off any ad blocker or VPN, then try again.",
+  "id": "aae26754",
+  "k": "Couldn't reach {0}. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again.",
   "f": "web/js/hearcheck.js"
  },
  {

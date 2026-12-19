@@ -7407,7 +7407,7 @@
 "{0} refused your key. It may be wrong or expired. Paste a new one in Settings, under Listening & transcripts.":"{0} ने आपकी कुंजी स्वीकार नहीं की। वह गलत या पुरानी हो सकती है। सेटिंग्स में, \"सुनना और ट्रांसक्रिप्ट\" के नीचे नई कुंजी पेस्ट करें।",
 "Your {0} account is out of credit. Add some on its website, then try again.":"आपके {0} खाते में क्रेडिट ख़त्म हो गया है। उसकी वेबसाइट पर क्रेडिट जोड़ें, फिर दोबारा कोशिश करें।",
 "You've reached your {0} limit for now. Wait a while, then try again.":"अभी के लिए आपकी {0} सीमा पूरी हो गई है। थोड़ी देर रुकें, फिर दोबारा कोशिश करें।",
-"Couldn't reach {0}, so this may not be your key. Check your internet, turn off any ad blocker or VPN, then try again.":"{0} तक नहीं पहुँच सके, इसलिए शायद समस्या आपकी कुंजी की नहीं है। इंटरनेट जाँचें, विज्ञापन ब्लॉकर या VPN बंद करें, फिर दोबारा कोशिश करें।",
+"Couldn't reach {0}. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again.":"{0} तक नहीं पहुँच सके। हो सकता है कि यह सेवा इस नेटवर्क को रोक रही हो, इसलिए आपकी कुंजी शायद ठीक है। Wi-Fi और मोबाइल डेटा के बीच बदलें, या विज्ञापन ब्लॉकर या VPN बंद करें, फिर दोबारा कोशिश करें।",
 "{0} took too long to answer, so this may not be your key. Check your internet, then try again.":"{0} ने जवाब देने में बहुत समय लिया, इसलिए शायद समस्या आपकी कुंजी की नहीं है। इंटरनेट जाँचें, फिर दोबारा कोशिश करें।",
 "{0} is having trouble right now. It isn't your key. Try again in a few minutes.":"{0} में अभी दिक्कत है। समस्या आपकी कुंजी की नहीं है। कुछ मिनट बाद दोबारा कोशिश करें।",
 "{0} doesn't work in your country. A VPN can also cause this.":"{0} आपके देश में काम नहीं करता। VPN से भी ऐसा हो सकता है।",

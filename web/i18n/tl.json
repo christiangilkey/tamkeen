@@ -7407,7 +7407,7 @@
 "{0} refused your key. It may be wrong or expired. Paste a new one in Settings, under Listening & transcripts.":"Tinanggihan ng {0} ang key mo. Baka mali o expired na ito. Mag-paste ng bago sa Settings, sa ilalim ng Pakikinig at mga transcript.",
 "Your {0} account is out of credit. Add some on its website, then try again.":"Wala nang credit ang {0} account mo. Magdagdag sa website nito, saka subukan ulit.",
 "You've reached your {0} limit for now. Wait a while, then try again.":"Naabot mo na ang limit mo sa {0} sa ngayon. Maghintay muna, saka subukan ulit.",
-"Couldn't reach {0}, so this may not be your key. Check your internet, turn off any ad blocker or VPN, then try again.":"Hindi maabot ang {0}, kaya baka hindi ang key mo ang problema. Tingnan ang internet mo, i-off ang ad blocker o VPN, saka subukan ulit.",
+"Couldn't reach {0}. It may be blocking this network, so your key may be fine. Switch between Wi-Fi and mobile data, or turn off any ad blocker or VPN, then try again.":"Hindi maabot ang {0}. Baka hinaharangan nito ang network na ito, kaya baka ayos lang ang key mo. Lumipat sa pagitan ng Wi-Fi at mobile data, o i-off ang ad blocker o VPN, saka subukan ulit.",
 "{0} took too long to answer, so this may not be your key. Check your internet, then try again.":"Masyadong natagalan ang sagot ng {0}, kaya baka hindi ang key mo ang problema. Tingnan ang internet mo, saka subukan ulit.",
 "{0} is having trouble right now. It isn't your key. Try again in a few minutes.":"May problema ang {0} ngayon. Hindi ang key mo ang dahilan. Subukan ulit pagkalipas ng ilang minuto.",
 "{0} doesn't work in your country. A VPN can also cause this.":"Hindi gumagana ang {0} sa bansa mo. Puwede ring VPN ang dahilan.",
