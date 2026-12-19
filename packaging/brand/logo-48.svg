@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<!-- The logo at 48 px, on whole pixels: eyes 5 by 8, one glint each, a bigger bobble, flat colours. -->
+<defs><linearGradient id="h" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#c04bbd"/><stop offset=".5" stop-color="#8f1d84"/><stop offset="1" stop-color="#6a1463"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2bb8c6"/><stop offset="1" stop-color="#0d7482"/></linearGradient></defs>
+<rect width="48" height="48" fill="url(#g)"/>
+<path d="M4 48C5 41 10 37 17 36H31C38 37 43 41 44 48Z" fill="#5f1259"/>
+<path d="M6 26C6 15 13 7 23 6C32 5.2 39 9 41 17L37 20C40 30 38 42 23 42C12 42 6 36 6 26Z" fill="url(#h)"/>
+<path d="M41 17L37 20C36 16.5 34 14.5 31 13C36 12.5 39.5 14 41 17Z" fill="#4a0a47"/>
+<path d="M9 20C10.5 15.5 14 12 18.5 10.5" fill="none" stroke="#e79be2" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M18 16H27C33 16 36 20 36 26C36 32 33 36 27 36H22C20.5 39 17.5 41 13.5 41.5C15.3 39.7 16 37.7 16 35.5C12 34.5 10 31 10 26C10 20 13 16 18 16Z" fill="#1d0420"/>
+<circle cx="39.5" cy="20.5" r="4.5" fill="#f1cf7b"/><circle cx="38.3" cy="19.2" r="1.4" fill="#fff0c4"/>
+<rect x="15" y="21" width="5" height="8" rx="2.5" fill="#f8d774"/><rect x="26" y="21" width="5" height="8" rx="2.5" fill="#f8d774"/>
+<rect x="16" y="22" width="2" height="3" rx="1" fill="#fffbe6"/><rect x="27" y="22" width="2" height="3" rx="1" fill="#fffbe6"/>
+<rect x="12" y="30" width="4" height="2" rx="1" fill="#dc6fb0"/><rect x="30" y="30" width="4" height="2" rx="1" fill="#dc6fb0"/>
+</svg>

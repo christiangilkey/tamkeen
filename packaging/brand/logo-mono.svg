@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<!-- The logo in one colour (Android's themed icon). The same paths are in res/drawable/ic_launcher_monochrome.xml. -->
+<path fill-rule="evenodd" d="M130 556C130 330 280 160 500 136C663 118 809 177 869 324A116 116 0 0 0 807 547C828 721 756 900 500 900C270 900 130 770 130 556ZM388 346H576C694 346 758 426 758 556C758 688 694 766 576 766H462C436 806 394 826 330 830C340 808 340 784 336 756C254 732 206 662 206 556C206 426 272 346 388 346Z"/>
+<rect x="326" y="440" width="104" height="184" rx="52"/><rect x="536" y="440" width="104" height="184" rx="52"/>
+<circle cx="838" cy="436" r="84"/>
+<path d="M84 1290V1024C94 936 148 862 216 820C284 898 384 938 500 938C640 938 742 894 796 818C866 862 918 936 928 1024V1290Z"/>
+</svg>

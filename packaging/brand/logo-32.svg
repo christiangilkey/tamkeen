@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<!-- The logo at 32 px, on whole pixels: eyes 4 by 6, no cheeks, a bigger bobble and a thicker hood. -->
+<defs><linearGradient id="h" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#c850c4"/><stop offset=".55" stop-color="#941f89"/><stop offset="1" stop-color="#74176c"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2bb8c6"/><stop offset="1" stop-color="#0f7d8b"/></linearGradient></defs>
+<rect width="32" height="32" fill="url(#g)"/>
+<path d="M3 32C4 27 8 25 12 24H20C25 25 28 28 29 32Z" fill="#5f1259"/>
+<path d="M3 17C3 9 8 4 15 3.5C22 3 26.5 6 28 12L25 14C27 21 25 28 15 28C7 28 3 24 3 17Z" fill="url(#h)"/>
+<path d="M12 10H18C22 10 24 13 24 17C24 21 22 24 18 24H15C14 26.2 12 27.5 9 28C10.3 26.7 11 25.3 11 23.8C8 23 6 20.5 6 17C6 13 8 10 12 10Z" fill="#1d0420"/>
+<circle cx="26.5" cy="13.5" r="3.5" fill="#f5d47f"/><circle cx="25.6" cy="12.6" r="1.1" fill="#fff0c4"/>
+<rect x="9" y="14" width="4" height="6" rx="1.7" fill="#ffdd78"/><rect x="17" y="14" width="4" height="6" rx="1.7" fill="#ffdd78"/>
+<rect x="10" y="15" width="1" height="2" fill="#fffbe6"/><rect x="18" y="15" width="1" height="2" fill="#fffbe6"/>
+</svg>

@@ -72,7 +72,7 @@ its sprites). Each has one job.
 | `--teal` | `#0a7580` | `#2bb8c6` | **Actions**: the main button, links, focus, selection |
 | `--teal-ink` | `#ffffff` | `#03262b` | Text on teal |
 | `--teal-tint` | `#d4edf0` | `#123b42` | A selected or active quiet state |
-| `--plum-900` | `#360032` | `#360032` | **The brand** (logo, the brand gradient) |
+| `--plum-900` | `#360032` | `#360032` | **The brand** (the brand gradient; the old calligraphy logo) |
 | `--plum-ink` | `#ffffff` | `#ffffff` | Text on the brand purple (the owner's purple counts: "8 due" in the games' folder picker) |
 | `--plum-600` | `#8f1d84` | `#dc84d4` | **New words** (and only new words) |
 | `--plum-400` | `#bd3fba` | `#bd3fba` | **The bright brand purple** (the owner's "our brand purple"): the pop-up messages, "Not remembered", "Get more words". White (`--plum-ink`) on it, 4.6:1 |
@@ -84,7 +84,13 @@ its sprites). Each has one job.
 | `--danger-tint` | `#fde7e5` | `#3b1715` | Behind an error message |
 
 - **One plum, not plum + purple.** The brand plum, the bright brand purple and the new-word colour are one hue at three shades.
-- The brand gradient (plum → teal) is for the logo and the splash screen only, never a button or a card.
+- The brand gradient (plum → teal) is for the splash screen and the review background only, never a button or a card.
+- **The logo** (the owner's pick A, 2026-12-18: "I like the new hooded and muffle icon, it looks really good") is a
+  Muffle in a purple hood on a teal ground: a dark face shaped like a speech bubble, two glowing gold eyes, pink cheeks
+  and a gold bobble. Its purples, teals and golds belong to the drawing; don't take new app colours from it. The master is
+  `packaging/brand/logo.svg`, with its own drawings for 16, 32 and 48 px and for one colour (`logo-16`, `-32`, `-48`,
+  `-mono`). `packaging/make_icons.py` makes every icon from them: never shrink or recolour an icon by hand, and never put
+  the logo in another box, ring or shadow. The gold calligraphy logo before it is in `packaging/brand/archive-calligraphy/`.
 - Teal is never used just to make something pretty: teal means you can act on it.
 
 ## 4. Type

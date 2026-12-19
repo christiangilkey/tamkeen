@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+<!-- The logo at 16 px, on whole pixels: the hood, the dark face, two eyes of 2 by 3 and the bobble. Nothing else fits. -->
+<rect width="16" height="16" fill="#1c9fad"/>
+<path d="M1 16C1 14 3 12.5 5 12H11C13 12.5 15 14 15 16Z" fill="#5f1259"/>
+<path d="M1 8.5C1 4 4 1 8 1C12 1 14.5 3 15 6L13.5 8C14 12 12 14 8 14C3.5 14 1 12 1 8.5Z" fill="#ad35a5"/>
+<path d="M5.5 5H9.5C12 5 13 6.5 13 8.5C13 10.5 12 12 9.5 12H7C6.5 13 5.5 13.8 4 14C4.6 13.3 5 12.6 5 12C3.5 11.5 3 10 3 8.5C3 6.5 3.5 5 5.5 5Z" fill="#1d0420"/>
+<circle cx="13.5" cy="6" r="2" fill="#f5d47f"/>
+<rect x="5" y="7" width="2" height="3" fill="#ffdd78"/><rect x="9" y="7" width="2" height="3" fill="#ffdd78"/>
+</svg>

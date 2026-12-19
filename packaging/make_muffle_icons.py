@@ -1,11 +1,11 @@
-"""NOT IN USE: the Muffle-head app icons, kept for a later remake. The app uses packaging/make_icons.py (the gold
-calligraphy logo). The owner tried this logo in v0.79.4 and went back to the old one on 2026-11-28 ("We might need
+"""NOT IN USE, don't run it: the first, pixel Muffle-head app icons. The remake they were kept for is the app's logo since
+2026-12-18: packaging/brand/logo.svg and packaging/make_icons.py. The owner tried this logo in v0.79.4 and went back to the old one on 2026-11-28 ("We might need
 to remake the Muffle head to be a bit better later").
 
     .venv/Scripts/python.exe packaging/make_muffle_icons.py --replace-app-icons
 
 Running it REPLACES every app icon (the same files make_icons.py writes, plus packaging/brand/tamkeen-logo.webp,
-which make_icons.py reads, so restore that file from git before going back). It also needs the pages changed back to
+which the old make_icons.py read: both are in packaging/brand/archive-calligraphy/ now). It also needs the pages changed back to
 the head: see the commit "New logo: the purple-hooded Muffle head" (0e7a8eaf2) for the header, favicon and manifest
 lines. Without --replace-app-icons it stops without writing anything.
 

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<!-- Tamkeen's logo: the hooded Muffle. Its face is a speech bubble, its eyes are the light it keeps. The master for
+     every picture of 64 px and up (packaging/make_icons.py); logo-16, logo-32 and logo-48 are drawn for their size.
+     The ground and the shoulders run on past the square (to 1280) so Android and maskable icons can show more edge. -->
+<defs>
+<radialGradient id="ground" gradientUnits="userSpaceOnUse" cx="430" cy="358" r="870"><stop offset="0" stop-color="#2bb8c6"/><stop offset="1" stop-color="#0a6572"/></radialGradient>
+<linearGradient id="hood" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#c04bbd"/><stop offset=".5" stop-color="#8f1d84"/><stop offset="1" stop-color="#5f1259"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#f1cf7b" stop-opacity=".5"/><stop offset="1" stop-color="#f1cf7b" stop-opacity="0"/></radialGradient>
+</defs>
+<rect id="bg" x="-256" y="-256" width="1536" height="1536" fill="url(#ground)"/>
+<g id="muffle">
+<path d="M84 1024C100 890 220 800 360 780H650C800 800 912 890 928 1024V1290H84Z" fill="#6a1463"/>
+<path d="M130 556C130 330 280 160 500 136C680 116 838 190 884 372L776 420C852 620 820 900 500 900C270 900 130 770 130 556Z" fill="url(#hood)"/>
+<path d="M884 372L776 420C756 352 716 306 652 282C760 268 840 300 884 372Z" fill="#4a0a47"/>
+<path d="M186 440C214 336 292 254 400 218" fill="none" stroke="#e79be2" stroke-width="32" stroke-linecap="round" opacity=".8"/>
+<circle cx="838" cy="436" r="84" fill="#f1cf7b"/><circle cx="814" cy="410" r="27" fill="#fff0c4"/>
+<path d="M388 346H576C694 346 758 426 758 556C758 688 694 766 576 766H462C432 822 372 866 290 878C326 842 340 800 336 756C254 732 206 662 206 556C206 426 272 346 388 346Z" fill="#1d0420"/>
+<ellipse cx="378" cy="540" rx="130" ry="165" fill="url(#glow)"/><ellipse cx="588" cy="540" rx="130" ry="165" fill="url(#glow)"/>
+<rect x="330" y="446" width="96" height="172" rx="48" fill="#f8d774"/><rect x="540" y="446" width="96" height="172" rx="48" fill="#f8d774"/>
+<rect x="350" y="468" width="36" height="70" rx="18" fill="#fffbe6"/><rect x="560" y="468" width="36" height="70" rx="18" fill="#fffbe6"/>
+<ellipse cx="300" cy="650" rx="44" ry="26" fill="#dc6fb0"/><ellipse cx="666" cy="650" rx="44" ry="26" fill="#dc6fb0"/>
+</g>
+</svg>
