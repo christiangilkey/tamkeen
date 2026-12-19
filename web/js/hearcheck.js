@@ -5,6 +5,7 @@
 //   ("" when nothing is sent anywhere: this device's own model needs no check); `test()` sends one second of silence.
 // A pass is remembered for PASS_MS, only while the app is open, so Pause and Listen again don't ask twice.
 // What went wrong is told in plain words by kind (trouble.js), never with the browser's own error text.
+// Conversation's spoken answers use it too (keyProblem before the first recording, hearFailed when one isn't written down).
 
 import { t } from "./i18n.js";
 import { kindOf } from "./trouble.js";
@@ -31,7 +32,7 @@ const offline = () => typeof navigator !== "undefined" && navigator.onLine === f
 
 /** Why a request failed: "key", "credit", "rate", "network", "server", "slow", "region", "model" or "other". */
 export function whyNot(error) {
-  const kind = kindOf(error);
+  const kind = error && error.slow ? "slow" : kindOf(error);
   if ((kind === "slow" || !kind) && offline()) return "network";
   if (kind) return kind;
   // (the page's own fetch failing, in each browser's words; and the desktop app's own server gone)
@@ -69,4 +70,21 @@ export function problemText(kind, name) {
     case "model": return t("Your {0} key can't use the chosen model. Pick the recommended one in Settings, under Listening & transcripts.", name);
     default: return t("Something went wrong with {0}. Try again.", name);
   }
+}
+
+/** What to show for a failure of this kind: {text, settings}. `settings`: changing something there is what helps. */
+const told = (kind, name) => ({ text: problemText(kind, name), settings: ["key", "model", "other"].includes(kind) });
+
+/** Before recording: {text, settings} when the key doesn't work, null when it does. `ear`: hearInfo(lang), `check`: hearCheck(lang). */
+export async function keyProblem(ear, check, options) {
+  const why = await checkKey(check, options);
+  return why ? told(why, ear.provider) : null;
+}
+
+/** A recording that wasn't written down: {text, settings}, never the raw error. A key that can't work is asked about again next time. */
+export function hearFailed(error, ear) {
+  if (ear.local) return error && error.slow ? { text: error.message, settings: false } : { text: t("This device's speech model didn't work."), settings: true };
+  const why = whyNot(error);
+  if (hopeless(why)) forget();
+  return told(why, ear.provider);
 }

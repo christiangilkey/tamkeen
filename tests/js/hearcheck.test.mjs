@@ -2,7 +2,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PASS_MS, checkKey, forget, hopeless, inTime, passed, problemText, remember, whyNot } from "../../web/js/hearcheck.js";
+import { PASS_MS, checkKey, forget, hearFailed, hopeless, inTime, keyProblem, passed, problemText, remember, whyNot } from "../../web/js/hearcheck.js";
 import { SttError } from "../../web/js/stt.js";
 import { askProvider } from "../../web/js/sttjob.js";
 
@@ -72,4 +72,47 @@ test("both versions of hear-service.js say how to check, and the phone build has
   const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
   for (const p of ["web/js/hear-service.js", "mobile/src/js/hear-service.js"]) assert.match(read(p), /export function hearCheck\(/);
   assert.match(read("mobile/scripts/build-www.mjs"), /"js\/hearcheck\.js"/);
+});
+
+const online = { can: true, local: false, provider: "Groq" };
+
+test("a spoken answer: a bad key is told before recording, a good one lets it start", async () => {
+  const refused = await keyProblem(online, { id: "a", test: async () => { throw Object.assign(new Error("HTTP 401 invalid_api_key"), { keyRejected: true }); } });
+  assert.match(refused.text, /^Groq refused your key/);
+  assert.equal(refused.settings, true);
+  assert.equal(await keyProblem(online, { id: "a", test: async () => {} }), null);
+  assert.equal(await keyProblem({ can: true, local: true, provider: "" }, { id: "", test: async () => { throw new Error("never asked"); } }), null);
+});
+
+test("a spoken answer that isn't written down: plain words, never the raw error", () => {
+  const raw = [new TypeError("Failed to fetch"), new TypeError("NetworkError when attempting to fetch resource."), new Error("Unexpected token < in JSON"), new Error("Request failed (500)"),
+    Object.assign(new Error("No answer after 25 seconds."), { slow: true })];
+  for (const e of raw) {
+    for (const ear of [online, { can: true, local: true, provider: "This device" }]) {
+      const said = hearFailed(e, ear).text;
+      if (!(ear.local && e.slow)) assert.ok(!said.includes(e.message), said);
+      assert.doesNotMatch(said, /fetch|token|JSON|free key/i);
+    }
+  }
+  assert.match(hearFailed(raw[4], online).text, /^Groq took too long/);
+  assert.equal(hearFailed(raw[0], online).settings, false, "Settings can't mend the connection");
+});
+
+test("a key refused in the middle is asked about again; a lost connection isn't", () => {
+  remember("a");
+  hearFailed(new TypeError("Failed to fetch"), online);
+  assert.ok(passed("a"));
+  hearFailed(Object.assign(new Error("x"), { keyRejected: true }), online);
+  assert.ok(!passed("a"));
+});
+
+test("Conversation checks the key before each way of recording, and shows no raw error", () => {
+  for (const f of ["conversepanel2.js", "conversepanel.js"]) {
+    const ui = readFileSync(new URL(`../../web/js/components/${f}`, import.meta.url), "utf8");
+    assert.equal(ui.split("await listen(").length - 1, 2, f);
+    for (const before of ui.split("await listen(").slice(0, 2)) assert.match(before.slice(-900), /keyProblem\(|keyWorks\(/, `${f}: checked first`);
+    assert.equal(ui.split("hear(blob, lang)").length - 1, 1, `${f}: one place writes speech down`);
+    assert.equal(ui.split("hearFailed(e,").length - 1, 2, f);
+    assert.doesNotMatch(ui, /free key/i);
+  }
 });
