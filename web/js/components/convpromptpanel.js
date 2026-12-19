@@ -7,7 +7,7 @@
 // web app; "Open in" is an ordinary link to the provider's own chat page (a new tab, the system browser on the desktop
 // app, the browser or the provider's app on a phone), after the prompt is copied.
 
-import { api, buzz, h, readClipboard, toast } from "../app.js";
+import { api, buzz, h, readClipboard, state, toast } from "../app.js";
 import { icon } from "../icons.js";
 import { UI_LANGUAGES, t, uiLanguage } from "../i18n.js";
 import { langInfo } from "../languages.js";
@@ -19,6 +19,7 @@ import { chatClipboard } from "../chatwords.js";
 import { LEVELS, TASKS, levelInfo, scenario } from "../conversedata.js";
 import { VARIETY_KEY } from "../coursedata.js";
 import { AI_SITES, ARABIC_VARIETIES, INTERVIEW, MAX_WORDS, OPINIONS, SPANISH_VARIETIES, TOPICS, buildPrompt, drillPoint, opiForm, opiItems, settle, summaryOf } from "../convprompt.js";
+import { dliState } from "../dli.js";
 import { MAX_FOCUS, ladderOf, pointOf } from "../grammarladder.js";
 import { feature } from "../prototype.js";
 import { openLiveHelper } from "./livehelper.js";
@@ -40,6 +41,9 @@ export function convPromptPanel(box, lang) {
   // points to focus on in any conversation; "live_helper" adds the helper that listens to the AI and suggests replies.
   // Without them the page is as before (a saved drill or focus is left out).
   const ladderOn = feature("grammar_ladder"), helperOn = feature("live_helper");
+  // "OPI" is the DLI's test: without Settings' tick "I'm a DLI student" that choice is called "Scenario based" (the
+  // owner, 2026-12-18). The same practice either way.
+  const dli = dliState((state.status && state.status.settings) || {}).student;
   const settled = (c) => {
     const s = settle(c, lang);
     return ladderOn ? s : { ...s, mode: s.mode === "grammar" ? "free" : s.mode, point: "", focus: [] };
@@ -116,7 +120,7 @@ export function convPromptPanel(box, lang) {
         <h3>What to practise</h3>
         <div class="cp-modes${ladderOn ? " cp-modes-3" : ""}" role="radiogroup" aria-label="What to practise">
           <button type="button" class="cp-mode" role="radio" data-mode="free"><strong>Free conversation</strong><span>Talk about anything, using words from one of your folders.</span></button>
-          <button type="button" class="cp-mode" role="radio" data-mode="opi"><strong>OPI practice</strong><span>Interview questions and tasks, like the real test.</span></button>
+          <button type="button" class="cp-mode" role="radio" data-mode="opi">${dli ? `<strong>OPI practice</strong><span>Interview questions and tasks, like the real test.</span>` : `<strong>Scenario based</strong><span>Role-play situations and interview questions.</span>`}</button>
           ${ladderOn ? `<button type="button" class="cp-mode" role="radio" data-mode="grammar"><strong>Practise a grammar point</strong><span>A short drill of one point, 5 to 10 minutes.</span></button>` : ""}
         </div>
       </div>
@@ -318,7 +322,7 @@ export function convPromptPanel(box, lang) {
   /** The prompt for the choices now, on screen; Copy copies exactly this. */
   function write() {
     text = buildPrompt({ ...choice, picked }, { lang, explain: explain(), words: choice.mode === "free" ? words : [], done });
-    const [mode, what, level] = summaryOf(choice, lang, done);
+    const [mode, what, level] = summaryOf(choice, lang, done, dli);
     const typed = choice.mode === "free" && choice.topic && !TOPICS.includes(choice.topic) && !OPINIONS.includes(choice.topic);
     const topicShown = typed ? choice.topic : t(what);
     // (the language, or which kind of it where there is a choice: "Levantine", "Spain")

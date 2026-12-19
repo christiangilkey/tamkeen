@@ -185,11 +185,12 @@ function drillPrompt(ch, { lang, explain, done }) {
     .replace(/You are a friendly native speaker\./, "You are a friendly native speaker and a patient teacher.") + `\n\n${open}`;
 }
 
-/** What a prompt is for, in English pieces the page translates: [mode, the topic or task, the level]. */
-export function summaryOf(c, lang = "", done = {}) {
+/** What a prompt is for, in English pieces the page translates: [mode, the topic or task, the level]. The OPI is the
+ *  DLI's test, so only a DLI student (`dli`) sees that name; everyone else sees "Scenario based" (the owner, 2026-12-18). */
+export function summaryOf(c, lang = "", done = {}, dli = false) {
   const ch = settle(c, lang);
   const level = levelInfo(ch.level).name;
-  if (ch.mode === "opi") return ["OPI practice", ch.item === INTERVIEW ? "The whole interview" : scenario(ch.item).title, level];
+  if (ch.mode === "opi") return [dli ? "OPI practice" : "Scenario based", ch.item === INTERVIEW ? "The whole interview" : scenario(ch.item).title, level];
   if (ch.mode === "grammar") { const p = drillPoint(ch, lang, done); return ["Grammar practice", p ? p.title : "", level]; }
   return ["Free conversation", ch.topic || "Just chat", level];
 }

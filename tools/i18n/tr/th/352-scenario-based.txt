@@ -1,0 +1,3 @@
+# Content -> Conversation: OPI practice's name for anyone who isn't a DLI student.
+f19850df	ฝึกตามสถานการณ์
+8bdfd417	สถานการณ์บทบาทสมมติและคำถามสัมภาษณ์

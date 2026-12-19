@@ -1,0 +1,3 @@
+# Content -> Conversation: OPI practice's name for anyone who isn't a DLI student.
+f19850df	Pràctica amb situacions
+8bdfd417	Situacions de joc de rol i preguntes d'entrevista.

@@ -1,0 +1,3 @@
+# Content -> Conversation: OPI practice's name for anyone who isn't a DLI student.
+f19850df	Base sa sitwasyon
+8bdfd417	Mga sitwasyon sa role-play ug mga pangutana sa interview.

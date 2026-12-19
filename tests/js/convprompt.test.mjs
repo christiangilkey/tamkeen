@@ -96,7 +96,8 @@ test("the choices fall back to defaults a student can copy straight away", () =>
   assert.equal(settle({ level: "2", item: "flight" }).item, "flight");
   assert.equal(settle({ variety: "lev" }, "fr").variety, "", "a dialect only for its language");
   assert.equal(settle({ topic: "x".repeat(300) }).topic.length, 120);
-  assert.deepEqual(summaryOf({ mode: "opi", level: "2", item: "flight" }), ["OPI practice", "Missed flight", "Level 2"]);
+  assert.deepEqual(summaryOf({ mode: "opi", level: "2", item: "flight" }), ["Scenario based", "Missed flight", "Level 2"]);
+  assert.deepEqual(summaryOf({ mode: "opi", level: "2", item: "flight" }, "", {}, true), ["OPI practice", "Missed flight", "Level 2"], "a DLI student sees the test's name");
   assert.deepEqual(summaryOf({}), ["Free conversation", "Just chat", "Level 2"]);
   assert.ok(TOPICS.includes("Just chat"));
 });
