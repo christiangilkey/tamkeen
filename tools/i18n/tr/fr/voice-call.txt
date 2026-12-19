@@ -1,0 +1,28 @@
+a7e626c6 Tamkeen écoute et suggère des réponses, sur un autre appareil ou, sur un ordinateur, dans une fenêtre à côté
+8d0e4e52 Il note ce que dit votre IA et vous suggère quoi dire ensuite. Votre IA doit être sur un autre appareil ou, sur un ordinateur, dans une fenêtre à côté.
+4936ed82 Comment parler
+512b672c Parler dans Tamkeen
+670d80b3 Utiliser ma propre appli d'IA
+2846fc31 Parlez à voix haute avec une IA. Ses mots s'affichent pendant qu'elle parle.
+d7f39160 Lancer un appel
+172d8525 Gemini a refusé cette clé. Elle est peut-être incorrecte ou expirée. Collez-en une autre.
+7d0513fd Cette clé ne permet pas les appels vocaux. Collez-en une autre.
+60be27f6 Clé Gemini pour les appels
+ac0584ae Appels vocaux
+9020f3a5 Pour parler avec une IA dans Contenu, sous Conversation. Cette clé ne sert qu'aux appels.
+0e8cfac7 Durée de l'appel
+6b29f87a Les appels nécessitent une clé Gemini.
+8a1e3f88 Ce que vous dites est envoyé à Google. Selon la formule de votre clé, Google peut l'utiliser pour améliorer ses produits, et des personnes peuvent l'examiner.
+078f67b1 Ce que dit l'IA
+d7ab4fe0 Ce que dit l'IA s'affiche ici. Touchez un mot pour voir ce qu'il veut dire.
+ade00047 Lancer l'appel
+0f097348 Couper le micro
+66be99b5 Raccrocher
+6f3cae58 Rappeler
+9933a465 Appel terminé
+8a8b9561 Reconnexion…
+a771fe66 Parle
+6dabf5af Votre micro est coupé
+b8499d46 Appel vocal
+7c762297 Ce navigateur ne permet pas les appels vocaux. Essayez la dernière version de Chrome, Edge, Safari ou Firefox.
+7044c310 Rétablir le micro

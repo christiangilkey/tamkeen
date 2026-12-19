@@ -549,6 +549,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "stt_model_openai": "",
     "stt_key_groq": "",
     "stt_key_openai": "",
+    "call_key_gemini": "",  # voice calls in Conversation only (web/js/voicecall.js): never used for anything else
     "stt_usage": None,              # audio sent to the provider today from this computer
     # Voices for cards without audio (web/js/cardvoice.js, app/voices.py): "device" (the device's own
     # voice, live), "azure" (the user's own Azure Speech key) or "computer" (a voice model on this
@@ -568,7 +569,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
 }
 
 # Settings that hold secrets: never exported in backups.
-SECRET_SETTINGS = ("llm_key_claude", "llm_key_gemini", "llm_key_openai", "llm_key_grok", "stt_key_groq", "stt_key_openai",
+SECRET_SETTINGS = ("llm_key_claude", "llm_key_gemini", "llm_key_openai", "llm_key_grok", "stt_key_groq", "stt_key_openai", "call_key_gemini",
                    "tts_key_azure", "dli_key", "google_refresh_token", "anki_token")
 
 

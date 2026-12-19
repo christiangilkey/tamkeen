@@ -15,6 +15,7 @@ from __future__ import annotations
 from typing import Any
 
 KEYS = ("llm_key_claude", "llm_key_gemini", "llm_key_openai", "llm_key_grok", "stt_key_groq", "stt_key_openai",
+        "call_key_gemini",  # voice calls in Conversation, and nothing else
         # Card voices (web/js/cardvoice.js): the Azure key and its region, which voice source the cards use,
         # any Azure voice picked per language (JSON), whether a word saved from something with no sound gets
         # its voice at once ("on"/"off"), and whether the Italian voice reads Latin ("on"/"off"). They follow

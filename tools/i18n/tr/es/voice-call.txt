@@ -1,0 +1,28 @@
+a7e626c6 Tamkeen escucha y te sugiere respuestas, en otro dispositivo o, en un ordenador, en una ventana al lado
+8d0e4e52 Escribe lo que dice tu IA y te sugiere qué decir a continuación. Tu IA tiene que estar en otro dispositivo o, en un ordenador, en una ventana al lado.
+4936ed82 Cómo hablar
+512b672c Hablar en Tamkeen
+670d80b3 Usar mi propia app de IA
+2846fc31 Habla en voz alta con una IA. Sus palabras aparecen mientras habla.
+d7f39160 Iniciar una llamada
+172d8525 Gemini ha rechazado esta clave. Puede que sea incorrecta o haya caducado. Pega otra.
+7d0513fd Con esta clave no se pueden hacer llamadas de voz. Pega otra.
+60be27f6 Clave de Gemini para llamadas
+ac0584ae Llamadas de voz
+9020f3a5 Para hablar con una IA en Contenido, dentro de Conversación. Esta clave solo se usa para las llamadas.
+0e8cfac7 Duración de la llamada
+6b29f87a Las llamadas necesitan una clave de Gemini.
+8a1e3f88 Lo que dices se envía a Google. Según el plan de tu clave, Google puede usarlo para mejorar sus productos y puede que haya personas que lo revisen.
+078f67b1 Lo que dice la IA
+d7ab4fe0 Lo que dice la IA aparece aquí. Toca una palabra para ver qué significa.
+ade00047 Iniciar llamada
+0f097348 Silenciar
+66be99b5 Colgar
+6f3cae58 Llamar otra vez
+9933a465 Llamada finalizada
+8a8b9561 Reconectando…
+a771fe66 Hablando
+6dabf5af Estás en silencio
+b8499d46 Llamada de voz
+7c762297 Este navegador no puede hacer llamadas de voz. Prueba la versión más reciente de Chrome, Edge, Safari o Firefox.
+7044c310 Activar micrófono

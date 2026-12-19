@@ -6375,8 +6375,8 @@
   "f": "web/js/components/convpromptpanel.js"
  },
  {
-  "id": "04ee817b",
-  "k": "Tamkeen listens and suggests replies, on a phone or in a window beside it",
+  "id": "a7e626c6",
+  "k": "Tamkeen listens and suggests replies, on another device, or in a window beside it on a computer",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -6420,8 +6420,8 @@
   "f": "web/js/components/convpromptpanel.js"
  },
  {
-  "id": "635695b6",
-  "k": "It writes down what your AI says and suggests what to say next. Use it on your phone, or in a window beside your AI.",
+  "id": "8d0e4e52",
+  "k": "It writes down what your AI says and suggests what to say next. Your AI must be on another device, or in a window beside it on a computer.",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -6537,6 +6537,31 @@
  {
   "id": "7bd725be",
   "k": "Up to {0} grammar points or speaking skills. The AI steers the talk so you need them.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "4936ed82",
+  "k": "How to talk",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "512b672c",
+  "k": "Talk in Tamkeen",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "670d80b3",
+  "k": "Use my own AI app",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "2846fc31",
+  "k": "Talk out loud with an AI. Its words appear as it speaks.",
+  "f": "web/js/components/convpromptpanel.js"
+ },
+ {
+  "id": "d7f39160",
+  "k": "Start a call",
   "f": "web/js/components/convpromptpanel.js"
  },
  {
@@ -14120,6 +14145,116 @@
   "f": "web/js/components/voiceask.js"
  },
  {
+  "id": "172d8525",
+  "k": "Gemini refused this key. It may be wrong or expired. Paste another one.",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "7d0513fd",
+  "k": "This key can't make voice calls. Paste another one.",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "ddba2c92",
+  "k": "Gemini",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "60be27f6",
+  "k": "Gemini key for calls",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "ac0584ae",
+  "k": "Voice calls",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "9020f3a5",
+  "k": "For talking with an AI in Content, under Conversation. This key is used only for calls.",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "0e8cfac7",
+  "k": "Length of the call",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "6b29f87a",
+  "k": "Calls need a Gemini key.",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "8a1e3f88",
+  "k": "What you say goes to Google. Depending on your key's plan, Google may use it to improve its products, and people there may review it.",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "078f67b1",
+  "k": "What the AI says",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "d7ab4fe0",
+  "k": "What the AI says appears here. Tap a word to see what it means.",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "ade00047",
+  "k": "Start call",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "0f097348",
+  "k": "Mute",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "66be99b5",
+  "k": "Hang up",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "6f3cae58",
+  "k": "Call again",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "9933a465",
+  "k": "Call ended",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "8a8b9561",
+  "k": "Reconnecting…",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "a771fe66",
+  "k": "Speaking",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "6dabf5af",
+  "k": "You're muted",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "b8499d46",
+  "k": "Voice call",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "7c762297",
+  "k": "This browser can't make voice calls. Try the newest Chrome, Edge, Safari or Firefox.",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "7044c310",
+  "k": "Unmute",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
   "id": "5de162ff",
   "k": "Azure voices",
   "f": "web/js/components/voicesetup.js"
@@ -17882,11 +18017,6 @@
  {
   "id": "c572ccc8",
   "k": "Gemini (Google)",
-  "f": "web/js/definer.js"
- },
- {
-  "id": "ddba2c92",
-  "k": "Gemini",
   "f": "web/js/definer.js"
  },
  {

@@ -9,6 +9,7 @@ import { api, esc, h, on, toast, download, loadStatus, saveSettings, fmtBytes, s
 import { modelManager, gpuPanel } from "../components/models.js";
 import { aiSetup } from "../components/aisetup.js";
 import { freeHelpersCard } from "../components/freehelpers.js";
+import { callKeyCard } from "../components/voicecall.js";
 import { dliCard, dliSummary } from "../components/dlicard.js";
 import { teachCard } from "../components/dliteach.js";
 import { adminCard as dliAdminCard } from "../dliwords.js";
@@ -159,7 +160,7 @@ function languages(body, status) {
 
 function words(body) {
   body.append(h(`<section class="card" id="definer"></section>`));
-  return [aiSetup(body.querySelector("#definer"), { transport: (req) => api("/llm/relay", { method: "POST", body: req }) }), freeHelpersCard(body)];
+  return [aiSetup(body.querySelector("#definer"), { transport: (req) => api("/llm/relay", { method: "POST", body: req }) }), freeHelpersCard(body), callKeyCard(body)];
 }
 
 function listening(body, status) {

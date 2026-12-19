@@ -55,7 +55,7 @@
     </dict>
 	</dict>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Tamkeen uses the microphone when you record a voice note for a friend, practise saying a word, or record your own audio for a flashcard.</string>
+	<string>Tamkeen uses the microphone when you record a voice note for a friend, practise saying a word, talk with an AI in a conversation, or record your own audio for a flashcard.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>In Conversation, Tamkeen shows your words on the screen as you speak. Apple's speech recognition writes them down; your voice is sent to Apple for that. You can switch this off on the Conversation page.</string>
 	<key>NSCameraUsageDescription</key>

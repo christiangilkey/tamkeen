@@ -1,0 +1,28 @@
+a7e626c6 Nakikinig ang Tamkeen at nagmumungkahi ng isasagot, sa ibang device, o sa window sa tabi nito sa computer
+8d0e4e52 Isinusulat nito ang sinasabi ng AI mo at nagmumungkahi kung ano ang susunod mong sasabihin. Dapat nasa ibang device ang AI mo, o sa window sa tabi nito sa computer.
+4936ed82 Paano makipag-usap
+512b672c Makipag-usap sa Tamkeen
+670d80b3 Gamitin ang sarili kong AI app
+2846fc31 Makipag-usap nang malakas sa isang AI. Lumalabas ang mga salita nito habang nagsasalita.
+d7f39160 Magsimula ng tawag
+172d8525 Tinanggihan ng Gemini ang key na ito. Baka mali o expired na. Mag-paste ng iba.
+7d0513fd Hindi makakapag-voice call ang key na ito. Mag-paste ng iba.
+60be27f6 Gemini key para sa mga tawag
+ac0584ae Mga voice call
+9020f3a5 Para makipag-usap sa AI sa Nilalaman, sa ilalim ng Usapan. Para sa mga tawag lang ang key na ito.
+0e8cfac7 Tagal ng tawag
+6b29f87a Kailangan ng Gemini key ang mga tawag.
+8a1e3f88 Napupunta sa Google ang sinasabi mo. Depende sa plan ng key mo, puwede itong gamitin ng Google para pagandahin ang mga produkto nito, at puwede itong suriin ng mga tao roon.
+078f67b1 Ang sinasabi ng AI
+d7ab4fe0 Dito lumalabas ang sinasabi ng AI. I-tap ang isang salita para makita ang kahulugan nito.
+ade00047 Simulan ang tawag
+0f097348 I-mute
+66be99b5 Ibaba ang tawag
+6f3cae58 Tumawag ulit
+9933a465 Tapos na ang tawag
+8a8b9561 Kumokonekta ulit…
+a771fe66 Nagsasalita
+6dabf5af Naka-mute ka
+b8499d46 Voice call
+7c762297 Hindi makakapag-voice call ang browser na ito. Subukan ang pinakabagong Chrome, Edge, Safari o Firefox.
+7044c310 I-unmute

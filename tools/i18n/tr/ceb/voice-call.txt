@@ -1,0 +1,28 @@
+a7e626c6 Maminaw ang Tamkeen ug mosugyot og itubag, sa laing device, o sa window tupad niini sa computer
+8d0e4e52 Isulat niini ang gisulti sa imong AI ug mosugyot kung unsay sunod nimong isulti. Kinahanglan naa ang imong AI sa laing device, o sa window tupad niini sa computer.
+4936ed82 Unsaon pag-istorya
+512b672c Pakig-istorya sa Tamkeen
+670d80b3 Gamita ang akong kaugalingong AI app
+2846fc31 Pakig-istorya og kusog sa usa ka AI. Mogawas ang iyang mga pulong samtang nagsulti siya.
+d7f39160 Sugdi ang tawag
+172d8525 Gibalibaran sa Gemini kini nga key. Basin sayop o expired na. I-paste ang lain.
+7d0513fd Dili makahimo og voice call kini nga key. I-paste ang lain.
+60be27f6 Gemini key para sa mga tawag
+ac0584ae Mga voice call
+9020f3a5 Para sa pakig-istorya sa AI sa Sulod, ubos sa Panag-istoryahanay. Para ra sa mga tawag kini nga key.
+0e8cfac7 Kadugayon sa tawag
+6b29f87a Kinahanglan og Gemini key ang mga tawag.
+8a1e3f88 Moadto sa Google ang imong isulti. Depende sa plan sa imong key, mahimong gamiton kini sa Google aron mapaayo ang mga produkto niini, ug mahimong susihon kini sa mga tawo didto.
+078f67b1 Ang gisulti sa AI
+d7ab4fe0 Mogawas dinhi ang gisulti sa AI. I-tap ang usa ka pulong aron makita ang kahulogan niini.
+ade00047 Sugdi ang tawag
+0f097348 I-mute
+66be99b5 Ibaba ang tawag
+6f3cae58 Tawag pag-usab
+9933a465 Natapos na ang tawag
+8a8b9561 Nagkonektar pag-usab…
+a771fe66 Nagsulti
+6dabf5af Naka-mute ka
+b8499d46 Voice call
+7c762297 Dili makahimo og voice call kini nga browser. Sulayi ang pinakabag-ong Chrome, Edge, Safari o Firefox.
+7044c310 I-unmute

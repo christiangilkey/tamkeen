@@ -96,7 +96,7 @@ CodeList = Annotated[list[Code], Field(max_length=10_000)]
 # ---------------------------------------------------------------- settings (PATCH /api/settings)
 
 SECRET_KEYS = ("llm_key_claude", "llm_key_gemini", "llm_key_openai", "llm_key_grok", "stt_key_groq",
-               "stt_key_openai", "tts_key_azure")
+               "stt_key_openai", "call_key_gemini", "tts_key_azure")
 MAX_SETTING_BYTES = 2_000_000  # the largest a single setting may be once written as JSON (the game's state is the biggest)
 MAX_SETTING_TEXT = 100_000
 

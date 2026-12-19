@@ -172,3 +172,33 @@
 .lvh-typed { display: flex; gap: var(--s-8); margin-top: var(--s-12); }
 .lvh-typed .cp-own { flex: 1; min-width: 0; margin: 0; }
 .lvh-ask { flex: none; display: inline-flex; align-items: center; gap: var(--s-8); min-height: 44px; }
+
+/* Two ways to talk, and the call in Tamkeen (prototype voice_call) */
+.cp-way { display: flex; width: min(100%, 420px); margin: var(--s-24) auto 0; }
+.cp-way .seg-btn { flex: 1 1 0; min-width: 0; min-height: 44px; white-space: normal; text-wrap: balance; line-height: 1.3; }
+.cp-way .seg-btn.on { background: var(--teal-tint); color: var(--teal); }
+.cp-call { display: grid; justify-items: center; gap: var(--s-16); margin-top: var(--s-24); text-align: center; }
+.cp-call .cp-note { margin: 0; }
+.cp-callgo { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-8); min-height: 52px; width: min(100%, 360px); }
+.cp-page[data-way="call"] :is(.cp-lead, .cp-setup, .cp-flow, .cp-back, .cp-prompt), .cp-page[data-way="own"] .cp-call { display: none; }
+
+.vc { display: flex; flex-direction: column; gap: var(--s-16); }
+.vc:not([data-view="ready"]) { height: min(68dvh, 620px); }
+.vc p, .vc h3 { margin: 0; }
+.vc-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-16); }
+.vc .lvh-dot { margin-inline: var(--s-4); }
+.vc-time { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.vc.quiet .lvh-dot { background: var(--ink-2); }
+.vc-key { display: grid; gap: var(--s-12); }
+.vc-said { flex: 1 1 0; min-height: 96px; display: flex; flex-direction: column; }
+.vc-lines { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.vc-line { font-size: var(--fs-20); line-height: 1.6; }
+.vc-line + .vc-line { margin-top: var(--s-16); }
+.vc-line:not(:last-child) { color: var(--ink-2); }
+.vc-ideas { flex: none; max-height: 45%; overflow-y: auto; padding-top: var(--s-12); border-top: 1px solid var(--line); }
+.vc-ideas h3 { margin: 0; padding-bottom: var(--s-8); display: flex; align-items: center; gap: var(--s-8); font-size: var(--fs-16); font-weight: 600; }
+.vc-bar { display: flex; flex-wrap: wrap; gap: var(--s-12); margin-top: auto; }
+.vc-bar button { flex: 1 1 140px; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-8); min-height: 52px; }
+.cp-way ~ .cp-lead { text-align: center; }
+.vc[data-view="ended"] { height: auto; max-height: min(68dvh, 620px); }
+.vc[data-view="ended"] .vc-said { flex: 0 1 auto; }

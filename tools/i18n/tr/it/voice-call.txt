@@ -1,0 +1,28 @@
+a7e626c6 Tamkeen ascolta e suggerisce risposte, su un altro dispositivo o, su un computer, in una finestra accanto
+8d0e4e52 Scrive quello che dice la tua IA e ti suggerisce cosa dire dopo. La tua IA deve essere su un altro dispositivo o, su un computer, in una finestra accanto.
+4936ed82 Come parlare
+512b672c Parla in Tamkeen
+670d80b3 Usa la mia app di IA
+2846fc31 Parla ad alta voce con un'IA. Le sue parole compaiono mentre parla.
+d7f39160 Avvia una chiamata
+172d8525 Gemini ha rifiutato questa chiave. Potrebbe essere sbagliata o scaduta. Incollane un'altra.
+7d0513fd Con questa chiave non si possono fare chiamate vocali. Incollane un'altra.
+60be27f6 Chiave Gemini per le chiamate
+ac0584ae Chiamate vocali
+9020f3a5 Per parlare con un'IA in Contenuti, sotto Conversazione. Questa chiave si usa solo per le chiamate.
+0e8cfac7 Durata della chiamata
+6b29f87a Per le chiamate serve una chiave Gemini.
+8a1e3f88 Quello che dici viene inviato a Google. A seconda del piano della tua chiave, Google può usarlo per migliorare i suoi prodotti e alcune persone possono esaminarlo.
+078f67b1 Quello che dice l'IA
+d7ab4fe0 Quello che dice l'IA compare qui. Tocca una parola per vedere cosa significa.
+ade00047 Avvia chiamata
+0f097348 Disattiva microfono
+66be99b5 Riaggancia
+6f3cae58 Chiama di nuovo
+9933a465 Chiamata terminata
+8a8b9561 Riconnessione…
+a771fe66 Sta parlando
+6dabf5af Hai il microfono spento
+b8499d46 Chiamata vocale
+7c762297 Questo browser non può fare chiamate vocali. Prova la versione più recente di Chrome, Edge, Safari o Firefox.
+7044c310 Attiva microfono

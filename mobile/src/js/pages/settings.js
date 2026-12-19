@@ -8,6 +8,7 @@ import { api, checkForUpdate, esc, h, on, toast, saveSettings } from "../app.js"
 import { icon } from "../icons.js";
 import { aiSetup } from "../components/aisetup.js";
 import { freeHelpersCard } from "../components/freehelpers.js";
+import { callKeyCard } from "../components/voicecall.js";
 import { dliCard, dliSummary } from "../components/dlicard.js";
 import { teachCard } from "../components/dliteach.js";
 import { adminCard as dliAdminCard } from "../dliwords.js";
@@ -185,7 +186,7 @@ function languages(body) {
 
 function words(body) {
   body.append(h(`<section class="card" id="definer"></section>`));
-  return [aiSetup(body.querySelector("#definer"), { transport }), freeHelpersCard(body)];
+  return [aiSetup(body.querySelector("#definer"), { transport }), freeHelpersCard(body), callKeyCard(body)];
 }
 
 function listening(body) {

@@ -1,0 +1,28 @@
+a7e626c6 Tamkeen escolta i et suggereix respostes, en un altre dispositiu o, en un ordinador, en una finestra al costat
+8d0e4e52 Escriu el que diu la teva IA i et suggereix què dir després. La teva IA ha d'estar en un altre dispositiu o, en un ordinador, en una finestra al costat.
+4936ed82 Com vols parlar
+512b672c Parla a Tamkeen
+670d80b3 Fes servir la meva app d'IA
+2846fc31 Parla en veu alta amb una IA. Les seves paraules apareixen mentre parla.
+d7f39160 Comença una trucada
+172d8525 Gemini ha rebutjat aquesta clau. Pot ser incorrecta o haver caducat. Enganxa'n una altra.
+7d0513fd Amb aquesta clau no es poden fer trucades de veu. Enganxa'n una altra.
+60be27f6 Clau de Gemini per a trucades
+ac0584ae Trucades de veu
+9020f3a5 Per parlar amb una IA a Contingut, dins de Conversa. Aquesta clau només es fa servir per a les trucades.
+0e8cfac7 Durada de la trucada
+6b29f87a Les trucades necessiten una clau de Gemini.
+8a1e3f88 El que dius s'envia a Google. Segons el pla de la teva clau, Google pot fer-ho servir per millorar els seus productes i pot ser que hi hagi persones que ho revisin.
+078f67b1 El que diu la IA
+d7ab4fe0 El que diu la IA apareix aquí. Toca una paraula per veure què vol dir.
+ade00047 Comença la trucada
+0f097348 Silencia
+66be99b5 Penja
+6f3cae58 Torna a trucar
+9933a465 Trucada finalitzada
+8a8b9561 S'està tornant a connectar…
+a771fe66 Parlant
+6dabf5af Estàs silenciat
+b8499d46 Trucada de veu
+7c762297 Aquest navegador no pot fer trucades de veu. Prova la versió més nova de Chrome, Edge, Safari o Firefox.
+7044c310 Activa el micròfon

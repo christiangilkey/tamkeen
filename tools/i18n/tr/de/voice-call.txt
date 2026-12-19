@@ -1,0 +1,28 @@
+a7e626c6 Tamkeen hört zu und schlägt Antworten vor, auf einem anderen Gerät oder am Computer in einem Fenster daneben
+8d0e4e52 Er schreibt mit, was deine KI sagt, und schlägt vor, was du als Nächstes sagen kannst. Deine KI muss auf einem anderen Gerät laufen oder am Computer in einem Fenster daneben.
+4936ed82 So sprichst du
+512b672c In Tamkeen sprechen
+670d80b3 Meine eigene KI-App nutzen
+2846fc31 Sprich laut mit einer KI. Ihre Worte erscheinen, während sie spricht.
+d7f39160 Anruf starten
+172d8525 Gemini hat diesen Schlüssel abgelehnt. Er ist vielleicht falsch oder abgelaufen. Füge einen anderen ein.
+7d0513fd Mit diesem Schlüssel sind keine Sprachanrufe möglich. Füge einen anderen ein.
+60be27f6 Gemini-Schlüssel für Anrufe
+ac0584ae Sprachanrufe
+9020f3a5 Zum Sprechen mit einer KI unter Inhalte, im Bereich Gespräch. Dieser Schlüssel wird nur für Anrufe verwendet.
+0e8cfac7 Dauer des Anrufs
+6b29f87a Für Anrufe brauchst du einen Gemini-Schlüssel.
+8a1e3f88 Was du sagst, geht an Google. Je nach Tarif deines Schlüssels kann Google es nutzen, um seine Produkte zu verbessern, und Menschen dort können es prüfen.
+078f67b1 Was die KI sagt
+d7ab4fe0 Was die KI sagt, erscheint hier. Tippe auf ein Wort, um zu sehen, was es bedeutet.
+ade00047 Anruf starten
+0f097348 Stumm
+66be99b5 Auflegen
+6f3cae58 Noch mal anrufen
+9933a465 Anruf beendet
+8a8b9561 Verbindung wird wiederhergestellt…
+a771fe66 Spricht
+6dabf5af Du bist stumm
+b8499d46 Sprachanruf
+7c762297 Dieser Browser kann keine Sprachanrufe. Versuch es mit dem neuesten Chrome, Edge, Safari oder Firefox.
+7044c310 Stumm aus
