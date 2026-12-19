@@ -8,36 +8,40 @@
 // and YouTube asks it for most videos. Asking again as another kind of YouTube app, or from the Tamkeen browser
 // extension (YouTube refuses requests marked as coming from an extension, and its caption files then need YouTube's
 // "proof of origin" token, made by its anti-bot code), would all be getting around that check, so Tamkeen doesn't.
-// What is allowed: Google's Gemini watching the video from its link (Google offers that to anyone with a key), or the
-// installed Tamkeen app, which asks YouTube from the learner's own connection like YouTube's own apps do.
+// What is allowed: YouTube's own embedded player, which shows the video with YouTube's captions (it asks from the
+// learner's own browser); the learner copying YouTube's transcript from its page; Google's Gemini watching the video
+// from its link (Google offers that to anyone with a key); or the installed Tamkeen app, which asks YouTube from the learner's own connection like YouTube's own apps do.
 
 /**
  * The popup's words and buttons. `web`: the web app (else an installed app, whose own connection was asked);
  * `hasKey`: a Gemini key is set; `seconds`: the video's length when known (0 unknown); `maxSeconds`: the longest
- * video Gemini captions in one go (ytgemini.js MAX_SECONDS).
- * `primary`: "gemini" (make captions with the key), "key" (add a Gemini key first), "app" (get the Tamkeen app) or
- * "paste" (copy YouTube's own transcript and paste it, ytpaste.js); `secondary`: "app", "gemini" or null. `long`: too
- * long for Gemini.
- * Prototype yt_paste (the owner, 2026-12-09; most learners use the web app, on phones or on locked-down computers that
- * allow no downloads): `paste` (the web app on a computer) puts pasting first, with Gemini second for a learner with a
- * key; `phone` (the web app on a phone, where YouTube's transcript can't be copied) keeps the message short.
+ * video Gemini captions in one go (ytgemini.js MAX_SECONDS); `paste`: pasting YouTube's own transcript is possible
+ * (the web app on a computer, ytpaste.js).
+ * `primary`, the one main button: "watch" (the video in YouTube's own player inside Tamkeen, with YouTube's own
+ * captions), "paste", "gemini" (make captions with the key), "key" (an installed app: add a Gemini key first) or null.
+ * `others`: the quieter buttons, in order ("watch", "app": get the Tamkeen app, "gemini"). `long`: too long for Gemini.
+ * The web app (2026-12-19): the refusal isn't about this one video but about the go-between's address
+ * (measured that day: 4 of 6 videos refused, all 18 the week before), so the words never say to try another one, the
+ * main button is something that works at once, and nobody is sent off to get an AI key (Gemini shows only to a learner
+ * who has one already).
  */
-export function blockedOffer({ web = false, hasKey = false, seconds = 0, maxSeconds = 3600, paste = false, phone = false } = {}) {
+export function blockedOffer({ web = false, hasKey = false, seconds = 0, maxSeconds = 3600, paste = false } = {}) {
   const long = Number(seconds) > maxSeconds;
-  const title = web ? "YouTube won't share these captions with the web app" : "YouTube won't share these captions right now";
-  if (web && paste) {
-    const text = "YouTube asks the web app's online helper to prove it's a person, and Tamkeen doesn't try to get around that. The same captions are on YouTube's own page: copy them there and paste them here.";
-    return { title, text, long, primary: "paste", secondary: hasKey && !long ? "gemini" : null };
+  const gemini = hasKey && !long ? ["gemini"] : [];
+  if (web) {
+    const title = "YouTube isn't sharing captions with the web app right now";
+    if (paste) {
+      const text = "Most videos may say the same for now, and Tamkeen doesn't try to get around it. The same captions are on YouTube's own page: copy them there and paste them here.";
+      return { title, text, more: "", long, primary: "paste", others: ["watch", ...gemini] };
+    }
+    return { title, long, primary: "watch", others: ["app", ...gemini],
+      text: "Most videos may say the same for now. You can still watch this one here, with YouTube's own captions, but you can't tap the words.",
+      more: "The free Tamkeen app can usually open these videos with words you can tap." };
   }
-  if (web && phone) {
-    // (the title already says what happened: the words only say what to do)
-    const text = "This happens with some videos. Try another one, or have Google's Gemini write the captions.";
-    if (long) return { title, text, long, primary: "app", secondary: null };
-    return { title, text, long, primary: hasKey ? "gemini" : "key", secondary: "app" };
-  }
-  const text = web
-    ? "YouTube asks the web app's online helper to prove it's a person before it shares a video's captions, and the helper can't. Tamkeen doesn't try to get around that. Google's Gemini can watch the video itself and write the captions, or the Tamkeen app can read them from your own connection."
-    : "YouTube asked this connection to prove it's a person before it shares this video's captions. That usually passes after a while. Google's Gemini can watch the video itself and write the captions now.";
-  if (long) return { title, text, long, primary: web ? "app" : null, secondary: null };
-  return { title, text, long, primary: hasKey ? "gemini" : "key", secondary: web ? "app" : null };
+  const text = "YouTube asked this connection to prove it's a person before it shares this video's captions. That usually passes after a while. Google's Gemini can watch the video itself and write the captions now.";
+  return { title: "YouTube won't share these captions right now", text, more: "", long, primary: long ? null : hasKey ? "gemini" : "key", others: [] };
 }
+
+/** The quiet line over the web app's list of videos once YouTube has refused one (mobile/src/js/web-youtube.js), so
+ *  nobody taps through the whole list to find out. */
+export const REFUSED_LINE = "YouTube isn't sharing captions with the web app right now, so most of these videos may not open with words you can tap. You can still watch them here.";

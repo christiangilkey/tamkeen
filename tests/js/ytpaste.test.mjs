@@ -175,17 +175,17 @@ test("what can't make a lesson says why", () => {
 });
 
 test("the offer in the web app: pasting first on a computer, a short message on a phone", () => {
-  const pick = (o) => ({ primary: o.primary, secondary: o.secondary });
-  assert.deepEqual(pick(blockedOffer({ web: true, paste: true, hasKey: false, seconds: 600 })), { primary: "paste", secondary: null });
-  assert.deepEqual(pick(blockedOffer({ web: true, paste: true, hasKey: true, seconds: 600 })), { primary: "paste", secondary: "gemini" });
+  const pick = (o) => ({ primary: o.primary, others: o.others });
+  assert.deepEqual(pick(blockedOffer({ web: true, paste: true, hasKey: false, seconds: 600 })), { primary: "paste", others: ["watch"] });
+  assert.deepEqual(pick(blockedOffer({ web: true, paste: true, hasKey: true, seconds: 600 })), { primary: "paste", others: ["watch", "gemini"] });
   // Pasting has no length limit; Gemini's hour still holds.
-  assert.deepEqual(pick(blockedOffer({ web: true, paste: true, hasKey: true, seconds: 7200, maxSeconds: 3600 })), { primary: "paste", secondary: null });
+  assert.deepEqual(pick(blockedOffer({ web: true, paste: true, hasKey: true, seconds: 7200, maxSeconds: 3600 })), { primary: "paste", others: ["watch"] });
   assert.match(blockedOffer({ web: true, paste: true }).text, /paste them here/);
   assert.match(blockedOffer({ web: true, paste: true }).text, /doesn't try to get around/);
-  const phone = blockedOffer({ web: true, phone: true, hasKey: false, seconds: 600 });
-  assert.ok(phone.text.length < blockedOffer({ web: true }).text.length, "shorter than before");
+  const phone = blockedOffer({ web: true, hasKey: false, seconds: 600 });
+  assert.ok(phone.text.length < 140, "a short message");
   assert.doesNotMatch(phone.text, /paste|transcript/i, "no pasting on a phone");
-  // An installed app ignores both.
+  // An installed app ignores it.
   assert.equal(blockedOffer({ web: false, paste: true, hasKey: true }).primary, "gemini");
 });
 

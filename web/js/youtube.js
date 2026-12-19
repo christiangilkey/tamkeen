@@ -40,7 +40,7 @@ export async function libraryVideo(id) {
  * the offer shows (to clear the way to it, e.g. close the phone's in-app browser). Turned down, it
  * throws an Error with `quiet: true`: the learner chose that, so there is nothing to tell them.
  * When YouTube asks "confirm you're not a bot" (code "blocked": the web app's go-between server, above all) the same
- * offer says so, with the Tamkeen app as the other way in the web app (ytblocked.js). `opts.video`: what the caller
+ * offer says so, with the video in YouTube's own player as the way in the web app (ytblocked.js). `opts.video`: what the caller
  * already knows of the video ({title, channel, duration}, e.g. from a list of videos), for that offer. */
 export async function importVideo(link, opts = {}) {
   const id = videoId(link);
@@ -68,7 +68,7 @@ export async function importVideo(link, opts = {}) {
     const paste = blocked && web && !phone && feature("yt_paste")
       ? async (video, lines) => pasteCaptions(video.title ? video : { ...video, ...(await nameOf(video.videoId)) }, lines) : null;
     const ep = await offerGeminiCaptions(e.video, { hasKey: !!aiKey("gemini"), make,
-      reason: blocked ? "blocked" : "", web, paste, phone: phone && feature("yt_paste") });
+      reason: blocked ? "blocked" : "", web, paste });
     if (ep) return ep;
     const quiet = new Error("");
     quiet.quiet = true;

@@ -12,6 +12,7 @@ import { LANGUAGE_CODES, langInfo } from "./languages.js";
 import { webFetch } from "./native.js";
 import { lib, settings } from "./store.js";
 import { checkCaptions } from "./ytcaptions.js";
+import { REFUSED_LINE } from "./ytblocked.js";
 import { seconds as lengthSeconds } from "./ytgemini.js";
 import { DUB_TEXT, captionChecker, tagText } from "./ytcaptiontag.js";
 import { t } from "./i18n.js";
@@ -166,6 +167,10 @@ async function fetchMore(address, pageSet, next) {
 
 const SITE = "https://m.youtube.com";
 
+// Whether YouTube refused the last video tapped (its "are you a bot" question to the go-between, ytblocked.js): the
+// list then says so over its videos, until one opens again. Kept while the app is open.
+let refused = false;
+
 /** The page: `#/youtube` (popular videos for the language), `?topic=` one of youtube-home.js's
  *  TOPICS (the Library's YouTube menu opens here), `?q=` a search, `?u=` a YouTube address. */
 export async function render(view, { query }) {
@@ -190,6 +195,7 @@ export async function render(view, { query }) {
       <input type="checkbox" class="web-yt-handmade"${handmade ? " checked" : ""}> Only videos with handmade subtitles</label>
     <p class="small muted" style="margin:var(--s-8) 0 0">${q ? "" : given ? "This channel's videos." : topic.key === "popular" ? "Popular this week."
       : (topic.within || TOPIC_WITHIN[lang]) === THIS_YEAR ? "Most watched this year." : "Most watched this month."} Tap a video to watch it with its captions as words you can tap. It needs captions.</p>
+    <p class="web-yt-refused" role="status" style="margin:var(--s-8) 0 0"${refused ? "" : " hidden"}>${t(REFUSED_LINE)}</p>
     <div class="web-yt-list stack"><p class="muted">Loading videos…</p></div>
   </div>`;
   view.querySelectorAll(".web-yt-topics button").forEach((b) => {
@@ -241,10 +247,18 @@ export async function render(view, { query }) {
       const done = () => { if (busy && busy.remove) busy.remove(); };
       try {
         const { watchVideo } = await import("./youtube.js");
+        let again = false;
         // (what the list knows of the video goes along: if YouTube asks the go-between "are you a bot", the popup that
         // offers Gemini instead (youtube.js importVideo, ytblocked.js) can give its length and cost, and keep its name)
-        await watchVideo(v.id, null, { video: { title: v.title, channel: v.channel, duration: lengthSeconds(v.length) }, beforeOffer: done });
+        await watchVideo(v.id, null, { video: { title: v.title, channel: v.channel, duration: lengthSeconds(v.length) },
+          beforeOffer: (e) => {
+            done();
+            if (!e || e.code !== "blocked") return;
+            refused = again = true;
+            view.querySelector(".web-yt-refused")?.removeAttribute("hidden");
+          } });
         done();
+        if (!again) refused = false; // (pasted or made by Gemini after a refusal: YouTube itself still said no)
       } catch (e) {
         done();
         // (turned down in that popup: quiet; with no popup possible, the plain words of ytcaptions.js BLOCKED_TEXT)

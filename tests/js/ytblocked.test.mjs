@@ -1,12 +1,12 @@
 // Run with: node --test tests/js/
 // YouTube's "Sign in to confirm you're not a bot" (the web app's go-between server gets it for most videos): the
-// refusal is named plainly, never got around, and the learner is offered what is allowed instead (ytblocked.js):
-// Google's Gemini writing the captions from the video's link, or the Tamkeen app.
+// refusal is named plainly, never got around, and the learner is offered what works instead (ytblocked.js): in the
+// web app the video in YouTube's own player, or the Tamkeen app; Google's Gemini with the learner's own key.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { BLOCKED_TEXT, CLIENTS, CaptionError, fetchCaptions, oembedFacts } from "../../web/js/ytcaptions.js";
-import { blockedOffer } from "../../web/js/ytblocked.js";
+import { blockedOffer, REFUSED_LINE } from "../../web/js/ytblocked.js";
 import { MAX_SECONDS } from "../../web/js/ytgemini.js";
 
 const BOT = { playabilityStatus: { status: "LOGIN_REQUIRED", reason: "Sign in to confirm you’re not a bot" } };
@@ -37,10 +37,10 @@ test("the words no longer blame music, and say what happened", () => {
   assert.match(BLOCKED_TEXT, /prove it's a person/);
   for (const web of [true, false]) {
     const o = blockedOffer({ web, hasKey: true, seconds: 600 });
-    assert.doesNotMatch(o.title + o.text, /music/i);
-    assert.match(o.text, /Gemini/);
+    assert.doesNotMatch(o.title + o.text + o.more, /music/i);
+    assert.doesNotMatch(o.title + o.text + o.more, /another (video|one)/i, "others are refused as well: never send people on to the next");
   }
-  assert.match(blockedOffer({ web: true }).text, /doesn't try to get around/, "the web app says Tamkeen respects the check");
+  assert.match(blockedOffer({ web: true, paste: true }).text, /doesn't try to get around/, "the web app says Tamkeen respects the check");
 });
 
 test("another refusal (an age check, a private video) is not taken for the bot check", async () => {
@@ -48,19 +48,42 @@ test("another refusal (an age check, a private video) is not taken for the bot c
   await assert.rejects(fetchCaptions("lo3KyF50IGE", opts(age)), (e) => e.code === "unavailable" && !e.video);
 });
 
-test("the offer: Gemini first, the app as the other way in the web app", () => {
-  assert.deepEqual(pick(blockedOffer({ web: true, hasKey: true, seconds: 600 })), { primary: "gemini", secondary: "app", long: false });
-  assert.deepEqual(pick(blockedOffer({ web: true, hasKey: false, seconds: 600 })), { primary: "key", secondary: "app", long: false });
-  // An installed app was asked from the learner's own connection: no "Get the app" there.
-  assert.deepEqual(pick(blockedOffer({ web: false, hasKey: true, seconds: 600 })), { primary: "gemini", secondary: null, long: false });
-  assert.deepEqual(pick(blockedOffer({ web: false, hasKey: false })), { primary: "key", secondary: null, long: false });
-  // Too long for Gemini: the web app sends the learner to the app; an installed app has nothing to offer.
-  assert.deepEqual(pick(blockedOffer({ web: true, hasKey: true, seconds: MAX_SECONDS + 1, maxSeconds: MAX_SECONDS })), { primary: "app", secondary: null, long: true });
-  assert.deepEqual(pick(blockedOffer({ web: false, hasKey: true, seconds: MAX_SECONDS + 1, maxSeconds: MAX_SECONDS })), { primary: null, secondary: null, long: true });
+test("the offer in the web app: the video here first, then the app; Gemini only for a learner with a key", () => {
+  assert.deepEqual(pick(blockedOffer({ web: true, hasKey: false, seconds: 600 })), { primary: "watch", others: ["app"], long: false });
+  assert.deepEqual(pick(blockedOffer({ web: true, hasKey: true, seconds: 600 })), { primary: "watch", others: ["app", "gemini"], long: false });
+  // Too long for Gemini: watching has no such limit.
+  assert.deepEqual(pick(blockedOffer({ web: true, hasKey: true, seconds: MAX_SECONDS + 1, maxSeconds: MAX_SECONDS })), { primary: "watch", others: ["app"], long: true });
+  // Nobody is sent off for an AI key, and the words say what watching here can't do.
+  const o = blockedOffer({ web: true, seconds: 600 });
+  assert.doesNotMatch(o.title + o.text + o.more, /key|Gemini/);
+  assert.match(o.text, /can't tap the words/);
+  assert.match(o.title + o.text, /right now|for now/);
   // A length YouTube didn't give (0) is not "too long".
   assert.equal(blockedOffer({ web: true, hasKey: true, seconds: 0 }).long, false);
 });
-const pick = ({ primary, secondary, long }) => ({ primary, secondary, long });
+test("the offer in an installed app is as it was (it was asked from the learner's own connection)", () => {
+  assert.deepEqual(pick(blockedOffer({ web: false, hasKey: true, seconds: 600 })), { primary: "gemini", others: [], long: false });
+  assert.deepEqual(pick(blockedOffer({ web: false, hasKey: false })), { primary: "key", others: [], long: false });
+  assert.deepEqual(pick(blockedOffer({ web: false, hasKey: true, seconds: MAX_SECONDS + 1, maxSeconds: MAX_SECONDS })), { primary: null, others: [], long: true });
+  assert.match(blockedOffer({ web: false, hasKey: true, seconds: 600 }).text, /Gemini/);
+});
+const pick = ({ primary, others, long }) => ({ primary, others, long });
+
+test("after one refusal the list says so above the videos, and stops when one opens", () => {
+  const page = readFileSync(new URL("../../mobile/src/js/web-youtube.js", import.meta.url), "utf8");
+  assert.match(page, /REFUSED_LINE/);
+  assert.match(page, /refused = again = true/);
+  assert.match(page, /refused = false/);
+  assert.doesNotMatch(REFUSED_LINE, /try another/i);
+  assert.match(REFUSED_LINE, /still watch them here/);
+});
+
+test("watching here uses YouTube's own player, let go of when the popup closes", () => {
+  const popup = readFileSync(new URL("../../web/js/components/geminicaptions.js", import.meta.url), "utf8");
+  assert.match(popup, /createYouTubeMedia\(/);
+  assert.match(popup, /stop = \(\) => media\.dispose\(\)/);
+  assert.match(popup, /onClose: \(\) => \{ stop\(\);/);
+});
 
 test("a blocked video's name comes from YouTube's oEmbed address, read safely", async () => {
   const seen = [];
