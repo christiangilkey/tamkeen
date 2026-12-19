@@ -63,7 +63,7 @@ export const RAID_BOSSES = {
 export const RAID_TURNS = ["forgetting", "marid", "ifrit", "silat", "nasnas"];
 /** Whose turn can come: the approved bosses (`ready`) that have versions of their own (raidvariants.js LOOKS). The
  * owner, 2026-12-19: "I never want to see like a normal boss", so one without versions stays out until they are drawn
- * (The Forgetting, until then). */
+ * (The Forgetting's came the same day). */
 export const raidTurns = () => RAID_TURNS.filter((id) => RAID_BOSSES[id] && RAID_BOSSES[id].ready && versionsOf(id).length);
 const mod = (a, n) => ((a % n) + n) % n;
 /** The raid boss for the week of `date`. */

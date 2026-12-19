@@ -43,7 +43,7 @@ test("raid-only things are new: no Adventure guardian's move, colour or picture 
     assert.ok(RAID_BOSSES[boss] && BOSS_LOOK[boss], boss);
     for (const look of Object.keys(V.LOOKS[boss])) {
       assert.ok(V.lookColours(boss, look), `${boss}/${look} has its own colours, under a new key`);
-      for (const [from, to] of Object.entries(V.LOOKS[boss][look].swap)) assert.match(from + to, /^#[0-9a-f]{6}#[0-9a-f]{6}$/);
+      for (const [from, to] of Object.entries(V.LOOKS[boss][look].swap || {})) assert.match(from + to, /^#[0-9a-f]{6}#[0-9a-f]{6}$/);
     }
   }
   assert.equal(V.lookColours("marid", "base"), null, "today's colours are BOSS_LOOK's, unchanged");

@@ -17,9 +17,9 @@ test("The Forgetting and the four mythology bosses kept take turns, each with fo
   assert.deepEqual([R.RAID_BOSSES.marid.element, R.RAID_BOSSES.ifrit.element], ["spark", "ember"], "the Word Jar's and the Snuffer's elements (picture 47)");
   assert.equal(R.RAID_BOSSES.forgetting.element, "dusk", "always dusk (the owner's pick)");
   assert.deepEqual([...R.RAID_BOSSES.forgetting.moves, R.RAID_BOSSES.forgetting.rage], ["babble_wave", "garble_rain", "fog_bank", "oblivion"]);
-  const turns = R.raidTurns(); // (The Forgetting has no turn until it has versions of its own: the owner, 2026-12-19)
-  assert.deepEqual(turns, R.RAID_TURNS.filter((id) => versionsOf(id).length));
-  assert.ok(turns.length >= 4);
+  const turns = R.raidTurns(); // (only bosses with versions of their own: the owner, 2026-12-19)
+  assert.deepEqual(turns, R.RAID_TURNS, "all five have them, The Forgetting too");
+  for (const id of turns) assert.equal(versionsOf(id).length, 3, id);
   { // one a week in turn
     const n = turns.length;
     const seen = Array.from({ length: n + 1 }, (_, k) => R.raidBossFor(new Date(Date.UTC(2027, 0, 4 + 7 * k))));

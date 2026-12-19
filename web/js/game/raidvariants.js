@@ -33,8 +33,14 @@ export const CALM_SHARE = 1 / 6;
  * only. The drawings are the asset chat's: game-art/boss/<id>/<look>/{idle,attack,hit,faint}.png, the same frames as
  * the normal ones. A boss with none here has no turn as a raid boss (raid.js raidTurns), so add a version only once its
  * four pictures are in. `swap`: the colour changes shown to the owner (picture 1-4), the
- * brief for the drawings. */
+ * brief for the drawings (a few beaten pictures are recoloured further). The Forgetting's three have drawing of their
+ * own (spikes, flames, coins; his picks, 2026-12-19), so no `swap` makes them. */
 export const LOOKS = {
+  forgetting: {
+    whiteout: { name: "Whiteout" },
+    burningpages: { name: "Burning pages" },
+    stolengold: { name: "Stolen gold" },
+  },
   marid: {
     thunderhead: { name: "Thunderhead", swap: { "#323353": "#3e3546", "#484a77": "#625565", "#4d65b4": "#7f708a", "#4d9be6": "#9babb2", "#8fd3ff": "#c7dcd0", "#0b8a8f": "#f79617", "#0eaf9b": "#f9c22b" } },
     seaglass: { name: "Sea-glass", swap: { "#323353": "#0b5e65", "#484a77": "#0b8a8f", "#4d65b4": "#0eaf9b", "#4d9be6": "#30e1b9", "#8fd3ff": "#8ff8e2", "#0b8a8f": "#4d65b4", "#0eaf9b": "#4d9be6" } },
@@ -59,6 +65,7 @@ export const LOOKS = {
 /** Each version's own warning colours on the ground (a new key per version: raid.js BOSS_LOOK stays Adventure's too),
  * and the colour its attacks' effects are washed in (decision 7 B). Resurrect 64. */
 export const LOOK_COLOURS = {
+  "forgetting/whiteout": { fill: "#4d65b4", hi: "#ffffff" }, "forgetting/burningpages": { fill: "#b33831", hi: "#f9c22b" }, "forgetting/stolengold": { fill: "#831c5d", hi: "#fbff86" },
   "marid/thunderhead": { fill: "#625565", hi: "#f9c22b" }, "marid/seaglass": { fill: "#0b5e65", hi: "#30e1b9" }, "marid/nightbottle": { fill: "#6b3e75", hi: "#eaaded" },
   "ifrit/blueflame": { fill: "#323353", hi: "#4d9be6" }, "ifrit/ghostflame": { fill: "#165a4c", hi: "#91db69" }, "ifrit/whitehot": { fill: "#9e4539", hi: "#fbff86" },
   "silat/autumn": { fill: "#6e2727", hi: "#e6904e" }, "silat/moonlit": { fill: "#323353", hi: "#c7dcd0" }, "silat/rosethorn": { fill: "#753c54", hi: "#ed8099" },
