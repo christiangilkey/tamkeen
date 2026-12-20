@@ -169,7 +169,7 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
       m.body.innerHTML = `<p class="fix-text"></p>
         <ol class="paste-steps">
           <li>On <a class="paste-open" target="_blank" rel="noopener noreferrer">YouTube</a>, click <b>...more</b> under the video, then <b>Show transcript</b>.</li>
-          <li>Press <b>${key}A</b>, then <b>${key}C</b>.</li>
+          <li>Press <b>${key}A</b>, then <b>${key}C</b>.<br><span class="muted">It copies the whole page. That's fine: Tamkeen keeps only the transcript.</span></li>
           <li>Come back here and press <b>${key}V</b>.</li>
         </ol>
         <p class="paste-sum" aria-live="polite"></p>

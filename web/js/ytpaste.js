@@ -18,6 +18,12 @@
 // one, so when any line has one, only those lines are kept. A whole page copied with the transcript closed has no such
 // lines and its times don't follow one another: "closed". Text with no times at all (from somewhere else) is spread
 // over the video's length.
+//
+// The label's wording follows the language YouTube's page is in, and not every language writes "1 minute, 1 second":
+// Spanish joins with "y", French with "et", and Arabic has words without numbers ("دقيقة وثانية", "دقيقتان و5 ثوان").
+// Until 2026-12-19 those weren't known as labels, so a page in Arabic, Spanish or French kept only the lines of the
+// first minute or so (13 of 335 in one Arabic video). Now the copy's HTML is read by the transcript's own tags
+// (panelRows), whatever the language; the wording only matters when the copy carries plain text alone.
 
 import { spread } from "./ytcaptions.js";
 import { detectLanguage } from "./languages.js";
@@ -43,6 +49,8 @@ const TIME = /^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})$/;
 const TIME_FIRST = /^((?:\d{1,2}:)?\d{1,2}:\d{2})\s+(\S.*)$/;
 // (the time with its spoken label straight after it, as plain text copies the panel: "0:2727 secondsGood morning.")
 const TIME_GLUED = /^((?:\d{1,2}:)?\d{1,2}:\d{2})(\d.*)$/;
+// (the same with an Arabic label, which may start without a number: "1:01دقيقة وثانيةصباح الخير")
+const TIME_ARABIC = /^((?:\d{1,2}:)?\d{1,2}:\d{2})(\d*\s*(?:ساع|دقي|دقا|ثان|ثوا).*)$/;
 /** The most HTML read from one paste (an hour's page copies as about 1.6 MB of it). */
 export const MAX_HTML = 12000000;
 // The panel's own words, and YouTube's chapter titles (in English; another language's chapter title stays as a line).
@@ -63,11 +71,27 @@ export function timeOf(text) {
 /** Is `line` the label screen readers get for the time `stamp` ("1:01" → "1 minute, 1 second", in any language)?
  * Only numbers and words, and its numbers are the time's own (without the leading zeros: "0:00" → "0 seconds"). */
 function isTimeLabel(line, stamp) {
-  if (!/^(\d+\s*[\p{L}\p{M}.]+[\s,،、]*){1,3}$/u.test(line)) return false;
+  const arabic = arabicLabel(stamp).exec(line);
+  if (arabic && arabic[0] === line) return true;
+  // (the numbers may be joined by a short word: "1 minuto y 1 segundo", "1 minute et 1 seconde")
+  if (!/^(\d+\s*[\p{L}\p{M}.]+[\s,،、]*(\p{L}{1,3}\s+)?){1,3}$/u.test(line)) return false;
   const said = (line.match(/\d+/g) || []).map(Number);
   const parts = stamp.split(":").map(Number);
   const wanted = parts.filter((n) => n !== 0);
   return said.join(",") === (wanted.length ? wanted : [0]).join(",");
+}
+
+/** The Arabic label of the time `stamp`, at the start of a text: one and two of something are said without a number
+ * ("1:01" → "دقيقة وثانية", "2:05" → "دقيقتان و5 ثوان"). */
+function arabicLabel(stamp) {
+  const parts = stamp.split(":").map(Number);
+  while (parts.length < 3) parts.unshift(0);
+  const units = [["ساعة", "ساعتان", "ساعات"], ["دقيقة", "دقيقتان", "دقائق"], ["ثانية", "ثانيتان", "ثوان"]];
+  const said = parts.map((n, i) => {
+    const [one, two, few] = units[i];
+    return !n ? "" : n === 1 ? `(?:1\\s*)?${one}` : n === 2 ? `(?:${two}|2\\s*${few})` : `${n}\\s*(?:${few}|${one})`;
+  }).filter(Boolean);
+  return new RegExp(`^(?:${said.join("\\s+و\\s*") || "0\\s*ثانية"})`, "u");
 }
 
 /** The numbers a time's spoken label says, in order ("1:01" → [1, 1], "1:00" → [1], "0:00" → [0]), and which part
@@ -93,7 +117,7 @@ function gluedLabel(rest, stamp) {
     if (!n) return null;
     s = s.slice(n[0].length);
     if (i < said.length - 1) {
-      const unit = /^([^\d,،、]{1,24}?)\s*[,،、]\s*/u.exec(s);
+      const unit = /^([^\d,،、]{1,24}?)\s*(?:[,،、]|\s\p{L}{1,3})?\s*(?=\d)/u.exec(s);
       if (!unit) return null;
       mids.push(unit[1].trim());
       s = s.slice(unit[0].length);
@@ -188,6 +212,13 @@ function pieces(text) {
     }
     if (label && isTimeLabel(row, stamp)) { label = false; open.labelled = true; continue; }
     label = false;
+    const inArabic = TIME_ARABIC.exec(row);
+    const said = inArabic && Number.isFinite(timeOf(inArabic[1])) ? arabicLabel(inArabic[1]).exec(inArabic[2]) : null;
+    if (said) { // "1:01دقيقة وثانيةصباح الخير" (the same, from YouTube in Arabic)
+      open = { start: timeOf(inArabic[1]), text: tidy(inArabic[2].slice(said[0].length)), more: [], labelled: true };
+      out.push(open);
+      continue;
+    }
     const together = TIME_GLUED.exec(row);
     const split = together && Number.isFinite(timeOf(together[1])) ? gluedLabel(together[2], together[1]) : null;
     if (split) { // "0:2727 secondsGood morning." (YouTube's panel copied as plain text)
@@ -249,6 +280,27 @@ function pieces(text) {
   return { list: out.map((p) => ({ start: NaN, text: [p.text, ...p.more].filter(Boolean).join(" ") })).filter((p) => p.text), closed: false };
 }
 
+/** The transcript's lines in a copied YouTube page's HTML, by the tags YouTube gives them: [{start, text}], in any
+ * language of the page. [] when it has none (the transcript was closed, or YouTube renamed them: then the rows are
+ * read by their spoken labels, pieces). Checked on youtube.com, 2026-12-19: <transcript-segment-view-model> holds the
+ * time, the screen readers' label (class "...TimestampA11yLabel") and the words; older pages had
+ * <ytd-transcript-segment-renderer>, without the label. */
+function panelRows(html) {
+  const out = [];
+  const line = /<(transcript-segment-view-model|ytd-transcript-segment-renderer)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi;
+  for (const [, , inner] of String(html || "").slice(0, MAX_HTML).matchAll(line)) {
+    const rows = htmlRows(inner.replace(/<(\w+)\b[^>]*class="[^"]*A11yLabel[^"]*"[^>]*>[^<]*<\/\1\s*>/gi, " "))
+      .split("\n").map((r) => r.trim()).filter(Boolean);
+    const at = rows.findIndex((r) => Number.isFinite(timeOf(r)));
+    if (at < 0) continue;
+    const words = rows.slice(at + 1);
+    if (words.length && isTimeLabel(words[0], rows[at])) words.shift();
+    const text = tidy(words.join(" "));
+    if (text) out.push({ start: timeOf(rows[at]), text });
+  }
+  return out;
+}
+
 /** What a copy carried as HTML → plain rows, each element's text on its own row (so a line's time, its spoken label
  * and its words come apart), text inside a line (links, bold) kept together. Pure: no page needed. */
 export function htmlRows(html) {
@@ -297,7 +349,8 @@ function phrases(texts) {
  * first: its rows keep each line's time, label and words apart).
  */
 export function transcriptLines(text, { duration = 0, study = "ar", html = "" } = {}) {
-  let read = html ? pieces(htmlRows(html)) : null;
+  const panel = html ? panelRows(html) : [];
+  let read = panel.length ? { list: panel, closed: false, labelled: true } : html ? pieces(htmlRows(html)) : null;
   if (read && !read.labelled && /watch\?v=|[?&]v=[\w-]{11}/.test(String(html).slice(0, MAX_HTML))) {
     // (a YouTube page, and none of its lines has a spoken label: the transcript wasn't open. Its description's own
     // chapter times would otherwise pass for a short transcript.)

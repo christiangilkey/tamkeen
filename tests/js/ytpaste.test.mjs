@@ -94,6 +94,37 @@ test("labels run together with the words: the unit word is learnt from the paste
   assert.deepEqual(r.lines.map((l) => l.text), words);
 });
 
+test("YouTube's page in Arabic, Spanish or French: every line is kept, not only the first minute's", () => {
+  // The labels as a real Ctrl+A, Ctrl+C gave them on 2026-12-19: Arabic says one and two without a number and joins
+  // with "و", Spanish joins with "y", French with "et" (13 of 335 lines were kept before this).
+  const pages = {
+    ar: [["0:00", "0 ثانية"], ["0:07", "7 ثوان"], ["0:14", "14 ثانية"], ["1:00", "دقيقة"], ["1:01", "دقيقة وثانية"],
+      ["1:09", "دقيقة و9 ثوان"], ["1:17", "دقيقة و17 ثانية"], ["2:05", "دقيقتان و5 ثوان"], ["3:02", "3 دقائق وثانيتان"],
+      ["10:01", "10 دقائق وثانية"], ["18:00", "18 دقيقة"], ["36:17", "36 دقيقة و17 ثانية"], ["1:02:03", "ساعة ودقيقتان و3 ثوان"]],
+    es: [["0:07", "7 segundos"], ["0:13", "13 segundos"], ["0:21", "21 segundos"], ["1:01", "1 minuto y 1 segundo"],
+      ["1:13", "1 minuto y 13 segundos"], ["2:07", "2 minutos y 7 segundos"], ["14:57", "14 minutos y 57 segundos"]],
+    fr: [["0:07", "7@secondes"], ["0:13", "13@secondes"], ["0:21", "21@secondes"], ["1:01", "1 minute et 1@seconde"],
+      ["1:13", "1 minute et 13@secondes"], ["3:00", "3 minutes"], ["4:07", "4 minutes et 7@secondes"]]
+      .map(([t, label]) => [t, label.replace("@", String.fromCharCode(160))]),
+  };
+  const words = { ar: "ما قصر الكرفان اليوم", es: "Este programa es para ustedes", fr: "Merci beaucoup pour cette journée" };
+  for (const [lang, rows] of Object.entries(pages)) {
+    const want = rows.map(([t]) => [timeOf(t), words[lang]]);
+    const after = ["Universidad Stanford", "52:15", "كيف يعيش المسلمون"];
+    const got = (text, html = "") => transcriptLines(text, { duration: 7200, study: lang, html }).lines.map((l) => [l.start, l.text]);
+    assert.deepEqual(got([...rows.map(([t, label]) => `${t}${label}${words[lang]}`), ...after].join("\n")), want, `${lang}, text`);
+    assert.deepEqual(got(rows.flatMap(([t, label]) => [t, label, words[lang]]).concat(after).join("\n")), want, `${lang}, rows`);
+    assert.deepEqual(got("", rows.map(([t, label]) => seg(t, label, words[lang])).join("") + "<div>Universidad Stanford</div>"), want, `${lang}, html`);
+  }
+  // By YouTube's own tags the label's language doesn't matter at all.
+  const odd = transcriptLines("", { study: "ar", html: seg("0:05", "pět sekund", words.ar) + seg("1:02", "minuta a dvě", words.ar) });
+  assert.deepEqual(odd.lines.map((l) => l.text), [words.ar, words.ar]);
+});
+
+test("the pop-up says that copying the whole page is fine", () => {
+  assert.match(read("web/js/components/geminicaptions.js"), /It copies the whole page\. That's fine: Tamkeen keeps only the transcript\./);
+});
+
 test("a page copied with the transcript closed, and another video's page, are told apart from a transcript", () => {
   const closed = PAGE.split("\n").filter((row) => !/^(?:\d+:)?\d+:\d\d\d/.test(row) && !/^Chapter/.test(row)).join("\n");
   assert.equal(transcriptLines(closed, { duration: 3730, study: "ar" }).problem, "closed");
