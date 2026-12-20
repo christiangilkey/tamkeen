@@ -2,13 +2,13 @@
 // local stand-in for YouTube's video page and the real web app (fake-youtube.mjs). No YouTube, no account: a fresh,
 // empty browser profile in a temporary folder. The test build grants the stand-in's address at install, as pressing
 // Allow on youtube-setup.html does for youtube.com.
-//   node extension/test/youtube-e2e.mjs [--shots DIR] [--headed]
+//   node extension/test/youtube-e2e.mjs [--shots DIR] [--headed] [--store-picture PNG]
 // It checks: nothing shows while the prototype is off; the study language's own captions become a lesson (after an
 // advert, never the advert's words); automatic captions are called that; a video without them says so; the messages for
 // a sign-in, a live video and an empty file; the web app's refused video sent to YouTube and back; and that only the
 // player itself asks for captions.
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -83,6 +83,23 @@ async function shot(session, name) {
   writeFileSync(file, Buffer.from(data, "base64"));
   console.log(`      screenshot ${file}`);
   return file;
+}
+/** The store's picture of the button (1280 x 800): the stand-in page dressed as a plain video page round PICTURE, a frame
+ *  of the sample video (make_store_images.py). No YouTube logo or real video; the button and its box are the real ones. */
+async function storeShot(session, picture) {
+  await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false }, session);
+  await evaluate(session, `(() => {
+    const css = document.createElement("style");
+    css.textContent = "body{overflow:hidden;font-family:'Segoe UI',sans-serif}#movie_player{width:912px;height:513px;margin:32px 0 0 32px;border-radius:12px;background:url(data:image/png;base64,${picture}) center/cover}"
+      + "#movie_player video{display:none}h1{margin:20px 32px 4px!important;font-size:22px;font-weight:600}.by{margin:0 32px;color:#aaa}.next{position:absolute;left:976px;top:32px;width:272px}"
+      + ".next div{height:84px;margin-bottom:16px;border-radius:8px;background:#1c1c1c}";
+    document.head.append(css);
+    document.querySelector("h1").textContent = "Sample video: an evening in the city";
+    document.querySelector("h1").insertAdjacentHTML("afterend", '<div class="by">Captions: Arabic</div><div class="next">' + "<div></div>".repeat(6) + "</div>");
+  })(); true`);
+  await sleep(600);
+  await shot(session, "store-youtube");
+  await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1400, height: 860, deviceScaleFactor: 1, mobile: false }, session);
 }
 async function click(session, x, y) {
   for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) {
@@ -202,6 +219,7 @@ try {
   const ar = await watch("arabicVid01");
   await says(ar, "Add to Tamkeen");
   await shot(ar, "1-add");
+  if (arg("store-picture")) await storeShot(ar, readFileSync(arg("store-picture")).toString("base64"));
   await sleep(1000);
   check("nothing is read before the button is pressed", !(await evaluate(ar, `window.__asked.length`)));
   const size = await press(ar, "Add to Tamkeen");

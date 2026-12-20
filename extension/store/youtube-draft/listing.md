@@ -1,7 +1,9 @@
-# DRAFT: the Chrome Web Store listing once YouTube is in
+# The Chrome Web Store listing, with YouTube
 
-Not in use. For the package built with `--store-youtube` (README.md in this folder). The listing in use is
-`../listing.md`. The parts that differ from it are marked **(changed for YouTube)**.
+Ready for the first submission (decided 2026-12-20), for the package built with `--store-youtube`
+(`../upload/tamkeen-chrome-web-store-with-youtube.zip`). Use it only after the steps in this folder's README.md.
+`../listing.md` goes with the package without YouTube, kept as the fallback. Never mix the two: the texts, the
+privacy page and the package must match.
 
 Everything to paste into the Chrome Web Store developer dashboard, field by field.
 `../HOW-TO-PUBLISH.md` says where each part goes.
@@ -29,7 +31,7 @@ Also taken from manifest.json. It is still true with YouTube in, so it can stay:
 Learn a language with Netflix and Prime Video: Tamkeen shows their subtitles in the language you're learning as words you can click.
 ```
 
-### Description (changed for YouTube)
+### Description
 
 Paste everything between the lines.
 
@@ -90,16 +92,12 @@ Education
 English
 ```
 
-### Graphic assets (in `extension/store/images/`)
-
-**Still to make for YouTube:** a screenshot of the "Add to Tamkeen" button and of the lesson it makes, 1280 × 800, on a
-stand-in page with made-up captions (no YouTube logo, no real video). The store takes five at most, so it replaces one
-below (number 5 is the weakest).
+### Graphic assets (in `extension/store/images/`, number 5 in `extension/store/youtube-draft/images/`)
 
 | Dashboard field | File | Size |
 |---|---|---|
 | Store icon | `store-icon-128.png` | 128 × 128 (96 × 96 artwork, 16 px transparent edge) |
-| Screenshots (up to 5, in this order) | `screenshot-1.png` … `screenshot-5.png` | 1280 × 800 each |
+| Screenshots (up to 5, in this order) | `images/screenshot-1.png` … `images/screenshot-4.png`, then `youtube-draft/images/screenshot-5.png` | 1280 × 800 each |
 | Small promo tile | `promo-small-440x280.png` | 440 × 280 |
 | Marquee promo tile | (leave empty: optional, only used if Google features the extension) | 1400 × 560 |
 | Global promo video | (leave empty) | |
@@ -111,7 +109,7 @@ original sample video, so no Netflix pictures or logo appear):
 2. A clicked word: its meaning, just above the bar (the video gets shorter, not covered).
 3. A word clicked in the transcript: its meaning in the sidebar.
 4. The Tamkeen web app's vocabulary list with the word saved while watching.
-5. The sidebar folded away: the video at full width, the bar below.
+5. The "Add to Tamkeen" button on a video page (made by `extension/test/youtube-e2e.mjs --store-picture FRAME.png`).
 
 ### Additional fields
 
@@ -124,13 +122,13 @@ original sample video, so no Netflix pictures or logo appear):
 
 ## Privacy practices tab
 
-### Single purpose (paste) (changed for YouTube)
+### Single purpose (paste)
 
 ```
 Tamkeen for Netflix & Prime Video has one purpose: to help people learn a language from the videos they watch on Netflix, Prime Video and YouTube, by turning the subtitles into clickable words. On a Netflix watch page it shows the subtitles in the language being learned as clickable words, in a bar under the video and a transcript beside it, explains a clicked word, and controls Netflix's player (play, pause, jump to a line, speed) from that bar. On Prime Video, while its player is open, it reads the subtitle line shown on screen and shows it in a panel beside the player as clickable words (it does not control Prime Video's player). On a YouTube video page, only after the user has allowed youtube.com, it shows an "Add to Tamkeen" button; when the user presses it, that video's own captions become a lesson of clickable words in the learner's Tamkeen web app. Words the learner saves are passed to the learner's own Tamkeen web app.
 ```
 
-### Permission justifications (paste one into each box) (changed for YouTube)
+### Permission justifications (paste one into each box)
 
 **storage**
 
@@ -181,7 +179,7 @@ downloads. It never runs downloaded code, and uses no eval.)
 
 ### Data usage: "What user data do you plan to collect from users now or in the future?"
 
-Tick exactly these four, the same as before. Two reasons are longer **(changed for YouTube)**.
+Tick exactly these four.
 
 | Data type | Tick? | Why |
 |---|---|---|
@@ -214,7 +212,7 @@ is what happens with the user's own AI key.)
 https://christiangilkey.github.io/tamkeen/extension/privacy.html
 ```
 
-**(changed for YouTube)** The page at that address must be the new one (`privacy.html` in this folder) before the package
+The page at that address must be the new one (`privacy.html` in this folder) before the package
 is sent in.
 
 ---
@@ -226,10 +224,10 @@ is sent in.
   search; only people with the link could install it.
 - **Distribution regions:** All regions.
 
-## Test instructions for the reviewer (if the dashboard offers a box for them) (changed for YouTube)
+## Test instructions for the reviewer (if the dashboard offers a box for them)
 
 ```
-The extension works on Netflix watch pages and in Prime Video's player, which need the viewer's own subscription; I cannot provide an account. YouTube needs no account, so it is the easiest to check (steps 5 to 7). To see it work:
+The extension works on Netflix watch pages and in Prime Video's player, which need the viewer's own subscription; I cannot provide an account. YouTube needs no account, so it is the easiest to check (steps 5 to 8). To see it work:
 1. After installing, a tab opens on the free Tamkeen web app (https://learntamkeen.com/app/). No account is needed: pick a language to learn (for example Spanish), then close or keep the tab. This hands the extension its settings.
 2. Open any Netflix title that has subtitles in that language and press play. Tamkeen's subtitle bar appears under the video and the transcript beside it. Click a word to see its meaning (the first time, it offers to download the free dictionary for that language).
 3. Click Save on a word, then open the Tamkeen web app again: the word appears in its Vocab tab.

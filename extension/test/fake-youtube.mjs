@@ -11,7 +11,7 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
-export const PORT = 8952;
+export const PORT = Number(process.env.FAKE_YOUTUBE_PORT) || 8952;
 
 const t = (languageCode, kind = "") => ({ languageCode, kind, name: { simpleText: kind ? `${languageCode} (auto-generated)` : languageCode } });
 export const VIDEOS = {
@@ -129,7 +129,8 @@ export function start() {
   return { requests, proxied, close() { server.closeAllConnections(); server.close(); } };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// (not under `node --test`, which runs every file in a folder called test: it would never end, and keep the port)
+if (!process.env.NODE_TEST_CONTEXT && process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   start();
   console.log(`A stand-in for YouTube at http://localhost:${PORT}/watch?v=arabicVid01, and the web app at http://127.0.0.1:${PORT}/app/`);
 }
