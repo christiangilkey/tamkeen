@@ -136,3 +136,4 @@ data is validated again on arrival (`web/js/game/remote.js`) and drawn without r
 | A recording a teacher shares with a class (prototype `class_start`) | a copy in their own My Drive, folder "Tamkeen class files" | the teacher; anyone with its link (Tamkeen keeps it inside the class item, never shown); never Tamkeen's developer |
 | Web app storage | the browser, at `christiangilkey.github.io` | that address, which other sites of Chris's share (a known risk; moving is "later") |
 | Web app fetches | Cloudflare go-between server | sees addresses and internet address; stores nothing |
+| YouTube captions the extension reads (prototype `extension_youtube`), from a video page the learner opened and pressed Add on | the browser's extension, until the web app takes them into the library | you; never Tamkeen's developer |

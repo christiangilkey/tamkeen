@@ -249,3 +249,16 @@ asks for the narrowest permissions a product needs now, and Disney+ has never be
 later: check it on the real site, set `STORE_DISNEY = true`, then add Disney+ to the description, the single purpose,
 the permission reasons (`scripting`, the optional addresses), the privacy page and this file. Until then the privacy
 page doesn't cover Disney+, so it must not be promised anywhere.
+
+**YouTube is left out of the store version.** Reading a video's captions on YouTube's own page is a prototype
+(`extension_youtube`). The store zip has no YouTube address, files or `scripting` permission (`STORE_YOUTUBE = false` in
+`extension/scripts/build.mjs`). When it is released: set `STORE_YOUTUBE = true`, then
+- the description: one line on YouTube (an Add to Tamkeen button on a video's page makes a lesson from its captions);
+- the single purpose: name YouTube next to Netflix and Prime Video;
+- the permission reasons: `scripting` (adds the button to YouTube's video pages only after the learner allows
+  youtube.com) and the optional address `https://www.youtube.com/*` (asked for at first use; reads the title, channel
+  name and captions of the one video the learner adds);
+- the data answers: "website content" covers the captions; nothing goes to Tamkeen's developer;
+- the privacy page: what is read on YouTube, when, where it is kept, and how to take the permission back;
+- a screenshot of the button, and a test note for Google's reviewer (a video with captions, no sign-in needed).
+Until then YouTube must not be promised anywhere in the listing.

@@ -15,8 +15,8 @@
 // FOR TESTS ONLY (never for a release): --test-netflix http://127.0.0.1:PORT makes a local stand-in
 // count as Netflix, --test-subs HOST serves its subtitle files, --test-webapp http://127.0.0.1:PORT/app/
 // is the web app, --test-prime http://127.0.0.1:PORT a local stand-in for Prime Video's player page,
-// --test-disney http://127.0.0.1:PORT one for Disney+'s (granted at once, as if Allow had been pressed). The
-// manifest and config then name those too.
+// --test-disney http://127.0.0.1:PORT one for Disney+'s (granted at once, as if Allow had been pressed),
+// --test-youtube http://localhost:PORT one for YouTube's (the same). The manifest and config then name those too.
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
@@ -32,12 +32,13 @@ const LAYERS = [join(ext, "src"), join(root, "mobile", "src"), join(root, "web")
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
 const out = opt("out") || join(ext, "build");
-const test = { netflix: opt("test-netflix"), subs: opt("test-subs"), webapp: opt("test-webapp"), prime: opt("test-prime"), disney: opt("test-disney") };
+const test = { netflix: opt("test-netflix"), subs: opt("test-subs"), webapp: opt("test-webapp"), prime: opt("test-prime"), disney: opt("test-disney"),
+  youtube: opt("test-youtube") };
 const local = (u) => /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(String(u || ""));
 for (const [k, v] of Object.entries(test)) {
   if (v && !(k === "subs" ? /^(127\.0\.0\.1|localhost)$/.test(v) : local(v))) throw new Error(`--test-${k} must be a local address (tests only): ${v}`);
 }
-const testing = !!(test.netflix || test.subs || test.webapp || test.prime || test.disney);
+const testing = !!(test.netflix || test.subs || test.webapp || test.prime || test.disney || test.youtube);
 
 let version = opt("version") || process.env.APP_VERSION || "";
 if (!version) {
@@ -55,12 +56,16 @@ const PROD = {
   webApp: "https://learntamkeen.com/app/", // (the web app at its own address, under the site's front page; the old github.io one still works too)
   // Disney+ (prototype "disney_plus"): an optional permission, asked for on disney-setup.html (background.js followDisney).
   disneyOrigins: ["https://www.disneyplus.com/*", "https://disneyplus.com/*"],
+  // YouTube (prototype "extension_youtube"): the same, on youtube-setup.html (background.js followYouTube).
+  youtubeOrigins: ["https://www.youtube.com/*"],
+  youtubeBase: "https://www.youtube.com",
 };
 const config = { ...PROD, version, test: testing };
 if (test.netflix) { config.netflixBase = test.netflix.replace(/\/+$/, ""); config.netflixHosts = [new URL(test.netflix).hostname]; }
 if (test.subs) { config.subtitleHosts = `^${test.subs.replace(/\./g, "\\.")}$`; config.subtitleUrls = [`http://${test.subs}/*`]; }
 if (test.webapp) config.webApp = test.webapp.endsWith("/") ? test.webapp : `${test.webapp}/`;
 if (test.disney) config.disneyOrigins = [`${new URL(test.disney).origin.replace(/:\d+$/, "")}/*`];
+if (test.youtube) { config.youtubeBase = new URL(test.youtube).origin; config.youtubeOrigins = [`${config.youtubeBase.replace(/:\d+$/, "")}/*`]; }
 
 // ---------- files ----------
 function find(rel) {
@@ -95,7 +100,8 @@ mkdirSync(out, { recursive: true });
 
 // The pages and scripts of the extension itself; the app's look, fonts, translations and icons.
 for (const rel of ["panel.html", "prime.html", "disney.html", "disney-setup.html", "css/ext.css", "content/netflix.js", "content/netflix-main.js",
-  "content/webapp.js", "content/prime.js", "content/disney.js", "content/notice.js"]) copy(rel);
+  "content/webapp.js", "content/prime.js", "content/disney.js", "content/notice.js",
+  "youtube-setup.html", "content/youtube-main.js", "content/youtube.js"]) copy(rel);
 copy("css/app.css");
 copy("css/media.css"); // (the word popup's pause switch and the quick/detailed switch)
 copy("fonts");
@@ -111,7 +117,7 @@ copy("js/lexicon");
 copy("js/wordlists");
 // Every module the background part, the subtitle bar and the web app's part load.
 const bridge = closure(["js/extbridge.js"]);
-for (const rel of closure(["background.js", "js/ext/panel.js", "js/ext/prime-panel.js", "js/ext/disney-setup.js", "js/extbridge.js"])) copy(rel);
+for (const rel of closure(["background.js", "js/ext/panel.js", "js/ext/prime-panel.js", "js/ext/disney-setup.js", "js/ext/youtube-setup.js", "js/extbridge.js"])) copy(rel);
 
 writeFileSync(join(out, "js", "ext", "config.js"),
   `// Made by extension/scripts/build.mjs.${testing ? " A TEST BUILD: it treats local stand-ins as Netflix." : ""}\nexport const CONFIG = ${JSON.stringify(config, null, 2)};\n`);
@@ -142,25 +148,29 @@ if (testing) {
     add(manifest.host_permissions, pattern);
     add(manifest.web_accessible_resources[3].matches, pattern);
   }
+  if (test.youtube) add(manifest.host_permissions, config.youtubeOrigins[0]); // (granted at install, as for Disney+)
   if (test.webapp) {
     const u = new URL(config.webApp);
     add(manifest.content_scripts[2].matches, `${u.protocol}//${u.hostname}${u.pathname}*`);
     add(manifest.web_accessible_resources[1].matches, `${u.protocol}//${u.hostname}/*`);
     add(manifest.web_accessible_resources[4].matches, `${u.protocol}//${u.hostname}/*`);
+    add(manifest.web_accessible_resources[5].matches, `${u.protocol}//${u.hostname}/*`);
   }
 }
 writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 
-/** The manifest for the Chrome Web Store: Firefox's own parts left out, and Disney+ (below). */
+/** The manifest for the Chrome Web Store: Firefox's own parts left out, and Disney+ and YouTube (below). */
 function storeManifest(m) {
   const copy = JSON.parse(JSON.stringify(m));
   delete copy.browser_specific_settings;
   if (copy.background) delete copy.background.scripts;
-  if (!STORE_DISNEY) {
-    copy.permissions = copy.permissions.filter((p) => p !== "scripting"); // (used for Disney+ alone)
+  const left = [...(STORE_DISNEY ? [] : ["disneyplus.com"]), ...(STORE_YOUTUBE ? [] : ["youtube.com"])];
+  copy.optional_host_permissions = copy.optional_host_permissions.filter((o) => !left.some((host) => o.includes(host)));
+  if (!copy.optional_host_permissions.length) {
     delete copy.optional_host_permissions;
-    copy.web_accessible_resources = copy.web_accessible_resources.filter((r) => !r.resources.some((f) => DISNEY_PAGES.includes(f)));
+    copy.permissions = copy.permissions.filter((p) => p !== "scripting"); // (used for those two alone)
   }
+  copy.web_accessible_resources = copy.web_accessible_resources.filter((r) => !r.resources.some((f) => STORE_LEAVES_OUT.includes(f)));
   return copy;
 }
 // Disney+ stays out of the store's version until it has been checked on the real site: the store asks for a reason
@@ -171,6 +181,10 @@ function storeManifest(m) {
 const STORE_DISNEY = false;
 const DISNEY_PAGES = ["disney.html", "disney-setup.html"];
 const DISNEY_FILES = [...DISNEY_PAGES, "content/disney.js", "js/ext/disney-setup.js"];
+// YouTube the same, while it is a prototype (what the listing would need: extension/store/listing.md, "YouTube").
+const STORE_YOUTUBE = false;
+const YOUTUBE_FILES = ["youtube-setup.html", "content/youtube-main.js", "content/youtube.js", "js/ext/youtube-setup.js"];
+const STORE_LEAVES_OUT = [...(STORE_DISNEY ? [] : DISNEY_FILES), ...(STORE_YOUTUBE ? [] : YOUTUBE_FILES)];
 
 /** The extension's Chrome Web Store listing, from the one line in web/js/netflix.js that names it
  * (CHROME_WEB_STORE_URL), or "" while it isn't there. */
@@ -251,13 +265,13 @@ if (zipPath) {
 // ---------- the zip for the Chrome Web Store ----------
 // The same files, with a manifest for Chrome alone: without the parts only Firefox reads (its
 // background "scripts" and its add-on id), which Chrome ignores but would warn about, and without
-// Disney+ (STORE_DISNEY above). Upload this one
+// Disney+ and YouTube (STORE_DISNEY, STORE_YOUTUBE above). Upload this one
 // to the Chrome Web Store (and Edge Add-ons); extension/store/HOW-TO-PUBLISH.md explains.
 const storeZipPath = opt("store-zip");
 if (storeZipPath) {
   if (testing) throw new Error("A test build is never zipped for a store: leave out --store-zip.");
   const bytes = zip(out, { "manifest.json": Buffer.from(JSON.stringify(storeManifest(manifest), null, 2) + "\n") },
-    STORE_DISNEY ? [] : DISNEY_FILES);
+    STORE_LEAVES_OUT);
   mkdirSync(dirname(storeZipPath), { recursive: true });
   writeFileSync(storeZipPath, bytes);
 }

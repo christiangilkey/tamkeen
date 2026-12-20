@@ -108,7 +108,7 @@ test("pending: what waits in the extension, and what is forgotten once the web a
   // The title got better subtitles after it was sent: kept until it goes again.
   const newer = { ...items, [TITLE_KEY + "81946364"]: { ...title, at: 4000 } };
   assert.deepEqual(keysToForget(newer, { titles: [{ id: "81946364", at: 3000 }] }), []);
-  assert.deepEqual(cleanAck({ words: ["../x", "nfw00000001"], titles: [{ id: "x" }] }), { words: ["nfw00000001"], titles: [], seen: [], unseen: [] });
+  assert.deepEqual(cleanAck({ words: ["../x", "nfw00000001"], titles: [{ id: "x" }] }), { words: ["nfw00000001"], titles: [], seen: [], unseen: [], videos: [] });
 });
 
 test("the extension's build: a release names only Netflix and the web app; test hosts need the test flags", () => {
@@ -172,7 +172,10 @@ test("the extension's build for the Chrome Web Store: its zip, the install page 
     assert.deepEqual(m.permissions, ["storage", "unlimitedStorage", "webRequest"]);
     assert.equal(m.optional_host_permissions, undefined);
     assert.ok(!/disney/i.test(JSON.stringify(m)), "the store's manifest says nothing of Disney+");
-    for (const f of ["disney.html", "disney-setup.html", "content/disney.js", "js/ext/disney-setup.js"]) {
+    // YouTube is a prototype (extension_youtube): nothing of it in the store's version either (STORE_YOUTUBE).
+    assert.ok(!/youtube/i.test(JSON.stringify(m)), "the store's manifest says nothing of YouTube");
+    for (const f of ["youtube-setup.html", "content/youtube.js", "content/youtube-main.js", "js/ext/youtube-setup.js",
+      "disney.html", "disney-setup.html", "content/disney.js", "js/ext/disney-setup.js"]) {
       assert.equal(fromZip(readFileSync(storeZip), f), null, f);
       assert.ok(fromZip(readFileSync(plainZip), f), `${f} is in the install page's zip`);
     }
@@ -224,7 +227,7 @@ test("seen words: the web app's list over, the words looked up or marked in the 
   assert.deepEqual(p.unseen, ["ar|درس|x"]);
   assert.equal(cleanSeenItem({ key: "javascript:alert(1)" }), null);
   assert.deepEqual(cleanPending({ seen: [{ key: "ar|قهوة|x", lemma: "قهوة", pos: "n", root: "ق ه و", evil: 1 }], unseen: ["ar|درس|x", "nope"] }),
-    { words: [], titles: [], seen: [{ key: "ar|قهوة|x", lemma: "قهوة", pos: "n", root: "ق ه و" }], unseen: ["ar|درس|x"] });
+    { words: [], titles: [], seen: [{ key: "ar|قهوة|x", lemma: "قهوة", pos: "n", root: "ق ه و" }], unseen: ["ar|درس|x"], videos: [] });
   // The web app kept them: forgotten in the extension (and nothing else).
   assert.deepEqual(keysToForget(items, { seen: ["ar|قهوة|x"], unseen: ["ar|درس|x"] }).sort(), [SEEN_KEY + "ar|قهوة|x", UNSEEN_KEY + "ar|درس|x"].sort());
 });

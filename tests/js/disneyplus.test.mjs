@@ -105,7 +105,7 @@ test("Disney+ is released (the owner, 2026-12-10), and the extension never asks 
   const m = JSON.parse(readFileSync(new URL("../../extension/manifest.json", import.meta.url), "utf8"));
   const everywhere = JSON.stringify([m.host_permissions, m.content_scripts.map((c) => c.matches)]);
   assert.doesNotMatch(everywhere, /disneyplus/); // (asked for at install: never)
-  assert.deepEqual(m.optional_host_permissions, ["https://www.disneyplus.com/*", "https://disneyplus.com/*"]);
+  assert.deepEqual(m.optional_host_permissions, ["https://www.disneyplus.com/*", "https://disneyplus.com/*", "https://www.youtube.com/*"]);
   // Only permissions the browser adds without a new warning (an update must not switch the extension off for anyone).
   assert.deepEqual(m.permissions, ["storage", "unlimitedStorage", "webRequest", "scripting"]);
 });

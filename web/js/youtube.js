@@ -67,15 +67,28 @@ export async function importVideo(link, opts = {}) {
     const phone = web && onPhone();
     const paste = blocked && web && !phone && feature("yt_paste")
       ? async (video, lines) => pasteCaptions(video.title ? video : { ...video, ...(await nameOf(video.videoId)) }, lines) : null;
+    // (prototype extension_youtube: the browser extension is here, so YouTube's own page gives the captions;
+    // "Another way" goes on to the offer below)
+    if (blocked && web && !phone && feature("extension_youtube") && document.documentElement.dataset.tamkeenYoutube) {
+      const { offerExtensionCaptions } = await import("./components/extcaptions.js");
+      const got = await offerExtensionCaptions(e.video);
+      if (got.episode) return got.episode;
+      if (!got.another) throw declined();
+    }
     const ep = await offerGeminiCaptions(e.video, { hasKey: !!aiKey("gemini"), make,
       reason: blocked ? "blocked" : "", web, paste });
     if (ep) return ep;
-    const quiet = new Error("");
-    quiet.quiet = true;
-    quiet.code = "declined";
-    throw quiet;
+    throw declined();
   }
   return saveVideo(v);
+}
+
+/** The learner closed the offer: nothing to tell them. */
+function declined() {
+  const quiet = new Error("");
+  quiet.quiet = true;
+  quiet.code = "declined";
+  return quiet;
 }
 
 /** A phone or tablet (a touch screen first): YouTube's transcript can't be copied there. */

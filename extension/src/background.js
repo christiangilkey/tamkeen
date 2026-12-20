@@ -10,12 +10,16 @@
 //     language on Netflix's "Browse by Languages" page);
 //   - opens Netflix on titles in that language when the toolbar button is pressed (or the web app,
 //     when the extension doesn't know the language yet).
+//   - on YouTube, only once allowed (an optional permission) and while the prototype "extension_youtube" is on:
+//     adds the parts in YouTube's pages (content/youtube.js), and keeps a video's captions for the web app.
 // The settings come from the web app (content/webapp.js) and live in chrome.storage.local.
 import { CONFIG } from "./js/ext/config.js";
 import { MAX_TTML_BYTES, baseLanguage, cleanTitleId, isSubtitleDownload, manifestTracks, parseSubtitles, tracksToFetch } from "./js/netflix-ttml.js";
 import { browseAddresses, extensionBrowserTexts, languageNames } from "./js/netflix.js";
 import { setDictionary } from "./js/i18n.js";
-import { isLanguage } from "./js/languages.js";
+import { isLanguage, langInfo } from "./js/languages.js";
+import { VIDEO_KEY, cleanVideo, cleanVideoId } from "./js/extbridge.js";
+import { captionChoices, captionLines } from "./js/ytcaptions.js";
 
 const SUB_HOSTS = new RegExp(CONFIG.subtitleHosts);
 const KEEP = 16; // subtitle files kept per tab (in every language: the viewer may switch)
@@ -226,6 +230,127 @@ if (chrome.permissions) {
   chrome.permissions.onRemoved.addListener(followDisney);
 }
 followDisney();
+
+// ---------- YouTube (prototype "extension_youtube") ----------
+// The captions of a video the learner opened on youtube.com, as that page itself shows them, for a lesson in
+// Tamkeen. youtube.com is an optional permission too, asked for on youtube-setup.html; and the web app's settings
+// must say the prototype is on (settings.youtube_captions), else nothing is added to YouTube's pages. There,
+// content/youtube-main.js reads what YouTube's page and player have, content/youtube.js shows the button, and this
+// part picks the track, reads the file and keeps the lesson until the web app takes it (content/webapp.js).
+const YOUTUBE = ["youtube-main", "youtube"];
+const WANT_FOR = 10 * 60000; // how long "the learner is opening this video for Tamkeen" stands
+const MAX_CAPTIONS = 5 * 1024 * 1024;
+const askedYouTube = (chrome.runtime.getManifest().optional_host_permissions || []).some((o) => /youtube|localhost|127\.0\.0\.1/.test(o));
+let youTubeBusy = Promise.resolve();
+async function youTubeAllowed() {
+  if (!chrome.scripting || !chrome.permissions || !CONFIG.youtubeOrigins || !askedYouTube) return false;
+  if ((await settings()).youtube_captions !== true) return false;
+  return chrome.permissions.contains({ origins: CONFIG.youtubeOrigins }).catch(() => false);
+}
+function followYouTube() {
+  youTubeBusy = youTubeBusy.then(async () => {
+    if (!chrome.scripting || !CONFIG.youtubeOrigins || !askedYouTube) return;
+    const on = await youTubeAllowed();
+    const have = await chrome.scripting.getRegisteredContentScripts({ ids: YOUTUBE }).catch(() => []);
+    if (have.length && (!on || have.length < YOUTUBE.length)) await chrome.scripting.unregisterContentScripts({ ids: have.map((s) => s.id) }).catch(() => {});
+    if (on && have.length < YOUTUBE.length) {
+      const common = { matches: CONFIG.youtubeOrigins, allFrames: false };
+      await chrome.scripting.registerContentScripts([
+        { ...common, id: YOUTUBE[0], js: ["content/youtube-main.js"], runAt: "document_start", world: "MAIN" },
+        { ...common, id: YOUTUBE[1], js: ["content/notice.js", "content/youtube.js"], runAt: "document_idle" },
+      ]).catch((e) => console.warn("Tamkeen: YouTube", e));
+    }
+    await chrome.storage.local.set({ yt_allowed: on }); // (the web app's page asks again when this changes)
+  }).catch(() => {});
+  return youTubeBusy;
+}
+if (chrome.permissions) {
+  chrome.permissions.onAdded.addListener(followYouTube);
+  chrome.permissions.onRemoved.addListener(followYouTube);
+}
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !changes.settings) return;
+  const was = (changes.settings.oldValue || {}).youtube_captions === true, is = (changes.settings.newValue || {}).youtube_captions === true;
+  if (was !== is) followYouTube();
+});
+followYouTube();
+
+/** The video the learner is opening for Tamkeen ({id, at, tab}), or null. */
+async function youTubeWant(id) {
+  const w = (await chrome.storage.local.get("yt_want")).yt_want;
+  return w && w.id === id && Date.now() - w.at < WANT_FOR ? w : null;
+}
+
+/** Brings the web app's tab to the front (`tab`, or the last one seen), or opens it. */
+async function showTamkeen(tab) {
+  let id = tab;
+  if (id == null) { try { id = (await chrome.storage.session.get("app_tab")).app_tab; } catch { /* none */ } }
+  try {
+    const t = await chrome.tabs.update(id, { active: true });
+    await chrome.windows.update(t.windowId, { focused: true });
+  } catch { await chrome.tabs.create({ url: CONFIG.webApp }); }
+}
+
+const onYouTube = {
+  /** What the page's part needs to know: the language being learned, and whether to add the video without a click. */
+  async "yt-page"({ id }) {
+    const s = await settings();
+    const lang = isLanguage(s.study_language) ? s.study_language : "";
+    const on = await youTubeAllowed();
+    return { on, lang, name: lang ? langInfo(lang).name : "", wanted: on && !!(await youTubeWant(cleanVideoId(id))) };
+  },
+  /** Which of the video's captions to take: a person's in the language being learned, else YouTube's automatic
+   * ones in it. Never a translation (nor the captions of YouTube's machine-dubbed voice), and never another language. */
+  async "yt-choose"({ tracks }) {
+    const lang = (await settings()).study_language;
+    if (!isLanguage(lang)) return { none: true };
+    const list = (Array.isArray(tracks) ? tracks.slice(0, 200) : []).filter((t) => t && t.dubbed !== true).map((t) => ({ ...t, baseUrl: "page" }));
+    const best = captionChoices(list, lang, [], { translate: false }).find((c) => c.language === lang);
+    return best ? { pick: { lang: best.track.languageCode, kind: best.auto ? "asr" : "" } } : { none: true };
+  },
+  async "yt-save"(m) {
+    const lang = (await settings()).study_language;
+    if (!isLanguage(lang) || !(await youTubeAllowed()) || typeof m.text !== "string" || m.text.length > MAX_CAPTIONS) return { ok: false };
+    const auto = m.kind === "asr";
+    let lines;
+    try { lines = captionLines(JSON.parse(m.text), auto); } catch { return { ok: false }; }
+    const video = cleanVideo({ id: m.id, title: m.title, channel: m.channel, duration: m.duration, language: lang, auto, lines, at: Date.now() });
+    if (!video) return { ok: false };
+    await chrome.storage.local.set({ [VIDEO_KEY + video.id]: video });
+    const want = await youTubeWant(video.id);
+    if (want) { await chrome.storage.local.remove("yt_want"); await showTamkeen(want.tab); }
+    return { ok: true, auto, wanted: !!want };
+  },
+  async "yt-open"() { await showTamkeen(); return {}; },
+};
+const fromWebApp = {
+  async "yt-allowed"(m, tab) {
+    try { await chrome.storage.session.set({ app_tab: tab.id }); } catch { /* none */ }
+    return { allowed: await youTubeAllowed() };
+  },
+  async "yt-want"({ id }, tab) {
+    if (cleanVideoId(id)) await chrome.storage.local.set({ yt_want: { id: cleanVideoId(id), at: Date.now(), tab: tab.id } });
+    return {};
+  },
+};
+
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || typeof msg.type !== "string" || !msg.type.startsWith("yt-")) return false;
+  // (this page of the extension's own, after Allow: the scripts must be in place before YouTube opens)
+  if (msg.type === "yt-follow") {
+    if (!sender.url || !sender.url.startsWith(chrome.runtime.getURL("youtube-setup.html"))) return false;
+    followYouTube().then(() => reply({}));
+    return true;
+  }
+  if (!sender.tab || sender.frameId !== 0) return false;
+  let host = "";
+  try { host = new URL(sender.url || "").hostname; } catch { return false; }
+  const onVideoSite = (CONFIG.youtubeOrigins || []).some((o) => new URL(o.replace("*", "")).hostname === host);
+  const list = onVideoSite ? onYouTube : fromWebApp; // (the extension's scripts run on these two sites, and Netflix's)
+  if (!Object.hasOwn(list, msg.type)) return false;
+  list[msg.type](msg, sender.tab).then(reply, () => reply({}));
+  return true; // answered later
+});
 
 chrome.runtime.onInstalled.addListener((d) => {
   // Once, after it is added: the web app, which hands the extension its settings (and says so).

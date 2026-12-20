@@ -13132,3 +13132,27 @@ gate above meets "18 and over" for the person calling. Still open, for the owner
 consumer use", and paid use only for people in Europe and the UK. Options and picks are in `voice-call-terms.md` in the
 Main Chat's notes folder. Google's Prohibited Use Policy changes on
 2027-01-05: read it again first.
+
+## YouTube's captions by the browser extension: prototype `extension_youtube` (2026-12-19)
+
+YouTube refuses the web app's go-between, so the extension reads captions on the video's own page, in the learner's own
+browser. Off until released: the web app tells the extension whether the prototype is on (`settings.youtube_captions`),
+and the extension adds nothing to YouTube without both that and the optional permission for youtube.com, which
+`youtube-setup.html` asks for. Not in the store zip (`STORE_YOUTUBE`; what a release needs is in
+`extension/store/listing.md`).
+
+- **On YouTube** (`extension/src/content/youtube.js`, box and messages; `youtube-main.js`, in the page itself): "Add to
+  Tamkeen" on a watch page. Uploaded captions in the study language first, then YouTube's automatic ones. Neither: it
+  says so. YouTube also makes "automatic" captions for its machine-dubbed voices; those are a translation and are
+  refused (`isAutoDubbed`, or an audio track id ending `.10`).
+- **How the text is read:** fetching a caption track's address directly gives an empty answer, as the player adds a
+  token of its own. So the track is picked with the player's own controls, the player downloads it, that download is
+  read, and the learner's caption choice is put back. The token is never copied. Adverts are waited for (5 minutes at
+  most), never skipped, so a long advert means a long wait. An age-locked video signed out says so.
+- **From the web app:** when YouTube refuses a video (`importVideo`, `web/js/youtube.js`) and the extension is there,
+  a popup (`components/extcaptions.js`) offers "Open on YouTube", and the captions are added there by themselves.
+  Without the extension the paste step is as before.
+- **Tests:** `tests/js/extyoutube.test.mjs`, and `node extension/test/youtube-e2e.mjs` (Edge, a stand-in YouTube).
+- **Tried on real YouTube** (signed out, Edge): Japanese, Arabic, English, French-dub and no-captions videos.
+  **Not tried:** the browser's real permission prompt, the popup's route on the real site, a signed-in YouTube,
+  Chrome itself, Firefox.
