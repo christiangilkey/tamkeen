@@ -9,9 +9,47 @@
 // later). Asking again as another kind of YouTube app, or from the Tamkeen browser
 // extension (YouTube refuses requests marked as coming from an extension, and its caption files then need YouTube's
 // "proof of origin" token, made by its anti-bot code), would all be getting around that check, so Tamkeen doesn't.
+// Prototype yt_key_or_extension (the owner, 2026-12-20): the web app doesn't ask the go-between for captions at all. A
+// video opens by the browser extension or the learner's own Gemini key (`neededOffer`), and this popup is then not seen.
 // What is allowed: YouTube's own embedded player, which shows the video with YouTube's captions (it asks from the
 // learner's own browser); the learner copying YouTube's transcript from its page; Google's Gemini watching the video
 // from its link (Google offers that to anyone with a key); or the installed Tamkeen app, which asks YouTube from the learner's own connection like YouTube's own apps do.
+
+import { feature } from "./prototype.js";
+
+/** Prototype yt_key_or_extension, in the web app: captions come from the browser extension or the learner's own Gemini
+ *  key, and nothing that needs YouTube's "player" answer (captions, the lists' tags, the dubbed soundtrack) is asked
+ *  for through the go-between. Never true in the installed apps: they ask from the learner's own connection. */
+export const ownCaptionsOnly = () => typeof window !== "undefined" && window.TAMKEEN_WEB === true
+  && feature("yt_key_or_extension");
+
+/**
+ * The words and buttons of the popup under ownCaptionsOnly, for a learner without the extension. `hasKey`, `seconds`,
+ * `maxSeconds`, `paste`: as blockedOffer's; `phone`: Chrome's extensions don't run there, so the Tamkeen app takes the
+ * extension's place.
+ * `primary`: "gemini" (the key is set), "key" (add one) or null (too long for Gemini). `alt`, the way without a key:
+ * "extension" or "app". `showAlt`: shown at once (with a key set, only after Gemini couldn't). `others`: for the paste
+ * screen, as blockedOffer's. Never call the key free: what Google charges is between it and the learner.
+ */
+export function neededOffer({ hasKey = false, phone = false, seconds = 0, maxSeconds = 3600, paste = false } = {}) {
+  const long = Number(seconds) > maxSeconds;
+  const alt = phone ? "app" : "extension";
+  const base = { long, alt, paste, others: hasKey && !long ? ["gemini"] : [] };
+  const without = phone ? "the Tamkeen app can usually open it." : "the Chrome extension can open it.";
+  if (long) {
+    return { ...base, title: "Too long for Gemini", primary: null, showAlt: true, more: "",
+      text: `Gemini takes videos up to an hour. For a longer one, ${without}` };
+  }
+  if (hasKey) {
+    return { ...base, title: "Make captions with Gemini", primary: "gemini", showAlt: false,
+      text: "Gemini watches the video and writes its captions, with words you can tap.",
+      more: "" }; // (its line says what the video costs)
+  }
+  return { ...base, title: "YouTube videos need a Gemini key", primary: "key", showAlt: true,
+    text: phone ? "Add your own key once, in Settings. If you don't want one, get the Tamkeen app instead: it can usually open YouTube videos without a key."
+      : "Add your own key once, in Settings. If you don't want one, get the Chrome extension instead.",
+    more: "With a key, most videos cost a few US cents." };
+}
 
 /**
  * The popup's words and buttons. `web`: the web app (else an installed app, whose own connection was asked);
@@ -24,7 +62,7 @@
  * The web app (2026-12-19): the refusal isn't about this one video but about the go-between's address
  * (measured that day: 4 of 6 videos refused, all 18 the week before), so the words never say to try another one, the
  * main button is something that works at once, and nobody is sent off to get an AI key (Gemini shows only to a learner
- * who has one already).
+ * who has one already; not so in prototype yt_key_or_extension, neededOffer above).
  */
 export function blockedOffer({ web = false, hasKey = false, seconds = 0, maxSeconds = 3600, paste = false } = {}) {
   const long = Number(seconds) > maxSeconds;

@@ -50,7 +50,7 @@ export async function render(view, { query } = {}) {
   const id = (query && query.get("s")) || sectionOfFind(show);
   if (!SECTIONS.some((x) => x.id === id) || !BUILD[id] || !prototypeFits(sectionInfo(id).prototype)) { home(view, status); return; }  // ("Get the app" is the web app's)
   const { body } = sectionPage(view, id);
-  const cleanups = (await BUILD[id](body, status)) || [];
+  const cleanups = (await BUILD[id](body, status, query)) || [];
   revealFind(view, show);
   return () => cleanups.forEach((f) => f());
 }
@@ -158,9 +158,10 @@ function languages(body, status) {
   return [() => watch.disconnect()];
 }
 
-function words(body) {
+function words(body, status, query) {
   body.append(h(`<section class="card" id="definer"></section>`));
-  return [aiSetup(body.querySelector("#definer"), { transport: (req) => api("/llm/relay", { method: "POST", body: req }) }), freeHelpersCard(body), callKeyCard(body)];
+  return [aiSetup(body.querySelector("#definer"), { transport: (req) => api("/llm/relay", { method: "POST", body: req }),
+    ask: (query && query.get("provider")) || "" }), freeHelpersCard(body), callKeyCard(body)];
 }
 
 function listening(body, status) {

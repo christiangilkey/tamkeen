@@ -20,6 +20,7 @@ import { icon } from "../icons.js";
 import { LANGUAGES, langInfo } from "../languages.js";
 import { createTranslator, dualOn, ownLanguageCode, setDualOn, translatePrompt, translationKey, alignLines } from "../dualsubs.js";
 import { dualStore } from "../dualstore.js";
+import { ownCaptionsOnly } from "../ytblocked.js";
 import { fetchCaptions, videoId } from "../ytcaptions.js";
 import { openModal } from "./modal.js";
 
@@ -130,7 +131,7 @@ export function translatorFor({ ep, segments, study, own, free = null, onLines, 
  * times; null when YouTube has none or can't be asked (the web app's go-between may be refused).
  */
 export async function youTubeTranslations(ep, segments, own) {
-  if (!own.code) return null;
+  if (!own.code || ownCaptionsOnly()) return null; // (prototype yt_key_or_extension: the learner's AI translates instead)
   const id = videoId(ep.audio_url) || (/^[\w-]{11}$/.test(String(ep.guid || "")) ? ep.guid : null);
   if (!id) return null;
   try {

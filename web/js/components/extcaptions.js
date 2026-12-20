@@ -6,7 +6,7 @@ import { h } from "../app.js";
 import { openModal } from "./modal.js";
 
 /** Resolves to {episode}, {another: true} (the learner wants the other ways) or {} (closed). */
-export function offerExtensionCaptions(video) {
+export function offerExtensionCaptions(video, why = "YouTube won't give this page the captions, but your Tamkeen extension can get them while you have the video open.") {
   return new Promise((resolve) => {
     let result = {};
     const id = video.videoId;
@@ -22,7 +22,8 @@ export function offerExtensionCaptions(video) {
       onClose: () => { window.removeEventListener("tamkeen:ytlesson", taken); resolve(result); },
     });
     m.el.querySelector(".modal-box").classList.add("fix-box");
-    const say = h(`<p class="fix-text" role="status">YouTube won't give this page the captions, but your Tamkeen extension can get them while you have the video open.</p>`);
+    const say = h(`<p class="fix-text" role="status"></p>`);
+    say.textContent = why;
     const actions = h(`<div class="fix-actions"><button type="button" class="primary fix-go">Open on YouTube</button><button type="button" class="ghost fix-no">Another way</button></div>`);
     m.body.append(say, actions);
     actions.querySelector(".fix-go").onclick = () => {

@@ -74,7 +74,7 @@ export async function render(view, { query } = {}) {
   const id = (query && query.get("s")) || sectionOfFind(show);
   if (!SECTIONS.some((x) => x.id === id) || (id === "getapp" && !isWeb) || !prototypeFits(sectionInfo(id).prototype)) { home(view); return; }  // ("Get the app" is the web app's)
   const { body } = sectionPage(view, id, { about: ABOUTS[id] });
-  const cleanups = (await BUILD[id](body)) || [];
+  const cleanups = (await BUILD[id](body, query)) || [];
   revealFind(view, show);
   return () => cleanups.forEach((f) => f());
 }
@@ -184,9 +184,9 @@ function languages(body) {
   return [() => watch.disconnect()];
 }
 
-function words(body) {
+function words(body, query) {
   body.append(h(`<section class="card" id="definer"></section>`));
-  return [aiSetup(body.querySelector("#definer"), { transport }), freeHelpersCard(body), callKeyCard(body)];
+  return [aiSetup(body.querySelector("#definer"), { transport, ask: (query && query.get("provider")) || "" }), freeHelpersCard(body), callKeyCard(body)];
 }
 
 function listening(body) {

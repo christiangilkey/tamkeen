@@ -6,6 +6,8 @@
 // The same popup, with `reason: "blocked"`, answers YouTube's "confirm you're not a bot" (ytblocked.js says why
 // Tamkeen doesn't get around it). In the web app the way that always works is first: the video here, in YouTube's own
 // player with YouTube's own captions (`watchScreen`), or on a computer pasting YouTube's transcript.
+// With `reason: "needed"` (prototype yt_key_or_extension, the web app): every YouTube video opens with the learner's
+// Gemini key or the Chrome extension, and this says so (ytblocked.js neededOffer).
 // Prototype yt_paste: in the web app on a computer the way is copying YouTube's own transcript (ytpaste.js), in as few
 // clicks as can be (the owner, 2026-12-10): the popup says what to do on YouTube and opens the video; there the learner
 // clicks "...more" and "Show transcript" and copies the whole page (Ctrl+A, Ctrl+C); back here, Ctrl+V (or the Paste
@@ -16,7 +18,9 @@ import { icon } from "../icons.js";
 import { openModal } from "./modal.js";
 import { settingsHref } from "../fixes.js";
 import { captionCents, MAX_SECONDS } from "../ytgemini.js";
-import { blockedOffer } from "../ytblocked.js";
+import { blockedOffer, neededOffer } from "../ytblocked.js";
+import { extensionLink } from "../netflix.js";
+import { uiLanguage } from "../i18n.js";
 import { createYouTubeMedia } from "../ytmedia.js";
 import { transcriptLines } from "../ytpaste.js";
 import { langInfo, studyLanguage } from "../languages.js";
@@ -33,14 +37,17 @@ const clock = (s) => {
  * them (youtube.js makeGeminiCaptions) and resolves to the episode. Resolves to that episode, or null
  * when the learner turns it down (or goes to Settings for a key, or for the app).
  * `reason`: "blocked" when YouTube wouldn't say which captions the video has ("confirm you're not a bot"),
+ * "needed" when the web app doesn't ask YouTube (neededOffer; `phone`: on a phone or tablet).
  * `web`: in the web app (ytblocked.js blockedOffer: the words and the buttons).
  * `paste(video, lines)` (prototype yt_paste, the web app on a computer): keeps lines made from YouTube's pasted
  * transcript (youtube.js pasteCaptions) and resolves to the episode; given, pasting is offered first.
  */
 export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { location.hash = href; }, reason = "", web = false,
-  paste = null }) {
+  phone = false, paste = null }) {
+  const needed = reason === "needed"
+    ? neededOffer({ hasKey, phone, seconds: video.duration, maxSeconds: MAX_SECONDS, paste: !!paste }) : null;
   const blocked = reason === "blocked"
-    ? blockedOffer({ web, hasKey, seconds: video.duration, maxSeconds: MAX_SECONDS, paste: !!paste }) : null;
+    ? blockedOffer({ web, hasKey, seconds: video.duration, maxSeconds: MAX_SECONDS, paste: !!paste }) : needed;
   return new Promise((resolve) => {
     let result = null;
     let working = false;
@@ -63,7 +70,7 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
       heading.textContent = blocked ? blocked.title : "No captions on YouTube";
       m.body.innerHTML = `<p class="fix-text"></p>
         <p class="muted gem-cost"></p><p class="fix-note" hidden></p>
-        <div class="fix-actions"><button type="button" class="primary fix-go"></button><button type="button" class="fix-gem" hidden>Make captions with Gemini</button><button type="button" class="fix-app" hidden>Get the free app</button><button type="button" class="ghost fix-no">Not now</button></div>`;
+        <div class="fix-actions"><button type="button" class="primary fix-go"></button><button type="button" class="fix-gem" hidden>Make captions with Gemini</button><button type="button" class="fix-app" hidden>Get the free app</button><a class="btn fix-open fix-ext" target="_blank" rel="noopener noreferrer" hidden>Get the Chrome extension</a><button type="button" class="ghost fix-no">Not now</button></div>`;
       m.body.querySelector(".fix-text").textContent = blocked ? blocked.text
         : "YouTube's terms don't let Tamkeen download a video's sound to make captions, but Google's Gemini can watch the video itself and write them.";
       const cost = m.body.querySelector(".gem-cost");
@@ -71,8 +78,24 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
       const go = m.body.querySelector(".fix-go");
       const gem = m.body.querySelector(".fix-gem");
       const app = m.body.querySelector(".fix-app");
+      const ext = m.body.querySelector(".fix-ext");
       const no = m.body.querySelector(".fix-no");
       const buttons = [go, gem, app, no];
+      /** The way without a key (prototype yt_key_or_extension): the Chrome extension, or on a phone the Tamkeen app. */
+      const showAlt = () => {
+        if (needed.alt === "app") {
+          app.textContent = "Get the Tamkeen app";
+          app.onclick = () => { if (!working) { m.close(); goTo(settingsHref("getapp", "getapp")); } };
+          app.hidden = false;
+          return;
+        }
+        ext.href = extensionLink(navigator.userAgent, uiLanguage());
+        ext.onclick = () => {
+          cost.textContent = "Once it's installed, reload this page and open the video again.";
+          cost.hidden = false;
+        };
+        ext.hidden = false;
+      };
       no.onclick = () => { if (!working) m.close(); };
       if (blocked && blocked.primary === "paste") { pasteScreen(); return; }
       /** Gemini writes the captions (the learner's key), `button` showing that it is busy. */
@@ -94,9 +117,32 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
           cost.textContent = "";
           note.textContent = (e && e.message) || "Gemini couldn't make captions. Try again.";
           note.hidden = false;
+          if (needed) {
+            showAlt();
+            go.hidden = !!e && (e.code === "private" || e.code === "long"); // (trying again can't help)
+          }
         }
       };
-      if (blocked && blocked.primary === "watch") {
+      if (needed) {
+        cost.textContent = needed.more;
+        if (needed.primary === "gemini") {
+          cost.textContent = Number(video.duration) > 0 ? `Uses your Gemini key: about ${captionCents(video.duration)} US cents.`
+            : "Uses your Gemini key: a few US cents for most videos. It takes public videos up to an hour.";
+          go.textContent = "Make captions with Gemini";
+          go.onclick = () => { if (!working) runGemini(go); };
+        } else if (needed.primary === "key") {
+          go.textContent = "Add a Gemini key";
+          go.onclick = () => { m.close(); goTo(settingsHref("words", "key", "gemini")); };
+        } else go.hidden = true;
+        cost.hidden = !cost.textContent;
+        if (needed.showAlt) showAlt();
+        if (needed.paste) {
+          const quiet = h(`<p class="fix-quiet"><button type="button" class="link">Paste YouTube's transcript instead</button></p>`);
+          quiet.firstChild.onclick = () => { if (!working) pasteScreen(); };
+          m.body.append(quiet);
+          buttons.push(quiet.firstChild);
+        }
+      } else if (blocked && blocked.primary === "watch") {
         // The web app: the video here is the main way; the Tamkeen app (Settings → Get the app) reads these captions
         // from the learner's own connection; Gemini only for a learner who already has a key.
         cost.textContent = blocked.more;
@@ -174,7 +220,8 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
         </ol>
         <p class="paste-sum" aria-live="polite"></p>
         <div class="fix-actions"><button type="button" class="primary fix-go">Open the video on YouTube</button><button type="button" class="fix-watch">Watch it here</button><button type="button" class="fix-gem" hidden>Make captions with Gemini</button><button type="button" class="ghost fix-no">Not now</button></div>`;
-      m.body.querySelector(".fix-text").textContent = blocked.text;
+      m.body.querySelector(".fix-text").textContent = needed ? "" : blocked.text;
+      m.body.querySelector(".fix-text").hidden = !!needed;
       m.body.querySelector(".paste-open").href = url;
       const sum = m.body.querySelector(".paste-sum");
       const go = m.body.querySelector(".fix-go");

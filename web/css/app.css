@@ -3511,6 +3511,9 @@ html.sel-sheets select { pointer-events: none; }
 .fix-video[hidden] { display: none; }
 .fix-video iframe { display: block; width: 100%; height: 100%; border: 0; }
 .fix-actions .fix-open { display: grid; place-items: center; width: 100%; min-height: 48px; font-size: var(--fs-16); font-weight: 600; border-radius: var(--r-s); }
+.fix-actions .fix-open[hidden] { display: none; }
+.fix-quiet { margin: var(--s-12) 0 0; text-align: center; }
+.fix-quiet button.link { min-height: 44px; padding: 0 var(--s-8); border: 0; background: none; color: var(--teal); font: inherit; font-size: var(--fs-14); font-weight: 600; white-space: normal; }
 /* Paste YouTube's transcript (prototype yt_paste, components/geminicaptions.js): the popup's second step, wider, its
    steps and box read from the start of the line; the line under the box says what was found or what is wrong. */
 .modal-back.fix-back .modal-box.fix-box.paste-step { width: min(560px, 100%); max-height: 96vh; text-align: start; }
