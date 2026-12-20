@@ -9,19 +9,30 @@
 // later). Asking again as another kind of YouTube app, or from the Tamkeen browser
 // extension (YouTube refuses requests marked as coming from an extension, and its caption files then need YouTube's
 // "proof of origin" token, made by its anti-bot code), would all be getting around that check, so Tamkeen doesn't.
-// Prototype yt_key_or_extension (the owner, 2026-12-20): the web app doesn't ask the go-between for captions at all. A
-// video opens by the browser extension or the learner's own Gemini key (`neededOffer`), and this popup is then not seen.
+// Prototype yt_key_or_extension (the owner, 2026-12-20): for DLI students the web app doesn't ask the go-between for
+// captions at all. A video opens by the browser extension or the learner's own Gemini key (`neededOffer`), and this popup
+// is then not seen.
 // What is allowed: YouTube's own embedded player, which shows the video with YouTube's captions (it asks from the
 // learner's own browser); the learner copying YouTube's transcript from its page; Google's Gemini watching the video
 // from its link (Google offers that to anyone with a key); or the installed Tamkeen app, which asks YouTube from the learner's own connection like YouTube's own apps do.
 
+import { dliState } from "./dli.js";
 import { feature } from "./prototype.js";
 
-/** Prototype yt_key_or_extension, in the web app: captions come from the browser extension or the learner's own Gemini
- *  key, and nothing that needs YouTube's "player" answer (captions, the lists' tags, the dubbed soundtrack) is asked
- *  for through the go-between. Never true in the installed apps: they ask from the learner's own connection. */
-export const ownCaptionsOnly = () => typeof window !== "undefined" && window.TAMKEEN_WEB === true
-  && feature("yt_key_or_extension");
+/**
+ * Where this learner's YouTube captions come from in the web app: the one place that decides it. `s`: their settings.
+ * "own": the browser extension or their own Gemini key (DLI students: the owner, 2026-12-20).
+ * "shared": YouTube asked through the go-between, as always (everyone else; the owner hasn't decided about them).
+ * Later, a paying learner's captions come out of their monthly allowance (the owner, 2026-12-20): a third answer here,
+ * asked before the DLI one. There is no paid plan yet, so nothing of it is built or shown.
+ */
+export const captionsFrom = (s) => (dliState(s || {}).student ? "own" : "shared");
+
+/** Prototype yt_key_or_extension, in the web app, for a learner whose captionsFrom is "own": captions come from
+ *  the browser extension or the learner's own Gemini key, and nothing that needs YouTube's "player" answer (captions,
+ *  the lists' tags, the dubbed soundtrack) is asked for through the go-between. Never true in the installed apps: they ask from the learner's own connection. */
+export const ownCaptionsOnly = (s) => typeof window !== "undefined" && window.TAMKEEN_WEB === true
+  && feature("yt_key_or_extension") && captionsFrom(s) === "own";
 
 /**
  * The words and buttons of the popup under ownCaptionsOnly, for a learner without the extension. `hasKey`, `seconds`,

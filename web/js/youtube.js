@@ -46,7 +46,7 @@ export async function libraryVideo(id) {
 export async function importVideo(link, opts = {}) {
   const id = videoId(link);
   if (!id) throw new Error("Paste a YouTube link, like https://www.youtube.com/watch?v=…");
-  if (ownCaptionsOnly()) return importOwnWay(id, opts);
+  if (ownCaptionsOnly(state.status && state.status.settings)) return importOwnWay(id, opts);
   let v;
   try {
     v = await readVideo(id);
@@ -85,7 +85,7 @@ export async function importVideo(link, opts = {}) {
   return saveVideo(v);
 }
 
-/** importVideo in the web app under prototype yt_key_or_extension: YouTube isn't asked for the captions. The browser
+/** importVideo for a DLI student in the web app, prototype yt_key_or_extension: YouTube isn't asked for the captions. The browser
  * extension gets them from YouTube's own page when it is there; else Gemini writes them with the learner's key; with
  * neither, the popup says which two ways there are (ytblocked.js neededOffer). */
 async function importOwnWay(id, opts) {
@@ -205,7 +205,7 @@ export function captionKind(ep) {
 
 /** Whether the video has its sound in the study language too (a dubbed audio track): {id, name} or null. */
 export async function dubbedTrack(ep) {
-  if (ownCaptionsOnly()) return null; // (the same question as the captions')
+  if (ownCaptionsOnly(state.status && state.status.settings)) return null; // (the same question as the captions')
   return audioInLanguage(videoId(ep.audio_url) || ep.guid, studyLanguage(), ytRequest);
 }
 
@@ -233,7 +233,7 @@ export async function followChannel(ep, on) {
   const name = channelOf(ep);
   if (!name) throw new Error("This video doesn't say which channel it is from.");
   await saveSettings({ youtube_follows: setFollow(await loadFollows(), { name, lang: studyLanguage() }, on, nowSeconds()) });
-  if (on && !ownCaptionsOnly()) { // (the same question as the captions'; without it the channel has no picture)
+  if (on && !ownCaptionsOnly(state.status && state.status.settings)) { // (the same question as the captions'; without it the channel has no picture)
     fetchChannel(videoId(ep.audio_url) || ep.guid, ytRequest).then(async (info) => {
       if (!info.id && !info.image) return;
       const list = await loadFollows();

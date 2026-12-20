@@ -11,7 +11,7 @@
 // quieter style, on a line (or lines) of its own under its line: never tappable, never counted as a seen
 // word (only `.w` words are), and left alone by the page's own translation (translate="no").
 
-import { h, toast, ytRequest } from "../app.js";
+import { h, state, toast, ytRequest } from "../app.js";
 import { askAi, definerConfig, noAi } from "../define-service.js";
 import { DefinerError } from "../definer.js";
 import { settingsHref } from "../fixes.js";
@@ -131,7 +131,7 @@ export function translatorFor({ ep, segments, study, own, free = null, onLines, 
  * times; null when YouTube has none or can't be asked (the web app's go-between may be refused).
  */
 export async function youTubeTranslations(ep, segments, own) {
-  if (!own.code || ownCaptionsOnly()) return null; // (prototype yt_key_or_extension: the learner's AI translates instead)
+  if (!own.code || ownCaptionsOnly(state.status && state.status.settings)) return null; // (prototype yt_key_or_extension: the learner's AI translates instead)
   const id = videoId(ep.audio_url) || (/^[\w-]{11}$/.test(String(ep.guid || "")) ? ep.guid : null);
   if (!id) return null;
   try {

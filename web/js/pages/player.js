@@ -796,7 +796,7 @@ export async function render(view, { id, query }) {
     if (lang !== study) {
       // YouTube had none in the language being learned and wouldn't hand over its translation.
       lines.push(`No ${studyName} captions for this video, so these are its ${langInfo(lang).name} ones. YouTube's ${studyName} translation is shown in the video.`);
-      retry = !ownCaptionsOnly(); // (the web app under prototype yt_key_or_extension doesn't ask YouTube)
+      retry = !ownCaptionsOnly(state.status && state.status.settings); // (a DLI student in the web app, prototype yt_key_or_extension: YouTube isn't asked)
     } else if (captionKind(ep) === "auto") {
       lines.push("YouTube's automatic captions: they can have mistakes.");
     } else if (captionKind(ep) === "translated") {

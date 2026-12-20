@@ -6,7 +6,7 @@
 // The same popup, with `reason: "blocked"`, answers YouTube's "confirm you're not a bot" (ytblocked.js says why
 // Tamkeen doesn't get around it). In the web app the way that always works is first: the video here, in YouTube's own
 // player with YouTube's own captions (`watchScreen`), or on a computer pasting YouTube's transcript.
-// With `reason: "needed"` (prototype yt_key_or_extension, the web app): every YouTube video opens with the learner's
+// With `reason: "needed"` (prototype yt_key_or_extension, DLI students in the web app): every YouTube video opens with the learner's
 // Gemini key or the Chrome extension, and this says so (ytblocked.js neededOffer).
 // Prototype yt_paste: in the web app on a computer the way is copying YouTube's own transcript (ytpaste.js), in as few
 // clicks as can be (the owner, 2026-12-10): the popup says what to do on YouTube and opens the video; there the learner

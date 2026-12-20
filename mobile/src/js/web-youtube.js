@@ -43,7 +43,7 @@ function geminiMade() {
 /** Check each card's video once it comes near the screen (a few at a time) and tag it when YouTube
  * has no captions for it, only its own translation, or a dubbed track in `lang`. `cards`: [[element, video id, tag element, dub tag]]. */
 function tagCards(cards, lang) {
-  if (ownCaptionsOnly()) return; // (prototype yt_key_or_extension: YouTube isn't asked about captions)
+  if (ownCaptionsOnly(settings)) return; // (prototype yt_key_or_extension: YouTube isn't asked about captions)
   const checker = checkerFor(lang);
   const made = geminiMade();
   const hasKey = !!aiKey("gemini");
@@ -195,7 +195,7 @@ export async function render(view, { query }) {
       <input type="checkbox" class="web-yt-handmade"${handmade ? " checked" : ""}> Only videos with handmade subtitles</label>
     <p class="small muted" style="margin:var(--s-8) 0 0">${q ? "" : given ? "This channel's videos." : topic.key === "popular" ? "Popular this week."
       : topic.relevance ? "" : !mostWatchedFirst(lang, topic.key) ? "From this month."
-      : (topic.within || TOPIC_WITHIN[lang]) === THIS_YEAR ? "Most watched this year." : "Most watched this month."} Tap a video to watch it with its captions as words you can tap.${ownCaptionsOnly() ? "" : " It needs captions."}</p>
+      : (topic.within || TOPIC_WITHIN[lang]) === THIS_YEAR ? "Most watched this year." : "Most watched this month."} Tap a video to watch it with its captions as words you can tap.${ownCaptionsOnly(settings) ? "" : " It needs captions."}</p>
     <p class="web-yt-refused" role="status" style="margin:var(--s-8) 0 0"${refused ? "" : " hidden"}>${t(REFUSED_LINE)}</p>
     <div class="web-yt-list stack"><p class="muted">Loading videos…</p></div>
   </div>`;
@@ -244,7 +244,7 @@ export async function render(view, { query }) {
       if (card.disabled) return;
       card.disabled = true;
       // (taken away once there is an answer: it stayed under the popup and over the opened video, as if still busy)
-      const busy = toast(ownCaptionsOnly() ? "Opening…" : "Getting captions…");
+      const busy = toast(ownCaptionsOnly(settings) ? "Opening…" : "Getting captions…");
       const done = () => { if (busy && busy.remove) busy.remove(); };
       try {
         const { watchVideo } = await import("./youtube.js");
