@@ -206,6 +206,31 @@ test("the extension's build for the Chrome Web Store: its zip, the install page 
   }
 });
 
+test("the second store package, with YouTube (--store-youtube): YouTube in, Disney+ and Firefox's parts still out, and its texts fit it", () => {
+  const root = join(fileURLToPath(new URL("../..", import.meta.url)));
+  const work = mkdtempSync(join(tmpdir(), "tk-ext-store-yt-"));
+  try {
+    const storeZip = join(work, "store.zip");
+    execFileSync(process.execPath, [join(root, "extension/scripts/build.mjs"), "--out", join(work, "build"), "--version", "2.3.4",
+      "--store-youtube", "--store-zip", storeZip], { stdio: "pipe" });
+    const m = JSON.parse(fromZip(readFileSync(storeZip), "manifest.json").toString("utf8"));
+    assert.deepEqual(m.permissions, ["storage", "unlimitedStorage", "webRequest", "scripting"]);
+    assert.deepEqual(m.optional_host_permissions, ["https://www.youtube.com/*"], "asked for when it is first used, never at install");
+    assert.ok(![...m.host_permissions, ...m.content_scripts.flatMap((c) => c.matches)].some((x) => /youtube/.test(x)));
+    assert.equal(m.browser_specific_settings, undefined);
+    assert.ok(!/disney/i.test(JSON.stringify(m)));
+    for (const f of ["youtube-setup.html", "content/youtube.js", "content/youtube-main.js", "js/ext/youtube-setup.js"]) assert.ok(fromZip(readFileSync(storeZip), f), f);
+    for (const f of ["disney.html", "disney-setup.html", "content/disney.js", "js/ext/disney-setup.js"]) assert.equal(fromZip(readFileSync(storeZip), f), null, f);
+    // Its texts: a reason for each permission, and the privacy page says what is read on YouTube.
+    const draft = join(root, "extension/store/youtube-draft");
+    const listing = readFileSync(join(draft, "listing.md"), "utf8"), privacy = readFileSync(join(draft, "privacy.html"), "utf8");
+    for (const p of [...m.permissions, ...m.optional_host_permissions]) assert.ok(listing.includes(`\`${p}\``) || listing.includes(`**${p}**`), `a reason for ${p}`);
+    assert.ok(/youtube\.com/.test(privacy) && /Limited Use/.test(privacy));
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
 test("seen words: the web app's list over, the words looked up or marked in the extension back", () => {
   // From the web app: only the language being learned, only well-formed keys, each once.
   assert.deepEqual(cleanSeen({ lang: "ar", keys: ["ar|كتب|x", "ar|كتب|x", "es|vender|v", "course|basics|3", "ar|bad|x", 7, "x".repeat(300)] }),

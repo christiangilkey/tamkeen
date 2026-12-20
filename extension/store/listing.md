@@ -252,7 +252,8 @@ page doesn't cover Disney+, so it must not be promised anywhere.
 
 **YouTube is left out of the store version.** Reading a video's captions on YouTube's own page is a prototype
 (`extension_youtube`). The store zip has no YouTube address, files or `scripting` permission (`STORE_YOUTUBE = false` in
-`extension/scripts/build.mjs`). When it is released: set `STORE_YOUTUBE = true`, then
+`extension/scripts/build.mjs`). A package with YouTube can be built to look at (`--store-youtube`), and its texts are
+drafted in `youtube-draft/`. When it is released: set `STORE_YOUTUBE = true`, then
 - the description: one line on YouTube (an Add to Tamkeen button on a video's page makes a lesson from its captions);
 - the single purpose: name YouTube next to Netflix and Prime Video;
 - the permission reasons: `scripting` (adds the button to YouTube's video pages only after the learner allows

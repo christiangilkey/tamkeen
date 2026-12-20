@@ -181,8 +181,10 @@ function storeManifest(m) {
 const STORE_DISNEY = false;
 const DISNEY_PAGES = ["disney.html", "disney-setup.html"];
 const DISNEY_FILES = [...DISNEY_PAGES, "content/disney.js", "js/ext/disney-setup.js"];
-// YouTube the same, while it is a prototype (what the listing would need: extension/store/listing.md, "YouTube").
-const STORE_YOUTUBE = false;
+// YouTube the same, while it is a prototype. --store-youtube puts it in, for the second package kept ready with its
+// own texts in extension/store/youtube-draft/ (README.md there). Once the owner releases it: true here for good, and
+// those texts take the place of listing.md and privacy.html.
+const STORE_YOUTUBE = args.includes("--store-youtube");
 const YOUTUBE_FILES = ["youtube-setup.html", "content/youtube-main.js", "content/youtube.js", "js/ext/youtube-setup.js"];
 const STORE_LEAVES_OUT = [...(STORE_DISNEY ? [] : DISNEY_FILES), ...(STORE_YOUTUBE ? [] : YOUTUBE_FILES)];
 

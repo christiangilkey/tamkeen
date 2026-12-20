@@ -98,13 +98,13 @@
       function text(e) {
         var d = parse(e);
         if (d.video !== id || d.lang !== pick.lang || (d.kind || "") !== pick.kind) return;
-        end(typeof d.text === "string" ? d.text : "");
+        end(typeof d.text === "string" ? d.text : "", d.busy === true);
       }
-      function end(t) {
+      function end(t, refused) {
         clearInterval(check);
         document.removeEventListener("tamkeen:yt-state", state);
         document.removeEventListener("tamkeen:yt-text", text);
-        done(t);
+        done({ text: t, busy: !!refused });
       }
       var check = setInterval(function () { if (mine !== turn) end(""); }, 500);
       document.addEventListener("tamkeen:yt-state", state);
@@ -140,8 +140,9 @@
     var chosen = await ask("yt-choose", { tracks: info.tracks });
     if (mine !== turn) return;
     if (!chosen || !chosen.pick) { draw("This video has no " + about.name + " captions."); return; }
-    var text = await file(id, chosen.pick, mine);
+    var got = await file(id, chosen.pick, mine), text = got.text;
     if (mine !== turn) return;
+    if (got.busy) { again("YouTube is turning down caption requests from your connection for now. Wait a while, then try again."); return; }
     if (!text) { again("YouTube didn't hand over the captions."); return; }
     var saved = await ask("yt-save", { id: id, title: info.title, channel: info.channel, duration: info.duration, kind: chosen.pick.kind, text: text });
     if (mine !== turn) return;

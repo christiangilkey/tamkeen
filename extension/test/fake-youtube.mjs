@@ -20,6 +20,8 @@ export const VIDEOS = {
   englishOnly: { title: "A talk in English", tracks: [t("en"), t("en", "asr")] },
   dubbedVideo: { title: "A talk with machine voices", tracks: [t("en"), t("ar", "asr")], voices: ["ar.10", "en-US.4"] },
   arabicVid02: { title: "درس ثان", tracks: [t("ar"), t("en")] },
+  arabicLate1: { title: "إعلان متأخر", tracks: [t("ar"), t("en")], lateAd: true },
+  tooManyReq1: { title: "كثير", tracks: [t("ar"), t("en")], busy: true },
   emptyFile01: { title: "ملف فارغ", tracks: [t("ar")], empty: true },
   signInFirst: { title: "", tracks: [], status: "LOGIN_REQUIRED" },
   liveStream1: { title: "مباشر", tracks: [t("ar", "asr")], live: true },
@@ -50,8 +52,17 @@ function player(videos) {
   el.getOption = (m, name) => (name === "track" ? track : undefined);
   el.setOption = (m, name, value) => {
     if (name !== "track") return;
+    const same = !!value.languageCode && track.languageCode === value.languageCode && (track.kind || "") === (value.kind || "");
     track = value;
     window.__asked.push(value.languageCode || "");
+    if (same) return; // (as the real one: a track that is on already isn't downloaded again)
+    const v = videos[id()];
+    if (v && v.lateAd && value.languageCode) { // an advert comes in just after the pick, whose download never happens
+      v.lateAd = false;
+      el.classList.add("ad-showing");
+      setTimeout(() => el.classList.remove("ad-showing"), 2000);
+      return;
+    }
     if (value.languageCode && !el.classList.contains("ad-showing")) setTimeout(() => load(id(), value.languageCode, value.kind || ""), 100);
   };
   window.__go = (v) => { // (YouTube changes videos without loading a new page)
@@ -108,6 +119,7 @@ export function start() {
     if (u.pathname === "/api/timedtext") {
       const v = u.searchParams.get("v"), lang = u.searchParams.get("lang"), video = VIDEOS[v];
       if (v === "advertVideo") return send("application/json", captions(WORDS.ad));
+      if (video && video.busy) return send("text/html", "<html>Too many requests</html>", 429);
       if (!u.searchParams.get("pot") || !video || video.empty) return send("application/json", "");
       return send("application/json", captions(lang === "ar" && u.searchParams.get("kind") === "asr" ? WORDS.auto : WORDS[lang] || []));
     }

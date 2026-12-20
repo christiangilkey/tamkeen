@@ -11,6 +11,7 @@
   window.__tamkeenYouTube = true;
   var MAX = 5 * 1024 * 1024, KEEP = 6;
   var kept = new Map(); // "video|language|kind" -> the file's text
+  var refused = new Map(); // the same -> when YouTube's servers last answered the player "too many requests" for it
 
   /** Which captions a download address is for, or null (not captions, or a machine translation of them). */
   function about(address) {
@@ -37,6 +38,7 @@
     if (k) {
       this.addEventListener("load", function () {
         try {
+          if (this.status === 429) { refused.set(k, Date.now()); return; }
           var type = this.responseType, r = this.response;
           if (type === "" || type === "text") keep(k, this.responseText);
           else if (type === "json") keep(k, JSON.stringify(r));
@@ -51,7 +53,7 @@
     window.fetch = function (what) {
       var answer = fetchIt.apply(this, arguments);
       var k = about(what && typeof what === "object" && "url" in what ? what.url : what);
-      if (k) answer.then(function (r) { return r.clone().text(); }).then(function (t) { keep(k, t); }, function () {});
+      if (k) answer.then(function (r) { if (r.status === 429) refused.set(k, Date.now()); return r.clone().text(); }).then(function (t) { keep(k, t); }, function () {});
       return answer;
     };
   }
@@ -111,22 +113,26 @@
   async function read(want) {
     var mine = ++turn, k = key(want.video, want.lang, want.kind);
     var here = function () { return mine === turn && watched() === want.video; };
-    var answer = function (text) { say("tamkeen:yt-text", { video: want.video, lang: want.lang, kind: want.kind, text: text || "" }); };
+    var answer = function (text) { say("tamkeen:yt-text", { video: want.video, lang: want.lang, kind: want.kind, text: text || "", busy: busy() }); };
     var state = "", tell = function (s) { if (s !== state) { state = s; say("tamkeen:yt-state", { video: want.video, state: s }); } };
     var before = null, touched = false, askedAt = 0, again = false, p = null;
-    var end = Date.now() + 5 * 60000;
+    var end = Date.now() + 5 * 60000, since = Date.now();
+    var busy = function () { return !kept.has(k) && refused.get(k) >= since; }; // (asking again would only make it worse)
     try {
-      while (here() && !kept.has(k) && Date.now() < end) {
+      while (here() && !kept.has(k) && !busy() && Date.now() < end) {
         p = player();
         if (adOn()) { tell("ad"); askedAt = 0; await wait(400); continue; } // (its controls act on the advert meanwhile)
         if (p && p.setOption && p.getOption && p.loadModule) {
           if (!askedAt) {
-            if (!touched) { before = null; try { before = p.getOption("captions", "track"); } catch (e) { /* none */ } }
+            var now = null;
+            try { now = p.getOption("captions", "track"); } catch (e) { /* none */ }
+            if (!touched) before = now;
             touched = true;
             try {
               p.loadModule("captions");
-              // (already on, but downloaded before this script could see it: off and on again)
-              if (isTrack(before, want.lang, want.kind)) { p.setOption("captions", "track", {}); await wait(100); }
+              // (Already on: the player downloads nothing when it is picked again. It came before this script could see
+              // it, or an advert came in after it was picked. Off and on again.)
+              if (isTrack(now, want.lang, want.kind)) { p.setOption("captions", "track", {}); await wait(100); }
               p.setOption("captions", "track", want.kind === "asr" ? { languageCode: want.lang, kind: "asr" } : { languageCode: want.lang });
             } catch (e) { /* tried again below */ }
             askedAt = Date.now();

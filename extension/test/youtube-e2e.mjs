@@ -224,7 +224,8 @@ try {
 
   // 6. What can't be added says why.
   for (const [id, words] of [["englishOnly", "This video has no Arabic captions."], ["dubbedVideo", "This video has no Arabic captions."], ["signInFirst", "YouTube wants you to sign in to watch this video."],
-    ["liveStream1", "A live video can't be added."], ["emptyFile01", "YouTube didn't hand over the captions."]]) {
+    ["liveStream1", "A live video can't be added."], ["emptyFile01", "YouTube didn't hand over the captions."],
+    ["tooManyReq1", "YouTube is turning down caption requests from your connection for now."]]) {
     await evaluate(ar, `window.__go("${id}")`);
     await press(ar, "Add to Tamkeen");
     const b = await says(ar, words, 30000).catch(() => box(ar));
@@ -234,7 +235,17 @@ try {
       const asked = await evaluate(ar, `JSON.stringify(window.__asked)`);
       check("no English captions, and no translation, taken for Arabic ones", (await lessons(app)).length === 2, asked);
     }
+    if (id === "tooManyReq1") {
+      const times = servers.requests.filter((r) => /timedtext.*tooManyReq1.*lang=ar/.test(r.url || r)).length;
+      check("turned down once, it isn't asked again", times === 1, `${times} requests`);
+    }
   }
+
+  // 6b. An advert that starts just after the captions were picked, which loses their download: picked again after it.
+  await evaluate(ar, `window.__go("arabicLate1")`);
+  await press(ar, "Add to Tamkeen");
+  const late = await says(ar, "Added to Tamkeen", 30000).catch(() => box(ar));
+  check("an advert just after the press doesn't lose the captions", /Added to Tamkeen/.test(late.text), late.text);
 
   // 7. The web app refused a video's captions: one button opens it on YouTube, and the lesson comes back by itself.
   const VIDEO = "arabicVid02";
