@@ -13169,3 +13169,19 @@ and the extension adds nothing to YouTube without both that and the optional per
 - **Tried on real YouTube** (signed out, Edge): Japanese, Arabic, English, French-dub and no-captions videos.
   **Not tried:** the browser's real permission prompt, the popup's route on the real site, a signed-in YouTube,
   Chrome itself, Firefox.
+
+## The DLI students' link, learntamkeen.com/dli (2026-12-20; prototype `dli_link`, not released)
+The owner: "I want 2 versions of tamkeen, one for students which activates once they put in the im a dli student check
+mark, and we may need a new link for this, and also a paid version". One app with two modes is the working reading, not
+confirmed by him. Only the link is built; the plan for the rest (who pays for AI, allowances, terms) is
+`two-versions-plan.md` in the hub chat's notes folder. No feature's need for a key changed.
+- **The way it goes:** `webapp/site/dli/` asks the app's own `feature("dli_link")`. Off: on to the front page, as any
+  unknown address. On: it leaves a note (`tk_site_dli`, 15 minutes, used once) and opens `/app/#/dli`, where `siteDli()`
+  (mobile/src/js/app.js) sets `dli_student` "on" and opens Settings → DLI students. Nothing else is changed; no sign-in;
+  the password is still needed.
+- **Someone new** gets the first-run box asking "Which language are you studying at DLI?" (seven languages), which fills in
+  both `study_language` and `dli_language`, then Settings → DLI students. "All languages" unticks and shows the usual box.
+- **Web app only:** the address opens the web app. The tick itself is in every version and syncs.
+- To release: `released: true`, and publish the site (`publish-site.mjs` copies `dli/`).
+- **Tests:** `tests/js/dli-link.test.mjs`, `tests/js/site.test.mjs`. Driven in headless Edge at 390 and 320 px on a built
+  copy: public, new, existing learner, light, dark, app in Arabic. **Not tried:** a real phone, the live site, Safari.

@@ -370,6 +370,33 @@ async function siteSignIn() {
   await goToGoogleSignIn();
 }
 
+// ---------- learntamkeen.com/dli: the DLI students' link (prototype "dli_link") ----------
+// The site's page (webapp/site/dli/) leaves a note under SITE_DLI_KEY and opens the app at "#/dli". The app ticks "I'm a
+// DLI student" (the setting dli_student, as the box in Settings does) and opens Settings → DLI students, where the DLI
+// language is chosen; someone new chooses it in the first-run box instead (components/onboarding.js quick). Nothing else is
+// changed: no sign-in, no password, no other setting. A note is good for 15 minutes and used once, so opening an old tab
+// again doesn't tick the box for someone who has unticked it since.
+export const SITE_DLI_KEY = "tk_site_dli";
+const DLI_SETTINGS = "#/settings?s=dli";
+
+/** Did the DLI link leave its note just now? */
+export function siteDliNote(raw, now = Date.now()) {
+  let kept = null;
+  try { kept = JSON.parse(raw || "null"); } catch { return false; }
+  const ago = now - (Number(kept && kept.at) || 0);
+  return ago >= 0 && ago <= 15 * 60 * 1000;
+}
+
+/** Opened as ".../app/#/dli": tick the box and go on to the DLI settings. */
+async function siteDli() {
+  const { feature } = await import("./prototype.js");
+  if (!feature("dli_link")) return; // (an address the app doesn't know: route() opens Home)
+  let raw = null;
+  try { raw = localStorage.getItem(SITE_DLI_KEY); localStorage.removeItem(SITE_DLI_KEY); } catch { /* storage off */ }
+  if (siteDliNote(raw) && settings.dli_student !== "on") await saveSettingsPatch({ dli_student: "on" });
+  history.replaceState(null, "", location.pathname + location.search + DLI_SETTINGS);
+}
+
 // ---------- the refresh button (components/refreshbutton.js) ----------
 let refreshing = false; // a sync the refresh button asked for: the page on screen is drawn again after it
 
@@ -1834,6 +1861,8 @@ async function boot() {
   if (cameBack) finishWebSignIn();
   // Sent here by learntamkeen.com/signin: straight on to Google's page (siteSignIn), before the first-run screens.
   if (isWeb && !cameBack && /^#\/signin(\?|$)/.test(location.hash)) { await siteSignIn(); return; }
+  // Sent here by learntamkeen.com/dli: "I'm a DLI student" ticked, then its settings (someone new: the first run first).
+  if (isWeb && !cameBack && /^#\/dli(\?|$)/.test(location.hash)) await siteDli();
   // A class guest link (learntamkeen.com/join/CODE, which webapp/site/404.html forwards here): straight into that
   // classroom with no sign-in, no first-run screens and no popups (the owner's Class answers 20 A, 21 B; guestpage.js).
   // Not behind a prototype switch on this browser: a link only works once a teacher turns on "Let guests join",

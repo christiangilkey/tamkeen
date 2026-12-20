@@ -91,13 +91,13 @@ test("publishing lays out the front page at the top and the app in /app/, every 
   const site = mkdtempSync(join(tmpdir(), "tk-site-"));
   try {
     if (!publishTo(site)) return;
-    for (const f of ["index.html", "site.css", "forward.js", "sw.js", "signin/index.html", "signin/signin.js",
+    for (const f of ["index.html", "site.css", "forward.js", "sw.js", "signin/index.html", "signin/signin.js", "dli/index.html", "dli/dli.js",
       "app/index.html", "app/sw.js", "app/js/onlineage.js", "app/manifest.webmanifest", "privacy.html", "terms.html", "CNAME", ".nojekyll"]) {
       assert.ok(existsSync(join(site, f)), f);
     }
     assert.match(readFileSync(join(site, "sw.js"), "utf8"), /registration\.unregister\(\)/); // the old app's worker retired
     assert.match(readFileSync(join(site, "app", "sw.js"), "utf8"), /const CACHE = "tamkeen-/);    // the app's own worker
-    for (const page of ["index.html", "signin/index.html"]) {
+    for (const page of ["index.html", "signin/index.html", "dli/index.html"]) {
       const html = readFileSync(join(site, page), "utf8");
       const css = readFileSync(join(site, "site.css"), "utf8");
       const links = [...html.matchAll(/(?:href|src)="([^"#:]+)"/g), ...html.matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]);
@@ -177,7 +177,7 @@ test("where the old app's scripts were, a never-reloaded old page is sent on to 
 test("the front page promises only what every visitor can use", () => {
   const html = read("webapp/site/index.html");
   assert.match(html, /<meta name="description" content="Read books, web pages and podcasts in the language you're learning\. Tap any word for its meaning, save it, and review it before you forget\.">/);
-  for (const page of ["index.html", "signin/index.html", "404.html"]) {
+  for (const page of ["index.html", "signin/index.html", "dli/index.html", "404.html"]) {
     // (Movies & TV shows only to people who were given it; YouTube can't be counted on in a browser)
     assert.doesNotMatch(read(`webapp/site/${page}`), /netflix|prime video|movies|youtube/i, page);
   }

@@ -2776,6 +2776,10 @@ body.fl-tabs .tab-blob { visibility: hidden; }
    "Already know some?" on Content's Words page (knowsome.js), and the word popup's one-line tip (firsttips.js). */
 .ob-applang { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-8); font-size: var(--fs-14); color: var(--ink-2); }
 .ob-applang select { width: auto; }
+/* "All languages" under the seven DLI ones: the way out for someone who isn't a DLI student (prototype dli_link) */
+button.link.ob-all { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: var(--teal); font: inherit; font-weight: 600; }
+button.link.ob-all[hidden] { display: none; }
+button.link.ob-all:hover:not(:disabled) { background: none; text-decoration: underline; }
 .know-some { margin: var(--s-12) 0 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
 .know-some button { display: inline; min-height: 0; padding: 0; margin-inline-start: var(--s-8); border: 0; background: none;
   color: var(--teal); font: inherit; font-weight: 600; }

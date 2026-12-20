@@ -1,7 +1,7 @@
 // Puts Tamkeen on its own address, https://learntamkeen.com, the GitHub repo christiangilkey/learntamkeen whose GitHub
 // Pages site has that domain:
 // - at the top, the front page (webapp/site: index.html, site.css, forward.js), the sign-in page the owner sends his
-//   students (signin/), and the privacy, terms and cookie pages;
+//   students (signin/), the DLI students' link (dli/, prototype "dli_link"), and the privacy, terms and cookie pages;
 // - in /app/, a copy of the built web app (docs/app, made by build-web.mjs). It moved there from the top on
 //   2026-11-27; the learner's saved data didn't move with it because there was nothing to move: a browser keeps a
 //   site's storage for the whole address (learntamkeen.com), not per folder. forward.js sends old links, home-screen
@@ -27,7 +27,7 @@ const app = join(root, "docs", "app");
 if (!existsSync(join(app, "index.html"))) throw new Error("No web app build in docs/app: run webapp/build-web.mjs first.");
 // The sign-in page uses the app's own files (its age check: "../app/js/onlineage.js"). A build older than the page
 // (made before a file was renamed: agegate.js became onlineage.js, 2026-12-06) would leave it a missing file.
-for (const page of ["signin/signin.js"]) {
+for (const page of ["signin/signin.js", "dli/dli.js"]) {
   const src = readFileSync(join(root, "webapp", "site", page), "utf8");
   for (const m of src.matchAll(/from\s+"\.\.\/app\/([^"]+)"/g)) {
     if (!existsSync(join(app, m[1]))) throw new Error(`${page} needs app/${m[1]}, which docs/app doesn't have: run webapp/build-web.mjs first.`);

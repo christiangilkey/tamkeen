@@ -28,12 +28,13 @@ function learnCodes(speaks, keep = []) {
 
 /** The languages to learn. `selected` is the current code ("" = none yet); `onPick(code)` runs
  * when the user chooses one. `speaks`: the user's own language, left out (someone who speaks
- * another language sees English first). `hide`: languages not to offer (already being learned). */
-export function languagePicker(selected, onPick, { speaks = "en", hide = [] } = {}) {
-  const codes = learnCodes(speaks, [selected]).filter((c) => c === selected || !hide.includes(c)); // (the chosen one stays shown)
+ * another language sees English first). `hide`: languages not to offer (already being learned). `only`: just these,
+ * as [code, name] in this order (the languages taught at DLI, by its own names: Farsi). */
+export function languagePicker(selected, onPick, { speaks = "en", hide = [], only = null } = {}) {
+  const codes = only ? only.map(([c]) => c) : learnCodes(speaks, [selected]).filter((c) => c === selected || !hide.includes(c)); // (the chosen one stays shown)
   return grid("Language to learn", codes, selected, onPick, (c) => `
       <span class="lang-native" ${langAttrs(c)}>${LANGUAGES[c].native}</span>
-      <span class="lang-name">${LANGUAGES[c].name}</span>`);
+      <span class="lang-name">${only ? only.find(([code]) => code === c)[1] : LANGUAGES[c].name}</span>`);
 }
 
 /** Settings: every language to learn as a tile that is ticked or not (several can be). The one
