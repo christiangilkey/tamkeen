@@ -612,6 +612,11 @@ label.check input { margin-top: var(--s-4); }
    side on a wide screen. The picture is never under 200 px tall (YouTube's smallest player), and nothing sits over the
    playing video: .yt-live comes in front of the length and the progress line. */
 .episodes.yt-feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: var(--s-24) var(--s-16); }
+/* Nothing to show: the message takes the whole width, or it would sit in the grid's first column, at the side. */
+.episodes.yt-feed > .lib-empty, .episodes.yt-feed > .empty { grid-column: 1 / -1; }
+/* No favourites yet: nothing to filter, tick or transcribe (Refresh stays, as on the other empty pages). */
+.library.favourites-kind:has(#episodes > .lib-empty) .lib-bar :is(.filter-row, .toolbar > :not(#refresh, .spacer)) { display: none; }
+.library.desk.favourites-kind:has(#episodes > .lib-empty) .lib-bar { display: none; } /* (on the phone it holds the kinds, which stay) */
 .yt-card { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-12); padding: 0; background: none; border: 0; border-radius: 0; min-width: 0; }
 .yt-pic { position: relative; aspect-ratio: 16 / 9; min-height: 200px; border-radius: var(--r-s); overflow: hidden; background: var(--surface-2); }
 .yt-pic .yt-open { display: block; width: 100%; height: 100%; }

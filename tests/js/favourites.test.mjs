@@ -140,3 +140,11 @@ test("the Library's Favourites: right after Home, only in prototype mode, asked 
   assert.match(read("mobile/src/js/backend.js"), /if \(q\.get\("ids"\) !== null\) \{ const want = new Set\(q\.get\("ids"\)\.split\(","\)\.slice\(0, 2000\)\); eps = eps\.filter\(\(e\) => want\.has\(String\(e\.uid\)\)\); \}/);
   assert.match(read("app/api/episodes.py"), /channel: str \| None = None, ids: str \| None = None\)/);
 });
+
+test("An empty list's message spans the card grid, so it is centred on the page (the owner, 2026-12-19)", () => {
+  const css = read("web/css/app.css");
+  assert.match(css, /\.episodes\.yt-feed > \.lib-empty, \.episodes\.yt-feed > \.empty \{ grid-column: 1 \/ -1; \}/);
+  // No favourites: no filter box, Select all or Transcribe selected; Refresh stays.
+  assert.match(css, /\.library\.favourites-kind:has\(#episodes > \.lib-empty\) \.lib-bar :is\(\.filter-row, \.toolbar > :not\(#refresh, \.spacer\)\) \{ display: none; \}/);
+  assert.match(css, /\.library\.desk\.favourites-kind:has\(#episodes > \.lib-empty\) \.lib-bar \{ display: none; \}/);
+});
