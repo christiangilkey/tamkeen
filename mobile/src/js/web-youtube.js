@@ -11,10 +11,9 @@ import { icon } from "./icons.js";
 import { LANGUAGE_CODES, langInfo } from "./languages.js";
 import { webFetch } from "./native.js";
 import { lib, settings } from "./store.js";
-import { checkCaptions } from "./ytcaptions.js";
 import { REFUSED_LINE } from "./ytblocked.js";
 import { seconds as lengthSeconds } from "./ytgemini.js";
-import { DUB_TEXT, captionChecker, tagText } from "./ytcaptiontag.js";
+import { DUB_TEXT, captionChecker, checkForTags, tagText } from "./ytcaptiontag.js";
 import { t } from "./i18n.js";
 import { MAX_PAGES, moreRequest, nextPage, pageSettings } from "./ytmore.js";
 import { THIS_YEAR, TOPICS, TOPIC_WITHIN, chosenCountry, handmadeOnly, searchAddress, setHandmadeOnly, topicAddress, topicsFor } from "./youtube-home.js";
@@ -31,7 +30,7 @@ function checkerFor(lang) {
       save: (kept) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(kept)); } catch { /* memory only */ } },
     };
     checkers.set(lang, captionChecker({ scope: lang, store,
-      check: (id) => checkCaptions(id, { language: lang, taught: LANGUAGE_CODES, request: ytRequest }) }));
+      check: (id) => checkForTags(id, { language: lang, taught: LANGUAGE_CODES, request: ytRequest }) }));
   }
   return checkers.get(lang);
 }
@@ -42,7 +41,7 @@ function geminiMade() {
 }
 
 /** Check each card's video once it comes near the screen (a few at a time) and tag it when YouTube
- * has no captions for it, or a dubbed track in `lang`. `cards`: [[element, video id, tag element, dub tag]]. */
+ * has no captions for it, only its own translation, or a dubbed track in `lang`. `cards`: [[element, video id, tag element, dub tag]]. */
 function tagCards(cards, lang) {
   const checker = checkerFor(lang);
   const made = geminiMade();

@@ -228,6 +228,8 @@ CAPTION_TAG_TEXT = {
 }
 # The tag for a video YouTube also offers dubbed in the study language (DUB_TEXT in ytcaptiontag.js).
 CAPTION_TAG_DUB = "{0} track available"
+# The tag for a video whose only captions in the study language are YouTube's translation (TRANSLATED_TEXT).
+CAPTION_TAG_TRANSLATED = "Translated captions only"
 GEMINI_MAX_SECONDS = 60 * 60  # web/js/ytgemini.js MAX_SECONDS
 
 
@@ -263,6 +265,7 @@ def caption_tag_config() -> dict[str, Any]:
         "lang": study, "taught": list(languages.LANGUAGES), "made": made,
         "text": say(CAPTION_TAG_TEXT["key" if has_key else "nokey"]), "long": say(CAPTION_TAG_TEXT["long"]),
         "dub": say(CAPTION_TAG_DUB).replace("{0}", say(languages.LANGUAGES.get(study, study))),
+        "translated": say(CAPTION_TAG_TRANSLATED),
         "max": GEMINI_MAX_SECONDS,
     }
 

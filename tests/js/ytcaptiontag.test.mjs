@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { CLIENTS, CaptionError, captionVerdict, checkCaptions, dubbedAudio, fetchCaptions } from "../../web/js/ytcaptions.js";
-import { AT_ONCE, DUB_TEXT, KEEP, PAUSE, TAG_TEXT, captionChecker, tagText } from "../../web/js/ytcaptiontag.js";
+import { AT_ONCE, DUB_TEXT, KEEP, PAUSE, TAG_TEXT, TRANSLATED_TEXT, captionChecker, checkForTags, tagText, translatedOnly } from "../../web/js/ytcaptiontag.js";
 
 const TAUGHT = ["es", "ar", "fr", "ja", "zh", "ru", "tl", "la", "ko"];
 const track = (languageCode, kind, extra = {}) => ({ baseUrl: `https://www.youtube.com/api/timedtext?v=x&lang=${languageCode}`, languageCode, kind, ...extra });
@@ -48,6 +48,7 @@ test("the copy in YouTube's pages judges every caption list as ytcaptions.js doe
     for (let mask = 0; mask < 1 << pieces.length; mask += 37) { // a spread of the 16 384 combinations
       const tracks = pieces.filter((_, i) => mask & (1 << i));
       assert.equal(hooks.verdict(tracks, wanted, TAUGHT), captionVerdict(tracks, wanted, TAUGHT), `${wanted}: ${JSON.stringify(tracks.map((t) => [t.languageCode, t.kind, t.isTranslatable]))}`);
+      assert.equal(hooks.translatedOnly(tracks, wanted, TAUGHT), translatedOnly(tracks, wanted, TAUGHT), `translated only, ${wanted}: ${JSON.stringify(tracks.map((t) => [t.languageCode, t.kind, t.isTranslatable]))}`);
       n++;
     }
   }
@@ -121,6 +122,41 @@ test("the copy in YouTube's pages finds a dub as ytcaptions.js does", () => {
       assert.equal(hooks.dubbed(data, wanted), !!dubbedAudio(data, wanted), `${wanted}: ${JSON.stringify(data.streamingData.adaptiveFormats)}`);
     }
   }
+});
+
+test("captions that are only YouTube's translation are said to be", async () => {
+  const look = async (answer, language = "ar") => {
+    const yt = pretendYouTube(answer);
+    const r = await checkForTags("lo3KyF50IGE", { language, taught: TAUGHT, request: yt.request });
+    assert.ok(yt.seen.length <= 2, "no extra question for it");
+    return r;
+  };
+  assert.deepEqual(await look(ok([track("en", "asr")])), { captions: "yes", seconds: 300, dub: false, translated: true }, "an English news broadcast");
+  assert.equal(tagText(await look(ok([track("en", "asr")]))), TRANSLATED_TEXT);
+  assert.equal(tagText({ captions: "yes", translated: true }, { made: true }), "", "Gemini's captions are already in the library");
+  for (const tracks of [[track("ar", "asr")], [track("ar-EG"), track("en", "asr")], [track("en", "asr"), track("ar")]]) {
+    assert.deepEqual(await look(ok(tracks)), { captions: "yes", seconds: 300, dub: false }, "real Arabic captions: nothing to say");
+  }
+  assert.equal((await look(ok([track("en", "asr")]), "la")).captions, "none", "Latin: a translation never counts");
+  assert.deepEqual(await look(ok(null)), { captions: "none", seconds: 300, dub: false });
+  assert.equal((await look(new Error("offline"))).captions, "unknown");
+
+  let saved = null;
+  const store = { load: () => saved, save: (kept) => { saved = JSON.parse(JSON.stringify(kept)); } };
+  await captionChecker({ check: () => look(ok([track("en", "asr")])), scope: "ar", store }).want("a");
+  assert.equal(captionChecker({ check: () => assert.fail("not asked again"), scope: "ar", store }).known("a").translated, true, "remembered with the answer");
+});
+
+test("YouTube's own lists: a video with only YouTube's translation says so", async () => {
+  const answers = (id) => ({ englishNews: ok([track("en", "asr")]), arabicNews1: ok([track("ar", "asr"), track("en")]), madeByGemin: ok([track("en", "asr")]) })[id];
+  const links = [["https://www.youtube.com/watch?v=englishNews", 100], ["https://www.youtube.com/watch?v=arabicNews1", 300], ["https://www.youtube.com/watch?v=madeByGemin", 500]];
+  const p = youtubePage({ answers, cfg: { ...CFG, dub: "d", translated: "ترجمة آلية فقط" }, links });
+  await p.tick();
+  assert.deepEqual([p.tag(0), p.tag(1), p.tag(2)], ["ترجمة آلية فقط", null, null]);
+  assert.equal(JSON.parse(p.kept.get("tamkeen-captions"))["ar:englishNews"][4], 1, "kept with the answer");
+  const older = youtubePage({ answers, cfg: { ...CFG }, links });
+  await older.tick();
+  assert.equal(older.tag(0), null, "an app that doesn't send the words shows no tag");
 });
 
 test("a check that failed is 'unknown', never 'none'", async () => {
