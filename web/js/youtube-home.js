@@ -126,10 +126,11 @@ const SUBTITLES = 0x28; // the filters' field 5, "Subtitles/CC"
  * THIS_MONTH / THIS_YEAR), videos only, optionally a length, and optionally only videos with
  * handmade subtitles. It is a few numbered fields packed together and written in base64.
  * `relevance`: YouTube's own order and any upload date instead (lessons: most viewed this year
- * brought news and politics to the top of "Learn Spanish"). */
-export function filterCode(length = 0, { handmade = false, within = THIS_WEEK, relevance = false } = {}) {
+ * brought news and politics to the top of "Learn Spanish"). `byRelevance`: YouTube's own order, but
+ * still only as far back as `within` (most topics). */
+export function filterCode(length = 0, { handmade = false, within = THIS_WEEK, relevance = false, byRelevance = relevance } = {}) {
   const filters = [...(relevance ? [] : [0x08, within]), 0x10, VIDEOS_ONLY, ...(length ? [0x18, length] : []), ...(handmade ? [SUBTITLES, 1] : [])];
-  const bytes = [...(relevance ? [] : [0x08, SORT_BY_VIEWS]), 0x12, filters.length, ...filters];
+  const bytes = [...(byRelevance ? [] : [0x08, SORT_BY_VIEWS]), 0x12, filters.length, ...filters];
   return btoa(String.fromCharCode(...bytes));
 }
 
@@ -159,16 +160,22 @@ export function youtubeHome(lang, { mobile = false, country = "", handmade = fal
 
 // ---------------------------------------------------------------------------------------------
 // Topics: the menu YouTube opens from in the Library's add sheet (components/addsheet.js) and on
-// the web app's YouTube page. "Popular now" is the start search above. Every other topic is the
-// same kind of search with the topic's words written IN the language being studied (TOPIC_WORDS):
-// most watched first, uploaded this month (lessons: this year, as there are fewer and they keep),
-// with the same country and language hints. Words in the language, not in English, so the videos
-// are in the language: YouTube matches the words in titles, and an English word ("vlog", "podcast")
-// is paired with one of the language's own where it is the word people actually use.
+// the web app's YouTube page. "Popular now" is the start search above. Every other topic is a search
+// for the topic's words written IN the language being studied (TOPIC_WORDS), uploaded this month,
+// with the same country and language hints.
 //
-// To tune a topic for a language, change its words in TOPIC_WORDS; a language may leave a topic
-// out (it then isn't offered). `label` is interface text (translated like the rest of the app);
-// "Learn {0}" gets the language's name.
+// Why phrases, and YouTube's own order (measured on live YouTube, 2026-12-19, by each video's original
+// title and channel). Until then a topic was one word, most watched first. YouTube also matches the titles it
+// has translated automatically, so the biggest English channels won: "أخبار" (news) gave 1 Arabic video in
+// the first 12, the rest Fox, ABC and NBC. A whole phrase a speaker would type, most relevant first, gave 12 of 12,
+// and nearly every topic in the other languages improved in the same way. The Subtitles/CC filter
+// doesn't help: it means captions in ANY language. Where the old way measured better it stays:
+// TOPIC_BY_VIEWS below.
+//
+// None of this promises captions in the language: the caption tag on each video (ytcaptiontag.js) says
+// what it has. To tune a topic, change its words in TOPIC_WORDS and look at the CHANNELS that come back (the
+// titles are translated); a language may leave a topic out (it then isn't offered). `label` is interface
+// text (translated like the rest of the app); "Learn {0}" gets the language's name.
 
 export const TOPICS = [
   { key: "popular", label: "Popular now", icon: "trending" },
@@ -189,66 +196,77 @@ export const TOPICS = [
 
 /** Each topic's search words in each study language (search data for YouTube, not interface text). */
 export const TOPIC_WORDS = {
-  ar: { news: "أخبار", music: "أغنية", comedy: "كوميدي", food: "طبخ", travel: "سفر", sport: "رياضة",
-        science: "علوم وتقنية", gaming: "ألعاب فيديو", kids: "كرتون أطفال", vlog: "فلوق", podcast: "بودكاست",
+  ar: { news: "نشرة الأخبار", music: "أغاني عربية جديدة", comedy: "مواقف مضحكة مسلسل كوميدي",
+        food: "طريقة عمل أكلات سهلة", travel: "رحلتي إلى", sport: "ملخص مباراة اليوم", science: "معلومات علمية مذهلة",
+        gaming: "تختيم لعبة الحلقة", kids: "قصص أطفال قبل النوم", vlog: "يومياتي فلوق", podcast: "حلقة بودكاست عربي",
         learn: "تعلم العربية لغير الناطقين بها" },
-  es: { news: "noticias", music: "música", comedy: "comedia", food: "recetas de cocina", travel: "viajes", sport: "deportes",
-        science: "ciencia y tecnología", gaming: "videojuegos", kids: "dibujos animados", vlog: "vlog en español",
-        podcast: "podcast en español", learn: "español para extranjeros" },
-  fr: { news: "actualités", music: "musique", comedy: "humoriste", food: "recette de cuisine", travel: "voyage", sport: "sport",
-        science: "science et technologie", gaming: "jeux vidéo", kids: "dessin animé", vlog: "vlog en français",
-        podcast: "podcast en français", learn: "français langue étrangère" },
-  ja: { news: "ニュース", music: "音楽", comedy: "お笑い", food: "料理", travel: "旅行", sport: "スポーツ",
-        science: "科学 テクノロジー", gaming: "ゲーム実況", kids: "子供向けアニメ", vlog: "日常 vlog", podcast: "ポッドキャスト",
+  es: { news: "noticias de hoy", music: "canciones en español nuevas", comedy: "comedia en español monólogo",
+        food: "receta fácil paso a paso", travel: "mi viaje a", sport: "resumen del partido de hoy",
+        science: "documental de ciencia en español", gaming: "gameplay en español", kids: "cuentos infantiles en español",
+        vlog: "un día en mi vida vlog en español", podcast: "entrevista podcast en español",
+        learn: "español para extranjeros" },
+  fr: { news: "le journal télévisé", music: "chanson française nouveauté", comedy: "sketch humour français",
+        food: "recette facile et rapide", travel: "mon voyage en", sport: "débat foot Ligue 1",
+        science: "vulgarisation scientifique", gaming: "gameplay fr découverte du jeu",
+        kids: "histoire pour enfants en français", vlog: "vlog en français ma journée",
+        podcast: "podcast français entretien", learn: "français langue étrangère" },
+  ja: { news: "今日のニュース", music: "邦楽 新曲", comedy: "お笑い 漫才", food: "簡単レシピの作り方", travel: "一人旅 旅行", sport: "試合 ハイライト 解説",
+        science: "科学をわかりやすく解説", gaming: "ゲーム実況", kids: "子供向け アニメ 日本語", vlog: "日常 vlog 暮らし", podcast: "雑談 ポッドキャスト",
         learn: "やさしい日本語" },
-  zh: { news: "新闻", music: "音乐", comedy: "搞笑", food: "做菜", travel: "旅游", sport: "体育", science: "科技",
-        gaming: "游戏实况", kids: "儿童动画", vlog: "vlog 日常", podcast: "播客", learn: "慢速中文" },
-  ru: { news: "новости", music: "музыка", comedy: "юмор", food: "рецепты", travel: "путешествия", sport: "спорт",
-        science: "наука и технологии", gaming: "прохождение игры", kids: "мультфильмы", vlog: "влог", podcast: "подкаст",
-        learn: "русский язык для иностранцев" },
-  it: { news: "notizie", music: "musica", comedy: "comici italiani", food: "ricetta", travel: "viaggio", sport: "sport",
-        science: "scienza e tecnologia", gaming: "videogiochi", kids: "cartoni animati", vlog: "vlog in italiano",
-        podcast: "podcast italiano", learn: "italiano per stranieri" },
-  tl: { news: "balita", music: "OPM kanta", comedy: "nakakatawa", food: "lutong bahay", travel: "pasyalan", sport: "balitang sports",
-        science: "agham at teknolohiya", gaming: "gameplay tagalog", kids: "kwentong pambata", vlog: "vlog tagalog",
-        podcast: "podcast tagalog", learn: "aralin sa Filipino" },
-  pt: { news: "notícias", music: "música", comedy: "humor", food: "receita", travel: "viagem", sport: "esportes",
-        science: "ciência e tecnologia", gaming: "jogando", kids: "desenho animado", vlog: "vlog rotina",
-        podcast: "podcast brasileiro", learn: "português para estrangeiros" },
-  ca: { news: "notícies", music: "música en català", comedy: "humor en català", food: "receptes de cuina", travel: "viatge",
-        sport: "futbol en català", science: "ciència i tecnologia", gaming: "videojocs", kids: "dibuixos animats",
-        vlog: "vlog en català", podcast: "podcast en català", learn: "curs de català" },
+  zh: { news: "今日新闻", music: "华语歌曲", comedy: "搞笑 脱口秀", food: "家常菜的做法", travel: "旅游 攻略", sport: "比赛集锦 中文解说",
+        science: "科技 评测", gaming: "游戏解说", kids: "儿童故事 中文", vlog: "日常生活 vlog", podcast: "中文播客", learn: "慢速中文" },
+  ru: { news: "новости сегодня", music: "русские песни новинки", comedy: "стендап на русском",
+        food: "как приготовить рецепт", travel: "наше путешествие", sport: "обзор матча",
+        science: "научно-популярная лекция", gaming: "прохождение на русском", kids: "мультики для детей на русском",
+        vlog: "влог мой день", podcast: "подкаст на русском", learn: "русский язык для иностранцев" },
+  it: { news: "telegiornale di oggi", music: "canzoni italiane nuove", comedy: "sketch comico italiano",
+        food: "ricetta facile e veloce", travel: "il mio viaggio in", sport: "calcio analisi Serie A",
+        science: "divulgazione scientifica", gaming: "gameplay ita", kids: "storie per bambini in italiano",
+        vlog: "vlog la mia giornata", podcast: "podcast in italiano intervista", learn: "italiano per stranieri" },
+  tl: { news: "balita ngayon", music: "OPM kanta", comedy: "nakakatawa", food: "lutong bahay", travel: "pasyalan",
+        sport: "balitang sports PBA", science: "agham at teknolohiya", gaming: "gameplay tagalog",
+        kids: "kwentong pambata tagalog", vlog: "buhay probinsya vlog", podcast: "podcast tagalog",
+        learn: "aralin sa Filipino" },
+  pt: { news: "jornal notícias de hoje", music: "música brasileira lançamento", comedy: "humor brasileiro",
+        food: "como fazer receita fácil", travel: "minha viagem para", sport: "futebol brasileiro debate",
+        science: "divulgação científica", gaming: "gameplay em português", kids: "histórias infantis em português",
+        vlog: "vlog minha rotina", podcast: "podcast brasileiro entrevista", learn: "português para estrangeiros" },
+  ca: { news: "notícies d'avui", music: "música en català", comedy: "humor en català", food: "receptes de cuina",
+        travel: "viatge", sport: "futbol en català", science: "ciència i tecnologia", gaming: "videojocs",
+        kids: "contes infantils en català", vlog: "vlog en català", podcast: "podcast en català",
+        learn: "curs de català" },
   // Bisaya has little on YouTube: searched over a year (TOPIC_WITHIN), and travel, sport, gaming and
   // science are left out, as their searches came back in Tagalog or English (checked 2026-10-21).
   ceb: { news: "balita karon", music: "kantang bisaya", comedy: "kataw-anan bisaya", food: "lutong bisaya",
          kids: "kanta pambata bisaya", vlog: "bisaya vlog", podcast: "podcast bisaya", learn: "learn bisaya" },
-  th: { news: "ข่าว", music: "เพลง", comedy: "ตลก", food: "ทำอาหาร", travel: "เที่ยว", sport: "กีฬา",
-        science: "วิทยาศาสตร์ เทคโนโลยี", gaming: "เล่นเกม", kids: "การ์ตูน", vlog: "vlog ชีวิตประจำวัน", podcast: "พอดแคสต์",
-        learn: "ภาษาไทย สำหรับชาวต่างชาติ" },
+  th: { news: "ข่าววันนี้", music: "เพลงไทยใหม่", comedy: "ตลก ขำๆ", food: "สอนทำอาหาร สูตร", travel: "พาเที่ยว",
+        sport: "ไฮไลท์ฟุตบอล พากย์ไทย", science: "สาระความรู้ วิทยาศาสตร์", gaming: "แคสเกม", kids: "นิทานก่อนนอน",
+        vlog: "vlog ชีวิตประจำวัน", podcast: "พอดแคสต์ ไทย", learn: "ภาษาไทย สำหรับชาวต่างชาติ" },
   // Hindi (checked against YouTube's results on 2026-10-21, by the channels as well as the titles: with the hl
   // hint YouTube translates other videos' titles into Hindi, so "व्लॉग" alone brought PewDiePie and Kylie Jenner,
-  // "खेल समाचार" NBC's Premier League, "हास्य" Marathi and Maithili shows; Bollywood songs are titled in Latin
-  // letters, so "हिंदी गाने" finds Hindi songs with few Devanagari titles; the lessons are mostly for Indian children)
-  hi: { news: "हिंदी समाचार", music: "हिंदी गाने", comedy: "कॉमेडी वीडियो", food: "खाना बनाने की विधि", travel: "घूमने की जगह",
-        sport: "क्रिकेट", science: "विज्ञान", gaming: "गेमिंग", kids: "बच्चों की कहानियाँ", vlog: "daily vlog हिंदी",
+  // "खेल समाचार" NBC's Premier League, "हास्य" Marathi and Maithili shows; Hindi songs, comedy and games are often
+  // titled in Latin letters, so few Devanagari titles there doesn't mean the wrong language; the lessons are mostly for Indian children)
+  hi: { news: "आज की ताजा खबर", music: "नया हिंदी गाना", comedy: "कॉमेडी वीडियो हिंदी में", food: "रेसिपी बनाने का तरीका",
+        travel: "यात्रा व्लॉग हिंदी में", sport: "क्रिकेट की ताजा खबर", science: "विज्ञान की जानकारी हिंदी में",
+        gaming: "गेमप्ले हिंदी में", kids: "बच्चों की कहानियां हिंदी में", vlog: "मेरी दिनचर्या व्लॉग",
         podcast: "हिंदी पॉडकास्ट", learn: "हिंदी सीखें" },
-  // (checked 2026-10-21: 15-20 of 20 titles in Korean each; "토크쇼" (talk show) rather than "팟캐스트", whose
-  // results mixed in English shows; the music titles not in Hangul are K-pop videos named in English)
-  ko: { news: "뉴스", music: "노래", comedy: "개그", food: "요리", travel: "여행", sport: "스포츠",
-        science: "과학 기술", gaming: "게임 플레이", kids: "어린이 만화", vlog: "브이로그", podcast: "토크쇼",
+  ko: { news: "오늘 뉴스", music: "신곡 노래 발매", comedy: "개그 코미디", food: "집밥 레시피 만들기", travel: "국내 여행 브이로그",
+        sport: "경기 하이라이트 해설", science: "과학 이야기", gaming: "게임 실황 플레이", kids: "어린이 동화", vlog: "일상 브이로그", podcast: "팟캐스트 대화",
         learn: "한국어 배우기" },
   en: { news: "news", music: "music", comedy: "comedy", food: "cooking", travel: "travel", sport: "sports",
         science: "science and technology", gaming: "gaming", kids: "cartoons for kids", vlog: "vlog", podcast: "podcast",
         learn: "English listening practice" },
-  // (checked 2026-10-21: plain "Nachrichten" brought Indian and American news with titles translated
-  // into German, "Wissenschaft und Technik" found nothing, "Tagesvlog" mostly other languages)
-  de: { news: "Nachrichten aus Deutschland", music: "neue deutsche Songs", comedy: "Comedy deutsch", food: "Rezept",
-        travel: "Reise", sport: "Fußball", science: "Wissenschaft Doku", gaming: "Let's Play deutsch", kids: "Kinderserie",
-        vlog: "Vlog deutsch", podcast: "Podcast deutsch", learn: "Deutsch als Fremdsprache" },
+  // (plain "Nachrichten" brought Indian and American news with titles translated into German; match highlights
+  // brought the NBA and NFL the same way, in Italian, Portuguese and French too, so sport is talk about the league)
+  de: { news: "Nachrichten von heute", music: "neue deutsche Musik", comedy: "Comedy auf Deutsch",
+        food: "einfaches Rezept selber kochen", travel: "unsere Reise durch", sport: "Bundesliga Analyse",
+        science: "Wissenschaft einfach erklärt", gaming: "Let's Play Deutsch", kids: "Geschichten für Kinder auf Deutsch",
+        vlog: "Vlog mein Alltag", podcast: "Podcast auf Deutsch", learn: "Deutsch als Fremdsprache" },
   // Persian: words Arabic doesn't use, as Arabic shares the script (checked 2026-10-21: "اخبار" alone and "سفر" alone
-  // came back in Arabic, "علم و فناوری" found one video this month).
-  fa: { news: "اخبار امروز", music: "آهنگ جدید", comedy: "طنز", food: "آشپزی", travel: "ولاگ سفر", sport: "فوتبال",
-        science: "فناوری", gaming: "گیم پلی فارسی", kids: "کارتون فارسی", vlog: "ولاگ روزمره", podcast: "پادکست فارسی",
+  // came back in Arabic).
+  fa: { news: "اخبار امروز ایران", music: "آهنگ جدید ایرانی", comedy: "کلیپ طنز ایرانی", food: "طرز تهیه غذا",
+        travel: "سفر به ایران ولاگ", sport: "خلاصه بازی فوتبال گزارش فارسی", science: "علم و دانش به زبان فارسی",
+        gaming: "گیم پلی فارسی", kids: "قصه کودکانه فارسی", vlog: "ولاگ روزمره زندگی", podcast: "پادکست فارسی",
         learn: "آموزش فارسی به غیر فارسی زبانان" },
   // Latin (checked 2026-11-02, over a year): Novum Classicum's daily Latin news, Gregorian chant, the spoken-Latin podcasts
   // filmed (Satura Lanx, ScorpioMartianus), Latin readers read aloud, Lingua Latina per se illustrata. Comedy, food, travel,
@@ -259,6 +277,20 @@ export const TOPIC_WORDS = {
 
 /** How far back a language's topics look when it has few videos (otherwise this month). */
 export const TOPIC_WITHIN = { ceb: THIS_YEAR, la: THIS_YEAR };
+
+/** Where most watched first measured better than YouTube's own order (2026-12-19): every topic (true), or
+ * these. English has no translated titles to beat. Bisaya, Latin, Filipino and Catalan have few videos:
+ * these were already mostly in the language, and by relevance no better or (Latin) full of unrelated ones. */
+const TOPIC_BY_VIEWS = {
+  en: true, ceb: true, la: true,
+  tl: ["music", "comedy", "food", "travel", "science", "gaming", "podcast"],
+  ca: ["music", "comedy", "food", "travel", "sport", "science", "gaming"],
+};
+/** Whether a topic lists the most watched first (otherwise YouTube's own order). */
+export function mostWatchedFirst(lang, key) {
+  const by = TOPIC_BY_VIEWS[lang];
+  return key === "popular" || (key !== "learn" && (by === true || !!by?.includes(key)));
+}
 
 /** The topics offered for a language: Popular now, then each topic it has words for. */
 export function topicsFor(lang) {
@@ -278,7 +310,9 @@ export function topicAddress(lang, key, { mobile = false, country = "", handmade
   if (!topic || key === "popular" || !words || !start) return youtubeHome(lang, { mobile, country, handmade });
   const [, , language, length] = start;
   const q = new URLSearchParams({
-    search_query: words, sp: filterCode(length, { handmade, within: topic.within || TOPIC_WITHIN[lang] || THIS_MONTH, relevance: !!topic.relevance }),
+    search_query: words,
+    sp: filterCode(length, { handmade, within: topic.within || TOPIC_WITHIN[lang] || THIS_MONTH,
+                             relevance: !!topic.relevance, byRelevance: !mostWatchedFirst(lang, key) }),
     gl: countryFor(lang, country), hl: language, persist_gl: "1", persist_hl: "1",
   });
   return `${mobile ? "https://m.youtube.com" : "https://www.youtube.com"}/results?${q}`;

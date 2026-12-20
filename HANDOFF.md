@@ -12964,6 +12964,19 @@ Also (a bug fix, no prototype): the DLI chapter cards in Content → Words wrap 
 own line): a button's `white-space: nowrap` and centring had pushed long chapter names off both sides (the owner's photo,
 2026-12-07).
 
+## YouTube topics in the wrong language, and the copied transcript (2026-12-19; bug fixes, no prototype)
+- **Topics** (`web/js/youtube-home.js`): YouTube matches titles it has auto-translated, so one word sorted by views
+  brought big English channels (Arabic news: 1 of the first 12 in Arabic). Topics are now phrases in YouTube's own order, this
+  month (`sp=EgQIBBAB`): Arabic news 12 of 12. `TOPIC_BY_VIEWS` keeps most watched first where it measured better (en, ceb,
+  la, parts of tl and ca). Judge results by the ORIGINAL title (YouTube's oEmbed) and the channel, never the shown title.
+- **Not fixed:** "Only videos with handmade subtitles" with Arabic news still brings American channels: YouTube's filter
+  means captions in any language. No list promises captions in the language; the tags say what a video has.
+- **Tags** (`ytcaptiontag.js`, with copies in `youtube-browser.js` and `app/youtube.py`): "Translated captions only" when the
+  study language is only YouTube's own translation.
+- **Copied transcript** (`ytpaste.js`): select-all copies the whole page on purpose and the parser keeps the transcript. It
+  failed when YouTube's interface wasn't English (spoken-out times like "1 minuto y 5 segundos"): 6 of 108 lines in Spanish, 13
+  of 325 in Arabic. Fixed, and the pop-up now says copying the whole page is fine.
+
 ## Web app YouTube: "confirm you're not a bot" answered within YouTube's terms (2026-12-08; bug fix, no prototype)
 The owner ("Go for YouTube"): in the web app no YouTube video he added worked; each showed "YouTube blocks the web app for
 this video (it often does for music)". They were ordinary videos.

@@ -16,7 +16,7 @@ import { seconds as lengthSeconds } from "./ytgemini.js";
 import { DUB_TEXT, captionChecker, checkForTags, tagText } from "./ytcaptiontag.js";
 import { t } from "./i18n.js";
 import { MAX_PAGES, moreRequest, nextPage, pageSettings } from "./ytmore.js";
-import { THIS_YEAR, TOPICS, TOPIC_WITHIN, chosenCountry, handmadeOnly, searchAddress, setHandmadeOnly, topicAddress, topicsFor } from "./youtube-home.js";
+import { THIS_YEAR, TOPICS, TOPIC_WITHIN, chosenCountry, handmadeOnly, mostWatchedFirst, searchAddress, setHandmadeOnly, topicAddress, topicsFor } from "./youtube-home.js";
 
 // ---------- the "No captions · Gemini required" tag ----------
 // One checker per study language, kept while the app is open; its answers also last between visits
@@ -193,6 +193,7 @@ export async function render(view, { query }) {
     <label class="row small" style="gap:var(--s-8);align-items:center"${given ? " hidden" : ""}>
       <input type="checkbox" class="web-yt-handmade"${handmade ? " checked" : ""}> Only videos with handmade subtitles</label>
     <p class="small muted" style="margin:var(--s-8) 0 0">${q ? "" : given ? "This channel's videos." : topic.key === "popular" ? "Popular this week."
+      : topic.relevance ? "" : !mostWatchedFirst(lang, topic.key) ? "From this month."
       : (topic.within || TOPIC_WITHIN[lang]) === THIS_YEAR ? "Most watched this year." : "Most watched this month."} Tap a video to watch it with its captions as words you can tap. It needs captions.</p>
     <p class="web-yt-refused" role="status" style="margin:var(--s-8) 0 0"${refused ? "" : " hidden"}>${t(REFUSED_LINE)}</p>
     <div class="web-yt-list stack"><p class="muted">Loading videos…</p></div>

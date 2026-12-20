@@ -110,20 +110,21 @@ test("a topic's words are written in the language being learned", async () => {
   for (const [code, script] of Object.entries(scripts)) {
     for (const [key, words] of Object.entries(TOPIC_WORDS[code])) assert.match(words, script, `${code} ${key}: ${words}`);
   }
-  assert.equal(TOPIC_WORDS.es.news, "noticias");
-  assert.equal(TOPIC_WORDS.ar.food, "طبخ");
+  assert.equal(TOPIC_WORDS.es.news, "noticias de hoy");
+  assert.equal(TOPIC_WORDS.ar.food, "طريقة عمل أكلات سهلة");
 });
 
-test("a topic opens YouTube's most-watched videos about it this month, with the language's hints", async () => {
-  const { THIS_MONTH, THIS_YEAR, TOPIC_WITHIN, TOPIC_WORDS, topicAddress } = await import("../../web/js/youtube-home.js");
+test("a topic opens this month's videos about it, with the language's hints", async () => {
+  const { mostWatchedFirst, THIS_MONTH, THIS_YEAR, TOPIC_WITHIN, TOPIC_WORDS, topicAddress } = await import("../../web/js/youtube-home.js");
   assert.equal(filterCode(0, { within: THIS_MONTH }), "CAMSBAgEEAE=", "the code YouTube's Filters menu uses for This month, by view count");
   assert.equal(filterCode(0, { within: THIS_YEAR }), "CAMSBAgFEAE=");
+  assert.equal(filterCode(0, { within: THIS_MONTH, byRelevance: true }), "EgQIBBAB", "This month, YouTube's own order");
   for (const code of LANGUAGE_CODES) {
     assert.equal(topicAddress(code, "popular"), youtubeHome(code), "Popular now is the start search itself");
     const u = new URL(topicAddress(code, "news"));
     assert.equal(u.origin + u.pathname, "https://www.youtube.com/results");
     assert.equal(u.searchParams.get("search_query"), TOPIC_WORDS[code].news);
-    assert.equal(u.searchParams.get("sp"), filterCode(START[code][3], { within: TOPIC_WITHIN[code] || THIS_MONTH }));
+    assert.equal(u.searchParams.get("sp"), filterCode(START[code][3], { within: TOPIC_WITHIN[code] || THIS_MONTH, byRelevance: !mostWatchedFirst(code, "news") }));
     assert.equal(u.searchParams.get("gl"), START[code][1]);
     assert.equal(u.searchParams.get("hl"), START[code][2]);
   }
@@ -138,6 +139,24 @@ test("a topic opens YouTube's most-watched videos about it this month, with the 
   assert.equal(topicAddress("ceb", "sport"), youtubeHome("ceb"), "a topic a language leaves out falls back to Popular now");
   assert.equal(topicAddress("es", "nonsense"), youtubeHome("es"), "an unknown topic falls back to Popular now");
   assert.equal(topicAddress("xx", "news"), "https://www.youtube.com/");
+});
+
+// The owner, 2026-12-19: Arabic "News" was full of American broadcasts. One word, most watched first, matches the titles
+// YouTube translated automatically; a phrase in YouTube's own order brought 12 Arabic videos of 12 instead of 1.
+test("topics are phrases in YouTube's own order, so English channels with translated titles don't fill them", async () => {
+  const { TOPIC_WORDS, mostWatchedFirst, topicAddress } = await import("../../web/js/youtube-home.js");
+  const news = new URL(topicAddress("ar", "news"));
+  assert.equal(news.searchParams.get("search_query"), "نشرة الأخبار");
+  assert.equal(news.searchParams.get("sp"), "EgQIBBAB");
+  for (const code of LANGUAGE_CODES.filter((c) => !["en", "ceb", "la", "tl", "ca"].includes(c))) {
+    for (const key of Object.keys(TOPIC_WORDS[code])) assert.equal(mostWatchedFirst(code, key), false, `${code} ${key}`);
+  }
+  // where few videos exist, or none are translated, most watched first measured better
+  assert.equal(new URL(topicAddress("en", "news")).searchParams.get("sp"), "CAMSBAgEEAE=");
+  assert.equal(mostWatchedFirst("ca", "food"), true);
+  assert.equal(mostWatchedFirst("ca", "news"), false);
+  assert.equal(mostWatchedFirst("en", "learn"), false, "lessons keep YouTube's own order everywhere");
+  assert.equal(mostWatchedFirst("ar", "popular"), true);
 });
 
 test("Search YouTube: what was typed, with the same hints; nothing typed opens YouTube itself", async () => {
