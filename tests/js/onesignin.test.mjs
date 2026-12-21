@@ -16,7 +16,7 @@ test("it is out for everyone (released by the owner, 2026-12-14)", () => {
   const age = read("web/js/onlineage.js");
   const fn = age.slice(age.indexOf("export async function askAgeAtSignIn"), age.indexOf("/** The month-and-year form"));
   assert.match(fn, /if \(status !== "ask" \|\| !feature\("one_signin"\)\) return status;/, "answered already, or the prototype off: nothing asked");
-  assert.match(fn, /\{ cancel: "Skip" \}/, "a way past it that still signs in");
+  assert.match(fn, /\{ cancel: "Skip", onAnswer: forCalls \}/, "a way past it that still signs in");
   assert.match(fn, /saveSettings\(\{ online_from: value \}\)/, "the answer is kept as the age question keeps it");
   assert.doesNotMatch(fn, /throw/, "it never stops the sign-in");
 });
@@ -63,7 +63,7 @@ test("the one-time question: the owner's exact words", () => {
   assert.equal(ONCE_TEXT, "Your Google sign-in can now sign you in to Friends too, so friends can see when you're online, and you can chat, battle and join guilds. Because Friends lets you talk with other people, privacy laws only allow it for people 16 and older. Tamkeen keeps only whether you can use the online features, on your own devices and Drive, not your date of birth.");
   const age = read("web/js/onlineage.js");
   const fn = age.slice(age.indexOf("export async function askAgeOnce"), age.indexOf("export function startAgeAsk"));
-  assert.match(fn, /askBirthMonth\(ONCE_TEXT, \{ title: ONCE_TITLE, cancel: "Not now", note: false \}\)/, "no separate small print: his sentence replaces it");
+  assert.match(fn, /askBirthMonth\(ONCE_TEXT, \{ title: ONCE_TITLE, cancel: "Not now", note: false, onAnswer: forCalls \}\)/, "no separate small print: his sentence replaces it");
   assert.match(fn, /saveSettings\(\{ online_from: value \|\| ASKED_LATER \}\)/, "Not now is kept (synced), so no device asks again");
   assert.match(fn, /localStorage\.setItem\(ONCE_KEY/, "this device never asks twice, even before the answer saves");
   assert.match(fn, /busyNow\(\)/);

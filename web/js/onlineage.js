@@ -6,6 +6,9 @@
 // in the synced setting `online_from` so another device doesn't ask again: "" not asked yet, "ok" 16 or older,
 // "YYYY-MM" the month the learner turns 16, "later" ("Not now" on the one-time question below: still not asked, so
 // read as "ask" everywhere). The birth date itself is not kept, and none of it goes online.
+//
+// While voice calls are on (prototype voice_call), every answer here also answers their 18+ question, and theirs
+// answers this one (callage.js; the owner, 2026-12-20): one answer for both.
 
 export const ONLINE_MIN_AGE = 16;
 
@@ -61,7 +64,8 @@ export async function requireOnlineAge() {
   const status = await onlineStatus();
   if (status === "ok") return true;
   if (status === "young") { await showYoungNote(); return false; }
-  const value = await askBirthMonth("Before you go online with Friends, chat and guilds, please enter your month and year of birth.");
+  const value = await askBirthMonth("Before you go online with Friends, chat and guilds, please enter your month and year of birth.",
+    { onAnswer: forCalls });
   if (!value) return false;
   const { saveSettings } = await import("./app.js");
   try { await saveSettings({ online_from: value }); } catch { /* not saved: asked again next time */ }
@@ -82,14 +86,50 @@ async function showYoungNote() {
   box.body.append(wrong, ok);
 }
 
-/** The small "Wrong date of birth? Change it" line (under-16 notes), opening the same form as Settings.
- *  `before` runs first (to close a popup). One template, so the sentence is translated whole. */
-export function changeLink(before) {
+/** The small "Wrong date of birth? Change it" line (under-16 and under-18 notes), opening the same form as Settings.
+ *  `before` runs first (to close a popup); `after(status)` once the form is done (status "" when it was closed without
+ *  an answer). One template, so the sentence is translated whole. */
+export function changeLink(before, after) {
   const t = document.createElement("template");
   t.innerHTML = `<p class="small muted age-wrong">Wrong date of birth? <button type="button" class="age-link">Change it</button></p>`;
   const p = t.content.firstElementChild;
-  p.querySelector("button").onclick = () => { if (before) before(); changeBirthDate(); };
+  p.querySelector("button").onclick = async () => {
+    if (before) before();
+    const status = await changeBirthDate();
+    if (after) after(status);
+  };
   return p;
+}
+
+/** While voice calls are on, an answer to any of the online features' forms answers theirs too (callage.js). */
+const forCalls = async (year, month) => {
+  try {
+    if ((await import("./prototype.js")).feature("voice_call")) await (await import("./callage.js")).keepCallAge(year, month);
+  } catch { /* not kept: the calls ask again */ }
+};
+
+/**
+ * Keep a month and year of birth for both age questions: `online_from` (synced) and, while voice calls are on, the
+ * calls' answer on this device. Under 16, this device is signed out of the online service as for any answer under 16.
+ * Pages showing Friends hear "tamkeen:online-age". Resolves the online features' status, or "" when it couldn't be
+ * saved. `quiet`: no message about Friends (the voice-call form says what it needs itself).
+ */
+export async function saveBirth(year, month, { quiet = false } = {}) {
+  const value = onlineFrom(year, month);
+  if (!value) return "";
+  await forCalls(year, month); // (first: kept on this device even when the synced setting can't be saved)
+  const { saveSettings, toast } = await import("./app.js");
+  try { await saveSettings({ online_from: value }); }
+  catch { if (!quiet) toast("Couldn't save your date of birth. Try again.", { error: true }); return ""; }
+  const status = onlineAge(value);
+  if (status === "ok") { if (!quiet) toast("Saved. Friends, chat and guilds are open."); }
+  else {
+    // currentUser() signs this device out of the online service when the age says "young" (social.js).
+    try { await (await import("./social.js")).currentUser(); } catch { /* offline: signed out on the next check */ }
+    if (!quiet) await showYoungNote();
+  }
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("tamkeen:online-age", { detail: status }));
+  return status;
 }
 
 /**
@@ -104,27 +144,14 @@ let changing = false; // (a second tap while the form opens doesn't open a secon
 export async function changeBirthDate() {
   if (changing) return "";
   changing = true;
-  let value = "", born = null;
+  let born = null;
   try {
     const calls = (await import("./prototype.js")).feature("voice_call");
-    value = await askBirthMonth(calls ? "Enter your month and year of birth. It decides whether Friends, chat, guilds and voice calls are open to you."
+    await askBirthMonth(calls ? "Enter your month and year of birth. It decides whether Friends, chat, guilds and voice calls are open to you."
       : "Enter your month and year of birth. It decides whether Friends, chat and guilds are open to you.",
-    { onAnswer: (year, month) => { if (calls) born = [year, month]; } });
+    { onAnswer: (year, month) => { born = [year, month]; } });
   } finally { changing = false; }
-  if (!value) return "";
-  const { saveSettings, toast } = await import("./app.js");
-  try { await saveSettings({ online_from: value }); }
-  catch { toast("Couldn't save your date of birth. Try again.", { error: true }); return ""; }
-  if (born) await (await import("./callage.js")).keepCallAge(...born);
-  const status = onlineAge(value);
-  if (status === "ok") toast("Saved. Friends, chat and guilds are open.");
-  else {
-    // currentUser() signs this device out of the online service when the age says "young" (social.js).
-    try { await (await import("./social.js")).currentUser(); } catch { /* offline: signed out on the next check */ }
-    await showYoungNote();
-  }
-  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("tamkeen:online-age", { detail: status }));
-  return status;
+  return born ? saveBirth(...born) : "";
 }
 
 /**
@@ -138,7 +165,7 @@ export async function askAgeAtSignIn() {
   const status = await onlineStatus();
   if (status !== "ask" || !feature("one_signin")) return status;
   const value = await askBirthMonth("Signing in also opens Friends, chat and guilds, so your friends see when you're online. Please enter your month and year of birth.",
-    { cancel: "Skip" });
+    { cancel: "Skip", onAnswer: forCalls });
   if (!value) return "ask";
   const { saveSettings } = await import("./app.js");
   try { await saveSettings({ online_from: value }); } catch { return "ask"; /* not saved: asked again next time */ }
@@ -191,7 +218,7 @@ export async function askAgeOnce() {
   askingOnce = true;
   try { localStorage.setItem(ONCE_KEY, "1"); } catch { /* storage off */ }
   let value = "";
-  try { value = await askBirthMonth(ONCE_TEXT, { title: ONCE_TITLE, cancel: "Not now", note: false }); } finally { askingOnce = false; }
+  try { value = await askBirthMonth(ONCE_TEXT, { title: ONCE_TITLE, cancel: "Not now", note: false, onAnswer: forCalls }); } finally { askingOnce = false; }
   try { await app.saveSettings({ online_from: value || ASKED_LATER }); } catch { return ""; }
   if (!value) return ASKED_LATER;
   const status = onlineAge(value);
@@ -229,6 +256,9 @@ export async function askBirthMonth(intro, { cancel = "Cancel", title = "Your da
   const { h } = await import("./app.js");
   const year = new Date().getFullYear();
   const months = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(undefined, { month: "long" }));
+  // While voice calls are on, the same answer opens them too (callage.js): the line on what is kept says so.
+  let calls = false;
+  try { calls = (await import("./prototype.js")).feature("voice_call"); } catch { /* the line without calls */ }
   return new Promise((resolve) => {
     let answered = false;
     const box = openModal({ title, onClose: () => { if (!answered) resolve(""); } });
@@ -239,14 +269,17 @@ export async function askBirthMonth(intro, { cancel = "Cancel", title = "Your da
         <select id="age-year" aria-label="Year"><option value="">Year</option>${Array.from({ length: 110 }, (_, i) => `<option>${year - i}</option>`).join("")}</select>
       </div>
       <p class="small muted">Tamkeen keeps only whether you can use the online features, on your own devices and Drive, not your date of birth.</p>
+      <p class="small muted" hidden>Tamkeen keeps only whether you can use the online features and voice calls, on your own devices and Drive, not your date of birth.</p>
       <div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="age-cancel">Cancel</button>
         <button type="submit" class="primary" id="age-ok" disabled>Continue</button></div>
     </form>`));
     const $ = (q) => box.body.querySelector(q);
     $("#age-form > p").textContent = intro;
     if (cancel !== "Cancel") $("#age-cancel").textContent = cancel;
-    if (!note) $("#age-form > p.small").remove();
-    else if (note !== true) $("#age-form > p.small").textContent = note;
+    const notes = box.body.querySelectorAll("#age-form > p.small");
+    notes[calls ? 0 : 1].remove();
+    if (!note) notes[calls ? 1 : 0].remove();
+    else { notes[calls ? 1 : 0].hidden = false; if (note !== true) notes[calls ? 1 : 0].textContent = note; }
     $("#age-month").querySelectorAll("option[value]:not([value=''])").forEach((o, i) => { o.textContent = months[i]; });
     const ready = () => { $("#age-ok").disabled = !onlineFrom($("#age-year").value, $("#age-month").value); };
     $("#age-month").onchange = ready;

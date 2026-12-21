@@ -1,5 +1,5 @@
-f64e1251	Le chiamate vocali si aprono quando compirai 18 anni ({0}). Nel frattempo puoi parlare con la tua app di IA.
+09e0516f	Le chiamate vocali usano l'IA Gemini di Google, e le regole di Google ne consentono l'uso solo a chi ha 18 anni o più. Le chiamate si aprono per te a partire da: {0}. Nel frattempo puoi parlare con la tua app di IA.
+a1c4c990	Tamkeen conserva solo se puoi usare le funzioni online e le chiamate vocali, sui tuoi dispositivi e sul tuo Drive, non la tua data di nascita.
 26394aad	Prima della tua prima chiamata vocale, inserisci il mese e l'anno di nascita.
-fe60345f	Tamkeen conserva solo, su questo dispositivo, se le chiamate vocali sono aperte per te, non la tua data di nascita.
 7375ef47	Configura le chiamate vocali
 98ac49f1	Inserisci mese e anno di nascita. Da questo dipende se Amici, chat, gilde e chiamate vocali sono aperti per te.

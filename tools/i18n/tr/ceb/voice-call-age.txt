@@ -1,5 +1,5 @@
-f64e1251	Maablihan ang mga voice call inig 18 na nimo ({0}). Makahimo gihapon ka sa pakig-istorya gamit ang imong kaugalingong AI app.
+09e0516f	Ang mga voice call naggamit sa Gemini AI sa Google, ug ang mga lagda sa Google nagtugot lang sa mga tawo nga 18 pataas nga mogamit niini. Maablihan ang mga call para nimo sa {0}. Hangtod niana, makahimo ka sa pakig-istorya gamit ang imong kaugalingong AI app.
+a1c4c990	Ang Tamkeen nagtipig lang kung magamit nimo ang mga online feature ug mga voice call, sa imong kaugalingong mga device ug Drive, dili ang imong petsa sa pagkatawo.
 26394aad	Sa dili pa ang una nimong voice call, isulod ang bulan ug tuig sa imong pagkatawo.
-fe60345f	Ang gitipigan ra sa Tamkeen kay kung abli ba kanimo ang mga voice call, niini nga device, dili ang petsa sa imong pagkatawo.
 7375ef47	I-set up ang mga voice call
 98ac49f1	Isulod ang bulan ug tuig sa imong pagkatawo. Kini ang magbuot kung abli ba kanimo ang Friends, chat, guilds ug mga voice call.

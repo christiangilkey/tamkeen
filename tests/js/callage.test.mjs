@@ -78,7 +78,40 @@ test("kept on this device only, never synced; the question gives nothing away", 
   assert.ok(!read("app/db.py").includes("tamkeenCallAge") && !read("mobile/src/js/store.js").includes("tamkeenCallAge"));
   const ask = src.slice(src.indexOf("export async function requireCallAge"), src.indexOf("async function showYoung"));
   for (const [, words] of ask.matchAll(/"([^"]{20,})"/g)) assert.ok(!/18|older|adult/i.test(words), words);
-  assert.ok(!/changeLink|changeBirthDate/.test(src), "no way back to the question from the refusal");
+});
+
+test("one answer for both age questions (the owner, 2026-12-20)", () => {
+  const calls = read("web/js/callage.js"), online = read("web/js/onlineage.js");
+  // The calls' form also answers the online features' question...
+  const ask = calls.slice(calls.indexOf("export async function requireCallAge"), calls.indexOf("async function showYoung"));
+  assert.match(ask, /await saveBirth\(\.\.\.answer, \{ quiet: true \}\)/);
+  // ...and every form of theirs answers the calls' (while calls are on).
+  for (const fn of ["export async function requireOnlineAge", "export async function askAgeAtSignIn", "export async function askAgeOnce"]) {
+    const body = online.slice(online.indexOf(fn), online.indexOf("\n}\n", online.indexOf(fn)));
+    assert.match(body, /onAnswer: forCalls/, fn);
+  }
+  const change = online.slice(online.indexOf("export async function changeBirthDate"), online.indexOf("\n}\n", online.indexOf("export async function changeBirthDate")));
+  assert.match(change, /saveBirth\(\.\.\.born\)/);
+  const save = online.slice(online.indexOf("export async function saveBirth"));
+  assert.ok(save.indexOf("await forCalls(") < save.indexOf("saveSettings("), "kept for calls even when the sync can't save");
+  assert.match(online, /feature\("voice_call"\)\) await \(await import\("\.\/callage\.js"\)\)\.keepCallAge/);
+});
+
+test("a DLI student is never asked; an answer under 18 still closes calls", () => {
+  assert.deepEqual(callAge("", "", new Date(2026, 11, 20), true), { value: "ok", status: "ok" });
+  assert.deepEqual(callAge("", "", new Date(2026, 11, 20), false), { value: "", status: "ask" });
+  assert.equal(callAge("2028-03", "", new Date(2026, 11, 20), true).status, "young");
+  assert.equal(callAge("", "2027-05", new Date(2026, 11, 20), true).status, "young");
+  assert.match(read("web/js/callage.js"), /String\(s\.dli_student \|\| ""\) === "on"/);
+});
+
+test("the refusal says why and lets a mistyped date be changed (the owner, 2026-12-20)", () => {
+  const calls = read("web/js/callage.js"), ui = read("web/js/components/voicecall.js");
+  const young = calls.slice(calls.indexOf("async function showYoung"));
+  assert.match(young, /changeLink\(/);
+  assert.match(calls, /status === "young" && i < 3/); // (a changed date that opens calls carries straight on)
+  const card = ui.slice(ui.indexOf("export function callKeyCard"), ui.indexOf("export async function openVoiceCall"));
+  assert.match(card, /changeLink\(\)/);
 });
 
 test("the screens ask before the key box, the microphone and the connection", () => {
@@ -92,12 +125,13 @@ test("the screens ask before the key box, the microphone and the connection", ()
 
 test("the under-18 line: the month in it, the right age, and one value only (so every language can place it)", async () => {
   const { CALL_MIN_AGE, callYoungNote } = await import("../../web/js/callage.js");
-  assert.equal(callYoungNote("2027-12"), "Voice calls open when you turn 18 (January 2028). You can still talk with your own AI app.");
-  assert.ok(callYoungNote("2027-12").includes(`turn ${CALL_MIN_AGE} `));
+  assert.equal(callYoungNote("2027-12"), "Voice calls use Google's Gemini AI, and Google's rules only allow people 18 and older to use it. Calls open for you in January 2028. Until then, you can talk with your own AI app.");
+  assert.ok(callYoungNote("2027-12").includes(`people ${CALL_MIN_AGE} and older`));
   for (const code of readdirSync(new URL("../../tools/i18n/tr", import.meta.url))) {
     const line = read(`tools/i18n/tr/${code}/voice-call-age.txt`).split("\n")[0];
     assert.match(line, /18/, code);
-    assert.match(line, /[(（]\{0\}[)）]/, code);
+    assert.match(line, /Gemini/, code);
+    assert.equal(line.split("{0}").length, 2, code);
     assert.ok(!line.includes("{1}"), code);
   }
 });

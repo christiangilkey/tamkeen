@@ -29,6 +29,10 @@ const CODES = { tl: "fil", pt: "pt-BR", zh: "zh-Hans", la: "it" };
 /** The language the AI's voice speaks in. */
 export const speechCode = (lang) => CODES[lang] || lang || "en";
 
+/** How much of a call the AI remembers, in tokens (sound is 25 a second): past `trigger`, the oldest turns are dropped
+ *  down to `keep`. */
+export const CALL_MEMORY = { trigger: 8000, keep: 4000 };
+
 /** The first message: which voice, which language, what to talk about. `handle`: to carry on a call that was cut. */
 export function setupMessage({ lang, prompt, handle = "" } = {}) {
   return { setup: {
@@ -41,7 +45,10 @@ export function setupMessage({ lang, prompt, handle = "" } = {}) {
     // A learner stops to think: wait a little longer than usual before taking their turn as over.
     realtimeInputConfig: { automaticActivityDetection: { endOfSpeechSensitivity: "END_SENSITIVITY_LOW", silenceDurationMs: 800 } },
     outputAudioTranscription: {},
-    contextWindowCompression: { slidingWindow: {} }, // (without it a call ends after 15 minutes)
+    // Without it a call ends after 15 minutes. Google charges every turn for all that the AI still remembers, so it keeps
+    // only the last 2 to 3 minutes of talk (the owner, 2026-12-20: about $0.60-0.75 for 10 minutes instead of $1-1.40);
+    // the instructions themselves are always kept.
+    contextWindowCompression: { triggerTokens: CALL_MEMORY.trigger, slidingWindow: { targetTokens: CALL_MEMORY.keep } },
     sessionResumption: handle ? { handle } : {},
   } };
 }

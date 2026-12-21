@@ -1,5 +1,5 @@
-f64e1251	Las llamadas de voz se abren cuando cumplas 18 ({0}). Mientras tanto, puedes hablar con tu propia aplicación de IA.
+09e0516f	Las llamadas de voz usan la IA Gemini de Google, y las normas de Google solo permiten usarla a personas de 18 años o más. Las llamadas se abren para ti en {0}. Mientras tanto, puedes hablar con tu propia aplicación de IA.
+a1c4c990	Tamkeen solo guarda si puedes usar las funciones en línea y las llamadas de voz, en tus propios dispositivos y tu Drive, no tu fecha de nacimiento.
 26394aad	Antes de tu primera llamada de voz, indica el mes y el año en que naciste.
-fe60345f	Tamkeen solo guarda si tienes abiertas las llamadas de voz, en este dispositivo, no tu fecha de nacimiento.
 7375ef47	Configurar las llamadas de voz
 98ac49f1	Introduce tu mes y año de nacimiento. De ello depende que tengas abiertos Amigos, chat, gremios y llamadas de voz.

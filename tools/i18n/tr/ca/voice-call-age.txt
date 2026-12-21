@@ -1,5 +1,5 @@
-f64e1251	Les trucades de veu s'obren quan facis 18 anys ({0}). Mentrestant, pots parlar amb la teva pròpia aplicació d'IA.
+09e0516f	Les trucades de veu fan servir la IA Gemini de Google, i les normes de Google només en permeten l'ús a persones de 18 anys o més. Les trucades s'obren per a tu a partir de: {0}. Mentrestant, pots parlar amb la teva pròpia aplicació d'IA.
+a1c4c990	Tamkeen només guarda si pots fer servir les funcions en línia i les trucades de veu, als teus dispositius i al teu Drive, no la teva data de naixement.
 26394aad	Abans de la primera trucada de veu, introdueix el mes i l'any en què vas néixer.
-fe60345f	Tamkeen només desa si tens obertes les trucades de veu, en aquest dispositiu, i no la teva data de naixement.
 7375ef47	Configura les trucades de veu
 98ac49f1	Introdueix el mes i l'any de naixement. D'això depèn que tinguis oberts Amics, xat, gremis i trucades de veu.

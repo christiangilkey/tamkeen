@@ -76,6 +76,8 @@ test("the first message: the voice, the language, the instructions", () => {
   assert.ok(setup.outputAudioTranscription);
   assert.equal(setup.inputAudioTranscription, undefined, "the learner's own words are not written down");
   assert.equal(setupMessage({ lang: "es", handle: "h1" }).setup.sessionResumption.handle, "h1");
+  // A short memory (the owner, 2026-12-20): past 8,000 tokens the oldest talk goes, down to the last 4,000.
+  assert.deepEqual(setup.contextWindowCompression, { triggerTokens: 8000, slidingWindow: { targetTokens: 4000 } });
   assert.deepEqual(["ar", "tl", "zh", "la", ""].map(speechCode), ["ar", "fil", "zh-Hans", "it", "en"]);
 });
 

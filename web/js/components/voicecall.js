@@ -12,6 +12,7 @@
 
 import { h, saveSettings, state } from "../app.js";
 import { callStatus, callYoungNote, callsOpenNow, requireCallAge } from "../callage.js";
+import { changeLink } from "../onlineage.js";
 import { callAudio } from "../callaudio.js";
 import { cleanKey, askJson } from "../definer.js";
 import { transport } from "../define-service.js";
@@ -111,14 +112,18 @@ export function callKeyCard(body) {
     <div class="vc-agepart"></div></section>`);
   const about = card.querySelector("p"), part = card.querySelector(".vc-agepart");
   let field = null;
-  // The key field only for 18 or older; the age question behind a button; a younger learner sees when calls open.
+  // The key field only for 18 or older (or a DLI student); the age question behind a button; a younger learner sees why
+  // not, and when calls open.
   async function draw() {
     const status = await callStatus();
     if (status === "ok" && field) return;
     field = status === "ok" ? callKeyField() : null;
     about.hidden = status === "young";
     if (field) part.replaceChildren(field.el);
-    else if (status === "young") { part.replaceChildren(h(`<p class="small vc-young"></p>`)); part.firstChild.textContent = callYoungNote(); }
+    else if (status === "young") { // (why, and "Change it" for a mistyped date: the page draws itself again after)
+      part.replaceChildren(h(`<p class="small vc-young"></p>`), changeLink());
+      part.firstChild.textContent = callYoungNote();
+    }
     else {
       part.replaceChildren(h(`<button type="button" class="vc-setup">Set up voice calls</button>`));
       part.firstChild.onclick = async () => { await requireCallAge(); draw(); };

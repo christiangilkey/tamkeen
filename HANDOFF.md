@@ -13118,9 +13118,18 @@ connection's address, because a browser can't send it any other way: never log t
 
 **Only for people who answered that they're 18 or over** (the owner, 2026-12-18: "just have the conversation feature only
 work if the user has answered that they're over 18 then"; read as the call, not "Use my own AI app"). `web/js/callage.js`.
-Before the first call, and before the key box in Settings, the app asks for the month and year of birth, with the same form
-as the 16+ question (`onlineage.js askBirthMonth`); nothing on it says which age opens calls. Under 18: "Voice calls open
-when you turn 18 (month)", with "Use my own AI app"; not asked again, and no link to change the answer there.
+**One date of birth for both ages** (the owner, 2026-12-20: "There's already an age verification step, just have that
+sync with a new one on this screen and if the user is over 18 then they can use it"). Before the first call, and before
+the key box in Settings, the app asks for the month and year of birth only if neither answer settles it, with the 16+
+question's own form (`onlineage.js askBirthMonth`); its small print now says Tamkeen keeps only whether you can use the
+online features and voice calls. One answer, given on either screen, fills both (`saveBirth`, `forCalls`).
+**DLI students are never asked** (the owner: "All DLI students are over 18"): with "I'm a DLI student" ticked
+(`dli_student` "on"), calls are open unless an answer already says under 18 (`callAge`'s `dli`).
+**Under 18, the reason and a way back** (the owner: "give an explanation that Google's rules say they can't use it and why
+and still allow them to change the date in case it was a misinput"): "Voice calls use Google's Gemini AI, and Google's rules
+only allow people 18 and older to use it. Calls open for you in (month). Until then, you can talk with your own AI app.",
+then "Wrong date of birth? Change it" (`onlineage.js changeLink`), "Use my own AI app" and OK. Changing it there, or in
+Settings, updates both answers; a new date that is old enough opens the call at once.
 - *Enforced, not just hidden:* `requireCallAge` before the screen opens, `start()` again before any sound, key or
   microphone, `makeCall` at every connection (also the one after 10 minutes), and `checkCallKey` before the key is sent to
   Google. Anything that goes wrong while reading the answer counts as "not asked".
@@ -13128,11 +13137,17 @@ when you turn 18 (month)", with "Use my own AI app"; not asked again, and no lin
   "YYYY-MM", the month calls open. Not synced, so a yes on one device never covers another. Another account signing in here
   is asked; an answer given while signed out goes as soon as somebody signs in. Two people on one device **and** one
   account (or both signed out) can't be told apart.
-- *The 16+ answer* (`online_from`) is read, never written: "under 16" settles it (under 18 too), a bare "ok" doesn't, so
-  they are asked. The 16+ rule and the class guests' exception are unchanged. Changing the birth date in Settings
-  (`changeBirthDate`) updates both while the prototype is on.
+- *The 16+ answer* (`online_from`, synced) holds the month somebody turns 16, so it also tells when they turn 18: under
+  16 or under 18 settles it; a bare "ok" (from before months were kept) doesn't, so they are asked. An answer typed for the
+  call is saved there too, so a date under 16 also closes the online features, as the 16+ question would. The 16+ rule and
+  the class guests' exception are unchanged. All of this only while the prototype is on.
 - The month somebody turns 18 counts as still 17, as with 16: only the month is asked, never the day.
-- Tests: `tests/js/callage.test.mjs`.
+- Tests: `tests/js/callage.test.mjs`, `onlineage.test.mjs`.
+
+**The AI's memory is kept short** (the owner said yes to it, 2026-12-20, to cut the cost): Google's sliding window
+(`contextWindowCompression`) drops the oldest part of the call once it reaches 8,000 tokens and keeps the last 4,000
+(`voicecall.js CALL_MEMORY`). The AI's instructions are always kept. A long call costs less, and the AI may forget what
+was said many minutes before.
 
 **Worth knowing.** Google's connection lasts about 10 minutes: the call moves to a new one by itself. It ends a call
 after 120 silent seconds, so a muted call sends a little silence every 30. While the AI talks, the microphone counts only

@@ -59,11 +59,13 @@ test("the date of birth can be changed any time in Settings, by everyone, with t
   assert.match(fn(gate, "requireOnlineAge"), /await askBirthMonth\(/);
   const change = fn(gate, "changeBirthDate");
   assert.match(change, /await askBirthMonth\(/);
-  assert.match(change, /saveSettings\(\{ online_from: value \}\)/, "saves only online_from");
+  assert.match(change, /return born \? saveBirth\(\.\.\.born\) : ""/, "the answer goes through saveBirth");
+  const save = fn(gate, "saveBirth");
+  assert.match(save, /saveSettings\(\{ online_from: value \}\)/, "saves only online_from");
   assert.ok(!/saveSettings\(\{[^}]*(birth|year|month)/.test(gate), "the birth date itself is never kept");
   // Under 16: signed out of the online service on this device (currentUser signs out when "young"), with the note.
-  assert.match(change, /currentUser\(\)[\s\S]*showYoungNote\(\)/);
-  assert.match(change, /dispatchEvent\(new CustomEvent\("tamkeen:online-age"/, "open pages redraw at once");
+  assert.match(save, /currentUser\(\)[\s\S]*showYoungNote\(\)/);
+  assert.match(save, /dispatchEvent\(new CustomEvent\("tamkeen:online-age"/, "open pages redraw at once");
   // Settings: the row is outside paint(), so it shows whatever the status (ok, young, not asked, signed in or not).
   assert.match(account, /id="acc-birth">Change</);
   assert.ok(account.indexOf('id="acc-birth"') < account.indexOf("async function paint("), "always shown");
