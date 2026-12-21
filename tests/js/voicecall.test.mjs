@@ -44,8 +44,8 @@ function line(opts = {}) {
 const said = (text) => ({ serverContent: { outputTranscription: { text } } });
 const turn = { serverContent: { turnComplete: true } };
 
-test("a hidden prototype, with a key of its own", () => {
-  assert.equal(PROTOTYPES.voice_call.released, false);
+test("released (the owner, 2026-12-21), with a key of its own", () => {
+  assert.equal(PROTOTYPES.voice_call.released, true);
   assert.equal(CALL_KEY, "call_key_gemini");
 });
 

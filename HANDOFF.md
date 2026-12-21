@@ -13094,15 +13094,15 @@ runs the last two words of each Arabic line together ("صديقتهاسلمى", 
 - Tests: `tests/js/ocrread.test.mjs` with `tests/js/fixtures/ocr-p12.json` (a 60% grey crop of his page 12, passage
   24, and Tesseract's old answer for that page, cut down to words; not the PDF).
 
-## Talk in Tamkeen: a voice call with an AI inside the app (prototype `voice_call`, 2026-12-18; NOT released, NOT yet tried with real Gemini)
+## Talk in Tamkeen: a voice call with an AI inside the app (`voice_call`, built 2026-12-18; RELEASED 2026-12-21 by the owner; NOT yet tried with real Gemini)
 
 **What the owner asked for.** On one phone, a ChatGPT voice call and the Live helper don't work together, so: "let's add
 the live conversations using the free Gemini key into the Tamkeen app built in with a voice call", keeping "the option to
 where they can do it this way if they like". Then: nothing may tell the learner to use a free key; "just have it be an
 option to where they can paste their Gemini key for calls specifically".
 
-**What it does.** With the prototype on, Content → Conversation asks "How to talk": **Talk in Tamkeen** (the call) or
-**Use my own AI app** (the prompt and the Live helper, as before). Off, the page is as before. The call: one tap starts
+**What it does.** Released for everyone on 2026-12-21 (the owner: "get it ready for this release"), Content → Conversation asks "How to talk": **Talk in Tamkeen** (the call) or
+**Use my own AI app** (the prompt and the Live helper, as before). The call: one tap starts
 it, the AI's words appear as it speaks and every word can be tapped, up to three "you could say" ideas fit its latest
 line, mute, hang up, the time. Only the AI's words are written down, never the learner's.
 
