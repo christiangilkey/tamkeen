@@ -51,5 +51,5 @@ offers "Add to Chrome".
 
 ## Choices left for Chris
 
-- The name and short description come from the package and name Netflix and Prime Video only. They are still true.
-  Adding YouTube to them would help people find it. If wanted, change both before the package is made again.
+- (Decided 2026-12-20: the name and short description name YouTube too. `--store-youtube` puts them in the package's
+  manifest.json: "Tamkeen for Netflix, Prime Video & YouTube". The fallback package keeps the old name.)

@@ -17,18 +17,19 @@ file, the privacy page and the dashboard's Privacy practices tab together.
 
 ### Name
 
-Taken from the extension itself (manifest.json), so there is nothing to type. It can stay as it is; adding YouTube to the name is the owner's choice:
+Taken from the extension itself (manifest.json in this package), so there is nothing to type. The owner chose on
+2026-12-20 to add YouTube; the package made with `--store-youtube` carries it:
 
 ```
-Tamkeen for Netflix & Prime Video
+Tamkeen for Netflix, Prime Video & YouTube
 ```
 
 ### Summary (short description, 132 characters at most)
 
-Also taken from manifest.json. It is still true with YouTube in, so it can stay:
+Also taken from manifest.json in this package (132 characters):
 
 ```
-Learn a language with Netflix and Prime Video: Tamkeen shows their subtitles in the language you're learning as words you can click.
+Learn a language with Netflix, Prime Video and YouTube: Tamkeen turns subtitles in the language you're learning into words to click.
 ```
 
 ### Description
@@ -38,7 +39,7 @@ Paste everything between the lines.
 ---
 
 ```
-Tamkeen for Netflix & Prime Video turns the subtitles of what you watch into a language lesson.
+Tamkeen for Netflix, Prime Video & YouTube turns the subtitles of what you watch into a language lesson.
 
 Pick a film or series on Netflix with subtitles in the language you're learning. Tamkeen shows those subtitles in a bar under the video, as words you can click, and the whole transcript in a sidebar beside it.
 
@@ -125,7 +126,7 @@ original sample video, so no Netflix pictures or logo appear):
 ### Single purpose (paste)
 
 ```
-Tamkeen for Netflix & Prime Video has one purpose: to help people learn a language from the videos they watch on Netflix, Prime Video and YouTube, by turning the subtitles into clickable words. On a Netflix watch page it shows the subtitles in the language being learned as clickable words, in a bar under the video and a transcript beside it, explains a clicked word, and controls Netflix's player (play, pause, jump to a line, speed) from that bar. On Prime Video, while its player is open, it reads the subtitle line shown on screen and shows it in a panel beside the player as clickable words (it does not control Prime Video's player). On a YouTube video page, only after the user has allowed youtube.com, it shows an "Add to Tamkeen" button; when the user presses it, that video's own captions become a lesson of clickable words in the learner's Tamkeen web app. Words the learner saves are passed to the learner's own Tamkeen web app.
+Tamkeen for Netflix, Prime Video & YouTube has one purpose: to help people learn a language from the videos they watch on Netflix, Prime Video and YouTube, by turning the subtitles into clickable words. On a Netflix watch page it shows the subtitles in the language being learned as clickable words, in a bar under the video and a transcript beside it, explains a clicked word, and controls Netflix's player (play, pause, jump to a line, speed) from that bar. On Prime Video, while its player is open, it reads the subtitle line shown on screen and shows it in a panel beside the player as clickable words (it does not control Prime Video's player). On a YouTube video page, only after the user has allowed youtube.com, it shows an "Add to Tamkeen" button; when the user presses it, that video's own captions become a lesson of clickable words in the learner's Tamkeen web app. Words the learner saves are passed to the learner's own Tamkeen web app.
 ```
 
 ### Permission justifications (paste one into each box)

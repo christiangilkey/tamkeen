@@ -171,6 +171,13 @@ function storeManifest(m) {
     copy.permissions = copy.permissions.filter((p) => p !== "scripting"); // (used for those two alone)
   }
   copy.web_accessible_resources = copy.web_accessible_resources.filter((r) => !r.resources.some((f) => STORE_LEAVES_OUT.includes(f)));
+  if (STORE_YOUTUBE) {
+    // The store shows the name and description from here; with YouTube in, they say so (the owner, 2026-12-20).
+    const old = copy.name;
+    copy.name = STORE_YOUTUBE_NAME;
+    copy.description = STORE_YOUTUBE_DESCRIPTION;
+    if (copy.action && copy.action.default_title) copy.action.default_title = copy.action.default_title.replace(old, STORE_YOUTUBE_NAME);
+  }
   return copy;
 }
 // Disney+ stays out of the store's version until it has been checked on the real site: the store asks for a reason
@@ -185,6 +192,9 @@ const DISNEY_FILES = [...DISNEY_PAGES, "content/disney.js", "js/ext/disney-setup
 // own texts in extension/store/youtube-draft/ (README.md there). Once the owner releases it: true here for good, and
 // those texts take the place of listing.md and privacy.html.
 const STORE_YOUTUBE = args.includes("--store-youtube");
+const STORE_YOUTUBE_NAME = "Tamkeen for Netflix, Prime Video & YouTube";
+// (The store allows 132 characters.)
+const STORE_YOUTUBE_DESCRIPTION = "Learn a language with Netflix, Prime Video and YouTube: Tamkeen turns subtitles in the language you're learning into words to click.";
 const YOUTUBE_FILES = ["youtube-setup.html", "content/youtube-main.js", "content/youtube.js", "js/ext/youtube-setup.js"];
 const STORE_LEAVES_OUT = [...(STORE_DISNEY ? [] : DISNEY_FILES), ...(STORE_YOUTUBE ? [] : YOUTUBE_FILES)];
 

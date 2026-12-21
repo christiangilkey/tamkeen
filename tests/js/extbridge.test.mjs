@@ -226,6 +226,11 @@ test("the second store package, with YouTube (--store-youtube): YouTube in, Disn
     const listing = readFileSync(join(draft, "listing.md"), "utf8"), privacy = readFileSync(join(draft, "privacy.html"), "utf8");
     for (const p of [...m.permissions, ...m.optional_host_permissions]) assert.ok(listing.includes(`\`${p}\``) || listing.includes(`**${p}**`), `a reason for ${p}`);
     assert.ok(/youtube\.com/.test(privacy) && /Limited Use/.test(privacy));
+    // Its name and summary name YouTube too (the owner, 2026-12-20), within the store's limits, as its texts say.
+    assert.equal(m.name, "Tamkeen for Netflix, Prime Video & YouTube");
+    assert.ok(m.name.length <= 75 && m.description.length <= 132 && /YouTube/.test(m.description), m.description);
+    assert.ok(listing.includes(m.name) && listing.includes(m.description) && privacy.includes("Prime Video &amp; YouTube"));
+    assert.ok(m.action.default_title.startsWith(m.name));
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
