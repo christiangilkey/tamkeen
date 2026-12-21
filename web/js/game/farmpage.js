@@ -155,8 +155,22 @@ export function openFarm({ changed = () => {} } = {}) {
     const top = $(".farmp-top"), small = top.clientWidth < 520, low = window.innerHeight < 480;
     top.classList.toggle("two", small && !low);
     top.classList.toggle("low", small && low);
+    top.dataset.fit = "";
     const season = $(".farmp-season span");
-    if (season.clientWidth) fitSteps(season, () => season.scrollWidth > season.clientWidth + 1 || season.scrollHeight > season.clientHeight + 1, 2);
+    const over = () => season.scrollWidth > season.clientWidth + 1 || season.scrollHeight > season.clientHeight + 1;
+    const fitSeason = () => { if (season.clientWidth) fitSteps(season, over, 2); };
+    fitSeason();
+    // (a phone on its side with the cards beside the farm leaves that one row too narrow for the chips and the season:
+    // there the season, in place of "Farm", goes over the chips, which get closer, then smaller, to keep to one row, or
+    // else wrap)
+    if (small && low && (top.scrollWidth > top.clientWidth + 1 || !season.clientWidth || over())) {
+      top.classList.add("two");
+      fitSeason();
+      const chips = [...top.querySelectorAll(".farmp-chip")];
+      const wraps = () => chips.some((c) => c.offsetTop !== chips[0].offsetTop);
+      fitSteps(top, wraps, 2);
+      if (wraps()) top.dataset.fit = ""; // (smaller letters didn't save the row: whole letters, the chip on a row of its own)
+    }
   }
   /** Scroll the field to its right edge, where it starts by the gate and its first plots are (it grows west as the
    * fence grows); right to left the scroll runs the other way. */

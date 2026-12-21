@@ -82,3 +82,16 @@ test("the Sell button wears the game's gold edge; the stall covers the cards, so
   const rp = read("web/js/game/reviewplay.js");
   assert.match(rp, /const COVERS = "[^"]*\.modal-back/, "a popup (the stall) pauses the cards and their clocks");
 });
+
+test("a phone on its side with the cards beside the farm: the top row and the bubble wrap rather than cut", () => {
+  const page = read("web/js/game/farmpage.js"), ui = read("web/js/game/farmingame-ui.js"), css = read("web/css/app.css");
+  // (640x360: three chips ran past the farm's edge on the one low row)
+  assert.match(page, /if \(small && low && \(top\.scrollWidth > top\.clientWidth \+ 1 .*\{\s*top\.classList\.add\("two"\)/,
+    "an overflowing low row takes the two-row layout");
+  assert.match(page, /if \(wraps\(\)\) top\.dataset\.fit = ""/, "smaller chip letters only when they save the row");
+  assert.match(css, /\.farmp-top\[data-fit="2"\] \.farmp-chip \{ font-size: var\(--fs-12\); \}/);
+  // (the field narrows when the cards open beside it: the bubble fits itself again, and at last its button wraps)
+  assert.match(ui, /new ResizeObserver\(\(\) => fit\(\)\)\.observe\(stage\)/);
+  assert.match(ui, /fitSteps\(say, \(\) => say\.scrollWidth > say\.clientWidth \+ 1, 5\)/);
+  assert.match(css, /\.farmp-order-say\[data-fit="5"\] \{ flex-wrap: wrap;/);
+});

@@ -92,8 +92,8 @@ test("the farm's top is whole and holds still: two rows on a phone, one on its s
 });
 
 test("long words get smaller instead of cut: a Muffle's order, a catch's notice, the best streak", () => {
-  assert.match(read("web/js/game/farmingame-ui.js"), /fitSteps\(say, \(\) => say\.scrollWidth > say\.clientWidth \+ 1, 4\)/);
-  assert.match(css, /\.farmp-order-say\[data-fit="4"\]/);
+  assert.match(read("web/js/game/farmingame-ui.js"), /fitSteps\(say, \(\) => say\.scrollWidth > say\.clientWidth \+ 1, 5\)/);
+  assert.match(css, /\.farmp-order-say\[data-fit="5"\] \{ flex-wrap: wrap;/);
   const reveal = read("web/js/game/reveal.js");
   assert.match(reveal, /if \(cut\(\)\) root\.classList\.add\("wrap"\);/);
   assert.match(css, /\.loot\.wrap \.loot-text \{ white-space: normal; \}/);

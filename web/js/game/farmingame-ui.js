@@ -27,11 +27,13 @@ export function orderBubble(stage, { top = () => 0, changed = () => {} } = {}) {
   const skipped = new Set(); // (orders put off on this visit)
   let shown = "", el = null;
   // (the bubble keeps inside the field, its button whole and the x on screen: on a narrow phone or in a long language
-  // its parts get closer and its letters smaller)
+  // its parts get closer and its letters smaller, and at last the button goes under what is asked for)
   const fit = () => {
     const say = el?.querySelector(".farmp-order-say");
-    if (say?.isConnected) fitSteps(say, () => say.scrollWidth > say.clientWidth + 1, 4);
+    if (say?.isConnected) fitSteps(say, () => say.scrollWidth > say.clientWidth + 1, 5);
   };
+  // (and again when the field's width changes, as when the cards open beside it on a phone on its side)
+  if (typeof ResizeObserver === "function") new ResizeObserver(() => fit()).observe(stage);
   function paint(game) {
     const o = orderReady(game, skipped);
     const key = o ? `${o.i}:${o.crop.id}:${o.n}` : "";

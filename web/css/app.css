@@ -5196,6 +5196,10 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .farmp-top.two::after { content: ""; order: 0; flex: 0 0 100%; height: 0; margin-top: calc(-1 * var(--s-4)); }
 .farmp-top.low .farmp-title b { display: none; }
 .farmp-top.low .farmp-season span { height: 32px; line-height: 16px; white-space: normal; }
+/* (beside the cards on a phone on its side, both: the season over the chips, which get closer, then smaller, to keep one row) */
+.farmp-top:is([data-fit="1"], [data-fit="2"]) { column-gap: var(--s-4); }
+.farmp-top:is([data-fit="1"], [data-fit="2"]) .farmp-chip { padding-inline: var(--s-8); }
+.farmp-top[data-fit="2"] .farmp-chip { font-size: var(--fs-12); }
 .farmp-chip { display: inline-flex; align-items: center; gap: var(--s-4); min-height: 32px; padding: var(--s-4) var(--s-12); border: 0;
   border-radius: var(--r-pill); background: var(--surface-2); color: var(--ink); font-weight: 700; font-size: var(--fs-14); font-variant-numeric: tabular-nums; }
 .farmp-close { flex: none; color: var(--ink); }
@@ -5392,9 +5396,10 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .farmp-order-say > * { flex: none; white-space: nowrap; }
 .farmp-order-say[data-fit]:not([data-fit=""]) { gap: var(--s-4); padding-inline-start: var(--s-4); }
 .farmp-order-say[data-fit]:not([data-fit=""]) .farmp-order-give { gap: var(--s-4); padding-inline: var(--s-8); }
-.farmp-order-say:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .order-gw { display: none; }
-.farmp-order-say:is([data-fit="3"], [data-fit="4"]) :is(.farmp-order-give, .farmp-order-ask b) { font-size: var(--fs-14); }
-.farmp-order-say[data-fit="4"] .farmp-order-give { font-family: var(--ui-font); font-size: var(--fs-12); }
+.farmp-order-say:is([data-fit="2"], [data-fit="3"], [data-fit="4"], [data-fit="5"]) .order-gw { display: none; }
+.farmp-order-say:is([data-fit="3"], [data-fit="4"], [data-fit="5"]) :is(.farmp-order-give, .farmp-order-ask b) { font-size: var(--fs-14); }
+.farmp-order-say:is([data-fit="4"], [data-fit="5"]) .farmp-order-give { font-family: var(--ui-font); font-size: var(--fs-12); }
+.farmp-order-say[data-fit="5"] { flex-wrap: wrap; justify-content: center; row-gap: var(--s-4); padding-block-end: var(--s-8); }
 .farmp-order-later { flex: none; align-self: flex-start; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r-pill);
   background: var(--game-night-2); color: var(--game-on); cursor: pointer; }
 .farm-sell-pair { display: inline-flex; flex-direction: column; align-items: stretch; gap: var(--s-4); } /* (one above the other: the crop's name keeps its room on a phone) */
