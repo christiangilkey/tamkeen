@@ -1,0 +1,248 @@
+# v0.99.0 release: new strings since v0.98.1.
+6f4cbd2a	你的 Tamkeen 扩展是旧版本，所以 Netflix 上可能不显示字幕。下载新版本即可解决。
+55bd97c1	如何更新
+e74aa256	写信给 Tamkeen 的制作者。
+63ab1511	YouTube 不给这个页面字幕，但只要你打开着视频，你的 Tamkeen 扩展就能拿到字幕。
+d0637f34	在 YouTube 上获取字幕
+adf1cd53	另一种方法
+6447f85c	正在等待字幕。YouTube 页面有了字幕后，课程会在这里打开。
+49fb5e65	重新打开
+ab4f021c	获取免费应用
+3d3fbbba	获取 Chrome 扩展
+e8e056f4	获取 Tamkeen 应用
+4af89f7e	安装好后，重新加载此页面，再打开一次视频。
+90c9eaa2	使用你的 Gemini 密钥：大多数视频只需几美分。支持最长一小时的公开视频。
+d116ffb4	改为粘贴 YouTube 的文字稿
+ef1abcfb	在这里观看
+a72a92de	在 YouTube 上观看
+fcc64c60	这些是 YouTube 自己的字幕，所以单词不能点按。
+12cc11b6	在 YouTube 上打开
+8beb4cc2	按 <0>{0}A</0>，再按 <1>{1}C</1>。<2/><3>这会复制整个页面。没关系：Tamkeen 只保留文字稿。</3>
+a6046585	现在文字稿会在这台设备上写出。你可以在设置中更改。
+136e3685	空间不足
+3f1848b0	你已离线。请连接网络后重试。
+5bd7fa26	这里的可用空间不够：大约需要 {0} MB。请腾出一些空间后重试。
+ee6d35e1	下载中断了。请检查网络连接后重试：会接着已下载的部分继续。
+09c7b0f0	这台设备无法启动听写器。试试小一点的下载，或者把这一集发送到你的电脑。
+9a554c99	写下所说的内容
+8c76d332	仍在下载。请保持 Tamkeen 打开；准备好后就会开始写。
+75987e09	请保持 Tamkeen 打开。完成后它会自动开始写。
+f568068b	正在下载：{1} MB 中的 {0}%
+34bf9e96	发送到我的电脑
+788541a7	使用我自己的密钥
+9ec4ad42	Tamkeen 自带的听写器已经在这台设备上了。它可以在这里免费写出文字，声音不会离开这台设备。
+fde3a1e0	写的时候请保持 Tamkeen 打开。在手机上，很长的一集可能需要一段时间。
+aef7c411	在这里写
+df71b4aa	Tamkeen 可以在这台设备上免费写出文字。声音不会离开这台设备。
+06ab5ade	正在检查这台设备…
+986a8e56	只需下载一次，之后就能离线使用。写的时候请保持 Tamkeen 打开；在手机上，很长的一集可能需要一段时间。
+ab5ea5a9	如果 7 天没有访问，Safari 会清除下载的内容，除非 Tamkeen 在你的主屏幕上。
+743d34cb	Tamkeen 自带的听写器在这台设备上无法使用。可以改由你的电脑或在线服务写出文字。
+5f259991	下载更小（{0} MB），准确度较低
+58c45215	像 Tamkeen 刚装好一样重新开始：你会退出登录，并再次看到开始的几个页面。你的 AI、语音和转写密钥会从这台设备上删除。登录或完成开始的页面后，你的资料库、单词和设置都会回来。
+a393778d	你的 AI、语音和转写密钥会从这台设备上删除，所以你需要重新粘贴它们
+3cbe608a	<0>其他内容都不会删除。</0>你的播客、视频、单词、复习记录和设置会先放到一边，只要你登录 Google，或完成开始的页面，就会回来。
+c0af28fb	如果你用 Google 同步，保存在那里的密钥会在你登录后回来。
+338a1559	发送问题、疑问或想法。
+3266b120	在战斗中答了 {0} 张卡片
+474c9ec1	路石 {0}/{1}
+e18bfc08	敌人的预警缩短 20%
+74813b6b	它们由你自己的单词组成。有一份现成的单词表就能开启。
+8a6a338c	鱼就是你保存的单词。添加一份现成的单词表，它们就会在这里游来游去。
+40c5386f	每次突袭，首领都会带着一种心情出现，显示在它的名字旁边：狂怒、冰封、成群、回响、笼罩或躁动。偶尔它也会很平静。每个突袭首领还有自己的配色，每次都是不同的版本。
+3ee68458	你的游戏靠你学的单词运行。
+2fcc8f7f	没有电脑？在某一集旁边按<0>在这里写</0>，Tamkeen 就会在这台设备上免费写出来。
+80252bf3	Tamkeen 可以写下所说的内容
+1096bcc9	这些没有可读的文字。按“转写”，下载一次后，Tamkeen 就会在这台设备上免费写出来。也可以改由你的电脑或在线服务来做。
+e5ec4456	这些没有可读的文字，所以会由语音转文字服务用你自己的密钥根据声音写出来。也可以改用电脑上的 Tamkeen 应用免费写出。
+d9e3909a	还没有单词
+56722f21	先从一份现成的单词表开始，再边学边添加自己的单词。
+6a50d13c	你已离线。请连接网络，然后重试。
+debb4e44	{0} 还没有现成的单词表。在“词汇”中，“添加单词”可以加入你自己的单词。
+c46ad027	打开你的 DLI 课程
+a775ef48	从最常用的 50 个单词开始
+69b2f5a2	正在添加单词…
+a64ce1e6	设置中的“联系”：发送问题、疑问或想法
+3ecc9d5a	نشرة الأخبار
+e44e5b1c	أغاني عربية جديدة
+3ebdad42	مواقف مضحكة مسلسل كوميدي
+789d9a41	طريقة عمل أكلات سهلة
+be1ccb70	رحلتي إلى
+e5a45b79	ملخص مباراة اليوم
+993caff5	معلومات علمية مذهلة
+ed01422b	تختيم لعبة الحلقة
+45c20d6b	قصص أطفال قبل النوم
+d81dede5	يومياتي فلوق
+5e19ef18	حلقة بودكاست عربي
+a174a9a7	canciones en español nuevas
+ac5b7426	comedia en español monólogo
+5b25a812	receta fácil paso a paso
+4ba709ad	mi viaje a
+ec44c6a4	documental de ciencia en español
+d21436a1	gameplay en español
+ba842df8	cuentos infantiles en español
+dc7be592	un día en mi vida vlog en español
+9b51b93f	entrevista podcast en español
+aee26a53	le journal télévisé
+4418f7a2	chanson française nouveauté
+d77e993c	sketch humour français
+47fc00ca	débat foot Ligue 1
+af34e2e4	gameplay fr découverte du jeu
+90214a55	histoire pour enfants en français
+c415acdf	vlog en français ma journée
+bbccfa94	podcast français entretien
+874908b5	邦楽 新曲
+29881361	お笑い 漫才
+d0f69a4a	一人旅 旅行
+08581eca	試合 ハイライト 解説
+9df292e0	子供向け アニメ 日本語
+77a0b429	日常 vlog 暮らし
+214a8f55	雑談 ポッドキャスト
+ccd8abab	搞笑 脱口秀
+776c6959	旅游 攻略
+cf541b68	比赛集锦 中文解说
+25d91210	科技 评测
+ad5808fe	儿童故事 中文
+14fe43fc	日常生活 vlog
+6082bfa1	новости сегодня
+28524265	русские песни новинки
+dd2e9cdf	стендап на русском
+0176205b	как приготовить рецепт
+d591a143	наше путешествие
+33e41843	обзор матча
+0fa2042d	научно-популярная лекция
+1245012c	прохождение на русском
+da34c53e	мультики для детей на русском
+47aa94d0	влог мой день
+2db1af89	подкаст на русском
+e7cfba38	il mio viaggio in
+2a15efa3	calcio analisi Serie A
+95853509	storie per bambini in italiano
+b0905819	podcast in italiano intervista
+fd81eef8	balitang sports PBA
+581686dc	jornal notícias de hoje
+8ba3e765	música brasileira lançamento
+8066e8f8	como fazer receita fácil
+81e9bfd3	divulgação científica
+46f49e07	gameplay em português
+8c399b21	histórias infantis em português
+552fa057	notícies d'avui
+9453e630	contes infantils en català
+ccb83b30	ตลก ขำๆ
+8398ad2f	สอนทำอาหาร สูตร
+73e85723	ไฮไลท์ฟุตบอล พากย์ไทย
+edd86a07	สาระความรู้ วิทยาศาสตร์
+7b1064fe	พอดแคสต์ ไทย
+c9520877	आज की ताजा खबर
+b182e1e9	नया हिंदी गाना
+b6b2da3a	रेसिपी बनाने का तरीका
+6f5c5008	क्रिकेट की ताजा खबर
+79fa0cad	विज्ञान की जानकारी हिंदी में
+92f1561a	गेमप्ले हिंदी में
+01d7f402	बच्चों की कहानियां हिंदी में
+f790b7ce	मेरी दिनचर्या व्लॉग
+63a8022b	오늘 뉴스
+570ca7ae	신곡 노래 발매
+17be8a0a	개그 코미디
+0f07187b	집밥 레시피 만들기
+cf11bfee	국내 여행 브이로그
+dd24cabd	경기 하이라이트 해설
+e59d0534	과학 이야기
+8b72d6af	게임 실황 플레이
+528e2ced	어린이 동화
+c472e333	일상 브이로그
+bf3077a8	팟캐스트 대화
+271b4e55	Nachrichten von heute
+9025bb1f	neue deutsche Musik
+fabdc041	Comedy auf Deutsch
+1c5d3d71	einfaches Rezept selber kochen
+bf1b009d	unsere Reise durch
+e16fd0dc	Bundesliga Analyse
+467bca3a	Wissenschaft einfach erklärt
+beee3291	Let's Play Deutsch
+796d0fd1	Geschichten für Kinder auf Deutsch
+5c1e1023	Vlog mein Alltag
+0127e8b1	Podcast auf Deutsch
+b6ee8063	اخبار امروز ایران
+d90caaa3	آهنگ جدید ایرانی
+73fcf073	کلیپ طنز ایرانی
+6f91277e	طرز تهیه غذا
+cc787bef	سفر به ایران ولاگ
+5108f50e	خلاصه بازی فوتبال گزارش فارسی
+b9363cd2	علم و دانش به زبان فارسی
+054d6d80	قصه کودکانه فارسی
+6b5ab8ed	ولاگ روزمره زندگی
+05ecb3ce	YouTube 视频需要 Gemini 密钥或 Chrome 扩展。
+81ae0b6b	只要你在 YouTube 上打开着视频，你的 Tamkeen 扩展就能获取字幕。
+888928a1	你暂时达到了 Gemini 的用量上限。请稍后再试。
+e4ea4b82	Tamkeen 应用通常可以打开它。
+2ecafa62	Chrome 扩展可以打开它。
+94144d84	对 Gemini 来说太长了
+76921b14	Gemini 支持最长一小时的视频。更长的视频，{0}
+14e3a984	Gemini 会观看视频并写出字幕，单词可以点按。
+9a942c2a	YouTube 视频需要 Gemini 密钥
+dda50849	在设置中添加一次你自己的密钥即可。如果你不想要密钥，可以改用 Tamkeen 应用：它通常无需密钥就能打开 YouTube 视频。
+20bad32f	在设置中添加一次你自己的密钥即可。如果你不想要密钥，可以改用 Chrome 扩展。
+a022be8b	有了密钥，大多数视频只需几美分。
+ee716a54	YouTube 现在不提供这个视频的字幕
+c538e104	YouTube 现在不提供这些字幕，Tamkeen 也不会设法绕过。有些视频能打开，有些不能；这个视频稍后再试也许能打开。也可以把字幕复制后粘贴到这里。
+7e2228f0	有些视频能打开，有些不能。这个视频稍后再试也许能打开。你现在可以在这里观看，但不能点按单词。
+74532163	免费的 Tamkeen 应用通常能打开这些视频，单词可以点按。
+dc97e834	有些视频打开后单词可以点按，有些不行：每次都由 YouTube 决定。之前打不开的视频以后也许能打开，你也仍然可以在这里观看。
+8e2b2ab9	YouTube 暂时拒绝来自你网络的字幕请求。请等一会儿再试。
+6325558a	只有翻译字幕
+a9fe6582	你在 YouTube 上添加的视频已进入你的资料库
+550f817f	本月的视频。
+078cf66c	需要有字幕。
+aea21070	{0}点按一个视频，观看时字幕会变成可点按的单词。{1}
+c81e80d0	Tamkeen 在这个页面上停止了。重新加载页面即可再次启动。
+f531c77e	Tamkeen 找不到这个播放器的字幕。请重新加载页面。如果再次发生，请更新扩展。
+c17bef22	添加到 Tamkeen
+8f804abb	正在等待广告结束…
+49b4bb1c	按播放来获取字幕。
+3de61a20	正在获取字幕…
+4244e822	出了点问题。请重试。
+1f14f909	请先打开 Tamkeen，这样它才知道你在学哪种语言。
+97fdca0f	YouTube 没有说明这个视频有哪些字幕。
+b53eee1b	YouTube 要求你登录才能观看这个视频。
+28a74f93	无法添加直播视频。请等直播结束后再试。
+a04a2d1f	YouTube 无法在这里播放这个视频。
+b05507a6	这个视频没有
+0a069089	YouTube 没有交出字幕。
+0a10d60f	无法读取这些字幕。
+136d748f	已添加到 Tamkeen，使用 YouTube 的自动字幕。
+0634182f	已添加到 Tamkeen。
+e24be281	前往 Tamkeen
+ce0efd30	如何更新扩展
+e42bc527	复制详细信息
+f5fad23f	已复制。把它粘贴到你的消息中。
+032fc452	无法复制。请改为截图。
+e657b1a7	播放器有响应
+ed7ca5fb	观看页面
+7bd83cb6	接入方式
+11f5b5fe	字幕选项
+0c541da7	字幕状态
+996ed02a	字幕文件
+a75a2641	文件总数
+09bccf37	已经打开了？Tamkeen 没有读取到它们。请重新加载此页面。
+2b5278dd	已播放秒数
+a2cb27d8	找到标题
+9737fa29	Tamkeen 无法连接 Netflix 的播放器。请重新加载此页面。
+17be7b33	视频还没开始，所以还没有单词。在 Netflix 页面上开始播放，或重新加载页面。
+97ea702f	Netflix 的{0}字幕还没送到。如果正在播放广告，请等它结束。否则，请重新加载此页面。
+8440b9eb	Edge
+19c9c9ed	Opera
+218e75c7	Chrome
+b5e8d18f	来自商店
+11c9a003	Tamkeen 扩展 {0}（{1}）
+74556d54	卡在：{0}
+2957d54b	请先打开 Tamkeen，这样它才能告诉扩展你在学哪种语言。
+eecf5112	在这个浏览器中，Tamkeen 可以在 YouTube 上使用。打开一个视频，按“添加到 Tamkeen”，就能把它的字幕变成一课。
+9baf6896	已经打开的 YouTube 标签页需要先重新加载。
+474249ab	打开视频
+fa836fc7	Tamkeen 可以在 YouTube 自己的页面上读取视频的字幕，并把它们变成一课。你的浏览器会询问一次，是否允许 Tamkeen 扩展访问 youtube.com。
+2e0c864e	Tamkeen 只在你添加视频时读取它的标题和字幕，不会下载任何视频或声音。
+8951d89c	YouTube 上的 Tamkeen
+f37d697c	Tamkeen 会在新标签页中打开：这样会把你在学的语言和你的设置交给扩展。然后在 Netflix 或 Prime Video 上打开一部影片。如果之前已经打开了，请重新加载。
+dc525d6d	工作或学校的电脑可能不允许安装扩展。只有负责管理这台电脑的人才能更改。
+c6bb64fa	重新下载，解压并覆盖旧文件夹，然后在扩展页面上点击“Tamkeen for Netflix & Prime Video”的圆形箭头。最后，重新加载你的 Netflix、Prime Video 和 Tamkeen 标签页。
