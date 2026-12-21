@@ -1,0 +1,12 @@
+# Gemini key no longer called free (the owner, 2026-12-20)
+14e4664b	Pumunta sa Settings → Kahulugan ng mga salita. Piliin ang Paliwanag ng AI at Gemini (Google). Pindutin ang Kunin ang Gemini API key mo at i-paste ito. Hangga't walang billing na naka-set up sa AI Studio, maaaring gamitin ng Google ang ipinapadala mo para pagandahin ang mga produkto nito, at maaari itong basahin ng mga tao sa Google, kaya huwag magpadala ng anumang pribado.
+acec6d6e	Ang kahulugan sa <0>pangungusap na ito</0>, ang grammar nito at isang salin. Kailangan ng API key: bahagi lang ng isang sentimo bawat salita.
+220450bc	Ilang minuto lang makuha ang Gemini key ng Google. Pagkatapos, i-paste ito sa Settings → Kahulugan ng mga salita.
+5d03d6cd	Paano kumuha ng key
+46aedccf	Ang kausap mo ay ginagampanan ng AI gamit ang sarili mong key, kaya direkta kang nagbabayad sa AI company at walang dumadaan sa Tamkeen.
+186a1f37	Pinili mo ang Walang AI sa Settings → Kahulugan ng mga salita, kaya walang magsasalin sa mga linya. Piliin doon ang AI at idagdag ang sarili mong key.
+3c93f9d4	Isinasalin ng AI ang bawat linya sa iyong wika gamit ang sarili mong key: ang parehong nagpapaliwanag ng mga salita. Direkta kang nagbabayad sa AI company at walang dumadaan sa Tamkeen.
+8f0b1d59	Direkta kang nagbabayad sa Google para sa ginagamit mo. Hangga't walang billing na naka-set up sa AI Studio, maaaring gamitin ng Google ang ipinapadala para pagandahin ang mga produkto nito; kapag nagdagdag ka ng billing, mapapatay iyon.
+85c61e9a	Para sa higit pa, magdagdag ng <0>AI key</0>. Sasabihin din sa iyo ng Tamkeen ang kahulugan ng salita <1>sa pangungusap na iyon</1>, kasama ang grammar at mga idyoma nito. Ang API key ay parang password mula sa website ng isang AI provider ({0} o {1}). Direkta kang magbabayad sa provider, bahagi lang ng isang sentimo bawat salita.
+d1a16808	pinakamurang sa mga kasalukuyang modelo
+f33b0ff9	Naabot na ang pang-araw-araw na limit ng Gemini sa ngayon. Subukan ulit mamaya.

@@ -1,0 +1,12 @@
+# Gemini key no longer called free (the owner, 2026-12-20)
+14e4664b	Ves a Configuració → Definicions de paraules. Tria Explicacions amb IA i Gemini (Google). Prem Obtén la teva clau d'API (Gemini) i enganxa-la. Si no configures la facturació a AI Studio, Google pot fer servir el que envies per millorar els seus productes, i algunes persones de Google ho poden llegir, així que no enviïs res privat.
+acec6d6e	El significat en <0>aquesta</0> frase, la seva gramàtica i una traducció. Cal una clau d'API: una fracció de cèntim per paraula.
+220450bc	La clau Gemini de Google s'obté en uns minuts. Després enganxa-la a Configuració → Definicions de paraules.
+5d03d6cd	Com aconseguir una clau
+46aedccf	L’altra persona la fa una IA, amb la teva pròpia clau, així pagues directament a l’empresa d’IA i res no passa per Tamkeen.
+186a1f37	Has triat Sense IA a Configuració → Definicions de paraules, així que no hi ha res amb què traduir les línies. Tria-hi IA i afegeix la teva clau.
+3c93f9d4	Una IA tradueix cada línia a la teva llengua amb la teva pròpia clau, la mateixa que explica les paraules. Pagues directament l’empresa d’IA i res no passa per Tamkeen.
+8f0b1d59	Pagues directament a Google pel que fas servir. Si no configures la facturació a AI Studio, Google pot fer servir el que s'envia per millorar els seus productes; si afegeixes la facturació, això es desactiva.
+85c61e9a	Si en vols més, afegeix una <0>clau d'IA</0>. Llavors Tamkeen també et diu què vol dir la paraula <1>en aquella frase</1>, amb la seva gramàtica i les frases fetes. Una clau d'API és una mena de contrasenya que et dona el web d'un proveïdor d'IA ({0} o {1}). Pagues directament al proveïdor, una fracció de cèntim per paraula.
+d1a16808	el cost més baix dels models actuals
+f33b0ff9	De moment s'ha arribat al límit diari de Gemini. Torna-ho a provar més tard.

@@ -81,8 +81,8 @@ export function explainDual({ video = false } = {}) {
     </aside>`);
   note.querySelector("strong").textContent = off ? "Translations need the AI" : "Translations need an AI key";
   const why = off
-    ? "You chose No AI in Settings → Word definitions, so there is nothing to translate the lines with. Choose AI there and add your own key (Gemini has a free allowance)."
-    : "Each line is translated into your language by an AI, with your own key: the same one that explains words. You pay the AI company directly and nothing goes through Tamkeen (Gemini has a free allowance).";
+    ? "You chose No AI in Settings → Word definitions, so there is nothing to translate the lines with. Choose AI there and add your own key."
+    : "Each line is translated into your language by an AI, with your own key: the same one that explains words. You pay the AI company directly and nothing goes through Tamkeen.";
   note.querySelector(".kn-why").textContent = `${video ? `${t("YouTube has no captions in your language for this video.")} ` : ""}${t(why)}`;
   const go = note.querySelector(".kn-go");
   go.textContent = off ? "Open Settings" : "Add an AI key";

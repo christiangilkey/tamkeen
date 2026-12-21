@@ -1,0 +1,12 @@
+# Gemini key no longer called free (the owner, 2026-12-20)
+14e4664b	Vai in Impostazioni → Definizioni delle parole. Scegli Spiegazioni con l'IA e Gemini (Google). Premi Ottieni la tua chiave API Gemini e incollala. Finché non imposti la fatturazione in AI Studio, Google può usare quello che invii per migliorare i suoi prodotti, e alcune persone di Google possono leggerlo, quindi non inviare nulla di privato.
+acec6d6e	Il significato in <0>questa</0> frase, la grammatica e una traduzione. Serve una chiave API: una frazione di centesimo a parola.
+220450bc	La chiave Gemini di Google si ottiene in pochi minuti. Poi incollala in Impostazioni → Definizioni delle parole.
+5d03d6cd	Come ottenere una chiave
+46aedccf	L’altra persona è interpretata da un’IA, con la tua chiave: paghi direttamente l’azienda di IA e niente passa da Tamkeen.
+186a1f37	Hai scelto Senza IA in Impostazioni → Definizioni delle parole, quindi non c’è niente con cui tradurre le righe. Scegli l’IA lì e aggiungi la tua chiave.
+3c93f9d4	Ogni riga viene tradotta nella tua lingua da un’IA, con la tua chiave: la stessa che spiega le parole. Paghi direttamente l’azienda di IA e niente passa da Tamkeen.
+8f0b1d59	Paghi direttamente Google per quello che usi. Finché non imposti la fatturazione in AI Studio, Google può usare ciò che viene inviato per migliorare i suoi prodotti; attivando la fatturazione questo si disattiva.
+85c61e9a	Per avere di più, aggiungi una <0>chiave IA</0>. Così Tamkeen ti dice anche cosa significa la parola <1>in quella frase</1>, con la grammatica e i modi di dire. Una chiave API è una specie di password che ottieni dal sito di un fornitore di IA ({0} o {1}). Paghi direttamente il fornitore, una frazione di centesimo a parola.
+d1a16808	il costo più basso tra i modelli attuali
+f33b0ff9	Per ora è stato raggiunto il limite giornaliero di Gemini. Riprova più tardi.

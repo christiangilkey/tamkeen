@@ -1,0 +1,12 @@
+# Gemini key no longer called free (the owner, 2026-12-20)
+14e4664b	Geh zu Einstellungen → Worterklärungen. Wähl KI-Erklärungen und Gemini (Google). Drück auf Hol dir deinen API-Schlüssel für Gemini und füge ihn ein. Solange in AI Studio keine Abrechnung eingerichtet ist, darf Google das, was du sendest, zur Verbesserung seiner Produkte nutzen, und Menschen bei Google können es lesen. Sende also nichts Privates.
+acec6d6e	Die Bedeutung in <0>diesem</0> Satz, die Grammatik und eine Übersetzung. Braucht einen API-Schlüssel: ein Bruchteil eines Cents pro Wort.
+220450bc	Der Gemini-Schlüssel von Google ist in ein paar Minuten erstellt. Füge ihn dann unter Einstellungen → Worterklärungen ein.
+5d03d6cd	So bekommst du einen Schlüssel
+46aedccf	Die andere Person spielt eine KI, mit deinem eigenen Schlüssel: Du bezahlst die KI-Firma direkt, und nichts läuft über Tamkeen.
+186a1f37	Du hast in Einstellungen → Worterklärungen „Ohne KI“ gewählt, also gibt es nichts, womit die Zeilen übersetzt werden könnten. Wähle dort KI und füge deinen eigenen Schlüssel hinzu.
+3c93f9d4	Jede Zeile wird von einer KI in deine Sprache übersetzt, mit deinem eigenen Schlüssel: demselben, der Wörter erklärt. Du bezahlst die KI-Firma direkt, und nichts läuft über Tamkeen.
+8f0b1d59	Du bezahlst Google direkt für das, was du nutzt. Solange in AI Studio keine Abrechnung eingerichtet ist, darf Google das Gesendete zur Verbesserung seiner Produkte nutzen; wenn du die Abrechnung einrichtest, wird das abgeschaltet.
+85c61e9a	Für mehr füge einen <0>KI-Schlüssel</0> hinzu. Dann sagt dir Tamkeen auch, was das Wort <1>in diesem Satz</1> bedeutet, mit Grammatik und Redewendungen. Ein API-Schlüssel ist eine Art Passwort von der Website eines KI-Anbieters ({0} oder {1}). Du bezahlst den Anbieter direkt, einen Bruchteil eines Cents pro Wort.
+d1a16808	günstigstes der aktuellen Modelle
+f33b0ff9	Das Tageslimit von Gemini ist vorerst erreicht. Versuch es später noch einmal.

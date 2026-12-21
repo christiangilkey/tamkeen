@@ -1945,18 +1945,13 @@
   "f": "web/js/browser-toolbar.js"
  },
  {
-  "id": "f64e1251",
-  "k": "Voice calls open when you turn 18 ({0}). You can still talk with your own AI app.",
+  "id": "09e0516f",
+  "k": "Voice calls use Google's Gemini AI, and Google's rules only allow people 18 and older to use it. Calls open for you in {0}. Until then, you can talk with your own AI app.",
   "f": "web/js/callage.js"
  },
  {
   "id": "26394aad",
   "k": "Before your first voice call, enter your month and year of birth.",
-  "f": "web/js/callage.js"
- },
- {
-  "id": "fe60345f",
-  "k": "Tamkeen keeps only whether voice calls are open to you, on this device, not your date of birth.",
   "f": "web/js/callage.js"
  },
  {
@@ -2370,8 +2365,8 @@
   "f": "web/js/components/aboutpage.js"
  },
  {
-  "id": "0b760886",
-  "k": "Go to Settings → Word definitions. Pick AI explanations and Gemini (Google). Press Get your Gemini API key and paste it in. Gemini has a free allowance, so you don't need a payment card. On Google's free plan, Google may use what you send to improve its products, and people at Google may read it, so don't send anything private.",
+  "id": "14e4664b",
+  "k": "Go to Settings → Word definitions. Pick AI explanations and Gemini (Google). Press Get your Gemini API key and paste it in. Without billing set up in AI Studio, Google may use what you send to improve its products, and people at Google may read it, so don't send anything private.",
   "f": "web/js/components/aboutpage.js"
  },
  {
@@ -3015,8 +3010,8 @@
   "f": "web/js/components/aisetup.js"
  },
  {
-  "id": "7aa94634",
-  "k": "The meaning in <0>this</0> sentence, its grammar and a translation. Needs an API key: a fraction of a cent a word (Gemini has a free allowance).",
+  "id": "acec6d6e",
+  "k": "The meaning in <0>this</0> sentence, its grammar and a translation. Needs an API key: a fraction of a cent a word.",
   "f": "web/js/components/aisetup.js"
  },
  {
@@ -4930,13 +4925,13 @@
   "f": "web/js/components/contenttest.js"
  },
  {
-  "id": "844919ae",
-  "k": "Google's Gemini key is free for everyday use and takes a few minutes to get. Then paste it in Settings → Word definitions.",
+  "id": "220450bc",
+  "k": "Google's Gemini key takes a few minutes to get. Then paste it in Settings → Word definitions.",
   "f": "web/js/components/contenttest.js"
  },
  {
-  "id": "cadb1501",
-  "k": "How to get a free key",
+  "id": "5d03d6cd",
+  "k": "How to get a key",
   "f": "web/js/components/contenttest.js"
  },
  {
@@ -5370,8 +5365,8 @@
   "f": "web/js/components/conversepanel.js"
  },
  {
-  "id": "4740edbd",
-  "k": "The other person is played by an AI, with your own key, so you pay the AI company directly and nothing goes through Tamkeen. Gemini has a free allowance.",
+  "id": "46aedccf",
+  "k": "The other person is played by an AI, with your own key, so you pay the AI company directly and nothing goes through Tamkeen.",
   "f": "web/js/components/conversepanel.js"
  },
  {
@@ -8460,13 +8455,13 @@
   "f": "web/js/components/dualline.js"
  },
  {
-  "id": "880ae3dd",
-  "k": "You chose No AI in Settings → Word definitions, so there is nothing to translate the lines with. Choose AI there and add your own key (Gemini has a free allowance).",
+  "id": "186a1f37",
+  "k": "You chose No AI in Settings → Word definitions, so there is nothing to translate the lines with. Choose AI there and add your own key.",
   "f": "web/js/components/dualline.js"
  },
  {
-  "id": "06a444a9",
-  "k": "Each line is translated into your language by an AI, with your own key: the same one that explains words. You pay the AI company directly and nothing goes through Tamkeen (Gemini has a free allowance).",
+  "id": "3c93f9d4",
+  "k": "Each line is translated into your language by an AI, with your own key: the same one that explains words. You pay the AI company directly and nothing goes through Tamkeen.",
   "f": "web/js/components/dualline.js"
  },
  {
@@ -10070,8 +10065,8 @@
   "f": "web/js/components/keyhelp.js"
  },
  {
-  "id": "5de77d58",
-  "k": "Gemini has a free allowance, so you can start without a payment card. On the free allowance Google may use what is sent to improve its products; adding billing in AI Studio turns that off.",
+  "id": "8f0b1d59",
+  "k": "You pay Google directly for what you use. Without billing set up in AI Studio, Google may use what is sent to improve its products; adding billing turns that off.",
   "f": "web/js/components/keyhelp.js"
  },
  {
@@ -12235,8 +12230,8 @@
   "f": "web/js/components/onboarding.js"
  },
  {
-  "id": "e797ab5d",
-  "k": "For more, add an <0>AI key</0>. Then Tamkeen also tells you what the word means <1>in that sentence</1>, with its grammar and idioms. An API key is a kind of password from an AI provider's website ({0} or {1}). You pay the provider directly, a fraction of a cent a word, and <2>Gemini has a free allowance</2>.",
+  "id": "85c61e9a",
+  "k": "For more, add an <0>AI key</0>. Then Tamkeen also tells you what the word means <1>in that sentence</1>, with its grammar and idioms. An API key is a kind of password from an AI provider's website ({0} or {1}). You pay the provider directly, a fraction of a cent a word.",
   "f": "web/js/components/onboarding.js"
  },
  {
@@ -18040,8 +18035,8 @@
   "f": "web/js/definer.js"
  },
  {
-  "id": "538dbdd6",
-  "k": "lowest cost of the current models; free allowance",
+  "id": "d1a16808",
+  "k": "lowest cost of the current models",
   "f": "web/js/definer.js"
  },
  {
@@ -38100,6 +38095,11 @@
   "f": "web/js/onlineage.js"
  },
  {
+  "id": "a1c4c990",
+  "k": "Tamkeen keeps only whether you can use the online features and voice calls, on your own devices and Drive, not your date of birth.",
+  "f": "web/js/onlineage.js"
+ },
+ {
   "id": "5e2745e8",
   "k": "Watching videos",
   "f": "web/js/padmap.js"
@@ -49440,8 +49440,8 @@
   "f": "web/js/ytgemini.js"
  },
  {
-  "id": "b8e0d64c",
-  "k": "Gemini's limit is reached for now (its free allowance covers 8 hours of YouTube video a day). Try again later.",
+  "id": "f33b0ff9",
+  "k": "Gemini's daily limit is reached for now. Try again later.",
   "f": "web/js/ytgemini.js"
  },
  {

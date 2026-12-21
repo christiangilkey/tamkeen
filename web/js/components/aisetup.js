@@ -44,7 +44,7 @@ export function aiSetup(section, { transport, ask = "" }) {
         <span class="def-mode-row"><input type="radio" name="def-mode" value="ai">
           <span><strong>AI explanations</strong>
           <span class="small muted">The meaning in <em>this</em> sentence, its grammar and a translation. Needs an API key:
-            a fraction of a cent a word (Gemini has a free allowance).</span></span></span>
+            a fraction of a cent a word.</span></span></span>
       </label>
       <label class="def-mode def-mode-first">
         <span class="def-mode-row"><input type="radio" name="def-mode" value="dictionary_first">

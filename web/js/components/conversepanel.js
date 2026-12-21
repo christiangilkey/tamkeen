@@ -352,7 +352,7 @@ export function conversePanel(box, lang, { classic = false } = {}) {
       <aside class="key-note cv-need" role="note" hidden>
         <span class="kn-ico" aria-hidden="true">${icon("lock", 18)}</span>
         <span class="kn-text"><strong>Conversation needs an AI key</strong>
-          <span>The other person is played by an AI, with your own key, so you pay the AI company directly and nothing goes through Tamkeen. Gemini has a free allowance.</span></span>
+          <span>The other person is played by an AI, with your own key, so you pay the AI company directly and nothing goes through Tamkeen.</span></span>
         <a class="kn-go" href="#/settings?s=words&amp;show=key">Add an AI key</a>
       </aside>
       <label class="course-variety" hidden><span>Dialect</span><select aria-label="Which Arabic to speak"></select></label>

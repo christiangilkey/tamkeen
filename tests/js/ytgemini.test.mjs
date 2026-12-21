@@ -88,7 +88,7 @@ test("plain messages when Gemini can't make them", async () => {
       (e) => e.code === code && pattern.test(e.message), code);
   };
   await fails({ status: 400, text: '{"error":{"message":"API key not valid. Please pass a valid API key."}}' }, "key", /rejected the API key/);
-  await fails({ status: 429, text: "{}" }, "quota", /limit is reached.*8 hours/);
+  await fails({ status: 429, text: "{}" }, "quota", /daily limit is reached for now/);
   await fails({ status: 400, text: '{"error":{"message":"The video is private"}}' }, "private", /only watch public YouTube videos/);
   await fails({ status: 503, text: "" }, "other", /having problems right now \(HTTP 503\)/);
   await fails(answer({ language: "ar", lines: [] }), "empty", /didn't hear any speech/);

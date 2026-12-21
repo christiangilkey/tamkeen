@@ -5,7 +5,7 @@
 //   3. Have you already started, or are you a complete beginner? (For someone who has started,
 //      the language's 1000 most common words count as already seen: see commonwords.js.)
 //   4. Tapping a word works at once (the free built-in dictionary); an AI key adds what the word means
-//      in its sentence, and where to set one (Gemini, with its free allowance, is the first suggested).
+//      in its sentence, and where to set one (Gemini is the first suggested).
 // Shared by the desktop app and the phone (each shows it from its welcome screen).
 
 import { esc, h, state, saveSettings, toast } from "../app.js";
@@ -230,7 +230,7 @@ function ask() {
           <p>For more, add an <strong>AI key</strong>. Then Tamkeen also tells you what the word means <em>in that sentence</em>,
             with its grammar and idioms. An API key is a kind of password from an AI provider's website
             (${esc(names.slice(0, -1).join(", "))} or ${esc(names[names.length - 1])}). You pay the provider directly, a fraction of a cent
-            a word, and <strong>Gemini has a free allowance</strong>.</p>
+            a word.</p>
           <p class="ob-where">Add a key now or later in <strong>Settings → Word definitions (AI)</strong>.</p>
           <p class="ob-helprow"><button type="button" id="ob-help">How do I get a key?</button></p>
           <div class="row ob-nav">${dots()}<span class="spacer"></span>
@@ -238,7 +238,7 @@ function ask() {
             <button type="button" class="primary big" id="ob-done"><span class="ob-word">Got it</span><span class="ob-word ob-word-other" aria-hidden="true">Next →</span></button></div>
         </div>`);
         box.querySelector("#ob-back").onclick = () => go(2);
-        // (Gemini first, for its free allowance, unless a key is already set for the chosen provider)
+        // (Gemini first, unless a key is already set for the chosen provider)
         box.querySelector("#ob-help").onclick = () => {
           const chosen = settings().definer_provider;
           showKeyHelp(settings()[`llm_key_${chosen}`] ? chosen : "gemini");

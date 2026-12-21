@@ -24,7 +24,7 @@ export const KEY_GUIDES = {
   gemini: {
     site: "Google AI Studio",
     starts: "AIza",
-    cost: "Gemini has a free allowance, so you can start without a payment card. On the free allowance Google may use what is sent to improve its products; adding billing in AI Studio turns that off.",
+    cost: "You pay Google directly for what you use. Without billing set up in AI Studio, Google may use what is sent to improve its products; adding billing turns that off.",
     steps: [
       ["Open Google AI Studio", "Press the button below. It opens aistudio.google.com in your web browser."],
       ["Sign in with your Google account", "Any Google (Gmail) account works. Agree to the terms if it asks."],
