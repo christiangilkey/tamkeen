@@ -35,6 +35,9 @@ const GROWTH = flag("--growth", null);     // the team's creatures all this grow
 const THINK = flag("--think", 0);         // s a player takes to answer each card (the game runs on meanwhile); 0: at once
 const LATE = flag("--late", 0);           // guardians: minutes more spent in the area before the Waystone (later Haze stages, higher foe levels)
 const CROWD = flag("--crowd", 0);         // guardians: this many of the area's own foes left awake beside it (the owner, 2026-12-13: Puffcaps' rings beside the Si'lat)
+const CARDS = (() => { const i = args.indexOf("--cards"); if (i < 0) return false; args.splice(i, 1); return true; })(); // (prototype "adv_cards": a move opens a flashcard, lands the same either way, the world stands still while it's open)
+const COUNTER = (() => { const i = args.indexOf("--counter"); return i >= 0 ? args.splice(i, 2)[1] : "warning"; })(); // (adv_cards: "warning" or "sure", AB.COUNTER)
+AB.COUNTER.mode = COUNTER;
 const ONLY = (() => { const i = args.indexOf("--only"); return i >= 0 ? args.splice(i, 2)[1].split(",") : null; })(); // (areas and guardians: only these areas)
 const MODE = args[0] || "all", RUNS = Number(args[1]) || 20, SECONDS = Number(args[2]) || 150, DT = 1 / 30;
 const ORDER = ["shore", "willow", "ember", "storm", "grotto", "mistmere", "dungeon", "fort", "mines", "archive"];
@@ -49,7 +52,7 @@ const fogAt = (t) => A.fogOf(5 * t, 1, t);
 function newRun(seed, area, cleared, extra = 0) { // (`extra`: minutes already spent in this area)
   const rand = rng(seed);
   const team = GROWTH == null ? wildTeam(rand, 3) : Array.from({ length: 3 }, () => Object.assign(newGenome((rand() * 2 ** 32) >>> 0), { growth: GROWTH }));
-  const a = AB.newArea({ area, team: fighters(null, team), cards: 400, ask, rand, seed, auto: true, run: { cleared, minutes: 5 * cleared + extra }, breakProps: BREAK });
+  const a = AB.newArea({ area, team: fighters(null, team), cards: 400, ask, rand, seed, auto: true, run: { cleared, minutes: 5 * cleared + extra }, breakProps: BREAK, cardMode: CARDS });
   const ir = rng(seed ^ 0x17e5);
   for (let i = 0; i < Math.round(PER_AREA * cleared); i++) AB.addItem(a, IT.rollChest("satchel", ir, a.run.items)[0]);
   return a;
@@ -65,7 +68,8 @@ function fight(a, seed, secs, until = () => false) {
     if (f && i % 30 === 0) AB.input(a, { goTo: { x: f.x, y: f.y } });
     if (i % 20 === 0) AB.input(a, { attack: m.moves[0] });
     if (a.inst.quiz && a.inst.quiz !== out.q) { out.q = a.inst.quiz; out.qAt = i * DT; } // (a new card: the player starts reading)
-    if (a.inst.quiz && i * DT - out.qAt >= THINK) { out.cards++; AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4); }
+    if (a.inst.quiz && a.inst.quiz.card) { out.cards++; AB.cardAnswer(a, { remembered: r() < RIGHT, ms: 4000 }); } // (the world stood still while it was open)
+    else if (a.inst.quiz && i * DT - out.qAt >= THINK) { out.cards++; AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4); }
     if (a.inst.aiming) AB.fire(a);
     for (const e of AB.step(a, DT)) {
       if (e.kind === "foe-hit" && a.foes.some((x) => x.id === e.foe && x.guardian)) out.ghits++; // (hits on the guardian)
@@ -155,7 +159,7 @@ function oneRun(seed) {
   let hp = null;
   for (let tier = 0; tier < TIERS.length; tier++) {
     const list = TIERS[tier], area = list[Math.floor(rand() * list.length)];
-    const a = AB.newArea({ area, team, cards: 400, ask, rand: rng(seed * 31 + tier), seed: seed * 31 + tier, auto: true, run });
+    const a = AB.newArea({ area, team, cards: 400, ask, rand: rng(seed * 31 + tier), seed: seed * 31 + tier, auto: true, run, cardMode: CARDS });
     if (hp) a.inst.mine.forEach((c, i) => { c.hp = Math.max(1, c.max * hp[i]); if (hp[i] <= 0) { c.hp = 0; c.fainted = true; } });
     fight(a, seed + tier, tier === 4 ? 60 : EXPLORE);
     if (!a.inst.mine.every((c) => c.fainted)) {

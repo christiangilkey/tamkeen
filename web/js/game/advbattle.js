@@ -122,7 +122,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
@@ -132,7 +132,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
   const inst = LB.newLiveBattle({
     mine: team, theirs: [standIn()], map: shared, mode: "adventure", wordMode: "alltime", cards: { me: cards || 0 }, ask, rand, ground,
-    remote: true, race: false, walkQuiz: true, aim: true, aimMoment: !auto, v2: !!v2, auto, breakProps, focus: !!focus,
+    remote: true, race: false, walkQuiz: true, aim: true, aimMoment: !auto, v2: !!v2, auto, breakProps, focus: !!focus, cardMode: !!cardMode,
   });
   inst.map = shared;
   // no hint cards in Adventure (the owner, 2026-12-13): letter capsules instead (advcapsule.js)
@@ -146,7 +146,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     foePool: Array.isArray(foes) && foes.filter((k) => FOES[k]).length ? foes.filter((k) => FOES[k]) : null, points: 0, fired: [], events: [], // (foePool: tests and the sim, any foes on any map)
     engaged: null, picked: null, target: !!target, seal: null, popUntil: 0, over: false, won: null, phase: "explore", guardian: null, lastHurt: -99, stillFor: 0,
     shell: null, hazard: null, ist: IT.newItemState(), later: [], patches: [], until: { slow: 0, unseen: 0, reveal: 0, clock: 0 }, clockK: 1,
-    freeHeavy: false, stats: [], h: 0, hintAt: inst.nextHint, base: inst.mine.map((f) => ({ atk: f.atk, def: f.def, max: f.max, spd: f.spd })), auto,
+    freeHeavy: false, cardMode: !!cardMode, stats: [], h: 0, hintAt: inst.nextHint, base: inst.mine.map((f) => ({ atk: f.atk, def: f.def, max: f.max, spd: f.spd })), auto,
   };
   a.park = parkSpot(a);
   placeThings(a);
@@ -483,8 +483,9 @@ function spawn(a, kind, start = false, place = null, elite = null) {
   if (!at) return null;
   const el = elite && FM.ELITES[elite] ? FM.ELITES[elite] : null;
   const k = A.foeScale(fog(a)) * (el ? el.hp || 1 : 1);
+  const tune = a.cardMode ? CARD_TUNE[COUNTER.mode] || CARD_TUNE.warning : { hp: 1, atk: 1 }; // (prototype adv_cards)
   const f = {
-    id: ++a.seq, kind, x: at.x, y: at.y, home: { x: at.x, y: at.y }, max: Math.round(info.hp * k), hp: Math.round(info.hp * k), atk: info.atk * k, def: info.def,
+    id: ++a.seq, kind, x: at.x, y: at.y, home: { x: at.x, y: at.y }, max: Math.round(info.hp * k * tune.hp), hp: Math.round(info.hp * k * tune.hp), atk: info.atk * k * tune.atk, def: info.def,
     type: info.element, state: "wander", path: null, replan: 0, wanderTo: null, wanderAt: 0, nextAt: 0.8 + a.rand() * 1.5, act: null, face: -1, hurt: 0,
     dizzy: 0, leave: 0, burn: null, level: A.foeLevel(fog(a)), fly: !!info.fly, elite: el ? elite : null,
   };
@@ -694,7 +695,8 @@ function attack(a, f, moveId, { again = false } = {}) {
   if (!again) f.nextAt = a.inst.time + (info.every || 3) * (0.85 + a.rand() * 0.3) + (mv.warn || 1) + (mv.repeat ? (mv.repeat.n - 1) * (mv.repeat.gap || 0.6) : 0);
   const z = mv.zone;
   const look = FOES[f.kind] ? FOES[f.kind].look : null;
-  const base = { move: mv.id, element: mv.element, foe: f.id, t: 0, warn: mv.warn || 1, landed: false, hit: false, look, after: mv.after || null,
+  const base = { move: mv.id, element: mv.element, foe: f.id, t: 0, warn: (mv.warn || 1) * (a.cardMode ? IT.warnMult(a.run.items) : 1), landed: false, // (the card fights: the Collector's jar's price)
+                hit: false, look, after: mv.after || null,
                  ...(mv.track ? { track: true } : {}) };
   const out = [];
   const put = (o) => { const zz = { ...base, id: ++a.seq, ...o }; out.push(zz); return zz; };
@@ -1283,6 +1285,36 @@ export function answer(a, choice) {
 }
 export const fire = (a) => (a.over ? [] : LB.fire(a.inst));
 
+/** The card fights (prototype "adv_cards", the owner 2026-12-18): what the foe does once a card is graded. Two answers
+ * are still open with the owner (plan question 3), so it is one switch:
+ *   "warning"  the move lands, then the foe's own warning shows at once, with the usual time to step out (A)
+ *   "sure"     the foe always lands one hit per card (B)
+ * (Any other value: no answer from the foe at all. CARD_TUNE below holds each mode's foe health and hits.) */
+export const COUNTER = { mode: "warning" };
+/** Card fights' foes, per COUNTER mode (a card can come every second, and each brings the foe's answer): their health
+ * and hits against the multiple-choice fights', set by tools/game_sim/adventure-foes-sim.mjs --cards [--counter sure]
+ * to match its whole runs. */
+export const CARD_TUNE = { warning: { hp: 0.85, atk: 0.6, guardHp: 0.8, guardAtk: 0.6 }, sure: { hp: 0.5, atk: 0.3, guardHp: 0.4, guardAtk: 0.22 } };
+/** One real card answered in a card fight ({remembered, ms} from the reviewer): the move lands at full strength either
+ * way (the grade only goes to the card scheduler), Glyph chalk draws for every card, then the foe answers (COUNTER).
+ * Under a second the answer doesn't count and the move waits for the next card. */
+export function cardAnswer(a, ans = {}) {
+  if (a.over || !a.inst.quiz || !a.inst.quiz.card) return [];
+  const ev = LB.cardAnswer(a.inst, ans);
+  if (!ev.some((e) => e.kind === "card-answer")) return ev;
+  ev.push(...doFx(a, IT.onAnswer(a.ist, a.run.items, { any: true }), null));
+  const f = a.foes.find((x) => x.id === a.engaged && !x.leave && x.hp > 0);
+  if (f && !a.over) {
+    if (COUNTER.mode === "sure") {
+      const m = me(a), id = m && chooseMove(a, f, dist(f, m));
+      if (id) ev.push(...hitMe(a, f, { move: id, x: f.x, y: f.y }));
+    } else if (COUNTER.mode === "warning" && !f.act) f.nextAt = Math.min(f.nextAt, a.inst.time);
+  }
+  return ev;
+}
+/** The open card put away unanswered (the dock closed): no move, nothing else happens. */
+export const cardCancel = (a) => LB.cardCancel(a.inst);
+
 // ---------- satchels, the Waystone, and the real cards ----------
 /** The satchel or Waystone the player's creature stands at, with what it costs now: {thing, letters, cards, can, why}. */
 /** The kinds of foe this area can send (its pool, or the test's own), and any on the map now: the drawing asks for these
@@ -1436,7 +1468,8 @@ function wakeGuardian(a, t) {
   if (a.calm) { const ev = []; a.phase = "cleared"; end(a, true, ev); return ev; } // (a hidden place: its Waystone opens the road on)
   const gid = guardianKey(a.area);
   const g = GUARDIANS[gid];
-  const k = A.foeScale(fog(a)), kHp = 1 + (k - 1) * GUARD_HP_FOG; // (its health grows with the Haze more slowly than its hits: a solo fight stays 1-2 minutes)
+  const tune = a.cardMode ? CARD_TUNE[COUNTER.mode] || CARD_TUNE.warning : { guardHp: 1, guardAtk: 1 }; // (prototype adv_cards)
+  const k = A.foeScale(fog(a)) * tune.guardAtk, kHp = (1 + (A.foeScale(fog(a)) - 1) * GUARD_HP_FOG) * tune.guardHp; // (its health grows with the Haze more slowly than its hits: a solo fight stays 1-2 minutes)
   const at = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, t.x + 60, t.y - 30, walker(g.element), { from: { x: t.x, y: t.y } }) : null;
   const f = {
     id: ++a.seq, kind: g.boss, guardian: gid, boss: g.boss, x: at ? at.x : t.x, y: at ? at.y : t.y - 40, home: { x: t.x, y: t.y }, max: Math.round(g.hp * kHp), hp: Math.round(g.hp * kHp),
@@ -1455,6 +1488,7 @@ export function step(a, dt) {
   const inst = a.inst;
   if (a.over) { LB.step(inst, h); return events; }
   if (a.endAt && inst.time >= a.endAt) { a.seal = null; end(a, true, events); LB.step(inst, h); return events; } // (through the sealed door)
+  if (inst.quiz && inst.quiz.card) return events; // (the card fights: while a card is open the clock, foes, hazards and marks all stand still)
   a.time += h;
   a.h = h;
   if (a.inst.time >= a.until.clock) a.clockK = 1;
@@ -1690,7 +1724,8 @@ export function view(a) {
 export function result(a) {
   const ans = a.inst.answers || { right: 0, wrong: 0 };
   return { mode: "adventure", won: !!a.won, flawless: false, comeback: false, rival: null, right: ans.right || 0, wrong: ans.wrong || 0,
-           letters: a.run.letters, items: { ...a.run.items }, beaten: { ...a.run.beaten }, cards: a.run.cards, minutes: a.run.minutes, areas: a.won ? 1 : 0,
+           letters: a.run.letters, items: { ...a.run.items }, beaten: { ...a.run.beaten }, cards: a.run.cards, fightCards: ans.cards || 0, // (fightCards: the card fights' own)
+           minutes: a.run.minutes, areas: a.won ? 1 : 0,
            area: a.area, relic: a.ist.relic || null, portal: a.run.portal || null,
            sealed: a.won && a.sealedTaken ? a.sealedTaken : null, sealedShown: !!a.sealedShown, sealedLeft: a.sealedLeft || null, // (the sealed door: taken, seen, or no room for it)
            road: a.won && a.roadTaken ? a.roadTaken : null, roadsLeft: a.won && !a.roadTaken && !a.sealedTaken ? a.roadsLeft || null : null, // (the road walked into; or the roads for the door screen)

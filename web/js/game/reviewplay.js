@@ -91,6 +91,7 @@ export async function cardsWaiting() {
  *                       and a wrong one is nothing (the farm). The pond takes turns with it: cast, then reel in.
  *   relaid()            optional: the game's part of the page has a new size (Keep playing's compact box on a phone
  *                       has come or gone), for a game that sizes its picture itself (the farm's field)
+ *   evenLuck            optional: a missed card rolls for luck as a remembered one, with no streak (review.js)
  *   again(answer)       optional: a practice round's answer (prototype "practice_again"): a moment that changes nothing
  *                       in the game (a cast reeled back in, a look over the plots); resolves like act. Without it,
  *                       nothing happens in the game for those answers
@@ -113,7 +114,7 @@ export function chosenSet(vocab, game, folders = []) {
   return { title: picksName(picks, nameOf, t("Not in a folder")), words, own: true };
 }
 
-export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null, again = null }) {
+export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null, again = null, evenLuck = false }) {
   let vocab, log, fl;
   try { [vocab, log, fl] = await Promise.all([api("/vocab"), loadLog(), api("/vocab/folders").catch(() => [])]); } catch { return null; }
   const p = plan(vocab, states(log), dayNumber(), newPerDay());
@@ -480,7 +481,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   // ----- the reviewer, docked: the same one the Vocab page opens -----
   let handle = null;
   handle = openReview({
-    dock, words: vocab, allWords: vocab, log, playSnippet: player.playSnippet, say,
+    dock, evenLuck, words: vocab, allWords: vocab, log, playSnippet: player.playSnippet, say,
     stopAudio: () => { try { player.stop(); } catch { /* nothing playing */ } stopDevice(); },
     onDelete: (v) => { const i = vocab.indexOf(v); if (i >= 0) vocab.splice(i, 1); },
     folders: () => folders,

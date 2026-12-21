@@ -282,7 +282,7 @@ test("pressing a move freezes the action for a question with a 5 second timer", 
   assert.equal(kinds(right, "projectile").length, 1);
   assert.deepEqual(answer(r, 0), [], "nothing to answer now");
   assert.equal(kinds(run(r, RECOVER_S + 0.1), "hit").length, 1);
-  assert.deepEqual(r.answers, { right: 1, wrong: 0, fast: 1 });
+  assert.deepEqual(r.answers, { right: 1, wrong: 0, fast: 1, cards: 0 }); // (cards: Adventure's card fights only)
 
   // A move on cooldown is refused, and with nothing to ask a move just goes.
   input(r, { attack: "tackle" });

@@ -365,6 +365,14 @@ export const cdMult = (items) => amount(items, "cooling_leaf");
 export const holdMult = (items) => 1 - amount(items, "whetstone");
 /** Seconds to answer a battle question (5, or 3 with the Collector's jar). */
 export const quizSeconds = (items, base = 5) => (has(items, "collectors_jar") ? 3 : base);
+/** Foes' warnings × this in the card fights (prototype "adv_cards"): there is no question clock for the Collector's jar to
+ * shorten, so its price is foes' warnings 20% shorter. */
+export const warnMult = (items) => (has(items, "collectors_jar") ? 0.8 : 1);
+/** What an item's card says in the card fights (prototype "adv_cards"), where it differs: answering, not being right. */
+export const CARD_FIGHT_TEXT = {
+  glyph_chalk: { text: "Every card you answer draws a glyph; 5 make your next move a free held one" },
+  collectors_jar: { price: "Foes' warnings are 20% shorter" },
+};
 /** A chest's price in letters × this (Bargain ribbon less, Whispering map more). */
 export const costMult = (items) => (1 - amount(items, "bargain_ribbon")) * 1.5 ** copiesOf(items, "whispering_map");
 /** How much the map shows: 0 nothing more, 1 satchels and the Waystone, 2 the foes too, 3 the whole area. */
@@ -464,9 +472,10 @@ export function onFaint(st, items) { if (has(items, "second_wind")) st.secondWin
 export const onLetters = (items) => (has(items, "moth_jar") ? [{ do: "heal", frac: amount(items, "moth_jar") * healMult(items) }] : []);
 /** A letter capsule opened: Wanderer's lantern heals. */
 export const onCapsule = (items) => (has(items, "wanderers_lantern") ? [{ do: "heal", frac: amount(items, "wanderers_lantern") * healMult(items) }] : []);
-/** A battle question answered (the game's own words, not real cards): Glyph chalk draws a glyph for each right one. */
-export function onAnswer(st, items, { right = false } = {}) {
-  if (!has(items, "glyph_chalk") || !right) return [];
+/** A battle question answered (the game's own words, not real cards): Glyph chalk draws a glyph for each right one.
+ * In the card fights (prototype "adv_cards") every card answered draws one, remembered or not (`any`). */
+export function onAnswer(st, items, { right = false, any = false } = {}) {
+  if (!has(items, "glyph_chalk") || !(right || any)) return [];
   st.glyphs++;
   if (st.glyphs >= amount(items, "glyph_chalk")) { st.glyphs = 0; return [{ do: "heavy" }]; }
   return [];
@@ -506,8 +515,9 @@ export function useRelic(st, time = 0, { atk = 10 } = {}) {
 
 // ---------- the card ----------
 /** What an item's card says (English: the screen passes each line through t(); `per` with `perArgs`). */
-export function cardOf(id) {
-  const item = itemById(id) || relicById(id);
+export function cardOf(id, { cards = false } = {}) {
+  const found = itemById(id) || relicById(id);
+  const item = found && cards && CARD_FIGHT_TEXT[id] ? { ...found, ...CARD_FIGHT_TEXT[id] } : found;
   if (!item) return null;
   const tier = item.tier ? TIERS[item.tier] : null;
   // (a "less" item's line shows what 1, 2 and 3 copies give, worked out from its own number, so tuning keeps it true)
