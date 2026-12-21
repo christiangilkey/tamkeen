@@ -117,6 +117,18 @@ raise `WORDING` in `dliclass.js` if what is shared changes). Applied to the live
 | A catch longer than its kind grows, a kind the game lacks, a rarity between steps | never shown (`private.fish_kinds`, the cheat guard) | never shown | no | no | all |
 | The rest of my game profile and aquarium | as before: friends and guild-mates only (v9) | no | no | no | all |
 
+| Voice calls with an AI (prototype `voice_call`; `web/js/callage.js`, `web/js/voicecall.js`, `web/js/onlineage.js`) | 18 or over by their date of birth | Under 18 by it | Not asked yet (also a bare 16+ "ok") | A DLI student (Settings: "I'm a DLI student") | Another account, or signed out, on the same device | Admin |
+|---|---|---|---|---|---|---|
+| Start a call: the microphone, the connection to Google | yes, with their own key | no: told Google's rules allow only 18 and over, when calls open, and "Wrong date of birth? Change it" | no: asked the month and year of birth first (the 16+ question's form; one answer fills both) | yes, never asked, unless an answer already says under 18 | asked for themselves; another account's yes never counts | no |
+| The calls key box in Settings, and checking a key with Google | yes | no: the same reason and change link | no: a button that asks | yes | as not asked | no |
+| The date of birth itself | never kept: only the month they turn 16 (`online_from`, synced, as before) and, on this device, "ok" or the month calls open (localStorage `tamkeenCallAge`, per account) | the same | none kept | the same | a signed-out answer goes when somebody signs in | cannot see it |
+| Changing the date | in Settings, or by the change link; updates both answers (a date under 16 also closes the online features) | the same | answering is the change | the same | for themselves | no |
+| "Use my own AI app" and the Live helper | yes | yes | yes | yes | yes | no |
+
+Enforced in the app's code at the start of a call, at every connection and before the key is sent; not by a server, as
+the call goes straight from the device to Google. Two people on one device and one account can't be told apart. The 16+
+online rule and the class guests' exception (no age question) are unchanged.
+
 Message size, uploads and daily counts are capped in SQL. `created_at` is set by the server. Friends' game
 data is validated again on arrival (`web/js/game/remote.js`) and drawn without raw HTML.
 
