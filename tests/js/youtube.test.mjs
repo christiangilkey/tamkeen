@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { CaptionError, audioInLanguage, baseLanguage, captionChoices, captionLines, dubbedAudio, fetchCaptions, pickTrack, videoId,
+import { BUSY_TEXT, CaptionError, audioInLanguage, baseLanguage, captionChoices, captionLines, dubbedAudio, fetchCaptions, pickTrack, videoId,
   youTubeLanguage } from "../../web/js/ytcaptions.js";
 
 const TAUGHT = ["es", "ar", "fr", "ja", "zh", "ru"];
@@ -267,6 +267,23 @@ test("recorded: the owner's 2Pac video comes in YouTube's Arabic translation whe
   assert.equal(v.lines[0].text, "وأنتم تحبونني يا");
   const asked = new URL(yt.seen.at(-1).url);
   assert.deepEqual([asked.searchParams.get("tlang"), asked.searchParams.get("lang"), asked.searchParams.get("fmt")], ["ar", "en", "json3"]);
+});
+
+test("recorded: a 429 for the video's own captions says YouTube is busy; no other language, no \"no captions\"", async () => {
+  // (2026-12-20: with this connection refused, a Chinese video was saved with Arabic captions and an Arabic one
+  // was said to have no Arabic captions.)
+  const seen = [];
+  const busy = async (req) => {
+    seen.push(req);
+    if (req.url.includes("/youtubei/v1/player")) return { status: 200, text: JSON.stringify(PLAYERS["lo3KyF50IGE"]) };
+    return { status: 429, text: "<html>Sorry...</html>" };
+  };
+  await assert.rejects(fetchCaptions("lo3KyF50IGE", learn(busy)), (e) => e.code === "busy" && e.message === BUSY_TEXT);
+  assert.equal(seen.filter((r) => r.url.includes("timedtext")).length, 1, "stops at the first refusal: no more asking");
+  // Spoken English captions refused after the translation was: busy too, not "no captions".
+  const after = async (req) => req.url.includes("/youtubei/v1/player") ? { status: 200, text: JSON.stringify(PLAYERS["lpxORICKA9w"]) }
+    : { status: 429, text: "" };
+  await assert.rejects(fetchCaptions("lpxORICKA9w", learn(after)), (e) => e.code === "busy");
 });
 
 test("recorded: when YouTube refuses its translation, the spoken language's captions are used and that is said", async () => {
