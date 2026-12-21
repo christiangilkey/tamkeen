@@ -4418,7 +4418,6 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .fr-boss { display: flex; align-items: center; gap: var(--s-12); }
 .fr-boss-text { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
 .fr-boss-text strong { font-size: var(--fs-16); }
-.fr-boss-text span { color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); }
 .fr-hp .cr-bar i { background: var(--alert); }
 .fr-parts { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: var(--s-8) var(--s-12); font-size: var(--fs-14); }
 .fr-part-place { color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: center; display: inline-flex; justify-content: center; }

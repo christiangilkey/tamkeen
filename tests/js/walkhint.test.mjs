@@ -76,3 +76,26 @@ test("the battle screen: its words, the keys left to right, behind the numbers, 
   const can = ui.slice(ui.indexOf("const canWalkByKeys"), ui.indexOf("// ----- potions"));
   for (const part of ['device === "keys"', "!finger.matches", "!padInUse()", "!paused()", "!b.over", "WALK ||", "!b.quiz"]) assert.ok(can.includes(part), part);
 });
+
+test("the keys say what this keyboard prints: Z Q S D on a French one (the owner, 2026-12-20)", async () => {
+  const { walkKeys, walkSay, WASD } = await import("../../web/js/game/walkhint.js");
+  const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
+  const azerty = new Map([["KeyW", "z"], ["KeyA", "q"], ["KeyS", "s"], ["KeyD", "d"]]);
+  assert.deepEqual(await walkKeys({ keyboard: { getLayoutMap: async () => azerty }, language: "en-US" }), ["Z", "Q", "S", "D"]);
+  const qwerty = new Map([["KeyW", "w"], ["KeyA", "a"], ["KeyS", "s"], ["KeyD", "d"]]);
+  assert.deepEqual(await walkKeys({ keyboard: { getLayoutMap: async () => qwerty }, language: "fr-FR" }), WASD, "the map beats the language");
+  assert.deepEqual(await walkKeys({ language: "fr-FR" }), ["Z", "Q", "S", "D"], "no map: a French browser guesses AZERTY");
+  assert.deepEqual(await walkKeys({ language: "fr-BE" }), ["Z", "Q", "S", "D"]);
+  assert.deepEqual(await walkKeys({ language: "fr-CA" }), WASD, "Canada's French keyboards are QWERTY");
+  assert.deepEqual(await walkKeys({ language: "en-US" }), WASD);
+  assert.deepEqual(await walkKeys({ keyboard: { getLayoutMap: async () => { throw new Error("frame"); } }, language: "de" }), WASD);
+  assert.deepEqual(await walkKeys({ keyboard: { getLayoutMap: async () => new Map([["KeyW", "<"]]) }, language: "en" }), WASD, "no odd marks");
+  assert.deepEqual(await walkKeys(undefined), WASD);
+  assert.equal(walkSay("Appuyez sur W A S D pour vous déplacer", ["Z", "Q", "S", "D"]), "Appuyez sur Z Q S D pour vous déplacer");
+  for (const l of ["ar", "de", "es", "fa", "fr", "hi"]) {
+    const line = read(`tools/i18n/tr/${l}/walk-hint.txt`).split("\n").find((s) => s.includes("\t"));
+    assert.ok(line.split("\t")[1].includes("W A S D"), `${l} keeps W A S D to swap`);
+  }
+  const ui = read("web/js/game/livebattle-ui.js");
+  assert.ok(ui.includes("walkKeys().then"), "the battle asks for the keys");
+});

@@ -39,7 +39,7 @@ import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.
 import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
-import { walkHint } from "./walkhint.js";
+import { walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const TILE = 16;
@@ -297,7 +297,12 @@ export function runLiveBattle(setup, vocab) {
   const $ = (q) => el.querySelector(q);
   // "Press W A S D to move" (walkhint.js): behind the numbers and names that float over the arena
   const walkTip = feature("walk_hint") ? walkHint() : null, walkEl = $(".lb-walk"), finger = matchMedia("(pointer: coarse)");
-  $(".lb-walksay").textContent = t("Press W A S D to move");
+  const sayWalk = (keys) => {
+    $(".lb-walksay").textContent = walkSay(t("Press W A S D to move"), keys);
+    $(".lb-walkkeys").querySelectorAll("b").forEach((b, i) => { b.textContent = keys[i]; });
+  };
+  sayWalk(WASD);
+  if (walkTip) walkKeys().then((keys) => { if (el.isConnected) sayWalk(keys); }); // Z Q S D on a French keyboard
   if (WALK) { $(".lb-side").classList.add("lb-dockside"); $(".lb-side").append($(".lb-quiz")); $(".lb-quiz").classList.add("dock"); }
   if (RAID && !ADV) { // (the owner, picture 46 A: raids are new, marked "Experimental" beside the boss's name)
     const tag = h(`<span class="pill rd-exp"></span>`);

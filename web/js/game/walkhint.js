@@ -34,3 +34,24 @@ export function walkHint(store = globalThis.localStorage) {
     },
   };
 }
+
+/** The four walking keys as this keyboard prints them (the owner, 2026-12-20: French keyboard letters). The game reads
+ *  where the keys are, not what is printed on them, so on a French (AZERTY) keyboard the same four keys say Z Q S D.
+ *  The browser's keyboard map says so where it can (Chrome, Edge); elsewhere a French or Belgian browser guesses
+ *  AZERTY; anything else, or a map that can't be read, keeps W A S D. Always four single capitals. */
+export const WASD = ["W", "A", "S", "D"];
+const AZERTY = ["Z", "Q", "S", "D"];
+export async function walkKeys(nav = globalThis.navigator) {
+  try {
+    const map = await nav?.keyboard?.getLayoutMap?.();
+    if (map) {
+      const keys = ["KeyW", "KeyA", "KeyS", "KeyD"].map((c) => String(map.get(c) || "").toUpperCase());
+      if (keys.every((k) => /^\p{L}$/u.test(k))) return keys;
+    }
+  } catch { /* not allowed here (a frame, an old browser): guess below */ }
+  const lang = String(nav?.language || "").toLowerCase();
+  return lang === "fr" || lang === "fr-fr" || lang === "fr-be" ? AZERTY : WASD;
+}
+
+/** The hint's sentence with these keys in place of "W A S D" (every translation keeps those four letters as they are). */
+export const walkSay = (said, keys) => String(said).replace("W A S D", keys.join(" "));

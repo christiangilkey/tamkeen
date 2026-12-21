@@ -59,10 +59,9 @@ export function raidLiveBlock(me, changed = () => {}) {
   const b = block(t("Raid: {0}", bossName(boss.id)), ask);
   b.classList.add("rd-block");
   b.querySelector(".gs-label").after(experimental()); // (the owner, picture 46 A: raids are new, marked "Experimental")
-  const stage = h(`<button type="button" class="fr-boss"><span class="boss"></span><span class="fr-boss-text"><strong></strong><span></span></span></button>`);
+  const stage = h(`<button type="button" class="fr-boss"><span class="boss"></span><span class="fr-boss-text"><strong></strong></span></button>`);
   bossPicture(stage.querySelector(".boss"), boss.id, version);
   stage.querySelector("strong").textContent = bossName(boss.id);
-  stage.querySelector(".fr-boss-text span").textContent = t(boss.text);
   stage.onclick = () => raidLiveHelp();
   const body = h(`<div class="rd-body"><p class="gs-state muted">${t("Loading…")}</p></div>`);
   b.append(stage, body, problemLine());

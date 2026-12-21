@@ -438,3 +438,11 @@ test("focus, two players over raidNet: the guest opens a card (on the host) and 
   assert.equal(guestOnHost.inst.answers.wrong, 0);
   nets[U1].stop(); nets[U2].stop();
 });
+
+test("the raid block names the boss and describes it nowhere (the owner, 2026-12-20)", () => {
+  const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
+  const ui = read("web/js/game/raid-ui.js");
+  assert.ok(!ui.includes("boss.text"), "no line under the boss's name");
+  assert.ok(!/fr-boss-text"><strong><\/strong><span>/.test(ui));
+  assert.ok(!read("web/css/app.css").includes(".fr-boss-text span"));
+});

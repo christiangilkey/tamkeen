@@ -65,3 +65,12 @@ test("open_weeks: in prototype mode no week allows only some elements", () => {
 test("the phones get the file", () => {
   assert.match(readFileSync(new URL("../../mobile/scripts/build-www.mjs", import.meta.url), "utf8"), /"js\/prototype\.js"/);
 });
+
+test("a row the owner has said yes to says so with a date, and stays hidden until the release", () => {
+  for (const [id, f] of Object.entries(proto.PROTOTYPES)) {
+    if (!("ready" in f)) continue;
+    assert.match(f.ready, /^\d{4}-\d{2}-\d{2}$/, id);
+  }
+  assert.equal(proto.PROTOTYPES.game_menus.ready, "2026-12-20");
+  assert.equal(proto.PROTOTYPES.walk_hint.ready, "2026-12-20");
+});
