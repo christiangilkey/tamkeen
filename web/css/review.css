@@ -1162,13 +1162,22 @@ body.rv-open { overflow: hidden; }
 }
 /* A phone on its side: half of it is about 170px tall, too short for the word, its line and two rows of meanings one
    under the other (the meanings were left as two thin lines). So they stand side by side: the word and its line on the
-   start side, the four meanings on the other, as tall as the box. */
+   start side, the four meanings on the other, as tall as the box. (Not beside the farm: there the cards
+   stand beside the game, as tall as the screen, below.) */
 @media (max-width: 899px) and (min-width: 560px) and (max-height: 480px) {
-  .rp-check:not([hidden]), .rp-practising .rp-check:not([hidden]) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: repeat(5, auto);
+  .live-wrap:not(:has(> .farmp)) .rp-check:not([hidden]) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: repeat(5, auto);
     gap: var(--s-4) var(--s-16); padding-inline: max(var(--s-12), env(safe-area-inset-left), env(safe-area-inset-right)); }
-  .rp-check > * { grid-column: 1; align-self: center; }
-  .rp-check > .rp-check-options, .rp-practising .rp-check > .rp-check-options { grid-area: 1 / 2 / span 5; align-self: stretch; contain: size; grid-auto-rows: minmax(0, 1fr); gap: var(--s-4) var(--s-8); }
-  .rp-practising .rp-check { min-height: 160px; }
+  .live-wrap:not(:has(> .farmp)) .rp-check > * { grid-column: 1; align-self: center; }
+  .live-wrap:not(:has(> .farmp)) .rp-check > .rp-check-options, .live-wrap.rp-practising:not(:has(> .farmp)) .rp-check > .rp-check-options { grid-area: 1 / 2 / span 5; align-self: stretch; contain: size; grid-auto-rows: minmax(0, 1fr); gap: var(--s-4) var(--s-8); }
+  .live-wrap.rp-practising:not(:has(> .farmp)) .rp-check { min-height: 160px; }
+}
+/* The farm on a phone on its side: under the game the cards had 170px and the farm's seeds were under
+   them (its top row, field and seeds need about 270px). So the cards stand beside the game, the whole height, half the
+   width (never under 360px), as on a computer; a practice round's box too. */
+@media (max-width: 899px) and (min-width: 560px) and (max-height: 480px) {
+  .live-wrap.rp-on:has(> .farmp) { flex-direction: row; }
+  .live-wrap.rp-on:has(> .farmp) > .farmp { flex: 1 1 0; height: 100%; }
+  .live-wrap.rp-on:has(> .farmp) > .rp-dock { flex: 0 0 max(50%, 360px); max-height: none; } /* (as wide as a phone held upright: the buttons' words fit) */
 }
 /* "Get more words" in the app's plain look (review/morewords.js look "plain": the Review banner's Get words on the Vocab
    page): the same two ways as the game's box, as full-width rows */

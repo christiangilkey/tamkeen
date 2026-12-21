@@ -294,7 +294,11 @@ test("the spot check fits a phone: the word near the top, four meanings never wi
   assert.match(js, /new ResizeObserver\(\(\) => \{ fitText\(\); fitDoing\(\); \}\)/, "and when the phone is turned");
   assert.match(js, /if \(refit\) refit\.disconnect\(\);/, "tidied up");
   // a phone on its side: the word and the meanings side by side (one under the other, the meanings were two thin lines)
-  assert.match(css, /@media \(max-width: 899px\) and \(min-width: 560px\) and \(max-height: 480px\) \{\n {2}\.rp-check:not\(\[hidden\]\), \.rp-practising \.rp-check:not\(\[hidden\]\) \{ display: grid;/);
+  assert.match(css, /@media \(max-width: 899px\) and \(min-width: 560px\) and \(max-height: 480px\) \{\n {2}\.live-wrap:not\(:has\(> \.farmp\)\) \.rp-check:not\(\[hidden\]\) \{ display: grid;/);
+  // ...but beside the farm the cards stand beside the game instead: under it they had 170px and covered the seed tray
+  const side = css.slice(css.indexOf("/* The farm on a phone on its side"));
+  assert.match(side, /^[^]*?@media \(max-width: 899px\) and \(min-width: 560px\) and \(max-height: 480px\) \{\n {2}\.live-wrap\.rp-on:has\(> \.farmp\) \{ flex-direction: row; \}/, "farm and cards side by side");
+  assert.match(side, /\.live-wrap\.rp-on:has\(> \.farmp\) > \.rp-dock \{ flex: 0 0 max\(50%, 360px\); max-height: none; \}/, "the cards as wide as an upright phone, the whole height");
 });
 
 test("a spot check's four meanings: one font, one size, whole (the owner, 2026-12-18)", () => {
