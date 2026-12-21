@@ -1178,6 +1178,9 @@ body.rv-open { overflow: hidden; }
   .live-wrap.rp-on:has(> .farmp) { flex-direction: row; }
   .live-wrap.rp-on:has(> .farmp) > .farmp { flex: 1 1 0; height: 100%; }
   .live-wrap.rp-on:has(> .farmp) > .rp-dock { flex: 0 0 max(50%, 360px); max-height: none; } /* (as wide as a phone held upright: the buttons' words fit) */
+  /* (in that narrower farm the spot checks' meter left what the game is doing 43px of its row: it gets a row of its own) */
+  .live-wrap.rp-on:has(> .farmp) .farmp-foot .rp-bar { flex-wrap: wrap; }
+  .live-wrap.rp-on:has(> .farmp) .farmp-foot .rp-doing { flex: 1 1 100%; text-align: center; }
 }
 /* "Get more words" in the app's plain look (review/morewords.js look "plain": the Review banner's Get words on the Vocab
    page): the same two ways as the game's box, as full-width rows */
