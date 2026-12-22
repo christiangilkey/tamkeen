@@ -1,0 +1,17 @@
+# v0.99.0 release notes (What's new), the owner's own lines.
+e3866df2	Sprachanrufe direkt in Tamkeen: Sprich laut mit einer KI über deinen eigenen Gemini-Schlüssel. Ihre Worte erscheinen, während sie spricht, jedes Wort lässt sich antippen, und du bekommst Ideen, was du als Nächstes sagen kannst. Nur ab 18; DLI-Studierende kommen direkt hinein.
+dca5efdd	Gespräch prüft zuerst deinen Sprachschlüssel und erklärt Probleme in einfachen Worten.
+d3f0800f	„OPI-Training“ heißt „Nach Szenarien“, außer du bist DLI-Studierende(r).
+446b93ea	Lese-Checks: Ab und zu zeigt eine Karte mit vertauschten Farben einen Satz, in dem ein Wort, das du kennst, unterstrichen ist. Du sagst, was es bedeutet. Eingeschaltet bei etwa 1 von 15 Karten und in den Einstellungen änderbar.
+9134b2a8	Meine Bilder prüfen: listet Kartenbilder auf, die vielleicht nicht zu ihrem Wort passen, damit du sie entfernen kannst.
+cf2a4e73	Neue Lernende ohne Wörter bekommen „Mit den 50 häufigsten Wörtern anfangen“.
+f96be096	Neue Menüs als Szenen: das Raid-Treffen, das Kochbuch mit 15 neuen Gerichtbildern und Wörter für die Spiele.
+250d8820	Abenteuer-Kämpfe nutzen jetzt deine eigenen Karteikarten statt Multiple Choice.
+f0a042dc	Hinweis „Mit W A S D bewegen“ in Kämpfen am Computer.
+fab748df	Raids: Das Vergessen ist in drei Versionen zurück (Weißer Sturm, Brennende Seiten, Gestohlenes Gold).
+06c14bc1	Bauernhof auf einem quer gehaltenen Handy: Die Karten stehen neben dem Hof und nichts wird abgeschnitten. Der Bildschirm springt in Spielen nicht mehr.
+61fadc93	Rundere Wasserränder im Abenteuer und am Teich.
+c0987f7e	Klarere Meldungen, wenn YouTube die Untertitel nicht herausgibt, und eingefügte Transkripte funktionieren in jeder Sprache.
+ab069f25	Ein neues Logo: der Muffle mit Kapuze, auf jedem App-Symbol.
+6e650a15	Tamkeen zurücksetzen fängt jetzt wirklich neu an und löscht deine Schlüssel vom Gerät.
+bdcc1264	Kontakt zeigt die Support-Adresse, und nirgends in der App erscheinen persönliche Daten.

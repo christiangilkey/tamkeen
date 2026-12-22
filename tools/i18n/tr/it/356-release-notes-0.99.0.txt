@@ -1,0 +1,17 @@
+# v0.99.0 release notes (What's new), the owner's own lines.
+e3866df2	Chiamate vocali dentro Tamkeen: parla ad alta voce con un'IA usando la tua chiave Gemini. Le sue parole compaiono mentre parla, ogni parola si può toccare e ricevi idee su cosa dire dopo. Solo per maggiori di 18 anni; gli studenti del DLI entrano subito.
+dca5efdd	Conversazione controlla prima la tua chiave vocale e spiega i problemi con parole semplici.
+d3f0800f	«Pratica OPI» si chiama «Basata su situazioni», a meno che tu non sia uno studente del DLI.
+446b93ea	Verifiche di lettura: ogni tanto una carta con i colori invertiti mostra una frase con una parola che conosci sottolineata. Tu dici cosa significa. È attiva su circa 1 carta su 15 e si può cambiare in Impostazioni.
+9134b2a8	Controlla le mie immagini: elenca le immagini delle carte che forse non corrispondono alla loro parola, così puoi rimuoverle.
+cf2a4e73	Chi inizia senza parole trova «Inizia con le 50 parole più comuni».
+f96be096	Nuovi menu come scene: il raduno del raid, il Ricettario con 15 nuove immagini di piatti e Parole dei giochi.
+250d8820	I combattimenti di Avventura ora usano le tue carte invece delle risposte multiple.
+f0a042dc	Suggerimento «Premi W A S D per muoverti» nelle battaglie al computer.
+fab748df	Raid: L'Oblio torna in tre versioni (Bufera bianca, Pagine in fiamme, Oro rubato).
+06c14bc1	Fattoria con il telefono in orizzontale: le carte stanno accanto alla fattoria e non viene tagliato nulla. Lo schermo non salta più nei giochi.
+61fadc93	Bordi dell'acqua più arrotondati in Avventura e al laghetto.
+c0987f7e	Messaggi più chiari quando YouTube rifiuta di condividere i sottotitoli, e le trascrizioni incollate funzionano in qualsiasi lingua.
+ab069f25	Un nuovo logo: il Muffle col cappuccio, su ogni icona dell'app.
+6e650a15	Reimposta Tamkeen ora ricomincia davvero da zero ed elimina le tue chiavi dal dispositivo.
+bdcc1264	Contatti mostra l'indirizzo di assistenza, e nessun dato personale compare da nessuna parte nell'app.

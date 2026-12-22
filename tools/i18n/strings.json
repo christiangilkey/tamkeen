@@ -47585,6 +47585,86 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "e3866df2",
+  "k": "Voice calls inside Tamkeen: talk out loud with an AI on your own Gemini key. Its words show as it speaks, every word can be tapped, and you get ideas for what to say next. 18+ only, and DLI students go straight in.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "dca5efdd",
+  "k": "Conversation checks your speech key first and explains problems in plain words.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "d3f0800f",
+  "k": "\"OPI practice\" is called \"Scenario based\" unless you're a DLI student.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "446b93ea",
+  "k": "Reading checks: now and then a card in swapped colours shows a sentence with a word you know underlined. You say what it means. It's on at about 1 card in 15 and can be changed in Settings.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "9134b2a8",
+  "k": "Check my pictures: lists card pictures that may not fit their word, so you can remove them.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "cf2a4e73",
+  "k": "New learners with no words get \"Start with the 50 most common words\".",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "f96be096",
+  "k": "New menus as scenes: the raid gathering, the Cookbook with 15 new dish pictures, and Game words.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "250d8820",
+  "k": "Adventure fights now use your own flashcards instead of multiple choice.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "f0a042dc",
+  "k": "\"Press W A S D to move\" hint in battles on a computer.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "fab748df",
+  "k": "Raids: The Forgetting is back in three versions (Whiteout, Burning pages, Stolen gold).",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "06c14bc1",
+  "k": "Farm on a sideways phone: the cards sit beside the farm and nothing is cut off. The screen no longer jumps in games.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "61fadc93",
+  "k": "Rounder water edges in Adventure and the pond.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "c0987f7e",
+  "k": "Clearer messages when YouTube refuses to share captions, and pasted transcripts work in any language.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "ab069f25",
+  "k": "A new logo: the hooded Muffle, on every app icon.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "6e650a15",
+  "k": "Reset Tamkeen now really starts fresh and deletes your keys from the device.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "bdcc1264",
+  "k": "Contact shows the support address, and no personal details appear anywhere in the app.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "a7c3be22",
   "k": "Saving vocab from words into folders, bug fix",
   "f": "web/js/whatsnew.js"

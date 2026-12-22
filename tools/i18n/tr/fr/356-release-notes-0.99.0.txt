@@ -1,0 +1,17 @@
+# v0.99.0 release notes (What's new), the owner's own lines.
+e3866df2	Appels vocaux dans Tamkeen : parlez à voix haute avec une IA grâce à votre propre clé Gemini. Ses mots s'affichent pendant qu'elle parle, chaque mot peut être touché, et vous recevez des idées de choses à dire ensuite. Réservé aux 18 ans et plus ; les élèves du DLI entrent directement.
+dca5efdd	Conversation vérifie d'abord votre clé vocale et explique les problèmes en termes simples.
+d3f0800f	« Entraînement OPI » s'appelle « Mises en situation », sauf si vous êtes élève du DLI.
+446b93ea	Tests de lecture : de temps en temps, une carte aux couleurs inversées affiche une phrase où un mot que vous connaissez est souligné. Vous dites ce qu'il veut dire. Activé pour environ 1 carte sur 15, modifiable dans Réglages.
+9134b2a8	Vérifier mes images : liste les images des cartes qui ne correspondent peut-être pas à leur mot, pour que vous puissiez les retirer.
+cf2a4e73	Les nouveaux venus sans mots se voient proposer « Commencer par les 50 mots les plus courants ».
+f96be096	Nouveaux menus en scènes : le rassemblement du raid, le Livre de recettes avec 15 nouvelles images de plats, et Mots des jeux.
+250d8820	Les combats d'Aventure utilisent maintenant vos propres cartes au lieu de choix multiples.
+f0a042dc	Astuce « Appuyez sur W A S D pour vous déplacer » dans les combats sur ordinateur.
+fab748df	Raids : L'Oubli revient en trois versions (Tempête blanche, Pages en feu, Or volé).
+06c14bc1	Ferme sur un téléphone à l'horizontale : les cartes se placent à côté de la ferme et rien n'est coupé. L'écran ne saute plus dans les jeux.
+61fadc93	Bords de l'eau plus arrondis dans Aventure et à la mare.
+c0987f7e	Messages plus clairs quand YouTube refuse de partager les sous-titres, et les transcriptions collées fonctionnent dans n'importe quelle langue.
+ab069f25	Un nouveau logo : le Muffle encapuchonné, sur toutes les icônes de l'application.
+6e650a15	Réinitialiser Tamkeen repart vraiment de zéro et efface vos clés de l'appareil.
+bdcc1264	Contact affiche l'adresse d'assistance, et aucune donnée personnelle n'apparaît nulle part dans l'application.
