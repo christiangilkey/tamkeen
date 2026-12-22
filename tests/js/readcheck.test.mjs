@@ -151,7 +151,7 @@ test("wired in: between the reviewer's cards (not practice rounds, not docked), 
   assert.match(view, /if \(!feature\("reading_checks"\) \|\| !checkDue\(since, readingLevel\(\)\)\) return false;/);
   assert.match(view, /class="rv-no"><span>\$\{esc\(t\("Missed it"\)\)\}/);
   const seen = read("web/js/lexicon/seen.js");
-  assert.match(seen, /markSeen: \(i, j = i\) => \{ noteTapped\(view, tokens, i, j\); return markLexemes\(view\.range\(i, j\)\); \}/);
+  assert.match(seen, /markSeen: \(i, j = i\) => \{ noteTapped\(view, tokens, i, j\); return markLexemes\(view\.range\(i, j\), \{ lookup: true \}\); \}/);
   assert.match(seen, /function noteTapped\(view, tokens, i, j\) \{\n(?:\s+\/\/.*\n\s+if \(view\.missing .*\n)?\s+if \(!feature\("reading_checks"\)\) return;/);
   const vocab = read("web/js/pages/vocab.js");
   assert.match(vocab, /readingNeed\.has\(uidOf\(v\)\) \? `<div class="vi-reading">Needs reading practice<\/div>`/);

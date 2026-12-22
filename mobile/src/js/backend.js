@@ -700,10 +700,15 @@ const routes = [
     changed();
     return { ok: true, transcribed_at: rev };
   }],
-  ["GET", /^\/episodes\/([\w]+)\/transcript$/, async (m) => {
+  ["GET", /^\/episodes\/([\w]+)\/transcript$/, async (m, q) => {
     const e = episodeOf(m[1]);
     if (!e) throw new ApiError("Episode not found.");
-    const t = e.transcript_rev ? await loadTranscript(e.uid) : null;
+    let t = null;
+    if (e.transcript_rev && q && q.get("quiet")) {
+      // Only its words are wanted, to count them (components/knowabout.js): what is on this device, never a download.
+      t = await transcripts.get(e.uid);
+      if (t && t.rev < e.transcript_rev - 1e-3) t = null; // (an older copy: the new one is on its way)
+    } else if (e.transcript_rev) t = await loadTranscript(e.uid);
     const kinds = (t && t.kinds) || [];
     const segments = t ? t.segments.map(([start, end, text], idx) => ({ idx, start, end, text, kind: kinds[idx] || null })) : [];
     const words = t ? t.words : { start: [], end: [], text: [], seg: [] };

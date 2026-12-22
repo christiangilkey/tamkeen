@@ -402,6 +402,8 @@ export async function render(view, { id, query }) {
   for (const seg of data.segments) { if (seg.start <= startAt) startSeg = seg.idx; else break; }
   const startWord = startSeg === null ? 0 : Math.max(0, segOf.indexOf(startSeg));
   const seen = seenWords({ tokens: texts, lang, els: wordEls, wait: ytLoaded, start: startWord });
+  // "You know about 85% of this" under the title (prototype know_about; tapped: its useful new words)
+  if (feature("know_about")) import("../components/knowabout.js").then((m) => m.headLine(view.querySelector(".player-head .meta"), ep, data)).catch((e) => console.warn(e));
   // From the Classroom (prototype "classroom"): the words the teacher marked important are underlined (classnotes.js).
   if (feature("classroom")) {
     const marked = importantKeys(keptNotes(id));

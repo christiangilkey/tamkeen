@@ -418,6 +418,8 @@ export async function render(view, { feedId: routeFeed, query }) {
   const stopSection = watchSection(() => kind, () => kind !== "home" && root.isConnected && Date.now() - touchedAt < 120000);
   const $ = (sel) => root.querySelector(sel);
   const listEl = $("#episodes");
+  // ("You know about 85% of this" under each item, prototype know_about: components/knowabout.js)
+  if (feature("know_about")) import("../components/knowabout.js").then((m) => m.watchList(listEl)).catch((e) => console.warn(e));
   let titleQuery = "";
 
   // Prototype yt_gemini_key_web: the "Paste a YouTube link" box (shown by renderStrips under YouTube).

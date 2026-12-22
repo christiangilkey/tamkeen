@@ -42,6 +42,12 @@ const known = new Set();   // keys of every seen lexeme
 // The marks already made stay in the list, as rows "unknown|" + key, and are left alone: nothing reads them, so those
 // words show as new (purple) again, as they were before they were marked (marking one made it new as well).
 const UNKNOWN = "unknown|";
+// Words only looked up, not said to be known (prototype know_about, "You know about 85% of this"): rows "looked|" + key
+// next to the word's own row. The texts show such a word as seen, as ever; only how much of a text is known leaves it
+// out (knownWords below). Made from the day the prototype is on: earlier lookups can't be told from words marked known.
+const LOOKED = "looked|";
+const looked = new Set();  // keys of the words only looked up
+const changed = new Set(); // called when the list or the cards change (onSeenChange)
 const views = new Set();   // texts on screen that show it
 let knownLoad = null;
 
@@ -50,9 +56,11 @@ const later = new Set();   // words first seen after the first Known conversion:
 async function fetchKnown() {
   const r = await api("/lexemes");
   known.clear();
+  looked.clear();
   gone.clear();
   later.clear();
   for (const key of (r && r.keys) || []) if (!key.startsWith(UNKNOWN)) known.add(key);
+  for (const key of [...known]) if (key.startsWith(LOOKED)) { known.delete(key); looked.add(key.slice(LOOKED.length)); }
   for (const key of (r && r.gone) || []) gone.add(key);
   for (const key of (r && r.after) || []) later.add(key);
 }
@@ -63,6 +71,19 @@ function loadKnown(fresh = false) {
 }
 function repaint() {
   for (const v of views) { v.paint(); if (v.onPaint) { try { v.onPaint(); } catch { /* a screen's own repaint */ } } }
+  tellChanged();
+}
+function tellChanged(cards = false) { for (const fn of changed) { try { fn(cards); } catch { /* a listener's own trouble */ } } }
+/** Call `fn(cards)` whenever the seen words change, or (`cards` true) a card is saved, changed or answered. Returns what
+ * stops it. */
+export function onSeenChange(fn) {
+  changed.add(fn);
+  return () => changed.delete(fn);
+}
+/** The words in the list, and which of them were only looked up: {known, looked}, two sets of keys (not to be changed). */
+export async function knownWords() {
+  await loadKnown();
+  return { known, looked };
 }
 
 // ---------- words in your cards (prototype card_shade: lexicon/cardshade.js) ----------
@@ -104,7 +125,7 @@ function refreshShades() {
   }), 800);
 }
 /** A card was saved, changed or answered: the words on screen take its shade (prototype card_shade). */
-export const cardsChanged = () => refreshShades();
+export const cardsChanged = () => { refreshShades(); tellChanged(true); };
 
 // ---------- a card's word looked up in a text (prototype reading_checks: review/readcheck.js) ----------
 // Tapping a word that is already one of your cards means it wasn't recognised there: it is kept, with the sentence it
@@ -182,16 +203,24 @@ export async function removedKeys(keys) {
   return new Set((keys || []).filter((k) => gone.has(k) && !known.has(k)));
 }
 
-export async function markLexemes(items) {
+export async function markLexemes(items, { lookup = false } = {}) {
   items = (items || []).filter((it) => it && it.key);
   const fresh = [];
   for (const it of items) if (!known.has(it.key)) { known.add(it.key); fresh.push(it); }
+  if (!lookup) saidKnown(items);
   if (!fresh.length) return 0;
+  // (a word new until this lookup: noted as only looked up)
+  const only = lookup && feature("know_about") ? fresh : [];
+  for (const it of only) looked.add(it.key);
   repaint();
   try {
-    await api("/lexemes", { method: "POST", body: { items: fresh.map(({ key, lemma, pos, root }) => ({ key, lemma, pos, root })) } });
+    await api("/lexemes", { method: "POST", body: { items: [
+      ...fresh.map(({ key, lemma, pos, root }) => ({ key, lemma, pos, root })),
+      ...only.map(({ key, lemma }) => ({ key: LOOKED + key, lemma, pos: "looked", root: "" })),
+    ] } });
   } catch (e) {
     for (const it of fresh) known.delete(it.key);
+    for (const it of only) looked.delete(it.key);
     repaint();
     toast(`Couldn't save that word as seen: ${e.message}`, { error: true });
     return 0;
@@ -203,11 +232,28 @@ export async function markLexemes(items) {
 export async function forgetLexemes(items) {
   const keys = (items || []).map((it) => (typeof it === "string" ? it : it && it.key)).filter((k) => k && known.has(k));
   if (!keys.length) return 0;
+  const only = keys.filter((k) => looked.has(k));
   for (const k of keys) known.delete(k);
+  for (const k of only) looked.delete(k);
   repaint();
-  try { await api("/lexemes/forget", { method: "POST", body: { keys } }); }
-  catch (e) { for (const k of keys) known.add(k); repaint(); toast(e.message, { error: true }); return 0; }
+  try { await api("/lexemes/forget", { method: "POST", body: { keys: [...keys, ...only.map((k) => LOOKED + k)] } }); }
+  catch (e) {
+    for (const k of keys) known.add(k);
+    for (const k of only) looked.add(k);
+    repaint();
+    toast(e.message, { error: true });
+    return 0;
+  }
   return keys.length;
+}
+/** Words the learner says they know: no longer "only looked up" (their own rows stay as they are). */
+function saidKnown(items) {
+  const keys = items.map((it) => it.key).filter((k) => looked.has(k));
+  if (!keys.length) return;
+  for (const k of keys) looked.delete(k);
+  tellChanged();
+  api("/lexemes/forget", { method: "POST", body: { keys: keys.map((k) => LOOKED + k) } })
+    .catch(() => { for (const k of keys) looked.add(k); tellChanged(); });
 }
 
 
@@ -641,7 +687,7 @@ export function seenWords({ tokens, lang, els, wait = null, start = 0 }) {
     },
     range: (i, j = i) => (view.lexemes ? view.lexemes.slice(i, j + 1).filter(Boolean) : []),
     // (Looked up: seen. One of your cards looked up: kept for a reading check, prototype reading_checks.)
-    markSeen: (i, j = i) => { noteTapped(view, tokens, i, j); return markLexemes(view.range(i, j)); },
+    markSeen: (i, j = i) => { noteTapped(view, tokens, i, j); return markLexemes(view.range(i, j), { lookup: true }); },
     markNew: (i, j = i) => forgetLexemes(view.range(i, j)),
     /**
      * Word i was held (pressed and let go, components/phrasepick.js onHold): a new word

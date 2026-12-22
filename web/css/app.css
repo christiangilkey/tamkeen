@@ -2785,6 +2785,39 @@ button.link.ob-all:hover:not(:disabled) { background: none; text-decoration: und
   color: var(--teal); font: inherit; font-weight: 600; }
 .know-some button.quiet { color: var(--ink-2); }
 .know-some button:hover:not(:disabled) { background: none; text-decoration: underline; }
+/* "You know about 85% of this" (components/knowabout.js, prototype know_about): plain text under an item's title in
+   the lists; under the title of the opened item, a line that opens the sheet with its useful new words. */
+.know-line { margin-top: var(--s-4); font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink); font-variant-numeric: tabular-nums; }
+.know-note { margin: 0 0 var(--s-16); }
+.know-head { display: inline-flex; align-items: center; gap: var(--s-4); min-height: 0; margin: var(--s-4) 0 0; padding: 0; border: 0;
+  background: none; color: inherit; font: inherit; font-size: var(--fs-14); font-weight: 600; text-align: start; position: relative; }
+.know-head::after { content: ""; position: absolute; inset: calc(-1 * var(--s-12)) calc(-1 * var(--s-8)); } /* (a finger's 44px) */
+.know-head:hover:not(:disabled) { background: none; text-decoration: underline; }
+.know-head svg { flex: none; color: var(--ink-2); }
+.player.yt .player-head.has-know, .reel-top.has-know { flex-wrap: wrap; }
+.player .player-head .know-head { min-height: 0; padding: 0; font-size: var(--fs-14); }
+.player-head > .know-head, .reel-top > .know-head { flex: 1 0 100%; justify-content: flex-start; margin: 0; }
+.reel-title .know-head { display: flex; }
+.know-slot { margin-bottom: var(--s-16); text-align: center; } /* (a lesson's title is centred) */
+.reel-top .know-head svg { color: inherit; }
+[dir="rtl"] .know-head svg { transform: scaleX(-1); }
+.know-how, .know-note-end, .know-wait { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
+.know-sheet h3 { margin: var(--s-24) 0 0; font-size: var(--fs-16); }
+.know-word { margin-top: var(--s-24); }
+.know-sheet h3 + .know-words .know-word:first-child { margin-top: var(--s-12); }
+.know-w { display: flex; align-items: baseline; gap: var(--s-12); }
+.know-w strong { font-size: var(--fs-20); line-height: var(--lh-head); }
+.know-n { font-size: var(--fs-14); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.know-mean { margin: var(--s-4) 0 0; font-size: var(--fs-16); }
+.know-sent { text-align: -webkit-match-parent; text-align: match-parent; margin: var(--s-4) 0 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
+.know-sent b { color: var(--ink); }
+.know-acts { display: flex; gap: var(--s-24); margin-top: var(--s-8); min-height: 24px; align-items: center; }
+.know-acts button { min-height: 0; padding: 0; border: 0; background: none; color: var(--teal); font-size: var(--fs-14); font-weight: 600; position: relative; }
+.know-acts button::after { content: ""; position: absolute; inset: calc(-1 * var(--s-12)) calc(-1 * var(--s-8)); }
+.know-acts button.quiet { color: var(--ink-2); }
+.know-acts button:hover:not(:disabled) { background: none; text-decoration: underline; }
+.know-done { font-size: var(--fs-14); color: var(--ink-2); }
+.know-note-end { margin-top: var(--s-32); }
 .wb-tip { margin: var(--s-8) 0 0; font-size: var(--fs-14); }
 /* The drawings (components/guideart.js): a small word popup, its buttons, the source menu, the switch. */
 .ga-pop { border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface-2); padding: var(--s-12) var(--s-12); }

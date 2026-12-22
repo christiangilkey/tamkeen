@@ -298,6 +298,7 @@ const SHARED = [
   "js/components/ordinary.js", // (an ordinary screen, or the middle of a game or review?)
   "js/components/firsttips.js", // (one-line tips at the moment of need)
   "js/components/knowsome.js", // (Already know some, on the Words page)
+  "js/components/knowabout.js", // (how much of each item you know, prototype know_about)
   "js/components/modeloffer.js", // (the speech model on the computer, offered when first needed)
   "js/components/guideart.js",
   "js/components/helpbutton.js",

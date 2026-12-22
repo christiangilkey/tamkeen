@@ -80,7 +80,7 @@ def list_episodes(feed_id: int | None = None, status: str | None = None, q: str 
     columns = """e.id, e.uid, e.feed_id, e.title, e.published, e.duration, e.image, e.status, e.progress,
                  e.error, e.audio_path IS NOT NULL AS has_audio, e.audio_type, e.guid, e.audio_url,
                  substr(e.description, 1, 200) AS description, COALESCE(e.language, f.language) AS language,
-                 f.url AS feed_url,
+                 e.transcribed_at, f.url AS feed_url,
                  f.title AS feed_title, f.image AS feed_image"""
     with db.session() as conn:
         total = conn.execute(f"SELECT COUNT(*) FROM episodes e JOIN feeds f ON f.id = e.feed_id {clause}", args).fetchone()[0]
@@ -404,7 +404,8 @@ def episode_by_uid(uid: str) -> dict[str, Any]:
 
 
 @router.get("/episodes/{episode_id}/transcript")
-def transcript(episode_id: int) -> dict[str, Any]:
+def transcript(episode_id: int, quiet: bool = False) -> dict[str, Any]:
+    """`quiet`: only its words are wanted, to count them (web/js/components/knowabout.js); nothing is started for it."""
     ep = _episode(episode_id)
     with db.session() as conn:
         segs = conn.execute("SELECT idx, start, end, text, kind FROM segments WHERE episode_id = ? ORDER BY idx",
@@ -412,8 +413,9 @@ def transcript(episode_id: int) -> dict[str, Any]:
         words = conn.execute("SELECT start, end, text, seg_idx FROM words WHERE episode_id = ? ORDER BY idx",
                              (episode_id,)).fetchall()
     # Arabic: each word's vowelled copy, if made yet; if not, it is made now (in the background).
-    vowels = tashkeel.for_episode(episode_id) if tashkeel.is_arabic(ep.get("language")) else None
-    if vowels is None and tashkeel.is_arabic(ep.get("language")) and tashkeel.installed():
+    arabic = tashkeel.is_arabic(ep.get("language")) and not quiet
+    vowels = tashkeel.for_episode(episode_id) if arabic else None
+    if vowels is None and arabic and tashkeel.installed():
         tashkeel.kick(first=episode_id)
     # Columnar layout keeps a 10k-word payload small and lets the client build typed arrays directly.
     return {

@@ -32,6 +32,7 @@ import { isPhrase, phraseText } from "../phrase.js";
 import { pageGuide } from "../components/tour.js";
 import { playerSteps } from "../components/guideart.js";
 import { favButton } from "../components/favbutton.js";
+import { feature } from "../prototype.js";
 
 const SWIPE_PX = 60;
 
@@ -83,6 +84,8 @@ export async function render(view, { id, data, query }) {
   $("#font-down").before(lookupToggle()); // quick or detailed lookup
   const fav = favButton(ep.id); // the favourite heart (prototype favourites)
   if (fav) $(".player-head > .row").prepend(fav);
+  // "You know about 85% of this" under the title (prototype know_about; tapped: its useful new words)
+  if (feature("know_about")) import("../components/knowabout.js").then((m) => m.headLine(view.querySelector(".player-head .meta"), ep, data)).catch((e) => console.warn(e));
   const tapBtn = tapSwitch(); // Tap words on or off (prototype tap_switch), at the end of the page bar
   if (tapBtn) $("#next").after(tapBtn);
   const tr = $("#text");
