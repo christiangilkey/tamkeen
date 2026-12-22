@@ -1,0 +1,7 @@
+# Gemini's newer keys ("AQ."): a key is judged by Google, steps fit the popup (2026-12-22)
+e5461771	Volte a este vídeo, cole a chave na caixa abaixo de <0>Ou use sua própria chave do Gemini</0> e toque em <1>Salvar e fazer legendas</1>.
+ca82e475	Cole sua chave aqui
+4fe9aec4	O Google recusou esta chave. Uma chave recém-criada pode levar um minuto para começar a funcionar: espere um minuto e toque de novo em Salvar e fazer legendas. Se ainda não funcionar, copie a chave de novo no Google AI Studio.
+fb971df1	É uma linha longa de letras e números. Toque no botão de copiar ao lado. Você pode voltar a esta página e copiá-la de novo depois.
+ef50ef3f	Isso é um endereço da web, não uma chave. Copie a própria chave no Google AI Studio.
+72784c36	Essa chave é de outro serviço de IA, não do Gemini. Crie uma chave do Gemini no Google AI Studio.

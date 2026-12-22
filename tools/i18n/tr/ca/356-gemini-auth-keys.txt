@@ -1,0 +1,7 @@
+# Gemini's newer keys ("AQ."): a key is judged by Google, steps fit the popup (2026-12-22)
+e5461771	Torna a aquest vídeo, enganxa la clau a la casella de sota <0>O fes servir la teva pròpia clau de Gemini</0> i prem <1>Desa i fes els subtítols</1>.
+ca82e475	Enganxa la teva clau aquí
+4fe9aec4	Google ha rebutjat aquesta clau. Una clau acabada de fer pot trigar un minut a funcionar: espera un minut i torna a prémer Desa i fes els subtítols. Si encara no funciona, torna a copiar la clau de Google AI Studio.
+fb971df1	És una línia llarga de lletres i números. Prem el botó de copiar que hi ha al costat. Pots tornar a aquesta pàgina i copiar-la de nou més tard.
+ef50ef3f	Això és una adreça web, no una clau. Copia la clau mateixa de Google AI Studio.
+72784c36	Aquesta clau és d'un altre servei d'IA, no de Gemini. Fes una clau de Gemini a Google AI Studio.

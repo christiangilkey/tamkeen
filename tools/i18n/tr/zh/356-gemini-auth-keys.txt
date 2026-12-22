@@ -1,0 +1,7 @@
+# Gemini's newer keys ("AQ."): a key is judged by Google, steps fit the popup (2026-12-22)
+e5461771	回到这个视频，把密钥粘贴到<0>或者使用你自己的 Gemini 密钥</0>下面的框里，然后按<1>保存并生成字幕</1>。
+ca82e475	在这里粘贴你的密钥
+4fe9aec4	Google 拒绝了这个密钥。刚创建的密钥可能需要一分钟才能开始使用：等一分钟，然后再按一次“保存并生成字幕”。如果还是不行，请从 Google AI Studio 重新复制密钥。
+fb971df1	这是一长串字母和数字。按旁边的复制按钮。你以后可以回到这个页面再复制一次。
+ef50ef3f	这是一个网址，不是密钥。请从 Google AI Studio 复制密钥本身。
+72784c36	这个密钥属于另一个 AI 服务，不是 Gemini 的。请在 Google AI Studio 创建一个 Gemini 密钥。

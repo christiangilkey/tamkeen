@@ -10055,6 +10055,11 @@
   "f": "web/js/components/keyhelp.js"
  },
  {
+  "id": "e5461771",
+  "k": "Come back to this video, paste the key into the box under <0>Or use your own Gemini key</0>, and press <1>Save and make captions</1>.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
   "id": "48b74851",
   "k": "Come back here, paste it into the <0>API key</0> box in Settings, and press <1>Test with an example</1>.",
   "f": "web/js/components/keyhelp.js"
@@ -10100,8 +10105,8 @@
   "f": "web/js/components/keyhelp.js"
  },
  {
-  "id": "8d7a2586",
-  "k": "It is a long line of letters that starts with <0/>. Press the copy button beside it. You can come back to this page and copy it again later.",
+  "id": "fb971df1",
+  "k": "It is a long line of letters and numbers. Press the copy button beside it. You can come back to this page and copy it again later.",
   "f": "web/js/components/keyhelp.js"
  },
  {
@@ -52820,8 +52825,8 @@
   "f": "web/js/components/geminicaptions.js"
  },
  {
-  "id": "4943aa13",
-  "k": "AIza…",
+  "id": "ca82e475",
+  "k": "Paste your key here",
   "f": "web/js/components/geminicaptions.js"
  },
  {
@@ -52850,6 +52855,11 @@
   "f": "web/js/components/geminicaptions.js"
  },
  {
+  "id": "4fe9aec4",
+  "k": "Google turned this key down. A brand-new key can take a minute to start working: wait a minute and press Save and make captions again. If it still doesn't work, copy the key again from Google AI Studio.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
   "id": "ce506541",
   "k": "Paste a YouTube link",
   "f": "web/js/pages/library.js"
@@ -52870,8 +52880,13 @@
   "f": "web/js/ytblocked.js"
  },
  {
-  "id": "cc0630ab",
-  "k": "That isn't a Gemini key. Gemini keys start with AIza.",
+  "id": "ef50ef3f",
+  "k": "That's a web address, not a key. Copy the key itself from Google AI Studio.",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "72784c36",
+  "k": "That key is for another AI service, not Gemini. Make a Gemini key in Google AI Studio.",
   "f": "web/js/ytblocked.js"
  },
  {

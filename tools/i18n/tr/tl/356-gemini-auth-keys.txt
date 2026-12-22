@@ -1,0 +1,7 @@
+# Gemini's newer keys ("AQ."): a key is judged by Google, steps fit the popup (2026-12-22)
+e5461771	Bumalik sa video na ito, i-paste ang key sa kahon sa ilalim ng <0>O gamitin ang sarili mong Gemini key</0>, at pindutin ang <1>I-save at gumawa ng captions</1>.
+ca82e475	I-paste dito ang iyong key
+4fe9aec4	Tinanggihan ng Google ang key na ito. Maaaring abutin ng isang minuto bago gumana ang bagong-gawang key: maghintay ng isang minuto at pindutin muli ang I-save at gumawa ng captions. Kung hindi pa rin gumana, kopyahin muli ang key mula sa Google AI Studio.
+fb971df1	Mahabang linya ito ng mga titik at numero. Pindutin ang copy button sa tabi nito. Puwede kang bumalik sa page na ito at kopyahin itong muli mamaya.
+ef50ef3f	Web address iyan, hindi key. Kopyahin ang mismong key mula sa Google AI Studio.
+72784c36	Para sa ibang AI service ang key na iyan, hindi sa Gemini. Gumawa ng Gemini key sa Google AI Studio.

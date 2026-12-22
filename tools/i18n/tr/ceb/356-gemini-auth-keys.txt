@@ -1,0 +1,7 @@
+# Gemini's newer keys ("AQ."): a key is judged by Google, steps fit the popup (2026-12-22)
+e5461771	Balik sa kini nga video, i-paste ang key sa kahon ubos sa <0>O gamita ang imong kaugalingong Gemini key</0>, ug pindota ang <1>I-save ug himoa ang captions</1>.
+ca82e475	I-paste dinhi ang imong key
+4fe9aec4	Gibalibaran sa Google kini nga key. Ang bag-ong key mahimong moabot ug usa ka minuto una kini mogana: paghulat ug usa ka minuto ug pindota pag-usab ang I-save ug himoa ang captions. Kung dili gihapon mogana, kopyaha pag-usab ang key gikan sa Google AI Studio.
+fb971df1	Taas kini nga linya sa mga letra ug numero. Pindota ang copy button tupad niini. Makabalik ka niini nga panid ug kopyahon kini pag-usab unya.
+ef50ef3f	Web address kana, dili key. Kopyaha ang key mismo gikan sa Google AI Studio.
+72784c36	Kana nga key para sa laing AI service, dili sa Gemini. Paghimo ug Gemini key sa Google AI Studio.

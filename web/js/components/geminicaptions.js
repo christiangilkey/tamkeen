@@ -77,7 +77,8 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
       const MARK = "tamkeenKeyHelp";
       let popped = false;
       const onPop = () => { popped = true; help.close(); };
-      const help = showKeyHelp("gemini", { used: "make captions and explain words for you" });
+      const help = showKeyHelp("gemini", { used: "make captions and explain words for you",
+        paste: ["Paste it into Tamkeen", "Come back to this video, paste the key into the box under <b>Or use your own Gemini key</b>, and press <b>Save and make captions</b>."] });
       help.el.classList.add("over-fix");
       const done = new MutationObserver(() => {
         if (help.el.isConnected) return;
@@ -98,7 +99,7 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
       const sec = h(`<section class="gem-key" aria-labelledby="gem-key-h">
         <h3 id="gem-key-h">Or use your own Gemini key</h3>
         <p class="gem-key-why">Google's Gemini watches the video from its link and writes the captions. It costs a few US cents a video, on your key.</p>
-        <div class="gem-key-row"><input type="password" class="gem-key-in" autocomplete="off" spellcheck="false" placeholder="AIza…" aria-label="Your Gemini key" dir="ltr"><button type="button" class="gem-key-save">Save and make captions</button></div>
+        <div class="gem-key-row"><input type="password" class="gem-key-in" autocomplete="off" spellcheck="false" placeholder="Paste your key here" aria-label="Your Gemini key" dir="ltr"><button type="button" class="gem-key-save">Save and make captions</button></div>
         <p class="gem-key-msg" role="status" aria-live="polite" hidden></p>
         <button type="button" class="gem-key-help">How to get a key</button>
       </section>`);
@@ -126,6 +127,7 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
           say((e && e.message) || "Couldn't save the key. Try again.", true);
           return;
         }
+        const typed = input.value;
         input.value = "";
         save.textContent = "Gemini is watching the video…";
         say("Key saved. This can take a minute or two.");
@@ -138,8 +140,12 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
           all.forEach((b) => { b.disabled = false; });
           input.disabled = false;
           save.textContent = label;
-          // (the key is kept: a key Google turned down can be replaced here or in Settings)
-          say((e && e.message) || "Gemini couldn't make captions. Try again.", true);
+          // (the key is kept, and put back in the box: a key Google turned down can be tried again or replaced here or in
+          //  Settings. A brand-new key can be refused for its first minute while Google switches it on.)
+          if (e && e.code === "key") {
+            input.value = typed;
+            say("Google turned this key down. A brand-new key can take a minute to start working: wait a minute and press Save and make captions again. If it still doesn't work, copy the key again from Google AI Studio.", true);
+          } else say((e && e.message) || "Gemini couldn't make captions. Try again.", true);
         }
       };
       save.onclick = run;

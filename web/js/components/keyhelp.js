@@ -23,13 +23,13 @@ export const KEY_GUIDES = {
   },
   gemini: {
     site: "Google AI Studio",
-    starts: "AIza",
+    starts: "AQ.", // (older keys: "AIza")
     cost: "You pay Google directly for what you use. Without billing set up in AI Studio, Google may use what is sent to improve its products; adding billing turns that off.",
     steps: [
       ["Open Google AI Studio", "Press the button below. It opens aistudio.google.com in your web browser."],
       ["Sign in with your Google account", "Any Google (Gmail) account works. Agree to the terms if it asks."],
       ["Create the key", "Press <b>Create API key</b>. If it asks which project to use, let it create a new one."],
-      ["Copy the key", "It is a long line of letters that starts with <code>AIza</code>. Press the copy button beside it. You can come back to this page and copy it again later."],
+      ["Copy the key", "It is a long line of letters and numbers. Press the copy button beside it. You can come back to this page and copy it again later."],
       ["Paste it into Tamkeen", "Come back here, paste it into the <b>API key</b> box in Settings, and press <b>Test with an example</b>."],
     ],
   },
@@ -70,8 +70,9 @@ const PROBLEMS = [
 ];
 
 /** Open the walkthrough on `provider` (one of PROVIDERS' names). Another card with keys of its own
- * (cloud transcription) passes its own `providers`, `guides` and what the key is `used` for. */
-export function showKeyHelp(provider, { providers = PROVIDERS, guides = KEY_GUIDES, used = "ask an AI service to explain words for you" } = {}) {
+ * (cloud transcription) passes its own `providers`, `guides` and what the key is `used` for. `paste`: the last step
+ * ([title, how]) when the steps were opened from somewhere other than Settings, which has its own key box. */
+export function showKeyHelp(provider, { providers = PROVIDERS, guides = KEY_GUIDES, used = "ask an AI service to explain words for you", paste = null } = {}) {
   const modal = openModal({ title: "How to get an API key", wide: true });
   let current = guides[provider] ? provider : Object.keys(guides)[0];
 
@@ -84,7 +85,7 @@ export function showKeyHelp(provider, { providers = PROVIDERS, guides = KEY_GUID
         You get it from the service's own website; it takes a few minutes.</p>
       <div class="key-tabs" role="tablist">${Object.entries(providers).filter(([k]) => guides[k]).map(([k, p]) =>
         `<button type="button" role="tab" data-p="${k}" aria-selected="${k === current}">${esc(p.short)}</button>`).join("")}</div>
-      <ol class="key-steps">${g.steps.map(([what, how]) => `<li><strong>${what}</strong><div>${how}</div></li>`).join("")}</ol>
+      <ol class="key-steps">${(paste ? [...g.steps.slice(0, -1), paste] : g.steps).map(([what, how]) => `<li><strong>${what}</strong><div>${how}</div></li>`).join("")}</ol>
       <div class="row"><a class="btn primary big" href="${esc(info.keyUrl)}" target="_blank" rel="noopener">Open ${esc(g.site)} ↗</a></div>
       <p class="small muted" style="margin:0">${esc(g.cost)}</p>
       <details class="key-problems"><summary>Something went wrong?</summary>

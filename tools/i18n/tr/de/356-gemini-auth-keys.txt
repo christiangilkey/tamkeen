@@ -1,0 +1,7 @@
+# Gemini's newer keys ("AQ."): a key is judged by Google, steps fit the popup (2026-12-22)
+e5461771	Geh zurück zu diesem Video, füge den Schlüssel in das Feld unter <0>Oder nutze deinen eigenen Gemini-Schlüssel</0> ein und tippe auf <1>Speichern und Untertitel erstellen</1>.
+ca82e475	Füge deinen Schlüssel hier ein
+4fe9aec4	Google hat diesen Schlüssel abgelehnt. Ein ganz neuer Schlüssel braucht manchmal eine Minute, bis er funktioniert: Warte eine Minute und tippe noch einmal auf „Speichern und Untertitel erstellen“. Klappt es dann immer noch nicht, kopiere den Schlüssel erneut aus Google AI Studio.
+fb971df1	Es ist eine lange Reihe aus Buchstaben und Zahlen. Tippe auf die Kopieren-Schaltfläche daneben. Du kannst später auf diese Seite zurückkommen und ihn noch einmal kopieren.
+ef50ef3f	Das ist eine Webadresse, kein Schlüssel. Kopiere den Schlüssel selbst aus Google AI Studio.
+72784c36	Dieser Schlüssel gehört zu einem anderen KI-Dienst, nicht zu Gemini. Erstelle einen Gemini-Schlüssel in Google AI Studio.

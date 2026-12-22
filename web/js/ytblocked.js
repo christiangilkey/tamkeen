@@ -104,11 +104,15 @@ export function offersKeyBox({ web, hasKey, seconds, maxSeconds = MAX_SECONDS, o
   return !!(on && web && !hasKey && !(Number(seconds) > maxSeconds));
 }
 
-/** What is wrong with a pasted Gemini key, or "" when it looks right (definer.js: Gemini's keys start "AIza"). */
+/** What is clearly wrong with a pasted Gemini key, or "" when it may be right. Only the plainly wrong is turned away
+ *  (nothing, a web address, another service's key, far too short): Google has changed how its keys start before
+ *  ("AIza", then "AQ." from May 2026), so the rest is Google's to answer when the key is used. */
 export function keyProblem(text) {
   const key = cleanKey(text);
   if (!key) return "Paste your Gemini key first.";
-  if (keyProvider(key) !== "gemini") return "That isn't a Gemini key. Gemini keys start with AIza.";
-  if (key.length < 30) return "That key looks cut short. Copy it again from Google AI Studio.";
+  if (/^[a-z][\w+.-]*:\/\/|^www\.|\//i.test(key)) return "That's a web address, not a key. Copy the key itself from Google AI Studio.";
+  const other = keyProvider(key);
+  if ((other && other !== "gemini") || key.startsWith("gsk_")) return "That key is for another AI service, not Gemini. Make a Gemini key in Google AI Studio.";
+  if (key.length < 20) return "That key looks cut short. Copy it again from Google AI Studio.";
   return "";
 }

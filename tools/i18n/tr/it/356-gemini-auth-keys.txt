@@ -1,0 +1,7 @@
+# Gemini's newer keys ("AQ."): a key is judged by Google, steps fit the popup (2026-12-22)
+e5461771	Torna a questo video, incolla la chiave nella casella sotto <0>Oppure usa la tua chiave Gemini</0> e premi <1>Salva e crea i sottotitoli</1>.
+ca82e475	Incolla qui la tua chiave
+4fe9aec4	Google ha rifiutato questa chiave. Una chiave appena creata può impiegare un minuto per funzionare: aspetta un minuto e premi di nuovo Salva e crea i sottotitoli. Se ancora non funziona, copia di nuovo la chiave da Google AI Studio.
+fb971df1	È una lunga riga di lettere e numeri. Premi il pulsante di copia accanto. Puoi tornare su questa pagina e copiarla di nuovo più tardi.
+ef50ef3f	Questo è un indirizzo web, non una chiave. Copia la chiave vera e propria da Google AI Studio.
+72784c36	Questa chiave è di un altro servizio di IA, non di Gemini. Crea una chiave Gemini in Google AI Studio.

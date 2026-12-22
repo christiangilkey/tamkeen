@@ -87,12 +87,13 @@ export function centsPerMillion(model) {
  * characters or quote marks around or inside it (a key never contains any of those). */
 export const cleanKey = (text) => String(text ?? "").replace(/[\s\u200B-\u200D\u2060\uFEFF"'`“”‘’]/g, "");
 
-/** Which provider a key comes from, judged by how it starts; "" when that can't be told. */
+/** Which provider a key comes from, judged by how it starts; "" when that can't be told. Gemini: Google AI Studio's
+ *  "auth keys" (every new key since 28 May 2026) start "AQ.", its older keys "AIza". */
 export function keyProvider(key) {
   const k = cleanKey(key);
   if (k.startsWith("sk-ant-")) return "claude";
   if (k.startsWith("xai-")) return "grok";
-  if (k.startsWith("AIza")) return "gemini";
+  if (k.startsWith("AQ.") || k.startsWith("AIza")) return "gemini";
   if (k.startsWith("sk-")) return "openai";
   return "";
 }

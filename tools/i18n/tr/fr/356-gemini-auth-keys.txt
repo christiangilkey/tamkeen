@@ -1,0 +1,7 @@
+# Gemini's newer keys ("AQ."): a key is judged by Google, steps fit the popup (2026-12-22)
+e5461771	Revenez à cette vidéo, collez la clé dans la case sous <0>Ou utilisez votre propre clé Gemini</0>, puis appuyez sur <1>Enregistrer et créer les sous-titres</1>.
+ca82e475	Collez votre clé ici
+4fe9aec4	Google a refusé cette clé. Une clé toute neuve peut mettre une minute à fonctionner : attendez une minute, puis appuyez de nouveau sur Enregistrer et créer les sous-titres. Si cela ne marche toujours pas, copiez de nouveau la clé depuis Google AI Studio.
+fb971df1	C'est une longue ligne de lettres et de chiffres. Appuyez sur le bouton de copie à côté. Vous pourrez revenir sur cette page et la copier de nouveau plus tard.
+ef50ef3f	C'est une adresse web, pas une clé. Copiez la clé elle-même depuis Google AI Studio.
+72784c36	Cette clé est celle d'un autre service d'IA, pas de Gemini. Créez une clé Gemini dans Google AI Studio.
