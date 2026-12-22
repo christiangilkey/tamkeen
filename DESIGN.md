@@ -30,7 +30,9 @@ wherever a reward shows, and rewards **fly to their counter**.
 review screens, do not change these." Its dark brand gradient, the plum "Not remembered" and teal "Remembered"
 buttons, the white "Show the word" button and its sizes stay as they are (`web/css/review.css`, the `.rv-*` rules). Its
 typed colours are allowed in the guard's baseline. Don't restyle it in a sweep: any improvement goes to the owner
-first, one change at a time. **Docked under a game** (the farm, the fishing pond) it wears the game side's look instead
+first, one change at a time. **Reverse cards** (the reading checks) are his one change to it (2026-12-22, prototype
+`reverse_look`): while one is up, the card, its border and the background wear colours of their own, so nobody takes it for
+a normal card; normal cards keep the look above. **Docked under a game** (the farm, the fishing pond) it wears the game side's look instead
 (the owner, 2026-11-28: "the vocab reviewer should have more of the gamified look while it's underneath the game ...
 The standard one stays exactly the same"): the pixel font for its own words (studied words keep their script's font),
 the stepped pixel frame on the card and pixel corners on its buttons and tiles; its moving-colour background stays. Its

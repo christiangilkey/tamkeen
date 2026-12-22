@@ -5,6 +5,8 @@
 //   as it stands in running text (no vowel marks in Arabic, Persian and Urdu); the learner says what it means and
 //   turns it: the word's meaning, its card's spelling, and the sentence's translation when there is one. "Missed it" or
 //   "Got it" changes only the reading score.
+// - wearReverse: the reverse look (prototype reverse_look): while a check is up the whole table changes, not only the
+//   card, so nobody takes it for a normal card. New colours rise over the moving background and sink away again.
 // - readingChecks: what the reviewer asks between cards. Never in a practice round, never docked under a game.
 // - openReadingPractice: "Reading practice" on Vocab: a round of the words that need it, about two minutes.
 //
@@ -24,6 +26,32 @@ import { PRACTICE_MS, bare, candidates, checkDue, loadStore, noteAiSentence, not
 const KEY_GUARD_MS = 250;  // (as the reviewer's: a key held while the card turns must not answer it too)
 const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// The reverse look's own layer, over the table's moving background and under everything else: a tide of new colour (i)
+// and the background's two moving lights again, in the new colours. The table's own background is never touched.
+const WASH = '<div class="rv-wash" aria-hidden="true"><i></i><div class="rv-bg"></div></div>';
+const WASH_MS = 800;  // (a little longer than it takes to sink away: review.css .rv-wash)
+
+/**
+ * Puts the reverse look on the reviewer round `host` and returns what takes it off again. The layer is there only while
+ * it is needed, so a normal card's table is exactly what it always was. Nothing at all while the prototype is off, or in
+ * a round that wears the look from start to end (Reading practice).
+ */
+function wearReverse(host) {
+  const room = host.closest(".rv");
+  if (!feature("reverse_look") || !room || room.classList.contains("rv-reverse")) return () => {};
+  let wash = room.querySelector(".rv-wash");
+  if (!wash) {
+    wash = h(WASH);
+    room.querySelector(".rv-bg").after(wash);
+    wash.getBoundingClientRect();  // (drawn once out of sight, so it rises instead of just being there)
+  }
+  room.classList.add("rv-reverse");
+  return () => {
+    room.classList.remove("rv-reverse");
+    setTimeout(() => { if (!room.classList.contains("rv-reverse")) wash.remove(); }, WASH_MS);
+  };
+}
+
 /** The language a card's text is in. */
 const langOf = (v) => v.language || detectLanguage(v.sentence || v.text);
 
@@ -37,9 +65,10 @@ export function readingCard({ host, actions, word, check }) {
   const attrs = langAttrs(lang);
   const shown = (a, b) => bare(check.text.slice(a, b), lang);
   const sentence = litTextHtml(check.text, check.marks, esc, { shown });
+  const reverse = feature("reverse_look");
   const el = h(`<div class="rc-card" role="group" aria-label="${esc(t("Reading check"))}">
     <div class="rc-face">
-      <span class="rc-kind">${esc(t("Reading check"))}</span>
+      <span class="rc-kind">${reverse ? icon("swap", 16) : ""}${esc(t("Reading check"))}</span>
       <p class="rc-sentence" ${attrs}>${sentence}</p>
       <p class="rc-ask">${esc(t("What does the underlined word mean?"))}</p>
       <div class="rc-back" hidden>
@@ -54,8 +83,11 @@ export function readingCard({ host, actions, word, check }) {
   const tr = el.querySelector(".rc-tr");
   tr.textContent = stripMarks(check.translation || "").trim();
   tr.hidden = !tr.textContent;
+  const takeOff = wearReverse(host);
   host.append(el);
-  el.animate && !calm() && el.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 200, easing: "ease-out" });
+  // (the reverse look comes in turning over, as a card's other side does)
+  const from = reverse ? "perspective(1200px) rotateY(-70deg)" : "translateY(12px)";
+  el.animate && !calm() && el.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: "none" }], { duration: reverse ? 280 : 200, easing: "ease-out" });
 
   let flipped = false, flippedAt = 0, over = false;
   let finish;
@@ -65,6 +97,7 @@ export function readingCard({ host, actions, word, check }) {
     over = true;
     document.removeEventListener("keydown", onKey, true);
     el.remove();
+    takeOff();
     actions.innerHTML = "";
     finish(result);
   };
@@ -179,8 +212,9 @@ export function openReadingPractice({ words, onClose = () => {} }) {
   const store = loadStore();
   const list = practiceWords(words, store);
   if (!list.length) { toast(t("No words need reading practice")); return null; }
-  const el = h(`<div class="rv rc-practice" role="dialog" aria-modal="true" aria-label="${esc(t("Reading practice"))}">
-    <div class="rv-bg"></div>
+  const reverse = feature("reverse_look");  // (every card here goes the other way: the look stays on throughout)
+  const el = h(`<div class="rv rc-practice${reverse ? " rv-reverse" : ""}" role="dialog" aria-modal="true" aria-label="${esc(t("Reading practice"))}">
+    <div class="rv-bg"></div>${reverse ? WASH : ""}
     <header class="rv-top">
       <button type="button" class="rv-x" title="${esc(t("Close"))}" aria-label="${esc(t("Close"))}">${icon("close", 22)}</button>
       <div class="rv-progress" role="progressbar" aria-label="${esc(t("Reading practice"))}"><i></i></div>
