@@ -70,21 +70,45 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
     const tooLong = Number(video.duration) > MAX_SECONDS;
     const keyBox = offersKeyBox({ web, hasKey, seconds: video.duration });
 
+    /** "How to get a key" over this popup: the steps sit on top of it (.over-fix), and closing them (✕, Esc, a tap
+     *  beside them, the phone's Back) leaves the popup as it was, a key half typed still in its box. Back in the web
+     *  app is the browser's: an entry of ours, same address, sits on top while the steps are open, and Back takes it. */
+    function keyHelpOnTop() {
+      const MARK = "tamkeenKeyHelp";
+      let popped = false;
+      const onPop = () => { popped = true; help.close(); };
+      const help = showKeyHelp("gemini", { used: "make captions and explain words for you" });
+      help.el.classList.add("over-fix");
+      const done = new MutationObserver(() => {
+        if (help.el.isConnected) return;
+        done.disconnect();
+        window.removeEventListener("popstate", onPop);
+        if (!popped && history.state && history.state[MARK]) history.back();
+      });
+      done.observe(help.el.parentNode, { childList: true });
+      try { history.pushState({ [MARK]: true }, ""); window.addEventListener("popstate", onPop); } catch { /* (no history: ✕ and Esc still work) */ }
+      return help;
+    }
+
     /** Prototype yt_gemini_key_web: a box for the learner's own Gemini key, "How to get a key" beside it. Saved, the key
      *  is kept like Settings keeps it (aisetup.js) and Gemini makes the captions at once. `buttons`: the screen's own
-     *  buttons, off while Gemini works; `say(text, bad)`: the screen's status line. */
-    function keySection(buttons, say) {
+     *  buttons, off while Gemini works. The key's own news (wrong key, saved, Gemini's answer) shows just under the box,
+     *  where the eye is (on a phone the keyboard may hide the rest of the popup). */
+    function keySection(buttons) {
       const sec = h(`<section class="gem-key" aria-labelledby="gem-key-h">
         <h3 id="gem-key-h">Or use your own Gemini key</h3>
         <p class="gem-key-why">Google's Gemini watches the video from its link and writes the captions. It costs a few US cents a video, on your key.</p>
         <div class="gem-key-row"><input type="password" class="gem-key-in" autocomplete="off" spellcheck="false" placeholder="AIza…" aria-label="Your Gemini key" dir="ltr"><button type="button" class="gem-key-save">Save and make captions</button></div>
+        <p class="gem-key-msg" role="status" aria-live="polite" hidden></p>
         <button type="button" class="gem-key-help">How to get a key</button>
       </section>`);
       const input = sec.querySelector(".gem-key-in");
       const save = sec.querySelector(".gem-key-save");
       const help = sec.querySelector(".gem-key-help");
+      const msg = sec.querySelector(".gem-key-msg");
+      const say = (text, bad = false) => { msg.textContent = text; msg.hidden = !text; msg.classList.toggle("bad", bad); };
       const all = [...buttons, save, help];
-      help.onclick = () => { if (!working) showKeyHelp("gemini", { used: "make captions and explain words for you" }); };
+      help.onclick = () => { if (!working) keyHelpOnTop(); };
       const run = async () => {
         if (working) return;
         const problem = keyProblem(input.value);
@@ -214,11 +238,7 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
         gem.hidden = !blocked.others.includes("gemini");
         gem.onclick = () => { if (!working) runGemini(gem); };
         if (keyBox) {
-          m.body.append(keySection(buttons, (text, bad) => {
-            note.hidden = !bad;
-            note.textContent = bad ? text : "";
-            cost.textContent = bad ? blocked.more : text;
-          }));
+          m.body.append(keySection(buttons));
         }
       } else if (tooLong) {
         cost.textContent = "This video is longer than an hour, too long for Gemini to caption in one go.";
@@ -420,7 +440,7 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
           if (p && p.state === "granted") fromClipboard(true);
         } catch { /* (a browser that can't say) */ }
       };
-      if (keyBox) m.body.append(keySection(buttons, say));
+      if (keyBox) m.body.append(keySection(buttons));
       document.addEventListener("paste", onPaste);
       window.addEventListener("focus", onBack);
       stop = () => {

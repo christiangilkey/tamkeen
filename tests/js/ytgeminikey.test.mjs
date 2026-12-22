@@ -50,3 +50,14 @@ test("Content → YouTube has Paste a YouTube link, behind the prototype, openin
   assert.match(lib, /\$\("#yt-link"\)\.hidden = !\(kind === "youtube" && feature\("yt_gemini_key_web"\)\)/);
   assert.match(lib, /watchVideo\(id, null/);
 });
+
+test("How to get a key opens over the captions popup, and the key's own messages sit under the key box", () => {
+  const css = read("web/css/app.css");
+  const z = (sel) => Number(css.match(new RegExp(sel.replace(/\./g, "\\.") + "\\s*\\{[^}]*z-index:\\s*(\\d+)"))[1]);
+  assert.ok(z(".modal-back.over-fix") > z(".modal-back.fix-back"), "the steps must sit above the popup");
+  const src = read("web/js/components/geminicaptions.js");
+  assert.match(src, /help\.el\.classList\.add\("over-fix"\)/);
+  assert.match(src, /history\.pushState\(\{ \[MARK\]: true \}/, "the phone's Back closes the steps, not the popup");
+  assert.match(src, /<p class="gem-key-msg" role="status"/);
+  assert.doesNotMatch(src, /keySection\(buttons, /, "key messages no longer go to the screen's own status line");
+});
