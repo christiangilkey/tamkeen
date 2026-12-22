@@ -18,6 +18,8 @@
 
 import { dliState } from "./dli.js";
 import { feature } from "./prototype.js";
+import { cleanKey, keyProvider } from "./definer.js";
+import { MAX_SECONDS } from "./ytgemini.js";
 
 /**
  * Where this learner's YouTube captions come from in the web app: the one place that decides it. `s`: their settings.
@@ -95,3 +97,18 @@ export function blockedOffer({ web = false, hasKey = false, seconds = 0, maxSeco
 /** The quiet line over the web app's list of videos once YouTube has refused one (mobile/src/js/web-youtube.js), so
  *  nobody taps through the whole list to find out. */
 export const REFUSED_LINE = "Some videos open with words you can tap and some don't: YouTube decides each time. One that didn't may open later, and you can still watch it here.";
+
+/** Whether the popup offers a box for a Gemini key (prototype yt_gemini_key_web): the web app, no key yet, and a video
+ *  Gemini can take (an hour at most). Every web-app learner, not only DLI students. */
+export function offersKeyBox({ web, hasKey, seconds, maxSeconds = MAX_SECONDS, on = feature("yt_gemini_key_web") }) {
+  return !!(on && web && !hasKey && !(Number(seconds) > maxSeconds));
+}
+
+/** What is wrong with a pasted Gemini key, or "" when it looks right (definer.js: Gemini's keys start "AIza"). */
+export function keyProblem(text) {
+  const key = cleanKey(text);
+  if (!key) return "Paste your Gemini key first.";
+  if (keyProvider(key) !== "gemini") return "That isn't a Gemini key. Gemini keys start with AIza.";
+  if (key.length < 30) return "That key looks cut short. Copy it again from Google AI Studio.";
+  return "";
+}

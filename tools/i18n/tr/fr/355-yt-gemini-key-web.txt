@@ -1,0 +1,15 @@
+# A Gemini key in the YouTube popup, and Paste a YouTube link (prototype yt_gemini_key_web, 2026-12-22)
+609facb8	Ou utilisez votre propre clé Gemini
+b0c7a748	Gemini de Google regarde la vidéo à partir de son lien et en écrit les sous-titres. Cela coûte quelques cents américains par vidéo, sur votre clé.
+4943aa13	AIza…
+00cb81bb	Votre clé Gemini
+5547b452	Enregistrer et créer les sous-titres
+8b0f602c	créer des sous-titres et vous expliquer des mots
+59d25cb6	Impossible d'enregistrer la clé. Réessayez.
+f6445ce7	Clé enregistrée. Cela peut prendre une ou deux minutes.
+60ff3d5c	Collez d'abord votre clé Gemini.
+cc0630ab	Ce n'est pas une clé Gemini. Les clés Gemini commencent par AIza.
+c1c99c5a	La clé semble tronquée. Copiez-la à nouveau depuis Google AI Studio.
+ce506541	Collez un lien YouTube
+89409b90	Ce n'est pas un lien vers une vidéo YouTube.
+aa5cbdeb	Collez d'abord un lien YouTube.

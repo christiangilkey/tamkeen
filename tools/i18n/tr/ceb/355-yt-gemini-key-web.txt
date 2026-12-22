@@ -1,0 +1,15 @@
+# A Gemini key in the YouTube popup, and Paste a YouTube link (prototype yt_gemini_key_web, 2026-12-22)
+609facb8	O gamita ang imong kaugalingong Gemini key
+b0c7a748	Ang Gemini sa Google motan-aw sa video gikan sa link niini ug mosulat sa captions. Pipila ka US cents matag video, sa imong key.
+4943aa13	AIza…
+00cb81bb	Ang imong Gemini key
+5547b452	I-save ug himoa ang captions
+8b0f602c	paghimo og captions ug pagpasabot sa mga pulong para nimo
+59d25cb6	Wala ma-save ang key. Sulayi pag-usab.
+f6445ce7	Na-save ang key. Mahimong moabot kini og usa o duha ka minuto.
+60ff3d5c	I-paste una ang imong Gemini key.
+cc0630ab	Dili kana Gemini key. Ang Gemini keys nagsugod sa AIza.
+c1c99c5a	Morag naputol ang key. Kopyaha kini pag-usab gikan sa Google AI Studio.
+ce506541	I-paste ang YouTube link
+89409b90	Dili kana link sa YouTube video.
+aa5cbdeb	I-paste una ang YouTube link.

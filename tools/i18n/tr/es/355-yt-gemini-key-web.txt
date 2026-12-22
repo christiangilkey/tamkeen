@@ -1,0 +1,15 @@
+# A Gemini key in the YouTube popup, and Paste a YouTube link (prototype yt_gemini_key_web, 2026-12-22)
+609facb8	O usa tu propia clave de Gemini
+b0c7a748	Gemini de Google ve el vídeo desde su enlace y escribe los subtítulos. Cuesta unos centavos de dólar por vídeo, con tu clave.
+4943aa13	AIza…
+00cb81bb	Tu clave de Gemini
+5547b452	Guardar y hacer subtítulos
+8b0f602c	hacer subtítulos y explicarte palabras
+59d25cb6	No se pudo guardar la clave. Inténtalo de nuevo.
+f6445ce7	Clave guardada. Puede tardar uno o dos minutos.
+60ff3d5c	Pega primero tu clave de Gemini.
+cc0630ab	Eso no es una clave de Gemini. Las claves de Gemini empiezan por AIza.
+c1c99c5a	Parece que la clave está cortada. Cópiala de nuevo desde Google AI Studio.
+ce506541	Pega un enlace de YouTube
+89409b90	Eso no es un enlace a un vídeo de YouTube.
+aa5cbdeb	Pega primero un enlace de YouTube.

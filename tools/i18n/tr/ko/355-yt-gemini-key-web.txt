@@ -1,0 +1,15 @@
+# A Gemini key in the YouTube popup, and Paste a YouTube link (prototype yt_gemini_key_web, 2026-12-22)
+609facb8	또는 내 Gemini 키 사용하기
+b0c7a748	Google의 Gemini가 링크로 동영상을 보고 자막을 씁니다. 동영상 하나에 몇 미국 센트가 들며, 내 키로 청구됩니다.
+4943aa13	AIza…
+00cb81bb	내 Gemini 키
+5547b452	저장하고 자막 만들기
+8b0f602c	자막을 만들고 단어를 설명하는 데
+59d25cb6	키를 저장하지 못했습니다. 다시 시도하세요.
+f6445ce7	키를 저장했습니다. 1~2분 걸릴 수 있습니다.
+60ff3d5c	먼저 Gemini 키를 붙여 넣으세요.
+cc0630ab	Gemini 키가 아닙니다. Gemini 키는 AIza로 시작합니다.
+c1c99c5a	키가 잘린 것 같습니다. Google AI Studio에서 다시 복사하세요.
+ce506541	YouTube 링크 붙여 넣기
+89409b90	YouTube 동영상 링크가 아닙니다.
+aa5cbdeb	먼저 YouTube 링크를 붙여 넣으세요.

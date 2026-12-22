@@ -52808,5 +52808,75 @@
   "id": "c4277de7",
   "k": "Privacy policy of the extension",
   "f": "extension/install.html"
+ },
+ {
+  "id": "609facb8",
+  "k": "Or use your own Gemini key",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "b0c7a748",
+  "k": "Google's Gemini watches the video from its link and writes the captions. It costs a few US cents a video, on your key.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "4943aa13",
+  "k": "AIza…",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "00cb81bb",
+  "k": "Your Gemini key",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "5547b452",
+  "k": "Save and make captions",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "8b0f602c",
+  "k": "make captions and explain words for you",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "59d25cb6",
+  "k": "Couldn't save the key. Try again.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "f6445ce7",
+  "k": "Key saved. This can take a minute or two.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "ce506541",
+  "k": "Paste a YouTube link",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "89409b90",
+  "k": "That isn't a YouTube video link.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "aa5cbdeb",
+  "k": "Paste a YouTube link first.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "60ff3d5c",
+  "k": "Paste your Gemini key first.",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "cc0630ab",
+  "k": "That isn't a Gemini key. Gemini keys start with AIza.",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "c1c99c5a",
+  "k": "That key looks cut short. Copy it again from Google AI Studio.",
+  "f": "web/js/ytblocked.js"
  }
 ]

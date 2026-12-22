@@ -1,0 +1,15 @@
+# A Gemini key in the YouTube popup, and Paste a YouTube link (prototype yt_gemini_key_web, 2026-12-22)
+609facb8	或者使用你自己的 Gemini 密钥
+b0c7a748	Google 的 Gemini 通过链接观看视频并写出字幕。每个视频花费几美分，从你的密钥扣费。
+4943aa13	AIza…
+00cb81bb	你的 Gemini 密钥
+5547b452	保存并生成字幕
+8b0f602c	生成字幕并为你解释词语
+59d25cb6	无法保存密钥。请重试。
+f6445ce7	密钥已保存。这可能需要一两分钟。
+60ff3d5c	请先粘贴你的 Gemini 密钥。
+cc0630ab	这不是 Gemini 密钥。Gemini 密钥以 AIza 开头。
+c1c99c5a	密钥似乎不完整。请从 Google AI Studio 重新复制。
+ce506541	粘贴 YouTube 链接
+89409b90	这不是 YouTube 视频链接。
+aa5cbdeb	请先粘贴 YouTube 链接。

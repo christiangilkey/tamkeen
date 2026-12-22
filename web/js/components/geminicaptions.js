@@ -12,18 +12,23 @@
 // clicks as can be (the owner, 2026-12-10): the popup says what to do on YouTube and opens the video; there the learner
 // clicks "...more" and "Show transcript" and copies the whole page (Ctrl+A, Ctrl+C); back here, Ctrl+V (or the Paste
 // button) makes the lesson at once. Nine clicks, two keys and a scroll before; four clicks and three keys now.
+// Prototype yt_gemini_key_web (the owner, 2026-12-22: "at least give a section to paste a Gemini key and a button on how
+// to get one"): in the web app, a learner with no Gemini key gets a box for one right in the popup, with "How to get a
+// key"; saved, the key is kept like the one in Settings and Gemini makes the captions at once (`keySection`).
 
-import { h } from "../app.js";
+import { h, saveSettings } from "../app.js";
 import { icon } from "../icons.js";
 import { openModal } from "./modal.js";
 import { settingsHref } from "../fixes.js";
 import { captionCents, MAX_SECONDS } from "../ytgemini.js";
-import { blockedOffer, neededOffer } from "../ytblocked.js";
+import { blockedOffer, keyProblem, neededOffer, offersKeyBox } from "../ytblocked.js";
 import { extensionLink } from "../netflix.js";
 import { uiLanguage } from "../i18n.js";
 import { createYouTubeMedia } from "../ytmedia.js";
 import { transcriptLines } from "../ytpaste.js";
 import { langInfo, studyLanguage } from "../languages.js";
+import { cleanKey } from "../definer.js";
+import { showKeyHelp } from "./keyhelp.js";
 
 /** "1:02:03" for 3723 seconds. */
 const clock = (s) => {
@@ -63,6 +68,62 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
     // (no drawing over a refusal: the words are the news; DESIGN.md, no tinted discs)
     if (!blocked) m.el.querySelector(".modal-head").prepend(h(`<div class="fix-ico" aria-hidden="true">${icon("sparkle", 30)}</div>`));
     const tooLong = Number(video.duration) > MAX_SECONDS;
+    const keyBox = offersKeyBox({ web, hasKey, seconds: video.duration });
+
+    /** Prototype yt_gemini_key_web: a box for the learner's own Gemini key, "How to get a key" beside it. Saved, the key
+     *  is kept like Settings keeps it (aisetup.js) and Gemini makes the captions at once. `buttons`: the screen's own
+     *  buttons, off while Gemini works; `say(text, bad)`: the screen's status line. */
+    function keySection(buttons, say) {
+      const sec = h(`<section class="gem-key" aria-labelledby="gem-key-h">
+        <h3 id="gem-key-h">Or use your own Gemini key</h3>
+        <p class="gem-key-why">Google's Gemini watches the video from its link and writes the captions. It costs a few US cents a video, on your key.</p>
+        <div class="gem-key-row"><input type="password" class="gem-key-in" autocomplete="off" spellcheck="false" placeholder="AIza…" aria-label="Your Gemini key" dir="ltr"><button type="button" class="gem-key-save">Save and make captions</button></div>
+        <button type="button" class="gem-key-help">How to get a key</button>
+      </section>`);
+      const input = sec.querySelector(".gem-key-in");
+      const save = sec.querySelector(".gem-key-save");
+      const help = sec.querySelector(".gem-key-help");
+      const all = [...buttons, save, help];
+      help.onclick = () => { if (!working) showKeyHelp("gemini", { used: "make captions and explain words for you" }); };
+      const run = async () => {
+        if (working) return;
+        const problem = keyProblem(input.value);
+        if (problem) { say(problem, true); input.focus(); return; }
+        working = true;
+        all.forEach((b) => { b.disabled = true; });
+        input.disabled = true;
+        const label = save.textContent;
+        try {
+          await saveSettings({ llm_key_gemini: cleanKey(input.value) });
+        } catch (e) {
+          working = false;
+          all.forEach((b) => { b.disabled = false; });
+          input.disabled = false;
+          say((e && e.message) || "Couldn't save the key. Try again.", true);
+          return;
+        }
+        input.value = "";
+        save.textContent = "Gemini is watching the video…";
+        say("Key saved. This can take a minute or two.");
+        try {
+          result = await make(video);
+          working = false;
+          m.close();
+        } catch (e) {
+          working = false;
+          all.forEach((b) => { b.disabled = false; });
+          input.disabled = false;
+          save.textContent = label;
+          // (the key is kept: a key Google turned down can be replaced here or in Settings)
+          say((e && e.message) || "Gemini couldn't make captions. Try again.", true);
+        }
+      };
+      save.onclick = run;
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(); } });
+      // (Ctrl+V in the key box is a key, not YouTube's transcript: the paste screen leaves it alone)
+      input.addEventListener("paste", (e) => e.stopPropagation());
+      return sec;
+    }
 
     /** The first step: why, and the ways to get captions. */
     function first() {
@@ -152,6 +213,13 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
         app.onclick = () => { if (!working) { m.close(); goTo(settingsHref("getapp", "getapp")); } };
         gem.hidden = !blocked.others.includes("gemini");
         gem.onclick = () => { if (!working) runGemini(gem); };
+        if (keyBox) {
+          m.body.append(keySection(buttons, (text, bad) => {
+            note.hidden = !bad;
+            note.textContent = bad ? text : "";
+            cost.textContent = bad ? blocked.more : text;
+          }));
+        }
       } else if (tooLong) {
         cost.textContent = "This video is longer than an hour, too long for Gemini to caption in one go.";
         go.hidden = true;
@@ -352,6 +420,7 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
           if (p && p.state === "granted") fromClipboard(true);
         } catch { /* (a browser that can't say) */ }
       };
+      if (keyBox) m.body.append(keySection(buttons, say));
       document.addEventListener("paste", onPaste);
       window.addEventListener("focus", onBack);
       stop = () => {

@@ -3524,6 +3524,26 @@ html.sel-sheets select { pointer-events: none; }
 .paste-sum { margin: var(--s-8) 0 0; min-height: var(--s-24); font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
 .paste-sum.bad { color: var(--danger); }
 .paste-step .fix-actions { margin-top: var(--s-16); }
+/* A box for the learner's own Gemini key in the same popup (prototype yt_gemini_key_web, geminicaptions.js keySection):
+   a plain part of the popup under its buttons (no box of its own), the key box and its button side by side. */
+.gem-key { margin: var(--s-24) 0 0; text-align: start; }
+.gem-key h3 { margin: 0; font-size: var(--fs-16); font-weight: 600; line-height: var(--lh-head); }
+.gem-key-why { margin: var(--s-4) 0 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
+.gem-key-row { display: flex; gap: var(--s-8); margin-top: var(--s-12); }
+.gem-key-in { flex: 1; min-width: 0; min-height: 44px; padding: 0 var(--s-12); border: 0; border-radius: var(--r-s); background: var(--surface-2); color: var(--ink); font: inherit; font-size: var(--fs-16); }
+.gem-key-in:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.gem-key-save { flex: none; min-height: 44px; padding: 0 var(--s-16); border: 1px solid var(--teal); border-radius: var(--r-s); background: none; color: var(--teal); font: inherit; font-size: var(--fs-14); font-weight: 600; }
+.gem-key-help { display: block; margin: var(--s-8) auto 0; min-height: 44px; padding: 0 var(--s-8); border: 0; background: none; color: var(--teal); font: inherit; font-size: var(--fs-14); font-weight: 600; }
+.gem-key button:disabled { opacity: .5; }
+@media (max-width: 480px) { .gem-key-row { flex-direction: column; } .gem-key-save { min-height: 48px; } }
+/* "Paste a YouTube link" at the top of Content → YouTube (prototype yt_gemini_key_web, pages/library.js). */
+.yt-link { display: flex; flex-wrap: wrap; gap: var(--s-8); margin: var(--s-12) 0; max-width: 560px; }
+.yt-link[hidden] { display: none; }
+.yt-link input { flex: 1; min-width: 0; min-height: 44px; padding: 0 var(--s-12); border: 0; border-radius: var(--r-s); background: var(--surface-2); color: var(--ink); font: inherit; font-size: var(--fs-16); }
+.yt-link input:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.yt-link button { flex: none; min-height: 44px; padding: 0 var(--s-24); border: 1px solid var(--teal); border-radius: var(--r-s); background: none; color: var(--teal); font: inherit; font-size: var(--fs-16); font-weight: 600; }
+.yt-link button:disabled { opacity: .5; }
+.yt-link-bad { flex-basis: 100%; margin: 0; font-size: var(--fs-14); color: var(--danger); }
 
 /* ---------- game controllers (gamepad.js, components/controllerpanel.js) ----------
    The highlight the D-pad moves between buttons: a thick teal ring that shows on any background. */

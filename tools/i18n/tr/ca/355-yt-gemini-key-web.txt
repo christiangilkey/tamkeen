@@ -1,0 +1,15 @@
+# A Gemini key in the YouTube popup, and Paste a YouTube link (prototype yt_gemini_key_web, 2026-12-22)
+609facb8	O fes servir la teva pròpia clau de Gemini
+b0c7a748	Gemini de Google mira el vídeo a partir del seu enllaç i n'escriu els subtítols. Costa uns quants cèntims de dòlar per vídeo, a la teva clau.
+4943aa13	AIza…
+00cb81bb	La teva clau de Gemini
+5547b452	Desa i fes els subtítols
+8b0f602c	fer subtítols i explicar-te paraules
+59d25cb6	No s'ha pogut desar la clau. Torna-ho a provar.
+f6445ce7	Clau desada. Pot trigar un minut o dos.
+60ff3d5c	Primer enganxa la teva clau de Gemini.
+cc0630ab	Això no és una clau de Gemini. Les claus de Gemini comencen per AIza.
+c1c99c5a	Sembla que la clau està tallada. Torna-la a copiar de Google AI Studio.
+ce506541	Enganxa un enllaç de YouTube
+89409b90	Això no és un enllaç a un vídeo de YouTube.
+aa5cbdeb	Primer enganxa un enllaç de YouTube.

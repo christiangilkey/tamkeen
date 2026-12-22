@@ -1,0 +1,15 @@
+# A Gemini key in the YouTube popup, and Paste a YouTube link (prototype yt_gemini_key_web, 2026-12-22)
+609facb8	または自分の Gemini キーを使う
+b0c7a748	Google の Gemini がリンクから動画を見て字幕を書きます。1本につき数米セントかかり、あなたのキーに請求されます。
+4943aa13	AIza…
+00cb81bb	あなたの Gemini キー
+5547b452	保存して字幕を作る
+8b0f602c	字幕を作り、単語を説明する
+59d25cb6	キーを保存できませんでした。もう一度お試しください。
+f6445ce7	キーを保存しました。1〜2分かかることがあります。
+60ff3d5c	先に Gemini キーを貼り付けてください。
+cc0630ab	これは Gemini キーではありません。Gemini キーは AIza で始まります。
+c1c99c5a	キーが途中で切れているようです。Google AI Studio からもう一度コピーしてください。
+ce506541	YouTube のリンクを貼り付け
+89409b90	これは YouTube 動画のリンクではありません。
+aa5cbdeb	先に YouTube のリンクを貼り付けてください。

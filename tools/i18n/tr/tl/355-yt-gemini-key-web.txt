@@ -1,0 +1,15 @@
+# A Gemini key in the YouTube popup, and Paste a YouTube link (prototype yt_gemini_key_web, 2026-12-22)
+609facb8	O gamitin ang sarili mong Gemini key
+b0c7a748	Pinapanood ng Gemini ng Google ang video mula sa link nito at isinusulat ang captions. Ilang US cents bawat video, sa key mo.
+4943aa13	AIza…
+00cb81bb	Ang Gemini key mo
+5547b452	I-save at gumawa ng captions
+8b0f602c	gumawa ng captions at ipaliwanag sa iyo ang mga salita
+59d25cb6	Hindi na-save ang key. Subukan ulit.
+f6445ce7	Na-save ang key. Maaaring tumagal ito nang isa o dalawang minuto.
+60ff3d5c	I-paste muna ang Gemini key mo.
+cc0630ab	Hindi iyan Gemini key. Nagsisimula sa AIza ang mga Gemini key.
+c1c99c5a	Mukhang putol ang key. Kopyahin ulit mula sa Google AI Studio.
+ce506541	Mag-paste ng YouTube link
+89409b90	Hindi iyan link ng YouTube video.
+aa5cbdeb	Mag-paste muna ng YouTube link.

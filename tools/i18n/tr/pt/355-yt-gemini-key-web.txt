@@ -1,0 +1,15 @@
+# A Gemini key in the YouTube popup, and Paste a YouTube link (prototype yt_gemini_key_web, 2026-12-22)
+609facb8	Ou use sua própria chave do Gemini
+b0c7a748	O Gemini do Google assiste ao vídeo pelo link e escreve as legendas. Custa alguns centavos de dólar por vídeo, na sua chave.
+4943aa13	AIza…
+00cb81bb	Sua chave do Gemini
+5547b452	Salvar e fazer legendas
+8b0f602c	fazer legendas e explicar palavras para você
+59d25cb6	Não foi possível salvar a chave. Tente de novo.
+f6445ce7	Chave salva. Isso pode levar um ou dois minutos.
+60ff3d5c	Cole primeiro sua chave do Gemini.
+cc0630ab	Isso não é uma chave do Gemini. As chaves do Gemini começam com AIza.
+c1c99c5a	A chave parece cortada. Copie-a de novo do Google AI Studio.
+ce506541	Cole um link do YouTube
+89409b90	Isso não é um link de vídeo do YouTube.
+aa5cbdeb	Cole primeiro um link do YouTube.
