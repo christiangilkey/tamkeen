@@ -1,0 +1,22 @@
+# "You know about 85% of this" on every item (prototype know_about, 2026-12-22)
+ee1ca8a0	Conosci quasi tutto
+f3444c3e	Soprattutto parole nuove
+78581c4f	Ne conosci circa il {0}%
+0741114f	Con la lista di parole di {0:lower}, ogni elemento mostra all'incirca quanto ne conosci.
+d998ae53	Scarica la lista di parole
+28ea5159	Conosci già un po' di {0:lower}? Conta le {1} parole più comuni come conosciute, e ogni elemento mostrerà all'incirca quanto ne conosci.
+d0ecf0d2	Scarica la lista di parole di {0:lower} per vedere quanto ne conosci
+0f3cf593	Parole utili qui
+b7c77062	Sto guardando le parole…
+a10e978f	Qui non ci sono abbastanza parole per dirlo.
+747e71dd	Le parole che tornano più spesso qui. Aggiungi come schede quelle che vuoi, o di' che le conosci già.
+34c82574	Conta le parole che hai segnato come conosciute e le schede che hai ricordato, in tutte le loro forme. Nomi propri e numeri sono esclusi.
+7ad0b2d4	Ogni parola qui la conosci già o l'hai come scheda.
+e4bbc253	Parole nuove utili
+3b00bfcc	Non c'è una soglia da raggiungere. Negli studi, chi impara seguiva più facilmente brevi discorsi e video quando conosceva circa 95 parole su 100, e riusciva ancora a seguire un video con circa 80.
+0131bd2e	Una volta qui
+8bb88021	{0} volte qui
+91edf1fe	Aggiungi scheda
+030055a0	La conosco
+82a77409	Aggiunta alle tue schede
+80b7d55d	Segnata come conosciuta

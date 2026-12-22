@@ -1,0 +1,22 @@
+# "You know about 85% of this" on every item (prototype know_about, 2026-12-22)
+ee1ca8a0	Ho coneixes gairebé tot
+f3444c3e	Sobretot paraules noves
+78581c4f	En coneixes prop del {0}%
+0741114f	Amb la llista de paraules de {0:lower}, cada element mostra més o menys quant en coneixes.
+d998ae53	Baixa la llista de paraules
+28ea5159	Ja saps una mica de {0:lower}? Compta les {1} paraules més comunes com a sabudes, i cada element mostrarà més o menys quant en coneixes.
+d0ecf0d2	Baixa la llista de paraules de {0:lower} per veure quant en coneixes
+0f3cf593	Paraules útils d'aquí
+b7c77062	Mirant les paraules…
+a10e978f	Aquí no hi ha prou paraules per dir-ho.
+747e71dd	Les paraules que més surten aquí. Afegeix com a targetes les que vulguis, o digues que ja les saps.
+34c82574	Compta les paraules que has marcat com a sabudes i les targetes que has recordat, en totes les seves formes. Els noms propis i els números no hi compten.
+7ad0b2d4	Totes les paraules d'aquí ja les saps o les tens com a targeta.
+e4bbc253	Paraules noves útils
+3b00bfcc	No hi ha cap mínim per assolir. En els estudis, els aprenents seguien millor les xerrades i els vídeos curts quan coneixien unes 95 paraules de cada 100, i encara podien seguir un vídeo amb unes 80.
+0131bd2e	Una vegada aquí
+8bb88021	{0} vegades aquí
+91edf1fe	Afegeix targeta
+030055a0	Ja la sé
+82a77409	Afegida a les teves targetes
+80b7d55d	Marcada com a sabuda

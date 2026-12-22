@@ -1,0 +1,22 @@
+# "You know about 85% of this" on every item (prototype know_about, 2026-12-22)
+ee1ca8a0	Você conhece quase tudo
+f3444c3e	Quase só palavras novas
+78581c4f	Você conhece cerca de {0}% disto
+0741114f	Com a lista de palavras de {0:lower}, cada item mostra mais ou menos quanto você conhece dele.
+d998ae53	Baixar a lista de palavras
+28ea5159	Já sabe um pouco de {0:lower}? Conte as {1} palavras mais comuns como conhecidas, e cada item mostrará mais ou menos quanto você conhece dele.
+d0ecf0d2	Baixe a lista de palavras de {0:lower} para ver quanto você conhece disto
+0f3cf593	Palavras úteis daqui
+b7c77062	Olhando as palavras…
+a10e978f	Não há palavras suficientes aqui para dizer.
+747e71dd	As palavras que mais aparecem aqui. Adicione como cartões as que quiser, ou diga que já as conhece.
+34c82574	Contam as palavras que você marcou como conhecidas e os cartões de que se lembrou, em todas as formas. Nomes próprios e números ficam de fora.
+7ad0b2d4	Todas as palavras daqui você já conhece ou tem como cartão.
+e4bbc253	Palavras novas úteis
+3b00bfcc	Não há um mínimo a atingir. Em estudos, os alunos acompanharam com mais facilidade falas e vídeos curtos quando conheciam cerca de 95 palavras em 100, e ainda conseguiam acompanhar um vídeo com cerca de 80.
+0131bd2e	Uma vez aqui
+8bb88021	{0} vezes aqui
+91edf1fe	Adicionar cartão
+030055a0	Já conheço
+82a77409	Adicionada aos seus cartões
+80b7d55d	Marcada como conhecida

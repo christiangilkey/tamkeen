@@ -1,0 +1,22 @@
+# "You know about 85% of this" on every item (prototype know_about, 2026-12-22)
+ee1ca8a0	Alam mo na halos lahat nito
+f3444c3e	Karamihan ay bagong salita
+78581c4f	Alam mo ang mga {0}% nito
+0741114f	Kapag may listahan ng salita sa {0}, ipinapakita ng bawat item dito kung gaano karami ang alam mo rito.
+d998ae53	Kunin ang listahan ng salita
+28ea5159	May alam ka na bang {0}? Bilangin ang {1} pinakakaraniwang salita bilang alam mo na, at ipapakita ng bawat item dito kung gaano karami ang alam mo rito.
+d0ecf0d2	Kunin ang listahan ng salita sa {0} para makita kung gaano karami nito ang alam mo
+0f3cf593	Mga kapaki-pakinabang na salita rito
+b7c77062	Tinitingnan ang mga salita…
+a10e978f	Kulang ang mga salita rito para masabi.
+747e71dd	Ang mga salitang pinakamadalas lumabas dito. Idagdag bilang card ang gusto mo, o sabihing alam mo na.
+34c82574	Binibilang nito ang mga salitang minarkahan mong alam mo na at ang mga card na naalala mo, sa lahat ng anyo nila. Hindi kasama ang mga pangalan at numero.
+7ad0b2d4	Alam mo na o may card ka na ng bawat salita rito.
+e4bbc253	Mga bagong salitang kapaki-pakinabang
+3b00bfcc	Walang pasadong marka. Sa mga pag-aaral, pinakamadaling nasundan ng mga nag-aaral ang maiikling kuwento at video kapag alam nila ang mga 95 sa 100 salita, at nasusundan pa rin nila ang isang video sa mga 80.
+0131bd2e	Isang beses dito
+8bb88021	{0} beses dito
+91edf1fe	Magdagdag ng card
+030055a0	Alam ko ito
+82a77409	Naidagdag sa iyong mga card
+80b7d55d	Minarkahang alam na

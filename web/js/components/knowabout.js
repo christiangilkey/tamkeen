@@ -365,7 +365,7 @@ function wordRow(w, { ep, lang, read, f, retitle }) {
   const strong = el.querySelector("strong");
   strong.textContent = shown;
   setLang(strong, lang);
-  el.querySelector(".know-n").textContent = w.n === 1 ? t("once here") : t("{0} times here", w.n);
+  el.querySelector(".know-n").textContent = w.n === 1 ? t("Once here") : t("{0} times here", w.n);
   const c = context(w, { ep, lang, read });
   const sent = el.querySelector(".know-sent");
   setLang(sent, lang);

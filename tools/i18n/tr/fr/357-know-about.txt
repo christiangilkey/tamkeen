@@ -1,0 +1,22 @@
+# "You know about 85% of this" on every item (prototype know_about, 2026-12-22)
+ee1ca8a0	Vous connaissez presque tout
+f3444c3e	Surtout des mots nouveaux
+78581c4f	Vous en connaissez environ {0} %
+0741114f	Avec la liste de mots de {0:lower}, chaque élément indique à peu près ce que vous en connaissez.
+d998ae53	Télécharger la liste de mots
+28ea5159	Vous connaissez déjà un peu de {0:lower} ? Comptez les {1} mots les plus courants comme connus, et chaque élément indiquera à peu près ce que vous en connaissez.
+d0ecf0d2	Téléchargez la liste de mots de {0:lower} pour voir ce que vous en connaissez
+0f3cf593	Mots utiles ici
+b7c77062	Lecture des mots…
+a10e978f	Il n'y a pas assez de mots ici pour le dire.
+747e71dd	Les mots qui reviennent le plus ici. Ajoutez en cartes ceux que vous voulez, ou dites que vous les connaissez déjà.
+34c82574	On compte les mots que vous avez marqués comme connus et les cartes dont vous vous êtes souvenu, sous toutes leurs formes. Les noms propres et les nombres ne comptent pas.
+7ad0b2d4	Vous connaissez déjà tous les mots d'ici, ou vous les avez en carte.
+e4bbc253	Nouveaux mots utiles
+3b00bfcc	Il n'y a pas de seuil à atteindre. Dans les études, les apprenants suivaient le plus facilement les courts exposés et vidéos quand ils connaissaient environ 95 mots sur 100, et pouvaient encore suivre une vidéo avec environ 80.
+0131bd2e	Une fois ici
+8bb88021	{0} fois ici
+91edf1fe	Ajouter une carte
+030055a0	Je le connais
+82a77409	Ajouté à vos cartes
+80b7d55d	Marqué comme connu

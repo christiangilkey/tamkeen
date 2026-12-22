@@ -10250,6 +10250,36 @@
   "f": "web/js/components/keyhelp.js"
  },
  {
+  "id": "ee1ca8a0",
+  "k": "You know almost all of this",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "f3444c3e",
+  "k": "Mostly new words",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "78581c4f",
+  "k": "You know about {0}% of this",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "0741114f",
+  "k": "With the {0} word list, each item here shows about how much of it you know.",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "d998ae53",
+  "k": "Get the word list",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "28ea5159",
+  "k": "Already know some {0}? Count the {1} most common words as ones you know, and each item here shows about how much of it you know.",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
   "id": "ec4560b6",
   "k": "Already know some {0}? Count the {1} most common words as ones you know, so they don't show as new.",
   "f": "web/js/components/knowsome.js"
@@ -10263,6 +10293,81 @@
   "id": "2d8c6290",
   "k": "Done: the most common words count as ones you know.",
   "f": "web/js/components/knowsome.js"
+ },
+ {
+  "id": "d0ecf0d2",
+  "k": "Get the {0} word list to see how much of this you know",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "0f3cf593",
+  "k": "Useful words in this",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "b7c77062",
+  "k": "Looking through the words…",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "a10e978f",
+  "k": "There aren't enough words here to say.",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "747e71dd",
+  "k": "The words that come up most here. Add the ones you want as cards, or say you know them already.",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "34c82574",
+  "k": "This counts the words you've marked as known and the cards you've remembered, in all their forms. Names and numbers are left out.",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "7ad0b2d4",
+  "k": "Every word here is one you know or have as a card.",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "e4bbc253",
+  "k": "Useful new words",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "3b00bfcc",
+  "k": "There's no pass mark. In studies, learners followed short talks and videos most easily when they knew about 95 words in 100, and could still follow a video at about 80.",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "0131bd2e",
+  "k": "Once here",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "8bb88021",
+  "k": "{0} times here",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "91edf1fe",
+  "k": "Add card",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "030055a0",
+  "k": "I know this",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "82a77409",
+  "k": "Added to your cards",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "80b7d55d",
+  "k": "Marked as known",
+  "f": "web/js/components/knowabout.js"
  },
  {
   "id": "ddb60451",

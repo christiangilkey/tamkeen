@@ -1,0 +1,22 @@
+# "You know about 85% of this" on every item (prototype know_about, 2026-12-22)
+ee1ca8a0	Nahibaw-an na nimo halos tanan niini
+f3444c3e	Kasagaran bag-ong mga pulong
+78581c4f	Nahibaw-an nimo ang mga {0}% niini
+0741114f	Kon naa ang lista sa pulong sa {0}, ang matag butang dinhi magpakita kon unsa kadaghan ang nahibaw-an nimo niini.
+d998ae53	Kuhaa ang lista sa pulong
+28ea5159	Kahibalo na ba ka og pipila ka {0}? Iapil ang {1} ka labing komon nga pulong isip nahibaw-an na, ug ang matag butang dinhi magpakita kon unsa kadaghan ang nahibaw-an nimo niini.
+d0ecf0d2	Kuhaa ang lista sa pulong sa {0} aron makita kon unsa kadaghan niini ang nahibaw-an nimo
+0f3cf593	Mga mapuslanon nga pulong dinhi
+b7c77062	Gitan-aw ang mga pulong…
+a10e978f	Kulang ang mga pulong dinhi aron masulti.
+747e71dd	Ang mga pulong nga labing sagad motungha dinhi. Idugang isip card ang imong gusto, o isulti nga nahibaw-an na nimo.
+34c82574	Giihap niini ang mga pulong nga imong gimarkahan nga nahibaw-an na ug ang mga card nga imong nahinumdoman, sa tanan nilang porma. Wala iapil ang mga ngalan ug numero.
+7ad0b2d4	Ang matag pulong dinhi nahibaw-an na nimo o naa na sa imong mga card.
+e4bbc253	Mga mapuslanon nga bag-ong pulong
+3b00bfcc	Walay pasar nga marka. Sa mga pagtuon, labing sayon nasundan sa mga nagtuon ang mugbong mga istorya ug video kon nahibaw-an nila ang mga 95 sa 100 ka pulong, ug makasunod gihapon sila og video sa mga 80.
+0131bd2e	Kausa dinhi
+8bb88021	{0} ka beses dinhi
+91edf1fe	Idugang ang card
+030055a0	Kahibalo ko niini
+82a77409	Nadugang sa imong mga card
+80b7d55d	Gimarkahan nga nahibaw-an na

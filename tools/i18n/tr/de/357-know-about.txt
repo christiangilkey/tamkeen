@@ -1,0 +1,22 @@
+# "You know about 85% of this" on every item (prototype know_about, 2026-12-22)
+ee1ca8a0	Du kennst fast alles davon
+f3444c3e	Größtenteils neue Wörter
+78581c4f	Du kennst etwa {0} % davon
+0741114f	Mit der Wortliste für {0} zeigt jeder Eintrag hier, wie viel du davon ungefähr kennst.
+d998ae53	Wortliste laden
+28ea5159	Kannst du schon etwas {0}? Zähle die {1} häufigsten Wörter als bekannt, dann zeigt jeder Eintrag hier, wie viel du davon ungefähr kennst.
+d0ecf0d2	Lade die Wortliste für {0}, um zu sehen, wie viel du davon kennst
+0f3cf593	Nützliche Wörter hier
+b7c77062	Wörter werden durchgesehen …
+a10e978f	Hier sind zu wenige Wörter, um das zu sagen.
+747e71dd	Die Wörter, die hier am häufigsten vorkommen. Füge die gewünschten als Karten hinzu oder sag, dass du sie schon kennst.
+34c82574	Gezählt werden die Wörter, die du als bekannt markiert hast, und die Karten, an die du dich erinnert hast, in allen Formen. Namen und Zahlen zählen nicht.
+7ad0b2d4	Jedes Wort hier kennst du oder hast du als Karte.
+e4bbc253	Nützliche neue Wörter
+3b00bfcc	Es gibt keine Mindestzahl. In Studien folgten Lernende kurzen Vorträgen und Videos am leichtesten, wenn sie etwa 95 von 100 Wörtern kannten, und konnten einem Video auch mit etwa 80 noch folgen.
+0131bd2e	Einmal hier
+8bb88021	{0}-mal hier
+91edf1fe	Karte hinzufügen
+030055a0	Kenne ich
+82a77409	Zu deinen Karten hinzugefügt
+80b7d55d	Als bekannt markiert
