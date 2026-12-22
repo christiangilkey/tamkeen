@@ -7,7 +7,7 @@
 // web app; "Open in" is an ordinary link to the provider's own chat page (a new tab, the system browser on the desktop
 // app, the browser or the provider's app on a phone), after the prompt is copied.
 
-import { api, buzz, h, readClipboard, toast } from "../app.js";
+import { api, buzz, h, readClipboard, state, toast } from "../app.js";
 import { icon } from "../icons.js";
 import { UI_LANGUAGES, t, uiLanguage } from "../i18n.js";
 import { langInfo } from "../languages.js";
@@ -19,12 +19,16 @@ import { chatClipboard } from "../chatwords.js";
 import { LEVELS, TASKS, levelInfo, scenario } from "../conversedata.js";
 import { VARIETY_KEY } from "../coursedata.js";
 import { AI_SITES, ARABIC_VARIETIES, INTERVIEW, MAX_WORDS, OPINIONS, SPANISH_VARIETIES, TOPICS, buildPrompt, drillPoint, opiForm, opiItems, settle, summaryOf } from "../convprompt.js";
+import { dliState } from "../dli.js";
 import { MAX_FOCUS, ladderOf, pointOf } from "../grammarladder.js";
 import { feature } from "../prototype.js";
 import { openLiveHelper } from "./livehelper.js";
+import { callStatus } from "../callage.js";
+import { openVoiceCall } from "./voicecall.js";
 
 const KEY = "convPrompt"; // {mode, level, variety, topic, item, folder, picked}: the choices, kept on this device
 const SHOWN = 60;         // a folder's words shown as chips before "Show all"
+const WAY_KEY = "convWay"; // "call" or "own": how the learner talks (prototype voice_call)
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { return {}; } };
 const keep = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storage off */ } };
 const firstArabic = () => { try { return localStorage.getItem(VARIETY_KEY) || ""; } catch { return ""; } };
@@ -39,7 +43,10 @@ export function convPromptPanel(box, lang) {
   // Prototypes (the owner, 2026-12-16): "grammar_ladder" adds a third choice, a drill of one grammar point, and the
   // points to focus on in any conversation; "live_helper" adds the helper that listens to the AI and suggests replies.
   // Without them the page is as before (a saved drill or focus is left out).
-  const ladderOn = feature("grammar_ladder"), helperOn = feature("live_helper");
+  const ladderOn = feature("grammar_ladder"), helperOn = feature("live_helper"), callOn = feature("voice_call");
+  // "OPI" is the DLI's test: without Settings' tick "I'm a DLI student" that choice is called "Scenario based" (the
+  // owner, 2026-12-18). The same practice either way.
+  const dli = dliState((state.status && state.status.settings) || {}).student;
   const settled = (c) => {
     const s = settle(c, lang);
     return ladderOn ? s : { ...s, mode: s.mode === "grammar" ? "free" : s.mode, point: "", focus: [] };
@@ -85,7 +92,7 @@ export function convPromptPanel(box, lang) {
         <rect class="cp-sv cp-sv-teal" x="226" y="70" width="50" height="40" rx="9"/>
         <path class="cp-sv cp-sv-tealline" d="M234 83h34M234 96h22"/>
       </svg>
-      <figcaption><span>Your AI talks, in voice mode</span><span>Tamkeen listens and suggests replies, on a phone or in a window beside it</span></figcaption>
+      <figcaption><span>Your AI talks, in voice mode</span><span>Tamkeen listens and suggests replies, on another device, or in a window beside it on a computer</span></figcaption>
     </figure>`;
   const page = h(`<div class="cp-page${helperOn ? " cp-guided" : ""}">${helperOn ? `
     <header class="cp-head">
@@ -99,7 +106,7 @@ export function convPromptPanel(box, lang) {
       <li class="cp-step"><span class="cp-num" aria-hidden="true">3</span><div class="cp-stepbody"><h3>Open the live helper and start listening</h3>
         <section class="cp-live cp-helpcard" aria-label="Live helper">
           <span class="cp-helpcard-ico" aria-hidden="true">${icon("sparkle", 24)}</span>
-          <div class="cp-helpcard-text"><strong>Live helper</strong><p>It writes down what your AI says and suggests what to say next. Use it on your phone, or in a window beside your AI.</p></div>
+          <div class="cp-helpcard-text"><strong>Live helper</strong><p>It writes down what your AI says and suggests what to say next. Your AI must be on another device, or in a window beside it on a computer.</p></div>
           <button type="button" class="cp-helper">${icon("mic", 20)}<span>Open live helper</span></button>
         </section></div></li>
       <li class="cp-step"><span class="cp-num" aria-hidden="true">4</span><div class="cp-stepbody"><h3>Talk</h3><p class="cp-note">Switch on your AI's voice mode and talk. Say “help” when you're stuck.</p></div></li>
@@ -116,7 +123,7 @@ export function convPromptPanel(box, lang) {
         <h3>What to practise</h3>
         <div class="cp-modes${ladderOn ? " cp-modes-3" : ""}" role="radiogroup" aria-label="What to practise">
           <button type="button" class="cp-mode" role="radio" data-mode="free"><strong>Free conversation</strong><span>Talk about anything, using words from one of your folders.</span></button>
-          <button type="button" class="cp-mode" role="radio" data-mode="opi"><strong>OPI practice</strong><span>Interview questions and tasks, like the real test.</span></button>
+          <button type="button" class="cp-mode" role="radio" data-mode="opi">${dli ? `<strong>OPI practice</strong><span>Interview questions and tasks, like the real test.</span>` : `<strong>Scenario based</strong><span>Role-play situations and interview questions.</span>`}</button>
           ${ladderOn ? `<button type="button" class="cp-mode" role="radio" data-mode="grammar"><strong>Practise a grammar point</strong><span>A short drill of one point, 5 to 10 minutes.</span></button>` : ""}
         </div>
       </div>
@@ -164,6 +171,39 @@ export function convPromptPanel(box, lang) {
   const $ = (s) => page.querySelector(s);
   box.append(page);
   if (helperOn) $(".cp-step1").append($(".cp-kicker")); // (step 1 shows the choices; step 2 copies them)
+  if (callOn) twoWays();
+
+  /** Two ways to talk (prototype voice_call): a call in Tamkeen, or the learner's own AI app, as before. */
+  function twoWays() {
+    const kicker = $(".cp-kicker"), home = kicker.parentNode, after = kicker.nextSibling;
+    const ways = h(`<div class="segmented cp-way" role="radiogroup" aria-label="How to talk">
+      <button type="button" class="seg-btn" role="radio" data-way="call">Talk in Tamkeen</button>
+      <button type="button" class="seg-btn" role="radio" data-way="own">Use my own AI app</button></div>`);
+    const part = h(`<section class="cp-call" aria-label="Talk in Tamkeen">
+      <p class="cp-note">Talk out loud with an AI. Its words appear as it speaks.</p>
+      <button type="button" class="primary cp-callgo">${icon("phone", 20)}<span>Start a call</span></button></section>`);
+    const pick = (way, remember = true) => {
+      page.dataset.way = way;
+      for (const b of ways.children) { const on = b.dataset.way === way; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; }
+      if (way === "call") part.firstChild.nextSibling.after(kicker); else home.insertBefore(kicker, after);
+      if (remember) try { localStorage.setItem(WAY_KEY, way); } catch { /* storage off */ }
+    };
+    for (const b of ways.children) b.onclick = () => pick(b.dataset.way);
+    ways.onkeydown = (e) => {
+      if (!e.key.startsWith("Arrow")) return;
+      e.preventDefault();
+      const other = [...ways.children].find((b) => !b.classList.contains("on"));
+      pick(other.dataset.way);
+      other.focus();
+    };
+    callStatus(); // (looked up now, so a tap can start the sound at once)
+    part.querySelector(".cp-callgo").onclick = () => openVoiceCall({ ...helperFor(), useOwn: () => pick("own"),
+      prompt: buildPrompt({ ...choice, picked }, { lang, explain: explain(), words: choice.mode === "free" ? words : [], done, call: true }) });
+    $(".cp-head").after(ways, $(".cp-lead"), part);   // the switch stays put when it is tapped
+    let way = "call";
+    try { way = localStorage.getItem(WAY_KEY) === "own" ? "own" : "call"; } catch { /* storage off */ }
+    pick(way, false);
+  }
 
   // ----- the prompt: what it is for, Copy, Open in (no text shown: the owner's decision 3, C) -----
   const copyBtn = $(".cp-copy"), copyIco = $(".cp-copy-ico"), copyLabel = $(".cp-copy-label");
@@ -190,8 +230,12 @@ export function convPromptPanel(box, lang) {
   }
   $(".cp-how").onclick = howItWorks;
   $(".cp-back .cp-paste").onclick = pasteWords;
-  if (helperOn) $(".cp-helper").onclick = () => openLiveHelper({ lang, variety: choice.variety, level: choice.level, explain: explain(),
-    topic: choice.mode === "free" ? choice.topic : "", focus: focusPoints().concat(choice.mode === "grammar" ? [drillPoint(choice, lang, done)] : []).filter(Boolean) });
+  /** What the live helper and a call need to know of the choices. */
+  function helperFor() {
+    return { lang, variety: choice.variety, level: choice.level, explain: explain(),
+      topic: choice.mode === "free" ? choice.topic : "", focus: focusPoints().concat(choice.mode === "grammar" ? [drillPoint(choice, lang, done)] : []).filter(Boolean) };
+  }
+  if (helperOn) $(".cp-helper").onclick = () => openLiveHelper(helperFor());
 
   // ----- the choices -----
   for (const b of page.querySelectorAll(".cp-mode")) b.onclick = () => { choice = settled({ ...choice, mode: b.dataset.mode }); changed(); };
@@ -318,7 +362,7 @@ export function convPromptPanel(box, lang) {
   /** The prompt for the choices now, on screen; Copy copies exactly this. */
   function write() {
     text = buildPrompt({ ...choice, picked }, { lang, explain: explain(), words: choice.mode === "free" ? words : [], done });
-    const [mode, what, level] = summaryOf(choice, lang, done);
+    const [mode, what, level] = summaryOf(choice, lang, done, dli);
     const typed = choice.mode === "free" && choice.topic && !TOPICS.includes(choice.topic) && !OPINIONS.includes(choice.topic);
     const topicShown = typed ? choice.topic : t(what);
     // (the language, or which kind of it where there is a choice: "Levantine", "Spain")

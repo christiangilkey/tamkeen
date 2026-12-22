@@ -17,6 +17,7 @@ import { badgePoint, landXp, paintBadge } from "./xpbadge.js";
 import { appOut } from "../appvolume.js";
 import { feature } from "../prototype.js";
 import { appAway } from "./away.js";
+import { gameRecord } from "../lexicon/offertime.js";
 
 let game = null;
 let saveTimer = 0;
@@ -49,6 +50,7 @@ export function getGame() {
   }
   return game;
 }
+gameRecord(() => getGame().review); // (has anything been answered yet? lexicon/seen.js asks)
 
 /** Another copy of the game has come (another device's, through sync; the copy stored by another tab; the desktop
  * server's answer to a save): if it has seen everything this one has, it replaces this one; if each has something

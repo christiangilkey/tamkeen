@@ -12,18 +12,19 @@ import { icon as lineIcon } from "../icons.js";
 import { problemLink } from "../components/problemlink.js";
 import * as raids from "../raidsync.js";
 import { BOSSES, BATTLE_UNLOCK_WORDS } from "./data.js";
-import { GATHER_S, RAID_MAX, RAID_MIN, RAID_WORDS_MIN, STUN_S, raidBossFor, raidBossName, raidBossOfDay, raidWords, scriptOf } from "./raid.js";
+import { GATHER_S, RAID_MAX, RAID_MIN, RAID_WORDS_MIN, STUN_S, raidBossFor, raidBossName, raidBossOfDay, raidVersion, raidWords, scriptOf } from "./raid.js";
 import { claimRaid, pickQuestion, weekNumber } from "./rules.js";
 import { fighters, publicProfile, rentalPool } from "./battle.js";
 import { announce, getGame, saveGame, sfx, tellColouring } from "./game.js";
-import { icon } from "./render.js";
+import { icon, warmArt } from "./render.js";
 import { block, details } from "./screenparts.js";
 import { loreCover } from "./loreload.js";
-import { TRICK_TEXT } from "./raidvariants.js";
+import { TRICK_TEXT, raidSheets, versionsOf } from "./raidvariants.js";
+import { bossPicture } from "./raidpic.js";
 
-const ART = new URL("../../game-art/", import.meta.url).href;
 const bossOf = (id) => BOSSES.find((b) => b.id === id) || { id, name: raidBossName(id), text: "" };
-const bossName = (id) => t(raidBossName(id) || bossOf(id).name);
+/** The boss's name, as every screen gives it: never with its version, which only the picture shows (the owner, 2026-12-19). */
+export const bossName = (id) => t(raidBossName(id) || bossOf(id).name);
 /** The boss on `date`: the day's with the prototype "raid_daily" (raid.js raidBossOfDay), else the week's. */
 const daily = () => feature("raid_daily");
 const bossOn = (date) => (daily() ? raidBossOfDay(date) : raidBossFor(date));
@@ -50,7 +51,7 @@ export function raidLiveBlock(me, changed = () => {}) {
   if (!feature("raid_live")) return null;
   const now = new Date();
   const week = weekNumber(now);
-  const boss = bossOf(bossOn(now));
+  const boss = bossOf(bossOn(now)), version = raidVersion(boss.id, +now); // (the one you will fight)
   const ask = h(`<button type="button" class="ghost icon fr-raid-help">${lineIcon("question", 18)}</button>`);
   ask.title = t("How raids work");
   ask.setAttribute("aria-label", ask.title);
@@ -58,10 +59,9 @@ export function raidLiveBlock(me, changed = () => {}) {
   const b = block(t("Raid: {0}", bossName(boss.id)), ask);
   b.classList.add("rd-block");
   b.querySelector(".gs-label").after(experimental()); // (the owner, picture 46 A: raids are new, marked "Experimental")
-  const stage = h(`<button type="button" class="fr-boss"><span class="boss"></span><span class="fr-boss-text"><strong></strong><span></span></span></button>`);
-  stage.querySelector(".boss").style.backgroundImage = `url(${ART}boss/${boss.id}_idle.png)`;
+  const stage = h(`<button type="button" class="fr-boss"><span class="boss"></span><span class="fr-boss-text"><strong></strong></span></button>`);
+  bossPicture(stage.querySelector(".boss"), boss.id, version);
   stage.querySelector("strong").textContent = bossName(boss.id);
-  stage.querySelector(".fr-boss-text span").textContent = t(boss.text);
   stage.onclick = () => raidLiveHelp();
   const body = h(`<div class="rd-body"><p class="gs-state muted">${t("Loading…")}</p></div>`);
   b.append(stage, body, problemLine());
@@ -86,6 +86,7 @@ export function raidLiveBlock(me, changed = () => {}) {
     else if (wk.mine) body.append(line(t("You beat {0} this week. Fight it again any time: right answers still earn battle XP.", bossName(boss.id))));
     if (wk.beaten.length) body.append(line(t("Beaten this week by: {0}", wk.beaten.join(", ")), true));
     for (const inv of open) {
+      if (!versionsOf(inv.boss).length) continue; // (an older app's raid on a boss that has no version yet)
       const row = h(`<div class="rd-invite"><span class="rd-invite-text"></span><button type="button" class="primary small"></button></div>`);
       row.querySelector(".rd-invite-text").textContent = t("{0} is gathering a raid on {1} ({2} of {3} in)", inv.opener, bossName(inv.boss), inv.members.length, RAID_MAX);
       row.querySelector(".rd-invite-text").setAttribute("translate", "no");
@@ -98,7 +99,7 @@ export function raidLiveBlock(me, changed = () => {}) {
     if (!open.length) go.classList.add("primary");
     go.onclick = () => gather(() => raids.open(boss.id, week), changed);
     body.append(go, line(t("Your friends and guild-mates who are online now can join: {0} to {1} players.", RAID_MIN, RAID_MAX), true));
-    const next = bossOn(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12));
+    const noon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12), next = bossOn(noon);
     if (daily() && next !== boss.id) body.append(line(t("Tomorrow's boss: {0}", bossName(next)), true));
     body.append(practiceButton(boss.id));
   }
@@ -138,7 +139,7 @@ async function practice(bossId) {
   const { teamFrom } = await import("./partylive.js"); // (the team as a real raid takes it: as friends see it)
   const pool = rentalPool(weekNumber(new Date()));
   const allies = [0, 1, 2].map((i) => ({ username: t("Helper {0}", i + 1), team: fighters(null, pool.slice(i * 2, i * 2 + 2)), cards: vocab.length }));
-  const net = practiceNet({ boss: bossId, team: teamFrom(publicProfile(game, null).team), cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), allies, variants: feature("raid_variants"), focus: feature("pve_focus") });
+  const net = practiceNet({ boss: bossId, team: teamFrom(publicProfile(game, null).team), cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), allies, variants: feature("raid_variants"), look: raidVersion(bossId), focus: feature("pve_focus") });
   saveGame();
   const { runLiveBattle } = await import("./livebattle-ui.js");
   runLiveBattle({ mode: "raid", rival: { id: null, name: bossName(bossId) }, net, words: raidWords(vocab) }, vocab);
@@ -158,6 +159,34 @@ function payWeek() {
 }
 
 /**
+ * The gathering as a scene (prototype "game_menus", gamemenus.js raidGathering). Each player stands there with the first
+ * creature they show: mine from my own game, a friend's or guild-mate's from the game profile their app already shares
+ * with them (social.gameProfiles, checked by remote.js as everywhere). Anyone else's profile isn't given out by the
+ * server, so they stand as a shadow with their name; nothing new is asked of it or sent.
+ */
+async function gatherScene({ read, left, start, versionOf }) {
+  const [{ raidGathering }, { portrait }, { showcaseGenome }] = await Promise.all([import("./gamemenus.js"), import("./battle-ui.js"), import("./battle.js")]);
+  const shown = new Map(); // member id → genome, or null while it isn't known
+  const mine = publicProfile(getGame(), null);
+  const look = async (id) => {
+    try {
+      const [social, { cleanProfiles }] = await Promise.all([import("../social.js"), import("./remote.js")]);
+      const p = cleanProfiles(await social.gameProfiles([id])).get(id);
+      const genome = p && (showcaseGenome(p) || (p.team || [])[0]);
+      if (genome) { shown.set(id, genome); scene.redraw(); }
+    } catch { /* (a shadow then) */ }
+  };
+  const creature = (m) => {
+    if (m.me) return mine.team[0] ? portrait(mine.team[0], 72) : null;
+    if (!m.id) return null;
+    if (!shown.has(m.id)) { shown.set(m.id, null); look(m.id); }
+    return shown.get(m.id) ? portrait(shown.get(m.id), 72) : null;
+  };
+  const bossNow = (id) => ({ name: bossName(id), version: versionOf(id) });
+  const scene = raidGathering({ read, left, start, creature, bossOf: bossNow, gatherS: GATHER_S, max: RAID_MAX, min: RAID_MIN });
+  return scene;
+}
+/**
  * The box while a raid gathers: who is in, the time left, Start (the opener, from RAID_MIN players) and Leave. It
  * keeps the place by asking the server every few seconds; once the raid starts, the battle opens on every device.
  * `begin` opens or joins the raid (raidsync.open / join).
@@ -168,7 +197,10 @@ export async function gather(begin, changed = () => {}) {
   const why = notReady(getGame(), vocab);
   if (why) { toast(why); return; }
   let raid = null, problem = "", stop = false, timer = 0, starting = false;
-  const d = details(() => {
+  const versions = new Map(); // (the version shown here is the one fought, whatever midnight passes while it gathers)
+  const versionOf = (id) => { if (!versions.has(id)) versions.set(id, raidVersion(id)); return versions.get(id); };
+  const scene = feature("game_menus") ? await gatherScene({ versionOf, read: () => ({ raid, problem }), left: () => close(), start: () => startNow() }) : null;
+  const d = scene || details(() => {
     if (problem) return { title: t("Raid"), text: problem, buttons: [{ word: "Close", primary: true, run: () => close() }] };
     if (!raid) return { title: t("Raid"), text: t("Loading…"), buttons: [{ word: "Cancel", run: () => close() }] };
     const left = Math.max(0, Math.round(GATHER_S - raid.age));
@@ -180,7 +212,7 @@ export async function gather(begin, changed = () => {}) {
       list.append(li);
     }
     const pic = h(`<span class="boss rd-boss"></span>`);
-    pic.style.backgroundImage = `url(${ART}boss/${raid.boss}_idle.png)`;
+    bossPicture(pic, raid.boss, versionOf(raid.boss));
     const mineToStart = raid.host;
     const enough = raid.members.length >= RAID_MIN;
     return {
@@ -199,6 +231,7 @@ export async function gather(begin, changed = () => {}) {
   const closeBox = d.close;
   d.close = () => close();
   try { raid = await begin(); } catch (e) { problem = e.message; d.redraw(); return; }
+  if (scene && stop) { if (raid && raid.raid) raids.leave(raid.raid).catch(() => {}); return; } // (closed while it was opening)
   d.redraw();
   timer = setTimeout(poll, raids.POLL_MS);
 
@@ -206,7 +239,7 @@ export async function gather(begin, changed = () => {}) {
     if (stop) return;
     try { raid = await raids.poll(raid.raid); } catch (e) { problem = e.message; d.redraw(); return; }
     if (stop) return;
-    if (raid.state === "started") { stop = true; closeBox(); changed(); battle(raid, vocab); return; }
+    if (raid.state === "started") { stop = true; closeBox(); changed(); battle(raid, vocab, versionOf(raid.boss)); return; }
     if (raid.state !== "open") { problem = t("This raid was called off."); d.redraw(); return; }
     d.redraw();
     timer = setTimeout(poll, raids.POLL_MS);
@@ -229,7 +262,7 @@ export async function gather(begin, changed = () => {}) {
 }
 
 /** The raid's battle: the devices meet on the raid's channel, then the battle screen opens with a raid link. */
-async function battle(raid, vocab) {
+async function battle(raid, vocab, look) {
   const game = getGame();
   const social = await import("../social.js");
   const me = await social.currentUser().catch(() => null);
@@ -237,11 +270,12 @@ async function battle(raid, vocab) {
   const { raidNet } = await import("./raidlive.js");
   const { realtimeLink } = await import("./partylive.js");
   let link = null, cancelled = false;
+  warmArt(raidSheets(raid.boss, look)); // (its pictures come in while the players meet)
   const d = details(() => ({ title: t("Getting ready"), text: t("Meeting the other players…"), buttons: [{ word: "Cancel", run: () => { cancelled = true; if (link) link.stop(); d.close(); raids.report(raid.raid, "broken").catch(() => {}); } }] }));
   try {
     const transport = await realtimeLink(await social.sb(), raid.raid);
     if (cancelled) { transport.close(); return; }
-    link = raidNet({ raid, me: me.id, team: publicProfile(game, null).team, cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), transport, variants: feature("raid_variants"), focus: feature("pve_focus"),
+    link = raidNet({ raid, me: me.id, team: publicProfile(game, null).team, cards: vocab.length, v2: feature("battle_moves_v2"), lang: scriptOf(raidWords(vocab)), transport, variants: feature("raid_variants"), look, focus: feature("pve_focus"),
       report: (said) => raids.report(raid.raid, said).then((r) => { if (said === "won") afterWin(raid); return r; }, () => null) });
     await link.connect();
   } catch (e) {
@@ -289,7 +323,7 @@ export function raidLiveHelp() {
   add(t("At half its health the fog shields the boss: nothing hurts it. Follow the gold arrow to the word stones round it and answer a word at each. When all four are lit, the shield breaks and the boss is stunned for {0} seconds, taking extra damage.", STUN_S));
   if (feature("raid_variants")) { // each boss's own trick at half health, and its mood (the owner's raid decisions, 2026-12-13)
     for (const k of ["lanterns", "bottle", "copies", "halves"]) add(t(TRICK_TEXT[k].help));
-    add(t("Each raid the boss comes in a mood, shown beside its name: Enraged, Frostbound, Swarming, Echoing, Shrouded or Restless. Now and then it is calm. Some bosses also come in new colours."));
+    add(t("Each raid the boss comes in a mood, shown beside its name: Enraged, Frostbound, Swarming, Echoing, Shrouded or Restless. Now and then it is calm. Every raid boss also comes in its own colours, a different version each time."));
   }
   add(t("If someone's connection drops, the boss loses their share of its health; back within 30 seconds, they rejoin."));
   if (feature("raid_daily")) add(t("A new boss comes each day. Beat any of them to earn the week's raid reward, once a week. Every raid gives battle XP for your right answers, as any battle does."));

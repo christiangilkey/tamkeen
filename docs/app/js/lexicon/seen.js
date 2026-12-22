@@ -31,6 +31,8 @@ import { cardShades } from "./cardshade.js";
 import { uidOf } from "../review/deck.js";
 import { fold } from "../cardtext.js";
 import { loadStore, noteTap, saveStore, tapSentence } from "../review/readcheck.js";
+import { ordinaryScreen } from "../components/ordinary.js";
+import { answeredIn, gameAnswers, offerHold } from "./offertime.js";
 
 const settings = () => (state.status && state.status.settings) || {};
 
@@ -130,6 +132,8 @@ async function tappedCard(view, tokens, i, j) {
   return lex && lex.key && m.byKey.has(lex.key) ? m.byKey.get(lex.key) : null;
 }
 function noteTapped(view, tokens, i, j) {
+  // (Looked up before the language's dictionaries are here: the moment to offer them, once the word's popup closes.)
+  if (view.missing && !declined(view.lang)) offers.need(view.lang);
   if (!feature("reading_checks")) return;
   const fresh = !view.tapCards;  // (the cards read again once per text: one saved since is found too)
   view.tapCards = true;
@@ -383,17 +387,20 @@ const WORD_LISTS = "open word lists (Michal Měchura's lemmatization lists and t
 let offering = false;
 let offerShown = null; // {lang, close} while the offer is on screen
 /**
- * Ask someone learning Arabic whether to download its dictionaries. Shown when Arabic is chosen
- * as the language to learn, unless they are already here or the answer was "not now"
- * (Settings keeps the offer). `force` shows it regardless of an earlier "not now".
+ * Ask someone learning Arabic whether to download its dictionaries, unless they are already here or the
+ * answer was "not now" (Settings keeps the offer). `force` shows it regardless of an earlier "not now".
+ * Nothing but a tap that asks for them calls this straight away: the rest is held (offers, below).
+ * `ok`: asked just before the box is drawn; resolves to false when it says no (try again later).
  */
-export async function offerDictionaries(lang, force = false) {
-  if (!usesDictionaries(lang) || offering || (!force && declined(lang))) return;
-  if (document.documentElement.classList.contains("embed")) return; // the player shown inside another app
+export async function offerDictionaries(lang, force = false, ok = null) {
+  if (!usesDictionaries(lang) || (!force && declined(lang))) return true;
+  if (document.documentElement.classList.contains("embed")) return true; // the player shown inside another app
+  if (offering) return false;
 
   let st;
-  try { st = await lexiconStatus(lang); } catch { return; }
-  if (st.installed || offering) return;
+  try { st = await lexiconStatus(lang); } catch { return true; } // (no connection: the next start asks again)
+  if (st.installed) return true;
+  if (offering || (ok && !ok())) return false;
   offering = true;
   const name = (LANGUAGES[lang] || {}).name || "This language's";
   const mb = Math.max(1, Math.round(st.bytes / 1e6));
@@ -439,19 +446,27 @@ export async function offerDictionaries(lang, force = false) {
     }
   };
   document.body.append(el);
+  return true;
 }
 
-// Choosing a language with dictionaries as the one to learn (first run, Settings, or an install
-// that was already learning it when this arrived) brings up the offer.
-// During the first-run questions (components/onboarding.js) it waits until they are answered:
-// that screen says when with the "tamkeen:onboarded" event.
+// Choosing a language with dictionaries as the one to learn (first run, Settings, or an install that was already
+// learning it when this arrived) brings up the offer, but not at once: it is held until they have answered something in
+// the language and are back on an ordinary screen, so it is never over a first card or a first battle (offertime.js).
+// The first-run questions (components/onboarding.js) come before all of it.
 const firstRunShowing = () => !settings().onboarded && !settings().welcome_seen;
+const offers = offerHold({
+  ordinary: (needed) => (needed || !firstRunShowing()) && !offering && ordinaryScreen({ reading: needed }),
+  async answered(lang) {
+    const [words, r] = await Promise.all([api("/vocab"), api("/reviews")]);
+    return answeredIn(lang, { words, log: (r && r.reviews) || {}, game: gameAnswers() || (settings().game_state || {}).review || {}, langOf: (c) => c.language || detectLanguage(c.text, lang) });
+  },
+  offer: (lang, ok) => offerDictionaries(lang, false, ok),
+});
 onStudyLanguage((code) => {
   if (typeof document === "undefined") return;
   warmSoon(code);
-  if (quietly(code)) return;
-  if (!usesDictionaries(code)) return;
-  setTimeout(() => { if (!firstRunShowing()) offerDictionaries(code); }, 900);
+  offers.drop(); // (the offer held for the language learned before)
+  if (!quietly(code) && usesDictionaries(code) && !declined(code)) offers.hold(code);
 });
 
 // ---------- the quick first run: the dictionaries come by themselves ----------
@@ -496,8 +511,9 @@ function warmSoon(code) {
 if (typeof window !== "undefined") {
   window.addEventListener("tamkeen:onboarded", (e) => {
     const lang = (e.detail && e.detail.lang) || settings().study_language;
-    setTimeout(() => { if (!quietly(lang)) offerDictionaries(lang); }, 500);
+    if (!quietly(lang) && usesDictionaries(lang)) offers.hold(lang);
   });
+  window.addEventListener("tamkeen:dictionaries", (e) => { if (e.detail.installed) offers.drop(e.detail.lang); });
 }
 
 // ---------- things to do once per language, when its words can first be worked out ----------
@@ -670,7 +686,7 @@ export function seenWords({ tokens, lang, els, wait = null, start = 0 }) {
       // No dictionaries yet: Arabic isn't coloured; Spanish, French and Italian go by spelling.
       const usable = dicts === null && !needsDictionaries(lang) ? [] : dicts;
       view.table = (usable || []).find((d) => d instanceof LemmaTable) || null;
-      if (dicts === null) offerDictionaries(lang); // (unless the learner said "not now")
+      view.missing = dicts === null; // (the first word tapped offers them: markSeen)
       if (usable === null) { view.lexemes = null; return; }
       onceReady(lang, usable);
       if (shade) {

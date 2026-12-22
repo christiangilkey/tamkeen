@@ -31,7 +31,7 @@ import { CALENDAR_SCOPE, DRIVE_SCOPE, FILES_SCOPE, RECONNECT_EVENT, TASKS_SCOPE,
 import { mountLanguageSwitch, withLearningList } from "./components/langswitch.js";
 import { loadParked, maybeRestore, parked } from "./reset.js";
 import { App, AppBadge, AppUpdater, Filesystem, GoogleDriveAuth, NativeHttp, Share, ShareTarget, TamkeenClipboard, TamkeenSpeech, GOOGLE_WEB_CLIENT_ID, finalUrl, isIOS, isNative, isWeb, webFetch } from "./native.js";
-import { audio as audioStore, kv, lib, loadLibrary, loadSettings, saveLibrary, saveSettingsPatch, settings } from "./store.js";
+import { audio as audioStore, hasStartedOver, kv, lib, loadLibrary, loadSettings, saveLibrary, saveSettingsPatch, settings } from "./store.js";
 import { MAX_BYTES as PICTURE_MAX_BYTES, ankiImageField, ankiName, cleanMeta, pictureFile, pictureOf, safePicture } from "./cardpicture.js";
 import { checkOn, keyOf, verdict } from "./picturecheck.js";
 import { audioCopy, changeWaiting, driveFileId, flushSync, onSync, requestSync, syncFresh, syncNow } from "./sync.js";
@@ -54,16 +54,16 @@ import { initScrollHints } from "./scrollhint.js";
 import { applyPageSize, isAbsurdPageSize, PAGE_SIZE_DEFAULT } from "./textsize.js";
 import { sendSettings, startExtensionBridge } from "./web-extension.js";
 import { startSquircles } from "./squircle.js";
+import { startNoZoom } from "./nozoom.js";
 
 startSquircles(); // squircle corners where the browser can't draw them (DESIGN.md; app.css does it where it can)
+startNoZoom(); // no pinch zoom of the whole app (nozoom.js)
 
 export const platform = "android";
 
 if (isIOS) {
-  // An iPhone zooms the whole page in when a small text box is tapped, and leaves it zoomed.
-  // Capping the zoom stops that (Android's app view never zooms in the first place).
-  const viewport = document.querySelector('meta[name="viewport"]');
-  if (viewport) viewport.content += ", maximum-scale=1";
+  // (An iPhone zooms the whole page in when a small text box is tapped, and leaves it zoomed: index.html's
+  // maximum-scale stops that.)
   document.documentElement.classList.add("ios");
 }
 
@@ -270,6 +270,9 @@ export async function audioUrl(uid, { quiet = false } = {}) {
 /** Signed in to Google for sync (the anonymous count, social.js anonBeat). */
 export function syncedToGoogle() { return !!settings.signed_in; }
 
+/** The Google account signed in for sync ("" = none): voice calls keep the age answer per account (callage.js). */
+export function syncAccount() { return settings.signed_in ? settings.google_email || "signed-in" : ""; }
+
 /** Google ID token for the online features. Google gets a hash of a one-time code (nonce) and
  * Supabase the code itself, so a token can't be replayed by anyone else. */
 export async function googleIdToken({ host = null } = {}) {
@@ -365,6 +368,33 @@ async function siteSignIn() {
   history.replaceState(null, "", location.pathname + location.search + "#/");
   document.getElementById("view").innerHTML = `<div class="page"><p class="muted" style="text-align:center;margin-top:30vh">Opening Google…</p></div>`;
   await goToGoogleSignIn();
+}
+
+// ---------- learntamkeen.com/dli: the DLI students' link (prototype "dli_link") ----------
+// The site's page (webapp/site/dli/) leaves a note under SITE_DLI_KEY and opens the app at "#/dli". The app ticks "I'm a
+// DLI student" (the setting dli_student, as the box in Settings does) and opens Settings → DLI students, where the DLI
+// language is chosen; someone new chooses it in the first-run box instead (components/onboarding.js quick). Nothing else is
+// changed: no sign-in, no password, no other setting. A note is good for 15 minutes and used once, so opening an old tab
+// again doesn't tick the box for someone who has unticked it since.
+export const SITE_DLI_KEY = "tk_site_dli";
+const DLI_SETTINGS = "#/settings?s=dli";
+
+/** Did the DLI link leave its note just now? */
+export function siteDliNote(raw, now = Date.now()) {
+  let kept = null;
+  try { kept = JSON.parse(raw || "null"); } catch { return false; }
+  const ago = now - (Number(kept && kept.at) || 0);
+  return ago >= 0 && ago <= 15 * 60 * 1000;
+}
+
+/** Opened as ".../app/#/dli": tick the box and go on to the DLI settings. */
+async function siteDli() {
+  const { feature } = await import("./prototype.js");
+  if (!feature("dli_link")) return; // (an address the app doesn't know: route() opens Home)
+  let raw = null;
+  try { raw = localStorage.getItem(SITE_DLI_KEY); localStorage.removeItem(SITE_DLI_KEY); } catch { /* storage off */ }
+  if (siteDliNote(raw) && settings.dli_student !== "on") await saveSettingsPatch({ dli_student: "on" });
+  history.replaceState(null, "", location.pathname + location.search + DLI_SETTINGS);
 }
 
 // ---------- the refresh button (components/refreshbutton.js) ----------
@@ -941,12 +971,12 @@ async function youtubeBrowserScript() {
  * at once. Nothing (no tags) if something is missing. */
 async function captionTagPrefix() {
   try {
-    const [{ DUB_TEXT, TAG_TEXT, tagText }, { MAX_SECONDS }, { t }, { LANGUAGE_CODES, langInfo }, { aiKey }] = await Promise.all([
+    const [{ DUB_TEXT, TAG_TEXT, TRANSLATED_TEXT, tagText }, { MAX_SECONDS }, { t }, { LANGUAGE_CODES, langInfo }, { aiKey }] = await Promise.all([
       import("./ytcaptiontag.js"), import("./ytgemini.js"), import("./i18n.js"), import("./languages.js"), import("./define-service.js")]);
     const made = (lib.episodes || []).filter((e) => !e.deleted && e.model === "youtube-gemini").map((e) => String(e.guid));
     const cfg = { lang: studyLanguage(), taught: LANGUAGE_CODES, made, max: MAX_SECONDS,
                   text: t(tagText({ captions: "none", seconds: 0 }, { hasKey: !!aiKey("gemini") })), long: t(TAG_TEXT.long),
-                  dub: t(DUB_TEXT, t(langInfo(studyLanguage()).name)) };
+                  dub: t(DUB_TEXT, t(langInfo(studyLanguage()).name)), translated: t(TRANSLATED_TEXT) };
     return `window.__tamkeenCaptionTag=${JSON.stringify(cfg)};`;
   } catch { return ""; }
 }
@@ -1477,6 +1507,7 @@ export function applySettings(s) {
 }
 let resettingPageSize = false;
 export async function saveSettings(values) {
+  if (hasStartedOver()) return settings; // Tamkeen was just reset: this page is about to open again (reset.js)
   values = withLearningList(values); // a language switched to stays on the list of languages being learned
   const keyTimes = JSON.stringify(settings.key_times || {});
   const learningTimes = JSON.stringify(settings.learning_times || {});
@@ -1830,6 +1861,8 @@ async function boot() {
   if (cameBack) finishWebSignIn();
   // Sent here by learntamkeen.com/signin: straight on to Google's page (siteSignIn), before the first-run screens.
   if (isWeb && !cameBack && /^#\/signin(\?|$)/.test(location.hash)) { await siteSignIn(); return; }
+  // Sent here by learntamkeen.com/dli: "I'm a DLI student" ticked, then its settings (someone new: the first run first).
+  if (isWeb && !cameBack && /^#\/dli(\?|$)/.test(location.hash)) await siteDli();
   // A class guest link (learntamkeen.com/join/CODE, which webapp/site/404.html forwards here): straight into that
   // classroom with no sign-in, no first-run screens and no popups (the owner's Class answers 20 A, 21 B; guestpage.js).
   // Not behind a prototype switch on this browser: a link only works once a teacher turns on "Let guests join",

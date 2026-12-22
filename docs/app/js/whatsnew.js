@@ -9,6 +9,23 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.99.0",
+  "Voice calls inside Tamkeen: talk out loud with an AI on your own Gemini key. Its words show as it speaks, every word can be tapped, and you get ideas for what to say next. 18+ only, and DLI students go straight in.",
+  "Conversation checks your speech key first and explains problems in plain words.",
+  "\"OPI practice\" is called \"Scenario based\" unless you're a DLI student.",
+  "Reading checks: now and then a card in swapped colours shows a sentence with a word you know underlined. You say what it means. It's on at about 1 card in 15 and can be changed in Settings.",
+  "Check my pictures: lists card pictures that may not fit their word, so you can remove them.",
+  "New learners with no words get \"Start with the 50 most common words\".",
+  "New menus as scenes: the raid gathering, the Cookbook with 15 new dish pictures, and Game words.",
+  "Adventure fights now use your own flashcards instead of multiple choice.",
+  "\"Press W A S D to move\" hint in battles on a computer.",
+  "Raids: The Forgetting is back in three versions (Whiteout, Burning pages, Stolen gold).",
+  "Farm on a sideways phone: the cards sit beside the farm and nothing is cut off. The screen no longer jumps in games.",
+  "Rounder water edges in Adventure and the pond.",
+  "Clearer messages when YouTube refuses to share captions, and pasted transcripts work in any language.",
+  "A new logo: the hooded Muffle, on every app icon.",
+  "Reset Tamkeen now really starts fresh and deletes your keys from the device.",
+  "Contact shows the support address, and no personal details appear anywhere in the app.");
 notes("0.98.1",
   "Saving vocab from words into folders, bug fix",
   "Card formatting in adventure mode bug fix",
@@ -424,7 +441,7 @@ notes("0.59.0",
 notes("0.59.0",
   "Library tabs that need a key now say what is needed and why, with a button to add it");
 notes("0.59.0",
-  "Contact in Settings: send a problem or a question to SGT Gilkey");
+  "Contact in Settings: send a problem, a question or an idea");
 notes("0.59.0",
   "Pasting a list into Add words no longer opens Scan: fix it in the list box, then use it");
 notes("0.59.0",

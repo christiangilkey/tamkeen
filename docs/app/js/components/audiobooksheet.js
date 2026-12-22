@@ -10,6 +10,7 @@
 // phones and the web app.
 
 import { api, esc, h, platform, toast } from "../app.js";
+import { readyToTranscribe } from "./modeloffer.js";
 import { icon } from "../icons.js";
 import { AUDIO_FILE_ACCEPT, LIBRIVOX, LIBRO_FM, bookLength, booksIn, librivoxIdOf, loadCatalogue, rssFor, splitTitle } from "../audiobooks.js";
 import { openModal } from "./modal.js";
@@ -140,8 +141,12 @@ export function audiobookStep(box, { sheet, lang, langName, addFiles }) {
       try {
         const first = (await api(`/episodes?${new URLSearchParams({ feed_id: feed.id, limit: 1 })}`)).items[0];
         if (first) {
-          const r = await api("/episodes/transcribe", { method: "POST", body: { ids: [first.id] } });
-          if (!r.here && r.note) next = "computer"; // the phone without cloud transcription: the computer does it
+          const send = () => api("/episodes/transcribe", { method: "POST", body: { ids: [first.id] } });
+          // (nothing here to write it down with yet: Tamkeen's own listener is offered first, modeloffer.js)
+          if (await readyToTranscribe(() => send().catch((e) => toast(e.message, { error: true })))) {
+            const r = await send();
+            if (!r.here && r.note) next = "computer"; // the phone without cloud transcription: the computer does it
+          } else next = "";
         } else next = "later"; // the phone couldn't read the chapters yet: the computer fills them in
       } catch { next = ""; }
       sheet.close();

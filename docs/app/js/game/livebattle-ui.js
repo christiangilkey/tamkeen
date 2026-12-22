@@ -13,7 +13,7 @@ import { detectLanguage, setLang } from "../languages.js";
 import { t } from "../i18n.js";
 import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
 import { BOSS_FX, BOSS_LOOK, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, STONE_R, bossMove, isBossMove, lookOf, moveBoss, raidBossName } from "./raid.js";
-import { MOODS, TRICK_TEXT, lookColours } from "./raidvariants.js";
+import { MOODS, TRICK_TEXT, lookColours, raidSheets } from "./raidvariants.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
@@ -39,6 +39,7 @@ import { fitQuestion, fitSteps, holdHeight, steady } from "../components/steady.
 import { problemLink } from "../components/problemlink.js";
 import { drew } from "./away.js";
 import { freshPress } from "./freshpress.js";
+import { walkHint, walkKeys, walkSay, WASD } from "./walkhint.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const TILE = 16;
@@ -279,7 +280,9 @@ export function runLiveBattle(setup, vocab) {
         <div class="hud-bar"><i></i></div><div class="lb-pips"></div></div>
       <button type="button" class="ghost icon lb-exit" title="Leave the battle" aria-label="Leave the battle">${lineIcon("close")}</button>
     </div>
-    <div class="lb-stage"><div class="lb-arena"><canvas width="${viewport.w}" height="${viewport.h}"></canvas><div class="lb-floats" aria-hidden="true"></div>
+    <div class="lb-stage"><div class="lb-arena"><canvas width="${viewport.w}" height="${viewport.h}"></canvas>
+      <div class="lb-walk"><span class="lb-walkkeys" dir="ltr" translate="no" aria-hidden="true"><b>W</b><b>A</b><b>S</b><b>D</b></span><span class="lb-walksay"></span></div>
+      <div class="lb-floats" aria-hidden="true"></div>
       <canvas class="lb-mini" hidden aria-hidden="true"></canvas>
       <div class="lb-banner" hidden></div><span class="lb-combo" hidden></span><span class="lb-hints" hidden></span></div></div>
     <div class="lb-side">
@@ -292,6 +295,14 @@ export function runLiveBattle(setup, vocab) {
   </div></div>`);
   document.body.append(el);
   const $ = (q) => el.querySelector(q);
+  // "Press W A S D to move" (walkhint.js): behind the numbers and names that float over the arena
+  const walkTip = feature("walk_hint") ? walkHint() : null, walkEl = $(".lb-walk"), finger = matchMedia("(pointer: coarse)");
+  const sayWalk = (keys) => {
+    $(".lb-walksay").textContent = walkSay(t("Press W A S D to move"), keys);
+    $(".lb-walkkeys").querySelectorAll("b").forEach((b, i) => { b.textContent = keys[i]; });
+  };
+  sayWalk(WASD);
+  if (walkTip) walkKeys().then((keys) => { if (el.isConnected) sayWalk(keys); }); // Z Q S D on a French keyboard
   if (WALK) { $(".lb-side").classList.add("lb-dockside"); $(".lb-side").append($(".lb-quiz")); $(".lb-quiz").classList.add("dock"); }
   if (RAID && !ADV) { // (the owner, picture 46 A: raids are new, marked "Experimental" beside the boss's name)
     const tag = h(`<span class="pill rd-exp"></span>`);
@@ -341,6 +352,8 @@ export function runLiveBattle(setup, vocab) {
   want("ui/digits.png");
   const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want, bossFrame }) : null; // (Adventure's own pictures)
   const AIR = ADV ? airDrawer({ ctx, want, map }) : null; // (each area's air: spray, embers, rain, mist ...; advair-draw.js)
+  // (a raid boss's version, all four pictures: waited for with the arena, so it never comes in as anything else)
+  if (RAID && !ADV) { const first = viewNow(); for (const file of raidSheets(first.foe.id, first.raid && first.raid.look)) want(file); }
   // The arena shows, and the battle starts, only once its ground, props and roofs are all in (render.js sceneGate; the
   // owner, 2026-11-30: scenes "sometimes load in very slowly"), or after HOLD_MS on a network that has gone. A battle
   // against a person on another device runs on regardless (the two must stay in step); only its picture waits.
@@ -699,6 +712,7 @@ export function runLiveBattle(setup, vocab) {
   function draw(now, dt) {
     if (groundDirty) paintGround(now);
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
+    if (shake > 0 && calm()) shake = 0; // (less movement asked for on this device: none)
     const sx = shake > 0 ? Math.round((Math.random() - 0.5) * 3) : 0;
     const sy = shake > 0 ? Math.round((Math.random() - 0.5) * 2) : 0;
     shake = Math.max(0, shake - dt);
@@ -1056,6 +1070,8 @@ export function runLiveBattle(setup, vocab) {
     return { x: clampTo((sp.left + sp.right) / 2 - viewport.w / 2, viewport.w, 0, W), y: clampTo((a + b) / 2, viewport.h, -TOP, H) };
   }
 
+  /** A corner of the camera's window, kept inside the arena (centred when it all fits). */
+  const inArena = (want, size, lo, hi) => (hi - lo <= size ? lo + (hi - lo - size) / 2 : Math.max(lo, Math.min(hi - size, want)));
   /** Follow the player's creature: a small lead where it is going, kept inside the arena (centred when it all fits). */
   function moveCamera(dt) {
     const me = v.me;
@@ -1070,10 +1086,9 @@ export function runLiveBattle(setup, vocab) {
     }
     cam.at = { x: me.x, y: me.y };
     const lead = { x: Math.max(-36, Math.min(36, cam.vx * LEAD)), y: Math.max(-24, Math.min(24, cam.vy * LEAD)) };
-    const clampTo = (want0, size, lo, hi) => (hi - lo <= size ? lo + (hi - lo - size) / 2 : Math.max(lo, Math.min(hi - size, want0)));
-    const fog = RAID && v.meaning ? fogFrame(v.meaning, clampTo) : null;
-    const tx = fog ? fog.x : clampTo(me.x + lead.x - viewport.w / 2, viewport.w, 0, W);
-    const ty = fog ? fog.y : clampTo(me.y - 24 + lead.y - viewport.h / 2, viewport.h, -TOP, H);
+    const fog = RAID && v.meaning ? fogFrame(v.meaning, inArena) : null;
+    const tx = fog ? fog.x : inArena(me.x + lead.x - viewport.w / 2, viewport.w, 0, W);
+    const ty = fog ? fog.y : inArena(me.y - 24 + lead.y - viewport.h / 2, viewport.h, -TOP, H);
     if (!cam.ready) { cam.x = tx; cam.y = ty; cam.ready = true; return; }
     const f = 1 - Math.exp(-dt * FOLLOW);
     cam.x += (tx - cam.x) * f;
@@ -1187,17 +1202,19 @@ export function runLiveBattle(setup, vocab) {
 
   // ----- a raid: the boss, the other players' creatures, the danger zones -----
   /** The boss's picture now: its own animations when drawn (game-art/boss/<id>/<anim>.png, frames side by side), else
-   * the older single pictures (<id>_idle.png, two frames; _hurt; _down). */
+   * the older single pictures (<id>_idle.png, two frames; _hurt; _down). A raid's comes in its version only (the owner,
+   * 2026-12-19: "I never want to see like a normal boss"): null until that is in, and a plain dark shape stands there. */
   function bossFrame(bv, now) {
     const id = bv.id;
     const anim = bv.fainted || (bv.act && bv.act.kind === "faint") ? "faint" : bv.hurt ? "hit" : bv.act && bv.act.kind === "attack" ? "attack" : "idle";
-    const look = RAID && v.raid && v.raid.look && v.raid.look !== "base" ? v.raid.look : null; // (raid_variants: this raid's colour version)
-    const own = (look && want(`boss/${id}/${look}/${anim}.png`)) || want(`boss/${id}/${anim}.png`);
+    const dir = RAID && !ADV ? `boss/${id}/${v.raid && v.raid.look}` : `boss/${id}`;
+    const own = RAID && !ADV && !raidSheets(id, v.raid && v.raid.look).length ? null : want(`${dir}/${anim}.png`) || (RAID && !ADV && want(`${dir}/idle.png`));
     if (own) {
       const n = Math.max(1, Math.round(own.width / own.height));
       const i = anim === "idle" ? Math.floor(now / 180) % n : Math.min(n - 1, Math.floor((bv.act ? bv.act.t : anim === "faint" ? 1 : 0.5) * n)); // (down: its last faint frame)
       return { img: own, sx: i * own.height, size: own.height };
     }
+    if (RAID && !ADV) return null;
     const old = anim === "faint" ? want(`boss/${id}_down.png`) : anim === "hit" ? want(`boss/${id}_hurt.png`) : want(`boss/${id}_idle.png`);
     if (!old) return null;
     const n = Math.max(1, Math.round(old.width / old.height));
@@ -1223,8 +1240,16 @@ export function runLiveBattle(setup, vocab) {
       ctx.stroke();
       ctx.restore();
     }
-    if (!fr) return;
-    const lunge = bv.act && bv.act.kind === "attack" && !want(`boss/${bv.id}/attack.png`) ? Math.sin(Math.min(1, bv.act.t) * Math.PI) * 6 : 0; // (until its attack is drawn)
+    if (!fr) {
+      if (RAID && !ADV) { // its version isn't in yet (a slow network): a shape in the dark, never another boss
+        ctx.fillStyle = "rgba(20, 10, 38, .7)";
+        ctx.beginPath();
+        ctx.ellipse(x, y - 28, 24, 30, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return;
+    }
+    const lunge = bv.act && bv.act.kind === "attack" && !(RAID && !ADV) && !want(`boss/${bv.id}/attack.png`) ? Math.sin(Math.min(1, bv.act.t) * Math.PI) * 6 : 0; // (until its attack is drawn)
     const bob = bv.fainted ? 0 : Math.round(Math.sin(now / 420) * 1.5);
     ctx.save();
     ctx.translate(x, y - lunge + bob);
@@ -1502,7 +1527,7 @@ export function runLiveBattle(setup, vocab) {
     ctx.font = "8px Pixelify Sans, monospace";
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(20, 12, 40, .7)";
-    const label = String(a.username || "").slice(0, 16);
+    const label = String(a.username || "").slice(0, 20); // (whole: a username is 20 at most)
     ctx.fillText(label, Math.round(a.x) + 1, Math.round(a.y) - 47);
     ctx.fillStyle = "#e8f6ff";
     ctx.fillText(label, Math.round(a.x), Math.round(a.y) - 48);
@@ -1827,16 +1852,32 @@ export function runLiveBattle(setup, vocab) {
   }
 
   // ----- the HUD -----
-  const hud = { key: "" };
+  const hud = { key: "", foe: null };
+  /** Adventure: no foe is in the fight just now (the last one was beaten, or left behind). Its card stays as it was, with
+   * its own health (none once it is beaten), till the next foe: it never blinks to an empty bar and back while foes come
+   * and go (the owner, 2026-12-18: "screen jumping ... when it switches the health bar"). Null while one is. */
+  function lastFoe() {
+    if (!ADV || !v.adv) return null;
+    if (v.adv.engaged !== null && v.adv.engaged !== undefined) { hud.foe = v.adv.engaged; return null; }
+    const f = hud.foe === null ? null : v.adv.foes.find((x) => x.id === hud.foe && !x.leaving);
+    return f ? { hp: f.hp, max: f.max } : { hp: 0, max: 1 };
+  }
   function paintHud() {
     for (const side of ["me", "foe"]) {
       const c = v[side];
       const card = $(`.lb-card.${side}`);
       const f = team(side)[v.index[side]];
-      const pct = Math.max(0, Math.round((c.hp / c.max) * 100));
+      const last = side === "foe" ? lastFoe() : null; // (Adventure, with no foe in the fight: the last one's own health)
+      const hp = last ? last.hp : c.hp, max = last ? last.max : c.max;
+      const pct = Math.max(0, Math.round((hp / max) * 100));
       const bar = card.querySelector(".hud-bar i");
+      // another foe's health is shown at once: the bar slides only for the same foe's own gains and losses
+      const whose = ADV && side === "foe" ? hud.foe : "";
+      bar.style.transition = card.dataset.whose === String(whose) ? "" : "none";
+      card.dataset.whose = String(whose);
       bar.style.width = `${pct}%`;
       card.classList.toggle("low", pct <= 20);
+      if (ADV && side === "foe") card.classList.toggle("nobody", hud.foe === null); // (nobody met yet: no name and no empty bar)
       const key = `${v.index[side]}|${c.type}${ADV ? `|${f.name}` : ""}`; // (Adventure: the foe fought changes)
       if (card.dataset.key !== key) {
         card.dataset.key = key;
@@ -1867,7 +1908,7 @@ export function runLiveBattle(setup, vocab) {
         }
       }
       const pips = card.querySelector(".lb-pips");
-      const alive = v.teams[side].map((m) => m.hp > 0);
+      const alive = last ? [last.hp > 0] : v.teams[side].map((m) => m.hp > 0);
       const pk = alive.join();
       if (pips.dataset.k !== pk) {
         pips.dataset.k = pk;
@@ -2133,8 +2174,12 @@ export function runLiveBattle(setup, vocab) {
     panel.querySelector(".lbq-why").textContent = quiz.stone ? t("Answer right to light it.") : attacker === "me" ? t("Answer right to hit.") : RAID ? t("Answer right to take half the damage.") : t("Answer right first to take half the damage.");
     const pic = panel.querySelector(".lbq-pic");
     if (RAID && attacker === "foe") { // the boss, from its own picture
-      const fr = bossFrame(fighterNow, performance.now());
-      if (fr) { const g = pic.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, 0, 0, FRAME, FRAME); }
+      const drawIt = (tries) => {
+        const fr = bossFrame(fighterNow, performance.now());
+        if (fr) { const g = pic.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, 0, 0, FRAME, FRAME); }
+        else if (tries) setTimeout(() => { if (pic.isConnected) drawIt(tries - 1); }, 250); // (not in yet)
+      };
+      drawIt(20);
     } else if (fighterNow && fighterNow.look) composeCreature(fighterNow.look, { eyes: "open", mouth: attacker === "me" ? "smile" : "open" }).then((frame) => {
       if (!frame || !pic.isConnected) return;
       const ctx = pic.getContext("2d");
@@ -2360,7 +2405,8 @@ export function runLiveBattle(setup, vocab) {
           if (ev.half) float(ev.target === "me" ? t("Dodged: half damage") : t("Half damage"), x, y - 72, "weak");
           if (ev.mult > 1) float(t("Strong hit!"), x, y - 58, "strong");
           else if (ev.mult < 1) float(t("Weak hit"), x, y - 58, "weak");
-          shake = ev.target === "me" ? 0.18 : 0.1;
+          if (ev.target === "me") shake = 0.18;
+          else if (!ADV) shake = 0.1; // (Adventure: a hit of mine every second or so, at foe after foe, kept the whole screen trembling)
           sfx(ev.mult > 1 ? "lucky" : "common");
           break;
         }
@@ -2567,6 +2613,7 @@ export function runLiveBattle(setup, vocab) {
     }
     pointer = { id: e.pointerId, cx: e.clientX, cy: e.clientY, sx: e.clientX, sy: e.clientY };
     try { canvas.setPointerCapture(e.pointerId); } catch { /* the drag still ends on pointerup */ }
+    if (walkTip) walkTip.walked(false);
     target = clampWorld(toWorld(e));
     const tapped = crackAt(b, target.x, target.y) ? null : foeAt(target);
     if (crackAt(b, target.x, target.y)) { pointer.crack = true; E.input(b, { open: target }); } // a cracked wall: go and break it open
@@ -2748,6 +2795,12 @@ export function runLiveBattle(setup, vocab) {
     return len > 0.05 ? { x, y } : null;
   }
 
+  /** The player could walk this moment, and with a keyboard: for the W A S D hint. (A tablet with a keyboard is still a
+   *  tablet, and a controller has its own stick.) */
+  const canWalkByKeys = () => device === "keys" && !finger.matches && !padInUse()
+    && arenaIn && gate.settled && !paused() && !b.over && !b.aiming && !v.me.fainted
+    && (WALK || (!b.quiz && !quizShown && performance.now() >= holdUntil));
+
   // ----- potions (battles with wild creatures only) -----
   const canDrink = () => v.potion && game.items.potion > 0 && !b.quiz && !v.me.fainted && v.me.hp < v.me.max;
   function drinkPotion() {
@@ -2898,7 +2951,7 @@ export function runLiveBattle(setup, vocab) {
       <div class="lb-end-buttons"><button type="button" class="primary" id="lb-again">Battle again</button><button type="button" id="lb-done">Done</button></div></div>`);
     for (const line of lines) { const p = document.createElement("div"); p.innerHTML = line; card.querySelector(".lb-end-lines").append(p); } // numbers and fixed text only
     if (RAID && !ADV && result.won) raidTeam(card); // (the owner, picture 39 A: one victory picture for everyone, before each one's own rewards)
-    if (RAID && !ADV) { // (picture 46 A) after the raid, never during it: a way to tell SGT Gilkey what went wrong
+    if (RAID && !ADV) { // (picture 46 A) after the raid, never during it: a way to tell the developer what went wrong
       const note = h(`<p class="small muted rd-problem"><span></span> </p>`);
       note.firstChild.textContent = t("Raids are new. Found a problem?");
       note.append(problemLink("raids"));
@@ -2922,7 +2975,7 @@ export function runLiveBattle(setup, vocab) {
     for (const pl of (vv.raid && vv.raid.players) || []) {
       if (pl.out) continue;
       const cell = h(`<div class="lb-raid-mate"><canvas width="${FRAME}" height="${FRAME}" aria-hidden="true"></canvas><strong></strong><span></span></div>`);
-      cell.querySelector("strong").textContent = pl.me ? t("You") : String(pl.username || "").slice(0, 16);
+      cell.querySelector("strong").textContent = pl.me ? t("You") : String(pl.username || "").slice(0, 20);
       cell.querySelector("span").textContent = t("{0} right", pl.right || 0);
       if (pl.look) composeCreature(pl.look, { eyes: "open", mouth: "smile" }).then((frame) => {
         const c = cell.querySelector("canvas");
@@ -2948,7 +3001,10 @@ export function runLiveBattle(setup, vocab) {
     if (!sw || !sh) return;
     const dpr = window.devicePixelRatio || 1;
     const dw = sw * dpr, dh = sh * dpr;
-    if (!zoom || Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < 160) {
+    // (Adventure's cards open beside the arena: the same zoom in what is left of it. On a phone held sideways that is a thin
+    // strip, and the arena shrank to a quarter of its size for it and then stayed so for the rest of the fight)
+    const cards = ADV && zoom && !!el.closest(".rp-on");
+    if (!zoom || (!cards && (Math.floor(dw / zoom) < 220 || Math.floor(dh / zoom) < 160))) {
       let best = null;
       for (let px = 1; px <= 10; px++) {
         const w = Math.floor(dw / px), h = Math.floor(dh / px);
@@ -2970,7 +3026,7 @@ export function runLiveBattle(setup, vocab) {
     const fullW = Math.floor(dw / zoom), fullH = Math.floor(dh / zoom);
     // never more than the arena (and the strip above it): then it all shows, centred
     const w = Math.min(fullW, W), h = Math.min(fullH, H + TOP);
-    const resized = w !== viewport.w || h !== viewport.h;
+    const resized = w !== viewport.w || h !== viewport.h, closer = zoom !== viewport.s;
     Object.assign(viewport, { w, h, s: zoom });
     if (resized || canvas.width !== w * RES()) {
       canvas.width = w * RES(); // (smaller creatures: as sharp as the screen; else one canvas pixel per game pixel)
@@ -2983,7 +3039,15 @@ export function runLiveBattle(setup, vocab) {
     canvas.style.width = `${(w * zoom) / dpr}px`;
     canvas.style.height = `${(h * zoom) / dpr}px`;
     mini.style.width = `${Math.round(Math.max(72, Math.min(128, sw * 0.24)))}px`;
-    if (resized) cam.ready = false; // a new window on the world: put it straight on the creature, no glide across the arena
+    if (!resized) return;
+    // The window on the world grew or shrank (the cards opening or closing, a row under the arena): the same ground stays
+    // where it was on the screen, and the camera then follows the creature as ever. (It used to be put straight on the
+    // creature, so the whole arena jumped each time: the owner, 2026-12-18.) Only a first fit, another zoom, or someone who
+    // asked for less movement has it put there at once.
+    if (closer || calm()) cam.ready = false;
+    else if (cam.ready) { cam.x = inArena(cam.x, w, 0, W); cam.y = inArena(cam.y, h, -TOP, H); }
+    // (its new size emptied the canvas, after this frame was drawn: drawn again before the browser shows it, so no blank blink)
+    if (cam.at) { try { if (!cam.ready) moveCamera(0); draw(performance.now(), 0); placeFloats(); } catch { /* the next frame draws it */ } }
   }
   const ro = new ResizeObserver(() => fit());
   ro.observe($(".lb-stage"));
@@ -3014,6 +3078,7 @@ export function runLiveBattle(setup, vocab) {
       if (pending) { show(pending); pending = null; }
       holdTick(performance.now());
       const s = b.quiz && !WALK ? null : steer();
+      if (s && walkTip) walkTip.walked(held.size > 0);
       if (s) { target = null; E.input(b, { move: s }); } else E.input(b, { move: null });
       if (AIMING && (!b.quiz || WALK)) aimNow();
       const events = E.step(b, dt);
@@ -3030,6 +3095,7 @@ export function runLiveBattle(setup, vocab) {
       const to = clampWorld(toWorld({ clientX: pointer.cx, clientY: pointer.cy }));
       if (!target || Math.hypot(to.x - target.x, to.y - target.y) >= 4) { target = to; E.input(b, { goTo: target }); }
     }
+    if (walkTip) walkEl.classList.toggle("on", walkTip.frame(dt, canWalkByKeys()));
     paintQuizTimer();
     // (the gate: until the arena is in, and while it fades in. After that no frame can be held back, arenaIn stays true,
     // so its copy of each frame, a whole pass over the screen's pixels, would only be thrown away)

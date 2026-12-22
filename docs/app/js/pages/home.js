@@ -17,6 +17,8 @@ import { icon } from "../icons.js";
 import { firstVisitTour } from "../components/tour.js";
 import { firstLines } from "../components/firstlines.js";
 import { fireHtml, setFire } from "../review/fire.js";
+import { ADDED_EVENT, startWords } from "../review/startwords.js";
+import { t } from "../i18n.js";
 
 function greeting() {
   const hour = new Date().getHours();
@@ -30,6 +32,23 @@ function greeting() {
 /** Nothing in the library yet (a new learner): no episode, video, page or book at all. */
 async function libraryEmpty() {
   try { return Number((await api("/episodes?limit=1")).total) === 0; } catch { return false; }
+}
+
+/** No words in this language yet (a new learner): one line and one button above the game, the ready-made list (a DLI
+ * student: their course), then its cards; gone once there are words (review/startwords.js). Not the old block of things to
+ * start with, which the owner took off this screen on 2026-11-28. */
+async function startBlock(box) {
+  let words;
+  try { words = await api("/vocab"); } catch { return; } // (not known: nothing is said)
+  if (words.length || !box.isConnected) return;
+  box.append(h(`<p>${esc(t("Your games run on the words you learn."))}</p>`), startWords({
+    onStart: async () => {
+      const { reviewHere } = await import("../review/reviewhere.js");
+      if (box.isConnected) reviewHere();
+    },
+  }));
+  box.hidden = false;
+  window.addEventListener(ADDED_EVENT, () => { box.hidden = true; }, { once: true }); // (added here, or in a box over it)
 }
 
 export async function render(view) {
@@ -46,6 +65,7 @@ export async function render(view) {
     </section>
     <div class="home-more" id="more"></div>
     <div id="home-oldgame" class="home-oldgame" hidden></div>
+    <div id="first-words" class="first-words" hidden></div>
     <div id="habitat"></div>
     <div id="home-tavern" class="home-tavern" hidden></div>
     <div id="home-raid" class="home-raid" hidden></div>
@@ -81,6 +101,7 @@ export async function render(view) {
   }).catch(() => {});
   // The creature's habitat lives at the bottom of Home (unless the game is switched off in Settings).
   if (gameOn()) view.querySelector("#habitat").append(habitat().el);
+  startBlock(view.querySelector("#first-words"));
   // Above it, once: an older copy of the game in Google Drive has clearly more progress (lost before the sync
   // combined copies): a note offering to bring it back (game/oldgames-ui.js; a prototype).
   if (gameOn() && feature("old_games")) import("../game/oldgames-ui.js").then((m) => m.homeHint(view.querySelector("#home-oldgame"))).catch(() => {});

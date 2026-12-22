@@ -27,8 +27,9 @@ const OTHER = "__other__";
 const price = (m) => `${centsPerMillion(m).toLocaleString()}¢ per million tokens`;
 
 /** Fills `section` (the card). `transport` sends one request to a provider (each app has its own
- * way: see definer.define). */
-export function aiSetup(section, { transport }) {
+ * way: see definer.define). `ask`: show this provider's key box, whatever is chosen (something else in the app needs
+ * its key: YouTube captions need Gemini's); the provider chosen for words stays, unless it has no key. */
+export function aiSetup(section, { transport, ask = "" }) {
   const cur = () => state.status.settings;
   const here = platform === "desktop" ? "this computer" : window.TAMKEEN_WEB === true ? "this browser" : "this phone";
   section.classList.add("ai-card");
@@ -43,7 +44,7 @@ export function aiSetup(section, { transport }) {
         <span class="def-mode-row"><input type="radio" name="def-mode" value="ai">
           <span><strong>AI explanations</strong>
           <span class="small muted">The meaning in <em>this</em> sentence, its grammar and a translation. Needs an API key:
-            a fraction of a cent a word (Gemini has a free allowance).</span></span></span>
+            a fraction of a cent a word.</span></span></span>
       </label>
       <label class="def-mode def-mode-first">
         <span class="def-mode-row"><input type="radio" name="def-mode" value="dictionary_first">
@@ -113,7 +114,9 @@ export function aiSetup(section, { transport }) {
     </div>`;
   const $ = (q) => section.querySelector(q);
   const prov = () => $("#def-provider").value;
-  $("#def-provider").value = PROVIDERS[cur().definer_provider] ? cur().definer_provider : "claude";
+  const chosen = () => (PROVIDERS[cur().definer_provider] ? cur().definer_provider : "claude");
+  const asked = Object.hasOwn(PROVIDERS, ask) ? ask : "";
+  $("#def-provider").value = asked || chosen();
   $("#def-lang").value = cur().definer_language || "English";
   let model = ""; // the chosen model's name, or OTHER while one is being typed in
 
@@ -128,8 +131,9 @@ export function aiSetup(section, { transport }) {
     section.querySelector(".def-mode-dict").classList.toggle("on", dict);
     $(".def-dict").hidden = !dict && !first;
     $(".def-warn").hidden = first;
-    $(".ai-setup").hidden = dict;
-    if (dict) paintDict(); else paintKey();
+    $(".ai-setup").hidden = dict && !asked;
+    if (dict) paintDict();
+    if (!dict || asked) paintKey();
   }
   // The built-in dictionary of the language being learned: here, or a button to download it.
   async function paintDict() {
@@ -179,14 +183,15 @@ export function aiSetup(section, { transport }) {
 
   // "Required" until the chosen provider has a key; the way to a key is loud until then.
   function paintKey() {
-    if (mode() === "dictionary") return;
+    const dict = mode() === "dictionary";
+    if (dict && !asked) return;
     const info = PROVIDERS[prov()];
     const has = !!cur()[`llm_key_${prov()}`];
     // Dictionary first works without a key: it is the dictionary alone until one is added.
     const first = mode() === "dictionary_first";
     if (first) paintDict(); // its download row
-    $("#def-tag").className = has ? "pill done" : first ? "pill" : "req-tag";
-    $("#def-tag").textContent = has ? "✓ Set up" : first ? "Dictionary only" : "Required";
+    if (!dict) $("#def-tag").className = has ? "pill done" : first ? "pill" : "req-tag";
+    if (!dict) $("#def-tag").textContent = has ? "✓ Set up" : first ? "Dictionary only" : "Required";
     $("#def-keyrow").classList.toggle("need", !has);
     $("#def-get").textContent = has ? "Get a new key ↗" : `Get your ${info.short} API key ↗`;
     $("#def-get").href = info.keyUrl;
@@ -354,7 +359,8 @@ export function aiSetup(section, { transport }) {
         paintMnemonic();
         note.textContent = `That is a ${PROVIDERS[owner].short} key, so the provider is now ${PROVIDERS[owner].label}. Saved: press “Test with an example” to check it.`;
       } else {
-        await saveSettings({ [`llm_key_${prov()}`]: key });
+        const use = asked && key && prov() !== chosen() && !cur()[`llm_key_${chosen()}`]; // (words had no key: they use this one)
+        await saveSettings({ ...(use ? { definer_provider: prov() } : {}), [`llm_key_${prov()}`]: key });
         paintKey();
         note.textContent = key ? "Saved. Press “Test with an example” to check it." : "Key removed.";
       }

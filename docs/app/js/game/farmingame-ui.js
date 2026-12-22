@@ -6,6 +6,7 @@
 // there); nothing opens, so the cards beside the field go on. The x puts that order off until the farm is opened again.
 
 import { h, toast } from "../app.js";
+import { fitSteps } from "../components/steady.js";
 import { t } from "../i18n.js";
 import { cropIcon } from "./farm-ui.js";
 import { fillOrder } from "./farmuses.js";
@@ -25,6 +26,14 @@ const glyphWord = (word) => `<span class="order-gw" aria-hidden="true">${glyphsF
 export function orderBubble(stage, { top = () => 0, changed = () => {} } = {}) {
   const skipped = new Set(); // (orders put off on this visit)
   let shown = "", el = null;
+  // (the bubble keeps inside the field, its button whole and the x on screen: on a narrow phone or in a long language
+  // its parts get closer and its letters smaller, and at last the button goes under what is asked for)
+  const fit = () => {
+    const say = el?.querySelector(".farmp-order-say");
+    if (say?.isConnected) fitSteps(say, () => say.scrollWidth > say.clientWidth + 1, 5);
+  };
+  // (and again when the field's width changes, as when the cards open beside it on a phone on its side)
+  if (typeof ResizeObserver === "function") new ResizeObserver(() => fit()).observe(stage);
   function paint(game) {
     const o = orderReady(game, skipped);
     const key = o ? `${o.i}:${o.crop.id}:${o.n}` : "";
@@ -33,6 +42,8 @@ export function orderBubble(stage, { top = () => 0, changed = () => {} } = {}) {
       el = o ? make(game, o) : null;
       if (el) stage.append(el);
       shown = key;
+      fit();
+      document.fonts?.ready.then(fit).catch(() => {});
     }
     if (el) el.style.top = `${Math.round(top())}px`;
   }

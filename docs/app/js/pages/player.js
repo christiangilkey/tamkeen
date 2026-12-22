@@ -28,6 +28,7 @@ import { isBook } from "../books.js";
 import { isAudiobookFeed } from "../audiobooks.js";
 import { captionKind, channelOf, dubbedTrack, followChannel, importVideo, isFollowing, isYouTube, noteWatched, readVideo, saveVideo,
   videoId as youTubeId } from "../youtube.js";
+import { ownCaptionsOnly } from "../ytblocked.js";
 import { createYouTubeMedia } from "../ytmedia.js";
 import { addNetflix, isNetflix, languageName, otherLanguageSubtitles, subtitleNote, trackMenu, unavailableText } from "../netflix.js";
 import { selectedSubtitles } from "../netflix-ttml.js";
@@ -42,7 +43,7 @@ import { seenWords } from "../lexicon/seen.js";
 import { readingsReady } from "../lexicon/readings.js";
 import { icon } from "../icons.js";
 import { feature } from "../prototype.js";
-import { readyToTranscribe } from "../components/modeloffer.js";
+import { canWriteHere, readyToTranscribe } from "../components/modeloffer.js";
 import { importantKeys, keptNotes, noteKey } from "../classnotes.js";
 import { lineBack, lineNext, sentenceStart } from "../sentencestart.js";
 import { actionHeld, controllerArea, focusMenu, padMenu } from "../gamepad.js";
@@ -130,8 +131,9 @@ function renderPending(view, ep) {
     panel.querySelector("#err").textContent = ep.status === "failed" ? ep.error || "" : "";
     const go = panel.querySelector("#go");
     const busy = ["queued", "downloading", "transcribing"].includes(ep.status);
-    go.hidden = busy;
-    go.textContent = yt ? "Get captions" : ep.status === "failed" ? "Retry" : "Transcribe";
+    const here = canWriteHere(ep); // (left for the computer: it can be written here instead)
+    go.hidden = busy && !here;
+    go.textContent = here ? "Write it here" : yt ? "Get captions" : ep.status === "failed" ? "Retry" : "Transcribe";
     if (yt) panel.querySelector("#st").textContent = "Waiting for captions";
   };
   panel.querySelector("#go").onclick = async (e) => {
@@ -147,16 +149,19 @@ function renderPending(view, ep) {
       }
       return;
     }
-    // (the quick first run: on the computer with no speech model yet, it is offered first: modeloffer.js)
-    if (!(await readyToTranscribe(() => panel.querySelector("#go").click()))) return;
+    // (nothing here to write it down with yet: the speech model is offered first, modeloffer.js)
+    if (!(await readyToTranscribe(send, { force: canWriteHere(ep) }))) return;
+    send();
+  };
+  async function send() {
     requestNotifications();
     try {
       const r = await api("/episodes/transcribe", { method: "POST", body: { ids: [ep.id] } });
       // The phone has left it for the computer: say so (its answer has a note then).
-      if (r && r.note && (r.queued || []).includes(ep.id)) { ep.transcribe_requested_at = Date.now() / 1000; paint(); }
+      if (r && r.note && (r.queued || []).includes(ep.id)) { Object.assign(ep, { transcribe_requested_at: Date.now() / 1000, status: "queued", for_computer: !r.here }); paint(); }
       if (r && r.computer_only) computerOnlyNotice();
     } catch (e) { toast(e.message, { error: true }); }
-  };
+  }
   paint();
   return on("episode", (e) => {
     if (e.id !== ep.id) return;
@@ -791,7 +796,7 @@ export async function render(view, { id, query }) {
     if (lang !== study) {
       // YouTube had none in the language being learned and wouldn't hand over its translation.
       lines.push(`No ${studyName} captions for this video, so these are its ${langInfo(lang).name} ones. YouTube's ${studyName} translation is shown in the video.`);
-      retry = true;
+      retry = !ownCaptionsOnly(state.status && state.status.settings); // (a DLI student in the web app, prototype yt_key_or_extension: YouTube isn't asked)
     } else if (captionKind(ep) === "auto") {
       lines.push("YouTube's automatic captions: they can have mistakes.");
     } else if (captionKind(ep) === "translated") {

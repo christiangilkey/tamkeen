@@ -16,7 +16,7 @@ import { OWN_MODEL_LANGUAGES, STT_KEY_GUIDES, STT_PROVIDERS, cleanSttKey, descri
          hoursPerDollar, knownSttModel, perHourText, sttConfig, sttKeyProvider } from "../stt.js";
 import { ownModelPanel } from "./ownmodel.js";
 import { localSttPanel } from "./localsttpanel.js";
-import { localTier } from "../localstt.js";
+import { chooseComputer, localTier } from "../localstt.js";
 import { feature } from "../prototype.js";
 import { showKeyHelp } from "./keyhelp.js";
 import { troubleshootButton } from "./troubleshoot.js";
@@ -201,6 +201,7 @@ export function sttSetup(section, { test, usage, onUsage, changed = () => {}, ow
   section.querySelectorAll("input[name=stt-mode]").forEach((r) => {
     r.onchange = async () => {
       if (!r.checked) return;
+      chooseComputer(r.value === "local"); // (Transcribe doesn't ask again: modeloffer.js)
       await save({ stt_mode: r.value });
       paintState();
       if (r.value === "cloud" && !sttConfig(cur()).key) $("#stt-key").focus();

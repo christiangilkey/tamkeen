@@ -11,7 +11,7 @@
 // quieter style, on a line (or lines) of its own under its line: never tappable, never counted as a seen
 // word (only `.w` words are), and left alone by the page's own translation (translate="no").
 
-import { h, toast, ytRequest } from "../app.js";
+import { h, state, toast, ytRequest } from "../app.js";
 import { askAi, definerConfig, noAi } from "../define-service.js";
 import { DefinerError } from "../definer.js";
 import { settingsHref } from "../fixes.js";
@@ -20,6 +20,7 @@ import { icon } from "../icons.js";
 import { LANGUAGES, langInfo } from "../languages.js";
 import { createTranslator, dualOn, ownLanguageCode, setDualOn, translatePrompt, translationKey, alignLines } from "../dualsubs.js";
 import { dualStore } from "../dualstore.js";
+import { ownCaptionsOnly } from "../ytblocked.js";
 import { fetchCaptions, videoId } from "../ytcaptions.js";
 import { openModal } from "./modal.js";
 
@@ -80,8 +81,8 @@ export function explainDual({ video = false } = {}) {
     </aside>`);
   note.querySelector("strong").textContent = off ? "Translations need the AI" : "Translations need an AI key";
   const why = off
-    ? "You chose No AI in Settings → Word definitions, so there is nothing to translate the lines with. Choose AI there and add your own key (Gemini has a free allowance)."
-    : "Each line is translated into your language by an AI, with your own key: the same one that explains words. You pay the AI company directly and nothing goes through Tamkeen (Gemini has a free allowance).";
+    ? "You chose No AI in Settings → Word definitions, so there is nothing to translate the lines with. Choose AI there and add your own key."
+    : "Each line is translated into your language by an AI, with your own key: the same one that explains words. You pay the AI company directly and nothing goes through Tamkeen.";
   note.querySelector(".kn-why").textContent = `${video ? `${t("YouTube has no captions in your language for this video.")} ` : ""}${t(why)}`;
   const go = note.querySelector(".kn-go");
   go.textContent = off ? "Open Settings" : "Add an AI key";
@@ -130,7 +131,7 @@ export function translatorFor({ ep, segments, study, own, free = null, onLines, 
  * times; null when YouTube has none or can't be asked (the web app's go-between may be refused).
  */
 export async function youTubeTranslations(ep, segments, own) {
-  if (!own.code) return null;
+  if (!own.code || ownCaptionsOnly(state.status && state.status.settings)) return null; // (prototype yt_key_or_extension: the learner's AI translates instead)
   const id = videoId(ep.audio_url) || (/^[\w-]{11}$/.test(String(ep.guid || "")) ? ep.guid : null);
   if (!id) return null;
   try {

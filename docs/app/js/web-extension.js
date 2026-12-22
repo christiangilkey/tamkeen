@@ -12,11 +12,16 @@
 //   - the learner's seen words in the language being learned (lexicon/seen.js: what was looked up or marked
 //     Known, Content -> Words' ticks included), so the bar draws new words in purple as this app does; and the
 //     words looked up or marked known (or new again) in Netflix or Prime Video come back into that list.
+//   - the captions of a YouTube video the learner opened on YouTube (prototype extension_youtube): each comes into the
+//     library as a lesson, and the extension is told which video the learner is about to open for that
+//     (the event "tamkeen:ytwant", from components/extcaptions.js).
 // Only messages from this very page's window and address, with the nonce of this visit, are taken,
 // and what arrives is cleaned to plain values first (extbridge.js).
 import { APP, EXT, checkMessage, cleanPending, cleanSeenKeys, cleanSettings, message } from "./extbridge.js";
 import { studyLanguage } from "./languages.js";
-import { NETFLIX_FEED } from "./netflix.js";
+import { NETFLIX_FEED, extensionOld, extensionUpdateLink } from "./netflix.js";
+import { t as tr, uiLanguage } from "./i18n.js";
+import { feature } from "./prototype.js";
 import { lib, settings } from "./store.js";
 import { episodeUid, feedUid } from "./shared-logic.js";
 import { lookupMode, LOOKUP_EVENT } from "./components/lookupmode.js";
@@ -42,6 +47,7 @@ export function startExtensionBridge({ api, toast, refresh = () => {} }) {
       post("hello");
       sendSettings();
       sendSeen();
+      sayOld();
       return;
     }
     if (d.type === "pending") takePending(cleanPending(d)).catch((err) => console.warn("Tamkeen extension:", err));
@@ -55,6 +61,24 @@ export function startExtensionBridge({ api, toast, refresh = () => {} }) {
   window.addEventListener("tamkeen:learning", () => { sendSettings(); sendSeen(); });
   // The seen list changed (a sync, the first-run common words, Content -> Words' ticks): the extension follows.
   window.addEventListener("tamkeen:lexemes", () => sendSeen());
+  // A video whose captions the learner is about to fetch on YouTube's own page (components/extcaptions.js).
+  window.addEventListener("tamkeen:ytwant", (e) => { if (nonce && feature("extension_youtube")) post("want", { id: e.detail.id }); });
+}
+
+/** An extension added by hand never updates itself, and an old one shows no subtitles on Netflix: say so, at
+ * most once a day, with the way to update it. */
+const OLD_SAID = "tk_ext_old_said";
+function sayOld() {
+  if (!extensionOld()) return;
+  const today = new Date().toDateString();
+  try {
+    if (localStorage.getItem(OLD_SAID) === today) return;
+    localStorage.setItem(OLD_SAID, today);
+  } catch { /* storage off: said every time */ }
+  deps.toast(tr("Your Tamkeen extension is an old version, so subtitles may not show on Netflix. Download the new one to fix it."), {
+    timeout: 15000,
+    action: { label: tr("How to update"), run: () => window.open(extensionUpdateLink(navigator.userAgent, uiLanguage()), "_blank", "noopener") },
+  });
 }
 
 /** Give the extension the learner's seen words in the language being learned (only their keys). */
@@ -79,7 +103,8 @@ export function sendSettings() {
   if (!nonce) return;
   // (card_voices: only whether saved words get their voice by themselves, for the popup's "Add audio";
   // the voice settings and the Azure key never go to the extension.)
-  post("settings", { settings: cleanSettings({ ...settings, card_voices: voicesOnSave(settings) }),
+  post("settings", { settings: cleanSettings({ ...settings, card_voices: voicesOnSave(settings), copy_details: feature("extension_details"),
+    youtube_captions: feature("extension_youtube") }),
     device: { lookup_mode: lookupMode(), word_pause: pauseAfterWord() } });
 }
 
@@ -93,12 +118,12 @@ function remember(set) {
 let next = null; // what came while the last batch was being taken in: taken right after it
 
 /** Titles watched and words saved in Netflix: into the library, then tell the extension which. */
-async function takePending({ words, titles, seen = [], unseen = [] }) {
-  if (!words.length && !titles.length && !seen.length && !unseen.length) return;
-  if (busy) { next = { words, titles, seen, unseen }; return; }
+async function takePending({ words, titles, seen = [], unseen = [], videos = [] }) {
+  if (!words.length && !titles.length && !seen.length && !unseen.length && !videos.length) return;
+  if (busy) { next = { words, titles, seen, unseen, videos }; return; }
   busy = true;
   const { api, toast, refresh } = deps;
-  const kept = { words: [], titles: [], seen: [], unseen: [] };
+  const kept = { words: [], titles: [], seen: [], unseen: [], videos: [] };
   const voiced = []; // the cards made here: they get their voice afterwards (Netflix's sound is never kept)
   try {
     for (const t of titles) {
@@ -109,6 +134,16 @@ async function takePending({ words, titles, seen = [], unseen = [] }) {
         // Broadcast colouring, for the creature out now (each title counts once).
         if (t.finished) import("./game/game.js").then((g) => g.featEpisode("netflix", t.id)).catch(() => {});
       } catch (err) { console.warn("Couldn't keep a Netflix title:", err); }
+    }
+    for (const v of videos) { // (captions read on YouTube's own page: a lesson, like any video added here)
+      try {
+        const episode = await api("/youtube", { method: "POST", body: { video_id: v.id, title: v.title, channel: v.channel, duration: v.duration,
+          language: v.language, auto: v.auto, kind: v.auto ? "auto" : "manual", lines: v.lines } });
+        kept.videos.push({ id: v.id, at: v.at });
+        // Whoever waits for it opens it (components/extcaptions.js); else a line says where it went.
+        const alone = window.dispatchEvent(new CustomEvent("tamkeen:ytlesson", { cancelable: true, detail: { id: v.id, episode } }));
+        if (alone) toast(tr("The video you added on YouTube is now in your library"), { timeout: 10000, action: { label: tr("Open"), run: () => { location.hash = `#/episode/${episode.id}`; } } });
+      } catch (err) { console.warn("Couldn't keep a YouTube video's captions:", err); }
     }
     const feed = await feedUid(NETFLIX_FEED);
     const done = imported();
@@ -150,14 +185,14 @@ async function takePending({ words, titles, seen = [], unseen = [] }) {
       catch (err) { console.warn("Tamkeen extension: words made new again", err); }
     }
     if (kept.seen.length || kept.unseen.length) window.dispatchEvent(new Event("tamkeen:lexemes")); // (screens and the extension follow)
-    if (kept.words.length || kept.titles.length || kept.seen.length || kept.unseen.length) post("ack", kept);
+    if (kept.words.length || kept.titles.length || kept.seen.length || kept.unseen.length || kept.videos.length) post("ack", kept);
     if (added === 1) toast("1 word you saved in Netflix is now in your Vocab");
     else if (added > 1) toast(`${added} words you saved in Netflix are now in your Vocab`);
     if (fromPrime === 1) toast("1 word you saved in Prime Video is now in your Vocab");
     else if (fromPrime > 1) toast(`${fromPrime} words you saved in Prime Video are now in your Vocab`);
     if (fromDisney === 1) toast("1 word you saved in Disney+ is now in your Vocab");
     else if (fromDisney > 1) toast(`${fromDisney} words you saved in Disney+ are now in your Vocab`);
-    if (added || fromPrime || fromDisney || kept.titles.length) refresh();
+    if (added || fromPrime || fromDisney || kept.titles.length || kept.videos.length) refresh();
     // Each word's voice: Azure says the word and its sentence, kept with the card (Settings → Card voices).
     if (voiced.length) {
       import("./voiceplay.js").then(({ voiceNewCard }) => {

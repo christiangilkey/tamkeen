@@ -1,0 +1,20 @@
+// A raid boss's picture outside the battle (the Battle screen, the Raid block, invitations, the gathering): always the
+// version you will fight (raid.js raidVersion), never the normal boss (the owner, 2026-12-19).
+import { loadImage } from "./render.js";
+import { raidSheets } from "./raidvariants.js";
+
+/** Put `boss` in its `version` into `el` (a .boss, .bt-kind-art or .gm-boss), standing and breathing, or lying beaten
+ * (`down`: the last picture of its fall). Until the picture is in, and if it never comes, `el` shows a plain dark
+ * shape. Returns `el`. */
+export function bossPicture(el, boss, version, down = false) {
+  const sheets = raidSheets(boss, version), sheet = sheets[down ? 3 : 0];
+  el.classList.add("boss-version", "waiting");
+  el.classList.toggle("down", down);
+  el.dataset.boss = `${boss}/${version}`;
+  if (sheet) loadImage(sheet).then((img) => {
+    if (!img || el.dataset.boss !== `${boss}/${version}`) return;
+    el.style.backgroundImage = `url("${img.src}")`;
+    el.classList.remove("waiting");
+  });
+  return el;
+}

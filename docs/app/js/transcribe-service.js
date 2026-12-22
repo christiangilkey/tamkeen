@@ -228,12 +228,12 @@ export async function postAudio(cfg, { bytes = null, b64 = "", url = "", name = 
   return askProvider(cfg.provider, request, { ...tryingFor(job), ...extra });
 }
 
-/** Try a key: send one second of silence. Resolves to how long the provider took, in seconds. */
-export async function testKey({ provider, key, model }) {
+/** Try a key: send one second of silence. Resolves to how long the provider took, in seconds. `extra`: as postAudio. */
+export async function testKey({ provider, key, model }, extra = {}) {
   if (!STT_PROVIDERS[provider]) throw new SttError("Unknown provider.");
   if (!key) throw new SttError("Paste an API key first.");
   const t0 = performance.now();
-  await postAudio({ provider, key, model: model || STT_PROVIDERS[provider].defaultModel }, { bytes: silentWav(1), name: "test.wav", type: "audio/wav" });
+  await postAudio({ provider, key, model: model || STT_PROVIDERS[provider].defaultModel }, { bytes: silentWav(1), name: "test.wav", type: "audio/wav" }, null, extra);
   return (performance.now() - t0) / 1000;
 }
 
@@ -492,6 +492,7 @@ export function onJob(fn) { hearers.add(fn); return () => hearers.delete(fn); }
 function tell(uid, more = {}) {
   const j = jobs.get(uid) || {};
   const event = { id: uid, status: j.status || "new", progress: j.progress || 0, error: j.error || null, waiting: j.waiting || null, ...more };
+  event.for_computer = event.status === "queued" && !jobs.has(uid); // (left for the computer: the Library says so)
   for (const fn of hearers) { try { fn(event); } catch (e) { console.error(e); } }
 }
 

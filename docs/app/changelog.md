@@ -14,6 +14,32 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.99.0 — 2026-12-21
+
+**Speaking**
+- Voice calls inside Tamkeen: talk out loud with an AI on your own Gemini key. Its words show as it speaks, every word can be tapped, and you get ideas for what to say next. 18+ only, and DLI students go straight in.
+- Conversation checks your speech key first and explains problems in plain words.
+- "OPI practice" is called "Scenario based" unless you're a DLI student.
+
+**Reviewing**
+- Reading checks: now and then a card in swapped colours shows a sentence with a word you know underlined. You say what it means. It's on at about 1 card in 15 and can be changed in Settings.
+- Check my pictures: lists card pictures that may not fit their word, so you can remove them.
+- New learners with no words get "Start with the 50 most common words".
+
+**Games**
+- New menus as scenes: the raid gathering, the Cookbook with 15 new dish pictures, and Game words.
+- Adventure fights now use your own flashcards instead of multiple choice.
+- "Press W A S D to move" hint in battles on a computer.
+- Raids: The Forgetting is back in three versions (Whiteout, Burning pages, Stolen gold).
+- Farm on a sideways phone: the cards sit beside the farm and nothing is cut off. The screen no longer jumps in games.
+- Rounder water edges in Adventure and the pond.
+
+**YouTube and fixes**
+- Clearer messages when YouTube refuses to share captions, and pasted transcripts work in any language.
+- A new logo: the hooded Muffle, on every app icon.
+- Reset Tamkeen now really starts fresh and deletes your keys from the device.
+- Contact shows the support address, and no personal details appear anywhere in the app.
+
 ## v0.98.1 — 2026-12-18
 
 - **Fixed:** Saving vocab from words into folders, bug fix.
@@ -751,7 +777,7 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 - **Removed:** **The old one-file-per-word course audio.** Since v0.58.0 the courses' audio comes one pack per unit; the 17,456 single files kept for older versions are now gone from the website. Versions up to v0.57.0 show no Word / Sentence buttons on course words (their cards use your card voice instead); update to hear the course recordings.
 - **Fixed:** **Pasting a list into Add words.** A list copied from a spreadsheet or a document opened Scan, because such a copy also carries a picture of itself. Pasted text now always wins: a list (several lines, or spreadsheet columns) goes into the **Paste a list** box, where you can put it right first, and nothing becomes a card until you press **Use these**. The choices under "For these cards" are used for every card in the list. A single word pastes where you put it, as before.
 - **New:** **Important words.** Mark a word as important with the new **Important** flag in its tools (on the Vocab list or on the back of a review card), or mark many at once with **Important** after ticking them. Important words come first: the first reviews in a session, and the first new words let in each day. A small flag shows on them in the list, and `is:important` in the search box finds them. The mark syncs between your devices.
-- **New:** **Contact** in Settings. Its own section at the bottom of Settings lets you send a problem or a question to SGT Gilkey, MLI UAD, who makes Tamkeen. **Report a problem** and **Ask a question** open your own email with the address, a subject, and your Tamkeen version and device already filled in. The address is shown too, with a **Copy** button, for a device with no email app set up.
+- **New:** **Contact** in Settings: send a problem, a question or an idea
 - **New:** **Bigger aquariums.** In Fishing → Basket, buy a bigger aquarium with pearls, the same way rods are bought: the Big tank holds 9 fish (15 pearls), the Reef tank 12 (40 pearls) and the Grand aquarium 18 (100 pearls). A full aquarium now lets a new fish in: **Swap in** asks which fish makes room, and that one goes back to your basket. Friends see your six best fish.
 - **Changed:** **Out of new words for your goal?** When everything is reviewed and your goal wants new words that aren't there, the **Review** box on the Vocab page turns purple, and its blue **Get words** button opens the Library's Words course. The long-term goal card no longer says this too, so it has less text.
 - **New:** **Get the app** is now a section of its own at the top of Settings in the web app, with a download for Windows, Mac, Linux, Android and iPhone (and how to install each), and a list of what the app adds: reels from your Instagram saves, YouTube videos blocked for the web app, the built-in browser, Anki sync, and on a computer free transcripts, vowel marks, offline voices and backups. *(web app)*

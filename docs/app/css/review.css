@@ -273,6 +273,8 @@ body.rv-open { overflow: hidden; }
 .rv-speed { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: #ffe9a8; }
 .rv-speed b { font-size: 16px; }
 .rv-best { opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rv-best[data-fit="1"] { min-width: 0 !important; white-space: normal; text-wrap: balance; font-size: var(--fs-12); line-height: 1.12; } /* (over the width holdFigures set) */
+.rv-mid:has(> .rv-best[data-fit="1"]) { flex: 1 1 0; } /* (all the room there is, so the figures don't change its width) */
 .rv-boost { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 2px 10px; border-radius: 99px; corner-shape: round; font-size: 13px; font-weight: 600; background: rgba(34, 199, 214, .18); border: 1px solid rgba(34, 199, 214, .6); color: #fff; }
 .rv-boost[hidden] { display: none; }
 .rv-boost i { font-style: normal; opacity: .8; }
@@ -853,7 +855,7 @@ body.rv-open { overflow: hidden; }
    philosophy"): the game's pixel font for the reviewer's own words (the studied words keep their script's font, and
    typing is in the plain one), stepped pixel corners on the card (the game panels' frame), the buttons and the tiles.
    The moving colours behind stay. The full-screen reviewer (from the Vocab page) is unchanged. */
-.live-wrap .rv-docked { font-family: var(--fun-font); font-variant-ligatures: none; -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default; }
+.live-wrap .rv-docked { font-family: var(--fun-font); font-variant-ligatures: none; }
 .live-wrap .rv-docked :is(h1, h2, h3, h4) { font-family: var(--fun-font); font-variant-ligatures: none; }
 .live-wrap .rv-docked .display-font { font-family: var(--display-font); }
 .live-wrap .rv-docked :is(input, textarea, select, [contenteditable="true"]) { font-family: var(--ui-font); }
@@ -880,6 +882,11 @@ body.rv-open { overflow: hidden; }
 .rv-docked .rv-scroll.more { -webkit-mask-image: linear-gradient(#000 max(calc(100% - 44px), var(--clear-to, 0px)), transparent max(100%, calc(var(--clear-to, 0px) + 44px)));
   mask-image: linear-gradient(#000 max(calc(100% - 44px), var(--clear-to, 0px)), transparent max(100%, calc(var(--clear-to, 0px) + 44px))); }
 .rv-docked .rv-front { padding-top: 32px; }
+/* A short card (a small phone): its parts sit closer, so that its hint is whole. */
+@container (max-height: 260px) {
+  .rv-docked .rv-front { gap: var(--s-8); padding-bottom: var(--s-12); }
+  .rv-docked .rv-tip { margin-top: 0; }
+}
 .rv-docked .rv-kind { top: 6px; inset-inline-start: 8px; }
 .rv-docked .rv-timer { top: 0; inset-inline: 14px; }
 .rv-docked :is(.rv-actions button, .rv-panel-actions button, .rv-panel .rv-get, .rv-stats > div, .rv-top button, .rv-top .rv-streak, .rv-kind, .rv-boost, .rv-progress) {
@@ -932,7 +939,12 @@ body.rv-open { overflow: hidden; }
 .rp-calls { flex: none; margin-inline-end: auto; display: inline-flex; align-items: center; gap: var(--s-4); min-height: 32px; padding: var(--s-4) var(--s-12); border: 0;
   border-radius: var(--r-pill); background: var(--gold); color: var(--gold-ink); font-size: var(--fs-14); font-weight: 700; }
 .rp-calls { font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 600; font-variant-numeric: tabular-nums; text-align: start; max-width: 100%; }
-.rp-doing { order: 3; flex: 1 1 100%; min-width: 0; font-size: var(--fs-14); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* (what the game is doing: a place two lines high from the start, and a long line in smaller letters rather than cut:
+   reviewplay.js fitDoing. The owner, 2026-12-18: "we should change the size of the text") */
+.rp-doing { order: 3; flex: 1 1 100%; min-width: 0; box-sizing: border-box; height: 32px; display: grid; align-content: safe center; font-size: var(--fs-14); line-height: 16px; text-align: center; overflow: hidden; }
+.rp-doing[data-fit="1"] { font-size: var(--fs-12); }
+.rp-doing[data-fit="2"] { font-family: var(--ui-font); font-size: var(--fs-12); }
+.rp-doing[data-fit="3"] { font-family: var(--ui-font); font-size: var(--fs-12); letter-spacing: -.03em; }
 /* A spot check: a plain solid cover over the whole of the cards (the owner, 2026-11-28: "a clean cover ... It should just
    cover the whole thing"), edge to edge, the game left as it is; the word, four meanings, a 3-second bar, in the cards'
    font. It goes when the check is answered and the cards come back. */
@@ -949,9 +961,9 @@ body.rv-open { overflow: hidden; }
 .rp-check-word { font-family: var(--ar-font); font-size: var(--fs-34); line-height: var(--lh-head); overflow-wrap: anywhere; }
 /* The four meanings: never wider than the box (the owner, 2026-11-28: a long meaning had stretched them off a phone's
    screen, the word and the right answer with them): two across where there is room, else one a row, each long meaning
-   wrapping inside its own button; with too little height the box scrolls (and is centred only when it all fits). */
+   wrapping inside its own button. */
 .rp-check > * { flex: none; min-width: 0; }
-.rp-check-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--s-8); }
+.rp-check-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8); }
 .rp-opt-text { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .rp-opt { position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; gap: var(--s-8); min-height: 52px; padding: var(--s-8) var(--s-12);
   border: 0; border-radius: var(--r-s); background: var(--surface-2); color: var(--ink); font-size: var(--fs-16); font-weight: 600; overflow-wrap: anywhere; }
@@ -1055,41 +1067,49 @@ body.rv-open { overflow: hidden; }
 .mw-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s-4); }
 .mw-text strong { font-size: var(--fs-16); font-weight: 700; }
 .mw-text span { font-size: var(--fs-14); font-weight: 400; line-height: var(--lh-text); color: color-mix(in srgb, var(--game-on) 72%, transparent); }
-/* One layout for every question (the owner, 2026-12-01: "Fix all issues like this where things shift when selecting a
-   response"): the word's place and each meaning's button are one height whatever they say, so the answers are in
-   the same places before an answer, after it and on the next question, beside the game on a computer and in a spot
-   check too. Text too long for its place steps down a size (reviewplay.js fitText sets data-fit 1, 2, 3): the word
-   34, 26, 20, 16px; a meaning 16px, 14px, then 12px in the plain narrower font, and only what still doesn't fit is cut
-   with "…". (A phone's compact practice box has its own, tighter sizes further down.) */
+/* One layout for every question, and the box one size: it covers the cards' half exactly, never over the game, and never
+   scrolls; its text gets smaller until it fits (the owner, 2026-12-01: "Fix all issues like this where things shift when
+   selecting a response", and 2026-12-18: "We shouldn't change the size of the window. Instead, we should change the
+   size of the text"). The word's place, the line under it (the question, then the result in the same place) and the
+   buttons are one height whatever they say; the buttons share what height is left, 96px each at most. Each part steps
+   its text down by itself (reviewplay.js fitText sets `data-fit`), the four meanings together so that none stands out.
+   The box is a container, so a short one (a small phone, a phone on its side) has smaller places. */
+.rp-check { overflow: hidden; container: rp-check / size; }
 .rp-check-word { height: 48px; display: grid; place-items: center; overflow: hidden; }
 .rp-check-word[data-fit="1"] { font-size: var(--fs-26); }
 .rp-check-word[data-fit="2"] { font-size: var(--fs-20); }
 .rp-check-word[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: var(--fs-16); }
-.rp-check-options { grid-auto-rows: 72px; }
-.rp-opt { min-height: 0; line-height: 19px; overflow: hidden; }
-.rp-opt-text[data-fit="1"] { font-size: var(--fs-14); line-height: 17px; }
-.rp-opt-text[data-fit="2"], .rp-opt-text[data-fit="3"] { font-family: var(--ui-font); font-size: var(--fs-12); line-height: 14px; font-weight: 600; overflow-wrap: break-word; }
-.rp-opt-text[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
-/* On a phone the box fits under the game, so the game's own line (what it is doing, the meter) stays in view over it
-   (the owner, 2026-11-28: it was half hidden behind the box's top): the four meanings two across, a long one wrapping
-   in its button, and a little less room between the parts. Taller than that still (a short phone), the box rises only
-   to just under the game's line and scrolls (reviewplay.js placeBox). */
-@media (max-width: 899px) {
-  .rp-check { gap: var(--s-8); }
-  .rp-check-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rp-opt { min-height: 48px; }
+.rp-check-line { height: 40px; display: grid; align-items: center; justify-items: center; overflow: hidden; }
+.rp-check-line > p { max-width: 100%; line-height: 20px; overflow-wrap: break-word; }
+.rp-check-line > p[hidden] { display: none; }
+.rp-check-line > p[data-fit="1"] { font-size: var(--fs-16); line-height: 18px; }
+.rp-check-line > .rp-check-ask[data-fit="1"], .rp-check-line > p[data-fit="2"] { font-size: var(--fs-14); line-height: 16px; }
+.rp-check-line > .rp-check-ask[data-fit="2"], .rp-check-line > p[data-fit="3"] { font-family: var(--ui-font); font-size: var(--fs-12); line-height: 14px; }
+.rp-check > .rp-check-options { flex: 0 1 200px; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+.rp-check-options .rp-opt { min-height: 0; line-height: 19px; overflow: hidden; }
+/* The four meanings' shared steps: 16px, 14px, then the plain narrower font at 14px and 12px, then 12px without the number
+   keys, then with its lines and letters closer (12px is the smallest: DESIGN.md 4). A word is never broken across lines before the last step. */
+.rp-check-options .rp-opt-text { flex: 1 1 auto; overflow-wrap: normal; }
+.rp-check-options[data-fit="1"] .rp-opt-text { font-size: var(--fs-14); line-height: 17px; }
+.rp-check-options:is([data-fit="2"], [data-fit="3"], [data-fit="4"], [data-fit="5"], [data-fit="6"]) .rp-opt-text { font-family: var(--ui-font); font-size: var(--fs-14); line-height: 17px; font-weight: 600; }
+.rp-check-options:is([data-fit="3"], [data-fit="4"]) .rp-opt-text { font-size: var(--fs-12); line-height: 14px; }
+.rp-check-options:is([data-fit="5"], [data-fit="6"]) .rp-opt-text { font-size: var(--fs-12); line-height: 12.5px; letter-spacing: -.03em; }
+.rp-check-options:is([data-fit="4"], [data-fit="5"], [data-fit="6"]) .rp-opt { padding: var(--s-4) var(--s-8); }
+.rp-check-options:is([data-fit="4"], [data-fit="5"], [data-fit="6"]) .rp-key { display: none; }
+.rp-check-options[data-fit="6"] .rp-opt-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--rp-lines, 4); line-clamp: var(--rp-lines, 4); overflow: hidden; overflow-wrap: anywhere; }
+@media (max-width: 899px) { .rp-check { gap: var(--s-8); } }
+@container rp-check (max-height: 300px) {
+  .rp-check-word { height: 34px; font-size: var(--fs-26); }
+  .rp-check-word[data-fit="1"] { font-size: var(--fs-20); }
+  .rp-check-word[data-fit="2"] { font-size: var(--fs-16); }
+  .rp-check-word[data-fit="3"] { font-size: var(--fs-14); }
+  .rp-check-line { height: 32px; }
+  .rp-check-line > p { line-height: 16px; }
+  .rp-check-options:is([data-fit="5"], [data-fit="6"]) .rp-opt { padding-block: 0; }
+  .rp-check-options { gap: var(--s-4) var(--s-8); }
+  .rp-opt { padding-block: var(--s-4) var(--s-8); border-bottom-width: 3px; --rp-sink: 1px; }
 }
-/* (a short phone, 667px and under: tighter still, so Done shows without scrolling) */
-@media (max-width: 899px) and (max-height: 700px) {
-  .rp-check { gap: var(--s-4); }
-  .rp-check-word { font-size: var(--fs-26); height: 40px; }
-  .rp-opt { min-height: 44px; padding-block: var(--s-4) var(--s-8); }
-  /* (a spot check there: rows as short as they were, so the verdict under them stays on the screen; a long meaning
-     in two small lines) */
-  .rp-check-options { grid-auto-rows: 44px; }
-  .rp-opt-text[data-fit="2"], .rp-opt-text[data-fit="3"] { line-height: 13px; }
-  .rp-opt-text[data-fit="3"] { -webkit-line-clamp: 2; line-clamp: 2; }
-}
+@media (max-width: 899px) and (max-height: 700px) { .rp-check { gap: var(--s-4); } }
 /* Keep playing on a phone, compact (the owner, 2026-11-29: "Right now in the keep playing, it covers a lot of the
    minigame"; the box took over half the screen and squeezed the pond): the box sits in the page under the game, only
    as tall as it needs and never over half the screen (more than that scrolls), and the game gets all the rest. One
@@ -1100,34 +1120,35 @@ body.rv-open { overflow: hidden; }
 @media (max-width: 899px) {
   .live-wrap.rp-practising > .rp-dock { flex: 0 1 auto; display: flex; flex-direction: column; max-height: 50%; }
   .live-wrap.rp-practising > .fish, .live-wrap.rp-practising > .farmp { flex: 1 1 0; }
-  .rp-practising .rp-check { position: relative; inset: auto; flex: 0 1 auto; min-height: 0; justify-content: flex-start; gap: var(--s-8);
+  .rp-practising .rp-check { position: relative; inset: auto; flex: 0 1 auto; min-height: 0; justify-content: flex-start; gap: var(--s-8); container: none;
     padding-top: var(--s-4); padding-bottom: max(var(--s-4), env(safe-area-inset-bottom)); }
   .rp-practising .rp-check-bar { height: 6px; }
-  .rp-practising .rp-check-ask { display: none; }
+  .rp-practising .rp-check-line { display: none; }
   /* One height for every question (the owner, 2026-11-29: "It also seems to change height with some of the different
      words"; with long meanings the box grew until the pond was hidden): the word has one place 40px tall and each
      meaning a button 72px tall, whatever they say. Text too long for its place steps down a size (reviewplay.js
-     fitText sets data-fit 1, 2, 3): the word 26, 20, 16, 14px; a meaning 14px, then 12px, then 12px in the plain
-     narrower font, then without its number key, and only what still doesn't fit is cut with "…". */
+     fitText sets data-fit 1, 2, 3): the word 26, 20, 16, 14px; the meanings as in a spot check, from 14px. */
   .rp-practising .rp-check-word { height: 40px; display: grid; place-items: center; overflow: hidden; font-size: var(--fs-26); line-height: 1.2; }
   .rp-practising .rp-check-word[data-fit="1"] { font-size: var(--fs-20); }
   .rp-practising .rp-check-word[data-fit="2"] { font-size: var(--fs-16); }
   .rp-practising .rp-check-word[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: var(--fs-14); }
-  .rp-practising .rp-check-options { grid-auto-rows: 72px; }
+  .rp-practising .rp-check > .rp-check-options { flex: none; grid-auto-rows: 72px; }
   .rp-practising .rp-opt { min-height: 0; gap: var(--s-8); padding: var(--s-4) var(--s-8) var(--s-8); font-size: var(--fs-14); line-height: 18px; overflow: hidden; }
-  .rp-practising .rp-opt-text[data-fit="1"] { font-size: var(--fs-12); line-height: 14px; }
-  .rp-practising .rp-opt-text[data-fit="2"], .rp-practising .rp-opt-text[data-fit="3"] { font-family: var(--ui-font); font-size: var(--fs-12); line-height: 14px; font-weight: 600; overflow-wrap: break-word; }
-  .rp-practising .rp-opt-text[data-fit="3"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
-  .rp-practising .rp-opt:has(.rp-opt-text[data-fit="3"]) .rp-key { display: none; } /* (the longest: its number gives way to the words) */
   .rp-practising .rp-practice-note { font-size: var(--fs-12); line-height: 16px; }
-  .rp-practising .rp-check-verdict, .rp-practising .rp-check-slot { display: none; }
-  .rp-practising .rp-check-head .rp-check-said:not([hidden]) { display: inline; margin-inline-start: auto; font-size: var(--fs-16); font-weight: 700; }
+  /* (a very long meaning, at the smallest size: five lines of it, in the same button) */
+  .rp-practising .rp-check-options:is([data-fit="5"], [data-fit="6"]) .rp-opt { padding-block: 0; border-bottom-width: 3px; --rp-sink: 1px; }
+  .rp-practising .rp-check-options:is([data-fit="5"], [data-fit="6"]) .rp-opt-text { line-height: 12px; }
+  /* (one line, smaller when the row is full: "Nicht ganz" took two and made the row, and so the box, 6px taller) */
+  .rp-practising .rp-check-head .rp-check-said:not([hidden]) { display: inline; margin-inline-start: auto; font-size: var(--fs-16); font-weight: 700; white-space: nowrap; }
+  .rp-practising .rp-check-head .rp-check-said[data-fit="1"] { font-size: var(--fs-14); }
+  .rp-practising .rp-check-head .rp-check-said[data-fit="2"], .rp-practising .rp-check-head .rp-check-said[data-fit="3"] { font-family: var(--ui-font); font-size: var(--fs-12); }
+  .rp-practising .rp-check-head .rp-check-said[data-fit="3"] { white-space: normal; line-height: 12px; max-height: 24px; overflow: hidden; }
   .rp-practising .rp-check-head .rp-check-said.ok { color: var(--gold); }
   .rp-practising .rp-check-head .rp-check-said.no { color: var(--game-hurt-soft); }
   .rp-practising .rp-check-said:not([hidden]) + .rp-check-left { display: none; }
   /* (a short phone, 360 x 640: the note takes two lines there, and the box, half the screen at most, was already full.
      The meanings' rows give those 16px back, so the last row is not pushed out of the box.) */
-  @media (max-height: 700px) { .rp-practising .rp-check-options { grid-auto-rows: 64px; } }
+  @media (max-height: 700px) { .rp-practising .rp-check > .rp-check-options { grid-auto-rows: 64px; } }
   /* (the pond in the middle of the room it gets, its line just over the box: no empty band between them. The stage
      stays the picture's own size, so the catch card over it sits where it always does; the picture is as wide as the
      screen unless the screen is too short for it over the 322px box) */
@@ -1138,7 +1159,28 @@ body.rv-open { overflow: hidden; }
      its seeds and line just over the box) */
   .rp-practising .farmp-field { margin-block: auto; }
   .rp-practising .farmp-foot { flex: none; }
-  .rp-practising .rp-doing { min-height: 18px; } /* (its place kept while it says nothing: the pond doesn't shift) */
+}
+/* A phone on its side: half of it is about 170px tall, too short for the word, its line and two rows of meanings one
+   under the other (the meanings were left as two thin lines). So they stand side by side: the word and its line on the
+   start side, the four meanings on the other, as tall as the box. (Not beside the farm: there the cards
+   stand beside the game, as tall as the screen, below.) */
+@media (max-width: 899px) and (min-width: 560px) and (max-height: 480px) {
+  .live-wrap:not(:has(> .farmp)) .rp-check:not([hidden]) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: repeat(5, auto);
+    gap: var(--s-4) var(--s-16); padding-inline: max(var(--s-12), env(safe-area-inset-left), env(safe-area-inset-right)); }
+  .live-wrap:not(:has(> .farmp)) .rp-check > * { grid-column: 1; align-self: center; }
+  .live-wrap:not(:has(> .farmp)) .rp-check > .rp-check-options, .live-wrap.rp-practising:not(:has(> .farmp)) .rp-check > .rp-check-options { grid-area: 1 / 2 / span 5; align-self: stretch; contain: size; grid-auto-rows: minmax(0, 1fr); gap: var(--s-4) var(--s-8); }
+  .live-wrap.rp-practising:not(:has(> .farmp)) .rp-check { min-height: 160px; }
+}
+/* The farm on a phone on its side: under the game the cards had 170px and the farm's seeds were under
+   them (its top row, field and seeds need about 270px). So the cards stand beside the game, the whole height, half the
+   width (never under 360px), as on a computer; a practice round's box too. */
+@media (max-width: 899px) and (min-width: 560px) and (max-height: 480px) {
+  .live-wrap.rp-on:has(> .farmp) { flex-direction: row; }
+  .live-wrap.rp-on:has(> .farmp) > .farmp { flex: 1 1 0; height: 100%; }
+  .live-wrap.rp-on:has(> .farmp) > .rp-dock { flex: 0 0 max(50%, 360px); max-height: none; } /* (as wide as a phone held upright: the buttons' words fit) */
+  /* (in that narrower farm the spot checks' meter left what the game is doing 43px of its row: it gets a row of its own) */
+  .live-wrap.rp-on:has(> .farmp) .farmp-foot .rp-bar { flex-wrap: wrap; }
+  .live-wrap.rp-on:has(> .farmp) .farmp-foot .rp-doing { flex: 1 1 100%; text-align: center; }
 }
 /* "Get more words" in the app's plain look (review/morewords.js look "plain": the Review banner's Get words on the Vocab
    page): the same two ways as the game's box, as full-width rows */
@@ -1187,3 +1229,21 @@ body.rv-open { overflow: hidden; }
 .rc-due[hidden] { display: none; }
 .rc-due button { background: none; border: 0; padding: var(--s-4) var(--s-8); min-height: 44px; color: var(--teal); font: inherit; font-weight: 600; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .rc-card { transition: none; } }
+
+/* ---------- a new learner's first words (review/startwords.js) ---------- */
+/* "Start with the 50 most common words", the one main button wherever there is nothing to do without words: Games, Battle,
+   the pond, Vocab and the reviewer itself. The button keeps its screen's own look; only the room round it is here. */
+.start-words { display: flex; flex-direction: column; align-items: center; gap: var(--s-8); width: 100%; }
+.start-words .start-words-go { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; min-height: 48px; padding: var(--s-8) var(--s-24);
+  font-weight: 600; line-height: var(--lh-head); text-align: center; white-space: normal; text-wrap: balance; overflow-wrap: anywhere; }
+.start-words-note { max-width: 340px; margin: 0; color: inherit; font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; }
+.start-words [hidden] { display: none; }
+.rv-panel .start-words .rv-get { margin: 0; padding: var(--s-8) var(--s-24); }
+.rv-panel-body .start-words { margin: 0 0 var(--s-16); }
+.rv-panel-actions .start-words { flex: 0 0 100%; }
+.first-words { display: flex; flex-direction: column; align-items: center; gap: var(--s-12); text-align: center; }
+.first-words[hidden] { display: none; }
+.first-words p { margin: 0; color: var(--ink-2); }
+.empty .start-words { margin: var(--s-16) 0 var(--s-24); }
+/* "Add words" steps back to an outline while it is the first words that want pressing (pages/vocab.js). */
+.vocab-add.quiet, .vocab-add.quiet:hover:not(:disabled) { background: transparent; border: 1px solid var(--line); color: var(--ink); }

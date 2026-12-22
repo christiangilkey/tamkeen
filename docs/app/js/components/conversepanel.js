@@ -39,7 +39,8 @@ import { chosenDialect, voiceNewCard } from "../voiceplay.js";
 import { ARABIC_VARIETIES } from "../coursedata.js";
 import { dliState } from "../dli.js";
 import { reward } from "../game/game.js";
-import { hear, hearInfo } from "../hear-service.js";
+import { hear, hearCheck, hearInfo } from "../hear-service.js";
+import { hearFailed, keyProblem, passed, remember } from "../hearcheck.js";
 import { canRecord, listen } from "../hearmic.js";
 import { decodeToMono, RATE as MIC_RATE, trimToSpeech } from "../cardaudio.js";
 import { scorer, scoreView } from "./pronresult.js";
@@ -158,6 +159,25 @@ export function conversePanel(box, lang, { classic = false } = {}) {
     return b;
   }
 
+  /** Does the key for writing speech down work? Tried on `btn` before the first recording (hearcheck.js); says what is wrong. */
+  async function keyWorks(btn) {
+    const check = hearCheck(lang);
+    if (passed(check.id)) return true;
+    btn.dataset.state = "wait";
+    btn.disabled = true;
+    const bad = await keyProblem(hearInfo(lang), check);
+    btn.dataset.state = "idle";
+    btn.disabled = false;
+    if (bad && !closed) toast(bad.text, { error: true });
+    return !bad;
+  }
+  /** What was said in `blob`. (It worked, so the key needs no check for a while.) */
+  async function writtenDown(blob) {
+    const { text } = await hear(blob, lang);
+    remember(hearCheck(lang).id);
+    return text;
+  }
+
   /** "Say it": the learner says a line. With an Azure key and a language Azure checks, the attempt gets a
    * pronunciation score (each word coloured: pronresult.js); otherwise what was heard shows in `out`, with
    * whether that was it. */
@@ -169,9 +189,10 @@ export function conversePanel(box, lang, { classic = false } = {}) {
     b.onclick = async () => {
       if (mic) { mic.stop(); return; }
       stopSaying();
+      if (!score && !(await keyWorks(b)) || !live()) return;
       let me;
       try { me = mic = await listen({ onLevel: (v) => b.style.setProperty("--level", String(v)) }); }
-      catch (e) { toast(e.message, { error: true }); return; }
+      catch (e) { toast(t(e.message), { error: true }); return; }
       b.dataset.state = "rec";
       const blob = await me.done;
       if (mic === me) mic = null;
@@ -182,7 +203,8 @@ export function conversePanel(box, lang, { classic = false } = {}) {
       b.disabled = true;
       try {
         if (score) {
-          const speech = trimToSpeech(await decodeToMono(blob), MIC_RATE);
+          const sound = await decodeToMono(blob).catch(() => null); // (a recording this browser can't read: nothing heard)
+          const speech = sound && trimToSpeech(sound, MIC_RATE);
           const result = speech ? await score(speech.samples, MIC_RATE) : { heard: false, words: [] };
           if (!live()) return;
           out.hidden = false;
@@ -191,7 +213,7 @@ export function conversePanel(box, lang, { classic = false } = {}) {
           if (result.overall != null && result.overall >= 80) buzz("success");
           return;
         }
-        const { text } = await hear(blob, lang);
+        const text = await writtenDown(blob);
         if (!live()) return;
         const c = closeness(text, line, lang);
         out.hidden = false;
@@ -203,7 +225,9 @@ export function conversePanel(box, lang, { classic = false } = {}) {
         out.append(heard, " ", verdict);
         if (c.score >= CLOSE_ENOUGH) buzz("success");
       } catch (e) {
-        if (live()) toast(e.message || String(e), { error: true });
+        // (a score's errors are Azure's, already in plain words: pronscore.js)
+        const bad = score ? t(e.message) : hearFailed(e, hearInfo(lang)).text;
+        if (live()) toast(bad, { error: true });
       } finally {
         b.dataset.state = "idle";
         b.disabled = false;
@@ -328,7 +352,7 @@ export function conversePanel(box, lang, { classic = false } = {}) {
       <aside class="key-note cv-need" role="note" hidden>
         <span class="kn-ico" aria-hidden="true">${icon("lock", 18)}</span>
         <span class="kn-text"><strong>Conversation needs an AI key</strong>
-          <span>The other person is played by an AI, with your own key, so you pay the AI company directly and nothing goes through Tamkeen. Gemini has a free allowance.</span></span>
+          <span>The other person is played by an AI, with your own key, so you pay the AI company directly and nothing goes through Tamkeen.</span></span>
         <a class="kn-go" href="#/settings?s=words&amp;show=key">Add an AI key</a>
       </aside>
       <label class="course-variety" hidden><span>Dialect</span><select aria-label="Which Arabic to speak"></select></label>
@@ -726,11 +750,18 @@ export function conversePanel(box, lang, { classic = false } = {}) {
       if (!canRecord()) { toast(t("This device can't record sound here."), { error: true }); return; }
       if (!hearInfo().can) { noHearing(); return; }
       stopSaying();
+      if (!passed(hearCheck(lang).id)) {
+        status.textContent = t("Checking your key");
+        const works = await keyWorks(micBtn);
+        if (!live()) return;
+        status.textContent = "";
+        if (!works) return;
+      }
       let me;
       try {
         me = mic = await listen({ onLevel: (v) => micBtn.style.setProperty("--level", String(v)) });
       } catch (e) {
-        toast(e.message, { error: true });
+        toast(t(e.message), { error: true });
         return;
       }
       micBtn.dataset.state = "rec";
@@ -745,7 +776,7 @@ export function conversePanel(box, lang, { classic = false } = {}) {
       micBtn.disabled = true;
       status.textContent = t("Writing down what you said…");
       try {
-        const { text } = await hear(blob, lang);
+        const text = await writtenDown(blob);
         if (!live()) return;
         if (!text) toast(t("I couldn't hear you. Try again, a little closer to the microphone."));
         else {
@@ -754,7 +785,8 @@ export function conversePanel(box, lang, { classic = false } = {}) {
           input.focus({ preventScroll: true });
         }
       } catch (e) {
-        if (live()) toast(e.message || String(e), { error: true });
+        const bad = hearFailed(e, hearInfo(lang));
+        if (live()) toast(bad.text, { error: true });
       } finally {
         micBtn.dataset.state = "idle";
         micBtn.disabled = false;

@@ -22,14 +22,14 @@
 <main>
   <header>
     <img src="icon-128.png" alt="">
-    <div><h1>Privacy Policy</h1><div class="muted">Tamkeen for Netflix &amp; Prime Video (browser extension) · Last updated November 21, 2026</div></div>
+    <div><h1>Privacy Policy</h1><div class="muted">Tamkeen for Netflix &amp; Prime Video (browser extension) · Last updated December 18, 2026</div></div>
   </header>
 
   <p>"Tamkeen for Netflix &amp; Prime Video" is a free browser extension for learning a language. On Netflix's
   website it shows the subtitles in the language you are learning as words you can click, with the whole transcript
   beside the video and the meaning of any word you click. On Prime Video's website it shows the subtitle line Prime
   Video is showing on your screen, beside the player, as words you can click. It works together with the free Tamkeen web app
-  (<a href="https://christiangilkey.github.io/tamkeen/app/">christiangilkey.github.io/tamkeen/app</a>), where your
+  (<a href="https://learntamkeen.com/app/">learntamkeen.com/app</a>), where your
   library and saved words live.</p>
 
   <p><strong>In short:</strong> the extension keeps its data in your own browser. It sends nothing to the developer,
@@ -48,8 +48,8 @@
       subtitle files Netflix's player downloads.</li>
     <li><strong>Prime Video's website</strong> (<code>www.primevideo.com</code>, and Amazon's video pages,
       <code>amazon.&lt;country&gt;/gp/video/</code>), where you watch with your own Amazon account.</li>
-    <li><strong>The Tamkeen web app's own pages</strong> (<code>christiangilkey.github.io/tamkeen/app/</code>), to
-      pass your settings and saved words between the web app and the extension.</li>
+    <li><strong>The Tamkeen web app's own pages</strong> (<code>learntamkeen.com/app/</code>, and its older address
+      <code>christiangilkey.github.io/tamkeen/app/</code>), to pass your settings and words between the web app and the extension.</li>
   </ul>
   <p>It does not run on any other website, and it does not look at your browsing anywhere else.</p>
 
@@ -61,10 +61,12 @@
       remembers that subtitle choice for your Netflix profile, as it would if you chose it yourself.</li>
     <li><strong>The screen.</strong> While a title plays it hides Netflix's own subtitles and controls and fits the
       picture beside Tamkeen's subtitle bar and transcript.</li>
-    <li><strong>The subtitles.</strong> It watches the network requests made in Netflix tabs only to notice when
-      Netflix's player downloads a subtitle file. It then downloads that same file once more from Netflix's servers
-      (without your Netflix cookies) and reads its lines. A file in another language is dropped as soon as its
-      language is known. Nothing else about those requests is read or kept.</li>
+    <li><strong>The subtitles.</strong> It finds the title's subtitles in three ways, because Netflix's page changes
+      and no single way always works: it reads the subtitle files Netflix's player receives in the page; it reads the
+      page's own list of the title's subtitles; and it watches the network requests made in Netflix tabs, only to
+      notice when Netflix's player downloads a subtitle file. When it needs a file itself, it downloads it from
+      Netflix's servers without your Netflix cookies. A file in another language is dropped as soon as its language
+      is known. Nothing else the page receives or requests is kept.</li>
     <li><strong>The title's name.</strong> It asks Netflix's own website for the name of the title you are watching
       (the same information Netflix's page shows), so the transcript and your saved words can say which title they
       came from.</li>
@@ -106,6 +108,9 @@
       and when; for Prime Video, only the words you save, with their sentence and the title's name), until the
       Tamkeen web app has taken them. The extension then deletes them.</td><td>So they reach your
       Tamkeen library and vocabulary list.</td></tr>
+    <tr><td>Which words you already know or have seen: the list the Tamkeen web app gives it, and the words you click
+      on while watching, until the web app has taken them.</td><td>So new words stand out in the subtitles, and your
+      progress in Tamkeen stays right.</td></tr>
     <tr><td>Small choices: whether the transcript sidebar is open, and that you have seen a one-time
       note.</td><td>To remember your layout.</td></tr>
   </table>
@@ -115,8 +120,8 @@
   <h2>What leaves your browser, and to whom</h2>
   <ul>
     <li><strong>The Tamkeen web app, in the same browser.</strong> When you open the web app, the extension hands it
-      the words you saved and the titles you watched (with their subtitle lines), and the web app hands the extension
-      the settings above. This happens inside your browser, between the web app's page and the extension; nothing
+      the words you saved or looked up and the titles you watched (with their subtitle lines), and the web app hands the
+      extension the settings and the list of seen words above. This happens inside your browser, between the web app's page and the extension; nothing
       goes to a server. The web app then keeps them in your library on your device, and in your own Google Drive if
       you turned on sync there. What the web app does is described in
       <a href="../privacy.html">Tamkeen's privacy policy</a>.</li>
@@ -131,8 +136,7 @@
       language, the files come from Tamkeen's website (<code>christiangilkey.github.io/tamkeen/lexicon/</code>),
       hosted by GitHub. That is an ordinary download: no personal data is sent, though GitHub, like any website,
       sees your IP address (see <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>).</li>
-    <li><strong>Netflix.</strong> Only the requests described above: the title's name, and the subtitle file
-      downloaded again. Netflix's own privacy policy covers your use of Netflix.</li>
+    <li><strong>Netflix.</strong> Only the requests described above: the title's name, and subtitle files. Netflix's own privacy policy covers your use of Netflix.</li>
     <li><strong>Amazon.</strong> Nothing: on Prime Video the extension only reads your screen. Amazon's own privacy
       notice covers your use of Prime Video.</li>
   </ul>

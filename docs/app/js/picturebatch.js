@@ -2,11 +2,11 @@
 // voices' switch "Add a picture to new cards" (cards saved from then on get one, on any screen: the app's api() tells
 // cardsSaved), and "Add pictures to my cards" there and in the Vocab page's ⋯ menu (the cards shown: a folder, or all).
 //
-// One worker for both, going gently on Openverse (cardpicture.js has its rules): one card every BATCH_GAP_MS, at
-// most BATCH_DAY_CAP searches a day on this device, and a "slow down" (429) stops it at once. A card searched for
-// with nothing found is not searched for again on this device (TRIED_KEY). Each card gets the first picture for its
-// short meaning (cardpicture.js findPictures: Openverse, else Wikimedia Commons); the learner can change it on the
-// card at any time (components/cardpic.js).
+// One worker for both, going gently on the picture sites (cardpicture.js has their rules): one card every BATCH_GAP_MS,
+// at most BATCH_DAY_CAP searches a day on this device, and a "slow down" (429) stops it at once. A card searched for
+// with nothing found is not searched for again on this device (TRIED_KEY). A card gets a picture by itself only when it
+// surely shows the word (cardpicture.js autoPictures, 2026-12-18: better none than a wrong one); most words get none.
+// The learner can search for one, or change it, on the card at any time (components/cardpic.js).
 //
 // On unless switched off (prototype "card_pictures_auto", the owner's pick "C: both", 2026-12-09: many asked how to put
 // pictures on cards and weren't finding it): with it, "Add a picture to new cards" is on for everyone who hasn't
@@ -19,7 +19,7 @@
 // stop while the app stays open, the next time a card is saved, and when the Vocab page opens (resumeWaiting).
 
 import { feature } from "./prototype.js";
-import { BATCH_GAP_MS, batchRoom, cardsWanting, commonsOn, countSearch, findPictures, pictureOf, searchQuery } from "./cardpicture.js";
+import { BATCH_GAP_MS, autoPictures, batchRoom, cardsWanting, commonsOn, countSearch, picturable, pictureOf, searchQuery } from "./cardpicture.js";
 
 const AUTO_KEY = "tk_pic_auto";     // "1" on, "0" switched off (this device); no value: the default
 const TIP_KEY = "tk_pic_tip_seen";  // "1": the one-time tip on the review card has been shown
@@ -56,7 +56,8 @@ export function tipShown() {
 function tried() {
   try { return new Set(JSON.parse(localStorage.getItem(TRIED_KEY) || "[]")); } catch { return new Set(); }
 }
-function noteTried(uid) {
+/** Never look for a picture for this card by itself again on this device (none found, or its picture was taken off). */
+export function noteTried(uid) {
   const set = tried();
   set.add(uid);
   try { localStorage.setItem(TRIED_KEY, JSON.stringify([...set].slice(-TRIED_MAX))); } catch { /* full: forget */ }
@@ -149,13 +150,14 @@ function laterOnce(fn, ms) {
 /** `deps` lets the tests give their own search, saving and waiting (or _useDeps, for the runs addPictures starts). */
 export function run(deps = testDeps) {
   if (worker) return worker;
-  const { search = findPictures, use = null, wait = sleep, room = () => batchRoom(store() || mem, today()), count = () => countSearch(store() || mem, today()),
+  const { search = autoPictures, use = null, wait = sleep, room = () => batchRoom(store() || mem, today()), count = () => countSearch(store() || mem, today()),
           changed = () => {}, later = laterOnce } = deps;
   progress.running = true;
   progress.stopped = "";
   tell();
   worker = (async () => {
-    const put = use || (await import("./components/cardpic.js")).useResult;
+    const useResult = use || (await import("./components/cardpic.js")).useResult;
+    const put = (v, result) => useResult(v, result, { pick: "auto" });
     let first = true;
     while (queue.length) {
       if (!room()) {  // (the day's searches used up: with Commons on, the rest wait for tomorrow, then go on)
@@ -167,6 +169,13 @@ export function run(deps = testDeps) {
       if (!v) continue;
       seen.delete(v.uid || v.id);
       if (pictureOf(v)) { progress.done++; tell(); continue; }
+      if (!picturable(v.meaning)) {  // (a word no photo shows: nothing asked, no wait, not one of the day's searches)
+        noteTried(v.uid || v.id);
+        progress.none++;
+        progress.done++;
+        tell();
+        continue;
+      }
       if (!first) await wait(BATCH_GAP_MS);  // (between two searches)
       first = false;
       if (progress.stopped === "stopped") break;  // (Stop pressed while waiting)
@@ -211,8 +220,8 @@ export function run(deps = testDeps) {
 
 const mem = { data: new Map(), getItem(k) { return this.data.get(k) ?? null; }, setItem(k, v) { this.data.set(k, String(v)); } };
 
-/** A card got its picture: the screens showing it draw it (pages/vocab.js, pages/review.js listen). */
-function announce(v, card) {
+/** A card got its picture (or lost it: ""): the screens showing it draw it (pages/vocab.js, pages/review.js listen). */
+export function announce(v, card) {
   try { window.dispatchEvent(new CustomEvent("tk-card-picture", { detail: { id: v.id, uid: v.uid, picture: card.picture || "" } })); } catch { /* tests */ }
 }
 

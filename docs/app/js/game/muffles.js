@@ -158,7 +158,17 @@ export function knownKeys(vocab, learned, review, lang, mature = 4) {
   return out;
 }
 
-/** A line as the bubble shows it: [{text, known, glyphs}] word by word (`text` with the punctuation after it), and how
+// Marks that open what comes next ("¿Qué es esto? ¡Enséñame!"): written right against the word after them, with a space before;
+// French's guillemet with a space after it too; Japanese and Chinese brackets, which have no spaces.
+const OPENS = /\s(\S+|\u00ab\s)$|([\u300c\u300e\uff08\u3010\u300a]+)$/;
+/** Where word `i` of a line starts as it is written: at the marks that open it, if any. */
+function startOf(line, ranges, i) {
+  if (!i) return 0;
+  const m = OPENS.exec(line.slice(ranges[i - 1][1], ranges[i][0]));
+  return ranges[i][0] - (m ? (m[1] || m[2]).length : 0);
+}
+
+/** A line as the bubble shows it: [{text, known, glyphs}] word by word (`text` with the punctuation around it), and how
  * many of its words are known. Its words are found as the app's word popups find them (languages.wordRanges: at the
  * spaces, or for Japanese, Chinese and Thai by the word breaker). */
 export function readLine(line, known, lang, seen = null) {
@@ -166,7 +176,7 @@ export function readLine(line, known, lang, seen = null) {
   const ranges = wordRanges(line, lang);
   const out = ranges.map(([from, to], i) => {
     const word = line.slice(from, to);
-    const text = line.slice(i ? from : 0, i + 1 < ranges.length ? ranges[i + 1][0] : line.length).trim();
+    const text = line.slice(startOf(line, ranges, i), i + 1 < ranges.length ? startOf(line, ranges, i + 1) : line.length).trim();
     const forms = formsOf(word, lang);
     const ok = forms.some((k) => known.has(k)) || !!(seen && seen.has(i)); // (or seen in a text: seen.seenOf, by index)
     return { text, known: ok, glyphs: ok ? null : glyphsFor(word), key: forms[0] }; // (key: how a woken word is kept, farmuses.wake)
