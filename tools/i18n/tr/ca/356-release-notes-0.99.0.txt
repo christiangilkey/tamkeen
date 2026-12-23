@@ -1,0 +1,17 @@
+# v0.99.0 release notes (What's new), the owner's own lines.
+e3866df2	Trucades de veu dins de Tamkeen: parla en veu alta amb una IA amb la teva pròpia clau de Gemini. Les seves paraules apareixen mentre parla, pots tocar cada paraula i reps idees del que pots dir després. Només per a majors de 18 anys; els estudiants del DLI hi entren directament.
+dca5efdd	Conversa comprova primer la teva clau de veu i explica els problemes amb paraules senzilles.
+d3f0800f	«Pràctica d'OPI» es diu «Pràctica amb situacions» si no ets estudiant del DLI.
+446b93ea	Comprovacions de lectura: de tant en tant, una targeta amb els colors invertits mostra una frase amb una paraula que coneixes subratllada. Tu dius què vol dir. Està activada en aproximadament 1 de cada 15 targetes i es pot canviar a Configuració.
+9134b2a8	Revisa les meves imatges: mostra les imatges de les targetes que potser no encaixen amb la seva paraula, perquè les puguis treure.
+cf2a4e73	Qui comença sense paraules rep «Comença amb les 50 paraules més comunes».
+f96be096	Menús nous en forma d'escenes: la trobada de la incursió, el Receptari amb 15 imatges noves de plats, i Paraules dels jocs.
+250d8820	Els combats d'Aventura ara fan servir les teves pròpies targetes en lloc d'opcions múltiples.
+f0a042dc	Avís «Prem W A S D per moure't» als combats en un ordinador.
+fab748df	Incursions: L'Oblit torna en tres versions (Torb blanc, Pàgines en flames, Or robat).
+06c14bc1	Granja amb el telèfon en horitzontal: les targetes queden al costat de la granja i no es talla res. La pantalla ja no salta als jocs.
+61fadc93	Vores de l'aigua més arrodonides a Aventura i a l'estany.
+c0987f7e	Missatges més clars quan YouTube es nega a compartir els subtítols, i les transcripcions enganxades funcionen en qualsevol llengua.
+ab069f25	Un logotip nou: el Muffle amb caputxa, a totes les icones de l'aplicació.
+6e650a15	Restableix Tamkeen ara comença de debò de zero i esborra les teves claus del dispositiu.
+bdcc1264	Contacte mostra l'adreça d'assistència, i no apareixen dades personals enlloc de l'aplicació.

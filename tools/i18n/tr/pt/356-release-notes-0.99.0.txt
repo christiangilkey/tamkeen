@@ -1,0 +1,17 @@
+# v0.99.0 release notes (What's new), the owner's own lines.
+e3866df2	Chamadas de voz dentro do Tamkeen: fale em voz alta com uma IA usando sua própria chave do Gemini. As palavras dela aparecem enquanto fala, cada palavra pode ser tocada e você recebe ideias do que dizer em seguida. Só para maiores de 18; alunos do DLI entram direto.
+dca5efdd	Conversa verifica primeiro sua chave de voz e explica os problemas em palavras simples.
+d3f0800f	"Prática de OPI" se chama "Baseada em situações", a menos que você seja aluno do DLI.
+446b93ea	Verificações de leitura: de vez em quando, um cartão com as cores trocadas mostra uma frase com uma palavra que você conhece sublinhada. Você diz o que ela significa. Fica ligada em cerca de 1 a cada 15 cartões e pode ser mudada em Configurações.
+9134b2a8	Verificar minhas imagens: lista as imagens dos cartões que talvez não combinem com a palavra, para você poder removê-las.
+cf2a4e73	Quem começa sem palavras recebe "Começar com as 50 palavras mais comuns".
+f96be096	Novos menus como cenas: o encontro da incursão, o Livro de receitas com 15 novas imagens de pratos, e Palavras dos jogos.
+250d8820	As lutas da Aventura agora usam seus próprios cartões em vez de múltipla escolha.
+f0a042dc	Dica "Pressione W A S D para se mover" nas batalhas no computador.
+fab748df	Incursões: O Esquecimento volta em três versões (Nevasca branca, Páginas em chamas, Ouro roubado).
+06c14bc1	Quinta com o celular deitado: os cartões ficam ao lado da quinta e nada é cortado. A tela não pula mais nos jogos.
+61fadc93	Bordas da água mais arredondadas na Aventura e no lago.
+c0987f7e	Mensagens mais claras quando o YouTube se recusa a compartilhar as legendas, e transcrições coladas funcionam em qualquer idioma.
+ab069f25	Um novo logotipo: o Muffle de capuz, em todos os ícones do app.
+6e650a15	Redefinir o Tamkeen agora começa do zero de verdade e apaga suas chaves do aparelho.
+bdcc1264	Contato mostra o endereço de suporte, e nenhum dado pessoal aparece em lugar nenhum do app.

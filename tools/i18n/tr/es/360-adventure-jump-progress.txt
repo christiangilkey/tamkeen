@@ -1,0 +1,87 @@
+# Adventure's jump and its items, the cards' progress pop-up, attack motions, Show translation (hidden prototypes, 2026-12-23)
+1eba140f	Saltar
+2c35d520	Demasiado lejos para saltar.
+dd61009b	¡Lo has saltado!
+7b764a6c	Musgo elástico
+3da2b2f7	Los saltos llegan un 15 % más lejos
+7a085f99	+15 % por copia (45 % como máximo)
+d2cffaa4	Creció en las piedras del viejo puente. El puente ya no está; el rebote se quedó.
+dded7c17	Campanilla de aterrizaje
+b6c4ad2f	Durante 2 s después de aterrizar de un salto, caminas un 20 % más rápido
+f2028e7b	Una Muffle se la cosió al talón para que los demás la oyeran volver a casa.
+024076bc	Cinta de viento a favor
+a24a949c	Caminas un 10 % más rápido mientras ningún enemigo te persigue
+0a4febe9	+10 % por copia (30 % como máximo)
+3724fea7	Átala a cualquier cosa, y el viento recuerda hacia dónde ibas.
+cc56ee37	Piedra saltarina
+a278852f	Un salto más en el aire antes de aterrizar
+df8a571a	un salto más por copia (3 como máximo)
+bc02776a	Una piedra plana de río que nunca se hundió. Lánzala y sigue adelante.
+20c663b8	Capa de vilano
+6bb85d99	Mantén pulsado Saltar en el aire para planear: bajas más despacio y llegas hasta la mitad más lejos
+94c8f4b3	+25 % más lejos por copia (el doble de lejos como máximo)
+11233456	Tejida con pelusa de semillas que la niebla nunca logró hundir.
+014f35e5	Zueco de trueno
+bff715f3	Al aterrizar de un segundo salto empujas un paso atrás a los enemigos cercanos y rompes rocas y cajas. Sin daño
+91756d10	un empujón más amplio por copia
+74f9841d	Un zueco de madera de las escaleras de la torre de la tormenta. Nadie encontró nunca el otro.
+58c6d840	Mecha del farolero
+65d56edf	Cada aterrizaje deja una luz durante 4 s; los enemigos que la pisan caminan un 20 % más lento
+ca101c42	El farolero recorría el pueblo cada atardecer. La mecha todavía quiere hacerlo.
+a8442b24	Manoplas de hiedra
+43f40895	Salta contra un risco y trepa por él: un nivel más arriba
+84f66c5d	Tejidas con la hiedra del muro del faro. Nunca se soltó.
+2ccabbbc	Cuerda de los Caminantes
+3bd65707	Un salto que no encuentra dónde pisar cae en el suelo más cercano, a dos casillas como mucho, en vez de dar la vuelta
+06494ec7	+1 casilla por copia
+a8e6ea2b	Con un nudo a cada brazada. Cada nudo es alguien que llegó a casa.
+2e3bdc59	Botella de fatuo
+edf00b9d	Un salto que termina sobre agua, lava o una valla sigue flotando hasta 1,5 s, como hacen los que flotan
+7020148b	Un fatuo que dejó la niebla por su cuenta. Te lleva porque le gusta la vista.
+2da29bb8	Zapatos sin amarras
+30063094	Los saltos llegan el doble de lejos
+548411f4	Olvidaron el suelo. A veces olvidan parar.
+f49f010d	Resbalas una casilla al aterrizar
+7919da27	Silbato del Caminante
+d5498ff3	Te lanzas un trecho corto hacia donde caminas, por encima de un hueco como en un salto
+810b856d	Una nota corta, y tus pies van adonde fue el sonido.
+9138c0d0	Despertando la Piedra del Camino
+e0388d10	Rompiendo los sellos
+65b346b8	Abriendo el cofre grande
+fc9811a3	Rompiendo el sello de palabra de la cámara
+e13b5318	Destapando el carro de los Muffle
+046ad1d9	Abriendo el cofre oculto
+1e981ffd	Respondiendo en el santuario de palabras
+1efce6d6	Encendiendo las piedras de palabras
+8c1c3345	Encendiendo la piedra de palabras
+8ac28a16	Encendiendo los faroles
+d7a545e1	Encendiendo el farol
+a34729c7	Abriendo la cápsula de letras
+b59155f8	Respondiendo en el Altar de la niebla
+ed668814	Abriendo la jarra agrietada
+df489eb5	Abriendo el morral
+886e36a7	{0} de {1} con luz
+36637463	1 tarjeta más
+33447384	{0} tarjetas más
+8866a0b7	Los sellos se rompen.
+2365a770	El cofre grande se abre.
+63b849d4	El sello de palabra de la cámara se rompe.
+efc3a27e	Las telas del carro se retiran.
+e658082b	El cofre oculto se abre.
+d0bb2b2f	El santuario se ilumina.
+f98dfc31	La piedra de palabras se enciende.
+d514ed2f	El farol está encendido.
+0d928db7	La cápsula se abre de golpe.
+02af73b9	El Altar de la niebla responde.
+38a2de69	La jarra agrietada se abre.
+c6fa2305	El morral se abre.
+318c5d1e	Disparo con voltereta
+f02a21f3	Llamada del pisotón
+3f706948	Torbellino
+371eee3d	Bala de cañón
+49764443	Mostrar traducción
+07464ed5	mostrar la traducción
+596fd7cd	No tienes conexión: la traducción necesita internet.
+3551c28d	La traducción no llegó. Toca para intentarlo de nuevo.
+ae47b9e3	Traduciendo…
+db8eaa6e	Mostrar la traducción de la frase (T)

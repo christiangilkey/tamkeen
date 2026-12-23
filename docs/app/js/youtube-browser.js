@@ -265,7 +265,9 @@
   // this script, and the setting is taken off `window` at once so YouTube's own scripts never see it:
   //   window.__tamkeenCaptionTag = {lang, taught: [codes], made: [ids with Gemini's captions in the
   //   library], text: the tag (translated), long: the tag for a video too long for Gemini, max: seconds,
-  //   dub: "Arabic track available" (translated), for a video YouTube also offers dubbed in `lang`}
+  //   dub: "Arabic track available" (translated), for a video YouTube also offers dubbed in `lang`,
+  //   translated: "Translated captions only" (translated), for a video whose only captions in `lang` are
+  //   YouTube's machine translation}
   // The dub tag comes from the same answer (dubbedAudio in ytcaptions.js, copied as dubbed() below).
   var tagCfg = window.__tamkeenCaptionTag || null;
   try { delete window.__tamkeenCaptionTag; } catch (e) { window.__tamkeenCaptionTag = undefined; }
@@ -301,6 +303,12 @@
     for (i = 0; i < from.length; i++) if (from[i] !== wanted && (taught || []).indexOf(from[i]) >= 0) return "other";
     return "none";
   }
+  /** translatedOnly (ytcaptiontag.js): are YouTube's translations the only captions in `wanted`? */
+  function translatedOnly(tracks, wanted, taught) {
+    if (verdict(tracks, wanted, taught) !== "yes") return false;
+    for (var i = 0; i < tracks.length; i++) if (tracks[i] && tracks[i].baseUrl && baseLanguage(tracks[i].languageCode) === wanted) return false;
+    return true;
+  }
   /** dubbedAudio (ytcaptions.js): does the answer list an audio track in `wanted` that isn't the
    * video's own sound? */
   function dubbed(data, wanted) {
@@ -314,7 +322,7 @@
     }
     return hit && original !== wanted;
   }
-  /** checkCaptions (ytcaptions.js): {captions: "yes"|"other"|"none"|"unknown", seconds, dub}. */
+  /** checkForTags (ytcaptiontag.js): {captions: "yes"|"other"|"none"|"unknown", seconds, dub, translated}. */
   function askYouTube(id) {
     var seconds = 0;
     var dub = false;
@@ -331,7 +339,7 @@
         dub = dub || dubbed(data, tagCfg.lang);
         var renderer = (data.captions || {}).playerCaptionsTracklistRenderer || {};
         var tracks = renderer.captionTracks && renderer.captionTracks.length ? renderer.captionTracks : [];
-        if (tracks.length) return { captions: verdict(tracks, tagCfg.lang, tagCfg.taught), seconds: seconds, dub: dub };
+        if (tracks.length) return { captions: verdict(tracks, tagCfg.lang, tagCfg.taught), seconds: seconds, dub: dub, translated: translatedOnly(tracks, tagCfg.lang, tagCfg.taught) };
         if (details.isLiveContent && !seconds) return { captions: "unknown", seconds: seconds, dub: false }; // live: Gemini can't caption it
         return one(i + 1, true);
       });
@@ -340,7 +348,7 @@
       .catch(function () { return { captions: "unknown", seconds: seconds, dub: false }; });
   }
 
-  // The answers, by study language and video id: [captions, seconds, kept until, dub (1 or 0)].
+  // The answers, by study language and video id: [captions, seconds, kept until, dub (1 or 0), translated (1 or 0)].
   var answers = null;
   function loadAnswers() {
     if (answers) return answers;
@@ -350,12 +358,12 @@
   }
   function known(id) {
     var a = loadAnswers()[tagCfg.lang + ":" + id];
-    return a && a[2] > Date.now() ? { captions: a[0], seconds: a[1], dub: !!a[3] } : null;
+    return a && a[2] > Date.now() ? { captions: a[0], seconds: a[1], dub: !!a[3], translated: !!a[4] } : null;
   }
   function keepAnswer(id, result) {
     var all = loadAnswers();
     var now = Date.now();
-    all[tagCfg.lang + ":" + id] = [result.captions, result.seconds || 0, now + KEEP[result.captions], result.dub ? 1 : 0];
+    all[tagCfg.lang + ":" + id] = [result.captions, result.seconds || 0, now + KEEP[result.captions], result.dub ? 1 : 0, result.translated ? 1 : 0];
     var keys = Object.keys(all);
     if (keys.length > 500) for (var i = 0; i < keys.length; i++) if (!(all[keys[i]][2] > now) || i < keys.length - 500) delete all[keys[i]];
     try { localStorage.setItem(STORE, JSON.stringify(all)); } catch (e) { /* kept for this page only */ }
@@ -399,10 +407,11 @@
     for (var i = 0; i < tags.length; i++) if (tags[i].link === link) return tags[i];
     return null;
   }
-  /** The tags a video's answer earns: "No captions · …" and/or "Arabic track available". */
+  /** The tags a video's answer earns: "No captions · …" or "Translated captions only", and/or "Arabic track available". */
   function tagTexts(id, result) {
     var out = [];
     if (result.captions === "none" && !made[id]) out.push(Number(result.seconds) > (tagCfg.max || 3600) && tagCfg.long ? tagCfg.long : tagCfg.text);
+    if (result.captions === "yes" && result.translated && tagCfg.translated && !made[id]) out.push(tagCfg.translated);
     if (result.dub && tagCfg.dub) out.push(tagCfg.dub);
     return out;
   }
@@ -454,7 +463,7 @@
       if (texts.length) addTag(link, id, texts);
     }
   }
-  if (window.__tamkeenTestHooks) { window.__tamkeenTestHooks.verdict = verdict; window.__tamkeenTestHooks.dubbed = dubbed; }
+  if (window.__tamkeenTestHooks) { window.__tamkeenTestHooks.verdict = verdict; window.__tamkeenTestHooks.dubbed = dubbed; window.__tamkeenTestHooks.translatedOnly = translatedOnly; }
 
   setInterval(function () { checkPage(); checkChannel(); checkTags(); }, 700);
   checkPage();

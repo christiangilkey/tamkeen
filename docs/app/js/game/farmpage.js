@@ -23,6 +23,7 @@ import { dayKey } from "./rules.js";
 import { reveal } from "./reveal.js";
 import { EPIC } from "./loot.js";
 import { CROPS, RIPE_STAGE, WILTED, barnCap, barnCount, cropCol, digUp, farmOf, fieldSize, harvest, inSeason, plant, plantState, seasonOf, underGlass, water, waterAround } from "./farm.js";
+import { fitSteps, holdFigures, holdHeight } from "../components/steady.js";
 import { cropIcon, harvestLine, nextSeasonLine, openBarn, openFence, openFruitStall, openPlotPlan, openSeasonPeek, openSeedStand, plantCard, seasonTag } from "./farm-ui.js";
 import { orderBubble } from "./farmingame-ui.js";
 import { canHarvest, keepPlan, makeRoom, plantFor, seedFor, setPlan } from "./farmloop.js";
@@ -83,6 +84,8 @@ export function openFarm({ changed = () => {} } = {}) {
   if (inGame) $(".farmp-sell span").textContent = t("Sell");
   const today$ = () => $(".farmp-today");
   const orders = inGame ? orderBubble($(".farmp-stage"), { top: () => (today$().offsetHeight ? today$().offsetTop + today$().offsetHeight : 0) + 8, changed: () => paint() }) : null;
+  // (once the game's font is in, everything takes its place again: its letters are wider than the stand-in's)
+  document.fonts?.ready.then(() => { if (alive) { today$().style.minHeight = ""; fit(); paint(); } }).catch(() => {});
   $(".farmp-season").onclick = () => { sfx("tick"); openSeasonPeek(); }; // (the next season, and the seeds it brings)
 
   let alive = true, busy = false, seed = null;
@@ -122,6 +125,7 @@ export function openFarm({ changed = () => {} } = {}) {
    * cards (44 px a plot; 24 beside them, where the cards do the jobs), at most 120 px a plot on a big screen, and a whole
    * number of the screen's pixels to each of the art's, so it stays crisp. The meadow fills the rest. */
   function fit() {
+    fitTop();
     const [w, hh] = size();
     const stage = $(".farmp-stage");
     const W = Math.max(1, stage.clientWidth), H = Math.max(1, stage.clientHeight);
@@ -143,6 +147,30 @@ export function openFarm({ changed = () => {} } = {}) {
     canvas.style.height = `${Math.round(sceneH() * k)}px`;
     ctx.imageSmoothingEnabled = false;
     if (canvas.style.width !== was) toStart(); // (a new size, as when the cards beside it close: back to its first plots)
+  }
+  /** The top: one row, or two on a phone (the title and season, then the chips), so the season and the numbers are
+   * whole (the owner, 2026-12-18: the farm's header was cut to "Far..." and "Sp..."); on a phone on its side, where
+   * height is short, one row with the season on two lines in place of the word "Farm". */
+  function fitTop() {
+    const top = $(".farmp-top"), small = top.clientWidth < 520, low = window.innerHeight < 480;
+    top.classList.toggle("two", small && !low);
+    top.classList.toggle("low", small && low);
+    top.dataset.fit = "";
+    const season = $(".farmp-season span");
+    const over = () => season.scrollWidth > season.clientWidth + 1 || season.scrollHeight > season.clientHeight + 1;
+    const fitSeason = () => { if (season.clientWidth) fitSteps(season, over, 2); };
+    fitSeason();
+    // (a phone on its side with the cards beside the farm leaves that one row too narrow for the chips and the season:
+    // there the season, in place of "Farm", goes over the chips, which get closer, then smaller, to keep to one row, or
+    // else wrap)
+    if (small && low && (top.scrollWidth > top.clientWidth + 1 || !season.clientWidth || over())) {
+      top.classList.add("two");
+      fitSeason();
+      const chips = [...top.querySelectorAll(".farmp-chip")];
+      const wraps = () => chips.some((c) => c.offsetTop !== chips[0].offsetTop);
+      fitSteps(top, wraps, 2);
+      if (wraps()) top.dataset.fit = ""; // (smaller letters didn't save the row: whole letters, the chip on a row of its own)
+    }
   }
   /** Scroll the field to its right edge, where it starts by the gate and its first plots are (it grows west as the
    * fence grows); right to left the scroll runs the other way. */
@@ -170,9 +198,11 @@ export function openFarm({ changed = () => {} } = {}) {
   function paint() {
     const now = new Date();
     // (in a span of its own: a button centres text too long for it, cutting both ends off; the span trims the end only)
-    $(".farmp-season span").textContent = `${t(SEASON_NAME[seasonOf(now)])} · ${nextSeasonLine(now)}`; // ("Summer · Autumn in 3 days")
-    $(".farmp-glow b").textContent = Math.floor(garden(game).glow).toLocaleString();
-    $(".farmp-barn b").textContent = barnCount(game).toLocaleString();
+    $(".farmp-season span").textContent = `${t(SEASON_NAME[seasonOf(now)])} · ${nextSeasonLine(now)}`;
+    fitTop(); // ("Summer · Autumn in 3 days")
+    // (kept as wide as their widest so far, so a new count moves nothing beside it)
+    holdFigures($(".farmp-glow b"), Math.floor(garden(game).glow).toLocaleString(), { never: "narrower" });
+    holdFigures($(".farmp-barn b"), barnCount(game).toLocaleString(), { never: "narrower", room: 2 });
     if (inGame) $(".farmp-sell").classList.toggle("full", barnCount(game) >= barnCap(game)); // (a full barn: the Sell button lights up)
     let thirsty = 0, ripe = 0, empty = 0, growing = 0;
     for (const k of keys()) { const s = plantState(game, k); if (!s) empty++; else if (s.ripe) ripe++; else { if (s.thirsty) thirsty++; if (s.growing) growing++; } }
@@ -182,6 +212,9 @@ export function openFarm({ changed = () => {} } = {}) {
     if (thirsty) chip("water", dropIcon(), t("{0} need water", thirsty));
     if (ripe) chip("ripe", lineIcon("sparkle", 16), t("{0} ripe", ripe));
     if (empty) chip("", lineIcon("plus", 16), t("{0} empty", empty));
+    // (on one row where they can be, in smaller letters if need be: a second row took the bubble's place on a short phone)
+    fitSteps(today, () => today.lastChild && today.lastChild.offsetTop > today.firstChild.offsetTop + 4, 2);
+    holdHeight(today); // (a chip gone, from two rows to one: the Muffle's bubble under them stays where it is)
     // (the seeds to plant, labelled as seeds: they show their crop's picture, and the owner took them for harvests;
     // harvests are in the barn, the basket at the top)
     $(".farmp-tray-head").textContent = t("Seeds to plant");

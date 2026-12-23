@@ -144,7 +144,7 @@ function failure(status, text) {
     return new GeminiCaptionError("Gemini (Google) rejected the API key. It has most likely expired, so you probably need a new one.", "key");
   }
   if (status === 429) {
-    return new GeminiCaptionError("Gemini's limit is reached for now (its free allowance covers 8 hours of YouTube video a day). Try again later.", "quota");
+    return new GeminiCaptionError("Gemini's daily limit is reached for now. Try again later.", "quota");
   }
   if (/private|unlisted|not (publicly )?accessible|permission/i.test(detail)) {
     return new GeminiCaptionError("Gemini can only watch public YouTube videos, and this one isn't public.", "private");

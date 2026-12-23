@@ -13,9 +13,12 @@
 // spreads and no ground swells into another's shape; the fill follows the grounds' outline, not the cell's square.
 //
 // A pair rule (PAIRS) can name another ground to run under its partner (a spring in a pool lies in the pool's water,
-// not on the grass), with what lies under that ground in its own stack. Built grounds (walls, floors, fences, bridges:
-// they meet square, no gap), see-through overlays (tall grass, flowers, shadow) and the high ground (its cliff face)
-// never run under anything and don't count.
+// not on the grass), with what lies under that ground in its own stack. Built grounds (walls, floors, fences, bridges),
+// see-through overlays (tall grass, flowers, shadow) and the high ground (its cliff face) never run under anything.
+//
+// Where a natural ground meets something solid (SOLID: a cliff, a wall, a floor), it runs on under it, so it reaches
+// the solid ground's own edge: the base used to show as a ring of sand round a rock in the sea, a line of grass inside
+// a house's walls, a strip of floor between a pool and the wall it lies against (the owner, 2026-12-18).
 //
 // battlemap.drawCorners calls joinCell(map, out, chains) last; `chains` its four corners' stacks, bottom to top.
 // tests/js/groundjoin.test.mjs: every ground has a KIND (a new ground without one fails), every PAIRS entry names
@@ -48,6 +51,12 @@ export const KIND = {
   high: "raised",
 };
 
+/** The grounds nothing shows through, which natural grounds run on under where they meet. Not a fence, a bridge, a
+ * fountain, spikes or a field: what lies round those is seen through them. */
+export const SOLID = new Set([...Object.keys(KIND).filter((id) => KIND[id] === "raised"),
+  "wall", "fort_wall", "dungeon_wall", "house_wall", "hall_wall", "cracked_wall", "shelf_wall",
+  "wood_floor", "stone_floor", "carpet", "timber_floor", "ink_boards", "boardwalk"]);
+
 /** Which natural ground is the background, first to last: where two meet, the earlier runs under the later (the
  * later is the patch lying on it: a pool in the sand, a rock in the pool, mud in the grass). Every natural ground has
  * a place here (the test fails on one without). */
@@ -79,7 +88,9 @@ export function joinCell(map, layers, chains) {
   if (!layers || layers.length < 3) return layers;
   const base = map.base;
   const natural = (l) => l.terrain !== base && kindOf(l.terrain, map) === "ground" && BACK_AT[l.terrain] != null;
-  if (layers.filter(natural).length < 2) return layers;
+  const solid = (l) => l.terrain !== base && SOLID.has(l.terrain);
+  const naturals = layers.filter(natural).length;
+  if (!naturals || (naturals < 2 && !layers.some(solid))) return layers;
   let out = layers.map((l) => ({ ...l }));
   const of = (id) => out.find((l) => l.terrain === id);
   // which of two runs under the other: a pair rule's, else the earlier in BACK
@@ -114,6 +125,20 @@ export function joinCell(map, layers, chains) {
     if (pos(low) > pos(high)) low = high;
     of(low).mask |= (1 << i) | (1 << j);
   }
+  // along a side from a natural ground to a solid one, the natural ground takes both corners: it runs on under the
+  // cliff, wall or floor, which is drawn over it. (Also decided by the side's two corners alone.)
+  const firm = (chains || []).map((c) => { for (let k = c.length - 1; k > 0; k--) { if (solid({ terrain: c[k] })) return c[k]; if (natural({ terrain: c[k] })) return null; } return null; });
+  if (tops.length === 4) for (const [i, j] of [[0, 1], [2, 3], [0, 2], [1, 3]]) {
+    if (!firm[i] === !firm[j]) continue;
+    const wall = firm[i] || firm[j], ground = firm[i] ? tops[j] : tops[i];
+    if (!ground || pos(ground) < 0 || pos(wall) < 0) continue;
+    // a ground that lies on that same cliff somewhere on this map (lava running off it, a pond up on it) keeps its own
+    // edge by it everywhere: else it would be over the cliff in one cell and under it in the next, a square step
+    if (liesOn(map).has(ground + ">" + wall)) continue;
+    // (a cave's pool painted over its crystals can come after the cliff: the cliff goes above it)
+    if (pos(ground) > pos(wall)) { const at = pos(ground), [l] = out.splice(pos(wall), 1); out.splice(at, 0, l); }
+    of(ground).mask |= (1 << i) | (1 << j);
+  }
   // inside a cell where no corner is the base, the first natural ground drawn runs under all the others (only the
   // middle is left to show). Where the base is at a corner, its middle is the base's: left as it is.
   if (!chains || chains.length !== 4 || chains.some((c) => !c.length || c[c.length - 1] === base)) return out;
@@ -122,6 +147,23 @@ export function joinCell(map, layers, chains) {
   for (const l of out) if (natural(l)) first.mask |= l.mask;
   return out;
 }
+
+/** Which grounds lie on which solid ones on this map ("lava>high"), from the tiles' own stacks; worked out once. */
+const LIES = new WeakMap();
+function liesOn(map) {
+  if (!map.under) return NONE;
+  let on = LIES.get(map.under);
+  if (on) return on;
+  LIES.set(map.under, (on = new Set()));
+  Object.keys(map.under).forEach((i) => {
+    const own = map.under[i];
+    if (!own || !own.some((id) => SOLID.has(id))) return;
+    const c = [...own, map.tiles[i]];
+    c.forEach((id, k) => { if (SOLID.has(id)) for (const up of c.slice(k + 1)) if (!SOLID.has(up)) on.add(up + ">" + id); });
+  });
+  return on;
+}
+const NONE = new Set();
 
 /** The grounds a map holds that have no kind (the test fails on any: a new ground must say how it meets others). */
 export function unkinded(ids, map = null) {

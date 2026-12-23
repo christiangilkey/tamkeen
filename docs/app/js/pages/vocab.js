@@ -22,6 +22,7 @@ import { snippetPlayer } from "../snippetplayer.js";
 import { CARDS_ICON, loadLog, openReview, overview } from "./review.js";
 import { cardsBack } from "../review/seeit.js";
 import { goalBar } from "../review/goalbar.js";
+import { startWords } from "../review/startwords.js";
 import { heatmap } from "../review/heatmapview.js";
 import { goalOffer, longGoal } from "../review/longgoalview.js";
 import { vocabStrip } from "../review/vocabstrip.js";
@@ -1019,13 +1020,23 @@ export async function render(view) {
       list.append(h(`<div class="empty">${st.important && all.length && !all.some((v) => v.important)
         ? "No words are marked important yet. Tap the ! in a word's popup, or Important among a word's tools."
         : all.length ? "No words match these filters." : st.q ? "No matches." : `No saved words yet.<p class="small">${TIP}</p>`}</div>`));
+      if (!all.length && !st.q) list.querySelector(".empty .small").before(startButton());
     }
+    $("#add-words").classList.toggle("quiet", !all.length && !st.q && !noList); // (one button to press: the start one)
     drawRows(items);
     if (!open) openId = null;  // (no longer listed: it stays closed)
     shown = items;
     renderBulk();
     renderReview();
   }
+
+  // A new learner's first words (review/startwords.js): the one button to press while there are none, then their cards.
+  let noList = false; // (no ready-made list for this language: "Add words" is the one to press)
+  const startButton = () => startWords({
+    onVocab: true,
+    onNone: () => { noList = true; $("#add-words").classList.remove("quiet"); },
+    onStart: async () => { if (!view.isConnected) return; await load(); if (view.isConnected) startReview(); },
+  });
 
   /** Check every listed card's Word and Sentence buttons again (see item()). */
   function refreshQuick() {

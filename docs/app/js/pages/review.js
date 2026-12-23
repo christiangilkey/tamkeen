@@ -18,7 +18,7 @@
 // is being learned, or puts it out. Both are saved like the note boxes (review/cardedit.js).
 
 import { api, buzz, esc, fmtDate, h, platform, state as app, toast } from "../app.js";
-import { detectLanguage, langAttrs } from "../languages.js";
+import { detectLanguage, langAttrs, langInfo } from "../languages.js";
 import { formatTime } from "../wordlookup.js";
 import { stripMarks } from "../cardtext.js";
 import { EDITABLE_SELECTOR, editPayload, editValue, editable, fieldOf, holdPayload, meaningLine } from "../review/cardedit.js";
@@ -46,7 +46,7 @@ import { CARD_ICONS, EDIT_LABELS, HOLD_MS, drawLitLine, learnFromNote, memoPlace
 import { fitWidth } from "../review/fitword.js";
 import { wordTools } from "../components/wordtools.js";
 import { t, uiLanguage } from "../i18n.js";
-import { holdFigures } from "../components/steady.js";
+import { fitSteps, holdFigures } from "../components/steady.js";
 import { cardGoal, deviceTimes, forgetAnswer, model, noteAnswer } from "../review/goal.js";
 import { GOAL_CHOICES, GOAL_MAX, GOAL_MIN, clockText, goalSeconds, presence, setClocks, setTimer, stopwatch, timerSettings } from "../review/cardtimer.js";
 import { customChip } from "../review/customchip.js";
@@ -59,10 +59,14 @@ import { feature } from "../prototype.js";
 import { flipAudioSequence } from "../review/flipaudio.js";
 import { cardTip } from "../components/firsttips.js";
 import { CONTENT_WORDS, moreWordsShown, openMoreWords } from "../review/morewords.js";
+import { startWords, voicesInto } from "../review/startwords.js";
 import { practiceAgain, practiceChoices, practiceDeck } from "../review/practice.js";
 import { PRACTICE_NOTE, openPracticePicker } from "../review/practicepick.js";
 import { readingChecks } from "../review/readcheckview.js";
 import { readingLevel, setReadingLevel } from "../review/readcheck.js";
+import { readingShareControl, readingShareOn } from "../components/readingshare.js";
+import { TRANSLATION_KEY, showTranslationOn, translationButton } from "../review/showtranslation.js";
+import { askAi, definerConfig } from "../define-service.js";
 
 const MORE_NEW = 10;      // "Learn 10 more new words" at the end of a session
 const KEY_GUARD_MS = 250; // a key held down while the card turns must not answer it too
@@ -211,13 +215,15 @@ async function play(el, frames, options) {
  *                taken back (Undo), so the game doesn't act a second time for it
  *   hold         () => boolean: while true (a spot check is open in the game) the cards wait: no turning, no answer,
  *                no keys, and the time bar holds
+ *   evenLuck     true: a missed card rolls for luck as a remembered one, with no streak (game/loot.js LUCK; Adventure's
+ *                fights, prototype adv_cards)
  * Returns {close, regrade (word) => boolean, el}, or null when a reviewer is open already.
  * (The card lights the word in its sentence with the same renderer as the Vocab page: cardtext.js litTextHtml.)
  */
 export function openReview({ words, allWords = words, log, scope = "", playSnippet, say = null, onDelete = () => {},
   folders = () => [], setFolder = async () => false, newFolder = async () => null, onClose = () => {}, extraNew = 0,
   practice = null, practiceFirst = null, stopAudio = () => {},
-  dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null, chooseFolder = null }) {
+  dock = null, onTurn = null, onAnswer = null, hold = () => false, onPractice = null, chooseFolder = null, evenLuck = false }) {
   if (document.querySelector(".rv")) return null;
   // A practice round on now ({title, words}): see review/practice.js. Nothing below sends an answer, moves a memory
   // state, rolls, pays or counts toward the day while it is set.
@@ -554,7 +560,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       editing: Boolean(editing),
       typing: Boolean(f && f !== el && el.contains(f) && f.matches(TYPED)),
       flipped,
-      listening: Boolean(listen),
+      listening: Boolean(listen) || Boolean(transAsk && transAsk.waiting()),  // (and while the AI writes a translation)
       toolOpen: Boolean(toolPanel && !toolPanel.hidden),
       scrollTop: face.scrollTop,
       lineTop: line ? line.getBoundingClientRect().top - face.getBoundingClientRect().top : Infinity,
@@ -619,6 +625,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     // words' own place (review.css .rv-mid) instead of taking their room.
     holdFigures($(".rv-speed b"), String(record.streak), { never: "narrower", room: 2 });
     holdFigures($(".rv-best"), t("Best today {0} · Best {1}", today, record.best), { never: "narrower", room: 2 });
+    const mid = $(".rv-mid"); // (too long for one line on a narrow screen: two smaller ones, all of it shown)
+    fitSteps($(".rv-best"), () => mid.scrollWidth > mid.clientWidth + 1 || $(".rv-best").scrollWidth > $(".rv-best").clientWidth + 1, 1);
     const boost = $(".rv-boost");
     boost.hidden = !speed.boosts;
     boost.disabled = !record.boosts || sideOut;
@@ -660,6 +668,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   function front(v) {
     if (editing) closeEditor(true);
     putToolsAway();
+    transAsk = null;
     const p = prompt(v), state = cards.get(uidOf(v));
     const boss = bossWord(v);
     const kind = practising ? ["practice", "Practice"] : boss ? ["bossword", "Boss word"] : !state ? ["new", "New word"] : state.learning ? ["again", "Once more"] : ["", "Review"];
@@ -813,6 +822,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     const sentence = field === "sentence";
     const line = face.querySelector(editable(field).selector);
     if (!line || (editing && editing.field === field)) return;
+    // (prototype show_translation: the translation waits for its button, "Show translation" under the sentence)
+    if (!sentence && transAsk && transAsk.place() === "ask") { line.hidden = true; line.innerHTML = ""; return; }
     const lang = sentence ? studyOf(v) : ownLanguage();
     drawLitLine(line, v, field, { cuts, lang, vowelled: sentence ? vowelled : "" });
     if (sentence && !line.hidden) addReadings(line, lang);
@@ -823,6 +834,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     drawMeaning(v);
     drawLit(v, "sentence");
     drawLit(v, "translation");
+    if (transAsk) transAsk.paint();
     // Arabic with "Show vowels" on: the word and its sentence vowelled, once the vowels are known.
     vowelCard(face, v, (shown) => { if (todo[0] !== v) return; vowelled = shown; drawLit(v, "sentence"); fitBig(); });
     more();
@@ -917,6 +929,27 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       shown: (face.querySelector(".rv-word") || {}).textContent || "" });
   }
 
+  // ----- "Show translation" under the sentence (review/showtranslation.js, prototype show_translation) -----
+  // The owner, 2026-12-23: "underneath the sentences in the back of the cards, there should be a show translation
+  // button, a blue one, above add picture". The translation then shows where it always has (drawLit), in the
+  // learner's own language; a card with none gets one from the learner's AI, kept on the word.
+  let transAsk = null;  // the button of the card on the table (null with the switch off: the back is as it was)
+  function translationAsk(v) {
+    const host = face.querySelector(".rv-trans-ask");
+    if (!host) return null;
+    return translationButton(host, v, {
+      t, esc, icon,
+      ask: askAi,
+      study: (langInfo(studyOf(v)) || {}).name || "the language being learned",
+      speaks: definerConfig().language || "English",
+      online: () => typeof navigator === "undefined" || navigator.onLine !== false,
+      save: (change) => saveCard(v, change),
+      alive: () => !closed && todo[0] === v && flipped && face.contains(host),
+      go: leaveFor,
+      onChange: () => { drawLit(v, "translation"); more(); watchSide(); },
+    });
+  }
+
   // ----- the back's tools (components/wordtools.js), put away when the card turns or goes -----
   let tools = null;
   function putToolsAway() {
@@ -959,7 +992,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
         <div class="rv-word" ${lang}></div>
         <div class="rv-ans-meaning" translate="no" hidden></div>
         <div class="rv-ans-sentence" ${lang} hidden></div>
-        <div class="rv-ans-trans" translate="no" hidden></div>
+        <div class="rv-ans-trans" translate="no" hidden></div>${showTranslationOn() ? `
+        <div class="rv-trans-ask" hidden></div>` : ""}
         <div class="rv-pic" hidden></div>
         <div class="rv-pic-tip" role="note" hidden></div>
         <div class="rv-listen"></div>
@@ -1020,6 +1054,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       box.oninput = () => { fit(box); edit(v, field, box.value); more(); };
       fit(box);
     }
+    transAsk = translationAsk(v);
     drawAnswer(v);
     paintListen(v);
     // The picture on the back (components/cardpic.js, prototype card_pictures): a tap changes it.
@@ -1178,7 +1213,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     if (earned) session.xp += earned.xp;
     // A remembered card rolls for a reward; a missed one ends the run of right answers (game/loot.js).
     // ("Too fast" goes by the time the card was on the table, not by the card's own clock: tableWatch.)
-    const lucky = rollCard({ correct: remembered, ms: Math.max(entry[3], tableWatch.ms()) + carryMs, uid, due: !extras.has(uid), extra: extras.has(uid) });
+    const lucky = rollCard({ correct: remembered, ms: Math.max(entry[3], tableWatch.ms()) + carryMs, uid, due: !extras.has(uid), extra: extras.has(uid), even: evenLuck });
     step.lucky = lucky;
     cheer(remembered, earned, lucky);
     if (lucky && lucky.rolled) finds[lucky.tier]++;
@@ -1575,6 +1610,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   // ----- the end of a session -----
   function finish() {
     if (practising) { finishPractice(); return; }
+    if (!allWords.length && !session.answered) { finishEmpty(); return; }
     const today = dayNumber();
     const p = plan(words, cards, today, perDay + bonus);
     const ahead = forecast(words, cards, today, 7);
@@ -1671,6 +1707,41 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   /** The end of a practice round: how it went, and nothing about rewards or the schedule but that they didn't change.
    * "Go again" shuffles the same cards for another round; "Other cards" opens the choice of sets. */
+  /** No words at all yet (a new learner): one thing to do, the first 50 words of the language's list, and then straight
+   * on with their cards (review/startwords.js). Docked beside a game the button stays in view with Done. */
+  function finishEmpty() {
+    sessionWatch.stop();
+    cardWatch.stop();
+    tick();
+    $(".rv-wrap").hidden = true;
+    actions.hidden = true;
+    lean(0);
+    header();
+    panel.hidden = false;
+    panel.classList.add("rv-cta"); // (the start button is the one to press: Done goes quiet)
+    panel.innerHTML = `<div class="rv-panel-body">
+      <h2>${esc(t("No words yet"))}</h2>
+      <p>${esc(t("Start with a ready-made list, and add your own as you go."))}</p>
+      </div>
+      <div class="rv-panel-actions">
+        <span class="rv-break"></span>
+        <button type="button" class="rv-done">Done</button>
+      </div>`;
+    const start = startWords({
+      cls: "rv-get",
+      leave: leaveFor,
+      onStart: (cards) => {
+        if (closed) return;
+        words.push(...cards);
+        if (allWords !== words) allWords.push(...cards);
+        begin();
+      },
+    });
+    if (dock) panel.querySelector(".rv-panel-actions").prepend(start);
+    else panel.querySelector(".rv-panel-body").append(start);
+    panel.querySelector(".rv-done").onclick = () => close();
+  }
+
   function finishPractice() {
     sessionWatch.stop();
     cardWatch.stop();
@@ -1813,6 +1884,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   // ----- settings -----
   const settings = $(".rv-settings");
+  // (prototype reading_share: a slider for how many reading checks, in place of Off / A few / More often)
+  if (reading && readingShareOn()) $(".rv-reading").replaceChildren($(".rv-reading h3"), readingShareControl());
   const drawSettings = () => {
     for (const b of settings.querySelectorAll("[data-n]")) b.classList.toggle("on", Number(b.dataset.n) === perDay);
     $(".rv-auto").checked = autoplay;
@@ -1901,6 +1974,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     else if (flipped && key === "w" && hasWordAudio(v)) sayWord(v);
     else if (flipped && key === "s" && hasSentenceAudio(v)) saySentence(v);
     else if (flipped && key === "p") { const say = face.querySelector(".say-it"); if (say) say.click(); }
+    else if (flipped && key === TRANSLATION_KEY && transAsk) transAsk.press();
     else if (settled && key === "Delete") { e.preventDefault(); askDelete(v); }
     else if (flipped && key === "n") { e.preventDefault(); const memo = face.querySelector(".memo"); if (memo) memo.focus(); }
   };
@@ -1954,6 +2028,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
         padMenu([
           undo.length ? { label: "Undo the last answer", run: takeBack } : null,
           say ? { label: "Say it", run: () => say.click() } : null,
+          flipped && transAsk && transAsk.place() === "ask" ? { label: "Show translation", run: () => transAsk.press() } : null,
           flipped ? { label: "Delete this word", run: () => askDelete(v) } : null,
           { label: "Finish the session", run: () => close() },
         ], $(".rv-card"));
@@ -2003,6 +2078,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   window.addEventListener("hashchange", onPop);
   const stopStudy = trackStudy("read", () => panel.hidden && !practising, null, null);  // time spent on cards counts as study time (not a practice round's: it earns nothing)
 
+  const stopVoices = voicesInto(words);  // (words added a moment ago: their audio may still be coming in)
   let closed = false;
   function close(byHistory = false) {
     if (closed) return;
@@ -2016,6 +2092,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     flushEdits();
     if (todo.length) memoDone(todo[0]);  // (closed with the notes still being typed: their capitals still count)
     stopStudy();
+    stopVoices();
     clearInterval(ticker);
     clearInterval(sideTicker);
     document.removeEventListener("visibilitychange", onVisible);
@@ -2057,6 +2134,13 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     { target: ".rv-gear", title: "Reviewer settings", text: "New words a day, saying the word when the card turns, and the timers." },
     { target: ".rv-x", title: "Close", text: "Stop for now. Your answers so far are kept." },
   ]);
+  // (prototype show_translation: its key joins the list of keys; a piece of its own, so the list's words stay as translated)
+  if (showTranslationOn()) {
+    const key = document.createElement("span");
+    key.setAttribute("translate", "no");
+    key.append(" · ", Object.assign(document.createElement("kbd"), { textContent: TRANSLATION_KEY.toUpperCase() }), ` ${t("show the translation")}`);
+    $(".rv-keys").append(key);
+  }
   $(".rv-help").onclick = () => showGuide();
   // (the owner, 2026-11-27: a calmer top bar; the tour sits at the top of the settings now, which close for it)
   $(".rv-help").addEventListener("click", () => { settings.hidden = true; });

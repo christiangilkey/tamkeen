@@ -14,7 +14,8 @@ export async function render(view) {
   // The quick first run (prototype "quick_start", the owner's picks, 2026-12-01): no welcome page; the one box, then
   // straight to Games. Signing in is offered where it matters: Friends, and Settings → Account & sync.
   if (feature("quick_start")) {
-    const done = async () => { await saveSettings({ welcome_seen: true }); location.hash = "#/"; };
+    // (come by the DLI students' link, prototype "dli_link": on to the DLI settings, where the password goes)
+    const done = async (r) => { await saveSettings({ welcome_seen: true }); location.hash = r && r.dli ? "#/settings?s=dli" : "#/"; };
     if (needsOnboarding(settings)) runOnboarding().then(done);
     else done();
     return;

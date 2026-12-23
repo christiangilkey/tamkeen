@@ -16,6 +16,7 @@ import { mediaFromEpisode, sendButton } from "../components/sendmedia.js";
 import { markWord } from "../definer.js";
 import { reward, trackStudy } from "../game/game.js";
 import { sectionOfFeed, watchSection } from "../libraryhome.js";
+import { feature } from "../prototype.js";
 import { seenWords } from "../lexicon/seen.js";
 import { wordHtml } from "../wordface.js";
 import { displayWords, paintWords, vowelsButton, watchVowels } from "../vowels.js";
@@ -157,6 +158,8 @@ export async function render(view, { id, data, query }) {
   const wordEls = tr.querySelectorAll(".w");
   // Words never tapped before are drawn in purple; a tap makes every form of the word "seen".
   const seen = seenWords({ tokens: texts, lang, els: wordEls });
+  // "You know about 85% of this" under the title (prototype know_about; tapped: its useful new words)
+  if (feature("know_about")) import("../components/knowabout.js").then((m) => m.headLine(view.querySelector(".player-head .meta"), ep, data)).catch((e) => console.warn(e));
   const redrawVowels = () => { shown = displayWords(texts, vowels, (i) => segOf[i]); paintWords(wordEls, shown); };
   const vowelsBtn = vowelsButton(lang, redrawVowels, () => vowels);
   if (vowelsBtn) $("#font-down").before(vowelsBtn);

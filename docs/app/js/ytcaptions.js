@@ -26,12 +26,15 @@ export function playerQuestion(id, client) {
   };
 }
 
+/** What fetchCaptions says when YouTube answers 429 for the video's own captions (code "busy"). */
+export const BUSY_TEXT = "YouTube is turning down caption requests from your connection for now. Wait a while, then try again.";
 /** What the learner is told when YouTube asks "confirm you're not a bot" and no popup can show (ytblocked.js). */
 export const BLOCKED_TEXT = "YouTube asked Tamkeen to prove it's a person, so it won't share this video's captions here.";
 
 export class CaptionError extends Error {
   /** `code`: "no_captions" | "no_language" | "unavailable" | "blocked" (YouTube's "confirm you're not
-   * a bot": it refuses where the request comes from, e.g. the web app's go-between server) | "network". */
+   * a bot": it refuses where the request comes from, e.g. the web app's go-between server) | "busy" (HTTP 429 for the video's
+   * own captions: BUSY_TEXT) | "network". */
   constructor(message, code) { super(message); this.code = code; }
 }
 
@@ -350,6 +353,10 @@ export async function fetchCaptions(id, { language, languageName, taught = [], h
     // A translation is spread over its lines like a person's captions: its words have no times of their own.
     lines = res && res.status < 400 ? captionLines(parse(res.text), choice.auto) : [];
     if (lines.length) { pick = choice; break; }
+    // HTTP 429 on the video's own captions: YouTube is turning down this connection for a while, not saying the
+    // track is missing. Stop there rather than save another language's captions or say there are none (it would
+    // be refused again anyway). A translation's 429 is its usual refusal (above), so the list goes on after it.
+    if (res && res.status === 429 && choice.kind !== "translated") throw new CaptionError(BUSY_TEXT, "busy");
     if (choice.kind === "translated") translationRefused = true;
   }
   if (!pick) {

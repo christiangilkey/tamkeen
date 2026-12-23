@@ -11,12 +11,12 @@ import { icon } from "./icons.js";
 import { LANGUAGE_CODES, langInfo } from "./languages.js";
 import { webFetch } from "./native.js";
 import { lib, settings } from "./store.js";
-import { checkCaptions } from "./ytcaptions.js";
+import { REFUSED_LINE, ownCaptionsOnly } from "./ytblocked.js";
 import { seconds as lengthSeconds } from "./ytgemini.js";
-import { DUB_TEXT, captionChecker, tagText } from "./ytcaptiontag.js";
+import { DUB_TEXT, captionChecker, checkForTags, tagText } from "./ytcaptiontag.js";
 import { t } from "./i18n.js";
 import { MAX_PAGES, moreRequest, nextPage, pageSettings } from "./ytmore.js";
-import { THIS_YEAR, TOPICS, TOPIC_WITHIN, chosenCountry, handmadeOnly, searchAddress, setHandmadeOnly, topicAddress, topicsFor } from "./youtube-home.js";
+import { THIS_YEAR, TOPICS, TOPIC_WITHIN, chosenCountry, handmadeOnly, mostWatchedFirst, searchAddress, setHandmadeOnly, topicAddress, topicsFor } from "./youtube-home.js";
 
 // ---------- the "No captions · Gemini required" tag ----------
 // One checker per study language, kept while the app is open; its answers also last between visits
@@ -30,7 +30,7 @@ function checkerFor(lang) {
       save: (kept) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(kept)); } catch { /* memory only */ } },
     };
     checkers.set(lang, captionChecker({ scope: lang, store,
-      check: (id) => checkCaptions(id, { language: lang, taught: LANGUAGE_CODES, request: ytRequest }) }));
+      check: (id) => checkForTags(id, { language: lang, taught: LANGUAGE_CODES, request: ytRequest }) }));
   }
   return checkers.get(lang);
 }
@@ -41,8 +41,9 @@ function geminiMade() {
 }
 
 /** Check each card's video once it comes near the screen (a few at a time) and tag it when YouTube
- * has no captions for it, or a dubbed track in `lang`. `cards`: [[element, video id, tag element, dub tag]]. */
+ * has no captions for it, only its own translation, or a dubbed track in `lang`. `cards`: [[element, video id, tag element, dub tag]]. */
 function tagCards(cards, lang) {
+  if (ownCaptionsOnly(settings)) return; // (prototype yt_key_or_extension: YouTube isn't asked about captions)
   const checker = checkerFor(lang);
   const made = geminiMade();
   const hasKey = !!aiKey("gemini");
@@ -166,6 +167,10 @@ async function fetchMore(address, pageSet, next) {
 
 const SITE = "https://m.youtube.com";
 
+// Whether YouTube refused the last video tapped (its "are you a bot" question to the go-between, ytblocked.js): the
+// list then says so over its videos, until one opens again. Kept while the app is open.
+let refused = false;
+
 /** The page: `#/youtube` (popular videos for the language), `?topic=` one of youtube-home.js's
  *  TOPICS (the Library's YouTube menu opens here), `?q=` a search, `?u=` a YouTube address. */
 export async function render(view, { query }) {
@@ -189,7 +194,9 @@ export async function render(view, { query }) {
     <label class="row small" style="gap:var(--s-8);align-items:center"${given ? " hidden" : ""}>
       <input type="checkbox" class="web-yt-handmade"${handmade ? " checked" : ""}> Only videos with handmade subtitles</label>
     <p class="small muted" style="margin:var(--s-8) 0 0">${q ? "" : given ? "This channel's videos." : topic.key === "popular" ? "Popular this week."
-      : (topic.within || TOPIC_WITHIN[lang]) === THIS_YEAR ? "Most watched this year." : "Most watched this month."} Tap a video to watch it with its captions as words you can tap. It needs captions.</p>
+      : topic.relevance ? "" : !mostWatchedFirst(lang, topic.key) ? "From this month."
+      : (topic.within || TOPIC_WITHIN[lang]) === THIS_YEAR ? "Most watched this year." : "Most watched this month."} Tap a video to watch it with its captions as words you can tap.${ownCaptionsOnly(settings) ? "" : " It needs captions."}</p>
+    <p class="web-yt-refused" role="status" style="margin:var(--s-8) 0 0"${refused ? "" : " hidden"}>${t(REFUSED_LINE)}</p>
     <div class="web-yt-list stack"><p class="muted">Loading videos…</p></div>
   </div>`;
   view.querySelectorAll(".web-yt-topics button").forEach((b) => {
@@ -237,14 +244,22 @@ export async function render(view, { query }) {
       if (card.disabled) return;
       card.disabled = true;
       // (taken away once there is an answer: it stayed under the popup and over the opened video, as if still busy)
-      const busy = toast("Getting captions…");
+      const busy = toast(ownCaptionsOnly(settings) ? "Opening…" : "Getting captions…");
       const done = () => { if (busy && busy.remove) busy.remove(); };
       try {
         const { watchVideo } = await import("./youtube.js");
+        let again = false;
         // (what the list knows of the video goes along: if YouTube asks the go-between "are you a bot", the popup that
         // offers Gemini instead (youtube.js importVideo, ytblocked.js) can give its length and cost, and keep its name)
-        await watchVideo(v.id, null, { video: { title: v.title, channel: v.channel, duration: lengthSeconds(v.length) }, beforeOffer: done });
+        await watchVideo(v.id, null, { video: { title: v.title, channel: v.channel, duration: lengthSeconds(v.length) },
+          beforeOffer: (e) => {
+            done();
+            if (!e || e.code !== "blocked") return;
+            refused = again = true;
+            view.querySelector(".web-yt-refused")?.removeAttribute("hidden");
+          } });
         done();
+        if (!again) refused = false; // (pasted or made by Gemini after a refusal: YouTube itself still said no)
       } catch (e) {
         done();
         // (turned down in that popup: quiet; with no popup possible, the plain words of ytcaptions.js BLOCKED_TEXT)

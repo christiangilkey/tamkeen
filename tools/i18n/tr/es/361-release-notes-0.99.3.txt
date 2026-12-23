@@ -1,0 +1,2 @@
+# v0.99.3 release notes (What's new).
+1b97ec8e	Los enemigos de Aventura ahora luchan de dos maneras. Los atacantes a distancia se mantienen lejos y caen con más o menos un ataque al comienzo de una expedición. Los atacantes cuerpo a cuerpo tienen que llegar hasta ti, y aguantan unos tres.

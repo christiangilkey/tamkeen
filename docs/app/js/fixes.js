@@ -15,11 +15,12 @@ export const AFTER_FIX_MS = 10 * 1000;
 export const MAX_WAITING = 3;
 
 /** A link into Settings: section `s` and, in it, the setting `show` (a data-find id in settingsui.js FINDS),
- * which Settings opens, unfolds and rings. */
-export function settingsHref(s, show = "") {
+ * which Settings opens, unfolds and rings. `provider`: whose key the AI key box should ask for (aisetup.js). */
+export function settingsHref(s, show = "", provider = "") {
   const q = new URLSearchParams();
   if (s) q.set("s", s);
   if (show) q.set("show", show);
+  if (provider) q.set("provider", provider);
   const qs = q.toString();
   return qs ? `#/settings?${qs}` : "#/settings";
 }

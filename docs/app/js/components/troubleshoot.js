@@ -10,7 +10,8 @@ import { STATUS_PAGES, kindOf, troubleshooting } from "../trouble.js";
 import { openModal } from "./modal.js";
 
 // Anything in a message that looks like a key, blanked out (providers sometimes quote part of one).
-const KEYISH = /\b(sk-[\w-]{6,}|gsk_\w{6,}|xai-[\w-]{6,}|AIza[\w-]{10,})/g;
+// (Gemini: "AIza…", and from May 2026 "AQ." followed by letters, digits, dots, - and _.)
+const KEYISH = /\b(sk-[\w-]{6,}|gsk_\w{6,}|xai-[\w-]{6,}|AIza[\w-]{10,}|AQ\.[\w.-]{10,})/g;
 const hideKeys = (text) => String(text || "").replace(KEYISH, "…");
 
 /** Which provider a failure came from: the error's own, else the one its message starts with,

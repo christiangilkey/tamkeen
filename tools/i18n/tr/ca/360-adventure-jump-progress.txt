@@ -1,0 +1,87 @@
+# Adventure's jump and its items, the cards' progress pop-up, attack motions, Show translation (hidden prototypes, 2026-12-23)
+1eba140f	Salta
+2c35d520	Massa lluny per saltar.
+dd61009b	L'has saltat!
+7b764a6c	Molsa elàstica
+3da2b2f7	Els salts arriben un 15 % més lluny
+7a085f99	+15 % per còpia (45 % com a màxim)
+d2cffaa4	Va créixer a les pedres del pont vell. El pont ja no hi és; el rebot s'hi va quedar.
+dded7c17	Campaneta d'aterratge
+b6c4ad2f	Durant 2 s després d'aterrar d'un salt, camines un 20 % més de pressa
+f2028e7b	Una Muffle se la va cosir al taló perquè els altres la sentissin tornar a casa.
+024076bc	Cinta de vent a favor
+a24a949c	Camines un 10 % més de pressa mentre cap enemic et persegueix
+0a4febe9	+10 % per còpia (30 % com a màxim)
+3724fea7	Lliga-la a qualsevol cosa, i el vent recorda cap on anaves.
+cc56ee37	Pedra saltadora
+a278852f	Un salt més a l'aire abans d'aterrar
+df8a571a	un salt més per còpia (3 com a màxim)
+bc02776a	Una pedra plana de riu que no es va enfonsar mai. Llança-la i continua endavant.
+20c663b8	Capa de plomall de card
+6bb85d99	Mantén premut Salta a l'aire per planar: baixes més a poc a poc i arribes fins a la meitat més lluny
+94c8f4b3	+25 % més lluny per còpia (el doble de lluny com a màxim)
+11233456	Teixida amb borrissol de llavors que la boira no va aconseguir mai fer pesar.
+014f35e5	Esclop del tro
+bff715f3	En aterrar d'un segon salt empenys un pas enrere els enemics propers i trenques roques i caixes. Sense dany
+91756d10	una empenta més ampla per còpia
+74f9841d	Un esclop de fusta de les escales de la torre de la tempesta. Ningú no ha trobat mai l'altre.
+58c6d840	Ble del fanaler
+65d56edf	Cada aterratge deixa una llum durant 4 s; els enemics que hi són caminen un 20 % més a poc a poc
+ca101c42	El fanaler recorria el poble cada capvespre. El ble encara en té ganes.
+a8442b24	Manyoples d'heura
+43f40895	Salta contra un cingle i enfila-t'hi: un nivell més amunt
+84f66c5d	Teixides amb l'heura del mur del far. No es va deixar anar mai.
+2ccabbbc	Corda dels caminants
+3bd65707	Un salt que no troba on posar el peu cau a terra ferma més propera, a dues caselles com a molt, en lloc de fer mitja volta
+06494ec7	+1 casella per còpia
+a8e6ea2b	Un nus a cada braçada. Cada nus és algú que va arribar a casa.
+2e3bdc59	Ampolla de follet
+edf00b9d	Un salt que acaba sobre aigua, lava o una tanca continua flotant fins a 1,5 s, com fan els que floten
+7020148b	Un follet que va deixar la boira pel seu compte. Et porta perquè li agrada la vista.
+2da29bb8	Sabates sense amarres
+30063094	Els salts arriben el doble de lluny
+548411f4	Van oblidar el terra. De vegades obliden aturar-se.
+f49f010d	Llisques una casella en aterrar
+7919da27	Xiulet de caminant
+d5498ff3	Et llances un tros curt cap on camines, per sobre d'un buit com fa un salt
+810b856d	Una nota curta, i els teus peus van allà on ha anat el so.
+9138c0d0	Despertant la Pedra del camí
+e0388d10	Trencant els segells
+65b346b8	Obrint el cofre gran
+fc9811a3	Trencant el segell de paraula de la volta
+e13b5318	Destapant el carro dels Muffle
+046ad1d9	Obrint el cofre amagat
+1e981ffd	Responent al santuari de paraules
+1efce6d6	Encenent les pedres de paraules
+8c1c3345	Encenent la pedra de paraules
+8ac28a16	Encenent els fanals
+d7a545e1	Encenent el fanal
+a34729c7	Obrint la càpsula de lletres
+b59155f8	Responent a l'Altar de la boira
+ed668814	Obrint la gerra esquerdada
+df489eb5	Obrint el sarró
+886e36a7	{0} de {1} amb llum
+36637463	1 targeta més
+33447384	{0} targetes més
+8866a0b7	Els segells es trenquen.
+2365a770	El cofre gran s'obre.
+63b849d4	El segell de paraula de la volta es trenca.
+efc3a27e	Les teles del carro cauen.
+e658082b	El cofre amagat s'obre.
+d0bb2b2f	El santuari s'il·lumina.
+f98dfc31	La pedra de paraules s'encén.
+d514ed2f	El fanal és encès.
+0d928db7	La càpsula s'obre de cop.
+02af73b9	L'Altar de la boira respon.
+38a2de69	La gerra esquerdada s'obre.
+c6fa2305	El sarró s'obre.
+318c5d1e	Tret amb tombarella
+f02a21f3	Crida de la trepitjada
+3f706948	Remolí
+371eee3d	Bala de canó
+49764443	Mostra la traducció
+07464ed5	mostra la traducció
+596fd7cd	No tens connexió: la traducció necessita internet.
+3551c28d	La traducció no ha arribat. Toca per tornar-ho a provar.
+ae47b9e3	S'està traduint…
+db8eaa6e	Mostra la traducció de la frase (T)

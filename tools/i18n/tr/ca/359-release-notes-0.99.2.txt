@@ -1,0 +1,4 @@
+# v0.99.2 release notes (What's new).
+8c2fdf57	Les comprovacions de lectura tenen un aspecte propi. Mentre n'hi ha una en pantalla, la targeta, la vora i el fons en moviment es tornen de color coure, i després tornen als seus colors per a les targetes normals.
+56878907	Tria quantes comprovacions de lectura reps. Configuració → Targetes de repàs té un control lliscant del 0 al 50 %. Només les targetes normals marquen el teu calendari de repàs.
+db1018da	La lectura es porta com una segona habilitat. Cada paraula té un registre de lectura propi, de manera que una paraula que has fallat llegint torna abans.

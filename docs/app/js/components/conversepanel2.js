@@ -28,7 +28,8 @@ import { chosenDialect, voiceNewCard } from "../voiceplay.js";
 import { ARABIC_VARIETIES } from "../coursedata.js";
 import { dliState } from "../dli.js";
 import { reward } from "../game/game.js";
-import { hear, hearInfo } from "../hear-service.js";
+import { hear, hearCheck, hearInfo } from "../hear-service.js";
+import { hearFailed, keyProblem, passed, remember } from "../hearcheck.js";
 import { canRecord, listen } from "../hearmic.js";
 import { liveCan, liveExists, liveIsOff, liveListen, liveMissing, liveOff, liveTag, liveTold, liveWhere } from "../livehear.js";
 import { decodeToMono, RATE as MIC_RATE, trimToSpeech } from "../cardaudio.js";
@@ -212,8 +213,19 @@ export function conversePanel2(box, lang, { classic } = {}) {
     b.onclick = async () => {
       if (mic) { mic.stop(); return; }
       stopSaying();
+      const tellOut = (msg, o) => { out.hidden = false; heardLine(out, msg, o); };
+      // (the key is tried before the first recording, not after it: hearcheck.js)
+      if (!score && !passed(hearCheck(lang).id)) {
+        b.disabled = true;
+        tellOut(t("Checking your key"), { busy: true });
+        const bad = await keyProblem(hearInfo(lang), hearCheck(lang));
+        b.disabled = false;
+        if (!live()) return;
+        tellOut(bad ? bad.text : "", { settings: !!bad && bad.settings });
+        if (bad || mic) return; // (mic: the other microphone was pressed meanwhile)
+      }
       let me;
-      try { me = mic = await listen({ onLevel: () => {} }); } catch (e) { toast(e.message, { error: true }); return; }
+      try { me = mic = await listen({ onLevel: () => {} }); } catch (e) { toast(t(e.message), { error: true }); return; }
       b.dataset.state = "rec";
       const blob = await me.done;
       if (mic === me) mic = null;
@@ -224,14 +236,15 @@ export function conversePanel2(box, lang, { classic } = {}) {
         out.hidden = false;
         out.innerHTML = "";
         if (score) {
-          const speech = trimToSpeech(await decodeToMono(blob), MIC_RATE);
+          const sound = await decodeToMono(blob).catch(() => null); // (a recording this browser can't read: nothing heard)
+          const speech = sound && trimToSpeech(sound, MIC_RATE);
           const result = speech ? await timed(score(speech.samples, MIC_RATE), HEAR_WAIT_MS) : { heard: false, words: [] };
           if (live()) out.append(scoreView(result, { lang, dialect: lang === "ar" ? variety : "" }));
           if (result.overall != null && result.overall >= 80) buzz("success");
           return;
         }
         out.append(h(`<span class="cv2-verdict"><span class="spinner" aria-hidden="true"></span> <span>Writing down what you said…</span></span>`));
-        const { text } = await timed(hear(blob, lang), hearWait(lang));
+        const text = await writtenDown(blob);
         if (!live()) return;
         out.innerHTML = "";
         const c = closeness(text, line, lang);
@@ -240,10 +253,19 @@ export function conversePanel2(box, lang, { classic } = {}) {
         out.append(verdict);
         if (c.score >= CLOSE_ENOUGH) buzz("success");
       } catch (e) {
-        if (live()) { out.innerHTML = ""; const v = h(`<span class="cv2-verdict" translate="no"></span>`); v.textContent = e.message || String(e); out.append(v); }
+        // (a score's errors are Azure's, already in plain words: pronscore.js)
+        const bad = score ? { text: t(e.message) } : hearFailed(e, hearInfo(lang));
+        if (live()) tellOut(bad.text, { settings: bad.settings });
       } finally { b.disabled = false; }
     };
     return b;
+  }
+
+  /** What was said in `blob`. (It worked, so the key needs no check for a while.) */
+  async function writtenDown(blob) {
+    const { text } = await timed(hear(blob, lang), hearWait(lang));
+    remember(hearCheck(lang).id);
+    return text;
   }
 
   function stopAll() {
@@ -753,8 +775,21 @@ export function conversePanel2(box, lang, { classic } = {}) {
     }
     if (!hearInfo(lang).can) { noHearing(); return ""; }
     stopSaying();
+    // (the key is tried before the first recording, so nobody speaks for nothing: hearcheck.js)
+    if (!passed(hearCheck(lang).id)) {
+      btn.dataset.state = "wait";
+      btn.disabled = true;
+      tell(t("Checking your key"), { busy: true });
+      const bad = await keyProblem(hearInfo(lang), hearCheck(lang));
+      btn.dataset.state = "idle";
+      btn.disabled = false;
+      if (!live()) return "";
+      if (bad) { tell(bad.text, { fix: true, settings: bad.settings }); return ""; }
+      tell("");
+      if (mic) return ""; // (the other microphone was pressed meanwhile)
+    }
     let me;
-    try { me = mic = await listen({ onLevel: (v) => btn.style.setProperty("--level", String(v)) }); } catch (e) { tell(e.message || String(e), { fix: true }); return ""; }
+    try { me = mic = await listen({ onLevel: (v) => btn.style.setProperty("--level", String(v)) }); } catch (e) { tell(t(e.message), { fix: true }); return ""; }
     btn.dataset.state = "rec";
     tell(t("Listening… press the microphone again when you have finished."));
     const blob = await me.done;
@@ -767,13 +802,14 @@ export function conversePanel2(box, lang, { classic } = {}) {
     btn.disabled = true;
     tell(t("Writing down what you said…"), { busy: true });
     try {
-      const { text } = await timed(hear(blob, lang), hearWait(lang));
+      const text = await writtenDown(blob);
       if (!live()) return "";
       if (!text) { tell(t("I couldn't hear you. Try again, a little closer to the microphone."), { fix: true }); return ""; }
       tell("");
       return text;
     } catch (e) {
-      if (live()) tell(e.message || String(e), { fix: true, settings: !e.slow });
+      const bad = hearFailed(e, hearInfo(lang));
+      if (live()) tell(bad.text, { fix: true, settings: bad.settings });
       return "";
     } finally { btn.dataset.state = "idle"; btn.disabled = false; }
   }

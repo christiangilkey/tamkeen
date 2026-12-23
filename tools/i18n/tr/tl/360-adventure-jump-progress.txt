@@ -1,0 +1,87 @@
+# Adventure's jump and its items, the cards' progress pop-up, attack motions, Show translation (hidden prototypes, 2026-12-23)
+1eba140f	Tumalon
+2c35d520	Masyadong malayo para talunin.
+dd61009b	Nalundagan mo!
+7b764a6c	Malundong lumot
+3da2b2f7	15% na mas malayo ang abot ng mga talon
+7a085f99	+15% bawat kopya (45% ang pinakamarami)
+d2cffaa4	Tumubo ito sa mga bato ng lumang tulay. Wala na ang tulay; naiwan ang talbog.
+dded7c17	Kampanilya ng paglapag
+b6c4ad2f	Sa loob ng 2 s pagkalapag mula sa talon, 20% na mas mabilis kang maglakad
+f2028e7b	Tinahi ito ng isang Muffle sa kanyang sakong para marinig ng iba ang pag-uwi niya.
+024076bc	Laso ng hanging paayon
+a24a949c	10% na mas mabilis kang maglakad habang walang kalabang humahabol sa iyo
+0a4febe9	+10% bawat kopya (30% ang pinakamarami)
+3724fea7	Itali mo ito kahit saan, at maaalala ng hangin kung saan ka papunta.
+cc56ee37	Batong pantalbog sa tubig
+a278852f	Isa pang talon sa ere bago ka lumapag
+df8a571a	isa pang talon bawat kopya (3 ang pinakamarami)
+bc02776a	Isang lapad na bato sa ilog na hindi kailanman lumubog. Ihagis mo at tuloy-tuloy lang ito.
+20c663b8	Balabal na bulak ng dawag
+6bb85d99	Pindutin nang matagal ang Tumalon habang nasa ere para lumutang: mas mabagal ang pagbaba, at hanggang kalahati pang mas malayo
+94c8f4b3	+25% na mas malayo bawat kopya (dobleng layo ang pinakamarami)
+11233456	Hinabi mula sa bulak ng mga butong hindi kailanman napabigat ng ulap.
+014f35e5	Bakyang kulog
+bff715f3	Ang paglapag mula sa pangalawang talon ay nagtutulak sa mga kalapit na kalaban nang isang hakbang paatras at bumabasag ng mga bato at kahon. Walang pinsala
+91756d10	mas malapad na tulak bawat kopya
+74f9841d	Isang bakyang kahoy mula sa hagdan ng tore ng bagyo. Walang nakakita kailanman sa kapares nito.
+58c6d840	Mitsa ng tagasindi ng ilaw
+65d56edf	Bawat paglapag ay nag-iiwan ng liwanag sa loob ng 4 s; 20% na mas mabagal maglakad ang mga kalabang nasa loob nito
+ca101c42	Nililibot ng tagasindi ng ilaw ang nayon tuwing takipsilim. Gusto pa rin iyon ng mitsa.
+a8442b24	Guwantes na baging
+43f40895	Tumalon sa bangin at akyatin ito: isang antas na mas mataas
+84f66c5d	Ginantsilyo mula sa baging sa pader ng parola. Hindi ito bumitaw kahit minsan.
+2ccabbbc	Lubid ng mga manlalakbay
+3bd65707	Ang talong walang matapakan ay lalapag sa pinakamalapit na lupa sa loob ng dalawang tile sa halip na bumalik
+06494ec7	+1 tile bawat kopya
+a8e6ea2b	May buhol sa bawat dipa. Bawat buhol ay isang taong nakauwi.
+2e3bdc59	Bote ng santelmo
+edf00b9d	Ang talong nagtatapos sa ibabaw ng tubig, lava o bakod ay patuloy na lumulutang nang hanggang 1.5 s, gaya ng mga lumulutang
+7020148b	Isang santelmong kusang umalis sa ulap. Binubuhat ka nito dahil gusto nito ang tanawin.
+2da29bb8	Sapatos na walang daungan
+30063094	Dobleng layo ang abot ng mga talon
+548411f4	Nakalimutan nila ang lupa. Minsan, nakakalimutan nilang huminto.
+f49f010d	Dumudulas ka nang isang tile sa paglapag
+7919da27	Pito ng manlalakbay
+d5498ff3	Sumugod nang maikli sa direksyong nilalakaran mo, sa ibabaw ng puwang gaya ng isang talon
+810b856d	Isang maikling nota, at pupunta ang mga paa mo kung saan pumunta ang tunog.
+9138c0d0	Ginigising ang Batong Daan
+e0388d10	Binabasag ang mga selyo
+65b346b8	Binubuksan ang malaking baul
+fc9811a3	Binabasag ang selyo ng salita ng silid-yaman
+e13b5318	Inaalisan ng takip ang kariton ng Muffle
+046ad1d9	Binubuksan ang nakatagong baul
+1e981ffd	Sumasagot sa dambana ng salita
+1efce6d6	Sinisindihan ang mga bato ng salita
+8c1c3345	Sinisindihan ang bato ng salita
+8ac28a16	Sinisindihan ang mga parol
+d7a545e1	Sinisindihan ang parol
+a34729c7	Binubuksan ang kapsula ng titik
+b59155f8	Sumasagot sa Altar ng ulap
+ed668814	Binubuksan ang basag na banga
+df489eb5	Binubuksan ang bayong
+886e36a7	{0} sa {1} ang nakasindi
+36637463	1 pang card
+33447384	{0} pang card
+8866a0b7	Nabasag ang mga selyo.
+2365a770	Bumukas ang malaking baul.
+63b849d4	Nabasag ang selyo ng salita ng silid-yaman.
+efc3a27e	Natanggal ang mga tela ng kariton.
+e658082b	Bumukas ang nakatagong baul.
+d0bb2b2f	Lumiwanag ang dambana.
+f98dfc31	Lumiwanag ang bato ng salita.
+d514ed2f	Nakasindi na ang parol.
+0d928db7	Biglang bumukas ang kapsula.
+02af73b9	Sumagot ang Altar ng ulap.
+38a2de69	Bumukas ang basag na banga.
+c6fa2305	Bumukas ang bayong.
+318c5d1e	Tirang patumbling
+f02a21f3	Tawag ng padyak
+3f706948	Ikot-ipoipo
+371eee3d	Bala ng kanyon
+49764443	Ipakita ang salin
+07464ed5	ipakita ang salin
+596fd7cd	Offline ka: kailangan ng internet para sa salin.
+3551c28d	Hindi dumating ang salin. I-tap para subukan ulit.
+ae47b9e3	Isinasalin…
+db8eaa6e	Ipakita ang salin ng pangungusap (T)

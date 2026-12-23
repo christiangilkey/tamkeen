@@ -21,7 +21,7 @@ import { warmPorridge } from "./talents.js";
 import * as social from "../social.js";
 import { cleanName, cleanProfiles } from "./remote.js";
 import {
-  FAVOURITES, GROUP_NAME, RECIPES, canCook, cook, feedCrop, festivalDay, fillOrder, have, isFavourite, makeBait, sell, sellPrice,
+  FAVOURITES, GROUPS, GROUP_NAME, RECIPES, canCook, cook, feedCrop, festivalDay, fillOrder, have, isFavourite, makeBait, sell, sellPrice,
 } from "./farmuses.js";
 import { answerQuestion, markDue, pickQuestion } from "./rules.js";
 import { pondWords } from "./fishing.js";
@@ -630,15 +630,17 @@ export { cropById };
 
 // ---------- slice 4: what harvests are for (farmuses.js) ----------
 const DISH_ART = `${ART}dishes.png`;
-/** A dish's picture (game-art/farm/dishes.png), `px` square. */
-export function dishIcon(r, px = 32) {
+/** A dish's picture, `px` square, from a strip of them all in RECIPES order. `art`: which strip (the old Cookbook's
+ * dishes.png; the new one's are dishes_table.png, 40 a dish, and dishes_list.png, 24 a dish: shown at 2x). */
+export function dishIcon(r, px = 32, art = DISH_ART) {
   const i = RECIPES.indexOf(r);
-  return `<span class="farm-ico" style="width:${px}px;height:${px}px;background-image:url('${DISH_ART}');background-size:${RECIPES.length * px}px ${px}px;background-position:${-i * px}px 0"></span>`;
+  return `<span class="farm-ico" style="width:${px}px;height:${px}px;background-image:url('${art}');background-size:${RECIPES.length * px}px ${px}px;background-position:${-i * px}px 0"></span>`;
 }
 /** A dish's name and what it does, translated (an element's pie: its element's name put in). */
 const recipeName = (r) => (r.type ? t("{0} pie", t(TYPES[r.type].name)) : t(r.name));
 const recipeText = (r) => (r.type ? t("Your next egg from the shop hatches as a {0} creature.", t(TYPES[r.type].name)) : t(r.text));
-const needLine = (r) => r.needs.map(([w, n]) => `${n} × ${w === "honey" ? t("Honey") : w.startsWith("fav_") ? t("{0}'s favourite crops", t(TYPES[w.slice(4)].name)) : cropById(w) ? t(cropById(w).name) : t(GROUP_NAME[w])}`).join(", ");
+const needName = (w) => (w === "honey" ? t("Honey") : w.startsWith("fav_") ? t("{0}'s favourite crops", t(TYPES[w.slice(4)].name)) : cropById(w) ? t(cropById(w).name) : t(GROUP_NAME[w]));
+const needLine = (r) => r.needs.map(([w, n]) => `${n} × ${needName(w)}`).join(", ");
 
 /** One harvest in the barn: feed it to the creature out (a favourite makes it Well fed), or make bait of it. */
 function barnItem(key, { changed = () => {} } = {}) {
@@ -679,6 +681,7 @@ function barnItem(key, { changed = () => {} } = {}) {
 /** The Cookbook at the cook's pot: every dish, what it does, what goes in it; Cook. */
 export function openCookbook({ changed = () => {} } = {}) {
   const game = getGame();
+  if (feature("game_menus")) { cookbookAsScene(game, changed); return; }
   details((d) => {
     const more = h(`<div class="farm-list"></div>`);
     for (const r of RECIPES) {
@@ -707,23 +710,51 @@ function recipeCard(r, { changed = () => {}, again = () => {} } = {}) {
     return {
       title: recipeName(r), pic: dishIcon(r, 64), facts, text: recipeText(r), note,
       buttons: [{ word: "Close", run: () => d.close() }, { word: "Cook", primary: true, disabled: !ok, run: () => {
-        if (r.egg) { d.close(); pickEgg((i) => doCook(r, { egg: i })); return; }
-        if (doCook(r)) { d.close(); again(); }
+        if (r.egg) { d.close(); pickEgg((i) => doCook(game, r, changed, { egg: i })); return; }
+        if (doCook(game, r, changed)) { d.close(); again(); }
       } }],
     };
   });
-  function doCook(rr, opts = {}) {
-    const res = cook(game, rr.id, { ...opts, porridge: warmPorridge });
-    if (typeof res === "string") { toast(t(res), { error: true }); return false; }
-    sfx("lucky");
-    if (rr.id === "feast") toast(t("The Muffles feast with you.")); // (and pay FEAST_COINS: farmuses.cook; no word wakes)
-    else toast(t("You cooked: {0}", recipeName(rr)));
-    saveGame();
-    changed();
-    return true;
-  }
 }
 
+/** Cook it: paid from the harvests, said in a line, saved. False when it couldn't be. */
+function doCook(game, rr, changed, opts = {}) {
+  const res = cook(game, rr.id, { ...opts, porridge: warmPorridge });
+  if (typeof res === "string") { toast(t(res), { error: true }); return false; }
+  sfx("lucky");
+  if (rr.id === "feast") toast(t("The Muffles feast with you.")); // (and pay FEAST_COINS: farmuses.cook; no word wakes)
+  else toast(t("You cooked: {0}", recipeName(rr)));
+  saveGame();
+  changed();
+  return true;
+}
+/** The Cookbook as the bakery's table (prototype "game_menus", gamemenus.js cookbookScene). A dish of a group ("2 of any
+ * grain") shows the group's first crop. */
+function cookbookAsScene(game, changed) {
+  const needIcon = (w, px) => {
+    if (w === "honey") return `<span class="farm-ico" style="width:${px}px;height:${px}px;background-image:url('${ART}honey_jar.png');background-size:${px}px ${px}px"></span>`;
+    const kinds = w.startsWith("fav_") ? FAVOURITES[w.slice(4)] : GROUPS[w];
+    const crop = cropById(w) || cropById((kinds || [])[0]);
+    return crop ? cropIcon(crop, px) : "";
+  };
+  const dishes = () => RECIPES.map((r) => {
+    const needs = r.needs.map(([w, n]) => ({ name: needName(w), n, have: have(game, w), icon: (px) => needIcon(w, px) }));
+    const short = needs.filter((x) => x.have < x.n).map((x) => `${fmt(x.n - x.have)} × ${x.name}`).join(", ");
+    const why = r.when === "festival" && !festivalDay() ? t("Only on a festival day (Sundays).") : short ? t("Still needs {0}", short) : "";
+    return { name: recipeName(r), text: recipeText(r), big: dishIcon(r, 80, `${ART}dishes_table.png`), icon: dishIcon(r, 48, `${ART}dishes_list.png`), needs, ok: canCook(game, r), why };
+  });
+  const cookIt = (i, done) => {
+    const r = RECIPES[i];
+    if (r.egg) pickEgg((egg) => { if (doCook(game, r, changed, { egg })) done(); });
+    else if (doCook(game, r, changed)) done();
+  };
+  // (the box first, empty: opened inside the market it has to be there before anything loads)
+  const box = h(`<div class="gm-cook"></div>`);
+  details(() => ({ title: "Cookbook", more: box, buttons: [], game: true }));
+  const back = box.closest(".modal-back");
+  if (back) back.classList.add("gm-back", "gm-cook-back");
+  import("./gamemenus.js").then((m) => m.cookbookScene(box, { dishes, cook: cookIt }));
+}
 /** Choose one of your eggs (for Warm porridge). */
 function pickEgg(then) {
   const game = getGame();

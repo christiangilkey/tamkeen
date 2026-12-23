@@ -13,7 +13,11 @@
 //   extension -> web app  "pending" {words, titles, seen, unseen}  words saved and titles watched in Netflix
 //                                                    (and words saved in Prime Video: words only, no titles);
 //                                                    words looked up or marked known (seen) or new again (unseen)
-//   web app -> extension  "ack" {words, titles, seen, unseen}  those are in the library now: forget them
+//                                                    and `videos`: YouTube videos the learner added on YouTube's own page,
+//                                                    with their captions (prototype extension_youtube)
+//   web app -> extension  "ack" {words, titles, seen, unseen, videos}  those are in the library now: forget them
+//   web app -> extension  "want" {id}                the learner is about to open this YouTube video to get its captions
+//                                                    (the web app couldn't): the extension adds it without another click
 //   extension -> web app  "gone" {}                  the extension was updated or turned off since this
 //                                                    page opened: its part here can't pass anything on
 //                                                    until the page is loaded again
@@ -29,7 +33,7 @@ import { vocabFromDefinition } from "./languages.js";
 export const EXT = "tamkeenExtension"; // the tag on the extension's messages
 export const APP = "tamkeenApp";       // the tag on the web app's messages
 export const PROTOCOL = 1;
-export const TYPES = { [EXT]: ["hello", "pending", "gone"], [APP]: ["hello", "settings", "seen", "ack"] };
+export const TYPES = { [EXT]: ["hello", "pending", "gone"], [APP]: ["hello", "settings", "seen", "ack", "want"] };
 
 const PROVIDERS = ["claude", "gemini", "openai", "grok"];
 const MODES = ["ai", "dictionary", "dictionary_first"];
@@ -37,6 +41,7 @@ const MAX_WORDS = 60000;   // words in one title's subtitles (as the library kee
 const MAX_LINES = 8000;
 const MAX_PENDING = 500;   // saved words in one message
 const MAX_SEEN = 100000;   // seen words' keys in one message (a heavy learner has some thousands)
+const MAX_VIDEOS = 10;      // YouTube videos in one message (the rest follow once these are kept)
 const MAX_SEEN_PENDING = 2000; // words looked up or marked in the extension, in one message
 
 const text = (v, n) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
@@ -83,6 +88,10 @@ export function cleanSettings(s) {
     // Do saved words get their voice by themselves (cardvoice.js voicesOnSave)? Only that: without it the
     // popup offers "Add audio". The voice settings themselves never leave the web app.
     card_voices: s.card_voices === true,
+    // Offer "Copy details" when the subtitles don't come (prototype "extension_details")?
+    copy_details: s.copy_details === true,
+    // Add videos from YouTube's own page (prototype "extension_youtube")?
+    youtube_captions: s.youtube_captions === true,
   };
   for (const p of PROVIDERS) {
     out[`llm_key_${p}`] = String(s[`llm_key_${p}`] ?? "").replace(/\s+/g, "").slice(0, 400);
@@ -164,6 +173,22 @@ export function cleanTitle(t) {
     ...(t.finished === true ? { finished: true } : {}) };
 }
 
+/** A YouTube video's id, or "". */
+export const cleanVideoId = (v) => (/^[\w-]{11}$/.test(String(v ?? "")) ? String(v) : "");
+
+/** A YouTube video the learner added on YouTube's own page, with the captions that page showed, as it waits for the
+ * web app (prototype extension_youtube): {id, title, channel, duration, language, auto, lines, at}, or null. `auto`:
+ * YouTube's automatic captions, not a person's. */
+export function cleanVideo(v) {
+  if (!plain(v)) return null;
+  const id = cleanVideoId(v.id);
+  const language = code(v.language);
+  const lines = id && language ? cleanLines(v.lines) : [];
+  if (!lines.length) return null;
+  return { id, title: text(v.title, 300), channel: text(v.channel, 200), duration: num(v.duration) || 0, language,
+    auto: v.auto === true, lines, at: stamp(v.at) };
+}
+
 /** What the extension sends: at most MAX_PENDING words and the titles, all cleaned; bad ones dropped. */
 export function cleanPending(d) {
   const x = plain(d) ? d : {};
@@ -172,10 +197,11 @@ export function cleanPending(d) {
     titles: (Array.isArray(x.titles) ? x.titles.slice(0, 50) : []).map(cleanTitle).filter(Boolean),
     seen: (Array.isArray(x.seen) ? x.seen.slice(0, MAX_SEEN_PENDING) : []).map(cleanSeenItem).filter(Boolean),
     unseen: cleanSeenKeys(x.unseen, "", MAX_SEEN_PENDING),
+    videos: (Array.isArray(x.videos) ? x.videos.slice(0, MAX_VIDEOS) : []).map(cleanVideo).filter(Boolean),
   };
 }
 
-/** The web app's answer: which words (by uid) and titles (by id and the time they were sent) it kept, and which
+/** The web app's answer: which words (by uid), titles and videos (by id and the time they were sent) it kept, and which
  * seen words (by key) it took in. */
 export function cleanAck(d) {
   const x = plain(d) ? d : {};
@@ -183,6 +209,7 @@ export function cleanAck(d) {
     words: (Array.isArray(x.words) ? x.words : []).map(String).filter((u) => /^[\w-]{8,64}$/.test(u)),
     titles: (Array.isArray(x.titles) ? x.titles : []).filter(plain).map((t) => ({ id: cleanTitleId(t.id), at: stamp(t.at) })).filter((t) => t.id),
     seen: cleanSeenKeys(x.seen, "", MAX_SEEN_PENDING), unseen: cleanSeenKeys(x.unseen, "", MAX_SEEN_PENDING),
+    videos: (Array.isArray(x.videos) ? x.videos : []).filter(plain).map((v) => ({ id: cleanVideoId(v.id), at: stamp(v.at) })).filter((v) => v.id),
   };
 }
 
@@ -222,11 +249,13 @@ export function cleanSeenItem(it) {
 // adding a word and the web app's page taking words never overwrite each other:
 //   "w:<uid>"  a saved word (cleanWord)        "t:<netflix id>"  a watched title (cleanTitle)
 //   "s:<key>"  a word looked up or marked known (cleanSeenItem)   "u:<key>"  a word made new again
+//   "y:<video id>"  a YouTube video with its captions (cleanVideo)
 // and, from the web app, "seen_keys" {lang, keys}: the learner's seen words (cleanSeen).
 export const WORD_KEY = "w:";
 export const TITLE_KEY = "t:";
 export const SEEN_KEY = "s:";
 export const UNSEEN_KEY = "u:";
+export const VIDEO_KEY = "y:";
 export const SEEN_LIST = "seen_keys";
 
 /** The seen words the extension's pages go by: the web app's list, with what was looked up or marked here
@@ -269,31 +298,38 @@ export function savedDisneyWord({ titleId = "", def = null, word, lang, sentence
 export const watchedTitle = ({ id, info, language, lines, finished = false }, now = Date.now()) => cleanTitle({ id, info, language, lines, at: now, finished });
 
 /** What waits, from everything the extension keeps (chrome.storage.local.get(null)): {words, titles, seen,
- * unseen}, oldest word first. */
+ * unseen, videos}, oldest word first. */
 export function pendingFrom(items) {
   const words = [];
   const titles = [];
   const seen = [];
   const unseen = [];
+  const videos = [];
   for (const [key, value] of Object.entries(plain(items) ? items : {})) {
     if (key.startsWith(WORD_KEY)) { const w = cleanWord(value); if (w) words.push(w); }
     else if (key.startsWith(TITLE_KEY)) { const t = cleanTitle(value); if (t) titles.push(t); }
     else if (key.startsWith(SEEN_KEY)) { const it = cleanSeenItem(value); if (it && it.key === key.slice(SEEN_KEY.length)) seen.push(it); }
     else if (key.startsWith(UNSEEN_KEY)) { const k = seenKey(key.slice(UNSEEN_KEY.length)); if (k) unseen.push(k); }
+    else if (key.startsWith(VIDEO_KEY)) { const v = cleanVideo(value); if (v) videos.push(v); }
   }
   words.sort((a, b) => a.created_at - b.created_at);
-  return { words: words.slice(0, MAX_PENDING), titles, seen: seen.slice(0, MAX_SEEN_PENDING), unseen: unseen.slice(0, MAX_SEEN_PENDING) };
+  videos.sort((a, b) => a.at - b.at);
+  return { words: words.slice(0, MAX_PENDING), titles, seen: seen.slice(0, MAX_SEEN_PENDING), unseen: unseen.slice(0, MAX_SEEN_PENDING), videos: videos.slice(0, MAX_VIDEOS) };
 }
 
-/** The entries to forget once the web app has said what it kept: those words, and those titles unless
- * they changed after they were sent (watched again, better subtitles). */
+/** The entries to forget once the web app has said what it kept: those words, and those titles and videos
+ * unless they changed after they were sent (watched again, better subtitles). */
 export function keysToForget(items, ack) {
-  const { words, titles, seen, unseen } = cleanAck(ack);
+  const { words, titles, seen, unseen, videos } = cleanAck(ack);
   const keys = [...words.map((u) => WORD_KEY + u), ...seen.map((k) => SEEN_KEY + k), ...unseen.map((k) => UNSEEN_KEY + k)]
     .filter((k) => plain(items) && k in items);
   for (const t of titles) {
     const kept = plain(items) ? cleanTitle(items[TITLE_KEY + t.id]) : null;
     if (kept && kept.at <= t.at) keys.push(TITLE_KEY + t.id);
+  }
+  for (const v of videos) {
+    const kept = plain(items) ? cleanVideo(items[VIDEO_KEY + v.id]) : null;
+    if (kept && kept.at <= v.at) keys.push(VIDEO_KEY + v.id);
   }
   return keys;
 }

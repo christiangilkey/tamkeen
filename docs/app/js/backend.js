@@ -481,7 +481,9 @@ function episodeOut(e) {
   const f = feedOf(e.feed_uid) || {};
   const job = cloud.jobOf(e.uid);
   return { ...e, id: e.uid, feed_id: e.feed_uid, status: episodeStatus(e), progress: job ? job.progress : e.transcript_rev ? 100 : 0,
-           error: job ? job.error : null, waiting: job ? job.waiting : null, feed_title: f.title || "", feed_image: f.image || null, feed_url: f.url || "",
+           error: job ? job.error : null, waiting: job ? job.waiting : null,
+           for_computer: !job && !e.transcript_rev && !!e.transcribe_requested_at, // (left for the computer, not being written here)
+           feed_title: f.title || "", feed_image: f.image || null, feed_url: f.url || "",
            has_audio: !!e.remote_audio, language: episodeLang(e) };
 }
 
@@ -698,10 +700,15 @@ const routes = [
     changed();
     return { ok: true, transcribed_at: rev };
   }],
-  ["GET", /^\/episodes\/([\w]+)\/transcript$/, async (m) => {
+  ["GET", /^\/episodes\/([\w]+)\/transcript$/, async (m, q) => {
     const e = episodeOf(m[1]);
     if (!e) throw new ApiError("Episode not found.");
-    const t = e.transcript_rev ? await loadTranscript(e.uid) : null;
+    let t = null;
+    if (e.transcript_rev && q && q.get("quiet")) {
+      // Only its words are wanted, to count them (components/knowabout.js): what is on this device, never a download.
+      t = await transcripts.get(e.uid);
+      if (t && t.rev < e.transcript_rev - 1e-3) t = null; // (an older copy: the new one is on its way)
+    } else if (e.transcript_rev) t = await loadTranscript(e.uid);
     const kinds = (t && t.kinds) || [];
     const segments = t ? t.segments.map(([start, end, text], idx) => ({ idx, start, end, text, kind: kinds[idx] || null })) : [];
     const words = t ? t.words : { start: [], end: [], text: [], seg: [] };

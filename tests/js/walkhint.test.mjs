@@ -10,9 +10,9 @@ const shelf = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? 
 /** Seconds it is on screen over `s` seconds of frames. */
 const seen = (tip, s, can = true) => { let n = 0; for (let i = 0; i < Math.round(s * 60); i++) if (tip.frame(1 / 60, can)) n++; return n / 60; };
 
-test("it is a prototype: hidden from everyone but the owner", () => {
+test("released (the owner, 2026-12-21)", () => {
   assert.ok(PROTOTYPES.walk_hint, "a row in prototype.js");
-  assert.equal(PROTOTYPES.walk_hint.released, false);
+  assert.equal(PROTOTYPES.walk_hint.released, true);
 });
 
 test("it waits until the player can walk, shows for about 4 seconds, and goes for good", () => {

@@ -119,45 +119,47 @@ const DEBATE = () => [
 /**
  * What the AI is told for a conversation in voice mode, in place of the typed chat's ✎ lines, "?" hints and written
  * feedback (converse2.js promptV3 and converse.js mockPastePrompt take it as `spoken`). `notes.interview`: the mock
- * OPI, where nothing is corrected before the end and `notes.rule` works out the level.
+ * OPI, where nothing is corrected before the end and `notes.rule` works out the level. `notes.call`: a call inside
+ * Tamkeen (voicecall.js), where the words on screen are tapped to be kept: no "save", no saved words, no export.
  */
 export function voiceRules(L, explain, notes = {}) {
   const out = [
-    "WE ARE TALKING, NOT TYPING. I use your voice mode, so everything you say is read aloud. Speak in plain spoken sentences only: no lists, numbering, headings, symbols, emoji or formatting, and never read any out. Keep each turn short, one to three sentences, ask one thing at a time, then stop and let me talk. My words reach you through speech recognition: if something sounds odd, take the most likely meaning or ask me to say it again, and never comment on spelling or punctuation.",
+    `WE ARE TALKING, NOT TYPING. ${notes.call ? "This is a voice call, so everything you say is heard." : "I use your voice mode, so everything you say is read aloud."} Speak in plain spoken sentences only: no lists, numbering, headings, symbols, emoji or formatting, and never read any out. Keep each turn short, one to three sentences, ask one thing at a time, then stop and let me talk. My words reach you through speech recognition: if something sounds odd, take the most likely meaning or ask me to say it again, and never comment on spelling or punctuation.`,
   ];
   if (!notes.interview) {
     out.push("", `CORRECTIONS, SPOKEN. When I make a real mistake (grammar, a wrong word, or something a native speaker wouldn't say), answer me first, then add one short correction the way a friend would, for example "By the way, you'd say: …" with the right sentence in ${L}, and at most a few words in ${explain} on why. At most one correction a turn; let small slips go${notes.dialect ? `, and never "correct" the normal forms of ${L} into Standard Arabic` : ""}; then carry on. When I said it well, say nothing about it.`,
       "", `HELP. If I say "help", step out for a moment: one idea in ${explain} of what I could say, then one short example sentence in ${L}, and carry on.`);
   }
-  out.push("", `SAVING WORDS. If I say "save" and a word or phrase, say only "Saved:" and the word, then carry on where we were${notes.interview ? " (this is allowed during the interview)" : ""}. If I just say "save", save the new words from your last turn and say them back the same way.`);
+  if (!notes.call) out.push("", `SAVING WORDS. If I say "save" and a word or phrase, say only "Saved:" and the word, then carry on where we were${notes.interview ? " (this is allowed during the interview)" : ""}. If I just say "save", save the new words from your last turn and say them back the same way.`);
   out.push("", notes.interview
-    ? `THE END. After the wind-down, or as soon as I say "stop", "finish" or "done", step out of the interview and give me my result, spoken in ${explain}, in about a minute: the level you estimate, worked out by this rule and not by impression: ${notes.rule} Say plainly that it is a practice estimate from one interview, not an official rating. Then what held up and what broke down, my two or three most important corrections (what I said, then the better way, in ${L}), one or two things to practise next, and the words I saved, each with its meaning. Finish with: "Type export in this chat to get your word list."`
-    : `THE END. When I say "stop", "finish" or "done", or the conversation reaches its natural end, step out and give me a short spoken summary in ${explain}, under a minute: one or two things I did well${notes.goals ? ", which of my goals I reached" : ""}, my two or three most useful corrections (what I said, then the better way, in ${L}), ${notes.secrets ? "what you had decided in secret, " : ""}and the words I saved, each with its meaning. Finish with: "Type export in this chat to get your word list."`);
-  out.push("", ...exportRules(L, explain));
+    ? `THE END. After the wind-down, or as soon as I say "stop", "finish" or "done", step out of the interview and give me my result, spoken in ${explain}, in about a minute: the level you estimate, worked out by this rule and not by impression: ${notes.rule} Say plainly that it is a practice estimate from one interview, not an official rating. Then what held up and what broke down, my two or three most important corrections (what I said, then the better way, in ${L}), ${notes.call ? "and " : ""}one or two things to practise next${notes.call ? ". Then say goodbye." : `, and the words I saved, each with its meaning. Finish with: "Type export in this chat to get your word list."`}`
+    : `THE END. When I say "stop", "finish" or "done", or the conversation reaches its natural end, step out and give me a short spoken summary in ${explain}, under a minute: one or two things I did well${notes.goals ? ", which of my goals I reached" : ""}, my two or three most useful corrections (what I said, then the better way, in ${L})${notes.secrets ? `, ${notes.call ? "and " : ""}what you had decided in secret` : ""}${notes.call ? ". Then say goodbye." : `, and the words I saved, each with its meaning. Finish with: "Type export in this chat to get your word list."`}`);
+  if (!notes.call) out.push("", ...exportRules(L, explain));
   return out;
 }
 
 /**
  * The prompt for these choices. `c`: settle()'s choices plus `picked` (the ticked words' texts, or null for the whole
- * folder); `lang`: the language being learned; `explain`: the learner's own language, for help and the summary;
+ * folder); `lang`: the language being learned; `call`: for a call inside Tamkeen (voicecall.js), not to be pasted; `explain`: the learner's own language, for help and the summary;
  * `words`: the folder's words (free conversation only). "" if nothing fits.
  */
-export function buildPrompt(c, { lang, explain = "English", words = [], done = {}, rand = Math.random } = {}) {
+export function buildPrompt(c, { lang, explain = "English", words = [], done = {}, rand = Math.random, call = false } = {}) {
+  const spoken = call ? (L, ex, notes) => voiceRules(L, ex, { ...notes, call: true }) : voiceRules;
   const ch = settle(c, lang);
   if (!lang) return "";
   const topic = ch.topic === "Just chat" ? "" : ch.topic;
   const focus = ch.focus.map((id) => pointOf(lang, ch.variety, id));
-  if (ch.mode === "grammar") return drillPrompt(ch, { lang, explain, done });
+  if (ch.mode === "grammar") return drillPrompt(ch, { lang, explain, done, spoken });
   if (ch.mode === "opi") {
     if (ch.item === INTERVIEW) {
-      return beforeBegin(mockPastePrompt(opiForm(ch.level), { lang, variety: ch.variety, explain, rand, spoken: voiceRules }),
+      return beforeBegin(mockPastePrompt(opiForm(ch.level), { lang, variety: ch.variety, explain, rand, spoken }),
         focusLines(focus, { interview: true }));
     }
-    return promptV3({ id: ch.item, lang, variety: ch.variety, explain, level: ch.level, extra: focusLines(focus), spoken: voiceRules });
+    return promptV3({ id: ch.item, lang, variety: ch.variety, explain, level: ch.level, extra: focusLines(focus), spoken });
   }
   const picked = Array.isArray(c && c.picked) ? c.picked : null;
   return promptV3({ lang, variety: ch.variety, explain, topic, words: pickWords(words, rand, picked), level: ch.level,
-    extra: [...(topic && isOpinion(topic) ? DEBATE() : []), ...focusLines(focus)], spoken: voiceRules });
+    extra: [...(topic && isOpinion(topic) ? DEBATE() : []), ...focusLines(focus)], spoken });
 }
 
 /** Lines put in just before a prompt's last paragraph ("Begin now ..."). */
@@ -172,12 +174,12 @@ function beforeBegin(text, lines) {
  * the summary, export) turned into a 5-10 minute drill of one ladder point: its opening line and topic replaced, the
  * drill's steps added, and a first turn that explains the point before the first question.
  */
-function drillPrompt(ch, { lang, explain, done }) {
+function drillPrompt(ch, { lang, explain, done, spoken }) {
   const point = drillPoint(ch, lang, done);
   if (!point) return "";
   const L = languageName(lang, ch.variety);
   const text = promptV3({ lang, variety: ch.variety, explain, topic: `my own life and everyday situations, chosen so that I must use ${point.title}`,
-    level: ch.level, extra: drillLines(point, L, explain), spoken: voiceRules });
+    level: ch.level, extra: drillLines(point, L, explain), spoken });
   if (!text) return "";
   const at = text.lastIndexOf("\n\nBegin now");
   const open = `Begin now: in ${explain}, tell me in one or two sentences what we will practise, with one short example in ${L}; then ask me your first easy question, in ${L}, and nothing else.`;
@@ -185,11 +187,12 @@ function drillPrompt(ch, { lang, explain, done }) {
     .replace(/You are a friendly native speaker\./, "You are a friendly native speaker and a patient teacher.") + `\n\n${open}`;
 }
 
-/** What a prompt is for, in English pieces the page translates: [mode, the topic or task, the level]. */
-export function summaryOf(c, lang = "", done = {}) {
+/** What a prompt is for, in English pieces the page translates: [mode, the topic or task, the level]. The OPI is the
+ *  DLI's test, so only a DLI student (`dli`) sees that name; everyone else sees "Scenario based" (the owner, 2026-12-18). */
+export function summaryOf(c, lang = "", done = {}, dli = false) {
   const ch = settle(c, lang);
   const level = levelInfo(ch.level).name;
-  if (ch.mode === "opi") return ["OPI practice", ch.item === INTERVIEW ? "The whole interview" : scenario(ch.item).title, level];
+  if (ch.mode === "opi") return [dli ? "OPI practice" : "Scenario based", ch.item === INTERVIEW ? "The whole interview" : scenario(ch.item).title, level];
   if (ch.mode === "grammar") { const p = drillPoint(ch, lang, done); return ["Grammar practice", p ? p.title : "", level]; }
   return ["Free conversation", ch.topic || "Just chat", level];
 }

@@ -5,7 +5,7 @@
 //   3. Have you already started, or are you a complete beginner? (For someone who has started,
 //      the language's 1000 most common words count as already seen: see commonwords.js.)
 //   4. Tapping a word works at once (the free built-in dictionary); an AI key adds what the word means
-//      in its sentence, and where to set one (Gemini, with its free allowance, is the first suggested).
+//      in its sentence, and where to set one (Gemini is the first suggested).
 // Shared by the desktop app and the phone (each shows it from its welcome screen).
 
 import { esc, h, state, saveSettings, toast } from "../app.js";
@@ -17,6 +17,7 @@ import { languagePicker, speakPicker } from "./langpicker.js";
 import { showKeyHelp } from "./keyhelp.js";
 import { openModal } from "./modal.js";
 import { feature, prototypeTaps } from "../prototype.js";
+import { DLI_LANGUAGES, dliState } from "../dli.js";
 
 /** The app's language as the phone or computer has it set (navigator.languages), when the app can be shown in it;
  *  else English. */
@@ -74,21 +75,31 @@ export function runOnboarding() {
  * taken from the device, with a switch on the same box to change it; one tap on the language to learn and the app opens.
  * Beginner or not moves to Content's Words (components/knowsome.js), and the AI key is explained at the first tapped
  * word (components/firsttips.js).
+ * Someone new who came by the DLI students' link (learntamkeen.com/dli, prototype "dli_link") has "I'm a DLI student"
+ * ticked already: their box asks which language they study at DLI, once for both. "All languages" is the way out for someone
+ * who isn't a DLI student: the tick goes and the usual box shows.
  */
 function quick(modal, resolve) {
   const settings = () => state.status.settings;
   let speaks = isUiLanguage(settings().ui_language) ? settings().ui_language : "";
   let done = false;
+  const atDli = () => feature("dli_link") && dliState(settings()).student && !settings().onboarded;
   function paint() {
+    const dli = atDli();
     modal.body.innerHTML = "";
     modal.body.scrollTop = 0;
-    modal.setTitle("Which language are you learning?");
+    modal.setTitle(dli ? "Which language are you studying at DLI?" : "Which language are you learning?");
     const box = h(`<div class="stack">
       <label class="ob-applang"><span>App language</span>
         <select>${UI_LANGUAGE_CODES.map((c) => `<option value="${c}" lang="${c}"${c === (speaks || "en") ? " selected" : ""}>${esc(UI_LANGUAGES[c].native)}</option>`).join("")}</select></label>
       <div id="ob-lang"></div>
+      <button type="button" class="link ob-all"${dli ? "" : " hidden"}>All languages</button>
       <p class="small muted">By continuing, you agree to Tamkeen's <a href="https://christiangilkey.github.io/tamkeen/terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="https://christiangilkey.github.io/tamkeen/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
     </div>`);
+    box.querySelector(".ob-all").onclick = async () => {
+      try { await saveSettings({ dli_student: "" }); } catch { return; }
+      paint();
+    };
     box.querySelector("select").onchange = async (e) => {
       speaks = e.target.value;
       try { await chooseUiLanguage(speaks); } catch { return; } // (another translation: the page starts again in it)
@@ -98,15 +109,15 @@ function quick(modal, resolve) {
       if (done) return;
       done = true;
       try {
-        await saveSettings({ study_language: code, onboarded: true });
+        await saveSettings({ study_language: code, onboarded: true, ...(dli ? { dli_language: code } : {}) });
       } catch {
         done = false;
         return;
       }
       modal.close();
       window.dispatchEvent(new CustomEvent("tamkeen:onboarded", { detail: { lang: code, level: "" } }));
-      resolve({ lang: code, level: "" });
-    }, { speaks: speaks || "en" }));
+      resolve({ lang: code, level: "", dli });
+    }, { speaks: speaks || "en", only: dli ? DLI_LANGUAGES : null }));
     modal.body.append(box);
   }
   paint();
@@ -219,7 +230,7 @@ function ask() {
           <p>For more, add an <strong>AI key</strong>. Then Tamkeen also tells you what the word means <em>in that sentence</em>,
             with its grammar and idioms. An API key is a kind of password from an AI provider's website
             (${esc(names.slice(0, -1).join(", "))} or ${esc(names[names.length - 1])}). You pay the provider directly, a fraction of a cent
-            a word, and <strong>Gemini has a free allowance</strong>.</p>
+            a word.</p>
           <p class="ob-where">Add a key now or later in <strong>Settings → Word definitions (AI)</strong>.</p>
           <p class="ob-helprow"><button type="button" id="ob-help">How do I get a key?</button></p>
           <div class="row ob-nav">${dots()}<span class="spacer"></span>
@@ -227,7 +238,7 @@ function ask() {
             <button type="button" class="primary big" id="ob-done"><span class="ob-word">Got it</span><span class="ob-word ob-word-other" aria-hidden="true">Next →</span></button></div>
         </div>`);
         box.querySelector("#ob-back").onclick = () => go(2);
-        // (Gemini first, for its free allowance, unless a key is already set for the chosen provider)
+        // (Gemini first, unless a key is already set for the chosen provider)
         box.querySelector("#ob-help").onclick = () => {
           const chosen = settings().definer_provider;
           showKeyHelp(settings()[`llm_key_${chosen}`] ? chosen : "gemini");

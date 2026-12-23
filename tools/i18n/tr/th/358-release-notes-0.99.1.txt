@@ -1,0 +1,2 @@
+# v0.99.1 release notes (What's new), the owner's own line.
+0d6156c5	YouTube บนเว็บแอป: วางลิงก์วิดีโอได้เลยที่แท็บ YouTube และถ้า YouTube ไม่ยอมให้คำบรรยาย ให้ใช้คีย์ Gemini ของคุณเองสร้างคำบรรยาย

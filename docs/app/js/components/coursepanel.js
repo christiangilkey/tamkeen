@@ -13,15 +13,16 @@
 // a little XP in the creature game ("basics" in game/rules.js: the same for "Add all" as one by one, up
 // to a daily cap).
 
-import { api, esc, h, platform, saveVoice, toast } from "../app.js";
+import { api, esc, h, saveVoice, toast } from "../app.js";
 import { icon } from "../icons.js";
 import { langAttrs, langInfo, studyLanguage } from "../languages.js";
 import { knowSome } from "./knowsome.js";
 import { markedSentenceHtml } from "../cardtext.js";
-import { cardOf, courseIdOf, courseTitles, courseUrl, markUpdates, markedHtml, progress, unitsOf } from "../coursedata.js";
+import { cardOf, courseIdOf, markUpdates, markedHtml, progress, unitsOf } from "../coursedata.js";
 import { courseTitle, courseVariety } from "../coursenames.js";
 import { courseWords, tappable } from "./coursewords.js";
-import { clipOf, packStore } from "../coursepacks.js";
+import { clipOf } from "../coursepacks.js";
+import { courseFileUrl as url, courseFolder, courseIndex, coursePacks as packs, keepCourseVoice, keepVoices, makeCards } from "../coursecards.js";
 import { dictationOn, dictationPanel } from "./dictation.js";
 import { appSound } from "../appvolume.js";
 import { sayText } from "../saytext.js";
@@ -29,7 +30,7 @@ import { feature } from "../prototype.js";
 import { t } from "../i18n.js";
 import { canMark, knownOf, openUnitCheck, setKnown } from "./courseknown.js";
 
-const url = (name) => courseUrl(name, { platform, host: typeof location !== "undefined" ? location.hostname : "" });
+export { courseIndex };
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage off */ } };
 // A word with its own audio (every word, except in a course built without any: build_course.py --voice none):
@@ -44,18 +45,6 @@ const addWords = (state) => [["add", `${icon("plus", 15)} ${esc(t("Add"))}`], ["
 // course that has a voice: the app's own voice says it meanwhile (saytext.js sayText). A course with no voice at all
 // (Moroccan) has no buttons.
 const sayable = (w, course) => hasAudio(w) || !!(course && course.voice);
-// The units' audio packs, downloaded once (the computer's server keeps them itself: app/course.py). Made on
-// first use: this file is loaded while app.js (and its `platform`) is still loading.
-let store = null;
-const packs = () => (store ||= packStore({ keep: platform !== "desktop" }));
-
-/** The courses there are ({courses: {"ar": {...}, "ar-lev": {...}}}), or null when they can't be reached. */
-export async function courseIndex() {
-  try {
-    const r = await fetch(url("index.json"), { cache: "no-cache" });
-    return r.ok ? await r.json() : null;
-  } catch { return null; }
-}
 
 /** Is there a basics course for `lang`? */
 export async function hasCourse(lang) {
@@ -473,28 +462,18 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
   /** Put `words` in the learner's cards, in the course's folder (a DLI deck's: the folder of the chapter `unit` they were
    *  added from), each with its audio. Resolves to how many. */
   async function addToCards(words, unit) {
-    const folder = dli ? await namedFolder(source.folderName(unit)) : await courseFolder();
-    const made = [];
-    for (let i = 0; i < words.length; i += 100) {
-      const part = words.slice(i, i + 100);
-      const answer = await api("/vocab/batch", { method: "POST", body: { cards: part.map((w) => (dli ? source.cardOf(w, folder) : cardOf(w, course, folder))) } });
-      (answer.cards || []).forEach((c, k) => made.push([c, part[k]]));
-    }
+    const folder = dli ? await namedFolder(source.folderName(unit)) : await courseFolder(course);
+    const made = await makeCards(words, (w) => (dli ? source.cardOf(w, folder) : cardOf(w, course, folder)));
     // Their audio, a few at a time. A word whose audio couldn't be kept is still a card (its voice
     // then comes from Settings → Card voices, as for any card without one), as is a word of a course
     // that has no audio.
-    let failed = 0;
     // (a DLI deck's words: their chapters' recordings opened first, which tells which of them have audio: dliwords.js)
     if (dli) await Promise.all(made.map(([, w]) => (w.voiced && !w.times ? source.clip(w).catch(() => null) : null)));
-    const voiced = made.filter(([, w]) => hasAudio(w));
-    for (let i = 0; i < voiced.length; i += 4) {
-      await Promise.all(voiced.slice(i, i + 4).map(async ([card, w]) => {
-        try {
-          if (dli) { const clip = await source.clip(w); if (clip) await saveVoice(card.id, clip, w.times); }
-          else await saveVoice(card.id, await packs().clip(w, audioUrl), w.times);
-        } catch { failed++; }
-      }));
-    }
+    const failed = await keepVoices(made.filter(([, w]) => hasAudio(w)), async (card, w) => {
+      if (!dli) { await keepCourseVoice(card, w, course); return; }
+      const clip = await source.clip(w);
+      if (clip) await saveVoice(card.id, clip, w.times);
+    });
     if (failed) toast(`${failed} of the new cards couldn't get their audio now; the card voice reads them.`);
     return made.length;
   }
@@ -509,16 +488,6 @@ export function coursePanel(box, lang, { onCards = () => {}, course: courseId = 
 
   /** A DLI chapter's name, as the deck calls it ("Unit 1", "Military & security · Level 1–1+"). */
   function unitName(u) { return (u && (u.title || ((course && course.units) || []).find((x) => x.n === u.n)?.title)) || String((u && u.n) || ""); }
-
-  /** The folder the course's words go in (made the first time; one made under the course's old title is still it). */
-  async function courseFolder() {
-    try {
-      const folders = await api("/vocab/folders");
-      const have = courseTitles(course).map((name) => folders.find((f) => f.name === name)).find(Boolean);
-      if (have) return have.uid;
-      return (await api("/vocab/folders", { method: "POST", body: { name: course.title } })).uid;
-    } catch { return ""; }
-  }
 
   async function play(w, part) {
     // (a DLI deck's word: its chapter's recordings are opened first and bring its audio; one not in them yet is said by the

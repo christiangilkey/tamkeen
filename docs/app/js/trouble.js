@@ -22,6 +22,8 @@ export const STATUS_PAGES = {
 };
 
 const REGION = /unsupported[_ ]country|country, region,? or territory|location is not supported|not (available|supported) in your (country|region|location)|region (is )?not supported/i;
+// (Groq, 2026-12-18: "Access denied. Please check your network settings." It refuses the connection, not the key.)
+export const BLOCKED = /check your network|network settings/i;
 const CREDIT = /billing|quota|credit|insufficient[_ ]funds|payment|spend(ing)? limit/i;
 const MODEL = /model/i;
 
@@ -29,7 +31,7 @@ const MODEL = /model/i;
 export function problemKind(status, text = "") {
   const body = String(text || "").slice(0, 2000);
   if (REGION.test(body)) return "region";
-  if (!status) return "network";
+  if (!status || BLOCKED.test(body)) return "network";
   if (status === 401 || status === 403) return "key";
   if (status === 400 && /api[ _-]?key/i.test(body)) return "key"; // Gemini: "API key not valid", "API key expired"
   if (status === 402) return "credit";

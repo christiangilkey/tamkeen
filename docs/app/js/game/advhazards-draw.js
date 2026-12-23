@@ -10,12 +10,65 @@
 // ink_wave, falling_books, crossbow_bolt, fog_tile; things/steam_vent, iron_rod, water_gate, arrow_slit, runaway_cart.
 // Until a picture exists, a plain stand-in shape in the same place, so every hazard can be played and seen.
 
+import { drawCorners, SHEETS } from "./battlemap.js";
+
 const TILE = 16;
 // Resurrect 64 (the stand-ins keep to the game's palette)
 const C = { ink: "#2e222f", night: "#45293f", violet: "#a884f3", red: "#e83b3b", orange: "#fb6b1d", gold: "#f9c22b", foam: "#ffffff",
-  sea: "#0b8a8f", steam: "#c7dcd0", grey: "#9babb2", iron: "#625565", wood: "#9e4539", inkPool: "#6b3e75", fog: "#c7dcd0", sky: "#8fd3ff" };
+  steam: "#c7dcd0", grey: "#9babb2", iron: "#625565", wood: "#9e4539", inkPool: "#6b3e75", fog: "#c7dcd0", sky: "#8fd3ff" };
 const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
 const HURTS = new Set(["burst", "strike", "bolts", "cart", "rock", "topple", "gate-shut"]);
+
+// ---------- the tide's water (Lantern bay) ----------
+// The owner, 2026-12-18: "the corners of some of the tiles ... don't fill with the water". High tide was a see-through
+// square over each low tile, so the pools' dry banks and the sand in their rounded corners showed through it, and its
+// edge went in square steps. Now the low ground is drawn as the sea's own shallow water, by the same corner pieces as
+// any other ground: rounded at the dry sand, and one sheet of water with the sea. Drawing only: the map never changes.
+const FLOOD = "shallows", FLOOD_MS = 200; // (a frame of the moving water: the battles' pace)
+
+/** The dual-grid cells the tide covers: [{cx, cy, layers, rim}], `layers` from the water up (drawCorners' own), `rim`
+ * the water's corners there (15: water all over, no edge to foam). `low`: the low tiles (advhazards.js). */
+export function floodCells(map, low) {
+  const tiles = [...map.tiles], under = map.under ? [...map.under] : null;
+  for (const i of low) { tiles[i] = FLOOD; if (under) under[i] = null; }
+  const wet = { ...map, tiles, under }, w = map.cols + 1, seen = new Set();
+  for (const i of low) { const x = i % map.cols, y = Math.floor(i / map.cols); for (const c of [0, 1, w, w + 1]) seen.add(y * w + x + c); }
+  return [...seen].sort((a, b) => a - b).map((c) => {
+    const cx = c % w, cy = Math.floor(c / w), all = drawCorners(wet, cx, cy);
+    const k = all.findIndex((l) => l.terrain === FLOOD);
+    return { cx, cy, layers: all.slice(k), rim: all[k].mask };
+  });
+}
+
+/** The foam bent round the water's outline. `edge` = the water's edge sheet (64 x 64, 16 corner pieces), `foam` =
+ * tide_foam (16 x 16 frames, the land along the top), both {data, width}. Gives 64 x 64 pixels per foam frame, side by
+ * side: each water pixel near the outline takes the foam's row at that distance from it. The open water's
+ * colour is laid under the foam in every frame but the first (which shows on dry sand, before the tide comes in). */
+export function foamRim(edge, foam, deep = 7) {
+  const n = Math.max(1, Math.floor(foam.width / TILE)), W = 64 * n, out = new Uint8ClampedArray(W * 64 * 4);
+  const solid = (m, x, y) => { // (beyond the piece its edge pixels run on: the next piece carries the outline on)
+    const px = (m % 4) * TILE + Math.max(0, Math.min(TILE - 1, x)), py = Math.floor(m / 4) * TILE + Math.max(0, Math.min(TILE - 1, y));
+    return edge.data[(py * edge.width + px) * 4 + 3] > 0;
+  };
+  const mid = ((3 * TILE + 8) * edge.width + 3 * TILE + 8) * 4, base = [edge.data[mid], edge.data[mid + 1], edge.data[mid + 2]];
+  for (let m = 1; m < 15; m++) for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
+    if (!solid(m, x, y)) continue;
+    let d = Infinity;
+    for (let oy = -deep; oy <= deep; oy++) for (let ox = -deep; ox <= deep; ox++) {
+      const q = Math.hypot(ox, oy);
+      if (q < d && !solid(m, x + ox, y + oy)) d = q;
+    }
+    const row = Math.round(d) - 1;
+    if (row >= deep) continue;
+    for (let f = 0; f < n; f++) {
+      const a = (row * foam.width + f * TILE + ((x + y) % TILE)) * 4, al = foam.data[a + 3] / 255;
+      const o = ((Math.floor(m / 4) * TILE + y) * W + f * 64 + (m % 4) * TILE + x) * 4;
+      for (let k = 0; k < 3; k++) out[o + k] = f ? foam.data[a + k] * al + base[k] * (1 - al) : foam.data[a + k];
+      out[o + 3] = f ? 255 : foam.data[a + 3];
+    }
+  }
+  return { data: out, width: W, height: 64 };
+}
 
 /** The drawing helpers for one battle screen: `ctx` its canvas (in world pixels), `want(file)` its picture loader. */
 export function hazardDrawer({ ctx, want }) {
@@ -65,52 +118,66 @@ export function hazardDrawer({ ctx, want }) {
       if (s.axis === "x") { ctx.fillRect(s.at - s.w / 2, 0, s.w, W); ctx.strokeRect(s.at - s.w / 2, 0, s.w, W); }
       else { ctx.fillRect(0, s.at - s.w / 2, W, s.w); ctx.strokeRect(0, s.at - s.w / 2, W, s.w); }
     } else if (s.kind === "tiles" && s.set) {
-      if (c.part === "tide") foamEdge(s.set, s.cols, now, 0.4 + 0.6 * blink, k < 0.5 ? 0 : 1, s.foam);
+      if (c.part === "tide") tide({ map: s.map, low: s.set }, now, 0.4 + 0.6 * blink, false);
       else for (const i of s.set) { const x = (i % s.cols) * TILE, y = Math.floor(i / s.cols) * TILE; ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1); ctx.fillRect(x, y, TILE, TILE * k); }
     }
     ctx.restore();
   }
 
-  /** The tide's edge: foam along the low ground's border with the dry land only (`sides`: [tile, dx, dy] from the
-   * tide, advhazards.js; the owner 2026-12-12: never on the side facing the water). Without `sides`, every border. */
-  function foamEdge(set, cols, now, alpha, f0 = 1, sides = null) {
-    const foam = fx("tide_foam");
+  // the tide's cells, worked out once for each map's low ground; its foam, made once its two pictures are in
+  let cells = null, cellsOf = null, rim = null;
+  const tideCells = (t) => { if (cellsOf !== t.low) { cells = floodCells(t.map, t.low); cellsOf = t.low; } return cells; };
+  function foamSheet() {
+    if (rim) return rim;
+    const edge = want(SHEETS[FLOOD].edges), foam = fx("tide_foam");
+    if (!edge || !foam || typeof document === "undefined") return null;
+    const read = (img, w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0); return g.getImageData(0, 0, w, h); };
+    const r = foamRim(read(edge, 64, 64), read(foam, foam.width, TILE));
+    rim = document.createElement("canvas"); rim.width = r.width; rim.height = r.height;
+    rim.getContext("2d").putImageData(new ImageData(r.data, r.width, r.height), 0, 0);
+    return rim;
+  }
+  /** One piece of ground, as the battle screen draws it (livebattle-ui drawLayer, battle/terrain/README.md). */
+  function piece(l, x, y, now) {
+    const sh = SHEETS[l.terrain], full = l.mask === 15, file = full ? sh.fill : sh.edges, f = Math.floor(now / FLOOD_MS) % 4;
+    const mv = sh.anim && want(file.replace(".png", "_anim.png")), img = mv || want(file);
+    if (!img) return;
+    const across = Math.max(1, Math.round(img.width / TILE)), down = Math.max(1, Math.round(img.height / TILE));
+    const sx = full ? (mv ? f : (sh.anim ? f : l.fill) % across) : (mv ? f * 4 : 0) + (l.mask % 4);
+    const sy = full ? (mv ? l.fill % down : 0) : Math.floor(l.mask / 4);
+    ctx.drawImage(img, sx * TILE, sy * TILE, TILE, TILE, x, y, TILE, TILE);
+  }
+  /** The tide: its water (`water`), and foam along its outline on the dry side only (the owner 2026-12-12: never on
+   * the side facing the sea, and an inland pool keeps its plain bank). Before it comes in: the foam alone, blinking. */
+  function tide(t, now, alpha, water) {
+    const sheet = foamSheet(), n = sheet ? sheet.width / 64 : 1, s = view(); // (only what is in the window)
     ctx.save();
     ctx.globalAlpha = alpha;
-    const by = new Map();
-    if (sides) for (const [i, dx, dy] of sides) { if (!by.has(i)) by.set(i, []); by.get(i).push([null, dx, dy]); }
-    for (const i of sides ? by.keys() : set) {
-      const x = (i % cols) * TILE, y = Math.floor(i / cols) * TILE;
-      const edge = sides ? by.get(i) : [[i - cols, 0, -1], [i + cols, 0, 1], [i - 1, -1, 0], [i + 1, 1, 0]].filter(([j]) => !set.has(j));
-      if (!edge.length) continue;
-      if (foam) { // (drawn with the land along its top edge: turned so its crest faces the land on each dry side)
-        const n = Math.max(1, Math.round(foam.width / 16)), fi = (f0 ? 1 + (Math.floor(now / 160) + i) % 3 : 0) % n;
-        for (const [, dx, dy] of edge) {
-          ctx.save();
-          ctx.translate(x + TILE / 2, y + TILE / 2);
-          ctx.rotate(dy < 0 ? 0 : dy > 0 ? Math.PI : dx > 0 ? Math.PI / 2 : -Math.PI / 2);
-          ctx.drawImage(foam, fi * 16, 0, 16, 16, -TILE / 2, -TILE / 2, 16, 16);
-          ctx.restore();
-        }
-      } else {
-        ctx.fillStyle = C.foam;
-        for (const [, dx, dy] of edge) ctx.fillRect(dx > 0 ? x + TILE - 2 : x, dy > 0 ? y + TILE - 2 : y, dx ? 2 : TILE, dy ? 2 : TILE);
+    for (const c of tideCells(t)) {
+      const x = c.cx * TILE - TILE / 2, y = c.cy * TILE - TILE / 2;
+      if (x > s.x1 || y > s.y1 || x + TILE < s.x0 || y + TILE < s.y0) continue;
+      const [first, ...over] = c.layers;
+      if (water) piece(first, x, y, now);
+      if (c.rim !== 15) {
+        const fi = water && n > 1 ? 1 + (Math.floor(now / 160) % (n - 1)) : 0;
+        if (sheet) ctx.drawImage(sheet, fi * 64 + (c.rim % 4) * TILE, Math.floor(c.rim / 4) * TILE, TILE, TILE, x, y, TILE, TILE);
+        else if (!water) piece({ ...first, mask: c.rim }, x, y, now);
       }
+      if (water) for (const l of over) piece(l, x, y, now);
     }
     ctx.restore();
+  }
+  /** The part of the world in the window (world pixels), from the canvas's own place and scale. */
+  function view() {
+    const m = ctx.getTransform && ctx.getTransform();
+    if (!m || !m.a) return { x0: -Infinity, y0: -Infinity, x1: Infinity, y1: Infinity };
+    return { x0: -m.e / m.a, y0: -m.f / m.d, x1: (ctx.canvas.width - m.e) / m.a, y1: (ctx.canvas.height - m.f) / m.d };
   }
 
   function ground(hv, now) {
     if (!hv) return;
     // Lantern bay: the low ground under water while the tide is in
-    if (hv.tide && hv.tide.state === "flood") {
-      const set = new Set(hv.tide.low), cw = hv.cols;
-      if (cw) {
-        ctx.fillStyle = rgba(C.sea, 0.55);
-        for (const i of set) ctx.fillRect((i % cw) * TILE, Math.floor(i / cw) * TILE, TILE, TILE);
-        foamEdge(set, cw, now, 1, 1, hv.tide.foam);
-      }
-    }
+    if (hv.tide && hv.tide.state === "flood") tide(hv.tide, now, 1, true);
     // Ember springs: the vents (quiet for good once their toad is beaten)
     for (const v of hv.vents || []) {
       const telling = hv.cues.some((c) => c.part === "vents" && !c.acted && Math.hypot(c.shape.x - v.x, c.shape.y - v.y) < 1);

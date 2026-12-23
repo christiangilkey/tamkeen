@@ -1,0 +1,248 @@
+# v0.99.0 release: new strings since v0.98.1.
+6f4cbd2a	La teva extensió de Tamkeen és una versió antiga, així que potser no es veuen els subtítols a Netflix. Baixa la nova per arreglar-ho.
+55bd97c1	Com s'actualitza
+e74aa256	Escriu a qui fa Tamkeen.
+63ab1511	YouTube no dona els subtítols a aquesta pàgina, però la teva extensió de Tamkeen els pot obtenir mentre tens el vídeo obert.
+d0637f34	Obtén els subtítols a YouTube
+adf1cd53	Una altra manera
+6447f85c	Esperant els subtítols. La lliçó s'obre aquí quan la pàgina de YouTube els tingui.
+49fb5e65	Torna-ho a obrir
+ab4f021c	Baixa l'app gratuïta
+3d3fbbba	Baixa l'extensió de Chrome
+e8e056f4	Baixa l'app Tamkeen
+4af89f7e	Un cop instal·lada, torna a carregar aquesta pàgina i torna a obrir el vídeo.
+90c9eaa2	Fa servir la teva clau de Gemini: uns quants cèntims de dòlar per a la majoria de vídeos. Accepta vídeos públics de fins a una hora.
+d116ffb4	Enganxa la transcripció de YouTube
+ef1abcfb	Mira'l aquí
+a72a92de	Mira'l a YouTube
+fcc64c60	Els subtítols són els de YouTube, així que no es poden tocar les paraules.
+12cc11b6	Obre'l a YouTube
+8beb4cc2	Prem <0>{0}A</0> i després <1>{1}C</1>.<2/><3>Copia tota la pàgina. No passa res: Tamkeen només es queda amb la transcripció.</3>
+a6046585	Ara les transcripcions es fan en aquest dispositiu. Ho pots canviar a Configuració.
+136e3685	sense espai
+3f1848b0	No tens connexió. Connecta't a internet i torna-ho a provar.
+5bd7fa26	No hi ha prou espai lliure: calen uns {0} MB. Allibera'n una mica i torna-ho a provar.
+ee6d35e1	La baixada s'ha aturat. Comprova la connexió i torna-ho a provar: continua amb el que ja té.
+09c7b0f0	Aquest dispositiu no ha pogut iniciar l'oient. Prova una baixada més petita o envia l'episodi al teu ordinador.
+9a554c99	Escriu el que es diu
+8c76d332	Encara s'està baixant. Deixa Tamkeen obert; començarà a escriure quan estigui a punt.
+75987e09	Deixa Tamkeen obert. Començarà a escriure tot sol quan això acabi.
+f568068b	Baixant: {0}% de {1} MB
+34bf9e96	Envia-ho al meu ordinador
+788541a7	Fes servir la meva clau
+9ec4ad42	L'oient de Tamkeen ja és en aquest dispositiu. Pot escriure les paraules aquí, gratis, i el so no en surt mai.
+fde3a1e0	Deixa Tamkeen obert mentre escriu. Un episodi llarg pot trigar una estona en un mòbil.
+aef7c411	Escriu-ho aquí
+df71b4aa	Tamkeen pot escriure les paraules aquí, en aquest dispositiu, gratis. El so no en surt mai.
+06ab5ade	Comprovant aquest dispositiu…
+986a8e56	Cal una baixada i després funciona sense connexió. Deixa Tamkeen obert mentre escriu; un episodi llarg pot trigar una estona en un mòbil.
+ab5ea5a9	Safari esborra les baixades després de 7 dies sense visitar-lo, tret que Tamkeen sigui a la pantalla d'inici.
+743d34cb	L'oient de Tamkeen no funciona en aquest dispositiu. El teu ordinador o un servei en línia poden escriure les paraules.
+5f259991	Baixada més petita ({0} MB), menys precisa
+58c45215	Torna a començar com si Tamkeen fos nou: se't tanca la sessió i tornes a veure les primeres pantalles. Les teves claus d'IA, de veu i de transcripció s'esborren d'aquest dispositiu. La biblioteca, les paraules i la configuració tornen quan inicies la sessió o acabes les primeres pantalles.
+a393778d	les teves claus d'IA, de veu i de transcripció, esborrades d'aquest dispositiu, així que les hauràs de tornar a enganxar
+3cbe608a	<0>No s'esborra res més.</0> Els teus pòdcasts, vídeos, paraules, repassos i configuració queden guardats i tornen tan bon punt inicies la sessió a Google, o quan acabes les primeres pantalles.
+c0af28fb	Si sincronitzes amb Google, les claus que hi tens desades tornen quan inicies la sessió.
+338a1559	Envia un problema, una pregunta o una idea.
+3266b120	{0} targetes respostes en combats
+474c9ec1	Pedra del camí {0}/{1}
+e18bfc08	Els avisos dels enemics són un 20 % més curts
+74813b6b	Estan fets amb les teves paraules. N'hi ha prou amb una llista ja feta per obrir-los.
+8a6a338c	Els peixos són les teves paraules desades. Afegeix una llista ja feta i nedaran per aquí.
+40c5386f	A cada incursió, el cap arriba amb un estat d'ànim, que es mostra al costat del nom: Enfurismat, Glaçat, En eixam, Ressonant, Velat o Inquiet. De tant en tant està tranquil. Cada cap d'incursió també té els seus colors, una versió diferent cada vegada.
+3ee68458	Els teus jocs funcionen amb les paraules que aprens.
+2fcc8f7f	No tens ordinador? Prem <0>Escriu-ho aquí</0> al costat d'un episodi i Tamkeen l'escriu en aquest dispositiu, gratis.
+80252bf3	Tamkeen pot escriure el que es diu
+1096bcc9	No porten paraules per llegir. Prem Transcriu i Tamkeen les escriu en aquest dispositiu, gratis, després d'una baixada. També ho pot fer el teu ordinador o un servei en línia.
+e5ec4456	No porten paraules per llegir, així que un servei de veu a text les escriu a partir del so, amb la teva clau. L'app Tamkeen a l'ordinador les pot escriure gratis.
+d9e3909a	Encara no hi ha paraules
+56722f21	Comença amb una llista ja feta i afegeix-hi les teves a mesura que avances.
+6a50d13c	No tens connexió. Connecta't a internet i torna-ho a provar.
+debb4e44	Encara no hi ha cap llista ja feta per a {0}. A Vocabulari, «Afegeix paraules» admet les teves.
+c46ad027	Obre el teu curs del DLI
+a775ef48	Comença amb les 50 paraules més comunes
+69b2f5a2	Afegint les paraules…
+a64ce1e6	Contacte a Configuració: envia un problema, una pregunta o una idea
+3ecc9d5a	نشرة الأخبار
+e44e5b1c	أغاني عربية جديدة
+3ebdad42	مواقف مضحكة مسلسل كوميدي
+789d9a41	طريقة عمل أكلات سهلة
+be1ccb70	رحلتي إلى
+e5a45b79	ملخص مباراة اليوم
+993caff5	معلومات علمية مذهلة
+ed01422b	تختيم لعبة الحلقة
+45c20d6b	قصص أطفال قبل النوم
+d81dede5	يومياتي فلوق
+5e19ef18	حلقة بودكاست عربي
+a174a9a7	canciones en español nuevas
+ac5b7426	comedia en español monólogo
+5b25a812	receta fácil paso a paso
+4ba709ad	mi viaje a
+ec44c6a4	documental de ciencia en español
+d21436a1	gameplay en español
+ba842df8	cuentos infantiles en español
+dc7be592	un día en mi vida vlog en español
+9b51b93f	entrevista podcast en español
+aee26a53	le journal télévisé
+4418f7a2	chanson française nouveauté
+d77e993c	sketch humour français
+47fc00ca	débat foot Ligue 1
+af34e2e4	gameplay fr découverte du jeu
+90214a55	histoire pour enfants en français
+c415acdf	vlog en français ma journée
+bbccfa94	podcast français entretien
+874908b5	邦楽 新曲
+29881361	お笑い 漫才
+d0f69a4a	一人旅 旅行
+08581eca	試合 ハイライト 解説
+9df292e0	子供向け アニメ 日本語
+77a0b429	日常 vlog 暮らし
+214a8f55	雑談 ポッドキャスト
+ccd8abab	搞笑 脱口秀
+776c6959	旅游 攻略
+cf541b68	比赛集锦 中文解说
+25d91210	科技 评测
+ad5808fe	儿童故事 中文
+14fe43fc	日常生活 vlog
+6082bfa1	новости сегодня
+28524265	русские песни новинки
+dd2e9cdf	стендап на русском
+0176205b	как приготовить рецепт
+d591a143	наше путешествие
+33e41843	обзор матча
+0fa2042d	научно-популярная лекция
+1245012c	прохождение на русском
+da34c53e	мультики для детей на русском
+47aa94d0	влог мой день
+2db1af89	подкаст на русском
+e7cfba38	il mio viaggio in
+2a15efa3	calcio analisi Serie A
+95853509	storie per bambini in italiano
+b0905819	podcast in italiano intervista
+fd81eef8	balitang sports PBA
+581686dc	jornal notícias de hoje
+8ba3e765	música brasileira lançamento
+8066e8f8	como fazer receita fácil
+81e9bfd3	divulgação científica
+46f49e07	gameplay em português
+8c399b21	histórias infantis em português
+552fa057	notícies d'avui
+9453e630	contes infantils en català
+ccb83b30	ตลก ขำๆ
+8398ad2f	สอนทำอาหาร สูตร
+73e85723	ไฮไลท์ฟุตบอล พากย์ไทย
+edd86a07	สาระความรู้ วิทยาศาสตร์
+7b1064fe	พอดแคสต์ ไทย
+c9520877	आज की ताजा खबर
+b182e1e9	नया हिंदी गाना
+b6b2da3a	रेसिपी बनाने का तरीका
+6f5c5008	क्रिकेट की ताजा खबर
+79fa0cad	विज्ञान की जानकारी हिंदी में
+92f1561a	गेमप्ले हिंदी में
+01d7f402	बच्चों की कहानियां हिंदी में
+f790b7ce	मेरी दिनचर्या व्लॉग
+63a8022b	오늘 뉴스
+570ca7ae	신곡 노래 발매
+17be8a0a	개그 코미디
+0f07187b	집밥 레시피 만들기
+cf11bfee	국내 여행 브이로그
+dd24cabd	경기 하이라이트 해설
+e59d0534	과학 이야기
+8b72d6af	게임 실황 플레이
+528e2ced	어린이 동화
+c472e333	일상 브이로그
+bf3077a8	팟캐스트 대화
+271b4e55	Nachrichten von heute
+9025bb1f	neue deutsche Musik
+fabdc041	Comedy auf Deutsch
+1c5d3d71	einfaches Rezept selber kochen
+bf1b009d	unsere Reise durch
+e16fd0dc	Bundesliga Analyse
+467bca3a	Wissenschaft einfach erklärt
+beee3291	Let's Play Deutsch
+796d0fd1	Geschichten für Kinder auf Deutsch
+5c1e1023	Vlog mein Alltag
+0127e8b1	Podcast auf Deutsch
+b6ee8063	اخبار امروز ایران
+d90caaa3	آهنگ جدید ایرانی
+73fcf073	کلیپ طنز ایرانی
+6f91277e	طرز تهیه غذا
+cc787bef	سفر به ایران ولاگ
+5108f50e	خلاصه بازی فوتبال گزارش فارسی
+b9363cd2	علم و دانش به زبان فارسی
+054d6d80	قصه کودکانه فارسی
+6b5ab8ed	ولاگ روزمره زندگی
+05ecb3ce	Els vídeos de YouTube necessiten una clau de Gemini o l'extensió de Chrome.
+81ae0b6b	La teva extensió de Tamkeen obté els subtítols mentre tens el vídeo obert a YouTube.
+888928a1	De moment has arribat al límit de Gemini. Torna-ho a provar més tard.
+e4ea4b82	l'app Tamkeen normalment el pot obrir.
+2ecafa62	l'extensió de Chrome el pot obrir.
+94144d84	Massa llarg per a Gemini
+76921b14	Gemini accepta vídeos de fins a una hora. Per a un de més llarg, {0}
+14e3a984	Gemini mira el vídeo i n'escriu els subtítols, amb paraules que pots tocar.
+9a942c2a	Els vídeos de YouTube necessiten una clau de Gemini
+dda50849	Afegeix la teva clau un cop, a Configuració. Si no en vols cap, baixa l'app Tamkeen: normalment pot obrir vídeos de YouTube sense clau.
+20bad32f	Afegeix la teva clau un cop, a Configuració. Si no en vols cap, baixa l'extensió de Chrome.
+a022be8b	Amb una clau, la majoria de vídeos costen uns quants cèntims de dòlar.
+ee716a54	Ara mateix YouTube no comparteix els subtítols d'aquest vídeo
+c538e104	Ara YouTube no comparteix aquests subtítols, i Tamkeen no intenta saltar-s'ho. Alguns vídeos s'obren i d'altres no; aquest potser s'obre si ho proves més tard. O copia'ls i enganxa'ls aquí.
+7e2228f0	Alguns vídeos s'obren i d'altres no. Aquest potser s'obre si ho tornes a provar més tard. Ara el pots mirar aquí, però no pots tocar les paraules.
+74532163	L'app Tamkeen gratuïta normalment pot obrir aquests vídeos amb paraules que pots tocar.
+dc97e834	Alguns vídeos s'obren amb paraules que pots tocar i d'altres no: YouTube ho decideix cada vegada. Un que no s'ha obert potser s'obre més tard, i el pots continuar mirant aquí.
+8e2b2ab9	De moment, YouTube rebutja les peticions de subtítols de la teva connexió. Espera una estona i torna-ho a provar.
+6325558a	Només subtítols traduïts
+a9fe6582	El vídeo que has afegit a YouTube ja és a la teva biblioteca
+550f817f	D'aquest mes.
+078cf66c	Necessita subtítols.
+aea21070	{0} Toca un vídeo per mirar-lo amb els subtítols com a paraules que pots tocar.{1}
+c81e80d0	Tamkeen s'ha aturat en aquesta pàgina. Torna a carregar la pàgina per tornar-lo a engegar.
+f531c77e	Tamkeen no troba els subtítols d'aquest reproductor. Torna a carregar la pàgina. Si torna a passar, actualitza l'extensió.
+c17bef22	Afegeix a Tamkeen
+8f804abb	Esperant que acabi l'anunci…
+49b4bb1c	Prem el play per obtenir els subtítols.
+3de61a20	Obtenint els subtítols…
+4244e822	Alguna cosa ha fallat. Torna-ho a provar.
+1f14f909	Obre primer Tamkeen, perquè sàpiga quina llengua aprens.
+97fdca0f	YouTube no ha dit quins subtítols té aquest vídeo.
+b53eee1b	YouTube vol que iniciïs la sessió per mirar aquest vídeo.
+28a74f93	No es pot afegir un vídeo en directe. Prova-ho quan hagi acabat.
+a04a2d1f	YouTube no pot reproduir aquest vídeo aquí.
+b05507a6	Aquest vídeo no té
+0a069089	YouTube no ha donat els subtítols.
+0a10d60f	No s'han pogut llegir aquests subtítols.
+136d748f	Afegit a Tamkeen, amb els subtítols automàtics de YouTube.
+0634182f	Afegit a Tamkeen.
+e24be281	Ves a Tamkeen
+ce0efd30	Com s'actualitza l'extensió
+e42bc527	Copia els detalls
+f5fad23f	Copiat. Enganxa-ho al missatge.
+032fc452	No s'ha pogut copiar. Fes una captura de pantalla.
+e657b1a7	Respostes del reproductor
+ed7ca5fb	Pàgina del vídeo
+7bd83cb6	Accés
+11f5b5fe	Opcions de subtítols
+0c541da7	Estat dels subtítols
+996ed02a	Fitxers de subtítols
+a75a2641	Fitxers en total
+09bccf37	Ja estan activats? Tamkeen no els llegeix. Torna a carregar aquesta pàgina.
+2b5278dd	Segons reproduïts
+a2cb27d8	Títol trobat
+9737fa29	Tamkeen no arriba al reproductor de Netflix. Torna a carregar aquesta pàgina.
+17be7b33	El vídeo no ha començat, així que encara no hi ha paraules. Engega'l a la pàgina de Netflix o torna a carregar la pàgina.
+97ea702f	No han arribat els subtítols en {0} de Netflix. Si hi ha un anunci, espera que acabi. Si no, torna a carregar aquesta pàgina.
+8440b9eb	Edge
+19c9c9ed	Opera
+218e75c7	Chrome
+b5e8d18f	de la botiga
+11c9a003	Extensió de Tamkeen {0} ({1})
+74556d54	Encallat a: {0}
+2957d54b	Obre primer Tamkeen, perquè pugui dir a l'extensió quina llengua aprens.
+eecf5112	Tamkeen funciona a YouTube en aquest navegador. Obre un vídeo i prem Afegeix a Tamkeen per convertir-ne els subtítols en una lliçó.
+9baf6896	Una pestanya de YouTube que ja estava oberta s'ha de tornar a carregar primer.
+474249ab	Obre el vídeo
+fa836fc7	Tamkeen pot llegir els subtítols d'un vídeo a la mateixa pàgina de YouTube i convertir-los en una lliçó. El navegador et demana un cop que deixis entrar l'extensió de Tamkeen a youtube.com.
+2e0c864e	Tamkeen només llegeix el títol i els subtítols d'un vídeo quan l'afegeixes. No baixa cap vídeo ni so.
+8951d89c	Tamkeen a YouTube
+f37d697c	Tamkeen s'obre en una pestanya nova: així passa a l'extensió la llengua que aprens i la teva configuració. Després obre una pel·lícula a Netflix o Prime Video. Si ja n'hi havia una d'oberta, torna-la a carregar.
+dc525d6d	Un ordinador de la feina o de l'escola pot no permetre extensions. Només qui se n'ocupa ho pot canviar.
+c6bb64fa	Torna-la a baixar, descomprimeix-la sobre la carpeta antiga i fes clic a la fletxa circular de Tamkeen for Netflix & Prime Video a la pàgina d'extensions. Finalment, torna a carregar les pestanyes de Netflix, Prime Video i Tamkeen.

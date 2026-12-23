@@ -1,0 +1,4 @@
+# v0.99.2 release notes (What's new).
+8c2fdf57	May sarili nang itsura ang mga pagsusuri sa pagbasa. Habang may nakabukas na pagsusuri, nagiging kulay tanso ang card, ang gilid nito at ang gumagalaw na background, tapos bumabalik sa dati para sa mga karaniwang card mo.
+56878907	Piliin kung ilang pagsusuri sa pagbasa ang makukuha mo. May slider na 0 hanggang 50% sa Settings → Mga card sa pagrerepaso. Ang mga karaniwang card mo lang ang nagtatakda ng iskedyul ng pagrerepaso mo.
+db1018da	Itinatala ang pagbasa bilang pangalawang kasanayan. May sariling talaan sa pagbasa ang bawat salita, kaya mas maagang bumabalik ang salitang namali mo habang nagbabasa.

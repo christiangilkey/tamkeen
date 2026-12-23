@@ -12,7 +12,7 @@
 import { beastOf, bodyHue, featCount, formOf, isGrown, newGenome, rng, stageOf, weightedPick } from "./genome.js";
 import { hideAnswer } from "../review/deck.js";
 import { feature } from "../prototype.js";
-import { BADGES, BOSSES, CATALOG, FEATS, SHOP_MOVES, TYPES, VARIANTS, WEEKLY_RULES, canWear, eggCanWear, featVariant, itemById, prizeOf } from "./data.js";
+import { BADGES, CATALOG, FEATS, SHOP_MOVES, TYPES, VARIANTS, WEEKLY_RULES, canWear, eggCanWear, featVariant, itemById, prizeOf } from "./data.js";
 import { LEADERS } from "./gyms.js";
 import { cleanName, isType } from "./remote.js";
 import { cleanLoot } from "./loot.js";
@@ -1338,8 +1338,6 @@ export function leaguePercent(days, now = new Date()) {
   const elapsed = ((dayNumber(now) + 3) % 7) + 1; // Monday is day 1
   return Math.min(100, Math.round((100 * Math.min(days, elapsed)) / elapsed));
 }
-
-export const weeklyBoss = (now = new Date()) => BOSSES[weekNumber(now) % BOSSES.length];
 
 /** Right answers this week: what this player has dealt to the guild's raid boss. */
 export const raidDamage = (state, now = new Date()) => (state.week.n === weekNumber(now) ? state.week.right : 0);

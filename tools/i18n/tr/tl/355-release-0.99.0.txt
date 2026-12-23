@@ -1,0 +1,248 @@
+# v0.99.0 release: new strings since v0.98.1.
+6f4cbd2a	Lumang bersyon ang Tamkeen extension mo, kaya baka hindi lumabas ang subtitles sa Netflix. I-download ang bago para maayos ito.
+55bd97c1	Paano mag-update
+e74aa256	Sumulat sa gumagawa ng Tamkeen.
+63ab1511	Hindi ibinibigay ng YouTube ang captions sa page na ito, pero makukuha ito ng Tamkeen extension mo habang bukas ang video.
+d0637f34	Kunin ang captions sa YouTube
+adf1cd53	Ibang paraan
+6447f85c	Hinihintay ang captions. Dito bubukas ang aralin kapag nasa page na ng YouTube ang mga ito.
+49fb5e65	Buksan ulit
+ab4f021c	Kunin ang libreng app
+3d3fbbba	Kunin ang Chrome extension
+e8e056f4	Kunin ang Tamkeen app
+4af89f7e	Kapag na-install na, i-reload ang page na ito at buksan ulit ang video.
+90c9eaa2	Gumagamit ng iyong Gemini key: ilang US cents para sa karamihan ng video. Tumatanggap ito ng mga pampublikong video na hanggang isang oras.
+d116ffb4	I-paste na lang ang transcript ng YouTube
+ef1abcfb	Panoorin dito
+a72a92de	Panoorin sa YouTube
+fcc64c60	Sariling captions ng YouTube ang mga ito, kaya hindi mata-tap ang mga salita.
+12cc11b6	Buksan sa YouTube
+8beb4cc2	Pindutin ang <0>{0}A</0>, saka <1>{1}C</1>.<2/><3>Kinokopya nito ang buong page. Ayos lang: transcript lang ang itatabi ng Tamkeen.</3>
+a6046585	Sa device na ito na isinusulat ang mga transcript ngayon. Mababago mo iyon sa Settings.
+136e3685	walang espasyo
+3f1848b0	Offline ka. Kumonekta sa internet at subukan ulit.
+5bd7fa26	Kulang ang libreng espasyo rito: kailangan nito ng mga {0} MB. Magbakante ng kaunti at subukan ulit.
+ee6d35e1	Huminto ang download. Tingnan ang koneksyon mo at subukan ulit: itutuloy nito ang nakuha na.
+09c7b0f0	Hindi masimulan ng device na ito ang tagapakinig. Subukan ang mas maliit na download, o ipadala ang episode sa computer mo.
+9a554c99	Isulat ang sinasabi
+8c76d332	Nagda-download pa. Huwag isara ang Tamkeen; magsisimula itong magsulat kapag handa na.
+75987e09	Huwag isara ang Tamkeen. Kusa itong magsisimulang magsulat kapag tapos na ito.
+f568068b	Nagda-download: {0}% ng {1} MB
+34bf9e96	Ipadala sa computer ko
+788541a7	Gamitin ang sarili kong key
+9ec4ad42	Nasa device na ito na ang sariling tagapakinig ng Tamkeen. Maisusulat nito ang mga salita rito, nang libre, at hindi kailanman aalis dito ang tunog.
+fde3a1e0	Huwag isara ang Tamkeen habang nagsusulat ito. Puwedeng matagalan ang mahabang episode sa phone.
+aef7c411	Isulat dito
+df71b4aa	Maisusulat ng Tamkeen ang mga salita rito, sa device na ito, nang libre. Hindi kailanman aalis dito ang tunog.
+06ab5ade	Sinusuri ang device na ito…
+986a8e56	Kailangan nito ng isang download, tapos gumagana na offline. Huwag isara ang Tamkeen habang nagsusulat ito; puwedeng matagalan ang mahabang episode sa phone.
+ab5ea5a9	Binubura ng Safari ang mga download pagkalipas ng 7 araw na walang bisita, maliban kung nasa home screen mo ang Tamkeen.
+743d34cb	Hindi gumagana sa device na ito ang sariling tagapakinig ng Tamkeen. Ang computer mo o isang online na serbisyo ang puwedeng sumulat ng mga salita.
+5f259991	Mas maliit na download ({0} MB), hindi gaanong tumpak
+58c45215	Magsimula ulit na parang bago ang Tamkeen: masa-sign out ka at makikita mo ulit ang mga unang screen. Mabubura sa device na ito ang iyong AI, speech at transcription keys. Babalik ang library, mga salita at settings mo kapag nag-sign in ka o natapos mo ang mga unang screen.
+a393778d	mabubura sa device na ito ang iyong AI, speech at transcription keys, kaya kailangan mong i-paste ulit ang mga ito
+3cbe608a	<0>Wala nang ibang mabubura.</0> Itatabi ang mga podcast, video, salita, review at settings mo at babalik agad kapag nag-sign in ka sa Google, o kapag natapos mo ang mga unang screen.
+c0af28fb	Kung nagsi-sync ka sa Google, babalik ang mga key na naka-save doon kapag nag-sign in ka.
+338a1559	Magpadala ng problema, tanong o ideya.
+3266b120	{0} card ang nasagot sa mga laban
+474c9ec1	Batong Daan {0}/{1}
+e18bfc08	20% mas maikli ang mga babala ng kalaban
+74813b6b	Gawa ang mga ito sa sarili mong mga salita. Sapat na ang isang handang listahan para mabuksan ang mga ito.
+8a6a338c	Ang mga isda ay ang mga salitang na-save mo. Magdagdag ng handang listahan at lalangoy sila rito.
+40c5386f	Sa bawat raid, may mood ang boss, na makikita sa tabi ng pangalan nito: Nagngangalit, Nagyeyelo, Dagsa, Umaalingawngaw, Nababalot o Hindi Mapakali. Paminsan-minsan, kalmado ito. May sariling kulay din ang bawat raid boss, ibang bersyon sa bawat pagkakataon.
+3ee68458	Tumatakbo ang mga laro mo sa mga salitang natututunan mo.
+2fcc8f7f	Walang computer? Pindutin ang <0>Isulat dito</0> sa tabi ng isang episode, at isusulat ito ng Tamkeen sa device na ito, nang libre.
+80252bf3	Maisusulat ng Tamkeen ang sinasabi
+1096bcc9	Walang kasamang salitang mababasa ang mga ito. Pindutin ang I-transcribe at isusulat ng Tamkeen ang mga ito sa device na ito, nang libre, pagkatapos ng isang download. Puwede rin itong gawin ng computer mo o ng isang online na serbisyo.
+e5ec4456	Walang kasamang salitang mababasa ang mga ito, kaya isang speech-to-text na serbisyo ang sumusulat nito mula sa tunog, gamit ang sarili mong key. Puwede itong isulat nang libre ng Tamkeen app sa computer.
+d9e3909a	Wala pang mga salita
+56722f21	Magsimula sa isang handang listahan, at idagdag ang sarili mo habang tumatagal.
+6a50d13c	Offline ka. Kumonekta sa internet, saka subukan ulit.
+debb4e44	Wala pang handang listahan para sa {0}. Sa Vocab, tumatanggap ang “Magdagdag ng salita” ng sarili mong mga salita.
+c46ad027	Buksan ang kurso mo sa DLI
+a775ef48	Magsimula sa 50 pinakakaraniwang salita
+69b2f5a2	Idinadagdag ang mga salita…
+a64ce1e6	Makipag-ugnayan sa Settings: magpadala ng problema, tanong o ideya
+3ecc9d5a	نشرة الأخبار
+e44e5b1c	أغاني عربية جديدة
+3ebdad42	مواقف مضحكة مسلسل كوميدي
+789d9a41	طريقة عمل أكلات سهلة
+be1ccb70	رحلتي إلى
+e5a45b79	ملخص مباراة اليوم
+993caff5	معلومات علمية مذهلة
+ed01422b	تختيم لعبة الحلقة
+45c20d6b	قصص أطفال قبل النوم
+d81dede5	يومياتي فلوق
+5e19ef18	حلقة بودكاست عربي
+a174a9a7	canciones en español nuevas
+ac5b7426	comedia en español monólogo
+5b25a812	receta fácil paso a paso
+4ba709ad	mi viaje a
+ec44c6a4	documental de ciencia en español
+d21436a1	gameplay en español
+ba842df8	cuentos infantiles en español
+dc7be592	un día en mi vida vlog en español
+9b51b93f	entrevista podcast en español
+aee26a53	le journal télévisé
+4418f7a2	chanson française nouveauté
+d77e993c	sketch humour français
+47fc00ca	débat foot Ligue 1
+af34e2e4	gameplay fr découverte du jeu
+90214a55	histoire pour enfants en français
+c415acdf	vlog en français ma journée
+bbccfa94	podcast français entretien
+874908b5	邦楽 新曲
+29881361	お笑い 漫才
+d0f69a4a	一人旅 旅行
+08581eca	試合 ハイライト 解説
+9df292e0	子供向け アニメ 日本語
+77a0b429	日常 vlog 暮らし
+214a8f55	雑談 ポッドキャスト
+ccd8abab	搞笑 脱口秀
+776c6959	旅游 攻略
+cf541b68	比赛集锦 中文解说
+25d91210	科技 评测
+ad5808fe	儿童故事 中文
+14fe43fc	日常生活 vlog
+6082bfa1	новости сегодня
+28524265	русские песни новинки
+dd2e9cdf	стендап на русском
+0176205b	как приготовить рецепт
+d591a143	наше путешествие
+33e41843	обзор матча
+0fa2042d	научно-популярная лекция
+1245012c	прохождение на русском
+da34c53e	мультики для детей на русском
+47aa94d0	влог мой день
+2db1af89	подкаст на русском
+e7cfba38	il mio viaggio in
+2a15efa3	calcio analisi Serie A
+95853509	storie per bambini in italiano
+b0905819	podcast in italiano intervista
+fd81eef8	balitang sports PBA
+581686dc	jornal notícias de hoje
+8ba3e765	música brasileira lançamento
+8066e8f8	como fazer receita fácil
+81e9bfd3	divulgação científica
+46f49e07	gameplay em português
+8c399b21	histórias infantis em português
+552fa057	notícies d'avui
+9453e630	contes infantils en català
+ccb83b30	ตลก ขำๆ
+8398ad2f	สอนทำอาหาร สูตร
+73e85723	ไฮไลท์ฟุตบอล พากย์ไทย
+edd86a07	สาระความรู้ วิทยาศาสตร์
+7b1064fe	พอดแคสต์ ไทย
+c9520877	आज की ताजा खबर
+b182e1e9	नया हिंदी गाना
+b6b2da3a	रेसिपी बनाने का तरीका
+6f5c5008	क्रिकेट की ताजा खबर
+79fa0cad	विज्ञान की जानकारी हिंदी में
+92f1561a	गेमप्ले हिंदी में
+01d7f402	बच्चों की कहानियां हिंदी में
+f790b7ce	मेरी दिनचर्या व्लॉग
+63a8022b	오늘 뉴스
+570ca7ae	신곡 노래 발매
+17be8a0a	개그 코미디
+0f07187b	집밥 레시피 만들기
+cf11bfee	국내 여행 브이로그
+dd24cabd	경기 하이라이트 해설
+e59d0534	과학 이야기
+8b72d6af	게임 실황 플레이
+528e2ced	어린이 동화
+c472e333	일상 브이로그
+bf3077a8	팟캐스트 대화
+271b4e55	Nachrichten von heute
+9025bb1f	neue deutsche Musik
+fabdc041	Comedy auf Deutsch
+1c5d3d71	einfaches Rezept selber kochen
+bf1b009d	unsere Reise durch
+e16fd0dc	Bundesliga Analyse
+467bca3a	Wissenschaft einfach erklärt
+beee3291	Let's Play Deutsch
+796d0fd1	Geschichten für Kinder auf Deutsch
+5c1e1023	Vlog mein Alltag
+0127e8b1	Podcast auf Deutsch
+b6ee8063	اخبار امروز ایران
+d90caaa3	آهنگ جدید ایرانی
+73fcf073	کلیپ طنز ایرانی
+6f91277e	طرز تهیه غذا
+cc787bef	سفر به ایران ولاگ
+5108f50e	خلاصه بازی فوتبال گزارش فارسی
+b9363cd2	علم و دانش به زبان فارسی
+054d6d80	قصه کودکانه فارسی
+6b5ab8ed	ولاگ روزمره زندگی
+05ecb3ce	Kailangan ng mga video sa YouTube ng Gemini key o ng Chrome extension.
+81ae0b6b	Kinukuha ng Tamkeen extension mo ang captions habang bukas ang video sa YouTube.
+888928a1	Naabot mo na ang limit ng Gemini sa ngayon. Subukan ulit mamaya.
+e4ea4b82	karaniwang nabubuksan ito ng Tamkeen app.
+2ecafa62	nabubuksan ito ng Chrome extension.
+94144d84	Masyadong mahaba para sa Gemini
+76921b14	Tumatanggap ang Gemini ng mga video na hanggang isang oras. Para sa mas mahaba, {0}
+14e3a984	Pinapanood ng Gemini ang video at isinusulat ang captions nito, na may mga salitang mata-tap mo.
+9a942c2a	Kailangan ng mga video sa YouTube ng Gemini key
+dda50849	Idagdag ang sarili mong key nang isang beses, sa Settings. Kung ayaw mo nito, kunin na lang ang Tamkeen app: karaniwang nabubuksan nito ang mga video sa YouTube nang walang key.
+20bad32f	Idagdag ang sarili mong key nang isang beses, sa Settings. Kung ayaw mo nito, kunin na lang ang Chrome extension.
+a022be8b	Kapag may key, ilang US cents lang ang karamihan ng video.
+ee716a54	Ayaw ibahagi ng YouTube ang captions ng video na ito ngayon
+c538e104	Ayaw ibahagi ng YouTube ang captions na ito ngayon, at hindi ito sinusubukang lusutan ng Tamkeen. May mga video na bumubukas at may hindi; baka bumukas ito kung susubukan mo mamaya. O kopyahin ang mga ito at i-paste dito.
+7e2228f0	May mga video na bumubukas at may hindi. Baka bumukas ito kung susubukan mo ulit mamaya. Mapapanood mo ito rito ngayon, pero hindi mo mata-tap ang mga salita.
+74532163	Karaniwang nabubuksan ng libreng Tamkeen app ang mga video na ito na may mga salitang mata-tap mo.
+dc97e834	May mga video na bumubukas na may mga salitang mata-tap at may hindi: YouTube ang nagpapasya sa bawat pagkakataon. Baka bumukas mamaya ang hindi bumukas, at mapapanood mo pa rin ito rito.
+8e2b2ab9	Tinatanggihan muna ng YouTube ang mga hiling ng captions mula sa koneksyon mo. Maghintay nang kaunti, saka subukan ulit.
+6325558a	Isinaling captions lang
+a9fe6582	Nasa library mo na ang video na idinagdag mo sa YouTube
+550f817f	Mula ngayong buwan.
+078cf66c	Kailangan nito ng captions.
+aea21070	{0} Mag-tap ng video para panoorin ito na ang captions ay mga salitang mata-tap mo.{1}
+c81e80d0	Huminto ang Tamkeen sa page na ito. I-reload ang page para simulan ulit ito.
+f531c77e	Hindi mahanap ng Tamkeen ang subtitles ng player na ito. I-reload ang page. Kung mangyari ulit, i-update ang extension.
+c17bef22	Idagdag sa Tamkeen
+8f804abb	Hinihintay matapos ang ad…
+49b4bb1c	Pindutin ang play para makuha ang captions.
+3de61a20	Kinukuha ang captions…
+4244e822	May nagkaproblema. Subukan ulit.
+1f14f909	Buksan muna ang Tamkeen, para malaman nito kung anong wika ang pinag-aaralan mo.
+97fdca0f	Hindi sinabi ng YouTube kung anong captions ang mayroon ang video na ito.
+b53eee1b	Gusto ng YouTube na mag-sign in ka para mapanood ang video na ito.
+28a74f93	Hindi puwedeng idagdag ang live na video. Subukan kapag tapos na ito.
+a04a2d1f	Hindi ma-play ng YouTube ang video na ito rito.
+b05507a6	Ang video na ito ay walang
+0a069089	Hindi ibinigay ng YouTube ang captions.
+0a10d60f	Hindi mabasa ang captions na ito.
+136d748f	Naidagdag sa Tamkeen, kasama ang automatic na captions ng YouTube.
+0634182f	Naidagdag sa Tamkeen.
+e24be281	Pumunta sa Tamkeen
+ce0efd30	Paano i-update ang extension
+e42bc527	Kopyahin ang mga detalye
+f5fad23f	Nakopya na. I-paste ito sa mensahe mo.
+032fc452	Hindi makopya. Mag-screenshot na lang.
+e657b1a7	Mga sagot ng player
+ed7ca5fb	Page ng video
+7bd83cb6	Daan papasok
+11f5b5fe	Mga pagpipilian ng subtitle
+0c541da7	Estado ng subtitle
+996ed02a	Mga file ng subtitle
+a75a2641	Lahat ng file
+09bccf37	Naka-on na? Hindi ito binabasa ng Tamkeen. I-reload ang page na ito.
+2b5278dd	Mga segundong na-play
+a2cb27d8	Nahanap ang pamagat
+9737fa29	Hindi maabot ng Tamkeen ang player ng Netflix. I-reload ang page na ito.
+17be7b33	Hindi pa nagsisimula ang video, kaya wala pang mga salita. Simulan ito sa page ng Netflix, o i-reload ang page.
+97ea702f	Hindi pa dumarating ang {0} na subtitles ng Netflix. Kung may ad na tumatakbo, hintaying matapos ito. Kung wala, i-reload ang page na ito.
+8440b9eb	Edge
+19c9c9ed	Opera
+218e75c7	Chrome
+b5e8d18f	mula sa store
+11c9a003	Tamkeen extension {0} ({1})
+74556d54	Naipit sa: {0}
+2957d54b	Buksan muna ang Tamkeen, para masabi nito sa extension kung anong wika ang pinag-aaralan mo.
+eecf5112	Gumagana ang Tamkeen sa YouTube sa browser na ito. Magbukas ng video at pindutin ang Idagdag sa Tamkeen para gawing aralin ang captions nito.
+9baf6896	Kailangan munang i-reload ang YouTube tab na nakabukas na.
+474249ab	Buksan ang video
+fa836fc7	Nababasa ng Tamkeen ang captions ng video sa mismong page ng YouTube at nagagawa itong aralin. Minsang magtatanong ang browser mo kung papayagan ang Tamkeen extension sa youtube.com.
+2e0c864e	Binabasa lang ng Tamkeen ang pamagat at captions ng video kapag idinagdag mo ito. Wala itong dina-download na video o tunog.
+8951d89c	Tamkeen sa YouTube
+f37d697c	Bubukas ang Tamkeen sa bagong tab: doon nito ibinibigay sa extension ang wikang pinag-aaralan mo at ang settings mo. Saka magbukas ng pelikula sa Netflix o Prime Video. Kung may nakabukas na, i-reload ito.
+dc525d6d	Maaaring hindi payagan ng computer sa trabaho o paaralan ang mga extension. Ang namamahala lang dito ang makakapagbago niyan.
+c6bb64fa	I-download ulit ito, i-unzip sa ibabaw ng lumang folder, saka i-click ang paikot na arrow sa Tamkeen for Netflix & Prime Video sa page ng mga extension. Panghuli, i-reload ang mga tab mo ng Netflix, Prime Video at Tamkeen.

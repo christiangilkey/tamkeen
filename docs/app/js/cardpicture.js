@@ -3,11 +3,11 @@
 // without a browser); the picker is components/picturepick.js and the picture on a card components/cardpic.js.
 //
 // Openverse's rules (docs.openverse.org/terms_of_service.html, read 2026-11-23) and what this file does for them:
-//   - Anonymous use is allowed, within its rate limits: per device 20 searches a minute, 200 a day, and 1000
-//     thumbnails a day (the X-RateLimit headers). Every device asks Openverse itself (each from its own address,
+//   - Anonymous use is allowed, within its rate limits: 10 searches a day for each address, 100 requests a
+//     minute and 1000 a day (the X-RateLimit headers, read 2026-12-19; it was 20 a minute and 200 a day in November). Every device asks Openverse itself (each from its own address,
 //     never through the web app's Cloudflare go-between: Openverse answers web pages, Access-Control-Allow-Origin *),
-//     so no one address asks for everybody. "Add pictures" for many cards goes one card every BATCH_GAP_MS and stops
-//     for the day at BATCH_DAY_CAP searches (leaving room for the picker); a 429 stops it at once.
+//     so no one address asks for everybody. Ten is too few for "Add pictures", so those come from Commons
+//     alone (autoPictures) and Openverse is left for the picker; a 429 there lets Commons answer.
 //   - No key: an app key ("standard" tier) is optional and only raises the limits, and a key inside an app anyone
 //     can open is no secret. Nothing personal is sent: only the words searched for, no-referrer, no cookies.
 //   - "Must not scrape the catalog": a search is only ever for one card's meaning, and only the one picture chosen
@@ -53,8 +53,8 @@ export const PICTURE_SIDE = 360;
 export const QUALITY = 0.75;
 export const MAX_BYTES = 400 * 1024;       // what a device accepts as a card's picture (the server too)
 export const PAGE_SIZE = 12;               // pictures shown in the picker at a time
-export const BATCH_GAP_MS = 4000;          // "Add pictures": one card every 4 s (15 a minute, under 20)
-export const BATCH_DAY_CAP = 150;          // ... and at most 150 searches a day on this device (of Openverse's 200)
+export const BATCH_GAP_MS = 4000;          // "Add pictures": one card every 4 s (gentle on Wikimedia)
+export const BATCH_DAY_CAP = 150;          // ... and at most 150 searches a day on this device
 export const DOWN = "Openverse isn't answering right now. Try again later.";
 export const TIMEOUT_MS = 20000;          // a search that hasn't answered by then is given up on
 export const NOTICE = "Pictures found with Openverse. Tamkeen isn't endorsed or certified by Openverse.";
@@ -240,6 +240,7 @@ async function wikidataSearch(words, lang, { fetcher, timeoutMs }) {
     }
     if (!res.ok) return null;
     const data = await res.json();
+    if (data && data.error) return data.error.code === "badvalue" ? [] : null;  // (busy servers answer 200 with an error in it: not "no such thing"; badvalue: a language it doesn't have)
     return (Array.isArray(data && data.search) ? data.search : []).filter((x) => x && /^Q\d{1,12}$/.test(String(x.id || "")));
   } catch {
     return null;  // (no help from Wikidata: the plain search is used)
@@ -292,7 +293,7 @@ const exactly = (x, w) => {  // (an item named `w` itself, or by one of its othe
   const said = String((x.match && x.match.text) || x.label || "");
   return (said.toLowerCase() === w && said !== said.toUpperCase()) || String(x.label || "").toLowerCase() === w;
 };
-const SENSES_KEY = "tk_pic_senses";  // (what Wikidata said for a card's word, kept on the device: asked once per word)
+const SENSES_KEY = "tk_pic_senses2";  // (what Wikidata said for a card's word, kept on the device: asked once per word)
 function sensesKept() {
   try {
     const all = JSON.parse(localStorage.getItem(SENSES_KEY) || "{}");
@@ -310,35 +311,43 @@ function keepSense(key, sense) {
   } catch { /* no storage: asked again next time */ }
 }
 
+const senseKey = (w, own, hints) => `${w}\n${own}\n${hints.join(" ")}`;
+
 /** The card's meaning as a Wikidata item, to find its pictures by: {id, label, words (stems of words that go with that
  * meaning), avoid (stems of the word's other meanings), not (films, series, brands... named with the word: "doctor who")},
  * or null when Wikidata knows no thing of that name. `word` and `lang`: the card's own word in its language. The item
  * both name is the meaning ("doctor" and "médico": physician, never a doctoral degree or Doctor Who; "spring" and
  * "primavera": the season). `hints`: meaningHints. Wikidata is asked once or twice, one request after the other, and
- * its answer kept on the device (SENSES_KEY: the words looked up, nothing else), so a word is looked up once. */
-export async function cardSense(query, { word = "", lang = "", hints = [], fetcher = globalThis.fetch, timeoutMs = TIMEOUT_MS } = {}) {
+ * its answer kept on the device (SENSES_KEY: the words looked up, nothing else), so a word is looked up once.
+ * Also {about: Wikidata's description, own: does the card's own word name this very item too?}. With `strict`, no answer
+ * from Wikidata is an error (`down`), not null. */
+export async function cardSense(query, { word = "", lang = "", hints = [], strict = false, fetcher = globalThis.fetch, timeoutMs = TIMEOUT_MS } = {}) {
   const w = String(query || "").trim().toLowerCase();
   if (!w) return null;
   const own = String(word || "").trim();
-  const ask = own && lang && lang !== "en" && own.toLowerCase() !== w;
-  const key = `${w}\n${ask ? `${lang}:${own}` : ""}\n${hints.join(" ")}`;
+  const same = own.toLowerCase() === w;
+  const ask = own && lang && lang !== "en" && (strict || !same);
+  const key = senseKey(w, ask ? `${lang}:${own}` : "", hints);
   const cache = fetcher === globalThis.fetch && typeof localStorage !== "undefined";  // (tests give their own fetcher: never kept)
   if (cache) {
     const kept = sensesKept()[key];
     if (kept !== undefined) return kept || null;
   }
+  const silent = () => Object.assign(new Error(BOTH_DOWN), { down: true });
   const en = await wikidataSearch(w, "en", { fetcher, timeoutMs });
+  if (!en && strict) throw silent();
   if (!en) return null;  // (Wikidata not answering: nothing kept, asked again next time)
   let sure = true;
   const things = en.filter((x) => exactly(x, w) && x.description && !NOT_A_THING.test(String(x.description)));  // (no description: too little known)
   let sense = null;
   if (things.length) {
     const listed = ask ? await wikidataSearch(own, lang, { fetcher, timeoutMs }) : [];
+    if (!listed && strict) throw silent();
     if (!listed) sure = false;  // (the card's own word not looked up: this meaning is used, but not kept)
     const theirs = new Set((listed || []).map((x) => x.id));
     const said = (x) => `${x.label || ""} ${x.description || ""} ${(x.match && x.match.text) || ""}`;
     const rank = (x, i) => [hints.some((h) => stemsOf(said(x)).has(h)) ? 0 : 1, theirs.has(x.id) ? 0 : 1,
-                            theirs.has(x.id) && String(x.label || "").toLowerCase() !== w ? 1 : 0, i];
+                            theirs.has(x.id) && !same && String(x.label || "").toLowerCase() !== w ? 1 : 0, i];
     const order = things.map((x, i) => [rank(x, i), x]).sort((a, b) => {
       for (let k = 0; k < 4; k++) if (a[0][k] !== b[0][k]) return a[0][k] - b[0][k];
       return 0;
@@ -360,7 +369,8 @@ export async function cardSense(query, { word = "", lang = "", hints = [], fetch
       if (!rest.length || rest.every((p) => p === "the" || p === "a" || p === "an") || name.length > 40) continue;  // (never "the teacher")
       if (!not.includes(name)) not.push(name);
     }
-    sense = { id: pick.id, label: String(pick.label || ""), words: [...words].slice(0, 24), avoid: [...avoid].slice(0, 24), not: not.slice(0, 3) };
+    sense = { id: pick.id, label: String(pick.label || ""), words: [...words].slice(0, 24), avoid: [...avoid].slice(0, 24), not: not.slice(0, 3),
+              about: String(pick.description || "").slice(0, 160), own: theirs.has(pick.id), alone: things.length === 1 };
   }
   if (cache && sure) keepSense(key, sense);
   return sense;
@@ -404,6 +414,7 @@ async function commonsSearch(q, { page, pageSize, fetcher, timeoutMs, depicts = 
   if (res.status === 429) throw Object.assign(new Error(BOTH_DOWN), { rate: true });
   if (!res.ok) throw Object.assign(new Error(BOTH_DOWN), { down: true });
   const data = await res.json();
+  if (data && data.error) throw Object.assign(new Error(BOTH_DOWN), { down: true });  // (busy: a 200 with an error in it, not "no pictures")
   const pagesObj = (data && data.query && data.query.pages) || {};
   const results = Object.values(pagesObj).map((p) => commonsResult(p, q)).filter(Boolean)
     .sort((a, b) => b.score - a.score || a.index - b.index);
@@ -513,6 +524,12 @@ const OFF_TOPIC = /\b(doctor who|tardis|daleks?|cyberm[ae]n|batman|superman|spid
  * order, taking turns. The same picture from both sites shown once, and two at most from one series of photos (one
  * title, one photographer) before the others. Returns the results. */
 export function rankPictures(entries, query, sense = null, { extra = [] } = {}) {
+  return scorePictures(entries, query, sense, { extra }).map((x) => x.r);
+}
+
+/** rankPictures with what it found out about each: [{r, score, named (the word is in the title), plain (nothing says it is
+ * art, a toy, a sign... or another meaning)}]. */
+function scorePictures(entries, query, sense, { extra }) {
   const self = stemsOf(query);
   const words = new Set(sense ? sense.words : []);
   const shared = new Set(extra.filter((w) => !words.has(w)));
@@ -526,14 +543,15 @@ export function rankPictures(entries, query, sense = null, { extra = [] } = {}) 
     const tags = (Array.isArray(r.tags) ? r.tags : []).join(" · ");
     // (the same picture from both sites: Commons' own number in Openverse's link, or the same title by the same person)
     const same = String(r.source || "").match(/curid=(\d+)/);
-    const named = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-    const keys = [named ? `${named}\n${String(r.creator || "").toLowerCase()}` : "", same ? `c${same[1]}` : "", e.o === 1 ? `c${r.id}` : ""].filter(Boolean);
+    const called = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const keys = [called ? `${called}\n${String(r.creator || "").toLowerCase()}` : "", same ? `c${same[1]}` : "", e.o === 1 ? `c${r.id}` : ""].filter(Boolean);
     if (keys.some((k) => seen.has(k) && seen.get(k) !== e.o)) continue;
     for (const k of keys) if (!seen.has(k)) seen.set(k, e.o);
     const inTitle = stemsOf(title);
     const all = new Set([...inTitle, ...stemsOf(tags)]);
     let score = 0;
-    if (self.size && [...self].every((x) => inTitle.has(x))) score += 2;
+    const named = !!self.size && [...self].every((x) => inTitle.has(x));
+    if (named) score += 2;
     let fits = 0;
     for (const x of words) if (all.has(x)) fits++;
     // (an Openverse photo sharing two or more words with what Commons' pictures of the meaning show: one is too often chance)
@@ -543,12 +561,13 @@ export function rankPictures(entries, query, sense = null, { extra = [] } = {}) 
     for (const x of avoid) if (all.has(x)) other++;
     score -= Math.min(2, other);
     const off = (text) => [...text.matchAll(OFF_TOPIC)].some((m) => !self.has(stemOf(m[0].split(/\s+/).pop())) && !words.has(stemOf(m[0].split(/\s+/).pop())));
-    if (off(title)) score -= 2;
-    else if (off(tags)) score -= 1;
+    const offTitle = off(title), offTags = !offTitle && off(tags);
+    if (offTitle) score -= 2;
+    else if (offTags) score -= 1;
     if (e.depicts) score += 1;
     score += Math.min(0, Number(r.score) || 0);  // (Commons' own marks: a painting or map behind. Featured pictures aren't put
     // ahead here: one that only shows the thing somewhere, a rocket's flame for "fire", would come before plain photos of it)
-    scored.push({ r, score, i: e.i, o: e.o });
+    scored.push({ r, score, i: e.i, o: e.o, named, plain: !other && !offTitle && !offTags && !((Number(r.score) || 0) < 0) });
   }
   scored.sort((a, b) => b.score - a.score || a.i - b.i || a.o - b.o);
   // (two at most from one series of photos, "Teacher in a classroom 06", "... 16" by one photographer, before the others:
@@ -559,9 +578,127 @@ export function rankPictures(entries, query, sense = null, { extra = [] } = {}) 
     const k = name ? `${name}\n${String(x.r.creator || "").toLowerCase()}` : "";
     const n = (series.get(k) || 0) + 1;
     series.set(k, n);
-    (k && n > 2 ? later : first).push(x.r);
+    (k && n > 2 ? later : first).push(x);
   }
   return [...first, ...later];
+}
+
+// ---------------------------------------------------------------- the picture a card gets by itself
+
+// Meanings no photo shows, so no picture is looked for: grammar words, numbers, amounts, times, places in a sentence. One word each.
+const NOT_PICTURED = new Set([
+  "i", "me", "you", "he", "him", "she", "they", "them", "we", "us", "it", "my", "your", "his", "her", "hers", "its", "our", "ours", "their",
+  "theirs", "mine", "yours", "myself", "yourself", "himself", "herself", "itself", "themselves", "ourselves", "this", "that", "these", "those",
+  "who", "whom", "whose", "which", "what", "when", "where", "why", "how", "all", "each", "every", "both", "either", "neither", "none", "some",
+  "any", "many", "much", "more", "most", "few", "fewer", "less", "least", "several", "enough", "another", "other", "others", "same", "such",
+  "or", "and", "but", "nor", "if", "because", "although", "though", "while", "whereas", "unless", "until", "since", "so", "than", "then",
+  "as", "of", "in", "on", "at", "by", "for", "from", "with", "without", "to", "into", "onto", "over", "under", "above", "below", "between",
+  "among", "through", "during", "before", "after", "about", "against", "toward", "towards", "near", "inside", "outside", "behind", "beside",
+  "beyond", "within", "up", "down", "off", "out", "yes", "no", "not", "never", "always", "often", "sometimes", "usually", "already", "still",
+  "yet", "again", "also", "too", "very", "quite", "rather", "almost", "only", "just", "even", "perhaps", "maybe", "now", "soon", "later",
+  "here", "there", "everywhere", "nowhere", "somewhere", "everything", "nothing", "something", "anything", "everyone", "nobody", "someone",
+  "anyone", "thing", "am", "is", "are", "was", "were", "been", "being", "has", "have", "had", "do", "does", "did", "can", "could", "will",
+  "would", "shall", "should", "may", "might", "must", "know", "live", "good", "bad", "better", "best", "worse", "worst", "new", "old", "big",
+  "small", "little", "large", "great", "long", "short", "high", "low", "first", "second", "third", "last", "next", "previous", "one", "two",
+  "three", "four", "five", "six", "seven", "eight", "nine", "ten", "hundred", "thousand", "million", "half",
+]);
+// Unkind words for a person: a photo of somebody real is never put on such a card by itself.
+const UNKIND = new Set([
+  "thief", "thieves", "robber", "burglar", "idiot", "fool", "moron", "criminal", "murderer", "killer", "liar", "coward", "drunk", "drunkard",
+  "beggar", "traitor", "terrorist", "prostitute", "addict", "bastard", "bitch", "cheater", "crook", "scoundrel", "villain", "loser", "victim",
+  "slave", "prisoner", "convict", "suspect", "enemy", "orphan", "widow", "widower", "refugee", "fat", "ugly", "crazy", "madman", "lunatic",
+]);
+// Wikidata descriptions of things a photo can't show: ideas, qualities, colours, measures, events in general, words.
+const IDEA = /\b(colou?rs?|concepts?|notions?|philosoph\w*|propert(y|ies)|qualit(y|ies)|abstract\w*|theor(y|ies)|doctrine|belief|ideolog\w*|emotions?|feelings?|mental|psycholog\w*|state of|condition|abilit(y|ies)|capacity|relations?|relationships?|measure\w*|units? of|quantit(y|ies)|numbers?|amounts?|ratio|process|acts? of|actions?|activit(y|ies)|behaviou?r|events?|periods?|duration|intervals?|time|rights?|laws?|legal|agreements?|principles?|rules?|information|knowledge|linguistic|grammatical|humans|populations?|languages?|dialects?|statements?|address|wounds?|injur(y|ies)|diseases?|disorders?|symptoms?|deaths?|crimes?|violence)\b/i;
+// Commons files that aren't a plain look at the thing: through a microscope, scans of books and papers, made by AI, old views.
+const BY_SOMEONE = /\bby [A-Z]/;  // ("Mother by Jacinto Rodrigues": a work of art, named as one)
+const NOT_PLAIN = /\b(microgra\w*|microscop\w*|anatom\w*|x-?rays?|radiogra\w*|ligaments?|lesions?|surg\w*|diseases?|syndrome|dental|clinical|sculptures?|statues?|statuettes?|busts?|carvings?|figurines?|histolog\w*|patholog\w*|scans?|scanned|books?|newspapers?|magazines?|documents?|letters?|texts?|transcripts?|word ?clouds?|infographics?|ai[- ]generated|artificial intelligence|midjourney|dall|stable diffusion|generative|renderings?|3d|book of hours|advertis\w*|postcards?|1[0-8]\d\d)\b/i;
+// Animals: a rhino and her calf aren't what "mother" means on a card, nor a buffalo's mouth "mouth". Fine when the card is about animals.
+const ANIMAL = /\b(animals?|wildlife|fauna|zoos?|safari|mammals?|birds?|fish(es)?|insects?|reptiles?|species|national park|buffalo\w*|rhino\w*|elephants?|lions?|tigers?|leopards?|bears?|wolf|wolves|foxes|deer|chital|boars?|pigs?|cattle|cows?|bulls?|calf|calves|horses?|foals?|donkeys?|camels?|goats?|sheep|lambs?|dogs?|pupp(y|ies)|cats?|kittens?|monkeys?|apes?|gorillas?|chimp\w*|macaques?|langurs?|giraffes?|zebras?|hippo\w*|antelopes?|kangaroos?|whales?|dolphins?|seals?|sharks?|lampreys?|cichlids?|frogs?|snakes?|lizards?|crocodiles?|alligators?|turtles?|ducks?|geese|swans?|chickens?|hens?|owls?|eagles?|storks?|bees?|fl(y|ies)|housefly|butterfl(y|ies)|moths?|spiders?|ants?|beetles?)\b/i;
+/** Is this Wikidata description one of an idea? Its main words only: "instrument for measuring time" is a thing. */
+const ideaOf = (about) => /philosoph/i.test(about) || IDEA.test(String(about || "").split(/\b(for|used|that|which|who|whose|to|with|in|on|by|where|from|containing|consisting|between)\b|[;,(]/i)[0]);
+/** Fewer pictures than this that Commons says show the thing, and it isn't something people photograph. */
+export const AUTO_SHOWN = 3;
+
+/** Could a photo show this short meaning at all ("dog", not "to run", "which" or "more important")? Asked before
+ * anything is searched for. */
+export function picturable(meaning) {
+  const first = String(meaning || "").replace(/\([^)]*\)/g, " ").trim().toLowerCase();
+  if (/^(to|be) /.test(first)) return false;
+  const words = searchQuery(meaning).toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length || words.some((w) => UNKIND.has(w))) return false;
+  return !words.some((w) => NOT_PICTURED.has(w));
+}
+
+/** What `card` surely means, by Wikidata: {sense, why}; `why` is "" when it is a thing a photo can show and the card's
+ * own word names it too, "idea" when Wikidata calls it an idea, else "meaning" (not sure which thing is meant). */
+async function surelyMeant(q, card, { fetcher, timeoutMs }) {
+  const hints = meaningHints(card.meaning);
+  const sense = await cardSense(q, { word: card.text, lang: card.language, hints, strict: true, fetcher, timeoutMs });
+  if (!sense) return { sense, why: "meaning" };
+  if (ideaOf(sense.about)) return { sense, why: "idea" };
+  const english = !card.language || card.language === "en";
+  return { sense, why: (english ? sense.alone || hints.some((h) => sense.words.includes(h)) : sense.own) ? "" : "meaning" };
+}
+
+/** Of these pictures (scorePictures' entries), the ones with the word in their title and nothing saying they are art, a
+ * scan, a toy, an animal instead... best first. */
+function plainlyShows(entries, q, sense) {
+  const animal = ANIMAL.test(`${q} ${sense.about}`);
+  return scorePictures(entries, q, sense, { extra: [] }).filter((x) => {
+    const all = `${x.r.title} · ${(x.r.tags || []).join(" · ")}`;
+    return x.named && x.plain && !NOT_PLAIN.test(all) && !BY_SOMEONE.test(x.r.title || "") && (animal || !ANIMAL.test(all));
+  });
+}
+
+/** Does the web picture already on `card` surely show its word ("Check my pictures": picturereview.js)? "" when it does,
+ * else why that isn't sure: "idea" (no photo shows such a meaning), "title" (the picture's own title is about something
+ * else, or says it is art, a toy, a sign...) or "meaning" (which thing the word names isn't sure). The rules autoPictures
+ * goes by, on what the card keeps about its picture, so a picture doubted here is never put back by itself. At most two
+ * small requests, to Wikidata, whose answers are kept; none for a meaning no photo shows. Throws `down` when it doesn't
+ * answer. */
+export async function pictureDoubt(card, { fetcher = globalThis.fetch, timeoutMs = TIMEOUT_MS } = {}) {
+  const meta = pictureOf(card);
+  if (!meta || meta.src === "own") return "";
+  const q = searchQuery(card.meaning);
+  if (!q || blockedQuery(q) || !picturable(card.meaning)) return "idea";
+  const { sense, why } = await surelyMeant(q, card, { fetcher, timeoutMs });
+  if (why) return why;
+  return plainlyShows([{ r: { title: meta.title, creator: meta.by, id: meta.id }, i: 0, o: 1 }], q, sense).length ? "" : "title";
+}
+
+/** Can pictureDoubt answer for this card without asking Wikidata (its answer is kept here, or none is needed)? */
+export function doubtKnown(card) {
+  const q = searchQuery(card.meaning);
+  if (!q || blockedQuery(q) || !picturable(card.meaning)) return true;
+  const own = String(card.text || "").trim(), lang = card.language;
+  return sensesKept()[senseKey(q.trim().toLowerCase(), own && lang && lang !== "en" ? `${lang}:${own}` : "", meaningHints(card.meaning))] !== undefined;
+}
+
+/** The pictures a card may get by itself ("Add pictures by themselves": picturebatch.js), best first; often none. The
+ * owner, 2026-12-18: most suggested pictures had nothing to do with the word. Better no picture than a wrong one, so,
+ * unlike findPictures (the picker, where a person looks and chooses), a picture must pass every one of these:
+ *   - the meaning is something a photo can show (picturable, and Wikidata's description isn't of an idea: IDEA);
+ *   - Wikidata's item for the English word is also what the card's own word names ("doctor" and "médico": physician).
+ *     An English card has no second word to ask: then its word must name one thing only, or say which in brackets;
+ *   - Commons has AUTO_SHOWN pictures or more marked as showing that very item;
+ *   - the picture is one of those, has the word in its title, and nothing says it is art, a scan, a toy, a sign...
+ *     (two such pictures at least: one alone is too thin a sign).
+ * Only Wikidata and Commons are asked: Openverse allows 10 searches a day without a key, and they are left for the picker.
+ * Throws `down` when either doesn't answer, so the card waits and is tried again. */
+export async function autoPictures(query, { card = null, pageSize = PAGE_SIZE, useCommons = commonsOn(), ...opts } = {}) {
+  const q = String(query || "").trim();
+  const none = { results: [], pages: 0, from: "commons" };
+  if (blockedQuery(q)) return { ...none, blocked: true };
+  if (!card || !useCommons) return none;   // nothing to check a picture against
+  if (!q || !picturable(card.meaning)) return none;
+  const { fetcher = globalThis.fetch, timeoutMs = TIMEOUT_MS } = opts;
+  const { sense, why } = await surelyMeant(q, card, { fetcher, timeoutMs });
+  if (why) return none;
+  const { results } = await commonsSearch(q, { page: 1, pageSize: 20, fetcher, timeoutMs, depicts: sense.id });
+  if (results.length < AUTO_SHOWN) return none;
+  const good = plainlyShows(results.map((r, i) => ({ r, i, o: 1, depicts: true })), q, sense);
+  return { ...none, results: good.length < 2 ? [] : good.slice(0, pageSize).map((x) => x.r), sense: sense.id };
 }
 
 /** A new picture's version: a short random hex text (part of its file's name, so a changed picture is a new file). */
@@ -571,11 +708,14 @@ export function newVersion(random = Math.random) {
   return s;
 }
 
-/** What a card keeps about its picture (the `picture` field, as JSON): from an Openverse or Commons result, or "own". */
-export function pictureMeta(result, version = newVersion()) {
+// Who chose a web picture: Tamkeen ("auto") or the learner, in the picker ("me"). Pictures from before 2026-12-18 don't say.
+const PICKS = ["auto", "me"];
+/** What a card keeps about its picture (the `picture` field, as JSON): from an Openverse or Commons result (`pick`: who
+ * chose it), or "own". */
+export function pictureMeta(result, version = newVersion(), pick = "") {
   if (!result) return { v: version, src: "own" };
   return { v: version, src: result.origin === "commons" ? "commons" : "openverse", id: result.id, title: result.title, by: result.creator, by_url: result.creator_url,
-           lic: result.license, lic_v: result.license_version, lic_url: result.license_url, url: result.source };
+           lic: result.license, lic_v: result.license_version, lic_url: result.license_url, url: result.source, ...(PICKS.includes(pick) ? { pick } : {}) };
 }
 
 /** A card's picture from its `picture` field (a JSON text, or already an object), checked; null when it has none. */
@@ -594,7 +734,7 @@ export function cleanMeta(p) {
   if (p.src === "own") return { v: p.v, src: "own" };
   if (!SOURCES.includes(p.src) || !LICENSES.includes(String(p.lic || "")) || !SAFE_ID.test(String(p.id || ""))) return null;
   return { v: p.v, src: p.src, id: String(p.id), title: text(p.title, 200), by: text(p.by, 120), by_url: httpsUrl(p.by_url),
-           lic: p.lic, lic_v: text(p.lic_v, 10), lic_url: httpsUrl(p.lic_url), url: httpsUrl(p.url) };
+           lic: p.lic, lic_v: text(p.lic_v, 10), lic_url: httpsUrl(p.lic_url), url: httpsUrl(p.url), ...(PICKS.includes(p.pick) ? { pick: p.pick } : {}) };
 }
 
 /** The picture's file name (in Drive, and on each device): p_<card uid>_<version>.jpg. */

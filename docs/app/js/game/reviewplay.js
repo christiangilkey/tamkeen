@@ -26,7 +26,7 @@
 import { api, h, toast } from "../app.js";
 import { t } from "../i18n.js";
 import { askName } from "../components/modal.js";
-import { steady } from "../components/steady.js";
+import { fitSteps } from "../components/steady.js";
 import { detectLanguage, setLang } from "../languages.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer, stopDevice } from "../voiceplay.js";
@@ -91,6 +91,7 @@ export async function cardsWaiting() {
  *                       and a wrong one is nothing (the farm). The pond takes turns with it: cast, then reel in.
  *   relaid()            optional: the game's part of the page has a new size (Keep playing's compact box on a phone
  *                       has come or gone), for a game that sizes its picture itself (the farm's field)
+ *   evenLuck            optional: a missed card rolls for luck as a remembered one, with no streak (review.js)
  *   again(answer)       optional: a practice round's answer (prototype "practice_again"): a moment that changes nothing
  *                       in the game (a cast reeled back in, a look over the plots); resolves like act. Without it,
  *                       nothing happens in the game for those answers
@@ -113,7 +114,7 @@ export function chosenSet(vocab, game, folders = []) {
   return { title: picksName(picks, nameOf, t("Not in a folder")), words, own: true };
 }
 
-export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null, again = null }) {
+export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceAct = null, relaid = null, again = null, evenLuck = false }) {
   let vocab, log, fl;
   try { [vocab, log, fl] = await Promise.all([api("/vocab"), loadLog(), api("/vocab/folders").catch(() => [])]); } catch { return null; }
   const p = plan(vocab, states(log), dayNumber(), newPerDay());
@@ -160,7 +161,17 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   let practising = practiseChosen; // a "Practise again" round is on (practice_again): no spot checks, no luck to show
   let covers = 0;         // game moments that have the whole screen (a big catch): the cards and the spot checks wait under them
 
-  function doing(text) { if (text && !closed) bar.querySelector(".rp-doing").textContent = text; }
+  /** What the game is doing, whole and in a place of one size: a longer line in smaller letters (review.css .rp-doing). */
+  function doing(text) {
+    if (!text || closed) return;
+    const line = bar.querySelector(".rp-doing");
+    line.textContent = text;
+    fitDoing();
+  }
+  function fitDoing() {
+    const line = bar.querySelector(".rp-doing");
+    if (line && line.clientHeight) fitSteps(line, () => line.scrollHeight > line.clientHeight + 1 || line.scrollWidth > line.clientWidth + 1);
+  }
   // The spot checks' meter (the owner, 2026-11-28, who didn't see what "Memory calls 80%" did): what it is and what it
   // gives, "Spot checks 80% · Luck ×1.25"; before its first CALLS_MIN checks "Spot checks · Luck after 5"; at or under
   // the floor "Spot checks 55% · No luck bonus".
@@ -211,73 +222,60 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     if (s) s.textContent = `${Math.max(0, Math.ceil(left))} s`;
   }
 
-  /** The box shown: too tall for the cards' half on a short phone, it grows upward over the game just as far as it needs,
-   * never past the top of the screen, so the word and all four meanings show at once with no scrolling against the clock. */
-  function placeBox(fresh = true) {
-    if (fresh) box.style.top = "";
-    const fitBox = () => { // (again once it has laid out and its fonts are in: it measures its words)
-      if (box.hidden) return;
-      // (Keep playing on a phone: the box sits in the page under the game, as tall as it needs and never over half
-      // the screen; it never rises over the game)
-      if (getComputedStyle(box).position !== "absolute") { box.style.top = ""; return; }
-      const over = box.scrollHeight - box.clientHeight;
-      if (over <= 0) return;
-      const lifted = parseFloat(box.style.top) || 0;
-      const home = box.getBoundingClientRect().top - lifted; // (where its top is when not lifted)
-      // Stacked on a phone, it never rises over the game's line above it (the owner, 2026-11-28: half hidden behind
-      // it); beside the game on a computer, up to the top of the screen. What still doesn't fit scrolls.
-      const line = bar.getBoundingClientRect();
-      const room = line.height && line.bottom <= home + 1 ? home - line.bottom - 4 : home;
-      box.style.top = `${-Math.round(Math.min(over + 8 - lifted, Math.max(0, room)))}px`;
-    };
-    fitBox();
-    requestAnimationFrame(fitBox);
-    setTimeout(fitBox, 250);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBox).catch(() => {});
-  }
-
   /**
-   * Every question is laid out the same: the word's place and each meaning's button are one height whatever they say
-   * (the owner, 2026-11-29, of Keep playing on a phone: "It also seems to change height with some of the different
-   * words"; and 2026-12-01, of every screen: "Fix all issues like this where things shift when selecting a response").
-   * So a long word or a long meaning steps its text down a size until it fits its place (`data-fit` 1, 2, 3:
-   * review.css), and the answers are in the same places on the next question, beside the game on a computer and in a
-   * spot check as well as in a phone's compact box. The last step cuts what still doesn't fit with "…" (the whole
-   * text is its title).
+   * The box is one size for every question, the cards' half, and its text gets smaller until it all fits (the owner,
+   * 2026-12-18, of spot checks: "It cuts off the text at the bottom a lot of the time ... We shouldn't change the size
+   * of the window. Instead, we should change the size of the text"). The word, the line under it and each meaning's
+   * button have places of one size whatever they say, so nothing moves from one question to the next or when the answer
+   * shows; the stylesheet gives each step its size (`data-fit`: review.css).
+   * The four meanings share ONE size, the one the longest of them needs: alone in smaller letters, or in another font,
+   * a long one would stand out and hint at the answer. A step counts as fitting only when no word of any meaning is
+   * broken across lines (a comma had ended up on a line of its own). At the last step, the smallest, a word may break,
+   * and only what still doesn't fit is cut with "…" (the whole text is its title).
    */
+  const OPTION_STEPS = 6;
   function fitText() {
     if (box.hidden) return;
-    const word = box.querySelector(".rp-check-word");
-    const fit = (el, over) => {
-      el.dataset.fit = "";
-      for (const step of ["1", "2", "3"]) { if (!over()) return; el.dataset.fit = step; }
+    const word = box.querySelector(".rp-check-word"), options = box.querySelector(".rp-check-options");
+    if (!word || !options) return;
+    const out = (el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+    fitSteps(word, () => out(word));
+    fitLine();
+    const texts = [...options.querySelectorAll(".rp-opt-text")];
+    const room = (el) => {
+      const b = el.parentElement, cs = getComputedStyle(b);
+      return b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     };
-    if (word) fit(word, () => word.scrollHeight > word.clientHeight + 1 || word.scrollWidth > word.clientWidth + 1);
-    for (const b of box.querySelectorAll(".rp-opt")) {
-      const text = b.querySelector(".rp-opt-text");
-      const cs = getComputedStyle(b);
-      const room = b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-      text.title = text.textContent;
-      fit(text, () => text.scrollHeight > room + 1);
-    }
+    for (const el of texts) { el.title = el.textContent; el.style.removeProperty("--rp-lines"); }
+    fitSteps(options, () => texts.some((el) => el.scrollHeight > room(el) + 1 || el.scrollWidth > el.clientWidth + 1), OPTION_STEPS);
+    if (options.dataset.fit !== String(OPTION_STEPS)) return;
+    for (const el of texts) el.style.setProperty("--rp-lines", Math.max(1, Math.floor((room(el) + 1) / parseFloat(getComputedStyle(el).lineHeight))));
   }
-
-  /** A spot check on `word`: its four meanings over the cards; the cards wait for it under it (openReview's `hold`). */
-  function ask(word) {
-    if (covers > 0 && !closed && !checking) { setTimeout(() => ask(word), 300); return; } // (once the big catch is put away)
-    const q = closed || checking ? null : checkFor(word, vocab);
-    if (!q) return;
-    box.innerHTML = `<div class="rp-check-head"><b>${icon("type_spark", 16)}<span>Spot check</span></b><span class="rp-check-left" translate="no"></span></div>
+  /** The line under the word: the question, and the result in the same place once it is answered, as large as fits. */
+  function fitLine() {
+    const line = box.querySelector(".rp-check-line");
+    if (!line || !line.clientHeight) return; // (a phone's practice box has none: its result shows in the top row)
+    for (const p of line.children) if (!p.hidden) fitSteps(p, () => p.scrollHeight > line.clientHeight + 1 || p.scrollWidth > line.clientWidth + 1);
+  }
+  /** The result, in the question's place. */
+  function showVerdict(ok, text) {
+    box.querySelector(".rp-check-ask").hidden = true;
+    const verdict = box.querySelector(".rp-check-verdict");
+    verdict.hidden = false;
+    verdict.className = `rp-check-verdict ${ok ? "ok" : "no"}`;
+    verdict.textContent = text;
+    fitLine();
+  }
+  /** The box's parts under its bar, the same for a spot check and a practice question. `note`: a line above the word. */
+  function layQuestion(head, note, ask, q, choose) {
+    box.innerHTML = `<div class="rp-check-head">${head}</div>
       <div class="rp-check-bar">${TIME_BLOCKS}</div>
+      ${note ? `<p class="rp-practice-note"></p>` : ""}
       <div class="rp-check-word" translate="no"></div>
-      <p class="rp-check-ask">You said you remembered this. Which meaning is it?</p>
-      <div class="rp-check-options"></div>
-      <p class="rp-check-verdict" role="status" hidden></p>`;
-    // (the verdict's place is kept from the start, as tall as its longest line: nothing moves when it shows)
-    steady(box.querySelector(".rp-check-verdict"), [
-      ["ok", kind === "farm" ? t("Sharp! Your next harvest is luckier.") : t("Sharp! Your next catch is luckier.")],
-      ["no", t("Out of time: that card comes back for another look.")],
-      ["no", t("Not quite: that card comes back for another look.")]]);
+      <div class="rp-check-line"><p class="rp-check-ask" translate="no"></p><p class="rp-check-verdict" role="status" translate="no" hidden></p></div>
+      <div class="rp-check-options"></div>`;
+    if (note) box.querySelector(".rp-practice-note").textContent = note;
+    box.querySelector(".rp-check-ask").textContent = ask;
     const shown = box.querySelector(".rp-check-word");
     shown.textContent = q.word;
     setLang(shown, detectLanguage(q.word));
@@ -288,12 +286,26 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
       box.querySelector(".rp-check-options").append(b);
       return b;
     });
-    checking = { q, word, buttons, done: false, shownAt: performance.now(), timer: 0 };
     box.classList.remove("rp-ok", "rp-no");
     box.hidden = false;
-    placeBox();
     fitText();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (checking && checking.q === q && !checking.done) fitText(); }).catch(() => {});
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!closed && buttons[0].isConnected) fitText(); }).catch(() => {});
+    return buttons;
+  }
+  // (the box a new size, the phone turned or a window dragged: its text fitted again. The text never changes the box's
+  // size, so this can't go round in circles.)
+  const refit = typeof ResizeObserver === "function" ? new ResizeObserver(() => { fitText(); fitDoing(); }) : null;
+  if (refit) { refit.observe(box); refit.observe(bar); refit.observe(bar.querySelector(".rp-doing")); } // (its line too: the meter beside it says more or less)
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!closed) fitDoing(); }).catch(() => {});
+
+  /** A spot check on `word`: its four meanings over the cards; the cards wait for it under it (openReview's `hold`). */
+  function ask(word) {
+    if (covers > 0 && !closed && !checking) { setTimeout(() => ask(word), 300); return; } // (once the big catch is put away)
+    const q = closed || checking ? null : checkFor(word, vocab);
+    if (!q) return;
+    const buttons = layQuestion(`<b>${icon("type_spark", 16)}<span>Spot check</span></b><span class="rp-check-left" translate="no"></span>`,
+      "", t("You said you remembered this. Which meaning is it?"), q, choose);
+    checking = { q, word, buttons, done: false, shownAt: performance.now(), timer: 0 };
     dock.classList.add("rp-held"); // (the cards wait, out of sight under it, while it is open)
     sfx("tick");
     const c = checking;
@@ -319,12 +331,8 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     if (ok) sharp = true;
     else if (handle) handle.regrade(c.word);
     box.classList.add(ok ? "rp-ok" : "rp-no");
-    placeBox(false); // (the verdict under the meanings: still on screen)
-    const verdict = box.querySelector(".rp-check-verdict");
-    verdict.hidden = false;
-    verdict.className = `rp-check-verdict ${ok ? "ok" : "no"}`;
-    verdict.textContent = ok ? (kind === "farm" ? t("Sharp! Your next harvest is luckier.") : t("Sharp! Your next catch is luckier."))
-      : i === null ? t("Out of time: that card comes back for another look.") : t("Not quite: that card comes back for another look.");
+    showVerdict(ok, ok ? (kind === "farm" ? t("Sharp! Your next harvest is luckier.") : t("Sharp! Your next catch is luckier."))
+      : i === null ? t("Out of time: that card comes back for another look.") : t("Not quite: that card comes back for another look."));
     sfx(ok ? "common" : "surprise");
     paintCalls();
     afterAnswer(sayAnswer(c.word), ok ? 900 : 1700, () => {
@@ -383,36 +391,12 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     // its place to the verdict after every answer. Now it is there from the first question to the last: on a phone the
     // verdict shows in the top row instead, where the time left was (.rp-check-said, review.css), so the box is no
     // taller and nothing moves. A spot check (ask, above) has no such line: a miss there does change the schedule.
-    box.innerHTML = `<div class="rp-check-head"><b>${icon("type_spark", 16)}<span>Review</span></b><span class="rp-check-said" role="status" hidden></span><span class="rp-check-left" translate="no"></span><button type="button" class="rp-practice-done">Done</button></div>
-      <div class="rp-check-bar">${TIME_BLOCKS}</div>
-      <p class="rp-practice-note"></p>
-      <div class="rp-check-word" translate="no"></div>
-      <p class="rp-check-ask">Which meaning is it?</p>
-      <div class="rp-check-options"></div>
-      <p class="rp-check-verdict" role="status" hidden></p>`;
-    box.querySelector(".rp-practice-note").textContent = t("Practice · doesn't count toward your card review schedule");
-    // (the verdict's place under the meanings is kept from the start: nothing moves when "Right!" shows; a phone's
-    // compact box has no such place, its verdict being in the top row)
-    steady(box.querySelector(".rp-check-verdict"), [["ok", t("Right!")], ["no", t("Not quite")]]).classList.add("rp-check-slot");
-    const shown = box.querySelector(".rp-check-word");
-    shown.textContent = q.word;
-    setLang(shown, detectLanguage(q.word));
     const p = practice;
     p.q = q;
     p.done = false;
-    p.buttons = q.options.map((text, i) => {
-      const b = h(`<button type="button" class="rp-opt"><span class="rp-key" translate="no">${i + 1}</span><span class="rp-opt-text" dir="auto" translate="no"></span></button>`);
-      b.lastElementChild.textContent = text;
-      b.onclick = () => practiceChoose(i);
-      box.querySelector(".rp-check-options").append(b);
-      return b;
-    });
+    p.buttons = layQuestion(`<b>${icon("type_spark", 16)}<span>Review</span></b><span class="rp-check-said" role="status" hidden></span><span class="rp-check-left" translate="no"></span><button type="button" class="rp-practice-done">Done</button>`,
+      t("Practice · doesn't count toward your card review schedule"), t("Which meaning is it?"), q, practiceChoose);
     box.querySelector(".rp-practice-done").onclick = () => { sfx("tick"); endPractice(); };
-    box.classList.remove("rp-ok", "rp-no");
-    box.hidden = false;
-    placeBox();
-    fitText();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (practice === p && !p.done) fitText(); }).catch(() => {});
     dock.classList.add("rp-held");
     const ran = playClock(); // (it waits while a box covers the play)
     clearInterval(p.timer);
@@ -433,17 +417,15 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     for (const b of p.buttons) b.disabled = true;
     p.buttons[p.q.answer].classList.add("right");
     if (i !== null && !ok) p.buttons[i].classList.add("wrong");
-    const verdict = box.querySelector(".rp-check-verdict");
-    verdict.hidden = false;
-    verdict.className = `rp-check-verdict ${ok ? "ok" : "no"}`;
-    verdict.textContent = ok ? t("Right!") : t("Not quite");
+    showVerdict(ok, ok ? t("Right!") : t("Not quite"));
     // (the same words for the top row: a phone's compact box shows them there, and not under the meanings)
     const said = box.querySelector(".rp-check-said");
     said.hidden = false;
     said.className = `rp-check-said ${ok ? "ok" : "no"}`;
-    said.textContent = verdict.textContent;
+    said.textContent = ok ? t("Right!") : t("Not quite");
+    const head = said.parentElement;
+    fitSteps(said, () => head.scrollWidth > head.clientWidth + 1);
     box.classList.add(ok ? "rp-ok" : "rp-no");
-    placeBox(false); // (the verdict under the meanings: still on screen)
     sfx(ok ? "common" : "surprise");
     // (the pond hears every answer, to take turns casting and reeling in; otherwise only a right one is a moment)
     const a = { practice: true, remembered: true, word: p.q.word, uid: p.q.uid };
@@ -461,7 +443,6 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     practice = null;
     wrap.classList.remove("rp-practising");
     box.hidden = true;
-    box.style.top = "";
     dock.classList.remove("rp-held");
     if (relaid) requestAnimationFrame(() => { if (!closed) relaid(); });
   }
@@ -500,7 +481,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
   // ----- the reviewer, docked: the same one the Vocab page opens -----
   let handle = null;
   handle = openReview({
-    dock, words: vocab, allWords: vocab, log, playSnippet: player.playSnippet, say,
+    dock, evenLuck, words: vocab, allWords: vocab, log, playSnippet: player.playSnippet, say,
     stopAudio: () => { try { player.stop(); } catch { /* nothing playing */ } stopDevice(); },
     onDelete: (v) => { const i = vocab.indexOf(v); if (i >= 0) vocab.splice(i, 1); },
     folders: () => folders,
@@ -552,6 +533,7 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     document.removeEventListener("keydown", onKey, true);
     document.removeEventListener("keydown", onPracticeKey, true);
     if (practice) { clearInterval(practice.timer); practice = null; }
+    if (refit) refit.disconnect();
     wrap.classList.remove("rp-practising");
     if (window.visualViewport) { window.visualViewport.removeEventListener("resize", sizeFull); window.visualViewport.removeEventListener("scroll", sizeFull); }
     try { player.stop(); } catch { /* nothing playing */ }

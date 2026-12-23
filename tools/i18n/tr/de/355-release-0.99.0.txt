@@ -1,0 +1,249 @@
+# v0.99.0 release: new strings since v0.98.1.
+6f4cbd2a	Deine Tamkeen-Erweiterung ist eine alte Version, daher werden auf Netflix vielleicht keine Untertitel angezeigt. Lade die neue herunter, um das zu beheben.
+55bd97c1	So aktualisierst du
+e74aa256	Schreib der Person, die Tamkeen macht.
+63ab1511	YouTube gibt dieser Seite die Untertitel nicht, aber deine Tamkeen-Erweiterung kann sie holen, solange du das Video offen hast.
+d0637f34	Untertitel auf YouTube holen
+adf1cd53	Anderer Weg
+6447f85c	Warte auf die Untertitel. Die Lektion öffnet sich hier, sobald die YouTube-Seite sie hat.
+49fb5e65	Noch einmal öffnen
+ab4f021c	Kostenlose App holen
+3d3fbbba	Chrome-Erweiterung holen
+e8e056f4	Tamkeen-App holen
+4af89f7e	Wenn sie installiert ist, lade diese Seite neu und öffne das Video noch einmal.
+90c9eaa2	Nutzt deinen Gemini-Schlüssel: für die meisten Videos ein paar US-Cent. Öffentliche Videos bis zu einer Stunde.
+d116ffb4	Stattdessen das Transkript von YouTube einfügen
+ef1abcfb	Hier ansehen
+a72a92de	Auf YouTube ansehen
+fcc64c60	Die Untertitel sind die von YouTube, deshalb kann man nicht auf die Wörter tippen.
+12cc11b6	Auf YouTube öffnen
+8beb4cc2	Drück <0>{0}A</0>, dann <1>{1}C</1>.<2/><3>Das kopiert die ganze Seite. Das ist in Ordnung: Tamkeen behält nur das Transkript.</3>
+a6046585	Transkripte werden jetzt auf diesem Gerät geschrieben. Das kannst du in den Einstellungen ändern.
+136e3685	kein Platz
+3f1848b0	Du bist offline. Verbinde dich mit dem Internet und versuche es noch einmal.
+5bd7fa26	Hier ist nicht genug Speicher frei: Das braucht etwa {0} MB. Mach etwas Platz frei und versuche es noch einmal.
+ee6d35e1	Der Download wurde unterbrochen. Prüfe deine Verbindung und versuche es noch einmal: Er macht dort weiter, wo er war.
+09c7b0f0	Dieses Gerät konnte den Zuhörer nicht starten. Versuche einen kleineren Download oder schick die Folge an deinen Computer.
+9a554c99	Aufschreiben, was gesagt wird
+8c76d332	Wird noch heruntergeladen. Lass Tamkeen offen; es fängt an zu schreiben, sobald es bereit ist.
+75987e09	Lass Tamkeen offen. Es fängt von selbst an zu schreiben, wenn das fertig ist.
+f568068b	Download: {0} % von {1} MB
+34bf9e96	An meinen Computer schicken
+788541a7	Meinen eigenen Schlüssel nutzen
+9ec4ad42	Tamkeens eigener Zuhörer ist schon auf diesem Gerät. Er kann die Wörter hier aufschreiben, kostenlos, und der Ton verlässt das Gerät nie.
+fde3a1e0	Lass Tamkeen offen, während es schreibt. Eine lange Folge kann auf einem Handy eine Weile dauern.
+aef7c411	Hier aufschreiben
+df71b4aa	Tamkeen kann die Wörter hier aufschreiben, auf diesem Gerät, kostenlos. Der Ton verlässt das Gerät nie.
+06ab5ade	Dieses Gerät wird geprüft …
+986a8e56	Es braucht einen einzigen Download und funktioniert dann offline. Lass Tamkeen offen, während es schreibt; eine lange Folge kann auf einem Handy eine Weile dauern.
+ab5ea5a9	Safari löscht Downloads nach 7 Tagen ohne Besuch, außer Tamkeen ist auf deinem Home-Bildschirm.
+743d34cb	Tamkeens eigener Zuhörer funktioniert auf diesem Gerät nicht. Dein Computer oder ein Onlinedienst kann die Wörter stattdessen aufschreiben.
+5f259991	Kleinerer Download ({0} MB), weniger genau
+58c45215	Neu anfangen, als wäre Tamkeen neu: Du wirst abgemeldet und siehst wieder die ersten Bildschirme. Deine KI-, Sprach- und Transkriptionsschlüssel werden von diesem Gerät gelöscht. Deine Bibliothek, Wörter und Einstellungen kommen zurück, wenn du dich anmeldest oder die ersten Bildschirme abschließt.
+a393778d	deine KI-, Sprach- und Transkriptionsschlüssel von diesem Gerät gelöscht, sodass du sie neu einfügen musst
+3cbe608a	<0>Sonst wird nichts gelöscht.</0> Deine Podcasts, Videos, Wörter, Wiederholungen und Einstellungen werden beiseitegelegt und kommen zurück, sobald du dich bei Google anmeldest oder die ersten Bildschirme abschließt.
+c0af28fb	Wenn du mit Google synchronisierst, kommen die dort gespeicherten Schlüssel zurück, wenn du dich anmeldest.
+338a1559	Schick ein Problem, eine Frage oder eine Idee.
+3266b120	{0} Karten in Kämpfen beantwortet
+474c9ec1	Wegstein {0}/{1}
+e18bfc08	Warnungen der Gegner sind 20 % kürzer
+74813b6b	Sie bestehen aus deinen eigenen Wörtern. Eine fertige Liste reicht, um sie zu öffnen.
+8a6a338c	Die Fische sind deine gespeicherten Wörter. Füge eine fertige Liste hinzu, dann schwimmen sie hier.
+40c5386f	Bei jedem Raid kommt der Boss in einer Stimmung, die neben seinem Namen steht: Wütend, Eisgebunden, Schwärmend, Hallend, Verhüllt oder Rastlos. Ab und zu ist er ruhig. Jeder Raid-Boss hat außerdem seine eigenen Farben, jedes Mal eine andere Version.
+3ee68458	Deine Spiele laufen mit den Wörtern, die du lernst.
+2fcc8f7f	Kein Computer? Drück neben einer Folge auf <0>Hier aufschreiben</0>, und Tamkeen schreibt sie auf diesem Gerät auf, kostenlos.
+80252bf3	Tamkeen kann aufschreiben, was gesagt wird
+1096bcc9	Diese haben keine Wörter zum Lesen. Drück auf Transkribieren, und Tamkeen schreibt sie nach einem einzigen Download auf diesem Gerät auf, kostenlos. Das kann stattdessen auch dein Computer oder ein Onlinedienst machen.
+e5ec4456	Diese haben keine Wörter zum Lesen, deshalb schreibt ein Sprache-zu-Text-Dienst sie aus dem Ton auf, mit deinem eigenen Schlüssel. Die Tamkeen-App auf einem Computer kann sie stattdessen kostenlos aufschreiben.
+d9e3909a	Noch keine Wörter
+56722f21	Fang mit einer fertigen Liste an und füge nach und nach deine eigenen hinzu.
+6a50d13c	Du bist offline. Verbinde dich mit dem Internet und versuche es dann noch einmal.
+debb4e44	Für {0} gibt es noch keine fertige Liste. Unter Vokabeln nimmt „Wörter hinzufügen“ deine eigenen auf.
+c46ad027	Deinen DLI-Kurs öffnen
+a775ef48	Mit den 50 häufigsten Wörtern anfangen
+69b2f5a2	Wörter werden hinzugefügt …
+a64ce1e6	Kontakt in den Einstellungen: Schick ein Problem, eine Frage oder eine Idee
+3ecc9d5a	نشرة الأخبار
+e44e5b1c	أغاني عربية جديدة
+3ebdad42	مواقف مضحكة مسلسل كوميدي
+789d9a41	طريقة عمل أكلات سهلة
+be1ccb70	رحلتي إلى
+e5a45b79	ملخص مباراة اليوم
+993caff5	معلومات علمية مذهلة
+ed01422b	تختيم لعبة الحلقة
+45c20d6b	قصص أطفال قبل النوم
+d81dede5	يومياتي فلوق
+5e19ef18	حلقة بودكاست عربي
+a174a9a7	canciones en español nuevas
+ac5b7426	comedia en español monólogo
+5b25a812	receta fácil paso a paso
+4ba709ad	mi viaje a
+ec44c6a4	documental de ciencia en español
+d21436a1	gameplay en español
+ba842df8	cuentos infantiles en español
+dc7be592	un día en mi vida vlog en español
+9b51b93f	entrevista podcast en español
+aee26a53	le journal télévisé
+4418f7a2	chanson française nouveauté
+d77e993c	sketch humour français
+47fc00ca	débat foot Ligue 1
+af34e2e4	gameplay fr découverte du jeu
+90214a55	histoire pour enfants en français
+c415acdf	vlog en français ma journée
+bbccfa94	podcast français entretien
+874908b5	邦楽 新曲
+29881361	お笑い 漫才
+d0f69a4a	一人旅 旅行
+08581eca	試合 ハイライト 解説
+9df292e0	子供向け アニメ 日本語
+77a0b429	日常 vlog 暮らし
+214a8f55	雑談 ポッドキャスト
+ccd8abab	搞笑 脱口秀
+776c6959	旅游 攻略
+cf541b68	比赛集锦 中文解说
+25d91210	科技 评测
+ad5808fe	儿童故事 中文
+14fe43fc	日常生活 vlog
+6082bfa1	новости сегодня
+28524265	русские песни новинки
+dd2e9cdf	стендап на русском
+0176205b	как приготовить рецепт
+d591a143	наше путешествие
+33e41843	обзор матча
+0fa2042d	научно-популярная лекция
+1245012c	прохождение на русском
+da34c53e	мультики для детей на русском
+47aa94d0	влог мой день
+2db1af89	подкаст на русском
+e7cfba38	il mio viaggio in
+2a15efa3	calcio analisi Serie A
+95853509	storie per bambini in italiano
+b0905819	podcast in italiano intervista
+fd81eef8	balitang sports PBA
+581686dc	jornal notícias de hoje
+8ba3e765	música brasileira lançamento
+8066e8f8	como fazer receita fácil
+81e9bfd3	divulgação científica
+46f49e07	gameplay em português
+8c399b21	histórias infantis em português
+552fa057	notícies d'avui
+9453e630	contes infantils en català
+ccb83b30	ตลก ขำๆ
+8398ad2f	สอนทำอาหาร สูตร
+73e85723	ไฮไลท์ฟุตบอล พากย์ไทย
+edd86a07	สาระความรู้ วิทยาศาสตร์
+7b1064fe	พอดแคสต์ ไทย
+c9520877	आज की ताजा खबर
+b182e1e9	नया हिंदी गाना
+b6b2da3a	रेसिपी बनाने का तरीका
+6f5c5008	क्रिकेट की ताजा खबर
+79fa0cad	विज्ञान की जानकारी हिंदी में
+92f1561a	गेमप्ले हिंदी में
+01d7f402	बच्चों की कहानियां हिंदी में
+f790b7ce	मेरी दिनचर्या व्लॉग
+63a8022b	오늘 뉴스
+570ca7ae	신곡 노래 발매
+17be8a0a	개그 코미디
+0f07187b	집밥 레시피 만들기
+cf11bfee	국내 여행 브이로그
+dd24cabd	경기 하이라이트 해설
+e59d0534	과학 이야기
+8b72d6af	게임 실황 플레이
+528e2ced	어린이 동화
+c472e333	일상 브이로그
+bf3077a8	팟캐스트 대화
+271b4e55	Nachrichten von heute
+9025bb1f	neue deutsche Musik
+fabdc041	Comedy auf Deutsch
+1c5d3d71	einfaches Rezept selber kochen
+bf1b009d	unsere Reise durch
+e16fd0dc	Bundesliga Analyse
+467bca3a	Wissenschaft einfach erklärt
+beee3291	Let's Play Deutsch
+796d0fd1	Geschichten für Kinder auf Deutsch
+5c1e1023	Vlog mein Alltag
+0127e8b1	Podcast auf Deutsch
+b6ee8063	اخبار امروز ایران
+d90caaa3	آهنگ جدید ایرانی
+73fcf073	کلیپ طنز ایرانی
+6f91277e	طرز تهیه غذا
+cc787bef	سفر به ایران ولاگ
+5108f50e	خلاصه بازی فوتبال گزارش فارسی
+b9363cd2	علم و دانش به زبان فارسی
+054d6d80	قصه کودکانه فارسی
+6b5ab8ed	ولاگ روزمره زندگی
+05ecb3ce	YouTube-Videos brauchen einen Gemini-Schlüssel oder die Chrome-Erweiterung.
+81ae0b6b	Deine Tamkeen-Erweiterung holt die Untertitel, solange du das Video auf YouTube offen hast.
+888928a1	Du hast das Limit von Gemini fürs Erste erreicht. Versuche es später noch einmal.
+e4ea4b82	die Tamkeen-App kann es meistens öffnen.
+2ecafa62	die Chrome-Erweiterung kann es öffnen.
+94144d84	Zu lang für Gemini
+76921b14	Gemini nimmt Videos bis zu einer Stunde. Für ein längeres gilt: {0}
+14e3a984	Gemini schaut sich das Video an und schreibt die Untertitel, mit Wörtern, auf die du tippen kannst.
+9a942c2a	YouTube-Videos brauchen einen Gemini-Schlüssel
+dda50849	Füge einmal deinen eigenen Schlüssel in den Einstellungen hinzu. Wenn du keinen willst, hol dir stattdessen die Tamkeen-App: Sie kann YouTube-Videos meistens ohne Schlüssel öffnen.
+20bad32f	Füge einmal deinen eigenen Schlüssel in den Einstellungen hinzu. Wenn du keinen willst, hol dir stattdessen die Chrome-Erweiterung.
+a022be8b	Mit einem Schlüssel kosten die meisten Videos ein paar US-Cent.
+ee716a54	YouTube gibt die Untertitel dieses Videos gerade nicht heraus
+c538e104	YouTube gibt diese Untertitel gerade nicht heraus, und Tamkeen versucht nicht, das zu umgehen. Manche Videos öffnen sich und manche nicht; dieses öffnet sich vielleicht, wenn du es später versuchst. Oder kopiere sie und füge sie hier ein.
+7e2228f0	Manche Videos öffnen sich und manche nicht. Dieses öffnet sich vielleicht, wenn du es später noch einmal versuchst. Du kannst es jetzt hier ansehen, aber nicht auf die Wörter tippen.
+74532163	Die kostenlose Tamkeen-App kann diese Videos meistens mit Wörtern öffnen, auf die du tippen kannst.
+dc97e834	Manche Videos öffnen sich mit Wörtern, auf die du tippen kannst, und manche nicht: YouTube entscheidet das jedes Mal. Eins, das nicht ging, öffnet sich vielleicht später, und du kannst es trotzdem hier ansehen.
+8e2b2ab9	YouTube lehnt Untertitelanfragen von deiner Verbindung gerade ab. Warte eine Weile und versuche es dann noch einmal.
+6325558a	Nur übersetzte Untertitel
+a9fe6582	Das Video, das du auf YouTube hinzugefügt hast, ist jetzt in deiner Bibliothek
+550f817f	Aus diesem Monat.
+078cf66c	Es braucht Untertitel.
+aea21070	{0} Tippe auf ein Video, um es mit seinen Untertiteln als antippbare Wörter anzusehen.{1}
+c81e80d0	Tamkeen wurde auf dieser Seite angehalten. Lade die Seite neu, um es wieder zu starten.
+f531c77e	Tamkeen findet die Untertitel dieses Players nicht. Lade die Seite neu. Wenn das noch einmal passiert, aktualisiere die Erweiterung.
+c17bef22	Zu Tamkeen hinzufügen
+8f804abb	Warte, bis die Werbung vorbei ist …
+49b4bb1c	Drück auf Abspielen, um die Untertitel zu holen.
+3de61a20	Untertitel werden geholt …
+4244e822	Etwas ist schiefgelaufen. Versuche es noch einmal.
+1f14f909	Öffne zuerst Tamkeen, damit es weiß, welche Sprache du lernst.
+97fdca0f	YouTube hat nicht gesagt, welche Untertitel dieses Video hat.
+b53eee1b	YouTube möchte, dass du dich anmeldest, um dieses Video anzusehen.
+28a74f93	Ein Live-Video kann nicht hinzugefügt werden. Versuche es, wenn es vorbei ist.
+a04a2d1f	YouTube kann dieses Video hier nicht abspielen.
+b05507a6	Dieses Video hat keine
+0a069089	YouTube hat die Untertitel nicht herausgegeben.
+0a10d60f	Diese Untertitel konnten nicht gelesen werden.
+136d748f	Zu Tamkeen hinzugefügt, mit den automatischen Untertiteln von YouTube.
+0634182f	Zu Tamkeen hinzugefügt.
+e24be281	Zu Tamkeen
+ce0efd30	So aktualisierst du die Erweiterung
+e42bc527	Details kopieren
+f5fad23f	Kopiert. Füge es in deine Nachricht ein.
+032fc452	Kopieren ging nicht. Mach stattdessen einen Screenshot.
+e657b1a7	Player antwortet
+ed7ca5fb	Videoseite
+7bd83cb6	Zugangsweg
+11f5b5fe	Untertitelauswahl
+0c541da7	Untertitelstatus
+996ed02a	Untertiteldateien
+a75a2641	Dateien insgesamt
+09bccf37	Schon an? Tamkeen liest sie nicht. Lade diese Seite neu.
+2b5278dd	Gespielte Sekunden
+a2cb27d8	Titel gefunden
+9737fa29	Tamkeen erreicht den Player von Netflix nicht. Lade diese Seite neu.
+17be7b33	Das Video hat noch nicht angefangen, deshalb gibt es noch keine Wörter. Starte es auf der Netflix-Seite oder lade die Seite neu.
+97ea702f	Die Untertitel auf {0} von Netflix sind nicht angekommen. Wenn gerade Werbung läuft, warte, bis sie vorbei ist. Sonst lade diese Seite neu.
+8440b9eb	Edge
+19c9c9ed	Opera
+218e75c7	Chrome
+b5e8d18f	aus dem Store
+11c9a003	Tamkeen-Erweiterung {0} ({1})
+74556d54	Hängt bei: {0}
+2957d54b	Öffne zuerst Tamkeen, damit es der Erweiterung sagen kann, welche Sprache du lernst.
+eecf5112	Tamkeen funktioniert in diesem Browser auf YouTube. Öffne ein Video und drück auf „Zu Tamkeen hinzufügen“, um aus seinen Untertiteln eine Lektion zu machen.
+9baf6896	Ein YouTube-Tab, der schon offen war, muss zuerst neu geladen werden.
+474249ab	Video öffnen
+4c8aacce	YouTube öffnen
+fa836fc7	Tamkeen kann die Untertitel eines Videos direkt auf der YouTube-Seite lesen und daraus eine Lektion machen. Dein Browser fragt einmal, ob die Tamkeen-Erweiterung auf youtube.com darf.
+2e0c864e	Tamkeen liest Titel und Untertitel eines Videos nur, wenn du es hinzufügst. Es lädt weder Video noch Ton herunter.
+8951d89c	Tamkeen auf YouTube
+f37d697c	Tamkeen öffnet sich in einem neuen Tab: So bekommt die Erweiterung die Sprache, die du lernst, und deine Einstellungen. Öffne dann einen Film auf Netflix oder Prime Video. Wenn schon einer offen war, lade ihn neu.
+dc525d6d	Ein Arbeits- oder Schulcomputer erlaubt vielleicht keine Erweiterungen. Das kann nur ändern, wer ihn betreut.
+c6bb64fa	Lade sie noch einmal herunter, entpacke sie über den alten Ordner und klick dann auf der Erweiterungsseite bei Tamkeen for Netflix & Prime Video auf den runden Pfeil. Lade zum Schluss deine Tabs mit Netflix, Prime Video und Tamkeen neu.

@@ -129,9 +129,9 @@ test("Glyph chalk draws for every card answered, remembered or not; the Collecto
   if (a.zones.length && b.zones.length && a.zones[0].move === b.zones[0].move) assert.ok(a.zones[0].warn < b.zones[0].warn);
 });
 
-test("the prototype is listed, hidden until the owner releases it", () => {
+test("released (the owner, 2026-12-21)", () => {
   const P = readFileSync(new URL("../../web/js/prototype.js", import.meta.url), "utf8");
-  assert.match(P, /adv_cards:\s*\{[^}]*released:\s*false/);
+  assert.match(P, /adv_cards:\s*\{[^}]*released:\s*true/);
 });
 
 // Question 4 (luck rolls): "both" (A), Adventure's cards roll the same either way with no streak; "app" (B), every card.

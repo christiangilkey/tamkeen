@@ -1,0 +1,87 @@
+# Adventure's jump and its items, the cards' progress pop-up, attack motions, Show translation (hidden prototypes, 2026-12-23)
+1eba140f	Sauter
+2c35d520	Trop loin pour sauter.
+dd61009b	Sauté par-dessus !
+7b764a6c	Mousse élastique
+3da2b2f7	Les sauts portent 15 % plus loin
+7a085f99	+15 % par exemplaire (45 % au plus)
+d2cffaa4	Elle a poussé sur les pierres du vieux pont. Le pont n'est plus là ; le rebond est resté.
+dded7c17	Clochette d'atterrissage
+b6c4ad2f	Pendant 2 s après l'atterrissage d'un saut, vous marchez 20 % plus vite
+f2028e7b	Une Muffle l'a cousue à son talon pour que les autres l'entendent rentrer.
+024076bc	Ruban de vent arrière
+a24a949c	Vous marchez 10 % plus vite tant qu'aucun ennemi ne vous poursuit
+0a4febe9	+10 % par exemplaire (30 % au plus)
+3724fea7	Nouez-le à n'importe quoi, et le vent se souvient de la direction que vous preniez.
+cc56ee37	Galet à ricochets
+a278852f	Un saut de plus en l'air avant d'atterrir
+df8a571a	un saut de plus par exemplaire (3 au plus)
+bc02776a	Un galet plat de rivière qui n'a jamais coulé. Lancez-le et il continue.
+20c663b8	Cape de duvet de chardon
+6bb85d99	Maintenez Sauter en l'air pour planer : vous descendez plus lentement et allez jusqu'à moitié plus loin
+94c8f4b3	+25 % plus loin par exemplaire (deux fois plus loin au plus)
+11233456	Tissée du duvet de graines que la brume n'a jamais réussi à alourdir.
+014f35e5	Sabot de tonnerre
+bff715f3	L'atterrissage d'un deuxième saut repousse d'un pas les ennemis proches et brise rochers et caisses. Aucun dégât
+91756d10	une poussée plus large par exemplaire
+74f9841d	Un sabot de bois de l'escalier de la tour de l'orage. Personne n'a jamais retrouvé l'autre.
+58c6d840	Mèche de l'allumeur
+65d56edf	Chaque atterrissage laisse une lumière pendant 4 s ; les ennemis qui s'y trouvent marchent 20 % moins vite
+ca101c42	L'allumeur de réverbères parcourait le village chaque soir. La mèche en a encore envie.
+a8442b24	Moufles de lierre
+43f40895	Sautez contre une falaise et grimpez-la : un niveau plus haut
+84f66c5d	Tricotées avec le lierre du mur du phare. Il n'a jamais lâché prise.
+2ccabbbc	Corde des Voyageurs
+3bd65707	Un saut qui ne trouve pas d'appui retombe sur le sol le plus proche, à deux cases au plus, au lieu de faire demi-tour
+06494ec7	+1 case par exemplaire
+a8e6ea2b	Un nœud à chaque longueur de bras. Chaque nœud est quelqu'un qui est rentré chez lui.
+2e3bdc59	Flacon à follet
+edf00b9d	Un saut qui finit au-dessus de l'eau, de la lave ou d'une clôture flotte encore jusqu'à 1,5 s, comme ceux qui flottent
+7020148b	Un follet qui a quitté la brume de lui-même. Il vous porte parce qu'il aime la vue.
+2da29bb8	Souliers sans amarres
+30063094	Les sauts portent deux fois plus loin
+548411f4	Ils ont oublié le sol. Parfois, ils oublient de s'arrêter.
+f49f010d	Vous glissez d'une case à l'atterrissage
+7919da27	Sifflet du Voyageur
+d5498ff3	Foncez sur une courte distance dans le sens de votre marche, par-dessus un vide comme le fait un saut
+810b856d	Une note brève, et vos pieds vont là où le son est allé.
+9138c0d0	Réveil de la Pierre du Chemin
+e0388d10	Rupture des sceaux
+65b346b8	Ouverture du grand coffre
+fc9811a3	Rupture du sceau de mot de la chambre forte
+e13b5318	Découverte de la charrette des Muffle
+046ad1d9	Ouverture du coffre voilé
+1e981ffd	Réponse au sanctuaire des mots
+1efce6d6	Allumage des pierres à mots
+8c1c3345	Allumage de la pierre à mots
+8ac28a16	Allumage des lanternes
+d7a545e1	Allumage de la lanterne
+a34729c7	Ouverture de la capsule de lettres
+b59155f8	Réponse à l'Autel de brume
+ed668814	Ouverture de la jarre fêlée
+df489eb5	Ouverture de la besace
+886e36a7	{0} sur {1} allumées
+36637463	encore 1 carte
+33447384	encore {0} cartes
+8866a0b7	Les sceaux se brisent.
+2365a770	Le grand coffre s'ouvre.
+63b849d4	Le sceau de mot de la chambre forte se brise.
+efc3a27e	Les toiles de la charrette tombent.
+e658082b	Le coffre voilé s'ouvre.
+d0bb2b2f	Le sanctuaire s'illumine.
+f98dfc31	La pierre à mots s'allume.
+d514ed2f	La lanterne est allumée.
+0d928db7	La capsule s'ouvre d'un coup.
+02af73b9	L'Autel de brume répond.
+38a2de69	La jarre fêlée s'ouvre.
+c6fa2305	La besace s'ouvre.
+318c5d1e	Tir en salto
+f02a21f3	Appel du piétinement
+3f706948	Tourbillon
+371eee3d	Boulet de canon
+49764443	Afficher la traduction
+07464ed5	afficher la traduction
+596fd7cd	Vous êtes hors ligne : une traduction a besoin d'internet.
+3551c28d	La traduction n'est pas arrivée. Touchez pour réessayer.
+ae47b9e3	Traduction…
+db8eaa6e	Afficher la traduction de la phrase (T)

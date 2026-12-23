@@ -121,7 +121,7 @@ function place(root, { top = 8, left = null, right = null, maxWidth = null, smal
  * In turn, and only as far as needed: the quieter words (the XP) go under the reward's on a line of their own;
  * then smaller letters and a smaller tile; a chip that has grown taller than `room` becomes the one-line chip;
  * and where even that is too narrow (a five-figure find on the narrowest phone) the quieter words are left out
- * rather than shown as "…". Call it once the words are showing (they are measured).
+ * rather than shown as "…", and then the reward's own words go over two lines. Call it once the words are showing (they are measured).
  */
 function fit(root, room = Infinity) {
   const pill = root.querySelector(".loot-pill");
@@ -146,6 +146,7 @@ function fit(root, room = Infinity) {
   }
   if (root.classList.contains("small") && cut()) root.classList.add("tight");
   if (cut()) root.classList.add("brief");
+  if (cut()) root.classList.add("wrap");
   root.classList.remove("fitting");
 }
 

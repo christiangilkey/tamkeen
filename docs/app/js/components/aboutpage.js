@@ -48,8 +48,8 @@ export const BEST = [
       cite: [{ who: "Karpicke & Roediger, 2008", sec: "Recall before you see the answer" }] },
     // The owner (2026-12-10): "explain how you can get vocabulary definitions in context by adding a free Gemini key".
     // Settings → Word definitions (aisetup.js): the default, Dictionary first, asks the AI only about words the
-    // dictionary lacks, so the tip says to pick AI explanations. "Free" only as the app puts it (keyhelp.js: "Gemini has
-    // a free allowance, so you can start without a payment card"). Its study: a meaning written for that very passage,
+    // dictionary lacks, so the tip says to pick AI explanations. The owner (2026-12-20): the key is never
+    // called free. Its study: a meaning written for that very passage,
     // beside it (a marginal gloss), against looking the word up in a dictionary.
     // The owner (2026-12-10) added the data warning. Google's Gemini API terms (effective 2026-03-23), Unpaid Services:
     // Google "uses the content you submit ... to provide, improve, and develop Google products", and "Do not submit
@@ -57,7 +57,7 @@ export const BEST = [
     // input and output" (the owner said yes to that part 2026-12-11). "May": in the EEA, Switzerland and the UK the
     // paid terms apply.
     { do: "Get each word's meaning in its own sentence.", why: "A meaning that fits the sentence, right beside it, helps you learn the word.",
-      how: "Go to Settings → Word definitions. Pick AI explanations and Gemini (Google). Press Get your Gemini API key and paste it in. Gemini has a free allowance, so you don't need a payment card. On Google's free plan, Google may use what you send to improve its products, and people at Google may read it, so don't send anything private.",
+      how: "Go to Settings → Word definitions. Pick AI explanations and Gemini (Google). Press Get your Gemini API key and paste it in. Without billing set up in AI Studio, Google may use what you send to improve its products, and people at Google may read it, so don't send anything private.",
       cite: [{ who: "Hulstijn et al., 1996", sec: "Tap a word for its meaning" }] },
     { do: "Read lots of easy things.", why: "Reading a lot of easy text makes you a better reader.",
       how: "Open a book or web page where you know most words. Read for 10 minutes.",

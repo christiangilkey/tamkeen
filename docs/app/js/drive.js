@@ -121,11 +121,17 @@ async function fetchEmail() {
 
 export async function signOut() {
   if (token) fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(token)}`, { method: "POST" }).catch(() => {});
+  await forgetSignIn();
+  await saveSettingsPatch({ signed_in: false, google_email: "" });
+}
+
+/** This device no longer holds a way into Google Drive (Reset Tamkeen). Nothing is said to Google, so the person's
+ *  other devices stay signed in. */
+export async function forgetSignIn() {
   token = null;
   tokenExpires = 0;
   if (isWeb) { try { localStorage.removeItem(WEB_TOKEN_KEY); } catch { /* storage off */ } }
   if (isIOS) await GoogleDriveAuth.signOut().catch(() => {}); // the iPhone keeps the sign-in itself
-  await saveSettingsPatch({ signed_in: false, google_email: "" });
 }
 
 async function request(url, opts = {}, retry = true) {

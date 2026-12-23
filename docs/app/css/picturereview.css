@@ -1,0 +1,21 @@
+/* "Check my pictures" (prototype "picture_review"; components/picturereview.js): a sheet with one list, rows divided by
+   lines, and its two buttons under it, which never scroll away. */
+.picrev-back .modal-box { display: flex; flex-direction: column; max-height: 90vh; max-height: 90dvh; }
+.picrev-back .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.picrev-state { margin: 0; color: var(--ink-2); }
+.picrev-go { margin-top: var(--s-8); min-height: 44px; }
+.picrev-undo { margin: var(--s-8) 0 0; }
+.picrev-undo .linkish { min-height: 44px; padding-inline: var(--s-8); }
+.picrev-list { list-style: none; margin: var(--s-8) 0 0; padding: 0; }
+.picrev-list li + li { border-top: 1px solid var(--line); }
+.picrev-row { display: flex; align-items: center; gap: var(--s-12); padding-block: var(--s-12); cursor: pointer; }
+.picrev-row input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--danger); }
+.picrev-pic { flex: none; display: grid; place-items: center; width: 96px; height: 72px; border-radius: var(--r-s); overflow: hidden; background: var(--surface-2); color: var(--ink-2); }
+.picrev-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.picrev-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-4); overflow-wrap: anywhere; }
+.picrev-word { font-family: var(--ar-font); font-size: var(--fs-20); line-height: var(--lh-text); }
+.picrev-meaning { color: var(--ink-2); font-size: var(--fs-14); }
+.picrev-more { width: 100%; min-height: 44px; margin-top: var(--s-8); }
+.picrev-foot { flex: none; display: flex; gap: var(--s-12); padding: var(--s-12) var(--s-24) var(--s-16); border-top: 1px solid var(--line); }
+.picrev-foot button { flex: 1; min-height: 44px; }
+.picrev-back [hidden] { display: none; }

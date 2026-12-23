@@ -1,0 +1,4 @@
+# v0.99.2 release notes (What's new).
+8c2fdf57	Las comprobaciones de lectura tienen su propio aspecto. Mientras hay una en pantalla, la tarjeta, su borde y el fondo en movimiento se vuelven de color cobre, y luego vuelven a sus colores para tus tarjetas normales.
+56878907	Elige cuántas comprobaciones de lectura recibes. Ajustes → Tarjetas de repaso tiene un control deslizante del 0 al 50 %. Solo tus tarjetas normales marcan tu calendario de repaso.
+db1018da	La lectura se lleva como una segunda habilidad. Cada palabra tiene su propio registro de lectura, así que una palabra que fallaste al leer vuelve antes.

@@ -179,6 +179,19 @@ export async function disconnect() {
   forgetDliShare();
 }
 
+/** Signed out on this device only (Reset Tamkeen): the person's other devices stay signed in. Never waits long for
+ *  the internet, and works without it. */
+export async function signOutHere() {
+  const leave = async () => {
+    const c = await sb();
+    c.auth.stopAutoRefresh();
+    await c.auth.signOut({ scope: "local" });
+  };
+  if (hasSavedSession()) await Promise.race([leave().catch(() => {}), new Promise((done) => setTimeout(done, 3000))]);
+  try { localStorage.removeItem("aps-social-auth"); } catch { /* storage off */ }
+  forgetDliShare();
+}
+
 /** Signed out, or the online account deleted: this device no longer knows a DLI student who shares
  *  (dliclass.js SHARE_KEY; named here because that file loads this one). */
 function forgetDliShare() {
@@ -415,12 +428,21 @@ export function dayCode(store = globalThis.localStorage, now = new Date(), rando
   return code;
 }
 
+/** A browser run by a program, such as our own hidden test browsers: not a person, so never counted. The sign that works is
+ *  "Headless" in the browser's name (Edge and Chrome started with --headless=new and a debugging port say navigator.webdriver
+ *  is false); webdriver is there for the tools that set it (Playwright, --enable-automation). Never judged by the address:
+ *  the desktop app runs on a local one, and its people count. */
+export function automatedBrowser(nav = globalThis.navigator) {
+  return !!nav && (nav.webdriver === true || /Headless/i.test(String(nav.userAgent || "")));
+}
+
 let hereOff = false; // the database has no v25 yet (or refused): not asked again until the app is opened again
 let lastHere = 0;
 
 /** "I'm here" (or, with false, "gone") for the anonymous count. True when it was sent. Never throws. */
-export async function anonBeat(inUse = true, { client = null, now = Date.now() } = {}) {
+export async function anonBeat(inUse = true, { client = null, now = Date.now(), nav = globalThis.navigator } = {}) {
   try {
+    if (automatedBrowser(nav)) return false;
     if (hereOff || (typeof navigator !== "undefined" && navigator.onLine === false)) return false;
     if (inUse && now - lastHere < 50000) return false; // (the timer and a coming-back together: once is enough)
     const age = await onlineStatus().catch(() => "ask");

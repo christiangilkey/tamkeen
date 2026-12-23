@@ -897,6 +897,8 @@ async function renderPlayer(view, { query }) {
         // every form of that word "seen" (js/lexicon/seen.js).
         seen = seenWords({ tokens: W.text, lang, els: cur.els });
       }
+      // "You know about 85% of this" (prototype know_about; tapped: its useful new words)
+      if (feature("know_about")) import("../components/knowabout.js").then((m) => m.headLine($(".reel-title"), ep, data)).catch((e) => console.warn(e));
       paintSteps(); // (before typing opens again: it keeps these to put back)
       if (dictOn && cur && !dict) { openDictation(false); dictWaiting = !!dict; } // (its first piece plays once the reel is loaded)
     }

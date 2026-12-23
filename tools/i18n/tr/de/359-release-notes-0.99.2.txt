@@ -1,0 +1,4 @@
+# v0.99.2 release notes (What's new).
+8c2fdf57	Lese-Checks haben jetzt ihr eigenes Aussehen. Solange einer zu sehen ist, werden die Karte, ihr Rand und der bewegte Hintergrund kupferfarben und wechseln für deine normalen Karten wieder zurück.
+56878907	Wähle, wie viele Lese-Checks du bekommst. Unter Einstellungen → Wiederholungskarten gibt es einen Regler von 0 bis 50 %. Nur deine normalen Karten bestimmen deinen Wiederholungsplan.
+db1018da	Lesen wird als zweite Fähigkeit geführt. Jedes Wort hat seinen eigenen Lese-Verlauf, sodass ein Wort, das du beim Lesen nicht erkannt hast, früher wiederkommt.

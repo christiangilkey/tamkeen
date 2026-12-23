@@ -84,8 +84,6 @@ const centre = (i, cols) => ({ x: (i % cols) * TILE + TILE / 2, y: Math.floor(i 
 import { openSea } from "./advareas.js";
 
 const SEA = new Set(["deep_water", "shallows", "kelp_bed"]);
-/** Water a tide's foam never lines: the sea, and the pools the tide fills round (the owner: foam only where wet sand meets dry). */
-const WATERY = /deep_water|shallows|kelp_bed|rock_pool|pool|black_water/;
 const SHORE = new Set(["sand", "wet_sand", "shingle", "rock_pool", "mud"]);
 const OPEN = (id) => !!id && !/wall|deep_water|black_water|lava|fountain|fence/.test(id);
 const starts = (map) => (map.starts ? [map.starts.me, map.starts.foe].filter(Boolean) : []);
@@ -152,15 +150,6 @@ const MAKE = {
       edge = next;
     }
     const low = new Set([...dist].filter(([, d]) => d > 0).map(([i]) => i));
-    // where its foam goes: each low tile's sides that face dry land (never the water, never the map's edge)
-    const foam = [];
-    for (const i of low) {
-      const x = i % map.cols, y = Math.floor(i / map.cols);
-      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
-        const g = tileAt(map, x + dx, y + dy), j = (y + dy) * map.cols + x + dx;
-        if (g && !low.has(j) && !WATERY.test(g)) foam.push([i, dx, dy]);
-      }
-    }
     // which way is up the beach (for the ripple line): from the sea's middle toward the land's
     let sx = 0, sy = 0, sn = 0, lx = 0, ly = 0, ln = 0;
     for (let i = 0; i < T(map).length; i++) {
@@ -168,7 +157,7 @@ const MAKE = {
       if (SEA.has(T(map)[i])) { sx += p.x; sy += p.y; sn++; } else { lx += p.x; ly += p.y; ln++; }
     }
     const up = sn && ln ? Math.abs(ly / ln - sy / sn) > Math.abs(lx / ln - sx / sn) ? [0, Math.sign(ly / ln - sy / sn) || -1] : [Math.sign(lx / ln - sx / sn) || 1, 0] : [0, -1];
-    return { low, dist, up, foam, next: n.first, state: "low", until: 0 };
+    return { low, dist, up, next: n.first, state: "low", until: 0 };
   },
   vents(h, map, rand, n) {
     const ok = (i) => /^(ash|cooled_crust|dirt|high)$/.test(T(map)[i]);
@@ -331,7 +320,7 @@ const TICK = {
       p.next -= dt;
       if (p.next > 0) return;
       p.state = "coming";
-      cue(h, "tide", "flood", { kind: "tiles", cols: h.cols, set: p.low, foam: p.foam, x: 0, y: 0 }, n.warn, {
+      cue(h, "tide", "flood", { kind: "tiles", cols: h.cols, set: p.low, map: h.map, x: 0, y: 0 }, n.warn, {
         lasts: n.lasts, slow: n.speed,
         onAct: () => { p.state = "flood"; },
       });
@@ -588,7 +577,7 @@ export function hazardView(h) {
   return {
     area: h.area, t: h.t, cols: h.cols,
     cues: h.cues.map((c) => ({ ...lean(c), t: c.t, k: clamp(c.t / c.warn, 0, 1), acted: c.acted, run: c.acted ? clamp((c.t - c.warn) / Math.max(0.01, c.lasts), 0, 1) : 0 })),
-    tide: P.tide ? { state: P.tide.state, low: [...P.tide.low], up: P.tide.up, foam: P.tide.foam } : null,
+    tide: P.tide ? { state: P.tide.state, low: P.tide.low, map: h.map, up: P.tide.up } : null,
     vents: P.vents ? P.vents.list.map((v) => ({ id: v.id, x: v.x, y: v.y, quiet: v.quiet })) : null,
     rods: P.lightning ? P.lightning.rods.map((r) => ({ id: r.id, x: r.x, y: r.y, charged: r.charge > 0 })) : null,
     calm: h.t < h.calmUntil,

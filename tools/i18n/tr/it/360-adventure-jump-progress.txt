@@ -1,0 +1,87 @@
+# Adventure's jump and its items, the cards' progress pop-up, attack motions, Show translation (hidden prototypes, 2026-12-23)
+1eba140f	Salta
+2c35d520	Troppo lontano per saltare.
+dd61009b	Saltato!
+7b764a6c	Muschio elastico
+3da2b2f7	I salti arrivano il 15% più lontano
+7a085f99	+15% per copia (45% al massimo)
+d2cffaa4	È cresciuto sulle pietre del vecchio ponte. Il ponte non c'è più; il rimbalzo è rimasto.
+dded7c17	Campanella d'atterraggio
+b6c4ad2f	Per 2 s dopo l'atterraggio da un salto, cammini il 20% più veloce
+f2028e7b	Una Muffle se la cucì al tallone perché gli altri la sentissero tornare a casa.
+024076bc	Nastro del vento in poppa
+a24a949c	Cammini il 10% più veloce finché nessun nemico ti insegue
+0a4febe9	+10% per copia (30% al massimo)
+3724fea7	Legalo a qualsiasi cosa, e il vento ricorda da che parte stavi andando.
+cc56ee37	Sasso da rimbalzello
+a278852f	Un salto in più in aria prima di atterrare
+df8a571a	un salto in più per copia (3 al massimo)
+bc02776a	Un sasso piatto di fiume che non è mai affondato. Lancialo e continua ad andare.
+20c663b8	Mantello di piumino di cardo
+6bb85d99	Tieni premuto Salta in aria per planare: scendi più piano e arrivi fino a metà più lontano
+94c8f4b3	+25% più lontano per copia (il doppio al massimo)
+11233456	Tessuto con la lanugine dei semi che la nebbia non è mai riuscita ad appesantire.
+014f35e5	Zoccolo del tuono
+bff715f3	Atterrando da un secondo salto spingi indietro di un passo i nemici vicini e rompi rocce e casse. Nessun danno
+91756d10	una spinta più ampia per copia
+74f9841d	Uno zoccolo di legno dalle scale della torre della tempesta. Nessuno ha mai trovato l'altro.
+58c6d840	Stoppino del lampionaio
+65d56edf	Ogni atterraggio lascia una luce per 4 s; i nemici che ci stanno dentro camminano il 20% più piano
+ca101c42	Il lampionaio girava il villaggio a ogni tramonto. Lo stoppino ne ha ancora voglia.
+a8442b24	Muffole d'edera
+43f40895	Salta contro una rupe e arrampicati: un livello più in alto
+84f66c5d	Fatte a maglia con l'edera del muro del faro. Non ha mai mollato la presa.
+2ccabbbc	Corda dei Viandanti
+3bd65707	Un salto che non trova appoggio atterra sul terreno più vicino entro due caselle invece di tornare indietro
+06494ec7	+1 casella per copia
+a8e6ea2b	Un nodo a ogni braccio di lunghezza. Ogni nodo è qualcuno che è tornato a casa.
+2e3bdc59	Bottiglia del fatuo
+edf00b9d	Un salto che finisce sopra acqua, lava o una staccionata continua a fluttuare fino a 1,5 s, come fa chi fluttua
+7020148b	Un fatuo che ha lasciato la nebbia da solo. Ti porta perché gli piace il panorama.
+2da29bb8	Scarpe senza ormeggi
+30063094	I salti arrivano il doppio più lontano
+548411f4	Hanno dimenticato il terreno. A volte dimenticano di fermarsi.
+f49f010d	Scivoli di una casella all'atterraggio
+7919da27	Fischietto del Viandante
+d5498ff3	Scatti per un breve tratto nella direzione in cui cammini, sopra un vuoto come fa un salto
+810b856d	Una nota breve, e i tuoi piedi vanno dove è andato il suono.
+9138c0d0	Risveglio della Pietra del Cammino
+e0388d10	Rottura dei sigilli
+65b346b8	Apertura del forziere grande
+fc9811a3	Rottura del sigillo di parola della cripta
+e13b5318	Scopertura del carretto dei Muffle
+046ad1d9	Apertura del forziere velato
+1e981ffd	Risposta al santuario delle parole
+1efce6d6	Accensione delle pietre delle parole
+8c1c3345	Accensione della pietra delle parole
+8ac28a16	Accensione delle lanterne
+d7a545e1	Accensione della lanterna
+a34729c7	Apertura della capsula di lettere
+b59155f8	Risposta all'Altare della nebbia
+ed668814	Apertura del vaso incrinato
+df489eb5	Apertura della bisaccia
+886e36a7	{0} di {1} accese
+36637463	ancora 1 carta
+33447384	ancora {0} carte
+8866a0b7	I sigilli si spezzano.
+2365a770	Il forziere grande si apre.
+63b849d4	Il sigillo di parola della cripta si spezza.
+efc3a27e	I teli del carretto vengono via.
+e658082b	Il forziere velato si apre.
+d0bb2b2f	Il santuario si illumina.
+f98dfc31	La pietra delle parole si accende.
+d514ed2f	La lanterna è accesa.
+0d928db7	La capsula si apre di scatto.
+02af73b9	L'Altare della nebbia risponde.
+38a2de69	Il vaso incrinato si apre.
+c6fa2305	La bisaccia si apre.
+318c5d1e	Tiro in capriola
+f02a21f3	Richiamo del pestone
+3f706948	Turbine
+371eee3d	Palla di cannone
+49764443	Mostra traduzione
+07464ed5	mostra la traduzione
+596fd7cd	Sei offline: per una traduzione serve internet.
+3551c28d	La traduzione non è arrivata. Tocca per riprovare.
+ae47b9e3	Traduzione in corso…
+db8eaa6e	Mostra la traduzione della frase (T)

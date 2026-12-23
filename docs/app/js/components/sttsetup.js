@@ -16,7 +16,7 @@ import { OWN_MODEL_LANGUAGES, STT_KEY_GUIDES, STT_PROVIDERS, cleanSttKey, descri
          hoursPerDollar, knownSttModel, perHourText, sttConfig, sttKeyProvider } from "../stt.js";
 import { ownModelPanel } from "./ownmodel.js";
 import { localSttPanel } from "./localsttpanel.js";
-import { localTier } from "../localstt.js";
+import { chooseComputer, localTier } from "../localstt.js";
 import { feature } from "../prototype.js";
 import { showKeyHelp } from "./keyhelp.js";
 import { troubleshootButton } from "./troubleshoot.js";
@@ -201,6 +201,7 @@ export function sttSetup(section, { test, usage, onUsage, changed = () => {}, ow
   section.querySelectorAll("input[name=stt-mode]").forEach((r) => {
     r.onchange = async () => {
       if (!r.checked) return;
+      chooseComputer(r.value === "local"); // (Transcribe doesn't ask again: modeloffer.js)
       await save({ stt_mode: r.value });
       paintState();
       if (r.value === "cloud" && !sttConfig(cur()).key) $("#stt-key").focus();
@@ -227,7 +228,7 @@ export function sttSetup(section, { test, usage, onUsage, changed = () => {}, ow
         await save({ stt_provider: owner, [`stt_key_${owner}`]: key });
         paintProvider();
         note.textContent = `That is a ${STT_PROVIDERS[owner].short} key, so the provider is now ${STT_PROVIDERS[owner].label}. Saved: press “Test the key” to check it.`;
-      } else if (key.startsWith("sk-ant-") || key.startsWith("xai-") || key.startsWith("AIza")) {
+      } else if (["sk-ant-", "xai-", "AIza", "AQ."].some((p) => key.startsWith(p))) {
         note.textContent = "That key is for Word definitions, not for transcription. Groq keys start with gsk_.";
         note.style.color = "var(--danger)";
         return;

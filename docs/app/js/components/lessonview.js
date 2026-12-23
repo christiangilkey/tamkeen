@@ -9,6 +9,7 @@ import { LESSON_AUDIO_EXT, LESSON_DOC_ACCEPT, isLessonAudio, readLessonFiles } f
 import { findQuestions } from "../lessonparse.js";
 import { fieldsOf, linkFields } from "../pagelayout.js";
 import { feature } from "../prototype.js";
+import { readyToTranscribe } from "./modeloffer.js";
 import { bodyOf, mark, optionLabel, respot, splitItems, tally } from "../lessons.js";
 import { addAudioFiles, addTrack, episodeByUid, passageBlocks, removeLesson, saveLesson, savePassage, trackBlob, trackOfEpisode } from "../lessonstore.js";
 import { packTranscript } from "../sharetext.js";
@@ -85,6 +86,14 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
   }
 
   // ---------------------------------------------------------------- the parts
+  /** "You know about 85% of this", of the lesson's passage, under its title (prototype know_about). */
+  function knowLine() {
+    if (!feature("know_about") || !passageEp) return;
+    const slot = document.createElement("div");
+    slot.className = "know-slot";
+    $(".lsn-meta").after(slot);
+    import("./knowabout.js").then((m) => m.headLine(slot, passageEp)).catch((e) => console.warn(e));
+  }
   function head() {
     $(".lsn-title").textContent = rec.title;
     $(".lsn-title").dir = dir(rec.title);
@@ -253,7 +262,8 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
         acts.append(fix);
       } else if (st === "new" || st === "failed") {
         const go = h(`<button type="button" class="ghost small">Transcribe</button>`);
-        go.onclick = async () => { await api("/episodes/transcribe", { method: "POST", body: { ids: [ep.id] } }).catch((e) => toast(e.message, { error: true })); tracks(); };
+        const send = async () => { await api("/episodes/transcribe", { method: "POST", body: { ids: [ep.id] } }).catch((e) => toast(e.message, { error: true })); tracks(); };
+        go.onclick = async () => { if (await readyToTranscribe(send)) send(); }; // (the speech model is offered first when there is none)
         acts.append(go);
       }
       if (own) {
@@ -702,7 +712,7 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
   tracks();
   paintSent();
   const pagesKept = feature("file_pages") && words ? import("../pagestore.js").then((m) => m.readPages(rec.id)).catch(() => null) : Promise.resolve(null);
-  Promise.all([passageBlocks(rec), pagesKept]).then(([p, kept]) => { if (!alive) return; blocks = p.blocks; passageEp = p.episode; pages = kept; paintBody(); })
+  Promise.all([passageBlocks(rec), pagesKept]).then(([p, kept]) => { if (!alive) return; blocks = p.blocks; passageEp = p.episode; pages = kept; paintBody(); knowLine(); })
     .catch(() => { if (alive) paintBody(); });
   void assigned;
   // Audio files dropped on a lesson made here (prototype drag_drop, filedrop.js): the same as its Add audio.

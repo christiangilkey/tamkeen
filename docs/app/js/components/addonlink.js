@@ -12,7 +12,7 @@
 import { h } from "../app.js";
 import { icon } from "../icons.js";
 import { uiLanguage, t } from "../i18n.js";
-import { extensionHere, extensionLink, extensionStore, storeButtonText } from "../netflix.js";
+import { extensionHere, extensionLink, extensionOld, extensionStore, extensionUpdateLink, storeButtonText } from "../netflix.js";
 import { PRIME, primeNote } from "../primevideo.js";
 import { disneyNote, disneySetupLink } from "../disneyplus.js";
 import { feature } from "../prototype.js";
@@ -38,7 +38,14 @@ export function addOnBox(phone, { compact = false } = {}) {
   }
   if (phone) return box;
   const row = h(`<div class="row addon-row" style="gap:10px;align-items:center;flex-wrap:wrap"></div>`);
-  if (extensionHere()) {
+  if (extensionOld()) { // (added by hand and never updated: its subtitles no longer come on Netflix)
+    const old = h(`<span class="small muted"></span>`);
+    old.textContent = t("Your Tamkeen extension is an old version, so subtitles may not show on Netflix. Download the new one to fix it.");
+    const how = h(`<a class="btn primary" target="_blank" rel="noopener"></a>`);
+    how.textContent = t("How to update");
+    how.href = extensionUpdateLink(navigator.userAgent, uiLanguage());
+    row.append(old, how);
+  } else if (extensionHere()) {
     const here = h(`<span class="small muted"></span>`);
     here.textContent = t("The Tamkeen extension is in this browser.");
     const open = h(`<a class="btn" target="_blank" rel="noopener">${icon("film", 16)} Open Prime Video</a>`);

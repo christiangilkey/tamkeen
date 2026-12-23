@@ -29,6 +29,7 @@ import { cardScale } from "./livebattle.js";
 import { CHALLENGE_MIN, challengeWords, folderWords } from "./challenge.js";
 import { LIMITS, cleanName, cleanProfile } from "./remote.js";
 import { FRAME, animatePortrait, composeCreature, icon } from "./render.js";
+import { startWords } from "../review/startwords.js";
 import { feature } from "../prototype.js";
 import { icon as lineIcon } from "../icons.js";
 import { getGame, saveGame } from "./game.js";
@@ -45,7 +46,8 @@ import { rankedBlock, startRankedBattle } from "./ranked-ui.js";
 import { block, details, fact, fmt, row, switcher, tile } from "./screenparts.js";
 import { battleGate, nextGym, rentalLeft, teamOf, teamSlots, toggleRental, wildSetup, wordChoice } from "./battlescreen.js";
 import { GYM_COUNT, LEADERS, gymProgress } from "./gyms.js";
-import { raidBossName, raidBossOfDay } from "./raid.js";
+import { raidBossName, raidBossOfDay, raidVersion } from "./raid.js";
+import { bossPicture } from "./raidpic.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const MODE_NAME = { last100: `Last ${LAST_WORDS} words`, unlimited: "All-time", due: "Flashcards due", folder: "A folder" };
@@ -211,11 +213,17 @@ export async function wordChoiceLine(game = getGame()) {
 export function openWordChoice({ changed = () => {}, play = null, closed = null } = {}) { // (closed: once it's gone, Adventure's words between areas)
   const game = getGame();
   const rows = feature("word_play");
-  const m = openModal({ title: t("Game words"), cls: rows ? "wp-back" : "bt-words-back", onClose: closed || undefined });
+  const scene = feature("game_menus"); // (the creature out in the arena, and one Play: gamemenus.js)
+  const m = openModal({ title: t("Game words"), cls: scene ? "gs-game gm-back gm-words" : rows ? "wp-back" : "bt-words-back", onClose: closed || undefined });
   const wait = h(`<p class="gs-state muted">Loading your words…</p>`);
   m.body.append(wait);
   loadWords(game).then((vocab) => {
     if (!wait.isConnected) return;
+    if (scene) {
+      const go = (uids) => { m.close(); if (play) play(uids); };
+      import("./gamemenus.js").then((look) => wait.replaceWith(wordModePicker(game, changed, { vocab, folders: folderList, play: go, scene: { look, m, go: !!play } })));
+      return;
+    }
     if (rows) {
       const go = (uids) => { m.close(); if (play) play(uids); };
       wait.replaceWith(wordModePicker(game, changed, { vocab, folders: folderList, play: go }));
@@ -236,7 +244,7 @@ export function openWordChoice({ changed = () => {}, play = null, closed = null 
  * `vocab`: the saved words (loadWords: with the ones due marked); `folders`: the Vocab page's, in its order.
  * `play(uids)` (prototype "word_play", openWordChoice): the four as rows, each with a Play that picks it and then
  * calls it with the words the games will ask. */
-export function wordModePicker(game, onChange = () => {}, { vocab = [], folders = [], battle = true, play = null } = {}) {
+export function wordModePicker(game, onChange = () => {}, { vocab = [], folders = [], battle = true, play = null, scene = null } = {}) {
   const box = h(`<div class="bt-words"></div>`);
   const meanings = quizzable(vocab).length;
   const due = vocab.reviewDue || null;
@@ -303,7 +311,7 @@ export function wordModePicker(game, onChange = () => {}, { vocab = [], folders 
     (list.querySelector(".bt-folder.on") || list.querySelector(".bt-folder"))?.focus({ preventScroll: true }); // (for the controller)
   }
 
-  const paint = () => (play ? paintRows() : paintSwitch());
+  const paint = () => (scene ? paintScene() : play ? paintRows() : paintSwitch());
   /**
    * The line that says the choice has too few words ("Only 3 words are due for review..."), in a place of its own
    * that is there whichever choice is made: the line each short choice would bring lies in it unseen, so picking a
@@ -335,6 +343,46 @@ export function wordModePicker(game, onChange = () => {}, { vocab = [], folders 
     const name = picksName(picked(), nameOf, t("Not in a folder"));
     return name ? `${name} · ${words(sizeOf("folder"))}` : t("Choose a folder");
   };
+  /**
+   * (prototype "game_menus", the owner's pick of 2026-12-19: "Your creature is ready") The creature out in the arena
+   * with how many words the games will ask and their strength beside it; the four choices under it, a tap picks one; one
+   * button plays with what is picked (opened with nothing to play: "Done"). The scene and the switch are made once, so
+   * a pick redraws only the rows.
+   */
+  let stage = null;
+  function paintScene() {
+    const { look, m, go } = scene;
+    const set = game.battleMode === "due" || game.battleMode === "folder";
+    const w = wordChoice(game.battleMode, { meanings, scale: cardScale(game.cards || 0), setSize: set ? sizeOf(game.battleMode) : 0 });
+    if (!stage) {
+      stage = look.wordsScene(m, game.creature ? portrait(game.creature, 128) : null);
+      const rows = h(`<div class="gm-rows"></div>`);
+      const foot = h(`<div class="gm-buttons"><button type="button" class="gm-main"></button></div>`);
+      box.className = "gm-cook gm-words-box";
+      box.append(stage.el, rows, answerSwitch(game, saveGame), foot);
+      Object.assign(stage, { rows, button: foot.firstChild });
+      stage.button.onclick = () => {
+        then = play;
+        if (game.battleMode === "folder" && !folderReady()) { pickFolder(); return; }
+        choose(wordChoice(game.battleMode, { meanings }).mode);
+      };
+    }
+    const has = { last100: Math.min(LAST_WORDS, meanings), unlimited: meanings, due: sizeOf("due"), folder: picked().length ? sizeOf("folder") : 0 };
+    const focus = [...stage.rows.querySelectorAll(".gm-row")].indexOf(document.activeElement);
+    stage.rows.replaceChildren(...WORD_MODES.map((id) => look.wordsRow({
+      name: MODE_NAME[id], count: has[id], on: w.mode === id, opens: id === "folder",
+      sub: id === "folder" ? picksName(picked(), nameOf, t("Not in a folder")) || t("Choose a folder") : "", own: id === "folder" && picked().length > 0,
+      pick: () => {
+        then = null;
+        if (id === "folder" && (w.mode === id || !folderReady())) { pickFolder(); return; }
+        if (w.mode !== id) choose(id);
+      },
+    })), shortLine(w, "gm-note", "gm-warn"));
+    if (focus >= 0) stage.rows.querySelectorAll(".gm-row")[focus]?.focus({ preventScroll: true });
+    const asks = battleWordsFor(vocab, game).length;
+    stage.set(asks, battle && w.all ? `×${w.strength.toFixed(2)}` : null);
+    stage.button.textContent = !go ? t("Done") : asks === 1 ? t("Play with 1 word") : t("Play with {0} words", fmt(asks));
+  }
   function paintRows() {
     const set = game.battleMode === "due" || game.battleMode === "folder";
     const w = wordChoice(game.battleMode, { meanings, scale: cardScale(game.cards || 0), setSize: set ? sizeOf(game.battleMode) : 0 });
@@ -426,18 +474,25 @@ export function battlePanel(body, game, changed, go, close, focus = null) {
   wait.append(h(`<p class="gs-state muted">Loading your words…</p>`));
   page.append(wait);
   body.append(page);
-  loadWords(game).then((vocab) => {
+  // The flashcards over everything, then back here: with the first words just added, and for an egg still to hatch.
+  const cards = () => {
+    close();
+    import("../review/reviewhere.js").then((m) => m.reviewHere({ onClose: () => openBattleMenu({ changed }) })).catch(() => {});
+  };
+  const ctx = { changed, go, close, cards, again: () => draw() };
+  const draw = () => loadWords(game).then((vocab) => {
     if (!page.isConnected) return; // closed, or turned to Friends meanwhile
     for (const id of checkBadges(game, { words: vocab.length })) badgeToast(id);
     saveGame();
-    if (feature("battle_sheet_v2")) { sheetV2(page, body, game, vocab, { changed, go, close }, focus === "gyms" ? "champions" : null); return; }
-    page.replaceChildren(...battleBlocks(game, vocab, { changed, go, close }));
+    if (feature("battle_sheet_v2")) { sheetV2(page, body, game, vocab, ctx, focus === "gyms" ? "champions" : null); return; }
+    page.replaceChildren(...battleBlocks(game, vocab, ctx));
     const gyms = focus === "gyms" && page.querySelector(".bt-gyms");
     if (gyms) {
       body.scrollTop = Math.max(0, gyms.offsetTop - page.offsetTop - 4);
       (gyms.querySelector(".bt-gym.open") || gyms.querySelector(".bt-gym"))?.focus({ preventScroll: true }); // (for the controller)
     }
   });
+  draw();
 }
 
 // ---------- the Battle screen laid out anew (prototype "battle_sheet_v2") ----------
@@ -449,7 +504,7 @@ export function battlePanel(body, game, changed, go, close, focus = null) {
  * ("adventure", "quick", "champions", "raid" or "ranked"). */
 function sheetV2(page, body, game, vocab, ctx, view = null) {
   const gate = battleGate({ words: vocab.length, meanings: quizzable(vocab).length, canAsk: !!pickQuestion(game, vocab), hatched: teamOf(game).length });
-  if (gate) { page.replaceChildren(gateBlock(game, gate)); return; }
+  if (gate) { page.replaceChildren(gateBlock(game, gate, ctx)); return; }
   const show = (v) => {
     const from = view;
     view = v;
@@ -503,7 +558,7 @@ function kindsBlock(game, show) {
   if (feature("raid_live")) {
     const boss = raidBossOfDay(new Date());
     const pic = h(`<span class="bt-kind-art bt-kind-boss"></span>`);
-    pic.style.backgroundImage = `url(${ART}boss/${boss}_idle.png)`;
+    bossPicture(pic, boss, raidVersion(boss)); // (as it will be fought)
     add("raid", pic, "Raid boss", t("Today: {0}", t(raidBossName(boss))));
   }
   if (feature("ranked")) add("ranked", icon("trophy", 40), "Ranked", t("Live against another player"));
@@ -526,7 +581,7 @@ function raidPage(again) {
 function battleBlocks(game, vocab, ctx) {
   const team = teamOf(game);
   const gate = battleGate({ words: vocab.length, meanings: quizzable(vocab).length, canAsk: !!pickQuestion(game, vocab), hatched: team.length });
-  if (gate) return [gateBlock(game, gate)];
+  if (gate) return [gateBlock(game, gate, ctx)];
   return [
     teamBlock(game, ctx.go),
     quickBlock(game, vocab, ctx.close),
@@ -539,12 +594,22 @@ function battleBlocks(game, vocab, ctx) {
 
 // ---------- when battles are still closed ----------
 
-function gateBlock(game, gate) {
+/** What keeps battles closed, with the way on. `ctx`: {cards, again}: open the flashcards and come back; draw again. */
+function gateBlock(game, gate, ctx) {
   const b = block();
   const box = h(`<div class="gs-empty bt-gate"><span class="bt-gate-pic"></span><strong class="bt-gate-title"></strong></div>`);
   const title = box.querySelector(".bt-gate-title");
   const pic = box.querySelector(".bt-gate-pic");
-  if (gate.id === "words") {
+  if (gate.id === "words" && !gate.have) {
+    // (no words at all, a new learner: the ready-made list, then its cards, whose first day hatches the egg)
+    pic.innerHTML = icon("battle", 48);
+    title.textContent = t("Battles open at {0} saved words", fmt(gate.need));
+    box.append(h(`<span>${esc(t("They are made of your own words. A ready-made list is enough to open them."))}</span>`),
+      startWords({ cls: "primary", leave: (hash) => { ctx.close(); location.hash = hash; }, onStart: () => {
+        if (!b.isConnected) return;
+        if (teamOf(game).length) ctx.again(); else ctx.cards();
+      } }));
+  } else if (gate.id === "words") {
     pic.innerHTML = icon("battle", 48);
     title.textContent = t("Battles open at {0} saved words", fmt(gate.need));
     box.append(factCells([fact("Saved", fmt(gate.have)), fact("Still to save", fmt(gate.need - gate.have))]),
@@ -560,6 +625,9 @@ function gateBlock(game, gate) {
     pic.innerHTML = `<img class="cr-egg" alt="" width="64" height="64" src="${ART}egg/${TYPES[game.creature.type] ? game.creature.type : "ember"}.png">`;
     title.textContent = t("Your egg hasn't hatched yet");
     box.append(h(`<span>${feature("one_streak") ? "Finish today's flashcards to hatch it, then come back to battle." : "Reach today's goal to hatch it, then come back to battle."}</span>`));
+    const go = h(`<button type="button" class="primary">${esc(t("Review"))}</button>`);
+    go.onclick = ctx.cards;
+    box.append(go);
   }
   b.append(box);
   return b;

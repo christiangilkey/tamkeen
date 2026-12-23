@@ -1,0 +1,2 @@
+# v0.99.1 release notes (What's new), the owner's own line.
+0d6156c5	YouTube в веб-приложении: вставьте ссылку на видео прямо на вкладке YouTube, а если YouTube не отдаёт субтитры, создайте их со своим ключом Gemini.

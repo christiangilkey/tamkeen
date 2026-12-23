@@ -31,6 +31,8 @@ import { cardShades } from "./cardshade.js";
 import { uidOf } from "../review/deck.js";
 import { fold } from "../cardtext.js";
 import { loadStore, noteTap, saveStore, tapSentence } from "../review/readcheck.js";
+import { ordinaryScreen } from "../components/ordinary.js";
+import { answeredIn, gameAnswers, offerHold } from "./offertime.js";
 
 const settings = () => (state.status && state.status.settings) || {};
 
@@ -40,6 +42,12 @@ const known = new Set();   // keys of every seen lexeme
 // The marks already made stay in the list, as rows "unknown|" + key, and are left alone: nothing reads them, so those
 // words show as new (purple) again, as they were before they were marked (marking one made it new as well).
 const UNKNOWN = "unknown|";
+// Words only looked up, not said to be known (prototype know_about, "You know about 85% of this"): rows "looked|" + key
+// next to the word's own row. The texts show such a word as seen, as ever; only how much of a text is known leaves it
+// out (knownWords below). Made from the day the prototype is on: earlier lookups can't be told from words marked known.
+const LOOKED = "looked|";
+const looked = new Set();  // keys of the words only looked up
+const changed = new Set(); // called when the list or the cards change (onSeenChange)
 const views = new Set();   // texts on screen that show it
 let knownLoad = null;
 
@@ -48,9 +56,11 @@ const later = new Set();   // words first seen after the first Known conversion:
 async function fetchKnown() {
   const r = await api("/lexemes");
   known.clear();
+  looked.clear();
   gone.clear();
   later.clear();
   for (const key of (r && r.keys) || []) if (!key.startsWith(UNKNOWN)) known.add(key);
+  for (const key of [...known]) if (key.startsWith(LOOKED)) { known.delete(key); looked.add(key.slice(LOOKED.length)); }
   for (const key of (r && r.gone) || []) gone.add(key);
   for (const key of (r && r.after) || []) later.add(key);
 }
@@ -61,6 +71,19 @@ function loadKnown(fresh = false) {
 }
 function repaint() {
   for (const v of views) { v.paint(); if (v.onPaint) { try { v.onPaint(); } catch { /* a screen's own repaint */ } } }
+  tellChanged();
+}
+function tellChanged(cards = false) { for (const fn of changed) { try { fn(cards); } catch { /* a listener's own trouble */ } } }
+/** Call `fn(cards)` whenever the seen words change, or (`cards` true) a card is saved, changed or answered. Returns what
+ * stops it. */
+export function onSeenChange(fn) {
+  changed.add(fn);
+  return () => changed.delete(fn);
+}
+/** The words in the list, and which of them were only looked up: {known, looked}, two sets of keys (not to be changed). */
+export async function knownWords() {
+  await loadKnown();
+  return { known, looked };
 }
 
 // ---------- words in your cards (prototype card_shade: lexicon/cardshade.js) ----------
@@ -102,7 +125,7 @@ function refreshShades() {
   }), 800);
 }
 /** A card was saved, changed or answered: the words on screen take its shade (prototype card_shade). */
-export const cardsChanged = () => refreshShades();
+export const cardsChanged = () => { refreshShades(); tellChanged(true); };
 
 // ---------- a card's word looked up in a text (prototype reading_checks: review/readcheck.js) ----------
 // Tapping a word that is already one of your cards means it wasn't recognised there: it is kept, with the sentence it
@@ -130,6 +153,8 @@ async function tappedCard(view, tokens, i, j) {
   return lex && lex.key && m.byKey.has(lex.key) ? m.byKey.get(lex.key) : null;
 }
 function noteTapped(view, tokens, i, j) {
+  // (Looked up before the language's dictionaries are here: the moment to offer them, once the word's popup closes.)
+  if (view.missing && !declined(view.lang)) offers.need(view.lang);
   if (!feature("reading_checks")) return;
   const fresh = !view.tapCards;  // (the cards read again once per text: one saved since is found too)
   view.tapCards = true;
@@ -178,16 +203,24 @@ export async function removedKeys(keys) {
   return new Set((keys || []).filter((k) => gone.has(k) && !known.has(k)));
 }
 
-export async function markLexemes(items) {
+export async function markLexemes(items, { lookup = false } = {}) {
   items = (items || []).filter((it) => it && it.key);
   const fresh = [];
   for (const it of items) if (!known.has(it.key)) { known.add(it.key); fresh.push(it); }
+  if (!lookup) saidKnown(items);
   if (!fresh.length) return 0;
+  // (a word new until this lookup: noted as only looked up)
+  const only = lookup && feature("know_about") ? fresh : [];
+  for (const it of only) looked.add(it.key);
   repaint();
   try {
-    await api("/lexemes", { method: "POST", body: { items: fresh.map(({ key, lemma, pos, root }) => ({ key, lemma, pos, root })) } });
+    await api("/lexemes", { method: "POST", body: { items: [
+      ...fresh.map(({ key, lemma, pos, root }) => ({ key, lemma, pos, root })),
+      ...only.map(({ key, lemma }) => ({ key: LOOKED + key, lemma, pos: "looked", root: "" })),
+    ] } });
   } catch (e) {
     for (const it of fresh) known.delete(it.key);
+    for (const it of only) looked.delete(it.key);
     repaint();
     toast(`Couldn't save that word as seen: ${e.message}`, { error: true });
     return 0;
@@ -199,11 +232,28 @@ export async function markLexemes(items) {
 export async function forgetLexemes(items) {
   const keys = (items || []).map((it) => (typeof it === "string" ? it : it && it.key)).filter((k) => k && known.has(k));
   if (!keys.length) return 0;
+  const only = keys.filter((k) => looked.has(k));
   for (const k of keys) known.delete(k);
+  for (const k of only) looked.delete(k);
   repaint();
-  try { await api("/lexemes/forget", { method: "POST", body: { keys } }); }
-  catch (e) { for (const k of keys) known.add(k); repaint(); toast(e.message, { error: true }); return 0; }
+  try { await api("/lexemes/forget", { method: "POST", body: { keys: [...keys, ...only.map((k) => LOOKED + k)] } }); }
+  catch (e) {
+    for (const k of keys) known.add(k);
+    for (const k of only) looked.add(k);
+    repaint();
+    toast(e.message, { error: true });
+    return 0;
+  }
   return keys.length;
+}
+/** Words the learner says they know: no longer "only looked up" (their own rows stay as they are). */
+function saidKnown(items) {
+  const keys = items.map((it) => it.key).filter((k) => looked.has(k));
+  if (!keys.length) return;
+  for (const k of keys) looked.delete(k);
+  tellChanged();
+  api("/lexemes/forget", { method: "POST", body: { keys: keys.map((k) => LOOKED + k) } })
+    .catch(() => { for (const k of keys) looked.add(k); tellChanged(); });
 }
 
 
@@ -383,17 +433,20 @@ const WORD_LISTS = "open word lists (Michal Měchura's lemmatization lists and t
 let offering = false;
 let offerShown = null; // {lang, close} while the offer is on screen
 /**
- * Ask someone learning Arabic whether to download its dictionaries. Shown when Arabic is chosen
- * as the language to learn, unless they are already here or the answer was "not now"
- * (Settings keeps the offer). `force` shows it regardless of an earlier "not now".
+ * Ask someone learning Arabic whether to download its dictionaries, unless they are already here or the
+ * answer was "not now" (Settings keeps the offer). `force` shows it regardless of an earlier "not now".
+ * Nothing but a tap that asks for them calls this straight away: the rest is held (offers, below).
+ * `ok`: asked just before the box is drawn; resolves to false when it says no (try again later).
  */
-export async function offerDictionaries(lang, force = false) {
-  if (!usesDictionaries(lang) || offering || (!force && declined(lang))) return;
-  if (document.documentElement.classList.contains("embed")) return; // the player shown inside another app
+export async function offerDictionaries(lang, force = false, ok = null) {
+  if (!usesDictionaries(lang) || (!force && declined(lang))) return true;
+  if (document.documentElement.classList.contains("embed")) return true; // the player shown inside another app
+  if (offering) return false;
 
   let st;
-  try { st = await lexiconStatus(lang); } catch { return; }
-  if (st.installed || offering) return;
+  try { st = await lexiconStatus(lang); } catch { return true; } // (no connection: the next start asks again)
+  if (st.installed) return true;
+  if (offering || (ok && !ok())) return false;
   offering = true;
   const name = (LANGUAGES[lang] || {}).name || "This language's";
   const mb = Math.max(1, Math.round(st.bytes / 1e6));
@@ -439,19 +492,27 @@ export async function offerDictionaries(lang, force = false) {
     }
   };
   document.body.append(el);
+  return true;
 }
 
-// Choosing a language with dictionaries as the one to learn (first run, Settings, or an install
-// that was already learning it when this arrived) brings up the offer.
-// During the first-run questions (components/onboarding.js) it waits until they are answered:
-// that screen says when with the "tamkeen:onboarded" event.
+// Choosing a language with dictionaries as the one to learn (first run, Settings, or an install that was already
+// learning it when this arrived) brings up the offer, but not at once: it is held until they have answered something in
+// the language and are back on an ordinary screen, so it is never over a first card or a first battle (offertime.js).
+// The first-run questions (components/onboarding.js) come before all of it.
 const firstRunShowing = () => !settings().onboarded && !settings().welcome_seen;
+const offers = offerHold({
+  ordinary: (needed) => (needed || !firstRunShowing()) && !offering && ordinaryScreen({ reading: needed }),
+  async answered(lang) {
+    const [words, r] = await Promise.all([api("/vocab"), api("/reviews")]);
+    return answeredIn(lang, { words, log: (r && r.reviews) || {}, game: gameAnswers() || (settings().game_state || {}).review || {}, langOf: (c) => c.language || detectLanguage(c.text, lang) });
+  },
+  offer: (lang, ok) => offerDictionaries(lang, false, ok),
+});
 onStudyLanguage((code) => {
   if (typeof document === "undefined") return;
   warmSoon(code);
-  if (quietly(code)) return;
-  if (!usesDictionaries(code)) return;
-  setTimeout(() => { if (!firstRunShowing()) offerDictionaries(code); }, 900);
+  offers.drop(); // (the offer held for the language learned before)
+  if (!quietly(code) && usesDictionaries(code) && !declined(code)) offers.hold(code);
 });
 
 // ---------- the quick first run: the dictionaries come by themselves ----------
@@ -496,8 +557,9 @@ function warmSoon(code) {
 if (typeof window !== "undefined") {
   window.addEventListener("tamkeen:onboarded", (e) => {
     const lang = (e.detail && e.detail.lang) || settings().study_language;
-    setTimeout(() => { if (!quietly(lang)) offerDictionaries(lang); }, 500);
+    if (!quietly(lang) && usesDictionaries(lang)) offers.hold(lang);
   });
+  window.addEventListener("tamkeen:dictionaries", (e) => { if (e.detail.installed) offers.drop(e.detail.lang); });
 }
 
 // ---------- things to do once per language, when its words can first be worked out ----------
@@ -625,7 +687,7 @@ export function seenWords({ tokens, lang, els, wait = null, start = 0 }) {
     },
     range: (i, j = i) => (view.lexemes ? view.lexemes.slice(i, j + 1).filter(Boolean) : []),
     // (Looked up: seen. One of your cards looked up: kept for a reading check, prototype reading_checks.)
-    markSeen: (i, j = i) => { noteTapped(view, tokens, i, j); return markLexemes(view.range(i, j)); },
+    markSeen: (i, j = i) => { noteTapped(view, tokens, i, j); return markLexemes(view.range(i, j), { lookup: true }); },
     markNew: (i, j = i) => forgetLexemes(view.range(i, j)),
     /**
      * Word i was held (pressed and let go, components/phrasepick.js onHold): a new word
@@ -670,7 +732,7 @@ export function seenWords({ tokens, lang, els, wait = null, start = 0 }) {
       // No dictionaries yet: Arabic isn't coloured; Spanish, French and Italian go by spelling.
       const usable = dicts === null && !needsDictionaries(lang) ? [] : dicts;
       view.table = (usable || []).find((d) => d instanceof LemmaTable) || null;
-      if (dicts === null) offerDictionaries(lang); // (unless the learner said "not now")
+      view.missing = dicts === null; // (the first word tapped offers them: markSeen)
       if (usable === null) { view.lexemes = null; return; }
       onceReady(lang, usable);
       if (shade) {

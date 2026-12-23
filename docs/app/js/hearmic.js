@@ -25,6 +25,14 @@ export async function listen({ onLevel = () => {} } = {}) {
   } catch (e) {
     throw new Error(micProblem(e) || "Tamkeen needs permission to use the microphone to hear you.");
   }
+  try { return await recordFrom(stream, onLevel); } catch {
+    // (the browser's own words for this mean nothing to a learner)
+    stream.getTracks().forEach((t) => t.stop());
+    throw new Error("The microphone couldn't be used just now. Close other apps that may be using it, then try again.");
+  }
+}
+
+async function recordFrom(stream, onLevel) {
   ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
   if (ctx.state === "suspended") await ctx.resume().catch(() => {});
   const type = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find((t) => MediaRecorder.isTypeSupported(t));

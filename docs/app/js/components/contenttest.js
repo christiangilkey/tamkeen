@@ -93,12 +93,12 @@ export function openContentTest(ep) {
       ? `<p>Tests are written by an AI, and AI is turned off in Settings (Word definitions → No AI).</p>
          <p class="muted">Pick an AI service there and add its key to make tests.</p>`
       : `<p>Tests are written by an AI using your own key, and there's no key in Settings yet.</p>
-         <p class="muted">Google's Gemini key is free for everyday use and takes a few minutes to get. Then paste it in Settings → Word definitions.</p>`);
+         <p class="muted">Google's Gemini key takes a few minutes to get. Then paste it in Settings → Word definitions.</p>`);
     const f = foot(el);
     const open = h(`<a class="btn${off ? " primary" : " ghost"}" href="#/settings?s=words">Open Settings</a>`);
     open.onclick = () => modal.close();
     f.append(open);
-    if (!off) button(f, t("How to get a free key"), "primary", () => showKeyHelp("gemini", { used: "write test questions about your videos, podcasts and books" }));
+    if (!off) button(f, t("How to get a key"), "primary", () => showKeyHelp("gemini", { used: "write test questions about your videos, podcasts and books" }));
   }
 
   // ---------- 1. which part ----------

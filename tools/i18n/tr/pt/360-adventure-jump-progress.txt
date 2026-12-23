@@ -1,0 +1,87 @@
+# Adventure's jump and its items, the cards' progress pop-up, attack motions, Show translation (hidden prototypes, 2026-12-23)
+1eba140f	Pular
+2c35d520	Longe demais para pular.
+dd61009b	Pulou por cima!
+7b764a6c	Musgo elástico
+3da2b2f7	Os pulos vão 15% mais longe
+7a085f99	+15% por cópia (45% no máximo)
+d2cffaa4	Cresceu nas pedras da ponte velha. A ponte se foi; o quique ficou.
+dded7c17	Sininho de pouso
+b6c4ad2f	Por 2 s depois de pousar de um pulo, você anda 20% mais rápido
+f2028e7b	Uma Muffle costurou no calcanhar para os outros ouvirem quando ela voltasse para casa.
+024076bc	Fita de vento a favor
+a24a949c	Você anda 10% mais rápido enquanto nenhum inimigo está atrás de você
+0a4febe9	+10% por cópia (30% no máximo)
+3724fea7	Amarre em qualquer coisa, e o vento lembra para que lado você ia.
+cc56ee37	Pedra saltadora
+a278852f	Mais um pulo no ar antes de pousar
+df8a571a	mais um pulo por cópia (3 no máximo)
+bc02776a	Uma pedra chata de rio que nunca afundou. Jogue e ela segue em frente.
+20c663b8	Capa de penugem de cardo
+6bb85d99	Segure Pular no ar para planar: você desce mais devagar e vai até metade mais longe
+94c8f4b3	+25% mais longe por cópia (o dobro no máximo)
+11233456	Tecida com a penugem de sementes que a névoa nunca conseguiu pesar.
+014f35e5	Tamanco do trovão
+bff715f3	Pousar de um segundo pulo empurra os inimigos próximos um passo para trás e quebra pedras e caixotes. Sem dano
+91756d10	um empurrão mais largo por cópia
+74f9841d	Um tamanco de madeira da escada da torre da tempestade. Ninguém nunca achou o outro.
+58c6d840	Pavio do acendedor
+65d56edf	Cada pouso deixa uma luz por 4 s; os inimigos dentro dela andam 20% mais devagar
+ca101c42	O acendedor de lampiões percorria a vila todo entardecer. O pavio ainda quer fazer isso.
+a8442b24	Luvas de hera
+43f40895	Pule contra um penhasco e escale: um nível acima
+84f66c5d	Tricotadas com a hera do muro do farol. Ela nunca soltou.
+2ccabbbc	Corda dos Andarilhos
+3bd65707	Um pulo que não acha onde pisar pousa no chão mais próximo, a até dois quadrados, em vez de voltar
+06494ec7	+1 quadrado por cópia
+a8e6ea2b	Um nó a cada braça. Cada nó é alguém que chegou em casa.
+2e3bdc59	Garrafa de fátuo
+edf00b9d	Um pulo que termina sobre água, lava ou uma cerca continua flutuando por até 1,5 s, como fazem os que flutuam
+7020148b	Um fátuo que deixou a névoa por conta própria. Ele carrega você porque gosta da vista.
+2da29bb8	Sapatos sem amarras
+30063094	Os pulos vão duas vezes mais longe
+548411f4	Eles esqueceram o chão. Às vezes esquecem de parar.
+f49f010d	Você desliza um quadrado ao pousar
+7919da27	Apito do Andarilho
+d5498ff3	Dispare um trecho curto para onde você está andando, por cima de um vão como num pulo
+810b856d	Uma nota curta, e seus pés vão para onde o som foi.
+9138c0d0	Despertando a Pedra do Caminho
+e0388d10	Quebrando os selos
+65b346b8	Abrindo o baú grande
+fc9811a3	Quebrando o selo de palavra do cofre
+e13b5318	Descobrindo a carroça dos Muffle
+046ad1d9	Abrindo o baú encoberto
+1e981ffd	Respondendo no santuário das palavras
+1efce6d6	Acendendo as pedras das palavras
+8c1c3345	Acendendo a pedra das palavras
+8ac28a16	Acendendo as lanternas
+d7a545e1	Acendendo a lanterna
+a34729c7	Abrindo a cápsula de letras
+b59155f8	Respondendo no Altar da névoa
+ed668814	Abrindo o jarro rachado
+df489eb5	Abrindo a bolsinha
+886e36a7	{0} de {1} acesas
+36637463	mais 1 cartão
+33447384	mais {0} cartões
+8866a0b7	Os selos se quebram.
+2365a770	O baú grande se abre.
+63b849d4	O selo de palavra do cofre se quebra.
+efc3a27e	Os panos da carroça saem.
+e658082b	O baú encoberto se abre.
+d0bb2b2f	O santuário se ilumina.
+f98dfc31	A pedra das palavras se acende.
+d514ed2f	A lanterna está acesa.
+0d928db7	A cápsula se abre com um estalo.
+02af73b9	O Altar da névoa responde.
+38a2de69	O jarro rachado se abre.
+c6fa2305	A bolsinha se abre.
+318c5d1e	Tiro com cambalhota
+f02a21f3	Chamado do pisão
+3f706948	Redemoinho
+371eee3d	Bala de canhão
+49764443	Mostrar tradução
+07464ed5	mostrar a tradução
+596fd7cd	Você está offline: a tradução precisa da internet.
+3551c28d	A tradução não chegou. Toque para tentar de novo.
+ae47b9e3	Traduzindo…
+db8eaa6e	Mostrar a tradução da frase (T)

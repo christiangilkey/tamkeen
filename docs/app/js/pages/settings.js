@@ -8,12 +8,14 @@ import { api, checkForUpdate, esc, h, on, toast, saveSettings } from "../app.js"
 import { icon } from "../icons.js";
 import { aiSetup } from "../components/aisetup.js";
 import { freeHelpersCard } from "../components/freehelpers.js";
+import { callKeyCard } from "../components/voicecall.js";
 import { dliCard, dliSummary } from "../components/dlicard.js";
 import { teachCard } from "../components/dliteach.js";
 import { adminCard as dliAdminCard } from "../dliwords.js";
 import { sttSetup } from "../components/sttsetup.js";
 import { voiceSetup, voiceSummary } from "../components/voicesetup.js";
 import { pictureSettings } from "../components/picturesettings.js";
+import { readingShareCard, readingShareSummary } from "../components/readingshare.js";
 import { waitingForComputer } from "../cardvoice.js";
 import { cardLanguage } from "../voiceplay.js";
 import { STT_EVENT, testKey, usageToday } from "../transcribe-service.js";
@@ -39,7 +41,7 @@ import { langAttrs, langInfo, studyLanguage } from "../languages.js";
 import { pageSize, pageSizeLabel, PAGE_SIZE_MAX, PAGE_SIZE_MIN } from "../textsize.js";
 import { TARGET_NAMES, taskTarget } from "../review/sendtask.js";
 import { transport } from "../define-service.js";
-import { signIn, signOut } from "../drive.js";
+import { forgetSignIn, signIn, signOut } from "../drive.js";
 import { isIOS, isNative, isWeb } from "../native.js";
 import { settings } from "../store.js";
 import { syncNow, syncState } from "../sync.js";
@@ -73,7 +75,7 @@ export async function render(view, { query } = {}) {
   const id = (query && query.get("s")) || sectionOfFind(show);
   if (!SECTIONS.some((x) => x.id === id) || (id === "getapp" && !isWeb) || !prototypeFits(sectionInfo(id).prototype)) { home(view); return; }  // ("Get the app" is the web app's)
   const { body } = sectionPage(view, id, { about: ABOUTS[id] });
-  const cleanups = (await BUILD[id](body)) || [];
+  const cleanups = (await BUILD[id](body, query)) || [];
   revealFind(view, show);
   return () => cleanups.forEach((f) => f());
 }
@@ -106,6 +108,7 @@ function home(view) {
         return { text: "Your computer writes the transcripts" };
       },
       voices: async () => voiceSummary(s, { waiting: waitingForComputer(await api("/vocab"), cardLanguage, s).count }),
+      reviews: () => readingShareSummary(),
       controller: () => controllerSummary(),
       look: () => [{ text: isWeb ? THEME_LINE.dark : THEME_LINE[s.theme] || THEME_LINE.system }, { text: gameOn() ? "Game features on" : "Game features off" }],
       account: () => {
@@ -130,9 +133,9 @@ function home(view) {
 
 // ---------- the sections ----------
 
-const BUILD = { getapp, languages, dli: dliSection, words, listening, voices, look, controller: controllerSection, account, apps, data, about: aboutSection, contact };
+const BUILD = { getapp, languages, dli: dliSection, words, listening, voices, reviews: readingShareCard, look, controller: controllerSection, account, apps, data, about: aboutSection, contact };
 
-// Contact: email SGT Gilkey a problem or a question (components/contact.js), with this version and device
+// Contact: email the developer a problem, a question or an idea (components/contact.js), with this version and device
 async function contact(body) {
   const { APP_VERSION } = await import("../version.js");
   body.append(contactCard({ version: APP_VERSION, device: isIOS ? "iPhone" : isWeb ? "the web app" : "Android" }));
@@ -183,9 +186,9 @@ function languages(body) {
   return [() => watch.disconnect()];
 }
 
-function words(body) {
+function words(body, query) {
   body.append(h(`<section class="card" id="definer"></section>`));
-  return [aiSetup(body.querySelector("#definer"), { transport }), freeHelpersCard(body)];
+  return [aiSetup(body.querySelector("#definer"), { transport, ask: (query && query.get("provider")) || "" }), freeHelpersCard(body), callKeyCard(body)];
 }
 
 function listening(body) {
@@ -398,7 +401,10 @@ function data(body) {
     list: () => read("licenses/index.json", "json"),
     text: (file) => read(`licenses/${encodeURIComponent(file)}`, "text"),
   }));
-  resetSection($("#reset-app"), parkAll);
+  resetSection($("#reset-app"), async () => {
+    await parkAll();
+    await forgetSignIn();
+  });
   import("../version.js").then(({ APP_VERSION }) => { $("#app-version").textContent = `Version ${APP_VERSION}`; }).catch(() => {});
   // The owner's private test switch (components/dictation.js): the version, or the About heading in the web app.
   prototypeTaps(isWeb ? body.querySelector('[data-find~="about"] h2') : $("#app-version"), toast); // (the owner's secret switch for prototype mode: prototype.js)

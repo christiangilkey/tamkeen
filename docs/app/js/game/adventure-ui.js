@@ -20,10 +20,12 @@ import * as AR from "./advareas.js";
 import { recordRun as bookRun } from "./advbook.js";
 import { pondOpen } from "./fishing.js";
 import * as L from "./advlore.js";
-import { relicById } from "./advitems.js";
+import { relicById, iconOf } from "./advitems.js";
 import { itemCard, itemPic } from "./advbook-ui.js";
 import { SECRET_LINES } from "./advsecrets.js";
 import * as CHUI from "./advchests-ui.js";
+import * as P from "./advprogress.js";
+import { progressPop } from "./advprogress-ui.js";
 import { openBag } from "./advbag-ui.js";
 import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
@@ -60,6 +62,13 @@ const STYLE = `
 .adv-relic { position: absolute; right: 6px; top: 0; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border-radius: 14px;
   border: 0; background: #f9c22b; color: #2e222f; font-weight: 700; font-size: var(--fs-14, 14px); }
 .adv-relic.wait { background: #625565; color: #c7dcd0; }
+/* (prototype adv_jump) the jump button: by the right thumb, over the relic's; 48 px square, a plain solid face */
+.adv-jump { position: absolute; right: 6px; top: 0; z-index: 3; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border-radius: 16px;
+  border: 0; background: #8fd3ff; color: #2e222f; font-weight: 700; font-size: var(--fs-12, 12px); touch-action: manipulation; }
+.adv-jump:hover:not(:disabled) { background: #8fd3ff; } /* (a touch leaves the button "hovered": the app's grey hover face must not stay on it) */
+.adv-jump.wait, .adv-jump.wait:hover:not(:disabled) { background: #625565; color: #c7dcd0; }
+.adv-jump:active { transform: translateY(2px); }
+.adv-jump-n { position: absolute; right: 5px; bottom: 3px; line-height: 1; }
 .adv-say { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); z-index: 3; padding: 4px 12px; border-radius: 12px;
   background: rgba(46, 34, 47, .88); color: #fff; font-size: var(--fs-14, 14px); pointer-events: none;
   width: max-content; max-width: calc(100% - 24px); text-align: center; } /* (a long line wraps inside the arena, never off its sides) */
@@ -80,6 +89,31 @@ const STYLE = `
 .adv-foot { width: 100%; }
 .adv-foot:empty { display: none; }
 @media (min-width: 900px) { .live-wrap.rp-on > .lb { height: 100%; } }
+/* prototype adv_cards: a move opens one of the player's own cards (the owner, 2026-12-18). The game is always the
+   split view: on a phone the arena a little smaller over big move buttons, the card taking the buttons' place (1A); on
+   a computer the game on the left half, the moves and the cards on the right (2A). The run's line sits under the arena,
+   not over it; the streak and the spot checks' luck aren't part of a fight. */
+.live-wrap.adv-cards .lb-combo, .live-wrap.adv-cards .rp-calls, .live-wrap.adv-fight .rp-bar,
+.live-wrap.adv-cards .rv-docked .rv-streak, .live-wrap.adv-cards .rv-docked .rv-boost, .live-wrap.adv-cards .rv-docked .rv-speedline { display: none !important; } /* (no streaks in card fights: the owner, 2026-12-18) */
+.live-wrap.adv-cards .adv-foot { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.live-wrap.adv-cards .adv-hud { position: static; max-width: 100%; padding: 0 4px; background: none; border-radius: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 12px; row-gap: 0; }
+.live-wrap.adv-cards .adv-hud .adv-way { color: #f1cf7b; white-space: nowrap; }
+.live-wrap.adv-cards:not(.rp-on) > .lb > .lb-side { flex: 1 1 0; min-height: 0; justify-content: center; }
+.live-wrap.adv-cards:not(.rp-on) > .lb > .lb-stage { flex: 1 1 0; min-height: 0; }
+.live-wrap.adv-cards .lb-moves { flex: 1 1 auto; max-height: 340px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(60px, 1fr); }
+.live-wrap.adv-cards .lb-move { min-height: 0; height: 100%; }
+@media (min-width: 900px) {
+  .live-wrap.adv-cards:not(.rp-on) > .lb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: stretch; column-gap: var(--s-16); row-gap: var(--s-8); width: 100%; max-width: none; }
+  .live-wrap.adv-cards:not(.rp-on) > .lb > .lb-top { grid-column: 1; grid-row: 1; justify-self: center; max-width: 760px; }
+  .live-wrap.adv-cards:not(.rp-on) > .lb > .lb-stage { grid-column: 1; grid-row: 2; }
+  .live-wrap.adv-cards:not(.rp-on) > .lb > .adv-foot { grid-column: 1; grid-row: 3; }
+  .live-wrap.adv-cards:not(.rp-on) > .lb > .lb-side { grid-column: 2; grid-row: 1 / -1; align-self: center; height: min(100%, 520px); }
+  .live-wrap.adv-cards .lb-moves { max-height: none; }
+  .live-wrap.adv-cards.rp-on > .lb { order: 1; }
+  .live-wrap.adv-cards.rp-on > .rp-dock { order: 2; }
+}
 .adv-end-list { display: flex; flex-wrap: wrap; gap: 4px 8px; justify-content: center; }
 .adv-end-list span { padding: 2px 8px; border-radius: 10px; background: rgba(199, 220, 208, .12); }
 .adv-ico { width: 16px; height: 16px; image-rendering: pixelated; vertical-align: -3px; }
@@ -109,7 +143,7 @@ function itemIcon(id, big = false) {
   const img = h(`<img class="adv-ico${big ? " big" : ""}" alt="" width="${px}" height="${px}">`);
   if (!big) { img.alt = name; img.title = name; } // (the big one sits beside its name: no second reading)
   img.addEventListener("error", () => (big ? img.remove() : img.replaceWith(document.createTextNode(name))), { once: true });
-  img.src = `game-art/adventure/items/${id}${big ? "_big" : ""}.png`;
+  img.src = `game-art/adventure/items/${iconOf(id)}${big ? "_big" : ""}.png`; // (its own picture, or the one standing in until it is drawn)
   return img;
 }
 
@@ -239,6 +273,7 @@ export async function chooseDoor(vocab, run) { // (exported for the phone checks
 export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0, run = null, sealed = null, roads = null }) {
   let a = null;
   let hud = null, recorded = false;
+  let pictures = null; // (the arena's Adventure drawer once the screen has made it: the progress pop-up asks it where the creature is, prototype adv_progress)
   // what the run did, for the village's Muffles to talk about (advlore.js flags, game save `advFlags`)
   const flag = (event, id) => { const fl = L.flagsFor(event, id); if (!fl.length) return; const game = getGame(); for (const f of fl) L.setFlag(game, f); saveGame(); };
   const onEvents = (events) => {
@@ -255,10 +290,11 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     get battle() { return a; },
     start({ ask = null } = {}) {
       a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
-        breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus") });
+        breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
+        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground") });
       flag("enter", area);
       const inst = a.inst;
-      setTimeout(() => { hud = makeHud(a); }, 0); // (once the screen is in the page)
+      setTimeout(() => { hud = makeHud(a, () => pictures); }, 0); // (once the screen is in the page)
       return {
         raid: true, adventure: true, mode: "adventure", get hints() { return inst.hints; }, get aiming() { return inst.aiming; }, get quiz() { return inst.quiz; },
         get over() { return a.over; }, get won() { return a.won; }, get mine() { return inst.mine; }, get theirs() { return inst.theirs; },
@@ -289,7 +325,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     through: () => { record(); return !!(run && run.stage === "area" && wentBy); },
     /** The end card's first button: on to the doors while the run goes on, else a new run. */
     againLabel: () => (run && run.stage === "doors" ? t("On to the doors") : run && run.stage === "area" ? (wentBy === "road" ? t("Through the door") : t("Through the sealed door")) : t("New run")),
-    drawer: (opts) => advDrawer({ ...opts, foes: a ? AB.foeKinds(a) : null }),
+    drawer: (opts) => (pictures = advDrawer({ ...opts, foes: a ? AB.foeKinds(a) : null, spot: feature("adv_progress") })),
   };
   function record() {
     if (recorded || !a) return;
@@ -338,6 +374,11 @@ function summary(a, lines) {
   facts.textContent = t("{0} real cards answered · {1} foes beaten · {2} loose letters left", r.cards,
     Object.entries(r.beaten).reduce((s, [, n]) => s + n, 0), r.letters);
   lines.append(facts);
+  if (a.cardMode) { // (prototype adv_cards)
+    const f = document.createElement("div");
+    f.textContent = t("{0} cards answered in fights", r.fightCards || 0);
+    lines.append(f);
+  }
   const ids = Object.keys(r.items);
   if (ids.length) {
     const list = h(`<div class="adv-end-list"></div>`);
@@ -363,20 +404,53 @@ export function pressNow(el, fn) {
   el.addEventListener("click", () => { if (performance.now() - pressedAt > 700) fn(); });
 }
 
-function makeHud(a) {
+function makeHud(a, pictures = () => null) {
   const wrap = document.querySelector(".live-wrap");
   const arena = wrap && wrap.querySelector(".lb-arena");
   if (!arena) return null;
   addStyle();
   arena.classList.add("adv-on");
-  const line = h(`<div class="adv-hud" dir="auto" aria-live="polite"><span class="adv-pair"><span class="adv-i adv-fogi" aria-hidden="true"></span><span class="adv-fog"></span></span> · <span class="adv-pair"><span class="adv-i adv-lettersi" aria-hidden="true"></span><span class="adv-letters"></span></span><span class="adv-items"></span></div>`);
+  const CARDS = !!a.cardMode; // (prototype adv_cards: a move opens a card; the split view; the line under the arena)
+  wrap.classList.toggle("adv-cards", CARDS);
+  // While a fight's card is open the battle's own keys (window) don't hear the keyboard: the card's keys and typing
+  // reach the card first, then stop here (the hint key would look for a question that isn't there; WASD would be eaten).
+  const keepKeys = (e) => { if (wrap.classList.contains("adv-fight")) e.stopPropagation(); };
+  if (CARDS) document.addEventListener("keydown", keepKeys);
+  const line = h(`<div class="adv-hud" dir="auto" aria-live="polite"><span class="adv-pair"><span class="adv-i adv-fogi" aria-hidden="true"></span><span class="adv-fog"></span></span> · <span class="adv-pair"><span class="adv-i adv-lettersi" aria-hidden="true"></span><span class="adv-letters"></span></span><span class="adv-way" hidden></span><span class="adv-items"></span></div>`);
   const btn = h(`<button type="button" class="adv-act" hidden></button>`);
   const say = h(`<div class="adv-say" dir="auto" hidden></div>`);
   const relic = h(`<button type="button" class="adv-relic" hidden><span class="adv-relic-ico"></span><span class="adv-relic-txt"></span></button>`); // (the run's relic: use it, then it waits)
   // (both act as the finger touches them, not as it lifts: in a busy fight a button can move or blink between the two,
   // and the tap was lost or walked the creature off, the owner, v0.94.0; a key or a click without a touch still works)
   pressNow(relic, () => { if (!a.over && !dock) events(AB.useRelic(a)); });
-  arena.append(line, btn, say, relic);
+  // (prototype adv_jump: the jump. Its button acts as the finger touches it, as the others; Space on a keyboard; the
+  // right trigger on a controller, read as the picture is painted. The engine says when a jump may begin.)
+  const JUMPS = !!a.jumpOn;
+  const jumpBtn = h(`<button type="button" class="adv-jump" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19C5.5 9 9 5.5 12 5.5S18.5 9 20 19"/><path d="M15.8 15.6 20 19l1.6-5"/></svg><span class="adv-jump-n"></span></button>`);
+  jumpBtn.setAttribute("aria-label", t("Jump"));
+  const doJump = () => { if (JUMPS && !stopped && !dock && !a.over) AB.input(a, { jump: true, jumpHold: true }); };
+  // (kept down, it drifts with the Thistledown cloak: the engine is told when the finger, the key or the trigger lets go)
+  const letGo = () => { if (JUMPS && !stopped) AB.input(a, { jumpHold: false }); };
+  pressNow(jumpBtn, doJump);
+  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) jumpBtn.addEventListener(ev, letGo);
+  const jumpKeyUp = (e) => { if (e.code === "Space") letGo(); };
+  if (JUMPS) { window.addEventListener("keyup", jumpKeyUp); window.addEventListener("blur", letGo); }
+  const jumpKey = (e) => {
+    if (e.code !== "Space" || e.repeat || stopped || dock || a.inst.aiming || document.querySelector(".modal-back")) return;
+    if (e.target && e.target.closest && e.target.closest("button, input, textarea, select, [contenteditable]")) return; // (Space presses a focused button, types in a box)
+    e.preventDefault();
+    doJump();
+  };
+  if (JUMPS) window.addEventListener("keydown", jumpKey);
+  let padDown = false;
+  const padJump = () => {
+    let down = false;
+    try { for (const p of (navigator.getGamepads ? navigator.getGamepads() : [])) if (p && p.buttons[7] && p.buttons[7].pressed) down = true; } catch { /* no controllers here */ }
+    if (down && !padDown) doJump();
+    if (!down && padDown) letGo();
+    padDown = down;
+  };
+  arena.append(...(CARDS ? [] : [line]), btn, say, relic, ...(JUMPS ? [jumpBtn] : []));
   const hints = arena.querySelector(".lb-hints"); // (the hint cards' chip rides in the line, at its start: see STYLE)
   if (hints) line.prepend(hints);
   // (prototype adv_bag: a tap on the line, not on the hint chip, opens every item carried; the battle holds still)
@@ -400,18 +474,44 @@ function makeHud(a) {
   }
   const foot = h(`<div class="adv-foot"></div>`); // (the cards' line, under the arena while they're open)
   arena.closest(".lb").append(foot);
+  if (CARDS) { // (under the arena, so nothing covers the fight; the line's gaps stand between its parts, not dots)
+    for (const n of [...line.childNodes]) if (n.nodeType === 3) n.remove();
+    foot.append(line);
+  }
   const canvas = arena.querySelector("canvas");
+  // Prototype adv_progress (the owner, 2026-12-23): while real cards are open for a thing, a pop-up over the arena says
+  // what they are going to and how many more it takes, a pip filling with each answer (advprogress.js, advprogress-ui.js).
+  const prog = feature("adv_progress") ? progressPop({ arena, canvas, wrap }) : null;
+  /** The pop-up follows the task (advprogress.js taskOf) and keeps clear of the creature, the thing and the foe fought. */
+  function progress(v) {
+    if (!prog) return;
+    prog.show(P.taskOf(a));
+    if (!prog.side()) return; // (nothing open)
+    const draw = pictures();
+    const adv = v.adv, foe = adv.engaged != null ? (adv.foes || []).find((f) => f.id === adv.engaged) : null;
+    const spot = (p, soft = false) => { const s = p && draw && canvas ? draw.at(p.x, p.y) : null; return s ? { y: s.y * canvas.offsetHeight, soft, k: s.k } : null; };
+    const spots = [spot(v.me && !v.me.fainted ? v.me : null), spot(adv.seal), spot(foe, true)].filter(Boolean); // (the foe only decides when the other two leave both sides free)
+    // (the run's own buttons lie at the picture's foot while no cards are docked: the use button, the relic's, the
+    // jump's (prototype adv_jump). In the moment before the cards come up and the moment after they close, it lies
+    // over them all, never on them; `hold`: that first moment doesn't choose its side, the picture with the cards up does.)
+    const bottom = canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
+    const tops = dock ? [] : [btn, relic, jumpBtn].filter((b) => !b.hidden && b.offsetHeight > 0).map((b) => b.offsetTop); // (with the cards up, this very paint hides them)
+    const foot = Math.max(CARDS ? 0 : line.offsetHeight + 6, tops.length ? bottom - Math.min(...tops) + 2 : 0);
+    prog.place(spots, { foot, scale: spots.length ? spots[0].k * canvas.offsetWidth : 1, hold: tops.length > 0 && !!a.seal });
+  }
   /** The line and the button sit at the foot of the arena's picture (the arena box can be taller than the picture). */
   function place() {
     const bottom = canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
-    const top = Math.max(0, bottom - line.offsetHeight - 6);
-    line.style.top = `${top}px`;
+    const top = Math.max(0, bottom - (CARDS ? 0 : line.offsetHeight) - 6);
+    if (!CARDS) line.style.top = `${top}px`;
     relic.style.top = `${Math.max(0, top - relic.offsetHeight - 8)}px`;
     const over = relic.hidden ? top : top - relic.offsetHeight - 8; // (with the relic up, the button goes over it: neither covers the other)
+    if (JUMPS) jumpBtn.style.top = `${Math.max(0, over - jumpBtn.offsetHeight - 8)}px`; // (the jump: in the right corner, over the relic's)
     btn.style.top = `${Math.max(0, over - btn.offsetHeight - 8)}px`;
     say.style.top = say.classList.contains("near") && !say.hidden && !btn.hidden ? `${Math.max(0, btn.offsetTop - say.offsetHeight - 8)}px` : ""; // (a "more letters" line: just above the button)
+    if (prog && prog.side() === "top" && !say.style.top) say.style.top = `${prog.box().bottom + 4}px`; // (the progress pop-up along the top: lines come under it)
   }
-  let shown = "", near = null, dock = null, sayTimer = 0, stopped = false;
+  let shown = "", near = null, dock = null, sayTimer = 0, stopped = false, opening = false, shownAt = 0;
   /** A found item's card for a moment (advbook-ui.js: its name, tier, what it does, its lore line). */
   const showCard = (id) => {
     const c = itemCard(id, { fresh: true });
@@ -423,7 +523,7 @@ function makeHud(a) {
 
   pressNow(btn, () => use());
   async function use() {
-    if (!near || dock || a.over) return;
+    if (!near || dock || opening || a.over) return;
     if (near.kind === "pick") { const id = near.thing; AB.holdOffer(a, id); CHUI.offerSheet(near.chest, near.choices, (it) => events(AB.pickOffer(a, id, it)), () => events(AB.closeOffer(a))); return; } // (advchests-ui.js; the shield is up while it's open)
     if (near.kind === "use") { events(AB.usePlace(a, near.thing)); return; } // (a brazier, a Fog altar: the engine's effects)
     if (near.kind === "walkon") { events(AB.walkOn(a)); return; } // (past the sealed door, on to the doors)
@@ -449,7 +549,7 @@ function makeHud(a) {
       return { text };
     };
     dock = await dockReview({
-      wrap, foot, kind: "adventure",
+      wrap, foot, kind: "adventure", evenLuck: CARDS, // (prototype adv_cards: in Adventure both answers roll the same)
       turn: () => "",
       act: async (ans) => tell(ans),
       again: async (ans) => tell({ ...ans, again: true }),
@@ -463,10 +563,44 @@ function makeHud(a) {
     if (doing) doing.textContent = kind === "waystone" ? t("Waystone: {0} of {1} cards", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) : CHUI.progress(kind, null, a.seal ? a.seal.need : 1);
   }
 
+  /** Prototype adv_cards: a move was pressed and the world stands still (advbattle.js cardAnswer): one of the player's
+   *  own cards, due ones first, practice when none are; any answer fires the move the same, and the card closes. */
+  async function fightCard() {
+    if (dock || opening || stopped || a.over) return;
+    opening = true;
+    wrap.classList.add("adv-fight");
+    const fight = (ans) => {
+      const ev = AB.cardAnswer(a, { remembered: !!ans.remembered, ms: performance.now() - shownAt });
+      events(ev);
+      if (ev.some((e) => e.kind === "card-answer")) setTimeout(() => { if (dock) dock.close(); }, 0);
+      return { text: "" };
+    };
+    let d = null;
+    try {
+      const { dockReview } = await import("./reviewplay.js");
+      d = await dockReview({
+        wrap, foot, kind: "adventure",
+        evenLuck: true, // (both answers roll the same: game/loot.js LUCK)
+        turn: () => { shownAt = performance.now(); return ""; },
+        act: async (ans) => fight(ans),
+        again: async (ans) => fight(ans),
+        practiceAct: async (p) => fight({ remembered: !!(p && p.right) }),
+        ended: () => { dock = null; wrap.classList.remove("adv-fight"); if (a.inst.quiz && a.inst.quiz.card) events(AB.cardCancel(a)); },
+      });
+    } catch { d = null; }
+    opening = false;
+    if (stopped) { if (d) d.close(); return; }
+    dock = d;
+    if (!dock) { wrap.classList.remove("adv-fight"); events(AB.cardCancel(a)); toast(t("Your words couldn't be loaded. Try again in a moment.")); }
+  }
+
   function events(list) {
     for (const e of list || []) {
       switch (e.kind) {
+        case "card-open": fightCard(); break;
         case "letters": sfx("tick"); break;
+        case "jump-back": speak(t("Too far to jump."), 1400); break; // (prototype adv_jump: no footing there, it turns back)
+        case "jump-dodge": speak(t("Jumped over it!"), 900); break; // (a low attack passed under it)
         case "item": { const it = A.itemById(e.item); if (it) showCard(e.item); sfx("lucky"); break; }
         case "relic": showCard(e.item); sfx("lucky"); break; // (a relic taken: its card, as an item's)
         case "satchel": sfx("surprise"); break;
@@ -504,24 +638,37 @@ function makeHud(a) {
 
   function paint(v) {
     if (stopped || !v.adv) return;
+    progress(v);
     place();
     const adv = v.adv;
+    if (JUMPS && adv.jump) { // (prototype adv_jump: shown while nothing covers the arena; grey while no jump can begin; the jumps left, with a Skipping stone)
+      padJump();
+      jumpBtn.hidden = !!dock;
+      jumpBtn.classList.toggle("wait", !adv.jump.can);
+      const left = adv.jump.of > 1 ? String(Math.max(0, adv.jump.of - adv.jump.n)) : "";
+      const n = jumpBtn.querySelector(".adv-jump-n");
+      if (n.textContent !== left) n.textContent = left;
+    }
     carried = { items: adv.items, relic: adv.relic || null }; // (what the bag shows when the line is tapped)
     const items = Object.values(adv.items).reduce((s, n) => s + n, 0);
     const wait = Math.ceil(adv.relicWait || 0);
-    const key = `${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${adv.near ? adv.near.thing + ":" + adv.near.can + ":" + adv.near.cards + ":" + adv.near.letters : ""}|${!!dock}|${adv.relic}|${wait}`;
+    const way = CARDS ? (adv.things || []).find((x) => x.kind === "waystone") : null;
+    const key = `${way ? way.got + "/" + way.need + (way.awake ? "!" : "") : ""}|${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${adv.near ? adv.near.thing + ":" + adv.near.can + ":" + adv.near.cards + ":" + adv.near.letters : ""}|${!!dock}|${adv.relic}|${wait}`;
     if (key === shown) return;
     shown = key;
     line.querySelector(".adv-fog").textContent = t("{0} · foe level {1}", t(adv.label), adv.level);
     line.querySelector(".adv-fogi").style.backgroundPosition = `${-12 * Math.max(0, A.FOG_LABELS.indexOf(adv.label))}px 0`; // (the fog clock's face for this step)
     line.querySelector(".adv-letters").textContent = t("{0} loose letters", adv.letters);
+    const wayEl = line.querySelector(".adv-way");
+    wayEl.hidden = !way;
+    if (way) wayEl.textContent = way.awake ? t("The Waystone is awake.") : t("Waystone {0}/{1}", way.got, way.need);
     const bagEl = line.querySelector(".adv-items"); // the run's items as their icons (a count by each one held twice or more)
     bagEl.replaceChildren();
     if (items) {
       const bag = h(`<span class="adv-bag"></span>`);
       bag.setAttribute("aria-label", items === 1 ? t("1 item") : t("{0} items", items));
       for (const [id, n] of Object.entries(adv.items)) { bag.append(itemIcon(id)); if (n > 1) { const c = document.createElement("small"); c.textContent = `×${n}`; bag.append(c); } }
-      bagEl.append(" · ", bag);
+      bagEl.append(...(CARDS ? [] : [" · "]), bag);
     }
     const rl = adv.relic ? relicById(adv.relic) : null;
     relic.hidden = !rl || !!dock;
@@ -548,6 +695,6 @@ function makeHud(a) {
   if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; clearTimeout(sayTimer); if (dock) dock.close(); if (bag) bag.close(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }

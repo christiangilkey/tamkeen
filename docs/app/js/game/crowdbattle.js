@@ -26,7 +26,7 @@ import * as battlemap from "./battlemap.js";
 import { BOSSES, matchup } from "./data.js";
 import { RAID_TIME_S, RAID_BOSSES, WARN_S, PATTERN_WARN_S, PATTERN_STEP_S, TRAIL_STEP_S, HALF_REACH, SPIRAL_R0, SPIRAL_MAX, bossDamage, bossGap, bossMove, dropped, nextBossMove, raidBoss, rejoined,
   raidBossName, ZONE_HIT, MEANING_EVERY_S, MEANING_S, PATCH_AWAY, PATCH_R, SHIELD_AT, STONES, STONE_AWAY, STONE_R, STONE_RETRY_S, STUN_S, STUN_EXTRA, FOG_HIT, patchLabels, LOST_WORDS } from "./raid.js";
-import { MOODS, RAID_EXTRA, TRICK, TRICKS, isLook, isMood, isTrick, lookFor, moodFor } from "./raidvariants.js";
+import { MOODS, RAID_EXTRA, TRICK, TRICKS, isMood, isTrick, isVersion, lookFor, moodFor } from "./raidvariants.js";
 
 export const LAG_S = 0.5;           // a player on another device: a little longer to answer (their verdict travels)
 export const SHOW_S = 0.5;          // a landed zone stays on screen this long
@@ -50,19 +50,21 @@ const farQuestion = () => ({ uid: null, prompt: "", sentence: "", options: ["", 
  *   players  [{id, username, team (battle.fighters), cards, v2, auto}] in joining order (auto: played by the computer,
  *            for tests and trials; its questions still open)
  *   map      the arena (a larger map: battlemap.generateMap with its default size); boss: a raid.js RAID_BOSSES id
+ *   look     the version the boss comes in (raid.js raidVersion, the one the preview showed)
  *   me       the player on this device (their own words: `ask`); the others' questions wait for a verdict
  */
 export function newCrowdBattle({ players = [], map = null, seed = 1, boss = "forgetting", me = null, ask = null, rand = Math.random, v2 = false,
   ground = battlemap, timeLimit = RAID_TIME_S, dodges = false, zoneHit = ZONE_HIT, autoAnswer = null, mode = "raid", lang = null, variants = false,
-  focus = false } = {}) {
+  look: given = null, focus = false } = {}) {
   const arena = map || ground.generateMap(seed >>> 0);
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
   const master = raidBoss(RAID_BOSSES[boss] ? boss : "forgetting", players.map((p) => ({ cards: p.cards })));
   const width = arena.width || arena.cols * LB.TILE, height = arena.height || arena.rows * LB.TILE;
   const mid = ground.safeSpotNear ? ground.safeSpotNear(shared, width / 2, height / 2, { type: master.type, species: null }) : null;
   Object.assign(master, { x: mid ? mid.x : width / 2, y: mid ? mid.y : height / 2, face: -1, act: null, path: null, replan: 0, target: null });
-  // (prototype "raid_variants": this raid's mood and colour version, from the seed, so every device has the same)
-  const mood = variants ? moodFor(seed) : null, look = variants ? lookFor(master.id, seed) : "base";
+  // (this raid's mood, from the seed, so every device has the same, and the version its players were shown; a raid
+  // given none takes one from the seed, never the normal boss. Adventure's guardians ask for neither)
+  const mood = variants ? moodFor(seed) : null, look = isVersion(master.id, given) ? given : variants ? lookFor(master.id, seed) : "base";
   if (mood && MOODS[mood].hp) { master.max = Math.max(1, Math.round(master.max * MOODS[mood].hp)); master.hp = master.max; }
   const b = {
     mode, map: shared, width, height, rand, ground, time: 0, timeLimit, over: false, won: null, me, dodges, zoneHit, autoAnswer, fired: [],
@@ -892,7 +894,7 @@ export function applySnapshot(b, s, myId = b.me) {
   if (finite(s.stunUntil)) b.stunUntil = s.stunUntil;
   b.shieldDone = s.shieldDone === true;
   if ("mood" in s) b.mood = isMood(s.mood) ? s.mood : null; // (the host's: raid_variants)
-  if (isLook(b.boss.id, s.look)) b.look = s.look;
+  if (isVersion(b.boss.id, s.look)) b.look = s.look; // (a host on an older app may send "base": ours stays)
   if (isObj(s.shield) && Array.isArray(s.shield.stones)) {
     const kind = isTrick(s.shield.kind) ? s.shield.kind : "stones";
     const stones = s.shield.stones.slice(0, STONES).filter((x) => isObj(x) && finite(x.x) && finite(x.y))

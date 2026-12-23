@@ -11,8 +11,8 @@
 //
 // On a phone (the owner's 3B, 19B, 20A, 21A) a double-tap zooms the block of text there to the screen's width, and a
 // double-tap again or the floating "Whole page" button goes back. While the whole page shows, a tap on a word opens
-// its popup about a third of a second later (it might be the start of a double-tap); zoomed in, at once. Pinching
-// works as on any page. Tablets and computers keep their taps as they were.
+// its popup about a third of a second later (it might be the start of a double-tap); zoomed in, at once. Two fingers
+// zoom the pages on any touch screen (the app itself doesn't zoom: nozoom.js). Tablets and computers keep their taps as they were.
 //
 // The places to answer can be changed by hand (the owner's 7A, 23B, 24A, 25B): in editing (edit(true)) each shows an
 // × to take it off (at once, with Undo) and a corner to size it, and is dragged to move it; add() puts a new one,
@@ -25,7 +25,7 @@
 import { toast } from "../app.js";
 import { t } from "../i18n.js";
 import { icon } from "../icons.js";
-import { blockAt, dirOf, fieldsOf, fitLine, isWordy, linePitch, moveField, newField, nextFieldId, zoomFor } from "../pagelayout.js";
+import { blockAt, dirOf, fieldsOf, fitLine, isWordy, linePitch, moveField, newField, nextFieldId, pinchZoom, zoomFor } from "../pagelayout.js";
 
 const TAP_WAIT = 330; // ms: a word's popup on the whole page waits this long for a second tap
 
@@ -336,6 +336,26 @@ export function pageView(host, all, { lang = "", answers = {}, onAnswer = () => 
     const at = pointAt(w.left + w.width / 2, mid);
     if (at) zoomTo(1, at.i, at.fx, at.fy, w.left + w.width / 2, mid); else zoomTo(1, 0, 0, 0, 0, 0);
   };
+
+  // Two fingers zoom the pages, up to 5 times, around the point between them (the app itself never zooms).
+  let pinch = null; // {d, z, i, fx, fy, frame}
+  const spread = (ts) => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY);
+  const between = (ts) => [(ts[0].clientX + ts[1].clientX) / 2, (ts[0].clientY + ts[1].clientY) / 2];
+  wrap.addEventListener("touchstart", (e) => {
+    if (editing || e.touches.length !== 2) { pinch = null; return; }
+    const at = pointAt(...between(e.touches));
+    if (last) { clearTimeout(last.timer); last = null; }
+    pinch = at ? { d: Math.max(1, spread(e.touches)), z: zoom, ...at, frame: 0 } : null;
+  }, { passive: true });
+  wrap.addEventListener("touchmove", (e) => {
+    if (!pinch || e.touches.length !== 2) return;
+    if (e.cancelable) e.preventDefault();
+    const z = pinchZoom(pinch.z, spread(e.touches) / pinch.d);
+    const [x, y] = between(e.touches);
+    cancelAnimationFrame(pinch.frame);
+    const p = pinch;
+    p.frame = requestAnimationFrame(() => zoomTo(z, p.i, p.fx, p.fy, x, y));
+  }, { passive: false });
 
   const phone = isPhone();
   let last = null; // the tap before: {at, x, y, timer, el}

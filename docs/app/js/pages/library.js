@@ -12,7 +12,8 @@ import { NETFLIX_FEED, extensionLink, isNetflix, unavailableText } from "../netf
 import { pausedServices, soonTag, streamingPaused } from "../streaming.js";
 import { isYouTube, loadFollows, unfollowChannel, videoId as youTubeId } from "../youtube.js";
 import { feature } from "../prototype.js";
-import { readyToTranscribe } from "../components/modeloffer.js";
+import { ownCaptionsOnly } from "../ytblocked.js";
+import { canWriteHere, readyToTranscribe } from "../components/modeloffer.js";
 import { clock, scrollPreviews, startAt } from "../ytpreview.js";
 import { STATES, addedAt, arrange, changedCount, cleanChoice, stateOf } from "../libsort.js";
 import { channelAddress, followedChannels, smallImage } from "../ytfollow.js";
@@ -76,11 +77,9 @@ export function waitingForComputerNotice() {
   box.body.append(h(`<div class="stack">
     <p>These episodes are queued for the Tamkeen desktop app. It writes their transcripts the next time it syncs with this
       device (signed in to the same Google account on both).</p>
-    <p>No computer? An online service can write them here instead, for a few cents an hour of audio:
-      <strong>Settings → Listening &amp; transcripts</strong>.</p>
-    <div class="row"><a class="btn" href="#/settings?s=listening">Open Settings</a><button type="button" class="primary">OK</button></div></div>`));
+    <p>No computer? Press <strong>Write it here</strong> next to an episode, and Tamkeen writes it on this device, free.</p>
+    <div class="row"><button type="button" class="primary">OK</button></div></div>`));
   box.body.querySelector("button").onclick = box.close;
-  box.body.querySelector("a").onclick = () => box.close();
   return true;
 }
 
@@ -206,15 +205,15 @@ function keyNote(kind) {
   if (device) {
     return h(`<aside class="key-note" role="note">
     <span class="kn-ico" aria-hidden="true">${icon("lock", 18)}</span>
-    <span class="kn-text"><strong>Transcripts need a listening model or a key</strong>
-      <span>These come with no words to read, so they are written down from the sound: by Tamkeen's own listening model on this device (a download, no key, the sound stays here), or by a speech-to-text service with your own key.</span></span>
+    <span class="kn-text"><strong>Tamkeen can write down what is said</strong>
+      <span>These come with no words to read. Press Transcribe and Tamkeen writes them on this device, free, after one download. Your computer or an online service can do it instead.</span></span>
     <a class="kn-go" href="${settingsHref("listening", "localstt")}">Set it up</a>
   </aside>`);
   }
   return h(`<aside class="key-note" role="note">
     <span class="kn-ico" aria-hidden="true">${icon("lock", 18)}</span>
     <span class="kn-text"><strong>Transcripts need a transcription key</strong>
-      <span>These come with no words to read, so a speech-to-text service writes them down from the sound, with your own key (Groq has a free allowance). The Tamkeen app on a computer can write them for free instead.</span></span>
+      <span>These come with no words to read, so a speech-to-text service writes them down from the sound, with your own key. The Tamkeen app on a computer can write them for free instead.</span></span>
     <a class="kn-go" href="${settingsHref("listening", "sttkey")}">Add a key</a>
   </aside>`);
 }
@@ -265,7 +264,7 @@ const localIcon = (url, size) => icon(url === PAGES_FEED ? "page" : url === BOOK
 export function statusInfo(ep) {
   const p = Math.round(ep.progress || 0);
   switch (ep.status) {
-    case "queued": return { cls: "queued", label: "Queued" };
+    case "queued": return { cls: "queued", label: ep.for_computer ? "Waiting for your computer" : "Queued" };
     case "downloading": return { cls: "active", label: `Downloading ${p}%`, bar: p };
     case "transcribing": {
       // The computer's own model scans the recording for speech before it writes (jobs._process sends
@@ -365,6 +364,11 @@ export async function render(view, { feedId: routeFeed, query }) {
             ${phone ? `<button type="button" id="refresh" class="ghost icon" title="Check for new episodes and sync with Google Drive" aria-label="Refresh and sync">${icon("refresh", 20)}</button>` : ""}
           </div>
         </div>
+        <form class="yt-link" id="yt-link" hidden novalidate>
+          <input type="url" id="yt-link-in" placeholder="Paste a YouTube link" aria-label="Paste a YouTube link" autocomplete="off" spellcheck="false" dir="ltr" enterkeyhint="go">
+          <button type="submit" id="yt-link-go">Open</button>
+          <p class="yt-link-bad" id="yt-link-bad" role="alert" hidden></p>
+        </form>
         ${phone ? `<div class="feed-list sub-list" id="podcast-list" hidden></div>` : ""}
         <div class="lib-courses" id="lib-courses" hidden>
           <label class="course-variety" id="course-variety" hidden>
@@ -414,7 +418,35 @@ export async function render(view, { feedId: routeFeed, query }) {
   const stopSection = watchSection(() => kind, () => kind !== "home" && root.isConnected && Date.now() - touchedAt < 120000);
   const $ = (sel) => root.querySelector(sel);
   const listEl = $("#episodes");
+  // ("You know about 85% of this" under each item, prototype know_about: components/knowabout.js)
+  if (feature("know_about")) import("../components/knowabout.js").then((m) => m.watchList(listEl)).catch((e) => console.warn(e));
   let titleQuery = "";
+
+  // Prototype yt_gemini_key_web: the "Paste a YouTube link" box (shown by renderStrips under YouTube).
+  $("#yt-link").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = $("#yt-link-in");
+    const go = $("#yt-link-go");
+    const bad = $("#yt-link-bad");
+    const id = youTubeId(input.value);
+    bad.hidden = !!id;
+    bad.textContent = id ? "" : input.value.trim() ? "That isn't a YouTube video link." : "Paste a YouTube link first.";
+    if (!id) { input.focus(); return; }
+    if (go.disabled) return;
+    go.disabled = true;
+    const busy = toast(ownCaptionsOnly(state.status && state.status.settings) ? "Opening…" : "Getting captions…");
+    const done = () => { if (busy && busy.remove) busy.remove(); };
+    try {
+      const { watchVideo } = await import("../youtube.js");
+      await watchVideo(id, null, { beforeOffer: done });
+      input.value = "";
+    } catch (err) {
+      if (!err || !err.quiet) toast((err && err.message) || "Couldn't open this video.", { error: true, fix: false });
+    } finally {
+      done();
+      go.disabled = false;
+    }
+  });
 
   // ----- feeds -----
   /** The kinds and, under "Podcasts" or "YouTube", the podcasts or channels (strips on the phone). */
@@ -446,6 +478,9 @@ export async function render(view, { feedId: routeFeed, query }) {
     // (measured on screen: offsetLeft counts from another box, which left the chosen one half off the end; 40px keeps it
     // clear of the faded edge, scrollhint.js)
     if (phone && chosen) list.scrollLeft = Math.max(0, list.scrollLeft + chosen.getBoundingClientRect().left - list.getBoundingClientRect().left - 40);
+    // Prototype yt_gemini_key_web: "Paste a YouTube link" at the top of the YouTube kind (the owner, 2026-12-22: "the
+    // YouTube tab should have a paste link section here"); it opens the video as tapping one in the list does.
+    $("#yt-link").hidden = !(kind === "youtube" && feature("yt_gemini_key_web"));
     const strip = $("#podcast-list");
     strip.hidden = !manyFeeds(kind) && kind !== "youtube";
     strip.innerHTML = "";
@@ -1257,6 +1292,7 @@ export async function render(view, { feedId: routeFeed, query }) {
       case "queued":
       case "downloading":
       case "transcribing":
+        if (canWriteHere(ep)) btn("Write it here", "", () => transcribe([ep.id], { force: true }));
         btn("Cancel", "ghost", async () => { await api(`/episodes/${ep.id}/cancel`, { method: "POST" }); });
         break;
       default:
@@ -1297,9 +1333,9 @@ export async function render(view, { feedId: routeFeed, query }) {
     }
   }
 
-  async function transcribe(ids) {
-    // (the quick first run: on the computer with no speech model yet, it is offered first: modeloffer.js)
-    if (!(await readyToTranscribe(() => transcribe(ids)))) return;
+  async function transcribe(ids, { force = false } = {}) {
+    // (nothing here to write it down with yet: the speech model is offered first, modeloffer.js)
+    if (!(await readyToTranscribe(() => transcribe(ids), { force }))) return;
     requestNotifications();
     try {
       const r = await api("/episodes/transcribe", { method: "POST", body: { ids } });
@@ -1309,6 +1345,7 @@ export async function render(view, { feedId: routeFeed, query }) {
       for (const row of listEl.querySelectorAll(".ep")) {
         if (!row._ep || !queued.has(row._ep.id) || ["downloading", "transcribing", "done"].includes(row._ep.status)) continue;
         row._ep.status = "queued";
+        row._ep.for_computer = !!r.note && !r.here;
         renderStatus(row);
       }
       scheduleCounts();

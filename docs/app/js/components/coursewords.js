@@ -64,15 +64,15 @@ export const markAt = (text, a, b) => `${text.slice(0, a)}⟦${text.slice(a, b)}
 
 /**
  * Listen for taps on the words made tappable inside `box`. `dialect`: the Arabic dialect the course is in
- * (its words are said by that dialect's voice); `onSaved(row)`: after a word became a card. Returns a
- * function that stops listening and closes the popup.
+ * (its words are said by that dialect's voice); `onSaved(row)`: after a word became a card;
+ * `onSay(text)`: before something is said out loud. Returns a function that stops listening and closes the popup.
  */
-export function courseWords(box, { dialect = "", onSaved = () => {} } = {}) {
+export function courseWords(box, { dialect = "", onSaved = () => {}, onSay = () => {} } = {}) {
   if (getComputedStyle(box).position === "static") box.style.position = "relative"; // (the popup is placed in it)
   let target = null; // {el, word, lang, sentence, tr, source}
   const saved = new Set();
   const key = (t) => `${t.lang}\u0000${t.word}\u0000${t.sentence}`;
-  const say = (text, lang) => sayText(text, lang, { dialect: lang === "ar" ? dialect : "" });
+  const say = (text, lang) => { onSay(text); return sayText(text, lang, { dialect: lang === "ar" ? dialect : "" }); };
   const bubble = createWordBubble(box, {
     voiceless: true,
     noFrom: true,

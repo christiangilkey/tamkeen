@@ -56,6 +56,49 @@ export function suggestTier({ webgpu = false, memory = 0, lang = "" } = {}) {
 }
 
 /**
+ * What Transcribe offers on a phone or in the web app (components/modeloffer.js): `main`, the size its button downloads,
+ * and `smaller`, a quicker one for a slow connection ("" when there is none worth having). On a phone Best is never
+ * the first offer: 759 MB is a lot of mobile data, and an iPhone doesn't say how much memory it has. Fast isn't offered
+ * for Arabic (half its words come out wrong). `broken`: sizes that gave nonsense on this device.
+ */
+export function offerTiers({ webgpu = false, memory = 0, lang = "", phone = false, broken: bad = [] } = {}) {
+  let main = suggestTier({ webgpu, memory, lang });
+  if (phone && main === "turbo") main = "small";
+  while (main && (bad.includes(main) || (lang === "ar" && main === "base"))) main = NEXT[main];
+  let smaller = lang === "ar" ? (main === "turbo" ? "small" : "") : main && main !== "base" ? "base" : "";
+  if (smaller && bad.includes(smaller)) smaller = "";
+  return { main: main || "", smaller };
+}
+
+/** Does this transcript come from the learner's own computer (its model's label: app/jobs.py)? */
+export const fromComputer = (model) => /^(faster-whisper|mlx)\b/.test(String(model || ""));
+
+const KEY_COMPUTER = "tamkeenSttComputer";
+/** "Send it to my computer" was chosen on this device (in Settings, or when Transcribe asked): not asked again. */
+export const choseComputer = () => read(KEY_COMPUTER) === "1";
+export const chooseComputer = (on) => write(KEY_COMPUTER, on ? "1" : null);
+
+/**
+ * Should Transcribe offer Tamkeen's own listener before it sends anything (phones and the web app)? Only when nothing
+ * on this device can write it down and nobody chose otherwise: `on` a service with a key, `mode` Settings' choice,
+ * `tier` the size downloaded here, `computer` a computer has written one of these before, `chose` the computer was chosen.
+ */
+export function offerNeeded({ lang = "", on = false, mode = "local", tier = "", computer = false, chose = false } = {}) {
+  if (!localLanguage(lang) || on) return false;
+  if (tier) return false;       // (it writes them here, or another way was chosen after the download)
+  return !(computer || chose);
+}
+
+/** Why a download stopped, in plain words. `size`: the megabytes it needs. */
+export function downloadProblem(e, { online = true, size = 0 } = {}) {
+  const m = String((e && e.message) || e || "");
+  if (!online || (e && e.offline)) return { kind: "offline" };
+  if ((e && e.noRoom) || /quota|storage|disk|space/i.test(m)) return { kind: "room", size };
+  if (/fetch|network|load failed|connection|timed? ?out|err_|\b(4|5)\d\d\b/i.test(m)) return { kind: "connection" };
+  return { kind: "device" };
+}
+
+/**
  * After real use: `speed` seconds of speech per second of work. A tier too slow to keep up with a podcast or a
  * reply (under 0.8 times real time) suggests the next size down; "" when it is fine (or there is none below that
  * suits the language).

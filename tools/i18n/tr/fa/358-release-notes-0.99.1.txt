@@ -1,0 +1,2 @@
+# v0.99.1 release notes (What's new), the owner's own line.
+0d6156c5	YouTube در برنامهٔ وب: پیوند ویدیو را مستقیم در زبانهٔ YouTube بچسبانید، و اگر YouTube زیرنویس‌ها را در اختیار نگذاشت، با کلید Gemini خودتان آن‌ها را بسازید.

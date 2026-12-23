@@ -39,7 +39,7 @@ export const PROVIDERS = {
     defaultModel: "gemini-3.1-flash-lite",
     mnemonicModel: "gemini-3.8-flash",
     models: [
-      { id: "gemini-3.1-flash-lite", name: "Gemini 3.1 Flash-Lite", in: 25, out: 150, note: "lowest cost of the current models; free allowance" },
+      { id: "gemini-3.1-flash-lite", name: "Gemini 3.1 Flash-Lite", in: 25, out: 150, note: "lowest cost of the current models" },
       { id: "gemini-3.5-flash-lite", name: "Gemini 3.5 Flash-Lite", in: 30, out: 250, note: "newer" },
       { id: "gemini-3.8-flash", name: "Gemini 3.8 Flash", in: 75, out: 375, note: "most thorough" },
       { id: "gemini-2.5-flash-lite", name: "Gemini 2.5 Flash-Lite", in: 10, out: 40, note: "older model, cheapest of all" },
@@ -87,12 +87,13 @@ export function centsPerMillion(model) {
  * characters or quote marks around or inside it (a key never contains any of those). */
 export const cleanKey = (text) => String(text ?? "").replace(/[\s\u200B-\u200D\u2060\uFEFF"'`“”‘’]/g, "");
 
-/** Which provider a key comes from, judged by how it starts; "" when that can't be told. */
+/** Which provider a key comes from, judged by how it starts; "" when that can't be told. Gemini: Google AI Studio's
+ *  "auth keys" (every new key since 28 May 2026) start "AQ.", its older keys "AIza". */
 export function keyProvider(key) {
   const k = cleanKey(key);
   if (k.startsWith("sk-ant-")) return "claude";
   if (k.startsWith("xai-")) return "grok";
-  if (k.startsWith("AIza")) return "gemini";
+  if (k.startsWith("AQ.") || k.startsWith("AIza")) return "gemini";
   if (k.startsWith("sk-")) return "openai";
   return "";
 }

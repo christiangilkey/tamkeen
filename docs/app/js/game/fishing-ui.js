@@ -20,6 +20,7 @@ import { detectLanguage, setLang } from "../languages.js";
 import { icon as lineIcon } from "../icons.js";
 import { openModal } from "../components/modal.js";
 import { plan, states } from "../review/deck.js";
+import { startWords } from "../review/startwords.js";
 import { snippetPlayer } from "../snippetplayer.js";
 import { cardSayer, stopDevice } from "../voiceplay.js";
 import { dayNumber as reviewDay } from "../review/fsrs.js";
@@ -201,6 +202,7 @@ export function openPond(opts = {}) {
 
   // ----- what the scene holds -----
   let vocab = [];
+  let saved = 0; // how many words are saved at all, ready to swim or not (none: a new learner, gate)
   let flashDue = new Set();
   let dict = null;
   let info = { due: 0, practice: false, shadows: [] };
@@ -1421,11 +1423,18 @@ export function openPond(opts = {}) {
   function gate() {
     const g = $(".fish-gate");
     g.hidden = false;
+    $(".fish-act").hidden = true;
+    if (!saved) { // (no words at all, a new learner: the ready-made list, whose words then swim here)
+      const card = h(`<div class="fish-gate-card"><strong>The pond is empty</strong><p></p></div>`);
+      card.querySelector("p").textContent = t("Fish are your saved words. Add a ready-made list and they will be swimming here.");
+      card.append(startWords({ cls: "btn primary", leave: (hash) => { close(); location.hash = hash; }, onStart: () => { if (!closed) stock(); } }));
+      g.replaceChildren(card);
+      return;
+    }
     g.replaceChildren(h(`<div class="fish-gate-card"><strong>The pond is empty</strong>
       <p>Fish are your saved words. Save at least four words with their meanings, and they will be swimming here.</p>
       <a class="btn primary" href="#/vocab">Open Vocab</a></div>`));
     g.querySelector("a").addEventListener("click", () => close());
-    $(".fish-act").hidden = true;
   }
 
   // ----- input -----
@@ -1516,16 +1525,20 @@ export function openPond(opts = {}) {
   // (aboard from the village, prototype "boat": the boat comes in with the creature on its foredeck)
   if (opts.arrive && aboard()) { let resolve; const p = new Promise((r) => { resolve = r; }); tripDone = { p, resolve }; trip = { phase: "in", t0: performance.now(), to: pondId }; }
   loop();
-  Promise.all([loadWords(game), battleDictionary().catch(() => null)]).then(([w, d]) => {
+  // (again after a new learner's first words are added: gate)
+  const stock = () => Promise.all([loadWords(game), battleDictionary().catch(() => null)]).then(([w, d]) => {
     if (closed) return;
     vocab = w.vocab;
+    saved = w.all.length;
     flashDue = w.flashDue;
     dict = d;
     if (!canFish(game, vocab)) { gate(); return; }
+    $(".fish-gate").hidden = true;
     refresh(true);
     const e = escapedIn(game, pondId);
     if (e) say(t("Something big got away here today. It is still out there…"), 2600);
     startReview(); // (with cards waiting, the reviewer comes up beside the pond: review_play)
   });
+  stock();
   return close;
 }

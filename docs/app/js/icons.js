@@ -181,6 +181,10 @@ const PATHS = {
   // own sound file, take a card out, fill in for me, and a pasted list.
   mic: `<rect class="fill" x="9" y="3.5" width="6" height="11" rx="3"/><rect x="9" y="3.5" width="6" height="11" rx="3"/>
     <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v2.5"/>`,
+  // a call: the receiver, the receiver put down, the microphone off
+  phone: `<path class="fill" d="M8.2 4.2 10 8.4 7.9 10a11.6 11.6 0 0 0 6.1 6.1l1.6-2.1 4.2 1.8v2.7a1.8 1.8 0 0 1-2 1.8A15.4 15.4 0 0 1 3.7 6.2a1.8 1.8 0 0 1 1.8-2z"/><path d="M8.2 4.2 10 8.4 7.9 10a11.6 11.6 0 0 0 6.1 6.1l1.6-2.1 4.2 1.8v2.7a1.8 1.8 0 0 1-2 1.8A15.4 15.4 0 0 1 3.7 6.2a1.8 1.8 0 0 1 1.8-2z"/>`,
+  hangup: `<path class="fill" d="M3.2 14.6c-.5-1.5.1-3 1.4-3.9a13.4 13.4 0 0 1 14.8 0c1.3.9 1.9 2.4 1.4 3.9l-.3.9-4.8-1v-2.6a11.6 11.6 0 0 0-7.4 0v2.6l-4.8 1z"/><path d="M3.2 14.6c-.5-1.5.1-3 1.4-3.9a13.4 13.4 0 0 1 14.8 0c1.3.9 1.9 2.4 1.4 3.9l-.3.9-4.8-1v-2.6a11.6 11.6 0 0 0-7.4 0v2.6l-4.8 1z"/>`,
+  micoff: `<path d="M9 5.6a3 3 0 0 1 6 .9v5M9 9.5v2a3 3 0 0 0 4.4 2.6"/><path d="M5.5 11.5a6.5 6.5 0 0 0 10 5.5M18.5 11.5a6.4 6.4 0 0 1-.6 2.7"/><path d="M12 18v2.5M4 4l16 16"/>`,
   stop: `<rect class="fill" x="6.5" y="6.5" width="11" height="11" rx="2.5"/><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/>`,
   upload: `<path d="M12 15V4.5"/><path d="M7.5 9 12 4.5 16.5 9"/><path d="M4.5 14.5V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3.5"/>`,
   trash: `<path class="fill" d="M6.5 7.5l.85 11.2a1.6 1.6 0 0 0 1.6 1.5h6.1a1.6 1.6 0 0 0 1.6-1.5l.85-11.2z"/>

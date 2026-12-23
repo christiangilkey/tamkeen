@@ -12,6 +12,7 @@
 // (tests/js/ytcaptiontag.test.mjs). The installed apps list videos on YouTube's own pages, inside
 // the app's browser: web/js/youtube-browser.js tags those, with its own copy of these rules.
 
+import { captionChoices, checkCaptions } from "./ytcaptions.js";
 import { MAX_SECONDS } from "./ytgemini.js";
 
 // A second tag, "Arabic track available" (DUB_TEXT), marks a video whose own sound is in another language
@@ -21,6 +22,32 @@ import { MAX_SECONDS } from "./ytgemini.js";
 
 /** The dubbed-track tag; {0} is the study language's name (app/youtube.py CAPTION_TAG_DUB is the same). */
 export const DUB_TEXT = "{0} track available";
+
+// A third tag (TRANSLATED_TEXT) is honest about a video in another language: the only captions it has in the
+// language being studied are YouTube's machine translation, so what is read is not what is said. The player
+// still uses them ("yes" in checkCaptions), so nothing else changes. An English news broadcast without this tag
+// looked just like a captioned Arabic one (the owner, 2026-12-19). Not for Latin, where translations don't count.
+
+/** The translated-captions tag (app/youtube.py CAPTION_TAG_TRANSLATED is the same). */
+export const TRANSLATED_TEXT = "Translated captions only";
+
+/** Are YouTube's translations the only captions in `wanted`? (translatedOnly in youtube-browser.js is a copy) */
+export function translatedOnly(tracks, wanted, taught = []) {
+  const [best] = captionChoices(tracks, wanted, taught);
+  return !!best && best.kind === "translated";
+}
+
+/** checkCaptions, with `translated: true` added when the captions it found are only YouTube's translation.
+ * Reads that from the same answer: no further question. */
+export async function checkForTags(id, { language, taught = [], request }) {
+  let tracks = [];
+  const result = await checkCaptions(id, { language, taught, request: async (req) => {
+    const res = await request(req);
+    try { tracks = JSON.parse(res.text).captions.playerCaptionsTracklistRenderer.captionTracks || []; } catch { tracks = []; }
+    return res;
+  } });
+  return result.captions === "yes" && translatedOnly(tracks, language, taught) ? { ...result, translated: true } : result;
+}
 
 /** The words on the tag (the desktop's app/youtube.py CAPTION_TAG_TEXT has the same three). */
 export const TAG_TEXT = {
@@ -32,7 +59,9 @@ export const TAG_TEXT = {
 /** The tag for a checkCaptions result, or "" for none. `made`: the video is already in the library
  * with captions (Gemini's), so tapping it opens those. */
 export function tagText(result, { hasKey = false, made = false } = {}) {
-  if (!result || result.captions !== "none" || made) return "";
+  if (!result || made) return "";
+  if (result.captions === "yes" && result.translated) return TRANSLATED_TEXT;
+  if (result.captions !== "none") return "";
   if (Number(result.seconds) > MAX_SECONDS) return TAG_TEXT.long;
   return hasKey ? TAG_TEXT.key : TAG_TEXT.nokey;
 }
@@ -51,7 +80,7 @@ export const PAUSE = 2 * MINUTE;
 
 /**
  * Checks videos a few at a time and remembers the answers by video id.
- * `check(id)` resolves to checkCaptions' {captions, seconds, dub}; `store` (optional) keeps the answers
+ * `check(id)` resolves to checkForTags' {captions, seconds, dub, translated?}; `store` (optional) keeps the answers
  * between visits: {load() -> object, save(object)}; `scope` (the study language) is part of every key.
  * Returns {known(id), want(id) -> Promise<result>, drop(id)}: `want` asks (or answers from memory);
  * `drop` takes a video that left the screen out of the waiting line (one being asked carries on).
@@ -68,7 +97,7 @@ export function captionChecker({ check, store = null, scope = "", now = () => Da
   let pausedUntil = 0;
   const keyOf = (id) => `${scope}:${id}`;
 
-  const fresh = (entry) => entry && entry.until > now() ? { captions: entry.captions, seconds: entry.seconds || 0, dub: !!entry.dub } : null;
+  const fresh = (entry) => entry && entry.until > now() ? { captions: entry.captions, seconds: entry.seconds || 0, dub: !!entry.dub, ...(entry.translated ? { translated: true } : {}) } : null;
   function known(id) {
     const key = keyOf(id);
     return fresh(kept[key]) || fresh(brief.get(key));
@@ -76,6 +105,7 @@ export function captionChecker({ check, store = null, scope = "", now = () => Da
   function remember(key, result) {
     const entry = { captions: result.captions, seconds: Number(result.seconds) || 0, until: now() + (KEEP[result.captions] || KEEP.unknown) };
     if (result.dub) entry.dub = true;
+    if (result.translated) entry.translated = true;
     if (result.captions === "unknown") { brief.set(key, entry); return; }
     kept[key] = entry;
     const keys = Object.keys(kept);

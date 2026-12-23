@@ -9,6 +9,31 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.99.3",
+  "Adventure foes now fight in two ways. Far attackers keep their distance and fall to about one attack at the start of a run. Close-up attackers have to reach you, and take about three.");
+notes("0.99.2",
+  "Reading checks have their own look. While one is up, the card, its border and the moving background turn copper, then wash back for your normal cards.",
+  "Choose how many reading checks you get. Settings → Review cards has a slider from 0 to 50%. Only your normal cards set your review schedule.",
+  "Reading is kept as a second skill. Each word has its own reading record, so a word you missed while reading comes back sooner.");
+notes("0.99.1",
+  "YouTube on the web app: paste a video link right on the YouTube tab, and if YouTube won't share the captions, use your own Gemini key to make them.");
+notes("0.99.0",
+  "Voice calls inside Tamkeen: talk out loud with an AI on your own Gemini key. Its words show as it speaks, every word can be tapped, and you get ideas for what to say next. 18+ only, and DLI students go straight in.",
+  "Conversation checks your speech key first and explains problems in plain words.",
+  "\"OPI practice\" is called \"Scenario based\" unless you're a DLI student.",
+  "Reading checks: now and then a card in swapped colours shows a sentence with a word you know underlined. You say what it means. It's on at about 1 card in 15 and can be changed in Settings.",
+  "Check my pictures: lists card pictures that may not fit their word, so you can remove them.",
+  "New learners with no words get \"Start with the 50 most common words\".",
+  "New menus as scenes: the raid gathering, the Cookbook with 15 new dish pictures, and Game words.",
+  "Adventure fights now use your own flashcards instead of multiple choice.",
+  "\"Press W A S D to move\" hint in battles on a computer.",
+  "Raids: The Forgetting is back in three versions (Whiteout, Burning pages, Stolen gold).",
+  "Farm on a sideways phone: the cards sit beside the farm and nothing is cut off. The screen no longer jumps in games.",
+  "Rounder water edges in Adventure and the pond.",
+  "Clearer messages when YouTube refuses to share captions, and pasted transcripts work in any language.",
+  "A new logo: the hooded Muffle, on every app icon.",
+  "Reset Tamkeen now really starts fresh and deletes your keys from the device.",
+  "Contact shows the support address, and no personal details appear anywhere in the app.");
 notes("0.98.1",
   "Saving vocab from words into folders, bug fix",
   "Card formatting in adventure mode bug fix",
