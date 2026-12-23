@@ -4010,6 +4010,10 @@ button.gs-row:hover:not(:disabled) { background: var(--surface-2); filter: brigh
 .vsb-count { flex: 1; min-width: 0; text-align: center; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vsb-all { flex: none; min-height: 42px; padding: 0 var(--s-12); color: var(--teal); font-weight: 600; }
 .vsb-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s-8); }
+/* "Fill in what's missing" (prototype vocab_fill_missing): its own line under the tiles, in their look: a sixth tile leaves them too narrow for their names on a phone */
+.vsb-fill { display: flex; align-items: center; justify-content: center; gap: var(--s-8); min-height: 44px; padding: 0 var(--s-12); border: 0; border-radius: var(--r-s);
+  background: var(--surface-2); color: var(--ink); font-size: var(--fs-14); font-weight: 600; }
+.vsb-fill:hover:not(:disabled) { background: var(--surface-2); filter: brightness(1.04); }
 .vocab-page .vocab-item .pick { display: none; }
 .vocab-page.selecting .vocab-item .pick { display: block; flex: none; width: 20px; height: 20px; margin: var(--s-8) 0 0; accent-color: var(--teal); pointer-events: none; }
 .vocab-page.selecting .vocab-item .vi-chev, .vocab-page.selecting .vocab-item .vi-quick { display: none; }
@@ -4137,6 +4141,42 @@ button.vf-tick:hover:not(:disabled) { background: var(--surface-2); }
 .vs-dates { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-8); }
 .vs-foot { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-12); }
 .vs-foot button { min-height: 44px; border-radius: var(--r-s); }
+
+/* "Fill in what's missing" for the ticked cards (review/fillmissingview.js, prototype vocab_fill_missing): one sheet,
+   its parts as rows divided by lines (no box in the box), one main button; while it runs, the count is the main thing */
+.fm { display: flex; flex-direction: column; gap: var(--s-16); }
+.fm-lead { margin: 0; color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); }
+.fm-rows { display: flex; flex-direction: column; }
+.fm-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s-12); row-gap: var(--s-4); align-items: center; min-height: 44px; padding: var(--s-12) 0; border-top: 1px solid var(--line); cursor: pointer; }
+.fm-row:first-child { border-top: 0; }
+.fm-tick { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--teal); }
+.fm-name { font-weight: 600; }
+.fm-count { color: var(--ink-2); font-size: var(--fs-14); }
+.fm-how { grid-column: 2 / -1; color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); }
+.fm-how:empty { display: none; }
+.fm-off { cursor: default; }
+.fm-off .fm-name { color: var(--ink-2); }
+.fm-go { color: var(--teal); font-weight: 600; white-space: nowrap; }
+.fm-use { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); }
+.fm-rows + .fm-use { min-height: calc(2 * var(--fs-14) * var(--lh-text)); }  /* (two lines kept: a tick changes its words, and the rows above shouldn't move under the thumb) */
+.fm-foot { display: flex; }
+.fm-foot button { flex: 1; min-height: 44px; border-radius: var(--r-s); font-size: var(--fs-16); font-weight: 600; }
+.fm-run, .fm-done { display: flex; flex-direction: column; gap: var(--s-12); }
+.fm-run { text-align: center; }
+.fm-big { margin: 0; font-size: var(--fs-34); font-weight: 700; line-height: var(--lh-head); font-variation-settings: "FLAR" var(--flair-num); }
+.fm-bar { display: block; width: 100%; }  /* (the app's own thin bar: .progress) */
+.fm-note { margin: 0; min-height: calc(2 * var(--fs-14) * var(--lh-text)); color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); }
+.fm-head { margin: 0; font-size: var(--fs-20); font-weight: 700; line-height: var(--lh-head); }
+.fm-got, .fm-failed { list-style: none; margin: 0; padding: 0; }
+.fm-got li { display: flex; justify-content: space-between; gap: var(--s-12); padding: var(--s-8) 0; border-top: 1px solid var(--line); }
+.fm-got li:first-child { border-top: 0; }
+.fm-got b { font-weight: 600; }
+.fm-h { margin: var(--s-8) 0 0; font-size: var(--fs-16); font-weight: 700; line-height: var(--lh-head); }
+.fm-failed li { display: flex; flex-direction: column; gap: var(--s-4); padding: var(--s-8) 0; border-top: 1px solid var(--line); }
+.fm-failed li:first-child { border-top: 0; }
+.fm-why, .fm-words { color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); overflow-wrap: anywhere; }
+.fm-link { min-height: 0; padding: 0; border: 0; background: none; color: var(--teal); font-size: inherit; font-weight: 600; }
+.fm-link:hover:not(:disabled) { background: none; text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .vocab-page .vi-chev { transition: none; } }
 
 /* ---------- creature game: the Creatures page, its moves, and the badge case (creatures.js, movesui.js; 2026-11-06) ---------- */
