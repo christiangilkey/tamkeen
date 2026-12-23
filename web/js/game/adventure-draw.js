@@ -30,7 +30,10 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 
 /** The drawing helpers, made once per battle screen: `ctx` its canvas, `want(file)` its picture loader (null until in),
  * `bossFrame(view, now)` its raid boss picture (for the guardian). */
-export function advDrawer({ ctx, want, bossFrame, foes = null }) {
+export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
+  // (prototype adv_progress, `spot`: where the world lay in the last picture drawn with real cards open, so the cards'
+  // progress pop-up can keep clear of the creature: at() below)
+  let lay = null;
   const FOE_FX = feature("adv_foe_fx"); // each foe attack's own effect (advfoefx.js)
   const LOOK = feature("adv_collector_look"); // a guardian's look changes with its act (the Word Collector's, first)
   // The Word Collector's drawn pictures (boss/word_collector/: calm, change strips, acts) wait for the owner's yes:
@@ -576,6 +579,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
    * slowly circling its rim, popping as the cards close. */
   function over(v, now, calm = false) {
     const adv = v.adv;
+    if (spot) lay = adv && adv.seal && ctx.getTransform ? ctx.getTransform() : null;
     if (adv && adv.hazard) hz().over(adv.hazard, now, { me: v.me }); // (the dark, fog banks, a bolt: over the world)
     if (!adv || !v.me || v.me.fainted) return;
     // (the focus shield, prototype pve_focus: the same bubble while a move's card is open, fading in its last moments)
@@ -638,5 +642,11 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     return out;
   }
 
-  return { ground, things, drawThing, fx, over, mapDots };
+  /** Where the world's point (x, y) was in that picture, as shares of its width and height ({x, y}: 0 its left or
+   * top edge, 1 its right or foot; k: the share of its width one px of the world took); null when no picture with the
+   * cards open has been drawn. */
+  const at = (x, y) => (lay && ctx.canvas && ctx.canvas.width && ctx.canvas.height
+    ? { x: (lay.a * x + lay.e) / ctx.canvas.width, y: (lay.d * y + lay.f) / ctx.canvas.height, k: lay.a / ctx.canvas.width } : null);
+
+  return { ground, things, drawThing, fx, over, mapDots, at };
 }

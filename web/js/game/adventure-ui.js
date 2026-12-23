@@ -24,6 +24,8 @@ import { relicById } from "./advitems.js";
 import { itemCard, itemPic } from "./advbook-ui.js";
 import { SECRET_LINES } from "./advsecrets.js";
 import * as CHUI from "./advchests-ui.js";
+import * as P from "./advprogress.js";
+import { progressPop } from "./advprogress-ui.js";
 import { openBag } from "./advbag-ui.js";
 import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
@@ -271,6 +273,7 @@ export async function chooseDoor(vocab, run) { // (exported for the phone checks
 export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0, run = null, sealed = null, roads = null }) {
   let a = null;
   let hud = null, recorded = false;
+  let pictures = null; // (the arena's Adventure drawer once the screen has made it: the progress pop-up asks it where the creature is, prototype adv_progress)
   // what the run did, for the village's Muffles to talk about (advlore.js flags, game save `advFlags`)
   const flag = (event, id) => { const fl = L.flagsFor(event, id); if (!fl.length) return; const game = getGame(); for (const f of fl) L.setFlag(game, f); saveGame(); };
   const onEvents = (events) => {
@@ -291,7 +294,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         jump: feature("adv_jump"), roles: feature("adv_foe_roles") });
       flag("enter", area);
       const inst = a.inst;
-      setTimeout(() => { hud = makeHud(a); }, 0); // (once the screen is in the page)
+      setTimeout(() => { hud = makeHud(a, () => pictures); }, 0); // (once the screen is in the page)
       return {
         raid: true, adventure: true, mode: "adventure", get hints() { return inst.hints; }, get aiming() { return inst.aiming; }, get quiz() { return inst.quiz; },
         get over() { return a.over; }, get won() { return a.won; }, get mine() { return inst.mine; }, get theirs() { return inst.theirs; },
@@ -322,7 +325,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     through: () => { record(); return !!(run && run.stage === "area" && wentBy); },
     /** The end card's first button: on to the doors while the run goes on, else a new run. */
     againLabel: () => (run && run.stage === "doors" ? t("On to the doors") : run && run.stage === "area" ? (wentBy === "road" ? t("Through the door") : t("Through the sealed door")) : t("New run")),
-    drawer: (opts) => advDrawer({ ...opts, foes: a ? AB.foeKinds(a) : null }),
+    drawer: (opts) => (pictures = advDrawer({ ...opts, foes: a ? AB.foeKinds(a) : null, spot: feature("adv_progress") })),
   };
   function record() {
     if (recorded || !a) return;
@@ -401,7 +404,7 @@ export function pressNow(el, fn) {
   el.addEventListener("click", () => { if (performance.now() - pressedAt > 700) fn(); });
 }
 
-function makeHud(a) {
+function makeHud(a, pictures = () => null) {
   const wrap = document.querySelector(".live-wrap");
   const arena = wrap && wrap.querySelector(".lb-arena");
   if (!arena) return null;
@@ -470,6 +473,26 @@ function makeHud(a) {
     foot.append(line);
   }
   const canvas = arena.querySelector("canvas");
+  // Prototype adv_progress (the owner, 2026-12-23): while real cards are open for a thing, a pop-up over the arena says
+  // what they are going to and how many more it takes, a pip filling with each answer (advprogress.js, advprogress-ui.js).
+  const prog = feature("adv_progress") ? progressPop({ arena, canvas, wrap }) : null;
+  /** The pop-up follows the task (advprogress.js taskOf) and keeps clear of the creature, the thing and the foe fought. */
+  function progress(v) {
+    if (!prog) return;
+    prog.show(P.taskOf(a));
+    if (!prog.side()) return; // (nothing open)
+    const draw = pictures();
+    const adv = v.adv, foe = adv.engaged != null ? (adv.foes || []).find((f) => f.id === adv.engaged) : null;
+    const spot = (p, soft = false) => { const s = p && draw && canvas ? draw.at(p.x, p.y) : null; return s ? { y: s.y * canvas.offsetHeight, soft, k: s.k } : null; };
+    const spots = [spot(v.me && !v.me.fainted ? v.me : null), spot(adv.seal), spot(foe, true)].filter(Boolean); // (the foe only decides when the other two leave both sides free)
+    // (the run's own buttons lie at the picture's foot while no cards are docked: the use button, the relic's, the
+    // jump's (prototype adv_jump). In the moment before the cards come up and the moment after they close, it lies
+    // over them all, never on them; `hold`: that first moment doesn't choose its side, the picture with the cards up does.)
+    const bottom = canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
+    const tops = dock ? [] : [btn, relic, jumpBtn].filter((b) => !b.hidden && b.offsetHeight > 0).map((b) => b.offsetTop); // (with the cards up, this very paint hides them)
+    const foot = Math.max(CARDS ? 0 : line.offsetHeight + 6, tops.length ? bottom - Math.min(...tops) + 2 : 0);
+    prog.place(spots, { foot, scale: spots.length ? spots[0].k * canvas.offsetWidth : 1, hold: tops.length > 0 && !!a.seal });
+  }
   /** The line and the button sit at the foot of the arena's picture (the arena box can be taller than the picture). */
   function place() {
     const bottom = canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
@@ -480,6 +503,7 @@ function makeHud(a) {
     if (JUMPS) jumpBtn.style.top = `${Math.max(0, over - jumpBtn.offsetHeight - 8)}px`; // (the jump: in the right corner, over the relic's)
     btn.style.top = `${Math.max(0, over - btn.offsetHeight - 8)}px`;
     say.style.top = say.classList.contains("near") && !say.hidden && !btn.hidden ? `${Math.max(0, btn.offsetTop - say.offsetHeight - 8)}px` : ""; // (a "more letters" line: just above the button)
+    if (prog && prog.side() === "top" && !say.style.top) say.style.top = `${prog.box().bottom + 4}px`; // (the progress pop-up along the top: lines come under it)
   }
   let shown = "", near = null, dock = null, sayTimer = 0, stopped = false, opening = false, shownAt = 0;
   /** A found item's card for a moment (advbook-ui.js: its name, tier, what it does, its lore line). */
@@ -607,6 +631,7 @@ function makeHud(a) {
 
   function paint(v) {
     if (stopped || !v.adv) return;
+    progress(v);
     place();
     const adv = v.adv;
     if (JUMPS && adv.jump) { // (prototype adv_jump: shown while nothing covers the arena; grey while no jump can begin; the jumps left, with a Skipping stone)
@@ -663,6 +688,6 @@ function makeHud(a) {
   if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }
