@@ -92,6 +92,14 @@ export const ITEMS = [
   it("kettle", "common", "Kettle", "add", 0.08, "Heal 8% after each foe you beat", "+8% a copy",
     "Tuck's old travel kettle. It still whistles the first notes of a song."),
 
+  // (prototype adv_jump, the jump set; see the Skipping stone below)
+  it("springy_moss", "common", "Springy moss", "add", 0.15, "Jumps carry 15% farther", "+15% a copy (45% at most)",
+    "It grew on the old bridge's stones. The bridge is gone; the bounce stayed.", { proto: "adv_jump", side: true, icon: "cooling_leaf" }),
+  it("landing_bell", "common", "Landing bell", "add", 2, "For 2 s after landing from a jump, walk 20% faster", "+1 s a copy",
+    "A Muffle sewed it to her heel so the others could hear her come home.", { proto: "adv_jump", side: true, more: 1, icon: "echo_bell" }),
+  it("tailwind_ribbon", "common", "Tailwind ribbon", "add", 0.1, "Walk 10% faster while no foe is after you", "+10% a copy (30% at most)",
+    "Tie it to anything, and the wind remembers which way you were going.", { proto: "adv_jump", side: true, icon: "bargain_ribbon" }),
+
   // Uncommon (12, the Bright button among them at half weight)
   it("echo_bell", "uncommon", "Echo bell", "add", 0.2, "Held moves ring again 0.5 s later for 20%", "+20% a copy",
     "The Echo mines' bell. It answers a moment late."),
@@ -125,8 +133,32 @@ export const ITEMS = [
     "The last mark in Tuck's ledger. Whatever it lands on, stops.", { proto: "adv_status" }),
   it("jumbled_letters", "uncommon", "Jumbled letters", "add", 2.5, "8% chance on hit to muddle the foe for 2.5 s: it wanders, or attacks another foe", "+1 s a copy",
     "Letters shaken loose from a word. Read them and you forget where you were going.", { proto: "adv_status", more: 1 }),
+  // (prototype adv_jump, the owner 2026-12-23: "jumping items that give more jumps". Getting about only: it adds no
+  // attack, defence or health, and nothing is paid for a jump)
+  it("skipping_stone", "uncommon", "Skipping stone", "add", 1, "One more jump in the air before you land", "one more jump a copy (3 at most)",
+    "A flat river stone that never once sank. Throw it and it keeps going.", { proto: "adv_jump", side: true, icon: "pebble_charm" }),
+  // The rest of the jump's items (the owner, 2026-12-23, asked which sets to build first: "all three": the jump set,
+  // the glide set, the stomp set). They change how a creature gets about and where foes stand, never how hard it
+  // hits: none adds attack, defence or health, none pays letters, and none asks whether a card was right. `icon`: an
+  // existing icon standing in until the art chat draws its own (the notes' art brief lists them).
+  // `side`: it is never rolled as a chest's own item. In the pools, the nine pushed the fight's items out of one roll in
+  // five and the simulated runs were lost a tenth more often; so a satchel holds one now and then BESIDE its own item
+  // (rollChest, SIDE below), and the carts and shrines never show one.
+  it("thistledown_cloak", "uncommon", "Thistledown cloak", "add", 0.5, "Hold Jump in the air to drift: slower down, and up to half as far again", "+25% farther a copy (twice as far at most)",
+    "Woven from seed fluff the fog never managed to weigh down.", { proto: "adv_jump", side: true, more: 0.25, icon: "lucky_feather" }),
+  it("thunder_clog", "uncommon", "Thunder clog", "add", 40, "Landing from a second jump shoves nearby foes back a step and breaks rocks and crates. No damage", "a wider shove a copy",
+    "One wooden shoe from the storm tower's stairs. Nobody ever found the other.", { proto: "adv_jump", side: true, more: 10, icon: "root_boots" }),
+  it("lamplighters_wick", "uncommon", "Lamplighter's wick", "add", 4, "Each landing leaves a light for 4 s; foes in it walk 20% slower", "+1 s a copy",
+    "The lamplighter walked the village every dusk. The wick still wants to.", { proto: "adv_jump", side: true, more: 1, icon: "wanderers_lantern" }),
 
   // Legendary (8)
+  // (prototype adv_high_ground: the two that come with the hills. Found beside a satchel's own item, as the jump's.)
+  it("ivy_mitts", "uncommon", "Ivy mitts", "add", 1, "Jump at a cliff and scramble up it: one level higher", "",
+    "Knitted from the ivy on the lighthouse wall. It never once let go.", { proto: "adv_high_ground", side: true, icon: "thorn_vest" }),
+  it("wayfarers_rope", "common", "Wayfarers' rope", "add", 32, "A jump that finds no footing lands on the nearest ground within two tiles instead of turning back", "+1 tile a copy",
+    "Knotted every arm's length. Each knot is somebody who got home.", { proto: "adv_high_ground", side: true, more: 16, icon: "trail_map" }),
+  it("wisp_bottle", "legendary", "Wisp bottle", "add", 1.5, "A jump that ends over water, lava or a fence floats on for up to 1.5 s, as floaters do", "+0.5 s a copy",
+    "A wisp that left the fog on its own. It carries you because it likes the view.", { proto: "adv_jump", side: true, more: 0.5, icon: "moth_jar" }),
   it("phoenix_plume", "legendary", "Phoenix plume", "uses", 1, "Once an area, a creature that would faint stays up with 40% health", "one more time an area a copy",
     "Shed by the Phoenix fish of the hot spring, once a century."),
   it("storm_crown", "legendary", "Storm crown", "add", 1.5, "Every 4th hit calls lightning for 150%", "+100% a copy",
@@ -160,6 +192,8 @@ export const ITEMS = [
 
   // Fog-touched (6): from a Fog altar, where you study one of your own hardest words as a real card (right or wrong).
   // Strong, with a price.
+  it("unmoored_shoes", "fog", "Unmoored shoes", "add", 1, "Jumps carry twice as far", "",
+    "They forgot the ground. Sometimes they forget to stop.", { price: "You slide a tile on landing", proto: "adv_jump", icon: "quick_sandals" }),
   it("collectors_jar", "fog", "Collector's jar", "add", 0.5, "+50% attack", "+50% a copy",
     "Empty. It wants to be full.", { price: "Battle questions give 3 s, not 5" }),
   it("hollow_bell", "fog", "Hollow bell", "mult", 2, "All healing × 2", "× 2 again a copy",
@@ -203,7 +237,14 @@ export const RELICS = [
   { id: "muffle_whistle", name: "Muffle whistle", cd: 40, text: "A Muffle drops you a letter capsule", lore: "Blow it, and somebody small comes running with a few letters." },
   { id: "hourglass", name: "Hourglass", cd: 120, text: "The fog clock slows for 20 s", lore: "Lou's sand-glass. He says the sand runs slower when you're not looking." },
   { id: "rope", name: "Rope", cd: 60, text: "Walk out of a fight that is going badly", lore: "Every Wayfarer ties one on. You never know which way home is." },
+  // (prototype adv_jump, the glide set: in no pool and not in the Item book while it is off)
+  { id: "wayfarers_whistle", name: "Wayfarer's whistle", cd: 12, text: "Dash a short way the way you are walking, over a gap as a jump goes", lore: "One short note, and your feet go where the sound went.",
+    proto: "adv_jump", icon: "muffle_whistle" },
 ];
+/** The relics now in play (one behind a prototype only while it is on). */
+export const relicsInPlay = () => RELICS.filter(inPlay);
+/** The picture that stands for an item or a relic: its own id, or the existing one standing in until its own is drawn. */
+export const iconOf = (id) => { const x = itemById(id) || RELICS.find((r) => r.id === id); return x && x.icon ? x.icon : id; };
 export const relicById = (id) => RELICS.find((r) => r.id === id) || null;
 export const RELIC_IDS = RELICS.map((r) => r.id);
 
@@ -264,8 +305,9 @@ export const CHESTS = {
  * button 0.5); `skip` ids are left out when it can. With every weight 1 it picks as it always has (the same item for the
  * same draw). */
 export function rollItem(rand = Math.random, tier = "common", skip = []) {
-  let pool = itemsOfTier(tier).filter((i) => !skip.includes(i.id));
-  if (!pool.length) pool = itemsOfTier(tier);
+  const own = itemsOfTier(tier).filter((i) => !i.side); // (a `side` item is found beside a chest's own, never as it: rollSide)
+  let pool = own.filter((i) => !skip.includes(i.id));
+  if (!pool.length) pool = own;
   const w = (i) => (i.weight == null ? 1 : i.weight);
   let r = rand() * pool.reduce((s, i) => s + w(i), 0);
   for (const i of pool) { r -= w(i); if (r < 0) return i.id; }
@@ -283,7 +325,20 @@ export function rollTier(kind = "satchel", rand = Math.random) {
 export function rollChest(kind = "satchel", rand = Math.random, items = {}) {
   const out = [rollItem(rand, rollTier(kind, rand))];
   if (kind === "satchel" && rand() < amount(items, "wayfarers_pack")) out.push(rollItem(rand, rollTier(kind, rand)));
+  if (kind === "satchel" && sideItems().length && rand() < SIDE.chance) out.push(rollSide(rand)); // (prototype adv_jump: one of the jump's items beside it; off, no draw is made)
   return out;
+}
+/** The `side` items now in play (the jump's, prototype adv_jump): found beside a satchel's own item, `chance` of the
+ * time, of a tier by `tiers`. */
+export const SIDE = { chance: 0.15, tiers: { common: 0.6, uncommon: 0.35, legendary: 0.05 } };
+export const sideItems = () => ITEMS.filter((i) => i.side && inPlay(i));
+export function rollSide(rand = Math.random) {
+  const all = sideItems();
+  let r = rand(), tier = "common";
+  for (const [t, p] of Object.entries(SIDE.tiers)) { if (r < p) { tier = t; break; } r -= p; }
+  const pool = all.filter((i) => i.tier === tier);
+  const from = pool.length ? pool : all;
+  return from[Math.min(from.length - 1, Math.floor(rand() * from.length))].id;
 }
 /** What a chest that lets you pick shows (the plan's 6.4): `n` different items, all of one tier rolled once by the
  * kind's odds, so the pick is between equals (RoR2's multishop). "cart" / "cart_big" for the Muffle cart, "shrine" for
@@ -312,7 +367,7 @@ export function rollEcho(rand = Math.random, items = {}) {
   return from[Math.min(from.length - 1, Math.floor(rand() * from.length))].id;
 }
 export const rollRelic = (rand = Math.random, skip = null) => {
-  const pool = RELICS.filter((r) => r.id !== skip);
+  const pool = RELICS.filter((r) => inPlay(r) && r.id !== skip);
   return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))].id;
 };
 /** The chance a beaten foe drops a Common (the Bright button). */
@@ -390,6 +445,42 @@ export const groundHurtMult = (items) => 1 / amount(items, "spring_water");
 export const clockMult = (items) => 1.3 ** copiesOf(items, "unwritten_page");
 /** Neither side may use its fourth ("other") move (the Hush stone; foes lose their signature attack). */
 export const hushed = (items) => has(items, "hush_stone");
+/** Jumps in the air after the first, before landing (prototype adv_jump): one for each Skipping stone, three at most. */
+export const EXTRA_JUMPS_MAX = 3;
+export const extraJumps = (items) => Math.min(EXTRA_JUMPS_MAX, copiesOf(items, "skipping_stone"));
+// The jump's other items (prototype adv_jump). Each is read by advbattle.js's jump; none touches a fight's numbers.
+/** A jump's length × this: Springy moss (15% a copy, 45% at most), doubled by the Unmoored shoes. */
+export const MOSS_MAX = 0.45;
+export const jumpLenMult = (items) => (1 + Math.min(MOSS_MAX, amount(items, "springy_moss"))) * (has(items, "unmoored_shoes") ? 2 : 1);
+/** The Unmoored shoes' price: px it slides on, the way it jumped, as it lands (a tile). */
+export const landSlide = (items) => (has(items, "unmoored_shoes") ? 16 : 0);
+/** Landing bell: seconds of quicker walking after a landing, and how much quicker. */
+export const BELL_WALK = 0.2;
+export const bellSeconds = (items) => amount(items, "landing_bell");
+/** Tailwind ribbon: how much quicker it walks while no foe is after it (10% a copy, 30% at most). */
+export const TAILWIND_MAX = 0.3;
+export const tailwind = (items) => Math.min(TAILWIND_MAX, amount(items, "tailwind_ribbon"));
+/** Thistledown cloak: how much farther a held jump drifts, as a share of the jump (0: no cloak; 1 at most). */
+export const driftMore = (items) => Math.min(1, amount(items, "thistledown_cloak"));
+/** Ivy mitts (prototype adv_high_ground): how many levels up a jump may climb. */
+export const climbLevels = (items) => (has(items, "ivy_mitts") ? 1 : 0);
+/** Wayfarers' rope: how near (px) a footing must be for a jump with none under it to land there (0: no rope). */
+export const ropeReach = (items) => Math.min(64, amount(items, "wayfarers_rope"));
+/** Wisp bottle: seconds a jump that ends with no footing floats on. */
+export const floatSeconds = (items) => amount(items, "wisp_bottle");
+/** The Wayfarer's whistle's dash, px. */
+export const DASH_LEN = 80;
+/** A landing's fx (not the turn back from a gap too wide): the Lamplighter's wick leaves a light; the Thunder clog,
+ * landing from a second jump or a later one, shoves the foes near. `n`: which jump of this time in the air. */
+export const LIGHT = { r: 38, slow: 0.8, most: 6 };
+export const SHOVE_PX = 20;
+export function onLand(items, { n = 1, back = false, dash = false } = {}) {
+  if (back) return [];
+  const fx = [];
+  if (has(items, "lamplighters_wick")) fx.push({ do: "light", s: amount(items, "lamplighters_wick"), r: LIGHT.r });
+  if (has(items, "thunder_clog") && n >= 2 && !dash) fx.push({ do: "shove", r: amount(items, "thunder_clog"), push: SHOVE_PX });
+  return fx;
+}
 /** A burn's damage a second × this (Ember heart), and how long it lasts (3 s, × 3 with the Echo of the tinder). */
 export const burnMult = (items) => amount(items, "ember_heart");
 export const burnSeconds = (items) => (has(items, "echo_tinder") ? 9 : 3);
@@ -509,6 +600,7 @@ export function useRelic(st, time = 0, { atk = 10 } = {}) {
     case "muffle_whistle": return [{ do: "capsule" }];
     case "hourglass": return [{ do: "clock", mult: 0.25, s: 20 }];
     case "rope": return [{ do: "flee" }, { do: "unseen", s: 4 }];
+    case "wayfarers_whistle": return [{ do: "dash", len: DASH_LEN }];
     default: return [];
   }
 }

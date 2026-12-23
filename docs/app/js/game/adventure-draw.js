@@ -20,6 +20,7 @@ import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
 import { seen as chestSeen } from "./advchests.js";
 import { FLY, familyOf, fxFile } from "./advfoefx.js";
 import { feature } from "../prototype.js";
+import { iconOf } from "./advitems.js";
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
@@ -30,7 +31,10 @@ const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.
 
 /** The drawing helpers, made once per battle screen: `ctx` its canvas, `want(file)` its picture loader (null until in),
  * `bossFrame(view, now)` its raid boss picture (for the guardian). */
-export function advDrawer({ ctx, want, bossFrame, foes = null }) {
+export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
+  // (prototype adv_progress, `spot`: where the world lay in the last picture drawn with real cards open, so the cards'
+  // progress pop-up can keep clear of the creature: at() below)
+  let lay = null;
   const FOE_FX = feature("adv_foe_fx"); // each foe attack's own effect (advfoefx.js)
   const LOOK = feature("adv_collector_look"); // a guardian's look changes with its act (the Word Collector's, first)
   // The Word Collector's drawn pictures (boss/word_collector/: calm, change strips, acts) wait for the owner's yes:
@@ -58,11 +62,81 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
   const hz = () => hazards || (hazards = hazardDrawer({ ctx, want })); // load while the run goes on and never hold the arena back)
   const secretDraw = (t) => (t && !t.hidden && SECRET_DRAW[t.kind]) || null; // (the areas team's: secrets after Willow falls)
 
+  // ---------- the hills' stand-in pictures (prototype adv_high_ground) ----------
+  // STAND-INS, drawn by code until the art chat draws the cliff tiles (the notes' art brief has the list): plain stone
+  // in the palette's greys over the map's own tiles. A hill's top keeps its ground with a light wash (higher reads
+  // lighter); its rim is a band of stone; a cliff that faces the player (lower ground to its south) shows its face,
+  // with a shadow on the ground under it; a ramp is the ground with steps scored across it. Each hill is drawn once
+  // into its own small picture and that is laid down each frame.
+  const STONE = { shine: "#c7dcd0", lip: "#9babb2", top: "#7f708a", mid: "#625565", face: "#3e3546", dark: "#2e222f" };
+  const hillPics = new Map(); // hill id -> canvas
+  let hillsOf = null; // (the area's hills those pictures are of)
+  function hillPic(h, g) {
+    const T = g.T, pic = document.createElement("canvas");
+    pic.width = h.w * T; pic.height = (h.h + 1) * T; // (a row more: the shadow under its south face)
+    const c = pic.getContext("2d");
+    const lower = (tx, ty, lv) => g.level[ty * g.cols + tx] < lv;
+    for (let ty = h.y0; ty < h.y0 + h.h; ty++) for (let tx = h.x0; tx < h.x0 + h.w; tx++) {
+      const i = ty * g.cols + tx, k = g.kind[i], lv = g.level[i];
+      if (!k || lv !== h.lv) continue;
+      const x = (tx - h.x0) * T, y = (ty - h.y0) * T, bits = g.side[i], speck = (tx * 7 + ty * 13) % 5;
+      if (k === 1) { c.fillStyle = `rgba(255, 255, 255, ${lv > 1 ? 0.22 : 0.13})`; c.fillRect(x, y, T, T); continue; }
+      if (k === 4) { // a ramp: steps across the way up
+        c.fillStyle = `rgba(255, 255, 255, ${lv > 1 ? 0.14 : 0.07})`; c.fillRect(x, y, T, T);
+        const upDown = !!(bits & 5) || !(bits & 10); // (it climbs north-south unless lower ground lies east or west of it)
+        for (let s = 1; s < T; s += 5) {
+          c.fillStyle = rgba(STONE.dark, 0.55); if (upDown) c.fillRect(x, y + s, T, 1); else c.fillRect(x + s, y, 1, T);
+          c.fillStyle = rgba(STONE.shine, 0.5); if (upDown) c.fillRect(x, y + s + 1, T, 1); else c.fillRect(x + s + 1, y, 1, T);
+        }
+        continue;
+      }
+      // rock over the tile (nothing of the map's own shows through): a pale rock shelf, speckled
+      c.fillStyle = STONE.lip; c.fillRect(x, y, T, T);
+      c.fillStyle = STONE.shine; c.fillRect(x + 2 + speck, y + 3 + ((speck * 3) % 7), 2, 1); c.fillRect(x + 11 - speck, y + 12 - ((speck * 2) % 5), 2, 1);
+      c.fillStyle = STONE.top; c.fillRect(x + 9 - speck, y + 6 + (speck % 3), 1, 1); c.fillRect(x + 4 + speck, y + 13 - speck, 2, 1);
+      if (k === 2) { // the face: the shelf's bright lip, then the rock down to the ground
+        c.fillStyle = STONE.shine; c.fillRect(x, y + 3, T, 2);
+        c.fillStyle = STONE.mid; c.fillRect(x, y + 5, T, 2);
+        c.fillStyle = STONE.face; c.fillRect(x, y + 7, T, T - 7);
+        c.fillStyle = STONE.dark;
+        for (let s = (tx * 5 + ty * 3) % 4; s < T; s += 4) c.fillRect(x + s, y + 8 + ((s + tx) % 3), 1, T - 10 - ((s + tx) % 3));
+        c.fillRect(x, y + T - 1, T, 1);
+        const sh = c.createLinearGradient(0, y + T, 0, y + T + 10); // its shadow on the ground under it
+        sh.addColorStop(0, "rgba(27, 20, 32, 0.5)"); sh.addColorStop(1, "rgba(27, 20, 32, 0)");
+        c.fillStyle = sh; c.fillRect(x, y + T, T, 10);
+      }
+      // the other sides that look out on lower ground: a darker band at the outer edge, a dark line outside it
+      const down = k === 2 ? 7 : T; // (beside a face the band stops where the face begins)
+      c.fillStyle = STONE.mid;
+      if (bits & 1) c.fillRect(x, y, T, 3);
+      if (bits & 2) c.fillRect(x + T - 3, y, 3, down);
+      if (bits & 8) c.fillRect(x, y, 3, down);
+      c.fillStyle = STONE.dark;
+      if (bits & 1) c.fillRect(x, y, T, 1);
+      if (bits & 2) c.fillRect(x + T - 1, y, 1, T);
+      if (bits & 8) c.fillRect(x, y, 1, T);
+      // a corner tile (lower ground only cornerwise): a dark notch at that corner
+      if (!bits) [[-1, -1, 0, 0], [1, -1, T - 3, 0], [-1, 1, 0, T - 3], [1, 1, T - 3, T - 3]].forEach(([dx, dy, ox, oy]) => { if (lower(tx + dx, ty + dy, lv)) { c.fillStyle = STONE.mid; c.fillRect(x + ox, y + oy, 3, 3); } });
+    }
+    return pic;
+  }
+  function hills(adv) {
+    const g = adv.high && adv.high.grid;
+    if (!g || typeof document === "undefined") return;
+    if (hillsOf !== g) { hillPics.clear(); hillsOf = g; } // (another area's hills: their pictures go)
+    for (const h of g.hills) {
+      let pic = hillPics.get(h.id);
+      if (!pic) { pic = hillPic(h, g); hillPics.set(h.id, pic); }
+      ctx.drawImage(pic, h.x0 * g.T, h.y0 * g.T);
+    }
+  }
+
   /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
   function ground(v, now) {
     if (!foesAsked) askFoes();
     const adv = v.adv;
     if (!adv) return;
+    if (adv.high) hills(adv);
     if (adv.hazard) hz().ground(adv.hazard, now);
     for (const t of adv.things) { const d = secretDraw(t); if (d && d.layer === "under") d.draw(ctx, t, now, want); }
     const trail = want("battle/terrain/decal_ink_trail.png"); // an Inkling's drips, ending in a blot under a satchel
@@ -168,6 +242,18 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
         ctx.fillStyle = rgba((Math.floor(now / 110) + i) % 2 ? R64.gold : R64.orange, fade);
         ctx.fillRect(fx0 - 1, fy0 - tall, 2, tall);
       }
+    }
+    for (const l of adv.lights || []) { // (prototype adv_jump, the Lamplighter's wick) a light left where it landed: a warm pool on the ground, a small flame in its middle; foes in it walk slower
+      const k = l.k * (0.9 + 0.1 * Math.sin(now / 160 + l.id));
+      ctx.fillStyle = rgba(R64.gold, 0.16 * k);
+      ctx.beginPath(); ctx.ellipse(l.x, l.y, l.r, l.r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = rgba(R64.gold, 0.14 * k);
+      ctx.beginPath(); ctx.ellipse(l.x, l.y, l.r * 0.55, l.r * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = rgba(R64.gold, 0.5 * k); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(l.x, l.y, l.r, l.r * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+      const fx0 = Math.round(l.x), fy0 = Math.round(l.y), tall = 3 + (Math.floor(now / 130 + l.id) % 2);
+      ctx.fillStyle = rgba(R64.orange, k); ctx.fillRect(fx0 - 1, fy0 - tall, 2, tall);
+      ctx.fillStyle = rgba(R64.gold, k); ctx.fillRect(fx0 - 1, fy0 - tall + 1, 1, tall - 1);
     }
   }
 
@@ -554,7 +640,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
   function drop(d, now) {
     const x = Math.round(d.x), y = Math.round(d.y) - 4 - Math.round(Math.abs(Math.sin(now / 240 + d.id)) * 2);
     if (d.kind === "item") {
-      const icon = want(`adventure/items/${d.item}.png`); // its own 16 x 16 icon, a soft glint under it
+      const icon = want(`adventure/items/${iconOf(d.item)}.png`); // its own 16 x 16 icon (or the one standing in for it), a soft glint under it
       if (icon) {
         ctx.fillStyle = rgba(R64.gold, 0.25 + 0.15 * Math.sin(now / 200 + d.id));
         ctx.beginPath(); ctx.ellipse(x, y + 7, 7, 2, 0, 0, Math.PI * 2); ctx.fill();
@@ -576,6 +662,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
    * slowly circling its rim, popping as the cards close. */
   function over(v, now, calm = false) {
     const adv = v.adv;
+    if (spot) lay = adv && adv.seal && ctx.getTransform ? ctx.getTransform() : null;
     if (adv && adv.hazard) hz().over(adv.hazard, now, { me: v.me }); // (the dark, fog banks, a bolt: over the world)
     if (!adv || !v.me || v.me.fainted) return;
     // (the focus shield, prototype pve_focus: the same bubble while a move's card is open, fading in its last moments)
@@ -638,5 +725,11 @@ export function advDrawer({ ctx, want, bossFrame, foes = null }) {
     return out;
   }
 
-  return { ground, things, drawThing, fx, over, mapDots };
+  /** Where the world's point (x, y) was in that picture, as shares of its width and height ({x, y}: 0 its left or
+   * top edge, 1 its right or foot; k: the share of its width one px of the world took); null when no picture with the
+   * cards open has been drawn. */
+  const at = (x, y) => (lay && ctx.canvas && ctx.canvas.width && ctx.canvas.height
+    ? { x: (lay.a * x + lay.e) / ctx.canvas.width, y: (lay.d * y + lay.f) / ctx.canvas.height, k: lay.a / ctx.canvas.width } : null);
+
+  return { ground, things, drawThing, fx, over, mapDots, at };
 }

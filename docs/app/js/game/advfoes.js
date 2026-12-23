@@ -174,11 +174,12 @@ export const AREA_FOES = Object.fromEntries(Object.keys(AREA_TIER).map((area) =>
  * the Archive the makings are at home: always half or more. */
 export const makingShare = (fog, area = null) => Math.min(area === "archive" ? 0.75 : 0.55, (area === "archive" ? 0.5 : 0.25) + 0.12 * Math.max(0, fog - 1));
 /** What a foe costs the foe director (RoR2's credit costs): bigger and tougher costs more; a pack costs for each. */
+const priceOf = (hp) => 6 + hp / 6;
 export const foeCost = (id, elite = false) => {
   const f = FOES[id];
   if (!f) return 99;
   const pack = f.traits.pack ? (f.traits.pack[0] + f.traits.pack[1]) / 2 : 1;
-  return Math.round((6 + f.hp / 6) * pack * (elite ? ELITE_RULES.cost : 1));
+  return Math.round(priceOf(f.hp) * pack * (elite ? ELITE_RULES.cost : 1));
 };
 
 // ---------- elites: "Fog-crowned" (the plan, 6.3; their crowns are advfoemoves.js ELITES) ----------
@@ -253,3 +254,123 @@ function wireTraits() {
   }
 }
 wireTraits();
+
+// ---------- far attackers and close-up attackers (prototype "adv_foe_roles") ----------
+// The owner, 2026-12-23: "most enemies have sort of the same attack distance ... some enemies that attack you from like a
+// longer distance, and they tend to have low health ... other enemies that come closer ... they can only attack while
+// they're close by and in a small area ... and they tend to have slightly more health. So maybe like 3 attacks for the
+// ones that are closer, and like 1 attack for the ones that are farther away, generally speaking, at like the beginning
+// of a run."
+//
+// As the game is without the bands, by the rules everyone plays (tools/game_sim/adventure-roles-sim.mjs taps, at the
+// start of a run, 400 cards saved): the first areas' kinds take 1 to 3 taps whichever way they fight (a far Lampshell
+// 2-3, a close-up Tide jelly 1-2), and 24 of the 35 kinds begin their attacks from 110-150 px away, hog and wisp alike
+// (a chasing foe stops at 85% of its `reach`, and most reaches are 120-220). With the bands on, each kind has one:
+//   far    it keeps `keep` px off and shoots from `reach` (160 px at most for one that walks: on an upright phone the
+//          picture is 360 px wide, so it is on the screen when it aims). About 1 attack to fall; a big one about 2.
+//   close  it walks (leaps, rolls) right up, `reach` 40-90 px, and strikes a small area by itself. About 3 attacks to
+//          fall; a big one about 4; one of a pack, 1 each.
+// `hits` is the band's measure, in the player's ordinary attacks at the start of a run: its health is worked out from
+// it and its defence (hpFor), so the fog's scaling and the items keep the shape later in a run. `zones` shortens a
+// move's shape for a close-up foe (a Thornhog's roll is a short charge). A foe's attacks, their strength, their
+// warnings and the way out of each are unchanged. The engine keeps far attackers from piling up: FAR.atOnce of them
+// aim at a time, FAR.gap s apart (advbattle.js farHeld). Parts (a split seal's halves, a planted banner, the
+// Collector's jars) are unchanged.
+//
+// ROLE_HIT is one ordinary attack, as health x defence, BY THE RULES EVERYONE PLAYS (tools/game_sim/real-rules.mjs):
+// a normal tap (not a held one) of a line move (Tackle, or the creature's own element's first move: power 39 with the
+// rebalanced moves), by an ordinary creature (attack 20) of a player with 400 cards saved (creatures are x1 with no
+// cards, x1.4 with 400, x2 with 3000: livebattle.js cardScale; 400 is the player every Adventure number is tuned for,
+// and the middle of that range), in a card fight (foes' health x0.85, advbattle.js CARD_TUNE):
+//     39 x 0.6 x 0.6 (livebattle.js DAMAGE, V2_DAMAGE) x 20 x 1.396 / 0.85 = 461
+// It was 1250 at first: measured by sims that started an area with the old moves and the multiple-choice fights,
+// which nobody had any more, so that "3 attacks" took 8 to 12 taps in the app. tests/js/advfoeroles.test.mjs now works
+// this number out from the engine's own and counts the taps by the real rules: change a move's strength, V2_DAMAGE or
+// the card fights' numbers and it says to tune this again (adventure-roles-sim.mjs taps --real).
+// With `hits` - 0.45 attacks of health, a neutral tap fells a far attacker in 1 for every player (a new one with a
+// resisted move: sometimes 2), and a close-up one in 3 with 400 cards: 4 for a player with no cards yet (3 with a
+// strong move), 2 with 3000 or more.
+export const ROLE_HIT = 460;
+export const FAR = { reach: 160, keep: 110, atOnce: 2, gap: 0.6 };
+export const hpFor = (hits, def) => Math.round(((hits - 0.45) * ROLE_HIT) / def);
+const far = (hits = 1, o = {}) => ({ band: "far", hits, reach: FAR.reach, keep: FAR.keep, ...o });
+const close = (hits = 3, o = {}) => ({ band: "close", hits, reach: 56, keep: 0, ...o });
+/** A band changes a kind's health, so what the director pays for it and the letters it leaves follow, by the director's
+ * own rule (foeCost: 6 + health / 6): a far attacker with a third of its old health costs about half, so about twice as
+ * many come, each leaving about half the letters; a close-up one with more health comes less often and leaves more.
+ * Letters a minute and the health the team loses then stay near the game without the bands, in the first areas for a
+ * new player, the sims' 400-card one and one with 3000 alike (adventure-roles-sim.mjs areas --real --cards N), and
+ * letters a minute in every later area; there the foes fall a little sooner than before (a big one took 5 to 7 taps),
+ * so the team loses about a quarter less health a minute between Waystones.
+ * The first tuning had four other numbers here, settled by the old rules: close-up blows half as hard, 60% more
+ * letters, a dearer close-up foe (30% for each attack past the first) and 6 foes awake instead of 8. By the real rules
+ * they made the first areas easier and richer than before (half the health lost, a fifth more letters), so the blows
+ * are as they were, 8 are awake as ever (CROWD), and the price and the letters follow the health instead. */
+export const priceK = (baseHp, hp) => priceOf(hp) / priceOf(baseHp);
+/** The most foes awake at once with the bands on: the same 8 as without (advbattle.js MAX_FOES). */
+export const CROWD = { awake: 8 };
+export const ROLE_TUNE = {
+  // the Collector's makings
+  inkling: close(3, { reach: 46 }),
+  page_wisp: far(1),
+  jar_keeper: far(2, { reach: 180, keep: 100 }),
+  hush_moth: far(1),
+  wax_seal: close(1, { reach: 60 }), // (its toughness is its splitting: 2 small seals, then 4 drips)
+  quill_knight: close(4, { reach: 70 }),
+  // Lantern bay shore
+  lampshell: far(1),
+  tide_jelly: close(3),
+  fog_gull: far(1),
+  // Willow falls
+  thornhog: close(3, { reach: 60, zones: { thorn_roll: { len: 96 } } }),
+  puffcap: far(1, { reach: 150, keep: 100 }),
+  lily_leaper: close(3, { reach: 90 }),
+  // Ember springs
+  cinder_newt: far(1),
+  ember_tick: close(2, { reach: 80 }), // (its pop costs it half its own health)
+  vent_toad: far(2, { reach: 180, keep: 120 }),
+  // Stormwatch tarn
+  static_sprite: far(1, { keep: 120 }),
+  storm_ram: close(4, { reach: 64, zones: { thunder_ring: { r1: 120 } } }),
+  tower_rook: far(1, { reach: 170, keep: 120 }),
+  // Crystal grotto
+  geode_beetle: close(4, { reach: 64, zones: { geode_roll: { len: 96 } } }),
+  glow_bat: close(2, { reach: 70, zones: { shriek: { r: 70 } } }),
+  crystal_lurker: far(2, { reach: 190, keep: 0 }),
+  // Mistmere
+  lure_wisp: close(3, { reach: 70 }),
+  bog_maw: far(2, { reach: 190, keep: 0 }),
+  moon_moth: far(2, { reach: 160, keep: 100 }),
+  // the Sunken dungeon
+  empty_helm: close(4, { reach: 70 }),
+  grate_rats: close(1, { reach: 50 }),
+  gargoyle: close(4, { reach: 90 }),
+  // the Old fort
+  banner_bearer: far(1, { reach: 150, keep: 110 }),
+  crossbow_scarecrow: far(2, { reach: 190, keep: 0 }),
+  shield_guard: close(4, { reach: 64, hp: 110 }), // (its shield is its toughness: its numbers stay)
+  // the Echo mines
+  echo_bat: far(1),
+  cave_grub: close(4, { reach: 70 }),
+  ore_slinger: far(2, { reach: 170, keep: 120 }),
+  // the Archive
+  index_mites: close(1, { reach: 40 }),
+  shelf_golem: far(3, { reach: 170, keep: 100 }),
+};
+const ROLE_ROWS = new Map();
+/** A foe kind's row with the bands on: its FOES row with its band's reach, keep and health (a far attacker's health is
+ * never raised), and its price to the director (`costK`) and its letters following that health (priceK). A kind whose
+ * health is set by hand (the Shield guard) keeps its price and letters. A part, or a kind with no band: its FOES row. */
+export function roleRow(kind) {
+  if (ROLE_ROWS.has(kind)) return ROLE_ROWS.get(kind);
+  const base = FOES[kind], t = ROLE_TUNE[kind];
+  let row = base || null;
+  if (base && t) {
+    const want = hpFor(t.hits, base.def);
+    const hp = t.hp != null ? t.hp : t.hits <= 1 || t.band === "far" ? Math.min(base.hp, want) : want; // (a far attacker, and any foe that takes one attack: never more health than without the bands)
+    const k = t.hp != null ? 1 : priceK(base.hp, hp);
+    row = { ...base, ...t, hp, letters: Math.max(1, Math.round(base.letters * k)), costK: k };
+  }
+  ROLE_ROWS.set(kind, row);
+  return row;
+}

@@ -27,7 +27,7 @@ import * as battlemap from "./battlemap.js";
 import { matchup } from "./data.js";
 import { inside, HIT_UP, WAVE_S, SHOW_S } from "./crowdbattle.js";
 import { bossMove } from "./raid.js";
-import { AREA_FOES, FOES, GUARDIANS, foeCost, foeMove, makingShare, rollElite } from "./advfoes.js";
+import { AREA_FOES, CROWD, FAR, FOES, GUARDIANS, ROLE_TUNE, foeCost, foeMove, makingShare, roleRow, rollElite } from "./advfoes.js";
 import * as FM from "./advfoemoves.js";
 import * as IT from "./advitems.js";
 import { AREAS, GROUND, dressMap, pickVariant } from "./advareas.js";
@@ -37,6 +37,8 @@ import * as SD from "./advsealed.js";
 import * as HZ from "./advhazards.js";
 import * as CAP from "./advcapsule.js";
 import * as ST from "./advstatus.js";
+import * as JP from "./advjump.js";
+import * as HG from "./advheight.js";
 import * as A from "./adventure.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
@@ -122,7 +124,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
@@ -130,6 +132,9 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     if (!info.built && dressMap) arena = dressMap(arena, area, rng32(seed ^ 0x5eed), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0) : null) || arena;
   }
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
+  const jumpSpots = jump ? layJumpSpots(shared, ground) : null; // (prototype adv_jump: a fenced plot and an islet, before anything else is placed)
+  const hills = high && jump && HG.HIGH_AREAS[area] && !map ? layHills(shared, ground, HG.HIGH_AREAS[area]) : null; // (prototype adv_high_ground: cliffs and hills, in the areas that have them; it needs the jump)
+  if (hills) shared.high = hills; // (the screen reads it off the map: the mini-map, the cliffs' stand-in pictures)
   const inst = LB.newLiveBattle({
     mine: team, theirs: [standIn()], map: shared, mode: "adventure", wordMode: "alltime", cards: { me: cards || 0 }, ask, rand, ground,
     remote: true, race: false, walkQuiz: true, aim: true, aimMoment: !auto, v2: !!v2, auto, breakProps, focus: !!focus, cardMode: !!cardMode,
@@ -148,6 +153,12 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     shell: null, hazard: null, ist: IT.newItemState(), later: [], patches: [], until: { slow: 0, unseen: 0, reveal: 0, clock: 0 }, clockK: 1,
     freeHeavy: false, cardMode: !!cardMode, stats: [], h: 0, hintAt: inst.nextHint, base: inst.mine.map((f) => ({ atk: f.atk, def: f.def, max: f.max, spd: f.spd })), auto,
   };
+  a.roles = !!roles; // (prototype adv_foe_roles: far attackers and close-up attackers, advfoes.js ROLE_TUNE; set before any foe is placed)
+  a.farAt = -99;
+  a.jumpOn = !!jump; // (prototype adv_jump: the creature may jump; off, nothing below ever sets a.jump)
+  a.jump = null; a.jumpAt = 0; a.jumpSpots = jumpSpots || [];
+  a.high = hills; a.edgeFor = 0; // (prototype adv_high_ground: the hills, and how long it has pushed against an edge)
+  a.jumpHold = false; a.lights = []; a.skid = null; a.bellUntil = 0; // (the jump's items: Jump held, the wick's lights, the shoes' slide, the bell)
   a.park = parkSpot(a);
   placeThings(a);
   placeCrossings(a);
@@ -162,10 +173,70 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
 
   if (a.run.relic) IT.takeRelic(a.ist, a.run.relic, 0);
+  if (a.high) for (const hl of a.high.hills) if (hl.lv === 2 && feetOk(a, hl.x, hl.y)) a.drops.push({ id: ++a.seq, kind: "letters", n: HILL_LETTERS, x: hl.x, y: hl.y, t: 1, shape: 0 }); // (loose letters on a hill's very top)
+  for (const sp of a.jumpSpots) { // (what the test spots hold: the run's first Skipping stone in the plot, loose letters on the islet)
+    if (sp.holds === "item" && !a.run.items.skipping_stone) a.drops.push({ id: ++a.seq, kind: "item", item: "skipping_stone", x: sp.x, y: sp.y, t: 1 });
+    if (sp.holds === "letters") a.drops.push({ id: ++a.seq, kind: "letters", n: JP.ISLET_LETTERS, x: sp.x, y: sp.y, t: 1, shape: 0 });
+  }
   applyItems(a);
   const hp = run && Array.isArray(run.hp) ? run.hp : null; // (health carried from the area before: a share of each one's)
   if (hp) a.inst.mine.forEach((f, i) => { if (typeof hp[i] === "number") f.hp = Math.max(1, Math.round(f.max * Math.max(0.05, Math.min(1, hp[i])))); });
   return a;
+}
+
+/** Loose letters on a hill's top (before the fog scales them), for the climb. */
+export const HILL_LETTERS = 18;
+const feetOk = (a, x, y) => a.ground.canStand(a.map, x, y, walker("grove"));
+/** Ground a hill or a test spot may be built on: plain, dry, walkable, nothing special on it; a bush, a rock or a tree
+ * there may go (what a shot would break, never a landmark or a secret's prop). */
+function buildable(map, ground) {
+  const T = battlemap.TILE, TR = (ground && ground.TERRAIN) || battlemap.TERRAIN;
+  return (tx, ty) => {
+    const t = TR[map.tiles[ty * map.cols + tx]];
+    if (!t || !t.walk || t.fixed || t.speed < 0.75 || t.burn || t.heal || t.flow || t.spikes || battlemap.WATERY.has(t.id) || /floor|carpet|bridge/.test(t.id)) return false;
+    const x = (tx + 0.5) * T, y = (ty + 0.5) * T;
+    return ground.canStand(map, x, y, walker("grove")) || (ground.breakableAt || battlemap.breakableAt)(map, x, y);
+  };
+}
+/** The hills (prototype adv_high_ground; advheight.js layHigh) on the area's own copy of its map. What stood on a
+ * tile that became cliff or ramp goes (and the ground just outside a ramp is cleared, to walk up to it); what stands
+ * on a hill's top stays, so a hill keeps its trees. */
+function layHills(map, ground, plan) {
+  const st = map.starts && map.starts.me;
+  if (!st || !map.cols || !map.tiles) return null;
+  const T = battlemap.TILE;
+  const before = map.tiles.slice();
+  const high = HG.layHigh(map, st, buildable(map, ground), plan, T);
+  if (!high) return null;
+  const breakIt = ground.breakProp || battlemap.breakProp;
+  for (let i = 0; i < high.level.length; i++) {
+    if (!high.level[i] || !(map.tiles[i] === HG.CLIFF || high.ramp[i])) continue;
+    const tx = i % map.cols, ty = Math.floor(i / map.cols);
+    breakIt(map, (tx + 0.5) * T, (ty + 0.5) * T);
+    if (high.ramp[i]) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]]) breakIt(map, (tx + dx + 0.5) * T, (ty + dy + 0.5) * T);
+  }
+  if (Array.isArray(map.decals)) map.decals = map.decals.filter((d) => { const i = Math.floor(d.y / T) * map.cols + Math.floor(d.x / T); return before[i] === map.tiles[i] && !high.ramp[i]; });
+  return high;
+}
+/** The jump's test spots (prototype adv_jump; advjump.js laySpots) on the area's own copy of its map: only plain, dry
+ * ground is built on; a bush, a rock or a tree in the way goes (what a shot would break, never a landmark or a
+ * secret's prop), and so do the small ground pictures (decals) on the changed tiles. */
+function layJumpSpots(map, ground) {
+  const st = map.starts && map.starts.me;
+  if (!st || !map.cols || !map.tiles) return [];
+  const T = battlemap.TILE, TR = (ground && ground.TERRAIN) || battlemap.TERRAIN;
+  const before = map.tiles.slice();
+  const open = (tx, ty) => {
+    const t = TR[map.tiles[ty * map.cols + tx]];
+    if (!t || !t.walk || t.fixed || t.speed < 0.75 || t.burn || t.heal || t.flow || t.spikes || battlemap.WATERY.has(t.id) || /floor|carpet|bridge/.test(t.id)) return false;
+    const x = (tx + 0.5) * T, y = (ty + 0.5) * T;
+    return ground.canStand(map, x, y, walker("grove")) || (ground.breakableAt || battlemap.breakableAt)(map, x, y);
+  };
+  const spots = JP.laySpots(map, st, open, T);
+  const breakIt = ground.breakProp || battlemap.breakProp;
+  for (const sp of spots) { const half = (sp.size - 1) / 2 * T; for (let dy = -half; dy <= half; dy += T) for (let dx = -half; dx <= half; dx += T) breakIt(map, sp.x + dx, sp.y + dy); }
+  if (spots.length && Array.isArray(map.decals)) map.decals = map.decals.filter((d) => { const i = Math.floor(d.y / T) * map.cols + Math.floor(d.x / T); return before[i] === map.tiles[i]; });
+  return spots;
 }
 
 /** The stand-in in the player's battle: never moves by itself, never attacks, never faints (its health is huge). */
@@ -477,10 +548,16 @@ function pickFoe(a, first = false) {
   return list[Math.floor(a.rand() * list.length)];
 }
 function spawn(a, kind, start = false, place = null, elite = null) {
-  const info = FOES[kind];
+  const info = a.roles ? roleRow(kind) : FOES[kind];
   if (!info) return null;
-  const at = place || (start ? spotAt(a, null, { min: 300, type: info.element }) : outOfView(a, info.element));
+  let at = place || (start ? spotAt(a, null, { min: 300, type: info.element }) : outOfView(a, info.element));
   if (!at) return null;
+  let perch = null;
+  if (a.high && !place && !info.rooted && farKind(kind) && a.rand() < LEDGE_SHARE) { // (prototype adv_high_ground: a far attacker likes a hill's edge to stand on)
+    const m = me(a);
+    const led = HG.ledgeNear(a.high, a.map, at, (x, y) => a.ground.canStand(a.map, x, y, walker(info.element)) && (!m || dist({ x, y }, m) > 200) && !a.foes.some((o) => dist(o, { x, y }) < 28));
+    if (led) { at = { x: led.x, y: led.y }; perch = led.hill; }
+  }
   const el = elite && FM.ELITES[elite] ? FM.ELITES[elite] : null;
   const k = A.foeScale(fog(a)) * (el ? el.hp || 1 : 1);
   const tune = a.cardMode ? CARD_TUNE[COUNTER.mode] || CARD_TUNE.warning : { hp: 1, atk: 1 }; // (prototype adv_cards)
@@ -489,6 +566,8 @@ function spawn(a, kind, start = false, place = null, elite = null) {
     type: info.element, state: "wander", path: null, replan: 0, wanderTo: null, wanderAt: 0, nextAt: 0.8 + a.rand() * 1.5, act: null, face: -1, hurt: 0,
     dizzy: 0, leave: 0, burn: null, level: A.foeLevel(fog(a)), fly: !!info.fly, elite: el ? elite : null,
   };
+  if (a.roles) f.row = info; // (its row with its band's numbers: statsOf)
+  if (perch) f.perch = perch; // (it keeps to its hill while the creature is below)
   if (el) f.atk = info.atk * A.foeScale(fog(a)) * (el.atk || 1);
   a.foes.push(f);
   return f;
@@ -504,7 +583,44 @@ function outOfView(a, type) {
   }
   return null;
 }
-const statsOf = (f) => (f.guardian ? GUARDIANS[f.guardian] : FOES[f.kind]);
+const statsOf = (f) => (f.guardian ? GUARDIANS[f.guardian] : f.row || FOES[f.kind]);
+// ---------- the hills (prototype adv_high_ground; advheight.js) ----------
+/** The share of far attackers that come in on a hill's edge, where one is near. */
+const LEDGE_SHARE = 0.6;
+const farKind = (kind) => !!ROLE_TUNE[kind] && ROLE_TUNE[kind].band === "far";
+const lvOf = (a, p) => HG.levelAt(a.high, p.x, p.y);
+/** Whether two standing on the area's ground are on one level (or joined by a ramp one of them is on). */
+const levelWith = (a, p, q) => !a.high || HG.reaches(lvOf(a, p), HG.rampAt(a.high, p.x, p.y), lvOf(a, q), HG.rampAt(a.high, q.x, q.y));
+/** A walking foe above the creature, at its hill's edge and close: it drops off the edge toward it (one way: it climbs
+ * by a ramp). Returns true when it did. */
+function dropDown(a, f, m, d) {
+  if (f.fly || f.perch || f.guardian || statsOf(f).rooted || d > 150 || a.inst.time < (f.dropAt || 0) || lvOf(a, f) <= lvOf(a, m)) return false;
+  const u = unit(m.x - f.x, m.y - f.y);
+  if (HG.edgeAhead(a.high, a.map, f.x, f.y, u, 14) < 0) return false;
+  for (const far of [40, 48, 56]) {
+    const x = f.x + u.x * far, y = f.y + u.y * far;
+    if (lvOf(a, { x, y }) < lvOf(a, f) && a.ground.canStand(a.map, x, y, walker(f.type))) {
+      f.slide = { x0: f.x, y0: f.y, t: 0 }; f.x = x; f.y = y; f.path = null; f.dropAt = a.inst.time + 1.5; f.nextAt = Math.max(f.nextAt, a.inst.time + 0.5);
+      return true;
+    }
+  }
+  return false;
+}
+/** Far attackers never pile up (prototype adv_foe_roles): FAR.atOnce of them have an attack on its way at a time, and
+ * they begin FAR.gap s apart, so on a phone there is always a way out of what is coming. */
+function farHeld(a, f) {
+  if (!a.roles) return false;
+  const row = statsOf(f);
+  if (!row || row.band !== "far") return false;
+  if (a.inst.time < a.farAt + FAR.gap) return true;
+  const busy = new Set();
+  for (const z of a.zones) {
+    if (z.landed || z.foe === f.id || busy.has(z.foe)) continue;
+    const o = a.foes.find((x) => x.id === z.foe);
+    if (o && (statsOf(o) || {}).band === "far") busy.add(o.id);
+  }
+  return busy.size >= FAR.atOnce;
+}
 const moveOf = (id) => foeMove(id) || bossMove(id);
 
 /** A foe walks toward a point at its own pace, sliding along what stops it (fliers float over everything). */
@@ -615,21 +731,34 @@ function foeThink(a, f, h, events) {
     f.nextAt = Math.max(f.nextAt, a.inst.time + 0.8);
     return;
   }
+  // (prototype adv_high_ground) the creature on another level: a far attacker on its hill holds its ledge and shoots
+  // down with what crosses; a walker above it at its hill's edge drops off toward it; one below goes round by a ramp
+  const apart = !!a.high && !levelWith(a, f, m);
+  const crossing = apart ? (f.guardian ? GUARDIANS[f.guardian].moves : info.moves).find((x) => moveOf(x) && moveOf(x).power && FM.attackCrosses(moveOf(x)) && !(IT.hushed(a.run.items) && x !== info.moves[0])) || null : null;
+  const ready = () => a.inst.time >= f.nextAt && !focused(a) && !a.zones.some((z) => z.foe === f.id && !z.landed) && !farHeld(a, f);
+  if (apart && f.perch && lvOf(a, f) > lvOf(a, m)) {
+    if (Math.abs(m.x - f.x) > 2) f.face = m.x < f.x ? -1 : 1;
+    if (crossing && d <= Math.max(info.reach || 60, PERCH_REACH) && ready()) events.push(...attack(a, f, crossing));
+    return;
+  }
+  if (apart && dropDown(a, f, m, d)) return;
   const role = FM.ROLES[info.role]; // (a guardian's row may have a role too)
   if (role && role.think) { role.think(foeCtx(a, f, { d }), h); return; }
   const reach = info.reach || 60, keep = info.keep || 0;
-  if (keep && d < keep * 0.8) walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, h, 0.7, true); // (it backs off to its range)
-  else if (d > reach * 0.85) followPath(a, f, { x: m.x, y: m.y }, h);
+  if (keep && d < keep * 0.8 && !apart) walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, h, 0.7, true); // (it backs off to its range)
+  else if (d > reach * 0.85 || (apart && !crossing)) followPath(a, f, { x: m.x, y: m.y }, h); // (nothing of its reaches the other level: it comes round)
   else if (f.fly && !a.ground.canStand(a.map, f.x, f.y, walker(f.type)) && a.ground.safeSpotNear) { // in range, but over a wall: it drifts to open ground
     const s = a.ground.safeSpotNear(a.map, f.x, f.y, walker(f.type));
     if (s) walkTo(a, f, s, h, 0.5);
   }
   if (Math.abs(m.x - f.x) > 2) f.face = m.x < f.x ? -1 : 1;
-  if (d <= reach && a.inst.time >= f.nextAt && !focused(a) && !a.zones.some((z) => z.foe === f.id && !z.landed)) {
-    const id = chooseMove(a, f, d);
+  if (d <= reach && ready()) {
+    const id = apart ? crossing : chooseMove(a, f, d); // (an attack that stays on its own level would be wasted)
     if (id) events.push(...attack(a, f, id));
   }
 }
+/** From its ledge a far attacker shoots this far at a creature below (px), whatever its own reach on the flat. */
+const PERCH_REACH = 150;
 
 /** A muddled foe (Jumbled letters, prototype adv_status; advstatus.js): it stumbles about, or goes for the nearest
  * other foe with its plain hit, a circle on that foe that lands on foes only, never on the player. */
@@ -667,7 +796,7 @@ function chooseMove(a, f, d) {
     const list = rage ? g.moves : g.moves.slice(0, 3);
     return list[Math.floor(a.rand() * list.length)];
   }
-  const info = FOES[f.kind];
+  const info = f.row || FOES[f.kind];
   const [plain, sig] = info.moves;
   if (IT.hushed(a.run.items)) return plain; // (the Hush stone: no signature attacks)
   const pick = FM.CHOOSE[info.choose || f.kind]; // (a row's `choose`, else the entry named after the foe)
@@ -693,11 +822,14 @@ function attack(a, f, moveId, { again = false } = {}) {
   if (!mv || !m) return [];
   const info = statsOf(f);
   if (!again) f.nextAt = a.inst.time + (info.every || 3) * (0.85 + a.rand() * 0.3) + (mv.warn || 1) + (mv.repeat ? (mv.repeat.n - 1) * (mv.repeat.gap || 0.6) : 0);
-  const z = mv.zone;
+  const z = a.roles && info && info.zones && info.zones[mv.id] ? { ...mv.zone, ...info.zones[mv.id] } : mv.zone; // (a close-up foe's shorter shape)
+  if (a.roles && !again && info && info.band === "far") a.farAt = a.inst.time;
   const look = FOES[f.kind] ? FOES[f.kind].look : null;
   const base = { move: mv.id, element: mv.element, foe: f.id, t: 0, warn: (mv.warn || 1) * (a.cardMode ? IT.warnMult(a.run.items) : 1), landed: false, // (the card fights: the Collector's jar's price)
                 hit: false, look, after: mv.after || null,
-                 ...(mv.track ? { track: true } : {}) };
+                 ...(mv.track ? { track: true } : {}),
+                 ...(a.jumpOn ? { high: FM.attackHigh(mv, z) } : {}), // (prototype adv_jump: a low attack passes under a creature in the air)
+                 ...(a.high ? { lv: lvOf(a, f), onRamp: HG.rampAt(a.high, f.x, f.y), cross: FM.attackCrosses(mv, z) } : {}) }; // (prototype adv_high_ground: the level it is made on, and whether it reaches another)
   const out = [];
   const put = (o) => { const zz = { ...base, id: ++a.seq, ...o }; out.push(zz); return zz; };
   const dir = unit(m.x - f.x, m.y - f.y);
@@ -707,7 +839,8 @@ function attack(a, f, moveId, { again = false } = {}) {
   const roll = mv.after === "roll";
   const lineTo = (dx, dy, len) => {
     let l = 0;
-    const stop = (x, y) => a.ground.blocksShot(a.map, x, y) && (roll || !breaks(a, x, y));
+    const bound = !!a.high && !FM.attackCrosses(mv, z), lv0 = bound ? lvOf(a, f) : 0; // (a ground-bound line ends where the ground changes level)
+    const stop = (x, y) => (a.ground.blocksShot(a.map, x, y) && (roll || !breaks(a, x, y))) || (bound && lvOf(a, { x, y: y + HIT_UP }) !== lv0 && !HG.rampAt(a.high, x, y + HIT_UP));
     while (l < len && !stop(f.x + dx * (l + 8), f.y - HIT_UP + dy * (l + 8))) l += 8;
     return { len: Math.max(16, l), blocked: l < len };
   };
@@ -768,6 +901,9 @@ function attack(a, f, moveId, { again = false } = {}) {
   return [{ kind: "foe-move", foe: f.id, move: mv.id, x: f.x, y: f.y }];
 }
 
+/** Up out of a foe's reach: in the air on a move of its own (a sky dive, a leap). A jump (prototype adv_jump) is not:
+ * it is over a LOW attack in the middle of its arc and a HIGH one still lands (zonesTick below; advjump.js clear). */
+const upOut = (m) => !!m.air && !m.air.jump;
 function zonesTick(a, h, events) {
   const m = me(a);
   for (const z of a.zones) {
@@ -792,7 +928,7 @@ function zonesTick(a, h, events) {
       if (z.hit || !m || m.fainted) continue;
       const u = unit(m.x - z.x, m.y - HIT_UP - z.y);
       z.x += u.x * z.speed * h; z.y += u.y * z.speed * h;
-      if (Math.hypot(m.x - z.x, m.y - HIT_UP - z.y) < z.r + 8 && !m.air && !m.under) { z.hit = true; if (f) events.push(...hitMe(a, f, z)); }
+      if (Math.hypot(m.x - z.x, m.y - HIT_UP - z.y) < z.r + 8 && !upOut(m) && !m.under) { z.hit = true; if (f) events.push(...hitMe(a, f, z)); }
       continue;
     }
     if (!z.landed) {
@@ -807,8 +943,13 @@ function zonesTick(a, h, events) {
     }
     const waves = z.kind === "ring" || z.kind === "sweep";
     if (z.heal || z.hit || z.t > z.warn + (waves ? WAVE_S : 0.05)) continue;
-    if (!m || m.fainted || m.air || m.under) continue;
+    if (!m || m.fainted || upOut(m) || m.under) continue;
     if (!inside(z, m, a)) continue;
+    if (a.high && z.cross === false && !HG.reaches(z.lv, z.onRamp, lvOf(a, m), HG.rampAt(a.high, m.x, m.y))) continue; // (prototype adv_high_ground: a ground-bound attack on another level doesn't reach it)
+    if (z.high === false && a.jump && a.jump.who === m && JP.clear(a.jump)) { // (prototype adv_jump: it is over a low attack)
+      if (!z.dodged) { z.dodged = true; events.push({ kind: "jump-dodge", move: z.move, x: m.x, y: m.y }); }
+      continue;
+    }
     z.hit = true;
     const zm = moveOf(z.move);
     if (f && !(zm && zm.power === 0)) events.push(...hitMe(a, f, z)); // (a move of no power: a ring, a banner planted, a call; it never taps)
@@ -1087,6 +1228,7 @@ export function addItem(a, id, events = []) {
 export function useRelic(a) {
   const m = me(a);
   if (a.over || !m || m.fainted) return [];
+  if (a.ist.relic === "wayfarers_whistle" && !canDash(a)) return []; // (no dash could begin: the whistle keeps its breath)
   const fx = IT.useRelic(a.ist, a.inst.time, { atk: m.atk });
   if (!fx.length) return [];
   return [{ kind: "relic-used", item: a.ist.relic }, ...doFx(a, fx, null)];
@@ -1129,6 +1271,20 @@ function doFx(a, list, foe) {
       case "buff": break; // (liveStats reads the buff from the items' state)
       case "capsule": CAP.drop(a, events); break; // (a letter capsule turns up now: Wanderer's lantern, the Muffle whistle)
       case "heavy": a.freeHeavy = true; break;
+      // (prototype adv_jump, the jump's items) a light left where it landed; the foes near shoved back a step and the
+      // rocks and crates round it broken, with no damage; the whistle's dash
+      case "light": if (m) { a.lights.push({ id: ++a.seq, x: m.x, y: m.y, r: x.r || IT.LIGHT.r, at: now, until: now + (x.s || 4) }); if (a.lights.length > IT.LIGHT.most) a.lights.shift(); } break;
+      case "shove": if (m) {
+        for (const f of a.foes) {
+          if (f.leave || f.hidden || dist(f, m) > (x.r || 40)) continue;
+          const u = unit(f.x - m.x, f.y - m.y), push = f.guardian ? (x.push || 20) / 3 : x.push || 20;
+          const nx = f.x + u.x * push, ny = f.y + u.y * push;
+          if (f.fly || a.ground.canStand(a.map, nx, ny, walker(f.type))) { f.slide = { x0: f.x, y0: f.y, t: 0 }; f.x = nx; f.y = ny; }
+        }
+        if (a.inst.breakProps) for (let k = 0; k < 8; k++) LB.smashLine(a.inst, m.x, m.y - 4, Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4), x.r || 40, { side: "me", move: "thunder_clog", element: "plain" }, events);
+        ev.r = x.r || 40;
+      } break;
+      case "dash": { const d = dash(a, x.len); if (!d.length) continue; events.push(...d); break; }
       case "reveal": a.until.reveal = Math.max(a.until.reveal, now + (x.s || 20)); break;
       case "clock": a.until.clock = now + (x.s || 20); a.clockK = Math.max(0, x.mult == null ? 1 : x.mult); break;
       case "flee": if (m) { for (const f of a.foes) if (!f.leave && !f.guardian && dist(f, m) < 300) { f.state = "wander"; f.path = null; f.nextAt = Math.max(f.nextAt, now + 2); } a.engaged = null; } break;
@@ -1148,6 +1304,10 @@ function itemsTick(a, h, foe, events) {
   }
   for (const p of a.patches) for (const f of a.foes) if (!f.leave && Math.hypot(f.x - p.x, f.y - p.y) < p.r) hurtFoe(a, f, p.dps * h, events, { burn: true });
   a.patches = a.patches.filter((p) => now < p.until);
+  if (a.lights.length) { // (prototype adv_jump, the Lamplighter's wick: a foe in a light walks slower; a harder slow on it is left alone)
+    a.lights = a.lights.filter((l) => now < l.until);
+    for (const l of a.lights) for (const f of a.foes) if (!f.leave && !f.guardian && dist(f, l) < l.r && !(f.slowUntil > now && f.slowK < IT.LIGHT.slow)) { f.slowUntil = now + 0.2; f.slowK = IT.LIGHT.slow; }
+  }
   const m = me(a);
   const heal = IT.tickHeal(items, { dt: h, fighting: !!foe });
   if (heal > 0 && m && !m.fainted) m.hp = Math.min(m.max, m.hp + m.max * heal);
@@ -1162,7 +1322,7 @@ function foeCtx(a, f, extra = {}) {
     follow: (pt, share = 1) => followPath(a, f, pt, a.h, share),
     backOff: (share = 0.7) => (m ? walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, a.h, share) : false),
     hold() {},
-    canAttack: () => !shielded(a) && !focused(a) && !f.act && a.inst.time >= f.nextAt && !a.zones.some((z) => z.foe === f.id && !z.landed),
+    canAttack: () => !shielded(a) && !focused(a) && !f.act && a.inst.time >= f.nextAt && !a.zones.some((z) => z.foe === f.id && !z.landed) && !farHeld(a, f),
     attack: (id) => { if (api.canAttack() && moveOf(id)) a.fired.push(...attack(a, f, id)); },
     puddle: (x, y, r, s) => a.puddles.push({ id: ++a.seq, foe: f.id, x, y, r, at: a.inst.time, until: a.inst.time + s }),
     ring: (x, y, r, s, heal) => a.rings.push({ id: ++a.seq, foe: f.id, x, y, r, until: a.inst.time + s, heal, mine: false }),
@@ -1274,6 +1434,129 @@ export function input(a, cmd = {}) {
   if (cmd.attack && a.freeHeavy) { cmd = { ...cmd, heavy: true }; a.freeHeavy = false; } // (Glyph chalk: this one goes off held)
   LB.input(a.inst, cmd, "me");
   if (cmd.fire === true && a.inst.aiming) a.fired.push(...LB.fire(a.inst));
+  if (cmd.jumpHold != null && a.jumpOn) a.jumpHold = !!cmd.jumpHold; // (Jump kept down: the Thistledown cloak drifts)
+  if (cmd.jump && a.jumpOn) a.fired.push(...jump(a, typeof cmd.jump === "object" ? cmd.jump : null));
+}
+
+// ---------- the jump (prototype adv_jump; advjump.js has its rules) ----------
+/** Which way the creature is trying to go: the stick or the drag, else along its path to a tapped spot, else the way it
+ * is moving; null when it stands still (a hop on the spot). */
+function heading(a, m) {
+  const c = a.inst.ctl && a.inst.ctl.me;
+  if (c && c.move) return c.move;
+  if (c && c.dest && c.path && c.path.length) { const p = c.path[0]; if (dist(m, p) > 2) return unit(p.x - m.x, p.y - m.y); }
+  return Math.hypot(m.vx || 0, m.vy || 0) > 5 ? unit(m.vx, m.vy) : null;
+}
+/** Its walk × this (the jump's items): the Landing bell for a moment after a landing, the Tailwind ribbon while no foe
+ * is after it (none engaged, none chasing it close by). */
+function walkMult(a, m) {
+  const items = a.run.items;
+  let k = 1;
+  if (a.inst.time < a.bellUntil) k += IT.BELL_WALK;
+  const wind = IT.tailwind(items);
+  if (wind > 0 && a.engaged == null && !a.foes.some((f) => !f.leave && f.state === "chase" && dist(f, m) < 260)) k += wind;
+  return k;
+}
+/** Seconds of pushing against a hill's edge before it hops down by itself. */
+export const EDGE_S = 0.22;
+/** How many jumps it may make before landing: one, and one more for each Skipping stone. */
+export const jumpsOf = (a) => (a.jumpOn ? 1 + IT.extraJumps(a.run.items) : 0);
+/** Whether a jump would begin now (the button's state). */
+export function canJump(a) {
+  const m = me(a);
+  if (!a.jumpOn || a.over || !m || m.fainted || a.seal || a.picking || a.inst.aiming) return false;
+  if (a.inst.quiz && (a.inst.quiz.card || (a.inst.focus && a.inst.quiz.side === "me"))) return false; // (a card open: it stands still)
+  if (a.jump) return a.jump.who === m && a.jump.n < jumpsOf(a) && JP.mayAgain(a.jump);
+  return !(m.air || m.under || m.thrown || m.dash || m.charging || m.stun > 0) && a.inst.time >= a.jumpAt;
+}
+/** The creature jumps: the way `dir` points ({x, y}; none: the way it is going). Returns its events. */
+export function jump(a, dir = null) {
+  if (a.jumpOn && a.jump && !a.jump.back && a.jump.n < jumpsOf(a) && !JP.mayAgain(a.jump)) { // (pressed early in the air: the next jump begins at the top of this one)
+    a.jump.want = { dir: dir && (dir.x || dir.y) ? dir : null };
+    return [];
+  }
+  if (!canJump(a)) return [];
+  const m = me(a), j = a.jump;
+  const from = j ? JP.at(j) : { x: m.x, y: m.y };
+  const want = dir && (dir.x || dir.y) ? dir : heading(a, m);
+  const lv = j ? j.lv : lvOf(a, m); // (prototype adv_high_ground: the level it left; a jump never goes up from it, without the Ivy mitts)
+  const next = JP.start(from, want, jumpBlocked(a, lv), j ? j.n + 1 : 1, j ? j.home : from, { len: JP.JUMP.len * IT.jumpLenMult(a.run.items) });
+  next.lv = lv;
+  if (j && want && next.len <= 0) return []; // (in the air against a wall: the jump it is on goes on; standing still, a second hop on the spot is a jump like any other)
+  a.jump = { ...next, who: m };
+  if (want && Math.abs(want.x) > 0.2) m.face = want.x < 0 ? -1 : 1;
+  m.air = jumpAir(a.jump);
+  return [{ kind: "jump", n: a.jump.n, x: from.x, y: from.y }];
+}
+/** What stops a jump: the map's edge, what stops a shot (a wall, a tree, a rock), and (prototype adv_high_ground) a
+ * cliff up from the level `lv` it left, unless the Ivy mitts climb it. */
+const jumpBlocked = (a, lv = 0) => {
+  const climb = a.high ? IT.climbLevels(a.run.items) : 0;
+  return (x, y) => x < 8 || y < 8 || x > a.width - 8 || y > a.height - 8 || a.ground.blocksShot(a.map, x, y) || (!!a.high && HG.jumpStops(a.high, x, y, lv, climb));
+};
+/** Whether the Wayfarer's whistle's dash could begin now: as a jump, but it needs no jump left and no wait on the
+ * ground, and it may begin in the air (not on the arc back from a gap). */
+export function canDash(a) {
+  const m = me(a);
+  if (!a.jumpOn || a.over || !m || m.fainted || a.seal || a.picking || a.inst.aiming) return false;
+  if (a.inst.quiz && (a.inst.quiz.card || (a.inst.focus && a.inst.quiz.side === "me"))) return false;
+  if (a.jump) return a.jump.who === m && !a.jump.back;
+  return !(m.air || m.under || m.thrown || m.dash || m.charging || m.stun > 0);
+}
+/** The dash (the Wayfarer's whistle): `len` px the way it is going (standing still: the way it faces), quick and low,
+ * over a gap as a jump goes and back from one too wide; it is not clear of any attack (advjump.js clear). */
+function dash(a, len = IT.DASH_LEN) {
+  if (!canDash(a)) return [];
+  const m = me(a), j = a.jump;
+  const from = j ? JP.at(j) : { x: m.x, y: m.y };
+  const want = heading(a, m) || (j && j.dir) || { x: m.face < 0 ? -1 : 1, y: 0 };
+  const lv = j ? j.lv : lvOf(a, m);
+  const next = JP.start(from, want, jumpBlocked(a, lv), j ? j.n : 1, j ? j.home : from, { len, dash: true });
+  if (next.len <= 0) return [];
+  next.lv = lv;
+  a.jump = { ...next, who: m };
+  if (Math.abs(want.x) > 0.2) m.face = want.x < 0 ? -1 : 1;
+  m.air = jumpAir(a.jump);
+  return [{ kind: "jump", n: a.jump.n, dash: true, x: from.x, y: from.y }];
+}
+/** The jump as the battle knows a creature in the air (livebattle.js `air`, a hop: it walks nowhere, no move begins,
+ * the ground does nothing to it), marked `jump` (a foe's attack reaches it unless it is clear of it: zonesTick). A
+ * float is drawn at one low height: the top of a small arc, held. */
+const jumpAir = (j) => ({ jump: true, hop: true, thrown: true, orb: null, shot: null, move: null, r: 0, t: j.float ? j.total / 2 : j.t, total: j.total, rise: j.total / 2,
+  from: { x: j.from.x, y: j.from.y }, to: { x: j.to.x, y: j.to.y }, h: jumpLift(j) });
+const jumpLift = (j) => (j.float ? JP.FLOAT.lift : Math.round((j.dash ? JP.DASH.lift : JP.JUMP.lift) * (j.back ? 0.6 : 1)));
+/** The jump goes on (after the battle's own step, which holds the creature still while it is in the air). */
+function jumpTick(a, h, events) {
+  if (a.jump.want && JP.mayAgain(a.jump)) { const w = a.jump.want; a.jump.want = null; events.push(...jump(a, w.dir)); }
+  const j = a.jump, m = me(a);
+  if (!m || m.fainted || j.who !== m) { if (j.who && j.who.air && j.who.air.jump) j.who.air = null; a.jump = null; return; } // (it fainted, or another stepped in)
+  const items = a.run.items, c = a.inst.ctl && a.inst.ctl.me;
+  const fits = (x, y) => feetFit(a, m, x, y);
+  const now = JP.tick(j, h, fits, { // (the jump's items: the cloak's drift while Jump is held, the bottle's float)
+    drift: a.jumpHold ? IT.driftMore(items) : 0, float: IT.floatSeconds(items), blocked: jumpBlocked(a, j.lv || 0), foot: a.high ? IT.ropeReach(items) : 0,
+    move: c && c.move ? c.move : null, speed: LB.speedOf(m.spd) * JP.FLOAT.pace,
+    nearest: (p) => { const s = a.ground.safeSpotNear(a.map, p.x, p.y, { type: m.type, species: m.species }); return s && fits(s.x, s.y) ? s : null; },
+  });
+  if (now === "landed") {
+    m.x = j.to.x; m.y = j.to.y; m.vx = 0; m.vy = 0;
+    if (m.air && m.air.jump) m.air = null;
+    a.jump = null;
+    a.jumpAt = a.inst.time + JP.JUMP.wait + JP.JUMP.tired * Math.max(0, j.n - 1);
+    freeMe(a, m);
+    events.push({ kind: "jump-land", x: m.x, y: m.y, back: !!j.back });
+    if (!j.back) { // (the items a landing sets off; the turn back from a gap too wide is no landing)
+      const bell = IT.bellSeconds(items), slide = IT.landSlide(items);
+      if (bell > 0) a.bellUntil = a.inst.time + bell;
+      if (slide > 0 && j.dir && j.len > 0) a.skid = { dir: j.dir, left: slide };
+      events.push(...doFx(a, IT.onLand(items, { n: j.n, back: false, dash: !!j.dash }), null));
+    }
+    return;
+  }
+  if (now === "float") events.push({ kind: "jump-float", x: j.to.x, y: j.to.y });
+  if (now === "back") events.push({ kind: "jump-back", x: j.from.x, y: j.from.y }); // (no footing there: it turns back)
+  const p = JP.at(j);
+  m.x = p.x; m.y = p.y;
+  m.air = jumpAir(j);
 }
 /** A battle question answered (the game's own words): Glyph chalk counts. */
 export function answer(a, choice) {
@@ -1517,8 +1800,17 @@ export function step(a, dt) {
   const m0 = me(a);
   const cdBefore = m0 ? { ...m0.cd } : null;
   if (m0) m0.steady = steadyAt(a, m0.x, m0.y); // (on a footbridge the current doesn't carry it: livebattle.js)
-  if (m0 && !m0.fainted) freeMe(a, m0); // (a creature with its feet in a rock can't take a step: out to the nearest spot that fits)
-  const ev = LB.step(inst, h);
+  if (m0 && !m0.fainted && !a.jump) freeMe(a, m0); // (a creature with its feet in a rock can't take a step: out to the nearest spot that fits)
+  if (a.high && m0 && !m0.fainted && !a.jump) { // (prototype adv_high_ground: pushed against its hill's edge for a moment with the stick or the keys, it hops down)
+    const c = inst.ctl && inst.ctl.me, dir = c && c.move && (c.move.x || c.move.y) ? c.move : null;
+    if (dir && HG.edgeAhead(a.high, a.map, m0.x, m0.y, dir) >= 0) {
+      a.edgeFor += h;
+      if (a.edgeFor >= EDGE_S && canJump(a)) { a.edgeFor = 0; const ev = jump(a, dir); if (ev.length) events.push(...ev, { kind: "hop-down", x: m0.x, y: m0.y }); }
+    } else a.edgeFor = 0;
+  }
+  if (a.jump && m0 && a.jump.who === m0) m0.air = jumpAir(a.jump); // (prototype adv_jump: in the air, over water too; the battle holds it there)
+  const ev = LB.step(inst, h).filter((e) => !(a.jump && e.kind === "step" && e.side === "me")); // (its landing is said by jumpTick)
+  if (a.jump) jumpTick(a, h, events);
   const taken = BIG - s.hp;
   s.hp = BIG;
   let extra = 0; // (what the items add to the moves' damage: Ink drop's `dealt`, onHit hooks)
@@ -1546,14 +1838,20 @@ export function step(a, dt) {
     a.stillFor = (m.speed || 0) < 5 ? a.stillFor + h : 0;
     const st = a.stats[inst.me];
     if (st) { const ls = IT.liveStats(a.ist, a.run.items, st, { time: inst.time, still: a.stillFor }); m.atk = ls.atk; m.def = ls.def; m.spd = ls.spd; }
+    if (a.jumpOn && st) { // (prototype adv_jump: the Landing bell and the Tailwind ribbon quicken its walk; in a live fight its speed is its walk and nothing else)
+      const k = walkMult(a, m);
+      if (k !== 1) m.spd = ((60 + 2.5 * m.spd) * k - 60) / 2.5; // (livebattle.js speedOf, turned round: the walk itself × k)
+      if (a.skid) { const d = Math.min(a.skid.left, 110 * h); pushMe(a, a.skid.dir, d); a.skid.left -= d; if (a.skid.left <= 0.01) a.skid = null; } // (the Unmoored shoes: it slides on a tile)
+    }
     if (a.hazard && HZ.hazardAt) { const g = HZ.hazardAt(a.hazard, m.x, m.y); if (g && g.speed && g.speed < 1) m.slow = Math.max(m.slow || 0, 0.3); }
     const leaf = IT.cdMult(a.run.items);
     if (leaf < 1 && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0 && m.cd[id] < (cdBefore[id] ?? Infinity)) m.cd[id] = Math.max(0, m.cd[id] - h * (1 / leaf - 1));
-    for (const p of a.puddles) if (inst.time < p.until && Math.hypot(m.x - p.x, m.y - HIT_UP - p.y) < p.r + 4) m.slow = Math.max(m.slow || 0, 0.3);
+    const up = !!a.jump; // (prototype adv_jump: over what lies on the ground, an ink puddle or a patch of fire)
+    for (const p of a.puddles) if (!up && inst.time < p.until && Math.hypot(m.x - p.x, m.y - HIT_UP - p.y) < p.r + 4) m.slow = Math.max(m.slow || 0, 0.3);
     // a foe's cloud slows the moves' cooldowns; its fire on the ground, and a burn from a hit, hurt a little each moment
     const cloud = a.clouds.find((c) => inst.time < c.until && Math.hypot(m.x - c.x, m.y - HIT_UP - c.y) < c.r);
     if (cloud && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0) m.cd[id] = Math.min(cdBefore[id] ?? m.cd[id], m.cd[id] + h * (1 - cloud.cdSlow));
-    for (const fi of a.fires) if (inst.time < fi.until && Math.hypot(m.x - fi.x, m.y - HIT_UP - fi.y) < fi.r) events.push(...hurtMe(a, fi.dps * h, { element: "ember", foe: fi.foe, move: "fire" }));
+    for (const fi of a.fires) if (!up && inst.time < fi.until && Math.hypot(m.x - fi.x, m.y - HIT_UP - fi.y) < fi.r) events.push(...hurtMe(a, fi.dps * h, { element: "ember", foe: fi.foe, move: "fire" }));
     if (a.meBurn) { if (inst.time >= a.meBurn.until) a.meBurn = null; else events.push(...hurtMe(a, a.meBurn.dps * h, { element: "ember", move: "burn" })); }
     for (const r of a.rings) if (r.mine && Math.hypot(m.x - r.x, m.y - HIT_UP - r.y) < r.r) m.hp = Math.min(m.max, m.hp + m.max * 0.03 * h * IT.healMult(a.run.items, "ground"));
   }
@@ -1605,6 +1903,7 @@ function pickUp(a, h, events) {
   for (const d of a.drops) {
     d.t += h;
     if (d.t < 0.4) continue; // (they scatter first)
+    if (a.jump) continue; // (prototype adv_jump: in the air it picks nothing up, and letters don't drift up to it)
     const r = Math.hypot(m.x - d.x, m.y - d.y);
     if (r < MAGNET_R && d.kind === "letters") { const u = unit(m.x - d.x, m.y - d.y), s = Math.min(r, 160 * h); d.x += u.x * s; d.y += u.y * s; }
     if (r < PICKUP_R) {
@@ -1624,10 +1923,10 @@ function director(a, h) {
   if (shielded(a) || a.phase !== "explore" || a.calm) return;
   const awake = a.foes.filter((f) => !f.leave).length;
   a.points += h * 0.9 * (1 + 0.4 * fog(a)) * (awake < 4 ? 2 : 1); // (a quiet map fills up sooner)
-  if (awake >= MAX_FOES) { a.points = Math.min(a.points, 40); return; }
+  if (awake >= (a.roles ? Math.min(MAX_FOES, CROWD.awake) : MAX_FOES)) { a.points = Math.min(a.points, 40); return; }
   if (!a.nextKind) { a.nextKind = pickFoe(a); a.nextElite = rollElite ? rollElite(a.rand, fog(a), a.nextKind) : null; } // (a Fog crown now and then, once the fog is thick)
   const kind = a.nextKind, elite = a.nextElite || null;
-  const cost = foeCost(kind, !!elite);
+  const cost = foeCost(kind, !!elite) * ((a.roles && (roleRow(kind) || {}).costK) || 1); // (prototype adv_foe_roles: a close-up attacker that takes three attacks comes less often)
   if (a.points < cost) return;
   if (spawn(a, kind, false, null, elite)) { a.points -= cost; a.nextKind = null; a.nextElite = null; }
 }
@@ -1716,6 +2015,14 @@ export function view(a) {
     hazard: a.hazard && HZ.hazardView ? HZ.hazardView(a.hazard) : null,
     clouds: a.clouds.map((c) => ({ ...c })), fires: a.fires.map((c) => ({ ...c })), burning: !!a.meBurn,
   };
+  if (a.jumpOn) { // (prototype adv_jump: the button's state, the jumps left, the test spots)
+    const of = jumpsOf(a);
+    v.adv.jump = { can: canJump(a) || !!(a.jump && !a.jump.back && !a.jump.want && a.jump.n < of), up: !!a.jump, n: a.jump ? a.jump.n : 0, of, back: !!(a.jump && a.jump.back), spots: a.jumpSpots.map((s) => ({ ...s })),
+                   float: !!(a.jump && a.jump.float), drift: !!(a.jump && a.jump.drifting), dash: !!(a.jump && a.jump.dash), cloak: IT.driftMore(a.run.items) > 0 };
+    if (a.high) { const m = me(a); v.adv.high = { grid: a.high, lv: m ? lvOf(a, m) : 0 }; } // (prototype adv_high_ground: the hills, and the level the creature stands on)
+    v.adv.lights = a.lights.map((l) => ({ id: l.id, x: l.x, y: l.y, r: l.r, k: clamp((l.until - a.inst.time) / 0.6, 0, 1) * clamp((a.inst.time - l.at) / 0.2, 0, 1) })); // (the wick's lights: fading in, fading out)
+    if (a.jump && v.me && v.me.air) v.me.air = { ...v.me.air, h: jumpLift(a.jump) }; // (drawn this high, not a sky dive's height)
+  }
   v.over = a.over;
   v.won = a.won;
   return v;
