@@ -9,6 +9,8 @@
 //   brazier.png        4 frames of 16x32: cold, then lit (a loop of 3); lit once the engine marks it `used`
 //   fog_altar.png      4 frames of 32x32: idle, pulse, pulse (its idle breathes), spent
 // Until a picture loads, a small stand-in shape.
+import { iconOf } from "./advitems.js";
+
 const ART = {
   big: { file: "big_chest", w: 32, h: 24, n: 5 },
   vault: { file: "sealed_vault", w: 32, h: 32, n: 6 },
@@ -76,7 +78,7 @@ function chest(g, t, now, want) {
   // a cart's or shrine's three items, above it, until one is taken
   if ((t.kind === "cart" || t.kind === "shrine") && t.open && !t.picked && Array.isArray(t.choices)) {
     t.choices.forEach((id, i) => {
-      const icon = want(`adventure/items/${id}.png`);
+      const icon = want(`adventure/items/${iconOf(id)}.png`); // (its own picture, or the one standing in until it is drawn)
       const ix = x - 24 + i * 16, iy = y - a.h - 6 - Math.round(Math.abs(Math.sin(now / 260 + i)) * 2);
       if (icon) g.drawImage(icon, ix, iy, 16, 16);
       else { g.fillStyle = "#2e222f"; g.fillRect(ix + 3, iy + 3, 10, 10); g.fillStyle = "#e4d2aa"; g.fillRect(ix + 4, iy + 4, 8, 8); }

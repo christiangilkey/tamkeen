@@ -20,6 +20,7 @@ import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
 import { seen as chestSeen } from "./advchests.js";
 import { FLY, familyOf, fxFile } from "./advfoefx.js";
 import { feature } from "../prototype.js";
+import { iconOf } from "./advitems.js";
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
@@ -171,6 +172,18 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
         ctx.fillStyle = rgba((Math.floor(now / 110) + i) % 2 ? R64.gold : R64.orange, fade);
         ctx.fillRect(fx0 - 1, fy0 - tall, 2, tall);
       }
+    }
+    for (const l of adv.lights || []) { // (prototype adv_jump, the Lamplighter's wick) a light left where it landed: a warm pool on the ground, a small flame in its middle; foes in it walk slower
+      const k = l.k * (0.9 + 0.1 * Math.sin(now / 160 + l.id));
+      ctx.fillStyle = rgba(R64.gold, 0.16 * k);
+      ctx.beginPath(); ctx.ellipse(l.x, l.y, l.r, l.r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = rgba(R64.gold, 0.14 * k);
+      ctx.beginPath(); ctx.ellipse(l.x, l.y, l.r * 0.55, l.r * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = rgba(R64.gold, 0.5 * k); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(l.x, l.y, l.r, l.r * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+      const fx0 = Math.round(l.x), fy0 = Math.round(l.y), tall = 3 + (Math.floor(now / 130 + l.id) % 2);
+      ctx.fillStyle = rgba(R64.orange, k); ctx.fillRect(fx0 - 1, fy0 - tall, 2, tall);
+      ctx.fillStyle = rgba(R64.gold, k); ctx.fillRect(fx0 - 1, fy0 - tall + 1, 1, tall - 1);
     }
   }
 
@@ -557,7 +570,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   function drop(d, now) {
     const x = Math.round(d.x), y = Math.round(d.y) - 4 - Math.round(Math.abs(Math.sin(now / 240 + d.id)) * 2);
     if (d.kind === "item") {
-      const icon = want(`adventure/items/${d.item}.png`); // its own 16 x 16 icon, a soft glint under it
+      const icon = want(`adventure/items/${iconOf(d.item)}.png`); // its own 16 x 16 icon (or the one standing in for it), a soft glint under it
       if (icon) {
         ctx.fillStyle = rgba(R64.gold, 0.25 + 0.15 * Math.sin(now / 200 + d.id));
         ctx.beginPath(); ctx.ellipse(x, y + 7, 7, 2, 0, 0, Math.PI * 2); ctx.fill();

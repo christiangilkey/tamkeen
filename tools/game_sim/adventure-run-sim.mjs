@@ -18,6 +18,7 @@
 //        [--roles]   (prototype adv_foe_roles: far attackers and close-up attackers)
 //        [--jump] [--dodge 0.7]  (prototype adv_jump: the jump, its items and test spots; --dodge: the share of a
 //                    foe's low attacks the player jumps over, 0 = never jumps; jumper.mjs)
+//        [--give id=n,id=n] [--relic id]  (the run begins with these items and this relic: to try one item's weight)
 //
 // Prints: share of runs that reach the Archive and that beat the Word Collector, where runs end, items by the end, how
 // much the items multiply damage and health by then, real cards per run, and minutes of play.
@@ -36,6 +37,7 @@ const flag = (name, dflt = null) => { const i = args.indexOf(name); if (i < 0) r
 const bool = (name) => { const i = args.indexOf(name); if (i < 0) return false; args.splice(i, 1); return true; };
 const EXPLORE = Number(flag("--explore", 240)), LEVEL = Number(flag("--level", 1)), RIGHT = Number(flag("--right", 0.9));
 const SETS = flag("--set", "");
+const GIVE = flag("--give", ""), GIVE_RELIC = flag("--relic", ""); // (the run begins with these: --give thunder_clog=1,skipping_stone=1 --relic wayfarers_whistle)
 const NO_ITEMS = bool("--no-items"), QUIET = bool("--quiet");
 const SKIP_CHESTS = String(flag("--skip-chest", "")).split(",").filter(Boolean); // (chest kinds the player leaves shut: big, vault, cart, cloaked)
 const SATCHELS_ONLY = bool("--satchels-only"); // (the old player: walks to satchels only, never the big chest, vault, cart or a found cloaked chest)
@@ -160,6 +162,7 @@ function playRun(k) {
   for (let n = 0; n <= TIERS; n++) {
     if (n > 0) A.enterArea(run, n < TIERS ? pick(n + 1) : "archive");
     if (NO_ITEMS) { run.items = {}; run.relic = null; }
+    if (n === 0) { for (const kv of String(GIVE).split(",").filter(Boolean)) { const [id, c] = kv.split("="); if (IT.itemById(id)) run.items[id] = Number(c) || 1; } if (GIVE_RELIC && IT.relicById(GIVE_RELIC)) run.relic = GIVE_RELIC; }
     stats.hpIn.push(run.hp.length ? run.hp.reduce((x, y) => x + y, 0) / run.hp.length : 1);
     const { won, timedOut, a: last } = playArea(team, run, clock, stats);
     if (!won) { stats.endedAt = n; stats.timedOut += timedOut ? 1 : 0; if (timedOut) stats.stuckIn = `run ${k}: ${run.area} (${last.phase}${last.things.some((x) => x.kind === "waystone" && x.awake) ? ", stone awake" : ""}, ${Math.round(dist(me(last), last.things.find((x) => x.kind === "waystone")))} px off)`; break; }
@@ -174,7 +177,7 @@ const runs = ONLY !== "" ? [playRun(Number(ONLY))] : Array.from({ length: RUNS }
 const avg = (f) => runs.reduce((s, r) => s + f(r), 0) / runs.length;
 const pct = (x) => `${Math.round(x * 100)}%`;
 const ends = Array.from({ length: TIERS + 2 }, (_, n) => runs.filter((r) => r.endedAt === n).length);
-console.log(`Adventure run sim: ${RUNS} runs, tiers 1-${TIERS} then the Archive, level ${LEVEL}, explore ${EXPLORE} s, right ${RIGHT}${JUMP ? `, prototype adv_jump ON, jumps ${Number(DODGE) || 0} of the low attacks` : ""}${NO_ITEMS ? ", NO ITEMS" : ""}${SETS ? `, set ${SETS}` : ""}`);
+console.log(`Adventure run sim: ${RUNS} runs, tiers 1-${TIERS} then the Archive, level ${LEVEL}, explore ${EXPLORE} s, right ${RIGHT}${GIVE ? `, given ${GIVE}` : ""}${GIVE_RELIC ? `, relic ${GIVE_RELIC}` : ""}${JUMP ? `, prototype adv_jump ON, jumps ${Number(DODGE) || 0} of the low attacks` : ""}${NO_ITEMS ? ", NO ITEMS" : ""}${SETS ? `, set ${SETS}` : ""}`);
 console.log(JSON.stringify({
   "reach the Archive": pct(avg((r) => (r.reached ? 1 : 0))),
   "beat the Word Collector": pct(avg((r) => (r.won ? 1 : 0))),

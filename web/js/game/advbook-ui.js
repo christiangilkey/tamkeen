@@ -14,7 +14,7 @@ import { t } from "../i18n.js";
 import { feature } from "../prototype.js";
 import { icon as lineIcon } from "../icons.js";
 import { sheet } from "./info.js";
-import { cardOf as cardOfItem, itemById, relicById, TIERS } from "./advitems.js";
+import { cardOf as cardOfItem, itemById, relicById, iconOf, TIERS } from "./advitems.js";
 import { bookPages, cleanBook } from "./advbook.js";
 
 const cardOf = (id) => cardOfItem(id, { cards: feature("adv_cards") }); // (the card fights' own lines for Glyph chalk, the jar)
@@ -81,7 +81,7 @@ export function itemPic(id, big = false, state = "found") {
   if (state === "unknown") { box.append(stand()); return box; }
   const img = h(`<img alt="" width="${px}" height="${px}">`);
   img.addEventListener("error", () => img.replaceWith(stand()), { once: true });
-  img.src = `game-art/adventure/${relicById(id) ? "relics" : "items"}/${id}${big ? "_big" : ""}.png`;
+  img.src = `game-art/adventure/${relicById(id) ? "relics" : "items"}/${iconOf(id)}${big ? "_big" : ""}.png`; // (its own picture, or the one standing in until it is drawn)
   box.append(img);
   return box;
 }

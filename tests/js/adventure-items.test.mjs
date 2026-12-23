@@ -18,7 +18,7 @@ test("the starter items are all there, in their tiers (13 / 14 / 8 / 6 / 6 / 4),
   assert.equal(n("echo"), 4);
   assert.equal(I.ITEMS.filter(I.inPlay).length - n("echo") - 1, 46, "the plan's 46, plus the Unwritten page, less the Capsule pouch and the Muffle scarf, plus Full stop and Jumbled letters");
   assert.equal(new Set(I.ITEM_IDS).size, I.ITEMS.length, "ids are unique");
-  assert.equal(I.RELICS.length, 6);
+  assert.equal(I.relicsInPlay().length, 6); // (the Wayfarer's whistle waits behind prototype adv_jump)
   for (const i of I.ITEMS) {
     assert.ok(I.TIERS[i.tier], `${i.id} has a tier`);
     assert.ok(/^[a-z_]{3,24}$/.test(i.id), i.id);
@@ -272,7 +272,7 @@ test("the Item book: found and seen, best depth, joined across devices, never a 
   assert.equal(clean.best, 1e6);
   assert.equal(clean.creatures, undefined);
   const pages = B.bookPages(joined);
-  assert.equal(pages.total, I.ITEMS.filter(I.inPlay).length + I.RELICS.length); // (an item behind a prototype shows only while it is on)
+  assert.equal(pages.total, I.ITEMS.filter(I.inPlay).length + I.relicsInPlay().length); // (an item or a relic behind a prototype shows only while it is on)
   assert.equal(pages.found, 5);
   assert.deepEqual(pages.pages.map((p) => p.tier), [...I.TIER_IDS, "relic"]);
   assert.ok(B.isNew(joined, "thorn_vest") && !B.isNew(joined, "kettle"));
