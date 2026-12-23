@@ -63,6 +63,7 @@ export const GROUND = {
   // to walk on as the ground it is drawn as, so the art chat has a tile to draw
   cracked_earth: { name: "Cracked earth", like: "dirt", stand: "dirt", area: "wells", story: "lampshell" },
   worn_flags: { name: "Worn flagstones", like: "cobbles", stand: "cobbles", area: "school", story: "puffcap" },
+  bare_ground: { name: "Bare ground", like: "dirt", stand: "dirt", area: "pass", story: "thornhog" }, // (where the snow is trodden away: the one ground here that is not slow)
   // (the new ground goes here)
   // the hidden places
   packed_earth: { name: "Packed earth", stand: "dirt", area: "market", text: "", opts: {} },
@@ -165,6 +166,10 @@ export const AREA_PROPS = {
   book_shelf: P("Bookshelf", 32, 32, 2, "shelf", { breaks: "wood" }),
   yard_lamp: P("Yard lamp", 16, 48, 1, "lamp_post"),
   first_teacher: P("The first teacher's statue", 16, 48, 1, "statue_knight", { landmark: true }),
+  pass_post: P("Way post", 16, 32, 1, "sign_tavern"),
+  snow_cairn: P("Snow cairn", 16, 32, 1, "stalagmite", { breaks: "stone" }),
+  pass_stone: P("Milestone, its name worn off", 16, 32, 1, "pillar"),
+  pass_marker: P("The pass marker", 96, 64, 6, "rock_big_ice", { landmark: true }),
   // (the new props go here)
   // The Quiet Market
   caravan_wagon: P("Caravan wagon", 48, 48, 3, "vendor_cart"),
@@ -283,6 +288,24 @@ export const AREAS = {
     ],
     guardian: "willow", boss: "silat", // (borrowed: the Si'lat)
     secrets: [{ kind: "postern", guards: 2 }], // (a small gate in a wall, kept by two of its foes: a satchel behind it)
+  },
+  pass: { // (the snow map: snow, ice and frozen pools under dark pines; snow is slow to walk, the bare patches are not)
+    name: "High pass", tier: 1, flag: "adv_starts", theme: "snow", cols: 84, rows: 50, pond: null, element: "tide",
+    word: ["snow", "mountain", "road"], feel: "the road the fog came down", light: "day", weather: "snow",
+    ramps: ["c7dcd0", "9babb2", "7f708a", "0b8a8f"],
+    recipe: [["noise", ["snow"], "bare_ground", 0.2, 5]],
+    props: [["pass_post", 1], ["snow_cairn", 2], ["pass_stone", 2]],
+    propOn: ["snow", "bare_ground"], density: 0.008,
+    decals: [], landmark: "pass_marker",
+    air: ["snowfall"], sound: "wind over the pass, snow sliding off a branch", hazard: null,
+    variants: [
+      { id: "snow", light: "day", weather: "snow" },
+      { id: "clear", light: "day", weather: "none" },
+      { id: "thaw", light: "day", weather: "none", look: "flooded" },
+      { id: "night", light: "night", weather: "snow", loop: true },
+    ],
+    guardian: "shore", boss: "tide_leviathan", // (borrowed: the Tide leviathan, by the frozen water)
+    secrets: [{ kind: "cairn", guards: 2 }], // (a cairn kept by two of its foes: a satchel tucked inside)
   },
   // (the new rows go here, one area a commit)
   ember: {
@@ -480,6 +503,7 @@ export const LOCALS = {
   dungeon: ["empty_helm", "grate_rats", "gargoyle"], fort: ["banner_bearer", "crossbow_scarecrow", "shield_guard"],
   mines: ["echo_bat", "cave_grub", "ore_slinger"], archive: ["index_mites", "shelf_golem"], market: [], steps: [],
   // (the starting areas, prototype adv_starts: borrowed foes, advfoes.js BORROWED)
+  pass: ["thornhog", "tide_jelly", "lampshell"],
   school: ["puffcap", "lily_leaper", "fog_gull"],
   wells: ["lampshell", "thornhog", "fog_gull"],
 };
@@ -776,6 +800,7 @@ const LOOKS = {
     mistmere: [["swap", ["marsh", "grass"], "black_water", 0.12]],
     dungeon: [["blob", ["stone_floor"], "flooded_floor", 8, 3]],
     mines: [["blob", ["cave_floor", "timber_floor"], "shallows", 4, 2]],
+    pass: [["swap", ["ice"], "shallows", 0.45]],
     wells: [["blob", ["sand", "cracked_earth"], "shallows", 3, 2]],
   }[id] || []),
   burnt: (id) => ({
