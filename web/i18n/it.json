@@ -9549,6 +9549,7 @@
 "Downloading the vowel model… {0}%":"Download del modello delle vocali… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"Le vocali dell'arabo richiedono un modello delle vocali ({0} MB, arabo standard). {1}",
 "Version {0} is ready":"La versione {0} è pronta",
+"YouTube on the web app: paste a video link right on the YouTube tab, and if YouTube won't share the captions, use your own Gemini key to make them.":"YouTube nell'app web: incolla il link di un video direttamente nella scheda YouTube e, se YouTube non condivide i sottotitoli, usa la tua chiave Gemini per crearli.",
 "Voice calls inside Tamkeen: talk out loud with an AI on your own Gemini key. Its words show as it speaks, every word can be tapped, and you get ideas for what to say next. 18+ only, and DLI students go straight in.":"Chiamate vocali dentro Tamkeen: parla ad alta voce con un'IA usando la tua chiave Gemini. Le sue parole compaiono mentre parla, ogni parola si può toccare e ricevi idee su cosa dire dopo. Solo per maggiori di 18 anni; gli studenti del DLI entrano subito.",
 "Conversation checks your speech key first and explains problems in plain words.":"Conversazione controlla prima la tua chiave vocale e spiega i problemi con parole semplici.",
 "\"OPI practice\" is called \"Scenario based\" unless you're a DLI student.":"«Pratica OPI» si chiama «Basata su situazioni», a meno che tu non sia uno studente del DLI.",

@@ -9549,6 +9549,7 @@
 "Downloading the vowel model… {0}%":"กำลังดาวน์โหลดโมเดลสระ… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"เครื่องหมายสระภาษาอาหรับต้องใช้โมเดลสระ ({0} MB ภาษาอาหรับมาตรฐาน){1}",
 "Version {0} is ready":"เวอร์ชัน {0} พร้อมแล้ว",
+"YouTube on the web app: paste a video link right on the YouTube tab, and if YouTube won't share the captions, use your own Gemini key to make them.":"YouTube บนเว็บแอป: วางลิงก์วิดีโอได้เลยที่แท็บ YouTube และถ้า YouTube ไม่ยอมให้คำบรรยาย ให้ใช้คีย์ Gemini ของคุณเองสร้างคำบรรยาย",
 "Voice calls inside Tamkeen: talk out loud with an AI on your own Gemini key. Its words show as it speaks, every word can be tapped, and you get ideas for what to say next. 18+ only, and DLI students go straight in.":"โทรด้วยเสียงใน Tamkeen: พูดออกเสียงกับ AI ด้วยคีย์ Gemini ของคุณเอง คำพูดของมันขึ้นมาขณะที่พูด แตะได้ทุกคำ และคุณจะได้ไอเดียว่าจะพูดอะไรต่อ เฉพาะผู้ที่อายุ 18 ปีขึ้นไป และนักเรียน DLI เข้าได้ทันที",
 "Conversation checks your speech key first and explains problems in plain words.":"บทสนทนาจะตรวจคีย์เสียงพูดของคุณก่อน และอธิบายปัญหาด้วยคำง่าย ๆ",
 "\"OPI practice\" is called \"Scenario based\" unless you're a DLI student.":"\"ฝึก OPI\" เปลี่ยนชื่อเป็น \"ฝึกตามสถานการณ์\" เว้นแต่คุณเป็นนักเรียน DLI",

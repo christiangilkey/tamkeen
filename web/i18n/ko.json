@@ -9549,6 +9549,7 @@
 "Downloading the vowel model… {0}%":"모음 모델 다운로드하는 중… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"아랍어 모음 부호에는 모음 모델이 필요해요({0} MB, 표준 아랍어).{1}",
 "Version {0} is ready":"{0} 버전이 준비되었습니다",
+"YouTube on the web app: paste a video link right on the YouTube tab, and if YouTube won't share the captions, use your own Gemini key to make them.":"웹 앱의 YouTube: YouTube 탭에 동영상 링크를 바로 붙여 넣을 수 있고, YouTube가 자막 공유를 거부하면 내 Gemini 키로 자막을 만들 수 있어요.",
 "Voice calls inside Tamkeen: talk out loud with an AI on your own Gemini key. Its words show as it speaks, every word can be tapped, and you get ideas for what to say next. 18+ only, and DLI students go straight in.":"Tamkeen 안에서 음성 통화: 내 Gemini 키로 AI와 소리 내어 대화하세요. AI가 말하는 동안 말이 화면에 나타나고, 모든 단어를 탭할 수 있으며, 다음에 할 말에 대한 아이디어도 받을 수 있어요. 18세 이상만 이용할 수 있고, DLI 학생은 바로 들어갑니다.",
 "Conversation checks your speech key first and explains problems in plain words.":"대화가 먼저 음성 키를 확인하고 문제를 쉬운 말로 설명해요.",
 "\"OPI practice\" is called \"Scenario based\" unless you're a DLI student.":"DLI 학생이 아니면 \"OPI 연습\"은 \"상황별 연습\"이라는 이름으로 나와요.",

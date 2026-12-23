@@ -1,0 +1,2 @@
+# v0.99.1 release notes (What's new), the owner's own line.
+0d6156c5	YouTube a l'app web: enganxa l'enllaç d'un vídeo directament a la pestanya de YouTube i, si YouTube no comparteix els subtítols, fes servir la teva pròpia clau de Gemini per crear-los.

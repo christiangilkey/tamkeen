@@ -1,0 +1,2 @@
+# v0.99.1 release notes (What's new), the owner's own line.
+0d6156c5	YouTube sa web app: i-paste ang link sa video diha mismo sa YouTube tab, ug kung dili mohatag ang YouTube sa captions, gamita ang imong kaugalingong Gemini key aron himoon kini.

@@ -9549,6 +9549,7 @@
 "Downloading the vowel model… {0}%":"Gi-download ang vowel model… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"Ang mga marka sa bokal sa Arabiko nanginahanglan og vowel model ({0} MB, Sumbanan nga Arabiko).{1}",
 "Version {0} is ready":"Andam na ang bersyon {0}",
+"YouTube on the web app: paste a video link right on the YouTube tab, and if YouTube won't share the captions, use your own Gemini key to make them.":"YouTube sa web app: i-paste ang link sa video diha mismo sa YouTube tab, ug kung dili mohatag ang YouTube sa captions, gamita ang imong kaugalingong Gemini key aron himoon kini.",
 "Voice calls inside Tamkeen: talk out loud with an AI on your own Gemini key. Its words show as it speaks, every word can be tapped, and you get ideas for what to say next. 18+ only, and DLI students go straight in.":"Voice call sulod sa Tamkeen: pakigsulti og kusog sa usa ka AI gamit ang imong kaugalingong Gemini key. Ang iyang mga pulong makita samtang mosulti, matuplok ang matag pulong, ug makakuha ka og mga ideya kung unsa ang sunod nimong isulti. 18+ lang, ug ang mga estudyante sa DLI diretso nga makasulod.",
 "Conversation checks your speech key first and explains problems in plain words.":"Ang Panag-istoryahanay mosusi una sa imong speech key ug mopasabot sa mga problema sa yanong mga pulong.",
 "\"OPI practice\" is called \"Scenario based\" unless you're a DLI student.":"Ang \"Praktis sa OPI\" gitawag og \"Base sa sitwasyon\" gawas kung estudyante ka sa DLI.",

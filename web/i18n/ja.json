@@ -9549,6 +9549,7 @@
 "Downloading the vowel model… {0}%":"母音モデルをダウンロード中… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"アラビア語の母音記号には母音モデルが必要です（{0} MB、標準アラビア語）。{1}",
 "Version {0} is ready":"バージョン {0} の準備ができました",
+"YouTube on the web app: paste a video link right on the YouTube tab, and if YouTube won't share the captions, use your own Gemini key to make them.":"ウェブアプリの YouTube：YouTube タブに動画のリンクをそのまま貼り付けられます。YouTube が字幕を提供しない場合は、自分の Gemini キーで字幕を作れます。",
 "Voice calls inside Tamkeen: talk out loud with an AI on your own Gemini key. Its words show as it speaks, every word can be tapped, and you get ideas for what to say next. 18+ only, and DLI students go straight in.":"Tamkeen 内で音声通話：自分の Gemini キーで AI と声に出して話せます。話している間に言葉が表示され、どの単語もタップでき、次に何を言えばいいかのアイデアも出ます。18 歳以上のみで、DLI の学生はそのまま入れます。",
 "Conversation checks your speech key first and explains problems in plain words.":"会話はまず音声キーを確認し、問題をわかりやすい言葉で説明します。",
 "\"OPI practice\" is called \"Scenario based\" unless you're a DLI student.":"DLI の学生でない場合、「OPI練習」は「シナリオ形式」という名前になります。",

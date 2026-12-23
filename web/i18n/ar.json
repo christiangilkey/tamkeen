@@ -9549,6 +9549,7 @@
 "Downloading the vowel model… {0}%":"جارٍ تنزيل نموذج الحركات… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"تحتاج حركات العربية إلى نموذج حركات ({0} ميغابايت، العربية الفصحى). {1}",
 "Version {0} is ready":"الإصدار {0} جاهز",
+"YouTube on the web app: paste a video link right on the YouTube tab, and if YouTube won't share the captions, use your own Gemini key to make them.":"YouTube في تطبيق الويب: الصق رابط الفيديو مباشرةً في تبويب YouTube، وإذا رفض YouTube مشاركة الترجمة النصية، فاستخدم مفتاح Gemini الخاص بك لإنشائها.",
 "Voice calls inside Tamkeen: talk out loud with an AI on your own Gemini key. Its words show as it speaks, every word can be tapped, and you get ideas for what to say next. 18+ only, and DLI students go straight in.":"مكالمات صوتية داخل تمكين: تحدّث بصوت عالٍ مع ذكاء اصطناعي بمفتاح Gemini الخاص بك. تظهر كلماته وهو يتكلم، ويمكن لمس كل كلمة، وتحصل على أفكار لما تقوله بعد ذلك. لمن هم 18 عامًا فأكثر فقط، وطلاب DLI يدخلون مباشرة.",
 "Conversation checks your speech key first and explains problems in plain words.":"تتحقق المحادثة من مفتاح الكلام أولًا وتشرح المشكلات بكلمات بسيطة.",
 "\"OPI practice\" is called \"Scenario based\" unless you're a DLI student.":"أصبح اسم «تدريب على OPI» هو «تدريب على المواقف» ما لم تكن طالبًا في DLI.",

@@ -47755,6 +47755,11 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "0d6156c5",
+  "k": "YouTube on the web app: paste a video link right on the YouTube tab, and if YouTube won't share the captions, use your own Gemini key to make them.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "e3866df2",
   "k": "Voice calls inside Tamkeen: talk out loud with an AI on your own Gemini key. Its words show as it speaks, every word can be tapped, and you get ideas for what to say next. 18+ only, and DLI students go straight in.",
   "f": "web/js/whatsnew.js"

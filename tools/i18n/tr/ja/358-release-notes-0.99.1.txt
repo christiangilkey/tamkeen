@@ -1,0 +1,2 @@
+# v0.99.1 release notes (What's new), the owner's own line.
+0d6156c5	ウェブアプリの YouTube：YouTube タブに動画のリンクをそのまま貼り付けられます。YouTube が字幕を提供しない場合は、自分の Gemini キーで字幕を作れます。

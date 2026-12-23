@@ -9549,6 +9549,7 @@
 "Downloading the vowel model… {0}%":"正在下载元音模型… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"阿拉伯语元音符号需要元音模型（{0} MB，标准阿拉伯语）。{1}",
 "Version {0} is ready":"版本 {0} 已就绪",
+"YouTube on the web app: paste a video link right on the YouTube tab, and if YouTube won't share the captions, use your own Gemini key to make them.":"网页版应用里的 YouTube：直接在 YouTube 标签页粘贴视频链接；如果 YouTube 不提供字幕，就用你自己的 Gemini 密钥来生成字幕。",
 "Voice calls inside Tamkeen: talk out loud with an AI on your own Gemini key. Its words show as it speaks, every word can be tapped, and you get ideas for what to say next. 18+ only, and DLI students go straight in.":"Tamkeen 内语音通话：用你自己的 Gemini 密钥与 AI 出声交谈。它说话时文字同步出现，每个词都可以点按，还会给你接下来可以说什么的建议。仅限 18 岁以上，DLI 学员可直接进入。",
 "Conversation checks your speech key first and explains problems in plain words.":"对话会先检查你的语音密钥，并用简单的话说明问题。",
 "\"OPI practice\" is called \"Scenario based\" unless you're a DLI student.":"除非你是 DLI 学员，否则“OPI 练习”改称“情景练习”。",
