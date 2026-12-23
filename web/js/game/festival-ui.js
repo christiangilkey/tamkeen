@@ -122,11 +122,12 @@ const FIREWORK_GLOW = { spring: [255, 200, 225], summer: [255, 225, 150], autumn
 
 /** Over the whole scene, after the night's shade (so it stays bright): the season falling over the village all day, and
  * after dark a firework bursting over the rooftops now and then (firework_<season>.png, 5 frames of 21 x 21). `cam`: the
- * view's left edge in the world; `dark`: how dark it is. Nothing moves with "reduce motion". */
-export function festivalOverlay(ctx, { img, cam = 0, w = 320, h = 144, dark = 0, still = calm(), now = new Date(), t = performance.now() }) {
+ * view's left edge in the world; `dark`: how dark it is; `fall`: false when the village's own snow is falling (theme.js).
+ * Nothing moves with "reduce motion". */
+export function festivalOverlay(ctx, { img, cam = 0, w = 320, h = 144, dark = 0, still = calm(), now = new Date(), t = performance.now(), fall: falls = true }) {
   const fest = festivalOf(now);
   if (!fest || still) return;
-  const fall = img(`festival/fall_${fest.season}.png`), how = FALL[fest.season], small = 7 * MUFFLE_K;
+  const fall = falls && img(`festival/fall_${fest.season}.png`), how = FALL[fest.season], small = 7 * MUFFLE_K;
   if (fall && how.firefly != null && dark > 0.3) { // (summer evenings: fireflies drifting over the grass, blinking)
     for (let i = 0; i < 14; i++) {
       const lit = Math.sin(t / 700 + i * 1.7) + 0.3;

@@ -1,0 +1,113 @@
+// The time of year's theme over the game's outdoor places (prototype "winter_theme", web/js/game/theme.js and
+// theme-ui.js; the owner, 2026-12-23: "Right now, let's just get the winter one done"). Looks only: with the switch off,
+// the Settings switch off or outside its dates, everything is as it was.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const store = new Map();
+globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+const { PROTOTYPES, setPrototype } = await import("../../web/js/prototype.js");
+const theme = await import("../../web/js/game/theme.js");
+const { DECALS, PROPS, SHEETS, TERRAIN, drawCorners } = await import("../../web/js/game/battlemap.js");
+const { WATER, YARD_WALK, yardBlocked, yardMap } = await import("../../web/js/game/yard.js");
+const { cellKey } = await import("../../web/js/game/room.js");
+const { farmMap } = await import("../../web/js/game/farmmap.js");
+const { seasonOf } = await import("../../web/js/game/farm.js");
+const read = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), "utf8");
+const day = (y, m, d, h = 12, min = 0) => new Date(y, m - 1, d, h, min);
+
+test("winter from 1 December to the end of February, Christmas to 6 January, every year", () => {
+  for (const d of [day(2026, 11, 30, 23, 59), day(2027, 3, 1, 0, 0), day(2026, 7, 4)]) assert.equal(theme.themeOn(d), null, String(d));
+  assert.deepEqual(theme.themeOn(day(2026, 12, 1, 0, 0)), { id: "winter", snow: true, christmas: true });
+  assert.deepEqual(theme.themeOn(day(2027, 1, 6, 23, 59)), { id: "winter", snow: true, christmas: true });
+  assert.deepEqual(theme.themeOn(day(2027, 1, 7, 0, 0)), { id: "winter", snow: true, christmas: false });
+  assert.ok(theme.themeOn(day(2028, 2, 29)) && theme.themeOn(day(2027, 2, 28)));
+  assert.equal(theme.themeOn(day(2028, 3, 1)), null);
+});
+
+test("shown only with the feature on, in its dates, and the Settings switch on", () => {
+  const xmas = day(2026, 12, 24).getTime(), was = PROTOTYPES.winter_theme.released;
+  PROTOTYPES.winter_theme.released = false;
+  theme.setDecorations(true);
+  assert.equal(theme.themeNow(xmas), null, "the feature off");
+  setPrototype(true);
+  assert.equal(theme.themeNow(xmas + 5000).id, "winter");
+  assert.equal(theme.themeNow(day(2026, 11, 20).getTime()), null, "out of season");
+  assert.equal(theme.themeNow(xmas).id, "winter");
+  theme.setDecorations(false);
+  assert.equal(theme.themeNow(xmas), null, "switched off: at once");
+  assert.equal(store.size, 2, "one thing is kept for it (and the prototype switch)");
+  theme.setDecorations(true);
+  assert.equal(theme.themeNow(xmas).christmas, true, "and back on");
+  assert.equal(store.has(theme.DECOR_KEY), false, "on is the default: nothing kept");
+  setPrototype(false);
+  PROTOTYPES.winter_theme.released = true;
+  assert.equal(theme.themeNow(xmas + 9000).id, "winter", "released: for everyone");
+  PROTOTYPES.winter_theme.released = was;
+});
+
+test("the snow: never none, some hours light and some heavy, gliding, the same for everyone", () => {
+  let lo = 1, hi = 0, last = null, step = 0;
+  for (let m = 0; m < 90 * 1440; m += 10) {
+    const s = theme.snowfall(new Date(2026, 11, 1, 0, m));
+    assert.ok(s >= theme.SNOW_LIGHT && s <= 1);
+    lo = Math.min(lo, s); hi = Math.max(hi, s);
+    if (last != null) step = Math.max(step, Math.abs(s - last));
+    last = s;
+  }
+  assert.ok(lo < 0.4 && hi > 0.95, `${lo} to ${hi}`);
+  assert.ok(step < 0.2, `no sudden change: ${step}`);
+});
+
+test("a place under snow is the same place: same size, same feet, every picture there", () => {
+  for (const m of [yardMap(), yardMap(true, true, true, true), farmMap(4, 3)]) {
+    const before = JSON.stringify(m), s = theme.snowMap(m);
+    assert.equal(JSON.stringify(m), before, "the map itself is never changed");
+    assert.equal(theme.snowMap(m), s, "made once");
+    assert.deepEqual([s.cols, s.rows, s.width, s.tiles.length, s.base], [m.cols, m.rows, m.width, m.tiles.length, "snow"]);
+    assert.ok(!s.tiles.some((t) => theme.SNOWED[t]) && s.tiles.every((t) => TERRAIN[t]));
+    s.props.forEach((p, i) => { assert.ok(PROPS[p.id], p.id); assert.deepEqual([p.x, p.y, p.w], [m.props[i].x, m.props[i].y, m.props[i].w]); });
+    for (const d of s.decals) assert.ok(DECALS[d.id] && d.x >= 0 && d.x < m.width, d.id);
+    for (let cy = 0; cy <= m.rows; cy++) for (let cx = 0; cx <= m.cols; cx++) {
+      const layers = drawCorners(s, cx, cy);
+      assert.equal(layers[0].terrain, "snow");
+      for (const l of layers) assert.ok(SHEETS[l.terrain], l.terrain);
+    }
+  }
+  assert.deepEqual([0, 1, 2, 3, 5, 11].map(theme.cleanSnow), [0, 0, 2, 2, 5, 11]);
+});
+
+test("the pond by the cottage freezes, the sea doesn't, and nobody walks on either", () => {
+  const m = yardMap(true, true, true, true), s = theme.snowMap(m), blocked = yardBlocked((p) => cellKey(p, YARD_WALK), new Set(), true, true, true, true);
+  let ice = 0, sea = 0;
+  s.tiles.forEach((t, i) => {
+    const x = i % s.cols, y = Math.floor(i / s.cols);
+    if (t === "ice") { ice++; assert.ok(WATER.has(m.tiles[i]) && x < 20); if (y) assert.ok(blocked.has(cellKey({ x: x * 16 + 8, y: y * 16 + 8 }, YARD_WALK))); }
+    if (WATER.has(t)) { sea++; assert.ok(x > 40); }
+  });
+  assert.ok(ice > 8 && sea > 8);
+});
+
+test("no rule leans on it: only drawing asks which theme is on, and the farm keeps its weekly seasons", () => {
+  const rules = ["farm.js", "farmuses.js", "festival.js", "rules.js", "yard.js", "fishing.js", "loot.js", "daylight.js", "game.js", "quests.js"];
+  for (const f of rules) assert.doesNotMatch(read(`web/js/game/${f}`), /from "\.\/theme(-ui)?\.js"/, f);
+  assert.notEqual(seasonOf(day(2026, 12, 2)), seasonOf(day(2026, 12, 9)), "a week's season goes on turning in December");
+  const h = read("web/js/game/habitat.js");
+  assert.match(h, /const rainy = \(\) => !snowy\(\) && rainyOn\(\);/, "snow in place of the rain");
+  assert.match(h, /yardBlocked\(\(p\) => cellKey\(p, YARD_WALK_NOW\(\)\)/, "walking is worked out from the plain map");
+});
+
+test("with reduce motion nothing falls; the flakes are few enough for a slow phone", async () => {
+  const { SNOW_DEPTHS, snowFlakes } = await import("../../web/js/game/theme-ui.js");
+  assert.ok(SNOW_DEPTHS.back.n + SNOW_DEPTHS.front.n <= 200);
+  let drawn = 0;
+  const ctx = { save() {}, restore() {}, fillRect() { drawn++; }, globalAlpha: 1, fillStyle: "" };
+  globalThis.matchMedia = () => ({ matches: true });
+  snowFlakes(ctx, 0, 0, 320, 144, 1000);
+  assert.equal(drawn, 0);
+  globalThis.matchMedia = () => ({ matches: false });
+  snowFlakes(ctx, 0, 0, 320, 144, 1000);
+  assert.ok(drawn > 50 && drawn < 600, String(drawn));
+  delete globalThis.matchMedia;
+});
