@@ -161,3 +161,75 @@ test("wired in: between the reviewer's cards (not practice rounds, not docked), 
   assert.match(css, /\.rc-sentence b \{[^}]*text-decoration: underline;/, "the word always underlined");
   assert.match(read("mobile/scripts/build-www.mjs"), /"js\/review",/, "the phone and web app take the whole review folder");
 });
+
+// ---------- its buttons (the owner, 2026-12-22: "The reading check buttons don't press in like the normal buttons") ----------
+/** readingCard (readcheckview.js), lifted out and run on a stand-in for the page. `plays`: the card's movements under
+ * way, each ended by calling it. */
+function card() {
+  const src = read("web/js/review/readcheckview.js");
+  const body = [src.match(/const TURN = [\s\S]*?\n(?=\/\*\* Plays one)/)[0], src.match(/export function readingCard\([\s\S]*?\n\}\n/)[0].replace("export ", "")].join("\n");
+  const node = () => ({ dataset: {}, classList: { add() {} }, addEventListener(type, fn) { this[`on${type}`] = fn; }, remove() { this.gone = true; },
+    parts: {}, querySelector(q) { return this.parts[q] || (this.parts[q] = node()); } });
+  const el = node(), room = node(), plays = [], keys = [];
+  room.dataset.lean = "yes";  // (the last card was "Remembered": the reviewer still leans to it)
+  room.style = { setProperty(name, value) { this[name] = value; } };
+  const actions = { parts: {}, set innerHTML(html) { this.html = html; this.parts = {}; }, get innerHTML() { return this.html; },
+    querySelector(q) { return this.html.includes(`class="${q.slice(1)}"`) ? this.parts[q] || (this.parts[q] = {}) : null; } };
+  const deps = { esc: String, h: () => el, t: (x) => x, langAttrs: () => "", langOf: () => "ar", litTextHtml: () => "", bare: String, stripMarks: String,
+    feature: () => false, icon: () => "", wearReverse: () => () => {}, calm: () => false, KEY_GUARD_MS: 0,
+    play: (_, [frames]) => new Promise((done) => plays.push(Object.assign(done, { frames }))),
+    document: { addEventListener: (_, fn) => keys.push(fn), removeEventListener: () => keys.pop() } };
+  const names = Object.keys(deps);
+  const make = new Function(...names, `${body}\nreturn readingCard;`)(...names.map((n) => deps[n]));
+  const got = make({ host: { closest: () => room, append() {} }, actions, word: word("1", "x"), check: { text: "x", marks: [] } });
+  const ended = async () => { while (plays.length) plays.shift()(); await new Promise((r) => setTimeout(r, 0)); };
+  return { ...got, el, room, actions, plays, ended, key: (k) => keys.at(-1) && keys.at(-1)({ key: k, target: {}, preventDefault() {}, stopPropagation() {} }) };
+}
+
+test("a pressed button stays while the card turns, and while it leaves with its answer: that is when the press shows", async () => {
+  for (const [button, right, lean] of [[".rv-yes", true, "yes"], [".rv-no", false, "no"]]) {
+    const c = card();
+    assert.equal(c.room.dataset.lean, undefined, "no answer is swollen before it is pressed: it would not press in");
+    assert.equal(c.room.style["--tilt"], "0");
+    const show = c.actions.querySelector(".rv-show");
+    show.onclick();
+    assert.equal(c.actions.querySelector(".rv-show"), show, "the very button pressed is still there");
+    show.onclick();
+    c.key("2");
+    assert.equal(c.plays.length, 1, "pressed twice, or a key too early: one turn, no answer");
+    await c.ended();
+    assert.equal(c.actions.querySelector(".rv-show"), null);
+    const pressed = c.actions.querySelector(button);
+    pressed.onclick();
+    pressed.onclick();
+    assert.equal(c.actions.querySelector(button), pressed);
+    assert.equal(c.room.dataset.lean, lean, "the answer swells, as on a normal card");
+    assert.equal(c.el.gone, undefined);
+    await c.ended();
+    assert.equal(await c.done, right);
+    assert.equal(c.actions.innerHTML, "");
+    assert.equal(c.room.dataset.lean, undefined);
+    assert.ok(c.el.gone);
+  }
+});
+
+test("closing the reviewer takes a reading check away at once, also while it turns", async () => {
+  for (const turning of [false, true]) {
+    const c = card();
+    if (turning) c.actions.querySelector(".rv-show").onclick();
+    c.cancel();
+    assert.equal(await c.done, null);
+    assert.ok(c.el.gone);
+    await c.ended();
+    assert.equal(c.actions.innerHTML, "", "no answer buttons after it has gone");
+  }
+});
+
+test("its movements take the reviewer's own times", () => {
+  const review = read("web/js/pages/review.js"), view = read("web/js/review/readcheckview.js");
+  for (const part of ["{ duration: 140, easing: \"ease-in\" }", "{ duration: 260, easing: \"cubic-bezier(.2, 1.4, .4, 1)\" }", "{ duration: 300, easing: \"cubic-bezier(.5, 0, .9, .5)\" }",
+    "translateX(${dir * 115}vw) rotate(${dir * 22}deg)"]) {
+    assert.ok(review.includes(part), part);
+    assert.ok(view.includes(part), part);
+  }
+});
