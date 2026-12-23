@@ -1,0 +1,4 @@
+# v0.99.2 release notes (What's new).
+8c2fdf57	As verificações de leitura têm um visual próprio. Enquanto uma está na tela, o cartão, a borda e o fundo em movimento ficam cor de cobre, e depois voltam ao que eram para os seus cartões normais.
+56878907	Escolha quantas verificações de leitura você recebe. Configurações → Cartões de revisão tem um controle deslizante de 0 a 50%. Só os seus cartões normais definem o seu calendário de revisão.
+db1018da	A leitura é acompanhada como uma segunda habilidade. Cada palavra tem um registro de leitura próprio, então uma palavra que você errou ao ler volta mais cedo.

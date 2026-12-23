@@ -1,0 +1,4 @@
+# v0.99.2 release notes (What's new).
+8c2fdf57	Le verifiche di lettura hanno un aspetto tutto loro. Mentre ce n'è una, la scheda, il suo bordo e lo sfondo in movimento diventano color rame, poi tornano come prima per le tue schede normali.
+56878907	Scegli quante verifiche di lettura ricevere. Impostazioni → Schede di ripasso ha un cursore da 0 a 50%. Solo le schede normali decidono il tuo calendario di ripasso.
+db1018da	La lettura è seguita come una seconda abilità. Ogni parola ha un proprio registro di lettura, così una parola che hai sbagliato leggendo torna prima.

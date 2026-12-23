@@ -47800,6 +47800,21 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "8c2fdf57",
+  "k": "Reading checks have their own look. While one is up, the card, its border and the moving background turn copper, then wash back for your normal cards.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "56878907",
+  "k": "Choose how many reading checks you get. Settings → Review cards has a slider from 0 to 50%. Only your normal cards set your review schedule.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "db1018da",
+  "k": "Reading is kept as a second skill. Each word has its own reading record, so a word you missed while reading comes back sooner.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "0d6156c5",
   "k": "YouTube on the web app: paste a video link right on the YouTube tab, and if YouTube won't share the captions, use your own Gemini key to make them.",
   "f": "web/js/whatsnew.js"

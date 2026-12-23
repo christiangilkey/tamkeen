@@ -1,0 +1,4 @@
+# v0.99.2 release notes (What's new).
+8c2fdf57	Les tests de lecture ont leur propre apparence. Pendant qu'un test est affiché, la carte, sa bordure et le fond animé deviennent cuivrés, puis reprennent leurs couleurs pour vos cartes normales.
+56878907	Choisissez combien de tests de lecture vous recevez. Réglages → Cartes de révision propose un curseur de 0 à 50 %. Seules vos cartes normales fixent votre calendrier de révision.
+db1018da	La lecture est suivie comme une deuxième compétence. Chaque mot a son propre suivi de lecture : un mot que vous avez manqué en lisant revient donc plus tôt.

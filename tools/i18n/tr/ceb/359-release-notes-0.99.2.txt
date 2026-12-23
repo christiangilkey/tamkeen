@@ -1,0 +1,4 @@
+# v0.99.2 release notes (What's new).
+8c2fdf57	Ang mga pagsusi sa pagbasa aduna nay kaugalingong hitsura. Samtang adunay pagsusi, ang card, ang ngilit niini ug ang naglihok nga background mahimong kolor tumbaga, unya mobalik sa naandan alang sa imong mga ordinaryong card.
+56878907	Pilia kung pila ka pagsusi sa pagbasa ang imong madawat. Ang Settings → Mga card sa pagrepaso adunay slider gikan 0 hangtod 50%. Ang imong mga ordinaryong card ra ang nagbuot sa iskedyul sa imong pagrepaso.
+db1018da	Ang pagbasa gitipigan isip ikaduhang kahanas. Ang matag pulong adunay kaugalingong rekord sa pagbasa, busa ang pulong nga nasayop nimo samtang nagbasa mobalik nga mas sayo.
