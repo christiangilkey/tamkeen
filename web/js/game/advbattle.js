@@ -53,6 +53,7 @@ const FOLLOW_S = 0.4;              // s: how often the creature's path to a tapp
 export const KEEP_OFF = 64;        // px: while the shield is up, foes keep this far away
 export const RIPPLE_S = 0.3;       // a hit landing on the shield: its ripple is drawn this long
 export const POP_S = 1;            // after the cards close: this long more with nothing able to hurt
+export const AWAY_S = 3;           // after stepping away from a thing's cards (stepAway): this long before any thing's cards open again
 export const SLIDE_S = 0.25;       // a rolling or leaping foe is drawn travelling to where its move put it
 export const HURT_S = 0.3;         // a hit foe flinches this long (its hurt strip plays across it)
 export const LEAVE_S = 1.2;        // a beaten foe's last moment on the map
@@ -981,10 +982,15 @@ function attack(a, f, moveId, { again = false } = {}) {
   if (!again) f.nextAt = a.inst.time + (info.every || 3) * (0.85 + a.rand() * 0.3) + (mv.warn || 1) + (mv.repeat ? (mv.repeat.n - 1) * (mv.repeat.gap || 0.6) : 0);
   const z = a.roles && info && info.zones && info.zones[mv.id] ? { ...mv.zone, ...info.zones[mv.id] } : mv.zone; // (a close-up foe's shorter shape)
   if (a.roles && !again && info && info.band === "far") a.farAt = a.inst.time;
+  if (!again) { // (the Lamplighter's wick: dazzled, this whole attack misses, every wave of it; then a rest before a light dazzles it again)
+    f.missing = !!f.dazed;
+    if (f.dazed) { f.dazed = false; f.dazeRest = a.inst.time + IT.LIGHT.rest; }
+  }
   const look = FOES[f.kind] ? FOES[f.kind].look : null;
   const base = { move: mv.id, element: mv.element, foe: f.id, t: 0, warn: (mv.warn || 1) * (a.cardMode ? IT.warnMult(a.run.items) : 1), landed: false, // (the card fights: the Collector's jar's price)
                 hit: false, look, after: mv.after || null,
                  ...(mv.track ? { track: true } : {}),
+                 ...(f.missing ? { miss: true } : {}),
                  ...(a.jumpOn ? { high: FM.attackHigh(mv, z) } : {}), // (prototype adv_jump: a low attack passes under a creature in the air)
                  ...(a.high ? { lv: lvOf(a, f), onRamp: HG.rampAt(a.high, f.x, f.y), cross: FM.attackCrosses(mv, z) } : {}) }; // (prototype adv_high_ground: the level it is made on, and whether it reaches another)
   const out = [];
@@ -1085,7 +1091,11 @@ function zonesTick(a, h, events) {
       if (z.hit || !m || m.fainted) continue;
       const u = unit(m.x - z.x, m.y - HIT_UP - z.y);
       z.x += u.x * z.speed * h; z.y += u.y * z.speed * h;
-      if (Math.hypot(m.x - z.x, m.y - HIT_UP - z.y) < z.r + 8 && !upOut(m) && !m.under) { z.hit = true; if (f) events.push(...hitMe(a, f, z)); }
+      if (Math.hypot(m.x - z.x, m.y - HIT_UP - z.y) < z.r + 8 && !upOut(m) && !m.under) {
+        z.hit = true;
+        if (z.miss) events.push({ kind: "dazzle-miss", move: z.move, x: m.x, y: m.y }); // (the wick: it flies wide)
+        else if (f) events.push(...hitMe(a, f, z));
+      }
       continue;
     }
     if (!z.landed) {
@@ -1109,7 +1119,9 @@ function zonesTick(a, h, events) {
     }
     z.hit = true;
     const zm = moveOf(z.move);
-    if (f && !(zm && zm.power === 0)) events.push(...hitMe(a, f, z)); // (a move of no power: a ring, a banner planted, a call; it never taps)
+    if (zm && zm.power === 0) continue; // (a move of no power: a ring, a banner planted, a call; it never taps)
+    if (z.miss) events.push({ kind: "dazzle-miss", move: z.move, x: m.x, y: m.y }); // (the wick: dazzled, it missed)
+    else if (f) events.push(...hitMe(a, f, z));
   }
   a.zones = a.zones.filter((z) => (z.kind === "orb" ? !z.hit && z.t < z.warn + z.life : z.t < z.warn + (z.kind === "ring" || z.kind === "sweep" ? WAVE_S : 0) + SHOW_S));
 }
@@ -1461,9 +1473,15 @@ function itemsTick(a, h, foe, events) {
   }
   for (const p of a.patches) for (const f of a.foes) if (!f.leave && Math.hypot(f.x - p.x, f.y - p.y) < p.r) hurtFoe(a, f, p.dps * h, events, { burn: true });
   a.patches = a.patches.filter((p) => now < p.until);
-  if (a.lights.length) { // (prototype adv_jump, the Lamplighter's wick: a foe in a light walks slower; a harder slow on it is left alone)
+  if (a.lights.length) { // (prototype adv_jump, the Lamplighter's wick: a foe standing in a light is dazzled and misses its next attack; once a foe a light, never a guardian)
     a.lights = a.lights.filter((l) => now < l.until);
-    for (const l of a.lights) for (const f of a.foes) if (!f.leave && !f.guardian && dist(f, l) < l.r && !(f.slowUntil > now && f.slowK < IT.LIGHT.slow)) { f.slowUntil = now + 0.2; f.slowK = IT.LIGHT.slow; }
+    for (const l of a.lights) for (const f of a.foes) {
+      if (f.leave || f.guardian || f.dazed || now < (f.dazeRest || 0) || dist(f, l) >= l.r || (f.dazedBy && f.dazedBy.includes(l.id))) continue;
+      f.dazed = true;
+      (f.dazedBy ||= []).push(l.id);
+      if (f.dazedBy.length > IT.LIGHT.most) f.dazedBy.shift();
+      events.push({ kind: "dazzled", foe: f.id, x: f.x, y: f.y });
+    }
   }
   const m = me(a);
   const heal = IT.tickHeal(items, { dt: h, fighting: !!foe });
@@ -1819,6 +1837,7 @@ export function openSeal(a, thingId) {
   if (!near || near.thing !== thingId) return { ok: false, why: "far" };
   if (!near.can) return { ok: false, why: near.why };
   if (near.kind === "pick" || near.kind === "use" || near.kind === "walkon" || near.kind === "road") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
+  if (a.inst.time < (a.awayUntil || 0)) return { ok: false, why: "away" }; // (just stepped away, stepAway: not again yet)
   const t = a.things.find((x) => x.id === thingId);
   a.seal = { thing: t.id, kind: t.kind, letters: near.letters, ...A.newSeal(near.cards) };
   if (near.kept) { a.seal.need = near.of; a.seal.got = near.kept; } // (the cards answered on an earlier visit are in it already)
@@ -1906,6 +1925,20 @@ export function closeSeal(a) {
   if (CH.choosing(t) && !a.over) { a.picking = t.id; return []; } // (the shield stays up while the three are chosen from)
   a.popUntil = a.inst.time + POP_S;
   return [{ kind: "shield-pop" }];
+}
+/**
+ * Step away from a thing's cards before they are all answered (prototype adv_progress; the owner, 2026-12-23). The
+ * cards close as closeSeal closes them, so a chest keeps the ones answered. But the shield is down at once, with no
+ * second of cover after it, and no thing's cards open again for AWAY_S: pressing it over and over gains nothing, and
+ * the shield is never a free way out of a fight. Nothing to step away from: nothing happens.
+ */
+export function stepAway(a) {
+  if (!a.seal || a.over) return [];
+  closeSeal(a);
+  if (a.picking) return []; // (three to choose from came up instead: closeSeal's own case, the shield stays for them)
+  a.popUntil = 0;
+  a.awayUntil = a.inst.time + AWAY_S;
+  return [{ kind: "stepped-away" }];
 }
 /** Back at a cart or shrine still to be chosen from: the shield goes up again while its three are on screen (closeOffer
  * drops it). */
@@ -2161,7 +2194,7 @@ function foeView(a, f) {
   const x = f.slide ? f.slide.x0 + (f.x - f.slide.x0) * e : f.x, y = f.slide ? f.slide.y0 + (f.y - f.slide.y0) * e : f.y;
   return { id: f.id, kind: f.kind, boss: g ? g.boss : null, stage: Number.isInteger(f.stage) ? f.stage : -1, name: info.name, size: info.size, x, y, hop: f.slide && moveOf(f.act && f.act.move)?.after === "hop" ? Math.round(Math.sin(k * Math.PI) * 10) : 0, face: f.face, hp: f.hp, max: f.max,
            level: f.level, elite: f.elite || null, tint: f.elite && FM.ELITES[f.elite] && FM.ELITES[f.elite].look ? FM.ELITES[f.elite].look.tint || null : null,
-           hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
+           hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, ...(f.dazed ? { dazed: true } : {}), confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / LEAVE_S, 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
            moving: !f.act && !f.leave && f.state === "chase", act: f.act ? { kind: f.act.kind, t: clamp(f.act.t / f.act.dur, 0, 1), warnEnd: f.act.warn ? f.act.warn / f.act.dur : 0.8, move: f.act.move } : null };
 }

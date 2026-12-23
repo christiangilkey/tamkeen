@@ -40,7 +40,7 @@
 //                    to a spot no walk leaves, an islet or a fenced corner, stands there until the area's time is
 //                    up: "ran out of time". With this a run tells a spot only the sim's player is stuck in from one
 //                    nothing leaves.)
-//        [--tune jump.tired=0.4,light.slow=0.5] (for this run only, a number of the jump's own rule, advjump.js JUMP, or
+//        [--tune jump.tired=0.4,light.rest=3] (for this run only, a number of the jump's own rule, advjump.js JUMP, or
 //                    of the Lamplighter's wick's light, advitems.js LIGHT: to try a change before making it)
 //
 // Prints: share of runs that reach the Archive and that beat the Word Collector, where runs end, items by the end, how
@@ -212,7 +212,7 @@ function playArea(team, run, clock, stats) {
 }
 
 /** --vitals: a run's tallies and, beside them, the same for the area being played. */
-const VITAL_KEYS = ["dmg", "hits", "faints", "letters", "beaten", "dodged", "lowHit", "pressed", "s", "n"];
+const VITAL_KEYS = ["dmg", "hits", "faints", "letters", "beaten", "dodged", "lowHit", "pressed", "missed", "s", "n"];
 const blank = () => Object.fromEntries(VITAL_KEYS.map((k) => [k, 0]));
 function vitalsOf(stats, area) {
   stats.v = stats.v || { all: blank(), areas: {} };
@@ -224,6 +224,7 @@ function vital(e, v, a) {
   else if (e.kind === "faint" && e.side === "me") v.faints++;
   else if (e.kind === "foe-down") { v.letters += e.letters || 0; v.beaten++; }
   else if (e.kind === "jump-dodge") v.dodged++;
+  else if (e.kind === "dazzle-miss") v.missed++;
   else if (e.kind === "jump") v.pressed++;
 }
 function note(e, stats) {
@@ -287,7 +288,8 @@ if (VITALS) {
   const line = (x, read = 0) => { const min = Math.max(1e-9, x.s / 60); return {
     "health lost a minute": `${(100 * x.dmg / min).toFixed(1)}%`, ...(read ? { "with reading time": `${(100 * x.dmg / (min + read / 60)).toFixed(1)}%` } : {}),
     "hits taken a minute": (x.hits / min).toFixed(2), "creature faints": (x.faints / Math.max(1, x.n)).toFixed(2), "letters a minute": (x.letters / min).toFixed(0), "foes beaten a minute": (x.beaten / min).toFixed(1),
-    ...(JUMP ? { "low attacks jumped / caught by": `${x.dodged} / ${x.lowHit}`, "jumps a minute": (x.pressed / min).toFixed(1) } : {}), "minutes": (min / Math.max(1, x.n)).toFixed(1) }; };
+    ...(JUMP ? { "low attacks jumped / caught by": `${x.dodged} / ${x.lowHit}`, "jumps a minute": (x.pressed / min).toFixed(1) } : {}),
+    ...(x.missed ? { "attacks missed in a light a minute": (x.missed / min).toFixed(2) } : {}), "minutes": (min / Math.max(1, x.n)).toFixed(1) }; };
   const all = blank(), areas = {};
   for (const r of runs) { if (!r.v) continue; for (const k of VITAL_KEYS) all[k] += r.v.all[k]; for (const [id, x] of Object.entries(r.v.areas)) { areas[id] = areas[id] || blank(); for (const k of VITAL_KEYS) areas[id][k] += x[k]; } }
   const runsN = Math.max(1, runs.length);

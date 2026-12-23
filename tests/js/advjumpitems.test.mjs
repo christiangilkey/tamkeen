@@ -5,7 +5,7 @@
 // where foes stand: none adds attack, defence or health, none pays letters, none asks whether a card was right.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import * as JP from "../../web/js/game/advjump.js";
 import * as IT from "../../web/js/game/advitems.js";
 import * as AB from "../../web/js/game/advbattle.js";
@@ -338,32 +338,54 @@ test("Thunder clog: landing from a second jump shoves a foe near back a step and
   assert.equal(IT.amount({ thunder_clog: 3 }, "thunder_clog"), 60, "a wider shove a copy");
 });
 
-test("Lamplighter's wick: each landing leaves a light for 4 s, a foe in it walks a fifth slower, six lights at most", () => {
+test("Lamplighter's wick: each landing leaves a light for 4 s, a foe standing in it misses its next attack, six lights at most", () => {
   const a = field(28, { items: { lamplighters_wick: 1 } });
   const f = a.foes[0];
   const ev = leap(a, { dir: { x: 0, y: 0 } }).ev;
   assert.ok(ev.some((e) => e.kind === "item-proc" && e.do === "light"));
   assert.equal(a.lights.length, 1);
   assert.equal(AB.view(a).adv.lights.length, 1);
+  assert.ok(/misses its next attack/.test(IT.itemById("lamplighters_wick").text), "the item's text says it");
   Object.assign(f, { x: me(a).x + 20, y: me(a).y });
-  steps(a, 3);
-  assert.ok(f.slowUntil > a.inst.time && f.slowK === IT.LIGHT.slow, "slowed in the light");
-  const hp = f.hp;
-  steps(a, Math.round(3.2 / DT));
-  assert.equal(a.lights.length, 1, "still lit at 3.4 s");
-  steps(a, Math.round(0.9 / DT));
-  assert.equal(a.lights.length, 0, "out after 4 s");
-  steps(a, 12);
-  assert.ok(!(f.slowUntil > a.inst.time), "and the foe walks on");
+  const hp = f.hp, speed = f.slowK;
+  const seen = steps(a, 3);
+  assert.equal(seen.filter((e) => e.kind === "dazzled" && e.foe === f.id).length, 1, "dazzled once");
+  assert.equal(f.dazed, true);
+  assert.equal(AB.view(a).adv.foes.find((o) => o.id === f.id).dazed, true, "the screen can mark it");
+  assert.equal(f.slowK, speed, "no slow any more");
+  steps(a, 20);
+  assert.equal(a.lights.length, 1);
+  assert.equal(f.dazedBy.length, 1, "the same light dazzles it once");
+  // its next attack misses, every wave of it; the one after lands
+  const strike = () => {
+    f.nextAt = 0; f.state = "chase"; Object.assign(f, { x: me(a).x + 20, y: me(a).y });
+    const out = []; let n = 0;
+    while (n++ < 400 && !out.some((e) => e.kind === "dazzle-miss" || (e.kind === "hit" && e.target === "me"))) { me(a).grace = 0; Object.assign(f, { x: me(a).x + 20, y: me(a).y }); out.push(...AB.step(a, DT)); }
+    return out;
+  };
+  const first = strike();
+  assert.ok(first.some((e) => e.kind === "dazzle-miss"), "the dazzled attack misses");
+  assert.ok(!first.some((e) => e.kind === "hit" && e.target === "me"), "and does no harm");
+  assert.equal(f.dazed, false);
+  assert.ok(f.dazeRest > a.inst.time - 6 && f.dazeRest <= a.inst.time + IT.LIGHT.rest, "then a rest before a light can dazzle it again");
+  assert.ok(!AB.view(a).adv.foes.find((o) => o.id === f.id).dazed);
+  a.lights.length = 0; f.dazeRest = 0;
+  const second = strike();
+  assert.ok(second.some((e) => e.kind === "hit" && e.target === "me"), "the next one lands");
   assert.ok(f.hp >= hp, "a light never hurts");
-  // a harder slow on a foe is left as it is; never more than six lights
+  // a new light dazzles it again only after the rest; a guardian never
+  f.dazeRest = a.inst.time + 5;
+  a.lights.push({ id: 9001, x: f.x, y: f.y, r: IT.LIGHT.r, at: a.inst.time, until: a.inst.time + 4 });
+  steps(a, 3);
+  assert.equal(f.dazed, false, "resting");
+  f.dazeRest = 0;
+  steps(a, 3);
+  assert.equal(f.dazed, true, "a new light, after the rest");
+  assert.match(readFileSync(new URL("../../web/js/game/advbattle.js", import.meta.url), "utf8"), /if \(f\.leave \|\| f\.guardian \|\| f\.dazed \|\|/, "never a guardian");
+  // never more than six lights
   const b = field(28, { items: { lamplighters_wick: 9 } });
   for (let k = 0; k < 9; k++) { leap(b, { dir: { x: 0, y: 0 } }); steps(b, Math.ceil((JP.JUMP.wait + 0.05) / DT)); }
   assert.ok(b.lights.length <= IT.LIGHT.most && b.lights.length >= 5, `${b.lights.length} lights`);
-  const g = b.foes[0];
-  Object.assign(g, { x: me(b).x + 10, y: me(b).y, slowUntil: b.inst.time + 5, slowK: 0.5 });
-  steps(b, 3);
-  assert.equal(g.slowK, 0.5);
 });
 
 test("with every one of them held and Jump kept down, jumping without looking is still clear under half the time", () => {

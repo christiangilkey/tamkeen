@@ -68,6 +68,12 @@ const STYLE = `
 .adv-jump:hover:not(:disabled) { background: #8fd3ff; } /* (a touch leaves the button "hovered": the app's grey hover face must not stay on it) */
 .adv-jump.wait, .adv-jump.wait:hover:not(:disabled) { background: #625565; color: #c7dcd0; }
 .adv-jump:active { transform: translateY(2px); }
+/* (prototype adv_progress) "Step away", while a thing's cards are up: beside the progress pop-up, never on it; a quiet solid face, 44 px to the thumb */
+.adv-away { position: absolute; left: 6px; top: 0; z-index: 3; min-height: 44px; padding: 0 16px; border-radius: 14px; border: 0;
+  background: #625565; color: #f4f0e8; font-weight: 700; font-size: var(--fs-14, 14px); touch-action: manipulation; }
+.adv-away:hover:not(:disabled) { background: #625565; }
+.adv-away:active { transform: translateY(2px); }
+.adv-away[hidden] { display: none; }
 .adv-jump-n { position: absolute; right: 5px; bottom: 3px; line-height: 1; }
 .adv-say { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); z-index: 3; padding: 4px 12px; border-radius: 12px;
   background: rgba(46, 34, 47, .88); color: #fff; font-size: var(--fs-14, 14px); pointer-events: none;
@@ -454,6 +460,35 @@ function makeHud(a, pictures = () => null) {
     padDown = down;
   };
   arena.append(...(CARDS ? [] : [line]), btn, say, relic, ...(JUMPS ? [jumpBtn] : []));
+  // (prototype adv_progress; the owner, 2026-12-23: "Step away") while a chest's cards, the Waystone's or a sealed
+  // door's are up and not all answered: the cards close, the ones answered are kept as that prototype keeps them, the
+  // shield is down at once and the foes act again (advbattle.js stepAway). Not in a fight's card. Escape on a keyboard,
+  // the B button on a controller.
+  const away = h(`<button type="button" class="adv-away" hidden></button>`);
+  away.textContent = t("Step away");
+  let sealDock = false, padAwayDown = false;
+  const canAway = () => !!(feature("adv_progress") && dock && sealDock && a.seal && a.seal.need > 1 && a.seal.got < a.seal.need && !a.over && !stopped);
+  const doAway = () => {
+    if (!canAway()) return;
+    const d = dock;
+    events(AB.stepAway(a)); // (first: the cards' own ending then finds nothing left to close)
+    if (d && dock === d) d.close();
+    away.hidden = true;
+  };
+  pressNow(away, doAway);
+  const awayKey = (e) => { // (on the document, added as the cards come up: after the cards' own keys, which take Escape while their settings or a typing box are open)
+    if (e.key !== "Escape" || e.defaultPrevented || e.repeat || !canAway() || document.querySelector(".modal-back, .game-sheet-wrap, .tour")) return;
+    if (e.target && e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+    e.preventDefault(); e.stopPropagation(); // (not the battle's own Escape as well, which pauses)
+    doAway();
+  };
+  const padAway = () => {
+    let down = false;
+    try { for (const p of (navigator.getGamepads ? navigator.getGamepads() : [])) if (p && p.buttons[1] && p.buttons[1].pressed) down = true; } catch { /* no controllers here */ }
+    if (down && !padAwayDown) doAway();
+    padAwayDown = down;
+  };
+  if (feature("adv_progress")) arena.append(away);
   const hints = arena.querySelector(".lb-hints"); // (the hint cards' chip rides in the line, at its start: see STYLE)
   if (hints) line.prepend(hints);
   // (prototype adv_bag: a tap on the line, not on the hint chip, opens every item carried; the battle holds still)
@@ -505,6 +540,11 @@ function makeHud(a, pictures = () => null) {
     const tops = dock ? [] : [btn, relic, jumpBtn].filter((b) => !b.hidden && b.offsetHeight > 0).map((b) => b.offsetTop); // (with the cards up, this very paint hides them)
     const foot = Math.max(CARDS ? 0 : line.offsetHeight + 6, tops.length ? bottom - Math.min(...tops) + 2 : 0);
     prog.place(spots, { foot, scale: spots.length ? spots[0].k * canvas.offsetWidth : 1, hold: tops.length > 0 && !!a.seal });
+    // "Step away": beside the pop-up, on its far side from the picture's edge (under it along the top, over it along the foot)
+    away.hidden = !canAway();
+    const box = away.hidden ? null : prog.box();
+    if (box) away.style.top = `${Math.max(0, prog.side() === "top" ? box.bottom + 6 : box.top - away.offsetHeight - 6)}px`;
+    if (!away.hidden) padAway();
   }
   /** The line and the button sit at the foot of the arena's picture (the arena box can be taller than the picture). */
   function place() {
@@ -542,7 +582,7 @@ function makeHud(a, pictures = () => null) {
       sfx("surprise"); return;
     }
     const opened = AB.openSeal(a, near.thing);
-    if (!opened.ok) return;
+    if (!opened.ok) { if (opened.why === "away") speak(t("Not yet: give it a moment."), 1200); return; }
     const kind = near.kind;
     speak(kind === "waystone" ? t("The shield is up: answer {0} cards to wake the Waystone.", near.cards) : CHUI.shieldLine(near), 2600);
     const { dockReview } = await import("./reviewplay.js");
@@ -566,9 +606,11 @@ function makeHud(a, pictures = () => null) {
       act: async (ans) => tell(ans),
       again: async (ans) => tell({ ...ans, again: true }),
       practiceAct: async () => tell({ practice: true }),
-      ended: () => { dock = null; events(AB.closeSeal(a)); },
+      ended: () => { dock = null; sealDock = false; away.hidden = true; document.removeEventListener("keydown", awayKey); events(AB.closeSeal(a)); },
     });
     if (!dock) { events(AB.closeSeal(a)); toast(t("Your words couldn't be loaded. Try again in a moment.")); return; }
+    sealDock = true;
+    if (feature("adv_progress")) document.addEventListener("keydown", awayKey);
     const calls = wrap.querySelector(".rp-calls");
     if (calls) calls.hidden = true; // (the spot checks' luck is the pond's and the farm's: nothing in a run)
     const doing = wrap.querySelector(".rp-doing");
@@ -613,6 +655,7 @@ function makeHud(a, pictures = () => null) {
         case "letters": sfx("tick"); break;
         case "jump-back": speak(t("Too far to jump."), 1400); break; // (prototype adv_jump: no footing there, it turns back)
         case "jump-dodge": speak(t("Jumped over it!"), 900); break; // (a low attack passed under it)
+        case "dazzle-miss": speak(t("Dazzled: it missed!"), 900); break; // (the Lamplighter's wick: the foe stood in a light)
         case "floor": speak(e.floor > 0 ? t("Down to the floor below.") : t("Back up."), 1400); break; // (prototype adv_floors: by the stairs, or down a drop)
         case "floor-shut": speak(t("The fog holds the way shut."), 1600); break; // (the guardian is up)
         case "item": { const it = A.itemById(e.item); if (it) showCard(e.item); sfx("lucky"); break; }
@@ -709,6 +752,6 @@ function makeHud(a, pictures = () => null) {
   if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); document.removeEventListener("keydown", awayKey); away.remove(); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }

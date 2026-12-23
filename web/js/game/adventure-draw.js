@@ -282,7 +282,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
         ctx.fillRect(fx0 - 1, fy0 - tall, 2, tall);
       }
     }
-    for (const l of adv.lights || []) { // (prototype adv_jump, the Lamplighter's wick) a light left where it landed: a warm pool on the ground, a small flame in its middle; foes in it walk slower
+    for (const l of adv.lights || []) { // (prototype adv_jump, the Lamplighter's wick) a light left where it landed: a warm pool on the ground, a small flame in its middle; a foe standing in it is dazzled
       const k = l.k * (0.9 + 0.1 * Math.sin(now / 160 + l.id));
       ctx.fillStyle = rgba(R64.gold, 0.16 * k);
       ctx.beginPath(); ctx.ellipse(l.x, l.y, l.r, l.r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
@@ -447,6 +447,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     ctx.restore();
     if (f.hurt && !f.leaving) { ctx.fillStyle = "rgba(255, 255, 255, .35)"; ctx.beginPath(); ctx.arc(x, y - size / 2 - lift, size * 0.3, 0, Math.PI * 2); ctx.fill(); }
     if (f.dizzy) stars(x, y - size - lift + 4, now);
+    if (f.dazed && !f.leaving) dazzle(x, y - size - lift - 2, now); // (the Lamplighter's wick: its next attack will miss)
     else if (f.confused) stars(x, y - size - lift + 4, now, "confused"); // (muddled, prototype adv_status: the letter ring)
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - size - lift + 6, 3, 4); }
     if (f.elite && !f.leaving) crown(x, y - size - lift - (f.engaged ? 8 : 2), now, f.tint);
@@ -604,6 +605,14 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
    * adv_status), from the asset chat's strips (fx/stun.png 4 frames of 14 × 7, fx/confused.png 4 of 12 × 8, each
    * centred 3 px down; the ring already turns the other way); dots while they load. `k` scales it by whole pixels (2
    * over a guardian, so it isn't lost over a big head). */
+  /** A dazzled foe's mark (the Lamplighter's wick): a small gold glint blinking over its head. A stand-in drawn by code. */
+  function dazzle(x, y, now) {
+    const on = Math.floor(now / 140) % 3, cx = Math.round(x), cy = Math.round(y);
+    ctx.fillStyle = R64.gold;
+    ctx.fillRect(cx - 1, cy - 1, 2, 2);
+    if (on !== 2) { ctx.fillRect(cx - 4, cy - 1, 2, 2); ctx.fillRect(cx + 2, cy - 1, 2, 2); ctx.fillRect(cx - 1, cy - 4, 2, 2); ctx.fillRect(cx - 1, cy + 2, 2, 2); }
+    if (on === 1) { ctx.fillStyle = "#ffffff"; ctx.fillRect(cx - 1, cy - 1, 2, 2); }
+  }
   function stars(x, y, now, kind = "stun", k = 1) {
     const muddled = kind === "confused";
     const img = want(`adventure/fx/${muddled ? "confused" : "stun"}.png`);

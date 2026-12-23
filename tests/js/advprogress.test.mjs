@@ -529,3 +529,79 @@ test("the cards under a thing: held checks are never asked mid-way, and settle()
   assert.doesNotMatch(fight, /hold/, "the fight's single card holds nothing");
   assert.match(UI, /if \(s\.got >= s\.need\) setTimeout\(async \(\) => \{[^\n]*\n {8}const d = dock;\n {8}if \(d && owed\) await d\.settle\(\);\n {8}if \(d && dock === d\) d\.close\(\);\n {6}\}, 700\);/);
 });
+
+// ---------- "Step away" (the owner, 2026-12-23) ----------
+const stepN = (a, n) => { const out = []; for (let i = 0; i < n; i++) out.push(...AB.step(a, 1 / 30)); return out; };
+
+test("Step away: the cards close, the answered ones are kept, the shield is down at once with no second of cover", () => {
+  const a = newArea(17, KEEP), t = thingAt(a, "big");
+  AB.openSeal(a, t.id);
+  card(a); card(a); card(a);
+  assert.equal(AB.view(a).adv.shield, true, "the shield is up while the cards are");
+  const ev = AB.stepAway(a);
+  assert.deepEqual(ev, [{ kind: "stepped-away" }]);
+  assert.equal(a.seal, null);
+  assert.equal(t.kept, 3, "kept as adv_progress keeps them");
+  assert.equal(t.open, false);
+  const v = AB.view(a).adv;
+  assert.equal(v.shield, false, "down at once");
+  assert.equal(v.pop, 0, "and no second of cover after it, unlike the cards closing by themselves");
+  assert.ok(a.inst.time >= a.popUntil);
+  // closing the ordinary way still gives its second
+  const b = newArea(17, KEEP), u = thingAt(b, "big");
+  AB.openSeal(b, u.id); card(b);
+  AB.closeSeal(b);
+  assert.ok(b.popUntil > b.inst.time);
+});
+
+test("Step away: pressed again and again it gains nothing: no card counted, nothing paid, and no cards open again for a moment", () => {
+  const a = newArea(17, KEEP), t = thingAt(a, "big");
+  const cards0 = a.run.cards, letters0 = a.run.letters, items0 = JSON.stringify(a.run.items);
+  AB.openSeal(a, t.id);
+  assert.deepEqual(AB.stepAway(a), [{ kind: "stepped-away" }]);
+  assert.deepEqual(AB.stepAway(a), [], "nothing to step away from");
+  assert.deepEqual(AB.openSeal(a, t.id), { ok: false, why: "away" }, "not again at once: the shield is no free way out");
+  assert.equal(a.seal, null);
+  const back = () => { a.foes.length = 0; Object.assign(me(a), { x: t.x, y: t.y }); }; // (the test's player wanders off by itself)
+  stepN(a, Math.ceil((AB.AWAY_S - 0.2) * 30)); back();
+  assert.deepEqual(AB.openSeal(a, t.id), { ok: false, why: "away" }, "still waiting");
+  stepN(a, 12); back();
+  assert.equal(AB.openSeal(a, t.id).ok, true, `open again after ${AB.AWAY_S} s`);
+  for (let k = 0; k < 5; k++) { assert.equal(AB.stepAway(a).length, 1); stepN(a, Math.ceil(AB.AWAY_S * 30) + 2); back(); assert.equal(AB.openSeal(a, t.id).ok, true); }
+  assert.equal(a.run.cards, cards0, "no card counted");
+  assert.equal(a.run.letters, letters0, "nothing paid or taken");
+  assert.equal(JSON.stringify(a.run.items), items0);
+  assert.equal("kept" in t && t.kept > 0, false, "nothing answered, nothing kept");
+  assert.ok(AB.AWAY_S >= 2 && AB.AWAY_S <= 5);
+});
+
+test("Step away: the Waystone and a sealed door count as they did; without the switch the engine rule is the same and keeps nothing", () => {
+  const a = newArea(21, KEEP), way = atWaystone(a);
+  AB.openSeal(a, way.id);
+  card(a); card(a);
+  const got = way.got;
+  AB.stepAway(a);
+  assert.equal(way.got, got, "the Waystone keeps its own count");
+  assert.equal("kept" in way, false);
+  const b = newArea(17), t = thingAt(b, "big");
+  AB.openSeal(b, t.id); card(b); card(b);
+  AB.stepAway(b);
+  assert.equal("kept" in t, false, "without adv_progress nothing is kept (and the screen offers no button)");
+});
+
+test("Step away on the screen: only with the switch, only under a thing's cards, never in a fight's card; Escape and the B button; clear of the pop-up", () => {
+  assert.match(UI, /const canAway = \(\) => !!\(feature\("adv_progress"\) && dock && sealDock && a\.seal && a\.seal\.need > 1 && a\.seal\.got < a\.seal\.need && !a\.over && !stopped\);/);
+  assert.match(UI, /if \(feature\("adv_progress"\)\) arena\.append\(away\);/);
+  assert.match(UI, /away\.textContent = t\("Step away"\);/);
+  assert.match(UI, /events\(AB\.stepAway\(a\)\);[^\n]*\n {4}if \(d && dock === d\) d\.close\(\);/, "the engine first, then the cards close");
+  const fight = UI.slice(UI.indexOf("  async function fightCard() {"), UI.indexOf("opening = false;", UI.indexOf("  async function fightCard() {")));
+  assert.doesNotMatch(fight, /sealDock = true|awayKey/, "a fight's card has no way out");
+  assert.equal(UI.match(/sealDock = true;/g).length, 1, "set only where a thing's cards come up");
+  assert.match(UI, /e\.key !== "Escape" \|\| e\.defaultPrevented/, "Escape, after the cards' own use of it");
+  assert.match(UI, /e\.preventDefault\(\); e\.stopPropagation\(\); \/\/ \(not the battle's own Escape as well, which pauses\)/);
+  assert.match(UI, /p\.buttons\[1\] && p\.buttons\[1\]\.pressed/, "the B button on a controller");
+  assert.match(UI, /away\.style\.top = `\$\{Math\.max\(0, prog\.side\(\) === "top" \? box\.bottom \+ 6 : box\.top - away\.offsetHeight - 6\)\}px`;/, "under the pop-up along the top, over it along the foot: never on it");
+  assert.match(UI, /\.adv-away \{[^}]*min-height: 44px;/, "thumb-sized");
+  assert.match(UI, /if \(!opened\.ok\) \{ if \(opened\.why === "away"\) speak\(t\("Not yet: give it a moment\."\), 1200\); return; \}/);
+  assert.match(UI, /ended: \(\) => \{ dock = null; sealDock = false; away\.hidden = true; document\.removeEventListener\("keydown", awayKey\); events\(AB\.closeSeal\(a\)\); \},/);
+});

@@ -148,7 +148,7 @@ export const ITEMS = [
     "Woven from seed fluff the fog never managed to weigh down.", { proto: "adv_jump", side: true, more: 0.25, icon: "lucky_feather" }),
   it("thunder_clog", "uncommon", "Thunder clog", "add", 40, "Landing from a second jump shoves nearby foes back a step and breaks rocks and crates. No damage", "a wider shove a copy",
     "One wooden shoe from the storm tower's stairs. Nobody ever found the other.", { proto: "adv_jump", side: true, more: 10, icon: "root_boots" }),
-  it("lamplighters_wick", "uncommon", "Lamplighter's wick", "add", 4, "Each landing leaves a light for 4 s; foes in it walk 20% slower", "+1 s a copy",
+  it("lamplighters_wick", "uncommon", "Lamplighter's wick", "add", 4, "Each landing leaves a light for 4 s; a foe standing in it misses its next attack", "+1 s a copy",
     "The lamplighter walked the village every dusk. The wick still wants to.", { proto: "adv_jump", side: true, more: 1, icon: "wanderers_lantern" }),
 
   // Legendary (8)
@@ -475,8 +475,10 @@ export const floatSeconds = (items) => amount(items, "wisp_bottle");
 /** The Wayfarer's whistle's dash, px. */
 export const DASH_LEN = 80;
 /** A landing's fx (not the turn back from a gap too wide): the Lamplighter's wick leaves a light; the Thunder clog,
- * landing from a second jump or a later one, shoves the foes near. `n`: which jump of this time in the air. */
-export const LIGHT = { r: 38, slow: 0.8, most: 6 };
+ * landing from a second jump or a later one, shoves the foes near. `n`: which jump of this time in the air.
+ * The light (the owner, 2026-12-23): a foe standing in it is dazzled and misses its next attack, once a foe a light and
+ * never a guardian; `rest`: the seconds after that miss before any light dazzles the same foe again. */
+export const LIGHT = { r: 38, most: 6, rest: 6 };
 export const SHOVE_PX = 20;
 export function onLand(items, { n = 1, back = false, dash = false } = {}) {
   if (back) return [];
