@@ -186,20 +186,22 @@ test("a held (heavy) move jumps a little higher, never past the limit", () => {
 test("only the drawing moves: the battle's rules and numbers never see it, and the screen asks the switch first", () => {
   const dir = new URL("../../web/js/game/", import.meta.url);
   const users = readdirSync(dir).filter((f) => f.endsWith(".js") && /attackmotion|battle_motion/.test(readFileSync(new URL(f, dir), "utf8")));
-  assert.deepEqual(users.sort(), ["attackmotion.js", "livebattle-ui.js"], "the battle screen alone uses it");
-  for (const file of ["livebattle.js", "data.js", "advbattle.js", "crowdbattle.js", "rankedlive.js", "partylive.js"]) assert.ok(!/attackmotion|battle_motion/.test(src(file)), file);
+  assert.deepEqual(users.sort(), ["attackmotion.js", "livebattle-ui.js", "motiondraw.js"], "the battle screen and its drawing helper alone use it");
+  for (const file of ["livebattle.js", "data.js", "advbattle.js", "crowdbattle.js", "rankedlive.js", "partylive.js", "pathmoves.js"]) assert.ok(!/attackmotion|battle_motion/.test(src(file)), file);
   assert.ok(!/^import /m.test(src("attackmotion.js")), "it needs nothing: no rules, no screen");
-  const ui = src("livebattle-ui.js");
+  const ui = src("livebattle-ui.js"), md = src("motiondraw.js");
   assert.match(ui, /const MOTION = feature\("battle_motion"\);/);
-  assert.match(ui, /if \(MOTION\) bodyStart\(ev\);/, "nothing starts with the switch off");
-  assert.match(ui, /const body = MOTION \? bodyPose\(side, c, winged\) : null;/, "nothing is drawn differently with the switch off");
-  assert.match(ui, /const winged = MOTION && /);
-  // every other use of the pose is behind `body`, which is null with the switch off
-  const uses = ui.split("\n").filter((l) => /\bbody\.(dx|lift|turn|flip|sx|sy|fly)\b/.test(l));
-  assert.ok(uses.length >= 3 && uses.every((l) => /if \(body\b|body && body\.fly|^\s+(ctx\.translate\(Math\.round\(body\.dx\)|if \(body\.)/.test(l)), uses.join("\n"));
-  // "reduce motion": none of it
-  assert.match(ui, /const m = calm\(\) \? null : startMotion\(/);
-  assert.match(ui, /c\.fainted \|\| calm\(\) \? null : motionPose\(/);
+  assert.match(ui, /const MD = MOTION \|\| NEWMOVES \? motionDrawer\(\{ looks: MOTION, /, "the helper exists only with a switch on, and is told which");
+  assert.match(ui, /if \(MD\) MD\.on\(ev\);/, "nothing starts with the switches off");
+  assert.match(ui, /const body = MD \? MD\.pose\(side, c, \{[^}]*\}\) : null;/, "nothing is drawn differently with the switches off");
+  assert.match(ui, /const winged = !!MD && /);
+  // every other use of the pose is behind `body`, which is null with the switches off
+  const uses = ui.split("\n").filter((l) => /\bbody\.(wx|wy|dx|lift|turn|flip|sx|sy|fly|alpha|sink|shade|face|own|hide|ghosts)\b/.test(l));
+  assert.ok(uses.length >= 6 && uses.every((l) => /if \(body\b|body && |body \? body\.|^\s+(ctx\.translate\(Math\.round\(body\.dx\)|if \(body\.)/.test(l)), uses.join("\n"));
+  // today's attacks move only with "battle_motion" on (`looks`), and never with "reduce motion"
+  assert.match(md, /if \(!looks\) return;\n    const m = calm\(\) \? null : startMotion\(/);
+  assert.match(md, /c\.fainted \|\| calm\(\) \? null : motionPose\(/);
+  assert.match(md, /\|\| \(looks \? lookPose\(side, c, winged\) : null\)/);
   // the moves themselves are as they were: none added, none taken away, none re-tuned for it
   assert.ok(!MOVES.some((mv) => mv.proto === "battle_motion"));
 });

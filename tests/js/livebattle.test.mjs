@@ -77,7 +77,8 @@ test("every move has a real-time form with its numbers", () => {
     assert.ok(LIVE_FORMS[lm.form], `${m.id} has a known form`);
     assert.ok(lm.cooldown > 0, `${m.id} cools down`);
     assert.ok(Number.isFinite(lm.range), `${m.id} has a range`);
-    if (m.kind === "attack") assert.ok(["shot", "homing", "beam", "burst", "drop", "dash", "slam", "slash", "throw", "skydive", "burrow", "orb", "cone", "ring"].includes(lm.form), `${m.id} is an attack form`);
+    if (m.kind === "attack") assert.ok(["shot", "homing", "beam", "burst", "drop", "dash", "slam", "slash", "throw", "skydive", "burrow", "orb", "cone", "ring",
+      "boomerang", "zigzag", "orbit", "sling", "blink", "hops"].includes(lm.form), `${m.id} is an attack form`); // (the last six: prototype "battle_moves_new", pathmoves.js)
     if (m.style === "charge") assert.ok(lm.windup > 0, `${m.id} winds up`);
     else assert.equal(lm.windup, lm.hold || 0, `${m.id}: only an orb gathers (hold) without being a charge`);
     if (m.kind === "terrain") assert.ok(lm.terrain && ["self", "foe", "row"].includes(lm.where), `${m.id} lays live ground`);

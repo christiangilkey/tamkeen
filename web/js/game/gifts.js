@@ -23,6 +23,7 @@
 
 import { BEASTS, GROWN, MOVES, STAGES, TAGS, TYPES, itemById } from "./data.js";
 import { beastOf, newGenome } from "./genome.js";
+import { feature } from "../prototype.js";
 import { garden } from "./idle.js";
 
 export const GIFT_COUNTERS = ["coins", "gems", "xp", "glow"];
@@ -37,7 +38,7 @@ export const GIFT_STAGES = ["egg", "hatchling", "juvenile", "grown"];
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const isId = (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(v || ""));
 /** The moves a gift may hold: those the shop sells (a creature's own moves come with its element and age). */
-export const GIFT_MOVES = MOVES.filter((m) => m.price);
+export const GIFT_MOVES = MOVES.filter((m) => m.price && (m.proto !== "battle_moves_new" || feature("battle_moves_new"))); // (that prototype's attacks: only while it is on)
 const moveOk = (id) => GIFT_MOVES.some((m) => m.id === id);
 const beastOk = (id) => typeof id === "string" && BEASTS.some((b) => b.id === id);
 

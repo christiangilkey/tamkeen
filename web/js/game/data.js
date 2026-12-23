@@ -441,7 +441,21 @@ export const MOVES = [
   // other creature, or an orb thrown from the top of the jump.
   { ...shop("leap", "Leap", "strike", 50, 80, { own: true, proto: "battle_moves_v2" }), icon: null }, // (their own icons: icon/move/<id>.png)
   { ...shop("sky_orb", "Sky Orb", "strike", 50, 90, { own: true, proto: "battle_moves_v2" }), icon: null },
+  // Attacks whose user travels a path of its own (prototype "battle_moves_new"; the owner, 2026-12-23: "many of the moves
+  // in the battle mode are just like too static and boring"): pathmoves.js runs them. Only in the shop, and only allowed
+  // into a battle, while that prototype is on (NEW_MOVE_IDS below).
+  shop("blink_strike", "Blink Strike", "strike", 50, 95, { own: true, proto: "battle_moves_new" }),
+  shop("boomerang_dash", "Boomerang Dash", "strike", 46, 90, { own: true, proto: "battle_moves_new" }),
+  shop("zigzag_rush", "Zigzag Rush", "strike", 48, 85, { own: true, proto: "battle_moves_new" }),
+  shop("ring_around", "Ring Around", "strike", 58, 100, { own: true, proto: "battle_moves_new" }),
+  shop("slingshot", "Slingshot", "strike", 52, 90, { own: true, proto: "battle_moves_new" }),
+  shop("triple_hop", "Triple Hop", "strike", 44, 95, { own: true, proto: "battle_moves_new" }),
 ];
+/** The attacks of prototype "battle_moves_new". A battle between two people uses them only when both devices have the
+ * prototype on (rankedlive.js, partylive.js); a team arriving from someone else loses them while it is off (remote.js). */
+export const NEW_MOVE_IDS = MOVES.filter((m) => m.proto === "battle_moves_new").map((m) => m.id);
+/** A list of move ids without those attacks. */
+export const withoutNewMoves = (ids) => ids.filter((id) => !NEW_MOVE_IDS.includes(id));
 export const moveById = (id) => MOVES.find((m) => m.id === id) || MOVES[0];
 /** The art file of a move's icon (moves bought in the shop may use their style's icon). */
 export const moveIcon = (m) => (m.icon ? `icon/${m.icon}` : `icon/move/${m.id}`);
@@ -467,6 +481,12 @@ export const LIVE_FORMS = {
   skyorb: { name: "Sky orb", text: "The user hops up out of reach and throws an orb from the top; it bursts on whatever it meets." },
   burrow: { name: "Burrow", text: "The user digs underground and bursts up where it aimed. Watch the earth moving toward you." },
   orb: { name: "Orb", text: "The user gathers a ball of energy, then sends it slowly forward; it bursts on whatever it meets." },
+  boomerang: { name: "Boomerang", text: "The user rushes out through the other creature, swings round and comes back through it. Step off its line, twice." },
+  zigzag: { name: "Zigzag", text: "The user rushes in with two sharp turns, following the other creature. Keep moving." },
+  orbit: { name: "Ring-around", text: "The user runs a full circle round the other creature, then cuts in. Get away before the circle closes." },
+  sling: { name: "Slingshot", text: "The user hops back, then shoots straight through the other creature and far past it. Sidestep it." },
+  blink: { name: "Blink", text: "The user vanishes, comes out just behind the other creature and cuts back through it. Watch for the shimmer." },
+  hops: { name: "Hops", text: "Three quick hops at the other creature, over shots and beams. Each landing hits what is under it: keep out from under them." },
   cone: { name: "Cone wave", text: "A wave fans out in front of the user. Step out of the cone or out of its reach." },
   ring: { name: "Ring wave", text: "A wave goes out from the user in every direction. Keep your distance." },
   self: { name: "Itself", text: "It works on the creature using it" },
@@ -511,6 +531,16 @@ export const LIVE_FORM_STATS = {
   orb: { range: 230, speed: 175, r: 9, hold: 0.5, blast: 34 },
   cone: { range: 112, half: 0.55, warn: 0.3 },
   ring: { range: 0, r: 64, warn: 0.35 },
+  // Attacks whose user travels a path of its own (prototype "battle_moves_new", pathmoves.js). `wide` (px a boomerang's
+  // loop bulges to each side); `legs` and `lean` (radians off the straight line) for a zigzag; `ring` (px, the circle run
+  // round the other creature); `back` (px) and `rise` (s) for a slingshot's hop back; `rise` (s out of sight), `behind`
+  // (px past the other creature) and `strike` (px the cut back runs) for a blink; `hops`, and `rise`/`fall` (s) of each.
+  boomerang: { range: 130, speed: 500, wide: 16 },
+  zigzag: { range: 190, speed: 520, legs: 3, lean: 0.6, knock: 1.6, daze: 0.2 },
+  orbit: { range: 150, speed: 560, ring: 44, knock: 2.2, daze: 0.3 },
+  sling: { range: 210, speed: 720, back: 26, rise: 0.2 },
+  blink: { range: 170, speed: 640, rise: 0.26, behind: 34, strike: 76 },
+  hops: { range: 186, r: 24, rise: 0.12, fall: 0.14, hops: 3 },
 };
 // How fast a live battle runs next to the numbers above (the owner, 2026-11-28: creatures "move too fast in battles ...
 // the speed should be a little slower"). Creatures walk (livebattle.js speedOf), shots fly and rushes run at this share
@@ -537,6 +567,8 @@ export const LIVE_TUNING = {
   call_down: { form: "drop", r: 30, warn: 0.65, cooldown: 4 },
   focus_beam: { form: "beam", width: 14, cooldown: 4 },
   leap: { form: "skydive", range: 150 }, sky_orb: { form: "orb" }, // (without battle_moves_v2)
+  blink_strike: { form: "blink", cooldown: 4 }, boomerang_dash: { form: "boomerang", cooldown: 4 }, zigzag_rush: { form: "zigzag", cooldown: 3 },
+  ring_around: { form: "orbit", cooldown: 5 }, slingshot: { form: "sling", cooldown: 4 }, triple_hop: { form: "hops", cooldown: 5 }, // (prototype "battle_moves_new")
 };
 // With "move_variety" on, some older moves take the new shapes too (so every creature gets variety straight away).
 export const LIVE_RESHAPE = {
@@ -597,6 +629,11 @@ export const LIVE_V2 = {
   charge: { form: "slam", power: 95, cooldown: 5, range: 170, speed: 560, cast: 0.35 },
   thunderhead: { form: "beam", power: 89, cooldown: 5.5, width: 20, cast: 0.5 },
   meteor: { form: "drop", power: 84, cooldown: 6, r: 56, cast: 0.7 },
+  // Attacks whose user travels a path of its own (prototype "battle_moves_new"). Tuned by simulation to sit inside the
+  // moves above: none wins more than the best of them, none less than the ordinary ones (tools/game_sim/move-audit.mjs).
+  blink_strike: { form: "blink", power: 31, cooldown: 3.4 }, boomerang_dash: { form: "boomerang", power: 21, cooldown: 3.2 },
+  zigzag_rush: { form: "zigzag", power: 36, cooldown: 3 }, ring_around: { form: "orbit", power: 44, cooldown: 4 },
+  slingshot: { form: "sling", power: 47, cooldown: 3.2 }, triple_hop: { form: "hops", power: 15, cooldown: 4.6 },
 };
 // The two versions of every attack (the owner asked for "a stronger version of each move with a much longer cooldown, and
 // a weaker version with a shorter cooldown", then chose, 2026-12-01: "hold to make it stronger"). A tap is the normal
@@ -616,6 +653,8 @@ export const HEAVY_TUNE = {
   burrow: { power: 2, cooldown: 1.8 }, orb: { power: 2, cooldown: 1.7 },
   ring: { power: 1.7, cooldown: 1.9 }, cone: { power: 1.7, cooldown: 1.8 }, slam: { power: 1.7, cooldown: 1.6 },
   slash: { power: 1.7, cooldown: 1.5 }, throw: { power: 1.7, cooldown: 1.4 }, dash: { power: 1.7, cooldown: 1.6 },
+  boomerang: { power: 1.7, cooldown: 1.8 }, zigzag: { power: 1.7, cooldown: 1.75 }, orbit: { power: 1.7, cooldown: 1.6 },
+  sling: { power: 1.7, cooldown: 1.7 }, blink: { power: 1.7, cooldown: 1.5 }, hops: { power: 1.7, cooldown: 1.5 }, // (prototype "battle_moves_new")
 };
 /** Whether a move has a heavy version: attacks, but not the two there for what they do to the other creature (Trip slows
  * it, Startle cuts a wind-up short), nor the three that already wind up for a huge hit (Charge, Thunderhead, Meteor:
