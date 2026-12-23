@@ -4505,6 +4505,21 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .bt-gym-mark { position: absolute; top: 4px; inset-inline-end: 3px; line-height: 0; }
 .bt-gym.beaten .bt-gym-mark { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; corner-shape: round; background: var(--teal); color: var(--teal-ink); }
 .bt-fight { gap: var(--s-8); }
+/* The free attack for a first win against a champion (prototype "move_meet", movegift-ui.js): the row on the champions'
+   page, and the sheet: each attack plays in a small picture; a tap chooses one (a quiet fill, no box in the box). */
+.mg-row { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-4); margin-top: var(--s-12); background: var(--teal-tint); border-color: transparent; }
+.mg-row span { font-weight: 400; font-size: var(--fs-14); }
+.mg-got { margin: var(--s-16) 0 var(--s-4); }
+.mg-lead { margin: 0 0 var(--s-12); text-align: center; }
+.mg-list { display: flex; flex-direction: column; gap: var(--s-8); }
+.mg-choice { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); width: 100%; min-height: 0; padding: var(--s-8); font-weight: 400; background: none; border: 0; border-radius: var(--r-s); }
+.mg-choice.on, .mg-choice.on:hover:not(:disabled) { background: var(--teal-tint); }
+@media (hover: none) { .mg-choice:hover:not(:disabled):not(.on) { background: none; } } /* (a finger leaves no hover behind on the row under it) */
+.mg-play { width: 240px; max-width: 100%; aspect-ratio: 15 / 7; margin-bottom: var(--s-4); border-radius: var(--r-s); image-rendering: pixelated; }
+.mg-name { font-size: var(--fs-16); }
+.mg-what { font-size: var(--fs-14); color: var(--ink-2); }
+.mg-back .modal-body { flex: 1 1 auto; min-height: 0; padding-bottom: var(--s-8); }
+.mg-foot { flex: none; padding: var(--s-12) var(--s-24) var(--s-16); }
 /* A leader's entry: its team on its element's colour, its title on a plate. */
 .bt-stage { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: var(--s-12) var(--s-8) var(--s-4);
   border-radius: inherit; background: color-mix(in srgb, var(--el) 22%, var(--surface-2)); }

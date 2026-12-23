@@ -15,7 +15,7 @@ import { TILE, newLiveBattle, step, useNow } from "../../web/js/game/livebattle.
 import {
   BEAM_HOLD_S, BOLT_S, BURST_S, DIG_DEEP, DIG_S, DIVE_DOWN, DIVE_UP, FAR, FLIP_S, LUNGE_BACK_S, LUNGE_OUT_S, LUNGE_REACH, MAX_LIFT, MAX_SHIFT, MOTIONS, ROLL_END_S, ROLL_MAX_S,
   ROLL_TURN_S, SETTLE_S, SKID_S, STILL, SWING_S,
-  crackLine, digPose, divePose, leapPose, motionFor, motionLength, motionPose, startMotion,
+  crackLine, digPose, divePose, leapPose, motionFor, motionLength, motionPose, startMotion, HEAVE_S,
 } from "../../web/js/game/attackmotion.js";
 import { AWAY, CRACK_FADE_S, HOME_ALPHA, motionDrawer } from "../../web/js/game/motiondraw.js";
 import { PROTOTYPES, feature } from "../../web/js/prototype.js";
@@ -304,7 +304,8 @@ test("a held (heavy) move jumps a little higher, never past the limit", () => {
 test("only the drawing moves: the battle's rules and numbers never see it, and the screen asks the switch first", () => {
   const dir = new URL("../../web/js/game/", import.meta.url);
   const users = readdirSync(dir).filter((f) => f.endsWith(".js") && /attackmotion|battle_motion/.test(readFileSync(new URL(f, dir), "utf8")));
-  assert.deepEqual(users.sort(), ["attackmotion.js", "livebattle-ui.js", "motiondraw.js"], "the battle screen and its drawing helper alone use it");
+  // (movegift-ui.js and movepreview.js: the free pick's small moving pictures, prototype "move_meet", which show an attack as the battle would)
+  assert.deepEqual(users.sort(), ["attackmotion.js", "livebattle-ui.js", "motiondraw.js", "movegift-ui.js", "movepreview.js"], "the battle screen, its drawing helper and the small previews alone use it");
   for (const file of ["livebattle.js", "data.js", "advbattle.js", "crowdbattle.js", "rankedlive.js", "partylive.js", "pathmoves.js"]) assert.ok(!/attackmotion|battle_motion/.test(src(file)), file);
   assert.ok(!/^import /m.test(src("attackmotion.js")), "it needs nothing: no rules, no screen");
   const ui = src("livebattle-ui.js"), md = src("motiondraw.js");
@@ -395,10 +396,17 @@ test("the smaller ones: a twirl, a hop, a drift, an orb gathered and heaved, a c
   assert.ok(drift.every((p) => Math.abs(p.turn) <= 0.25 + 1e-9) && Math.min(...drift.map((p) => p.fwd || 0)) < -22, "back and up, level");
   const gather = made("orb_gather"), heave = made("orb_heave");
   const g = motionPose(gather, gather.t0 + gather.warn - 0.01);
-  assert.ok(g.turn < -0.25 && g.sy > 1.1 && g.lift > 11, "off the ground, leaning back, taller, as the orb grows");
+  assert.ok(g.turn < -0.45 && g.sy > 1.17 && g.lift > 18 && g.fwd < -6, "well off the ground, leaning far back, stretched tall, as the orb grows");
+  assert.ok(g.trail >= 2 && g.fly === true, "afterimages under it as it hangs");
+  assert.ok(new Set(poses(gather).slice(0, Math.floor(gather.warn / DT)).map((p) => p.dx)).size > 1, "trembling");
   const hs = poses(heave);
   assert.ok(Math.abs(hs[0].lift - g.lift) < 1 && Math.abs(hs[0].turn - g.turn) < 0.05 && Math.abs(hs[0].fwd - g.fwd) < 1, "the heave begins where the gathering hung");
-  assert.ok(Math.max(...hs.map((p) => p.fwd)) > 24 && Math.max(...hs.map((p) => p.turn)) > 0.4, "thrown with its whole body");
+  assert.ok(Math.max(...hs.map((p) => p.fwd)) >= FAR - 2 && Math.max(...hs.map((p) => p.turn)) > 5.5, "thrown with its whole body: right out to the limit, head over heels");
+  assert.ok(Math.max(...poses(heave, { winged: true }).map((p) => Math.abs(p.turn))) < 0.7, "a winged one swoops, nose down, and never turns over");
+  const skid = hs.filter((p) => p.landed && p.fwd >= FAR - 2);
+  assert.ok(skid.length >= 3 && Math.max(...skid.map((p) => p.sx)) > 1.2 && skid.some((p) => p.puff) && skid.some((p) => p.thud), "down hard: flattened, dust, a small shake");
+  assert.ok(hs.slice(-6).some((p) => p.lift > 4) && hs[hs.length - 1].fwd < 1.5, "and a hop back to its spot");
+  assert.ok(HEAVE_S <= 0.5, "all of it inside half a second");
   const call = made("sky_call"), reach = motionPose(call, call.t0 + call.warn * 0.9), down = motionPose(call, call.t0 + call.warn + 0.001);
   assert.ok(reach.sy > 1.15 && reach.lift <= 9 && down.landed && down.sy < 0.85, "up on its toes, then flat");
   const pound = made("ground_pound");

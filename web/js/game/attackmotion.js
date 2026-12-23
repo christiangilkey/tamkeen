@@ -16,7 +16,8 @@
 //                    Tide    surf_shot: a leap forward, flat on its belly, a slide back
 //                    Dusk    fade_shot: slips back as a shadow of itself and glides in again
 //   a homing shot    twirl_toss: a leap with two quick spins as it lets go
-//   an orb           orb_gather (off the ground, leaning back, taller and taller) then orb_heave (thrown with its whole body)
+//   an orb           orb_gather (up off the ground, leaning far back, stretched tall, afterimages under it) then
+//                    orb_heave (thrown head over heels out along its line, down hard, a skid, a hop back)
 //   a strike from above   stomp_call (a jump and a stamp) or, for Spark, Dusk and Tide, sky_call (stretched up on
 //                    its toes, shaking, and down as the strike lands)
 //   a ring wave      whirl (up off the ground spinning like a top, and down as the ring goes out) or, for Stone and
@@ -92,7 +93,10 @@ export const BEAM_HOLD_S = 0.4; // how long a beam holds its user back
 export const SWING_S = 0.22;    // a fan sweep's throw through
 export const SKID_S = 0.18;     // a streak's skid to a stop
 export const TOSS_S = 0.4;      // a twirl toss
-export const HEAVE_S = 0.3;     // an orb heave
+export const HEAVE_S = 0.46;    // an orb heave: out, a skid, and back
+export const ORB_HANG = 20;     // px off the ground an orb's user hangs as it gathers
+export const ORB_LEAN = 0.5;    // ...leaning back this far (radians)
+export const ORB_BACK = 8;      // ...and drawn back this far
 export const BURST_S = 0.3;     // out of the ground and down again
 export const DIVE_UP = 0.42;    // a sky dive: the part of its time in the air spent going up and out of sight...
 export const DIVE_DOWN = 0.5;   // ...and the moment it comes back into sight (between the two, only its shadow on the target)
@@ -297,16 +301,24 @@ function rawPose(m, time, u, dashing, winged, shot, at) {
       if (winged) return { ...STILL, lift: 22 * arc, turn: -0.35 * arc, fwd: -8 * arc, fly: true };
       return { ...STILL, flip: Math.abs(c) < 0.15 ? (c < 0 ? -0.15 : 0.15) : c, lift: Math.min(MAX_LIFT, 22 * big) * arc, fly: true };
     }
-    case "orb_gather": { // off the ground, leaning back, taller and taller, trembling, as the orb grows
+    case "orb_gather": { // up off the ground, leaning far back, stretched tall and trembling, afterimages under it, as the orb grows
       const w = windWarn(m);
       if (u >= w + 0.15) return null;
-      const p = u < w ? smooth(u / w) : 1 - (u - w) / 0.15; // (let go of, if nothing follows it)
-      return { ...STILL, turn: -0.3 * p, sy: 1 + 0.12 * p, sx: 1 - 0.05 * p, lift: 12 * p, fwd: -6 * p, dx: u < w && p > 0.5 && Math.floor(u * 30) % 2 ? 1 : 0, fly: winged };
+      const p = u < w ? smooth(u / w) : (1 - (u - w) / 0.15) ** 2; // (let go of, if nothing follows it)
+      return { ...STILL, turn: -ORB_LEAN * p, sy: 1 + 0.2 * p, sx: 1 - 0.08 * p, lift: ORB_HANG * p, fwd: -ORB_BACK * p, dx: u < w && p > 0.4 && Math.floor(u * 30) % 2 ? 1 : 0,
+               trail: u < w && p > 0.15 ? 2 : 0, fly: winged || p > 0.3 };
     }
-    case "orb_heave": { // thrown with its whole body: down from where it hung, far forward, and back
+    case "orb_heave": { // thrown with its whole body: head over heels out along its line, down hard, a skid, and a hop back
       if (u >= HEAVE_S) return null;
-      const p = u / HEAVE_S, arc = p < 0.4 ? smooth(p / 0.4) : 1 - smooth((p - 0.4) / 0.6); // (out fast, back easily)
-      return { ...STILL, fwd: -6 * (1 - clamp01(p / 0.3)) + 28 * arc, turn: -0.3 * (1 - clamp01(p / 0.2)) + 0.5 * arc, lift: 12 * (1 - clamp01(p / 0.3)) ** 2, sx: 1 + 0.12 * arc, sy: 1 - 0.08 * arc, trail: p < 0.6 ? 2 : 0, landed: p > 0.9 };
+      const p = u / HEAVE_S, OUT = 0.46, SKID = 0.64, far = FAR - 2;
+      if (p < OUT) { // from where it hung: forward and over (a winged creature swoops, nose down)
+        const q = p / OUT, k = smooth(q);
+        return { ...STILL, fwd: -ORB_BACK + (far + ORB_BACK) * k, lift: ORB_HANG * (1 - q) + 10 * Math.sin(Math.PI * q) * (1 - q), turn: winged ? -ORB_LEAN + (ORB_LEAN + 0.6) * k : -ORB_LEAN * (1 - k) + TAU * k,
+                 sx: 1 + 0.1 * k, sy: 1 - 0.06 * k, trail: 3, fly: true, push: 8 * k };
+      }
+      if (p < SKID) { const q = (p - OUT) / (SKID - OUT), k = (1 - q) ** 2; return { ...STILL, fwd: far, turn: winged ? 0.6 * (1 - q) : 0, sx: 1 + 0.28 * k, sy: 1 - 0.26 * k, landed: true, thud: 0.06, puff: q > 0.5 ? 2 : 1, push: 8 * (1 - q) }; }
+      const q = (p - SKID) / (1 - SKID);
+      return { ...STILL, fwd: far * (1 - smooth(q)), lift: 9 * Math.sin(Math.PI * Math.min(1, q / 0.9)), fly: q < 0.9, landed: q > 0.9, puff: 2 };
     }
     case "stomp_call": {
       const w = stompWarn(m);

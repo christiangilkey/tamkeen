@@ -42,6 +42,8 @@ import { isHungry } from "./idle.js";
 import { elementBadge } from "./movesui.js";
 import { ROLES, moveTag } from "./movepick.js";
 import { gymsBlock, leaderPortrait } from "./gyms-ui.js";
+import { wildMeet } from "./movemeet.js";
+import { giftWaiting } from "./movegift-ui.js";
 import { rankedBlock, startRankedBattle } from "./ranked-ui.js";
 import { block, details, fact, fmt, row, switcher, tile } from "./screenparts.js";
 import { battleGate, nextGym, rentalLeft, teamOf, teamSlots, toggleRental, wildSetup, wordChoice } from "./battlescreen.js";
@@ -554,7 +556,8 @@ function kindsBlock(game, show) {
   const { beaten } = gymProgress(game);
   const next = nextGym(game);
   add("champions", leaderPortrait(LEADERS[next >= 0 ? next : LEADERS.length - 1], 48), "Champions",
-    next < 0 ? t("All ten beaten") : beaten ? t("{0} of {1} beaten · next, {2}", fmt(beaten), fmt(GYM_COUNT), LEADERS[next].name) : t("Ten to beat, one after another"));
+    giftWaiting(game) ? t("A free attack is waiting") // (prototype "move_meet": the pick for a first win, movegift-ui.js)
+    : next < 0 ? t("All ten beaten") : beaten ? t("{0} of {1} beaten · next, {2}", fmt(beaten), fmt(GYM_COUNT), LEADERS[next].name) : t("Ten to beat, one after another"));
   if (feature("raid_live")) {
     const boss = raidBossOfDay(new Date());
     const pic = h(`<span class="bt-kind-art bt-kind-boss"></span>`);
@@ -772,7 +775,8 @@ function wildBattle(game, vocab, close) {
   close();
   const rand = Math.random;
   const mine = fighters(game, teamOf(game).map((i) => game.roster[i]), { wild: true, fed: new Date(), vsGame: true });
-  const theirs = fighters(null, wildTeam(rand, mine.length));
+  const wild = wildTeam(rand, mine.length);
+  const theirs = fighters(null, feature("move_meet") ? wildMeet(wild, { v2: feature("battle_moves_v2") }) : wild); // (prototype "move_meet": some wild creatures use an attack that moves, movemeet.js)
   runLiveBattle({ ...wildSetup(rand), mode: "wild", mine, theirs, cards: { me: vocab.length } }, vocab);
 }
 
