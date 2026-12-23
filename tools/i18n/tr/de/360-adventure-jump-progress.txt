@@ -1,0 +1,87 @@
+# Adventure's jump and its items, the cards' progress pop-up, attack motions, Show translation (hidden prototypes, 2026-12-23)
+1eba140f	Springen
+2c35d520	Zu weit zum Springen.
+dd61009b	Drübergesprungen!
+7b764a6c	Federndes Moos
+3da2b2f7	Sprünge tragen 15 % weiter
+7a085f99	+15 % pro Exemplar (höchstens 45 %)
+d2cffaa4	Es wuchs auf den Steinen der alten Brücke. Die Brücke ist fort; das Federn ist geblieben.
+dded7c17	Landeglöckchen
+b6c4ad2f	2 s lang nach der Landung aus einem Sprung gehst du 20 % schneller
+f2028e7b	Eine Muffle nähte es sich an die Ferse, damit die anderen sie heimkommen hörten.
+024076bc	Rückenwindband
+a24a949c	Du gehst 10 % schneller, solange kein Gegner hinter dir her ist
+0a4febe9	+10 % pro Exemplar (höchstens 30 %)
+3724fea7	Binde es an irgendetwas, und der Wind erinnert sich, wohin du unterwegs warst.
+cc56ee37	Hüpfstein
+a278852f	Ein Sprung mehr in der Luft, bevor du landest
+df8a571a	ein Sprung mehr pro Exemplar (höchstens 3)
+bc02776a	Ein flacher Flussstein, der nie untergegangen ist. Wirf ihn, und er hüpft immer weiter.
+20c663b8	Distelflaum-Umhang
+6bb85d99	Halte Springen in der Luft gedrückt, um zu gleiten: langsamer abwärts und bis zur Hälfte weiter
+94c8f4b3	+25 % weiter pro Exemplar (höchstens doppelt so weit)
+11233456	Gewebt aus Samenflaum, den der Nebel nie beschweren konnte.
+014f35e5	Donnerholzschuh
+bff715f3	Die Landung aus einem zweiten Sprung stößt nahe Gegner einen Schritt zurück und zerbricht Felsen und Kisten. Kein Schaden
+91756d10	ein breiterer Stoß pro Exemplar
+74f9841d	Ein Holzschuh von der Treppe des Sturmturms. Den anderen hat nie jemand gefunden.
+58c6d840	Docht des Laternenanzünders
+65d56edf	Jede Landung hinterlässt 4 s lang ein Licht; Gegner darin gehen 20 % langsamer
+ca101c42	Der Laternenanzünder ging jeden Abend durchs Dorf. Der Docht will es immer noch.
+a8442b24	Efeufäustlinge
+43f40895	Spring gegen eine Klippe und klettere hinauf: eine Ebene höher
+84f66c5d	Gestrickt aus dem Efeu an der Leuchtturmmauer. Er hat nie losgelassen.
+2ccabbbc	Seil der Fahrenden
+3bd65707	Ein Sprung, der keinen Halt findet, landet auf dem nächsten Boden innerhalb von zwei Feldern, statt umzukehren
+06494ec7	+1 Feld pro Exemplar
+a8e6ea2b	Alle Armlänge ein Knoten. Jeder Knoten ist jemand, der heimgekommen ist.
+2e3bdc59	Irrlichtflasche
+edf00b9d	Ein Sprung, der über Wasser, Lava oder einem Zaun endet, schwebt bis zu 1,5 s weiter, wie Schwebende es tun
+7020148b	Ein Irrlicht, das den Nebel von selbst verließ. Es trägt dich, weil es die Aussicht mag.
+2da29bb8	Losgemachte Schuhe
+30063094	Sprünge tragen doppelt so weit
+548411f4	Sie haben den Boden vergessen. Manchmal vergessen sie anzuhalten.
+f49f010d	Du rutschst bei der Landung ein Feld weiter
+7919da27	Pfeife der Fahrenden
+d5498ff3	Sause ein kurzes Stück in deine Gehrichtung, über eine Lücke hinweg wie bei einem Sprung
+810b856d	Ein kurzer Ton, und deine Füße gehen dorthin, wohin der Klang ging.
+9138c0d0	Der Wegstein erwacht
+e0388d10	Die Siegel brechen
+65b346b8	Die große Truhe öffnet sich
+fc9811a3	Das Wortsiegel des Gewölbes bricht
+e13b5318	Der Muffle-Karren wird enthüllt
+046ad1d9	Die verhüllte Truhe öffnet sich
+1e981ffd	Antworten am Wortschrein
+1efce6d6	Die Wortsteine werden entzündet
+8c1c3345	Der Wortstein wird entzündet
+8ac28a16	Die Laternen werden entzündet
+d7a545e1	Die Laterne wird entzündet
+a34729c7	Die Buchstabenkapsel öffnet sich
+b59155f8	Antworten am Nebelaltar
+ed668814	Das gesprungene Glas öffnet sich
+df489eb5	Die Tasche öffnet sich
+886e36a7	{0} von {1} leuchten
+36637463	noch 1 Karte
+33447384	noch {0} Karten
+8866a0b7	Die Siegel brechen.
+2365a770	Die große Truhe geht auf.
+63b849d4	Das Wortsiegel des Gewölbes bricht.
+efc3a27e	Die Tücher des Karrens fallen.
+e658082b	Die verhüllte Truhe geht auf.
+d0bb2b2f	Der Schrein leuchtet auf.
+f98dfc31	Der Wortstein leuchtet auf.
+d514ed2f	Die Laterne brennt.
+0d928db7	Die Kapsel springt auf.
+02af73b9	Der Nebelaltar antwortet.
+38a2de69	Das gesprungene Glas geht auf.
+c6fa2305	Die Tasche geht auf.
+318c5d1e	Saltoschuss
+f02a21f3	Stampfruf
+3f706948	Wirbel
+371eee3d	Kanonenkugel
+49764443	Übersetzung zeigen
+07464ed5	die Übersetzung zeigen
+596fd7cd	Du bist offline: Eine Übersetzung braucht das Internet.
+3551c28d	Die Übersetzung ist nicht angekommen. Tippe, um es noch einmal zu versuchen.
+ae47b9e3	Wird übersetzt…
+db8eaa6e	Die Übersetzung des Satzes zeigen (T)

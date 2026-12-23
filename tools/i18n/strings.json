@@ -20575,6 +20575,11 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "1eba140f",
+  "k": "Jump",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "2abcb6db",
   "k": "Show your items",
   "f": "web/js/game/adventure-ui.js"
@@ -20592,6 +20597,16 @@
  {
   "id": "af70edea",
   "k": "Waystone: {0} of {1} cards",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "2c35d520",
+  "k": "Too far to jump.",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "dd61009b",
+  "k": "Jumped over it!",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -22245,6 +22260,66 @@
   "f": "web/js/game/advitems.js"
  },
  {
+  "id": "7b764a6c",
+  "k": "Springy moss",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "3da2b2f7",
+  "k": "Jumps carry 15% farther",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "7a085f99",
+  "k": "+15% a copy (45% at most)",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "d2cffaa4",
+  "k": "It grew on the old bridge's stones. The bridge is gone; the bounce stayed.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "dded7c17",
+  "k": "Landing bell",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "b6c4ad2f",
+  "k": "For 2 s after landing from a jump, walk 20% faster",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "e876bc48",
+  "k": "+1 s a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "f2028e7b",
+  "k": "A Muffle sewed it to her heel so the others could hear her come home.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "024076bc",
+  "k": "Tailwind ribbon",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "a24a949c",
+  "k": "Walk 10% faster while no foe is after you",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "0a4febe9",
+  "k": "+10% a copy (30% at most)",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "3724fea7",
+  "k": "Tie it to anything, and the wind remembers which way you were going.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
   "id": "6315bbc6",
   "k": "Echo bell",
   "f": "web/js/game/advitems.js"
@@ -22490,13 +22565,138 @@
   "f": "web/js/game/advitems.js"
  },
  {
-  "id": "e876bc48",
-  "k": "+1 s a copy",
+  "id": "e73b79be",
+  "k": "Letters shaken loose from a word. Read them and you forget where you were going.",
   "f": "web/js/game/advitems.js"
  },
  {
-  "id": "e73b79be",
-  "k": "Letters shaken loose from a word. Read them and you forget where you were going.",
+  "id": "cc56ee37",
+  "k": "Skipping stone",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "a278852f",
+  "k": "One more jump in the air before you land",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "df8a571a",
+  "k": "one more jump a copy (3 at most)",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "bc02776a",
+  "k": "A flat river stone that never once sank. Throw it and it keeps going.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "20c663b8",
+  "k": "Thistledown cloak",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "6bb85d99",
+  "k": "Hold Jump in the air to drift: slower down, and up to half as far again",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "94c8f4b3",
+  "k": "+25% farther a copy (twice as far at most)",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "11233456",
+  "k": "Woven from seed fluff the fog never managed to weigh down.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "014f35e5",
+  "k": "Thunder clog",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "bff715f3",
+  "k": "Landing from a second jump shoves nearby foes back a step and breaks rocks and crates. No damage",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "91756d10",
+  "k": "a wider shove a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "74f9841d",
+  "k": "One wooden shoe from the storm tower's stairs. Nobody ever found the other.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "58c6d840",
+  "k": "Lamplighter's wick",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "65d56edf",
+  "k": "Each landing leaves a light for 4 s; foes in it walk 20% slower",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "ca101c42",
+  "k": "The lamplighter walked the village every dusk. The wick still wants to.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "a8442b24",
+  "k": "Ivy mitts",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "43f40895",
+  "k": "Jump at a cliff and scramble up it: one level higher",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "84f66c5d",
+  "k": "Knitted from the ivy on the lighthouse wall. It never once let go.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "2ccabbbc",
+  "k": "Wayfarers' rope",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "3bd65707",
+  "k": "A jump that finds no footing lands on the nearest ground within two tiles instead of turning back",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "06494ec7",
+  "k": "+1 tile a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "a8e6ea2b",
+  "k": "Knotted every arm's length. Each knot is somebody who got home.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "2e3bdc59",
+  "k": "Wisp bottle",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "edf00b9d",
+  "k": "A jump that ends over water, lava or a fence floats on for up to 1.5 s, as floaters do",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "894125e1",
+  "k": "+0.5 s a copy",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "7020148b",
+  "k": "A wisp that left the fog on its own. It carries you because it likes the view.",
   "f": "web/js/game/advitems.js"
  },
  {
@@ -22660,11 +22860,6 @@
   "f": "web/js/game/advitems.js"
  },
  {
-  "id": "894125e1",
-  "k": "+0.5 s a copy",
-  "f": "web/js/game/advitems.js"
- },
- {
   "id": "0ed751b5",
   "k": "It calls your name in her voice. Don't answer.",
   "f": "web/js/game/advitems.js"
@@ -22762,6 +22957,26 @@
  {
   "id": "8ca12475",
   "k": "The warden's oldest crystal. A word has gone hard inside it.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "2da29bb8",
+  "k": "Unmoored shoes",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "30063094",
+  "k": "Jumps carry twice as far",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "548411f4",
+  "k": "They forgot the ground. Sometimes they forget to stop.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "f49f010d",
+  "k": "You slide a tile on landing",
   "f": "web/js/game/advitems.js"
  },
  {
@@ -23055,6 +23270,21 @@
   "f": "web/js/game/advitems.js"
  },
  {
+  "id": "7919da27",
+  "k": "Wayfarer's whistle",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "d5498ff3",
+  "k": "Dash a short way the way you are walking, over a gap as a jump goes",
+  "f": "web/js/game/advitems.js"
+ },
+ {
+  "id": "810b856d",
+  "k": "One short note, and your feet go where the sound went.",
+  "f": "web/js/game/advitems.js"
+ },
+ {
   "id": "e18bfc08",
   "k": "Foes' warnings are 20% shorter",
   "f": "web/js/game/advitems.js"
@@ -23298,6 +23528,156 @@
   "id": "fe468030",
   "k": "Deeper? The fog is hungrier down there. Even I don't go.",
   "f": "web/js/game/advlore.js"
+ },
+ {
+  "id": "9138c0d0",
+  "k": "Waking the Waystone",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "e0388d10",
+  "k": "Breaking the seals",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "65b346b8",
+  "k": "Opening the big chest",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "fc9811a3",
+  "k": "Breaking the vault's word seal",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "e13b5318",
+  "k": "Uncovering the Muffle cart",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "046ad1d9",
+  "k": "Opening the cloaked chest",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "1e981ffd",
+  "k": "Answering at the word shrine",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "1efce6d6",
+  "k": "Lighting the word stones",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "8c1c3345",
+  "k": "Lighting the word stone",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "8ac28a16",
+  "k": "Lighting the lanterns",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "d7a545e1",
+  "k": "Lighting the lantern",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "a34729c7",
+  "k": "Opening the letter capsule",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "b59155f8",
+  "k": "Answering at the Fog altar",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "ed668814",
+  "k": "Opening the cracked jar",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "df489eb5",
+  "k": "Opening the satchel",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "886e36a7",
+  "k": "{0} of {1} lit",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "36637463",
+  "k": "1 more card",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "33447384",
+  "k": "{0} more cards",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "8866a0b7",
+  "k": "The seals break.",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "2365a770",
+  "k": "The big chest opens.",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "63b849d4",
+  "k": "The vault's word seal breaks.",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "efc3a27e",
+  "k": "The cart's cloths come off.",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "e658082b",
+  "k": "The cloaked chest opens.",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "d0bb2b2f",
+  "k": "The shrine lights up.",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "f98dfc31",
+  "k": "The word stone lights up.",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "d514ed2f",
+  "k": "The lantern is lit.",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "0d928db7",
+  "k": "The capsule pops open.",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "02af73b9",
+  "k": "The Fog altar answers.",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "38a2de69",
+  "k": "The cracked jar opens.",
+  "f": "web/js/game/advprogress.js"
+ },
+ {
+  "id": "c6fa2305",
+  "k": "The satchel opens.",
+  "f": "web/js/game/advprogress.js"
  },
  {
   "id": "babc90dd",
@@ -23633,6 +24013,26 @@
   "id": "0346c307",
   "k": "After you answer, the word is said in its example sentence, in battles and every mini-game. Words without one are said on their own.",
   "f": "web/js/game/answersay.js"
+ },
+ {
+  "id": "318c5d1e",
+  "k": "Flip shot",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "f02a21f3",
+  "k": "Stomp call",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "3f706948",
+  "k": "Whirl",
+  "f": "web/js/game/attackmotion.js"
+ },
+ {
+  "id": "371eee3d",
+  "k": "Cannonball",
+  "f": "web/js/game/attackmotion.js"
  },
  {
   "id": "22850bab",
@@ -42875,6 +43275,11 @@
   "f": "web/js/pages/review.js"
  },
  {
+  "id": "49764443",
+  "k": "Show translation",
+  "f": "web/js/pages/review.js"
+ },
+ {
   "id": "dfa4e013",
   "k": "A card",
   "f": "web/js/pages/review.js"
@@ -42942,6 +43347,11 @@
  {
   "id": "c2fa0dc4",
   "k": "Stop for now. Your answers so far are kept.",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "07464ed5",
+  "k": "show the translation",
   "f": "web/js/pages/review.js"
  },
  {
@@ -46183,6 +46593,26 @@
   "id": "78a45c1a",
   "k": "The AI didn't write a translation. Try again.",
   "f": "web/js/review/sentencetranslate.js"
+ },
+ {
+  "id": "596fd7cd",
+  "k": "You're offline: a translation needs the internet.",
+  "f": "web/js/review/showtranslation.js"
+ },
+ {
+  "id": "3551c28d",
+  "k": "The translation didn't arrive. Tap to try again.",
+  "f": "web/js/review/showtranslation.js"
+ },
+ {
+  "id": "ae47b9e3",
+  "k": "Translating…",
+  "f": "web/js/review/showtranslation.js"
+ },
+ {
+  "id": "db8eaa6e",
+  "k": "Show the sentence's translation (T)",
+  "f": "web/js/review/showtranslation.js"
  },
  {
   "id": "6a50d13c",

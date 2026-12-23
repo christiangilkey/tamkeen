@@ -1,0 +1,87 @@
+# Adventure's jump and its items, the cards' progress pop-up, attack motions, Show translation (hidden prototypes, 2026-12-23)
+1eba140f	Ambak
+2c35d520	Layo ra kaayo aron ambakon.
+dd61009b	Naambakan nimo!
+7b764a6c	Lumot nga mountol
+3da2b2f7	15% nga mas layo ang abot sa mga ambak
+7a085f99	+15% matag kopya (45% ang kinadak-an)
+d2cffaa4	Mitubo kini sa mga bato sa karaang tulay. Wala na ang tulay; nagpabilin ang untol.
+dded7c17	Kampanilya sa pagtugpa
+b6c4ad2f	Sulod sa 2 s human motugpa gikan sa ambak, 20% nga mas paspas kang molakaw
+f2028e7b	Gitahi kini sa usa ka Muffle sa iyang tikod aron madungog sa uban ang iyang pagpauli.
+024076bc	Laso sa hangin nga uyon
+a24a949c	10% nga mas paspas kang molakaw samtang walay kaaway nga naggukod nimo
+0a4febe9	+10% matag kopya (30% ang kinadak-an)
+3724fea7	Ihigot kini bisan asa, ug mahinumdoman sa hangin kon asa ka padulong.
+cc56ee37	Bato nga pang-untol sa tubig
+a278852f	Usa pa ka ambak sa hangin sa dili pa ka motugpa
+df8a571a	usa pa ka ambak matag kopya (3 ang kinadak-an)
+bc02776a	Usa ka lapad nga bato sa suba nga wala gayod malunod. Ilabay kini ug magpadayon lang kini.
+20c663b8	Kupo nga gapas sa sampinit
+6bb85d99	Pugngi ang Ambak samtang naa sa hangin aron molutaw: mas hinay ang pagkanaog, ug hangtod katunga pa nga mas layo
+94c8f4b3	+25% nga mas layo matag kopya (doble ang layo ang kinadak-an)
+11233456	Hinabol gikan sa gapas sa mga liso nga wala gayod mapabug-at sa gabon.
+014f35e5	Bakya sa dalugdog
+bff715f3	Ang pagtugpa gikan sa ikaduhang ambak moduso sa duol nga mga kaaway og usa ka lakang paatras ug mobuak sa mga bato ug kahon. Walay kadaot
+91756d10	mas lapad nga duso matag kopya
+74f9841d	Usa ka bakya nga kahoy gikan sa hagdanan sa tore sa bagyo. Walay nakakita sa paris niini.
+58c6d840	Pabilo sa tigdagkot og suga
+65d56edf	Ang matag pagtugpa mobilin og kahayag sulod sa 4 s; 20% nga mas hinay molakaw ang mga kaaway nga anaa niini
+ca101c42	Ang tigdagkot og suga molibot sa baryo matag kilumkilom. Gusto gihapon kana sa pabilo.
+a8442b24	Guwantes nga balagon
+43f40895	Ambak ngadto sa pangpang ug katkata kini: usa ka ang-ang nga mas taas
+84f66c5d	Ginansilyo gikan sa balagon sa paril sa parola. Wala gayod kini mobuhi.
+2ccabbbc	Pisi sa mga Magpapanaw
+3bd65707	Ang ambak nga walay katumban motugpa sa labing duol nga yuta sulod sa duha ka tile imbes nga mobalik
+06494ec7	+1 ka tile matag kopya
+a8e6ea2b	Adunay baligtos matag dupa. Ang matag baligtos usa ka tawo nga nakauli.
+2e3bdc59	Botelya sa santilmo
+edf00b9d	Ang ambak nga matapos ibabaw sa tubig, lava o koral magpadayon og lutaw hangtod 1.5 s, sama sa mga molutaw
+7020148b	Usa ka santilmo nga mibiya sa gabon sa iyang kaugalingon. Gidala ka niini kay ganahan kini sa talan-awon.
+2da29bb8	Sapatos nga nabuhian sa pundo
+30063094	Doble ang layo sa abot sa mga ambak
+548411f4	Nakalimot sila sa yuta. Usahay makalimot silang mohunong.
+f49f010d	Modalin-as ka og usa ka tile sa pagtugpa
+7919da27	Pito sa Magpapanaw
+d5498ff3	Dasdas og mubo sa direksyon nga imong gilaktan, ibabaw sa gintang sama sa usa ka ambak
+810b856d	Usa ka mubong nota, ug ang imong mga tiil moadto kon asa miadto ang tingog.
+9138c0d0	Gipukaw ang Bato sa Dalan
+e0388d10	Gibungkag ang mga selyo
+65b346b8	Giablihan ang dakong kaban
+fc9811a3	Gibungkag ang selyo sa pulong sa bodega
+e13b5318	Gikuhaan og tabon ang kariton sa Muffle
+046ad1d9	Giablihan ang tinagong kaban
+1e981ffd	Nagtubag sa altar sa pulong
+1efce6d6	Gipasiga ang mga bato sa pulong
+8c1c3345	Gipasiga ang bato sa pulong
+8ac28a16	Gipasiga ang mga parol
+d7a545e1	Gipasiga ang parol
+a34729c7	Giablihan ang kapsula sa letra
+b59155f8	Nagtubag sa Altar sa gabon
+ed668814	Giablihan ang liki nga banga
+df489eb5	Giablihan ang bag
+886e36a7	{0} sa {1} ang nasiga
+36637463	1 pa ka card
+33447384	{0} pa ka card
+8866a0b7	Nabungkag ang mga selyo.
+2365a770	Naabli ang dakong kaban.
+63b849d4	Nabungkag ang selyo sa pulong sa bodega.
+efc3a27e	Natangtang ang mga panapton sa kariton.
+e658082b	Naabli ang tinagong kaban.
+d0bb2b2f	Misiga ang altar sa pulong.
+f98dfc31	Misiga ang bato sa pulong.
+d514ed2f	Nasiga na ang parol.
+0d928db7	Kalit nga naabli ang kapsula.
+02af73b9	Mitubag ang Altar sa gabon.
+38a2de69	Naabli ang liki nga banga.
+c6fa2305	Naabli ang bag.
+318c5d1e	Tira nga tumbling
+f02a21f3	Tawag sa tamak
+3f706948	Tuyok-alimpulos
+371eee3d	Bala sa kanyon
+49764443	Ipakita ang hubad
+07464ed5	ipakita ang hubad
+596fd7cd	Offline ka: nagkinahanglan og internet ang hubad.
+3551c28d	Wala moabot ang hubad. I-tap aron sulayan pag-usab.
+ae47b9e3	Naghubad…
+db8eaa6e	Ipakita ang hubad sa tudling-pulong (T)

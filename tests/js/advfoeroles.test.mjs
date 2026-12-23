@@ -54,14 +54,14 @@ function play(a, seed, secs, right = 0.9) {
 }
 const mean = (l) => l.reduce((s, x) => s + x, 0) / Math.max(1, l.length);
 
-test("it is hidden: a row in PROTOTYPES, not released, quoting the owner and the day", () => {
+test("released (the owner, 2026-12-23): a row in PROTOTYPES, quoting the owner and the day", () => {
   const p = PROTOTYPES.adv_foe_roles;
-  assert.ok(p && p.released === false && p.since === "2026-12-23");
+  assert.ok(p && p.released === true && p.since === "2026-12-23");
   assert.match(p.name, /the owner, 2026-12-23/);
   assert.match(p.name, /3 attacks for the ones that are closer/);
 });
 
-test("off (everyone today): the foes' table is untouched, and an area plays moment for moment as with no switch at all", () => {
+test("off (as it was before the release): the foes' table is untouched, and an area plays moment for moment as with no switch at all", () => {
   // the table the game reads is the same rows as ever: nothing in it knows of bands
   for (const k of F.FOE_IDS) { assert.equal(F.FOES[k].band, undefined, k); assert.equal(F.FOES[k].hits, undefined, k); assert.equal(F.FOES[k].zones, undefined, k); }
   assert.equal(F.FOES.inkling.hp, 48); assert.equal(F.FOES.thornhog.reach, 170); assert.equal(F.FOES.page_wisp.keep, 110);
