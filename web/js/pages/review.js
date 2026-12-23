@@ -1223,7 +1223,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     // changes only the word's reading score (review/readcheck.js); the cards wait for it (busy).
     if (reading) {
       reading.answered();
-      if (todo.length && !closed && reading.due()) await reading.turn({ wrap: $(".rv-wrap"), card, actions });
+      if (todo.length && !closed && reading.due(todo.length)) await reading.turn({ wrap: $(".rv-wrap"), card, actions });
     }
     card.style.visibility = "";
     busy = false;
