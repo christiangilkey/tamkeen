@@ -535,3 +535,16 @@ test("nothing moves when the verdict shows: its place is kept from the start (th
   for (const line of ["Sharp! Your next harvest is luckier.", "Sharp! Your next catch is luckier.", "Out of time: that card comes back for another look.",
     "Not quite: that card comes back for another look.", "Right!", "Not quite"]) assert.ok(js.includes(`t("${line}")`), line);
 });
+
+test("a spot check passed in Adventure says what it gives there, not fishing's line", () => {
+  // A run has no catch: adventure-ui.js takes no luck from the cards (its act and again ignore it, and it hides the
+  // meter), so "Your next catch is luckier." was untrue there. What a passed check does give everywhere is a better
+  // share on the spot checks' meter (noteCall), which is luck at the pond and the farm.
+  const js = src("js/game/reviewplay.js"), adv = src("js/game/adventure-ui.js");
+  const choose = js.slice(js.indexOf("  function choose(i) {"), js.indexOf("const onKey"));
+  assert.match(choose, /noteCall\(getGame\(\), ok\);/);
+  assert.match(choose, /kind === "farm" \? t\("Sharp! Your next harvest is luckier\."\) : kind === "adventure" \? t\("Sharp! It counts toward your luck at the pond and the farm\."\) : t\("Sharp! Your next catch is luckier\."\)/);
+  assert.match(adv, /act: async \(ans\) => tell\(ans\),/, "the run's cards take no luck");
+  assert.match(adv, /if \(calls\) calls\.hidden = true;/, "and the meter is not shown in a run");
+  assert.equal(adv.match(/kind: "adventure"/g).length, 2, "both of the run's card docks say they are Adventure's");
+});
