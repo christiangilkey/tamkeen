@@ -154,6 +154,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.farAt = -99;
   a.jumpOn = !!jump; // (prototype adv_jump: the creature may jump; off, nothing below ever sets a.jump)
   a.jump = null; a.jumpAt = 0; a.jumpSpots = jumpSpots || [];
+  a.jumpHold = false; a.lights = []; a.skid = null; a.bellUntil = 0; // (the jump's items: Jump held, the wick's lights, the shoes' slide, the bell)
   a.park = parkSpot(a);
   placeThings(a);
   placeCrossings(a);
@@ -818,7 +819,7 @@ function attack(a, f, moveId, { again = false } = {}) {
 }
 
 /** Up out of a foe's reach: in the air on a move of its own (a sky dive, a leap). A jump (prototype adv_jump) is not:
- * what lands while it is in the air still lands, so the fights stay as they were tuned (advjump.js). */
+ * it is over a LOW attack in the middle of its arc and a HIGH one still lands (zonesTick below; advjump.js clear). */
 const upOut = (m) => !!m.air && !m.air.jump;
 function zonesTick(a, h, events) {
   const m = me(a);
@@ -1143,6 +1144,7 @@ export function addItem(a, id, events = []) {
 export function useRelic(a) {
   const m = me(a);
   if (a.over || !m || m.fainted) return [];
+  if (a.ist.relic === "wayfarers_whistle" && !canDash(a)) return []; // (no dash could begin: the whistle keeps its breath)
   const fx = IT.useRelic(a.ist, a.inst.time, { atk: m.atk });
   if (!fx.length) return [];
   return [{ kind: "relic-used", item: a.ist.relic }, ...doFx(a, fx, null)];
@@ -1185,6 +1187,20 @@ function doFx(a, list, foe) {
       case "buff": break; // (liveStats reads the buff from the items' state)
       case "capsule": CAP.drop(a, events); break; // (a letter capsule turns up now: Wanderer's lantern, the Muffle whistle)
       case "heavy": a.freeHeavy = true; break;
+      // (prototype adv_jump, the jump's items) a light left where it landed; the foes near shoved back a step and the
+      // rocks and crates round it broken, with no damage; the whistle's dash
+      case "light": if (m) { a.lights.push({ id: ++a.seq, x: m.x, y: m.y, r: x.r || IT.LIGHT.r, at: now, until: now + (x.s || 4) }); if (a.lights.length > IT.LIGHT.most) a.lights.shift(); } break;
+      case "shove": if (m) {
+        for (const f of a.foes) {
+          if (f.leave || f.hidden || dist(f, m) > (x.r || 40)) continue;
+          const u = unit(f.x - m.x, f.y - m.y), push = f.guardian ? (x.push || 20) / 3 : x.push || 20;
+          const nx = f.x + u.x * push, ny = f.y + u.y * push;
+          if (f.fly || a.ground.canStand(a.map, nx, ny, walker(f.type))) { f.slide = { x0: f.x, y0: f.y, t: 0 }; f.x = nx; f.y = ny; }
+        }
+        if (a.inst.breakProps) for (let k = 0; k < 8; k++) LB.smashLine(a.inst, m.x, m.y - 4, Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4), x.r || 40, { side: "me", move: "thunder_clog", element: "plain" }, events);
+        ev.r = x.r || 40;
+      } break;
+      case "dash": { const d = dash(a, x.len); if (!d.length) continue; events.push(...d); break; }
       case "reveal": a.until.reveal = Math.max(a.until.reveal, now + (x.s || 20)); break;
       case "clock": a.until.clock = now + (x.s || 20); a.clockK = Math.max(0, x.mult == null ? 1 : x.mult); break;
       case "flee": if (m) { for (const f of a.foes) if (!f.leave && !f.guardian && dist(f, m) < 300) { f.state = "wander"; f.path = null; f.nextAt = Math.max(f.nextAt, now + 2); } a.engaged = null; } break;
@@ -1204,6 +1220,10 @@ function itemsTick(a, h, foe, events) {
   }
   for (const p of a.patches) for (const f of a.foes) if (!f.leave && Math.hypot(f.x - p.x, f.y - p.y) < p.r) hurtFoe(a, f, p.dps * h, events, { burn: true });
   a.patches = a.patches.filter((p) => now < p.until);
+  if (a.lights.length) { // (prototype adv_jump, the Lamplighter's wick: a foe in a light walks slower; a harder slow on it is left alone)
+    a.lights = a.lights.filter((l) => now < l.until);
+    for (const l of a.lights) for (const f of a.foes) if (!f.leave && !f.guardian && dist(f, l) < l.r && !(f.slowUntil > now && f.slowK < IT.LIGHT.slow)) { f.slowUntil = now + 0.2; f.slowK = IT.LIGHT.slow; }
+  }
   const m = me(a);
   const heal = IT.tickHeal(items, { dt: h, fighting: !!foe });
   if (heal > 0 && m && !m.fainted) m.hp = Math.min(m.max, m.hp + m.max * heal);
@@ -1330,6 +1350,7 @@ export function input(a, cmd = {}) {
   if (cmd.attack && a.freeHeavy) { cmd = { ...cmd, heavy: true }; a.freeHeavy = false; } // (Glyph chalk: this one goes off held)
   LB.input(a.inst, cmd, "me");
   if (cmd.fire === true && a.inst.aiming) a.fired.push(...LB.fire(a.inst));
+  if (cmd.jumpHold != null && a.jumpOn) a.jumpHold = !!cmd.jumpHold; // (Jump kept down: the Thistledown cloak drifts)
   if (cmd.jump && a.jumpOn) a.fired.push(...jump(a, typeof cmd.jump === "object" ? cmd.jump : null));
 }
 
@@ -1341,6 +1362,16 @@ function heading(a, m) {
   if (c && c.move) return c.move;
   if (c && c.dest && c.path && c.path.length) { const p = c.path[0]; if (dist(m, p) > 2) return unit(p.x - m.x, p.y - m.y); }
   return Math.hypot(m.vx || 0, m.vy || 0) > 5 ? unit(m.vx, m.vy) : null;
+}
+/** Its walk × this (the jump's items): the Landing bell for a moment after a landing, the Tailwind ribbon while no foe
+ * is after it (none engaged, none chasing it close by). */
+function walkMult(a, m) {
+  const items = a.run.items;
+  let k = 1;
+  if (a.inst.time < a.bellUntil) k += IT.BELL_WALK;
+  const wind = IT.tailwind(items);
+  if (wind > 0 && a.engaged == null && !a.foes.some((f) => !f.leave && f.state === "chase" && dist(f, m) < 260)) k += wind;
+  return k;
 }
 /** How many jumps it may make before landing: one, and one more for each Skipping stone. */
 export const jumpsOf = (a) => (a.jumpOn ? 1 + IT.extraJumps(a.run.items) : 0);
@@ -1362,24 +1393,56 @@ export function jump(a, dir = null) {
   const m = me(a), j = a.jump;
   const from = j ? JP.at(j) : { x: m.x, y: m.y };
   const want = dir && (dir.x || dir.y) ? dir : heading(a, m);
-  const blocked = (x, y) => x < 8 || y < 8 || x > a.width - 8 || y > a.height - 8 || a.ground.blocksShot(a.map, x, y);
-  const next = JP.start(from, want, blocked, j ? j.n + 1 : 1, j ? j.home : from);
-  if (j && next.len <= 0) return []; // (in the air against a wall: the jump it is on goes on)
+  const next = JP.start(from, want, jumpBlocked(a), j ? j.n + 1 : 1, j ? j.home : from, { len: JP.JUMP.len * IT.jumpLenMult(a.run.items) });
+  if (j && want && next.len <= 0) return []; // (in the air against a wall: the jump it is on goes on; standing still, a second hop on the spot is a jump like any other)
   a.jump = { ...next, who: m };
   if (want && Math.abs(want.x) > 0.2) m.face = want.x < 0 ? -1 : 1;
   m.air = jumpAir(a.jump);
   return [{ kind: "jump", n: a.jump.n, x: from.x, y: from.y }];
 }
+/** What stops a jump: the map's edge, and what stops a shot (a wall, a tree, a rock). */
+const jumpBlocked = (a) => (x, y) => x < 8 || y < 8 || x > a.width - 8 || y > a.height - 8 || a.ground.blocksShot(a.map, x, y);
+/** Whether the Wayfarer's whistle's dash could begin now: as a jump, but it needs no jump left and no wait on the
+ * ground, and it may begin in the air (not on the arc back from a gap). */
+export function canDash(a) {
+  const m = me(a);
+  if (!a.jumpOn || a.over || !m || m.fainted || a.seal || a.picking || a.inst.aiming) return false;
+  if (a.inst.quiz && (a.inst.quiz.card || (a.inst.focus && a.inst.quiz.side === "me"))) return false;
+  if (a.jump) return a.jump.who === m && !a.jump.back;
+  return !(m.air || m.under || m.thrown || m.dash || m.charging || m.stun > 0);
+}
+/** The dash (the Wayfarer's whistle): `len` px the way it is going (standing still: the way it faces), quick and low,
+ * over a gap as a jump goes and back from one too wide; it is not clear of any attack (advjump.js clear). */
+function dash(a, len = IT.DASH_LEN) {
+  if (!canDash(a)) return [];
+  const m = me(a), j = a.jump;
+  const from = j ? JP.at(j) : { x: m.x, y: m.y };
+  const want = heading(a, m) || (j && j.dir) || { x: m.face < 0 ? -1 : 1, y: 0 };
+  const next = JP.start(from, want, jumpBlocked(a), j ? j.n : 1, j ? j.home : from, { len, dash: true });
+  if (next.len <= 0) return [];
+  a.jump = { ...next, who: m };
+  if (Math.abs(want.x) > 0.2) m.face = want.x < 0 ? -1 : 1;
+  m.air = jumpAir(a.jump);
+  return [{ kind: "jump", n: a.jump.n, dash: true, x: from.x, y: from.y }];
+}
 /** The jump as the battle knows a creature in the air (livebattle.js `air`, a hop: it walks nowhere, no move begins,
- * the ground does nothing to it), marked `jump` so a foe's attack still lands on it. */
-const jumpAir = (j) => ({ jump: true, hop: true, thrown: true, orb: null, shot: null, move: null, r: 0, t: j.t, total: j.total, rise: j.total / 2,
-  from: { x: j.from.x, y: j.from.y }, to: { x: j.to.x, y: j.to.y }, h: Math.round(JP.JUMP.lift * (j.back ? 0.6 : 1)) });
+ * the ground does nothing to it), marked `jump` (a foe's attack reaches it unless it is clear of it: zonesTick). A
+ * float is drawn at one low height: the top of a small arc, held. */
+const jumpAir = (j) => ({ jump: true, hop: true, thrown: true, orb: null, shot: null, move: null, r: 0, t: j.float ? j.total / 2 : j.t, total: j.total, rise: j.total / 2,
+  from: { x: j.from.x, y: j.from.y }, to: { x: j.to.x, y: j.to.y }, h: jumpLift(j) });
+const jumpLift = (j) => (j.float ? JP.FLOAT.lift : Math.round((j.dash ? JP.DASH.lift : JP.JUMP.lift) * (j.back ? 0.6 : 1)));
 /** The jump goes on (after the battle's own step, which holds the creature still while it is in the air). */
 function jumpTick(a, h, events) {
   if (a.jump.want && JP.mayAgain(a.jump)) { const w = a.jump.want; a.jump.want = null; events.push(...jump(a, w.dir)); }
   const j = a.jump, m = me(a);
   if (!m || m.fainted || j.who !== m) { if (j.who && j.who.air && j.who.air.jump) j.who.air = null; a.jump = null; return; } // (it fainted, or another stepped in)
-  const now = JP.tick(j, h, (x, y) => feetFit(a, m, x, y));
+  const items = a.run.items, c = a.inst.ctl && a.inst.ctl.me;
+  const fits = (x, y) => feetFit(a, m, x, y);
+  const now = JP.tick(j, h, fits, { // (the jump's items: the cloak's drift while Jump is held, the bottle's float)
+    drift: a.jumpHold ? IT.driftMore(items) : 0, float: IT.floatSeconds(items), blocked: jumpBlocked(a),
+    move: c && c.move ? c.move : null, speed: LB.speedOf(m.spd) * JP.FLOAT.pace,
+    nearest: (p) => { const s = a.ground.safeSpotNear(a.map, p.x, p.y, { type: m.type, species: m.species }); return s && fits(s.x, s.y) ? s : null; },
+  });
   if (now === "landed") {
     m.x = j.to.x; m.y = j.to.y; m.vx = 0; m.vy = 0;
     if (m.air && m.air.jump) m.air = null;
@@ -1387,8 +1450,15 @@ function jumpTick(a, h, events) {
     a.jumpAt = a.inst.time + JP.JUMP.wait + JP.JUMP.tired * Math.max(0, j.n - 1);
     freeMe(a, m);
     events.push({ kind: "jump-land", x: m.x, y: m.y, back: !!j.back });
+    if (!j.back) { // (the items a landing sets off; the turn back from a gap too wide is no landing)
+      const bell = IT.bellSeconds(items), slide = IT.landSlide(items);
+      if (bell > 0) a.bellUntil = a.inst.time + bell;
+      if (slide > 0 && j.dir && j.len > 0) a.skid = { dir: j.dir, left: slide };
+      events.push(...doFx(a, IT.onLand(items, { n: j.n, back: false, dash: !!j.dash }), null));
+    }
     return;
   }
+  if (now === "float") events.push({ kind: "jump-float", x: j.to.x, y: j.to.y });
   if (now === "back") events.push({ kind: "jump-back", x: j.from.x, y: j.from.y }); // (no footing there: it turns back)
   const p = JP.at(j);
   m.x = p.x; m.y = p.y;
@@ -1667,6 +1737,11 @@ export function step(a, dt) {
     a.stillFor = (m.speed || 0) < 5 ? a.stillFor + h : 0;
     const st = a.stats[inst.me];
     if (st) { const ls = IT.liveStats(a.ist, a.run.items, st, { time: inst.time, still: a.stillFor }); m.atk = ls.atk; m.def = ls.def; m.spd = ls.spd; }
+    if (a.jumpOn && st) { // (prototype adv_jump: the Landing bell and the Tailwind ribbon quicken its walk; in a live fight its speed is its walk and nothing else)
+      const k = walkMult(a, m);
+      if (k !== 1) m.spd = ((60 + 2.5 * m.spd) * k - 60) / 2.5; // (livebattle.js speedOf, turned round: the walk itself × k)
+      if (a.skid) { const d = Math.min(a.skid.left, 110 * h); pushMe(a, a.skid.dir, d); a.skid.left -= d; if (a.skid.left <= 0.01) a.skid = null; } // (the Unmoored shoes: it slides on a tile)
+    }
     if (a.hazard && HZ.hazardAt) { const g = HZ.hazardAt(a.hazard, m.x, m.y); if (g && g.speed && g.speed < 1) m.slow = Math.max(m.slow || 0, 0.3); }
     const leaf = IT.cdMult(a.run.items);
     if (leaf < 1 && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0 && m.cd[id] < (cdBefore[id] ?? Infinity)) m.cd[id] = Math.max(0, m.cd[id] - h * (1 / leaf - 1));
@@ -1841,8 +1916,10 @@ export function view(a) {
   };
   if (a.jumpOn) { // (prototype adv_jump: the button's state, the jumps left, the test spots)
     const of = jumpsOf(a);
-    v.adv.jump = { can: canJump(a) || !!(a.jump && !a.jump.back && !a.jump.want && a.jump.n < of), up: !!a.jump, n: a.jump ? a.jump.n : 0, of, back: !!(a.jump && a.jump.back), spots: a.jumpSpots.map((s) => ({ ...s })) };
-    if (a.jump && v.me && v.me.air) v.me.air = { ...v.me.air, h: Math.round(JP.JUMP.lift * (a.jump.back ? 0.6 : 1)) }; // (drawn this high, not a sky dive's height)
+    v.adv.jump = { can: canJump(a) || !!(a.jump && !a.jump.back && !a.jump.want && a.jump.n < of), up: !!a.jump, n: a.jump ? a.jump.n : 0, of, back: !!(a.jump && a.jump.back), spots: a.jumpSpots.map((s) => ({ ...s })),
+                   float: !!(a.jump && a.jump.float), drift: !!(a.jump && a.jump.drifting), dash: !!(a.jump && a.jump.dash), cloak: IT.driftMore(a.run.items) > 0 };
+    v.adv.lights = a.lights.map((l) => ({ id: l.id, x: l.x, y: l.y, r: l.r, k: clamp((l.until - a.inst.time) / 0.6, 0, 1) * clamp((a.inst.time - l.at) / 0.2, 0, 1) })); // (the wick's lights: fading in, fading out)
+    if (a.jump && v.me && v.me.air) v.me.air = { ...v.me.air, h: jumpLift(a.jump) }; // (drawn this high, not a sky dive's height)
   }
   v.over = a.over;
   v.won = a.won;

@@ -20,7 +20,7 @@ import * as AR from "./advareas.js";
 import { recordRun as bookRun } from "./advbook.js";
 import { pondOpen } from "./fishing.js";
 import * as L from "./advlore.js";
-import { relicById } from "./advitems.js";
+import { relicById, iconOf } from "./advitems.js";
 import { itemCard, itemPic } from "./advbook-ui.js";
 import { SECRET_LINES } from "./advsecrets.js";
 import * as CHUI from "./advchests-ui.js";
@@ -143,7 +143,7 @@ function itemIcon(id, big = false) {
   const img = h(`<img class="adv-ico${big ? " big" : ""}" alt="" width="${px}" height="${px}">`);
   if (!big) { img.alt = name; img.title = name; } // (the big one sits beside its name: no second reading)
   img.addEventListener("error", () => (big ? img.remove() : img.replaceWith(document.createTextNode(name))), { once: true });
-  img.src = `game-art/adventure/items/${id}${big ? "_big" : ""}.png`;
+  img.src = `game-art/adventure/items/${iconOf(id)}${big ? "_big" : ""}.png`; // (its own picture, or the one standing in until it is drawn)
   return img;
 }
 
@@ -428,8 +428,13 @@ function makeHud(a, pictures = () => null) {
   const JUMPS = !!a.jumpOn;
   const jumpBtn = h(`<button type="button" class="adv-jump" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19C5.5 9 9 5.5 12 5.5S18.5 9 20 19"/><path d="M15.8 15.6 20 19l1.6-5"/></svg><span class="adv-jump-n"></span></button>`);
   jumpBtn.setAttribute("aria-label", t("Jump"));
-  const doJump = () => { if (JUMPS && !stopped && !dock && !a.over) AB.input(a, { jump: true }); };
+  const doJump = () => { if (JUMPS && !stopped && !dock && !a.over) AB.input(a, { jump: true, jumpHold: true }); };
+  // (kept down, it drifts with the Thistledown cloak: the engine is told when the finger, the key or the trigger lets go)
+  const letGo = () => { if (JUMPS && !stopped) AB.input(a, { jumpHold: false }); };
   pressNow(jumpBtn, doJump);
+  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) jumpBtn.addEventListener(ev, letGo);
+  const jumpKeyUp = (e) => { if (e.code === "Space") letGo(); };
+  if (JUMPS) { window.addEventListener("keyup", jumpKeyUp); window.addEventListener("blur", letGo); }
   const jumpKey = (e) => {
     if (e.code !== "Space" || e.repeat || stopped || dock || a.inst.aiming || document.querySelector(".modal-back")) return;
     if (e.target && e.target.closest && e.target.closest("button, input, textarea, select, [contenteditable]")) return; // (Space presses a focused button, types in a box)
@@ -442,6 +447,7 @@ function makeHud(a, pictures = () => null) {
     let down = false;
     try { for (const p of (navigator.getGamepads ? navigator.getGamepads() : [])) if (p && p.buttons[7] && p.buttons[7].pressed) down = true; } catch { /* no controllers here */ }
     if (down && !padDown) doJump();
+    if (!down && padDown) letGo();
     padDown = down;
   };
   arena.append(...(CARDS ? [] : [line]), btn, say, relic, ...(JUMPS ? [jumpBtn] : []));
@@ -689,6 +695,6 @@ function makeHud(a, pictures = () => null) {
   if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keyup", jumpKeyUp); window.removeEventListener("blur", letGo); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (prog) prog.stop(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }

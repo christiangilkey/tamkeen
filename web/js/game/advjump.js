@@ -11,14 +11,24 @@
 //   - a second jump in the air (one for each Skipping stone, advitems.js) starts from where it is, so two jumps carry
 //     it twice as far: over the pond.
 //
-// The rules that keep the rest of the game as it was:
-//   - a jump is for getting about. A foe's attack that lands while the creature is in the air still lands (advbattle.js
-//     zonesTick), so the fights stay as the simulations tuned them. Only what lies on the ground is cleared: an ink
-//     puddle, a patch of fire, the ground's own slow or burn (the battle skips those for anything in the air).
-//   - it is no faster than walking (JUMP.len in JUMP.s is a walk's pace), and it pays nothing: no letters, no glow, no
-//     coins. Tapping it earns nothing.
+// A jump and a foe's attack (the owner's answer the same day: "a jump should dodge an attack if the attack is on the
+// same level; if the attack is higher and on the same level as the creature then it doesn't dodge"): every attack is
+// LOW or HIGH (advfoemoves.js attackHigh). In the middle of its arc (clear, below) the creature is over a low attack,
+// which passes under it; a high one lands on it all the same. What lies on the ground is cleared too: an ink puddle,
+// a patch of fire, the ground's own slow or burn. A jump pays nothing: no letters, no glow, no coins; tapping it earns
+// nothing. Without the items below it is no faster than walking (JUMP.len in JUMP.s is a walk's pace).
 //
-//   start(from, dir, blocked, n, home) -> the jump   tick(j, h, fits) -> "air" | "back" | "landed"   at(j)   liftAt(j)
+// The items' own ways of jumping (advitems.js; each a plain number handed in here):
+//   - a longer jump (`len`: Springy moss, the Unmoored shoes);
+//   - a drift (`drift`, the Thistledown cloak): with Jump held from the top of the arc on, it comes down at half the
+//     pace and its landing spot moves on, up to `drift` × its length farther;
+//   - a float (`float` seconds, the Wisp bottle): a jump that ends with no footing hangs low over the water, the lava
+//     or the fence and goes on the way it is steered at a walk, until its feet fit somewhere or the time is up (then
+//     the arc back to the nearest footing);
+//   - a dash (`dash`, the Wayfarer's whistle): a quick, low leap; too low to be clear of anything.
+//
+//   start(from, dir, blocked, n, home, opts) -> the jump   tick(j, h, fits, opts) -> "air" | "float" | "back" | "landed"
+//   at(j)   liftAt(j)   clear(j)
 
 /** s: seconds in the air; len: px it carries (a brook of one tile, 16 px, with room to land either side); lift: px it
  * rises on the screen; wait: seconds on the ground before the next jump; again: the share of a jump that must pass
@@ -34,9 +44,14 @@ export const JUMP = { s: 0.42, len: 44, lift: 18, wait: 0.4, tired: 0.2, again: 
  * without looking keeps it clear about a third of the time, and it cannot attack meanwhile. */
 export function clear(j) {
   if (!j || !(j.total > 0)) return false;
+  if (j.dash || j.float) return false; // (a dash and a float are low: nothing passes under them)
   const k = j.t / j.total;
   return k <= JUMP.clear[1] && (k >= JUMP.clear[0] || j.n > 1 || !!j.back);
 }
+/** A dash: seconds in the air, px it rises. A float: px over the ground, its pace as a share of a walk, and how near a
+ * footing must be for it to settle there when its time is up. */
+export const DASH = { s: 0.26, lift: 5 };
+export const FLOAT = { lift: 6, pace: 0.8, foot: 24 };
 export const FOOT_R = 14; // px: coming down, the nearest footing this close will do (half a fence tile and its feet)
 
 /** Where a jump of `len` px from `from` along the unit vector `dir` reaches: its whole length, or just short of the
@@ -62,23 +77,64 @@ export function footing(p, fits, r = FOOT_R) {
 }
 
 /** A jump begun at `from` (the creature's feet; for a second jump, where it is in the air) along `dir` (any length; none:
- * a hop on the spot). `n`: which jump of this time in the air; `home`: the ground it left, to turn back to. */
-export function start(from, dir, blocked, n = 1, home = null) {
+ * a hop on the spot). `n`: which jump of this time in the air; `home`: the ground it left, to turn back to. `opts`:
+ * {len: px it carries (JUMP.len), dash: a dash (quick and low)}. */
+export function start(from, dir, blocked, n = 1, home = null, opts = {}) {
   const d = Math.hypot(dir ? dir.x : 0, dir ? dir.y : 0);
-  const to = d > 0.01 ? reach(from, { x: dir.x / d, y: dir.y / d }, JUMP.len, blocked) : { x: from.x, y: from.y, len: 0 };
-  return { from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y }, len: to.len, t: 0, total: JUMP.s, n, back: false,
-           home: home ? { x: home.x, y: home.y } : { x: from.x, y: from.y } };
+  const len = opts.len > 0 ? opts.len : JUMP.len;
+  const u = d > 0.01 ? { x: dir.x / d, y: dir.y / d } : null;
+  const to = u ? reach(from, u, len, blocked) : { x: from.x, y: from.y, len: 0 };
+  const j = { from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y }, len: to.len, t: 0, total: opts.dash ? DASH.s : JUMP.s, n, back: false,
+              home: home ? { x: home.x, y: home.y } : { x: from.x, y: from.y } };
+  if (opts.len > 0 || opts.dash) Object.assign(j, { dir: u, full: len }); // (the items' jumps keep their heading and their full length)
+  if (opts.dash) j.dash = true;
+  return j;
 }
+const turnBack = (j, to) => Object.assign(j, { from: { x: j.to.x, y: j.to.y }, to: { x: to.x, y: to.y }, t: 0, total: JUMP.back, back: true, float: null });
 
 /** The jump goes on by `h` seconds. "air": still up; "landed": down, with `j.to` moved to its footing; "back": it found
  * no footing and has begun the arc back to the ground it left (then "air" again, then "landed" there). */
-export function tick(j, h, fits) {
-  j.t = Math.min(j.total, j.t + h);
+export function tick(j, h, fits, o = null) {
+  if (j.float) return floatOn(j, h, fits, o || {});
+  // the Thistledown cloak: Jump held from the top of the arc on. It comes down at half the pace, and where it will
+  // land moves on along its heading (never into what stops a jump), up to `drift` × its length farther in all.
+  const drifting = !!o && o.drift > 0 && !j.back && !j.dash && j.t >= j.total / 2;
+  if (drifting && j.dir && j.full > 0 && !j.driftDone) {
+    const most = o.drift * j.full, step = Math.min(most - (j.drifted || 0), (most / j.total) * h);
+    const x = j.to.x + j.dir.x * step, y = j.to.y + j.dir.y * step;
+    if (step <= 0 || j.len < j.full - 1e-6 || (o.blocked && o.blocked(x, y))) j.driftDone = true; // (all of it, or something in the way)
+    else { j.to = { x, y }; j.drifted = (j.drifted || 0) + step; }
+  }
+  j.t = Math.min(j.total, j.t + h * (drifting ? 0.5 : 1));
+  j.drifting = drifting;
   if (j.t < j.total) return "air";
   if (j.back) return "landed";
   const foot = footing(j.to, fits);
   if (foot) { j.to = foot; return "landed"; }
-  Object.assign(j, { from: { x: j.to.x, y: j.to.y }, to: { x: j.home.x, y: j.home.y }, t: 0, total: JUMP.back, back: true });
+  if (o && o.float > 0 && !j.floated) { // the Wisp bottle: it hangs there and goes on (once a time in the air)
+    j.floated = true;
+    j.float = { left: o.float };
+    j.from = { x: j.to.x, y: j.to.y };
+    return "float";
+  }
+  turnBack(j, j.home);
+  return "back";
+}
+/** The float goes on: the way `o.move` steers (else the way it jumped) at `o.speed` px a second, never into what
+ * stops a jump; down as soon as its feet fit; when its time is up, back to the footing nearest (`o.nearest(p)`), else
+ * to the ground it left. */
+function floatOn(j, h, fits, o) {
+  j.float.left -= h;
+  const m = o.move && (o.move.x || o.move.y) ? o.move : j.dir;
+  const d = m ? Math.hypot(m.x, m.y) : 0;
+  if (d > 0.01 && o.speed > 0) {
+    const x = j.to.x + (m.x / d) * o.speed * h, y = j.to.y + (m.y / d) * o.speed * h;
+    if (!(o.blocked && o.blocked(x, y))) { j.to = { x, y }; j.from = { x, y }; }
+  }
+  if (fits(j.to.x, j.to.y)) { j.float = null; return "landed"; }
+  if (j.float.left > 0) return "air";
+  const near = footing(j.to, fits, FLOAT.foot) || (o.nearest ? o.nearest(j.to) : null) || j.home;
+  turnBack(j, near);
   return "back";
 }
 
@@ -93,8 +149,9 @@ export function at(j) {
 
 /** How high it is above its shadow now, in px: up and down once (the battle screen draws the same curve). */
 export function liftAt(j) {
+  if (j.float) return FLOAT.lift;
   const k = j.total > 0 ? Math.min(1, j.t / j.total) : 1;
-  return JUMP.lift * (1 - (2 * k - 1) ** 2) * (j.back ? 0.6 : 1);
+  return (j.dash ? DASH.lift : JUMP.lift) * (1 - (2 * k - 1) ** 2) * (j.back ? 0.6 : 1);
 }
 
 // ---------- the test spots (existing ground only: a fence, deep water) ----------

@@ -26,7 +26,7 @@ test("the fog thickens with time and with each area cleared; costs and letters g
 });
 
 test("adventure.js still gives the items by name (advitems.js has them: tests/js/adventure-items.test.mjs)", () => {
-  assert.equal(A.ITEM_IDS.filter((id) => A.itemById(id).tier === "common").length, 13); // (16 until the Capsule pouch, the Muffle scarf and the Bright button went, 2026-12-13)
+  assert.equal(A.ITEM_IDS.filter((id) => A.itemById(id).tier === "common" && !A.itemById(id).proto).length, 13); // (three more wait behind prototype adv_jump) (16 until the Capsule pouch, the Muffle scarf and the Bright button went, 2026-12-13)
   const r = rng(3);
   for (let i = 0; i < 200; i++) assert.equal(A.itemById(A.rollItem(r)).tier, "common");
   assert.ok(A.amount({ lucky_feather: 9 }, "lucky_feather") < 1, "a 'less' item never reaches 100%");

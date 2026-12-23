@@ -105,7 +105,11 @@ test("off: the Skipping stone is in no pool and not in the Item book, and rolls 
   const r1 = rng(5), r2 = rng(5);
   const a = Array.from({ length: 80 }, () => IT.rollItem(r1, "uncommon"));
   assert.ok(!a.includes("skipping_stone"));
-  withProto(true, () => assert.ok(Array.from({ length: 400 }, () => IT.rollItem(r2, "uncommon")).includes("skipping_stone")));
+  // on, it is found beside a satchel's own item now and then (advitems.js SIDE), never as the item itself
+  withProto(true, () => {
+    assert.ok(!Array.from({ length: 400 }, () => IT.rollItem(r2, "uncommon")).includes("skipping_stone"));
+    assert.ok(Array.from({ length: 600 }, () => IT.rollChest("satchel", r2, {})).some((ids) => ids.slice(1).includes("skipping_stone")));
+  });
 }));
 
 test("the Skipping stone: one more jump a copy, three at most, and no battle strength at all", () => {
