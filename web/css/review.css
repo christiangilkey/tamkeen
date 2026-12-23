@@ -1226,6 +1226,16 @@ body.rv-open { overflow: hidden; }
 .rc-done-note { font-size: var(--fs-14); opacity: .75; }
 /* The reviewer's setting (Off / A few / More) and Vocab's quiet mark and button. */
 .rv-reading[hidden] { display: none; }
+/* The share of reading checks, one slider with both shares under it (prototype reading_share, components/readingshare.js). */
+.rsh { display: flex; flex-direction: column; gap: var(--s-8); margin-top: var(--s-8); }
+.rsh p { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); }
+.rsh .rsh-hint { color: var(--ink-2); }
+.rsh input[type=range] { width: 100%; min-height: 44px; margin: 0; accent-color: var(--teal); }
+.rsh-two { display: flex; justify-content: space-between; gap: var(--s-16); font-size: var(--fs-14); color: var(--ink-2); }
+.rsh-two > span { display: flex; flex-direction: column; }
+.rsh-two > span + span { text-align: end; }
+.rsh-two b { font-size: var(--fs-26); line-height: var(--lh-head); color: var(--ink); font-variation-settings: "FLAR" var(--flair-num); }
+.rsh .rsh-means { min-height: calc(3 * var(--lh-text) * 1em); }
 .vi-reading { font-size: var(--fs-12); color: var(--ink-2); }
 .rc-due { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--s-8); margin-top: var(--s-12); font-size: var(--fs-14); color: var(--ink-2); }
 .rc-due[hidden] { display: none; }

@@ -1,0 +1,10 @@
+# How many of the cards are reading checks (prototype reading_share, 2026-12-22)
+fdc4c318	Ein Wort, das du kennst, unterstrichen in einem Satz: Du sagst, was es bedeutet.
+9f862313	Normale Karten
+610516d9	Nur deine normalen Karten bestimmen deinen Wiederholungsplan: Du siehst die Bedeutung und sagst das Wort. Lese-Checks werden getrennt festgehalten und ändern ihn nie.
+a5d8560a	Sie kommen zu deinen normalen Karten dazu: bis zu etwa {0} zusätzliche auf je {1}. Es kommen weniger, wenn nicht genug Wörter bereit sind.
+c89dc001	Keine Lese-Checks: Jede Karte ist eine normale.
+74814858	Lese-Checks: {0} %
+d4a479ce	Lese-Checks aus
+d991b3c5	Wiederholungskarten
+b640f6bd	Wie viele deiner Karten Lese-Checks sind.

@@ -143,12 +143,12 @@ test("wired in: between the reviewer's cards (not practice rounds, not docked), 
   const review = read("web/js/pages/review.js");
   assert.match(review, /const reading = feature\("reading_checks"\) && !dock \? readingChecks\(\{ words: allWords, cards \}\) : null;/);
   // (grade() only: a practice answer returns to practiseAnswer before it, which never counts or checks)
-  assert.match(review, /if \(reading\) \{\n\s+reading\.answered\(\);\n\s+if \(todo\.length && !closed && reading\.due\(todo\.length\)\) await reading\.turn\(\{ wrap: \$\("\.rv-wrap"\), card, actions \}\);/);
+  assert.match(review, /if \(reading\) \{\n\s+reading\.answered\(\);\n\s+if \(todo\.length && !closed && reading\.due\(\)\) await reading\.turn\(\{ wrap: \$\("\.rv-wrap"\), card, actions \}\);/);
   assert.ok(review.indexOf("if (practising) return practiseAnswer(rating, from);") < review.indexOf("reading.answered();"));
   assert.match(review, /if \(reading\) reading\.cancel\(\);/);
   assert.match(review, /data-reading="off">Off<\/button><button type="button" data-reading="few">A few<\/button><button type="button" data-reading="more">More often<\/button>/);
   const view = read("web/js/review/readcheckview.js");
-  assert.match(view, /if \(!feature\("reading_checks"\)\) return false;\n\s+why = slotNow\(\{ raw: readingLevel\(\), since,/);
+  assert.match(view, /if \(!feature\("reading_checks"\)\) return false;\n\s+if \(byShare \? !isOwed\(owed, readingShare\(\)\) : !checkDue\(since, readingLevel\(\)\)\) return false;/);
   assert.match(view, /class="rv-no"><span>\$\{esc\(t\("Missed it"\)\)\}/);
   const seen = read("web/js/lexicon/seen.js");
   assert.match(seen, /markSeen: \(i, j = i\) => \{ noteTapped\(view, tokens, i, j\); return markLexemes\(view\.range\(i, j\), \{ lookup: true \}\); \}/);

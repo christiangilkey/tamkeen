@@ -372,6 +372,7 @@ const SHARED = [
   "js/picturereview.js",                // (Check my pictures: prototype picture_review)
   "js/components/picturereview.js",
   "js/components/cardpic.js",
+  "js/components/readingshare.js", // (Settings, Review cards and the reviewer: how many reading checks)
   "js/components/picturesettings.js",
 ];
 
