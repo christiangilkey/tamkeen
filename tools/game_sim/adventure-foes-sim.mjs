@@ -15,6 +15,11 @@
 //
 // --break plays with the prototype breakable_props on. --right 0.8 sets the share of cards answered right (95% unless given).
 //
+// --real: THE RULES EVERYONE PLAYS (every released switch, read from web/js/prototype.js by real-rules.mjs: today the
+// rebalanced moves and the card fights among them). Without it this sim plays the old rules it was first written for
+// (and --cards alone adds only the card fights), and says so, so that older results can be made again. Tune nothing
+// for players without --real.
+//
 // The player is the same "fighter" as adventure-sim.mjs: walks to the nearest foe and fights, 95% of cards right.
 
 import * as AB from "../../web/js/game/advbattle.js";
@@ -23,6 +28,7 @@ import * as IT from "../../web/js/game/advitems.js";
 import { AREA_FOES, FOES, COMMON_FOES, GUARDIANS, AREA_TIER, ELITE_IDS } from "../../web/js/game/advfoes.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { newGenome, rng } from "../../web/js/game/genome.js";
+import { startRules, rulesLine, oldRulesNote } from "./real-rules.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number(args.splice(i, 2)[1]) : d; };
@@ -38,6 +44,10 @@ const CROWD = flag("--crowd", 0);         // guardians: this many of the area's 
 const CARDS = (() => { const i = args.indexOf("--cards"); if (i < 0) return false; args.splice(i, 1); return true; })(); // (prototype "adv_cards": a move opens a flashcard, lands the same either way, the world stands still while it's open)
 const COUNTER = (() => { const i = args.indexOf("--counter"); return i >= 0 ? args.splice(i, 2)[1] : "warning"; })(); // (adv_cards: "warning" or "sure", AB.COUNTER)
 AB.COUNTER.mode = COUNTER;
+const REAL = (() => { const i = args.indexOf("--real"); if (i < 0) return false; args.splice(i, 1); return true; })(); // (the rules everyone plays: real-rules.mjs)
+const RULES = startRules(REAL, { breakProps: BREAK, cardMode: CARDS }), RULES_RUN = startRules(REAL, { cardMode: CARDS }); // (the whole runs never had --break)
+oldRulesNote(REAL);
+if (REAL) console.log(`Rules: as everyone plays (${rulesLine(RULES)})`);
 const ONLY = (() => { const i = args.indexOf("--only"); return i >= 0 ? args.splice(i, 2)[1].split(",") : null; })(); // (areas and guardians: only these areas)
 const MODE = args[0] || "all", RUNS = Number(args[1]) || 20, SECONDS = Number(args[2]) || 150, DT = 1 / 30;
 const ORDER = ["shore", "willow", "ember", "storm", "grotto", "mistmere", "dungeon", "fort", "mines", "archive"];
@@ -52,7 +62,7 @@ const fogAt = (t) => A.fogOf(5 * t, 1, t);
 function newRun(seed, area, cleared, extra = 0) { // (`extra`: minutes already spent in this area)
   const rand = rng(seed);
   const team = GROWTH == null ? wildTeam(rand, 3) : Array.from({ length: 3 }, () => Object.assign(newGenome((rand() * 2 ** 32) >>> 0), { growth: GROWTH }));
-  const a = AB.newArea({ area, team: fighters(null, team), cards: 400, ask, rand, seed, auto: true, run: { cleared, minutes: 5 * cleared + extra }, breakProps: BREAK, cardMode: CARDS });
+  const a = AB.newArea({ area, team: fighters(null, team), cards: 400, ask, rand, seed, auto: true, run: { cleared, minutes: 5 * cleared + extra }, ...RULES });
   const ir = rng(seed ^ 0x17e5);
   for (let i = 0; i < Math.round(PER_AREA * cleared); i++) AB.addItem(a, IT.rollChest("satchel", ir, a.run.items)[0]);
   return a;
@@ -159,7 +169,7 @@ function oneRun(seed) {
   let hp = null;
   for (let tier = 0; tier < TIERS.length; tier++) {
     const list = TIERS[tier], area = list[Math.floor(rand() * list.length)];
-    const a = AB.newArea({ area, team, cards: 400, ask, rand: rng(seed * 31 + tier), seed: seed * 31 + tier, auto: true, run, cardMode: CARDS });
+    const a = AB.newArea({ area, team, cards: 400, ask, rand: rng(seed * 31 + tier), seed: seed * 31 + tier, auto: true, run, ...RULES_RUN });
     if (hp) a.inst.mine.forEach((c, i) => { c.hp = Math.max(1, c.max * hp[i]); if (hp[i] <= 0) { c.hp = 0; c.fainted = true; } });
     fight(a, seed + tier, tier === 4 ? 60 : EXPLORE);
     if (!a.inst.mine.every((c) => c.fainted)) {

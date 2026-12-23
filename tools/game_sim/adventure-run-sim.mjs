@@ -19,6 +19,11 @@
 //        [--jump] [--dodge 0.7]  (prototype adv_jump: the jump, its items and test spots; --dodge: the share of a
 //                    foe's low attacks the player jumps over, 0 = never jumps; jumper.mjs)
 //        [--give id=n,id=n] [--relic id]  (the run begins with these items and this relic: to try one item's weight)
+//        [--real]    (THE RULES EVERYONE PLAYS: every switch the game has released, read from web/js/prototype.js by
+//                    real-rules.mjs: today the rebalanced moves and the card fights among them. Without it this sim
+//                    plays the old rules it was first written for, and says so, so that older results can be made
+//                    again. Tune nothing for players without --real. A flag above still switches its own thing on.)
+//        [--no-roles] (with --real: far and close-up attackers off, whatever the switch says: the game before them)
 //
 // Prints: share of runs that reach the Archive and that beat the Word Collector, where runs end, items by the end, how
 // much the items multiply damage and health by then, real cards per run, and minutes of play.
@@ -31,6 +36,7 @@ import { AREAS as AREA_ROWS, AREA_IDS } from "../../web/js/game/advareas.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 import { jumper } from "./jumper.mjs";
+import { startRules, rulesLine, oldRulesNote, answerCard } from "./real-rules.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name, dflt = null) => { const i = args.indexOf(name); if (i < 0) return dflt; const v = args[i + 1]; args.splice(i, 2); return v; };
@@ -45,6 +51,7 @@ const FINDS = bool("--finds"); // (prototype "adv_finds": every item can be foun
 const STATUS = bool("--status"); // (prototype "adv_status": Full stop and Jumbled letters in the pools)
 const FOCUS = bool("--focus"); // (prototype "pve_focus")
 const ROLES = bool("--roles"); // (prototype "adv_foe_roles": far attackers and close-up attackers)
+const REAL = bool("--real"), NO_ROLES = bool("--no-roles"); // (the rules everyone plays: real-rules.mjs)
 const DODGE = flag("--dodge", null); // (prototype "adv_jump" on, and the share of low attacks the player jumps: 0 never, 0.7 most; jumper.mjs)
 const JUMP = bool("--jump") || DODGE != null;
 IT.forceProto("adv_jump", JUMP);
@@ -81,11 +88,15 @@ function answerSeal(a, clock, events) {
   AB.closeSeal(a);
 }
 
+/** The switches an area starts with: this sim's flags alone, or with --real everything released and the flags on top. */
+const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH }, NO_ROLES ? ["roles"] : []);
+oldRulesNote(REAL);
+
 /** One area played (the run's own area, its own seed); the run moves on as the game's does (adventure.js areaDone). */
 function playArea(team, run, clock, stats) {
   const seed = A.areaSeed(run), rand = rng(seed);
   const explore = run.area === "archive" ? 60 : EXPLORE;
-  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH });
+  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), ...RULES });
   const r = rng(seed * 7 + 1);
   const hops = jumper(Number(DODGE) || 0, rng(seed * 11 + 5));
   let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9;
@@ -131,7 +142,9 @@ function playArea(team, run, clock, stats) {
     const toStone = a.phase === "explore" && t >= explore;
     if (toStone && a.inst.ai.me) { ownAi = a.inst.ai.me; a.inst.ai.me = null; } else if (!toStone && ownAi && !a.inst.ai.me) a.inst.ai.me = ownAi;
     if (i % 20 === 0 && a.engaged) AB.input(a, { attack: m.moves[0] });
-    if (a.inst.quiz && a.inst.quiz.total - a.inst.quiz.timeLeft >= THINK - 1e-9) AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4);
+    const read = answerCard(AB, a, { right: RIGHT, think: THINK, rand: r }); // (the card fights: the area stands still while a card is read)
+    if (read) stats.readS = (stats.readS || 0) + read;
+    else if (a.inst.quiz && a.inst.quiz.total - a.inst.quiz.timeLeft >= THINK - 1e-9) AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4);
     if (a.inst.aiming) AB.fire(a);
     if (a.ist && a.ist.relic && IT.relicWait(a.ist, a.inst.time) === 0 && m.hp < m.max * 0.4 && AB.useRelic) AB.useRelic(a);
     const was = !m.fainted && !a.jump && wedged(a, m); // (in the air it is over the fence or the rock it passes, not wedged in it)
@@ -179,6 +192,7 @@ const runs = ONLY !== "" ? [playRun(Number(ONLY))] : Array.from({ length: RUNS }
 const avg = (f) => runs.reduce((s, r) => s + f(r), 0) / runs.length;
 const pct = (x) => `${Math.round(x * 100)}%`;
 const ends = Array.from({ length: TIERS + 2 }, (_, n) => runs.filter((r) => r.endedAt === n).length);
+if (REAL) console.log(`Rules: as everyone plays (${rulesLine(RULES)}), think ${THINK} s a card`);
 console.log(`Adventure run sim: ${RUNS} runs, tiers 1-${TIERS} then the Archive, level ${LEVEL}, explore ${EXPLORE} s, right ${RIGHT}${GIVE ? `, given ${GIVE}` : ""}${GIVE_RELIC ? `, relic ${GIVE_RELIC}` : ""}${JUMP ? `, prototype adv_jump ON, jumps ${Number(DODGE) || 0} of the low attacks` : ""}${NO_ITEMS ? ", NO ITEMS" : ""}${SETS ? `, set ${SETS}` : ""}`);
 console.log(JSON.stringify({
   "reach the Archive": pct(avg((r) => (r.reached ? 1 : 0))),
@@ -193,6 +207,7 @@ console.log(JSON.stringify({
   "letter capsules opened a run": avg((r) => r.capsules).toFixed(1),
   "letters from capsules a run": avg((r) => r.capLetters).toFixed(0),
   "minutes played": avg((r) => r.minutes).toFixed(1),
+  ...(REAL ? { "minutes with the cards' reading time": avg((r) => r.minutes + (r.readS || 0) / 60).toFixed(1) } : {}), // (the card fights: the area stands still while a card is read)
   ...(FINDS ? { "guardian items a run": avg((r) => r.guardianItems).toFixed(2), "relics found a run": avg((r) => r.relics).toFixed(2),
     "Guardian / Fog-touched / Echo items a run": ["guardian", "fog", "echo"].map((t) => avg((r) => r.tiers[t] || 0).toFixed(2)).join(" / ") } : {}),
 }));
