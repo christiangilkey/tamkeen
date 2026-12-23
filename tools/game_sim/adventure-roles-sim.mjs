@@ -20,6 +20,7 @@ import * as IT from "../../web/js/game/advitems.js";
 import * as FO from "../../web/js/game/advfoes.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
+import { jumper } from "./jumper.mjs";
 
 const { FOES, COMMON_FOES } = FO;
 const args = process.argv.slice(2);
@@ -27,6 +28,10 @@ const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? Number
 const bool = (name) => { const i = args.indexOf(name); if (i < 0) return false; args.splice(i, 1); return true; };
 const ROLES = bool("--roles"), ALL_AREAS = bool("--all-areas"), JSON_OUT = bool("--json");
 const RIGHT = flag("--right", 0.9), THINK = flag("--think", 0), PER_AREA = flag("--items", 3.5);
+const DODGE_ARG = args.includes("--dodge") ? flag("--dodge", 0) : null; // (prototype adv_jump on, and the share of low attacks jumped: jumper.mjs)
+const JUMP = DODGE_ARG != null;
+IT.forceProto("adv_jump", JUMP);
+const HOPS = new WeakMap(); // (each area's made-up jumping player)
 const MODE = args[0] || "all", RUNS = Number(args[1]) || 12, DT = 1 / 30;
 const ORDER = ["shore", "willow", "ember", "storm", "grotto", "mistmere", "dungeon", "fort", "mines", "archive"];
 const TIER = { shore: 0, willow: 0, ember: 1, storm: 1, grotto: 2, mistmere: 2, dungeon: 3, fort: 3, mines: 3, archive: 4 };
@@ -36,7 +41,8 @@ const pct = (x) => `${(x * 100).toFixed(0)}%`;
 
 function newRun(seed, area, cleared, foes = null) {
   const rand = rng(seed);
-  const a = AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: true, foes, roles: ROLES, run: { cleared, minutes: 5 * cleared } });
+  const a = AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: true, foes, roles: ROLES, jump: JUMP, run: { cleared, minutes: 5 * cleared } });
+  HOPS.set(a, jumper(Number(DODGE_ARG) || 0, rng(seed * 11 + 5)));
   const ir = rng(seed ^ 0x17e5);
   for (let i = 0; i < Math.round(PER_AREA * cleared); i++) AB.addItem(a, IT.rollChest("satchel", ir, a.run.items)[0]);
   return a;
@@ -53,6 +59,7 @@ function fight(a, seed, secs) {
     if (a.inst.quiz && a.inst.quiz !== out.q) { out.q = a.inst.quiz; out.qAt = i * DT; }
     if (a.inst.quiz && i * DT - out.qAt >= THINK) AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4);
     if (a.inst.aiming) AB.fire(a);
+    if (HOPS.has(a)) HOPS.get(a).tick(a, (x) => AB.input(x, { jump: true }));
     for (const e of AB.step(a, DT)) {
       if (e.kind === "foe-down") { out.beaten++; out.letters += e.letters || 0; }
       else if (e.kind === "hit" && e.target === "foe") out.hits++;
@@ -88,6 +95,6 @@ function areas() {
       "hits a foe": (sum(runs, "hits") / Math.max(1, sum(runs, "beaten"))).toFixed(1), "team fainted in 150 s": pct(runs.filter((r) => r.lost).length / runs.length) }));
   }
 }
-console.log(`Adventure foe roles sim: ${ROLES ? "prototype adv_foe_roles ON" : "as the game is today"}, right ${RIGHT}, think ${THINK} s`);
+console.log(`Adventure foe roles sim: ${ROLES ? "prototype adv_foe_roles ON" : "as the game is today"}, right ${RIGHT}, think ${THINK} s${JUMP ? `, prototype adv_jump ON, jumps ${DODGE_ARG} of the low attacks` : ""}`);
 if (MODE === "foes" || MODE === "all") { console.log("-- foes: each kind alone, at the start of a run"); foes(); }
 if (MODE === "areas" || MODE === "all") { console.log("-- areas"); areas(); }

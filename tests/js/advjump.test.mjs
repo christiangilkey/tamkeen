@@ -1,13 +1,18 @@
 // Adventure's jump, prototype adv_jump (the owner, 2026-12-23: "adding verticality to some of the levels ... jumping
 // items that give more jumps ... Something to just add more fun movement to the game"): hidden for everyone; off,
 // Adventure is exactly as before; on, a hop over a fence and a brook, a turn back from a gap too wide, a second jump
-// with the Skipping stone; getting about only (a foe's attack still lands, nothing is paid, no battle strength).
+// with the Skipping stone. Since the owner's answer the same day ("a jump should dodge an attack if the attack is on the
+// same level; if the attack is higher and on the same level as the creature then it doesn't dodge"): every foe attack
+// is LOW or HIGH, a timed jump is over a low one, a high one still lands. Nothing is paid, no battle strength.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as JP from "../../web/js/game/advjump.js";
 import * as IT from "../../web/js/game/advitems.js";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as B from "../../web/js/game/advbook.js";
+import * as FO from "../../web/js/game/advfoes.js";
+import * as FM from "../../web/js/game/advfoemoves.js";
+import * as RD from "../../web/js/game/raid.js";
 import * as battlemap from "../../web/js/game/battlemap.js";
 import { HIT_UP } from "../../web/js/game/crowdbattle.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
@@ -243,32 +248,153 @@ test("on: a wall, a tree or the map's edge stops it short, and it never comes do
   assert.ok(me(a).x >= 8, "never off the map");
 });
 
-test("on: getting about only. A foe's attack that lands while it is in the air still lands, and a jump pays nothing", () => {
-  const a = area(11, { jump: true, foes: ["inkling"] });
-  steps(a, 90); // (past the moment after stepping in when nothing can hurt it)
+/** A foe's attack laid over the creature, to land `warn` s from now (`high`: as the game marks it; left out: as before the rule). */
+const strike = (a, warn, high, more = {}) => {
+  const m = me(a), z = { id: ++a.seq, kind: "circle", x: m.x, y: m.y - HIT_UP, r: 30, move: "ink_nip", element: "dusk", foe: a.foes[0].id, t: 0, warn, landed: false, hit: false, look: null, after: null, ...more };
+  if (high != null) z.high = high;
+  a.zones.push(z);
+  return z;
+};
+/** An area with its foes out of the way and idle, the creature past its first safe moment. */
+function quiet(seed, opts = {}) {
+  const a = area(seed, { jump: true, foes: ["inkling"], ...opts });
+  steps(a, 90);
   const m = me(a);
-  for (const f of a.foes) { f.x = m.x + 400; f.y = m.y; f.nextAt = 1e9; } // (out of the way: only the zone below is in play)
-  const hp = m.hp, f = a.foes[0];
+  for (const f of a.foes) { f.x = m.x + 400; f.y = m.y; f.nextAt = 1e9; }
+  return a;
+}
+
+test("every attack is LOW or HIGH by its look: most close-up blows low, a clear minority high, the guardians' too", () => {
+  const mv = (id) => FO.foeMove(id) || RD.bossMove(id);
+  const low = [], high = [];
+  for (const k of FO.FOE_IDS) for (const id of new Set(FO.FOES[k].moves)) { const m = mv(id); assert.ok(m, id); if (m.power) (FM.attackHigh(m) ? high : low).push(id); }
+  // the quick blow in front of a walker is on the ground; a flier's peck comes from above
+  for (const id of ["ink_nip", "jar_bump", "nib_jab", "claw_pinch", "bramble_jab", "headbutt", "mandible", "maw_chomp", "helm_bash", "stone_claw", "shelf_slam", "tortoise_bite"]) assert.equal(FM.attackHigh(mv(id)), false, id);
+  for (const id of ["gull_peck", "gull_dive", "rook_peck", "bat_bite", "wing_clip"]) assert.equal(FM.attackHigh(mv(id)), true, id);
+  // along the ground: rolls, lines, rows, rings; from above: what falls, is lobbed or thrown, a ball that follows, sound and wind
+  for (const id of ["thorn_roll", "geode_roll", "inkline", "bolt", "jar_light", "maw_spit", "thunder_ring", "chain_sweep", "tide_pulse", "crystal_spike", "rat_lunge", "tongue_flick", "shield_bash", "double_slash"]) assert.equal(FM.attackHigh(mv(id)), false, id);
+  for (const id of ["barnacle_lob", "lava_lob", "drip_splat", "stamp", "ore_drop", "roof_fall", "bell_strike", "cinder_spit", "spark_ball", "crystal_shard", "shriek", "wing_buffet", "hush_dust", "lily_leap", "gargoyle_slam"]) assert.equal(FM.attackHigh(mv(id)), true, id);
+  // of the foes' attacks that hurt, between a third and a half are high: a jump is a real dodge, not an answer to everything
+  const share = high.length / (high.length + low.length);
+  assert.ok(share > 0.33 && share < 0.5, `high ${high.length}, low ${low.length}`);
+  // the close-up attackers (prototype adv_foe_roles) are mostly low; every guardian and the Word Collector has both kinds
+  let cl = 0, ch = 0;
+  for (const k of FO.COMMON_FOES) if (FO.ROLE_TUNE[k].band === "close") for (const id of new Set(FO.FOES[k].moves)) { const m = mv(id); if (m.power) FM.attackHigh(m) ? ch++ : cl++; }
+  assert.ok(cl >= ch * 3, `close-up: low ${cl}, high ${ch}`);
+  for (const [g, row] of Object.entries(FO.GUARDIANS)) {
+    const marks = row.moves.map((id) => mv(id)).filter((m) => m && m.power).map((m) => FM.attackHigh(m));
+    assert.ok(marks.includes(true) && marks.includes(false), g);
+  }
+  // a close-up foe's shorter shape keeps its move's mark; a shape the rule doesn't know is not dodged
+  assert.equal(FM.attackHigh(mv("thorn_roll"), { kind: "line", w: 22, len: 60 }), false);
+  assert.equal(FM.attackHigh({ id: "x", zone: { kind: "new-shape" } }), true);
+  assert.equal(FM.attackHigh(null), true);
+});
+
+test("on: a jump is over a LOW attack that lands in the middle of its arc, and a HIGH one still lands", () => {
+  const a = quiet(11);
+  const hp = me(a).hp;
   AB.input(a, { jump: { x: 0, y: 0 } });
-  a.zones.push({ id: ++a.seq, kind: "circle", x: m.x, y: m.y - HIT_UP, r: 30, move: "ink_nip", element: "dusk", foe: f.id, t: 0, warn: 0.15, landed: false, hit: false, look: null, after: null });
+  strike(a, 0.15, false);
   const ev = steps(a, 9);
   assert.ok(a.jump, "still in the air as it lands");
-  assert.ok(me(a).hp < hp && ev.some((e) => e.kind === "hit" && e.target === "me"), "it was hit all the same");
-  // a creature up on a move of its own (a sky dive) is still out of reach, as before
-  steps(a, 30);
+  assert.equal(me(a).hp, hp, "a low attack passed under it");
+  assert.equal(ev.filter((e) => e.kind === "jump-dodge").length, 1, "said once");
+  assert.ok(!ev.some((e) => e.kind === "hit" && e.target === "me"));
+  steps(a, 40);
+  // the same moment, a high attack: hit all the same
+  const hp1 = me(a).hp;
+  AB.input(a, { jump: { x: 0, y: 0 } });
+  strike(a, 0.15, true);
+  const ev1 = steps(a, 9);
+  assert.ok(a.jump);
+  assert.ok(me(a).hp < hp1 && ev1.some((e) => e.kind === "hit" && e.target === "me"), "a high attack lands on a creature in the air");
+  assert.ok(!ev1.some((e) => e.kind === "jump-dodge"));
+  steps(a, 40);
+  // a ball that floats after it is high: touched in the air, it strikes
+  const hp2 = me(a).hp, m = me(a);
+  AB.input(a, { jump: { x: 0, y: 0 } });
+  a.zones.push({ id: ++a.seq, kind: "orb", x: m.x, y: m.y - HIT_UP, r: 12, speed: 70, life: 2, move: "cinder_spit", element: "ember", foe: a.foes[0].id, t: 0, warn: 0.1, landed: false, hit: false, look: null, after: null, high: true });
+  steps(a, 9);
+  assert.ok(me(a).hp < hp2, "the ball strikes");
+});
+
+test("on: the jump has to be timed. Taking off and landing it can be hit, and so can it between jumps", () => {
+  assert.deepEqual(JP.JUMP.clear, [0.15, 0.85]);
+  // by the rule itself: the first moment and the last are not clear, the middle is; a second jump is clear from its start
+  const j = (t, more = {}) => ({ t, total: JP.JUMP.s, n: 1, back: false, ...more });
+  assert.equal(JP.clear(j(0.02)), false);
+  assert.equal(JP.clear(j(0.2)), true);
+  assert.equal(JP.clear(j(0.4)), false);
+  assert.equal(JP.clear(j(0.02, { n: 2 })), true);
+  assert.equal(JP.clear(j(0.4, { n: 2 })), false);
+  assert.equal(JP.clear(null), false);
+  // in the game: a low attack landing as it takes off, and one landing as it comes down, both hit
+  for (const warn of [0.03, 0.39]) {
+    const a = quiet(11);
+    const hp = me(a).hp;
+    AB.input(a, { jump: { x: 0, y: 0 } });
+    strike(a, warn, false);
+    const ev = steps(a, 14);
+    assert.ok(me(a).hp < hp && ev.some((e) => e.kind === "hit" && e.target === "me"), `landing at ${warn} s it is hit`);
+  }
+  // jumping without looking, as fast as the game allows, for a minute: clear of the ground well under half the time,
+  // with no Skipping stone and with three
+  for (const [stones, most] of [[0, 0.4], [3, 0.5]]) {
+    const a = quiet(13, { items: stones ? { skipping_stone: stones } : {} });
+    let clear = 0, n = 0;
+    for (let i = 0; i < 1800; i++) {
+      AB.input(a, { jump: { x: 0, y: 0 } });
+      AB.step(a, DT);
+      n++;
+      if (a.jump && JP.clear(a.jump)) clear++;
+    }
+    assert.ok(clear / n > 0.2 && clear / n < most, `${stones} stones: clear ${(clear / n).toFixed(2)} of the time`);
+  }
+});
+
+test("on: the game marks each attack it lays (low or high); off, no mark at all and nothing is dodged", () => {
+  const on = area(11, { jump: true, foes: ["thornhog"] }), off = area(11, { jump: false, foes: ["thornhog"] });
+  for (const a of [on, off]) {
+    steps(a, 90);
+    const m = me(a), f = a.foes[0];
+    f.x = m.x + 30; f.y = m.y; f.nextAt = 0; f.asleep = false;
+  }
+  const seen = { on: new Set(), off: new Set() };
+  for (const [k, a] of [["on", on], ["off", off]]) for (let i = 0; i < 600; i++) { AB.step(a, DT); for (const z of a.zones) seen[k].add(`${z.move}:${z.high}`); }
+  assert.ok(seen.on.size > 0 && [...seen.on].every((s) => s.endsWith(":false") || s.endsWith(":true")), [...seen.on].join(" "));
+  assert.ok([...seen.on].some((s) => s.endsWith(":false")), "a Thornhog's blows are low");
+  assert.ok(seen.off.size > 0 && [...seen.off].every((s) => s.endsWith(":undefined")), [...seen.off].join(" "));
+  assert.ok(AB.view(on).zones.every((z) => z.high === true || z.high === false));
+  // off, an attack with no mark lands on a creature whatever it is doing (nothing reads the mark)
+  const b = quiet(11);
+  const hp = me(b).hp;
+  AB.input(b, { jump: { x: 0, y: 0 } });
+  strike(b, 0.15, null);
+  steps(b, 9);
+  assert.ok(me(b).hp < hp, "an attack with no mark is not dodged");
+});
+
+test("on: a creature up on a move of its own is out of reach as before, and a jump pays nothing", () => {
+  const a = quiet(11);
   const m2 = me(a), hp2 = m2.hp;
   m2.air = { hop: true, thrown: true, t: 0, total: 1, rise: 0.5, from: { x: m2.x, y: m2.y }, to: { x: m2.x, y: m2.y }, r: 0, shot: { element: "plain" }, move: null };
-  a.zones.push({ id: ++a.seq, kind: "circle", x: m2.x, y: m2.y - HIT_UP, r: 30, move: "ink_nip", element: "dusk", foe: f.id, t: 0, warn: 0.15, landed: false, hit: false, look: null, after: null });
+  strike(a, 0.15, true);
   steps(a, 9);
   assert.equal(me(a).hp, hp2);
-  // fifty jumps: no letters, no item, no card counted, nothing but the hops
-  const b = area(12, { jump: true });
-  steps(b, 30);
+  // fifty jumps, and fifty attacks jumped over: no letters, no item, no card counted, nothing but the hops
+  const b = quiet(12);
   const before = JSON.stringify([b.run.letters, b.run.items, b.run.cards, b.run.beaten]);
   const kinds = new Set();
-  for (let k = 0; k < 50; k++) for (const e of leap(b, { x: 0, y: 0 })) kinds.add(e.kind);
+  let dodged = 0;
+  for (let k = 0; k < 50; k++) {
+    AB.input(b, { jump: { x: 0, y: 0 } });
+    strike(b, 0.15, false);
+    for (const e of steps(b, 40)) { kinds.add(e.kind); if (e.kind === "jump-dodge") dodged++; }
+  }
+  assert.ok(dodged >= 45, `dodged ${dodged}`);
   assert.equal(JSON.stringify([b.run.letters, b.run.items, b.run.cards, b.run.beaten]), before);
-  for (const k of kinds) assert.ok(!["letters", "item", "card", "satchel", "capsule"].includes(k), k);
+  for (const k of kinds) assert.ok(!["letters", "item", "card", "satchel", "capsule", "xp", "coins"].includes(k), k);
 });
 
 test("on: no jump while real cards are open (the shield is up), and none while fainted", () => {

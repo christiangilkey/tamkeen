@@ -25,7 +25,18 @@
  * before a second one in the air begins (from the top of the arc on, so two jumps always carry at least 66 px; pressed
  * sooner, the second waits for it: advbattle.js jump); back: seconds of the arc back; step: px between the checks along
  * its way. */
-export const JUMP = { s: 0.42, len: 44, lift: 18, wait: 0.25, again: 0.5, back: 0.3, step: 2 };
+export const JUMP = { s: 0.42, len: 44, lift: 18, wait: 0.4, tired: 0.2, again: 0.5, back: 0.3, step: 2, clear: [0.15, 0.85] };
+
+/** Whether the creature is clear of the ground now, so that a LOW attack passes under it (advfoemoves.js attackHigh):
+ * the middle of the arc only (JUMP.clear, about 0.3 s of a 0.42 s jump), so the jump has to be timed; a jump begun in
+ * the air (a second jump, the turn back) is clear from its start. Taking off and landing, it can be hit. With the wait
+ * on the ground after landing (JUMP.wait, and JUMP.tired more for each further jump it made in the air), jumping
+ * without looking keeps it clear about a third of the time, and it cannot attack meanwhile. */
+export function clear(j) {
+  if (!j || !(j.total > 0)) return false;
+  const k = j.t / j.total;
+  return k <= JUMP.clear[1] && (k >= JUMP.clear[0] || j.n > 1 || !!j.back);
+}
 export const FOOT_R = 14; // px: coming down, the nearest footing this close will do (half a fence tile and its feet)
 
 /** Where a jump of `len` px from `from` along the unit vector `dir` reaches: its whole length, or just short of the

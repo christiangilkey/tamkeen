@@ -594,6 +594,7 @@ function makeHud(a, pictures = () => null) {
         case "card-open": fightCard(); break;
         case "letters": sfx("tick"); break;
         case "jump-back": speak(t("Too far to jump."), 1400); break; // (prototype adv_jump: no footing there, it turns back)
+        case "jump-dodge": speak(t("Jumped over it!"), 900); break; // (a low attack passed under it)
         case "item": { const it = A.itemById(e.item); if (it) showCard(e.item); sfx("lucky"); break; }
         case "relic": showCard(e.item); sfx("lucky"); break; // (a relic taken: its card, as an item's)
         case "satchel": sfx("surprise"); break;

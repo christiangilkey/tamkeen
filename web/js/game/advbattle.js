@@ -745,7 +745,8 @@ function attack(a, f, moveId, { again = false } = {}) {
   const look = FOES[f.kind] ? FOES[f.kind].look : null;
   const base = { move: mv.id, element: mv.element, foe: f.id, t: 0, warn: (mv.warn || 1) * (a.cardMode ? IT.warnMult(a.run.items) : 1), landed: false, // (the card fights: the Collector's jar's price)
                 hit: false, look, after: mv.after || null,
-                 ...(mv.track ? { track: true } : {}) };
+                 ...(mv.track ? { track: true } : {}),
+                 ...(a.jumpOn ? { high: FM.attackHigh(mv, z) } : {}) }; // (prototype adv_jump: a low attack passes under a creature in the air)
   const out = [];
   const put = (o) => { const zz = { ...base, id: ++a.seq, ...o }; out.push(zz); return zz; };
   const dir = unit(m.x - f.x, m.y - f.y);
@@ -860,6 +861,10 @@ function zonesTick(a, h, events) {
     if (z.heal || z.hit || z.t > z.warn + (waves ? WAVE_S : 0.05)) continue;
     if (!m || m.fainted || upOut(m) || m.under) continue;
     if (!inside(z, m, a)) continue;
+    if (z.high === false && a.jump && a.jump.who === m && JP.clear(a.jump)) { // (prototype adv_jump: it is over a low attack)
+      if (!z.dodged) { z.dodged = true; events.push({ kind: "jump-dodge", move: z.move, x: m.x, y: m.y }); }
+      continue;
+    }
     z.hit = true;
     const zm = moveOf(z.move);
     if (f && !(zm && zm.power === 0)) events.push(...hitMe(a, f, z)); // (a move of no power: a ring, a banner planted, a call; it never taps)
@@ -1379,7 +1384,7 @@ function jumpTick(a, h, events) {
     m.x = j.to.x; m.y = j.to.y; m.vx = 0; m.vy = 0;
     if (m.air && m.air.jump) m.air = null;
     a.jump = null;
-    a.jumpAt = a.inst.time + JP.JUMP.wait;
+    a.jumpAt = a.inst.time + JP.JUMP.wait + JP.JUMP.tired * Math.max(0, j.n - 1);
     freeMe(a, m);
     events.push({ kind: "jump-land", x: m.x, y: m.y, back: !!j.back });
     return;

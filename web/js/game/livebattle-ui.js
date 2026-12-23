@@ -1612,6 +1612,14 @@ export function runLiveBattle(setup, vocab) {
       ctx.lineWidth = 1;
       ctx.strokeStyle = `rgba(229, 72, 77, ${Math.min(1, a * 2.4)})`; // the thin red edge (the owner, decision 84 A), on the rim
       if (!z.heal) ctx.stroke(); // (a foe's healing ring isn't a danger to you: no red edge)
+      if (warn && !z.heal && z.high === false) { // (Adventure's jump, advfoemoves.js attackHigh: a LOW attack wears a dashed edge in the jump button's blue: it can be jumped)
+        ctx.setLineDash([5, 4]); ctx.lineDashOffset = -Math.floor(now / 90); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(143, 211, 255, ${Math.min(1, a * 2.2)})`; ctx.stroke(); ctx.setLineDash([]);
+      } else if (warn && !z.heal && z.high === true && (z.kind === "circle" || z.kind === "cone" || z.kind === "line")) { // (a HIGH one: white arrowheads coming down on it; a jump does not dodge it)
+        const hx = z.kind === "circle" ? z.x : z.x + (z.dx || 0) * (z.kind === "cone" ? z.r : z.len) * 0.55, hy = z.kind === "circle" ? z.y - z.r + 4 : z.y + (z.dy || 0) * (z.kind === "cone" ? z.r : z.len) * 0.55; // (a circle's: on its upper rim, clear of whoever stands in it)
+        const drop = (Math.floor(now / 110) % 4) * 2;
+        ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, a * 2)})`;
+        for (let k = 0; k < 2; k++) { const y = Math.round(hy - 12 + k * 7 + drop); ctx.beginPath(); ctx.moveTo(Math.round(hx) - 5, y - 3); ctx.lineTo(Math.round(hx), y + 2); ctx.lineTo(Math.round(hx) + 5, y - 3); ctx.stroke(); }
+      }
       if (warn && z.kind === "circle" && z.n) { // a numbered hop (Hop Trail): which lands first
         const lab = pixelNumber(String(z.n), "#ffffff");
         if (lab) { ctx.fillStyle = "rgba(46, 34, 47, 0.75)"; ctx.fillRect(Math.round(z.x - lab.width / 2) - 2, Math.round(z.y) - 7, lab.width + 4, 14); ctx.drawImage(lab, Math.round(z.x - lab.width / 2), Math.round(z.y) - 5); }
