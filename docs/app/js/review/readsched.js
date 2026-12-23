@@ -1,73 +1,69 @@
-// When a reading check (a "reverse card": review/readcheck.js) comes, and which word it asks. Three prototypes, each
-// with its own switch (the owner, 2026-12-22: "Yes build"); with all three off everything is as readcheck.js says.
+// When a reading check (a "reverse card": review/readcheck.js) comes, and which word it asks. Two prototypes, each with
+// its own switch (the owner, 2026-12-22); with both off everything is as readcheck.js says.
 //
-// reading_gap: misses decide the gap. After a missed one the next comes sooner; after EASY_RUN right in a row it comes
-//   later, until the next miss. The cards since the last one are counted across sessions, or somebody who does fewer
-//   cards a day than the longer gap would never meet another one.
-// reading_short: one in a session too short to reach the gap, about halfway through, at most one such a day. Without it
-//   somebody doing 10 cards a day never sees one. While they are all right (reading_gap's later), every second day.
+// reading_share: the learner chooses what share of their cards are reading checks, 0 to SHARE_MAX percent, instead of
+//   Off / A few / More often ("I want students to be able to change what percentage is reverse and what percentage is
+//   forward"). The share is the one thing that decides HOW MANY come. They are extra cards, on top of the session's own,
+//   so no card that is due waits for one. Each card answered earns its part of a check, and a whole one earned is shown
+//   before the next card: evenly spread, and carried on into the next session, so short sessions get theirs too. It is
+//   the most there can be: with too few words ready fewer come, and those missed out on are not caught up later.
+//   (It took the place of reading_gap and reading_short, which were never released.)
 // reading_schedule: reading as a second skill with a memory record of its own ("it should be its own scheduler tracking
 //   that almost as a second skill"). The same memory model as the cards' (fsrs.js), fed ONLY by reading-check answers:
 //   an answer here never reaches the card's record (the review log), and a card's answer never reaches this one. It
-//   says WHICH word fills a check, the most overdue for reading first; never HOW MANY checks there are.
+//   says WHICH word fills a check, the most overdue for reading first; never how many checks there are.
 //
 // The record is the list of answers, [t, rating, day] as the review log's, on the word's own entry in the reading store
-// (readcheck.js `r`): a state is worked out by replaying it. The gap's own numbers are kept apart (PACE_KEY), as they are
-// written after every card. Both on this device, like the rest of the reading checks.
-// Pure apart from that; tested in tests/js/readsched.test.mjs, simulated by tools/reading_sim.mjs.
+// (readcheck.js `r`): a state is worked out by replaying it. What is earned towards the next check is kept apart
+// (OWED_KEY), as it is written after every card. All on this device, like the rest of the reading checks.
+// Pure apart from that; tested in tests/js/readsched.test.mjs, simulated by tools/reading_sim.mjs. The control:
+// components/readingshare.js.
 
 import { AGAIN, GOOD, dayNumber, replay } from "./fsrs.js";
-import { LEVELS, level } from "./readcheck.js";
+import { readingLevel } from "./readcheck.js";
 
-export const PACE_KEY = "tamkeenReadingPace";
-/** Cards between two checks at each setting: after a miss, as a rule (the setting's own), after EASY_RUN right in a row. */
-export const GAPS = { few: { sooner: 8, usual: LEVELS.few, later: 25 }, more: { sooner: 4, usual: LEVELS.more, later: 10 } };
-export const EASY_RUN = 5;   // right this many times in a row: the checks come later
-export const SHORT_MIN = 5;  // a session shorter than this gets no check of its own (it would be one card in three)
+export const SHARE_KEY = "reviewReadingShare";
+export const OWED_KEY = "tamkeenReadingOwed";
+export const SHARE_MAX = 50;   // (never more than half: the normal cards are what the schedule is made from)
+export const SHARE_STEP = 5;
+/** What the setting before it becomes: about as many as it gave (1 in 16 cards, and 1 in 7). */
+export const FROM_LEVEL = { off: 0, few: 5, more: 15 };
 
 /** The learner's calendar day now, as the review log counts days. */
 export const readingDay = () => dayNumber();
 
-// ---------- how often ----------
-/** {run: right in a row, or minus missed in a row; since: cards since the last check; short: the day of the last check
- * given to a short session} from what was kept, anything malformed as new. */
-export function readPace(raw) {
-  let p = null;
-  try { p = typeof raw === "string" ? JSON.parse(raw) : raw; } catch { p = null; }
-  const num = (x) => (p && Number.isFinite(p[x]) ? Math.trunc(p[x]) : 0);
-  return { run: num("run"), since: Math.max(0, num("since")), short: num("short") };
+// ---------- how many ----------
+/** A share as it is kept, in whole steps from 0 to SHARE_MAX; `other` for anything that isn't a number. */
+export function cleanShare(raw, other = FROM_LEVEL.few) {
+  if (raw === null || raw === "" || !Number.isFinite(Number(raw))) return other;
+  return Math.min(SHARE_MAX, Math.max(0, Math.round(Number(raw) / SHARE_STEP) * SHARE_STEP));
 }
 
-/** Cards between two checks now, at setting `raw`; 0 when they are off. */
-export function gapNow(raw, run) {
-  const g = GAPS[level(raw)];
-  if (!g) return 0;
-  return run < 0 ? g.sooner : run >= EASY_RUN ? g.later : g.usual;
-}
+/** Reading checks earned by each normal card, for `share` percent of all the cards to be checks. */
+export const perCard = (share) => share / (100 - share);
 
-/** A check answered: the run of right (or missed) ones. */
-export const runAfter = (run, right) => (right ? Math.max(0, run) + 1 : Math.min(0, run) - 1);
+/** About how many come on top of `cards` normal cards. */
+export const checksFor = (share, cards) => Math.round(cards * perCard(share));
 
-/**
- * Should a check come now? "gap" (the usual one), "short" (the one of a short session) or "". `since`: cards answered
- * since the last check; `answered`, `left`: cards answered and still to come this session; `shown`: a check has come
- * this session; `pace`: readPace; `today`; `gaps`, `short`: the switches reading_gap and reading_short.
- */
-export function slotNow({ raw, since, answered = since, left = 0, shown = false, pace = readPace(null), today = 0, gaps = false, short = false }) {
-  const run = gaps ? pace.run : 0;
-  const gap = gapNow(raw, run);
-  if (!gap) return "";
-  if (since >= gap) return "gap";
-  if (!short || shown || answered + left < SHORT_MIN || answered < left) return "";
-  if (since + left > gap) return "";  // (the usual one still comes in this session)
-  return today - pace.short >= (run >= EASY_RUN ? 2 : 1) ? "short" : "";
-}
+/** What is owed after one more normal card (at most one whole check is ever carried over). */
+export const owedAfter = (owed, share) => Math.min(1, Math.max(0, owed)) + perCard(share);
 
-export function loadPace() {
-  try { return readPace(localStorage.getItem(PACE_KEY)); } catch { return readPace(null); }
+/** Is a whole check earned? (19 cards at 5% make one: the sum is rounded.) */
+export const isOwed = (owed, share) => share > 0 && owed > 1 - 1e-6;
+
+/** The learner's share on this device; until they choose one, what their old setting comes to. */
+export function readingShare() {
+  const old = FROM_LEVEL[readingLevel()];
+  try { return cleanShare(localStorage.getItem(SHARE_KEY), old); } catch { return old; }
 }
-export function savePace(pace) {
-  try { localStorage.setItem(PACE_KEY, JSON.stringify(pace)); } catch { /* storage unavailable */ }
+export function setReadingShare(share) {
+  try { localStorage.setItem(SHARE_KEY, String(cleanShare(share))); } catch { /* storage unavailable */ }
+}
+export function loadOwed() {
+  try { const n = Number(localStorage.getItem(OWED_KEY)); return n > 0 && n <= 2 ? n : 0; } catch { return 0; }
+}
+export function saveOwed(owed) {
+  try { localStorage.setItem(OWED_KEY, String(owed)); } catch { /* storage unavailable */ }
 }
 
 // ---------- the reading record ----------

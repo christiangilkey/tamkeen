@@ -14,6 +14,12 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.99.2 — 2026-12-23
+
+- **New:** Reading checks have their own look. While one is up, the card, its border and the moving background turn copper, then wash back for your normal cards.
+- **New:** Choose how many reading checks you get. Settings → Review cards has a slider from 0 to 50%. Only your normal cards set your review schedule.
+- **New:** Reading is kept as a second skill. Each word has its own reading record, so a word you missed while reading comes back sooner.
+
 ## v0.99.1 — 2026-12-22
 
 - **New:** YouTube on the web app: paste a video link right on the YouTube tab, and if YouTube won't share the captions, use your own Gemini key to make them.

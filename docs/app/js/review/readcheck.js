@@ -16,8 +16,8 @@
 // card's own sentence, then one the learner's AI writes (fetched ahead and kept: readcheckview.js).
 //
 // How often: the reviewer's settings, Off / A few (one after every 15 cards) / More (one after every 6); A few unless
-// changed. (Prototypes reading_gap, reading_short and reading_schedule change when one comes and give reading a memory
-// record of its own: review/readsched.js.) "Reading practice" on Vocab runs a round of just the words that need it, about two minutes.
+// changed. (Prototype reading_share: a percentage the learner chooses instead; reading_schedule: a memory record of
+// reading's own. Both: review/readsched.js.) "Reading practice" on Vocab runs a round of just the words that need it, about two minutes.
 //
 // Kept on this device (localStorage), like the speed streak's record. Pure apart from that store; tested in
 // tests/js/readcheck.test.mjs.

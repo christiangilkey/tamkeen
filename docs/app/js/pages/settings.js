@@ -15,6 +15,7 @@ import { adminCard as dliAdminCard } from "../dliwords.js";
 import { sttSetup } from "../components/sttsetup.js";
 import { voiceSetup, voiceSummary } from "../components/voicesetup.js";
 import { pictureSettings } from "../components/picturesettings.js";
+import { readingShareCard, readingShareSummary } from "../components/readingshare.js";
 import { waitingForComputer } from "../cardvoice.js";
 import { cardLanguage } from "../voiceplay.js";
 import { STT_EVENT, testKey, usageToday } from "../transcribe-service.js";
@@ -107,6 +108,7 @@ function home(view) {
         return { text: "Your computer writes the transcripts" };
       },
       voices: async () => voiceSummary(s, { waiting: waitingForComputer(await api("/vocab"), cardLanguage, s).count }),
+      reviews: () => readingShareSummary(),
       controller: () => controllerSummary(),
       look: () => [{ text: isWeb ? THEME_LINE.dark : THEME_LINE[s.theme] || THEME_LINE.system }, { text: gameOn() ? "Game features on" : "Game features off" }],
       account: () => {
@@ -131,7 +133,7 @@ function home(view) {
 
 // ---------- the sections ----------
 
-const BUILD = { getapp, languages, dli: dliSection, words, listening, voices, look, controller: controllerSection, account, apps, data, about: aboutSection, contact };
+const BUILD = { getapp, languages, dli: dliSection, words, listening, voices, reviews: readingShareCard, look, controller: controllerSection, account, apps, data, about: aboutSection, contact };
 
 // Contact: email the developer a problem, a question or an idea (components/contact.js), with this version and device
 async function contact(body) {
