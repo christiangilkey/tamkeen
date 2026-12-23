@@ -1,0 +1,2 @@
+# v0.99.3 release notes (What's new).
+1b97ec8e	Dalawa na ngayon ang paraan ng pakikipaglaban ng mga kalaban sa Pakikipagsapalaran. Ang mga umaatake mula sa malayo ay nananatiling malayo at bumabagsak sa humigit-kumulang isang atake sa simula ng isang lakbay. Ang mga umaatake nang malapitan ay kailangang makalapit sa iyo, at nakakatagal ng humigit-kumulang tatlo.

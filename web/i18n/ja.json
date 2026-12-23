@@ -9644,6 +9644,7 @@
 "Downloading the vowel model… {0}%":"母音モデルをダウンロード中… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"アラビア語の母音記号には母音モデルが必要です（{0} MB、標準アラビア語）。{1}",
 "Version {0} is ready":"バージョン {0} の準備ができました",
+"Adventure foes now fight in two ways. Far attackers keep their distance and fall to about one attack at the start of a run. Close-up attackers have to reach you, and take about three.":"冒険の敵の戦い方が2種類になりました。遠くから攻撃する敵は距離を保ち、冒険の始めにはおよそ1回の攻撃で倒れます。近くで攻撃する敵はあなたのそばまで来る必要があり、およそ3回の攻撃に耐えます。",
 "Reading checks have their own look. While one is up, the card, its border and the moving background turn copper, then wash back for your normal cards.":"読みのチェックに専用の見た目ができました。チェックの表示中は、カードとその枠、動く背景が銅色に変わり、ふつうのカードに戻ると元の色に戻ります。",
 "Choose how many reading checks you get. Settings → Review cards has a slider from 0 to 50%. Only your normal cards set your review schedule.":"読みのチェックの数を選べます。設定 → 復習カード に 0〜50% のスライダーがあります。復習の予定を決めるのは、ふつうのカードだけです。",
 "Reading is kept as a second skill. Each word has its own reading record, so a word you missed while reading comes back sooner.":"読みは 2 つ目のスキルとして記録されます。単語ごとに読みの記録があるので、読みで間違えた単語は早めにまた出てきます。",

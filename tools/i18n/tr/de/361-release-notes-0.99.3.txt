@@ -1,0 +1,2 @@
+# v0.99.3 release notes (What's new).
+1b97ec8e	Gegner im Abenteuer kämpfen jetzt auf zwei Arten. Fernangreifer halten Abstand und fallen am Anfang eines Laufs nach etwa einem Angriff. Nahangreifer müssen erst zu dir kommen und halten etwa drei aus.

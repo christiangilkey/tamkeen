@@ -1,0 +1,2 @@
+# v0.99.3 release notes (What's new).
+1b97ec8e	Os inimigos da Aventura agora lutam de dois jeitos. Os atacantes de longe mantêm distância e caem com cerca de um ataque no começo de uma expedição. Os atacantes de perto precisam chegar até você, e aguentam cerca de três.

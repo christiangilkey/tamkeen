@@ -1,0 +1,2 @@
+# v0.99.3 release notes (What's new).
+1b97ec8e	Les ennemis de l'Aventure se battent maintenant de deux façons. Les attaquants à distance gardent leurs distances et tombent en une attaque environ au début d'une expédition. Les attaquants au corps à corps doivent vous rejoindre, et en encaissent environ trois.

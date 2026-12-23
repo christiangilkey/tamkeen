@@ -48230,6 +48230,11 @@
   "f": "web/js/webupdate.js"
  },
  {
+  "id": "1b97ec8e",
+  "k": "Adventure foes now fight in two ways. Far attackers keep their distance and fall to about one attack at the start of a run. Close-up attackers have to reach you, and take about three.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "8c2fdf57",
   "k": "Reading checks have their own look. While one is up, the card, its border and the moving background turn copper, then wash back for your normal cards.",
   "f": "web/js/whatsnew.js"

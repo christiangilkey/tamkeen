@@ -1,0 +1,2 @@
+# v0.99.3 release notes (What's new).
+1b97ec8e	Duha na karon ang paagi sa pakig-away sa mga kaaway sa Panimpalad. Ang mga moatake gikan sa layo magpabiling layo ug matumba sa mga usa ka atake sa sinugdanan sa usa ka biyahe. Ang mga moatake sa duol kinahanglang makaabot nimo, ug makaagwanta og mga tulo.

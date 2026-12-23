@@ -9644,6 +9644,7 @@
 "Downloading the vowel model… {0}%":"กำลังดาวน์โหลดโมเดลสระ… {0}%",
 "Arabic vowel marks need a vowel model ({0} MB, Standard Arabic).{1}":"เครื่องหมายสระภาษาอาหรับต้องใช้โมเดลสระ ({0} MB ภาษาอาหรับมาตรฐาน){1}",
 "Version {0} is ready":"เวอร์ชัน {0} พร้อมแล้ว",
+"Adventure foes now fight in two ways. Far attackers keep their distance and fall to about one attack at the start of a run. Close-up attackers have to reach you, and take about three.":"ศัตรูในโหมดผจญภัยตอนนี้สู้ได้สองแบบ พวกโจมตีระยะไกลจะรักษาระยะห่างและล้มด้วยการโจมตีราวหนึ่งครั้งในช่วงต้นของการผจญภัย ส่วนพวกโจมตีระยะประชิดต้องเข้ามาถึงตัวคุณ และทนได้ราวสามครั้ง",
 "Reading checks have their own look. While one is up, the card, its border and the moving background turn copper, then wash back for your normal cards.":"การตรวจการอ่านมีหน้าตาเป็นของตัวเองแล้ว ขณะที่ขึ้นมา การ์ด ขอบการ์ด และพื้นหลังที่เคลื่อนไหวจะเปลี่ยนเป็นสีทองแดง แล้วกลับเป็นสีเดิมเมื่อถึงการ์ดปกติของคุณ",
 "Choose how many reading checks you get. Settings → Review cards has a slider from 0 to 50%. Only your normal cards set your review schedule.":"เลือกได้ว่าจะได้การตรวจการอ่านมากแค่ไหน การตั้งค่า → การ์ดทบทวน มีแถบเลื่อนตั้งแต่ 0 ถึง 50% มีเพียงการ์ดปกติเท่านั้นที่กำหนดตารางทบทวนของคุณ",
 "Reading is kept as a second skill. Each word has its own reading record, so a word you missed while reading comes back sooner.":"การอ่านถูกบันทึกเป็นทักษะที่สอง แต่ละคำมีบันทึกการอ่านของตัวเอง คำที่คุณพลาดตอนอ่านจึงกลับมาเร็วขึ้น",

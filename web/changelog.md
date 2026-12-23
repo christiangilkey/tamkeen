@@ -14,6 +14,10 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.99.3 — 2026-12-23
+
+- **Changed:** Adventure foes now fight in two ways. Far attackers keep their distance and fall to about one attack at the start of a run. Close-up attackers have to reach you, and take about three.
+
 ## v0.99.2 — 2026-12-23
 
 - **New:** Reading checks have their own look. While one is up, the card, its border and the moving background turn copper, then wash back for your normal cards.
