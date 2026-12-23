@@ -331,7 +331,10 @@ export async function dockReview({ wrap, foot, kind, turn, act, ended, practiceA
     if (ok) sharp = true;
     else if (handle) handle.regrade(c.word);
     box.classList.add(ok ? "rp-ok" : "rp-no");
-    showVerdict(ok, ok ? (kind === "farm" ? t("Sharp! Your next harvest is luckier.") : t("Sharp! Your next catch is luckier."))
+    // (in a run nothing is caught: a check passed there gives what every passed check gives, a better share on the spot
+    // checks' meter, which is luck at the pond and the farm; adventure-ui.js takes no luck from it. It said "Your next
+    // catch is luckier." there until 2026-12-23)
+    showVerdict(ok, ok ? (kind === "farm" ? t("Sharp! Your next harvest is luckier.") : kind === "adventure" ? t("Sharp! It counts toward your luck at the pond and the farm.") : t("Sharp! Your next catch is luckier."))
       : i === null ? t("Out of time: that card comes back for another look.") : t("Not quite: that card comes back for another look."));
     sfx(ok ? "common" : "surprise");
     paintCalls();
