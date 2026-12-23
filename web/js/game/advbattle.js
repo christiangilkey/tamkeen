@@ -125,7 +125,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
@@ -158,7 +158,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     run: { items: {}, letters: 0, minutes: 0, cleared: 0, beaten: {}, cards: 0, ...(run || {}), portal: null }, // (portal: woken in this area only)
     foes: [], zones: [], drops: [], rings: [], puddles: [], brambles: [], clouds: [], fires: [], things: [], seq: 0, lastMove: null, meBurn: null,
     foePool: Array.isArray(foes) && foes.filter((k) => FOES[k]).length ? foes.filter((k) => FOES[k]) : null, points: 0, fired: [], events: [], // (foePool: tests and the sim, any foes on any map)
-    engaged: null, picked: null, target: !!target, seal: null, popUntil: 0, over: false, won: null, phase: "explore", guardian: null, lastHurt: -99, stillFor: 0,
+    engaged: null, picked: null, target: !!target, seal: null, keepCards: !!keep, popUntil: 0, over: false, won: null, phase: "explore", guardian: null, lastHurt: -99, stillFor: 0,
     shell: null, hazard: null, ist: IT.newItemState(), later: [], patches: [], until: { slow: 0, unseen: 0, reveal: 0, clock: 0 }, clockK: 1,
     freeHeavy: false, cardMode: !!cardMode, stats: [], h: 0, hintAt: inst.nextHint, base: inst.mine.map((f) => ({ atk: f.atk, def: f.def, max: f.max, spd: f.spd })), auto,
   };
@@ -1803,9 +1803,13 @@ export function nearThing(a) {
   if (CH.choosing(best)) return { thing: best.id, kind: "pick", chest: best.kind, letters: 0, cards: 0, can: true, why: null, choices: best.choices };
   if (CH.isPlace(best)) return { thing: best.id, kind: "use", place: best.kind, letters: 0, cards: 0, can: true, why: null }; // (usePlace)
   if (CH.isChest(best)) { // (advchests.js: a secret's prize costs a real card and no letters)
-    const { letters, cards } = CH.priceOf(best, fog(a), IT.costMult(a.run.items));
+    const price = CH.priceOf(best, fog(a), IT.costMult(a.run.items)), letters = price.letters;
+    // (prototype adv_progress, the owner 2026-12-23: a thing left before its last card keeps the cards answered, closeSeal;
+    // what it asks now is the rest, never fewer than one. `of`: its whole price, `kept`: the cards already in it)
+    const kept = a.keepCards ? Math.min(price.cards - 1, Math.max(0, Math.floor(best.kept) || 0)) : 0, cards = price.cards - kept;
     if (IT.seesInside(a.run.items) && !best.holds && !CH.isOffer(best) && !CH.lights(best) && !CH.givesLetters(best)) best.holds = CH.roll(best, a.rand, a.run.items); // (the Fog lantern sees inside)
-    return { thing: best.id, kind: best.kind, letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null };
+    return { thing: best.id, kind: best.kind, letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null,
+             ...(kept ? { kept, of: price.cards } : {}) };
   }
   return { thing: best.id, kind: "waystone", letters: 0, cards: best.need - best.got, can: true, why: null };
 }
@@ -1817,6 +1821,7 @@ export function openSeal(a, thingId) {
   if (near.kind === "pick" || near.kind === "use" || near.kind === "walkon" || near.kind === "road") return { ok: false, why: near.kind }; // (no cards: pickOffer, usePlace, walkOn, takeRoad)
   const t = a.things.find((x) => x.id === thingId);
   a.seal = { thing: t.id, kind: t.kind, letters: near.letters, ...A.newSeal(near.cards) };
+  if (near.kept) { a.seal.need = near.of; a.seal.got = near.kept; } // (the cards answered on an earlier visit are in it already)
   return { ok: true };
 }
 /** One real card answered (review.js's onAnswer payload): returns the events (the satchel opened, the Waystone awake). */
@@ -1893,6 +1898,10 @@ export function usePlace(a, thingId) {
 export function closeSeal(a) {
   if (!a.seal) return [];
   const t = a.things.find((x) => x.id === a.seal.thing);
+  // (prototype adv_progress: closed before it opened, a chest keeps the cards answered, for this visit to the area. Each
+  // card is counted once, when it is answered; the thing pays once, when it opens. One short of its price at most, so
+  // the last card is always answered at it: a chest whose letters ran short at the last card asks one more)
+  if (a.keepCards && t && CH.isChest(t) && !t.open && !t.lit && a.seal.need > 1 && !a.over) t.kept = Math.max(0, Math.min(a.seal.need - 1, a.seal.got));
   a.seal = null;
   if (CH.choosing(t) && !a.over) { a.picking = t.id; return []; } // (the shield stays up while the three are chosen from)
   a.popUntil = a.inst.time + POP_S;

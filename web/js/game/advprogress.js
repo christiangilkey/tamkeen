@@ -28,7 +28,10 @@ export const PIPS_BIG = 10;
  *   done   this visit's last card is answered (the thing opens; the cards close a moment later)
  *   group  a puzzle's stones or lanterns: got and need count the ones lit, one card each
  * The Waystone and the sealed door keep the cards answered on an earlier visit (advbattle.js closeSeal), so theirs is
- * the whole count, not this visit's; a chest left early starts again.
+ * the whole count, not this visit's. So does a chest (the owner, 2026-12-23: "Should a chest remember the cards you've
+ * already answered if you walk away from it early? ... Yes"): its seal opens with the cards already in it, so the
+ * pop-up comes up with those pips filled and the rest to go. That memory is the area's: it lasts while this visit to
+ * the area does, and a run carried on later starts its area afresh, chests and all (a run is saved between areas).
  */
 export function taskOf(a) {
   const s = a && a.seal;

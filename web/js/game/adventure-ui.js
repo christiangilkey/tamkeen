@@ -291,7 +291,8 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     start({ ask = null } = {}) {
       a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
-        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors") });
+        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"),
+        keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       flag("enter", area);
       const inst = a.inst;
       setTimeout(() => { hud = makeHud(a, () => pictures); }, 0); // (once the screen is in the page)
@@ -404,6 +405,8 @@ export function pressNow(el, fn) {
   el.addEventListener("click", () => { if (performance.now() - pressedAt > 700) fn(); });
 }
 
+/** The spot check owed (prototype adv_progress): at most one, kept while the page is open; not saved with the run. */
+const OWED = [];
 function makeHud(a, pictures = () => null) {
   const wrap = document.querySelector(".live-wrap");
   const arena = wrap && wrap.querySelector(".lb-arena");
@@ -482,6 +485,10 @@ function makeHud(a, pictures = () => null) {
   // Prototype adv_progress (the owner, 2026-12-23): while real cards are open for a thing, a pop-up over the arena says
   // what they are going to and how many more it takes, a pip filling with each answer (advprogress.js, advprogress-ui.js).
   const prog = feature("adv_progress") ? progressPop({ arena, canvas, wrap }) : null;
+  // (with it, the owner 2026-12-23: a spot check never comes up in the middle of a thing's cards. It is owed, one at a
+  // time, and asked once a thing is done: spotcheck.js oweCheck. OWED outlives the area, so one owed at a chest left
+  // part-way is still asked after the next thing, in this area or the next)
+  const owed = prog ? OWED : null;
   /** The pop-up follows the task (advprogress.js taskOf) and keeps clear of the creature, the thing and the foe fought. */
   function progress(v) {
     if (!prog) return;
@@ -545,11 +552,16 @@ function makeHud(a, pictures = () => null) {
       const s = a.seal;
       if (!s) return { text: "" };
       const text = s.got >= s.need ? "" : kind === "waystone" ? t("Waystone: {0} of {1} cards", s.got, s.need) : CHUI.progress(kind, s.got, s.need);
-      if (s.got >= s.need) setTimeout(() => { if (dock) dock.close(); }, 700);
+      if (s.got >= s.need) setTimeout(async () => { // (done: the cards close; with adv_progress, after the spot check that waited for it)
+        const d = dock;
+        if (d && owed) await d.settle();
+        if (d && dock === d) d.close();
+      }, 700);
       return { text };
     };
     dock = await dockReview({
       wrap, foot, kind: "adventure", evenLuck: CARDS, // (prototype adv_cards: in Adventure both answers roll the same)
+      hold: owed ? { owed } : null, // (prototype adv_progress: spot checks wait until the thing is done, reviewplay.js)
       turn: () => "",
       act: async (ans) => tell(ans),
       again: async (ans) => tell({ ...ans, again: true }),

@@ -20,11 +20,11 @@ export function buttonText(near, have = null) {
     }
   }
   switch (near.kind) {
-    case "big": return t("Open the big chest · {0} letters + {1} cards", n, near.cards);
-    case "vault": return t("Break the vault's word seal · {0} cards", near.cards);
+    case "big": return near.cards === 1 ? t("Open the big chest · {0} letters + 1 card", n) : t("Open the big chest · {0} letters + {1} cards", n, near.cards); // (1: come back to with the rest answered, prototype adv_progress)
+    case "vault": return near.cards === 1 ? t("Break the vault's word seal · 1 card") : t("Break the vault's word seal · {0} cards", near.cards);
     case "cart": return near.cards === 1 ? t("Uncover the Muffle cart · {0} letters + 1 card", n) : t("Uncover the Muffle cart · {0} letters + {1} cards", n, near.cards);
     case "pick": return near.chest === "shrine" ? t("Choose at the word shrine") : near.chest === "satchel" ? t("Choose your relic") : t("Choose from the Muffle cart");
-    case "shrine": return t("Answer at the word shrine · {0} cards", near.cards);
+    case "shrine": return near.cards === 1 ? t("Answer at the word shrine · 1 card") : t("Answer at the word shrine · {0} cards", near.cards);
     case "cloaked": return near.cards === 1 ? t("Open the cloaked chest · {0} letters + 1 card", n) : t("Open the cloaked chest · {0} letters + {1} cards", n, near.cards);
     case "stone": return t("Light the word stone · 1 card");
     case "lantern": return t("Light the lantern · 1 card");
@@ -41,11 +41,11 @@ export function buttonText(near, have = null) {
 /** What the creature says as the shield goes up. */
 export function shieldLine(near) {
   switch (near.kind) {
-    case "big": return t("The shield is up: answer {0} cards to open the big chest.", near.cards);
-    case "vault": return t("The shield is up: answer {0} cards to break the vault's word seal.", near.cards);
+    case "big": return near.cards === 1 ? t("The shield is up: answer a card to open the big chest.") : t("The shield is up: answer {0} cards to open the big chest.", near.cards);
+    case "vault": return near.cards === 1 ? t("The shield is up: answer a card to break the vault's word seal.") : t("The shield is up: answer {0} cards to break the vault's word seal.", near.cards);
     case "cart": return near.cards === 1 ? t("The shield is up: answer a card to uncover the cart.") : t("The shield is up: answer {0} cards to uncover the cart.", near.cards);
     case "cloaked": return near.cards === 1 ? t("The shield is up: answer a card to open the cloaked chest.") : t("The shield is up: answer {0} cards to open the cloaked chest.", near.cards);
-    case "shrine": return t("The shield is up: answer {0} cards at the word shrine.", near.cards);
+    case "shrine": return near.cards === 1 ? t("The shield is up: answer a card at the word shrine.") : t("The shield is up: answer {0} cards at the word shrine.", near.cards);
     case "stone": return t("The shield is up: answer a card to light the word stone.");
     case "lantern": return t("The shield is up: answer a card to light the lantern.");
     case "capsule": return t("The shield is up: answer a card to open the capsule.");
