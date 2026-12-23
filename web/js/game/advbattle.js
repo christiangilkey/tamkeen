@@ -27,7 +27,7 @@ import * as battlemap from "./battlemap.js";
 import { matchup } from "./data.js";
 import { inside, HIT_UP, WAVE_S, SHOW_S } from "./crowdbattle.js";
 import { bossMove } from "./raid.js";
-import { AREA_FOES, FOES, GUARDIANS, foeCost, foeMove, makingShare, rollElite } from "./advfoes.js";
+import { AREA_FOES, CROWD, FAR, FOES, GUARDIANS, foeCost, foeMove, makingShare, roleRow, rollElite } from "./advfoes.js";
 import * as FM from "./advfoemoves.js";
 import * as IT from "./advitems.js";
 import { AREAS, GROUND, dressMap, pickVariant } from "./advareas.js";
@@ -123,7 +123,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
@@ -150,6 +150,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     shell: null, hazard: null, ist: IT.newItemState(), later: [], patches: [], until: { slow: 0, unseen: 0, reveal: 0, clock: 0 }, clockK: 1,
     freeHeavy: false, cardMode: !!cardMode, stats: [], h: 0, hintAt: inst.nextHint, base: inst.mine.map((f) => ({ atk: f.atk, def: f.def, max: f.max, spd: f.spd })), auto,
   };
+  a.roles = !!roles; // (prototype adv_foe_roles: far attackers and close-up attackers, advfoes.js ROLE_TUNE; set before any foe is placed)
+  a.farAt = -99;
   a.jumpOn = !!jump; // (prototype adv_jump: the creature may jump; off, nothing below ever sets a.jump)
   a.jump = null; a.jumpAt = 0; a.jumpSpots = jumpSpots || [];
   a.park = parkSpot(a);
@@ -506,7 +508,7 @@ function pickFoe(a, first = false) {
   return list[Math.floor(a.rand() * list.length)];
 }
 function spawn(a, kind, start = false, place = null, elite = null) {
-  const info = FOES[kind];
+  const info = a.roles ? roleRow(kind) : FOES[kind];
   if (!info) return null;
   const at = place || (start ? spotAt(a, null, { min: 300, type: info.element }) : outOfView(a, info.element));
   if (!at) return null;
@@ -518,6 +520,7 @@ function spawn(a, kind, start = false, place = null, elite = null) {
     type: info.element, state: "wander", path: null, replan: 0, wanderTo: null, wanderAt: 0, nextAt: 0.8 + a.rand() * 1.5, act: null, face: -1, hurt: 0,
     dizzy: 0, leave: 0, burn: null, level: A.foeLevel(fog(a)), fly: !!info.fly, elite: el ? elite : null,
   };
+  if (a.roles) f.row = info; // (its row with its band's numbers: statsOf)
   if (el) f.atk = info.atk * A.foeScale(fog(a)) * (el.atk || 1);
   a.foes.push(f);
   return f;
@@ -533,7 +536,22 @@ function outOfView(a, type) {
   }
   return null;
 }
-const statsOf = (f) => (f.guardian ? GUARDIANS[f.guardian] : FOES[f.kind]);
+const statsOf = (f) => (f.guardian ? GUARDIANS[f.guardian] : f.row || FOES[f.kind]);
+/** Far attackers never pile up (prototype adv_foe_roles): FAR.atOnce of them have an attack on its way at a time, and
+ * they begin FAR.gap s apart, so on a phone there is always a way out of what is coming. */
+function farHeld(a, f) {
+  if (!a.roles) return false;
+  const row = statsOf(f);
+  if (!row || row.band !== "far") return false;
+  if (a.inst.time < a.farAt + FAR.gap) return true;
+  const busy = new Set();
+  for (const z of a.zones) {
+    if (z.landed || z.foe === f.id || busy.has(z.foe)) continue;
+    const o = a.foes.find((x) => x.id === z.foe);
+    if (o && (statsOf(o) || {}).band === "far") busy.add(o.id);
+  }
+  return busy.size >= FAR.atOnce;
+}
 const moveOf = (id) => foeMove(id) || bossMove(id);
 
 /** A foe walks toward a point at its own pace, sliding along what stops it (fliers float over everything). */
@@ -654,7 +672,7 @@ function foeThink(a, f, h, events) {
     if (s) walkTo(a, f, s, h, 0.5);
   }
   if (Math.abs(m.x - f.x) > 2) f.face = m.x < f.x ? -1 : 1;
-  if (d <= reach && a.inst.time >= f.nextAt && !focused(a) && !a.zones.some((z) => z.foe === f.id && !z.landed)) {
+  if (d <= reach && a.inst.time >= f.nextAt && !focused(a) && !a.zones.some((z) => z.foe === f.id && !z.landed) && !farHeld(a, f)) {
     const id = chooseMove(a, f, d);
     if (id) events.push(...attack(a, f, id));
   }
@@ -696,7 +714,7 @@ function chooseMove(a, f, d) {
     const list = rage ? g.moves : g.moves.slice(0, 3);
     return list[Math.floor(a.rand() * list.length)];
   }
-  const info = FOES[f.kind];
+  const info = f.row || FOES[f.kind];
   const [plain, sig] = info.moves;
   if (IT.hushed(a.run.items)) return plain; // (the Hush stone: no signature attacks)
   const pick = FM.CHOOSE[info.choose || f.kind]; // (a row's `choose`, else the entry named after the foe)
@@ -722,7 +740,8 @@ function attack(a, f, moveId, { again = false } = {}) {
   if (!mv || !m) return [];
   const info = statsOf(f);
   if (!again) f.nextAt = a.inst.time + (info.every || 3) * (0.85 + a.rand() * 0.3) + (mv.warn || 1) + (mv.repeat ? (mv.repeat.n - 1) * (mv.repeat.gap || 0.6) : 0);
-  const z = mv.zone;
+  const z = a.roles && info && info.zones && info.zones[mv.id] ? { ...mv.zone, ...info.zones[mv.id] } : mv.zone; // (a close-up foe's shorter shape)
+  if (a.roles && !again && info && info.band === "far") a.farAt = a.inst.time;
   const look = FOES[f.kind] ? FOES[f.kind].look : null;
   const base = { move: mv.id, element: mv.element, foe: f.id, t: 0, warn: (mv.warn || 1) * (a.cardMode ? IT.warnMult(a.run.items) : 1), landed: false, // (the card fights: the Collector's jar's price)
                 hit: false, look, after: mv.after || null,
@@ -1194,7 +1213,7 @@ function foeCtx(a, f, extra = {}) {
     follow: (pt, share = 1) => followPath(a, f, pt, a.h, share),
     backOff: (share = 0.7) => (m ? walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, a.h, share) : false),
     hold() {},
-    canAttack: () => !shielded(a) && !focused(a) && !f.act && a.inst.time >= f.nextAt && !a.zones.some((z) => z.foe === f.id && !z.landed),
+    canAttack: () => !shielded(a) && !focused(a) && !f.act && a.inst.time >= f.nextAt && !a.zones.some((z) => z.foe === f.id && !z.landed) && !farHeld(a, f),
     attack: (id) => { if (api.canAttack() && moveOf(id)) a.fired.push(...attack(a, f, id)); },
     puddle: (x, y, r, s) => a.puddles.push({ id: ++a.seq, foe: f.id, x, y, r, at: a.inst.time, until: a.inst.time + s }),
     ring: (x, y, r, s, heal) => a.rings.push({ id: ++a.seq, foe: f.id, x, y, r, until: a.inst.time + s, heal, mine: false }),
@@ -1723,10 +1742,10 @@ function director(a, h) {
   if (shielded(a) || a.phase !== "explore" || a.calm) return;
   const awake = a.foes.filter((f) => !f.leave).length;
   a.points += h * 0.9 * (1 + 0.4 * fog(a)) * (awake < 4 ? 2 : 1); // (a quiet map fills up sooner)
-  if (awake >= MAX_FOES) { a.points = Math.min(a.points, 40); return; }
+  if (awake >= (a.roles ? Math.min(MAX_FOES, CROWD.awake) : MAX_FOES)) { a.points = Math.min(a.points, 40); return; }
   if (!a.nextKind) { a.nextKind = pickFoe(a); a.nextElite = rollElite ? rollElite(a.rand, fog(a), a.nextKind) : null; } // (a Fog crown now and then, once the fog is thick)
   const kind = a.nextKind, elite = a.nextElite || null;
-  const cost = foeCost(kind, !!elite);
+  const cost = foeCost(kind, !!elite) * ((a.roles && (roleRow(kind) || {}).costK) || 1); // (prototype adv_foe_roles: a close-up attacker that takes three attacks comes less often)
   if (a.points < cost) return;
   if (spawn(a, kind, false, null, elite)) { a.points -= cost; a.nextKind = null; a.nextElite = null; }
 }

@@ -15,6 +15,7 @@
 //        [--status]  (prototype adv_status: Full stop and Jumbled letters)
 //        [--focus]   (prototype pve_focus: the focus shield while a move's card is open)
 //        [--think 2] (seconds the player takes over each move's card; 0, the default: answered at once)
+//        [--roles]   (prototype adv_foe_roles: far attackers and close-up attackers)
 //
 // Prints: share of runs that reach the Archive and that beat the Word Collector, where runs end, items by the end, how
 // much the items multiply damage and health by then, real cards per run, and minutes of play.
@@ -38,6 +39,7 @@ const SATCHELS_ONLY = bool("--satchels-only"); // (the old player: walks to satc
 const FINDS = bool("--finds"); // (prototype "adv_finds": every item can be found)
 const STATUS = bool("--status"); // (prototype "adv_status": Full stop and Jumbled letters in the pools)
 const FOCUS = bool("--focus"); // (prototype "pve_focus")
+const ROLES = bool("--roles"); // (prototype "adv_foe_roles": far attackers and close-up attackers)
 const THINK = Number(flag("--think", "0")) || 0;
 IT.forceProto("adv_status", STATUS);
 const BREAK = bool("--break"); // (prototype "breakable_props": attacks break rocks and trees and fly on)
@@ -73,7 +75,7 @@ function answerSeal(a, clock, events) {
 function playArea(team, run, clock, stats) {
   const seed = A.areaSeed(run), rand = rng(seed);
   const explore = run.area === "archive" ? 60 : EXPLORE;
-  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), breakProps: BREAK, finds: FINDS, focus: FOCUS });
+  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES });
   const r = rng(seed * 7 + 1);
   let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9;
   const steps = Math.round(MAX_AREA_S / DT);
