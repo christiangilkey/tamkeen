@@ -4010,6 +4010,14 @@ button.gs-row:hover:not(:disabled) { background: var(--surface-2); filter: brigh
 .vsb-count { flex: 1; min-width: 0; text-align: center; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vsb-all { flex: none; min-height: 42px; padding: 0 var(--s-12); color: var(--teal); font-weight: 600; }
 .vsb-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s-8); }
+/* The five tiles' names never break inside a word (the owner, 2026-12-23, of "Importan/t" on a phone): no cut and no
+   hyphen, in any language. The tiles keep their size and the names get smaller together until the longest word fits
+   (steady.js keepWordsWhole sets --fit-size). Korean breaks at its spaces only. Only at the smallest size may a word
+   still wrap, rather than leave its tile. */
+.vsb-acts .vi-tool { font-size: var(--fit-size, var(--fs-12)); }
+.vsb-acts .vi-tool span { overflow-wrap: normal; -webkit-hyphens: manual; hyphens: manual; }
+.vsb-acts:lang(ko) .vi-tool span { word-break: keep-all; }
+.vsb-acts[data-fit="cut"] .vi-tool span { overflow-wrap: anywhere; }
 /* "Fill in what's missing" (prototype vocab_fill_missing): its own line under the tiles, in their look: a sixth tile leaves them too narrow for their names on a phone */
 .vsb-fill { display: flex; align-items: center; justify-content: center; gap: var(--s-8); min-height: 44px; padding: 0 var(--s-12); border: 0; border-radius: var(--r-s);
   background: var(--surface-2); color: var(--ink); font-size: var(--fs-14); font-weight: 600; }
