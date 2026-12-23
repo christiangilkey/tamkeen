@@ -328,7 +328,7 @@ body.rv-open { overflow: hidden; }
    colours, as its Word / Sentence buttons and the Mnemonic maker's button (the owner: light blue on the brand's
    dark teal, not plain). The open one has a ring. The buttons inside a tool's panel match. */
 .rv .vi-tools { gap: 8px; }
-.rv .vi-tool { min-height: 64px; border-radius: 14px; background: var(--teal-tint); color: var(--teal); font-size: 13px; font-weight: 700; }
+.rv .vi-tool { min-height: 64px; border-radius: 14px; background: var(--teal-tint); color: var(--teal); font-size: var(--fit-size, 13px); font-weight: 700; }  /* (--fit-size: the names made smaller together so that no word breaks, steady.js keepWordsWhole) */
 .rv .vi-tool:hover:not(:disabled) { background: var(--teal-tint); filter: brightness(1.12); }
 .rv .vi-tool[aria-pressed="true"], .rv .vi-tool[aria-pressed="true"]:hover:not(:disabled) { background: var(--teal-tint); color: var(--teal); box-shadow: inset 0 0 0 2px var(--teal); }
 .rv .vi-panel .vi-btn:not(.primary) { background: var(--teal-tint); color: var(--teal); }
