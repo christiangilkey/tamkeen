@@ -24,6 +24,7 @@ export const SECTIONS = [
   { id: "words", icon: "message", title: "Word definitions", about: "What you see when you tap a word." },
   { id: "listening", icon: "audio", title: "Listening & transcripts", about: "Who writes down what is said in podcasts, videos and reels." },
   { id: "voices", icon: "sound", title: "Card voices", about: "The voice that reads out flashcards without a recording." },
+  { id: "reviews", icon: "vocab", title: "Review cards", about: "How many of your cards are reading checks.", prototype: "reading_share" },
   { id: "look", icon: "sun", title: "Look & feel", about: "Theme, text size and the game." },
   { id: "controller", icon: "game", title: "Controller", about: "A game controller for the whole app: choose what each button does on each screen." },
   { id: "account", icon: "cloud", title: "Account & sync", about: "Google Drive sync, and Friends." },
@@ -81,6 +82,7 @@ export const FINDS = [
   { s: "voices", id: "localvoice", label: "Voices on this computer", words: "piper offline download model computer queue" },
   { s: "voices", id: "dialectvoices", label: "Arabic dialect voices", words: "levantine egyptian iraqi gulf dialect accent azure pronunciation", langs: ["ar"] },
   { s: "voices", id: "latinvoice", label: "Italian voice reading Latin", words: "church ecclesiastical pronunciation italian latin", langs: ["la"] },
+  { s: "reviews", id: "readingshare", label: "Reading checks", words: "percent percentage share how many often normal cards flashcards sentence underlined schedule reverse", prototype: "reading_share" },
   { s: "look", id: "theme", label: "Theme", words: "dark light night colours", on: ["desktop", "android", "ios"] }, // (the web app is always dark)
   { s: "look", id: "textsize", label: "Text size", words: "font bigger smaller larger" },
   { s: "look", id: "haptics", label: "Vibration", words: "haptics buzz vibrate", on: ["vibrates"] }, // (no iPhone or computer can)

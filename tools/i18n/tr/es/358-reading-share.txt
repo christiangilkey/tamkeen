@@ -1,0 +1,10 @@
+# How many of the cards are reading checks (prototype reading_share, 2026-12-22)
+fdc4c318	Una palabra que conoces, subrayada en una frase: dices qué significa.
+9f862313	Tarjetas normales
+610516d9	Solo tus tarjetas normales marcan tu calendario de repaso: ves el significado y dices la palabra. Las comprobaciones de lectura tienen su propio registro y nunca lo cambian.
+a5d8560a	Se suman a tus tarjetas normales: hasta unas {0} más por cada {1}. Salen menos cuando no hay suficientes palabras listas.
+c89dc001	Sin comprobaciones de lectura: todas las tarjetas son normales.
+74814858	Comprobaciones de lectura: {0}%
+d4a479ce	Comprobaciones de lectura desactivadas
+d991b3c5	Tarjetas de repaso
+b640f6bd	Cuántas de tus tarjetas son comprobaciones de lectura.

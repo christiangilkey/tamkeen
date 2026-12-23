@@ -64,6 +64,7 @@ import { practiceAgain, practiceChoices, practiceDeck } from "../review/practice
 import { PRACTICE_NOTE, openPracticePicker } from "../review/practicepick.js";
 import { readingChecks } from "../review/readcheckview.js";
 import { readingLevel, setReadingLevel } from "../review/readcheck.js";
+import { readingShareControl, readingShareOn } from "../components/readingshare.js";
 
 const MORE_NEW = 10;      // "Learn 10 more new words" at the end of a session
 const KEY_GUARD_MS = 250; // a key held down while the card turns must not answer it too
@@ -1223,7 +1224,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     // changes only the word's reading score (review/readcheck.js); the cards wait for it (busy).
     if (reading) {
       reading.answered();
-      if (todo.length && !closed && reading.due(todo.length)) await reading.turn({ wrap: $(".rv-wrap"), card, actions });
+      if (todo.length && !closed && reading.due()) await reading.turn({ wrap: $(".rv-wrap"), card, actions });
     }
     card.style.visibility = "";
     busy = false;
@@ -1854,6 +1855,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
 
   // ----- settings -----
   const settings = $(".rv-settings");
+  // (prototype reading_share: a slider for how many reading checks, in place of Off / A few / More often)
+  if (reading && readingShareOn()) $(".rv-reading").replaceChildren($(".rv-reading h3"), readingShareControl());
   const drawSettings = () => {
     for (const b of settings.querySelectorAll("[data-n]")) b.classList.toggle("on", Number(b.dataset.n) === perDay);
     $(".rv-auto").checked = autoplay;

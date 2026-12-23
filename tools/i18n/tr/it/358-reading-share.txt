@@ -1,0 +1,10 @@
+# How many of the cards are reading checks (prototype reading_share, 2026-12-22)
+fdc4c318	Una parola che conosci, sottolineata in una frase: dici cosa significa.
+9f862313	Schede normali
+610516d9	Solo le schede normali decidono il tuo calendario di ripasso: vedi il significato e dici la parola. Le verifiche di lettura hanno un registro a parte e non lo cambiano mai.
+a5d8560a	Si aggiungono alle schede normali: fino a circa {0} in più ogni {1}. Sono meno quando non ci sono abbastanza parole pronte.
+c89dc001	Nessuna verifica di lettura: tutte le schede sono normali.
+74814858	Verifiche di lettura: {0}%
+d4a479ce	Verifiche di lettura disattivate
+d991b3c5	Schede di ripasso
+b640f6bd	Quante delle tue schede sono verifiche di lettura.

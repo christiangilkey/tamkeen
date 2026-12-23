@@ -1,0 +1,10 @@
+# How many of the cards are reading checks (prototype reading_share, 2026-12-22)
+fdc4c318	Uma palavra que você conhece, sublinhada numa frase: você diz o que ela significa.
+9f862313	Cartões normais
+610516d9	Só os seus cartões normais definem o seu calendário de revisão: você vê o significado e diz a palavra. As verificações de leitura têm um registro próprio e nunca o alteram.
+a5d8560a	Elas se somam aos seus cartões normais: até cerca de {0} a mais para cada {1}. Aparecem menos quando não há palavras prontas suficientes.
+c89dc001	Sem verificações de leitura: todos os cartões são normais.
+74814858	Verificações de leitura: {0}%
+d4a479ce	Verificações de leitura desativadas
+d991b3c5	Cartões de revisão
+b640f6bd	Quantos dos seus cartões são verificações de leitura.

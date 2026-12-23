@@ -1,0 +1,10 @@
+# How many of the cards are reading checks (prototype reading_share, 2026-12-22)
+fdc4c318	Usa ka pulong nga imong nahibaloan, may linya sa ilawom sa usa ka tudling-pulong: isulti nimo kung unsay buot ipasabot.
+9f862313	Mga ordinaryong card
+610516d9	Ang imong mga ordinaryong card ra ang nagbuot sa iskedyul sa imong pagrepaso: makita nimo ang kahulogan ug isulti nimo ang pulong. Ang mga pagsusi sa pagbasa adunay kaugalingong rekord ug dili gyud mag-usab niini.
+a5d8560a	Dugang kini sa imong mga ordinaryong card: hangtod sa mga {0} ka dugang sa matag {1}. Mas gamay ang moabot kung kulang ang mga pulong nga andam.
+c89dc001	Walay pagsusi sa pagbasa: ordinaryo ang tanang card.
+74814858	Mga pagsusi sa pagbasa: {0}%
+d4a479ce	Gipalong ang mga pagsusi sa pagbasa
+d991b3c5	Mga card sa pagrepaso
+b640f6bd	Pila sa imong mga card ang pagsusi sa pagbasa.

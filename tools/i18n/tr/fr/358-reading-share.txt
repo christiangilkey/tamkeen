@@ -1,0 +1,10 @@
+# How many of the cards are reading checks (prototype reading_share, 2026-12-22)
+fdc4c318	Un mot que vous connaissez, souligné dans une phrase : vous dites ce qu'il veut dire.
+9f862313	Cartes normales
+610516d9	Seules vos cartes normales fixent votre calendrier de révision : vous voyez le sens et vous dites le mot. Les tests de lecture ont leur propre suivi et ne le changent jamais.
+a5d8560a	Ils s'ajoutent à vos cartes normales : jusqu'à {0} environ en plus pour {1} cartes. Il y en a moins quand trop peu de mots sont prêts.
+c89dc001	Aucun test de lecture : toutes les cartes sont normales.
+74814858	Tests de lecture : {0} %
+d4a479ce	Tests de lecture désactivés
+d991b3c5	Cartes de révision
+b640f6bd	Combien de vos cartes sont des tests de lecture.

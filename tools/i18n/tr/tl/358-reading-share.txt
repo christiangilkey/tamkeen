@@ -1,0 +1,10 @@
+# How many of the cards are reading checks (prototype reading_share, 2026-12-22)
+fdc4c318	Isang salitang alam mo, may salungguhit sa isang pangungusap: sasabihin mo kung ano ang ibig sabihin.
+9f862313	Mga karaniwang card
+610516d9	Ang mga karaniwang card mo lang ang nagtatakda ng iskedyul ng pagrerepaso mo: makikita mo ang kahulugan at sasabihin mo ang salita. May sariling talaan ang mga pagsusuri sa pagbasa at hindi nito kailanman binabago ang iskedyul.
+a5d8560a	Dagdag ang mga ito sa mga karaniwang card mo: hanggang mga {0} pa sa bawat {1}. Mas kaunti ang lumalabas kapag kulang ang mga salitang handa na.
+c89dc001	Walang pagsusuri sa pagbasa: karaniwan ang lahat ng card.
+74814858	Mga pagsusuri sa pagbasa: {0}%
+d4a479ce	Naka-off ang mga pagsusuri sa pagbasa
+d991b3c5	Mga card sa pagrerepaso
+b640f6bd	Ilan sa mga card mo ang pagsusuri sa pagbasa.

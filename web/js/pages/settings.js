@@ -16,6 +16,7 @@ import { adminCard as dliAdminCard } from "../dliwords.js";
 import { sttSetup } from "../components/sttsetup.js";
 import { voiceSetup, voiceSummary } from "../components/voicesetup.js";
 import { pictureSettings } from "../components/picturesettings.js";
+import { readingShareCard, readingShareSummary } from "../components/readingshare.js";
 import { STT_PROVIDERS, sttConfig } from "../stt.js";
 import { PROVIDERS, definerModeOf } from "../definer.js";
 import { commonWordsButton } from "../commonwords.js";
@@ -83,6 +84,7 @@ function home(view, status) {
       },
       voices: () => voiceSummary(s),
       look: () => [{ text: THEME_LINE[s.theme] || THEME_LINE.system }, { text: gameOn() ? "Game features on" : "Game features off" }],
+      reviews: () => readingShareSummary(),
       controller: () => controllerSummary(),
       account: async () => {
         const st = await api("/sync/status");
@@ -104,7 +106,7 @@ function home(view, status) {
 
 // ---------- the sections ----------
 
-const BUILD = { languages, dli: dliSection, words, listening, voices, look, controller: controllerSection, account, apps, data, about: aboutSection, contact };
+const BUILD = { languages, dli: dliSection, words, listening, voices, reviews: readingShareCard, look, controller: controllerSection, account, apps, data, about: aboutSection, contact };
 
 // Contact: email the developer a problem, a question or an idea (components/contact.js), with this computer's version
 function contact(body, status) {

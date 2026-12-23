@@ -1,0 +1,10 @@
+# How many of the cards are reading checks (prototype reading_share, 2026-12-22)
+fdc4c318	Una paraula que coneixes, subratllada en una frase: dius què vol dir.
+9f862313	Targetes normals
+610516d9	Només les targetes normals marquen el teu calendari de repàs: veus el significat i dius la paraula. Les comprovacions de lectura tenen un registre propi i no el canvien mai.
+a5d8560a	S'afegeixen a les targetes normals: fins a unes {0} de més per cada {1}. En surten menys quan no hi ha prou paraules a punt.
+c89dc001	Cap comprovació de lectura: totes les targetes són normals.
+74814858	Comprovacions de lectura: {0}%
+d4a479ce	Comprovacions de lectura desactivades
+d991b3c5	Targetes de repàs
+b640f6bd	Quantes de les teves targetes són comprovacions de lectura.
