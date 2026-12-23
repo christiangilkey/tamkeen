@@ -63,7 +63,7 @@ test("it rains only where the look says rain or storm", () => {
     const wet = (v.weather === "rain" || v.weather === "storm") && !["dark", "dim", "purple"].includes(v.light);
     assert.equal(sky.rain, wet, `${id}/${v.id}`);
   }
-  for (const id of ["wells", "school", "pass", "ember", "fort"]) for (const v of AR.AREAS[id].variants) assert.equal(LT.lookSky(map(id), v).rain, false, `${id}/${v.id}: dry`);
+  for (const id of ["wells", "pass", "ember", "fort"]) for (const v of AR.AREAS[id].variants) assert.equal(LT.lookSky(map(id), v).rain, false, `${id}/${v.id}: dry`);
 });
 
 test("the look is the one the map was dressed in, for every area and loop; a built area gets its look too", () => {
@@ -90,7 +90,7 @@ test("the first area of a first run is always by day: its weather kept, a place 
     assert.equal(first.weather, usual.weather);
     if (!indoor) assert.equal(darkAt(LT.lookSky(map(id, seed), first).hour), 0);
   }
-  for (const id of ["shore", "willow", "wells", "school", "pass"]) assert.equal(LT.lookOf(id, 8, 0, { first: true }).light, "day", id);
+  for (const id of ["shore", "willow", "wells", "pass"]) assert.equal(LT.lookOf(id, 8, 0, { first: true }).light, "day", id);
   const ui = src("game/adventure-ui.js");
   assert.match(ui, /first: !\(cleanBook\(getGame\(\)\.adventure\)\.runs > 0\) && !\(\(run && run\.cleared\) > 0\)/, "no run finished yet, and no area cleared in this one");
 });

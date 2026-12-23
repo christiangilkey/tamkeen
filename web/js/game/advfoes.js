@@ -162,11 +162,11 @@ export const MAKINGS = COMMON_FOES.filter((k) => FOES[k].family === "making");
 
 // ---------- the areas ----------
 /** Each area's tier (the plan, section 4): makings with a later `tier` only walk from that tier on. */
-export const AREA_TIER = { shore: 1, willow: 1, ember: 2, storm: 2, grotto: 3, mistmere: 3, dungeon: 4, fort: 4, mines: 4, archive: 5, wells: 1, school: 1, pass: 1 };
+export const AREA_TIER = { shore: 1, willow: 1, ember: 2, storm: 2, grotto: 3, mistmere: 3, dungeon: 4, fort: 4, mines: 4, archive: 5, wells: 1, pass: 1 };
 /** A starting area made from the places already there (prototype adv_starts, advstarts.js) has no foes of its own
  * yet: it borrows three of the first areas' locals, a mix of its own. Its row here and in AREA_TIER (tier 1) is all it
  * needs; an area taken out again loses both. */
-export const BORROWED = { wells: ["lampshell", "thornhog", "fog_gull"], school: ["puffcap", "lily_leaper", "fog_gull"], pass: ["thornhog", "tide_jelly", "lampshell"] };
+export const BORROWED = { wells: ["lampshell", "thornhog", "fog_gull"], pass: ["thornhog", "tide_jelly", "lampshell"] };
 const locals = (area) => BORROWED[area] || COMMON_FOES.filter((k) => FOES[k].area === area);
 const makingsAt = (area) => MAKINGS.filter((k) => FOES[k].tier <= (AREA_TIER[area] || 1));
 /** Each area's own foe pool: its 3 locals (the Archive's 2) and the makings for its tier. Willow falls keeps phase 1's two

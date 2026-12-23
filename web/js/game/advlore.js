@@ -54,7 +54,6 @@ export const AREA_LINES = {
   market: "Lanterns in the fog. Someone is singing.",
   steps: "The road beyond the Overlook. Wisps sit on every step.",
   wells: "The road where words changed hands.",
-  school: "The yard where the first letters were taught.",
   pass: "The road the fog came down.",
 };
 export const areaLine = (area) => AREA_LINES[area] || "";

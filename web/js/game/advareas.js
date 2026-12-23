@@ -62,7 +62,6 @@ export const GROUND = {
   // the starting areas made from what is already there (prototype adv_starts): one ground of its own each, the same
   // to walk on as the ground it is drawn as, so the art chat has a tile to draw
   cracked_earth: { name: "Cracked earth", like: "dirt", stand: "dirt", area: "wells", story: "lampshell" },
-  worn_flags: { name: "Worn flagstones", like: "cobbles", stand: "cobbles", area: "school", story: "puffcap" },
   bare_ground: { name: "Bare ground", like: "dirt", stand: "dirt", area: "pass", story: "thornhog" }, // (where the snow is trodden away: the one ground here that is not slow)
   // (the new ground goes here)
   // the hidden places
@@ -161,11 +160,6 @@ export const AREA_PROPS = {
   grain_sacks: P("Sacks left by the road", 16, 16, 1, "sacks", { story: "thornhog", breaks: "plant" }),
   shade_stall: P("Shade stall", 32, 48, 2, "stall"),
   great_well: P("The great well", 32, 32, 2, "well", { landmark: true }),
-  school_desk: P("School desk", 32, 32, 2, "desk", { breaks: "wood" }),
-  school_bench: P("School bench", 32, 16, 2, "bench", { story: "lily_leaper", breaks: "wood" }),
-  book_shelf: P("Bookshelf", 32, 32, 2, "shelf", { breaks: "wood" }),
-  yard_lamp: P("Yard lamp", 16, 48, 1, "lamp_post"),
-  first_teacher: P("The first teacher's statue", 16, 48, 1, "statue_knight", { landmark: true }),
   pass_post: P("Way post", 16, 32, 1, "sign_tavern"),
   snow_cairn: P("Snow cairn", 16, 32, 1, "stalagmite", { breaks: "stone" }),
   pass_stone: P("Milestone, its name worn off", 16, 32, 1, "pillar"),
@@ -270,24 +264,6 @@ export const AREAS = {
     ],
     guardian: "willow", boss: "silat", // (borrowed: the Si'lat)
     secrets: [{ kind: "mound", n: 3 }],
-  },
-  school: { // (the ruins map: stone courts and broken walls on grass; rooms and corners to fight round)
-    name: "Old schoolhouse", tier: 1, flag: "adv_starts", theme: "ruins", cols: 84, rows: 50, pond: null, element: "stone",
-    word: ["school", "book", "stone"], feel: "where the first letters were taught", light: "day", weather: "wind",
-    ramps: ["625565", "966c6c", "ab947a", "239063"],
-    recipe: [["noise", ["grass"], "worn_flags", 0.12, 4]],
-    props: [["school_desk", 3], ["school_bench", 2.5], ["book_shelf", 2], ["yard_lamp", 1.5]],
-    propOn: ["cobbles", "grass", "shadow", "worn_flags"], density: 0.012,
-    decals: [], landmark: "first_teacher",
-    air: ["dust_motes"], sound: "wind in an empty yard, a loose shutter", hazard: null,
-    variants: [
-      { id: "day", light: "day", weather: "wind" },
-      { id: "still", light: "day", weather: "none" },
-      { id: "overgrown", light: "day", weather: "none", look: "overgrown" },
-      { id: "night", light: "night", weather: "none", loop: true },
-    ],
-    guardian: "willow", boss: "silat", // (borrowed: the Si'lat)
-    secrets: [{ kind: "postern", guards: 2 }], // (a small gate in a wall, kept by two of its foes: a satchel behind it)
   },
   pass: { // (the snow map: snow, ice and frozen pools under dark pines; snow is slow to walk, the bare patches are not)
     name: "High pass", tier: 1, flag: "adv_starts", theme: "snow", cols: 84, rows: 50, pond: null, element: "tide",
@@ -504,7 +480,6 @@ export const LOCALS = {
   mines: ["echo_bat", "cave_grub", "ore_slinger"], archive: ["index_mites", "shelf_golem"], market: [], steps: [],
   // (the starting areas, prototype adv_starts: borrowed foes, advfoes.js BORROWED)
   pass: ["thornhog", "tide_jelly", "lampshell"],
-  school: ["puffcap", "lily_leaper", "fog_gull"],
   wells: ["lampshell", "thornhog", "fog_gull"],
 };
 export const MAKINGS = ["inkling", "page_wisp", "jar_keeper", "hush_moth", "wax_seal", "quill_knight"];
@@ -792,7 +767,7 @@ export function openSea(tiles, cols, rows, isWater) {
   for (let i = 0; i < out.length; i++) { const c = comp[i]; if (c >= 0 && (c === big || (edge[c] && size[c] >= SEA_MIN))) out[i] = 1; }
   return out;
 }
-/** A variant's look, as more recipe steps: "flooded" (more water), "burnt" (scorched ground), "collapsed" (rubble), "overgrown" (grass through stone). */
+/** A variant's look, as more recipe steps: "flooded" (more water), "burnt" (scorched ground), "collapsed" (rubble). */
 const LOOKS = {
   flooded: (id) => ({
     shore: [["coast", ["wet_sand", "sand"], "rock_pool", ["deep_water", "shallows"], 1, 0.45]],
@@ -808,7 +783,6 @@ const LOOKS = {
     fort: [["noise", ["grass", "dirt", "broken_flags"], "scorched_floor", 0.2, 5]],
   }[id] || []),
   collapsed: () => [["noise", ["cave_floor", "timber_floor"], "rubble", 0.15, 4]],
-  overgrown: () => [["noise", ["cobbles", "worn_flags"], "tall_grass", 0.2, 4]], // (the Old schoolhouse: grass through the stones)
 };
 
 // ---------- the doors (4.1) ----------
