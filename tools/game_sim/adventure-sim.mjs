@@ -9,15 +9,23 @@
 //
 // Prints letters a minute (from foes, from nests), health lost a minute (from foes, from logs), the worst 10 s of
 // logs, and faints. The overrides change advbattle.js MARKS for this run only.
+//
+// --real: THE RULES EVERYONE PLAYS (every released switch, read from web/js/prototype.js by real-rules.mjs: today the
+// rebalanced moves and the card fights among them). Without it this sim plays the old rules it was first written for,
+// and says so, so that older results can be made again. Tune nothing for players without --real.
 
 import * as AB from "../../web/js/game/advbattle.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
+import { startRules, rulesLine, oldRulesNote, answerCard } from "./real-rules.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const nestLetters = flag("--nest-letters"), logHit = flag("--log-hit"), logEvery = flag("--log-every");
 const BREAK = args.includes("--break") && !!args.splice(args.indexOf("--break"), 1); // (prototype "breakable_props": attacks break rocks and trees)
+const REAL = args.includes("--real") && !!args.splice(args.indexOf("--real"), 1); // (the rules everyone plays: real-rules.mjs)
+const RULES = startRules(REAL, { breakProps: BREAK });
+oldRulesNote(REAL);
 const RUNS = Number(args[0]) || 30, SECONDS = Number(args[1]) || 180, DT = 1 / 30, RIGHT = 0.95;
 const M = AB.MARKS.willow;
 if (nestLetters) M.nestLetters = Number(nestLetters);
@@ -27,7 +35,7 @@ if (logEvery) M.logEvery = logEvery.split(",").map(Number);
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 function newRun(seed) {
   const rand = rng(seed);
-  return AB.newArea({ team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: true, breakProps: BREAK });
+  return AB.newArea({ team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: true, ...RULES });
 }
 const me = (a) => a.inst.mine[a.inst.me];
 const quiet = (a) => { a.foes = []; a.points = -1e12; }; // no foes now, and the director never affords one
@@ -70,7 +78,8 @@ function play(seed, policy) {
         if (target) AB.input(a, { goTo: target });
       }
     }
-    if (a.inst.quiz) AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4);
+    if (answerCard(AB, a, { right: RIGHT, rand: r })) { /* (a card fight's card: the area stood still while it was read) */ }
+    else if (a.inst.quiz) AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4);
     if (a.inst.aiming) AB.fire(a);
     for (const e of AB.step(a, DT)) {
       if (e.kind === "foe-down") out.foeLetters += e.letters || 0;

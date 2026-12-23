@@ -987,6 +987,13 @@ far, which is why it's built area by area: each phase ships only the areas and f
 - `tools/game_sim/adventure-sim.mjs` plays runs with computer players (as `raid-sim.mjs` does) to tune foe strength,
   drops and letters. The owner judges balance by simulated win rates. Target: about half of first runs reach the
   Archive.
+  **Run every Adventure sim with `--real`** (since 2026-12-23): it starts an area with every switch the game has
+  released, read from `web/js/prototype.js` here and on `origin/main` (a release's switches do not always come back
+  to the working branch) by `tools/game_sim/real-rules.mjs`, as `adventure-ui.js` does. Without it
+  a sim still plays the rules it was first written for (old moves, multiple-choice fights), kept only so older results
+  can be made again, and it says so. The far and close-up foes were first tuned that way and came out three times too
+  tough in the app. `adventure-roles-sim.mjs taps` counts a foe's attacks to fall as normal taps, by the real rules.
+  `tests/js/advrealrules.test.mjs` fails when the sims' list of switches and the game's own start differ.
 - `tools/i18n/extract.mjs` picks up the new strings at release.
 
 ---
