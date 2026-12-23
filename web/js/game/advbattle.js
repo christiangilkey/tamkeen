@@ -2105,7 +2105,7 @@ function director(a, h) {
   if (awake >= (a.roles ? Math.min(MAX_FOES, CROWD.awake) : MAX_FOES)) { a.points = Math.min(a.points, 40); return; }
   if (!a.nextKind) { a.nextKind = pickFoe(a); a.nextElite = rollElite ? rollElite(a.rand, fog(a), a.nextKind) : null; } // (a Fog crown now and then, once the fog is thick)
   const kind = a.nextKind, elite = a.nextElite || null;
-  const cost = foeCost(kind, !!elite) * ((a.roles && (roleRow(kind) || {}).costK) || 1); // (prototype adv_foe_roles: a close-up attacker that takes three attacks comes less often)
+  const cost = foeCost(kind, !!elite) * ((a.roles && (roleRow(kind) || {}).costK) || 1); // (prototype adv_foe_roles: a kind's price follows the health its band gives it, advfoes.js priceK)
   if (a.points < cost) return;
   if (spawn(a, kind, false, null, elite)) { a.points -= cost; a.nextKind = null; a.nextElite = null; }
 }

@@ -24,6 +24,24 @@
 //                    plays the old rules it was first written for, and says so, so that older results can be made
 //                    again. Tune nothing for players without --real. A flag above still switches its own thing on.)
 //        [--no-roles] (with --real: far and close-up attackers off, whatever the switch says: the game before them)
+//        [--vitals]  (two more lines: what still tells players apart by the real rules, where nearly every run is won:
+//                    the team's health lost a minute, hits taken, how often a creature faints, letters and foes beaten
+//                    a minute, low attacks jumped and not; then the same for each area the runs passed through)
+//        [--mash]    (prototype adv_jump on, and a player who presses Jump on every step without looking: jumper.mjs)
+//        [--clumsy 0.5] (a clumsy player, c from 0 to 1. It reacts late: half of c of its decisions to walk somewhere
+//                    are put off half a second (at 0.5, a quarter of them). It takes a wrong turn now and then: a
+//                    fifth of c of them are half a second to a second of walking somewhere beside the point. And it
+//                    mistimes its jumps: each is pressed up to 0.35 s x c early or late, so some are over before the
+//                    attack lands and some come too late (jumper.mjs). The default player does none of this.)
+//        [--side-pools] (the jump's and the hills' items in the ordinary item pools, none beside a satchel: the way
+//                    they were first tried) [--side 0.15] (the chance of one beside a satchel: advitems.js SIDE)
+//        [--unstick] (a player who, no nearer the Waystone after 4 s of heading for it, jumps: toward it first, then
+//                    each way round in turn. The default player never jumps to get anywhere, so one that a jump has carried
+//                    to a spot no walk leaves, an islet or a fenced corner, stands there until the area's time is
+//                    up: "ran out of time". With this a run tells a spot only the sim's player is stuck in from one
+//                    nothing leaves.)
+//        [--tune jump.tired=0.4,light.slow=0.5] (for this run only, a number of the jump's own rule, advjump.js JUMP, or
+//                    of the Lamplighter's wick's light, advitems.js LIGHT: to try a change before making it)
 //
 // Prints: share of runs that reach the Archive and that beat the Word Collector, where runs end, items by the end, how
 // much the items multiply damage and health by then, real cards per run, and minutes of play.
@@ -35,6 +53,7 @@ import * as A from "../../web/js/game/adventure.js";
 import { AREAS as AREA_ROWS, AREA_IDS } from "../../web/js/game/advareas.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
+import { JUMP as JUMP_RULE } from "../../web/js/game/advjump.js";
 import { jumper } from "./jumper.mjs";
 import { startRules, rulesLine, oldRulesNote, answerCard } from "./real-rules.mjs";
 
@@ -53,10 +72,19 @@ const FOCUS = bool("--focus"); // (prototype "pve_focus")
 const ROLES = bool("--roles"); // (prototype "adv_foe_roles": far attackers and close-up attackers)
 const REAL = bool("--real"), NO_ROLES = bool("--no-roles"); // (the rules everyone plays: real-rules.mjs)
 const DODGE = flag("--dodge", null); // (prototype "adv_jump" on, and the share of low attacks the player jumps: 0 never, 0.7 most; jumper.mjs)
-const JUMP = bool("--jump") || DODGE != null;
+const MASH = bool("--mash"), CLUMSY = Math.max(0, Math.min(1, Number(flag("--clumsy", "0")) || 0)), VITALS = bool("--vitals");
+const SIDE_POOLS = bool("--side-pools"), SIDE_CHANCE = flag("--side", null), UNSTICK = bool("--unstick");
+const JUMP = bool("--jump") || DODGE != null || MASH;
 IT.forceProto("adv_jump", JUMP);
 const HIGH = bool("--high"); // (prototype "adv_high_ground": hills in Willow falls and Stormwatch tarn, the Ivy mitts and the Wayfarers' rope; it needs --jump or --dodge)
 IT.forceProto("adv_high_ground", HIGH);
+if (SIDE_POOLS) { for (const it of IT.ITEMS) if (it.side) it.side = false; } // (this run only: found as any other item of their tier)
+if (SIDE_CHANCE != null) IT.SIDE.chance = Number(SIDE_CHANCE) || 0;
+for (const kv of String(flag("--tune", "")).split(",").filter(Boolean)) { // (this run only)
+  const [key, val] = kv.split("="), [what, k] = key.split("."), row = what === "jump" ? JUMP_RULE : what === "light" ? IT.LIGHT : null;
+  if (!row || !(k in row) || !Number.isFinite(Number(val))) throw new Error(`--tune: no such number: ${kv}`);
+  row[k] = Number(val);
+}
 const FLOORS = bool("--floors"); // (prototype "adv_floors": Echo mines has a second floor; the player takes the stairs for what lies on the other floor)
 const THINK = Number(flag("--think", "0")) || 0;
 IT.forceProto("adv_status", STATUS);
@@ -101,8 +129,10 @@ function playArea(team, run, clock, stats) {
   const explore = run.area === "archive" ? 60 : EXPLORE;
   const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), ...RULES });
   const r = rng(seed * 7 + 1);
-  const hops = jumper(Number(DODGE) || 0, rng(seed * 11 + 5));
-  let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9;
+  const hops = jumper(Number(DODGE) || 0, rng(seed * 11 + 5), { mash: MASH, clumsy: CLUMSY });
+  const cl = CLUMSY ? rng(seed * 13 + 3) : null; // (--clumsy: its own dice, so the default player's are untouched)
+  const v = VITALS ? vitalsOf(stats, run.area) : null, lows = new Set();
+  let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9, astray = 0, still = null;
   const steps = Math.round(MAX_AREA_S / DT);
   for (let i = 0; i < steps && !a.over; i++) {
     t += DT;
@@ -139,13 +169,26 @@ function playArea(team, run, clock, stats) {
       if (!goal && foe) goal = foe;
       // a new goal goes at once; the same one again once a second (sent every 0.25 s, each new route reset the game's own
       // stuck count, and in a river current the creature turned back and forth on the spot)
-      if (goal && (goal !== lastGoal || !a.inst.ctl.me.dest || t - sentAt >= 1)) { AB.input(a, { goTo: { x: goal.x, y: goal.y } }); sentAt = t; }
-      lastGoal = goal;
+      const late = !!cl && cl() < 0.5 * CLUMSY; // (--clumsy: this decision is put off to the next, half a second on)
+      if (goal && astray <= 0 && !late && (goal !== lastGoal || !a.inst.ctl.me.dest || t - sentAt >= 1)) { AB.input(a, { goTo: { x: goal.x, y: goal.y } }); sentAt = t; }
+      if (!late) lastGoal = goal;
+      if (UNSTICK && a.jumpOn && goal && goal.kind === "waystone" && !a.seal) { // (--unstick: no nearer after 4 s: a jump, each way in turn)
+        const d = dist(m, goal);
+        if (!still || d < still.d - 16) still = { d, t, k: still ? still.k : 0 };
+        else if (t - still.t >= 4) { still.way = Math.atan2(goal.y - m.y, goal.x - m.x) + (still.k++ * Math.PI) / 4; still.until = t + 1.2; still.t = t - 2.5; stats.unstuck = (stats.unstuck || 0) + 1; }
+      }
+      if (cl && astray <= 0 && !a.seal && cl() < 0.2 * CLUMSY) { // (--clumsy: a wrong turn, 0.5 to 1 s of it)
+        astray = 15 + Math.floor(cl() * 15);
+        const ang = cl() * Math.PI * 2, far = 50 + cl() * 70;
+        AB.input(a, { goTo: { x: m.x + Math.cos(ang) * far, y: m.y + Math.sin(ang) * far } });
+        lastGoal = null;
+      }
     }
+    if (astray > 0) astray--;
     // Heading for the Waystone, the player walks there: the computer's own play for the player's creature (auto, livebattle
     // ai.me) chases its foe, and one it can't reach (across lava or water) held it short of the Waystone for good. Back on
     // for the guardian.
-    const toStone = a.phase === "explore" && t >= explore;
+    const toStone = (a.phase === "explore" && t >= explore) || astray > 0; // (and on a wrong turn the feet are the player's own)
     if (toStone && a.inst.ai.me) { ownAi = a.inst.ai.me; a.inst.ai.me = null; } else if (!toStone && ownAi && !a.inst.ai.me) a.inst.ai.me = ownAi;
     if (i % 20 === 0 && a.engaged) AB.input(a, { attack: m.moves[0] });
     const read = answerCard(AB, a, { right: RIGHT, think: THINK, rand: r }); // (the card fights: the area stands still while a card is read)
@@ -154,14 +197,35 @@ function playArea(team, run, clock, stats) {
     if (a.inst.aiming) AB.fire(a);
     if (a.ist && a.ist.relic && IT.relicWait(a.ist, a.inst.time) === 0 && m.hp < m.max * 0.4 && AB.useRelic) AB.useRelic(a);
     const was = !m.fainted && !a.jump && wedged(a, m); // (in the air it is over the fence or the rock it passes, not wedged in it)
-    hops.tick(a, (x) => AB.input(x, { jump: true }));
-    for (const e of AB.step(a, DT)) note(e, stats);
+    if (still && t < still.until) AB.input(a, { jump: { x: Math.cos(still.way), y: Math.sin(still.way) } }); // (--unstick: its own jumps, that way, for a moment)
+    else hops.tick(a, (x) => AB.input(x, { jump: true }));
+    for (const e of AB.step(a, DT)) { note(e, stats); if (v) vital(e, v, a); }
+    if (v) { // (a low attack that caught the creature: the ones a jump could have cleared; a zone says so itself, adv_jump)
+      for (const z of a.zones) if (z.high === false && z.hit && !z.dodged && !lows.has(z.id)) { lows.add(z.id); v.lowHit++; }
+      if (lows.size > 400) for (const id of lows) { if (!a.zones.some((z) => z.id === id)) lows.delete(id); }
+    }
     if (!was && !m.fainted && !a.jump && wedged(a, m)) stats.wedged = (stats.wedged || 0) + 1;
   }
+  if (v) { v.s += a.inst.time; v.n++; }
   A.areaDone(run, AB.result(a)); // (items, letters, relic, cards, foes, the clock; health: each gets back a quarter)
   return { won: !!a.won, timedOut: !a.over, a };
 }
 
+/** --vitals: a run's tallies and, beside them, the same for the area being played. */
+const VITAL_KEYS = ["dmg", "hits", "faints", "letters", "beaten", "dodged", "lowHit", "pressed", "s", "n"];
+const blank = () => Object.fromEntries(VITAL_KEYS.map((k) => [k, 0]));
+function vitalsOf(stats, area) {
+  stats.v = stats.v || { all: blank(), areas: {} };
+  const here = (stats.v.areas[area] = stats.v.areas[area] || blank());
+  return new Proxy({}, { get: (_, k) => here[k], set: (_, k, x) => { const d = x - here[k]; here[k] = x; stats.v.all[k] += d; return true; } });
+}
+function vital(e, v, a) {
+  if (e.kind === "hit" && e.target === "me") { v.dmg += (e.dmg || 0) / Math.max(1, me(a).max) / a.inst.mine.length; v.hits++; } // (as adventure-foes-sim.mjs counts it: a share of the team's health)
+  else if (e.kind === "faint" && e.side === "me") v.faints++;
+  else if (e.kind === "foe-down") { v.letters += e.letters || 0; v.beaten++; }
+  else if (e.kind === "jump-dodge") v.dodged++;
+  else if (e.kind === "jump") v.pressed++;
+}
 function note(e, stats) {
   if (e.kind === "item") { stats.pickups++; const it = IT.itemById(e.item); if (it && stats.tiers) stats.tiers[it.tier] = (stats.tiers[it.tier] || 0) + 1; }
   if (e.kind === "guardian-item") stats.guardianItems++;
@@ -219,6 +283,19 @@ console.log(JSON.stringify({
   ...(FINDS ? { "guardian items a run": avg((r) => r.guardianItems).toFixed(2), "relics found a run": avg((r) => r.relics).toFixed(2),
     "Guardian / Fog-touched / Echo items a run": ["guardian", "fog", "echo"].map((t) => avg((r) => r.tiers[t] || 0).toFixed(2)).join(" / ") } : {}),
 }));
+if (VITALS) {
+  const line = (x, read = 0) => { const min = Math.max(1e-9, x.s / 60); return {
+    "health lost a minute": `${(100 * x.dmg / min).toFixed(1)}%`, ...(read ? { "with reading time": `${(100 * x.dmg / (min + read / 60)).toFixed(1)}%` } : {}),
+    "hits taken a minute": (x.hits / min).toFixed(2), "creature faints": (x.faints / Math.max(1, x.n)).toFixed(2), "letters a minute": (x.letters / min).toFixed(0), "foes beaten a minute": (x.beaten / min).toFixed(1),
+    ...(JUMP ? { "low attacks jumped / caught by": `${x.dodged} / ${x.lowHit}`, "jumps a minute": (x.pressed / min).toFixed(1) } : {}), "minutes": (min / Math.max(1, x.n)).toFixed(1) }; };
+  const all = blank(), areas = {};
+  for (const r of runs) { if (!r.v) continue; for (const k of VITAL_KEYS) all[k] += r.v.all[k]; for (const [id, x] of Object.entries(r.v.areas)) { areas[id] = areas[id] || blank(); for (const k of VITAL_KEYS) areas[id][k] += x[k]; } }
+  const runsN = Math.max(1, runs.length);
+  // ("creature faints" and "minutes": for each run in the first line, for each visit to the area in the second)
+  console.log("vitals:", JSON.stringify(line({ ...all, n: runsN }, runs.reduce((s, r) => s + (r.readS || 0), 0))));
+  if (UNSTICK) console.log("jumps made to get unstuck, a run:", (runs.reduce((s, r) => s + (r.unstuck || 0), 0) / runsN).toFixed(1));
+  console.log("vitals by area:", JSON.stringify(Object.fromEntries(Object.entries(areas).map(([id, x]) => [`${id} x${x.n}`, line(x)]))));
+}
 if (runs.some((r) => r.stuckIn)) console.log("ran out of time in:", runs.filter((r) => r.stuckIn).map((r) => r.stuckIn).join(", "));
 if (!QUIET) {
   const tally = {};
