@@ -2120,16 +2120,24 @@ export function runLiveBattle(setup, vocab) {
       if (!s) continue;
       const cooling = s.why === "cooldown" || s.left > 0;
       const share = cooling ? Math.min(1, s.left / Math.max(0.01, s.total)) : s.ready ? 0 : 0.35;
-      const key = `${Math.round(share * 50)}|${s.why}|${s.inRange}|${s.uses}`;
+      const fin = s.finish && v.adv && v.adv.finish ? v.adv.finish : null; // (Adventure, prototype adv_finishers: the foe aimed at is worn down, every attack is the finishing move)
+      const key = `${Math.round(share * 50)}|${s.why}|${s.inRange}|${s.uses}${fin ? `|fin${fin.need - fin.got}` : ""}`;
       if (key === m.last) continue;
       m.last = key;
+      if (ADV) {
+        m.btn.classList.toggle("finish", !!fin);
+        const pill = m.btn.querySelector(".lb-pill"), own = pill.dataset.own || (pill.dataset.own = pill.textContent);
+        const says = fin ? t("Finish") : own;
+        if (pill.textContent !== says) pill.textContent = says;
+      }
       m.btn.style.setProperty("--cd", String(share));
       m.btn.classList.toggle("waiting", !s.ready);
       m.btn.classList.toggle("far", s.ready && s.inRange === false);
       // beside the pill: its wait (a clock and the seconds), or why it can't be used now, or else its power
       const cd = m.btn.querySelector(".lb-cd");
       const mv = moveById(m.id);
-      if (s.why === "cooldown") cd.innerHTML = `${icon("clock")} ${Math.ceil(s.left)}`;
+      if (fin) cd.textContent = fin.need - fin.got > 1 ? t("{0} cards", fin.need - fin.got) : t("1 card");
+      else if (s.why === "cooldown") cd.innerHTML = `${icon("clock")} ${Math.ceil(s.left)}`;
       else if (WHY[s.why] === undefined && s.inRange !== false && (s.uses === null || s.uses === undefined) && mv.kind === "attack") cd.textContent = String(s.power ?? mv.power); // (its power: the number alone)
       else cd.textContent = WHY[s.why] !== undefined ? t(WHY[s.why]) || ""
         : s.inRange === false ? t("Out of range") : s.uses !== null && s.uses !== undefined ? `×${s.uses}` : ""; // (uses left: ×2)
@@ -2469,6 +2477,20 @@ export function runLiveBattle(setup, vocab) {
           if (ev.target === "me") shake = 0.18;
           else if (!ADV) shake = 0.1; // (Adventure: a hit of mine every second or so, at foe after foe, kept the whole screen trembling)
           sfx(ev.mult > 1 ? "lucky" : "common");
+          break;
+        }
+        // (Adventure's finishing moves, prototype adv_finishers; advcombat.js)
+        case "foe-worn": float(ev.guardian ? t("Worn down: finish it!") : t("Worn down"), x, y - 50, "strong"); play("dust", null, x, y); sfx("lucky"); break;
+        case "foe-breath": float(t("It got its breath back"), x, y - 50, "weak"); play("dust", null, x, y); break;
+        case "finish-blow": play("impact", elementOf(moveById(ev.move) || {}, b.mine[v.index.me]) || "plain", x, y - BODY_UP); play("dust", null, x, y); shake = Math.max(shake, 0.12); sfx("common"); break;
+        case "finish": {
+          const el3 = elementOf(moveById(ev.move) || {}, b.mine[v.index.me]) || "plain";
+          play("strike", el3, x, y, { range: [2, 5] }); play("burst", el3, x, y);
+          ring(el3, x, y, ev.n > 1 ? 80 : 36, 0.35);
+          for (let j = 0; j < 4; j++) play("dust", null, x + Math.cos((j * Math.PI) / 2) * 16, y + Math.sin((j * Math.PI) / 2) * 8);
+          float(ev.n > 1 ? t("Finished {0} at once!", ev.n) : t("Finished!"), x, y - 62, "strong");
+          shake = Math.max(shake, 0.24);
+          sfx("lucky");
           break;
         }
         case "failed": play("miss", null, x, y - BODY_UP); float(t("Failed"), x, y - 66, "failed"); if (ev.side === "me") sfx("surprise"); break;

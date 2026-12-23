@@ -110,6 +110,9 @@ const STYLE = `
 .live-wrap.adv-cards:not(.rp-on) > .lb > .lb-stage { flex: 1 1 0; min-height: 0; }
 .live-wrap.adv-cards .lb-moves { flex: 1 1 auto; max-height: 340px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(60px, 1fr); }
 .live-wrap.adv-cards .lb-move { min-height: 0; height: 100%; }
+/* prototype adv_finishers: the foe aimed at is worn down, so every attack button is the finishing move and says its cards */
+.live-wrap.adv-cards .lb-move.finish::before { filter: brightness(1.2) saturate(1.15); }
+.live-wrap.adv-cards .lb-move.finish .lb-pill { background: var(--gold); color: var(--gold-ink); text-shadow: none; }
 @media (min-width: 900px) {
   .live-wrap.adv-cards:not(.rp-on) > .lb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
     align-items: stretch; column-gap: var(--s-16); row-gap: var(--s-8); width: 100%; max-width: none; }
@@ -304,7 +307,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
         jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"),
-        keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
+        keep: feature("adv_progress"), finish: feature("adv_finishers") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       flag("enter", area);
       const inst = a.inst;
       setTimeout(() => { hud = makeHud(a, () => pictures); }, 0); // (once the screen is in the page)
@@ -632,7 +635,7 @@ function makeHud(a, pictures = () => null) {
     const fight = (ans) => {
       const ev = AB.cardAnswer(a, { remembered: !!ans.remembered, ms: performance.now() - shownAt });
       events(ev);
-      if (ev.some((e) => e.kind === "card-answer")) setTimeout(() => { if (dock) dock.close(); }, 0);
+      if (ev.some((e) => e.kind === "card-answer") && !(a.inst.quiz && a.inst.quiz.card)) setTimeout(() => { if (dock) dock.close(); }, 0);
       return { text: "" };
     };
     let d = null;

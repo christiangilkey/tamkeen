@@ -436,6 +436,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     const crouch = warning ? Math.round(Math.sin(now / 45) * 1) : 0;
     ctx.translate(x + crouch, y - lift);
     if (f.face > 0) ctx.scale(-1, 1);
+    if (f.fin && f.fin.worn != null && !f.leaving) slump(now, f.id);
     if (art) {
       // idle and move loop; the others play once across their own moment: the warning, the strike after it, the
       // flinch, the leaving.
@@ -452,7 +453,8 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - size - lift + 6, 3, 4); }
     if (f.elite && !f.leaving) crown(x, y - size - lift - (f.engaged ? 8 : 2), now, f.tint);
     if (f.mark && !f.leaving) mark(f, x, y - lift, size, now);
-    if (f.engaged && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
+    if (f.fin && f.fin.worn != null && !f.leaving) wornMark(x, y - size - lift - 2, f, now);
+    else if ((f.engaged || (f.fin && f.hp < f.max)) && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - size - lift - (f.elite ? 20 : 10));
   }
   /** A hidden foe (burrowed, a statue asleep): a low mound that breathes now and then. */
@@ -523,7 +525,8 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       ctx.restore();
     }
     const tall = fr ? fr.size : standInGuardian(f, now);
-    if (!f.leaving) bar(x, y - tall + 2, f, R64.red, 40);
+    if (f.fin && f.fin.worn != null && !f.leaving) wornMark(x, y - tall + 2, f, now, 40);
+    else if (!f.leaving) bar(x, y - tall + 2, f, R64.red, 40);
     if (!f.leaving && (f.dizzy || f.confused)) stars(x, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - tall - 6);
   }
@@ -600,6 +603,26 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     const pct = Math.max(0, Math.min(1, f.hp / Math.max(1, f.max)));
     ctx.fillStyle = "rgba(27, 20, 32, .85)"; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 4);
     ctx.fillStyle = colour; ctx.fillRect(x - w / 2, y, Math.round(w * pct), 2);
+    if (f.fin && f.fin.line > 0.01) { ctx.fillStyle = R64.gold; ctx.fillRect(Math.round(x - w / 2 + w * f.fin.line) - 1, y - 1, 1, 4); } // (prototype adv_finishers: the gold notch it is worn down at)
+  }
+  /** (prototype adv_finishers) A worn-down foe sags and sways where it stands. A stand-in: its own strip is the art chat's. */
+  function slump(now, id) {
+    const sway = Math.sin(now / 420 + id);
+    ctx.transform(1.08, 0, sway * 0.1, 0.8, 0, 0);
+  }
+  /** (prototype adv_finishers) ...and over it a small flashcard (as many as its finishing move asks, the answered ones
+   * gone) above a gold bar that runs down till it gets its breath back. Stand-ins drawn by code. */
+  function wornMark(x, y, f, now, w = 24) {
+    const n = Math.max(1, f.fin.need - f.fin.got), bob = Math.round(Math.sin(now / 240 + f.id) * 1.5), low = f.fin.worn < 0.3;
+    ctx.fillStyle = "rgba(27, 20, 32, .85)"; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 4);
+    ctx.fillStyle = low && Math.floor(now / 160) % 2 ? "#ffffff" : R64.gold; ctx.fillRect(x - w / 2, y, Math.round(w * f.fin.worn), 2);
+    for (let i = 0; i < n; i++) {
+      const cx = Math.round(x + (i - (n - 1) / 2) * 12), cy = y - 9 + bob;
+      ctx.fillStyle = R64.ink; ctx.fillRect(cx - 5, cy - 7, 10, 13);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(cx - 4, cy - 6, 8, 11);
+      ctx.fillStyle = R64.gold; ctx.fillRect(cx - 4, cy - 6, 8, 2);
+      ctx.fillStyle = R64.plum; ctx.fillRect(cx - 2, cy - 2, 4, 1); ctx.fillRect(cx - 2, cy, 4, 1);
+    }
   }
   /** Over a head at x, y: a stunned foe's gold stars, or a muddled foe's letter ring (`kind` "confused", prototype
    * adv_status), from the asset chat's strips (fx/stun.png 4 frames of 14 × 7, fx/confused.png 4 of 12 × 8, each
