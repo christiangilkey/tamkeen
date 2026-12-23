@@ -400,7 +400,11 @@ export function applyItems(base, items, run = {}) {
   const max = Math.round(base.max * (1 + amount(items, "thick_hide") + amount(items, "leviathan_scale") + quill) / glass);
   const atk = base.atk * (1 + amount(items, "pebble_charm") + amount(items, "collectors_jar") + amount(items, "unwritten_page") * beaten + quill) * glass;
   const def = base.def * (1 + amount(items, "geode_core") + quill);
-  const spd = base.spd * (1 + amount(items, "quick_sandals") + quill);
+  // Quick sandals: +7% of the walk itself a copy, as its text says. The walk is livebattle.js speedOf, (60 + 2.5 x
+  // the speed number): turned round here, so the walk comes out x (1 + 7% a copy). (Until 2026-12-23 the sandals added
+  // 7% to the speed number instead, which is only about 3% of the walk.)
+  const sandals = amount(items, "quick_sandals"), own = base.spd * (1 + quill);
+  const spd = sandals ? ((60 + 2.5 * own) * (1 + sandals) - 60) / 2.5 : own;
   return { max: Math.max(1, max), atk, def, spd };
 }
 /** The numbers this moment: Root boots while standing still 1 s, Herald's horn's burst after a win. */

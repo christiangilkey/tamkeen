@@ -89,7 +89,9 @@ test("stat items change a creature's numbers from its own (and the Scholar's qui
   assert.equal(s.max, 116);
   near(s.atk, 21.2);
   near(s.def, 24);
-  near(s.spd, 21.4);
+  near(s.spd, 23.08); // (the walk itself, 60 + 2.5 x the speed number, x 1.07: Quick sandals' "+7% walking speed")
+  for (const n of [1, 3, 5]) near((60 + 2.5 * I.applyItems(base, { quick_sandals: n }).spd) / (60 + 2.5 * base.spd), 1 + 0.07 * n);
+  near(I.applyItems(base, { quick_sandals: 2, scholars_quill: 1 }, { cards: 10 }).spd, ((60 + 2.5 * 24) * 1.14 - 60) / 2.5); // (the quill still raises the number itself)
   near(I.applyItems(base, { scholars_quill: 1 }, { cards: 10 }).atk, 24);
   near(I.applyItems(base, { scholars_quill: 1 }, { cards: 99 }).atk, 32, 1e-9);
   const glass = I.applyItems(base, { glass_lantern: 1 });
