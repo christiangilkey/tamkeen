@@ -651,6 +651,16 @@ body.rv-open { overflow: hidden; }
 .rv-ans-sentence b.m, .rv-ans-trans b.m { padding-inline: 0; border-radius: 0; }
 /* (each piece reaches 1px under the next one, so no hairline shows where two pieces meet) */
 .rv-ans-sentence b.s, .rv-ans-sentence b.m, .rv-ans-trans b.s, .rv-ans-trans b.m { padding-inline-end: 1px; margin-inline-end: -1px; }
+/* "Show translation" under the sentence (review/showtranslation.js, prototype show_translation; the owner, 2026-12-23:
+   "a show translation button, a blue one, above add picture"): one of the back's own buttons, in the colours of Word
+   and Sentence. Its line, when nothing can translate, is plain text under it, no box. Tokens only. */
+.rv-trans-ask { display: flex; flex-direction: column; align-items: center; gap: var(--s-4); max-width: 30em; }
+.rv-trans-ask[hidden] { display: none; }
+.rv-trans-btn { display: inline-flex; align-items: center; gap: var(--s-8); min-height: 36px; padding: 0 var(--s-16); border: 0; border-radius: var(--r-pill); corner-shape: round; background: var(--teal-tint); color: var(--teal); font-size: var(--fs-14); font-weight: 600; }
+.rv-trans-btn:hover:not(:disabled) { background: var(--teal-tint); filter: brightness(1.12); }
+.rv-trans-btn:disabled { opacity: .7; }
+.rv-trans-note { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); overflow-wrap: anywhere; }
+.rv-trans-go { color: var(--teal); font-weight: 600; white-space: nowrap; }
 /* Holding a word: it tints while pressed, and a ring shows the word that changed. */
 .rv-tok { border-radius: 6px; outline: 2px solid transparent; outline-offset: 1px; transition: background-color .2s ease .12s; }
 .rv-tok.pressing { background: var(--teal-tint); }

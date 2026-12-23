@@ -18,7 +18,7 @@
 // is being learned, or puts it out. Both are saved like the note boxes (review/cardedit.js).
 
 import { api, buzz, esc, fmtDate, h, platform, state as app, toast } from "../app.js";
-import { detectLanguage, langAttrs } from "../languages.js";
+import { detectLanguage, langAttrs, langInfo } from "../languages.js";
 import { formatTime } from "../wordlookup.js";
 import { stripMarks } from "../cardtext.js";
 import { EDITABLE_SELECTOR, editPayload, editValue, editable, fieldOf, holdPayload, meaningLine } from "../review/cardedit.js";
@@ -65,6 +65,8 @@ import { PRACTICE_NOTE, openPracticePicker } from "../review/practicepick.js";
 import { readingChecks } from "../review/readcheckview.js";
 import { readingLevel, setReadingLevel } from "../review/readcheck.js";
 import { readingShareControl, readingShareOn } from "../components/readingshare.js";
+import { TRANSLATION_KEY, showTranslationOn, translationButton } from "../review/showtranslation.js";
+import { askAi, definerConfig } from "../define-service.js";
 
 const MORE_NEW = 10;      // "Learn 10 more new words" at the end of a session
 const KEY_GUARD_MS = 250; // a key held down while the card turns must not answer it too
@@ -558,7 +560,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       editing: Boolean(editing),
       typing: Boolean(f && f !== el && el.contains(f) && f.matches(TYPED)),
       flipped,
-      listening: Boolean(listen),
+      listening: Boolean(listen) || Boolean(transAsk && transAsk.waiting()),  // (and while the AI writes a translation)
       toolOpen: Boolean(toolPanel && !toolPanel.hidden),
       scrollTop: face.scrollTop,
       lineTop: line ? line.getBoundingClientRect().top - face.getBoundingClientRect().top : Infinity,
@@ -666,6 +668,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
   function front(v) {
     if (editing) closeEditor(true);
     putToolsAway();
+    transAsk = null;
     const p = prompt(v), state = cards.get(uidOf(v));
     const boss = bossWord(v);
     const kind = practising ? ["practice", "Practice"] : boss ? ["bossword", "Boss word"] : !state ? ["new", "New word"] : state.learning ? ["again", "Once more"] : ["", "Review"];
@@ -819,6 +822,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     const sentence = field === "sentence";
     const line = face.querySelector(editable(field).selector);
     if (!line || (editing && editing.field === field)) return;
+    // (prototype show_translation: the translation waits for its button, "Show translation" under the sentence)
+    if (!sentence && transAsk && transAsk.place() === "ask") { line.hidden = true; line.innerHTML = ""; return; }
     const lang = sentence ? studyOf(v) : ownLanguage();
     drawLitLine(line, v, field, { cuts, lang, vowelled: sentence ? vowelled : "" });
     if (sentence && !line.hidden) addReadings(line, lang);
@@ -829,6 +834,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     drawMeaning(v);
     drawLit(v, "sentence");
     drawLit(v, "translation");
+    if (transAsk) transAsk.paint();
     // Arabic with "Show vowels" on: the word and its sentence vowelled, once the vowels are known.
     vowelCard(face, v, (shown) => { if (todo[0] !== v) return; vowelled = shown; drawLit(v, "sentence"); fitBig(); });
     more();
@@ -923,6 +929,27 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       shown: (face.querySelector(".rv-word") || {}).textContent || "" });
   }
 
+  // ----- "Show translation" under the sentence (review/showtranslation.js, prototype show_translation) -----
+  // The owner, 2026-12-23: "underneath the sentences in the back of the cards, there should be a show translation
+  // button, a blue one, above add picture". The translation then shows where it always has (drawLit), in the
+  // learner's own language; a card with none gets one from the learner's AI, kept on the word.
+  let transAsk = null;  // the button of the card on the table (null with the switch off: the back is as it was)
+  function translationAsk(v) {
+    const host = face.querySelector(".rv-trans-ask");
+    if (!host) return null;
+    return translationButton(host, v, {
+      t, esc, icon,
+      ask: askAi,
+      study: (langInfo(studyOf(v)) || {}).name || "the language being learned",
+      speaks: definerConfig().language || "English",
+      online: () => typeof navigator === "undefined" || navigator.onLine !== false,
+      save: (change) => saveCard(v, change),
+      alive: () => !closed && todo[0] === v && flipped && face.contains(host),
+      go: leaveFor,
+      onChange: () => { drawLit(v, "translation"); more(); watchSide(); },
+    });
+  }
+
   // ----- the back's tools (components/wordtools.js), put away when the card turns or goes -----
   let tools = null;
   function putToolsAway() {
@@ -965,7 +992,8 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
         <div class="rv-word" ${lang}></div>
         <div class="rv-ans-meaning" translate="no" hidden></div>
         <div class="rv-ans-sentence" ${lang} hidden></div>
-        <div class="rv-ans-trans" translate="no" hidden></div>
+        <div class="rv-ans-trans" translate="no" hidden></div>${showTranslationOn() ? `
+        <div class="rv-trans-ask" hidden></div>` : ""}
         <div class="rv-pic" hidden></div>
         <div class="rv-pic-tip" role="note" hidden></div>
         <div class="rv-listen"></div>
@@ -1026,6 +1054,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
       box.oninput = () => { fit(box); edit(v, field, box.value); more(); };
       fit(box);
     }
+    transAsk = translationAsk(v);
     drawAnswer(v);
     paintListen(v);
     // The picture on the back (components/cardpic.js, prototype card_pictures): a tap changes it.
@@ -1945,6 +1974,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     else if (flipped && key === "w" && hasWordAudio(v)) sayWord(v);
     else if (flipped && key === "s" && hasSentenceAudio(v)) saySentence(v);
     else if (flipped && key === "p") { const say = face.querySelector(".say-it"); if (say) say.click(); }
+    else if (flipped && key === TRANSLATION_KEY && transAsk) transAsk.press();
     else if (settled && key === "Delete") { e.preventDefault(); askDelete(v); }
     else if (flipped && key === "n") { e.preventDefault(); const memo = face.querySelector(".memo"); if (memo) memo.focus(); }
   };
@@ -1998,6 +2028,7 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
         padMenu([
           undo.length ? { label: "Undo the last answer", run: takeBack } : null,
           say ? { label: "Say it", run: () => say.click() } : null,
+          flipped && transAsk && transAsk.place() === "ask" ? { label: "Show translation", run: () => transAsk.press() } : null,
           flipped ? { label: "Delete this word", run: () => askDelete(v) } : null,
           { label: "Finish the session", run: () => close() },
         ], $(".rv-card"));
@@ -2103,6 +2134,13 @@ export function openReview({ words, allWords = words, log, scope = "", playSnipp
     { target: ".rv-gear", title: "Reviewer settings", text: "New words a day, saying the word when the card turns, and the timers." },
     { target: ".rv-x", title: "Close", text: "Stop for now. Your answers so far are kept." },
   ]);
+  // (prototype show_translation: its key joins the list of keys; a piece of its own, so the list's words stay as translated)
+  if (showTranslationOn()) {
+    const key = document.createElement("span");
+    key.setAttribute("translate", "no");
+    key.append(" · ", Object.assign(document.createElement("kbd"), { textContent: TRANSLATION_KEY.toUpperCase() }), ` ${t("show the translation")}`);
+    $(".rv-keys").append(key);
+  }
   $(".rv-help").onclick = () => showGuide();
   // (the owner, 2026-11-27: a calmer top bar; the tour sits at the top of the settings now, which close for it)
   $(".rv-help").addEventListener("click", () => { settings.hidden = true; });
