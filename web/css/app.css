@@ -4012,6 +4012,14 @@ button.gs-row:hover:not(:disabled) { background: var(--surface-2); filter: brigh
 .vsb-count { flex: 1; min-width: 0; text-align: center; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vsb-all { flex: none; min-height: 42px; padding: 0 var(--s-12); color: var(--teal); font-weight: 600; }
 .vsb-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s-8); }
+/* The five tiles' names never break inside a word (the owner, 2026-12-23, of "Importan/t" on a phone): no cut and no
+   hyphen, in any language. The tiles keep their size and the names get smaller together until the longest word fits
+   (steady.js keepWordsWhole sets --fit-size). Korean breaks at its spaces only. Only at the smallest size may a word
+   still wrap, rather than leave its tile. */
+.vsb-acts .vi-tool { font-size: var(--fit-size, var(--fs-12)); }
+.vsb-acts .vi-tool span { overflow-wrap: normal; -webkit-hyphens: manual; hyphens: manual; }
+.vsb-acts:lang(ko) .vi-tool span { word-break: keep-all; }
+.vsb-acts[data-fit="cut"] .vi-tool span { overflow-wrap: anywhere; }
 .vocab-page .vocab-item .pick { display: none; }
 .vocab-page.selecting .vocab-item .pick { display: block; flex: none; width: 20px; height: 20px; margin: var(--s-8) 0 0; accent-color: var(--teal); pointer-events: none; }
 .vocab-page.selecting .vocab-item .vi-chev, .vocab-page.selecting .vocab-item .vi-quick { display: none; }
