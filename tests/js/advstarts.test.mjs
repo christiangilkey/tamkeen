@@ -9,6 +9,11 @@ import * as AR from "../../web/js/game/advareas.js";
 import * as A from "../../web/js/game/adventure.js";
 import { PROTOTYPES } from "../../web/js/prototype.js";
 import { rng } from "../../web/js/game/genome.js";
+import * as battlemap from "../../web/js/game/battlemap.js";
+import * as F from "../../web/js/game/advfoes.js";
+import * as AB from "../../web/js/game/advbattle.js";
+import * as L from "../../web/js/game/advlore.js";
+import { fighters, wildTeam } from "../../web/js/game/battle.js";
 
 const read = (p) => readFileSync(new URL(`../../web/js/${p}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const UI = read("game/adventure-ui.js");
@@ -94,4 +99,107 @@ test("the screen: the rule only with the switch, the old coin flip without it, a
   assert.match(UI, /game\.advRun = starts \? A\.endedRun\(Date\.now\(\), first\) : A\.endedRun\(\);/);
   assert.match(UI, /game\.advRun = feature\("adv_starts"\) \? A\.endedRun\(Date\.now\(\), run\.seen\[0\]\) : A\.endedRun\(\);/);
   assert.equal(UI.match(/A\.endedRun\(/g).length, 4);
+});
+
+// ---------- the starting areas made from what is already there ----------
+const NEW = ST.STARTS.slice(2);
+const mapOf = (id, s) => { const a = AR.AREAS[id]; return AR.dressMap(battlemap.generateMap(s, { theme: a.theme, cols: a.cols, rows: a.rows }), id, AR.seeded(s), battlemap, AR.pickVariant(id, s, 0)); };
+
+test("each new starting area is an existing map, dressed only in tiles and props the game already draws", () => {
+  for (const id of NEW) {
+    const a = AR.AREAS[id];
+    assert.ok(battlemap.THEMES[a.theme], `${id}: its map`);
+    assert.deepEqual([a.tier, a.flag, a.pond], [1, "adv_starts", null], id);
+    for (let s = 1; s <= 6; s++) {
+      const m = mapOf(id, s);
+      assert.equal(m.area, id);
+      for (const g of new Set(m.tiles)) assert.ok(battlemap.TERRAIN[g], `${id}: ground ${g}`);
+      for (const p of m.props) assert.ok(battlemap.PROPS[p.id], `${id}: prop ${p.id}`);
+      assert.ok(m.advProps.length >= 8, `${id}: ${m.advProps.length} of its own props`);
+      for (const p of m.advProps) assert.equal(AR.AREA_PROPS[p.adv].stand, p.id, `${id}: ${p.adv} is drawn as an existing prop until it has art`);
+    }
+    for (const [pid] of a.props) assert.equal(AR.AREA_PROPS[pid].drawn, false, `${id}: ${pid} claims no art of its own`);
+    // a landmark and a ground of its own, both drawn as existing pieces for now
+    assert.ok(AR.AREA_PROPS[a.landmark].landmark && battlemap.PROPS[AR.AREA_PROPS[a.landmark].stand], `${id}: its landmark`);
+    const own = Object.values(AR.GROUND).filter((g) => g.area === id);
+    assert.equal(own.length, 1, `${id}: one ground of its own`);
+    assert.deepEqual([own[0].like, own[0].drawn], [own[0].stand, false], `${id}: ${own[0].id} walks as the ground it is drawn as`);
+    assert.ok(mapOf(id, 3).advTiles.includes(own[0].id) && mapOf(id, 3).advProps.some((p) => p.landmark));
+  }
+});
+
+test("three day looks and a night one for later loops, and the same area twice is not the same place", () => {
+  for (const id of NEW) {
+    const v = AR.AREAS[id].variants, day = v.filter((x) => !x.loop);
+    assert.ok(day.length >= 3, `${id}: ${day.length} day looks`);
+    assert.equal(new Set(v.map((x) => x.id)).size, v.length);
+    assert.ok(v.some((x) => x.loop && x.light === "night"), `${id}: a night look`);
+    const seen = new Set(); for (let s = 0; s < 6; s++) seen.add(AR.pickVariant(id, s, 0).id);
+    assert.equal(seen.size, day.length, `${id}: every day look comes up`);
+    assert.equal(AR.pickVariant(id, 3, 1).light, "night");
+    assert.notDeepEqual(mapOf(id, 11).tiles, mapOf(id, 12).tiles, `${id}: a new map each run`);
+    const looks = day.filter((x) => x.look);
+    assert.ok(looks.length >= 1, `${id}: one look changes the ground itself`);
+  }
+});
+
+test("its foes: three borrowed first-area locals in a mix no other area has, and the first areas' makings", () => {
+  const key = (list) => [...list].sort().join(",");
+  const mixes = new Set([key(F.AREA_FOES.shore.locals), key(F.AREA_FOES.willow.locals)]);
+  for (const id of NEW) {
+    const pool = F.AREA_FOES[id];
+    assert.equal(F.AREA_TIER[id], 1, id);
+    assert.equal(pool.locals.length, 3, id);
+    assert.equal(new Set(pool.locals).size, 3);
+    for (const k of pool.locals) { assert.equal(F.FOES[k].family, "local", `${id}: ${k}`); assert.ok(["shore", "willow"].includes(F.FOES[k].area), `${id}: ${k} is a first-area foe`); }
+    assert.deepEqual(AR.LOCALS[id], pool.locals, `${id}: the areas table names the same three`);
+    assert.ok(!mixes.has(key(pool.locals)), `${id}: a mix of its own`);
+    mixes.add(key(pool.locals));
+    assert.deepEqual(pool.makings, F.AREA_FOES.shore.makings);
+  }
+  assert.deepEqual(Object.keys(F.BORROWED).sort(), [...NEW].sort(), "borrowed foes for the new starting areas only");
+});
+
+test("its guardian is borrowed from a first area, and the roads on are the second tier's, as from any first area", () => {
+  for (const id of NEW) {
+    assert.ok(["shore", "willow"].includes(AB.guardianKey(id)), `${id}: ${AB.guardianKey(id)}`);
+    for (let s = 1; s <= 30; s++) {
+      const run = A.newRun({ seed: s, first: id });
+      run.cleared = 1; run.stage = "doors";
+      const d = AR.doorsFor(run, rng(s), ON).doors;
+      assert.ok(d.length >= 1);
+      for (const x of d) assert.equal(AR.AREAS[x.area].tier, 2, `${id}: on to ${x.area}`);
+    }
+  }
+  // and it is never a road on itself, even where the doors fall back on any area left: it has no door word
+  for (let s = 1; s <= 60; s++) {
+    const run = { ...A.newRun({ seed: s, first: "shore" }), cleared: 2, stage: "doors", area: "ember", seen: ["shore", "ember", "storm"] };
+    const only = { feature: (f) => f === "adventure" || f === "adv_starts" }; // (nothing past the first areas is open: the doors fall back)
+    for (const x of AR.doorsFor(run, rng(s), only).doors) assert.notEqual(AR.AREAS[x.area].flag, "adv_starts");
+  }
+});
+
+test("a plain name of its own, and a line as you walk in", () => {
+  const names = Object.values(AR.AREAS).map((a) => a.name);
+  assert.equal(new Set(names).size, names.length);
+  for (const id of NEW) {
+    const name = AR.AREAS[id].name;
+    assert.ok(name.length <= 16 && /^[A-Z][a-z]+( [a-z]+)?$/.test(name), `${id}: "${name}"`);
+    assert.ok(L.areaLine(id).length > 10, `${id}: its line`);
+  }
+});
+
+test("the engine plays each one from its start, by the rules it plays every area", () => {
+  const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
+  for (const id of NEW) {
+    const rand = rng(31), a = AB.newArea({ area: id, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed: 31, auto: true, v2: true, cardMode: true, roles: true });
+    assert.equal(a.area, id);
+    assert.equal(a.map.area, id);
+    const pool = new Set([...F.AREA_FOES[id].locals, ...F.AREA_FOES[id].makings]);
+    for (let i = 0; i < 1800; i++) AB.step(a, 1 / 30);
+    assert.ok(a.foes.length > 0, `${id}: foes about`);
+    for (const f of a.foes) assert.ok(pool.has(f.kind) || F.FOES[f.kind].part, `${id}: ${f.kind}`);
+    assert.ok(a.things.some((t) => t.kind === "waystone"), `${id}: a Waystone`);
+    assert.ok(a.things.filter((t) => t.kind === "satchel").length >= 2, `${id}: satchels`);
+  }
 });

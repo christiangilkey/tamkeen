@@ -41,9 +41,13 @@ test("every area has its row: a theme that exists, the run order, its look, its 
     assert.ok(a.name && a.feel && a.word.length >= 2, id);
     assert.ok(a.variants.length >= (a.hidden ? 1 : 2), `${id}: 2-3 variants`);
     for (const c of a.ramps) assert.ok(PAL.has(c), `${id}: ${c} is Resurrect 64`);
-    assert.ok(["adventure", "adventure_spots", "adventure_deep", "adventure_archive"].includes(a.flag), id);
-    (tiers[a.tier] ||= []).push(id);
+    assert.ok(["adventure", "adventure_spots", "adventure_deep", "adventure_archive", "adv_starts"].includes(a.flag), id);
+    // (a starting area made from what is already there, prototype adv_starts: tier 1, a first area's guardian borrowed
+    // until it has its own; its own rules are tests/js/advstarts.test.mjs)
+    const borrowed = a.flag === "adv_starts";
+    if (borrowed) assert.equal(a.tier, 1, id); else (tiers[a.tier] ||= []).push(id);
     if (a.hidden) assert.equal(a.guardian, null, `${id}: no guardian in a hidden place`);
+    else if (borrowed) assert.ok(["shore", "willow"].includes(a.guardian), `${id}: a first area's guardian, borrowed`);
     else assert.equal(a.guardian, id, `${id}: GUARDIANS is keyed by the area`);
     if (!a.built) {
       assert.ok(AR.AREA_PROPS[a.landmark] && AR.AREA_PROPS[a.landmark].landmark, `${id}: its landmark`);

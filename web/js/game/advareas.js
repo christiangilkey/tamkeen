@@ -59,6 +59,10 @@ export const GROUND = {
   parchment_floor: { name: "Parchment floor", stand: "sand", area: "archive", text: "", opts: {} },
   ink_pool: { name: "Ink pool", like: "mud", stand: "mud", area: "archive", story: "inkling" },
   shelf_wall: { name: "Shelves", like: "dungeon_wall", stand: "dungeon_wall", area: "archive", story: "shelf_golem" },
+  // the starting areas made from what is already there (prototype adv_starts): one ground of its own each, the same
+  // to walk on as the ground it is drawn as, so the art chat has a tile to draw
+  cracked_earth: { name: "Cracked earth", like: "dirt", stand: "dirt", area: "wells", story: "lampshell" },
+  // (the new ground goes here)
   // the hidden places
   packed_earth: { name: "Packed earth", stand: "dirt", area: "market", text: "", opts: {} },
   worn_steps: { name: "Worn steps", like: "cobbles", stand: "cobbles", area: "steps" },
@@ -148,6 +152,13 @@ export const AREA_PROPS = {
   collector_desk: P("The Collector's desk", 48, 32, 3, "crate", { area: "archive", secret: "desk" }),
   // the starting areas made from what is already there (prototype adv_starts): existing props under their own names,
   // drawn as the prop they `stand` as until the art chat draws them
+  dry_well: P("Dry well", 32, 32, 2, "well", { story: "fog_gull" }),
+  trade_cart: P("Trader's cart", 32, 32, 2, "cart", { breaks: "wood" }),
+  water_jar: P("Water jar", 16, 32, 1, "barrel", { breaks: "stone" }),
+  pack_crate: P("Pack crate", 16, 16, 1, "crate", { breaks: "wood" }),
+  grain_sacks: P("Sacks left by the road", 16, 16, 1, "sacks", { story: "thornhog", breaks: "plant" }),
+  shade_stall: P("Shade stall", 32, 48, 2, "stall"),
+  great_well: P("The great well", 32, 32, 2, "well", { landmark: true }),
   // (the new props go here)
   // The Quiet Market
   caravan_wagon: P("Caravan wagon", 48, 48, 3, "vendor_cart"),
@@ -231,6 +242,24 @@ export const AREAS = {
   // also have some variety in starting stages too ... we should create more"). Each is an existing map theme with
   // existing tiles, props (under names of their own, AREA_PROPS) and three borrowed first-area foes (advfoes.js
   // BORROWED), and borrows a first-area guardian until the art chat draws its own. Where runs may start: advstarts.js.
+  wells: { // (the desert map: open sand between old wells, an oasis in the middle; no sea, no rain)
+    name: "Dry wells", tier: 1, flag: "adv_starts", theme: "desert", cols: 84, rows: 50, pond: null, element: "ember",
+    word: ["well", "road", "sand"], feel: "the trading road, its wells gone quiet", light: "warm", weather: "dust",
+    ramps: ["ab947a", "e6904e", "f9c22b", "966c6c"],
+    recipe: [["noise", ["sand"], "cracked_earth", 0.1, 5]],
+    props: [["dry_well", 2], ["trade_cart", 1.5], ["water_jar", 3], ["pack_crate", 2], ["grain_sacks", 2], ["shade_stall", 1]],
+    propOn: ["sand", "dirt", "cracked_earth"], density: 0.012,
+    decals: [["sand_mound", 1]], landmark: "great_well",
+    air: ["dust", "heat_shimmer"], sound: "wind over sand, a well rope creaking", hazard: null,
+    variants: [
+      { id: "noon", light: "warm", weather: "dust" },
+      { id: "still", light: "warm", weather: "none" },
+      { id: "after_rain", light: "day", weather: "none", look: "flooded" },
+      { id: "night", light: "night", weather: "none", loop: true },
+    ],
+    guardian: "willow", boss: "silat", // (borrowed: the Si'lat)
+    secrets: [{ kind: "mound", n: 3 }],
+  },
   // (the new rows go here, one area a commit)
   ember: {
     name: "Ember springs", tier: 2, flag: "adventure_spots", theme: "volcanic", cols: 84, rows: 50, pond: "ember", element: "ember",
@@ -426,6 +455,8 @@ export const LOCALS = {
   grotto: ["geode_beetle", "glow_bat", "crystal_lurker"], mistmere: ["lure_wisp", "bog_maw", "moon_moth"],
   dungeon: ["empty_helm", "grate_rats", "gargoyle"], fort: ["banner_bearer", "crossbow_scarecrow", "shield_guard"],
   mines: ["echo_bat", "cave_grub", "ore_slinger"], archive: ["index_mites", "shelf_golem"], market: [], steps: [],
+  // (the starting areas, prototype adv_starts: borrowed foes, advfoes.js BORROWED)
+  wells: ["lampshell", "thornhog", "fog_gull"],
 };
 export const MAKINGS = ["inkling", "page_wisp", "jar_keeper", "hush_moth", "wax_seal", "quill_knight"];
 
@@ -720,6 +751,7 @@ const LOOKS = {
     mistmere: [["swap", ["marsh", "grass"], "black_water", 0.12]],
     dungeon: [["blob", ["stone_floor"], "flooded_floor", 8, 3]],
     mines: [["blob", ["cave_floor", "timber_floor"], "shallows", 4, 2]],
+    wells: [["blob", ["sand", "cracked_earth"], "shallows", 3, 2]],
   }[id] || []),
   burnt: (id) => ({
     ember: [["noise", ["ash"], "coals", 0.12, 4]],
@@ -773,8 +805,9 @@ export function doorsFor(run, rand = Math.random, opts = {}) {
     doors = tier === 5 ? [] : areaOpen("archive", opts) ? ["archive"] : [];
   } else {
     let pool = tierAreas(next, opts).filter((id) => !seen.has(id));
-    if (!pool.length) pool = AREA_IDS.filter((id) => AREAS[id].tier >= 1 && AREAS[id].tier < next && !seen.has(id) && areaOpen(id, opts));
-    if (!pool.length) pool = tierAreas(1, opts).filter((id) => id !== r.area);
+    // (a starting area of prototype adv_starts is where a run begins, never a road on: it has no door word)
+    if (!pool.length) pool = AREA_IDS.filter((id) => AREAS[id].tier >= 1 && AREAS[id].tier < next && !seen.has(id) && areaOpen(id, opts) && AREAS[id].flag !== "adv_starts");
+    if (!pool.length) pool = tierAreas(1, opts).filter((id) => id !== r.area && AREAS[id].flag !== "adv_starts");
     for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(rand() * (k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
     doors = pool.slice(0, 2);
   }

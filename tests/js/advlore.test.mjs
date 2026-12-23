@@ -32,9 +32,11 @@ test("doorWord: the study language's word, the app language's meaning", () => {
 
 test("advlore's areas are the engine's areas, id for id (advareas.js AREAS)", async () => {
   const { AREAS } = await import("../../web/js/game/advareas.js");
-  const ids = Object.keys(AREAS).filter((a) => a !== "market" && a !== "steps");
+  // (a starting area of prototype adv_starts is never a road on, so it has no door word, and the story doesn't follow it yet)
+  const made = (a) => AREAS[a].flag === "adv_starts";
+  const ids = Object.keys(AREAS).filter((a) => a !== "market" && a !== "steps" && !made(a));
   assert.deepEqual([...AREA_IDS].sort(), [...ids].sort());
-  for (const a of Object.keys(AREAS)) assert.ok(DOOR_WORDS[a], `no door word for ${a}`);
+  for (const a of Object.keys(AREAS)) if (!made(a)) assert.ok(DOOR_WORDS[a], `no door word for ${a}`);
 });
 
 test("advlore's guardians are the foes team's guardians, id for id (advfoes.js GUARDIANS)", async () => {

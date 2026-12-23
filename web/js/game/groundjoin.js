@@ -38,6 +38,8 @@ export const KIND = {
   peat: "ground", tarn_shallows: "ground", still_pool: "ground", marsh: "ground", black_water: "ground", flooded_floor: "ground",
   broken_flags: "ground", rubble: "ground", scorched_floor: "ground", parchment_floor: "ground", ink_pool: "ground",
   packed_earth: "ground", worn_steps: "ground", drain_grate: "ground", rails: "ground",
+  // (the starting areas' own grounds, prototype adv_starts: each meets the others as the ground it is drawn as)
+  cracked_earth: "ground",
   heather: "overlay", crystal_floor: "overlay", glow_moss: "overlay", reed_bed: "overlay",
   boardwalk: "built", timber_floor: "built", ink_boards: "built", shelf_wall: "built",
   slate_shelf: "raised", ore_rock: "raised",
@@ -61,7 +63,7 @@ export const SOLID = new Set([...Object.keys(KIND).filter((id) => KIND[id] === "
  * later is the patch lying on it: a pool in the sand, a rock in the pool, mud in the grass). Every natural ground has
  * a place here (the test fails on one without). */
 export const BACK = [
-  "cave_floor", "ash", "scorched_floor", "snow", "sand", "wet_sand", "parchment_floor", "dirt", "packed_earth", "cooled_crust", "rubble",
+  "cave_floor", "ash", "scorched_floor", "snow", "sand", "wet_sand", "parchment_floor", "dirt", "cracked_earth", "packed_earth", "cooled_crust", "rubble",
   "grass", "moss_grass", "forest_floor", "roots", "mud", "peat", "marsh", "ink_pool",
   "shallows", "tarn_shallows", "still_pool", "flooded_floor", "rock_pool", "kelp_bed", "falls_pool", "current_s", "current_e",
   "deep_water", "black_water", "spring", "mineral_pool", "ice", "river_stones", "shingle",

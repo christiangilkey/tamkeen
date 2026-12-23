@@ -53,6 +53,7 @@ export const AREA_LINES = {
   archive: "Mind the shelves. Everything here is kept.",
   market: "Lanterns in the fog. Someone is singing.",
   steps: "The road beyond the Overlook. Wisps sit on every step.",
+  wells: "The road where words changed hands.",
 };
 export const areaLine = (area) => AREA_LINES[area] || "";
 
