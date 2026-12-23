@@ -526,7 +526,9 @@ export function runLiveBattle(setup, vocab) {
   const mounds = { me: null, foe: null }; // where a burrowing creature last pushed up earth
   // How each creature's body moves as it attacks (prototypes "battle_motion" and "battle_moves_new", motiondraw.js):
   // only its drawing, started by the battle's own events and read off the battle's own picture, on the battle's clock.
-  const MD = MOTION || NEWMOVES ? motionDrawer({ looks: MOTION, play, calm, shakeBy: (k) => { shake = Math.max(shake, k); }, time: () => v.time, index: (side) => v.index[side] }) : null;
+  const MD = MOTION || NEWMOVES ? motionDrawer({ looks: MOTION, play, calm, shakeBy: (k) => { shake = Math.max(shake, k); }, time: () => v.time, index: (side) => v.index[side],
+    species: (side) => { const f = team(side)[v.index[side]]; return f ? f.species || (f.look && f.look.species) || null : null; },
+    ctx, surface: rainSurface, sky: (y) => (y - drawn.y) / BODY() + 12 }) : null; // (feet just past the top of the view: the whole body is out of sight)
   /** One drawing of a creature's body where it just was (an afterimage), or where it is about to be. */
   function stamp(img, look, g, now) {
     ctx.save();
@@ -534,8 +536,8 @@ export function runLiveBattle(setup, vocab) {
     ctx.translate(Math.round(g.x), Math.round(g.y));
     const k = BODY();
     if (k !== 1) ctx.scale(k, k);
-    ctx.translate(0, -Math.round(g.lift));
     if (g.face < 0) ctx.scale(-1, 1);
+    ctx.translate(Math.round(g.dx || 0), -Math.round(g.lift));
     if (g.turn) { ctx.translate(0, -BODY_UP); ctx.rotate(g.turn); ctx.translate(0, BODY_UP); }
     if (g.sx !== 1 || g.sy !== 1) ctx.scale(g.sx, g.sy);
     drawLiving(ctx, img, look, now);
@@ -786,6 +788,7 @@ export function runLiveBattle(setup, vocab) {
    * theirs), the aim, the target ring. */
   function drawMarks(now) {
     const pulse = 0.22 + 0.16 * Math.sin(now / 110);
+    if (MD) MD.ground(v); // (prototype "battle_motion": the crack a burrowing creature leaves in the ground)
     if (RAID) { drawFog(now); drawZones(now); drawStoneRings(now); }
     const moveEl = (side, id) => { const m = moveById(id); return m.own ? v[side].type : m.element || null; };
     for (const side of ["me", "foe"]) {
@@ -1779,15 +1782,14 @@ export function runLiveBattle(setup, vocab) {
     const f = team(side)[i];
     if (!f) return;
     if (c.fainted && (!c.act || c.act.t > 0.17)) return; // the faint cloud covers it from its 3rd frame; the next steps in shortly
+    const winged = !!MD && !!drawingOf(f.look).anims.fly;
+    const body = MD ? MD.pose(side, c, { winged, face: c.face }) : null; // (how it holds its body as it attacks: motiondraw.js; null: as always)
     if (c.under) { // underground: only the earth it pushes up shows, every few px
       const last = mounds[side];
       if (!last || Math.hypot(c.x - last.x, c.y - last.y) >= 11) { mounds[side] = { x: c.x, y: c.y }; play("burrow", null, c.x, c.y); }
-      return;
-    }
-    mounds[side] = null;
+      if (!(body && body.dig)) return; // (prototype "battle_motion": it is still going down into the ground where it stood)
+    } else mounds[side] = null;
     const actT = c.act ? Math.min(7, Math.floor(c.act.t * 8)) / 8 : 0;
-    const winged = !!MD && !!drawingOf(f.look).anims.fly;
-    const body = MD ? MD.pose(side, c, { winged, face: c.face }) : null; // (how it holds its body as it attacks: motiondraw.js; null: as always)
     // Walking when it moves (a winged creature flies its dashes), else breathing and now and then blinking.
     const pose = body && body.fly && winged ? animAt(f.look, "fly", now) // (in the air on its own wings)
       : c.act && !c.air ? { anim: "idle", frame: 0, act: c.act.kind, t: actT, eyes: "open" }
