@@ -12890,6 +12890,41 @@
   "f": "web/js/components/readingshare.js"
  },
  {
+  "id": "cf021599",
+  "k": "Reading checks",
+  "f": "web/js/components/readingshare.js"
+ },
+ {
+  "id": "9f862313",
+  "k": "Normal cards",
+  "f": "web/js/components/readingshare.js"
+ },
+ {
+  "id": "610516d9",
+  "k": "Only your normal cards set your review schedule: you see the meaning and say the word. Reading checks are kept as a record of their own and never change it.",
+  "f": "web/js/components/readingshare.js"
+ },
+ {
+  "id": "a5d8560a",
+  "k": "They come on top of your normal cards: up to about {0} extra for every {1}. Fewer come when not enough words are ready.",
+  "f": "web/js/components/readingshare.js"
+ },
+ {
+  "id": "c89dc001",
+  "k": "No reading checks: every card is a normal one.",
+  "f": "web/js/components/readingshare.js"
+ },
+ {
+  "id": "74814858",
+  "k": "Reading checks: {0}%",
+  "f": "web/js/components/readingshare.js"
+ },
+ {
+  "id": "d4a479ce",
+  "k": "Reading checks off",
+  "f": "web/js/components/readingshare.js"
+ },
+ {
   "id": "6271a4fa",
   "k": "Couldn't sync.",
   "f": "web/js/components/refreshbutton.js"
@@ -42378,41 +42413,6 @@
   "id": "4136d424",
   "k": "Then say the sentence, and start the time bar once both have played",
   "f": "web/js/pages/review.js"
- },
- {
-  "id": "cf021599",
-  "k": "Reading checks",
-  "f": "web/js/pages/review.js"
- },
- {
-  "id": "9f862313",
-  "k": "Normal cards",
-  "f": "web/js/components/readingshare.js"
- },
- {
-  "id": "610516d9",
-  "k": "Only your normal cards set your review schedule: you see the meaning and say the word. Reading checks are kept as a record of their own and never change it.",
-  "f": "web/js/components/readingshare.js"
- },
- {
-  "id": "a5d8560a",
-  "k": "They come on top of your normal cards: up to about {0} extra for every {1}. Fewer come when not enough words are ready.",
-  "f": "web/js/components/readingshare.js"
- },
- {
-  "id": "c89dc001",
-  "k": "No reading checks: every card is a normal one.",
-  "f": "web/js/components/readingshare.js"
- },
- {
-  "id": "74814858",
-  "k": "Reading checks: {0}%",
-  "f": "web/js/components/readingshare.js"
- },
- {
-  "id": "d4a479ce",
-  "k": "Reading checks off",
-  "f": "web/js/components/readingshare.js"
  },
  {
   "id": "f7389167",

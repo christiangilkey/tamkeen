@@ -29,8 +29,8 @@ function lift(on) {
   return { wear, room, classes, settle, host: { closest: () => room } };
 }
 
-test("a hidden prototype with a date", () => {
-  assert.equal(PROTOTYPES.reverse_look.released, false);
+test("released (the owner, 2026-12-23), with a date", () => {
+  assert.equal(PROTOTYPES.reverse_look.released, true);
   assert.match(PROTOTYPES.reverse_look.since, /^\d{4}-\d{2}-\d{2}$/);
 });
 
