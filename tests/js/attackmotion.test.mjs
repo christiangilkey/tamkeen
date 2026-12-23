@@ -13,10 +13,11 @@ import { LIVE_V2, MOVES, liveMove, moveById } from "../../web/js/game/data.js";
 import { rng } from "../../web/js/game/genome.js";
 import { TILE, newLiveBattle, step, useNow } from "../../web/js/game/livebattle.js";
 import {
-  BEAM_HOLD_S, BURST_S, DIG_DEEP, DIG_S, DIVE_DOWN, DIVE_UP, FLIP_S, MAX_LIFT, MAX_SHIFT, MOTIONS, ROLL_END_S, ROLL_MAX_S, ROLL_TURN_S, SETTLE_S, SKID_S, STILL,
+  BEAM_HOLD_S, BOLT_S, BURST_S, DIG_DEEP, DIG_S, DIVE_DOWN, DIVE_UP, FAR, FLIP_S, LUNGE_BACK_S, LUNGE_OUT_S, LUNGE_REACH, MAX_LIFT, MAX_SHIFT, MOTIONS, ROLL_END_S, ROLL_MAX_S,
+  ROLL_TURN_S, SETTLE_S, SKID_S, STILL, SWING_S,
   crackLine, digPose, divePose, leapPose, motionFor, motionLength, motionPose, startMotion,
 } from "../../web/js/game/attackmotion.js";
-import { CRACK_FADE_S, motionDrawer } from "../../web/js/game/motiondraw.js";
+import { AWAY, CRACK_FADE_S, HOME_ALPHA, motionDrawer } from "../../web/js/game/motiondraw.js";
 import { PROTOTYPES, feature } from "../../web/js/prototype.js";
 
 const src = (file) => readFileSync(new URL(`../../web/js/game/${file}`, import.meta.url), "utf8");
@@ -45,6 +46,10 @@ function motionOf(move, secs, { bare = false } = {}) {
 const motionsOf = (move, secs = 1.7) => eventsOf(move, secs).map((ev) => startMotion(ev, 10)).filter(Boolean).map((m) => m.id);
 /** An event of the kind that starts each motion, as the battle sends it (no element: no accent). */
 const EVENT = {
+  lunge: [{ kind: "projectile", form: "shot", element: "plain", id: 7, x: 108, y: 200, dir: { x: 1, y: 0 } }, {}],
+  whip_shot: [{ kind: "projectile", form: "shot", element: "grove", dir: { x: 1, y: 0 } }, {}], stomp_shot: [{ kind: "projectile", form: "shot", element: "stone" }, {}],
+  jolt_shot: [{ kind: "projectile", form: "shot", element: "spark" }, {}], surf_shot: [{ kind: "projectile", form: "shot", element: "tide" }, {}],
+  fade_shot: [{ kind: "projectile", form: "shot", element: "dusk" }, {}],
   flip_shot: [{ kind: "projectile", form: "shot" }, {}], hop_shot: [{ kind: "projectile", form: "shot" }, { species: "blob" }],
   drift_shot: [{ kind: "projectile", form: "shot" }, { species: "floater" }], twirl_toss: [{ kind: "projectile", form: "homing" }, {}],
   orb_gather: [{ kind: "charge", form: "orb", total: 0.35 }, {}], orb_heave: [{ kind: "projectile", form: "orb" }, {}],
@@ -59,7 +64,7 @@ function made(id, extra = {}) {
   const [ev, who] = EVENT[id];
   const m = startMotion(ev, 10, { ...who, ...extra });
   assert.equal(m.id, id);
-  return who.element && !extra.keepEl ? { ...m, el: null } : m;
+  return extra.keepEl ? m : { ...m, el: null };
 }
 /** A motion's poses, a sixtieth of a second apart, until it is over (a rush lasting `rush` seconds for a roll). */
 function poses(m, { rush = 0.28, winged = false } = {}) {
@@ -84,7 +89,8 @@ test("the switch: one hidden row that quotes the owner, on only in prototype mod
 
 test("every kind of attack gets its motion from the battle's own events", () => {
   // (the test creature is an Ember biped: a move with no element of its own takes Ember)
-  const want = { flip_shot: ["tackle", "cinder", "vine", "pebble", "zap", "splash", "shade", "quick_jab", "trip"], twirl_toss: ["seeker", "startle"],
+  const want = { lunge: ["tackle", "quick_jab", "trip"], flip_shot: ["cinder"], whip_shot: ["vine"], stomp_shot: ["pebble"], jolt_shot: ["zap"], surf_shot: ["splash"], fade_shot: ["shade"],
+                 twirl_toss: ["seeker", "startle"],
                  recoil: ["dawn_ray", "focus_beam"], stomp_call: ["rockslide", "call_down"], sky_call: ["thunderclap", "nightfall", "night_strike"],
                  fan_sweep: ["wildfire", "overgrowth", "cone_wave"], whirl: ["riptide", "resonance", "shockwave"], cannon_roll: ["body_slam"],
                  streak: ["slash_through", "pounce"] };
@@ -113,6 +119,12 @@ test("attacks of one shape differ by body plan and by element", () => {
   const shot = { kind: "projectile", form: "shot" };
   assert.equal(motionFor(shot, { species: "biped" }), "flip_shot");
   assert.equal(motionFor(shot, { species: "quad" }), "flip_shot");
+  // a bolt goes by its element first: the starters' own attacks are what a new player sees every fight
+  const byEl = { plain: "lunge", ember: "flip_shot", grove: "whip_shot", stone: "stomp_shot", spark: "jolt_shot", tide: "surf_shot", dusk: "fade_shot" };
+  for (const [el, id] of Object.entries(byEl)) assert.equal(motionFor({ ...shot, element: el }, { species: "quad" }), id, el);
+  assert.equal(new Set(Object.values(byEl)).size, 7, "no two elements' bolts look alike");
+  assert.equal(motionFor({ ...shot, element: "ember" }, { species: "blob" }), "hop_shot", "a round Ember body cannot flip: it springs");
+  assert.equal(motionFor({ ...shot, element: "plain" }, { species: "floater" }), "lunge");
   assert.equal(motionFor(shot, { species: "blob" }), "hop_shot", "a round body springs up");
   assert.equal(motionFor(shot, { species: "floater" }), "drift_shot", "a floater swings back");
   assert.equal(motionFor({ kind: "cone" }, { species: "quad" }), "fan_sweep");
@@ -123,21 +135,21 @@ test("attacks of one shape differ by body plan and by element", () => {
   for (const el of ["tide", "ember", "spark", "dusk", "plain"]) assert.equal(motionFor({ kind: "area", form: "ring", element: el }), "whirl", el);
   // every motion can be reached, and each has a name to show the owner
   for (const id of Object.keys(MOTIONS)) { assert.ok(EVENT[id], id); made(id); assert.ok(MOTIONS[id].name && MOTIONS[id].on === EVENT[id][0].kind, id); }
-  assert.equal(Object.keys(MOTIONS).length, 18);
+  assert.equal(Object.keys(MOTIONS).length, 24);
   // the element's own touch changes how the body is held, never where it is: same shift, same lift, with or without
   for (const el of ["ember", "spark", "tide", "grove", "dusk", "stone", "plain"]) {
     for (const id of Object.keys(MOTIONS)) {
       const plain = poses(made(id)), tinted = poses({ ...made(id), el });
       assert.equal(tinted.length, plain.length, `${id}/${el}: as long`);
       for (let i = 0; i < plain.length; i++) {
-        assert.ok(tinted[i].dx === plain[i].dx && tinted[i].lift === plain[i].lift, `${id}/${el}: where it is`);
-        assert.ok(Math.abs(tinted[i].turn - plain[i].turn) <= 0.08 && Math.abs(tinted[i].sy / plain[i].sy - 1) <= (el === "stone" && plain[i].landed ? 0.15 : 0.05) && (tinted[i].alpha ?? 1) >= 0.7, `${id}/${el}: a touch, no more (Stone lands a little heavier)`);
+        assert.ok(tinted[i].dx === plain[i].dx && tinted[i].lift === plain[i].lift && (tinted[i].fwd || 0) === (plain[i].fwd || 0), `${id}/${el}: where it is`);
+        assert.ok(Math.abs(tinted[i].turn - plain[i].turn) <= 0.08 && Math.abs(tinted[i].sy / plain[i].sy - 1) <= (el === "stone" && plain[i].landed ? 0.15 : 0.05) && (tinted[i].alpha ?? 1) >= Math.min(0.7, plain[i].alpha ?? 1), `${id}/${el}: a touch, no more (Stone lands a little heavier)`);
       }
     }
   }
 });
 
-test("every motion starts at rest, ends at rest, and stays close to its spot", () => {
+test("every motion starts at rest, ends at rest, and never goes far from its spot", () => {
   const cases = Object.keys(MOTIONS).flatMap((id) => [[id, {}], [id, { winged: true }]]);
   cases.push(["cannon_roll", { rush: 0 }], ["cannon_roll", { rush: 0.39 }], ["streak", { rush: 0 }], ["streak", { rush: 0.5 }]);
   for (const [id, opts] of cases) {
@@ -145,20 +157,42 @@ test("every motion starts at rest, ends at rest, and stays close to its spot", (
     const ps = poses(m, opts);
     assert.ok(ps.length >= 9, `${id}: it moves (${ps.length} frames)`);
     const first = ps[0], last = ps[ps.length - 1];
-    if (id === "cannon_roll" || id === "streak" || id === "burst_up" || id === "touch_down") assert.ok(first.dx === 0 && first.lift === 0, `${id}: from its spot`);
-    else assert.ok(atRest(first) && first.sx === 1 && first.sy === 1, `${id}: from rest`);
-    assert.ok(Math.abs(last.dx) < 1.01 && Math.abs(last.lift) < 0.5 && Math.abs(Math.sin(last.turn)) < 0.06 && Math.cos(last.turn) > 0.99 && Math.abs(last.flip - 1) < 0.01, `${id}: back at rest (${JSON.stringify(last)})`);
-    assert.ok(Math.abs(last.sx - 1) < 0.04 && Math.abs(last.sy - 1) < 0.04 && !last.sink, `${id}: its own shape again`);
-    if (!["orb_gather", "orb_heave", "wind_up"].includes(id)) assert.equal(last.landed, true, `${id}: feet on the ground at the end`);
+    // (these begin part way: a roll already tucked, a burst still underground, a heave from where the gathering hung, a jolt already elsewhere)
+    if (["cannon_roll", "streak", "burst_up", "touch_down", "jolt_shot", "lunge"].includes(id)) assert.ok(first.dx === 0 && first.lift === 0, `${id}: from its spot`);
+    else if (id !== "orb_heave") assert.ok(atRest(first) && first.sx === 1 && first.sy === 1 && !first.fwd, `${id}: from rest`);
+    assert.ok(Math.abs(last.dx) < 1.01 && Math.abs(last.fwd || 0) < 1.5 && Math.abs(last.lift) < 1.5 && Math.abs(Math.sin(last.turn)) < 0.06 && Math.cos(last.turn) > 0.99 && Math.abs(last.flip - 1) < 0.01,
+      `${id}: back at rest on its spot (${JSON.stringify(last)})`);
+    assert.ok(Math.abs(last.sx - 1) < 0.04 && Math.abs(last.sy - 1) < 0.04 && !last.sink && (last.alpha ?? 1) > 0.95, `${id}: its own shape again`);
+    if (!["orb_gather", "wind_up"].includes(id)) assert.equal(last.landed, true, `${id}: feet on the ground at the end`);
     for (const p of ps) {
-      assert.ok(Math.abs(p.dx) <= MAX_SHIFT && p.lift >= 0 && p.lift <= MAX_LIFT, `${id}: within reach of its spot (${p.dx}, ${p.lift})`);
-      assert.ok(Math.abs(p.flip) >= 0.15 && p.sx >= 0.6 && p.sy >= 0.6 && p.sx <= 1.34 && p.sy <= 1.34, `${id}: never a sliver, never a balloon (${p.sx}, ${p.sy})`);
-      assert.ok((p.sink || 0) >= 0 && (p.sink || 0) <= DIG_DEEP);
+      assert.ok(Math.abs(p.dx) <= MAX_SHIFT && p.lift >= 0 && p.lift <= MAX_LIFT, `${id}: a wobble at most sideways, and no higher than a jump (${p.dx}, ${p.lift})`);
+      assert.ok(Math.abs(p.fwd || 0) <= FAR, `${id}: no further along its line than FAR (${p.fwd})`);
+      assert.ok(Math.abs(p.flip) >= 0.15 && p.sx >= 0.6 && p.sy >= 0.6 && p.sx <= 1.42 && p.sy <= 1.34, `${id}: never a sliver, never a balloon (${p.sx}, ${p.sy})`);
+      assert.ok((p.sink || 0) >= 0 && (p.sink || 0) <= DIG_DEEP && (p.alpha ?? 1) >= 0.5);
     }
     assert.equal(motionPose(m, m.t0 + 3, { dashing: false }), null, `${id}: over`);
     assert.ok(Math.abs(ps.length * DT - (id === "cannon_roll" || id === "streak" ? ps.length * DT : motionLength(m))) < 2 * DT, `${id}: as long as it says`);
+    // off its spot along its line for half a second at most
+    const away = ps.filter((p) => Math.abs(p.fwd || 0) > 14).length * DT;
+    assert.ok(away <= 0.62, `${id}: away from its spot for ${away.toFixed(2)} s`);
   }
   assert.deepEqual({ ...STILL }, { dx: 0, lift: 0, turn: 0, flip: 1, sx: 1, sy: 1, fly: false, landed: false });
+  assert.ok(FAR <= 40 && MAX_LIFT <= 46 && LUNGE_REACH <= 96, "the limits themselves");
+});
+
+test("at a glance: every everyday attack moves the body a long way, not a nudge", () => {
+  // how far the body travels in all (along its line, up and down, and turning), each well past what a still creature shows
+  const travel = (id, opts) => {
+    const ps = poses(made(id), opts);
+    return { reach: Math.max(...ps.map((p) => Math.max(Math.abs(p.fwd || 0), p.lift))), spins: ps.filter((p, i) => i > 0 && Math.sign(p.flip) !== Math.sign(ps[i - 1].flip)).length,
+             turn: Math.max(...ps.map((p) => Math.abs(p.turn))) };
+  };
+  for (const id of ["flip_shot", "whip_shot", "stomp_shot", "jolt_shot", "surf_shot", "fade_shot", "hop_shot", "drift_shot", "twirl_toss", "orb_heave", "recoil", "fan_sweep", "puff_sweep", "whirl", "ground_pound", "stomp_call"]) {
+    const t = travel(id);
+    assert.ok(t.reach >= 14, `${id}: it goes somewhere (${t.reach.toFixed(0)} px)`);
+    assert.ok(t.reach >= 22 || t.spins >= 2 || t.turn > 3, `${id}: far, or spinning, or head over heels (${JSON.stringify(t)})`);
+  }
+  for (const id of ["recoil", "fan_sweep", "whip_shot", "surf_shot", "fade_shot", "orb_heave", "puff_sweep"]) assert.ok(poses(made(id)).some((p) => Math.abs(p.fwd || 0) >= 24), `${id}: well off its spot along its line`);
 });
 
 test("a turn takes no longer: each motion is over with its own attack, well before the move is ready again", () => {
@@ -166,7 +200,7 @@ test("a turn takes no longer: each motion is over with its own attack, well befo
     const { m, ev } = motionOf(move);
     const lm = liveMove(moveById(move), { v2: true });
     const secs = poses(m).length * DT;
-    assert.ok(secs <= 1, `${move}: ${secs.toFixed(2)} s`);
+    assert.ok(secs <= 1.02, `${move}: ${secs.toFixed(2)} s`);
     assert.ok(secs < lm.cooldown / 2, `${move}: over long before it can be used again (${secs.toFixed(2)} of ${lm.cooldown} s)`);
     if (m.id === "stomp_call" || m.id === "sky_call" || m.id === "whirl") {
       assert.ok(ev.warn > 0.3 && Math.abs(m.warn - ev.warn) < 1e-9, "timed to the battle's own warning");
@@ -196,21 +230,21 @@ test("a turn takes no longer: each motion is over with its own attack, well befo
 test("the flip shot: up and back in an arc with one whole back flip; a winged creature leans on its wings instead", () => {
   const ps = poses(motionOf("cinder", 0.1, { bare: true }).m).filter((p) => !p.landed);
   const mid = ps[Math.floor(ps.length / 2)];
-  assert.ok(mid.lift > 14 && mid.dx < -7, "highest and furthest back half way");
+  assert.ok(mid.lift > 20 && mid.fwd < -12, "highest and furthest back half way");
   assert.ok(ps.every((p, i) => i === 0 || p.turn <= ps[i - 1].turn), "it only ever turns backward");
   assert.ok(Math.abs(mid.turn + Math.PI) < 0.2, "upside down half way");
   assert.ok(ps[ps.length - 1].turn < -TAU * 0.97, "a whole turn by the time it lands");
   assert.ok(ps.every((p) => p.fly), "in the air");
   const wing = poses(motionOf("cinder", 0.1, { bare: true }).m, { winged: true }).filter((p) => !p.landed);
-  assert.ok(wing.every((p) => Math.abs(p.turn) <= 0.3 + 1e-9), "no flip: a lean back");
-  assert.ok(wing[Math.floor(wing.length / 2)].lift > 16, "a little higher on its wings");
+  assert.ok(wing.every((p) => Math.abs(p.turn) <= 0.35 + 1e-9), "no flip: a lean back");
+  assert.ok(wing[Math.floor(wing.length / 2)].lift > 22, "a little higher on its wings");
 });
 
 test("the stomp call: up fast, a moment at the top, down on the ground as the strike lands", () => {
   const { m } = motionOf("rockslide");
   const ps = poses(m).filter((p) => !p.landed);
   const top = Math.max(...ps.map((p) => p.lift));
-  assert.ok(top > 20 && top <= 24, `it jumps (${top})`);
+  assert.ok(top > 28 && top <= 32, `it jumps (${top})`);
   const peak = ps.find((p) => p.lift === top);
   assert.ok(Math.abs(peak.u / m.warn - 0.5) < 0.1, "the top is in the middle");
   assert.ok(ps[Math.floor(ps.length * 0.25)].lift > top * 0.7, "up fast");
@@ -219,19 +253,25 @@ test("the stomp call: up fast, a moment at the top, down on the ground as the st
   assert.ok(landing.landed && landing.lift === 0 && landing.sy < 0.8 && landing.sx > 1.1, "squashed flat as it stamps down");
   // a strike that lands almost at once (a wound-up Meteor) gets a small hop, not a big jump
   const quick = startMotion({ kind: "area", form: "drop", warn: 0.15 }, 0);
-  assert.ok(Math.max(...poses(quick).map((p) => p.lift)) <= 9.01);
+  assert.ok(Math.max(...poses(quick).map((p) => p.lift)) <= 12.01);
 });
 
-test("the whirl: two whole spins like a top, faster and faster, facing as it began when the ring goes out", () => {
+test("the whirl: up off the ground in three spins like a top, faster and faster, and down as the ring goes out", () => {
   const { m } = motionOf("riptide", 0.1, { bare: true });
   const ps = poses(m).filter((p) => !p.landed);
   let crossings = 0;
   for (let i = 1; i < ps.length; i++) if (Math.sign(ps[i].flip) !== Math.sign(ps[i - 1].flip)) crossings++;
-  assert.equal(crossings, 4, "front, back, front, back, front");
+  assert.equal(crossings, 6, "front, back, three times over");
   const firstTurn = ps.findIndex((p, i) => i > 0 && p.flip > 0 && ps[i - 1].flip < 0);
-  assert.ok(firstTurn > ps.length * 0.55, "the second spin is quicker than the first");
-  assert.ok(ps.every((p) => p.turn === 0 && p.dx === 0 && !p.fly), "on its feet, on its spot");
-  assert.equal(motionPose(m, m.t0 + m.warn + 0.001).flip, 1);
+  assert.ok(firstTurn > ps.length * 0.4, "the later spins are quicker than the first");
+  assert.ok(ps.every((p) => p.turn === 0 && p.dx === 0 && !p.fwd), "over its own spot");
+  const top = Math.max(...ps.map((p) => p.lift));
+  assert.ok(top > 22 && top <= 26 && ps.findIndex((p) => p.lift === top) > ps.length * 0.6, `it rises as it spins (${top})`);
+  const down = motionPose(m, m.t0 + m.warn + 0.001);
+  assert.ok(down.flip === 1 && down.landed && down.thud > 0 && down.sy < 0.8, "down hard, facing as it began, as the ring goes out");
+  // a ring that goes out almost at once: one spin, a small rise
+  const quick = startMotion({ kind: "area", form: "ring", warn: 0.2 }, 0);
+  assert.ok(Math.max(...poses(quick).map((p) => p.lift)) <= 14.01);
 });
 
 test("the cannonball: it rolls forward for as long as it rushes, then finishes the turn on its feet", () => {
@@ -274,11 +314,15 @@ test("only the drawing moves: the battle's rules and numbers never see it, and t
   assert.match(ui, /const body = MD \? MD\.pose\(side, c, \{[^}]*\}\) : null;/, "nothing is drawn differently with the switches off");
   assert.match(ui, /const winged = !!MD && /);
   // every other use of the pose is behind `body`, which is null with the switches off
-  const uses = ui.split("\n").filter((l) => /\bbody\.(wx|wy|dx|lift|turn|flip|sx|sy|fly|alpha|sink|shade|face|own|hide|dig|ghosts)\b/.test(l));
+  const uses = ui.split("\n").filter((l) => /\bbody\.(wx|wy|bx|by|dx|lift|turn|flip|sx|sy|fly|alpha|sink|shade|face|own|hide|dig|ghosts)\b/.test(l));
   assert.ok(uses.length >= 6 && uses.every((l) => /if \(body\b|body && |body \? body\.|^\s+(ctx\.translate\(Math\.round\(body\.dx\)|if \(body\.)/.test(l)), uses.join("\n"));
   // today's attacks move only with "battle_motion" on (`looks`), and never with "reduce motion"
   assert.match(md, /if \(!looks\) return;\n(    (else )?if \(ev\.kind === [^\n]+\n)+    const m = calm\(\) \? null : startMotion\(/);
-  assert.match(md, /c\.fainted \|\| calm\(\) \? null : motionPose\(/);
+  assert.match(md, /const live = m\.index === index\(side\) && !c\.air && !c\.thrown && !c\.fainted && !calm\(\);/);
+  assert.match(md, /const pose = live \? motionPose\(/);
+  assert.match(ui, /if \(body && \(body\.bx \|\| body\.by\)\) ctx\.translate\(/, "the body alone leaves its spot: the line comes after the shadow is drawn");
+  const draw = ui.slice(ui.indexOf("const body = MD ? MD.pose("));
+  assert.ok(draw.indexOf("ctx.drawImage(shadow,") > 0 && draw.indexOf("ctx.drawImage(shadow,") < draw.indexOf("if (body && (body.bx || body.by))"), "its shadow stays where it can be hit");
   assert.match(md, /\|\| \(looks \? tripPose\(side, c, winged\) \|\| lookPose\(side, c, winged\) : null\)/);
   assert.match(md, /function tripPose\(side, c, winged\) \{\n    const trip = trips\[side\];\n    if \(calm\(\)\) return null;/, "no dive or dig with reduce motion");
   assert.match(md, /function ground\(v\) \{\n    if \(!looks \|\| !ctx\) return;/);
@@ -290,28 +334,40 @@ test("only the drawing moves: the battle's rules and numbers never see it, and t
 
 // ---------- the other kinds of attack ----------
 
-test("the recoil skid: braced into the beam, kicked back as it fires, held there shuddering, then a step forward", () => {
+test("the recoil skid: rears up as the beam gathers, down braced as it fires, driven back along the ground with dust at its heels", () => {
   const { m, ev } = motionOf("focus_beam", 0.1, { bare: true });
   const w = ev.warn;
-  const brace = motionPose(m, m.t0 + w * 0.9), fired = motionPose(m, m.t0 + w + 0.1), held = motionPose(m, m.t0 + w + BEAM_HOLD_S * 0.8);
-  assert.ok(brace.dx > 1 && brace.turn > 0.05 && brace.sy < 1, "leaning into it");
-  assert.ok(fired.dx <= -8 && fired.turn < -0.1, `thrown back (${fired.dx})`);
-  assert.ok(held.dx < -7, "held back for as long as the beam lasts");
-  const shudder = new Set(poses(m).filter((p) => p.u > w + 0.12 && p.u < w + BEAM_HOLD_S).map((p) => p.dx));
+  assert.deepEqual(m.dir, { x: 1, y: 0 }, "it knows its beam's line");
+  const up = motionPose(m, m.t0 + w * 0.5), fired = motionPose(m, m.t0 + w + 0.14), held = motionPose(m, m.t0 + w + BEAM_HOLD_S * 0.8);
+  assert.ok(up.lift > 15 && up.turn < -0.3, "reared up, off the ground, while it gathers");
+  assert.ok(motionPose(m, m.t0 + w - 0.005).lift < 1.5, "down exactly as it fires");
+  assert.ok(fired.fwd <= -24 && fired.turn < -0.2 && fired.lift === 0, `driven back (${fired.fwd})`);
+  assert.ok(held.fwd <= -24 && held.puff === 3, "held back for as long as the beam lasts, three puffs of dust behind it");
+  const puffs = poses(m).filter((p) => p.puff).map((p) => p.puff);
+  assert.deepEqual([...new Set(puffs)], [1, 2, 3], "one after another as it skids");
+  const shudder = new Set(poses(m).filter((p) => p.u > w + 0.14 && p.u < w + BEAM_HOLD_S).map((p) => p.dx));
   assert.equal(shudder.size, 2, "one pixel back and forth, no more");
+  assert.ok(motionPose(m, m.t0 + w + 0.02).push > 6 && motionPose(m, m.t0 + w + 0.02).thud <= 0.05, "the view leans a little along the beam; a small tremble, no more");
   const wing = motionPose(m, m.t0 + w + 0.2, { winged: true });
-  assert.ok(wing.fly && wing.lift > 4, "a winged creature is blown back in the air");
+  assert.ok(wing.fly && wing.lift > 4 && !wing.puff, "a winged creature is blown back in the air: no dust");
+  // a beam that fires almost at once (Thunderhead's, after its long wind-up): no time to rear up, the skid all the same
+  const quick = startMotion({ kind: "beam", warn: 0.05, dir: { x: 0, y: 1 } }, 0);
+  assert.ok(Math.max(...poses(quick).filter((p) => p.u < 0.05).map((p) => p.lift)) < 4 && poses(quick).some((p) => p.fwd <= -24));
 });
 
-test("the fan sweep winds back and swings through; a floater puffs up and goes flat instead", () => {
+test("the fan sweep winds back and is thrown forward through the cone in a spin; a floater puffs up and shoots forward flat", () => {
   const { m, ev } = motionOf("wildfire", 0.1, { bare: true });
-  const back = motionPose(m, m.t0 + ev.warn - 0.01), through = motionPose(m, m.t0 + ev.warn + 0.19);
-  assert.ok(back.turn < -0.35 && back.dx < -4, "wound back like a spring");
-  assert.ok(through.turn > 0.5 && through.dx > 8, "swung right through");
+  const back = motionPose(m, m.t0 + ev.warn - 0.01), mid = motionPose(m, m.t0 + ev.warn + SWING_S / 2), through = motionPose(m, m.t0 + ev.warn + SWING_S - 0.005);
+  assert.ok(back.turn < -0.55 && back.fwd < -13, "wound back like a spring");
+  assert.ok(mid.flip < 0 && mid.trail === 3 && mid.fwd > 0, "half way through: its back to us, afterimages behind");
+  assert.ok(through.fwd > 28 && through.flip > 0.9, "thrown right through, facing forward again");
+  assert.ok(poses(m, { winged: true }).every((p) => p.flip === 1), "a winged creature swoops through without the spin");
   const puff = made("puff_sweep");
-  const full = motionPose(puff, puff.t0 + puff.warn - 0.01), flat = motionPose(puff, puff.t0 + puff.warn + 0.01);
-  assert.ok(full.sx > 1.15 && full.sy > 1.1 && full.turn === 0, "swollen");
-  assert.ok(flat.sx > 1.25 && flat.sy < 0.8, "flat and wide as it lets go");
+  const full = motionPose(puff, puff.t0 + puff.warn - 0.01), flat = motionPose(puff, puff.t0 + puff.warn + 0.07);
+  assert.ok(full.sx > 1.25 && full.sy > 1.2 && full.turn === 0 && full.fwd < -6, "swollen, drawn back");
+  assert.ok(flat.sx > 1.3 && flat.sy < 0.8 && flat.fwd > 22, "shot forward flat and wide");
+  const ps = poses(puff);
+  for (let i = 1; i < ps.length; i++) assert.ok(Math.abs(ps[i].sx - ps[i - 1].sx) < 0.2 && Math.abs(ps[i].fwd - ps[i - 1].fwd) < 16, "no jump from one frame to the next");
 });
 
 test("the streak: stretched low with afterimages for as long as it rushes, then a skid leaning back", () => {
@@ -329,22 +385,26 @@ test("the smaller ones: a twirl, a hop, a drift, an orb gathered and heaved, a c
   const twirl = poses(made("twirl_toss")).filter((p) => !p.landed);
   let crossings = 0;
   for (let i = 1; i < twirl.length; i++) if (Math.sign(twirl[i].flip) !== Math.sign(twirl[i - 1].flip)) crossings++;
-  assert.equal(crossings, 2, "one whole spin");
+  assert.equal(crossings, 4, "two whole spins");
+  assert.ok(Math.max(...twirl.map((p) => p.lift)) > 20, "well off the ground");
   assert.ok(poses(made("twirl_toss"), { winged: true }).every((p) => p.flip === 1), "a winged creature banks instead");
   const hop = poses(made("hop_shot"));
   assert.ok(hop[4].sy < 0.85 && hop[4].lift === 0, "squashed down first");
-  assert.ok(Math.max(...hop.map((p) => p.lift)) > 12 && hop.every((p) => p.turn === 0), "then straight up, never turning over");
+  assert.ok(Math.max(...hop.map((p) => p.lift)) > 22 && hop.every((p) => p.turn === 0), "then straight up, never turning over");
   const drift = poses(made("drift_shot"));
-  assert.ok(drift.every((p) => Math.abs(p.turn) <= 0.25 + 1e-9) && Math.min(...drift.map((p) => p.dx)) < -7, "back and up, level");
+  assert.ok(drift.every((p) => Math.abs(p.turn) <= 0.25 + 1e-9) && Math.min(...drift.map((p) => p.fwd || 0)) < -22, "back and up, level");
   const gather = made("orb_gather"), heave = made("orb_heave");
   const g = motionPose(gather, gather.t0 + gather.warn - 0.01);
-  assert.ok(g.turn < -0.15 && g.sy > 1.05, "leaning back, taller, as the orb grows");
-  assert.ok(Math.max(...poses(heave).map((p) => p.dx)) > 8, "a shove forward");
+  assert.ok(g.turn < -0.25 && g.sy > 1.1 && g.lift > 11, "off the ground, leaning back, taller, as the orb grows");
+  const hs = poses(heave);
+  assert.ok(Math.abs(hs[0].lift - g.lift) < 1 && Math.abs(hs[0].turn - g.turn) < 0.05 && Math.abs(hs[0].fwd - g.fwd) < 1, "the heave begins where the gathering hung");
+  assert.ok(Math.max(...hs.map((p) => p.fwd)) > 24 && Math.max(...hs.map((p) => p.turn)) > 0.4, "thrown with its whole body");
   const call = made("sky_call"), reach = motionPose(call, call.t0 + call.warn * 0.9), down = motionPose(call, call.t0 + call.warn + 0.001);
   assert.ok(reach.sy > 1.15 && reach.lift <= 9 && down.landed && down.sy < 0.85, "up on its toes, then flat");
   const pound = made("ground_pound");
   const crouch = motionPose(pound, pound.t0 + pound.warn * 0.15), land = motionPose(pound, pound.t0 + pound.warn + 0.001);
-  assert.ok(crouch.sy < 0.9 && crouch.lift === 0 && Math.max(...poses(pound).map((p) => p.lift)) > 18 && land.sy < 0.72, "a crouch, a jump, its whole weight down");
+  assert.ok(crouch.sy < 0.9 && crouch.lift === 0 && Math.max(...poses(pound).map((p) => p.lift)) > 34 && land.sy < 0.72 && land.thud >= 0.12, "a crouch, a high jump, its whole weight down");
+  assert.ok(poses(pound).some((p) => Math.abs(p.turn - Math.PI) < 0.5) && poses(pound, { winged: true }).every((p) => p.turn === 0), "head over heels on the way (a winged creature keeps level)");
   const wind = made("wind_up");
   const lows = poses(wind).filter((p) => p.u < wind.warn).map((p) => p.sy);
   assert.ok(lows.every((sy, i) => i === 0 || sy <= lows[i - 1]) && lows[lows.length - 1] < 0.88, "lower and lower");
@@ -515,4 +575,123 @@ test("a creature's body plan reaches the motion: a round body hops, a floater dr
     assert.equal(motionFor({ kind: "projectile", form: "shot" }, { species }), id);
     assert.ok(p && p.dx === want.dx && p.lift === want.lift && p.sy === want.sy, species);
   }
+});
+
+// ---------- the starters' own bolts ----------
+
+test("the lunge (Tackle): out with its own blow as far as LUNGE_REACH, a faint copy left on its spot, and a spring back", () => {
+  const run = (hitAt, { speed = 257.4, face = { x: 1, y: 0 } } = {}) => {
+    const m = made("lunge"), at = { x: 100, y: 200 }, out = [];
+    for (let u = 0; u < 2; u += DT) {
+      const far = 8 + speed * u, shot = far < hitAt ? { x: at.x + face.x * far, y: at.y + face.y * far } : null; // (the bolt is gone once it lands)
+      const p = motionPose(m, m.t0 + u, { shot, at });
+      if (!p) break;
+      out.push({ u, ...p, far: p.off ? Math.hypot(p.off.x, p.off.y) : 0 });
+    }
+    return out;
+  };
+  // the other creature within reach: the body really crosses to it and comes back
+  const near = run(64);
+  const top = Math.max(...near.map((p) => p.far));
+  assert.ok(top > 58 && top <= 64, `as far as the blow went (${top.toFixed(0)} px)`);
+  const outward = near.filter((p) => p.trail === 3);
+  assert.ok(outward.every((p, i) => i === 0 || p.far >= outward[i - 1].far) && outward.every((p) => p.off.y === 0 && p.sx > 1.1), "straight out, stretched, afterimages behind");
+  assert.ok(near.filter((p) => p.far > AWAY).every((p) => p.mark === true), "a copy of it stays on its spot for as long as it is away");
+  const last = near[near.length - 1];
+  assert.ok(last.landed && !last.off, "back on its spot");
+  assert.ok(near.length * DT <= 64 / 257.4 + LUNGE_BACK_S + SETTLE_S + 3 * DT, "there and back in under half a second");
+  // further away: it goes as far as LUNGE_REACH with its blow, which flies on alone
+  const far = run(200);
+  assert.ok(Math.max(...far.map((p) => p.far)) <= LUNGE_REACH && Math.max(...far.map((p) => p.far)) > LUNGE_REACH - 14, "no further than its reach");
+  assert.ok(far.length * DT <= LUNGE_OUT_S + LUNGE_BACK_S + SETTLE_S + 3 * DT && far.length * DT < 0.7, `back within its own moment (${(far.length * DT).toFixed(2)} s)`);
+  assert.ok(far.filter((p) => p.far > AWAY).length * DT <= 0.5, "away from its spot for half a second at most");
+  // any direction, and a slow blow (a heavy one) is not waited for
+  assert.ok(run(64, { face: { x: 0, y: -1 } }).some((p) => p.off && p.off.y < -50 && Math.abs(p.off.x) < 1e-9), "up the screen as well as across");
+  assert.ok(run(300, { speed: 60 }).length * DT <= LUNGE_OUT_S + LUNGE_BACK_S + SETTLE_S + 3 * DT);
+  // quick enough for the quickest of them (Quick Jab can be used again after 1.4 s)
+  assert.ok(LUNGE_OUT_S + LUNGE_BACK_S + SETTLE_S < liveMove(moveById("quick_jab"), { v2: true }).cooldown / 2);
+  // nothing known of its blow: no lunge, a small spring in place
+  assert.ok(poses(made("lunge")).every((p) => !p.off || (p.off.x === 0 && p.off.y === 0)));
+});
+
+test("each element's bolt has a way of its own", () => {
+  const whip = poses(made("whip_shot"));
+  const lash = whip.findIndex((p) => p.fwd >= 34), backPast = whip.findIndex((p) => p.fwd <= -10);
+  assert.ok(lash > 0 && lash * DT < 0.1 && backPast > lash && whip[lash].turn > 0.45, "Grove: lashed forward in an instant, nose down, then back past its spot");
+  assert.ok(Math.abs(motionLength(made("whip_shot")) - (BOLT_S + SETTLE_S)) < 1e-9);
+  const stomp = poses(made("stomp_shot"));
+  assert.ok(Math.max(...stomp.map((p) => p.lift)) > 24 && stomp.every((p) => !p.fwd) && stomp.find((p) => p.landed).thud > 0 && stomp.find((p) => p.landed).sy < 0.72, "Stone: straight up, and down hard");
+  const jolt = poses(made("jolt_shot")).filter((p) => !p.landed);
+  const places = [...new Set(jolt.map((p) => p.fwd))];
+  assert.ok(places.length === 6 && places[0] < -20 && places.some((x) => x > 20) && jolt.every((p) => p.trail === 3 && p.turn === 0), "Spark: six places along its line, afterimages between");
+  const surf = poses(made("surf_shot"));
+  const peak = surf.reduce((a, b) => (b.lift > a.lift ? b : a));
+  assert.ok(peak.lift > 22 && peak.fwd > 8 && surf.find((p) => p.landed).sy < 0.76 && surf.find((p) => p.landed).fwd > 20 && surf.some((p) => p.puff === 2), "Tide: a leap forward, flat on its belly, a slide back");
+  const fade = poses(made("fade_shot"));
+  const deep = fade.reduce((a, b) => (b.fwd < a.fwd ? b : a));
+  assert.ok(deep.fwd < -26 && deep.alpha < 0.55 && deep.alpha >= 0.5 && fade.every((p) => p.lift === 0 && p.turn === 0), "Dusk: back along its line as a shadow of itself, never off the ground");
+  // the creature's real bolts start them, with the line each was fired along
+  for (const [move, id] of [["vine", "whip_shot"], ["pebble", "stomp_shot"], ["zap", "jolt_shot"], ["splash", "surf_shot"], ["shade", "fade_shot"], ["tackle", "lunge"]]) {
+    const { m, ev } = motionOf(move);
+    assert.equal(m.id, id);
+    assert.ok(m.dir && Math.abs(Math.hypot(m.dir.x, m.dir.y) - 1) < 1e-6 && m.shot === ev.id, `${move}: its line and its bolt`);
+  }
+});
+
+test("the drawing helper: the body alone leaves its spot, a copy stays there, the view leans, and a hit brings it home", () => {
+  const made3 = ({ fx = [], calm = false } = {}) => {
+    const state = { time: 0 }, played = [], shakes = [];
+    const md = motionDrawer({ looks: true, calm: () => calm, time: () => state.time, index: () => 0, species: () => "quad", fx: () => fx,
+      play: (kind, el, x, y) => played.push({ kind, x, y }), shakeBy: (k) => shakes.push(k) });
+    return { md, state, played, shakes, fx };
+  };
+  const c = { side: "me", x: 100, y: 200, face: 1 };
+  // a beam fired straight down the screen: the skid is straight up it, whatever way the creature faces
+  let { md, state, played, shakes } = made3();
+  md.on({ kind: "beam", side: "me", warn: 0.3, dir: { x: 0, y: 1 }, element: "plain" });
+  state.time = 0.32;
+  md.pose("me", c, { winged: false, face: 1 });
+  assert.ok(md.eye(c).y > 200 && md.eye(c).y <= 208 && md.eye(c).x === 100, "the view leans a little along the beam as it fires");
+  state.time = 0.5;
+  let p = md.pose("me", c, { winged: false, face: 1 });
+  assert.ok(p.bx === 0 && p.by <= -24 && p.wx === 0 && p.wy === 0, "back along the beam's own line; the drawing's anchor, and so its shadow, stays");
+  assert.ok(p.ghosts[0].x === 100 && p.ghosts[0].y === 200 && p.ghosts[0].alpha === HOME_ALPHA && p.ghosts[0].lift === 0, "a faint copy on its spot while it is away");
+  assert.ok(played.some((d) => d.kind === "dust" && d.y < 190), "dust where its heels are, not where its shadow is");
+  assert.ok(shakes.length === 1 && shakes[0] <= 0.05);
+  const other = { ...c, side: "foe" };
+  assert.equal(md.eye(other), other, "(only after the creature it belongs to)");
+  // hit while away: on its spot at once
+  state.time = 0.5;
+  md.pose("me", c, { winged: false, face: 1 });
+  md.on({ kind: "hit", side: "foe", target: "me", x: 100, y: 200 });
+  assert.equal(md.pose("me", c, { winged: false, face: 1 }), null, "what is hit is what is seen");
+  assert.equal(md.eye(c), c);
+  // hit while only hopping in place: the motion goes on
+  ({ md, state } = made3());
+  md.on({ kind: "projectile", side: "me", form: "shot", element: "stone", id: 3, x: 108, y: 200, dir: { x: 1, y: 0 } });
+  state.time = 0.1;
+  assert.ok(md.pose("me", c, { winged: false, face: 1 }).lift > 10);
+  md.on({ kind: "hit", side: "foe", target: "me", x: 100, y: 200 });
+  assert.ok(md.pose("me", c, { winged: false, face: 1 }));
+  // a lunge reads its own bolt from the battle's effects
+  const fx = [{ kind: "projectile", id: 9, side: "foe", x: 400, y: 200 }, { kind: "projectile", id: 9, side: "me", x: 160, y: 200 }];
+  ({ md, state } = made3({ fx }));
+  md.on({ kind: "projectile", side: "me", form: "shot", element: "plain", id: 9, x: 108, y: 200, dir: { x: 1, y: 0 } });
+  state.time = 0.2;
+  p = md.pose("me", c, { winged: false, face: 1 });
+  assert.ok(p.bx === 60 && p.by === 0 && p.ghosts.some((g) => g.x === 100 && g.alpha === HOME_ALPHA), "where its own blow is (not the other side's with the same number)");
+  assert.ok(md.eye(c).x > 110 && md.eye(c).x < 130, "the view goes a little of the way with it");
+  fx.length = 0; // (the blow has landed)
+  state.time = 0.25;
+  md.pose("me", c, { winged: false, face: 1 });
+  state.time = 0.3;
+  p = md.pose("me", c, { winged: false, face: 1 });
+  assert.ok(p.bx < 60 && p.bx > 0 && p.lift > 0, "springing back");
+  state.time = 0.6;
+  assert.equal(md.pose("me", c, { winged: false, face: 1 }), null);
+  // reduce motion: none of it
+  ({ md, state } = made3({ fx: [{ kind: "projectile", id: 9, side: "me", x: 160, y: 200 }], calm: true }));
+  md.on({ kind: "projectile", side: "me", form: "shot", element: "plain", id: 9, x: 108, y: 200, dir: { x: 1, y: 0 } });
+  assert.equal(md.pose("me", c, { winged: false, face: 1 }), null);
+  assert.equal(md.eye(c), c);
 });

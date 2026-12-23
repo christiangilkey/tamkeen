@@ -263,7 +263,7 @@ test("the screen's helper: afterimages trail the body, the view keeps to the mid
   assert.equal(md.eye(still), still);
   const blinking = { x: 100, y: 200, air: { blink: true, t: 0.2, to: { x: 260, y: 180 } } };
   assert.deepEqual(md.eye(blinking), { x: 180, y: 190 }, "a blink: half way between where it goes and where it comes out, both in sight");
-  assert.deepEqual(Object.keys(REST).sort(), ["alpha", "dig", "dx", "face", "flip", "fly", "hide", "landed", "lift", "mark", "own", "shade", "sink", "spot", "sx", "sy", "trail", "turn", "wx", "wy"]);
+  assert.deepEqual(Object.keys(REST).sort(), ["alpha", "bx", "by", "dig", "dx", "face", "flip", "fly", "hide", "landed", "lift", "mark", "own", "shade", "sink", "spot", "sx", "sy", "trail", "turn", "wx", "wy"]);
   const ui = src("livebattle-ui.js");
   assert.match(ui, /const NEWMOVES = feature\("battle_moves_new"\);/);
   assert.match(ui, /const MD = MOTION \|\| NEWMOVES \? motionDrawer\(\{ looks: MOTION, /);

@@ -528,7 +528,7 @@ export function runLiveBattle(setup, vocab) {
   // only its drawing, started by the battle's own events and read off the battle's own picture, on the battle's clock.
   const MD = MOTION || NEWMOVES ? motionDrawer({ looks: MOTION, play, calm, shakeBy: (k) => { shake = Math.max(shake, k); }, time: () => v.time, index: (side) => v.index[side],
     species: (side) => { const f = team(side)[v.index[side]]; return f ? f.species || (f.look && f.look.species) || null : null; },
-    ctx, surface: rainSurface, sky: (y) => (y - drawn.y) / BODY() + 12 }) : null; // (feet just past the top of the view: the whole body is out of sight)
+    ctx, surface: rainSurface, fx: () => v.fx, sky: (y) => (y - drawn.y) / BODY() + 12 }) : null; // (feet just past the top of the view: the whole body is out of sight)
   /** One drawing of a creature's body where it just was (an afterimage), or where it is about to be. */
   function stamp(img, look, g, now) {
     ctx.save();
@@ -1813,6 +1813,7 @@ export function runLiveBattle(setup, vocab) {
       const sw = Math.round(shadow.width * (body ? body.shade : 1)), sh = Math.round(shadow.height * (body ? body.shade : 1));
       ctx.drawImage(shadow, -Math.round(sw / 2), -Math.floor(sh / 2), sw, sh);
     }
+    if (body && (body.bx || body.by)) ctx.translate(Math.round(body.bx / k), Math.round(body.by / k)); // (off its spot for a moment as it attacks: its shadow stays, which is where it can be hit)
     if (lift) ctx.translate(0, -Math.round(lift));
     if (spin) { ctx.translate(0, -BODY_UP); ctx.rotate(spin); ctx.translate(0, BODY_UP); }
     if (body && body.sink > 0) { ctx.beginPath(); ctx.rect(-FRAME, -FRAME * 2, FRAME * 2, FRAME * 2); ctx.clip(); ctx.translate(0, Math.round(body.sink)); } // (sunk into the ground: cut off at the ground line)
