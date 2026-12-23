@@ -16,6 +16,8 @@
 //        [--focus]   (prototype pve_focus: the focus shield while a move's card is open)
 //        [--think 2] (seconds the player takes over each move's card; 0, the default: answered at once)
 //        [--roles]   (prototype adv_foe_roles: far attackers and close-up attackers)
+//        [--jump] [--dodge 0.7]  (prototype adv_jump: the jump, its items and test spots; --dodge: the share of a
+//                    foe's low attacks the player jumps over, 0 = never jumps; jumper.mjs)
 //
 // Prints: share of runs that reach the Archive and that beat the Word Collector, where runs end, items by the end, how
 // much the items multiply damage and health by then, real cards per run, and minutes of play.
@@ -27,6 +29,7 @@ import * as A from "../../web/js/game/adventure.js";
 import { AREAS as AREA_ROWS, AREA_IDS } from "../../web/js/game/advareas.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
+import { jumper } from "./jumper.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name, dflt = null) => { const i = args.indexOf(name); if (i < 0) return dflt; const v = args[i + 1]; args.splice(i, 2); return v; };
@@ -40,6 +43,9 @@ const FINDS = bool("--finds"); // (prototype "adv_finds": every item can be foun
 const STATUS = bool("--status"); // (prototype "adv_status": Full stop and Jumbled letters in the pools)
 const FOCUS = bool("--focus"); // (prototype "pve_focus")
 const ROLES = bool("--roles"); // (prototype "adv_foe_roles": far attackers and close-up attackers)
+const DODGE = flag("--dodge", null); // (prototype "adv_jump" on, and the share of low attacks the player jumps: 0 never, 0.7 most; jumper.mjs)
+const JUMP = bool("--jump") || DODGE != null;
+IT.forceProto("adv_jump", JUMP);
 const THINK = Number(flag("--think", "0")) || 0;
 IT.forceProto("adv_status", STATUS);
 const BREAK = bool("--break"); // (prototype "breakable_props": attacks break rocks and trees and fly on)
@@ -75,8 +81,9 @@ function answerSeal(a, clock, events) {
 function playArea(team, run, clock, stats) {
   const seed = A.areaSeed(run), rand = rng(seed);
   const explore = run.area === "archive" ? 60 : EXPLORE;
-  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES });
+  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP });
   const r = rng(seed * 7 + 1);
+  const hops = jumper(Number(DODGE) || 0, rng(seed * 11 + 5));
   let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9;
   const steps = Math.round(MAX_AREA_S / DT);
   for (let i = 0; i < steps && !a.over; i++) {
@@ -123,9 +130,10 @@ function playArea(team, run, clock, stats) {
     if (a.inst.quiz && a.inst.quiz.total - a.inst.quiz.timeLeft >= THINK - 1e-9) AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4);
     if (a.inst.aiming) AB.fire(a);
     if (a.ist && a.ist.relic && IT.relicWait(a.ist, a.inst.time) === 0 && m.hp < m.max * 0.4 && AB.useRelic) AB.useRelic(a);
-    const was = !m.fainted && wedged(a, m);
+    const was = !m.fainted && !a.jump && wedged(a, m); // (in the air it is over the fence or the rock it passes, not wedged in it)
+    hops.tick(a, (x) => AB.input(x, { jump: true }));
     for (const e of AB.step(a, DT)) note(e, stats);
-    if (!was && !m.fainted && wedged(a, m)) stats.wedged = (stats.wedged || 0) + 1;
+    if (!was && !m.fainted && !a.jump && wedged(a, m)) stats.wedged = (stats.wedged || 0) + 1;
   }
   A.areaDone(run, AB.result(a)); // (items, letters, relic, cards, foes, the clock; health: each gets back a quarter)
   return { won: !!a.won, timedOut: !a.over, a };
@@ -166,7 +174,7 @@ const runs = ONLY !== "" ? [playRun(Number(ONLY))] : Array.from({ length: RUNS }
 const avg = (f) => runs.reduce((s, r) => s + f(r), 0) / runs.length;
 const pct = (x) => `${Math.round(x * 100)}%`;
 const ends = Array.from({ length: TIERS + 2 }, (_, n) => runs.filter((r) => r.endedAt === n).length);
-console.log(`Adventure run sim: ${RUNS} runs, tiers 1-${TIERS} then the Archive, level ${LEVEL}, explore ${EXPLORE} s, right ${RIGHT}${NO_ITEMS ? ", NO ITEMS" : ""}${SETS ? `, set ${SETS}` : ""}`);
+console.log(`Adventure run sim: ${RUNS} runs, tiers 1-${TIERS} then the Archive, level ${LEVEL}, explore ${EXPLORE} s, right ${RIGHT}${JUMP ? `, prototype adv_jump ON, jumps ${Number(DODGE) || 0} of the low attacks` : ""}${NO_ITEMS ? ", NO ITEMS" : ""}${SETS ? `, set ${SETS}` : ""}`);
 console.log(JSON.stringify({
   "reach the Archive": pct(avg((r) => (r.reached ? 1 : 0))),
   "beat the Word Collector": pct(avg((r) => (r.won ? 1 : 0))),

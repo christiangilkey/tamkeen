@@ -175,6 +175,27 @@ export const foeMove = (id) => BY_ID.get(id) || FOE_MOVES.find((x) => x.id === i
 export const isFoeMove = (id) => !!foeMove(id);
 export const FOE_MOVE_IDS = FOE_MOVES.map((m) => m.id);
 /** The zone shapes a foe move may use (advbattle.js attack() draws each). */
+// ---------- how high an attack comes (prototype adv_jump; the owner, 2026-12-23: "a jump should dodge an attack if the
+// attack is on the same level; if the attack is higher and on the same level as the creature then it doesn't dodge") ----------
+// Every attack is LOW or HIGH. A LOW attack runs along the ground the creature jumped from (a bite or swipe in front, a
+// roll, a line or a row racing along the ground, a ring rolling out, a sweep, a cone washing over the floor): a creature
+// in the air is over it. A HIGH attack is up where the jumping creature is (something that falls, is lobbed or thrown
+// onto its spot, a ball that floats after it, a flier's peck or dive, a blast of sound or wind, a hall filling up): a
+// jump does not dodge it. The rule goes by the shape, so it can be read on the screen; the few that differ from their
+// shape are named here.
+const HIGH_BY_NAME = new Set(["gull_peck", "gull_dive", "rook_peck", "bat_bite", "wing_clip", "shriek", "wing_buffet", "roof_fall", "shard_spray", "alarm_cone", "smoke_breath"]);
+const LOW_BY_NAME = new Set(["double_slash"]);
+const LOW_SHAPES = new Set(["line", "row", "ring", "sweep", "cone", "cross", "bands", "spiral"]);
+/** Whether a move's attack comes in high (`zone`: its shape, the move's own unless a shorter one is given). */
+export function attackHigh(mv, zone = mv && mv.zone) {
+  if (!mv || !zone) return true;
+  if (HIGH_BY_NAME.has(mv.id)) return true;
+  if (LOW_BY_NAME.has(mv.id)) return false;
+  if (LOW_SHAPES.has(zone.kind)) return false;
+  if (zone.kind === "circle") return !(zone.at === "front" || zone.at === "self"); // (in front of it or round it: on the ground; on the creature's spot: from above)
+  return true; // (circles, an orb, the one safe spot, and any shape not named: not dodged by a jump)
+}
+
 export const FOE_ZONE_KINDS = ["circle", "circles", "line", "cone", "ring", "row", "orb", "safe"];
 
 // ---------- small helpers (no screen code; a foe's own scratch state lives on it, as f.adv) ----------
