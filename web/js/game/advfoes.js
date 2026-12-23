@@ -253,3 +253,99 @@ function wireTraits() {
   }
 }
 wireTraits();
+
+// ---------- far attackers and close-up attackers (prototype "adv_foe_roles") ----------
+// The owner, 2026-12-23: "most enemies have sort of the same attack distance ... some enemies that attack you from like a
+// longer distance, and they tend to have low health ... other enemies that come closer ... they can only attack while
+// they're close by and in a small area ... and they tend to have slightly more health. So maybe like 3 attacks for the
+// ones that are closer, and like 1 attack for the ones that are farther away, generally speaking, at like the beginning
+// of a run."
+//
+// As the game is today (tools/game_sim/adventure-roles-sim.mjs, at the start of a run): every small foe falls to one
+// attack, and 24 of the 35 kinds begin their attacks from 110-150 px away, hog and wisp alike (a chasing foe stops at
+// 85% of its `reach`, and most reaches are 120-220). With the prototype on, each kind has a band:
+//   far    it keeps `keep` px off and shoots from `reach` (160 px at most for one that walks: on an upright phone the
+//          picture is 360 px wide, so it is on the screen when it aims). About 1 attack to fall; a big one about 2.
+//   close  it walks (leaps, rolls) right up, `reach` 40-90 px, and strikes a small area by itself. About 3 attacks to
+//          fall; a big one about 4; one of a pack, 1 each.
+// `hits` is the band's measure, in the player's ordinary attacks at the start of a run: its health is worked out from
+// it and its defence (hpFor; ROLE_HIT is one such attack, as health x defence), so the fog's scaling and the items keep
+// the shape later in a run. `zones` shortens a move's shape for a close-up foe (a Thornhog's roll is a short charge);
+// `atk` and `letters` are what the simulations settled (ROLE_TUNE's notes). A foe's attacks, warnings and the way out
+// of each are unchanged. The engine keeps far attackers from piling up: FAR.atOnce of them aim at a time, FAR.gap s
+// apart (advbattle.js farHeld). Parts (a split seal's halves, a planted banner, the Collector's jars) are unchanged.
+export const ROLE_HIT = 1250;
+export const FAR = { reach: 160, keep: 110, atOnce: 2, gap: 0.6 };
+export const hpFor = (hits, def) => Math.round(((hits - 0.45) * ROLE_HIT) / def);
+const far = (hits = 1, o = {}) => ({ band: "far", hits, reach: FAR.reach, keep: FAR.keep, ...o });
+/** A close-up foe that takes 2 attacks or more stays in the creature's face three times as long as today, so each of its
+ * blows is softer (CLOSE.atk), it leaves more letters (CLOSE.letters) and it costs the foe director more, so it comes a
+ * little less often (CLOSE.cost for each attack past the first). Settled by the sims, with CROWD below, so that a quick
+ * player and a slow one (60% right, 2.5 s a card) both lose a run in the first area about as often as today. */
+export const CLOSE = { atk: 0.5, letters: 1.6, cost: 0.3 };
+/** With foes that take three attacks, fewer are awake at once (8 today, advbattle.js MAX_FOES): the director stops here. */
+export const CROWD = { awake: 6 };
+const close = (hits = 3, o = {}) => ({ band: "close", hits, reach: 56, keep: 0, ...(hits >= 2 ? { atk: CLOSE.atk, lettersK: CLOSE.letters, costK: 1 + CLOSE.cost * (hits - 1) } : {}), ...o });
+export const ROLE_TUNE = {
+  // the Collector's makings
+  inkling: close(3, { reach: 46 }),
+  page_wisp: far(1),
+  jar_keeper: far(2, { reach: 180, keep: 100 }),
+  hush_moth: far(1),
+  wax_seal: close(1, { reach: 60, hp: 70 }), // (its toughness is its splitting: 2 small seals, then 4 drips)
+  quill_knight: close(4, { reach: 70 }),
+  // Lantern bay shore
+  lampshell: far(1),
+  tide_jelly: close(3),
+  fog_gull: far(1),
+  // Willow falls
+  thornhog: close(3, { reach: 60, zones: { thorn_roll: { len: 96 } } }),
+  puffcap: far(1, { reach: 150, keep: 100 }),
+  lily_leaper: close(3, { reach: 90 }),
+  // Ember springs
+  cinder_newt: far(1),
+  ember_tick: close(2, { reach: 80 }), // (its pop costs it half its own health)
+  vent_toad: far(2, { reach: 180, keep: 120 }),
+  // Stormwatch tarn
+  static_sprite: far(1, { keep: 120 }),
+  storm_ram: close(4, { reach: 64, zones: { thunder_ring: { r1: 120 } } }),
+  tower_rook: far(1, { reach: 170, keep: 120 }),
+  // Crystal grotto
+  geode_beetle: close(4, { reach: 64, zones: { geode_roll: { len: 96 } } }),
+  glow_bat: close(2, { reach: 70, zones: { shriek: { r: 70 } } }),
+  crystal_lurker: far(2, { reach: 190, keep: 0 }),
+  // Mistmere
+  lure_wisp: close(3, { reach: 70 }),
+  bog_maw: far(2, { reach: 190, keep: 0 }),
+  moon_moth: far(2, { reach: 160, keep: 100 }),
+  // the Sunken dungeon
+  empty_helm: close(4, { reach: 70 }),
+  grate_rats: close(1, { reach: 50 }),
+  gargoyle: close(4, { reach: 90 }),
+  // the Old fort
+  banner_bearer: far(1, { reach: 150, keep: 110 }),
+  crossbow_scarecrow: far(2, { reach: 190, keep: 0 }),
+  shield_guard: close(4, { reach: 64, hp: 110, atk: 1, lettersK: 1, costK: 1 }), // (its shield is its toughness: its numbers stay)
+  // the Echo mines
+  echo_bat: far(1),
+  cave_grub: close(4, { reach: 70 }),
+  ore_slinger: far(2, { reach: 170, keep: 120 }),
+  // the Archive
+  index_mites: close(1, { reach: 40 }),
+  shelf_golem: far(3, { reach: 170, keep: 100 }),
+};
+const ROLE_ROWS = new Map();
+/** A foe kind's row with the prototype on: its FOES row with its band's reach, keep and health (a far attacker's health
+ * is never raised: today's where that already falls to its `hits`). A part, or a kind with no band: its FOES row. */
+export function roleRow(kind) {
+  if (ROLE_ROWS.has(kind)) return ROLE_ROWS.get(kind);
+  const base = FOES[kind], t = ROLE_TUNE[kind];
+  let row = base || null;
+  if (base && t) {
+    const want = hpFor(t.hits, base.def);
+    const hp = t.hp != null ? t.hp : t.hits <= 1 ? Math.min(base.hp, want) : t.band === "far" ? base.hp : want; // (one attack: never more health than today)
+    row = { ...base, ...t, hp, atk: base.atk * (t.atk || 1), letters: Math.round(base.letters * (t.lettersK || 1)) };
+  }
+  ROLE_ROWS.set(kind, row);
+  return row;
+}
