@@ -20,8 +20,9 @@ import { icon } from "../icons.js";
 import { litTextHtml, stripMarks } from "../cardtext.js";
 import { uidOf } from "./deck.js";
 import { aiWrites, findSentence } from "./sentencefind.js";
-import { PRACTICE_MS, bare, candidates, checkDue, loadStore, noteAiSentence, noteAnswer, pickCheck, practiceWords,
+import { PRACTICE_MS, bare, candidates, loadStore, noteAiSentence, noteAnswer, pickCheck, practiceWords,
   readingLevel, saveStore, sentenceFor } from "./readcheck.js";
+import { loadPace, noteReading, readingDay, readingPlan, runAfter, savePace, slotNow } from "./readsched.js";
 
 const KEY_GUARD_MS = 250;  // (as the reviewer's: a key held while the card turns must not answer it too)
 const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -50,6 +51,15 @@ function wearReverse(host) {
     room.classList.remove("rv-reverse");
     setTimeout(() => { if (!room.classList.contains("rv-reverse")) wash.remove(); }, WASH_MS);
   };
+}
+
+/** The reading record's say in which word is checked (prototype reading_schedule); null while it is off. */
+const planNow = () => (feature("reading_schedule") ? readingPlan(readingDay()) : null);
+/** A check answered: the word's reading score, and its reading record (prototype reading_schedule). Never its card's. */
+function keepAnswer(store, uid, right) {
+  noteAnswer(store, uid, right);
+  if (feature("reading_schedule")) noteReading(store, uid, right);
+  saveStore(store);
 }
 
 /** The language a card's text is in. */
@@ -140,21 +150,32 @@ export function readingCard({ host, actions, word, check }) {
 }
 
 /**
- * What the reviewer asks between its cards: `answered()` after each real answer; `due()` when a check should come now
- * (the setting's number of cards since the last one, and a word to check); `turn({wrap, card, actions})` plays one in
- * the card's place and resolves when it is answered; `cancel()` when the reviewer closes. `words`: every card of the
- * language; `cards`: their memory states (deck.js states), which a check never changes.
+ * What the reviewer asks between its cards: `answered()` after each real answer; `due(left)` when a check should come
+ * now (the setting's number of cards since the last one, or readsched.js slotNow's say, and a word to check; `left`:
+ * the cards still to come); `turn({wrap, card, actions})` plays one in the card's place and resolves when it is
+ * answered; `cancel()` when the reviewer closes. `words`: every card of the language; `cards`: their memory states
+ * (deck.js states), which a check never changes.
  */
 export function readingChecks({ words, cards }) {
-  let since = 0, next = null, playing = null;
+  const gaps = feature("reading_gap"), short = feature("reading_short");
+  const pace = loadPace();
+  let since = gaps ? pace.since : 0;  // (prototype reading_gap: counted across sessions)
+  let answered = 0, shown = false, next = null, why = "", playing = null;
   const checked = new Set();  // (a word is checked once a session)
   const store = loadStore();
+  const keepPace = () => { if (gaps || short) savePace(pace); };
   prefetch(words, cards, store);
   return {
-    answered() { since++; },
-    due() {
-      if (!feature("reading_checks") || !checkDue(since, readingLevel())) return false;
-      next = pickCheck({ words, cards, store, skip: checked });
+    answered() {
+      since++;
+      answered++;
+      if (gaps) { pace.since = since; keepPace(); }
+    },
+    due(left = 0) {
+      if (!feature("reading_checks")) return false;
+      why = slotNow({ raw: readingLevel(), since, answered, left, shown, pace, today: readingDay(), gaps, short });
+      if (!why) return false;
+      next = pickCheck({ words, cards, store, skip: checked, plan: planNow() });
       return Boolean(next);
     },
     async turn({ wrap, card, actions }) {
@@ -164,12 +185,19 @@ export function readingChecks({ words, cards }) {
       const check = sentenceFor(pick.word, store.words[uidOf(pick.word)]);
       if (!check) return;
       since = 0;
+      shown = true;
+      if (gaps) pace.since = 0;
+      if (why === "short") pace.short = readingDay();
+      keepPace();
       checked.add(uidOf(pick.word));
       card.style.display = "none";
       try {
         playing = readingCard({ host: wrap, actions, word: pick.word, check });
         const right = await playing.done;
-        if (right !== null) { noteAnswer(store, uidOf(pick.word), right); saveStore(store); }
+        if (right !== null) {
+          keepAnswer(store, uidOf(pick.word), right);
+          if (gaps) { pace.run = runAfter(pace.run, right); keepPace(); }
+        }
       } finally {
         playing = null;
         card.style.display = "";
@@ -183,7 +211,7 @@ export function readingChecks({ words, cards }) {
  * sentence yet, kept for next time (only when nothing better turns up: readcheck.js noteAiSentence). Quiet on failure. */
 function prefetch(words, cards, store) {
   if (!feature("reading_checks") || !aiWrites()) return;
-  const want = candidates({ words, cards, store, withoutSentence: true })
+  const want = candidates({ words, cards, store, withoutSentence: true, plan: planNow() })
     .filter(({ word }) => !sentenceFor(word, store.words[uidOf(word)])).slice(0, 2);
   for (const { word } of want) {
     findSentence(word, langOf(word), { way: "ai" }).then((got) => {
@@ -245,8 +273,7 @@ export function openReadingPractice({ words, onClose = () => {} }) {
       if (got === null || closed) return;
       total++;
       if (got) right++;
-      noteAnswer(store, uidOf(word), got);
-      saveStore(store);
+      keepAnswer(store, uidOf(word), got);
       if (!got && !again.has(uidOf(word))) { again.add(uidOf(word)); todo.push(word); }
     }
     if (closed) return;

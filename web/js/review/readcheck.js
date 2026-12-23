@@ -16,7 +16,8 @@
 // card's own sentence, then one the learner's AI writes (fetched ahead and kept: readcheckview.js).
 //
 // How often: the reviewer's settings, Off / A few (one after every 15 cards) / More (one after every 6); A few unless
-// changed. "Reading practice" on Vocab runs a round of just the words that need it, about two minutes.
+// changed. (Prototypes reading_gap, reading_short and reading_schedule change when one comes and give reading a memory
+// record of its own: review/readsched.js.) "Reading practice" on Vocab runs a round of just the words that need it, about two minutes.
 //
 // Kept on this device (localStorage), like the speed streak's record. Pure apart from that store; tested in
 // tests/js/readcheck.test.mjs.
@@ -57,7 +58,7 @@ export const bare = (text, lang) => (ARABIC_SCRIPT.has(lang) ? String(text || ""
 // ---------- the store ----------
 /** {words: {uid: rec}}. rec: s (sentence with ⟦ ⟧ round the word), src ("tap" or "ai"), tap (time of a tap not yet
  * checked), taps, n (checks), ok (right), run (right in a row, or minus missed in a row), need, at (last check),
- * touched (last change). */
+ * touched (last change), r (its reading record, prototype reading_schedule: every answer, readsched.js). */
 export const emptyStore = () => ({ words: {} });
 
 /** A store read back from text, anything malformed dropped. */
@@ -73,16 +74,20 @@ export function readStore(raw) {
     if (typeof r.s === "string" && r.s && r.s.length <= 600) { rec.s = r.s; rec.src = r.src === "ai" ? "ai" : "tap"; }
     if (Number.isFinite(r.tap) && r.tap > 0) rec.tap = r.tap;
     if (typeof r.tr === "string" && r.tr.length <= 600) rec.tr = r.tr;
+    const answers = (Array.isArray(r.r) ? r.r : []).filter((e) => Array.isArray(e) && e.length === 3 && e.every(Number.isFinite));
+    if (answers.length) rec.r = answers;
     out.words[uid] = rec;
   }
   return out;
 }
 
-/** The store cut to MAX_WORDS, the least recently touched dropped (never one that needs practice, while there is room). */
+/** The store cut to MAX_WORDS, the least recently touched dropped (never one that needs practice, or has a reading
+ * record, while there is room). */
 export function trimStore(store, max = MAX_WORDS) {
   const ids = Object.keys(store.words);
   if (ids.length <= max) return store;
-  ids.sort((a, b) => (store.words[a].need - store.words[b].need) || (store.words[a].touched - store.words[b].touched));
+  const has = (id) => (store.words[id].r ? 1 : 0);
+  ids.sort((a, b) => (store.words[a].need - store.words[b].need) || (has(a) - has(b)) || (store.words[a].touched - store.words[b].touched));
   for (const id of ids.slice(0, ids.length - max)) delete store.words[id];
   return store;
 }
@@ -178,24 +183,31 @@ const longKnown = (c) => Boolean(c && c.known && !c.learning && c.ivl >= LONG_KN
  * The words that could be checked now, best first: [{word, reason}] with reason "need", "tap" or "known". `words`:
  * the cards to choose from; `cards`: their memory states (deck.js states); `skip`: uids not to take (checked this
  * session). Only words with a sentence (sentenceFor) unless `withoutSentence` (the AI is asked for one ahead).
+ * `plan` (prototype reading_schedule: readsched.js readingPlan): words with a reading record come first, reason "due",
+ * the most overdue for reading first, and only when they are due, or were looked up again since; the rest as above.
  */
-export function candidates({ words, cards, store, now = Date.now(), skip = new Set(), withoutSentence = false }) {
-  const need = [], tap = [], known = [];
+export function candidates({ words, cards, store, now = Date.now(), skip = new Set(), withoutSentence = false, plan = null }) {
+  const due = [], need = [], tap = [], known = [];
   for (const v of words || []) {
     if (!v || v.deleted || !String(v.text || "").trim()) continue;
     const uid = uidOf(v);
     if (skip.has(uid)) continue;
     const rec = store.words[uid];
+    const reading = plan ? plan(rec) : null;
+    if (reading && !reading.due && !rec.tap) continue;
     if (!withoutSentence && !sentenceFor(v, rec)) continue;
     const c = cards && cards.get ? cards.get(uid) : null;
-    if (rec && rec.need) need.push({ word: v, reason: "need", key: rec.at });
+    if (reading && reading.due) due.push({ word: v, reason: "due", key: reading.at, s: rec.at });
+    else if (reading) { if (c && c.known) tap.push({ word: v, reason: "tap", key: rec.tap }); }
+    else if (rec && rec.need) need.push({ word: v, reason: "need", key: rec.at });
     else if (rec && rec.tap && c && c.known) tap.push({ word: v, reason: "tap", key: rec.tap });
     else if (longKnown(c) && (!rec || now - rec.at >= RECHECK_DAYS * DAY_MS)) known.push({ word: v, reason: "known", key: rec ? rec.at : 0, s: c.ivl });
   }
+  due.sort((a, b) => (a.key - b.key) || (a.s - b.s));
   need.sort((a, b) => a.key - b.key);
   tap.sort((a, b) => a.key - b.key);
   known.sort((a, b) => (a.key - b.key) || (b.s - a.s));
-  return [...need, ...tap, ...known].map(({ word, reason }) => ({ word, reason }));
+  return [...due, ...need, ...tap, ...known].map(({ word, reason }) => ({ word, reason }));
 }
 
 /** The next word to check, or null. */
