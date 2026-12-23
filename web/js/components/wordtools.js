@@ -16,6 +16,7 @@ import { SENTENCE_SOURCE, aiWrites, findSentence, findSentences, freeChosen } fr
 import { sourceOf } from "../lexicon/exampledata.js";
 import { MAX_SECONDS, canRecord, cardAudio, partFrom, previewBlob, seconds, startRecording } from "../cardaudio.js";
 import { offerFix } from "./fixit.js";
+import { keepWordsWhole } from "./steady.js";
 import { troubleshootButton } from "./troubleshoot.js";
 import { appSound } from "../appvolume.js";
 
@@ -418,8 +419,12 @@ export function wordTools(row, panel, v, opts) {
     if (closed) return;
     closeTool();
     closed = true;
+    stopFitting();
   }
 
   paint();
+  // The tiles' names never break inside a word (the owner, 2026-12-23): the tiles keep their size and the names get
+  // smaller together until the longest word fits, in whatever language and width, each time the row is drawn (steady.js).
+  const stopFitting = keepWordsWhole(row, () => [...row.querySelectorAll(".vi-tool > span")]);
   return { paint, open: openTool, closeTool, close };
 }
