@@ -1037,6 +1037,8 @@ export function runLiveBattle(setup, vocab) {
         const id = hidden.has(ty * map.cols + tx) ? "dungeon_wall" : map.tiles[ty * map.cols + tx];
         g.fillStyle = map.propTiles && map.propTiles[ty * map.cols + tx] ? "#241e2e" : PLACEHOLDER[id] || "#777";
         g.fillRect(tx * MINI, ty * MINI, MINI, MINI);
+        const hk = map.high ? map.high.kind[ty * map.cols + tx] : 0; // (Adventure's hills, prototype adv_high_ground: a lighter top, a dark cliff round it)
+        if (hk) { g.fillStyle = hk === 2 || hk === 3 ? "#3e3546" : "rgba(255, 255, 255, 0.3)"; g.fillRect(tx * MINI, ty * MINI, MINI, MINI); }
       }
     }
     miniCtx.clearRect(0, 0, mini.width, mini.height);

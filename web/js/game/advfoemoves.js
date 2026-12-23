@@ -196,6 +196,14 @@ export function attackHigh(mv, zone = mv && mv.zone) {
   return true; // (circles, an orb, the one safe spot, and any shape not named: not dodged by a jump)
 }
 
+// ---------- which attacks cross from one level of ground to another (prototype adv_high_ground) ----------
+// On a hill or under it, a LOW attack stays on the level it was made on: a bite, a roll, spikes racing along the
+// ground, a ring rolling out can't climb a cliff or fall off one. The low attacks that FLY do cross: a dart, a bolt, a
+// beam of light, a jet of water, a ball of ink. A HIGH attack reaches every level (it comes from above anyway).
+const FLIES = new Set(["paper_cuts", "jar_light", "bolt", "maw_spit", "ink_wave", "tongue_flick", "feedback_line"]);
+/** Whether a move's attack reaches a creature on another level of ground. */
+export const attackCrosses = (mv, zone = mv && mv.zone) => !mv || attackHigh(mv, zone) || FLIES.has(mv.id);
+
 export const FOE_ZONE_KINDS = ["circle", "circles", "line", "cone", "ring", "row", "orb", "safe"];
 
 // ---------- small helpers (no screen code; a foe's own scratch state lives on it, as f.adv) ----------
