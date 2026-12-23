@@ -82,9 +82,9 @@ test("How to get a key: step 4 names no single prefix; step 5 fits where the ste
   assert.match(popup, /placeholder="Paste your key here"/);
 });
 
-test("the prototype is listed and not released", () => {
+test("released (the owner, 2026-12-22)", () => {
   assert.ok(PROTOTYPES.yt_gemini_key_web);
-  assert.equal(PROTOTYPES.yt_gemini_key_web.released, false);
+  assert.equal(PROTOTYPES.yt_gemini_key_web.released, true);
 });
 
 test("the popup saves the key like Settings, offers How to get a key, and never calls it free", () => {
