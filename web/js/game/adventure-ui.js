@@ -60,6 +60,13 @@ const STYLE = `
 .adv-relic { position: absolute; right: 6px; top: 0; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border-radius: 14px;
   border: 0; background: #f9c22b; color: #2e222f; font-weight: 700; font-size: var(--fs-14, 14px); }
 .adv-relic.wait { background: #625565; color: #c7dcd0; }
+/* (prototype adv_jump) the jump button: by the right thumb, over the relic's; 48 px square, a plain solid face */
+.adv-jump { position: absolute; right: 6px; top: 0; z-index: 3; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border-radius: 16px;
+  border: 0; background: #8fd3ff; color: #2e222f; font-weight: 700; font-size: var(--fs-12, 12px); touch-action: manipulation; }
+.adv-jump:hover:not(:disabled) { background: #8fd3ff; } /* (a touch leaves the button "hovered": the app's grey hover face must not stay on it) */
+.adv-jump.wait, .adv-jump.wait:hover:not(:disabled) { background: #625565; color: #c7dcd0; }
+.adv-jump:active { transform: translateY(2px); }
+.adv-jump-n { position: absolute; right: 5px; bottom: 3px; line-height: 1; }
 .adv-say { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); z-index: 3; padding: 4px 12px; border-radius: 12px;
   background: rgba(46, 34, 47, .88); color: #fff; font-size: var(--fs-14, 14px); pointer-events: none;
   width: max-content; max-width: calc(100% - 24px); text-align: center; } /* (a long line wraps inside the arena, never off its sides) */
@@ -280,7 +287,8 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     get battle() { return a; },
     start({ ask = null } = {}) {
       a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
-        breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards") });
+        breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
+        jump: feature("adv_jump") });
       flag("enter", area);
       const inst = a.inst;
       setTimeout(() => { hud = makeHud(a); }, 0); // (once the screen is in the page)
@@ -412,7 +420,28 @@ function makeHud(a) {
   // (both act as the finger touches them, not as it lifts: in a busy fight a button can move or blink between the two,
   // and the tap was lost or walked the creature off, the owner, v0.94.0; a key or a click without a touch still works)
   pressNow(relic, () => { if (!a.over && !dock) events(AB.useRelic(a)); });
-  arena.append(...(CARDS ? [] : [line]), btn, say, relic);
+  // (prototype adv_jump: the jump. Its button acts as the finger touches it, as the others; Space on a keyboard; the
+  // right trigger on a controller, read as the picture is painted. The engine says when a jump may begin.)
+  const JUMPS = !!a.jumpOn;
+  const jumpBtn = h(`<button type="button" class="adv-jump" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19C5.5 9 9 5.5 12 5.5S18.5 9 20 19"/><path d="M15.8 15.6 20 19l1.6-5"/></svg><span class="adv-jump-n"></span></button>`);
+  jumpBtn.setAttribute("aria-label", t("Jump"));
+  const doJump = () => { if (JUMPS && !stopped && !dock && !a.over) AB.input(a, { jump: true }); };
+  pressNow(jumpBtn, doJump);
+  const jumpKey = (e) => {
+    if (e.code !== "Space" || e.repeat || stopped || dock || a.inst.aiming || document.querySelector(".modal-back")) return;
+    if (e.target && e.target.closest && e.target.closest("button, input, textarea, select, [contenteditable]")) return; // (Space presses a focused button, types in a box)
+    e.preventDefault();
+    doJump();
+  };
+  if (JUMPS) window.addEventListener("keydown", jumpKey);
+  let padDown = false;
+  const padJump = () => {
+    let down = false;
+    try { for (const p of (navigator.getGamepads ? navigator.getGamepads() : [])) if (p && p.buttons[7] && p.buttons[7].pressed) down = true; } catch { /* no controllers here */ }
+    if (down && !padDown) doJump();
+    padDown = down;
+  };
+  arena.append(...(CARDS ? [] : [line]), btn, say, relic, ...(JUMPS ? [jumpBtn] : []));
   const hints = arena.querySelector(".lb-hints"); // (the hint cards' chip rides in the line, at its start: see STYLE)
   if (hints) line.prepend(hints);
   // (prototype adv_bag: a tap on the line, not on the hint chip, opens every item carried; the battle holds still)
@@ -448,6 +477,7 @@ function makeHud(a) {
     if (!CARDS) line.style.top = `${top}px`;
     relic.style.top = `${Math.max(0, top - relic.offsetHeight - 8)}px`;
     const over = relic.hidden ? top : top - relic.offsetHeight - 8; // (with the relic up, the button goes over it: neither covers the other)
+    if (JUMPS) jumpBtn.style.top = `${Math.max(0, over - jumpBtn.offsetHeight - 8)}px`; // (the jump: in the right corner, over the relic's)
     btn.style.top = `${Math.max(0, over - btn.offsetHeight - 8)}px`;
     say.style.top = say.classList.contains("near") && !say.hidden && !btn.hidden ? `${Math.max(0, btn.offsetTop - say.offsetHeight - 8)}px` : ""; // (a "more letters" line: just above the button)
   }
@@ -539,6 +569,7 @@ function makeHud(a) {
       switch (e.kind) {
         case "card-open": fightCard(); break;
         case "letters": sfx("tick"); break;
+        case "jump-back": speak(t("Too far to jump."), 1400); break; // (prototype adv_jump: no footing there, it turns back)
         case "item": { const it = A.itemById(e.item); if (it) showCard(e.item); sfx("lucky"); break; }
         case "relic": showCard(e.item); sfx("lucky"); break; // (a relic taken: its card, as an item's)
         case "satchel": sfx("surprise"); break;
@@ -578,6 +609,14 @@ function makeHud(a) {
     if (stopped || !v.adv) return;
     place();
     const adv = v.adv;
+    if (JUMPS && adv.jump) { // (prototype adv_jump: shown while nothing covers the arena; grey while no jump can begin; the jumps left, with a Skipping stone)
+      padJump();
+      jumpBtn.hidden = !!dock;
+      jumpBtn.classList.toggle("wait", !adv.jump.can);
+      const left = adv.jump.of > 1 ? String(Math.max(0, adv.jump.of - adv.jump.n)) : "";
+      const n = jumpBtn.querySelector(".adv-jump-n");
+      if (n.textContent !== left) n.textContent = left;
+    }
     carried = { items: adv.items, relic: adv.relic || null }; // (what the bag shows when the line is tapped)
     const items = Object.values(adv.items).reduce((s, n) => s + n, 0);
     const wait = Math.ceil(adv.relicWait || 0);
@@ -624,6 +663,6 @@ function makeHud(a) {
   if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); if (dock) dock.close(); if (bag) bag.close(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); window.removeEventListener("keydown", jumpKey); jumpBtn.remove(); if (dock) dock.close(); if (bag) bag.close(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }

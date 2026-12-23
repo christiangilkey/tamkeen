@@ -37,6 +37,7 @@ import * as SD from "./advsealed.js";
 import * as HZ from "./advhazards.js";
 import * as CAP from "./advcapsule.js";
 import * as ST from "./advstatus.js";
+import * as JP from "./advjump.js";
 import * as A from "./adventure.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
@@ -122,7 +123,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
@@ -130,6 +131,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     if (!info.built && dressMap) arena = dressMap(arena, area, rng32(seed ^ 0x5eed), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0) : null) || arena;
   }
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
+  const jumpSpots = jump ? layJumpSpots(shared, ground) : null; // (prototype adv_jump: a fenced plot and an islet, before anything else is placed)
   const inst = LB.newLiveBattle({
     mine: team, theirs: [standIn()], map: shared, mode: "adventure", wordMode: "alltime", cards: { me: cards || 0 }, ask, rand, ground,
     remote: true, race: false, walkQuiz: true, aim: true, aimMoment: !auto, v2: !!v2, auto, breakProps, focus: !!focus, cardMode: !!cardMode,
@@ -148,6 +150,8 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     shell: null, hazard: null, ist: IT.newItemState(), later: [], patches: [], until: { slow: 0, unseen: 0, reveal: 0, clock: 0 }, clockK: 1,
     freeHeavy: false, cardMode: !!cardMode, stats: [], h: 0, hintAt: inst.nextHint, base: inst.mine.map((f) => ({ atk: f.atk, def: f.def, max: f.max, spd: f.spd })), auto,
   };
+  a.jumpOn = !!jump; // (prototype adv_jump: the creature may jump; off, nothing below ever sets a.jump)
+  a.jump = null; a.jumpAt = 0; a.jumpSpots = jumpSpots || [];
   a.park = parkSpot(a);
   placeThings(a);
   placeCrossings(a);
@@ -162,10 +166,35 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
 
   if (a.run.relic) IT.takeRelic(a.ist, a.run.relic, 0);
+  for (const sp of a.jumpSpots) { // (what the test spots hold: the run's first Skipping stone in the plot, loose letters on the islet)
+    if (sp.holds === "item" && !a.run.items.skipping_stone) a.drops.push({ id: ++a.seq, kind: "item", item: "skipping_stone", x: sp.x, y: sp.y, t: 1 });
+    if (sp.holds === "letters") a.drops.push({ id: ++a.seq, kind: "letters", n: JP.ISLET_LETTERS, x: sp.x, y: sp.y, t: 1, shape: 0 });
+  }
   applyItems(a);
   const hp = run && Array.isArray(run.hp) ? run.hp : null; // (health carried from the area before: a share of each one's)
   if (hp) a.inst.mine.forEach((f, i) => { if (typeof hp[i] === "number") f.hp = Math.max(1, Math.round(f.max * Math.max(0.05, Math.min(1, hp[i])))); });
   return a;
+}
+
+/** The jump's test spots (prototype adv_jump; advjump.js laySpots) on the area's own copy of its map: only plain, dry
+ * ground is built on; a bush, a rock or a tree in the way goes (what a shot would break, never a landmark or a
+ * secret's prop), and so do the small ground pictures (decals) on the changed tiles. */
+function layJumpSpots(map, ground) {
+  const st = map.starts && map.starts.me;
+  if (!st || !map.cols || !map.tiles) return [];
+  const T = battlemap.TILE, TR = (ground && ground.TERRAIN) || battlemap.TERRAIN;
+  const before = map.tiles.slice();
+  const open = (tx, ty) => {
+    const t = TR[map.tiles[ty * map.cols + tx]];
+    if (!t || !t.walk || t.fixed || t.speed < 0.75 || t.burn || t.heal || t.flow || t.spikes || battlemap.WATERY.has(t.id) || /floor|carpet|bridge/.test(t.id)) return false;
+    const x = (tx + 0.5) * T, y = (ty + 0.5) * T;
+    return ground.canStand(map, x, y, walker("grove")) || (ground.breakableAt || battlemap.breakableAt)(map, x, y);
+  };
+  const spots = JP.laySpots(map, st, open, T);
+  const breakIt = ground.breakProp || battlemap.breakProp;
+  for (const sp of spots) { const half = (sp.size - 1) / 2 * T; for (let dy = -half; dy <= half; dy += T) for (let dx = -half; dx <= half; dx += T) breakIt(map, sp.x + dx, sp.y + dy); }
+  if (spots.length && Array.isArray(map.decals)) map.decals = map.decals.filter((d) => { const i = Math.floor(d.y / T) * map.cols + Math.floor(d.x / T); return before[i] === map.tiles[i]; });
+  return spots;
 }
 
 /** The stand-in in the player's battle: never moves by itself, never attacks, never faints (its health is huge). */
@@ -768,6 +797,9 @@ function attack(a, f, moveId, { again = false } = {}) {
   return [{ kind: "foe-move", foe: f.id, move: mv.id, x: f.x, y: f.y }];
 }
 
+/** Up out of a foe's reach: in the air on a move of its own (a sky dive, a leap). A jump (prototype adv_jump) is not:
+ * what lands while it is in the air still lands, so the fights stay as they were tuned (advjump.js). */
+const upOut = (m) => !!m.air && !m.air.jump;
 function zonesTick(a, h, events) {
   const m = me(a);
   for (const z of a.zones) {
@@ -792,7 +824,7 @@ function zonesTick(a, h, events) {
       if (z.hit || !m || m.fainted) continue;
       const u = unit(m.x - z.x, m.y - HIT_UP - z.y);
       z.x += u.x * z.speed * h; z.y += u.y * z.speed * h;
-      if (Math.hypot(m.x - z.x, m.y - HIT_UP - z.y) < z.r + 8 && !m.air && !m.under) { z.hit = true; if (f) events.push(...hitMe(a, f, z)); }
+      if (Math.hypot(m.x - z.x, m.y - HIT_UP - z.y) < z.r + 8 && !upOut(m) && !m.under) { z.hit = true; if (f) events.push(...hitMe(a, f, z)); }
       continue;
     }
     if (!z.landed) {
@@ -807,7 +839,7 @@ function zonesTick(a, h, events) {
     }
     const waves = z.kind === "ring" || z.kind === "sweep";
     if (z.heal || z.hit || z.t > z.warn + (waves ? WAVE_S : 0.05)) continue;
-    if (!m || m.fainted || m.air || m.under) continue;
+    if (!m || m.fainted || upOut(m) || m.under) continue;
     if (!inside(z, m, a)) continue;
     z.hit = true;
     const zm = moveOf(z.move);
@@ -1274,6 +1306,69 @@ export function input(a, cmd = {}) {
   if (cmd.attack && a.freeHeavy) { cmd = { ...cmd, heavy: true }; a.freeHeavy = false; } // (Glyph chalk: this one goes off held)
   LB.input(a.inst, cmd, "me");
   if (cmd.fire === true && a.inst.aiming) a.fired.push(...LB.fire(a.inst));
+  if (cmd.jump && a.jumpOn) a.fired.push(...jump(a, typeof cmd.jump === "object" ? cmd.jump : null));
+}
+
+// ---------- the jump (prototype adv_jump; advjump.js has its rules) ----------
+/** Which way the creature is trying to go: the stick or the drag, else along its path to a tapped spot, else the way it
+ * is moving; null when it stands still (a hop on the spot). */
+function heading(a, m) {
+  const c = a.inst.ctl && a.inst.ctl.me;
+  if (c && c.move) return c.move;
+  if (c && c.dest && c.path && c.path.length) { const p = c.path[0]; if (dist(m, p) > 2) return unit(p.x - m.x, p.y - m.y); }
+  return Math.hypot(m.vx || 0, m.vy || 0) > 5 ? unit(m.vx, m.vy) : null;
+}
+/** How many jumps it may make before landing: one, and one more for each Skipping stone. */
+export const jumpsOf = (a) => (a.jumpOn ? 1 + IT.extraJumps(a.run.items) : 0);
+/** Whether a jump would begin now (the button's state). */
+export function canJump(a) {
+  const m = me(a);
+  if (!a.jumpOn || a.over || !m || m.fainted || a.seal || a.picking || a.inst.aiming) return false;
+  if (a.inst.quiz && (a.inst.quiz.card || (a.inst.focus && a.inst.quiz.side === "me"))) return false; // (a card open: it stands still)
+  if (a.jump) return a.jump.who === m && a.jump.n < jumpsOf(a) && JP.mayAgain(a.jump);
+  return !(m.air || m.under || m.thrown || m.dash || m.charging || m.stun > 0) && a.inst.time >= a.jumpAt;
+}
+/** The creature jumps: the way `dir` points ({x, y}; none: the way it is going). Returns its events. */
+export function jump(a, dir = null) {
+  if (a.jumpOn && a.jump && !a.jump.back && a.jump.n < jumpsOf(a) && !JP.mayAgain(a.jump)) { // (pressed early in the air: the next jump begins at the top of this one)
+    a.jump.want = { dir: dir && (dir.x || dir.y) ? dir : null };
+    return [];
+  }
+  if (!canJump(a)) return [];
+  const m = me(a), j = a.jump;
+  const from = j ? JP.at(j) : { x: m.x, y: m.y };
+  const want = dir && (dir.x || dir.y) ? dir : heading(a, m);
+  const blocked = (x, y) => x < 8 || y < 8 || x > a.width - 8 || y > a.height - 8 || a.ground.blocksShot(a.map, x, y);
+  const next = JP.start(from, want, blocked, j ? j.n + 1 : 1, j ? j.home : from);
+  if (j && next.len <= 0) return []; // (in the air against a wall: the jump it is on goes on)
+  a.jump = { ...next, who: m };
+  if (want && Math.abs(want.x) > 0.2) m.face = want.x < 0 ? -1 : 1;
+  m.air = jumpAir(a.jump);
+  return [{ kind: "jump", n: a.jump.n, x: from.x, y: from.y }];
+}
+/** The jump as the battle knows a creature in the air (livebattle.js `air`, a hop: it walks nowhere, no move begins,
+ * the ground does nothing to it), marked `jump` so a foe's attack still lands on it. */
+const jumpAir = (j) => ({ jump: true, hop: true, thrown: true, orb: null, shot: null, move: null, r: 0, t: j.t, total: j.total, rise: j.total / 2,
+  from: { x: j.from.x, y: j.from.y }, to: { x: j.to.x, y: j.to.y }, h: Math.round(JP.JUMP.lift * (j.back ? 0.6 : 1)) });
+/** The jump goes on (after the battle's own step, which holds the creature still while it is in the air). */
+function jumpTick(a, h, events) {
+  if (a.jump.want && JP.mayAgain(a.jump)) { const w = a.jump.want; a.jump.want = null; events.push(...jump(a, w.dir)); }
+  const j = a.jump, m = me(a);
+  if (!m || m.fainted || j.who !== m) { if (j.who && j.who.air && j.who.air.jump) j.who.air = null; a.jump = null; return; } // (it fainted, or another stepped in)
+  const now = JP.tick(j, h, (x, y) => feetFit(a, m, x, y));
+  if (now === "landed") {
+    m.x = j.to.x; m.y = j.to.y; m.vx = 0; m.vy = 0;
+    if (m.air && m.air.jump) m.air = null;
+    a.jump = null;
+    a.jumpAt = a.inst.time + JP.JUMP.wait;
+    freeMe(a, m);
+    events.push({ kind: "jump-land", x: m.x, y: m.y, back: !!j.back });
+    return;
+  }
+  if (now === "back") events.push({ kind: "jump-back", x: j.from.x, y: j.from.y }); // (no footing there: it turns back)
+  const p = JP.at(j);
+  m.x = p.x; m.y = p.y;
+  m.air = jumpAir(j);
 }
 /** A battle question answered (the game's own words): Glyph chalk counts. */
 export function answer(a, choice) {
@@ -1517,8 +1612,10 @@ export function step(a, dt) {
   const m0 = me(a);
   const cdBefore = m0 ? { ...m0.cd } : null;
   if (m0) m0.steady = steadyAt(a, m0.x, m0.y); // (on a footbridge the current doesn't carry it: livebattle.js)
-  if (m0 && !m0.fainted) freeMe(a, m0); // (a creature with its feet in a rock can't take a step: out to the nearest spot that fits)
-  const ev = LB.step(inst, h);
+  if (m0 && !m0.fainted && !a.jump) freeMe(a, m0); // (a creature with its feet in a rock can't take a step: out to the nearest spot that fits)
+  if (a.jump && m0 && a.jump.who === m0) m0.air = jumpAir(a.jump); // (prototype adv_jump: in the air, over water too; the battle holds it there)
+  const ev = LB.step(inst, h).filter((e) => !(a.jump && e.kind === "step" && e.side === "me")); // (its landing is said by jumpTick)
+  if (a.jump) jumpTick(a, h, events);
   const taken = BIG - s.hp;
   s.hp = BIG;
   let extra = 0; // (what the items add to the moves' damage: Ink drop's `dealt`, onHit hooks)
@@ -1549,11 +1646,12 @@ export function step(a, dt) {
     if (a.hazard && HZ.hazardAt) { const g = HZ.hazardAt(a.hazard, m.x, m.y); if (g && g.speed && g.speed < 1) m.slow = Math.max(m.slow || 0, 0.3); }
     const leaf = IT.cdMult(a.run.items);
     if (leaf < 1 && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0 && m.cd[id] < (cdBefore[id] ?? Infinity)) m.cd[id] = Math.max(0, m.cd[id] - h * (1 / leaf - 1));
-    for (const p of a.puddles) if (inst.time < p.until && Math.hypot(m.x - p.x, m.y - HIT_UP - p.y) < p.r + 4) m.slow = Math.max(m.slow || 0, 0.3);
+    const up = !!a.jump; // (prototype adv_jump: over what lies on the ground, an ink puddle or a patch of fire)
+    for (const p of a.puddles) if (!up && inst.time < p.until && Math.hypot(m.x - p.x, m.y - HIT_UP - p.y) < p.r + 4) m.slow = Math.max(m.slow || 0, 0.3);
     // a foe's cloud slows the moves' cooldowns; its fire on the ground, and a burn from a hit, hurt a little each moment
     const cloud = a.clouds.find((c) => inst.time < c.until && Math.hypot(m.x - c.x, m.y - HIT_UP - c.y) < c.r);
     if (cloud && cdBefore) for (const id of Object.keys(m.cd)) if (m.cd[id] > 0) m.cd[id] = Math.min(cdBefore[id] ?? m.cd[id], m.cd[id] + h * (1 - cloud.cdSlow));
-    for (const fi of a.fires) if (inst.time < fi.until && Math.hypot(m.x - fi.x, m.y - HIT_UP - fi.y) < fi.r) events.push(...hurtMe(a, fi.dps * h, { element: "ember", foe: fi.foe, move: "fire" }));
+    for (const fi of a.fires) if (!up && inst.time < fi.until && Math.hypot(m.x - fi.x, m.y - HIT_UP - fi.y) < fi.r) events.push(...hurtMe(a, fi.dps * h, { element: "ember", foe: fi.foe, move: "fire" }));
     if (a.meBurn) { if (inst.time >= a.meBurn.until) a.meBurn = null; else events.push(...hurtMe(a, a.meBurn.dps * h, { element: "ember", move: "burn" })); }
     for (const r of a.rings) if (r.mine && Math.hypot(m.x - r.x, m.y - HIT_UP - r.y) < r.r) m.hp = Math.min(m.max, m.hp + m.max * 0.03 * h * IT.healMult(a.run.items, "ground"));
   }
@@ -1605,6 +1703,7 @@ function pickUp(a, h, events) {
   for (const d of a.drops) {
     d.t += h;
     if (d.t < 0.4) continue; // (they scatter first)
+    if (a.jump) continue; // (prototype adv_jump: in the air it picks nothing up, and letters don't drift up to it)
     const r = Math.hypot(m.x - d.x, m.y - d.y);
     if (r < MAGNET_R && d.kind === "letters") { const u = unit(m.x - d.x, m.y - d.y), s = Math.min(r, 160 * h); d.x += u.x * s; d.y += u.y * s; }
     if (r < PICKUP_R) {
@@ -1716,6 +1815,11 @@ export function view(a) {
     hazard: a.hazard && HZ.hazardView ? HZ.hazardView(a.hazard) : null,
     clouds: a.clouds.map((c) => ({ ...c })), fires: a.fires.map((c) => ({ ...c })), burning: !!a.meBurn,
   };
+  if (a.jumpOn) { // (prototype adv_jump: the button's state, the jumps left, the test spots)
+    const of = jumpsOf(a);
+    v.adv.jump = { can: canJump(a) || !!(a.jump && !a.jump.back && !a.jump.want && a.jump.n < of), up: !!a.jump, n: a.jump ? a.jump.n : 0, of, back: !!(a.jump && a.jump.back), spots: a.jumpSpots.map((s) => ({ ...s })) };
+    if (a.jump && v.me && v.me.air) v.me.air = { ...v.me.air, h: Math.round(JP.JUMP.lift * (a.jump.back ? 0.6 : 1)) }; // (drawn this high, not a sky dive's height)
+  }
   v.over = a.over;
   v.won = a.won;
   return v;

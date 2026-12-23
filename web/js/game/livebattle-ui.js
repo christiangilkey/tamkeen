@@ -1775,8 +1775,8 @@ export function runLiveBattle(setup, vocab) {
     // How high it is off the ground: up and down in a sky dive (fast up, a drop at the end), an arc when thrown.
     let lift = 0, spin = 0;
     if (c.air) {
-      const t = c.air.t, rise = c.air.rise || 0.5;
-      lift = t < rise ? SKY * (1 - (1 - t / rise) ** 2) : SKY * (1 - ((t - rise) / (1 - rise)) ** 2);
+      const t = c.air.t, rise = c.air.rise || 0.5, sky = c.air.h || SKY; // (`h`: Adventure's jump, a small hop, advjump.js)
+      lift = t < rise ? sky * (1 - (1 - t / rise) ** 2) : sky * (1 - ((t - rise) / (1 - rise)) ** 2);
     } else if (c.thrown) { lift = Math.sin(c.thrown.t * Math.PI) * 26; spin = c.thrown.t * Math.PI * 2 * (c.face < 0 ? -1 : 1); }
     ctx.save();
     if (c.grace) ctx.globalAlpha = Math.floor(now / 90) % 2 ? 0.45 : 1; // just stepped in: it can't be hit yet

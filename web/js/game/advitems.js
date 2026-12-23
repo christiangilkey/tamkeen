@@ -125,6 +125,10 @@ export const ITEMS = [
     "The last mark in Tuck's ledger. Whatever it lands on, stops.", { proto: "adv_status" }),
   it("jumbled_letters", "uncommon", "Jumbled letters", "add", 2.5, "8% chance on hit to muddle the foe for 2.5 s: it wanders, or attacks another foe", "+1 s a copy",
     "Letters shaken loose from a word. Read them and you forget where you were going.", { proto: "adv_status", more: 1 }),
+  // (prototype adv_jump, the owner 2026-12-23: "jumping items that give more jumps". Getting about only: it adds no
+  // attack, defence or health, and nothing is paid for a jump)
+  it("skipping_stone", "uncommon", "Skipping stone", "add", 1, "One more jump in the air before you land", "one more jump a copy (3 at most)",
+    "A flat river stone that never once sank. Throw it and it keeps going.", { proto: "adv_jump" }),
 
   // Legendary (8)
   it("phoenix_plume", "legendary", "Phoenix plume", "uses", 1, "Once an area, a creature that would faint stays up with 40% health", "one more time an area a copy",
@@ -390,6 +394,9 @@ export const groundHurtMult = (items) => 1 / amount(items, "spring_water");
 export const clockMult = (items) => 1.3 ** copiesOf(items, "unwritten_page");
 /** Neither side may use its fourth ("other") move (the Hush stone; foes lose their signature attack). */
 export const hushed = (items) => has(items, "hush_stone");
+/** Jumps in the air after the first, before landing (prototype adv_jump): one for each Skipping stone, three at most. */
+export const EXTRA_JUMPS_MAX = 3;
+export const extraJumps = (items) => Math.min(EXTRA_JUMPS_MAX, copiesOf(items, "skipping_stone"));
 /** A burn's damage a second × this (Ember heart), and how long it lasts (3 s, × 3 with the Echo of the tinder). */
 export const burnMult = (items) => amount(items, "ember_heart");
 export const burnSeconds = (items) => (has(items, "echo_tinder") ? 9 : 3);
