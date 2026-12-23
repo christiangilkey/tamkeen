@@ -17,7 +17,8 @@ import * as A from "./adventure.js";
 import { ART } from "./render.js";
 import { advDrawer } from "./adventure-draw.js";
 import * as AR from "./advareas.js";
-import { recordRun as bookRun } from "./advbook.js";
+import { recordRun as bookRun, cleanBook } from "./advbook.js";
+import * as ST from "./advstarts.js";
 import { pondOpen } from "./fishing.js";
 import * as L from "./advlore.js";
 import { relicById, iconOf } from "./advitems.js";
@@ -172,8 +173,13 @@ export async function startAdventure(vocab, { close = () => {}, resume = false }
   close();
   let run = resume ? savedRun(game) : null;
   if (!run) {
-    run = A.newRun({ first: AR.firstArea(Math.random, openOpts(game)), level: 1 });
-    game.advRun = A.endedRun(); // (a new run: the old one is over, on every device)
+    // (prototype adv_starts: one of several first areas, never the last run's, a brand-new player's on the friendliest;
+    // the start rides on the run's own mark in the save: advstarts.js)
+    const starts = feature("adv_starts");
+    const first = starts ? ST.pickStart(Math.random, ST.startsOpen(openOpts(game)), { last: ST.lastStart(game.advRun), fresh: !(cleanBook(game.adventure).runs > 0) })
+      : AR.firstArea(Math.random, openOpts(game));
+    run = A.newRun({ first, level: 1 });
+    game.advRun = starts ? A.endedRun(Date.now(), first) : A.endedRun(); // (a new run: the old one is over, on every device)
   }
   if (run.stage === "doors") { chooseDoor(vocab, run); return; }
   playArea(vocab, run);
@@ -233,7 +239,7 @@ function endRun(run) {
   bookRun(game, { items: run.items, relics: run.relic ? [run.relic] : [], won: run.won, final, areas: run.cleared });
   // (the Collector beaten: his skins, prototype adv_collector_skins; the first is chosen in the colourings list)
   skinNews = final && feature("adv_collector_skins") ? { given: giveSkins(game), choose: !skinsHeld(game).length && skinsOwed(game) > 0 } : null;
-  game.advRun = A.endedRun(); // (ended: kept as a mark, so an older copy's save of this run can't bring it back, merge.js)
+  game.advRun = feature("adv_starts") ? A.endedRun(Date.now(), run.seen[0]) : A.endedRun(); // (ended: kept as a mark, so an older copy's save of this run can't bring it back, merge.js)
   saveGame();
 }
 

@@ -146,6 +146,9 @@ export const AREA_PROPS = {
   tall_clock: P("Tall clock", 16, 48, 1, "pillar", { frames: 2 }),
   reading_hall: P("The reading hall of jars", 112, 96, 7, "shelf_books", { landmark: true }),
   collector_desk: P("The Collector's desk", 48, 32, 3, "crate", { area: "archive", secret: "desk" }),
+  // the starting areas made from what is already there (prototype adv_starts): existing props under their own names,
+  // drawn as the prop they `stand` as until the art chat draws them
+  // (the new props go here)
   // The Quiet Market
   caravan_wagon: P("Caravan wagon", 48, 48, 3, "vendor_cart"),
   hollin_wagon: P("Hollin's wagon, hung with lanterns", 64, 64, 4, "vendor_cart", { landmark: true, frames: 4 }),
@@ -224,6 +227,11 @@ export const AREAS = {
     crossings: { bridges: 2, logs: 1, race: 1, pads: 1 },
     marks: { trails: 1, nests: 3, nestLetters: 8, logEvery: [7, 11], logsMax: 3, logHit: 0.04 },
   },
+  // ---- the starting areas made from what is already there (prototype adv_starts; the owner, 2026-12-23: "We should
+  // also have some variety in starting stages too ... we should create more"). Each is an existing map theme with
+  // existing tiles, props (under names of their own, AREA_PROPS) and three borrowed first-area foes (advfoes.js
+  // BORROWED), and borrows a first-area guardian until the art chat draws its own. Where runs may start: advstarts.js.
+  // (the new rows go here, one area a commit)
   ember: {
     name: "Ember springs", tier: 2, flag: "adventure_spots", theme: "volcanic", cols: 84, rows: 50, pond: "ember", element: "ember",
     word: ["fire", "hot", "stone"], feel: "the fires that lost their rhythm", light: "warm", weather: "steam",

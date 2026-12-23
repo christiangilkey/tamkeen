@@ -40,7 +40,7 @@
 //                    to a spot no walk leaves, an islet or a fenced corner, stands there until the area's time is
 //                    up: "ran out of time". With this a run tells a spot only the sim's player is stuck in from one
 //                    nothing leaves.)
-//        [--tune jump.tired=0.4,light.rest=3] (for this run only, a number of the jump's own rule, advjump.js JUMP, or
+//        [--tune jump.tired=0.4,light.rest=3] [--starts] [--first wells] (for this run only, a number of the jump's own rule, advjump.js JUMP, or
 //                    of the Lamplighter's wick's light, advitems.js LIGHT: to try a change before making it)
 //
 // Prints: share of runs that reach the Archive and that beat the Word Collector, where runs end, items by the end, how
@@ -92,7 +92,9 @@ const BREAK = bool("--break"); // (prototype "breakable_props": attacks break ro
 bool("--no-camp"); // (gone: health between areas is now the game's own rule, adventure.js areaDone)
 const DEEP = flag("--deep", ""); // (the long run: after tier 3 one deep area, tier 4, then the Archive: --deep mines)
 const TIERS = A.RUN_TIERS + (DEEP ? 1 : 0); // the short run: tiers 1, 2 and 3, then the Archive (stop TIERS + 1)
-const inTier = (t) => AREA_IDS.filter((id) => AREA_ROWS[id].tier === t);
+const STARTS = bool("--starts"); // (prototype "adv_starts": the new first areas can start a run too; without it they are left out, as in the game with the switch off)
+const FIRST = flag("--first", ""); // (every run starts in this area: --starts --first wells, to measure one first area)
+const inTier = (t) => AREA_IDS.filter((id) => AREA_ROWS[id].tier === t && (STARTS || AREA_ROWS[id].flag !== "adv_starts"));
 const CAP = Number(flag("--cap", 300)); // (seconds past EXPLORE before an area counts as timed out)
 const FROM = Number(flag("--from", 0)); // (the first run's number: batches of one long simulation side by side, --from 0, --from 25, ...)
 const RUNS = Number(args[0]) || 40, DT = 1 / 30, MAX_AREA_S = EXPLORE + CAP;
@@ -243,7 +245,8 @@ function playRun(k) {
   const team = fighters(null, wildTeam(rand, 3));
   const base = team.map((f) => ({ max: f.max, atk: f.atk, def: f.def, spd: f.spd }));
   const pick = (t) => { const ids = inTier(t); return ids[Math.floor(rand() * ids.length)]; };
-  const run = A.newRun({ seed: 5000 + k, level: LEVEL, first: pick(1) });
+  const start = pick(1); // (rolled either way, so --first changes nothing else about a run)
+  const run = A.newRun({ seed: 5000 + k, level: LEVEL, first: FIRST && AREA_ROWS[FIRST] ? FIRST : start });
   const clock = { ms: 1e12 };
   const stats = { pickups: 0, guardianItems: 0, relics: 0, tiers: {}, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
   for (let n = 0; n <= TIERS; n++) {

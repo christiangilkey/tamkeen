@@ -126,7 +126,7 @@ export function cleanRun(v) {
   };
 }
 /** What's left in the save when a run ends: a mark with the time, so an older copy's saved run loses to it (merge.js). */
-export const endedRun = (now = Date.now()) => ({ v: 1, over: true, at: now / 1000 });
+export const endedRun = (now = Date.now(), first = null) => ({ v: 1, over: true, at: now / 1000, ...(first ? { first } : {}) }); // (`first`, prototype adv_starts: the area that run started in, so the next one starts elsewhere; advstarts.js lastStart)
 /** Two devices' saved runs: the newer one (a run isn't merged; the plan, 10). */
 export function joinRuns(a, b) { // (as merge.js: the newer of the two, an ended run's mark included; null when that is an ended run)
   const ok = (v) => v && typeof v === "object" && !Array.isArray(v) && v.v === 1;
