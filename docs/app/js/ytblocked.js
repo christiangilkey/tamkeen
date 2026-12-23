@@ -18,6 +18,8 @@
 
 import { dliState } from "./dli.js";
 import { feature } from "./prototype.js";
+import { cleanKey, keyProvider } from "./definer.js";
+import { MAX_SECONDS } from "./ytgemini.js";
 
 /**
  * Where this learner's YouTube captions come from in the web app: the one place that decides it. `s`: their settings.
@@ -95,3 +97,22 @@ export function blockedOffer({ web = false, hasKey = false, seconds = 0, maxSeco
 /** The quiet line over the web app's list of videos once YouTube has refused one (mobile/src/js/web-youtube.js), so
  *  nobody taps through the whole list to find out. */
 export const REFUSED_LINE = "Some videos open with words you can tap and some don't: YouTube decides each time. One that didn't may open later, and you can still watch it here.";
+
+/** Whether the popup offers a box for a Gemini key (prototype yt_gemini_key_web): the web app, no key yet, and a video
+ *  Gemini can take (an hour at most). Every web-app learner, not only DLI students. */
+export function offersKeyBox({ web, hasKey, seconds, maxSeconds = MAX_SECONDS, on = feature("yt_gemini_key_web") }) {
+  return !!(on && web && !hasKey && !(Number(seconds) > maxSeconds));
+}
+
+/** What is clearly wrong with a pasted Gemini key, or "" when it may be right. Only the plainly wrong is turned away
+ *  (nothing, a web address, another service's key, far too short): Google has changed how its keys start before
+ *  ("AIza", then "AQ." from May 2026), so the rest is Google's to answer when the key is used. */
+export function keyProblem(text) {
+  const key = cleanKey(text);
+  if (!key) return "Paste your Gemini key first.";
+  if (/^[a-z][\w+.-]*:\/\/|^www\.|\//i.test(key)) return "That's a web address, not a key. Copy the key itself from Google AI Studio.";
+  const other = keyProvider(key);
+  if ((other && other !== "gemini") || key.startsWith("gsk_")) return "That key is for another AI service, not Gemini. Make a Gemini key in Google AI Studio.";
+  if (key.length < 20) return "That key looks cut short. Copy it again from Google AI Studio.";
+  return "";
+}

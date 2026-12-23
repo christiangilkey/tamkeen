@@ -5,6 +5,8 @@
 //   as it stands in running text (no vowel marks in Arabic, Persian and Urdu); the learner says what it means and
 //   turns it: the word's meaning, its card's spelling, and the sentence's translation when there is one. "Missed it" or
 //   "Got it" changes only the reading score.
+// - wearReverse: the reverse look (prototype reverse_look): while a check is up the whole table changes, not only the
+//   card, so nobody takes it for a normal card. New colours rise over the moving background and sink away again.
 // - readingChecks: what the reviewer asks between cards. Never in a practice round, never docked under a game.
 // - openReadingPractice: "Reading practice" on Vocab: a round of the words that need it, about two minutes.
 //
@@ -18,11 +20,47 @@ import { icon } from "../icons.js";
 import { litTextHtml, stripMarks } from "../cardtext.js";
 import { uidOf } from "./deck.js";
 import { aiWrites, findSentence } from "./sentencefind.js";
-import { PRACTICE_MS, bare, candidates, checkDue, loadStore, noteAiSentence, noteAnswer, pickCheck, practiceWords,
+import { PRACTICE_MS, bare, candidates, loadStore, noteAiSentence, noteAnswer, pickCheck, practiceWords,
   readingLevel, saveStore, sentenceFor } from "./readcheck.js";
+import { loadPace, noteReading, readingDay, readingPlan, runAfter, savePace, slotNow } from "./readsched.js";
 
 const KEY_GUARD_MS = 250;  // (as the reviewer's: a key held while the card turns must not answer it too)
 const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// The reverse look's own layer, over the table's moving background and under everything else: a tide of new colour (i)
+// and the background's two moving lights again, in the new colours. The table's own background is never touched.
+const WASH = '<div class="rv-wash" aria-hidden="true"><i></i><div class="rv-bg"></div></div>';
+const WASH_MS = 800;  // (a little longer than it takes to sink away: review.css .rv-wash)
+
+/**
+ * Puts the reverse look on the reviewer round `host` and returns what takes it off again. The layer is there only while
+ * it is needed, so a normal card's table is exactly what it always was. Nothing at all while the prototype is off, or in
+ * a round that wears the look from start to end (Reading practice).
+ */
+function wearReverse(host) {
+  const room = host.closest(".rv");
+  if (!feature("reverse_look") || !room || room.classList.contains("rv-reverse")) return () => {};
+  let wash = room.querySelector(".rv-wash");
+  if (!wash) {
+    wash = h(WASH);
+    room.querySelector(".rv-bg").after(wash);
+    wash.getBoundingClientRect();  // (drawn once out of sight, so it rises instead of just being there)
+  }
+  room.classList.add("rv-reverse");
+  return () => {
+    room.classList.remove("rv-reverse");
+    setTimeout(() => { if (!room.classList.contains("rv-reverse")) wash.remove(); }, WASH_MS);
+  };
+}
+
+/** The reading record's say in which word is checked (prototype reading_schedule); null while it is off. */
+const planNow = () => (feature("reading_schedule") ? readingPlan(readingDay()) : null);
+/** A check answered: the word's reading score, and its reading record (prototype reading_schedule). Never its card's. */
+function keepAnswer(store, uid, right) {
+  noteAnswer(store, uid, right);
+  if (feature("reading_schedule")) noteReading(store, uid, right);
+  saveStore(store);
+}
 
 /** The language a card's text is in. */
 const langOf = (v) => v.language || detectLanguage(v.sentence || v.text);
@@ -37,9 +75,10 @@ export function readingCard({ host, actions, word, check }) {
   const attrs = langAttrs(lang);
   const shown = (a, b) => bare(check.text.slice(a, b), lang);
   const sentence = litTextHtml(check.text, check.marks, esc, { shown });
+  const reverse = feature("reverse_look");
   const el = h(`<div class="rc-card" role="group" aria-label="${esc(t("Reading check"))}">
     <div class="rc-face">
-      <span class="rc-kind">${esc(t("Reading check"))}</span>
+      <span class="rc-kind">${reverse ? icon("swap", 16) : ""}${esc(t("Reading check"))}</span>
       <p class="rc-sentence" ${attrs}>${sentence}</p>
       <p class="rc-ask">${esc(t("What does the underlined word mean?"))}</p>
       <div class="rc-back" hidden>
@@ -54,8 +93,11 @@ export function readingCard({ host, actions, word, check }) {
   const tr = el.querySelector(".rc-tr");
   tr.textContent = stripMarks(check.translation || "").trim();
   tr.hidden = !tr.textContent;
+  const takeOff = wearReverse(host);
   host.append(el);
-  el.animate && !calm() && el.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 200, easing: "ease-out" });
+  // (the reverse look comes in turning over, as a card's other side does)
+  const from = reverse ? "perspective(1200px) rotateY(-70deg)" : "translateY(12px)";
+  el.animate && !calm() && el.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: "none" }], { duration: reverse ? 280 : 200, easing: "ease-out" });
 
   let flipped = false, flippedAt = 0, over = false;
   let finish;
@@ -65,6 +107,7 @@ export function readingCard({ host, actions, word, check }) {
     over = true;
     document.removeEventListener("keydown", onKey, true);
     el.remove();
+    takeOff();
     actions.innerHTML = "";
     finish(result);
   };
@@ -107,21 +150,32 @@ export function readingCard({ host, actions, word, check }) {
 }
 
 /**
- * What the reviewer asks between its cards: `answered()` after each real answer; `due()` when a check should come now
- * (the setting's number of cards since the last one, and a word to check); `turn({wrap, card, actions})` plays one in
- * the card's place and resolves when it is answered; `cancel()` when the reviewer closes. `words`: every card of the
- * language; `cards`: their memory states (deck.js states), which a check never changes.
+ * What the reviewer asks between its cards: `answered()` after each real answer; `due(left)` when a check should come
+ * now (the setting's number of cards since the last one, or readsched.js slotNow's say, and a word to check; `left`:
+ * the cards still to come); `turn({wrap, card, actions})` plays one in the card's place and resolves when it is
+ * answered; `cancel()` when the reviewer closes. `words`: every card of the language; `cards`: their memory states
+ * (deck.js states), which a check never changes.
  */
 export function readingChecks({ words, cards }) {
-  let since = 0, next = null, playing = null;
+  const gaps = feature("reading_gap"), short = feature("reading_short");
+  const pace = loadPace();
+  let since = gaps ? pace.since : 0;  // (prototype reading_gap: counted across sessions)
+  let answered = 0, shown = false, next = null, why = "", playing = null;
   const checked = new Set();  // (a word is checked once a session)
   const store = loadStore();
+  const keepPace = () => { if (gaps || short) savePace(pace); };
   prefetch(words, cards, store);
   return {
-    answered() { since++; },
-    due() {
-      if (!feature("reading_checks") || !checkDue(since, readingLevel())) return false;
-      next = pickCheck({ words, cards, store, skip: checked });
+    answered() {
+      since++;
+      answered++;
+      if (gaps) { pace.since = since; keepPace(); }
+    },
+    due(left = 0) {
+      if (!feature("reading_checks")) return false;
+      why = slotNow({ raw: readingLevel(), since, answered, left, shown, pace, today: readingDay(), gaps, short });
+      if (!why) return false;
+      next = pickCheck({ words, cards, store, skip: checked, plan: planNow() });
       return Boolean(next);
     },
     async turn({ wrap, card, actions }) {
@@ -131,12 +185,19 @@ export function readingChecks({ words, cards }) {
       const check = sentenceFor(pick.word, store.words[uidOf(pick.word)]);
       if (!check) return;
       since = 0;
+      shown = true;
+      if (gaps) pace.since = 0;
+      if (why === "short") pace.short = readingDay();
+      keepPace();
       checked.add(uidOf(pick.word));
       card.style.display = "none";
       try {
         playing = readingCard({ host: wrap, actions, word: pick.word, check });
         const right = await playing.done;
-        if (right !== null) { noteAnswer(store, uidOf(pick.word), right); saveStore(store); }
+        if (right !== null) {
+          keepAnswer(store, uidOf(pick.word), right);
+          if (gaps) { pace.run = runAfter(pace.run, right); keepPace(); }
+        }
       } finally {
         playing = null;
         card.style.display = "";
@@ -150,7 +211,7 @@ export function readingChecks({ words, cards }) {
  * sentence yet, kept for next time (only when nothing better turns up: readcheck.js noteAiSentence). Quiet on failure. */
 function prefetch(words, cards, store) {
   if (!feature("reading_checks") || !aiWrites()) return;
-  const want = candidates({ words, cards, store, withoutSentence: true })
+  const want = candidates({ words, cards, store, withoutSentence: true, plan: planNow() })
     .filter(({ word }) => !sentenceFor(word, store.words[uidOf(word)])).slice(0, 2);
   for (const { word } of want) {
     findSentence(word, langOf(word), { way: "ai" }).then((got) => {
@@ -179,8 +240,9 @@ export function openReadingPractice({ words, onClose = () => {} }) {
   const store = loadStore();
   const list = practiceWords(words, store);
   if (!list.length) { toast(t("No words need reading practice")); return null; }
-  const el = h(`<div class="rv rc-practice" role="dialog" aria-modal="true" aria-label="${esc(t("Reading practice"))}">
-    <div class="rv-bg"></div>
+  const reverse = feature("reverse_look");  // (every card here goes the other way: the look stays on throughout)
+  const el = h(`<div class="rv rc-practice${reverse ? " rv-reverse" : ""}" role="dialog" aria-modal="true" aria-label="${esc(t("Reading practice"))}">
+    <div class="rv-bg"></div>${reverse ? WASH : ""}
     <header class="rv-top">
       <button type="button" class="rv-x" title="${esc(t("Close"))}" aria-label="${esc(t("Close"))}">${icon("close", 22)}</button>
       <div class="rv-progress" role="progressbar" aria-label="${esc(t("Reading practice"))}"><i></i></div>
@@ -211,8 +273,7 @@ export function openReadingPractice({ words, onClose = () => {} }) {
       if (got === null || closed) return;
       total++;
       if (got) right++;
-      noteAnswer(store, uidOf(word), got);
-      saveStore(store);
+      keepAnswer(store, uidOf(word), got);
       if (!got && !again.has(uidOf(word))) { again.add(uidOf(word)); todo.push(word); }
     }
     if (closed) return;

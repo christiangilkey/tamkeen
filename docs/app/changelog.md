@@ -14,6 +14,10 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.99.1 — 2026-12-22
+
+- **New:** YouTube on the web app: paste a video link right on the YouTube tab, and if YouTube won't share the captions, use your own Gemini key to make them.
+
 ## v0.99.0 — 2026-12-21
 
 **Speaking**

@@ -86,6 +86,14 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
   }
 
   // ---------------------------------------------------------------- the parts
+  /** "You know about 85% of this", of the lesson's passage, under its title (prototype know_about). */
+  function knowLine() {
+    if (!feature("know_about") || !passageEp) return;
+    const slot = document.createElement("div");
+    slot.className = "know-slot";
+    $(".lsn-meta").after(slot);
+    import("./knowabout.js").then((m) => m.headLine(slot, passageEp)).catch((e) => console.warn(e));
+  }
   function head() {
     $(".lsn-title").textContent = rec.title;
     $(".lsn-title").dir = dir(rec.title);
@@ -704,7 +712,7 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
   tracks();
   paintSent();
   const pagesKept = feature("file_pages") && words ? import("../pagestore.js").then((m) => m.readPages(rec.id)).catch(() => null) : Promise.resolve(null);
-  Promise.all([passageBlocks(rec), pagesKept]).then(([p, kept]) => { if (!alive) return; blocks = p.blocks; passageEp = p.episode; pages = kept; paintBody(); })
+  Promise.all([passageBlocks(rec), pagesKept]).then(([p, kept]) => { if (!alive) return; blocks = p.blocks; passageEp = p.episode; pages = kept; paintBody(); knowLine(); })
     .catch(() => { if (alive) paintBody(); });
   void assigned;
   // Audio files dropped on a lesson made here (prototype drag_drop, filedrop.js): the same as its Add audio.

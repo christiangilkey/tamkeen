@@ -228,7 +228,7 @@ export function sttSetup(section, { test, usage, onUsage, changed = () => {}, ow
         await save({ stt_provider: owner, [`stt_key_${owner}`]: key });
         paintProvider();
         note.textContent = `That is a ${STT_PROVIDERS[owner].short} key, so the provider is now ${STT_PROVIDERS[owner].label}. Saved: press “Test the key” to check it.`;
-      } else if (key.startsWith("sk-ant-") || key.startsWith("xai-") || key.startsWith("AIza")) {
+      } else if (["sk-ant-", "xai-", "AIza", "AQ."].some((p) => key.startsWith(p))) {
         note.textContent = "That key is for Word definitions, not for transcription. Groq keys start with gsk_.";
         note.style.color = "var(--danger)";
         return;

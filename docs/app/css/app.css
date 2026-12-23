@@ -2785,6 +2785,42 @@ button.link.ob-all:hover:not(:disabled) { background: none; text-decoration: und
   color: var(--teal); font: inherit; font-weight: 600; }
 .know-some button.quiet { color: var(--ink-2); }
 .know-some button:hover:not(:disabled) { background: none; text-decoration: underline; }
+/* "You know about 85% of this" (components/knowabout.js, prototype know_about): plain text under an item's title in
+   the lists; under the title of the opened item, a line that opens the sheet with its useful new words. */
+.know-line { margin-top: var(--s-4); font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink); font-variant-numeric: tabular-nums; }
+.know-note { margin: 0 0 var(--s-16); }
+.know-note span { display: block; }
+.know-note button { margin-block-start: var(--s-4); margin-inline: 0 var(--s-16); }
+.know-head { display: inline-flex; align-items: center; gap: var(--s-4); min-height: 0; margin: var(--s-4) 0 0; padding: 0; border: 0;
+  background: none; color: inherit; font: inherit; font-size: var(--fs-14); font-weight: 600; text-align: start; position: relative; }
+.know-head::after { content: ""; position: absolute; inset: calc(-1 * var(--s-12)) calc(-1 * var(--s-8)); } /* (a finger's 44px) */
+.know-head:hover:not(:disabled) { background: none; text-decoration: underline; }
+.know-head svg { flex: none; color: var(--ink-2); }
+.player.yt .player-head.has-know, .reel-top.has-know { flex-wrap: wrap; }
+.player .player-head .know-head, .reel-top .know-head { min-height: 0; padding: 0; font-size: var(--fs-14); }
+.player-head > .know-head, .reel-top > .know-head { flex: 1 0 100%; justify-content: flex-start; margin: 0; }
+.reel-top > .know-head { padding: 0 var(--s-8) var(--s-4); }
+.reel-title .know-head { display: flex; }
+.know-slot { margin-bottom: var(--s-16); text-align: center; } /* (a lesson's title is centred) */
+.reel-top .know-head svg { color: inherit; }
+[dir="rtl"] .know-head svg { transform: scaleX(-1); }
+.know-how, .know-note-end, .know-wait { margin: 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
+.know-sheet h3 { margin: var(--s-24) 0 0; font-size: var(--fs-16); }
+.know-word { margin-top: var(--s-24); }
+.know-sheet h3 + .know-words .know-word:first-child { margin-top: var(--s-12); }
+.know-w { display: flex; align-items: baseline; gap: var(--s-12); }
+.know-w strong { font-size: var(--fs-20); line-height: var(--lh-head); }
+.know-n { font-size: var(--fs-14); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.know-mean { text-align: -webkit-match-parent; text-align: match-parent; margin: var(--s-4) 0 0; font-size: var(--fs-16); }
+.know-sent { text-align: -webkit-match-parent; text-align: match-parent; margin: var(--s-4) 0 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
+.know-sent b { color: var(--ink); }
+.know-acts { display: flex; gap: var(--s-24); margin-top: var(--s-8); min-height: 24px; align-items: center; }
+.know-acts button { min-height: 0; padding: 0; border: 0; background: none; color: var(--teal); font-size: var(--fs-14); font-weight: 600; position: relative; }
+.know-acts button::after { content: ""; position: absolute; inset: calc(-1 * var(--s-12)) calc(-1 * var(--s-8)); }
+.know-acts button.quiet { color: var(--ink-2); }
+.know-acts button:hover:not(:disabled) { background: none; text-decoration: underline; }
+.know-done { font-size: var(--fs-14); color: var(--ink-2); }
+.know-note-end { margin-top: var(--s-32); }
 .wb-tip { margin: var(--s-8) 0 0; font-size: var(--fs-14); }
 /* The drawings (components/guideart.js): a small word popup, its buttons, the source menu, the switch. */
 .ga-pop { border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface-2); padding: var(--s-12) var(--s-12); }
@@ -3524,6 +3560,30 @@ html.sel-sheets select { pointer-events: none; }
 .paste-sum { margin: var(--s-8) 0 0; min-height: var(--s-24); font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
 .paste-sum.bad { color: var(--danger); }
 .paste-step .fix-actions { margin-top: var(--s-16); }
+/* A box for the learner's own Gemini key in the same popup (prototype yt_gemini_key_web, geminicaptions.js keySection):
+   a plain part of the popup under its buttons (no box of its own), the key box and its button side by side. */
+.gem-key { margin: var(--s-24) 0 0; text-align: start; }
+.gem-key h3 { margin: 0; font-size: var(--fs-16); font-weight: 600; line-height: var(--lh-head); }
+.gem-key-why { margin: var(--s-4) 0 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
+.gem-key-row { display: flex; gap: var(--s-8); margin-top: var(--s-12); }
+.gem-key-in { flex: 1; min-width: 0; min-height: 44px; padding: 0 var(--s-12); border: 0; border-radius: var(--r-s); background: var(--surface-2); color: var(--ink); font: inherit; font-size: var(--fs-16); }
+.gem-key-in:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.gem-key-save { flex: none; min-height: 44px; padding: 0 var(--s-16); border: 1px solid var(--teal); border-radius: var(--r-s); background: none; color: var(--teal); font: inherit; font-size: var(--fs-14); font-weight: 600; }
+.gem-key-help { display: block; margin: var(--s-8) auto 0; min-height: 44px; padding: 0 var(--s-8); border: 0; background: none; color: var(--teal); font: inherit; font-size: var(--fs-14); font-weight: 600; }
+.gem-key button:disabled { opacity: .5; }
+.gem-key-msg { margin: var(--s-8) 0 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
+.gem-key-msg.bad { color: var(--danger); }
+/* "How to get a key" opened from the captions popup (.fix-back, 95) goes over it, not under it */
+.modal-back.over-fix { z-index: 96; }
+@media (max-width: 480px) { .gem-key-row { flex-direction: column; } .gem-key-save { min-height: 48px; } }
+/* "Paste a YouTube link" at the top of Content → YouTube (prototype yt_gemini_key_web, pages/library.js). */
+.yt-link { display: flex; flex-wrap: wrap; gap: var(--s-8); margin: var(--s-12) 0; max-width: 560px; }
+.yt-link[hidden] { display: none; }
+.yt-link input { flex: 1; min-width: 0; min-height: 44px; padding: 0 var(--s-12); border: 0; border-radius: var(--r-s); background: var(--surface-2); color: var(--ink); font: inherit; font-size: var(--fs-16); }
+.yt-link input:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+.yt-link button { flex: none; min-height: 44px; padding: 0 var(--s-24); border: 1px solid var(--teal); border-radius: var(--r-s); background: none; color: var(--teal); font: inherit; font-size: var(--fs-16); font-weight: 600; }
+.yt-link button:disabled { opacity: .5; }
+.yt-link-bad { flex-basis: 100%; margin: 0; font-size: var(--fs-14); color: var(--danger); }
 
 /* ---------- game controllers (gamepad.js, components/controllerpanel.js) ----------
    The highlight the D-pad moves between buttons: a thick teal ring that shows on any background. */

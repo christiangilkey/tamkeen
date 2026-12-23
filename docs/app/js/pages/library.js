@@ -12,6 +12,7 @@ import { NETFLIX_FEED, extensionLink, isNetflix, unavailableText } from "../netf
 import { pausedServices, soonTag, streamingPaused } from "../streaming.js";
 import { isYouTube, loadFollows, unfollowChannel, videoId as youTubeId } from "../youtube.js";
 import { feature } from "../prototype.js";
+import { ownCaptionsOnly } from "../ytblocked.js";
 import { canWriteHere, readyToTranscribe } from "../components/modeloffer.js";
 import { clock, scrollPreviews, startAt } from "../ytpreview.js";
 import { STATES, addedAt, arrange, changedCount, cleanChoice, stateOf } from "../libsort.js";
@@ -363,6 +364,11 @@ export async function render(view, { feedId: routeFeed, query }) {
             ${phone ? `<button type="button" id="refresh" class="ghost icon" title="Check for new episodes and sync with Google Drive" aria-label="Refresh and sync">${icon("refresh", 20)}</button>` : ""}
           </div>
         </div>
+        <form class="yt-link" id="yt-link" hidden novalidate>
+          <input type="url" id="yt-link-in" placeholder="Paste a YouTube link" aria-label="Paste a YouTube link" autocomplete="off" spellcheck="false" dir="ltr" enterkeyhint="go">
+          <button type="submit" id="yt-link-go">Open</button>
+          <p class="yt-link-bad" id="yt-link-bad" role="alert" hidden></p>
+        </form>
         ${phone ? `<div class="feed-list sub-list" id="podcast-list" hidden></div>` : ""}
         <div class="lib-courses" id="lib-courses" hidden>
           <label class="course-variety" id="course-variety" hidden>
@@ -412,7 +418,35 @@ export async function render(view, { feedId: routeFeed, query }) {
   const stopSection = watchSection(() => kind, () => kind !== "home" && root.isConnected && Date.now() - touchedAt < 120000);
   const $ = (sel) => root.querySelector(sel);
   const listEl = $("#episodes");
+  // ("You know about 85% of this" under each item, prototype know_about: components/knowabout.js)
+  if (feature("know_about")) import("../components/knowabout.js").then((m) => m.watchList(listEl)).catch((e) => console.warn(e));
   let titleQuery = "";
+
+  // Prototype yt_gemini_key_web: the "Paste a YouTube link" box (shown by renderStrips under YouTube).
+  $("#yt-link").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = $("#yt-link-in");
+    const go = $("#yt-link-go");
+    const bad = $("#yt-link-bad");
+    const id = youTubeId(input.value);
+    bad.hidden = !!id;
+    bad.textContent = id ? "" : input.value.trim() ? "That isn't a YouTube video link." : "Paste a YouTube link first.";
+    if (!id) { input.focus(); return; }
+    if (go.disabled) return;
+    go.disabled = true;
+    const busy = toast(ownCaptionsOnly(state.status && state.status.settings) ? "Opening…" : "Getting captions…");
+    const done = () => { if (busy && busy.remove) busy.remove(); };
+    try {
+      const { watchVideo } = await import("../youtube.js");
+      await watchVideo(id, null, { beforeOffer: done });
+      input.value = "";
+    } catch (err) {
+      if (!err || !err.quiet) toast((err && err.message) || "Couldn't open this video.", { error: true, fix: false });
+    } finally {
+      done();
+      go.disabled = false;
+    }
+  });
 
   // ----- feeds -----
   /** The kinds and, under "Podcasts" or "YouTube", the podcasts or channels (strips on the phone). */
@@ -444,6 +478,9 @@ export async function render(view, { feedId: routeFeed, query }) {
     // (measured on screen: offsetLeft counts from another box, which left the chosen one half off the end; 40px keeps it
     // clear of the faded edge, scrollhint.js)
     if (phone && chosen) list.scrollLeft = Math.max(0, list.scrollLeft + chosen.getBoundingClientRect().left - list.getBoundingClientRect().left - 40);
+    // Prototype yt_gemini_key_web: "Paste a YouTube link" at the top of the YouTube kind (the owner, 2026-12-22: "the
+    // YouTube tab should have a paste link section here"); it opens the video as tapping one in the list does.
+    $("#yt-link").hidden = !(kind === "youtube" && feature("yt_gemini_key_web"));
     const strip = $("#podcast-list");
     strip.hidden = !manyFeeds(kind) && kind !== "youtube";
     strip.innerHTML = "";
