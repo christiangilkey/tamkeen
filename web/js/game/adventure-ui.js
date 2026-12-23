@@ -19,6 +19,7 @@ import { advDrawer } from "./adventure-draw.js";
 import * as AR from "./advareas.js";
 import { recordRun as bookRun, cleanBook } from "./advbook.js";
 import * as ST from "./advstarts.js";
+import * as LT from "./advlight.js";
 import { pondOpen } from "./fishing.js";
 import * as L from "./advlore.js";
 import { relicById, iconOf } from "./advitems.js";
@@ -285,6 +286,8 @@ export async function chooseDoor(vocab, run) { // (exported for the phone checks
 export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "willow", seed = (Math.random() * 2 ** 32) >>> 0, run = null, sealed = null, roads = null }) {
   let a = null;
   let hud = null, recorded = false;
+  // (the first area of a player's first run is always by day)
+  const look = feature("adv_light") ? LT.lookOf(area, seed, (run && run.loop) || 0, { first: !(cleanBook(getGame().adventure).runs > 0) && !((run && run.cleared) > 0) }) : null;
   let pictures = null; // (the arena's Adventure drawer once the screen has made it: the progress pop-up asks it where the creature is, prototype adv_progress)
   // what the run did, for the village's Muffles to talk about (advlore.js flags, game save `advFlags`)
   const flag = (event, id) => { const fl = L.flagsFor(event, id); if (!fl.length) return; const game = getGame(); for (const f of fl) L.setFlag(game, f); saveGame(); };
@@ -322,6 +325,9 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       fire: () => { AB.input(a, { fire: true }); return []; },
     },
     view: () => { const v = AB.view(a); if (hud) hud.paint(v); return v; },
+    // (prototype adv_light: the look this area wears decides its light and weather, advlight.js; off, the screen's own rule)
+    look: () => look,
+    sky: () => (look && a ? LT.lookSky(a.map, look) : null),
     result: () => AB.result(a),
     players: () => [],
     attach: () => {},

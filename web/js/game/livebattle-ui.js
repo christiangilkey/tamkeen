@@ -72,6 +72,8 @@ const PLACEHOLDER = { grass: "#5f9442", dirt: "#8a6a45", sand: "#d8c27c", snow: 
 // A roof before its art is drawn: a colour for each style.
 const ROOF_COLOUR = { thatch: "#c9a14a", red: "#b4553a", slate: "#4e5a6e", shingle: "#7a5234", tower: "#4e5a6e" };
 const LIGHT = { night: "rgba(18, 24, 70, .32)", dim: "rgba(0, 0, 0, .22)", warm: "rgba(255, 110, 40, .08)" };
+// (prototype adv_light, with the lighting setting off: an Adventure area's look as one plain shade, a dusk look too)
+const UNLIT = { ...LIGHT, dark: LIGHT.dim, purple: "rgba(40, 10, 70, .22)", dusk: "rgba(70, 30, 80, .14)" };
 // The effects (game-art/battle/fx/), and the older battle art to show while one isn't drawn yet.
 const FX_OLD = { projectile: (el) => `battle/shot_${el}.png`, impact: (el) => `battle/hit_${el}.png`, guard: () => "battle/shield.png",
   heal: () => "battle/heal.png", power: () => "battle/boost.png", faint: () => "battle/faint.png", miss: () => "battle/glance.png",
@@ -354,7 +356,8 @@ export function runLiveBattle(setup, vocab) {
   want("fx/shadow_m.png");
   want("ui/digits.png");
   const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want, bossFrame }) : null; // (Adventure's own pictures)
-  const AIR = ADV ? airDrawer({ ctx, want, map }) : null; // (each area's air: spray, embers, rain, mist ...; advair-draw.js)
+  const LOOK = ADV && NET.look ? NET.look() : null; // (prototype adv_light: the area's own look decides its light and weather, advlight.js; null: as before)
+  const AIR = ADV ? airDrawer({ ctx, want, map, look: LOOK }) : null; // (each area's air: spray, embers, rain, mist ...; advair-draw.js)
   // (a raid boss's version, all four pictures: waited for with the arena, so it never comes in as anything else)
   if (RAID && !ADV) { const first = viewNow(); for (const file of raidSheets(first.foe.id, first.raid && first.raid.look)) want(file); }
   // The arena shows, and the battle starts, only once its ground, props and roofs are all in (render.js sceneGate; the
@@ -776,7 +779,7 @@ export function runLiveBattle(setup, vocab) {
     if (ADVDRAW) { ADVDRAW.fx(v, now, calm()); ADVDRAW.over(v, now, calm()); } // (darts, the falls' spray; the energy shield, over the creature)
     else if (RAID) focusBubbles(v, now); // (prototype pve_focus: the focus shield round a creature whose card is open)
     if (litNow) lightArena(now, lv, ox, oy);
-    else if (LIGHT[map.light]) { ctx.fillStyle = LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
+    else if (LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]) { ctx.fillStyle = LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
     if (litNow) drawMarks(now);
     if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
@@ -821,7 +824,7 @@ export function runLiveBattle(setup, vocab) {
   /** The arena lit (lightArena's light map over all that stands in it, the lamps' halos, the rain, the finish), each
    * creature with a soft light of its own so neither is ever lost in the dark. */
   function lightArena(now, lv, ox, oy) {
-    const sky = battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() });
+    const sky = (LOOK && NET.sky && NET.sky()) || battleSky(map, { shared: !!NET, hour: hourOf(), rain: rainyOn() });
     const share = sky.indoor ? 1 : nightShare(sky.hour), k = sky.indoor ? 1 : Math.min(1, darkAt(sky.hour) / NIGHT_DARK);
     // (indoors every lamp is lit and the glow is at its strongest: softer and smaller there, so the room isn't blown out)
     const kk = sky.indoor ? 0.45 : k, rr = sky.indoor ? 0.8 : 1;
@@ -833,7 +836,7 @@ export function runLiveBattle(setup, vocab) {
       : st.kind === "bottle" && bt && bt.n ? [[st.x, st.y - 14, 26 + 20 * Math.min(1, bt.n / Math.max(1, bt.need)), 0.8 * glow, undefined, [120, 240, 210]]] : []) : [];
     lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own, ...props], share, rain: sky.rain, now, calm: calm(), lv,
       ambient: sky.ambient || null, leafMode: LEAFY.has(map.theme) ? "all" : "none", pop: false }); // (no "pop" or glow pass in a battle: its canvas can be the screen's own pixels, four times the village's)
-    if (map.light === "warm") { ctx.fillStyle = LIGHT.warm; ctx.fillRect(ox, oy, viewport.w, viewport.h); } // (the volcano's glow)
+    if ((LOOK ? LOOK.light : map.light) === "warm") { ctx.fillStyle = LIGHT.warm; ctx.fillRect(ox, oy, viewport.w, viewport.h); } // (the volcano's glow)
     if (sky.rain) rainShade(ctx, ox, oy, viewport.w, viewport.h);
     if (lamps.length) halos(ctx, lamps, 1);
     if (sky.rain) rainDrops(ctx, null, ox, oy, viewport.w, viewport.h, now, { surface: rainSurface, lights: lamps, dark: share });
