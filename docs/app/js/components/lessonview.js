@@ -9,6 +9,7 @@ import { LESSON_AUDIO_EXT, LESSON_DOC_ACCEPT, isLessonAudio, readLessonFiles } f
 import { findQuestions } from "../lessonparse.js";
 import { fieldsOf, linkFields } from "../pagelayout.js";
 import { feature } from "../prototype.js";
+import { readyToTranscribe } from "./modeloffer.js";
 import { bodyOf, mark, optionLabel, respot, splitItems, tally } from "../lessons.js";
 import { addAudioFiles, addTrack, episodeByUid, passageBlocks, removeLesson, saveLesson, savePassage, trackBlob, trackOfEpisode } from "../lessonstore.js";
 import { packTranscript } from "../sharetext.js";
@@ -253,7 +254,8 @@ export function lessonView(el, recIn, { roles = { teacher: [] }, back, assigned 
         acts.append(fix);
       } else if (st === "new" || st === "failed") {
         const go = h(`<button type="button" class="ghost small">Transcribe</button>`);
-        go.onclick = async () => { await api("/episodes/transcribe", { method: "POST", body: { ids: [ep.id] } }).catch((e) => toast(e.message, { error: true })); tracks(); };
+        const send = async () => { await api("/episodes/transcribe", { method: "POST", body: { ids: [ep.id] } }).catch((e) => toast(e.message, { error: true })); tracks(); };
+        go.onclick = async () => { if (await readyToTranscribe(send)) send(); }; // (the speech model is offered first when there is none)
         acts.append(go);
       }
       if (own) {

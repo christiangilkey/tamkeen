@@ -1,0 +1,425 @@
+// A voice call with an AI inside Tamkeen (prototype "voice_call", the owner, 2026-12-18), opened from Content →
+// Conversation. One phone can't run an AI app's call and the live helper at once (Android lets no app hear another
+// app's call), so here Tamkeen makes the call itself: the learner talks, the AI answers out loud (Google's Gemini Live,
+// voicecall.js), what it says appears as it says it, every word tappable, with up to three things to say next. The
+// learner's own words are not written down.
+//
+// It runs on the learner's own "Gemini key for calls", a setting of its own: no other key is used for calls, and this
+// one for nothing but calls (the owner). The key is tried before each call. The key field here is the one in Settings.
+//
+// Only for learners who answered that they are 18 or older (callage.js): asked before the key field shows, and checked
+// again before a key is saved or used, before the microphone, and before every connection.
+
+import { h, saveSettings, state } from "../app.js";
+import { callStatus, callYoungNote, callsOpenNow, requireCallAge } from "../callage.js";
+import { changeLink } from "../onlineage.js";
+import { callAudio } from "../callaudio.js";
+import { cleanKey, askJson } from "../definer.js";
+import { transport } from "../define-service.js";
+import { CHECK_MS, hopeless, inTime, problemText } from "../hearcheck.js";
+import { t } from "../i18n.js";
+import { icon } from "../icons.js";
+import { setLang } from "../languages.js";
+import { offlineIdeas } from "../liveideas.js";
+import { KEEP_LINES, cleanHelp, helpLevel, helpPrompt, sentencesOf } from "../livehelp.js";
+import { feature } from "../prototype.js";
+import { micProblem } from "../review/pronounce.js";
+import { kindOf } from "../trouble.js";
+import { CALL_KEY, checkCallKey, clock, makeCall } from "../voicecall.js";
+import { courseWords, tappable } from "./coursewords.js";
+import { openModal } from "./modal.js";
+
+const TOLD = "callPrivacyTold";   // the line about where the voice goes has been read once on this device
+const LINES = 40;                 // turns of the AI's kept on the screen
+const NO_SPACE = ["ja", "zh", "th"];
+const ICON = { question: "question", focus: "target", help: "words" };
+
+const savedKey = () => cleanKey(((state.status && state.status.settings) || {})[CALL_KEY] || "");
+const told = () => { try { return localStorage.getItem(TOLD) === "1"; } catch { return false; } };
+
+let goodKey = "";                 // the key that last worked, so the next call starts without trying it again
+
+/** Why this key can't make a call right now ("" = it can). */
+async function keyTrouble(key) {
+  if (!callsOpenNow()) return "age";
+  if (key === goodKey) return "";
+  if (navigator.onLine === false) return "network";
+  let slow = false;
+  const ask = async ({ url, headers }) => {
+    try {
+      const res = await inTime(fetch(url, { headers, cache: "no-store" }), CHECK_MS);
+      return { status: res.status, text: await res.text() };
+    } catch (e) {
+      slow = kindOf(e) === "slow";
+      return { status: 0, text: "" };
+    }
+  };
+  const kind = await checkCallKey(key, ask);
+  if (!kind) goodKey = key;
+  return slow ? "slow" : kind;
+}
+
+/** A failure in plain words. A key or model problem is put right on this screen, not in another part of Settings. */
+export function callProblem(kind) {
+  if (kind === "key") return t("Gemini refused this key. It may be wrong or expired. Paste another one.");
+  if (kind === "model") return t("This key can't make voice calls. Paste another one.");
+  return problemText(kind, "Gemini");
+}
+
+/** The "Gemini key for calls" field, here and in Settings. `flush()` saves what is typed at once. */
+export function callKeyField({ onSaved = () => {} } = {}) {
+  const el = h(`<div class="ai-field ai-wide vc-keyfield">
+    <label for="vcKey">Gemini key for calls</label>
+    <div class="ai-key"><input type="password" id="vcKey" autocomplete="off" spellcheck="false" autocapitalize="off"><button type="button" class="vc-show" aria-pressed="false">Show</button></div>
+    <span class="small vc-saved" role="status"></span></div>`);
+  const input = el.querySelector("input");
+  const note = el.querySelector(".vc-saved");
+  const show = el.querySelector(".vc-show");
+  input.value = savedKey();
+  let timer = 0;
+  const say = (text, bad = false) => { note.textContent = text; note.style.color = bad ? "var(--danger)" : "var(--teal)"; };
+  async function save() {
+    clearTimeout(timer);
+    const key = cleanKey(input.value);
+    if (key === savedKey()) return;
+    if (key && (await callStatus()) !== "ok") return; // (the field isn't shown then: an account changed under it)
+    try {
+      await saveSettings({ [CALL_KEY]: key });
+      say(key ? t("Saved") : t("Key removed."));
+      onSaved(key);
+    } catch (e) { say(t("The key couldn't be saved: {0}", e.message), true); }
+  }
+  input.addEventListener("input", (e) => {
+    clearTimeout(timer);
+    if (/^insertFrom(Paste|Drop)/.test(e.inputType || "")) save();
+    else timer = setTimeout(save, 700);
+  });
+  input.addEventListener("change", save);
+  show.onclick = () => {
+    const hidden = input.type === "password";
+    input.type = hidden ? "text" : "password";
+    show.setAttribute("aria-pressed", String(hidden));
+    show.textContent = hidden ? t("Hide") : t("Show");
+  };
+  return { el, input, flush: save, quiet: () => { note.textContent = ""; } };
+}
+
+/** The card in Settings, with the other keys, while the prototype is on. Returns what to do on leaving. */
+export function callKeyCard(body) {
+  if (!feature("voice_call")) return () => {};
+  const card = h(`<section class="card stack" id="callkey"><h2>Voice calls</h2>
+    <p class="small">For talking with an AI in Content, under Conversation. This key is used only for calls.</p>
+    <div class="vc-agepart"></div></section>`);
+  const about = card.querySelector("p"), part = card.querySelector(".vc-agepart");
+  let field = null;
+  // The key field only for 18 or older (or a DLI student); the age question behind a button; a younger learner sees why
+  // not, and when calls open.
+  async function draw() {
+    const status = await callStatus();
+    if (status === "ok" && field) return;
+    field = status === "ok" ? callKeyField() : null;
+    about.hidden = status === "young";
+    if (field) part.replaceChildren(field.el);
+    else if (status === "young") { // (why, and "Change it" for a mistyped date: the page draws itself again after)
+      part.replaceChildren(h(`<p class="small vc-young"></p>`), changeLink());
+      part.firstChild.textContent = callYoungNote();
+    }
+    else {
+      part.replaceChildren(h(`<button type="button" class="vc-setup">Set up voice calls</button>`));
+      part.firstChild.onclick = async () => { await requireCallAge(); draw(); };
+    }
+  }
+  const onAge = () => { if (card.isConnected) { draw(); return; } window.removeEventListener("tamkeen:online-age", onAge); window.removeEventListener("tamkeen:call-age", onAge); };
+  window.addEventListener("tamkeen:online-age", onAge);
+  window.addEventListener("tamkeen:call-age", onAge);
+  body.append(card);
+  draw();
+  return () => field && field.flush();
+}
+
+/**
+ * The call, in a sheet. `prompt`: what the AI is told (convprompt.js, the version for a call). `useOwn()`: the learner
+ * would rather use their own AI app. Call it from the tap itself: sound can only start from a tap on an iPhone. The age
+ * comes first: nothing of the call opens until it is settled.
+ */
+export async function openVoiceCall(opts) {
+  if (callsOpenNow()) callSheet(opts, true);
+  else if (await requireCallAge(opts)) callSheet(opts, false); // (the question came between the tap and here: no sound yet)
+}
+
+function callSheet(opts, fromTap) {
+  const { lang, variety = "", level = "2", topic = "", focus = [], explain = "English", prompt = "", useOwn = () => {} } = opts;
+  const gap = NO_SPACE.includes(lang) ? "" : " ";
+  const el = h(`<div class="vc lvh" data-view="ready">
+    <div class="vc-top"><p class="lvh-status" role="status"><span class="lvh-dot" aria-hidden="true"></span><span class="lvh-state"></span></p>
+      <p class="vc-time" role="timer" aria-live="off" aria-label="Length of the call" hidden></p></div>
+    <p class="lvh-problem vc-problem" role="alert" hidden></p>
+    <div class="vc-key" hidden><p class="vc-need">Calls need a Gemini key.</p></div>
+    <p class="cp-note vc-privacy" hidden>What you say goes to Google. Depending on your key's plan, Google may use it to improve its products, and people there may review it.</p>
+    <section class="vc-said" aria-label="What the AI says" hidden><p class="lvh-empty">What the AI says appears here. Tap a word to see what it means.</p><div class="vc-lines"></div></section>
+    <section class="vc-ideas" hidden><h3>${icon("speak", 20)}<span>You could say</span></h3><ul class="cp-items lvh-idealist"></ul></section>
+    <div class="vc-bar">
+      <button type="button" class="primary vc-start">${icon("phone", 20)}<span>Start call</span></button>
+      <button type="button" class="vc-own">Use my own AI app</button>
+      <button type="button" class="vc-mute" aria-pressed="false">${icon("mic", 20)}<span>Mute</span></button>
+      <button type="button" class="danger-solid vc-hang">${icon("hangup", 20)}<span>Hang up</span></button>
+    </div></div>`);
+  const $ = (s) => el.querySelector(s);
+  const [dot, word, time, problem, keyBox, privacy, said, lines, ideas, list, startBtn, ownBtn, muteBtn, hangBtn] =
+    [".lvh-dot", ".lvh-state", ".vc-time", ".vc-problem", ".vc-key", ".vc-privacy", ".vc-said", ".vc-lines", ".vc-ideas", ".lvh-idealist", ".vc-start", ".vc-own", ".vc-mute", ".vc-hang"].map($);
+  const field = callKeyField({ onSaved: () => { problem.hidden = true; } });
+  keyBox.append(field.el);
+
+  let audio = null, call = null, lock = null, ticking = 0;
+  let view = "ready", stage = "";       // stage: checking, connecting, talking, lost
+  let began = 0, length = 0, muted = false;
+  let turn = null;                      // the AI's turn being spoken: {p, rest, text, done}
+  let heard = [], turns = 0;
+  let asking = false, again = false, aiOff = false;
+  const live = () => view === "call";
+
+  function show(next) {
+    view = next;
+    el.dataset.view = next;
+    el.classList.toggle("on", next === "call");
+    startBtn.hidden = next === "call";
+    startBtn.querySelector("span").textContent = next === "ended" ? t("Call again") : t("Start call");
+    ownBtn.hidden = next !== "ready";
+    muteBtn.hidden = hangBtn.hidden = next !== "call";
+    time.hidden = next === "ready" || !length && next === "ended";
+    said.hidden = next === "ready" || (next === "ended" && !lines.children.length);
+    if (next !== "call") ideas.hidden = true;
+    if (next === "ready") { keyBox.hidden = !!savedKey(); privacy.hidden = told(); }
+    else { keyBox.hidden = true; privacy.hidden = true; }
+    $(".vc-top").hidden = next === "ready";
+    tick();
+  }
+
+  /** The state line and the clock. */
+  function tick() {
+    if (live() && began) length = (Date.now() - began) / 1000;
+    const now = view === "ended" ? t("Call ended")
+      : stage === "lost" ? t("Reconnecting…")
+        : stage !== "talking" ? t("Connecting…")
+          : audio && audio.talking() ? t("Speaking")
+            : muted ? t("You're muted") : t("Listening to you…");
+    if (word.textContent !== now) word.textContent = now;
+    el.classList.toggle("quiet", live() && (stage !== "talking" || muted));
+    const c = clock(length);
+    if (time.textContent !== c) time.textContent = c;
+  }
+
+  // ---- what the AI says ----
+  function addText(text) {
+    if (!turn) {
+      const p = h(`<p class="vc-line"><span class="vc-rest"></span></p>`);
+      setLang(p, lang);
+      lines.append(p);
+      while (lines.children.length > LINES) lines.firstChild.remove();
+      $(".lvh-empty").hidden = true;
+      turn = { p, rest: p.firstChild, text: "", done: 0 };
+    }
+    turn.text += text;
+    settle(false);
+  }
+  /** Finished sentences become tappable; the one still being said stays plain until it ends. */
+  function settle(all) {
+    if (!turn) return;
+    const parts = sentencesOf(turn.text);
+    const till = all ? parts.length : parts.length - 1;
+    while (turn.done < till) {
+      const s = parts[turn.done++];
+      const span = document.createElement("span");
+      span.textContent = s;
+      turn.rest.before(span, gap);
+      tappable(span, lang, { source: t("Voice call") });
+      heard.push(s);
+    }
+    heard = heard.slice(-KEEP_LINES);
+    turn.rest.textContent = all ? "" : parts[parts.length - 1] || "";
+    lines.scrollTop = lines.scrollHeight;
+    if (all) turn = null;
+  }
+
+  // ---- what the learner could say ----
+  function showIdeas(got) {
+    if (!got.length) return;
+    list.replaceChildren(...got.slice(0, 3).map((i) => {
+      const li = h(`<li class="lvh-idea"><span class="lvh-kind" aria-hidden="true">${icon(ICON[i.kind] || "speak")}</span><span class="cp-row-text"><span class="lvh-say"></span><small></small></span></li>`);
+      const say = li.querySelector(".lvh-say");
+      setLang(say, lang);
+      say.textContent = i.text;
+      tappable(say, lang, { tr: i.meaning, source: t("Voice call") });
+      li.querySelector("small").textContent = i.meaning || "";
+      return li;
+    }));
+    ideas.hidden = false;
+    lines.scrollTop = lines.scrollHeight;
+  }
+  const builtIn = () => showIdeas(offlineIdeas({ lang, variety, topic, heard, focus, turn: turns }).ideas);
+  async function suggest() {
+    if (!heard.length || !live() || !callsOpenNow()) return;
+    if (aiOff) { builtIn(); return; }
+    if (asking) { again = true; return; }
+    asking = true;
+    const key = savedKey();
+    try {
+      const ask = helpPrompt({ lang, variety, explain, level: helpLevel(level), topic, heard, fresh: "", mixed: false, focus });
+      const got = cleanHelp(await askJson({ provider: "gemini", model: "", key, effort: "low" }, ask, transport)).ideas;
+      if (live()) { if (got.length) showIdeas(got); else builtIn(); }
+    } catch (e) {
+      if (hopeless(kindOf(e))) aiOff = true;
+      if (live()) builtIn();
+    }
+    asking = false;
+    if (again) { again = false; suggest(); }
+  }
+
+  // ---- the call ----
+  function fail(text) {
+    stop();
+    problem.textContent = text;
+    problem.hidden = false;
+    field.quiet();
+    show(lines.children.length ? "ended" : "ready");
+  }
+  let aged = false; // (sent back to the age question, once)
+  function failKind(kind) {
+    if (kind === "age") { if (!aged) { aged = true; m.close(); openVoiceCall(opts); } return; }
+    if (kind === "key" || kind === "model") goodKey = "";
+    fail(callProblem(kind));
+    if (kind === "key" || kind === "model") { keyBox.hidden = false; $(".vc-need").hidden = true; }
+  }
+  /** Everything off: the line, the microphone, the sound, the screen kept awake. */
+  function stop() {
+    const c = call, a = audio;
+    call = null; audio = null;
+    if (c) c.hangUp();
+    if (a) a.close();
+    settle(true);
+    stage = "";
+    clearInterval(ticking);
+    if (lock) lock.release().catch(() => {});
+    lock = null;
+  }
+  const hangUp = () => { if (!live()) return; stop(); show("ended"); };
+
+  async function keepAwake() {
+    if (!live() || lock || !navigator.wakeLock) return;
+    try {
+      const l = await navigator.wakeLock.request("screen");
+      if (!live()) { l.release().catch(() => {}); return; }
+      lock = l;
+      l.addEventListener("release", () => { if (lock === l) lock = null; });
+    } catch { /* low battery: the screen may go dark, the call goes on */ }
+  }
+
+  async function start() {
+    if (live()) return;
+    if (!callsOpenNow()) { failKind("age"); return; }
+    let mine;
+    // The sound is made first, inside the tap.
+    try { mine = callAudio({ onPiece: (b) => call && call.speak(b), onLevel: (n) => dot.parentNode.style.setProperty("--lvh-level", Math.min(1, n * 6).toFixed(2)), onLost: () => back() }); }
+    catch { fail(t("This browser can't make voice calls. Try the newest Chrome, Edge, Safari or Firefox.")); return; }
+    if ((await callStatus()) !== "ok") { mine.close(); failKind("age"); return; } // (another account since the sheet opened)
+    if (field.input.value && !keyBox.hidden) await field.flush();
+    const key = savedKey();
+    if (!key) {
+      mine.close();
+      problem.hidden = true;
+      keyBox.hidden = false;
+      field.input.focus();
+      return;
+    }
+    if (!privacy.hidden) { try { localStorage.setItem(TOLD, "1"); } catch { /* asked again next time */ } }
+    audio = mine;
+    problem.hidden = true;
+    lines.replaceChildren();
+    $(".lvh-empty").hidden = false;
+    ideas.hidden = true;
+    heard = []; turn = null; turns = 0; aiOff = false; began = 0; length = 0;
+    setMute(false);
+    stage = "checking";
+    show("call");
+    clearInterval(ticking);
+    ticking = setInterval(tick, 200);
+    const kind = await keyTrouble(key);
+    if (audio !== mine) return;         // hung up meanwhile
+    if (kind) { failKind(kind); return; }
+    try { await mine.mic(); } catch (e) {
+      if (audio === mine) fail(t(micProblem(e)) || t("Tamkeen needs permission to use the microphone to hear you."));
+      return;
+    }
+    if (audio !== mine) return;
+    call = makeCall({
+      key, lang, prompt,
+      on: {
+        state(s) { if (audio !== mine) return; if (s === "ended") { hangUp(); return; } stage = s; if (s === "talking" && !began) began = Date.now(); tick(); },
+        audio: (b) => mine.play(b),
+        said: (s) => { if (audio === mine) addText(s); },
+        interrupted: () => { mine.hush(); if (audio === mine) settle(true); },
+        turn: () => { if (audio !== mine) return; settle(true); turns++; suggest(); },
+        failed: (k) => { if (audio === mine) failKind(k); },
+      },
+    });
+    call.start();
+    keepAwake();
+  }
+
+  function setMute(yes) {
+    muted = yes;
+    if (audio) audio.mute(yes);
+    if (call) call.mute(yes);
+    muteBtn.setAttribute("aria-pressed", String(yes));
+    muteBtn.innerHTML = `${icon(yes ? "micoff" : "mic", 20)}<span></span>`;
+    muteBtn.lastChild.textContent = yes ? t("Unmute") : t("Mute");
+    tick();
+  }
+
+  /** Back from a dark screen, another app, or a spell without internet. */
+  async function back() {
+    if (!live() || !audio || document.visibilityState === "hidden") return;
+    const mine = audio;
+    mine.wake();
+    keepAwake();
+    if (!call) return;
+    call.nudge();
+    if (mine.micAlive()) return;
+    try { await mine.remic(); } catch (e) { if (audio === mine) fail(t(micProblem(e)) || t("Tamkeen needs permission to use the microphone to hear you.")); }
+  }
+
+  startBtn.onclick = start;
+  hangBtn.onclick = hangUp;
+  muteBtn.onclick = () => setMute(!muted);
+  ownBtn.onclick = () => { m.close(); useOwn(); };
+  document.addEventListener("visibilitychange", back);
+  window.addEventListener("online", back);
+  window.addEventListener("pagehide", hangUp);
+  // Escape during a call closes a word's popup, never the call (caught before the sheet hears it).
+  const onEscape = (e) => {
+    if (e.key !== "Escape" || !live()) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    word.click(); // (a tap beside the popup closes it)
+  };
+  const m = openModal({
+    title: t("Voice call"), wide: true, cls: "vc-modal",
+    onClose() {
+      stop();
+      view = "ended";
+      stopWords();
+      document.removeEventListener("visibilitychange", back);
+      window.removeEventListener("online", back);
+      window.removeEventListener("pagehide", hangUp);
+      window.removeEventListener("keydown", onEscape, true);
+    },
+  });
+  m.body.append(el);
+  const stopWords = courseWords(el, { dialect: variety, onSay: (text) => { if (audio) audio.sayingWord(text); } });
+  window.addEventListener("keydown", onEscape, true);
+  // A stray tap beside the sheet must not end a call.
+  m.el.addEventListener("click", (e) => { if (e.target === m.el && live()) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  show("ready");
+  if (fromTap && savedKey() && told()) start();
+  else callStatus().then((status) => { if (status !== "ok") failKind("age"); }); // (an account changed since the last look)
+}

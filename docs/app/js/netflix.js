@@ -128,6 +128,27 @@ export function extensionLink(ua = typeof navigator !== "undefined" ? navigator.
 export const extensionHere = (doc = typeof document !== "undefined" ? document : null) =>
   !!(doc && doc.documentElement && doc.documentElement.dataset && doc.documentElement.dataset.tamkeenExtension);
 
+/** The oldest extension whose subtitles still come on Netflix: Netflix renamed the parts of its player, and 0.88.1
+ * (2026-12-05) was the first to know the new names. A copy added by hand never updates itself, so the web app
+ * has to say it. Raise this when Netflix changes again and a newer extension is needed. */
+export const EXTENSION_MIN = "0.88.1";
+
+/** Is the extension in this browser too old for Netflix? (No extension, or a version that can't be read: no.) */
+export function extensionOld(doc = typeof document !== "undefined" ? document : null) {
+  if (!extensionHere(doc)) return false;
+  const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(doc.documentElement.dataset.tamkeenExtension));
+  if (!m) return false;
+  const min = EXTENSION_MIN.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if (Number(m[i + 1]) !== min[i]) return Number(m[i + 1]) < min[i];
+  return false;
+}
+
+/** How to update the extension: the install page's "Updating it" part, or its store page. */
+export function extensionUpdateLink(ua = typeof navigator !== "undefined" ? navigator.userAgent : "", ui = "") {
+  const url = extensionLink(ua, ui);
+  return url.startsWith(EXTENSION_PAGE) ? `${url}#updating` : url;
+}
+
 // ---------- where Netflix can play ----------
 
 /**

@@ -520,6 +520,13 @@ export function blockAt(lines, x, y) {
   return b;
 }
 
+/** The zoom while two fingers spread: `from` times how far they have moved apart, from the whole page (1) to 5 times.
+ *  Almost the whole page is the whole page. */
+export function pinchZoom(from, spread) {
+  const z = Math.max(1, Math.min(5, from * (Number.isFinite(spread) && spread > 0 ? spread : 1)));
+  return z < 1.05 ? 1 : Math.round(z * 100) / 100;
+}
+
 /** How much to zoom so `block` fills the screen's width, with a little room each side: between 1.5 and 4 times. */
 export function zoomFor(block) {
   if (!block) return 2;

@@ -1,0 +1,17 @@
+# v0.99.0 release notes (What's new), the owner's own lines.
+e3866df2	Voice call sulod sa Tamkeen: pakigsulti og kusog sa usa ka AI gamit ang imong kaugalingong Gemini key. Ang iyang mga pulong makita samtang mosulti, matuplok ang matag pulong, ug makakuha ka og mga ideya kung unsa ang sunod nimong isulti. 18+ lang, ug ang mga estudyante sa DLI diretso nga makasulod.
+dca5efdd	Ang Panag-istoryahanay mosusi una sa imong speech key ug mopasabot sa mga problema sa yanong mga pulong.
+d3f0800f	Ang "Praktis sa OPI" gitawag og "Base sa sitwasyon" gawas kung estudyante ka sa DLI.
+446b93ea	Pagsusi sa pagbasa: usahay, usa ka card nga baylo ang kolor mopakita og sentence nga may pulong nga imong nahibaloan nga may linya sa ilawom. Ikaw ang moingon kung unsa ang kahulogan niini. Naka-on kini sa mga 1 sa matag 15 ka card ug mausab sa Settings.
+9134b2a8	Susiha ang akong mga hulagway: naglista sa mga hulagway sa card nga tingali dili mohaum sa ilang pulong, aron makuha nimo kini.
+cf2a4e73	Ang mga bag-ong estudyante nga wala pay pulong makakuha og "Sugdi sa 50 ka labing komon nga mga pulong".
+f96be096	Bag-ong mga menu isip mga eksena: ang tigom sa raid, ang Libro sa Pagluto nga may 15 ka bag-ong hulagway sa pagkaon, ug Mga pulong sa dula.
+250d8820	Ang mga away sa Panimpalad naggamit na sa imong kaugalingong mga flashcard imbes nga multiple choice.
+f0a042dc	Pahibalo nga "Pindota ang W A S D aron molihok" sa mga away sa kompyuter.
+fab748df	Mga raid: Ang Pagkalimot mibalik sa tulo ka bersyon (Puting Unos, Nasunog nga mga Panid, Gikawat nga Bulawan).
+06c14bc1	Uma sa telepono nga gitagilid: ang mga card naa sa kilid sa uma ug walay maputol. Dili na molukso ang screen sa mga dula.
+61fadc93	Mas lingin nga mga ngilit sa tubig sa Panimpalad ug sa linaw.
+c0987f7e	Mas klaro nga mga mensahe kung dili mohatag ang YouTube sa captions, ug ang gi-paste nga mga transcript mogana sa bisan unsang pinulongan.
+ab069f25	Bag-ong logo: ang Muffle nga may hood, sa matag icon sa app.
+6e650a15	Ang I-reset ang Tamkeen tinuod na nga magsugod pag-usab ug mopapas sa imong mga key gikan sa device.
+bdcc1264	Ang Kontaka nagpakita sa address sa suporta, ug walay personal nga detalye nga makita bisan asa sa app.

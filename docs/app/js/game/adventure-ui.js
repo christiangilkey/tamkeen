@@ -80,6 +80,31 @@ const STYLE = `
 .adv-foot { width: 100%; }
 .adv-foot:empty { display: none; }
 @media (min-width: 900px) { .live-wrap.rp-on > .lb { height: 100%; } }
+/* prototype adv_cards: a move opens one of the player's own cards (the owner, 2026-12-18). The game is always the
+   split view: on a phone the arena a little smaller over big move buttons, the card taking the buttons' place (1A); on
+   a computer the game on the left half, the moves and the cards on the right (2A). The run's line sits under the arena,
+   not over it; the streak and the spot checks' luck aren't part of a fight. */
+.live-wrap.adv-cards .lb-combo, .live-wrap.adv-cards .rp-calls, .live-wrap.adv-fight .rp-bar,
+.live-wrap.adv-cards .rv-docked .rv-streak, .live-wrap.adv-cards .rv-docked .rv-boost, .live-wrap.adv-cards .rv-docked .rv-speedline { display: none !important; } /* (no streaks in card fights: the owner, 2026-12-18) */
+.live-wrap.adv-cards .adv-foot { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.live-wrap.adv-cards .adv-hud { position: static; max-width: 100%; padding: 0 4px; background: none; border-radius: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 12px; row-gap: 0; }
+.live-wrap.adv-cards .adv-hud .adv-way { color: #f1cf7b; white-space: nowrap; }
+.live-wrap.adv-cards:not(.rp-on) > .lb > .lb-side { flex: 1 1 0; min-height: 0; justify-content: center; }
+.live-wrap.adv-cards:not(.rp-on) > .lb > .lb-stage { flex: 1 1 0; min-height: 0; }
+.live-wrap.adv-cards .lb-moves { flex: 1 1 auto; max-height: 340px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(60px, 1fr); }
+.live-wrap.adv-cards .lb-move { min-height: 0; height: 100%; }
+@media (min-width: 900px) {
+  .live-wrap.adv-cards:not(.rp-on) > .lb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: stretch; column-gap: var(--s-16); row-gap: var(--s-8); width: 100%; max-width: none; }
+  .live-wrap.adv-cards:not(.rp-on) > .lb > .lb-top { grid-column: 1; grid-row: 1; justify-self: center; max-width: 760px; }
+  .live-wrap.adv-cards:not(.rp-on) > .lb > .lb-stage { grid-column: 1; grid-row: 2; }
+  .live-wrap.adv-cards:not(.rp-on) > .lb > .adv-foot { grid-column: 1; grid-row: 3; }
+  .live-wrap.adv-cards:not(.rp-on) > .lb > .lb-side { grid-column: 2; grid-row: 1 / -1; align-self: center; height: min(100%, 520px); }
+  .live-wrap.adv-cards .lb-moves { max-height: none; }
+  .live-wrap.adv-cards.rp-on > .lb { order: 1; }
+  .live-wrap.adv-cards.rp-on > .rp-dock { order: 2; }
+}
 .adv-end-list { display: flex; flex-wrap: wrap; gap: 4px 8px; justify-content: center; }
 .adv-end-list span { padding: 2px 8px; border-radius: 10px; background: rgba(199, 220, 208, .12); }
 .adv-ico { width: 16px; height: 16px; image-rendering: pixelated; vertical-align: -3px; }
@@ -255,7 +280,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     get battle() { return a; },
     start({ ask = null } = {}) {
       a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
-        breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus") });
+        breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards") });
       flag("enter", area);
       const inst = a.inst;
       setTimeout(() => { hud = makeHud(a); }, 0); // (once the screen is in the page)
@@ -338,6 +363,11 @@ function summary(a, lines) {
   facts.textContent = t("{0} real cards answered · {1} foes beaten · {2} loose letters left", r.cards,
     Object.entries(r.beaten).reduce((s, [, n]) => s + n, 0), r.letters);
   lines.append(facts);
+  if (a.cardMode) { // (prototype adv_cards)
+    const f = document.createElement("div");
+    f.textContent = t("{0} cards answered in fights", r.fightCards || 0);
+    lines.append(f);
+  }
   const ids = Object.keys(r.items);
   if (ids.length) {
     const list = h(`<div class="adv-end-list"></div>`);
@@ -369,14 +399,20 @@ function makeHud(a) {
   if (!arena) return null;
   addStyle();
   arena.classList.add("adv-on");
-  const line = h(`<div class="adv-hud" dir="auto" aria-live="polite"><span class="adv-pair"><span class="adv-i adv-fogi" aria-hidden="true"></span><span class="adv-fog"></span></span> · <span class="adv-pair"><span class="adv-i adv-lettersi" aria-hidden="true"></span><span class="adv-letters"></span></span><span class="adv-items"></span></div>`);
+  const CARDS = !!a.cardMode; // (prototype adv_cards: a move opens a card; the split view; the line under the arena)
+  wrap.classList.toggle("adv-cards", CARDS);
+  // While a fight's card is open the battle's own keys (window) don't hear the keyboard: the card's keys and typing
+  // reach the card first, then stop here (the hint key would look for a question that isn't there; WASD would be eaten).
+  const keepKeys = (e) => { if (wrap.classList.contains("adv-fight")) e.stopPropagation(); };
+  if (CARDS) document.addEventListener("keydown", keepKeys);
+  const line = h(`<div class="adv-hud" dir="auto" aria-live="polite"><span class="adv-pair"><span class="adv-i adv-fogi" aria-hidden="true"></span><span class="adv-fog"></span></span> · <span class="adv-pair"><span class="adv-i adv-lettersi" aria-hidden="true"></span><span class="adv-letters"></span></span><span class="adv-way" hidden></span><span class="adv-items"></span></div>`);
   const btn = h(`<button type="button" class="adv-act" hidden></button>`);
   const say = h(`<div class="adv-say" dir="auto" hidden></div>`);
   const relic = h(`<button type="button" class="adv-relic" hidden><span class="adv-relic-ico"></span><span class="adv-relic-txt"></span></button>`); // (the run's relic: use it, then it waits)
   // (both act as the finger touches them, not as it lifts: in a busy fight a button can move or blink between the two,
   // and the tap was lost or walked the creature off, the owner, v0.94.0; a key or a click without a touch still works)
   pressNow(relic, () => { if (!a.over && !dock) events(AB.useRelic(a)); });
-  arena.append(line, btn, say, relic);
+  arena.append(...(CARDS ? [] : [line]), btn, say, relic);
   const hints = arena.querySelector(".lb-hints"); // (the hint cards' chip rides in the line, at its start: see STYLE)
   if (hints) line.prepend(hints);
   // (prototype adv_bag: a tap on the line, not on the hint chip, opens every item carried; the battle holds still)
@@ -400,18 +436,22 @@ function makeHud(a) {
   }
   const foot = h(`<div class="adv-foot"></div>`); // (the cards' line, under the arena while they're open)
   arena.closest(".lb").append(foot);
+  if (CARDS) { // (under the arena, so nothing covers the fight; the line's gaps stand between its parts, not dots)
+    for (const n of [...line.childNodes]) if (n.nodeType === 3) n.remove();
+    foot.append(line);
+  }
   const canvas = arena.querySelector("canvas");
   /** The line and the button sit at the foot of the arena's picture (the arena box can be taller than the picture). */
   function place() {
     const bottom = canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
-    const top = Math.max(0, bottom - line.offsetHeight - 6);
-    line.style.top = `${top}px`;
+    const top = Math.max(0, bottom - (CARDS ? 0 : line.offsetHeight) - 6);
+    if (!CARDS) line.style.top = `${top}px`;
     relic.style.top = `${Math.max(0, top - relic.offsetHeight - 8)}px`;
     const over = relic.hidden ? top : top - relic.offsetHeight - 8; // (with the relic up, the button goes over it: neither covers the other)
     btn.style.top = `${Math.max(0, over - btn.offsetHeight - 8)}px`;
     say.style.top = say.classList.contains("near") && !say.hidden && !btn.hidden ? `${Math.max(0, btn.offsetTop - say.offsetHeight - 8)}px` : ""; // (a "more letters" line: just above the button)
   }
-  let shown = "", near = null, dock = null, sayTimer = 0, stopped = false;
+  let shown = "", near = null, dock = null, sayTimer = 0, stopped = false, opening = false, shownAt = 0;
   /** A found item's card for a moment (advbook-ui.js: its name, tier, what it does, its lore line). */
   const showCard = (id) => {
     const c = itemCard(id, { fresh: true });
@@ -423,7 +463,7 @@ function makeHud(a) {
 
   pressNow(btn, () => use());
   async function use() {
-    if (!near || dock || a.over) return;
+    if (!near || dock || opening || a.over) return;
     if (near.kind === "pick") { const id = near.thing; AB.holdOffer(a, id); CHUI.offerSheet(near.chest, near.choices, (it) => events(AB.pickOffer(a, id, it)), () => events(AB.closeOffer(a))); return; } // (advchests-ui.js; the shield is up while it's open)
     if (near.kind === "use") { events(AB.usePlace(a, near.thing)); return; } // (a brazier, a Fog altar: the engine's effects)
     if (near.kind === "walkon") { events(AB.walkOn(a)); return; } // (past the sealed door, on to the doors)
@@ -449,7 +489,7 @@ function makeHud(a) {
       return { text };
     };
     dock = await dockReview({
-      wrap, foot, kind: "adventure",
+      wrap, foot, kind: "adventure", evenLuck: CARDS, // (prototype adv_cards: in Adventure both answers roll the same)
       turn: () => "",
       act: async (ans) => tell(ans),
       again: async (ans) => tell({ ...ans, again: true }),
@@ -463,9 +503,41 @@ function makeHud(a) {
     if (doing) doing.textContent = kind === "waystone" ? t("Waystone: {0} of {1} cards", a.seal ? a.seal.got : 0, a.seal ? a.seal.need : A.WAYSTONE_CARDS) : CHUI.progress(kind, null, a.seal ? a.seal.need : 1);
   }
 
+  /** Prototype adv_cards: a move was pressed and the world stands still (advbattle.js cardAnswer): one of the player's
+   *  own cards, due ones first, practice when none are; any answer fires the move the same, and the card closes. */
+  async function fightCard() {
+    if (dock || opening || stopped || a.over) return;
+    opening = true;
+    wrap.classList.add("adv-fight");
+    const fight = (ans) => {
+      const ev = AB.cardAnswer(a, { remembered: !!ans.remembered, ms: performance.now() - shownAt });
+      events(ev);
+      if (ev.some((e) => e.kind === "card-answer")) setTimeout(() => { if (dock) dock.close(); }, 0);
+      return { text: "" };
+    };
+    let d = null;
+    try {
+      const { dockReview } = await import("./reviewplay.js");
+      d = await dockReview({
+        wrap, foot, kind: "adventure",
+        evenLuck: true, // (both answers roll the same: game/loot.js LUCK)
+        turn: () => { shownAt = performance.now(); return ""; },
+        act: async (ans) => fight(ans),
+        again: async (ans) => fight(ans),
+        practiceAct: async (p) => fight({ remembered: !!(p && p.right) }),
+        ended: () => { dock = null; wrap.classList.remove("adv-fight"); if (a.inst.quiz && a.inst.quiz.card) events(AB.cardCancel(a)); },
+      });
+    } catch { d = null; }
+    opening = false;
+    if (stopped) { if (d) d.close(); return; }
+    dock = d;
+    if (!dock) { wrap.classList.remove("adv-fight"); events(AB.cardCancel(a)); toast(t("Your words couldn't be loaded. Try again in a moment.")); }
+  }
+
   function events(list) {
     for (const e of list || []) {
       switch (e.kind) {
+        case "card-open": fightCard(); break;
         case "letters": sfx("tick"); break;
         case "item": { const it = A.itemById(e.item); if (it) showCard(e.item); sfx("lucky"); break; }
         case "relic": showCard(e.item); sfx("lucky"); break; // (a relic taken: its card, as an item's)
@@ -509,19 +581,23 @@ function makeHud(a) {
     carried = { items: adv.items, relic: adv.relic || null }; // (what the bag shows when the line is tapped)
     const items = Object.values(adv.items).reduce((s, n) => s + n, 0);
     const wait = Math.ceil(adv.relicWait || 0);
-    const key = `${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${adv.near ? adv.near.thing + ":" + adv.near.can + ":" + adv.near.cards + ":" + adv.near.letters : ""}|${!!dock}|${adv.relic}|${wait}`;
+    const way = CARDS ? (adv.things || []).find((x) => x.kind === "waystone") : null;
+    const key = `${way ? way.got + "/" + way.need + (way.awake ? "!" : "") : ""}|${adv.label}|${adv.level}|${adv.letters}|${JSON.stringify(adv.items)}|${adv.near ? adv.near.thing + ":" + adv.near.can + ":" + adv.near.cards + ":" + adv.near.letters : ""}|${!!dock}|${adv.relic}|${wait}`;
     if (key === shown) return;
     shown = key;
     line.querySelector(".adv-fog").textContent = t("{0} · foe level {1}", t(adv.label), adv.level);
     line.querySelector(".adv-fogi").style.backgroundPosition = `${-12 * Math.max(0, A.FOG_LABELS.indexOf(adv.label))}px 0`; // (the fog clock's face for this step)
     line.querySelector(".adv-letters").textContent = t("{0} loose letters", adv.letters);
+    const wayEl = line.querySelector(".adv-way");
+    wayEl.hidden = !way;
+    if (way) wayEl.textContent = way.awake ? t("The Waystone is awake.") : t("Waystone {0}/{1}", way.got, way.need);
     const bagEl = line.querySelector(".adv-items"); // the run's items as their icons (a count by each one held twice or more)
     bagEl.replaceChildren();
     if (items) {
       const bag = h(`<span class="adv-bag"></span>`);
       bag.setAttribute("aria-label", items === 1 ? t("1 item") : t("{0} items", items));
       for (const [id, n] of Object.entries(adv.items)) { bag.append(itemIcon(id)); if (n > 1) { const c = document.createElement("small"); c.textContent = `×${n}`; bag.append(c); } }
-      bagEl.append(" · ", bag);
+      bagEl.append(...(CARDS ? [] : [" · "]), bag);
     }
     const rl = adv.relic ? relicById(adv.relic) : null;
     relic.hidden = !rl || !!dock;
@@ -548,6 +624,6 @@ function makeHud(a) {
   if (L.areaLine(a.area)) speak(t(L.areaLine(a.area)), 3200); // (the area's first line, as the run comes in)
   return {
     paint, events,
-    stop() { stopped = true; clearTimeout(sayTimer); if (dock) dock.close(); if (bag) bag.close(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
+    stop() { stopped = true; clearTimeout(sayTimer); document.removeEventListener("keydown", keepKeys); if (dock) dock.close(); if (bag) bag.close(); if (hints) arena.append(hints); line.remove(); btn.remove(); say.remove(); relic.remove(); foot.remove(); },
   };
 }

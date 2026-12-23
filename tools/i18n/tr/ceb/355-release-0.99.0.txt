@@ -1,0 +1,248 @@
+# v0.99.0 release: new strings since v0.98.1.
+6f4cbd2a	Daan na nga bersyon ang imong Tamkeen extension, busa basin dili mogawas ang subtitles sa Netflix. I-download ang bag-o aron maayo kini.
+55bd97c1	Unsaon pag-update
+e74aa256	Pagsulat sa tawo nga naghimo sa Tamkeen.
+63ab1511	Dili ihatag sa YouTube ang captions niini nga panid, apan makuha kini sa imong Tamkeen extension samtang abli ang video.
+d0637f34	Kuhaa ang captions sa YouTube
+adf1cd53	Laing paagi
+6447f85c	Naghulat sa captions. Moabli dinhi ang leksyon kung naa na kini sa panid sa YouTube.
+49fb5e65	Ablihi pag-usab
+ab4f021c	Kuhaa ang libre nga app
+3d3fbbba	Kuhaa ang Chrome extension
+e8e056f4	Kuhaa ang Tamkeen app
+4af89f7e	Human ma-install, i-reload kini nga panid ug ablihi pag-usab ang video.
+90c9eaa2	Gamiton ang imong Gemini key: pipila ka US cents para sa kadaghanan sa mga video. Modawat kini og publiko nga mga video hangtod usa ka oras.
+d116ffb4	I-paste na lang ang transcript sa YouTube
+ef1abcfb	Tan-awa dinhi
+a72a92de	Tan-awa sa YouTube
+fcc64c60	Gikan mismo sa YouTube ang captions, busa dili ma-tap ang mga pulong.
+12cc11b6	Ablihi sa YouTube
+8beb4cc2	Pindota ang <0>{0}A</0>, dayon <1>{1}C</1>.<2/><3>Kopyahon niini ang tibuok panid. Okay ra: ang transcript ra ang kuhaon sa Tamkeen.</3>
+a6046585	Niini nga device na isulat ang mga transcript karon. Mausab nimo kini sa Settings.
+136e3685	walay espasyo
+3f1848b0	Offline ka. Pag-connect sa internet ug sulayi pag-usab.
+5bd7fa26	Kulang ang libre nga espasyo dinhi: nanginahanglan kini og mga {0} MB. Pagpahawa og pipila ug sulayi pag-usab.
+ee6d35e1	Mihunong ang download. Susiha ang imong koneksyon ug sulayi pag-usab: ipadayon niini ang naa na.
+09c7b0f0	Wala masugdi niini nga device ang tigpaminaw. Sulayi ang mas gamay nga download, o ipadala ang episode sa imong computer.
+9a554c99	Isulat ang gisulti
+8c76d332	Nag-download pa. Ayaw sirad-i ang Tamkeen; magsugod kini og sulat kung andam na.
+75987e09	Ayaw sirad-i ang Tamkeen. Kusa kining magsugod og sulat kung mahuman na kini.
+f568068b	Nag-download: {0}% sa {1} MB
+34bf9e96	Ipadala sa akong computer
+788541a7	Gamita ang akong kaugalingong key
+9ec4ad42	Naa na niini nga device ang kaugalingong tigpaminaw sa Tamkeen. Masulat niini ang mga pulong dinhi, libre, ug dili gyud mobiya ang tingog.
+fde3a1e0	Ayaw sirad-i ang Tamkeen samtang nagsulat kini. Ang taas nga episode mahimong dugay sa telepono.
+aef7c411	Isulat dinhi
+df71b4aa	Masulat sa Tamkeen ang mga pulong dinhi, niini nga device, libre. Dili gyud mobiya ang tingog.
+06ab5ade	Gisusi kini nga device…
+986a8e56	Kinahanglan og usa ka download, dayon mogana bisan offline. Ayaw sirad-i ang Tamkeen samtang nagsulat kini; ang taas nga episode mahimong dugay sa telepono.
+ab5ea5a9	Papason sa Safari ang mga download human sa 7 ka adlaw nga walay bisita, gawas kung naa ang Tamkeen sa imong home screen.
+743d34cb	Dili mogana niini nga device ang kaugalingong tigpaminaw sa Tamkeen. Ang imong computer o usa ka online nga serbisyo ang makasulat sa mga pulong.
+5f259991	Mas gamay nga download ({0} MB), dili kaayo tukma
+58c45215	Magsugod pag-usab nga daw bag-o ang Tamkeen: ma-sign out ka ug makita nimo pag-usab ang unang mga screen. Mapapas niini nga device ang imong AI, speech ug transcription keys. Mobalik ang imong library, mga pulong ug settings kung mag-sign in ka o mahuman nimo ang unang mga screen.
+a393778d	mapapas niini nga device ang imong AI, speech ug transcription keys, busa kinahanglan nimo kining i-paste pag-usab
+3cbe608a	<0>Wala nay lain nga mapapas.</0> Ang imong mga podcast, video, pulong, review ug settings itago ra ug mobalik dayon kung mag-sign in ka sa Google, o kung mahuman nimo ang unang mga screen.
+c0af28fb	Kung nag-sync ka sa Google, mobalik ang mga key nga na-save didto kung mag-sign in ka.
+338a1559	Ipadala ang usa ka problema, pangutana o ideya.
+3266b120	{0} ka card ang natubag sa mga away
+474c9ec1	Bato sa Dalan {0}/{1}
+e18bfc08	20% mas mubo ang mga pasidaan sa kaaway
+74813b6b	Gihimo kini gikan sa imong kaugalingong mga pulong. Igo na ang usa ka andam nga lista aron maablihan kini.
+8a6a338c	Ang mga isda mao ang imong na-save nga mga pulong. Pagdugang og andam nga lista ug molangoy sila dinhi.
+40c5386f	Sa matag raid, moabot ang boss nga adunay mood, makita tupad sa ngalan niini: Nasuko, Nayelo, Nagpanon, Nag-alingawngaw, Natabonan o Dili Mapakali. Usahay kalmado kini. Ang matag raid boss adunay kaugalingong mga kolor, lahi nga bersyon matag higayon.
+3ee68458	Ang imong mga dula modagan sa mga pulong nga imong gitun-an.
+2fcc8f7f	Walay computer? Pindota ang <0>Isulat dinhi</0> tupad sa usa ka episode, ug isulat kini sa Tamkeen niini nga device, libre.
+80252bf3	Masulat sa Tamkeen ang gisulti
+1096bcc9	Walay mga pulong nga mabasa kini. Pindota ang I-transcribe ug isulat kini sa Tamkeen niini nga device, libre, human sa usa ka download. Mahimo usab kini sa imong computer o sa usa ka online nga serbisyo.
+e5ec4456	Walay mga pulong nga mabasa kini, busa usa ka speech-to-text nga serbisyo ang mosulat niini gikan sa tingog, gamit ang imong kaugalingong key. Masulat kini nga libre sa Tamkeen app sa computer.
+d9e3909a	Wala pay mga pulong
+56722f21	Sugdi sa usa ka andam nga lista, ug idugang ang imong kaugalingon samtang nagpadayon ka.
+6a50d13c	Offline ka. Pag-connect sa internet, dayon sulayi pag-usab.
+debb4e44	Wala pay andam nga lista para sa {0}. Sa Vocab, ang “Pagdugang og mga pulong” modawat sa imong kaugalingon.
+c46ad027	Ablihi ang imong kurso sa DLI
+a775ef48	Sugdi sa 50 ka labing komon nga mga pulong
+69b2f5a2	Gidugang ang mga pulong…
+a64ce1e6	Kontaka sa Settings: ipadala ang usa ka problema, pangutana o ideya
+3ecc9d5a	نشرة الأخبار
+e44e5b1c	أغاني عربية جديدة
+3ebdad42	مواقف مضحكة مسلسل كوميدي
+789d9a41	طريقة عمل أكلات سهلة
+be1ccb70	رحلتي إلى
+e5a45b79	ملخص مباراة اليوم
+993caff5	معلومات علمية مذهلة
+ed01422b	تختيم لعبة الحلقة
+45c20d6b	قصص أطفال قبل النوم
+d81dede5	يومياتي فلوق
+5e19ef18	حلقة بودكاست عربي
+a174a9a7	canciones en español nuevas
+ac5b7426	comedia en español monólogo
+5b25a812	receta fácil paso a paso
+4ba709ad	mi viaje a
+ec44c6a4	documental de ciencia en español
+d21436a1	gameplay en español
+ba842df8	cuentos infantiles en español
+dc7be592	un día en mi vida vlog en español
+9b51b93f	entrevista podcast en español
+aee26a53	le journal télévisé
+4418f7a2	chanson française nouveauté
+d77e993c	sketch humour français
+47fc00ca	débat foot Ligue 1
+af34e2e4	gameplay fr découverte du jeu
+90214a55	histoire pour enfants en français
+c415acdf	vlog en français ma journée
+bbccfa94	podcast français entretien
+874908b5	邦楽 新曲
+29881361	お笑い 漫才
+d0f69a4a	一人旅 旅行
+08581eca	試合 ハイライト 解説
+9df292e0	子供向け アニメ 日本語
+77a0b429	日常 vlog 暮らし
+214a8f55	雑談 ポッドキャスト
+ccd8abab	搞笑 脱口秀
+776c6959	旅游 攻略
+cf541b68	比赛集锦 中文解说
+25d91210	科技 评测
+ad5808fe	儿童故事 中文
+14fe43fc	日常生活 vlog
+6082bfa1	новости сегодня
+28524265	русские песни новинки
+dd2e9cdf	стендап на русском
+0176205b	как приготовить рецепт
+d591a143	наше путешествие
+33e41843	обзор матча
+0fa2042d	научно-популярная лекция
+1245012c	прохождение на русском
+da34c53e	мультики для детей на русском
+47aa94d0	влог мой день
+2db1af89	подкаст на русском
+e7cfba38	il mio viaggio in
+2a15efa3	calcio analisi Serie A
+95853509	storie per bambini in italiano
+b0905819	podcast in italiano intervista
+fd81eef8	balitang sports PBA
+581686dc	jornal notícias de hoje
+8ba3e765	música brasileira lançamento
+8066e8f8	como fazer receita fácil
+81e9bfd3	divulgação científica
+46f49e07	gameplay em português
+8c399b21	histórias infantis em português
+552fa057	notícies d'avui
+9453e630	contes infantils en català
+ccb83b30	ตลก ขำๆ
+8398ad2f	สอนทำอาหาร สูตร
+73e85723	ไฮไลท์ฟุตบอล พากย์ไทย
+edd86a07	สาระความรู้ วิทยาศาสตร์
+7b1064fe	พอดแคสต์ ไทย
+c9520877	आज की ताजा खबर
+b182e1e9	नया हिंदी गाना
+b6b2da3a	रेसिपी बनाने का तरीका
+6f5c5008	क्रिकेट की ताजा खबर
+79fa0cad	विज्ञान की जानकारी हिंदी में
+92f1561a	गेमप्ले हिंदी में
+01d7f402	बच्चों की कहानियां हिंदी में
+f790b7ce	मेरी दिनचर्या व्लॉग
+63a8022b	오늘 뉴스
+570ca7ae	신곡 노래 발매
+17be8a0a	개그 코미디
+0f07187b	집밥 레시피 만들기
+cf11bfee	국내 여행 브이로그
+dd24cabd	경기 하이라이트 해설
+e59d0534	과학 이야기
+8b72d6af	게임 실황 플레이
+528e2ced	어린이 동화
+c472e333	일상 브이로그
+bf3077a8	팟캐스트 대화
+271b4e55	Nachrichten von heute
+9025bb1f	neue deutsche Musik
+fabdc041	Comedy auf Deutsch
+1c5d3d71	einfaches Rezept selber kochen
+bf1b009d	unsere Reise durch
+e16fd0dc	Bundesliga Analyse
+467bca3a	Wissenschaft einfach erklärt
+beee3291	Let's Play Deutsch
+796d0fd1	Geschichten für Kinder auf Deutsch
+5c1e1023	Vlog mein Alltag
+0127e8b1	Podcast auf Deutsch
+b6ee8063	اخبار امروز ایران
+d90caaa3	آهنگ جدید ایرانی
+73fcf073	کلیپ طنز ایرانی
+6f91277e	طرز تهیه غذا
+cc787bef	سفر به ایران ولاگ
+5108f50e	خلاصه بازی فوتبال گزارش فارسی
+b9363cd2	علم و دانش به زبان فارسی
+054d6d80	قصه کودکانه فارسی
+6b5ab8ed	ولاگ روزمره زندگی
+05ecb3ce	Ang mga video sa YouTube nanginahanglan og Gemini key o sa Chrome extension.
+81ae0b6b	Kuhaon sa imong Tamkeen extension ang captions samtang abli ang video sa YouTube.
+888928a1	Naabot na nimo ang limit sa Gemini karon. Sulayi pag-usab unya.
+e4ea4b82	kasagaran maablihan kini sa Tamkeen app.
+2ecafa62	maablihan kini sa Chrome extension.
+94144d84	Taas kaayo para sa Gemini
+76921b14	Modawat ang Gemini og mga video hangtod usa ka oras. Para sa mas taas, {0}
+14e3a984	Tan-awon sa Gemini ang video ug isulat ang captions niini, nga adunay mga pulong nga imong ma-tap.
+9a942c2a	Ang mga video sa YouTube nanginahanglan og Gemini key
+dda50849	Idugang ang imong kaugalingong key kausa, sa Settings. Kung dili ka gusto, kuhaa na lang ang Tamkeen app: kasagaran maablihan niini ang mga video sa YouTube bisan walay key.
+20bad32f	Idugang ang imong kaugalingong key kausa, sa Settings. Kung dili ka gusto, kuhaa na lang ang Chrome extension.
+a022be8b	Kung naay key, pipila ka US cents ra ang kadaghanan sa mga video.
+ee716a54	Dili ipaambit sa YouTube ang captions niini nga video karon
+c538e104	Dili ipaambit sa YouTube kini nga captions karon, ug dili kini sulayan lusutan sa Tamkeen. Ang uban nga video moabli ug ang uban dili; basin moabli kini kung sulayan nimo unya. O kopyaha kini ug i-paste dinhi.
+7e2228f0	Ang uban nga video moabli ug ang uban dili. Basin moabli kini kung sulayan nimo pag-usab unya. Matan-aw nimo kini dinhi karon, apan dili nimo ma-tap ang mga pulong.
+74532163	Kasagaran maablihan sa libre nga Tamkeen app kini nga mga video nga adunay mga pulong nga imong ma-tap.
+dc97e834	Ang uban nga video moabli nga adunay mga pulong nga ma-tap ug ang uban dili: ang YouTube ang modesisyon matag higayon. Ang wala moabli basin moabli unya, ug matan-aw gihapon nimo kini dinhi.
+8e2b2ab9	Gisalikway sa YouTube ang mga hangyo sa captions gikan sa imong koneksyon karon. Paghulat og kadiyot, dayon sulayi pag-usab.
+6325558a	Gihubad nga captions ra
+a9fe6582	Ang video nga imong gidugang sa YouTube naa na sa imong library
+550f817f	Gikan niining bulana.
+078cf66c	Kinahanglan kini og captions.
+aea21070	{0} I-tap ang video aron tan-awon kini uban sa captions isip mga pulong nga imong ma-tap.{1}
+c81e80d0	Mihunong ang Tamkeen niini nga panid. I-reload ang panid aron masugdan kini pag-usab.
+f531c77e	Dili makit-an sa Tamkeen ang subtitles niini nga player. I-reload ang panid. Kung mahitabo kini pag-usab, i-update ang extension.
+c17bef22	Idugang sa Tamkeen
+8f804abb	Naghulat nga mahuman ang ad…
+49b4bb1c	Pindota ang play aron makuha ang captions.
+3de61a20	Gikuha ang captions…
+4244e822	Naay sayop. Sulayi pag-usab.
+1f14f909	Ablihi una ang Tamkeen, aron mahibal-an niini kung unsang pinulongan ang imong gitun-an.
+97fdca0f	Wala isulti sa YouTube kung unsang captions ang naa niini nga video.
+b53eee1b	Gusto sa YouTube nga mag-sign in ka aron matan-aw kini nga video.
+28a74f93	Dili madugang ang live nga video. Sulayi kung nahuman na kini.
+a04a2d1f	Dili ma-play sa YouTube kini nga video dinhi.
+b05507a6	Kini nga video walay
+0a069089	Wala ihatag sa YouTube ang captions.
+0a10d60f	Dili mabasa kini nga captions.
+136d748f	Nadugang sa Tamkeen, uban sa automatic nga captions sa YouTube.
+0634182f	Nadugang sa Tamkeen.
+e24be281	Adto sa Tamkeen
+ce0efd30	Unsaon pag-update ang extension
+e42bc527	Kopyaha ang mga detalye
+f5fad23f	Nakopya na. I-paste kini sa imong mensahe.
+032fc452	Dili makopya. Pag-screenshot na lang.
+e657b1a7	Mga tubag sa player
+ed7ca5fb	Panid sa video
+7bd83cb6	Agianan
+11f5b5fe	Mga pilianan sa subtitle
+0c541da7	Kahimtang sa subtitle
+996ed02a	Mga file sa subtitle
+a75a2641	Tanang file
+09bccf37	Naka-on na? Wala kini basaha sa Tamkeen. I-reload kini nga panid.
+2b5278dd	Mga segundo nga na-play
+a2cb27d8	Nakit-an ang titulo
+9737fa29	Dili maabot sa Tamkeen ang player sa Netflix. I-reload kini nga panid.
+17be7b33	Wala pa nagsugod ang video, busa wala pay mga pulong. Sugdi kini sa panid sa Netflix, o i-reload ang panid.
+97ea702f	Wala pa moabot ang {0} nga subtitles sa Netflix. Kung naay ad nga nagdula, hulata nga mahuman. Kung wala, i-reload kini nga panid.
+8440b9eb	Edge
+19c9c9ed	Opera
+218e75c7	Chrome
+b5e8d18f	gikan sa store
+11c9a003	Tamkeen extension {0} ({1})
+74556d54	Na-stuck sa: {0}
+2957d54b	Ablihi una ang Tamkeen, aron masultihan niini ang extension kung unsang pinulongan ang imong gitun-an.
+eecf5112	Mogana ang Tamkeen sa YouTube niini nga browser. Ablihi ang video ug pindota ang Idugang sa Tamkeen aron himoong leksyon ang captions niini.
+9baf6896	Ang YouTube tab nga abli na kinahanglan una i-reload.
+474249ab	Ablihi ang video
+fa836fc7	Mabasa sa Tamkeen ang captions sa video sa mismong panid sa YouTube ug himoon kining leksyon. Mangutana kausa ang imong browser kung tugotan ang Tamkeen extension sa youtube.com.
+2e0c864e	Ang titulo ug captions ra sa video ang basahon sa Tamkeen kung idugang nimo kini. Walay video o tingog nga i-download niini.
+8951d89c	Tamkeen sa YouTube
+f37d697c	Moabli ang Tamkeen sa bag-ong tab: niana mahatag sa extension ang pinulongan nga imong gitun-an ug ang imong settings. Dayon ablihi ang usa ka pelikula sa Netflix o Prime Video. Kung naay abli na, i-reload kini.
+dc525d6d	Ang computer sa trabaho o eskwelahan basin dili motugot og mga extension. Ang nag-atiman ra niini ang makausab niana.
+c6bb64fa	I-download kini pag-usab, i-unzip ibabaw sa daang folder, dayon i-click ang lingin nga arrow sa Tamkeen for Netflix & Prime Video sa page sa mga extension. Sa katapusan, i-reload ang imong mga tab sa Netflix, Prime Video ug Tamkeen.

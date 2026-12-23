@@ -14,8 +14,10 @@ import { t } from "../i18n.js";
 import { feature } from "../prototype.js";
 import { icon as lineIcon } from "../icons.js";
 import { sheet } from "./info.js";
-import { cardOf, itemById, relicById, TIERS } from "./advitems.js";
+import { cardOf as cardOfItem, itemById, relicById, TIERS } from "./advitems.js";
 import { bookPages, cleanBook } from "./advbook.js";
+
+const cardOf = (id) => cardOfItem(id, { cards: feature("adv_cards") }); // (the card fights' own lines for Glyph chalk, the jar)
 
 const STYLE = `
 .ab-top { font-family: var(--fun-font); font-size: var(--fs-20); line-height: var(--lh-head); }

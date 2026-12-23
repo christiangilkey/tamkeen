@@ -18,6 +18,7 @@
 import { BOSSES, MOVES, TYPES } from "./data.js";
 import { battleWords, dayNumber, weekNumber } from "./rules.js";
 import { cardScale } from "./livebattle.js";
+import { versionsOf } from "./raidvariants.js";
 
 export const RAID_MIN = 2;          // players needed to start
 export const RAID_MAX = 8;          // players at most (at 8 it starts by itself; the owner: "up to 8", larger maps only)
@@ -60,21 +61,48 @@ export const RAID_BOSSES = {
 };
 /** The order they take turns in, one a week (picture 33 A; the four of picture 47 kept, after The Forgetting). */
 export const RAID_TURNS = ["forgetting", "marid", "ifrit", "silat", "nasnas"];
-/** The raid boss for the week of `date`: whose turn it is, or The Forgetting while that boss isn't ready. */
+/** Whose turn can come: the approved bosses (`ready`) that have versions of their own (raidvariants.js LOOKS). The
+ * owner, 2026-12-19: "I never want to see like a normal boss", so one without versions stays out until they are drawn
+ * (The Forgetting's came the same day). */
+export const raidTurns = () => RAID_TURNS.filter((id) => RAID_BOSSES[id] && RAID_BOSSES[id].ready && versionsOf(id).length);
+const mod = (a, n) => ((a % n) + n) % n;
+/** The raid boss for the week of `date`. */
 export function raidBossFor(date = new Date()) {
-  const id = RAID_TURNS[((weekNumber(date) % RAID_TURNS.length) + RAID_TURNS.length) % RAID_TURNS.length];
-  return RAID_BOSSES[id] && RAID_BOSSES[id].ready ? id : "forgetting";
+  const turns = raidTurns();
+  return turns[mod(weekNumber(date), turns.length)];
 }
 /** The raid boss for the day of `date`, with the prototype "raid_daily" (the owner, 2026-12-10: "I want raid bosses
  * to cycle every day"; his picks 3 A and 4 A): a new boss at each of the player's own midnights, as the farm's and
- * the pond's days. Only approved bosses (`ready`) take turns, in RAID_TURNS order, each the same share of days; so
- * The Forgetting every day until another is approved. The reward stays the week's, once a week, for beating any
- * day's boss (rules.claimRaid; the server's rows stay weekly, supabase/v23-raid-live.sql). A raid keeps the boss
+ * the pond's days. The bosses of raidTurns() take turns, in RAID_TURNS order, each the same share
+ * of days. The reward stays the week's, once a week, for beating any day's boss (rules.claimRaid; the server's rows stay weekly, supabase/v23-raid-live.sql). A raid keeps the boss
  * its opener saw, so a friend joining after midnight, or in another time zone, fights that one. */
 export function raidBossOfDay(date = new Date()) {
-  const turns = RAID_TURNS.filter((id) => RAID_BOSSES[id] && RAID_BOSSES[id].ready);
-  const n = turns.length;
-  return n ? turns[((dayNumber(date) % n) + n) % n] : "forgetting";
+  const turns = raidTurns();
+  return turns[mod(dayNumber(date), turns.length)];
+}
+/** The version `boss` comes in (the owner, 2026-12-19: never the normal look, and the preview shows the one you'll
+ * fight): one for each of its days, the next one each time its turn comes, so all of them are seen. It is known before
+ * a raid gathers, and the same for everyone in it with nothing sent or stored: the day counted is the boss's own day
+ * nearest to now in world time (UTC), not the player's calendar day. A player's day is at most one off the world's, and
+ * a boss's days are further apart than that, so every time zone finds the same day, also as midnight passes (of two as
+ * near, the one before: a page left open since yesterday). */
+export function raidVersion(boss, at = Date.now()) {
+  const versions = versionsOf(boss), turns = raidTurns(), turn = turns.indexOf(boss);
+  if (!versions.length) return "base"; // (no raid boss of ours: a boss from an older app)
+  const today = Math.floor(Number(at) / 86400000);
+  let day = today;
+  for (let away = 0; away <= turns.length; away++) {
+    if (mod(today - away, turns.length) === turn) { day = today - away; break; }
+    if (mod(today + away, turns.length) === turn) { day = today + away; break; }
+  }
+  return versions[mod(Math.floor(day / turns.length) + Math.max(0, turn), versions.length)];
+}
+/** The older weekly guild raid's boss and its version (the owner, 2026-12-19: "I don't want to ever see a normal boss as
+ * a raid boss now"): one version for the whole week, the next one each time the boss's week comes round. Worked out
+ * from the week's number alone, so every guild member finds the same one with nothing sent or stored. */
+export function guildRaidBoss(date = new Date()) {
+  const id = raidBossFor(date), versions = versionsOf(id), turns = raidTurns();
+  return { id, version: versions[mod(Math.floor(weekNumber(date) / turns.length) + turns.indexOf(id), versions.length)] };
 }
 /** The owner's pick (10 + picture 40 A): a raid asks only the words learned this week (from Monday); with fewer than
  * RAID_WORDS_MIN of them, the newest older words fill up to that many, so a raid can always start. */

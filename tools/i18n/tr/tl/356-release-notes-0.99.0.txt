@@ -1,0 +1,17 @@
+# v0.99.0 release notes (What's new), the owner's own lines.
+e3866df2	Voice call sa loob ng Tamkeen: makipag-usap nang malakas sa isang AI gamit ang sarili mong Gemini key. Lumalabas ang mga salita nito habang nagsasalita, puwedeng i-tap ang bawat salita, at may mga ideya ka kung ano ang susunod mong sasabihin. 18+ lang, at diretsong nakakapasok ang mga estudyante ng DLI.
+dca5efdd	Sinusuri muna ng Usapan ang speech key mo at ipinapaliwanag ang mga problema sa simpleng salita.
+d3f0800f	Tinatawag na "Batay sa sitwasyon" ang "Pagsasanay sa OPI" maliban kung estudyante ka ng DLI.
+446b93ea	Pagsusuri sa pagbasa: paminsan-minsan, isang card na baligtad ang kulay ang nagpapakita ng pangungusap na may salitang alam mo na may salungguhit. Ikaw ang magsasabi kung ano ang ibig sabihin nito. Naka-on ito sa mga 1 sa bawat 15 card at mababago sa Settings.
+9134b2a8	Suriin ang mga larawan ko: inililista ang mga larawan sa card na baka hindi bagay sa salita nila, para matanggal mo ang mga ito.
+cf2a4e73	Ang mga bagong nag-aaral na wala pang salita ay makakakuha ng "Magsimula sa 50 pinakakaraniwang salita".
+f96be096	Mga bagong menu bilang mga eksena: ang tipunan ng raid, ang Aklat ng Lutuin na may 15 bagong larawan ng pagkain, at Mga salita sa laro.
+250d8820	Ginagamit na ng mga laban sa Pakikipagsapalaran ang sarili mong mga flashcard sa halip na multiple choice.
+f0a042dc	Paalalang "Pindutin ang W A S D para gumalaw" sa mga laban sa computer.
+fab748df	Mga raid: Bumalik Ang Paglimot sa tatlong bersyon (Puting Bagyo, Nasusunog na mga Pahina, Ninakaw na Ginto).
+06c14bc1	Bukid sa teleponong nakatagilid: nasa tabi ng bukid ang mga card at walang napuputol. Hindi na tumatalon ang screen sa mga laro.
+61fadc93	Mas bilugang gilid ng tubig sa Pakikipagsapalaran at sa lawa.
+c0987f7e	Mas malinaw na mga mensahe kapag ayaw ibigay ng YouTube ang captions, at gumagana ang mga na-paste na transcript sa anumang wika.
+ab069f25	Bagong logo: ang Muffle na naka-hood, sa bawat icon ng app.
+6e650a15	Talagang nagsisimula na mula sa umpisa ang I-reset ang Tamkeen at binubura nito ang mga key mo sa device.
+bdcc1264	Ipinapakita ng Makipag-ugnayan ang address ng suporta, at walang personal na detalye na lumalabas kahit saan sa app.

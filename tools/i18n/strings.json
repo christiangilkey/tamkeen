@@ -2775,6 +2775,16 @@
   "f": "web/js/components/account.js"
  },
  {
+  "id": "6f4cbd2a",
+  "k": "Your Tamkeen extension is an old version, so subtitles may not show on Netflix. Download the new one to fix it.",
+  "f": "web/js/components/addonlink.js"
+ },
+ {
+  "id": "55bd97c1",
+  "k": "How to update",
+  "f": "web/js/components/addonlink.js"
+ },
+ {
   "id": "9d4933ef",
   "k": "The Tamkeen extension is in this browser.",
   "f": "web/js/components/addonlink.js"
@@ -4832,6 +4842,11 @@
  {
   "id": "b37456c4",
   "k": "Contact",
+  "f": "web/js/components/contact.js"
+ },
+ {
+  "id": "e74aa256",
+  "k": "Write to the person who makes Tamkeen.",
   "f": "web/js/components/contact.js"
  },
  {
@@ -8510,6 +8525,36 @@
   "f": "web/js/components/dubtip.js"
  },
  {
+  "id": "63ab1511",
+  "k": "YouTube won't give this page the captions, but your Tamkeen extension can get them while you have the video open.",
+  "f": "web/js/components/extcaptions.js"
+ },
+ {
+  "id": "d0637f34",
+  "k": "Get the captions on YouTube",
+  "f": "web/js/components/extcaptions.js"
+ },
+ {
+  "id": "f30f6d12",
+  "k": "Open on YouTube",
+  "f": "web/js/components/extcaptions.js"
+ },
+ {
+  "id": "adf1cd53",
+  "k": "Another way",
+  "f": "web/js/components/extcaptions.js"
+ },
+ {
+  "id": "6447f85c",
+  "k": "Waiting for the captions. The lesson opens here when YouTube's page has them.",
+  "f": "web/js/components/extcaptions.js"
+ },
+ {
+  "id": "49fb5e65",
+  "k": "Open it again",
+  "f": "web/js/components/extcaptions.js"
+ },
+ {
   "id": "7655e8df",
   "k": "In your favourites. Tap to take it out",
   "f": "web/js/components/favbutton.js"
@@ -8900,18 +8945,48 @@
   "f": "web/js/components/geminicaptions.js"
  },
  {
-  "id": "0866223b",
-  "k": "Make captions with Gemini",
+  "id": "8b0f602c",
+  "k": "make captions and explain words for you",
   "f": "web/js/components/geminicaptions.js"
  },
  {
-  "id": "f3534216",
-  "k": "Get the app",
+  "id": "a11e9d4b",
+  "k": "Paste it into Tamkeen",
   "f": "web/js/components/geminicaptions.js"
  },
  {
-  "id": "aa17a967",
-  "k": "YouTube's terms don't let Tamkeen download a video's sound to make captions, but Google's Gemini can watch the video itself and write them.",
+  "id": "e5461771",
+  "k": "Come back to this video, paste the key into the box under <0>Or use your own Gemini key</0>, and press <1>Save and make captions</1>.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "609facb8",
+  "k": "Or use your own Gemini key",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "b0c7a748",
+  "k": "Google's Gemini watches the video from its link and writes the captions. It costs a few US cents a video, on your key.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "ca82e475",
+  "k": "Paste your key here",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "00cb81bb",
+  "k": "Your Gemini key",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "5547b452",
+  "k": "Save and make captions",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "59d25cb6",
+  "k": "Couldn't save the key. Try again.",
   "f": "web/js/components/geminicaptions.js"
  },
  {
@@ -8920,13 +8995,78 @@
   "f": "web/js/components/geminicaptions.js"
  },
  {
-  "id": "ad6b2570",
-  "k": "This can take a minute or two.",
+  "id": "f6445ce7",
+  "k": "Key saved. This can take a minute or two.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "4fe9aec4",
+  "k": "Google turned this key down. A brand-new key can take a minute to start working: wait a minute and press Save and make captions again. If it still doesn't work, copy the key again from Google AI Studio.",
   "f": "web/js/components/geminicaptions.js"
  },
  {
   "id": "6588286e",
   "k": "Gemini couldn't make captions. Try again.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "0866223b",
+  "k": "Make captions with Gemini",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "ab4f021c",
+  "k": "Get the free app",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "3d3fbbba",
+  "k": "Get the Chrome extension",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "aa17a967",
+  "k": "YouTube's terms don't let Tamkeen download a video's sound to make captions, but Google's Gemini can watch the video itself and write them.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "e8e056f4",
+  "k": "Get the Tamkeen app",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "4af89f7e",
+  "k": "Once it's installed, reload this page and open the video again.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "ad6b2570",
+  "k": "This can take a minute or two.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "c4f46c62",
+  "k": "Uses your Gemini key: about {0} US cents.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "90c9eaa2",
+  "k": "Uses your Gemini key: a few US cents for most videos. It takes public videos up to an hour.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "5519ad4c",
+  "k": "Add a Gemini key",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "d116ffb4",
+  "k": "Paste YouTube's transcript instead",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "ef1abcfb",
+  "k": "Watch it here",
   "f": "web/js/components/geminicaptions.js"
  },
  {
@@ -8940,18 +9080,23 @@
   "f": "web/js/components/geminicaptions.js"
  },
  {
-  "id": "5519ad4c",
-  "k": "Add a Gemini key",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "c4f46c62",
-  "k": "Uses your Gemini key: about {0} US cents.",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
   "id": "3570630b",
   "k": "Uses your Gemini key: a few US cents for most videos.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "a72a92de",
+  "k": "Watch on YouTube",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "fcc64c60",
+  "k": "The captions are YouTube's own, so the words can't be tapped.",
+  "f": "web/js/components/geminicaptions.js"
+ },
+ {
+  "id": "12cc11b6",
+  "k": "Open it on YouTube",
   "f": "web/js/components/geminicaptions.js"
  },
  {
@@ -8970,8 +9115,8 @@
   "f": "web/js/components/geminicaptions.js"
  },
  {
-  "id": "2539b7db",
-  "k": "Press <0>{0}A</0>, then <1>{1}C</1>.",
+  "id": "8beb4cc2",
+  "k": "Press <0>{0}A</0>, then <1>{1}C</1>.<2/><3>It copies the whole page. That's fine: Tamkeen keeps only the transcript.</3>",
   "f": "web/js/components/geminicaptions.js"
  },
  {
@@ -10050,16 +10195,6 @@
   "f": "web/js/components/keyhelp.js"
  },
  {
-  "id": "a11e9d4b",
-  "k": "Paste it into Tamkeen",
-  "f": "web/js/components/keyhelp.js"
- },
- {
-  "id": "e5461771",
-  "k": "Come back to this video, paste the key into the box under <0>Or use your own Gemini key</0>, and press <1>Save and make captions</1>.",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
   "id": "48b74851",
   "k": "Come back here, paste it into the <0>API key</0> box in Settings, and press <1>Test with an example</1>.",
   "f": "web/js/components/keyhelp.js"
@@ -10280,19 +10415,14 @@
   "f": "web/js/components/knowabout.js"
  },
  {
-  "id": "ec4560b6",
-  "k": "Already know some {0}? Count the {1} most common words as ones you know, so they don't show as new.",
-  "f": "web/js/components/knowsome.js"
- },
- {
   "id": "0528743a",
   "k": "Count them",
-  "f": "web/js/components/knowsome.js"
+  "f": "web/js/components/knowabout.js"
  },
  {
   "id": "2d8c6290",
   "k": "Done: the most common words count as ones you know.",
-  "f": "web/js/components/knowsome.js"
+  "f": "web/js/components/knowabout.js"
  },
  {
   "id": "d0ecf0d2",
@@ -10368,6 +10498,16 @@
   "id": "80b7d55d",
   "k": "Marked as known",
   "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "8c502727",
+  "k": "“{0}” marked as known",
+  "f": "web/js/components/knowabout.js"
+ },
+ {
+  "id": "ec4560b6",
+  "k": "Already know some {0}? Count the {1} most common words as ones you know, so they don't show as new.",
+  "f": "web/js/components/knowsome.js"
  },
  {
   "id": "ddb60451",
@@ -11930,6 +12070,121 @@
   "f": "web/js/components/modeloffer.js"
  },
  {
+  "id": "a6046585",
+  "k": "Transcripts are now written on this device. You can change that in Settings.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "136e3685",
+  "k": "no room",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "3f1848b0",
+  "k": "You're offline. Connect to the internet and try again.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "5bd7fa26",
+  "k": "There isn't enough free space here: this needs about {0} MB. Free some up and try again.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "ee6d35e1",
+  "k": "The download stopped. Check your connection and try again: it carries on with what it already has.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "09c7b0f0",
+  "k": "This device couldn't start the listener. Try a smaller download, or send the episode to your computer.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "9a554c99",
+  "k": "Write down what is said",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "8c76d332",
+  "k": "Still downloading. Keep Tamkeen open; it starts writing when it's ready.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "75987e09",
+  "k": "Keep Tamkeen open. It starts writing by itself when this is done.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "ef3f043d",
+  "k": "Getting it ready…",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "f568068b",
+  "k": "Downloading: {0}% of {1} MB",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "34bf9e96",
+  "k": "Send it to my computer",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "788541a7",
+  "k": "Use my own key",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "9ec4ad42",
+  "k": "Tamkeen's own listener is already on this device. It can write the words here, free, and the sound never leaves it.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "fde3a1e0",
+  "k": "Keep Tamkeen open while it writes. A long episode can take a while on a phone.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "aef7c411",
+  "k": "Write it here",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "df71b4aa",
+  "k": "Tamkeen can write the words here, on this device, free. The sound never leaves it.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "06ab5ade",
+  "k": "Checking this device…",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "986a8e56",
+  "k": "It needs one download, then works offline. Keep Tamkeen open while it writes; a long episode can take a while on a phone.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "ab5ea5a9",
+  "k": "Safari clears downloads after 7 days without a visit, unless Tamkeen is on your Home Screen.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "743d34cb",
+  "k": "Tamkeen's own listener doesn't work on this device. Your computer or an online service can write the words instead.",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "3a719e9b",
+  "k": "Download ({0} MB)",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
+  "id": "5f259991",
+  "k": "Smaller download ({0} MB), less accurate",
+  "f": "web/js/components/modeloffer.js"
+ },
+ {
   "id": "f0fbfe6e",
   "k": "Fastest. Good for clear speech; more mistakes on dialects, accents and fast talk.",
   "f": "web/js/components/models.js"
@@ -12640,8 +12895,8 @@
   "f": "web/js/components/resetapp.js"
  },
  {
-  "id": "ae41208a",
-  "k": "Start again as if Tamkeen were new: you're signed out and see the first screens again. Nothing is deleted. Your library, words and settings come back when you sign in.",
+  "id": "58c45215",
+  "k": "Start again as if Tamkeen were new: you're signed out and see the first screens again. Your AI, speech and transcription keys are deleted from this device. Your library, words and settings come back when you sign in or finish the first screens.",
   "f": "web/js/components/resetapp.js"
  },
  {
@@ -12660,8 +12915,8 @@
   "f": "web/js/components/resetapp.js"
  },
  {
-  "id": "62d1d509",
-  "k": "your AI and transcription keys removed from this device",
+  "id": "a393778d",
+  "k": "your AI, speech and transcription keys deleted from this device, so you'll need to paste them in again",
   "f": "web/js/components/resetapp.js"
  },
  {
@@ -12670,8 +12925,13 @@
   "f": "web/js/components/resetapp.js"
  },
  {
-  "id": "90f5271b",
-  "k": "<0>Nothing is deleted.</0> Your podcasts, videos, words, reviews and settings are set aside and come back as soon as you sign in to Google, or when you finish the first screens.",
+  "id": "3cbe608a",
+  "k": "<0>Nothing else is deleted.</0> Your podcasts, videos, words, reviews and settings are set aside and come back as soon as you sign in to Google, or when you finish the first screens.",
+  "f": "web/js/components/resetapp.js"
+ },
+ {
+  "id": "c0af28fb",
+  "k": "If you sync with Google, the keys saved there come back when you sign in.",
   "f": "web/js/components/resetapp.js"
  },
  {
@@ -13105,6 +13365,11 @@
   "f": "web/js/components/sensechoice.js"
  },
  {
+  "id": "f3534216",
+  "k": "Get the app",
+  "f": "web/js/components/settingsui.js"
+ },
+ {
   "id": "c0d74d95",
   "k": "Tamkeen for Windows, Mac, Linux, Android and iPhone.",
   "f": "web/js/components/settingsui.js"
@@ -13212,6 +13477,11 @@
  {
   "id": "9731e486",
   "k": "The research behind Tamkeen, tips to raise your scores, and how to use it.",
+  "f": "web/js/components/settingsui.js"
+ },
+ {
+  "id": "338a1559",
+  "k": "Send a problem, a question or an idea.",
   "f": "web/js/components/settingsui.js"
  },
  {
@@ -13827,11 +14097,6 @@
  {
   "id": "bf5d9ce2",
   "k": "✕ Close",
-  "f": "web/js/components/studycard.js"
- },
- {
-  "id": "f30f6d12",
-  "k": "Open on YouTube",
   "f": "web/js/components/studycard.js"
  },
  {
@@ -15577,11 +15842,6 @@
  {
   "id": "dbcb4968",
   "k": "Recording the sentence…",
-  "f": "web/js/components/wordbuilder.js"
- },
- {
-  "id": "ef3f043d",
-  "k": "Getting it ready…",
   "f": "web/js/components/wordbuilder.js"
  },
  {
@@ -20255,6 +20515,11 @@
   "f": "web/js/game/adventure-ui.js"
  },
  {
+  "id": "3266b120",
+  "k": "{0} cards answered in fights",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
   "id": "69def761",
   "k": "Items this run (they stay in the run; the Item book remembers them):",
   "f": "web/js/game/adventure-ui.js"
@@ -20377,6 +20642,11 @@
  {
   "id": "384fbcae",
   "k": "{0} loose letters",
+  "f": "web/js/game/adventure-ui.js"
+ },
+ {
+  "id": "474c9ec1",
+  "k": "Waystone {0}/{1}",
   "f": "web/js/game/adventure-ui.js"
  },
  {
@@ -22735,6 +23005,11 @@
   "f": "web/js/game/advitems.js"
  },
  {
+  "id": "e18bfc08",
+  "k": "Foes' warnings are 20% shorter",
+  "f": "web/js/game/advitems.js"
+ },
+ {
   "id": "6867e600",
   "k": "Relic",
   "f": "web/js/game/advitems.js"
@@ -23580,6 +23855,11 @@
   "f": "web/js/game/battle-ui.js"
  },
  {
+  "id": "74813b6b",
+  "k": "They are made of your own words. A ready-made list is enough to open them.",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
   "id": "a0d031d3",
   "k": "Still to save",
   "f": "web/js/game/battle-ui.js"
@@ -23617,6 +23897,11 @@
  {
   "id": "50c5f1c3",
   "k": "Reach today's goal to hatch it, then come back to battle.",
+  "f": "web/js/game/battle-ui.js"
+ },
+ {
+  "id": "e29a79fe",
+  "k": "Review",
   "f": "web/js/game/battle-ui.js"
  },
  {
@@ -29820,6 +30105,11 @@
   "f": "web/js/game/fishing-ui.js"
  },
  {
+  "id": "8a6a338c",
+  "k": "Fish are your saved words. Add a ready-made list and they will be swimming here.",
+  "f": "web/js/game/fishing-ui.js"
+ },
+ {
   "id": "13d6164a",
   "k": "Fish are your saved words. Save at least four words with their meanings, and they will be swimming here.",
   "f": "web/js/game/fishing-ui.js"
@@ -34220,8 +34510,8 @@
   "f": "web/js/game/raid-ui.js"
  },
  {
-  "id": "8e2609a9",
-  "k": "Each raid the boss comes in a mood, shown beside its name: Enraged, Frostbound, Swarming, Echoing, Shrouded or Restless. Now and then it is calm. Some bosses also come in new colours.",
+  "id": "40c5386f",
+  "k": "Each raid the boss comes in a mood, shown beside its name: Enraged, Frostbound, Swarming, Echoing, Shrouded or Restless. Now and then it is calm. Every raid boss also comes in its own colours, a different version each time.",
   "f": "web/js/game/raid-ui.js"
  },
  {
@@ -35217,11 +35507,6 @@
  {
   "id": "7d6130d3",
   "k": "Nothing to practise yet: learn a few words first.",
-  "f": "web/js/game/reviewplay.js"
- },
- {
-  "id": "e29a79fe",
-  "k": "Review",
   "f": "web/js/game/reviewplay.js"
  },
  {
@@ -37655,11 +37940,6 @@
   "f": "web/js/lexicon/seen.js"
  },
  {
-  "id": "8c502727",
-  "k": "“{0}” marked as known",
-  "f": "web/js/lexicon/seen.js"
- },
- {
   "id": "fb188225",
   "k": "“{0}” is new again",
   "f": "web/js/lexicon/seen.js"
@@ -38145,16 +38425,6 @@
   "f": "web/js/onlineage.js"
  },
  {
-  "id": "98ac49f1",
-  "k": "Enter your month and year of birth. It decides whether Friends, chat, guilds and voice calls are open to you.",
-  "f": "web/js/onlineage.js"
- },
- {
-  "id": "c58ba8f4",
-  "k": "Enter your month and year of birth. It decides whether Friends, chat and guilds are open to you.",
-  "f": "web/js/onlineage.js"
- },
- {
   "id": "532542ed",
   "k": "Couldn't save your date of birth. Try again.",
   "f": "web/js/onlineage.js"
@@ -38162,6 +38432,16 @@
  {
   "id": "1cda7ff8",
   "k": "Saved. Friends, chat and guilds are open.",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "98ac49f1",
+  "k": "Enter your month and year of birth. It decides whether Friends, chat, guilds and voice calls are open to you.",
+  "f": "web/js/onlineage.js"
+ },
+ {
+  "id": "c58ba8f4",
+  "k": "Enter your month and year of birth. It decides whether Friends, chat and guilds are open to you.",
   "f": "web/js/onlineage.js"
  },
  {
@@ -40360,6 +40640,11 @@
   "f": "web/js/pages/home.js"
  },
  {
+  "id": "3ee68458",
+  "k": "Your games run on the words you learn.",
+  "f": "web/js/pages/home.js"
+ },
+ {
   "id": "44126f74",
   "k": "Today's cards are still to do.",
   "f": "web/js/pages/home.js"
@@ -40475,8 +40760,8 @@
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "f5f5658b",
-  "k": "No computer? An online service can write them here instead, for a few cents an hour of audio: <0>Settings → Listening & transcripts</0>.",
+  "id": "2fcc8f7f",
+  "k": "No computer? Press <0>Write it here</0> next to an episode, and Tamkeen writes it on this device, free.",
   "f": "web/js/pages/library.js"
  },
  {
@@ -40560,13 +40845,13 @@
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "a651d626",
-  "k": "Transcripts need a listening model or a key",
+  "id": "80252bf3",
+  "k": "Tamkeen can write down what is said",
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "88e0efa6",
-  "k": "These come with no words to read, so they are written down from the sound: by Tamkeen's own listening model on this device (a download, no key, the sound stays here), or by a speech-to-text service with your own key.",
+  "id": "1096bcc9",
+  "k": "These come with no words to read. Press Transcribe and Tamkeen writes them on this device, free, after one download. Your computer or an online service can do it instead.",
   "f": "web/js/pages/library.js"
  },
  {
@@ -40580,8 +40865,8 @@
   "f": "web/js/pages/library.js"
  },
  {
-  "id": "054e99ab",
-  "k": "These come with no words to read, so a speech-to-text service writes them down from the sound, with your own key (Groq has a free allowance). The Tamkeen app on a computer can write them for free instead.",
+  "id": "e5ec4456",
+  "k": "These come with no words to read, so a speech-to-text service writes them down from the sound, with your own key. The Tamkeen app on a computer can write them for free instead.",
   "f": "web/js/pages/library.js"
  },
  {
@@ -40695,6 +40980,11 @@
   "f": "web/js/pages/library.js"
  },
  {
+  "id": "ce506541",
+  "k": "Paste a YouTube link",
+  "f": "web/js/pages/library.js"
+ },
+ {
   "id": "8e053003",
   "k": "Which Arabic to learn",
   "f": "web/js/pages/library.js"
@@ -40707,6 +40997,16 @@
  {
   "id": "dfe60ca9",
   "k": "Load more",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "89409b90",
+  "k": "That isn't a YouTube video link.",
+  "f": "web/js/pages/library.js"
+ },
+ {
+  "id": "aa5cbdeb",
+  "k": "Paste a YouTube link first.",
   "f": "web/js/pages/library.js"
  },
  {
@@ -42472,6 +42772,16 @@
  {
   "id": "dce4bd3c",
   "k": "Coming back to you",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "d9e3909a",
+  "k": "No words yet",
+  "f": "web/js/pages/review.js"
+ },
+ {
+  "id": "56722f21",
+  "k": "Start with a ready-made list, and add your own as you go.",
   "f": "web/js/pages/review.js"
  },
  {
@@ -45830,6 +46140,31 @@
   "f": "web/js/review/sentencetranslate.js"
  },
  {
+  "id": "6a50d13c",
+  "k": "You're offline. Connect to the internet, then try again.",
+  "f": "web/js/review/startlist.js"
+ },
+ {
+  "id": "debb4e44",
+  "k": "There's no ready-made list for {0} yet. On Vocab, “Add words” takes your own.",
+  "f": "web/js/review/startlist.js"
+ },
+ {
+  "id": "c46ad027",
+  "k": "Open your DLI course",
+  "f": "web/js/review/startwords.js"
+ },
+ {
+  "id": "a775ef48",
+  "k": "Start with the 50 most common words",
+  "f": "web/js/review/startwords.js"
+ },
+ {
+  "id": "69b2f5a2",
+  "k": "Adding the words…",
+  "f": "web/js/review/startwords.js"
+ },
+ {
   "id": "d8803f2b",
   "k": "Tamkeen review ({0} min)",
   "f": "web/js/review/tasktext.js"
@@ -47370,11 +47705,6 @@
   "f": "web/js/vowels.js"
  },
  {
-  "id": "3a719e9b",
-  "k": "Download ({0} MB)",
-  "f": "web/js/vowels.js"
- },
- {
   "id": "ec1c7366",
   "k": "Downloading the vowel model. Vowels appear when it is done.",
   "f": "web/js/vowels.js"
@@ -47423,6 +47753,86 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "e3866df2",
+  "k": "Voice calls inside Tamkeen: talk out loud with an AI on your own Gemini key. Its words show as it speaks, every word can be tapped, and you get ideas for what to say next. 18+ only, and DLI students go straight in.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "dca5efdd",
+  "k": "Conversation checks your speech key first and explains problems in plain words.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "d3f0800f",
+  "k": "\"OPI practice\" is called \"Scenario based\" unless you're a DLI student.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "446b93ea",
+  "k": "Reading checks: now and then a card in swapped colours shows a sentence with a word you know underlined. You say what it means. It's on at about 1 card in 15 and can be changed in Settings.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "9134b2a8",
+  "k": "Check my pictures: lists card pictures that may not fit their word, so you can remove them.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "cf2a4e73",
+  "k": "New learners with no words get \"Start with the 50 most common words\".",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "f96be096",
+  "k": "New menus as scenes: the raid gathering, the Cookbook with 15 new dish pictures, and Game words.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "250d8820",
+  "k": "Adventure fights now use your own flashcards instead of multiple choice.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "f0a042dc",
+  "k": "\"Press W A S D to move\" hint in battles on a computer.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "fab748df",
+  "k": "Raids: The Forgetting is back in three versions (Whiteout, Burning pages, Stolen gold).",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "06c14bc1",
+  "k": "Farm on a sideways phone: the cards sit beside the farm and nothing is cut off. The screen no longer jumps in games.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "61fadc93",
+  "k": "Rounder water edges in Adventure and the pond.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "c0987f7e",
+  "k": "Clearer messages when YouTube refuses to share captions, and pasted transcripts work in any language.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "ab069f25",
+  "k": "A new logo: the hooded Muffle, on every app icon.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "6e650a15",
+  "k": "Reset Tamkeen now really starts fresh and deletes your keys from the device.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "bdcc1264",
+  "k": "Contact shows the support address, and no personal details appear anywhere in the app.",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "a7c3be22",
@@ -48470,6 +48880,11 @@
   "f": "web/js/whatsnew.js"
  },
  {
+  "id": "a64ce1e6",
+  "k": "Contact in Settings: send a problem, a question or an idea",
+  "f": "web/js/whatsnew.js"
+ },
+ {
   "id": "97d7dd55",
   "k": "Pasting a list into Add words no longer opens Scan: fix it in the list box, then use it",
   "f": "web/js/whatsnew.js"
@@ -49440,8 +49855,568 @@
   "f": "web/js/youtube-home.js"
  },
  {
+  "id": "3ecc9d5a",
+  "k": "نشرة الأخبار",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "e44e5b1c",
+  "k": "أغاني عربية جديدة",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "3ebdad42",
+  "k": "مواقف مضحكة مسلسل كوميدي",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "789d9a41",
+  "k": "طريقة عمل أكلات سهلة",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "be1ccb70",
+  "k": "رحلتي إلى",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "e5a45b79",
+  "k": "ملخص مباراة اليوم",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "993caff5",
+  "k": "معلومات علمية مذهلة",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "ed01422b",
+  "k": "تختيم لعبة الحلقة",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "45c20d6b",
+  "k": "قصص أطفال قبل النوم",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "d81dede5",
+  "k": "يومياتي فلوق",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "5e19ef18",
+  "k": "حلقة بودكاست عربي",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "a174a9a7",
+  "k": "canciones en español nuevas",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "ac5b7426",
+  "k": "comedia en español monólogo",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "5b25a812",
+  "k": "receta fácil paso a paso",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "4ba709ad",
+  "k": "mi viaje a",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "ec44c6a4",
+  "k": "documental de ciencia en español",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "d21436a1",
+  "k": "gameplay en español",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "ba842df8",
+  "k": "cuentos infantiles en español",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "dc7be592",
+  "k": "un día en mi vida vlog en español",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "9b51b93f",
+  "k": "entrevista podcast en español",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "aee26a53",
+  "k": "le journal télévisé",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "4418f7a2",
+  "k": "chanson française nouveauté",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "d77e993c",
+  "k": "sketch humour français",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "47fc00ca",
+  "k": "débat foot Ligue 1",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "af34e2e4",
+  "k": "gameplay fr découverte du jeu",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "90214a55",
+  "k": "histoire pour enfants en français",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "c415acdf",
+  "k": "vlog en français ma journée",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "bbccfa94",
+  "k": "podcast français entretien",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "874908b5",
+  "k": "邦楽 新曲",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "29881361",
+  "k": "お笑い 漫才",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "d0f69a4a",
+  "k": "一人旅 旅行",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "08581eca",
+  "k": "試合 ハイライト 解説",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "9df292e0",
+  "k": "子供向け アニメ 日本語",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "77a0b429",
+  "k": "日常 vlog 暮らし",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "214a8f55",
+  "k": "雑談 ポッドキャスト",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "ccd8abab",
+  "k": "搞笑 脱口秀",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "776c6959",
+  "k": "旅游 攻略",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "cf541b68",
+  "k": "比赛集锦 中文解说",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "25d91210",
+  "k": "科技 评测",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "ad5808fe",
+  "k": "儿童故事 中文",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "14fe43fc",
+  "k": "日常生活 vlog",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "6082bfa1",
+  "k": "новости сегодня",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "28524265",
+  "k": "русские песни новинки",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "dd2e9cdf",
+  "k": "стендап на русском",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "0176205b",
+  "k": "как приготовить рецепт",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "d591a143",
+  "k": "наше путешествие",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "33e41843",
+  "k": "обзор матча",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "0fa2042d",
+  "k": "научно-популярная лекция",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "1245012c",
+  "k": "прохождение на русском",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "da34c53e",
+  "k": "мультики для детей на русском",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "47aa94d0",
+  "k": "влог мой день",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "2db1af89",
+  "k": "подкаст на русском",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "e7cfba38",
+  "k": "il mio viaggio in",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "2a15efa3",
+  "k": "calcio analisi Serie A",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "95853509",
+  "k": "storie per bambini in italiano",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "b0905819",
+  "k": "podcast in italiano intervista",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "fd81eef8",
+  "k": "balitang sports PBA",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "581686dc",
+  "k": "jornal notícias de hoje",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "8ba3e765",
+  "k": "música brasileira lançamento",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "8066e8f8",
+  "k": "como fazer receita fácil",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "81e9bfd3",
+  "k": "divulgação científica",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "46f49e07",
+  "k": "gameplay em português",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "8c399b21",
+  "k": "histórias infantis em português",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "552fa057",
+  "k": "notícies d'avui",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "9453e630",
+  "k": "contes infantils en català",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "ccb83b30",
+  "k": "ตลก ขำๆ",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "8398ad2f",
+  "k": "สอนทำอาหาร สูตร",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "73e85723",
+  "k": "ไฮไลท์ฟุตบอล พากย์ไทย",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "edd86a07",
+  "k": "สาระความรู้ วิทยาศาสตร์",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "7b1064fe",
+  "k": "พอดแคสต์ ไทย",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "c9520877",
+  "k": "आज की ताजा खबर",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "b182e1e9",
+  "k": "नया हिंदी गाना",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "b6b2da3a",
+  "k": "रेसिपी बनाने का तरीका",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "6f5c5008",
+  "k": "क्रिकेट की ताजा खबर",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "79fa0cad",
+  "k": "विज्ञान की जानकारी हिंदी में",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "92f1561a",
+  "k": "गेमप्ले हिंदी में",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "01d7f402",
+  "k": "बच्चों की कहानियां हिंदी में",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "f790b7ce",
+  "k": "मेरी दिनचर्या व्लॉग",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "63a8022b",
+  "k": "오늘 뉴스",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "570ca7ae",
+  "k": "신곡 노래 발매",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "17be8a0a",
+  "k": "개그 코미디",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "0f07187b",
+  "k": "집밥 레시피 만들기",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "cf11bfee",
+  "k": "국내 여행 브이로그",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "dd24cabd",
+  "k": "경기 하이라이트 해설",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "e59d0534",
+  "k": "과학 이야기",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "8b72d6af",
+  "k": "게임 실황 플레이",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "528e2ced",
+  "k": "어린이 동화",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "c472e333",
+  "k": "일상 브이로그",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "bf3077a8",
+  "k": "팟캐스트 대화",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "271b4e55",
+  "k": "Nachrichten von heute",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "9025bb1f",
+  "k": "neue deutsche Musik",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "fabdc041",
+  "k": "Comedy auf Deutsch",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "1c5d3d71",
+  "k": "einfaches Rezept selber kochen",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "bf1b009d",
+  "k": "unsere Reise durch",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "e16fd0dc",
+  "k": "Bundesliga Analyse",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "467bca3a",
+  "k": "Wissenschaft einfach erklärt",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "beee3291",
+  "k": "Let's Play Deutsch",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "796d0fd1",
+  "k": "Geschichten für Kinder auf Deutsch",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "5c1e1023",
+  "k": "Vlog mein Alltag",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "0127e8b1",
+  "k": "Podcast auf Deutsch",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "b6ee8063",
+  "k": "اخبار امروز ایران",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "d90caaa3",
+  "k": "آهنگ جدید ایرانی",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "73fcf073",
+  "k": "کلیپ طنز ایرانی",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "6f91277e",
+  "k": "طرز تهیه غذا",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "cc787bef",
+  "k": "سفر به ایران ولاگ",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "5108f50e",
+  "k": "خلاصه بازی فوتبال گزارش فارسی",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "b9363cd2",
+  "k": "علم و دانش به زبان فارسی",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "054d6d80",
+  "k": "قصه کودکانه فارسی",
+  "f": "web/js/youtube-home.js"
+ },
+ {
+  "id": "6b5ab8ed",
+  "k": "ولاگ روزمره زندگی",
+  "f": "web/js/youtube-home.js"
+ },
+ {
   "id": "bc288dca",
   "k": "That doesn't look like a YouTube video.",
+  "f": "web/js/youtube.js"
+ },
+ {
+  "id": "05ecb3ce",
+  "k": "YouTube videos need a Gemini key or the Chrome extension.",
+  "f": "web/js/youtube.js"
+ },
+ {
+  "id": "81ae0b6b",
+  "k": "Your Tamkeen extension gets the captions while you have the video open on YouTube.",
+  "f": "web/js/youtube.js"
+ },
+ {
+  "id": "888928a1",
+  "k": "You've reached Gemini's limit for now. Try again later.",
   "f": "web/js/youtube.js"
  },
  {
@@ -49455,8 +50430,73 @@
   "f": "web/js/youtube.js"
  },
  {
-  "id": "35ccdc36",
-  "k": "YouTube won't share these captions with the web app",
+  "id": "e4ea4b82",
+  "k": "the Tamkeen app can usually open it.",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "2ecafa62",
+  "k": "the Chrome extension can open it.",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "94144d84",
+  "k": "Too long for Gemini",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "76921b14",
+  "k": "Gemini takes videos up to an hour. For a longer one, {0}",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "14e3a984",
+  "k": "Gemini watches the video and writes its captions, with words you can tap.",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "9a942c2a",
+  "k": "YouTube videos need a Gemini key",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "dda50849",
+  "k": "Add your own key once, in Settings. If you don't want one, get the Tamkeen app instead: it can usually open YouTube videos without a key.",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "20bad32f",
+  "k": "Add your own key once, in Settings. If you don't want one, get the Chrome extension instead.",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "a022be8b",
+  "k": "With a key, most videos cost a few US cents.",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "ee716a54",
+  "k": "YouTube won't share this video's captions right now",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "c538e104",
+  "k": "YouTube won't share these captions now, and Tamkeen doesn't try to get around it. Some videos open and some don't; this one may open if you try later. Or copy them and paste them here.",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "7e2228f0",
+  "k": "Some videos open and some don't. This one may open if you try again later. You can watch it here now, but you can't tap the words.",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "74532163",
+  "k": "The free Tamkeen app can usually open these videos with words you can tap.",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "5be9eac0",
+  "k": "YouTube asked this connection to prove it's a person before it shares this video's captions. That usually passes after a while. Google's Gemini can watch the video itself and write the captions now.",
   "f": "web/js/ytblocked.js"
  },
  {
@@ -49465,24 +50505,34 @@
   "f": "web/js/ytblocked.js"
  },
  {
-  "id": "65b655ed",
-  "k": "YouTube asks the web app's online helper to prove it's a person, and Tamkeen doesn't try to get around that. The same captions are on YouTube's own page: copy them there and paste them here.",
+  "id": "dc97e834",
+  "k": "Some videos open with words you can tap and some don't: YouTube decides each time. One that didn't may open later, and you can still watch it here.",
   "f": "web/js/ytblocked.js"
  },
  {
-  "id": "48fd011b",
-  "k": "This happens with some videos. Try another one, or have Google's Gemini write the captions.",
+  "id": "60ff3d5c",
+  "k": "Paste your Gemini key first.",
   "f": "web/js/ytblocked.js"
  },
  {
-  "id": "e4e0efb9",
-  "k": "YouTube asks the web app's online helper to prove it's a person before it shares a video's captions, and the helper can't. Tamkeen doesn't try to get around that. Google's Gemini can watch the video itself and write the captions, or the Tamkeen app can read them from your own connection.",
+  "id": "ef50ef3f",
+  "k": "That's a web address, not a key. Copy the key itself from Google AI Studio.",
   "f": "web/js/ytblocked.js"
  },
  {
-  "id": "5be9eac0",
-  "k": "YouTube asked this connection to prove it's a person before it shares this video's captions. That usually passes after a while. Google's Gemini can watch the video itself and write the captions now.",
+  "id": "72784c36",
+  "k": "That key is for another AI service, not Gemini. Make a Gemini key in Google AI Studio.",
   "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "c1c99c5a",
+  "k": "That key looks cut short. Copy it again from Google AI Studio.",
+  "f": "web/js/ytblocked.js"
+ },
+ {
+  "id": "8e2b2ab9",
+  "k": "YouTube is turning down caption requests from your connection for now. Wait a while, then try again.",
+  "f": "web/js/ytcaptions.js"
  },
  {
   "id": "3d7b9515",
@@ -49532,6 +50582,11 @@
  {
   "id": "5ada0d9c",
   "k": "{0} track available",
+  "f": "web/js/ytcaptiontag.js"
+ },
+ {
+  "id": "6325558a",
+  "k": "Translated captions only",
   "f": "web/js/ytcaptiontag.js"
  },
  {
@@ -51100,6 +52155,11 @@
   "f": "mobile/src/js/web-extension.js"
  },
  {
+  "id": "a9fe6582",
+  "k": "The video you added on YouTube is now in your library",
+  "f": "mobile/src/js/web-extension.js"
+ },
+ {
   "id": "08af60d8",
   "k": "1 word you saved in Netflix is now in your Vocab",
   "f": "mobile/src/js/web-extension.js"
@@ -51375,6 +52435,11 @@
   "f": "mobile/src/js/web-youtube.js"
  },
  {
+  "id": "550f817f",
+  "k": "From this month.",
+  "f": "mobile/src/js/web-youtube.js"
+ },
+ {
   "id": "4302678b",
   "k": "Most watched this year.",
   "f": "mobile/src/js/web-youtube.js"
@@ -51385,8 +52450,13 @@
   "f": "mobile/src/js/web-youtube.js"
  },
  {
-  "id": "bd7d0814",
-  "k": "{0} Tap a video to watch it with its captions as words you can tap. It needs captions.",
+  "id": "078cf66c",
+  "k": "It needs captions.",
+  "f": "mobile/src/js/web-youtube.js"
+ },
+ {
+  "id": "aea21070",
+  "k": "{0} Tap a video to watch it with its captions as words you can tap.{1}",
   "f": "mobile/src/js/web-youtube.js"
  },
  {
@@ -52655,9 +53725,124 @@
   "f": "mobile/src/index.html"
  },
  {
+  "id": "c81e80d0",
+  "k": "Tamkeen has stopped on this page. Reload the page to start it again.",
+  "f": "extension/src/content/notice.js"
+ },
+ {
+  "id": "f531c77e",
+  "k": "Tamkeen can't find this player's subtitles. Reload the page. If it happens again, update the extension.",
+  "f": "extension/src/content/notice.js"
+ },
+ {
+  "id": "c17bef22",
+  "k": "Add to Tamkeen",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "8f804abb",
+  "k": "Waiting for the advert to end…",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "49b4bb1c",
+  "k": "Press play to get the captions.",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "3de61a20",
+  "k": "Getting the captions…",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "4244e822",
+  "k": "Something went wrong. Try again.",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "1f14f909",
+  "k": "Open Tamkeen first, so it knows which language you're learning.",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "65d0abd1",
+  "k": "Open Tamkeen",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "97fdca0f",
+  "k": "YouTube didn't say which captions this video has.",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "b53eee1b",
+  "k": "YouTube wants you to sign in to watch this video.",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "28a74f93",
+  "k": "A live video can't be added. Try it once it has ended.",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "a04a2d1f",
+  "k": "YouTube can't play this video here.",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "b05507a6",
+  "k": "This video has no",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "0a069089",
+  "k": "YouTube didn't hand over the captions.",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "0a10d60f",
+  "k": "These captions couldn't be read.",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "136d748f",
+  "k": "Added to Tamkeen, with YouTube's automatic captions.",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "0634182f",
+  "k": "Added to Tamkeen.",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
+  "id": "e24be281",
+  "k": "Go to Tamkeen",
+  "f": "extension/src/content/youtube.js"
+ },
+ {
   "id": "81e41bdd",
   "k": "Tamkeen on Disney+",
   "f": "extension/src/disney-setup.html"
+ },
+ {
+  "id": "ce0efd30",
+  "k": "How to update the extension",
+  "f": "extension/src/js/ext/common.js"
+ },
+ {
+  "id": "e42bc527",
+  "k": "Copy details",
+  "f": "extension/src/js/ext/common.js"
+ },
+ {
+  "id": "f5fad23f",
+  "k": "Copied. Paste it into your message.",
+  "f": "extension/src/js/ext/common.js"
+ },
+ {
+  "id": "032fc452",
+  "k": "Couldn't copy. Take a screenshot instead.",
+  "f": "extension/src/js/ext/common.js"
  },
  {
   "id": "495b4d56",
@@ -52667,11 +53852,6 @@
  {
   "id": "6feae092",
   "k": "{0} saved words go to your Vocab when you open Tamkeen.",
-  "f": "extension/src/js/ext/common.js"
- },
- {
-  "id": "65d0abd1",
-  "k": "Open Tamkeen",
   "f": "extension/src/js/ext/common.js"
  },
  {
@@ -52737,6 +53917,41 @@
  {
   "id": "bef07e2f",
   "k": "Tamkeen switched Netflix's subtitles to {0}. Netflix remembers this for your profile, so they may show on your other devices too; you can change them there in Netflix's subtitle menu.",
+  "f": "extension/src/js/ext/panel.js"
+ },
+ {
+  "id": "e657b1a7",
+  "k": "Player answers",
+  "f": "extension/src/js/ext/panel.js"
+ },
+ {
+  "id": "ed7ca5fb",
+  "k": "Watch page",
+  "f": "extension/src/js/ext/panel.js"
+ },
+ {
+  "id": "7bd83cb6",
+  "k": "Way in",
+  "f": "extension/src/js/ext/panel.js"
+ },
+ {
+  "id": "11f5b5fe",
+  "k": "Subtitle choices",
+  "f": "extension/src/js/ext/panel.js"
+ },
+ {
+  "id": "0c541da7",
+  "k": "Subtitle state",
+  "f": "extension/src/js/ext/panel.js"
+ },
+ {
+  "id": "996ed02a",
+  "k": "Subtitle files",
+  "f": "extension/src/js/ext/panel.js"
+ },
+ {
+  "id": "a75a2641",
+  "k": "Files in all",
   "f": "extension/src/js/ext/panel.js"
  },
  {
@@ -52815,6 +54030,106 @@
   "f": "extension/src/js/ext/prime-panel.js"
  },
  {
+  "id": "09bccf37",
+  "k": "Already on? Tamkeen isn't reading them. Reload this page.",
+  "f": "extension/src/js/ext/prime-panel.js"
+ },
+ {
+  "id": "2b5278dd",
+  "k": "Seconds played",
+  "f": "extension/src/js/ext/prime-panel.js"
+ },
+ {
+  "id": "a2cb27d8",
+  "k": "Title found",
+  "f": "extension/src/js/ext/prime-panel.js"
+ },
+ {
+  "id": "9737fa29",
+  "k": "Tamkeen can't reach Netflix's player. Reload this page.",
+  "f": "extension/src/js/ext/stuck.js"
+ },
+ {
+  "id": "17be7b33",
+  "k": "The video hasn't started, so there are no words yet. Start it on Netflix's page, or reload the page.",
+  "f": "extension/src/js/ext/stuck.js"
+ },
+ {
+  "id": "97ea702f",
+  "k": "Netflix's {0} subtitles haven't arrived. If an ad is playing, wait for it to end. Otherwise, reload this page.",
+  "f": "extension/src/js/ext/stuck.js"
+ },
+ {
+  "id": "8440b9eb",
+  "k": "Edge",
+  "f": "extension/src/js/ext/stuck.js"
+ },
+ {
+  "id": "19c9c9ed",
+  "k": "Opera",
+  "f": "extension/src/js/ext/stuck.js"
+ },
+ {
+  "id": "218e75c7",
+  "k": "Chrome",
+  "f": "extension/src/js/ext/stuck.js"
+ },
+ {
+  "id": "b5e8d18f",
+  "k": "from the store",
+  "f": "extension/src/js/ext/stuck.js"
+ },
+ {
+  "id": "11c9a003",
+  "k": "Tamkeen extension {0} ({1})",
+  "f": "extension/src/js/ext/stuck.js"
+ },
+ {
+  "id": "74556d54",
+  "k": "Stuck at: {0}",
+  "f": "extension/src/js/ext/stuck.js"
+ },
+ {
+  "id": "2957d54b",
+  "k": "Open Tamkeen first, so it can tell the extension which language you're learning.",
+  "f": "extension/src/js/ext/youtube-setup.js"
+ },
+ {
+  "id": "eecf5112",
+  "k": "Tamkeen works on YouTube in this browser. Open a video and press Add to Tamkeen to turn its captions into a lesson.",
+  "f": "extension/src/js/ext/youtube-setup.js"
+ },
+ {
+  "id": "9baf6896",
+  "k": "A YouTube tab that was already open needs reloading first.",
+  "f": "extension/src/js/ext/youtube-setup.js"
+ },
+ {
+  "id": "474249ab",
+  "k": "Open the video",
+  "f": "extension/src/js/ext/youtube-setup.js"
+ },
+ {
+  "id": "4c8aacce",
+  "k": "Open YouTube",
+  "f": "extension/src/js/ext/youtube-setup.js"
+ },
+ {
+  "id": "fa836fc7",
+  "k": "Tamkeen can read a video's captions on YouTube's own page and turn them into a lesson. Your browser asks once to let the Tamkeen extension onto youtube.com.",
+  "f": "extension/src/js/ext/youtube-setup.js"
+ },
+ {
+  "id": "2e0c864e",
+  "k": "Tamkeen only reads the title and captions of a video when you add it. It downloads no video or sound.",
+  "f": "extension/src/js/ext/youtube-setup.js"
+ },
+ {
+  "id": "8951d89c",
+  "k": "Tamkeen on YouTube",
+  "f": "extension/src/youtube-setup.html"
+ },
+ {
   "id": "2374f9ce",
   "k": "A browser extension for Chrome and Edge on a computer. On Netflix it adds Tamkeen's subtitle bar: the subtitles in the language you're learning become words you can click, with the whole transcript beside the video.",
   "f": "extension/install.html"
@@ -52875,8 +54190,13 @@
   "f": "extension/install.html"
  },
  {
-  "id": "aeafa95e",
-  "k": "Tamkeen opens in a new tab: that hands the extension the language you're learning and your settings. Then choose Netflix in Tamkeen, or click the extension's button in the toolbar.",
+  "id": "f37d697c",
+  "k": "Tamkeen opens in a new tab: that hands the extension the language you're learning and your settings. Then open a film on Netflix or Prime Video. If one was already open, reload it.",
+  "f": "extension/install.html"
+ },
+ {
+  "id": "dc525d6d",
+  "k": "A work or school computer may not allow extensions. Only whoever looks after it can change that.",
   "f": "extension/install.html"
  },
  {
@@ -52895,8 +54215,8 @@
   "f": "extension/install.html"
  },
  {
-  "id": "4552b62f",
-  "k": "Download it again, unzip it over the old folder, then click the round arrow on Tamkeen for Netflix & Prime Video on the extensions page.",
+  "id": "c6bb64fa",
+  "k": "Download it again, unzip it over the old folder, then click the round arrow on Tamkeen for Netflix & Prime Video on the extensions page. Last, reload your Netflix, Prime Video and Tamkeen tabs.",
   "f": "extension/install.html"
  },
  {
@@ -52918,85 +54238,5 @@
   "id": "c4277de7",
   "k": "Privacy policy of the extension",
   "f": "extension/install.html"
- },
- {
-  "id": "609facb8",
-  "k": "Or use your own Gemini key",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "b0c7a748",
-  "k": "Google's Gemini watches the video from its link and writes the captions. It costs a few US cents a video, on your key.",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "ca82e475",
-  "k": "Paste your key here",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "00cb81bb",
-  "k": "Your Gemini key",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "5547b452",
-  "k": "Save and make captions",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "8b0f602c",
-  "k": "make captions and explain words for you",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "59d25cb6",
-  "k": "Couldn't save the key. Try again.",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "f6445ce7",
-  "k": "Key saved. This can take a minute or two.",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "4fe9aec4",
-  "k": "Google turned this key down. A brand-new key can take a minute to start working: wait a minute and press Save and make captions again. If it still doesn't work, copy the key again from Google AI Studio.",
-  "f": "web/js/components/geminicaptions.js"
- },
- {
-  "id": "ce506541",
-  "k": "Paste a YouTube link",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "89409b90",
-  "k": "That isn't a YouTube video link.",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "aa5cbdeb",
-  "k": "Paste a YouTube link first.",
-  "f": "web/js/pages/library.js"
- },
- {
-  "id": "60ff3d5c",
-  "k": "Paste your Gemini key first.",
-  "f": "web/js/ytblocked.js"
- },
- {
-  "id": "ef50ef3f",
-  "k": "That's a web address, not a key. Copy the key itself from Google AI Studio.",
-  "f": "web/js/ytblocked.js"
- },
- {
-  "id": "72784c36",
-  "k": "That key is for another AI service, not Gemini. Make a Gemini key in Google AI Studio.",
-  "f": "web/js/ytblocked.js"
- },
- {
-  "id": "c1c99c5a",
-  "k": "That key looks cut short. Copy it again from Google AI Studio.",
-  "f": "web/js/ytblocked.js"
  }
 ]

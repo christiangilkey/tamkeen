@@ -146,7 +146,7 @@
   --teal: #0a7580;         /* actions: the main button, links, focus, selection */
   --teal-ink: #ffffff;     /* text on teal */
   --teal-tint: #d4edf0;    /* a selected or active quiet state */
-  --plum-900: #360032;     /* the brand: the logo, the brand gradient */
+  --plum-900: #360032;     /* the brand: the brand gradient */
   --plum-ink: #ffffff;     /* text on the brand purple (both themes) */
   --plum-600: #8f1d84;     /* new words, and only new words */
   --plum-400: #bd3fba;     /* the owner's bright brand purple, both themes: the pop-up messages, "Not remembered", "Get more words" (white on it 4.6:1) */
@@ -157,7 +157,7 @@
   --danger: #b42318;       /* errors and destructive actions */
   --danger-tint: #fde7e5;  /* behind an error message */
   --pen: #1d4ed8;          /* answers typed on a file's own pages: pen blue, apart from the print */
-  /* The brand gradient: the logo and the splash screen only, never a button or a card. */
+  /* The brand gradient: the splash screen and the review background only, never a button or a card. */
   --brand-grad: linear-gradient(45deg, #360032 0%, #1b526d 52%, #0b8693 100%);
 
   /* Text sizes: the only ones (section 4). */
@@ -220,6 +220,7 @@
   --game-on: #fff;          /* text and lines on the game's dark pixel panels */
   --game-black: #000;
   --game-night: #1b1420; --game-night-2: #120e1c; --game-night-3: #2e2748;   /* the game's dark panels */
+  --game-panel: #fff8e6;   /* the middle of the game sheets' frame (ui/panel_step.png; its dark twin is --game-night) */
   --game-grey: #aab4c3; --game-heal: #7dffb0; --game-hurt-soft: #ffb3b3;
   /* each element's colour (battles, cards, badges) */
   --el-ember: #e1552b; --el-tide: #3b80d8; --el-grove: #3e9f45; --el-spark: #e2bb1e; --el-stone: #a17b4b; --el-dusk: #6c4bb0; --el-plain: #8b8a9e;
@@ -251,7 +252,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #131116; --surface: #1c1a20; --surface-2: #27242c; --line: #37323f; --ink: #efebf3; --ink-2: #a39cae;
-    --teal: #2bb8c6; --teal-ink: #03262b; --teal-tint: #123b42; --plum-600: #dc84d4; --hl: #f1cf7b;
+    --teal: #2bb8c6; --teal-ink: #03262b; --teal-tint: #123b42; --game-panel: var(--game-night); --plum-600: #dc84d4; --hl: #f1cf7b;
     --danger: #f87171; --danger-tint: #3b1715;
     --pen: #1e3a8a; /* (a darker blue: the page stays paper) */
     --shadow-float: 0 1px 3px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .45);
@@ -262,7 +263,7 @@
 }
 :root[data-theme="dark"] {
   --paper: #131116; --surface: #1c1a20; --surface-2: #27242c; --line: #37323f; --ink: #efebf3; --ink-2: #a39cae;
-  --teal: #2bb8c6; --teal-ink: #03262b; --teal-tint: #123b42; --plum-600: #dc84d4; --hl: #f1cf7b;
+  --teal: #2bb8c6; --teal-ink: #03262b; --teal-tint: #123b42; --game-panel: var(--game-night); --plum-600: #dc84d4; --hl: #f1cf7b;
   --danger: #f87171; --danger-tint: #3b1715;
   --pen: #1e3a8a; /* (a darker blue: the page stays paper) */
   --shadow-float: 0 1px 3px rgba(0, 0, 0, .4), 0 12px 32px rgba(0, 0, 0, .45);
@@ -279,6 +280,7 @@
   html.sq-js *, html.sq-js ::before, html.sq-js ::after { corner-shape: round; } /* (trying the fallback in Chrome) */
 }
 html, body { height: 100%; }
+html { touch-action: pan-x pan-y; } /* fingers scroll, they don't zoom the whole app (js/nozoom.js) */
 body {
   margin: 0;
   background: var(--paper);
@@ -450,7 +452,7 @@ label.check input { margin-top: var(--s-4); }
 
 /* ---------- layout ---------- */
 /* The top bar: the page's own colour, a hairline under it, line icons in the text colour. The logo is the only
-   brand colour in it (DESIGN.md: the brand gradient is for the logo and the splash screen). */
+   brand colour in it (DESIGN.md: the brand gradient is for the splash screen and the review background). */
 .topbar {
   display: flex;
   align-items: center;
@@ -610,6 +612,11 @@ label.check input { margin-top: var(--s-4); }
    side on a wide screen. The picture is never under 200 px tall (YouTube's smallest player), and nothing sits over the
    playing video: .yt-live comes in front of the length and the progress line. */
 .episodes.yt-feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: var(--s-24) var(--s-16); }
+/* Nothing to show: the message takes the whole width, or it would sit in the grid's first column, at the side. */
+.episodes.yt-feed > .lib-empty, .episodes.yt-feed > .empty { grid-column: 1 / -1; }
+/* No favourites yet: nothing to filter, tick or transcribe (Refresh stays, as on the other empty pages). */
+.library.favourites-kind:has(#episodes > .lib-empty) .lib-bar :is(.filter-row, .toolbar > :not(#refresh, .spacer)) { display: none; }
+.library.desk.favourites-kind:has(#episodes > .lib-empty) .lib-bar { display: none; } /* (on the phone it holds the kinds, which stay) */
 .yt-card { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-12); padding: 0; background: none; border: 0; border-radius: 0; min-width: 0; }
 .yt-pic { position: relative; aspect-ratio: 16 / 9; min-height: 200px; border-radius: var(--r-s); overflow: hidden; background: var(--surface-2); }
 .yt-pic .yt-open { display: block; width: 100%; height: 100%; }
@@ -1559,6 +1566,7 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .loot.tight:not(.small) .loot-tile { width: 40px; height: 40px; }
 .loot.small.tight .loot-text { font-size: var(--fs-12); }
 .loot.brief .loot-also { display: none; }  /* (still too wide: the reward's own words alone, whole) */
+.loot.wrap .loot-text { white-space: normal; }  /* (and still: over two lines) */
 .loot.open .loot-words { display: block; animation: loot-words .2s ease-out both; }
 @keyframes loot-words { from { opacity: 0; transform: translateX(-6px); } }
 .loot-name { font-size: var(--fs-12); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--tier); }
@@ -1799,7 +1807,11 @@ canvas { -webkit-tap-highlight-color: transparent; }
    controller's buttons (X Y over A B), at the foot where thumbs are. A phone held sideways puts the moves beside
    the arena. The question and the end of the battle sit over it all. Plain solid surfaces. */
 .live-wrap { position: fixed; inset: 0; z-index: 70; background: var(--game-night-2); color: var(--game-on); display: flex; justify-content: center; overflow: hidden;
-  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* no flash or text selection where the finger goes */
+  -webkit-tap-highlight-color: transparent; } /* no flash where the finger goes */
+/* A finger held or dragged on a game screen marks no words and opens no phone menu (js/nozoom.js has the menu's part);
+   text boxes there are as anywhere. The owner, 2026-12-18. */
+.live-wrap, .battle-wrap, .habitat { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+:is(.live-wrap, .battle-wrap, .habitat) :is(input, textarea, [contenteditable="true"]) { -webkit-touch-callout: default; -webkit-user-select: text; user-select: text; }
 .lb { position: relative; width: min(1000px, 100%); height: 100%; box-sizing: border-box; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: var(--s-8); padding: max(var(--s-12), env(safe-area-inset-top)) var(--s-16) max(var(--s-12), env(safe-area-inset-bottom)); }
 .lb-top, .lb-side { width: 100%; }
@@ -1811,7 +1823,8 @@ canvas { -webkit-tap-highlight-color: transparent; }
 .lb-card.foe { grid-column: 3; }
 .lb-exit { grid-column: 4; } /* (each card keeps its own half even when the pause button is hidden, as in every live battle: ranked, friends, raids) */
 .lb-card.foe { align-items: flex-end; }
-.lb-name { display: flex; align-items: center; gap: var(--s-8); max-width: 100%; font-weight: 700; font-size: var(--fs-16); }
+.lb-name { display: flex; align-items: center; gap: var(--s-8); max-width: 100%; min-height: calc(var(--fs-16) * var(--lh-text)); font-weight: 700; font-size: var(--fs-16); } /* (a long name, a size smaller: the same row, so its bar never sits higher than the other's) */
+.lb-card.nobody { visibility: hidden; } /* Adventure before the first foe: its card's room is kept */
 .lb-who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-el { display: inline-flex; flex: none; }
 .lb-card .hud-bar { flex: none; width: 100%; height: 16px; box-sizing: border-box; border: 4px solid transparent; border-radius: 0; background: none;
@@ -1844,6 +1857,15 @@ canvas { -webkit-tap-highlight-color: transparent; }
   font-weight: 700; pointer-events: none; text-shadow: 0 2px 0 var(--game-black), 2px 0 0 var(--game-black), -2px 0 0 var(--game-black), 0 -2px 0 var(--game-black); }
 .lb-banner.go { animation: lb-banner 1.4s ease-out forwards; }
 @keyframes lb-banner { from { opacity: 0; transform: translate(-50%, -50%) scale(.85); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } to { opacity: 0; } }
+/* "Press W A S D to move" (walkhint.js): see-through, low in the arena, clear of "Go!" and the corners; it only ever fades */
+.lb-walk { position: absolute; left: 50%; bottom: var(--s-24); transform: translateX(-50%); width: max-content; max-width: calc(100% - 2 * var(--s-8)); display: grid; justify-items: center; gap: var(--s-8);
+  line-height: var(--lh-text); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .3s ease-out, visibility 0s .3s; }
+.lb-walk.on { opacity: .85; visibility: visible; transition: opacity .3s ease-out; }
+.lb-walkkeys { display: grid; grid-template-columns: repeat(3, 36px); grid-auto-rows: 36px; gap: var(--s-4); }
+.lb-walkkeys b { display: grid; place-items: center; box-sizing: border-box; border: 2px solid var(--game-on); border-radius: var(--r-s); background: color-mix(in srgb, var(--game-black) 55%, transparent); color: var(--game-on); font-size: var(--fs-16); font-weight: 700; }
+.lb-walkkeys b:first-child { grid-column: 2; }
+.lb-walkkeys b:nth-child(2) { grid-column: 1; }
+.lb-walksay { text-align: center; word-spacing: .2em; font-size: var(--fs-16); font-weight: 700; color: var(--game-on); text-shadow: 0 2px 0 var(--game-black), 2px 0 0 var(--game-black), -2px 0 0 var(--game-black), 0 -2px 0 var(--game-black); }
 .lb-combo { position: absolute; inset-inline-start: 8px; top: 8px; padding: var(--s-4) var(--s-12); border-radius: var(--r-pill); corner-shape: round; line-height: var(--lh-text); font-weight: 700; background: var(--streak); }
 /* a raid's "Find the meaning" (prototype raid_live): my word at the top, its meanings over my four patches */
 /* (kept inside the arena: on one line it ran past both sides of a phone's screen, cutting off the word asked; a long
@@ -1916,6 +1938,7 @@ canvas { -webkit-tap-highlight-color: transparent; }
 /* (the rebalanced moves, prototype battle_moves_v2) an attack that can be held for its heavy version: an empty charge
    track along its bottom (the owner's pick B, 2026-12-12), which fills as it is held (--hold 0..1); full, the move goes */
 .lb-move.can-hold { padding-bottom: var(--s-16); }
+@media (orientation: portrait), (min-height: 561px) { .lb-moves:has(.can-hold) .lb-move { padding-bottom: var(--s-16); } } /* (beside one, the others too: every name and line at the same height) */
 .lb-charge { position: absolute; inset-inline: var(--s-12) calc(var(--cut) + var(--s-8)); bottom: var(--s-8); height: var(--s-4); overflow: hidden;
   border-radius: var(--r-pill); background: color-mix(in srgb, var(--game-night) 80%, transparent);
   outline: 1px solid color-mix(in srgb, var(--game-on) 45%, transparent); pointer-events: none; } /* (its light edge: seen as empty on any colour) */
@@ -1944,7 +1967,9 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
 .lb-move strong, .lb-pill, .lb-cd { text-shadow: -1px 0 var(--game-night), 1px 0 var(--game-night), 0 -1px var(--game-night), 0 1px var(--game-night), 1px 1px var(--game-night), 0 2px var(--game-night); }
 .lb-move strong { font-size: var(--fs-20); font-weight: 700; line-height: var(--lh-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-move strong.wrap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow-wrap: anywhere; } /* (a long name, a size smaller and still too long: two lines) */
-.lb-sub { display: flex; align-items: center; gap: var(--s-8); min-width: 0; margin-top: var(--s-4); }
+/* the line under a move's name is as high as its pill whatever is on it ("Out of range" hides the pill): it was 4 px
+   lower then, so every move that came in or out of reach resized the arena and jolted the camera */
+.lb-sub { display: flex; align-items: center; gap: var(--s-8); min-width: 0; height: calc(var(--fs-12) * var(--lh-text) + 4px); margin-top: var(--s-4); }
 .lb-pill { flex: none; padding: 0 var(--s-8); border: 2px solid var(--game-night); border-radius: var(--r-pill); corner-shape: round; background: var(--c3); font-size: var(--fs-12); font-weight: 700;
   line-height: var(--lh-text); letter-spacing: .06em; text-transform: uppercase; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--game-on) 30%, transparent); }
 .lb-cd { display: inline-flex; align-items: center; gap: var(--s-4); min-width: 0; overflow: hidden; font-size: var(--fs-14); font-weight: 700;
@@ -2090,7 +2115,7 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
   .lb-stage { grid-column: 1; grid-row: 2; }
   .lb-side { grid-column: 2; grid-row: 2; justify-content: center; }
   .lb-moves { grid-template-columns: 1fr; gap: var(--s-8); } /* the four banners stacked, one under another */
-  .lb-ground { height: auto; min-height: 2.8em; } /* beside the arena its height doesn't move the arena */
+  .lb-ground { height: calc(4em * var(--lh-text)); } /* room for its four lines at all times, so the moves under it never shift */
   .lb-ground-in { -webkit-line-clamp: 4; line-clamp: 4; }
 }
 /* a phone held sideways: one column of smaller buttons. Everything stays on the screen (the owner, 2026-12-10: "fix the
@@ -2111,7 +2136,7 @@ html[dir="rtl"] .lb-charge > i { transform-origin: right; }
   .lb-card .hud-bar { grid-row: 2; grid-column: 1 / -1; }
   .lb-stage { min-width: 0; min-height: 0; } /* (the canvas's last size never holds the column open: a narrower phone) */
   .lb-side { gap: var(--s-8); min-height: 0; container-type: size; }
-  .lb-ground { min-height: 0; }
+  .lb-ground { height: calc(2em * var(--lh-text)); }
   .lb-ground-in { -webkit-line-clamp: 2; line-clamp: 2; }
   .lb-moves { grid-template-columns: 1fr; gap: var(--s-4); }
   .lb-move { --cut: 12px; min-height: 46px; padding-block: var(--s-4); }
@@ -2160,6 +2185,11 @@ button.small { font-size: var(--fs-12); padding: var(--s-4) var(--s-12); }
 .boss { width: 96px; height: 96px; flex: none; background-size: 192px 96px; background-repeat: no-repeat; image-rendering: pixelated; animation: boss-idle .9s steps(2) infinite; }
 .boss.down { background-size: 96px 96px; animation: none; }
 @keyframes boss-idle { from { background-position: 0 0; } to { background-position: -192px 0; } }
+/* a raid boss in the version you will fight (game/raidpic.js): four frames side by side; a plain shape until it is in */
+.boss.boss-version { background-size: 384px 96px; animation: boss-version .72s steps(4) infinite; }
+.boss.boss-version.down { background-size: 576px 96px; background-position-x: -480px; animation: none; } /* (beaten: the last picture of its fall) */
+@keyframes boss-version { to { background-position-x: -384px; } }
+.boss-version.waiting::before { content: ""; display: block; width: 54%; height: 66%; margin: 28% auto 0; border-radius: 50%; corner-shape: round; background: currentColor; opacity: .16; }
 
 /* ---------- creature game: the pixel-art interface frames (game-art/ui/) ---------- */
 /* Each frame is a 24x24 picture with 8-pixel corners; the browser stretches the middle. Never smoothed. */
@@ -2722,25 +2752,34 @@ button.trouble-btn { min-height: 0; padding: var(--s-4) var(--s-12); font-size: 
   .tour-hand, .tour-hand .tour-ring, .tour-sweep { animation: none !important; }
   .tour-hand { opacity: 1; } .tour-sweep { transform: none; }
 }
-/* Three lines on the first visit (components/firstlines.js, prototype "first_lines"): lines draw themselves toward the
-   tabs and their labels fade in, then all of it fades away after about four seconds. Nothing dims and nothing takes a tap.
-   The labels are small floating notes, so they read over any page. */
-.first-lines { position: fixed; inset: 0; z-index: 85; pointer-events: none; }
-.first-lines.closing { opacity: 0; transition: opacity 400ms var(--ease-out); }
-.fl-svg { position: fixed; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.fl-line { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linecap: round;
-  stroke-dasharray: var(--len); animation: fl-draw 450ms var(--ease-out) var(--delay, 0ms) backwards; }
-.fl-dot { fill: var(--teal); animation: fl-in 200ms var(--ease-out) calc(var(--delay, 0ms) + 400ms) backwards; }
-.fl-label { position: fixed; margin: 0; padding: var(--s-4) var(--s-12); background: var(--surface); color: var(--ink);
-  border: 1px solid var(--line); border-radius: var(--r-s); box-shadow: var(--shadow-float); font-size: var(--fs-16);
-  font-weight: 600; line-height: var(--lh-text); overflow-wrap: anywhere; animation: fl-in 250ms var(--ease-out) var(--delay, 0ms) backwards; }
+/* The three labels of the first visit (components/firstlines.js): one at a time, each with a short line at the bar's edge
+   over its tab, then gone after about four seconds. Nothing dims and nothing takes a tap. Nothing of the page is ever
+   under one: with the bottom tabs each shows in the bar, in the place of the tabs' names (body.fl-tabs); under the
+   computer's top bar it is a note small enough for the page's top margin (.under). */
+.first-lines { position: fixed; inset: 0; z-index: 45; pointer-events: none; }
+.first-lines.closing { opacity: 0; transition: opacity var(--t-quick) var(--ease-out); }
+.fl-label { position: fixed; margin: 0; color: var(--ink); font-size: var(--fs-14); font-weight: 600; line-height: 16px;
+  white-space: nowrap; visibility: hidden; }
+.first-lines.under .fl-label { padding: 0 var(--s-8); font-size: var(--fs-12); line-height: 20px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r-s); box-shadow: var(--shadow-float); }
+.fl-label.on { visibility: visible; animation: fl-in 200ms var(--ease-out) backwards; }
+.fl-line { position: fixed; width: 52px; height: 3px; background: var(--teal); }
+.fl-line.on { animation: fl-draw 200ms var(--ease-out) backwards; }
+body.fl-tabs .tabbar a { color: transparent; }
+body.fl-tabs .tabbar .ico { color: var(--ink-2); }
+body.fl-tabs .tabbar .fl-at .ico { color: var(--teal); }
+body.fl-tabs .tab-blob { visibility: hidden; }
 @keyframes fl-in { from { opacity: 0; } }
-@keyframes fl-draw { from { stroke-dashoffset: var(--len); } }
-@media (prefers-reduced-motion: reduce) { .fl-line, .fl-dot, .fl-label { animation: none; } }
+@keyframes fl-draw { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .fl-line.on, .fl-label.on { animation: none; } }
 /* The quick first run (prototype "quick_start"): the app's language as a small switch on the one box (onboarding.js),
    "Already know some?" on Content's Words page (knowsome.js), and the word popup's one-line tip (firsttips.js). */
 .ob-applang { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-8); font-size: var(--fs-14); color: var(--ink-2); }
 .ob-applang select { width: auto; }
+/* "All languages" under the seven DLI ones: the way out for someone who isn't a DLI student (prototype dli_link) */
+button.link.ob-all { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: var(--teal); font: inherit; font-weight: 600; }
+button.link.ob-all[hidden] { display: none; }
+button.link.ob-all:hover:not(:disabled) { background: none; text-decoration: underline; }
 .know-some { margin: var(--s-12) 0 0; font-size: var(--fs-14); line-height: var(--lh-text); color: var(--ink-2); }
 .know-some button { display: inline; min-height: 0; padding: 0; margin-inline-start: var(--s-8); border: 0; background: none;
   color: var(--teal); font: inherit; font-weight: 600; }
@@ -3462,6 +3501,19 @@ html.sel-sheets select { pointer-events: none; }
 .fix-actions { display: flex; flex-direction: column; gap: var(--s-8); margin-top: var(--s-24); }
 .fix-actions button { width: 100%; min-height: 48px; font-size: var(--fs-16); font-weight: 600; border-radius: var(--r-s); white-space: normal; }
 .fix-actions .fix-no { background: var(--surface-2); color: var(--ink); }
+/* The video in YouTube's own player inside the popup (a video whose captions YouTube won't share with the web app):
+   wider, and never under the 200px YouTube asks for. */
+.modal-back.fix-back .modal-box.fix-box.watch-step { width: min(720px, 100%); max-height: 96vh; }
+.fix-box.watch-step .modal-head { padding: var(--s-16) var(--s-16) 0; }
+.fix-box.watch-step .modal-head h2 { font-size: var(--fs-16); overflow-wrap: anywhere; }
+.fix-box.watch-step .modal-body { padding: var(--s-12) var(--s-16) var(--s-16); }
+.fix-video { width: 100%; aspect-ratio: 16 / 9; min-height: 200px; background: var(--media-black); border-radius: var(--r-s); overflow: hidden; }
+.fix-video[hidden] { display: none; }
+.fix-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.fix-actions .fix-open { display: grid; place-items: center; width: 100%; min-height: 48px; font-size: var(--fs-16); font-weight: 600; border-radius: var(--r-s); }
+.fix-actions .fix-open[hidden] { display: none; }
+.fix-quiet { margin: var(--s-12) 0 0; text-align: center; }
+.fix-quiet button.link { min-height: 44px; padding: 0 var(--s-8); border: 0; background: none; color: var(--teal); font: inherit; font-size: var(--fs-14); font-weight: 600; white-space: normal; }
 /* Paste YouTube's transcript (prototype yt_paste, components/geminicaptions.js): the popup's second step, wider, its
    steps and box read from the start of the line; the line under the box says what was found or what is wrong. */
 .modal-back.fix-back .modal-box.fix-box.paste-step { width: min(560px, 100%); max-height: 96vh; text-align: start; }
@@ -4226,7 +4278,7 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .bt-kind .gs-row-name { font-size: var(--fs-20); }
 .bt-kind-art { display: block; width: 48px; height: 48px; background-repeat: no-repeat; background-position: 0 0; image-rendering: pixelated; }
 .bt-kind-waystone { background-image: url(../game-art/adventure/things/waystone.png); background-size: 336px 48px; }
-.bt-kind-boss { background-size: 96px 48px; }
+.bt-kind-boss { background-size: 192px 48px; } /* (a version's four frames, the first showing) */
 .bt-back { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--s-4); min-height: 40px; padding: 0 var(--s-12) 0 var(--s-4); font-weight: 600; }
 .bt-in .bt-back + .gs-block { margin-top: var(--s-8); padding-top: 0; border-top: 0; }
 [dir="rtl"] .bt-back svg, [dir="rtl"] .bt-kind .gs-chev svg { transform: scaleX(-1); }
@@ -4366,7 +4418,6 @@ button.bt-member.empty { gap: var(--s-4); background: none; cursor: pointer; }
 .fr-boss { display: flex; align-items: center; gap: var(--s-12); }
 .fr-boss-text { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
 .fr-boss-text strong { font-size: var(--fs-16); }
-.fr-boss-text span { color: var(--ink-2); font-size: var(--fs-14); line-height: var(--lh-text); }
 .fr-hp .cr-bar i { background: var(--alert); }
 .fr-parts { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: var(--s-8) var(--s-12); font-size: var(--fs-14); }
 .fr-part-place { color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: center; display: inline-flex; justify-content: center; }
@@ -4376,7 +4427,7 @@ button.fr-boss { background: none; border: 0; padding: 0; margin: 0; color: inhe
 button.fr-boss:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; border-radius: var(--r-s); }
 .fr-part-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fr-part-n { font-variant-numeric: tabular-nums; text-align: end; }
-@media (prefers-reduced-motion: reduce) { .boss { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .boss, .boss.boss-version { animation: none; } }
 
 /* ---------- creature game: fishing (fishing-ui.js: the pond; fishscreen.js: the Fishing screens; 2026-11-10) ---------- */
 /* The pond is a full screen like a live battle (it shares .live-wrap): a bar on top (the pond, what is due, luck,
@@ -5135,6 +5186,20 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .farmp-season { max-width: 100%; min-height: 20px; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--fs-12);
   font-weight: 600; text-align: start; cursor: pointer; }
 .farmp-season span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.farmp-season span[data-fit="1"] { font-family: var(--ui-font); }
+.farmp-season span[data-fit="2"] { font-family: var(--ui-font); letter-spacing: -.03em; }
+/* On a phone, two rows (farmpage.js fitTop): the title and the season whole, then the chips, the glow's taking what
+   room is left. On a phone on its side, one row: the season on two lines in place of the word "Farm". */
+.farmp-top.two { flex-wrap: wrap; row-gap: var(--s-4); }
+.farmp-top.two .farmp-title { flex: 1 1 0; }
+.farmp-top.two .farmp-chip { order: 1; justify-content: center; flex: 1 1 auto; }
+.farmp-top.two::after { content: ""; order: 0; flex: 0 0 100%; height: 0; margin-top: calc(-1 * var(--s-4)); }
+.farmp-top.low .farmp-title b { display: none; }
+.farmp-top.low .farmp-season span { height: 32px; line-height: 16px; white-space: normal; }
+/* (beside the cards on a phone on its side, both: the season over the chips, which get closer, then smaller, to keep one row) */
+.farmp-top:is([data-fit="1"], [data-fit="2"]) { column-gap: var(--s-4); }
+.farmp-top:is([data-fit="1"], [data-fit="2"]) .farmp-chip { padding-inline: var(--s-8); }
+.farmp-top[data-fit="2"] .farmp-chip { font-size: var(--fs-12); }
 .farmp-chip { display: inline-flex; align-items: center; gap: var(--s-4); min-height: 32px; padding: var(--s-4) var(--s-12); border: 0;
   border-radius: var(--r-pill); background: var(--surface-2); color: var(--ink); font-weight: 700; font-size: var(--fs-14); font-variant-numeric: tabular-nums; }
 .farmp-close { flex: none; color: var(--ink); }
@@ -5148,7 +5213,10 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .farmp-field { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; display: flex; align-items: center; scrollbar-width: none; }
 .farmp-field canvas { display: block; flex: none; margin: auto; /* (centred when it fits; a wider field scrolls to every column, both ways) */ image-rendering: pixelated; image-rendering: crisp-edges; cursor: pointer; touch-action: pan-x; }
 .farmp-today { position: absolute; top: var(--s-8); inset-inline-start: var(--s-8); z-index: 2; display: flex; flex-wrap: wrap; gap: var(--s-4); max-width: calc(100% - var(--s-16)); pointer-events: none; }
+.farmp-field > .loot { z-index: 4; } /* (a harvest's notice over the Muffle's bubble, where a short field has them meet) */
 .farmp-today:empty { display: none; }
+.farmp-today[data-fit="1"] .farmp-tag { font-size: var(--fs-12); }
+.farmp-today[data-fit="2"] .farmp-tag { font-family: var(--ui-font); font-size: var(--fs-12); }
 .farmp-tag { display: inline-flex; align-items: center; gap: var(--s-4); min-height: 28px; padding: 0 var(--s-8); border-radius: var(--r-pill); background: var(--game-night-2); color: var(--game-on);
   font-size: var(--fs-14); font-weight: 600; }
 .farmp-foot { flex: none; display: flex; flex-direction: column; }
@@ -5170,7 +5238,7 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .farmp-stand { background: var(--game-night-2); border: 0; color: var(--teal); }
 /* (the cards' line under the field on one row: the spot checks and what was just done) */
 .farmp-foot .rp-bar { flex-wrap: nowrap; }
-.farmp-foot .rp-doing { order: 0; flex: 1 1 auto; text-align: end; }
+.farmp-foot .rp-doing { order: 0; flex: 1 1 0; text-align: end; }
 
 /* The Market (prototype "market", market.js): every stall of the village market in one game sheet. The whole Market is a
    list of rows (each stall's keeper, its name, what it sells, what it takes), today's orders first; a stall open has its
@@ -5281,7 +5349,7 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
 .order-wants { display: flex; flex-direction: column; gap: var(--s-8); }
 .order-want { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "pic name count" "pic bar bar"; align-items: center; gap: var(--s-4) var(--s-12); }
 .order-pic { grid-area: pic; line-height: 0; }
-.order-name { grid-area: name; font-size: var(--fs-16); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order-name { grid-area: name; font-size: var(--fs-16); line-height: var(--lh-head); overflow-wrap: anywhere; } /* (the whole task, on as many lines as it takes: the owner, 2026-12-18) */
 .order-count { grid-area: count; font-family: var(--fun-font); font-variant-ligatures: none; font-size: var(--fs-16); font-variant-numeric: tabular-nums; }
 .order-bar { grid-area: bar; display: block; height: 16px; box-sizing: border-box; border: 4px solid transparent; border-radius: 0; overflow: visible;
   border-image: url("../game-art/ui/bar_frame.png") 2 fill / 4px; image-rendering: pixelated; }
@@ -5324,6 +5392,14 @@ button.cv-chip.fix { color: var(--ink); cursor: pointer; }
   clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px),
     calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px)); }
 .farmp-order-give .gs-amount { font-family: var(--fun-font); font-variant-ligatures: none; color: inherit; }
+/* (too wide for the field: closer together, then without the Muffle's own script, then smaller letters; farmingame-ui.js) */
+.farmp-order-say > * { flex: none; white-space: nowrap; }
+.farmp-order-say[data-fit]:not([data-fit=""]) { gap: var(--s-4); padding-inline-start: var(--s-4); }
+.farmp-order-say[data-fit]:not([data-fit=""]) .farmp-order-give { gap: var(--s-4); padding-inline: var(--s-8); }
+.farmp-order-say:is([data-fit="2"], [data-fit="3"], [data-fit="4"], [data-fit="5"]) .order-gw { display: none; }
+.farmp-order-say:is([data-fit="3"], [data-fit="4"], [data-fit="5"]) :is(.farmp-order-give, .farmp-order-ask b) { font-size: var(--fs-14); }
+.farmp-order-say:is([data-fit="4"], [data-fit="5"]) .farmp-order-give { font-family: var(--ui-font); font-size: var(--fs-12); }
+.farmp-order-say[data-fit="5"] { flex-wrap: wrap; justify-content: center; row-gap: var(--s-4); padding-block-end: var(--s-8); }
 .farmp-order-later { flex: none; align-self: flex-start; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r-pill);
   background: var(--game-night-2); color: var(--game-on); cursor: pointer; }
 .farm-sell-pair { display: inline-flex; flex-direction: column; align-items: stretch; gap: var(--s-4); } /* (one above the other: the crop's name keeps its room on a phone) */
@@ -5797,3 +5873,112 @@ p.version-banner-list { padding-inline-start: var(--s-12); }
 .ct-src { margin: var(--s-4) 0 0; padding-inline-start: var(--s-24); display: grid; gap: var(--s-4); }
 .ct-src .ar { margin: 0; font-size: var(--fs-20); line-height: var(--lh-text); color: var(--ink-2); }
 .ct-go { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
+
+/* ---------- The game's menus as scenes (prototype game_menus; web/js/game/gamemenus.js) ----------
+   The owner's picks of 2026-12-19: the raid's gathering under its boss, the Cookbook on the bakery's table, Game words with
+   the creature out in the arena. The scene goes from edge to edge of the sheet; what is under it is plain surface. */
+.gm-back .modal-box { position: relative; }
+.gm-back .modal-body { padding: 0; }
+.gm-back .modal-head h2, .gm-scene h2 { margin: 0; text-align: center; font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 400; line-height: var(--lh-head); color: var(--ink); }
+.gm-back .modal-head { padding: var(--s-4); }
+.gm-back .modal-head h2 { font-size: var(--fs-34); padding-inline-start: var(--s-48); }
+/* (the title moved into the scene: of the head only the cross is left, over the scene's corner) */
+.gm-back .modal-head:not(:has(h2)) { position: absolute; top: 0; inset-inline-end: 0; z-index: 3; padding: var(--s-4); }
+.gm-back [data-close] { width: 44px; height: 44px; padding: 0; color: var(--ink); background: color-mix(in srgb, var(--game-panel) 80%, transparent); }
+.gm-back [data-close], .gm-buttons button, .gm-count { border-radius: 0;
+  clip-path: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px)); }
+.gm-stack { display: grid; grid-template-columns: minmax(0, 1fr); }
+.gm-stack > * { grid-area: 1 / 1; margin: 0; visibility: hidden; }
+.gm-stack > .on { visibility: visible; }
+.gm-scene { position: relative; overflow: hidden; background: var(--surface-2); }
+.gm-scene h2 { position: absolute; z-index: 2; top: var(--s-12); inset-inline: 52px; font-size: var(--fs-34); white-space: nowrap; }
+.gm-arena { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 512px; height: auto; image-rendering: pixelated; opacity: 0; }
+.gm-arena.on { opacity: 1; }
+.gm-scene img, .gm-clock img { image-rendering: pixelated; }
+.gm-hidden { opacity: .6; }
+
+/* the buttons: one main one; they stay in view when a short screen scrolls the sheet */
+.gm-buttons { display: flex; gap: var(--s-8); padding: var(--s-8); }
+:is(.gm-raid, .gm-words) .gm-buttons { position: sticky; bottom: 0; z-index: 2; background: var(--game-panel); }
+:is(.gm-raid, .gm-words) .modal-body.vs-more { -webkit-mask-image: none; mask-image: none; } /* the buttons stay at the bottom: the "more below" fade would wash them out */
+.gm-buttons button { min-height: 52px; border: 0; padding: var(--s-8) var(--s-16); font-family: inherit; font-size: var(--fs-16); font-weight: 700; }
+.gm-buttons .gm-main { flex: 1; min-width: 0; padding-inline: var(--s-8); background: var(--teal); color: var(--teal-ink); }
+.gm-buttons .gm-main:disabled { background: var(--surface-2); color: var(--ink-2); opacity: 1; cursor: default; }
+.gm-buttons .gm-quiet { flex: none; background: none; color: var(--ink-2); }
+.gm-say { padding: var(--s-24) 0 0; text-align: center; }
+.gm-say p { margin: 0 0 var(--s-16); padding-inline: var(--s-24); }
+
+/* the raid's gathering */
+.gm-raid-scene { height: 506px; }
+.gm-shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(var(--game-panel), color-mix(in srgb, var(--game-panel) 55%, transparent) 64px, transparent 130px), color-mix(in srgb, var(--game-night-3) 32%, transparent); }
+.gm-boss { position: absolute; z-index: 1; top: 46px; left: 50%; width: 288px; height: 288px; translate: -50%; background-size: 1152px 288px; image-rendering: pixelated; animation: gm-boss .72s steps(4) infinite; }
+.gm-boss.still { animation: none; }
+@keyframes gm-boss { to { background-position-x: -1152px; } }
+.gm-boss-shadow { position: absolute; z-index: 1; top: 297px; left: 50%; width: 210px; height: 26px; translate: -50%; border-radius: 50%; corner-shape: round; background: color-mix(in srgb, var(--game-night) 42%, transparent); }
+.gm-players { position: absolute; z-index: 2; inset-inline: var(--s-8); bottom: var(--s-8); margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); }
+.gm-players li { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.gm-who { display: grid; place-items: end center; height: 72px; filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--game-night) 45%, transparent)); }
+.free .gm-who { filter: none; }
+.gm-name { max-width: 100%; padding: 0 var(--s-4); white-space: nowrap; text-align: center; font-size: var(--fs-14); font-weight: 600; line-height: calc(var(--fs-14) * var(--lh-text)); height: calc(var(--fs-14) * var(--lh-text)); color: var(--game-on); background: color-mix(in srgb, var(--game-night) 86%, transparent); }
+.gm-name.two { line-height: calc(var(--fs-14) * var(--lh-text) / 2); }
+.free .gm-name { font-weight: 400; background: color-mix(in srgb, var(--game-night) 60%, transparent); }
+.gm-clock { display: flex; align-items: center; gap: var(--s-12); padding: var(--s-8) var(--s-12) 0; }
+.gm-bar { flex: 1; height: 12px; background: var(--surface-2); }
+.gm-bar i { display: block; height: 100%; background: var(--ink); }
+.gm-clock b { min-width: 3em; text-align: end; font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 400; font-size: var(--fs-26); line-height: var(--lh-head); font-variant-numeric: tabular-nums; }
+/* (a phone with its browser's bars showing: the boss at 2x, so that Start is in view without scrolling) */
+@media (max-height: 780px) {
+  .gm-raid-scene { height: 400px; }
+  .gm-boss { top: 48px; width: 192px; height: 192px; background-size: 768px 192px; animation-name: gm-boss-2; }
+  .gm-boss-shadow { top: 214px; width: 140px; height: 18px; }
+}
+@keyframes gm-boss-2 { to { background-position-x: -768px; } }
+
+/* the Cookbook */
+.gm-bakery { height: 204px; background-position: center; background-size: 512px 204px; background-repeat: no-repeat; image-rendering: pixelated; }
+.gm-dish { position: absolute; left: 50%; top: 64px; width: 80px; height: 80px; translate: -50%; }
+.gm-about { padding: var(--s-8) var(--s-12) 0; text-align: center; }
+.gm-cook { width: 100%; }
+.gm-dish-name strong { font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 400; font-size: var(--fs-26); line-height: var(--lh-head); }
+.gm-dish-text { margin-top: var(--s-4); }
+.gm-dish-text p { font-size: var(--fs-16); line-height: var(--lh-text); text-wrap: balance; }
+.gm-need-rows { margin-top: var(--s-8); align-items: center; }
+.gm-needs { padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-8) var(--s-24); }
+.gm-needs li { display: grid; justify-items: center; min-width: 64px; max-width: 132px; }
+.gm-needs b { font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 400; font-size: var(--fs-26); line-height: var(--lh-head); }
+.gm-needs .short b { color: var(--alert); }
+.gm-needs li > span:last-child { font-size: var(--fs-14); line-height: var(--lh-head); }
+.gm-cook-word { width: 100%; place-items: center; white-space: normal; text-wrap: balance; line-height: var(--lh-head); }
+.gm-dishes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-4) 0; padding: 0 var(--s-8) var(--s-8); }
+.gm-pick { display: grid; place-items: center; min-height: 56px; padding: 0; border: 0; border-radius: 0; background: none; }
+.gm-pick.on { background: var(--teal-tint); outline: 3px solid var(--teal); outline-offset: -3px; }
+.gm-pick.no > * { filter: grayscale(1); opacity: .5; }
+
+/* Game words */
+.gm-words-scene { height: 236px; }
+.gm-words-scene .gm-pad { position: absolute; z-index: 1; inset-inline-start: 2px; bottom: 8px; }
+.gm-ready { position: absolute; z-index: 1; inset-inline-start: 34px; bottom: 26px; width: 128px; height: 128px; display: grid; place-items: end center; }
+[dir="rtl"] .gm-ready { transform: scaleX(-1); }
+.gm-count { position: absolute; z-index: 1; inset-inline-end: 14px; bottom: 26px; width: min(156px, 50% - 8px); padding: var(--s-8); display: grid; justify-items: center; text-align: center; color: var(--game-on); background: color-mix(in srgb, var(--game-night) 88%, transparent); }
+.gm-count b { font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 400; font-size: var(--fs-48); line-height: 1; }
+.gm-count span { font-size: var(--fs-14); }
+.gm-count em { margin-top: var(--s-4); font-style: normal; font-size: var(--fs-16); font-weight: 600; }
+.gm-words-box { display: block; }
+.gm-rows { padding: var(--s-8) var(--s-8) 0; }
+.gm-row { width: 100%; min-height: 60px; display: flex; align-items: center; gap: var(--s-12); padding: var(--s-4) var(--s-8); border: 0; border-radius: 0; background: none; color: var(--ink); text-align: start; }
+.gm-row.on { background: var(--teal-tint); }
+.gm-tick { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--ink-2); border-radius: 50%; corner-shape: round; }
+.gm-row.on .gm-tick { border-color: var(--teal); background: var(--teal); }
+.gm-row.on .gm-tick::after { content: ""; width: 6px; height: 11px; translate: 0 -2px; border: solid var(--teal-ink); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.gm-row-text { flex: 1; min-width: 0; display: grid; line-height: var(--lh-head); }
+.gm-row-text strong { font-size: var(--fs-16); }
+.gm-row-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-14); font-weight: 400; color: var(--ink-2); }
+.gm-row > b { font-family: var(--fun-font); font-variant-ligatures: none; font-weight: 400; font-size: var(--fs-26); font-variant-numeric: tabular-nums; }
+.gm-more { flex: none; width: 9px; height: 9px; border: solid var(--ink-2); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+[dir="rtl"] .gm-more { transform: rotate(-135deg); }
+.gm-note { margin: 0; padding: var(--s-4) var(--s-8); font-size: var(--fs-14); line-height: var(--lh-text); text-align: center; }
+.gm-note.gm-warn { color: var(--alert); }
+.gm-words-box .ans-say { margin: 0; padding: var(--s-8) var(--s-16); }
+@media (max-height: 700px) { .gm-words-scene { height: 200px; } .gm-row { min-height: 52px; } }

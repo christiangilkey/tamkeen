@@ -141,7 +141,7 @@ export function openAddSheet({ pickFile, addAudiobookFiles, start = "" }) {
     }
   }
 
-  /** YouTube: a menu of topics (youtube-home.js TOPICS), each opening YouTube on the most-watched
+  /** YouTube: a menu of topics (youtube-home.js TOPICS), each opening YouTube on this month's
    * videos about it in the language being learned; then the options every topic follows, and a
    * search for anything else. */
   function youtubeStep(box) {

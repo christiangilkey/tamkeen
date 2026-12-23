@@ -40,8 +40,45 @@ async function run(store, mode, fn) {
 
 export const kv = {
   get: (key) => run("kv", "readonly", (s) => s.get(key)),
-  set: (key, value) => run("kv", "readwrite", (s) => s.put(value, key)),
+  set: (key, value) => (RESET_KEYS.includes(key) ? setIfCurrent(key, value) : run("kv", "readwrite", (s) => s.put(value, key))),
 };
+
+// ---------- Reset Tamkeen (reset.js) ----------
+// The library, the settings and the sync's bookkeeping: what a reset sets aside and starts again without.
+export const RESET_KEYS = ["library", "settings", "pending_transcripts", "pending_clips", "drive_files", "feed_checks", "anki_droid"];
+// A page keeps all of this in memory and saves it whole, so a page from before the reset would write everything back
+// (it did: "Reset does nothing", 2026-12-19). Every save of these therefore checks, in the same step as the write,
+// that no reset or coming back has happened since this page read them. A page that is out of date saves nothing, and
+// opens again as things are now.
+let seenReset;     // when the reset this page knows about was made; 0 = no library is set aside; undefined = not read yet
+let startedOver = false; // this page has just made the reset itself: it saves nothing more, and is about to open again
+const resetAt = (marker) => (marker ? marker.at || 1 : 0);
+
+/** The set-aside marker, as this page now knows it. */
+export function noteReset(marker) { seenReset = resetAt(marker); }
+export function startOver() { startedOver = true; clearTimeout(saveTimer); saveTimer = 0; }
+export const hasStartedOver = () => startedOver;
+
+function setIfCurrent(key, value) {
+  if (startedOver) return Promise.resolve();
+  let outOfDate = false;
+  return run("kv", "readwrite", (s) => {
+    const marker = s.get("parked");
+    marker.onsuccess = () => {
+      const at = resetAt(marker.result);
+      if (seenReset === undefined) seenReset = at;
+      if (at === seenReset) s.put(value, key);
+      else outOfDate = true;
+    };
+  }).then(() => {
+    if (outOfDate && typeof location !== "undefined" && location.reload) { startOver(); location.reload(); }
+  });
+}
+
+/** Several changes to kv that all happen, or none of them (`change(store)` makes them). */
+export async function kvAllOrNothing(change) {
+  await run("kv", "readwrite", (s) => { change(s); });
+}
 export const transcripts = {
   get: (uid) => run("transcripts", "readonly", (s) => s.get(uid)),
   put: (uid, payload) => run("transcripts", "readwrite", (s) => s.put(payload, uid)),
@@ -67,7 +104,14 @@ export async function loadLibrary() {
 
 export function saveLibrary() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => kv.set("library", lib).catch(console.error), 200);
+  saveTimer = setTimeout(() => { saveTimer = 0; kv.set("library", lib).catch(console.error); }, 200);
+}
+/** A save still waiting its moment is made now (before a reset sets the library aside). */
+export async function flushLibrary() {
+  if (!saveTimer) return;
+  clearTimeout(saveTimer);
+  saveTimer = 0;
+  await kv.set("library", lib);
 }
 
 export const now = () => Date.now() / 1000; // seconds, matching the desktop's timestamps
@@ -102,7 +146,7 @@ export const DEFAULTS = {
   sentence_source: "", mnemonic_source: "", // who makes example sentences and mnemonics (helpersource.js): "free", "ai" or ""
   llm_key_claude: "", llm_key_gemini: "", llm_key_openai: "", llm_key_grok: "",
   // Cloud transcription (transcribe-service.js): "local" = the computer writes transcripts, "cloud" = a provider does, from this phone.
-  stt_mode: "local", stt_provider: "groq", stt_model_groq: "", stt_model_openai: "", stt_key_groq: "", stt_key_openai: "",
+  stt_mode: "local", stt_provider: "groq", stt_model_groq: "", stt_model_openai: "", stt_key_groq: "", stt_key_openai: "", call_key_gemini: "",
   // Voices for cards without audio (web/js/cardvoice.js): "device", "azure" (the user's own key) or "computer"; synced with the keys.
   tts_mode: "device", tts_key_azure: "", tts_region_azure: "", tts_voices: "", tts_on_save: "on", tts_latin: "on",
   google_email: "",

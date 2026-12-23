@@ -2,13 +2,15 @@
 // multiplayer mode: "I want raid bosses to be markedly different from the bosses in Adventure mode. Not entirely
 // different, but maybe some colour swaps, some attack differences, some new mechanics, and maybe some variety in
 // effects so the same boss isn't the same every single time it pops up"). His picks, raid decisions 1-7:
-//   1-4  every colour version of the Marid, the Ifrit, the Si'lat and the Nasnas, one at random each raid, today's
-//        colours among them ("give them all the alternative colors to make it more interesting and random")
+//   1-4  every colour version of the Marid, the Ifrit, the Si'lat and the Nasnas ("give them all the alternative colors
+//        to make it more interesting and random"). Since 2026-12-19 never the normal one ("I don't want to ever see a
+//        normal boss as a raid boss now"), and the one you will fight shows before the raid: one version for each of
+//        the boss's days (raid.js raidVersion)
 //   5 A  each boss its own trick at half health (The Forgetting keeps the word stones)
 //   6 A  a new random mood every raid, about one raid in six none
 //   7 B  Adventure's attack effects in each boss's raid colours
-// Both the colour version and the mood come from the raid's seed (the server's, the same on every device), and the host
-// sends them in its picture as well (crowdbattle.js snapshot). Nothing here changes a reward.
+// The mood comes from the raid's seed (the server's, the same on every device), and the host sends both in its picture
+// as well (crowdbattle.js snapshot). Nothing here changes a reward.
 //
 // The Adventure guardians share the raid bosses' drawings, moves and colours (raid.js BOSS_MOVES, BOSS_LOOK, the
 // pictures in game-art/boss/<id>/), so everything raid-only is new: new files, new keys, new move ids (agreed with the
@@ -27,35 +29,44 @@ export const MOOD_IDS = Object.keys(MOODS);
 /** About one raid in six has no mood (decision 6 A). */
 export const CALM_SHARE = 1 / 6;
 
-/** The colour versions each boss can come in (decisions 1-4: all of them), besides today's ("base"). The drawings are
- * the asset chat's: game-art/boss/<id>/<look>/{idle,attack,hit,faint}.png, the same frames as today's. Until a version's
- * drawing is in, the boss shows in today's colours. `swap`: the colour changes shown to the owner (picture 1-4), the
- * brief for the drawings. */
+/** The versions each raid boss comes in (decisions 1-4: all of them); the normal one ("base") is Adventure's guardian
+ * only. The drawings are the asset chat's: game-art/boss/<id>/<look>/{idle,attack,hit,faint}.png, the same frames as
+ * the normal ones. A boss with none here has no turn as a raid boss (raid.js raidTurns), so add a version only once its
+ * four pictures are in. `swap`: the colour changes shown to the owner (picture 1-4), the
+ * brief for the drawings (a few beaten pictures are recoloured further). The Forgetting's three have drawing of their
+ * own (spikes, flames, coins; his picks, 2026-12-19), so no `swap` makes them. A version has no name to show: every
+ * screen gives the boss's main name only (the owner, 2026-12-19), and these ids never reach the page as text. */
 export const LOOKS = {
+  forgetting: {
+    whiteout: {},
+    burningpages: {},
+    stolengold: {},
+  },
   marid: {
-    thunderhead: { name: "Thunderhead", swap: { "#323353": "#3e3546", "#484a77": "#625565", "#4d65b4": "#7f708a", "#4d9be6": "#9babb2", "#8fd3ff": "#c7dcd0", "#0b8a8f": "#f79617", "#0eaf9b": "#f9c22b" } },
-    seaglass: { name: "Sea-glass", swap: { "#323353": "#0b5e65", "#484a77": "#0b8a8f", "#4d65b4": "#0eaf9b", "#4d9be6": "#30e1b9", "#8fd3ff": "#8ff8e2", "#0b8a8f": "#4d65b4", "#0eaf9b": "#4d9be6" } },
-    nightbottle: { name: "Night bottle", swap: { "#323353": "#45293f", "#484a77": "#6b3e75", "#4d65b4": "#905ea9", "#4d9be6": "#a884f3", "#8fd3ff": "#eaaded" } },
+    thunderhead: { swap: { "#323353": "#3e3546", "#484a77": "#625565", "#4d65b4": "#7f708a", "#4d9be6": "#9babb2", "#8fd3ff": "#c7dcd0", "#0b8a8f": "#f79617", "#0eaf9b": "#f9c22b" } },
+    seaglass: { swap: { "#323353": "#0b5e65", "#484a77": "#0b8a8f", "#4d65b4": "#0eaf9b", "#4d9be6": "#30e1b9", "#8fd3ff": "#8ff8e2", "#0b8a8f": "#4d65b4", "#0eaf9b": "#4d9be6" } },
+    nightbottle: { swap: { "#323353": "#45293f", "#484a77": "#6b3e75", "#4d65b4": "#905ea9", "#4d9be6": "#a884f3", "#8fd3ff": "#eaaded" } },
   },
   ifrit: {
-    blueflame: { name: "Blue flame", swap: { "#fb6b1d": "#4d65b4", "#f79617": "#4d9be6", "#f9c22b": "#8fd3ff", "#6e2727": "#323353", "#cd683d": "#484a77", "#ea4f36": "#4d65b4", "#f57d4a": "#4d9be6" } },
-    ghostflame: { name: "Ghost flame", swap: { "#fb6b1d": "#239063", "#f79617": "#1ebc73", "#f9c22b": "#91db69", "#6e2727": "#165a4c", "#cd683d": "#239063", "#ea4f36": "#239063", "#f57d4a": "#1ebc73" } },
-    whitehot: { name: "White-hot", swap: { "#fb6b1d": "#f9c22b", "#f79617": "#fbff86", "#f9c22b": "#ffffff", "#6e2727": "#9e4539", "#ea4f36": "#fbb954", "#f57d4a": "#fbff86" } },
+    blueflame: { swap: { "#fb6b1d": "#4d65b4", "#f79617": "#4d9be6", "#f9c22b": "#8fd3ff", "#6e2727": "#323353", "#cd683d": "#484a77", "#ea4f36": "#4d65b4", "#f57d4a": "#4d9be6" } },
+    ghostflame: { swap: { "#fb6b1d": "#239063", "#f79617": "#1ebc73", "#f9c22b": "#91db69", "#6e2727": "#165a4c", "#cd683d": "#239063", "#ea4f36": "#239063", "#f57d4a": "#1ebc73" } },
+    whitehot: { swap: { "#fb6b1d": "#f9c22b", "#f79617": "#fbff86", "#f9c22b": "#ffffff", "#6e2727": "#9e4539", "#ea4f36": "#fbb954", "#f57d4a": "#fbff86" } },
   },
   silat: {
-    autumn: { name: "Autumn", swap: { "#45293f": "#4c3e24", "#6b3e75": "#9e4539", "#905ea9": "#cd683d", "#694f62": "#6e2727", "#374e4a": "#4c3e24", "#547e64": "#676633", "#92a984": "#a2a947" } },
-    moonlit: { name: "Moonlit", swap: { "#45293f": "#323353", "#6b3e75": "#484a77", "#905ea9": "#4d65b4", "#694f62": "#3e3546", "#374e4a": "#625565", "#547e64": "#7f708a", "#92a984": "#c7dcd0" } },
-    rosethorn: { name: "Rose thorn", swap: { "#45293f": "#753c54", "#6b3e75": "#a24b6f", "#905ea9": "#cf657f", "#694f62": "#831c5d" } },
+    autumn: { swap: { "#45293f": "#4c3e24", "#6b3e75": "#9e4539", "#905ea9": "#cd683d", "#694f62": "#6e2727", "#374e4a": "#4c3e24", "#547e64": "#676633", "#92a984": "#a2a947" } },
+    moonlit: { swap: { "#45293f": "#323353", "#6b3e75": "#484a77", "#905ea9": "#4d65b4", "#694f62": "#3e3546", "#374e4a": "#625565", "#547e64": "#7f708a", "#92a984": "#c7dcd0" } },
+    rosethorn: { swap: { "#45293f": "#753c54", "#6b3e75": "#a24b6f", "#905ea9": "#cf657f", "#694f62": "#831c5d" } },
   },
   nasnas: {
-    ashen: { name: "Ashen", swap: { "#966c6c": "#7f708a", "#ab947a": "#9babb2", "#694f62": "#625565", "#4c3e24": "#3e3546", "#676633": "#625565", "#6e2727": "#45293f" } },
-    desert: { name: "Desert", swap: { "#966c6c": "#cd683d", "#ab947a": "#e6904e", "#694f62": "#9e4539", "#4c3e24": "#6e2727", "#676633": "#9e4539" } },
-    drowned: { name: "Drowned", swap: { "#966c6c": "#0b8a8f", "#ab947a": "#0eaf9b", "#694f62": "#0b5e65", "#4c3e24": "#165a4c", "#676633": "#0b5e65", "#6e2727": "#374e4a" } },
+    ashen: { swap: { "#966c6c": "#7f708a", "#ab947a": "#9babb2", "#694f62": "#625565", "#4c3e24": "#3e3546", "#676633": "#625565", "#6e2727": "#45293f" } },
+    desert: { swap: { "#966c6c": "#cd683d", "#ab947a": "#e6904e", "#694f62": "#9e4539", "#4c3e24": "#6e2727", "#676633": "#9e4539" } },
+    drowned: { swap: { "#966c6c": "#0b8a8f", "#ab947a": "#0eaf9b", "#694f62": "#0b5e65", "#4c3e24": "#165a4c", "#676633": "#0b5e65", "#6e2727": "#374e4a" } },
   },
 };
 /** Each version's own warning colours on the ground (a new key per version: raid.js BOSS_LOOK stays Adventure's too),
  * and the colour its attacks' effects are washed in (decision 7 B). Resurrect 64. */
 export const LOOK_COLOURS = {
+  "forgetting/whiteout": { fill: "#4d65b4", hi: "#ffffff" }, "forgetting/burningpages": { fill: "#b33831", hi: "#f9c22b" }, "forgetting/stolengold": { fill: "#831c5d", hi: "#fbff86" },
   "marid/thunderhead": { fill: "#625565", hi: "#f9c22b" }, "marid/seaglass": { fill: "#0b5e65", hi: "#30e1b9" }, "marid/nightbottle": { fill: "#6b3e75", hi: "#eaaded" },
   "ifrit/blueflame": { fill: "#323353", hi: "#4d9be6" }, "ifrit/ghostflame": { fill: "#165a4c", hi: "#91db69" }, "ifrit/whitehot": { fill: "#9e4539", hi: "#fbff86" },
   "silat/autumn": { fill: "#6e2727", hi: "#e6904e" }, "silat/moonlit": { fill: "#323353", hi: "#c7dcd0" }, "silat/rosethorn": { fill: "#753c54", hi: "#ed8099" },
@@ -77,13 +88,19 @@ export function moodFor(seed) {
   if (r < CALM_SHARE) return null;
   return MOOD_IDS[Math.min(MOOD_IDS.length - 1, Math.floor(((r - CALM_SHARE) / (1 - CALM_SHARE)) * MOOD_IDS.length))];
 }
-/** This raid's colour version of `boss` (decisions 1-4): "base" (today's) or one of LOOKS[boss], all equally likely. */
+const has = (o, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k);
+/** The versions `boss` can come in as a raid boss: never "base". */
+export const versionsOf = (boss) => (has(LOOKS, boss) ? Object.keys(LOOKS[boss]) : []);
+/** Is `look` one of them? ("base" isn't.) */
+export const isVersion = (boss, look) => versionsOf(boss).includes(look);
+/** A version's four pictures (game-art), or none for a boss in no version. */
+export const raidSheets = (boss, look) => (isVersion(boss, look) ? ["idle", "attack", "hit", "faint"].map((a) => `boss/${boss}/${look}/${a}.png`) : []);
+/** A version from the raid's seed, for a raid that wasn't given one; "base" only for a boss that has none. */
 export function lookFor(boss, seed) {
-  const list = ["base", ...Object.keys(LOOKS[boss] || {})];
-  return list[Math.min(list.length - 1, Math.floor(seeded(seed, 0x6c6f6f6b) * list.length))];
+  const list = versionsOf(boss);
+  return list.length ? list[Math.min(list.length - 1, Math.floor(seeded(seed, 0x6c6f6f6b) * list.length))] : "base";
 }
 export const isMood = (id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(MOODS, id);
-export const isLook = (boss, look) => look === "base" || !!(LOOKS[boss] && typeof look === "string" && Object.prototype.hasOwnProperty.call(LOOKS[boss], look));
 
 /** Each boss's own trick at half health (decision 5 A): The Forgetting keeps the word stones; for the other four, the
  * players answer word cards together, each in its own way. With the prototype off, every boss has the word stones.

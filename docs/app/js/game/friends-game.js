@@ -6,8 +6,8 @@
 
 import { h, toast } from "../app.js";
 import * as social from "../social.js";
-import { BOSSES, LEAGUES } from "./data.js";
-import { claimRaid, giveEgg, giveItem, receiveGift, recordDefence, showcaseOf, weekNumber, weeklyBoss, weeklyRule } from "./rules.js";
+import { LEAGUES } from "./data.js";
+import { claimRaid, giveEgg, giveItem, receiveGift, recordDefence, showcaseOf, weekNumber, weeklyRule } from "./rules.js";
 import { friendTeam, publicProfile, showcaseGenome } from "./battle.js";
 import { publicAquarium } from "./fishing.js";
 import { publicFarm } from "./farm.js";
@@ -25,9 +25,10 @@ import { sheet as helpSheet } from "./info.js";
 import { openModal } from "../components/modal.js";
 import { block, fmt, row } from "./screenparts.js";
 import { leagueRows, raidState } from "./battlescreen.js";
-import { raidLiveBlock } from "./raid-ui.js";
+import { guildRaidBoss } from "./raid.js";
+import { bossName, raidLiveBlock } from "./raid-ui.js";
+import { bossPicture } from "./raidpic.js";
 
-const ART = new URL("../../game-art/", import.meta.url).href;
 let lastPublish = 0;
 let lastFlame = null; // the flashcard streak as last sent (JSON)
 
@@ -261,7 +262,7 @@ function ruleBlock(now) {
 
 /** A guild's raid: the boss, how much of it is left, who has hit it, and the reward once it is down. */
 function raidBlock(game, me, guild, profiles, now, week, changed) {
-  const boss = weeklyBoss(now);
+  const boss = guildRaidBoss(now); // (in the week's version, never the normal boss)
   const r = raidState({ me, game, members: guild.members, profiles, now });
   // (its "?", and a tap on the boss: how to do damage. The owner: clicking the raid boss "should tell you how to do
   // damage to the raid boss", on Home and in Friends → Guilds alike)
@@ -271,12 +272,11 @@ function raidBlock(game, me, guild, profiles, now, week, changed) {
   ask.onclick = () => raidHelp();
   const b = block(t("Guild raid: {0}", guild.name), ask);
   theirs(b.querySelector(".gs-label"));
-  const stage = h(`<button type="button" class="fr-boss"><span class="boss${r.down ? " down" : ""}"></span><span class="fr-boss-text"><strong></strong><span></span></span></button>`);
+  const stage = h(`<button type="button" class="fr-boss"><span class="boss"></span><span class="fr-boss-text"><strong></strong></span></button>`);
   stage.title = ask.title;
   stage.onclick = () => raidHelp();
-  stage.querySelector(".boss").style.backgroundImage = `url(${ART}boss/${boss.id}_${r.down ? "down" : "idle"}.png)`;
-  stage.querySelector("strong").textContent = boss.name;
-  stage.querySelector(".fr-boss-text span").textContent = boss.text;
+  bossPicture(stage.querySelector(".boss"), boss.id, boss.version, r.down);
+  stage.querySelector("strong").textContent = bossName(boss.id);
   b.append(stage);
   const hp = h(`<div class="cr-grow fr-hp"><span class="gs-label">Health</span><span class="cr-bar"><i></i></span><span class="small cr-pct"></span></div>`);
   hp.querySelector("i").style.width = `${Math.round((r.left / r.hp) * 100)}%`;
@@ -364,12 +364,12 @@ export async function homeRaids(host) {
 
 /** No guild yet: the week's boss, and where guilds are made. */
 function noGuildBlock(now) {
-  const boss = weeklyBoss(now);
+  const boss = guildRaidBoss(now);
   const b = block("Guild raid");
   const box = h(`<div class="gs-empty"><span class="boss"></span><span></span>
     <a class="btn" href="#/friends" data-close>${lineIcon("friends", 18)}<span>Open the Friends tab</span></a></div>`);
-  box.querySelector(".boss").style.backgroundImage = `url(${ART}boss/${boss.id}_idle.png)`;
-  box.querySelector("span:not(.boss)").textContent = `Join or found a guild (Friends tab) to take on the weekly raid boss together. This week: ${BOSSES.length ? boss.name : ""}.`;
+  bossPicture(box.querySelector(".boss"), boss.id, boss.version);
+  box.querySelector("span:not(.boss)").textContent = `Join or found a guild (Friends tab) to take on the weekly raid boss together. This week: ${bossName(boss.id)}.`;
   b.append(box);
   return b;
 }

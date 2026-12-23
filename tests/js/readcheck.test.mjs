@@ -14,8 +14,8 @@ const DAY = 86400000;
 const word = (uid, text, sentence = "", meaning = `meaning of ${text}`) => ({ uid, id: uid, text, meaning, sentence, translation: "" });
 const known = (ivl) => ({ known: true, learning: false, ivl, s: ivl, due: 100 + ivl });
 
-test("a hidden prototype, on by default at A few: one check every 15 cards, More every 6, Off none", () => {
-  assert.equal(PROTOTYPES.reading_checks.released, false);
+test("released (the owner, 2026-12-21), on by default at A few: one check every 15 cards, More every 6, Off none", () => {
+  assert.equal(PROTOTYPES.reading_checks.released, true);
   assert.match(PROTOTYPES.reading_checks.since, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(DEFAULT_LEVEL, "few");
   assert.equal(level(undefined), "few");

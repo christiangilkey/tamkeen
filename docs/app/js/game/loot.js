@@ -321,10 +321,17 @@ function missed(L, key, today) {
  * `golden` is true when this roll started a Golden hour (from the next answer on). A word rolls in full
  * once a day, whatever the source: the same word again that day rolls as an extra.
  */
+/** Which flashcard answers roll the same whether remembered or not, with no run of right answers to keep (the owner,
+ * 2026-12-18: "they shouldn't be penalized for answering the cards honestly"; prototype adv_cards, question 4 still
+ * open): "both" (A), only the cards that ask for it (`ctx.even`: Adventure's); "app" (B), every flashcard in the app. */
+export const LUCK = { mode: "both" };
+
 export function rollAnswer(state, ctx = {}, rand = Math.random, now = new Date()) {
   const L = lootState(state, now);
   const key = wordKey(ctx.uid);
-  if (!ctx.correct) {
+  // (an even roll: a missed card rolls as a remembered one, and neither touches the streak, its shields or the boss words)
+  const even = ctx.source === "cards" && (!!ctx.even || LUCK.mode === "app");
+  if (!ctx.correct && !even) {
     missed(L, key, dayNumber(now));
     let shielded = false;
     let lost = 0;
@@ -340,17 +347,15 @@ export function rollAnswer(state, ctx = {}, rand = Math.random, now = new Date()
   const repeat = key && L.day.rolled.includes(key);
   const extra = Boolean(ctx.extra) || repeat;
   if (extra && L.day.extra >= EXTRA_DAY) {
-    L.streak++;
-    L.best = Math.max(L.best, L.streak);
+    if (!even) { L.streak++; L.best = Math.max(L.best, L.streak); }
     return { rolled: false, why: "spent", streak: L.streak, shielded: false };
   }
-  L.streak++;
-  L.best = Math.max(L.best, L.streak);
+  if (!even) { L.streak++; L.best = Math.max(L.best, L.streak); }
   // (a Focus tea from the farm's Cookbook, farmuses.js: the next 20 flashcards roll with half again the luck)
   const tea = ctx.source === "cards" && state.farm && state.farm.buffs && state.farm.buffs.focus > 0;
   if (tea) state.farm.buffs.focus--;
-  const { luck, parts } = luckFor(state, { due: ctx.due && !extra, extra, luck: (Number(ctx.luck) || 1) * (tea ? 1.5 : 1), streak: L.streak }, now);
-  const boss = !extra && isBoss(state, ctx.uid);
+  const { luck, parts } = luckFor(state, { due: ctx.due && !extra, extra, luck: (Number(ctx.luck) || 1) * (tea ? 1.5 : 1), streak: even ? 0 : L.streak }, now);
+  const boss = !extra && !even && isBoss(state, ctx.uid);
   const bossPays = boss && L.day.bosses < BOSS_DAY;
   const r = roll(state, luck, rand, { floor: bossPays ? BOSS_TIER : 0, pity: !extra });
   if (extra) L.day.extra++;

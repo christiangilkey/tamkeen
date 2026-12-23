@@ -12,7 +12,7 @@ import { NETFLIX_FEED, extensionLink, isNetflix, unavailableText } from "../netf
 import { pausedServices, soonTag, streamingPaused } from "../streaming.js";
 import { isYouTube, loadFollows, unfollowChannel, videoId as youTubeId } from "../youtube.js";
 import { feature } from "../prototype.js";
-import { readyToTranscribe } from "../components/modeloffer.js";
+import { canWriteHere, readyToTranscribe } from "../components/modeloffer.js";
 import { clock, scrollPreviews, startAt } from "../ytpreview.js";
 import { STATES, addedAt, arrange, changedCount, cleanChoice, stateOf } from "../libsort.js";
 import { channelAddress, followedChannels, smallImage } from "../ytfollow.js";
@@ -76,11 +76,9 @@ export function waitingForComputerNotice() {
   box.body.append(h(`<div class="stack">
     <p>These episodes are queued for the Tamkeen desktop app. It writes their transcripts the next time it syncs with this
       device (signed in to the same Google account on both).</p>
-    <p>No computer? An online service can write them here instead, for a few cents an hour of audio:
-      <strong>Settings → Listening &amp; transcripts</strong>.</p>
-    <div class="row"><a class="btn" href="#/settings?s=listening">Open Settings</a><button type="button" class="primary">OK</button></div></div>`));
+    <p>No computer? Press <strong>Write it here</strong> next to an episode, and Tamkeen writes it on this device, free.</p>
+    <div class="row"><button type="button" class="primary">OK</button></div></div>`));
   box.body.querySelector("button").onclick = box.close;
-  box.body.querySelector("a").onclick = () => box.close();
   return true;
 }
 
@@ -206,15 +204,15 @@ function keyNote(kind) {
   if (device) {
     return h(`<aside class="key-note" role="note">
     <span class="kn-ico" aria-hidden="true">${icon("lock", 18)}</span>
-    <span class="kn-text"><strong>Transcripts need a listening model or a key</strong>
-      <span>These come with no words to read, so they are written down from the sound: by Tamkeen's own listening model on this device (a download, no key, the sound stays here), or by a speech-to-text service with your own key.</span></span>
+    <span class="kn-text"><strong>Tamkeen can write down what is said</strong>
+      <span>These come with no words to read. Press Transcribe and Tamkeen writes them on this device, free, after one download. Your computer or an online service can do it instead.</span></span>
     <a class="kn-go" href="${settingsHref("listening", "localstt")}">Set it up</a>
   </aside>`);
   }
   return h(`<aside class="key-note" role="note">
     <span class="kn-ico" aria-hidden="true">${icon("lock", 18)}</span>
     <span class="kn-text"><strong>Transcripts need a transcription key</strong>
-      <span>These come with no words to read, so a speech-to-text service writes them down from the sound, with your own key (Groq has a free allowance). The Tamkeen app on a computer can write them for free instead.</span></span>
+      <span>These come with no words to read, so a speech-to-text service writes them down from the sound, with your own key. The Tamkeen app on a computer can write them for free instead.</span></span>
     <a class="kn-go" href="${settingsHref("listening", "sttkey")}">Add a key</a>
   </aside>`);
 }
@@ -265,7 +263,7 @@ const localIcon = (url, size) => icon(url === PAGES_FEED ? "page" : url === BOOK
 export function statusInfo(ep) {
   const p = Math.round(ep.progress || 0);
   switch (ep.status) {
-    case "queued": return { cls: "queued", label: "Queued" };
+    case "queued": return { cls: "queued", label: ep.for_computer ? "Waiting for your computer" : "Queued" };
     case "downloading": return { cls: "active", label: `Downloading ${p}%`, bar: p };
     case "transcribing": {
       // The computer's own model scans the recording for speech before it writes (jobs._process sends
@@ -1257,6 +1255,7 @@ export async function render(view, { feedId: routeFeed, query }) {
       case "queued":
       case "downloading":
       case "transcribing":
+        if (canWriteHere(ep)) btn("Write it here", "", () => transcribe([ep.id], { force: true }));
         btn("Cancel", "ghost", async () => { await api(`/episodes/${ep.id}/cancel`, { method: "POST" }); });
         break;
       default:
@@ -1297,9 +1296,9 @@ export async function render(view, { feedId: routeFeed, query }) {
     }
   }
 
-  async function transcribe(ids) {
-    // (the quick first run: on the computer with no speech model yet, it is offered first: modeloffer.js)
-    if (!(await readyToTranscribe(() => transcribe(ids)))) return;
+  async function transcribe(ids, { force = false } = {}) {
+    // (nothing here to write it down with yet: the speech model is offered first, modeloffer.js)
+    if (!(await readyToTranscribe(() => transcribe(ids), { force }))) return;
     requestNotifications();
     try {
       const r = await api("/episodes/transcribe", { method: "POST", body: { ids } });
@@ -1309,6 +1308,7 @@ export async function render(view, { feedId: routeFeed, query }) {
       for (const row of listEl.querySelectorAll(".ep")) {
         if (!row._ep || !queued.has(row._ep.id) || ["downloading", "transcribing", "done"].includes(row._ep.status)) continue;
         row._ep.status = "queued";
+        row._ep.for_computer = !!r.note && !r.here;
         renderStatus(row);
       }
       scheduleCounts();

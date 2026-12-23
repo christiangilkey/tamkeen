@@ -1,0 +1,17 @@
+# v0.99.0 release notes (What's new), the owner's own lines.
+e3866df2	Llamadas de voz dentro de Tamkeen: habla en voz alta con una IA usando tu propia clave de Gemini. Sus palabras aparecen mientras habla, puedes tocar cada palabra y recibes ideas de qué decir a continuación. Solo para mayores de 18, y los estudiantes del DLI entran directamente.
+dca5efdd	Conversación comprueba primero tu clave de voz y explica los problemas con palabras sencillas.
+d3f0800f	«Práctica OPI» se llama «Basado en situaciones» salvo que seas estudiante del DLI.
+446b93ea	Comprobaciones de lectura: de vez en cuando, una tarjeta con los colores invertidos muestra una frase con una palabra que conoces subrayada. Tú dices qué significa. Está activada en aproximadamente 1 de cada 15 tarjetas y se puede cambiar en Ajustes.
+9134b2a8	Revisar mis imágenes: muestra las imágenes de las tarjetas que quizá no encajen con su palabra, para que puedas quitarlas.
+cf2a4e73	Quien empieza sin palabras recibe «Empezar con las 50 palabras más comunes».
+f96be096	Menús nuevos convertidos en escenas: la reunión de la incursión, el Recetario con 15 nuevas imágenes de platos y Palabras de los juegos.
+250d8820	Los combates de Aventura ahora usan tus propias tarjetas en lugar de opciones múltiples.
+f0a042dc	Aviso «Pulsa W A S D para moverte» en los combates en un ordenador.
+fab748df	Incursiones: El Olvido vuelve en tres versiones (Ventisca blanca, Páginas en llamas, Oro robado).
+06c14bc1	Granja con el teléfono en horizontal: las tarjetas quedan al lado de la granja y no se corta nada. La pantalla ya no salta en los juegos.
+61fadc93	Bordes del agua más redondeados en Aventura y en el estanque.
+c0987f7e	Mensajes más claros cuando YouTube se niega a compartir los subtítulos, y las transcripciones pegadas funcionan en cualquier idioma.
+ab069f25	Un logotipo nuevo: el Muffle con capucha, en todos los iconos de la aplicación.
+6e650a15	Restablecer Tamkeen ahora empieza de cero de verdad y borra tus claves del dispositivo.
+bdcc1264	Contacto muestra la dirección de soporte, y no aparecen datos personales en ninguna parte de la aplicación.

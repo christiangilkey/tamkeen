@@ -12,8 +12,8 @@ const menus = read("web/js/game/gamemenus.js");
 const rule = menus.slice(menus.indexOf("export function startWords("), menus.indexOf("/**\n * The gathering of a raid as a scene")).replace("export ", "");
 const startWords = new Function("t", `${rule}; return startWords;`)((s, ...a) => s.replace(/\{(\d)\}/g, (_, i) => a[i]));
 
-test("a prototype: the old menus stay for everyone until the owner releases it", () => {
-  assert.match(read("web/js/prototype.js"), /game_menus: \{[^}]*released: false/);
+test("released (the owner, 2026-12-21); the old menus stay behind the flag", () => {
+  assert.match(read("web/js/prototype.js"), /game_menus: \{[^}]*released: true/);
   assert.match(read("web/js/game/raid-ui.js"), /feature\("game_menus"\) \? await gatherScene\([\s\S]{0,200}?: null;\s*const d = scene \|\| details\(/);
   assert.match(read("web/js/game/farm-ui.js"), /if \(feature\("game_menus"\)\) \{ cookbookAsScene\(game, changed\); return; \}/);
   assert.match(read("web/js/game/battle-ui.js"), /const scene = feature\("game_menus"\);/);

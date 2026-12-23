@@ -6,6 +6,7 @@ import { api, platform, saveSettings, state, ytRequest } from "./app.js";
 import { LANGUAGE_CODES, langInfo, studyLanguage } from "./languages.js";
 import { audioInLanguage, fetchCaptions, fetchChannel, oembedFacts, videoId } from "./ytcaptions.js";
 import { handmadeOnly } from "./youtube-home.js";
+import { ownCaptionsOnly } from "./ytblocked.js";
 import { cleanFollows, fillChannel, isFollowed, markWatched, setFollow } from "./ytfollow.js";
 
 export { videoId };
@@ -40,11 +41,12 @@ export async function libraryVideo(id) {
  * the offer shows (to clear the way to it, e.g. close the phone's in-app browser). Turned down, it
  * throws an Error with `quiet: true`: the learner chose that, so there is nothing to tell them.
  * When YouTube asks "confirm you're not a bot" (code "blocked": the web app's go-between server, above all) the same
- * offer says so, with the Tamkeen app as the other way in the web app (ytblocked.js). `opts.video`: what the caller
+ * offer says so, with the video in YouTube's own player as the way in the web app (ytblocked.js). `opts.video`: what the caller
  * already knows of the video ({title, channel, duration}, e.g. from a list of videos), for that offer. */
 export async function importVideo(link, opts = {}) {
   const id = videoId(link);
   if (!id) throw new Error("Paste a YouTube link, like https://www.youtube.com/watch?v=…");
+  if (ownCaptionsOnly(state.status && state.status.settings)) return importOwnWay(id, opts);
   let v;
   try {
     v = await readVideo(id);
@@ -67,15 +69,64 @@ export async function importVideo(link, opts = {}) {
     const phone = web && onPhone();
     const paste = blocked && web && !phone && feature("yt_paste")
       ? async (video, lines) => pasteCaptions(video.title ? video : { ...video, ...(await nameOf(video.videoId)) }, lines) : null;
+    // (prototype extension_youtube: the browser extension is here, so YouTube's own page gives the captions;
+    // "Another way" goes on to the offer below)
+    if (blocked && web && !phone && feature("extension_youtube") && document.documentElement.dataset.tamkeenYoutube) {
+      const { offerExtensionCaptions } = await import("./components/extcaptions.js");
+      const got = await offerExtensionCaptions(e.video);
+      if (got.episode) return got.episode;
+      if (!got.another) throw declined();
+    }
     const ep = await offerGeminiCaptions(e.video, { hasKey: !!aiKey("gemini"), make,
-      reason: blocked ? "blocked" : "", web, paste, phone: phone && feature("yt_paste") });
+      reason: blocked ? "blocked" : "", web, paste });
     if (ep) return ep;
-    const quiet = new Error("");
-    quiet.quiet = true;
-    quiet.code = "declined";
-    throw quiet;
+    throw declined();
   }
   return saveVideo(v);
+}
+
+/** importVideo for a DLI student in the web app, prototype yt_key_or_extension: YouTube isn't asked for the captions. The browser
+ * extension gets them from YouTube's own page when it is there; else Gemini writes them with the learner's key; with
+ * neither, the popup says which two ways there are (ytblocked.js neededOffer). */
+async function importOwnWay(id, opts) {
+  if (opts.offer === false || typeof document === "undefined") {
+    throw new Error("YouTube videos need a Gemini key or the Chrome extension.");
+  }
+  const video = { videoId: id, title: "", channel: "", duration: 0, live: false, ...knownFacts(opts.video) };
+  if (opts.beforeOffer) { try { await opts.beforeOffer({ code: "needs_key", video }); } catch { /* the offer shows anyway */ } }
+  const [{ feature }, { aiKey }, { offerGeminiCaptions }] = await Promise.all([
+    import("./prototype.js"), import("./define-service.js"), import("./components/geminicaptions.js")]);
+  const phone = onPhone();
+  if (!phone && feature("extension_youtube") && document.documentElement.dataset.tamkeenYoutube) {
+    const { offerExtensionCaptions } = await import("./components/extcaptions.js");
+    const got = await offerExtensionCaptions(video, "Your Tamkeen extension gets the captions while you have the video open on YouTube.");
+    if (got.episode) return got.episode;
+    if (!got.another) throw declined();
+  }
+  const named = async (v) => (v.title ? v : { ...v, ...(await nameOf(v.videoId)) });
+  const ep = await offerGeminiCaptions(video, {
+    hasKey: !!aiKey("gemini"), reason: "needed", web: true, phone,
+    make: async (v) => {
+      try {
+        return await makeGeminiCaptions(await named(v));
+      } catch (e) {
+        // (ytgemini.js's words for this speak of a free allowance, which not every learner's key has)
+        if (e && e.code === "quota") throw new Error("You've reached Gemini's limit for now. Try again later.");
+        throw e;
+      }
+    },
+    paste: !phone && feature("yt_paste") ? async (v, lines) => pasteCaptions(await named(v), lines) : null,
+  });
+  if (ep) return ep;
+  throw declined();
+}
+
+/** The learner closed the offer: nothing to tell them. */
+function declined() {
+  const quiet = new Error("");
+  quiet.quiet = true;
+  quiet.code = "declined";
+  return quiet;
 }
 
 /** A phone or tablet (a touch screen first): YouTube's transcript can't be copied there. */
@@ -154,6 +205,7 @@ export function captionKind(ep) {
 
 /** Whether the video has its sound in the study language too (a dubbed audio track): {id, name} or null. */
 export async function dubbedTrack(ep) {
+  if (ownCaptionsOnly(state.status && state.status.settings)) return null; // (the same question as the captions')
   return audioInLanguage(videoId(ep.audio_url) || ep.guid, studyLanguage(), ytRequest);
 }
 
@@ -181,7 +233,7 @@ export async function followChannel(ep, on) {
   const name = channelOf(ep);
   if (!name) throw new Error("This video doesn't say which channel it is from.");
   await saveSettings({ youtube_follows: setFollow(await loadFollows(), { name, lang: studyLanguage() }, on, nowSeconds()) });
-  if (on) {
+  if (on && !ownCaptionsOnly(state.status && state.status.settings)) { // (the same question as the captions'; without it the channel has no picture)
     fetchChannel(videoId(ep.audio_url) || ep.guid, ytRequest).then(async (info) => {
       if (!info.id && !info.image) return;
       const list = await loadFollows();
