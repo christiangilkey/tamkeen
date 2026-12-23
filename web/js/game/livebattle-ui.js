@@ -1018,8 +1018,13 @@ export function runLiveBattle(setup, vocab) {
   const mini = $(".lb-mini");
   const miniCtx = mini.getContext("2d");
   const MINI = 2; // canvas px per tile
+  // Adventure's floors (prototype adv_floors, advfloors.js): an area with floors is one tall sheet, floor under floor
+  // with a band of wall between. The window and the minimap keep to the floor the creature is on (`floorNow`: its rows,
+  // {y0, rows}; null in every other arena, where all below is as it always was).
+  let floorNow = map.floors ? map.floors[0] : null;
+  const floorTop = () => (floorNow && floorNow.y0 ? floorNow.y0 * TILE : 0), floorFoot = () => (floorNow ? (floorNow.y0 + floorNow.rows) * TILE : H);
   mini.width = map.cols * MINI;
-  mini.height = map.rows * MINI;
+  mini.height = (floorNow ? floorNow.rows : map.rows) * MINI;
   let miniBase = null; // the terrain, drawn once (again after a terrain move)
   function paintMini() {
     // only when the camera moves at all; and not while the fog is up, as it could cover a patch's word in its corner
@@ -1033,20 +1038,23 @@ export function runLiveBattle(setup, vocab) {
       const g = miniBase.getContext("2d");
       const hidden = new Set();
       for (const sc of secrets) if (!secretOpen(sc)) for (let y = sc.y0; y < sc.y0 + sc.h; y++) for (let x = sc.x0; x < sc.x0 + sc.w; x++) hidden.add(y * map.cols + x);
-      for (let ty = 0; ty < map.rows; ty++) for (let tx = 0; tx < map.cols; tx++) {
+      const r0 = floorNow ? floorNow.y0 : 0, r1 = floorNow ? r0 + floorNow.rows : map.rows; // (the creature's floor only)
+      for (let ty = r0; ty < r1; ty++) for (let tx = 0; tx < map.cols; tx++) {
         const id = hidden.has(ty * map.cols + tx) ? "dungeon_wall" : map.tiles[ty * map.cols + tx];
         g.fillStyle = map.propTiles && map.propTiles[ty * map.cols + tx] ? "#241e2e" : PLACEHOLDER[id] || "#777";
-        g.fillRect(tx * MINI, ty * MINI, MINI, MINI);
+        g.fillRect(tx * MINI, (ty - r0) * MINI, MINI, MINI);
         const hk = map.high ? map.high.kind[ty * map.cols + tx] : 0; // (Adventure's hills, prototype adv_high_ground: a lighter top, a dark cliff round it)
-        if (hk) { g.fillStyle = hk === 2 || hk === 3 ? "#3e3546" : "rgba(255, 255, 255, 0.3)"; g.fillRect(tx * MINI, ty * MINI, MINI, MINI); }
+        if (hk) { g.fillStyle = hk === 2 || hk === 3 ? "#3e3546" : "rgba(255, 255, 255, 0.3)"; g.fillRect(tx * MINI, (ty - r0) * MINI, MINI, MINI); }
       }
     }
+    miniCtx.setTransform(1, 0, 0, 1, 0, 0);
     miniCtx.clearRect(0, 0, mini.width, mini.height);
     miniCtx.drawImage(miniBase, 0, 0);
+    if (floorNow && floorNow.y0) miniCtx.translate(0, -floorNow.y0 * MINI); // (what follows is drawn at its place on the sheet: a lower floor's is moved up into the picture, another floor's falls outside it)
     const k = MINI / TILE;
     miniCtx.strokeStyle = "rgba(255, 255, 255, .85)";
     miniCtx.lineWidth = 1;
-    miniCtx.strokeRect(Math.round(drawn.x * k) + 0.5, Math.round(Math.max(0, drawn.y) * k) + 0.5, Math.round(viewport.w * k) - 1, Math.round(Math.min(viewport.h, viewport.h + drawn.y) * k) - 1);
+    miniCtx.strokeRect(Math.round(drawn.x * k) + 0.5, Math.round(Math.max(floorTop(), drawn.y) * k) + 0.5, Math.round(viewport.w * k) - 1, Math.round(Math.min(viewport.h, viewport.h + drawn.y - floorTop()) * k) - 1);
     const dot = (c, color) => { if (!c || (c.fainted && !c.act)) return; miniCtx.fillStyle = "#1b1420"; miniCtx.fillRect(Math.round(c.x * k) - 3, Math.round(c.y * k) - 3, 6, 6); miniCtx.fillStyle = color; miniCtx.fillRect(Math.round(c.x * k) - 2, Math.round(c.y * k) - 2, 4, 4); };
     for (const p of v.pickups || []) { // hint cards lying about
       miniCtx.fillStyle = "#1b1420";
@@ -1058,6 +1066,7 @@ export function runLiveBattle(setup, vocab) {
     if (ADVDRAW) for (const p of ADVDRAW.mapDots(v)) dot(p, p.c);
     if (RAID) for (const a of v.allies || []) if (!a.out) dot(a, "#7dd3fc");
     dot(v.me, "#7fd3ff");
+    miniCtx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
   /** While the fog is up (a raid's "stand on the meaning"), the window holds still on my four patches, with all of them
@@ -1097,6 +1106,10 @@ export function runLiveBattle(setup, vocab) {
   /** Follow the player's creature: a small lead where it is going, kept inside the arena (centred when it all fits). */
   function moveCamera(dt) {
     const me = MD ? MD.eye(v.me) : v.me; // (on an attack along a path: the view keeps to the middle of it, motiondraw.js)
+    if (map.floors) { // (Adventure's floors: the creature on another floor now: the window is put there at once, and the minimap shows that floor)
+      const f = map.floors.find((x) => v.me.y >= x.y0 * TILE && v.me.y < (x.y0 + x.rows) * TILE) || floorNow;
+      if (f !== floorNow) { floorNow = f; cam.ready = false; cam.at = null; cam.vx = 0; cam.vy = 0; miniBase = null; mini.height = f.rows * MINI; }
+    }
     if (cam.at && dt > 0) {
       const jump = Math.hypot(me.x - cam.at.x, me.y - cam.at.y) > 40; // stepped in somewhere else: no lead from that
       const vx = jump ? 0 : (me.x - cam.at.x) / dt, vy = jump ? 0 : (me.y - cam.at.y) / dt;
@@ -1110,7 +1123,7 @@ export function runLiveBattle(setup, vocab) {
     const lead = { x: Math.max(-36, Math.min(36, cam.vx * LEAD)), y: Math.max(-24, Math.min(24, cam.vy * LEAD)) };
     const fog = RAID && v.meaning ? fogFrame(v.meaning, inArena) : null;
     const tx = fog ? fog.x : inArena(me.x + lead.x - viewport.w / 2, viewport.w, 0, W);
-    const ty = fog ? fog.y : inArena(me.y - 24 + lead.y - viewport.h / 2, viewport.h, -TOP, H);
+    const ty = fog ? fog.y : inArena(me.y - 24 + lead.y - viewport.h / 2, viewport.h, floorTop() - TOP, floorFoot());
     if (!cam.ready) { cam.x = tx; cam.y = ty; cam.ready = true; return; }
     const f = 1 - Math.exp(-dt * FOLLOW);
     cam.x += (tx - cam.x) * f;
@@ -3090,7 +3103,7 @@ export function runLiveBattle(setup, vocab) {
     // creature, so the whole arena jumped each time: the owner, 2026-12-18.) Only a first fit, another zoom, or someone who
     // asked for less movement has it put there at once.
     if (closer || calm()) cam.ready = false;
-    else if (cam.ready) { cam.x = inArena(cam.x, w, 0, W); cam.y = inArena(cam.y, h, -TOP, H); }
+    else if (cam.ready) { cam.x = inArena(cam.x, w, 0, W); cam.y = inArena(cam.y, h, -TOP, H); if (floorNow) cam.y = inArena(cam.y, h, floorTop() - TOP, floorFoot()); } // (Adventure's floors: kept to the creature's floor)
     // (its new size emptied the canvas, after this frame was drawn: drawn again before the browser shows it, so no blank blink)
     if (cam.at) { try { if (!cam.ready) moveCamera(0); draw(performance.now(), 0); placeFloats(); } catch { /* the next frame draws it */ } }
   }

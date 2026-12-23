@@ -291,7 +291,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     start({ ask = null } = {}) {
       a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
-        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground") });
+        jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors") });
       flag("enter", area);
       const inst = a.inst;
       setTimeout(() => { hud = makeHud(a, () => pictures); }, 0); // (once the screen is in the page)
@@ -601,6 +601,8 @@ function makeHud(a, pictures = () => null) {
         case "letters": sfx("tick"); break;
         case "jump-back": speak(t("Too far to jump."), 1400); break; // (prototype adv_jump: no footing there, it turns back)
         case "jump-dodge": speak(t("Jumped over it!"), 900); break; // (a low attack passed under it)
+        case "floor": speak(e.floor > 0 ? t("Down to the floor below.") : t("Back up."), 1400); break; // (prototype adv_floors: by the stairs, or down a drop)
+        case "floor-shut": speak(t("The fog holds the way shut."), 1600); break; // (the guardian is up)
         case "item": { const it = A.itemById(e.item); if (it) showCard(e.item); sfx("lucky"); break; }
         case "relic": showCard(e.item); sfx("lucky"); break; // (a relic taken: its card, as an item's)
         case "satchel": sfx("surprise"); break;

@@ -131,12 +131,51 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     }
   }
 
+  // ---------- the floors' stand-in pictures (prototype adv_floors) ----------
+  // STAND-INS, drawn by code until the art chat draws them (the notes' art brief has the list): a stairway is a dark
+  // well in the floor with stone steps going down into it (on the lower floor: steps coming up into light); a drop is
+  // a round black hole with a pale rim and a glint from below; its landing below is a pool of pale light on the floor.
+  // While the guardian is up the links are shut: a violet haze lies over each.
+  function floorLinks(adv, now) {
+    const fl = adv.floors;
+    for (const l of fl.links) {
+      const p = fl.at === 0 ? l.up : l.down;
+      if (l.kind === "stairs") {
+        const w = 30, h = 22, x = Math.round(p.x - w / 2), y = Math.round(p.y - h / 2), down = fl.at === 0;
+        ctx.fillStyle = STONE.dark; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+        ctx.fillStyle = STONE.lip; ctx.fillRect(x, y, w, h);
+        for (let s = 0; s < 5; s++) { // five steps, each darker the deeper it lies (going down), or lighter the higher (coming up)
+          const k = down ? s / 4 : 1 - s / 4;
+          ctx.fillStyle = rgba(STONE.dark, 0.25 + 0.7 * k); ctx.fillRect(x + 2, y + 1 + s * 4, w - 4, 4);
+          ctx.fillStyle = rgba(STONE.shine, down ? 0.55 - 0.45 * k : 0.2 + 0.5 * (1 - k)); ctx.fillRect(x + 2, y + 1 + s * 4, w - 4, 1);
+        }
+        ctx.fillStyle = STONE.shine; // an arrowhead: which way these go
+        const ax = x + w / 2, ay = down ? y + h - 5 : y + 3, d = down ? 1 : -1;
+        ctx.fillRect(ax - 3, ay - d, 6, 1); ctx.fillRect(ax - 2, ay, 4, 1); ctx.fillRect(ax - 1, ay + d, 2, 1);
+      } else if (fl.at === 0) { // a drop's hole
+        ctx.fillStyle = STONE.lip; ctx.beginPath(); ctx.ellipse(p.x, p.y, 29, 27, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = STONE.mid; ctx.beginPath(); ctx.ellipse(p.x, p.y + 1, 26, 24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#1b1420"; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 23, 21, 0, 0, Math.PI * 2); ctx.fill();
+        const tw = 0.25 + 0.2 * Math.sin(now / 600 + l.id);
+        ctx.fillStyle = `rgba(199, 220, 208, ${tw.toFixed(2)})`; ctx.fillRect(Math.round(p.x) - 4, Math.round(p.y) + 6, 3, 1); ctx.fillRect(Math.round(p.x) + 5, Math.round(p.y) + 2, 2, 1);
+      } else { // where a drop lands: light from the hole above
+        ctx.fillStyle = "rgba(199, 220, 208, 0.13)"; ctx.beginPath(); ctx.ellipse(p.x, p.y, 26, 18, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(199, 220, 208, 0.12)"; ctx.beginPath(); ctx.ellipse(p.x, p.y, 15, 10, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      if (fl.shut && (l.kind === "stairs" || fl.at === 0)) { // the fog holds it shut
+        ctx.fillStyle = `rgba(144, 94, 169, ${(0.5 + 0.12 * Math.sin(now / 400 + l.id)).toFixed(2)})`;
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, l.kind === "stairs" ? 21 : 27, l.kind === "stairs" ? 15 : 24, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+
   /** The ground layer, under everything that stands: moss rings, ink puddles, bramble trails. */
   function ground(v, now) {
     if (!foesAsked) askFoes();
     const adv = v.adv;
     if (!adv) return;
     if (adv.high) hills(adv);
+    if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
     for (const t of adv.things) { const d = secretDraw(t); if (d && d.layer === "under") d.draw(ctx, t, now, want); }
     const trail = want("battle/terrain/decal_ink_trail.png"); // an Inkling's drips, ending in a blot under a satchel
@@ -662,6 +701,10 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
    * slowly circling its rim, popping as the cards close. */
   function over(v, now, calm = false) {
     const adv = v.adv;
+    if (adv && adv.floors && adv.floors.fade > 0 && v.me) { // (prototype adv_floors: just come to another floor, the picture fades in from the dark)
+      ctx.fillStyle = `rgba(27, 20, 32, ${Math.min(1, adv.floors.fade).toFixed(2)})`;
+      ctx.fillRect(v.me.x - 700, v.me.y - 700, 1400, 1400);
+    }
     if (spot) lay = adv && adv.seal && ctx.getTransform ? ctx.getTransform() : null;
     if (adv && adv.hazard) hz().over(adv.hazard, now, { me: v.me }); // (the dark, fog banks, a bolt: over the world)
     if (!adv || !v.me || v.me.fainted) return;
@@ -722,6 +765,10 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       else if (adv.map >= 1 && chestSeen(t) && !t.open && !t.hidden) out.push({ x: t.x, y: t.y, c: R64.gold }); // (a satchel or any chest; a cloaked one once found)
     }
     for (const f of adv.foes) if (!f.leaving && (f.boss || f.engaged || adv.map >= 2)) out.push({ x: f.x, y: f.y, c: f.boss ? R64.red : "#ff5a5a" });
+    if (adv.floors) for (const l of adv.floors.links) { // (prototype adv_floors: the ways to the other floor; a drop only where it starts)
+      if (l.kind === "stairs") out.push({ ...(adv.floors.at === 0 ? l.up : l.down), c: "#ffffff" });
+      else if (adv.floors.at === 0) out.push({ ...l.up, c: "#905ea9" });
+    }
     return out;
   }
 

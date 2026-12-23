@@ -50,13 +50,16 @@ const JUMP = bool("--jump") || DODGE != null;
 IT.forceProto("adv_jump", JUMP);
 const HIGH = bool("--high"); // (prototype "adv_high_ground": hills in Willow falls and Stormwatch tarn, the Ivy mitts and the Wayfarers' rope; it needs --jump or --dodge)
 IT.forceProto("adv_high_ground", HIGH);
+const FLOORS = bool("--floors"); // (prototype "adv_floors": Echo mines has a second floor; the player takes the stairs for what lies on the other floor)
 const THINK = Number(flag("--think", "0")) || 0;
 IT.forceProto("adv_status", STATUS);
 const BREAK = bool("--break"); // (prototype "breakable_props": attacks break rocks and trees and fly on)
 bool("--no-camp"); // (gone: health between areas is now the game's own rule, adventure.js areaDone)
-const TIERS = A.RUN_TIERS; // the short run: tiers 1, 2 and 3, then the Archive (stop TIERS + 1)
+const DEEP = flag("--deep", ""); // (the long run: after tier 3 one deep area, tier 4, then the Archive: --deep mines)
+const TIERS = A.RUN_TIERS + (DEEP ? 1 : 0); // the short run: tiers 1, 2 and 3, then the Archive (stop TIERS + 1)
 const inTier = (t) => AREA_IDS.filter((id) => AREA_ROWS[id].tier === t);
 const CAP = Number(flag("--cap", 300)); // (seconds past EXPLORE before an area counts as timed out)
+const FROM = Number(flag("--from", 0)); // (the first run's number: batches of one long simulation side by side, --from 0, --from 25, ...)
 const RUNS = Number(args[0]) || 40, DT = 1 / 30, MAX_AREA_S = EXPLORE + CAP;
 for (const kv of SETS.split(",").filter(Boolean)) { const [id, n] = kv.split("="); const it = IT.itemById(id); if (it) it.n = Number(n); }
 
@@ -85,7 +88,7 @@ function answerSeal(a, clock, events) {
 function playArea(team, run, clock, stats) {
   const seed = A.areaSeed(run), rand = rng(seed);
   const explore = run.area === "archive" ? 60 : EXPLORE;
-  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH });
+  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS });
   const r = rng(seed * 7 + 1);
   const hops = jumper(Number(DODGE) || 0, rng(seed * 11 + 5));
   let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9;
@@ -107,17 +110,20 @@ function playArea(team, run, clock, stats) {
         }
       }
       goal = null;
-      const things = (a.things || []).filter((x) => !x.hidden);
+      const myFloor = AB.floorOf(a, m), here = (x) => !a.floors || AB.floorOf(a, x) === myFloor; // (prototype adv_floors: what is on the creature's own floor)
+      const allThings = (a.things || []).filter((x) => !x.hidden), things = allThings.filter(here);
       if (a.phase === "explore") {
         const fog = A.fogOf(a.run.minutes, a.level, a.run.cleared), mult = IT.costMult(a.run.items); // the real prices
         const open = (x) => CH.choosing(x) || (!x.open && wanted(x.kind) && CH.seen(x) && a.run.letters >= CH.priceOf(x, fog, mult).letters);
         const chest = things.filter(open).sort((p, q) => dist(p, m) - dist(q, m))[0];
-        if (t >= explore) goal = things.find((x) => x.kind === "waystone" && !x.awake) || null;
+        const away = a.floors ? allThings.filter((x) => !here(x) && open(x))[0] : null; // (a chest it can pay for on the other floor)
+        if (t >= explore) goal = things.find((x) => x.kind === "waystone" && !x.awake) || (a.floors && myFloor !== 0 ? AB.stairsFrom(a, m) : null);
+        else if (!chest && away) goal = AB.stairsFrom(a, m);
         else if (chest && (AB.nearThing(a) ? AB.nearThing(a).can || picking(AB.nearThing(a)) : true)) goal = chest;
       }
       // the nearest foe, but not one hovering where the creature can't stand (a flier over a wall: nothing reaches it) while
       // another can be fought
-      const foes = a.foes.filter((x) => !x.leave).sort((p, q) => dist(p, m) - dist(q, m));
+      const foes = a.foes.filter((x) => !x.leave && here(x)).sort((p, q) => dist(p, m) - dist(q, m));
       const foe = foes.find((x) => a.inst.ground.canStand(a.inst.map, x.x, x.y, { type: m.type, species: m.species })) || foes[0];
       if (!goal && foe) goal = foe;
       // a new goal goes at once; the same one again once a second (sent every 0.25 s, each new route reset the game's own
@@ -149,6 +155,7 @@ function note(e, stats) {
   if (e.kind === "relic") stats.relics++;
   if (e.kind === "card") stats.cards++;
   if (e.kind === "capsule") { stats.capsules++; stats.capLetters += e.n || 0; } // (letter capsules, advcapsule.js)
+  if (e.kind === "floor") { stats.floorChanges = (stats.floorChanges || 0) + 1; if (e.by === "drop") stats.drops = (stats.drops || 0) + 1; } // (prototype adv_floors)
 }
 
 /** One whole run, as the game plays it: an area of each tier (a door picks between two; here one at random), then the
@@ -162,7 +169,7 @@ function playRun(k) {
   const clock = { ms: 1e12 };
   const stats = { pickups: 0, guardianItems: 0, relics: 0, tiers: {}, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
   for (let n = 0; n <= TIERS; n++) {
-    if (n > 0) A.enterArea(run, n < TIERS ? pick(n + 1) : "archive");
+    if (n > 0) A.enterArea(run, n < TIERS ? (DEEP && n === TIERS - 1 ? DEEP : pick(n + 1)) : "archive");
     if (NO_ITEMS) { run.items = {}; run.relic = null; }
     if (n === 0) { for (const kv of String(GIVE).split(",").filter(Boolean)) { const [id, c] = kv.split("="); if (IT.itemById(id)) run.items[id] = Number(c) || 1; } if (GIVE_RELIC && IT.relicById(GIVE_RELIC)) run.relic = GIVE_RELIC; }
     stats.hpIn.push(run.hp.length ? run.hp.reduce((x, y) => x + y, 0) / run.hp.length : 1);
@@ -175,7 +182,7 @@ function playRun(k) {
 }
 
 const ONLY = flag("--only", ""); // (one run by its number, as "ran out of time in" names it)
-const runs = ONLY !== "" ? [playRun(Number(ONLY))] : Array.from({ length: RUNS }, (_, k) => playRun(k));
+const runs = ONLY !== "" ? [playRun(Number(ONLY))] : Array.from({ length: RUNS }, (_, k) => playRun(FROM + k));
 const avg = (f) => runs.reduce((s, r) => s + f(r), 0) / runs.length;
 const pct = (x) => `${Math.round(x * 100)}%`;
 const ends = Array.from({ length: TIERS + 2 }, (_, n) => runs.filter((r) => r.endedAt === n).length);
@@ -193,6 +200,7 @@ console.log(JSON.stringify({
   "letter capsules opened a run": avg((r) => r.capsules).toFixed(1),
   "letters from capsules a run": avg((r) => r.capLetters).toFixed(0),
   "minutes played": avg((r) => r.minutes).toFixed(1),
+  ...(FLOORS ? { "changes of floor a run": avg((r) => r.floorChanges || 0).toFixed(1) } : {}),
   ...(FINDS ? { "guardian items a run": avg((r) => r.guardianItems).toFixed(2), "relics found a run": avg((r) => r.relics).toFixed(2),
     "Guardian / Fog-touched / Echo items a run": ["guardian", "fog", "echo"].map((t) => avg((r) => r.tiers[t] || 0).toFixed(2)).join(" / ") } : {}),
 }));
