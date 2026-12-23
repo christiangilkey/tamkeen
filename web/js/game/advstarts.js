@@ -14,7 +14,7 @@
 import { AREAS, tierAreas } from "./advareas.js";
 
 /** The areas a run may start in (each a tier 1 row of advareas.js AREAS). */
-export const STARTS = ["shore", "willow", "wells"];
+export const STARTS = ["shore", "willow", "wells", "school"];
 /** Where a brand-new player's first run starts: the friendliest. By the rules everyone plays, a player who never jumps
  * loses 3.1% of the team's health a minute at Lantern bay shore and 3.8% at Willow falls (tools/game_sim/
  * adventure-run-sim.mjs --real --vitals, 2026-12-23). */

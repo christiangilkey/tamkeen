@@ -39,7 +39,7 @@ export const KIND = {
   broken_flags: "ground", rubble: "ground", scorched_floor: "ground", parchment_floor: "ground", ink_pool: "ground",
   packed_earth: "ground", worn_steps: "ground", drain_grate: "ground", rails: "ground",
   // (the starting areas' own grounds, prototype adv_starts: each meets the others as the ground it is drawn as)
-  cracked_earth: "ground",
+  cracked_earth: "ground", worn_flags: "ground",
   heather: "overlay", crystal_floor: "overlay", glow_moss: "overlay", reed_bed: "overlay",
   boardwalk: "built", timber_floor: "built", ink_boards: "built", shelf_wall: "built",
   slate_shelf: "raised", ore_rock: "raised",
@@ -67,7 +67,7 @@ export const BACK = [
   "grass", "moss_grass", "forest_floor", "roots", "mud", "peat", "marsh", "ink_pool",
   "shallows", "tarn_shallows", "still_pool", "flooded_floor", "rock_pool", "kelp_bed", "falls_pool", "current_s", "current_e",
   "deep_water", "black_water", "spring", "mineral_pool", "ice", "river_stones", "shingle",
-  "cobbles", "broken_flags", "worn_steps", "drain_grate", "rails", "coals", "lava",
+  "cobbles", "worn_flags", "broken_flags", "worn_steps", "drain_grate", "rails", "coals", "lava",
 ];
 const BACK_AT = Object.fromEntries(BACK.map((id, k) => [id, k]));
 
