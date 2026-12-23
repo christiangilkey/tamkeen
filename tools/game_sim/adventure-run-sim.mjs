@@ -48,6 +48,8 @@ const ROLES = bool("--roles"); // (prototype "adv_foe_roles": far attackers and 
 const DODGE = flag("--dodge", null); // (prototype "adv_jump" on, and the share of low attacks the player jumps: 0 never, 0.7 most; jumper.mjs)
 const JUMP = bool("--jump") || DODGE != null;
 IT.forceProto("adv_jump", JUMP);
+const HIGH = bool("--high"); // (prototype "adv_high_ground": hills in Willow falls and Stormwatch tarn, the Ivy mitts and the Wayfarers' rope; it needs --jump or --dodge)
+IT.forceProto("adv_high_ground", HIGH);
 const THINK = Number(flag("--think", "0")) || 0;
 IT.forceProto("adv_status", STATUS);
 const BREAK = bool("--break"); // (prototype "breakable_props": attacks break rocks and trees and fly on)
@@ -83,7 +85,7 @@ function answerSeal(a, clock, events) {
 function playArea(team, run, clock, stats) {
   const seed = A.areaSeed(run), rand = rng(seed);
   const explore = run.area === "archive" ? 60 : EXPLORE;
-  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP });
+  const a = AB.newArea({ area: run.area, team, cards: 400, ask, rand, seed, auto: true, level: LEVEL, run: JSON.parse(JSON.stringify(run)), breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH });
   const r = rng(seed * 7 + 1);
   const hops = jumper(Number(DODGE) || 0, rng(seed * 11 + 5));
   let goal = null, t = 0, ownAi = null, lastGoal = null, sentAt = -9;

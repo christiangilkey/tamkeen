@@ -152,6 +152,11 @@ export const ITEMS = [
     "The lamplighter walked the village every dusk. The wick still wants to.", { proto: "adv_jump", side: true, more: 1, icon: "wanderers_lantern" }),
 
   // Legendary (8)
+  // (prototype adv_high_ground: the two that come with the hills. Found beside a satchel's own item, as the jump's.)
+  it("ivy_mitts", "uncommon", "Ivy mitts", "add", 1, "Jump at a cliff and scramble up it: one level higher", "",
+    "Knitted from the ivy on the lighthouse wall. It never once let go.", { proto: "adv_high_ground", side: true, icon: "thorn_vest" }),
+  it("wayfarers_rope", "common", "Wayfarers' rope", "add", 32, "A jump that finds no footing lands on the nearest ground within two tiles instead of turning back", "+1 tile a copy",
+    "Knotted every arm's length. Each knot is somebody who got home.", { proto: "adv_high_ground", side: true, more: 16, icon: "trail_map" }),
   it("wisp_bottle", "legendary", "Wisp bottle", "add", 1.5, "A jump that ends over water, lava or a fence floats on for up to 1.5 s, as floaters do", "+0.5 s a copy",
     "A wisp that left the fog on its own. It carries you because it likes the view.", { proto: "adv_jump", side: true, more: 0.5, icon: "moth_jar" }),
   it("phoenix_plume", "legendary", "Phoenix plume", "uses", 1, "Once an area, a creature that would faint stays up with 40% health", "one more time an area a copy",
@@ -457,6 +462,10 @@ export const TAILWIND_MAX = 0.3;
 export const tailwind = (items) => Math.min(TAILWIND_MAX, amount(items, "tailwind_ribbon"));
 /** Thistledown cloak: how much farther a held jump drifts, as a share of the jump (0: no cloak; 1 at most). */
 export const driftMore = (items) => Math.min(1, amount(items, "thistledown_cloak"));
+/** Ivy mitts (prototype adv_high_ground): how many levels up a jump may climb. */
+export const climbLevels = (items) => (has(items, "ivy_mitts") ? 1 : 0);
+/** Wayfarers' rope: how near (px) a footing must be for a jump with none under it to land there (0: no rope). */
+export const ropeReach = (items) => Math.min(64, amount(items, "wayfarers_rope"));
 /** Wisp bottle: seconds a jump that ends with no footing floats on. */
 export const floatSeconds = (items) => amount(items, "wisp_bottle");
 /** The Wayfarer's whistle's dash, px. */

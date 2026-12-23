@@ -31,6 +31,8 @@ const RIGHT = flag("--right", 0.9), THINK = flag("--think", 0), PER_AREA = flag(
 const DODGE_ARG = args.includes("--dodge") ? flag("--dodge", 0) : null; // (prototype adv_jump on, and the share of low attacks jumped: jumper.mjs)
 const JUMP = DODGE_ARG != null;
 IT.forceProto("adv_jump", JUMP);
+const HIGH = bool("--high"); // (prototype adv_high_ground: hills; it needs --dodge)
+IT.forceProto("adv_high_ground", HIGH);
 const HOPS = new WeakMap(); // (each area's made-up jumping player)
 const MODE = args[0] || "all", RUNS = Number(args[1]) || 12, DT = 1 / 30;
 const ORDER = ["shore", "willow", "ember", "storm", "grotto", "mistmere", "dungeon", "fort", "mines", "archive"];
@@ -41,7 +43,7 @@ const pct = (x) => `${(x * 100).toFixed(0)}%`;
 
 function newRun(seed, area, cleared, foes = null) {
   const rand = rng(seed);
-  const a = AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: true, foes, roles: ROLES, jump: JUMP, run: { cleared, minutes: 5 * cleared } });
+  const a = AB.newArea({ area, team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: true, foes, roles: ROLES, jump: JUMP, high: HIGH, run: { cleared, minutes: 5 * cleared } });
   HOPS.set(a, jumper(Number(DODGE_ARG) || 0, rng(seed * 11 + 5)));
   const ir = rng(seed ^ 0x17e5);
   for (let i = 0; i < Math.round(PER_AREA * cleared); i++) AB.addItem(a, IT.rollChest("satchel", ir, a.run.items)[0]);

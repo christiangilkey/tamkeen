@@ -109,7 +109,7 @@ export function tick(j, h, fits, o = null) {
   j.drifting = drifting;
   if (j.t < j.total) return "air";
   if (j.back) return "landed";
-  const foot = footing(j.to, fits);
+  const foot = footing(j.to, fits, o && o.foot > FOOT_R ? o.foot : FOOT_R); // (`foot`: the Wayfarers' rope reaches farther for ground)
   if (foot) { j.to = foot; return "landed"; }
   if (o && o.float > 0 && !j.floated) { // the Wisp bottle: it hangs there and goes on (once a time in the air)
     j.floated = true;
