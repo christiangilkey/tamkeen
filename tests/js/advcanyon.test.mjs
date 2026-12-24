@@ -4,6 +4,7 @@
 // advbattle.js (layCanyon, openDoor, pitsTick). No screen code is read here.
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
+import { inflateSync } from "node:zlib";
 import assert from "node:assert/strict";
 import * as CN from "../../web/js/game/advcanyon.js";
 import * as PT from "../../web/js/game/advpits.js";
@@ -107,6 +108,77 @@ test("the valley's six grounds are drawn as themselves: paler patches over the e
   for (const id of DRAWN) assert.doesNotMatch(wash, new RegExp(`${id}:`), `no wash over ${id}`);
   for (const id of ["court_flags", "temple_floor", "red_cave_floor"]) { assert.match(wash, new RegExp(`${id}:`), `${id} keeps its wash until it is drawn`); assert.ok(!AR.GROUND[id].drawn); }
   assert.doesNotMatch(draw, /function patch\(|g0 === "slickrock"|g0 === "red_earth"/, "no code-drawn patches on the earth or the rock");
+});
+
+/** A PNG's alpha at a pixel (8-bit RGBA, RGB, or a palette with its see-through entries: the art chat saves both
+ *  kinds; the reader in room.test.mjs, with the palette added). */
+function pngAlpha(url) {
+  const buf = readFileSync(url);
+  let pos = 8, w = 0, h = 0, type = 0, clear = null;
+  const idat = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos), kind = buf.toString("ascii", pos + 4, pos + 8), data = buf.subarray(pos + 8, pos + 8 + len);
+    if (kind === "IHDR") { w = data.readUInt32BE(0); h = data.readUInt32BE(4); type = data[9]; assert.equal(data[8], 8, "8 bits a channel"); }
+    else if (kind === "tRNS") clear = data; // (a palette's alpha, entry by entry; entries past its end are solid)
+    else if (kind === "IDAT") idat.push(data);
+    pos += 12 + len;
+  }
+  const ch = type === 6 ? 4 : type === 3 ? 1 : 3, raw = inflateSync(Buffer.concat(idat)), stride = w * ch, rows = [], prev = new Uint8Array(stride);
+  for (let y = 0; y < h; y++) {
+    const row = new Uint8Array(stride), f = raw[y * (stride + 1)];
+    for (let x = 0; x < stride; x++) {
+      const v = raw[y * (stride + 1) + 1 + x], a = x >= ch ? row[x - ch] : 0, b = prev[x], c = x >= ch ? prev[x - ch] : 0;
+      const q = a + b - c, pa = Math.abs(q - a), pb = Math.abs(q - b), pc = Math.abs(q - c);
+      row[x] = (v + [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f]) & 255;
+    }
+    rows.push(row); prev.set(row);
+  }
+  return { width: w, height: h, alpha: (x, y) => (ch === 4 ? rows[y][x * 4 + 3] : ch === 1 && clear && rows[y][x] < clear.length ? clear[rows[y][x]] : 255) };
+}
+
+test("the paler earth, the rock and the sand are laid through their corner sheets: an edge is an edge tile, never a whole square", () => {
+  // (the owner saw square, blurry-edged paler patches, 2026-12-24: that picture came from a branch cut before the
+  // floor's pictures were wired, where the patches were still 4 px blocks of colour drawn in code over the dirt
+  // stand-in. This pins what the wired floor does, so the squares cannot come back.)
+  // What the battle screen draws in a cell of the half-tile grid is drawCorners' layer: mask 15 is a middle tile, any
+  // other mask that tile of the ground's corner sheet.
+  for (const id of ["red_earth_pale", "slickrock", "red_sand"]) {
+    for (const seed of [1, 2, 4, 8]) {
+      const m = canyon(seed), t = (x, y) => m.tiles[y * CN.COLS + x];
+      let edges = 0;
+      for (let cy = 1; cy < CN.ROWS; cy++) for (let cx = 1; cx < CN.COLS; cx++) {
+        const four = [t(cx - 1, cy - 1), t(cx, cy - 1), t(cx - 1, cy), t(cx, cy)];
+        const own = four.reduce((bits, g, k) => bits | (g === id ? 1 << k : 0), 0);
+        if (!own) continue;
+        const L = battlemap.drawCorners(m, cx, cy).find((l) => l.terrain === id);
+        assert.ok(L, `seed ${seed}: ${id} at ${cx},${cy} is drawn`);
+        assert.equal(L.mask & own, own, `seed ${seed}: ${id} at ${cx},${cy} covers its own corners`);
+        // where it meets only the red earth, the mask is its own corners exactly: the sheet's edge gives the shape
+        if (four.every((g) => g === id || g === "red_earth")) {
+          assert.equal(L.mask, own, `seed ${seed}: ${id} at ${cx},${cy} drawn with mask ${L.mask}, its corners are ${own}`);
+          if (own !== 15) edges++;
+        }
+      }
+      assert.ok(edges >= (id === "red_sand" ? 8 : 20), `seed ${seed}: ${id} has edges of its own against the earth (${edges})`); // (sand lies in a few small pockets)
+    }
+    // its corner sheet: 64 x 64, tile `mask` at column mask % 4, row mask / 4 (the rule the battle screen draws by),
+    // each covering the quarters its mask names (NW 1, NE 2, SW 4, SE 8) and broken, not straight, where it ends
+    const png = pngAlpha(new URL(`../../web/game-art/battle/terrain/${id}.png`, import.meta.url));
+    assert.deepEqual([png.width, png.height], [64, 64], `${id}: its corner sheet`);
+    for (let mask = 0; mask < 16; mask++) {
+      const x0 = (mask % 4) * 16, y0 = Math.floor(mask / 4) * 16;
+      const cover = [[0, 0], [8, 0], [0, 8], [8, 8]].map(([qx, qy]) => { let n = 0; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (png.alpha(x0 + qx + x, y0 + qy + y) > 0) n++; return n / 64; });
+      const on = cover.filter((_, k) => mask & (1 << k)), off = cover.filter((_, k) => !(mask & (1 << k)));
+      if (mask === 0) assert.equal(Math.max(...cover), 0, `${id}: tile 0 is empty`);
+      else if (mask === 15) assert.equal(Math.min(...cover), 1, `${id}: tile 15 is whole`);
+      else {
+        assert.ok(Math.min(...on) > Math.max(...off), `${id}: tile ${mask} covers the quarters of its mask (${cover})`);
+        assert.ok(cover.reduce((a, b) => a + b, 0) / 4 < 0.9 && Math.max(...on) > 0.4, `${id}: tile ${mask} is an edge, part ground and part clear`);
+      }
+    }
+  }
+  const ui = readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
+  assert.match(ui, /const sx = full \? i \* TILE : \(i % 4\) \* TILE;\s+const sy = full \? 0 : Math\.floor\(i \/ 4\) \* TILE;/, "the battle screen takes tile `mask` from column mask % 4, row mask / 4");
 });
 
 test("on Cíbola's red ground attacks, letters and red foes stay readable: white edges, pale rims, less of the dusk's glow", () => {
