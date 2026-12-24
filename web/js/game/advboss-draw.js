@@ -14,12 +14,13 @@ import { DOKKAEBI_POSE, DOKKAEBI_RIG, dokkaebiFx, dokkaebiPicture, hatPrints, je
 import { KUI_POSE, KUI_RIG, kuiFx, kuiPicture, onePrint } from "./advmini-kui.js";
 import DAHU from "./advmini-dahu.js";
 import KARKADANN from "./advmini-karkadann.js";
+import BLUECAP from "./advmini-bluecap.js";
 import { block, temple, ROCK, LINE } from "./advboss-paint.js";
 import { calm as wantsCalm } from "./daylight-ui.js";
 
 /** Mini bosses in files of their own: { id, def, pic, tall, light, pose: { move: pose }, fx(ctx, zone, k, left, calm),
  * under(ctx, show, calm) (beneath its body), hidden(ctx, show), things: { kind: { layer, draw } } }. */
-const BODIES = [DAHU, KARKADANN];
+const BODIES = [DAHU, KARKADANN, BLUECAP];
 /** Rigs whose drawn strips are in web/game-art (the art brief's names and cells): none yet. */
 const DRAWN = { witness: false };
 const RIGS = {

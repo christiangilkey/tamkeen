@@ -1,6 +1,6 @@
 // Draws a jointed boss (web/js/game/bossrig.js) moving, without a browser: raw frames for a clip or a sheet.
 //
-//   node tools/game_art/boss-rig-preview.mjs <out folder> [clip|sheet|shapes|golem|alicanto|dokkaebi|kui|dahu|karkadann|angles]
+//   node tools/game_art/boss-rig-preview.mjs <out folder> [clip|sheet|shapes|golem|alicanto|dokkaebi|kui|dahu|karkadann|bluecap|angles]
 //
 // Writes frames.rgba (every frame one after another) and frames.json { w, h, n, fps }; tools/game_art/boss_rig_gif.py
 // lays them on a ground tile and saves the GIF or PNG. Same rig, same poses, same stand-in parts as the game.
@@ -14,6 +14,7 @@ import { DOKKAEBI_RIG, dokkaebiPicture } from "../../web/js/game/advmini-dokkaeb
 import { KUI_RIG, kuiPicture } from "../../web/js/game/advmini-kui.js";
 import DAHU from "../../web/js/game/advmini-dahu.js";
 import KARKADANN from "../../web/js/game/advmini-karkadann.js";
+import BLUECAP from "../../web/js/game/advmini-bluecap.js";
 import { picture, stamp } from "../../web/js/game/advboss-paint.js";
 
 const [out = ".", mode = "clip"] = process.argv.slice(2);
@@ -141,6 +142,7 @@ const MINI = { // the other mini bosses: each pose once, attacks drawn back and 
   kui: [KUI_RIG, kuiPicture, [["rest", {}, { glow: 1 }], ["stand", {}, { glow: 0 }], ["hop", { t: 0.7 }, { glow: 1 }], ["hop", { air: 0.5 }, { glow: 1 }], ["land", {}, { glow: 2 }], ["bellow", { t: 0.5 }, { shout: true, glow: 2 }], ["bellow", { t: 0.95 }, { shout: true, glow: 2 }], ["call", { t: 0.6 }, { shout: true, glow: 3 }], ["wobble", {}, { dizzy: true }], ["fall"]]],
   dahu: [DAHU.def, DAHU.pic, [["rest"], ["stand"], ["run", {}, { turn: 1 }], ["charge", { t: 0.6 }], ["charge", { t: 0.95 }], ["kick", { t: 0.5 }], ["down", {}, { dizzy: true }], ["fall"]]],
   karkadann: [KARKADANN.def, KARKADANN.pic, [["rest"], ["stand"], ["charge", { t: 0.6 }], ["charge", { t: 0.95 }], ["stamp", { t: 0.6 }], ["stamp", { t: 0.95 }], ["rake", { t: 0.5 }], ["rake", { t: 0.95 }], ["stuck", {}, { show: { soft: true } }], ["fall"]]],
+  bluecap: [BLUECAP.def, BLUECAP.pic, [["rest"], ["stand"], ["push", { t: 0.6 }], ["push", { t: 0.95 }], ["throw", { t: 0.6 }], ["throw", { t: 0.95 }], ["knock", { t: 0.5 }], ["caught", {}, { dizzy: true }], ["fall"]]],
 }[mode];
 if (MINI) {
   const [def, pic, list] = MINI, W = 110, H = 110, frames = [];

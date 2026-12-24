@@ -14,8 +14,10 @@ import DAHU, { DAHU as DAHU_TUNE } from "../../web/js/game/advmini-dahu-fight.js
 import DAHU_BODY from "../../web/js/game/advmini-dahu.js";
 import KARKADANN, { KARKADANN as KARKADANN_TUNE } from "../../web/js/game/advmini-karkadann-fight.js";
 import KARKADANN_BODY from "../../web/js/game/advmini-karkadann.js";
+import BLUECAP, { BLUECAP as BLUECAP_TUNE } from "../../web/js/game/advmini-bluecap-fight.js";
+import BLUECAP_BODY from "../../web/js/game/advmini-bluecap.js";
 
-const DT = 1 / 30, PAIRS = [[DAHU, DAHU_BODY], [KARKADANN, KARKADANN_BODY]];
+const DT = 1 / 30, PAIRS = [[DAHU, DAHU_BODY], [KARKADANN, KARKADANN_BODY], [BLUECAP, BLUECAP_BODY]];
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 const me = (a) => a.inst.mine[a.inst.me];
 /** An area with this mini boss alone in it; nothing attacks by itself. */
@@ -122,4 +124,26 @@ test("the Karkadann: with nothing in its way it runs through, and is as hard as 
   a.things = a.things.filter((t) => t.kind !== "horn_stone");
   const ev = run(a, f, 8, () => { if (!a.zones.some((z) => !z.landed)) at(a, f, 90); });
   assert.ok(ev.some((e) => e.kind === "foe-move" && e.move === "karkadann_charge")); assert.ok(!f.adv.stone);
+});
+
+test("the Bluecap: hit the blue lamp and it goes dark; with one left the flame is caught, wide open; then all are lit again", () => {
+  const { a, f } = meet(BLUECAP); wake(a, f);
+  const lamps = () => a.things.filter((t) => t.kind === "miner_lamp"), n = lamps().length; assert.ok(n >= 3);
+  let first = 0;
+  for (let k = 0; k < n - 1; k++) {
+    assert.ok(until(a, f, () => f.adv.mode === "in", 3, () => at(a, f, 0, 60)), `lamp ${k + 1}`);
+    const blue = lamps().filter((t) => t.blue); assert.equal(blue.length, 1); assert.ok(Math.hypot(blue[0].x - f.x, blue[0].y - f.y) < 2, "it is where the blue light is");
+    first ||= blow(a, f); f.adv.struck = true; run(a, f, DT);
+    assert.equal(blue[0].lit, false); assert.ok(f.hidden, "and it is off to another");
+  }
+  assert.ok(until(a, f, () => f.adv.mode === "caught", 3)); assert.ok(blow(a, f) > first * 1.8);
+  assert.ok(until(a, f, () => f.adv.mode === "in", BLUECAP_TUNE.caughtS + 2)); assert.equal(lamps().filter((t) => t.lit).length, n);
+});
+
+test("the Bluecap: left alone it moves by itself, and lights a dark lamp again", () => {
+  const { a, f } = meet(BLUECAP); wake(a, f);
+  const dark = () => a.things.filter((t) => t.kind === "miner_lamp" && !t.lit).length;
+  assert.ok(until(a, f, () => f.adv.mode === "in", 3)); f.adv.struck = true; run(a, f, DT); assert.equal(dark(), 1);
+  assert.ok(until(a, f, () => f.adv.mode === "in", 3));
+  assert.ok(until(a, f, () => dark() === 0, BLUECAP_TUNE.staySlow + 4));
 });
