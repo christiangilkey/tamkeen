@@ -513,9 +513,21 @@ export function reachOf(lm, ux, uy) {
 function pressAttack(b, moveId, events, version = null) {
   const f = current(b, "me");
   f.hold = null;
+  const cost = b.cardMode && b.cardFor ? b.cardFor(moveId, versionOf(b, moveId, version) === "heavy") : "card"; // (Adventure's free attacks, prototype adv_finishers: advcombat.js costOf)
+  if (cost === "wait") return false;
+  if (cost === "finish" && f.moves.includes(moveId)) return b.finishOpen(moveId, versionOf(b, moveId, version), events); // (the finishing move: whatever the cooldown)
   const why = whyNot(b, "me", moveId);
   if (why) { events.push({ kind: "refused", side: "me", move: moveId, why, x: f.x, y: f.y }); return false; }
   version = versionOf(b, moveId, version);
+  if (cost === "free") { // (no card: the move goes, after the aim moment where the player aims by hand)
+    if (b.aimMode && b.aimMoment) {
+      b.aiming = { move: moveId, power: 1, surged: false, timeLeft: b.aimS, total: b.aimS, version };
+      events.push({ kind: "aim", side: "me", move: moveId, x: f.x, y: f.y });
+      return true;
+    }
+    use(b, "me", moveId, 1, events, { version });
+    return false;
+  }
   if (b.cardMode) { // (Adventure's card fights: a real card opens, cardAnswer sets the move off; the world waits)
     b.quiz = { side: "me", move: moveId, card: true, timeLeft: Infinity, total: Infinity, version };
     events.push({ kind: "card-open", side: "me", move: moveId, x: f.x, y: f.y, heavy: !!version });

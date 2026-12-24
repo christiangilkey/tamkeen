@@ -17,7 +17,10 @@ import * as A from "./adventure.js";
 import { ART } from "./render.js";
 import { advDrawer } from "./adventure-draw.js";
 import * as AR from "./advareas.js";
-import { recordRun as bookRun, cleanBook } from "./advbook.js";
+import { recordRun as bookRun, recordChains, cleanBook } from "./advbook.js";
+import { CHAINS } from "./advcombo.js";
+import { attacksOf } from "./advmoveup.js";
+import { sheet } from "./info.js";
 import * as ST from "./advstarts.js";
 import * as LT from "./advlight.js";
 import { pondOpen } from "./fishing.js";
@@ -37,7 +40,7 @@ import { openBag } from "./advbag-ui.js";
 import { GUARDIANS } from "./advfoes.js";
 import { fighters } from "./battle.js";
 import { getGame, saveGame, sfx } from "./game.js";
-import { VARIANTS } from "./data.js";
+import { VARIANTS, TYPES, MOVE_STYLES, moveById } from "./data.js";
 import { giveSkins, skinsHeld, skinsOwed } from "./rules.js";
 import { teamOf } from "./battlescreen.js";
 import { CHAPTERS, keptChapters } from "./glyph.js";
@@ -45,6 +48,11 @@ import { loreCover } from "./loreload.js";
 
 const STYLE = `
 .lb-arena.adv-on { position: relative; }
+.adv-place { display: grid; gap: var(--s-8); }
+.adv-place-b { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: var(--s-8); padding: var(--s-8) var(--s-16); font-size: var(--fs-16); }
+.adv-place-b small { color: inherit; opacity: .8; font-size: var(--fs-14); }
+.lb-ups { position: absolute; inset-inline-end: var(--s-12); top: var(--s-8); display: flex; gap: var(--s-4); }
+.lb-ups img { width: 16px; height: 16px; image-rendering: pixelated; }
 .adv-hud, .adv-act, .adv-say { line-height: 1.35; } /* (the arena box has none, for its picture) */
 .adv-hud { position: absolute; left: 6px; top: 0; max-width: calc(100% - 12px); padding: 2px 8px; border-radius: 10px; background: rgba(46, 34, 47, .8);
   pointer-events: none; font-size: var(--fs-12, 12px); color: #c7dcd0; z-index: 2; }
@@ -121,6 +129,9 @@ const STYLE = `
 .live-wrap.adv-cards:not(.rp-on) > .lb > .lb-stage { flex: 1 1 0; min-height: 0; }
 .live-wrap.adv-cards .lb-moves { flex: 1 1 auto; max-height: 340px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(60px, 1fr); }
 .live-wrap.adv-cards .lb-move { min-height: 0; height: 100%; }
+/* prototype adv_finishers: the foe aimed at is worn down, so every attack button is the finishing move and says its cards */
+.live-wrap.adv-cards .lb-move.finish::before { filter: brightness(1.2) saturate(1.15); }
+.live-wrap.adv-cards .lb-move.finish .lb-pill { background: var(--gold); color: var(--gold-ink); text-shadow: none; }
 @media (min-width: 900px) {
   .live-wrap.adv-cards:not(.rp-on) > .lb { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
     align-items: stretch; column-gap: var(--s-16); row-gap: var(--s-8); width: 100%; max-width: none; }
@@ -319,6 +330,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
         jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"),
         moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         big: feature("adv_big_areas"), secrets2: feature("adv_secrets_new"), shops: feature("adv_shops"), minis: feature("adv_minibosses"),
+        finish: feature("adv_finishers"), combos: feature("adv_combos"), moveUps: feature("adv_move_ups"),
         keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       flag("enter", area);
       const inst = a.inst;
@@ -609,6 +621,38 @@ function makeHud(a, pictures = () => null) {
     if (prog && prog.side() === "top" && !say.style.top) say.style.top = `${prog.box().bottom + 4}px`; // (the progress pop-up along the top: lines come under it)
   }
   let shown = "", near = null, dock = null, sayTimer = 0, stopped = false, opening = false, shownAt = 0;
+  /** (prototype adv_move_ups) An upgrade found: which attack does it go on? The battle holds still. Closed without a
+   * pick, it stays on the attack used last. Two found at once are asked one after the other. */
+  const toPlace = [];
+  let placing = false;
+  function placeSheet(id) {
+    toPlace.push(id);
+    if (!placing) nextPlace();
+  }
+  function nextPlace() {
+    const id = toPlace.shift(), who = id && !a.over && !stopped ? a.inst.mine[a.inst.me] : null;
+    placing = !!who;
+    if (!who) return;
+    const go = wrap.lbHold ? wrap.lbHold() : null;
+    const { body, close } = sheet(t("Which attack does it go on?"), "gift", { over: true });
+    body.append(itemCard(id));
+    const list = h(`<div class="adv-place"></div>`);
+    for (const mid of attacksOf(who)) {
+      const mv = moveById(mid), el = mv.element && TYPES[mv.element] ? mv.element : null;
+      const b = h(`<button type="button" class="adv-place-b"><strong dir="auto"></strong> <small dir="auto"></small></button>`);
+      b.querySelector("strong").textContent = mv.name;
+      b.querySelector("small").textContent = el ? TYPES[el].name : MOVE_STYLES[mv.style].name;
+      b.onclick = () => { AB.putUp(a, id, mid); sfx("lucky"); close(); };
+      list.append(b);
+    }
+    const tip = h(`<p class="muted" dir="auto"></p>`);
+    tip.textContent = t("It keeps this place when you swap creatures.");
+    body.append(list, tip);
+    const sheetEl = body.closest(".game-sheet-wrap");
+    const seen = new MutationObserver(() => { if (sheetEl.isConnected) return; seen.disconnect(); if (go) go(); nextPlace(); });
+    seen.observe(sheetEl.parentNode, { childList: true });
+  }
+
   /** A found item's card for a moment (advbook-ui.js: its name, tier, what it does, its lore line). */
   const showCard = (id) => {
     const c = itemCard(id, { fresh: true });
@@ -679,7 +723,7 @@ function makeHud(a, pictures = () => null) {
     const fight = (ans) => {
       const ev = AB.cardAnswer(a, { remembered: !!ans.remembered, ms: performance.now() - shownAt });
       events(ev);
-      if (ev.some((e) => e.kind === "card-answer")) setTimeout(() => { if (dock) dock.close(); }, 0);
+      if (ev.some((e) => e.kind === "card-answer") && !(a.inst.quiz && a.inst.quiz.card)) setTimeout(() => { if (dock) dock.close(); }, 0);
       return { text: "" };
     };
     let d = null;
@@ -717,7 +761,7 @@ function makeHud(a, pictures = () => null) {
         case "dazzle-miss": speak(t("Dazzled: it missed!"), 900); break; // (the Lamplighter's wick: the foe stood in a light)
         case "floor": speak(e.floor > 0 ? t("Down to the floor below.") : t("Back up."), 1400); break; // (prototype adv_floors: by the stairs, or down a drop)
         case "floor-shut": speak(t("The fog holds the way shut."), 1600); break; // (the guardian is up)
-        case "item": { const it = A.itemById(e.item); if (it) showCard(e.item); sfx("lucky"); break; }
+        case "item": { const it = A.itemById(e.item); if (it && !e.place) showCard(e.item); sfx("lucky"); if (e.place) placeSheet(e.item); break; } // (an upgrade: its card is in the box that asks for its place)
         case "relic": showCard(e.item); sfx("lucky"); break; // (a relic taken: its card, as an item's)
         case "satchel": sfx("surprise"); break;
         case "chest-found": speak(CHUI.eventLine(e), 2200); sfx("surprise"); break;
@@ -738,6 +782,12 @@ function makeHud(a, pictures = () => null) {
         case "secret-wrong": if (LINES[e.what] && LINES[e.what].wrong) speak(t(LINES[e.what].wrong), 1600); sfx("surprise"); break;
         case "say": if (e.text) speak(t(e.text), e.flee ? 3200 : 2400); break; // (a guardian's line: a new phase, the Collector fleeing)
         case "card-fast": speak(t("Too quick to count: take a moment with each card."), 2000); break;
+        case "chain": if (e.first) { // (prototype adv_combos: found for the first time ever: what it is, once; the Item book keeps it)
+          const game = getGame(), has = cleanBook(game.adventure).chains;
+          if (!(has && has[e.chain])) speak(t("New chain effect: {0}", t(CHAINS[e.chain].name)) + " · " + t(CHAINS[e.chain].line), 4200);
+          recordChains(game, { [e.chain]: 1 });
+          saveGame();
+        } break;
         case "dodged": speak(t("Dodged!"), 800); break;
         case "shrugged": speak(t("Shrugged off!"), 800); break;
         case "relic-used": { const rl = relicById(e.item); if (rl) speak(t(rl.text), 1600, itemIcon(rl.id, true)); sfx("lucky"); break; }

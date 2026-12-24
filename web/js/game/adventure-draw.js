@@ -23,6 +23,8 @@ import { FLY, familyOf, fxFile } from "./advfoefx.js";
 import { feature } from "../prototype.js";
 import { iconOf } from "./advitems.js";
 import * as WDRAW from "./advworld-draw.js";
+import { COATS } from "./advcombo.js"; // (prototype adv_combos)
+import { calm as stillOn } from "./daylight-ui.js"; // (less movement asked for on this device)
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
@@ -297,6 +299,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
         ctx.fillRect(fx0 - 1, fy0 - tall, 2, tall);
       }
     }
+    for (const p of (adv.combos && adv.combos.patches) || []) coatPatch(p, now); // (prototype adv_combos)
     for (const l of adv.lights || []) { // (prototype adv_jump, the Lamplighter's wick) a light left where it landed: a warm pool on the ground, a small flame in its middle; a foe standing in it is dazzled
       const k = l.k * (0.9 + 0.1 * Math.sin(now / 160 + l.id));
       ctx.fillStyle = rgba(R64.gold, 0.16 * k);
@@ -317,6 +320,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     const adv = v.adv;
     if (!adv) return;
     if (WORLD && v.me) WDRAW.over(ctx, adv, v.me, now);
+    for (const m of (adv.combos && adv.combos.mists) || []) steam(m, now, calm); // (prototype adv_combos)
     const fly = want("adventure/fx/firefly.png");
     if (fly) adv.glow.forEach((g, i) => { // (a few at a time: each drifts in a slow loop and rests unlit for a while; still, lit, with reduce motion)
       const ph = i * 2.39, cyc = (now / 1000 + ph * 3) % 14;
@@ -444,6 +448,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     ctx.save();
     if (f.leaving) ctx.globalAlpha = leaveArt ? Math.min(1, (1 - f.leaveT) / 0.3) : 1 - f.leaveT;
     else if (f.mark === "faded") ctx.globalAlpha = 0.35 + 0.1 * Math.sin(now / 160); // (a Dusk crown between its attacks)
+    if (f.coat && !f.leaving) pool(x, y, size * 0.44, f.coat); // (prototype adv_combos)
     if (f.mark === "statue" && !f.leaving) ctx.filter = "grayscale(1) brightness(0.8)"; // (a gargoyle keeping still)
     shadow(x, y, size * 0.32);
     const warnEnd = f.act ? f.act.warnEnd || 0.8 : 0;
@@ -454,6 +459,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     const crouch = warning ? Math.round(Math.sin(now / 45) * 1) : 0;
     ctx.translate(x + crouch, y - lift);
     if (f.face > 0) ctx.scale(-1, 1);
+    if (f.fin && f.fin.worn != null && !f.leaving) slump(now, f.id);
     if (art) {
       // idle and move loop; the others play once across their own moment: the warning, the strike after it, the
       // flinch, the leaving.
@@ -468,10 +474,12 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (f.dazed && !f.leaving) dazzle(x, y - size - lift - 2, now); // (the Lamplighter's wick: its next attack will miss)
     else if (f.confused) stars(x, y - size - lift + 4, now, "confused"); // (muddled, prototype adv_status: the letter ring)
     if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, y - size - lift + 6, 3, 4); }
+    if (f.coat && !f.leaving) { drips(x, y - lift, size, f, now); coatMark(x - 19, y - size - lift - 1, f.coat); } // (prototype adv_combos)
     if (f.elite && !f.leaving) crown(x, y - size - lift - (f.engaged ? 8 : 2), now, f.tint);
     if (f.mark && !f.leaving) mark(f, x, y - lift, size, now);
-    if (f.engaged && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
-    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - size - lift - (f.elite ? 20 : 10));
+    if (f.fin && f.fin.worn != null && !f.leaving) wornMark(x, y - size - lift - 2, f, now);
+    else if ((f.engaged || (f.fin && f.hp < f.max)) && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - size - lift - (f.fin && f.fin.worn != null ? 28 : f.elite ? 20 : 10));
   }
   /** A hidden foe (burrowed, a statue asleep): a low mound that breathes now and then. */
   function mound(f, now) {
@@ -541,9 +549,11 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       ctx.restore();
     }
     const tall = fr ? fr.size : standInGuardian(f, now);
-    if (!f.leaving) bar(x, y - tall + 2, f, R64.red, 40);
+    if (f.fin && f.fin.worn != null && !f.leaving) wornMark(x, y - tall + 2, f, now, 40);
+    else if (!f.leaving) bar(x, y - tall + 2, f, R64.red, 40);
+    if (f.coat && !f.leaving) { drips(x, y, tall, f, now); coatMark(x - 28, y - tall + 3, f.coat); } // (prototype adv_combos)
     if (!f.leaving && (f.dizzy || f.confused)) stars(x, y - tall - 4, now, f.confused && !f.dizzy ? "confused" : "stun", 2); // (a guardian stunned or muddled, prototype adv_status; the foes team's line)
-    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - tall - 6);
+    if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - tall - (f.fin && f.fin.worn != null ? 24 : 6));
   }
   /** A guardian's own look for the act it is in (prototype adv_collector_look; game/ADVENTURE-COLLECTOR-LOOK.md; the
    * owner, 2026-12-13: "he must transform and look evil and magical" once the fight begins). Before its first move
@@ -618,6 +628,80 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     const pct = Math.max(0, Math.min(1, f.hp / Math.max(1, f.max)));
     ctx.fillStyle = "rgba(27, 20, 32, .85)"; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 4);
     ctx.fillStyle = colour; ctx.fillRect(x - w / 2, y, Math.round(w * pct), 2);
+    if (f.fin && f.fin.line > 0.01) { ctx.fillStyle = R64.gold; ctx.fillRect(Math.round(x - w / 2 + w * f.fin.line) - 1, y - 1, 1, 4); } // (prototype adv_finishers: the gold notch it is worn down at)
+  }
+  // (prototype adv_combos) What a coat looks like: a small mark by the foe's bar (a shape as well as a colour, so it
+  // never rests on colour alone), a few drips of it on the body, the same mark in the middle of a patch on the ground,
+  // and a drifting cloud for the steam. Stand-ins drawn by code: the real strips are the art chat's.
+  const COAT_SHAPE = { // 5 × 5, one row a string
+    fire: ["..#..", ".##..", ".###.", "#####", ".###."], wet: ["..#..", "..#..", ".###.", "#####", ".###."],
+    roots: ["#...#", ".#.#.", "..#..", ".###.", "#.#.#"], charge: ["..##.", ".##..", "####.", "..##.", ".##.."],
+    dust: [".#.#.", "#...#", "..#..", "#...#", ".#.#."], oil: [".###.", "#####", "#####", "#####", ".###."],
+  };
+  function coatMark(x, y, id) {
+    const C = COATS[id], cx = Math.round(x) - 4, cy = Math.round(y) - 4;
+    if (!C) return;
+    ctx.fillStyle = R64.ink; ctx.fillRect(cx, cy, 9, 9);
+    ctx.fillStyle = C.hi; ctx.fillRect(cx, cy, 9, 1); ctx.fillRect(cx, cy + 8, 9, 1); ctx.fillRect(cx, cy, 1, 9); ctx.fillRect(cx + 8, cy, 1, 9);
+    COAT_SHAPE[id].forEach((row, j) => { for (let i = 0; i < 5; i++) if (row[i] === "#") { ctx.fillStyle = id === "oil" || j < 3 ? C.hi : C.colour; ctx.fillRect(cx + 2 + i, cy + 2 + j, 1, 1); } });
+  }
+  /** At its feet, in the coat's colour: what a player sees first, at phone size. */
+  function pool(x, y, r, id) {
+    const C = COATS[id];
+    ctx.save();
+    ctx.fillStyle = rgba(id === "oil" ? R64.ink : C.colour, 0.6); ctx.strokeStyle = C.hi; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  function drips(x, y, size, f, now) {
+    const C = COATS[f.coat], up = f.coat === "fire" || f.coat === "charge";
+    if (stillOn()) now = 300;
+    for (let i = 0; i < 7; i++) {
+      const k = (now / 900 + i * 0.37 + f.id * 0.13) % 1, dx = (((i * 53 + f.id * 17) % 100) / 100 - 0.5) * size * 0.6;
+      const h0 = size * (0.25 + ((i * 29) % 40) / 100);
+      ctx.fillStyle = rgba(i % 2 ? C.hi : C.colour, 1 - k);
+      ctx.fillRect(Math.round(x + dx), Math.round(y - h0 + (up ? -k : k) * 9), i % 3 ? 2 : 3, 3);
+    }
+  }
+  function coatPatch(p, now) {
+    const C = COATS[p.id];
+    if (!C) return;
+    if (stillOn()) now = 0;
+    ctx.fillStyle = rgba(p.id === "oil" ? R64.ink : C.colour, 0.42 * p.k);
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = rgba(C.hi, 0.75 * p.k); ctx.lineWidth = 1; ctx.stroke();
+    for (let i = 0; i < 5; i++) {
+      const ang = (i / 5) * Math.PI * 2 + p.n, rr = p.r * (0.4 + ((i * 31) % 10) / 25), tw = Math.floor(now / 240 + i) % 3;
+      ctx.fillStyle = rgba(C.hi, (tw ? 0.7 : 0.3) * p.k);
+      ctx.fillRect(Math.round(p.x + Math.cos(ang) * rr), Math.round(p.y + Math.sin(ang) * rr * 0.6), tw === 2 ? 3 : 2, 1);
+    }
+    if (p.k > 0.6) coatMark(p.x, p.y, p.id);
+  }
+  function steam(m, now, calm) {
+    for (let i = 0; i < 7; i++) {
+      const ang = (i / 7) * Math.PI * 2 + m.n, drift = calm ? 0 : Math.sin(now / 500 + i) * 3;
+      ctx.fillStyle = rgba(i % 2 ? "#ffffff" : R64.sand, 0.3 * m.k);
+      ctx.beginPath(); ctx.arc(Math.round(m.x + Math.cos(ang) * m.r * 0.55 + drift), Math.round(m.y - 12 + Math.sin(ang) * m.r * 0.35), m.r * (0.3 + (i % 3) * 0.06), 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  /** (prototype adv_finishers) A worn-down foe sags and sways where it stands. A stand-in: its own strip is the art chat's. */
+  function slump(now, id) {
+    const sway = stillOn() ? 0 : Math.sin(now / 420 + id);
+    ctx.transform(1.08, 0, sway * 0.1, 0.8, 0, 0);
+  }
+  /** (prototype adv_finishers) ...and over it a small flashcard (as many as its finishing move asks, the answered ones
+   * gone) above a gold bar that runs down till it gets its breath back. Stand-ins drawn by code. */
+  function wornMark(x, y, f, now, w = 24) {
+    const n = Math.max(1, f.fin.need - f.fin.got), still = stillOn(), bob = still ? 0 : Math.round(Math.sin(now / 240 + f.id) * 1.5), low = f.fin.worn < 0.3 && !still;
+    ctx.fillStyle = "rgba(27, 20, 32, .85)"; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 4);
+    ctx.fillStyle = low && Math.floor(now / 160) % 2 ? "#ffffff" : R64.gold; ctx.fillRect(x - w / 2, y, Math.round(w * f.fin.worn), 2);
+    for (let i = 0; i < n; i++) {
+      const cx = Math.round(x + (i - (n - 1) / 2) * 15), cy = y - 11 + bob;
+      ctx.fillStyle = R64.ink; ctx.fillRect(cx - 7, cy - 9, 14, 17);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(cx - 6, cy - 8, 12, 15);
+      ctx.fillStyle = R64.gold; ctx.fillRect(cx - 6, cy - 8, 12, 3);
+      ctx.fillStyle = R64.plum; ctx.fillRect(cx - 3, cy - 2, 6, 1); ctx.fillRect(cx - 3, cy + 1, 6, 1); ctx.fillRect(cx - 3, cy + 4, 4, 1);
+    }
   }
   /** Over a head at x, y: a stunned foe's gold stars, or a muddled foe's letter ring (`kind` "confused", prototype
    * adv_status), from the asset chat's strips (fx/stun.png 4 frames of 14 × 7, fx/confused.png 4 of 12 × 8, each

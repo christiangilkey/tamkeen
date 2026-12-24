@@ -48,6 +48,14 @@
 //        [--tune jump.tired=0.4,light.rest=3] [--starts] [--first wells] (for this run only, a number of the jump's own rule, advjump.js JUMP, or
 //                    of the Lamplighter's wick's light, advitems.js LIGHT: to try a change before making it)
 //
+//        [--finishers] (prototype adv_finishers: attacks cost no card, a worn-down foe's finishing move does; advcombat.js)
+//        [--combos]  (prototype adv_combos: chain effects; with --study, how often each went off)
+//        [--fin group=0,breakCards=4] (for this run only, numbers of advcombat.js FIN: to try one option against another)
+//        [--study]   (one more line: the cards a run and a minute, by what asked for them, and how long a run takes with
+//                    the reading time, --think s a card in a fight and --read s a card at a chest or the Waystone (the
+//                    same, unless given); the area stands still for both. The first thing to look at after any change
+//                    to the fights: never let it drop without saying so.)
+//
 // Prints: share of runs that reach the Archive and that beat the Word Collector, where runs end, items by the end, how
 // much the items multiply damage and health by then, real cards per run, and minutes of play.
 
@@ -55,9 +63,11 @@ import * as AB from "../../web/js/game/advbattle.js";
 import * as IT from "../../web/js/game/advitems.js";
 import * as CH from "../../web/js/game/advchests.js";
 import * as A from "../../web/js/game/adventure.js";
+import { FIN } from "../../web/js/game/advcombat.js";
 import { AREAS as AREA_ROWS, AREA_IDS } from "../../web/js/game/advareas.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
+import { moveById } from "../../web/js/game/data.js";
 import { JUMP as JUMP_RULE } from "../../web/js/game/advjump.js";
 import { jumper } from "./jumper.mjs";
 import { seeker } from "./seeker.mjs";
@@ -96,6 +106,15 @@ const BIG = bool("--big"), SECRETS2 = bool("--secrets2"), SHOPS = bool("--shops"
 IT.forceProto("adv_shops", SHOPS);
 const THINK = Number(flag("--think", "0")) || 0;
 IT.forceProto("adv_status", STATUS);
+const UPS = bool("--ups"); // (prototype "adv_move_ups": the four upgrades in the pools, on the attack used last)
+IT.forceProto("adv_move_ups", UPS); IT.forceProto("adv_combos", bool("--combos"));
+const COMBOS = bool("--combos"); // (prototype "adv_combos")
+const FINISH = bool("--finishers"), STUDY = bool("--study"), READ = Number(flag("--read", THINK)) || THINK; // (prototype "adv_finishers")
+for (const kv of String(flag("--fin", "")).split(",").filter(Boolean)) { // (this run only)
+  const [k, val] = kv.split("=");
+  if (!(k in FIN)) throw new Error(`--fin: no such number: ${kv}`);
+  FIN[k] = typeof FIN[k] === "boolean" ? val === "true" || val === "1" : Array.isArray(FIN[k]) ? val.split("/").map(Number) : Number(val);
+}
 const BREAK = bool("--break"); // (prototype "breakable_props": attacks break rocks and trees and fly on)
 bool("--no-camp"); // (gone: health between areas is now the game's own rule, adventure.js areaDone)
 const DEEP = flag("--deep", ""); // (the long run: after tier 3 one deep area, tier 4, then the Archive: --deep mines)
@@ -130,7 +149,7 @@ function answerSeal(a, clock, events) {
 }
 
 /** The switches an area starts with: this sim's flags alone, or with --real everything released and the flags on top. */
-const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, big: BIG, secrets2: SECRETS2, shops: SHOPS, moments: STARTS && !bool("--no-moments") }, NO_ROLES ? ["roles"] : []);
+const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, big: BIG, secrets2: SECRETS2, shops: SHOPS, finish: FINISH, combos: COMBOS, moveUps: UPS, moments: STARTS && !bool("--no-moments") }, NO_ROLES ? ["roles"] : []);
 oldRulesNote(REAL);
 
 /** One area played (the run's own area, its own seed); the run moves on as the game's does (adventure.js areaDone). */
@@ -213,8 +232,10 @@ function playArea(team, run, clock, stats) {
     const toStone = (a.phase === "explore" && t >= explore) || (SHOPS && a.shop && a.phase === "cleared") || astray > 0; // (and on a wrong turn the feet are the player's own)
     if (toStone && a.inst.ai.me) { ownAi = a.inst.ai.me; a.inst.ai.me = null; } else if (!toStone && ownAi && !a.inst.ai.me) a.inst.ai.me = ownAi;
     if (i % 20 === 0 && a.engaged) AB.input(a, { attack: m.moves[0] });
+    const qz = STUDY && a.inst.quiz && a.inst.quiz.card ? a.inst.quiz : null, boss = a.phase === "guardian";
     const read = answerCard(AB, a, { right: RIGHT, think: THINK, rand: r }); // (the card fights: the area stands still while a card is read)
     if (read) stats.readS = (stats.readS || 0) + read;
+    if (read && qz) { const k = boss ? "boss" : qz.finish != null ? "finish" : moveById(qz.move).kind === "attack" ? "attack" : "support"; stats.by[k] = (stats.by[k] || 0) + 1; }
     else if (a.inst.quiz && a.inst.quiz.total - a.inst.quiz.timeLeft >= THINK - 1e-9) AB.answer(a, r() < RIGHT ? a.inst.quiz.q.answer : (a.inst.quiz.q.answer + 1) % 4);
     if (a.inst.aiming) AB.fire(a);
     if (a.ist && a.ist.relic && IT.relicWait(a.ist, a.inst.time) === 0 && m.hp < m.max * 0.4 && AB.useRelic) AB.useRelic(a);
@@ -255,6 +276,10 @@ function note(e, stats) {
   if (e.kind === "guardian-item") stats.guardianItems++;
   if (e.kind === "relic") stats.relics++;
   if (e.kind === "card") stats.cards++;
+  if (e.kind === "foe-down") stats.downs = (stats.downs || 0) + 1;
+  if (e.kind === "chain") stats.chains[e.chain] = (stats.chains[e.chain] || 0) + 1;
+  if (e.kind === "foe-worn") stats.worn = (stats.worn || 0) + 1;
+  if (e.kind === "foe-breath") stats.breath = (stats.breath || 0) + 1;
   if (e.kind === "capsule") { stats.capsules++; stats.capLetters += e.n || 0; } // (letter capsules, advcapsule.js)
   if (e.kind === "floor") { stats.floorChanges = (stats.floorChanges || 0) + 1; if (e.by === "drop") stats.drops = (stats.drops || 0) + 1; } // (prototype adv_floors)
 }
@@ -269,7 +294,7 @@ function playRun(k) {
   const start = pick(1); // (rolled either way, so --first changes nothing else about a run)
   const run = A.newRun({ seed: 5000 + k, level: LEVEL, first: FIRST && AREA_ROWS[FIRST] ? FIRST : start });
   const clock = { ms: 1e12 };
-  const stats = { pickups: 0, guardianItems: 0, relics: 0, tiers: {}, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
+  const stats = { by: {}, chains: {}, pickups: 0, guardianItems: 0, relics: 0, tiers: {}, cards: 0, capsules: 0, capLetters: 0, endedAt: TIERS + 1, timedOut: 0, wedged: 0, hpIn: [] };
   for (let n = 0; n <= TIERS; n++) {
     if (n > 0) A.enterArea(run, n < TIERS ? (DEEP && n === TIERS - 1 ? DEEP : pick(n + 1)) : "archive");
     if (NO_ITEMS) { run.items = {}; run.relic = null; }
@@ -324,6 +349,15 @@ if (VITALS) {
   console.log("vitals:", JSON.stringify(line({ ...all, n: runsN }, runs.reduce((s, r) => s + (r.readS || 0), 0))));
   if (UNSTICK) console.log("jumps made to get unstuck, a run:", (runs.reduce((s, r) => s + (r.unstuck || 0), 0) / runsN).toFixed(1));
   console.log("vitals by area:", JSON.stringify(Object.fromEntries(Object.entries(areas).map(([id, x]) => [`${id} x${x.n}`, line(x)]))));
+}
+if (STUDY) {
+  const fight = avg((r) => Object.values(r.by).reduce((s, n) => s + n, 0)), chest = avg((r) => r.cards), played = avg((r) => r.minutes);
+  const mins = played + (fight * THINK + chest * READ) / 60, one = (k) => avg((r) => r.by[k] || 0).toFixed(0);
+  console.log("study:", JSON.stringify({ "cards a run": (fight + chest).toFixed(0), "in fights": fight.toFixed(0), "at chests and Waystones": chest.toFixed(0),
+    "fight cards: an attack / a finish / a guardian / a guard, heal or power-up": [one("attack"), one("finish"), one("boss"), one("support")].join(" / "),
+    "minutes a run with the reading": mins.toFixed(1), "cards a minute": ((fight + chest) / mins).toFixed(2), "fight cards a minute of fighting (chests' reading left out)": (fight / (played + (fight * THINK) / 60)).toFixed(2),
+    "foes beaten a run": avg((r) => r.downs || 0).toFixed(0), "played minutes": played.toFixed(1), ...(FINISH ? { "worn down": avg((r) => r.worn || 0).toFixed(0), "got its breath back": avg((r) => r.breath || 0).toFixed(1) } : {}),
+    ...(COMBOS ? { "chain effects a run": Object.fromEntries(["splash", "blaze", "shock", "steam"].map((k) => [k, avg((r) => r.chains[k] || 0).toFixed(1)])) } : {}) }));
 }
 if (runs.some((r) => r.stuckIn)) console.log("ran out of time in:", runs.filter((r) => r.stuckIn).map((r) => r.stuckIn).join(", "));
 if (!QUIET) {
