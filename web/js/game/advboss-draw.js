@@ -22,7 +22,7 @@ const RIGS = {
   golem: { def: GOLEM_RIG, pic: golemPicture, small: true },
   chip: { def: CHIP_RIG, pic: golemPicture, small: true },
   alicanto: { def: ALICANTO_RIG, pic: alicantoPicture, small: true, glows: true, tall: 74 },
-  dokkaebi: { def: DOKKAEBI_RIG, pic: dokkaebiPicture, small: true, tall: 66 }, kui: { def: KUI_RIG, pic: kuiPicture, small: true, tall: 66 }, // (`glows`: it throws light, never a shadow)
+  dokkaebi: { def: DOKKAEBI_RIG, pic: dokkaebiPicture, small: true, tall: 66 }, kui: { def: KUI_RIG, pic: kuiPicture, small: true, light: "143, 211, 255", tall: 66 }, // (`glows`: it throws light, never a shadow)
 };
 export const hasRig = (f) => !!(f && f.show && RIGS[f.show.rig]);
 const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
@@ -64,6 +64,7 @@ export function rigDrawer({ ctx, want }) {
     return true;
   }
   function paint(rig, R, o) {
+    if (R.light) for (let i = 0; i <= 1 + (o.glow | 0); i++) { ctx.fillStyle = `rgba(${R.light}, .10)`; ctx.beginPath(); ctx.ellipse(Math.round(rig.x), Math.round(rig.y) + 1, 24 + i * 13, 10 + i * 6, 0, 0, Math.PI * 2); ctx.fill(); } // (the light under the Kui's hide, on the grass)
     if (R.glows) { for (let i = 0; i < 1 + (o.glow | 0); i++) { ctx.fillStyle = o.glow ? "rgba(249, 194, 43, .11)" : "rgba(171, 148, 122, .10)"; ctx.beginPath(); ctx.ellipse(Math.round(rig.x), Math.round(rig.y) + 1, 16 + i * 13, 6 + i * 6, 0, 0, Math.PI * 2); ctx.fill(); } }
     else for (const f of Object.values(rig.limbs)) if (f.state !== "gone" && !(f.fold > 0.5)) shade(f.x, f.y + 2, (R.small ? 8 : 12) - f.z * 0.12, R.small ? 3 : 4);
     if (!R.glows) shade(rig.x, rig.y + 2, R.small ? 15 : 27, R.small ? 5 : 9);

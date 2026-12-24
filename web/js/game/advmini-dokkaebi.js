@@ -116,7 +116,11 @@ export function dokkaebiFx(ctx, z, k, left) {
 }
 /** With its hat on: only its prints, one deep, one light, coming at you. */
 export function hatPrints(ctx, show, time) {
-  for (const p of show.prints || []) { const age = time - p.at; if (age > 1.6) continue; ctx.globalAlpha = Math.min(1, 1.7 - age); ctx.fillStyle = "rgba(46, 34, 47, .75)"; if (p.limp) ctx.fillRect(Math.round(p.x) - 1, Math.round(p.y), 3, 1); else { ctx.fillRect(Math.round(p.x) - 3, Math.round(p.y) - 1, 6, 3); ctx.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 2, 4, 5); } }
+  for (const p of show.prints || []) { const age = time - p.at; if (age > 1.6) continue; const x = Math.round(p.x), y = Math.round(p.y), w = p.limp ? 5 : 9, h = p.limp ? 3 : 5;
+    ctx.globalAlpha = Math.min(1, 1.7 - age); // (a pale rim and a dark hollow: it has to show on grass, mud and water alike)
+    ctx.fillStyle = "#cddf6c"; ctx.fillRect(x - (w >> 1) - 1, y - (h >> 1), w + 2, h); ctx.fillRect(x - (w >> 1), y - (h >> 1) - 1, w, h + 2); ctx.fillStyle = "#2e222f"; ctx.fillRect(x - (w >> 1), y - (h >> 1), w, h);
+    if (age < 0.4) { ctx.fillStyle = "#ffffff"; for (let i = 0; i < 5; i++) ctx.fillRect(Math.round(x + (i - 2) * (2 + age * 14)), Math.round(y - 3 - age * (14 + (i % 2) * 12)), 2, 2); } // (what it kicks up)
+  }
   ctx.globalAlpha = 1;
 }
 /** Its sign: a bowl of buckwheat jelly set down on the grass. `look` 0: full, 1: a bite gone, 2: licked clean. */

@@ -7,7 +7,7 @@ import { stone, box, recolour, LINE } from "./advboss-paint.js";
 import { lump } from "./advfoes2-golem.js";
 
 const HIDE = [
-  ["#2e222f", "#323353", "#484a77", "#4d65b4", "#7f708a", "#9babb2"], ["#323353", "#323353", "#484a77", "#4d65b4", "#4d9be6", "#8fd3ff"],
+  ["#323353", "#323353", "#484a77", "#4d65b4", "#4d9be6", "#8fd3ff"], ["#323353", "#484a77", "#4d65b4", "#4d65b4", "#8fd3ff", "#c7dcd0"],
   ["#323353", "#484a77", "#4d65b4", "#4d9be6", "#8fd3ff", "#c7dcd0"], ["#484a77", "#4d65b4", "#4d9be6", "#8fd3ff", "#c7dcd0", "#ffffff"]];
 const foot = (rig, z = 0, dx = 0, dy = 1) => ({ leg: [rig.x + dx, rig.y + dy, z] });
 export const KUI_RIG = {
@@ -79,6 +79,13 @@ export function kuiFx(ctx, z, k, left, calm) {
     for (let i = 0; i < 12; i++) { const nx = i === 11 ? z.x : z.x + (((i * 7 + z.id) % 5) - 2) * 4, ny = y + 8; for (let j = 0; j < 8; j++) { ctx.fillStyle = "#8fd3ff"; ctx.fillRect(R(x + ((nx - x) * j) / 8) - 1, R(y + j), 4, 1); ctx.fillStyle = "#ffffff"; ctx.fillRect(R(x + ((nx - x) * j) / 8), R(y + j), 2, 1); } x = nx; y = ny; }
     for (let i = 0; i < 9; i++) { const a = i * 0.7; ctx.fillStyle = i % 2 ? "#8fd3ff" : "#ffffff"; ctx.fillRect(R(z.x + Math.cos(a) * z.r * (0.3 + k)), R(z.y + Math.sin(a) * z.r * 0.5 - Math.sin(Math.PI * k) * 10), 2, 2); }
     ctx.globalAlpha = 1;
+    return;
+  }
+  if (z.move === "kui_ring" && left > 0) { // its warning: how far it will roll, in dots, and the ground jumping at its foot
+    for (const [r, n, c] of [[z.r1, 60, "#8fd3ff"], [z.r0 + 6, 18, "#ffffff"]]) for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2; if (z.gap && Math.abs(Math.atan2(Math.sin(a - z.gapAt), Math.cos(a - z.gapAt))) < z.gap / r / 2) continue;
+      ctx.fillStyle = c; ctx.fillRect(R(z.x + Math.cos(a) * r) - 1, R(z.y + Math.sin(a) * r) - (calm || r === z.r1 ? 0 : i % 3), 3, 2);
+    }
     return;
   }
   if (left > 0) return;

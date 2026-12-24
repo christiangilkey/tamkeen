@@ -74,9 +74,10 @@ test("the Dokkaebi: hurt enough it puts on its hat; only prints come; missed, it
     f.hp = f.keepAt = Math.round(f.max * 0.4); f.adv.hatAt = -99;
     assert.ok(until(a, f, () => f.adv.mode === "hat", 6, () => at(a, f, 90)));
     assert.ok(f.hidden);
+    assert.ok(Math.hypot(f.x - me(a).x, f.y - me(a).y) > 80, "it starts far enough off to be watched coming");
     const spot = { x: me(a).x, y: me(a).y }, stay = () => Object.assign(me(a), spot);
     assert.ok(until(a, f, () => f.adv.mode === "grab", DOKKAEBI.hatS + 1, stay), "it came and grabbed");
-    assert.ok(f.show.prints.length >= 2 && f.show.prints.some((p) => p.limp) && f.show.prints.some((p) => !p.limp));
+    assert.ok(f.show.prints.length >= 4 && f.show.prints.some((p) => p.limp) && f.show.prints.some((p) => !p.limp));
     const z = a.zones.find((q) => q.move === "dokkaebi_grab");
     assert.ok(z && z.warn >= 0.5);
     let hopped = false;
@@ -102,7 +103,7 @@ test("the Dokkaebi: stand and be caught, and it does not fall", () => {
 });
 
 test("the Kui: three leaps to a bar, a ring from each landing, then it wobbles, wide open", () => {
-  const { a, f } = meet("kui");
+  const { a, f } = meet("kui", { jump: true });
   run(a, f, 0.2, () => at(a, f, 80));
   const closed = blow(a, f, 40), ev = [];
   for (let i = 0; i < 14 / DT && f.adv.mode !== "wobble"; i++) ev.push(...run(a, f, DT, () => at(a, f, 70)));

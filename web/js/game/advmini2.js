@@ -22,7 +22,7 @@ export const NAMES_MINI2 = { dokkaebi: "Dokkaebi", kui: "Kui" };
 export const DOKKAEBI = {
   hits: 6, strong: 0.5, weak: 1.35,                  // what a hit counts for: from its good side, its front or behind; from its right, or while it is down
   turnS: 1.5, turnFor: 0.45, stuckS: 1.3, downS: 3,     // how long you may stand at its right before it turns; the turn; its club stuck; fallen over
-  wake: 92, leash: 400, hat: 0.6, hatEvery: 13, hatS: 4, hatWalk: 1.25, // the share of its health the hat comes out at; how often; how long at most; its walk under it
+  wake: 92, leash: 400, hat: 0.6, hatEvery: 13, hatS: 5, hatWalk: 1.2, hatFrom: 130, // the share of its health the hat comes out at; how often; how long at most; its walk under it; how far off it starts, so there are prints to watch
 };
 export const KUI = {
   hits: 6, drum: 0.5, open: 2,                          // what a hit counts for: on its beat; off balance
@@ -144,6 +144,8 @@ export const MINI2_TICK = {
     if ((me.x - f.x) * s.side > 8 && d < 120) { if (!s.since) s.since = T; else if (T - s.since > DOKKAEBI.turnS) { s.turn = T; return true; } } else s.since = 0;
     if (f.hp < f.max * DOKKAEBI.hat && T - s.hatAt > DOKKAEBI.hatEvery && !pending(a, f)) {
       s.mode = "hat"; s.at = T; s.last = null; v.prints = []; api.hide(true); api.event({ kind: "mini-dark", x: f.x, y: f.y });
+      const from = Math.atan2(f.y - me.y, f.x - me.x);
+      for (const k of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1]) { const x = me.x + Math.cos(from + k) * DOKKAEBI.hatFrom, y = me.y + Math.sin(from + k) * DOKKAEBI.hatFrom * 0.8; if (api.canStand(x, y) && !api.blocked(x, y, me.x, me.y)) { api.teleport(x, y); break; } }
       once(s, "hatted", () => say(api, "It put on its hat and it's gone! Watch for its footprints."));
       return true;
     }
@@ -160,8 +162,9 @@ export const MINI2_TICK = {
       const k = (T - s.up) / KUI.slide;
       if (k < 1) { v.air = k; return true; }
       s.up = 0; f.act = null; f.nextAt = T; api.attack("kui_ring");
-      const z = a.jumpOn ? null : a.zones.filter((q) => q.foe === f.id && q.move === "kui_ring").pop(); // (whole when it can be jumped; else a wide gap, a few steps to one side of you)
-      if (z) Object.assign(z, { gap: KUI.gapPx, gapAt: Math.atan2(me.y - f.y, me.x - f.x) + (api.rand() < 0.5 ? -1 : 1) * KUI.gapOff });
+      const z = a.zones.filter((q) => q.foe === f.id && q.move === "kui_ring").pop();
+      if (z) z.soft = true; // (three a bar: a warning over the whole screen each time would hide the fight, so its own drawer marks its edge)
+      if (z && !a.jumpOn) Object.assign(z, { gap: KUI.gapPx, gapAt: Math.atan2(me.y - f.y, me.x - f.x) + (api.rand() < 0.5 ? -1 : 1) * KUI.gapOff }); // (whole when it can be jumped; else a wide gap, a few steps to one side of you)
       s.n++; s.rung = T; f.nextAt = T; s.hold = T + KUI.roll + (f.hp < f.max * 0.5 ? KUI.quick : KUI.gap);
     }
     v.glow = Math.min(3, s.n);

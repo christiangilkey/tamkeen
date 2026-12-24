@@ -1585,7 +1585,7 @@ export function runLiveBattle(setup, vocab) {
   function drawZones(now) {
     const view = { x0: drawn.x - 16, y0: drawn.y - 16, x1: drawn.x + viewport.w + 16, y1: drawn.y + viewport.h + 16 };
     for (const z of v.zones || []) {
-      if (z.waiting) continue;
+      if (z.waiting || (z.soft && !z.landed)) continue; // (`soft`: its own drawer shows the warning, advboss-draw.js)
       const warn = !z.landed;
       const look = z.look || raidLook(z.move) || lookOf(z.move); // (an Adventure foe's zones come in its own colours)
       const since = z.t - z.warn;
