@@ -2921,6 +2921,8 @@
 "This key can't make voice calls. Paste another one.":"คีย์นี้ใช้โทรด้วยเสียงไม่ได้ วางคีย์อื่น",
 "Gemini":"Gemini",
 "Gemini key for calls":"คีย์ Gemini สำหรับการโทร",
+"talk with you in voice calls":"คุยกับคุณในการโทรด้วยเสียง",
+"Come back here and paste the key into the box called <0>Gemini key for calls</0>.":"กลับมาที่นี่แล้ววางคีย์ในช่องที่ชื่อ <0>คีย์ Gemini สำหรับการโทร</0>",
 "For talking with an AI in Content, under Conversation. This key is used only for calls.":"สำหรับคุยกับ AI ในเนื้อหา ใต้บทสนทนา คีย์นี้ใช้สำหรับการโทรเท่านั้น",
 "Set up voice calls":"ตั้งค่าการโทรด้วยเสียง",
 "Length of the call":"ระยะเวลาการโทร",

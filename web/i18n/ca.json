@@ -2921,6 +2921,8 @@
 "This key can't make voice calls. Paste another one.":"Amb aquesta clau no es poden fer trucades de veu. Enganxa'n una altra.",
 "Gemini":"Gemini",
 "Gemini key for calls":"Clau de Gemini per a trucades",
+"talk with you in voice calls":"parlar amb tu en trucades de veu",
+"Come back here and paste the key into the box called <0>Gemini key for calls</0>.":"Torna aquí i enganxa la clau a la casella anomenada <0>Clau de Gemini per a trucades</0>.",
 "For talking with an AI in Content, under Conversation. This key is used only for calls.":"Per parlar amb una IA a Contingut, dins de Conversa. Aquesta clau només es fa servir per a les trucades.",
 "Set up voice calls":"Configura les trucades de veu",
 "Length of the call":"Durada de la trucada",

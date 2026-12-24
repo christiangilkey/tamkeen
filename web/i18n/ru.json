@@ -2921,6 +2921,8 @@
 "This key can't make voice calls. Paste another one.":"С этим ключом нельзя звонить голосом. Вставьте другой.",
 "Gemini":"Gemini",
 "Gemini key for calls":"Ключ Gemini для звонков",
+"talk with you in voice calls":"говорить с вами в голосовых звонках",
+"Come back here and paste the key into the box called <0>Gemini key for calls</0>.":"Вернитесь сюда и вставьте ключ в поле <0>Ключ Gemini для звонков</0>.",
 "For talking with an AI in Content, under Conversation. This key is used only for calls.":"Чтобы говорить с ИИ: раздел «Контент», «Диалог». Этот ключ используется только для звонков.",
 "Set up voice calls":"Настроить голосовые звонки",
 "Length of the call":"Длительность звонка",

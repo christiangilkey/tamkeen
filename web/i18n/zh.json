@@ -2921,6 +2921,8 @@
 "This key can't make voice calls. Paste another one.":"这个密钥不能进行语音通话。请粘贴另一个。",
 "Gemini":"Gemini",
 "Gemini key for calls":"通话用的 Gemini 密钥",
+"talk with you in voice calls":"在语音通话中与你交谈",
+"Come back here and paste the key into the box called <0>Gemini key for calls</0>.":"回到这里，把密钥粘贴到名为<0>通话用的 Gemini 密钥</0>的框里。",
 "For talking with an AI in Content, under Conversation. This key is used only for calls.":"用于在“内容”的“对话”中和 AI 说话。这个密钥只用于通话。",
 "Set up voice calls":"设置语音通话",
 "Length of the call":"通话时长",

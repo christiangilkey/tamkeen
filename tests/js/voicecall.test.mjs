@@ -220,3 +220,12 @@ test("the call's instructions: no saving or export, since words are tapped on sc
   assert.ok(!/SAVING WORDS|TAMKEEN WORDS/.test(made(true)));
   assert.match(made(false), /SAVING WORDS[\s\S]*TAMKEEN WORDS/);
 });
+
+test("the key box for calls says how to get a key, on the call's own screen and in Settings (the owner, 2026-12-24)", () => {
+  const src = readFileSync(new URL("../../web/js/components/voicecall.js", import.meta.url), "utf8");
+  const field = src.slice(src.indexOf("export function callKeyField"), src.indexOf("export function callKeyCard"));
+  assert.match(field, /class="vc-gethelp">How to get a key</);
+  assert.match(field, /showKeyHelpOver\("gemini", \{ guides: \{ gemini: KEY_GUIDES\.gemini \}/, "calls run on Gemini only: no other service's steps");
+  assert.match(src, /const field = callKeyField\(/, "the call's screen shows that same box");
+  assert.doesNotMatch(field, /\bfree\b/i);
+});

@@ -2921,6 +2921,8 @@
 "This key can't make voice calls. Paste another one.":"با این کلید نمی‌شود تماس صوتی گرفت. کلید دیگری جای‌گذاری کن.",
 "Gemini":"Gemini",
 "Gemini key for calls":"کلید Gemini برای تماس‌ها",
+"talk with you in voice calls":"در تماس‌های صوتی با شما صحبت کند",
+"Come back here and paste the key into the box called <0>Gemini key for calls</0>.":"به اینجا برگردید و کلید را در کادری به نام <0>کلید Gemini برای تماس‌ها</0> بچسبانید.",
 "For talking with an AI in Content, under Conversation. This key is used only for calls.":"برای صحبت با هوش مصنوعی در محتوا، بخش گفت‌وگو. این کلید فقط برای تماس‌ها استفاده می‌شود.",
 "Set up voice calls":"راه‌اندازی تماس صوتی",
 "Length of the call":"مدت تماس",

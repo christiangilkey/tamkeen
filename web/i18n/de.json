@@ -2921,6 +2921,8 @@
 "This key can't make voice calls. Paste another one.":"Mit diesem Schlüssel sind keine Sprachanrufe möglich. Füge einen anderen ein.",
 "Gemini":"Gemini",
 "Gemini key for calls":"Gemini-Schlüssel für Anrufe",
+"talk with you in voice calls":"mit dir in Sprachanrufen zu sprechen",
+"Come back here and paste the key into the box called <0>Gemini key for calls</0>.":"Komm hierher zurück und füge den Schlüssel in das Feld <0>Gemini-Schlüssel für Anrufe</0> ein.",
 "For talking with an AI in Content, under Conversation. This key is used only for calls.":"Zum Sprechen mit einer KI unter Inhalte, im Bereich Gespräch. Dieser Schlüssel wird nur für Anrufe verwendet.",
 "Set up voice calls":"Sprachanrufe einrichten",
 "Length of the call":"Dauer des Anrufs",

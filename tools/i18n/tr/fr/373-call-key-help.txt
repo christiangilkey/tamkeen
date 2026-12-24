@@ -1,0 +1,3 @@
+# How to get a key, on the voice call's screen.
+50d0e16a	vous parler lors d'appels vocaux
+a6f0c92b	Revenez ici et collez la clé dans la case appelée <0>Clé Gemini pour les appels</0>.

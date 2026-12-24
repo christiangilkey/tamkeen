@@ -2921,6 +2921,8 @@
 "This key can't make voice calls. Paste another one.":"このキーでは音声通話ができません。別のキーを貼り付けてください。",
 "Gemini":"Gemini",
 "Gemini key for calls":"通話用のGeminiキー",
+"talk with you in voice calls":"音声通話であなたと話す",
+"Come back here and paste the key into the box called <0>Gemini key for calls</0>.":"ここに戻り、<0>通話用のGeminiキー</0>という欄にキーを貼り付けます。",
 "For talking with an AI in Content, under Conversation. This key is used only for calls.":"コンテンツの「会話」でAIと話すためのキーです。通話にだけ使います。",
 "Set up voice calls":"音声通話を設定する",
 "Length of the call":"通話時間",

@@ -1,0 +1,3 @@
+# How to get a key, on the voice call's screen.
+50d0e16a	makipag-usap sa iyo sa mga tawag
+a6f0c92b	Bumalik dito at i-paste ang key sa kahon na tinatawag na <0>Gemini key para sa mga tawag</0>.

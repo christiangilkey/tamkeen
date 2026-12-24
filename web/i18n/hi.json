@@ -2921,6 +2921,8 @@
 "This key can't make voice calls. Paste another one.":"इस कुंजी से वॉइस कॉल नहीं हो सकती। दूसरी कुंजी पेस्ट करें।",
 "Gemini":"Gemini",
 "Gemini key for calls":"कॉल के लिए Gemini कुंजी",
+"talk with you in voice calls":"वॉइस कॉल में आपसे बात करने",
+"Come back here and paste the key into the box called <0>Gemini key for calls</0>.":"यहाँ वापस आएँ और कुंजी को <0>कॉल के लिए Gemini कुंजी</0> नाम के बॉक्स में पेस्ट करें।",
 "For talking with an AI in Content, under Conversation. This key is used only for calls.":"सामग्री में, बातचीत के अंदर AI से बात करने के लिए। यह कुंजी सिर्फ़ कॉल के लिए इस्तेमाल होती है।",
 "Set up voice calls":"वॉइस कॉल सेट करें",
 "Length of the call":"कॉल की अवधि",

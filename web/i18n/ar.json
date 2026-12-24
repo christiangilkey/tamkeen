@@ -2921,6 +2921,8 @@
 "This key can't make voice calls. Paste another one.":"لا يمكن إجراء مكالمات صوتية بهذا المفتاح. الصق مفتاحًا آخر.",
 "Gemini":"Gemini",
 "Gemini key for calls":"مفتاح Gemini للمكالمات",
+"talk with you in voice calls":"يتحدث معك في المكالمات الصوتية",
+"Come back here and paste the key into the box called <0>Gemini key for calls</0>.":"عُد إلى هنا والصق المفتاح في الخانة المسماة <0>مفتاح Gemini للمكالمات</0>.",
 "For talking with an AI in Content, under Conversation. This key is used only for calls.":"للتحدث مع ذكاء اصطناعي في المحتوى، ضمن محادثة. يُستخدم هذا المفتاح للمكالمات فقط.",
 "Set up voice calls":"إعداد المكالمات الصوتية",
 "Length of the call":"مدة المكالمة",

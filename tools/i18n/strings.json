@@ -14615,6 +14615,16 @@
   "f": "web/js/components/voicecall.js"
  },
  {
+  "id": "50d0e16a",
+  "k": "talk with you in voice calls",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
+  "id": "a6f0c92b",
+  "k": "Come back here and paste the key into the box called <0>Gemini key for calls</0>.",
+  "f": "web/js/components/voicecall.js"
+ },
+ {
   "id": "9020f3a5",
   "k": "For talking with an AI in Content, under Conversation. This key is used only for calls.",
   "f": "web/js/components/voicecall.js"
