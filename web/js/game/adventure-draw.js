@@ -416,6 +416,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
    * crouch, its level and health once it is the one being fought. Beaten: a local fades running home, a making bursts. */
   function foe(f, now, v) {
     const x = Math.round(f.x), y = Math.round(f.y);
+    if (f.hidden && RIG.eyesOnly(f)) return;
     if (f.hidden) { mound(f, now); return; } // (burrowed or still: only a hint of it shows)
     if (f.boss) { guardian(f, now, v); return; }
     const info = FOES[f.kind] || {};

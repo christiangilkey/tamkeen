@@ -35,6 +35,7 @@
 /** The foe-only moves: re-exported, so old importers keep working. */
 import { ELITE_IDS, ELITE_RULES, ELITES } from "./advfoemoves.js";
 import { FOES2 } from "./advfoes2.js";
+import { MINI_FOES } from "./advminiboss.js";
 import { WITNESS_ROW } from "./advboss-moves.js";
 export { FOE_MOVES, foeMove, isFoeMove, FOE_MOVE_IDS } from "./advfoemoves.js";
 
@@ -157,6 +158,7 @@ export const FOES = {
   shelf_golem: foe("Shelf golem", "local", "archive", "stone", 64, { hp: 160, atk: 20, def: 24, spd: 12, speed: 0.45 },
     { reach: 220, moves: ["shelf_slam", "ink_wave"], every: 4.4, letters: 22, look: { fill: R64.brown, hi: R64.violet }, left: "shelf_sits" }),
 
+  ...MINI_FOES, // (prototype adv_minibosses, advminiboss.js: `fresh` too, one to an area, put in by placeMini)
   ...FOES2, // (prototype adv_foes_new, advfoes2.js: each `fresh`, in no area's pool below; advbattle.js asks nativesOf)
 };
 export const FOE_IDS = Object.keys(FOES);

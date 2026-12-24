@@ -1,6 +1,6 @@
 // Draws a jointed boss (web/js/game/bossrig.js) moving, without a browser: raw frames for a clip or a sheet.
 //
-//   node tools/game_art/boss-rig-preview.mjs <out folder> [clip|sheet|shapes|golem|angles]
+//   node tools/game_art/boss-rig-preview.mjs <out folder> [clip|sheet|shapes|golem|alicanto|angles]
 //
 // Writes frames.rgba (every frame one after another) and frames.json { w, h, n, fps }; tools/game_art/boss_rig_gif.py
 // lays them on a ground tile and saves the GIF or PNG. Same rig, same poses, same stand-in parts as the game.
@@ -9,6 +9,7 @@ import { newRig, stepRig, solveRig, setPart, noteAngles } from "../../web/js/gam
 import { WITNESS, limbFor } from "../../web/js/game/advboss-witness.js";
 import { partPicture, disc, SPECS } from "../../web/js/game/advboss-parts.js";
 import { GOLEM_RIG, CHIP_RIG, golemPicture, armOnGround } from "../../web/js/game/advfoes2-golem.js";
+import { ALICANTO_RIG, alicantoPicture, goldLump } from "../../web/js/game/advmini-alicanto.js";
 import { picture, stamp } from "../../web/js/game/advboss-paint.js";
 
 const [out = ".", mode = "clip"] = process.argv.slice(2);
@@ -16,7 +17,7 @@ mkdirSync(out, { recursive: true });
 const FPS = 25, DT = 1 / 100;
 export function paintRig(rig, frame, o = {}) {
   for (const f of Object.entries(rig.limbs)) if (f[1].state !== "gone") shade(frame, f[1].x, f[1].y + 2, Math.max(4, (o.small ? 8 : 12) - f[1].z * 0.12), o.small ? 3 : 4);
-  shade(frame, rig.x, rig.y + 2, o.small ? 15 : 26, o.small ? 5 : 9);
+  if (!o.noShade) shade(frame, rig.x, rig.y + 2, o.small ? 15 : 26, o.small ? 5 : 9);
   const items = solveRig(rig);
   for (const it of items) stamp(frame, (o.pic || partPicture)(it, o), it.x, it.y);
   return items;
@@ -117,6 +118,18 @@ if (mode === "golem") { // the Cliff golem: asleep, waking, walking, its fist, i
   still(GOLEM_RIG, "boulder"); still(GOLEM_RIG, "wake", { t: 0.5 }); still(GOLEM_RIG, "stand", { vx: 30, turn: 1 }, 1.05); still(GOLEM_RIG, "fist", { t: 0.6, target: T, turn: 1 }); still(GOLEM_RIG, "fist", { t: 0.95, target: T, turn: 1 }, 0.5);
   still(GOLEM_RIG, "throw", { t: 0.6, target: T, turn: 1 }); still(GOLEM_RIG, "stand", { vx: 40, turn: 1 }, 0.9, ["r"]); still(GOLEM_RIG, "drop", { t: 0.7 }, 0.8, ["l", "r"]); still(GOLEM_RIG, "fall"); still(CHIP_RIG, "stand", { vx: 40, turn: 1 }, 0.9);
   stamp(frames[6], armOnGround(), 30, 84);
+  save(frames, W, H);
+}
+if (mode === "alicanto") { // eating, hungry, running, dragging, each attack drawn back and let go, beaten
+  const W = 110, H = 110, frames = [];
+  const still = (pose, glow, o = {}, secs = 1) => {
+    const rig = newRig(ALICANTO_RIG, { x: 55, y: 88, pose: pose === "eat" ? "eat" : null, seed: 3 });
+    for (let s = 0; s < secs; s += DT) stepRig(rig, { x: 55 + (o.vx ? (s - secs) * o.vx : 0), y: 88, pose, t: o.t ?? 0, at: 0.8, ...o }, DT);
+    const fr = picture(W, H); if (pose === "eat") stamp(fr, goldLump(false), 55 + 22, 96);
+    paintRig(rig, fr, { pic: alicantoPicture, small: true, noShade: true, glow, turn: o.turn ?? 1 }); frames.push(fr);
+  };
+  still("eat", 3); still("stand", 0, { vx: 40 }); still("run", 0, { vx: 80 }); still("drag", 3); still("drag", 1, { vx: -14, turn: 0 });
+  still("dash", 0, { t: 0.5, dir: 1 }); still("dash", 0, { t: 0.9, dir: 1 }, 0.35); still("beat", 0, { t: 0.5 }); still("beat", 0, { t: 0.95 }, 0.4); still("spit", 2, { t: 0.95 }, 0.5);
   save(frames, W, H);
 }
 void limbFor; void disc;
