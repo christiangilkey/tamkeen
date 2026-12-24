@@ -307,6 +307,7 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
       a = AB.newArea({ area, team, cards, v2, ask, seed, level, run: run ? JSON.parse(JSON.stringify(run)) : null, sealed, roads, // (a copy: the saved run changes only at a Waystone)
         breakProps: feature("breakable_props"), target: feature("adventure_target"), finds: feature("adv_finds"), focus: feature("pve_focus"), cardMode: feature("adv_cards"),
         jump: feature("adv_jump"), roles: feature("adv_foe_roles"), high: feature("adv_high_ground"), floors: feature("adv_floors"),
+        moments: feature("adv_starts"), // (a first area's moment or two: advmoments.js)
         keep: feature("adv_progress") }); // (a chest left early keeps its answered cards for this visit: the owner, 2026-12-23)
       flag("enter", area);
       const inst = a.inst;

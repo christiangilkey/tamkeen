@@ -42,6 +42,7 @@ import * as HG from "./advheight.js";
 import * as FL from "./advfloors.js";
 import * as CN from "./advcanyon.js";
 import * as PT from "./advpits.js";
+import * as MO from "./advmoments.js";
 import * as A from "./adventure.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
@@ -128,7 +129,7 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   // (an area laid out by hand: Cíbola, advcanyon.js. Its map comes whole, with its own levels, insides and ways in.
@@ -189,6 +190,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.hasKey = typeof hasKey === "function" ? hasKey : null;
   if (laid) layCanyon(a, seed); // (its secrets, at the spots its layout gives them)
   if (a.floors && floorPlan) layFloors(a, floorPlan, seed); // (prototype adv_floors: stairs and drops, and some of the finds carried downstairs; after everything else has its spot)
+  if (moments) layMoments(a, seed); // (prototype adv_starts: a first area's moment or two, each over one of the satchels already placed; last, and with their own random numbers, so nothing else moves)
   a.hazard = HZ.newHazard ? HZ.newHazard(area, shared, rand) : null;
   a.calm = !!(info.hidden || info.clockStops || (info.guardian === null && area !== "willow")); // (a hidden place: no foes, the clock stopped, no guardian)
   a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || 3)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
@@ -376,6 +378,19 @@ function layCanyon(a, seed) {
   if (kd && kd.shown) {
     const door = api.addThing({ kind: "feather_door", x: kd.x, y: kd.y, keyId: kd.keyId, from: kd.from, door: "key" });
     prize(door, R.keyPrize);
+  }
+}
+/** A first area's moments (advmoments.js): each holds back one of the ordinary satchels already placed outdoors, and
+ * stands at its spot as a secret that is nothing until its time comes. The satchel shows when the player walks to the
+ * moment, or by itself when the moment ends or the guardian wakes: it is never lost and nothing is added. */
+function layMoments(a, seed) {
+  const api = areaApi(a), T = battlemap.TILE;
+  const foot = a.map.floors ? a.map.floors[0].rows * T : a.height; // (an area with floors: only what lies on the first)
+  const held = a.things.filter((t) => t.kind === "satchel" && !t.hidden && !t.in && !t.open && !t.free && t.y < foot);
+  for (const mo of MO.rollMoments(a.area, seed, held.length)) {
+    const s = held.splice(mo.pick % held.length, 1)[0];
+    const t = api.addThing({ kind: mo.id, x: s.x, y: s.y, from: mo.at, until: mo.at + mo.lasts, on: false, late: false, moment: true });
+    s.hidden = true; s.in = t.id;
   }
 }
 /** A door of a laid-out area opens: its posts go, and the way through is walkable (new lists, never a change in

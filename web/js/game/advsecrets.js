@@ -27,6 +27,7 @@
 // SECRET_LINES[kind] = {near, open, step?, wrong?}: the screen's hint lines, in English for t().
 import { AREA_FOES, FOES } from "./advfoes.js";
 import { tideState } from "./advhazards.js";
+import { MOMENT, MOMENT_IDS } from "./advmoments.js";
 
 export const SECRET_KINDS = {
   /** A bramble tunnel hiding a satchel: its Thornhogs beaten, the brambles wither and the satchel is there to open. */
@@ -118,6 +119,25 @@ const placed = (ctx) => ctx.s.chance === undefined || ctx.api.rand() < ctx.s.cha
 function portalRoad(a) {
   if (!a || typeof a.roadsFn !== "function") return true;
   try { return (a.roadsFn({ portal: "steps" }) || []).some((d) => d && d.portal); } catch { return false; }
+}
+/** A moment (advmoments.js): nothing until its time comes; then it is on (the player is told, as a chain's step is),
+ * and whoever walks to it finds what it holds. When its time runs out, or the guardian has woken, what it holds is
+ * simply left there: it opens by itself, so the satchel it held back is never lost. */
+function moment() {
+  return {
+    near: (ctx) => !!ctx.t.on,
+    tick(ctx) {
+      const t = ctx.t, api = ctx.api;
+      if (!t || t.open) return;
+      const fight = !!(ctx.a && ctx.a.phase && ctx.a.phase !== "explore");
+      if (!t.on && (api.time >= t.from || fight)) {
+        t.on = true;
+        if (!fight) api.event({ kind: "secret-step", what: t.kind, thing: t.id, moment: true, x: t.x, y: t.y });
+      }
+      if (t.on && (api.time >= t.until || fight)) t.late = true;
+    },
+    touch: (ctx) => !!ctx.t.on && (!!ctx.t.late || close(ctx.api, ctx.t, MOMENT.reach)),
+  };
 }
 function chain(kind, { n = 3, ordered = false, mark = "cairn", spread = [70, 150], site = null } = {}) {
   return {
@@ -405,6 +425,8 @@ function AREA_SECRETS() {
       near: () => true,
       touch: (ctx) => close(ctx.api, ctx.t, 22) && !!ctx.api.hasKey && ctx.api.hasKey(ctx.t.keyId, ctx.t.from),
     },
+    // a first area's moments (advmoments.js; placed by advbattle.js layMoments over one of the area's own satchels)
+    ...Object.fromEntries(MOMENT_IDS.map((id) => [id, moment()])),
     // the real-card puzzles: four word stones round a satchel; four lanterns spread over the deep places
     word_stones: lights("word_stones", "stone", { n: 4 }),
     lantern_chain: lights("lantern_chain", "lantern", { n: 4, ring: false, prizeKind: "big" }),
@@ -442,4 +464,13 @@ export const SECRET_LINES = {
   seals: { near: "Four seal stones, and a slab carved with their order. Touch them in that order.", step: "The seal stone lights.", wrong: "That stone isn't next. Look at the slab and try another.", open: "All four seals are lit. Stone grinds, and the vault's door stands open." },
   camp: { near: "A cold camp, long left. Someone came looking for this place.", open: "Under the blanket: a satchel, and a map with the temple marked on it." },
   feather_door: { near: "A door with a hollow in it, the shape of a feather. Something belongs there.", open: "The gold feather fits the hollow. The door swings in." },
+  // the first areas' moments (advmoments.js): `step` when one begins, `near` beside it, `open` when its satchel shows
+  gull_circle: { step: "Gulls have started circling over one spot on the shore.", near: "The gulls wheel right overhead.", open: "The gulls scatter. They were circling a satchel." },
+  shore_lamp: { step: "Someone has lit a lamp along the shore.", near: "The lamp burns steady. Something lies under it.", open: "By the lamp: a satchel, left for whoever came." },
+  petal_ring: { step: "Petals are falling in a ring somewhere in the garden.", near: "Petals drift down all round this spot.", open: "In the middle of the ring of petals: a satchel." },
+  frog_song: { step: "Frogs have started singing somewhere in the garden.", near: "The frogs are loud here.", open: "The frogs go quiet. They were sitting round a satchel." },
+  pass_lamp: { step: "A lamp has lit on the pass: a traveller's sign.", near: "The lamp swings in the wind. Something lies under it.", open: "Under the lamp: a satchel, left for the next one through." },
+  snow_stir: { step: "Something is stirring under the snow on the pass.", near: "The snow shifts here.", open: "The snow falls away from a buried satchel." },
+  gold_light: { step: "Gold flashes on the temple's roof. Its light falls somewhere in the canyon.", near: "The ground is bright with gold light here.", open: "Where the gold light fell: a satchel." },
+  bird_shadow: { step: "A great bird's shadow circles over one spot in the canyon.", near: "The shadow passes right over you.", open: "The shadow slides away. A satchel lies where it circled." },
 };

@@ -122,7 +122,7 @@ function answerSeal(a, clock, events) {
 }
 
 /** The switches an area starts with: this sim's flags alone, or with --real everything released and the flags on top. */
-const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS }, NO_ROLES ? ["roles"] : []);
+const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, moments: STARTS && !bool("--no-moments") }, NO_ROLES ? ["roles"] : []);
 oldRulesNote(REAL);
 
 /** One area played (the run's own area, its own seed); the run moves on as the game's does (adventure.js areaDone). */

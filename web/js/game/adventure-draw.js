@@ -785,6 +785,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     for (const t of adv.things) {
       if (t.kind === "waystone") out.push({ x: t.x, y: t.y, c: t.awake ? R64.tealPale : R64.tealHi });
       else if (adv.map >= 1 && chestSeen(t) && !t.open && !t.hidden) out.push({ x: t.x, y: t.y, c: R64.gold }); // (a satchel or any chest; a cloaked one once found)
+      else if (t.moment && t.on && !t.open) out.push({ x: t.x, y: t.y, c: Math.floor(Date.now() / 400) % 2 ? R64.gold : "#ffffff" }); // (a moment going on, advmoments.js: a blinking dot, so the player knows where)
     }
     for (const f of adv.foes) if (!f.leaving && (f.boss || f.engaged || adv.map >= 2)) out.push({ x: f.x, y: f.y, c: f.boss ? R64.red : "#ff5a5a" });
     if (adv.floors) for (const l of adv.floors.links) { // (prototype adv_floors: the ways to the other floor; a drop only where it starts)
