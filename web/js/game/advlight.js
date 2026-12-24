@@ -32,7 +32,9 @@ export function lookOf(area, seed = 0, loop = 0, { first = false } = {}) {
   if (!row) return null;
   const v = pickVariant(area, seed, loop) || {};
   const light = v.light || row.light || "day", weather = v.weather || row.weather || "none";
-  return { id: v.id || null, light: first && !INDOOR[light] ? "day" : light, weather };
+  const look = { id: v.id || null, light: first && !INDOOR[light] ? "day" : light, weather };
+  if (v.glow >= 0 && look.light === "warm") look.glow = v.glow; // (a warm look's orange glow, as a share of the usual: the battle screen's)
+  return look;
 }
 
 /** The sky over an area in that look, as lighting.js battleSky gives it: { indoor, hour, rain, ambient? }. `inside`:

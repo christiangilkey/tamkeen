@@ -11,6 +11,8 @@ import * as AR from "../../web/js/game/advareas.js";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as HG from "../../web/js/game/advheight.js";
 import * as battlemap from "../../web/js/game/battlemap.js";
+import * as LT from "../../web/js/game/advlight.js";
+import * as FO from "../../web/js/game/advfoes.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 import { HIT_UP } from "../../web/js/game/crowdbattle.js";
@@ -105,6 +107,47 @@ test("the valley's six grounds are drawn as themselves: paler patches over the e
   for (const id of DRAWN) assert.doesNotMatch(wash, new RegExp(`${id}:`), `no wash over ${id}`);
   for (const id of ["court_flags", "temple_floor", "red_cave_floor"]) { assert.match(wash, new RegExp(`${id}:`), `${id} keeps its wash until it is drawn`); assert.ok(!AR.GROUND[id].drawn); }
   assert.doesNotMatch(draw, /function patch\(|g0 === "slickrock"|g0 === "red_earth"/, "no code-drawn patches on the earth or the rock");
+});
+
+test("on Cíbola's red ground attacks, letters and red foes stay readable: white edges, pale rims, less of the dusk's glow", () => {
+  // the area's row says its ground is red, and only this area's; the view carries it, with rims by day and dusk only
+  assert.equal(AR.AREAS.wells.redGround, true);
+  for (const [id, a] of Object.entries(AR.AREAS)) if (id !== "wells") assert.equal(a.redGround, undefined, `${id}: no red ground`);
+  const { a } = quiet(3);
+  a.map.light = "warm"; assert.deepEqual(AB.view(a).adv.redGround, { rims: true });
+  a.map.light = "night"; assert.deepEqual(AB.view(a).adv.redGround, { rims: false }, "at night each has its own small light: no rim");
+  const rand = rng(5), shore = AB.newArea({ area: "shore", team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed: 5, auto: true, v2: true, cardMode: true, roles: true });
+  assert.equal(AB.view(shore).adv.redGround, undefined, "another area: as ever");
+  // the dusk look: about a third of a warm look's orange glow, here only; the look and the map both carry it
+  const golden = AR.AREAS.wells.variants.find((v) => v.id === "golden");
+  assert.ok(golden.light === "warm" && golden.glow > 0.1 && golden.glow < 0.6, `glow ${golden.glow}`);
+  for (const [id, row] of Object.entries(AR.AREAS)) for (const v of row.variants || []) if (!(id === "wells" && v.id === "golden")) assert.equal(v.glow, undefined, `${id}/${v.id}: the usual glow`);
+  assert.equal(CN.makeCanyon(3, battlemap, golden).glow, golden.glow);
+  assert.equal(CN.makeCanyon(3, battlemap, AR.AREAS.wells.variants[0]).glow, undefined);
+  assert.deepEqual(LT.lookOf("wells", 1, 0), { id: "golden", light: "warm", weather: "dust", glow: golden.glow });
+  assert.deepEqual(LT.lookOf("wells", 1, 0, { first: true }), { id: "golden", light: "day", weather: "dust" }, "a first run's first area is by day: no glow to scale");
+  assert.equal(LT.lookOf("ember", 0, 0).glow, undefined, "the volcano keeps all of its glow");
+  // the battle screen: the glow by the look's share (else the map's, else all of it), and the marks' thin edge white
+  // on red ground, red everywhere else (the owner's decision 84 A stands)
+  const ui = readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
+  assert.match(ui, /const warmAt = \(share\) => \(share >= 0 && share < 1 \? `rgba\(255, 110, 40, \$\{\(0\.08 \* share\)\.toFixed\(3\)\}\)` : LIGHT\.warm\);/);
+  assert.match(ui, /const warmGlow = \(\) => warmAt\(LOOK \? LOOK\.glow : map && map\.glow\);/);
+  assert.equal(ui.split("ctx.fillStyle = warmGlow();").length - 1 + (ui.split('LOOK.light === "warm" ? warmGlow()').length - 1), 2, "both the lit and the plain way of drawing use it");
+  assert.match(ui, /ctx\.strokeStyle = `rgba\(\$\{v\.adv && v\.adv\.redGround \? "255, 255, 255" : "229, 72, 77"\}, \$\{Math\.min\(1, a \* 2\.4\)\}\)`;/);
+  assert.match(ui, /ctx\.strokeStyle = `rgba\(143, 211, 255, /, "the low marks' blue dashes stay");
+  // Adventure's own drawing: an orb's arming ring white on red ground; a pale rim on loose letters and on red and
+  // orange foes, by the view's `rims`
+  const dr = readFileSync(new URL("../../web/js/game/adventure-draw.js", import.meta.url), "utf8");
+  assert.match(dr, /const arming = adv\.redGround \? "rgba\(255, 255, 255, 0\.9\)" : rgba\(R64\.red, 0\.8\);/);
+  assert.equal(dr.split("ctx.strokeStyle = arming;").length - 1, 2);
+  assert.match(dr, /rimsOn = !!\(adv\.redGround && adv\.redGround\.rims\);/);
+  assert.match(dr, /const rim = rimsOn && !f\.leaving && warm\(f\.kind\) \? rimmed\(art\) : null;/);
+  assert.match(dr, /const rim = art && rimsOn \? rimmed\(art\) : null;/);
+  // which foes count as red or orange: by their row's own colour (the wax family and the lampshell; never the thornhog)
+  const hue = (hex) => { const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
+    const h = !d ? -1 : (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; return h >= 0 && (h <= 30 || h >= 340) && d / mx >= 0.5 && mx >= 0.5; };
+  const here = Object.keys(FO.FOES).filter((k) => FO.FOES[k].family === "making" || FO.BORROWED.wells.includes(k));
+  assert.deepEqual(here.filter((k) => FO.FOES[k].look && hue(FO.FOES[k].look.fill)).sort(), ["lampshell", "wax_drip", "wax_seal", "wax_seal_small"]);
 });
 
 test("red rock and valleys: more than a field with props, mirrored on some runs, never the same scenery twice", () => {

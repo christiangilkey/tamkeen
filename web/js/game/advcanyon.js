@@ -433,6 +433,7 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   map.variant = (variant && variant.id) || null;
   map.light = (variant && variant.light) || "day";
   map.weather = (variant && variant.weather) || "none";
+  if (variant && variant.glow >= 0) map.glow = variant.glow; // (a warm look's orange glow as a share of the usual, for the battle screen when the area's look is not asked: adv_light off)
   map.bossSpot = px(X(PLAN.boss.x), PLAN.boss.y);
   map.minibossSpot = { x: X(INSIDE.roost.nest.x) * T + T / 2, y: (Y2 + INSIDE.roost.nest.y + 0.5) * T };
   map.keyDoor = keyDoor;

@@ -74,7 +74,8 @@ test("the look is the one the map was dressed in, for every area and loop; a bui
     const a = AR.AREAS[id];
     for (const loop of [0, 1]) for (let seed = 1; seed <= 12; seed++) {
       const v = AR.pickVariant(id, seed, loop), look = LT.lookOf(id, seed, loop);
-      assert.deepEqual(look, { id: v.id, light: v.light, weather: v.weather }, `${id} seed ${seed} loop ${loop}`);
+      // (a warm look may keep only a share of its orange glow: Cíbola's dusk, advareas `glow`)
+      assert.deepEqual(look, { id: v.id, light: v.light, weather: v.weather, ...(v.glow >= 0 && v.light === "warm" ? { glow: v.glow } : {}) }, `${id} seed ${seed} loop ${loop}`);
       if (!a.built && seed <= 2) {
         const m = AR.dressMap(battlemap.generateMap(seed, { theme: a.theme, cols: a.cols, rows: a.rows }), id, AR.seeded(seed), battlemap, v);
         assert.deepEqual([m.light, m.weather, m.variant], [look.light, look.weather, look.id], `${id}: the map's own`);
