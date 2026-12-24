@@ -1,7 +1,7 @@
 # Laurin (rock_golem), design B: the hidden king. Standing frame (v2), cell 57x57, ground row 56. Hand-typed, run-length:
 # each line: y x tokens; a token is a letter and an optional repeat count; later lines draw over earlier ones.
 SIZE 57 57
-O=#2e222f D=#0b5e65 d=#0b8a8f c=#0eaf9b C=#30e1b9 m=#8ff8e2 w=#ffffff
+k=#6e2727 O=#2e222f D=#0b5e65 d=#0b8a8f c=#0eaf9b C=#30e1b9 m=#8ff8e2 w=#ffffff
 S=#3e3546 s=#45293f g=#694f62 y=#fbff86 u=#f9c22b
 U=#f79617 Y=#f9c22b h=#fbff86 n=#cd683d r=#e83b3b R=#ae2334
 E=#e83b3b e=#ae2334 p=#f04f78 G=#239063 L=#1ebc73
@@ -300,3 +300,111 @@ a=#9babb2 b=#7f708a v=#625565 z=#c7dcd0
 34 44 O v S b S b S O
 35 44 O v S v S v S O
 36 45 O6
+# ---- v3 (main chat's notes): a real rose, crystal facets, shard hem, a third back crystal, stone chips ----
+# the right shoulder behind the old rose, retyped with hard crystal facets (capelet points kept at 49/27, 47-48/28, 45-46/29)
+20 46 d D D C O .
+21 47 D d C C O . .
+22 46 D d C m C D O . .
+23 46 D D d C C C O .
+24 45 D d D D d C C O .
+25 45 D D C C c d C O .
+26 45 D d C c C d C O .
+27 45 D d C C O c C O . .
+28 45 d C O O D C C O .
+29 44 C O O D D c C C O
+30 44 O D D d D c C C O
+31 51 O .
+# the rose: an uneven head of overlapping petals, a dark curl, one petal folding out, sepal, bending stem, a leaf
+19 50 O O O
+20 49 O p p E O
+21 48 O p E k E p O
+22 48 O E e k e E O
+23 47 O p E e E e O
+24 48 O O e e O
+25 49 O G L G O
+26 51 L O L O
+27 51 L G O
+28 50 L
+29 50 L
+30 49 L
+# crystal facets down three folds: a hard D edge, a lit plane above it, a darker plane below
+33 @21 D
+34 @20 D
+35 @19 D
+36 @18 D
+33 @20 C
+34 @19 C
+35 @18 C
+34 @21 d
+35 @20,21 d
+36 @19,20 d
+39 @28 D
+40 @27 D
+41 @26 D
+42 @25 D
+43 @24 D
+44 @23 D
+38 @28 w
+39 @27 m
+40 @26 C
+41 @25 C
+42 @24 C
+43 @23 C
+40 @28 d
+41 @27,28 d
+42 @26,27 d
+43 @25,26 d
+31 @37 D
+32 @36 D
+33 @35 D
+34 @34 D
+35 @33 D
+31 @36 C
+32 @35 C
+33 @34 m
+34 @33 C
+32 @37 d
+33 @36,37 d
+34 @35,36 d
+41 @44 D
+42 @43 D
+43 @42 D
+44 @41 D
+41 @43 c
+42 @42 c
+43 @41 C
+# broken crystal shards hanging from the hem in front of the boots
+51 36 O C d O
+52 37 O D O
+53 38 O
+51 42 c d
+52 42 O D O
+53 43 O
+# a third crystal on the back, leaning out low behind the shoulder
+20 12 O
+21 11 O m O
+22 11 O m C O
+23 11 O m C d O
+24 12 O C d D O
+25 13 O C d D
+26 14 O D
+# chips of dark grey stone at the collar and the cuff
+20 30 b v
+21 31 S
+20 37 a b
+21 38 v
+31 42 v
+33 41 b
+34 41 v S
+# the third back crystal made chunkier, growing straight out of the cloak (coloured inner line where it joins)
+22 11 O m C c d O
+23 11 O m C c d D O
+24 12 O C c d D D D
+25 13 O C d D D
+26 14 O D
+# one more shard over the left boot
+51 26 C d
+52 26 O D O
+53 27 O
+21 13 O O O
+26 14 O O
