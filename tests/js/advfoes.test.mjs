@@ -41,7 +41,7 @@ test("all 35 foes: 6 makings and 29 locals, each with its plain hit, its signatu
     if (f.part && f.moves.length === 0) continue; // (a banner, a jar: things to break)
     assert.ok(f.moves.length >= 2, `${k} has a plain hit and a signature`);
     for (const id of f.moves) assert.ok(F.foeMove(id), `${k}: ${id}`);
-    if (f.family === "local") assert.ok(AREAS.includes(f.area), `${k} area`);
+    if (f.family === "local" && !f.fresh) assert.ok(AREAS.includes(f.area), `${k} area`); // (`fresh`: the second set, whose areas are advfoes2.js NATIVES)
   }
   for (const area of AREAS) {
     const locals = F.COMMON_FOES.filter((k) => F.FOES[k].area === area);

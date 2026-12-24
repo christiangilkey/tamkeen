@@ -51,6 +51,9 @@ import * as CB from "./advcombat.js";
 import * as CO from "./advcombo.js";
 import * as MU from "./advmoveup.js";
 import * as A from "./adventure.js";
+import * as F2 from "./advfoes2.js";
+import * as BM from "./advboss-moves.js";
+import * as MB from "./advminiboss.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
 export const MAX_FOES = 8;         // foes on the map at once (phones: the plan, 6.2)
@@ -111,8 +114,10 @@ export const BIG = 1e6;            // the stand-in's health: it never faints; th
 const MAX_ZONES = 40;
 export const AREA_IDS = Object.keys(AREAS);
 export const areaName = (id) => (AREAS[id] || AREAS.willow).name;
-/** The guardian's GUARDIANS row for an area: by the area's id, or by the boss its advareas row names. */
-export function guardianKey(id) {
+/** The guardian's GUARDIANS row for an area: by the area's id, or by the boss its advareas row names. `fresh`: with the
+ * new bosses (prototype adv_bosses_new), an area's own new one first. */
+export function guardianKey(id, fresh = false) {
+  if (fresh && BM.BOSS_OF[id]) return BM.BOSS_OF[id];
   if (GUARDIANS[id]) return id;
   const want = AREAS[id] && AREAS[id].guardian;
   if (want && GUARDIANS[want]) return want;
@@ -138,7 +143,8 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
   level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null, moments = false,
   big = false, secrets2 = false, shops = false, minis = false,
-  finish = false, combos = false, moveUps = false } = {}) {
+  finish = false, combos = false, moveUps = false,
+  foesNew = false, bossesNew = false, minibosses = false } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
   // (an area laid out by hand: Cíbola, advcanyon.js. Its map comes whole, with its own levels, insides and ways in.
@@ -179,6 +185,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     shell: null, hazard: null, ist: IT.newItemState(), later: [], patches: [], until: { slow: 0, unseen: 0, reveal: 0, clock: 0 }, clockK: 1,
     freeHeavy: false, cardMode: !!cardMode, stats: [], h: 0, hintAt: inst.nextHint, base: inst.mine.map((f) => ({ atk: f.atk, def: f.def, max: f.max, spd: f.spd })), auto,
   };
+  a.foesNew = !!foesNew; a.bossesNew = !!bossesNew; a.minibosses = !!minibosses; // (prototypes adv_foes_new, adv_bosses_new: advfoes2.js, advboss-moves.js; set before any foe is placed)
   a.roles = !!roles; // (prototype adv_foe_roles: far attackers and close-up attackers, advfoes.js ROLE_TUNE; set before any foe is placed)
   a.farAt = -99;
   a.finish = !!finish && !!cardMode; // (prototype adv_finishers: attacks cost no card, a worn-down foe's finishing move does; advcombat.js)
@@ -212,10 +219,12 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   if (a.floors && floorPlan) layFloors(a, floorPlan, seed); // (prototype adv_floors: stairs and drops, and some of the finds carried downstairs; after everything else has its spot)
   if (moments) layMoments(a, seed); // (prototype adv_starts: a first area's moment or two, each over one of the satchels already placed; last, and with their own random numbers, so nothing else moves)
   a.hazard = HZ.newHazard ? HZ.newHazard(area, shared, rand) : null;
+  if (a.bossesNew) BM.placeSleeper(a, GUARDIANS[guardianKey(area, true)], (x, y) => ground.canStand(shared, x, y, walker("stone"))); // (a boss that sleeps is there from the start)
   a.calm = !!(info.hidden || info.clockStops || (info.guardian === null && area !== "willow")); // (a hidden place: no foes, the clock stopped, no guardian)
   a.pace = (info.pace > 0 ? info.pace : 1) * (a.finish ? CB.FIN.spawn : 1); // (prototype adv_finishers: foes come faster, each one is a card) (how fast the foe director earns its points here: 1 everywhere but where an area's row says otherwise)
   a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || 3)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
+  if (a.minibosses && !a.calm) MB.placeMini(a, me(a), { stand: (x, y) => ground.canStand(shared, x, y, walker("grove")), spot: () => spotAt(a, null, { min: 260 }), spawn: (kind, at) => spawn(a, kind, true, at) }); // (over and above the first foes)
   if (a.floors && a.floors.anchor && !a.calm) for (let i = 0; i < floorPlan.foes; i++) { const at = lowSpot(a, 150); if (at) spawn(a, pickFoe(a, true), true, at); } // (floor 2's own first foes, beside floor 1's)
 
   if (a.run.relic) IT.takeRelic(a.ist, a.run.relic, 0);
@@ -816,7 +825,8 @@ function hazardTick(a, h, events) {
 /** The foe director's next pick: the area's locals, and the Collector's makings more often as the fog thickens. */
 function pickFoe(a, first = false) {
   if (a.foePool) return a.foePool[Math.floor(a.rand() * a.foePool.length)];
-  const pool = AREA_FOES[a.area] || AREA_FOES.willow;
+  const pool = AREA_FOES[a.area] || AREA_FOES.willow, own = a.foesNew ? F2.nativesOf(a.area) : null; // (prototype adv_foes_new: the area's own new foes)
+  if (own && a.rand() < own.share) return own.kinds[Math.floor(a.rand() * own.kinds.length)];
   const list = a.rand() < (first ? 0.2 : makingShare(fog(a))) ? pool.makings : pool.locals;
   return list[Math.floor(a.rand() * list.length)];
 }
@@ -825,6 +835,7 @@ function spawn(a, kind, start = false, place = null, elite = null) {
   if (!info) return null;
   let at = place || (start ? spotAt(a, null, { min: 300, type: info.element }) : outOfView(a, info.element));
   if (!at) return null;
+  if (info.byWall && !place) at = F2.wallSpot(at, (x, y) => a.ground.canStand(a.map, x, y, walker(info.element))) || at; // (it sleeps at a cliff's foot)
   let perch = null;
   if (a.high && !place && !info.rooted && farKind(kind) && a.rand() < LEDGE_SHARE) { // (prototype adv_high_ground: a far attacker likes a hill's edge to stand on)
     const m = me(a);
@@ -970,7 +981,10 @@ function foeThink(a, f, h, events) {
     if (!FOES[f.kind] || FOES[f.kind].family !== "making") walkTo(a, f, { x: f.x + (f.x - m.x), y: f.y + (f.y - m.y) }, h, 1.2);
     return;
   }
-  if (f.worn && CB.wornTick(a, f, statsOf(f), events)) return; // (prototype adv_finishers: worn down, it does nothing)
+  if (f.worn && CB.wornTick(a, f, statsOf(f), events)) { // (prototype adv_finishers: worn down, it does nothing)
+    if ((statsOf(f) || {}).wornTick) FM.TICK[statsOf(f).tick](foeCtx(a, f), h); // (but El Testigo goes down on the limb that gave way: advboss-moves.js)
+    return;
+  }
   const tick = hookOf(f, "TICK", "tick"); // (every moment, chasing or not: sleep, auras; true = it does nothing else now)
   if (tick && tick(foeCtx(a, f), h) === true) return;
   if (f.hidden) return; // (hidden: burrowed, asleep as a statue; its own tick brings it back)
@@ -1363,6 +1377,7 @@ export function hurtFoe(a, f, dmg, events, extra = {}) {
 function beaten(a, f, events) {
   f.leave = 1e-6;
   f.act = null;
+  if (f.show && f.guardian) BM.restSleeper(a, f); // (the Stone witness: a pillar again)
   a.zones = a.zones.filter((z) => z.foe !== f.id || z.landed);
   const info = statsOf(f);
   const making = FOES[f.kind] && FOES[f.kind].family === "making";
@@ -1463,7 +1478,7 @@ export function walkOn(a) {
  * player hasn't walked off; else the one already engaged while it stays near, else the nearest within ENGAGE. */
 function engage(a) {
   const m = me(a);
-  const alive = a.foes.filter((f) => !f.leave && !f.hidden);
+  const alive = a.foes.filter((f) => !f.leave && !f.hidden && !f.rising); // (`rising`: a boss still getting up, advboss-moves.js: no card is spent on it yet)
   const mine = a.picked != null ? alive.find((f) => f.id === a.picked) : null;
   if (mine && m && dist(mine, m) < PICK_KEEP) { a.engaged = mine.id; return mine; }
   a.picked = null;
@@ -1656,7 +1671,7 @@ function foeCtx(a, f, extra = {}) {
     get hazard() { return a.hazard; },
     hz: HZ,
   };
-  return { a, f, info: statsOf(f), me: m, d: m ? dist(f, m) : 1e9, api, ...extra };
+  return { a, f, info: statsOf(f), fog: fog(a), me: m, d: m ? dist(f, m) : 1e9, api, ...extra };
 }
 /** The safe helpers for advsecrets.js (secrets and hazards). */
 function areaApi(a) {
@@ -1940,7 +1955,7 @@ export const cardCancel = (a) => LB.cardCancel(a.inst);
  * pictures before the arena shows (adventure-draw.js). */
 export function foeKinds(a) {
   const pool = a.foePool || [...(AREA_FOES[a.area] || AREA_FOES.willow).makings, ...(AREA_FOES[a.area] || AREA_FOES.willow).locals];
-  return [...new Set([...pool, ...a.foes.map((f) => f.kind)])].filter((k) => FOES[k]);
+  return [...new Set([...pool, ...a.foes.map((f) => f.kind)])].filter((k) => FOES[k] && !FOES[k].rig); // (one built from parts has no strips to ask for)
 }
 export function nearThing(a) {
   const m = me(a);
@@ -1978,7 +1993,7 @@ export function nearThing(a) {
     // what it asks now is the rest, never fewer than one. `of`: its whole price, `kept`: the cards already in it)
     const kept = a.keepCards ? Math.min(price.cards - 1, Math.max(0, Math.floor(best.kept) || 0)) : 0, cards = price.cards - kept;
     if (IT.seesInside(a.run.items) && !best.holds && !CH.isOffer(best) && !CH.lights(best) && !CH.givesLetters(best)) best.holds = CH.roll(best, a.rand, a.run.items); // (the Fog lantern sees inside)
-    return { thing: best.id, kind: best.kind, letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null,
+    return { thing: best.id, kind: best.kind, ...(best.look ? { look: best.look } : {}), letters, cards, can: a.run.letters >= letters, why: a.run.letters >= letters ? null : "letters", holds: best.holds || null, cart: best.cart || null,
              ...(kept ? { kept, of: price.cards } : {}) };
   }
   return { thing: best.id, kind: "waystone", letters: 0, cards: best.need - best.got, can: true, why: null };
@@ -2132,12 +2147,12 @@ export function closeOffer(a) {
 export const GUARD_HP_FOG = 0.5;
 function wakeGuardian(a, t) {
   if (a.calm) { const ev = []; a.phase = "cleared"; end(a, true, ev); return ev; } // (a hidden place: its Waystone opens the road on)
-  const gid = guardianKey(a.area);
-  const g = GUARDIANS[gid];
+  const gid = guardianKey(a.area, a.bossesNew);
+  const g = GUARDIANS[gid], up = g.asleep ? BM.wakeSleeper(a) : null; // (its statue gets up where it stands)
   const base = a.cardMode ? CARD_TUNE[COUNTER.mode] || CARD_TUNE.warning : { guardHp: 1, guardAtk: 1 }; // (prototype adv_cards)
   const tune = a.finish ? { guardHp: base.guardHp * CB.FIN.guardHp, guardAtk: base.guardAtk * CB.FIN.guardAtk } : base;
   const k = A.foeScale(fog(a)) * tune.guardAtk, kHp = (1 + (A.foeScale(fog(a)) - 1) * GUARD_HP_FOG) * tune.guardHp; // (its health grows with the Haze more slowly than its hits: a solo fight stays 1-2 minutes)
-  const at = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, t.x + 60, t.y - 30, walker(g.element), { from: { x: t.x, y: t.y } }) : null;
+  const at = up || (a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, t.x + 60, t.y - 30, walker(g.element), { from: { x: t.x, y: t.y } }) : null);
   const f = {
     id: ++a.seq, kind: g.boss, guardian: gid, boss: g.boss, x: at ? at.x : t.x, y: at ? at.y : t.y - 40, home: { x: t.x, y: t.y }, max: Math.round(g.hp * kHp), hp: Math.round(g.hp * kHp),
     atk: g.atk * k, def: g.def, type: g.element, state: "chase", path: null, replan: 0, nextAt: a.inst.time + 2.5, act: null, face: -1, hurt: 0, dizzy: 0, leave: 0, burn: null,
@@ -2385,6 +2400,7 @@ function foeView(a, f) {
            level: f.level, elite: f.elite || null, tint: f.elite && FM.ELITES[f.elite] && FM.ELITES[f.elite].look ? FM.ELITES[f.elite].look.tint || null : null,
            hidden: !!f.hidden, mark: f.mark || null, pose: f.pose || null, engaged: f.id === a.engaged, fly: !!f.fly, dizzy: f.dizzy > 0, ...(f.dazed ? { dazed: true } : {}), confused: ST.confusedNow(f, a.inst.time), burning: !!f.burn, hurt: f.hurt > 0, leaving: f.leave > 0, hurtT: f.hurt > 0 ? clamp(1 - f.hurt / HURT_S, 0, 1) : 0,
            leaveT: f.leave > 0 ? clamp(f.leave / LEAVE_S, 0, 1) : 0, making: !!(FOES[f.kind] && FOES[f.kind].family === "making"),
+           ...(f.show ? { show: f.show, tall: info.tall || 0 } : {}), // (one built from parts: what its joints are doing, advboss-draw.js)
            moving: !f.act && !f.leave && f.state === "chase", act: f.act ? { kind: f.act.kind, t: clamp(f.act.t / f.act.dur, 0, 1), warnEnd: f.act.warn ? f.act.warn / f.act.dur : 0.8, move: f.act.move } : null };
 }
 export function view(a) {

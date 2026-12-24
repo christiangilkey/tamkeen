@@ -15,6 +15,8 @@
 //
 // --break plays with the prototype breakable_props on. --right 0.8 sets the share of cards answered right (95% unless given).
 //
+// --foes2, --bosses2: the new foes and the new bosses on (prototypes adv_foes_new, adv_bosses_new).
+//
 // --real: THE RULES EVERYONE PLAYS (every released switch, read from web/js/prototype.js by real-rules.mjs: today the
 // rebalanced moves and the card fights among them). Without it this sim plays the old rules it was first written for
 // (and --cards alone adds only the card fights), and says so, so that older results can be made again. Tune nothing
@@ -45,7 +47,8 @@ const CARDS = (() => { const i = args.indexOf("--cards"); if (i < 0) return fals
 const COUNTER = (() => { const i = args.indexOf("--counter"); return i >= 0 ? args.splice(i, 2)[1] : "warning"; })(); // (adv_cards: "warning" or "sure", AB.COUNTER)
 AB.COUNTER.mode = COUNTER;
 const REAL = (() => { const i = args.indexOf("--real"); if (i < 0) return false; args.splice(i, 1); return true; })(); // (the rules everyone plays: real-rules.mjs)
-const RULES = startRules(REAL, { breakProps: BREAK, cardMode: CARDS }), RULES_RUN = startRules(REAL, { cardMode: CARDS }); // (the whole runs never had --break)
+const NEW = { foesNew: (() => { const i = args.indexOf("--foes2"); if (i >= 0) args.splice(i, 1); return i >= 0; })(), bossesNew: (() => { const i = args.indexOf("--bosses2"); if (i >= 0) args.splice(i, 1); return i >= 0; })() }; // (prototypes adv_foes_new, adv_bosses_new)
+const RULES = startRules(REAL, { breakProps: BREAK, cardMode: CARDS, ...NEW }), RULES_RUN = startRules(REAL, { cardMode: CARDS, ...NEW }); // (the whole runs never had --break)
 oldRulesNote(REAL);
 if (REAL) console.log(`Rules: as everyone plays (${rulesLine(RULES)})`);
 const ONLY = (() => { const i = args.indexOf("--only"); return i >= 0 ? args.splice(i, 2)[1].split(",") : null; })(); // (areas and guardians: only these areas)
@@ -57,7 +60,8 @@ const pct = (x) => `${(x * 100).toFixed(0)}%`;
 const POOLS = JSON.parse(JSON.stringify(AREA_FOES));
 
 /** An area as a run reaches it: its tier's areas cleared before it, about 5 minutes of fog clock each, and the items. */
-const TIER = { shore: 0, willow: 0, ember: 1, storm: 1, grotto: 2, mistmere: 2, dungeon: 3, fort: 3, mines: 3, archive: 4 };
+if (ONLY) for (const x of ONLY) if (!ORDER.includes(x)) ORDER.push(x); // (a starting area outside the first ten, named by --only: wells, pass)
+const TIER = { wells: 0, pass: 0, shore: 0, willow: 0, ember: 1, storm: 1, grotto: 2, mistmere: 2, dungeon: 3, fort: 3, mines: 3, archive: 4 };
 const fogAt = (t) => A.fogOf(5 * t, 1, t);
 function newRun(seed, area, cleared, extra = 0) { // (`extra`: minutes already spent in this area)
   const rand = rng(seed);
@@ -155,7 +159,7 @@ function guardians() {
       runs.push(r);
     }
     const won = runs.filter((r) => r.won);
-    console.log(JSON.stringify({ area, guardian: GUARDIANS[area] ? GUARDIANS[area].name : "?", fog: A.fogOf(5 * cleared + 5 + LATE, 1, cleared).toFixed(2), level: A.foeLevel(A.fogOf(5 * cleared + 5 + LATE, 1, cleared)), beaten: pct(won.length / RUNS),
+    console.log(JSON.stringify({ area, guardian: (GUARDIANS[AB.guardianKey(area, NEW.bossesNew)] || {}).name, fog: A.fogOf(5 * cleared + 5 + LATE, 1, cleared).toFixed(2), level: A.foeLevel(A.fogOf(5 * cleared + 5 + LATE, 1, cleared)), beaten: pct(won.length / RUNS),
       "hits to beat": won.length ? (sum(won, "ghits") / won.length).toFixed(1) : "-", "cards": won.length ? (sum(won, "cards") / won.length).toFixed(1) : "-", "time (s)": won.length ? (sum(won, "time") / won.length).toFixed(0) : "-", "health left": won.length ? pct(sum(won, "left") / won.length) : "-",
       "health lost a minute": pct(sum(runs, "dmg") / Math.max(1e-9, sum(runs, "time") / 60)), "fight (s), all": (sum(runs, "time") / RUNS).toFixed(0) }));
   }

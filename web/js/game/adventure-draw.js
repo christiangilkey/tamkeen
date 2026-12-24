@@ -25,6 +25,7 @@ import { iconOf } from "./advitems.js";
 import * as WDRAW from "./advworld-draw.js";
 import { COATS } from "./advcombo.js"; // (prototype adv_combos)
 import { calm as stillOn } from "./daylight-ui.js"; // (less movement asked for on this device)
+import { rigDrawer } from "./advboss-draw.js";
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
@@ -66,7 +67,8 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   const hz = () => hazards || (hazards = hazardDrawer({ ctx, want })); // load while the run goes on and never hold the arena back)
   const WORLD = feature("adv_big_areas") || feature("adv_secrets_new") || feature("adv_shops") || feature("adv_minibosses"); // (their pictures and tells: advworld-draw.js)
   if (WORLD) for (const f of WDRAW.FILES) want(f);
-  const secretDraw = (t) => (t && !t.hidden && (SECRET_DRAW[t.kind] || WDRAW.DRAW2[t.kind])) || null; // (the areas team's: secrets after Willow falls)
+  const RIG = rigDrawer({ ctx, want }); // (bosses and foes built from parts, prototypes adv_bosses_new and adv_foes_new)
+  const secretDraw = (t) => (t && !t.hidden && (RIG.thing(t) || SECRET_DRAW[t.kind] || WDRAW.DRAW2[t.kind])) || null; // (the areas team's: secrets after Willow falls)
 
   // ---------- the hills' stand-in pictures (prototype adv_high_ground) ----------
   // STAND-INS, drawn by code until the art chat draws the cliff tiles (the notes' art brief has the list): plain stone
@@ -321,6 +323,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (!adv) return;
     if (WORLD && v.me) WDRAW.over(ctx, adv, v.me, now);
     for (const m of (adv.combos && adv.combos.mists) || []) steam(m, now, calm); // (prototype adv_combos)
+    RIG.fx(v, now);
     const fly = want("adventure/fx/firefly.png");
     if (fly) adv.glow.forEach((g, i) => { // (a few at a time: each drifts in a slow loop and rests unlit for a while; still, lit, with reduce motion)
       const ph = i * 2.39, cyc = (now / 1000 + ph * 3) % 14;
@@ -435,6 +438,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
    * crouch, its level and health once it is the one being fought. Beaten: a local fades running home, a making bursts. */
   function foe(f, now, v) {
     const x = Math.round(f.x), y = Math.round(f.y);
+    if (f.hidden && RIG.eyesOnly(f)) return;
     if (f.hidden) { mound(f, now); return; } // (burrowed or still: only a hint of it shows)
     if (f.boss) { guardian(f, now, v); return; }
     const info = FOES[f.kind] || {};
@@ -445,6 +449,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     const leaveArt = f.leaving ? strip(`adventure/foes/${f.kind}/leave.png`) : null;
     if (f.leaving && f.making && !leaveArt) { burst(f, now); return; }
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, Math.max(16, Math.round(size * 0.55)));
+    if (RIG.has(f)) { rigFoe(f, x, y, now, v); return; }
     ctx.save();
     if (f.leaving) ctx.globalAlpha = leaveArt ? Math.min(1, (1 - f.leaveT) / 0.3) : 1 - f.leaveT;
     else if (f.mark === "faded") ctx.globalAlpha = 0.35 + 0.1 * Math.sin(now / 160); // (a Dusk crown between its attacks)
@@ -480,6 +485,16 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (f.fin && f.fin.worn != null && !f.leaving) wornMark(x, y - size - lift - 2, f, now);
     else if ((f.engaged || (f.fin && f.hp < f.max)) && !f.leaving) bar(x, y - size - lift - 2, f, info.family === "making" ? R64.violet : R64.mossHi);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimArrow(x, y - size - lift - (f.fin && f.fin.worn != null ? 28 : f.elite ? 20 : 10));
+  }
+  /** A foe built from parts (advboss-draw.js draws it), with the marks every foe wears over its head. */
+  function rigFoe(f, x, y, now, v) {
+    const top = y - RIG.foe(f, now, v);
+    if (f.leaving) return;
+    if (f.dizzy || f.confused) stars(x, top - 2, now, f.confused && !f.dizzy ? "confused" : "stun");
+    if (f.burning) { ctx.fillStyle = Math.floor(now / 90) % 2 ? "#f9c22b" : "#fb6b1d"; ctx.fillRect(x - 2, top, 3, 4); }
+    if (f.elite) crown(x, top - (f.engaged ? 8 : 2), now, f.tint);
+    if (f.engaged) bar(x, top - 4, f, R64.mossHi);
+    if (f.engaged && v && v.adv && v.adv.target) aimArrow(x, top - (f.elite ? 22 : 12));
   }
   /** A hidden foe (burrowed, a statue asleep): a low mound that breathes now and then. */
   function mound(f, now) {
@@ -536,6 +551,12 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     ctx.fillRect(-Math.round(w * 0.15), -h - 2, 2, 2);
   }
   function guardian(f, now, v) {
+    if (RIG.has(f)) {
+      if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(Math.round(f.x), Math.round(f.y), 44);
+      const top = Math.round(f.y) - RIG.foe(f, now, v);
+      if (!f.leaving) { bar(Math.round(f.x), top - 6, f, R64.red, 40); if (f.dizzy || f.confused) stars(Math.round(f.x), top - 10, now, f.confused && !f.dizzy ? "confused" : "stun", 2); if (f.engaged && v && v.adv && v.adv.target) aimArrow(Math.round(f.x), top - 14); }
+      return;
+    }
     const fr = actFrame(f, now) || (artWaits(f.boss) ? null : bossFrame({ id: f.boss, fainted: f.leaving, act: fleeAct(f) || f.act, hurt: f.hurt }, now));
     const x = Math.round(f.x), y = Math.round(f.y);
     if (f.engaged && !f.leaving && v && v.adv && v.adv.target) aimRing(x, y, 36);
@@ -735,7 +756,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   function thing(t, now, v) {
     if (t.kind === "canyon_shrine" || t.kind === "canyon_arch" || t.kind === "canyon_monument") { cn().thing(t, now); return; }
     const sd = secretDraw(t);
-    if (sd) { sd.draw(ctx, t, now, want, { d: v.me ? Math.hypot(v.me.x - t.x, v.me.y - t.y) : 1e9 }); return; }
+    if (sd) { sd.draw(ctx, t, now, want, { adv: v.adv, d: v.me ? Math.hypot(v.me.x - t.x, v.me.y - t.y) : 1e9 }); return; }
     const x = Math.round(t.x), y = Math.round(t.y);
     const near = v.adv.near && v.adv.near.thing === t.id;
     if (t.kind === "waystone_slab") {

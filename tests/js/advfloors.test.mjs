@@ -146,7 +146,7 @@ test("no attack shape is long enough to reach through the band: every foe's ever
   // the foe and the creature both on floor 2, the creature against the band and the foe below it, so every shape is
   // aimed straight at the band; then the same on floor 1, aimed down. How far each shape reaches past the floor's edge
   // is measured: none comes within a tile of the other floor.
-  const kinds = FO.FOE_IDS.filter((k) => FO.FOES[k]);
+  const kinds = FO.FOE_IDS.filter((k) => FO.FOES[k] && !FO.FOES[k].fresh); // (`fresh`: the hidden new foes attack only in moods of their own; their shapes are measured in the next test)
   const reachOf = (z, dir) => { // the farthest the shape lies toward the band (world y)
     const far = z.kind === "line" ? Math.max(0, dir * z.dy) * z.len + z.w : z.kind === "ring" ? z.r1 : z.kind === "orb" ? z.r + (z.speed || 0) * (z.life || 0) : z.kind === "cone" ? z.r : z.r;
     return z.y + HIT_UP + dir * far;
@@ -437,4 +437,12 @@ test("a find on floor 2 is opened as any other", () => {
   const near = AB.nearThing(a);
   assert.ok(near && near.thing === t.id && near.can, "the creature stands at it and may open it");
   assert.ok(AB.openSeal(a, t.id).ok);
+});
+
+test("the new foes' shapes (prototypes adv_foes_new, adv_minibosses) end short of the band too", () => {
+  for (const k of FO.FOE_IDS.filter((id) => FO.FOES[id].fresh)) for (const id of FO.FOES[k].moves) {
+    const z = FO.foeMove(id).zone, past = z.kind === "line" ? z.len + z.w : z.kind === "ring" ? z.r1 : z.r; // (from the foe itself; one on the creature's own spot reaches its radius)
+    assert.ok(["circle", "circles", "line", "cone", "ring"].includes(z.kind), `${id}: ${z.kind}`);
+    assert.ok(past < FL.BAND * T - T, `${id} reaches ${past} px, the band is ${FL.BAND * T}`);
+  }
 });

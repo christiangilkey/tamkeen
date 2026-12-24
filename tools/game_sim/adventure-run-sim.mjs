@@ -15,6 +15,7 @@
 //        [--status]  (prototype adv_status: Full stop and Jumbled letters)
 //        [--focus]   (prototype pve_focus: the focus shield while a move's card is open)
 //        [--think 2] (seconds the player takes over each move's card; 0, the default: answered at once)
+//        [--foes2] [--bosses2] [--minis]  (prototypes adv_foes_new, adv_bosses_new, adv_minibosses: the new foes, bosses and mini bosses)
 //        [--roles]   (prototype adv_foe_roles: far attackers and close-up attackers)
 //        [--jump] [--dodge 0.7]  (prototype adv_jump: the jump, its items and test spots; --dodge: the share of a
 //                    foe's low attacks the player jumps over, 0 = never jumps; jumper.mjs)
@@ -149,7 +150,8 @@ function answerSeal(a, clock, events) {
 }
 
 /** The switches an area starts with: this sim's flags alone, or with --real everything released and the flags on top. */
-const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, big: BIG, secrets2: SECRETS2, shops: SHOPS, finish: FINISH, combos: COMBOS, moveUps: UPS, moments: STARTS && !bool("--no-moments") }, NO_ROLES ? ["roles"] : []);
+const NEW_FOES = bool("--foes2"), NEW_BOSSES = bool("--bosses2"), MINIS = bool("--minis"); // (prototypes adv_foes_new, adv_bosses_new, adv_minibosses)
+const RULES = startRules(REAL, { breakProps: BREAK, finds: FINDS, focus: FOCUS, roles: ROLES, jump: JUMP, high: HIGH, floors: FLOORS, big: BIG, secrets2: SECRETS2, shops: SHOPS, finish: FINISH, combos: COMBOS, moveUps: UPS, foesNew: NEW_FOES, bossesNew: NEW_BOSSES, minibosses: MINIS, minis: MINIS, moments: STARTS && !bool("--no-moments") }, NO_ROLES ? ["roles"] : []);
 oldRulesNote(REAL);
 
 /** One area played (the run's own area, its own seed); the run moves on as the game's does (adventure.js areaDone). */

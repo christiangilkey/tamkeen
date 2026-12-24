@@ -32,7 +32,7 @@ import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
-import { FX_PLAY as FOE_FX_PLAY, familyOf, fxFile, fxSpots } from "./advfoefx.js";
+import { FX_PLAY as FOE_FX_PLAY, drawsOwn, familyOf, fxFile, fxSpots } from "./advfoefx.js";
 import { motionDrawer } from "./motiondraw.js";
 import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, IDK, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
@@ -1135,7 +1135,9 @@ export function runLiveBattle(setup, vocab) {
     const lead = { x: Math.max(-36, Math.min(36, cam.vx * LEAD)), y: Math.max(-24, Math.min(24, cam.vy * LEAD)) };
     const fog = RAID && v.meaning ? fogFrame(v.meaning, inArena) : null;
     const tx = fog ? fog.x : inArena(me.x + lead.x - viewport.w / 2, viewport.w, 0, W);
-    const ty = fog ? fog.y : inArena(me.y - 24 + lead.y - viewport.h / 2, viewport.h, floorTop() - TOP, floorFoot());
+    let up = me.y - 24 + lead.y - viewport.h / 2;
+    for (const b of (v.adv && v.adv.foes) || []) if (b.tall && !b.leaving && Math.abs(b.x - me.x) < 130 && me.y - b.y > -20 && me.y - b.y < 130) up = Math.min(up, Math.max(b.y - b.tall - 6, me.y + 34 - viewport.h)); // (a boss taller than the view, prototype adv_bosses_new: its face stays on the screen, and so does the creature)
+    const ty = fog ? fog.y : inArena(up, viewport.h, floorTop() - TOP, floorFoot());
     if (!cam.ready) { cam.x = tx; cam.y = ty; cam.ready = true; return; }
     const f = 1 - Math.exp(-dt * FOLLOW);
     cam.x += (tx - cam.x) * f;
@@ -1609,7 +1611,7 @@ export function runLiveBattle(setup, vocab) {
   function drawZones(now) {
     const view = { x0: drawn.x - 16, y0: drawn.y - 16, x1: drawn.x + viewport.w + 16, y1: drawn.y + viewport.h + 16 };
     for (const z of v.zones || []) {
-      if (z.waiting) continue;
+      if (z.waiting || (z.soft && !z.landed)) continue; // (`soft`: its own drawer shows the warning, advboss-draw.js)
       const warn = !z.landed;
       const look = z.look || raidLook(z.move) || lookOf(z.move); // (an Adventure foe's zones come in its own colours)
       const since = z.t - z.warn;
@@ -2638,7 +2640,7 @@ export function runLiveBattle(setup, vocab) {
           const foeLand = land ? null : foeArt(ev.move, "land"); // an Adventure foe's own burst, spread over its shape (advfoefx.js)
           if (land) effects.push({ ...land, kind: "bossland", x, y, t: 0 });
           else if (foeLand) { const z = (v.zones || []).find((o) => o.id === ev.id) || { kind: "circle", x, y, r: 0 }; for (const sp of fxSpots(z)) effects.push({ ...foeLand, kind: "foeland", x: sp.x, y: sp.y, t: -sp.delay }); }
-          else if (!m.pattern) play("burst", m.element || "dusk", x, y);
+          else if (!m.pattern && !drawsOwn(ev.move)) play("burst", m.element || "dusk", x, y); // (a foe built from parts draws its own, advboss-draw.js)
           shake = Math.max(shake, m.pattern ? 0.16 : 0.12);
           break;
         }
