@@ -17,6 +17,8 @@
 //   the longer it wobbles, wide open. Before that its hide is a drum: blows bounce.
 //   In our world: its step was the village's rain drum. The fog took the count, and it can't stop.
 
+import { HIT_UP as UP, away, hpOf, local, once, pending, rest, row, runTo, say } from "./advmini-kit.js";
+
 export const NAMES_MINI2 = { dokkaebi: "Dokkaebi", kui: "Kui" };
 /** Every number that may still move. `hits`: ordinary attacks to fall, at full worth. */
 export const DOKKAEBI = {
@@ -31,13 +33,10 @@ export const KUI = {
   gapPx: 44, gapOff: 0.8,                             // with no jump in the game: the gap in its ring, and how far round from you it opens
   roll: 1.1,                                            // a ring's own time, its warning and its wave together
 };
-const HIT = 460, UP = 4; // (advfoes.js ROLE_HIT; advbattle.js HIT_UP: a shape sits this far above the feet)
-const hpOf = (hits, def) => Math.round(((hits - 0.45) * HIT) / def);
-const local = (id, area, o) => ({ name: NAMES_MINI2[id], family: "local", area, role: id, tick: id, hurt: id, beaten: id, rig: id, keep: 0, letters: 26, fresh: true, mini: true, traits: {}, left: null, ground: null, tier: 1, ...o });
 export const MINI2_FOES = {
-  dokkaebi: local("dokkaebi", "willow", { element: "grove", size: 64, hp: hpOf(DOKKAEBI.hits, 18), atk: 22, def: 18, spd: 18, speed: 0.62, reach: 60, every: 1.7, band: "close", hits: DOKKAEBI.hits, tall: 64,
+  dokkaebi: local("dokkaebi", NAMES_MINI2.dokkaebi, "willow", { element: "grove", size: 64, hp: hpOf(DOKKAEBI.hits, 18), atk: 22, def: 18, spd: 18, speed: 0.62, reach: 60, every: 1.7, band: "close", hits: DOKKAEBI.hits, tall: 64,
     moves: ["dokkaebi_slam", "dokkaebi_rush", "dokkaebi_stones", "dokkaebi_grab"], look: { fill: "#239063", hi: "#ae2334" } }),
-  kui: local("kui", "storm", { element: "spark", size: 64, hp: hpOf(KUI.hits, 18), atk: 22, def: 18, spd: 20, speed: 0.6, reach: 150, every: 1, band: "medium", hits: KUI.hits, tall: 66,
+  kui: local("kui", NAMES_MINI2.kui, "storm", { element: "spark", size: 64, hp: hpOf(KUI.hits, 18), atk: 22, def: 18, spd: 20, speed: 0.6, reach: 150, every: 1, band: "medium", hits: KUI.hits, tall: 66,
     moves: ["kui_hop", "kui_ring", "kui_bellow", "kui_rain"], look: { fill: "#4d65b4", hi: "#8fd3ff" } }),
 };
 /** `sign`: what lies on the way to it, every `step` px, `looks` pictures. */
@@ -50,7 +49,6 @@ export const KEYS2 = {
   hide_drum: { name: "Hide drum", from: "kui", got: "A drum of blue-grey hide! Somewhere the thunder answers it.", look: "#4d65b4" },
 };
 
-const row = (id, name, element, power, zone, opts) => ({ id, name, element, power, zone, warn: 1, then: null, after: null, foeOnly: true, ...opts });
 export const MINI2_MOVES = [
   row("dokkaebi_slam", "Club Slam", "grove", 34, { kind: "circle", r: 24, at: "front" }, { warn: 0.85, after: "dokkaebi_slam", text: "It swings its club down in front of it, and the club sticks. Hop over it, then get round to its right." }),
   row("dokkaebi_rush", "Bull Rush", "grove", 30, { kind: "line", w: 24, len: 116 }, { warn: 0.8, push: 44, after: "dokkaebi_rush", text: "It lowers its head and comes to throw you. Jump it or step off the line." }),
@@ -63,23 +61,6 @@ export const MINI2_MOVES = [
 ];
 
 const mem = (f) => f.adv || (f.adv = {});
-const away = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
-const say = (api, text) => api.event({ kind: "say", text });
-const once = (s, k, fn) => { if (!s[k]) { s[k] = true; fn(); } };
-const pending = (a, f) => a.zones.some((z) => z.foe === f.id && !z.landed);
-/** Asleep at its place till someone comes near or hits it, and back there, whole, if they run far off. True: still at rest. */
-function rest({ f, d, api }, s, v, T, tune, wake) {
-  if (!s.mode || (s.mode !== "rest" && d > tune.leash)) {
-    if (s.mode) { api.teleport(f.home.x, f.home.y); f.hp = f.max; f.act = null; api.hide(false); v.prints = null; }
-    s.mode = "rest"; s.hit = false;
-  }
-  if (s.mode !== "rest") return false;
-  v.pose = "rest";
-  if (d > tune.wake && !s.hit) return true;
-  f.state = "chase"; v.pose = null; f.nextAt = Math.max(f.nextAt, T + 1);
-  wake();
-  return false;
-}
 
 export const MINI2_ROLES = {
   dokkaebi: { think(ctx) {
@@ -103,9 +84,7 @@ export const MINI2_ROLES = {
 export const MINI2_AFTER = {
   dokkaebi_slam: { landed({ f, api }) { mem(f).stuck = api.time + DOKKAEBI.stuckS; f.nextAt = Math.max(f.nextAt, api.time + DOKKAEBI.stuckS + 0.3); } },
   /** It ran the line: it is at the far end now, its back to you. */
-  dokkaebi_rush: { landed({ z, api }) {
-    for (let k = z.len; k > 20; k -= 10) { const x = z.x + z.dx * k, y = z.y + UP + z.dy * k; if (api.canStand(x, y) && !api.blocked(z.x, z.y, x, y)) { api.moveTo(x, y); return; } }
-  } },
+  dokkaebi_rush: { landed({ z, api }) { runTo(z, api); } },
   dokkaebi_grab: { landed({ f, z, api }) { const s = mem(f); api.hide(false); s.grab = z; s.at = api.time; } },
   kui_hop: { landed({ f, z, api }) {
     const s = mem(f);
