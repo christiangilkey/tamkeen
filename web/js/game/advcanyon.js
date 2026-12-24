@@ -52,6 +52,8 @@ export const WALL = FL.WALL;
 /** What a walled tile is, for the pictures (`map.canyon.kind`): 0 open ground, 1 the top of the rock, 2 a face (the
  * two rows above open ground to the south), 3 inside rock (the caves' and the temple's walls). */
 export const KIND = { open: 0, top: 1, face: 2, inside: 3 };
+/** How many tiles high a cliff's face is drawn where the rock behind it is deep enough. */
+export const FACE_ROWS = 3;
 /** The locked room's key (the foes session's, notes: adventure-contracts.md "Foes and bosses"). */
 export const KEY = { keyId: "gold_feather", from: "alicanto" };
 /** The prop a shut door is made of until its own picture lands: a row of stone posts. */
@@ -176,13 +178,20 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
       : hash(salt + 3, Math.floor(x / 4), Math.floor(y / 4)) + hash(salt + 5, x, y) * 0.35 > 0.93 ? "slickrock" : "red_earth";
   }
 
-  // ----- what a rock tile is: a face (the two rows above open ground to its south), or the top -----
+  // ----- what a rock tile is: a face (the rows above open ground to its south), or the top -----
+  // A canyon's walls tower: a face is FACE_ROWS tiles high where the rock is deep enough, and always leaves a row of
+  // top above it, so a thin rib of rock still reads as rock seen from above and not as a wall on edge. Faces are rock
+  // north of the ground they stand over, so however tall, they never cover a creature.
   const kind = new Uint8Array(n);
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
     const i = at(x, y);
     if (open[i]) continue;
-    const below1 = y + 1 < ROWS && open[at(x, y + 1)], below2 = y + 2 < ROWS && open[at(x, y + 2)] && !open[at(x, y + 1)];
-    kind[i] = below1 || below2 ? KIND.face : KIND.top;
+    let d = 0; // (rows down to open ground, through rock only)
+    for (let k = 1; k <= FACE_ROWS && y + k < ROWS; k++) if (open[at(x, y + k)]) { d = k; break; }
+    if (!d) { kind[i] = KIND.top; continue; }
+    let run = d; // (rows of rock from that ground up, counted as far as matters)
+    while (run <= FACE_ROWS && y + d - run - 1 >= 0 && !open[at(x, y + d - run - 1)]) run++;
+    kind[i] = d <= Math.min(FACE_ROWS, Math.max(1, run - 1)) ? KIND.face : KIND.top;
   }
 
   // ----- places in the cliff face: the caves' mouths, and where a rock door can sit -----
@@ -306,14 +315,18 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   { const c = PLAN.court, x0 = X0(c.x0, c.w); for (let y = c.y0; y < c.y0 + c.h; y++) for (let x = x0 + 3; x < x0 + c.w - 3; x++) keep[at(x, y)] = 1; }
   for (const p of PLAN.pits) clearAt(X(p.x), p.y, Math.ceil(p.r) + 1);
   const TR = (ground && ground.TERRAIN) || {}, PR = (ground && ground.PROPS) || {};
-  const put = (pid, tx, ty, extra = {}) => {
+  // (`set`: a piece set down on purpose, which may stand on ground the scatter keeps clear)
+  const put = (pid, tx, ty, extra = {}, set = false) => {
     const p = AREA_PROPS[pid];
     if (!p) return null;
     const real = !!PR[pid], shown = real ? pid : p.stand, foot = (PR[shown] && PR[shown].foot) || p.foot;
     if (tx < 2 || ty < 3 || tx + foot >= COLS - 1 || ty >= map.rows - 1) return null;
     for (let k = -1; k <= foot; k++) for (let dy = -1; dy <= 1; dy++) {
       const j = (ty + dy) * COLS + tx + k, t = TR[map.tiles[j]];
-      if (map.propTiles[j] || (k >= 0 && k < foot && dy === 0 && keep[j]) || (t && (!t.walk || t.fixed)) || (map.high.level[j] && (map.high.ramp[j] || map.tiles[j] === HG.CLIFF))) return null;
+      // (it may stand at the very foot of a wall, the rock to its north: scree, boulders and brush gather there, and
+      // with the ground beside and south of it clear it closes no way through)
+      const rockNorth = dy === -1 && (ty < ROWS ? !open[j] : map.advTiles[j] === WALL);
+      if (map.propTiles[j] || (!set && k >= 0 && k < foot && dy === 0 && keep[j]) || (!rockNorth && t && (!t.walk || t.fixed)) || (map.high.level[j] && (map.high.ramp[j] || map.tiles[j] === HG.CLIFF))) return null;
     }
     for (let k = 0; k < foot; k++) map.propTiles[ty * COLS + tx + k] = shown;
     const prop = { id: shown, x: tx, y: ty, w: foot, flip: rand() < 0.5, adv: pid, ...(p.breaks ? { breaks: p.breaks } : {}), ...extra };
@@ -327,22 +340,56 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
     const i = at(x, y), g = adv[i];
     if (!open[i] || keep[i] || g === "court_flags" || g === "thin_stream" || g === "red_sand") continue;
     const r = rand();
-    if (nearWater(x, y) && r < 0.05) put(pick([["canyon_tree", 2], ["canyon_tree_small", 1], ["reeds_dry", 2]]), x, y);
-    else if (nearRock(x, y) && r < 0.07) put(pick([["hoodoo", 2], ["red_rock_big", 2], ["red_rock_low", 2], ["twisted_tree", 1.2], ["red_boulder", 2]]), x, y);
-    else if (r < 0.028) put(pick([["sage_brush", 4], ["dry_brush", 2], ["red_boulder", 2], ["spike_plant", 1], ["trail_cairn", 0.4]]), x, y);
+    if (nearWater(x, y) && r < 0.14) put(pick([["canyon_tree", 2], ["canyon_tree_small", 1.5], ["reeds_dry", 3], ["sage_brush", 1]]), x, y);
+    else if (nearRock(x, y, 3) && r < 0.16) put(pick([["hoodoo", 2], ["red_rock_big", 2], ["red_rock_low", 2], ["twisted_tree", 1.2], ["red_boulder", 2], ["dry_brush", 1.5]]), x, y);
+    else if (r < 0.09) put(pick([["sage_brush", 4], ["dry_brush", 3], ["red_boulder", 2], ["spike_plant", 1.5], ["trail_cairn", 0.4], ["red_rock_low", 0.8], ["twisted_tree", 0.4]]), x, y);
   }
   // set pieces: warning stakes at each pit, what travellers left in the bowl, lamp bowls and carved posts at the court
-  for (const p of PLAN.pits) for (const an of [0.6, 2.6, 4.4]) put("pit_stake", Math.round(X(p.x) + Math.cos(an) * (p.r + 2.4)), Math.round(p.y + Math.sin(an) * (p.r + 2.4)), { solid: true });
-  put("wagon_wreck", X0(35, 2), 39); put("wagon_wheel", X0(27, 1), 47); put("old_bones", X0(25, 2), 40); put("old_bones", X0(83, 2), 51);
+  const SET = true;
+  for (const p of PLAN.pits) for (const an of [0.6, 2.6, 4.4]) put("pit_stake", Math.round(X(p.x) + Math.cos(an) * (p.r + 2.4)), Math.round(p.y + Math.sin(an) * (p.r + 2.4)), { solid: true }, SET);
+  put("wagon_wreck", X0(35, 2), 39, {}, SET); put("wagon_wheel", X0(27, 1), 47, {}, SET); put("old_bones", X0(25, 2), 40, {}, SET); put("old_bones", X0(83, 2), 51, {}, SET);
   const c = PLAN.court, cx0 = X0(c.x0, c.w);
-  for (const yy of [c.y0 + 3, c.y0 + 8, c.y0 + 13]) { put("carved_post", cx0 + 1, yy); put("carved_post", cx0 + c.w - 2, yy); }
+  for (const yy of [c.y0 + 3, c.y0 + 8, c.y0 + 13]) { put("carved_post", cx0 + 1, yy, {}, SET); put("carved_post", cx0 + c.w - 2, yy, {}, SET); }
   const stairX = map.high.hills[0].ramps[0].tx;
-  put("lamp_bowl", stairX - 2, tp.y0 + tp.h + 1); put("lamp_bowl", stairX + 5, tp.y0 + tp.h + 1);
-  put("broken_column", X0(40, 2), c.y0 + 14); put("fallen_block", X0(58, 1), c.y0 + 2); put("fallen_block", X0(44, 1), c.y0 + 10);
+  put("lamp_bowl", stairX - 2, tp.y0 + tp.h + 1, {}, SET); put("lamp_bowl", stairX + 5, tp.y0 + tp.h + 1, {}, SET);
+  // along the court's two sides, between the carved posts: lamp bowls, and what has fallen since. All of it outside
+  // the open square round the boss's spot (13 x 13 tiles, the foes session's).
+  for (const yy of [c.y0 + 5, c.y0 + 10]) { put("lamp_bowl", cx0 + 1, yy, {}, SET); put("lamp_bowl", cx0 + c.w - 2, yy, {}, SET); }
+  put("broken_column", X0(39, 2), c.y0 + 14, {}, SET); put("fallen_block", X0(59, 1), c.y0 + 2, {}, SET); put("fallen_block", X0(40, 1), c.y0 + 6, {}, SET);
+  put("broken_column", X0(59, 2), c.y0 + 11, {}, SET); put("fallen_block", X0(61, 1), c.y0 + 15, {}, SET); put("fallen_block", X0(38, 1), c.y0 + 1, {}, SET);
+  put("trail_cairn", X(PLAN.arch.x) + 3, PLAN.arch.y + 4, {}, SET); put("trail_cairn", X0(19, 1), 54, {}, SET); put("old_bones", X0(52, 2), 44, {}, SET); put("wagon_wheel", X0(70, 1), 40, {}, SET);
   // inside: lamp bowls in the hall and the seal room, the searcher's cold camp in the west cave
   const inTile = (p) => [Math.floor(X(p.x)), Y2 + p.y];
-  for (const p of [{ x: 17, y: 16 }, { x: 27, y: 16 }, { x: 12, y: 3 }, { x: 32, y: 3 }, { x: 12, y: 8 }, { x: 32, y: 8 }]) put("lamp_bowl", ...inTile(p));
-  put("old_camp", ...inTile({ x: INSIDE.west.camp.x + (flip ? 1 : -1) * 2, y: INSIDE.west.camp.y - 1 }), { solid: true });
+  for (const p of [{ x: 17, y: 16 }, { x: 27, y: 16 }, { x: 12, y: 3 }, { x: 32, y: 3 }, { x: 12, y: 8 }, { x: 32, y: 8 }]) put("lamp_bowl", ...inTile(p), {}, SET);
+  // (beside the camp's own spot, wherever the cave leaves room for it)
+  for (const [dx, dy] of [[-2, -1], [2, -1], [-3, 0], [2, 0], [-2, 1], [2, 1], [-1, -2], [0, 2]]) if (put("old_camp", ...inTile({ x: INSIDE.west.camp.x + (flip ? -dx : dx), y: INSIDE.west.camp.y + dy }), { solid: true }, SET)) break;
+  // what lies flat on the ground (battlemap.js DECALS, pictures the game has): pebbles in the river bed and by the
+  // stream, scree at the walls' feet, cracks in the dry earth and in the court's paving, tufts, twigs, a few bones;
+  // cobwebs in the corners indoors. Nothing here blocks or slows anyone: it only breaks up the floor.
+  const deco = (id, tx, ty) => map.decals.push({ id, v: Math.floor(rand() * 4), x: tx * T, y: ty * T, flip: rand() < 0.5 });
+  const roll = (list) => { let r = rand(); for (const [id, p] of list) { if (r < p) return id; r -= p; } return null; };
+  for (let y = 3; y < ROWS - 2; y++) for (let x = 3; x < COLS - 3; x++) {
+    const i = at(x, y), g = adv[i];
+    const tr = TR[map.tiles[i]];
+    if (!open[i] || map.propTiles[i] || g === "thin_stream" || g === "red_sand" || map.high.ramp[i] || (tr && (!tr.walk || tr.fixed))) continue;
+    const id = g === "river_bed" ? roll([["pebbles", 0.18], ["puddle", flooded ? 0.08 : 0]])
+      : g === "court_flags" ? roll([["crack", 0.045], ["rubble", nearRock(x, y, 2) ? 0.07 : 0.012], ["pebbles", 0.012]])
+      : nearWater(x, y) ? roll([["pebbles", 0.09], ["tuft", 0.08], ["twigs", 0.03]])
+      : nearRock(x, y) ? roll([["rubble", 0.08], ["pebbles", 0.06], ["crack", 0.03]])
+      : roll([["crack", 0.04], ["pebbles", 0.035], ["tuft", 0.03], ["twigs", 0.008], ["bones", 0.004]]);
+    if (id) deco(id, x, y);
+  }
+  for (let y = 1; y < IN_ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) {
+    const tr = TR[map.tiles[(Y2 + y) * COLS + x]];
+    if (kind2[at2(x, y)] !== KIND.open || map.propTiles[(Y2 + y) * COLS + x] || (tr && (!tr.walk || tr.fixed))) continue;
+    const wall = (dx, dy) => kind2[at2(x + dx, y + dy)] !== KIND.open;
+    const corner = wall(0, -1) && (wall(-1, 0) || wall(1, 0));
+    const temple = adv2[at2(x, y)] === "temple_floor";
+    const id = temple ? roll([["cobweb", corner ? 0.5 : 0], ["crack", 0.035], ["rubble", wall(0, -1) ? 0.04 : 0.006]])
+      : roll([["pebbles", 0.07], ["rubble", wall(0, -1) || wall(-1, 0) || wall(1, 0) ? 0.07 : 0.02], ["bones", 0.008]]);
+    if (id) deco(id, x, Y2 + y);
+  }
+  map.decals.sort((p, q) => p.y - q.y || p.x - q.x);
   map.props.sort((p, q) => p.y - q.y || p.x - q.x);
 
   // ----- what the engine and the pictures ask about -----

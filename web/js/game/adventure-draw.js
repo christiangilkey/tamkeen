@@ -643,7 +643,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
 
   /** A satchel (closed, open) or the Waystone (dormant; its runes lighting card by card; awake). */
   function thing(t, now, v) {
-    if (t.kind === "canyon_shrine" || t.kind === "canyon_arch") { cn().thing(t, now); return; }
+    if (t.kind === "canyon_shrine" || t.kind === "canyon_arch" || t.kind === "canyon_monument") { cn().thing(t, now); return; }
     const sd = secretDraw(t);
     if (sd) { sd.draw(ctx, t, now, want); return; }
     const x = Math.round(t.x), y = Math.round(t.y);

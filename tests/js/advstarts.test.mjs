@@ -123,6 +123,11 @@ test("each new starting area is an existing map, dressed only in tiles and props
     for (const [pid] of a.props) assert.equal(!!AR.AREA_PROPS[pid].drawn, existsSync(new URL(`../../web/game-art/battle/terrain/prop_${pid}.png`, import.meta.url)), `${id}: ${pid} claims art of its own exactly when its picture is there`);
     // a landmark and a ground of its own, both drawn as existing pieces for now
     assert.ok(AR.AREA_PROPS[a.landmark].landmark && battlemap.PROPS[AR.AREA_PROPS[a.landmark].stand], `${id}: its landmark`);
+    // (nothing stands in as a village shop's sign: a tavern's mug in the snow or at a sand pit reads as a mistake)
+    for (const [pid, p] of Object.entries(AR.AREA_PROPS)) if (p.area === id || a.props.some(([q]) => q === pid)) {
+      assert.doesNotMatch(p.stand, /^sign_/, `${id}: ${pid} stands as ${p.stand}`);
+      assert.ok(!AR.AREA_PROPS[p.stand] || AR.AREA_PROPS[p.stand].drawn, `${id}: ${pid} stands as a prop that has its picture (${p.stand})`);
+    }
     const own = Object.values(AR.GROUND).filter((g) => g.area === id);
     assert.equal(own.length, 1, `${id}: one ground of its own`);
     assert.deepEqual([own[0].like, own[0].drawn], [own[0].stand, false], `${id}: ${own[0].id} walks as the ground it is drawn as`);

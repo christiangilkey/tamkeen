@@ -3,6 +3,7 @@
 // you in"). The map is laid out by hand in advcanyon.js, the pits' rule is advpits.js, and the engine's part is
 // advbattle.js (layCanyon, openDoor, pitsTick). No screen code is read here.
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import * as CN from "../../web/js/game/advcanyon.js";
 import * as PT from "../../web/js/game/advpits.js";
@@ -95,6 +96,53 @@ test("every place can be walked to from the way in: the Waystone, the court, the
     // the three insides are apart: no walking from one into another
     assert.ok(!got(m, temple, R.camp) && !got(m, temple, R.nest));
   }
+});
+
+test("the walls tower: faces up to three tiles high, rock above every one, and never over ground anyone stands on", () => {
+  assert.equal(CN.FACE_ROWS, 3);
+  for (const seed of SEEDS) {
+    const m = canyon(seed), K = m.canyon.kind, cols = m.cols, out = m.canyon.inside;
+    const heights = [0, 0, 0, 0];
+    for (let y = 1; y < out - 1; y++) for (let x = 0; x < cols; x++) {
+      if (K[y * cols + x] !== CN.KIND.face) continue;
+      assert.ok(!battlemap.canStand(m, (x + 0.5) * T, (y + 0.5) * T, W), `seed ${seed}: a face is rock (${x},${y})`);
+      if (K[(y + 1) * cols + x] !== CN.KIND.open) continue; // (count each face once, from its foot)
+      let h = 1;
+      while (K[(y - h) * cols + x] === CN.KIND.face) h++;
+      assert.ok(h <= CN.FACE_ROWS, `seed ${seed}: a face ${h} tiles high at ${x},${y}`);
+      heights[h]++;
+      // (rock, not ground, above its top row, unless the rock is a rib one tile thick: so it reads as a wall seen from above)
+      if (h > 1) assert.notEqual(K[(y - h) * cols + x], CN.KIND.open, `seed ${seed}: rock above the face at ${x},${y}`);
+    }
+    assert.ok(heights[3] > heights[1] + heights[2], `seed ${seed}: most of the walls stand three tiles high (${heights.slice(1)})`);
+    assert.ok(heights[3] >= 100, `seed ${seed}: ${heights[3]} columns of tall wall`);
+  }
+});
+
+test("the floor is broken up: scenery along the walls and the stream, and a few hundred flat details the game already has", () => {
+  let fewest = 1e9;
+  for (const seed of SEEDS) {
+    const m = canyon(seed), cols = m.cols, C = m.canyon;
+    assert.ok(m.decals.length >= 300, `seed ${seed}: ${m.decals.length} flat details`);
+    const kinds = new Set(m.decals.map((d) => d.id));
+    assert.ok(kinds.size >= 5, `seed ${seed}: ${[...kinds]}`);
+    for (const d of m.decals) {
+      assert.ok(battlemap.DECALS[d.id], `seed ${seed}: ${d.id} is a picture the game has`);
+      const i = (d.y / T) * cols + d.x / T;
+      assert.ok(!m.propTiles[i], `seed ${seed}: nothing flat under a prop`);
+      assert.ok(!["thin_stream", "red_sand"].includes(m.advTiles[i]), `seed ${seed}: none in the stream or on a pit's sand`);
+      assert.ok(battlemap.canStand(m, d.x + 8, d.y + 8, W), `seed ${seed}: on ground one can walk`);
+    }
+    // the court: not an empty yard (its paving is cracked and littered, its sides lined), its middle still clear
+    const inCourt = (x, y) => x >= C.court.x0 * T && x < (C.court.x0 + C.court.w) * T && y >= C.court.y0 * T && y < (C.court.y0 + C.court.h) * T;
+    assert.ok(m.decals.filter((d) => inCourt(d.x, d.y)).length >= 15, `seed ${seed}: the court's paving`);
+    assert.ok(m.props.filter((p) => inCourt(p.x * T, p.y * T)).length >= 10, `seed ${seed}: what lines the court`);
+    fewest = Math.min(fewest, m.advProps.length);
+  }
+  assert.ok(fewest >= 75, `at least ${fewest} things stand in the canyon`);
+  // the monument in the court's middle is a picture only, and stands until the guardian wakes
+  const draw = readFileSync(new URL("../../web/js/game/advcanyon-draw.js", import.meta.url), "utf8");
+  assert.match(draw, /adv\.phase === "explore" && seen\(b\.x - 32/);
 });
 
 test("for the other builders: the boss's open court, the mini boss's cave, the locked door and the rock-door spots", () => {

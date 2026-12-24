@@ -165,7 +165,7 @@ export const AREA_PROPS = {
   // Cíbola (advcanyon.js stands them where its layout says; sizes are the art brief's)
   canyon_tree: P("Canyon tree", 48, 64, 2, "tree_round", { breaks: "wood" }),
   canyon_tree_small: P("Young canyon tree", 32, 64, 1, "tree_birch", { breaks: "wood" }),
-  twisted_tree: P("Twisted tree", 48, 64, 2, "tree_twisted", { breaks: "wood" }),
+  twisted_tree: P("Twisted tree", 48, 64, 2, "tree_dead", { breaks: "wood" }), // (bare and dry until drawn: green stays by the water)
   sage_brush: P("Sage brush", 16, 16, 1, "bush", { story: "thornhog", breaks: "plant" }),
   dry_brush: P("Dry brush", 16, 16, 1, "bush_dry", { breaks: "plant" }),
   spike_plant: P("Spike plant", 16, 16, 1, "cactus_round", { breaks: "plant" }),
@@ -174,20 +174,20 @@ export const AREA_PROPS = {
   red_boulder: P("Red boulder", 16, 16, 1, "boulder", { breaks: "stone" }),
   red_rock_big: P("Red rock", 32, 32, 2, "rock_big_sandstone"),
   red_rock_low: P("Low red rock", 32, 16, 2, "rock_big_flat"),
-  pit_stake: P("Warning stake", 16, 32, 1, "sign_tavern"),
+  pit_stake: P("Warning stake", 16, 32, 1, "banner"), // (a red flag on a pole until drawn: a warning one can read)
   old_bones: P("Old bones", 32, 16, 2, "rock_big_cluster"),
   wagon_wreck: P("Wagon wreck", 32, 32, 2, "cart", { breaks: "wood" }),
   wagon_wheel: P("Wagon wheel", 16, 16, 1, "crate", { breaks: "wood" }),
   trail_cairn: P("Trail cairn", 16, 32, 1, "stalagmite", { breaks: "stone" }),
-  carved_post: P("Carved post", 16, 48, 1, "statue"),
+  carved_post: P("Carved post", 16, 48, 1, "pillar"), // (a worn standing stone until drawn: the knight's statue belonged to another world)
   lamp_bowl: P("Lamp bowl", 16, 32, 1, "brazier", { frames: 4 }),
   fallen_block: P("Fallen block", 16, 16, 1, "boulder"),
   broken_column: P("Broken column", 32, 16, 2, "pillar_fallen"),
-  old_camp: P("A long-cold camp", 32, 32, 2, "cart"),
+  old_camp: P("A long-cold camp", 32, 32, 2, "sacks"), // (a traveller's sacks until drawn: a cart could not have come into the cave)
   temple_shrine: P("The shrine on the temple", 96, 80, 6, "rock_big_sandstone", { landmark: true }),
-  pass_post: P("Way post", 16, 32, 1, "sign_tavern"),
-  snow_cairn: P("Snow cairn", 16, 32, 1, "stalagmite", { breaks: "stone" }),
-  pass_stone: P("Milestone, its name worn off", 16, 32, 1, "pillar"),
+  pass_post: P("Way post", 16, 32, 1, "lamp_post"), // (a lit post until drawn: a tavern's sign has no place on a mountain)
+  snow_cairn: P("Snow cairn", 16, 32, 1, "rock_big_cluster", { breaks: "stone" }),
+  pass_stone: P("Milestone, its name worn off", 16, 32, 1, "boulder_ice"),
   pass_marker: P("The pass marker", 96, 64, 6, "rock_big_ice", { landmark: true }),
   // High pass's frosted trees (the owner, 2026-12-23: "the trees need to be frosted trees", then "twice as big").
   // The six small ones are drawn (the art chat, 97f0de963; the winter village uses the same pictures, so they stay as

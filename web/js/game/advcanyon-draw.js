@@ -18,12 +18,20 @@ const STONE = { shade: "#625565", dark: "#3e3546", base: "#ab947a", mid: "#966c6
 // sandstone, the caves' dark floor as red rock, the dirt a little redder.
 const WASH = { court_flags: "rgba(240, 190, 120, 0.38)", temple_floor: "rgba(240, 190, 120, 0.34)",
   red_cave_floor: "rgba(158, 69, 57, 0.42)", red_earth: "rgba(179, 56, 49, 0.16)", slickrock: "rgba(179, 56, 49, 0.16)", river_bed: "rgba(230, 144, 78, 0.2)" };
+const PATCH = 6; // (tiles between the points the earth's wide patches are drawn from)
 const hash = (x, y, k = 0) => { let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(k | 0, 1274126177)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
 export function canyonDrawer({ ctx }) {
   let of = null; // (the plan the kept pictures are of)
   const chunks = new Map();
 
+  /** 0..1, changing smoothly over a few tiles: where the earth is paler or darker. */
+  function patch(tx, ty) {
+    const gx = tx / PATCH, gy = ty / PATCH, x0 = Math.floor(gx), y0 = Math.floor(gy);
+    const fx = gx - x0, fy = gy - y0, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = hash(x0, y0, 31), b = hash(x0 + 1, y0, 31), c2 = hash(x0, y0 + 1, 31), d = hash(x0 + 1, y0 + 1, 31);
+    return (a + (b - a) * sx) * (1 - sy) + (c2 + (d - c2) * sx) * sy;
+  }
   /** One square of rock, drawn once. */
   function chunkPic(plan, cols, rows, cx, cy, tiles = null, known = null) {
     const pic = document.createElement("canvas");
@@ -34,10 +42,37 @@ export function canyonDrawer({ ctx }) {
     for (let ty = y0 - 1; ty < y0 + n; ty++) for (let tx = x0; tx < x0 + n; tx++) {
       const k = kAt(tx, ty), x = (tx - x0) * T, y = (ty - y0) * T, r = hash(tx, ty);
       if (k === KIND.open) {
-        const g0 = tiles && tx >= 0 && ty >= 0 && tx < cols && ty < rows ? tiles[ty * cols + tx] : null;
-        if (g0 && WASH[g0] && !(known && known(g0))) { c.fillStyle = WASH[g0]; c.fillRect(x, y, T, T); } // (not once the ground has its own picture)
+        const gAt = (ax, ay) => (tiles && ax >= 0 && ay >= 0 && ax < cols && ay < rows ? tiles[ay * cols + ax] : null);
+        const g0 = gAt(tx, ty);
+        if (g0 && WASH[g0] && !(known && known(g0))) { // (not once the ground has its own picture)
+          c.fillStyle = WASH[g0]; c.fillRect(x, y, T, T);
+          if (g0 === "red_earth") { // wide patches, paler where sand has blown in, darker where the earth is packed: no one brown field
+            const v = patch(tx, ty);
+            if (v > 0.6) { c.fillStyle = `rgba(253, 203, 176, ${Math.min(0.34, (v - 0.6) * 1.5).toFixed(3)})`; c.fillRect(x, y, T, T); }
+            else if (v < 0.4) { c.fillStyle = `rgba(110, 39, 39, ${Math.min(0.3, (0.4 - v) * 1.4).toFixed(3)})`; c.fillRect(x, y, T, T); }
+          } else if (g0 === "slickrock") { // bare rock in the floor: a little paler than the earth, with a seam here and there
+            c.fillStyle = "rgba(251, 185, 84, 0.2)"; c.fillRect(x, y, T, T);
+            if (r < 0.3) { c.fillStyle = "rgba(110, 39, 39, 0.25)"; c.fillRect(x + 2 + Math.floor(r * 30), y + 5 + Math.floor(hash(tx, ty, 9) * 6), 5, 1); }
+          } else if (g0 === "court_flags" && plan.court && plan.boss) {
+            // the court's paving, laid out: a darker band round its edge, a paler way from the arch to the stair, wide
+            // flags marked by their joints, and red earth blown in where the paving ends
+            const ct = plan.court, ex = Math.min(tx - ct.x0, ct.x0 + ct.w - 1 - tx), ey = Math.min(ty - ct.y0, ct.y0 + ct.h - 1 - ty);
+            const inCourt = ex >= 0 && ey >= 0, bx = Math.floor(plan.boss.x / T);
+            if (inCourt && Math.min(ex, ey) === 1) { c.fillStyle = "rgba(98, 85, 101, 0.3)"; c.fillRect(x, y, T, T); }
+            else if (Math.abs(tx - bx) <= 1) { c.fillStyle = "rgba(253, 203, 176, 0.22)"; c.fillRect(x, y, T, T); }
+            c.fillStyle = "rgba(62, 53, 70, 0.22)";
+            if (tx % 3 === 0) c.fillRect(x, y, 1, T);
+            if (ty % 3 === 0) c.fillRect(x, y, T, 1);
+            let edge = false;
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = gAt(tx + dx, ty + dy); if (q === "red_earth" || q === "slickrock" || q === "river_bed") edge = true; }
+            if (edge || (inCourt && Math.min(ex, ey) <= 2 && r < 0.3)) {
+              c.fillStyle = "rgba(179, 86, 61, 0.5)";
+              for (let k = 0; k < (edge ? 9 : 4); k++) c.fillRect(x + Math.floor(hash(tx, ty, 20 + k) * 14), y + Math.floor(hash(tx, ty, 40 + k) * 14), 2 + Math.floor(hash(tx, ty, 60 + k) * 3), 2);
+            }
+          }
+        }
         // the shadow a face throws on the ground at its foot
-        if (kAt(tx, ty - 1) === KIND.face) { const g = c.createLinearGradient(0, y, 0, y + 9); g.addColorStop(0, "rgba(46, 34, 47, 0.5)"); g.addColorStop(1, "rgba(46, 34, 47, 0)"); c.fillStyle = g; c.fillRect(x, y, T, 9); }
+        if (kAt(tx, ty - 1) === KIND.face) { const g = c.createLinearGradient(0, y, 0, y + 12); g.addColorStop(0, "rgba(46, 34, 47, 0.55)"); g.addColorStop(1, "rgba(46, 34, 47, 0)"); c.fillStyle = g; c.fillRect(x, y, T, 12); }
         continue;
       }
       if (k === KIND.inside) { // the rock round a cave or a room: dark, with a lit wall face where a floor lies to its south
@@ -70,15 +105,21 @@ export function canyonDrawer({ ctx }) {
         if (kAt(tx, ty - 1) === KIND.open) c.fillRect(x, y, T, 1);
         continue;
       }
-      // a face: layered rock. The upper of its two rows carries the bright lip and the pale band, the lower the dark foot.
+      // a face: layered rock, up to three tiles high. Its top row carries the bright lip and the pale band, the rows
+      // between are strata, its bottom row the dark foot.
       const lower = kAt(tx, ty + 1) === KIND.open;
-      const upper = !lower || kAt(tx, ty - 1) !== KIND.face;
+      const upper = kAt(tx, ty - 1) !== KIND.face;
       c.fillStyle = lower ? RED.d1 : RED.hi; c.fillRect(x, y, T, T);
       if (upper) {
         c.fillStyle = RED.glow; c.fillRect(x, y, T, 2);
         c.fillStyle = RED.rim; c.fillRect(x, y + 2, T, 3);
         c.fillStyle = RED.pale; c.fillRect(x, y + 9, T, 2);
         c.fillStyle = RED.mid; c.fillRect(x, y + 11, T, 5);
+      } else if (!lower) { // a row of strata between the lip and the foot
+        c.fillStyle = RED.mid; c.fillRect(x, y, T, 4);
+        c.fillStyle = RED.rim; c.fillRect(x, y + 4, T, 1);
+        c.fillStyle = RED.d1; c.fillRect(x, y + 10, T, 3);
+        c.fillStyle = RED.pale; c.fillRect(x, y + 13, T, 1);
       }
       if (lower) {
         if (!upper) { c.fillStyle = RED.mid; c.fillRect(x, y, T, 3); c.fillStyle = RED.rim; c.fillRect(x, y + 3, T, 1); }
@@ -167,7 +208,7 @@ export function canyonDrawer({ ctx }) {
   }
 
   /** What stands and is sorted among the creatures: the shrine house, the rock arch over the neck. */
-  const shrine = { kind: "canyon_shrine" }, arch = { kind: "canyon_arch" };
+  const shrine = { kind: "canyon_shrine" }, arch = { kind: "canyon_arch" }, monument = { kind: "canyon_monument" };
   function things(adv, put, seen) {
     const plan = adv.canyon && adv.canyon.plan;
     if (!plan) return;
@@ -175,9 +216,32 @@ export function canyonDrawer({ ctx }) {
     if (seen(x - 8, foot - 76, x + sh.w * T + 8, foot)) { Object.assign(shrine, { x: x + (sh.w * T) / 2, y: foot, w: sh.w * T, plan, shut: !!(adv.floors && adv.floors.shut) }); put(foot - 1, 11, shrine); }
     const a = plan.arch;
     if (seen(a.x - 70, a.y - 60, a.x + 70, a.y + 8)) { Object.assign(arch, { x: a.x, y: a.y }); put(a.y + 6, 11, arch); }
+    // the carved monument in the court. It stands only until the guardian wakes: the guardian is the monument come
+    // alive (the foes session's), so once woken, or beaten, the court's middle is bare. Only a picture: the boss's
+    // spot stays open ground, as that session asked.
+    const b = plan.boss;
+    if (adv.phase === "explore" && seen(b.x - 32, b.y - 76, b.x + 32, b.y + 10)) { Object.assign(monument, { x: b.x, y: b.y }); put(b.y, 11, monument); }
   }
   function thing(t, now, calm = false) {
     const x = Math.round(t.x), y = Math.round(t.y);
+    if (t.kind === "canyon_monument") { // a stand-in: a tall carved pillar on a stepped foot, its own world's marks cut in it
+      // (broad and squat, a watcher's shape: a stepped foot, a wide body with shoulders, a head block with two hollows)
+      ctx.fillStyle = "rgba(46, 34, 47, 0.28)"; ctx.beginPath(); ctx.ellipse(x, y + 1, 30, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = STONE.shade; ctx.fillRect(x - 26, y - 6, 52, 7);
+      ctx.fillStyle = STONE.mid; ctx.fillRect(x - 22, y - 12, 44, 7);
+      ctx.fillStyle = STONE.base; ctx.fillRect(x - 18, y - 44, 36, 33); // the body
+      ctx.fillStyle = STONE.hi; ctx.fillRect(x - 18, y - 44, 3, 33); ctx.fillRect(x - 22, y - 48, 44, 5); // its lit side, its shoulders
+      ctx.fillStyle = STONE.mid; ctx.fillRect(x + 13, y - 43, 5, 32); ctx.fillRect(x - 22, y - 44, 44, 1);
+      ctx.fillStyle = STONE.base; ctx.fillRect(x - 11, y - 64, 22, 16); // the head
+      ctx.fillStyle = STONE.hi; ctx.fillRect(x - 11, y - 64, 3, 16); ctx.fillRect(x - 13, y - 67, 26, 4);
+      ctx.fillStyle = STONE.mid; ctx.fillRect(x + 7, y - 63, 4, 15);
+      ctx.fillStyle = STONE.dark; // the carving: two hollows in the head, a ring and three bars on the body
+      ctx.fillRect(x - 7, y - 58, 4, 3); ctx.fillRect(x + 3, y - 58, 4, 3);
+      ctx.fillRect(x - 5, y - 40, 10, 1); ctx.fillRect(x - 5, y - 32, 10, 1); ctx.fillRect(x - 6, y - 39, 1, 7); ctx.fillRect(x + 5, y - 39, 1, 7);
+      for (let k = 0; k < 3; k++) ctx.fillRect(x - 10, y - 27 + k * 5, 20, 2);
+      ctx.fillStyle = STONE.gold; ctx.fillRect(x - 1, y - 37, 2, 2);
+      return;
+    }
     if (t.kind === "canyon_arch") { // a span of red rock from wall to wall, a creature's height up: walked under
       ctx.fillStyle = "rgba(46, 34, 47, 0.25)"; ctx.fillRect(x - 52, y - 2, 104, 5); // its shadow on the ground
       ctx.fillStyle = RED.deep; ctx.beginPath(); ctx.moveTo(x - 58, y - 30); ctx.quadraticCurveTo(x, y - 60, x + 58, y - 30); ctx.lineTo(x + 58, y - 44); ctx.quadraticCurveTo(x, y - 76, x - 58, y - 44); ctx.fill();
