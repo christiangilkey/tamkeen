@@ -97,14 +97,14 @@ def wall(canvas, x0, y0, w, top_h, east_end=True, rim_from=0, phase=0):
     """A wall: its top (seen from above) from y0, the face under it (cliff.face, from column phase), a thin lit rim
     along the top's south edge that drops into each chunk broken out of it."""
     canvas.alpha_composite(top_area(w, top_h + 4), (x0, y0))
-    blk = cliff.face()
+    blk = cliff.face3b()
     strip = Image.new('RGBA', (w, FH))
     for x in range(w): strip.paste(blk.crop(((phase + x) % cliff.W, 0, (phase + x) % cliff.W + 1, FH)), (x, 0))
     canvas.alpha_composite(strip, (x0, y0 + top_h))
     for x in range(w):
-        r = y0 + top_h + cliff.rim_row((phase + x) % cliff.W)
+        r = y0 + top_h + cliff.rim_row3((phase + x) % cliff.W)
         canvas.putpixel((x0 + x, r), hx(RAMP[8] if (x * 7) % 5 else RAMP[7]) + (255,))
-        if cliff.rim_row((phase + x) % cliff.W) > -1: canvas.putpixel((x0 + x, y0 + top_h - 1), hx(RAMP[6]) + (255,))
+        if cliff.rim_row3((phase + x) % cliff.W) > -1: canvas.putpixel((x0 + x, y0 + top_h - 1), hx(RAMP[6]) + (255,))
     if east_end:
         for y in range(y0 + rim_from, y0 + top_h - 1):   # the top's east edge in shade, as the original (dE 1 and 2)
             canvas.putpixel((x0 + w - 1, y), hx(RAMP[4]) + (255,)); canvas.putpixel((x0 + w - 2, y), hx(RAMP[5]) + (255,))
@@ -185,17 +185,38 @@ def scree(c, stones=None):
 def decal(c, name, m, i, x, y):
     d = recolour(Image.open(T + name + '.png').convert('RGBA'), m).crop((i * 16, 0, i * 16 + 16, 16)); c.alpha_composite(d, (x, y))
 
+CLIFFMAP = {'#140a26': '#2e222f', '#16111e': '#45293f', '#241c2c': '#6e2727', '#342a3c': '#7a3045', '#463a4e': '#9e4539',
+            '#5a4c60': '#b33831', '#706070': '#b33831', '#8a7a86': '#cd683d', '#a8989e': '#e6904e', '#c8b8b4': '#fbb954'}
+def terraced_wall(canvas, x0, y0, w, top_h, east_end=True, rim_from=0):
+    """Option B: three terraces, each the original high cliff's own south edge (rim, face, foot outline) recoloured,
+    with a strip of the top between them, each terrace a few px further back than the one under it."""
+    edge = recolour(Image.open(T + 'high.png').convert('RGBA'), CLIFFMAP)
+    south = edge.crop((48, 0, 64, 10))          # tile 3: the top above, the face and its outline below
+    canvas.alpha_composite(top_area(w, top_h + 48), (x0, y0))
+    for k, (dy, shift) in enumerate([(top_h - 1, 0), (top_h + 15, 5), (top_h + 31, 11)]):
+        for x in range(0, w, 16):
+            canvas.alpha_composite(south.crop((0, 0, min(16, w - x), 10)), (x0 + x, y0 + dy))
+    if east_end:
+        for y in range(y0 + rim_from, y0 + top_h + 41):
+            canvas.putpixel((x0 + w - 1, y), hx(RAMP[4]) + (255,)); canvas.putpixel((x0 + w - 2, y), hx(RAMP[5]) + (255,))
+def build_b():
+    c = floor()
+    terraced_wall(c, 192, 0, 80, 32)
+    shadow(c, 192, 80, 80, 10)
+    terraced_wall(c, 0, 0, 192, 64, rim_from=32)
+    shadow(c, 0, 112, 192, 12)
+    return finish(c)
 def build():
     c = floor()
     # wall A (front) and wall B (set back north), the shadows they throw, A's east side over B's inner corner
-    wall(c, 192, 0, 80, 32, phase=37)
+    wall(c, 192, 0, 80, 32, phase=128)
     shadow(c, 192, 80, 80, 10)
     shadow(c, 277, 0, 6, 80, (80, 60, 40, 25, 15, 8))
-    c.alpha_composite(side_strip(80), (272, 0))
-    wall(c, 0, 0, 192, 64, rim_from=32)
+    wall(c, 0, 0, 192, 64, rim_from=32, phase=16)
     shadow(c, 0, 112, 192, 12)
     shadow(c, 197, 32, 7, 80, (90, 70, 50, 30, 18, 8, 4))
-    c.alpha_composite(side_strip(80), (192, 32))
+    return finish(c)
+def finish(c):
     for i, (x, y) in enumerate([(20, 112), (84, 114), (150, 113), (212, 82), (250, 80)]): decal(c, 'decal_rubble', RUBBLE, i % 4, x, y)
     for i, (x, y) in enumerate([(120, 180), (190, 150), (60, 150), (270, 190), (300, 120)]): decal(c, 'decal_pebbles', RUBBLE, i % 4, x, y)
     scree(c)
@@ -207,4 +228,5 @@ def build():
     scree(c, scree_after)      # rubble at the spires' feet, in front of them
     return c
 if __name__ == '__main__':
-    c = build(); c.save(sys.argv[1]); c.resize((c.width * 3, c.height * 3), 0).save(sys.argv[1].replace('.png', '_x3.png'))
+    c = build_b() if len(sys.argv) > 2 and sys.argv[2] == 'b' else build()
+    c.save(sys.argv[1]); c.resize((c.width * 3, c.height * 3), 0).save(sys.argv[1].replace('.png', '_x3.png'))
