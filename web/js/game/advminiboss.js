@@ -21,9 +21,10 @@ import { KEYS2, MINI2_AFTER, MINI2_FOES, MINI2_HURT, MINI2_MOVES, MINI2_ROLES, M
 import DAHU from "./advmini-dahu-fight.js";
 import KARKADANN from "./advmini-karkadann-fight.js";
 import BLUECAP from "./advmini-bluecap-fight.js";
+import BERBEROKA from "./advmini-berberoka-fight.js";
 
 /** The others, each in a file of its own: { id, names, foes, bosses, keys, moves, roles, after, tick, hurt }. */
-const MORE = [DAHU, KARKADANN, BLUECAP];
+const MORE = [DAHU, KARKADANN, BLUECAP, BERBEROKA];
 const all = (k) => Object.assign({}, ...MORE.map((m) => m[k]));
 export const NAMES_MINI = { alicanto: "Alicanto", ...NAMES_MINI2, ...all("names") };
 /** Every number that may still move. `hits`: ordinary attacks to fall, at the damage it takes when neither hungry nor full. */

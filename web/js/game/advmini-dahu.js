@@ -45,13 +45,13 @@ export function dahuPicture(it, o = {}) {
     for (let i = 0; i < 46; i++) { const x = 5 + ((i * 19) % 40), y = 6 + ((i * 13) % 24); box(p, x, y, 3, 1, i % 3 ? WOOL[2] : WOOL[1]); put(p, x + 3, y + 1, WOOL[1]); } // (curls)
     slope(p, 0.2);
   } else if (it.part === "head") {
-    p = recolour(lump([[14, 14], [12, 18], [11, 20], [6, 30], [4, 34], [9, 24], [11, 20], [12, 18], [13, 16], [13, 16], [14, 14], [14, 14], [14, 14], [15, 12], [16, 10], [17, 8], [18, 6], [19, 4]], { seed: 89, joint: 12 }), WOOL);
+    p = recolour(lump([[14, 14], [12, 18], [11, 20], [6, 30], [4, 34], [9, 24], [11, 20], [12, 18], [13, 16], [13, 16], [14, 14], [14, 14], [14, 14], [15, 12], [16, 10], [17, 8], [18, 6], [19, 4]], { seed: 89, joint: 14 /* (to one side of its neck: it looks along its slope) */ }), WOOL);
     const X = 22, look = (o.turn || 0) * 2, big = horns(p);
     p = big.p; const D = big.dy;
     for (const s of [-1, 1]) { box(p, X + s * 6 - 2, D + 6, 5, 4, LINE); box(p, X + s * 6 - 1, D + 7, 3, 2, "#f9c22b"); if (o.dizzy) { box(p, X + s * 6 - 1, D + 7, 3, 2, "#ffffff"); put(p, X + s * 6, D + 7, LINE); } else box(p, X + s * 6 - 1 + (look > 0 ? 1 : 0), D + 8, 2, 1, LINE); }
     box(p, X - 3, D + 11, 7, 3, "#7f708a"); box(p, X - 2, D + 12, 2, 1, LINE); box(p, X + 2, D + 12, 2, 1, LINE);
     for (let i = 0; i < 5; i++) box(p, X - 2 + i, D + 16, 1, 5 - Math.abs(i - 2), i % 2 ? "#8fd3ff" : "#ffffff"); // (frost in its beard)
-  } else p = recolour(lump([[1, 10], [0, 12], [0, 12]], { seed: 91, joint: 3 }), ["#2e222f", "#2e222f", "#3e3546", "#3e3546", "#625565", "#7f708a"]);
+  } else p = recolour(lump([[1, 10], [0, 12], [0, 12]], { seed: 91, joint: 7 }), ["#2e222f", "#2e222f", "#3e3546", "#3e3546", "#625565", "#7f708a"]);
   MADE.set(key, p);
   return p;
 }

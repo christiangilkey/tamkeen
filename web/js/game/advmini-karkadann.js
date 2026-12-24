@@ -40,13 +40,13 @@ export function karkadannPicture(it, o = {}) {
     for (let j = 0; j < 4; j++) for (let i = -28; i <= 28; i++) { const y = 7 + j * 8 + Math.round((i * i) / 90), q = (y * p.w + X + i) * 4; if (p.data[q + 3]) { box(p, X + i, y, 1, 1, (i * 7 + j * 3) % 5 ? "#9e4539" : "#f57d4a"); if ((i & 7) === 0) box(p, X + i, y - 2, 1, 2, LINE); } } // (the folds between its plates, warm)
     if (soft) { const back = recolour(lump(wide(38, 13, 2.2), { seed: 109, joint: 8 }), SOFT); for (let y = 0; y < back.h; y++) for (let x = 0; x < back.w; x++) { const i = (y * back.w + x) * 4; if (back.data[i + 3]) p.data.set(back.data.subarray(i, i + 4), ((y + 2) * p.w + x + X - (back.w >> 1)) * 4); } } // (the plates lifted: the soft hide under them)
   } else if (it.part === "head") {
-    const dy = 14; p = recolour(lump([[20, 1], ...Array.from({ length: dy - 1 }, () => [20, 1]), [8, 24], [3, 34], [2, 36], [4, 32], [6, 28], [7, 26], [7, 26], [6, 28], [5, 30], [5, 30], [5, 30], [6, 28], [7, 26], [9, 22], [12, 16], [14, 12], [15, 10], [17, 6]], { seed: 113, joint: 18 }), HIDE);
+    const dy = 14; p = recolour(lump([[20, 1], ...Array.from({ length: dy - 1 }, () => [20, 1]), [8, 24], [3, 34], [2, 36], [4, 32], [6, 28], [7, 26], [7, 26], [6, 28], [5, 30], [5, 30], [5, 30], [6, 28], [7, 26], [9, 22], [12, 16], [14, 12], [15, 10], [17, 6]], { seed: 113, joint: 21 }), HIDE);
     const X = 22, look = (o.turn || 0) * 2;
     for (let y = 0; y < dy; y++) for (let x = 0; x < p.w; x++) p.data[(y * p.w + x) * 4 + 3] = 0;
     for (const s of [-1, 1]) { box(p, X + s * 8 - 2, dy + 7, 5, 3, LINE); box(p, X + s * 8 - 1, dy + 7, 3, 2, "#f57d4a"); box(p, X + s * 8 + (look > 0 ? 1 : look < 0 ? -1 : 0), dy + 7, 1, 2, "#ffffff"); }
     box(p, X - 8, dy + 13, 4, 2, LINE); box(p, X + 5, dy + 13, 4, 2, LINE);
     for (let i = 0; i < 24; i++) { const w = Math.max(1, Math.round(9 - i * 0.36)), x = X + Math.round((i * i) / 90), y = dy + 13 - i; if (y < 0) break; box(p, x - (w >> 1) - 1, y, w + 2, 1, LINE); box(p, x - (w >> 1), y, w, 1, i % 4 === 0 ? "#966c6c" : "#ab947a"); box(p, x - (w >> 1), y, Math.max(1, w >> 1), 1, i % 4 === 0 ? "#ab947a" : "#fbb954"); } // (its horn, curved, on the nose)
-  } else p = recolour(lump([[2, 12], [0, 16], [0, 16], [0, 16], [0, 16]], { seed: 127, joint: 4 }), ["#4c3e24", "#4c3e24", "#966c6c", "#ab947a", "#fbb954", "#fbb954"]);
+  } else p = recolour(lump([[2, 12], [0, 16], [0, 16], [0, 16], [0, 16]], { seed: 127, joint: 9 }), ["#4c3e24", "#4c3e24", "#966c6c", "#ab947a", "#fbb954", "#fbb954"]);
   MADE.set(key, p);
   return p;
 }

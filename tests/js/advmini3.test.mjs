@@ -16,8 +16,10 @@ import KARKADANN, { KARKADANN as KARKADANN_TUNE } from "../../web/js/game/advmin
 import KARKADANN_BODY from "../../web/js/game/advmini-karkadann.js";
 import BLUECAP, { BLUECAP as BLUECAP_TUNE } from "../../web/js/game/advmini-bluecap-fight.js";
 import BLUECAP_BODY from "../../web/js/game/advmini-bluecap.js";
+import BERBEROKA, { BERBEROKA as BERBEROKA_TUNE } from "../../web/js/game/advmini-berberoka-fight.js";
+import BERBEROKA_BODY from "../../web/js/game/advmini-berberoka.js";
 
-const DT = 1 / 30, PAIRS = [[DAHU, DAHU_BODY], [KARKADANN, KARKADANN_BODY], [BLUECAP, BLUECAP_BODY]];
+const DT = 1 / 30, PAIRS = [[DAHU, DAHU_BODY], [KARKADANN, KARKADANN_BODY], [BLUECAP, BLUECAP_BODY], [BERBEROKA, BERBEROKA_BODY]];
 const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
 const me = (a) => a.inst.mine[a.inst.me];
 /** An area with this mini boss alone in it; nothing attacks by itself. */
@@ -146,4 +148,19 @@ test("the Bluecap: left alone it moves by itself, and lights a dark lamp again",
   assert.ok(until(a, f, () => f.adv.mode === "in", 3)); f.adv.struck = true; run(a, f, DT); assert.equal(dark(), 1);
   assert.ok(until(a, f, () => f.adv.mode === "in", 3));
   assert.ok(until(a, f, () => dark() === 0, BLUECAP_TUNE.staySlow + 4));
+});
+
+test("the Berberoka: it draws you in as it drinks (slower than you walk), and is wide open; every hit shrinks the flood", () => {
+  const flood = (hits) => {
+    const { a, f } = meet(BERBEROKA); wake(a, f); const closed = blow(a, f);
+    assert.ok(until(a, f, () => f.adv.mode === "drink", 14, () => at(a, f, 80)), "it drinks");
+    at(a, f, 100); const x0 = Math.hypot(me(a).x - f.x, me(a).y - f.y); run(a, f, 1); const got = x0 - Math.hypot(me(a).x - f.x, me(a).y - f.y);
+    assert.ok(got <= BERBEROKA_TUNE.pull * 1.1, "never faster than that"); assert.ok(BERBEROKA_TUNE.pull < 57 / 2);
+    for (let i = 0; i < hits; i++) assert.ok(blow(a, f) > closed * 2);
+    assert.ok(until(a, f, () => f.adv.mode === "pour", 6)); const z = a.zones.find((q) => q.move === "berberoka_flood"); assert.ok(z);
+    assert.ok(until(a, f, () => f.adv.mode === "empty", 3)); assert.ok(until(a, f, () => f.adv.mode === "up", 3));
+    return { r: z.r, got };
+  };
+  const all = flood(0), less = flood(2);
+  assert.ok(all.got > 8, `it draws you in: ${all.got}`); assert.equal(all.r, BERBEROKA_TUNE.flood); assert.equal(less.r, BERBEROKA_TUNE.flood - 2 * BERBEROKA_TUNE.less);
 });

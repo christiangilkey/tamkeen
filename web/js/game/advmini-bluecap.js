@@ -49,8 +49,8 @@ export function bluecapPicture(it, o = {}) {
     p = recolour(stone({ len: 24, seed: 131, shape: [[-4, 1.6], [24, 1.6], [26, 1]], marks: [] }, it.ang), LEATHER);
     const a = ((it.ang + 90) * Math.PI) / 180, h = (it.ang * Math.PI) / 180, R = p.px;
     for (const big of [1, 0]) for (let i = -11; i <= 11; i++) { const bend = -(i * i) / 34, x = R + Math.cos(h) * (22 + bend) + Math.cos(a) * i, y = R + Math.sin(h) * (22 + bend) + Math.sin(a) * i, w = Math.abs(i) > 8 ? 1 : 2; box(p, Math.round(x) - big, Math.round(y) - big, w + big * 2, w + big * 2, big ? LINE : i < 0 ? IRON[4] : IRON[3]); }
-  } else if (it.part === "cap") { p = recolour(lump([[7, 12], [5, 16], [4, 18], [4, 18], [3, 20], [3, 20], [0, 26], [1, 24]], { seed: 137, joint: 6 }), LEATHER); box(p, 12, 5, 6, 4, LINE); box(p, 13, 6, 4, 2, "#f9c22b"); }
-  else { p = recolour(lump([[2, 7], [1, 10], [0, 12], [0, 12], [0, 12], [1, 11], [2, 9], [1, 10], [1, 10]], { seed: 139, joint: 5 }), LEATHER); box(p, it.flip ? 0 : 12, 5, 3, 4, LINE); box(p, it.flip ? 1 : 11, 6, 3, 2, "#e6904e"); }
+  } else if (it.part === "cap") { p = recolour(lump([[7, 12], [5, 16], [4, 18], [4, 18], [3, 20], [3, 20], [0, 26], [1, 24]], { seed: 137, joint: 14 }), LEATHER); box(p, 12, 5, 6, 4, LINE); box(p, 13, 6, 4, 2, "#f9c22b"); }
+  else { p = recolour(lump([[2, 7], [1, 10], [0, 12], [0, 12], [0, 12], [1, 11], [2, 9], [1, 10], [1, 10]], { seed: 139, joint: 7 }), LEATHER); box(p, it.flip ? 0 : 12, 5, 3, 4, LINE); box(p, it.flip ? 1 : 11, 6, 3, 2, "#e6904e"); }
   MADE.set(key, p);
   return p;
 }
