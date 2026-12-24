@@ -198,6 +198,16 @@ jobs:
     if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.build.result == 'success' && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      # Only a major release is announced (web/js/whatsnew.js isMajor). The installed apps ask GitHub for the "latest"
+      # release and say so when it is newer, so a small one is published without that mark.
+      - name: Is this a major release?
+        id: major
+        run: |
+          cp web/js/whatsnew.js "$RUNNER_TEMP/whatsnew.mjs"
+          echo "import { isMajor } from './whatsnew.mjs'; console.log(isMajor(process.env.GITHUB_REF_NAME.slice(1)));" > "$RUNNER_TEMP/major.mjs"
+          LATEST=$(node "$RUNNER_TEMP/major.mjs")
+          echo "latest=$LATEST" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -206,3 +216,4 @@ jobs:
         with:
           files: dist/*
           generate_release_notes: true
+          make_latest: ${{ steps.major.outputs.latest }}
