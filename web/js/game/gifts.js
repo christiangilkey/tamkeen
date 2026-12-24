@@ -22,6 +22,7 @@
 // Giving something to wear never puts it on: the dress-up rules (rules.wearProblem) apply when the owner does.
 
 import { BEASTS, GROWN, MOVES, STAGES, TAGS, TYPES, itemById } from "./data.js";
+import { kindNameSaid } from "./beastnames.js";
 import { beastOf, newGenome } from "./genome.js";
 import { feature } from "../prototype.js";
 import { garden } from "./idle.js";
@@ -170,7 +171,7 @@ export function giftLines(what, t = (s, ...a) => s.replace(/\{(\d)\}/g, (_, i) =
   for (const id of gift.tags || []) lines.push(t(TAGS[id]));
   for (const c of gift.creatures || []) {
     const b = BEASTS.find((x) => x.id === c.beast);
-    lines.push(c.stage === "egg" ? t("{0} egg", t(TYPES[b.type].name)) : `${t(b.name)} (${stageName(c.stage, t)})`);
+    lines.push(c.stage === "egg" ? t("{0} egg", t(TYPES[b.type].name)) : `${kindNameSaid(b.id)} (${stageName(c.stage, t)})`); // (prototype "creature_names_new": beastnames.js)
   }
   return lines;
 }

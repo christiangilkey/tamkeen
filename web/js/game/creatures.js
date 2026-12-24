@@ -4,7 +4,7 @@
 // behind the sheet's "?" (info.js), not on the pages. The blocks use the shared .gs-block / .gs-label look.
 
 import { h } from "../app.js";
-import { BADGES, BASE_STATS, GROWN, STAGES, TRAITS, TYPES, beastById, prizeOf, said } from "./data.js";
+import { BADGES, BASE_STATS, GROWN, STAGES, TRAITS, TYPES, prizeOf, said } from "./data.js";
 import { progressText } from "./screenparts.js";
 import { describe, formOf, isGrown, stageOf } from "./genome.js";
 import { reshape, setActive, setShowcase, showcaseOf, variantOptions } from "./rules.js";
@@ -23,6 +23,7 @@ import { isHungry } from "./idle.js";
 import { hungryButton, hungrySignHtml } from "./hunger-ui.js";
 import { creatureBadges, eggTalentLine, livingStage, talentCard, talentRows } from "./talents-ui.js";
 import { livelyList } from "./creatures-lively.js";
+import { kindName, nameStory, namesNew } from "./beastnames.js";
 
 const ART = new URL("../../game-art/", import.meta.url).href;
 const STAGE_NAME = { egg: "Egg", hatchling: "Hatchling", juvenile: "Juvenile" };
@@ -32,7 +33,10 @@ const HABIT_NAME = { listener: "Listening", reader: "Reading", collector: "Colle
 const STAT_TOP = Object.fromEntries(["hp", "atk", "def", "spd"].map((k) => [k, Math.max(...Object.values(BASE_STATS).map((s) => s[k]))]));
 const HATCH_AT = STAGES.find((s) => s.id === "hatchling").from;
 const isEgg = (g) => stageOf(g.growth).id === "egg";
-const titleOf = (g) => g.name || (isEgg(g) ? "Egg" : beastById(describe(g).beast).name);
+// (prototype "creature_names_new": the kind's name from folklore, beastnames.js; with it off, the old name as before)
+const titleOf = (g) => g.name || (isEgg(g) ? "Egg" : kindName(describe(g).beast));
+/** Whether a creature's title is a name (its owner's, or a kind's new one), which the page's translator leaves alone. */
+const isNamed = (g) => !!g.name || (namesNew() && !isEgg(g));
 
 /** Fill `body` again and keep where the page was scrolled to. */
 function keepScroll(body, fill) {
@@ -60,14 +64,14 @@ export function creaturesPanel(body, game, changed, seed = null) {
 /** Every creature as a tile: its picture, name and element. A tap opens its entry. */
 function list(body, game, changed) {
   // (prototype "creatures_lively": each creature in a window onto its own land, the one at home big: creatures-lively.js)
-  if (feature("creatures_lively")) { body.append(livelyList(game, { title: titleOf, stage: (g) => STAGE_NAME[stageOf(g.growth).id], open: (g) => { creaturesPanel(body, game, changed, g.seed); body.scrollTop = 0; } })); return; }
+  if (feature("creatures_lively")) { body.append(livelyList(game, { title: titleOf, named: isNamed, stage: (g) => STAGE_NAME[stageOf(g.growth).id], open: (g) => { creaturesPanel(body, game, changed, g.seed); body.scrollTop = 0; } })); return; }
   const block = h(`<div class="gs-block"><div class="gs-label">Your creatures</div><div class="cr-grid"></div></div>`);
   game.roster.forEach((g, i) => {
     const tile = h(`<button type="button" class="cr-tile${i === game.active ? " on" : ""}"><span class="cr-tile-pic"></span><strong></strong></button>`);
     tile.querySelector(".cr-tile-pic").append(picture(g, 88, 64));
     const name = tile.querySelector("strong");
     name.textContent = titleOf(g);
-    if (g.name) name.setAttribute("translate", "no"); // a name its owner gave it
+    if (isNamed(g)) name.setAttribute("translate", "no"); // a name its owner gave it
     tile.append(elementBadge(g.type));
     if (isHungry(g)) tile.append(h(hungrySignHtml(g))); // (prototype "hunger")
     if (i === game.active) {
@@ -97,6 +101,8 @@ function entry(body, game, changed, g, back) {
   }
   body.append(hero(body, game, changed, g, i, repaint));
   if (isEgg(g)) return;
+  const origin = nameBlock(g); // (prototype "creature_names_new": where its kind's name comes from)
+  if (origin) body.append(origin);
   // Battle things together (its numbers, then its moves), then its look, then the record of how it was raised.
   const toShop = () => import("./shop.js").then((m) => m.openShop("shop", changed));
   // (prototype "talents": the stats are on the card itself, with the talents in blue)
@@ -105,6 +111,30 @@ function entry(body, game, changed, g, back) {
   const looks = lookBlock(game, g, i, repaint);
   if (looks) body.append(looks);
   body.append(raisedBlock(g));
+}
+
+/**
+ * Where a creature kind's name comes from (prototype "creature_names_new"): the name, in its own letters too, how to
+ * say it, the language it is from and a few sentences of the story. Small and quiet, under the creature's own block.
+ * Null with the prototype off.
+ */
+function nameBlock(g) {
+  const about = nameStory(describe(g).beast);
+  if (!about) return null;
+  const block = h(`<div class="gs-block cr-origin"><div class="gs-label">Where its name comes from</div>
+    <p class="cr-origin-name"><strong translate="no"></strong><span class="cr-origin-own" translate="no" hidden></span></p>
+    <p class="small cr-origin-say"></p><p class="small muted cr-origin-story"></p></div>`);
+  block.querySelector("strong").textContent = about.name;
+  if (about.script) {
+    const own = block.querySelector(".cr-origin-own");
+    own.hidden = false;
+    own.textContent = about.script;
+    if (about.scriptNote) own.title = t(about.scriptNote);
+  }
+  const say = t("Say it: {0}", about.say) + (about.sayNote ? ` (${t(about.sayNote)})` : "");
+  block.querySelector(".cr-origin-say").textContent = `${say} · ${t(about.from)}`;
+  block.querySelector(".cr-origin-story").textContent = t(about.story);
+  return block;
 }
 
 /** The top block: a big picture on its element's colour, the name, element, stage and growth, and what to do with it. */
@@ -121,12 +151,16 @@ function hero(body, game, changed, g, i, repaint) {
   block.querySelector(".cr-no").textContent = `#${g.seed}`;
   const name = block.querySelector("strong");
   name.textContent = titleOf(g);
-  if (g.name) name.setAttribute("translate", "no");
+  if (isNamed(g)) name.setAttribute("translate", "no");
   // The element, then what it is (when it has a name of its own) and its stage.
   const tags = block.querySelector(".cr-tags");
   tags.append(elementBadge(g.type));
-  const what = [g.name && !egg ? beastById(describe(g).beast).name : "", egg && !g.name ? "" : STAGE_NAME[stageOf(g.growth).id]].filter(Boolean);
-  for (const w of what) tags.append(Object.assign(h(`<span class="cr-tag"></span>`), { textContent: w }));
+  const what = [g.name && !egg ? kindName(describe(g).beast) : "", egg && !g.name ? "" : STAGE_NAME[stageOf(g.growth).id]].filter(Boolean);
+  for (const w of what) {
+    const tag = Object.assign(h(`<span class="cr-tag"></span>`), { textContent: w });
+    if (namesNew() && w !== STAGE_NAME[stageOf(g.growth).id]) tag.setAttribute("translate", "no"); // (the kind's new name)
+    tags.append(tag);
+  }
   if (isHungry(g)) tags.append(hungryButton(game, g, repaint)); // (prototype "hunger": a tap says so, and feeds it)
   // Growing: an egg towards hatching, a creature towards fully grown.
   const share = egg ? g.growth / HATCH_AT : g.growth / GROWN;

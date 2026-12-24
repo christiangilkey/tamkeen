@@ -4232,6 +4232,14 @@ button.vf-tick:hover:not(:disabled) { background: var(--surface-2); }
 .cl-badges .badge-slot, .cl-badges .badge-slot:hover:not(:disabled) { background: transparent; }
 .cl-badges .badge-pic { width: 64px; height: 64px; background: var(--surface); }
 .cl-badges .badge-slot.got .badge-pic { background: color-mix(in srgb, var(--gold) 22%, var(--surface)); }
+/* Where a creature kind's name comes from (prototype "creature_names_new"): small and quiet, under the creature's own
+   block on its page. Plain text, no surface of its own. */
+.cr-origin { gap: var(--s-8); }
+.cr-origin p { margin: 0; }
+.cr-origin-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-4) var(--s-12); font-size: var(--fs-16); }
+.cr-origin-own { color: var(--ink-2); }
+.cr-origin-say { color: var(--ink); }
+.cr-origin-story { line-height: var(--lh-text); }
 .cl-card:not(.cl-home) .cl-grow { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-8); }
 .cl-card:not(.cl-home) .cl-grow > .muted { display: none; }
 .cr-egg { image-rendering: pixelated; image-rendering: crisp-edges; }

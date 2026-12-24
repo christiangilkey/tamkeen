@@ -27,7 +27,8 @@ import { states as reviewStates } from "../review/deck.js";
 import { openModal } from "../components/modal.js";
 import { icon as lineIcon } from "../icons.js";
 import * as social from "../social.js";
-import { EMOTES, FX_FRAMES, GROWN, HABITAT, SHADOW, STAGES, TYPES, beastById, itemById } from "./data.js";
+import { EMOTES, FX_FRAMES, GROWN, HABITAT, SHADOW, STAGES, TYPES, itemById } from "./data.js";
+import { kindNameInLine } from "./beastnames.js";
 import { homeOf, isSmall, putAway, setSpot, spotOf } from "./home.js";
 import { automated, collect, garden, hearts, isHungry, tick as gardenTick } from "./idle.js";
 import { feedBest, hungryButton, wantedFood } from "./hunger-ui.js";
@@ -273,7 +274,7 @@ export function habitat() {
     const pct = Math.min(100, Math.round(((game.creature.growth - stage.from) / (to - stage.from)) * 100));
     // Each piece goes through t() so the line reads naturally in the user's language.
     const kind = t(TYPES[look.type].name);
-    const what = stage.id === "egg" ? t("{0} egg", kind) : t("{0} {1}", kind, t(beastById(look.beast).name).toLocaleLowerCase(uiLanguage()));
+    const what = stage.id === "egg" ? t("{0} egg", kind) : t("{0} {1}", kind, kindNameInLine(look.beast, uiLanguage())); // (prototype "creature_names_new": a new name keeps its capital, beastnames.js)
     return `${what} · ${t(STAGE_LABEL[stage.id])}`
       + (next ? ` ${t("· {0}% to {1}", pct, t(STAGE_LABEL[next.id].toLowerCase()))}`
         : game.creature.show ? "" : grown ? ` ${t("· fully grown")}` : ` ${t("· {0}% to fully grown", pct)}`);
