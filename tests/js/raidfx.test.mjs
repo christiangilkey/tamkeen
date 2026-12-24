@@ -153,3 +153,16 @@ test("an attack's own drawing takes its place as soon as there is one, in the ve
   assert.deepEqual([...d], [0xfb, 0x6b, 0x1d, 255, 255, 255, 255, 255, 0x90, 0x5e, 0xa9, 0]);
   assert.deepEqual(DRAWN_IN, RAMPS.dusk.slice(0, 6)); assert.equal(OWN.sprout.map.length, PIECES.sprout.frames);
 });
+
+test("a ring's pieces keep out of its way through, and are down soon after it has passed", () => {
+  for (const id of ["babble_wave", "flare", "thicket_ring", "bottle_undertow"]) for (const z of zonesOf(id)) {
+    assert.ok(z.gap > 0, id);
+    const list = cuesFor(z).filter((c) => !c.any && c.piece !== "scar");
+    assert.ok(list.length > 20, id);
+    for (const c of list) {
+      const dx = c.x - z.x, dy = c.y - z.y, on = dx * Math.cos(z.gapAt) + dy * Math.sin(z.gapAt), off = Math.abs(dy * Math.cos(z.gapAt) - dx * Math.sin(z.gapAt));
+      assert.ok(on < 0 || off >= z.gap / 2 + c.R * 0.7, `${id}: a piece leans over the way through`);
+      assert.ok(cueLife(c) <= 0.56, `${id}: ${cueLife(c)} s`);
+    }
+  }
+});

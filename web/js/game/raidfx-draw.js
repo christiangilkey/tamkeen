@@ -78,6 +78,7 @@ export function raidFxDrawer({ ctx, calm = () => false, version = () => "", elem
   function frameOf(c, age) {
     const p = PIECES[c.piece], at = STARTS[c.piece];
     if (p.loop) return Math.floor((age * 1000) / p.ms) % p.frames;
+    if (c.quick) age *= c.quick;
     if (c.hold) {
       const [a, z] = p.hold || [Math.min(2, p.frames - 1), Math.min(2, p.frames - 1)], from = at[a], until = from + c.hold;
       if (age > from && age < until) { const n = z - a + 1, k = Math.floor((age - from) / 0.1); return a + (n > 1 ? (k + Math.floor(c.x)) % n : 0); }

@@ -23,7 +23,7 @@ const TAU = Math.PI * 2;
 export const MAX_CUES = 200;   // for one danger zone (a shape that asks for more is thinned evenly, never cut off)
 export const REACH = 230;      // px: shapes that cross the whole arena get pieces this far from their middle (past a phone's screen)
 /** How long a cue is on the screen. */
-export const cueLife = (c) => c.life || STARTS[c.piece][PIECES[c.piece].frames] + (c.hold || 0);
+export const cueLife = (c) => c.life || (STARTS[c.piece][PIECES[c.piece].frames] + (c.hold || 0)) / (c.quick || 1);
 
 /** Is this spot on the ground a zone hurts? (its drawn shape, without a creature's body added) */
 export function onShape(z, x, y) {
@@ -161,11 +161,21 @@ const BY_KIND = { circle: "rain", ring: "wave", line: "stream", cone: "breath", 
 export const gestureOf = (z) => (ACTS[z.move] && GESTURES[ACTS[z.move][0]] ? ACTS[z.move][0] : BY_KIND[z.kind] || "rain");
 export const GESTURE_IDS = Object.keys(GESTURES);
 
+/** A ring hurts only where its wave is: what it throws up is down again soon after it has passed, so the ground behind it
+ * doesn't look as if it still hurt. */
+export const RING_QUICK = 1.8;
+/** Whether a ring's piece stands clear of the way through (its middle being on hurting ground isn't enough: it is wide). */
+function besideLane(z, c) {
+  if (!(z.gap > 0)) return true;
+  const ux = Math.cos(z.gapAt), uy = Math.sin(z.gapAt), dx = c.x - z.x, dy = c.y - z.y;
+  return dx * ux + dy * uy < 0 || Math.abs(dy * ux - dx * uy) >= z.gap / 2 + c.R * 0.7;
+}
 /** Everything that happens as this danger zone lands, in the order it comes. */
 export function cuesFor(z) {
   const S = sheet(z);
   GESTURES[gestureOf(z)](z, S);
-  const all = S.cues, over = all.length / MAX_CUES;
+  const all = z.kind === "ring" ? S.cues.filter((c) => c.any || c.piece === "scar" || besideLane(z, c)) : S.cues, over = all.length / MAX_CUES;
+  if (z.kind === "ring") for (const c of all) if (c.piece !== "scar" && !c.life) c.quick = RING_QUICK;
   return (over > 1 ? all.filter((_, i) => Math.floor(i / over) !== Math.floor((i - 1) / over)) : all).sort((a, b) => a.t - b.t);
 }
 /** Chain Lightning as it lands: from each creature to each one it reaches (`who`: [{x, y}], `z.r` its reach). */
