@@ -335,6 +335,16 @@ export function adventureNet({ team, cards = 0, v2 = false, level = 1, area = "w
     // (prototype adv_light: the look this area wears decides its light and weather, advlight.js; off, the screen's own rule)
     look: () => look,
     sky: () => (look && a ? LT.lookSky(a.map, look, { inside: !!(a.map.canyon && a.floors && a.floors.at > 0) }) : null),
+    // (in the dark: a soft light on every foe near the creature but the one the screen lights already, and a small
+    // violet one on loose letters, so neither is lost at night or in a cave; `share`: how dark it is, 0..1)
+    lights: (v, share) => {
+      const adv = v && v.adv, me = v && v.me, out = [];
+      if (!look || !adv || !me) return out;
+      const close = (p) => Math.abs(p.x - me.x) < 440 && Math.abs(p.y - me.y) < 440;
+      for (const f of adv.foes || []) if (!f.hidden && !f.leaving && f.id !== adv.engaged && close(f)) out.push([Math.round(f.x), Math.round(f.y) - 10, 28, 0.42 * share, undefined, [255, 240, 220]]);
+      for (const d of adv.drops || []) if (!d.gone && close(d)) out.push([Math.round(d.x), Math.round(d.y) - 4, 16, 0.38 * share, undefined, [226, 200, 255]]);
+      return out;
+    },
     result: () => AB.result(a),
     players: () => [],
     attach: () => {},

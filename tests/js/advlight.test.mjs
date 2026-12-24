@@ -124,3 +124,14 @@ test("the air that is weather shows only in a look with that weather; other air 
   }
   assert.equal(LT.airOn("pass", "snowfall", null), true, "no look (the switch off): everything, as before");
 });
+
+test("in the dark the other foes and the loose letters carry a small light, only under the switch", () => {
+  const lb = src("game/livebattle-ui.js"), ui = src("game/adventure-ui.js");
+  // the battle screen asks Adventure for them only when the area has a look (adv_light on) and it is dark at all
+  assert.match(lb, /const more = LOOK && NET\.lights && share > 0\.05 \? NET\.lights\(v, share\) : \[\];/);
+  assert.match(lb, /lights: \[\.\.\.lamps, \.\.\.own, \.\.\.props, \.\.\.more\]/);
+  // every foe near the creature but the engaged one (the screen lights that one already), never a hidden or a leaving one; loose letters, violet
+  assert.match(ui, /lights: \(v, share\) => \{\n\s+const adv = v && v\.adv, me = v && v\.me, out = \[\];\n\s+if \(!look \|\| !adv \|\| !me\) return out;/);
+  assert.match(ui, /if \(!f\.hidden && !f\.leaving && f\.id !== adv\.engaged && close\(f\)\) out\.push\(\[Math\.round\(f\.x\), Math\.round\(f\.y\) - 10, 28, 0\.42 \* share,/);
+  assert.match(ui, /for \(const d of adv\.drops \|\| \[\]\) if \(!d\.gone && close\(d\)\) out\.push\(\[Math\.round\(d\.x\), Math\.round\(d\.y\) - 4, 16, 0\.38 \* share, undefined, \[226, 200, 255\]\]\);/);
+});
