@@ -164,16 +164,24 @@ export const AREA_PROPS = {
   snow_cairn: P("Snow cairn", 16, 32, 1, "stalagmite", { breaks: "stone" }),
   pass_stone: P("Milestone, its name worn off", 16, 32, 1, "pillar"),
   pass_marker: P("The pass marker", 96, 64, 6, "rock_big_ice", { landmark: true }),
-  // High pass's frosted trees (the owner, 2026-12-23: "the trees need to be frosted trees", then "twice as big"): the
-  // sizes the art chat is drawing them at (notes: adventure-canyon-art-brief.md (a)). `fade`: twice a creature's
-  // height and more, so one thins while the player's creature or a foe is behind its crown (livebattle-ui.js
-  // drawProp). `apart`: tiles kept between two of these, so the big crowns stand alone and never stack into a wall.
-  frost_pine: P("Frosted pine", 64, 128, 2, "pine_snowy", { breaks: "wood", fade: true, apart: 4 }),
-  frost_spruce: P("Frosted spruce", 64, 160, 2, "pine_tall", { breaks: "wood", fade: true, apart: 4 }),
-  snow_ghost: P("Buried fir", 64, 96, 3, "pine", { breaks: "wood", fade: true, apart: 4 }),
-  hoarfrost_tree: P("Hoarfrost tree", 96, 128, 2, "tree_bare_snowy", { breaks: "wood", fade: true, apart: 5 }),
-  frost_sapling: P("Frosted sapling", 32, 64, 1, "pine_dead", { breaks: "wood" }),
-  frost_log: P("Frosted log", 96, 64, 4, "log_fallen", { breaks: "wood" }),
+  // High pass's frosted trees (the owner, 2026-12-23: "the trees need to be frosted trees", then "twice as big").
+  // The six small ones are drawn (the art chat, 97f0de963; the winter village uses the same pictures, so they stay as
+  // they are). The double-size ones High pass stands will come under the same names ending in _big (notes:
+  // adventure-canyon-art-brief.md (a)); until each lands it is drawn as its small one.
+  // `fade`: twice a creature's height and more, so one thins while the player's creature or a foe is behind its
+  // crown (livebattle-ui.js drawProp). `apart`: tiles kept between two of these, so the big crowns stand alone.
+  frost_pine: P("Frosted pine", 32, 64, 2, "pine_snowy", { breaks: "wood", drawn: true }),
+  frost_spruce: P("Frosted spruce", 32, 80, 2, "pine_tall", { breaks: "wood", drawn: true }),
+  snow_ghost: P("Buried fir", 32, 48, 2, "pine", { breaks: "wood", drawn: true }),
+  hoarfrost_tree: P("Hoarfrost tree", 48, 64, 2, "tree_bare_snowy", { breaks: "wood", drawn: true }),
+  frost_sapling: P("Frosted sapling", 16, 32, 1, "pine_dead", { breaks: "wood", drawn: true }),
+  frost_log: P("Frosted log", 48, 32, 3, "log_fallen", { breaks: "wood", drawn: true }),
+  frost_pine_big: P("Frosted pine", 64, 128, 2, "frost_pine", { breaks: "wood", fade: true, apart: 4 }),
+  frost_spruce_big: P("Frosted spruce", 64, 160, 2, "frost_spruce", { breaks: "wood", fade: true, apart: 4 }),
+  snow_ghost_big: P("Buried fir", 64, 96, 3, "snow_ghost", { breaks: "wood", fade: true, apart: 4 }),
+  hoarfrost_tree_big: P("Hoarfrost tree", 96, 128, 2, "hoarfrost_tree", { breaks: "wood", fade: true, apart: 5 }),
+  frost_sapling_big: P("Frosted sapling", 32, 64, 1, "frost_sapling", { breaks: "wood" }),
+  frost_log_big: P("Frosted log", 96, 64, 4, "frost_log", { breaks: "wood" }),
   // (the new props go here)
   // The Quiet Market
   caravan_wagon: P("Caravan wagon", 48, 48, 3, "vendor_cart"),
@@ -284,7 +292,7 @@ export const AREAS = {
     // (fewer, bigger trees: the snow map's own pines and bare trees go, about 130 of them, and about 45 frosted
     // ones twice the size stand in their place, each alone, with saplings and a log or two between)
     clear: ["pine", "pine_snowy", "pine_tall", "pine_dead", "tree_bare_snowy"],
-    props: [["frost_pine", 3], ["frost_spruce", 2], ["snow_ghost", 1.5], ["hoarfrost_tree", 1.2], ["frost_sapling", 2.5], ["frost_log", 0.8], ["pass_post", 0.7], ["snow_cairn", 1.4], ["pass_stone", 1.4]],
+    props: [["frost_pine_big", 3], ["frost_spruce_big", 2], ["snow_ghost_big", 1.5], ["hoarfrost_tree_big", 1.2], ["frost_sapling_big", 2.5], ["frost_log_big", 0.8], ["pass_post", 0.7], ["snow_cairn", 1.4], ["pass_stone", 1.4]],
     propOn: ["snow", "bare_ground"], density: 0.02,
     decals: [], landmark: "pass_marker",
     air: ["snowfall"], sound: "wind over the pass, snow sliding off a branch", hazard: null,

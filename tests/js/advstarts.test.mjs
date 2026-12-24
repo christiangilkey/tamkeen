@@ -3,7 +3,7 @@
 // screen code; the screen's use of it (adventure-ui.js) is read as source, as the other Adventure screen tests do.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import * as ST from "../../web/js/game/advstarts.js";
 import * as AR from "../../web/js/game/advareas.js";
 import * as A from "../../web/js/game/adventure.js";
@@ -117,6 +117,7 @@ test("each new starting area is an existing map, dressed only in tiles and props
       for (const p of m.props) assert.ok(battlemap.PROPS[p.id], `${id}: prop ${p.id}`);
       assert.ok(m.advProps.length >= 8, `${id}: ${m.advProps.length} of its own props`);
       for (const p of m.advProps) assert.equal(AR.AREA_PROPS[p.adv].stand, p.id, `${id}: ${p.adv} is drawn as an existing prop until it has art`);
+      if (id === "pass") assert.ok(m.advProps.some((p) => p.id === "frost_pine_big" || p.id === "frost_pine"), "High pass: frosted trees, not the summer map's pines");
     }
     for (const [pid] of a.props) assert.equal(AR.AREA_PROPS[pid].drawn, false, `${id}: ${pid} claims no art of its own`);
     // a landmark and a ground of its own, both drawn as existing pieces for now
@@ -129,13 +130,19 @@ test("each new starting area is an existing map, dressed only in tiles and props
 });
 
 test("High pass: the snow map's small trees go, and fewer frosted ones twice the size stand alone (the owner: \"twice as big\")", () => {
-  const BIG = { frost_pine: [64, 128, 2], frost_spruce: [64, 160, 2], snow_ghost: [64, 96, 3], hoarfrost_tree: [96, 128, 2] };
-  const ALL = { ...BIG, frost_sapling: [32, 64, 1], frost_log: [96, 64, 4] };
+  const BIG = { frost_pine_big: [64, 128, 2], frost_spruce_big: [64, 160, 2], snow_ghost_big: [64, 96, 3], hoarfrost_tree_big: [96, 128, 2] };
+  const ALL = { ...BIG, frost_sapling_big: [32, 64, 1], frost_log_big: [96, 64, 4] };
   for (const [id, [w, h, foot]] of Object.entries(ALL)) {
     const p = AR.AREA_PROPS[id];
     assert.deepEqual([...p.size, p.foot], [w, h, foot], `${id}: the size the art chat draws it at`);
     assert.equal(!!p.fade, !!BIG[id], `${id}: a big tree thins when something is behind it; a small piece never needs to`);
     assert.ok(AR.AREAS.pass.props.some(([q]) => q === id), `${id} stands in High pass`);
+    // until its own picture lands it is drawn as the small frosted tree of the same name, which is drawn (the winter village's too)
+    const small = AR.AREA_PROPS[id.replace(/_big$/, "")];
+    assert.equal(p.stand, id.replace(/_big$/, ""), id);
+    assert.ok(small.drawn && !small.fade && small.size[0] * 2 === w && small.size[1] * 2 === h, `${id}: twice its small one`);
+    assert.ok(existsSync(new URL(`../../web/game-art/battle/terrain/prop_${p.stand}.png`, import.meta.url)), `prop_${p.stand}.png`);
+    assert.equal(existsSync(new URL(`../../web/game-art/battle/terrain/prop_${id}.png`, import.meta.url)), !!p.drawn, `${id}: said to be drawn exactly when its picture is there`);
   }
   const old = AR.AREAS.pass.clear;
   assert.deepEqual([...old].sort(), ["pine", "pine_dead", "pine_snowy", "pine_tall", "tree_bare_snowy"]);

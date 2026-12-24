@@ -74,7 +74,8 @@ test("the new ground and props: each drawn as an existing piece until its art la
     if (g.story) assert.ok([...Object.values(AR.LOCALS).flat(), ...AR.MAKINGS].includes(g.story), `${id}: ${g.story}`);
   }
   for (const [id, p] of Object.entries(AR.AREA_PROPS)) {
-    assert.ok(battlemap.PROPS[p.stand], `${id}: stand-in ${p.stand}`);
+    // (drawn as an existing prop, or as a drawn piece of the areas' own: the big frosted trees as their small ones)
+    assert.ok(battlemap.PROPS[p.stand] || (AR.AREA_PROPS[p.stand] && AR.AREA_PROPS[p.stand].drawn), `${id}: stand-in ${p.stand}`);
     if (p.story) assert.ok([...Object.values(AR.LOCALS).flat(), ...AR.MAKINGS].includes(p.story), `${id}: ${p.story}`);
   }
   for (const [id, d] of Object.entries(AR.AREA_DECALS)) assert.ok(battlemap.DECALS[d.stand], `${id}: stand-in ${d.stand}`);
