@@ -159,6 +159,24 @@ export const DRAW2 = {
     g.fillText(word, x, y - 19);
     g.restore();
   } },
+  rock_door: { layer: "under", draw(g, t, now) { // shut: a hair-thin line in the rock; open: the stone slid to one side, a dark room behind
+    const x = Math.round(t.x), y = Math.round(t.y), W = 26, H = 27, k = t.open ? t.slide || 0 : 0;
+    if (!t.open) {
+      g.fillStyle = C.ink; g.globalAlpha = 0.34;
+      g.fillRect(x - W / 2, y - H + 4, 1, H - 4); g.fillRect(x + W / 2 - 1, y - H + 4, 1, H - 4); g.fillRect(x - W / 2 + 4, y - H, W - 8, 1);
+      for (const s of [-1, 1]) { g.fillRect(x + (s < 0 ? -W / 2 + 1 : W / 2 - 2), y - H + 2, 1, 2); g.fillRect(x + (s < 0 ? -W / 2 + 2 : W / 2 - 4), y - H + 1, 2, 1); }
+      g.fillStyle = C.white; g.globalAlpha = 0.13; g.fillRect(x - W / 2 + 1, y - H + 5, 1, H - 5); g.fillRect(x - W / 2 + 4, y - H + 1, W - 8, 1);
+      g.globalAlpha = 1;
+      return;
+    }
+    g.fillStyle = C.ink; g.fillRect(x - W / 2, y - H + 3, W, H - 3); g.fillRect(x - W / 2 + 3, y - H, W - 6, 3); // (the room's dark)
+    g.fillStyle = "#1b1420"; g.fillRect(x - W / 2 + 3, y - H + 4, W - 6, H - 12);
+    g.fillStyle = C.stoneDark; g.fillRect(x - W / 2 + 2, y - 4, W - 4, 3); // (its floor, where the light reaches)
+    if (t.what === "writing" && k >= 1) { g.fillStyle = C.chalk; g.globalAlpha = 0.7; for (let i = 0; i < 4; i++) g.fillRect(x - 8 + i * 4, y - 22 + (i % 2), 3, 1); g.fillRect(x - 6, y - 19, 9, 1); g.globalAlpha = 1; }
+    const w = Math.round((W - 2) * (1 - k)); // (the stone, sliding into the rock on the right)
+    if (w > 0) { g.fillStyle = C.stoneLo; g.fillRect(x + W / 2 - 1 - w, y - H + 2, w, H - 2); g.fillStyle = C.stoneDark; g.fillRect(x + W / 2 - 1 - w, y - H + 2, 1, H - 2); }
+    if (k < 1 && !still()) { g.fillStyle = C.tan; for (let i = 0; i < 6; i++) { const p = (now / 420 + i * 0.37) % 1; g.globalAlpha = 0.75 * (1 - p); g.fillRect(x - 12 + i * 5, y - H + Math.round(p * H), 1, 2); } g.globalAlpha = 1; } // (dust falling)
+  } },
   gazer: { layer: "things", draw(g, t, now, want) {
     const x = Math.round(t.x), y = Math.round(t.y), img = want("adventure/things/echo_statue.png"), lit = t.turn > 0 && !t.open;
     shadow(g, x, y - 1, 8);
@@ -211,7 +229,7 @@ export const DRAW2 = {
 
 // ---------- over the world ----------
 /** What the new things' own tells are: a dig patch and a buried prize puff dust, the statue's eyes come on... */
-const TELL2 = { lamp_door: ["lamp", 60], dig_sign: ["wobble", 36], gazer: ["eyes", 31], worn_ring: ["eyes", 18], bud: ["leaf", 16], stall: ["lamp", 26] };
+const TELL2 = { rock_door: ["dust", 8], lamp_door: ["lamp", 60], dig_sign: ["wobble", 36], gazer: ["eyes", 31], worn_ring: ["eyes", 18], bud: ["leaf", 16], stall: ["lamp", 26] };
 export function over(g, adv, me, now) {
   const calm = still(), w = adv.world, k = farSight(adv.items) ? 2 : 1;
   if (w && w.light) { // the guiding light: a small warm flame with a soft round of light, bobbing
@@ -235,7 +253,7 @@ export function dots(adv, me) {
   const out = [];
   for (const t of adv.things) {
     if (t.kind === "stall" && t.up && t.wares.some((w) => !w.sold)) out.push({ x: t.x, y: t.y, c: C.glow });
-    else if (t.secret && !t.open && !t.hidden && me && farSight(adv.items) && Math.hypot(t.x - me.x, t.y - me.y) < 340) out.push({ x: t.x, y: t.y, c: C.tealPale });
+    else if (t.secret && t.kind !== "rock_door" && !t.open && !t.hidden && me && farSight(adv.items) && Math.hypot(t.x - me.x, t.y - me.y) < 340) out.push({ x: t.x, y: t.y, c: C.tealPale });
   }
   return out;
 }

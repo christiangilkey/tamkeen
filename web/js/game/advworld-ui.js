@@ -24,7 +24,10 @@ function addStyle() {
 
 /** The line the creature speaks for one of the world's events: {text, ms}, or null (a sound only). */
 export function lineOf(e) {
-  const word = (id) => worldWord(id, studyLanguage(), uiLanguage()) || { word: "", meaning: "", same: true };
+  // (the learned word set apart, and the line led by the app's own direction: an Arabic word first in an English line
+  // would otherwise turn the whole line round)
+  const word = (id) => { const w = worldWord(id, studyLanguage(), uiLanguage()); return w ? { ...w, word: `\u2068${w.word}\u2069` } : { word: "", meaning: "", same: true }; };
+  const lead = (s) => ((typeof document !== "undefined" && document.documentElement.dir) === "rtl" ? "\u200F" : "\u200E") + s;
   switch (e.kind) {
     case "way-seen": return { text: t("There it is: the Waystone!"), ms: 2200 };
     case "way-road": return { text: t("Old road stones. The light in them runs on ahead."), ms: 2600 };
@@ -32,12 +35,14 @@ export function lineOf(e) {
     case "wayfarer": {
       if (e.seen) return null;
       const w = word(e.way); // (the word first; its meaning beside it, so a new word is learnt and not guessed at)
-      return { text: w.same ? t("\"{0}!\" The Muffle points the way.", w.word) : t("\"{0}!\" ({1}) The Muffle points the way.", w.word, w.meaning), ms: 3600 };
+      return { text: w.same ? lead(t("\"{0}!\" The Muffle points the way.", w.word)) : lead(t("\"{0}!\" ({1}) The Muffle points the way.", w.word, w.meaning)), ms: 3600 };
     }
     case "secret-sign": { // (a wrong patch: nothing lost, and the sign's word is told)
       const w = word(e.word);
       return { text: w.same ? t("Nothing here. The sign says: {0}.", w.word) : t("Nothing here. {0} means {1}.", w.word, w.meaning), ms: 3600 };
     }
+    case "rock-hoard": return { text: t("Somebody was asleep in there!"), ms: 2200 };
+    case "rock-writing": { const w = word(e.word); return { text: w.same ? t("A word is scratched on the wall: {0}.", w.word) : t("A word is scratched on the wall: {0}. It means {1}.", w.word, w.meaning), ms: 3800 }; }
     case "shop-shut": return { text: t("A stall with its shutter down. Somebody is in there, but nobody answers."), ms: 2800 };
     case "shop-open": return { text: e.seen ? t("Back at the stall, the shutter rattles up.") : t("Somewhere behind you a shutter rattles up."), ms: 3000 };
     case "shop-sold": return e.item ? null : { text: t("Hot soup: the whole team feels better."), ms: 2200 };

@@ -665,7 +665,7 @@ function makeHud(a, pictures = () => null) {
     for (const e of list || []) {
       switch (e.kind) {
         case "card-open": fightCard(); break;
-        case "way-seen": case "way-help": case "way-road": case "way-hum": case "wayfarer": case "secret-sign": case "shop-open": case "shop-shut": case "shop-sold": { // (advworld-ui.js)
+        case "way-seen": case "way-help": case "way-road": case "way-hum": case "wayfarer": case "secret-sign": case "rock-hoard": case "rock-writing": case "shop-open": case "shop-shut": case "shop-sold": { // (advworld-ui.js)
           const w = WUI.lineOf(e);
           if (w) speak(w.text, w.ms);
           if (e.kind !== "way-hum") sfx(e.kind === "shop-sold" ? "lucky" : e.kind === "way-seen" || e.kind === "shop-open" ? "surprise" : "tick");

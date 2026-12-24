@@ -149,14 +149,15 @@ test("the new secrets take the place of the area's own: as many prizes as before
     const before = own.reduce((s, o) => s + (o.chance === undefined ? 1 : o.chance), 0);
     for (const seed of SEEDS) {
       const rows = S2.secretsFor(id, own, seed);
-      assert.ok(Math.abs(rows.length - before) <= 0.5, `${id}: ${rows.length} secrets, ${before} before`);
+      assert.ok(Math.abs(rows.filter((r) => r.kind !== "rock_door").length - before) <= 0.5, `${id}: ${rows.length} secrets, ${before} before`);
       const a = area(id, seed, { secrets2: true, big: seed % 2 === 0 });
       for (const k of p.add) assert.ok(a.things.some((t) => t.kind === k), `${id}/${seed}: ${k} stands`);
       for (const t of a.things.filter((x) => x.in && x.kind === "satchel")) assert.deepEqual(CH.priceOf(t, 3), { letters: 0, cards: 1 });
     }
   }
-  assert.deepEqual(S2.secretsFor("willow", AB.SECRETS.willow, 5), AB.SECRETS.willow);
-  for (const k of Object.keys(S2.SECRET2_KINDS)) { assert.ok(!SX.SECRET_KINDS[k], `${k}: a name of its own`); const L = S2.SECRET2_LINES[k]; assert.ok(L && L.near && L.open, k); }
+  assert.deepEqual(S2.secretsFor("willow", AB.SECRETS.willow, 5).filter((r) => r.kind !== "rock_door"), AB.SECRETS.willow);
+  assert.deepEqual(S2.secretsFor("archive", [], 5), []);
+  for (const k of Object.keys(S2.SECRET2_KINDS)) { assert.ok(!SX.SECRET_KINDS[k], `${k}: a name of its own`); const L = S2.SECRET2_LINES[k]; assert.ok(L && L.open && (L.near || k === "rock_door"), k); }
 });
 const secret = (kind, seed = 21) => { const a = calm(area("shore", seed, { secrets2: true })); a.things = a.things.filter((t) => t.kind === kind || a.things.some((s) => s.kind === kind && t.in === s.id)); return { a, t: a.things.find((x) => x.kind === kind), prize: a.things.find((x) => x.in) }; };
 
@@ -219,6 +220,30 @@ test("the bud opens with cards answered in the area, however they went, and give
   a.inst.answers.cards += S2.NEED.cards / 2; run(a, 0.1); assert.equal(t.stage, 4);
   assert.ok(!t.open, "not until you are there");
   put(a, t); run(a, 0.2); assert.ok(t.open);
+});
+
+test("a rock door: only in rock, reached on foot, no word and no button before it; walk up, the stone slides, then the chest at its own price", () => {
+  const whats = new Set(); let n = 0;
+  for (const id of ["dungeon", "fort"]) for (const seed of SEEDS) {
+    const a = calm(area(id, seed, { secrets2: true })), doors = a.things.filter((t) => t.kind === "rock_door");
+    assert.ok(doors.length >= 1 && doors.length <= 2, `${id}/${seed}: ${doors.length}`);
+    for (const t of doors) {
+      n++; whats.add(t.what);
+      const c = a.things.find((o) => o.id === t.chest);
+      assert.ok(c.hidden && !c.free && D(t, a.inst.starts.me) >= S2.ROCK.min);
+      put(a, { x: t.x, y: t.y + 40 }); assert.deepEqual(run(a, 0.5).filter((e) => e.kind === "secret-near" && e.what === "rock_door"), []);
+      assert.ok(!t.open);
+      put(a, { x: t.x, y: t.y + 9 }); const ev = run(a, 0.3);
+      assert.ok(ev.some((e) => e.kind === "secret" && e.what === "rock_door") && c.hidden, "the stone first");
+      run(a, 1); assert.equal(c.hidden, false);
+      assert.deepEqual(CH.priceOf(c, 1), CH.priceOf({ kind: c.kind }, 1));
+      a.foes.length = 0; put(a, { x: t.x, y: t.y + 9 }); AB.step(a, 1 / 30);
+      assert.equal(AB.nearThing(a).thing, c.id, "in reach from the sill");
+    }
+  }
+  assert.ok(n > 16 && whats.size === 3, [...whats].join(" "));
+  assert.ok(!area("shore", 8, { secrets2: true }).things.some((t) => t.kind === "rock_door"), "no rock, no door");
+  assert.deepEqual(S2.rockFaces({ cols: 2, rows: 2, tiles: [], rockDoors: [{ x: 40, y: 64 }] }, () => false), [{ x: 40, y: 64 }]);
 });
 
 // ---------- the stall ----------
