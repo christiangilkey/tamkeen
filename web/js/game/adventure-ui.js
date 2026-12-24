@@ -25,6 +25,7 @@ import * as L from "./advlore.js";
 import { relicById, iconOf } from "./advitems.js";
 import { itemCard, itemPic } from "./advbook-ui.js";
 import { SECRET_LINES } from "./advsecrets.js";
+import { shrinkLine } from "./gamemenus.js";
 import * as CHUI from "./advchests-ui.js";
 import * as P from "./advprogress.js";
 import { progressPop } from "./advprogress-ui.js";
@@ -61,6 +62,11 @@ const STYLE = `
 .adv-act { position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 24px);
   padding: 8px 16px; border-radius: 14px; border: 0; background: #0eaf9b; color: #2e222f; font-weight: 700; font-size: var(--fs-14, 14px); }
 .adv-act.cant { background: #625565; color: #c7dcd0; }
+/* (prototype adv_jump) with the jump button up, the use button ends before it: centred in the room to its left (8 px
+   from the edge, 8 px from the jump button), on one line, its words made smaller until they fit, never cut off; on
+   two lines only when even small words don't fit */
+.adv-act.by-jump { left: calc(50% - 27px); max-width: calc(100% - 70px); white-space: nowrap; }
+.adv-act.by-jump.two { white-space: normal; }
 .adv-relic { position: absolute; right: 6px; top: 0; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border-radius: 14px;
   border: 0; background: #f9c22b; color: #2e222f; font-weight: 700; font-size: var(--fs-14, 14px); }
 .adv-relic.wait { background: #625565; color: #c7dcd0; }
@@ -448,6 +454,7 @@ function makeHud(a, pictures = () => null) {
   // (prototype adv_jump: the jump. Its button acts as the finger touches it, as the others; Space on a keyboard; the
   // right trigger on a controller, read as the picture is painted. The engine says when a jump may begin.)
   const JUMPS = !!a.jumpOn;
+  let fitKey = ""; // (the use button's words and the room it had when they were last fitted beside the jump button)
   const jumpBtn = h(`<button type="button" class="adv-jump" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19C5.5 9 9 5.5 12 5.5S18.5 9 20 19"/><path d="M15.8 15.6 20 19l1.6-5"/></svg><span class="adv-jump-n"></span></button>`);
   jumpBtn.setAttribute("aria-label", t("Jump"));
   const doJump = () => { if (JUMPS && !stopped && !dock && !a.over) AB.input(a, { jump: true, jumpHold: true }); };
@@ -559,8 +566,23 @@ function makeHud(a, pictures = () => null) {
     if (box) away.style.top = `${Math.max(0, prog.side() === "top" ? box.bottom + 6 : box.top - away.offsetHeight - 6)}px`;
     if (!away.hidden) padAway();
   }
+  /** (prototype adv_jump) The use button never runs under the jump button: it ends before it, and its words shrink
+   * to fit, never cut off. Fitted again only when the words or the room change. */
+  function fitUse() {
+    const by = !jumpBtn.hidden;
+    btn.classList.toggle("by-jump", by);
+    const key = by && !btn.hidden ? `${btn.textContent}|${arena.clientWidth}` : "";
+    if (key === fitKey) return;
+    fitKey = key;
+    btn.classList.remove("two");
+    btn.style.fontSize = "";
+    if (!key) return;
+    shrinkLine(btn, 10);
+    if (btn.scrollWidth > btn.clientWidth + 1) { btn.classList.add("two"); btn.style.fontSize = "11px"; } // (the longest languages: whole, on two lines)
+  }
   /** The line and the button sit at the foot of the arena's picture (the arena box can be taller than the picture). */
   function place() {
+    if (JUMPS) fitUse(); // (before the buttons are placed: two lines make the use button taller)
     const bottom = canvas ? canvas.offsetTop + canvas.offsetHeight : arena.clientHeight;
     const top = Math.max(0, bottom - (CARDS ? 0 : line.offsetHeight) - 6);
     if (!CARDS) line.style.top = `${top}px`;

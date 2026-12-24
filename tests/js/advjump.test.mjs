@@ -5,6 +5,7 @@
 // same level; if the attack is higher and on the same level as the creature then it doesn't dodge"): every foe attack
 // is LOW or HIGH, a timed jump is over a low one, a high one still lands. Nothing is paid, no battle strength.
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import * as JP from "../../web/js/game/advjump.js";
 import * as IT from "../../web/js/game/advitems.js";
@@ -410,4 +411,19 @@ test("on: no jump while real cards are open (the shield is up), and none while f
   assert.equal(AB.canJump(a), true);
   me(a).fainted = true;
   assert.equal(AB.canJump(a), false);
+});
+
+test("the use button never runs under the jump button: it ends before it, and its words shrink to fit, never cut off", () => {
+  const UI = readFileSync(new URL("../../web/js/game/adventure-ui.js", import.meta.url), "utf8");
+  // 48 px of button and 6 px to the edge on its right, 8 px between the two, 8 px to the left edge: centred in what is left
+  assert.match(UI, /\.adv-jump \{ position: absolute; right: 6px; top: 0; z-index: 3; width: 48px;/);
+  assert.match(UI, /\.adv-act\.by-jump \{ left: calc\(50% - 27px\); max-width: calc\(100% - 70px\); white-space: nowrap; \}/);
+  assert.match(UI, /\.adv-act\.by-jump\.two \{ white-space: normal; \}/);
+  assert.doesNotMatch(UI, /\.adv-act[^{]*\{[^}]*(text-overflow|overflow: hidden)/, "nothing cuts the words off");
+  // only with the jump on, and only while its button shows; fitted again when the words or the room change
+  assert.match(UI, /function place\(\) \{\n\s+if \(JUMPS\) fitUse\(\);/);
+  assert.match(UI, /function fitUse\(\) \{\n\s+const by = !jumpBtn\.hidden;\n\s+btn\.classList\.toggle\("by-jump", by\);/);
+  assert.match(UI, /const key = by && !btn\.hidden \? `\$\{btn\.textContent\}\|\$\{arena\.clientWidth\}` : "";/);
+  assert.match(UI, /shrinkLine\(btn, 10\);\n\s+if \(btn\.scrollWidth > btn\.clientWidth \+ 1\) \{ btn\.classList\.add\("two"\);/);
+  assert.equal((UI.match(/by-jump/g) || []).length, 3, "the class is the jump's alone: with adv_jump off the button is as before");
 });
