@@ -226,6 +226,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.hazard = HZ.newHazard ? HZ.newHazard(area, shared, rand) : null;
   if (a.bossesNew) BM.placeSleeper(a, GUARDIANS[guardianKey(area, true)], (x, y) => ground.canStand(shared, x, y, walker("stone"))); // (a boss that sleeps is there from the start)
   a.calm = !!(info.hidden || info.clockStops || (info.guardian === null && area !== "willow")); // (a hidden place: no foes, the clock stopped, no guardian)
+  a.redGround = !!info.redGround; // (its floor is red and orange: marks, loose letters and red foes are drawn with pale edges there, view().adv.redGround)
   a.pace = (info.pace > 0 ? info.pace : 1) * (a.finish ? CB.FIN.spawn : 1); // (prototype adv_finishers: foes come faster, each one is a card) (how fast the foe director earns its points here: 1 everywhere but where an area's row says otherwise)
   a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || 3)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
   if (!a.calm) for (let i = a.foes.length; i < START_FOES; i++) spawn(a, pickFoe(a, true), true); // (the secrets' guards count among the first foes)
@@ -2488,6 +2489,7 @@ export function view(a) {
     v.adv.canyon = { plan: a.map.canyon, cols: a.map.cols, rows: a.map.rows, pits: PT.pitsView(a.pits), keyDoor: a.map.keyDoor, rockDoors: a.map.rockDoors,
       tiles: a.map.advTiles, drawn: (g) => !!(a.ground.TERRAIN && a.ground.TERRAIN[g]) }; // (its own grounds, and which of them have their picture: the stand-ins get a wash of colour)
   }
+  if (a.redGround && v.adv) v.adv.redGround = { rims: a.map.light !== "night" }; // (`rims`: by day and at dusk; at night each has its own small light)
   if (a.crewOn) v.adv.crew = CW.view(a); // (prototype adv_crew)
   v.over = a.over;
   v.won = a.won;

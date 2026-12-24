@@ -349,13 +349,14 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       else { ctx.fillStyle = R64.sand; ctx.fillRect(-4, -1, 8, 2); }
       ctx.restore();
     }
+    const arming = adv.redGround ? "rgba(255, 255, 255, 0.9)" : rgba(R64.red, 0.8); // (red is lost on red ground: Cíbola's is white)
     for (const z of v.zones || []) { // a foe's orb: a glowing ball in its element's colour, drifting after the creature
       if (z.kind !== "orb" || z.waiting) continue;
       const fam = FOE_FX ? familyOf(z.move) : null, fly = fam && FLY.has(fam) ? strip(fxFile(fam, "fly")) : null; // its own flying shot, once drawn (advfoefx.js)
       if (fly) {
         const k = Math.floor(now / 90) % fly.n;
         ctx.drawImage(fly.img, k * fly.size, 0, fly.size, fly.size, Math.round(z.x - fly.size / 2), Math.round(z.y - fly.size / 2), fly.size, fly.size);
-        if (!z.landed) { ctx.strokeStyle = rgba(R64.red, 0.8); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); ctx.stroke(); } // (still arming)
+        if (!z.landed) { ctx.strokeStyle = arming; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(Math.round(z.x), Math.round(z.y), z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); ctx.stroke(); } // (still arming)
         continue;
       }
       const col = ELEMENT[z.element] || R64.violet, pulse = 0.5 + 0.5 * Math.sin(now / 90);
@@ -367,7 +368,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       ctx.fillStyle = col;
       ctx.beginPath(); ctx.arc(x, y, z.r * 0.7, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#ffffff"; ctx.fillRect(x - 2, y - 2, 2, 2);
-      if (!z.landed) { ctx.strokeStyle = rgba(R64.red, 0.8); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); ctx.stroke(); } // (still arming)
+      if (!z.landed) { ctx.strokeStyle = arming; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, z.r + 5 - 3 * z.warnT, 0, Math.PI * 2); ctx.stroke(); } // (still arming)
     }
     if (crew) crew.fx(adv, now, calm);
     const f = adv.falls;
@@ -393,6 +394,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       if (d || seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t); // (a chain's markers spread wide: always sorted in)
     }
     if (adv.canyon) cn().things(adv, put, seen);
+    rimsOn = !!(adv.redGround && adv.redGround.rims);
     if (WORLD && v.me) for (const o of WDRAW.extras(adv, v.me, performance.now())) put(o.y, 11, o);
     if (crew) crew.things(adv, put, seen);
     for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
@@ -437,6 +439,39 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     ctx.fillStyle = R64.gold;
     for (let r = 0; r < 5; r++) ctx.fillRect(x - 4 + r, y - 6 + r, 9 - 2 * r, 1);
   }
+  // On red ground (Cíbola, advareas `redGround`) small red, orange and violet things sink into the floor by day and
+  // at dusk, so the loose letters and the red and orange foes wear a thin pale rim there. A strip's rimmed copy is made
+  // once: its shape in white, one pixel out to each side, under the strip itself; each frame is 2 px bigger.
+  const rims = new WeakMap();
+  function rimmed(art) {
+    let r = rims.get(art.img);
+    if (r === undefined) {
+      r = null;
+      try {
+        const s = art.size, w = art.n * (s + 2), mk = () => { const c = document.createElement("canvas"); c.width = w; c.height = s + 2; return c; };
+        const shape = mk(), g = shape.getContext("2d"), out = mk(), o = out.getContext("2d");
+        for (let i = 0; i < art.n; i++) g.drawImage(art.img, i * s, 0, s, s, i * (s + 2) + 1, 1, s, s);
+        o.drawImage(shape, 0, 0);
+        g.globalCompositeOperation = "source-in"; g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, s + 2);
+        o.globalCompositeOperation = "destination-over"; o.globalAlpha = 0.85;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) o.drawImage(shape, dx, dy);
+        r = out;
+      } catch { r = null; } // (no canvas to make it on: the strip as it is)
+      rims.set(art.img, r);
+    }
+    return r;
+  }
+  /** Whether a foe's own colour is a red or an orange (its row's `look.fill`): the ones a red floor swallows. */
+  const warmly = new Map();
+  function warm(kind) {
+    if (!warmly.has(kind)) {
+      const hex = ((FOES[kind] || {}).look || {}).fill || "", r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+      const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b), hue = !d ? -1 : (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60;
+      warmly.set(kind, hue >= 0 && (hue <= 30 || hue >= 340) && d / mx >= 0.5 && mx >= 0.5);
+    }
+    return warmly.get(kind);
+  }
+  let rimsOn = false; // (this frame: on red ground, not at night; set as the things are sorted in)
   function shadow(x, y, rx, ry = rx * 0.3) {
     ctx.fillStyle = "rgba(20, 10, 38, .4)";
     ctx.beginPath(); ctx.ellipse(Math.round(x) + 1, Math.round(y) + 1, rx, Math.max(2, ry), 0, 0, Math.PI * 2); ctx.fill();
@@ -486,7 +521,9 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       const once = anim === "leave" ? f.leaveT : anim === "hurt" ? f.hurtT || 0 : anim === "warn" ? f.act.t / warnEnd
         : anim === "attack" ? (f.act.t - warnEnd) / Math.max(0.01, 1 - warnEnd) : null;
       const i = once === null || !own ? Math.floor(now / 150) % art.n : Math.min(art.n - 1, Math.max(0, Math.floor(once * art.n)));
-      ctx.drawImage(art.img, i * art.size, 0, art.size, art.size, -Math.round(art.size / 2), -art.size + 2, art.size, art.size);
+      const rim = rimsOn && !f.leaving && warm(f.kind) ? rimmed(art) : null;
+      if (rim) ctx.drawImage(rim, i * (art.size + 2), 0, art.size + 2, art.size + 2, -Math.round(art.size / 2) - 1, -art.size + 1, art.size + 2, art.size + 2);
+      else ctx.drawImage(art.img, i * art.size, 0, art.size, art.size, -Math.round(art.size / 2), -art.size + 2, art.size, art.size);
     } else placeholder(f, info, size, now);
     ctx.restore();
     if (f.hurt && !f.leaving) { ctx.fillStyle = "rgba(255, 255, 255, .35)"; ctx.beginPath(); ctx.arc(x, y - size / 2 - lift, size * 0.3, 0, Math.PI * 2); ctx.fill(); }
@@ -837,7 +874,9 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       return;
     }
     const art = strip("adventure/letters.png");
-    if (art) ctx.drawImage(art.img, (d.shape % art.n) * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size / 2, art.size, art.size);
+    const rim = art && rimsOn ? rimmed(art) : null;
+    if (rim) ctx.drawImage(rim, (d.shape % art.n) * (art.size + 2), 0, art.size + 2, art.size + 2, x - art.size / 2 - 1, y - art.size / 2 - 1, art.size + 2, art.size + 2);
+    else if (art) ctx.drawImage(art.img, (d.shape % art.n) * art.size, 0, art.size, art.size, x - art.size / 2, y - art.size / 2, art.size, art.size);
     else {
       ctx.fillStyle = R64.ink; ctx.fillRect(x - 3, y - 4, 6, 8);
       ctx.fillStyle = Math.floor(now / 200 + d.id) % 4 ? R64.violet : "#eaaded";

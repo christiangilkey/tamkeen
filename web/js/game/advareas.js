@@ -61,13 +61,19 @@ export const GROUND = {
   shelf_wall: { name: "Shelves", like: "dungeon_wall", stand: "dungeon_wall", area: "archive", story: "shelf_golem" },
   // the starting areas made from what is already there (prototype adv_starts): one ground of its own each, the same
   // to walk on as the ground it is drawn as, so the art chat has a tile to draw
-  // Cíbola, the canyon (advcanyon.js lays it out by hand; notes: adventure-canyon-art-brief.md (b), (c), (d)). Each walks
-  // as the ground it is drawn as until its own tile lands.
-  red_earth: { name: "Red earth", like: "dirt", stand: "dirt", area: "wells", story: "thornhog" },
-  slickrock: { name: "Slickrock", like: "cave_floor", stand: "dirt", area: "wells" }, // (stands as the red earth round it until drawn: the dark cave floor read as holes in the ground)
-  river_bed: { name: "Dry river bed", like: "cobbles", stand: "cobbles", area: "wells", story: "lampshell" }, // (the quick way along the bottom)
-  thin_stream: { name: "Thin stream", like: "shallows", stand: "shallows", area: "wells", watery: true },
-  red_sand: { name: "Red sand", like: "sand", stand: "sand", area: "wells" }, // (only in pockets, each round a sand pit)
+  // Cíbola, the canyon (advcanyon.js lays it out by hand; notes: adventure-canyon-art-brief.md (b), (c), (d)). The valley's
+  // six grounds are drawn; the court's flags, the temple's floor and the caves' floor still stand as existing tiles.
+  red_earth: { name: "Red earth", drawn: true, like: "dirt", stand: "dirt", area: "wells", story: "thornhog" },
+  // (a paler look of the red earth, laid over it in wide loose patches by advcanyon.js: the picture only. `of` says whose
+  // look it is; the map's advTiles go on saying red_earth there, and it is the same to walk on)
+  red_earth_pale: { name: "Red earth", drawn: true, like: "dirt", stand: "dirt", area: "wells", of: "red_earth" },
+  // (walked as the art brief's table says, adventure-canyon-art-brief.md b1: bare rock a little faster, as cobbles; the
+  // river bed as plain earth; the sand a little slower; the stream as shallow water. `stand` is now only where each is
+  // drawn in a cell and its colour on the mini-map)
+  slickrock: { name: "Slickrock", drawn: true, like: "cobbles", stand: "dirt", area: "wells" },
+  river_bed: { name: "Dry river bed", drawn: true, like: "dirt", stand: "cobbles", area: "wells", story: "lampshell" },
+  thin_stream: { name: "Thin stream", drawn: true, anim: true, like: "shallows", stand: "shallows", area: "wells", watery: true },
+  red_sand: { name: "Red sand", drawn: true, like: "sand", stand: "sand", area: "wells" }, // (only in pockets, each round a sand pit)
   court_flags: { name: "Court flagstones", like: "stone_floor", stand: "stone_floor", area: "wells" },
   temple_floor: { name: "Temple floor", like: "stone_floor", stand: "stone_floor", area: "wells" },
   red_cave_floor: { name: "Red cave floor", like: "cave_floor", stand: "cave_floor", area: "wells", story: "fog_gull" },
@@ -297,10 +303,11 @@ export const AREAS = {
     ramps: ["6e2727", "b33831", "cd683d", "fbb954"],
     recipe: [], props: [], propOn: [], density: 0, decals: [], landmark: "temple_shrine",
     air: ["dust", "heat_shimmer"], sound: "wind in the canyon, a thin stream over stones", hazard: null,
+    redGround: true, // (its floor is red and orange: attack marks get a white edge in place of the red one, loose letters and red or orange foes a thin pale rim by day and at dusk; advbattle view().adv.redGround)
     pace: 0.5, // (the foe director's speed here: a canyon's narrow ways bring every foe to the creature sooner, so at the usual speed it paid and hurt more than a first area may; measured by --real)
     variants: [
       { id: "day", light: "day", weather: "none" },
-      { id: "golden", light: "warm", weather: "dust" }, // (late in the day: dust in the low light, and the glint of gold on the shrine's roof shows)
+      { id: "golden", light: "warm", weather: "dust", glow: 0.35 }, // (late in the day: dust in the low light, and the glint of gold on the shrine's roof shows; `glow`: about a third of a warm look's orange glow, as the ground here is orange already and things sank into it)
       { id: "after_rain", light: "day", weather: "none", look: "flooded" }, // (the whole river bed runs)
       { id: "night", light: "night", weather: "none", loop: true },
     ],
@@ -595,7 +602,7 @@ export function registerGround(ground) {
     if (!base) continue;
     const o = {};
     for (const [k, v] of Object.entries(base)) if (!SKIP.has(k)) o[k] = v && typeof v === "object" ? structuredClone(v) : v;
-    Object.assign(o, g.opts || {}, { anim: !!g.anim });
+    Object.assign(o, g.opts || {}, { anim: !!g.anim, stands: g.stand }); // (`stands`: the built-in ground whose colour it takes on the mini-map)
     ground.addGround(g.id, g.name, g.text || base.text, o, g.stand);
     added.push(g.id);
   }

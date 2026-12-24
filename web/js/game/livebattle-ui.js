@@ -85,6 +85,9 @@ const ROOF_COLOUR = { thatch: "#c9a14a", red: "#b4553a", slate: "#4e5a6e", shing
 const LIGHT = { night: "rgba(18, 24, 70, .32)", dim: "rgba(0, 0, 0, .22)", warm: "rgba(255, 110, 40, .08)" };
 // (prototype adv_light, with the lighting setting off: an Adventure area's look as one plain shade, a dusk look too)
 const UNLIT = { ...LIGHT, dark: LIGHT.dim, purple: "rgba(40, 10, 70, .22)", dusk: "rgba(70, 30, 80, .14)" };
+/** A warm look's glow at `share` of its usual strength (an Adventure look's own `glow`, advareas variants: less of it
+ * where the ground is already orange and things would sink into it). */
+const warmAt = (share) => (share >= 0 && share < 1 ? `rgba(255, 110, 40, ${(0.08 * share).toFixed(3)})` : LIGHT.warm);
 // The effects (game-art/battle/fx/), and the older battle art to show while one isn't drawn yet.
 const FX_OLD = { projectile: (el) => `battle/shot_${el}.png`, impact: (el) => `battle/hit_${el}.png`, guard: () => "battle/shield.png",
   heal: () => "battle/heal.png", power: () => "battle/boost.png", faint: () => "battle/faint.png", miss: () => "battle/glance.png",
@@ -369,6 +372,7 @@ export function runLiveBattle(setup, vocab) {
   want("ui/digits.png");
   const ADVDRAW = ADV && NET.drawer ? NET.drawer({ ctx, want, bossFrame }) : null; // (Adventure's own pictures)
   const LOOK = ADV && NET.look ? NET.look() : null; // (prototype adv_light: the area's own look decides its light and weather, advlight.js; null: as before)
+  const warmGlow = () => warmAt(LOOK ? LOOK.glow : map && map.glow); // (the look's own share of the glow, else the map's, else all of it)
   const AIR = ADV ? airDrawer({ ctx, want, map, look: LOOK }) : null; // (each area's air: spray, embers, rain, mist ...; advair-draw.js)
   // (a raid boss's version, all four pictures: waited for with the arena, so it never comes in as anything else)
   if (RAID && !ADV) { const first = viewNow(); for (const file of raidSheets(first.foe.id, first.raid && first.raid.look)) want(file); }
@@ -808,7 +812,7 @@ export function runLiveBattle(setup, vocab) {
     if (ADVDRAW) { ADVDRAW.fx(v, now, calm()); ADVDRAW.over(v, now, calm()); } // (darts, the falls' spray; the energy shield, over the creature)
     else if (RAID) focusBubbles(v, now); // (prototype pve_focus: the focus shield round a creature whose card is open)
     if (litNow) lightArena(now, lv, ox, oy);
-    else if (LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]) { ctx.fillStyle = LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
+    else if (LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]) { ctx.fillStyle = LOOK && LOOK.light === "warm" ? warmGlow() : LOOK ? UNLIT[LOOK.light] : LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
     if (litNow) drawMarks(now);
     if (RFX) { const view = zoneView(); RFX.over(view); drawRims(view); }
@@ -870,7 +874,7 @@ export function runLiveBattle(setup, vocab) {
     const more = LOOK && NET.lights && share > 0.05 ? NET.lights(v, share) : [];
     lightMap(ctx, { w: viewport.w, h: viewport.h, cam: ox, camY: oy, hour: sky.hour, lights: [...lamps, ...own, ...props, ...more], share, rain: sky.rain, now, calm: calm(), lv,
       ambient: sky.ambient || null, leafMode: LEAFY.has(map.theme) ? "all" : "none", pop: false }); // (no "pop" or glow pass in a battle: its canvas can be the screen's own pixels, four times the village's)
-    if ((LOOK ? LOOK.light : map.light) === "warm") { ctx.fillStyle = LIGHT.warm; ctx.fillRect(ox, oy, viewport.w, viewport.h); } // (the volcano's glow)
+    if ((LOOK ? LOOK.light : map.light) === "warm") { ctx.fillStyle = warmGlow(); ctx.fillRect(ox, oy, viewport.w, viewport.h); } // (the volcano's glow)
     if (sky.rain) rainShade(ctx, ox, oy, viewport.w, viewport.h);
     if (lamps.length) halos(ctx, lamps, 1);
     if (sky.rain) rainDrops(ctx, null, ox, oy, viewport.w, viewport.h, now, { surface: rainSurface, lights: lamps, dark: share });
@@ -1082,7 +1086,7 @@ export function runLiveBattle(setup, vocab) {
       const r0 = floorNow ? floorNow.y0 : 0, r1 = floorNow ? r0 + floorNow.rows : map.rows; // (the creature's floor only)
       for (let ty = r0; ty < r1; ty++) for (let tx = 0; tx < map.cols; tx++) {
         const id = hidden.has(ty * map.cols + tx) ? "dungeon_wall" : map.tiles[ty * map.cols + tx];
-        g.fillStyle = map.propTiles && map.propTiles[ty * map.cols + tx] ? "#241e2e" : PLACEHOLDER[id] || "#777";
+        g.fillStyle = map.propTiles && map.propTiles[ty * map.cols + tx] ? "#241e2e" : PLACEHOLDER[id] || (feature("adv_starts") && PLACEHOLDER[TERRAIN[id] && TERRAIN[id].stands]) || "#777"; // (an area's own ground, advareas registerGround: its stand-in's colour; behind the starting areas' switch until the owner says, as it changes the public shore's mini-map too)
         g.fillRect(tx * MINI, (ty - r0) * MINI, MINI, MINI);
         const hk = map.high ? map.high.kind[ty * map.cols + tx] : 0; // (Adventure's hills, prototype adv_high_ground: a lighter top, a dark cliff round it)
         if (hk) { g.fillStyle = hk === 2 || hk === 3 ? "#3e3546" : "rgba(255, 255, 255, 0.3)"; g.fillRect(tx * MINI, (ty - r0) * MINI, MINI, MINI); }
@@ -1696,7 +1700,7 @@ export function runLiveBattle(setup, vocab) {
       }
       if (warn) { ctx.lineWidth = 3; ctx.strokeStyle = rgba(look.hi, Math.min(0.9, a * 1.5)); ctx.stroke(); } // a bright rim in its own colour, so the shape's outline reads
       ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(229, 72, 77, ${Math.min(1, a * 2.4)})`; // the thin red edge (the owner, decision 84 A), on the rim
+      ctx.strokeStyle = `rgba(${v.adv && v.adv.redGround ? "255, 255, 255" : "229, 72, 77"}, ${Math.min(1, a * 2.4)})`; // the thin red edge (the owner, decision 84 A), on the rim; white where the ground itself is red (Adventure's Cíbola: a red edge is lost on it)
       if (!z.heal) ctx.stroke(); // (a foe's healing ring isn't a danger to you: no red edge)
       if (warn && !z.heal && z.high === false) { // (Adventure's jump, advfoemoves.js attackHigh: a LOW attack wears a dashed edge in the jump button's blue: it can be jumped)
         ctx.setLineDash([5, 4]); ctx.lineDashOffset = -Math.floor(now / 90); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(143, 211, 255, ${Math.min(1, a * 2.2)})`; ctx.stroke(); ctx.setLineDash([]);

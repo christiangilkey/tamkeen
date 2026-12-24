@@ -1,0 +1,410 @@
+# Laurin (rock_golem), design B: the hidden king. Standing frame (v2), cell 57x57, ground row 56. Hand-typed, run-length:
+# each line: y x tokens; a token is a letter and an optional repeat count; later lines draw over earlier ones.
+SIZE 57 57
+k=#6e2727 O=#2e222f D=#0b5e65 d=#0b8a8f c=#0eaf9b C=#30e1b9 m=#8ff8e2 w=#ffffff
+S=#3e3546 s=#45293f g=#694f62 y=#fbff86 u=#f9c22b
+U=#f79617 Y=#f9c22b h=#fbff86 n=#cd683d r=#e83b3b R=#ae2334
+E=#e83b3b e=#ae2334 p=#f04f78 G=#239063 L=#1ebc73
+a=#9babb2 b=#7f708a v=#625565 z=#c7dcd0
+# crown
+4 35 O
+4 39 O
+4 43 O
+5 34 O h O
+5 38 O h O
+5 42 O Y O
+6 33 O Y h Y O Y h Y O Y2 U O
+7 33 O h Y4 r Y3 U2 O
+8 33 O Y2 r Y2 R Y2 r U n O
+9 32 O Y U9 n2 O
+# crystal collar behind the hood
+7 25 O
+8 24 O m O
+9 24 O m c O
+10 23 O m C c O
+11 23 O m C c d O
+12 22 O m C2 c d D
+13 22 O m C c2 d D
+14 21 O m C2 c2 d D
+15 21 O m C c3 d D
+16 21 O m C c2 d2 D
+17 20 O m C2 c3 d D
+18 20 O m C c3 d2 D
+19 20 O m C c2 d3 D
+# hood, face in shadow, glowing eyes
+10 31 O C d13 O
+11 30 O m C c3 d10 D O
+12 29 O m C2 c4 d C m3 C2 c d2 D O
+13 29 O m C c4 d2 C s8 d O
+14 29 O m C c3 d2 C s S7 s d C O
+15 29 O C2 c2 d c d C s S7 s d C O
+16 29 O C c2 d c2 d C s S u y S2 y2 s d C O
+17 29 O C c d c2 d2 C s S g2 S2 g2 s d C O
+18 29 O C c d c d2 D C s S7 s D C O
+19 29 O c2 d c d D2 c s2 S5 s2 D c O
+# the crystal cloak: four panels, coloured seams, rim light on the right
+20 19 O m2 C2 c2 D C c4 d D c3 d2 s2 S3 s2 d D2 C O
+21 19 O m C2 c3 D C c4 d D c3 d3 s5 d2 D2 C O
+22 19 O m C2 c2 D C c4 d2 D c4 d2 D d3 D3 d2 C O
+23 18 O m2 C2 c2 D C c4 d D c5 d2 D d5 D3 C O
+24 18 O m C3 c2 D C c3 d2 D c3 m c d2 D d4 D4 C O
+25 18 O m C2 c2 D C2 c3 d2 D c4 d3 D d3 D5 C O
+26 17 O m2 C c C c D C c2 d c2 d D c3 d3 D d4 D5 C O
+27 17 O m C2 c3 D C c4 d2 D c2 d c d2 D d3 D6 C O
+28 17 O m C c3 D C c5 d D c4 d3 D d4 D5 C O
+29 16 O m2 C c3 D C c4 d2 D c5 d2 D d3 D2 S d2 D2 C O
+30 16 O m C2 c3 D C c2 m c d2 D c4 d3 D d2 D3 S c d2 D C O
+31 16 O m C c3 D C c5 d2 D c3 d c d2 D d3 D2 S c d2 D C O
+32 15 O m2 C c3 D C c4 d c d D c4 d3 D d2 D3 S c d D2 C O
+33 15 O m C2 c3 D C c4 d2 D c5 d3 D d3 D2 S c d2 D C O
+34 15 O m C c3 D C2 c4 d2 D c2 m c2 d3 D d2 D3 S c d D2 C O
+35 14 O m2 C c3 D C c5 d2 D c4 d c d2 D d3 D2 S c d2 D C O
+36 14 O m C2 c3 D C c2 d c2 d2 D c5 d3 D d2 D3 S c d D2 C O
+37 14 O m C c3 D C2 c5 d2 D c4 d4 D d3 D2 S c d2 D C O
+38 13 O m2 C c3 D C c3 m c d2 D c5 d4 D d2 D3 S c d D2 C O
+39 13 O m C2 c3 D C c5 d2 D c3 d c2 d2 D d4 D2 S c d2 D C O
+40 13 O m C c3 D C2 c5 d2 D c5 d3 D d3 D3 S c d2 D C O
+41 12 O m2 C c3 D C c5 d c d D c4 d4 D d3 D3 S c d D2 C O
+42 12 O m C2 c3 D C c2 m c3 d2 D c5 d3 D d3 D3 S c d2 D C O
+43 12 O m C c4 D C2 c5 d2 D c3 d c d3 D d2 D4 S c d D2 C O
+44 12 O m C c3 D C c6 d2 D c5 d4 D d3 D3 S c d2 D C O
+45 11 O m2 C c3 D C c3 d c2 d2 D c5 d4 D d2 D4 S c d D2 C O
+46 11 O m C2 c3 D C c6 d2 D c2 m c2 d4 D d3 D3 S c d2 D C O
+47 11 O m C c4 D C2 c4 d3 D c4 d5 D d2 D4 S c d D2 C O
+48 11 O m C c3 D C c7 d2 D c5 d4 D d3 D3 S c d2 D C O
+49 11 O m C c3 D C c6 d3 D c4 d4 D D d2 D4 S c d D2 C O
+50 10 O C c4 d D c6 d4 D c3 d4 D2 D d D5 S d D3 C O
+# stone boots under the hem
+52 25 O v4 O
+52 35 O v5 O
+53 24 O b a b2 v O
+53 34 O b a z a b2 v O
+54 24 O a z a b v O
+54 34 O a z a2 b3 v O
+55 24 O b3 v2 O
+55 34 O b4 v5 O
+56 25 O5
+56 35 O9
+# highlight streaks down each crystal panel, with sparkles
+23 @27 m
+24 @27 m
+25 @26 m
+26 @26 m
+27 @26 m
+28 @25 m
+29 @25 m
+30 @25 m
+31 @24 m
+32 @24 m
+33 @24 m
+34 @23 m
+35 @23 m
+36 @23 m
+37 @22 m
+38 @22 m
+39 @22 m
+40 @21 m
+41 @21 m
+42 @21 m
+43 @21 m
+44 @20 m
+45 @20 m
+47 @20 m
+48 @19 m
+23 @34 C
+24 @34 C
+25 @34 C
+26 @34 C
+27 @34 C
+28 @33 C
+29 @33 C
+30 @33 C
+32 @33 C
+33 @32 C
+34 @32 C
+35 @32 C
+36 @32 C
+37 @32 C
+38 @31 C
+39 @31 C
+40 @31 C
+41 @31 C
+43 @31 C
+44 @30 C
+45 @30 C
+46 @30 C
+47 @30 C
+48 @30 C
+23 @42 c
+24 @42 c
+25 @42 c
+26 @41 c
+27 @41 c
+28 @41 c
+29 @41 c
+37 @41 c
+38 @41 c
+39 @40 c
+40 @40 c
+41 @40 c
+42 @40 c
+43 @40 c
+44 @40 c
+24 @27 w
+31 @33 w
+41 @21 w
+44 @30 w
+35 @15 w
+40 @47 m
+41 @47 m
+42 @47 m
+9 @25 w
+# the capelet over the shoulders: lit rim, zigzag edge, shadow cast below it
+25 @18,19 C
+26 @20,21,27,28,38,39,49 C
+27 @22,23,25,26,29,30,36,37,40,41,47,48 C
+28 @24,31,32,34,35,42,43,45,46 C
+29 @33,44 C
+26 @18,19 O
+27 @20,21,27,28,38,39,49 O
+28 @22,23,25,26,29,30,36,37,40,41,47,48 O
+29 @24,31,32,34,35,42,43,45,46 O
+30 @33,44 O
+27 @18,19 D
+28 @20,21,27,28,38,39,49 D
+29 @22,23,25,26,29,30,36,37,40,41,47,48 D
+30 @24,31,32,34,35,42,43,45,46 D
+31 @33,44 D
+# gold brooch on the capelet
+22 35 O3
+23 34 O h Y U O
+24 34 O Y r U O
+25 35 O n O
+# crystal beard out of the hood
+18 40 c C m C c
+19 39 c C m w m C c
+20 39 C m C m w m C
+21 39 O C m C m C c O
+22 40 O m C m c O
+23 40 O C m c C O
+24 41 O c m O
+25 41 O C O
+26 42 O
+# the rose, held up in a stone hand with a crystal cuff
+21 47 O4
+22 46 O p2 E2 O
+23 45 O p E e E3 O
+24 45 O E e E e E e O
+25 45 O E2 e E e E O
+26 45 O e E2 e E e O
+27 46 O e E e2 O
+28 47 O L G L O
+29 48 O G O2
+30 48 O G L2 O
+30 41 O3
+31 41 C c U
+32 41 C c U
+33 41 C c U
+34 41 C c U
+35 41 C c U
+31 45 O4 G O2
+32 44 O a z a2 b O
+33 44 O b a b a v O
+34 44 O v b a b v O
+35 44 O v2 b v O
+36 41 O3
+36 45 O4
+# the hem: each crystal panel ends in a point
+51 @12,13,30,31,46,18,19,20 c
+51 @14,21,22,32,33,47,48 d
+51 @15,23,34,49 D
+51 45 S
+51 50 C
+51 @11,16,17,24,25,26,27,28,29,35,36,37,38,39,40,41,42,43,44,51 O
+52 @19,31,46 c
+52 @13,20,21,32,33,47 d
+52 @14,22,34,48,49 D
+52 @12,15,18,23,30,45,50 O
+53 @20,32,47 d
+53 @21,33,48 D
+53 @13,14,19,22,31,34,46,49 O
+54 @20,21,32,33,47,48 O
+# a second crystal growing out of the cloak's back (today's golem is a crystal golem)
+13 17 O
+14 16 O m O
+15 16 O m C O
+16 15 O m C c O
+17 15 O m C c O
+18 15 O m c d O
+19 15 O C c d O
+20 15 O c d O
+21 16 O d O
+# rough stone knuckles on the hand
+32 @45 z
+33 @47 a
+# close the outline under the back crystal and at the capelet's left end
+22 17 O
+25 17 O
+# the cloak edge made organic: shoulder puff, pulled in under the arm, a belly fold low on the left, a sag on the right
+26 16 O m C
+27 16 O m C
+28 17 O m C
+29 16 .
+29 17 O m C
+30 16 .
+30 17 O m C
+31 16 O m C
+32 15 .
+32 16 O m C
+33 15 O m C
+34 15 O m C
+35 14 .
+35 15 O m C
+36 14 O m C
+37 14 O m C
+38 13 O m C
+39 13 O m C
+40 12 O m C
+41 12 O m C
+42 11 O m C
+43 11 O m C
+44 11 O m C
+45 11 O m C
+46 11 O m C
+47 11 .
+47 12 O m C
+48 11 .
+48 12 O m C
+49 11 O m C
+50 10 O m C
+39 50 D C O
+40 50 D C O
+41 50 D C O
+42 50 D C O
+43 50 D C O
+44 50 D C O
+45 50 D C O
+46 50 D C O
+50 48 D C O .
+51 48 D C O .
+# coloured inner lines where the back crystal meets the collar (no doubled outline)
+17 @19 D
+18 @19 D
+19 @19 D
+20 @18 D
+30 42 c U
+# the hand: a stone fist round the stem, thumb over the top, fingers split by dark lines
+31 44 O5 G O
+32 44 O a z z S a b O
+33 44 O b a b a a v O
+34 44 O v S b S b S O
+35 44 O v S v S v S O
+36 45 O6
+# ---- v3 (main chat's notes): a real rose, crystal facets, shard hem, a third back crystal, stone chips ----
+# the right shoulder behind the old rose, retyped with hard crystal facets (capelet points kept at 49/27, 47-48/28, 45-46/29)
+20 46 d D D C O .
+21 47 D d C C O . .
+22 46 D d C m C D O . .
+23 46 D D d C C C O .
+24 45 D d D D d C C O .
+25 45 D D C C c d C O .
+26 45 D d C c C d C O .
+27 45 D d C C O c C O . .
+28 45 d C O O D C C O .
+29 44 C O O D D c C C O
+30 44 O D D d D c C C O
+31 51 O .
+# the rose: an uneven head of overlapping petals, a dark curl, one petal folding out, sepal, bending stem, a leaf
+19 50 O O O
+20 49 O p p E O
+21 48 O p E k E p O
+22 48 O E e k e E O
+23 47 O p E e E e O
+24 48 O O e e O
+25 49 O G L G O
+26 51 L O L O
+27 51 L G O
+28 50 L
+29 50 L
+30 49 L
+# crystal facets down three folds: a hard D edge, a lit plane above it, a darker plane below
+33 @21 D
+34 @20 D
+35 @19 D
+36 @18 D
+33 @20 C
+34 @19 C
+35 @18 C
+34 @21 d
+35 @20,21 d
+36 @19,20 d
+39 @28 D
+40 @27 D
+41 @26 D
+42 @25 D
+43 @24 D
+44 @23 D
+38 @28 w
+39 @27 m
+40 @26 C
+41 @25 C
+42 @24 C
+43 @23 C
+40 @28 d
+41 @27,28 d
+42 @26,27 d
+43 @25,26 d
+31 @37 D
+32 @36 D
+33 @35 D
+34 @34 D
+35 @33 D
+31 @36 C
+32 @35 C
+33 @34 m
+34 @33 C
+32 @37 d
+33 @36,37 d
+34 @35,36 d
+41 @44 D
+42 @43 D
+43 @42 D
+44 @41 D
+41 @43 c
+42 @42 c
+43 @41 C
+# broken crystal shards hanging from the hem in front of the boots
+51 36 O C d O
+52 37 O D O
+53 38 O
+51 42 c d
+52 42 O D O
+53 43 O
+# a third crystal on the back, leaning out low behind the shoulder
+20 12 O
+21 11 O m O
+22 11 O m C O
+23 11 O m C d O
+24 12 O C d D O
+25 13 O C d D
+26 14 O D
+# chips of dark grey stone at the collar and the cuff
+20 30 b v
+21 31 S
+20 37 a b
+21 38 v
+31 42 v
+33 41 b
+34 41 v S
+# the third back crystal made chunkier, growing straight out of the cloak (coloured inner line where it joins)
+22 11 O m C c d O
+23 11 O m C c d D O
+24 12 O C c d D D D
+25 13 O C d D D
+26 14 O D
+# one more shard over the left boot
+51 26 C d
+52 26 O D O
+53 27 O
+21 13 O O O
+26 14 O O

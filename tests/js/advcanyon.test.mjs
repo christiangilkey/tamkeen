@@ -11,6 +11,8 @@ import * as AR from "../../web/js/game/advareas.js";
 import * as AB from "../../web/js/game/advbattle.js";
 import * as HG from "../../web/js/game/advheight.js";
 import * as battlemap from "../../web/js/game/battlemap.js";
+import * as LT from "../../web/js/game/advlight.js";
+import * as FO from "../../web/js/game/advfoes.js";
 import { fighters, wildTeam } from "../../web/js/game/battle.js";
 import { rng } from "../../web/js/game/genome.js";
 import { HIT_UP } from "../../web/js/game/crowdbattle.js";
@@ -58,6 +60,94 @@ test("the row: Cíbola, laid out by hand, hidden behind the starting areas' swit
     for (const g of new Set(m.advTiles)) assert.ok(g === CN.WALL || battlemap.TERRAIN[g] || AR.GROUND[g], `its own ground ${g}`);
     for (const p of m.props) { assert.ok(battlemap.PROPS[p.id], `prop ${p.id}`); if (p.adv) assert.ok(AR.AREA_PROPS[p.adv], `its own prop ${p.adv}`); }
   }
+});
+
+test("the valley's six grounds are drawn as themselves: paler patches over the earth for the eye only, rock in whole slabs, nothing washed over them", () => {
+  // (the owner's pick, 2026-12-24: deep rust with paler patches; the art chat's pictures, c857ea18e and e3bd85d8a)
+  const TR = battlemap.TERRAIN;
+  const DRAWN = ["red_earth", "red_earth_pale", "slickrock", "river_bed", "red_sand", "thin_stream"];
+  for (const seed of [1, 2, 4, 8, 16]) {
+    const m = canyon(seed), g = (x, y) => m.tiles[y * CN.COLS + x];
+    assert.equal(m.base, "red_earth");
+    let red = 0, pale = 0, rock = 0, heldPale = 0, heldRock = 0;
+    for (let y = 1; y < CN.ROWS - 1; y++) for (let x = 1; x < CN.COLS - 1; x++) {
+      const i = y * CN.COLS + x, t = m.tiles[i], sides = (id) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => g(x + dx, y + dy) === id).length;
+      // every tile shows the ground it is (a ramp's tile is drawn as the ground beside it, advheight: the one place a
+      // picture and its ground may differ); the paler earth is red earth to the game
+      if (DRAWN.includes(t) && !m.high.ramp[i]) assert.ok(t === m.advTiles[i] || (t === "red_earth_pale" && m.advTiles[i] === "red_earth"), `seed ${seed}: ${m.advTiles[i]} shows as ${t}`);
+      if (t === "red_earth") red++;
+      if (t === "red_earth_pale") { pale++; if (sides(t) >= 2) heldPale++; if (!m.high.ramp[i]) assert.equal(m.advTiles[i], "red_earth", `seed ${seed}: the paler earth is red earth to the game`); }
+      if (t === "slickrock") { rock++; if (sides(t) >= 2) heldRock++; }
+    }
+    assert.ok(!m.advTiles.includes("red_earth_pale"), "never a ground of its own");
+    for (const id of ["dirt", "cobbles", "sand", "shallows"]) assert.ok(!m.tiles.slice(0, CN.COLS * CN.ROWS).includes(id), `seed ${seed}: no stand-in ${id} left in the valley`);
+    assert.ok(pale / (pale + red) > 0.12 && pale / (pale + red) < 0.45, `seed ${seed}: the rust leads, the pale lies in patches (${pale} of ${pale + red})`);
+    assert.ok(heldPale / pale > 0.7, `seed ${seed}: ${heldPale} of ${pale} pale tiles lie inside a patch`);
+    assert.ok(rock / (rock + pale + red) > 0.04 && rock / (rock + pale + red) < 0.36, `seed ${seed}: some bare rock, never most of the floor (${rock})`);
+    assert.ok(heldRock / rock > 0.9, `seed ${seed}: the rock lies in slabs, ${heldRock} of ${rock} tiles with rock on two sides or more`);
+  }
+  // walked as the brief's table says (b1): the earth and the river bed plain, bare rock a little faster as cobbles, the
+  // sand a little slower, the stream as shallow water, and water to every check that asks
+  const same = (id, as) => { for (const k of ["walk", "speed", "grip", "atk", "def", "heal", "burn", "status", "shots", "favours", "bonus"]) assert.deepEqual(TR[id][k], TR[as][k], `${id}: ${k} as ${as}`); };
+  for (const [id, as] of [["red_earth", "dirt"], ["red_earth_pale", "dirt"], ["river_bed", "dirt"], ["slickrock", "cobbles"], ["red_sand", "sand"], ["thin_stream", "shallows"]]) same(id, as);
+  assert.ok(TR.slickrock.speed > 1 && TR.red_sand.speed < 1 && TR.thin_stream.speed < TR.red_sand.speed);
+  assert.ok(battlemap.WATERY.has("thin_stream") && TR.thin_stream.anim === true);
+  for (const id of ["red_earth", "red_earth_pale"]) assert.equal(AR.GROUND[id].name, "Red earth");
+  assert.equal(AR.GROUND.red_earth_pale.of, "red_earth");
+  assert.deepEqual(DRAWN.map((id) => TR[id].fills), [3, 1, 3, 2, 3, 1], "the fills' texture groups, as the pictures hold them");
+  for (const id of DRAWN) assert.ok(AR.GROUND[id].drawn && battlemap.TERRAIN[TR[id].stands], `${id}: drawn, and a colour for the mini-map (${TR[id].stands})`);
+  // (and with the starting areas' switch on the mini-map paints an area's own ground in that colour, not grey)
+  assert.match(readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8"), /PLACEHOLDER\[id\] \|\| \(feature\("adv_starts"\) && PLACEHOLDER\[TERRAIN\[id\] && TERRAIN\[id\]\.stands\]\) \|\| "#777"/); // (behind the switch: the public shore's mini-map stays as it is)
+  // without the pictures' terrain (a ground module that knows none of them) the stand-ins show and no pale is laid
+  const bare = CN.makeCanyon(3, { TERRAIN: Object.fromEntries(Object.entries(TR).filter(([id]) => !AR.GROUND[id])) });
+  assert.ok(bare.tiles.includes("dirt") && bare.tiles.includes("cobbles") && !DRAWN.some((id) => bare.tiles.includes(id)));
+  // the drawer lays nothing over the six: a wash only on the three grounds still waiting for their picture
+  const draw = readFileSync(new URL("../../web/js/game/advcanyon-draw.js", import.meta.url), "utf8");
+  const wash = draw.slice(draw.indexOf("const WASH"), draw.indexOf("const hash"));
+  for (const id of DRAWN) assert.doesNotMatch(wash, new RegExp(`${id}:`), `no wash over ${id}`);
+  for (const id of ["court_flags", "temple_floor", "red_cave_floor"]) { assert.match(wash, new RegExp(`${id}:`), `${id} keeps its wash until it is drawn`); assert.ok(!AR.GROUND[id].drawn); }
+  assert.doesNotMatch(draw, /function patch\(|g0 === "slickrock"|g0 === "red_earth"/, "no code-drawn patches on the earth or the rock");
+});
+
+test("on Cíbola's red ground attacks, letters and red foes stay readable: white edges, pale rims, less of the dusk's glow", () => {
+  // the area's row says its ground is red, and only this area's; the view carries it, with rims by day and dusk only
+  assert.equal(AR.AREAS.wells.redGround, true);
+  for (const [id, a] of Object.entries(AR.AREAS)) if (id !== "wells") assert.equal(a.redGround, undefined, `${id}: no red ground`);
+  const { a } = quiet(3);
+  a.map.light = "warm"; assert.deepEqual(AB.view(a).adv.redGround, { rims: true });
+  a.map.light = "night"; assert.deepEqual(AB.view(a).adv.redGround, { rims: false }, "at night each has its own small light: no rim");
+  const rand = rng(5), shore = AB.newArea({ area: "shore", team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed: 5, auto: true, v2: true, cardMode: true, roles: true });
+  assert.equal(AB.view(shore).adv.redGround, undefined, "another area: as ever");
+  // the dusk look: about a third of a warm look's orange glow, here only; the look and the map both carry it
+  const golden = AR.AREAS.wells.variants.find((v) => v.id === "golden");
+  assert.ok(golden.light === "warm" && golden.glow > 0.1 && golden.glow < 0.6, `glow ${golden.glow}`);
+  for (const [id, row] of Object.entries(AR.AREAS)) for (const v of row.variants || []) if (!(id === "wells" && v.id === "golden")) assert.equal(v.glow, undefined, `${id}/${v.id}: the usual glow`);
+  assert.equal(CN.makeCanyon(3, battlemap, golden).glow, golden.glow);
+  assert.equal(CN.makeCanyon(3, battlemap, AR.AREAS.wells.variants[0]).glow, undefined);
+  assert.deepEqual(LT.lookOf("wells", 1, 0), { id: "golden", light: "warm", weather: "dust", glow: golden.glow });
+  assert.deepEqual(LT.lookOf("wells", 1, 0, { first: true }), { id: "golden", light: "day", weather: "dust" }, "a first run's first area is by day: no glow to scale");
+  assert.equal(LT.lookOf("ember", 0, 0).glow, undefined, "the volcano keeps all of its glow");
+  // the battle screen: the glow by the look's share (else the map's, else all of it), and the marks' thin edge white
+  // on red ground, red everywhere else (the owner's decision 84 A stands)
+  const ui = readFileSync(new URL("../../web/js/game/livebattle-ui.js", import.meta.url), "utf8");
+  assert.match(ui, /const warmAt = \(share\) => \(share >= 0 && share < 1 \? `rgba\(255, 110, 40, \$\{\(0\.08 \* share\)\.toFixed\(3\)\}\)` : LIGHT\.warm\);/);
+  assert.match(ui, /const warmGlow = \(\) => warmAt\(LOOK \? LOOK\.glow : map && map\.glow\);/);
+  assert.equal(ui.split("ctx.fillStyle = warmGlow();").length - 1 + (ui.split('LOOK.light === "warm" ? warmGlow()').length - 1), 2, "both the lit and the plain way of drawing use it");
+  assert.match(ui, /ctx\.strokeStyle = `rgba\(\$\{v\.adv && v\.adv\.redGround \? "255, 255, 255" : "229, 72, 77"\}, \$\{Math\.min\(1, a \* 2\.4\)\}\)`;/);
+  assert.match(ui, /ctx\.strokeStyle = `rgba\(143, 211, 255, /, "the low marks' blue dashes stay");
+  // Adventure's own drawing: an orb's arming ring white on red ground; a pale rim on loose letters and on red and
+  // orange foes, by the view's `rims`
+  const dr = readFileSync(new URL("../../web/js/game/adventure-draw.js", import.meta.url), "utf8");
+  assert.match(dr, /const arming = adv\.redGround \? "rgba\(255, 255, 255, 0\.9\)" : rgba\(R64\.red, 0\.8\);/);
+  assert.equal(dr.split("ctx.strokeStyle = arming;").length - 1, 2);
+  assert.match(dr, /rimsOn = !!\(adv\.redGround && adv\.redGround\.rims\);/);
+  assert.match(dr, /const rim = rimsOn && !f\.leaving && warm\(f\.kind\) \? rimmed\(art\) : null;/);
+  assert.match(dr, /const rim = art && rimsOn \? rimmed\(art\) : null;/);
+  // which foes count as red or orange: by their row's own colour (the wax family and the lampshell; never the thornhog)
+  const hue = (hex) => { const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
+    const h = !d ? -1 : (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; return h >= 0 && (h <= 30 || h >= 340) && d / mx >= 0.5 && mx >= 0.5; };
+  const here = Object.keys(FO.FOES).filter((k) => FO.FOES[k].family === "making" || FO.BORROWED.wells.includes(k));
+  assert.deepEqual(here.filter((k) => FO.FOES[k].look && hue(FO.FOES[k].look.fill)).sort(), ["lampshell", "wax_drip", "wax_seal", "wax_seal_small"]);
 });
 
 test("red rock and valleys: more than a field with props, mirrored on some runs, never the same scenery twice", () => {

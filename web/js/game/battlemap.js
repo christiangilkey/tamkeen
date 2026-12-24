@@ -38,7 +38,8 @@ const CURRENT = 30; // px a second: how hard a river current pushes (a creature 
 // How many textures each ground's middle tiles come in: `<id>_fill.png` holds them in groups of 4 tiles (group 0 =
 // tiles 0-3, the usual look; group 1 = tiles 4-7...), all sharing the base colour at their edges. Big plain areas
 // then show patches of each texture (fillIndex). Animated terrains keep one group.
-const FILL_GROUPS = { grass: 4, sand: 3, snow: 3, ash: 3, cave_floor: 3, high: 3, dirt: 2, wood_floor: 2, stone_floor: 3, farmland: 2, wheat: 2 };
+const FILL_GROUPS = { grass: 4, sand: 3, snow: 3, ash: 3, cave_floor: 3, high: 3, dirt: 2, wood_floor: 2, stone_floor: 3, farmland: 2, wheat: 2,
+  red_earth: 3, slickrock: 3, red_sand: 3, river_bed: 2 }; // (Cíbola's floor, Adventure grounds added by addGround)
 function terrain(id, name, text, o = {}) {
   const t = {
     id, name, text, walk: true, cross: [], shots: true, speed: 1, grip: 1, atk: 1, def: 1, heal: 0, burn: 0,

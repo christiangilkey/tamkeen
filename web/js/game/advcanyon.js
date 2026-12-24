@@ -108,12 +108,19 @@ export const INSIDE = {
   roost: { blobs: [[86, 13, 5.2], [91, 13, 5.2], [88.5, 12, 5.6]], exit: { x: 88, y: 17 }, nest: { x: 88.5, y: 12 } },
 };
 
+// The paler earth's patches: `size` tiles between the slow noise's points, `fray` between the quick one's, and the
+// noise above `over` is pale (about three tenths of the red earth, a fifth to two fifths by seed).
+const PALE = { size: 9, fray: 3, over: 0.6 };
+// The bare rock's slabs, by a noise of their own the same way (about a sixth of the valley's earth).
+const SLAB = { size: 7, fray: 3, over: 0.65 };
 const own = (g, ground) => (ground && ground.TERRAIN && ground.TERRAIN[g] ? g : (GROUND[g] && GROUND[g].stand) || g);
 
 /** Cíbola for `seed`. `ground`: battlemap.js (its terrain and props, to know what is already drawn); `variant`: the look
  * this visit ({id, light, weather, look}); `keys`: the mini bosses' keys exist (the locked room shows its door). */
 export function makeCanyon(seed, ground = null, variant = null, { keys = false } = {}) {
   registerGround(ground); registerProps(ground); registerDecals(ground); // (the pieces whose art has landed: drawn as themselves)
+  // (the stream is water to every check that asks battlemap, as the shallows it stood as were: nothing is put in it)
+  if (ground && ground.WATERY && ground.TERRAIN && ground.TERRAIN.thin_stream) ground.WATERY.add("thin_stream");
   const rand = rng32((seed ^ 0xca9709) >>> 0);
   for (let k = 0; k < 3; k++) rand();
   const flip = rand() < 0.5, salt = Math.floor(rand() * 1e6);
@@ -121,6 +128,13 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   const n = COLS * ROWS, at = (x, y) => y * COLS + x;
   const open = new Uint8Array(n), path = new Uint8Array(n);
   const rag = (x, y) => (hash(salt, Math.floor(x / 3), Math.floor(y / 3)) - 0.5) * 1.6 + (hash(salt + 7, x, y) - 0.5) * 0.7; // (ragged edges: lumps three tiles across, and grain)
+  /** 0..1, changing smoothly over `size` tiles (a noise of its own for each `k`): where a ground lies in patches. */
+  const soft = (k, x, y, size) => {
+    const gx = x / size, gy = y / size, x0 = Math.floor(gx), y0 = Math.floor(gy), fx = gx - x0, fy = gy - y0;
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = hash(salt + k, x0, y0), b = hash(salt + k, x0 + 1, y0), c = hash(salt + k, x0, y0 + 1), d = hash(salt + k, x0 + 1, y0 + 1);
+    return (a + (b - a) * sx) * (1 - sy) + (c + (d - c) * sx) * sy;
+  };
   const disc = (cx, cy, r, mark = open, ragged = true) => {
     for (let y = Math.floor(cy - r - 2); y <= cy + r + 2; y++) for (let x = Math.floor(cx - r - 2); x <= cx + r + 2; x++) {
       if (x < 2 || y < 2 || x >= COLS - 2 || y >= ROWS - 2) continue;
@@ -175,7 +189,17 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
     if (!open[i]) continue;
     adv[i] = sand[i] ? "red_sand" : inRect(PLAN.court, x, y) || inRect(PLAN.temple, x, y) ? "court_flags"
       : water[i] ? "thin_stream" : bed[i] ? "river_bed"
-      : hash(salt + 3, Math.floor(x / 4), Math.floor(y / 4)) + hash(salt + 5, x, y) * 0.35 > 0.93 ? "slickrock" : "red_earth";
+      : soft(47, x, y, SLAB.size) * 0.75 + soft(49, x, y, SLAB.fray) * 0.25 > SLAB.over ? "slickrock" : "red_earth";
+  }
+  // bare rock lies in whole slabs (its picture has a rim and a face: a lone tile of it reads as a stump): a tile of it
+  // with rock on fewer than two sides goes back to earth, and earth shut in by rock on all four becomes rock
+  for (let pass = 0; pass < 2; pass++) {
+    const was = adv.slice(), rock = (x, y) => was[at(x, y)] === "slickrock";
+    for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) {
+      const i = at(x, y), n = rock(x + 1, y) + rock(x - 1, y) + rock(x, y + 1) + rock(x, y - 1);
+      if (was[i] === "slickrock" && n < 2) adv[i] = "red_earth";
+      else if (was[i] === "red_earth" && n === 4) adv[i] = "slickrock";
+    }
   }
 
   // ----- what a rock tile is: a face (the rows above open ground to its south), or the top -----
@@ -228,6 +252,13 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
 
   // ----- the upper map -----
   const tiles = adv.map((g) => own(g, ground));
+  // the paler earth: wide, loose patches over the red earth, by a slow noise with a quicker one fraying its rim. The
+  // picture only (advTiles go on saying red_earth, and it walks the same), and only once its picture is there.
+  if (ground && ground.TERRAIN && ground.TERRAIN.red_earth_pale) {
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      if (tiles[at(x, y)] === "red_earth" && soft(41, x, y, PALE.size) * 0.72 + soft(43, x, y, PALE.fray) * 0.28 > PALE.over) tiles[at(x, y)] = "red_earth_pale";
+    }
+  }
   const upper = {
     seed, seedNum: seed >>> 0, theme: "desert", cols: COLS, rows: ROWS, width: COLS * T, height: ROWS * T, base: own("red_earth", ground),
     light: (variant && variant.light) || "day", symmetry: "none", attempt: 0,
@@ -402,6 +433,7 @@ export function makeCanyon(seed, ground = null, variant = null, { keys = false }
   map.variant = (variant && variant.id) || null;
   map.light = (variant && variant.light) || "day";
   map.weather = (variant && variant.weather) || "none";
+  if (variant && variant.glow >= 0) map.glow = variant.glow; // (a warm look's orange glow as a share of the usual, for the battle screen when the area's look is not asked: adv_light off)
   map.bossSpot = px(X(PLAN.boss.x), PLAN.boss.y);
   map.minibossSpot = { x: X(INSIDE.roost.nest.x) * T + T / 2, y: (Y2 + INSIDE.roost.nest.y + 0.5) * T };
   map.keyDoor = keyDoor;

@@ -1,0 +1,19 @@
+# finish_skull frame 2 (the pulse): every bone tone one step lighter, a red glint in each eye: a clear X of thick bones behind a small skull, a two-knob end at each corner
+# (expanded from finish_skull_plan.py; draw with grid2png.py)
+O=#2e222f w=#ffffff z=#c7dcd0 p=#9babb2 S=#3e3546 r=#e83b3b
+00 ..OO........OO..
+01 .OzwO......OwwO.
+02 OwOwOOOOOOOOwOwO
+03 OzzwOwwwwwwOwzwO
+04 .OOOwwwwwwwwOOO.
+05 ...OwOOwwOOwO...
+06 ...OwOrwwrOzO...
+07 ...OwwwwwwwwzO..
+08 ...OwwwOOwwwzO..
+09 ....OwwwwwwwO...
+10 ...OOwOwwOwOO...
+11 .OOwwOwwwwwOwOO.
+12 OwzwzOOOOOOzwzwO
+13 OwOwO......OwOwO
+14 .OzzO......OzzO.
+15 ..OO........OO..
