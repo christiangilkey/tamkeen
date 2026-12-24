@@ -145,6 +145,21 @@ test("the floor is broken up: scenery along the walls and the stream, and a few 
   assert.match(draw, /adv\.phase === "explore" && seen\(b\.x - 32/);
 });
 
+test("the canyon's own pace: its foe director earns its points slower, every other area at the usual speed", () => {
+  // (narrow ways bring every foe to the creature sooner: at the usual speed a visit paid and hurt more than a first
+  // area may, measured by the rules everyone plays; the number is tuned there, tools/game_sim --real --starts --first wells)
+  assert.ok(AR.AREAS.wells.pace >= 0.3 && AR.AREAS.wells.pace < 1, `pace ${AR.AREAS.wells.pace}`);
+  for (const [id, a] of Object.entries(AR.AREAS)) if (id !== "wells") assert.equal(a.pace, undefined, `${id} has no pace of its own`);
+  assert.equal(area(3).pace, AR.AREAS.wells.pace);
+  assert.equal(area(3, { area: "willow" }).pace, 1);
+  const eng = readFileSync(new URL("../../web/js/game/advbattle.js", import.meta.url), "utf8");
+  assert.match(eng, /a\.points \+= h \* 0\.9 \* \(1 \+ 0\.4 \* fog\(a\)\) \* \(awake < 4 \? 2 : 1\) \* a\.pace;/);
+  // the director earns points at that share of the usual speed: same area, same seed, same time
+  const earned = (pace) => { const a = area(5); a.pace = pace; a.popUntil = 0; a.foes.length = 0; a.points = 0; for (let k = 0; k < 30; k++) AB.step(a, 1 / 30); return a.points; };
+  const full = earned(1), slow = earned(0.5);
+  assert.ok(full > 0 && Math.abs(slow / full - 0.5) < 0.02, `${slow} of ${full}`);
+});
+
 test("for the other builders: the boss's open court, the mini boss's cave, the locked door and the rock-door spots", () => {
   for (const seed of SEEDS) {
     const m = canyon(seed, true), C = m.canyon;

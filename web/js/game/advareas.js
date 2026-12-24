@@ -298,6 +298,7 @@ export const AREAS = {
     ramps: ["6e2727", "b33831", "cd683d", "fbb954"],
     recipe: [], props: [], propOn: [], density: 0, decals: [], landmark: "temple_shrine",
     air: ["dust", "heat_shimmer"], sound: "wind in the canyon, a thin stream over stones", hazard: null,
+    pace: 0.5, // (the foe director's speed here: a canyon's narrow ways bring every foe to the creature sooner, so at the usual speed it paid and hurt more than a first area may; measured by --real)
     variants: [
       { id: "day", light: "day", weather: "none" },
       { id: "golden", light: "warm", weather: "dust" }, // (late in the day: dust in the low light, and the glint of gold on the shrine's roof shows)
