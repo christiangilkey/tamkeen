@@ -143,7 +143,7 @@ test("High pass: the snow map's small trees go, and fewer frosted ones twice the
     assert.deepEqual([...p.size, p.foot], [w, h, foot], `${id}: the size the art chat draws it at`);
     assert.equal(!!p.fade, !!BIG[id], `${id}: a big tree thins when something is behind it; a small piece never needs to`);
     assert.ok(AR.AREAS.pass.props.some(([q]) => q === id), `${id} stands in High pass`);
-    // until its own picture lands (five have; the bare tree's comes later) it is drawn as the small frosted tree of the same name, which is drawn (the winter village's too)
+    // until its own picture lands (all six have, the bare tree's last, 2026-12-23) it is drawn as the small frosted tree of the same name, which is drawn (the winter village's too)
     const small = AR.AREA_PROPS[id.replace(/_big$/, "")];
     assert.equal(p.stand, id.replace(/_big$/, ""), id);
     assert.ok(small.drawn && !small.fade && small.size[0] * 2 === w && small.size[1] * 2 === h, `${id}: twice its small one`);
