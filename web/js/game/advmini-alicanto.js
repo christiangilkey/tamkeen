@@ -5,24 +5,24 @@
 import { LINE, outline, picture, put } from "./advboss-paint.js";
 
 const leg = (side) => ({ side, back: true, pair: side < 0 ? "a" : "b", block: "body", hip: [side * 6, 4], home: [side * 8, 2], upper: "thigh", lower: "shank", foot: "claw", l1: 12, l2: 17, ankle: 2, limits: { upper: [15, 120], lower: [45, 135] } });
-const wing = (side) => ({ on: "body", at: [side * 13, 19], n: 3, part: "wing", tip: "wing_tip", len: 9, ang: side > 0 ? 62 : 118, curl: side * 14, rate: 16, front: true });
-const plume = (ang, at) => ({ on: "body", at, n: 4, part: "plume", tip: "plume_tip", len: 9, ang, rate: 7, wave: { deg: 8, every: 2.6, lag: 0.12 }, front: false });
+const wing = (side) => ({ on: "body", at: [side * 13, 19], n: 3, part: "wing", tip: "wing_tip", len: 9, ang: side > 0 ? 62 : 118, curl: side * 14, rate: 16, front: true, flip: side < 0 });
+const plume = (ang, at) => ({ on: "body", at, n: 4, part: "plume", tip: "plume_tip", len: 9, ang, rate: 7, wave: { deg: 8, every: 2.6, lag: 0.12 }, front: false, flip: ang < -90 });
 const wings = (r, curl = 0, rate = 16) => ({ wr: { ang: r, curl, rate }, wl: { ang: 180 - r, curl: -curl, rate } });
-const tail = (a, spread, rate = 7) => ({ t0: { ang: a - spread, rate }, t1: { ang: a, rate }, t2: { ang: a + spread, rate } });
+const tail = (a, spread, rate = 7) => ({ t0: { ang: a - spread, rate }, t1: { ang: a - spread * 0.45, rate }, t2: { ang: a + spread, rate } }); // (the middle plume off to one side: straight up it sat on the head like a hat)
 
 export const ALICANTO_RIG = {
   id: "alicanto",
   stack: [{ id: "body", part: "body", h: 22, lag: 0.02, sway: 1 }],
   limbs: { ll: leg(-1), lr: leg(1) },
   chains: {
-    neck: { on: "body", at: [0, 19], n: 4, part: "neck", tip: "head", len: 7, ang: -90, rate: 13, wave: { deg: 5, every: 1.9, lag: 0.1 }, front: true },
-    wl: wing(-1), wr: wing(1), t0: plume(-118, [-4, 12]), t1: plume(-90, [0, 14]), t2: plume(-62, [4, 12]),
+    wl: wing(-1), wr: wing(1), t0: plume(-118, [-4, 12]), t1: plume(-103, [-1, 14]), t2: plume(-62, [4, 12]),
+    neck: { on: "body", at: [0, 19], n: 4, part: "neck", tip: "head", len: 7, ang: -90, rate: 13, wave: { deg: 5, every: 1.9, lag: 0.1 }, front: true }, // (last: over the wings)
   },
   lift: 21, stride: 11, swing: 0.13, step: 9, pace: 0.34, leap: 90,
   poses: {
     stand: () => ({ chains: tail(-90, 28) }),
     /** Head down in its gold: neck over and to the ground, tail up behind it. */
-    eat: (rig, { calm }) => { const peck = calm ? 0 : Math.max(0, Math.sin(rig.clock * 7)) * 5; return { lift: 15, rate: 8, chains: { ...tail(-90, 34), ...wings(70, 16), neck: { ang: -20 + peck, curl: 38, rate: 11 } } }; },
+    eat: (rig, { calm }) => { const peck = calm ? 0 : Math.max(0, Math.sin(rig.clock * 7)) * 5; return { lift: 15, rate: 8, chains: { ...tail(-90, 34), ...wings(70, 16), neck: { ang: -24 + peck, curl: 34, rate: 11 } } }; },
     /** To its food, wings out. */
     run: (rig) => ({ lift: 19, rate: 12, lean: [Math.sign(rig.vx) * 4, 0], chains: { ...tail(90 + Math.sign(rig.vx || 1) * 72, 9, 9), ...wings(-14, 8), neck: { ang: rig.vx < 0 ? -140 : -40, rate: 14 } } }),
     /** Full: belly low, everything trailing on the ground. */

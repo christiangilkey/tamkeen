@@ -14,10 +14,10 @@
 //   free    pieces joined to nothing (floating hands, a crown, stones in orbit), eased after the body:
 //             { id: { part, home: [x, y, z], bob: { by, every }, rate, frames, flip, front } }
 //   chains  links one after another (a long body, a tail, an arm of rope, a coat's hem):
-//             { id: { on: block|null, at: [x, z], n, part, tip, len, ang, curl, rate, wave: { deg, every, lag }, hang, front } }
+//             { id: { on: block|null, at: [x, z], n, part, tip, len, ang, curl, rate, wave: { deg, every, lag }, hang, front, flip } }
 //             ang: which way the first link points (degrees, 0 right, 90 down); each next one follows the one before it,
 //             `curl` degrees further round. `follow: true`: it trails behind the way the body is going. `hang: true`: it
-//             hangs down and swings back as the body moves. Give a coat three or four hanging chains side by side
+//             hangs down and swings back as the body moves. Give a coat three or four hanging chains side by side. `flip`: a left one, drawn as the right one mirrored
 //   plates  pieces lying on a block that open (armour, a jaw, eyelids, petals):
 //             { id: { part, on: block, at: [x, z], open: [dx, dz], turn, frames } }   0 shut to 1 open: moves by `open`,
 //             turns by `turn` degrees, or steps through `frames` drawings
@@ -266,7 +266,7 @@ export function solveRig(rig) {
       if (!live(rig, `${id}:${i}`)) break; // (this link and all after it are off)
       const w = c.wave || {}, a = o.angs[i] + (w.deg || 0) * o.wave * RAD * Math.sin(Math.PI * 2 * (rig.clock / (w.every || 2) - i * (w.lag ?? 0.15)));
       const up = o.up[0] + (o.up[1] - o.up[0]) * (c.n > 1 ? i / (c.n - 1) : 0);
-      links.push({ part: i === c.n - 1 && c.tip ? c.tip : c.part, id, link: i, x, y: y - up, ang: snapAngle(a), state: partState(rig, `${id}:${i}`) === "whole" ? partState(rig, id) : partState(rig, `${id}:${i}`) });
+      links.push({ part: i === c.n - 1 && c.tip ? c.tip : c.part, id, flip: !!c.flip, link: i, x, y: y - up, ang: snapAngle(a), state: partState(rig, `${id}:${i}`) === "whole" ? partState(rig, id) : partState(rig, `${id}:${i}`) });
       x += Math.cos(a) * c.len; y += Math.sin(a) * c.len;
     }
     for (const it of links.reverse()) put(c.front ? 45 : 20, it); // (the tip first: each link lies over the next)

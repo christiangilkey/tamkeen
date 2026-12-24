@@ -12,15 +12,16 @@
 // no shadow, puts its light out when it is followed, and "when it is full it can barely drag itself along"
 // (abookofcreatures.com/2015/06/24/alicanto, after Vicuña Cifuentes, Mitos y supersticiones, and Aguirre, Mitos de Chile).
 //   The trick: LET IT EAT. Hungry it is dark, quick and hard to hurt. It has three lumps of gold about its nest and goes
-//   to one when it can bear it no longer; standing by a lump keeps it off that one. Fed, it blazes, drags its tail
+//   to one when it can bear it no longer. Hit it then, or while it eats, and it starts up and stays hungry; standing by
+//   a lump keeps it off that one. So hold your attack. Fed, it blazes, drags its tail
 //   along the ground and every hit counts for more, until it has coughed the ore up at you and is hungry again.
 //   In our world: the gold of Cíbola's stories went somewhere. This is where.
 
 export const NAMES_MINI = { alicanto: "Alicanto" };
 /** Every number that may still move. `hits`: ordinary attacks to fall, at the damage it takes when neither hungry nor full. */
 export const ALICANTO = {
-  hits: 6, hungry: 0.62, eating: 1.2, full: 1.6,       // what a hit on it counts for
-  hungryS: 4.2, eatS: 2, fullS: 6, spitAt: 1.4,        // how long it is hungry before it goes to eat; a meal; how long it is heavy; when it spits
+  hits: 6, hungry: 0.5, full: 2,       // what a hit on it counts for
+  hungryS: 2.6, eatS: 1.6, fullS: 6, spitAt: 1.4,        // how long it is hungry before it goes to eat; a meal; how long it is heavy; when it spits
   drag: 0.28, dash: 1.5, wake: 92, guardR: 30,         // its walk when full, on its way to a lump; how near wakes it; how near a lump keeps it off
   darkS: 1.5, darkEvery: 11, leash: 400,               // below half: its light goes out and it is somewhere else
 };
@@ -58,9 +59,10 @@ export const MINI_ROLES = {
       if (Math.abs(me.x - f.x) > 2) f.face = me.x < f.x ? -1 : 1;
       if (s.mode === "going") { // (to its gold; pushed off it, it looks for another)
         const l = a.things.find((t) => t.id === s.lump);
-        if (!l || l.eaten || away(me, l) < ALICANTO.guardR) { s.mode = "hungry"; s.at = api.time - ALICANTO.hungryS + 1.2; return; }
+        if (l && api.time - s.goAt > 6) s.skip = l.id; // (it can't get to this one: another, next time)
+        if (!l || l.eaten || s.skip === l.id || away(me, l) < ALICANTO.guardR) { s.mode = "hungry"; s.at = api.time - ALICANTO.hungryS + 1.2; return; }
         if (away(f, l) < 16) { s.mode = "eating"; s.at = api.time; f.nextAt = Math.max(f.nextAt, api.time + ALICANTO.eatS + ALICANTO.spitAt); return; }
-        api.walkTo({ x: l.x, y: l.y + 6 }, ALICANTO.dash);
+        if (away(f, l) > 34) api.follow({ x: l.x, y: l.y + 6 }, ALICANTO.dash); else api.walkTo({ x: l.x, y: l.y + 6 }, ALICANTO.dash);
         return;
       }
       if (s.mode === "full") {
@@ -123,20 +125,30 @@ export const MINI_TICK = {
     v.pose = s.mode === "going" ? "run" : null; v.glow = 0;
     if (f.act) return false;
     if (s.mode === "hungry" && T - s.at > ALICANTO.hungryS) {
-      const l = lumps(a, f).filter((t) => !t.eaten && away(me, t) >= ALICANTO.guardR + 6).sort((p, q) => away(f, p) - away(f, q))[0];
-      if (l) { s.mode = "going"; s.lump = l.id; return false; }
+      const l = lumps(a, f).filter((t) => !t.eaten && t.id !== s.skip && away(me, t) >= ALICANTO.guardR + 6).sort((p, q) => away(f, p) - away(f, q))[0];
+      if (l) { s.mode = "going"; s.lump = l.id; s.goAt = T; return false; }
+      s.skip = null;
       s.at = T - ALICANTO.hungryS + 1;
     }
     if (s.mode === "hungry" && f.hp < f.max * 0.5 && T - s.darkAt > ALICANTO.darkEvery && !a.zones.some((z) => z.foe === f.id && !z.landed)) {
       const back = { x: me.x * 2 - f.x, y: me.y * 2 - f.y }, dd = Math.max(1, away(back, me)), to = { x: me.x + ((back.x - me.x) / dd) * 84, y: me.y + ((back.y - me.y) / dd) * 84 };
-      if (api.canStand(to.x, to.y)) { s.gone = { at: T, x: f.x, y: f.y, to }; api.hide(true); api.event({ kind: "mini-dark", x: f.x, y: f.y }); return true; }
+      if (api.canStand(to.x, to.y)) { s.gone = { at: T, x: f.x, y: f.y, to }; v.eyes = { x: f.x, y: f.y }; api.hide(true); api.event({ kind: "mini-dark", x: f.x, y: f.y }); return true; }
       s.darkAt = T - ALICANTO.darkEvery + 2;
     }
     return false;
   },
 };
 export const MINI_HURT = {
-  alicanto(ctx) { const s = mem(ctx.f); s.hit = true; if (!ctx.burn) ctx.dmg *= s.mode === "full" ? ALICANTO.full : s.mode === "eating" ? ALICANTO.eating : ALICANTO.hungry; },
+  /** Hungry it is all bone and speed. Hit on its way to its gold, or at it, it starts up and goes without. */
+  alicanto(ctx) {
+    const { f, api } = ctx, s = mem(f);
+    s.hit = true;
+    if (ctx.burn) return;
+    ctx.dmg *= s.mode === "full" ? ALICANTO.full : ALICANTO.hungry;
+    if (s.mode !== "going" && s.mode !== "eating") return;
+    s.mode = "hungry"; s.at = api.time; f.nextAt = Math.max(Math.min(f.nextAt, api.time + 0.8), api.time + 0.5);
+    if (!s.told) { s.told = true; api.event({ kind: "say", text: "You startled it off its gold. Let it eat!" }); }
+  },
 };
 export const MINI_BEATEN = {
   /** It goes off, lighter and none the worse, and one feather stays. */
