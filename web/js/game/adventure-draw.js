@@ -17,6 +17,7 @@ import { FOES, GUARDIANS } from "./advfoes.js";
 import { POP_S } from "./advbattle.js";
 import { hazardDrawer } from "./advhazards-draw.js";
 import { DRAW as SECRET_DRAW } from "./advsecrets-draw.js";
+import { canyonDrawer } from "./advcanyon-draw.js";
 import { seen as chestSeen } from "./advchests.js";
 import { FLY, familyOf, fxFile } from "./advfoefx.js";
 import { feature } from "../prototype.js";
@@ -68,10 +69,17 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   // lighter); its rim is a band of stone; a cliff that faces the player (lower ground to its south) shows its face,
   // with a shadow on the ground under it; a ramp is the ground with steps scored across it. Each hill is drawn once
   // into its own small picture and that is laid down each frame.
-  const STONE = { shine: "#c7dcd0", lip: "#9babb2", top: "#7f708a", mid: "#625565", face: "#3e3546", dark: "#2e222f" };
+  const GREY = { shine: "#c7dcd0", lip: "#9babb2", top: "#7f708a", mid: "#625565", face: "#3e3546", dark: "#2e222f" };
+  // (Cíbola, advcanyon.js: its temple's terraces are pale dressed sandstone, its ledges and rim the canyon's own red rock)
+  const SANDSTONE = { shine: "#ffffff", lip: "#fdcbb0", top: "#ab947a", mid: "#966c6c", face: "#625565", dark: "#3e3546" };
+  const REDROCK = { shine: "#e6904e", lip: "#cd683d", top: "#9e4539", mid: "#7a3045", face: "#6e2727", dark: "#45293f" };
+  let STONE = GREY;
   const hillPics = new Map(); // hill id -> canvas
+  let canyon = null; // (Cíbola's own stand-in pictures: made at its first use)
+  const cn = () => canyon || (canyon = canyonDrawer({ ctx }));
   let hillsOf = null; // (the area's hills those pictures are of)
   function hillPic(h, g) {
+    STONE = /^temple/.test(h.name || "") ? SANDSTONE : h.name ? REDROCK : GREY;
     const T = g.T, pic = document.createElement("canvas");
     pic.width = h.w * T; pic.height = (h.h + 1) * T; // (a row more: the shadow under its south face)
     const c = pic.getContext("2d");
@@ -139,6 +147,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   function floorLinks(adv, now) {
     const fl = adv.floors;
     for (const l of fl.links) {
+      if (l.look) continue; // (a cave's mouth, a doorway: Cíbola draws its own, advcanyon-draw.js)
       const p = fl.at === 0 ? l.up : l.down;
       if (l.kind === "stairs") {
         const w = 30, h = 22, x = Math.round(p.x - w / 2), y = Math.round(p.y - h / 2), down = fl.at === 0;
@@ -174,7 +183,9 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
     if (!foesAsked) askFoes();
     const adv = v.adv;
     if (!adv) return;
+    if (adv.canyon) cn().ground(adv, now);
     if (adv.high) hills(adv);
+    STONE = GREY;
     if (adv.floors) floorLinks(adv, now);
     if (adv.hazard) hz().ground(adv.hazard, now);
     for (const t of adv.things) { const d = secretDraw(t); if (d && d.layer === "under") d.draw(ctx, t, now, want); }
@@ -362,6 +373,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
       if (d && d.layer !== "things") continue; // (drawn with the ground)
       if (d || seen(t.x - 24, t.y - 56, t.x + 24, t.y + 8)) put(t.y, 11, t); // (a chain's markers spread wide: always sorted in)
     }
+    if (adv.canyon) cn().things(adv, put, seen);
     for (const d of adv.drops) if (seen(d.x - 8, d.y - 16, d.x + 8, d.y + 4)) put(d.y, 12, d);
     for (const n of adv.nests || []) if (seen(n.x - 24, n.y - 64, n.x + 24, n.y + 8)) put(n.y + 0.5, 13, n); // (just after its tree)
     for (const f of adv.foes) { const s = (f.size || 32) / 2 + 8; if (seen(f.x - s, f.y - s * 2, f.x + s, f.y + 8)) put(f.y, 10, f); }
@@ -631,6 +643,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
 
   /** A satchel (closed, open) or the Waystone (dormant; its runes lighting card by card; awake). */
   function thing(t, now, v) {
+    if (t.kind === "canyon_shrine" || t.kind === "canyon_arch") { cn().thing(t, now); return; }
     const sd = secretDraw(t);
     if (sd) { sd.draw(ctx, t, now, want); return; }
     const x = Math.round(t.x), y = Math.round(t.y);

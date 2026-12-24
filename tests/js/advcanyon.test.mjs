@@ -1,0 +1,297 @@
+// Cíbola, the canyon a run can start in (prototype "adv_starts"; the owner, 2026-12-23: "canyons with like red rocks,
+// valleys, like caves that you can go into ... sand pits that you can like walk close to and they'll try to like suck
+// you in"). The map is laid out by hand in advcanyon.js, the pits' rule is advpits.js, and the engine's part is
+// advbattle.js (layCanyon, openDoor, pitsTick). No screen code is read here.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as CN from "../../web/js/game/advcanyon.js";
+import * as PT from "../../web/js/game/advpits.js";
+import * as AR from "../../web/js/game/advareas.js";
+import * as AB from "../../web/js/game/advbattle.js";
+import * as HG from "../../web/js/game/advheight.js";
+import * as battlemap from "../../web/js/game/battlemap.js";
+import { fighters, wildTeam } from "../../web/js/game/battle.js";
+import { rng } from "../../web/js/game/genome.js";
+import { HIT_UP } from "../../web/js/game/crowdbattle.js";
+
+const T = 16, W = { type: "grove", species: null };
+const SEEDS = Array.from({ length: 30 }, (_, k) => k + 1);
+const canyon = (seed, keys = false) => CN.makeCanyon(seed, battlemap, null, { keys });
+const tileOf = (p) => [Math.floor(p.x / T), Math.floor(p.y / T)];
+/** Every tile a creature can walk to from `from` (tile centres, four ways), never through one `shut(tx, ty)` says no to. */
+function reach(m, from, shut = null) {
+  const seen = new Uint8Array(m.cols * m.rows), [sx, sy] = tileOf(from), q = [[sx, sy]];
+  const ok = (x, y) => x >= 0 && y >= 0 && x < m.cols && y < m.rows && !seen[y * m.cols + x] && battlemap.canStand(m, (x + 0.5) * T, (y + 0.5) * T, W) && !(shut && shut(x, y));
+  if (!ok(sx, sy)) return seen;
+  seen[sy * m.cols + sx] = 1;
+  while (q.length) {
+    const [x, y] = q.pop();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (ok(x + dx, y + dy)) { seen[(y + dy) * m.cols + x + dx] = 1; q.push([x + dx, y + dy]); }
+  }
+  return seen;
+}
+/** Whether `p` (world px), or a tile next to it, was reached. */
+const got = (m, seen, p) => { const [x, y] = tileOf(p); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (seen[(y + dy) * m.cols + x + dx]) return true; return false; };
+const ask = () => ({ uid: "u", prompt: "p", sentence: "", options: ["a", "b", "c", "d"], answer: 0, reverse: false });
+const area = (seed, more = {}) => { const rand = rng(seed); return AB.newArea({ area: "wells", team: fighters(null, wildTeam(rand, 3)), cards: 400, ask, rand, seed, auto: true, v2: true, cardMode: true, roles: true, ...more }); };
+/** The area with nothing else going on, its creature in hand, and a way to let time pass. */
+function quiet(seed, more = {}) {
+  const a = area(seed, more);
+  a.foes = []; a.popUntil = 1e9; a.points = -1e12; a.nextLog = 1e9; a.inst.ai.me = null;
+  const m = a.inst.mine[a.inst.me], ev = [];
+  return { a, m, ev, run: (n) => { for (let i = 0; i < n; i++) ev.push(...AB.step(a, 1 / 30)); }, stand: (p) => Object.assign(m, { x: p.x, y: p.y + HIT_UP, vx: 0, vy: 0 }) };
+}
+
+test("the row: Cíbola, laid out by hand, hidden behind the starting areas' switch", () => {
+  const a = AR.AREAS.wells;
+  assert.equal(a.name, "C\u00edbola");
+  assert.deepEqual([a.tier, a.flag, a.built, a.layout, a.cols, a.rows], [1, "adv_starts", true, "canyon", CN.COLS, CN.ROWS]);
+  assert.equal(CN.AREA, "wells");
+  assert.deepEqual(AR.lockOf("wells", { feature: (id) => id !== "adv_starts" }), { flag: "adv_starts" });
+  // every ground and prop it lays is a row of the areas table, with a stand-in the game draws today
+  for (const seed of [1, 2, 4]) {
+    const m = canyon(seed, true);
+    assert.equal(m.area, "wells");
+    assert.deepEqual([m.cols, m.rows, m.floors.length], [CN.COLS, CN.ROWS + 28 + CN.IN_ROWS, 2]);
+    for (const g of new Set(m.tiles)) assert.ok(battlemap.TERRAIN[g], `ground ${g}`);
+    for (const g of new Set(m.advTiles)) assert.ok(g === CN.WALL || battlemap.TERRAIN[g] || AR.GROUND[g], `its own ground ${g}`);
+    for (const p of m.props) { assert.ok(battlemap.PROPS[p.id], `prop ${p.id}`); if (p.adv) assert.ok(AR.AREA_PROPS[p.adv], `its own prop ${p.adv}`); }
+  }
+});
+
+test("red rock and valleys: more than a field with props, mirrored on some runs, never the same scenery twice", () => {
+  let flips = 0;
+  for (const seed of SEEDS) {
+    const m = canyon(seed), n = CN.COLS * CN.ROWS;
+    let open = 0, face = 0;
+    for (let i = 0; i < n; i++) { if (m.canyon.kind[i] === CN.KIND.open) open++; if (m.canyon.kind[i] === CN.KIND.face) face++; }
+    assert.ok(open / n > 0.3 && open / n < 0.6, `seed ${seed}: ${(open / n * 100).toFixed(0)}% of it is ground to walk`);
+    assert.ok(face > 150, `seed ${seed}: cliff faces along the valleys (${face} tiles)`);
+    if (m.canyon.flip) flips++;
+  }
+  assert.ok(flips > 5 && flips < SEEDS.length - 5, `${flips} of ${SEEDS.length} mirrored`);
+  assert.notDeepEqual(canyon(1).props.map((p) => [p.id, p.x, p.y]), canyon(2).props.map((p) => [p.id, p.x, p.y]));
+  assert.deepEqual(canyon(9).tiles, canyon(9).tiles, "the same run: the same place");
+});
+
+test("every place can be walked to from the way in: the Waystone, the court, the terraces, the caves and their insides", () => {
+  for (const seed of SEEDS) {
+    const m = canyon(seed, true), C = m.canyon, out = reach(m, m.starts.me);
+    const need = { waystone: C.waystone, "the boss's spot": m.bossSpot, bowl: { x: C.bowl.x, y: C.bowl.y + 5 * T }, arch: C.arch };
+    for (const l of m.links) need[`the way into ${l.name}`] = l.up;
+    for (const h of m.high.hills) need[`the high ground ${h.name}`] = { x: h.x, y: h.y };
+    for (const [k, r] of m.rockDoors.entries()) need[`rock door ${k + 1}`] = { x: r.x, y: r.y + 8 };
+    for (const [name, p] of Object.entries(need)) assert.ok(got(m, out, p), `seed ${seed}: ${name} can't be reached`);
+    assert.deepEqual(m.links.map((l) => l.name).sort(), ["roost", "temple", "west"]);
+    assert.ok(m.links.every((l) => l.kind === "stairs" && l.look && l.up.y < CN.ROWS * T && l.down.y > C.inside * T));
+    // inside the temple: the hall, the seal room and the plate room at once; the vault and the locked room only by their doors
+    const R = C.rooms, link = (name) => m.links.find((l) => l.name === name);
+    const temple = reach(m, link("temple").down);
+    for (const [name, p] of Object.entries({ hall: R.hall, slab: R.slab, plate: R.plate, block: R.block, ...Object.fromEntries(R.stones.map((s, k) => [`seal stone ${k + 1}`, s])) })) assert.ok(got(m, temple, p), `seed ${seed}: ${name}`);
+    assert.ok(!got(m, temple, R.plinth), `seed ${seed}: the vault is shut`);
+    assert.ok(!got(m, temple, R.keyPrize), `seed ${seed}: the locked room is shut`);
+    assert.ok(got(m, reach(m, link("west").down), R.camp), `seed ${seed}: the searcher's camp`);
+    assert.ok(got(m, reach(m, link("roost").down), m.minibossSpot), `seed ${seed}: the Alicanto's roost`);
+    // the three insides are apart: no walking from one into another
+    assert.ok(!got(m, temple, R.camp) && !got(m, temple, R.nest));
+  }
+});
+
+test("for the other builders: the boss's open court, the mini boss's cave, the locked door and the rock-door spots", () => {
+  for (const seed of SEEDS) {
+    const m = canyon(seed, true), C = m.canyon;
+    // map.bossSpot: in front of the temple's stair, in the court's paving, with wide open ground round it
+    const [bx, by] = tileOf(m.bossSpot);
+    assert.ok(by > C.temple.y0 + C.temple.h && by < C.court.y0 + C.court.h, `seed ${seed}: in the court, below the stair`);
+    for (let dy = -6; dy <= 6; dy++) for (let dx = -7; dx <= 7; dx++) { // (about 220 x 220 px, as the foes builder asked)
+      const x = (bx + dx + 0.5) * T, y = (by + dy + 0.5) * T;
+      assert.ok(battlemap.canStand(m, x, y, W), `seed ${seed}: open ground ${dx},${dy} from the boss's spot`);
+      assert.ok(!PT.inPit(PT.newPits(C.pits), x, y), `seed ${seed}: no pit in the middle of the court (${dx},${dy})`);
+    }
+    assert.ok(Math.hypot(C.waystone.x - m.bossSpot.x, C.waystone.y - m.bossSpot.y) >= 6 * T, "the Waystone stands clear of the monument");
+    // map.minibossSpot: a cave of its own with about 12 x 9 tiles of open ground
+    const [nx, ny] = tileOf(m.minibossSpot);
+    let openN = 0;
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -6; dx <= 5; dx++) if (battlemap.canStand(m, (nx + dx + 0.5) * T, (ny + dy + 0.5) * T, W)) openN++;
+    assert.ok(openN >= 84, `seed ${seed}: ${openN} of 108 tiles open round the roost`);
+    assert.ok(ny >= C.inside, "on the insides' sheet");
+    // map.keyDoor: {x, y, keyId} as adventure-contracts.md has it, in the temple
+    assert.deepEqual([m.keyDoor.keyId, m.keyDoor.from, m.keyDoor.shown, m.keyDoor.open], ["gold_feather", "alicanto", true, false]);
+    assert.equal(m.props.filter((p) => p.door === "key").length, 3, "three posts across the way");
+    // map.rockDoors: at least four spots at the foot of a cliff, apart from each other, with rock behind for a chamber
+    assert.equal(m.rockDoors.length, 5, `seed ${seed}: ${m.rockDoors.length} rock-door spots`);
+    assert.deepEqual(m.rockDoors.map((r) => [C.flip ? CN.COLS - r.tx - 2 : r.tx, r.ty]), CN.PLAN.doors, `seed ${seed}: where the plan cut the cliff for them`);
+    for (const r of m.rockDoors) {
+      assert.deepEqual([r.x, r.y], [(r.tx + 1) * T, r.ty * T], "x: the door's middle; y: the foot of the rock face");
+      for (const [dx, dy] of [[-8, 8], [8, 8], [-8, 24], [8, 24]]) assert.ok(battlemap.canStand(m, r.x + dx, r.y + dy, W), `seed ${seed}: 32 x 32 px to stand on before the door at ${r.tx},${r.ty}`);
+      for (let k = 1; k <= 6; k++) assert.equal(m.advTiles[(r.ty - k) * m.cols + r.tx], CN.WALL, `seed ${seed}: rock ${k} rows behind the door at ${r.tx},${r.ty}`);
+      assert.ok(r.depth >= 6);
+      assert.ok(!PT.inPit(PT.newPits(C.pits), r.x, r.y + 8, -PT.PIT.reach), `seed ${seed}: no funnel on the doorstep`);
+      for (const q of m.rockDoors) if (q !== r) assert.ok(Math.hypot(q.x - r.x, q.y - r.y) >= 8 * T, `seed ${seed}: two rock doors side by side`);
+    }
+  }
+});
+
+test("without the mini bosses' keys the locked room shows no door at all: plain wall", () => {
+  for (const seed of [1, 2, 4, 5]) {
+    const m = canyon(seed, false);
+    assert.equal(m.keyDoor.shown, false);
+    assert.equal(m.props.filter((p) => p.door === "key").length, 0);
+    for (const t of m.keyDoor.tiles) assert.equal(m.advTiles[t.ty * m.cols + t.tx], CN.WALL, "wall where the door would stand");
+    assert.ok(!got(m, reach(m, m.links.find((l) => l.name === "temple").down), m.canyon.rooms.keyPrize));
+    const a = area(seed);
+    assert.ok(!a.things.some((t) => t.kind === "feather_door"), "and nothing to walk up to");
+  }
+});
+
+test("the sand pits: marked by sand, near the edges, never across the only way, never where the player must stand", () => {
+  for (const seed of SEEDS) {
+    const m = canyon(seed, true), C = m.canyon, pits = PT.newPits(C.pits);
+    assert.equal(pits.length, 4);
+    for (const p of pits) {
+      assert.equal(m.advTiles[Math.floor(p.y / T) * m.cols + Math.floor(p.x / T)], "red_sand", `seed ${seed}: a pit lies in its pocket of sand`);
+      assert.ok(Math.hypot(p.x - m.starts.me.x, p.y - m.starts.me.y) > p.reach + 8 * T, `seed ${seed}: none by the way in`);
+    }
+    for (const p of [m.starts.me, C.waystone, m.bossSpot, ...m.links.map((l) => l.up)]) assert.ok(!PT.inPit(pits, p.x, p.y, 8), `seed ${seed}: a pit reaches a place the player must stand`);
+    // walking round every pit's whole reach, everything is still there to walk to
+    const dry = reach(m, m.starts.me, (x, y) => PT.inPit(pits, (x + 0.5) * T, (y + 0.5) * T, 4));
+    const need = { waystone: C.waystone, "the boss's spot": m.bossSpot };
+    for (const l of m.links) need[`the way into ${l.name}`] = l.up;
+    for (const h of m.high.hills) need[`the high ground ${h.name}`] = { x: h.x, y: h.y };
+    for (const [name, p] of Object.entries(need)) assert.ok(got(m, dry, p), `seed ${seed}: a pit lies across the only way to ${name}`);
+  }
+});
+
+test("a pit's rule: a pull slower than walking, a little health after two seconds in the funnel, thrown clear, then left alone", () => {
+  const P = PT.PIT;
+  assert.ok(P.speed <= 30 && P.hurt <= 0.05 && P.sink >= 2 && P.rest >= 2, "gentle numbers");
+  const pits = PT.newPits([{ x: 100, y: 100, r: 30 }]);
+  assert.deepEqual(PT.stepPits(pits, 0.1, [{ id: "me", x: 100 + 30 + P.reach + 1, y: 100 }]), [], "out of reach: nothing");
+  assert.deepEqual(PT.stepPits(pits, 0.1, [{ id: "me", x: 110, y: 100, safe: true }]), [], "in the air: nothing");
+  const edge = PT.stepPits(pits, 0.1, [{ id: "me", x: 100 + 30 + P.reach / 2, y: 100 }]);
+  assert.equal(edge.length, 1);
+  assert.ok(edge[0].what === "pull" && edge[0].dx < 0 && Math.abs(edge[0].dx) < P.speed * 0.1 * 0.6, "half way in: about half the pull, toward the middle");
+  // standing in the funnel: pulled each moment, swallowed once after `sink` seconds, thrown out the way it came in
+  let swallowed = null, t = 0;
+  for (; t < 5 && !swallowed; t += 0.1) swallowed = PT.stepPits(pits, 0.1, [{ id: "me", x: 120, y: 100 }]).find((e) => e.what === "swallow") || null;
+  assert.ok(swallowed && Math.abs(t - P.sink) < 0.25, `swallowed after ${t.toFixed(1)} s`);
+  assert.equal(swallowed.hurt, P.hurt);
+  assert.ok(swallowed.to.x > 100 + pits[0].reach && Math.abs(swallowed.to.y - 100) < 1, "thrown out past its reach, on the side it walked in from");
+  assert.deepEqual(PT.stepPits(pits, 0.1, [{ id: "me", x: 120, y: 100 }]), [], "and left alone for a moment");
+  assert.equal(PT.pitsView(pits)[0].reach, 30 + P.reach);
+  // leaving the funnel in time: it lets go
+  const p2 = PT.newPits([{ x: 0, y: 0, r: 30 }]);
+  for (let k = 0; k < 15; k++) PT.stepPits(p2, 0.1, [{ id: "me", x: 10, y: 0 }]);
+  for (let k = 0; k < 10; k++) PT.stepPits(p2, 0.1, [{ id: "me", x: 200, y: 0 }]);
+  assert.equal(PT.pitsView(p2)[0].sink, 0);
+});
+
+test("in the engine a pit pulls the creature in, costs a little, and never takes its last health", () => {
+  const { a, m, ev, run, stand } = quiet(1);
+  a.popUntil = 0; // (no shield: under one, as while a card is open, a pit leaves the creature alone)
+  assert.equal(a.pits.length, 4);
+  const p = a.pits[1], max = m.max;
+  stand({ x: p.x + p.r + 10, y: p.y });
+  const x0 = m.x;
+  run(20);
+  assert.ok(m.x < x0 - 2, "drawn toward the middle while standing still");
+  stand({ x: p.x + 6, y: p.y });
+  m.hp = max;
+  run(Math.ceil((PT.PIT.sink + 0.5) * 30));
+  const sw = ev.find((e) => e.kind === "pit" && e.what === "swallow");
+  assert.ok(sw, "swallowed");
+  assert.ok(m.hp < max && m.hp >= max * (1 - PT.PIT.hurt) - 1e-6, `a little health: ${m.hp} of ${max}`);
+  assert.ok(Math.hypot(m.x - p.x, m.y - HIT_UP - p.y) > p.r, "thrown back out of the funnel");
+  // at its last health: the pit takes nothing more, and the run goes on
+  ev.length = 0;
+  for (const q of a.pits) q.rest.clear();
+  m.hp = 1; stand({ x: p.x + 6, y: p.y });
+  run(Math.ceil((PT.PIT.sink + 0.5) * 30));
+  assert.ok(ev.some((e) => e.kind === "pit"), "swallowed again");
+  assert.ok(m.hp >= 1 && !m.fainted, "a pit ends no run");
+});
+
+test("the temple's seals: touched in the slab's order they open the vault; a wrong stone costs nothing", () => {
+  for (const seed of [1, 4, 7]) {
+    const { a, m, ev, run, stand } = quiet(seed);
+    const seals = a.things.find((t) => t.kind === "seals"), prize = a.things.find((t) => t.in === seals.id);
+    assert.ok(seals && prize && prize.hidden && seals.ordered && seals.marks.length === 4);
+    assert.deepEqual(seals.marks.map((k) => k.n).sort(), [1, 2, 3, 4]);
+    const R = a.map.canyon.rooms, down = a.map.links.find((l) => l.name === "temple").down;
+    stand(R.hall); run(3);
+    const by = (n) => seals.marks.find((k) => k.n === n);
+    stand(by(3)); run(3);
+    assert.ok(!by(3).lit && ev.some((e) => e.kind === "secret-wrong" && e.what === "seals"), `seed ${seed}: out of order: a chime, nothing lit`);
+    for (const n of [1, 2, 3, 4]) { stand(by(n)); run(3); }
+    assert.ok(seals.open && !prize.hidden, `seed ${seed}: all four lit, the prize out`);
+    assert.ok(ev.some((e) => e.kind === "door-open" && e.door === "vault"));
+    assert.ok(a.map.canyon.doors.vault.open && !a.map.props.some((p) => p.door === "vault"));
+    assert.ok(got(a.map, reach(a.map, down), R.plinth), `seed ${seed}: the vault can be walked into`);
+    assert.ok(Math.hypot(prize.x - R.plinth.x, prize.y - R.plinth.y) < 2, "its prize waits on the plinth");
+  }
+});
+
+test("the feather door: shut without the gold feather, open with it, and the room behind holds its prize", () => {
+  for (const held of [false, true]) {
+    const { a, ev, run, stand } = quiet(2, { keys: true, hasKey: (id) => held && id === "gold_feather" });
+    const door = a.things.find((t) => t.kind === "feather_door"), prize = a.things.find((t) => t.in === door.id);
+    assert.ok(door && prize && prize.hidden);
+    assert.deepEqual([door.keyId, door.from], ["gold_feather", "alicanto"]);
+    stand({ x: door.x - 8, y: door.y }); run(4);
+    assert.equal(!!door.open, held, held ? "the feather fits" : "no feather: it stays shut");
+    assert.equal(ev.some((e) => e.kind === "door-open" && e.door === "key"), held);
+    assert.equal(got(a.map, reach(a.map, a.map.links.find((l) => l.name === "temple").down), a.map.canyon.rooms.keyPrize), held);
+    assert.equal(prize.hidden, !held);
+  }
+  // without the foes session's own check, the run's record of the mini boss beaten is the key
+  const { a, run, stand } = quiet(2, { keys: true });
+  a.run.beaten = { alicanto: 1 };
+  const door = a.things.find((t) => t.kind === "feather_door");
+  stand({ x: door.x - 8, y: door.y }); run(4);
+  assert.ok(door.open);
+});
+
+test("the searcher's camp gives up its satchel, and every secret's prize is one free satchel", () => {
+  const { a, run, stand } = quiet(4, { keys: true });
+  const camp = a.things.find((t) => t.kind === "camp"), prize = a.things.find((t) => t.in === camp.id);
+  assert.ok(camp && prize.hidden);
+  stand(camp); run(3);
+  assert.ok(camp.open && !prize.hidden);
+  for (const kind of ["seals", "plates", "camp", "feather_door"]) {
+    const t = a.things.find((x) => x.kind === kind), p = a.things.filter((x) => x.in === t.id);
+    assert.ok(t.secret, kind);
+    assert.deepEqual(p.map((x) => [x.kind, x.free]), [["satchel", true]], `${kind}: one satchel, no letters`);
+  }
+});
+
+test("the engine plays it: heights and floors of its own, foes outdoors only, the Waystone where the layout says", () => {
+  for (const seed of [11, 12, 4000, 4001]) {
+    const a = area(seed);
+    assert.equal(a.map.area, "wells");
+    assert.ok(a.high && a.high.hills.length === 5, "the terraces, the rim and the ledge are high ground");
+    assert.ok(a.floors && a.floors.links.length === 3);
+    const way = a.things.find((t) => t.kind === "waystone");
+    assert.ok(Math.hypot(way.x - a.map.canyon.waystone.x, way.y - a.map.canyon.waystone.y) < 3 * T);
+    assert.ok(a.things.filter((t) => t.kind === "satchel" && !t.hidden).length >= 2);
+    for (const t of a.things.filter((x) => (x.kind === "satchel" && !x.hidden && !x.in) || x.kind === "chest")) assert.ok(t.y < CN.ROWS * T && !PT.inPit(a.pits, t.x, t.y), `${t.kind}: outdoors, out of the pits`);
+    for (let i = 0; i < 1800; i++) AB.step(a, 1 / 30);
+    assert.ok(a.foes.length > 0);
+    for (const f of a.foes) assert.ok(f.y < CN.ROWS * T + 40, `a ${f.kind} spawned inside`);
+  }
+});
+
+test("heights laid by hand (advheight.js layFixed): the rects, their stairs and their cliffs", () => {
+  const cols = 30, rows = 20, map = { cols, rows, tiles: new Array(cols * rows).fill("dirt"), propTiles: new Array(cols * rows).fill(null), props: [] };
+  const h = HG.layFixed(map, [{ x0: 5, y0: 4, w: 10, h: 8, lv: 1, name: "hill", ramps: [{ side: "s", at: 3, wide: 2 }] }], T);
+  assert.deepEqual([h.cols, h.rows, h.hills.length, h.hills[0].name, h.hills[0].lv], [cols, rows, 1, "hill", 1]);
+  assert.equal(h.hills[0].ramps.length, 1, "one stair, two tiles wide");
+  let top = 0, cliff = 0, ramp = 0;
+  for (let i = 0; i < cols * rows; i++) { if (h.level[i] === 1) top++; if (map.tiles[i] === HG.CLIFF) cliff++; if (h.ramp[i]) ramp++; }
+  assert.ok(top > 30 && cliff > 20 && ramp >= 2, `${top} tiles of top, ${cliff} of cliff, ${ramp} of stair`);
+  // the top is reached by the stair, and only by it
+  const m2 = { ...map, width: cols * T, height: rows * T, high: h };
+  const around = reach(m2, { x: 8, y: 8 });
+  assert.ok(got(m2, around, { x: h.hills[0].x, y: h.hills[0].y }), "up the stair");
+  const shut = reach(m2, { x: 8, y: 8 }, (x, y) => !!h.ramp[y * cols + x]);
+  assert.ok(!shut[Math.floor(h.hills[0].y / T) * cols + Math.floor(h.hills[0].x / T)], "no other way up");
+});

@@ -99,7 +99,7 @@ test("the air that is weather shows only in a look with that weather; other air 
   const on = (area, id, weather) => LT.airOn(area, id, { light: "day", weather });
   assert.ok(on("pass", "snowfall", "snow") && !on("pass", "snowfall", "none"), "High pass: snow only in its snowing looks");
   assert.ok(on("steps", "snowfall", "snow") && !on("steps", "snowfall", "none"));
-  assert.ok(on("wells", "dust", "dust") && !on("wells", "dust", "none"), "Dry wells: blown dust only at dusty noon");
+  assert.ok(on("wells", "dust", "dust") && !on("wells", "dust", "none"), "Cíbola: blown dust only in its dusty look");
   assert.ok(on("wells", "heat_shimmer", "none"), "not weather: always");
   assert.ok(on("storm", "slanting_rain", "storm") && !on("storm", "slanting_rain", "fog") && on("storm", "mist", "fog") && !on("storm", "mist", "storm"));
   assert.ok(on("fort", "ash", "ash") && !on("fort", "ash", "wind") && on("fort", "flags", "wind"));

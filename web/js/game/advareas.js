@@ -61,7 +61,16 @@ export const GROUND = {
   shelf_wall: { name: "Shelves", like: "dungeon_wall", stand: "dungeon_wall", area: "archive", story: "shelf_golem" },
   // the starting areas made from what is already there (prototype adv_starts): one ground of its own each, the same
   // to walk on as the ground it is drawn as, so the art chat has a tile to draw
-  cracked_earth: { name: "Cracked earth", like: "dirt", stand: "dirt", area: "wells", story: "lampshell" },
+  // Cíbola, the canyon (advcanyon.js lays it out by hand; notes: adventure-canyon-art-brief.md (b), (c), (d)). Each walks
+  // as the ground it is drawn as until its own tile lands.
+  red_earth: { name: "Red earth", like: "dirt", stand: "dirt", area: "wells", story: "thornhog" },
+  slickrock: { name: "Slickrock", like: "cave_floor", stand: "cave_floor", area: "wells" },
+  river_bed: { name: "Dry river bed", like: "cobbles", stand: "cobbles", area: "wells", story: "lampshell" }, // (the quick way along the bottom)
+  thin_stream: { name: "Thin stream", like: "shallows", stand: "shallows", area: "wells", watery: true },
+  red_sand: { name: "Red sand", like: "sand", stand: "sand", area: "wells" }, // (only in pockets, each round a sand pit)
+  court_flags: { name: "Court flagstones", like: "stone_floor", stand: "stone_floor", area: "wells" },
+  temple_floor: { name: "Temple floor", like: "stone_floor", stand: "stone_floor", area: "wells" },
+  red_cave_floor: { name: "Red cave floor", like: "cave_floor", stand: "cave_floor", area: "wells", story: "fog_gull" },
   bare_ground: { name: "Bare ground", like: "dirt", stand: "dirt", area: "pass", story: "thornhog" }, // (where the snow is trodden away: the one ground here that is not slow)
   // (the new ground goes here)
   // the hidden places
@@ -153,13 +162,29 @@ export const AREA_PROPS = {
   collector_desk: P("The Collector's desk", 48, 32, 3, "crate", { area: "archive", secret: "desk" }),
   // the starting areas made from what is already there (prototype adv_starts): existing props under their own names,
   // drawn as the prop they `stand` as until the art chat draws them
-  dry_well: P("Dry well", 32, 32, 2, "well", { story: "fog_gull" }),
-  trade_cart: P("Trader's cart", 32, 32, 2, "cart", { breaks: "wood" }),
-  water_jar: P("Water jar", 16, 32, 1, "barrel", { breaks: "stone" }),
-  pack_crate: P("Pack crate", 16, 16, 1, "crate", { breaks: "wood" }),
-  grain_sacks: P("Sacks left by the road", 16, 16, 1, "sacks", { story: "thornhog", breaks: "plant" }),
-  shade_stall: P("Shade stall", 32, 48, 2, "stall"),
-  great_well: P("The great well", 32, 32, 2, "well", { landmark: true }),
+  // Cíbola (advcanyon.js stands them where its layout says; sizes are the art brief's)
+  canyon_tree: P("Canyon tree", 48, 64, 2, "tree_round", { breaks: "wood" }),
+  canyon_tree_small: P("Young canyon tree", 32, 64, 1, "tree_birch", { breaks: "wood" }),
+  twisted_tree: P("Twisted tree", 48, 64, 2, "tree_twisted", { breaks: "wood" }),
+  sage_brush: P("Sage brush", 16, 16, 1, "bush", { story: "thornhog", breaks: "plant" }),
+  dry_brush: P("Dry brush", 16, 16, 1, "bush_dry", { breaks: "plant" }),
+  spike_plant: P("Spike plant", 16, 16, 1, "cactus_round", { breaks: "plant" }),
+  reeds_dry: P("Dry reeds", 16, 32, 1, "reeds", { breaks: "plant" }),
+  hoodoo: P("Rock spire", 16, 32, 1, "stalagmite"),
+  red_boulder: P("Red boulder", 16, 16, 1, "boulder", { breaks: "stone" }),
+  red_rock_big: P("Red rock", 32, 32, 2, "rock_big_sandstone"),
+  red_rock_low: P("Low red rock", 32, 16, 2, "rock_big_flat"),
+  pit_stake: P("Warning stake", 16, 32, 1, "sign_tavern"),
+  old_bones: P("Old bones", 32, 16, 2, "rock_big_cluster"),
+  wagon_wreck: P("Wagon wreck", 32, 32, 2, "cart", { breaks: "wood" }),
+  wagon_wheel: P("Wagon wheel", 16, 16, 1, "crate", { breaks: "wood" }),
+  trail_cairn: P("Trail cairn", 16, 32, 1, "stalagmite", { breaks: "stone" }),
+  carved_post: P("Carved post", 16, 48, 1, "statue"),
+  lamp_bowl: P("Lamp bowl", 16, 32, 1, "brazier", { frames: 4 }),
+  fallen_block: P("Fallen block", 16, 16, 1, "boulder"),
+  broken_column: P("Broken column", 32, 16, 2, "pillar_fallen"),
+  old_camp: P("A long-cold camp", 32, 32, 2, "cart"),
+  temple_shrine: P("The shrine on the temple", 96, 80, 6, "rock_big_sandstone", { landmark: true }),
   pass_post: P("Way post", 16, 32, 1, "sign_tavern"),
   snow_cairn: P("Snow cairn", 16, 32, 1, "stalagmite", { breaks: "stone" }),
   pass_stone: P("Milestone, its name worn off", 16, 32, 1, "pillar"),
@@ -266,23 +291,21 @@ export const AREAS = {
   // also have some variety in starting stages too ... we should create more"). Each is an existing map theme with
   // existing tiles, props (under names of their own, AREA_PROPS) and three borrowed first-area foes (advfoes.js
   // BORROWED), and borrows a first-area guardian until the art chat draws its own. Where runs may start: advstarts.js.
-  wells: { // (the desert map: open sand between old wells, an oasis in the middle; no sea, no rain)
-    name: "Dry wells", tier: 1, flag: "adv_starts", theme: "desert", cols: 84, rows: 50, pond: null, element: "ember",
-    word: ["well", "road", "sand"], feel: "the trading road, its wells gone quiet", light: "warm", weather: "dust",
-    ramps: ["ab947a", "e6904e", "f9c22b", "966c6c"],
-    recipe: [["noise", ["sand"], "cracked_earth", 0.1, 5]],
-    props: [["dry_well", 2], ["trade_cart", 1.5], ["water_jar", 3], ["pack_crate", 2], ["grain_sacks", 2], ["shade_stall", 1]],
-    propOn: ["sand", "dirt", "cracked_earth"], density: 0.012,
-    decals: [["sand_mound", 1]], landmark: "great_well",
-    air: ["dust", "heat_shimmer"], sound: "wind over sand, a well rope creaking", hazard: null,
+  wells: { // (Cíbola, the canyon: laid out by hand, advcanyon.js; the id is Dry wells', which it replaces, so saves and the other builders' rows keep working)
+    name: "Cíbola", // (decided by the owner, 2026-12-23; with the accent, never translated; kept in this one place)
+    tier: 1, flag: "adv_starts", theme: "desert", built: true, layout: "canyon", cols: 100, rows: 64, pond: null, element: "ember",
+    word: ["canyon", "river", "gold"], feel: "the city they came looking for, and never found", light: "day", weather: "none",
+    ramps: ["6e2727", "b33831", "cd683d", "fbb954"],
+    recipe: [], props: [], propOn: [], density: 0, decals: [], landmark: "temple_shrine",
+    air: ["dust", "heat_shimmer"], sound: "wind in the canyon, a thin stream over stones", hazard: null,
     variants: [
-      { id: "noon", light: "warm", weather: "dust" },
-      { id: "still", light: "warm", weather: "none" },
-      { id: "after_rain", light: "day", weather: "none", look: "flooded" },
+      { id: "day", light: "day", weather: "none" },
+      { id: "golden", light: "warm", weather: "dust" }, // (late in the day: dust in the low light, and the glint of gold on the shrine's roof shows)
+      { id: "after_rain", light: "day", weather: "none", look: "flooded" }, // (the whole river bed runs)
       { id: "night", light: "night", weather: "none", loop: true },
     ],
-    guardian: "willow", boss: "silat", // (borrowed: the Si'lat)
-    secrets: [{ kind: "mound", n: 3 }],
+    guardian: "willow", boss: "silat", // (borrowed until the foes session's El Testigo is merged)
+    secrets: [], // (its secrets stand where the layout says: advcanyon.js, placed by advbattle.js layCanyon)
   },
   pass: { // (the snow map: snow, ice and frozen pools under dark pines; snow is slow to walk, the bare patches are not)
     name: "High pass", // (a working name, kept in this one place: every place's name is being chosen again from the cultures of the app's languages)
@@ -811,7 +834,6 @@ const LOOKS = {
     dungeon: [["blob", ["stone_floor"], "flooded_floor", 8, 3]],
     mines: [["blob", ["cave_floor", "timber_floor"], "shallows", 4, 2]],
     pass: [["swap", ["ice"], "shallows", 0.45]],
-    wells: [["blob", ["sand", "cracked_earth"], "shallows", 3, 2]],
   }[id] || []),
   burnt: (id) => ({
     ember: [["noise", ["ash"], "coals", 0.12, 4]],

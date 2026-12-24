@@ -395,6 +395,16 @@ function AREA_SECRETS() {
       touch: (ctx) => close(ctx.api, ctx.t, ctx.t.r),
       open(ctx) { if (ctx.a && ctx.a.run) ctx.a.run.portal = "steps"; },
     },
+    // Cíbola (advcanyon.js lays its secrets at fixed spots, advbattle.js layCanyon; these are their rules). The seal
+    // room: four seal stones touched in the order the slab shows, and the vault's door opens (a wrong one only chimes).
+    // The searcher's cold camp in a cave: walked up to, it gives up a satchel. The locked room's door: it opens to
+    // whoever carries the key its hollow is shaped for (the mini boss's, advcanyon.js KEY), and to nobody else.
+    seals: chain("seals", { n: 4, ordered: true, mark: "seal" }),
+    camp: find("camp"),
+    feather_door: {
+      near: () => true,
+      touch: (ctx) => close(ctx.api, ctx.t, 22) && !!ctx.api.hasKey && ctx.api.hasKey(ctx.t.keyId, ctx.t.from),
+    },
     // the real-card puzzles: four word stones round a satchel; four lanterns spread over the deep places
     word_stones: lights("word_stones", "stone", { n: 4 }),
     lantern_chain: lights("lantern_chain", "lantern", { n: 4, ring: false, prizeKind: "big" }),
@@ -429,4 +439,7 @@ export const SECRET_LINES = {
   word_stones: { near: "Four word stones stand dark round a hollow. Answer a card at each to light it.", open: "All four stones shine: the hollow opens, and a satchel lies in it." },
   lantern_chain: { near: "A dark lantern on an old chain. Its brothers hang dark across this place: light every one.", open: "The last lantern catches: the chain glows from end to end, and a big chest shows at its heart." },
   portal: { near: "A ring of old stone, with fog turning in its middle. Walk into it.", open: "The portal wakes. After the Waystone, a road to the Lost Steps opens." },
+  seals: { near: "Four seal stones, and a slab carved with their order. Touch them in that order.", step: "The seal stone lights.", wrong: "That stone isn't next. Look at the slab and try another.", open: "All four seals are lit. Stone grinds, and the vault's door stands open." },
+  camp: { near: "A cold camp, long left. Someone came looking for this place.", open: "Under the blanket: a satchel, and a map with the temple marked on it." },
+  feather_door: { near: "A door with a hollow in it, the shape of a feather. Something belongs there.", open: "The gold feather fits the hollow. The door swings in." },
 };

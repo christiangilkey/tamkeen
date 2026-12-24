@@ -40,6 +40,8 @@ import * as ST from "./advstatus.js";
 import * as JP from "./advjump.js";
 import * as HG from "./advheight.js";
 import * as FL from "./advfloors.js";
+import * as CN from "./advcanyon.js";
+import * as PT from "./advpits.js";
 import * as A from "./adventure.js";
 
 export const FOE_HIT = 0.42;       // a foe move's power times this, times its attack over the creature's defence (tune by sim)
@@ -126,9 +128,13 @@ const breaks = (a, x, y) => !!a.inst.breakProps && (a.ground.breakableAt || batt
  *   level  1 Breeze, 2 Rain, 3 Storm
  */
 export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask = null, rand = Math.random, seed = (Math.random() * 2 ** 32) >>> 0,
-  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false } = {}) {
+  level = 1, run = null, ground = battlemap, map = null, auto = false, foes = null, breakProps = false, sealed = null, roads = null, target = false, finds = false, focus = false, cardMode = false, jump = false, roles = false, high = false, floors = false, keep = false, keys = false, hasKey = null } = {}) {
   const info = AREAS[area] || AREAS.willow;
   let arena = map;
+  // (an area laid out by hand: Cíbola, advcanyon.js. Its map comes whole, with its own levels, insides and ways in.
+  // `keys`: the mini bosses' keys exist, prototype adv_minibosses; `hasKey(keyId)`: whether this run holds one)
+  if (!arena && info.layout === "canyon") arena = CN.makeCanyon(seed >>> 0, ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0) : null, { keys: !!keys });
+  const laid = !!(arena && arena.canyon);
   if (!arena) { // the theme's map, dressed as the area (advareas.js dressMap: its ground, props, landmark; not Willow falls)
     arena = ground.generateMap(seed >>> 0, { theme: info.theme, cols: info.cols, rows: info.rows });
     if (!info.built && dressMap) arena = dressMap(arena, area, rng32(seed ^ 0x5eed), ground, pickVariant ? pickVariant(area, seed, (run && run.loop) || 0) : null) || arena;
@@ -142,7 +148,7 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
     if (sheet) { arena = sheet; floorPlan = plan; }
   }
   const shared = { ...arena, tiles: arena.tiles.slice(), under: Array.isArray(arena.under) ? arena.under.slice() : arena.under };
-  const jumpSpots = jump ? layJumpSpots(shared, ground) : null; // (prototype adv_jump: a fenced plot and an islet, before anything else is placed)
+  const jumpSpots = jump && !laid ? layJumpSpots(shared, ground) : null; // (prototype adv_jump: a fenced plot and an islet, before anything else is placed)
   const hills = high && jump && HG.HIGH_AREAS[area] && !map ? layHills(shared, ground, HG.HIGH_AREAS[area]) : null; // (prototype adv_high_ground: cliffs and hills, in the areas that have them; it needs the jump)
   if (hills) shared.high = hills; // (the screen reads it off the map: the mini-map, the cliffs' stand-in pictures)
   const inst = LB.newLiveBattle({
@@ -167,10 +173,12 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.farAt = -99;
   a.jumpOn = !!jump; // (prototype adv_jump: the creature may jump; off, nothing below ever sets a.jump)
   a.jump = null; a.jumpAt = 0; a.jumpSpots = jumpSpots || [];
-  a.floors = floorPlan ? { plan: floorPlan, links: [], anchor: null, at: 0, dwell: 0, cool: null, fadeT: 0, told: -99 } : null; // (prototype adv_floors: the links are laid once the finds are placed, layFloors)
-  a.high = hills; a.edgeFor = 0; // (prototype adv_high_ground: the hills, and how long it has pushed against an edge)
+  a.floors = floorPlan ? { plan: floorPlan, links: [], anchor: null, at: 0, dwell: 0, cool: null, fadeT: 0, told: -99 }
+    : laid ? { plan: { foes: 0, drops: 0 }, links: shared.links || [], anchor: null, at: 0, dwell: 0, cool: null, fadeT: 0, told: -99 } : null; // (a laid-out area: its ways in and out are its links, as it made them) // (prototype adv_floors: the links are laid once the finds are placed, layFloors)
+  a.high = hills || (laid && shared.high) || null; a.edgeFor = 0; // (prototype adv_high_ground: the hills, and how long it has pushed against an edge)
   a.jumpHold = false; a.lights = []; a.skid = null; a.bellUntil = 0; // (the jump's items: Jump held, the wick's lights, the shoes' slide, the bell)
   a.park = parkSpot(a);
+  a.pits = laid && shared.canyon.pits.length ? PT.newPits(shared.canyon.pits) : null; // (Cíbola's sand pits, advpits.js; before anything is placed: nothing goes in a pit's reach)
   placeThings(a);
   placeCrossings(a);
   placeMarks(a);
@@ -178,7 +186,9 @@ export function newArea({ area = "willow", team = [], cards = 0, v2 = false, ask
   a.roadsFn = typeof roads === "function" ? roads : null; // (the roads on, asked when the guardian falls: they stand in the world, roadsRise; set before the secrets: a fog portal stands only where its road can be, advsecrets.js)
   placeSecrets(a);
   placeChests(a, seed); // (after the secrets: they pick their spots first, so more chests never crowd one out; the chests have their own random draws, so nothing else moves)
-  if (a.floors) layFloors(a, floorPlan, seed); // (prototype adv_floors: stairs and drops, and some of the finds carried downstairs; after everything else has its spot)
+  a.hasKey = typeof hasKey === "function" ? hasKey : null;
+  if (laid) layCanyon(a, seed); // (its secrets, at the spots its layout gives them)
+  if (a.floors && floorPlan) layFloors(a, floorPlan, seed); // (prototype adv_floors: stairs and drops, and some of the finds carried downstairs; after everything else has its spot)
   a.hazard = HZ.newHazard ? HZ.newHazard(area, shared, rand) : null;
   a.calm = !!(info.hidden || info.clockStops || (info.guardian === null && area !== "willow")); // (a hidden place: no foes, the clock stopped, no guardian)
   a.sealedRoad = sealed && AREAS[sealed.area] && !a.calm ? { area: sealed.area, cards: Math.max(1, Math.round(Number(sealed.cards) || 3)), label: sealed.label || null } : null; // (the run's sealed door, due here: advsealed.js)
@@ -340,6 +350,74 @@ function floorsTick(a, h, events) {
   if (fl.dwell >= FL.STAIR_S) changeFloor(a, st.to, "stairs", events, st.here);
 }
 
+// ---------- Cíbola (advcanyon.js): its secrets, its doors, its sand pits ----------
+/** The secrets of a laid-out area, at the spots its layout gives them (their rules: advsecrets.js seals, plates, camp,
+ * feather_door). Each opens onto a satchel of 1 real card and no letters, as every secret does. The seal stones' order
+ * comes from its own random numbers, so nothing else's draws move. */
+function layCanyon(a, seed) {
+  const C = a.map.canyon, R = C.rooms, api = areaApi(a);
+  const rnd = rng32(Math.imul((seed ^ 0x5ea15) >>> 0, 2654435761) >>> 0);
+  for (let k = 0; k < 4; k++) rnd();
+  const prize = (t, at) => api.addThing({ kind: "satchel", x: at.x, y: at.y, open: false, hidden: true, in: t.id, secret: false, free: true });
+  // the seal room: four stones lit in the order the slab shows; the vault's door opens on the plinth
+  const order = [1, 2, 3, 4];
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const marks = R.stones.map((p, k) => ({ x: Math.round(p.x), y: Math.round(p.y), n: order[k], lit: false, chimed: -9 }));
+  const seals = api.addThing({ kind: "seals", x: R.slab.x, y: R.slab.y + 10, marks, next: 1, ordered: true, mark: "seal", done: false, door: "vault" });
+  prize(seals, R.plinth);
+  // the plate room: push the block along its lane onto the plate
+  const plate = api.addThing({ kind: "plates", x: R.plate.x, y: R.plate.y, crate: { x: R.block.x, y: R.block.y, x0: R.block.x, y0: R.block.y }, stuck: 0, done: false });
+  prize(plate, { x: R.plate.x, y: R.plate.y - 22 });
+  // the searcher's cold camp, in the west cave
+  const camp = api.addThing({ kind: "camp", x: R.camp.x, y: R.camp.y, r: 18 });
+  prize(camp, { x: R.camp.x, y: R.camp.y + 12 });
+  // the locked room: its door (shown only where the mini bosses' keys exist) and what waits behind it
+  const kd = a.map.keyDoor;
+  if (kd && kd.shown) {
+    const door = api.addThing({ kind: "feather_door", x: kd.x, y: kd.y, keyId: kd.keyId, from: kd.from, door: "key" });
+    prize(door, R.keyPrize);
+  }
+}
+/** A door of a laid-out area opens: its posts go, and the way through is walkable (new lists, never a change in
+ * place: the ways-through are remembered by the list of what stands). */
+export function openDoor(a, id, events = a.fired) {
+  const door = a.map.canyon && a.map.canyon.doors[id];
+  if (!door || door.open) return false;
+  door.open = true;
+  a.map.props = a.map.props.filter((p) => p.door !== id);
+  a.map.propTiles = a.map.propTiles.slice();
+  for (const t of door.tiles) a.map.propTiles[t.ty * a.map.cols + t.tx] = null;
+  const mid = door.tiles[1] || door.tiles[0];
+  if (mid) events.push({ kind: "door-open", door: id, x: (mid.tx + 0.5) * battlemap.TILE, y: (mid.ty + 0.5) * battlemap.TILE });
+  return true;
+}
+/** Each moment: the sand pits pull whoever walks near on the ground, and swallow whoever stays in one (advpits.js). The
+ * player's creature in the air is out of it; a guardian is never pulled. It never takes a creature's last health. */
+function pitsTick(a, h, events) {
+  if (a.phase === "cleared") return; // (the guardian down: nothing hurts on the way to the doors)
+  const m = me(a), who = [];
+  if (m && !m.fainted) who.push({ id: "me", x: m.x, y: m.y - HIT_UP, safe: !!a.jump || shielded(a) || m.grace > 0 });
+  for (const f of a.foes) if (!f.leave && !f.fly && !f.hidden) who.push({ id: f.id, x: f.x, y: f.y - HIT_UP, safe: !!f.guardian || !!statsOf(f).rooted });
+  for (const e of PT.stepPits(a.pits, h, who)) {
+    const t = e.id === "me" ? m : a.foes.find((f) => f.id === e.id);
+    if (!t) continue;
+    if (e.what === "pull") {
+      if (t === m) slideMe(a, m, e.dx, e.dy);
+      else if (a.ground.canStand(a.map, t.x + e.dx, t.y + e.dy, walker(t.type))) { t.x += e.dx; t.y += e.dy; }
+      continue;
+    }
+    const at = a.ground.safeSpotNear(a.map, e.to.x, e.to.y + HIT_UP, walker(t === m ? "grove" : t.type), { from: { x: t.x, y: t.y } }) || { x: t.x, y: t.y };
+    events.push({ kind: "pit", what: "swallow", who: e.id, pit: e.pit, x: t.x, y: t.y, to: at });
+    if (t === m) {
+      const dmg = Math.min(m.max * e.hurt, Math.max(0, m.hp - 1)); // (a little, and never its last health: a pit ends no run)
+      if (dmg > 0) events.push(...LB.hurtFrom(a.inst, "me", dmg, { move: "hazard", dir: unit(at.x - m.x, at.y - m.y) }).map((x) => ({ ...x, hazard: true })));
+      Object.assign(m, { x: at.x, y: at.y, vx: 0, vy: 0 });
+      LB.input(a.inst, { goTo: null }, "me");
+      freeMe(a, m);
+    } else { hurtFoe(a, t, Math.min(t.max * e.hurt, Math.max(0, t.hp - 1)), events); Object.assign(t, { x: at.x, y: at.y, path: null }); }
+  }
+}
+
 /** Loose letters on a hill's top (before the fog scales them), for the climb. */
 export const HILL_LETTERS = 18;
 const feetOk = (a, x, y) => a.ground.canStand(a.map, x, y, walker("grove"));
@@ -423,9 +501,9 @@ function parkSpot(a, floor = 0, from = a.inst.starts.me) {
 function spotAt(a, near = null, { min = 0, max = 1e9, type = "grove", tries = 30 } = {}) {
   const from = a.inst.starts.me;
   for (let k = 0; k < tries; k++) {
-    const p = near || { x: 24 + a.rand() * (a.width - 48), y: 24 + a.rand() * (a.height - 48) };
+    const p = near || { x: 24 + a.rand() * (a.width - 48), y: 24 + a.rand() * ((a.map.canyon ? a.map.floors[0].rows * battlemap.TILE : a.height) - 48) }; // (a laid-out area: outdoors, never in the band of rock over its insides)
     const s = a.ground.safeSpotNear ? a.ground.safeSpotNear(a.map, p.x, p.y, walker(type), { from }) : p;
-    if (!s) continue;
+    if (!s || (!near && a.pits && PT.inPit(a.pits, s.x, s.y, 8))) continue; // (nothing is put in a sand pit's reach)
     const d = dist(s, from);
     if (d >= min && d <= max) return s;
     if (near) return s;
@@ -653,6 +731,7 @@ function openSecret(a, t, events) {
   for (const s of a.things) if (s.in === t.id) s.hidden = false;
   const K = kindOf(t);
   if (K && K.open) K.open(secretCtx(a, rowOf(a, t), t));
+  if (t.door) openDoor(a, t.door, events); // (Cíbola: the seal stones' vault, the feather door's room)
   events.push({ kind: "secret", what: t.kind, thing: t.id, x: t.x, y: t.y });
 }
 /** Beating a secret's last guard opens it. */
@@ -1571,6 +1650,8 @@ function areaApi(a) {
       return out;
     },
     props: (id) => (a.map.props || []).filter((p) => p.id === id),
+    // (a mini boss's key, notes: adventure-contracts.md: the run holds it once that mini boss is beaten; the foes session's own `hasKey` when the screen hands it in)
+    hasKey: (keyId, from) => (a.hasKey ? !!a.hasKey(keyId) : !!(a.run.beaten && a.run.beaten[from] > 0)),
     setProp(p, patch) { if (p && patch && typeof patch === "object") Object.assign(p, patch); },
     heal(frac) { const m = me(a); if (m && !m.fainted) m.hp = Math.min(m.max, m.hp + m.max * Math.max(0, frac)); },
     hurtMe(frac, { from = null } = {}) {
@@ -1994,6 +2075,7 @@ export function step(a, dt) {
   hazardTick(a, h, events);
   marksTick(a, h, events);
   if (a.floors) floorsTick(a, h, events);
+  if (a.pits) pitsTick(a, h, events);
   // the stand-in: where the engaged foe is, with its numbers (the stand-in's own health never runs out)
   const s = inst.theirs[0];
   const was = a.engaged;
@@ -2133,6 +2215,7 @@ function pickUp(a, h, events) {
 function director(a, h) {
   if (shielded(a) || a.phase !== "explore" || a.calm) return;
   const mf = a.floors ? floorOf(a, me(a)) : 0;
+  if (a.map.canyon && mf !== 0) return; // (Cíbola's caves and the inside of its temple: nothing comes in after you but what followed you in)
   const awake = a.foes.filter((f) => !f.leave && (!a.floors || floorOf(a, f) === mf)).length; // (prototype adv_floors: the foes of the creature's own floor; waves only come in there)
   a.points += h * 0.9 * (1 + 0.4 * fog(a)) * (awake < 4 ? 2 : 1); // (a quiet map fills up sooner)
   if (awake >= (a.roles ? Math.min(MAX_FOES, CROWD.awake) : MAX_FOES)) { a.points = Math.min(a.points, 40); return; }
@@ -2235,6 +2318,12 @@ export function view(a) {
     if (a.floors) v.adv.floors = { at: a.floors.at, n: a.map.floors.length, fade: a.floors.fadeT / FL.FADE_S, shut: a.phase === "guardian", links: a.floors.links }; // (prototype adv_floors)
     v.adv.lights = a.lights.map((l) => ({ id: l.id, x: l.x, y: l.y, r: l.r, k: clamp((l.until - a.inst.time) / 0.6, 0, 1) * clamp((a.inst.time - l.at) / 0.2, 0, 1) })); // (the wick's lights: fading in, fading out)
     if (a.jump && v.me && v.me.air) v.me.air = { ...v.me.air, h: jumpLift(a.jump) }; // (drawn this high, not a sky dive's height)
+  }
+  if (a.map.canyon) { // (a laid-out area: its levels and ways in are part of the place, whatever the jump's switch says)
+    const m = me(a);
+    if (a.high && !v.adv.high) v.adv.high = { grid: a.high, lv: m ? lvOf(a, m) : 0 };
+    if (a.floors && !v.adv.floors) v.adv.floors = { at: a.floors.at, n: a.map.floors.length, fade: a.floors.fadeT / FL.FADE_S, shut: a.phase === "guardian", links: a.floors.links };
+    v.adv.canyon = { plan: a.map.canyon, cols: a.map.cols, rows: a.map.rows, pits: PT.pitsView(a.pits), keyDoor: a.map.keyDoor, rockDoors: a.map.rockDoors };
   }
   v.over = a.over;
   v.won = a.won;

@@ -289,6 +289,34 @@ function doorLabel(g, t, want) {
   }
   g.restore();
 }
+/** Cíbola's seal room (advcanyon.js): the slab on the wall shows the order, one stone's pips after another; the stones
+ * themselves are the chain's markers. Stand-ins until seal_stone.png and order_slab.png land. */
+const seals = {
+  layer: "things",
+  draw(g, t, now, want) {
+    chain.draw(g, t, now, want);
+    const n = (t.marks || []).length, x0 = Math.round(t.x) - n * 8, y = Math.round(t.y) - 22;
+    g.fillStyle = C.ink; g.fillRect(x0 - 3, y - 3, n * 16 + 6, 13);
+    g.fillStyle = "#ab947a"; g.fillRect(x0 - 2, y - 2, n * 16 + 4, 11);
+    for (let k = 0; k < n; k++) { // (the k-th stone to touch: as many pips as that stone shows)
+      const lit = k + 1 < t.next || t.open;
+      for (let i = 0; i <= k; i++) { g.fillStyle = C.ink; g.fillRect(x0 + k * 16 + 1 + i * 3, y + 1, 3, 5); g.fillStyle = lit ? C.gold : C.dark; g.fillRect(x0 + k * 16 + 2 + i * 3, y + 2, 1, 3); }
+    }
+  },
+};
+/** The locked room's door (advcanyon.js keyDoor): on its middle post, a hollow the shape of a feather, edged in dull
+ * gold that brightens as the creature comes near. Stand-in until sealed_door.png lands. */
+const featherDoor = {
+  layer: "things",
+  draw(g, t, now) {
+    if (t.open) return;
+    const x = Math.round(t.x) + (t.side || 0), y = Math.round(t.y) - 12, k = t.told ? 0.9 : 0.55 + 0.2 * Math.sin(now / 700);
+    g.fillStyle = C.ink; g.beginPath(); g.ellipse(x, y, 3, 7, 0.35, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = rgba(C.gold, k); g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, 3.5, 7.5, 0.35, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = rgba(C.gold, k); g.fillRect(x - 2, y + 7, 1, 3);
+  },
+};
+
 export const DRAW = {
   sealed_door: sealedDoor, road,
   ...CHEST_DRAW,
@@ -302,4 +330,5 @@ export const DRAW = {
   lava_tube: lavaTube,
   wreck: glint, ink_shaft: glint, half_jar: glint, grate: glint, desk: glint, wash: glint,
   cairn: glint, postern: glint, shaft: glint,
+  seals, camp: glint, feather_door: featherDoor,
 };

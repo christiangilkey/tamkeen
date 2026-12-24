@@ -103,10 +103,11 @@ test("the screen: the rule only with the switch, the old coin flip without it, a
 
 // ---------- the starting areas made from what is already there ----------
 const NEW = ST.STARTS.slice(2);
+const DRESSED = NEW.filter((id) => !AR.AREAS[id].built); // (Cíbola is laid out by hand: tests/js/advcanyon.test.mjs)
 const mapOf = (id, s) => { const a = AR.AREAS[id]; return AR.dressMap(battlemap.generateMap(s, { theme: a.theme, cols: a.cols, rows: a.rows }), id, AR.seeded(s), battlemap, AR.pickVariant(id, s, 0)); };
 
 test("each new starting area is an existing map, dressed only in tiles and props the game already draws", () => {
-  for (const id of NEW) {
+  for (const id of DRESSED) {
     const a = AR.AREAS[id];
     assert.ok(battlemap.THEMES[a.theme], `${id}: its map`);
     assert.deepEqual([a.tier, a.flag, a.pond], [1, "adv_starts", null], id);
@@ -177,7 +178,7 @@ test("three day looks and a night one for later loops, and the same area twice i
     const seen = new Set(); for (let s = 0; s < 6; s++) seen.add(AR.pickVariant(id, s, 0).id);
     assert.equal(seen.size, day.length, `${id}: every day look comes up`);
     assert.equal(AR.pickVariant(id, 3, 1).light, "night");
-    assert.notDeepEqual(mapOf(id, 11).tiles, mapOf(id, 12).tiles, `${id}: a new map each run`);
+    if (!AR.AREAS[id].built) assert.notDeepEqual(mapOf(id, 11).tiles, mapOf(id, 12).tiles, `${id}: a new map each run`);
     const looks = day.filter((x) => x.look);
     assert.ok(looks.length >= 1, `${id}: one look changes the ground itself`);
   }
@@ -224,7 +225,7 @@ test("a plain name of its own, and a line as you walk in", () => {
   assert.equal(new Set(names).size, names.length);
   for (const id of NEW) {
     const name = AR.AREAS[id].name;
-    assert.ok(name.length <= 16 && /^[A-Z][a-z]+( [a-z]+)?$/.test(name), `${id}: "${name}"`);
+    assert.ok(name.length <= 16 && /^\p{Lu}\p{Ll}+( \p{Ll}+)?$/u.test(name), `${id}: "${name}"`); // (a name from the app's languages may carry an accent: Cíbola)
     assert.ok(L.areaLine(id).length > 10, `${id}: its line`);
   }
 });

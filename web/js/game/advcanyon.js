@@ -1,0 +1,376 @@
+// Adventure mode: Cíbola, the canyon (prototype adv_starts; it replaces Dry wells and keeps its id, "wells"). The owner,
+// 2026-12-23: "canyons with like red rocks, valleys, like caves that you can go into, like in the cliff faces ... sand
+// pits that you can like walk close to and they'll try to like suck you in"; then "it should be more like canyon, red
+// rock themed", with "a sandstone ... pyramid looking thing" (a stepped temple) and a carved monument before it that
+// comes to life.
+//
+// Its name is the Spanish legend of the seven golden cities that were looked for and never found, so the place hints at
+// a lost city: a searcher's cold camp and map in one cave, and a glint of gold on the shrine's roof late in the day.
+// (Spanish records also used the name for a real Zuni pueblo: nothing here imitates Pueblo buildings or sacred things.)
+//
+// This file lays the place out; it draws nothing and holds none of the engine's rules.
+//
+// A LAID-OUT MAP, NOT A FIELD. Every other area asks the map maker for a field and dresses it. The canyon is solid
+// rock with the ways through cut out of it, so that the walls shape where a player can go:
+//   - the way in at the bottom, then a long S: along the bottom valley (the river bed and its thin stream), up the
+//     east valley, back west along the middle valley, and north through a narrow neck into the temple's court;
+//   - off it, places to find: the west branch (a dead end with the searcher's cave at its head and a ledge), the bowl
+//     (a round side canyon with the big sand pit in its middle), the rim terrace (climbed from the middle valley by a
+//     ramp, two levels high, with a hop down into the bottom valley: a short cut back), the roost cave in the middle
+//     valley's wall (the foes session's mini boss lives there), and spots along the walls where a rock door can sit;
+//   - at the head, the stepped temple: two terraces (advheight.js: real levels, a front stair four tiles wide, a
+//     narrow stair each side), the shrine house on top with the doorway in, and the wide paved court in front where
+//     the guardian is fought. `map.bossSpot` is the middle of the court (the foes session stands its monument there);
+//     the Waystone stands between it and the stair.
+// The whole plan is mirrored east to west on about half the seeds, the valleys' edges are ragged by the seed, and what
+// stands in them is scattered by the seed, so two visits differ while the shape stays learnable.
+//
+// INSIDES. The two caves and the inside of the temple lie on the same sheet below a band of wall (advfloors.js: one
+// sheet, floors kept apart by distance). Each is its own closed place, reached only by its own way in (a `link` of two
+// spots: stand on one a moment and you are at the other). So "walking into the cliff face" needs no new rule.
+// Inside the temple: the entrance hall; north of it the seal room, whose four seal stones open the vault; west, the
+// plate room; east, a door with a feather-shaped hollow that only the mini boss's key opens (`map.keyDoor`).
+//
+// STAND-INS. Until the art lands (notes: adventure-canyon-art-brief.md) the ground is drawn with existing tiles
+// (advareas.js GROUND `stand`) and the walls, terraces, shrine, court and pits by code (advcanyon-draw.js).
+//
+//   makeCanyon(seed, ground, variant, {keys}) -> the map (battlemap.js's shape), with besides:
+//     high, floors, links       the levels (advheight.js), the two sheets (advfloors.js), the ways in and out
+//     bossSpot {x, y}           the middle of the court: the guardian stands and wakes there
+//     minibossSpot {x, y}       the middle of the roost cave: about 12 x 9 tiles of open floor round it
+//     keyDoor {x, y, keyId, from, tiles, shown}   the locked room's door, by the tile in front of it
+//     rockDoors [{x, y, depth}] the foot of a south-facing wall with solid rock behind it, for a rock door and its chamber
+//     canyon                    everything the engine and the pictures ask about (pits, rooms, the walls' kinds)
+import * as HG from "./advheight.js";
+import * as FL from "./advfloors.js";
+import { GROUND, AREA_PROPS, registerGround, registerProps, registerDecals } from "./advareas.js";
+
+/** The area's id (Dry wells', which this place replaces: saves and the other builders' rows keep working). */
+export const AREA = "wells";
+export const COLS = 100, ROWS = 64, IN_ROWS = 26, T = 16;
+export const WALL = FL.WALL;
+/** What a walled tile is, for the pictures (`map.canyon.kind`): 0 open ground, 1 the top of the rock, 2 a face (the
+ * two rows above open ground to the south), 3 inside rock (the caves' and the temple's walls). */
+export const KIND = { open: 0, top: 1, face: 2, inside: 3 };
+/** The locked room's key (the foes session's, notes: adventure-contracts.md "Foes and bosses"). */
+export const KEY = { keyId: "gold_feather", from: "alicanto" };
+/** The prop a shut door is made of until its own picture lands: a row of stone posts. */
+export const DOOR_PROP = "pillar";
+
+const rng32 = (seed) => { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; };
+const hash = (a, b, c) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(c | 0, 2147483647)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+
+/** The plan, as if the way in were at the bottom left (mirrored on half the seeds). Tiles. */
+export const PLAN = {
+  start: { x: 8, y: 57 },
+  // the ways through: [points], width
+  ways: [
+    { name: "bottom", pts: [[5, 57], [18, 56], [34, 58], [52, 56], [70, 57], [86, 55], [92, 52]], w: 10 },
+    { name: "east", pts: [[90, 53], [91, 46], [88, 40]], w: 10 },
+    { name: "middle", pts: [[88, 42], [74, 42], [60, 41], [49, 42]], w: 8 },
+    { name: "neck", pts: [[50, 42], [50, 32]], w: 6 },
+    { name: "west", pts: [[12, 55], [10, 46], [13, 36], [12, 27], [14, 22]], w: 8 },
+    { name: "bowlway", pts: [[32, 56], [31, 49]], w: 6 },
+  ],
+  bowl: { x: 31, y: 43, r: 7.2 },
+  court: { x0: 34, y0: 16, w: 32, h: 17 },
+  yard: { x0: 37, y0: 1, w: 26, h: 15 }, // (the ground the temple stands on, with an alley round its back)
+  temple: { x0: 39, y0: 3, w: 23, h: 13, top: { x0: 43, y0: 5, w: 15, h: 8 }, stairAt: 9 },
+  shrine: { x0: 47, y: 8, w: 6 },   // (its foot: tiles x0..x0+w-1 on row y, on the top terrace; the doorway is its middle two)
+  waystone: { x: 50, y: 19 },   // (three tiles clear of the stair's foot, on the line from the stair to the monument)
+  boss: { x: 50, y: 25 },       // (El Testigo's spot: 13 x 13 tiles of open paving round it, the pits outside them, the Waystone at their edge)
+  rim: { x0: 55, y0: 44, w: 17, h: 10, top: { x0: 59, y0: 46, w: 9, h: 6 } },
+  ledge: { x0: 16, y0: 28, w: 9, h: 9 },
+  // (the big one fills the bowl's middle; one lies at the east valley's inner bend, with the outer half of the way clear
+  // of its pull; two lie in the court's bottom corners, far from its middle where the guardian is fought)
+  pits: [{ x: 31, y: 43, r: 2.6, big: true }, { x: 87, y: 47, r: 1.8 }, { x: 37, y: 30, r: 1.8 }, { x: 62, y: 30, r: 1.8 }],
+  // Places in the cliff face, each the left tile of a foot two tiles wide at the bottom of a south-facing wall. The
+  // wall is cut there on purpose (`notch` below): the rock above stands solid, the ground before it is open and joins
+  // the valley, on every seed.
+  mouths: [{ id: "west", x: 14, y: 17 }, { id: "roost", x: 77, y: 39 }],
+  // (where a rock door may sit, with deep rock behind for a chamber: the bottom valley's wall twice, the bowl's far
+  // wall behind its pit, the middle valley's wall, the head of the east valley)
+  doors: [[22, 52], [41, 52], [31, 36], [68, 38], [88, 36]],
+  arch: { x: 50, y: 35 },
+};
+/** The insides, on their own sheet (tiles from its top left). Rooms: [x0, y0, w, h]. */
+export const INSIDE = {
+  temple: {
+    hall: [16, 15, 13, 9], way: [21, 9, 3, 7], seals: [11, 2, 23, 8], vaultway: [34, 5, 2, 3], vault: [36, 3, 6, 6],
+    wingway: [13, 18, 3, 3], wing: [4, 14, 9, 9], keyway: [29, 17, 4, 3], keyroom: [33, 15, 7, 7],
+    exit: { x: 22, y: 22 }, vaultDoor: { x: 34, y: 5 }, keyDoor: { x: 30, y: 17 }, // (each door: three tiles down from here)
+    stones: [{ x: 14, y: 4 }, { x: 30, y: 4 }, { x: 14, y: 7 }, { x: 30, y: 7 }], slab: { x: 22, y: 2 }, plinth: { x: 39, y: 5 },
+    plate: { x: 8, y: 16 }, block: { x: 8, y: 20 }, keyPrize: { x: 36, y: 18 },
+  },
+  west: { blobs: [[61, 17, 4.6], [59, 11, 5.2], [65, 8, 3.6]], exit: { x: 61, y: 20 }, camp: { x: 65, y: 7 } },
+  roost: { blobs: [[86, 13, 5.2], [91, 13, 5.2], [88.5, 12, 5.6]], exit: { x: 88, y: 17 }, nest: { x: 88.5, y: 12 } },
+};
+
+const own = (g, ground) => (ground && ground.TERRAIN && ground.TERRAIN[g] ? g : (GROUND[g] && GROUND[g].stand) || g);
+
+/** Cíbola for `seed`. `ground`: battlemap.js (its terrain and props, to know what is already drawn); `variant`: the look
+ * this visit ({id, light, weather, look}); `keys`: the mini bosses' keys exist (the locked room shows its door). */
+export function makeCanyon(seed, ground = null, variant = null, { keys = false } = {}) {
+  registerGround(ground); registerProps(ground); registerDecals(ground); // (the pieces whose art has landed: drawn as themselves)
+  const rand = rng32((seed ^ 0xca9709) >>> 0);
+  for (let k = 0; k < 3; k++) rand();
+  const flip = rand() < 0.5, salt = Math.floor(rand() * 1e6);
+  const X = (x) => (flip ? COLS - 1 - x : x), X0 = (x0, w) => (flip ? COLS - x0 - w : x0);
+  const n = COLS * ROWS, at = (x, y) => y * COLS + x;
+  const open = new Uint8Array(n), path = new Uint8Array(n);
+  const rag = (x, y) => (hash(salt, Math.floor(x / 3), Math.floor(y / 3)) - 0.5) * 1.6 + (hash(salt + 7, x, y) - 0.5) * 0.7; // (ragged edges: lumps three tiles across, and grain)
+  const disc = (cx, cy, r, mark = open, ragged = true) => {
+    for (let y = Math.floor(cy - r - 2); y <= cy + r + 2; y++) for (let x = Math.floor(cx - r - 2); x <= cx + r + 2; x++) {
+      if (x < 2 || y < 2 || x >= COLS - 2 || y >= ROWS - 2) continue;
+      if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= r + (ragged ? rag(x, y) : 0)) mark[at(x, y)] = 1;
+    }
+  };
+  const line = (pts, w, mark = open, ragged = true) => {
+    for (let k = 0; k + 1 < pts.length; k++) {
+      const [x1, y1] = pts[k], [x2, y2] = pts[k + 1], len = Math.hypot(x2 - x1, y2 - y1);
+      for (let s = 0; s <= len; s += 0.5) disc(X(x1 + ((x2 - x1) * s) / len) + 0.5, y1 + ((y2 - y1) * s) / len + 0.5, w / 2, mark, ragged);
+    }
+  };
+  const rect = (r, mark = open) => { const x0 = X0(r.x0, r.w); for (let y = r.y0; y < r.y0 + r.h; y++) for (let x = x0; x < x0 + r.w; x++) mark[at(x, y)] = 1; };
+  for (const w of PLAN.ways) { line(w.pts, w.w); line(w.pts, 3, path, false); }
+  disc(X(PLAN.bowl.x) + 0.5, PLAN.bowl.y + 0.5, PLAN.bowl.r);
+  disc(X(14) + 0.5, 22.5, 5.2); // (the head of the west branch: room in front of its cave)
+  rect(PLAN.court); rect(PLAN.yard);
+  rect({ x0: PLAN.rim.x0 - 1, y0: PLAN.rim.y0, w: PLAN.rim.w + 2, h: PLAN.rim.h + 1 });
+  rect({ x0: PLAN.ledge.x0 - 1, y0: PLAN.ledge.y0 - 1, w: PLAN.ledge.w + 2, h: PLAN.ledge.h + 2 });
+  // the cliff cut for a cave's mouth or a rock door: `deep` rows of solid rock over a foot `wide` tiles across (and a
+  // tile more each side), and four rows of open ground before it, which reach the valley whatever its ragged edge did
+  const notch = (xu, y, wide, deep) => {
+    const x0 = X0(xu, wide);
+    for (let x = x0 - 1; x <= x0 + wide; x++) {
+      for (let d = 1; d <= deep; d++) { open[at(x, y - d)] = 0; path[at(x, y - d)] = 0; }
+      for (let d = 0; d <= 3; d++) open[at(x, y + d)] = 1;
+    }
+  };
+  for (const mo of PLAN.mouths) notch(mo.x, mo.y, 2, 4);
+  for (const [dx, dy] of PLAN.doors) notch(dx, dy, 2, 6);
+  // a single tile of rock standing in open ground reads as noise: open it
+  for (let pass = 0; pass < 2; pass++) for (let y = 3; y < ROWS - 3; y++) for (let x = 3; x < COLS - 3; x++) {
+    let c = 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) c += open[at(x + dx, y + dy)];
+    if (!open[at(x, y)] && c >= 3) open[at(x, y)] = 1;
+  }
+  // and a wall one tile thick from north to south has no room for its face: open it too
+  for (let y = 3; y < ROWS - 3; y++) for (let x = 3; x < COLS - 3; x++) if (!open[at(x, y)] && open[at(x, y - 1)] && open[at(x, y + 1)]) open[at(x, y)] = 1;
+
+  // ----- the ground -----
+  const adv = new Array(n).fill(WALL);
+  const bed = new Uint8Array(n), water = new Uint8Array(n), sand = new Uint8Array(n);
+  line(PLAN.ways[0].pts, 3.2, bed, false); line(PLAN.ways[1].pts, 2.6, bed, false);
+  const flooded = !!variant && variant.look === "flooded"; // (after rain: the whole bed runs)
+  line(PLAN.ways[0].pts.slice(1, 6), flooded ? 3.2 : 1.2, water, false);
+  if (flooded) line(PLAN.ways[1].pts, 2.2, water, false);
+  const pits = PLAN.pits.map((p) => ({ x: (X(p.x) + 0.5) * T, y: (p.y + 0.5) * T, r: p.r * T, big: !!p.big }));
+  for (const p of PLAN.pits) disc(X(p.x) + 0.5, p.y + 0.5, p.r + 1.6, sand, true);
+  const inRect = (r, x, y, pad = 0) => { const x0 = X0(r.x0, r.w); return x >= x0 - pad && x < x0 + r.w + pad && y >= r.y0 - pad && y < r.y0 + r.h + pad; };
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const i = at(x, y);
+    if (!open[i]) continue;
+    adv[i] = sand[i] ? "red_sand" : inRect(PLAN.court, x, y) || inRect(PLAN.temple, x, y) ? "court_flags"
+      : water[i] ? "thin_stream" : bed[i] ? "river_bed"
+      : hash(salt + 3, Math.floor(x / 4), Math.floor(y / 4)) + hash(salt + 5, x, y) * 0.35 > 0.93 ? "slickrock" : "red_earth";
+  }
+
+  // ----- what a rock tile is: a face (the two rows above open ground to its south), or the top -----
+  const kind = new Uint8Array(n);
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const i = at(x, y);
+    if (open[i]) continue;
+    const below1 = y + 1 < ROWS && open[at(x, y + 1)], below2 = y + 2 < ROWS && open[at(x, y + 2)] && !open[at(x, y + 1)];
+    kind[i] = below1 || below2 ? KIND.face : KIND.top;
+  }
+
+  // ----- places in the cliff face: the caves' mouths, and where a rock door can sit -----
+  // The foot of a south-facing wall: `wide` tiles of open ground with `deep` rows of solid rock straight above them (a
+  // real cliff, not a lump in the valley) and open ground below, as near (cx, cy) as one is found within 7 tiles: the
+  // spot the plan cut (`notch`), which is found at once.
+  const faceAt = (cx, cy, wide = 2, deep = 4, taken = []) => {
+    let best = null;
+    for (let y = cy + 6; y >= cy - 7; y--) for (let x = cx - 7; x <= cx + 7; x++) {
+      if (x < 4 || x + wide > COLS - 4 || y < deep + 3 || y > ROWS - 5) continue;
+      let ok = open[at(x - 1, y)] && open[at(x + wide, y)];
+      for (let k = 0; ok && k < wide; k++) {
+        for (let d = 0; d <= 2; d++) if (!open[at(x + k, y + d)]) ok = false;
+        for (let d = 1; d <= deep; d++) if (open[at(x + k, y - d)]) ok = false;
+      }
+      if (!ok || taken.some((q) => Math.abs(q.x - x) + Math.abs(q.y - y) < 8)) continue;
+      const d = Math.abs(x - cx) + Math.abs(y - cy) * 0.6;
+      if (!best || d < best.d) best = { x, y, d };
+    }
+    return best;
+  };
+  const mouths = [], taken = [];
+  for (const mo of PLAN.mouths) { const f = faceAt(X0(mo.x, 2), mo.y, 2, 4, taken); if (f) { mouths.push({ id: mo.id, tx: f.x, ty: f.y }); taken.push(f); } }
+  const rockDoors = [];
+  for (const [dx, dy] of PLAN.doors) {
+    // (a chamber behind it: rock six rows deep and a tile wider each side than the door's own two)
+    const f = faceAt(X0(dx, 2), dy, 2, 6, taken);
+    if (!f || open[at(f.x - 1, f.y - 3)] || open[at(f.x + 2, f.y - 3)]) continue;
+    let depth = 0;
+    while (f.y - depth - 1 > 2 && !open[at(f.x, f.y - depth - 1)] && !open[at(f.x + 1, f.y - depth - 1)]) depth++;
+    rockDoors.push({ x: (f.x + 1) * T, y: f.y * T, tx: f.x, ty: f.y, depth }); // (x: the door's middle; y: the foot of the rock face, as adventure-contracts.md asks)
+    taken.push(f);
+  }
+
+  // ----- the upper map -----
+  const tiles = adv.map((g) => own(g, ground));
+  const upper = {
+    seed, seedNum: seed >>> 0, theme: "desert", cols: COLS, rows: ROWS, width: COLS * T, height: ROWS * T, base: own("red_earth", ground),
+    light: (variant && variant.light) || "day", symmetry: "none", attempt: 0,
+    tiles, advTiles: adv, propTiles: new Array(n).fill(null), under: new Array(n).fill(null),
+    props: [], advProps: [], decals: [], roofs: [], ornaments: [], hazards: [], secrets: [],
+    starts: { me: { x: (X(PLAN.start.x) + 0.5) * T, y: (PLAN.start.y + 0.5) * T }, foe: { x: (X(PLAN.waystone.x) + 0.5) * T, y: (PLAN.waystone.y + 0.5) * T } },
+  };
+
+  // ----- the insides, on their own sheet -----
+  const n2 = COLS * IN_ROWS, adv2 = new Array(n2).fill(WALL), kind2 = new Uint8Array(n2).fill(KIND.inside), at2 = (x, y) => y * COLS + x;
+  const floorAt = (x, y, g) => { if (x > 0 && y > 0 && x < COLS - 1 && y < IN_ROWS - 1) { adv2[at2(x, y)] = g; kind2[at2(x, y)] = KIND.open; } };
+  const room = ([x0, y0, w, h], g) => { const fx = X0(x0, w); for (let y = y0; y < y0 + h; y++) for (let x = fx; x < fx + w; x++) floorAt(x, y, g); };
+  const blob = (list, g) => { for (const [cx, cy, r] of list) for (let y = 1; y < IN_ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) {
+    if (Math.hypot(x - X(cx), y - cy) <= r + rag(x + 40, y + 90) * 0.5) floorAt(x, y, g); } };
+  const patch = (p, g, r = 1) => { for (let y = p.y - r; y <= p.y + r; y++) for (let x = Math.floor(X(p.x)) - r; x <= Math.floor(X(p.x)) + r + 1; x++) floorAt(x, y, g); };
+  const IT = INSIDE.temple;
+  for (const k of ["hall", "way", "seals", "vaultway", "vault", "wingway", "wing", "keyway", "keyroom"]) room(IT[k], "temple_floor");
+  blob(INSIDE.west.blobs, "red_cave_floor"); blob(INSIDE.roost.blobs, "red_cave_floor");
+  for (const p of [INSIDE.west.exit, INSIDE.west.camp, INSIDE.roost.exit, INSIDE.roost.nest]) patch(p, "red_cave_floor"); // (never closed by a ragged edge)
+  const lower = { cols: COLS, rows: IN_ROWS, tiles: adv2.map((g) => own(g, ground)), advTiles: adv2, propTiles: new Array(n2).fill(null), under: new Array(n2).fill(null), props: [], advProps: [], decals: [] };
+
+  const map = FL.stack(upper, lower, { off: 0 });
+  const Y2 = map.floors[1].y0; // (the insides' first row on the sheet)
+  const px = (tx, ty) => ({ x: (tx + 0.5) * T, y: (ty + 0.5) * T });
+  const inPx = (p) => ({ x: (X(p.x) + 0.5) * T, y: (Y2 + p.y + 0.5) * T }); // (a spot of the insides, in world px)
+
+  // ----- the temple's terraces, the rim terrace and the ledge: real levels -----
+  const tp = PLAN.temple, rm = PLAN.rim, lg = PLAN.ledge;
+  const rects = [
+    { name: "temple", x0: X0(tp.x0, tp.w), y0: tp.y0, w: tp.w, h: tp.h, lv: 1, cut: 0,
+      ramps: [{ side: "s", at: tp.stairAt + (flip ? 1 : 0), wide: 4 }, { side: "w", at: 4, wide: 2 }, { side: "e", at: 4, wide: 2 }] },
+    { name: "temple_top", x0: X0(tp.top.x0, tp.top.w), y0: tp.top.y0, w: tp.top.w, h: tp.top.h, lv: 2, cut: 0,
+      ramps: [{ side: "s", at: tp.stairAt - (tp.top.x0 - tp.x0) + (flip ? 1 : 0), wide: 4 }] },
+    { name: "rim", x0: X0(rm.x0, rm.w), y0: rm.y0, w: rm.w, h: rm.h, lv: 1, ramps: [{ side: "n", at: 7, wide: 2 }] },
+    { name: "rim_top", x0: X0(rm.top.x0, rm.top.w), y0: rm.top.y0, w: rm.top.w, h: rm.top.h, lv: 2, ramps: [{ side: "n", at: 3, wide: 2 }] },
+    { name: "ledge", x0: X0(lg.x0, lg.w), y0: lg.y0, w: lg.w, h: lg.h, lv: 1, ramps: [{ side: flip ? "e" : "w", at: 3, wide: 2 }] },
+  ];
+  map.high = HG.layFixed(map, rects, T);
+
+  // ----- the shrine house on the top terrace: rock to the engine, its doorway the way in -----
+  const sh = PLAN.shrine, shx = X0(sh.x0, sh.w);
+  for (let x = shx; x < shx + sh.w; x++) for (let y = sh.y - 1; y <= sh.y; y++) { map.tiles[at(x, y)] = own(WALL, ground); map.advTiles[at(x, y)] = WALL; }
+  const doorway = { tx: shx + sh.w / 2 - 1, ty: sh.y + 1 }; // (the two tiles in front of the doorway)
+
+  // ----- links: a way in, and where it comes out -----
+  const exitOf = { temple: IT.exit, west: INSIDE.west.exit, roost: INSIDE.roost.exit };
+  const links = [];
+  const link = (id, look, upTx, upTy) => {
+    const e = exitOf[id], down = { x: (X(e.x) + (flip ? 0 : 1)) * T, y: (Y2 + e.y + 0.5) * T };
+    links.push({ id: links.length + 1, kind: "stairs", look, name: id, up: { x: (upTx + 1) * T, y: (upTy + 0.5) * T }, down });
+  };
+  link("temple", "door", doorway.tx, doorway.ty);
+  for (const m of mouths) link(m.id, "cave", m.tx, m.ty);
+
+  // ----- the doors inside the temple: three stone posts across a passage, taken away when it opens -----
+  const doorAt = (d, which) => {
+    const tx = Math.floor(X(d.x)), out = [];
+    for (let k = 0; k < 3; k++) {
+      const ty = Y2 + d.y + k, i = ty * COLS + tx;
+      map.propTiles[i] = DOOR_PROP;
+      map.props.push({ id: DOOR_PROP, x: tx, y: ty, w: 1, flip: false, solid: true, door: which });
+      out.push({ tx, ty });
+    }
+    return out;
+  };
+  const vaultDoor = { id: "vault", tiles: doorAt(IT.vaultDoor, "vault"), open: false };
+  let keyDoor;
+  { // (the locked room: shown, with its hollow, only when the mini bosses' keys exist; else plain wall, as if nothing were there)
+    const d = IT.keyDoor, tx = Math.floor(X(d.x)), front = { x: (Math.floor(X(d.x - 1)) + 0.5) * T, y: (Y2 + d.y + 1.5) * T };
+    if (keys) keyDoor = { ...front, ...KEY, id: "key", tiles: doorAt(d, "key"), shown: true, open: false };
+    else {
+      for (let k = 0; k < 3; k++) { const i = (Y2 + d.y + k) * COLS + tx; map.tiles[i] = own(WALL, ground); map.advTiles[i] = WALL; kind2[at2(tx, d.y + k)] = KIND.inside; }
+      keyDoor = { ...front, ...KEY, id: "key", tiles: [], shown: false, open: false };
+    }
+  }
+
+  // ----- what stands in it (existing props under the canyon's own names, advareas.js AREA_PROPS) -----
+  const keep = new Uint8Array(map.tiles.length); // (kept clear: the path, the start, the ways in, the stairs, the court's middle, the pits)
+  const clearAt = (tx, ty, r) => { for (let y = ty - r; y <= ty + r; y++) for (let x = tx - r; x <= tx + r; x++) if (x >= 0 && y >= 0 && x < COLS && y < map.rows) keep[y * COLS + x] = 1; };
+  for (let i = 0; i < n; i++) if (path[i]) keep[i] = 1;
+  clearAt(X(PLAN.start.x), PLAN.start.y, 3);
+  for (const l of links) { clearAt(Math.floor(l.up.x / T), Math.floor(l.up.y / T), 2); clearAt(Math.floor(l.down.x / T), Math.floor(l.down.y / T), 2); }
+  for (const d of rockDoors) clearAt(d.tx, d.ty, 2);
+  for (const h of map.high.hills) for (const r of h.ramps) clearAt(r.tx - r.dx, r.ty - r.dy, 2);
+  { const c = PLAN.court, x0 = X0(c.x0, c.w); for (let y = c.y0; y < c.y0 + c.h; y++) for (let x = x0 + 3; x < x0 + c.w - 3; x++) keep[at(x, y)] = 1; }
+  for (const p of PLAN.pits) clearAt(X(p.x), p.y, Math.ceil(p.r) + 1);
+  const TR = (ground && ground.TERRAIN) || {}, PR = (ground && ground.PROPS) || {};
+  const put = (pid, tx, ty, extra = {}) => {
+    const p = AREA_PROPS[pid];
+    if (!p) return null;
+    const real = !!PR[pid], shown = real ? pid : p.stand, foot = (PR[shown] && PR[shown].foot) || p.foot;
+    if (tx < 2 || ty < 3 || tx + foot >= COLS - 1 || ty >= map.rows - 1) return null;
+    for (let k = -1; k <= foot; k++) for (let dy = -1; dy <= 1; dy++) {
+      const j = (ty + dy) * COLS + tx + k, t = TR[map.tiles[j]];
+      if (map.propTiles[j] || (k >= 0 && k < foot && dy === 0 && keep[j]) || (t && (!t.walk || t.fixed)) || (map.high.level[j] && (map.high.ramp[j] || map.tiles[j] === HG.CLIFF))) return null;
+    }
+    for (let k = 0; k < foot; k++) map.propTiles[ty * COLS + tx + k] = shown;
+    const prop = { id: shown, x: tx, y: ty, w: foot, flip: rand() < 0.5, adv: pid, ...(p.breaks ? { breaks: p.breaks } : {}), ...extra };
+    map.props.push(prop); map.advProps.push(prop);
+    return prop;
+  };
+  const nearRock = (x, y, d = 1) => { for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) if (!open[at(x + dx, y + dy)]) return true; return false; };
+  const nearWater = (x, y) => { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (water[at(x + dx, y + dy)]) return true; return false; };
+  const pick = (list) => { let roll = rand() * list.reduce((s, [, w]) => s + w, 0); for (const [id, w] of list) { roll -= w; if (roll <= 0) return id; } return list[0][0]; };
+  for (let y = 4; y < ROWS - 3; y++) for (let x = 3; x < COLS - 4; x++) {
+    const i = at(x, y), g = adv[i];
+    if (!open[i] || keep[i] || g === "court_flags" || g === "thin_stream" || g === "red_sand") continue;
+    const r = rand();
+    if (nearWater(x, y) && r < 0.05) put(pick([["canyon_tree", 2], ["canyon_tree_small", 1], ["reeds_dry", 2]]), x, y);
+    else if (nearRock(x, y) && r < 0.07) put(pick([["hoodoo", 2], ["red_rock_big", 2], ["red_rock_low", 2], ["twisted_tree", 1.2], ["red_boulder", 2]]), x, y);
+    else if (r < 0.028) put(pick([["sage_brush", 4], ["dry_brush", 2], ["red_boulder", 2], ["spike_plant", 1], ["trail_cairn", 0.4]]), x, y);
+  }
+  // set pieces: warning stakes at each pit, what travellers left in the bowl, lamp bowls and carved posts at the court
+  for (const p of PLAN.pits) for (const an of [0.6, 2.6, 4.4]) put("pit_stake", Math.round(X(p.x) + Math.cos(an) * (p.r + 2.4)), Math.round(p.y + Math.sin(an) * (p.r + 2.4)), { solid: true });
+  put("wagon_wreck", X0(35, 2), 39); put("wagon_wheel", X0(27, 1), 47); put("old_bones", X0(25, 2), 40); put("old_bones", X0(83, 2), 51);
+  const c = PLAN.court, cx0 = X0(c.x0, c.w);
+  for (const yy of [c.y0 + 3, c.y0 + 8, c.y0 + 13]) { put("carved_post", cx0 + 1, yy); put("carved_post", cx0 + c.w - 2, yy); }
+  const stairX = map.high.hills[0].ramps[0].tx;
+  put("lamp_bowl", stairX - 2, tp.y0 + tp.h + 1); put("lamp_bowl", stairX + 5, tp.y0 + tp.h + 1);
+  put("broken_column", X0(40, 2), c.y0 + 14); put("fallen_block", X0(58, 1), c.y0 + 2); put("fallen_block", X0(44, 1), c.y0 + 10);
+  // inside: lamp bowls in the hall and the seal room, the searcher's cold camp in the west cave
+  const inTile = (p) => [Math.floor(X(p.x)), Y2 + p.y];
+  for (const p of [{ x: 17, y: 16 }, { x: 27, y: 16 }, { x: 12, y: 3 }, { x: 32, y: 3 }, { x: 12, y: 8 }, { x: 32, y: 8 }]) put("lamp_bowl", ...inTile(p));
+  put("old_camp", ...inTile({ x: INSIDE.west.camp.x + (flip ? 1 : -1) * 2, y: INSIDE.west.camp.y - 1 }), { solid: true });
+  map.props.sort((p, q) => p.y - q.y || p.x - q.x);
+
+  // ----- what the engine and the pictures ask about -----
+  const kindAll = new Uint8Array(map.tiles.length);
+  kindAll.set(kind, 0);
+  for (let i = n; i < Y2 * COLS; i++) kindAll[i] = KIND.inside;
+  kindAll.set(kind2, Y2 * COLS);
+  for (let x = shx; x < shx + sh.w; x++) for (let y = sh.y - 1; y <= sh.y; y++) kindAll[at(x, y)] = KIND.inside; // (the shrine's own walls: drawn as the shrine)
+  map.area = AREA;
+  map.variant = (variant && variant.id) || null;
+  map.light = (variant && variant.light) || "day";
+  map.weather = (variant && variant.weather) || "none";
+  map.bossSpot = px(X(PLAN.boss.x), PLAN.boss.y);
+  map.minibossSpot = { x: X(INSIDE.roost.nest.x) * T + T / 2, y: (Y2 + INSIDE.roost.nest.y + 0.5) * T };
+  map.keyDoor = keyDoor;
+  map.rockDoors = rockDoors;
+  map.links = links;
+  map.canyon = {
+    flip, kind: kindAll, pits, mouths, links, rockDoors, golden: !!variant && variant.id === "golden", flooded,
+    court: { x0: cx0, y0: c.y0, w: c.w, h: c.h }, temple: { x0: X0(tp.x0, tp.w), y0: tp.y0, w: tp.w, h: tp.h }, shrine: { x0: shx, y: sh.y, w: sh.w },
+    waystone: px(X(PLAN.waystone.x), PLAN.waystone.y), boss: map.bossSpot, arch: px(X(PLAN.arch.x), PLAN.arch.y),
+    bowl: px(X(PLAN.bowl.x), PLAN.bowl.y), start: upper.starts.me, inside: Y2,
+    templeIn: { x0: X0(2, 42), x1: X0(2, 42) + 42 }, // (the columns the temple's inside lies in, on the insides' sheet: its walls are dressed stone, the caves' are rock)
+    doors: { vault: vaultDoor, key: keyDoor },
+    rooms: {
+      stones: IT.stones.map(inPx), slab: inPx(IT.slab), plinth: inPx(IT.plinth), plate: inPx(IT.plate), block: inPx(IT.block),
+      keyPrize: inPx(IT.keyPrize), camp: inPx(INSIDE.west.camp), nest: map.minibossSpot, hall: inPx({ x: 22, y: 19 }),
+    },
+  };
+  return map;
+}
