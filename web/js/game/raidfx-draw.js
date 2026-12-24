@@ -7,7 +7,7 @@
 // lands). With less movement asked for on the device, nothing travels, falls or shakes: the ground it hits shows the
 // element's mark, still, and fades.
 
-import { PIECES, VARIANTS, colour, paint, rampOf, sizeFor } from "./raidfxart.js";
+import { PIECES, STARTS, VARIANTS, colour, paint, rampOf, sizeFor } from "./raidfxart.js";
 import { ACTS, bossPose, chainCues, cueLife, cuesFor, gestureOf, hintsFor } from "./raidfx.js";
 
 const PAINT_MS = 2.5;       // at most this long a frame painting pictures ahead of time
@@ -22,7 +22,7 @@ export function raidFxDrawer({ ctx, calm = () => false, version = () => "", elem
   const strips = new Map(); // "element|version|piece|size|shape" → {img, g, w, h, ax, ay, done: Set}
   const wanted = [];        // pictures to paint ahead: [strip, frame]
   const zones = new Map();  // an attack's number → {z, cues, hints, s: seconds since it landed, gone}
-  let lighter = 0, slow = 0, fine = 0;
+  let lighter = 0, slow = 0, fine = 0, clearing = 0;
 
   function strip(el, piece, R, v) {
     const ver = version(), key = `${el}|${ver}|${piece}|${R}|${v}`;
@@ -48,14 +48,16 @@ export function raidFxDrawer({ ctx, calm = () => false, version = () => "", elem
   };
   /** Which frame of a cue shows `age` s after it began (a held one goes round in its middle frames). */
   function frameOf(c, age) {
-    const p = PIECES[c.piece], each = p.ms / 1000;
-    if (p.loop) return Math.floor(age / each) % p.frames;
+    const p = PIECES[c.piece], at = STARTS[c.piece];
+    if (p.loop) return Math.floor((age * 1000) / p.ms) % p.frames;
     if (c.hold) {
-      const [a, z] = p.hold || [Math.min(2, p.frames - 1), Math.min(2, p.frames - 1)], from = a * each, until = from + c.hold;
-      if (age > from && age < until) { const n = z - a + 1, k = Math.floor((age - from) / (each * 1.6)); return a + (n > 1 ? (k + Math.floor(c.x)) % n : 0); }
+      const [a, z] = p.hold || [Math.min(2, p.frames - 1), Math.min(2, p.frames - 1)], from = at[a], until = from + c.hold;
+      if (age > from && age < until) { const n = z - a + 1, k = Math.floor((age - from) / 0.1); return a + (n > 1 ? (k + Math.floor(c.x)) % n : 0); }
       if (age >= until) age -= c.hold;
     }
-    return Math.min(p.frames - 1, Math.floor(age / each));
+    let i = 0;
+    while (i < p.frames - 1 && age >= at[i + 1]) i++;
+    return i;
   }
   const seen = (view, x, y, R) => x > view.x0 - R * 1.6 && x < view.x1 + R * 1.6 && y > view.y0 - R && y < view.y1 + R * 3;
 
@@ -79,11 +81,15 @@ export function raidFxDrawer({ ctx, calm = () => false, version = () => "", elem
       }
       q.z = z;
       q.s = z.t - z.warn;
-      if (z.follow || !q.cues || !q.landed) q.cues = q.landed ? q.cues : cuesHere(q, z, v); // (one that follows somebody: its pieces go with it until it lands)
+      if (!q.landed) q.cues = cuesHere(q, z); // (one that follows somebody: its pieces go with it until it lands)
       if (z.landed && !q.landed) { q.landed = true; if (z.kind === "chain") q.cues = chainCues(z, [v.me, ...(v.allies || []).filter((a) => !a.out)].filter((f) => f && !f.fainted)); }
     }
+    // (what is spent makes way as soon as something new warns)
+    clearing = (v.zones || []).some((z) => !z.landed && !z.waiting) ? Math.min(1, clearing + dt * 4) : Math.max(0, clearing - dt * 4);
     for (const [id, q] of zones) {
       if (here.has(id)) continue;
+      const stay = q.z.stay || 0;
+      if (q.s < stay && !q.cut) { q.cut = true; q.cues = q.cues && q.cues.map((c) => (c.hold ? { ...c, hold: Math.max(0, Math.min(c.hold, q.s - c.t - 0.2)) } : c)); } // (called off while it stood: it doesn't stand on as if it still hurt)
       q.s += dt;
       if (!q.landed || !q.cues.some((c) => q.s < c.t + cueLife(c))) zones.delete(id); // (called off before it landed, or all over)
     }
@@ -104,8 +110,8 @@ export function raidFxDrawer({ ctx, calm = () => false, version = () => "", elem
       const age = q.s - c.t;
       if (age < 0 || age >= cueLife(c) || !seen(view, c.x, c.y, c.R)) continue;
       if (lighter > 1 && Math.floor(c.x + c.y) % 2) continue;
-      ctx.globalAlpha = 0.8 * Math.min(1, (cueLife(c) - age) / 0.4);
-      put(q.el, "scar", c.R, c.v, frameOf(c, age), c.x, c.y, c.flip);
+      ctx.globalAlpha = (0.85 - (c.hold ? 0 : 0.45 * clearing)) * Math.min(1, (cueLife(c) - age) / 0.5);
+      put(q.el, "scar", c.R, c.v, calm() ? 1 : frameOf(c, age), c.x, c.y, c.flip);
     }
     ctx.restore();
   }
@@ -119,9 +125,9 @@ export function raidFxDrawer({ ctx, calm = () => false, version = () => "", elem
     ctx.restore();
   }
 
-  /** The attack itself, over the creatures. `warning`: another attack is warning now, so what is already spent is drawn
-   * faint and never hides it. */
-  function over(view, warning) {
+  /** The attack itself, over the creatures. While another attack warns, what is already spent is
+   * drawn faint and never hides it. */
+  function over(view) {
     const still = calm(), list = [];
     for (const q of zones.values()) for (const c of q.cues || []) {
       if (c.piece === "scar") continue;
@@ -136,7 +142,7 @@ export function raidFxDrawer({ ctx, calm = () => false, version = () => "", elem
     ctx.save();
     for (const { q, c, age, life, x, y } of list) {
       const p = PIECES[c.piece];
-      ctx.globalAlpha = still ? 0.75 * Math.min(1, (life - age) / (life * 0.6)) : warning && !c.hold && c.piece !== "fall" && age > 0.2 ? 0.55 : 1;
+      ctx.globalAlpha = still ? 0.75 * Math.min(1, (life - age) / (life * 0.6)) : !c.hold && c.piece !== "fall" && age > 0.3 ? 1 - 0.5 * clearing : 1;
       put(q.el, c.piece, c.R, c.v, still ? Math.floor(p.frames * 0.36) : frameOf(c, age), x, y, c.flip);
     }
     ctx.restore();

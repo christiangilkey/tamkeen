@@ -789,7 +789,7 @@ export function runLiveBattle(setup, vocab) {
     else if (LIGHT[map.light]) { ctx.fillStyle = LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
     if (litNow) drawMarks(now);
-    if (RFX) { const view = zoneView(); RFX.over(view, (v.zones || []).some((z) => !z.landed && !z.waiting)); drawRims(view); }
+    if (RFX) { const view = zoneView(); RFX.over(view); drawRims(view); }
     if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
     drawEffects(now, dt);
     if (RAID) paintFog();

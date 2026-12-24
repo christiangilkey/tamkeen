@@ -38,14 +38,17 @@ export const VERSION_RAMPS = {
 };
 export const rampOf = (element, version = "") => VERSION_RAMPS[version] || RAMPS[element] || RAMPS.dusk;
 
-/** How each piece plays: how many frames, how long each shows (ms), and whether it goes round while it stays. */
+/** How each piece plays: how many frames, how long each shows (ms: the blow quick, its peak and what it leaves slower,
+ * so it can be read), and whether it goes round while it stays. */
 export const PIECES = {
-  burst: { frames: 11, ms: 62 },
-  sprout: { frames: 9, ms: 58, hold: [3, 5] },
+  burst: { frames: 11, ms: [45, 50, 60, 90, 120, 125, 120, 110, 100, 95, 95] },
+  sprout: { frames: 9, ms: [45, 45, 55, 100, 125, 125, 105, 95, 90], hold: [3, 5] },
   fall: { frames: 3, ms: 70, loop: true },
   hint: { frames: 6, ms: 130, loop: true },
-  scar: { frames: 6, ms: 170 },
+  scar: { frames: 6, ms: 300 },
 };
+/** When each frame of a piece begins, in seconds, and last its whole length. */
+export const STARTS = Object.fromEntries(Object.entries(PIECES).map(([k, p]) => { const at = [0]; for (let i = 0; i < p.frames; i++) at.push(at[i] + (p.ms[i] ?? p.ms) / 1000); return [k, at]; }));
 /** The sizes a piece is painted in (px each way), so a few pictures serve every attack. */
 export const SIZES = { burst: [16, 22, 32, 42], sprout: [16, 24, 34], fall: [10, 16, 26], hint: [10], scar: [14, 24, 38] };
 export const sizeFor = (piece, r) => { const s = SIZES[piece]; return s.reduce((best, x) => (Math.abs(x - r) < Math.abs(best - r) ? x : best), s[0]); };
@@ -170,9 +173,11 @@ const STONE = {
     g.each((x, y) => { const a = Math.atan2(y, x), r = R * (0.82 + 0.13 * Math.sin(a * 3 + s) + 0.08 * Math.sin(a * 7 + s * 2)); const d = Math.hypot(x, y); if (d > r) return -1; const l = -x * 0.5 - y * 0.8 + Math.sin(a * 5 + t * 6) * R * 0.12; return l > R * 0.42 ? 4 : l > R * 0.05 ? 3 : l > -R * 0.35 ? 2 : 6; });
     g.line(-R * 0.3, -R * 0.1, R * 0.15, R * 0.2, 1); g.line(R * 0.15, R * 0.2, R * 0.1, R * 0.5, 1); g.edge(); for (let i = 0; i < 4; i++) g.line((i - 1.5) * R * 0.4, -R * (1.2 + 0.2 * (i % 2)), (i - 1.5) * R * 0.4, -R * (1.6 + 0.3 * ((i + t * 3) % 2)), 3); },
   hint(g, t, R, s) { for (let i = 0; i < 5; i++) { const k = (t + rnd(i, s)) % 1, x = (rnd(i, s, 2) - 0.5) * R * 1.7, y = (rnd(i, s, 3) - 0.5) * R * 0.8, hop = Math.max(0, Math.sin(k * Math.PI * 2)) * 4; g.set(x, y + 1, 0); g.set(x + 1, y + 1, 0); g.set(x, y - hop, 4); g.set(x + 1, y - hop, 3); } g.line(-R * 0.6, 2, -R * 0.1, -1, 0); g.line(-R * 0.1, -1, R * 0.6, 2, 0); },
-  scar(g, t, R, s) { // rubble and dust settling back into the ground
-    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + s, r = R * (0.75 + 0.2 * rnd(i, s)) * (1 - t * 0.2); g.line(Math.cos(a) * R * 0.15, Math.sin(a) * R * 0.1, Math.cos(a + 0.25) * r * 0.6, Math.sin(a + 0.25) * r * 0.36, 0); if (t < 0.7) g.line(Math.cos(a + 0.25) * r * 0.6, Math.sin(a + 0.25) * r * 0.36, Math.cos(a) * r, Math.sin(a) * r * 0.6, 0); }
-    for (let i = 0; i < R * 0.6 * (1 - t * 0.6); i++) { const a = rnd(i, s, 1) * 6.28, d = R * 0.85 * Math.sqrt(rnd(i, s, 2)), w = 1 + Math.round(rnd(i, s, 3) * 2 * (1 - t * 0.6)); for (let p = 0; p <= w; p++) for (let q = 0; q < w; q++) g.set(Math.cos(a) * d + p, Math.sin(a) * d * 0.6 + q, q === w - 1 && w > 1 ? 1 : p ? 2 : 3); } },
+  scar(g, t, R, s) { // broken ground: cracks with a lit edge, and lumps of rock that crumble smaller
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + s, r = R * (0.75 + 0.2 * rnd(i, s)) * (1 - Math.max(0, t - 0.5) * 0.9), x1 = Math.cos(a + 0.25) * r * 0.6, y1 = Math.sin(a + 0.25) * r * 0.36; for (const [o, c] of [[1, 2], [0, 0]]) { g.line(Math.cos(a) * R * 0.15, Math.sin(a) * R * 0.1 + o, x1, y1 + o, c); g.line(x1, y1 + o, Math.cos(a) * r, Math.sin(a) * r * 0.6 + o, c); } }
+    const n = Math.round(5 + R * 0.3), left = 1 - Math.max(0, t - 0.4) * 1.3;
+    for (let i = 0; i < n; i++) { const a = i * 2.4 + s, d = R * 0.85 * Math.sqrt(rnd(i, s, 2)), w = Math.round((2 + rnd(i, s, 3) * R * 0.13) * left), h = Math.round(w * 0.8), x = Math.cos(a) * d, y = Math.sin(a) * d * 0.6; if (w < 1) continue; for (let q = 0; q <= h; q++) for (let e = -w; e <= w; e++) { const m = Math.abs(e) + q * 0.6; if (m <= w + 0.5) g.set(x + e, y - q, q === 0 || m > w - 0.4 ? 0 : e < 0 ? 4 : q % 3 ? 3 : 2); } }
+  },
 };
 // ----- grove: roots push out of the ground and grow, flower, and wither -----
 const root = (g, a, len, from, to, s, thick, up = 0.8) => { // one root: it creeps out, arches up and curls at its tip
@@ -215,7 +220,12 @@ const SPARK = {
   sprout(g, t, R, s) { const beat = Math.floor(t * 9); if (t > 0.92) return; const h = R * (t < 0.2 ? 1.15 : t < 0.7 ? 0.85 : 0.45); bolt(g, (rnd(beat, s, 1) - 0.5) * R * 0.5, -h, (rnd(beat, s, 2) - 0.5) * 3, 2, s * 7 + beat, R * 0.15, t < 0.3 ? 3 : 1); g.disc(0, 2, Math.max(1, R * 0.2 * (1 - t)), 3, 0.5); if (beat % 2) star(g, (rnd(beat, s, 4) - 0.5) * R * 0.8, -h * rnd(beat, s, 5), 2); if (t > 0.4) bolt(g, -R * 0.4, 1, R * 0.4, 1, s + beat, 3, 1); },
   fall(g, t, R, s) { const beat = Math.floor(t * 3); g.disc(0, 0, R * 0.62, 1); g.disc(0, 0, R * 0.48, 2); g.disc(-1, -1, R * 0.3, 4); for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.28 + beat * 0.7 + s; bolt(g, Math.cos(a) * R * 0.4, Math.sin(a) * R * 0.4, Math.cos(a) * R * 1.05, Math.sin(a) * R * 1.05, i + beat * 9 + s, 2, 1); } bolt(g, 0, -R, (rnd(beat, s) - 0.5) * R, -R * 2.3, beat + s, R * 0.25, 1); },
   hint(g, t, R, s) { const beat = Math.floor(t * 6); if (beat % 3 === 2) return; const a = rnd(beat >> 1, s) * 6.28; bolt(g, Math.cos(a) * R * 0.6, Math.sin(a) * R * 0.35, -Math.cos(a) * R * 0.5, -Math.sin(a) * R * 0.3, s + beat, 3, 1); g.set(Math.cos(a) * R * 0.6, Math.sin(a) * R * 0.35, 4); },
-  scar(g, t, R, s) { for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.28 + s; let x = 0, y = 0; for (let j = 1; j <= 4; j++) { const b = a + (rnd(i, j, s) - 0.5) * 1.3, nx = x + Math.cos(b) * R * 0.23, ny = y + Math.sin(b) * R * 0.15; if (rnd(i, j, s, 9) > t * 0.8) { g.line(x, y + 1, nx, ny + 1, 0); g.line(x, y, nx, ny, t < 0.35 ? 2 : 0); } x = nx; y = ny; } } const beat = Math.floor(t * 6); if (beat < 5) { const a = rnd(beat, s, 4) * 6.28; star(g, Math.cos(a) * R * 0.6, Math.sin(a) * R * 0.36, 2, 3); } },
+  scar(g, t, R, s) { // burnt ground with the bolt's branches still glowing in it, and a spark that goes on jumping
+    const r = R * (0.62 - t * 0.2);
+    g.each((x, y) => { const d = Math.hypot(x, y / 0.6) / r + (noise(x * 0.25, y * 0.35, s) - 0.5) * 0.7; return d > 0.95 || (d > 0.5 + (1 - t) * 0.3 && (x + y) % 2) ? -1 : 0; });
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28 + s; let x = 0, y = 0; for (let j = 1; j <= 4; j++) { const b = a + (rnd(i, j, s) - 0.5) * 1.3, nx = x + Math.cos(b) * R * 0.24, ny = y + Math.sin(b) * R * 0.15; if (rnd(i, j, s, 9) > t * 0.8 - 0.15) { g.line(x, y + 1, nx, ny + 1, 0); g.line(x, y, nx, ny, t < 0.3 ? 3 : t < 0.65 ? 2 : 1); } x = nx; y = ny; } }
+    const beat = Math.floor(t * 6); if (beat < 5) for (const k of [0, 1]) { const a = rnd(beat, s, 4 + k) * 6.28; star(g, Math.cos(a) * R * 0.6, Math.sin(a) * R * 0.36, k ? 1 : 3, 3); }
+  },
 };
 // ----- dusk: the light goes in and does not come out -----
 const claw = (g, x, y, h, lean, s) => { for (let q = 0; q <= h; q++) { const f = q / h, w = Math.max(0.5, h * 0.13 * (1 - f)), cx = x + lean * h * f * f; for (let e = -w - 1; e <= w + 1; e++) g.set(cx + e, y - q, Math.abs(e) > w ? 3 : e < 0 ? 2 : 0); } g.set(x + lean * h, y - h - 1, 5); void s; };

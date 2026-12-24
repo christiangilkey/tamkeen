@@ -17,13 +17,13 @@
 import { LOST_WORDS, SPIRAL_MAX, bossMove } from "./raid.js";
 import { WAVE_S, inPattern } from "./crowdbattle.js";
 import { gapHalf, ringEdges } from "./ringshape.js";
-import { PIECES, VARIANTS, rnd } from "./raidfxart.js";
+import { PIECES, STARTS, VARIANTS, rnd } from "./raidfxart.js";
 
 const TAU = Math.PI * 2;
 export const MAX_CUES = 200;   // for one danger zone (a shape that asks for more is thinned evenly, never cut off)
 export const REACH = 230;      // px: shapes that cross the whole arena get pieces this far from their middle (past a phone's screen)
 /** How long a cue is on the screen. */
-export const cueLife = (c) => c.life || (PIECES[c.piece].frames * PIECES[c.piece].ms) / 1000 + (c.hold || 0);
+export const cueLife = (c) => c.life || STARTS[c.piece][PIECES[c.piece].frames] + (c.hold || 0);
 
 /** Is this spot on the ground a zone hurts? (its drawn shape, without a creature's body added) */
 export function onShape(z, x, y) {
@@ -81,21 +81,21 @@ const GESTURES = {
   // rings: the pieces rise where the wave is
   wave(z, S) { rolling(z, S, 20, (i, j) => ({ piece: "sprout", R: (i + j) % 3 ? 16 : 24 }), 17); },
   spokes(z, S) { const { inner, outer } = ringEdges(z), n = 18; for (let i = 0; i < n; i++) { const a = z.gapAt + ((i + 0.5) / n) * TAU; for (let d = inner + 10; d <= outer; d += 21) { const f = (d - inner) / (outer - inner); S.at(when(z, d), "sprout", z.x + Math.cos(a) * d, z.y + Math.sin(a) * d, f < 0.3 ? 16 : f < 0.7 ? 24 : 34); } } S.at(0, "burst", z.x, z.y, 32, { any: true }); },
-  hedge(z, S) { rolling(z, S, 40, () => ({ piece: "sprout", R: 24, o: { hold: 0.45 } }), 19); },
+  hedge(z, S) { rolling(z, S, 40, () => ({ piece: "sprout", R: 24, o: { hold: 0.2 } }), 19); },
   boltring(z, S) { rolling(z, S, 44, (i, j, n) => ({ piece: "burst", R: 16, dt: ((j * 5) % n) / n * 0.1 }), 34); },
   halves(z, S) { rolling(z, S, 26, (i, j, n) => (j < n / 2 ? { piece: "sprout", R: 34 } : { piece: j % 2 ? "scar" : "sprout", R: 16 }), 24, Math.PI / 2); },
   drag(z, S) { for (let i = 0; i < 16; i++) { const a = z.gapAt + 0.3 + ((i + 0.5) / 16) * (TAU - 0.6); S.at((i % 4) * 0.06, "fall", z.x, z.y, 10, { any: true, life: WAVE_S, go: (k) => { const d = z.r0 + (z.r1 - z.r0) * k; return { x: z.x + Math.cos(a + k * 0.5) * d, y: z.y + Math.sin(a + k * 0.5) * d }; } }); } rolling(z, S, 34, (i, j) => ({ piece: j % 2 ? "sprout" : "scar", R: 16 }), 26); S.at(WAVE_S, "burst", z.x, z.y, 32, { any: true }); },
   // in front of it
-  breath(z, S) { const a = Math.atan2(z.dy, z.dx); for (const again of [0, 0.2]) for (let i = 0; i < 6; i++) { const d = z.r * (0.14 + i * 0.16), n = 1 + Math.round(i * 0.9 * (z.half / 0.6)); for (let j = 0; j < n; j++) { const b = a + (n > 1 ? (j / (n - 1) - 0.5) * 1.72 * z.half : 0) + (S.r(i * 9 + j) - 0.5) * 0.08; S.at(again + (d / z.r) * 0.26, again && (i + j) % 2 ? "scar" : "sprout", z.x + Math.cos(b) * d, z.y + Math.sin(b) * d, i < 2 ? 16 : i < 4 ? 24 : 34); } } },
-  lash(z, S) { const a = Math.atan2(z.dy, z.dx), e = S.r(1) < 0.5 ? 1 : -1; for (let i = 0; i < 7; i++) { const b0 = a + e * (i / 6 - 0.5) * 1.85 * z.half; for (let k = 1; k <= 7; k++) { const d = (z.r * k) / 7.2, b = b0 + e * (k / 7) ** 2 * 0.18; S.at(i * 0.045 + k * 0.014, "sprout", z.x + Math.cos(b) * d, z.y + Math.sin(b) * d, k > 5 ? 24 : 16); } } for (let i = 0; i < 3; i++) S.at(0.16 + i * 0.13, "burst", z.x + Math.cos(a + e * (i - 1) * 0.6 * z.half) * z.r * 0.8, z.y + Math.sin(a + e * (i - 1) * 0.6 * z.half) * z.r * 0.8, 22); },
+  breath(z, S) { const a = Math.atan2(z.dy, z.dx); for (const again of [0, 0.18]) for (let i = 0; i < 6; i++) { const d = z.r * (0.14 + i * 0.16), n = 1 + Math.round(i * 0.9 * (z.half / 0.6)); for (let j = 0; j < n; j++) { const b = a + (n > 1 ? (j / (n - 1) - 0.5) * 1.72 * z.half : 0) + (S.r(i * 9 + j) - 0.5) * 0.08; S.at(again + (d / z.r) * 0.17, again && (i + j) % 2 ? "scar" : "sprout", z.x + Math.cos(b) * d, z.y + Math.sin(b) * d, i < 2 ? 16 : i < 4 ? 24 : 34); } } },
+  lash(z, S) { const a = Math.atan2(z.dy, z.dx), e = S.r(1) < 0.5 ? 1 : -1; for (let i = 0; i < 7; i++) { const b0 = a + e * (i / 6 - 0.5) * 1.85 * z.half; for (let k = 1; k <= 7; k++) { const d = (z.r * k) / 7.2, b = b0 + e * (k / 7) ** 2 * 0.18; S.at(i * 0.026 + k * 0.012, "sprout", z.x + Math.cos(b) * d, z.y + Math.sin(b) * d, k > 5 ? 24 : 16); } } for (let i = 0; i < 3; i++) S.at(0.1 + i * 0.09, "burst", z.x + Math.cos(a + e * (i - 1) * 0.6 * z.half) * z.r * 0.8, z.y + Math.sin(a + e * (i - 1) * 0.6 * z.half) * z.r * 0.8, 22); },
   rake(z, S) { const a = Math.atan2(z.dy, z.dx); for (const e of [-0.62, 0, 0.62]) { const b = a + e * z.half; S.along(z.x, z.y, Math.cos(b), Math.sin(b), 18, z.r, 13, "sprout", (u) => (u > z.r * 0.6 ? 24 : 16), (u) => (u / z.r) * 0.2 + (e + 0.62) * 0.07); S.along(z.x, z.y, Math.cos(b), Math.sin(b), 30, z.r, 34, "scar", 14, (u) => 0.25 + (u / z.r) * 0.2); S.at(0.24 + (e + 0.62) * 0.07, "burst", z.x + Math.cos(b) * z.r * 0.9, z.y + Math.sin(b) * z.r * 0.9, 22); } },
   stream(z, S) { const nx = -z.dy, ny = z.dx; for (let i = 0; i < 9; i++) { const o = (S.r(i) - 0.5) * z.w * 0.7; S.at(i * 0.035, "fall", z.x, z.y, i % 3 ? 10 : 16, { any: true, life: 0.36, go: (k) => ({ x: z.x + z.dx * z.len * k + nx * o, y: z.y + z.dy * z.len * k + ny * o - 5 }) }); } for (const e of [-1, 1]) S.along(z.x + nx * e * z.w * 0.4, z.y + ny * e * z.w * 0.4, z.dx, z.dy, 12 + (e > 0 ? 9 : 0), z.len, 19, "sprout", 16, (u) => (u / z.len) * 0.34); S.along(z.x, z.y, z.dx, z.dy, 20, z.len, 40, "scar", 14, (u) => 0.12 + (u / z.len) * 0.34); S.at(0.34, "burst", z.x + z.dx * (z.len - 8), z.y + z.dy * (z.len - 8), 22); },
   wall(z, S) { const mid = z.len / 2, hold = Math.max(0, (z.stay || 0) - 0.3); S.along(z.x, z.y, z.dx, z.dy, 6, z.len, 15, "sprout", (u) => (Math.round(u / 15) % 3 ? 24 : 34), (u) => (Math.abs(u - mid) / mid) * 0.32, { hold }); S.along(z.x, z.y, z.dx, z.dy, 20, z.len, 44, "scar", 14, () => (z.stay || 0) + 0.1); },
   sweep(z, S) { for (let i = 0; i <= 8; i++) { const a = z.a0 + (z.turn * i) / 8; for (let d = 16; d < z.len; d += 18) S.at((i / 8) * WAVE_S, "sprout", z.x + Math.cos(a) * d, z.y + Math.sin(a) * d, 16, { any: true }); } },
   // everywhere but one spot
-  flood(z, S) { for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU; S.at(0.3 + (i % 3) * 0.03, "sprout", z.x + Math.cos(a) * (z.r + 13), z.y + Math.sin(a) * (z.r + 13) + 3, 24); } field(z, S, 31, (x, y, d) => ["burst", 22, Math.max(0, 0.32 * (1 - (d - z.r) / REACH))], (i) => i % 4 === 0); field(z, S, 31, (x, y, d) => ["sprout", 24, Math.max(0, 0.32 * (1 - (d - z.r) / REACH))], (i) => i % 4 !== 0); },
+  flood(z, S) { for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU; S.at(0.14 + (i % 3) * 0.03, "sprout", z.x + Math.cos(a) * (z.r + 13), z.y + Math.sin(a) * (z.r + 13) + 3, 24); } field(z, S, 31, (x, y, d) => ["burst", 22, Math.max(0, 0.2 * (1 - (d - z.r) / REACH))], (i) => i % 4 === 0); field(z, S, 31, (x, y, d) => ["sprout", 24, Math.max(0, 0.2 * (1 - (d - z.r) / REACH))], (i) => i % 4 !== 0); },
   closing(z, S) { const hold = Math.max(0, (z.stay || 0) - 0.3); for (let j = 0; j < 3; j++) for (let i = 0; i < 22 + j * 6; i++) { const n = 22 + j * 6, a = (i / n) * TAU + j * 0.13, d = z.r + 14 + j * 27; S.at((2 - j) * 0.09 + (i % 2) * 0.04, "sprout", z.x + Math.cos(a) * d, z.y + Math.sin(a) * d + 3, j ? 34 : 24, { hold }); } field(z, S, 52, (x, y, d) => ["scar", 24, d > z.r + 80 ? 0.05 : 9, { hold }]); },
-  whisper(z, S) { for (let j = 5; j >= 0; j--) { const d = z.r + 14 + j * 34, n = Math.min(26, Math.round((TAU * d) / 38)); for (let i = 0; i < n; i++) { const a = (i / n) * TAU + j * 0.4; S.at((5 - j) * 0.08, "sprout", z.x + Math.cos(a) * d, z.y + Math.sin(a) * d + 3, j % 2 ? 16 : 24); } } },
+  whisper(z, S) { for (let j = 5; j >= 0; j--) { const d = z.r + 14 + j * 34, n = Math.min(34, Math.round((TAU * d) / 26)); for (let i = 0; i < n; i++) { const a = (i / n) * TAU + j * 0.4; S.at((5 - j) * 0.045, "sprout", z.x + Math.cos(a) * d, z.y + Math.sin(a) * d + 3, j % 2 ? 16 : 24); } } },
   // patterns
   lanesRun(z, S) { stripes(z, S, z.angle, 22, (u, m) => ((u + REACH) / (2 * REACH)) * 0.34 + (m % 2 ? 0.05 : 0), (i) => (i % 5 === 2 ? ["burst", 16] : ["sprout", 24])); },
   lanesRise(z, S) { stripes(z, S, z.angle, 17, (u) => (Math.abs(u) / REACH) * 0.12, (i) => ["sprout", i % 2 ? 34 : 24], 0.25); },
@@ -171,7 +171,7 @@ export function cuesFor(z) {
 /** Chain Lightning as it lands: from each creature to each one it reaches (`who`: [{x, y}], `z.r` its reach). */
 export function chainCues(z, who) {
   const S = sheet(z);
-  who.forEach((p, i) => { let near = false; who.forEach((q, j) => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (i === j || d > z.r) return; near = true; if (j > i) for (let k = 1; k * 16 < d; k++) S.at((k * 16 / d) * 0.2, "sprout", p.x + ((q.x - p.x) * k * 16) / d, p.y + ((q.y - p.y) * k * 16) / d, 16, { any: true }); }); if (near) { S.at(i * 0.03, "burst", p.x, p.y, 22, { any: true }); S.at(0.2, "scar", p.x, p.y, 14, { any: true }); } });
+  who.forEach((p, i) => { let near = false; who.forEach((q, j) => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (i === j || d > z.r) return; near = true; if (j > i) for (let k = 1; k * 11 < d; k++) S.at((k * 11 / d) * 0.12, "sprout", p.x + ((q.x - p.x) * k * 11) / d, p.y + ((q.y - p.y) * k * 11) / d, 16, { any: true }); }); if (near) { S.at(i * 0.03, "burst", p.x, p.y, 22, { any: true }); S.at(0.2, "scar", p.x, p.y, 14, { any: true }); } });
   return S.cues;
 }
 /** Where the ground stirs while an attack warns: a few spots inside its shape, well apart, the same for everyone. */
