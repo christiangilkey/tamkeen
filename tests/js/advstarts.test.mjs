@@ -128,6 +128,39 @@ test("each new starting area is an existing map, dressed only in tiles and props
   }
 });
 
+test("High pass: the snow map's small trees go, and fewer frosted ones twice the size stand alone (the owner: \"twice as big\")", () => {
+  const BIG = { frost_pine: [64, 128, 2], frost_spruce: [64, 160, 2], snow_ghost: [64, 96, 3], hoarfrost_tree: [96, 128, 2] };
+  const ALL = { ...BIG, frost_sapling: [32, 64, 1], frost_log: [96, 64, 4] };
+  for (const [id, [w, h, foot]] of Object.entries(ALL)) {
+    const p = AR.AREA_PROPS[id];
+    assert.deepEqual([...p.size, p.foot], [w, h, foot], `${id}: the size the art chat draws it at`);
+    assert.equal(!!p.fade, !!BIG[id], `${id}: a big tree thins when something is behind it; a small piece never needs to`);
+    assert.ok(AR.AREAS.pass.props.some(([q]) => q === id), `${id} stands in High pass`);
+  }
+  const old = AR.AREAS.pass.clear;
+  assert.deepEqual([...old].sort(), ["pine", "pine_dead", "pine_snowy", "pine_tall", "tree_bare_snowy"]);
+  for (let s = 1; s <= 8; s++) {
+    const a = AR.AREAS.pass, base = battlemap.generateMap(s, { theme: a.theme, cols: a.cols, rows: a.rows });
+    const were = base.props.filter((p) => old.includes(p.id)).length;
+    const m = mapOf("pass", s);
+    assert.equal(m.props.filter((p) => !p.adv && old.includes(p.id)).length, 0, `seed ${s}: none of the map's own small trees is left`);
+    for (let i = 0; i < m.propTiles.length; i++) if (m.propTiles[i]) assert.ok(m.props.some((p) => p.y === Math.floor(i / m.cols) && i % m.cols >= p.x && i % m.cols < p.x + p.w), `seed ${s}: tile ${i} is still held by a tree that went`);
+    const big = m.advProps.filter((p) => BIG[p.adv]);
+    assert.ok(big.length >= 18 && big.length <= were / 2, `seed ${s}: ${big.length} big trees where ${were} small ones stood`);
+    for (const p of big) {
+      assert.ok(p.fade, `${p.adv}: marked to thin`);
+      assert.ok(p.y >= Math.ceil(BIG[p.adv][1] / 16) - 1, `seed ${s}: ${p.adv} would hang off the top at its full size (row ${p.y})`);
+      for (const q of big) if (q !== p) assert.ok(Math.abs(q.x - p.x) >= 4 || Math.abs(q.y - p.y) >= 3, `seed ${s}: two big crowns side by side at ${p.x},${p.y} and ${q.x},${q.y}`);
+    }
+  }
+  // no other area clears anything or marks a prop to thin: they are dressed exactly as before
+  for (const [id, a] of Object.entries(AR.AREAS)) if (id !== "pass") assert.equal(a.clear, undefined, id);
+  for (const [id, a] of Object.entries(AR.AREAS)) if (id !== "pass" && !a.built) for (const [pid] of a.props) assert.ok(!AR.AREA_PROPS[pid].fade && !AR.AREA_PROPS[pid].apart, `${id}: ${pid}`);
+  // the screen thins only a prop that is marked
+  const LBUI = read("game/livebattle-ui.js");
+  assert.match(LBUI, /if \(p\.fade\) ctx\.globalAlpha = crownAlpha\(p, cx, bottom, fw, img\.height\);/);
+});
+
 test("three day looks and a night one for later loops, and the same area twice is not the same place", () => {
   for (const id of NEW) {
     const v = AR.AREAS[id].variants, day = v.filter((x) => !x.loop);

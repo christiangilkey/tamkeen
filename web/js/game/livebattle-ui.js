@@ -1154,6 +1154,22 @@ export function runLiveBattle(setup, vocab) {
     }
   }
 
+  // A big tree (a prop marked `fade`: High pass's frosted trees, twice a creature's height and more; advareas.js) thins
+  // while something a player must see is behind its crown: their own creature (from a little way off, so what a tree
+  // hides shows as they come near), a foe, or an attack's warning on the ground. Only what is behind it counts: in
+  // front of its foot, everything is drawn over the tree anyway.
+  const CROWN_THIN = 0.36, crownOf = new WeakMap();
+  function crownAlpha(p, cx, bottom, fw, h) {
+    const x0 = cx - fw / 2, top = bottom - h;
+    const within = (q, pad, up) => !!q && q.x > x0 - pad && q.x < x0 + fw + pad && q.y < bottom + 2 && q.y - up > top - pad;
+    let thin = within(v.me, 22, 0);
+    if (!thin && v.adv) for (const f of v.adv.foes || []) if (!f.leaving && within(f, 6, 0)) { thin = true; break; }
+    if (!thin) for (const z of v.zones || []) if (within(z, 4, 0)) { thin = true; break; } // (a foe's danger zone, by its middle)
+    const want = thin ? CROWN_THIN : 1, was = crownOf.has(p) ? crownOf.get(p) : 1;
+    const k = calm() || Math.abs(want - was) < 0.02 ? want : was + (want - was) * 0.18;
+    crownOf.set(p, k);
+    return k;
+  }
   function drawProp(p, now) {
     const info = PROPS[p.id];
     const img = info && want(p.alt && info.alt ? info.alt : info.art);
@@ -1163,6 +1179,7 @@ export function runLiveBattle(setup, vocab) {
     if (img) {
       const fw = img.width / ((info.frames || 1) * (info.variants || 1)); // (a strip of looks and frames: the hedges, the brazier's fire; still with "reduce motion")
       ctx.save();
+      if (p.fade) ctx.globalAlpha = crownAlpha(p, cx, bottom, fw, img.height);
       ctx.translate(Math.round(cx), bottom);
       if (p.flip) ctx.scale(-1, 1);
       ctx.drawImage(img, propCell(p, now, calm()) * fw, 0, fw, img.height, -Math.round(fw / 2), -img.height, fw, img.height);

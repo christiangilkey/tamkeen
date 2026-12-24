@@ -164,6 +164,16 @@ export const AREA_PROPS = {
   snow_cairn: P("Snow cairn", 16, 32, 1, "stalagmite", { breaks: "stone" }),
   pass_stone: P("Milestone, its name worn off", 16, 32, 1, "pillar"),
   pass_marker: P("The pass marker", 96, 64, 6, "rock_big_ice", { landmark: true }),
+  // High pass's frosted trees (the owner, 2026-12-23: "the trees need to be frosted trees", then "twice as big"): the
+  // sizes the art chat is drawing them at (notes: adventure-canyon-art-brief.md (a)). `fade`: twice a creature's
+  // height and more, so one thins while the player's creature or a foe is behind its crown (livebattle-ui.js
+  // drawProp). `apart`: tiles kept between two of these, so the big crowns stand alone and never stack into a wall.
+  frost_pine: P("Frosted pine", 64, 128, 2, "pine_snowy", { breaks: "wood", fade: true, apart: 4 }),
+  frost_spruce: P("Frosted spruce", 64, 160, 2, "pine_tall", { breaks: "wood", fade: true, apart: 4 }),
+  snow_ghost: P("Buried fir", 64, 96, 3, "pine", { breaks: "wood", fade: true, apart: 4 }),
+  hoarfrost_tree: P("Hoarfrost tree", 96, 128, 2, "tree_bare_snowy", { breaks: "wood", fade: true, apart: 5 }),
+  frost_sapling: P("Frosted sapling", 32, 64, 1, "pine_dead", { breaks: "wood" }),
+  frost_log: P("Frosted log", 96, 64, 4, "log_fallen", { breaks: "wood" }),
   // (the new props go here)
   // The Quiet Market
   caravan_wagon: P("Caravan wagon", 48, 48, 3, "vendor_cart"),
@@ -266,12 +276,16 @@ export const AREAS = {
     secrets: [{ kind: "mound", n: 3 }],
   },
   pass: { // (the snow map: snow, ice and frozen pools under dark pines; snow is slow to walk, the bare patches are not)
-    name: "High pass", tier: 1, flag: "adv_starts", theme: "snow", cols: 84, rows: 50, pond: null, element: "tide",
+    name: "High pass", // (a working name, kept in this one place: every place's name is being chosen again from the cultures of the app's languages)
+    tier: 1, flag: "adv_starts", theme: "snow", cols: 84, rows: 50, pond: null, element: "tide",
     word: ["snow", "mountain", "road"], feel: "the road the fog came down", light: "day", weather: "snow",
     ramps: ["c7dcd0", "9babb2", "7f708a", "0b8a8f"],
     recipe: [["noise", ["snow"], "bare_ground", 0.2, 5]],
-    props: [["pass_post", 1], ["snow_cairn", 2], ["pass_stone", 2]],
-    propOn: ["snow", "bare_ground"], density: 0.008,
+    // (fewer, bigger trees: the snow map's own pines and bare trees go, about 130 of them, and about 45 frosted
+    // ones twice the size stand in their place, each alone, with saplings and a log or two between)
+    clear: ["pine", "pine_snowy", "pine_tall", "pine_dead", "tree_bare_snowy"],
+    props: [["frost_pine", 3], ["frost_spruce", 2], ["snow_ghost", 1.5], ["hoarfrost_tree", 1.2], ["frost_sapling", 2.5], ["frost_log", 0.8], ["pass_post", 0.7], ["snow_cairn", 1.4], ["pass_stone", 1.4]],
+    propOn: ["snow", "bare_ground"], density: 0.02,
     decals: [], landmark: "pass_marker",
     air: ["snowfall"], sound: "wind over the pass, snow sliding off a branch", hazard: null,
     variants: [
@@ -605,6 +619,14 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
   const kept = (i) => st.some((s) => Math.hypot(s.x - ((i % cols) * 16 + 8), s.y - (Math.floor(i / cols) * 16 + 8)) < 6 * 16);
   const set = (i, g) => { adv[i] = g; };
   const v = variant || pickVariant(id, map.seedNum || 0, 0) || {};
+  if (a.clear && a.clear.length) { // (the map's own props this area has its own pieces for: High pass's small pines, for its big frosted trees)
+    map.propTiles = map.propTiles.slice();
+    map.props = map.props.filter((q) => {
+      if (!a.clear.includes(q.id) || q.landmark || q.taken) return true;
+      for (let k = 0; k < (q.w || 1); k++) map.propTiles[q.y * cols + q.x + k] = null;
+      return false;
+    });
+  }
   const recipe = [...a.recipe, ...(LOOKS[v.look] ? LOOKS[v.look](id) : [])];
   for (const [op, on, to, ...args] of recipe) {
     const isOn = (i) => on.includes(adv[i]);
@@ -672,9 +694,13 @@ export function dressMap(map, id, rand = Math.random, ground = null, variant = n
     if (!free(i, foot)) return null;
     // (a tall picture stands far enough down that it never hangs off the map's top edge)
     const tall = (ground && ground.PROPS && ground.PROPS[shown] && ground.PROPS[shown].size[1]) || p.size[1];
-    if (Math.floor(i / cols) < Math.ceil(tall / 16) - 1) return null;
+    if (Math.floor(i / cols) < Math.ceil((p.fade ? Math.max(tall, p.size[1]) : tall) / 16) - 1) return null; // (a big tree: room for the size it will be drawn at, while a smaller picture stands in)
+    if (p.apart) { // (a big crown stands alone: none of its kind within `apart` tiles to either side, or 3 rows up or down)
+      const x = i % cols, y = Math.floor(i / cols);
+      if (map.advProps.some((q) => q.apart && Math.abs(q.x - x) < Math.max(p.apart, q.apart) + foot && Math.abs(q.y - y) < 3)) return null;
+    }
     for (let k = 0; k < foot; k++) map.propTiles[i + k] = shown;
-    const prop = { id: shown, x: i % cols, y: Math.floor(i / cols), w: foot, flip: rand() < 0.5, adv: pid, ...(p.breaks && !extra.landmark ? { breaks: p.breaks } : {}), ...extra };
+    const prop = { id: shown, x: i % cols, y: Math.floor(i / cols), w: foot, flip: rand() < 0.5, adv: pid, ...(p.breaks && !extra.landmark ? { breaks: p.breaks } : {}), ...(p.fade ? { fade: true } : {}), ...(p.apart ? { apart: p.apart } : {}), ...extra };
     map.props.push(prop);
     return prop;
   };
