@@ -1,0 +1,2 @@
+# v0.99.5 release notes (What's new).
+ef527933	Encore plus de neige : elle recouvre maintenant les clôtures, le puits du village, le phare et la maison sur pilotis.

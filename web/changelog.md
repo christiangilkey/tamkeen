@@ -14,6 +14,10 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.99.5 — 2026-12-23
+
+- **New:** More snow: it now lies on the fences, the village well, the lighthouse and the house on stilts.
+
 ## v0.99.4 — 2026-12-23
 
 - **New:** Winter has come to Tamkeen. Snow falls on the village, Lantern Cove, the trail and the fishing spots. There's a snowman outside your home, and the Muffles are having a snowball fight.

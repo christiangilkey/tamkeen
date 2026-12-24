@@ -831,7 +831,8 @@ export function habitat() {
   function yardTile(g, l, x, y, f = -1) {
     const sh = SHEETS[l.terrain];
     if (!sh) return true;
-    const full = l.mask === 15;
+    // (a fence's middle tile is the last of its sheet, where its snow is drawn: under snow it comes from there)
+    const full = l.mask === 15 && !(l.terrain === "fence" && snowOut());
     if (sh.anim && f >= 0) {
       const moving = yimg((full ? sh.fill : sh.edges).replace(".png", "_anim.png"));
       if (moving) {

@@ -1,0 +1,2 @@
+# v0.99.5 release notes (What's new).
+ef527933	Altra neve: ora copre gli steccati, il pozzo del villaggio, il faro e la casa sulle palafitte.

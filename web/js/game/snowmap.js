@@ -35,9 +35,9 @@ export const SNOW_ART = new Set([
   "battle/terrain/roof_thatch_6x3_snow.png", "battle/terrain/roof_shingle_6x3_snow.png", "battle/terrain/roof_slate_8x4_snow.png", "battle/terrain/roof_shingle_4x3_snow.png", // (the cottage, the tavern, the hall, the barn)
   "battle/terrain/roof_chimney.png",
   "battle/terrain/prop_stall.png", "battle/terrain/prop_stall_cloth.png", "battle/terrain/prop_stall_bread.png",
-  "battle/terrain/prop_lamp_post.png", "battle/terrain/prop_vendor_cart_flowers.png", "battle/terrain/prop_bush.png", "battle/terrain/prop_boulder.png",
-  "battle/terrain/roof_bell.png", "room/mailbox.png", "room/mailbox_flag.png",
-  "cove/balcony_house.png", "cove/boathouse.png", "cove/cottage.png", "cove/hill_house.png", "cove/long_house.png", "cove/round_house.png", "cove/tall_house.png", "cove/tiny_hut.png",
+  "battle/terrain/prop_lamp_post.png", "battle/terrain/prop_vendor_cart_flowers.png", "battle/terrain/prop_well.png", "battle/terrain/prop_bush.png", "battle/terrain/prop_boulder.png",
+  "battle/terrain/fence.png", "battle/terrain/roof_bell.png", "room/mailbox.png", "room/mailbox_flag.png",
+  "cove/balcony_house.png", "cove/boathouse.png", "cove/cottage.png", "cove/hill_house.png", "cove/lighthouse.png", "cove/long_house.png", "cove/round_house.png", "cove/stilt_house.png", "cove/tall_house.png", "cove/tiny_hut.png",
 ]);
 /** The snow picture of sprite `file` (game-art path), or null when there is none (a whole roof's snow has none of its own). */
 export const snowOf = (file) => (SNOW_ART.has(file) && !file.endsWith("_snow.png") ? file.replace(/\.png$/, "_snow.png") : null);
