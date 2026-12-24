@@ -8,7 +8,7 @@
 // element's mark, still, and fades.
 
 import { PIECES, STARTS, VARIANTS, colour, paint, rampOf, sizeFor } from "./raidfxart.js";
-import { ACTS, bossPose, chainCues, cueLife, cuesFor, gestureOf, hintsFor } from "./raidfx.js";
+import { ACTS, bossPose, chainCues, cueLife, cuesFor, gestureOf, hintsFor, thinFor } from "./raidfx.js";
 
 /** Which of an attack's own drawings (raid.js BOSS_FX; the art brief's pieces) takes the place of which code piece: its
  * name, its point in the frame, and which of its frames stands for each of the code piece's. */
@@ -102,7 +102,7 @@ export function raidFxDrawer({ ctx, calm = () => false, version = () => "", elem
       here.add(z.id);
       let q = zones.get(z.id);
       if (!q) {
-        q = { el: element(z), cues: null, hints: hintsFor(z), s: 0, landed: false, at: 0 };
+        q = { spots: z.kind === "circle" ? v.zones.filter((o) => o.move === z.move).length : 1, el: element(z), cues: null, hints: hintsFor(z), s: 0, landed: false, at: 0 };
         zones.set(z.id, q);
         const cues = cuesFor(z), kinds = new Set(cues.map((c) => `${c.piece}|${c.R}|${c.v}`));
         for (const k of kinds) { const [piece, R, w] = k.split("|"); soon(q.el, piece, +R, +w); }
@@ -128,7 +128,7 @@ export function raidFxDrawer({ ctx, calm = () => false, version = () => "", elem
   function cuesHere(q, z) {
     if (q.cues && q.x === z.x && q.y === z.y) return q.cues;
     q.x = z.x; q.y = z.y;
-    return cuesFor(z);
+    return thinFor(cuesFor(z), q.spots);
   }
 
   /** What stirs in the ground of an attack that warns (under its bright rim), and what the last ones left. */

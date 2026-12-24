@@ -2,7 +2,7 @@
 // 2026-12-23): each attack its own animation, in each element, only on ground it hurts, the same on every device.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ACTS, MAX_CUES, bossPose, cueLife, cuesFor, chainCues, gestureOf, GESTURE_IDS, hintsFor, onShape, unsorted } from "../../web/js/game/raidfx.js";
+import { ACTS, MAX_CUES, bossPose, cueLife, cuesFor, chainCues, gestureOf, GESTURE_IDS, hintsFor, onShape, thinFor, unsorted } from "../../web/js/game/raidfx.js";
 import { ELEMENTS, PIECES, RAMPS, STARTS, VARIANTS, VERSION_RAMPS, colour, paint, rampOf, sizeFor } from "../../web/js/game/raidfxart.js";
 import { DRAWN_IN, OWN, raidFxDrawer, recolour } from "../../web/js/game/raidfx-draw.js";
 import { BOSS_MOVES } from "../../web/js/game/raid.js";
@@ -165,4 +165,14 @@ test("a ring's pieces keep out of its way through, and are down soon after it ha
       assert.ok(cueLife(c) <= 0.56, `${id}: ${cueLife(c)} s`);
     }
   }
+});
+
+test("eight players: an attack under every creature throws up no more than one big attack does", () => {
+  for (const id of ["echo_fog", "crackle", "shadow_step", "garble_rain"]) {
+    const zones = zonesOf(id, 8).filter((z) => z.kind === "circle"), all = zones.map((z) => thinFor(cuesFor(z), zones.length));
+    assert.ok(all.flat().filter((c) => c.piece === "sprout").length <= MAX_CUES, id);
+    assert.ok(all.every((l) => l.some((c) => c.piece === "burst" || c.piece === "sprout")), `${id}: each spot still shows its hit`);
+  }
+  const one = cuesFor(zonesOf("echo_fog", 1)[0]);
+  assert.equal(thinFor(one, 2).length, one.length); // (alone: all of it)
 });

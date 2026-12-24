@@ -178,6 +178,14 @@ export function cuesFor(z) {
   if (z.kind === "ring") for (const c of all) if (c.piece !== "scar" && !c.life) c.quick = RING_QUICK;
   return (over > 1 ? all.filter((_, i) => Math.floor(i / over) !== Math.floor((i - 1) / over)) : all).sort((a, b) => a.t - b.t);
 }
+/** An attack that comes down on many spots at once (one under each of eight creatures, twice): fewer pieces on each, so all
+ * of them together stay about what one big attack throws up. `spots`: how many it has, the same on every device. */
+export const CROWD_CUES = 200;
+export function thinFor(cues, spots) {
+  const k = Math.ceil((cues.length * spots) / CROWD_CUES);
+  let i = 0;
+  return spots < 2 || k < 2 ? cues : cues.filter((c) => c.piece !== "sprout" || i++ % k === 0);
+}
 /** Chain Lightning as it lands: from each creature to each one it reaches (`who`: [{x, y}], `z.r` its reach). */
 export function chainCues(z, who) {
   const S = sheet(z);
