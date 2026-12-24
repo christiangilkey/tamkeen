@@ -38,6 +38,9 @@ import { PRACTICE_TOP_TIER } from "./spotcheck.js";
 import { buffsOf } from "./farmuses.js";
 import { NIGHT_DARK, darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
+import { cleanSnow } from "./snowmap.js";
+import { snowfall, themeNow } from "./theme.js";
+import { snowFlakes } from "./theme-ui.js";
 import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { drew } from "./away.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
@@ -266,7 +269,8 @@ export function openFarm({ changed = () => {} } = {}) {
   }
   function drawNow(now) {
     const t0 = performance.now();
-    const grass = pic("battle/terrain/grass_fill.png"), soil = pic("farm/soil.png"), crops = pic("farm/crops.png"), fx = pic("farm/card.png"), fence = pic("farm/gate.png");
+    const winter = themeNow(), snowy = !!winter && winter.snow; // (prototype "winter_theme": the village's snow; the crops and their seasons are as ever)
+    const grass = pic(snowy ? "battle/terrain/snow_fill.png" : "battle/terrain/grass_fill.png"), soil = pic("farm/soil.png"), crops = pic("farm/crops.png"), fx = pic("farm/card.png"), fence = pic("farm/gate.png");
     ctx.setTransform(PX, 0, 0, PX, 0, 0);
     // (the scene's size and its plots, worked out once a frame: asked for in every loop below, each asking made new lists,
     // and the litter made the garbage collector stop the frames now and then)
@@ -274,7 +278,7 @@ export function openFarm({ changed = () => {} } = {}) {
     for (let i = 0; i < plots.length; i++) states[i] = plantState(game, plots[i].key);
     states.length = plots.length;
     ctx.clearRect(0, 0, SW, SH);
-    if (grass) for (let y = 0; y < SH; y += 16) for (let x = 0; x < SW; x += 16) ctx.drawImage(grass, ((x / 16 + y / 16) % 4) * 16, 0, 16, 16, x, y, 16, 16);
+    if (grass) for (let y = 0; y < SH; y += 16) for (let x = 0; x < SW; x += 16) ctx.drawImage(grass, (snowy ? cleanSnow((x / 16 + y / 16) % 4) : (x / 16 + y / 16) % 4) * 16, 0, 16, 16, x, y, 16, 16);
     // the fence round the field (its posts and rails, the planks of the farm's gate)
     const [w, hh] = size();
     const fx0 = padX + EDGE - 3, fy0 = padT + EDGE + 11, fx1 = padX + EDGE + w * CELL + 2, fy1 = padT + EDGE + 14 + hh * CELL + 2;
@@ -345,12 +349,12 @@ export function openFarm({ changed = () => {} } = {}) {
     // The village's day, night and weather (daylight.js, the same clock as the village): after dark its shade over
     // the whole field, the creature too; on a rainy day the grey sky; on a Lantern soup night the creature's glow, as
     // in the village. Then what each plot needs on top, so it reads at night as by day, and the rain over it all.
-    const hour = hourOf(), dark = darkAt(hour), rain = rainyOn(), lv = lightLevel(now);
+    const hour = hourOf(), dark = darkAt(hour), rain = !snowy && rainyOn(), lv = lightLevel(now);
     const lantern = (isNight(hour) || hour >= 18) && buffsOf(game).lantern === dayKey();
     if (lv !== "off") {
       const share = nightShare(hour);
       lightMap(ctx, { w: SW, h: SH, cam: 0, hour, lights: lantern ? [[pet.x, pet.y - 14, 40, 0.6 * Math.min(1, dark / NIGHT_DARK), undefined, [255, 214, 120]]] : [],
-        share, rain, now, calm: calm(), lv });
+        share, rain, now, calm: calm(), lv, leafMode: snowy ? "none" : "strip" });
       if (rain) rainShade(ctx, 0, 0, SW, SH);
       // (no lens fringe or soft top edge: the field's top row and its edges stay sharp)
       lightFinish(ctx, { hour, share, cam: 0, now, calm: calm(), rain, lv, px: PX, lens: false });
@@ -375,6 +379,7 @@ export function openFarm({ changed = () => {} } = {}) {
     for (const o of cues) if (!farmOf(game).plots[o.plot] && !moments.some((m) => m.key === o.plot)) { const p = at(o.plot); drawRing(ctx, p.x, p.y, 15, o.key, now); }
     for (let i = moments.length - 1; i >= 0; i--) if (now - moments[i].t0 > 2700) moments.splice(i, 1);
     if (rain) rainDrops(ctx, pic("habitat/rain.png"), 0, 0, SW, SH, now); // (still with "reduce motion")
+    if (snowy) snowFlakes(ctx, 0, 0, SW, SH, now, { amount: snowfall() * 0.6, dark: nightShare(hour) }); // (thinner: the plots are read here)
     // (a steady slow spell steps the lighting down; room to spare steps it back up)
     if ((lv !== "off" || canUp) && framePrev && lightWatch.add(now - framePrev, performance.now() - t0)) { stepDown(); lightLvAt = -1e9; }
     framePrev = now;

@@ -7,20 +7,26 @@
 
 import { artReady, loadImage } from "./render.js";
 import { SHEETS, TERRAIN, TILE, drawCorners } from "./battlemap.js";
+import { snowSpot, snowSpotMap } from "./pondsnow.js";
+import { cleanSnow, snowOf } from "./snowmap.js";
+import { snowSprite } from "./theme-ui.js";
 import { SPOT_COLS, SPOT_H, SPOT_LIFT, SPOT_ROWS, SPOT_W, isWater, spotArt, spotMap, tintPixel } from "./pondscenes.js";
 
+const SNOW_RGB = new Set([0xe6eef8, 0xcad8ec, 0xa8bedc, 0x7e94c0]); // (the snow's own blues, which are not the water's)
 const WATER_TOP = 98; // (the waterline is y 104; the bank's wet edge starts a little above it)
 const hash = (i, s) => { let n = (Math.imul(i, 374761393) + Math.imul(s, 668265263)) >>> 0; n = Math.imul(n ^ (n >>> 13), 1274126177) >>> 0; return ((n ^ (n >>> 16)) & 0xffff) / 65536; };
 
 /** A scene for spot `id` (pondscenes.js SPOTS): {spot, draw, glow, weather, drop}. `gone()`: true once the pond has
- * closed or moved on (pictures still arriving are then dropped). */
-export function makeScene(id, spot, gone = () => false) {
-  const map = spotMap(id);
+ * closed or moved on (pictures still arriving are then dropped). `snow`: with the winter's snow lying on it (pondsnow.js). */
+export function makeScene(id, plain, gone = () => false, snow = false) {
+  const spot = snow ? snowSpot(plain) : plain;
+  const map = snow ? snowSpotMap(id) : spotMap(id);
   const img = {};
   let dirty = true, ground = null;
   const want = new Set(spotArt(spot));
   for (const l of new Set(map.tiles)) for (const t of chainOf(l)) { want.add(SHEETS[t].edges); want.add(SHEETS[t].fill); }
   want.add(SHEETS[map.base].fill);
+  if (snow) for (const f of [...want]) if (snowOf(f)) want.add(snowOf(f)); // (the snow on what stands there)
   if (spot.weather && spot.weather.fog) want.add("glyph/fog_wisps.png");
   for (const file of want) loadImage(file).then((pic) => { if (pic && !gone()) { img[file] = pic; dirty = true; } });
   const moving = spot.props.filter((q) => q.anim || q.lit);
@@ -31,12 +37,12 @@ export function makeScene(id, spot, gone = () => false) {
     const full = l.mask === 15;
     const pic = sh && img[full ? sh.fill : sh.edges];
     if (!pic) return;
-    if (full) g.drawImage(pic, (l.fill % Math.max(1, Math.round(pic.width / TILE))) * TILE, 0, TILE, TILE, x, y, TILE, TILE);
+    if (full) g.drawImage(pic, ((l.terrain === "snow" ? cleanSnow(l.fill) : l.fill) % Math.max(1, Math.round(pic.width / TILE))) * TILE, 0, TILE, TILE, x, y, TILE, TILE);
     else g.drawImage(pic, (l.mask % 4) * TILE, Math.floor(l.mask / 4) * TILE, TILE, TILE, x, y, TILE, TILE);
   }
   /** One prop: the middle of its foot at (x, y); `frame` of a strip. */
   function prop(g, q, frame = q.frame || 0) {
-    const pic = img[q.art];
+    const pic = snow ? snowSprite(q.art, img[q.art], (f) => img[f]) : img[q.art];
     if (!pic) return;
     const [sx, sy, sw, sh] = q.crop ? [q.crop[0], q.crop[1], q.crop[2] - q.crop[0], q.crop[3] - q.crop[1]] : q.fw ? [q.fw * frame, 0, q.fw, pic.height] : [0, 0, pic.width, pic.height];
     const dx = q.x - Math.floor(sw / 2), dy = q.y - sh;
@@ -55,7 +61,7 @@ export function makeScene(id, spot, gone = () => false) {
     if (spot.tint) { // the water in this spot's own colour
       const data = g.getImageData(0, WATER_TOP, SPOT_W, SPOT_H - WATER_TOP), d = data.data;
       for (let k = 0; k < d.length; k += 4) {
-        if (!d[k + 3] || !isWater(d[k], d[k + 1], d[k + 2])) continue;
+        if (!d[k + 3] || (snow && SNOW_RGB.has((d[k] << 16) | (d[k + 1] << 8) | d[k + 2])) || !isWater(d[k], d[k + 1], d[k + 2])) continue;
         const [r, gg, b] = tintPixel(d[k], d[k + 1], d[k + 2], spot.tint);
         d[k] = r; d[k + 1] = gg; d[k + 2] = b;
       }

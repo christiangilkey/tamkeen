@@ -85,6 +85,9 @@ import { darkAt, hourOf, isNight, nightShare, rainyOn } from "./daylight.js";
 import { calm, glows, lightHook, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { FRAME_MIN_MS, frameWatch, lightingLevel, stepDown, upLevel as lightUpLevel } from "./lighting.js";
 import { appAway, drew } from "./away.js";
+import { ROOF_SNOW, cleanSnow, roofSnow, snowMap } from "./snowmap.js";
+import { snowfall, themeNow } from "./theme.js";
+import { SNOWMAN, XMAS_TREE, fightScene, paneLights, paneScene, snowFlakes, snowScene, snowSprite, treeLights, treeScene, treeUp, villagerHat } from "./theme-ui.js";
 import { finish as lightFinish, lightMap } from "./lighting-ui.js";
 import { floorLight, indoorLight } from "./indoor-ui.js";
 import { markNewSeen, newBadgeHtml } from "../newbadge.js";
@@ -505,7 +508,10 @@ export function habitat() {
   const riseMs = (look) => { const r = drawingOf(look).anims.rise; return r ? r.ms.reduce((s, v) => s + v, 0) : 0; };
   const emote = (id, secs = 1.8) => { if (id) { pet.emote = id; pet.emoteT = secs; } };
   // It rains on about one day in four (daylight.js: the farm page and the pond share the village's weather).
-  const rainy = () => rainyOn();
+  const rainy = () => !snowy() && rainyOn();
+  // (prototype "winter_theme", theme.js: from December to February it snows outside instead, and snow lies)
+  const snowy = () => { const th = themeNow(); return !!th && th.snow; };
+  const snowOut = () => snowy() && outside() && !inHall() && !inCave();
   const decorArt = {}; // decoration id -> image
   // The room (prototype "habitat_room", room.js): the habitat window is the creature's room, and its door leads out to
   // the outdoor scene (the village to come). `view` is which side of the door it is on (this device only).
@@ -627,7 +633,8 @@ export function habitat() {
   const YARD_WALK_NOW = () => yardWalk(boatOn());
   const walkArea = () => (inRoom() ? ROOM.walk : inHall() ? HALL_WALK : inFarm() ? FARM_WALK : inTrail() ? TRAIL_WALK : inCave() ? CAVE_WALK : inOverlook() ? OVERLOOK_WALK : inCove() ? COVE_WALK : YARD_WALK_NOW());
   /** The map of the place outside it is in: the yard and village, the hall's inside, or the farm. */
-  const sceneMap = () => (inHall() ? hallMap(championOn()) : inFarm() ? farmMap(...fieldSize(game)) : inTrail() ? trailMap() : inCave() ? caveMap() : inOverlook() ? overlookMap() : inCove() ? coveMap(gateOn()) : yardMap(trophyOn(), boatOn(), trailOn(), coveOn()));
+  const sceneMap = () => (snowOut() ? snowMap(plainMap()) : plainMap()); // (under snow in winter: snowmap.js)
+  const plainMap = () => (inHall() ? hallMap(championOn()) : inFarm() ? farmMap(...fieldSize(game)) : inTrail() ? trailMap() : inCave() ? caveMap() : inOverlook() ? overlookMap() : inCove() ? coveMap(gateOn()) : yardMap(trophyOn(), boatOn(), trailOn(), coveOn()));
   /** The yard's gate to the farm (at its left edge, on the path): where it stands. */
   const FARM_DOOR = { x: 18, y: 94 };
   /** How near the yard's left edge (and the farm's right edge) a tap carries on into the other (the owner: "if the
@@ -638,12 +645,14 @@ export function habitat() {
   const yardStanding = () => [
     ...yardDecor(),
     ...(inYard() && shrineTier(game) ? [{ id: "shrine", x: SHRINE.x, y: SHRINE.y }] : []),
+    ...(inYard() && snowy() ? [SNOWMAN] : []),
+    ...(inYard() && treeUp(themeNow()) ? [XMAS_TREE] : []),
   ];
   /** The outdoor decorations on the yard's field, each at its spot (not one being carried). */
   function yardDecor() {
     return outdoorDecor().map((d, k) => ({ id: d.id, ...decorSpot(d.x, k, spotOf(game, d.id)) })).filter((d) => !(carry && carry.held && carry.id === d.id));
   }
-  const standWidth = (id) => (decorArt[id] && decorArt[id].width) || (String(id).startsWith("plot") ? 30 : 24);
+  const standWidth = (id) => (id === XMAS_TREE.id ? XMAS_TREE.stand : 0) || (decorArt[id] && decorArt[id].width) || (String(id).startsWith("plot") ? 30 : 24);
   /** Where a thing outside stands: on the field in the yard, on the ground line in the side-on scene. */
   const baseY = (kind, x) => (!outside() ? HABITAT.ground : kind === "thing" ? thingSpot(x).y : kind === "tank" ? tankSpot(x).y : plotSpot(x).y);
   let doorT = 0; // how long the door stays open (it opens as the creature goes through)
@@ -812,6 +821,7 @@ export function habitat() {
   const yimg = (p) => {
     noteArt(view, p); // (what this place draws: fetched ahead next time, artahead.js)
     yardImgs[p] = yget(p);
+    if (snowOut()) return snowSprite(p, yardImgs[p], yget); // (with the snow lying on it: snowmap.js SNOW_ART)
     return yardImgs[p];
   };
   let yardMoving = []; // [{x, y, layers}]: the cells with moving ground (water), from that layer up, drawn every frame
@@ -832,7 +842,7 @@ export function habitat() {
     }
     const img = yimg(full ? sh.fill : sh.edges);
     if (!img) return false;
-    if (full) g.drawImage(img, (l.fill % Math.max(1, Math.round(img.width / TILE))) * TILE, 0, TILE, TILE, x, y, TILE, TILE);
+    if (full) g.drawImage(img, ((l.terrain === "snow" ? cleanSnow(l.fill) : l.fill) % Math.max(1, Math.round(img.width / TILE))) * TILE, 0, TILE, TILE, x, y, TILE, TILE);
     else g.drawImage(img, (l.mask % 4) * TILE, Math.floor(l.mask / 4) * TILE, TILE, TILE, x, y, TILE, TILE);
     return true;
   }
@@ -840,7 +850,7 @@ export function habitat() {
    * every frame, only where the window shows. */
   let groundOf = "";
   function drawYard(now = performance.now()) {
-    const which = inHall() ? "hall" : inFarm() ? `farm${fieldSize(game).join("x")}` : inTrail() ? "trail" : inCave() ? "cave" : inOverlook() ? "overlook" : inCove() ? "cove" : `${boatOn() ? "yard+boat" : "yard"}${trailOn() ? "+trail" : ""}${coveOn() ? "+cove" : ""}`;
+    const which = (inHall() ? "hall" : inFarm() ? `farm${fieldSize(game).join("x")}` : inTrail() ? "trail" : inCave() ? "cave" : inOverlook() ? "overlook" : inCove() ? "cove" : `${boatOn() ? "yard+boat" : "yard"}${trailOn() ? "+trail" : ""}${coveOn() ? "+cove" : ""}`) + (snowy() ? "+snow" : "");
     if (which !== groundOf) { groundOf = which; yardDirty = true; yardGround = null; }
     if (!yardDirty && yardHoles.length) { // painted without some pictures: hold the frame until they are in, then paint again
       if (yardHoles.some((f) => artState(f) === "loading")) frameGate.miss(); else yardDirty = true;
@@ -854,7 +864,7 @@ export function habitat() {
       if (!yardGround) { yardGround = document.createElement("canvas"); yardGround.width = m.width; yardGround.height = H; }
       const g = yardGround.getContext("2d");
       g.imageSmoothingEnabled = false;
-      g.fillStyle = inHall() ? "#3a3440" : inCave() ? "#1a1826" : "#3f7a34";
+      g.fillStyle = inHall() ? "#3a3440" : inCave() ? "#1a1826" : snowy() ? "#d3deee" : "#3f7a34";
       g.fillRect(0, 0, m.width, H);
       for (let cy = 0; cy <= m.rows; cy++) for (let cx = 0; cx <= m.cols; cx++) {
         const layers = drawCorners(m, cx, cy);
@@ -923,6 +933,8 @@ export function habitat() {
     if (inYard() && farmOn() && shrineTier(game)) glow(SHRINE.x, SHRINE.y - 26, 22, 0.35);
     if (inYard() && boatOn()) for (const [x, y, r, a] of boatGlows(performance.now())) glow(x, y, r, a); // (the boat's windows, its bow lantern)
     if (inYard() && festOn()) for (const [x, y, r, a] of festivalLights()) glow(x, y, r, a); // (the festival's paper lanterns)
+    if (inYard() && snowy()) lights.push(...paneLights()); // (winter: the cottage's and the tavern's windows)
+    if (inYard() && treeUp(themeNow())) lights.push(...treeLights()); // (the Christmas tree's bulbs and star)
     if (inYard() && storiesOn() && evening(hourOf())) glow(...fireLight()); // (the Story Circle's fire)
     if (inCove() && gateOn()) glow(GATE.post.x, GATE.post.foot - 24, 24, 0.55, GATE.post.foot - 1); // (the village gate's lantern post, and its pool of light)
     glows(ctx, lights, dark); // (daylight-ui.js: the same glow as the farm page's and the pond's)
@@ -959,6 +971,8 @@ export function habitat() {
       if (!pic) return;
       const top = r.y0 * TILE - 10;
       ctx.drawImage(pic, r.x0 * TILE - 3, top);
+      const lying = snowOut() && roofSnow(r), white = lying && yimg(lying); // (the snow on it, under the chimney and its smoke)
+      if (white) ctx.drawImage(white, r.x0 * TILE - 3, top - ROOF_SNOW.top);
       const ridge = top + (1 + roofRows(r.h).back) * TILE;
       for (const e of r.extras) {
         const info = ROOF_EXTRAS[e.id];
@@ -985,7 +999,7 @@ export function habitat() {
       if (!img) continue;
       const pose = poseOf(f, now, f.mv);
       const frame = img.width >= 80 ? pose.frame : 0;
-      const sit = f.act === "eat";
+      const sit = f.act === "eat", hat = villagerHat(f.id, themeNow(), yimg); // (a Santa hat on some, at Christmas)
       out.push({ y: f.y, draw: () => {
         const k = creatureScale();
         ctx.save();
@@ -994,6 +1008,7 @@ export function habitat() {
         if (art.shadow_m && !sit) ctx.drawImage(art.shadow_m, -Math.round(art.shadow_m.width / 2), -Math.floor(art.shadow_m.height / 2));
         const bob = f.act || f.mv ? 0 : Math.floor(now / 520 + f.phase) % 2; // (standing: a little breath; the frames move by themselves)
         ctx.drawImage(img, frame * 40, 0, 40, 40, -20, -37 - bob, 40, 40);
+        if (hat) ctx.drawImage(hat, frame * 40, 0, 40, 40, -20, -37 - bob, 40, 40);
         ctx.restore();
       } });
       const festNote = f.id === FEST_HOST.id && festOn() && !festivalOrder(game).done; // (the festival's order, at its table)
@@ -1026,6 +1041,8 @@ export function habitat() {
       }
     }
     if (intro && inYard()) intro.scene(out, { ctx, now, img: yimg, k: creatureScale(), shadow: art.shadow_m, pet: { x: isEgg() ? YARD_EGG.x : pet.x, head: pet.head || feetNow() - 30 } }); // (the knock's scene)
+    if (inYard() && snowy()) { snowScene(out, { ctx, img: yimg }); paneScene(out, { ctx, share: nightShare(hourOf()) }); fightScene(out, { ctx, img: yimg, now, k: creatureScale(), shadow: art.shadow_m, view: [cam(), cam() + W] }); } // (the snowman by the cottage; the windows lit)
+    if (inYard() && treeUp(themeNow())) treeScene(out, { ctx, img: yimg, now }); // (the square's Christmas tree)
     if (inFarm()) farmScene(out, now, sparkle);
     if (inHall() && championOn()) championScene(out, { ctx, now, img: yimg, k: creatureScale() }); // (the ranked champion's dais)
     if (inYard() && trailOn()) northScene(out, { ctx, img: yimg }); // (the waystone at the path north)
@@ -1079,7 +1096,8 @@ export function habitat() {
     }
     // the mailbox: its flag up when a friend's gift has come (tap it: the creature fetches it)
     const mail = things.some((it) => it.kind === "gift");
-    const box = mail ? art.mailboxFlag : art.mailbox;
+    const boxFile = mail ? "room/mailbox_flag.png" : "room/mailbox.png", plainBox = mail ? art.mailboxFlag : art.mailbox;
+    const box = snowOut() ? snowSprite(boxFile, plainBox, yget) : plainBox;
     if (box && inYard()) out.push({ y: MAILBOX.y, draw: () => {
       ctx.drawImage(box, MAILBOX.x - Math.floor(box.width / 2), MAILBOX.y - box.height + 2);
       if (mail && art.ready) drawSheet(ctx, art.ready, FX_FRAMES.ready, sparkle, MAILBOX.x + 6, MAILBOX.y - 22);
@@ -1278,7 +1296,9 @@ export function habitat() {
       if (spot) { f.x = spot.x; f.y = spot.y; f.to = null; f.mv = null; f.dir = 1; continue; }
       if (!f.walk && f.home && (f.x !== f.home.x || f.y !== f.home.y)) { f.x = f.home.x; f.y = f.home.y; } // (the day after, back home)
       if (!f.walk) continue;
-      if (!f.to) { f.mv = null; if ((f.rest -= dt) > 0) continue; const [x0, y0, x1, y1] = f.walk; f.to = { x: x0 + Math.random() * (x1 - x0), y: y0 + Math.random() * (y1 - y0) }; }
+      const left = f.id === "villager2" && treeUp(themeNow()) ? XMAS_TREE.clear : 0; // (not through the Christmas tree)
+      if (f.to && f.to.x < left) f.to = null;
+      if (!f.to) { f.mv = null; if ((f.rest -= dt) > 0) continue; const [bx, y0, x1, y1] = f.walk, x0 = Math.max(bx, left); f.to = { x: x0 + Math.random() * (x1 - x0), y: y0 + Math.random() * (y1 - y0) }; }
       const dx = f.to.x - f.x, dy = f.to.y - f.y, d = Math.hypot(dx, dy);
       if (d < 1) { f.to = null; f.mv = null; f.rest = 3 + Math.random() * 6; continue; }
       f.mv = { dx, dy }; // (which way it walks: which frames, muffles.js poseOf)
@@ -1528,8 +1548,9 @@ export function habitat() {
       }
     }
     // (in the room only the far view shows, through the window and the doorway, then the room over it)
-    if (inRoom() && !drawView(ctx, art)) drawHillsFront(); // (the old hills stand in until the view has loaded)
+    if (inRoom() && !drawView(ctx, art, snowy())) drawHillsFront(); // (the old hills stand in until the view has loaded)
     if (art.rain && rainy() && !outside()) rainDrops(ctx, art.rain, 0, 0, W, H, now, { splash: false }); // (not indoors: only seen through the window; outside it falls over everything, below)
+    if (inRoom() && snowy()) snowFlakes(ctx, 0, 0, W, H, now, { amount: snowfall(), dark: nightShare(hour) }); // (and the snow)
     if (dark && !outside() && indoorLv(now) === "off") nightShade(ctx, 0, 0, W, H, dark); // (outside: over everything, below; lit inside: below)
     if (inRoom() && dark) viewLights(ctx, art, dark);
     if (doorT > 0) doorT -= dt;
@@ -1595,6 +1616,8 @@ export function habitat() {
       if (img) ctx.drawImage(img, Math.round(d.x - img.width / 2), Math.round(d.y - img.height + 2));
     };
     for (const d of pieces) if (d.y <= feet) drawPiece(d);
+    const snowing = snowOut() ? snowfall() * ({ simple: 0.75, off: 0.5 }[lightLevel(now)] || 1) : 0; // (thinner on a device too slow for the full lighting)
+    if (snowing) snowFlakes(ctx, cam(), 0, W, H, now, { depth: "back", amount: snowing }); // (behind the buildings and everyone)
     const yardItems = outside() ? yardScene(now, sparkle) : [];
     for (const it of yardItems) if (it.y <= feet) it.draw(); // (what stands behind it on the field)
     const scale = inRoom() ? depthScale(feet) : 1;
@@ -1708,14 +1731,14 @@ export function habitat() {
     litNow = lv !== "off" || ilv !== "off";
     watched = litNow || (canUp && ((outside() && !inHall() && !inCave()) || (ilv === "off" && (inRoom() || inHall()) && feature("indoor_lighting"))));
     const lights = []; // (the lamps and lit windows: for the light map, and on a rainy night for the drops near them)
-    if (dark && outside() && !inHall() && !inCave() && (lv !== "off" || rainy())) {
+    if (dark && outside() && !inHall() && !inCave() && (lv !== "off" || rainy() || snowing)) {
       lightHook.collect = lights;
       const ga = ctx.globalAlpha;
       ctx.globalAlpha = 0; // (anything nightLights draws itself, the lighthouse's beam, stays unseen this time)
       try { nightLights(dark); } finally { lightHook.collect = null; ctx.globalAlpha = ga; }
     }
     if (lv !== "off") {
-      lightMap(ctx, { w: W, h: H, cam: cam(), hour, lights, share: nightShare(hour), rain: rainy(), now, calm: calm(), lv });
+      lightMap(ctx, { w: W, h: H, cam: cam(), hour, lights, share: nightShare(hour), rain: rainy(), now, calm: calm(), lv, leafMode: snowing ? "none" : "strip" }); // (no leaves in winter to cast shadows)
     } else if (ilv !== "off") indoorLight(ctx, { place: inRoom() ? "room" : "hall", w: W, h: H, hour, share: nightShare(hour), now, calm: calm(), lv: ilv, champion: inHall() && championOn(),
       extra: inRoom() ? decorLights(game, now, calm()) : [] }); // (prototype "cottage_decor": the candles and the chandelier put up)
     else if (dark && outside() && !inCave()) nightShade(ctx, cam(), 0, W, H, inHall() ? dark * 0.45 : dark);
@@ -1731,11 +1754,12 @@ export function habitat() {
       } finally { lightHook.halo = false; }
     }
     if (outside() && !inHall() && !inCave() && rainy() && art.rain) rainDrops(ctx, art.rain, cam(), 0, W, H, now, { surface: rainSurface, lights, dark: nightShare(hour) }); // (still with "reduce motion")
-    if (outside() && !inHall() && !inCave() && farmOn()) { ctx.save(); ctx.translate(cam(), 0); seasonOverlay(now); ctx.restore(); } // (prototype "farm")
-    if (inYard() && festOn()) festivalOverlay(ctx, { img: yimg, cam: cam(), w: W, h: H, dark, t: now }); // (the festival's snow or petals, its fireworks after dark)
+    if (snowing) snowFlakes(ctx, cam(), 0, W, H, now, { amount: snowing, lights, dark: nightShare(hour) }); // (over it all, after the night's shade)
+    else if (outside() && !inHall() && !inCave() && farmOn()) { ctx.save(); ctx.translate(cam(), 0); seasonOverlay(now); ctx.restore(); } // (prototype "farm")
+    if (inYard() && festOn()) festivalOverlay(ctx, { img: yimg, cam: cam(), w: W, h: H, dark, t: now, fall: !snowing }); // (the festival's snow or petals, its fireworks after dark)
     if (inCave()) caveLight(ctx, { now, w: W, h: H, known: glyphHere().known || 0, tablets: glyphHere().tablets, minis: glyphHere().mini || [] }); // (always dark in there: its own light)
     if (inCave() && awakeOn()) awakenLight(ctx, now); // (the glyph awake: its ring's light, the cave brighter)
-    if (lv !== "off") lightFinish(ctx, { hour, share: nightShare(hour), cam: cam(), now, calm: calm(), rain: rainy(), lv }); // (rays, glow, the lens, dust, fireflies)
+    if (lv !== "off") lightFinish(ctx, { hour, share: nightShare(hour), cam: cam(), now, calm: calm(), rain: rainy() || !!snowing, lv }); // (rays, glow, the lens, dust, fireflies)
     if (fogOn()) { const fp = fogPlace(view); const fs = fp ? fogHere(fp) : 0; if (fs > 0) fogScene(ctx, { img: yimg, place: fp, strength: fs, now }); } // (last: over the night and the lights)
     if (lanternNight()) { // (Lantern soup: the glow around it; no Muffle comes over by itself, the owner, 2026-11-29: "remove it")
       const g2 = ctx.createRadialGradient(pet.x, feet - 10, 2, pet.x, feet - 10, 34);

@@ -53,6 +53,9 @@ import { NIGHT_DARK, SCENE_LIGHTS, darkAt, hourOf, lookMix, nightShare, paintedA
 import { calm, drawBackdrop, glows, nightShade, rainDrops, rainShade } from "./daylight-ui.js";
 import { spotOf, spotWeather } from "./pondscenes.js";
 import { makeScene } from "./pondscene-ui.js";
+import { snowFalls, snowLies } from "./pondsnow.js";
+import { snowfall, themeNow } from "./theme.js";
+import { snowFlakes } from "./theme-ui.js";
 import { fitQuestion, steady } from "../components/steady.js";
 import { FRAME_MIN_MS, frameWatch, gradeAt, lightingLevel, stepDown } from "./lighting.js";
 import { drew } from "./away.js";
@@ -241,6 +244,7 @@ export function openPond(opts = {}) {
   // drawn by pondscene-ui.js, lit by the lighting (lighting-ui.js) as the village is. null: the old backdrop (the
   // prototype off, or a spot not built yet).
   let scene = null;
+  const snowy = () => { const th = themeNow(); return !!th && th.snow; }; // (prototype "winter_theme": the village's snow)
   let lightLv = "off", lightLvAt = -1e9;
   // (a device too slow for the lit scene steps the lighting down a level, as in the village: lighting.js frameWatch;
   // the level is the device's, so the village is lighter for it too)
@@ -268,7 +272,7 @@ export function openPond(opts = {}) {
   }
   function loadScene() {
     const spot = spotOf(pondId), at = pondId;
-    scene = spot ? makeScene(at, spot, () => closed || pondId !== at) : null;
+    scene = spot ? makeScene(at, spot, () => closed || pondId !== at, snowy() && snowLies(spot)) : null;
     if (scene) return;
     for (const layer of HABITAT.layers) { art[layer] = null; loadImage(`habitat/${pond.scene}/${layer}.png`).then((img) => { if (!closed) art[layer] = img; }); }
   }
@@ -636,7 +640,7 @@ export function openPond(opts = {}) {
     // relit with the village's blue sky, at dusk the sky goes warm and the lights come on, at night they are as drawn,
     // their lamps glowing; the water follows. On a rainy day, the village's grey sky (not over the fish).
     const hour = hourOf(), dark = darkAt(hour), mix = lookMix(nightShare(hour));
-    const wx = scene ? spotWeather(scene.spot, new Date(), dark) : null, rain = wx ? wx.rain : rainyOn(), still = calm();
+    const wx = scene ? spotWeather(scene.spot, new Date(), dark) : null, snowing = snowy() && (!scene || snowFalls(scene.spot)), rain = !snowing && (wx ? wx.rain : rainyOn()), still = calm();
     const gloom = scene && scene.spot.dark ? NIGHT_DARK : dark; // (the grotto: always dark)
     const lv = lightLevelNow(now), lit = lv !== "off"; // (the old backdrops lit too: the owner, 2026-11-30, "all the lighting effects should be present during the mini games")
     litNow = lit;
@@ -811,6 +815,10 @@ export function openPond(opts = {}) {
       const far = nightShare(hour), src = scene ? scene.spot.lights : (SCENE_LIGHTS[pond.scene] || []).map(([x, y, r, a]) => [x, y - LIFT, r, a]);
       const lamps = [...src.map(([x, y, r, a]) => [x, y, r, a * far]), ...(aboard() ? [] : [[DOCK[0] + DOCK_LAMP[0], DOCK[1] + DOCK_LAMP[1], 24, 0.55 * far]])];
       rainDrops(ctx, art.rain, 0, 0, W, H, now, { surface: (x, y) => (y >= WATER_Y ? "water" : null), lights: lamps, dark: far });
+    }
+    if (snowing) { // the village's snow in its place (nothing falls with "reduce motion"), near a lit lamp in its warm light
+      const far = nightShare(hour);
+      snowFlakes(ctx, 0, 0, W, H, now, { amount: snowfall() * (lv === "full" ? 1 : 0.6), dark: far, lights: (scene ? scene.spot.lights : []).map(([x, y, r, a]) => [x, y, r, a * far]) });
     }
     if (scene) scene.weather(ctx, now, wx, still); // the spot's own weather (mist, fog, lightning, drips)
     { // then the lighting's finish over the whole view (the old backdrops too)
