@@ -75,6 +75,7 @@ const PROBLEMS = [
 export function showKeyHelp(provider, { providers = PROVIDERS, guides = KEY_GUIDES, used = "ask an AI service to explain words for you", paste = null } = {}) {
   const modal = openModal({ title: "How to get an API key", wide: true });
   let current = guides[provider] ? provider : Object.keys(guides)[0];
+  const shown = Object.entries(providers).filter(([k]) => guides[k]); // (one service only: no tabs)
 
   function paint() {
     const info = providers[current];
@@ -83,8 +84,8 @@ export function showKeyHelp(provider, { providers = PROVIDERS, guides = KEY_GUID
     modal.body.append(h(`<div class="key-help stack">
       <p class="small muted" style="margin:0">An API key is a kind of password that lets Tamkeen ${esc(used)}.
         You get it from the service's own website; it takes a few minutes.</p>
-      <div class="key-tabs" role="tablist">${Object.entries(providers).filter(([k]) => guides[k]).map(([k, p]) =>
-        `<button type="button" role="tab" data-p="${k}" aria-selected="${k === current}">${esc(p.short)}</button>`).join("")}</div>
+      ${shown.length > 1 ? `<div class="key-tabs" role="tablist">${shown.map(([k, p]) =>
+        `<button type="button" role="tab" data-p="${k}" aria-selected="${k === current}">${esc(p.short)}</button>`).join("")}</div>` : ""}
       <ol class="key-steps">${(paste ? [...g.steps.slice(0, -1), paste] : g.steps).map(([what, how]) => `<li><strong>${what}</strong><div>${how}</div></li>`).join("")}</ol>
       <div class="row"><a class="btn primary big" href="${esc(info.keyUrl)}" target="_blank" rel="noopener">Open ${esc(g.site)} ↗</a></div>
       <p class="small muted" style="margin:0">${esc(g.cost)}</p>
@@ -95,4 +96,24 @@ export function showKeyHelp(provider, { providers = PROVIDERS, guides = KEY_GUID
   }
   paint();
   return modal;
+}
+
+/** The same steps over a popup that is already open: they sit on top of it (.over-fix), and closing them (✕, Esc, a tap
+ *  beside them, the phone's Back) leaves the popup as it was, a key half typed still in its box. Back in the web app is
+ *  the browser's: an entry of ours, same address, sits on top while the steps are open, and Back takes it. */
+export function showKeyHelpOver(provider, opts) {
+  const MARK = "tamkeenKeyHelp";
+  let popped = false;
+  const onPop = () => { popped = true; help.close(); };
+  const help = showKeyHelp(provider, opts);
+  help.el.classList.add("over-fix");
+  const done = new MutationObserver(() => {
+    if (help.el.isConnected) return;
+    done.disconnect();
+    window.removeEventListener("popstate", onPop);
+    if (!popped && history.state && history.state[MARK]) history.back();
+  });
+  done.observe(help.el.parentNode, { childList: true });
+  try { history.pushState({ [MARK]: true }, ""); window.addEventListener("popstate", onPop); } catch { /* (no history: ✕ and Esc still work) */ }
+  return help;
 }

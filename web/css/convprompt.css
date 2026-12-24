@@ -190,6 +190,7 @@
 .vc-time { color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .vc.quiet .lvh-dot { background: var(--ink-2); }
 .vc-key { display: grid; gap: var(--s-12); }
+.vc-gethelp { width: 100%; min-height: 48px; margin-top: var(--s-4); border: 1px solid var(--teal); background: none; color: var(--teal); font-weight: 600; }
 .vc-said { flex: 1 1 0; min-height: 96px; display: flex; flex-direction: column; }
 .vc-lines { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .vc-line { font-size: var(--fs-20); line-height: 1.6; }

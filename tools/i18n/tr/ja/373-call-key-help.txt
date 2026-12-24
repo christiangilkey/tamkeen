@@ -1,0 +1,3 @@
+# How to get a key, on the voice call's screen.
+50d0e16a	音声通話であなたと話す
+a6f0c92b	ここに戻り、<0>通話用のGeminiキー</0>という欄にキーを貼り付けます。

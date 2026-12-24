@@ -1,0 +1,2 @@
+# v0.99.6 release notes (What's new).
+91bb9676	音声通話の画面で、Geminiキーの取得方法を確認できるようになりました。

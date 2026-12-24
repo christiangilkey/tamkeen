@@ -90,7 +90,7 @@ test("released (the owner, 2026-12-22)", () => {
 test("the popup saves the key like Settings, offers How to get a key, and never calls it free", () => {
   const popup = read("web/js/components/geminicaptions.js");
   assert.match(popup, /saveSettings\(\{ llm_key_gemini: cleanKey\(/);
-  assert.match(popup, /showKeyHelp\("gemini"/);
+  assert.match(popup, /showKeyHelpOver\("gemini"/);
   assert.match(popup, /How to get a key/);
   assert.match(popup, /offersKeyBox\(/);
   const section = popup.slice(popup.indexOf("function keySection"), popup.indexOf("function first"));
@@ -112,8 +112,9 @@ test("How to get a key opens over the captions popup, and the key's own messages
   const z = (sel) => Number(css.match(new RegExp(sel.replace(/\./g, "\\.") + "\\s*\\{[^}]*z-index:\\s*(\\d+)"))[1]);
   assert.ok(z(".modal-back.over-fix") > z(".modal-back.fix-back"), "the steps must sit above the popup");
   const src = read("web/js/components/geminicaptions.js");
-  assert.match(src, /help\.el\.classList\.add\("over-fix"\)/);
-  assert.match(src, /history\.pushState\(\{ \[MARK\]: true \}/, "the phone's Back closes the steps, not the popup");
+  const steps = read("web/js/components/keyhelp.js");
+  assert.match(steps, /help\.el\.classList\.add\("over-fix"\)/);
+  assert.match(steps, /history\.pushState\(\{ \[MARK\]: true \}/, "the phone's Back closes the steps, not the popup");
   assert.match(src, /<p class="gem-key-msg" role="status"/);
   assert.doesNotMatch(src, /keySection\(buttons, /, "key messages no longer go to the screen's own status line");
 });

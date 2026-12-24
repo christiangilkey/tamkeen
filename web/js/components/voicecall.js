@@ -27,6 +27,7 @@ import { micProblem } from "../review/pronounce.js";
 import { kindOf } from "../trouble.js";
 import { CALL_KEY, checkCallKey, clock, makeCall } from "../voicecall.js";
 import { courseWords, tappable } from "./coursewords.js";
+import { KEY_GUIDES, showKeyHelpOver } from "./keyhelp.js";
 import { openModal } from "./modal.js";
 
 const TOLD = "callPrivacyTold";   // the line about where the voice goes has been read once on this device
@@ -71,7 +72,11 @@ export function callKeyField({ onSaved = () => {} } = {}) {
   const el = h(`<div class="ai-field ai-wide vc-keyfield">
     <label for="vcKey">Gemini key for calls</label>
     <div class="ai-key"><input type="password" id="vcKey" autocomplete="off" spellcheck="false" autocapitalize="off"><button type="button" class="vc-show" aria-pressed="false">Show</button></div>
-    <span class="small vc-saved" role="status"></span></div>`);
+    <span class="small vc-saved" role="status"></span>
+    <button type="button" class="vc-gethelp">How to get a key</button></div>`);
+  // (the owner, 2026-12-24: the screen that asks for a key also shows how to get one)
+  el.querySelector(".vc-gethelp").onclick = () => showKeyHelpOver("gemini", { guides: { gemini: KEY_GUIDES.gemini }, used: "talk with you in voice calls", // (calls run on Gemini only)
+    paste: ["Paste it into Tamkeen", "Come back here and paste the key into the box called <b>Gemini key for calls</b>."] });
   const input = el.querySelector("input");
   const note = el.querySelector(".vc-saved");
   const show = el.querySelector(".vc-show");

@@ -1,0 +1,2 @@
+# v0.99.6 release notes (What's new).
+91bb9676	语音通话界面现在会告诉你如何获取 Gemini 密钥。

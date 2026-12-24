@@ -9,6 +9,8 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.99.6",
+  "The voice call screen now shows you how to get a Gemini key.");
 notes("0.99.5",
   "More snow: it now lies on the fences, the village well, the lighthouse and the house on stilts.");
 notes("0.99.4",
@@ -713,6 +715,21 @@ export function compareVersions(a, b) {
   }
   return 0;
 }
+
+// Only a major release is announced in the app (the owner, 2026-12-24: "only major releases should get notifications in
+// the app"). Every release after 0.99.5 is quiet unless it is named here: no "Updated to version …" notice
+// (versionbanner.js), and its GitHub release isn't marked "latest", which is what the installed apps ask before they
+// say "Tamkeen … is available" (.github/workflows/release.yml). Its lines still go in the changelog, and in the list
+// the next major release shows.
+const MAJOR = new Set([]);
+const ALL_ANNOUNCED_TO = "0.99.5";
+
+/** Is `version` one the app announces? */
+export const isMajor = (version) => MAJOR.has(String(version)) || compareVersions(version, ALL_ANNOUNCED_TO) <= 0;
+
+/** Did a major release come out after `last`, up to `current`? (Someone who skipped it still hears of it.) */
+export const majorSince = (last, current) => isMajor(current)
+  || [...WHATS_NEW.keys(), ...MAJOR].some((v) => isMajor(v) && compareVersions(v, last) > 0 && compareVersions(v, current) <= 0);
 
 /** What is new since `last` up to `current`, newest version first, at most `max` lines. */
 export function whatsNew(last, current, max = 8) {
