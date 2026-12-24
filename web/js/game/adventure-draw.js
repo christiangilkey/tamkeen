@@ -22,6 +22,7 @@ import { FLY, familyOf, fxFile } from "./advfoefx.js";
 import { feature } from "../prototype.js";
 import { iconOf } from "./advitems.js";
 import { COATS } from "./advcombo.js"; // (prototype adv_combos)
+import { calm as stillOn } from "./daylight-ui.js"; // (less movement asked for on this device)
 
 const R64 = { ink: "#2e222f", violet: "#a884f3", plum: "#6b3e75", teal: "#0eaf9b", tealHi: "#30e1b9", tealPale: "#8ff8e2", gold: "#f9c22b",
   moss: "#239063", mossHi: "#91db69", bramble: "#4c3e24", brambleHi: "#a2a947", inkPool: "#45293f", sand: "#c7dcd0", red: "#e83b3b",
@@ -636,6 +637,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   }
   function drips(x, y, size, f, now) {
     const C = COATS[f.coat], up = f.coat === "fire" || f.coat === "charge";
+    if (stillOn()) now = 300;
     for (let i = 0; i < 7; i++) {
       const k = (now / 900 + i * 0.37 + f.id * 0.13) % 1, dx = (((i * 53 + f.id * 17) % 100) / 100 - 0.5) * size * 0.6;
       const h0 = size * (0.25 + ((i * 29) % 40) / 100);
@@ -646,6 +648,7 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   function coatPatch(p, now) {
     const C = COATS[p.id];
     if (!C) return;
+    if (stillOn()) now = 0;
     ctx.fillStyle = rgba(p.id === "oil" ? R64.ink : C.colour, 0.42 * p.k);
     ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = rgba(C.hi, 0.75 * p.k); ctx.lineWidth = 1; ctx.stroke();
@@ -665,13 +668,13 @@ export function advDrawer({ ctx, want, bossFrame, foes = null, spot = false }) {
   }
   /** (prototype adv_finishers) A worn-down foe sags and sways where it stands. A stand-in: its own strip is the art chat's. */
   function slump(now, id) {
-    const sway = Math.sin(now / 420 + id);
+    const sway = stillOn() ? 0 : Math.sin(now / 420 + id);
     ctx.transform(1.08, 0, sway * 0.1, 0.8, 0, 0);
   }
   /** (prototype adv_finishers) ...and over it a small flashcard (as many as its finishing move asks, the answered ones
    * gone) above a gold bar that runs down till it gets its breath back. Stand-ins drawn by code. */
   function wornMark(x, y, f, now, w = 24) {
-    const n = Math.max(1, f.fin.need - f.fin.got), bob = Math.round(Math.sin(now / 240 + f.id) * 1.5), low = f.fin.worn < 0.3;
+    const n = Math.max(1, f.fin.need - f.fin.got), still = stillOn(), bob = still ? 0 : Math.round(Math.sin(now / 240 + f.id) * 1.5), low = f.fin.worn < 0.3 && !still;
     ctx.fillStyle = "rgba(27, 20, 32, .85)"; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 4);
     ctx.fillStyle = low && Math.floor(now / 160) % 2 ? "#ffffff" : R64.gold; ctx.fillRect(x - w / 2, y, Math.round(w * f.fin.worn), 2);
     for (let i = 0; i < n; i++) {
