@@ -1,0 +1,3 @@
+# v0.99.4 release notes (What's new).
+88778e2e	L'inverno è arrivato in Tamkeen. La neve cade sul villaggio, sulla Cala delle Lanterne, sul sentiero e sui luoghi di pesca. C'è un pupazzo di neve davanti a casa tua, e i Muffle stanno facendo a palle di neve.
+9f037270	C'è un albero di Natale nella piazza fino al 6 gennaio. Puoi disattivare tutto in Impostazioni, sotto Decorazioni invernali.

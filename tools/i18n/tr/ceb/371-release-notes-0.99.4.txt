@@ -1,0 +1,3 @@
+# v0.99.4 release notes (What's new).
+88778e2e	Miabot na ang tingtugnaw sa Tamkeen. Nagniyebe sa baryo, sa Lantern Cove, sa agianan ug sa mga pangisdaan. Adunay taong-niyebe sa gawas sa imong balay, ug nagbinatoay og bola sa niyebe ang mga Muffle.
+9f037270	Adunay Christmas tree sa plasa hangtod sa Enero 6. Mahimo nimong i-off ang tanan niini sa Settings, sa Mga dekorasyon sa tingtugnaw.

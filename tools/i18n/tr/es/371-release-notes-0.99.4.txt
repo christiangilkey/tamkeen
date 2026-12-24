@@ -1,0 +1,3 @@
+# v0.99.4 release notes (What's new).
+88778e2e	El invierno ha llegado a Tamkeen. Nieva en el pueblo, en la Cala de los Faroles, en el sendero y en los lugares de pesca. Hay un muñeco de nieve frente a tu casa, y los Muffles están en plena guerra de bolas de nieve.
+9f037270	Hay un árbol de Navidad en la plaza hasta el 6 de enero. Puedes desactivarlo todo en Ajustes, en Decoración de invierno.

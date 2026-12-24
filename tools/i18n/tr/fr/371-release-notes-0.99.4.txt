@@ -1,0 +1,3 @@
+# v0.99.4 release notes (What's new).
+88778e2e	L'hiver est arrivé dans Tamkeen. La neige tombe sur le village, l'Anse aux Lanternes, le sentier et les coins de pêche. Il y a un bonhomme de neige devant chez vous, et les Muffles font une bataille de boules de neige.
+9f037270	Il y a un sapin de Noël sur la place jusqu'au 6 janvier. Vous pouvez tout désactiver dans Réglages, sous Décorations d'hiver.
