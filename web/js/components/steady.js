@@ -181,8 +181,9 @@ const SIZES = new Map();
  * (the row is drawn again; the app's language arrives after the page is drawn) or a font comes in. `texts()` gives the
  * names' elements. A row whose names and width were fitted before (the same tools on the next card) takes the size
  * found then without measuring anything, so drawing a card costs no extra layout; a width that turns out different,
- * or a word that spills, is measured after all, in the same frame. Returns a function that lets everything go (it
- * also lets go by itself once the row has left the page and a font comes in).
+ * or a word that spills, is measured after all, in the same frame. Returns a function that lets everything go. A row
+ * taken off the page with nobody calling it (a screen drawn again) is let go of by itself: it stops waiting for fonts
+ * as it leaves, which was all that held it, and waits again if it comes back.
  */
 export function keepWordsWhole(row, texts, opts) {
   if (!row) return () => {};
@@ -209,6 +210,8 @@ export function keepWordsWhole(row, texts, opts) {
     trusted = width < 0 ? known : null;
   };
   const sized = typeof ResizeObserver === "function" ? new ResizeObserver(() => {  // (after layout: reading here costs nothing)
+    if (!row.isConnected) { width = -1; listen(false); return; }  // (off the page: nothing of ours holds it any more)
+    listen(true);
     const now = laidWidth(row);
     if (Math.abs(now - width) <= 0.05) return;
     const known = trusted;
@@ -220,8 +223,14 @@ export function keepWordsWhole(row, texts, opts) {
   const watch = typeof MutationObserver === "function" ? new MutationObserver(named) : null;
   if (watch) watch.observe(row, { childList: true, subtree: true, characterData: true });
   const fonts = typeof document !== "undefined" && document.fonts && typeof document.fonts.addEventListener === "function" ? document.fonts : null;
+  let listening = false;
+  const listen = (on) => {
+    if (!fonts || on === listening) return;
+    listening = on;
+    if (on) fonts.addEventListener("loadingdone", font); else fonts.removeEventListener("loadingdone", font);
+  };
   const stop = () => {
-    if (fonts) fonts.removeEventListener("loadingdone", font);
+    listen(false);
     if (sized) sized.disconnect();
     if (watch) watch.disconnect();
   };
@@ -230,7 +239,7 @@ export function keepWordsWhole(row, texts, opts) {
     SIZES.clear();  // (the letters changed width: nothing remembered holds)
     fit();
   }
-  if (fonts) fonts.addEventListener("loadingdone", font);
+  listen(true);
   named();
   return stop;
 }

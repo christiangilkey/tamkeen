@@ -266,6 +266,33 @@ test("a row that has left the page lets go when a font comes in, even if nobody 
   });
 });
 
+test("a row taken off the page stops waiting for fonts at once (nothing holds a screen drawn again), and waits again when it is back", () => {
+  withPage((seen) => {
+    const { row, texts, state, fit } = standIn({ needs: [40, 44, 57, 30, 38], tile: 61.6, kind: "drawn again" });
+    keepWordsWhole(row, () => texts);
+    const w = seen.watchers[0];
+    w.resize();
+    assert.equal(seen.fontListeners.size, 1, "on the page: it waits for fonts");
+    const size = fit();
+    assert.ok(size, "and is fitted");
+
+    row.isConnected = false;  // (the creature's screen is drawn again: this row is thrown away, and nobody says so)
+    state.width = 0;
+    const n = state.measured;
+    w.resize();
+    assert.equal(seen.fontListeners.size, 0, "the one thing that held the row is let go");
+    assert.equal(state.measured, n, "and nothing is measured for a row nobody sees");
+    assert.ok(!w.resizeOff && !w.changeOff, "its own watchers stay: they hold nothing, and it may come back");
+
+    row.isConnected = true;   // (put back on the page as it was)
+    state.width = 340;
+    w.resize();
+    assert.equal(seen.fontListeners.size, 1, "back on the page: waiting for fonts again");
+    assert.ok(state.measured > n, "and fitted again, in case a font came while it was away");
+    assert.equal(fit(), size);
+  });
+});
+
 test("the stylesheet: no break and no hyphen inside a word in any tile, the size from the fit, Korean at its spaces", () => {
   const css = read("web/css/app.css");
   assert.match(css, /\.vi-tool \{[^}]*font-size: var\(--fit-size, var\(--fs-12\)\);/, "the fitted size, or the scale's 12 when everything fits");
@@ -277,6 +304,18 @@ test("the stylesheet: no break and no hyphen inside a word in any tile, the size
     assert.ok(css.includes(`${row} { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s-8); }`), `${row}: the tiles keep their equal size`);
   }
   assert.match(read("web/css/review.css"), /\.rv \.vi-tool \{[^}]*font-size: var\(--fit-size, 13px\);/, "the reviewer's own larger tiles take the fitted size too");
+  // The tiles' inner padding stays on the spacing scale (DESIGN.md 5: 4 is its smallest step; no 2px to make room).
+  assert.match(css, /\.vi-tool \{[^}]*padding: var\(--s-8\) var\(--s-4\);/);
+});
+
+test("a creature's look names (\"Raidgeschmiedet\", \"Holographique\") get smaller with their row instead of breaking inside the word", () => {
+  const css = read("web/css/app.css");
+  assert.ok(css.includes(".cr-look-name { max-width: 100%; padding: 0 var(--s-4); overflow-wrap: normal; -webkit-hyphens: manual; hyphens: manual; text-align: center; font-size: var(--fit-size, var(--fs-12));"));
+  assert.ok(css.includes('.cr-look-name[data-fit="cut"] { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }'), "the same last resort as the tiles");
+  assert.ok(css.includes(".cr-looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--s-8); }"), "the pictures' tiles keep their size");
+  const creatures = read("web/js/game/creatures.js");
+  assert.match(creatures, /import \{ keepWordsWhole \} from "\.\.\/components\/steady\.js";/);
+  assert.ok(creatures.includes('for (const row of [looks, colours]) keepWordsWhole(row, () => [...row.querySelectorAll(".cr-look-name")]);'), "both rows: the looks and the colourings");
 });
 
 test("every row of these tiles is fitted, for everyone, with no prototype switch, and the phone app gets the helper", () => {
