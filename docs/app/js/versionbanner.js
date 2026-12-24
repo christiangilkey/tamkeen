@@ -5,12 +5,13 @@
 //   - collapsed, it is one line, and a tap anywhere on it opens the full notes (web/js/whatsnew.js); it never closes;
 //   - the close × shows only once it is open;
 //   - it goes away only by that ×, or Escape on a computer once it is open. Nothing closes it by itself.
-// Not on the very first run (nothing was updated), nor for test builds ("0.0.0…", "…-dev").
+// Not on the very first run (nothing was updated), nor for test builds ("0.0.0…", "…-dev"), nor for a small release:
+// only major ones are announced (the owner, 2026-12-24; whatsnew.js isMajor).
 
 import { h } from "./app.js";
 import { icon } from "./icons.js";
 import { t } from "./i18n.js";
-import { whatsNew } from "./whatsnew.js";
+import { majorSince, whatsNew } from "./whatsnew.js";
 
 const KEY = "tamkeenWebVersion"; // (the web app's name for it, kept so nobody sees the notice twice)
 
@@ -22,7 +23,7 @@ export function versionBanner(version, { store = globalThis.localStorage } = {})
     last = store.getItem(KEY);
     store.setItem(KEY, version);
   } catch { return null; } // storage off: no way to tell what is new
-  if (!last || last === version) return null;
+  if (!last || last === version || !majorSince(last, version)) return null;
   return showVersionBanner(version, whatsNew(last, version));
 }
 

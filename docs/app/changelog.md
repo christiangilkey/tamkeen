@@ -14,6 +14,10 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.99.6 — 2026-12-24
+
+- **New:** The voice call screen now shows you how to get a Gemini key.
+
 ## v0.99.5 — 2026-12-23
 
 - **New:** More snow: it now lies on the fences, the village well, the lighthouse and the house on stilts.

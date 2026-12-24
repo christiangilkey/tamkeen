@@ -28,7 +28,7 @@ import { createYouTubeMedia } from "../ytmedia.js";
 import { transcriptLines } from "../ytpaste.js";
 import { langInfo, studyLanguage } from "../languages.js";
 import { cleanKey } from "../definer.js";
-import { showKeyHelp } from "./keyhelp.js";
+import { showKeyHelpOver } from "./keyhelp.js";
 
 /** "1:02:03" for 3723 seconds. */
 const clock = (s) => {
@@ -70,26 +70,9 @@ export function offerGeminiCaptions(video, { hasKey, make, goTo = (href) => { lo
     const tooLong = Number(video.duration) > MAX_SECONDS;
     const keyBox = offersKeyBox({ web, hasKey, seconds: video.duration });
 
-    /** "How to get a key" over this popup: the steps sit on top of it (.over-fix), and closing them (✕, Esc, a tap
-     *  beside them, the phone's Back) leaves the popup as it was, a key half typed still in its box. Back in the web
-     *  app is the browser's: an entry of ours, same address, sits on top while the steps are open, and Back takes it. */
-    function keyHelpOnTop() {
-      const MARK = "tamkeenKeyHelp";
-      let popped = false;
-      const onPop = () => { popped = true; help.close(); };
-      const help = showKeyHelp("gemini", { used: "make captions and explain words for you",
-        paste: ["Paste it into Tamkeen", "Come back to this video, paste the key into the box under <b>Or use your own Gemini key</b>, and press <b>Save and make captions</b>."] });
-      help.el.classList.add("over-fix");
-      const done = new MutationObserver(() => {
-        if (help.el.isConnected) return;
-        done.disconnect();
-        window.removeEventListener("popstate", onPop);
-        if (!popped && history.state && history.state[MARK]) history.back();
-      });
-      done.observe(help.el.parentNode, { childList: true });
-      try { history.pushState({ [MARK]: true }, ""); window.addEventListener("popstate", onPop); } catch { /* (no history: ✕ and Esc still work) */ }
-      return help;
-    }
+    /** "How to get a key" over this popup (keyhelp.js). */
+    const keyHelpOnTop = () => showKeyHelpOver("gemini", { used: "make captions and explain words for you",
+      paste: ["Paste it into Tamkeen", "Come back to this video, paste the key into the box under <b>Or use your own Gemini key</b>, and press <b>Save and make captions</b>."] });
 
     /** Prototype yt_gemini_key_web: a box for the learner's own Gemini key, "How to get a key" beside it. Saved, the key
      *  is kept like Settings keeps it (aisetup.js) and Gemini makes the captions at once. `buttons`: the screen's own
