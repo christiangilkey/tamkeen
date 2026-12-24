@@ -149,3 +149,15 @@ test("the battle screen draws it: a rig of its own, its eyes when dark, its gold
   assert.equal(RIG.eyesOnly({ id: f.id, show: { rig: "alicanto", eyes: { x: 5, y: 5 } } }), true);
   assert.ok(calls.some(([k]) => k === "fillRect"));
 });
+
+test("each of its attacks draws a landing of its own, and never the old dusk burst", async () => {
+  const D = await import("../../web/js/game/advboss-draw.js"), { drawsOwn } = await import("../../web/js/game/advfoefx.js");
+  for (const m of MINI_MOVES) {
+    assert.ok(drawsOwn(m.id));
+    let n = 0; const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : (...a) => { if (k === "fillRect") { n++; assert.ok(a.every(Number.isFinite), m.id); } }), set: (o, k, v) => { o[k] = v; return true; } });
+    const z = { id: 1, move: m.id, kind: m.zone.kind, x: 50, y: 50, dx: 1, dy: 0, len: 130, r: 40, half: 1, warn: 1, t: 1.2, landed: true };
+    D.rigDrawer({ ctx, want: () => null }).fx({ zones: [z] }, 1000);
+    assert.ok(n > 5, m.id);
+  }
+  assert.ok(!drawsOwn("ink_nip") && !drawsOwn(null));
+});

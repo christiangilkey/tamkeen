@@ -28,7 +28,7 @@ export const ALICANTO = {
 const HIT = 460; // (advfoes.js ROLE_HIT)
 export const MINI_FOES = {
   alicanto: { name: NAMES_MINI.alicanto, family: "local", area: "wells", element: "gale", size: 64, hp: Math.round(((ALICANTO.hits - 0.45) * HIT) / 17), atk: 21, def: 17, spd: 30, speed: 0.92,
-    role: "alicanto", reach: 150, keep: 0, every: 2.1, letters: 26, moves: ["alicanto_dash", "alicanto_beat", "alicanto_spit"], tick: "alicanto", hurt: "alicanto", beaten: "alicanto", tall: 0,
+    role: "alicanto", reach: 150, keep: 0, every: 2.1, letters: 26, moves: ["alicanto_dash", "alicanto_beat", "alicanto_spit"], tick: "alicanto", hurt: "alicanto", beaten: "alicanto", tall: 72,
     band: "medium", hits: ALICANTO.hits, fresh: true, mini: true, rig: "alicanto", traits: {}, left: null, ground: null, tier: 1, look: { fill: "#f79617", hi: "#fbff86" } },
 };
 /** What each is, for the world builder (the contracts' shape). Only built ones are here. */

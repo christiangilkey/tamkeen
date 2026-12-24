@@ -28,7 +28,7 @@ import { NIGHT_DARK, darkAt, hourOf, nightShare, rainyOn } from "./daylight.js";
 import { FRAME_MIN_MS, arenaLights, battleSky, frameWatch, lightingLevel, stepDown, upLevel } from "./lighting.js";
 import { finish as lightFinish, halos, lightMap } from "./lighting-ui.js";
 import { airDrawer } from "./advair-draw.js";
-import { FX_PLAY as FOE_FX_PLAY, familyOf, fxFile, fxSpots } from "./advfoefx.js";
+import { FX_PLAY as FOE_FX_PLAY, drawsOwn, familyOf, fxFile, fxSpots } from "./advfoefx.js";
 import { motionDrawer } from "./motiondraw.js";
 import { AIM_S, AIM_WAIT_MAX, COMBO, HOLD_S, IDK, answer, axeAngle, battleResult, crackAt, fire, input, newLiveBattle, spendHint, spikeFrame, step, usePotion, view } from "./livebattle.js";
 import { leaderById } from "./gyms.js";
@@ -2566,7 +2566,7 @@ export function runLiveBattle(setup, vocab) {
           const foeLand = land ? null : foeArt(ev.move, "land"); // an Adventure foe's own burst, spread over its shape (advfoefx.js)
           if (land) effects.push({ ...land, kind: "bossland", x, y, t: 0 });
           else if (foeLand) { const z = (v.zones || []).find((o) => o.id === ev.id) || { kind: "circle", x, y, r: 0 }; for (const sp of fxSpots(z)) effects.push({ ...foeLand, kind: "foeland", x: sp.x, y: sp.y, t: -sp.delay }); }
-          else if (!m.pattern) play("burst", m.element || "dusk", x, y);
+          else if (!m.pattern && !drawsOwn(ev.move)) play("burst", m.element || "dusk", x, y); // (a foe built from parts draws its own, advboss-draw.js)
           shake = Math.max(shake, m.pattern ? 0.16 : 0.12);
           break;
         }

@@ -19,7 +19,7 @@ const RIGS = {
   witness: { def: WITNESS, pic: partPicture, small: false },
   golem: { def: GOLEM_RIG, pic: golemPicture, small: true },
   chip: { def: CHIP_RIG, pic: golemPicture, small: true },
-  alicanto: { def: ALICANTO_RIG, pic: alicantoPicture, small: true, glows: true }, // (`glows`: it throws light, never a shadow)
+  alicanto: { def: ALICANTO_RIG, pic: alicantoPicture, small: true, glows: true, tall: 74 }, // (`glows`: it throws light, never a shadow)
 };
 export const hasRig = (f) => !!(f && f.show && RIGS[f.show.rig]);
 const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)}, ${parseInt(hex.slice(3, 5), 16)}, ${parseInt(hex.slice(5, 7), 16)}, ${a})`;
@@ -134,7 +134,7 @@ export function rigDrawer({ ctx, want }) {
     ctx.restore();
     if (fly) { shade(fly.x, fly.y, 8, 3); blit(armOnGround(), fly.x, fly.y - fly.z); }
     if (S.roll) { shade(S.roll.x, S.roll.y + 4, 9, 3); const i = S.roll.still ? 0 : S.roll.turn; if (!piece("disc", i, 32, 32, 16, 16, S.roll.x, S.roll.y - 5)) blit(disc(i), S.roll.x, S.roll.y - 5); }
-    return Math.round(top) + (f.hop || 0);
+    return Math.max(Math.round(top), R.tall || 0) + (f.hop || 0);
   }
 
   /** The Alicanto with its light out: two pale eyes going round you, nothing else. */
@@ -163,6 +163,22 @@ export function rigDrawer({ ctx, want }) {
   };
   const thing = (t) => (t.kind === "stone" && t.look === "limb" ? THINGS.limb : THINGS[t.kind] || null);
 
+  const GOLD = ["#fbff86", "#f9c22b", "#f79617", "#cd683d"], spark = (x, y, k, s = 2) => { ctx.fillStyle = GOLD[Math.min(3, Math.floor(k * 4))]; ctx.fillRect(Math.round(x), Math.round(y), s, s); };
+  /** The Alicanto's attacks (stand-ins): gold torn off along its run; two bent gusts full of grit; hot ore that comes
+   * down whole and breaks into beads. */
+  function alicantoFx(z, calm) {
+    const k = clamp01((z.t - z.warn) / 0.5);
+    if (z.move === "alicanto_spit") {
+      const left = z.warn - z.t;
+      if (left > 0 && left < 0.4) { const u = left / 0.4, y = z.y - 3 - u ** 1.4 * 130; ctx.fillStyle = "#6e2727"; ctx.fillRect(Math.round(z.x) - 5, Math.round(y) - 6, 10, 10); ctx.fillStyle = "#f79617"; ctx.fillRect(Math.round(z.x) - 4, Math.round(y) - 5, 8, 8); ctx.fillStyle = "#fbff86"; ctx.fillRect(Math.round(z.x) - 3, Math.round(y) - 4, 3, 3); if (!calm) for (let i = 1; i < 4; i++) spark(z.x - 1 + (i % 2) * 2, y - 8 - i * 6, i / 4); }
+      else if (left <= 0 && k < 1) for (let i = 0; i < 12; i++) { const a = i * 0.524 + z.id, r = z.r * (0.25 + 0.95 * k) * (i % 2 ? 1 : 0.65); spark(z.x + Math.cos(a) * r, z.y + Math.sin(a) * r * 0.6 - Math.sin(Math.PI * k) * (i % 3 ? 9 : 15), k, k > 0.6 ? 1 : 2); }
+      return;
+    }
+    if (!z.landed || k >= 1 || calm) return;
+    if (z.move === "alicanto_dash") for (let i = 0; i < 22; i++) { const u = i / 21, late = clamp01(k * 1.6 - u * 0.5), side = ((i * 37) % 13) - 6, d = u * z.len; if (late > 0 && late < 1) spark(z.x + z.dx * d - z.dy * side * (1 + late), z.y + z.dy * d + z.dx * side * (1 + late) - Math.sin(Math.PI * late) * 10, late, i % 3 ? 1 : 2); }
+    else for (const arm of [0.55, 0.8, 1]) { const a0 = Math.atan2(z.dy, z.dx), r = z.r * arm * (0.5 + 0.6 * k); ctx.globalAlpha = (1 - k) * 0.9; for (let i = -9; i <= 9; i++) { const a = a0 + (i / 9) * z.half * 0.9, bend = r - Math.abs(i) * 0.9; ctx.fillStyle = Math.abs(i) < 5 ? "#ffffff" : "#c7dcd0"; if ((i + 9) % 5 !== 4) ctx.fillRect(Math.round(z.x + Math.cos(a) * bend), Math.round(z.y + Math.sin(a) * bend - 6), 2, 1); else spark(z.x + Math.cos(a) * bend, z.y + Math.sin(a) * bend - 9, k, 1); } ctx.globalAlpha = 1; }
+  }
+
   /** The marks their attacks leave and what falls, over the ground and the danger shapes. */
   let falling = null;
   function fx(v, now) {
@@ -174,7 +190,7 @@ export function rigDrawer({ ctx, want }) {
         if (left > 0 && left < 0.34) { const y = z.y + 6 - Math.round((left / 0.34) ** 1.4 * 150); if (!piece("falling_block", left > 0.17 ? 0 : 1, 32, 48, 16, 40, z.x, y)) blit(falling, z.x, y); }
         else if (left <= 0 && !piece("falling_block", 2 + Math.min(3, Math.floor((-left / 0.45) * 4)), 32, 48, 16, 40, z.x, z.y + 6)) { const k = clamp01(-left / 0.45); ctx.globalAlpha = 1 - k; for (let i = 0; i < 7; i++) { const a = i * 0.9 + z.id, r = 4 + k * 20 * (0.6 + (i % 3) * 0.25), s = 5 - Math.floor(k * 3); ctx.fillStyle = LINE; ctx.fillRect(Math.round(z.x + Math.cos(a) * r) - 1, Math.round(z.y + Math.sin(a) * r * 0.6 - Math.sin(Math.PI * k) * 12) - 1, s + 2, s + 1); ctx.fillStyle = ROCK[2 + (i % 3)]; ctx.fillRect(Math.round(z.x + Math.cos(a) * r), Math.round(z.y + Math.sin(a) * r * 0.6 - Math.sin(Math.PI * k) * 12), s, s - 1); } ctx.globalAlpha = 1; }
       }
-      if ((z.move === "witness_crack" || z.move === "witness_stamp" || z.move === "golem_drop" || z.move === "golem_fist") && z.landed) { // the ground splits
+      if ((z.move === "witness_crack" || z.move === "witness_stamp" || z.move === "golem_drop" || z.move === "golem_fist" || z.move === "golem_throw" || z.move === "chip_hop") && z.landed) { // the ground splits
         const k = clamp01((z.t - z.warn) / 0.5); ctx.globalAlpha = 1 - k; ctx.fillStyle = LINE;
         const n = z.move === "witness_crack" ? 4 : 7;
         for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + z.id; let x = z.x, y = z.y; for (let s = 0; s < z.r; s += 3) { const w = a + Math.sin(s * 0.7 + i) * 0.7; x += Math.cos(w) * 3; y += Math.sin(w) * 2.1; ctx.fillRect(Math.round(x), Math.round(y), s < z.r * 0.4 ? 3 : 2, 1); } }
@@ -186,6 +202,7 @@ export function rigDrawer({ ctx, want }) {
         ctx.globalAlpha = 1;
       }
     }
+    for (const z of v.zones || []) if (/^alicanto_/.test(z.move || "") && !z.waiting) alicantoFx(z, calm); // (its own three)
     dust = dust.filter((d) => now - d.at < 420);
     for (const d of dust) { const k = (now - d.at) / 420; ctx.fillStyle = k < 0.5 ? ROCK[5] : ROCK[4]; const s = d.big && k < 0.6 ? 2 : 1; ctx.fillRect(Math.round(d.x), Math.round(d.y - k * d.up), s, s); }
   }

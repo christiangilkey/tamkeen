@@ -73,6 +73,8 @@ const OF = {};
 for (const [fam, f] of Object.entries(FAMILIES)) for (const m of f.moves) OF[m] = fam;
 /** A move's family, or null (a creature's move, or one not sorted yet). */
 export const familyOf = (move) => OF[move] || null;
+/** Moves whose landing is drawn by advboss-draw.js itself (the parts-built foes): never the old dusk burst on top. */
+export const drawsOwn = (move) => /^(witness|golem|chip|alicanto)_/.test(move || "");
 /** A family strip's file (part: "land", "hit" or "fly"). */
 export const fxFile = (family, part) => `adventure/foefx/${family}_${part}.png`;
 /** How each part plays (the screen's FX_INFO rows): ms per frame and the anchor, a share of the frame's size. */
