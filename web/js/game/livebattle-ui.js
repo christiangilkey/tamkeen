@@ -16,6 +16,8 @@ import { BOSS_FX, BOSS_LOOK, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, STON
 import { MOODS, TRICK_TEXT, lookColours, raidSheets } from "./raidvariants.js";
 import { gapArrows, gapHalf, ringPath, waveAlpha } from "./ringshape.js";
 import { WAVE_S } from "./crowdbattle.js";
+import { raidFxDrawer } from "./raidfx-draw.js";
+import { elementOfVersion } from "./raidelements.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
@@ -148,6 +150,7 @@ const wordLoops = (() => {
 const SHIELD_RGB = { stones: ["122, 90, 166", "rgba(216, 200, 240, .75)"], lanterns: ["234, 79, 54", "rgba(249, 194, 43, .8)"],
   bottle: ["11, 138, 143", "rgba(143, 248, 226, .8)"], copies: ["35, 144, 99", "rgba(205, 223, 108, .75)"], halves: ["98, 85, 101", "rgba(199, 220, 208, .75)"] };
 const FOE_FX = feature("adv_foe_fx"); // each Adventure foe attack's own effect, not the dusk burst (advfoefx.js)
+const RAID_FX = feature("raid_fx"); // each raid boss attack its own animation, in the boss's element (raidfx.js)
 const VARIETY = feature("move_variety"); // the more kinds of attack, and areas shown by their art (a prototype)
 const MOTION = feature("battle_motion"); // a creature's body moves as it attacks: flips, jumps, spins, rolls (attackmotion.js)
 const NEWMOVES = feature("battle_moves_new"); // six attacks that travel a path of their own (pathmoves.js): how their bodies are held
@@ -733,7 +736,12 @@ export function runLiveBattle(setup, vocab) {
 
   // ----- drawing a frame -----
   let v = viewNow();
+  // (a raid's attacks, prototype "raid_fx": never Adventure's, whose foes have their own)
+  const raidElement = () => (v && v.raid ? elementOfVersion(v.raid.boss, v.raid.look) : "dusk");
+  const RFX = RAID && !ADV && RAID_FX ? raidFxDrawer({ ctx, calm, version: () => (v && v.raid ? `${v.raid.boss}/${v.raid.look}` : ""), element: raidElement }) : null;
+  let fxAt = 0;
   function draw(now, dt) {
+    if (RFX) { RFX.update(v, dt, now - fxAt); fxAt = now; }
     if (groundDirty) paintGround(now);
     ctx.setTransform(RES(), 0, 0, RES(), 0, 0);
     if (shake > 0 && calm()) shake = 0; // (less movement asked for on this device: none)
@@ -781,6 +789,7 @@ export function runLiveBattle(setup, vocab) {
     else if (LIGHT[map.light]) { ctx.fillStyle = LIGHT[map.light]; ctx.fillRect(ox, oy, viewport.w, viewport.h); }
     if (RAID && v.raid && v.raid.mood === "shrouded") { shroud(); if (!litNow) drawZones(now); } // (its warnings stay seen in the dark)
     if (litNow) drawMarks(now);
+    if (RFX) { const view = zoneView(); RFX.over(view, (v.zones || []).some((z) => !z.landed && !z.waiting)); drawRims(view); }
     if (RAID) drawArrow(now); // (in the world, before the effects end on the screen's own grid)
     drawEffects(now, dt);
     if (RAID) paintFog();
@@ -1244,14 +1253,14 @@ export function runLiveBattle(setup, vocab) {
   /** The boss's picture now: its own animations when drawn (game-art/boss/<id>/<anim>.png, frames side by side), else
    * the older single pictures (<id>_idle.png, two frames; _hurt; _down). A raid's comes in its version only (the owner,
    * 2026-12-19: "I never want to see like a normal boss"): null until that is in, and a plain dark shape stands there. */
-  function bossFrame(bv, now) {
+  function bossFrame(bv, now, pose = null) { // (pose: raid_fx, how it holds itself round its attack's landing)
     const id = bv.id;
-    const anim = bv.fainted || (bv.act && bv.act.kind === "faint") ? "faint" : bv.hurt ? "hit" : bv.act && bv.act.kind === "attack" ? "attack" : "idle";
+    const anim = bv.fainted || (bv.act && bv.act.kind === "faint") ? "faint" : pose ? "attack" : bv.hurt ? "hit" : bv.act && bv.act.kind === "attack" ? "attack" : "idle";
     const dir = RAID && !ADV ? `boss/${id}/${v.raid && v.raid.look}` : `boss/${id}`;
     const own = RAID && !ADV && !raidSheets(id, v.raid && v.raid.look).length ? null : want(`${dir}/${anim}.png`) || (RAID && !ADV && want(`${dir}/idle.png`));
     if (own) {
       const n = Math.max(1, Math.round(own.width / own.height));
-      const i = anim === "idle" ? Math.floor(now / 180) % n : Math.min(n - 1, Math.floor((bv.act ? bv.act.t : anim === "faint" ? 1 : 0.5) * n)); // (down: its last faint frame)
+      const i = pose && (anim === "attack" || anim === "idle") ? Math.min(n - 1, pose.frame) : anim === "idle" ? Math.floor(now / 180) % n : Math.min(n - 1, Math.floor((bv.act ? bv.act.t : anim === "faint" ? 1 : 0.5) * n)); // (down: its last faint frame)
       return { img: own, sx: i * own.height, size: own.height };
     }
     if (RAID && !ADV) return null;
@@ -1262,7 +1271,8 @@ export function runLiveBattle(setup, vocab) {
   }
   function drawBoss(now) {
     const bv = v.foe;
-    const fr = bossFrame(bv, now);
+    const pose = RFX && !bv.fainted && !bv.stunned ? RFX.pose(bv) : null;
+    const fr = bossFrame(bv, now, pose);
     const x = Math.round(bv.x), y = Math.round(bv.y);
     // its shadow, and a red glow under it in a rage
     ctx.fillStyle = bv.rage ? `rgba(229, 72, 77, ${0.25 + 0.1 * Math.sin(now / 120)})` : "rgba(20, 10, 38, .43)";
@@ -1293,6 +1303,7 @@ export function runLiveBattle(setup, vocab) {
     const bob = bv.fainted ? 0 : Math.round(Math.sin(now / 420) * 1.5);
     ctx.save();
     ctx.translate(x, y - lunge + bob);
+    if (pose) { ctx.translate(pose.dx, pose.dy); ctx.scale(pose.sx, pose.sy); }
     if (bv.face > 0) ctx.scale(-1, 1); // (the pictures face left)
     if (bv.fainted && !(bv.act && bv.act.kind === "faint")) ctx.globalAlpha = 0.6;
     ctx.drawImage(fr.img, fr.sx, 0, fr.size, fr.size, -Math.round(fr.size / 2), -fr.size + 6, fr.size, fr.size);
@@ -1582,8 +1593,10 @@ export function runLiveBattle(setup, vocab) {
   /** The boss's danger zones (decision 84 A): each move in its boss's own colours (raid.js lookOf), its marks tiled
    * over the shape once they are drawn (BOSS_FX), and a thin red edge kept so danger still reads; a flash of its
    * bright colour as it lands. A pattern's second step waits (t below 0) until the first lands. */
+  const zoneView = () => ({ x0: drawn.x - 16, y0: drawn.y - 16, x1: drawn.x + viewport.w + 16, y1: drawn.y + viewport.h + 16 });
   function drawZones(now) {
-    const view = { x0: drawn.x - 16, y0: drawn.y - 16, x1: drawn.x + viewport.w + 16, y1: drawn.y + viewport.h + 16 };
+    const view = zoneView();
+    if (RFX) RFX.ground(view);
     for (const z of v.zones || []) {
       if (z.waiting) continue;
       const warn = !z.landed;
@@ -1591,7 +1604,8 @@ export function runLiveBattle(setup, vocab) {
       const since = z.t - z.warn;
       // (stronger since the owner's phone shots, 2026-12-07: the old 0.3 tint was lost on the busy forest floor)
       const stay = z.stay || 0; // (one that stays burns on bright, then fades: raid_variants)
-      const a = warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : z.kind === "ring" || z.kind === "sweep" ? waveAlpha(since, WAVE_S) : since < stay ? 0.55 + 0.1 * Math.sin(now / 90) : Math.max(0, 0.7 - (since - stay) * 1.2);
+      if (RFX && !warn && z.kind === "chain") continue; // (its bolts: raidfx.js)
+      const a = RFX && !warn && z.kind !== "ring" && z.kind !== "sweep" ? RFX.glow(z) : warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : z.kind === "ring" || z.kind === "sweep" ? waveAlpha(since, WAVE_S) : since < stay ? 0.55 + 0.1 * Math.sin(now / 90) : Math.max(0, 0.7 - (since - stay) * 1.2);
       if (a <= 0.01) continue;
       if (z.kind === "chain") { drawChain(z, warn, a, look, now); continue; }
       const k = warn ? 0 : Math.max(0, Math.min(1, since / 0.8)); // a ring's or sweep's wave, as it runs
@@ -1599,7 +1613,7 @@ export function runLiveBattle(setup, vocab) {
       if (z.kind === "ring" && !warn) { // the wave itself: a band of its colour rolling out, red-edged
         const r = z.r0 + (z.r1 - z.r0) * k, gap = gapHalf(z.gap, r);
         ctx.lineCap = "butt";
-        for (const [w, col] of [[8, rgba("#e5484d", Math.min(1, a * 2))], [6, rgba(look.hi, Math.min(1, a * 2))]]) {
+        for (const [w, col] of [[RFX ? 4 : 8, rgba("#e5484d", Math.min(1, a * 2))], [RFX ? 2 : 6, rgba(look.hi, Math.min(1, a * 2))]]) { // (with raid_fx a thin line where it is, its pieces rising along it)
           ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(z.x, z.y, r, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.stroke();
         }
         ctx.restore();
@@ -1610,8 +1624,9 @@ export function runLiveBattle(setup, vocab) {
       if (warn) { ctx.fillStyle = `rgba(46, 34, 47, ${0.3 * Math.min(1, a * 1.6)})`; ctx.fill("nonzero"); } // a dark wash first: the colour stands out on any ground
       ctx.fillStyle = rgba(warn ? look.fill : look.hi, a);
       ctx.fill("nonzero"); // (crossing parts join: every part is drawn the same way round, holes the other way)
-      const marks = warn ? bossArt(z.move, "mark") : null;
-      if (warn) { bossArt(z.move, "land"); bossArt(z.move, "hit"); foeArt(z.move, "land"); foeArt(z.move, "hit"); } // fetched while it warns, so the first strike isn't missed
+      if (warn && RFX) RFX.hints(z, view); // (the ground stirs, in the boss's element)
+      const marks = warn && !RFX ? bossArt(z.move, "mark") : null;
+      if (warn && !RFX) { bossArt(z.move, "land"); bossArt(z.move, "hit"); foeArt(z.move, "land"); foeArt(z.move, "hit"); } // fetched while it warns, so the first strike isn't missed
       if (marks) { // the move's own marks, on a grid fixed to the ground so they don't swim, inside the shape only
         ctx.save();
         ctx.clip("nonzero");
@@ -1652,6 +1667,18 @@ export function runLiveBattle(setup, vocab) {
         const lab = pixelNumber(String(z.n), "#ffffff");
         if (lab) { ctx.fillStyle = "rgba(46, 34, 47, 0.75)"; ctx.fillRect(Math.round(z.x - lab.width / 2) - 2, Math.round(z.y) - 7, lab.width + 4, 14); ctx.drawImage(lab, Math.round(z.x - lab.width / 2), Math.round(z.y) - 5); }
       }
+      ctx.restore();
+    }
+  }
+  /** The outlines of what is about to land, drawn once more over everything an attack has just thrown up, so a warning
+   * is never hidden (raid_fx). */
+  function drawRims(view) {
+    for (const z of v.zones || []) {
+      if (z.landed || z.waiting || z.kind === "chain") continue;
+      const look = z.look || raidLook(z.move) || lookOf(z.move);
+      ctx.save(); ctx.beginPath(); zonePath(z, true, 0, view);
+      ctx.lineWidth = 3; ctx.strokeStyle = rgba(look.hi, 0.75); ctx.stroke();
+      ctx.lineWidth = 1; ctx.strokeStyle = "rgba(229, 72, 77, 0.95)"; ctx.stroke();
       ctx.restore();
     }
   }
@@ -2463,11 +2490,11 @@ export function runLiveBattle(setup, vocab) {
         case "shield-break": banner(t("The shield breaks: {0} is stunned!", bossName() || t("the boss")), 2200); play("power", null, x, y - 40); sfx("lucky"); shake = 0.2; break;
         case "hit": {
           if (ev.shielded) { play("guard", null, x, y - BODY_UP, { range: [4, 5] }); float(t(trickText().guard), x, y - 60, "weak"); break; }
-          const own = isBossMove(ev.move) ? bossArt(ev.move, "hit") : null; // a boss move's own hit (decision 84 A)
+          const own = isBossMove(ev.move) && !RFX ? bossArt(ev.move, "hit") : null; // a boss move's own hit (decision 84 A)
           const foeHit = !own && ev.target === "me" ? foeArt(ev.move, "hit") : null; // an Adventure foe's own hit (advfoefx.js)
           if (own) effects.push({ ...own, kind: "bosshit", x, y: y - BODY_UP, t: 0 });
           else if (foeHit) effects.push({ ...foeHit, kind: "foehit", x, y: y - BODY_UP, t: 0 });
-          else play("impact", ev.element, x, y - BODY_UP);
+          else play("impact", RFX && ev.target === "me" && isBossMove(ev.move) ? raidElement() : ev.element, x, y - BODY_UP);
           numbers.push({ text: `-${ev.dmg}`, x, y: y - 44, t: 0, color: ev.mult > 1 ? "#ffd54a" : ev.mult < 1 ? "#a9b8d6" : "#ffffff" });
           if (ev.guarded) play("guard", null, x, y - BODY_UP, { range: [4, 5] }); // the bubble breaks
           if (ev.half) float(ev.target === "me" ? t("Dodged: half damage") : t("Half damage"), x, y - 72, "weak");
@@ -2567,6 +2594,7 @@ export function runLiveBattle(setup, vocab) {
         case "boss-hop": play("power", null, ev.x0, ev.y0 - 30); play("power", null, x, y - 30); sfx("surprise"); break; // (a Restless boss: raid_variants)
         case "boss-move": sfx("surprise"); break; // (no banner: the boss's moves go unnamed; its red marks are the warning)
         case "zone": { // where a boss move lands: its own art once drawn; a pattern's flash is its landing (drawZones)
+          if (RFX) { shake = Math.max(shake, 0.14); break; } // (the attack's own landing: raidfx.js)
           const m = bossMove(ev.move) || {}, land = bossArt(ev.move, "land");
           const foeLand = land ? null : foeArt(ev.move, "land"); // an Adventure foe's own burst, spread over its shape (advfoefx.js)
           if (land) effects.push({ ...land, kind: "bossland", x, y, t: 0 });
