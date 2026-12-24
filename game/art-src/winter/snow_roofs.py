@@ -193,6 +193,87 @@ def shingle_6x3():
     return g
 
 
+# ================================================================ roof_slate_8x4_snow: 134 x 76, the championship hall.
+# The hall's slate roof is 134 x 64: back slope, the ridge board (roof rows 21..26, here 25..30), a tall front slope
+# and a grey gutter along the eave (roof rows 61..62, here 65..66). Snow slips on slate, so the front blanket is thinner
+# and four tongues of it have slid down onto a ledge of snow lying along the gutter; the slate shows between them.
+# Every icicle hangs from the gutter's ledge. The bell tower stands over the middle (roof x 51..82) and hides the snow
+# behind it.
+SL_BACK_TOP = [(2, 6), (3, 4), (5, 3), (8, 2), (6, 1), (7, 2), (9, 3), (6, 2), (8, 1), (5, 2), (7, 3), (6, 2), (9, 1), (7, 2),
+               (6, 3), (8, 2), (5, 1), (7, 2), (5, 3), (3, 4), (3, 5), (3, 6)]                    # x 3..130
+SL_BACK_BOT = [(3, 14), (5, 17), (7, 19), (6, 21), (8, 20), (5, 22), (7, 20), (8, 18), (6, 20), (9, 22), (6, 21), (7, 19),
+               (8, 21), (6, 22), (7, 20), (8, 18), (6, 20), (7, 21), (5, 19), (2, 17), (2, 14)]   # x 3..130
+SL_CAP_TOP = [(3, 23), (9, 22), (7, 21), (10, 22), (6, 23), (8, 22), (11, 21), (7, 22), (9, 23), (8, 22), (10, 21), (7, 22),
+              (11, 21), (8, 22), (9, 23), (6, 22), (3, 23)]                                       # x 1..132
+SL_CAP_BOT = [(4, 26), (3, 27), (11, 26), (2, 27), (14, 26), (3, 27), (12, 26), (2, 27), (16, 26), (3, 27), (13, 26),
+              (2, 27), (11, 26), (3, 27), (15, 26), (2, 27), (16, 26)]                            # x 1..132
+SL_FRONT_TOP = 31
+SL_FRONT_BOT = [(3, 42), (5, 45), (6, 48), (5, 62), (4, 52), (7, 47), (6, 44), (5, 46), (6, 50), (4, 62), (5, 53), (7, 48),
+                (6, 45), (8, 43), (5, 46), (6, 49), (6, 62), (4, 51), (7, 47), (5, 44), (6, 46), (4, 49), (5, 62), (3, 47),
+                (2, 42)]                                                                          # x 2..131
+SL_GUTTER_TOP = [(4, 64), (9, 63), (2, 62), (15, 63), (4, 64), (10, 63), (4, 62), (15, 63), (5, 64), (11, 63), (6, 62),
+                 (12, 63), (4, 64), (10, 63), (5, 62), (11, 63), (5, 64)]                         # x 1..132
+SL_GUTTER_BOT = [(5, 66), (4, 67), (12, 66), (3, 67), (15, 66), (5, 67), (13, 66), (3, 67), (16, 66), (4, 67), (12, 66),
+                 (3, 67), (14, 66), (4, 67), (19, 66)]                                            # x 1..132
+SL_ICICLES = [(3, 2, False), (6, 4, True), (9, 2, False), (13, 3, False), (17, 2, False), (20, 3, False), (23, 5, True),
+              (27, 2, False), (31, 3, False), (35, 2, False), (38, 4, False), (41, 6, True), (44, 3, False), (48, 2, False),
+              (52, 3, False), (55, 2, False), (59, 5, True), (63, 2, False), (67, 3, False), (71, 2, False), (74, 4, False),
+              (78, 6, True), (82, 2, False), (86, 3, False), (90, 2, False), (94, 5, True), (98, 2, False), (102, 3, False),
+              (106, 2, False), (111, 6, True), (115, 3, False), (119, 2, False), (123, 4, False), (127, 2, False),
+              (130, 3, False)]
+# Creases over the slate courses: (x, y, length), pale dashes on the white.
+SL_CREASES = [(9, 9, 4), (25, 9, 5), (42, 9, 4), (85, 9, 5), (101, 9, 4), (117, 9, 4),
+              (16, 14, 4), (33, 14, 5), (88, 14, 5), (104, 14, 4), (120, 14, 3),
+              (6, 35, 4), (21, 35, 5), (37, 35, 4), (55, 35, 5), (70, 35, 4), (86, 35, 5), (101, 35, 4), (116, 35, 5),
+              (125, 35, 3),
+              (11, 39, 4), (26, 39, 5), (44, 39, 4), (59, 39, 5), (73, 39, 4), (85, 39, 4), (101, 39, 5), (113, 39, 4),
+              (12, 43, 3), (27, 43, 4), (45, 43, 3), (60, 43, 4), (86, 43, 3), (102, 43, 4), (119, 43, 2),
+              (17, 47, 3), (16, 51, 3), (18, 55, 2), (49, 47, 3), (50, 51, 3), (49, 55, 2),
+              (91, 47, 4), (90, 51, 3), (92, 55, 3), (123, 47, 3), (122, 51, 3), (124, 55, 2)]
+SL_SPECKS = [(21, 6, GLINT), (96, 7, GLINT), (112, 11, GLINT), (8, 37, GLINT), (34, 40, GLINT), (66, 37, GLINT),
+             (80, 41, GLINT), (108, 38, GLINT), (124, 58, GLINT), (19, 57, GLINT)]
+
+
+def slate_8x4():
+    W, H = 134, 76
+    g = [[None] * W for _ in range(H)]
+    back_top, back_bot = runs(SL_BACK_TOP, 3), runs(SL_BACK_BOT, 3)
+    cap_top, cap_bot, front_bot = runs(SL_CAP_TOP, 1), runs(SL_CAP_BOT, 1), runs(SL_FRONT_BOT, 2)
+    gut_top, gut_bot = runs(SL_GUTTER_TOP, 1), runs(SL_GUTTER_BOT, 1)
+    assert sorted(back_top) == sorted(back_bot) == list(range(3, 131)), (len(back_top), len(back_bot))
+    assert sorted(cap_top) == sorted(cap_bot) == sorted(gut_top) == sorted(gut_bot) == list(range(1, 133)), \
+        (len(cap_top), len(cap_bot), len(gut_top), len(gut_bot))
+    assert sorted(front_bot) == list(range(2, 132)), len(front_bot)
+    for x, b in front_bot.items():                   # a tongue reaches the ledge; elsewhere slate shows above it
+        assert b == gut_top[x] - 1 or b <= gut_top[x] - 4, (x, b)
+    bank(g, back_top, back_bot, under=3, right_shade=128)
+    bank(g, {x: SL_FRONT_TOP for x in front_bot}, front_bot, under=4, right_shade=129)
+    for x, y, n in SL_CREASES:
+        for k in range(n):
+            assert g[y][x + k] == LIT, (x + k, y)
+            g[y][x + k] = MID
+    for x, y, c in SL_SPECKS:
+        assert g[y][x] == LIT, (x, y)
+        g[y][x] = c
+    bank(g, cap_top, cap_bot, under=2, right_shade=130)
+    bank(g, gut_top, gut_bot, under=2, right_shade=130)
+    for top in (cap_top, gut_top):                   # the seams: the cap on the back blanket, the ledge under a tongue
+        for x in top:
+            if g[top[x] - 1][x]:
+                g[top[x] - 1][x] = SHADE
+    for x, n, wide in SL_ICICLES:
+        y0 = gut_bot[x] + 1
+        assert y0 + n < H, (x, n)
+        for k in range(n):
+            g[y0 + k][x] = LIT if k == 0 else (MID if k == n - 1 else GLINT)
+        if wide:
+            assert gut_bot[x + 1] == gut_bot[x], x
+            for k in range((n + 1) // 2):
+                g[y0 + k][x + 1] = GLINT if k == 0 else ICE
+    outline(g, W, H)
+    return g
+
+
 # ================================================================ roof_chimney_snow: 16 x 32, the chimney's cap.
 # Two humps on the back of the rim (the smoke rises between them), its sides and front edge white, two drips.
 CHIMNEY = {
@@ -221,7 +302,8 @@ def chimney():
 
 PIECES = [("roof_thatch_6x3_snow", "Snow on the cottage's thatch roof", thatch_6x3),
           ("roof_chimney_snow", "Snow on the chimney's rim", chimney),
-          ("roof_shingle_6x3_snow", "Snow on the tavern's shingle roof", shingle_6x3)]
+          ("roof_shingle_6x3_snow", "Snow on the tavern's shingle roof", shingle_6x3),
+          ("roof_slate_8x4_snow", "Snow on the hall's slate roof", slate_8x4)]
 
 if __name__ == "__main__":
     for name, title, make in PIECES:
