@@ -289,3 +289,16 @@ test("the fishing spots in winter: the green ones under snow, the water open, th
   assert.match(ui, /snowing = snowy\(\) && \(!scene \|\| snowFalls\(scene\.spot\)\), rain = !snowing && \(wx \? wx\.rain : rainyOn\(\)\)/, "snow in place of the rain, and only then");
   assert.doesNotMatch(read("web/js/game/fishing.js"), /theme|pondsnow/, "what bites doesn't know");
 });
+
+test("the window's view under snow: no green but the pine's needles, the path and the walls as they were", async () => {
+  const { snowPixel } = await import("../../web/js/game/roomview.js");
+  const snowyTone = ([r, g, b]) => r >= 120 && b >= r && g >= r;
+  for (const id of ["view_far", "view_mid", "view_near", "view_oak", "view_apple", "view_bush"]) {
+    for (const c of [[118, 160, 138], [58, 132, 67], [31, 82, 54], [134, 184, 96], [252, 220, 74], [200, 112, 228], [154, 62, 192]]) assert.ok(snowyTone(snowPixel(id, ...c)), `${id} ${c}`);
+  }
+  for (const c of [[164, 114, 74], [136, 88, 60], [108, 66, 50]]) assert.deepEqual(snowPixel("view_near", ...c), c, "the path");
+  assert.deepEqual(snowPixel("view_pine", 20, 60, 52), [20, 60, 52]);
+  assert.deepEqual(snowPixel("view_oak", 18, 12, 24), [18, 12, 24], "outlines");
+  assert.deepEqual(snowPixel("view_village", 216, 202, 168, 5), [216, 202, 168], "walls");
+  assert.match(read("web/js/game/habitat.js"), /drawView\(ctx, art, snowy\(\)\)/);
+});

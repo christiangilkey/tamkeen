@@ -1548,7 +1548,7 @@ export function habitat() {
       }
     }
     // (in the room only the far view shows, through the window and the doorway, then the room over it)
-    if (inRoom() && !drawView(ctx, art)) drawHillsFront(); // (the old hills stand in until the view has loaded)
+    if (inRoom() && !drawView(ctx, art, snowy())) drawHillsFront(); // (the old hills stand in until the view has loaded)
     if (art.rain && rainy() && !outside()) rainDrops(ctx, art.rain, 0, 0, W, H, now, { splash: false }); // (not indoors: only seen through the window; outside it falls over everything, below)
     if (inRoom() && snowy()) snowFlakes(ctx, 0, 0, W, H, now, { amount: snowfall(), dark: nightShare(hour) }); // (and the snow)
     if (dark && !outside() && indoorLv(now) === "off") nightShade(ctx, 0, 0, W, H, dark); // (outside: over everything, below; lit inside: below)
