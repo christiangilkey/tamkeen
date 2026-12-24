@@ -1,0 +1,3 @@
+# v0.99.4 release notes (What's new).
+88778e2e	Der Winter ist in Tamkeen angekommen. Schnee fällt auf das Dorf, die Laternenbucht, den Pfad und die Angelplätze. Vor deinem Zuhause steht ein Schneemann, und die Muffles machen eine Schneeballschlacht.
+9f037270	Bis zum 6. Januar steht ein Weihnachtsbaum auf dem Platz. Du kannst alles in den Einstellungen unter Winterdekoration ausschalten.

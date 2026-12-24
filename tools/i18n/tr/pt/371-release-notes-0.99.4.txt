@@ -1,0 +1,3 @@
+# v0.99.4 release notes (What's new).
+88778e2e	O inverno chegou ao Tamkeen. A neve cai na vila, na Enseada das Lanternas, na trilha e nos locais de pesca. Há um boneco de neve em frente à sua casa, e os Muffles estão numa guerra de bolas de neve.
+9f037270	Há uma árvore de Natal na praça até 6 de janeiro. Você pode desligar tudo em Configurações, em Decoração de inverno.

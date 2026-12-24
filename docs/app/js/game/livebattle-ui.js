@@ -14,6 +14,8 @@ import { t } from "../i18n.js";
 import { BOSSES, MOVE_STYLES, TYPES, hasHeavy, moveById, moveIcon } from "./data.js";
 import { BOSS_FX, BOSS_LOOK, HALF_REACH, LOST_WORDS, SPIRAL_MAX, SPIRAL_R0, STONE_R, bossMove, isBossMove, lookOf, moveBoss, raidBossName } from "./raid.js";
 import { MOODS, TRICK_TEXT, lookColours, raidSheets } from "./raidvariants.js";
+import { gapArrows, gapHalf, ringPath, waveAlpha } from "./ringshape.js";
+import { WAVE_S } from "./crowdbattle.js";
 import { WELL_KNOWN_XP, aimStyle, answerQuestion, battleWordsFor, finishBattle, pickQuestion, setAimStyle } from "./rules.js";
 import { FRAME, HOLD_MS, animAt, artReady, composeCreature, drawLiving, drawingOf, FORGET_MS, icon, iconEl, loadImage, sceneGate } from "./render.js";
 import { isType } from "./remote.js";
@@ -1573,13 +1575,13 @@ export function runLiveBattle(setup, vocab) {
       const since = z.t - z.warn;
       // (stronger since the owner's phone shots, 2026-12-07: the old 0.3 tint was lost on the busy forest floor)
       const stay = z.stay || 0; // (one that stays burns on bright, then fades: raid_variants)
-      const a = warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : since < stay ? 0.55 + 0.1 * Math.sin(now / 90) : Math.max(0, 0.7 - (since - stay) * 1.2);
+      const a = warn ? 0.46 + 0.22 * z.warnT + 0.06 * Math.sin(now / 70) : z.kind === "ring" || z.kind === "sweep" ? waveAlpha(since, WAVE_S) : since < stay ? 0.55 + 0.1 * Math.sin(now / 90) : Math.max(0, 0.7 - (since - stay) * 1.2);
       if (a <= 0.01) continue;
       if (z.kind === "chain") { drawChain(z, warn, a, look, now); continue; }
       const k = warn ? 0 : Math.max(0, Math.min(1, since / 0.8)); // a ring's or sweep's wave, as it runs
       ctx.save();
       if (z.kind === "ring" && !warn) { // the wave itself: a band of its colour rolling out, red-edged
-        const r = z.r0 + (z.r1 - z.r0) * k, gap = z.gap ? z.gap / Math.max(r, 1) / 2 : 0;
+        const r = z.r0 + (z.r1 - z.r0) * k, gap = gapHalf(z.gap, r);
         ctx.lineCap = "butt";
         for (const [w, col] of [[8, rgba("#e5484d", Math.min(1, a * 2))], [6, rgba(look.hi, Math.min(1, a * 2))]]) {
           ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(z.x, z.y, r, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.stroke();
@@ -1621,6 +1623,14 @@ export function runLiveBattle(setup, vocab) {
         const drop = (Math.floor(now / 110) % 4) * 2;
         ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, a * 2)})`;
         for (let k = 0; k < 2; k++) { const y = Math.round(hy - 12 + k * 7 + drop); ctx.beginPath(); ctx.moveTo(Math.round(hx) - 5, y - 3); ctx.lineTo(Math.round(hx), y + 2); ctx.lineTo(Math.round(hx) + 5, y - 3); ctx.stroke(); }
+      }
+      if (warn && z.kind === "ring") { // the way through it: arrowheads going out, so it reads as the way out (ringshape.js)
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        for (const [w, col] of [[4, "rgba(46, 34, 47, 0.7)"], [2, "rgba(255, 255, 255, 0.95)"]]) {
+          ctx.lineWidth = w; ctx.strokeStyle = col; ctx.beginPath();
+          for (const p of gapArrows(z, calm() ? 0 : z.t * 1.6)) { const c = Math.cos(p.a), s = Math.sin(p.a); ctx.moveTo(p.x - c * 3 - s * 5, p.y - s * 3 + c * 5); ctx.lineTo(p.x + c * 3, p.y + s * 3); ctx.lineTo(p.x - c * 3 + s * 5, p.y - s * 3 - c * 5); }
+          ctx.stroke();
+        }
       }
       if (warn && z.kind === "circle" && z.n) { // a numbered hop (Hop Trail): which lands first
         const lab = pixelNumber(String(z.n), "#ffffff");
@@ -1687,10 +1697,7 @@ export function runLiveBattle(setup, vocab) {
       case "safe": ctx.rect(view.x0 - 32, view.y0 - 32, view.x1 - view.x0 + 64, view.y1 - view.y0 + 64); ctx.moveTo(z.x + z.r, z.y); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2, true); break; // (moveTo: no stray edge from the box's corner to the clear spot)
       case "cone": { const ang = Math.atan2(z.dy, z.dx); ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, z.r, ang - z.half, ang + z.half); ctx.closePath(); break; }
       case "line": { const f = { c: z.dx, s: z.dy }; poly([at(f, 0, -z.w / 2), at(f, z.len, -z.w / 2), at(f, z.len, z.w / 2), at(f, 0, z.w / 2)]); break; }
-      case "ring": { // while it warns: the band it will roll through, with its gap
-        const gap = z.gap ? z.gap / Math.max(z.r1, 1) / 2 : 0;
-        ctx.arc(z.x, z.y, z.r1, z.gapAt + gap, z.gapAt - gap + Math.PI * 2); ctx.arc(z.x, z.y, z.r0, z.gapAt - gap + Math.PI * 2, z.gapAt + gap, true); ctx.closePath(); break;
-      }
+      case "ring": ringPath(ctx, z); break; // while it warns: the band it will roll through, less the way through it
       case "sweep": {
         if (warn) { ctx.moveTo(z.x, z.y); ctx.arc(z.x, z.y, z.len, Math.min(z.a0, z.a0 + z.turn), Math.max(z.a0, z.a0 + z.turn)); ctx.closePath(); break; }
         const ang = z.a0 + z.turn * k, f = { c: Math.cos(ang), s: Math.sin(ang) };

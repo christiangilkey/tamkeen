@@ -42,7 +42,7 @@ const SHARED = [
   "js/whatsnew.js",
   "js/versionbanner.js",
   "js/webupdate.js", // (the web app's check for a new build while it stays open)
-  "js/components/changelog.js",
+  "js/components/brandhat.js", "js/components/changelog.js",
   "changelog.md",
   "js/components/whatis.js",
   "js/components/aboutpage.js",

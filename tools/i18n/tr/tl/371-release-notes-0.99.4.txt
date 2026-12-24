@@ -1,0 +1,3 @@
+# v0.99.4 release notes (What's new).
+88778e2e	Dumating na ang taglamig sa Tamkeen. Umuulan ng niyebe sa nayon, sa Lantern Cove, sa landas at sa mga pangisdaan. May taong-niyebe sa labas ng tahanan mo, at nagbabatuhan ng bola ng niyebe ang mga Muffle.
+9f037270	May Christmas tree sa plasa hanggang Enero 6. Maaari mong i-off ang lahat ng ito sa Settings, sa Mga dekorasyong pangtaglamig.

@@ -14,6 +14,11 @@ The app was called **Arabic Podcast Studio** until v0.8.0.
 
 ## Unreleased
 
+## v0.99.4 — 2026-12-23
+
+- **New:** Winter has come to Tamkeen. Snow falls on the village, Lantern Cove, the trail and the fishing spots. There's a snowman outside your home, and the Muffles are having a snowball fight.
+- **New:** There's a Christmas tree in the square until January 6. You can turn all of it off in Settings under Winter decorations.
+
 ## v0.99.3 — 2026-12-23
 
 - **Changed:** Adventure foes now fight in two ways. Far attackers keep their distance and fall to about one attack at the start of a run. Close-up attackers have to reach you, and take about three.

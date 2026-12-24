@@ -34,6 +34,7 @@ import { dayNumber } from "../review/fsrs.js";
 import { VIEW_DEFAULTS, changedView, folderCount, narrowed, sortFolders, stepFolder } from "../review/vocabedit.js";
 import { firstFolder, hasFolder, inPicks, livePicks, pickList, picksName, togglePick } from "../review/folderpicks.js";
 import { firstVisitTour } from "../components/tour.js";
+import { keepWordsWhole } from "../components/steady.js";
 import { openWordBuilder } from "../components/wordbuilder.js";
 import { openVoiceAsk } from "../components/voiceask.js";
 import { openWordEditor, vocabIcon } from "../components/wordeditor.js";
@@ -1080,6 +1081,9 @@ export async function render(view) {
   paintImportant();
   $("#select-mode").onclick = () => setSelecting(!selecting);
   $("#bulk-done").onclick = () => setSelecting(false);
+  // The five tiles' names never break inside a word (the owner, 2026-12-23): the tiles keep their size, the names get
+  // smaller together until the longest word fits, in whatever language and width (components/steady.js).
+  keepWordsWhole($(".vsb-acts"), () => [...view.querySelectorAll(".vsb-acts .vi-tool > span")]);
   $("#bulk-add").onclick = (e) => folderMenu(...below(e), pickedItems(), "add");
   $("#bulk-remove").onclick = (e) => folderMenu(...below(e), pickedItems(), "remove");
   $("#bulk-send").onclick = (e) => sendMenu(...below(e), pickedItems());

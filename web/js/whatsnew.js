@@ -9,6 +9,9 @@ const WHATS_NEW = new Map();
 // (A version named twice gets both lists, in order: a feature can add its line before the release notes are written.)
 const notes = (version, ...lines) => WHATS_NEW.set(version, [...(WHATS_NEW.get(version) || []), ...lines]);
 
+notes("0.99.4",
+  "Winter has come to Tamkeen. Snow falls on the village, Lantern Cove, the trail and the fishing spots. There's a snowman outside your home, and the Muffles are having a snowball fight.",
+  "There's a Christmas tree in the square until January 6. You can turn all of it off in Settings under Winter decorations.");
 notes("0.99.3",
   "Adventure foes now fight in two ways. Far attackers keep their distance and fall to about one attack at the start of a run. Close-up attackers have to reach you, and take about three.");
 notes("0.99.2",

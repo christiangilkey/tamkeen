@@ -1,0 +1,3 @@
+# v0.99.4 release notes (What's new).
+88778e2e	L'hivern ha arribat a Tamkeen. Neva al poble, a la Cala dels Fanals, al camí i als llocs de pesca. Hi ha un ninot de neu davant de casa teva, i els Muffles fan una batalla de boles de neu.
+9f037270	Hi ha un arbre de Nadal a la plaça fins al 6 de gener. Ho pots desactivar tot a Configuració, a Decoració d'hivern.

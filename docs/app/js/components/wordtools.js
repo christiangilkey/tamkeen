@@ -7,15 +7,17 @@
 
 import { esc, h, saveRecording, toast } from "../app.js";
 import { icon } from "../icons.js";
-import { t } from "../i18n.js";
+import { t, uiLanguage } from "../i18n.js";
 import { setLang } from "../languages.js";
 import { litParts, litTextHtml, markedSentenceHtml, stripMarks } from "../cardtext.js";
 import { mnemonicHtml, mnemonicMaker } from "../review/cardtools.js";
 import { TOOLS, toolsFor } from "../review/vocabedit.js";
+import { tileName } from "../review/tilenames.js";
 import { SENTENCE_SOURCE, aiWrites, findSentence, findSentences, freeChosen } from "../review/sentencefind.js";
 import { sourceOf } from "../lexicon/exampledata.js";
 import { MAX_SECONDS, canRecord, cardAudio, partFrom, previewBlob, seconds, startRecording } from "../cardaudio.js";
 import { offerFix } from "./fixit.js";
+import { keepWordsWhole } from "./steady.js";
 import { troubleshootButton } from "./troubleshoot.js";
 import { appSound } from "../appvolume.js";
 
@@ -83,6 +85,10 @@ export function wordTools(row, panel, v, opts) {
       const [, ic, label, about] = TOOLS.find((x) => x[0] === id);
       const on = id === "important" ? Boolean(v.important) : tool === id;
       const b = h(`<button type="button" class="vi-tool" data-tool="${id}" title="${about}" aria-pressed="${on}">${vocabIcon(ic, 20)}<span>${label}</span></button>`);
+      // A language whose usual name is too long a word for a phone's tile has a shorter one for the tile alone
+      // (review/tilenames.js): already in that language, so the page's translating is told to leave it be.
+      const short = tileName(label, uiLanguage());
+      if (short) Object.assign(b.querySelector("span"), { textContent: short }).setAttribute("translate", "no");
       b.onclick = () => (id === "important" ? toggleImportant(b) : openTool(id));
       row.append(b);
     }
@@ -418,8 +424,12 @@ export function wordTools(row, panel, v, opts) {
     if (closed) return;
     closeTool();
     closed = true;
+    stopFitting();
   }
 
   paint();
+  // The tiles' names never break inside a word (the owner, 2026-12-23): the tiles keep their size and the names get
+  // smaller together until the longest word fits, in whatever language and width, each time the row is drawn (steady.js).
+  const stopFitting = keepWordsWhole(row, () => [...row.querySelectorAll(".vi-tool > span")]);
   return { paint, open: openTool, closeTool, close };
 }

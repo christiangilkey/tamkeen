@@ -13,6 +13,7 @@ import { openModal } from "./modal.js";
 import { pageGuide } from "./tour.js";
 import { soundVolume } from "./soundvolume.js";
 import { feature } from "../prototype.js";
+import { themeDue } from "../game/theme.js";
 
 /** The sections, in the order a learner thinks of them. */
 export const SECTIONS = [
@@ -89,6 +90,7 @@ export const FINDS = [
   { s: "look", id: "game", label: "Game features", words: "creature rewards chimes sounds" },
   { s: "look", id: "sound", label: "Sound effects", words: "sounds chimes jingles mute silent quiet noise audio sfx" },
   { s: "look", id: "lighting", label: "Lighting effects", words: "light lights shadows sunlight glow lamps graphics effects slow phone battery smooth game scenes auto automatic quality", prototype: "hd_lighting" },
+  { s: "look", id: "winterdecor", label: "Winter decorations", words: "snow christmas santa hat tree snowing season theme weather holiday", when: () => themeDue() }, // (only while there is a theme: game/theme.js)
   { s: "controller", id: "padconnect", label: "Connect a game controller", words: "gamepad xbox playstation switch bluetooth usb joystick" },
   { s: "controller", id: "padhow", label: "How to connect a controller", words: "gamepad pair pairing bluetooth usb cable" },
   { s: "controller", id: "padvideo", label: "Controller buttons for videos", words: "gamepad map mapping play pause buttons" },
@@ -120,7 +122,7 @@ export const FINDS = [
 /** The search entries for this device (`where`: { desktop, phone, android, ios, web }) and study language. */
 export function findsFor(where, lang) {
   return FINDS.filter((f) => (!f.on || f.on.some((o) => where[o])) && (!f.langs || f.langs.includes(lang))
-    && prototypeFits(f.prototype));  // (a prototype's setting: found only where it is on, prototype.js)
+    && prototypeFits(f.prototype) && (!f.when || f.when()));  // (a prototype's setting: found only where it is on, prototype.js)
 }
 
 /** A section's or search entry's `prototype`: none, "<id>" (shown only where it is on) or "!<id>" (only where it is

@@ -466,6 +466,8 @@ label.check input { margin-top: var(--s-4); }
 .brand { display: flex; align-items: center; gap: var(--s-8); font-weight: 700; color: var(--ink); }
 .brand:hover { text-decoration: none; }
 .brand img { border-radius: var(--r-s); }
+.brand { position: relative; }
+.brand .brand-hat { position: absolute; inset-inline-start: 0; border-radius: 0; pointer-events: none; } /* (the logo's Santa hat, over it: components/brandhat.js) */
 .nav { display: flex; gap: var(--s-4); }
 .nav a { padding: var(--s-8) var(--s-12); border-radius: var(--r-s); color: var(--ink-2); font-weight: 600; }
 .nav a:hover { color: var(--ink); text-decoration: none; }
@@ -4053,9 +4055,17 @@ button.gs-row:hover:not(:disabled) { background: var(--surface-2); filter: brigh
 
 .vi-tools { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s-8); }
 .vi-tool { flex-direction: column; gap: var(--s-4); min-width: 0; min-height: 58px; padding: var(--s-8) var(--s-4); border: 0; border-radius: var(--r-s);
-  background: var(--surface-2); color: var(--ink); font-size: var(--fs-12); font-weight: 600; line-height: var(--lh-head); white-space: normal; text-align: center; }
+  background: var(--surface-2); color: var(--ink); font-size: var(--fit-size, var(--fs-12)); font-weight: 600; line-height: var(--lh-head); white-space: normal; text-align: center; }
 .vi-tool:hover:not(:disabled) { background: var(--surface-2); filter: brightness(1.04); }
-.vi-tool span { max-width: 100%; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }  /* (a long name is hyphenated, never cut anywhere) */
+/* A tile's name never breaks inside a word (the owner, 2026-12-23, of "Importan/t" on a phone): no cut and no hyphen,
+   in any language. The tiles keep their size and a row's names get smaller together until its longest word fits
+   (steady.js keepWordsWhole sets --fit-size on the row: the tiles over a Vocab selection, a word's tools in the word
+   editor and on the back of a review card). Korean breaks at its spaces only. Only a word that wouldn't fit at the
+   smallest size is divided (data-fit="cut" on its name: with a hyphen where the language has rules for one), rather
+   than leave its tile. */
+.vi-tool span { max-width: 100%; overflow-wrap: normal; -webkit-hyphens: manual; hyphens: manual; }
+:lang(ko) > .vi-tool span { word-break: keep-all; }
+.vi-tool span[data-fit="cut"] { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
 .vi-tool[aria-pressed="true"], .vi-tool[aria-pressed="true"]:hover:not(:disabled) { background: var(--teal-tint); color: var(--teal); }
 .vi-tool[aria-pressed="true"] .ic .fill { opacity: .3; }
 /* A word marked important (pages/vocab.js, components/wordtools.js): a flag in the warning colour, filled when on. */
@@ -4228,7 +4238,10 @@ button.vf-tick:hover:not(:disabled) { background: var(--surface-2); }
 .cr-look.on, .cr-look.on:hover:not(:disabled) { border-color: var(--teal); }
 .cr-look-pic { position: relative; flex: none; width: 88px; max-width: 100%; height: 80px; overflow: hidden; }
 .cr-look-pic canvas { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
-.cr-look-name { max-width: 100%; padding: 0 var(--s-4); overflow-wrap: anywhere; hyphens: auto; text-align: center; font-size: var(--fs-12); line-height: var(--lh-head); font-weight: 600; }
+/* (a look's name never breaks inside a word: its row's names get smaller together, steady.js keepWordsWhole, and only
+   a word no size can fit is divided) */
+.cr-look-name { max-width: 100%; padding: 0 var(--s-4); overflow-wrap: normal; -webkit-hyphens: manual; hyphens: manual; text-align: center; font-size: var(--fit-size, var(--fs-12)); line-height: var(--lh-head); font-weight: 600; }
+.cr-look-name[data-fit="cut"] { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
 .cr-look.locked .cr-look-pic { opacity: .4; }
 .cr-look.locked .cr-look-name { color: var(--ink-2); }
 /* (the lock; and for a colouring earned by a feat, how far this creature has got, "143 / 200 words") */

@@ -8940,6 +8940,16 @@
   "f": "web/js/components/gameswitch.js"
  },
  {
+  "id": "a7d38e8e",
+  "k": "Winter decorations",
+  "f": "web/js/components/gameswitch.js"
+ },
+ {
+  "id": "16eecc21",
+  "k": "Snow and Christmas things for the season. Off: everything looks as it does the rest of the year.",
+  "f": "web/js/components/gameswitch.js"
+ },
+ {
   "id": "79bce962",
   "k": "No captions on YouTube",
   "f": "web/js/components/geminicaptions.js"
@@ -35940,6 +35950,11 @@
   "f": "web/js/game/reviewplay.js"
  },
  {
+  "id": "19d3a90b",
+  "k": "Sharp! It counts toward your luck at the pond and the farm.",
+  "f": "web/js/game/reviewplay.js"
+ },
+ {
   "id": "7b638a00",
   "k": "Sharp! Your next catch is luckier.",
   "f": "web/js/game/reviewplay.js"
@@ -48228,6 +48243,16 @@
   "id": "5b71bf60",
   "k": "Version {0} is ready",
   "f": "web/js/webupdate.js"
+ },
+ {
+  "id": "88778e2e",
+  "k": "Winter has come to Tamkeen. Snow falls on the village, Lantern Cove, the trail and the fishing spots. There's a snowman outside your home, and the Muffles are having a snowball fight.",
+  "f": "web/js/whatsnew.js"
+ },
+ {
+  "id": "9f037270",
+  "k": "There's a Christmas tree in the square until January 6. You can turn all of it off in Settings under Winter decorations.",
+  "f": "web/js/whatsnew.js"
  },
  {
   "id": "1b97ec8e",

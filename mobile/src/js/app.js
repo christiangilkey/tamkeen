@@ -42,6 +42,7 @@ import { sendNudge, setNudgeKey, startNudges } from "./syncnudge.js";
 import { refreshButton } from "./components/refreshbutton.js";
 import { mountHelpButton } from "./components/helpbutton.js";
 import { fitTopBar } from "./game/xpbadge.js";
+import { startBrandHat } from "./components/brandhat.js";
 import { offerFix } from "./components/fixit.js";
 import { placeToast, toastMs } from "./toaster.js";
 import { closeTopBox, startGamepad } from "./gamepad.js";
@@ -1882,6 +1883,7 @@ async function boot() {
   // Episodes being written down on this device when the app was closed carry on (prototype local_stt).
   setTimeout(() => keepDeviceChoice().then(resumeLocal).catch(() => {}), 4000);
   mountLanguageSwitch(document.querySelector(".topbar .brand")); // "which language am I learning now"
+  startBrandHat(document.querySelector(".topbar .brand")); // (a Santa hat on the logo at Christmas)
   mountInstallButton(document.querySelector(".topbar")); // the web app: how to add it to the home screen
   versionBanner(); // a new version: say so, once per device (the phones too, since 2026-11-29)
   // The web app: a new build put in place while it stays open (a phone brings it back from memory, never loading it
