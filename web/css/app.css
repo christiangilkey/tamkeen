@@ -4238,7 +4238,10 @@ button.vf-tick:hover:not(:disabled) { background: var(--surface-2); }
 .cr-look.on, .cr-look.on:hover:not(:disabled) { border-color: var(--teal); }
 .cr-look-pic { position: relative; flex: none; width: 88px; max-width: 100%; height: 80px; overflow: hidden; }
 .cr-look-pic canvas { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
-.cr-look-name { max-width: 100%; padding: 0 var(--s-4); overflow-wrap: anywhere; hyphens: auto; text-align: center; font-size: var(--fs-12); line-height: var(--lh-head); font-weight: 600; }
+/* (a look's name never breaks inside a word: its row's names get smaller together, steady.js keepWordsWhole, and only
+   a word no size can fit is divided) */
+.cr-look-name { max-width: 100%; padding: 0 var(--s-4); overflow-wrap: normal; -webkit-hyphens: manual; hyphens: manual; text-align: center; font-size: var(--fit-size, var(--fs-12)); line-height: var(--lh-head); font-weight: 600; }
+.cr-look-name[data-fit="cut"] { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
 .cr-look.locked .cr-look-pic { opacity: .4; }
 .cr-look.locked .cr-look-name { color: var(--ink-2); }
 /* (the lock; and for a colouring earned by a feat, how far this creature has got, "143 / 200 words") */

@@ -16,6 +16,7 @@ import { icon as lineIcon } from "../icons.js";
 import { saveGame } from "./game.js";
 import { gift, publishNow } from "./friends-game.js";
 import { openModal } from "../components/modal.js";
+import { keepWordsWhole } from "../components/steady.js";
 import { t } from "../i18n.js";
 import { elementBadge, movesBlocks } from "./movesui.js";
 import { isHungry } from "./idle.js";
@@ -228,6 +229,8 @@ function lookBlock(game, g, i, repaint) {
     colours.append(tile);
   }
   if (formOf(g).id !== "juvenile") block.append(h(`<p class="small muted mv-rule">Colourings show on the Juvenile look.</p>`));
+  // (a long name, "Raidgeschmiedet", gets smaller with its row instead of breaking inside the word)
+  for (const row of [looks, colours]) keepWordsWhole(row, () => [...row.querySelectorAll(".cr-look-name")]);
   return block;
 }
 
